@@ -2853,7 +2853,7 @@ Every name below is new. Each has a verbal habit, so they sound like someone. Qu
 > **MRS. FOLD:** Story time. Sit. Sit. *(page turn)* And whatever you do... don't let it in.
 > **MRS. FOLD:** Beatrix Fold. I read the picture books. This one came in the night drop-box. No title. No author.
 > *(She opens it. A paper house pops up. Then a paper door. Then, slowly, a long, thin, top-hatted shadow pops up behind the door.)*
-> **MRS. FOLD:** "Knock, knock, knock. Let me in, let me in. I'll fold myself small. I'll fold myself thin."
+> **MRS. FOLD:** "Knock, knock, knock. Open the door. I'll fold myself small and sleep on the floor."
 > *(She shuts the book fast. Everyone jumps.)*
 > **MRS. FOLD:** Every night I shut it. Every morning it's open again, on the floor, at the door page.
 > **MRS. FOLD:** And now there's a little shadow living in the kids' corner. It hides in the books. It knocks.
@@ -3009,3 +3009,302 @@ Every name below is new. Each has a verbal habit, so they sound like someone. Qu
 > **GERT PLINTH:** There are six broken shortcuts in the Marquee. Fix them, and you'll get around faster.
 
 **Result:** the six repaired shortcuts (once you wear the Tool Belt and use "Fix It" on a sparkle): a ladder from the Lobby balcony to the tram roof, a plank across the Carnival storm drain, a rope at Coffin Cove, a sign-bridge in the Crooked Town, a ladder at the Old Mesa Mine, and a fallen tree at Camp Lost Pines.
+
+---
+
+### 14.6 New evolution quests
+
+### MAR-E06: "More Showtimes" (the calendar, part two)
+**Type:** Evolution
+**Where:** The Lobby, Ticket Booth and the Green Room   **Trigger:** Talk to Miss Matinee after `MAR_TRAM`   **Needs:** `MAR_E01`, `MAR_TRAM`
+**Reward:** new lines on the Showtimes page (blood moon, full moon, dawn, 3 AM, your birthday, Feb 14, Dec 24, clear-sky and fog forecasts, the Monday pearl). Nurse Velvet's **Coffin Bed**. Sets `BIRTHDAY`, `MAR_E06`
+
+> **MISS MATINEE:** Showtime! Six new sets, sweetheart! Six new sets means a WHOLE new schedule!
+> **MISS MATINEE:** First things first. When's your birthday? Every star gets a birthday on the calendar.
+> **{PLAYER} chooses:**
+> - Enter a date. → **MISS MATINEE:** "{BIRTHDAY}! Oh, that's a showtime if I ever saw one!"
+> - "Today, I guess?" → **MISS MATINEE:** "Then happy birthday, sweetheart! I'll punch it in. Showtime!" *(sets today)*
+> *(The date can be changed once, by talking to her again. Default if never set: the save file's start date.)*
+> **MISS MATINEE:** Loopossums grow on birthdays. YOUR birthday. Lv 20 or more, that day. I'll ring you the morning of.
+
+**Blood moon and full moon:**
+> **MISS MATINEE (on a full-moon night):** It's a BLOOD MOON, sweetheart! Look at that red! Every Marquee island can see it!
+> **MISS MATINEE:** Squid counts, Duskcastles: level one up tonight and it's a Bloodmoorn! And prom swans in this Lobby, Lv 36, go Tiaragale!
+> **MISS MATINEE:** Down on the Moor Stage, it's just a big full moon. Howlhides at 36 go Lunarage. Blood or not, a full moon's a full moon.
+> **MISS MATINEE (otherwise):** Next blood moon in {N} nights. It's the full moon, but red, because it's US.
+
+**Dawn:**
+> **MISS MATINEE:** Dawn is the first hour of light. 5:00 to 5:59 on the clock. The moor gets pink. Howlhides with max Bond at 36 or more go Dawnhowl.
+
+**3 AM:**
+> **MISS MATINEE:** Three in the morning! 3:00 to 3:59. Nobody should be awake. Tripodeers love it. Level one then: Footagaunt.
+> **MISS MATINEE:** Nightlenses go Tripodeer at night from Lv 20, any night. It's the next one that wants 3 AM exactly.
+
+**Valentine's Day (Feb 14):**
+> **MISS MATINEE (if Feb 14):** Valentine's Day! The drive-in's dancing! Shaftmasks holding a Candy Heart, level up today: Valentunnel!
+> **MISS MATINEE (otherwise):** Valentine's is {N} days away. Hap at the mine has the candy. Concessions sells it in February, too.
+
+**Christmas Eve (Dec 24):**
+> **MISS MATINEE (if Dec 24):** Christmas Eve! Got a Naughtyhorn? Lose a battle today, then level it! Nils will lose-battle you. If you're lucky, you'll lose!
+> **MISS MATINEE (otherwise):** Christmas Eve is {N} days away. December twenty-fourth. Belljingles get extra jingly in December.
+
+**Forecast (new lines):**
+> **MISS MATINEE:** Starlite Drive-In: clear skies tonight {or: cloudy tonight, clear in {N} nights}. Pearlmice at Lv 28 go Towermouse on a clear night!
+> **MISS MATINEE:** Graylight Point: fog. Every night. They keep a whole fog machine. Fogcrabs at Lv 24 grow in it.
+> **MISS MATINEE:** Snowdrift Grand: snow, snow, snow. Twinhogs, Snowvixens, Belljingles all love it.
+> **MISS MATINEE:** Thunderhead Bay: storms tonight {or: in {N} nights}. Gatheraves at 42 and up turn Murderwing in a Thunderhead storm.
+> **MISS MATINEE:** And Mondays, Professor Crater finds a new pearl in the crater. She shouts. You'll hear it.
+
+**The Lobby's own showtimes:**
+> **MISS MATINEE:** The Lobby itself is a place for growing, sweetheart. Midnight in the Lobby is special.
+> **MISS MATINEE:** Tallowisps level up here at midnight and become Museumolts. Like wax under a spotlight.
+> **MISS MATINEE:** Arianights who've done a duet, max Bond, level up here: Encorelle. Any time of day.
+> **MISS MATINEE:** And Countacles at Lv 42 grow at midnight anywhere. They just like doing it here. For the carpet.
+
+> *(The Green Room. Nurse Velvet pats a velvet-lined coffin on a stand, with a pillow and a little lamp.)*
+> **NURSE VELVET:** Coffin's freshly fluffed, star. Beauty rest. One night. Lid optional.
+> **NURSE VELVET:** Some of our squid-folk can only grow up after a proper coffin sleep. It's tradition.
+> **NURSE VELVET:** Put a Capelagic in here overnight. Lv 30 or more. In the morning, give it a level and it's a Countacle.
+> **NURSE VELVET:** And I'll check your Echoes' hearts while you're here. Five hearts is max. One look and I know.
+> **Coffin Bed:** choose one Echo to "rest overnight" (the clock jumps to 6 AM). That Echo is marked "Rested in a coffin" until its next level-up. Capelagic Lv 30+ with that mark Ascends at its next level.
+> **Bond check:** Nurse Velvet shows the {LEAD}'s Bond hearts (0 to 5), like Grandpa Wren. **NURSE VELVET (5 hearts):** "That one's head over heels for you, star. Camera-ready love."
+
+---
+
+### MAR-E07: "Scream at the Screen" (Tinglepede)
+**Type:** Evolution
+**Where:** Starlite Drive-In, the Shiver Theater   **Trigger:** Talk to Percival Buzzwell at the theater door   **Needs:** `MAR_TRAM`
+**Reward:** Fear-hit counter on each Tinglepede's summary page; the nightly **Shiver Screening** battle. Sets `MAR_E07`
+
+> *(A tiny indoor cinema beside the drive-in. Red seats with wires running under them. A man in a velvet jacket and a giant bow tie waves a cane.)*
+> **PERCIVAL BUZZWELL:** Ladies, gents, and Echoes! When the lights go out... SCREAM!
+> **PERCIVAL BUZZWELL:** Percival Buzzwell! Showman! Inventor of the Shiver Seat! Every seat buzzes when the monster appears!
+> **PERCIVAL BUZZWELL:** And SOMETHING lives in my seats. A little centipede. Tinglepede. It tingles up your spine!
+> *(A small pale centipede with antennae like sparks scuttles across the armrests. It hums. A Tinglepede.)*
+> **PERCIVAL BUZZWELL:** Here's the science! Ha! The scarier the room gets, the bigger the Tinglepede!
+> **PERCIVAL BUZZWELL:** It feeds on fright! Every time a Fear move hits its side of the field, it tingles! Twenty, and it grows!
+> **PERCIVAL BUZZWELL:** And the only cure? SCREAMING! Scream at the screen and it settles right down! Ha!
+> **{PLAYER} chooses:**
+> - "Where do I find Fear moves?" → **PERCIVAL BUZZWELL:** "Everywhere up here! But for a SURE thing, buy a ticket to my Shiver Screening!"
+> - "Does it have to be hit?" → **PERCIVAL BUZZWELL:** "Its SIDE has to be hit! Its partner, itself, either one! Fright is contagious!"
+> **PERCIVAL BUZZWELL:** Shiver Screening! Every night! One ticket, one double battle, my Echoes do NOTHING but scare!
+> **Shiver Screening (once per night, 500 coins):** **BATTLE:** Percival Buzzwell (Shivermaw Lv 65, Murderwing Lv 65). Double battle. His Echoes only use Fear moves (Jump Scare, Boo!, Dread Gaze). A Tinglepede in your party gains 1 count per Fear move that hits your side.
+> **PERCIVAL BUZZWELL (after 20):** TWENTY! I can see it TINGLING from here! Level it up! SCREAM!
+> **PERCIVAL BUZZWELL:** It's a Shivermaw now! Ha! And look, it's still shivering. That's the joy of cinema!
+
+---
+
+### MAR-E08: "The Tally Board" (Antomic and Burrowl)
+**Type:** Evolution
+**Where:** Starlite Drive-In, Colonel Sandoval's jeep and Earlene's rock   **Trigger:** Talk to Colonel Myrtle Sandoval at the Mesa   **Needs:** `MAR_TRAM`
+**Reward:** battle-win counters, **Sand Weights** (held item: lowers the holder's Speed so it moves second), 3 Reel Ink. Sets `MAR_E08`
+
+> *(A jeep parked on the red cloud-sand. A chalkboard propped against it. An officer in khaki, with binoculars, tallies something.)*
+> **COLONEL SANDOVAL:** HALT! State your name and your tally! ...You don't have a tally? Everyone needs a tally!
+> **COLONEL SANDOVAL:** Colonel Myrtle Sandoval. I study the ants. The big ones. Antomics. They got big out here. Very big.
+> **COLONEL SANDOVAL:** An Antomic becomes a Formigant at Lv 18. A Formigant grows at Lv 32, in a sandy place. Like here!
+> **COLONEL SANDOVAL:** Then a Mandimesa has to EARN it. Lv 48, and thirty battle wins with it in your party. THIRTY.
+> **COLONEL SANDOVAL:** I'll put a tally on your Lorebook. Every win, a mark. Every mark, a step closer to the Queen.
+> **COLONEL SANDOVAL:** And those desert spiders? Webbadunes become Mesawebs at Lv 20. At 44, on sand, at NIGHT: Canyonarach!
+> **{PLAYER} chooses:**
+> - "Sir, yes sir!" → **COLONEL SANDOVAL:** "Ma'am. But I like the energy. Dismissed!"
+> - "Do wins before today count?" → **COLONEL SANDOVAL:** "Every win since you caught it! I'm strict, not unfair!"
+> *(Earlene's rock, a little way off. A woman in a wide hat lies with her ear on a boulder.)*
+> **EARLENE DUNN:** Shh. Hear that? No? That's the scary part. It's quiet.
+> **EARLENE DUNN:** Earlene Dunn. I listen to the ground. Burrowls live under it. Big worms. They hunt by sound.
+> **EARLENE DUNN:** Run, and they come. Walk, and they don't. That's the first lesson.
+> **EARLENE DUNN:** A Burrowl grows into a Quakeworm at Lv 18, in sand. Quakeworm to Rumblemaw at 34.
+> **EARLENE DUNN:** Then a Rumblemaw has to learn patience. Win 10 battles without ever moving first. Let them go first. Every turn.
+> **EARLENE DUNN:** Slow and steady. Here. Sand Weights. Strap 'em on. It'll always be a step behind. That's the point.
+> **{PLAYER} got SAND WEIGHTS!**
+> **Rule (Rumblemaw):** a battle counts if, on every turn the Rumblemaw acted, an opponent acted before it. Switching it out early still counts if that stays true. Winning ends the count for that battle.
+> **(Colonel at 30 wins):** **COLONEL SANDOVAL (on the Pageturner):** "THIRTY MARKS! Outstanding! Level that Mandimesa up! For the Queen! I mean for science!"
+> **(Earlene at 10):** **EARLENE DUNN (on the Pageturner):** "...Shh. I felt that from here. Ten patient wins. Level it."
+
+---
+
+### MAR-E09: "Not a Peep" (Hushear)
+**Type:** Evolution
+**Where:** The Old Farmhouse, the far cornfield and the Stillwater farmhouse   **Trigger:** Walk (don't run) into the far cornfield at night   **Needs:** `MAR_TRAM`
+**Reward:** **Tiptoe Slippers** (Shoes gear), quiet-win counter for Silencales. Sets `MAR_E09`
+
+> *(Past Grandma Mabel's corn maze: a second, silent field. No wind. No crickets. A small farmhouse with every floorboard painted with white footprints to show where it's safe to step.)*
+> *(A woman and a boy stand on the porch. The woman puts a finger to her lips. The boy waves both hands.)*
+> **AGNES STILLWATER:** *(whispering)* Shh. Out here, quiet is how we say hello.
+> **AGNES STILLWATER:** *(whispering)* Agnes. This is Tobiah. We live on the quiet farm. Something in the corn listens.
+> *(In the dark between the cornstalks: a little stone creature with huge ears and no eyes, very still. A Hushear.)*
+> **AGNES STILLWATER:** *(whispering)* They can't see. They hear. Every footstep, every voice. Every sound move.
+> **AGNES STILLWATER:** *(whispering)* They're not mean. Loud noises hurt their ears. So they chase the noise away.
+> **TOBIAH:** *(He signs something, then whispers.)* "Mom says they're like me when the TV's too loud."
+> **Quiet walk:** cross the field to the Stillwaters' barn. Step only on the painted footprints (a rhythm path). A wrong step creaks, and every Hushear turns. Three creaks and one chases you (battle).
+> **BATTLE:** Wild Silencale Lv 64 *(if you creak 3 times)*
+> *(In the barn: Tobiah's bed, a stack of books, and a very old pair of slippers with felt soles.)*
+> **AGNES STILLWATER:** *(whispering)* These were my mother's. Felt soles. You'll make no sound at all. Not to anything.
+> **{PLAYER} got the TIPTOE SLIPPERS!**
+> **{PLAYER} chooses:**
+> - Whisper "thank you." → **TOBIAH:** *(He grins and signs "you're welcome," then whispers it.)*
+> - Sign "thank you," copying Tobiah. → **TOBIAH:** *(His eyes go wide. He signs back very fast. Agnes laughs without a sound.)*
+> **AGNES STILLWATER:** *(whispering)* A Hushear grows into a Silencale at Lv 22. Then it needs a quiet trainer.
+> **AGNES STILLWATER:** *(whispering)* Win 10 battles with it in your party and never use a sound move. Not once. Not by anyone on your side.
+> **AGNES STILLWATER:** *(whispering)* Shriek, Howl, Organ Dirge, Name Call, anything with a music note. I'll count. Quietly.
+> **AGNES STILLWATER:** *(whispering)* Then level it. Quietfold. The quietest Echo there is.
+
+---
+
+### MAR-E10: "Body Shop" (Fenderbug)
+**Type:** Evolution
+**Where:** Starlite Drive-In, the back-lot body shop   **Trigger:** Talk to Mechanic Roz Tread   **Needs:** `MAR_TRAM`
+**Reward:** dent counter on each Fenderbug's summary page; the nightly **Demolition Derby** battle. Sets `MAR_E10`
+
+> *(A garage with a neon wrench sign. Jacks, tires, a radio playing doo-wop. A woman in coveralls slides out from under a car on a roller board.)*
+> **ROZ TREAD:** Dents? Pfft. My cars fix their own dents. Mostly out of spite.
+> **ROZ TREAD:** Roz Tread. Mechanic. That little bug-car in the back row? Fenderbug. Jealous little thing. Loves its owner.
+> **ROZ TREAD:** Gets all dented up protecting you, then POP. The dents pop right back out. All by itself.
+> **ROZ TREAD:** Ten times, and it's had enough practice to grow. Bring it down to 1 HP, then heal it up. Ten times.
+> **ROZ TREAD:** Then Lv 30 or more, and it grows fins. Tailfinor. The prettiest car on the lot. Don't tell the other cars.
+> **{PLAYER} chooses:**
+> - "How do I get it to exactly 1 HP?" → **ROZ TREAD:** "The Derby! My cars tap. Gentle. Every hit leaves you at 1 HP. Never zero. I'm a professional."
+> - "Doesn't that hurt it?" → **ROZ TREAD:** "Nah. It's a car. It likes the bumper cars. Look at it. It's grinning. With its grille."
+> **Demolition Derby (once per night, free):** **BATTLE:** Mechanic Roz Tread (Tailfinor Lv 64, Tailfinor Lv 64). Her Echoes only use **Fender Tap** (leaves the target at 1 HP, never faints it). Healing a Fenderbug from exactly 1 HP (any item, move, Healing Inn or the Green Room) counts once.
+> **ROZ TREAD (after 10):** Ten dents, ten pops. That's a car with character. Level it up and let's see those fins!
+
+---
+
+### MAR-E11: "The Understudy" (Marquee move tutors)
+**Type:** Evolution (move tutors)
+**Where:** The Lobby, beside the stage curtain; plus each move's home set   **Trigger:** Talk to Understudy Ophelia Wings   **Needs:** `MAR_TRAM`
+**Reward:** Ophelia teaches all six Marquee tutor moves (2,000 coins each). Each home-set tutor teaches its own move free. Sets `MAR_E11`
+
+> **OPHELIA WINGS:** Oh! A lead! An actual lead! I'm the understudy. I'm always ready to step in.
+> **OPHELIA WINGS:** Ophelia Wings. I know your lines. I know your Echo's lines. I know the CURTAIN'S lines.
+> **OPHELIA WINGS:** Every big Marquee move has a teacher out on the sets. But they're busy, and they're far.
+> **OPHELIA WINGS:** So I learned all of them. Every part. For a small fee. Understudies have rent.
+> **OPHELIA WINGS:** "Breathtaking." That's a review of me. I wrote it. It still counts.
+
+| Move | Type | What it does | Free from (home set) | Ascension it helps |
+|---|---|---|---|---|
+| **Organ Dirge** | Fright (sound) | Lowers Special Defense of all foes | Organist Marguerite Pell, Opera cellars (MAR-S16) | Arianight → Crescendusk (Lv 40 while knowing it) |
+| **Mirror Call** | Mind | Summons a mirror double that takes the next hit | Honoria Glass, the Funhouse Beehive | Hivegleam → Swarmglass (use it 5 times in one battle) |
+| **Happy Thought** | Toon | Heals 1/4 HP and clears Fear from the user | Marshall Puffington, the Carnival parade float | Puffsquish → Stompuff (level up in a battle where it used Happy Thought) |
+| **Name Call** | Spirit (sound) | Hits harder each time it's used in a row | Ms. Delphine Waite, the Hilltop attic | Bioscarab → Waitroomor (use it 3 times in a row) |
+| **Showstopper** | Verdant (sound) | A big hit that also makes the foe flinch on the first turn only | Petunia Vine, Vine & Sons Florist (Deadmart) | Chompetal → Floracroon (Lv 50 while knowing it) |
+| **Vanishing Act** | Mind | Raises the user's evasion by 2 stages | Clarence Vane, the Lab Stage | Unseenewt → Vanishire (level up with evasion raised in a dark place) |
+
+**The home-set tutors (short scenes):**
+> *(The Funhouse Beehive: a mirrored booth behind the mirror maze. Bees made of light buzz between the glass.)*
+> **HONORIA GLASS:** Ssssay it five timesss. No more. No lesss. Then ssstep back.
+> **HONORIA GLASS:** Mirrorbees come when called. Mirror Call, five timesss in one battle, and a Hivegleam becomesss a Ssswarmglass.
+> **HONORIA GLASS:** Mirrorbeesss become Hivegleamsss at Lv 22. I don't look in mirrorsss. They look back. Buzz.
+
+> *(The Carnival parade route. A giant float shaped like a smiling marshmallow. A man in a puffy white suit waves from the top.)*
+> **MARSHALL PUFFINGTON:** Think of something nice! Nicer! NICER! There! Feel that?!
+> **MARSHALL PUFFINGTON:** Mallowpups think one harmless thought and grow huge! Mallowpup to Puffsquish at Lv 20!
+> **MARSHALL PUFFINGTON:** Then teach a Puffsquish Happy Thought, use it in a battle, and level it in that same battle. STOMPUFF!
+> **MARSHALL PUFFINGTON:** Biggest, softest, happiest Echo in the sky! Hug? You're getting a hug. Squish.
+
+> *(The Hilltop attic: a little model town on a table. A bored woman at a desk with a stamp and a sign: TAKE A NUMBER.)*
+> **DELPHINE WAITE:** Take a number. You're number... nine hundred billion. Have a seat.
+> **DELPHINE WAITE:** Afterbugs. Say the name three times at the model and one pops out. Very rude. Very funny.
+> **DELPHINE WAITE:** Afterbug to Bioscarab at Lv 22. Bioscarab uses Name Call three times in a row, and it's promoted. Waitroomor.
+> **DELPHINE WAITE:** Promoted to running the waiting room. Like me. Congratulations. It's forever. *(stamp)*
+
+> *(Vine & Sons Florist. A giant potted plant with a mouth like a flower bud sways to a song only it hears.)*
+> **PETUNIA VINE:** It's not hungry. It's growing. There's a difference. Is there?
+> **PETUNIA VINE:** Snapsprouts become Feedleafs at Lv 16. Then they eat twenty treats. Then Chompetals.
+> **PETUNIA VINE:** A Chompetal at Lv 50 that knows Showstopper? It sings the big number. Floracroon. The whole mall claps.
+> **PETUNIA VINE:** I'll teach Showstopper for free. Please. It needs an audience. It keeps singing to ME.
+
+> *(The Lab Stage. A hat floats by itself beside a coat rack.)*
+> **CLARENCE VANE:** I'm right here. No, here. The hat. Follow the hat.
+> **CLARENCE VANE:** Glassprigs fade into Unseenewts at Lv 25. To fade the rest of the way, it needs Vanishing Act.
+> **CLARENCE VANE:** Raise its evasion, stand somewhere dark, and level it. Poof. Vanishire. Only its clothes show.
+> **CLARENCE VANE:** Wear the 3D Glasses, by the way. You'll see us. It's nice to be seen. Occasionally.
+
+---
+
+### MAR-E12: "Snack Attack" (the treat counter)
+**Type:** Evolution
+**Where:** The Lobby, Concessions   **Trigger:** Talk to Popcorn Pete with an Oozeplop or Feedleaf in the party   **Needs:** `MAR_TRAM`
+**Reward:** treat counter on the summary page of every Oozeplop and Feedleaf. Concessions adds **Popcorn Balls** (200 coins), **Lullaby Tea** (after MAR-S34), **Candy Hearts** (February), and **Midnight Snacks** (after MAR-S30, after midnight only). Sets `MAR_E12`
+
+> **POPCORN PETE:** Popcorn, Reel Ink, Lantern Oil! And now TREATS! The fourth food group!
+> **POPCORN PETE:** That blob? That plant? They've got appetites. Twenty treats each, and they grow.
+> **POPCORN PETE:** What's a treat? Anything you feed by hand that raises Bond. Here's the menu.
+> *(Treats that count: Butter Roll, Popcorn Ball, Shepherd's Biscuit, Slice of Birthday Cake, and a Candy Heart if you feed it instead of letting it be held. Feeding a Midnight Snack counts too, but a fed snack is gone, so it can't be held for Glidget.)*
+> **POPCORN PETE:** Oozeplop: twenty treats, then level it. Gelatonne. Feedleaf: twenty treats, then level. Chompetal.
+> **POPCORN PETE:** I'll keep a tally. Twenty little ticks. Don't feed it popcorn butter on the side. I've tried. Don't.
+> **(at 20):** **POPCORN PETE (on the Pageturner):** "Twenty! That one's full! Level it before it eats my stand!"
+
+---
+
+### MAR-E13: "House Calls" (Croakchild)
+**Type:** Evolution
+**Where:** Ring Road Cul-de-sac, House 9   **Trigger:** Enter House 9 at night   **Needs:** `MAR_TRAM`
+**Reward:** the **House Card** (a stamp card in the Lorebook: 12 houses). Sets `MAR_HOUSES` counting, `MAR_E13`
+
+> *(A two-story house with creaky stairs. Every door upstairs is a little bit open. A sulky black cat sits on the bottom step. A woman with a broom stands very still.)*
+> **BERNADETTE PRUITT:** I'm fine. I've been fine for days. *creak* AAH. Fine.
+> **BERNADETTE PRUITT:** Bernadette Pruitt. House-sitter. The owners left. Forty years ago. I'm very committed.
+> **BERNADETTE PRUITT:** There's a little pale ghost-child who croaks. On the stairs. Under the covers. In the cupboard.
+> *(Croak. At the top of the stairs: a pale little frog-ghost in a too-big shirt. A Croakchild. It ducks behind the banister.)*
+> **BERNADETTE PRUITT:** It follows people home. It visits every house it can find. It doesn't want to be stuck in one.
+> **BERNADETTE PRUITT:** A Croakchild grows into a Stairsulk at Lv 26, inside a house. This one. Any house.
+> **BERNADETTE PRUITT:** But a Stairsulk only grows into a Clingcurse after it's seen ten houses up here. It's nosy.
+> **BERNADETTE PRUITT:** Here. A stamp card. Each Marquee house you walk into, you get a stamp. Ten stamps, then a level.
+> **{PLAYER} got the HOUSE CARD!**
+> **BATTLE:** Wild Croakchild Lv 58 *(it pops out from under the covers in the main bedroom; jump scare if your Lantern's out)*
+> **BERNADETTE PRUITT:** See? Fine. Totally fine. *creak* Okay that one was the cat.
+> *(The House Card lists the 12 Marquee houses (see 14.2). A stamp appears the first time you enter each one with a Stairsulk in your party, or any time before you got one: stamps count for your whole Lorebook.)*
+
+---
+
+### MAR-E14: "Three Nights in the Pines" (Twigfawn)
+**Type:** Evolution
+**Where:** Camp Lost Pines, the Stickwood and the tent   **Trigger:** Meet Documentarian Reggie Lens in the Stickwood at night   **Needs:** `MAR_TRAM`
+**Reward:** the **Lost Pines Tent** (a rest spot), night counter. Sets `MAR_E14`
+
+> *(Dark woods. Little figures made of twigs and twine hang from the branches and turn slowly. A shaky flashlight. A young man filming everything with a camcorder.)*
+> **REGGIE LENS:** Day three. Reggie here. Still lost. This is fine. This is footage.
+> **REGGIE LENS:** Oh! A person! Are you real? Say something only a real person would say.
+> **{PLAYER} chooses:**
+> - "I like bread." → **REGGIE LENS:** "...Dr. Kestrel told me about you. Okay. You're real."
+> - "Are YOU real?" → **REGGIE LENS:** "I hope so. I've been talking to my camera for three days. It's a good listener."
+> **REGGIE LENS:** I came to make a documentary. "The Woods Where Nobody Comes Back." Except I keep coming back. Every morning. Same tent.
+> *(A little fawn made of twigs and leaves, with glowing green eyes, steps into the flashlight beam. A Twigfawn. It tilts its head at the camera.)*
+> **REGGIE LENS:** THAT. That's what I've been filming. It makes the stick figures. It's... decorating.
+> **REGGIE LENS:** Twigfawns grow into Stickstags at Lv 22, in a forest at night. These woods.
+> **REGGIE LENS:** But a Stickstag only grows up after it's spent three whole nights out here with you. Lantern out.
+> **REGGIE LENS:** In the dark, it makes its little twig people. In the light, it's too shy. Three nights. Then level it, lantern out.
+> **REGGIE LENS:** Use my tent. Sleep there with your Lantern off, and the night passes. I'll count. On camera.
+> **Rule:** resting in the Lost Pines Tent with your Lantern off moves the clock to dawn and counts 1 night for every Stickstag in your party (once per in-game night). After 3 nights, level it up with your Lantern off to get Corneroot.
+> **BATTLE:** Night-Vision Nora (Nightlens Lv 61, Tripodeer Lv 63, Stickstag Lv 64) *(she's filming Reggie filming you: "I can see you. In green. You look scared.")*
+> **REGGIE LENS (after 3 nights):** Night three. Reggie here. Something's in the corner of the tent. It's a Stickstag. It made me a little twig Reggie. I'm keeping it.
+
+---
+
+### MAR-E15: "Eight Genres" (Stubbit)
+**Type:** Evolution (multi-form)
+**Where:** Vault Video, the eight genre aisles   **Trigger:** Talk to Manager Desmond Blockley at the counter with a Stubbit in the party (or after catching one)   **Needs:** `MAR_TRAM`
+**Reward:** the eight **Genre Reels**, one from each aisle. Reels are not used up (an Echo "watches" them). Desmond sells spares (3,000 coins each). Sets `MAR_E15`
+
+> *(Rows and rows of boxy tapes under buzzing lights. Eight aisles with hand-painted signs. A tired man in a vest leans on the counter.)*
+> **DESMOND BLOCKLEY:** Welcome to Vault Video. We never close. I have never slept.
+> **DESMOND BLOCKLEY:** Desmond Blockley. Night manager. Is that a Stubbit? A little ticket stub with legs?
+> **DESMOND BLOCKLEY:** Stubbits are movie fans. Whatever genre they watch first, that's who they become. Forever.
+> **DESMOND BLOCKLEY:** I keep one reel of each genre in each aisle. The best one. Go find them. Pick carefully.
+> **DESMOND BLOCKLEY:** ...I'm not excited. This is my excited face. I love this.
+> **The eight aisles** (each has one reel, a short scene, and sometimes a battle):
+> - **SLASHER aisle:** a dim hallway of tapes. A Stubslash stands perfectly still at the end. It doesn't move. When you look away, it's closer. It hands you the **Slasher Reel**.
+> - **CREATURE aisle:** the floor is wet. A puddle bubbles. **BATTLE:** Wild Stubscale Lv 60. Then the **Creature Reel** floats up.
+> - **GHOST aisle:** a soft wail. A Stubwhisp in a white sheet drifts by and drops the **Ghost Reel** in your bag. "Ooooo." (It means "you're welcome.")
+> - **WITCH aisle:** a tiny cauldron bubbles on a shelf. Stir it 3 times (a prompt) and the **Witch Reel** rises out of the green steam.
+> - **VAMPIRE aisle:** a Stubfang hangs upside down from the ceiling sign. It won't come down until you turn off your Lantern. Then it drops the **Vampire Reel**.
+> - **SPACE aisle:** a tiny saucer zips between shelves. **BATTLE:** Wild Stubstar Lv 60. Then the **Space Reel**.
+> - **COMEDY aisle:** a Stubgiggle in a rubber monster mask pops out of a popcorn tub. Laugh at its joke (any choice) and get the **Comedy Reel**. *"Why did the ticket go to the movies? To get PUNCHED. Hee hee."*
+> - **FOOTAGE aisle:** everything's green, like night-vision. A red dot blinks. Follow the dot to a camcorder: inside, the **Footage Reel**.
+> *(Back at the counter.)*
+> **DESMOND BLOCKLEY:** All eight. Huh. Nobody's ever found all eight. I'm feeling something. Is it joy? It might be joy.
+> **DESMOND BLOCKLEY:** Show a Stubbit a reel, and it becomes that genre's form. Slasher: Stubslash. Creature: Stubscale.
+> **DESMOND BLOCKLEY:** Ghost: Stubwhisp. Witch: Stubhex. Vampire: Stubfang. Space: Stubstar. Comedy: Stubgiggle. Footage: Stubstatic.
+> **DESMOND BLOCKLEY:** One reel per Stubbit. Once it's chosen, it's chosen. Like me and this job.
+> **DESMOND BLOCKLEY:** Stubbits hide in every aisle here. And on the Lobby carpet, under dropped popcorn. Catch a few. Collect them all. I'm not saying that like a slogan. I'm saying it because they're cute.

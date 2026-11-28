@@ -3455,3 +3455,61 @@ Decorations (no effect): Duckling Sash, Golden Toolbox, Paid-in-Full Bell, Berry
 | `RES_STAVE_WINS`, `RES_NOHEAL`, `RES_FLEE_STREAK`, `RES_FAINTS`, `RES_NIGHTS`, `RES_PLAINS_STEPS`, `RES_TOWERS`, `RES_FIRSTMOVE`, `RES_NOHIT`, `RES_SOUNDWINS`, `RES_PADWINS`, `RES_TURBO_WINS`, `RES_WINS`, `RES_FINISHER` | Per-Echo counters (X3) |
 
 ---
+### X13. Evolution checklist: the 50 new families
+
+Every Ascension of every new family, and where the game supplies it.
+
+| Family | Ascensions (in order) | Where / how (mission ID) |
+|---|---|---|
+| Barrelump | → Girderwomb Lv 20 → Kegtyrant: 10 Blockton wins holding 25 Barrel Staves | Girder Yard; Foreman Rivetta, RES-E08 |
+| Invadink | → Marchquid Lv 16 → Swarmsquid Lv 32 at night → Mothersquid: 30,000 on Formation → Armadasquid: 10 waves no misses (NG+) | Bonus Basement; Rex, RES-E10; NG+ in X10 |
+| Hopduck | → Logleaper: 2,000 steps on Level 1-1 Plains → Crossdrake Lv 34 | Crossing Guard Pearl, RES-S11 |
+| Beamzing | → Swoopfly Lv 22 → Captivore: Lv 40 holding the Dual Fighter chip | Twin Wings cabinet, RES-E10 |
+| Snoutle | → Cubesnoot: 10,000 in Stack Attack | Joystick Palace cabinet (RES-E06); Rex's hint, RES-E10 |
+| Vectink | → Wedgecuttle Lv 24 → Hyperspacid: Warp Button | Vector Void cabinet, RES-E10 |
+| Paddlay | Single stage | Paddle Pete explains, RES-N2 |
+| Copikid | → Blastercham Lv 18 → Weaponeon: level up after all 4 RES Seals → Arsenacham: Copy Chip (Lv 50+) → Omnicham: beat all 4 RES Chapter Masters again in NG+ | Dr. Rivet, RES-E16; NG+ rematches, X10 |
+| Puffgulp | → Swallowpuff Lv 18 → Copypuffer: Puff Star (Lv 36+) | Starkeeper Twinkle, RES-S12 |
+| Cratequoll | → Twistquoll: 100 crates broken in Blockton → Vortexquoll: Lv 38 holding 3 Guardian Feathers | Inspector Cragg and Featherface, RES-E09 |
+| Summitpika | → Dashpika Lv 18 → Peakpika: Lv 36, max Bond / **or** → Mirrorpika: Lv 36 at night holding the Mirror Shard | Climber Juniper, RES-E20 |
+| Thimblet | → Fingershot Lv 20 → Bosschip: 5-win Coin-Op City streak and refuse the contract / **or** → Hellhench: Devil's Contract | Duke Dealer, RES-E21 |
+| Paleskate | → Nailstrider Lv 18 → Vesselskate: Lv 34 in the Lag Temple → Sealstrider: Lv 48 holding the Pale Charm / **or** → Voidskater: Lv 48 in the Glitch Fields at midnight | Lamplighter Wick, RES-E22 |
+| Shellshot | → Morphermit Lv 18 → Plasmermit Lv 36 → Huntermit: Heat Coil (Lv 52+) / **or** → Phazermit: Lv 36 holding the Void Shard in the Glitch Fields → Voidermit: level up | The Underdeep and Glitch Fields, RES-E22; Nova's hints |
+| Whipgoose | → Chainmongo Lv 22 → Nightbane: level up in Checkpoint Keep at night holding the Holy Flask | Sister Candela, RES-S19 |
+| Inkfox | → Brushkit: Lv 24 during the day → Solarbrush: Sun Brush (Lv 44+) | Painter Sumi, RES-S20 |
+| Dropple | → Peachlump Lv 15 → Royaljel: level up with 7 other Dropple-line Echoes (Lv 32+; Jelly Wagon) → Chromajel: 3 flee wins in a row (Lv 50+) | Jelly Rancher Gummy, RES-E18 |
+| Moachick | → Ridermoa: feed 30 Pixel Berries → Goldmoa: win the Moa Derby | Moa Rancher Rosa, RES-E13 |
+| Newtknight | → Bladenewt Lv 28 → Valornewt: Hero Medal at the Lag Temple | Chronicler Tock, RES-S21 |
+| Sparelamb | → Mercylamb Lv 16 → Kindram: Lv 32 after 30 mercy runs / **or** → Dustram: Lv 32 after 100 defeats without a catch | Shepherd Fennimore, RES-E28; Stat Tracker, RES-S10 |
+| Psypossum | → Battypossum Lv 20 → Rockinpossum: level up after calling Mama Marigold on the Save Point Inn phone (Lv 40+) | Mama Marigold, RES-S13 |
+| Commandfal | → Ensignfal Lv 18 → Captainfal Lv 34 → Paragonfal: Lv 52 after 10 kind answers / **or** → Renegfal: Lv 52 after 10 harsh answers | Captain Vale and the Bridge Sim, RES-E27; tagged choices across this section |
+| Jabrimp | → Pulseshrimp Lv 16 → Risingshrimp Lv 32 → Masterimp: 20 Turbo Loop wins at max Bond / **or** → Darkshrimp: Lv 45 at midnight after 3 losses in a row | Master Ruo, RES-S23 |
+| Stingnin | → Chainhornet Lv 25 → Hellhornet: level up in the Glitch Fields after a finishing-move win | Hooded Hornet, RES-S23 |
+| Jabrat | → Uppercat Lv 22 → Titlerat: beat a trainer whose lead is 15+ levels higher | Bell Belinda's Champ Ladder, RES-S22 |
+| Plateram | → Visoram Lv 18 → Ringram Lv 34 → Legionram: level up holding a Shield Core after 50 wins → Mythram Lv 70 | Quartermaster Hex, RES-S28 |
+| Riptoat | → Shredstoat Lv 25 → Rampstoat: Lv 45 holding a Hellforge Shard | Forge Warden Ignis, RES-S25 |
+| Portamouse | → Wormouse Lv 24 → Testmouse: clear 19 Science Arcade test rooms | TESSA, RES-E12 |
+| Blobslug | → Chainslug Lv 20 → Combudi: a 5-chain in Stack Attack Chain Mode | Combo Kid Cleo, RES-E11 |
+| Slingpuff | → Towerpuff: 50 wins with a physical move as the last hit | Tower Topper Tucker, RES-S18 |
+| Flapfin | Single stage | Flap Kid Finn explains, RES-N2 |
+| Hoverbel | → Jetcatfin Lv 24 → Boltcatfin: Turbo Loop Grand Prix time trial under 2 minutes | Time Trial Tamsin, RES-E13 |
+| Stalkhorn | → Coatrhino Lv 20 → Tyrhino: Lv 38 at night → Mutarhino: Virus Vial (Lv 55+) | Caretaker Gloam, RES-S26 |
+| Fogmantis | → Cagemantis: Lv 26 in fog → Headsmantis: Lv 46 while the siren plays | Bellringer Ottoline, RES-S27 |
+| Animabadger | → Showbadger Lv 20 → Nightbadger: level up between midnight and 6 AM → Springbadger: level up in Coin-Op City 5 nights in a row → Phantobadger: level up at 3 AM on a new moon | Night Guard Nico, RES-E14 |
+| Ashboar | → Hollowboar: Lv 20 at the Save Point Inn → Emberboar: Lv 38 after fainting 10 times → Flamelord: Ember of Kindling / **or** → Darkboar: Dark Sigil at night | Firekeeper Embry, RES-E23 |
+| Honkgoose | Single stage | Gardener Prim, RES-S17 |
+| Bundlet | → Bundlebloom: give 6 different berries, flowers or fish (Lv 25+) | Mayor Clover, RES-S16 |
+| Moodkat | → Homekat: Lv 20 with max Bond → Buildkat: level up after fixing 5 Sunny Suburb houses | Handy Hattie, RES-S14; Moodkat Watcher Milo, RES-N2; Bond check by Grandpa Wren (PRO-E03) |
+| Loanster | → Shopster: level up holding 10,000 coins (Lv 20+) → Mortgaster: pay off the 100,000-coin loan at the Spawn Point Ink Shop | Tilly Tallybell, RES-S15 |
+| Rollbeet | → Clumpbeet Lv 16 → Cosmobeet: 500 Sticky Ball pickups (Lv 30+) → Starbeet: Royal Rainbow (Lv 50+) → Galaxbeet: level up on top of Continue Spire at night | Duchess Comet, RES-E19 |
+| Steplet | → Arrowhare: 10 wins holding the Dance Pad → Perfectare: 100-combo on the Joystick Palace Dance cabinet | Dance Queen Dee, RES-E15 |
+| Lyrebeat | → Rhymebird: 10 wins with a sound move as the last hit (Lv 30+) | MC Mixtape (and his sound-move lessons), RES-E15 |
+| Prinlion | → Paladion Lv 18 → Crusalion Lv 34 → Sunmane: Lv 55 with max Bond / **or** → Lichlion: Cursed Runeblade → Frostthrone: level up | Knight Aldric, RES-E24 |
+| Chargelet | → Raidrooster: 25 wins using the first move every turn | Brave Barnaby, RES-S24 |
+| Boxtortle | → Sneaktortle: level up after 10 no-hit wins → Ghosttortle Lv 42 / **or** → Twintortle: trade holding the Clone Gene | Sergeant Snooze and Dr. Helix, RES-E29; Barter Bea (PRO-E02) or Swap-Shop Sally (CAP-S06) |
+| Drillatee | → Diveatee Lv 22 → Guardatee: Lv 40 after setting 7 RES-caught Echoes free / **or** → Plasmatee: Harvest Vial | Diver Marlow and Mr. Glimmerby, RES-E25 |
+| Crewpole | → Taskfrog: Lv 24 during the day / **or** → Sustoad: Lv 24 at night holding the Sabotage Chip | Crew Chief Kiko, RES-E26 |
+| Embraven | → Runraven Lv 18 → Boonraven: 5 wins in a row without healing → Escaraven: 10 wins in a row without healing (NG+) | Biscuit, the Loop Below, RES-E30; NG+ in X10 |
+| Blankit | → Valorkit / Spellkit / Sneakit / Healkit / Archkit / Bardkit / Fistkit / Callkit: use the matching class item | Guildmistress Ivy's Class Hall, RES-E17 |
+
+**For `09_ITEMS_AND_EVOLUTION_GUIDE.md` and `00_STORY_BIBLE.md`:** the rows above should be copied into the Respawn Reach tables there, and the new items (X11) into the guide's item list. That's a follow-up edit; this section changes only `06`.
