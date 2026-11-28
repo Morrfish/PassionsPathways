@@ -1213,7 +1213,7 @@ the film filter takes over again until the player reaches Technicolor Crossing.
 | N1 | **Flickerlot** | 1910s-1920s silent-film studio lot. Black-and-white, title cards instead of speech bubbles, a hand-cranked camera clatter | East of Inkspill Landing over the Film-Strip Bridge. Open from `TOO_ARRIVED` | Stage One (a tiny vaudeville stage), the Props Barn, the Film Vault, Continuity Clara's desk. Wild Shysaur, Satchkit, Luckleveret |
 | N2 | **The Velvet Crackle** | 1930s jazz cellar under Gigglesburg's bandstand. Black-and-white, a crackling microphone, round tables, a tiny stage | Stairs behind the Bandstand. Open from `TOO_ARRIVED`; the band plays fully after `TOO_LAUGHTRACK` | Miss Vivi Vibrato, Ivory Ike (Torch Song tutor), open-mic nights. Crooneal sings here at night |
 | N3 | **Pastel Hollow** | 1930s storybook shorts: soft pastel colors, fairy-tale cottages, everything sways to strings | South road from Technicolor Crossing (cartoon hedges: Cut). Needs `TOO_SEAL_1` and `TOO_COLOR_SEEN` | Three Little Cottages, Big Top Bluff (a circus), Old Whittlewick's toy workshop, Dawdle Fair (a carnival). Wild Huffcub, Earpotto, Stringecko |
-| N4 | **Rerun Row** | 1960s-1990s Saturday-morning TV suburb: flat bright colors, TV-shaped houses, a laugh track that plays from the lamp posts | The Channel Trolley from Technicolor Crossing. Needs `TOO_SEAL_1` | Basketwood Park, Playpen Park, Coral-free "Bubble Fountain", the Toybox Emporium, the Closet Works, the Morphwell house, Game-Night Gwen's rec room, Hutch Field. Many new Echoes |
+| N4 | **Rerun Row** | 1960s-1990s Saturday-morning TV suburb: flat bright colors, TV-shaped houses, a laugh track that plays from the lamp posts | The Channel Trolley from Technicolor Crossing. Needs `TOO_SEAL_1` | Basketwood Park, Playpen Park, the Bubble Fountain, the Toybox Emporium, the Closet Works, the Morphwell house, Game-Night Gwen's rec room, Hutch Field. Many new Echoes |
 | N5 | **Clayhand Workshop** | Stop-motion clay studio inside the cliff in Cliffhanger Gulch. Thumbprints on everything, everything moves in little jerks | Door below the post office. Open from first arrival in Cliffhanger Gulch | Inventor Ogden Crumpet, clay bins, a toy train track. Wild Lumpnewt, Browkit |
 | N6 | **Jinglemoor** | 1960s holiday-special village: felt-and-wire stop-motion look, snow that falls in little cotton balls | Painted cliff ladders north of Cliffhanger Gulch (Climb). Needs `TOO_SEAL_2` | The sleigh paddock, Glimmering Hall (an ice palace), Grumble Crag, Frostfeather Peak (blizzards), the Pinecone Glacier |
 | N7 | **Mudgrumble Bog** | 2000s swamp-movie look, mossy and glossy, with a cozy outhouse that is somehow a landmark | Off the lower end of Mistwood Lane, by the Mystery Snack Club bus stop. Needs `TOO_SEAL_1` and `TOO_COLOR_SEEN` | Old Bogsworth's cottage, the Oddpine Shack (a mystery-summer shack). Wild Bogling, Deltray |
@@ -1358,12 +1358,12 @@ He points a lot. Trainer.
 #### Gigglesburg (black-and-white)
 
 **MISS VIVI VIBRATO** — The Velvet Crackle. The club's star singer: tiny, huge-eyed, a voice like a squeaky music box.
-She answers every question with a little "boop." Trainer.
-> **MISS VIVI VIBRATO:** Welcome to the Velvet Crackle, sugar! Boop!
+She ends every sentence with a little scat: "doo-wah!" Trainer.
+> **MISS VIVI VIBRATO:** Welcome to the Velvet Crackle, sugar! Doo-wah!
 > **MISS VIVI VIBRATO:** We had the hottest little band in town. Then the laughs left, and the notes went flat.
 > **MISS VIVI VIBRATO:** A song without a laugh in it is just... noise with manners.
 > **BATTLE:** Miss Vivi Vibrato (Crooneal Lv 9, Swabling Lv 8, Gobblurt Lv 9)
-> **MISS VIVI VIBRATO (if you win):** Oh, you're a hit! A smash! A real boop-a-doodle!
+> **MISS VIVI VIBRATO (if you win):** Oh, you're a hit! A smash! A real doo-wah-dandy!
 > **MISS VIVI VIBRATO (after `TOO_CRACKLE_2`):** Every night's a full house now. Bring your Crooneal by. It's got pipes!
 
 **IVORY IKE** — The Velvet Crackle, at the piano. An old, round bear-ish fellow who plays with his eyes shut and talks in rhythm.
@@ -1394,7 +1394,7 @@ hams, who laughs "hah-hah!" in two short barks. Trainer. Starts TOO-S15.
 > **BATTLE:** Swabbie Nell (Swabling Lv 9, Swabling Lv 9)
 > **SWABBIE NELL (if you win):** Hah-hah! Ya got gumption. And a decent left hook.
 
-**BIRDCAGE BERTRAM** — Gigglesburg, Bertram's Bird Shop. A fussy, polite little hound in a waistcoat who keeps saying he "thought he saw" something.
+**BIRDCAGE BERTRAM** — Gigglesburg, Bertram's Bird Shop. A fussy, polite little hound in a waistcoat who double-checks every window twice, just in case.
 > **BIRDCAGE BERTRAM:** Good day. I thought I saw a customer. And I did! Splendid.
 > **BIRDCAGE BERTRAM:** The tiny birds here look sweet. They are not. They beat bruisers for breakfast.
 > **BIRDCAGE BERTRAM:** A Cagepeep that beats fifteen Brawl-type Echoes grows a whole golden cage to ride. Mark my words.
@@ -1604,3 +1604,1469 @@ reading glasses on a chain and a rubber stamp marked CANCELLED. Never got the me
 > **SUPERVISOR STET:** Per my last memo: all fun is to be filed, folded and forgotten.
 > **SUPERVISOR STET:** I am Supervisor Stet. In proofreading, "stet" means "leave it as it is." I like things as they are. Grey.
 > **SUPERVISOR STET:** Reruns. That's all cartoons are. The same jokes, over and over. Cancel them.
+
+---
+
+### 12.7 New side quests
+
+### TOO-S09: "Every Take Counts"
+**Type:** Side (key item + gear)
+**Where:** Flickerlot   **Trigger:** cross the Film-Strip Bridge from Inkspill Landing   **Needs:** `TOO_ARRIVED`
+**Reward:** **Blooper Book** (key item), **Flickerframe Specs** (gear, Accessory), 3 Toon Ink, sets `TOO_BLOOPER_BOOK`
+
+> *(A wooden gate with a sign: FLICKERLOT STUDIOS — QUIET ON THE SET. Behind it, someone is cranking a big camera. Clatter-clatter-clatter.)*
+> *(Nobody talks here. Words appear on title cards with curly borders, then flicker away.)*
+> **SILENT SID:** *(title card)* "STOP! WHO GOES THERE?"
+> **SILENT SID:** *(title card)* "A NEW FACE! WE NEED A NEW FACE! OURS ARE ALL WORN OUT."
+> *(A woman with pencils in her bun hurries over. She is the only one who talks out loud. Everybody stares at her.)*
+> **CONTINUITY CLARA:** Don't mind them. Silent era. They think talking is a fad.
+> **CONTINUITY CLARA:** Continuity Clara. I make sure every scene matches the last one. Hats, shoes, pies, all of it.
+> **CONTINUITY CLARA:** But we've got a problem. Our star, Shysaur, won't come out from behind the curtain.
+> **CONTINUITY CLARA:** And our best prop-kit took the prop bag. And our lucky hare ran into the vault. No star, no bag, no luck.
+> **CONTINUITY CLARA:** No picture. Help us shoot one scene, and I'll make it worth your while.
+> **{PLAYER} chooses:**
+> - "Lights, camera, action!" → **SILENT SID:** *(title card)* "THEY KNOW THE WORDS! HIRE THEM!"
+> - "I've never been in a movie." → **CONTINUITY CLARA:** Nobody here has. It's 1912. Movies are brand new. *(scribble)*
+
+> *(Scene 1: Stage One. A small curtain trembles. Two shy eyes peek out.)*
+> **CONTINUITY CLARA:** Shysaur. Biggest star on the lot. Also the shyest. Walk at it and it hides.
+> **TUTORIAL PROMPT:** Stand still. Don't press anything. Let it come to you.
+> *(After 3 seconds, a chubby striped dinosaur calf tiptoes out, blinking.)*
+> *(If the player moves:)* *(It squeaks and dives back behind the curtain. Try again.)*
+> **BATTLE:** Wild Shysaur Lv 6 (shy: it won't flee once the battle starts)
+> **CONTINUITY CLARA:** It came out! Shot one, done. *(scribble)* Now the prop bag.
+
+> *(Scene 2: the alley behind the Props Barn. A grinning striped skunk kit is dragging a carpetbag bigger than itself.)*
+> *(It pulls out a ladder, climbs onto the roof, and pulls the ladder up after it.)*
+> **CONTINUITY CLARA:** That's a Satchkit. It's holding the bag, so... you know what pulls things out of paws?
+> *(The player uses a Giant Magnet. KLANNNG! The bag flies, the Satchkit hangs on, both land at the player's feet.)*
+> *(If the player has no Giant Magnet: Propsmaster Pockets lends one from pocket twenty-two.)*
+> **BATTLE:** Wild Satchkit Lv 6
+> *(If the player Inscribed it:)* **CONTINUITY CLARA:** Lovely. Note: it kept the bag. Of course it kept the bag.
+
+> *(Scene 3: the Film Vault. Rows of film cans. A skinny long-eared hare zips between them like a bullet.)*
+> **CONTINUITY CLARA:** Our lucky Luckleveret. Fastest thing on the lot. Paint it a tunnel, it can't resist a tunnel.
+> *(Painted Tunnel on the vault wall. ZIP! THUD. The hare's horseshoe necklace sticks out of the painting.)*
+> **BATTLE:** Wild Luckleveret Lv 7
+> **CONTINUITY CLARA:** Star, bag, luck! Sid? We're ready.
+> **SILENT SID:** *(title card)* "ACTION!!"
+> *(The player and {LEAD} act out a silent short: a chase, a pie, a slip. Title cards say "OH NO!" and "OH YES!")*
+> **SILENT SID:** *(title card)* "CUT! PRINT IT!" *(a second card)* "NOW... THE BIG FINALE. A BATTLE!"
+> **BATTLE:** Silent Sid (Shysaur Lv 7, Satchkit Lv 7, Luckleveret Lv 8)
+> **SILENT SID (if you win):** *(title card)* "MAGNIFICENT!!"
+> **SILENT SID (if you lose):** *(title card)* "TAKE TWO!" *(Heal and try again.)*
+
+> **CONTINUITY CLARA:** That's a wrap. Here. My spare **Blooper Book**. It logs every slip, every win, every goof.
+> **CONTINUITY CLARA:** Lots of Toonvale Echoes grow by counting things. Bows. Crits. Trips. This keeps the tally.
+> **CONTINUITY CLARA:** It's already counted everything since you got here. I'm very thorough.
+> **SILENT SID:** *(title card)* "AND THESE!" *(He hands over round spectacles. The lenses are two frames of film.)*
+> **CONTINUITY CLARA:** **Flickerframe Specs.** Wear them and Toon-type Echoes notice you more. They come out to look.
+> **CONTINUITY CLARA:** Same way they come out for a camera. Every cartoon loves an audience.
+
+**Result:** gets the Blooper Book and Flickerframe Specs. Sets `TOO_BLOOPER_BOOK`, `GEAR_FLICKERFRAME`.
+Flickerlot's wild Shysaur, Satchkit and Luckleveret now appear normally.
+
+### TOO-S10: "Hot Notes at the Velvet Crackle" (two parts)
+**Type:** Side (gear + move tutor)
+**Where:** Gigglesburg, the Velvet Crackle   **Trigger:** go down the stairs behind the Bandstand   **Needs:** Part 1 `TOO_ARRIVED`; Part 2 `TOO_LAUGHTRACK`
+**Reward:** Part 1: Torch Song lessons unlocked, 500 coins, sets `TOO_CRACKLE_1`. Part 2: **Inkdrop Bowtie** (gear, Accessory), Crooneal appears on stage at night, sets `TOO_CRACKLE_2`
+
+**Part 1: "The Flat Notes"**
+> *(A smoky little cellar. Round tables. A tiny stage with one big old microphone. Nobody is playing.)*
+> *(A tiny singer with huge eyes sits on the edge of the stage, swinging her feet.)*
+> **MISS VIVI VIBRATO:** Oh! A customer! Sorry, sugar, we're closed. Well, open. But closed in spirit. Doo-wah.
+> **MISS VIVI VIBRATO:** Somebody took the band's sheet music. Every page! Now Ike can only play one note.
+> **IVORY IKE:** *(plink)* ...That's the note.
+> **MISS VIVI VIBRATO:** I saw grey hoodies run out with a folder. And a little seal pup chased them. Brave little thing!
+> **MISS VIVI VIBRATO:** The pages blew all over Gigglesburg. Could you find 'em? There are four.
+> *(Four sheet-music pages, each a runner that flutters along like a paper bird:)*
+> - Page 1: on the Healing Inn roof. Falling Anvil (it gets pinned flat; it's paper, it doesn't mind).
+> - Page 2: in a Bobkit's mouth in the alley. Banana Peel the Bobkit. **BATTLE:** Wild Bobkit Lv 8.
+> - Page 3: stuck to the Gigglesburg Pier crane. Giant Magnet (it's paper-clipped).
+> - Page 4: Redactor Grunt Doug is "reading" it. Upside down.
+> **DOUG:** Hey! I'm, uh, redacting this. It's got too many notes. Way too many.
+> **BATTLE:** Redactor Grunt Doug (Swabling Lv 8, Duckat Lv 8)
+> **DOUG (if you win):** Fine! Take it. I can't read music anyway. I thought the little dots were ants.
+> *(Back at the club.)*
+> **IVORY IKE:** Ba-dum! Ba-dum-tss! Oh, that's the stuff. My fingers remember!
+> **IVORY IKE:** Thanks, friend. Tell you what. I'll teach your Echoes a sound move. Torch Song. Free, the first time.
+> **MISS VIVI VIBRATO:** But the band still sounds... sad, sugar. Hear that? No laughter in it.
+> **MISS VIVI VIBRATO:** Jazz needs a little laugh in every note. And this whole town's lost its laugh.
+> *(If `TOO_LAUGHTRACK` is not set:)* **MISS VIVI VIBRATO:** Get the Laugh Track back and we'll swing again. Doo-wah!
+> **Result:** sets `TOO_CRACKLE_1`. Ivory Ike becomes a move tutor (Torch Song).
+
+**Part 2: "Open Mic Night"**
+> *(After `TOO_LAUGHTRACK`. At night the club is packed. Laughter pours down the stairs from the gramophone horn.)*
+> **MISS VIVI VIBRATO:** You did it, sugar! Listen! The gramophone's playing again, and the band's got its giggle back!
+> **MISS VIVI VIBRATO:** Tonight's open mic. And look who wants to sing!
+> *(A black-and-white harp seal pup with enormous lashed eyes and a tiny cloche hat waddles to the microphone.)*
+> *(It sings one squeaky, sweet little song. The whole room sways. The film grain sparkles.)*
+> **MISS VIVI VIBRATO:** That's the pup who chased the Redactors! It's been hanging around the stage for weeks. A Crooneal!
+> **MISS VIVI VIBRATO:** It wants a duet. With your Echo! Sing-off, sugar. Winner takes the encore!
+> **{PLAYER} chooses:**
+> - "We'll sing our hearts out!" → **MISS VIVI VIBRATO:** That's the spirit! Hearts out, toes tapping!
+> - "My Echo can't sing..." → **{LEAD}:** *(makes a loud, terrible noise)* **MISS VIVI VIBRATO:** ...That's jazz, baby!
+> **BATTLE:** Wild Crooneal Lv 9 (it opens with a sound move; Ike plays faster when you're winning)
+> *(Win or Inscribe it. The crowd cheers either way.)*
+> **MISS VIVI VIBRATO:** What a show! Here, a thank-you from the club. My lucky bowtie. Well, the drummer's.
+> *(A floppy black bowtie with round ends that wiggles by itself, like a rubber-hose noodle.)*
+> **MISS VIVI VIBRATO:** The **Inkdrop Bowtie**! Wear it, and your Ink goes down smooth in Toonvale. Like a good song.
+> **MISS VIVI VIBRATO:** And sugar? A Jazzeal that levels up here in Gigglesburg, while the gramophone's playing...
+> **MISS VIVI VIBRATO:** ...becomes a real diva. Spotlights! Pearls! A moon swing! You'll see. Doo-wah!
+> **Result:** gets the Inkdrop Bowtie. Sets `TOO_CRACKLE_2`, `GEAR_INKDROP_BOWTIE`. Wild Crooneal (Lv 6-9) now sing on stage every night.
+
+### TOO-S11: "The Bag of Tricks"
+**Type:** Side (gear)
+**Where:** Flickerlot, the Props Barn   **Trigger:** talk to Propsmaster Pockets after TOO-S09   **Needs:** `TOO_BLOOPER_BOOK`
+**Reward:** **Patchwork Carpetbag** (gear, Back), 2 Giant Magnets, 800 coins
+
+> **PROPSMASTER POCKETS:** You! The new star! I need help. Pocket thirty-one is empty. That's where the bag goes.
+> **PROPSMASTER POCKETS:** Not just any bag. THE bag. The prop bag that holds every prop we've ever had.
+> **PROPSMASTER POCKETS:** The Satchkits keep borrowing it. They pull out a ladder, a pie, a piano... and never put them back!
+> **PROPSMASTER POCKETS:** Now there are props all over the lot and an empty bag somewhere. Find the props first.
+> *(Five props, each with a Satchkit using it. Pull each one in with the Giant Magnet:)*
+> - A ladder, on the water tower. *(The Satchkit climbs down a second ladder from its own bag.)*
+> - A pie, about to be thrown at Silent Sid. *(Sid holds up a card: "NOT THE FACE.")*
+> - A balloon, floating a Satchkit off the ground.
+> - A piano, rolling down the street. *(KLANNNG! The magnet stops it. The Satchkit plays one chord. Bows.)*
+> - A tiny umbrella, held over a sleeping Shysaur. *(Choose:)*
+>   - Leave the umbrella. → *(The Shysaur keeps sleeping. Pockets: "Aw. Okay, that one can stay.")* (4 props is enough)
+>   - Take the umbrella. → *(The Shysaur wakes, sees you, and hides. Pockets: "Fair. It IS ours.")*
+> **PROPSMASTER POCKETS:** And the bag? Look. Up there.
+> *(The carpetbag sits on a roof. A grinning Tricksatch stands on top, holding its own smaller bag.)*
+> **BATTLE:** Wild Tricksatch Lv 10 (a rare early Stage II; it pulls a random gag out of its bag each turn)
+> **PROPSMASTER POCKETS:** My bag! Oh, my beautiful, bottomless... wait. It has a hole in it. So THAT'S how it's bottomless.
+> **PROPSMASTER POCKETS:** I've got a new one ordered. You keep this one. It's patched. It's lucky. It's yours.
+> **PROPSMASTER POCKETS:** It's the **Patchwork Carpetbag**. Wear it on your back. Gags you drop sometimes come back to it.
+> **PROPSMASTER POCKETS:** Tip: the kits LOVE magnets. A Tricksatch that levels up holding a Giant Magnet gets... magnetic.
+> **PROPSMASTER POCKETS:** It stuffs the magnet in its bag, the bag gets a pull, and whoosh! A whole starry hole. Grabbagger!
+
+**Result:** gets the Patchwork Carpetbag. Sets `GEAR_CARPETBAG`. Giant Magnets are also sold at the Gag Shop (TOO-M02).
+
+### TOO-S12: "Lasagna Mondays"
+**Type:** Side (evolution item + gear)
+**Where:** Gigglesburg, Healing Inn kitchen   **Trigger:** talk to Chef Ricotta Rosa   **Needs:** `TOO_ARRIVED`
+**Reward:** 1 **Hot Lasagna**, Hot Lasagna on sale (300 coins), **Napping Nightcap** (gear, Head)
+
+> *(The kitchen behind the Healing Inn. Steam, pots, and a chubby capybara pup asleep in a colander.)*
+> **CHEF RICOTTA ROSA:** Shhh! Don't wake him! ...Ah, he won't wake up. He never wakes up. Unless...
+> **CHEF RICOTTA ROSA:** That's Pudge. A Napybara. He lives in my garden. He eats my lasagna. ALL my lasagna.
+> **CHEF RICOTTA ROSA:** But today, disaster! The oven's gone cold. Somebody left a grey brick of ice inside it!
+> **CHEF RICOTTA ROSA:** Redactors. They hate warm food. They say it's "too cozy." TOO COZY? There's no such thing!
+> **CHEF RICOTTA ROSA:** I need three things to fire it back up. Hot coals, fresh tomatoes, and a big, warm laugh.
+> - **Hot coals:** from Bandleader Bob's tuba (he's been storing them in there "for warmth"). Ask nicely, or win a quick duet: **BATTLE:** Bandleader Bob (Gobblurt Lv 9, Crooneal Lv 9).
+> - **Fresh tomatoes:** from the Toadstool Ring garden. Elder Puffcap trades them for a rhyme. *(Choose any line; he laughs at all of them.)*
+> - **A warm laugh:** needs `TOO_LAUGHTRACK`, or make Nurse Belle laugh with a gag: slip on your own Banana Peel. *(WHOOP! SPLAT!)* **NURSE BELLE:** Hee hee! Oh, toots!
+> *(The oven roars. Rosa bakes. The smell wakes Pudge at once. He floats toward it like a balloon.)*
+> **CHEF RICOTTA ROSA:** Ha! See? Wakes for lasagna! Every time!
+> **CHEF RICOTTA ROSA:** Here, take a pan. Feed five of these to a Napybara and it'll learn to hold the pan itself. Lasagnabara!
+> **CHEF RICOTTA ROSA:** I'll sell them now, 300 a pan. And this... *(She pulls a striped nightcap with a pom-pom off Pudge's head.)*
+> **CHEF RICOTTA ROSA:** Pudge's spare **Napping Nightcap**. Wear it, and you can nap on any bench. Wake up when you like.
+> **CHEF RICOTTA ROSA:** Morning, evening, night. Some Echoes only grow at a certain hour, you know. Now you won't have to wait!
+> **CHEF RICOTTA ROSA:** Oh, and don't level a Lasagnabara up on a Monday. It hates Mondays. It'll flop into an armchair forever.
+> **{PLAYER} chooses:**
+> - "Noted. Never on a Monday." → **CHEF RICOTTA ROSA:** Unless you WANT a Couchbara. Then ONLY on a Monday!
+> - "What's wrong with Mondays?" → **CHEF RICOTTA ROSA:** Ask Pudge. *(Pudge, asleep, groans at the word.)*
+
+**Result:** gets 1 Hot Lasagna and the Napping Nightcap. Sets `GEAR_NIGHTCAP`. Rosa sells Hot Lasagna (300). The Noticeboard (PRO-E04) shows the day of the week.
+
+### TOO-S13: "The Feather in the Big Top"
+**Type:** Side (evolution item + gear)
+**Where:** Pastel Hollow, Big Top Bluff   **Trigger:** talk to Bandleader Bob in Gigglesburg after `TOO_COLOR_SEEN`   **Needs:** `TOO_SEAL_1`, `TOO_COLOR_SEEN`
+**Reward:** **Magic Feather**, **Bandleader's Jacket** (gear, Top), 1,500 coins
+
+> **BANDLEADER BOB:** Pathfinder! My cousin runs the circus down in Pastel Hollow. He's in a pickle!
+> **BANDLEADER BOB:** The big parade's tomorrow and his band quit. Bring him my spare drum? And my good luck charm?
+> *(He hands over a small drum and a black feather, tied with a ribbon.)*
+> **BANDLEADER BOB:** That feather's magic. Or I THINK it is. Never tested it. Didn't want to find out it wasn't.
+
+> *(Big Top Bluff. Striped tents in soft pastel colors. A shy walrus in a top hat paces.)*
+> **RINGMASTER RUFFLES:** Oh! The d-drum! Bless you. And... is that Bob's feather?
+> **RINGMASTER RUFFLES:** Oh, please. Please, may I borrow it? Not for me. For HIM.
+> *(Behind a bale of hay, a baby lavender hippo hides under its own gigantic ears. They drag on the ground.)*
+> **RINGMASTER RUFFLES:** That's Pinwheel. An Earpotto. The other circus Echoes tease him about the ears.
+> **RINGMASTER RUFFLES:** He's s-supposed to be in the parade. But he won't come out. He thinks the ears are silly.
+> **{PLAYER} chooses:**
+> - "Give Pinwheel the feather." → *(Pinwheel takes it in his mouth. He flaps once. His feet leave the ground. One inch.)* **RINGMASTER RUFFLES:** He's FLYING! A little!
+> - "Tell him his ears are great." → *({LEAD} flaps its own ears, or arms, or whatever it has. Pinwheel giggles. He peeks out.)* *(Then he takes the feather anyway.)*
+> *(The parade starts. Three circus clown trainers block the way. "No elephants! I mean, hippos! No hippos with big ears!")*
+> **BATTLE:** Clown Trio (Huffcub Lv 14, Stringecko Lv 14, Satchkit Lv 15) — a triple of trainers, one after another
+> *(Pinwheel flies over the crowd on his ears, clutching the feather. The crowd goes wild.)*
+> *(Halfway across, he drops the feather. He keeps flying. He doesn't notice.)*
+> **RINGMASTER RUFFLES:** Look! LOOK! He dropped it! He's still up! He never needed it!
+> *(Pinwheel lands, sees the feather on the ground, and blinks. Then he laughs.)*
+> **RINGMASTER RUFFLES:** Here. Keep the feather. Some little Earpotto out there still needs to believe in it first.
+> **RINGMASTER RUFFLES:** Use it on one and it'll fly. Then later, around Level 40, it'll learn it never needed it.
+> **RINGMASTER RUFFLES:** And take Bob this... no, you keep it. Our old band jacket. Bob would want you to have it.
+> *(A short marching-band jacket in pastel blue with gold braid and a tassel on one shoulder.)*
+> **RINGMASTER RUFFLES:** The **Bandleader's Jacket**. Flyers like the music. Gale-type Echoes learn faster with you. I s-said that perfectly!
+> **BATTLE (optional):** Ringmaster Ruffles (Earpotto Lv 15, Huffcub Lv 14, Stringecko Lv 15)
+
+**Result:** gets the Magic Feather and the Bandleader's Jacket. Sets `GEAR_BANDJACKET`. A gift **Earpotto (Pinwheel)** Lv 12 can be accepted if the party has room *(choose yes/no; if no, he waves and stays with the circus)*.
+
+### TOO-S14: "Once Upon a Lobby"
+**Type:** Side (evolution item)
+**Where:** Technicolor Crossing, the Bijou Cinema lobby   **Trigger:** talk to Lobby Lucille at the concession stand   **Needs:** `TOO_COLOR_SEEN`
+**Reward:** **Storybook** (sold after this, 1,200 coins), 3 Fine Ink
+
+> *(The Bijou lobby: posters, a popcorn machine, and a lady in a pillbox hat behind the counter. LOBBY LUCILLE.)*
+> **LOBBY LUCILLE:** Popcorn? Soda? Storybook? We sell storybooks now. For the kids who can't sit through a whole picture.
+> **LOBBY LUCILLE:** Problem is, they've gone blank. Every page! Some grey-hoodie fella came in and "edited" the whole shelf.
+> **LOBBY LUCILLE:** I've got one good copy left in the back. But the story's got a hole in it. Right in the middle.
+> **LOBBY LUCILLE:** You look like a story-finder. Fill it in?
+> *(The storybook opens on the counter. It's a tale about a clay boy and his pony friend. Page 5 is blank.)*
+> *(The player walks INTO the book. Everything turns into a flat, painted picture-book world.)*
+> *(Inside, a lumpy orange clay newt stares at the empty page, wobbling.)*
+> **LOBBY LUCILLE (from outside the book, muffled):** That's a Lumpnewt! Those little clay fellas walk into books all the time!
+> **{PLAYER} chooses what happens on the blank page:**
+> - "The clay boy finds a dragon, and they become friends." → *(A friendly paper dragon appears. Everyone has tea.)*
+> - "The clay boy and the pony race to the moon." → *(They ride a paper rocket. The moon waves.)*
+> - "The clay boy gets lost, and his friends find him." → *(A search party of paper animals. A big hug.)*
+> *(Any choice works. The page fills with color. The Lumpnewt does a happy wobble.)*
+> **BATTLE:** Wild Lumpnewt Lv 14 (it wants to see if you are a good hero for the story)
+> *(The player steps back out of the book.)*
+> **LOBBY LUCILLE:** Look at that! A whole story again. And the other books are filling in too, from the edges!
+> **LOBBY LUCILLE:** Keep that copy. A Lumpnewt that levels up holding a Storybook walks right into the pages. Comes out taller.
+> **LOBBY LUCILLE:** Those squishy Morphlets like books too, I hear. They turn into bookshelves. Cute as buttons.
+
+**Result:** gets the Storybook. Lobby Lucille sells more Storybooks (1,200). Hint for Morphlet → Readblob.
+
+### TOO-S15: "Shore Leave"
+**Type:** Side (evolution item + gear)
+**Where:** Gigglesburg Pier → Bubbleton   **Trigger:** talk to Swabbie Nell; finish in Bubbleton   **Needs:** `TOO_ARRIVED` to start; `TOO_SEAL_2` to finish
+**Reward:** **Can of Sea Kelp** x1 (more sold at the Bubbleton Ink Shop, 800), **Kelp-Weave Swim Trunks** (gear, Bottom), 2,000 coins
+
+> *(The black-and-white pier. Swabbie Nell sits in her rowboat, squinting at the horizon.)*
+> **SWABBIE NELL:** Hah-hah! Sit, landlubber. I need a favor. A sailor's favor. Those are the heavy kind.
+> **SWABBIE NELL:** Sixty years I've rowed this pier. Never been down to Bubbleton. Too deep. Too wet. Too FISHY.
+> **SWABBIE NELL:** But my old shipmate lives down there. Finn. Runs the Ink Shop. Owes me a can of kelp from 1938.
+> **SWABBIE NELL:** Go down and collect for me, eh? And while yer at it... battle me first. I need to know ya can swim.
+> **BATTLE:** Swabbie Nell (Swabling Lv 9, Swabling Lv 9)
+> **SWABBIE NELL (if you win):** Hah-hah! Ya fight like a squall! Now go. Come back with kelp!
+> *(Later, after `TOO_SEAL_2`, in Bubbleton.)*
+> **INK SHOP CLERK FINN:** Nell? NELL? She's still mad about 1938? It was ONE can!
+> **INK SHOP CLERK FINN:** Fine, fine. One Can of Sea Kelp, on the house. Tell her I said ahoy. A big ahoy.
+> **INK SHOP CLERK FINN:** Tip, friend: a Swabling's got tiny arms, right? Get it to Level 16, then hand it one of these.
+> **INK SHOP CLERK FINN:** Squeeze, gulp, MUSCLES! The can's gone in one go, and those arms go *pop*!
+> **INK SHOP CLERK FINN:** Then win a battle against a higher-level Brawl-type, and it gets bigger still. And at Pineapple Reef...
+> **INK SHOP CLERK FINN:** ...Level 55, at the reef? Whoo. Hurricane of kelp. Bring sunglasses.
+> *(Back on the pier:)*
+> **{PLAYER} chooses:**
+> - Give Nell the can. → **SWABBIE NELL:** *(She opens it, gulps it in one go. Her arms do not change. She's just very happy.)* Hah-hah! Tastes like 1938!
+> - Keep the can for your Echo. → **SWABBIE NELL:** Hah-hah! Smart! Kelp's for growin'. I've done my growin'. Use it well.
+> *(Either way:)*
+> **SWABBIE NELL:** Ya did a sailor proud. Here. My old swim trunks. Woven from Bubbleton kelp. Never rip, never shrink.
+> *(Knee-length trunks of woven green kelp, with a little rope belt and a brass anchor buckle.)*
+> **SWABBIE NELL:** The **Kelp-Weave Swim Trunks**. Ya'll Surf faster, and Tide-type Echoes learn quicker with ya.
+> *(If the player gave Nell the can, Finn sends a second can by mail-fish: "From Finn. Ahoy. A big one.")*
+
+**Result:** gets the Can of Sea Kelp (either path ends with one in the bag) and the Kelp-Weave Swim Trunks. Sets `GEAR_KELP_TRUNKS`.
+
+### TOO-S16: "The Ticking Gizmo"
+**Type:** Side (evolution item + gear)
+**Where:** WACKO Factory, Cliffhanger Gulch   **Trigger:** talk to Assistant Sprocket after `TOO_FACTORY_SAVED`   **Needs:** `TOO_FACTORY_SAVED`
+**Reward:** **Space Modulator**, **Whirlitop Beanie** (gear, Head), 2,000 coins
+
+> **ASSISTANT SPROCKET:** Hello. Invention 1,000 is finished. The Professor is very proud. It ticks.
+> **ASSISTANT SPROCKET:** It is called the Space Modulator. It is supposed to make space more... modulated.
+> **ASSISTANT SPROCKET:** Problem: a small green caterpillar in a fishbowl helmet took it. It wants to point it at the moon.
+> *(On the roof, among the rocket chimneys: a tiny pale-green Zapcocoon in a goldfish-bowl helmet, hugging a ticking gizmo.)*
+> **ZAPCOCOON:** *(tiny electronic squeaks)* Bzzt. Bzzt-bzzt!
+> **ASSISTANT SPROCKET:** It says the moon is blocking its view of a very pretty star. It would like to remove the moon.
+> **{PLAYER} chooses:**
+> - "Hey! You can't blow up the moon!" → **ZAPCOCOON:** *(squeak)* *(It shakes its tiny ray gun. Sparks.)* **ASSISTANT SPROCKET:** It says, "watch me."
+> - "Let's find you a better view instead." → *(The player points to the Factory's tallest chimney. The Zapcocoon looks. Thinks. Squeaks hopefully.)* `ALIGN +10`
+> **BATTLE:** Wild Zapcocoon Lv 19, then a second, Wild Kaboomoth Lv 22, flies in to defend it
+> *(After the battle, Wackoff bursts out of a hatch, smoking.)*
+> **PROFESSOR WACKOFF:** My Modulator! Eureka-ka-BOOM! Is it still ticking? It's still ticking! That's either great or terrible!
+> **PROFESSOR WACKOFF:** Tell you what. Keep it! The little moth-bugs love it. Give one to a Kaboomoth and let it level up.
+> **PROFESSOR WACKOFF:** It'll build itself a saucer and a big ray-cannon. Point it at a cartoon planet. A PAINTED one. Please.
+> **PROFESSOR WACKOFF:** And take this! Invention 1,001. A beanie with a propeller. I don't know why. It felt right.
+> *(A striped beanie in red, blue and yellow wedges with a little brass propeller on top.)*
+> **PROFESSOR WACKOFF:** The **Whirlitop Beanie**! Spin the prop and you hover for a moment. Hop over little gaps!
+> **PROFESSOR WACKOFF:** And if you walk off a cliff, you float down slow. No more dusty landings. Mostly.
+> **ASSISTANT SPROCKET:** It has backfired four times in testing. That is a factory record. For fewest.
+
+**Result:** gets the Space Modulator and Whirlitop Beanie. Sets `GEAR_WHIRLITOP`. Field ability **Hover** (short gaps, slow falls).
+
+### TOO-S17: "Gadget Gumshoe"
+**Type:** Side (evolution item)
+**Where:** WACKO Factory, the Testing Range   **Trigger:** talk to Assistant Sprocket after TOO-S16   **Needs:** `TOO_SEAL_2`
+**Reward:** **Fold-Out Shell**, 1,500 coins
+
+> **ASSISTANT SPROCKET:** Another problem. Someone is stealing gadget parts from the Testing Range. A spring. A flashlight. An umbrella.
+> **ASSISTANT SPROCKET:** The Professor has hired a detective. A very good detective. Please help the detective.
+> *(A little teal hermit crab in a snail shell marches up, a magnifier popping out of its shell. A Springsnoop. It salutes the wrong way.)*
+> **ASSISTANT SPROCKET:** This is the detective. Inspector Pinch. He has solved zero cases. He is very confident.
+> *(Follow Inspector Pinch around the Range. He points at the wrong clue every time. The player picks the real one.)*
+> - Clue 1: Pinch points at a cactus. The real clue: a spring-shaped footprint. *(Choose the footprint.)*
+> - Clue 2: Pinch points at the sky. The real clue: a flashlight beam blinking from a crater.
+> - Clue 3: Pinch points at himself. The real clue... *is* Pinch. All three parts are inside his shell.
+> **ASSISTANT SPROCKET:** Inspector. The parts are in your shell.
+> *(Pinch looks inside. A spring, a flashlight and an umbrella pop out. He looks shocked. Then proud.)*
+> **{PLAYER} chooses:**
+> - "Case closed, Inspector!" → *(Pinch salutes the right way for the first time.)*
+> - "You were the thief all along!" → *(Pinch gasps. He arrests himself. Sprocket un-arrests him.)*
+> **BATTLE:** Inspector Pinch's "training exercise" (Springsnoop Lv 22, Sproutshell Lv 19)
+> **ASSISTANT SPROCKET:** The Professor says Pinch can keep the parts. They made him happy. And here is a spare.
+> **ASSISTANT SPROCKET:** The **Fold-Out Shell**. A shell full of hinges. Give it to a Springsnoop. It will sprout a rotor.
+> **ASSISTANT SPROCKET:** It will then fly in circles and be very proud. Like Pinch. Like the Professor.
+
+**Result:** gets the Fold-Out Shell. Assistant Sprocket restocks one Fold-Out Shell per day (2,500) after this.
+
+### TOO-S18: "Agent in the Elevator"
+**Type:** Side (evolution item)
+**Where:** WACKO Factory, the broom closet → the Secret Elevator   **Trigger:** talk to Mister Mop three times   **Needs:** `TOO_SEAL_2`
+**Reward:** **Spy Fedora**, 1,500 coins
+
+> **MISTER MOP:** Just mopping. *(squeak)* Normal mopping. *(squeak)*
+> **MISTER MOP (2nd time):** Still mopping. You don't need to keep talking to me. Because I'm a normal janitor.
+> **MISTER MOP (3rd time):** ...Fine. FINE. You've broken me. *(He pulls a mop handle. The broom closet sinks. DING.)*
+> *(A hidden elevator drops into a sleek secret base: maps, screens, a tiny trench coat on a hook.)*
+> **MISTER MOP:** Welcome to Base Bucket. I'm Agent Mop. We stop silly villains. Mostly one silly villain.
+> **MISTER MOP:** Doctor Fiddlesnoot. He wants to shrink every hat in Toonvale. Every. Hat.
+> **MISTER MOP:** My partner was on the case. A brilliant agent. Blank stare. Waddles. Makes a little chattering noise.
+> **MISTER MOP:** He vanished an hour ago. Probably at the Doctor's lair. Which is next door. In a building shaped like his face.
+> *(Next door: a building shaped like a frowning man in a lab coat. Inside, a chocolate echidna with an amber snout sits in a cage, staring at nothing.)*
+> **DOCTOR FIDDLESNOOT:** Ah-HA! The Pathfinder! Behold my Hat-Shrinkulator! With it, every hat in Toonvale will be TINY!
+> **DOCTOR FIDDLESNOOT:** Why? Because when I was a boy, my hat was too big, and everyone laughed. I'm getting EVEN!
+> **{PLAYER} chooses:**
+> - "That's a really specific grudge." → **DOCTOR FIDDLESNOOT:** All the best grudges are!
+> - "Maybe get a hat that fits?" → **DOCTOR FIDDLESNOOT:** ...I hadn't considered that. NO. Shrinkulator!
+> **BATTLE:** Doctor Fiddlesnoot (Goggalago Lv 22, Zipperbot Lv 21, Agentidna Lv 22) *(his Agentidna is a "rival agent" he hired; it also stares blankly)*
+> *(The player opens the cage. The echidna stands up on two legs, puts on a tiny fedora, and glares. Then gets back on all fours and chatters.)*
+> **DOCTOR FIDDLESNOOT:** CURSES! Foiled by a Pathfinder and a... wait, is that YOU again, little agent?
+> *(The Hat-Shrinkulator backfires. The Doctor's own hat shrinks to the size of a coin. He looks at it. He likes it.)*
+> **DOCTOR FIDDLESNOOT:** ...It fits. It finally fits. I don't know how to feel.
+> *(Back at Base Bucket.)*
+> **MISTER MOP:** Good work, agent. Yes, you. You're an agent now. Here. A **Spy Fedora**. Standard issue.
+> **MISTER MOP:** Put it on an Agentidna and level it up. It'll stand up, glare and grab a grappling hook. Every time.
+> **MISTER MOP:** And remember. You didn't see a secret elevator. *(DING.)* That was the microwave. Again.
+
+**Result:** gets the Spy Fedora. Mister Mop sells extra Spy Fedoras (2,000). Doctor Fiddlesnoot can be rematched every Monday "because he's bored."
+
+### TOO-S19: "Fishbowl Wishes"
+**Type:** Side (evolution item + move tutor)
+**Where:** Rerun Row, Auntie Wishwell's house   **Trigger:** first ride on the Channel Trolley   **Needs:** `TOO_SEAL_1`
+**Reward:** **Wand Star**, Grant Wish lessons unlocked, Channel Trolley pass, sets `TOO_ROW_PASS`
+
+> *(The Channel Trolley clatters into Rerun Row. Flat bright colors. TV-shaped houses. A laugh track plays from the lamp posts.)*
+> **TROLLEY CONDUCTOR CLICKETY:** Rerun Row! Mind the gap! Mind the commercial break! *(click)*
+> *(A tiny sparkly old lady floats out of a house covered in fishbowls.)*
+> **AUNTIE WISHWELL:** Oh, petal! You look like someone who needs a wish! Everybody does, around here.
+> **AUNTIE WISHWELL:** Trouble is, my wish-fish have lost their sparkle. The Wishfins in my bowls. Look at them.
+> *(Chubby goldfish with dragonfly wings drift in the bowls. Their little star wands are dull grey.)*
+> **AUNTIE WISHWELL:** Grey hoodie boys came by with a "survey." Asked if wishes were "strictly necessary." Then took my Star Jar!
+> **AUNTIE WISHWELL:** The Star Jar keeps the wands bright. Without it, no sparkle, no wishes. Would you fetch it?
+> *(The Star Jar is at the end of Rerun Row, in a TV-shaped house. Three Redactor grunts are "redacting" a cartoon on the screen.)*
+> **REDACTOR GRUNT:** We're cancelling this show. Too many wishes. Too many talking fish. Unrealistic.
+> **REDACTOR GRUNT 2:** I kinda liked the talking fish.
+> **BATTLE:** Redactor Grunt (Wishfin Lv 15, Agentidna Lv 15)
+> **BATTLE:** Redactor Grunt 2 (Quokkit Lv 14, Bravotter Lv 15)
+> **REDACTOR GRUNT 2 (if you win):** Okay, okay. Take the jar. Tell the fish I'm sorry. And that they're my favorite.
+> *(Back with Auntie Wishwell. She opens the Star Jar. Sparkles pour into every bowl. The wands light up.)*
+> **AUNTIE WISHWELL:** There we go! Sparkle restored! Petal, you've earned a wish. Make it a good one!
+> **{PLAYER} chooses:**
+> - "I wish Toonvale gets its laughs back." → **AUNTIE WISHWELL:** Oh, that one's yours to grant, petal. But I'll sparkle on it. `ALIGN +10`
+> - "I wish for a mountain of coins!" → *(POOF. A mountain of chocolate coins.)* **AUNTIE WISHWELL:** Wishes are tricky! Have a snack. `ALIGN -10`
+> - "I wish my Echoes are always happy." → *(Your party's Bond goes up by one heart.)* **AUNTIE WISHWELL:** Now THAT'S a wish.
+> **AUNTIE WISHWELL:** Here. A spare **Wand Star**, from the jar. A Crownfin that holds... no, that USES one grows into a grand wish-keeper.
+> **AUNTIE WISHWELL:** And a little secret: a Wishfin grows best when its Pathfinder is broke. Under 500 coins, Level 20. Someone needs a wish!
+> **AUNTIE WISHWELL:** I'll teach your Echoes Grant Wish, too. It's a gentle move. It heals a friend next turn. Use it with love.
+> **AUNTIE WISHWELL:** Lampkit-kind can learn it. Smoke foxes love wishes. Three times, and... well. You'll see.
+> **TROLLEY CONDUCTOR CLICKETY:** And here's your pass, kid! Ride anytime! *(click)* Even during the reruns!
+
+**Result:** gets the Wand Star and the Trolley pass. Sets `TOO_ROW_PASS`. Auntie Wishwell tutors **Grant Wish** (1 Shiny Shell per lesson after the first, or 500 coins).
+
+### TOO-S20: "The Crown in the Cold"
+**Type:** Side (evolution item + gear)
+**Where:** Jinglemoor → Frostfeather Peak → Glimmering Hall   **Trigger:** talk to Professor Hollyberry   **Needs:** `TOO_SEAL_2`
+**Reward:** **Gem Crown**, **Holiday Knit Sweater** (gear, Top), 2,500 coins
+
+> *(Jinglemoor. Cotton-ball snow drifts down. Every house is made of felt and wire. Everyone moves in little stop-motion jerks.)*
+> **MAYOR MITTENS:** Welcome, welcome! Have some cocoa! Careful, it's felt. Don't drink it. Just hold it. It's festive.
+> *(In the library of Glimmering Hall, an old scholar in a tweed scarf sits by a fire, surrounded by books.)*
+> **PROFESSOR HOLLYBERRY:** Oh! A visitor. Hello. Have we met? I'm told I've been... not myself. For a while.
+> **PROFESSOR HOLLYBERRY:** Long ago I found a crown on Frostfeather Peak. Silver, three teal gems. Very pretty.
+> **PROFESSOR HOLLYBERRY:** I put it on and... I don't remember much. Snow. Shouting. A lot of penguin-birds.
+> **PROFESSOR HOLLYBERRY:** One day it fell off in a sneeze, and I was me again. I left it up on the Peak. On purpose.
+> **PROFESSOR HOLLYBERRY:** But the owl-chicks up there keep playing with it. Hoarhoots. And one of them... is wearing it.
+> **PROFESSOR HOLLYBERRY:** It's too young for that crown. It'll make it grumpy and cold. Please bring the crown down?
+> *(Frostfeather Peak. The snow gets deeper. Without the right gear, the player walks slowly in drifts.)*
+> *(A fluffy snowy-owl chick with a beard-like ruff sits on a rock, wearing a silver crown that is far too big. It mumbles.)*
+> **HOARHOOT (crowned):** *(grumpy hoots)* *(Snowflakes swirl around it angrily.)*
+> **BATTLE:** Wild Hoarhoot Lv 19 (crowned: its Frost moves are stronger, and it sometimes yells "MINE!" in hoots)
+> *(The crown pops off. The chick blinks. It looks around. It hoots happily and nuzzles {LEAD}.)*
+> **{PLAYER} chooses:**
+> - Take the crown down to Hollyberry. → *(Go on.)*
+> - Leave it on the mountain. → **PROFESSOR HOLLYBERRY (later):** Ah... then it will find another head. Please, bring it. *(The quest waits.)*
+> *(Back in Glimmering Hall.)*
+> **PROFESSOR HOLLYBERRY:** You brought it. Thank you. It hums, you know. It wants to be worn.
+> **PROFESSOR HOLLYBERRY:** I can't destroy it. Only something that erases spells could. And the Eraser's been gone for years.
+> **PROFESSOR HOLLYBERRY:** So you keep it. You seem sensible. Here's what it does: a Hoarhoot that uses it becomes a Crownhoot.
+> **PROFESSOR HOLLYBERRY:** A wizard owl. Clever, strong, and a little... crowny. Keep it happy. Keep it loved.
+> **PROFESSOR HOLLYBERRY:** If the Eraser ever comes home, bring your owl to the Inkwell Spire. Maybe the spell can be rubbed out.
+> **PROFESSOR HOLLYBERRY:** Oh! And take this sweater. My niece knitted it. It has a snowflake. Or a potato. Hard to tell.
+> *(A chunky cream sweater with a crooked red snowflake pattern, one sleeve slightly longer than the other.)*
+> **PROFESSOR HOLLYBERRY:** The **Holiday Knit Sweater**. You'll walk through deep snow like it's nothing. Frost-type Echoes love it.
+
+**Result:** gets the Gem Crown and the Holiday Knit Sweater. Sets `GEAR_KNIT_SWEATER`. Unlocks the TOO-E16 hint.
+
+### TOO-S21: "Last Robot on the Lot"
+**Type:** Side (evolution item + gear)
+**Where:** Lightbox Studios, the Scrap Lot   **Trigger:** talk to Beep Bolton   **Needs:** `TOO_SEAL_3`
+**Reward:** **Tiny Sprout**, **Paint-Splash Overalls** (gear, Bottom), 3,000 coins
+
+> *(Behind the giant film-reel water tower: mountains of old props, broken sets, crumpled storyboards. Very quiet.)*
+> *(A small square cleaning robot rolls around, squashing junk into neat cubes. Beep. Squish. Beep. Squish.)*
+> **BEEP BOLTON:** Beep! *(happy)* Beep? *(It points at a cracked flowerpot. Nothing in it.)* Beeeep. *(sad)*
+> *(A rusty boxy tortoise trundles up beside it. Its shell is a cube of squashed trash. A Cubeshell. It looks at the pot too.)*
+> **MERCH MARLA (passing with a cart):** Oh, that's Beep! He's been cleaning the lot for, like, forever. All alone.
+> **MERCH MARLA:** He had a little plant. It wilted when the Redactors greyed the lot. He's been sad ever since.
+> **MERCH MARLA:** Somewhere on this lot there's gotta be one green thing left. Maybe you can find it?
+> *(Search the Scrap Lot. Five piles. Each has something in it:)*
+> - Pile 1: an old boot. *(Beep shakes his head.)*
+> - Pile 2: a Redactor grunt napping. **BATTLE:** Redactor Grunt (Cubeshell Lv 31, Sproutshell Lv 30). *(He apologizes.)*
+> - Pile 3: a grey, redacted painting of a garden. Dab it with the Coral Paintbrush. *(Color returns. A real seed falls out.)*
+> - Pile 4: a wild Cubeshell guarding a pile. **BATTLE:** Wild Cubeshell Lv 32.
+> - Pile 5: under the Cubeshell's pile, in an old boot: a tiny green sprout.
+> *(The player plants the seed from Pile 3 in Beep's pot. Then shows him the sprout in the boot.)*
+> **BEEP BOLTON:** ...beep. *(very quiet)* BEEP! *(He spins in a circle. His little lights flash every color.)*
+> **{PLAYER} chooses:**
+> - Give Beep the sprout in the boot too. → *(Beep holds both. He gives you the seed-pot back instead. "Beep." It means: share.)*
+> - Keep the boot sprout for yourself. → *(Beep nods. He waters the pot. He seems happy anyway.)*
+> *(Either way, the player ends with one Tiny Sprout.)*
+> **MERCH MARLA:** Aww. That's a **Tiny Sprout**. A Cubeshell that levels up holding one keeps it safe. A little plant grows on its shell!
+> **MERCH MARLA:** And at max Bond, Level 45? Its whole shell turns into a greenhouse. Trees and everything.
+> **MERCH MARLA:** Oh, and Beep found these in a pile. Want 'em? Somebody's old painting overalls.
+> *(Denim overalls splattered with every color of paint, with a brush in the bib pocket.)*
+> **MERCH MARLA:** The **Paint-Splash Overalls**! The Coral Paintbrush works wider when you wear them. And you spot blank spots from far away.
+
+**Result:** gets the Tiny Sprout and Paint-Splash Overalls. Sets `GEAR_PAINT_OVERALLS`. Beep Bolton gives one more Tiny Sprout every 7 days.
+
+### TOO-S22: "The Tiptoe Caper"
+**Type:** Side (gear; catches Tiptoenet)
+**Where:** Technicolor Crossing, night   **Trigger:** read the Bijou notice board at night: "MISSING: THE PINK PEARL"   **Needs:** `TOO_COLOR_SEEN`
+**Reward:** **Soft-Shoe Slippers** (gear, Shoes), a chance to Inscribe Tiptoenet, 2,000 coins
+
+> *(Night in Technicolor Crossing. A jazzy, sneaky bass line starts playing from nowhere. Bum. Bum. Bum-bum.)*
+> **FLICKER:** Pathfinder! Someone pinched the Pink Pearl from our lobby display! Our prize prop!
+> **FLICKER:** Nobody saw a thing. Nobody HEARD a thing. Just... that music. Hear it? Bum. Bum. Bum-bum.
+> **CONSTABLE SNOOZE (already there):** ...I'm on the case. ...Zzz.
+> *(A long, slinky mint-green genet tiptoes past behind the player, carrying the pearl on its tail. It never makes a sound.)*
+> *(The player turns. It's gone. It's on a rooftop. Then behind a lamp post. Then behind the player again.)*
+> **TUTORIAL PROMPT:** Gags don't work on this one. It's too cool. Follow it. Step when the music steps.
+> *(A rhythm chase: the player moves only on the beat of the bass line. Move off the beat and the genet glances back, then slips away. Start again.)*
+> *(Five beats-in-a-row sections across the rooftops, the fountain and the Bijou marquee.)*
+> *(At the end, the genet stops on the marquee, turns, and holds the pearl out. It looks almost impressed.)*
+> **{PLAYER} chooses:**
+> - "Give the pearl back, please." → *(It drops the pearl into the player's hand. Then it bows. Silently.)*
+> - Tiptoe right up and take it. → *(It lets you. It raises one eyebrow. Very cool.)*
+> **BATTLE:** Wild Tiptoenet Lv 18 (cannot flee; Inscribe it now or let it go)
+> *(If the player lets it go, it tiptoes off into the night. From now on, Tiptoenet appears rarely at night here.)*
+> **FLICKER:** The pearl! Oh, you're a real cat-burglar-catcher! Here, take these. They were in the lost-and-found.
+> *(Soft black slippers with felt soles and a little white musical note stitched on each toe.)*
+> **FLICKER:** **Soft-Shoe Slippers**. Walk slow in them, and runners don't hear you coming. They won't bolt until you're close.
+> **FLICKER:** Like that sneaky genet. Bum. Bum. Bum-bum.
+
+**Result:** gets the Soft-Shoe Slippers. Sets `GEAR_SOFTSHOE`. Field ability **Sneak** (hold the walk button: runners don't start running until you are 2 steps away).
+Tiptoenet has no Ascension. It is a one-stage Echo, and it's cool with that.
+
+### TOO-S23: "The Gag Gauntlet Goes Up"
+**Type:** Side (gear; opens the Anvil Tower)
+**Where:** Gigglesburg, the Anvil Tower behind the Gag Shop   **Trigger:** talk to Gertie after TOO-S08   **Needs:** TOO-S08 done, `TOO_SEAL_2`
+**Reward:** **Boing-Boing Mitts** (gear, Accessory), Anvil Tower roof opened, 5 Falling Anvils
+
+> **GAGSMITH GERTIE:** Sugar! Ya beat my Gag Gauntlet. Now try the BIG one. Look up.
+> *(Behind the shop, a tower of anvils stacked fifty high. It wobbles. A sign: ANVIL TOWER. CLIMB AT OWN RISK. RISK IS FUNNY.)*
+> **GAGSMITH GERTIE:** Every anvil I ever dropped, I stacked. Forty years of anvils. Climb to the top and the roof's yours.
+> **GAGSMITH GERTIE:** Each floor's got a runner and a gag puzzle. Miss a gag, and down ya go. *BONK. BOING.*
+> *(Five floors. Each floor shows a runner and two gag choices. The right one moves you up; the wrong one drops you one floor.)*
+> - Floor 10: a Bobkit chasing Whiskers Wilhelmina. *(Banana Peel. Wilhelmina waves thanks from a mousehole in an anvil.)*
+> - Floor 20: a Hoopeck drilling through the anvils. *(Falling Anvil, from even higher.)*
+> - Floor 30: a Satchkit with a ladder. *(Giant Magnet. The ladder comes with it. Use it to climb!)*
+> - Floor 40: a Radigope popping out of anvil holes. *(Painted Tunnel over the last hole.)*
+> - Floor 50: Gertie herself, on a spring. **BATTLE:** Gagsmith Gertie (Bobkit Lv 22, Hoopeck Lv 22, Radigope Lv 22, Satchkit Lv 23)
+> **GAGSMITH GERTIE (if you win):** HA! Ya made it! Look at that view! Ya can see all the way to the color!
+> *(From the top, the black-and-white town stretches away. Far off, Technicolor Crossing glows with color.)*
+> **GAGSMITH GERTIE:** Here's my real treasure. Better than the Gag Belt. My **Boing-Boing Mitts**.
+> *(Huge puffy tomato-red mittens with a yellow spring coiled around each cuff and a stitched star on each palm.)*
+> **GAGSMITH GERTIE:** Wear 'em and anything that falls on ya bounces right off. Anvils, pies, pianos. *BOING!*
+> **GAGSMITH GERTIE:** And a missed gag? Ya don't go flat. Ya just bounce, and try again quicker.
+> **GAGSMITH GERTIE:** Oh, and sugar? Toybox Tobias says the toy beetles love it up here. They think they can fly off the roof.
+> **GAGSMITH GERTIE:** Bring a Glidebeetle up here and level it up. Let it jump. Worst case, it bounces. It's Toonvale!
+
+**Result:** gets the Boing-Boing Mitts. Sets `GEAR_BOING_MITTS`. The Anvil Tower roof is a landmark (Glidebeetle → Cosmobeetle on level-up). An elevator anvil now takes the player straight up.
+
+### TOO-S24: "Cheers and Jeers"
+**Type:** Side (alignment)
+**Where:** Technicolor Crossing, the Cheer & Jeer Board, then all over Toonvale   **Trigger:** read the Board   **Needs:** `TOO_COLOR_SEEN`
+**Reward:** moves `ALIGN`; at 5 deeds either way, 2,000 coins and a title on your Lorebook card ("Toonvale's Sweetheart" or "Toonvale's Stinker")
+
+> *(A giant billboard split in half. The left half says CHEER with a smiley sun. The right says JEER with a pie.)*
+> **CHEERLEADER CHERRY:** Hi hi! This is the Cheer and Jeer Board! Do a good deed, and I cheer! Do a prank, and he jeers!
+> **HECKLER HUGO:** Jeering is cheering for pranks! It's basically the same! Booooo!
+> **CHEERLEADER CHERRY:** Every deed moves your Hero or Villain meter. Some Echoes care about that a LOT.
+> **HECKLER HUGO:** Like those scarred fire-lizards on Ember Mesa. And the grumpy aardvarks in the Moonshot Lair.
+> **CHEERLEADER CHERRY:** Pick a card! Any card! Ten deeds on the board. Do as many as you want!
+> *(Five CHEER cards, each `ALIGN +10`, and five JEER cards, each `ALIGN -10`. Each one is a short errand:)*
+> - **CHEER: "Lost Balloon."** Get Tiny Timmy Toot's balloon of a balloon down from a tree (Falling Anvil... gently). **TINY TIMMY TOOT:** Gee! Swell!
+> - **CHEER: "Crossing Guard."** Help Crossing Guard Gus walk three Glumrus across the road. They are already across. Walk them anyway.
+> - **CHEER: "Paint It Back."** Dab 5 blank spots in Technicolor Crossing with the Coral Paintbrush (needs `TOO_REEF_SAVED`).
+> - **CHEER: "Return the Pie."** Bring a pie back to its windowsill in Gigglesburg instead of throwing it.
+> - **CHEER: "Cheer Up, Snooze."** Tell Constable Snooze a joke. He laughs, very slowly, for a full minute.
+> - **JEER: "Whoopee!"** Put a whoopee cushion on the Mayor's Bandstand chair. **MAYOR GIGGLESWORTH:** *(PFFFT)* HAR-HAR-HOO! Ya got me!
+> - **JEER: "Swap the Signs."** Swap two road signs in Dustdevil Canyon. Painter Pam is furious, then impressed.
+> - **JEER: "Squirt Flower."** Squirt Pip Newsreel. **PIP NEWSREEL:** EXTRA! EXTRA! Reporter gets soaked! I'll get you for this! Great headline!
+> - **JEER: "Mustache the Poster."** Draw a mustache on a Bijou poster. Flicker gasps. Then adds a monocle.
+> - **JEER: "Hide the Remote."** Hide the Channel Trolley's clicker. Clickety can't change the channel. Everyone is stuck on the weather.
+> *(Every prank is harmless and everyone laughs. Toonvale rules.)*
+> **CHEERLEADER CHERRY (5 Cheers):** Five cheers! You're Toonvale's Sweetheart! Give me a Y-A-Y!
+> **HECKLER HUGO (5 Jeers):** Five jeers! You're Toonvale's Stinker! I've never been prouder! BOOOOO! *(sniff)*
+> **CHEERLEADER CHERRY:** Change your mind anytime! The board refreshes every Monday!
+
+**Result:** each deed sets `TOO_CHEER` or `TOO_JEER` +1 and moves `ALIGN` ±10. The board resets weekly, so the meter can always be moved.
+
+### TOO-S25: "Neighbors Need Help" (three parts)
+**Type:** Side (gear)
+**Where:** Bubbleton, Coral Court   **Trigger:** talk to Grandpa Grouper on his stoop   **Needs:** `TOO_SEAL_2`
+**Reward:** **Stoop-Sitter Cardigan** (gear, Top), a gift **Ovalpuff** (Lv 23, nickname "Stoop"), 2,500 coins, sets `TOO_NEIGHBORS_1` to `_3`
+
+> *(Coral Court: a row of seafloor apartment buildings with stone stoops. Neighbors lean out of round windows.)*
+> **GRANDPA GROUPER:** Evening, sport. See that little football-shaped puffer? That's Stoop. Lives on the third step.
+> *(A wide pufferfish in a tilted red knit cap and plaid scarf waves a fin. It smiles patiently.)*
+> **GRANDPA GROUPER:** Stoop helps everybody on the Court. Fixes kites. Walks the shrimp. Never asks for a thing.
+> **GRANDPA GROUPER:** But three neighbors have problems even Stoop can't fix alone. You two want to team up?
+
+**Part 1: "Mrs. Ripple's Kite"**
+> *(A kite (a stingray-shaped one) is stuck on the top of the apartment's coral antenna.)*
+> **MRS. RIPPLE:** My late husband made that kite. I can't reach it. And Stoop... well, Stoop is mostly round.
+> *(Use the Whirlitop Beanie to hover up, or a Giant Magnet on the kite's brass frame.)*
+> *(If neither: Stoop puffs up, floats up like a balloon, and pushes it down. He gets stuck. The player Magnets him down.)*
+> **MRS. RIPPLE:** Oh, thank you, dears. He'd be so pleased.
+> **Result:** sets `TOO_NEIGHBORS_1`.
+
+**Part 2: "The Bully on Block B"**
+> *(A big kid named Hal-ibut is taking everyone's shells on Block B.)*
+> **HAL-IBUT:** These shells are MINE now. Wanna make somethin' of it, pipsqueak?
+> **{PLAYER} chooses:**
+> - "Battle me for them." → **BATTLE:** Hal-ibut (Swabling Lv 24, Kelpuncher Lv 26, Glumrus Lv 25)
+> - Let Stoop talk to him. → *(Stoop just sits next to him on the curb. Quiet. After a while, Hal-ibut says he's lonely. Stoop nods.)* **HAL-IBUT:** ...You wanna... play shells? Together? `ALIGN +10`
+> *(Either way, the shells go back.)*
+> **Result:** sets `TOO_NEIGHBORS_2`.
+
+**Part 3: "Grandpa's Stoop"**
+> *(The night after. Grandpa Grouper's stoop step is cracked. He can't sit on it.)*
+> **GRANDPA GROUPER:** Sixty years on that step, sport. Guess everything wears out.
+> *(Find a new stone at Pineapple Reef. A wild Mopetusk is asleep on it.)*
+> **BATTLE:** Wild Mopetusk Lv 27 (it was already on the stone; it was always already on the stone)
+> *(The player and Stoop carry the stone back. They fit it. Grandpa sits. He sighs, happy.)*
+> **GRANDPA GROUPER:** Best seat in the whole sea. Thank you, sport. Both of you.
+> **GRANDPA GROUPER:** Stoop... you've helped every neighbor on this Court. Maybe it's time you helped one more. Far away.
+> *(Stoop looks at {PLAYER}. Then at Grandpa. Grandpa nods.)*
+> **GRANDPA GROUPER:** Take him with you, if you'll have him. He's got a lot of helping left in him.
+> **GRANDPA GROUPER:** Ten jobs for ten neighbors, anywhere you go, and he'll grow up into a proper stoop-sitter. Like me.
+> **GRANDPA GROUPER:** And here. My old cardigan. Moth-eaten. Fish-eaten, actually. Still warm.
+> *(A soft brown cardigan with leather elbow patches and one mismatched button shaped like a shell.)*
+> **GRANDPA GROUPER:** The **Stoop-Sitter Cardigan**. Every time you finish helping someone, your whole team feels it. Warm.
+> **Result:** gets the Stoop-Sitter Cardigan and the gift Ovalpuff (if the party is full, it waits at the Healing Inn). Sets `TOO_NEIGHBORS_3`, `GEAR_CARDIGAN`.
+> *(This quest's three parts count as 3 side quests for Stoop's own counter if it's in the party: it starts its journey 3/10.)*
+
+### 12.8 The expansion arc: "Redactor Reruns" (TOO-S26 to TOO-S30)
+
+*Optional five-quest chain after the Taleshard. Admin Smudge has reformed (TOO-M06), but one Redactor office never got the memo.
+Smudge is the player's partner for the whole arc and fights beside them in two double battles.*
+
+### TOO-S26: "Redactor Reruns, Part 1: Memo from Nowhere"
+**Type:** Side (arc)
+**Where:** Lightbox Studios → Flickerlot   **Trigger:** a Pageturner call from Smudge after `TOO_SHARD`   **Needs:** `TOO_SHARD`, `TOO_SMUDGE_LAUGHED`
+**Reward:** **Animator's Beret** (gear, Head), 3,000 coins, sets `TOO_RERUN_1`
+
+> **SMUDGE (call):** Hey. It's Smudge. Assistant animator. Ex-villain. Current... nervous person.
+> **SMUDGE (call):** I found a memo on my old desk. It's from a Redactor I don't know. Can you come to the Studios?
+> *(Lightbox Studios. Smudge waits in the animation bullpen, holding a grey sheet of paper. His mouth is a curve now. A worried curve.)*
+> **SMUDGE:** Read this. Out loud. No, don't. Read it in a flat voice. That's how it's meant to be read.
+> *(The memo: "TO: ALL STAFF. RE: OPERATION STRAIGHT FACE, PHASE TWO. Cartoons are reruns. Reruns are to be cancelled, oldest first. — Supervisor Stet.")*
+> **SMUDGE:** Phase Two? There WAS no Phase Two. I'd know. I was Phase One. I was the whole plan.
+> **SMUDGE:** "Oldest first." That means... Flickerlot. The silent lot. The very first pictures.
+> **{PLAYER} chooses:**
+> - "Let's go. Together." → **SMUDGE:** Together. Huh. I'm still getting used to that word. I like it.
+> - "Are you sure you're not behind this?" → **SMUDGE:** ...Fair question. I deserve it. Come see for yourself.
+> *(Flickerlot. Grey tape crisscrosses the gate. Every title card reads CANCELLED. Silent Sid holds up a card: "HELP!!!")*
+> **CONTINUITY CLARA:** They're taping over our films! Every reel! Once they're taped, they're... forgotten. Like they never ran.
+> *(Redactor grunts in grey hoodies unroll tape across Stage One. One of them is very new and very nervous.)*
+> **REDACTOR GRUNT NEWBIE:** Um. Per the memo, you're... cancelled? Please?
+> **SMUDGE:** Kid. I used to be the boss of this outfit. And I'm telling you: walk away.
+> **REDACTOR GRUNT NEWBIE:** You're Smudge?! The Smudge?! Supervisor Stet says you went... soft.
+> **SMUDGE:** I went FUNNY. It's better. Trust me.
+> **BATTLE (double, with Smudge):** Redactor Grunt Newbie (Shysaur Lv 37, Blotpole Lv 36) and Redactor Grunt (Satchkit Lv 36, Inkcroak Lv 37)
+> *(Smudge's team in this double battle: Toonmouse Lv 40, Fledgedge Lv 38.)*
+> **REDACTOR GRUNT NEWBIE (if you win):** Okay. Okay. I quit. Is that allowed? Can I just... quit?
+> **SMUDGE:** You can. Go get a job here. They need someone to hold the cue cards.
+> *(The player peels the grey tape off the films with the Coral Paintbrush. The silent films flicker back on, one by one.)*
+> **SILENT SID:** *(title card)* "SAVED!!!" *(a second card)* "BY A FORMER VILLAIN!!!" *(a third card)* "PLOT TWIST!!!"
+> **SMUDGE:** Stet's working down the eras. Oldest to newest. He'll go for the Saturday-morning shows next. Rerun Row.
+> **SMUDGE:** Here. Take my beret. Miss Pencilworth gave it to me on my first day. I want you to have it.
+> *(A soft charcoal-grey beret with a pencil tucked in the band and a smudge of ink on the side, on purpose.)*
+> **SMUDGE:** The **Animator's Beret**. You'll see things the way animators do. Hidden doors. Lost items. Grey tape, too.
+> **SMUDGE:** And... thanks for trusting me. Or for checking. Both are good.
+
+**Result:** gets the Animator's Beret. Sets `TOO_RERUN_1`, `GEAR_BERET`. Field ability **Sketch Sight** (hidden items, painted doors and Redactor tape sparkle on screen).
+
+### TOO-S27: "Redactor Reruns, Part 2: Channel Surfing"
+**Type:** Side (arc)
+**Where:** Rerun Row   **Trigger:** ride the Channel Trolley after Part 1   **Needs:** `TOO_RERUN_1`
+**Reward:** 3,500 coins, 3 Gilded Ink, sets `TOO_RERUN_2`
+
+> *(Rerun Row. Every TV-shaped house shows grey static. The laugh track from the lamp posts is just... "hmm.")*
+> **TROLLEY CONDUCTOR CLICKETY:** *(click)* Static. *(click)* Static. *(click)* A test pattern! Oh. That's static too.
+> **SMUDGE:** He's cancelling the channels. One by one. Without the shows, the Row goes quiet. Grey. Like me, before.
+> **TROLLEY CONDUCTOR CLICKETY:** Three big channels power the whole Row! The Morning Channel, the Toy Channel and the Afternoon Channel!
+> *(Three towers. Each one is guarded. Each one has a "Cancellation Notice" stapled to it.)*
+> - **The Morning Channel** (Hutch Field): grey tape on the hutch roofs. **BATTLE:** Redactor Grunt (Acelop Lv 38, Napybara Lv 37). Ace Fern cheers: "Bandit down!"
+> - **The Toy Channel** (Toybox Emporium): **BATTLE:** Redactor Grunt (Zipperbot Lv 37, Glidebeetle Lv 38). Toymaker Tobias winds himself up to clap.
+> - **The Afternoon Channel** (Game-Night Gwen's rec room): Gwen makes it a game. **MINIGAME:** Keepy-Up (keep the balloon up for 20 bounces) to cut the tape. Then **BATTLE:** Redactor Grunt (Keepyokka Lv 38, Toddlotter Lv 37).
+> *(With all three channels back, the Row bursts into color. The lamp posts laugh again. A real, warm laugh.)*
+> *(A grey office chair spins around on the roof of the trolley depot. A man in a ruler-straight grey tie sits in it.)*
+> **SUPERVISOR STET:** Per my last memo, these channels were cancelled. You have un-cancelled them. That is irregular.
+> **SMUDGE:** Stet. I'm Smudge. Remember me? I was your Admin.
+> **SUPERVISOR STET:** I remember a memo that you "laughed." I have filed it under "Unconfirmed Rumors."
+> **SUPERVISOR STET:** Cartoons are reruns, Smudge. The same jokes. The same chases. Over and over, forever. It's wasteful.
+> **{PLAYER} chooses:**
+> - "People love reruns." → **SUPERVISOR STET:** People love many things. Mud. Puns. That does not make them efficient.
+> - "Why do you care so much?" → **SUPERVISOR STET:** ...That is outside the scope of this conversation.
+> **SUPERVISOR STET:** Next on my schedule: the holiday specials. Jinglemoor. Annual reruns are the worst kind.
+> *(He presses a stamp onto his own chair. CANCELLED. The chair, and Stet, fold flat like paper and slide away.)*
+> **SMUDGE:** Jinglemoor. Of course. Holiday specials run every single year. To him, that's the worst crime.
+
+**Result:** sets `TOO_RERUN_2`. Rerun Row's Echoes appear at a higher rate for one day (a "marathon").
+
+### TOO-S28: "Redactor Reruns, Part 3: Grey Night in Jinglemoor"
+**Type:** Side (arc)
+**Where:** Jinglemoor   **Trigger:** reach Jinglemoor after Part 2   **Needs:** `TOO_RERUN_2`
+**Reward:** 4,000 coins, sets `TOO_RERUN_3`
+
+> *(Jinglemoor. The cotton-ball snow is grey. The felt houses are grey. The feast table is empty.)*
+> **MAYOR MITTENS:** It's... cancelled. The big holiday. A man stamped the calendar. Now there IS no night before. Just a Tuesday.
+> **TINSEL TILLY:** He took the sleigh team's harness! And the bells! Without bells, the team can't find its way in the snow!
+> **SMUDGE:** And without the team, no one brings the feast down from the mountain. Stet knows exactly where to cut.
+> *(The fog rolls in thick. Grey fog. Nobody can see past their own hand.)*
+> **TINSEL TILLY:** We'd need something bright. Something that shines through the fog. A light out front...
+> **{PLAYER} chooses:**
+> - "My Glimmerkid can lead." → *(If a Glimmerkid-line Echo is in the party: its nose blazes amber. Tilly stares.)* **TINSEL TILLY:** ...Oh. Oh, I've been putting the wrong one at the back.
+> - "Use the Séance Seal's Light." → *(If `TOO_SEAL_4`: the party's Light glows. Weaker than a nose, but it works.)*
+> - "Follow Smudge. He's good in the grey." → **SMUDGE:** I am, actually. I lived in it for years. This way.
+> *(Up Frostfeather Peak through the fog. Redactor grunts guard the stolen bells.)*
+> **BATTLE:** Redactor Grunt (Grumbquill Lv 39, Crownhoot Lv 39)
+> **BATTLE (double, with Smudge):** Redactor Grunt and Redactor Grunt (Tuskjerbo Lv 39, Fogbeacon Lv 40 / Hoarhoot Lv 38, Sourpine Lv 38)
+> *(The bells ring. The grey fog parts. The snow turns white. The sleigh team pulls the feast down the mountain.)*
+> *(If TOO-E08's kind path is done (`TOO_JINGLE_SAVED`): a big beaming porcupine is already carving the feast. It waves a ribbon-hung quill.)*
+> **MAYOR MITTENS:** It's back! The night before! Every night! Oh, Pathfinder! Have some felt cocoa!
+> *(A grey memo flutters down onto the feast table. Smudge reads it.)*
+> **SMUDGE:** "Final notice. All new merchandise is discontinued. Toybox Emporium. Tonight." — He's going after the toys.
+> **SMUDGE:** Toys are the newest stories. Kids play them out new every day. He can't stand that either. Nothing he can file.
+
+**Result:** sets `TOO_RERUN_3`. If a Glimmerkid-line Echo led the team, it gains max Bond on the spot (Tilly finally lets it lead).
+
+### TOO-S29: "Redactor Reruns, Part 4: Clearance Sale"
+**Type:** Side (arc)
+**Where:** Rerun Row, Toybox Emporium   **Trigger:** reach the Toybox Emporium after Part 3, at night   **Needs:** `TOO_RERUN_3`
+**Reward:** 4,500 coins, Master Ink x1, sets `TOO_RERUN_4`
+
+> *(The Toybox Emporium at night. Every shelf has a grey sticker: DISCONTINUED. The toys inside the stickers are frozen as blank sketches.)*
+> **TOYMAKER TOBIAS:** My toys... He says nobody plays with old toys. Discontinued. Into the bin.
+> **TOYMAKER TOBIAS:** But every toy here got played with. Every single one. That's what makes them toys.
+> *(Supervisor Stet stands at the register, stamping price tags. CANCELLED. CANCELLED. CANCELLED.)*
+> **SUPERVISOR STET:** Ah. The Pathfinder. And the ex-Admin. You are both, per my calendar, late.
+> **SMUDGE:** Stet. What happened to you? You used to file my memos. You used to bring donuts on Fridays.
+> **SUPERVISOR STET:** I brought PLAIN donuts. On schedule. Nothing has been on schedule since you laughed.
+> **SUPERVISOR STET:** Cartoons change. Black and white, then color, then shiny 3D. Everything old gets left behind.
+> **SUPERVISOR STET:** I am a proofreader's mark. "Stet." It means "leave it alone." Nobody uses it anymore. Nobody leaves anything alone.
+> **SUPERVISOR STET:** If everything is cancelled, nothing changes. Nothing is left behind. Least of all me.
+> **{PLAYER} chooses:**
+> - "Toonvale doesn't throw old things away." → **SUPERVISOR STET:** Prove it. *(He pockets the stamp.)* After you lose.
+> - "You're scared of being forgotten." → **SUPERVISOR STET:** ...That remark has been noted. And disregarded. Battle.
+> **BATTLE:** Supervisor Stet (Wingpop Lv 40, Cubeshell Lv 40, Heistvark Lv 41, Vetogolin Lv 42, Dutybot Lv 42)
+> *(Gimmick: "Discontinued." Every 3 turns, Stet stamps one of your Echoes. It can't use its last move slot until it switches out.)*
+> **SUPERVISOR STET (if you lose):** As scheduled. *(Heal and retry.)*
+> **SUPERVISOR STET (if you win):** ...Irregular. Highly irregular.
+> *(The DISCONTINUED stickers peel off. The toys fill in with color. A toy beetle on the top shelf pops its wings and glides down.)*
+> **SUPERVISOR STET:** This changes nothing. I am going to the one place where everything stays cancelled.
+> **SUPERVISOR STET:** The Grey Room. Where the unfinished cartoons sleep. I will stamp the projector. Then the whole Realm stays... as it is.
+> *(He stamps his own tie. CANCELLED. He folds flat and slides under the door.)*
+> **SMUDGE:** The Grey Room. My old office. *(He takes a breath.)* Okay. I can go back there. With you.
+
+**Result:** sets `TOO_RERUN_4`. Toymaker Tobias gives a free toy every day after the arc (a random gag item).
+
+### TOO-S30: "Redactor Reruns, Part 5: Season Finale"
+**Type:** Side (arc finale)
+**Where:** Lightbox Studios → The Grey Room   **Trigger:** enter Sound Stage Zero after Part 4   **Needs:** `TOO_RERUN_4`
+**Reward:** **Happy Accident Cape** (gear, Back), 8,000 coins, sets `TOO_RERUN_5`, `TOO_STET_LAUGHED`
+
+> *(The Grey Room. Since TOO-M06, it's half colorful now: some shelves bright, some still grey. Smudge has been finishing cartoons, one by one.)*
+> **SMUDGE:** These are mine. I mean, I'm finishing them. That rabbit's got both ears now. That hero has a face.
+> **SMUDGE:** Took me a month to draw the face. Faces are hard. Especially smiles. I had no practice.
+> *(At the back, Stet stands at the old projector with his CANCELLED stamp raised over the lens.)*
+> **SUPERVISOR STET:** One stamp, and the projector shows only grey. Forever. Every era. Every channel. No more reruns.
+> **SUPERVISOR STET:** No more being replaced by something newer. No more being left on a shelf.
+> **SMUDGE:** Stet. I was on a shelf. Right there. *(He points at an empty shelf.)* For years. Grey. Waiting.
+> **SMUDGE:** Nobody threw me away. A Pathfinder showed up and I... got finished. Kind of. I'm still in progress.
+> **SUPERVISOR STET:** That is a very touching memo. Battle.
+> **BATTLE (double, with Smudge):** Supervisor Stet (Moonvark Lv 43, Encorasaur Lv 43, Couchbara Lv 42, Dutybot Lv 43) — a double battle, Stet sends two at a time
+> *(Smudge's team: Toonmouse Lv 44, Rocketyote Lv 43, Fledgedge Lv 42.)*
+> *(Gimmick: "Final Cut." The field is grey. Each turn, the player picks a gag item OR a Toon move to "un-grey" one side of the field. An un-greyed side gets +1 Speed.)*
+> **SUPERVISOR STET (if you lose):** The season ends on schedule. *(Heal and retry.)*
+> **SUPERVISOR STET (if you win):** ...
+> *(Stet lowers the stamp. He looks at the projector. Then at the shelves.)*
+> **SUPERVISOR STET:** You still don't understand. Old jokes are... OLD. Nobody laughs at old jokes.
+> **{PLAYER} chooses how to show him (this is the heart of the scene):**
+> - Play a Flickerlot film. → *(The projector runs a 1912 silent short: a man chases his hat down a windy street. It keeps blowing away. Forever.)*
+> - Ask Smudge to tell his joke. → **SMUDGE:** Why did the eraser go to school? To get rid of its mistakes. ...HA HA HA! *(Still bad timing.)*
+> - Slip on a Banana Peel. The oldest gag there is. → *(WHOOP! SPLAT! {LEAD} lands on {PLAYER}. Smudge lands on {LEAD}. BOING. BOING.)*
+> *(Then, whichever the player chose: the projector flickers on by itself. It plays every era at once.)*
+> *(Silent Sid's hat-chase. The Velvet Crackle's tiny singer. The Saturday-morning Row. Jinglemoor's sleigh. A shiny 3D toy beetle.)*
+> *(And in every single one, someone slips on a banana peel. The same gag. A hundred years of the same gag.)*
+> *(Silence.)*
+> **SUPERVISOR STET:** ...It's the same joke.
+> **SUPERVISOR STET:** It's the same joke in all of them. It never changed. They just kept... drawing it again.
+> **SUPERVISOR STET:** Heh. *(He covers his mouth.)* Pardon me. That was irregular.
+> **SUPERVISOR STET:** Heh heh. Hahh. HA. Ha ha ha! It's the same joke! For a HUNDRED YEARS!
+> *(Stet laughs: a tidy, hiccupy, very official laugh. His tie goes crooked. He doesn't fix it.)*
+> **SUPERVISOR STET:** Nothing got left behind. They just... kept it. Every time. A rerun is just a story somebody wanted to hear again.
+> **SMUDGE:** Told you. Funny's better.
+> **SUPERVISOR STET:** Per my new memo... *(He tears up the old one.)* ...I am resigning. Effective immediately. With a footnote: "Ha."
+> **SUPERVISOR STET:** Continuity Clara at Flickerlot needs an archivist. Someone who likes keeping things exactly as they are.
+> **SUPERVISOR STET:** I think "stet" might be the right word after all. Leave it alone. Let it play.
+> *(He hands the player a grey cape. As it unfolds, a bright splash of ink spreads across it, shaped like a smile.)*
+> **SUPERVISOR STET:** This was my Redactor cape. Something has gone wrong with it. It has been... improved. By accident.
+> **SMUDGE:** The **Happy Accident Cape**. Good name. Most cartoons start as one. I'd know.
+> **SUPERVISOR STET:** Wear it in Toonvale, and if your lead Echo would faint, now and then it simply... bounces back. Irregular. Delightful.
+> **PIP NEWSREEL (bursting in):** EXTRA! EXTRA! Redactor laughs! Again! This is becoming a regular column!
+
+**Result:** gets the Happy Accident Cape. Sets `TOO_RERUN_5`, `TOO_STET_LAUGHED`, `GEAR_ACCIDENT_CAPE`.
+Supervisor Stet becomes Flickerlot's archivist (new NPC lines below). Smudge's Grey Room shelves are now fully colored.
+*(Interlude III note: Stet is not an Admin and has no room in the Cutting Room. If the arc is done before Interlude III, Stet sends a memo to the player during PRO-M09: "Good luck. Ha.")*
+
+> **SUPERVISOR STET (Flickerlot, after `TOO_STET_LAUGHED`):** Archive Room. Every reel filed. None cancelled. Ha. *(He is still practicing.)*
+> **SUPERVISOR STET:** Clara says I'm the best archivist she's ever had. I'm the ONLY archivist she's ever had. Still counts.
+
+---
+
+### 12.9 New evolution quests
+
+### TOO-E05: "Nana's Pencil Cup"
+**Type:** Evolution
+**Where:** Gigglesburg, Nana Nib's animation desk → Inkspill Landing   **Trigger:** talk to Nana Nib with a Blotpole-line Echo in the party   **Needs:** `TOO_ARRIVED`
+**Reward:** **Bottomless Inkwell** (after the Nibhopper part), Lorebook notes for the Blotpole line
+
+> **NANA NIB:** Well, look at that little ink-tadpole! Climbed right outta somebody's inkwell, didn't it?
+> **NANA NIB:** Those Blotpoles were born at Inkspill Landing, sweetie. Same spill the whole realm came out of.
+> **NANA NIB:** Take it back there when it's Level 16. It'll hop outta the puddle as a proper frog. A clown frog. Ruff and all.
+> **NANA NIB:** Then at 32 it learns to ride a pen like a pogo stick. Splish, splash, splat. Messiest thing in Toonvale.
+> *(Later, with a Nibhopper in the party:)*
+> **NANA NIB:** Oh my. Look at the mess on its feet. It wants a bigger inkwell, sweetie. One that never runs dry.
+> **NANA NIB:** I've got one. In my pencil cup. Been there since Toonvale was a doodle. Same cup I kept the First Line in.
+> *(She tips her chipped pencil cup. A tiny crystal inkwell rolls out. Ink sloshes inside it. It's full. It's always full.)*
+> **NANA NIB:** But a thing like that ain't free. Not money. A promise.
+> **{PLAYER} chooses:**
+> - "I promise to keep it safe." → **NANA NIB:** Good. And?
+> - "I promise to make a mess with it." → **NANA NIB:** HA! That's the right answer, sweetie! Ink's for spillin'!
+> **NANA NIB:** Here's the deal. Draw me somethin'. Anything. On my desk. I haven't had a new drawing to look at in years.
+> *(The player and {LEAD} make a drawing. It's terrible. A lopsided {STARTER} with eight legs.)*
+> **NANA NIB:** Oh, that's GORGEOUS. Look at all those legs. That's goin' on my wall.
+> **NANA NIB:** The **Bottomless Inkwell**. Use it on a Nibhopper. It'll climb in, and come out the size of a tower.
+> **NANA NIB:** And if it spills? Good. That's how Toonvale got started.
+
+**Result:** gets the Bottomless Inkwell (Nibhopper → Wellwarden). Inkspill Landing is the Blotpole → Inkcroak level-up spot (Lv 16 or higher, levelling up there).
+
+### TOO-E06: "Lost and Found"
+**Type:** Evolution (split choice)
+**Where:** Gigglesburg Town Hall → Inkwell Spire, the Erasure Crater   **Trigger:** talk to Lost-and-Found Lou with a Charmleveret in the party   **Needs:** `TOO_MANOR_SOLVED` (to reach the Spire)
+**Reward:** a Lorebook note on both paths, 1 Gilded Ink
+
+> **LOST-AND-FOUND LOU:** Well, would ya look at that. A lucky hare. Horseshoe and everything.
+> **LOST-AND-FOUND LOU:** Know the story of the first lucky hare? He was drawn here. First star Gigglesburg ever had.
+> **LOST-AND-FOUND LOU:** Then one day he was just... gone. Lost to somewhere else. Somebody else's shelf. For years and years.
+> **LOST-AND-FOUND LOU:** Everybody missed him. And then one day, he came home. Walked right back through that door. Older. Same scarf.
+> **LOST-AND-FOUND LOU:** Your Charmleveret has the same itch, friend. At Level 30 it's gonna go lookin' for something.
+> **LOST-AND-FOUND LOU:** Where it goes matters. Come with me. I'll show you two places.
+> *(The Erasure Crater. The perfectly blank white circle where Erazor used to sleep.)*
+> *(The Charmleveret walks to the edge. Its ears droop. It stares into the white.)*
+> **LOST-AND-FOUND LOU:** This is where lost things go. Not home. Just... away. If it grows up here, before the Eraser comes back...
+> **LOST-AND-FOUND LOU:** ...it'll wander into the blank. Forget its own colors. Stay lost. It'll still be yours. But it'll be a sad sort of hare.
+> *(Back in Gigglesburg, Lou points at the Town Hall's front door. A welcome mat. A warm light.)*
+> **LOST-AND-FOUND LOU:** And this is home. If the Eraser ever comes home, lost things come home together. That's the old rule.
+> **LOST-AND-FOUND LOU:** Bring your hare here at Level 30 after that happens, and it'll dance in the doorway. Full color.
+> **{PLAYER} chooses:**
+> - "We'll wait for the Eraser." → **LOST-AND-FOUND LOU:** Patience. Good. Lost things are worth waitin' for. I've waited forty years for mine.
+> - "It wants to go look. I'll let it." → **LOST-AND-FOUND LOU:** ...That's its story, then. Even a lost hare's got a story. Hold onto it.
+> - "Is there a way to have both?" → **LOST-AND-FOUND LOU:** No, friend. Some stories split. Pick the one you can live with.
+> *(The choice changes nothing by itself: the Charmleveret evolves by where it levels up at 30 or higher.)*
+
+**Result:** Lorebook note. **Charmleveret → Homeleveret:** level up at Lv 30+ in Gigglesburg after `TOO_ERAZOR_HOME` (Homeleveret → Heirloomhare at max Bond).
+**Charmleveret → Blankleveret:** level up at Lv 30+ at the Erasure Crater before `TOO_ERAZOR_HOME` (Blankleveret → Forgothare on its next level-up).
+*(After `TOO_ERAZOR_HOME`, the Crater can no longer make Blankleverets. Erazor tidies the edges every morning.)*
+
+### TOO-E07: "Strings Attached"
+**Type:** Evolution (split choice)
+**Where:** Pastel Hollow, Old Whittlewick's workshop → Dawdle Fair   **Trigger:** talk to Whittlewick with a Fibbeko in the party   **Needs:** `TOO_COLOR_SEEN`
+**Reward:** honest path: **Pine Heart Charm** (held item: +1 Bond heart each 1,000 steps) and sets `TOO_HONEST`; fair path: 10 Fair Tickets
+
+> *(Clocks tick everywhere. A badger with sawdust in his beard carves a tiny wooden fish.)*
+> **OLD WHITTLEWICK:** Ah! A Fibbeko! Look at that tail, all leafy and long. It's been fibbing, hasn't it?
+> **OLD WHITTLEWICK:** Every little fib makes the tail grow a leaf. Harmless. But it adds up.
+> **OLD WHITTLEWICK:** Tell me, young one. Did you clean your Echo's feet before you came in?
+> **{PLAYER} chooses:**
+> - "Yes!" (it's a fib) → *(The Fibbeko's tail sprouts another leaf. POIK.)* **OLD WHITTLEWICK:** Hmm. That tail says otherwise.
+> - "No, sorry. We'll wipe them now." → **OLD WHITTLEWICK:** Ha! Honest. Good. The floor forgives you.
+> **OLD WHITTLEWICK:** Here's the old rule, young one. A carving becomes real when two things happen.
+> **OLD WHITTLEWICK:** It is loved all the way. And it never runs away from trouble. Not once. Not even a little.
+> **OLD WHITTLEWICK:** Every time you flee a battle with it, it learns that running is easy. Your Blooper Book counts them.
+> *(Outside, music. A grinning fox in a striped jacket leans on the fence.)*
+> **BARKER BIX:** Psst! Hey, kid! Why sit in a dusty workshop? Come to Dawdle Fair! No rules! No school! No trouble!
+> **BARKER BIX:** And if a battle gets hard? Just RUN! Nobody minds! Every ride's free for runners!
+> **{PLAYER} chooses:**
+> - "We're staying with Whittlewick." → **BARKER BIX:** Suit yourself, kid. The fair's always open. ALWAYS. *(He winks. It's not a nice wink.)*
+>   → **OLD WHITTLEWICK:** Good choice. Here. A **Pine Heart Charm**. Let it hold it. Love grows a little every step. Sets `TOO_HONEST`.
+> - "Ooh. Rides!" → *(Dawdle Fair: loud, sugary, flashing. Every battle at the fair can be fled with no penalty.)*
+>   → **BARKER BIX:** Here's ten free tickets! Run from anything! Stay forever! *(Each fled battle still counts toward the Blooper Book.)*
+>   → *(After 20 flees, the Fibbeko gets fuzzy grey ears. It looks sheepish. At Lv 30 it becomes a Brayko.)*
+> *(The player can still change paths later: flee no more battles and reach max Bond, or flee 20 and reach Lv 30. Whichever comes first.)*
+> *(If the Fibbeko becomes a Heartgecko:)*
+> **OLD WHITTLEWICK:** Oh. Oh, look at you. Real scales. Real heart. The strings are just floating away. *(sniff)* Sawdust in my eye.
+> *(If it becomes a Brayko:)*
+> **OLD WHITTLEWICK:** ...Ah. The fair got it. Don't be sad, young one. It's still yours. Love it anyway. That's the rule too.
+
+**Result:** **Fibbeko → Heartgecko:** max Bond with 0 flees since it was caught (`TOO_FLEES` = 0 for that Echo). **Fibbeko → Brayko:** Lv 30+ after 20 flees with it in the party (Brayko → Muleko on its next level-up).
+
+### TOO-E08: "The Grumble on the Mountain"
+**Type:** Evolution (split choice)
+**Where:** Jinglemoor → Grumble Crag   **Trigger:** first snowfall in Jinglemoor with a Grumbquill in the party, or talk to Mayor Mittens   **Needs:** `TOO_SEAL_2`
+**Reward:** kind path: Bond +2 hearts for the Grumbquill, the village feast (heals the party fully, every snowfall), sets `TOO_JINGLE_SAVED`; sour path: Bond -2 hearts, a Sack of Loot (sells for 5,000 coins)
+
+> *(Snowfall. The village glows. Felt lanterns. Felt presents piled under a felt tree. Everyone sings out of tune.)*
+> **MAYOR MITTENS:** It's the night before! Again! Every night! Isn't it wonderful? Everyone's here!
+> **MAYOR MITTENS:** Well. Everyone except the fellow on Grumble Crag. He hates the noise. And the singing. And the presents.
+> *(If the player has a Grumbquill: it bristles. It sneaks off toward the presents with a lumpy sack.)*
+> *(If not: a wild Grumbquill does it instead, and the player follows it.)*
+> *(Morning. Every present is gone. Every stocking. Even the felt roast. The village wakes up to an empty green.)*
+> *(The Grumbquill stands on Grumble Crag with a sled piled high, grinning a sly too-wide grin. It waits for the crying.)*
+> *(Down in the village, no one cries. They hold hands in a circle around the bare tree. They sing anyway.)*
+> **MAYOR MITTENS (far below):** ♪ Oh, the presents were nice, but the presents aren't it... ♪
+> **TINSEL TILLY (far below):** ♪ ...we've still got each other, and that's quite a bit! ♪
+> *(The Grumbquill's grin falters. Its quills droop. It looks at the sack. Then at the village. Then at {PLAYER}.)*
+> **{PLAYER} chooses (this is the turning point):**
+> - "They're singing. Even without the presents." → *(The Grumbquill listens. Something in its chest glows, warm and gold.)*
+>   → *(Choose next:)* "Let's take it all back." → *(The player and the Grumbquill sled down the mountain. The village cheers. It gets the first slice of the feast.)* `ALIGN +10`
+> - "Keep the loot. They don't need it." → *(The Grumbquill's grin comes back. Its quills sharpen like icicles. It hugs the sack.)* `ALIGN -10`
+> *(Kind path, back in the village:)*
+> **MAYOR MITTENS:** You brought it all back! And you brought HIM! Sit, sit! The head of the table! Felt roast for everyone!
+> **TINSEL TILLY:** Hmph. He can stay. If he helps carry the dishes. ...And he can sit next to me.
+> *(Sour path:)*
+> **MAYOR MITTENS:** Oh well. We'll knit new presents. We always do. Come back anytime, both of you. Door's always open.
+> **Result:** **Grumbquill → Heartquill:** level up during snowfall at max Bond (Heartquill → Giftpine on its next level-up). **Grumbquill → Snatchquill:** Lv 38+ during snowfall with low Bond.
+> *Jinglemoor snows most days; the Noticeboard shows its forecast. Players can pick either path later by raising or lowering Bond.*
+
+### TOO-E09: "The Bill on the Steps"
+**Type:** Evolution (split choice)
+**Where:** Gigglesburg Town Hall   **Trigger:** talk to Clerk Quillby with a Quorumgolin in the party   **Needs:** `TOO_LAUGHTRACK`
+**Reward:** 1,500 coins; the bill becomes a real Gigglesburg rule (see below)
+
+> **CLERK QUILLBY:** Oh! A Quorumgolin! A little idea, all rolled up, climbing the big steps. *(stamp)* How exciting.
+> **CLERK QUILLBY:** Every rule in Gigglesburg starts as one of these. It sits on the bottom step and hopes.
+> **CLERK QUILLBY:** Yours wants to become a rule. It needs three signatures, and someone to stand up for it.
+> **CLERK QUILLBY:** What's your bill about?
+> **{PLAYER} chooses:**
+> - "Free Pie Fridays." → **CLERK QUILLBY:** Bold. Popular. Messy. *(stamp)*
+> - "Bounce Lanes on every sidewalk." → **CLERK QUILLBY:** Practical! And bouncy! *(stamp)*
+> - "Every Echo gets a nap after lunch." → **CLERK QUILLBY:** The Napybaras will march on Town Hall for this. In a good way. *(stamp)*
+> *(Collect 3 signatures in Gigglesburg: Nurse Belle, Gagsmith Gertie, and Old Man Crank, who complains first.)*
+> **OLD MAN CRANK:** In my day, we didn't HAVE bills. We had a fella who yelled. ...Fine. Gimme the pen.
+> *(Back on the steps. The Mayor sits at the top, in his sash.)*
+> **MAYOR GIGGLESWORTH:** Well, well! A bill! I'll hear it! Har-har-hoo! Who speaks for this little scroll?
+> **{PLAYER} chooses:**
+> - "I do! It's a great idea, and so is my Echo." → *(The Quorumgolin unrolls a little, proud.)* *(+1 Bond heart)*
+> - "Uh, my Echo does. I'm just holding it." → *(The Quorumgolin sags. It climbs one step alone.)* *(-1 Bond heart)*
+> **MAYOR GIGGLESWORTH:** Hmm! HMMM! It's a good one. If this little fella levels up right here, with a Pathfinder who really believes in it...
+> **MAYOR GIGGLESWORTH:** ...I'll sign it into a real rule! If not... *(he holds up a big red VETO stamp)* ...well. Ka-CHUNK.
+> **CLERK QUILLBY:** It's all about Bond. Love it all the way to the top, and it's a law. Leave it on the steps, and it's vetoed.
+
+**Result:** **Quorumgolin → Lawgolin:** level up at Gigglesburg Town Hall at max Bond. **Quorumgolin → Vetogolin:** level up at Gigglesburg Town Hall with low Bond.
+If it becomes a Lawgolin, the chosen rule happens: Free Pie Fridays (free Hot Lasagna... er, pie, at the Inn on Fridays), Bounce Lanes (+walk speed in Gigglesburg) or Nap Time (party heals 10% at noon in Gigglesburg).
+
+### TOO-E10: "Grow Up or Stay Little"
+**Type:** Evolution (split choice)
+**Where:** Rerun Row, Playpen Park → Lightbox Studios Gift Shop   **Trigger:** talk to the Playpen Gang with a Toddlotter in the party   **Needs:** `TOO_SEAL_1`
+**Reward:** a Lorebook note; Merch Marla will sell the **School Yearbook** (3,000) after this
+
+> *(Playpen Park: a giant playpen in a sunny backyard. Four toddler Echoes sit inside it, planning an "adventure" to the sandbox.)*
+> **PLAYPEN GANG LEADER (a Toddlotter named Chip):** *(babble-babble, determined scowl, waves toy screwdriver)*
+> *(A subtitle bar appears, like a TV show:)* **CHIP (subtitled):** "Team. Listen up. We go to the sandbox. Today."
+> *(The player's Toddlotter crawls in and joins the planning at once.)*
+> **GAME-NIGHT GWEN (passing):** Aww! The Playpen Gang! They've been "adventuring" to that sandbox for twenty years. They never grow up.
+> **GAME-NIGHT GWEN:** Well. Some of the old gang did. There's a whole yearbook of 'em at the Studios gift shop. All grown up! It's SO weird.
+> *(The adventure: help the gang cross the backyard. A sprinkler (Falling Anvil the valve), a dog (Banana Peel), a fence (Painted Tunnel).)*
+> **BATTLE:** Neighborhood Kid Kenny (Bravotter Lv 16, Quokkit Lv 16, Hutchling Lv 16)
+> *(At the sandbox, the gang plants a tiny flag. Victory!)*
+> **CHIP (subtitled):** "We did it. We are brave. We will be brave forever."
+> *(The player's Toddlotter looks at Chip. Then at the far-off Studios, shining. It holds its screwdriver tighter.)*
+> **{PLAYER} chooses:**
+> - "You can be brave forever, little buddy." → *(It cheers and pumps its screwdriver.)* **GWEN:** Stay little, stay brave! Max Bond at 34, and it leads the whole gang!
+> - "Want to see what you'll be like when you're bigger?" → *(It nods, eyes huge.)* **GWEN:** Get that yearbook, then. Hold it at 34, and it'll flip to its own page. Grow right up!
+> *(Either way:)* **GWEN:** No wrong answer, kiddo. Little or big, it's still the bravest baby in the Row.
+
+**Result:** **Toddlotter → Adventotter:** Lv 34+ at max Bond. **Toddlotter → Teenotter:** Lv 34+ holding a School Yearbook (Merch Marla, Lightbox Gift Shop, needs `TOO_SEAL_3`). If both are true, the Yearbook wins (it was holding it).
+
+### TOO-E11: "Tea on the Ledge"
+**Type:** Evolution (split choice)
+**Where:** Dustdevil Canyon, Old Kettlebrew's tea stall below Ember Mesa   **Trigger:** talk to Kettlebrew with a Scarmander-line Echo in the party   **Needs:** `TOO_SEAL_1`
+**Reward:** **Calming Tea** x5 (cures Burn and Confusion), a Lorebook note; `ALIGN` choices
+
+> *(A tiny tea stall at the foot of a red mesa. An old salamander-ish man pours tea from a chipped pot.)*
+> **OLD KETTLEBREW:** Ah. A little fire-lizard with a scar. Sulking. They all sulk, at first.
+> **OLD KETTLEBREW:** Sit. Both of you. The tea is jasmine. The problems can wait.
+> *(The Scarmander glares at the tea. Then at the player. Then at the tea.)*
+> **OLD KETTLEBREW:** The Exilanders on the mesa were all sent away from somewhere. For a mistake. Or a rumor. Or a temper.
+> **OLD KETTLEBREW:** They spend their lives trying to win back what they lost. Some burn hotter and hotter. Blue fire. A crown. A throne.
+> **OLD KETTLEBREW:** Some sit down, have a cup of tea with someone older, and learn they never needed the throne.
+> *(Later, with an Exilander in the party, an Exilander ambushes the stall from the mesa. It's the player's Echo's "rival.")*
+> **BATTLE:** Wild Exilander Lv 30 ("rival": it knocks over the teapot first)
+> **OLD KETTLEBREW:** *(He picks up the pot. Pours what's left. Offers a cup to the defeated rival.)* Tea?
+> **{PLAYER} chooses (the turning point):**
+> - "Let's share the tea with it." → *(Your Exilander sits beside its rival. Steam curls. Nobody speaks. It's nice.)* `ALIGN +10`
+> - "Let's show it who's boss." → *(Your Exilander flares blue. The rival flees. Kettlebrew sighs into his cup.)* `ALIGN -10`
+> **OLD KETTLEBREW:** Here is what I know, young one. Two roads, at Level 40.
+> **OLD KETTLEBREW:** If your heart leans to the villain's side, the fire turns blue and it reaches for a crown.
+> **OLD KETTLEBREW:** If your heart leans to the hero's side, AND someone older and warmer walks with it... a Blaze-type, older than it...
+> **OLD KETTLEBREW:** ...then it listens. The scar stays. But it stops hiding it.
+> **{PLAYER} chooses:**
+> - "Who's older and warmer?" → **OLD KETTLEBREW:** Any Blaze-type higher than your Exilander. Even a lasagna-warm capybara, I'm told.
+> - "Why do you know so much?" → **OLD KETTLEBREW:** I made every mistake there is, young one. Then I made tea.
+> **OLD KETTLEBREW:** Take some Calming Tea. For the hard days. Fire burns less when it's had a drink.
+
+**Result:** **Exilander → Honormander:** Lv 40+ with `ALIGN` ≥ +30 and an older (higher-level) Blaze-type in the party (Honormander → Dawnmander on its next level-up). **Exilander → Tyrantander:** Lv 40+ with `ALIGN` ≤ -30.
+*Blaze-types in Toonvale: Lasagnabara (Napybara line, TOO-S12), and the Scarmander line itself. Any realm's Blaze-type works.*
+
+### TOO-E12: "Three Little Kits"
+**Type:** Evolution (split choice)
+**Where:** Cliffhanger Gulch, the Moonshot Lair → Rerun Row, the Button Nest Home   **Trigger:** enter the Moonshot Lair with a Heistvark in the party   **Needs:** `TOO_SEAL_1` (Lair) and `TOO_ROW_PASS` (Button Nest)
+**Reward:** three gift Stage I Echoes (Bobkit, Satchkit, Browkit, Lv 5 each) on the kind path; a Moon Blueprint (key item, sells for 4,000) on the heist path
+
+> *(The Moonshot Lair: a villain set inside the cliff. A moon-shaped blimp. A giant blueprint labeled STEAL THE MOON (STEP 1: ???).)*
+> *(Tiny goggled grub henchmen scurry around. They cheer when they see the Heistvark.)*
+> **GRUB HENCHMEN:** *(squeaky cheering)* Boss! Boss! Boss!
+> *(A memo is pinned to the blueprint: "NEED: three small creatures to sneak through the moon's tiny back door. — Management.")*
+> *(Rerun Row, the Button Nest Home. A round lady with a hundred buttons on her apron mops the floor for the third time.)*
+> **NANNY BUTTON:** Oh, hello! You're not here about the kits, are you? Three little orphans. A bobcat, a skunk and a beaver.
+> **NANNY BUTTON:** They need a home. Someone to tuck them in. Read the story. Do the voices. You know.
+> *(Three tiny kits peek out from behind a couch: a Bobkit, a Satchkit and a Browkit. The Browkit raises one eyebrow.)*
+> **{PLAYER} chooses:**
+> - "We'll take them!" → **NANNY BUTTON:** Oh, wonderful! Mind the bedtime. Eight o'clock sharp. They WILL argue.
+> - "Actually, my Heistvark needs them. For a job." → **NANNY BUTTON:** A JOB? They're kits! *(The Heistvark shuffles its feet.)*
+> *(Kind path: the kits join the party. Back in the Lair, at night, the kits refuse to sleep.)*
+> **BOBKIT:** *(mew!)* **SATCHKIT:** *(pulls a pillow out of its bag)* **BROWKIT:** *(raises eyebrow, points at a book)*
+> *(The Heistvark looks at the blueprint. Then at the storybook. Its long snout twitches.)*
+> **{PLAYER} chooses (the turning point):**
+> - Hand the Heistvark the storybook. → *(It sits. It reads. It does all the voices. Badly. The kits giggle. Then sleep.)* `ALIGN +10`
+> - Hand the Heistvark the blueprint. → *(It points at the moon. The kits are scared. Nanny Button comes to fetch them.)* `ALIGN -10`
+> *(Kind path:)* *(The Heistvark tucks the blanket in. It looks at the blueprint. Then it folds the blueprint into a paper moon and hangs it over the bed.)*
+> **NANNY BUTTON (later):** Well! Look at them. Asleep on the first try. You're a natural, you old grump.
+> *(Heist path:)* **GRUB HENCHMEN:** *(squeaky cheering)* The moon! The moon! The moon!
+
+**Result:** **Heistvark → Papavark:** level up at max Bond with three Stage I Echoes in the party (the gift kits count; so do any other Stage I Echoes). **Heistvark → Moonvark:** Lv 42+ with `ALIGN` ≤ -30.
+
+### TOO-E13: "Scares into Laughs"
+**Type:** Evolution (split choice)
+**Where:** Rerun Row, the Closet Works → Gigglesburg, the Laugh Track gramophone   **Trigger:** talk to Floor Boss Bellows   **Needs:** `TOO_ROW_PASS`; the Laugh Canister can only be filled after `TOO_LAUGHTRACK`
+**Reward:** **Laugh Canister** (filled) or a Scream Canister (sells for 3,000)
+
+> *(The Closet Works: a huge warehouse of doors on a conveyor belt. Shaggy amber yaks with lilac stripes jump out of them. ROAR!)*
+> *(Every roar is caught in a glass canister. The canisters light the lamp posts of Rerun Row.)*
+> **FLOOR BOSS BELLOWS:** Roar quota's down forty percent! Kids aren't screaming anymore! They see a Screamyak and they... GIGGLE.
+> **FLOOR BOSS BELLOWS:** And here's the weird part. Look at this. *(He holds up a canister of giggles. It glows ten times brighter than the screams.)*
+> **FLOOR BOSS BELLOWS:** One giggle! Brighter than a hundred roars! I don't understand it. I'm a yak. I'm not a scientist.
+> *(A Screamyak bursts out of a bedroom door on the belt, roaring. On the other side, a small kid in pajamas laughs at it.)*
+> *(The Screamyak stops roaring. It's confused. It looks at the kid. The kid makes a funny face. The yak... makes one back.)*
+> **FLOOR BOSS BELLOWS:** See?! That! What do I do with THAT?
+> **{PLAYER} chooses (the turning point):**
+> - "Collect the laughs instead." → **FLOOR BOSS BELLOWS:** Laughs... instead of screams? That's... that's crazy. That's CRAZY ENOUGH TO WORK!
+> - "Scaring is the job. Keep scaring." → **FLOOR BOSS BELLOWS:** Right. Right! Roar quota! Back to work! *(He looks a little sad.)*
+> *(Laugh path:)*
+> **FLOOR BOSS BELLOWS:** Here. An empty canister. Take it to Gigglesburg. That big gramophone horn? Pure laughter, every hour.
+> **FLOOR BOSS BELLOWS:** Hold the canister up to the horn when it plays. Fill it to the brim. Then let your Screamyak open it.
+> *(In Gigglesburg, after `TOO_LAUGHTRACK`. The gramophone plays its hourly HA HA HA HA! The canister fills, glowing gold.)*
+> **MAYOR GIGGLESWORTH:** Takin' some laughs to go, pal? Har-har-HOO! Take two! We make more every hour!
+> *(Gets the **Laugh Canister**.)*
+> **FLOOR BOSS BELLOWS (back at the Works):** Use it on a Screamyak, and it'll do a pratfall in the doorway. Then the kids'll never stop laughing.
+> *(Scare path:)*
+> **FLOOR BOSS BELLOWS:** Here's a Scream Canister. Full. Heavy. Cold. Sell it, if you want. A Screamyak just gets scarier at night, anyway. Level 42.
+> *(Either path: the player can come back and choose again. Bellows keeps empty canisters on a shelf for 500 coins.)*
+> **BATTLE (either path):** Floor Boss Bellows (Scaryak Lv 17, Screamyak Lv 21, Scaryak Lv 18)
+
+**Result:** **Screamyak → Gigglyak:** use a Laugh Canister (Gigglyak → Chortlyak on its next level-up). **Screamyak → Nightmarak:** Lv 42+ at night.
+After the laugh path, the Closet Works switches to laughs, and Rerun Row's lamps glow brighter at night.
+
+### TOO-E14: "Nobody Gets Left Behind"
+**Type:** Evolution (split choice)
+**Where:** Sunpatch Isle, the Crash Crater → Beachcomber Bo's hut   **Trigger:** first visit to the Crash Crater   **Needs:** `TOO_SEAL_2`
+**Reward:** a **Beach Photo** (key item; shows your party), 2,000 coins
+
+> *(The Diving Bell pops up through the waves. Sunpatch Isle: palm trees, warm sand, a scorched crater in the middle.)*
+> *(In the crater, a small scarlet bat pup with four stubby arms is chewing on a numbered lab ear-tag. It grins a wild toothy grin.)*
+> **BEACHCOMBER BO:** That's the little fella. Fell outta the sky last month. Somebody's lab experiment, by the tag.
+> **BEACHCOMBER BO:** Wrecked my hut twice. Ate my sandals. Tried to surf on my turtle shell. While I was in it.
+> **BEACHCOMBER BO:** Everybody here wants it gone. Me? I think it just doesn't know what a family is yet.
+> **BATTLE:** Wild Experibat Lv 18 (it steals your Banana Peel and throws it back at you; uses four arms)
+> *(If the player Inscribes it, or already has one: the scene continues with theirs. If not, Bo adopts it, and the scene continues with his.)*
+> *(Back at Bo's hut. The Experibat is wrecking the hut again. A lamp. A toaster. Bo's whole bookshelf.)*
+> **BEACHCOMBER BO:** Okay, little guy. Okay. Hey. Hey. Look at me.
+> **{PLAYER} chooses (the turning point):**
+> - "Let's take a photo. All of us. Together." → *(Bo sets up an old camera. The whole party squeezes in. The Experibat doesn't understand. Then {STARTER} puts an arm around it.)*
+>   → *(FLASH. The photo shows everyone. The Experibat is in the middle, blinking. It stares at the photo for a long, long time.)*
+>   → *(It hugs the photo with all four arms. Then it hugs Bo. Then it hugs the toaster it broke.)* `ALIGN +10`
+> - "It's too wild. Let's leave it in the crater." → *(The Experibat watches you walk away. It throws a coconut at your back. Bonk.)* `ALIGN -10`
+> **BEACHCOMBER BO:** Here's what I know, friend. A family's a bunch of folks who don't leave each other behind.
+> **BEACHCOMBER BO:** Doesn't matter if somebody fell outta the sky. Doesn't matter if they wreck the toaster. You stick.
+> **BEACHCOMBER BO:** Keep that photo. And keep a full team around that little Rampabat. Six of you. All of you, every day.
+> **BEACHCOMBER BO:** It'll figure out the rest when it loves you all the way.
+
+**Result:** gets the Beach Photo (cosmetic key item; it updates with your current party). **Rampabat → Kinbat:** reach max Bond while the party has six Echoes (Kinbat → Familibat on its next level-up). **Rampabat → Wreckbat:** Lv 36+ with low Bond.
+
+### TOO-E15: "The Last Wish"
+**Type:** Evolution (split choice)
+**Where:** Sunpatch Isle, Copperkettle Cove → Lightbox Studios, Sound Stage One   **Trigger:** rub a teakettle in Copperkettle Cove with a Wishvixen in the party   **Needs:** `TOO_SEAL_3` (Studios); Director Reel's offer needs `TOO_SHARD`
+**Reward:** **Freedom Wish** (one per save file, from Director Reel), a Lorebook note
+
+> *(Copperkettle Cove: a sea cave full of old copper teakettles, dented and shiny. The tide sloshes through them. Clink. Clonk.)*
+> *(The player's Wishvixen swirls out of its own teakettle and does a dozen impressions: Gertie, the Mayor, a seagull, the player.)*
+> *(Then it stops. It looks at its golden cuffs. It goes quiet.)*
+> **BEACHCOMBER BO (at the cave mouth):** Those smoke foxes, friend. Lots of power. Tiny teakettle. Grants every wish but its own.
+> **BEACHCOMBER BO:** Ever ask it what IT wants?
+> **{PLAYER} chooses:**
+> - "What do you want?" → *(The Wishvixen points at the horizon. At the ocean. At the whole wide world. Then at its cuffs.)*
+> - "Grant me a wish!" → *(It grants a small one, with a grin: a sandwich. Then it looks at its cuffs again.)*
+> **BEACHCOMBER BO:** Only one thing breaks cuffs like those. A wish spent on the fox itself. The very last one.
+> **BEACHCOMBER BO:** Heard the Studio director keeps one. A real Freedom Wish. He gives it out as a prize. Once.
+> *(Lightbox Studios, after `TOO_SHARD`. Director Reel holds up a glass bottle with a single swirling star inside.)*
+> **DIRECTOR REEL:** CUT! ...Sorry. You want the Freedom Wish? The one from our very first wish-fox picture?
+> **DIRECTOR REEL:** I'll give it to you. On one condition. Shoot me an ending. The best ending a wish-fox picture ever had.
+> **DIRECTOR REEL:** Scene one: the wish-fox does impressions. Scene two: the Pathfinder battles. Scene three: the big choice. Action!
+> *(Scene one: the Wishvixen does impressions for the crew. They roar with laughter.)*
+> **BATTLE:** Director Reel, wish-fox screen test (Wishvixen Lv 42, Grantfin Lv 42, Divaseal Lv 42)
+> **DIRECTOR REEL (if you win):** Beautiful! Now. Scene three. Here's the bottle. One wish. Spend it how you like.
+> **{PLAYER} chooses (the turning point):**
+> - "I wish my Wishvixen were free." → *(The bottle cracks. Starlight pours over the fox. Its golden cuffs snap off and fly away.)*
+>   → *(It looks at its new solid paws. It pulls a tiny backpack out of the teakettle. It grins.)* **DIRECTOR REEL:** ...And CUT. That's the ending. Print it. I'm crying. Nobody look at me.
+>   → *(If `TOO_SHARD`: the player can use the Freedom Wish later instead; the item is kept until used.)*
+> - "Keep the wish. Maybe later." → **DIRECTOR REEL:** A cliffhanger! Bold! Keep the bottle. Every good picture needs a sequel.
+> **DIRECTOR REEL:** One more thing, Pathfinder. If it never wants freedom, it'll grow huge instead. After it grants three wishes. Level 45.
+> **DIRECTOR REEL:** Fireworks. The whole sky. And the teakettle right there underneath, tiny as ever. That's a different ending. Also good.
+
+**Result:** gets the Freedom Wish. **Wishvixen → Freevix:** use a Freedom Wish. **Wishvixen → Cosmovix:** Lv 45+ after using Grant Wish 3 times (Grant Wish: Auntie Wishwell, TOO-S19; the Blooper Book counts uses).
+
+### TOO-E16: "The Kindly Scholar"
+**Type:** Evolution (split choice)
+**Where:** Jinglemoor, Glimmering Hall → Inkwell Spire   **Trigger:** talk to Professor Hollyberry with a Blizzarch in the party   **Needs:** TOO-S20 done; the erasing needs `TOO_ERAZOR_HOME`
+**Reward:** **Reading Spectacles** (held item: +10% Focus) on the Scholar path; a Lorebook note either way
+
+> **PROFESSOR HOLLYBERRY:** Oh, my. A Blizzarch. The crown's gems are blazing. I remember that feeling. Cold. And loud.
+> **PROFESSOR HOLLYBERRY:** If it grows again in a blizzard on the Peak, at Level 50... it'll take a throne. An ice-castle throne.
+> **PROFESSOR HOLLYBERRY:** It'll forget everything it was. Like I did. I don't want that for it. But it's not my choice. It's yours.
+> **{PLAYER} chooses:**
+> - "How did you get free?" → **PROFESSOR HOLLYBERRY:** I sneezed. Honestly. The crown fell off. Luck. Not much of a method.
+> - "Is there another way?" → **PROFESSOR HOLLYBERRY:** One. Only something that erases spells could rub it out for good.
+> *(If `TOO_ERAZOR_HOME` is not set:)* **PROFESSOR HOLLYBERRY:** And the Eraser is gone. So... we wait. And love it. And wait.
+> *(If `TOO_ERAZOR_HOME` is set:)*
+> **PROFESSOR HOLLYBERRY:** The Eraser is HOME? Then go! The Inkwell Spire! Take it up there, loved all the way!
+> *(Inkwell Spire. Erazor rests by the crater. The Blizzarch lands nervously. Its crown gems flicker.)*
+> *(Erazor looks at the crown. It raises its eraser end. Very gently, it rubs. The spell crumbles away like eraser crumbs.)*
+> *(If the Blizzarch is at max Bond and levels up here, it becomes a Scholowl: spectacles, a tweed scarf, an old book.)*
+> *(It sets the crown down beside it. Harmless now. Just a pretty thing.)*
+> **PROFESSOR HOLLYBERRY (arriving, out of breath, scarf trailing):** Oh... oh, look at it. It's reading. It's READING.
+> **PROFESSOR HOLLYBERRY:** Here. My old spectacles. I don't need them. I've got new ones. *(He is wearing two pairs.)*
+
+**Result:** **Blizzarch → Scholowl:** level up at Inkwell Spire at max Bond after `TOO_ERAZOR_HOME`. **Blizzarch → Hoarmonarch:** Lv 50+ during a blizzard (Frostfeather Peak has blizzards; Hollyberry and the Noticeboard tell when).
+*(Hoarhoot → Crownhoot needs the Gem Crown, TOO-S20.)*
+
+### TOO-E17: "Huff, Puff and Pastry" (move tutor)
+**Type:** Evolution (move tutor)
+**Where:** Pastel Hollow, the Three Little Cottages   **Trigger:** talk to Mabel Mortar   **Needs:** `TOO_COLOR_SEEN`
+**Reward:** teaches **Huff and Puff** (a Puffyena that knows it evolves into Blowhouser); free once, then 3 Bricks per lesson (found in Pastel Hollow, or 100 coins each from Mabel)
+
+> *(Three cottages in a row: straw, sticks and brick. The first two have been rebuilt so often they have little "REBUILT" plaques.)*
+> **MABEL MORTAR:** Bricks! You can't beat bricks. Ask my brothers. Actually don't. They're touchy.
+> *(A scrappy hyena pup in a ragged top hat puffs its cheeks at the straw cottage. Nothing happens. It turns purple.)*
+> **MABEL MORTAR:** Every Huffcub in this meadow thinks it's a big bad wind. Most can barely blow out a candle.
+> **MABEL MORTAR:** Real huffing's in the belly. In through the nose, hold it, think of something you're upset about...
+> **MABEL MORTAR:** ...and let it OUT. Not at a house, mind you. At a battle. Houses have feelings.
+> **{PLAYER} chooses:**
+> - "Teach my Echo!" → *(Pick an Echo. It huffs. The straw cottage's roof lifts off, spins, and drops back on. A little crooked.)* **MABEL MORTAR:** Not bad!
+> - "Can you blow down the brick house?" → **MABEL MORTAR:** Nobody can. That's the POINT of bricks. *(A Blowhouser could. Don't tell her.)*
+> **MABEL MORTAR:** A Puffyena that knows Huff and Puff grows bellows for lungs. Then even MY wall wobbles. A little. Once.
+> **BATTLE (optional):** Mabel Mortar (Cavedillo Lv 15, Huffcub Lv 15, Lumpnewt Lv 16) → "*(dusts off hard hat)* Solid. Like a brick."
+
+**Result:** Mabel Mortar tutors Huff and Puff. Backup tutor: the Bindery in Prologue Village (PRO-E01) after `TOO_SEAL_2`.
+
+### TOO-E18: "The Picnic Basket Bandit" (move tutor)
+**Type:** Evolution (move tutor + counter)
+**Where:** Rerun Row, Basketwood Park   **Trigger:** talk to Ranger Rosalind   **Needs:** `TOO_SEAL_1`
+**Reward:** teaches **Snatch** (steals the foe's held item); the Blooper Book starts showing "Snatches" for the Snackbadge line; at 15, Rosalind gives 3,000 coins
+
+> *(Basketwood Park: tall pines, checkered blankets, and a lot of empty picnic baskets.)*
+> **RANGER ROSALIND:** *(FWEET!)* Welcome! *(FWEET!)* Keep baskets closed! *(FWEET!)* Sorry, it's a habit.
+> **RANGER ROSALIND:** We've got a badger problem. A clever badger problem. They tiptoe up and take baskets. Whole baskets.
+> **RANGER ROSALIND:** I've tried everything. Locks. Signs. Fake baskets full of rocks. They took the rocks.
+> *(A honey-brown badger in a red-checked kerchief tiptoes past with three baskets. It tips its straw hat at the ranger.)*
+> **RANGER ROSALIND:** That's the ringleader. A Basketbadger. Pathfinder, would you help me catch it in the act?
+> *(Stake-out: the player hides behind a tree. Choose a bait basket:)*
+> - The fancy basket (cake). → *(The Basketbadger takes it in two seconds. Too easy for it. It looks bored.)*
+> - The plain basket (sandwiches). → *(It sniffs. It shrugs. It takes it anyway.)*
+> - An empty basket with a note: "Gone fishing." → *(It reads the note. It laughs. It sits down next to the tree. It's caught.)*
+> **BATTLE:** Wild Basketbadger Lv 19 (it uses Snatch on your held item; win to get it back)
+> **RANGER ROSALIND:** Gotcha! *(FWEET!)* ...Okay, you know what? It's too clever to stop. Let's teach yours to do it right.
+> **RANGER ROSALIND:** The move's called Snatch. Takes the other Echo's held item. Only in battles! Not from picnics!
+> **RANGER ROSALIND:** A Basketbadger that snatches fifteen items flies off with a whole basket-plane. Don't ask. I've seen it.
+> **RANGER ROSALIND:** Bring me back the count when it's done. I'll give you a reward. And a stern talking-to. Mostly the reward.
+
+**Result:** Ranger Rosalind tutors Snatch (free once, then 500 coins). **Basketbadger → Parkpilfer:** steal 15 held items with Snatch (Blooper Book counts). **Snackbadge → Basketbadger:** Lv 18.
+
+### TOO-E19: "The Shape of Things" (Morphlet forms)
+**Type:** Evolution (multi-form guide)
+**Where:** Rerun Row, the Morphwell house   **Trigger:** talk to Mama Morphwell   **Needs:** `TOO_ROW_PASS`
+**Reward:** a gift **Morphlet** (Lv 14, nickname "Squidge"), the Morphwell Map (key item: marks all eight form spots)
+
+> *(A round, cozy house. The couch is a Morphlet. The lamp is a Morphlet. The doormat sneezes. It's a Morphlet.)*
+> **MAMA MORPHWELL:** Oh, hello, dear! Come in! Sit! *(She becomes a chair.)* Not on me. Ah. Well. Fine.
+> **MAMA MORPHWELL:** My little ones can turn into anything. Any shape they like. But each one finds its OWN shape, in the end.
+> **MAMA MORPHWELL:** A painter, a tinkerer, a singer, a swimmer, a reader, a spooky one, a shiny one, a flowery one.
+> **MAMA MORPHWELL:** This one hasn't found its shape yet. Squidge. It's been a staircase for a week. It's very confused.
+> *(A small cream-colored pear-shaped blob, stretched into three steps, waves one step at you.)*
+> **MAMA MORPHWELL:** Would you take it out into the world? Let it try things? It'll know its shape when it sees it.
+> **{PLAYER} chooses:**
+> - "Of course!" → **MAMA MORPHWELL:** Oh, thank you! Here's a map of the places my others found their shapes.
+> - "What if it picks the wrong shape?" → **MAMA MORPHWELL:** There's no wrong shape, dear. Just the one it loves. Here's a map.
+> *(The Morphwell Map marks all eight spots:)*
+> - **Paintblob:** use the Coral Paintbrush on it ("It painted the whole kitchen once. Charcoal grey. It was proud.")
+> - **Gearblob:** level up at the WACKO Factory ("Its brother lives with Professor Wackoff now. He only blew up twice.")
+> - **Tuneblob:** level up at the Bijou Cinema while it knows a sound move. Torch Song from Ivory Ike works, or the Ka-Boom TM.
+> - **Tideblob:** level up in Bubbleton ("It became a little submarine. The fish love it.")
+> - **Readblob:** level up holding a Storybook (Bijou lobby, TOO-S14)
+> - **Shadeblob:** level up at Spookington Manor at night ("It's a haunted armchair now. Very comfy. Very spooky.")
+> - **Shineblob:** level up at Lightbox Studios ("All shiny! Like a movie! It won't stop posing.")
+> - **Bloomblob:** level up on Whistle Lane at dawn ("Flowers on its head. Birds nap in them.")
+> **MAMA MORPHWELL:** Whatever it becomes, dear, bring it back to visit. I'll be the welcome mat.
+
+**Result:** gets the gift Morphlet and the Morphwell Map. Morphlet's eight forms are listed in the checklist (12.11).
+
+### TOO-E20: "Saturday Morning Marathon" (Quokkit minigames)
+**Type:** Evolution (minigame counter)
+**Where:** Rerun Row, Game-Night Gwen's rec room   **Trigger:** talk to Game-Night Gwen with a Quokkit-line Echo in the party   **Needs:** `TOO_ROW_PASS`
+**Reward:** a minigame punch card (key item; it fills in the Blooper Book's "Games Played" line), 10 Fine Ink at 10 games
+
+> **GAME-NIGHT GWEN:** New rule! Whoever has the most fun wins! And everyone wins! New rule! That's two rules!
+> **GAME-NIGHT GWEN:** Oh, a Keepyokka! Want to know a secret? Those quokkas grow by PLAYING. Ten games, and boom: a whole pretend kingdom!
+> **GAME-NIGHT GWEN:** Cardboard castle, towel cape, everything! It's the best. Here's a punch card. Every game you play, I punch it.
+> **GAME-NIGHT GWEN:** Any game counts. Any realm! But here are the Toonvale ones. Just in case you're bored. You won't be.
+> *(The punch card lists Toonvale's minigames:)*
+> - **Keepy-Up** (Gwen's rec room): keep the balloon off the floor.
+> - **Floor Is Ink** (Gwen's rec room): hop the couch cushions across a carpet of ink.
+> - **Pie Toss** (Flickerlot, Silent Sid's stage): hit the moving targets. Not Sid.
+> - **Sing-Along** (the Velvet Crackle, after `TOO_CRACKLE_1`): press the buttons on the beat with Ivory Ike.
+> - **Gag Gauntlet** (Gag Shop, TOO-S08): the five runners, against the clock.
+> - **Bubble Shapes** (Coach Suds, Bubbleton, TOO-E01): blow squares, stars and little ducks.
+> - **Ring Toss** (Dawdle Fair, Pastel Hollow): three rings, one bottle, and a very smug fox.
+> - **Name That Sound** (Foley Fran's shed, Technicolor Crossing, after TOO-S06): *BONK*, *BOING* or *KABOOM*?
+> **BATTLE (after 10 games, optional):** Game-Night Gwen (Quokkit Lv 18, Keepyokka Lv 20, Imaginokka Lv 24) → "*(throws confetti)* Game over! Everybody wins! New rule!"
+
+**Result:** **Quokkit → Keepyokka:** Lv 16. **Keepyokka → Imaginokka:** play any 10 minigames with it in the party.
+
+### TOO-E21: "Tip-Givers' Round-Up" (hints for the simpler methods)
+**Type:** Evolution (NPC hints)
+**Where:** all over Toonvale   **Trigger:** talk to each NPC with the right Echo in the party   **Needs:** none
+**Reward:** a Lorebook note for each line
+
+*Every condition below needs no item. These locals explain them, so no player has to guess.*
+
+> **SILENT SID (Shysaur line):** *(title card)* "A STAR TAKES A BOW!" *(a second card)* "TWENTY WINS UP FRONT, AND A VAUDESAUR GETS ITS SPOTLIGHT!"
+> **CONTINUITY CLARA:** Translation: win 20 battles while your Vaudesaur leads the party. I'm counting. In the Blooper Book.
+> **WHISTLING MILKMAN (Gobblurt line, new line):** Mornin'! Mornin'! That big turkey of yours? Level a Boomgobble up here at dawn. Wakes the whole town!
+> **LUMBERJILL JO (Antlerret line):** Little antlered fella on the mossy rocks? Level it to 18 right here on Whistle Lane. Then at 40, catch the sunrise.
+> **SHEETSWORTH (Wispjel line, new line):** The little jelly-ghosts only want a friend, I'm afraid. Love one all the way and it grows. At Level 40, here in the Manor, it glows.
+> **TINSEL TILLY (Glimmerkid line):** Fine, FINE. The little goat. If it's the lowest level on your whole team at 20, it gets its glow. Everyone's ahead of it, see?
+> **TINSEL TILLY:** Then take your Fogbeacon to Mistwood Lane when it's foggy. Level it up in the fog. Its nose cuts right through. Sleigh leader!
+> **INVENTOR OGDEN CRUMPET (Browkit line):** My Knitbeaver saved me from the Automatic Trousers at the last second. Under ten percent health! Laid the track just in time!
+> **INVENTOR OGDEN CRUMPET:** Win a battle while yours is nearly out, and it'll start laying railway. Crumpet?
+> **BEACHCOMBER BO (Swimwhim line):** That little seahorse? Forgets everything. But it never stops. Ten thousand steps with it up front, and it zooms.
+> **OLD BOGSWORTH (Bogling line):** A Layerboar likes the mud. Likes the swamp gas. Level it while it's poisoned and it gets big. And then?
+> **OLD BOGSWORTH:** Then love it, all the way. Even when it's grumpy. Especially then. It'll let you in. Like I did. Don't tell anyone.
+> **FOREMAN GRAVELDA (Cavedillo line):** Little Cavedillo? Level 16 and it pedals. Level 34 here at evening, when the whistle blows: crane king!
+> **ELDER PUFFCAP (Capshrew line):** A Sporeshrew alone is sad and small. Three in your party makes a village, all! ...Level up with three. I rhymed! Twice!
+> **CLERK QUILLBY (Draftgolin line):** Level 18, a Draftgolin climbs. A bill on the steps. *(stamp)* Then see me. TOO-E09.
+> **TOYMAKER TOBIAS (Zipperbot line):** Be kind to the little frog-suit robots. If one levels up at night when it's unhappy... red eyes. Duty mode.
+> **WENDELL ODDPINE (Deltray line):** It has to be ASLEEP when it levels. Sleep status. Put it to sleep in battle and let it win the exp. I know. Creepy.
+> **ASSISTANT SPROCKET (Sproutshell line):** Level 20 and it becomes a Springsnoop. Then the Fold-Out Shell. Then it flies. Then it lands. Badly.
+> **MERCH MARLA (Cubeshell line):** Tiny Sprout first! Then max Bond and Level 45 for the greenhouse shell. It's so cute I could scream.
+> **GAGSMITH GERTIE (Bobkit line, new line):** Sugar, the Bobkits that lose to little guys get smarter. Whiskers Wilhelmina knows. Ask her!
+> **CAPTAIN BARNACLE (Swabling line, new line):** Arr! Want a Tidewhalloper? Level 55 at Pineapple Reef. The reef'll throw a hurricane for it!
+
+**Result:** Lorebook notes for each line.
+
+---
+
+### 12.10 New route trainers
+
+**Flickerlot**
+> **STUNTMAN STAN (Flickerlot):** *(title card)* "I DO MY OWN STUNTS!" **BATTLE:** Shysaur Lv 5, Luckleveret Lv 6 → *(defeat; title card)* "I ALSO DO MY OWN LOSING!"
+> **PIE-THROWER PEG:** Pie fight! Wait, wrong scene. Battle! **BATTLE:** Satchkit Lv 6, Blotpole Lv 6 → *(defeat)* "*(throws pie at herself)* Mmm. Cherry."
+
+**Whistle Lane (new trainers)**
+> **FARMHAND FLO:** *(over the fence)* Hush now, the turkeys are... no they ain't. **BATTLE:** Gobblurt Lv 7, Radigope Lv 7 → *(defeat)* "Loudest loss I ever had!"
+> **MUSHROOM MAX (Toadstool Ring):** We sing! We battle! We sing about battles! **BATTLE:** Capshrew Lv 7, Capshrew Lv 7 (double) → *(defeat)* "♪ We lost, we lost, la la la ♪"
+
+**Gigglesburg Pier**
+> **DECKHAND DUNCAN:** Swab the deck! Swab the Echo! Swab... wait. **BATTLE:** Swabling Lv 8, Napybara Lv 8 → *(defeat)* "I'll swab my pride."
+
+**Pastel Hollow**
+> **PICNIC PIGLET PIA:** My cottage is straw. Please don't battle near it. **BATTLE:** Stringecko Lv 14, Earpotto Lv 14 → *(defeat)* "My roof's still on! I'm calling that a win!"
+> **FAIRGOER FRANKIE (Dawdle Fair):** No school! No battles! ...Okay, one battle. **BATTLE:** Huffcub Lv 15, Satchkit Lv 15 → *(defeat)* "Can I flee? I'm fleeing."
+
+**Rerun Row**
+> **COUCH POTATO CORA:** Shh! My show's on! Fine. During the commercial. **BATTLE:** Napybara Lv 15, Agentidna Lv 15 → *(defeat)* "Oh no. I missed the ending."
+> **PAPERBOY PETE JR.:** *(throws paper)* Paper! **BATTLE:** Hutchling Lv 15, Wishfin Lv 15, Quokkit Lv 14 → *(defeat)* "Extra! I lost! Uncle Pip would be proud."
+> **TOY COLLECTOR TOMMY (Toybox Emporium):** Mint condition! Never been battled! ...Until now. **BATTLE:** Wingpop Lv 16, Zipperbot Lv 16 → *(defeat)* "Okay, slightly used condition."
+
+**Cliffhanger Gulch / Clayhand Workshop / Moonshot Lair**
+> **CLAY KID CLEM:** I'm made of clay! So are my Echoes! Kind of! **BATTLE:** Lumpnewt Lv 18, Browkit Lv 19 → *(defeat)* "*(squish)* Reshaping my strategy."
+> **HENCHGRUB HENRY (Moonshot Lair):** *(squeak)* Boss says no visitors! **BATTLE:** Gloomvark Lv 18, Zapcocoon Lv 18 → *(defeat)* "*(sad squeak)*"
+
+**Jinglemoor**
+> **CAROLER CAROL:** ♪ Battle, battle, in the snow... ♪ **BATTLE:** Glimmerkid Lv 18, Sourpine Lv 19 → *(defeat)* "♪ ...and now I've lost, so off I go ♪"
+> **GLACIER GUIDE GUS (Pinecone Glacier):** Seen a jerbo chasin' a pine cone? Forty years I've watched. Never caught it. **BATTLE:** Tuskjerbo Lv 20, Hoarhoot Lv 19 → *(defeat)* "The pine cone always wins. You too, I guess."
+
+**Mudgrumble Bog / Mistwood Lane**
+> **CAMP COUNSELOR CASS:** Summer mystery camp! Today's mystery: can you beat me? **BATTLE:** Deltray Lv 20, Bogling Lv 18 → *(defeat)* "Mystery solved. Badly. For me."
+
+**Sunpatch Isle**
+> **SURFER SUNNY:** Gnarly waves, gnarly battles! **BATTLE:** Swimwhim Lv 20, Experibat Lv 19 → *(defeat)* "Wiped out! Totally fine!"
+> **KETTLE COLLECTOR KIT (Copperkettle Cove):** Don't rub that! It's mine! Okay, battle me for it. **BATTLE:** Lampkit Lv 20, Wishfin Lv 19 → *(defeat)* "Rub away. Make a wish for me, too?"
+
+**Bubbleton / Kelp Highway / Lightbox Studios**
+> **STOOP KID STEVIE (Coral Court):** Never left this stoop. Never will! **BATTLE:** Ovalpuff Lv 24, Glumrus Lv 24 → *(defeat)* "Okay, I'll leave the stoop. Tomorrow."
+> **SCRAP SORTER SAL (Scrap Lot):** Everything here has a second life! Even my losing streak! **BATTLE:** Cubeshell Lv 32, Wingpop Lv 31, Sproutshell Lv 31 → *(defeat)* "Recycled. Again."
+
+### 12.11 New Pageturner contacts
+
+**SMUDGE** (added after TOO-S26)
+> **Call 1:** Hey. It's Smudge. I drew a joke today. On paper. It's a picture of a duck with a hat. That's the joke. Is it good?
+> **Call 2:** Supervisor Stet sent me a memo. It just says "Ha." I've framed it. *(after `TOO_STET_LAUGHED`)*
+> **Call 3:** I finished the last cartoon on the Grey Room shelves. It's about a smudge who becomes a cartoon. ...Yeah. Me. It ends with a laugh.
+
+**GAME-NIGHT GWEN** (added after TOO-E20)
+> **Call 1:** New rule! Whoever answers the Pageturner gets ten points! YOU WIN!
+> **Call 2:** Tip! The Blooper Book counts games from any realm. Respawn Reach has tons. Go nuts!
+> **Call 3:** Rematch night! Come to the rec room! *(Rematch team +10 levels.)*
+
+**MISS VIVI VIBRATO** (added after `TOO_CRACKLE_2`)
+> **Call 1:** Doo-wah! Sugar, the Crooneal on stage tonight sang a song about you! Off-key. Adorable.
+> **Call 2:** A Jazzeal levels up best while the gramophone plays. That's every hour in Gigglesburg now. Doo-wah-wah!
+
+---
+
+### 12.12 The Wardrobe: wearable gear (NEW system)
+
+**How it works**
+- The Lorebook gets a **Wardrobe** tab. {PLAYER} has six gear slots: **Head, Top, Bottom, Shoes, Accessory, Back**. One item per slot.
+- Gear changes how {PLAYER} looks on the map and in cutscenes, and gives one small power-up. Echoes don't wear gear.
+- Change gear anytime outside battle. Gear can't be sold, dropped or traded. Each item is one of a kind (`GEAR_<NAME>` flags).
+- Powers marked **(Toonvale)** only work inside Toonvale. Everything else works in every realm.
+- A **field ability** is used from the map (a button prompt appears when it can be used).
+- In the black-and-white zone, gear is drawn in black-and-white too. Its color shows from Technicolor Crossing onward.
+- Two items with the same kind of bonus don't stack past the bigger one.
+- Other realms can add their own gear to the same six slots later.
+
+**The Toonvale gear (15 items)**
+
+**1. Flickerframe Specs** — *Accessory.* Round wire spectacles whose two lenses are frames cut from an old film strip; they flicker softly.
+Power **(Toonvale):** Toon-type wild Echoes appear 25% more often. Source: Continuity Clara and Silent Sid, TOO-S09 (Flickerlot).
+
+**2. Inkdrop Bowtie** — *Accessory.* A floppy black bowtie with round, drippy ends that wiggles on its own like a rubber noodle.
+Power **(Toonvale):** +10% Ink success (the Rune Ring zone is a little bigger). Source: Miss Vivi Vibrato, TOO-S10 Part 2 (the Velvet Crackle).
+
+**3. Patchwork Carpetbag** — *Back.* A patched carpetbag worn like a backpack, one strap mended with a shoelace. Something inside giggles.
+Power: gag items have a 1-in-10 chance not to be used up (they bounce back into the bag). Source: Propsmaster Pockets, TOO-S11 (Flickerlot).
+
+**4. Napping Nightcap** — *Head.* A long striped nightcap with a fat pom-pom at the end, a little lasagna stain on the brim.
+Field ability **Nap:** sit on any bench or bed and choose when to wake: dawn, day, evening or night. Source: Chef Ricotta Rosa, TOO-S12 (Gigglesburg).
+
+**5. Bandleader's Jacket** — *Top.* A short pastel-blue marching-band jacket with gold braid, brass buttons and one shoulder tassel.
+Power: Gale-type Echoes in the party gain +10% EXP. Source: Ringmaster Ruffles, TOO-S13 (Pastel Hollow).
+
+**6. Kelp-Weave Swim Trunks** — *Bottom.* Knee-length trunks of woven green kelp with a rope belt and a brass anchor buckle.
+Power: +25% Surf speed, and Tide-type Echoes gain +10% EXP. Source: Swabbie Nell, TOO-S15 (Gigglesburg Pier).
+
+**7. Whirlitop Beanie** — *Head.* A beanie in red, blue and yellow wedges with a little brass propeller on top that spins when you jump.
+Field ability **Hover:** float across one-tile gaps; walking off a cliff edge makes you drift down slowly instead of falling. Source: Professor Wackoff, TOO-S16.
+
+**8. Boing-Boing Mitts** — *Accessory.* Huge puffy tomato-red mittens with a yellow spring coiled around each cuff and a stitched star on each palm.
+Power **(Toonvale):** falling hazards (anvils, pies, pianos) bounce off you, and a missed gag no longer flattens you, so you can try again at once. Source: Gagsmith Gertie, TOO-S23 (the Anvil Tower).
+
+**9. Zoomline Sneakers** — *Shoes.* Tall canvas sneakers in mustard yellow with three painted motion lines streaking off each heel and bright red laces.
+Power: run 25% faster on the map. Motion lines trail behind you. Source: Grit McGuffin, after 5 Chase catches in Dustdevil Canyon (see below).
+
+**10. Soft-Shoe Slippers** — *Shoes.* Soft black felt slippers with a tiny white music note stitched on each toe.
+Field ability **Sneak:** hold the walk button and runners don't start running until you're 2 steps away. Source: Flicker, TOO-S22 (Technicolor Crossing).
+
+**11. Holiday Knit Sweater** — *Top.* A chunky cream sweater with a crooked red snowflake (or a potato), one sleeve a bit longer than the other.
+Power: walk through deep snow at full speed, and Frost-type Echoes gain +10% EXP. Source: Professor Hollyberry, TOO-S20 (Jinglemoor).
+
+**12. Paint-Splash Overalls** — *Bottom.* Denim overalls splattered with every color of paint, a fat brush in the bib pocket.
+Power **(Toonvale):** the Coral Paintbrush restores a wider area, and blank or bleached spots show on the map from farther away. Source: Merch Marla and Beep Bolton, TOO-S21 (Lightbox Scrap Lot).
+
+**13. Stoop-Sitter Cardigan** — *Top.* A soft brown cardigan with leather elbow patches and one odd button shaped like a seashell.
+Power: whenever you finish any side quest, every Echo in the party gains a little Bond. Source: Grandpa Grouper, TOO-S25 (Bubbleton).
+
+**14. Animator's Beret** — *Head.* A soft charcoal beret with a pencil tucked in the band and one deliberate ink smudge on the side.
+Field ability **Sketch Sight:** hidden items, painted doors and Redactor tape sparkle on screen. Source: Smudge, TOO-S26 (Redactor Reruns, Part 1).
+
+**15. Happy Accident Cape** — *Back.* A grey Redactor cape with a big bright ink splash across it, shaped like a lopsided smile.
+Power **(Toonvale):** when your lead Echo would faint, there's a 1-in-10 chance it bounces back with 1 HP instead (*BOING!*). Once per battle. Source: Supervisor Stet, TOO-S30 (Redactor Reruns, Part 5).
+
+**Getting the Zoomline Sneakers (mini-scene)**
+**Where:** Dustdevil Canyon, Grit McGuffin's sign   **Trigger:** talk to Grit after catching 5 runners with the Chase in Dustdevil Canyon   **Needs:** `TOO_SEAL_1`
+> **GRIT McGUFFIN:** Five runners! In MY canyon! Kid, you've got faster feet than I ever had.
+> **GRIT McGUFFIN:** Forty years of chasin', and I bought these sneakers to finally catch that bird. Never wore 'em once.
+> **GRIT McGUFFIN:** Know why? 'Cause if I caught it, I'd have to stop chasin'. And chasin's the fun part.
+> **{PLAYER} chooses:**
+> - "Then why give them to me?" → **GRIT McGUFFIN:** 'Cause you catch things AND keep goin'. That's rarer than a slow bird.
+> - "Want to chase it together?" → **GRIT McGUFFIN:** Ha! Sometime, kid. Sometime. You go on ahead. I'll be right behind ya.
+> **GRIT McGUFFIN:** **Zoomline Sneakers**. Run like the wind. Just don't run off a cliff. Or do. It's Toonvale.
+> **Result:** gets the Zoomline Sneakers. Sets `GEAR_ZOOMLINE`.
+
+**Gear table**
+
+| # | Gear | Slot | Power-up | Where / how to get it |
+|---|---|---|---|---|
+| 1 | Flickerframe Specs | Accessory | Toon-type wild Echoes appear 25% more often (Toonvale) | Continuity Clara / Silent Sid, Flickerlot, TOO-S09 |
+| 2 | Inkdrop Bowtie | Accessory | +10% Ink success (Toonvale) | Miss Vivi Vibrato, the Velvet Crackle, TOO-S10 Part 2 (needs `TOO_LAUGHTRACK`) |
+| 3 | Patchwork Carpetbag | Back | 1-in-10 chance a gag item isn't used up | Propsmaster Pockets, Flickerlot, TOO-S11 |
+| 4 | Napping Nightcap | Head | Field ability Nap: rest on a bench to skip to dawn, day, evening or night | Chef Ricotta Rosa, Gigglesburg Healing Inn, TOO-S12 |
+| 5 | Bandleader's Jacket | Top | Gale-type Echoes +10% EXP | Ringmaster Ruffles, Big Top Bluff, TOO-S13 |
+| 6 | Kelp-Weave Swim Trunks | Bottom | +25% Surf speed; Tide-type Echoes +10% EXP | Swabbie Nell, Gigglesburg Pier, TOO-S15 (finish needs `TOO_SEAL_2`) |
+| 7 | Whirlitop Beanie | Head | Field ability Hover: cross small gaps, slow falls | Professor Wackoff, WACKO Factory, TOO-S16 |
+| 8 | Boing-Boing Mitts | Accessory | Falling hazards bounce off; missed gags don't flatten you (Toonvale) | Gagsmith Gertie, top of the Anvil Tower, TOO-S23 |
+| 9 | Zoomline Sneakers | Shoes | Run 25% faster | Grit McGuffin, Dustdevil Canyon, after 5 Chase catches there (12.12) |
+| 10 | Soft-Shoe Slippers | Shoes | Field ability Sneak: runners wait until you're 2 steps away | Flicker, Technicolor Crossing at night, TOO-S22 |
+| 11 | Holiday Knit Sweater | Top | Full speed in deep snow; Frost-type Echoes +10% EXP | Professor Hollyberry, Jinglemoor, TOO-S20 |
+| 12 | Paint-Splash Overalls | Bottom | Wider Coral Paintbrush; spot blank spots from farther (Toonvale) | Merch Marla / Beep Bolton, Lightbox Scrap Lot, TOO-S21 |
+| 13 | Stoop-Sitter Cardigan | Top | Party gains Bond whenever you finish a side quest | Grandpa Grouper, Bubbleton, TOO-S25 |
+| 14 | Animator's Beret | Head | Field ability Sketch Sight: hidden items and doors sparkle | Smudge, TOO-S26 (needs `TOO_SHARD`) |
+| 15 | Happy Accident Cape | Back | 1-in-10 chance the lead Echo bounces back at 1 HP, once per battle (Toonvale) | Supervisor Stet, the Grey Room, TOO-S30 |
+
+---
+
+### 12.13 Expanded evolution checklist (all 50 new families)
+
+*Plain "Level N" steps need nothing special and are listed only for clarity. "Next level-up" means the split's second stage evolves the next time it levels up anywhere.*
+
+| # | Line | Every step | Where the game supplies it (mission ID) |
+|---|---|---|---|
+| 1 | Shysaur → Vaudesaur → Encorasaur | Lv 20; win 20 battles while it leads | Silent Sid / Continuity Clara (TOO-E21); Blooper Book counts (TOO-S09) |
+| 2 | Blotpole → Inkcroak → Nibhopper → Wellwarden | Lv 16 at Inkspill Landing; Lv 32; Bottomless Inkwell | Nana Nib (TOO-E05) |
+| 3 | Satchkit → Tricksatch → Grabbagger | Lv 18; level up holding a Giant Magnet | Gag Shop sells Giant Magnets (TOO-M02); Propsmaster Pockets (TOO-S11) |
+| 4 | Luckleveret → Charmleveret → Homeleveret → Heirloomhare | Lv 15; Lv 30 in Gigglesburg after `TOO_ERAZOR_HOME`; max Bond | Lost-and-Found Lou (TOO-E06); Erazor comes home (TOO-T2); Bond check PRO-E03 |
+| 4b | Charmleveret → Blankleveret → Forgothare (split) | Lv 30 at the Erasure Crater before `TOO_ERAZOR_HOME`; next level-up | Lost-and-Found Lou (TOO-E06) |
+| 5 | Crooneal → Jazzeal → Divaseal | Lv 17; level up in Gigglesburg while the gramophone plays (`TOO_LAUGHTRACK`) | Miss Vivi Vibrato (TOO-S10); Laugh Track restored (TOO-M02) |
+| 6 | Swabling → Kelpuncher → Anchorfist → Brinebrawn → Tidewhalloper | Lv 16; Can of Sea Kelp; beat a higher-level Brawl-type; Lv 55 at Pineapple Reef | Swabbie Nell / Ink Shop Clerk Finn (TOO-S15; Finn sells cans, 800); Captain Barnacle (TOO-E21) |
+| 7 | Huffcub → Puffyena → Blowhouser | Lv 18; knows Huff and Puff | Mabel Mortar's tutor (TOO-E17); backup at the Bindery (PRO-E01) |
+| 8 | Hoopeck → Cackledrill → Woodcackler | Lv 18; 30 critical hits | Lumberjill Jo (TOO-N 12.6); Blooper Book counts |
+| 9 | Radigope → Burrowise → Tunnelwit → Maestrogope → Encoregope | Lv 16; level up at Technicolor Crossing; KO 15 higher-level Echoes; Lv 56 at the Bijou | Hole-in-One Hal (12.6); Blooper Book counts |
+| 10 | Bobkit → Pouncebob → Skilletlynx | Lv 18; lose 5 battles to lower-level Echoes, then level up | Whiskers Wilhelmina (12.6), Gertie (TOO-E21); Blooper Book counts |
+| 11 | Cagepeep → Belfinch | KO 15 Brawl-type Echoes | Birdcage Bertram (12.6); Blooper Book counts |
+| 12 | Glumrus → Mopetusk → Yawnolith | Lv 20; Lv 40 after winning a battle as the last Echo standing | Constable Snooze (12.6) |
+| 13 | Gobblurt → Boomgobble → Hornblare | Lv 18; level up in Gigglesburg at dawn | Whistling Milkman (TOO-E21); Napping Nightcap helps (TOO-S12) |
+| 14 | Zapcocoon → Kaboomoth → Modulamoth | Lv 22; level up holding a Space Modulator | Assistant Sprocket / Wackoff (TOO-S16) |
+| 15 | Wispjel → Huggenjel → Glowmedusa | Max Bond; Lv 40 in Spookington Manor | Sheetsworth (TOO-E21); Bond check PRO-E03 |
+| 16 | Earpotto → Flapotamus → Skypotamus | Magic Feather; Lv 40 | Bandleader Bob / Ringmaster Ruffles (TOO-S13) |
+| 17 | Stringecko → Fibbeko → Heartgecko | Lv 18; max Bond and never fled with it | Old Whittlewick (TOO-E07); Pine Heart Charm; Blooper Book counts flees |
+| 17b | Fibbeko → Brayko → Muleko (split) | Lv 30 after 20 flees; next level-up | Barker Bix and Dawdle Fair (TOO-E07) |
+| 18 | Snackbadge → Basketbadger → Parkpilfer | Lv 18; steal 15 held items with Snatch | Ranger Rosalind's Snatch tutor (TOO-E18); Blooper Book counts |
+| 19 | Cavedillo → Pedalillo → Quarryking | Lv 16; Lv 34 in the evening in Dustdevil Canyon | Foreman Gravelda (12.6, TOO-E21) |
+| 20 | Tiptoenet | No Ascension | Caught in TOO-S22 |
+| 21 | Sourpine → Grumbquill → Snatchquill | Lv 20; Lv 38 during snowfall with low Bond | TOO-E08 (sour path); Jinglemoor snowfall |
+| 21b | Grumbquill → Heartquill → Giftpine (split) | Level up during snowfall at max Bond; next level-up | TOO-E08 (kind path) |
+| 22 | Glimmerkid → Fogbeacon → Sleighleader | Lv 20 while it's the lowest level in the party; level up in fog on Mistwood Lane | Tinsel Tilly (TOO-E21); TOO-S28 bonus |
+| 23 | Lumpnewt → Moldamander | Level up holding a Storybook | Lobby Lucille (TOO-S14; Storybooks 1,200) |
+| 24 | Capshrew → Sporeshrew → Elderspore | Lv 16; level up with two other Capshrew-line Echoes in the party | Elder Puffcap (12.6, TOO-E21); Capshrews come in groups at the Toadstool Ring |
+| 25 | Draftgolin → Quorumgolin → Lawgolin | Lv 18; level up at Gigglesburg Town Hall at max Bond | Clerk Quillby and the Mayor (TOO-E09) |
+| 25b | Quorumgolin → Vetogolin (split) | Level up at Gigglesburg Town Hall with low Bond | TOO-E09 |
+| 26 | Hutchling → Acelop → Skyhutch | Lv 18 while it leads; KO 10 Gale-type Echoes | Ace Aviator Fern (12.6); Blooper Book counts |
+| 27 | Napybara → Lasagnabara → Couchbara | Feed 5 Hot Lasagnas; level up on a Monday | Chef Ricotta Rosa (TOO-S12; Hot Lasagna 300); day shown on the Noticeboard (PRO-E04) |
+| 28 | Sproutshell → Springsnoop → Helipincer | Lv 20; Fold-Out Shell | Assistant Sprocket (TOO-S17; restock 2,500/day) |
+| 29 | Morphlet → 8 forms | Coral Paintbrush → Paintblob; WACKO Factory → Gearblob; Bijou + a sound move → Tuneblob; Bubbleton → Tideblob; Storybook → Readblob; Spookington Manor at night → Shadeblob; Lightbox Studios → Shineblob; Whistle Lane at dawn → Bloomblob | Mama Morphwell's Morphwell Map (TOO-E19); Coral Paintbrush (TOO-M04); Torch Song (TOO-S10) or Ka-Boom (TOO-S06); Storybook (TOO-S14) |
+| 30 | Bravotter → Toddlotter → Adventotter | Lv 16; Lv 34 at max Bond | Game-Night Gwen and the Playpen Gang (TOO-E10) |
+| 30b | Toddlotter → Teenotter (split) | Lv 34 holding a School Yearbook | Merch Marla, Lightbox Gift Shop, 3,000 (TOO-E10) |
+| 31 | Ovalpuff → Stoopuffer | Finish 10 side quests (any realm) with it in the party | Grandpa Grouper (TOO-S25; the gift Ovalpuff starts at 3/10) |
+| 32 | Goggalago → Labgalago → Megalago | Lv 20; Lv 42 at the WACKO Factory | Lab Kid Leopold (12.6) |
+| 33 | Scarmander → Exilander → Tyrantander | Lv 18; Lv 40 with `ALIGN` ≤ -30 | Old Kettlebrew (TOO-E11); Cheer & Jeer Board (TOO-S24) |
+| 33b | Exilander → Honormander → Dawnmander (split) | Lv 40 with `ALIGN` ≥ +30 and an older Blaze-type in the party; next level-up | Old Kettlebrew (TOO-E11); Lasagnabara (TOO-S12) is a Toonvale Blaze-type |
+| 34 | Wishfin → Crownfin → Grantfin | Lv 20 with under 500 coins; Wand Star | Auntie Wishwell (TOO-S19) |
+| 35 | Agentidna → Fedoridna | Level up holding a Spy Fedora | Mister Mop (TOO-S18; extras 2,000) |
+| 36 | Zipperbot → Dutybot | Level up at night with low Bond | Toymaker Tobias (TOO-E21) |
+| 37 | Hoarhoot → Crownhoot → Blizzarch → Hoarmonarch | Lv 18; Gem Crown; Lv 50 during a blizzard | Professor Hollyberry (TOO-S20, TOO-E16); Frostfeather Peak blizzards |
+| 37b | Blizzarch → Scholowl (split) | Level up at Inkwell Spire at max Bond after `TOO_ERAZOR_HOME` | TOO-E16; Erazor (TOO-T2) |
+| 38 | Deltray → Pyramanta → Dreamanta | Lv 25 while asleep; Lv 50 at midnight under a new moon | Wendell Oddpine (12.6, TOO-E21); moon phase on the Noticeboard (PRO-E04) |
+| 39 | Quokkit → Keepyokka → Imaginokka | Lv 16; play 10 minigames with it in the party | Game-Night Gwen's punch card (TOO-E20) |
+| 40 | Antlerret → Bramblerret → Elkerret | Lv 18 on Whistle Lane; Lv 40 at dawn | Lumberjill Jo (TOO-E21) |
+| 41 | Browkit → Knitbeaver → Railbeaver | Lv 22; win a battle while it's under 10% HP | Inventor Ogden Crumpet (TOO-E21) |
+| 42 | Swimwhim → Keepswim | Walk 10,000 steps with it leading | Beachcomber Bo (TOO-E21); Blooper Book counts |
+| 43 | Tuskjerbo | No Ascension | Pinecone Glacier, Jinglemoor |
+| 44 | Wingpop → Glidebeetle → Cosmobeetle | Lv 18; level up at the top of the Anvil Tower | Toymaker Tobias (12.6); Gertie opens the roof (TOO-S23) |
+| 45 | Bogling → Layerboar → Swamphog → Bogwarden | Lv 16; level up while poisoned; max Bond | Old Bogsworth (TOO-E21) |
+| 46 | Cubeshell → Sproutcube → Gardenhull | Level up holding a Tiny Sprout; Lv 45 at max Bond | Beep Bolton / Merch Marla (TOO-S21; one more Sprout every 7 days) |
+| 47 | Gloomvark → Heistvark → Moonvark | Lv 20; Lv 42 with `ALIGN` ≤ -30 | TOO-E12; Cheer & Jeer Board (TOO-S24) |
+| 47b | Heistvark → Papavark (split) | Level up at max Bond with three Stage I Echoes in the party | Nanny Button's three kits (TOO-E12) |
+| 48 | Scaryak → Screamyak → Nightmarak | Lv 20; Lv 42 at night | Floor Boss Bellows (TOO-E13) |
+| 48b | Screamyak → Gigglyak → Chortlyak (split) | Laugh Canister; next level-up | Bellows + the Laugh Track gramophone (TOO-E13); spare canisters 500 |
+| 49 | Experibat → Rampabat → Wreckbat | Lv 18; Lv 36 with low Bond | Beachcomber Bo (TOO-E14) |
+| 49b | Rampabat → Kinbat → Familibat (split) | Max Bond with six Echoes in the party; next level-up | Beachcomber Bo (TOO-E14) |
+| 50 | Lampkit → Wishvixen → Cosmovix | Lv 20; Lv 45 after using Grant Wish 3 times | Auntie Wishwell's Grant Wish tutor (TOO-S19); Director Reel (TOO-E15) |
+| 50b | Wishvixen → Freevix (split) | Freedom Wish | Director Reel's prize (TOO-E15; one per save file) |
+
+### 12.14 New item table
+
+| Item | Effect | Where to get it |
+|---|---|---|
+| **Blooper Book** (key) | Shows every Toonvale counter: wins leading, crits, losses to smaller Echoes, Brawl/Gale KOs, higher-level KOs, Snatches, side quests, minigames, steps leading, flees, Grant Wish uses | Continuity Clara, Flickerlot, TOO-S09 |
+| **Bottomless Inkwell** | Evolves Nibhopper → Wellwarden | Nana Nib's pencil cup, Gigglesburg, TOO-E05 |
+| **Giant Magnet** (held) | Gag item; held while levelling, evolves Tricksatch → Grabbagger | Gag Shop, 400 (TOO-M02); 2 from TOO-S11 |
+| **Can of Sea Kelp** | Evolves Kelpuncher → Anchorfist | Ink Shop Clerk Finn, Bubbleton (TOO-S15), then sold there for 800 |
+| **Hot Lasagna** | Feed 5 to a Napybara → Lasagnabara; also heals 50 HP | Chef Ricotta Rosa, Gigglesburg Healing Inn kitchen (TOO-S12), 300 each |
+| **Magic Feather** | Evolves Earpotto → Flapotamus | Bandleader Bob, via Ringmaster Ruffles, TOO-S13 |
+| **Space Modulator** (held) | Held while levelling, evolves Kaboomoth → Modulamoth | Assistant Sprocket / Wackoff, WACKO Factory, TOO-S16 |
+| **Fold-Out Shell** | Evolves Springsnoop → Helipincer | Assistant Sprocket, WACKO Testing Range, TOO-S17 (then 2,500, one per day) |
+| **Spy Fedora** (held) | Held while levelling, evolves Agentidna → Fedoridna | Mister Mop, WACKO Secret Elevator, TOO-S18 (extras 2,000) |
+| **Storybook** (held) | Held while levelling: Lumpnewt → Moldamander; Morphlet → Readblob | Lobby Lucille, Bijou lobby, TOO-S14 (then 1,200) |
+| **Wand Star** | Evolves Crownfin → Grantfin | Auntie Wishwell, Rerun Row, TOO-S19 |
+| **Gem Crown** | Evolves Hoarhoot → Crownhoot | Professor Hollyberry, Jinglemoor, TOO-S20 |
+| **Tiny Sprout** (held) | Held while levelling, evolves Cubeshell → Sproutcube | Beep Bolton, Lightbox Scrap Lot, TOO-S21 (one more every 7 days) |
+| **School Yearbook** (held) | Held at Lv 34+, evolves Toddlotter → Teenotter | Merch Marla, Lightbox Gift Shop, 3,000 (after TOO-E10; needs `TOO_SEAL_3`) |
+| **Laugh Canister** | Evolves Screamyak → Gigglyak | Floor Boss Bellows gives it empty (TOO-E13); fill it at the Gigglesburg gramophone after `TOO_LAUGHTRACK`. Spares 500 |
+| **Scream Canister** | Sells for 3,000 | Floor Boss Bellows, TOO-E13 (scare path) |
+| **Freedom Wish** | Evolves Wishvixen → Freevix | Director Reel's wish-fox screen test, TOO-E15 (one per save file; needs `TOO_SHARD`) |
+| **Coral Paintbrush** (key) | Restores blank spots; evolves Morphlet → Paintblob | Captain Barnacle, TOO-M04 |
+| **Pine Heart Charm** (held) | +1 Bond heart every 1,000 steps | Old Whittlewick, TOO-E07 (honest path) |
+| **Calming Tea** | Cures Burn and Confusion | Old Kettlebrew, TOO-E11 (5); sold at his stall, 200 |
+| **Reading Spectacles** (held) | +10% Focus | Professor Hollyberry, TOO-E16 |
+| **Ballpark Peanut** | Pays for a Torch Song lesson | Gag Shop, 50 |
+| **Brick** | Pays for a Huff and Puff lesson (3 per lesson) | Found in Pastel Hollow; Mabel Mortar, 100 |
+| **Fair Ticket** | Rides and games at Dawdle Fair | Barker Bix, TOO-E07 (10); sold at the fair gate, 100 |
+| **Morphwell Map** (key) | Marks all eight Morphlet form spots | Mama Morphwell, TOO-E19 |
+| **Minigame Punch Card** (key) | Adds "Games Played" to the Blooper Book | Game-Night Gwen, TOO-E20 |
+| **Beach Photo** (key) | Shows your current party; cosmetic | Beachcomber Bo, TOO-E14 |
+| **Moon Blueprint** (key) | Sells for 4,000 | Moonshot Lair, TOO-E12 (heist path) |
+| **Sack of Loot** | Sells for 5,000 | TOO-E08 (sour path) |
+| **Channel Trolley pass** (key) | Free rides between Technicolor Crossing and Rerun Row | Trolley Conductor Clickety, TOO-S19 |
+| **Moves: Torch Song** (sound) | Needed for Tuneblob (or Ka-Boom) | Ivory Ike, the Velvet Crackle, TOO-S10 |
+| **Moves: Huff and Puff** | Puffyena → Blowhouser | Mabel Mortar, TOO-E17; Bindery backup (PRO-E01) |
+| **Moves: Snatch** | Counts toward Basketbadger → Parkpilfer | Ranger Rosalind, TOO-E18 |
+| **Moves: Grant Wish** | Counts toward Wishvixen → Cosmovix (3 uses) | Auntie Wishwell, TOO-S19 (also in the Lampkit line's level-up moves) |

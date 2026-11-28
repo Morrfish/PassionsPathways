@@ -1491,3 +1491,1503 @@ Named NPCs added by the expansion. Each has a habit, so they sound like someone.
 | **Night-runner Yaotl** | The Obsidian Quarry, Featherstep | Runs messages at night between the temples | Whispers. Loves the dark sky. Hates loud cacao sellers |
 | **Censor Vell** | The expansion arc | A Redactor who was Oblivia's second-in-command | Speaks in short, clipped lines. Tidy. Lonely. See PAN-M10 to M14 |
 
+### 17.7 Expansion side quests
+
+### PAN-S10: "Dressed for the Sky"
+**Type:** Side (Wardrobe tutorial)
+**Where:** The Robing Room, Pilgrim Pier, Concordia   **Trigger:** walk onto Pilgrim Pier for the first time   **Needs:** `PAN_MET_SELENE`
+**Reward:** Wardrobe tab in the Lorebook, **Pilgrim's Sky Scarf** (Accessory), flag `PAN_WARDROBE`
+
+> *(A round little shop on the pier. Bolts of cloth hang like sails. A woman with a measuring tape around her neck circles {PLAYER} twice.)*
+> **CALLIOPE:** Hold still. Hold STILL. There. You're a size "adventurous."
+> **CALLIOPE:** I'm Calliope. I dress the Skiff pilgrims before they sail.
+> **CALLIOPE:** Up here the wind is cold, the sun is bright, and the clouds are rude.
+> **CALLIOPE:** A traveler should be dressed for all three. Have you never changed clothes on a journey?
+> **{PLAYER} chooses:**
+> - "Not really." → **CALLIOPE:** "Months in the same socks? Brave. Terrible. Brave."
+> - "Only my socks." → **CALLIOPE:** "A start! A small, sock-shaped start."
+> **CALLIOPE:** Give me your Lorebook. No, I won't write in it. Much.
+> *(She sews a ribbon into the Lorebook's spine. A new tab glows: WARDROBE.)*
+> **TUTORIAL:** The Wardrobe has six slots: Head, Top, Bottom, Shoes, Accessory and Back.
+> **TUTORIAL:** Each piece of gear has one small power-up. It only works while you wear it.
+> **CALLIOPE:** Every pilgrim gets one gift from me. A scarf. Pick a color.
+> **{PLAYER} chooses:**
+> - "Sky blue." → **CALLIOPE:** "Classic. You'll match the weather on good days."
+> - "Sunset gold." → **CALLIOPE:** "Bold. The sun may be jealous."
+> - "Leaf green." → **CALLIOPE:** "Lovely. The Glenmorrow goats will try to eat it."
+> **CALLIOPE:** The Pilgrim's Sky Scarf. Skiff Captain Junia lets scarf-wearers ride for free.
+> **CALLIOPE:** And the gusts on the Spans won't push you around any more. Mostly.
+> **CALLIOPE:** The isles have their own crafts. Laurels, sandals, cloaks. Collect them!
+> **CALLIOPE:** But remember. Some clothes belong to a temple, not to a traveler.
+> **CALLIOPE:** If a keeper says "this is not for wearing," you bow, and you admire it with your eyes.
+> **CALLIOPE:** Now go. Come back and show me what you find. I like to gasp.
+
+**Result:** Wardrobe unlocked. Gets the Pilgrim's Sky Scarf (color is cosmetic). Sets `PAN_WARDROBE`.
+
+### PAN-S11: "The Cloud Skiff"
+**Type:** Side (opens the Wayfarer Isles)
+**Where:** Pilgrim Pier   **Trigger:** talk to Captain Junia   **Needs:** `PAN_MET_SELENE`
+**Reward:** Skiff Logbook (key item: Skiff routes), flag `PAN_SKIFF`
+
+> *(A small white sailboat bobs at the end of the pier. Its sail is made of cloud. Past it stands a marble arch with a face carved on each side, one young, one old.)*
+> **JUNIA:** Ahoy! You want to sail? Onward! You want to wait? Backward! Either is fine.
+> **JUNIA:** I'm Junia, captain of the Cloud Skiff. And keeper of this old arch. The Twofold Arch.
+> **JUNIA:** In the old Roman tales, doorways had a guardian with two faces.
+> **JUNIA:** One face looks back at where you've been. One looks forward to where you're going.
+> **JUNIA:** That's why every Skiff trip starts here. You can't start without a door.
+> **JUNIA (if wearing the Pilgrim's Sky Scarf):** Ooh, Calliope's scarf. You sail free. She'll ask me about you later.
+> **JUNIA (if not):** Fare's 200 coins. Or get a scarf from Calliope. Then it's free. I'm a soft touch.
+> **JUNIA:** Now. Out there are the Wayfarer Isles. Small temples. Old stories. Kind people.
+> **JUNIA:** For a hundred years they drifted too far out to visit. Now the wind's brought them close.
+> **JUNIA:** We find them by route-stones. Carved buoys floating in the clouds, one for each isle.
+> *(The Skiff sails out. Fog. A route-stone bobs past. Its carving is half white.)*
+> **JUNIA:** ...Huh. That's not weathering. Someone rubbed that.
+> **{PLAYER} chooses:**
+> - "Redactors?" → **JUNIA:** "Grey hoods were seen near the pier. I hoped they'd gone home. Backward for them!"
+> - "Can we fix it?" → **JUNIA:** "I can carve it fresh. You keep watch. Onward!"
+> *(A wild Spinnip zips out of the fog and tugs the sail.)*
+> **BATTLE:** Wild Spinnip (wild level for the current tier)
+> **JUNIA:** Good shot! Now: there. The Lotus Steps, white as milk. And the river isle. And the red gates.
+> **JUNIA:** The farther isles come closer as the Spans get stronger. Earn a couple more Seals and I'll sail you there.
+> **JUNIA:** Here, take my old Logbook. It shows every route-stone I know. Onward, always!
+
+**Result:** sets `PAN_SKIFF`. The Lotus Steps, Sweetwater Bend and Thousand-Gate Hill open. Hookstone Atoll, Birchwood Hollow and the Condor Terraces open at any 2 Pantheos Seals. The Lapis Ziggurat opens at any 3 Pantheos Seals. The rubbed route-stone sets up the expansion arc (PAN-M10).
+
+### PAN-S12: "The Laurel Games"
+**Type:** Side (gear, Nemeling chain part 1)
+**Where:** The Laurel Ground, Delphos Rise   **Trigger:** talk to Games-master Leonidas   **Needs:** `PAN_MET_SELENE`
+**Reward:** **Victor's Laurel** (Head), **Labor Cord** (key item: shows your current win streak), Nemeling (gift), 1,000 coins x tier, flag `PAN_LAUREL_VICTOR`
+
+> *(A running track of pale sand. A wrestling ring. A big man with a whistle and a scroll stands on a block of marble.)*
+> **LEONIDAS:** YOU! Yes, you! Do you have legs? Two? Excellent! You qualify!
+> **LEONIDAS:** I am Leonidas, master of the Laurel Games! In the old Greek tales, athletes raced for a crown of leaves.
+> **LEONIDAS:** Not gold! Not coins! LEAVES! Because the honor was the prize!
+> **LEONIDAS:** Today we hold five events. Twelve would be traditional. But it's nearly lunch.
+> **{PLAYER} chooses:**
+> - "I'm in!" → **LEONIDAS:** "THAT is the spirit of the Games! Stretch! Stretch your feelings!"
+> - "What are the events?" → **LEONIDAS:** "Running! Throwing! Jumping! Wrestling! And the Battle of Champions!"
+
+*(Event 1: Foot race. Run one lap before the hourglass empties. Event 2: Discus. A rhythm minigame. Event 3: Long jump. Press at the line. Events 1-3 always pass; better scores give more coins.)*
+
+> **LEONIDAS:** Event four! The wrestling ring! Echo wrestling, because you are very small.
+> **BATTLE:** Athlete Kleon (Nemeling Lv 12 / Laborlion 24 / Laborlion 35, Caducell 35 / Twelvemane 48, Caducell 47)
+> **KLEON (defeated):** I trained for a year. A YEAR. ...I'll train for two.
+> **LEONIDAS:** And the final! The Battle of Champions! Against... ME!
+> **BATTLE:** Games-master Leonidas
+> - T1: Nemeling Lv 13, Lyrtle Lv 12, Laurelflame Lv 14
+> - T2: Laborlion Lv 25, Wingtoe Lv 24, Laurelflame Lv 26
+> - T3: Laborlion Lv 36, Caducell Lv 36, Olympyre Lv 37, Twelvemane Lv 38
+> - T4: Twelvemane Lv 48, Heraldon Lv 48, Olympyre Lv 49, Apotheon Lv 50
+> **LEONIDAS (if you win):** MAGNIFICENT! Crown them! Somebody crown them! I'll crown them!
+> **LEONIDAS (if you lose):** A noble loss! Nobly lost! Rest, and run again!
+> *(He sets a ring of laurel leaves on {PLAYER}'s head.)*
+> **LEONIDAS:** The Victor's Laurel! Wear it, and the Echoes of Pantheos see you as a champion.
+> **TUTORIAL:** Victor's Laurel (Head): the Rune Ring zone is 10% bigger in Pantheos.
+> **LEONIDAS:** And now, a small problem. With a big hood.
+> *(A lion cub in an oversized lion-pelt hood trips out from under the bench, dragging a twig club.)*
+> **LEONIDAS:** Found this one in the hills. It watches the athletes all day. It copies the stretches.
+> **LEONIDAS:** In the old tales, the strongest hero of all did twelve great labors. Twelve!
+> **LEONIDAS:** This cub wants labors. I don't have time. I have GAMES. Take it with you?
+> **{PLAYER} chooses:**
+> - "Come on, little one." → *(The Nemeling bonks its own head with the club. Happily.)*
+> - "Are you sure?" → **LEONIDAS:** "Look at it. It's already picked you. It's carrying your bag."
+> **LEONIDAS:** Take this cord. Twelve knots. One lights up for every win in a row.
+> **LEONIDAS:** When your Laborlion wins twelve in a row, its twelve labors are done. You'll see!
+> **LEONIDAS:** Lose once, and the cord starts over. That's how labors work. Unfair! Glorious!
+
+**Result:** gets the Victor's Laurel, the Labor Cord and a Nemeling (gift level in 17.4). Sets `PAN_LAUREL_VICTOR`. Leonidas can be rematched once a day. Continues in PAN-E12.
+
+### PAN-S13: "The Messenger Relay"
+**Type:** Side (evolution item, gear)
+**Where:** Laurel Agora, Delphos Rise, and three districts   **Trigger:** talk to Courier Phaedra   **Needs:** `PAN_SEAL_1`
+**Reward:** **Winged Sandal** (evolves Wingtoe into Caducell). Gold time: **Messenger's Wingsandals** (Shoes). Flag `PAN_RELAY_DONE`
+
+> *(A girl in a short travel cloak jogs in place. A Wingtoe buzzes beside her on tiny winged booties.)*
+> **PHAEDRA:** Hi-hello-are-you-a-Pathfinder-you-look-like-a-Pathfinder-I'm-Phaedra.
+> **PHAEDRA:** ...Sorry. I'll say that slower. I'm. Phaedra. I run messages on the Sky Bridge.
+> **PHAEDRA:** In the old tales, the messenger of the gods had winged sandals and a winged hat.
+> **PHAEDRA:** He even made the first lyre, from a tortoise shell. Clever AND fast. My hero.
+> **PHAEDRA:** My Wingtoe is called Zip. Zip and I have a problem. Too many letters!
+> **PHAEDRA:** Delphine, Pharaoh Sefu, Skald Bjorn and Mei Lin all wrote to each other on the same day.
+> **PHAEDRA:** Can you carry four? Before sunset? Before NOON if you want to show off.
+> **{PLAYER} chooses:**
+> - "Let's race!" → **PHAEDRA:** "Ooh, I like you. Onyourmarksgetsetgo!"
+> - "What's in the letters?" → **PHAEDRA:** "Couriers never peek. Okay, one is just the letter Q."
+
+*(Deliver four letters, in any order: Oracle Delphine, Pharaoh Sefu, Skald Bjorn, Astronomer Mei Lin. A timer shows on screen. Pageturner calls are paused during the relay.)*
+
+> **DELPHINE (letter):** A letter! For me! From... Mei Lin. "Did you send me 'Q' again?" ...I did. I'm sorry, Mei Lin.
+> **SEFU (letter):** From Skald Bjorn? "HAIL, SMALL KING." He wrote it in letters this big. I love it.
+> **BJORN (letter):** From the Pharaoh! He drew Nefer! LOOK AT NEFER! I'm putting it on the Saga Wall!
+> **MEI LIN (letter):** From Delphine. It just says "Q." ...I'll frame it. She tried.
+> *(Back at the Agora.)*
+> **PHAEDRA (any time before sunset):** You DID it! Four letters, four smiles! That's the job!
+> **PHAEDRA:** Here. A Winged Sandal. Zip outgrew it. A Wingtoe that wears one will spread its wings.
+> **PHAEDRA (if before noon):** WAIT. Before NOON? That's faster than me! That's faster than ME!
+> **PHAEDRA:** Take my old running sandals too. The ones with the little wings. You've earned them.
+> **TUTORIAL:** Messenger's Wingsandals (Shoes): run 25% faster, everywhere. Gale-type Echoes in your party gain 10% more EXP.
+> **PHAEDRA (if after sunset):** Aw, the sun beat you. The sun always wins. Try again tomorrow?
+> **PHAEDRA:** I run this relay every Monday. Come race me. I'll bring another sandal. I have many feet's worth.
+
+**Result:** gets a Winged Sandal (and the Messenger's Wingsandals for a finish before 12:00). Sets `PAN_RELAY_DONE`. The relay repeats every Monday; each finish gives another Winged Sandal, and a first finish before noon still gives the Wingsandals.
+
+### PAN-S14: "The Horse That Shook the Shore"
+**Type:** Side (evolution item)
+**Where:** The Foam Steps, below Potters' Row, Delphos Rise   **Trigger:** talk to Fisher Nerissa after the ground shakes on Potters' Row   **Needs:** `PAN_SEAL_2` (Surf)
+**Reward:** **Trident Shell** (evolves Surgallop into Hippotrid), Fine Ink x5, flag `PAN_TRIDENT_DONE`
+
+> *(Potters' Row. The ground rumbles. Jars wobble. Ione and Kostas catch a jar together.)*
+> **IONE:** Third quake today!
+> **KOSTAS:** My jars are fine. My jars are always fine. ...That one isn't fine.
+> *(Down a stair cut into the cliff. Sea pools. A woman in a salt-white shawl mends a net.)*
+> **NERISSA:** It isn't the mountain shaking. It's the foals. Listen.
+> *(Hoofbeats. Splashes. Little sea-green horses with fish tails stamp in the pools.)*
+> **NERISSA:** I'm Nerissa. I fish these pools. These are my neighbors. Noisy ones.
+> **NERISSA:** In the old Greek tales, the sea god rode horses made of waves. When he stamped, the earth shook.
+> **NERISSA:** He and the wise goddess once argued over which gift a city should keep.
+> **NERISSA:** He struck a rock with his trident, and out came a spring. Salty, though. Not much use.
+> **NERISSA:** She planted an olive tree. The city chose the olive. The sea god sulked for a while.
+> **NERISSA:** But the foals don't sulk. They stamp when something hurts.
+> **{PLAYER} chooses:**
+> - "Something hurts?" → **NERISSA:** "The big one. The herd leader. It's limping."
+> - "Can I help?" → **NERISSA:** "You can Surf. I can't. Out to the far pool, then."
+
+*(Surf to the far pool. A wild Hippotrid stands in the shallows, one hoof lifted. A coral shell is stuck in a crack of its hoof. Two wild Surgallop guard it.)*
+
+> **BATTLE:** Wild Surgallop (tier level) *(win or Offer an Olive Sprig to calm it)*
+> **BATTLE:** Wild Surgallop (tier level) *(same)*
+> **NARRATOR:** The Hippotrid lowers its coral horn. It lets you come close.
+> **{PLAYER} chooses:**
+> - "Easy... easy..." → *(You ease the shell free. The Hippotrid snorts warm salt spray over you.)*
+> - Offer an Olive Sprig first → *(It nibbles the sprig. Then holds still. Nerissa laughs from the cliff.)*
+> **NARRATOR:** The quakes stop. The herd gallops a happy circle around the pools.
+> *(Back on shore. The shell is shaped like a small three-pronged spear.)*
+> **NERISSA:** A Trident Shell. The leaders grow them and shed them. That one was stuck halfway.
+> **NERISSA:** Keep it. A Surgallop who holds it will grow its own coral horn.
+> **NERISSA:** And the olive and the sea? They get along fine now. Look at Delphos Rise. Olives on a cliff by the sea.
+> **IONE (back on Potters' Row):** The quakes stopped! I'm painting a sea-horse on my next jar.
+> **KOSTAS:** I'm painting ELEVEN sea-horses.
+> **IONE:** Of course you are.
+
+**Result:** gets the Trident Shell. Sets `PAN_TRIDENT_DONE`. The Foam Steps' wild Echoes are calmer (no more quake events).
+
+### PAN-S15: "Tears of Amber"
+**Type:** Side (evolution item; chain "The Cats of the Winter Barn," part 1 of 2)
+**Where:** The Winter Barn, Skaldhall   **Trigger:** talk to Cat-keeper Ylva   **Needs:** `PAN_SEAL_1`
+**Reward:** **Amber Necklace** (held: Amberlynx → Folkvara at Lv 44), 2,000 coins, flag `PAN_AMBER_DONE`
+
+> *(A warm barn of hay and lanterns. Fluffy grey kittens tumble everywhere. A tall woman in a fur vest stands with her arms crossed.)*
+> **YLVA:** Hmph. Shut the door. You'll let the warm out.
+> **YLVA:** I'm Ylva. I keep the forest cats. Don't call them cute. They hate it.
+> *(A kitten climbs her leg and purrs.)*
+> **YLVA:** ...Fine. They're cute. Don't tell anyone.
+> **YLVA:** In the sagas, the goddess of love rode in a cart pulled by two great cats.
+> **YLVA:** Once, she searched the whole world for someone she missed. Every tear she cried turned to amber.
+> **YLVA:** That's why amber is warm, even in winter. It remembers missing someone.
+> **YLVA:** My old cat, Mjuk, has been crying amber tears all week. Little gold drops, all over Skaldhall.
+> **YLVA:** She misses my brother. Arne. He went to sea on a fishing boat. He'll be back in spring.
+> **{PLAYER} chooses:**
+> - "Do you miss him too?" → **YLVA:** "...Hmph. Maybe. A little. Don't make it a saga."
+> - "I'll find the tears." → **YLVA:** "Five. Mjuk counted. She's very organized."
+
+*(Find 5 amber drops: by the Longhall fire, on the Saga Wall, at the Rune Forge, on the Span of Runes, and in Fisherman Torvald's ice hole. Torvald gives his with a boot.)*
+
+> **TORVALD:** An amber drop? In my fishing hole? Here. And a boot. I have spares.
+> *(Back at the barn. Rune-carver Ulf strings the drops on a leather cord.)*
+> **ULF:** Five tears, five knots. I carved a little cat on the clasp. She'll hate it.
+> *(Ylva puts the necklace on Mjuk, an old Amberlynx. Mjuk sniffs it, then pushes it toward {PLAYER}.)*
+> **YLVA:** ...She wants you to have it. She's giving her missing to someone who travels.
+> **YLVA:** A cat who wears it, when it's grown strong, will pull the sky-cart like in the sagas.
+> **YLVA:** And Pathfinder? Call my brother on that Pageturner of yours. Tell him the cats miss him.
+> **YLVA:** Not me. The cats. Specifically the cats.
+
+**Result:** gets the Amber Necklace. Sets `PAN_AMBER_DONE`. Arne becomes a one-time Pageturner call (PAN-PT-ARNE1). Opens PAN-S16.
+
+### PAN-S16: "The Falcon-Feather Cloak"
+**Type:** Side (gear; chain "The Cats of the Winter Barn," part 2 of 2)
+**Where:** The Winter Barn and the Winter Shrine, Skaldhall; Span of Reeds; the Lotus Steps   **Trigger:** return to Ylva after PAN-S15   **Needs:** `PAN_AMBER_DONE`
+**Reward:** **Falcon-Feather Cloak** (Back), flag `PAN_FALCON_CLOAK`
+
+> **YLVA:** You again. Good. Hmph. I mean: hello.
+> **YLVA:** There's a chest in the loft. My grandmother's. I never open it. It makes me sneeze.
+> *(Inside: a cloak of brown and gold feathers. Half the feathers are gone. Mice.)*
+> **YLVA:** In the sagas, the goddess of the cats had a cloak of falcon feathers. Put it on, and you could fly.
+> **YLVA:** Grandmother made this one for festivals. Not for flying. For twirling. She was a big twirler.
+> **YLVA:** I'd like to wear it when Arne comes home. But I need seven new feathers. Falcon feathers.
+> **YLVA:** We don't have falcons up here. Too cold. They're smarter than us.
+> **{PLAYER} chooses:**
+> - "I know where the falcons are." → **YLVA:** "Sunreed? The river falcons? Go. Bring a scarf. No, wait. You'll be too warm. Ugh. Southerners."
+> - "Seven feathers. On it." → **YLVA:** "Shed ones only. Don't pull. Falcons have feelings. Sharp ones."
+
+*(Find 7 shed feathers: 4 dropped by wild Eyehawk on the Span of Reeds (win, catch, or Offer a Bright Feather and it drops one), and 3 under the Bell Spire on the Lotus Steps, where the Sunpinion nest. Falconer Hori helps on the Span.)*
+
+> **HORI:** Feathers for a cloak? Ha! Take these. My falcons shed like snow. Like snow they've never seen.
+> *(Back in Skaldhall. Weatherwife Sigrun knits the feathers into the cloak, click click click.)*
+> **SIGRUN:** Hm. Feathers are just warm wool that learned to fly. Done. I'm fast.
+> *(Ylva puts on the cloak. She twirls once. She stops. She goes red.)*
+> **YLVA:** ...You saw nothing.
+> **YLVA:** It's too big for me anyway. Grandmother was tall. And you, you're always on ledges.
+> **YLVA:** Take it. Wear it when you glide. Bring it back if Arne ever asks. He won't. He's a fish person.
+> **TUTORIAL:** Falcon-Feather Cloak (Back): Glide 50% farther and land softly. Gale-type Echoes in your party gain 10% more EXP.
+> **TUTORIAL:** (The Gale EXP bonus does not stack with the Messenger's Wingsandals. The Glide bonus needs the Plume Seal to use.)
+
+**Result:** gets the Falcon-Feather Cloak. Sets `PAN_FALCON_CLOAK`.
+
+### PAN-S17: "The Scribe's New Pen"
+**Type:** Side (evolution item; chain "The Scribe and the Falcon," part 1 of 2)
+**Where:** Hall of Scales and the River Gauge, Sunreed   **Trigger:** talk to Scribe Meri after PAN-S02, or inside the Hall with an Inkibis-line Echo in the party   **Needs:** `PAN_M03_DONE`
+**Reward:** **Reed Pen** (use on Scribis inside the Hall of Scales: Moonscribe), Gold Leaf x3, flag `PAN_REED_PEN`
+
+> *(Meri sits on the Hall steps holding a pen snapped in two. An Inkibis chick pecks at the pieces.)*
+> **MERI:** Oh, oh, oh. A disaster. A small one. Mine again.
+> **MERI:** My reed pen broke. I sat on it. I sat on my own pen, {PLAYER}.
+> **MERI:** In the old Egyptian stories, the god of writing was an ibis. A scribe with a bird's head.
+> **MERI:** He wrote down the moon's days and the stars' names. Everything worth keeping.
+> **MERI:** The ibis Echoes here love scribes. This little one has followed me all week. It wants to help.
+> **MERI:** A good reed pen is cut from river reeds at dawn, when they're full of water. Will you come?
+> **{PLAYER} chooses:**
+> - "At dawn? Sure." → **MERI:** "Wonderful. Wear something warm. Dawn is cold. Scribes are always cold."
+> - "Why dawn?" → **MERI:** "The old scribes said: at dawn the river is still writing the day. Also, fewer crocodiles."
+
+*(At dawn (05:00-06:59), meet Meri at the River Gauge. Cut 3 river reeds (Laurel Seal's Cut, or the Inkibis pulls them). A wild Reedsnap guards the last clump.)*
+
+> **BATTLE:** Wild Reedsnap (tier level)
+> **MERI:** Thank you! I mean, thank you to you. Not the crocodile. Well, also the crocodile. It was doing its job.
+> *(Meri trims the reeds with a little knife. The Inkibis holds them still with its beak.)*
+> **MERI:** One for me. One for spares. And one for you.
+> **MERI:** If you raise an ibis scribe, bring it here, to the Hall. Let it write with this. Here, where the truth is weighed.
+> **MERI:** A scribe that writes its first word in the Hall of Scales becomes a moon-scribe. That's what Grandmother Sefu told me.
+> **MERI:** Er. The Pharaoh's grandmother. Not the Pharaoh. He's twelve.
+
+**Result:** gets a Reed Pen. Sets `PAN_REED_PEN`. Opens PAN-S18.
+
+### PAN-S18: "The Mended Eye"
+**Type:** Side (evolution item and gear; chain "The Scribe and the Falcon," part 2 of 2)
+**Where:** Span of Reeds and Sunreed   **Trigger:** talk to Falconer Hori after PAN-S17   **Needs:** `PAN_REED_PEN`
+**Reward:** **Eye Amulet** (use on Eyehawk at dawn: Wedjafal), **Falconsight Pendant** (Accessory), flag `PAN_MENDED_EYE`
+
+> *(A man with a leather glove and a patch over one eye. A falcon sits on his fist. He grins.)*
+> **HORI:** Meri says you're good with broken things. Ha! Good. I have one.
+> **HORI:** I'm Hori. Falconer. I lost the sight in this eye when I was small. A fall from a palm tree.
+> **HORI:** Now I see half as much and notice twice as much. It's a fair trade.
+> **HORI:** My grandmother gave me this charm then. An eye amulet. The falcon's eye.
+> *(He opens his hand. The charm is in pieces.)*
+> **HORI:** I dropped it on the Span this morning. Six pieces. Five I found. One, a falcon took.
+> **HORI:** In the old stories, the falcon god lost his moon-eye in a fight. It broke into pieces.
+> **HORI:** And the ibis scribe, the god of writing, found every piece and made the eye whole again.
+> **HORI:** That's why the eye charm means "healed." "Whole." Grandmother didn't give it to fix my eye.
+> **HORI:** She gave it to tell me I was already whole. Ha! Grandmothers. They're always right.
+> **{PLAYER} chooses:**
+> - "I'll find the last piece." → **HORI:** "Follow the falcon with the shiny thing. They love shiny things. Like couriers."
+> - "That's a good story." → **HORI:** "It's a better charm. Help me fix it, and I'll tell it again."
+
+*(A wild Eyehawk on the Span holds the last piece. Battle it, or Offer Gold Leaf: it trades.)*
+
+> **BATTLE:** Wild Eyehawk (tier level)
+> *(Back with Meri at the Hall. She sets the six pieces on a scroll.)*
+> **MERI:** The old scribes said the eye had six parts. Each part was a fraction. A half. A quarter. An eighth...
+> **MERI:** Add them all up and you get almost one. Sixty-three out of sixty-four.
+> **MERI:** The last little bit, the scribe-god added with his magic. So. Let's see.
+> *(Meri paints a thin gold line between the pieces with her new Reed Pen. It glows.)*
+> **MERI:** ...Sixty-four out of sixty-four. Whole.
+> **HORI:** Ha! It's better than new! It's mended! Mended is better than new!
+> **HORI:** Keep it, {PLAYER}. Wear it. You'll notice twice as much, like me.
+> **TUTORIAL:** Falconsight Pendant (Accessory): hidden items sparkle on the map. In Pantheos, wild Divine-type Echoes appear 20% more often.
+> **HORI:** And this. Meri made a little one, for falcon Echoes. An Eye Amulet.
+> **HORI:** Give it to an Eyehawk at dawn, when the sun-eye opens. Watch what happens. Wear sunglasses.
+
+**Result:** gets the Falconsight Pendant and an Eye Amulet. Sets `PAN_MENDED_EYE`. Hori sells spare Eye Amulets afterwards (3,000 coins).
+
+### PAN-S19: "When the River Rises"
+**Type:** Side (weather service, gear)
+**Where:** The River Gauge, Sunreed riverbank   **Trigger:** talk to Floodwatcher Nakht   **Needs:** `PAN_M03_DONE`
+**Reward:** **Reed-Linen Wrap** (Bottom), Nakht's rain service, flag `PAN_RAIN_SUNREED`
+
+> *(Stone steps go down into the river, each one carved with a line. An old man stands on a step, very still, watching the water.)*
+> **NAKHT:** ...
+> **NAKHT:** The river is at the seventh step. Yesterday, the seventh. Tomorrow... I do not know.
+> **NAKHT:** I am Nakht. I read the river. Every morning. For fifty-one years.
+> **NAKHT:** In the old days, the river flooded once a year. The flood brought black mud. The mud grew the wheat.
+> **NAKHT:** The keepers carved steps like these to measure it. A good flood, the town ate well.
+> **NAKHT:** But someone has rubbed the marks off my steps. The grey hoods. Three steps are blank.
+> **NAKHT:** A gauge with no marks is just stairs. Very wet stairs.
+> **{PLAYER} chooses:**
+> - "Can we measure again?" → **NAKHT:** "We can. Slowly. Exactly. The only way."
+> - "Why would they do that?" → **NAKHT:** "If no one knows the river, no one plans. If no one plans, no one gathers. Hm. Clever. Sad."
+
+*(Read the river three times: morning, noon and dusk. Each time, stand on the right step and press the Name-Rubbing Scroll (or a plain page, if PAN-M05 isn't done) to an old mark on the far bank. Nakht re-carves the three marks.)*
+
+> **NAKHT:** Morning: the eighth step. Noon: the eighth. Dusk... the ninth. It rises. Slowly. Good.
+> **NAKHT:** The marks are back. Thank you. I will say it once, because I mean it: thank you.
+> **NAKHT:** Now. A gift. My wife wove this from river linen. It's light. It dries fast. It swims well.
+> **TUTORIAL:** Reed-Linen Wrap (Bottom): Surf 25% faster. Tide-type Echoes in your party gain 10% more EXP.
+> **NAKHT:** And a service. Give me one Gold Leaf, and I will ring the Rain Gong.
+> **NAKHT:** The clouds over Sunreed listen to it. Rain on the riverbank and the Span of Reeds, until six o'clock.
+> **NAKHT:** Once a day. The sky is not a servant. It is a neighbor who does favors.
+> **NAKHT:** The river crocodile Echoes grow fat and strong in the rain. Remember that.
+
+**Result:** gets the Reed-Linen Wrap. Sets `PAN_RAIN_SUNREED`. Once a day, Nakht calls rain over the Sunreed riverbank and the Span of Reeds until 18:00 for 1 Gold Leaf (Reedsnap line, Foamfoal line, Ringeel line).
+
+### PAN-S20: "The River Nursery"
+**Type:** Side (gift Echo)
+**Where:** The River Nursery, Sunreed   **Trigger:** talk to Auntie Tiaa   **Needs:** `PAN_M03_DONE`
+**Reward:** Snugpo (gift), Date Cake x3 (treat: raises Bond), flag `PAN_NURSERY_DONE`
+
+> *(A shady yard by a pond. Toddlers nap on mats. One does not. A chubby baby hippo Echo peeks from the pond, wearing a tiny amulet.)*
+> **TIAA:** Shhh-shh-shh. Nap time, little hippos. Every one of you. Yes, you too.
+> **TIAA:** Oh! A grown-up! Nearly. Good. Help me.
+> **TIAA:** I'm Auntie Tiaa. I mind the little ones while their parents fish and bake and weave.
+> **TIAA:** The old Egyptian stories had a hippo goddess who watched over mothers and babies.
+> **TIAA:** Fierce as a lion, gentle as a mother. That's my job description.
+> **TIAA:** And that one, the Snugpo, has decided it's a nursery helper. It tucks the babies in. With its nose.
+> **TIAA:** But today four little ones have run off. Nap time is a battle. A sweet, sleepy battle.
+> **{PLAYER} chooses:**
+> - "I'll find them." → **TIAA:** "Bless you. Check the bakery. And the roof. Always the roof."
+> - "Four?!" → **TIAA:** "Four. It was five. One fell asleep in the laundry. I'm counting her as found."
+
+*(Find four kids: Little Paneb in the jar room; a girl feeding ducks; a boy on Goatherd Tawy's roof with the goat; a toddler in Baker Henu's flour sack. Snugpo follows and nudges each one home.)*
+
+> **HENU:** A child in my flour sack? Again? She's very quiet. She's very floury.
+> **TAWY (on the roof):** He came up to see the goat. The goat came up to see the sky. Nobody comes up to see me.
+> *(All four asleep. Snugpo sits by the mats, very proud.)*
+> **TIAA:** Look at that. Every one asleep. That hasn't happened since spring.
+> **TIAA:** The Snugpo likes you. Will you take it traveling? It wants to protect someone bigger.
+> **TIAA:** Love it lots. When it loves you completely, it will stand up tall and guard you like a lion.
+> **TIAA:** And take these date cakes. For it. Not for you. ...One for you.
+
+**Result:** gets a Snugpo (gift level in 17.4) and 3 Date Cakes. Sets `PAN_NURSERY_DONE`. Date Cakes are also sold by Baker Henu (300 coins each) after this quest.
+
+### PAN-S21: "The Fallen Stones"
+**Type:** Side (opens the Voices Shrine; Tuskbloom line)
+**Where:** The Lotus Steps; the Hall of Many Voices, Concordia   **Trigger:** talk to Acharya Devika at the top of the Steps   **Needs:** `PAN_SKIFF`
+**Reward:** the **Voices Shrine** opens in the Hall of Many Voices, Honeycomb x5, Fine Ink x5, flag `PAN_VOICES_SHRINE`
+
+> *(White stone steps rise from a quiet river to a temple with carved pillars. A rack of sandals sits at the bottom step. {PLAYER} takes off their shoes and sets them in the rack, as guests do.)*
+> *(At the top, a woman in a plain cotton shawl sweeps dust from a carved lotus. A small elephant Echo with a lotus on its forehead helps with its trunk.)*
+> **DEVIKA:** Welcome, traveler. You took off your shoes. Someone taught you well.
+> **DEVIKA:** I am Devika. I teach here, at the Library of Many Leaves.
+> **DEVIKA:** Before you ask about the library, may I ask you something? What is in your way today?
+> **{PLAYER} chooses:**
+> - "Nothing, I think." → **DEVIKA:** "Then you are lucky. Or you haven't looked yet."
+> - "Lots of things." → **DEVIKA:** "Then you are honest. That is a good place to start."
+> **DEVIKA:** Here, our way is blocked. A rockslide fell across the path to the library door.
+> **DEVIKA:** Ravi, our librarian, is inside. He has been inside for two days. He says he's fine. He's sneezing.
+> **DEVIKA:** In Hindu tradition, many families honor Ganesha as the remover of obstacles. And as a patron of writing.
+> **DEVIKA:** There is a story my grandmother loved. A great sage needed someone to write down the longest poem in the world.
+> **DEVIKA:** Ganesha agreed to write it all, as fast as the sage could speak. When his pen broke, he wrote on with his own tusk.
+> **DEVIKA:** Our little friend here has a tusk shaped like a quill. It came to the library on its own. It likes the books.
+> **DEVIKA:** It has been trying to move the stones by itself. Will you help it? Not do it for it. Help it.
+
+*(Boulder puzzle: 6 stones. Tuskbloom pushes small ones; the player's Echoes push big ones. Two wild Pebblape have rolled in among the rocks: battle or let them go. A Redactor grunt is sitting on the last stone.)*
+
+> **REDACTOR GRUNT:** Uh. This rock is taken. I'm resting. On the rock. That I didn't push.
+> **REDACTOR GRUNT:** Okay, I pushed it. Censor Vell said "block the library." Then he left. I'm tired.
+> **BATTLE:** Redactor Grunt (Gorgling Lv 11 / Snakelock 23 / Snakelock 34 / Aegisaur 46)
+> **REDACTOR GRUNT (defeated):** Fine. I'll go. ...Can I come back and read sometime? I like the pictures.
+> **DEVIKA:** Of course. The library is open to everyone. Even rock-sitters.
+> *(The door opens. A thin young man with a dust mask stumbles out, holding a bundle of palm-leaf pages.)*
+> **RAVI:** Air! AIR! *(sneeze)* Hello! *(sneeze)* I'm fine! The books are fine! I'm Ravi!
+> **RAVI:** Two days! I copied three whole books! I may never leave again!
+> **DEVIKA:** Ravi. The traveler and the little one cleared the path.
+> **RAVI:** Then you get the first page. *(He hands {PLAYER} a single palm leaf, written edge to edge.)*
+> **RAVI:** It's the opening page of a story. The High Archon asked for one, for the Hall of Many Voices.
+> **RAVI:** Six banners in that hall, and not one shelf for our stories. Would you carry it there?
+> *(In Concordia. Selene reads the leaf. Then she clears a space under the banners.)*
+> **SELENE:** A shelf. And a bowl, so visitors can say hello properly. Let it be written: the Voices Shrine.
+> **SELENE:** I should have done this years ago. Many things, I should have done years ago.
+> **DEVIKA (back on the Steps):** Thank you, {PLAYER}. The little one is watching you. It wants to come.
+> **DEVIKA:** When it is grown, bring a Honeycomb to the new shrine in the Hall. A sweet gift for a sweet scholar.
+> **DEVIKA:** Then let it grow. It will know what to do. It has been studying.
+
+**Result:** the Voices Shrine opens (Honeycomb; Tuskbloom line). The Tuskbloom follows you: if your party has room it joins (Lv = tier low end). Sets `PAN_VOICES_SHRINE`. A Pathtusk that is offered a Honeycomb at the Voices Shrine and then levels up becomes Vighnaward (see the checklist, 17.16).
+
+### PAN-S22: "The Mountain of Herbs"
+**Type:** Side (gift Echo, healing items)
+**Where:** The Banyan Grove, the Lotus Steps, and four other isles   **Trigger:** talk to Pilgrim Kamala   **Needs:** `PAN_SKIFF`
+**Reward:** Pawanlet (gift, high starting Bond), Herb Bundle x5 (cures all status conditions), flag `PAN_HERBS_DONE`
+
+> *(A huge banyan tree, its roots hanging like curtains. An old woman sits on a root with a walking stick, coughing. A golden langur Echo swings down and offers her a leaf.)*
+> **KAMALA:** Thank you, little one. No, I can't eat a leaf. *(cough)* It's kind of you.
+> **KAMALA:** Hello, traveler! Don't worry about the cough. My knees complain too. I don't listen to them.
+> **KAMALA:** I'm Kamala. I'm on pilgrimage. Every isle of the Wayfarers, before my next birthday.
+> **KAMALA:** But this cough. The Lotus Steps have a healer, and she says: five herbs, from five isles.
+> **KAMALA:** Do you know the story of the great monkey hero? My grandfather told it every monsoon.
+> **KAMALA:** A prince was badly hurt. Only one herb on a far mountain could heal him.
+> **KAMALA:** Hanuman leapt across the sea to fetch it. But when he got there, he didn't know which herb it was!
+> **KAMALA:** So he lifted the whole mountain, and flew it back. Ha! When in doubt, bring everything.
+> **KAMALA:** I'm sure your legs are shorter than his. But maybe you'd carry five little herbs?
+> **{PLAYER} chooses:**
+> - "Of course." → **KAMALA:** "Good child. Take my list. The Pawanlet will go with you. It insists."
+> - "You should rest." → **KAMALA:** "I am resting. See? Sitting. Very restful. Now go, go."
+
+*(Five herbs: ginger root from the Library garden (Lotus Steps), mint from Grandma Haru's terrace edge (Thousand-Gate Hill), bitter leaf from Mother Yetunde's garden (Sweetwater Bend), honey-thyme from the Sacred Oak hollow (Glenmorrow), and cliff-sage from the Flower-Fruit Rocks (Jade Moon Terraces). The last grows on a ledge out of reach.)*
+
+> *(At the ledge, the Pawanlet leaps, grabs the sage... and pulls up the whole clump, roots, dirt and a surprised beetle.)*
+> **NARRATOR:** It didn't know which leaf. So it brought them all.
+> *(Back at the banyan. Kamala laughs so hard she stops coughing.)*
+> **KAMALA:** The whole bush! Of course! The little one knows the story better than I do!
+> *(The healer brews tea. Kamala drinks. Her cough eases.)*
+> **KAMALA:** Better. Much better. My knees are still complaining. I still don't listen.
+> **KAMALA:** This Pawanlet has been at my side for three days. Now it keeps looking at you.
+> **KAMALA:** Take it, child. The hero in the story was loyal to the end. Be loyal back.
+> **KAMALA:** When it loves you with its whole heart, and it's grown strong, it will carry mountains.
+> **KAMALA:** And here, the healer made extra bundles. For your Echoes. Any ache, any trouble.
+
+**Result:** gets a Pawanlet (gift, starts at 3 of 5 Bond hearts) and 5 Herb Bundles. Sets `PAN_HERBS_DONE`. Kamala then travels: she appears on a different isle each day with a new line.
+
+### PAN-S23: "The Path Through the Ironwood"
+**Type:** Side (gift Echo; seeds the expansion arc)
+**Where:** Ironpath Forest, Sweetwater Bend   **Trigger:** talk to Smith Kunle at the forest smithy   **Needs:** `PAN_SKIFF`
+**Reward:** Machetail (gift), TM-scroll *Pathcutter* (Metal), 2,000 coins, flag `PAN_IRONPATH_DONE`
+
+> *(A smithy at the edge of a dark green forest. An anvil, a cooling barrel, palm fronds tied on the door. A tall man hammers a blade of iron. An iron-grey pup with a leaf-shaped tail sits beside him.)*
+> **KUNLE:** Ha! Visitor. Good. Hold the tongs.
+> *(He hammers three times. Done.)*
+> **KUNLE:** I am Kunle. Ironworker. I keep the forest roads open.
+> **KUNLE:** In Yoruba tradition, Ogun is honored as the orisha of iron. The one who clears the path.
+> **KUNLE:** Smiths, hunters, drivers, anyone who uses iron. Many give him thanks before the work begins.
+> **KUNLE:** My grandfather taught me: a road is a gift. You cut it for people you will never meet.
+> **KUNLE:** The forest path to the River Shrine is closed. Vines, fallen trees. And something else. Black. Sticky.
+> **KUNLE:** The festival is in three days. People must walk. So: we clear it. Then we go.
+> **{PLAYER} chooses:**
+> - "Let's go." → **KUNLE:** "Ha! You talk like me. Then we go."
+> - "Something black and sticky?" → **KUNLE:** "Barrels. Grey hoods left them. I don't like it. Then we go."
+
+*(Forest path: 5 blockages. Machetail cuts vines with its blade tail; the player's Echoes move logs. Wild Machetail and Trailhound in the grass. At the last clearing, 3 barrels of Blackout Ink and 2 grunts.)*
+
+> **GRUNT A:** We're "storing" these. In the forest. Where nobody walks.
+> **GRUNT B:** Because Censor Vell said nobody walks here. And then... people walked here.
+> **BATTLE:** Redactor Grunt A (Tripup Lv 11 / Gatehound 23 / Gatehound 34 / Kerberax 46)
+> **BATTLE:** Redactor Grunt B (Fibfin Lv 11 / Shiftsalm 23 / Shiftsalm 34 / Giftrick 46)
+> **GRUNT B (defeated):** Okay, okay! We'll take the barrels! ...Where do we take them? Vell didn't say.
+> **KUNLE:** Take them home. Then wash your hands. Then come to the festival. There's food.
+> **GRUNT A:** ...There's food?
+> *(The path is open. Sunlight. The river glitters through the trees.)*
+> **KUNLE:** Ha! A road. A good road. Look.
+> **KUNLE:** The pup wants to walk it with you. Machetail. It cuts, it guards, it never gets lost.
+> **KUNLE:** Walk far with it leading. Very far. Twelve thousand steps. Then it becomes a road-maker like its elders.
+> **KUNLE:** And take this scroll. Pathcutter. A good blow for clearing the way. Then we go.
+
+**Result:** gets a Machetail (Lv = tier low end), TM-scroll *Pathcutter*. Sets `PAN_IRONPATH_DONE`. The forest path to the River Shrine stays open.
+
+### PAN-S24: "Sweet River, Brass Bangles"
+**Type:** Side (Mellotter and Cowricalf lines; seeds the expansion arc)
+**Where:** The River Shrine and the Blue Lagoon, Sweetwater Bend   **Trigger:** talk to Mother Yetunde   **Needs:** `PAN_SKIFF`
+**Reward:** Honeycomb x10, Brass Hand Mirror (key item, see below), flag `PAN_SWEETWATER_DONE`
+
+> *(A riverbank shrine of carved wood. Brass bowls along a ledge. Yellow flowers on the water. A woman in blue and white hums, wiping a bowl. A golden otter sits on her foot, nibbling honeycomb.)*
+> **YETUNDE:** *(humming)* ...Welcome, child. Sit. The river is talking. Listen first.
+> **YETUNDE:** I am Yetunde. I keep this shrine, as my mother did, and her mother.
+> **YETUNDE:** In Yoruba tradition, Oshun is honored as the orisha of sweet rivers, of love and of honey.
+> **YETUNDE:** And where the river meets the sea, people honor Yemoja, the mother of the waters, who protects children.
+> **YETUNDE:** People still sing to them, here and in many lands. My songs are older than me. I'm only borrowing them.
+> **YETUNDE:** But look at the river today. Usually it shines like honey in the sun.
+> **YETUNDE:** Today it's dull. The brass bowls are dull. Even the otter looks dull, and she is never dull.
+> **{PLAYER} chooses:**
+> - "What happened?" → **YETUNDE:** "Grey smears, upstream. Like someone washed ink in my river."
+> - "How can I help?" → **YETUNDE:** "Polish. Clean. Patience. The river likes patience."
+
+*(Part 1: Polish 7 brass bowls (a short rubbing minigame). Part 2: follow the grey smears upstream to the Ironpath Forest. If PAN-S23 is done the barrels are gone and the smears fade by themselves; if not, the player finds the barrels here first and is sent to Smith Kunle. Part 3: offer a Honeycomb at the River Shrine.)*
+
+> *(The offering bowl glows. The river turns gold again. The otter squeaks and dives.)*
+> **YETUNDE:** Ah. There. Do you hear her? Sweet water, singing again.
+> **YETUNDE:** Come, walk with me to the lagoon. Someone else wants to meet you.
+> *(At the Blue Lagoon, a gentle baby manatee with white cowrie shells swims to the shallows.)*
+> **YETUNDE:** The calves come here because the water is calm. The mother of the waters protects her children.
+> **YETUNDE:** Raise one with love, and one day, on the great River of Stars, it will hold a whole sea in its arms.
+> **YETUNDE:** And the otter? The river of Sweetwater and your River of Stars, in Sunreed, are cousins. Rivers visit each other.
+> **YETUNDE:** Bring a golden otter to the shrine by the Sunreed river. Give honey there. It will remember this place, and grow.
+> **YETUNDE:** Take this little brass mirror. Not for vanity. For checking. Is my face kind today? Good.
+> **YETUNDE:** And child: someone wanted this river forgotten. That is a strange thing to want.
+
+**Result:** Honeycomb x10, the **Brass Hand Mirror** (key item: look into it at any shrine to see that shrine's favorite Offering). Sets `PAN_SWEETWATER_DONE` (counts toward the expansion arc).
+
+### PAN-S25: "The Fox's Lost Key"
+**Type:** Side (key item: Offering Ledger)
+**Where:** Thousand-Gate Hill   **Trigger:** talk to Shrine-keeper Mr. Inoue at the bottom gate   **Needs:** `PAN_SKIFF`
+**Reward:** **Offering Ledger** (upgrades the Offering Pouch), Gold Leaf x5, flag `PAN_FOX_KEY`
+
+> *(A path of red gates winds up a hill like a ribbon. Rice terraces on either side. An old man in a plain grey work jacket sweeps the path. He bows to his broom when he finishes.)*
+> **INOUE:** Ah. A guest. Welcome. Please excuse the broom. It works harder than I do.
+> **INOUE:** I am Inoue. I sweep the gates and keep the small shrine at the top.
+> **INOUE:** In Japan, many shrines to Inari, the spirit of rice and harvest, have gates like these. People give them in thanks.
+> **INOUE:** White foxes are honored as Inari's messengers. Our fox Echoes carry a little key in their mouths. The key to the rice store.
+> **INOUE:** This morning, a young one came to me with no key. Very embarrassed. It hid behind my broom.
+> *(A white fox kit peeks out, ears flat.)*
+> **INOUE:** Would you help it look? Please walk under the gates. Do not run. The footprints vanish if you run.
+> **{PLAYER} chooses:**
+> - "I'll walk slowly." → **INOUE:** "Thank you. Slowly is also how rice grows."
+> - "Why do they vanish?" → **INOUE:** "Ha. Because the fox is shy. And because running on a shrine path is rude. Both."
+
+*(Follow faint paw prints up the gate path at walking speed. Running resets them. They lead off the path to Grandma Haru's terrace.)*
+
+> *(A tiny old woman in rubber boots stands knee-deep in a rice paddy, shaking her fist at a cloud.)*
+> **HARU:** You! Cloud! Rain on MY terrace, not my neighbor's! ...Oh. Hello. Don't mind me. I'm scolding the weather.
+> **HARU:** A key? Shaped like a little jewel? A crow took it. Over there. It's showing off.
+> *(A wild Fledgedge sits on a scarecrow with the key.)*
+> **BATTLE:** Wild Fledgedge (tier level) *(or Offer a Bright Feather and it trades)*
+> *(The fox kit takes its key and does a happy spin. Then it bows. Then it falls over.)*
+> **HARU:** Ha! Look at it. Like my grandson at the harvest dance.
+> **HARU:** The rice is the children, you know. The foxes are the babysitters.
+> *(At the top of the hill, Mr. Inoue rings a small bell.)*
+> **INOUE:** Thank you. The little one will remember you. Foxes remember gifts.
+> **INOUE:** May I see your Offering Pouch? Ah. It doesn't count anything.
+> *(He tucks a thin folded book into the pouch.)*
+> **INOUE:** An Offering Ledger. It keeps count of every Offering you make, and which Echoes were with you.
+> **INOUE:** A fox messenger who walks with someone generous grows many tails, they say. Nine Offerings, at least.
+> **INOUE:** And some Echoes are curious about gifts. They want to taste all five kinds. The ledger will tell you who.
+
+**Result:** gets the Offering Ledger. Sets `PAN_FOX_KEY`. The ledger counts Offerings made with each Echo in the party (Ricegard: 9 Offerings, then Lv 40) and the kinds of Offering given straight to an Echo with **Give** from the pouch (Pebbleshell: all five kinds, then Lv 40). The Pouch always counted these; the ledger lets the player see them.
+
+### PAN-S26: "Thirty Lucky Catches"
+**Type:** Side (counter)
+**Where:** Ebb Cove pier, Thousand-Gate Hill isle   **Trigger:** talk to Uncle Tsune   **Needs:** `PAN_SKIFF`
+**Reward:** **Lucky Tally Float** (key item). At 30 catches: 3,000 coins, Gilded Ink x3, flag `PAN_LUCKY_30`
+
+> *(A wooden pier. Nets drying. A round old man in a straw hat laughs at an empty net.)*
+> **TSUNE:** Ha ha ha! Nothing! Again! What a beautiful nothing!
+> **TSUNE:** I'm Tsune. Uncle Tsune, to everyone, even my uncle.
+> **TSUNE:** Out here we tell of a laughing god of fishermen and good luck. He's always smiling, with a rod and a big red fish.
+> **TSUNE:** My grandma said: if you can laugh at an empty net, the luck comes back to see what's so funny.
+> **TSUNE:** That little bream Echo knows it too. Swims with the boats. Grins at everybody.
+> **TSUNE:** A Breamlet brings luck to the ones it travels with. Thirty catches, and it grows plump and lucky itself.
+> **TSUNE:** Here. A float. It bobs once for every Echo you catch while the bream's in your party.
+> **{PLAYER} chooses:**
+> - "Thirty? Easy!" → **TSUNE:** "Ha ha! That's what I said about fish. Go on, go on!"
+> - "What if I miss?" → **TSUNE:** "Then you laugh! And try again! Ha ha ha!"
+> **TSUNE (at 30 catches):** Thirty! Look at that float dance! Your bream is grinning ear to ear. Do fish have ears?
+> **TSUNE:** Here, here. Luck shared is luck doubled. That's the only rule of fishing I know.
+
+**Result:** gets the Lucky Tally Float (counts Echoes Inscribed while a Breamlet is in the party; Breamlet → Luckbream at 30). At 30, 3,000 coins and Gilded Ink x3. Sets `PAN_LUCKY_30`.
+
+### PAN-S27: "The Wayfinder's Stars"
+**Type:** Side (gear)
+**Where:** The Canoe House, Hookstone Atoll   **Trigger:** talk to Navigator Kaimana   **Needs:** `PAN_SKIFF`, any 2 Pantheos Seals
+**Reward:** **Wayfinder's Star Compass** (Accessory), flag `PAN_WAYFINDER`
+
+> *(A long open house of wood and thatch beside a lagoon. A great double-hulled canoe rests on logs. A woman sits on the sand, drawing a circle of shells.)*
+> **KAIMANA:** Aloha. E komo mai. Come in, come sit. Watch the shells, please.
+> **KAIMANA:** I'm Kaimana. I'm a navigator. I sail without maps. Stars, waves, birds, clouds.
+> **KAIMANA:** Navigators across the Pacific found tiny islands across a huge ocean this way. People still sail like this today.
+> **KAIMANA:** Tell me. What do you notice, right now?
+> **{PLAYER} chooses:**
+> - "The wind." → **KAIMANA:** "Good. From where? Feel it on your face. That's your first star."
+> - "The birds." → **KAIMANA:** "Good! Birds fly out to fish in the morning and home at night. They point to land."
+> - "Nothing." → **KAIMANA:** "Ha. Then let's sit until you notice something. That's the whole lesson, really."
+> **KAIMANA:** This circle of shells is a star compass. The stars rise in one house and set in the house across.
+> **KAIMANA:** We tell stories of Maui here. He fished up islands with a magic hook. He lassoed the sun to make the days longer.
+> **KAIMANA:** Every keiki knows it. The little pigeon Echoes with the fishhooks love that story. They fly toward sunrise.
+> **KAIMANA:** Tonight, we sail. You steer. I'll only ask questions.
+
+*(Night voyage on the Cloud Skiff, a 5-step minigame: pick where a named star will rise, feel the swell, follow a homing bird, avoid a cloud squall, find Hookstone again. Wrong answers just make the trip longer, with more questions.)*
+
+> **KAIMANA (on arrival):** You found it. No map. Just you, noticing.
+> **KAIMANA:** Here. This is a teaching compass, the kind students practice with. I carved it for a class. Now it's yours.
+> **TUTORIAL:** Wayfinder's Star Compass (Accessory): the menu shows which way the nearest shrine is that you haven't used today. The Cloud Skiff can sail straight to any isle you've visited, from any pier.
+> **KAIMANA:** Remember. The compass is in your head. This is just to remind you to look up.
+
+**Result:** gets the Wayfinder's Star Compass. Sets `PAN_WAYFINDER`. Kaimana gives the Hookpip hint: "The hook-pigeons grow strong at dawn. Like Maui catching the sun."
+
+### PAN-S28: "Guests of the Mountain"
+**Type:** Side (evolution item)
+**Where:** Ember Crown trailhead and slopes, Hookstone Atoll   **Trigger:** talk to Auntie Leilani   **Needs:** `PAN_SKIFF`, any 2 Pantheos Seals
+**Reward:** **Lava Pearl** (evolves Magmagoose into Calderose), flag `PAN_LAVA_PEARL`
+
+> *(A trail into green ferns. Steam curls from black rock higher up. A woman in a ranger's sun hat stands by a sign: STAY ON THE TRAIL. A Nenember gosling waddles at her feet.)*
+> **LEILANI:** Aloha. Welcome to Ember Crown. Before you go up, a few things.
+> **LEILANI:** Stay on the trail. Don't touch the shiny golden threads on the rocks. They're glass, and sharp.
+> **LEILANI:** Many Hawaiian families honor Pele, the goddess of the volcano. They call those threads her hair.
+> **LEILANI:** We are guests here. Guests wipe their feet, and guests don't take things home from someone else's house.
+> **LEILANI:** And that's my problem today. Somebody took three stones from the mountain.
+> **LEILANI:** Lava stones. For souvenirs. Now they feel bad, and they want to give them back, but they're too shy.
+> **{PLAYER} chooses:**
+> - "I'll find them." → **LEILANI:** "Mahalo. Be gentle. Feeling bad is already a kind of sorry."
+> - "Who took them?" → **LEILANI:** "Visitors. From all over. Even a Toonvale fellow. He's been bouncing nervously all morning."
+
+*(Find the three visitors: the Traveler from Toonvale (Concordia), Kid Theo (Concordia), and Paddler Makoa's cousin on the Atoll beach. Each gives a stone. Carry them back up the trail to the spots they came from, marked by small gaps in the rock.)*
+
+> **TRAVELER FROM TOONVALE:** *BOING!* Sorry. It's been in my pocket all week. It felt... heavy. Not rock-heavy. Sorry-heavy.
+> **THEO:** My dad said it was just a rock. I said, "It's somebody's rock." He said, "Eat your peas." I'm giving it back.
+> *(At the last gap, the ground rumbles softly. Steam puffs. The Nenember honks.)*
+> **LEILANI:** There. Everything where it belongs. Feel that? The mountain is quiet. Settled.
+> **LEILANI:** You did that with your feet and your manners. That's the best kind of help.
+> **LEILANI:** Now, I make these myself. In my workshop kiln, from glass, the way my uncle taught me.
+> *(She holds out a round, glowing red-black bead.)*
+> **LEILANI:** A Lava Pearl. The mountain's own stones stay on the mountain. But this one, I made for you.
+> **LEILANI:** Give it to a lava goose when it's ready. It'll grow wings like rivers of fire.
+> **LEILANI:** And next time you visit a mountain, anywhere? Take photos. Leave footprints. That's all.
+
+**Result:** gets a Lava Pearl. Sets `PAN_LAVA_PEARL`. Leilani makes one more Lava Pearl for each new Nenember the player catches and shows her (one per day).
+
+### PAN-S29: "The Firebird's Feather"
+**Type:** Side (gear; choice with a lasting effect)
+**Where:** The Storyhouse and the Firebird Glade, Birchwood Hollow   **Trigger:** talk to Kid Vasya   **Needs:** `PAN_SKIFF`, any 2 Pantheos Seals
+**Reward:** **Firebird Plume Cap** (Head), flag `PAN_FIREBIRD_SHARED` or `PAN_FIREBIRD_GRABBED`
+
+> *(A forest of white birches. A wooden storyhouse with a carved roof and a warm stove. A boy in a too-big coat stands guard by an apple tree with a stick.)*
+> **VASYA:** Halt! Who goes there? I'm not scared. I'm Vasya. I'm guarding.
+> **VASYA:** Something steals Babushka's golden apples every night. Glowing. Fast. I'm not scared of it.
+> **VASYA:** ...I'm a little scared of it.
+> *(Inside, an old woman stirs soup and peers over her glasses.)*
+> **ZOYA:** You've met my guard. Very fierce. Asleep by nine every night.
+> **ZOYA:** I am Zoya. I tell stories. Sit. Listen. *(Her voice drops very low.)* Once upon a time...
+> **ZOYA:** ...a king had a tree of golden apples. Every night, one apple vanished.
+> **ZOYA:** His youngest son kept watch. At midnight, the whole garden lit up like a sunrise.
+> **ZOYA:** The Firebird! Feathers of flame! He grabbed its tail. It got away. But one feather stayed in his hand.
+> **ZOYA:** And that one feather began the greatest adventure of his life. *(She giggles.)* Every good quest starts with a feather.
+> **ZOYA:** Vasya wants a feather. I want my apples. The glowing one wants... well. Ask it.
+
+*(Wait in the glade at night. At midnight, the glade lights gold. A wild Plumeblaze lands on the apple tree. Vasya grabs the player's sleeve.)*
+
+> **VASYA:** That's it! Grab its tail! Like the prince! Quick!
+> **{PLAYER} chooses:**
+> - "Grab its tail!" → *(You lunge. The bird shrieks and bursts away. One feather drifts down, flickering.)* **VASYA:** "We got one! ...Why does it look sad?"
+> - Offer a Bright Feather and roll it an apple → *(The bird tilts its head. It eats the apple. It tucks your feather into its wing. Then it plucks one of its own and drops it at your feet.)* **VASYA:** "It... gave it to us?"
+> **BATTLE (if you grabbed):** Wild Plumeblaze (tier level, it is angry: its first move always hits first)
+> *(Back at the stove. Zoya turns the feather over in her fingers.)*
+> **ZOYA (if shared):** A feather freely given. That's a better beginning than the prince ever had.
+> **ZOYA (if shared):** The bird will come back now. Every night. For apples. I'll plant more trees. Bah. I'll get Bogdan to.
+> **ZOYA (if grabbed):** A feather that was snatched. It still glows. But see how it flickers? It remembers.
+> **ZOYA (if grabbed):** Next time, child, ask first. Even firebirds like to be asked.
+> *(Zoya stitches the feather into a little cap.)*
+> **ZOYA:** There. A Firebird cap. It will glow a little in the dark. Not much. Enough to find your way to the soup.
+> **TUTORIAL:** Firebird Plume Cap (Head): a small glow lights dark places around you (half the reach of Light). At night, wild Blaze-type Echoes appear 20% more often.
+> **VASYA:** I'm going to start a quest now. ...After breakfast. And after my nap.
+
+**Result:** gets the Firebird Plume Cap. If shared (`PAN_FIREBIRD_SHARED`), Glowpheas-line Echoes appear twice as often in the glade, and a wild Zharplume visits the apple tree on T4. If grabbed (`PAN_FIREBIRD_GRABBED`), the glade stays normal, and Vasya's later line is "Babushka says ask first. I asked my sister if I could have her cake. She said no. Asking is hard."
+
+### PAN-S30: "The Hut That Walked Away"
+**Type:** Side (spooky-fun)
+**Where:** The Hut Clearing, Birchwood Hollow   **Trigger:** talk to Woodcarver Bogdan   **Needs:** `PAN_SKIFF`, any 2 Pantheos Seals
+**Reward:** TM-scroll *Pestle Pound* (Toon), Bright Feather x5, flag `PAN_HUT_FOUND`
+
+> *(A clearing full of tiny wooden huts, each about the size of a doghouse. One empty spot, with two chicken-footprints leading into the dark trees.)*
+> **BOGDAN:** Bah. Hold this. *(He hands {PLAYER} a plank.)*
+> **BOGDAN:** I'm Bogdan. I build huts. For tools. For firewood. For nobody, sometimes. I just like huts.
+> **BOGDAN:** Last night, my best little storage hut stood up and walked into the forest. On chicken legs.
+> **BOGDAN:** Every child here knows the story. The forest witch lived in a hut on chicken legs that turned and walked wherever it liked.
+> **BOGDAN:** I always thought that was just a story. Now my rake is in a hut that's somewhere in the woods.
+> **BOGDAN:** Bring it back? The old tale says you have to say the right words to make it turn around.
+> **{PLAYER} chooses:**
+> - "What are the words?" → **BOGDAN:** "Ask Zoya. She remembers everything. Bah. She remembers MY birthday, which is annoying."
+> - "I'll just grab it." → **BOGDAN:** "Grab a hut. Ha. Try. Tell me how it goes."
+
+*(At night, follow chicken prints through the birches. Lanterns glow on a fence. A little hut on scrawny chicken legs spins in place, smoke puffing from its chimney: a wild Cluckhut. It chases you if you run, and sits down if you stand still. Zoya's words are in the Storyhouse; she teaches them if asked.)*
+
+> *(The hut has its back to you, its door facing the trees.)*
+> **{PLAYER} chooses:**
+> - "Little hut, little hut, turn your back to the forest and your front to me!" → *(It creaks, turns, and plops down. The door swings open. Bogdan's rake falls out.)*
+> - "Come here, hut!" → *(It squawks and runs at you!)*
+> **BATTLE (either way):** Wild Cluckhut (tier level). If you said the words, it starts the battle asleep.
+> *(Back at the clearing. The storage hut is a regular hut again. Bogdan stares at it.)*
+> **BOGDAN:** It's just a hut. It was always just a hut. That little chicken-legged Echo was living in it.
+> **BOGDAN:** Bah. Fine. I'll build it its own hut. With legs. Painted ones.
+> **BOGDAN:** Take this scroll. Pestle Pound. The old witch rode in a giant mortar and steered with a pestle. Bonk.
+> **BOGDAN:** Those hut-Echoes grow big and spooky when the moon is high, near old standing stones. Zoya says. Don't ask me why. Ask Zoya. Bah.
+
+**Result:** TM-scroll *Pestle Pound* (Toon), Bright Feather x5. Sets `PAN_HUT_FOUND`. Gives the Witchroost hint (Lv 42 at midnight at the Standing Stones in Glenmorrow).
+
+### PAN-S31: "The Weaver's Gift"
+**Type:** Side (gear)
+**Where:** The Condor Terraces and the Weavers' Yard   **Trigger:** talk to Mama Rosa   **Needs:** `PAN_SKIFF`, any 2 Pantheos Seals
+**Reward:** **Terrace Weaver's Poncho** (Top), flag `PAN_PONCHO`
+
+> *(Green terraces climb a mountain like giant stairs. Alpacas graze. A woman in a wide hat digs potatoes and holds each one up to the light.)*
+> **ROSA:** This one is Little Red. This one is Grandmother's Nose. This one... this one is a rock. Hello!
+> **ROSA:** I'm Rosa. Mama Rosa, the whole mountain calls me. I grow potatoes. Sixty kinds. Every one has a name.
+> **ROSA:** Our people have farmed these mountains on terraces for a very long time.
+> **ROSA:** Many Andean families honor Pachamama, Mother Earth. We give thanks to her before planting and after harvest.
+> **ROSA:** Today is harvest. Help me dig? Then my daughter Killa wants to meet you.
+> **{PLAYER} chooses:**
+> - "Show me how." → **ROSA:** "Gently. Like you're waking someone up."
+> - "Sixty names?" → **ROSA:** "Sixty-one. I named one after you just now. You'll see which one. It's handsome."
+
+*(Part 1: Dig 10 potatoes (a short minigame). A Woolsprout follows you, its wool sprouting potato flowers. Part 2: Carry the first potato up to the cairn on the High Pass and add a stone to the pile with a thank-you, as the farmers do. Part 3: Weaver Killa needs three dyes: red from the cactus-bug cochineal on the terrace walls, yellow from flowers on the pass, and blue from a plant only Herder Wayra knows. Wayra battles you first.)*
+
+> **WAYRA:** You want my blue? Beat my alpacas! They're very fluffy and very serious.
+> **BATTLE:** Herder Wayra (Woolsprout Lv 11 / Terrapaca 23 / Terrapaca 35 / Earthfleece 47)
+> **WAYRA (defeated):** Ha! The fluff lost! Here, the blue leaves. Boil them long.
+> *(The Weavers' Yard. A young woman sits with a loom strapped around her back, weaving fast.)*
+> **KILLA:** ...Today is a red day.
+> **KILLA:** I'm Killa. I weave. Every pattern means something. A river. A mountain. A road.
+> **KILLA:** I'll weave your road. Where you came from. Where you went. Sit still. Tell me.
+> *(The player names three places they've been. Killa weaves. Minutes pass. A poncho of red, yellow and blue.)*
+> **KILLA:** There. This zigzag is the Sky Bridge. These little squares are the isles. This line... is you, walking.
+> **KILLA:** It's a work poncho. For the cold mountains. For carrying things. Wear it. Get it dirty.
+> **TUTORIAL:** Terrace Weaver's Poncho (Top): warm in cold places. Verdant-type Echoes in your party gain 10% more EXP. In Pantheos, Offerings you find lying on the ground come in pairs.
+> **ROSA:** And the alpaca? It wants to come. Raise it well. When it's grown, take it up to the Keystone Arch, the highest place in the sky.
+> **ROSA:** Give thanks there with Gold Leaf, then let it grow. The earth and the sky are close up there.
+
+**Result:** gets the Terrace Weaver's Poncho. Sets `PAN_PONCHO`. The Woolsprout that followed joins if there is room (Lv = tier low end).
+
+### PAN-S32: "Nine Tales on the Steps"
+**Type:** Side (counter, gear)
+**Where:** The Spider's Corner, Storyteller's Steps, Concordia   **Trigger:** talk to Auntie Efua at night (20:00 or later)   **Needs:** `PAN_MET_SELENE`
+**Reward:** **Tale Tally** (key item). After all 9 tales: **Storyteller's Satchel** (Back), flag `PAN_NINE_TALES`
+
+> *(Halfway up the Storyteller's Steps, a ring of cushions under a lantern. A woman in a bright head wrap waves {PLAYER} over. A small spider Echo with a striped hat sits on her shoulder.)*
+> **EFUA:** Come, come! A new face. Sit. The cushions don't bite. The spider might. Ha! No, he won't.
+> **EFUA:** I'm Auntie Efua. My people are Akan, from across the sea. My family came to the Wayfarer Isles long ago.
+> **EFUA:** Akan storytellers begin like this. *"We do not really mean, we do not really mean, that what we are going to say is true."*
+> **EFUA:** Because a story isn't true like a stone is true. It's true like a friend is true.
+> **EFUA:** Here on the Steps, there are nine tales to hear. Three from Kallias. Three from me. And three from pilgrims passing through.
+> **EFUA:** Hear one each night. The spider Echoes collect stories. Hear all nine with one in your party, and watch it grow.
+> **EFUA:** Here, a Tale Tally. A string with nine knots. Old Kallias tied it. He ties terrible knots.
+
+**The nine tales** (one per night, 20:00-04:59; any order; each sets a knot):
+
+| # | Teller | Tale | One-line summary |
+|---|---|---|---|
+| 1 | Old Kallias | The Sun Above and the Night Below | Pantheos's own legend (PAN-N-LEGEND) |
+| 2 | Old Kallias | The Tortoise and the Hare | An old Greek fable: slow and steady wins the race |
+| 3 | Old Kallias | The Weaver and the Spider | A proud weaver who would not thank her teacher becomes the first spider, and keeps weaving forever |
+| 4 | Auntie Efua | How Anansi Bought the Stories | The spider pays the sky god's price, a python, a leopard and hornets, and wins every story for the world |
+| 5 | Auntie Efua | Anansi and the Pot of Wisdom | The spider tries to hide all the wisdom up a tree, and his little son shows him a smarter way to climb |
+| 6 | Auntie Efua | Why the Spider Has a Thin Waist | Greedy for two feasts at once, the spider ties ropes to both and gets squeezed in the middle |
+| 7 | Pilgrim Kamala (after PAN-S22) | The Race Around the World | Two brothers race around the world; one simply walks around his parents, because they are his whole world |
+| 8 | Navigator Kaimana (after PAN-S27) | Maui and the Slow Sun | The sun moves too fast for anyone to dry their cloth, so Maui lassoes it and asks it to slow down |
+| 9 | Babushka Zoya (after PAN-S29) | The Feather That Started a Quest | The youngest son, the golden apples and the Firebird's feather |
+
+> **EFUA (after tale 6):** "...And that is why the spider's waist is thin to this day. Ha! Greed squeezes. Remember that at dinner."
+> **EFUA (after all nine):** Nine knots! You listened to every one. Do you know how rare that is?
+> **EFUA:** In the tale, Anansi carried all the world's stories in a pot. Then he shared them. That's the important part.
+> **EFUA:** Here. A satchel woven of spider silk. My grandmother's. For carrying stories. And snacks.
+> **TUTORIAL:** Storyteller's Satchel (Back): after each won battle, a 10% chance to find an Offering. In Pantheos, shrine riddles show the first letter of the answer.
+> **EFUA:** Now go and tell someone a story. That's the rent for the satchel.
+
+**Result:** gets the Tale Tally, then the Storyteller's Satchel. Sets `PAN_NINE_TALES`. A Riddlespin that is in the party for all nine tales becomes Skeinsage at Lv 40 ("Level 40 after hearing every tale on the Storyteller's Steps"). If the player hears some tales without a Riddlespin, Efua retells any tale on request.
+
+### PAN-S33: "The Pot That Never Empties"
+**Type:** Side (evolution item)
+**Where:** Glenmorrow: the Healing Inn kitchen and the village green   **Trigger:** talk to Cook Dermot   **Needs:** `PAN_SEAL_1`
+**Reward:** **Bottomless Ladle** (evolves Cauldrursa into Goodbruin), Honeycomb x5, flag `PAN_LADLE`
+
+> *(A steaming kitchen. A red-faced man stirs a pot taller than he is. A bear cub sits IN a second, smaller pot, hugging a tiny harp.)*
+> **DERMOT:** Stir, stir, stir, never stop, that's the secret, hello there! Sit! No, not in the pot!
+> **DERMOT:** Dermot. Cook. Tonight's the Harvest Feast. The whole of Glenmorrow eats here. And the mist. The mist eats too.
+> **DERMOT:** In the old Irish tales, a great good god had a cauldron that never ran empty. Nobody ever left hungry.
+> **DERMOT:** He had a harp that changed the seasons, too, and a club so big it took eight men to carry. Busy fellow.
+> **DERMOT:** This cub has been sitting in my soup pot since dawn. I think it wants to help. Or eat. Both.
+> **DERMOT:** Problem is, I lost my big ladle. The good one. Can't serve a feast with a teaspoon.
+> **{PLAYER} chooses:**
+> - "Where did you lose it?" → **DERMOT:** "If I knew that, it wouldn't be lost! Ha! Stir, stir. Ask around."
+> - "I'll help serve." → **DERMOT:** "Grand! First, ladle. Then twenty bowls. Then nap. In that order."
+
+*(Ask three villagers: Shepherd Dougal saw it near the Sacred Oak; Oak-Keeper Rowan says a bear cub carried it into the hollow; in the hollow, a wild Cauldrursa is stirring an empty puddle with it.)*
+
+> **BATTLE:** Wild Cauldrursa (tier level) *(or Offer Honeycomb and it hands you the ladle)*
+> *(Back in the kitchen. Serve 20 villagers in a quick serving minigame. Harper Aoife plays. The cub serves the last bowl to Rowan.)*
+> **ROWAN:** A bear serving soup. In my day, bears only served themselves. Times change. For the better.
+> **DERMOT:** Twenty bowls! And the pot's still full. Look at it! Full! How?
+> *(The cub looks very pleased with itself.)*
+> **DERMOT:** Ha! It's been topping it up. From where? Don't know. Don't ask a good thing questions.
+> **DERMOT:** Take the ladle. No, take it. It's yours now. Look at it. It's never once come up empty.
+> **DERMOT:** A Cauldrursa that holds a ladle like that, well. It'll grow into a great big kindly chief of a bear. Feeding everyone.
+
+**Result:** gets the Bottomless Ladle. Sets `PAN_LADLE`. The Cauldcub in the pot can be battled and caught afterwards (once).
+
+### PAN-S34: "The Four Rain Jars"
+**Type:** Side (weather service)
+**Where:** The Rain Jar Shrine, Featherstep   **Trigger:** talk to Rain-Keeper Atl   **Needs:** `PAN_SEAL_2`
+**Reward:** Atl's rain service, TM-scroll *Jade Downpour* (Tide), flag `PAN_RAIN_FEATHERSTEP`
+
+> *(A terrace above the Feather Market. Four big jade jars with lids. Clouds hover just above them, as if waiting. A young man sighs at the sky, then grins, then sighs again.)*
+> **ATL:** Sunny! No, cloudy. Sunny again. Ugh. I'm Atl. I'm in a weather mood.
+> **ATL:** I keep the rain jars. In the old Aztec tales, the rain god kept four great jars on the mountaintop.
+> **ATL:** One poured gentle rain, the kind that grows the maize. The others poured... less useful weather.
+> **ATL:** Frost. Hail. Rain so hard it knocks the corn flat. He'd tip whichever he liked.
+> **ATL:** Our jars are much smaller. But they still matter. And someone painted over the labels. Grey. Blank.
+> **ATL:** Now I don't know which jar is which! If I open the wrong one... well. Snow in Featherstep. Again.
+> **{PLAYER} chooses:**
+> - "Again?" → **ATL:** "Last spring. The kids loved it. The maize did not."
+> - "Let's figure it out." → **ATL:** "Yes! Clues! I love clues. I'm sunny again."
+
+*(A logic puzzle. Each jar has a hint: frost on the rim, a tiny hailstone inside, a lid that rattles in wind, a lid with a sprouting seed. Ask Terrace farmer Ehecatl, Abuela Xochitl and a wild Gogglet (it sits on the right jar). Pick the gentle-rain jar.)*
+
+> **{PLAYER} chooses a jar:**
+> - The seed jar → *(Soft rain falls on the terraces. Frogs sing.)* **ATL:** "YES. Gentle rain! The maize is dancing! Look!"
+> - The frost jar → *(Snowflakes. Kids cheer.)* **ATL:** "...Again. Okay. Close the lid. Try another." *(choose again)*
+> - The hail jar → *(Tink-tink-tink.)* **ATL:** "OW. Small ow. Lid! Lid!" *(choose again)*
+> - The wind jar → *(A gust. Every kite in Featherstep lifts at once.)* **ATL:** "Ha! Itzel will like that one. But no." *(choose again)*
+> *(Atl paints new labels: four little pictures, so no one forgets again.)*
+> **ATL:** Pictures! Nobody can rub out a picture you remember.
+> **ATL:** Now. A deal. Bring me a Honeycomb, I'll pour gentle rain over Featherstep and the Span of Plumes.
+> **ATL:** Bring me a Bright Feather, I'll shake the storm jar. Thunder! Lightning! Until six o'clock.
+> **ATL:** Once a day. The jars need a rest. So do I. Weather is tiring.
+> **ATL:** The goggle-eyed frog Echoes, by the way? They love a thunderstorm here. Love it. They grow huge.
+
+**Result:** TM-scroll *Jade Downpour* (Tide). Sets `PAN_RAIN_FEATHERSTEP`. Once a day, Atl calls rain (Honeycomb) or a thunderstorm (Bright Feather) over Featherstep and the Span of Plumes until 18:00. (Gogglet: Stormtoad → Jadedeluge at Lv 38 in a Featherstep thunderstorm.)
+
+### PAN-S35: "The Carp at the Dragon Gate"
+**Type:** Side (evolution item)
+**Where:** Dragon Gate Falls, Span of Lanterns   **Trigger:** talk to Falls-keeper Auntie Lian   **Needs:** `PAN_SEAL_2` (Surf)
+**Reward:** **Dragon Pearl** (evolves Rainwyrm into Seathrone), flag `PAN_DRAGON_PEARL`
+
+> *(Halfway along the Span of Lanterns, a waterfall pours off the edge of the bridge into the clouds below. Gold koi leap at it, again and again. A woman with a paper fan jumps up and down.)*
+> **LIAN:** Jump! JUMP! Ohhh, so close! Again! You can do it!
+> **LIAN:** Oh! Hello! I'm Lian. I watch the falls. Mostly I cheer. Somebody has to.
+> **LIAN:** There's an old tale. A carp that swims all the way up the Yellow River and leaps the Dragon Gate falls...
+> **LIAN:** ...becomes a dragon! Whiskers, horns, the whole thing. People say it when someone works very hard and wins.
+> **LIAN:** And the Dragon Kings of the four seas keep pearls that call the rain. My grandmother said so. She also said I talk too much.
+> **LIAN:** One Leapkoi has tried the falls every day for a month. Today it's so tired. Look at it.
+> **LIAN:** Three rocks fell into the pool. They're in its way. And a greedy crow keeps stealing its rest-stone.
+> **{PLAYER} chooses:**
+> - "Let's clear the way." → **LIAN:** "Yes! But don't lift it up the falls. It has to jump by itself. That's the point!"
+> - "Can't it just give up?" → **LIAN:** "It COULD. Anyone could. That's what makes it brave."
+
+*(Surf the pool. Move 3 rocks (Surf-push). Chase off a wild Fledgedge (battle, or Offer a Bright Feather). Then wait for rain, or ask Floodwatcher Nakht or Rain-Keeper Atl for rain somewhere, then return; the falls run strongest in rain. Lian's cheering is mandatory.)*
+
+> **LIAN:** It's raining! The falls are huge! NOW! JUMP!
+> *(The Leapkoi leaps. It hangs in the air. It makes it. A flash. A young whiskered carp-dragon twists in the spray.)*
+> **LIAN:** IT DID IT! IT DID IT ITSELF! I'm crying! I'm cheering! I'm doing both!
+> *(The new Gatefin circles the pool and drops something shiny at your feet. A glowing blue pearl.)*
+> **LIAN:** A Dragon Pearl! The dragons give them to the ones who helped. Not lifted. Helped.
+> **LIAN:** When you have a great rain-dragon of your own, give it this. It'll become a king of the sea.
+> **LIAN:** And if you ever have a hard day, come here. I'll cheer for you too. JUMP!
+
+**Result:** gets a Dragon Pearl. Sets `PAN_DRAGON_PEARL`. A Leapkoi of your own that levels up at Dragon Gate Falls at Lv 32+ becomes Gatefin ("Level 32 at a waterfall on the Span of Lanterns"). Lian gives another Dragon Pearl each time one of your Echoes becomes a Gatefin here.
+
+### PAN-S36: "Lantern Night"
+**Type:** Side (gear)
+**Where:** Lotus Moon Pond, Jade Moon Terraces   **Trigger:** talk to Lantern-Maker Wei on a full-moon night, or after beating him on the Span of Lanterns   **Needs:** `PAN_MET_SELENE`
+**Reward:** **Lantern-Silk Sash** (Bottom), Osmanthus Blossom x5, flag `PAN_LANTERN_NIGHT`
+
+> *(A round pond of pink lotuses under the moon. Paper lanterns float on it. Wei sits surrounded by unfinished lanterns.)*
+> **WEI:** Every lantern holds a wish. Tonight I need a hundred. I have... thirty-one. And a cut on my thumb.
+> **WEI:** It's Lantern Night. We float them on the pond, and the lotus Echoes come up to see.
+> **WEI:** You know the tale of the lotus boy? A brave boy who got into big trouble with a sea dragon king.
+> **WEI:** His teacher rebuilt him from lotus roots and leaves. He came back fierce and kind, on wheels of wind and fire.
+> **WEI:** The pink axolotl Echoes in this pond love that story. They roll around in circles pretending to have wheels.
+> **WEI:** Help me fold? Then light? Then float? The wishes are the most important part. Please don't wish for snacks. Okay, one snack.
+> **{PLAYER} chooses:**
+> - "Teach me to fold." → **WEI:** "Corner to corner. Gently. Like a secret."
+> - "What do I wish for?" → **WEI:** "Anything. But wishes for other people float higher. That's not a rule. It's just true."
+
+*(Fold 10 lanterns (minigame). Light them from a Hearthling, if one is in the party, or from Wei's candle. Choose a wish for each of the last three: "for Sage," "for Grandpa Wren," "for the Echoes," "for me," "for snacks." The lanterns drift out. Lotalotl rise to the surface and follow them.)*
+
+> **WEI (if you wished for others):** Look how high they go. Told you.
+> **WEI (if you wished for snacks):** That one's wobbling. It's carrying a dumpling's worth of hope.
+> **WEI:** Thank you. A hundred lanterns. Well, forty-one. That's a hundred in lantern-maker numbers.
+> **WEI:** Take this sash. Lantern silk. It glows faintly when the moon is up. The night Echoes find it calming.
+> **TUTORIAL:** Lantern-Silk Sash (Bottom): at night in Pantheos, the Rune Ring needle spins 10% slower.
+> **WEI:** And the little axolotls? Raise one to its wheels, then bring it back here when it's strong. Level 38. The pond remembers.
+
+**Result:** gets the Lantern-Silk Sash. Sets `PAN_LANTERN_NIGHT`. Gives the Lotalotl hint (Wheelotl → Pyrolotus at Lv 38 at Lotus Moon Pond). If a Hearthling lit the lanterns and is leading, Wei says: "Offer it an Osmanthus Blossom at the Jade Moon shrine. It will become a lantern itself."
+
+### PAN-S37: "The Ziggurat's Gate Riddles"
+**Type:** Side (Cuneibull encounter)
+**Where:** The Lapis Ziggurat   **Trigger:** talk to Tablet-Keeper Belit   **Needs:** `PAN_SKIFF`, any 3 Pantheos Seals
+**Reward:** Cuneibull encounter, Clay Tablet of Gates (key item), Gilded Ink x3, flag `PAN_ZIGGURAT_GATES`
+
+> *(A stepped tower of blue-glazed bricks, gleaming like a night sky. Seven gates up its front. At the top gate, two huge winged-bull statues with curled stone beards.)*
+> **BELIT:** Welcome to the Ziggurat. Please walk on the left. Please don't lick the bricks. People do.
+> **BELIT:** I am Belit, keeper of the Tablet House. We keep the oldest written stories of all, pressed into clay.
+> **BELIT:** In old Mesopotamia, they wrote with a reed pressed into wet clay. Little wedge shapes. Let us write it in clay, so it lasts.
+> **BELIT:** Those two bulls at the top gate are guardians. In the old palaces, winged bulls with wise faces stood at every great door.
+> **BELIT:** These two are statues. Mostly. One of them has been blinking. I wrote it down. On clay.
+> **BELIT:** Each of the seven gates has a riddle. Answer all seven, and the gate guardians will judge you.
+> **{PLAYER} chooses:**
+> - "Seven riddles. Ready." → **BELIT:** "Splendid. Slowly. Clay doesn't rush."
+> - "What happens if I'm wrong?" → **BELIT:** "You try again. The gates are patient. They've been here a while."
+
+| Gate | Riddle | Answer |
+|---|---|---|
+| 1 | "I am written but never spoken. I am older than every king, and I still remember their names." | A clay tablet |
+| 2 | "Two rivers run beside me. I am the land between them." | The land between the rivers |
+| 3 | "I was the first to count the days, by watching me grow fat and thin." | The moon |
+| 4 | "I have a wedge for a mouth and a reed for a body. I speak only when I'm pressed." | A writing reed |
+| 5 | "I am the first light of evening and the last light of morning." | The evening star |
+| 6 | "Guard me, and I keep out danger. Open me, and I let in friends." | A gate |
+| 7 | "I am the shortest word for welcome. You say it with your hands open." | "Come in" |
+
+> *(At the seventh gate. Stone cracks. One winged bull lifts its head. Its lapis beard clinks.)*
+> **NARRATOR:** It looks at you for a long time. Then it steps down off its plinth on five sturdy legs.
+> **BELIT:** Five legs! The old carvers gave them five, so they'd look right from the front AND from the side.
+> **BELIT:** Clever people. Clever bull. It wants to see if you're worthy of the gate.
+> **BATTLE:** Cuneibull (T1 Lv 15 / T2 27 / T3 39 / T4 52). Can be Inscribed. Offering Gold Leaf before the battle doubles the Rune Ring zone.
+> **BELIT (if caught):** It chose to go with you. I'll press that onto a tablet. "The bull went traveling."
+> **BELIT (if not caught):** It's gone back to its plinth. It'll wait. Rare stone bulls are seen on the stairs now and then.
+> **BELIT:** Take this tablet. It lists the seven gates. You'll want it... if you ever go down instead of up.
+
+**Result:** Cuneibull encounter (once; afterwards rare on the Ziggurat stairs at T3+). Gets the Clay Tablet of Gates (key item, used in PAN-E18). Sets `PAN_ZIGGURAT_GATES`. The second bull statue stays a statue (it helps in PAN-M13).
+
+### PAN-S38: "Every Door Has Two Faces"
+**Type:** Side (Doormarm shrine)
+**Where:** The Twofold Arch, Pilgrim Pier, and Concordia   **Trigger:** talk to Captain Junia at dawn or dusk   **Needs:** `PAN_SKIFF`
+**Reward:** the Twofold Arch shrine opens (Doormarm), Honeycomb x5, flag `PAN_TWOFOLD`
+
+> **JUNIA:** Psst. Look at the arch. No, don't look. Look without looking.
+> *(For a moment, a marmot curled around the top of the arch, one face young, one face old. Then it's gone.)*
+> **JUNIA:** The arch marmot. It only shows itself at beginnings and endings. Dawn. Dusk. First days. Last days.
+> **JUNIA:** The Romans named their first month after the two-faced guardian of doors. The month of beginnings.
+> **JUNIA:** If you want to meet it properly, help three people who are starting something, or finishing something.
+> **JUNIA:** Onward! Or backward. Both, really.
+
+*(Three small scenes in Concordia, in any order.)*
+
+> **ACOLYTE LYSANDER (beginning):** It's my first day lighting the Hall lamps by myself. What if I do it wrong?
+> **{PLAYER} chooses:**
+> - "Look back: you practiced." → **LYSANDER:** "I did practice. Two hundred times. Okay. Okay!"
+> - "Look forward: it'll be fine." → **LYSANDER:** "Fine. Fine is good. Fine is a lamp that's lit."
+> **ELDER PTOLEMY (ending):** Today's my last day as the Steps' bell-ringer. Fifty years. Ding. Ding. Ding.
+> - "Look back: fifty years!" → **PTOLEMY:** "Fifty years of shouting, then ringing. Not bad. Not bad at all."
+> - "Look forward: what's next?" → **PTOLEMY:** "Next? Napping. Competitively."
+> **PILGRIM KAMALA (or a Skiff pilgrim, if PAN-S22 isn't done) (both):** I'm leaving Concordia tomorrow. Back to the isles. I'll miss it here.
+> - "You'll come back." → **KAMALA:** "Doors go both ways. That's why they're doors."
+> *(At the arch, at dawn or dusk. The marmot sits on the keystone, both faces watching {PLAYER}.)*
+> **JUNIA:** There it is. One face says "remember." The other says "go." It wants a sweet offering. Honey, the Romans gave at the new year.
+> **TUTORIAL:** The Twofold Arch is now a shrine. Offer Honeycomb at dawn or dusk to call Doormarm.
+
+**Result:** the Twofold Arch shrine opens. Sets `PAN_TWOFOLD`. Doormarm (single stage) appears there at dawn and dusk (17.4).
+
+### 17.8 Expansion evolution quests
+
+Several new families have **split** evolutions. In these quests the player's choices retell the myth's turning point and set up the branch. The engine checks the real conditions (listed under each quest); the quest makes sure the player can meet them on purpose.
+
+**Branch rule (new):** if an Echo meets the conditions for both of its branches at the same moment, the game asks the player which way it goes. Cancelling an Ascension (the B button) always works, as in the rest of the game.
+
+### PAN-E08: "The Pomegranate Choice"
+**Type:** Evolution (Dormkin line, split)
+**Where:** The Olive Terraces, Delphos Rise; the Lethe Cistern   **Trigger:** talk to Gardener Anthea with a Blossmouse in the party   **Needs:** none (the Cistern branch needs `PAN_M06_DONE`)
+**Reward:** **Pomegranate Seed** (if chosen), Olive Sprig x3, flag `PAN_POMEGRANATE_TOLD`
+
+> *(Flower beds on stepped terraces. A woman in a straw hat kneels by the poppies. A Blossmouse sits in her hat.)*
+> **ANTHEA:** Oh, look at your little one. She's got a basket of wheat. That's a very spring thing to carry.
+> **ANTHEA:** I'm Anthea. I grow the spring beds. Do you know why spring comes and goes?
+> **ANTHEA:** The old Greek tale says: the goddess of the harvest had a daughter. The girl of spring.
+> **ANTHEA:** One day the girl went down into the kingdom under the world. While she was there, she ate six pomegranate seeds.
+> **ANTHEA:** Food from below means you belong below, a little. So now she spends part of each year there.
+> **ANTHEA:** When she's below, her mother misses her, and nothing grows. Winter.
+> **ANTHEA:** When she comes home, everything blooms. Spring. Every year, the same story. Every year, a little sad. Every year, wonderful.
+> **ANTHEA:** And down below, they say, she was a queen. A kind one. The gardens of the underworld bloomed for her too.
+> **ANTHEA:** Your Blossmouse can follow either story. Shall I tell you how?
+> **{PLAYER} chooses:**
+> - "The spring story." → **ANTHEA:** "Then bring her here in the daytime, when she's strong enough. Level 34. Let her grow up in the sun."
+> - "The underworld story." → **ANTHEA:** "Then take this seed. Give it to her. Then let her grow in the cold dark halls under Concordia."
+> - "Let her choose." → **ANTHEA:** "A good answer. Here's a seed, just in case. If she never eats it, she'll stay a spring girl."
+> **ANTHEA (giving the seed):** Pomegranate Seed. One is enough. The old tale says six, but she's very small.
+> **ANTHEA:** Either way, she'll come back to the flowers sometimes. Bring her to visit. I'll be here. Every spring.
+
+**Result:** sets `PAN_POMEGRANATE_TOLD`. Gives a Pomegranate Seed on choices 2 and 3 (once; Anthea gives another each in-game month).
+- **Main path:** Blossmouse → **Springreign** at Lv 34 in the daytime on the Olive Terraces. Springreign → **Evergrain** at Max Bond + Lv 52.
+- **Underworld path:** use the Pomegranate Seed on a Blossmouse, then level it up inside the Lethe Cistern → **Pomgloom**. Pomgloom → **Underqueen** (the roster says "Level up"; these scripts use **Lv 52**, matching Evergrain).
+
+### PAN-E09: "The White Raven's News"
+**Type:** Evolution (Lyraven line, split)
+**Where:** Oracle's Spring, Delphos Rise   **Trigger:** talk to Oracle Delphine with a Sunquill in the party   **Needs:** `PAN_SEAL_1`
+**Reward:** Fine Ink x5, flag `PAN_RAVEN_TOLD`
+
+> **DELPHINE:** Oh! A white raven. With a message scroll. I foresaw this! ...I actually did, this time.
+> **DELPHINE:** In the old tales, the god of the sun and of music kept a white raven. Snow-white. His messenger.
+> **DELPHINE:** One day, the raven saw something sad, and flew all the way to tell him. It was true, but it was terrible news.
+> **DELPHINE:** And the god was so upset that the raven's white feathers turned black. That's why ravens are black, the tale says.
+> **DELPHINE:** I always felt sorry for that raven. It only told the truth.
+> **DELPHINE:** Now. I have a message to send. A sad one. The Agora's summer festival is cancelled. Storms.
+> **DELPHINE:** Someone has to tell the children. Will your raven carry it?
+> **{PLAYER} chooses:**
+> - "Yes. The truth matters." → **DELPHINE:** "Brave. Then send it at night, when news feels heaviest. And if it loses heart, if it loses a battle... it may darken."
+> - "Can we wait for good news?" → **DELPHINE:** "Ha! You'd make a fine oracle. Then let it fly in the daytime, when the news is bright. It will stay white and golden."
+> **DELPHINE (if you chose the truth):** Battle me tonight, if you like. I won't hold back. Losing to an oracle is no shame. I lose to doors.
+> **BATTLE (optional, at night):** Oracle Delphine (her rematch team for your tier, Section 5)
+> **DELPHINE (if you lose):** There. A hard night. Your raven looks... thoughtful. Darker around the edges. That's not bad.
+> **DELPHINE:** Dark feathers aren't bad feathers. They're honest ones.
+> **DELPHINE (later, if it became Gossicrow):** The children cried, then they made a storm festival instead, indoors. Your raven told them. They thanked it.
+
+**Result:** sets `PAN_RAVEN_TOLD`.
+- **Main path:** Sunquill → **Augurine** at Lv 34 in the daytime.
+- **Dark path:** Sunquill → **Gossicrow** at Lv 34 at night after losing a battle with it in the party (the loss is remembered until its next level-up). Gossicrow → **Blackaugur** (roster: "Level up"; these scripts use **Lv 48**).
+
+### PAN-E10: "Cast Down, Built Up"
+**Type:** Evolution (Forgewt line, split)
+**Where:** The Keystone Arch; the Rune Forge, Skaldhall; Potters' Row kiln   **Trigger:** Potter Kostas and Smith Ingrid both ask about your Bellowmander   **Needs:** `PAN_SEAL_1`, `PAN_M04_DONE`
+**Reward:** TM-scroll *Anvil Drop* (Metal), 2,000 coins, flag `PAN_FORGE_TOLD`
+
+> **KOSTAS:** That salamander! It's been sleeping in MY kiln! It's a potter's newt!
+> *(Pageturner rings.)*
+> **INGRID (call):** Is that the bellows-newt? It's a SMITH'S newt. Bring it to my forge. Hmph.
+> *(At the Keystone Arch, both arrive, arguing.)*
+> **INGRID:** In the sagas we have smiths, but the Greeks had the greatest one. The smith of the gods.
+> **KOSTAS:** He was thrown down from the mountain of the gods! He fell all day and landed on an island!
+> **INGRID:** And there, hurt and alone, he built a forge. He made himself a brace for his leg. He made helpers out of bronze.
+> **KOSTAS:** And then he made such beautiful things that the gods asked him back. Thrones! Armor! Jars! Probably jars.
+> **INGRID:** So which is it? Does a smith rise up to the clouds? Or build its own greatness after a fall?
+> **{PLAYER} chooses:**
+> - "Let it rise here, on the Keystone." → **KOSTAS:** "Ha! Level it up right here on the Arch, at 34 or more. It'll be gold and grand."
+> - "Let it fall and build." → **INGRID:** "Then battle me. Here. On the Keystone. If you lose... take it to my forge and let it grow."
+> **BATTLE (optional, on the Keystone):** Smith Ingrid
+> - T1: Forgewt Lv 13, Bellowmander Lv 18 / T2: Bellowmander Lv 25, Castforge Lv 27 / T3: Castforge Lv 36, Olympyre Lv 37 / T4: Volcanvil Lv 49, Raikram Lv 50
+> **INGRID (if you win):** Hmph! You didn't fall. Fine. Rise, then. Kostas wins. Don't tell him.
+> **INGRID (if you lose):** There. You fell. Now come down to the Rune Forge and get back up. That's the whole story.
+> **KOSTAS:** Either way, it's a fine newt. Here. A scroll. Anvil Drop. Thump.
+
+**Result:** sets `PAN_FORGE_TOLD`.
+- **Main path:** Bellowmander → **Olympyre** at Lv 34 on the Keystone Arch.
+- **Cast-down path:** lose a battle on the Keystone Arch with it in the party, then level it up at the Rune Forge → **Castforge** (the loss is remembered until its next level-up). Castforge → **Volcanvil** (roster: "Level up"; these scripts use **Lv 48**).
+
+### PAN-E11: "The Shield and the Stare"
+**Type:** Evolution (Gorgling line, split; evolution item)
+**Where:** The Shield Ruins, Olive Terraces; Oracle's Spring; the Lethe Cistern   **Trigger:** talk to Shield-keeper Medon   **Needs:** `PAN_SEAL_1`
+**Reward:** **Mirror Shield** (evolves Snakelock into Aegisaur), flag `PAN_MIRROR_SHIELD`
+
+> *(A fallen temple porch among the rocks. Broken columns. An old man polishes a dull bronze disc, looking down, never up.)*
+> **MEDON:** Ah. Visitor. Forgive me for not looking up. Habit. I've spent too long around Gorglings.
+> **MEDON:** I'm Medon. I look after these ruins. Nobody asked me to. Somebody should.
+> **MEDON:** You know the tale of the snake-haired woman? There are many tellings.
+> **MEDON:** In one, she was a priestess of this very kind of temple. Something terrible happened to her, and her hair became snakes.
+> **MEDON:** People said her stare turned anyone to stone. So they feared her. A hero came with a polished mirror-shield, so he never had to meet her eyes.
+> **MEDON:** But here's the part I like. Afterward, her face was set on the shield of the wise goddess. To protect a whole city.
+> **MEDON:** Same face. Feared, then protecting. It depends who's holding the shield, I think.
+> **MEDON:** The little lizards here are shy. They've heard the stories. They think everyone's afraid of them.
+> **MEDON:** Help me polish this old shield? It belonged to the temple. If we can see our faces in it, maybe they can see theirs.
+
+*(Polish the shield with three things: Olive oil from Chloe's olive farm, sand from the Foam Steps, and a soft cloth from Calliope. A wild Snakelock watches from the rocks. Walk up slowly; running makes it flee.)*
+
+> *(The shield shines like a mirror. The Snakelock creeps up and sees itself. Its snakes stop hissing. They curl up, like a halo.)*
+> **MEDON:** Look at that. It's never seen its own face before. It's not scary. It's just... a face. A shy one.
+> **MEDON:** Take the shield. A Snakelock that holds it will become a guardian. Its snakes will make a golden shield around it.
+> **MEDON:** And one day, grown tall, it can stand guard at the Oracle's Spring, where the truth is seen. Level 50, the old carvings say.
+> **{PLAYER} chooses:**
+> - "And if it stays afraid?" → **MEDON:** "Then it hides in the dark. In the old cisterns under Concordia, at night, a Snakelock that's grown to 38 lets the old curse win. Stone and stare. It isn't evil. It's frightened."
+> - "Thank you, Medon." → **MEDON:** "Thank you. Now I can look up for a while. Hm. The sky's still there. Good."
+
+**Result:** gets the Mirror Shield. Sets `PAN_MIRROR_SHIELD`.
+- **Guardian path:** use the Mirror Shield on Snakelock → **Aegisaur**. Aegisaur → **Wardgorga** at Lv 50 at the Oracle's Spring.
+- **Curse path:** Snakelock at Lv 38 at night inside the Lethe Cistern → **Petrisk**. Petrisk → **Stonestare** (roster: "Level up"; these scripts use **Lv 50**).
+
+### PAN-E12: "Mortal or Starborn"
+**Type:** Evolution (Nemeling line, split; Nemeling chain part 2)
+**Where:** The Laurel Ground, Delphos Rise; the Keystone Arch   **Trigger:** return to Leonidas with a Twelvemane   **Needs:** `PAN_LAUREL_VICTOR`
+**Reward:** **Ambrosia Cup** (if accepted), flag `PAN_AMBROSIA_OFFERED`
+
+> **LEONIDAS:** TWELVE! Twelve knots lit! The labors are DONE! Look at that mane! Like a laurel!
+> **LEONIDAS:** Now. Now. The last part of the old story. Sit. No, stand. This is a standing story.
+> **LEONIDAS:** When the hero's labors were done, and his life was long and full, he was carried up to the mountain of the gods.
+> **LEONIDAS:** He drank ambrosia, the drink of the gods, and became one of them. A hero among the stars.
+> *(He holds out a small golden cup.)*
+> **LEONIDAS:** The Ambrosia Cup. Use it on the Keystone Arch, the highest place, and your lion will rise to the stars.
+> **LEONIDAS:** ...But. Some old poets say the bravest thing is to stay. To grow grey beside the ones you love.
+> **LEONIDAS:** No stars. Just a worn old club and a lot of good friends. That's a story too.
+> **{PLAYER} chooses:**
+> - "Rise to the stars." → **LEONIDAS:** "GLORIOUS! Take the cup. The Keystone awaits!"
+> - "Stay mortal, with me." → **LEONIDAS:** "...That's the one that makes me cry. Here. Take the cup anyway. Keep it on a shelf. Never use it."
+> - "I don't know yet." → **LEONIDAS:** "Good! Heroes should think! Take the cup. Decide later. The cup is patient. I am not, but the cup is."
+> **LEONIDAS:** If you never pour it, and you love your lion completely, and it reaches level 55...
+> **LEONIDAS:** ...it will become something no god ever was. An old hero, proud and happy, right here on the ground.
+
+**Result:** gets the Ambrosia Cup (all choices). Sets `PAN_AMBROSIA_OFFERED`.
+- **Starborn path:** use the Ambrosia Cup on a Twelvemane on the Keystone Arch → **Apotheon**.
+- **Mortal path:** a Twelvemane at Max Bond reaching Lv 55 that has never had an Ambrosia Cup used on it → **Earthmane**.
+
+### PAN-E13: "Helper or Havoc"
+**Type:** Evolution (Fibfin line, split; counter)
+**Where:** The Longhall and the Fjord Docks, Skaldhall   **Trigger:** talk to Rune-carver Ulf with a Shiftsalm in the party, or after a Fibfin steals from Bjorn   **Needs:** `PAN_SEAL_1`
+**Reward:** **Mischief Notches** (key item: counts status moves used by each Echo), flag `PAN_MISCHIEF_TOLD`
+
+> *(The Longhall. Bjorn bellows. His beard comb is missing. A salmon Echo with mismatched eyes grins from a water bucket.)*
+> **BJORN:** MY COMB! My GOOD comb! The one for SUNDAYS!
+> **ULF:** Hm. That's a trickster fish. I'll carve it a notch. It's earned one.
+> **ULF:** In the sagas, the trickster of the gods was a shape-changer. Sometimes a mare. A fly. A seal.
+> **ULF:** He helped the gods. He tricked smiths into making them treasures: a ring, a spear, a wig of real gold.
+> **ULF:** And he made a lot of trouble. In the end he hid as a salmon in a waterfall. Caught in a net he'd invented himself.
+> **ULF:** Helper and trouble. Same fish. Which one wins? Depends what it practices.
+> **ULF:** Here. A stick. Every time your fish uses a tricky move, a status move, I'll carve a notch. Thirty notches, at night...
+> **ULF:** ...and its chaos side wins. Love it to the bottom of its scales, instead, and it'll be a helper, bringing gifts.
+> **{PLAYER} chooses:**
+> - "Give Bjorn his comb back." → *(The salmon spits the comb out. Bjorn hugs the bucket.)* **BJORN:** "THANK YOU, FISH! You're a good fish! A GOOD FISH!" *(The fish blushes pink. Bond +1 heart.)*
+> - "Let it keep the prank going." → *(The salmon flips the comb into Bjorn's soup.)* **BJORN:** "MY SOUP! My good SOUP!" **ULF:** "Five notches. Ha. Off to a fast start." *(Mischief Notches +5.)*
+> **ULF:** Either way, it's a good story. Bjorn will tell it for a week. Wrongly.
+
+**Result:** gets the Mischief Notches. Sets `PAN_MISCHIEF_TOLD`. The choice gives +1 Bond heart or +5 notches.
+- **Helper path:** Shiftsalm at Max Bond + Lv 36 → **Giftrick**.
+- **Chaos path:** Shiftsalm at Lv 36 at night after using 30 status moves → **Chaosalm** (status moves count from catching, even before the Notches; the stick just shows the number). Chaosalm → **Ruinfin** (roster: "Level up"; these scripts use **Lv 50**).
+- If both are true, the branch rule asks the player.
+
+### PAN-E14: "Two Faces of the Sun Cat"
+**Type:** Evolution (Kittari line, split)
+**Where:** Hall of Scales steps and the River Nursery, Sunreed   **Trigger:** talk to Temple-cat Keeper Nofret with a Sistrapaw in the party   **Needs:** `PAN_M03_DONE`
+**Reward:** Gold Leaf x5, flag `PAN_SUNCAT_TOLD`
+
+> *(The Hall steps at noon. Cats everywhere, lying in the sun. A woman in a white linen dress with a gold sistrum shakes it gently.)*
+> **NOFRET:** *(chk-chk-chk)* That's the cats' dinner bell. Every cat in Sunreed knows it. You'd be amazed.
+> **NOFRET:** I'm Nofret. I keep the temple cats. Or they keep me. It's unclear.
+> **NOFRET:** The old Egyptians told of a goddess with two faces. A gentle cat who guarded homes and children.
+> **NOFRET:** And a fierce lioness, sent by the sun himself, burning like the noon desert.
+> **NOFRET:** Once the lioness grew so fierce that nobody could stop her. So people poured out a whole lake of red drink, red as sunset.
+> **NOFRET:** She drank it all, fell asleep, and woke up gentle again. Same goddess. Two faces.
+> **NOFRET:** Your Sistrapaw has both faces in it too. Which one do you want to wake?
+> **{PLAYER} chooses:**
+> - "The gentle guardian." → **NOFRET:** "Then love it with all your heart, and let it grow here in Sunreed. It will shelter the little ones."
+> - "The fierce lioness." → **NOFRET:** "Then win. Ten battles in a row, and then let it grow at noon, at level 34 or more. The sun will wake her."
+> **NOFRET (if fierce):** I run the Ten Lions Gauntlet here at noon. Ten battles, one after another. It counts.
+> **BATTLE (optional, at noon):** The Ten Lions Gauntlet: ten trainer battles in a row (temple-cat keepers and Nofret last). Teams use the Kittari line (Kittari, Sistrapaw, Gildpurr, Ragemane) at stage-correct tier levels.
+> **NOFRET (after the gauntlet):** Ten! Your Labor Cord must be glowing. Now go stand in the sun. Hot, isn't it? That's her.
+> **NOFRET:** And afterward, come to the Nursery pond. Auntie Tiaa keeps pomegranate juice for the little ones. Red as sunset. Just in case.
+
+**Result:** sets `PAN_SUNCAT_TOLD`. The Ten Lions Gauntlet can be run once a day at noon (12:00-12:59) and counts toward any win streak (Labor Cord, Streak Bell).
+- **Gentle path:** Sistrapaw at Max Bond, then level up in Sunreed → **Gildpurr**.
+- **Fierce path:** Sistrapaw at Lv 34 at noon after winning 10 battles in a row → **Ragemane**. Ragemane → **Sunfury** (roster: "Level up"; these scripts use **Lv 48**).
+
+### PAN-E15: "The Peach Without Asking"
+**Type:** Evolution (Pebblape line, split; evolution item)
+**Where:** Flower-Fruit Rocks and the Peach Orchard, Jade Moon Terraces   **Trigger:** enter the Peach Orchard with a Staffape in the party   **Needs:** `PAN_MET_SELENE`
+**Reward:** **Golden Headband** (held: Staffape → Cloudsage at Lv 36); on the "ask" choice, also an **Elixir Peach**; flag `PAN_PEACH_ASKED` or `PAN_PEACH_SNATCHED`
+
+> *(At the Flower-Fruit Rocks, a young traveler with a walking staff and a big straw hat sits on a stone, reading.)*
+> **WEN:** Oh! A fellow traveler. I'm Wen. I'm walking the long road. The whole Monkey King tale, one place at a time.
+> **WEN:** The Monkey King was born from a stone egg on a mountain like this. Clever, strong, very, very naughty.
+> **WEN:** He ate the peaches of long life in heaven's garden. Without asking. Then he turned heaven upside down.
+> **WEN:** Later he became a pilgrim's protector, on a journey to the west. He wore a golden headband to remind him to be good.
+> **WEN:** Rebel or pilgrim. Same monkey. I find that very encouraging. I used to be quite naughty myself.
+> *(In the Peach Orchard. Granny Chen is snoozing in a chair. One peach on a low branch glows rosy gold. The Staffape's tail twitches.)*
+> **NARRATOR:** Your Staffape is staring at the peach. It looks at Granny Chen. It looks at the peach.
+> **{PLAYER} chooses:**
+> - "Wait. Let's ask Granny Chen first." → *(You tap her shoulder.)* **GRANNY CHEN:** "Hm? A peach? You ASKED? Hah! Nobody asks! Take it, take it."
+> - "Go on, then." → *(The Staffape snatches the peach, gobbles it, and somersaults three times. Peach juice everywhere.)* **GRANNY CHEN (waking):** "WHO ATE MY PEACH? ...Oh, it's you. Hmph."
+> **GRANNY CHEN (if asked):** Since you asked, have it for the jade hare. A monkey doesn't need it. A monkey needs manners.
+> **GRANNY CHEN (if snatched):** In my day, monkeys asked. Well, no. They never asked. Still. Hmph.
+> *(Back at the rocks. Wen holds out a thin gold band.)*
+> **WEN (if asked):** You asked! That's the pilgrim's way. Here. A Golden Headband. Let your Staffape hold it as it grows.
+> **WEN (if snatched):** Oh dear. Havoc in heaven. Well, havoc in the orchard. It's a beginning. The tale starts that way too.
+> **WEN (if snatched):** Take the headband anyway. For later. Even the Monkey King changed his mind.
+> **WEN:** I'll be walking the long road for a while. Battle me sometime. My staff is mostly for leaning.
+
+**Result:** gets the Golden Headband (both choices) and, on "ask," an Elixir Peach (works for Jadehare too). Sets `PAN_PEACH_ASKED` or `PAN_PEACH_SNATCHED`. If snatched, Granny Chen's full-moon peaches (17.15) pause for 7 in-game days.
+- **Pilgrim path:** Staffape at Lv 36 while holding the Golden Headband → **Cloudsage**.
+- **Havoc path:** Staffape at Lv 36 after eating an Elixir Peach from the Peach Orchard without asking (`PAN_PEACH_SNATCHED`, set on that Echo) → **Havocape**. Havocape → **Uproarcus** (roster: "Level up"; these scripts use **Lv 50**).
+- A snatcher holding the Headband meets both conditions: the branch rule asks.
+
+### PAN-E16: "Nine Hundred Years of Song"
+**Type:** Evolution (Hushcyg line, split; gear)
+**Where:** The Harper's Cottage and lake, Glenmorrow; Skaldhall   **Trigger:** talk to Harper Aoife with a Songswan in the party   **Needs:** `PAN_SEAL_1` (Aoife's song is back after PAN-S08 for the Lirsong branch)
+**Reward:** **Harper's Woolen Cap** (Head), flag `PAN_LIR_TOLD`
+
+> *(The lake by the cottage at dusk. Four swans glide in a line. Your Songswan joins them, singing softly.)*
+> **AOIFE:** Ah. Listen to that. Pour the tea slowly, it's that kind of song.
+> **AOIFE:** There's an old, old Irish tale. Four children of a sea lord were turned into swans by a jealous stepmother.
+> **AOIFE:** Nine hundred years they were swans. On a lake, then a cold strait, then the wild western sea. Always singing.
+> **AOIFE:** People came from all over just to hear them. Their song made everyone gentle and sleepy.
+> **AOIFE:** And the stepmother? Her name was Aoife. Same as mine. *(She laughs.)* I've spent my whole life making up for her.
+> **AOIFE:** In the end, the swans' long curse ended, and they were themselves again. Some say they flew off as spirits into the light.
+> **AOIFE:** Your swan could go two ways. North, to the frozen sea, to sing in the snow. Or home, into the light.
+> **{PLAYER} chooses:**
+> - "To the frozen sea." → **AOIFE:** "Then wait for a blizzard. Weatherwife Sigrun in Skaldhall can knit you one. Level 36, in the snow."
+> - "Home, into the light." → **AOIFE (if PAN-S08 done):** "Then I'll play the Dawn Song for it. Here, at my door. Bring it back at level 36 and let it grow after hearing it."
+> - "Home, into the light." → **AOIFE (if PAN-S08 not done):** "I'd play the Dawn Song... if I could remember it. Help me find my tune first. The Standing Stones."
+> *(If the Dawn Song choice: at dawn, Aoife plays at the cottage door. Your Songswan stops singing and listens, very still.)*
+> **AOIFE:** There. It's heard the end of the old song. The curse part's over. Now it's just a song.
+> **AOIFE:** And here. I knitted you a cap, while I waited for the kettle. It's lumpy. Lumpy is warm.
+> **TUTORIAL:** Harper's Woolen Cap (Head): your Echoes gain Bond 25% faster from walking.
+
+**Result:** gets the Harper's Woolen Cap. Sets `PAN_LIR_TOLD` (and, for a Songswan that hears the Dawn Song at the cottage, `PAN_DAWN_SONG_HEARD` on that Echo).
+- **Frozen-sea path:** Songswan at Lv 36 in a blizzard → **Mistswan** (Sigrun's blizzard, PAN-E04).
+- **Light path:** Songswan at Lv 36 after hearing the Harper's Dawn Song at the Harper's Cottage → **Lirsong**.
+
+### PAN-E17: "The Sun-and-Moon Cup"
+**Type:** Evolution (Twindillo line, split; gear)
+**Where:** The Ballcourt, Featherstep   **Trigger:** talk to Coach Yaretzi with a Courtroll in the party, after PAN-S07   **Needs:** `PAN_SEAL_2`
+**Reward:** **Ballcourt Hip Guards** (Bottom), flag `PAN_TWINS_CUP`
+
+> **YARETZI:** A two-headed armadillo! Bouncing! In MY court! I love it already.
+> **YARETZI:** Know the story of the Hero Twins? The old Maya told it. Two brothers, great ballplayers.
+> **YARETZI:** Their games were so loud, the lords of the underworld got grumpy and called them down to play.
+> **YARETZI:** Every night there was a new trick. A house of darkness. A house of cold. A house of bats!
+> **YARETZI:** The twins outsmarted every one. Then they won the big game. And they rose up into the sky.
+> **YARETZI:** One became the sun. One became the moon. Not bad for a couple of hip-ballers!
+> **YARETZI:** This year's Cup has two matches. A day game and a night game. Play one, or both.
+> **{PLAYER} chooses:**
+> - "The day game." → **YARETZI:** "Under the sun! Ha! Your armadillo's gold stripes are shining already."
+> - "The night game." → **YARETZI:** "Under the moon! Spooky! The silver stripes love it."
+> **BATTLE (day, 06:00-17:59, or night, 18:00-05:59):** Ballcourt Twins Ollin and Yolotl (double battle)
+> - T1: Twindillo Lv 11, Twindillo Lv 11 / T2: Courtroll Lv 23, Courtroll Lv 23 / T3: Sunarmadil Lv 38, Moonarmadil Lv 38 / T4: Sunarmadil Lv 48, Moonarmadil Lv 48
+> **OLLIN (defeated):** You played like a twin!
+> **YOLOTL (defeated):** Which twin?
+> **OLLIN:** ...Both of them.
+> **YARETZI:** CHAMPION! Here. Proper hip guards. Padded. Very stylish. Very sweaty.
+> **TUTORIAL:** Ballcourt Hip Guards (Bottom): Brawl-type Echoes in your party gain 15% more EXP. Twindillo-line Echoes appear twice as often around the Ballcourt.
+> **YARETZI:** Bring that Courtroll back when it's grown, level 38. Day or night, it'll rise as the sun or the moon. Right here on the court.
+
+**Result:** gets the Ballcourt Hip Guards (once; the other match gives 2,000 coins x tier). Sets `PAN_TWINS_CUP`.
+- **Sun path:** Courtroll at Lv 38 at the Ballcourt in the daytime → **Sunarmadil**.
+- **Moon path:** Courtroll at Lv 38 at the Ballcourt at night → **Moonarmadil**.
+
+### PAN-E18: "Seven Gates Down"
+**Type:** Evolution (Starcub line, split; dungeon)
+**Where:** The Lapis Ziggurat; the Starwell's Seven Gates, under the Keystone Arch   **Trigger:** talk to Tablet-Keeper Belit with a Lapislion in the party, holding the Clay Tablet of Gates   **Needs:** `PAN_ZIGGURAT_GATES`, `PAN_SHARD`
+**Reward:** Gilded Ink x3, Star-reader's Chart (key item: shows when the evening star is up), flag `PAN_SEVEN_GATES`
+
+> **BELIT:** Ah, a star-lion. Seven lapis jewels in her mane. Let us read the tablet together.
+> **BELIT:** The oldest tale on our clay. The queen of heaven decided to visit the land below. The underworld.
+> **BELIT:** There were seven gates. At each gate, the gatekeeper said: "Leave something here."
+> **BELIT:** Her crown. Her necklace. Her jewels. One at each gate. Until she arrived with nothing at all.
+> **BELIT:** She stayed in the dark for three days. And then, with help from her friends, she came back up.
+> **BELIT:** Through all seven gates. And at each one, they gave back what she had left.
+> **ENNU:** The evening star! That's her! She goes down below the horizon and comes back as the morning star!
+> **ENNU:** Sorry. I get excited. I'm Ennu. I watch the star. I lose track of time. What time is it? Oh no.
+> **BELIT:** The Starwell under the Keystone has seven gates going down. Since the Taleshard came home, they are open.
+> **BELIT:** Your lioness may take the journey. Or stay in the sky, and grow in the daylight. It is her choice. And yours.
+> **{PLAYER} chooses:**
+> - "We'll go down." → **BELIT:** "Then carry the tablet. And remember: what you leave at a gate, you get back on the way up."
+> - "We'll stay in the light." → **BELIT:** "Then let her grow in the daytime, at level 42. A queen of heaven, crowned in the sun." *(ends)*
+
+*(Dungeon: the Seven Gates. A spiral stair down the inside of the Starwell. At each gate, a stone gatekeeper asks for one of the Lapislion's seven jewels (cosmetic: they vanish from her sprite one by one). Wild Echoes on the stair: the Tripup, Fatecaw and Obsicub lines at stage-correct tier levels. At the bottom, a dark round room of pure night.)*
+
+> **NARRATOR:** Nothing down here. No jewels. No crown. Just the two of you, and the dark.
+> **NARRATOR:** Your lioness doesn't flinch. She lies down at your feet and waits.
+> **{PLAYER} chooses:**
+> - "We're not afraid." → **NARRATOR:** She rumbles, low and warm. The dark feels less dark.
+> - "I'm a little afraid." → **NARRATOR:** She leans against your leg. That's all. It's enough.
+> **NARRATOR:** After a while, the walls glint. Starlight from far above. The way back up.
+> *(The climb back. At each gate, the gatekeeper returns a jewel. At the top, the Lapislion has all seven again, and something new in her eyes.)*
+> **BELIT (back at the Ziggurat):** You came back. Most do, in the tale. That's the point of the tale.
+> **ENNU:** Here, take my star chart. It shows when the evening star is out. For star-lions. And for being on time. I never am.
+
+**Result:** gets the Star-reader's Chart. Sets `PAN_SEVEN_GATES` and marks the Lapislion as having descended (`PAN_STARWELL_DESCENT` on that Echo). The Seven Gates can be walked again any time.
+- **Heaven path:** Lapislion at Lv 42 in the daytime → **Queenstar**.
+- **Descent path:** Lapislion at Lv 42 after descending into the Starwell → **Underlion**. Underlion → **Netherqueen** (roster: "Level up"; these scripts use **Lv 52**).
+
+### PAN-E19: "The Many Hearths"
+**Type:** Evolution (Hearthling forms; gift Echo)
+**Where:** Shrine of First Offerings, Concordia, and every district shrine   **Trigger:** talk to Shrine Keeper Thea after `PAN_OFFERINGS_LEARNED` at dusk   **Needs:** `PAN_OFFERINGS_LEARNED`
+**Reward:** Hearthling (gift, if you don't have one), **Hearth Map** (key item: shows all eight Hearthling forms and which you've seen), flag `PAN_HEARTHS`
+
+> *(Dusk. The bronze bowl at the Shrine of First Offerings flickers. A tiny flame spirit with a marble-white face peeks over the rim.)*
+> **THEA:** Oh! The little hearth-flame came out. It does that at dusk. When the lamps get lit.
+> **THEA:** In the old Greek tales, the goddess of the hearth was the quietest of all the gods.
+> **THEA:** She gave up her seat at the great table so there would be no argument. Then she just... kept the fire.
+> **THEA:** Every temple, every home, the first offering went to her fire. That's why my shrine has its name.
+> **THEA:** This little one is a hearth spirit. And every district here has its own kind of hearth.
+> **THEA:** A marble tripod in Delphos Rise. A lotus lamp in Sunreed. A rune brazier in Skaldhall. A lantern in the Jade Moon Terraces.
+> **THEA:** An oak-root fire in Glenmorrow. A stepped brazier in Featherstep. It becomes whichever hearth you bring it to.
+> **THEA:** With it leading your team, give that district's shrine its favorite Offering. The little flame will change at once.
+> **THEA:** And two secret hearths. One that keeps watch all night, in the Starwell, at midnight.
+> **THEA:** And one, a great six-colored fire, for a hearth-flame that loves you completely. Here, at my shrine.
+> **{PLAYER} chooses:**
+> - "Which one is best?" → **THEA:** "Which hearth is best? Oh, what a family argument that would start. Every one."
+> - "Can I see them all?" → **THEA:** "Catch a few. Raise them in different places. A family of hearths. I'd like that."
+> **THEA:** Take this little map. It shows every hearth. And take the flame, if you don't have one. It's been watching you since your first Offering.
+
+**Result:** gets the Hearth Map (and a Hearthling, Lv = tier low end, if none is owned). Sets `PAN_HEARTHS`.
+
+| Form | How (Hearthling leading) | Where |
+|---|---|---|
+| **Laurelflame** (Blaze/Divine) | Offer an Olive Sprig | Laurel Agora shrine, Delphos Rise |
+| **Lotusflare** (Blaze/Tide) | Offer Gold Leaf | Sunreed Riverbank shrine |
+| **Runeblaze** (Blaze/Frost) | Offer a Bright Feather | Skaldhall Gate shrine |
+| **Lanternwisp** (Blaze/Radiant) | Offer an Osmanthus Blossom | Jade Moon Terraces shrine |
+| **Oakember** (Blaze/Verdant) | Offer Honeycomb | Glenmorrow Stones shrine |
+| **Plumeflare** (Blaze/Gale) | Offer Honeycomb | Featherstep Market shrine |
+| **Vigilflame** (Shadow/Divine) | Level up at the Starwell at midnight | The Starwell Ledge (open after `PAN_M04_DONE`) |
+| **Concordflame** (Blaze/Divine) | Max Bond, then level up | Shrine of First Offerings, Concordia |
+
+**Offering evolutions (rule):** an Offering-based evolution needs the Echo to be **leading** the party when the Offering is made. The Offering is used up; the shrine's usual Echo does not appear that time. This rule also covers Mellotter (Honeycomb at the Sunreed Riverbank shrine), Pathtusk (Honeycomb at the Voices Shrine, then level up), Plumeblaze (a Bright Feather at any shrine at night) and Terrapaca (Gold Leaf at the Keystone Arch shrine, then level up).
+
+### PAN-E20: "The Rainbow Watch"
+**Type:** Evolution (Gjallamb, Eightrot and Lyrtle lines; counter)
+**Where:** The Keystone Arch and the Span of Runes   **Trigger:** talk to Bridgewarden Hector with a Watchram, Runestrider or Caducell in the party   **Needs:** `PAN_SEAL_1`
+**Reward:** **Span Tally** (key item: counts battles won on the Sky Bridge), flag `PAN_SPAN_TALLY`
+
+> **HECTOR:** Halt! Pass, please. ...Lovely. Ooh, and a sentry ram. Look at that rainbow scarf. Very official.
+> **HECTOR:** You know who guards a bridge in the old northern sagas? A watchman. Sharp eyes, sharp ears.
+> **HECTOR:** He could hear grass growing. He could see a hundred leagues, day or night. He guarded the rainbow bridge to the gods' home.
+> **HECTOR:** And at the very end, he'll blow a great horn that wakes the whole world. That's a watchman! My hero!
+> **HECTOR:** Your ram wants to be a watchman too. I can tell. It keeps checking my Pass.
+> **HECTOR:** On the Span of Runes, at level 33 or more, it'll grow into a guardian. Gold armor. Big horn.
+> **HECTOR:** And after that? Win battles on my Bridge. Thirty. Any Span, or the Keystone. Then it'll be the greatest watchman of all.
+> *(He hands over a little wooden board with thirty pegs.)*
+> **HECTOR:** The Span Tally. A peg for every battle you win up here. I made it myself. Stone 4,112 is in the design.
+> **HECTOR (if a Runestrider is in the party):** And an eight-legged horse! The old sagas had one. Fastest steed in all the worlds.
+> **HECTOR:** It galloped between worlds, they say. Up the great tree and down again. Your Runestrider, at level 46 on the Span of Runes... watch the sky.
+> **HECTOR (if a Caducell is in the party):** A messenger tortoise! Ha! Level 48 on any Span, and it'll race the clouds.
+> **{PLAYER} chooses:**
+> - "Thirty battles? Let's go!" → **HECTOR:** "Mind the railing. And stone 4,112."
+> - "What about stone 4,112?" → **HECTOR:** "Still wobbling. Thirty years. I've grown fond of it, honestly."
+
+**Result:** gets the Span Tally. Sets `PAN_SPAN_TALLY`. Battles won on any Span or the Keystone count from the moment the Tally is given.
+- Gjallamb → Watchram at Lv 16; Watchram → **Prismhorn** at Lv 33 on the Span of Runes; Prismhorn → **Dawnwarden** after winning 30 battles on the Sky Bridge.
+- Eightrot → **Runestrider** after walking 10,000 steps leading; Runestrider → **Yggstride** at Lv 46 on the Span of Runes.
+- Caducell → **Heraldon** at Lv 48 on any Span of the Sky Bridge.
+
+### 17.9 The expansion arc: "A Banner for Every Voice" (optional, 5 parts)
+
+**What's going on.** Oblivia had a second-in-command: **Censor Vell**, a tidy, quiet young man with black bars stitched on his gloves. When Oblivia gave back the Legend Taleshard, Vell did not. He kept a few grunts and one idea.
+
+Vell was born on the Wayfarer Isles. When he was small, his family sailed to Concordia for the spring festival. In the Hall of Many Voices there were six banners, one for each district, and none for his isle. A clerk asked his mother which district they were from. When she said "none," the clerk wrote nothing at all.
+
+Oblivia found Vell lighting candles at the back of the Hall. She told him: "Forget them before they forget you." Now the isles have drifted close, and Vell is sure Concordia will swallow them and forget them again. So he is erasing the route-stones, to cut the isles loose and send them back into the fog, "where they're safe."
+
+The arc can be played after `PAN_SHARD`, at any point after Interlude II or III too. Grunts' and Vell's teams use the same tiers as Oblivia.
+
+### PAN-M10: "The Drifting Isles"
+**Type:** Main (optional expansion arc, part 1 of 5)
+**Where:** Pilgrim Pier and the Cloud Skiff routes   **Trigger:** visit Pilgrim Pier after `PAN_SHARD`   **Needs:** `PAN_SHARD`, `PAN_SKIFF`
+**Reward:** Ichor Ink x5, flag `PAN_ARC_1`
+
+> *(The pier. Junia runs up and down, coiling ropes. Out in the clouds, the Lotus Steps look smaller. Farther.)*
+> **JUNIA:** Backward! Everything's going BACKWARD! The isles are drifting off!
+> **JUNIA:** Someone's rubbing the route-stones blank. Every one. Without the stones, the isles can't find their way to us.
+> **JUNIA:** They just... float off into the fog. Like they did for a hundred years.
+> *(Two Redactor grunts on a grey dinghy scrub a route-stone buoy.)*
+> **GRUNT A:** Rub-a-dub-dub. Censor Vell says these are "unnecessary."
+> **GRUNT B:** Necessary for what though? He didn't say. He never says much. He just looks tidy at you.
+> **GRUNT A:** Uh oh. A Pathfinder. The one who beat the Admin.
+> **BATTLE:** Redactor Grunt A (Tripup Lv 16, Fibfin 16 / Gatehound 27, Shiftsalm 27 / Gatehound 38, Chaosalm 38 / Kerberax 50, Chaosalm 50)
+> **BATTLE:** Redactor Grunt B (Gorgling Lv 17 / Snakelock 28 / Petrisk 39 / Stonestare 51)
+> **GRUNT B (defeated):** Okay, okay! But you can't fix them all. Vell's got crews on every route.
+> *(A grey skiff slides out of the fog. A young man stands at the tiller. Neat grey coat. Black bars on his gloves. He does not raise his voice.)*
+> **VELL:** That's enough, both of you. Come home.
+> **VELL:** You're the Pathfinder. Oblivia's... lesson.
+> **VELL:** Don't fix the stones. Please. Let the isles go.
+> **{PLAYER} chooses:**
+> - "Why would you do this?" → **VELL:** "Because the fog is kinder than a hall that doesn't see you."
+> - "The isles want to be here!" → **VELL:** "They wanted that last time too."
+> **VELL:** Concordia will love them for a season. Then it will forget them. It always does.
+> **VELL:** I'm only doing it first. So it hurts less.
+> *(The skiff slips back into the fog.)*
+> **JUNIA:** ...Huh. He sounded more sad than mean.
+> **JUNIA:** Come on. I'll carve new stones as fast as I can. But we need the High Archon. Onward!
+
+**Result:** sets `PAN_ARC_1`. The Lapis Ziggurat route-stone is now blank (Skiff can't reach it until PAN-M12).
+
+### PAN-M11: "A Banner for Every Voice"
+**Type:** Main (optional expansion arc, part 2 of 5)
+**Where:** Hall of Many Voices, Concordia, and the Wayfarer Isles   **Trigger:** talk to Selene after PAN-M10   **Needs:** `PAN_ARC_1`
+**Reward:** seven **Welcome Tokens** (key items), flag `PAN_ARC_2`
+
+> **SELENE:** Vell. I remember the name. A quiet boy. He stood by the door at every festival. He never came in.
+> **SELENE (if `PAN_OBLIVIA_REDEEMED`):** *(Oblivia, lighting lamps, stops.)* **OBLIVIA:** "He was my best acolyte. I taught him to stand by the door. I'm not proud of that."
+> **SELENE:** Look up, {PLAYER}. Six banners. Six districts. A hundred years of pilgrims walked under them.
+> **SELENE:** Not one banner for the isles. Of course a boy would think we'd forget him. We never wrote him down.
+> **SELENE:** Let it be written... no. Let it be *sewn.* We will hang a banner for every isle.
+> **SELENE:** But I won't design them. That's how this hall got so many rules. Ask the isles what they want on their banners.
+> **SELENE:** Bring me a token from each. Calliope will sew. And mend the route-stones on your way.
+
+*(Visit the six isles and the Spider's Corner. At each, a grunt is rubbing out the route-stone: battle or talk them down, then Junia's new stone snaps into place. Then the keeper gives a Welcome Token. Order doesn't matter. The Lapis Ziggurat's token comes in PAN-M12.)*
+
+| Isle | Keeper | Token | Line |
+|---|---|---|---|
+| The Lotus Steps | Acharya Devika | A lotus of folded cloth | "A lotus grows from mud and stays clean. A good thing for a banner. Swagat hai: you are welcome." |
+| Sweetwater Bend | Mother Yetunde | A string of white cowries | "For the waters that carry everyone home. E kaabo, child." |
+| Thousand-Gate Hill | Mr. Inoue | A tiny red gate carved from wood | "A gate is a door that is always open. Yōkoso." |
+| Hookstone Atoll | Navigator Kaimana | A shell from the star compass | "So the banner always knows the way back. E komo mai." |
+| Birchwood Hollow | Babushka Zoya | A birch-bark star | "Put a little bread and salt by it, too. That's how we welcome a guest. Dobro pozhalovat." |
+| The Condor Terraces | Weaver Killa | A woven band in red, yellow and blue | "...Today is a welcoming day." |
+| Spider's Corner (Concordia) | Auntie Efua | A gold-thread spider web | "We have lived in Concordia forty years and still have no banner. Ha! Now we will. Akwaaba." |
+
+> **GRUNT (Birchwood Hollow, typical):** I'm erasing this because Vell said. ...Why are you looking at me like that? I'll stop. I'll stop!
+> **BATTLE (one per isle, the player may skip by choosing "Ask them to stop" if they have done that isle's side quest):** Redactor Grunt (one tier-level new-family Echo from that isle's own wild list; T4 teams have two)
+> *(With seven tokens, the Pageturner rings.)*
+> **BELIT (call):** Pathfinder? The Ziggurat's pools are churning. The water is grey. And the route-stone here is blank. Hurry, if you can. Slowly. But hurry.
+
+**Result:** gets seven Welcome Tokens. Sets `PAN_ARC_2`. Calliope starts sewing (the banners hang in PAN-M14).
+
+### PAN-M12: "The Saltdeep Stirs"
+**Type:** Main (optional expansion arc, part 3 of 5; dungeon)
+**Where:** The Lapis Ziggurat and the Saltdeep   **Trigger:** sail from Pilgrim Pier after PAN-M11 (Junia carves the Ziggurat's stone on the spot)   **Needs:** `PAN_ARC_2`
+**Reward:** the eighth Welcome Token (a clay tablet stamped "come in"), flag `PAN_ARC_3`
+
+> *(The Ziggurat at night. Its blue bricks look grey. Water seeps from the cracks at the base.)*
+> **BELIT:** Under the Ziggurat are two great pools. One salt. One sweet. They have never mixed.
+> **BELIT:** The oldest Babylonian tale begins with two waters like these. The sweet waters and the salt sea.
+> **BELIT:** The salt sea was a great dragon. The mother of everything, the tale says. First of all.
+> **BELIT:** In the old tale, a young god fought her, and the world was built from what was left.
+> **BELIT:** Here, we tell it differently. Here, she is only sleeping. Under the Ziggurat, the first ocean dreams.
+> **BELIT:** And now... every name Vell rubs off a route-stone runs down into her water. All those blank names.
+> **BELIT:** She is having a bad dream. A dream of being forgotten.
+> **ENNU:** If she wakes up angry, the Ziggurat falls into the clouds. And maybe the isles with it. And I'm late for that too.
+> **{PLAYER} chooses:**
+> - "Then we go down." → **BELIT:** "Take the Clay Tablet of Gates, if you have it. The bull knows the way."
+> - "What can calm her?" → **BELIT:** "Names. Voices. Being remembered. You've been collecting exactly that."
+
+*(Dungeon: the Saltdeep, three levels. Salt-water halls (Tide and Shadow wild Echoes: Ringeel line, Tripup line, Gatecarp line at tier levels) and sweet-water halls (Mellotter line, Lotalotl line). Grey streams of blank names run along the floor. Three grunts. If `PAN_ZIGGURAT_GATES` is set, the second winged-bull statue steps down from its plinth and knocks open a shortcut on level 2.)*
+
+> **GRUNT (level 1):** It's damp. Vell said it would be damp. He's very honest about damp.
+> **BATTLE:** Redactor Grunt (Ringeel Lv 17, Tripup 17 / Tidecoil 28, Gatehound 28 / Brinewyrm 39, Gatehound 39 / Abyssring 52, Kerberax 51)
+> **GRUNT (level 2):** Do you hear her? Breathing? I don't like it. I want to go home and be bored.
+> **BATTLE:** Redactor Grunt (Obsicub Lv 18, Fatecaw 18 / Smokejag 29, Fordcrow 29 / Smokejag 40, Fordcrow 40 / Obsidjag 51, Trimorrow 51)
+> **NARRATOR (if the bull opened the shortcut):** The stone bull bows its head at a cracked wall. *KRRRK.* The wall opens. It looks very pleased.
+> **GRUNT (level 3, at the last door):** Censor Vell's in there. With the big water. He said don't let anyone in.
+> **GRUNT (level 3):** ...He also said "if the Pathfinder comes, maybe let them in." He's confusing.
+> **BATTLE:** Redactor Grunt (Gorgling Lv 18, Fibfin 19 / Snakelock 29, Shiftsalm 30 / Petrisk 40, Chaosalm 41 / Stonestare 52, Ruinfin 52)
+> *(On a stone shelf by the last door sits a small clay tablet. Stamped on it, in old wedge marks: COME IN.)*
+> **BELIT (Pageturner):** That's the Ziggurat's welcome. The oldest one we have. Take it. It belongs on a banner.
+
+**Result:** gets the eighth Welcome Token. Sets `PAN_ARC_3`.
+
+### PAN-M13: "Censor Vell"
+**Type:** Main (optional expansion arc, part 4 of 5)
+**Where:** The Saltdeep, the Meeting of Waters   **Trigger:** go through the last door   **Needs:** `PAN_ARC_3`
+**Reward:** flag `PAN_ARC_4`
+
+> *(A vast cavern. Two pools, side by side: one green and sweet, one deep salt-blue. Between them, a wall of grey mist made of faded words. Vell stands at the edge, holding an eraser. Something enormous moves under the salt water.)*
+> **VELL:** You came down. Of course you did.
+> **VELL:** Do you know what's under there? The first ocean. Older than every story. Mother of all of them.
+> **VELL:** Even she can be forgotten. Listen to her. That's what it sounds like.
+> *(A low, sad rumble shakes the cave.)*
+> **{PLAYER} chooses:**
+> - "You're making her sad, Vell." → **VELL:** "I'm making her quiet. Like the isles. Like me."
+> - "Tell me what happened." → **VELL:** "...Nothing happened. That's the whole story. Nothing, written down."
+> **VELL:** I was six. We sailed in for the spring festival. My mother wore her best scarf.
+> **VELL:** A clerk asked which district we were from. My mother said, "None. We're from the isles."
+> **VELL:** And he wrote nothing. Not a word. He turned to the next family.
+> **VELL:** I stood by the door of that hall for ten years after. Waiting for someone to write us down.
+> **VELL:** Oblivia saw me. She said, "Forget them before they forget you." It made sense. It still makes sense.
+> **VELL:** If the isles drift away now, they lose nothing. If they stay, they'll lose everything, slowly. I can't watch that again.
+> **VELL:** So. You'll battle me. That's what you do. Fine. I'm tidy. I'll be quick.
+> **BATTLE:** Censor Vell
+> - T1: Tripup Lv 17, Snakelock Lv 18, Fibfin Lv 18, Gatehound Lv 20
+> - T2: Gatehound Lv 28, Snakelock Lv 28, Shiftsalm Lv 29, Smokejag Lv 30
+> - T3: Kerberax Lv 40, Petrisk Lv 40, Chaosalm Lv 41, Obsidjag Lv 42
+> - T4: Kerberax Lv 51, Stonestare Lv 51, Ruinfin Lv 52, Obsidjag Lv 52, Witchroost Lv 53
+> **VELL (if you win):** ...That was untidy. You don't battle like someone who follows a list.
+> **VELL (if you lose):** You'll come back. Everyone comes back for the isles. Then they leave.
+> *(The cave shakes hard. The grey mist pours into the salt pool. A great horned head rises from the water, eyes like storms.)*
+> **VELL:** No. No, no. She's waking. I didn't... I only wanted her to sleep.
+> **VELL:** Pathfinder. I don't know how to fix this. I only know how to erase.
+
+**Result:** sets `PAN_ARC_4`. Continues straight into PAN-M14.
+
+### PAN-M14: "Many Voices, One Sky"
+**Type:** Main (optional expansion arc, part 5 of 5)
+**Where:** The Saltdeep; then the Hall of Many Voices, Concordia   **Trigger:** end of PAN-M13   **Needs:** `PAN_ARC_4`
+**Reward:** **Hall Archivist's Robe** (Top), Primordrake (if Inscribed), Ichor Ink x10, flag `PAN_ARC_DONE`
+
+> *(Primordrake rises from the salt pool, huge, its scales churning salt-blue and sweet-green. Blank pages swirl around its horns.)*
+> **NARRATOR:** The first ocean is awake. And it is dreaming that no one remembers it.
+> **{PLAYER} chooses:**
+> - "We remember you!" → **NARRATOR:** Its great eye turns toward you. It is listening. A little.
+> - "Vell, help me." → **VELL:** "...How?" *(You press the eight Welcome Tokens into his hands.)* **VELL:** "These are... welcomes. From everyone."
+> **TUTORIAL:** Special battle: **The Dream of the First Ocean.** Primordrake gains *Churning* each turn (+1 Attack and Focus).
+> **TUTORIAL:** Each Welcome Token gives a new battle command, **Call a Voice.** Using one lowers Churning by 2 and heals your lead Echo a little. Each token works once.
+> **TUTORIAL:** For every Wayfarer side quest you finished (PAN-S21 to PAN-S32), its keeper's voice is twice as strong.
+> **BATTLE:** Primordrake (T1 Lv 25 / T2 35 / T3 45 / T4 55). It can be Inscribed once Churning is 0. Ichor Ink works best.
+> *(Calling a Voice, examples:)*
+> **DEVIKA'S VOICE:** "Swagat hai." *(A lotus of light floats on the water.)*
+> **YETUNDE'S VOICE:** *(humming)* *(The sweet pool glows gold.)*
+> **KAIMANA'S VOICE:** "What do you notice? You are noticed." *(Stars shine on the cave roof.)*
+> **EFUA'S VOICE:** "We do not really mean... ha! We DO mean it. Welcome."
+> **VELL (if the player gives him a token to use, once):** "...You're not forgotten. I'm sorry. I'm sorry."
+> **IF CAUGHT:** **NARRATOR:** The first ocean curls into your Lorebook like a tide going out. Its page is the oldest-looking one you have.
+> **IF IT FAINTS OR FLEES:** **NARRATOR:** It sinks back into the salt pool, calm now. Sleeping. Dreaming of being remembered. *(It returns the next day for another try.)*
+> *(The grey mist is gone. The two pools lie still, side by side, sweet and salt, touching at the edge.)*
+> **VELL:** She's asleep again. Not quiet. Asleep. There's a difference.
+> **VELL:** I thought quiet was safe. It isn't. It's just quiet.
+
+> *(The Hall of Many Voices. The next evening. Every keeper from every isle is here. Junia, Calliope, Belit, Ennu, Kamala, Kunle, Tayo drumming. Selene stands under the old six banners. Calliope holds an armful of new cloth.)*
+> **CALLIOPE:** I sewed for three days. I have pins in places pins shouldn't go. Behold!
+> *(Eight new banners unroll beside the six: a lotus, cowries, a red gate, a star shell, a birch star, a woven band, a spider's web, a clay tablet that says COME IN.)*
+> **SELENE:** Fourteen banners. Let it be written.
+> **SELENE:** No. Let it be *read*. Out loud. By everyone.
+> *(Each keeper reads their isle's name. The route-stones outside glow, all at once, all the way to the fog.)*
+> **SELENE:** Vell. You stood by that door for ten years. I am sorry no one asked you in.
+> **SELENE:** Would you like a job? We need someone to carve route-stones. Someone who knows exactly how they're erased.
+> **VELL:** ...I'd carve them very neatly.
+> **JUNIA:** Onward! I'll teach you the knots. You'll hate them. Everyone hates them at first.
+> **VELL (to {PLAYER}):** You didn't erase me. You could have. Thank you.
+> **SELENE:** And {PLAYER}. The archivists of this Hall wear robes in every banner's color. Officially, you're one now.
+> **SELENE:** It means you may write in the Hall's great book. Write yourself down. Someone should have done it for Vell. Let's do it for you.
+> **TUTORIAL:** Hall Archivist's Robe (Top): in Pantheos, shrine riddles cross out one wrong answer, and each Offering has a 20% chance not to be used up.
+> **SELENE (if `PAN_OBLIVIA_REDEEMED`):** *(Oblivia lights a lamp by the door. Then she hands Vell a taper.)* **OBLIVIA:** "Any order you like." **VELL:** "...The one by the door. Last." **OBLIVIA:** "Of course."
+> **SELENE (if not):** "Somewhere, Oblivia will hear about this. I hope she smiles. She used to, when she was small."
+
+**Result:** gets the Hall Archivist's Robe; Primordrake if Inscribed (it returns daily until caught). Sets `PAN_ARC_DONE`. Eight banners hang in the Hall from now on. Vell works at Pilgrim Pier (`PAN_VELL_REDEEMED`) and battles once a day as a reformed trainer (same team, "for practice").
+

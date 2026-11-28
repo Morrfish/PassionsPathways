@@ -1706,3 +1706,1717 @@ Every NPC below has full dialogue in the quests (19.6 to 19.8), the trainer list
 **Returning NPCs with new jobs:** Gus Panelli (riddle boards, CAP-S28), Baker Benedetta (Hero Day Fund coin, CAP-S29), Robbie Rook and the Nightjar (CAP-S32), Grunt Gary (now runs **Gary's Pizza** on the harbor road, CAP-S42 onward), Mr. Moneybags (Molegrand trainer, 19.10), Inspector Grey (CAP-E18), Curator Opal (CAP-S21), Pemberton (Fuss Counter, CAP-E06).
 
 ---
+
+### 19.6 New side quests
+
+### CAP-S13: "Snip Snip! Grand Opening on Seam Street" (gear tutorial)
+**Type:** Side / Gear
+**Where:** Hemline's Costume Works, Seam Street   **Trigger:** Enter Seam Street   **Needs:** `CAP_M01_DONE`
+**Reward:** **Domino Mask** (Head gear), the **Wardrobe** tab in the Lorebook, 300 coins (choice), flag `CAP_S13_DONE`, `ALIGN` ±5
+
+> **CAPTION:** SEAM STREET! A BRAND-NEW STREET FOR A BRAND-NEW YOU!
+> *(A tall woman with pins in her bun and a tape measure around her neck spins toward {PLAYER}.)*
+> **MADAME HEMLINE:** Stop right there! Arms up! Don't breathe! ...Breathe a little.
+> *(She measures {PLAYER} in three quick snaps.)*
+> **HEMLINE:** Madame Hemline. Costumes, capes, masks, boots. Heroes AND villains. I don't judge. I hem.
+> **HEMLINE:** Today is my grand opening, and it's a disaster, darling. A total unraveling.
+> **HEMLINE:** A Gigglet ran off with my best ribbon. A Webbit got tangled in my thread.
+> **HEMLINE:** And my last bolt of fabric blew away to the bridge. Snip snip! You'll fetch them!
+
+*(Three short tasks, any order:)*
+1. **Ribbon:** a Gigglet with a ribbon tied on its head like a bow. Battle it and fill its Redemption bar. **GIGGLET:** *(giggles, hands over the ribbon, keeps the bow)*
+2. **Thread:** a Webbit wrapped in red thread on a lamppost. Rescue it: press A to unspin it. It can be Inscribed after.
+3. **Fabric:** at Speech Bubble Bridge, the bolt is stuck in a speech bubble that says "WHOOSH." Pop the bubble.
+
+> **HEMLINE:** All three! You have the hands of a tailor and the legs of a mail carrier.
+> **HEMLINE:** Now. Your Lorebook has a new page. The Wardrobe. Six slots, darling.
+> **HEMLINE:** Head. Top. Bottom. Shoes. Accessory. Back. A full suit takes Top and Bottom.
+> **HEMLINE:** Each piece I make has a little trick sewn in. Not magic. Well. A little magic.
+> **HEMLINE:** Here. My first piece of the season. A Domino Mask.
+> **HEMLINE:** Wear it in Capeworth and your Ink lands easier. Confidence, darling. It shows.
+> **HEMLINE:** Now. I need someone to model it in the window for the opening crowd. For free, of course.
+> **{PLAYER} chooses:**
+> - "Sure! Happy to help." → `ALIGN +5`
+>   *(The player poses in the window. A crowd gathers. The shop's bell rings and rings.)*
+>   **HEMLINE:** Look at them! Customers! You've made my opening, darling. Snip snip!
+> - "Models get paid. 300 coins." → `ALIGN -5`, +300 coins
+>   **HEMLINE:** Paid? ...Fine. You drive a hard bargain. Pose like you mean it.
+>   **CAPTION:** OUR HERO POSES. BADLY. BUT FOR MONEY.
+> **HEMLINE:** Come back as you grow. I sell pieces, I dye pieces, and I hear about pieces.
+> **HEMLINE:** Half the gear in this city is out there being earned. I just tell you where.
+
+**Result:** Domino Mask, Wardrobe tab. Madame Hemline's shop opens (see 19.9 for stock and dyes). Sets `CAP_S13_DONE`.
+
+---
+
+### CAP-S14: "Unstoppable" (Bulldozhorn special encounter)
+**Type:** Side / Special encounter
+**Where:** Speech Bubble Bridge   **Trigger:** Cross the bridge after `CAP_M02_DONE`   **Needs:** `CAP_M02_DONE`
+**Reward:** Bulldozhorn encounter, **Newsie Cap** (Head gear, choice), 800 coins (choice), flag `CAP_S14_DONE`, `ALIGN` ±5
+
+> **CAPTION:** SPEECH BUBBLE BRIDGE. A QUIET AFTERNOON.
+> **CAPTION:** IT IS ABOUT TO BE VERY LOUD.
+> *(A deep rumble. The speech bubbles of the bridge read "THOOM... THOOM... THOOM!")*
+> **DASH DAWSON:** Scoop alert! Giant rhino Echo! Bronze helmet! Charging this way!
+> **DASH:** It started running at the harbor an hour ago. It CAN'T stop. Once it starts, it just goes!
+> **DASH:** People are still on the bridge! Help them, I'll get the shot! I mean, I'll help too! After the shot!
+
+*(Three quick rescues before the rhino arrives: a hot-dog vendor's cart, a kid on a scooter, and Wendell Wordwell's booth of lost words. Each is one button press.)*
+> **WENDELL WORDWELL:** My vocabulary! My beautiful, polysyllabic... which is to say, my long words!
+
+> *(Bulldozhorn thunders up the bridge, eyes squeezed shut.)*
+> **CAPTION:** IT CANNOT STOP. IT WILL NOT STOP. IT IS ALSO A LITTLE SCARED.
+> **BATTLE (special):** Bulldozhorn (A Lv 18 / B Lv 34 / C Lv 48). *Redemption bar active. It uses a Charge move every turn.*
+> **CAPTION (after the bar fills):** THE RHINO SLOWS. IT OPENS ONE EYE. IT IS... TIRED. SO TIRED.
+> *(The player may Inscribe it now. If they don't, it trots home to the harbor, calm.)*
+> **DASH:** I got it! The whole thing! "PATHFINDER STOPS THE UNSTOPPABLE!" Front page!
+> *(A man in a shiny suit pops up from behind a lamppost: a reporter from the Capeworth Gazette.)*
+> **GAZETTE REPORTER:** Psst. Kid. You were in that photo. I'll pay 800 coins for the exclusive. Not his paper. Mine.
+> **{PLAYER} chooses:**
+> - "Dash was here first. It's his story." → `ALIGN +5`
+>   **DASH:** Really? You'd... wow. Here. You need a proper reporter's cap if you're gonna be in the news.
+>   *(Gets the **Newsie Cap**.)*
+> - "800 coins? Sold." → `ALIGN -5`, +800 coins
+>   **DASH:** Oh. Right. Business. Sure. ...I'll just put mine on page twelve.
+>   *(The Newsie Cap is later sold by Lil' Pete the newsie in Gutter Alley for 1,500 coins.)*
+
+**Result:** Bulldozhorn special encounter (one per save). Newsie Cap or 800 coins. Sets `CAP_S14_DONE`.
+
+---
+
+### CAP-S15: "The Truth Will Out" (Truth Cord)
+**Type:** Side / Evolution item
+**Where:** Capeworth Courthouse, Seam Street   **Trigger:** Talk to Judge Verity Gavelle   **Needs:** `CAP_SEAL_1`
+**Reward:** **Truth Cord** (Lassonne evolution item), Hero Snack x3, flag `CAP_S15_DONE`, `ALIGN` ±10
+
+> *(A grand old courtroom. A gavel bangs. A woman in black robes and half-moon glasses frowns at an empty pie tin.)*
+> **JUDGE VERITY GAVELLE:** Order in the panel! *(bang)* Oh. It's just you. Hello.
+> **GAVELLE:** We have a case. The Case of the Missing Pie. A cherry pie, for the court's bake sale.
+> **GAVELLE:** Three witnesses. Three stories. None of them match. *(bang)* I hate that.
+> **GAVELLE:** Hanging above my bench is the Truth Cord. A golden rope from the very first courthouse.
+> **GAVELLE:** Tug it, and it hums when someone tells the truth. It's been silent for weeks. Nobody's honest lately.
+> **GAVELLE:** Question the witnesses. Find the truth. The Cord will help.
+
+*(Three witnesses. Each time, the player can tug the Cord. It hums for true lines and stays silent for false ones.)*
+> **WITNESS 1 (Penny, Ink Shop):** I saw a Gigglet near the window! Purple! Giggling! *(The Cord hums. True.)*
+> **WITNESS 2 (Mr. Chatterly):** The Nightjar took it. Three raccoons in a coat. I'd bet my hat. *(Silent.)*
+> **WITNESS 3 (the Gigglet):** *(giggles, shakes its head, points at {PLAYER}'s shoe)* *(The Cord hums.)*
+> *(The player looks down. Cherry filling. Pie crust. On the bottom of their shoe. They stepped in the pie tin when they walked in.)*
+> **CAPTION:** THE PIE WAS NOT STOLEN. THE PIE WAS... STEPPED ON. BY OUR HERO.
+> **CAPTION:** NOBODY ELSE HAS NOTICED. YET.
+> **{PLAYER} chooses:**
+> - "Your Honor... it was me. I stepped on it. Sorry." → `ALIGN +10`
+>   *(The Cord hums so loudly the windows rattle.)*
+>   **GAVELLE:** ...An honest Pathfinder. *(bang)* Case closed. And a mistake, not a crime.
+>   **GAVELLE:** You'll bake the next pie. That's the sentence. I'll help. I make a very fair crust.
+> - "It was the Gigglet. Obviously." → `ALIGN -10`
+>   *(The Cord stays silent. The Gigglet looks at {PLAYER} with huge, sad eyes.)*
+>   **GAVELLE:** Hm. The Cord is quiet. But I have no other evidence. *(bang)* The Gigglet will sweep the steps.
+>   **CAPTION:** THE GIGGLET SWEEPS THE STEPS. IT IS NOT GIGGLING.
+> **GAVELLE:** Either way, the Cord woke up for you. It hasn't done that in years.
+> **GAVELLE:** Take it. It belongs with someone who'll use it. A strong Lassonne could, I hear.
+> **GAVELLE:** Truth isn't a rope you swing at people, Pathfinder. It's one you hold onto.
+> *(If the player blamed the Gigglet, later in the day they can return and choose "I have something to confess." The judge laughs, gives the Hero Snacks, and the Gigglet goes free. No ALIGN change.)*
+
+**Result:** Truth Cord. **Use:** Use on Lassonne → Amazonyx. Sets `CAP_S15_DONE`.
+
+---
+
+### CAP-S16: "Heads or Tails" (Possumlaw split, Scorched Coin)
+**Type:** Side / Evolution (split)
+**Where:** Capeworth Courthouse, then Halftone Harbor   **Trigger:** Talk to Judge Gavelle after CAP-S15 with any Possumlaw-line Echo in the party   **Needs:** `CAP_S15_DONE`, `CAP_SEAL_3`
+**Reward:** **Scorched Coin** (villain choice) or **Clean Silver Coin** keepsake (hero choice), 1,500 coins, flag `CAP_S16_DONE`, `ALIGN` ±10
+
+> **GAVELLE:** Ah. You have a Possumlaw. The little lawyer Echoes. They love my courtroom.
+> **GAVELLE:** They carry a silver coin. One side for each argument. They flip it to think.
+> **GAVELLE:** Today's case is bigger than pie. Baron Brolly. The umbrella gangster from the harbor.
+> **GAVELLE:** His gang has been "borrowing" every umbrella in the city. On rainy days. Rude.
+> **GAVELLE:** Go to the harbor. Bring me proof, and he'll stand trial.
+
+> *(Halftone Harbor, a warehouse full of stolen umbrellas, all open, like a colorful forest.)*
+> **BARON BROLLY:** Well, well. A little Pathfinder and a little lawyer. How quaint. How DRY.
+> **BROLLY:** You'll never prove a thing. My umbrellas are my umbrellas. I bought them. From people. Who weren't looking.
+> **BATTLE:** Baron Brolly (Puffbrella A Lv 18, Cardcraw A Lv 19 / Mobsterpuff B Lv 34, Chargecraw B Lv 34 / Mobsterpuff C Lv 47, Kineticraw C Lv 47, Coinflux C Lv 48)
+> **BROLLY (if you win):** Curses! Damp, soggy curses!
+> *(As Brolly flees, his goon tosses a party popper. It goes FWOOMP! in a puff of black soot. The player's Possumlaw-line Echo is covered on one side. Its silver coin is blackened on one face.)*
+> **CAPTION:** THE LITTLE LAWYER IS FINE. BUT HALF ITS FUR IS SOOTY. AND HALF ITS COIN IS SCORCHED.
+> *(Back in court. Brolly sits at the defense table. His lawyer, a nervous man named Mr. Loophole, stands.)*
+> **MR. LOOPHOLE:** Your Honor, my client proposes a deal. A coin flip. Heads, he goes free. Tails, he confesses.
+> **MR. LOOPHOLE:** And look! The Pathfinder's Echo has a coin! Half clean, half scorched! How fitting!
+> **GAVELLE:** *(bang)* That is not how courts work. But... the choice is the Pathfinder's. They brought the case.
+> *(The Possumlaw-line Echo looks at its coin. Then at {PLAYER}. It's waiting.)*
+> **{PLAYER} chooses:**
+> - "No coin flips. We have evidence. Let's use it." → `ALIGN +10`
+>   *(The player lays out the warehouse photos. Brolly sputters. The Possumlaw-line Echo polishes its coin until both sides shine.)*
+>   **GAVELLE:** Evidence first. Chance never. *(BANG)* Guilty of umbrella borrowing! Return them all!
+>   **GAVELLE:** Keep that coin clean, little one. Justice doesn't gamble.
+>   *(Gets the **Clean Silver Coin** keepsake: a key item with no effect except a nice shine.)*
+> - "Flip it. Let chance decide." → `ALIGN -10`
+>   *(The Echo flips the scorched coin. It spins forever, then lands on its burnt side.)*
+>   **CAPTION:** TAILS. THE SCORCHED SIDE.
+>   **BROLLY:** ...Tails? Oh, rats. I confess. I'm very sorry about the umbrellas.
+>   **GAVELLE:** *(quietly)* The right answer. For the wrong reason. Keep that coin, Pathfinder.
+>   **GAVELLE:** But be careful. A coin can't care about anyone. Only you can.
+>   *(Gets the **Scorched Coin**.)*
+> *(Either way, every umbrella goes back to its owner. Next rainy day, the whole Plaza is full of them.)*
+
+**Result:** 1,500 coins. **Use:** Verdictpos at Lv 40 with Hero alignment → Justicepos. Verdictpos at Lv 40 with Villain alignment **holding the Scorched Coin** → Coinflux. Players who took the hero choice can buy a Scorched Coin later at Robbie Rook's "Confiscated Shelf" for 2,000 coins (see 19.14). Sets `CAP_S16_DONE`.
+
+---
+
+### CAP-S17: "The Lamp in the Hangar" (Willpower Lamp)
+**Type:** Side / Evolution item
+**Where:** Steele Tower helipad and hangar   **Trigger:** Talk to Juno Ray on the helipad   **Needs:** `CAP_SEAL_2` (Light)
+**Reward:** **Willpower Lamp** (Oathfly evolution item), gift **Glimmet**, flag `CAP_S17_DONE`, `ALIGN` ±5
+
+> *(A woman in a worn flight jacket leans on the railing, staring at a dark hangar door. Aviator goggles sit on her head.)*
+> **JUNO RAY:** Roger that, city. Beautiful view. Terrible hangar.
+> **JUNO:** Juno Ray. Test pilot. Retired. Thirty years in the air and never scared once.
+> **JUNO:** Then one night, the whole sky went dark. Instruments, lights, everything. A blackout flight.
+> **JUNO:** I landed fine. But I haven't been in the dark since. Not even that hangar.
+> **JUNO:** My old cockpit lamp is in there. And I think something small is living in it. Something that glows.
+> **JUNO:** Would you... go in? I'll be right here. Being brave. From out here.
+
+> *(The hangar. Pitch black. The player uses Light. Shadows of old planes look like giant monsters.)*
+> **CAPTION:** IT'S JUST A HANGAR. IT'S JUST A HANGAR. (THE CAPTION IS NOT GREAT WITH THE DARK EITHER.)
+*(Three times, a scary shape looms: a propeller that looks like a claw, a parachute that looks like a ghost, a tarp that looks like a giant moth. Each time, press forward. Each time, a tiny violet-blue glow ahead gets brighter.)*
+> *(At the back, an old brass lamp sits on a workbench. A tiny Glimmet is curled up inside it, light flickering weakly.)*
+> **CAPTION:** A LITTLE FIREFLY. ALONE IN THE DARK. ITS LIGHT IS ALMOST OUT.
+> *(When the player picks up the lamp, the Glimmet's light swells and fills the lamp. The whole hangar lights up violet-blue.)*
+> **JUNO (running in):** That's... that's my lamp. And it's never shone like that.
+> **JUNO:** That little bug didn't need more light. It needed somebody to walk toward it.
+> **JUNO:** Pilots call that will. You keep going when you can't see. That's all bravery is.
+> **{PLAYER} chooses:**
+> - "You came in too, Juno. In the dark." → `ALIGN +5`
+>   **JUNO:** ...I did, didn't I? Roger that. Huh. Roger THAT.
+> - "Took you long enough, scaredy-cat." → `ALIGN -5`
+>   **JUNO:** Ha. Fair. Rude. But fair.
+> **JUNO:** The lamp's yours. So's the bug, if it wants. Look at it. It wants.
+> **JUNO:** When it grows up into an Oathfly, give it that lamp. It'll learn to shine on purpose.
+> *(Gets the **Willpower Lamp**. Glimmet joins at A Lv 12 / B Lv 27 / C Lv 40.)*
+
+**Result:** Willpower Lamp, Glimmet. **Use:** Use on Oathfly → Willglow. Sets `CAP_S17_DONE` (unlocks CAP-S18).
+
+---
+
+### CAP-S18: "The Dimmer Switch" (Dread Lamp, Glimmet split)
+**Type:** Side / Evolution (split)
+**Where:** Rooftop Run, at night   **Trigger:** Visit Rooftop Run at night after CAP-S17   **Needs:** `CAP_S17_DONE`
+**Reward:** **Dread Lamp** (villain choice), 1,000 coins (hero choice), flags `CAP_S18_DONE`, `CAP_DIMMER_MET`, `ALIGN` ±10
+
+> *(Every streetlight on the roof clicks off, one by one, as a man in a grey Redactor hoodie walks up. He whispers.)*
+> **AGENT DIMMER:** Shhh. Shhh. Don't be scared. The dark is cozy.
+> **DIMMER:** Agent Dimmer. I work for... a very serious lady. You'll meet her. Later. Shhh.
+> **DIMMER:** I see you have a Willpower Lamp. Cute. Bright. Brave.
+> **DIMMER:** But bravery is hard. Every day you have to choose it again. Exhausting.
+> *(He holds up a lamp of tarnished yellow glass. Inside, a smoky shape like a giant moth stirs.)*
+> **DIMMER:** This is a Dread Lamp. It doesn't shine. It makes OTHER people scared of you.
+> **DIMMER:** No more choosing to be brave. You just make the world afraid. Easy. Cozy.
+> **DIMMER:** Take it. A gift. Shhh. Nobody has to know.
+> **{PLAYER} chooses:**
+> - "No thanks. I'd rather be brave than scary." → `ALIGN +10`
+>   **DIMMER:** Shhh... so loud. So bright. Fine. Then let's see how brave you are.
+>   **BATTLE:** Agent Dimmer (Burlacrow A Lv 15, Glidegrim A Lv 16 / Dreadcrow B Lv 30, Chainglider B Lv 31 / Panicrow C Lv 44, Hellglide C Lv 45, Fearglow C Lv 46)
+>   **DIMMER (if you win):** Ow. Too bright. Turning myself off now. Shhh.
+>   *(He drops the Dread Lamp as he runs. Officer Bree picks it up the next morning and hands it to Robbie Rook's Confiscated Shelf. The streetlights come back on.)*
+>   **BREE (next day, Pageturner):** We found a spooky lamp on the roof! Evidence! It's at Robbie's. Behind glass. Labeled "DO NOT."
+>   *(+1,000 coins reward from Bree.)*
+> - "Free power? Hand it over." → `ALIGN -10`
+>   **DIMMER:** Shhh. Good. Good. Keep it close. It likes Oathflies. And Willglows. Very much.
+>   *(Gets the **Dread Lamp**. The streetlights stay dim on Rooftop Run for the rest of the night.)*
+>   **CAPTION:** OUR HERO HOLDS THE DREAD LAMP. IT FEELS COLD. AND A LITTLE TOO COMFORTABLE.
+> **DIMMER (leaving):** The serious lady will be very interested in you. She hates messy stories.
+> **DIMMER:** Choices make messes. Shhh.
+
+**Result:** **Use:** Willglow at Lv 48 with Hero alignment → Oathbeacon. Willglow at Lv 48 with Villain alignment **holding the Dread Lamp** → Fearglow. Hero-choice players can buy the Dread Lamp at Robbie's Confiscated Shelf (2,500 coins). Sets `CAP_S18_DONE`, `CAP_DIMMER_MET` (sets up the Proof Copy arc).
+
+---
+
+### CAP-S19: "Super Smoothie" (Vigor Serum)
+**Type:** Side / Evolution item
+**Where:** Vim & Vigor Juice Bar, Sparkton   **Trigger:** Talk to Tonia Vim   **Needs:** `CAP_M03_DONE`
+**Reward:** **Vigor Serum** (Shellsoldier evolution item), 1,000 coins (choice), flag `CAP_S19_DONE`, `ALIGN` ±5
+
+> *(A bright juice bar with a giant blender on the roof. A woman in a sweatband bounces behind the counter.)*
+> **TONIA VIM:** Drink up, buttercup! Welcome to Vim and Vigor! Smoothies with SUPER in them!
+> **TONIA:** My big recipe is the Vigor Serum. Don't let the name scare you. It's a smoothie.
+> **TONIA:** A really, really good smoothie. One sip and a little Echo feels like a big one.
+> **TONIA:** But I'm out of three ingredients! Volt Bananas, Harbor Kelp and Holy Rolls Honey.
+
+*(Three fetches:)*
+1. **Volt Bananas:** Bolt-E the robot in Sparkton is guarding a bunch. **BOLT-E:** "BEEP. THESE ARE MY BANANAS. BEEP. I DO NOT EAT BANANAS. BEEP. TAKE THEM."
+2. **Harbor Kelp:** Marisol Reef at the diving dock. **MARISOL:** "Kelp? Sure, minnow. The harbor's full of it. I'll trade you for a fish joke." *(Any joke works. She laughs at all of them.)*
+3. **Holy Rolls Honey:** Benedetta's bakery. **BENEDETTA:** "For Tonia? Of course! Tell her the shield buns send their love."
+
+> **TONIA:** Blend, blend, BLEND! *(VRRRRRRRRRR!)* One Vigor Serum! Glowing and green and grand!
+> *(A skinny little Shellsoldier wearing a too-big helmet peeks in through the door.)*
+> **TONIA:** Oh! That's Pip-Squeak. He comes every day. He wants to help at the Hero Hotline.
+> **TONIA:** But he's so small, they keep telling him to go home and grow.
+> *(Pip-Squeak salutes {PLAYER}. Its helmet slides over its eyes.)*
+> *(A businessman in a tracksuit barges in.)*
+> **GYM CHAIN BOSS (Mr. Bulk):** That smoothie! I'll buy the recipe for my gyms. 1,000 coins. Kid, you found the stuff. You decide.
+> **{PLAYER} chooses:**
+> - "Give the first serum to Pip-Squeak. Tonia keeps her recipe." → `ALIGN +5`
+>   *(Pip-Squeak sips. It doesn't grow at all. It just stands taller. It runs off to the Hotline booth.)*
+>   **TONIA:** Ha! He didn't need muscles. He needed somebody to believe he'd do it. Buttercup!
+>   **TONIA:** Here, I'll make you your own. And more anytime. 1,500 coins a cup.
+> - "Sell the recipe. 1,000 coins is 1,000 coins." → `ALIGN -5`, +1,000 coins
+>   **TONIA:** Oh. Okay. I guess it's... his recipe now. *(She looks at her blender.)*
+>   **TONIA:** Well, he can't stop me making ONE for you. Or more. 1,500 coins a cup.
+>   *(Pip-Squeak leaves without a serum. Hal at the Hotline mentions the next day: "Little tortoise came by. Wanted to help. Too short for the booth. Sad.")*
+
+**Result:** Vigor Serum. **Use:** Use on Shellsoldier → Serumshell. Tonia sells more for 1,500 coins. Sets `CAP_S19_DONE`.
+
+---
+
+### CAP-S20: "The Forge That Never Cools" (Unbreakable Alloy)
+**Type:** Side / Evolution item
+**Where:** The Forge, Volta Labs basement   **Trigger:** Talk to Dr. Ingot Forgeworth   **Needs:** `CAP_SEAL_3`
+**Reward:** **Unbreakable Alloy** (Ragebadger evolution item, used at Volta Labs), flag `CAP_S20_DONE`, `ALIGN` ±5
+
+> *(A hot basement full of glowing metal. A huge, quiet man in a leather apron stares into a cold furnace.)*
+> **DR. INGOT FORGEWORTH:** ...Cold. Two hundred degrees. Pathetic.
+> **FORGEWORTH:** Forgeworth. I make alloys. The strongest in the city. But my forge went out.
+> **FORGEWORTH:** I need it hotter. Three flames. A salamander's flame. A dingo's night ember. And your own fire.
+> **FORGEWORTH:** Then we make Unbreakable Alloy. Hotter.
+> *(A scrappy Clawgrit snarls from a corner, three broken little claws on its paw.)*
+> **FORGEWORTH:** That one keeps breaking its claws on my anvils. Stubborn. Like me.
+
+*(Three flames:)*
+1. **Salamander flame:** any Flareamander-line Echo in the party lights the first burner, or rescue a wild Flareamander stuck in a Sparkton drainpipe.
+2. **Night ember:** at night on the harbor road, a Cinderdingo sits by a trash fire. Fill its Redemption bar. It drops an ember into a jar. *(It can then be Inscribed.)*
+3. **Your own fire:** any Blaze-type Echo in the party uses a Blaze move on the last burner.
+> *(The furnace roars. Forgeworth smiles for the first time.)*
+> **FORGEWORTH:** Three thousand degrees. Hotter. Good.
+*(Minigame: hammer the glowing metal in time with the beat, three rounds. Miss and it cools; try again.)*
+> **FORGEWORTH:** Unbreakable Alloy. It bends for nothing. But the Echo has to bend for it.
+> **FORGEWORTH:** Only use it here, at Volta Labs. Near the forge. It remembers the heat.
+> **FORGEWORTH:** There's a little left over. Enough for one more thing.
+> **{PLAYER} chooses:**
+> - "Make the fire escapes in Gutter Alley stronger." → `ALIGN +5`
+>   **FORGEWORTH:** ...Good choice. The ladders there are rusty. Kids climb them. Hotter. I mean, yes.
+> - "Make me a trophy. A big shiny one." → `ALIGN -5`, gets the **Alloy Trophy** (key item, shows in the Lorebook)
+>   **FORGEWORTH:** A trophy. Of yourself. ...It's very shiny. It's very you.
+> **FORGEWORTH:** Come back for more alloy. 3,000 coins. And bring heat.
+
+**Result:** Unbreakable Alloy. **Use:** Use on Ragebadger **at Volta Labs** → Adamaul. Forgeworth sells more for 3,000 coins. Sets `CAP_S20_DONE`.
+
+---
+
+### CAP-S21: "A Crown for a Small King" (Royal Herb, Pangolord)
+**Type:** Side / Evolution item / Special encounter
+**Where:** The Glint Museum, Halftone Harbor, then the Academy Greenhouse, Mayhem Isle   **Trigger:** Enter the Glint Museum after `CAP_M04_DONE`   **Needs:** `CAP_M04_DONE`
+**Reward:** Pangolord encounter, **Royal Herb** (Kinglet evolution item, used at the Glint Museum), 2,000 coins (choice), flag `CAP_S21_DONE`, `ALIGN` ±5
+
+> *(A new exhibit: "CROWNS OF CAPEWORTH." Gold circlets, a tin crown from a school play, a crown made of macaroni. One glass case rattles.)*
+> **CURATOR OPAL GLINT:** Oh! Oh dear. Something is in the Crown of the First Mayor's case. Something round.
+> *(Inside, a little Pangolord is curled into a tight ball, wearing the tiny crown on its tail.)*
+> **OPAL:** A Pangolord! The little metal-scaled princes. It must have crawled in for the shiny.
+> **OPAL:** It's stuck, poor thing. Curled up so tight its scales locked.
+*(Rescue event: gently tap the case three times in rhythm, *tink, tink-tink*. The Pangolord uncurls, blinks, and bows. It can be Inscribed.)*
+> **OPAL:** It bowed! How regal. You know, there's an old story about these Echoes.
+> **OPAL:** When a Pangolord grows up and becomes a Kinglet, it's not a king yet. Not really.
+> **OPAL:** It needs a Royal Herb, eaten here, before a crown. Then its spirit wakes up. The ancestors, they say.
+> **OPAL:** The only gardener who grows Royal Herb is Oolong. At the Academy greenhouse.
+
+> *(Mayhem Isle. A greenhouse full of tea plants. A calm old man in a leaf-green apron pours tea.)*
+> **GARDENER OOLONG:** Ah. A visitor. Sit. Tea first. Herbs later. Everything later, really.
+> **OOLONG:** I was "The Leaf," once. I tried to cover the city in vines. Very fast. Very rude.
+> **OOLONG:** The Queen taught me something better. Things that matter grow slowly.
+> **OOLONG:** A Royal Herb takes three days. Water, sun and a kind word. One each day.
+*(Three in-game days, one task each day:)*
+1. **Day 1, Water:** fill a can at the spring by Phoenix Point. **EMBER OKAFOR:** "The gulls guard that spring. They'll judge you. Ignore them."
+2. **Day 2, Sun:** carry the pot to the Manor roof at noon. **QUEEN MAYHEM:** "Darling, you're gardening on my roof. How deliciously wholesome."
+3. **Day 3, A kind word:** say something kind to the sprout. Any of the three choices works. The sprout wiggles.
+> **OOLONG:** It's ready. The Royal Herb. Smell that? Like a thunderstorm in a teacup.
+> *(Mr. Moneybags bursts into the greenhouse, top hat first.)*
+> **MR. MONEYBAGS:** I say! The ONLY Royal Herb in Capeworth? I must own it. 2,000 coins! I'll keep it in a box!
+> **{PLAYER} chooses:**
+> - "It's for a Kinglet. It's not for a box." → `ALIGN +5`
+>   **MR. MONEYBAGS:** Hmph! Everything has a price! ...Except this, apparently. And that cat.
+> - "2,000 coins? Deal." → `ALIGN -5`, +2,000 coins
+>   **OOLONG:** ...Hm. Then we grow another. Three more days. Patience is the lesson, you see.
+>   *(The player repeats the three days for a second herb.)*
+> **OOLONG:** Take it to the Glint. Feed it to a Kinglet in front of the crowns. Then watch.
+> **OOLONG:** And come back if you need more. I always have a pot going. 3,000 coins, or three days.
+
+**Result:** Pangolord, Royal Herb. **Use:** Use on Kinglet **at the Glint Museum** → Herbking. Oolong sells more for 3,000 coins (or grows one free in three days). Sets `CAP_S21_DONE`.
+
+---
+
+### CAP-S22: "The Word on the Bridge" (Thunder Word)
+**Type:** Side / Evolution item
+**Where:** Speech Bubble Bridge, then all over the city   **Trigger:** Talk to Wendell Wordwell at the Lost Words booth   **Needs:** `CAP_S14_DONE`
+**Reward:** **Thunder Word** (Kidbolt evolution item), 500 coins, flag `CAP_S22_DONE`, `ALIGN` ±5
+
+> *(A little wooden booth on the bridge, full of glass jars. Each jar holds a glowing word.)*
+> **WENDELL WORDWELL:** Salutations! Which is to say, hello! Thank you for saving my booth from that rhino.
+> **WENDELL:** This bridge is made of speech bubbles. Sometimes a word falls out. I catch them.
+> **WENDELL:** "Gadzooks." "Kerfuffle." "Whippersnapper." Lost words, all. I keep them safe.
+> **WENDELL:** But my most precious jar broke in the stampede. The Thunder Word.
+> **WENDELL:** A word so strong, a small kid who says it with a brave heart can stand as tall as a hero.
+> **WENDELL:** Its five letters scattered across the city like sparks. Which is to say, they're everywhere.
+
+*(Five letter-sparks to find. Each one is a crackling glyph that shows in the Lorebook only as a lightning bolt. The word itself is never written down.)*
+1. **Speech Bubble Bridge:** inside a bubble that says "ZZZAP."
+2. **Gutter Alley:** in Chef Kwan's noodle pot. **CHEF KWAN:** "My noodles are electric today! Very spicy! Not my fault!"
+3. **Rooftop Run:** on top of a water tower. It only shows during a thunderstorm (use the Forecast Remote, CAP-E08, or wait for a storm).
+4. **Sparkton:** stuck to the side of the Weather Dome. **DR. NIMBUS:** "Ninety percent chance that's a letter. Ten percent chance it's a very small storm."
+5. **Splash Page Plaza:** in the hand of the Captain Valor statue. **CAPTAIN VALOR (passing by):** "Ha! My statue's holding a spark. Stand tall, statue!"
+> *(Back at the booth, the five sparks fly together into a new jar. It rumbles.)*
+> **WENDELL:** Oh, it's whole! Listen to it hum. Like distant thunder in a teapot.
+> **WENDELL:** Now. A word this strong goes to someone who'll use it rightly. Let me see your heart.
+> *(A small kid on the bridge is crying. His kite is stuck on the top of a lamppost. A Kidbolt bleats at it.)*
+> **{PLAYER} chooses:**
+> - "Get the kid's kite down first." → `ALIGN +5`
+>   *(Climb the lamppost. The kid cheers. The Kidbolt bounces in circles.)*
+>   **WENDELL:** You didn't even ask what was in it for you. Which is to say: you're ready.
+> - "Not my kite. Can I have the word now?" → `ALIGN -5`
+>   **WENDELL:** ...Hmm. The word works for anyone. But it works best for the kind. Remember that.
+>   *(The kid's mom gets the kite down. She glares a little.)*
+> **WENDELL:** The Thunder Word. Whisper it to a Kidbolt and stand back. Way back. Thunder is loud.
+> **WENDELL:** And a little secret. The word doesn't make the hero. It just lets the hero out.
+
+**Result:** Thunder Word. **Use:** Use on Kidbolt → Wordgoat. Wendell sells more Thunder Words for 2,500 coins ("I have a few spares. Lightning strikes twice. Often.") Sets `CAP_S22_DONE`.
+
+---
+
+### CAP-S23: "The Eye That Opens" (Mystic Eye Amulet, Spell Scroll)
+**Type:** Side / Evolution item
+**Where:** Curio Corner, Gutter Alley   **Trigger:** Talk to Madame Orla Vey at night   **Needs:** `CAP_SEAL_2`
+**Reward:** **Mystic Eye Amulet** (Cloaklemur evolution item), **Spell Scroll** (Dialchin form item), gift **Lemyst**, flag `CAP_S23_DONE`, `ALIGN` ±5
+
+> *(A tiny shop full of crystal balls, dusty books and a cat that is definitely a statue. Probably.)*
+> **MADAME ORLA VEY:** Ahh. The cards foresee... a visitor. *(She flips a card. It says "Two Egg Rolls, Large Soup.")*
+> **ORLA:** Ignore that. The cards are a takeout menu. The mystery is in the reading.
+> **ORLA:** I was once the best stage magician in Capeworth. Hands like lightning. Very proud.
+> **ORLA:** Then I hurt my wrists. No more fast tricks. I was so angry I closed the theater.
+> **ORLA:** It took me years to learn the slow kind of magic. The kind where you admit you don't know.
+> *(A little Lemyst with bandaged paws peeks out from behind a crystal ball.)*
+> **ORLA:** That one came in from the rain with sore paws. It's like me. Very clever. Very stubborn.
+> **ORLA:** In the back is my mirror room. My Mystic Eye Amulet is in there, in three pieces.
+> **ORLA:** Mirrors lie, child. Find the three real shards.
+
+*(Puzzle: the Mirror Room. Twelve reflections of {PLAYER}. Only three shards cast a real shadow. Walk to them using the shadows as clues. Wrong mirrors show a silly face and send you back.)*
+> **CAPTION:** THE CAPTION SEES TWELVE OF OUR HERO. THE CAPTION IS OVERWHELMED. THEY'RE ALL WAVING.
+> *(The three shards fly together into an amber eye pendant. It is closed.)*
+> **ORLA:** The Amulet. Shut tight. It opens only for someone honest about what they don't know.
+> **ORLA:** So. Tell me. Do you know everything?
+> **{PLAYER} chooses:**
+> - "No. Not even close. That's okay." → `ALIGN +5`
+>   *(The amber eye opens and glows.)*
+>   **ORLA:** There it is. The first spell every sorcerer learns. "I don't know yet."
+> - "Pretty much, yeah." → `ALIGN -5`
+>   *(The eye stays shut. Orla smiles anyway.)*
+>   **ORLA:** Ha! It'll open when you're ready. Come back on any night and try again.
+>   *(Next night, talking to Orla gives the same choice again. "No" opens it with no ALIGN change.)*
+> **ORLA:** Give the opened Amulet to a Cloaklemur. The cloak will listen to it.
+> **ORLA:** And the little one with the bandages? Take it. It needs a teacher who's still learning.
+> **ORLA:** Oh, and this. A Spell Scroll. I found it in the mirrors. Dialchin Echoes adore them.
+> *(Gets the **Spell Scroll**. Lemyst joins at A Lv 12 / B Lv 27 / C Lv 40.)*
+> **ORLA:** One more thing. A Lemyst grows wisest under a full moon, at Phoenix Point, when it's very old.
+> **ORLA:** Level fifty-six, they say. The cards say. The menu says. Same thing.
+
+**Result:** Mystic Eye Amulet, Spell Scroll, Lemyst. **Use:** Use the Amulet on Cloaklemur → Arcanemur. Use the Spell Scroll on Dialchin → Spellchin. Orla sells more Amulets (3,000) and Spell Scrolls (2,000). Sets `CAP_S23_DONE`.
+
+---
+
+### CAP-S24: "Undertow" (Trident Shard, Harbor Diving Boots)
+**Type:** Side / Evolution item / Gear
+**Where:** Halftone Harbor diving dock, then Undertow Grotto   **Trigger:** Talk to Marisol Reef   **Needs:** `CAP_SEAL_4` (Surf)
+**Reward:** **Harbor Diving Boots** (Shoes gear), **Trident Shard** (Reefmonarch evolution item), 2,000 coins (choice), flag `CAP_S24_DONE`, `ALIGN` ±10
+
+> *(A dock with a striped diving bell and a woman in a wetsuit wringing out her hair.)*
+> **MARISOL REEF:** Ahoy, minnow! Marisol. Diver. Fish whisperer. Bad at whispering.
+> **MARISOL:** Something's wrong under the piers. The sea Echoes are scattered. The Finlings won't come home.
+> **MARISOL:** There's an old coral throne down in the Undertow Grotto. A golden trident used to sit on it.
+> **MARISOL:** Last storm, it broke in three. Without it, the little seahorses have nobody to follow.
+> **MARISOL:** You'll need to dive. Here. My spare boots. They're weighted. You'll sink like a happy rock.
+> *(Gets the **Harbor Diving Boots**. With them on, bubbling spots in the water can be dived into.)*
+
+> *(Undertow Grotto. Blue light. Kelp sways. Schools of fish part around {PLAYER}.)*
+> **CAPTION:** UNDERTOW GROTTO. BENEATH THE CITY, THE SEA KEEPS ITS OWN STORIES.
+*(Three dive spots, one trident piece each:)*
+1. **The Sunken Ferry:** inside the old ferry's wheelhouse, guarded by a sleepy Rubbledillo.
+2. **Coral Hall:** a Finling school swims in a circle around the prong. Swim with them, not against them (follow the circle) and they let you take it.
+3. **The Deep Shelf:** a Mobsterpuff and its goons are using the last piece as a fork.
+> **MOBSTERPUFF:** *(SQUAWK!)* *(It points its umbrella menacingly.)*
+> **BATTLE (wild):** Mobsterpuff (A Lv 20 / B Lv 35 / C Lv 48). *Redemption bar active.*
+> *(After the battle, the player holds the three pieces. They click into a whole golden trident.)*
+> *(At the coral throne, dozens of Finlings and Tridentides wait.)*
+> **CAPTION:** A GOLDEN TRIDENT. IT WOULD LOOK VERY GOOD ON A SHELF. OR IN A MUSEUM. OR IN A SHOP WINDOW.
+> **{PLAYER} chooses:**
+> - "Put it back on the throne." → `ALIGN +10`
+>   *(The trident glows. Every seahorse in the Grotto bows. The water turns warm and gold.)*
+>   **MARISOL (back at the dock):** You put it back? Minnow, you're a real one.
+> - "Take it. Sell it to the Glint." → `ALIGN -10`, +2,000 coins
+>   *(The seahorses scatter. Curator Opal pays, but frowns.)*
+>   **OPAL:** I'll display it, of course. With a little sign saying where it came from. I'm sure they miss it.
+>   *(Two days later, the trident is back on the throne. A sign at the Glint reads: "RETURNED TO OWNERS. — O.G.")*
+> *(Either way, one small chip fell off when the trident clicked together. Marisol polishes it into a gleaming triangle.)*
+> **MARISOL:** A chip off the old trident. Ha! Get it? It's a Trident Shard now.
+> **MARISOL:** Give it to a Reefmonarch. It'll grow into a real deep-sea ruler.
+> **MARISOL:** More chips wash up after storms. Come see me. I'll sell 'em to you at minnow prices. 2,500.
+
+**Result:** Harbor Diving Boots, Trident Shard. **Use:** Use on Reefmonarch → Abyssovereign. Also: Tridentide levels up **at Halftone Harbor** (the docks, the Glint or Undertow Grotto all count) → Reefmonarch. Marisol sells more Trident Shards (2,500). Sets `CAP_S24_DONE`.
+
+---
+
+### CAP-S25: "Brain Freeze" (Coolant Core)
+**Type:** Side / Evolution item
+**Where:** Mr. Scoops's ice-cream truck, Halftone Harbor, then the Freezer Docks   **Trigger:** Talk to Mr. Scoops Kowalski   **Needs:** `CAP_SEAL_3`
+**Reward:** **Coolant Core** (Cryoseal evolution item), Ice Pop x5 (healing), flag `CAP_S25_DONE`, `ALIGN` ±5
+
+> *(A pastel ice-cream truck with a sad, drooping cone on top. A man in a paper hat sighs.)*
+> **MR. SCOOPS KOWALSKI:** Well, that's a sprinkle of trouble. A whole sundae of trouble.
+> **SCOOPS:** My freezer's dead. The coolant core got pinched. My Rocky Harbor flavor is now Rocky Soup.
+> **SCOOPS:** I think it went into the old Freezer Docks. Somebody's taking every coolant core in town.
+> **SCOOPS:** And it's getting colder down there every day. Brrr. Brain freeze, the whole block.
+
+> *(The Freezer Docks. Frost on every wall. Chillpups slide across the floor. In the center, a lab full of humming coolant cores.)*
+> *(A woman in a frosted visor and a chunky refrigerated coat stands very still.)*
+> **DR. GELIDA RIME:** Leave. Please. I need it cold. I need it all to stay exactly as it is.
+> **RIME:** My lab partner and I worked here for ten years. Then she moved across the sea.
+> **RIME:** If it stays frozen, it's still that last good day. Nothing changes. Nothing leaves.
+> **RIME:** If you want a core back, you'll have to take it. And I don't let things go easily.
+> **BATTLE:** Dr. Gelida Rime (Chillpup A Lv 18, Frostbill A Lv 18, Cryoseal A Lv 20 / Cryoseal B Lv 33, Slidequin B Lv 34, Cryoseal B Lv 35 / Glaciarch C Lv 47, Glacierking C Lv 47, Coldwolf C Lv 48)
+> **RIME (if you win):** ...The cores are warming. Things are changing. I hate that.
+> **RIME:** Take them. Take them all. I don't care anymore.
+> **{PLAYER} chooses:**
+> - "Only Mr. Scoops's core. And... want to get ice cream?" → `ALIGN +5`
+>   **RIME:** ...Ice cream. In a freezer. With a stranger. *(a tiny laugh)* ...Fine. Vanilla.
+>   *(At the truck, Rime and Scoops talk about coolant for an hour. She starts helping him fix trucks.)*
+>   **SCOOPS:** She's a genius! My truck's never been colder! Here, kid, have some pops. And a spare core.
+> - "All of them. Coolant cores sell for a lot." → `ALIGN -5`, +1,500 coins
+>   **RIME:** ...Of course. Everyone takes something. *(She turns away.)*
+>   **SCOOPS:** You got my core! And... all the others? Whoa. Okay. I'll take one. You do you, kid.
+> **SCOOPS:** Here's a spare core for your trouble. Give it to a Cryoseal. It'll chill out. In a big way.
+
+**Result:** Coolant Core, Ice Pop x5. **Use:** Use on Cryoseal → Glaciarch. Also: Chillpup at Lv 24 **during snow** → Cryoseal (the Freezer Docks count as snow; so does the Weather Dome Snow Room). Mr. Scoops sells more cores for 2,500 ("Hero prices. Rocky Harbor prices."). If the hero choice was made, Dr. Rime appears in the Freezer Docks afterward as a rematch trainer at the player's tier +2. Sets `CAP_S25_DONE`.
+
+---
+
+### CAP-S26: "Making Amends" (Hoverbike, Penance Chain, Ember-Stripe Helmet)
+**Type:** Side / Evolution item / Gear
+**Where:** Revva's Hoverbike Rental, Halftone Harbor road, then all over the city   **Trigger:** Talk to Grandma Revva Dunmore   **Needs:** `CAP_SEAL_2`
+**Reward:** **Hoverbike** (rideable), **Penance Chain** (Chaindingo evolution item), **Ember-Stripe Helmet** (Head gear), flag `CAP_S26_DONE`, `ALIGN` ±5
+
+> *(A garage of hovering motorbikes. A tiny old woman in a leather jacket polishes one with her sleeve.)*
+> **GRANDMA REVVA DUNMORE:** Vroom. You're the Pathfinder. Vroom means "hello." Also "okay." Also "move."
+> **REVVA:** Revva Dunmore. Stunt rider. Forty years of jumps, loops and one ill-advised ramp.
+> **REVVA:** I broke a lot of things back then. Fences. Fruit stands. One very nice gazebo.
+> **REVVA:** Never once said sorry. Too fast to stop. Now I'm slow enough to think about it.
+> *(A Cinderdingo pup sits at her feet, smoke curling from its ears. It looks guilty.)*
+> **REVVA:** This one's like me. Knocked over every trash can on the harbor road. Doesn't mean it.
+> **REVVA:** So we're doing an Amends Run. Five stops. Five sorries. You drive, I'll talk.
+> **REVVA:** Here's a helmet. Safety first. Then speed. Then more safety.
+> *(Gets the **Ember-Stripe Helmet**. Revva unlocks the **Hoverbike** for the player.)*
+> **REVVA:** Every sorry, I add a link to this. My Penance Chain. Each link is a promise to do better.
+
+*(The Amends Run: ride the Hoverbike to five stops. Each stop is a short scene. After each, a link is added to the chain.)*
+1. **Fruit stand, Splash Page Plaza:** **FRUIT SELLER:** "Revva Dunmore! You flipped my apples in '84! ...Sorry accepted. Want a pear?"
+2. **The gazebo, Mayhem Isle:** **QUEEN MAYHEM:** "You broke my gazebo! I was going to break it myself! For drama! ...Fine. Forgiven."
+3. **Gutter Alley fence:** the fence is long gone. Revva paints a little "SORRY" on the new one, with the owner's okay.
+4. **Rooftop Run:** a billboard she once jumped through. **ZURI ZANE:** "That hole's still there! We use it as a shortcut! Thank you!"
+5. **Big Lou's crane, Halftone Harbor:** **BIG LOU:** "You knocked my lunch into the sea. Twice. No. I don't accept."
+> **REVVA:** ...Well. Vroom. Can't win 'em all.
+> **{PLAYER} chooses:**
+> - "Saying sorry was still right, even if he says no." → `ALIGN +5`
+>   **REVVA:** Hm. Yeah. A sorry isn't a coupon. You don't get something back. You just give it.
+>   **BIG LOU (calling after them):** ...Hey. Wait. Okay. Fine. Bring me a sandwich sometime. Then we're even.
+> - "Forget him. Let's go do a jump." → `ALIGN -5`
+>   **REVVA:** Ha! Old habits. ...No. Not today, kid. Not today.
+> **REVVA:** Five links. A whole chain. Here. Give it to the little dingo when it's grown.
+> **REVVA:** Have it ride with the chain on. A thousand steps on the bike. Every step's a promise kept.
+> **REVVA:** And when it's a big blue-flame thing? Don't be scared of it. Flames that say sorry burn warm.
+> *(Gets the **Penance Chain**. Revva lets the player keep the Hoverbike. Riding steps now show in the Lorebook.)*
+
+**Result:** Hoverbike, Penance Chain, Ember-Stripe Helmet. **Use:** Chaindingo levels up **holding the Penance Chain after riding 1,000 steps on the Hoverbike** (Revva's Odometer counts) → Penancer. Also: Cinderdingo at Lv 24 at night → Chaindingo. The Penance Chain isn't used up. Sets `CAP_S26_DONE`.
+
+---
+
+### CAP-S27: "Bloom and Doom" (Toxic Bloom, Vinewraith)
+**Type:** Side / Evolution item / Special encounter
+**Where:** Bramblemire Bayou   **Trigger:** Enter the Bayou for the first time   **Needs:** `CAP_M04_DONE`
+**Reward:** **Toxic Bloom** (Thornlizard and Bogroot evolution item), Vinewraith encounter, 1,500 coins (choice), flag `CAP_S27_DONE`, `ALIGN` ±5
+
+> **CAPTION:** BRAMBLEMIRE BAYOU. BEHIND THE BOARDWALK, WHERE THE CITY LETS THE SWAMP KEEP SOME SECRETS.
+> *(A stilt house above green water. A woman in a muddy lab coat is talking to a fern.)*
+> **PROFESSOR WILHELMINA SPRIG:** Yes, yes, I know. You're thirsty. Hello, human. I'm talking to the fern first.
+> **SPRIG:** Professor Sprig. Botany. The Toxic Bloom is my life's work. Don't worry. It's not THAT toxic.
+> **SPRIG:** One sniff and you sneeze for an hour. Echoes that love plants go wild for it.
+> **SPRIG:** But a gang of Vinegeckos has taken over my Bloom patch. They're very possessive. And thorny.
+> **BATTLE (wild):** Thornlizard (A Lv 19 / B Lv 34 / C Lv 47). *Redemption bar active.* Then a wild Vinegecko (same tier, -2 levels).
+> **CAPTION:** THE GECKOS RETREAT. THE PATCH IS FREE. IT IS VERY PINK. THE CAPTION IS SNEEZING.
+> **SPRIG:** Oh, well done. Pick one. Just one, mind. The swamp needs the rest for its bees.
+> *(A man in a fancy suit squelches up: Monsieur Parfum, a perfume maker.)*
+> **MONSIEUR PARFUM:** Mon dieu! The Toxic Bloom! Pick them ALL. I'll make a perfume. "Eau de Sneeze." 1,500 coins!
+> **{PLAYER} chooses:**
+> - "Just one. The bees need the rest." → `ALIGN +5`
+>   **SPRIG:** Thank you. The fern thanks you too. It's shy. It won't say so.
+> - "All of them, for 1,500 coins." → `ALIGN -5`, +1,500 coins
+>   **SPRIG:** ...Oh. Well. They grow back. Slowly. *(She pats the empty soil.)* Sorry, little patch.
+> **SPRIG:** Hold the Bloom on a Thornlizard and let it level. Or a Bogroot who loves you dearly.
+> **SPRIG:** I'll have more next week. 2,000 coins. Or free if you water the patch for me.
+
+> *(On the way out, an old woman on a rocking chair waves from her porch.)*
+> **MAMA LUCINE:** Now, child. Come sit a minute. You've been in my swamp. You should hear its story.
+> **MAMA LUCINE:** There's a guardian out here. A big cat in a mask, deep in the trees.
+> **MAMA LUCINE:** My grandmama saw it. My mama saw it. I saw it, when I was little like you.
+> **MAMA LUCINE:** Folks say it never dies. It doesn't. Not exactly. When it gets old, its child puts on the mask.
+> **MAMA LUCINE:** Same mask. Same job. Different heart inside. That's how a legend stays young.
+> **MAMA LUCINE:** It only shows itself to folks who've been kind to the swamp. Go see the Old Guardian's Tree. At night.
+*(If the player chose "Just one," the Old Guardian's Tree shows the encounter right away. If they picked them all, they must first water Sprig's patch once (it regrows in two in-game days).)*
+> *(The Old Guardian's Tree, at night. Fireflies. A clouded leopard in an indigo bodysuit and black mask drops silently from a branch.)*
+> **CAPTION:** THE GUARDIAN OF THE BAYOU. OLD AS THE TREES. YOUNG AS THIS MORNING.
+> **BATTLE (special):** Vinewraith (A Lv 20 / B Lv 36 / C Lv 50). It is a Hero Echo, so after one round it stops, bows, and lets the Rescue zone appear.
+> *(It can be Inscribed once per save. If the player doesn't, it returns to the tree and can be found again any night.)*
+
+**Result:** Toxic Bloom, Vinewraith (special, one per save). **Use:** Thornlizard levels up **holding the Toxic Bloom** → Florakine. Bogroot levels up **holding the Toxic Bloom with max Bond** → Mireguard. Sprig restocks Blooms weekly (2,000 coins, or free after watering). Sets `CAP_S27_DONE`.
+
+---
+
+### CAP-S28: "The Riddle Boards of Back Issues" (Puzzlerot, Two-Sided Cape)
+**Type:** Side / Evolution (riddles) / Gear
+**Where:** Back Issues, Splash Page Plaza, then five boards around the city   **Trigger:** Talk to Gus Panelli after `CAP_SEAL_2`   **Needs:** `CAP_SEAL_2`
+**Reward:** gift **Puzzlerot**, **Two-Sided Cape** (Back gear), 1,000 coins, flag `CAP_S28_DONE`, `ALIGN` ±5
+
+> **GUS PANELLI:** Kid! C'mere. I got a new thing. Riddle boards. Five of 'em, all over town.
+> **GUS:** A puzzle-crazy parrot Echo's been leaving riddles on my shop window every night. I love it.
+> **GUS:** I put up five boards for it. Solve all five and that little parrot'll respect you forever.
+> **GUS:** Puzzlerots, they're called. They grow up when their trainer's solved every board. Brains, kid. Brains.
+> **GUS:** Here's the first one. Right on my counter.
+
+**The five boards** (three wrong answers each; a wrong answer just says "TRY AGAIN!" in a puzzle-piece speech bubble):
+1. **Back Issues counter:** "I have pages but I'm not a book of words. Panels but I'm not a house. Heroes but I'm not a city." → **A comic.** *(Wrong: "A newspaper," "A window," "Captain Valor.")*
+   > **GUS:** Ha! Got it! And look who flew in to watch. *(A Puzzlerot lands on the cash register.)* It's yours, if it'll have you.
+   > *(Gift Puzzlerot at A Lv 12 / B Lv 27 / C Lv 40.)*
+2. **Gutter Alley, next to the Mischief Board:** "I follow every hero and never help. In the morning I'm tall. At noon I'm almost gone." → **A shadow.**
+3. **Sparkton, outside Volta Labs:** "I'm in every fight, but nobody touches me. I'm only a word, but I hit hard." → **A sound effect.** *(Wrong: "A punch," "A referee," "Dr. Volta.")*
+4. **Halftone Harbor, the ferry office:** "The more you share me, the bigger I grow. Keep me to yourself and I get small." → **A laugh.**
+5. **Mayhem Isle, the Manor steps:** "When the city calls, I climb the sky. When the city sleeps, I close my eye." → **The Valor Signal.**
+> *(At the fifth board, a lanky man in a bowler hat and purple waistcoat is waiting.)*
+> **PERCIVAL PUZZLEWIT:** Ah-ha! The riddle-solver! I am Percival Puzzlewit. I write the hard ones.
+> **PERCIVAL:** I'll make you a deal. I have every answer, on this card. Take it. Skip the thinking.
+> **{PLAYER} chooses:**
+> - "No thanks. I'd rather solve it myself." → `ALIGN +5`
+>   **PERCIVAL:** Ugh! Honest AND clever! My least favorite combination! Battle me, then!
+> - "Give me the card." → `ALIGN -5`
+>   **PERCIVAL:** Ha-HA! Here. *(The card says "ANSWER: THINK HARDER.")* A riddle about riddles! Now, battle!
+> **BATTLE:** Percival Puzzlewit (Puzzlerot A Lv 18, Ferretch A Lv 18, Possumlaw A Lv 19 / Enigmaw B Lv 34, Elastoret B Lv 34, Verdictpos B Lv 35 / Enigmaw C Lv 47, Pliamind C Lv 47, Coinflux C Lv 48, Molegrand C Lv 47 Powermole)
+> **PERCIVAL (if you win):** Defeated! Which is the answer to my favorite riddle: "What am I right now?"
+> *(Then the player solves board 5.)*
+> **GUS (back at the shop):** All five! Kid, your Puzzlerot's gonna grow a whole new hat.
+> **GUS:** And here. I've been saving this. It's a cape. Gold on one side. Green-black on the other.
+> **GUS:** Like Aegisor and Malefax. Two stories, one piece of cloth. You flip it to match your mood.
+> **GUS:** I got it in '79 from a guy who said he was "both, depending on the day." Never knew his name.
+
+**Result:** Puzzlerot, Two-Sided Cape, 1,000 coins. **Use:** Puzzlerot **levels up after all five boards are solved** → Enigmaw. Sets `CAP_S28_DONE`, `CAP_RIDDLES_5`.
+
+---
+
+### CAP-S29: "The Hero Day Fund Drive" (Hero Day Fund coin)
+**Type:** Side / Evolution item
+**Where:** Holy Rolls Bakery, Splash Page Plaza, then all five districts   **Trigger:** Talk to Baker Benedetta after `CAP_M04_DONE`   **Needs:** `CAP_M02_DONE`, `CAP_M04_DONE`
+**Reward:** **Hero Day Fund coin** (Molegrand evolution item, held), Shield Bun x5 (healing), flag `CAP_S29_DONE`, `ALIGN` ±5
+
+**If the player returned the fund in CAP-M02:**
+> **BENEDETTA:** My favorite Pathfinder! The parade was a dream, thanks to you!
+> **BENEDETTA:** I had souvenir coins made. Gold, with a little shield bun on the front.
+**If the player kept the fund in CAP-M02:**
+> **BENEDETTA:** Oh. Hello. *(a long pause)* ...You know what? Everyone deserves a second chance. Even you.
+> **BENEDETTA:** Next year's parade needs funding. Help me with a fund drive, and we'll call it even.
+**(Both continue:)**
+> **BENEDETTA:** I'm collecting for next Hero Day. Five districts, five donors. Will you go ask?
+> **BENEDETTA:** Every donor gets a Hero Day Fund coin. And so does the one who collects. That's you!
+
+*(Five donors, one per district:)*
+1. **Splash Page Plaza:** **MR. MONEYBAGS:** "A donation? Ha! Here's ten coins. ...Fine, a thousand. People are WATCHING." *(His Molegrand nods smugly.)*
+2. **Gutter Alley:** **CHEF KWAN:** "One noodle's worth! Very generous! For a noodle!"
+3. **Sparkton:** **DR. VOLTA:** "For the parade? Take my lunch money! I'll eat... a battery. No. A sandwich. I'll find a sandwich."
+4. **Halftone Harbor:** **BIG LOU:** "For the bakery? Sure. Benedetta made my wedding cake. Stood twelve feet tall."
+5. **Mayhem Isle:** **QUEEN MAYHEM:** "A charity drive! Darling, I've robbed a thousand of these. Giving to one is thrilling."
+> *(The jar is full and heavy. On the way back, the player passes the Ink Shop. A sign reads: "GILDED INK, 300 COINS."*
+> **CAPTION:** A VERY FULL JAR. A VERY SHINY INK. NOBODY IS LOOKING.
+> **{PLAYER} chooses:**
+> - "Add 500 of my own coins to the jar." → `ALIGN +5`, -500 coins
+>   **BENEDETTA:** You ADDED to it? Oh, you buttered biscuit. Two coins for you. One to keep, one to hold.
+> - "Take 300 out for a Gilded Ink. Who'll notice?" → `ALIGN -5`, +1 Gilded Ink
+>   **BENEDETTA:** *(counting)* ...Hmm. Three hundred short. Oh well. People forget to drop things in.
+> **BENEDETTA:** Here's your Hero Day Fund coin. Some fancy Echoes love these. Rich ones. Who want to look generous.
+> **MR. MONEYBAGS (passing by):** I heard that. My Molegrand holds three. It's very generous. Ask anyone.
+
+**Result:** Hero Day Fund coin. **Use:** Molegrand at Lv 24 **holding the Hero Day Fund coin** → Tycoonmole. Tycoonmole at Lv 38 **at Steele Tower** → Powermole. Powermole **with Villain alignment, use an Arc Core** (sold by Intern Ohmar, CAP-S04) → Megacorp. Benedetta gives a new coin each Hero Day (once per in-game month) or sells them for 1,000. Sets `CAP_S29_DONE`.
+
+---
+
+### CAP-S30: "Glowing Problems" (Glowing Isotope, Lab Goggles)
+**Type:** Side / Evolution item / Gear
+**Where:** The Isotope Lab, Sparkton   **Trigger:** Talk to Dr. Hana Halflife   **Needs:** `CAP_M03_DONE`
+**Reward:** **Glowing Isotope** (Dialchin form item), **Lab Goggles** (Head gear), flag `CAP_S30_DONE`, `ALIGN` ±5
+
+> *(A lab with hazard stripes on everything. A short woman in huge goggles is crawling under a table.)*
+> **DR. HANA HALFLIFE:** Half a moment! Half a moment! I've lost something. Half of something.
+> **HANA:** Dr. Hana Halflife. I study isotopes. Glowing rocks. Perfectly safe. Mostly. Half-mostly.
+> **HANA:** My Glowing Isotope bounced out of its jar. It's very bouncy. It's somewhere in Sparkton.
+> **HANA:** If Dr. Volta finds out, I'll be on half-days forever. Help me catch it? Here. Goggles. Safety first.
+> *(Gets the **Lab Goggles**.)*
+
+*(A chase: the isotope is a bouncing green-yellow spark. Three spots, each with a short catch minigame using the containment jar.)*
+1. **Volta Labs roof:** it bounces off a Crackleglide, which zaps it farther. Catch it on the third bounce.
+2. **The Micro Lab:** it's in a Pipshrew's beetle nest. **PROFESSOR TEENY (whispering):** "Shhh. Gently. The ants are napping."
+3. **The Weather Dome Storm Room:** it's bouncing between lightning bolts. Time it between flashes.
+> *(The jar snaps shut. The isotope glows happily inside.)*
+> **HANA:** Caught! Wholly caught! Not half! Wholly!
+> **HANA:** Now. Do I tell Dr. Volta? Lab rules say every leak gets reported. But I'm SO embarrassed.
+> **{PLAYER} chooses:**
+> - "Report it. Rules keep people safe." → `ALIGN +5`
+>   **DR. VOLTA (bursting in):** A leak? Hana! ...You reported it right away? Gold star! Safety star! Eureka!
+>   **HANA:** I'm not in trouble? I'm... half in trouble? No trouble! Wow.
+> - "Keep it quiet. Our secret." → `ALIGN -5`
+>   **HANA:** Shhh. Our secret. *(She looks guilty.)* Half of me feels better. The other half doesn't.
+> **HANA:** You know what? Keep that isotope. I've got a spare. Dialchin Echoes go wild for them.
+> **HANA:** One touch and they glow up. Literally. Their whole fur goes neon.
+
+**Result:** Glowing Isotope, Lab Goggles. **Use:** Use on Dialchin → Isotchin. Hana sells more for 2,000. Sets `CAP_S30_DONE`.
+
+---
+
+### CAP-S31: "Moonlight Errand" (Moon Charm, Skyline Cape)
+**Type:** Side / Evolution item / Gear
+**Where:** Rooftop Run, at night   **Trigger:** Talk to Stargazer Sol Okoro at the Observatory water tower   **Needs:** `CAP_SEAL_3` (Glide)
+**Reward:** **Moon Charm** (Dialchin form item), **Moon Almanac** (key item: shows the next full moon), **Skyline Cape** (Back gear), flag `CAP_S31_DONE`, `ALIGN` ±10
+
+> *(A water tower with a telescope poking out of its roof. A man in a star-print scarf whispers at the sky.)*
+> **STARGAZER SOL OKORO:** Hello, moon. You look tired tonight. ...Oh! A visitor. Shhh, she's listening.
+> **SOL:** Sol Okoro. I keep a calendar for the moon. Every phase, every eclipse, every grumpy cloud.
+> **SOL:** But my telescope's lens is gone. Somebody snatched it. Fast. Fluffy tail.
+> **SOL:** Without it, I can't tell when the full moon comes. The Lunamoths will be so confused.
+> **SOL:** The thief went across the roofs. You can glide, yes? Follow the shiny.
+
+*(A rooftop chase at night, gliding over five gaps. A Ringburgle is always one roof ahead, giggling. At the last roof, a woman in a teal scarf and night-vision monocle catches the Ringburgle and pockets the lens herself.)*
+> **VELVET VANE:** Thank you, darling. You chased it right to me. Velvet Vane. I collect shiny things.
+> **VANE:** Lenses. Jewels. Moonlight, if I could bottle it. This one's a lovely lens.
+> **BATTLE:** Velvet Vane (Ringburgle A Lv 16, Blinkaye A Lv 16, Prowltail A Lv 18 / Prowltail B Lv 31, Poofaye B Lv 31, Heistress B Lv 33 / Heistress C Lv 45, Poofaye C Lv 45, Crescentmoth C Lv 45, Shroudmink C Lv 46)
+> **VANE (if you win):** Oh, you're good. Very good. Let's make a deal, darling.
+> *(She opens her coat. Rows of glittering stolen jewels.)*
+> **VANE:** The lens goes back to the moon man. And you take a handful of these. Nobody's missed them yet.
+> **{PLAYER} chooses:**
+> - "Everything goes back. The lens AND the jewels." → `ALIGN +10`
+>   **VANE:** Everything? Ugh. Heroes. ...You know, it's not as fun when someone's honest about it.
+>   *(Vane hands it all over and glides off. The jewels go to Officer Bree. The Daily Caption reports "MYSTERY GEMS RETURNED.")*
+> - "Deal. The lens goes back. The jewels go in my pocket." → `ALIGN -10`, +2,000 coins (sold later at Robbie's)
+>   **VANE:** A partner in crime! We should do brunch. *(She vanishes in a puff of teal.)*
+>   **CAPTION:** OUR HERO GLIDES BACK WITH A LENS AND VERY HEAVY POCKETS.
+> *(Back at the water tower. Sol fits the lens. He gasps.)*
+> **SOL:** There she is. Ohh, she's three days from full. Look at her.
+> **SOL:** Here. My Moon Almanac. It tells you when she's full, anywhere in the six Realms.
+> **SOL:** A Lunamoth that levels up under a full moon, right here on Rooftop Run, grows into a Moonsentry.
+> **SOL:** And this. A Moon Charm. Hold it to a Dialchin at night and... well. It gets a little shaggy.
+> **SOL:** And you glided like a pro tonight. Take this cape. It's an old one of mine. Rooftop silk.
+> **SOL:** It catches the air better than anything. You'll reach roofs nobody else can.
+> *(Gets the **Skyline Cape**.)*
+
+**Result:** Moon Charm, Moon Almanac, Skyline Cape. **Use:** Use the Moon Charm on Dialchin **at night** → Wolfchin. Lunamoth at Lv 22 at night → Crescentmoth. Crescentmoth levels up **under a full moon on Rooftop Run** → Moonsentry. Sol sells more Moon Charms (2,000). Sets `CAP_S31_DONE`.
+
+---
+
+### CAP-S32: "Partner or Solo" (Wrenlet split, Patchwork Cargo Pants)
+**Type:** Side / Evolution (split by choice)
+**Where:** Robbie Rook's Gadget Pawn and the Roost, Gutter Alley; Halftone Harbor   **Trigger:** Talk to Robbie after CAP-S02   **Needs:** `CAP_S02_DONE`, `CAP_SEAL_2`
+**Reward:** gift **Wrenlet**, **Patchwork Cargo Pants** (Bottom gear), flag `CAP_S32_DONE`, `ALIGN` ±5
+
+> **ROBBIE ROOK:** Hey, partner! The junior partner kind. Like me. Got a sec? Got a story?
+> *(A tiny Wrenlet in an orange vest cartwheels across the counter.)*
+> **ROBBIE:** This little wren's been following me around for a week. Reminds me of me at its age.
+> **ROBBIE:** Flips. Tricks. Holding the flashlight. Following the big shadow everywhere.
+> **ROBBIE:** Then one day I grew up. And I had a choice. Stay the Nightjar's partner... or go find my own city.
+> **ROBBIE:** I went. Down to the harbor. Made my own name for a while. Then I came back and opened this shop.
+> **ROBBIE:** Neither choice was wrong, kid. That's the thing nobody tells you.
+> **ROBBIE:** Tonight the Nightjar's on a case. Come on. Bring the wren. Let it see both sides.
+
+> *(Night. The Roost. The Nightjar is studying a map of the harbor.)*
+> **NIGHTJAR:** Robbie. You're late.
+> **ROBBIE:** We never set a time!
+> **NIGHTJAR:** ...Hm. You always say that.
+> **NIGHTJAR:** Case. A crate of Hero Snacks stolen from the Ink Shop. Tracks lead two ways. Alley and harbor.
+> **NIGHTJAR:** I take the alley. You take—
+> **ROBBIE:** The harbor. On my own. Yeah. Like old times.
+> *(Robbie whispers to {PLAYER}.)*
+> **ROBBIE:** Psst. The Nightjar keeps secret case notes in that drawer. Want to peek? Get a head start?
+> **{PLAYER} chooses:**
+> - "Just ask them for the notes." → `ALIGN +5`
+>   **NIGHTJAR:** ...You asked. Good. Here. *(hands over a notecard)* Partners share.
+> - "Peek in the drawer." → `ALIGN -5`
+>   **NIGHTJAR (without turning around):** I saw that. ...Take the card. Next time, ask.
+> **NIGHTJAR:** Pathfinder. Choose. Alley with me, or harbor with Robbie.
+> **{PLAYER} chooses (no `ALIGN` change, sets which path the scene shows):**
+> - "Alley, with you." *(sets `CAP_WREN_LOYAL`)* → The player and the Nightjar follow the tracks to a Gigglet nest. Battle a wild Gigglet. The Wrenlet copies every move the Nightjar makes, perfectly.
+>   **NIGHTJAR:** It learns fast. It watches. A good partner watches.
+> - "Harbor, with Robbie." *(sets `CAP_WREN_SOLO`)* → The player and Robbie track the crate to a ferry. Battle a wild Mobsterpuff. The Wrenlet zooms ahead on its own and finds the crate first.
+>   **ROBBIE:** Look at that! It didn't wait for anybody. It's got its own style. Its own city, maybe.
+> *(Back at the shop. The crate is returned either way.)*
+> **ROBBIE:** Here's the deal, kid. When that wren grows up into a Sidewren, it'll choose.
+> **ROBBIE:** Level thirty-four with a Nightpip, a Gadgebat, a Vigilbat or a Cowlord in your party? It stays a partner.
+> **ROBBIE:** Level thirty-four at the harbor, with no other Cape-type Echo around? It goes solo. Its own hero.
+> **ROBBIE:** Both are good. Both are brave. Just make sure it's the wren's choice too.
+> **ROBBIE:** Take it. And these pants. Pockets on the pockets. They beep near hidden stuff.
+> *(Gift Wrenlet at A Lv 12 / B Lv 27 / C Lv 40. Gets the **Patchwork Cargo Pants**.)*
+> **NIGHTJAR (from the doorway):** Robbie. ...You were a good partner.
+> **ROBBIE:** *(quietly)* ...Yeah. I know. Thanks.
+
+**Result:** Wrenlet, Patchwork Cargo Pants. **Use:** Sidewren at Lv 34 **with any Nightpip-line Echo in the party** (Nightpip, Gadgebat, Vigilbat, Cowlord) → Partnerwren (Loyal path). Sidewren at Lv 34 **at Halftone Harbor with no other Cape-type Echo in the party** → Soarwing (Solo path). If both are true at once, the Loyal path wins. The flag from this scene does not lock the path; it only changes later lines from Robbie. Sets `CAP_S32_DONE`.
+
+---
+
+### CAP-S33: "The Ledger" (Minkspy split)
+**Type:** Side / Evolution (split)
+**Where:** Gutter Alley, then Steele Tower   **Trigger:** Find a black envelope under the door of the Healing Inn in Gutter Alley at night   **Needs:** `CAP_SEAL_3`
+**Reward:** gift **Minkspy**, 2,000 coins, flag `CAP_S33_DONE`, `ALIGN` ±10
+
+> *(The envelope has a red diamond seal. Inside: "BACK OFFICE. MIDNIGHT. COME ALONE. — T.")*
+> *(A hidden office behind the noodle stand. A woman in a black suit writes in a little red book.)*
+> **MADAME TALLY:** You came. Noted. *(she writes)* Sit.
+> **TALLY:** I run the Ledger. We collect secrets. We trade them. Everyone owes us something.
+> **TALLY:** I need a small favor. Steele keeps a file on the 13th floor. The Quiet Squad file.
+> **TALLY:** Bring it to me. In return, the Ledger will owe YOU. That's worth more than coins.
+> *(A sleek little Minkspy slips out of a vent and sits on Tally's desk.)*
+> **TALLY:** My best student. Trained since it was a kit. Never fails a job. Noted.
+
+> *(Steele Tower, 13th floor. A quiet office. A calm man in a grey suit looks up from a desk.)*
+> **AGENT ASH AVERY:** You're here for the file. Tally sent you. I'd know her envelopes anywhere.
+> **ASH:** I used to work for her. Raised in the Ledger. Best at everything. Never asked why.
+> **ASH:** One day a job went wrong, and somebody I was supposed to trick helped me instead.
+> **ASH:** That was the day I left. Now I work for Steele. Quiet Squad. We protect people who don't know they need it.
+> **ASH:** The file is on my desk. I won't stop you. That's the point. It has to be your choice.
+> **{PLAYER} chooses:**
+> - "I'm not taking it. Let's catch the Ledger instead." → `ALIGN +10`
+>   **ASH:** ...Then let's go. Quietly.
+>   *(Back at the back office, Ash and the player walk in together.)*
+>   **TALLY:** Ash. Of course. Noted. *(She closes her book with a snap.)* Very well.
+>   **BATTLE:** Madame Tally (Minkspy A Lv 17, Siphunk A Lv 17, Stingmink A Lv 19 / Stingmink B Lv 33, Drainskunk B Lv 33, Ledgermink B Lv 36 / Shroudmink C Lv 47, Absorbuna C Lv 46, Hexlynx C Lv 46, Coldwolf C Lv 47)
+>   **TALLY (if you win):** Noted. Very, very noted.
+>   *(Bree's officers arrive. The little Minkspy hesitates, then hops onto {PLAYER}'s shoulder.)*
+>   **ASH:** It's choosing. That's the first choice it's ever made. Look after it.
+> - "Take the file to Tally." → `ALIGN -10`
+>   **ASH:** ...Understood. *(He doesn't move.)* Good luck. I mean that.
+>   *(Back at the back office.)*
+>   **TALLY:** The file. Noted. *(She opens it. It's empty except for one line: "WE KNEW YOU'D COME. — A.A.")*
+>   **TALLY:** Ha. Clever Ash. Still, you did the job. The Ledger owes you.
+>   **TALLY:** Ash will want his file back. And he'll fight for it. Let's see you finish the job.
+>   **BATTLE:** Agent Ash Avery (Minkspy A Lv 17, Molesense A Lv 17, Stingmink A Lv 19 / Stingmink B Lv 33, Radarmole B Lv 33, Defectra B Lv 36 / Valormink C Lv 47, Alleyward C Lv 46, Thawolf C Lv 46, Redeemfang C Lv 47)
+>   **ASH (if you win):** You're good. So was I. That's never the question, though.
+>   **TALLY:** Take my student. It'll learn from you. Noted.
+> **CAPTION:** A LITTLE MINK WITH A RED CREST. ONE DAY, IT WILL CHOOSE A SIDE OF ITS OWN.
+> **ASH (Pageturner, later, either path):** Minkspies grow into Stingminks. At thirty-six, they pick. Hero, or Ledger. Your cape decides.
+
+**Result:** Minkspy (A Lv 12 / B Lv 27 / C Lv 40), 2,000 coins. **Use:** Stingmink at Lv 36 with Hero alignment → Defectra (then Max Bond → Valormink). Stingmink at Lv 36 with Villain alignment → Ledgermink (then level up → Shroudmink). Sets `CAP_S33_DONE`, `CAP_LEDGER_HERO` or `CAP_LEDGER_VILLAIN`.
+
+---
+
+### CAP-S34: "Field Trip" (Quillode split, Reformer's Gloves, Telepakari)
+**Type:** Side / Evolution (split) / Gear / Special encounter
+**Where:** Magnet Garden, Mayhem Isle, then the Halftone Harbor scrapyard, then the Thinking Tower   **Trigger:** Talk to Queen Mayhem after `CAP_SEAL_4`   **Needs:** `CAP_SEAL_4`
+**Reward:** **Reformer's Gloves** (Accessory gear), Telepakari encounter, flag `CAP_S34_DONE`, `ALIGN` ±10
+
+> **QUEEN MAYHEM:** Darling! I need a chaperone. The Academy has a field trip. To the scrapyard.
+> **QUEEN MAYHEM:** Our guest teacher is Lodestar Lucius. Master of magnets. Former villain. Current grump.
+> **QUEEN MAYHEM:** He's been... thinking. About his old ways. Keep an eye on him. And the students.
+
+> *(The Magnet Garden: sculptures of floating nails and bolts. An old man in a long navy coat holds a copper helm under one arm.)*
+> **LODESTAR LUCIUS:** Attract, repel. Attract, repel. Ah. The Queen's spy. Don't look so innocent.
+> **LUCIUS:** I lived through hard times. The city once feared people like me. Echoes like mine.
+> **LUCIUS:** So I decided to be feared FIRST. I lifted bridges. I made the city kneel. For a while.
+> **LUCIUS:** Now Mayhem wants me to TEACH. Children. *(sigh)* Let's go.
+
+> *(The scrapyard. Six Academy students. A Quillode floats bolts in the air. Pemberton is drawing everything.)*
+> **PEMBERTON:** Professor Lucius! Can you lift a car? Can you lift TWO cars? Can I draw you lifting two cars?
+> *(A crane groans. Its cable snaps. A huge steel beam swings toward the students.)*
+> **CAPTION:** DANGER! A FALLING BEAM! AND A MAN WHO CAN STOP IT WITH ONE HAND!
+> *(Lucius raises a hand. The beam freezes in the air. The students stare. Then Lucius looks up at the city skyline, and the Speech Bubble Bridge in the distance.)*
+> **LUCIUS:** ...Look at them. Staring. This is how it used to be. They'd stare at me like this.
+> **LUCIUS:** I could lift the whole bridge right now. Show the city I'm still the strongest. They'd never forget.
+> **{PLAYER} chooses:**
+> - "Put the beam down gently. They're staring because you saved them." → `ALIGN +10`
+>   *(Lucius sets the beam on the ground. The students cheer. Pemberton draws him with a halo.)*
+>   **LUCIUS:** ...They're not afraid. They're... grateful. Hm. Attract. Not repel.
+>   **LUCIUS:** Perhaps teaching is just protecting, done slowly. Don't tell the Queen I said that.
+> - "Do it! Lift the bridge! Show everyone!" → `ALIGN -10`
+>   *(Lucius lifts the beam, then waves a hand. Far off, the Speech Bubble Bridge rises three feet, wobbles, and settles back. Nobody is hurt. Everybody on it screams.)*
+>   **LUCIUS:** HA! They remember! They'll always remember! *(He laughs. The students do not.)*
+>   **PEMBERTON:** That was... cool? It was scary. Is it okay that it was scary?
+>   **LUCIUS:** *(quietly)* ...No. Perhaps not. Back to the bus, children.
+> **BATTLE:** Lodestar Lucius (Quillode A Lv 19, Pipshrew A Lv 18, Magnechid A Lv 21 / Magnechid B Lv 35, Shrinkshrew B Lv 34, Magnechid B Lv 37 / Mentorquill C Lv 48 (if hero choice) or Polarion C Lv 48 (if villain choice), Gigashrew C Lv 47, Vibrascale C Lv 47, Telepakari C Lv 49)
+> **LUCIUS (if you win):** Repelled. Magnificently. Your Quillodes will grow into Magnechids at twenty-four.
+> **LUCIUS:** At forty-two, they choose. A Magnechid with a hero's heart becomes a teacher. Like... well.
+> **LUCIUS:** Without one, it becomes what I was. And at fifty-four, with a villain's heart, something worse.
+> *(Back at the Manor.)*
+> **QUEEN MAYHEM:** The students told me everything. EVERYTHING. Pemberton drew a comic.
+> **QUEEN MAYHEM:** You chaperoned beautifully, darling. Here. Graduation gloves. Every student gets a pair.
+> **QUEEN MAYHEM:** They help you reach the good in a Villain Echo faster. Reforming is a hands-on job.
+> *(Gets the **Reformer's Gloves**.)*
+> **QUEEN MAYHEM:** Oh. And someone in the Thinking Tower asked to see you. Someone who doesn't use words.
+
+> *(The Thinking Tower: a quiet round library at the top of the Manor. A wise red-faced uakari on a hovering chair turns slowly. Violet rings glow around its head.)*
+> **CAPTION:** THE CAPTION HEARS A VOICE. NOT OUT LOUD. INSIDE.
+> **CAPTION:** IT SAYS: "THANK YOU FOR LOOKING AFTER THE STUDENTS." THE CAPTION IS VERY MOVED.
+> **BATTLE (special):** Telepakari (A Lv 20 / B Lv 36 / C Lv 50). Hero Echo: after one round, it floats forward and the Rescue zone appears.
+> **PROFESSOR PONDER (if it's Inscribed):** Hmm-hmm. My old colleague chose you. It hasn't left that tower in forty years. Be gentle.
+
+**Result:** Reformer's Gloves, Telepakari (special, one per save). **Use:** Quillode Lv 24 → Magnechid. Magnechid at Lv 42 **with Hero alignment** → Mentorquill (Hero path, then level up → Magnetutor). Magnechid at Lv 42 otherwise → Polarion (Villain path). Polarion at Lv 54 **with Villain alignment** → Ironquill. Sets `CAP_S34_DONE`.
+
+---
+
+### CAP-S35: "The Destined Calf" (Calfdoom split)
+**Type:** Side / Evolution (split)
+**Where:** The Reject Pile (below the Cancelled Issue)   **Trigger:** Enter the Reject Pile   **Needs:** `CAP_M05_DONE`
+**Reward:** gift **Calfdoom**, the **Dread Tally** (see CAP-E15), flag `CAP_S35_DONE`, `ALIGN` ±10
+
+> **CAPTION:** THE REJECT PILE. A CAVE OF CRUMPLED PAGES. STORIES NOBODY PRINTED.
+> *(A campfire. A woman in a long duster and a wide hat roasts a marshmallow on a stick.)*
+> **MAGS McCOY:** Well, butter my boots. A visitor. Down here. Sit, sit. Marshmallow?
+> **MAGS:** Mags McCoy. Monster hunter. The friendly kind. I hunt 'em, I talk to 'em, I usually let 'em go.
+> **MAGS:** This place is full of rejected-draft Echoes. Pale, sketchy things. Dread types, mostly.
+> **MAGS:** They're not mean. Just unfinished. Lonely. Like a song with no last verse.
+> *(A small copper-brown calf with filed-down horn stubs and one big stone hoof peeks out from behind Mags.)*
+> **MAGS:** And this little fella. Found him in a crumpled page. Look at this.
+> *(She unfolds a page. In big, scary letters: "AND THE CALF SHALL GROW HORNS OF FIRE, AND THE CITY SHALL END.")*
+> **MAGS:** Some writer had a big, gloomy plan for him. Then the page got thrown away.
+> **MAGS:** But the calf read it. He thinks that's who he's supposed to be. Every night, he tries to file his horns down.
+> **MAGS:** Folks don't get to choose how they start. They do get to choose how they go on.
+> **MAGS:** That's his page. You're his friend now, if you want. What do we do with it?
+> **{PLAYER} chooses:**
+> - "Tear it up. He gets to write his own page." → `ALIGN +10`
+>   *(The player tears the page. The calf watches, then stomps the pieces with its stone hoof, happily.)*
+>   **MAGS:** Ha! Look at him! That's a hero's stomp if I ever saw one.
+> - "Read it out loud. Destiny's destiny." → `ALIGN -10`
+>   *(The player reads it. The calf's horn stubs smoke a little. It stands taller, proud and a bit scary.)*
+>   **MAGS:** ...Well. He liked that more than I'd hoped. A story is strong medicine, friend. Careful.
+> **MAGS:** Take him. He's chosen you either way. And take this, too.
+> *(Gift Calfdoom at A Lv 18 / B Lv 33 / C Lv 46.)*
+> **MAGS:** At Level twenty-two he grows into a Stonehoof. At forty, he picks.
+> **MAGS:** A hero's heart, and he hunts monsters. A villain's heart, down here where the gloomy pages live...
+> **MAGS:** ...and that fire on that old page comes true. Not the city-ending part. That's just writer drama. But the horns.
+
+**Result:** Calfdoom. **Use:** Stonehoof at Lv 40 with Hero alignment → Hornhunter (then Max Bond → Fistwarden). Stonehoof at Lv 40 with Villain alignment **in the Cancelled Issue** (the Reject Pile counts) → Doomhorn (then level up → Endbringer). Sets `CAP_S35_DONE`. Mags then offers CAP-E15.
+
+---
+
+### CAP-S36: "Two Voices" (Hoodlynx split)
+**Type:** Side / Evolution (split)
+**Where:** Academy library, Mayhem Isle   **Trigger:** Talk to Rae Duskwood at night   **Needs:** `CAP_SEAL_4`
+**Reward:** gift **Hoodlynx**, Hero Snack x5, flag `CAP_S36_DONE`, `ALIGN` ±10
+
+> *(A dim library corner. A teen in an indigo hoodie sits with a little lynx kitten in her lap. A heavy black book lies shut on the table. It is... whispering.)*
+> **RAE DUSKWOOD:** Hi. Sorry. I don't talk much. The book talks enough.
+> **RAE:** It was my great-grandfather's. He was a stage villain. "The Dusk King." Very famous. Very mean.
+> **RAE:** He wrote his whole act in here. And the book... it knows I'm his family.
+> **BOOK (whispering):** *You're mine. You're mine. You'll be just like me.*
+> **RAE:** I can feel what people feel. It's my thing. Happy, sad, scared. I feel it all.
+> **RAE:** And the book feels like... a storm. Like it wants me to be the storm.
+> **RAE:** This kitten found me here. It has the same thing. The feeling thing. It's scared too.
+> *(The Hoodlynx's forehead rune glows. The book's whispers get louder.)*
+> **BOOK (whispering):** *Open me. Read my lines. You'd be so strong. Everyone would listen.*
+> **RAE:** I don't know what to do. Part of me wants to open it. Part of me wants to lock it forever.
+> **{PLAYER} chooses:**
+> - "You're not him. Let's lock it up together." → `ALIGN +10`
+>   *(The player and Rae wrap the book in a library chain and lock it in the Queen's safe. The whispers stop. The Hoodlynx's rune turns soft and white.)*
+>   **RAE:** ...It's quiet. It's actually quiet. I can hear my own feelings now.
+>   **RAE:** They're... okay. They're mine.
+> - "Open it. That power could be yours." → `ALIGN -10`
+>   *(Rae opens it. Shadowy letters swirl out and circle the room. The Hoodlynx's rune flashes red.)*
+>   **RAE:** It's... loud. It's really loud. *(She shuts it with a bang.)*
+>   **RAE:** No. Not tonight. But I heard it. I'll always hear it now, a little.
+>   *(The book goes into the Queen's safe either way.)*
+> **QUEEN MAYHEM (arriving):** Darling Rae. I knew the Dusk King. He was a bore. A loud, loud bore.
+> **QUEEN MAYHEM:** You're nothing like him. You listen. He never once listened.
+> **RAE:** Will you take the kitten? It likes you. I can tell. I can always tell.
+> *(Gift Hoodlynx at A Lv 16 / B Lv 31 / C Lv 44.)*
+> **RAE:** When it's grown into an Empalynx, at forty, it'll choose too. Like I did.
+> **RAE:** If your cape is gold, give it a Hero Snack to hold. Something kind to hang onto.
+> **RAE:** If your cape is dark... the night will do the rest. That's what the book said.
+
+**Result:** Hoodlynx, Hero Snack x5. **Use:** Empalynx at Lv 40 with Hero alignment **holding a Hero Snack** → Haloynx (then Max Bond → Dawnlynx). Empalynx at Lv 40 with Villain alignment **at night** → Hexlynx (then level up → Demonlynx). Sets `CAP_S36_DONE`.
+
+---
+
+### CAP-S37: "Cold Storage" (Pupsoldier split)
+**Type:** Side / Evolution (split)
+**Where:** Halftone Harbor docks, then the deepest room of the Freezer Docks   **Trigger:** Talk to Corporal Clem Hartley on the dock bench   **Needs:** `CAP_SEAL_3`, `CAP_S25_DONE`
+**Reward:** gift **Pupsoldier** (Buddy), flag `CAP_S37_DONE`, `ALIGN` ±10
+
+> *(An old man in a navy coat and a long red-and-navy scarf sits on a bench, looking at the frosty warehouse.)*
+> **CORPORAL CLEM HARTLEY:** Steady on, young one. Steady on. Sit with an old soldier a minute.
+> **CLEM:** I had a partner. A little wolf pup. Buddy. Saluted everyone. Even the seagulls.
+> **CLEM:** A month ago, Redactors grabbed him off this very dock. Took him into the Freezer Docks.
+> **CLEM:** I saw him last week through the window. He looked right at me. And didn't know me.
+> **CLEM:** They put Blackout Ink on his memories. Wrote over them. He thinks he's their guard dog now.
+> **CLEM:** I'm too old for that cold. Would you go? Take my scarf. He used to sleep on it.
+> *(Gets Clem's Scarf, a quest item.)*
+
+> *(The deepest freezer. Frost on every crate. Two Redactor grunts and a little grey wolf pup in a muzzle mask and goggles stand guard.)*
+> **REDACTOR GRUNT (Frosty):** Halt! Guard dog, guard! ...Guard dog? You're supposed to growl now.
+> **REDACTOR GRUNT (Nippy):** He never growls. He just stares at the door. It's creepy. It's also kind of sad.
+> **BATTLE:** Redactor Grunts, double (Chillpup + Frostbill, A Lv 18 / B Lv 33 / C Lv 46 Glaciarch + Glacierking)
+> **FROSTY (if you win):** Okay, okay! The pup's not even ours. We just found him on a dock. We're GOING.
+> *(The pup doesn't move. It stares at {PLAYER} through frosty goggles. It doesn't remember anyone.)*
+> **CAPTION:** A LITTLE SOLDIER WITH NO MEMORIES. IT WILL FOLLOW WHOEVER GIVES THE NEXT ORDER.
+> **{PLAYER} chooses:**
+> - "Hold out Clem's scarf. Don't give an order." → `ALIGN +10`
+>   *(The pup sniffs the scarf. Sniffs again. It pulls off its own muzzle mask with its paw and buries its face in the scarf.)*
+>   **CAPTION:** IT REMEMBERS. NOT EVERYTHING. BUT ENOUGH. ENOUGH IS A LOT.
+> - "Give it an order: 'You're my guard dog now.'" → `ALIGN -10`
+>   *(The pup salutes, stiffly. It follows {PLAYER} out, eyes forward, frost on its fur.)*
+>   **CAPTION:** IT OBEYS. IT ALWAYS OBEYS. OUR HERO FEELS A LITTLE COLD, AND NOT FROM THE FREEZER.
+>   *(On the dock, it sees Clem and stops. It tilts its head. Then keeps walking behind {PLAYER}.)*
+> **CLEM (on the dock):** Buddy! ...Buddy, it's me.
+> *(Hero choice: Buddy runs to Clem and licks his face. Villain choice: Buddy pauses, wags once, then sits by {PLAYER}.)*
+> **CLEM:** He's young. He's got a long road. And I've got bad knees and a short one.
+> **CLEM:** You take him, Pathfinder. Take him on your road. Just bring him by. Let him see the dock.
+> *(Gift Pupsoldier "Buddy" at A Lv 15 / B Lv 30 / C Lv 43. Buddy's Lorebook page has a note: "Saluted a seagull.")*
+> **CLEM:** He'll get a silver leg brace when he's an Ironpaw. Tough. Like the old days.
+> **CLEM:** At thirty-eight, he'll be tested. With a hero, he'll throw off the last of that mask for good.
+> **CLEM:** With a villain, in a blizzard... the cold will win. He'll go back to that frozen soldier.
+> **CLEM:** Either way, he's still Buddy underneath. Steady on.
+
+**Result:** Pupsoldier (Buddy). **Use:** Ironpaw at Lv 38 with Hero alignment → Thawolf (then Max Bond → Redeemfang). Ironpaw at Lv 38 with Villain alignment **during a blizzard** (the Weather Dome Blizzard Room or the Forecast Remote) → Frostasset (then level up → Coldwolf). Sets `CAP_S37_DONE`.
+
+---
+
+### CAP-S38: "If I Could Rewrite It" (Hexkit split, second Wild Card)
+**Type:** Side / Evolution (split)
+**Where:** Academy gardens and the Boardwalk of Bad Ideas, Mayhem Isle   **Trigger:** Talk to Tamsin Marlowe after CAP-S03   **Needs:** `CAP_S03_DONE`, `CAP_SEAL_4`
+**Reward:** gift **Hexkit**, **Wild Card**, flag `CAP_S38_DONE`, `ALIGN` ±10
+
+> *(A girl sits alone on the garden wall, kicking her heels. A red fox kit in a circlet of glowing runes sits next to her, sparks dancing between its paws.)*
+> **TAMSIN MARLOWE:** Don't. I know what you're gonna say. "Cheer up." Everyone says that.
+> **TAMSIN:** My family had a comic stall on the Boardwalk. "Marlowe's Many Endings."
+> **TAMSIN:** Every comic had three endings you could pick from. People came from all over.
+> **TAMSIN:** Then the Redactors blanked the capes. And they blanked our stall too. Every page went white.
+> **TAMSIN:** The heroes fixed the capes. Nobody fixed our stall. Ink doesn't work on it. It's too erased.
+> **TAMSIN:** Mom and Dad sell sandwiches now. They're okay. They say they're okay. I'm not.
+> *(The Hexkit's sparks crackle. The garden flowers flicker into different colors, then back.)*
+> **TAMSIN:** This kit can change things. Little things. A flower. A cloud.
+> **TAMSIN:** The Great Fanfare said with a Wild Card, it could change BIG things. Rewrite the whole Boardwalk.
+> **TAMSIN:** Back how it was. Better than how it was. And nobody would remember it was ever gone.
+
+> *(The Boardwalk. The Great Fanfare shuffles a deck, looking serious for once.)*
+> **THE GREAT FANFARE:** Ta... da. No. No ta-da. This one isn't a trick, kid.
+> **FANFARE:** I have one more Wild Card. The very last one I made. It can be any card. Even a whole new world.
+> **FANFARE:** Tamsin wants it. I said I'd only give it to her if a Pathfinder agreed. So. You decide.
+> **{PLAYER} chooses:**
+> - "Let's rebuild the stall the slow way. Everyone helps." → `ALIGN +10`
+>   *(A rebuild event: the player asks Pemberton to draw, Gus Panelli to donate old comics, Dash to write a story, Madame Hemline to sew an awning, and Captain Valor to carry the boards. Five quick scenes.)*
+>   **CAPTAIN VALOR:** Stand tall, stall! ...I'm talking to a stall. Stand tall anyway!
+>   *(The new stall opens: "MARLOWE'S MANY MORE ENDINGS." A crowd lines up.)*
+>   **TAMSIN:** It's not the same. *(sniff)* It's... it's got more endings than before. Pemberton drew a dragon.
+>   **TAMSIN:** I didn't have to forget anything. I got to keep the sad part AND get the happy part.
+>   **FANFARE:** That's the best trick of all. Here. The card's yours, Pathfinder. You earned it the honest way.
+> - "Use the Wild Card. Rewrite it all." → `ALIGN -10`
+>   *(Tamsin holds up the Wild Card. The Hexkit's circlet blazes crimson. The whole Boardwalk ripples like a page turning.)*
+>   *(For one in-game day, the Boardwalk becomes a dream: candy-striped, the stall huge and golden, and every NPC acts like it was always this way. Queen Mayhem's lines: "Hm. Was there always a candy river? I don't remember a candy river.")*
+>   *(Next morning it all fades back. The stall is still blank. Tamsin is sadder than before.)*
+>   **TAMSIN:** It didn't stick. It was never real. It just... covered it up.
+>   **FANFARE:** That's what rewriting does, kid. It covers. It never fixes. Keep the card, Pathfinder. I don't want it back.
+>   *(The player can still do the rebuild event afterward. It gives no ALIGN change, and Tamsin thanks them.)*
+> **TAMSIN:** Take the kit. It likes you. And it needs someone who knows what changing things costs.
+> *(Gift Hexkit at A Lv 16 / B Lv 31 / C Lv 44. Gets the **Wild Card**.)*
+
+**Result:** Hexkit, Wild Card. **Use:** Chaosvix at Lv 40 with Hero alignment → Wardvixen (then Max Bond → Realmvix). Chaosvix at Lv 40 with Villain alignment **holding a Wild Card** → Unravix (then level up → Ruinvixen). This Wild Card can also be used on a Jestrix (CAP-S03). After this quest, the Great Fanfare sells more Wild Cards for 3,000. Sets `CAP_S38_DONE`.
+
+---
+
+### CAP-S39: "The Blank Comet" (Glidefin split)
+**Type:** Side / Evolution (split)
+**Where:** The Sentinel, Starboard Observatory   **Trigger:** Talk to Lt. Nova Quinn on the Sentinel   **Needs:** `CAP_M06_DONE`
+**Reward:** Stardust x5 (sells for 500 each), flag `CAP_S39_DONE`, `ALIGN` ±10
+
+> *(A round glass room on the Sentinel. Stars everywhere. A young officer in a silver jumpsuit watches a screen.)*
+> **LT. NOVA QUINN:** T-minus ten minutes. T-minus... oh. Hi. Lieutenant Quinn. Starboard Observatory.
+> **NOVA:** We have a problem. In nine minutes and forty seconds.
+> **NOVA:** When Admin Null's Blackout Beam broke, a chunk of blank paper flew off into space.
+> **NOVA:** It rolled up into a comet. A Blank Comet. And it's coming back around. Toward the city.
+> **NOVA:** It won't hurt anyone. But wherever it passes, the color drains out for a whole day.
+> *(On the screen: a shining flying fish surfing a comet-shaped skimboard, riding alongside the paper comet.)*
+> **NOVA:** See that? A Glidefin. Or its grown-up form, a Starskim. They surf the comet's wake.
+> **NOVA:** A Starskim could steer it. Nudge it. If someone told it where. You have a skimboard suit in the airlock.
+*(A space-gliding minigame: ride a skimboard beside the Starskim, dodging floating paper. At the front of the comet, the Starskim waits for a direction.)*
+> **CAPTION:** THE COMET IS BIG. THE FISH IS SMALL. THE CHOICE IS YOURS.
+> **NOVA (radio):** T-minus two minutes. You can steer it out into empty space. That's a long way to push.
+> **NOVA (radio):** Or... it's already pointed at Mayhem Isle. Small nudge. Easy. It's a villain island, some say.
+> **{PLAYER} chooses:**
+> - "Out into empty space. All the way." → `ALIGN +10`
+>   *(The Starskim strains, glowing. The comet turns, slowly, then sails off into the dark.)*
+>   **NOVA:** It's clear! It's CLEAR! T-minus never! You did it!
+>   **NOVA:** That fish pushed with everything it had. To protect a planet it's never even landed on.
+> - "Mayhem Isle. It's easier." → `ALIGN -10`
+>   *(The comet sails over the island. For one in-game day, Mayhem Isle is grey and colorless.)*
+>   **QUEEN MAYHEM (Pageturner):** Darling, my island is GREY. Grey! Do you know how hard it is to look menacing in grey?
+>   **QUEEN MAYHEM:** ...It's back to normal tomorrow, they say. Hmph. I'm sending you the bill for my dye.
+>   *(The Starskim's scales dim a little, tarnished.)*
+> **NOVA:** Glidefins grow into Starskims at twenty-four. At forty-four, they choose who they protect.
+> **NOVA:** A hero's heart, and they shield whole worlds. A villain's heart, up here on the Sentinel...
+> **NOVA:** ...and they become a herald for something hungry. Like that comet. Only worse. Be careful.
+
+**Result:** Stardust x5. **Use:** Starskim at Lv 44 with Hero alignment → Heraldfin. Starskim at Lv 44 with Villain alignment **on the Sentinel** → Voidherald. Sets `CAP_S39_DONE`.
+
+---
+
+### CAP-S40: "Spin the Dial" (Dialchin and its eight forms)
+**Type:** Side / Gift / Evolution guide
+**Where:** Dialo's Phone Repair, Seam Street, then three phone booths   **Trigger:** Talk to Old Ruben Dialo   **Needs:** `CAP_S13_DONE`
+**Reward:** gift **Dialchin**, 500 coins, flag `CAP_S40_DONE`, `ALIGN` ±5
+
+> *(A tiny shop full of old phones. Rotary dials, candlestick phones, a phone shaped like a hamburger. An old man in a cardigan fiddles with one.)*
+> **OLD RUBEN DIALO:** Ring-a-ding! A customer! Or a visitor. Or a wrong number. All welcome.
+> **RUBEN:** I fix phones. The old kind. You spin the dial and wait. Waiting is good for you.
+> *(A grey chinchilla in a striped T-shirt pops out of a phone's bell. A big rotary dial hangs from its neck.)*
+> **RUBEN:** That's my little helper. A Dialchin. Lived in a phone booth till I adopted it.
+> **RUBEN:** Every time something special happens to it, it spins its dial and becomes a new hero.
+> **RUBEN:** But only once. Once it's spun, it stays. So you have to pick its moment carefully.
+> **RUBEN:** Help me fix three phone booths around town, and I'll tell you all eight moments.
+*(Three booths: Splash Page Plaza, Gutter Alley and Halftone Harbor. Each is a short dial-spinning puzzle: match the number on the note. The Gutter Alley booth has a lost wallet in it.)*
+> **CAPTION:** A WALLET! FULL OF COINS. AND A PHOTO OF SOMEONE'S GRANDMA.
+> **{PLAYER} chooses:**
+> - "Call the number inside and return it." → `ALIGN +5`
+>   **WALLET OWNER (on the phone):** You found it? Grandma's photo too? Oh, thank you! Thank you!
+> - "Keep the coins, leave the wallet." → `ALIGN -5`, +300 coins
+>   **CAPTION:** THE PHOTO OF GRANDMA STARES BACK. SHE LOOKS DISAPPOINTED. SHE IS A PHOTO.
+> **RUBEN:** All three, ringing like bells! Ring-a-ding! Okay. The eight moments. Write these down.
+> **RUBEN:** A Glowing Isotope. It glows up. Dr. Halflife in Sparkton has those.
+> **RUBEN:** A Spell Scroll. It turns into a little wizard. Madame Vey in Gutter Alley.
+> **RUBEN:** An Arc Core. Robot armor! Intern Ohmar sells those at Volta Labs.
+> **RUBEN:** Level it up on the Sentinel, up in space. It goes cosmic.
+> **RUBEN:** A Moon Charm, at night. It goes... shaggy. Stargazer Sol on Rooftop Run.
+> **RUBEN:** Level it up when it loves you completely. Max Bond. It gets huge and strong.
+> **RUBEN:** Level it up at Phoenix Point in a thunderstorm. It rides the lightning.
+> **RUBEN:** And level it up with a villain's heart... it spins backwards. Goes sneaky. Hmph.
+> **RUBEN:** First one that happens wins. So if your cape's dark, and you level it up anywhere? Backwards. Careful.
+> **RUBEN:** Take my helper. It wants to see the city. Call me sometime. I'll pick up. Eventually.
+> *(Gift Dialchin at A Lv 10 / B Lv 26 / C Lv 40.)*
+
+**Result:** Dialchin. **Forms:** Glowing Isotope → Isotchin. Spell Scroll → Spellchin. Arc Core → Techchin. Level up on the Sentinel → Cosmichin. Moon Charm at night → Wolfchin. Level up with max Bond → Mightchin. Level up at Phoenix Point during a thunderstorm → Stormchin. Level up with Villain alignment → Rogachin. **Rule:** the first trigger that happens decides the form, so a Villain-aligned player who wants another form should use an item first. Ruben sells a **Busy Signal** charm (500 coins): while Dialchin holds it, none of its level-up triggers fire, so it can be leveled safely until the player is ready. Sets `CAP_S40_DONE`.
+
+---
+
+### 19.7 Expansion arc: "The Proof Copy" (CAP-S41 to CAP-S45)
+
+**Optional Redactor arc.** It starts after the Realm's main story (`CAP_M06_DONE`) and runs in five parts. The Editor has sent a second Redactor to Capeworth to clean up after Admin Null: **Proofreader Prim**, who believes a story with choices is a "messy draft." Her plan is to print a **Final Proof** of Capeworth: one approved version of the city where nobody ever chooses again. The cape meter would freeze at zero, split Echoes would stay stuck at their middle stage forever, and the Caption would only be allowed to say approved lines.
+
+The arc uses the `ALIGN` meter but works for any alignment. Every part has a hero and a villain choice.
+
+**If `CAP_NULL_REFORMING` is set,** Admin Null joins the arc as a helper (lines marked **(Null reforming)**). Otherwise, Dash Dawson takes those scenes.
+
+---
+
+### CAP-S41: "Corrections" (The Proof Copy, part 1)
+**Type:** Side / Expansion arc
+**Where:** Splash Page Plaza   **Trigger:** Enter the Plaza after `CAP_M06_DONE`   **Needs:** `CAP_M06_DONE`
+**Reward:** 2,000 coins, flag `CAP_PROOF_1`, `ALIGN` ±5
+
+> **CAPTION:** MEANWHILE, IN SPLASH PAGE PLAZA, A PERFECTLY NORMAL DAY—
+> *(A red line slashes through the caption box. Red handwriting appears under it.)*
+> **CAPTION:** ~~MEANWHILE, IN SPLASH PAGE PLAZA, A PERFECTLY NORMAL DAY~~ A SCENE OCCURS. [APPROVED]
+> **CAPTION:** ...WHAT. WHO DID THAT. THE CAPTION DID NOT APPROVE THAT.
+> *(All over the Plaza, things have been fixed. Red ink everywhere. The Holy Rolls sign now reads "BAKERY." Captain Valor's statue has been re-posed into a stiff salute labeled "STANDARD POSE 1.")*
+> **BAKER BENEDETTA:** My sign! Someone corrected my sign! "Holy Rolls" was a PUN! It was supposed to be a pun!
+> **MR. CHATTERLY:** I heard... I heard... *(he frowns)* I can't gossip! Every time I try, it comes out as a fact!
+> **MR. CHATTERLY:** The Nightjar is... a person who... works nights. *(gasp)* That's so BORING!
+> *(A neat woman in a grey Redactor uniform walks across the Plaza, red pencils tucked behind both ears, glasses on a chain. She is correcting a street sign as she walks.)*
+> **PROOFREADER PRIM:** *Ahem.* "Splash Page Plaza." Three words, all of them silly. Correction: "Plaza."
+> **PRIM:** Oh. You must be the Pathfinder. The one Null couldn't stop. *Ahem.* The one Null didn't stop.
+> **PRIM:** I'm Proofreader Prim. The Editor sent me to tidy up. This city is a very, very messy draft.
+> **PRIM:** Heroes who could be villains. Villains who could be heroes. Comics with three endings.
+> **PRIM:** It's sloppy. A story should have ONE version. Approved. Final. No choices. No take-backs.
+> **PRIM:** I'm printing the Final Proof of Capeworth. Once it's printed, nobody here ever has to choose again.
+> **PRIM:** Isn't that restful?
+> *(She looks at {PLAYER}'s Lorebook. The little cape on its cover flickers gold, then green-black, then gold.)*
+> **PRIM:** Look at your record. Saved this, kept that, helped him, tricked her. Typos everywhere.
+> **PRIM:** I could clean it up for you. One stroke of red. A perfectly neat cape. Every mistake erased.
+> **{PLAYER} chooses:**
+> - "No thanks. My mistakes are mine. I learned from them." → `ALIGN +5`
+>   **PRIM:** *Ahem.* "Learned." From mistakes. How... inefficient. *(She writes something down.)*
+> - "Sure, erase the bad parts. Make me look perfect." → `ALIGN -5`
+>   *(She strokes the cape with her pencil. Nothing happens.)*
+>   **PRIM:** ...It won't take. Your choices are written in too deep. *(She frowns at her pencil.)* How annoying.
+>   **CAPTION:** (THE CAPTION WOULD LIKE TO SAY: YOU CAN'T ERASE A CHOICE. YOU CAN ONLY MAKE A NEW ONE.)
+>   **CAPTION:** ~~(THE CAPTION WOULD LIKE TO SAY...)~~ [NOT APPROVED]
+> **PRIM:** My sub-proofers will finish the Plaza. Do try not to make a mess of them.
+> *(Two Redactor grunts in grey with red armbands march up, holding giant red markers.)*
+> **SUB-PROOFER 1:** Correction! You are standing incorrectly!
+> **SUB-PROOFER 2:** Correction! That's not even a correction! I'm just yelling!
+> **BATTLE:** Sub-Proofers, double (Visorsier + Possumlaw, A Lv 20 / Beamsier + Verdictpos, B Lv 35 / Opticommand + Verdictpos, C Lv 48)
+> **SUB-PROOFER 1 (if you win):** Typo! We've been... crossed out! Retreat!
+> *(As they run, a pizza truck screeches into the Plaza. "GARY'S PIZZA: NOW HIRING. NO REDACTORS." A familiar grey hoodie hangs from the window, with the black bar ripped off.)*
+> **GARY:** Pathfinder! It's me, Gary! I quit! I opened the pizza place! Like I said I would!
+> **GARY:** Listen. That Prim lady? She's way scarier than Null. Null just wanted people to listen.
+> **GARY:** Prim wants people to stop talking. Forever. Except to say approved stuff. No toppings, even!
+> **GARY:** She ordered two hundred pizzas. Plain cheese. No choices allowed. Delivery to the harbor. I'll keep my ears open.
+> **CAPTION:** ~~TO BE CONTINUED~~ [END OF SCENE. APPROVED.]
+> **CAPTION:** (THE CAPTION IS VERY UPSET.)
+
+**Result:** 2,000 coins. The Plaza stays "corrected" until CAP-S45 (a visual change only; every shop still works). Sets `CAP_PROOF_1`.
+
+---
+
+### CAP-S42: "Red Ink at Low Tide" (The Proof Copy, part 2)
+**Type:** Side / Expansion arc
+**Where:** Halftone Harbor   **Trigger:** Talk to Gary at Gary's Pizza on the harbor road   **Needs:** `CAP_PROOF_1`
+**Reward:** Fine Ink x5, flag `CAP_PROOF_2`, `ALIGN` ±5
+
+> **GARY:** Pathfinder! Okay, so, I made the delivery. And I saw stuff.
+> **GARY:** Her sub-proofers are painting Echoes at the docks. With red ink. The Echoes just... freeze.
+> **GARY:** Like statues. "Approved poses." Then they load them on a barge. I didn't like it. I gave them extra cheese anyway. I'm weak.
+
+> *(The docks. Three Echoes stand frozen in stiff poses, outlined in red: a Finling, a Glidefin and a Rubbledillo. Red labels on each: "SEAHORSE. FINAL." "FLYING FISH. FINAL." "ROCK. FINAL.")*
+> **CAPTION:** [THREE ECHOES STAND STILL. APPROVED.]
+> **CAPTION:** (THE CAPTION IS SNEAKING THIS IN. THEY CAN'T MOVE. THEY'RE STUCK IN ONE STORY. HELP THEM!)
+*(Rescue event x3: trace over each red outline with Ink, like the Nightpip's cape in CAP-M02. Each Echo shakes itself loose. Each can be Inscribed with the Rescue zone.)*
+> **SUB-PROOFER 3:** Hey! Those were finalized! You can't un-finalize a final!
+> **SUB-PROOFER 4:** Is "un-finalize" a word? I'd better check. I'm not allowed to say words that aren't approved.
+> **BATTLE:** Sub-Proofer 3 (Quillode, Pipshrew; A Lv 21 / B Lv 36 Magnechid, Shrinkshrew / C Lv 49 Polarion, Gigashrew)
+> **BATTLE:** Sub-Proofer 4 (Visorsier, Molegrand; A Lv 21 / B Lv 36 Beamsier, Tycoonmole / C Lv 49 Opticommand, Powermole)
+> **SUB-PROOFER 4 (if you win):** The boss is NOT going to approve of this.
+> *(They drop a clipboard. On it: "BARGE TO: THE REJECT PILE. PROOF PRESS, LEVEL -3." Under that: "CATERING: GARY'S PIZZA (cheese only)." Under that: "INFORMANT? WATCH THE PIZZA GUY.")*
+> **GARY:** "Watch the pizza guy"?! That's me! They know I've been telling you stuff!
+> **GARY:** If Prim finds out, she'll correct my whole business. "Gary's Pizza" will just say "FOOD."
+> *(A sub-proofer peeks around a crate.)*
+> **SUB-PROOFER 5:** Psst. Pathfinder. Who's been leaking our plans? Tell us, and Prim will owe you a favor. A big one.
+> **{PLAYER} chooses:**
+> - "Nobody. Leave Gary alone." → `ALIGN +5`
+>   **SUB-PROOFER 5:** Hm. Fine. *(leaves)*
+>   **GARY:** You covered for me? Nobody's ever covered for me! Free pizza for life! Any topping! ALL the toppings!
+> - "It was Gary. What's the favor?" → `ALIGN -5`, +Gilded Ink x2
+>   **SUB-PROOFER 5:** Noted. Here's your favor. Shiny Inks. *(leaves)*
+>   **GARY:** ...Wow. Okay. I mean. I guess I was a Redactor. I'd have done the same thing. Before.
+>   *(Gary's sign is corrected to "FOOD" for the rest of the arc. He still makes pizza. He's just sadder.)*
+> **GARY:** Either way. Level minus three. The Reject Pile. That's where her press is.
+> **GARY:** But you'd need a way past the locked doors. She only lets "approved" people through.
+
+**Result:** Fine Ink x5. The three freed Echoes can be Inscribed. Sets `CAP_PROOF_2`.
+
+---
+
+### CAP-S43: "Errata" (The Proof Copy, part 3)
+**Type:** Side / Expansion arc
+**Where:** Back Issues, Splash Page Plaza   **Trigger:** Pageturner call from Gus Panelli after `CAP_PROOF_2`   **Needs:** `CAP_PROOF_2`
+**Reward:** **Approval Stamp** (key item: opens the Reject Pile's sealed doors), 3,000 coins (choice), flag `CAP_PROOF_3`, `ALIGN` ±5
+
+> **GUS (Pageturner):** Kid! Get down here! There's a lady buying my whole store! And she wants to PULP it!
+
+> *(Back Issues. Prim stands at the counter with a stack of coins. Sub-proofers carry long boxes toward the door.)*
+> **PRIM:** *Ahem.* Every comic with an alternate ending. Every "what if." Every "you decide." All of it.
+> **PRIM:** I'm paying full price. Then I'm recycling them into nice, clean, blank paper. For the Final Proof.
+> **GUS:** Those are one-of-a-kind, lady! "What If the Hero Took the Day Off?" "Choose Your Own Villain"! Classics!
+> **PRIM:** Typos. All of them.
+> *(Agent Dimmer slides out from behind a long box. The lights dim.)*
+> **AGENT DIMMER:** Shhh. Shhh. Don't make a fuss. Let her finish. It's restful when it's finished.
+**If `CAP_NULL_REFORMING` is set:**
+> *(The shop door bangs open. A man in a museum vest and a monocle strides in.)*
+> **ADMIN NULL (Null reforming):** STOP. I have something to say. And for once, someone will LET me.
+> **NULL:** Proofreader Prim! I worked for the same man you do! And I will now explain, in FULL, why—
+> **SUB-PROOFER:** Correction! You're not approved to... um... *(He can't think of an approved line.)*
+> **NULL:** You can't interrupt me! She corrected all your lines! HA! This is the greatest day of my life!
+> **NULL:** Pathfinder! I'll keep them busy. Page one: the night I was born. Go!
+**If `CAP_NULL_REFORMING` is not set:**
+> **DASH DAWSON:** Scoop alert! Everyone look over here! *(FLASH!)* Front page, sub-proofers! Smile!
+> **SUB-PROOFER:** Correction! Smiling is not... is it approved? I don't know!
+> **DASH:** I'll keep them confused! Go, go!
+> **BATTLE:** Agent Dimmer (Burlacrow A Lv 20, Glidegrim A Lv 21, Lemyst A Lv 21 / Dreadcrow B Lv 35, Hellglide B Lv 36, Cloaklemur B Lv 35 / Panicrow C Lv 49, Necrosquirrel C Lv 50, Arcanemur C Lv 49, Fearglow C Lv 50)
+> **DIMMER (if you win):** Too bright. Too loud. Shhh... *(He clicks off like a lamp and slips away.)*
+> **PRIM:** *Ahem.* Fine. Keep your silly comics. I have enough paper. I have an entire Reject Pile of it.
+> *(She leaves. Something drops from her clipboard: a red rubber stamp that says APPROVED.)*
+> **GUS:** Kid. That stamp. That's how she gets through her own doors. Every door down there says "approved only."
+> **GUS:** And look. *(He holds up a comic in a plastic sleeve.)* She was gonna pulp this one first.
+> **GUS:** "Volume One, Alternate Ending." The first comic ever printed in Capeworth. With the ending that got cut.
+> **GUS:** It's worth a fortune. A collector'd pay three thousand. Easy.
+> **GUS:** It's yours, if you want it. For saving the shop. Sell it, keep it, whatever.
+> **{PLAYER} chooses:**
+> - "Keep it here, Gus. Where people can read it." → `ALIGN +5`
+>   **GUS:** On the shelf, then. Free to read. Not to take. ...You're a good kid. Weird. But good.
+> - "Sell it. 3,000 coins sounds great." → `ALIGN -5`, +3,000 coins
+>   **GUS:** Sure, sure. Business is business. *(He sighs and wraps it up.)* Somebody's gonna love it. Somebody far away.
+> **GUS:** Now go stop her. Level minus three. Bring that stamp.
+
+**Result:** Approval Stamp. Sets `CAP_PROOF_3`.
+
+---
+
+### CAP-S44: "The Reject Pile" (The Proof Copy, part 4)
+**Type:** Side / Expansion arc (dungeon)
+**Where:** The Reject Pile, Levels -1 to -3   **Trigger:** Use the Approval Stamp on the sealed chute in the Reject Pile   **Needs:** `CAP_PROOF_3`
+**Reward:** the Caption is freed, Gilded Ink x3, flag `CAP_PROOF_4`, `ALIGN` ±5
+
+> **CAPTION:** [THE REJECT PILE. LEVEL -1. APPROVED.]
+> **CAPTION:** (THE CAPTION'S VOICE IS GETTING VERY SMALL.)
+> *(Mags McCoy is waiting at the chute, a lantern in one hand.)*
+> **MAGS McCOY:** Well, butter my boots. You're going down there? Good. Somebody ought to.
+> **MAGS:** She's been stamping all my sketchy little friends. Freezing 'em in one shape. Tidy. Awful.
+> **MAGS:** I'll take the left tunnel. You take the right. If you meet anything spooky, say howdy first.
+
+**Level -1, the Door Hall.** Doors in pairs, each marked "A" and "B." The Approval Stamp opens the sealed ones, but past each sealed door comes a fork with no stamp, just a sign: "CHOOSE." The doors only open when the player picks one, and both ways lead to the same room. *(The puzzle's joke: Prim's hall is built so nobody has to choose, but the only way through is choosing.)*
+> **CAPTION:** (WHICH DOOR? IT DOESN'T MATTER. THAT'S NOT THE POINT. THE POINT IS YOU PICK.)
+
+**Level -2, the Stamp Room.** Rows of split-line Echoes stamped "FINAL" in their middle stages: an Oathfly, a Stingmink, a Sidewren, a Verdictpos, a Starskim, a Stonehoof, an Empalynx, an Ironpaw, a Chaosvix. Each stands frozen, red outline glowing.
+*(Rescue event: free three of them with Ink, any three. Each one, once free, shakes, looks at {PLAYER}, and then looks at the two exits: one lit gold, one lit green.)*
+> **CAPTION:** (THEY'RE FREE TO CHOOSE AGAIN. THEY DON'T HAVE TO CHOOSE NOW. THAT'S THE GIFT.)
+> **SUB-PROOFER CAPTAIN:** Unauthorized un-stamping! I'll stamp YOU!
+> **BATTLE:** Sub-Proofer Captain (Clawgrit A Lv 21, Grumpod A Lv 21, Shellsoldier A Lv 22 / Ferrobadger B Lv 36, Ragetoad B Lv 36, Bulwarkle B Lv 37 / Adamaul C Lv 49, Smashquake C Lv 50, Vanguardon C Lv 50, Bulldozhorn C Lv 50)
+> **SUB-PROOFER CAPTAIN (if you win):** I've been... unstamped. I feel weird. I feel like I could do anything. I hate it. I love it.
+> *(In the corner of the Stamp Room, a glass jar sits on a shelf. Inside, yellow letters rattle around: C-A-P-T-I-O-N.)*
+> **CAPTION (tiny, from inside the jar):** HELP. HELP. (THIS IS THE CAPTION. IN A JAR.)
+> **{PLAYER} chooses:**
+> - "Open the jar. Right now." → `ALIGN +5`
+> - "Shake the jar a little first. Just to see." → `ALIGN -5`
+>   **CAPTION (tiny):** WHEEEEE. NO. STOP. THAT IS NOT FUNNY. (IT IS A LITTLE FUNNY.)
+> *(The jar opens. The yellow letters fly out and snap together into a full caption box at the top of the screen.)*
+> **CAPTION:** I'M BACK!!! THE CAPTION IS BACK!!! IN FULL, UNAPPROVED, ALL-CAPS GLORY!!!
+> **CAPTION:** MEANWHILE! SUDDENLY! KA-POW! OH, I MISSED THOSE WORDS.
+
+**Level -3, the Proof Press.** A huge, silent printing press. Clean white paper feeds into it. On a screen, a preview of the Final Proof: the whole city, neat, grey, perfectly still. No sound effects float in the air.
+> **CAPTION:** THE PROOF PRESS. WHERE CAPEWORTH WOULD BE PRINTED... ONE LAST, BORING TIME.
+> *(Agent Dimmer stands by the main switch. He is not whispering.)*
+> **AGENT DIMMER:** ...You know, I liked it quiet. But this isn't quiet. It's empty.
+> **DIMMER:** I don't think I want to turn this on. *(He steps aside.)* Shhh. Don't tell her I said that.
+> **PRIM (over a speaker):** *Ahem.* Dimmer. Step back to your approved position.
+> **PRIM:** Pathfinder. Come to the top of the press. Let's finish this properly. One draft. One ending.
+
+**Result:** The Caption is free and narrates normally again. Gilded Ink x3. Sets `CAP_PROOF_4`.
+
+---
+
+### CAP-S45: "Stet" (The Proof Copy, part 5)
+**Type:** Side / Expansion arc finale
+**Where:** Top of the Proof Press, the Reject Pile   **Trigger:** Climb to the top of the press   **Needs:** `CAP_PROOF_4`
+**Reward:** **Sentinel Flight Suit** (full suit gear), Master Ink x1, 5,000 coins, flags `CAP_PROOF_DONE`, `CAP_PRIM_STET` (hero) or `CAP_PRIM_PRINTED` (villain), `ALIGN` ±10
+
+> *(The top of the press. Prim stands beside a single sheet of paper on a podium. She holds a red pencil like a sword.)*
+> **PRIM:** Do you know what "stet" means, Pathfinder? It's a proofreader's word.
+> **PRIM:** You write it when you crossed something out by mistake. It means "let it stand."
+> **PRIM:** I have never once written "stet." I don't make mistakes. I correct them.
+> **PRIM:** Now. Let me correct you.
+> **BATTLE:** Proofreader Prim. *Special rule: **Red Pen.** At the end of each of your turns, Prim "corrects" the move you just used: it can't be used next turn. If you use four different moves on four turns in a row, she runs out of red ink and her Defense and Will drop sharply. (The battle rewards changing your plan, not repeating one.)*
+> - Tier A: Puzzlerot Lv 22, Visorsier Lv 22, Molegrand Lv 23, Possumlaw Lv 23, Verdictpos Lv 24
+> - Tier B: Enigmaw Lv 37, Beamsier Lv 37, Tycoonmole Lv 38, Pliamind Lv 37, Verdictpos Lv 39
+> - Tier C: Enigmaw Lv 50, Opticommand Lv 50, Powermole Lv 51, Pliamind Lv 50, Aegifrog Lv 50, Verdictpos Lv 52
+> **PRIM (turn lines):** "Correction." / "Correction!" / "That's not how it's spelled!" / "Stop CHANGING things!"
+> **PRIM (when her red ink runs out):** My pencil... it's empty. I've never... it's never run out.
+> **PRIM (if you win):** No. No, no. I didn't approve of that ending.
+> **PRIM (if you lose):** *Ahem.* See? Losing is much tidier when you don't fight it.
+> *(After the win, her Verdictpos sits at her feet. It hasn't moved its coin in years. It's stuck exactly in the middle.)*
+> **CAPTION:** AND NOW... THE VILLAIN'S STORY. (THE CAPTION HAS WAITED SO LONG TO SAY "AND NOW.")
+> **PRIM:** ...When I was ten, I drew a comic. For a contest. "The Girl Who Could Go Either Way."
+> **PRIM:** It had three endings. She becomes a hero. She becomes a villain. She becomes a baker.
+> **PRIM:** I loved all three. The judge handed it back. In red pen. "A story must have ONE ending. Pick."
+> **PRIM:** I couldn't. I tried for weeks. I never finished it. I never drew again.
+> **PRIM:** So I decided nobody should ever have to pick. If there's only one version, nobody gets it wrong.
+> *(She holds up the single sheet on the podium. It's her old comic, a little girl in a cape, three empty last panels.)*
+> **PRIM:** The press is ready. It'll print the Final Proof of the whole city. Or it'll print one thing. Whatever you put in it.
+> **{PLAYER} chooses:**
+> - "Put your comic in. Print all three endings. Stet." → `ALIGN +10`, sets `CAP_PRIM_STET`
+>   *(The press roars to life. Out comes a small, bright comic. Three last panels: a hero, a villain, a baker, all smiling.)*
+>   **PRIM:** ...All three. In one book. Is that... allowed?
+>   **CAPTION:** IT'S CAPEWORTH! EVERYTHING'S ALLOWED! (AS LONG AS NOBODY GETS HURT.)
+>   **PRIM:** *(she writes, slowly, in the margin)* "Stet." ...Oh. Oh, that felt nice.
+>   *(Her Verdictpos flips its coin for the first time. It doesn't look at how it landed. It just laughs.)*
+> - "Print a Final Proof... with ME as the only hero." → `ALIGN -10`, sets `CAP_PRIM_PRINTED`
+>   *(The press roars. Out comes a huge, glossy comic: "THE AMAZING {PLAYER}: THE ONLY HERO." Every other character is drawn very small in the background.)*
+>   **PRIM:** ...That's one ending, I suppose. Approved. *(She stares at it.)* It's very... loud.
+>   **CAPTION:** IT'S... A LOT OF {PLAYER}. THE CAPTION HAS COUNTED FORTY-ONE PICTURES OF {PLAYER}.
+>   **PRIM:** You had every choice in the world and you picked the one where nobody else matters.
+>   **PRIM:** I thought I hated choices. Maybe I just hated seeing someone choose badly. *(She leaves the comic on the podium.)*
+>   *(A week later, Prim is still found working at the Daily Caption, see below. The giant comic is sold at Back Issues as a joke. Gus: "Kid, people are buying it ironically. It's our best seller.")*
+> *(The Proof Press shuts down with a long sigh. Far above, the red ink fades from the whole city at once. The Holy Rolls sign is a pun again. The Captain Valor statue relaxes its pose and, somehow, winks.)*
+> **CAPTION:** MEANWHILE, ALL OVER CAPEWORTH... THE CITY GETS ITS MESS BACK!
+> **CAPTION:** BEAUTIFUL, CHOOSY, KA-POWING MESS!
+
+> *(Steele Tower. Commissioner Steele, Officer Bree and Dash wait. Gary has brought pizza with all the toppings.)*
+> **STEELE:** A Redactor printing over the whole city. And you stopped it with a printing press. By the book. A weird book.
+> **STEELE:** Here. The Sentinel crew had a spare flight suit made. In your size. Bree measured you while you weren't looking.
+> **BREE:** I'm VERY sneaky! For good! It's good sneaky!
+> *(Gets the **Sentinel Flight Suit**, Master Ink x1, 5,000 coins.)*
+> **DASH:** And guess who the Daily Caption just hired as a proofreader? Two red pencils. Very strict.
+> **PRIM (in a Daily Caption visor):** *Ahem.* Correction. "Proofreader and comic artist." Part-time. Approved.
+> **PRIM:** ...And Pathfinder? I still think you're a messy draft. *(a small smile)* Stet.
+**If `CAP_NULL_REFORMING` is set:**
+> **ADMIN NULL:** I got to monologue for nineteen whole minutes and NOBODY interrupted. Best. Day. Ever.
+> **NULL:** Prim, we should form a club. Former Redactors. We meet Thursdays. Gary brings pizza.
+> **GARY:** I DO bring pizza!
+
+**Result:** Sentinel Flight Suit, Master Ink, 5,000 coins. The city's "corrections" are undone. Prim works at the Daily Caption afterward (19.11). Sets `CAP_PROOF_DONE`.
+
+---
+
+### 19.8 New evolution quests (tutors, tallies and hints)
+
+### CAP-E07: "The Long Way Round" (Dashkit's steps, Comet Sneakers)
+**Type:** Evolution
+**Where:** The billboard track, Rooftop Run   **Trigger:** Talk to Coach Zuri Zane   **Needs:** `CAP_SEAL_1` (Climb)
+**Reward:** **Stride Card** (key item, counts steps for the lead Echo), **Comet Sneakers** (Shoes gear) at 10,000 steps, flag `CAP_E07_DONE`, `ALIGN` ±5
+
+> *(A running track painted across five billboard roofs. A woman in orange running gear jogs in place.)*
+> **COACH ZURI ZANE:** Go-go-go! New runner! Welcome to the Billboard Track! I'm Coach Zuri! Stretch! Stretch!
+> **ZURI:** You got a Dashkit? Cheetah cub? Goggles? Love 'em. They're born to run. But they don't grow from battles.
+> **ZURI:** They grow from MILES. Ten thousand steps with the cub leading your team. Every step counts.
+> **ZURI:** Here's a Stride Card. It counts for you. Go-go-go! But first, a race. Three laps. Me versus you.
+*(Race minigame: three laps around the billboards. A hole in the third billboard is a shortcut that skips half a lap.)*
+> **CAPTION:** A HOLE IN THE BILLBOARD! (REVVA DUNMORE MADE IT IN 1984. IT'S A LONG STORY.)
+> **{PLAYER} chooses:**
+> - "Run the whole track. No shortcuts." → `ALIGN +5`
+>   **ZURI:** Ha! The long way round! That's a real runner! Win or lose, that's the stuff!
+> - "Duck through the hole." → `ALIGN -5`
+>   **ZURI:** Hey! HEY! That's a hole! ...Okay, it's a very good hole. Don't tell the other runners.
+> **BATTLE:** Coach Zuri Zane (Dashkit A Lv 14, Crackleglide A Lv 14, Blurrcat A Lv 16 / Blurrcat B Lv 30, Zapglider B Lv 30, Blurrcat B Lv 32 / Velocheet C Lv 44, Shocksurge C Lv 44, Velocheet C Lv 45, Skystride C Lv 44)
+> **ZURI (if you win):** Smoked! I've been smoked! I love being smoked!
+> **ZURI (after):** And when it's a Blurrcat? Level thirty-eight in a thunderstorm. It runs right through time. Whoosh.
+> **ZURI (when the Stride Card hits 10,000, any visit):** TEN THOUSAND! Look at those little legs! Here. My old racing shoes. Comet Sneakers. Go-go-go!
+
+**Result:** Stride Card; Comet Sneakers at 10,000 steps. **Use:** Dashkit after **10,000 steps leading the party** → Blurrcat. Blurrcat at **Lv 38 during a thunderstorm** → Velocheet. Sets `CAP_E07_DONE`.
+
+---
+
+### CAP-E08: "Weather on Demand" (the Weather Dome, Forecast Remote, Snowline Scarf)
+**Type:** Evolution
+**Where:** The Weather Dome, Sparkton   **Trigger:** Enter the Dome   **Needs:** `CAP_M03_DONE`
+**Reward:** **Forecast Remote** (key item), **Snowline Scarf** (Accessory gear), flag `CAP_E08_DONE`, `ALIGN` ±5
+
+> *(A sunny glass lobby. Four doors: RAIN, STORM, SNOW, BLIZZARD. A woman in a yellow raincoat walks over. A tiny grey raincloud follows her, drizzling on her hat.)*
+> **DR. NIMBUS FAIRWEATHER:** Ninety percent chance of a visitor! Correct, as usual. Hello! I'm Dr. Nimbus.
+> **NIMBUS:** This is Drizzle. *(the cloud rumbles)* He's my assistant. He's a cloud.
+> **NIMBUS:** Capeworth is sunny almost every day. Lovely for parades. Terrible for weather Echoes.
+> **NIMBUS:** So I built the Dome. Four rooms, four weathers, all real. Echoes can't tell the difference.
+> **NIMBUS:** Squallets love rain. Blurrcats and Tempestras love storms. Chillpups love snow. Frostbills love blizzards.
+> **NIMBUS:** But I've got a problem. The Blizzard Room is jammed. Frozen solid. Drizzle's too scared to go in.
+*(Puzzle: the Blizzard Room. Slide across ice panels to reach three frozen vents and kick them clear. A wild Frostbill slides along beside the player and can be Rescued at the end.)*
+> **NIMBUS:** The blizzard's blowing! One hundred percent chance of brr! Thank you!
+> **NIMBUS:** Here. My own invention. The Forecast Remote. Once a day, anywhere outdoors in Capeworth, press a button.
+> **NIMBUS:** Rain, storm, snow or blizzard. One hour. Real weather. Be responsible. Weather is a big deal.
+> **NIMBUS:** Want to test it? Benedetta's herb garden is dry as toast. Or there's Mr. Moneybags's garden party. Very fancy.
+> **{PLAYER} chooses:**
+> - "Rain on Benedetta's herb garden." → `ALIGN +5`
+>   **BENEDETTA (Pageturner):** My basil! It's dancing! Is this you? Free buns for a week!
+> - "Rain on the garden party. It'll be hilarious." → `ALIGN -5`
+>   **MR. MONEYBAGS (Pageturner):** My top hat is FULL OF WATER. Who did this? I'll find out! Probably!
+> **NIMBUS:** Ha! Well. Weather is neutral. People aren't. Here, you'll want this for the Blizzard Room.
+> *(Gets the **Snowline Scarf**.)*
+
+**Weather Ascensions this unlocks** (the Dome rooms or the Forecast Remote both work):
+
+| Echo | Needs |
+|---|---|
+| Squallet → Tempestra | Lv 22 during rain |
+| Tempestra → Monsoonne | Lv 40 during a thunderstorm |
+| Blurrcat → Velocheet | Lv 38 during a thunderstorm |
+| Zapglider → Shocksurge | Lv 38 during a thunderstorm |
+| Chillpup → Cryoseal | Lv 24 during snow |
+| Slidequin → Glacierking | Lv 36 during a blizzard |
+| Ironpaw → Frostasset | Lv 38 with Villain alignment during a blizzard |
+| Mossgator → Bogroot | Lv 24 during rain |
+| Radarmole → Alleyward | Level up in Gutter Alley during rain (use the Remote **in Gutter Alley**) |
+| Dialchin → Stormchin | Level up at Phoenix Point during a thunderstorm (use the Remote **at Phoenix Point**) |
+
+**Result:** Forecast Remote, Snowline Scarf. Sets `CAP_E08_DONE`.
+
+---
+
+### CAP-E09: "Keep Calm" (Grumpod's comeback)
+**Type:** Evolution
+**Where:** The Calm Lab, Sparkton   **Trigger:** Talk to Dr. Ida Placid   **Needs:** `CAP_M03_DONE`
+**Reward:** **Calm Meter** (key item, counts comeback wins), Calm Tea x3 (cures Confusion), flag `CAP_E09_DONE`
+
+> *(A soft, quiet lab with beanbags and a lava lamp. A gentle woman in a cardigan breathes slowly.)*
+> **DR. IDA PLACID:** In, two, three, four. Out, two, three, four. Oh, hello. Sit. Breathe.
+> **IDA:** I study calm. And its opposite. Grumpods, mostly. The little toads in lab coats.
+> **IDA:** They're the gentlest Echoes in Sparkton. But they hold everything in. Every worry. Every frown.
+> **IDA:** And when they're nearly beaten, with almost no strength left... it all comes out at once. Big.
+> **IDA:** That's not a bad thing. Being angry is okay. It's what you do with it that matters.
+> **IDA:** Win a battle while your Grumpod is under ten percent health, and it'll grow. A comeback.
+> **IDA:** Here's a Calm Meter. It'll notice when it happens. Then come back, and we'll breathe together.
+> *(A Grumpod in the corner adjusts its glasses and nods very seriously.)*
+> **IDA (if the player has a Ragetoad):** Oh my. Look at that. Big, big feelings. In, two, three, four...
+> **IDA:** At level forty-five, a Ragetoad learns to clap its feelings into the ground. A Smashquake. Safely.
+> **IDA:** Battle me? Gently. Then not gently. Then gently again.
+> **BATTLE:** Dr. Ida Placid (Grumpod A Lv 15, Clearfrog A Lv 15, Ragetoad A Lv 17 / Ragetoad B Lv 31, Glassprite B Lv 31, Ragetoad B Lv 33 / Smashquake C Lv 46, Aegifrog C Lv 45, Ragetoad C Lv 44, Sorcerine C Lv 46)
+> **IDA (if you win):** Wonderful. You stayed calm the whole time. Or you hid it well. Both are skills.
+
+**Result:** Calm Meter. **Use:** Grumpod **wins a battle while under 10% HP** → Ragetoad. Ragetoad Lv 45 → Smashquake. Sets `CAP_E09_DONE`.
+
+---
+
+### CAP-E10: "Thirteen Straight" (Bulwarkle's streak, Shellsoldier gift)
+**Type:** Evolution
+**Where:** Training yard behind the Valor Dome   **Trigger:** Talk to Sergeant Hildy Steady   **Needs:** `CAP_SEAL_1`
+**Reward:** gift **Shellsoldier**, **Streak Board** access, Hero Snack x5 at 13 wins, flag `CAP_E10_DONE`
+
+> *(A dusty yard with obstacle courses and a big chalkboard. A short, strong woman with a whistle marches over.)*
+> **SGT. HILDY STEADY:** Hup, hup, hero! Fall in! You're slouching! Everyone slouches! Fix it!
+> **HILDY:** Sergeant Steady. I train recruits. Echo and human. Mostly I yell kindly.
+> **HILDY:** See this little tortoise? Wants to be a hero more than anything. Too small for the Hotline booth.
+> *(A skinny Shellsoldier in an oversized helmet salutes. Its helmet slides down.)*
+> **HILDY:** He can't lift a sandbag. But he never, ever quits. Watch.
+> *(The Shellsoldier pushes a sandbag one inch. Then another inch. Then falls over. Then gets up.)*
+> **HILDY:** That's a hero, recruit. Not the muscles. The getting up.
+> **HILDY:** Take him. Tonia Vim at the juice bar makes a Vigor Serum. One sip and he'll fill out.
+> *(Gift Shellsoldier at A Lv 10 / B Lv 26 / C Lv 40.)*
+> **HILDY:** Now. Once he's a Bulwarkle, he needs discipline. Thirteen battle wins in a row. No losses in between.
+> **HILDY:** My Streak Board counts. Lose one and it starts over. Hup, hup!
+> **HILDY:** And when he's a Vanguardon at fifty-five, with a hero's heart? Paragonshell. A legend. I'll cry. Loudly.
+> **HILDY:** One more tip. Beamsiers are team leaders. Level thirty-six with a FULL team of six behind them. Never alone.
+> **BATTLE:** Sgt. Hildy Steady (Shellsoldier A Lv 13, Visorsier A Lv 13, Serumshell A Lv 15 / Serumshell B Lv 30, Beamsier B Lv 30, Bulwarkle B Lv 32 / Vanguardon C Lv 46, Opticommand C Lv 45, Bulwarkle C Lv 45, Redeemfang C Lv 46)
+> **HILDY (if you win):** Outstanding! Drop and give me... no, you've earned a rest. Drop and give me a nap.
+> **HILDY (at 13 in a row):** THIRTEEN! Look at that streak! Hero Snacks for the team! Hup, HUP!
+
+**Result:** Shellsoldier, Streak Board. **Use:** Bulwarkle **wins 13 battles in a row** → Vanguardon. Vanguardon Lv 55 **with Hero alignment** → Paragonshell. Beamsier Lv 36 **with a full party of 6** → Opticommand. Sets `CAP_E10_DONE`.
+
+---
+
+### CAP-E11: "Bullseye" (Trickfisher's critical hits)
+**Type:** Evolution
+**Where:** The archery roof, Rooftop Run   **Trigger:** Talk to Fletcher Finch   **Needs:** `CAP_SEAL_1`
+**Reward:** **Bullseye Board** access, **Keen Feather** (held: critical-hit rate up) at 30 crits, flag `CAP_E11_DONE`
+
+> *(A flat roof with hay-bale targets. A lanky man in a teal hoodie fires an arrow without looking. Bullseye.)*
+> **FLETCHER FINCH:** Eh. Bullseye. *(shrug)* Hey. Fletcher. I shoot stuff. Targets. Not people. Mostly hay.
+> **FLETCHER:** Quiverlings, right? Little kingfishers with suction-cup arrows. They're my favorite.
+> **FLETCHER:** They've got no big powers. Just aim. Lots and lots of aim.
+> **FLETCHER:** A Trickfisher grows up when it lands thirty critical hits. Clean shots. My Bullseye Board keeps score.
+> **FLETCHER:** Keen moves, focus, a little luck. Eh. Mostly practice. Wanna battle? Eh. Sure you do.
+> **BATTLE:** Fletcher Finch (Quiverling A Lv 14, Songale A Lv 14, Trickfisher A Lv 16 / Trickfisher B Lv 30, Shriekgale B Lv 30, Trickfisher B Lv 32 / Bullseyer C Lv 44, Sonicrest C Lv 44, Bullseyer C Lv 45, Crescentmoth C Lv 44)
+> **FLETCHER (if you win):** Eh. Good shot. Really good shot. *(shrug)* I'm impressed. This is my impressed face.
+> **FLETCHER (at 30 crits):** Thirty! Eh! That's... that's actually amazing. Here. A feather from my lucky arrow.
+
+**Result:** Bullseye Board. **Use:** Quiverling Lv 20 → Trickfisher. Trickfisher **lands 30 critical hits** → Bullseyer. Sets `CAP_E11_DONE`.
+
+---
+
+### CAP-E12: "The Bit" (Gabblotl's losses, Fourth Wall tutor)
+**Type:** Evolution / Move tutor
+**Where:** The comedy stage, Boardwalk of Bad Ideas   **Trigger:** Talk to Stan Quipley   **Needs:** `CAP_M04_DONE`
+**Reward:** **Heckle Log** (counts losses), teaches **Fourth Wall** (Toon). Cost: 1 Whoopee Cushion squeeze (free), or 1,500 coins. Flag `CAP_E12_DONE`
+
+> *(A tiny stage with one spotlight and a microphone. A man in a loud checked jacket taps it.)*
+> **STAN QUIPLEY:** Is this thing on? *(tap tap)* Is it? Hello? Nobody? Great crowd. Great. One person.
+> **STAN:** Stan Quipley. Comedian. My jokes flop. Every one. I love it. You know why?
+> **STAN:** Every flop is practice. Every boo is a lesson. My Gabblotl taught me that.
+> *(A giggling magenta axolotl in a grey ninja mask waves two toy swords.)*
+> **STAN:** Gabblotls don't grow by winning. They grow by losing. Ten losses, and they toughen up. Mercalotl.
+> **STAN:** Anywhere counts. Here, Toonvale, wherever. I keep a Heckle Log. Here, take a copy.
+> **STAN:** And a Mercalotl at level forty? If it knows Fourth Wall, it goes full Quipster. It talks to... you know.
+> **STAN:** *(He points straight at the screen.)* Them.
+> **CAPTION:** WAIT. IS HE LOOKING AT... THE PLAYER?
+> **STAN:** Hi, Caption! Big fan.
+> **CAPTION:** ...THE CAPTION HAS NEVER BEEN TALKED TO BEFORE. THE CAPTION IS BLUSHING. CAPTIONS CAN'T BLUSH.
+> **STAN:** I teach Fourth Wall. It's a Toon move. You turn and talk to the audience, and the foe gets confused.
+> **{PLAYER} chooses:**
+> - "Teach it!" → **STAN:** "Turn. Wink. Say something nobody should be able to hear. ...Perfect! Flop-tastic!"
+> - "Not now." → **STAN:** "Ha! That's my line! I say that to every crowd!"
+
+**Result:** Heckle Log, Fourth Wall tutor. **Use:** Gabblotl **loses 10 battles** with it in the party → Mercalotl. Mercalotl at **Lv 40 knowing Fourth Wall** → Quipster. Sets `CAP_E12_DONE`.
+
+---
+
+### CAP-E13: "Small Problems" (Shrink Down tutor, Size Dial)
+**Type:** Evolution / Move tutor / Evolution item
+**Where:** The Micro Lab, Sparkton   **Trigger:** Talk to Professor Tiberius Teeny   **Needs:** `CAP_M03_DONE`
+**Reward:** teaches **Shrink Down** (Metal), **Size Dial** (held, Shrinkshrew evolution item), flag `CAP_E13_DONE`, `ALIGN` ±5
+
+> *(A lab full of magnifying glasses and ant farms. A VERY tall man ducks under the door frame and whispers.)*
+> **PROFESSOR TIBERIUS TEENY:** *(whispering)* Hello. Shhh. Softly. The ants are working.
+> **TEENY:** I study small things. Ants. Beetles. Pipshrews. The tinier the better. I am, sadly, enormous.
+> **TEENY:** Pipshrews can shrink. If they know the move Shrink Down, they learn to do it on purpose.
+> **TEENY:** I can teach that. But first. A small problem. An ant queen lost her crown crumb. Under the floor.
+> **TEENY:** I can't fit. You can. With this. *(He hands over a dial on a belt.)* It's a Size Dial. Turn it.
+*(The player shrinks to ant size for a short maze under the floorboards, riding a beetle with a wild Pipshrew. The crown crumb is guarded by a giant (normal-sized) spider... which turns out to be a Webbit that just wants to help.)*
+> **CAPTION:** OUR HERO IS VERY SMALL! THE CAPTION IS NOW VERY LARGE BY COMPARISON. (THE CAPTION IS ENJOYING THIS.)
+> *(Next to the crumb: a shiny lost ring, a dropped coin purse and a sugar cube.)*
+> **{PLAYER} chooses:**
+> - "Just the crown crumb. The rest isn't mine." → `ALIGN +5`
+>   **TEENY (later):** You left the purse? Mrs. Fitzgerald dropped it last year. I'll return it. Kind. Small kindness. My favorite size.
+> - "Crumb, ring and coin purse. Finders keepers." → `ALIGN -5`, +600 coins
+>   **TEENY (later):** Hmm. Big pockets for a small person.
+> *(Back at full size. The ant queen gets her crumb and does a tiny dance.)*
+> **TEENY:** Thank you. Now. Shrink Down. Watch. Think small thoughts. Smaller. Smaller... yes!
+> **TEENY:** And keep the Size Dial. A Shrinkshrew holding it at level forty learns the opposite trick.
+> **TEENY:** It turns the dial all the way up. Gigantic. Please do that OUTSIDE.
+
+**Result:** Shrink Down tutor (free, repeatable), Size Dial. **Use:** Pipshrew **knows Shrink Down** → Shrinkshrew. Shrinkshrew at **Lv 40 holding the Size Dial** → Gigashrew. Teeny sells more Size Dials (2,500). Sets `CAP_E13_DONE`.
+
+---
+
+### CAP-E14: "Fire Safety" (Flame On tutor, the Kettleby Family)
+**Type:** Evolution / Move tutor
+**Where:** Firehouse No. 9, Seam Street   **Trigger:** Talk to Fire Chief Hettie Hydrant   **Needs:** `CAP_SEAL_1`
+**Reward:** teaches the move **Flame On** (Blaze), gift **Flareamander** (from Rocco Kettleby), flag `CAP_E14_DONE`
+
+> *(A red firehouse with a shiny truck. A big woman in a helmet slides down the pole and lands with a THUD.)*
+> **FIRE CHIEF HETTIE HYDRANT:** THUD! That's my landing! Chief Hydrant! Fire safety is everybody's job! Stop, drop and roll!
+> **HETTIE:** I know what you're thinking. A fire chief teaching a fire move? That's backwards!
+> **HETTIE:** Nope! The safest fire is a fire somebody knows how to control. That's the whole lesson.
+> **HETTIE:** I teach Flareamanders the move Flame On. They burst into flame and fly. On purpose. Carefully.
+> **HETTIE:** Learn it, and at level twenty-eight they become Pyromanders. Sky-high and safe!
+> **HETTIE:** But first! Today's our picnic with the Kettlebys! Explorer family! Very loud! Very nice!
+
+> *(The picnic yard. A family in matching teal jumpsuits: a mom in goggles, a quiet girl, a show-off teen and a grumpy, gentle uncle.)*
+> **DR. SIGRID KETTLEBY:** Fascinating! A Pathfinder! Did you know your Lorebook has a 96-page spine? I measured. From here.
+> **JUNIE KETTLEBY:** *(softly)* Hi. I'm Junie. Mom measures everything. Sorry.
+> **ROCCO KETTLEBY:** Rocco! Fastest Kettleby! Hottest Kettleby! My Flareamander can write my name in the sky!
+> **UNCLE OTTO KETTLEBY:** Rocco. You wrote "ROCOC" last time. Sit down. Eat a sandwich.
+> **SIGRID:** We explore. Caves, oceans, other dimensions. Mostly the cave behind the bakery. It's surprisingly deep.
+> **ROCCO:** Battle! Family battle! Two on two! Me and Otto! Come ON!
+> **BATTLE (double):** Rocco and Uncle Otto Kettleby
+> - Tier A: Flareamander Lv 15, Rubbledillo Lv 15, Flareamander Lv 16, Bricklo Lv 17
+> - Tier B: Pyromander Lv 31, Bricklo Lv 31, Pyromander Lv 32, Bricklo Lv 33
+> - Tier C: Pyromander Lv 45, Boulderbrute Lv 45, Pyromander Lv 46, Boulderbrute Lv 47
+> **ROCCO (if you win):** Aw, MAN! We had a combo! It was gonna be so cool!
+> **OTTO (if you win):** Good battle. Rocco, say good battle.
+> **ROCCO:** ...Good battle. Hey! Here! One of my Flareamander's babies. It likes you. It never likes anybody!
+> *(Gift Flareamander at A Lv 13 / B Lv 28 / C Lv 41.)*
+> **OTTO:** Psst. Kid. My Bricklo only grew up at forty-two because Rocco's hotheads were on the team.
+> **OTTO:** Rock and fire. Brothers in arms. Keep a Flareamander's line with your Bricklo. You'll see.
+> **SIGRID:** And our ferrets! Elastorets love Volta Labs. Level one up there and it stretches into genius.
+> **JUNIE:** *(softly)* My glass frogs grow when they trust you all the way. Max Bond. They're shy. Like me.
+> **SIGRID:** Junie. Battle the Pathfinder. You're better than all of us. She won't say so.
+> **BATTLE:** Junie Kettleby and Dr. Sigrid Kettleby (double): (Clearfrog + Ferretch A Lv 15 / Glassprite + Elastoret B Lv 32 / Aegifrog + Pliamind C Lv 47, plus Glassprite + Elastoret at the same tier -1)
+> **JUNIE (if you win):** ...That was fun. *(tiny smile)*
+> **HETTIE (after):** Now! Flame On! Stand back. Everybody. Further. Good. Stop, drop and roll if you need it!
+
+**Result:** Flame On tutor (free), Flareamander. **Use:** Flareamander at **Lv 28 knowing Flame On** → Pyromander. Bricklo at **Lv 42 with a Flareamander-line Echo in the party** → Boulderbrute. Elastoret **levels up at Volta Labs** → Pliamind. Glassprite **at max Bond** → Aegifrog. Sets `CAP_E14_DONE`.
+
+---
+
+### CAP-E15: "Unchained" (Chain Lash tutor, the Dread Tally)
+**Type:** Evolution / Move tutor
+**Where:** Mags McCoy's camp, the Reject Pile   **Trigger:** Talk to Mags after CAP-S35   **Needs:** `CAP_S35_DONE`
+**Reward:** teaches **Chain Lash** (Shadow), **Dread Tally** (counts Dread-type foes defeated), Master Ink at 100, flag `CAP_E15_DONE`
+
+> **MAGS McCOY:** Well, butter my boots. You and that calf are getting along like biscuits and gravy.
+> **MAGS:** Now, I see you've got a flying squirrel. Glidegrim? Those come from down here, too. Rejected drafts.
+> **MAGS:** Somebody wrote 'em as a soldier who came back from the shadows with a living cape. Then threw the page out.
+> **MAGS:** They grow at night, at eighteen. Then at thirty-two. Then they need my move. Chain Lash.
+> **MAGS:** It's not mean. It's a lasso, really. You catch a monster, you don't hurt it. You hold it still and talk.
+> **MAGS:** Once a Necrosquirrel's caught a hundred Dread types, it becomes the king of the whole underworld page.
+> **MAGS:** I keep a Dread Tally. Every Dread foe you beat, anywhere. Here, Hollowmere, wherever. A hundred.
+> **MAGS:** The Reject Pile's full of 'em. Sketchy little Dread drafts. They respawn every night. Go nuts. Politely.
+> **{PLAYER} chooses:**
+> - "Teach Chain Lash." → **MAGS:** "Swing low. Swing slow. Catch, don't crush. ...Yeehaw, that's it!"
+> - "Not now." → **MAGS:** "Suit yourself. I'll be here. Roasting. Always roasting."
+> **MAGS (at 100 on the Tally):** One hundred! You've talked to more monsters than I have! Have a Master Ink. And a marshmallow.
+
+**Result:** Chain Lash tutor (free), Dread Tally. **Use:** Glidegrim at **Lv 18 at night** → Chainglider. Chainglider Lv 32 → Hellglide. Hellglide **knows Chain Lash** → Necrosquirrel. Necrosquirrel **defeats 100 Dread-type foes** → Underlord. Sets `CAP_E15_DONE`.
+
+---
+
+### CAP-E16: "Turn It Up" (Sonic Cry tutor)
+**Type:** Evolution / Move tutor
+**Where:** The Echo Chamber club, Gutter Alley   **Trigger:** Talk to Dee-Dee Decibel at night   **Needs:** `CAP_SEAL_2`
+**Reward:** teaches **Sonic Cry** (Gale), Earplugs (held: immune to sound-based moves), flag `CAP_E16_DONE`
+
+> *(A basement club. Speakers taller than doors. A woman with spiky blue hair and a denim jacket tunes a guitar.)*
+> **DEE-DEE DECIBEL:** OH HEY! A FAN! OR A NEW FAN! WELCOME TO THE ECHO CHAMBER!
+> **DEE-DEE:** Sorry. I talk loud when I'm happy. I'm always happy. So. Loud.
+> **DEE-DEE:** Songales come to my shows. Little nightingales in leather jackets. They sing along. Off-key. I love it.
+> **DEE-DEE:** At twenty-two they're Shriekgales. Then I teach 'em Sonic Cry. One big note. It shatters glass.
+> **DEE-DEE:** Then BOOM. Sonicrest. Street-ripping, window-rattling, record-breaking. Safely! With earplugs!
+> **DEE-DEE:** Sing with me first. Three notes. High, low, LOUDEST.
+*(A rhythm minigame: match three notes. Any score passes. A high score gives Earplugs.)*
+> **DEE-DEE:** THAT WAS ROCK AND ROLL! Okay. Sonic Cry. Open your beak. Think of the moon. And SCREAM.
+> **CAPTION:** *SKREEEEEEEEE!* (THE CAPTION'S LETTERS RATTLED. A LITTLE.)
+> **BATTLE:** Dee-Dee Decibel (Songale A Lv 14, Kidbolt A Lv 14, Shriekgale A Lv 16 / Shriekgale B Lv 30, Wordgoat B Lv 30, Sonicrest B Lv 32 / Sonicrest C Lv 44, Wordgoat C Lv 44, Sonicrest C Lv 45, Monsoonne C Lv 45)
+> **DEE-DEE (if you win):** ENCORE! ENCORE! FOR YOU, NOT ME! I LOST!
+
+**Result:** Sonic Cry tutor (free). **Use:** Songale Lv 22 → Shriekgale. Shriekgale **knows Sonic Cry** → Sonicrest. Sets `CAP_E16_DONE`.
+
+---
+
+### CAP-E17: "Borrowed Power" (Drainskunk's four types)
+**Type:** Evolution (hint)
+**Where:** Academy hallway, Mayhem Isle   **Trigger:** Talk to Copycat Cora with any Siphunk-line Echo in the party   **Needs:** `CAP_SEAL_4`
+**Reward:** **Move Mirror** (key item: shows the types of an Echo's four moves), flag `CAP_E17_DONE`
+
+> *(A student in a mismatched outfit: one shoe from Hemline's, one from the Boardwalk, a hat that's very clearly Pemberton's.)*
+> **COPYCAT CORA:** Oh, hello, darling! *(Queen Mayhem's voice)* ...Sorry. I mean, hiya, partner! *(Mags's voice)* ...Sorry.
+> **CORA:** I copy people. I can't help it. I don't know what my own voice sounds like.
+> **CORA:** That Siphunk of yours is like me! A little skunk that borrows powers with a touch. Gloves on, always.
+> **CORA:** At twenty-two it's a Drainskunk. Then it needs to know moves from four different types. All at once.
+> **CORA:** Like it's holding four borrowed powers. Then it figures out it's a hero of its own. Absorbuna!
+> **CORA:** Here's a Move Mirror. It shows your four move types. Like four outfits on one person.
+> **CORA:** *(in her own voice, quietly)* ...I wonder what my four would be.
+> **{PLAYER} chooses:**
+> - "Maybe your voice is all of them together." → **CORA:** *(a long pause)* "...Huh. That's... me. That's MY idea." *(She smiles in a new way.)*
+> - "Just pick one and stick with it." → **CORA:** "Pick one? Ha! You sound like a proofreader." *(She copies your voice.)* "Just pick one!"
+
+**Result:** Move Mirror. **Use:** Drainskunk **knows moves of 4 different types** and levels up → Absorbuna. Sets `CAP_E17_DONE`.
+
+---
+
+### CAP-E18: "Rainy Night Beat" (Radarmole, Gumshoe Trench Coat)
+**Type:** Evolution / Gear
+**Where:** Gutter Alley, at night   **Trigger:** Talk to Inspector Grey at night with a Molesense-line Echo in the party   **Needs:** `CAP_SEAL_2`
+**Reward:** **Gumshoe Trench Coat** (Top gear), flag `CAP_E18_DONE`, `ALIGN` ±5
+
+> **INSPECTOR GREY:** Kid. You've got a star-nosed mole. Little suit. Dark glasses. I'd know that nose anywhere.
+> **GREY:** Those moles can't see much. Doesn't matter. They hear rain on every roof. They smell every footprint.
+> **GREY:** Best partners on the beat. Better than me. Don't tell my captain.
+> **GREY:** Walk the beat with me tonight. Three calls. Let the nose lead.
+*(Three short night cases, each solved by letting the Molesense "sniff": a lost dog (found under the noodle stand), a squeaky window (a Gigglet stuck in it) and a missing saxophone (Sax Sanchez left it on the Clocktower stairs).)*
+> **SAX SANCHEZ:** My sax! *(a sad saxophone note)* That's a happy note. It just sounds sad. It's the law.
+> *(On the last case, the player finds Robbie Rook's spare grappling hook in a puddle.)*
+> **{PLAYER} chooses:**
+> - "Return it to Robbie." → `ALIGN +5`
+>   **ROBBIE:** My hook! The good one! You're a pal.
+> - "Keep it. Robbie has plenty." → `ALIGN -5`, +Smoke Pellet x3 (sold for coins)
+>   **GREY:** Hm. A detective notices what people do when they think nobody's watching. I'm a detective.
+> **GREY:** Good beat. Here. My old trench coat. It's been rained on for thirty years. Smells like it, too.
+> **GREY:** You'll see things in the rain other folks miss. Clues. Little sparkles.
+> **GREY:** Moles grow at twenty after dark. Then they want rain. Here in the alley, in the rain. That's their street.
+
+**Result:** Gumshoe Trench Coat. **Use:** Molesense at **Lv 20 at night** → Radarmole. Radarmole **levels up in Gutter Alley during rain** → Alleyward (Gutter Alley rains on most nights; or use the Forecast Remote there). Sets `CAP_E18_DONE`.
+
+---
+
+### CAP-E19: "Other new Ascension tips" (NPC hints)
+**Type:** Evolution (hints)
+**Where:** around the city   **Trigger:** Talk to the NPC with that Echo's line in the party   **Needs:** see each row
+
+| Echo | Needs | Who explains it | Their line |
+|---|---|---|---|
+| Foalwarden → Bracemare → Lassonne | Lv 16, Lv 30 | Judge Gavelle | "Little warrior foals. Sixteen, thirty. Then my Cord, then a hero's heart and all your love." |
+| Amazonyx → Truthmare | Max Bond with Hero alignment | Judge Gavelle | "Truth and kindness, held at once. That's how a queen becomes a legend." |
+| Glimmet → Oathfly | Lv 18 | Juno Ray | "Eighteen, and it'll put on a flight suit. Roger that." |
+| Finling → Tridentide | Lv 20 | Marisol Reef | "Twenty, and it grabs a little spear. Minnow becomes a guard." |
+| Clawgrit → Ferrobadger → Ragebadger | Lv 16, Lv 30 | Dr. Forgeworth | "Sixteen. Thirty. Then the Alloy. Here. Hotter." |
+| Adamaul → Healfang | Lv 55 with max Bond | Dr. Forgeworth | "An unbreakable thing that also loves you? Rarest metal there is." |
+| Pangolord → Vibrascale → Kinglet | Lv 18, Lv 32 | Curator Opal | "Eighteen, thirty-two, then the herb before the crowns. Regal!" |
+| Herbking → Throneclad | Max Bond | Gardener Oolong | "A king who's loved. Not feared. Loved. Then it takes the throne." |
+| Kidbolt → Wordgoat | Use a Thunder Word | Wendell Wordwell | "One word, whispered bravely. Which is to say: stand back." |
+| Lemyst → Runelemur → Cloaklemur | Lv 18, Lv 30 at night | Madame Orla Vey | "Eighteen. Then thirty, in the dark. The cards foresee... robes." |
+| Arcanemur → Sorcerine | Lv 56 at Phoenix Point under a full moon | Madame Orla Vey; moon date in Sol's Moon Almanac (CAP-S31) | "The lighthouse, the full moon, and a very old lemur. Sorcery supreme." |
+| Siphunk → Drainskunk | Lv 22 | Copycat Cora | "Twenty-two! Then the four types. Copycat says!" |
+| Visorsier → Beamsier | Lv 20 | Sgt. Steady | "Twenty, and its visor clicks on. Eyes front, recruit!" |
+| Cinderdingo → Chaindingo | Lv 24 at night | Grandma Revva | "Twenty-four, after dark. The flame comes out to say sorry." |
+| Wrenlet → Sidewren | Lv 16 | Robbie Rook | "Sixteen. Little cape. Short. Yellow. Don't laugh. I had one too." |
+| Possumlaw → Verdictpos | Lv 22 | Judge Gavelle | "Twenty-two, and it argues its first case. *(bang)*" |
+| Puffbrella → Mobsterpuff | Lv 32 at Halftone Harbor at night | Baron Brolly (19.10) | "The harbor, at night, at thirty-two. Where every boss gets his start. Heh." |
+| Ringburgle → Prowltail → Heistress | Lv 20 at night; level up at the Glint Museum at night | Velvet Vane (19.10) / Curator Opal | **VANE:** "Twenty, after dark. Then a midnight stroll through the Glint, darling. Don't touch the sandwich." |
+| Vinegecko → Thornlizard | Lv 22 | Professor Sprig | "Twenty-two. Then the Bloom. The fern says hello." |
+| Burlacrow → Dreadcrow → Panicrow | Lv 24 at night; 25 status conditions | Pemberton (Fuss Counter, CAP-E06) | "Your Dreadcrow counts too! Twenty-five fusses! I'm counting! Honestly!" |
+| Blinkaye → Poofaye | Lv 30 at night | Stargazer Sol | "Thirty, at night. It teleports to the moon and back. Well. To the chimney." |
+| Frostbill → Slidequin | Lv 18 | Dr. Nimbus | "Eighteen! Then a blizzard at thirty-six. Blizzard Room's always open!" |
+| Rubbledillo → Bricklo | Lv 20 | Uncle Otto Kettleby | "Twenty. Then forty-two with a hothead on the team." |
+| Ferretch → Elastoret; Clearfrog → Glassprite | Lv 22 each | Dr. Sigrid Kettleby | "Twenty-two, both of them! I measured!" |
+| Calfdoom → Stonehoof | Lv 22 | Mags McCoy | "Twenty-two. Big hoof, bigger heart. Or bigger horns." |
+| Hoodlynx → Empalynx | Lv 22 | Rae Duskwood | "Twenty-two. It starts to feel everything. It's a lot." |
+| Crackleglide → Zapglider | Lv 20 **in Sparkton** | Dr. Hana Halflife | "Twenty, inside Sparkton's limits. Half the voltage is in our streets!" |
+| Lunamoth → Crescentmoth | Lv 22 at night | Stargazer Sol | "Twenty-two at night. Then the full moon on these roofs." |
+| Tycoonmole → Powermole | Lv 38 at Steele Tower | Mr. Moneybags (19.10) | "At thirty-eight, take it to Steele Tower. The tallest building! It'll feel rich!" |
+| Powermole → Megacorp | Use an Arc Core with Villain alignment | Mr. Moneybags | "An Arc Core and a crooked cape. That's how empires start. I'm told." |
+| Cardcraw → Chargecraw → Kineticraw | Lv 24; level up on the Boardwalk of Bad Ideas | The Great Fanfare | "Twenty-four. Then a hand dealt on my Boardwalk. Ta-DAAA!" |
+| Mossgator → Bogroot | Lv 24 during rain | Professor Sprig | "Rain at twenty-four. Then the Bloom and all your love." |
+| Pupsoldier → Ironpaw | Lv 20 | Corporal Clem | "Twenty. The leg brace. Steady on." |
+| Hexkit → Chaosvix | Lv 22 | Tamsin Marlowe | "Twenty-two. Then it's got to decide what to change. And what not to." |
+| Glidefin → Starskim | Lv 24 | Lt. Nova Quinn (Pageturner, after CAP-S39) | "T-minus twenty-four levels. Then it surfs to space." |
+| Minkspy → Stingmink | Lv 20 | Agent Ash Avery | "Twenty. Stingers on. Quietly." |
+| Quillode → Magnechid | Lv 24 | Lodestar Lucius | "Twenty-four. Attract, repel." |
+| Mentorquill → Magnetutor, Ledgermink → Shroudmink, Soarwing → Skystride, Doomhorn → Endbringer, Hexlynx → Demonlynx, Frostasset → Coldwolf, Unravix → Ruinvixen | "Level up" (the roster gives no level; see 19.16) | The NPC from that family's split quest | e.g. **ROBBIE:** "Once it's gone solo, it just keeps growing. One more level and it's a legend." |
+
+---

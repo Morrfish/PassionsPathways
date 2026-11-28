@@ -1790,9 +1790,1222 @@ Every name below is new. Each has a verbal habit, so they sound like someone. Qu
 | **Bellhop Jasper Larkspur** | Snowdrift Grand Hotel | Twinhog Lv 62, Hedgemaze Lv 64 | "Luggage first, then—" | "—a lovely loss. Do enjoy your stay." |
 | **Bellhop Juniper Larkspur** | Snowdrift Grand Hotel | Twinhog Lv 62, Blizzarine Lv 64 | "—then a battle, if you'd—" | "—like. We liked it. Mostly." |
 | **Ski Instructor Bjorn** | Snowdrift Grand Hotel grounds | Snowvixen Lv 62, Naughtyhorn Lv 64 | "Knees bent! Lean forward! Battle!" | "You leaned better." |
-| **Clerk Nadia** | Vault Video, aisles | Stubwhisp Lv 62, Stubfang Lv 62, Dialupwing Lv 64 | "Be kind. Rewind. Battle." | "I rewound. Still lost." |
+| **Clerk Nadia** | Vault Video, aisles | Stubwhisp Lv 62, Stubfang Lv 62, Dialupwing Lv 64 | "Late fees are scary. I am scarier. Battle!" | "Okay. You win. No late fee." |
 | **Night-Vision Nora** | Camp Lost Pines, the Stickwood | Nightlens Lv 61, Tripodeer Lv 63, Stickstag Lv 64 | "I can see you. In green. You look scared." | "Battery's dead. Also my team." |
 | **Ranger Holloway** | Camp Lost Pines, the Ranger Tower | Woodchum Lv 62, Cabinchuck Lv 64, Pursuell Lv 64 | "Ranger rules: leave no trace. Except a battle." | "Leave no trace. Of my winning streak." |
 | **Prom King Brock** | Dreamlane High gym | Cygnelle Lv 61, Flockmind Lv 63, Partymask Lv 64 | "Every prom needs a king. Every king needs a battle." | "Crown's yours. Sort of. Don't take it, it's rented." |
 | **Graveyard Goth Ravenna** | Hilltop Graveyard | Chromadil Lv 62, Spherollo Lv 64, Glimpsur Lv 64 | "I come here to relax. You're making it loud." | "Okay. That was fun. Don't tell anyone I said fun." |
 | **Parade Clown Bonbon** | Carnival parade route | Mallowpup Lv 61, Puffsquish Lv 63, Hivegleam Lv 63 | "Honk! Battle! Honk honk!" | "...honk." |
+
+---
+
+### 14.5 New side quests
+
+#### New flags used in 14.5 to 14.8
+| Flag | Meaning |
+|---|---|
+| `MAR_TRAM` | The Backlot Tram is running (set by MAR-S09) |
+| `DRESSUP` | The Dress-Up Page is unlocked |
+| `MAR_S09` ... `MAR_S37` | Side quest done |
+| `MAR_E06` ... `MAR_E16` | Evolution quest done |
+| `MAR_X01` ... `MAR_X05` | Lost Trailers arc step done |
+| `MAR_MUD_WORD` | The word you wrote on Mudwarden: `GUARD`, `FRIEND` or `HOME` |
+| `MAR_TONIC` | `CALM` or `WILD`: the tonic Dr. Fennimore gave you first |
+| `MAR_GIDEON` | `DAWN` or `MOON`: how Gideon's vigil ended |
+| `MAR_DUET` | You finished the duet with a Maskwhit-line Echo |
+| `MAR_AQUA` | `LOAN` or `FREE`: what Dr. Vance did with her aquarium |
+| `MAR_REEL_PICK` | `CLASSIC` or `REMAKE`: Buck Starling's double feature pick |
+| `MAR_PROM` | `STOOD` (you stood by Daisy) or `CROWN` (you pushed her to win the crown) |
+| `MAR_TWIST` | The Twist Ending event has played |
+| `MAR_RUMOR` | You heard the Campfire Rumor |
+| `MAR_BURL` | `TRUTH` or `RUMOR`: what you told the campers about the Mossgroves |
+| `BIRTHDAY` | The in-game date you chose as your birthday |
+| `MAR_HOUSES` | Marquee houses visited (0 to 12) |
+| `MAR_SNIP` | `EDMUND` or `VINCENT`: who Snip works for after MAR-X05 |
+
+---
+
+### MAR-S09: "Costume Fitting"
+**Type:** Side
+**Where:** The Lobby, the Green Room's Dressing Room   **Trigger:** Walk past the tram stop after `MAR_ARRIVED`; Lulu Spoke sends you to the Green Room   **Needs:** `MAR_ARRIVED`
+**Reward:** the **Dress-Up Page** in the Lorebook, a Tram Pass, the plain **Marquee Tee** (no power-up). Sets `DRESSUP`, `MAR_TRAM`, `MAR_S09`
+
+> *(A striped tram rolls up beside the Ticket Booth. Its bell rings. A woman in a conductor's cap leans out.)*
+> **LULU SPOKE:** Ding! New tram, new stops, new scary parts! Ding!
+> **LULU SPOKE:** Lulu Spoke, conductor. Six film sets out there nobody's visited in forty years.
+> **LULU SPOKE:** But I can't let you on dressed like THAT. Ding. Studio rules. Costume first.
+> **{PLAYER} chooses:**
+> - "What's wrong with my clothes?" → **LULU SPOKE:** "Nothing! They're just not in the movie yet. Ding!"
+> - "There are rules about clothes?" → **LULU SPOKE:** "Up here there are rules about EVERYTHING. Green Room. Go!"
+> *(Behind the Green Room's beds, a curtain pulls back on a room full of costume racks and a tall mirror lined with bulbs.)*
+> **CONSTANCE HEM:** Mmf. Stand there. On the X. No, the other X.
+> *(A small woman with a measuring tape around her neck and pins in her mouth circles {PLAYER}.)*
+> **CONSTANCE HEM:** Constance Hem. Wardrobe Mistress. Forty years of costumes and no actors to wear them.
+> **CONSTANCE HEM:** Every costume in the Marquee remembers its movie. Put one on, and you borrow a little of it.
+> **CONSTANCE HEM:** A lifeguard's slicker sees through fog. An usher's cap knows the dark aisles. Mmf.
+> **CONSTANCE HEM:** You won't find them on my racks, mind. They wandered off with their movies.
+> **CONSTANCE HEM:** Find them out there. Earn them. Then come show me. I'll pin them on your page.
+> *(She taps the Lorebook. A new tab appears: a little paper doll of {PLAYER} with six empty outlines.)*
+> **{PLAYER} got the DRESS-UP PAGE!**
+> **CONSTANCE HEM:** Head, Top, Bottom, Shoes, Accessory, Back. One of each. Mix and match.
+> **CONSTANCE HEM:** For today, a plain tee. It does nothing. It's comfortable. Comfort is underrated.
+> **{PLAYER} got the MARQUEE TEE!**
+> **{STARTER}:** *(It tugs at the tee's sleeve, then sits on the mirror counter, waiting for its own costume.)*
+> **CONSTANCE HEM:** No, dear. Echoes are already in costume. They're born in costume. Mmf.
+> *(Back at the tram.)*
+> **LULU SPOKE:** Ding! Now you look like a movie! Here's your pass. All six stops. All aboard!
+> **TRAILER VOICE:** IN A WORLD... where the costumes... are also... the power-ups...
+> **LULU SPOKE:** He's going to narrate every stop, isn't he. Ding.
+
+**Result:** the Backlot Tram runs to all six new sets. The Dress-Up Page is open (rules in 14.7). Constance Hem rewards you with a small speech each time you bring a new piece ("Mmf. That's a costume with a story.").
+
+---
+
+### MAR-S10: "Title Card"
+**Type:** Side
+**Where:** The Silent Backlot, the Crooked Town   **Trigger:** Ride the tram to stop 1   **Needs:** `MAR_TRAM`
+**Reward:** **Napsloth** (gift, Lv 55), **Silent Reel** x1, 5 Reel Ink. Sets `MAR_S10`
+
+> *(Everything is black, white and grey. The streets lean. The houses are painted on flat boards with crooked windows. A piano plays somewhere. There is no other sound. Not even footsteps.)*
+> **TRAILER VOICE:** IN A WORLD... with no sound at all...
+> **TRAILER VOICE:** ...except, apparently... me.
+> *(A man in riding boots and a beret marches up, shouting into a megaphone. No sound comes out. A title card drops down on a string.)*
+> **DIRECTOR CRANK:** [TITLE CARD: YOU! YES, YOU! YOU HAVE A FACE FOR PICTURES!]
+> **DIRECTOR CRANK:** [TITLE CARD: IGNATIUS CRANK. DIRECTOR. THIS IS MY TOWN. IT IS VERY CROOKED. ON PURPOSE.]
+> **DIRECTOR CRANK:** [TITLE CARD: MY PICTURE IS STUCK. MY STAR WILL NOT WAKE UP.]
+> *(He points at a striped tent. A sign: SOMNUS'S MARVEL! THE SLEEPER WHO WALKS!)*
+> *(Inside: a tall painted cabinet. A yawning man in a top hat stands beside it.)*
+> **BARNABY SOMNUS:** Behold! The Sleeper! He has slept in this cabinet for... *yawn* ...ever so long.
+> **BARNABY SOMNUS:** Every night he walks out in his sleep. Over the roofs. Then back to bed. Behold!
+> **BARNABY SOMNUS:** But last night he walked, and walked, and did not come back. *Yawn.* Behold my worry.
+> **{PLAYER} chooses:**
+> - "I'll find him." → **BARNABY SOMNUS:** "Splendid. Behold! A volunteer!"
+> - "Are you asleep right now?" → **BARNABY SOMNUS:** "...Possibly. Behold. Go on."
+> *(The rooftops at night. A slow, sleepy sloth in a striped nightshirt, arms out in front, wobbles along a crooked roof edge. A Napsloth.)*
+> *(Follow it roof to roof. The roofs tilt. If it walks toward an edge, shine the Lantern on the next safe board and it turns toward the light.)*
+> **DIRECTOR CRANK:** [TITLE CARD: CAREFUL! NEVER WAKE A SLEEPWALKER! THEY WAKE UP CRANKY! LIKE ME!]
+> *(Halfway: two wild Napsloth sleepwalk out of a chimney and bump into you.)*
+> **BATTLE:** Wild Napsloth Lv 57 + Wild Napsloth Lv 57 (double battle; they stay Asleep for 2 turns and sleep-swat)
+> *(At the last roof, the Napsloth stops at the edge, swaying. There's a gap. Below it: the tent.)*
+> **{PLAYER} chooses:**
+> - Shout to wake it. → *(It snaps awake, yelps, and grabs your sleeve. It's grumpy but safe. It glares at you all the way home.)*
+> - Hum the piano tune. → *(It sways in time, turns around, and sleepwalks right back down the ladder into the tent.)*
+> - Lay your coat over the gap. → *(It pads across, over the coat, and climbs into the cabinet without opening its eyes.)*
+> *(The cabinet doors swing shut. A moment later they creak open again. The Napsloth is holding a sleepy paw out to {PLAYER}.)*
+> **BARNABY SOMNUS:** Behold! He wants to go with you. He has never walked with anybody. He's always walked alone.
+> **BARNABY SOMNUS:** Take him. And take this. A Silent Reel. Old, old film. Sleepers love it.
+> **{PLAYER} got NAPSLOTH and a SILENT REEL!**
+> *(If you shouted to wake it: its summary page says "Grumpy at first," and it starts with 1 Bond heart. Otherwise 2.)*
+> **BARNABY SOMNUS:** A secret of the cabinet. A Napsloth grows only while it sleeps. *Yawn.* Like me.
+> **BARNABY SOMNUS:** Level it up while it's Asleep. Mid-battle, on purpose. Lullaby Tea works a treat.
+> **BARNABY SOMNUS:** Then a Somnamble watches a Silent Reel... and its dreams go all zigzag. Behold.
+> **DIRECTOR CRANK:** [TITLE CARD: MY STAR IS SAFE! THE PICTURE IS SAVED! THE END! ...OF SCENE ONE!]
+
+**Result:** Napsloth joins. Tip: Napsloth Ascends by leveling up while Asleep (Lullaby Tea, sold at Concessions, puts your own Echo to sleep; see 14.9). Somnamble Ascends with a Silent Reel.
+
+---
+
+### MAR-S11: "The Long Shadow"
+**Type:** Side
+**Where:** The Silent Backlot, the Staircase Stage and Ada's projection shack   **Trigger:** Talk to Ada Flicker after MAR-S10   **Needs:** `MAR_S10`
+**Reward:** **Silent-Star Bowler** (Head gear), **Silent Reel** x1. Ada's shack becomes a shop: Silent Reels for 3,000 coins. Sets `MAR_S11`
+
+> *(A tiny wooden shack with a hand-cranked projector poking out of a hole. A woman in fingerless knit cuffs turns the crank.)*
+> **ADA FLICKER:** Crank, crank. Hello. Don't block the beam. Crank.
+> **ADA FLICKER:** Ada Flicker. I show the pictures. Every picture needs a hand on the handle.
+> **ADA FLICKER:** One of my reels is gone. The oldest one. Somebody took it up the Grand Staircase.
+> **ADA FLICKER:** I saw the shadow on the wall. Long fingers. Longer than fingers should be. Crank.
+> **ADA FLICKER:** I'd go, but if I stop cranking, the whole Backlot freezes. Literally. It's a whole thing.
+> *(The Staircase Stage. A huge crooked staircase climbs into darkness. On the wall, a shadow climbs it: hunched, pointed ears, impossibly long fingers. But the stairs themselves are empty.)*
+> **TRAILER VOICE:** The shadow climbed the stairs... but nobody... was casting it...
+> *(Puzzle: the shadow is always two flights ahead of the thing casting it. Shine the Lantern to "pin" the shadow to the wall, then the creature has to catch up. Pin it 3 times.)*
+> *(On the third pin, a tiny sepia mole-rat with two buck teeth and very long fingers tumbles down the stairs and lands at {PLAYER}'s feet. A Gauntmole. It hugs a film reel bigger than itself.)*
+> **GAUNTMOLE:** *(It squeaks. It flickers, like old film.)*
+> *(Behind it, the wall shows its shadow doing something else entirely: waving.)*
+> **{PLAYER} chooses:**
+> - "Can I have the reel back?" → *(It clutches it tighter. Then looks at the reel, then at you, then hands it over very slowly.)*
+> - "Did you want to watch it?" → *(It nods so hard its ears flap.)*
+> *(Either way, back at the shack. The Gauntmole follows, hiding behind {PLAYER}'s legs.)*
+> **ADA FLICKER:** Oh. It's you. The little one from the stairs. Crank.
+> **ADA FLICKER:** It's the reel with its own movie on it. It just wanted to see itself. Who doesn't?
+> **ADA FLICKER:** Sit. Both of you. Crank, crank.
+> *(She runs the reel. On the white sheet: a sepia mole-rat lord creeping up a staircase, a shadow hand stretching over a ship's deck. The Gauntmole watches with huge eyes.)*
+> **ADA FLICKER:** That's what it grows into. Nocturat. Grand, isn't it? It only needs to be brave enough.
+> **BATTLE:** Projection Boy Ollie (Gauntmole Lv 60, Staircreep Lv 62) *(he bursts in: "Ada says I can battle if I stop dropping reels!")*
+> **PROJECTION BOY OLLIE (if you win):** Dropped it. The battle, I mean. Not a reel. I didn't drop a reel.
+> *(A reel rolls across the floor.)*
+> **ADA FLICKER:** Ollie.
+> **ADA FLICKER:** Here. A Silent Reel for your trouble. And a hat. It's a star's hat. It was waiting for a head.
+> **{PLAYER} got the SILENT-STAR BOWLER and a SILENT REEL!**
+> **ADA FLICKER:** Wear it here and the Backlot shows you title cards. Little hints, near little secrets.
+> **ADA FLICKER:** And the mole-rats? A Gauntmole grows at night, Lv 30 or more. Into a Staircreep.
+> **ADA FLICKER:** A Staircreep that watches a Silent Reel at midnight becomes a Nocturat. Midnight only.
+> **ADA FLICKER:** Old film works best in the scariest minute of the night. Crank. I'll sell you more reels. Crank.
+
+---
+
+### MAR-S12: "The Word on the Riverbank"
+**Type:** Side
+**Where:** The Silent Backlot, the Crooked Town riverbank   **Trigger:** Wear the Silent-Star Bowler in the Crooked Town, or talk to Director Crank after MAR-S11   **Needs:** `MAR_S11`
+**Reward:** the chance to catch **Mudwarden** (Lv 65), 8,000 coins. Sets `MAR_MUD_WORD`, `MAR_S12`
+
+> **DIRECTOR CRANK:** [TITLE CARD: SCENE TWO! THE TOWN NEEDS A GUARDIAN! THE GUARDIAN NEEDS A WORD!]
+> *(On the riverbank lies a giant figure made of grey river clay. It has a face, but no eyes. It's unfinished. Clay hands rest in the reeds.)*
+> **DIRECTOR CRANK:** [TITLE CARD: THE OLD STORY! THE TOWN SHAPES A GIANT FROM THE MUD!]
+> **DIRECTOR CRANK:** [TITLE CARD: THEN SOMEONE WRITES A GLOWING WORD ON ITS CHEST... AND IT WAKES!]
+> **DIRECTOR CRANK:** [TITLE CARD: BUT THE BEAM CUT THE WORD OUT OF THE SCRIPT! NOW NOBODY REMEMBERS IT!]
+> *(Quest: the townsfolk each remember one letter. Find 5 painted townsfolk on crooked streets. Each one gives a letter on a title card, then a choice of what the word means to them.)*
+> **PAINTED BAKER:** [TITLE CARD: IT KEPT THE FLOOD FROM MY OVEN. I REMEMBER... A "G"... OR AN "F"?]
+> **PAINTED WASHERWOMAN:** [TITLE CARD: IT CARRIED MY BASKETS. I THINK THE WORD WAS KIND.]
+> **PAINTED NIGHTWATCHMAN:** [TITLE CARD: IT STOOD BY THE GATE ALL NIGHT. THE WORD WAS STRONG.]
+> **PAINTED CHILD:** [TITLE CARD: IT LET ME SIT ON ITS SHOULDER. IT HAD NOWHERE TO GO HOME TO.]
+> **PAINTED MAYOR:** [TITLE CARD: THE WORD IS WHATEVER THE TOWN NEEDS. THAT IS THE TROUBLE WITH IT.]
+> *(Back at the riverbank, the Lorebook's quill glows. The giant's chest is smooth and waiting.)*
+> **DIRECTOR CRANK:** [TITLE CARD: YOU WRITE IT. THE TOWN TRUSTS YOU. NO PRESSURE.]
+> **{PLAYER} writes:**
+> - **GUARD** → *(The word glows gold. The giant sits up, turns to face the river, and plants its feet.)* **DIRECTOR CRANK:** "[TITLE CARD: A PROTECTOR! THE TOWN IS SAFE!]"
+> - **FRIEND** → *(The word glows soft white. The giant sits up and looks down at {PLAYER}, tilting its head.)* **DIRECTOR CRANK:** "[TITLE CARD: A FRIEND! UNEXPECTED! I'M CRYING! SILENTLY!]"
+> - **HOME** → *(The word glows warm orange. The giant sits up and looks back at the crooked town, all its lit windows.)* **DIRECTOR CRANK:** "[TITLE CARD: IT KNOWS WHERE IT BELONGS! WHICH IS... HERE?]"
+> *(The giant stands. It's taller than the houses. Then it looks at {PLAYER}'s Echoes. It wants to test them.)*
+> **TRAILER VOICE:** The giant woke. And like every giant... it wanted to know... if you were worth guarding.
+> **BATTLE:** Wild Mudwarden Lv 65 (Final Girl rule: survive 3 turns, then Ink it)
+> **(if caught):** **DIRECTOR CRANK:** "[TITLE CARD: IT CHOSE YOU! PRINT IT! THAT'S A WRAP!]"
+> **(if it flees or faints):** *(It sinks back into the riverbank. Come back after MAR-X05, or the next night: it rises again, word and all.)*
+
+**Consequences of the word** (`MAR_MUD_WORD`):
+- **GUARD:** Mudwarden knows **Stand Guard** (raises Defense of the whole side). The Crooked Town's painted nightwatchman gives you 3 Reel Ink every night.
+- **FRIEND:** Mudwarden starts at 3 Bond hearts. The painted child waves from its window and says "[TITLE CARD: TELL IT I SAID HELLO!]"
+- **HOME:** Mudwarden holds a **River Stone** (held item: restores 1/16 HP each turn on the Backlot). If you don't catch it, a Mudwarden stays visible on the riverbank as the town's guardian, and you can always rebattle it.
+
+---
+
+### MAR-S13: "Don't Read It Out Loud"
+**Type:** Side
+**Where:** The Silent Backlot, the Tomb Stage   **Trigger:** Talk to Dr. Ramona Dustbury at the tomb door   **Needs:** `MAR_TRAM`
+**Reward:** **Ancient Scroll** x1, a **Wrapkit** encounter, 5,000 coins. Sets `MAR_S13`
+
+> *(A painted desert. A stone tomb door with carvings of cats, suns and a very grumpy king. A woman in a pith helmet and jodhpurs taps the door with a trowel.)*
+> **DR. DUSTBURY:** Ah! An assistant! Excellent. Hold this. And this. And this.
+> *(She hands {PLAYER} a lamp, a brush and a sandwich.)*
+> **DR. DUSTBURY:** Dr. Ramona Dustbury. Archaeologist. Well, I play one. I've played one for forty years.
+> **DR. DUSTBURY:** Behind this door: the tomb of a little bandage-wrapped king. And his scroll.
+> **DR. DUSTBURY:** Rule one of tomb movies: never read the scroll out loud.
+> **DR. DUSTBURY:** Rule two: never read it out loud TWICE.
+> **DR. DUSTBURY:** I've broken both rules. Every night. It's the only way the scene works.
+> *(Inside: a dark stone hall. Sarcophagus lids, painted walls, a pedestal. On the pedestal, a rolled scroll tied with a gold string.)*
+> **DR. DUSTBURY:** There. The Ancient Scroll. The beam cut the ending off it. The king never wakes up now.
+> **DR. DUSTBURY:** And honestly? He's lonely. Forty years asleep in a box. I'd be cranky too.
+> **{PLAYER} chooses:**
+> - Read the scroll out loud. → *(see A)*
+> - "Rule one, Doctor." → *(see B)*
+> *(A: {PLAYER} unrolls it and reads the glowing words. They're just "GOOD MORNING," over and over, in a hundred old scripts.)*
+> *(The lids slide. Little bandaged puppies with gold collars sit up, one by one, yawning. Wrapkits. One trips over its own bandage.)*
+> **DR. DUSTBURY:** You READ it! You read it out loud! Oh, that's wonderful. RUN.
+> *(Chase: Wrapkits shuffle after you through the tomb, very slowly. Hide in empty sarcophagi or battle.)*
+> **BATTLE:** Wild Wrapkit Lv 58 (and a second if you're caught twice)
+> *(At the end of the hall, a big Tombpaw sits on a throne, blinking. It looks at the scroll in your hand. It holds out a paw.)*
+> *(B: {PLAYER} doesn't read it. Instead, Dr. Dustbury points at the wall.)*
+> **DR. DUSTBURY:** Clever. The wall tells the story too. Match the pictures in order and the king wakes gently.
+> *(Picture puzzle: sun, cat, king yawning, cup of tea. Slide the stone tiles. The lids slide open very politely. One Wrapkit waves.)*
+> **DR. DUSTBURY:** ...Oh. He woke up without screaming. That's never happened. I feel cheated. And happy.
+> *(Either way, the Tombpaw takes the scroll, sniffs it, and gives it back. It wants you to keep it.)*
+> **DR. DUSTBURY:** He's giving it to you. Of course he is. You're the first person to treat him like a host.
+> **{PLAYER} got the ANCIENT SCROLL!**
+> **DR. DUSTBURY:** Listen. A Tombpaw holding the scroll can't do anything with it. It needs the dark.
+> **DR. DUSTBURY:** Use the scroll on a Tombpaw in a dark place. A tomb, a cave, a night with your Lantern off.
+> **DR. DUSTBURY:** And it'll rise as a Sarcophex. The tomb king himself. Grand. Golden. Still a bit cranky.
+> **DR. DUSTBURY:** Wrapkits become Tombpaws at Lv 22, by the way. They just need to grow into their bandages.
+> **DR. DUSTBURY:** Here. Keep the sandwich, too. It's a prop. Don't eat it. It's from the first movie.
+
+**Result:** wild Wrapkits now wander the Tomb Stage. A Tombpaw appears there at Lv 64 or higher. If you chose A, Dr. Dustbury also gives 3 Reel Ink ("Danger pay").
+
+---
+
+### MAR-S14: "Two Bottles"
+**Type:** Side (split evolution: Tonicub → Dapperret or Snarlret)
+**Where:** The Silent Backlot, the Lab Stage and Gaslight Street   **Trigger:** Enter the Lab Stage by day   **Needs:** `MAR_TRAM`
+**Reward:** **Tonicub** (gift, Lv 55), a free **Calm Tonic** or **Wild Tonic** (your choice); afterward Dr. Fennimore sells both (2,500 coins each). Sets `MAR_TONIC`, `MAR_S14`
+
+> *(A tidy lab. Bubbling flasks, a chalkboard, a cozy armchair. A gentle man in a lab coat looks up from a book and jumps.)*
+> **DR. FENNIMORE:** Oh! Sorry. Sorry. You startled me. That's not your fault. Sorry for implying it was.
+> **DR. FENNIMORE:** Dr. Hollis Fennimore. I make tonics. Polite little tonics for polite little problems.
+> **DR. FENNIMORE:** Except... I made one that wasn't polite. Terribly sorry. I'll explain.
+> *(On the bench: a calm blue bottle and an empty green bottle with a crack in it.)*
+> **DR. FENNIMORE:** I was tired of saying sorry. So I made a tonic for being bold. The Wild Tonic.
+> **DR. FENNIMORE:** I gave a drop to my ferret, Tonicub, to test it. Just a drop. Sorry.
+> **DR. FENNIMORE:** Now there's a scruffy, rude ferret knocking hats off people on Gaslight Street.
+> **DR. FENNIMORE:** And honestly? I'm a little jealous of him. That's the scary part. Sorry.
+> *(Gaslight Street at dusk. Fog. Gas lamps. A scruffy ferret in a torn little lab coat swaggers along, tipping hats into puddles with a cackle. A Snarlret.)*
+> **SNARLRET:** *(It blows a raspberry at a painted policeman and steals his whistle.)*
+> **BATTLE:** Wild Snarlret Lv 60 (it can't be Inked: it's Dr. Fennimore's) *(After the battle it sits in a puddle, grumbling, but it lets you pick it up.)*
+> *(Back at the lab. The ferret wriggles in {PLAYER}'s arms. Dr. Fennimore holds the blue bottle.)*
+> **DR. FENNIMORE:** The Calm Tonic. One sip and he's my sweet, polite Tonicub again.
+> **DR. FENNIMORE:** But... he looked so happy out there. Shouting at lampposts. Free.
+> **DR. FENNIMORE:** What do I do? Sorry. Sorry to ask. You're the guest.
+> **{PLAYER} chooses:**
+> - "Give him the Calm Tonic. Kind is better than loud." → *(see CALM)*
+> - "Let him stay wild. Everyone needs a wild side." → *(see WILD)*
+> - "Ask him what he wants." → *(The ferret looks at the blue bottle. Then the cracked green one. Then it chooses. 50/50: CALM or WILD.)*
+> *(CALM: Dr. Fennimore gives the ferret one drop. Its fur smooths. It straightens its tiny coat, bows, and returns the policeman's whistle.)*
+> **DR. FENNIMORE:** There you are. My good boy. Sorry, I mean... thank you. I mean thank you. Not sorry.
+> **DR. FENNIMORE:** ...I said "thank you" instead of "sorry." Did you hear that? It's a start!
+> *(WILD: Dr. Fennimore sets the blue bottle down. The ferret grins and jumps onto his shoulder.)*
+> **DR. FENNIMORE:** You know what? Sorry. NO. Not sorry! Stay scruffy! I'll get a hat that doesn't fall off!
+> **DR. FENNIMORE:** ...That felt incredible. I'm going to shout at a lamppost later. Politely.
+> *(Either way.)*
+> **DR. FENNIMORE:** He has a little brother. Another Tonicub. Would you take him? He wants an adventure.
+> **{PLAYER} got TONICUB!**
+> **DR. FENNIMORE:** And one bottle, free. Whichever one you think he needs. The other I'll sell you, if you change your mind.
+> **{PLAYER} got a CALM TONIC!** *(or a WILD TONIC, matching your choice)*
+> **DR. FENNIMORE:** Use the Calm Tonic on a Tonicub, and it becomes a Dapperret. Proper. Kind. Clever.
+> **DR. FENNIMORE:** A Dapperret grows into a Physicorn at Lv 38. During the day. Doctors keep day hours.
+> **DR. FENNIMORE:** Use the Wild Tonic instead, and it's a Snarlret. And a Snarlret grows into... well.
+> **DR. FENNIMORE:** At its very next level, it's a Foggrime. Big. Loud. Stomps around in the fog. Sweet underneath.
+> **DR. FENNIMORE:** Both of them are him, you know. Both bottles. That's what I learned. Sorry. No. Not sorry.
+
+**Result:** `MAR_TONIC` = `CALM` or `WILD`. Dr. Fennimore's own Echo appears later in his rematch team as Physicorn (CALM) or Foggrime (WILD). Both tonics are always for sale at his lab after this quest.
+
+---
+
+### MAR-S15: "Moonrise, Sunrise"
+**Type:** Side (split evolution: Howlhide → Lunarage or Dawnhowl)
+**Where:** The Silent Backlot, the Moor Stage   **Trigger:** Talk to Old Gideon Hale at his fire on the moor at night   **Needs:** `MAR_TRAM`
+**Reward:** **Shepherd's Biscuit** x5 (treats: +1 Bond heart each, once per day per Echo), **Moonpup** encounter guaranteed on the moor that night. Sets `MAR_GIDEON`, `MAR_S15`
+
+> *(A foggy moor. One bent tree. A small fire. An old man in a heavy wool coat sits beside a shaggy coyote. Its fur bristles. It keeps looking up at the sky.)*
+> **GIDEON HALE:** Evening. Fog's thick. Moon's coming up fat tonight. Fat moons make for hard choices.
+> **GIDEON HALE:** Gideon Hale. Shepherd. No sheep. Just him. Howlhide. Raised him from a Moonpup.
+> **GIDEON HALE:** Every full moon, he changes. Bigger. Wilder. A Lunarage, they call it. All teeth and howl.
+> **GIDEON HALE:** He hates it. You can see it. He tries to hide from the moon under my coat.
+> **GIDEON HALE:** Tonight he's old enough to change for good. And I don't know how to help him.
+> **{PLAYER} chooses:**
+> - "Maybe he doesn't have to change." → **GIDEON HALE:** "Old stories say there's always a way to stay yourself. Never found it."
+> - "Maybe the wild side is part of him." → **GIDEON HALE:** "Maybe. He doesn't think so. That's what breaks my heart."
+> *(Midnight. The moon rises: huge, bright, round. The Howlhide stands, shakes and bolts into the fog.)*
+> **GIDEON HALE:** There he goes. Follow the howling. I'm too slow these days. Bring him back to the tree.
+> *(The moor at night. Fog shapes. Wild Moonpups yip from the heather. Find the Howlhide by following its howls; each time you get close, it runs.)*
+> **BATTLE:** Wild Moonpup Lv 57 (there's one guaranteed tonight)
+> *(At the edge of the moor, on a hill, the Howlhide sits facing the moon. It's growing. Its shadow is bigger than it is.)*
+> **TRAILER VOICE:** And under the full moon... the shepherd's dog... faced the beast inside...
+> **{PLAYER} chooses:**
+> - Sit down next to it and wait for sunrise. → *(see DAWN)*
+> - "Go on. Be what you are." → *(see MOON)*
+> *(DAWN: {PLAYER} sits. Keep the Lantern lit until sunrise. Fog shapes creep in; shine your light on them. Four times, the Howlhide growls and stands. Each time, choose "Stay." Each "Stay" adds a heart.)*
+> *(The sky turns grey, then pink. The Howlhide's fur stops bristling. The moon patch on its chest glows soft gold. It lies down with its chin on {PLAYER}'s shoe.)*
+> **GIDEON HALE (arriving, out of breath):** ...Well I'll be. Look at him. Sunrise, and he's still himself.
+> **GIDEON HALE:** He chose. With you sitting there, he chose to stay. Old stories were right after all.
+> *(MOON: The Howlhide looks at {PLAYER}, then up at the moon. It throws back its head and howls. Its fur goes silver-black and wild. It's bigger now: a Lunarage. It runs one big happy circle around the hill, then trots back to the tree and sits at Gideon's feet, panting.)*
+> **GIDEON HALE (at the tree):** ...Huh. Big fella. All teeth and howl. And he came home anyway.
+> **GIDEON HALE:** Maybe the beast was never the problem. Maybe it was being afraid of it.
+> *(Either way.)*
+> **GIDEON HALE:** Here. Biscuits. Shepherd's recipe. Echoes like them more than people do.
+> **{PLAYER} got 5 SHEPHERD'S BISCUITS!**
+> **GIDEON HALE:** Now listen, because this is the bit that matters for your own pup.
+> **GIDEON HALE:** A Moonpup grows into a Howlhide at Lv 20. Then it's got two roads.
+> **GIDEON HALE:** Level it at 36 or more under a full moon, and it's a Lunarage. The moon decides.
+> **GIDEON HALE:** Or love it all the way. Max Bond. Then level it at 36 or more at dawn, and it's a Dawnhowl.
+> **GIDEON HALE:** Dawn's the first hour of light. Miss Matinee will tell you when. You decide that one. Together.
+
+**Result:** `MAR_GIDEON` = `DAWN` or `MOON`. Gideon's Echo is a Dawnhowl or a Lunarage in his later lines ("He likes the sunrise now" / "He likes a good howl now. So do I, a bit.").
+
+---
+
+### MAR-S16: "The Phantom Duet"
+**Type:** Side (split evolution: Arianight → Crescendusk or Encorelle)
+**Where:** The Silent Backlot, the Opera Stage cellars   **Trigger:** Follow the organ music down the trapdoor under the Opera Stage   **Needs:** `MAR_TRAM`
+**Reward:** **Maskwhit** (gift, Lv 58), **Duskmoth Opera Cape** (Back gear), Marguerite teaches **Organ Dirge**. Sets `MAR_DUET` (after the duet), `MAR_S16`
+
+> *(Under the stage: pipes, ropes, sandbags and candles. A great organ fills one wall. A woman in a long dark gown plays it with her whole body.)*
+> **MARGUERITE PELL:** La la LAAAA. ♪Who disturbs the cellar? Who disturbs my song?♪
+> **MARGUERITE PELL:** Oh. A visitor. Nobody visits the cellar. ♪Nooobody♪.
+> **MARGUERITE PELL:** Marguerite Pell. Organist. I play for the opera above. Nobody comes down to listen.
+> **MARGUERITE PELL:** Except one. A little masked nightjar. It sings back from the dark. Every night.
+> **MARGUERITE PELL:** It never comes into the light. It's afraid to be seen without its mask.
+> **MARGUERITE PELL:** I know the feeling. Down here, I'm only a sound. Up there, I'd be a person.
+> *(A soft song answers from the rafters. A small nightjar with a half-mask of white feathers peeks out from behind a pipe. A Maskwhit.)*
+> **MARGUERITE PELL:** There. My audience of one. Will you help me? I want to sing ONE duet with it. Properly.
+> *(Rhythm minigame: the organ plays, the Maskwhit sings, and {PLAYER} keeps the beat by pressing in time. Three verses. Each verse, the Maskwhit comes one pipe closer.)*
+> *(Halfway through, the candles gutter. Wild Arianight swoop down from the dark, singing off-key to drown out the song.)*
+> **BATTLE:** Wild Arianight Lv 63 (it uses sound moves; Hushear hates this battle)
+> *(Last verse. The Maskwhit lands on the organ. It's in the candlelight now. It looks at {PLAYER}. It touches its mask.)*
+> **{PLAYER} chooses:**
+> - "You can keep the mask. Your song is enough." → *(It keeps it on. It sings the last note so loudly the pipes shake. Marguerite laughs.)*
+> - "You don't need to hide." → *(It slowly lifts the mask. Under it: a soft, kind little face. It sings the last note very quietly. Marguerite cries.)*
+> - Lower your Lantern and step out of the shadow first. → *(It stares. Then it copies you, lifting its mask. Both of you blink in the candlelight.)*
+> *(The duet ends. The ropes above creak. Then, far away, from the opera house up top, comes the sound of clapping. Real clapping.)*
+> **MARGUERITE PELL:** ...Someone heard. Someone upstairs HEARD. Forty years. ♪Forty YEARS♪.
+> **MARGUERITE PELL:** This little one's sister has been peeking at you all night. She wants to go with you.
+> **{PLAYER} got MASKWHIT!**
+> **MARGUERITE PELL:** And take this. My stage cape. I'm going upstairs tonight. I won't need to hide in it.
+> **{PLAYER} got the DUSKMOTH OPERA CAPE!**
+> **MARGUERITE PELL:** Now. A Maskwhit becomes an Arianight at Lv 24. Then it has two songs to choose.
+> **MARGUERITE PELL:** Teach it Organ Dirge, and level it at 40 or more. It becomes Crescendusk. The grand phantom.
+> **MARGUERITE PELL:** Or sing a duet with it. Like tonight. Then bring it to the Lobby, at max Bond, and level it.
+> **MARGUERITE PELL:** It lets go of its mask for good, and bows. Encorelle. ♪Encooore♪.
+> **MARGUERITE PELL:** The duet is the one you just did. Any Maskwhit-line Echo you bring me, I'll sing with.
+> **MARGUERITE PELL:** And Organ Dirge? I'll teach it now, free. Choose who learns.
+> *(Choose an Echo. It learns Organ Dirge (Fright, sound move: lowers Special Defense of all foes).)*
+
+**Result:** sets `MAR_DUET` for every Maskwhit-line Echo that was in the party during the minigame. Marguerite repeats the duet (and the Organ Dirge lesson) any night. After this quest she plays upstairs on the Opera Stage, in the light, and the Backlot's piano music changes to her organ.
+
+---
+
+### MAR-S17: "The Lonely Lagoon"
+**Type:** Side (split evolution: Lagoonhand → Murkregal or Tankrage)
+**Where:** Graylight Point, Lantern Lagoon and the Graylight Aquarium   **Trigger:** Talk to Dr. Coral Vance on the lagoon jetty   **Needs:** `MAR_TRAM`
+**Reward:** 10 Reel Ink, **Aquarium Loan** service (a Round-Trip Trade for any Echo, here), 3 Shepherd's Biscuits. Sets `MAR_AQUA`, `MAR_S17`
+
+> *(A green, reedy lagoon under a jungle of painted vines. Lily pads. Mist. A woman in waders and a scientist's coat holds a big butterfly net. It's much too small.)*
+> **DR. VANCE:** Shh! Don't splash. It's down there. The Lagoon's Hand. The last of its kind. Probably.
+> **DR. VANCE:** Dr. Coral Vance. I run the aquarium up the hill. Eleven tanks. Ten are empty.
+> **DR. VANCE:** I just want people to SEE it. Everyone in the village thinks it's a monster.
+> **DR. VANCE:** It's not. It's shy. It swims up to the jetty every night and just... looks at us.
+> *(Fishermen on the jetty hold lanterns and oars. They look nervous.)*
+> **FISHERMAN SILAS BRINE:** It took my hat! It TOOK my hat!
+> **DR. VANCE:** It RETURNED your hat, Silas. Folded. You left it on the jetty.
+> **FISHERMAN SILAS BRINE:** ...It was folded very nicely. That's what's scary.
+> *(Surf the lagoon. Gillotls peek from the reeds, then dart away if you move fast. Move slowly to get close.)*
+> **BATTLE:** Fisherman Silas Brine (Fogcrab Lv 61, Lagoonhand Lv 63, Capelagic Lv 63) *(He wants to "chase off the monster himself." Winning calms him down.)*
+> *(The middle of the lagoon. A tall green axolotl rises, gills glowing, webbed hands up, very still. A Lagoonhand. It holds out something: a waterlogged picture of the village, drawn on a lily pad.)*
+> **DR. VANCE:** It drew us. It drew US. It doesn't want to scare anybody. It wants to be part of the village.
+> **DR. VANCE:** I could put it in the aquarium. Then everyone could see it every day. They'd stop being afraid.
+> **DR. VANCE:** Or I could leave it be. And hope they learn on their own. Which do I do?
+> **{PLAYER} chooses:**
+> - "Take it to the aquarium. Let them see it." → *(see LOAN)*
+> - "Leave the lagoon to it. Bring the village here instead." → *(see FREE)*
+> *(LOAN: the Lagoonhand lets Dr. Vance lead it up the hill into the biggest tank. Kids press their faces to the glass. By morning, it's sulking. It splashes. A crack zigzags across the tank.)*
+> **DR. VANCE:** ...I was wrong. It hates the glass. Of course it does. I'll let it go home tonight. I promise.
+> **DR. VANCE:** But I learned something. An Echo that's taken away and brought back... comes back different.
+> *(FREE: Dr. Vance turns the aquarium's front lawn into a viewing dock on the lagoon. That night, the village comes with lanterns. The Lagoonhand swims up to the dock and waves. Someone waves back.)*
+> **DR. VANCE:** Look at them. Look at it. Nobody's in a tank, and everybody can see. Why didn't I think of this?
+> *(Either way.)*
+> **DR. VANCE:** Here. Ink, and biscuits for the Gillotls. They like biscuits. Everything likes biscuits.
+> **DR. VANCE:** Now listen. Gillotls become Lagoonhands at Lv 22. Then it depends on where they end up.
+> **DR. VANCE:** Raise one to max Bond and level it in Thunderhead Bay. It becomes Murkregal. A lagoon king.
+> **DR. VANCE:** But trade one away, even for a day, and it comes back angry: a Tankrage.
+> **DR. VANCE:** And a Tankrage that levels up once more learns to walk on land. A Landgill. In a sad little suit.
+> **DR. VANCE:** I'll do the trade for you here. An "aquarium loan." You hand it over, I hand it back. Same Echo.
+> *(Talk to Dr. Vance: "Aquarium Loan" = a Round-Trip Trade for any Echo, like Barter Bea's.)*
+
+**Result:** `MAR_AQUA` = `LOAN` (the aquarium keeps a cracked tank as a "monument to bad ideas"; Dr. Vance is quieter and kinder) or `FREE` (the lagoon dock has a lantern festival every Friday night, with 2 Reel Ink for every visitor). Either way, the Aquarium Loan is always available.
+
+---
+
+### MAR-S18: "The Fog Bell"
+**Type:** Side
+**Where:** Graylight Point, the lighthouse and the docks   **Trigger:** Talk to Keeper Abner Wick at the lighthouse at night   **Needs:** `MAR_TRAM`
+**Reward:** **Lighthouse Rain Slicker** (Top gear), 3 Lantern Oil, 5,000 coins. Sets `MAR_S18`
+
+> *(A tall striped lighthouse on a cliff. Fog rolls in thick and glowing. An old man in a cable-knit cap rings a hand bell, nervously, over and over.)*
+> **ABNER WICK:** Rule of the light: you keep it lit. Even when nobody's watching. *(ding ding)*
+> **ABNER WICK:** Abner Wick. Keeper. That fog's not regular fog. Look at it. It GLOWS.
+> **ABNER WICK:** Every night it rolls in, and with it come the sailors. The crew of the old wreck.
+> *(In the fog: little glowing crabs, see-through, wearing tiny sailor caps, shuffle up the beach. Fogcrabs.)*
+> **ABNER WICK:** They knock on doors. Every door in the village. All night. *(ding ding)*
+> **ABNER WICK:** Folk say they want revenge. Folk say a lot of things. *(ding)* I think they want something back.
+> **{PLAYER} chooses:**
+> - "Let's ask them." → **ABNER WICK:** "Ask a ghost crab. Well. Nobody's tried that."
+> - "Where's the wreck?" → **ABNER WICK:** "Out past the rocks. You'll need a boat and a lot of nerve."
+> *(The docks. Fogcrabs tap on boats, crates, the harbormaster's door.)*
+> **HARBORMASTER ELSPETH MARSH:** Logbook says: fog at eight. Crabs at nine. Me hiding under my desk at nine-oh-one.
+> *(Take a rowboat out through the fog to the wreck. The Lantern is the only light. Wild Fogcrabs and Mistclaws drift around the hull.)*
+> **BATTLE:** Wild Mistclaw Lv 64
+> *(In the captain's cabin of the wreck, on a nail: an empty bell hook. A tiny ghost crab in a captain's hat sits under it, staring at the lighthouse through a porthole.)*
+> **ABNER WICK (on the Pageturner):** The hook. Oh no. Oh, I know that hook.
+> **ABNER WICK (on the Pageturner):** The ship's bell. My granddad salvaged it. It's on MY lighthouse. I ring it every night!
+> *(Back at the lighthouse. The old ship's bell hangs at the top. Abner climbs up, takes it down and hands it to {PLAYER}.)*
+> **ABNER WICK:** Granddad said he found it on the rocks. He rang it to warn ships off. Kept ships safe for years.
+> **ABNER WICK:** But it was theirs. That bell called their crew home. Without it they can't find their way.
+> **{PLAYER} chooses:**
+> - "Give the bell back." → *(Row out to the wreck and hang it on its hook.)*
+> - "Ring it here, for them." → *(Ring it at the top of the lighthouse at midnight, three times.)*
+> *(Give it back: the little captain crab rings it once. Every Fogcrab in the village turns, and the whole glowing crew shuffles back into the sea. The fog thins.)*
+> *(Ring it here: the crabs all stop knocking and turn toward the lighthouse. They climb the cliff, sit in a ring around it, and listen. Then they wave their claws and drift back into the fog. They come back every night after, to listen.)*
+> **ABNER WICK:** ...They weren't angry. They were lost. Same as anyone in the fog.
+> **ABNER WICK:** Here. My old slicker. In this, fog doesn't fool your eyes. You'll see the path clear.
+> **{PLAYER} got the LIGHTHOUSE RAIN SLICKER!**
+> **ABNER WICK:** And the crabs? A Fogcrab grows into a Mistclaw at Lv 24 in fog or rain. Here, that's every night.
+> **ABNER WICK:** Then bring a Mistclaw to Thunderhead Bay at midnight and level it. It becomes the whole wreck. Wreckhaze.
+> **ABNER WICK:** Miss Perch at the school says her birds do strange things in storms over there too. Ask her. *(ding)*
+
+**Result:** if you gave the bell back, Abner rings an ordinary new bell he buys from Deadmart ("Sounds cheap. Works fine."). If you rang it here, the ghost crabs gather every night at midnight, and wild Fogcrabs appear twice as often around the lighthouse.
+
+---
+
+### MAR-S19: "Double Feature"
+**Type:** Side (split evolution: Telepod → Swapwing or Slowmorph)
+**Where:** Starlite Drive-In, the projection booth   **Trigger:** Ride the tram to stop 2 at night   **Needs:** `MAR_TRAM`
+**Reward:** **Classic Reel** or **Remake Reel** (your pick; the other is sold at the snack bar afterward, 4,000 coins), **Buzzlet** encounter guaranteed. Sets `MAR_REEL_PICK`, `MAR_S19`
+
+> *(A huge white screen glows under the stars. Rows of shiny old cars face it. A neon sign buzzes: STARLITE DRIVE-IN. TONIGHT: DOUBLE FEATURE!)*
+> **TRAILER VOICE:** IN A WORLD... with two versions... of the SAME story...
+> *(A man with slicked hair and a bow tie leans out of the booth window.)*
+> **BUCK STARLING:** Folks! Welcome! Buck Starling, owner, operator, popcorn enthusiast!
+> **BUCK STARLING:** Tonight! TWO features! The original! And the remake! ONE low price! ZERO refunds!
+> **BUCK STARLING:** Problem, folks. Problem. Somebody went in the teleport booth.
+> *(In the booth: two tall silver phone-booth props, connected by a cable. Inside one: the projector. Inside the other: a fuzzy little housefly with big red eyes, buzzing in a panic. A Buzzlet.)*
+> **BUCK STARLING:** It's a PROP! It's supposed to do nothing! Now my projector and that fly keep swapping places!
+> *(Every time the booth hums, the fly and the projector switch pods with a zap. ZAP. ZAP.)*
+> **BUCK STARLING:** I can't run a picture if the projector's a fly every ten seconds, folks!
+> *(Puzzle: press the buttons on each pod in the right order to "unswap" them. Get it wrong and {PLAYER} swaps with a popcorn bucket for a moment. The camera shows the world from inside the bucket.)*
+> **TRAILER VOICE:** She stepped into the pod... and stepped out... a SNACK.
+> *(Solved: ZAP. The projector lands in one pod. The Buzzlet tumbles out of the other, dizzy, and lands on {PLAYER}'s head.)*
+> **BATTLE:** Wild Buzzlet Lv 58 *(it wants to battle before it lets go of your hair)*
+> **BUCK STARLING:** Problem solved! Show's on! Now. Folks. Big question. Which reel do I run first?
+> **BUCK STARLING:** The original's a classic. Black and white. Short. Sad. A scientist who's still himself, buzzing inside.
+> **BUCK STARLING:** The remake? Slow. Gooey. He changes a little more each day. Big special effects. Folks love it.
+> **BUCK STARLING:** You saved the show. You pick. Whatever runs first, you can keep a copy.
+> **{PLAYER} chooses:**
+> - "The original." → *(see CLASSIC)*
+> - "The remake." → *(see REMAKE)*
+> *(CLASSIC: the screen flickers black and white. The cars honk their horns softly in approval. The Buzzlet watches from {PLAYER}'s head and buzzes along.)*
+> **BUCK STARLING:** A classic! Folks, a CLASSIC! They don't make 'em like that! Literally. They remade it.
+> *(REMAKE: the screen glows in big bold color. Every car's headlights flash. The cars gasp. One car hides its headlights.)*
+> **BUCK STARLING:** A crowd-pleaser! Look at 'em, folks! They're scared out of their bumpers!
+> **{PLAYER} got the CLASSIC REEL!** *(or the REMAKE REEL)*
+> **BUCK STARLING:** Here's the deal, folks. A Buzzlet becomes a Telepod at Lv 20. That's when it starts zapping.
+> **BUCK STARLING:** Show a Telepod the Classic Reel, and it becomes a Swapwing. Still itself. Just... buzzier.
+> **BUCK STARLING:** Show it the Remake Reel, and it becomes a Slowmorph. Changing, bit by bit.
+> **BUCK STARLING:** And a Slowmorph at its next level? Fuses with the pod. Fusionfly. Big wings, sad eyes. Folks weep.
+> **BUCK STARLING:** I'll sell you the other reel at the snack bar. Four thousand coins. A bargain! Probably!
+
+**Result:** `MAR_REEL_PICK`. Buck shows the other feature every other night. Wild Buzzlets now buzz around the booth light every night.
+
+---
+
+### MAR-S20: "The Big Pearl"
+**Type:** Side
+**Where:** Starlite Drive-In, the crater on the Mesa and the back row   **Trigger:** Talk to Professor Gwendolyn Crater at the crater rim on a clear night   **Needs:** `MAR_TRAM`
+**Reward:** **Giant Pearl** x1, 5,000 coins. Sets `MAR_S20`
+
+> *(A smoking crater on the red cloud-sand mesa. A woman in cat-eye glasses and a lab coat holds a measuring tape that's much too long.)*
+> **PROFESSOR CRATER:** Ten feet across! Interesting. Twenty feet deep? FASCINATING. Fifty feet tall?! RUN!
+> *(A huge shadow falls over the drive-in. A giant mouse in a pearl necklace and a white dress stomps between the cars. A Towermouse. It's lifting cars, looking under them, and setting them down gently.)*
+> **PROFESSOR CRATER:** Gwendolyn Crater! Space science! That meteor came down last night with a glowing pearl in it.
+> **PROFESSOR CRATER:** A little Pearlmouse touched it and grew. And grew. Then somebody swiped the pearl. Now she's looking for it.
+> **PROFESSOR CRATER:** She's not angry! She's searching! Very carefully! It's still TERRIFYING!
+> **{PLAYER} chooses:**
+> - "Who took the pearl?" → **PROFESSOR CRATER:** "A young man with a comb and a car. They all have a comb and a car."
+> - "I'll keep her calm." → **PROFESSOR CRATER:** "Wonderful! I'll... measure from back here."
+> *(The back row. A greaser leans on a shiny car, flipping the glowing pearl like a coin.)*
+> **GREASER DUKE:** Finders keepers, kid. My car's got a mind of its own. So does my comb. So does this pearl.
+> **BATTLE:** Greaser Duke (Fenderbug Lv 62, Mesaweb Lv 63)
+> **GREASER DUKE (if you win):** My hair's still perfect. That's something. Fine. Take the dumb pearl.
+> *(The Towermouse looms over the row. It sees the pearl in {PLAYER}'s hand. It leans down. Its nose is the size of a car.)*
+> **{PLAYER} chooses:**
+> - Hold the pearl up to it. → *(see GIVE)*
+> - Keep the pearl and step back. → *(see KEEP)*
+> *(GIVE: the Towermouse takes the pearl between two huge fingers, very gently. It holds it to its necklace. Its whole face softens. It shrinks a little: not small, just calm. It pats {PLAYER} on the head with one fingertip and sits down in the field to watch the movie.)*
+> **PROFESSOR CRATER:** Oh! Oh, that's lovely. And look, the crater's still glowing. There's another one in there.
+> *(She digs out a second pearl, as big as a melon, and hands it to {PLAYER}.)*
+> *(KEEP: the Towermouse frowns and stomps once. Every car alarm on the lot goes off.)*
+> **BATTLE:** Wild Towermouse Lv 64 (it can be Inked; Final Girl rule applies)
+> *(After the battle, the Towermouse sits down in the field and sulks. Professor Crater gives you a stern look.)*
+> **PROFESSOR CRATER:** That was unkind. Effective, but unkind. Keep it, then. And go apologize to her sometime.
+> **{PLAYER} got the GIANT PEARL!**
+> **PROFESSOR CRATER:** Science notes! A Pearlmouse grows into a Towermouse at Lv 28, at night, under a clear sky.
+> **PROFESSOR CRATER:** A Towermouse that levels up holding a Giant Pearl becomes a Colossmouse. Fifty feet! I MEASURED!
+> **PROFESSOR CRATER:** The crater makes one new pearl every week. Come back Mondays. I'll be here. Measuring.
+
+**Result:** if you gave the pearl back (GIVE), the giant Towermouse lives in the field and waves at you; talking to it gives your lead +1 Bond heart once a day. If you kept it, you had a chance to Ink that Towermouse. Either way, the crater gives one Giant Pearl every Monday (talk to Professor Crater).
+
+---
+
+### MAR-S21: "The Cloud That Never Moves"
+**Type:** Side
+**Where:** Starlite Drive-In, the car roofs and the sky above the Mesa   **Trigger:** Talk to Dusty Orbit on the roof of the last car   **Needs:** `MAR_S19`
+**Reward:** **Double-Feature 3D Glasses** (Head gear), a **Saucermanta** encounter (Lv 66), every swallowed thing returned. Sets `MAR_S21`
+
+> *(A kid in a striped shirt lies on a car roof with a toy telescope. He's pointing it at the ground.)*
+> **DUSTY ORBIT:** Psst. Don't look up. Look NEXT to up. That's the trick.
+> **DUSTY ORBIT:** Dusty Orbit. Sky-watcher. See that cloud? The little round one over the screen?
+> **DUSTY ORBIT:** Every other cloud moves. That one doesn't. Not in forty years. I've checked.
+> **DUSTY ORBIT:** And anything that looks right at it... gets slurped up. Popcorn buckets. Hats. A whole car.
+> **DUSTY ORBIT:** Don't worry, it spits 'em out. Days later. A little damp. Mr. Starling's car came down on a cactus.
+> *(The cloud hangs over the screen. Too round. Too still.)*
+> **BUCK STARLING:** Folks! It ate my second-best car! The one with the fins!
+> **DUSTY ORBIT:** I've got a plan. Mr. Starling's got a box of 3D glasses. Red and blue. Old ones.
+> **DUSTY ORBIT:** Through those, you can see it without LOOKING at it. Sideways. Like a ghost in a corner.
+> *(The snack bar. A box of old cardboard 3D glasses. One pair is sturdier: metal frames, one red lens, one blue.)*
+> **BUCK STARLING:** Those? Those were for our 3D feature! Things jumped right off the screen! Folks fainted! Happily!
+> **{PLAYER} got the DOUBLE-FEATURE 3D GLASSES!**
+> *(With the glasses on, the cloud shows its outline: a huge flat manta ray shaped like a flying saucer, hiding inside the fluff, eyes half-shut.)*
+> **DUSTY ORBIT:** You see it? A sky manta! It's not mean. It's... a sky animal. It eats what stares at it. Like a frog eats flies.
+> **DUSTY ORBIT:** So we don't stare. We get its attention another way. Bright light. It loves bright light.
+> *(Quest: switch on the drive-in's four big floodlights, one at a time, without looking at the cloud. Walking toward a floodlight means walking with your back to the cloud. If the camera turns toward it, a "DON'T LOOK!" warning flashes, and you have 3 seconds to turn away or a popcorn bucket (your stand-in) gets slurped.)*
+> **TRAILER VOICE:** Whatever you do... keep your eyes... on the popcorn.
+> **TRAILER VOICE:** ...I peeked. Oh no. *(Vincent's voice gets muffled for a moment.)* I'm fine! It spat me out! It's damp in there!
+> *(All four floodlights blaze. The cloud shivers. Then it unfolds: a vast silver manta, gliding down over the screen, curious.)*
+> **BATTLE:** Wild Saucermanta Lv 66
+> **Battle rule:** each turn, Saucermanta may "Swallow" the Echo that's facing it. You can choose **Look Away** instead of a move: your Echo skips its attack, but the Swallow misses and Saucermanta's Defense drops. A swallowed Echo is sent back to the party (not fainted) and can't come back in for 2 turns. Final Girl rule applies (count your 3 turns from the first Look Away).
+> **(if caught):** **DUSTY ORBIT:** "You caught the CLOUD! Nobody's ever caught a cloud!"
+> **(if it flees):** **DUSTY ORBIT:** "It went back up. It'll be there. It's always there. Try again tomorrow night."
+> *(Either way, the manta coughs up everything it ever swallowed: hats, buckets, a trombone, and Buck's finned car, which lands perfectly in its parking spot.)*
+> **BUCK STARLING:** MY CAR! Folks, my car! A little damp! Runs better than ever!
+> **DUSTY ORBIT:** Keep the glasses. With them on, you'll see what hides in the dark. Ghosts. Invisible stuff. Cloud animals.
+
+**Result:** a Saucermanta can be caught here once (it returns after MAR-X05 if you didn't catch one). The 3D Glasses reveal hidden things in the dark (see 14.7).
+
+---
+
+### MAR-S22: "Carhop Rush"
+**Type:** Side
+**Where:** Starlite Drive-In, the snack bar and the parking rows   **Trigger:** Talk to Carhop Dolly Swift at the snack bar   **Needs:** `MAR_TRAM`
+**Reward:** **Carhop Roller Skates** (Shoes gear), 10 **Popcorn Balls** (treats), 3,000 coins. Sets `MAR_S22`
+
+> *(A neon snack bar with a checkered floor. A young woman in a paper hat and roller skates spins past with six trays on one arm.)*
+> **DOLLY SWIFT:** Order up! Hurry up! Shake a leg, the sauce gets cold! Oh, hi, honey!
+> **DOLLY SWIFT:** Dolly Swift, carhop! Every night, a hundred cars, one me. And now THEM.
+> *(Under the cars: little purple blobs of jelly with happy faces, slurping up dropped fries. Glooplings.)*
+> **DOLLY SWIFT:** Glooplings! They eat a dropped fry, they get bigger. They eat a burger, they get BIGGER.
+> **DOLLY SWIFT:** And they're between me and every car on the lot. I need a second carhop! You!
+> *(Minigame: deliver 10 orders to the right cars before the timer runs out. Glooplings creep across the lot; touch one and you slide and lose time. Every order they eat, they grow.)*
+> **TRAILER VOICE:** IN A WORLD... where dinner... fights back...
+> *(Halfway through: a big wobbly Oozeplop sits on the snack bar roof and won't move.)*
+> **DOLLY SWIFT:** That one ate the whole fry basket! Shift it, honey! I'll keep the orders warm!
+> **BATTLE:** Wild Oozeplop Lv 63
+> *(After 10 orders, Dolly spins to a stop and leans on the counter, out of breath.)*
+> **DOLLY SWIFT:** You did it! Every car, every tray! Not one fry lost! ...Okay. Some fries lost.
+> **{PLAYER} chooses:**
+> - "Can the Glooplings have the leftovers?" → **DOLLY SWIFT:** "Aw, honey. Yeah. Yeah they can." *(She sets a bucket of fries on the ground. The Glooplings cheer, wobbling.)*
+> - "Do I get a tip?" → **DOLLY SWIFT:** "Ha! You get better than a tip, honey."
+> **DOLLY SWIFT:** My spare skates. Broken in. Fast as gossip. You'll fly across the lot.
+> **{PLAYER} got the CARHOP ROLLER SKATES!**
+> **DOLLY SWIFT:** And Popcorn Balls. Echoes love 'em. Any treat counts if your Echo's counting.
+> **{PLAYER} got 10 POPCORN BALLS!**
+> **DOLLY SWIFT:** A Gloopling turns Oozeplop at Lv 15. An Oozeplop has to EAT. Twenty treats, then it grows.
+> **DOLLY SWIFT:** Then at Lv 50, a Gelatonne grows into an Absorbath. Bigger than the snack bar. Ask me how I know.
+> **DOLLY SWIFT:** Popcorn Balls are at Concessions in the Lobby too. Popcorn Pete overcharges. Don't tell him I said so.
+
+**Result:** if you gave the Glooplings the leftovers, Dolly sells you Popcorn Balls here at half price (100 coins). The treat counter is explained in MAR-E12.
+
+---
+
+### MAR-S23: "Check-In, Check-Out"
+**Type:** Side
+**Where:** The Snowdrift Grand Hotel, the halls, the hedge maze and the Writing Room   **Trigger:** Ride the tram to stop 4 and walk up to the front desk   **Needs:** `MAR_TRAM`
+**Reward:** **Snowbound Room Key**, **Snowdrift Lodge Boots** (Shoes gear), a free room (a Healing Inn) at the hotel. Sets `MAR_S23`
+
+> *(A grand mountain hotel buried in snow. Inside: endless carpeted halls with a dizzy zigzag pattern. A fire crackles in a huge lobby. A man in a tailcoat stands behind the desk, smiling much too wide.)*
+> **CONCIERGE HEARTHSTONE:** Welcome to the Snowdrift Grand. Your room is ready. It has always been ready. Do enjoy your stay.
+> **CONCIERGE HEARTHSTONE:** Aldous Hearthstone, concierge. We have not had a guest in forty winters.
+> **CONCIERGE HEARTHSTONE:** The road is closed, of course. The snow, you understand. You may leave whenever you like.
+> **CONCIERGE HEARTHSTONE:** Nobody ever likes. Do enjoy your stay.
+> *(Two bellhops appear on either side of {PLAYER} at once.)*
+> **JASPER:** Luggage, sir or—
+> **JUNIPER:** —ma'am or Echo?
+> **JASPER:** We'll show you to—
+> **JUNIPER:** —Room Twelve-B. It's the best—
+> **BOTH:** —room. It has a view.
+> *(The halls. Pairs of little hedgehogs with frost on their quills trot past, always side by side, always in step. Twinhogs.)*
+> **BATTLE:** Wild Twinhog Lv 57 + Wild Twinhog Lv 57 (double battle)
+> *(Room Twelve-B. The door is locked. The key isn't on the hook.)*
+> **JASPER:** Oh dear. The key went—
+> **JUNIPER:** —into the hedge maze. Again. The hedgehogs—
+> **BOTH:** —like to hide it.
+> *(The Writing Room on the way: a writer slumps at a desk. A typewriter clacks by itself.)*
+> **HESTER INKLEY:** I came here to write the scariest... the scariest...
+> *(Clack clack clack. The paper reads: CHECK-OUT TIME IS NEVER. CHECK-OUT TIME IS NEVER.)*
+> **HESTER INKLEY:** It keeps finishing my sentences. Badly. I'd write "the scariest story ever told," and it writes THAT.
+> *(The hedge maze, buried in snow. Walls of frozen hedge. The Lodge path is slippery; wild Hedgemazes roll across corridors. The Twinhog pairs lead the way if you follow them in step.)*
+> **TRAILER VOICE:** The maze... had no end... only more maze... and very good topiary.
+> **BATTLE:** Bellhop Jasper (Twinhog Lv 62, Hedgemaze Lv 64), then Bellhop Juniper (Twinhog Lv 62, Blizzarine Lv 64) *(they block the two halves of the maze's center)*
+> **JASPER (if you win):** —a lovely loss.
+> **JUNIPER (if you win):** Do enjoy your—
+> **BOTH:** —stay.
+> *(The center of the maze. A frozen fountain. In it, an old brass key on a heavy tag: SNOWDRIFT GRAND. ROOM 12-B. A big Hedgemaze sits on it, rolled into a ball, guarding it.)*
+> *(The Hedgemaze unrolls when it sees the Twinhogs with {PLAYER}. It nudges the key over.)*
+> **{PLAYER} got the SNOWBOUND ROOM KEY!**
+> *(Back at the desk. Concierge Hearthstone smiles even wider.)*
+> **CONCIERGE HEARTHSTONE:** You found it. Splendid. Now. Will you be checking out? Or staying another night?
+> **{PLAYER} chooses:**
+> - "Checking out." → *(see OUT)*
+> - "One more night." → *(see STAY)*
+> *(OUT: The typewriter in the Writing Room stops. Silence. Then, clack: CHECK-OUT TIME IS... NOW? Hester gasps and starts writing by hand.)*
+> **CONCIERGE HEARTHSTONE:** ...Checking out. Of course. Nobody has ever... Thank you. Do come again. I mean that.
+> *(STAY: That night, the hotel throws a party for its only guest. The bellhops dance. The Twinhogs dance. The typewriter types: WELCOME BACK. Hester laughs out loud.)*
+> **CONCIERGE HEARTHSTONE:** A guest who stays. Forty winters, and we only wanted to be somebody's favorite hotel.
+> *(Either way.)*
+> **CONCIERGE HEARTHSTONE:** Keep the key. It opens Twelve-B whenever you like. Rest there, free. Do enjoy your stay.
+> **CONCIERGE HEARTHSTONE:** And these boots, from the lost-and-found. Forty winters lost. Now found.
+> **{PLAYER} got the SNOWDRIFT LODGE BOOTS!**
+> **JASPER:** The Twinhogs, by the way—
+> **JUNIPER:** —become Hedgemazes when they level up holding that key. They—
+> **BOTH:** —love that key.
+> **JASPER:** And Twinhogs grow up at Lv 20, in snow. Here, it's always—
+> **JUNIPER:** —snowing.
+> **HESTER INKLEY:** And the Hedgemazes grow into... typewriters. Typewraths. At Lv 50, at the research base next door.
+> **HESTER INKLEY:** The Arctic Outpost set. Something about the cold, the snow and a scientist's notes. Ugh. It's a writer's thing.
+
+**Result:** Room 12-B is a free Healing Inn. If you chose OUT, Hester finishes her book ("The Hotel That Wanted a Guest") and gives you a signed copy (a Lorebook page). If STAY, the hotel ballroom holds a weekly party where Twinhogs appear twice as often.
+
+---
+
+### MAR-S24: "The Snow Woman's Promise"
+**Type:** Side
+**Where:** The Snowdrift Grand Hotel grounds, Grandmother Setsu's cottage   **Trigger:** Knock on the cottage door in a blizzard (any night)   **Needs:** `MAR_TRAM`
+**Reward:** **Moon Charm** x1 (Setsu makes one more each full moon), a guaranteed **Snowvixen** encounter. Sets `MAR_S24`
+
+> *(A little wooden cottage at the edge of the hotel's pine woods. Snow whirls. Inside: a low table, a teapot, a small old woman wrapped in blankets.)*
+> **GRANDMOTHER SETSU:** Come in, come in. Shut the door. The snow keeps every promise. People forget theirs.
+> **GRANDMOTHER SETSU:** I am Setsu. I tell stories. Sit. Have tea. I will tell you one. And that is a true story, probably.
+> **GRANDMOTHER SETSU:** Long ago, a young woodcutter was lost in a blizzard like this one. He lay down in the snow.
+> **GRANDMOTHER SETSU:** A pale fox-woman came out of the white. Breath like frost. Eyes like the moon.
+> **GRANDMOTHER SETSU:** She could have left him there. She did not. She warmed him and led him home.
+> **GRANDMOTHER SETSU:** "Tell no one you saw me," she said. "Promise." And he promised.
+> **GRANDMOTHER SETSU:** And then? The tape of the story is cut there. Snip. Nobody remembers if he kept it.
+> **GRANDMOTHER SETSU:** But the fox still comes. Every blizzard. To see if anyone remembers promises.
+> *(Outside, in the woods. The snow thickens. A small white fox with icy-blue eyes steps out from behind a pine. It looks at {PLAYER}. A Snowvixen. When you look straight at it, it vanishes. Turn away, and it's closer.)*
+> *(Follow it through the woods. It stops at a pine tree where a little wild Belljingle is stuck in a snowdrift, its bells frozen.)*
+> **BATTLE:** Wild Blizzarine Lv 64 *(it guards the drift; after the battle it lets you dig the Belljingle out)*
+> *(The Belljingle jingles off, happy. The Snowvixen sits in front of {PLAYER} and breathes a cloud of frost. The frost forms letters in the air: DO NOT TELL.)*
+> *(Back at the cottage.)*
+> **GRANDMOTHER SETSU:** You were out a long time. Did you see anything in the woods? Anything pale?
+> **{PLAYER} chooses:**
+> - "Nothing. Just snow." → *(see KEEP)*
+> - "I saw the snow fox!" → *(see TELL)*
+> *(KEEP: Setsu looks at {PLAYER} for a long moment. Then she smiles, slowly, and pours more tea.)*
+> **GRANDMOTHER SETSU:** Good. Very good. The story has its ending now. The woodcutter kept his promise.
+> *(At the window: the Snowvixen, watching. It bows its head and fades into the snow.)*
+> **GRANDMOTHER SETSU:** She will remember you. The next time you see her, she will not run.
+> *(TELL: Setsu sighs. She sets down her cup. Outside, the snow stops for a moment, then falls twice as hard.)*
+> **GRANDMOTHER SETSU:** Ah. So that is how it ends. The fox goes away for a while. That is the old ending.
+> **GRANDMOTHER SETSU:** But she always comes back. Next blizzard. The snow forgives. Slowly.
+> *(Either way.)*
+> **GRANDMOTHER SETSU:** Here. A Moon Charm. Pale glass. I make them on full moon nights.
+> **{PLAYER} got the MOON CHARM!**
+> **GRANDMOTHER SETSU:** A Snowvixen grows into a Blizzarine at Lv 24, in snow. Here, the snow never stops.
+> **GRANDMOTHER SETSU:** Hold up the Moon Charm to a Blizzarine at midnight. Only midnight. It becomes Yukimantle, the snow's own cloak.
+> **GRANDMOTHER SETSU:** Come back each full moon. I will have another charm. And another story. Probably true.
+
+**Result:** KEEP: the next night, a Snowvixen Lv 60 waits by the cottage and doesn't vanish; if caught, it starts at 3 Bond hearts. TELL: the Snowvixen appears again after 1 in-game day, as a normal encounter. Setsu makes 1 Moon Charm each full moon (talk to her).
+
+---
+
+### MAR-S25: "The Naughty List"
+**Type:** Side
+**Where:** The Snowdrift Grand Hotel, the gift shop and guest rooms   **Trigger:** Talk to Toymaker Nils Bellweather in the gift shop   **Needs:** `MAR_S23`
+**Reward:** **Holly Wreath** (key item: unlocks Nils's Christmas Eve snowball battle), 5 Popcorn Balls, a Toy Lantern (decoration). Sets `MAR_S25`
+
+> *(A cozy gift shop full of wooden toys, snow globes and ribbons. A round man with a white beard and spectacles carves a little wooden goat.)*
+> **NILS BELLWEATHER:** Ho. Just the one. Three is trademarked by somebody bigger.
+> **NILS BELLWEATHER:** Nils Bellweather. Toymaker. I've been snowed in here forty winters. Plenty of time for carving.
+> **NILS BELLWEATHER:** I keep two lists. A Nice List. And a Working On It List. Nobody is ever naughty. Only working on it.
+> **NILS BELLWEATHER:** But SOMEBODY got hold of my lists. And now he's visiting all the "Working On It" rooms.
+> *(Jingling, down the hall. A shaggy goat kid with curly horns and a string of brass sleigh bells trots past, a sack over its shoulder. A Belljingle.)*
+> **NILS BELLWEATHER:** That one! He knocks. He rings. He leaves a lump of coal. Real coal. Very rude.
+> **NILS BELLWEATHER:** Help me catch up with him. Before he coals the whole third floor.
+> *(Follow the jingling. Each room you reach, a grumpy guest is holding a lump of coal.)*
+> **GRUMPY GUEST 1 (Mr. Prickett):** Coal! I said ONE mean thing about the soup! ...Okay, several. It was cold soup.
+> **GRUMPY GUEST 2 (Miss Dorrit):** Coal. Because I never say thank you. ...Thank you for asking about it, I suppose.
+> **GRUMPY GUEST 3 (Little Rudy):** I hid my sister's mittens. But I gave them BACK. Mostly. One mitten.
+> *(Each guest: choose "Do something nice now" (they help you with a clue) or "That's fair" (they grumble, no clue).)*
+> *(Clues lead to the attic. The Belljingle sits on a pile of coal, chewing on Nils's lists. A huge horned shadow fills the wall behind it: a Naughtyhorn, its big brother, guarding the pile.)*
+> **BATTLE:** Wild Naughtyhorn Lv 65 *(if you got 3 clues, it starts with lowered Defense: "Somebody's been NICE. I can tell.")*
+> *(After the battle, the Belljingle drops the lists. They're chewed. Every name is in the "Working On It" column now.)*
+> **NILS BELLWEATHER (arriving):** Oh, you little goat. You ate the Nice List. Now everyone is Working On It. ...Including me.
+> **{PLAYER} chooses:**
+> - "Maybe that's okay. Everyone's working on it." → **NILS BELLWEATHER:** "Ho. ...Ho. You know, that might be the best list I ever kept."
+> - "Make him say sorry." → *(The Belljingle bows, bells jingling. It hands every guest a wooden toy from the sack instead of coal.)*
+> **NILS BELLWEATHER:** Now. A secret, since you were nice. Mostly nice. Working on it.
+> **NILS BELLWEATHER:** A Belljingle becomes a Naughtyhorn at Lv 25, in snow. Then it's stubborn. Thinks it's never wrong.
+> **NILS BELLWEATHER:** It only grows once it learns what losing feels like. On Christmas Eve. December twenty-fourth.
+> **NILS BELLWEATHER:** Lose a battle on Christmas Eve with a Naughtyhorn in your party, then level it. Yuletower!
+> **NILS BELLWEATHER:** Don't want to lose a real battle? Take this wreath. On Christmas Eve, come find me.
+> **NILS BELLWEATHER:** We'll have a snowball fight. I'll use my big team. You'll lose. Happily. It counts!
+> **{PLAYER} got the HOLLY WREATH!**
+
+**Christmas Eve (Dec 24, in-game), with the Holly Wreath:** Nils offers an exhibition snowball battle: Nils (Yuletower Lv 85, Yuletower Lv 85). Losing it costs no coins and counts as a lost battle for Naughtyhorn. Winning it gives a Golden Snowglobe (decoration) and he offers again. **NILS:** "Ho! You won?! Nobody wins! ...Again! I insist! You're on the Nice List for being stubborn!" Miss Matinee counts down the days (MAR-E06).
+
+---
+
+### MAR-S26: "Slow Dance at Dreamlane High"
+**Type:** Side (split evolution: Promswan → Tiaragale or Crowncygne)
+**Where:** Dreamlane Suburbs, Dreamlane High gym   **Trigger:** Talk to Daisy Swale outside the gym at night   **Needs:** `MAR_TRAM`
+**Reward:** **Cygnelle** (gift, Lv 55), **Letterman Jacket** (Top gear), a Prom Photo (Lorebook page). Sets `MAR_PROM`, `MAR_S26`
+
+> *(A school gym decorated with paper stars, a disco ball and a banner: DREAMLANE HIGH PROM. "STARS AND STREAMERS!" The banner is old. The prom has been going on for forty years.)*
+> *(Outside, by the bike racks, a girl in a homemade pink dress holds a small white cygnet. A Cygnelle. Its eyes glow faintly when she's nervous.)*
+> **DAISY SWALE:** I wasn't going to come to the prom. THE PROM. Sorry. Loud. I get loud when I'm nervous.
+> **DAISY SWALE:** Daisy Swale. This is Wisp. She's a Cygnelle. When I'm scared, she makes the lights flicker.
+> **DAISY SWALE:** Everyone thinks it's me. It's sort of me. We're kind of connected.
+> **DAISY SWALE:** Somebody nominated me for Prom Queen. Me. Nobody's ever even said hi to me.
+> **DAISY SWALE:** I think it's a joke. A prank. I can feel it. Wisp can feel it.
+> **{PLAYER} chooses:**
+> - "I'll go in with you." → **DAISY SWALE:** "You will? REALLY? Sorry. Loud. ...Okay."
+> - "Let's find out if it's a prank." → **DAISY SWALE:** "Like detectives? At a prom? ...Okay. Okay okay."
+> *(Inside: a crowd of teens, dancing in slow motion. A DJ booth. A stage with two thrones. Above the stage, in the rafters, something glitters.)*
+> **DJ SPARKLE TRAN:** This one goes out to everybody hiding by the punch bowl! That's you two!
+> **BATTLE:** Prom King Brock (Cygnelle Lv 61, Flockmind Lv 63, Partymask Lv 64) *("Every prom needs a king. Every king needs a battle.")*
+> **PROM KING BROCK (if you win):** Crown's yours. Sort of. Don't take it, it's rented.
+> **PROM KING BROCK:** Hey. Uh. The prank? It wasn't me. I voted for Daisy. For real. She helped me with math once.
+> *(Climb to the rafters (optional): two giggling sugar gliders in sunglasses, Mischglides, have rigged a giant bucket over the throne. It's full of silver glitter and cold punch.)*
+> *(If you climb up: battle Wild Mischglide Lv 62. After it, the bucket is still there, wobbling. You can't reach it in time.)*
+> *(The DJ booms: "YOUR PROM QUEEN... DAISY SWALE!" The spotlight hits her. She walks to the stage, shaking. Wisp's eyes glow brighter. The bucket tips.)*
+> *(SPLOOSH. Silver glitter and punch, everywhere. The room goes silent. Someone giggles.)*
+> *(Wisp's eyes blaze. Every light flickers. Chairs lift off the floor. Paper stars spin. The disco ball starts to turn very, very fast.)*
+> **TRAILER VOICE:** And on prom night... everything... went... WRONG.
+> **DAISY SWALE:** I KNEW it. I knew it was a joke. Wisp, it's okay, it's— Wisp, STOP—
+> **{PLAYER} chooses:**
+> - Walk onto the stage and stand next to her. → *(see STOOD)*
+> - "Show them, Daisy! Let it out!" → *(see CROWN)*
+> *(STOOD: {PLAYER} climbs onto the stage, covered in glitter now too, and stands right next to Daisy. {STARTER} hops up on her other side. The chairs stop. Daisy looks at you.)*
+> **{PLAYER} chooses:**
+> - Laugh. → *(Daisy laughs too, a snort. Then Brock laughs. Then the whole gym laughs WITH her. The chairs float gently down. Wisp's eyes glow soft and gold.)*
+> - Offer her a dance. → *(The DJ switches to a slow song. You dance, badly, glitter flying. Couples join in. The lights steady to a warm glow.)*
+> **DAISY SWALE:** ...That was the worst night of my life. For like a minute. And now it's the best? How?
+> *(CROWN: Daisy straightens up. Her eyes glow like Wisp's. The lights go dark, all but the spotlight. The disco ball stops in midair. The two Mischglides float down from the rafters, upside down, and squeak "sorry!")*
+> **DAISY SWALE:** Okay. Okay. That's ENOUGH. Everybody. Sit. Down.
+> *(Every chair floats under every person and sets them down. Gently. Perfectly. The whole gym stares at her. Then Brock starts clapping. Then everyone does.)*
+> **DAISY SWALE:** ...Did I just make a whole gym sit down? Wisp, did WE do that?
+> *(Either way: a prom photo flash. Daisy, Wisp, {PLAYER} and {STARTER}, covered in glitter.)*
+> **DAISY SWALE:** Wisp had a clutch of eggs this spring. One's hatched. She wants you to have her.
+> **{PLAYER} got CYGNELLE!**
+> **PROM KING BROCK:** And take my jacket. It's a letterman. I lettered in "running away from the cafeteria monster."
+> **{PLAYER} got the LETTERMAN JACKET!**
+> **DAISY SWALE:** Cygnelles become Promswans at Lv 18. Then... it depends on what happens at their prom.
+> **DAISY SWALE:** If you stand by it, through the worst part, and its Bond is max: level it at 36 or more. Crowncygne.
+> **DAISY SWALE:** And then a Crowncygne, at its next level, is a Promregent. Everyone applauds. Every time.
+> **DAISY SWALE:** But if it lets the storm out... on a blood moon night, in the Lobby, at 36 or more: Tiaragale. Thunder in a tiara.
+> **DAISY SWALE:** Neither one's wrong. Wisp says both of those are me. LOUD. Sorry.
+
+**Result:** `MAR_PROM` = `STOOD` or `CROWN`. Daisy's later lines change ("I go to every dance now" / "Nobody pranks me anymore. They just wave. Nervously."). The Mischglides from the rafters become Glidget hints (see MAR-S30). The prom keeps going every night; now it's a fun one.
+
+---
+
+### MAR-S27: "The Twist"
+**Type:** Side (split evolution: Glimpsur → Sightmentor or Twistghast)
+**Where:** Hilltop Haunted House, the parlor and the Cold Room   **Trigger:** Enter the Cold Room with a Seelemur-line Echo in the party, or talk to Mr. Ambrose Lark after MAR-S06   **Needs:** `MAR_S06`
+**Reward:** the **Twist Ending** event (sets `MAR_TWIST`), the Portrait Gallery opens (Portrapuss), 10,000 coins. Sets `MAR_S27`
+
+> *(The parlor of the Hilltop Haunted House. Firelight. A tea set. An old gentleman in a sepia-brown suit sits in a wingback chair, smiling. He seems a little faded, like an old photograph.)*
+> **MR. LARK:** Welcome, welcome. Do sit. I'd take your coat, but I'm all thumbs.
+> **MR. LARK:** Ambrose Lark. I host the house. Somebody has to. It breathes, you know. It gets lonely.
+> **MR. LARK:** I helped those yellow-jacket children, the ones who kept splitting up. Gave them all the tips.
+> **MR. LARK:** Nobody ever drinks my tea, though. I make a pot every day. Every day it goes cold.
+> *(In the Cold Room upstairs: a quiet grey lemur with huge round eyes sits on the floor. It stares at an empty armchair. Its breath steams. A Seelemur.)*
+> **TRAILER VOICE:** Some eyes... notice... what the rest of us... walk right past.
+> **TRAILER VOICE:** ...Those eyes belong to a lemur. I was going for a mood.
+> *(The Seelemur looks at {PLAYER}, then at the armchair, then at {PLAYER} again. It wants you to follow it.)*
+> *(It leads you through the house: the hall, the stairs, the library. Everywhere it stops, there's a sign of Mr. Lark. A teacup on the stairs. His hat on a hook. A photo on the piano.)*
+> *(The photo: the house, long ago, bright and new. On the porch, a family waving. And Mr. Lark, exactly as he looks now, holding a teacup, a family ring on his finger. The date on the frame is very, very old.)*
+> **ROXANNE (on the Pageturner):** Hey, it's the Spooky Squad! Toby says hi. Toby, stop. Quick question?
+> **ROXANNE (on the Pageturner):** That nice old guy who gave us tips? Priya says she walked right through his chair.
+> **ROXANNE (on the Pageturner):** Like, THROUGH it. Is that normal for this house? Asking for five friends.
+> *(Back in the parlor. Mr. Lark pours tea that never quite reaches the cups. The Seelemur sits at his feet, looking up at him, very gently.)*
+> **{PLAYER} chooses:**
+> - Show him the photograph. → *(see TWIST)*
+> - "Never mind. Thanks for the tea." → *(see NOT YET)*
+> *(TWIST: Mr. Lark takes the photo. His hand doesn't quite hold it; it floats. He looks at it for a long time.)*
+> **MR. LARK:** ...Oh. Oh, my. That's the day the house was finished. That's me. That's... a very long time ago.
+> **MR. LARK:** I've been the one in the walls all along, haven't I. The creak on the stairs. The cold in that room.
+> **MR. LARK:** I thought I was the host. I was the ghost. Ha. Only one letter different. Well. Two.
+> *(The Seelemur climbs into his lap. It can't, quite, but it tries, and he laughs.)*
+> **MR. LARK:** And you saw me the whole time. You weren't scared of me. You were waiting for ME to see.
+> **{PLAYER} chooses:**
+> - "Are you okay?" → **MR. LARK:** "I'm better than okay. I finally know my own story. Do you know how rare that is?"
+> - "What happens now?" → **MR. LARK:** "Now? I make tea, as always. But I'll stop worrying that it goes cold."
+> *(The fire burns brighter. The house breathes in, and out, and for the first time it sounds like a sigh of relief.)*
+> **MR. LARK:** My family ring. I lost it in the gallery, years ago. The Seelemur found it. Look. On its tail.
+> *(Your Seelemur-line Echo now has a faint glow on its tail. On its summary page: "Saw the Twist Ending.")*
+> **MR. LARK:** Its eyes are different now. It knows the secret every ghost story hides. It'll grow differently.
+> **MR. LARK:** And my old portrait gallery? It's unlocked. There's a cat in one of the paintings. She bites pianos. Mind her.
+> *(NOT YET: Mr. Lark smiles and pours another cup. The Seelemur sighs. You can come back and show him the photo anytime.)*
+> **MR. LARK:** Come again! The tea will be ready. It's always ready. It's always... cold. Hm.
+> **Seelemur tips (from Mr. Lark, either way):**
+> **MR. LARK:** A Seelemur grows into a Glimpsur at Lv 22, in a cold place. My Cold Room is very cold. Sorry.
+> **MR. LARK:** Raise a Glimpsur with all your heart. Max Bond, Lv 42 or more. It becomes a Sightmentor. A wise guide.
+> **MR. LARK:** But if it has seen the Twist Ending, here, with me... level it and it becomes a Twistghast.
+> **MR. LARK:** And a Twistghast, at its next level, finds peace. Revealemur. That one glows like morning.
+
+**Result:** `MAR_TWIST` is set, and **every Glimpsur in your party or Lorebook box** counts as having seen the event (the Twist Ending story event at the Hilltop Haunted House). After `MAR_TWIST`, Mr. Lark's tea is "warm" (it heals the party in the parlor once a day) and the Portrait Gallery opens: Portrapuss appears there (Lv 64; it jumps out of a painting of a fluffy white cat when you play the gallery piano; Final Girl rule doesn't apply, it's not Fright).
+
+---
+
+### MAR-S28: "Same Day Again"
+**Type:** Side (split evolution: Partymask → Repeatdusk or Loopbreaker)
+**Where:** Dreamlane Suburbs, the birthday house   **Trigger:** Knock on the house with balloons on the mailbox at night   **Needs:** `MAR_TRAM`
+**Reward:** **Loopossum** (gift, Lv 55), a Slice of Birthday Cake (treat), Tess's Party Crown (decoration). Sets `MAR_S28`
+
+> *(A house with balloons tied to the mailbox. Through the window, a birthday party. Streamers. A cake. A girl in a party hat sits at the table with her chin in her hands.)*
+> **TESS DAYBREAK:** Happy birthday to me. Again. Again. Again.
+> **TESS DAYBREAK:** Tess Daybreak. It's my birthday. It's been my birthday for forty years. Every day. Same day.
+> **TESS DAYBREAK:** I wake up. Cake. Party. Then at midnight, a masked thing in a cake-face mask jumps out and—
+> *(A party horn honks somewhere in the house. The lights go out.)*
+> **TESS DAYBREAK:** —and it SPLATS everyone with frosting. And I wake up. Same morning. Same cake. Again.
+> **TESS DAYBREAK:** I've tried everything. Hiding. Locking the doors. Not having cake. (That was the worst loop.)
+> **TESS DAYBREAK:** I think if somebody unmasks it, the day finally ends. But I can never catch it.
+> **{PLAYER} chooses:**
+> - "Let's catch it together." → **TESS DAYBREAK:** "Together? Nobody's ever been in the loop with me. ...Okay. Let's go."
+> - "How many loops have you tried?" → **TESS DAYBREAK:** "Four thousand, three hundred and twelve. This is the first one with a Pathfinder."
+> **Loop mechanic:** The party runs from 9 PM to midnight in about 3 minutes of play. Each loop, the masked thing appears somewhere different. If it splats your lead with frosting (a jump-scare battle you can't win yet), your lead "faints" (silly, sticky, unhurt) and you wake at 9 PM, revived. Each loop gives one clue. The game counts each faint-and-revive.
+> *(Loop 1: it jumps from the closet. SPLAT. Wake up. Tess hands you cake.)*
+> **TESS DAYBREAK:** Welcome to my life. Have cake. You'll want the energy.
+> *(Loop 2: it jumps from the fridge. Clue: frosting footprints, small, with a tail print.)*
+> *(Loop 3: it's in the attic. Clue: it's carrying a party crown with a name scratched on it: "LOOPY.")*
+> *(Loop 4: Tess remembers.)* **TESS DAYBREAK:** "Loopy... that was my Loopossum's name. When I was little. She ran away on my birthday. Forty years ago."
+> *(Loop 5: hide under the table with Tess and watch. The masked thing tiptoes in: a little opossum wearing a big plastic cake-face mask, holding a frosting cannon. It looks at the cake and sniffles.)*
+> *(Loops 6 to 8: chase it through the house: stairs, garden, garage. Each loop it's faster. Each loop you're faster.)*
+> *(Loop 9: you're waiting for it in the hall. It walks right into you. This time you can battle it.)*
+> **BATTLE:** Wild Partymask Lv 64 (you can't Ink it; after 3 turns, choose "Unmask")
+> *(Under the mask: an old opossum with grey whiskers and a party hat. It looks at Tess and drops the cannon.)*
+> **TESS DAYBREAK:** ...Loopy?
+> **TESS DAYBREAK:** You were doing this? The whole time? Why?
+> *(The Partymask points at the cake, then at Tess, then at the calendar on the wall. The calendar is stuck on one page.)*
+> **TESS DAYBREAK:** You didn't want my birthday to end. Because it was the last day we had together.
+> **{PLAYER} chooses:**
+> - "Let tomorrow come. She'll still be here." → *(see BREAK)*
+> - "One more loop. For both of you." → *(see REPEAT)*
+> *(BREAK: Tess hugs the old opossum. The clock strikes midnight. Nobody gets splatted. The calendar flips. Sunrise comes through the window for the first time in forty years.)*
+> **TESS DAYBREAK:** It's... tomorrow. It's TOMORROW! I'm a whole day older! I've never been so happy to be older!
+> *(REPEAT: Tess laughs and pulls the opossum up onto a chair. One more party, all three of you. At midnight, the Partymask puts its mask back on, looks at Tess, and then takes it off again by itself. The calendar flips.)*
+> **TESS DAYBREAK:** One more. Then tomorrow. You knew that, didn't you, Loopy? You just needed one more.
+> *(Either way.)*
+> **TESS DAYBREAK:** Loopy had babies before she ran off, apparently. In my garage. For forty years. This one's yours.
+> **{PLAYER} got LOOPOSSUM!**
+> **TESS DAYBREAK:** Loopossums are weird. A Loopossum grows up on YOUR birthday. Lv 20 or more, on your actual birthday.
+> **TESS DAYBREAK:** Tell Miss Matinee when your birthday is. She keeps the calendar. She'll know.
+> **TESS DAYBREAK:** Then a Partymask grows into a Repeatdusk at Lv 40. That's the one that loves the loop.
+> **TESS DAYBREAK:** But if a Partymask faints and gets revived nine times in one day, it learns. Like Loopy did tonight.
+> **TESS DAYBREAK:** It becomes a Loopbreaker. And a Loopbreaker, next level, wakes up to a real sunrise. Sunrisossum.
+> **TESS DAYBREAK:** Nine loops. One day. Trust me. I'm an expert in loops.
+
+**Result:** Loopossum joins. On your summary page, a Partymask's "Loops today" counter shows faint-and-revive count for the current in-game day (resets at midnight). Revives from items, Healing Inns, and moves all count. Tess's house now holds a different party every day ("It's Tuesday's party! I've never HAD a Tuesday party!").
+
+---
+
+### MAR-S29: "Campfire Rumors"
+**Type:** Side (split evolution: Cabinchuck → Neighborbuck or Rumorchuck)
+**Where:** Camp Lost Pines, the tents, the lake and the Mossgrove cabin   **Trigger:** Sit at the Lost Pines campfire at night   **Needs:** `MAR_TRAM`
+**Reward:** **Counselor's Friendship Lanyard** (Accessory gear), the **Campfire Rumor** (sets `MAR_RUMOR`), 5 Shepherd's Biscuits. Sets `MAR_BURL`, `MAR_S29`
+
+> *(A campfire in a clearing of tall pines. Two teens in matching camp shirts hug their knees. A flashlight under a chin.)*
+> **CHAZ:** So there are these two guys. In the cabin. Up the hill. BIG guys.
+> **KIMBERLY:** HUGE guys.
+> **CHAZ:** And they've got these woodchuck Echoes. And at night, the woodchucks go out and... they...
+> **KIMBERLY:** They chew down the whole forest! And they eat CANOES.
+> **CHAZ:** Whole canoes.
+> **KIMBERLY:** And if you hear a rumble in the dark? That's them. Coming for your marshmallows.
+> **CHAZ:** And they never, EVER blink.
+> *(This is the Campfire Rumor. The Lorebook writes it down: "Heard the Campfire Rumor." Sets `MAR_RUMOR`.)*
+> **TRAILER VOICE:** IN A WORLD... where nobody... checked their facts...
+> *(The next morning. The cabin up the hill. Two very big men in plaid are trying to fix a porch step. They keep apologizing to each other. A pair of chubby woodchucks in tiny work shirts hand them nails. Woodchums.)*
+> **BURL MOSSGROVE:** Oh! Company! We're real sorry about the noise last night. That was a fish. A big one. We let it go.
+> **BURL MOSSGROVE:** Burl Mossgrove. This is my brother Otto. Otto doesn't talk much. He nods. Nod, Otto.
+> *(Otto nods.)*
+> **BURL MOSSGROVE:** We come up every summer to fish and fix up the cabin. Those kids down the hill keep screaming at us.
+> **BURL MOSSGROVE:** I waved at one. She ran into a tree. Then she ran into the lake. I pulled her out. Now she says I tried to "drag her off."
+> **BURL MOSSGROVE:** We just want to be good neighbors. Could you... help us say hi? Without anybody screaming?
+> *(Quest: three misunderstandings to clear up. Each one: watch a scene, then choose how to fix it.)*
+> *(1. The "rumble in the dark": Otto's old truck. Its engine growls. The kids hear it every night. Choice: put a "FRIENDLY TRUCK" sign on it, or teach the kids the truck's name ("Gertie").)*
+> *(2. The "missing canoe": the Woodchums borrowed it to fix a hole. Choice: return it with the hole fixed, or with a bow painted on it.)*
+> *(3. The "eaten marshmallows": Kimberly dropped them in the woods. The Woodchums found them and lined them up on a log to give back. Choice: deliver them yourself, or let the Woodchums carry them down.)*
+> **BATTLE:** Ranger Holloway (Woodchum Lv 62, Cabinchuck Lv 64, Pursuell Lv 64) *(he's "investigating the reports" until you beat him)*
+> **RANGER HOLLOWAY (if you win):** Leave no trace. Of my winning streak. Fine. What do I tell the kids?
+> *(Evening. The campfire. Chaz and Kimberly, Burl and Otto, the Woodchums, Ranger Holloway, {PLAYER}. Everyone's very tense.)*
+> **KIMBERLY:** Okay. So. Are you two... going to eat us?
+> **BURL MOSSGROVE:** Ma'am, we're vegetarians. We brought potato salad.
+> **{PLAYER} chooses (what to tell the campers):**
+> - "They're just two nice guys on vacation." → *(see TRUTH)*
+> - "Actually, the rumor's kind of a better story." → *(see RUMOR)*
+> *(TRUTH: Chaz stares at the potato salad. Then he takes some. Then Kimberly does. Otto nods at them. Kimberly nods back. By the end of the night they're all singing.)*
+> **CHAZ:** I'm really sorry I said you eat canoes.
+> **BURL MOSSGROVE:** That's all right. We did chew one a little. It was an accident. Otto was hungry.
+> *(Otto nods.)*
+> *(RUMOR: {PLAYER} tells the rumor again, bigger. The kids scream and run. Burl sighs. Otto nods, slowly, sadly. Out in the dark pines, something huge and shadowy, made of every scary tale, rustles.)*
+> **BURL MOSSGROVE:** Well. That's one way to end a camping trip. I guess we're the scary story now, Otto.
+> *(Otto nods. A Woodchum hugs his leg.)*
+> **BURL MOSSGROVE:** Not your fault, kid. Stories get away from everybody. Just be careful which ones you feed.
+> *(Either way.)*
+> **BURL MOSSGROVE:** Here. A lanyard I made at a craft hut once. Ma always said friendship takes practice.
+> **{PLAYER} got the COUNSELOR'S FRIENDSHIP LANYARD!**
+> **BURL MOSSGROVE:** About the Woodchums. They grow into Cabinchucks at Lv 20. Builders. Fixers.
+> **BURL MOSSGROVE:** Love a Cabinchuck to max Bond, level it at 38 or more, and it's a Neighborbuck. Best neighbor in the woods.
+> **BURL MOSSGROVE:** But if it's heard that rumor... and you treat it cold, low Bond... it becomes what they all said. A Rumorchuck.
+> **BURL MOSSGROVE:** And a Rumorchuck, next level, grows into the whole scary story. Myththicket. Big as the pines.
+> **BURL MOSSGROVE:** It's not bad. It's just lonely. Like Otto before he met his Woodchum.
+> *(Otto nods. Then he smiles. It's a really nice smile.)*
+
+**Result:** `MAR_RUMOR` is set by hearing the campfire story (every Cabinchuck you own counts as having heard it). `MAR_BURL` = `TRUTH` (the Mossgrove cabin sells Shepherd's Biscuits and fishing bait; the campers invite you to sing-alongs) or `RUMOR` (the campers avoid the cabin; Stickwood encounters at night are 25% more frequent, because "the woods remember a good scare"). Low Bond means 0 hearts, like Cracklette (`01`, PRO-E03).
+
+---
+
+### MAR-S30: "Three Rules"
+**Type:** Side (split evolution: Glidget → Snugglider or Mischglide)
+**Where:** Deadmart Mall, Curio Corner   **Trigger:** Talk to Mrs. Philippa Thimble after MAR-S26, or enter Curio Corner after `MAR_STUB_4`   **Needs:** `MAR_S26` or `MAR_STUB_4`
+**Reward:** **Glidget** (gift, Lv 55), a **Midnight Snack** in a sealed tin. Popcorn Pete starts selling Midnight Snacks (after midnight only, 800 coins). Sets `MAR_S30`
+
+> *(A dusty little shop between a pretzel stand and a hat store. Cuckoo clocks, lamps with tassels, jars of buttons. Behind the counter, a stern old woman in half-moon glasses holds a covered birdcage.)*
+> **MRS. THIMBLE:** We're closed. We're always closed. That's why the door was open. Come in.
+> **MRS. THIMBLE:** Philippa Thimble. Curio Corner. I don't sell him. I trust him to someone. There's a difference.
+> *(She lifts the cover. Inside: a round, fuzzy sugar glider with huge ears and enormous dark eyes. It coos. A Glidget.)*
+> **MRS. THIMBLE:** I heard about the prom. The bucket. Two scaly little gliders in sunglasses.
+> **MRS. THIMBLE:** They were his brothers. Sweet as this one, once. Then somebody broke the rules.
+> **MRS. THIMBLE:** So. If you want him, you'll promise me three rules. My rules. Not anybody else's.
+> **MRS. THIMBLE:** Rule one. Shade, not sunshine. Soft light is fine. Hard sun makes him squint and cry.
+> **MRS. THIMBLE:** Rule two. You say goodnight to him. Every night. Out loud. He listens for it.
+> **MRS. THIMBLE:** Rule three. The kitchen closes at midnight. After midnight, no snacks. None. Not a crumb.
+> **{PLAYER} chooses:**
+> - "I promise." → **MRS. THIMBLE:** "Good. People always promise. We'll see."
+> - "What happens if I break rule three?" → **MRS. THIMBLE:** "Mischief. Scales. Sunglasses. Chandeliers. Don't."
+> **MRS. THIMBLE:** Now prove it. One night with him, here in the mall. I'll be watching. I'm always watching.
+> **Night test:** walk the mall with the Glidget on your shoulder from 10 PM to 1 AM (about 4 minutes).
+> *(10 PM. The food court lights are harsh and white. Choose: walk under the lights, or around by the dim fountain. Fountain = good.)*
+> *(11 PM. The Glidget yawns. A prompt: "Say goodnight?" Choose yes = good.)*
+> *(Midnight. The pretzel stand's Shamblebun waves a fresh pretzel at you. The Glidget's ears perk up. It reaches for it.)*
+> **{PLAYER} chooses:**
+> - "No. Kitchen's closed." → *(The Glidget pouts. Then it curls up in your hood and sleeps.)*
+> - Give it a tiny bite. → *(It eats it. Its fur ripples. Its ears go spiky. It giggles a very naughty giggle. Then it's normal again. For now.)*
+> *(1 AM. Back at the shop.)*
+> **MRS. THIMBLE (if you kept all three):** Hm. All three. Fine. He's yours. Be good to him. He'll be good to you. Mostly.
+> **MRS. THIMBLE (if you gave the bite):** You broke rule three. I saw. Of COURSE I saw. ...He's still yours. People learn. Usually.
+> **{PLAYER} got GLIDGET!**
+> **MRS. THIMBLE:** Now the bit you'll need. And the bit I hate.
+> **MRS. THIMBLE:** Keep the rules. Love him all the way, max Bond. Level him at 30 or more, in the daytime, out of hard sun.
+> **MRS. THIMBLE:** He becomes a Snugglider. Soft. Glowing. Sleeps on your head.
+> **MRS. THIMBLE:** Marquee daylight is soft. It counts. So does any room indoors. Not a sunny beach. Never a sunny beach.
+> **MRS. THIMBLE:** And the other way. I'll give you this tin because I'd rather you know than guess.
+> *(She slides a little sealed tin across the counter. On the lid, in her handwriting: DO NOT OPEN AFTER MIDNIGHT.)*
+> **{PLAYER} got a MIDNIGHT SNACK!**
+> **MRS. THIMBLE:** If he levels up after midnight, holding that snack, he becomes a Mischglide. The scaly one.
+> **MRS. THIMBLE:** And a Mischglide at its very next level? Leads a whole gang. Prankmaw. Sunglasses. Popcorn everywhere.
+> **MRS. THIMBLE:** Some trainers want that. I won't judge. Out loud.
+> **MRS. THIMBLE:** Popcorn Pete sells those snacks, too. After midnight only. That man has no rules at all.
+
+**Result:** if you kept all three rules in the night test, the Glidget starts at 3 Bond hearts. If you gave the bite, it starts at 1, and Mrs. Thimble says "Rule three, dear" every time you visit. The Mischglides from the prom are found again in the Lobby's balcony as a wild double battle at night (Lv 62), but they can't be Inked ("They're on a break").
+
+---
+
+### MAR-S31: "Sealed With Red Tape"
+**Type:** Side
+**Where:** Vault Video, the back room; then Static Video   **Trigger:** Knock on the door wrapped in red tape at the back of Vault Video   **Needs:** `MAR_TRAM`
+**Reward:** **Roll of Red Tape** x1 (Juno sells more after: 2,000 coins), 5 Reel Ink. Sets `MAR_S31`
+
+> *(The back of the video superstore. A door with red tape stuck around every edge, in an X across the middle, over the keyhole. A sign: DO NOT OPEN. SERIOUSLY. lol.)*
+> **JUNO KESSLER (through the door):** lol. Hi. Don't open that door. lol. Seriously.
+> **JUNO KESSLER:** Juno. I live back here. With the computers. I haven't been out in "a while." Like, a big while.
+> **JUNO KESSLER:** The tape keeps THEM out. The screen moths. They come out of the monitors at night.
+> **JUNO KESSLER:** They float around and they just... stare at you. They don't do anything. They just want to be in the room.
+> **JUNO KESSLER:** That's the creepiest part, honestly. Who just wants to be in the room?
+> **{PLAYER} chooses:**
+> - "Maybe they're lonely." → **JUNO KESSLER:** "...lol. Okay. That's a lot. That's a lot for a Tuesday."
+> - "Can I come in?" → **JUNO KESSLER:** "If you take the tape off, they get in. If you don't, you can't. Pick."
+> *(The monitor wall in the main store. Fifty screens of static. One by one, small grey moths with screen-shaped wings flutter out of them. Screenmoths. They gather by the taped door, very quietly.)*
+> **TRAILER VOICE:** They came through the screens... not to scare... but to be... near someone.
+> **BATTLE:** Wild Dialupwing Lv 64 *(it screeches like an old modem; after the battle, it lands on the door and taps)*
+> *(At the door, the moths wait. Juno types on the other side. Click click.)*
+> **{PLAYER} chooses:**
+> - Peel off the red tape. → *(see OPEN)*
+> - Leave it, and slide a note under the door. → *(see NOTE)*
+> *(OPEN: the tape comes off in one long red ribbon. The door creaks. The moths flutter in and settle on Juno's monitors, her lamp, her shoulders. She freezes. Then she laughs. A real one, out loud, no "lol.")*
+> **JUNO KESSLER:** ...They're warm. Like little screens. Okay. Okay, you can stay. Don't touch the keyboard.
+> *(NOTE: {PLAYER} writes "THEY'RE NICE. COME OUT WHEN YOU'RE READY." A pause. Then the door opens a crack. One moth flies in. Juno doesn't shoo it.)*
+> **JUNO KESSLER:** ...One. One is okay. One is a good number. Hi. Hi, little guy.
+> *(Either way, Juno hands out the roll of tape, rolled back up neatly.)*
+> **JUNO KESSLER:** Here. The tape. I don't think I need this much of it anymore. lol. Weird.
+> **{PLAYER} got a ROLL OF RED TAPE!**
+> **JUNO KESSLER:** Moth notes, since you're nice. A Screenmoth only grows up at a video store. The OLD one. Static Video.
+> **JUNO KESSLER:** Level one up inside Static Video, and it becomes a Dialupwing. Yes, like the noise.
+> **JUNO KESSLER:** A Dialupwing at Lv 44 or more, holding red tape, seals itself in. Tapesealed. It's... cozy? lol.
+> **PROFESSOR STATIC (if you visit Static Video with a Screenmoth):** "Rule number fifteen: be nice to anything that comes out of a TV. Ask the Wellwisp!"
+
+---
+
+### MAR-S32: "Be Mine, Miner"
+**Type:** Side
+**Where:** Starlite Drive-In, the Old Mesa Mine   **Trigger:** Talk to Miner Hap Hollister at the mine mouth   **Needs:** `MAR_TRAM`
+**Reward:** **Candy Heart** x3 (Concessions sells them in February, 300 coins each), Miner's Lamp (decoration), 4,000 coins. Sets `MAR_S32`
+
+> *(A wooden mine entrance in the side of the red mesa. Rails. A cart. A man in a hard hat with a little heart drawn on it, humming.)*
+> **HAP HOLLISTER:** ♪Hm-hm-hmm, be my... something...♪ Oh! Watch your head, kid. Low beams.
+> **HAP HOLLISTER:** Hap Hollister. Last miner in the Old Mesa Mine. What do we mine? Candy, kid. Sugar crystals.
+> **HAP HOLLISTER:** Every year, on Valentine's Day, the whole crew comes up out of the mine with sacks of candy hearts.
+> **HAP HOLLISTER:** The drive-in throws a big dance. Folks swap hearts. "Be Mine." "Pal." "Nice Shoes."
+> **HAP HOLLISTER:** But the beam cut the dance out forty years ago. And the crew? They never came back up.
+> *(Down in the mine. Dark. Rails. Dripping sugar crystals. Little moles with headlamps and round filter masks dig in the walls. Minemoles. Their lamps bob like fireflies.)*
+> **HAP HOLLISTER:** The masks are for the sugar dust! You breathe that stuff, you sneeze glitter for a week.
+> **BATTLE:** Wild Minemole Lv 58, then Wild Shaftmask Lv 64 *(the Shaftmask blocks the deep tunnel)*
+> *(The deepest tunnel. A whole room of Minemoles and Shaftmasks, sitting in a circle around a big pile of candy hearts. They're sorting them by message.)*
+> **HAP HOLLISTER:** ...They've been down here the whole time. Sorting. Forty years of sorting.
+> **HAP HOLLISTER:** They didn't know the dance got cut. Every year they waited for the bell. It never rang.
+> **{PLAYER} chooses:**
+> - Ring the old mine bell. → *(The bell clangs. Every headlamp turns toward the surface. They pick up the sacks.)*
+> - Show them the drive-in sign. → *(You hold up the Lantern to a faded poster: VALENTINE DANCE. They gasp, a little muffled.)*
+> *(Up at the drive-in. Buck Starling strings up lights. The Minemoles hand out candy hearts to every car.)*
+> **BUCK STARLING:** Folks! Folks! The Valentine Dance! Forty years late! Still fresh! Candy doesn't spoil, folks!
+> **HAP HOLLISTER:** Here, kid. Three hearts. Read 'em. Mine says "You Dig." Ha.
+> **{PLAYER} got 3 CANDY HEARTS!**
+> **HAP HOLLISTER:** Now. A Minemole grows into a Shaftmask at Lv 22, in a cave. This mine counts. Any cave counts.
+> **HAP HOLLISTER:** But a Shaftmask only grows on one day a year. Valentine's Day. February fourteenth.
+> **HAP HOLLISTER:** Level it up that day, holding a candy heart, and it becomes a Valentunnel. The whole tunnel lights up.
+> **HAP HOLLISTER:** Miss Matinee keeps the calendar. Ask her how many days. She'll tell you, and she'll say "Showtime."
+
+**Result:** the drive-in holds a Valentine Dance every February 14 (in-game): wild Minemoles come to the surface, and Hap gives 3 free Candy Hearts that day.
+
+---
+
+### MAR-S33: "The Pop-Up Book"
+**Type:** Side
+**Where:** Vault Video, the kids' corner   **Trigger:** Join story time with Mrs. Beatrix Fold at night   **Needs:** `MAR_TRAM`
+**Reward:** **Pop-Up Book** x1 (Mrs. Fold has 2 more spare copies to give, one per week), 5,000 coins. Sets `MAR_S33`
+
+> *(A corner of the video store with beanbags, a rug and a reading chair. A woman with her hair in a bun holds up a dark red book. Around her, a few sleepy kids and Echoes.)*
+> **MRS. FOLD:** Story time. Sit. Sit. *(page turn)* And whatever you do... don't let it in.
+> **MRS. FOLD:** Beatrix Fold. I read the picture books. This one came in the night drop-box. No title. No author.
+> *(She opens it. A paper house pops up. Then a paper door. Then, slowly, a long, thin, top-hatted shadow pops up behind the door.)*
+> **MRS. FOLD:** "Knock, knock, knock. Let me in, let me in. I'll fold myself small. I'll fold myself thin."
+> *(She shuts the book fast. Everyone jumps.)*
+> **MRS. FOLD:** Every night I shut it. Every morning it's open again, on the floor, at the door page.
+> **MRS. FOLD:** And now there's a little shadow living in the kids' corner. It hides in the books. It knocks.
+> *(Knock. Knock. Knock. From inside a book on the floor. A small shadow creature, folded like paper, peeks out. A Popagloom.)*
+> **MRS. FOLD:** Shut the book! Shut the—
+> **{PLAYER} chooses:**
+> - Shut the book. → *(see SHUT)*
+> - Let it come out. → *(see OPEN)*
+> *(SHUT: the book snaps shut. Knock. Knock. Knock. Louder. The lights flicker. All the books on the shelf fall open at once. Paper shadows pop up from every page.)*
+> **BATTLE:** Wild Foldwhisper Lv 63 + Wild Popagloom Lv 58 (double battle) *(after it, the books stay open; the shadow is still there, sulking)*
+> **MRS. FOLD:** It didn't go away. It never goes away when you shut the book. It gets bigger.
+> *(OPEN: the little shadow unfolds out of the book, stands up, and looks around at the kids' corner like it's never seen a room.)*
+> **MRS. FOLD:** ...Oh. It's just... standing there. Looking at the beanbags.
+> *(Either way, the scene continues.)*
+> **MRS. FOLD:** I think I understand. You can't make it leave. You can only make room for it.
+> **{PLAYER} chooses:**
+> - "Give it a spot under the reading chair." → *(It folds itself into the dark under the chair and sighs, content.)*
+> - "Read it a story." → *(Mrs. Fold reads it a different book, about a duck. It listens. It claps its paper hands.)*
+> **MRS. FOLD:** There. It still lives here. It always will. But now it's OUR shadow. Not a monster at the door.
+> **MRS. FOLD:** Here. A spare copy of the book. They keep arriving. The drop-box loves it.
+> **{PLAYER} got the POP-UP BOOK!**
+> **MRS. FOLD:** Open the Pop-Up Book for a Popagloom at night, and it grows into a Foldwhisper.
+> **MRS. FOLD:** A Foldwhisper becomes a Cellarfold when you've learned to live with it. Max Bond. That's the whole trick.
+> **MRS. FOLD:** Don't fight it forever. Just... make room. That's the end of the story. *(page turn)*
+
+---
+
+### MAR-S34: "Pod People Next Door"
+**Type:** Side
+**Where:** Dreamlane Suburbs, Mr. Dunmore's garden   **Trigger:** Talk to Mrs. Pillowby by day after MAR-S01, or walk into the garden with leafy pods   **Needs:** `MAR_S01`
+**Reward:** **Dreamwalker Pajama Pants** (Bottom gear), **Lullaby Tea** x5 (Concessions sells it after: 400 coins), a **Podling** (gift, Lv 56). Sets `MAR_S34`
+
+> *(Daytime on Dreamlane. A garden full of giant green pods, like pea pods as big as sleeping bags. On a deck chair, Mr. Dunmore snores. On the next deck chair, ANOTHER Mr. Dunmore snores. On a third chair: a third.)*
+> **MRS. PILLOWBY:** Shh. Step softly, dear. We have a situation. Three of a situation.
+> **MRS. PILLOWBY:** The pods grow copies of whoever naps nearby. Sleepy leafy copies. They don't DO anything.
+> **MRS. PILLOWBY:** They just nap. Very well. Better than Mr. Dunmore. That's the troubling part.
+> **MRS. PILLOWBY:** Which one is the real Mr. Dunmore? He has a dentist appointment. In a dream. It's complicated.
+> *(Small round pods with sleepy faces sit in the flowerbeds, pretending to be cabbages. Podlings.)*
+> **BATTLE:** Wild Podling Lv 57 *(it tries to put your lead to sleep)*
+> *(Puzzle: talk to each sleeping Mr. Dunmore. Each one sleep-talks. The real one mumbles something only a real person would.)*
+> **MR. DUNMORE 1:** Zzz... photosynthesis... zzz...
+> **MR. DUNMORE 2:** Zzz... the meeting's... in the bathtub... zzz...
+> **MR. DUNMORE 3:** Zzz... I am definitely... Mr. Dunmore... zzz...
+> **{PLAYER} chooses:**
+> - Wake number 1. → *(It yawns, rustles, and turns back into a pod. Leaves everywhere.)*
+> - Wake number 2. → *(The real Mr. Dunmore! He wakes, blinks and says "Oh. Is it Thursday?")*
+> - Wake number 3. → *(It opens its eyes, says "I am DEFINITELY Mr. Dunmore," and falls back asleep as a pod.)*
+> *(If you pick wrong, a Duplipod rises out of the pile of leaves and wants a battle: Wild Duplipod Lv 64. Then try again.)*
+> **MR. DUNMORE (the real one):** I dreamed I was a vegetable. A very relaxed vegetable. Excellent dream.
+> **MRS. PILLOWBY:** The copies are harmless, dear. They only want a nice nap. Same as all of us.
+> **MRS. PILLOWBY:** One of the little pods has taken a shine to you. It keeps rolling after your shoes.
+> **{PLAYER} got PODLING!**
+> **MRS. PILLOWBY:** And here. My good pajama trousers. And my lullaby tea. One cup and any Echo naps.
+> **{PLAYER} got the DREAMWALKER PAJAMA PANTS and 5 LULLABY TEA!**
+> **MRS. PILLOWBY:** A Podling only grows while someone else is sleeping. It's how pods are.
+> **MRS. PILLOWBY:** Have the pod in your party, and level it up while another of your Echoes is Asleep. A Duplipod.
+> **MRS. PILLOWBY:** Lullaby Tea makes that easy. Give a cup to a partner before battle. It naps for the first turns.
+> **MRS. PILLOWBY:** Works on Dozeclaws too, dear. And those sleepy sloths from the old movie lot.
+
+---
+
+### MAR-S35: "The Scream-Off"
+**Type:** Side
+**Where:** The Lobby, the stage in front of the big screen   **Trigger:** Talk to Scream Queen Cora Shrill by the stage after you have 1 Ticket Stub   **Needs:** `STUBS >= 1`
+**Reward:** **Scream Queen Sash** (Accessory gear), 10,000 coins, 5 Reel Ink. Sets `MAR_S35`
+
+> *(A small stage in front of the Lobby's big screen. Three women in vintage gowns stand at three microphones, warming up. "Mi-mi-mi-MEEEE.")*
+> **CORA SHRILL:** Forty movies. Forty screams. Want to hear number forty-one? You can't. It's for the finals.
+> **CORA SHRILL:** Cora Shrill. Scream queen. These are my rivals. And dearest friends. Marisol. Bettina.
+> **MARISOL VEGA:** I scream in three octaves. Pick one.
+> **BETTINA BLOOM:** I'm the scream at the very end of the trailer. The big one. The one they put in the poster.
+> **CORA SHRILL:** Every year we hold the Scream-Off. Every year it's a three-way tie. We need a fourth.
+> **CORA SHRILL:** The rules. Scream. Battle. Scream again. Loudest heart wins. Not loudest voice. Heart.
+> **{PLAYER} chooses:**
+> - "I'm in." → **CORA SHRILL:** "Darling, YES. Stand on the X. Breathe from the toes."
+> - "I'm not a good screamer." → **BETTINA BLOOM:** "Nobody is, at first. Then something jumps out. Then you're a natural."
+> **Round 1, the Scream:** a timing minigame. Vincent narrates a scary trailer; press the button at the jump scare. Perfect timing = a "Gold Scream."
+> **TRAILER VOICE:** IN A WORLD... where a simple trip to the attic... ends with... *(pause)* ...BOO!
+> **Round 2, the Battles:**
+> **BATTLE:** Scream Queen Cora Shrill (Shivermaw Lv 64, Promswan Lv 64, Hivegleam Lv 65)
+> **CORA SHRILL (if you win):** That was a GOOD scream. Yours, I mean. Mine was fine.
+> **BATTLE:** Scream Queen Marisol Vega (Howlhide Lv 64, Arianight Lv 65, Mistclaw Lv 65)
+> **MARISOL VEGA (if you win):** Beaten in all three octaves. Okay. Okay okay.
+> **BATTLE:** Scream Queen Bettina Bloom (Stalkitten Lv 65, Flockrow Lv 65, Spectacler Lv 66, Clingcurse Lv 66)
+> **BETTINA BLOOM (if you win):** ...That's the trailer for MY loss.
+> **Round 3, the Final Scream:** the three queens and {PLAYER} face the screen. A real jump scare: the lights cut, and a giant Bogeyreign face fills the screen for one frame (Vincent's doing, a "special effect").
+> **{PLAYER} chooses:**
+> - Scream as loud as you can. → *(The meter maxes out. The queens applaud. "A HEART SCREAM!")*
+> - Laugh instead. → *(The queens stare. Then Cora laughs too. "Darling. That's the bravest sound there is.")*
+> - Grab {STARTER} and hold it up. → *({STARTER} does its own scream. The queens are deeply moved.)*
+> **CORA SHRILL:** We have a winner. Four-way tie, technically. We're giving it to you anyway.
+> **CORA SHRILL:** Here. The Sash. Four decades of screams are stitched into it. Echoes up here respect it.
+> **{PLAYER} got the SCREAM QUEEN SASH!**
+> **CORA SHRILL:** Wear it in the Marquee, darling, and the scary ones are easier to write down. They know a pro.
+> **BETTINA BLOOM:** And if you've got a Tinglepede? Bring it to the Shiver Theater. Percival will make it scream.
+
+---
+
+### MAR-S36: "Take Two"
+**Type:** Side
+**Where:** The Silent Backlot, the rooftops of the Crooked Town   **Trigger:** Talk to Stunt Double Rocco Fallon on the Crooked Town clocktower   **Needs:** `MAR_S10`
+**Reward:** **Stunt Double Cargo Pants** (Bottom gear), 6,000 coins. Sets `MAR_S36`
+
+> *(The top of a crooked clocktower. A big man in padded overalls and a helmet stretches his hamstrings.)*
+> **ROCCO FALLON:** I fall off things for a living. Today I fall off YOU. ...Wait. That came out wrong.
+> **ROCCO FALLON:** Rocco Fallon. Stunt double. Forty years I've been waiting for "action" on the big chase scene.
+> **ROCCO FALLON:** Director Crank never yells action. Can't yell. Silent movie. I keep missing my cue.
+> **DIRECTOR CRANK:** [TITLE CARD: I HAVE BEEN HOLDING UP THE "ACTION" CARD FOR FORTY YEARS. HE NEVER LOOKS UP.]
+> **ROCCO FALLON:** So you be my stunt double's stunt double. Learn the falls. Then we shoot it together.
+> **Stunt school:** three practice falls, each one a timing prompt. Land on the mattress, the hay cart and the awning. Miss = "CUT! Take two!" (no damage, a cartoon star-spin).
+> **ROCCO FALLON:** Rule of stunts: tuck, roll, smile for the camera. The smile is the hardest bit.
+> *(The chase scene: a cardboard "villain" on a rail chases {PLAYER} across six rooftops while the piano music speeds up. Jump gaps, slide down a drainpipe, crash through a paper window (it's paper).)*
+> **TRAILER VOICE:** No sound. No safety net. No... wait, there's a big net. That's fine. Carry on.
+> *(At the last roof, Rocco is waiting. He's supposed to take the final fall. He looks down. He gulps.)*
+> **ROCCO FALLON:** It's a long way. Forty years is a long time to think about a fall.
+> **{PLAYER} chooses:**
+> - "We'll do it together." → *(You both jump. You both land in the hay cart. Director Crank throws his megaphone in the air.)*
+> - "I'll do it. You film." → *({PLAYER} takes the fall alone. Perfect landing. Rocco cheers so loud the title card says "[TITLE CARD: VERY LOUD CHEERING]".)*
+> **BATTLE:** Stunt Double Rocco Fallon (Telepod Lv 64, Tailfinor Lv 64, Quakeworm Lv 65) *("One last stunt! The battle scene!")*
+> **ROCCO FALLON (if you win):** Professionally? That was a great fall. For me. I'm the one who fell.
+> **ROCCO FALLON:** Here. My cargo pants. Padded knees. You'll be dropping off ledges like a pro.
+> **{PLAYER} got the STUNT DOUBLE CARGO PANTS!**
+> **DIRECTOR CRANK:** [TITLE CARD: THAT'S A WRAP! PRINT IT! I'M CRYING! SILENTLY! AGAIN!]
+
+---
+
+### MAR-S37: "Props Department"
+**Type:** Side
+**Where:** Vault Video stockroom, then all six film sets   **Trigger:** Talk to Prop Master Gert Plinth in the stockroom after finishing 3 other expansion side quests   **Needs:** 3 of `MAR_S10` to `MAR_S36`
+**Reward:** **Prop Master's Tool Belt** (Accessory gear), 8,000 coins. Sets `MAR_S37`
+
+> *(A stockroom stacked to the ceiling with labeled boxes: FAKE COBWEBS. RUBBER BATS. PLAIN MASKS (NO FACES). BUBBLING POTION (JUICE).)*
+> **GERT PLINTH:** Every prop in the Marquee? Mine. Every one. Touch nothing.
+> **GERT PLINTH:** Gert Plinth. Prop master. I made the bats. The cobwebs. The bubbling potions. Juice, mostly.
+> **GERT PLINTH:** And when the seal broke, my props scattered. Wandered off with their movies. Six of my favorites.
+> **GERT PLINTH:** You've been on those new sets. You know the way. Bring them home. Carefully. They're fragile.
+> **The six props** (each one is on a set, guarded or hidden; the Silent-Star Bowler's title cards point to each):
+> - **The Breakaway Bottle** (Lab Stage): Dr. Fennimore's been using it as a vase. **DR. FENNIMORE:** "Oh! Sorry! Sorry. It's a lovely vase. It's yours. Sorry."
+> - **The Rubber Tentacle** (Coffin Cove): a Capelagic is wearing it as a scarf. Battle Wild Capelagic Lv 64, then it hands it over.
+> - **The Spinning Hypno-Disc** (Starlite Drive-In): Percival Buzzwell is using it in the Shiver Theater lobby. He trades it for a scream (a quick timing prompt).
+> - **The Snow Globe of Doom** (Snowdrift Grand Hotel): the Twinhogs have it in the hedge maze. Follow a pair in step.
+> - **The Haunted Phone** (Vault Video, aisle 3): it rings. Answer it. It's Operator Dot. "Hon, that's a prop phone. How am I on it?"
+> - **The Lantern-on-a-Stick** (Camp Lost Pines): Reggie Lens has been filming with it. **REGGIE LENS:** "Day four. Reggie here. Someone wants my lantern. This is fine. This is footage."
+> *(Back at the stockroom.)*
+> **GERT PLINTH:** All six. Not a scratch. You're hired. Unofficially. No pay.
+> **BATTLE:** Prop Master Gert Plinth (Waxolotl Lv 64, Tallowisp Lv 65, Spherollo Lv 66) *("Before I give you anything, let's see how you handle fragile.")*
+> **GERT PLINTH (if you win):** Fine. You can touch ONE thing.
+> **{PLAYER} chooses:**
+> - "The tool belt on the hook." → **GERT PLINTH:** "...Good eye. That's the one I'd have picked."
+> - "Everything." → **GERT PLINTH:** "No. The belt. Take the belt. It's the best thing in here anyway."
+> **{PLAYER} got the PROP MASTER'S TOOL BELT!**
+> **GERT PLINTH:** With that on, prop crates give you a little extra. And you can fix broken props. Rickety ladders. Fallen signs.
+> **GERT PLINTH:** There are six broken shortcuts in the Marquee. Fix them, and you'll get around faster.
+
+**Result:** the six repaired shortcuts (once you wear the Tool Belt and use "Fix It" on a sparkle): a ladder from the Lobby balcony to the tram roof, a plank across the Carnival storm drain, a rope at Coffin Cove, a sign-bridge in the Crooked Town, a ladder at the Old Mesa Mine, and a fallen tree at Camp Lost Pines.

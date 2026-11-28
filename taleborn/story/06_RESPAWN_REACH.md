@@ -1699,3 +1699,1670 @@ That's 51 new named NPCs. More small NPCs are in RES-N2.
 **Result:** gets a **Loanster** (Penny, Lv 10) and the Starter House. A **Loanster** (Lv 20+) that levels up while the player holds 10,000+ coins Ascends into **Shopster**. A **Shopster** in the party when the 100,000-coin loan is paid off (`RES_LOAN` = 100,000) Ascends into **Mortgaster** right away. (The house is cosmetic: a bed, a storage box and a spot for decorations.)
 
 ---
+#### RES-S16: "The Community Hall"
+**Type:** Side, multi-part (Bundlet)
+**Where:** Harvest Hollow Community Hall   **Trigger:** Enter the hall   **Needs:** `RES_TWIST`
+**Reward:** per bundle room: a prize (below). All 4 rooms: the hall is restored, the **Harvest Hollow Bus** to Turbo Loop opens, 1 Gilded Ink. Sets `RES_HALL`.
+
+> *(A crumbly old hall. Vines through the windows. In the middle, a little stone hut with a glowing star-shaped hole.)*
+> **MAYOR CLOVER:** Oh! Hello! Mind the floorboard. And that one. Actually, mind all of them.
+> **MAYOR CLOVER:** I'm Mayor Clover. This was our Community Hall. Then the Redactors came, and folks stopped coming.
+> **MAYOR CLOVER:** Now only the little leaf spirits live here. The Bundlets. They're very shy.
+> *(Tiny round leaf spirits peek out from behind a broken chair. When you look at them, they hide.)*
+> **MAYOR CLOVER:** They leave notes. Look. Little drawings. They want bundles. Gifts. To fix the hall.
+> **MAYOR CLOVER:** I made a list! I love a list. Oh, where did I put the list. Oh, it's on my hat.
+
+**The four bundle rooms (bring the items to the matching room; each item is one of a kind):**
+| Room | Bring | Prize |
+|---|---|---|
+| Pantry | 3 kinds of berry: Pixel Berry, Sun Berry (Harvest Hollow bushes), Night Berry (Sporewood at night) | 10 Pixel Berries, Berry Hat (decoration) |
+| Greenhouse | 3 kinds of flower: Bounce Bloom (Sporewood), Pipe Poppy (Pipe Garden), Fire Flower Bud (Ember Castle) | 1 Fine Ink, Sun Berry seedling (a bush in your Starter House yard) |
+| Fish Tank | 3 kinds of fish from the Harvest Hollow pond: Pixel Minnow, Bit Bass, Glitch Carp (night only) | Fishing Rod upgrade (bites come faster), 500 coins |
+| Workshop | 5 Ore Blocks, 5 wooden planks, 1 Barrel Stave | Hall roof fixed, 1 Gilded Ink |
+
+> *(As each room fills, a Bundlet drops a tiny wrapped bundle into the star hut. It glows. The room fills with color.)*
+> **MAYOR CLOVER (after 1 room):** Look! The pantry has jam again! I don't know where jam comes from, but here it is!
+> **MAYOR CLOVER (after 3 rooms):** People are peeking in the windows. Real people! Wave!
+
+> **MAYOR CLOVER (all 4):** It's... it's a hall again. Folks are coming back. Look at the bus! We have a bus!
+> *(A greedy-looking Redactor grunt in a suit stands at the door with a clipboard.)*
+> **GRUNT (CLIPBOARD):** Hold it. This building's being turned into a Redactor Warehouse. Boring, grey, efficient.
+> **GRUNT (CLIPBOARD):** Unless... somebody wants to pay me to go away? Ten thousand coins.
+> **{PLAYER} chooses:**
+> - "This hall belongs to everyone. Even you, if you want to come to the potluck." *(KIND +1)* → **GRUNT (CLIPBOARD):** "...There's a potluck? Is there pie?" *(He drops the clipboard and stays for pie.)*
+> - "Get lost, or I'll battle you out the door." *(HARSH +1)* → **GRUNT (CLIPBOARD):** "Fine! FINE! I'll go be efficient somewhere else!"
+> **BATTLE (either choice, he insists on "one battle, for the paperwork"):** Grunt Clipboard (Early: Bundlet Lv 18, Rollbeet Lv 18 / Mid: Bundlet Lv 30, Clumpbeet Lv 32 / Late: Bundlebloom Lv 45, Cosmobeet Lv 46)
+> **GRUNT (CLIPBOARD) (if you win):** Paperwork... complete. Ugh. Fine.
+> **MAYOR CLOVER:** The Bundlets trust you now. They left you a note. Look.
+> *(The note is a drawing of a Bundlet holding six different things: a berry, a flower, a fish, a berry, a flower, a fish.)*
+> **MAYOR CLOVER:** I think it means: give a Bundlet six different gifts, and it'll bloom. Berries, flowers or fish. Any six, as long as they're all different!
+
+**Result:** room prizes as above; at 4 rooms, 1 Gilded Ink and the Harvest Hollow Bus (a fast route to Turbo Loop). Sets `RES_HALL`. A **Bundlet** (Lv 25+) that has been given 6 different berries, flowers or fish (from the Bag, via "Give") Ascends into **Bundlebloom** right away. Bundlets now come out more often around the hall.
+
+---
+
+#### RES-S17: "The Goose Is Loose"
+**Type:** Side (Honkgoose chase)
+**Where:** Harvest Hollow   **Trigger:** Gardener Prim shouts "Honestly!" in her garden   **Needs:** `RES_TWIST`
+**Reward:** a chance to catch **Honkgoose**, the **Garden Key** (opens Prim's shed: 1 Gilded Ink, 1 chest-free prize box with 1,000 coins), Prim's Straw Hat (decoration).
+
+> **GARDENER PRIM:** Honestly! HONESTLY! That goose!
+> **GARDENER PRIM:** It took my key. Then my rake. Then my sandwich. Then my other key.
+> **GARDENER PRIM:** It's a menace. A white, flappy menace. With a hat. It stole the hat too.
+> **TIPS:** TIP: That's a Honkgoose. TIP: It's not evil. TIP: It's just very, very rude.
+> **GARDENER PRIM:** Catch it! Please! And honestly, if you can, get my key back.
+
+> *(Chase minigame through Harvest Hollow. The Honkgoose runs, grabs an item, and drops a different one.)*
+> *(It honks at every corner. To corner it: ring the bell in the market, it runs toward the noise; close the pond gate; then trap it behind the Community Hall.)*
+> **HONKGOOSE:** *HONK.* *(It drops the rake and picks up a radish.)*
+> **VILLAGER (FARMER OATS):** It took my radish! Why does it want a radish? It doesn't even eat radishes!
+> *(Cornered behind the hall, the goose puffs up and hisses.)*
+> **BATTLE:** Wild Honkgoose (Early Lv 16 / Mid Lv 30 / Late Lv 46). It can be Inked. It has the key in its beak.
+
+> **{PLAYER} chooses (after the battle, caught or not):**
+> - Give the goose a bread crust from your bag and gently take the key. *(KIND +1)* → *(The goose drops the key and eats the crust. It looks almost sorry. Almost.)*
+> - Grab the key and shoo it into the pond. *(HARSH +1)* → *(SPLASH. The goose floats there, glaring at you forever.)*
+> **GARDENER PRIM:** My key! Oh, thank you. Honestly, I could cry. I won't. But I could.
+> **GARDENER PRIM:** Here's the other key. To my shed. Take what's in there. I'll be weeding. Peacefully.
+> **GARDENER PRIM:** That goose won't grow up into anything, you know. It's already exactly as rude as it'll ever be.
+
+**Result:** a chance to catch **Honkgoose** (single stage; it re-spawns in Harvest Hollow afterward and steals a random cheap item from your bag if it wins a wild battle; you get it back at Prim's). Gets the Garden Key and Prim's Straw Hat.
+
+---
+
+#### RES-S18: "Tower Toppler"
+**Type:** Side (Slingpuff)
+**Where:** Harvest Hollow, the Tower Cliffs   **Trigger:** Talk to Tower Topper Tucker by his wobbly tower   **Needs:** `RES_TWIST`
+**Reward:** a gift **Slingpuff** (Lv 12), 1 Fine Ink, the Tower Tally (shows `RES_TOWERS` on the Stats tab early, before the Stat Tracker).
+
+> *(A cliff with three wooden slingshots. On the far ledge, wobbly towers of planks. Little green hogs in hard hats sit on top, eating eggs. They're painted wooden hog figures.)*
+> **TOWER TOPPER TUCKER:** Look at 'em. Wobbly. Gorgeous. I build 'em. Then I knock 'em down.
+> **TOWER TOPPER TUCKER:** Not with my hands. With puffins! Slingpuffs! Grumpy little cannonballs.
+> **SLINGPUFF:** *(sits in the slingshot, glaring, eyebrows down)*
+> **TOWER TOPPER TUCKER:** They're always grumpy. Somebody stole their eggs once. They never got over it.
+> **TOWER TOPPER TUCKER:** Wanna try? Pull back. Aim. Let go. *FWOOMP.*
+
+> *(Minigame: three shots to knock down a tower. Hit the base for big wobbles. Hit the hogs for points.)*
+> **TOWER TOPPER TUCKER (if you topple it):** TIMBERRR! Look at that collapse! Art!
+> **TOWER TOPPER TUCKER (if you miss):** It's still standing. It's mocking you. Again!
+> **TOWER TOPPER TUCKER:** Here's the deal. A Slingpuff that knocks down fifty towers turns into a Towerpuff. Big, round, furious.
+> **TOWER TOPPER TUCKER:** In battle, a "tower" is any win where its last hit was a physical move. Smack, smack. Fifty smacks.
+> **TOWER TOPPER TUCKER:** Here, take this one. She's been glaring at me all morning. She likes you. I can tell. She's glaring less.
+
+> **BATTLE (optional, Tucker's challenge):** Tower Topper Tucker (Early: Slingpuff Lv 14, Towerpuff Lv 18 / Mid: Towerpuff Lv 32, Ridermoa Lv 30 / Late: Towerpuff Lv 46, Goldmoa Lv 47)
+> **TUCKER (if you win):** Toppled! By you! I've never been the tower before! It's great!
+
+**Result:** gets a **Slingpuff** (Lv 12) and the Tower Tally. A **Slingpuff** with 50 tower wins (`RES_TOWERS`) Ascends into **Towerpuff** right away. The slingshot minigame can be replayed for 100 coins per tower.
+
+---
+
+#### RES-S19: "Holy Water, Candle Light"
+**Type:** Side (Whipgoose)
+**Where:** Checkpoint Keep chapel, then the Candle Stair tower at night   **Trigger:** Talk to Sister Candela after dark   **Needs:** `RES_SEAL_3`
+**Reward:** **Holy Flask**, 1 Gilded Ink.
+
+> *(A tiny stone chapel. Hundreds of candles. A nun in a blue habit lights one more.)*
+> **SISTER CANDELA:** Come in, traveler. One candle for every visitor. That's yours. See? It's a happy one.
+> **SISTER CANDELA:** Can I ask a favor? Our Candle Stair has gone dark. All the way up.
+> **SISTER CANDELA:** Bats. Pixel bats. And a big grumpy one at the top. They blew out every candle.
+> **SISTER CANDELA:** The Whipgooses used to guard that stair. Brave little hunters. Now they're scared too.
+> **SISTER CANDELA:** Take this flask of chapel water. Sprinkle it on each candle stand and they'll relight.
+
+> *(The Candle Stair: a winding tower. Crack the candle stands to make them glow again. Each one may drop a coin, a Fine Ink, or a wild Whipgoose.)*
+> *(Pixel bats swoop. If they touch you, you hop back down three steps.)*
+> **TIPS:** TIP: Light makes the bats go away. TIP: Light everything. TIP: Be a lamp.
+> *(At the top: a big bat with a silly cape, upside down on a chandelier.)*
+> **COUNT FLAPWELL:** Who dares light my stair? I liked it dark! Dark is moody! Dark is my aesthetic!
+> **BATTLE:** Count Flapwell (Early: Beamzing Lv 22, Whipgoose Lv 21 / Mid: Swoopfly Lv 34, Chainmongo Lv 35 / Late: Captivore Lv 48, Nightbane Lv 49)
+> **COUNT FLAPWELL (if you win):** Fine! Light it! I'll just... wear sunglasses.
+
+> **{PLAYER} chooses:**
+> - "You can stay if you share the stair. Dark corners for you, candles for everyone else." *(KIND +1)* → **COUNT FLAPWELL:** "...A dark corner? Of my own? That's... thoughtful. I'll allow it."
+> - "Out. This stair isn't yours." *(HARSH +1)* → **COUNT FLAPWELL:** "Ugh! Fine! I'll go haunt the Static Manor! It's moodier anyway!"
+> **SISTER CANDELA:** You did it. Look, the whole tower's glowing. I can see it from here.
+> **SISTER CANDELA:** Keep the flask. It refills itself every night.
+> **SISTER CANDELA:** If you have a Chainmongo, bring it back up the Keep at night, with the flask, and let it level up.
+> **SISTER CANDELA:** The candle-light will remind it who it is. A hunter of the night. A guardian.
+
+**Result:** gets the **Holy Flask** and 1 Gilded Ink. A **Chainmongo** that levels up in Checkpoint Keep at night while holding the Holy Flask Ascends into **Nightbane**. Whipgoose now appears on the Candle Stair every night. (If you were harsh, Count Flapwell shows up later as a trainer in Static Manor, same team +2 levels.)
+
+---
+
+#### RES-S20: "The Painted Sunrise"
+**Type:** Side (Inkfox)
+**Where:** Harvest Hollow Shrine Meadow   **Trigger:** Talk to Painter Sumi in the daytime   **Needs:** `RES_SEAL_2`
+**Reward:** **Sun Brush**, 1 Gilded Ink, 3 Pixel Ink.
+
+> *(A meadow with a small shrine. Above it, a patch of sky has been erased: a white square where the sun should rise.)*
+> **PAINTER SUMI:** Sit. Breathe. Look at the sky. Tell me what's missing.
+> **{PLAYER} chooses:**
+> - "The sun." → **PAINTER SUMI:** "Yes. Good eyes."
+> - "A big square of sky." → **PAINTER SUMI:** "Also yes. Two good eyes."
+> **PAINTER SUMI:** The Redactors took the sunrise. Here, it's painted every morning. By hand.
+> **PAINTER SUMI:** My brush was the sun's brush. They snapped it. Now the mornings come late and grey.
+> **PAINTER SUMI:** But the white fox kits still paint. Little Inkfoxes. Their tails are brushes.
+> **PAINTER SUMI:** Follow their ink prints. Find the three pieces of my brush.
+
+> *(Follow inky paw prints through the meadow. Each set leads to a brush piece guarded by a wild Inkfox.)*
+> **BATTLE (x3):** Wild Inkfox (Early Lv 18 / Mid Lv 30 / Late Lv 45). After each battle, the fox drops a brush piece, caught or not.
+> **PAINTER SUMI:** The handle. The ferrule. The bristles. Slow line. Then light.
+> *(Minigame: trace a glowing circle in the sky with the cursor in one smooth stroke. The white square fills with gold.)*
+> *(The sun rises. Flowers bloom in a ring around the shrine.)*
+> **PAINTER SUMI:** There. A morning. Not a great one. A good one. Good is enough.
+> **PAINTER SUMI:** Take the brush. I'll carve a new one. A Brushkit at Lv 44 or more can hold the sun with it.
+> **PAINTER SUMI:** And remember: Inkfoxes only grow up in daylight. Twenty-four, in the sun. That's their way.
+
+**Result:** gets the **Sun Brush** (Brushkit → Solarbrush, Lv 44+), 1 Gilded Ink and 3 Pixel Ink. An **Inkfox** that reaches Lv 24 during the day Ascends into **Brushkit** (Sumi's tip). Inkfoxes now appear a little more often in the Shrine Meadow.
+
+---
+
+#### RES-S21: "The Broken Hilt"
+**Type:** Side (Newtknight, gear)
+**Where:** The Lag Temple entrance hall, then a time portal in Checkpoint Keep's moat   **Trigger:** Talk to Chronicler Tock with a Newtknight-line Echo in the party   **Needs:** `RES_SEAL_3`
+**Reward:** **Hero Medal**, **Checkpoint Greaves** (Bottom), 1 Gilded Ink.
+
+> *(A clockwork man made of brass gears sits by the temple door, writing in a huge book.)*
+> **CHRONICLER TOCK:** Tick. Ah. A visitor. Tock. I am Tock. I write. Down. Everything.
+> **CHRONICLER TOCK:** Tick. Your little newt. With the broken sword. I know that sword. Tock.
+> **CHRONICLER TOCK:** Long ago, a knight was cursed into a newt. Tick. He saved the Reach anyway.
+> **CHRONICLER TOCK:** His sword broke. His medal was lost. In time. Tock. Literally. In time.
+> **CHRONICLER TOCK:** The moat portal opens at noon. It goes back four hundred years. Tick. Fetch the medal.
+
+> *(At noon, a swirl of blue light opens in the moat. Step in. The Keep is new and shiny. Everyone dresses in old-fashioned clothes and speaks politely.)*
+> **OLD-TIME GUARD:** Hark! A stranger in strange garb! Art thou... wearing sunglasses? *(if wearing Pixel Shades)*
+> **OLD-TIME GUARD:** The hero newt's medal? Yon tournament prize! Win the tourney, win the medal.
+> **BATTLE:** Tourney Knight Sir Gallant (Early: Newtknight Lv 24, Whipgoose Lv 24 / Mid: Bladenewt Lv 35, Chainmongo Lv 35 / Late: Bladenewt Lv 49, Nightbane Lv 49, Paladion Lv 49)
+> **SIR GALLANT (if you win):** Well struck! The medal is thine! Er. Yours. I'm practicing my old-timey talk.
+
+> *(As you take the medal, a young knight in a dented helmet runs up, out of breath.)*
+> **YOUNG KNIGHT WADE:** That medal! I was going to win it! I trained all year! I was late! I'm always late!
+> **{PLAYER} chooses:**
+> - "Here. You can hold it first. Let's go show the town together." *(KIND +1)* → **YOUNG KNIGHT WADE:** "Truly? Then I'll pass it on, someday. To whoever needs it. To you, maybe." *(He gives it back at the portal.)*
+> - "Should've been on time." *(HARSH +1)* → **YOUNG KNIGHT WADE:** "...Aye. I should have. I'll train harder." *(He walks away sad.)*
+> *(Back in the present. Tock ticks very fast.)*
+> **CHRONICLER TOCK:** Tick tick tick! You did it. And look. The book wrote itself a new page. Tock.
+> **CHRONICLER TOCK:** "A young knight named Wade grew up to be the newt's best friend." *(if kind)*
+> **CHRONICLER TOCK:** "A young knight named Wade was never late again." *(if harsh)*
+> **CHRONICLER TOCK:** Use the medal here. In the temple. Tick. Your Bladenewt will remember what it was.
+> **CHRONICLER TOCK:** And take these leg plates. Old armor from the tourney. Tock. They fit you. Odd.
+
+**Result:** gets the **Hero Medal** (use it on a **Bladenewt** inside the Lag Temple → **Valornewt**), the **Checkpoint Greaves** and 1 Gilded Ink. A **Newtknight** Ascends into Bladenewt at Lv 28 as normal. The moat portal stays open at noon for rematches with Sir Gallant (+3 levels).
+
+---
+
+#### RES-S22: "The Champ Ladder"
+**Type:** Side, multi-battle (Jabrat, gear)
+**Where:** The Combo Tower lobby ring   **Trigger:** Talk to Bell Belinda   **Needs:** `RES_M05`
+**Reward:** **Combo Wristband** (Accessory), 2,000 coins, the Champ Belt (decoration).
+
+> *(A boxing ring in the middle of a fancy lobby. A woman in a bow tie dings a tiny bell.)*
+> **BELL BELINDA:** *DING!* Ladies, gentlemen and Echoes! Welcome to the Champ Ladder! *DING!*
+> **BELL BELINDA:** Four champions! Each one bigger and sillier than the last! *DING!*
+> **BELL BELINDA:** Little fighters climb the ladder. Big fighters fall down it. Usually loudly.
+> **BELL BELINDA:** Special rule: Jabrat-line Echoes love an underdog fight.
+> **BELL BELINDA:** If one of them beats a trainer whose lead Echo is 15 levels higher? Big things happen. *DING!*
+
+**Rung 1:**
+> **BIG LOU LUNCHBOX:** I'm Big Lou! I eat a whole lunchbox before every fight! Including the box!
+> **BATTLE:** Big Lou Lunchbox (Early: Coatrhino Lv 22 / Mid: Coatrhino Lv 36 / Late: Tyrhino Lv 50)
+> **BIG LOU (if you win):** Ow! I'm going to go eat my feelings! They taste like ham!
+
+**Rung 2:**
+> **BARON VON BRICK:** I am the Baron! My punches are like bricks! My jokes are also like bricks! Heavy!
+> **BATTLE:** Baron Von Brick (Early: Girderwomb Lv 24, Pebblox Lv 22 / Mid: Kegtyrant Lv 38, Gemfist Lv 36 / Late: Kegtyrant Lv 52, Titanox Lv 50)
+> **BARON VON BRICK (if you win):** Crumbled! Like a... brick! I said it was a brick joke!
+
+**Rung 3:**
+> **SOGGY SAMSON:** They call me Soggy Samson! Because I sweat! A lot! Please don't stand in the front row!
+> **BATTLE:** Soggy Samson (Early: Diveatee Lv 25, Blobslug Lv 23 / Mid: Diveatee Lv 38, Chainslug Lv 36 / Late: Guardatee Lv 52, Combudi Lv 50)
+> **SOGGY SAMSON (if you win):** I'm going to go dry off. It'll take a week.
+
+**Rung 4, the Champ:**
+> **KING KAPOW:** KING! KAPOW! The undefeated! The unbreakable! The un... un... I forgot the third one!
+> **BATTLE:** King Kapow (Early: Tyrhino Lv 34, Rampstoat Lv 33 / Mid: Tyrhino Lv 46, Rampstoat Lv 46, Titlerat Lv 45 / Late: Mutarhino Lv 58, Rampstoat Lv 57, Titlerat Lv 57). *(His lead is always 10 or more levels above Early-tier players: the perfect underdog fight.)*
+> **KING KAPOW (if you win):** KAPOW... that's the sound of me falling down. I'm fine. I'm a big softie, really.
+
+> **BELL BELINDA:** *DING DING DING!* A new champ! Your name on the ladder! In glitter!
+> **BELL BELINDA:** Take the Combo Wristband. Brawl and Ki Echoes train faster wearing that near them.
+> **BELL BELINDA:** Now, a question. The champ's belt. King Kapow's held it ten years. He's crying into a towel.
+> **{PLAYER} chooses:**
+> - "Let King Kapow keep the belt. I'll keep the memory." *(KIND +1)* → **KING KAPOW:** "You... you'd let me? I'll train you a Jabrat someday! The best one!" *(You get a replica belt.)*
+> - "I won it. It's mine." *(HARSH +1)* → **KING KAPOW:** "...Fair. Fair's fair. Wear it proud, champ." *(You get the real belt. It's very heavy.)*
+> **BELL BELINDA:** Either way, the Champ Belt's a trophy for your room. *DING!*
+
+**Result:** gets the **Combo Wristband**, 2,000 coins and the Champ Belt (decoration). An **Uppercat** that wins a battle against a trainer whose lead Echo is 15+ levels higher than it Ascends into **Titlerat** after that battle. The Champ Ladder resets every Saturday with teams +2 levels. Jabrat appears in the lobby ring after this quest.
+
+---
+#### RES-S23: "Ten Floors Up" (the Combo Tower)
+**Type:** Side, dungeon (Jabrimp line both ways, Stingnin)
+**Where:** The Combo Tower, floors 1 to 10   **Trigger:** Take the lift from the lobby   **Needs:** `RES_M05`
+**Reward:** move disc **Chain Yank**, 3,000 coins, Master Ruo's Sash (decoration). Sets `RES_TOWER_CLEAR`.
+
+> *(Each floor is a different practice dojo: a bamboo roof, a city rooftop, a train car, a rainy dock. A fighter waits on each.)*
+> **TIPS:** TIP: Ten floors. TIP: Ten fights. TIP: The elevator music is VERY dramatic.
+
+**Floors 1-9 (one battle each; levels go up by 1 every floor):**
+| Floor | Trainer | Team (Early / Mid / Late) | Line |
+|---|---|---|---|
+| 1 | Blackbelt Benji | Jabrimp 14 / Pulseshrimp 28 / Risingshrimp 42 | "Hi-YAH! That was my whole move." |
+| 2 | Rooftop Rana | Jabrat 15, Chargelet 15 / Uppercat 29, Raidrooster 29 / Titlerat 43, Raidrooster 43 | "The wind's at my back! It's cold! Let's go!" |
+| 3 | Twin Fists Tam & Tom | Double battle: Jabrimp 15, Jabrat 15 / Pulseshrimp 29, Uppercat 29 / Risingshrimp 44, Titlerat 44 | "We share one brain cell! It's very strong!" |
+| 4 | Train-Top Toshi | Stingnin 17 / Stingnin 30, Riptoat 30 / Chainhornet 45, Shredstoat 45 | "Next stop: your defeat! Mind the gap!" |
+| 5 | Dockside Dara | Blobslug 17, Drillatee 18 / Chainslug 31, Diveatee 31 / Combudi 46, Guardatee 46 | "Splash fight! Bring a towel!" |
+| 6 | Shadow Kid Kuro-bit | Boxtortle 19 / Sneaktortle 32, Stingnin 32 / Ghosttortle 47, Chainhornet 47 | "You didn't see me. Okay, you did. Battle!" |
+| 7 | Iron Shin Ilse | Riptoat 20, Plateram 20 / Shredstoat 33, Visoram 33 / Rampstoat 48, Ringram 48 | "My shins are iron! Please don't kick them, it still hurts!" |
+| 8 | The Hooded Hornet | Stingnin 22, Chainhornet 25 / Chainhornet 35, Chainhornet 35 / Hellhornet 49, Chainhornet 49 | "Hello... I am... the Hornet... I buzz... slowly..." *(he is very polite, he just talks slowly)* |
+| 9 | Coach Kip | Pulseshrimp 24, Uppercat 24, Ridermoa 23 / Risingshrimp 36, Titlerat 36, Ridermoa 35 / Masterimp 50, Titlerat 50, Goldmoa 49 | "Good form! Bad form! I'm grading you!" |
+
+**Hooded Hornet's tip (after you beat him):**
+> **HOODED HORNET:** Your... Chainhornet. Wants to... finish. Strong.
+> **HOODED HORNET:** Knock out... their last Echo... in one hit... from full health. That's... a finisher.
+> **HOODED HORNET:** Then take it... to the broken fields. The Glitch Fields. Level it... there. It burns... bright.
+
+**Floor 10, Master Ruo:**
+> *(A quiet room at the top. Paper walls. A waterfall pours past the window. An old mantis shrimp sits in a faded gi.)*
+> **MASTER RUO:** You... climbed... all the way up. Good. Sit. Slowly. This floor is slow.
+> **MASTER RUO:** Everyone climbs this tower fast. Fast, fast, fast. Punch, punch, punch.
+> **MASTER RUO:** Then they reach me, and I ask them one thing. Why do you fight?
+> **{PLAYER} chooses:**
+> - "To get stronger with my Echoes." → **MASTER RUO:** "Good. Together is the only strong that lasts."
+> - "To win." → **MASTER RUO:** "Hm. Winning is a fine place to visit. A hard place to live."
+> - "For fun!" → **MASTER RUO:** *(He laughs. It sounds like rain.)* "Best answer this year."
+
+> **MASTER RUO:** Every fighter has two roads. The calm one and the angry one.
+> **MASTER RUO:** A Risingshrimp who trains with a friend's heart, on the racetrack, twenty wins at full Bond... becomes a Master. Calm as water.
+> **MASTER RUO:** But a Risingshrimp who loses, and loses, and loses again, three in a row...
+> **MASTER RUO:** Then at midnight, at forty-five, it may let the anger in. A dark power. Very strong. Very lonely.
+> **MASTER RUO:** Both roads are real. I will not choose for you. Now. Show me your road.
+> **BATTLE:** Master Ruo (Early: Pulseshrimp Lv 26, Jabrat Lv 25, Stingnin Lv 26 / Mid: Risingshrimp Lv 40, Titlerat Lv 39, Chainhornet Lv 40, Raidrooster Lv 39 / Late: Masterimp Lv 54, Darkshrimp Lv 54, Titlerat Lv 53, Hellhornet Lv 54)
+> *(Special rule: Ruo's Echoes always move last, but hit hard. TIPS: "TIP: He's slow on purpose. TIP: Don't get greedy.")*
+> **MASTER RUO (if you win):** Ah. A good fight is a good conversation. Thank you for talking with me.
+> **MASTER RUO (if you lose):** Rest. Breathe. Climb again. The tower will wait. I will wait.
+> **MASTER RUO:** Take this. Chain Yank. A heavy move. Pulls the foe off balance.
+> **MASTER RUO:** If you ever lose three in a row, don't be ashamed. Come and sit with me. Then decide.
+
+**Result:** gets the **Chain Yank** disc (move tutor stand on floor 10 teaches it again for 1 Pixel Ink), 3,000 coins and the Sash. Sets `RES_TOWER_CLEAR`. Jabrimp and Stingnin now appear on the tower's practice mats. Master Ruo explains both Risingshrimp roads: 20 Turbo Loop wins at max Bond → **Masterimp**; or 3 losses in a row, then Lv 45 at midnight → **Darkshrimp**. Hooded Hornet explains **Chainhornet → Hellhornet**.
+
+---
+
+#### RES-S24: "Raid Night"
+**Type:** Side (Chargelet, gear)
+**Where:** The Raid Hall, Checkpoint Keep   **Trigger:** Read the raid board   **Needs:** `RES_SEAL_3`
+**Reward:** **Checkpoint Helm** (Head), 5 Raid Tokens, 1,500 coins. Sets `RES_RAID`.
+
+> *(A big hall with banners and long tables. A man in armor stands at a chalkboard covered in arrows, circles and the word PLAN underlined three times.)*
+> **RAID LEADER BRAM:** Okay team. Tonight we fight the Crystal Wyrm. In the cave behind the hall.
+> **RAID LEADER BRAM:** Here's the plan. Step one: we sneak in. Step two: we wait for my signal.
+> **RAID LEADER BRAM:** Step three: the healers go left, the tanks go right, and on "go" we all...
+> *(The door bursts open. A tiny chick in a bucket helmet zooms through the hall.)*
+> **BRAVE BARNABY:** BAAAAAARNABYYYYYY!
+> *(He charges straight past the board and into the cave. A crash. Then a roar. Then more crashing.)*
+> **RAID LEADER BRAM:** ...Every. Single. Time.
+
+> **RAID LEADER BRAM:** That's Barnaby. And Sir Cluckington, his Chargelet. They charge in. Before the plan.
+> **RAID LEADER BRAM:** Every raid, he charges, the whole team runs in after him, and we all wipe.
+> **RAID LEADER BRAM:** You. New face. Help me save him. Or at least... hm. Help me finish the raid.
+> *(The raid is a short cave walk with two double battles alongside Bram, then the boss.)*
+> **BATTLE (double, with Bram):** Crystal Imps (Early: Snoutle Lv 22, Vectink Lv 22 / Mid: Cubesnoot Lv 34, Wedgecuttle Lv 35 / Late: Cubesnoot Lv 48, Hyperspacid Lv 49). Bram uses Paladion and Plateram (or Crusalion and Ringram at Mid/Late).
+> *(At the end, Barnaby is stuck on top of a giant crystal dragon, holding on to one horn, still yelling his own name.)*
+> **BATTLE (raid boss, double with Bram):** Crystal Wyrm (Early Lv 30 / Mid Lv 42 / Late Lv 55). Bram's call every 3 turns: "Everyone, guard!" If the player guards that turn, the Wyrm's big crystal breath does half damage.
+> **RAID LEADER BRAM (if you win):** We... we did it! We followed a plan! Mostly! I'm going to frame this chalkboard!
+
+> **BRAVE BARNABY:** Did you see me?! I charged! So brave! I'm the bravest!
+> **{PLAYER} chooses:**
+> - "You were brave. Next time, be brave together with the team." *(KIND +1)* → **BRAVE BARNABY:** "Together? ...Like a group charge? Oh, that's even louder! I love it!"
+> - "You nearly got everyone hurt." *(HARSH +1)* → **BRAVE BARNABY:** "...Oh. I didn't think about that. I'll... think next time. Maybe. Probably."
+> **RAID LEADER BRAM:** Here. Raid loot. A helm, from the Keep's old armory. You earned it.
+> **RAID LEADER BRAM:** And Raid Tokens. The Guildmistress in the Class Hall takes those.
+> **BRAVE BARNABY:** Psst. Chargelets get stronger when they charge first. Use the first move every turn, win, do it twenty-five times. Then BOOM. Rooster knight!
+
+**Result:** gets the **Checkpoint Helm** (one piece of the Checkpoint set), 5 Raid Tokens and 1,500 coins. Sets `RES_RAID`. A **Chargelet** with 25 first-move wins (`RES_FIRSTMOVE`) Ascends into **Raidrooster** right away. The Crystal Wyrm raid repeats every Friday night (3 Raid Tokens each time).
+
+---
+
+#### RES-S25: "Hellforge"
+**Type:** Side (Riptoat)
+**Where:** The Deep Mine, the new 4th floor (the Lava Floor)   **Trigger:** Talk to Forge Warden Ignis at the bottom ladder   **Needs:** `RES_SEAL_4` (Light)
+**Reward:** **Hellforge Shard**, 1 Gilded Ink, 2,000 coins.
+
+> *(A deep, hot floor. Rivers of decorative lava. Smoke in thick pixel puffs. A grumpy smith works an anvil.)*
+> **FORGE WARDEN IGNIS:** Hmph. Visitors. Fine. Don't touch the lava. It's decorative, but it's MY decoration.
+> **MINER MOXIE (if `RES_SEAL_2`, from the ladder):** SEE? DECORATIVE! I TOLD YOU!
+> **FORGE WARDEN IGNIS:** Hmph. Fine. Yes. I'm Ignis. I keep the Hellforge. Hottest forge in the Reach.
+> **FORGE WARDEN IGNIS:** Grump Imps got in. Little red fuzzballs with horns. They steal my coals and blow raspberries.
+> **FORGE WARDEN IGNIS:** And the Riptoats came down to fight them. Angry little things. Good angry. Useful angry.
+> **FORGE WARDEN IGNIS:** Clear the imps out. Three nests. Fine. Go.
+
+> *(Light the dark tunnels. Three imp nests. Each nest: a battle against a pack of giggling Grump Imp trainers.)*
+> **GRUMP IMP:** Pbbbbt! *(It's a raspberry.)* We're very scary! Rawr! Please be scared!
+> **BATTLE (x3):** Grump Imp Packs (Early: Riptoat Lv 24, Embraven Lv 24 / Mid: Shredstoat Lv 36, Runraven Lv 35 / Late: Rampstoat Lv 50, Boonraven Lv 49)
+> **GRUMP IMP (if you win):** Okay okay we're going! We'll go blow raspberries upstairs!
+> **MINER MOXIE (from far above):** NOT UP HERE YOU WON'T!
+
+> **FORGE WARDEN IGNIS:** Hmph. Clean. Good. Fine. Here.
+> *(He pulls a glowing red shard from the forge. It hums.)*
+> **FORGE WARDEN IGNIS:** Hellforge Shard. A Shredstoat holding it at forty-five gets its own blade. A wrist blade. Very angry. Very fine.
+> **FORGE WARDEN IGNIS:** I'll forge another every week. Fine. Don't make it a habit. Make it a small habit.
+
+**Result:** gets the **Hellforge Shard** (a Shredstoat that reaches Lv 45 holding it Ascends into **Rampstoat**), 1 Gilded Ink and 2,000 coins. Riptoat appears on the Lava Floor. Ignis forges a new Hellforge Shard every Monday (one at a time). The Lava Floor also has a 5th Ore Block vein (30 more Ore Blocks, regrows daily).
+
+---
+
+#### RES-S26: "Nobody Home at Static Manor"
+**Type:** Side, dungeon (Stalkhorn)
+**Where:** Static Manor, east of Checkpoint Keep   **Trigger:** Knock on the manor's front door   **Needs:** `RES_SEAL_3`
+**Reward:** **Virus Vial** (from the locked lab), 1 Gilded Ink, Manor Key (shortcut). Sets `RES_MANOR`.
+
+> *(A tall pixel mansion on a hill. Thunder that's just a sound effect. A sign: "WELCOME. PLEASE WIPE YOUR FEET. PLEASE ALSO BE BRAVE.")*
+> **CARETAKER GLOAM:** *(creeeeak)* Oh. Sorry. That was the door. *(creeeak)* That was me. Sorry.
+> **CARETAKER GLOAM:** I'm Gloam. I look after the manor. Nobody lives here. Except the things that do.
+> **CARETAKER GLOAM:** There's a lab in the basement. Old Dr. Fizz's lab. He left in a hurry.
+> **CARETAKER GLOAM:** He left a sample in there. A glowing green one. Very powerful. Very sealed.
+> **CARETAKER GLOAM:** The Redactors want it. I don't want them to have it. Would you fetch it first?
+> **CARETAKER GLOAM:** Oh. And there's a big fellow in a long coat. He'll follow you. Don't run. He's slow. Very slow. Very persistent.
+
+> *(Explore the manor. Puzzles: a piano that opens a door when you play three notes, a painting with a key behind it, a clock that must be set to 3:00.)*
+> *(Every few rooms, heavy footsteps. THOOM. THOOM. A grey Coatrhino in a trench coat and hat ducks through the door behind you.)*
+> **TIPS:** TIP: It's following us. TIP: Don't panic. TIP: I'm panicking a little.
+> *(If you turn and face it, a battle starts. If you keep going, it steps back out of the room and appears again two rooms later.)*
+> **BATTLE (optional, repeatable):** The Coat (Coatrhino Early Lv 26 / Mid Lv 35 / Late Lv 48). *(It can't be Inked. It just tips its hat after losing.)*
+
+> *(The basement lab. Bubbling tubes. A locked case. Inside: a sealed vial glowing soft green.)*
+> *(Two grunts with flashlights are already trying to open it.)*
+> **GRUNT (FLASHLIGHT A):** It won't open! It's got a lock AND a password!
+> **GRUNT (FLASHLIGHT B):** The password's on a sticky note. On the lock. It says "password."
+> **BATTLE:** Redactor Grunts (Early: Stalkhorn Lv 24, Animabadger Lv 24 / Mid: Coatrhino Lv 36, Showbadger Lv 36 / Late: Tyrhino Lv 50, Nightbadger Lv 50)
+> **GRUNT (FLASHLIGHT B) (if you win):** Okay! It's yours! This place is too creaky for me!
+> *(As you take the vial: THOOM. THOOM. The Coat stands in the doorway. It takes off its hat. It bows.)*
+> **CARETAKER GLOAM:** He was guarding it the whole time. He wanted someone kind to take it away. *(creeeak)* That was me, sorry.
+> **CARETAKER GLOAM:** That sample makes a Tyrhino grow even bigger. Lv 55 or more. Its heart glows. Use it carefully.
+> **CARETAKER GLOAM:** Here's the Manor Key. Come back any time. I'll leave the creaks on for you.
+
+**Result:** gets the **Virus Vial** (Tyrhino → Mutarhino, Lv 55+), 1 Gilded Ink and the Manor Key. Sets `RES_MANOR`. Stalkhorn appears in the manor halls. Caretaker Gloam's tip: "A Coatrhino grows up at night. Thirty-eight, under the moon." The lab makes a new Virus Vial every full moon.
+
+---
+
+#### RES-S27: "When the Siren Sings"
+**Type:** Side (Fogmantis)
+**Where:** Greyfog Lane, behind Static Manor   **Trigger:** Hear the siren at midnight   **Needs:** `RES_MANOR`
+**Reward:** the Siren Bell (key item: rings the siren once a day, any time), 1 Gilded Ink.
+
+> *(A whole little town lost in fog. Every shop says CLOSED. At the end of the lane, a rusty tower. At midnight, a long siren wails.)*
+> *(When the siren plays, the fog turns grey-orange and the walls look rusty for a minute. Then it all goes back.)*
+> **BELLRINGER OTTOLINE:** Oh! You heard it. Most people run. Sorry. It's loud. I'm Ottoline.
+> **BELLRINGER OTTOLINE:** I ring the siren at midnight. So the town remembers it used to be a town.
+> **BELLRINGER OTTOLINE:** When it rings, the mantis hatchlings come out of the fog. In their little iron helmets.
+> **BELLRINGER OTTOLINE:** The big ones grow up when the siren plays. That's the only time.
+> **BELLRINGER OTTOLINE:** But the Redactors cut the siren's rope. I can't reach the bell anymore.
+
+> *(Climb the rusty tower: three ladders, two broken ones that need Climb. At the top, a big grey mantis in a cage-helm is sitting on the bell.)*
+> **BATTLE:** Old Headsmantis, the Bell's Guardian (Early Lv 32 / Mid Lv 42 / Late Lv 54). It can't be Inked.
+> **TIPS (during battle):** TIP: It's not attacking the bell. TIP: It's guarding it. TIP: From us. Hm.
+> *(After the battle, it drags its huge rusty anchor aside. Under it, a nest of tiny Fogmantis hatchlings.)*
+> **{PLAYER} chooses:**
+> - "We'll tie the rope around the nest, not through it. Everyone stays." *(KIND +1)* → *(The big mantis lowers its helm. It lets you work.)*
+> - "Move the nest. We need the bell." *(HARSH +1)* → *(You carry the nest to a lower ledge. The big mantis follows it, grumbling in rusty clanks.)*
+> *(You tie a new rope. Ottoline pulls it. The siren wails, softer, almost like a song.)*
+> **BELLRINGER OTTOLINE:** It sounds... nicer? Like it's singing. Here. This little bell rings the big one. Any time, once a day.
+> **BELLRINGER OTTOLINE:** Ring it, and the siren plays for one minute. A Cagemantis at forty-six or more can grow while it plays.
+> **BELLRINGER OTTOLINE:** And the fog never leaves Greyfog Lane. So little Fogmantis can grow up here any time. Twenty-six, in the fog.
+
+**Result:** gets the **Siren Bell** and 1 Gilded Ink. A **Fogmantis** that reaches Lv 26 in fog (Greyfog Lane is always foggy; any fog weather in any Realm also counts) Ascends into **Cagemantis**. A **Cagemantis** (Lv 46+) that levels up while the siren plays (midnight, or one minute after using the Siren Bell in Greyfog Lane) Ascends into **Headsmantis**.
+
+---
+
+#### RES-S28: "Shield Wall"
+**Type:** Side (Plateram)
+**Where:** The Orbit Deck armory   **Trigger:** Talk to Quartermaster Hex   **Needs:** `RES_SEAL_3`, `RES_ORBIT` (the Orbit Deck reached; see RES-E26)
+**Reward:** **Shield Core** (held item), 1 Gilded Ink.
+
+> *(Rows of lockers. A tall woman in grey armor counts helmets. She doesn't look up.)*
+> **QUARTERMASTER HEX:** Name. Rank.
+> **{PLAYER} chooses:**
+> - "{PLAYER}. Pathfinder." → **QUARTERMASTER HEX:** "Good. Short."
+> - "Uh... I'm just visiting?" → **QUARTERMASTER HEX:** "Visitor. Fine."
+> **QUARTERMASTER HEX:** Shields broken. All. Need cores.
+> **QUARTERMASTER HEX:** Cores in hangar. Behind drones. Fetch. Bonus: core for you.
+> *(The hangar: three practice drone battles. Each drone is a trainer battle against a robot pilot who only says "BEEP.")*
+> **BATTLE (x3):** Drone Pilots (Early: Plateram Lv 22, Hoverbel Lv 22 / Mid: Visoram Lv 34, Jetcatfin Lv 34 / Late: Ringram Lv 48, Boltcatfin Lv 48)
+> **DRONE PILOT (if you win):** BEEP. *(It sounds disappointed.)*
+> **QUARTERMASTER HEX:** Cores. Good. Here. Yours.
+> *(A glowing teal disc, like a tiny force field in a pocket.)*
+> **QUARTERMASTER HEX:** Ringram. Fifty wins. Hold core. Level. Legend.
+> **TIPS:** TIP: Translation: a Ringram with 50 wins, holding this, becomes a Legionram when it levels up. TIP: She talks like a password.
+> **QUARTERMASTER HEX:** ...Pop-up. Good. Short.
+
+**Result:** gets the **Shield Core** and 1 Gilded Ink. A **Ringram** with 50+ wins (`RES_WINS`) that levels up holding the Shield Core Ascends into **Legionram**. (Plateram → Visoram at Lv 18, Visoram → Ringram at Lv 34, Legionram → Mythram at Lv 70.) Plateram appears in the armory lockers.
+
+---
+### X7. Expansion arc: "Patch Notes" (RES-S29 to RES-S33)
+
+**Optional.** Five quests, tied to the Redactor plot. A new Redactor officer, **Lieutenant Nerf**, is "patching" the Reach: deleting every part he calls "extra." The Bonus Basement, the boost pads, the music. His orders come from Admin Undo, and above him, the Editor. The arc can be played alongside the main missions. Its last part needs `RES_M06`.
+
+**Who he is (revealed in S32):** Norbert "Nerf" Fenwick. Forty years ago he was ten years old and the only kid who playtested Retro Rhoda's game. He loved it. Then Rhoda quit before the final boss, and he never got an ending. He grew up deciding that anything unfinished should be cut, "so it can't let anyone down." The Editor told him that was "~~sad~~ sensible."
+
+**Lieutenant Nerf's voice:** grey Redactor hoodie with a wrench logo, a tablet he reads from, speaks in patch notes ("Fixed: fun. Removed: second chances. Known issue: you.").
+
+**Arc flags:** `RES_ARC_1` to `RES_ARC_5`.
+
+---
+
+#### RES-S29: "Patch Notes v1.01"
+**Type:** Side (expansion arc 1 of 5)
+**Where:** The Bonus Basement, Coin-Op City   **Trigger:** Enter the Bonus Basement for the first time   **Needs:** `RES_M05`
+**Reward:** 2 Pixel Ink, 1,000 coins. Sets `RES_ARC_1`.
+
+> *(The basement is dark, dusty and full of old cabinets. Half the screens show a grey bar: "THIS CONTENT IS NO LONGER SUPPORTED.")*
+> **RETRO COLLECTOR REX:** *(whispering)* Shh. Don't touch that one. Mint condition. Original paint. ...Who are you?
+> **RETRO COLLECTOR REX:** Oh. A Pathfinder. Thank goodness. Somebody is unplugging my cabinets.
+> **RETRO COLLECTOR REX:** Not unplugging. Worse. Deleting. The Echoes that live in them are fading out.
+> *(An Invadink flickers on a screen. Its pixels turn white, one row at a time.)*
+> **TIPS:** TIP: That's an erase. TIP: But slow. TIP: Like someone is doing it with a spreadsheet.
+
+> *(At the back, a young man in a grey hoodie with a wrench logo taps a tablet. Each tap, another cabinet goes grey.)*
+> **LIEUTENANT NERF:** Patch notes, version one point oh one. Removed: Bonus Basement. Reason: optional.
+> **LIEUTENANT NERF:** Oh. A player. Hi. You're in a deprecated area. Please exit through the gift shop.
+> **{PLAYER} chooses:**
+> - "Why are you deleting this?" → **LIEUTENANT NERF:** "Because nobody needs it. It's extra. Extra stuff just gets abandoned."
+> - "Stop that right now!" → **LIEUTENANT NERF:** "Request denied. Ticket closed. Have a nice day."
+> **LIEUTENANT NERF:** I'm Lieutenant Nerf. Admin Undo's quality control. And the Editor's.
+> **LIEUTENANT NERF:** Undo makes things unfair. I make things... smaller. Neater. Fewer things to lose.
+> **LIEUTENANT NERF:** Here's a fix for you: Pathfinder, nerfed. Battle.
+> **BATTLE:** Lieutenant Nerf (Early: Invadink Lv 16, Crewpole Lv 16, Copikid Lv 17 / Mid: Swarmsquid Lv 33, Taskfrog Lv 32, Blastercham Lv 33 / Late: Mothersquid Lv 47, Sustoad Lv 46, Weaponeon Lv 48)
+> *(Special rule: once per battle, Nerf "patches" your strongest move: its power drops by a third for 3 turns. A tiny patch-note box shows it.)*
+> **LIEUTENANT NERF (if you win):** Hm. Unexpected behavior. Logging it.
+> **LIEUTENANT NERF (if you lose):** As expected. Working as intended. ...The inn heals you. Ugh, that's a bug.
+
+> **LIEUTENANT NERF:** Fine. Rollback. Your basement stays. For now.
+> **LIEUTENANT NERF:** Next patch goes out at Turbo Loop. It's way too fast over there. Very unbalanced.
+> *(He taps his tablet and blinks out like a closing window.)*
+> *(The grey bars fade. The Invadink fills back in and does a happy little sideways shuffle.)*
+> **RETRO COLLECTOR REX:** You saved them. Original cabinets. Original Echoes. Oh, I need to sit down.
+> **{PLAYER} chooses (Rex asks what to do with Nerf's dropped tablet stylus):**
+> - "Keep it. If we see him again, we'll give it back. Maybe he'll talk." *(KIND +1)* → **RETRO COLLECTOR REX:** "A peace offering. Nice. I'll put it in a case."
+> - "Smash it. One less tool for him." *(HARSH +1)* → **RETRO COLLECTOR REX:** "...Well. That's one way. Please don't smash anything else down here."
+
+**Result:** gets 2 Pixel Ink and 1,000 coins. Sets `RES_ARC_1`. The Bonus Basement's cabinets work, and RES-E10 opens.
+
+---
+
+#### RES-S30: "Balance Changes"
+**Type:** Side (expansion arc 2 of 5, gear)
+**Where:** Turbo Loop, the Neon Skyway and Moa Ranch   **Trigger:** Enter Turbo Loop after `RES_ARC_1`   **Needs:** `RES_ARC_1`, `RES_SEAL_1`
+**Reward:** **Turbo Sneakers** (Shoes), 1,500 coins. Sets `RES_ARC_2`.
+
+> *(Turbo Loop is slow. Very slow. A Rollpip rolls past at the speed of a snail. Announcer Vox talks... very... slowly.)*
+> **ANNOUNCER VOX:** WELCOME... TO... TURBO... LOOP... THIS... IS... TERRIBLE...
+> **SPEEDRUNNER ZIP:** *(walking normally, which for her is shocking)* Newbie. Help. Someone nerfed the boost pads.
+> **SPEEDRUNNER ZIP:** Boost pads, loops, the Skyway lights. Everything's at half speed. I'm WALKING. Do you know how slow walking is?
+> **TEDDY:** I made a sign. It says "GO ZIP GO." But slowly. *(The letters are very spread out.)*
+> **SPEEDRUNNER ZIP:** There are three patch beacons. Grey towers. They're broadcasting the slow-down. Smash 'em!
+
+> *(Beacon 1: the main track pit lane. Beacon 2: the Moa Ranch derby barn. Beacon 3: the top of the Neon Skyway.)*
+> **BATTLE (beacon 1):** Patch Grunt Alpha (Early: Hoverbel Lv 18, Rollpip Lv 18 / Mid: Jetcatfin Lv 32, Spindash Lv 32 / Late: Boltcatfin Lv 46, Boostgolin Lv 46)
+> **MOA RANCHER ROSA (at beacon 2):** Darlin'! My birds are jogging! JOGGING! Moas don't jog! Fix it!
+> **BATTLE (beacon 2):** Patch Grunt Beta (Early: Moachick Lv 18, Ridermoa Lv 20 / Mid: Ridermoa Lv 33, Ridermoa Lv 33 / Late: Goldmoa Lv 47, Goldmoa Lv 47)
+> *(Beacon 3: Lieutenant Nerf, reading from his tablet at the top of the Skyway.)*
+> **LIEUTENANT NERF:** Patch notes, version one point oh two. Speed reduced by fifty percent. Reason: some people can't keep up.
+> **LIEUTENANT NERF:** If nobody's fast, nobody gets left behind. That's fair. Undo agrees.
+> **SPEEDRUNNER ZIP:** Nobody gets left behind if you WAIT for them! I learned that! From my brother! Who has a SIGN!
+> **BATTLE:** Lieutenant Nerf (Early: Hoverbel Lv 20, Moachick Lv 19, Blastercham Lv 21 / Mid: Jetcatfin Lv 35, Ridermoa Lv 34, Weaponeon Lv 36 / Late: Boltcatfin Lv 49, Goldmoa Lv 48, Weaponeon Lv 50, Swarmsquid Lv 48)
+> *(Special rule: all Echoes on both sides are slowed for the first 2 turns. Then the beacon breaks and the speed comes back.)*
+> **LIEUTENANT NERF (if you win):** Speed restored. Ugh. Fine. Hotfix later.
+> *(He blinks out. The Skyway lights flash pink and blue. Everything zooms again.)*
+
+> **ANNOUNCER VOX:** WE'RE BACK! FAST! LOUD! I'M SO HAPPY I COULD YELL! I AM YELLING!
+> **SPEEDRUNNER ZIP:** Here-take-these-they're-my-old-runners-I've-got-new-ones-go-go-go!
+> **TIPS:** TIP: She said "take these sneakers." TIP: You run faster in them. TIP: Much faster in the Reach.
+> **SPEEDRUNNER ZIP:** Wear them proud. But stop sometimes. For the cutscenes. They're good. I checked.
+
+**Result:** gets the **Turbo Sneakers** and 1,500 coins. Sets `RES_ARC_2`. Turbo Loop, the Moa Ranch and the Neon Skyway return to normal speed.
+
+---
+
+#### RES-S31: "Rollback"
+**Type:** Side (expansion arc 3 of 5, gear)
+**Where:** The Beat Floor, Joystick Palace   **Trigger:** The Beat Floor goes silent after `RES_ARC_2`   **Needs:** `RES_ARC_2`
+**Reward:** **Boombox Pack** (Back), 2 Pixel Ink. Sets `RES_ARC_3`.
+
+> *(The Beat Floor's lights still flash. But there's no sound. Dancers move in silence. It's very awkward.)*
+> **DANCE QUEEN DEE:** No music! Do you know what dancing without music is? It's just... flailing!
+> **MC MIXTAPE:** He took the beats, he took the bass, he took the... sorry. I rhyme when I'm upset.
+> **MC MIXTAPE:** Three tracks gone. The Beat Floor runs on three tracks. Morning, Noon and Night Mix.
+> **DANCE QUEEN DEE:** The Lieutenant left a note. Look.
+> *(A floating patch note: "Removed: noise. Reason: somebody might hear you mess up.")*
+> **DANCE QUEEN DEE:** That's the saddest reason I've ever heard. Find the tracks!
+
+> *(The three tracks are hidden as glowing music notes: one in a Bonus Basement cabinet, one in the Party Pizzeria's stage speaker, one at the top of the Combo Tower lift shaft.)*
+> *(Each note is held by a wild Echo that won't let go until you beat it in a Rhythm round instead of a battle: tap 20 notes on the line.)*
+> **TIPS:** TIP: No fighting! TIP: Just rhythm! TIP: Tap on the beat! TIP: I'm the metronome!
+
+> *(With all three notes, the music blasts back. Lieutenant Nerf drops from the ceiling in the silence between songs.)*
+> **LIEUTENANT NERF:** Patch notes, version one point oh three. Restoring noise was not approved.
+> **LIEUTENANT NERF:** Music is a mistake waiting to happen. Every wrong note is recorded forever.
+> **MC MIXTAPE:** Wrong notes are how you find the right ones, man. That's... actually that's my best line.
+> **BATTLE:** Lieutenant Nerf (Early: Steplet Lv 22, Lyrebeat Lv 22, Animabadger Lv 22 / Mid: Arrowhare Lv 36, Rhymebird Lv 36, Showbadger Lv 36 / Late: Perfectare Lv 50, Rhymebird Lv 50, Nightbadger Lv 50, Mothersquid Lv 50)
+> *(Special rule: the music plays during the battle. Moves used right on the beat (a small flash on the HP bar) get +10% power, for both sides.)*
+> **LIEUTENANT NERF (if you win):** You... kept the rhythm. That's not in the patch notes.
+> **LIEUTENANT NERF:** I used to... no. Never mind. Logging out.
+
+> **{PLAYER} chooses (Nerf hesitates at the door):**
+> - "You can stay and dance. Nobody here cares if you mess up." *(KIND +1)* → **LIEUTENANT NERF:** "...I don't dance. I... used to. Once. Forget it." *(He taps one foot to the beat before he vanishes.)*
+> - "Get out and don't come back." *(HARSH +1)* → **LIEUTENANT NERF:** "Noted. Ticket closed." *(He vanishes. The music skips once, then plays on.)*
+> **DANCE QUEEN DEE:** Here. My old backpack speaker. You carry the music with you now.
+> **DANCE QUEEN DEE:** Rhythm rounds go a little slower when you wear it. And sound moves feel good. Again, from the top!
+
+**Result:** gets the **Boombox Pack** and 2 Pixel Ink. Sets `RES_ARC_3`. The Beat Floor and Dance cabinet work again (RES-E15 opens).
+
+---
+
+#### RES-S32: "Known Issues"
+**Type:** Side (expansion arc 4 of 5)
+**Where:** Retro Rhoda's workshop, Checkpoint Keep   **Trigger:** Show Rhoda one of Nerf's patch notes (you pick one up in S31)   **Needs:** `RES_ARC_3`, `RES_SEAL_3`
+**Reward:** **Tester's Badge** (key item), the **Unfinished Level** cartridge (key item). Sets `RES_ARC_4`.
+
+> **RETRO RHODA:** Mind the floppies. What's that you've got? A note? Let me see.
+> *(She reads it. Her face goes very still.)*
+> **RETRO RHODA:** "Removed: noise. Reason: somebody might hear you mess up."
+> **RETRO RHODA:** I know this handwriting. The little hook on every "y." Oh, no. Oh, Norbert.
+> **RETRO RHODA:** Forty years ago, a boy came to my workshop every single day. Ten years old. Big glasses.
+> **RETRO RHODA:** He tested my game. Every level. He wrote me notes. "Known issue: level 3 too hard. But fun."
+> **RETRO RHODA:** He was the only one who ever played it. And then I quit. Before the final boss.
+> **RETRO RHODA:** I never told him. I just... stopped opening the door.
+
+**If `RES_EGG`:**
+> **RETRO RHODA:** And now look. The boss hatched. It's out there with you, growing. Finished, in a way.
+> **RETRO RHODA:** But Norbert never got to see it. He was the one who wanted the ending most.
+
+> **RETRO RHODA:** Help me find two things. His Tester's Badge, the one I made him. And the last cartridge.
+> **RETRO RHODA:** The Badge... I threw it in a drawer when I quit. Which drawer. There are ninety drawers.
+> *(Puzzle: Rhoda's ninety drawers. Read her old notes on the wall for hints: "Badge: under the dragon drawings. The dragon drawings: under the pizza box.")*
+> *(The cartridge is in the Deep Mine, on the Lava Floor, cooling in the forge. Ignis kept it safe for forty years.)*
+> **FORGE WARDEN IGNIS:** Hmph. The game lady's cartridge. Fine. She left it here to melt. I didn't melt it. Fine.
+> **RETRO RHODA:** The Unfinished Level. The final boss room, empty. Just a door that never opens.
+> **RETRO RHODA:** He's in the Loop Below, isn't he? Where nothing ever ends. That's where he'd go.
+> **RETRO RHODA:** Take these to him. And tell him... tell him I'm sorry. And that I'd love a tester.
+
+**Result:** gets the **Tester's Badge** and the **Unfinished Level** cartridge. Sets `RES_ARC_4`. Opens the Patch Server branch in the Loop Below.
+
+---
+
+#### RES-S33: "Final Build"
+**Type:** Side (expansion arc 5 of 5, Redactor battle, gear)
+**Where:** The Loop Below, the Patch Server room   **Trigger:** Enter the Loop Below with the Tester's Badge   **Needs:** `RES_ARC_4`, `RES_M06`
+**Reward:** **Retro Headset** (Head), 2 Gilded Ink, 3,000 coins. Sets `RES_ARC_5`, `RES_NERF_REFORMED`.
+
+> *(The Loop Below shuffles. This time, every door leads to the same grey room: a server rack humming with patch notes scrolling up its sides.)*
+> *(Lieutenant Nerf sits on the floor, cross-legged, typing. A huge "DELETE ALL EXTRAS? Y/N" box floats over the rack.)*
+> **LIEUTENANT NERF:** You found the server. Of course you did. Players always find everything.
+> **LIEUTENANT NERF:** Final patch. One button. Every optional thing in the Reach, gone. The basement, the tower, the manor, the Skyway.
+> **LIEUTENANT NERF:** Just the main path. Start to finish. Nothing you can miss. Nothing that can let you down.
+> **TIPS:** TIP: That would delete half the Echoes here. TIP: And all of my favorite side quests. TIP: Personally offended.
+
+**If `RES_UNDO_2` and `INTERLUDE_3_DONE`:**
+> *(A grey hoodie leans in the doorway, headset around his neck.)*
+> **UNDO:** Norbert. Stop. I told you to stop. A month ago. You didn't stop.
+> **LIEUTENANT NERF:** You gave the order, Admin.
+> **UNDO:** I gave a dumb order! I'm on try two hundred and one now. No cheats. It's hard. It's good.
+> **UNDO:** Pathfinder. I'm not good at this. You talk to him. I'll stand here. Supportively. Ugh.
+
+**If not:**
+> **LIEUTENANT NERF:** Admin Undo said "make it fair." The Editor said "make it ~~empty~~ clean." This is both.
+
+> **LIEUTENANT NERF:** One battle. If you win, I'll... think about it. If I win, Y.
+> **BATTLE:** Lieutenant Nerf (Early: Mothersquid Lv 30, Weaponeon Lv 31, Taskfrog Lv 30, Hyperspacid Lv 31 / Mid: Mothersquid Lv 44, Weaponeon Lv 45, Sustoad Lv 44, Hyperspacid Lv 45, Testmouse Lv 44 / Late: Armadasquid Lv 57, Arsenacham Lv 58, Sustoad Lv 56, Hyperspacid Lv 57, Testmouse Lv 56, Captivore Lv 57)
+> *(Special rule: every 3 turns Nerf "patches" one of your Echoes: one random move is greyed out for 2 turns. TIPS warns a turn early: "TIP: Patch incoming! TIP: Use your best move now!")*
+> **LIEUTENANT NERF (if you lose):** Y is still... no. Not yet. Come back. I'll wait. I'm good at waiting for things that never come.
+> **LIEUTENANT NERF (if you win):** ...You keep winning. Even the extra fights. Why do you even do the extra fights?
+
+> **{PLAYER} chooses:**
+> - Hand him the Tester's Badge. "Rhoda made this for you. She's sorry. She wants a tester again." *(KIND +1)* → *(He turns the badge over. On the back, in old marker: "BEST TESTER. KNOWN ISSUE: NONE.")*
+> - "The extras are the best part. You'd know that if you ever finished anything." *(HARSH +1)* → **LIEUTENANT NERF:** "...I never got to finish. That's the whole problem." *(Then you hand him the badge anyway. TIPS insists.)*
+> **LIEUTENANT NERF:** She... remembered me? She kept this?
+> *(You slot the Unfinished Level cartridge into the server. The empty boss room appears on every screen. The door opens. Behind it, a little pixel sign: "TO BE CONTINUED. BY US. TOGETHER?")*
+> **LIEUTENANT NERF:** That's her writing. That's... a co-op ending.
+> **LIEUTENANT NERF:** Patch notes, version two point oh. Removed: Lieutenant Nerf. Added: Norbert.
+> *(He presses N. The DELETE box shatters into confetti pixels.)*
+
+> **NORBERT:** Here. My headset. Quality control equipment. It pings when something hidden is nearby.
+> **NORBERT:** I used it to find things to delete. You use it to find things to keep.
+> **NORBERT:** I'm going to Rhoda's. I have... forty years of notes. Mostly "too hard, but fun."
+> **UNDO (if present):** Hey. Norbert. When you test her new game... can I play too? Not cheating. Just... playing.
+> **NORBERT (if Undo present):** Known issue: you're terrible at it. ...Yeah. Come on.
+> **TIPS:** TIP: Two villains walked off to playtest a game together. TIP: I need a minute. TIP: I'm fine.
+
+**Result:** gets the **Retro Headset**, 2 Gilded Ink and 3,000 coins. Sets `RES_ARC_5` and `RES_NERF_REFORMED`. Norbert now works in Retro Rhoda's workshop (new lines in RES-N2) and gives a weekly rematch there (his Late team +3 levels). The Patch Server room becomes a quiet save room in the Loop Below.
+
+---
+### X8. New evolution quests
+
+#### RES-E08: "Barrel Brawl" (Barrel Staves, for Kegtyrant)
+**Type:** Evolution (gear)
+**Where:** Girder Yard, Blockton   **Trigger:** Talk to Foreman Rivetta under the crane   **Needs:** `RES_SEAL_1`
+**Reward:** **Stave Bundle** (held item that holds Barrel Staves), 10 Barrel Staves, **Girder Boots** (Shoes).
+
+> *(Red girders tilt up into the sky. Barrels roll down them, bonk, bonk, bonk. A woman in a hard hat shouts through a cone.)*
+> **FOREMAN RIVETTA:** HEY! YOU! WATCH THE BARRELS! THEY'RE NOT DECORATIVE LIKE MOXIE'S LAVA!
+> **FOREMAN RIVETTA:** SORRY! I SHOUT! IT'S A CONSTRUCTION THING! I'M RIVETTA!
+> **FOREMAN RIVETTA:** SOME BIG WOMBAT UP TOP KEEPS THROWING BARRELS! A KEGTYRANT! WE CALL HIM THE BOSS!
+> **FOREMAN RIVETTA:** HE'S NOT MEAN! HE'S JUST BORED! THE BARRELS ARE HIS TOYS!
+> **TIPS:** TIP: Climb the girders. TIP: Hop the barrels. TIP: Don't get bonked. TIP: Bonks are embarrassing.
+
+> *(Climb four levels of girders. Barrels roll down. Hop them, or smash them with a Brawl move for a Barrel Stave.)*
+> *(At the top: a huge chest-pounding wombat on a stack of kegs. It roars, then giggles.)*
+> **BATTLE:** The Boss (Kegtyrant, Early Lv 28 / Mid Lv 40 / Late Lv 54). It can't be Inked.
+> **THE BOSS (if you win):** *(It sits down with a thump and offers you a barrel. Like a gift.)*
+> **{PLAYER} chooses:**
+> - Play catch with the Boss using an empty barrel. *(KIND +1)* → *(It catches it. It's thrilled. It throws barrels much more gently from now on.)*
+> - Take its barrels away so it stops. *(HARSH +1)* → *(It sulks in the corner. The yard is quiet. A bit too quiet.)*
+
+> **FOREMAN RIVETTA:** HA! YOU MADE FRIENDS WITH THE BOSS! OR YOU MADE HIM SULK! EITHER WAY: QUIET!
+> **FOREMAN RIVETTA:** HERE'S A STAVE BUNDLE! STAVES ARE THE WOODEN STRIPS FROM SMASHED BARRELS!
+> **FOREMAN RIVETTA:** GOT A GIRDERWOMB? GIVE IT TWENTY-FIVE STAVES TO HOLD! THEN WIN TEN FIGHTS HERE IN BLOCKTON!
+> **FOREMAN RIVETTA:** IT'LL BECOME A BOSS! A KEGTYRANT! A NICE ONE, HOPEFULLY!
+> **FOREMAN RIVETTA:** AND TAKE THESE BOOTS! GIRDER BOOTS! YOU CAN HOP OVER LITTLE GAPS IN THEM! LIKE A SECOND JUMP!
+> **TIPS:** TIP: Look for gaps with yellow-and-black edges. TIP: Those are Hop spots. TIP: Hop!
+
+**Barrel Staves:** every barrel smashed in Girder Yard drops 1 (barrels roll forever; about 1 every 10 seconds). Breaking barrels also counts as crates for `RES_CRATES`.
+
+**Result:** gets the **Stave Bundle**, 10 Barrel Staves and the **Girder Boots**. A **Girderwomb** holding the Stave Bundle with 25+ Barrel Staves that wins 10 battles in Blockton (`RES_STAVE_WINS`) Ascends into **Kegtyrant** after the 10th win. Barrelump appears in Girder Yard (rolling down in barrels). (Barrelump → Girderwomb at Lv 20.)
+
+---
+
+#### RES-E09: "Crate Expectations" (100 crates and 3 Guardian Feathers)
+**Type:** Evolution
+**Where:** Crate Canyon, Blockton   **Trigger:** Break any crate in Crate Canyon   **Needs:** `RES_SEAL_1`
+**Reward:** the Crate Count clipboard, at 100: 1,500 coins. **3 Guardian Feathers** from Featherface.
+
+> *(A canyon floor stacked with wooden crates: plain ones, bouncy ones, ones with arrows, and ones marked TNT that just go "pop" and shower confetti.)*
+> **INSPECTOR CRAGG:** STOP. Clipboard. Inspection. Are you breaking crates?
+> **{PLAYER} chooses:**
+> - "...Yes?" → **INSPECTOR CRAGG:** "Good. Carry on. Very good. Fantastic, actually."
+> - "No?" → **INSPECTOR CRAGG:** "Pity. Break some. It's the best part of my job."
+> **INSPECTOR CRAGG:** I'm Cragg. I count crates. Every crate broken in Blockton, I count it. That's {RES_CRATES}.
+> **INSPECTOR CRAGG:** The Cratequolls love it here. Spinny little things. Every twentieth crate, one pops out.
+> **INSPECTOR CRAGG:** Break a hundred in Blockton with one in your party, and it spins up into a Twistquoll.
+> **INSPECTOR CRAGG:** Girder Yard barrels count. The Deep Mine doesn't. Different paperwork.
+> **INSPECTOR CRAGG (50+):** Fifty! Halfway! I'm not smiling. My face is just doing this.
+> **INSPECTOR CRAGG (100+):** ONE HUNDRED. Excellent smashing. Here. Coins. Don't tell anyone I enjoyed this.
+
+> *(Deep in the canyon, a crate marked with a feather sits alone. When you break it, a wooden mask floats out. It has feathers on top and glowing eyes.)*
+> **FEATHERFACE:** Oo-wah. Oo-wah. Mask am I. Guardian am I.
+> **FEATHERFACE:** Spinny one, I guard. Feathers three, I give. To those who smash with care.
+> **FEATHERFACE:** Three feather crates hide in canyon. One high. One dark. One behind the big one.
+> **TIPS:** TIP: "High" needs Climb. TIP: "Dark" needs Light, or a lamp. TIP: "Behind the big one"... is behind the big one.
+> *(Feather crate 1: on top of the cube stacks (Climb). Feather crate 2: in a cave that's pitch black (Light; or the Retro Headset pings it). Feather crate 3: behind a giant crate you must spin into three times.)*
+> **FEATHERFACE (with all 3):** Oo-wah! Feathers three! Spinny one at thirty-eight, holding feathers: tornado!
+> **FEATHERFACE:** I go with it. I always go with it. Oo-wah.
+
+**Result:** a **Cratequoll** in the party when `RES_CRATES` reaches 100 Ascends into **Twistquoll** at its next level-up. A **Twistquoll** that reaches Lv 38 holding all 3 **Guardian Feathers** Ascends into **Vortexquoll** (the feathers stay). Crates regrow every day. Crate Canyon also drops wooden planks (for RES-S14 and RES-S16).
+
+---
+
+#### RES-E10: "The Bonus Basement" (old-cabinet Ascensions)
+**Type:** Evolution, multi-part (Invadink line, Beamzing line, Vectink line, Snoutle)
+**Where:** The Bonus Basement, Coin-Op City   **Trigger:** Talk to Retro Collector Rex after RES-S29   **Needs:** `RES_ARC_1`
+**Reward:** **Dual Fighter chip**, **Warp Button**, **High Score Hoodie** (Top), 1 Gilded Ink.
+
+> **RETRO COLLECTOR REX:** *(whispering)* You saved my basement. Now let me show you the good stuff.
+> **RETRO COLLECTOR REX:** Four cabinets. The first four ever made in the Reach. Original wiring.
+> **RETRO COLLECTOR REX:** Each one has a prize inside. A prize, and an Echo that wants it.
+
+**Cabinet 1, FORMATION (rows of marching aliens):**
+> **RETRO COLLECTOR REX:** Shoot the rows as they step down. Don't let them reach you. Score is everything.
+> *(Shooter minigame. 10 points per alien, more for the saucer that crosses the top.)*
+> **RETRO COLLECTOR REX:** Score thirty thousand with a Swarmsquid watching, and it grows into the mothership. Mothersquid.
+> **FORMATION CABINET (30,000+):** NEW HIGH SCORE. THE FLEET SALUTES YOU.
+
+**Cabinet 2, TWIN WINGS (swooping bugs with a beam):**
+> **RETRO COLLECTOR REX:** The boss bug grabs your ship with a beam. Shoot the boss, and you get your ship back. Two ships at once!
+> *(Clear 5 stages. On stage 3, let the boss take your ship, then rescue it.)*
+> **RETRO COLLECTOR REX:** That's the prize. The Dual Fighter chip. A Swoopfly holding it at forty or more turns into the beam boss itself. Captivore.
+
+**Cabinet 3, VECTOR VOID (glowing outline rocks):**
+> **RETRO COLLECTOR REX:** Rocks split into halves, then quarters. Shoot them all. The Warp button saves you, but it's random.
+> *(Clear 3 waves. On wave 3, use Warp once.)*
+> **VECTOR VOID CABINET:** HYPERSPACE ENGAGED. *(A little red button pops out of the coin slot.)*
+> **RETRO COLLECTOR REX:** The Warp Button! The real one! Use it on a Wedgecuttle. It'll blink into hyperspace and come back huge.
+
+**Cabinet 4, CUBE HOP (the cube pyramid):**
+> **RETRO COLLECTOR REX:** This one's just for fun. Hop every cube to flip its color. The Snoutles go wild for it.
+> **RETRO COLLECTOR REX:** But a Snoutle grows from Stack Attack upstairs. Ten thousand. Same as the Stackits. Snoutles watch Stackits. They're copycats.
+
+> **RETRO COLLECTOR REX (after all 4 cabinets):** You played every original. You didn't even wipe your fingers. I forgive you.
+> **RETRO COLLECTOR REX:** Here. A hoodie from the old arcade staff. Mint condition. It makes Echoes here easier to catch.
+> **RETRO COLLECTOR REX:** And one more secret. In New Game+, Formation gets an Endless mode.
+> **RETRO COLLECTOR REX:** Ten waves in a row with no misses, with a Mothersquid watching? The whole armada comes out.
+
+**Result:** gets the **Dual Fighter chip**, the **Warp Button**, the **High Score Hoodie** and 1 Gilded Ink.
+- **Invadink** → Marchquid at Lv 16; **Marchquid** → Swarmsquid at Lv 32 at night.
+- **Swarmsquid** in the party when the player scores 30,000+ on Formation Ascends into **Mothersquid** right after the round.
+- **Mothersquid** in the party when the player clears 10 waves in a row with no misses in Formation's Endless mode (New Game+ only, `RES_NGPLUS`) Ascends into **Armadasquid** right after the round.
+- **Swoopfly** that reaches Lv 40 holding the Dual Fighter chip Ascends into **Captivore**. (Beamzing → Swoopfly at Lv 22.)
+- **Wedgecuttle**: use the Warp Button → **Hyperspacid**. The Warp Button is used up; the Vector Void cabinet gives a new one each week. (Vectink → Wedgecuttle at Lv 24.)
+- **Snoutle** in the party when the player scores 10,000+ in Stack Attack (Joystick Palace, RES-E06) Ascends into **Cubesnoot** right after the round.
+
+---
+
+#### RES-E11: "Chain Mode" (Blobslug line)
+**Type:** Evolution (arcade minigame)
+**Where:** The Bonus Basement puzzle room   **Trigger:** Talk to Combo Kid Cleo   **Needs:** `RES_M05`
+**Reward:** Chain Mode for the Stack Attack cabinet, 1,000 coins, the Chain Ribbon (decoration).
+
+> *(A tiny girl with a giant hair bow sits in front of a cabinet. Colored blobs fall. They pop in bursts.)*
+> **COMBO KID CLEO:** One-two-three-FOUR-POP! One-two-three-FOUR-POP-POP! Hi. I'm Cleo. I'm seven.
+> **COMBO KID CLEO:** You know Stack Attack upstairs? Blocks? Lines? Boring. Lines are boring.
+> **COMBO KID CLEO:** I made a Chain Mode. You drop blobs. Four of a color touching go POP.
+> **COMBO KID CLEO:** Then the ones above fall down. And if THEY make four... POP again! That's a chain!
+> **TIPS:** TIP: She made a game. TIP: She's seven. TIP: I'm a pop-up and I've never made anything.
+> **COMBO KID CLEO:** The Blobslugs love it. When a Chainslug sees a five-chain, it goes rainbow.
+
+> *(Cleo's tutorial: drop 6 blobs to make a 2-chain. Then she uploads Chain Mode to every Stack Attack cabinet.)*
+> **COMBO KID CLEO:** Five-chain. That's the dream. Plan the bottom. Then the top falls into place. POP-POP-POP-POP-POP!
+> **COMBO KID CLEO:** Here. Coins from my piggy bank. Don't tell my mom. She'll be proud and it'll be embarrassing.
+> **BATTLE (optional):** Combo Kid Cleo (Early: Blobslug Lv 18, Chainslug Lv 21 / Mid: Chainslug Lv 33, Combudi Lv 36 / Late: Combudi Lv 50, Combudi Lv 50, Cubesnoot Lv 49)
+> **COMBO KID CLEO (if you win):** You chained me! Into a loss! That's a good combo!
+
+**Result:** Chain Mode opens on every Stack Attack cabinet in Coin-Op City. A **Chainslug** in the party when the player scores a 5-chain in Chain Mode Ascends into **Combudi** right after the round. (Blobslug → Chainslug at Lv 20.)
+
+---
+
+#### RES-E12: "Nineteen Rooms" (the Science Arcade)
+**Type:** Evolution, dungeon (Portamouse line)
+**Where:** The Science Arcade, Coin-Op City   **Trigger:** Walk through the sliding doors   **Needs:** `RES_M05`
+**Reward:** the **Ring Gun** (a field tool, used only inside the Science Arcade), 2,000 coins, a Pixel Ink every 5 rooms, the "Good Test Subject" title.
+
+> *(A white room. A clean floor. A soft chime. A calm voice comes from the ceiling.)*
+> **TESSA:** Hello, and welcome to the Science Arcade. I am TESSA. Test Supervision Assistant.
+> **TESSA:** You are a test subject now. That is a very exciting honor. Please try to look excited.
+> **TESSA:** Here is a Ring Gun. It opens a teal ring and an amber ring. Walk into one. Come out the other.
+> **TESSA:** There are nineteen test rooms. Most people stop at room four. I am sure you will do slightly better.
+> **TIPS:** TIP: She's polite. TIP: She's also kind of rude? TIP: How is she doing both?
+> **TESSA:** I heard that, pop-up. I hear everything. It's in my job description. Under "hobbies."
+
+**The rooms (puzzles, no battles unless noted):**
+- **Rooms 1-4:** open rings on white walls to cross gaps.
+- **Rooms 5-8:** bounce pads and a heart-stamped grey cube you carry to buttons.
+> **TESSA:** This cube has a heart on it. It's your friend now. Please do not get attached. You are getting attached.
+- **Rooms 9-12:** falling into a ring and flying out the other one, fast.
+- **Rooms 13-16:** spring heel boots and moving platforms. Room 15 has a battle with a lab assistant.
+> **BATTLE (room 15):** Lab Assistant Lumi (Early: Portamouse Lv 22, Wormouse Lv 25 / Mid: Wormouse Lv 35, Crewpole Lv 33 / Late: Testmouse Lv 49, Taskfrog Lv 48)
+> **LAB ASSISTANT LUMI (if you win):** Great data! I'll put it on the fridge!
+- **Rooms 17-19:** everything at once.
+> **TESSA (room 19):** This is the last room. I did not think you would get here. I am... surprised. Pleasantly. Do not tell anyone.
+
+> **TESSA (after room 19):** Testing complete. You may keep the Ring Gun. It only works in here. Safety reasons. Lawyer reasons.
+> **TESSA:** Your Wormouse watched every room. It has learned a great deal. It has also eaten a cube's sticker.
+> **TESSA:** Wormouse, nineteen rooms. That is the recipe for a Testmouse. Congratulations. I am clapping. Internally.
+> **{PLAYER} chooses:**
+> - "Thanks, TESSA. You were a good tester too." → **TESSA:** "...No one has ever said that. Logging it under 'nice things.' The folder was empty."
+> - "Can I keep the cube?" → **TESSA:** "No. ...Yes. Fine. It's a decoration now. Take care of it."
+
+**Result:** gets the Ring Gun, 2,000 coins, a Pixel Ink at rooms 5, 10, 15 and 19, the title "Good Test Subject" and the heart cube (decoration, if asked). A **Wormouse** in the party when room 19 is cleared (`RES_TESTS` = 19) Ascends into **Testmouse** right away. (Portamouse → Wormouse at Lv 24.) Rooms can be replayed for time records.
+
+---
+
+#### RES-E13: "Race Day" (Moachick line, Hoverbel line)
+**Type:** Evolution, multi-part (gear)
+**Where:** Moa Ranch, then the Neon Skyway   **Trigger:** Talk to Moa Rancher Rosa   **Needs:** `RES_M03` (Skyway part needs `RES_SEAL_1`)
+**Reward:** a gift **Moachick** (Lv 8), Berry Bucket (feeds Pixel Berries straight to an Echo), **Speedrun Track Pants** (Bottom), 2,500 coins.
+
+> *(Paddocks of fluffy teal birds. A big woman in a cowboy hat whistles, and twenty chicks come running.)*
+> **MOA RANCHER ROSA:** Howdy, darlin'! You look like you need a bird. Everybody needs a bird.
+> **MOA RANCHER ROSA:** These are Moachicks. Best riding birds in the Reach. Fluffy, loyal, fast as a sneeze.
+> **MOA RANCHER ROSA:** This one's been eyeing you. Name's Dusty. He's yours.
+> **MOA RANCHER ROSA:** Feed him thirty Pixel Berries and he'll shoot up into a Ridermoa. Saddle and all.
+> **MOA RANCHER ROSA:** Farmer Bales grows 'em. Ink Shops sell 'em. Here's a bucket. Feed him right from it.
+> **TIPS:** TIP: These berries count for Moas only. TIP: Chompip berries are counted separately. TIP: Same berries, separate bellies.
+
+**The Moa Derby (with a Ridermoa leading):**
+> **MOA RANCHER ROSA:** Got yourself a Ridermoa! Now the Derby! Three laps, dirt track, mud jumps!
+> *(Riding minigame: press to sprint, release to turn, time jumps over mud. Five rival riders.)*
+> **RIVAL RIDER RUSTY:** Eat my dust! Wait, that's mean. Eat... a nice snack? Later?
+> **MOA RANCHER ROSA (if you win):** WHOOO! That's a Derby winner! Look at him shine!
+> *(The Ridermoa's feathers turn gold at the tips. It's ready.)*
+> **MOA RANCHER ROSA (if you lose):** Shake it off, darlin'. Birds love a rematch.
+
+**The Grand Prix time trial (with a Jetcatfin leading):**
+> *(The Neon Skyway. A girl in three stopwatches stands at the line.)*
+> **TIME TRIAL TAMSIN:** Two minutes. That's the record to beat. One fifty-nine point nine nine nine. Not two oh oh.
+> **TIME TRIAL TAMSIN:** I'll be timing you. With three stopwatches. In case one lies.
+> *(Hover race minigame: boost strips, a jump, a loop. Ride your Jetcatfin.)*
+> **TIME TRIAL TAMSIN (under 2:00):** One fifty-eight point four one two! That's a Grand Prix time! Your catfish is GLOWING.
+> **TIME TRIAL TAMSIN:** Here. My old racing pants. Light, fast and they swish. Gale Echoes train faster near them. Science.
+
+**Result:** gets a **Moachick** (Dusty, Lv 8), the Berry Bucket, 2,500 coins and the **Speedrun Track Pants**.
+- A **Moachick** fed 30 Pixel Berries Ascends into **Ridermoa** right away.
+- A **Ridermoa** that wins the Moa Derby (leading the party) Ascends into **Goldmoa** right after the race.
+- A **Jetcatfin** that finishes the Turbo Loop Grand Prix time trial on the Neon Skyway in under 2 minutes (leading) Ascends into **Boltcatfin** right after the race. (Hoverbel → Jetcatfin at Lv 24.)
+- The Derby and the time trial can be replayed any time.
+
+---
+#### RES-E14: "Night Shift" (Animabadger line)
+**Type:** Evolution, repeatable nights (gear)
+**Where:** Party Pizzeria, Cable Street, Coin-Op City   **Trigger:** Knock on the pizzeria's back door at night   **Needs:** `RES_M05`
+**Reward:** **Night Guard Badge** (Accessory), the Security Tablet (key item: shows which Echoes are where in the pizzeria), 300 coins per night.
+
+> *(A party restaurant with a dark sign: a smiling badger holding a pizza. The back door creaks. A boy in a too-big guard cap peeks out.)*
+> **NIGHT GUARD NICO:** AH! Oh. Oh, you're a person. Sorry. I scream at everything after nine.
+> **NIGHT GUARD NICO:** I'm Nico. Night guard. My first week. I'm brave. Very brave. Can you come in? Please?
+> **NIGHT GUARD NICO:** The animatronic band, the badgers. They walk around at night. They don't mean any harm.
+> **NIGHT GUARD NICO:** They just want to be on stage. Every night they try to put on a show. And I'm the only audience.
+> **NIGHT GUARD NICO:** And I keep screaming. Which is rude to performers.
+
+> *(Night shift minigame, 12 AM to 6 AM in game time (about 4 real minutes). Watch the camera tablet. Close the hall doors to save power. Badgers wander from room to room.)*
+> *(If a badger reaches the office, it doesn't hurt you. It does a little song and asks for applause. You lose the night and have to clap.)*
+> **TIPS:** TIP: Watch the cameras. TIP: Save power. TIP: If you see them in the hallway... TIP: clap?
+> **NIGHT GUARD NICO:** 6 AM! We made it! *(a bell chimes)* That's one night! I didn't scream! I screamed once. Twice.
+
+**Night 1 ending scene:**
+> *(At 6 AM, the badgers line up on the stage and bow. The lead one taps its microphone.)*
+> **SHOWBADGER (animatronic):** *(a crackly chiptune tune plays, a little off-key)*
+> **{PLAYER} chooses:**
+> - Clap for them. *(KIND +1)* → *(The badgers' eyes glow happy-gold. One waves.)* **NIGHT GUARD NICO:** "They've never had a standing ovation. Look at them!"
+> - "Shut it down, it's creepy." *(HARSH +1)* → *(Nico switches off the stage. The badgers droop.)* **NIGHT GUARD NICO:** "...Okay. Maybe tomorrow they can do a shorter show."
+> **NIGHT GUARD NICO:** The Animabadgers grow up here. At night. Their whole lives happen after dark.
+> **NIGHT GUARD NICO:** A Showbadger that levels up between midnight and six AM wakes up a bit more. Then it becomes a Nightbadger.
+> **NIGHT GUARD NICO:** And a Nightbadger that levels up here five nights in a row, in Coin-Op City? It becomes the golden one. Springbadger.
+> **NIGHT GUARD NICO:** And Gran says, on a new moon at three AM, the oldest one in the basement flickers on the screen. I don't go to the basement.
+
+> **NIGHT GUARD NICO (after 5 nights):** Five nights. FIVE. I'm a real guard. Here, take my badge. I'll get a new one. I'm getting promoted. To "day guard."
+> **NIGHT GUARD NICO:** Wearing that badge, you won't get scared at night. And night-only Echoes come out more.
+
+**Result:** gets the **Night Guard Badge** after 5 night shifts, the Security Tablet after night 1, and 300 coins per night. Shifts can be played every night.
+- **Animabadger** → Showbadger at Lv 20.
+- A **Showbadger** that levels up between midnight and 6 AM (anywhere) Ascends into **Nightbadger**.
+- A **Nightbadger** that levels up in Coin-Op City on 5 nights in a row (`RES_NIGHTS`) Ascends into **Springbadger** on the 5th level-up. Any way of leveling counts (battles or an Exp Scroll). To help, Nico pays 1 Exp Scroll per shift from night 3 on.
+- A **Springbadger** that levels up at 3 AM on a new moon (the Noticeboard shows the moon) Ascends into **Phantobadger**. Nico's tip only.
+
+---
+
+#### RES-E15: "Again, From the Top" (Steplet line, Lyrebeat line)
+**Type:** Evolution (rhythm minigame, move tutor)
+**Where:** The Beat Floor, Joystick Palace 2nd floor   **Trigger:** Talk to Dance Queen Dee after RES-S31   **Needs:** `RES_ARC_3`
+**Reward:** **Dance Pad** (held item), sound-move tutor (MC Mixtape), 1 Fine Ink.
+
+> **DANCE QUEEN DEE:** The music's back and so are my standards. Show me your feet.
+> *(A quick dance: four arrow pads, 30 notes. Any score passes.)*
+> **DANCE QUEEN DEE:** Okay. You've got... enthusiasm. That's step one. Here. A Dance Pad. Little one.
+> **DANCE QUEEN DEE:** Give it to a Steplet to hold. Ten wins while it's dancing on that pad? It becomes an Arrowhare.
+> **DANCE QUEEN DEE:** Then bring the Arrowhare to my cabinet. A hundred-combo. No misses for a hundred notes.
+> **DANCE QUEEN DEE:** Get there and it becomes a star. Perfectare. Glitter! Lights! Again, from the top!
+
+> *(The Dance cabinet: three songs, Easy, Normal, Wild. A combo counter flashes. Any miss resets it.)*
+> **DANCE CABINET:** COMBO 25! COMBO 50! COMBO 100! *(a big PERFECT banner)*
+> **DANCE QUEEN DEE (100-combo):** THAT'S A HUNDRED! I'm crying! It's sweat! It's both!
+
+> *(On the rap stage, a lyrebird in a beanie paces. A tall teen in big headphones waves.)*
+> **MC MIXTAPE:** Yo. I'm Mixtape. I teach sound moves. That's moves made of... sound. Sorry. I got nothing better.
+> **MC MIXTAPE:** Lyrebeats are shy rappers. They need to believe in themselves. Ten wins with a sound move as the last hit.
+> **MC MIXTAPE:** Once it's thirty or up and it does that, boom. Rhymebird. Big tail, big voice, big heart.
+> **MC MIXTAPE:** I can teach your Echoes these. Pay me in Pixel Ink. One per lesson. My studio runs on Ink. Don't ask.
+
+**MC Mixtape's lessons (1 Pixel Ink each):** **Beat Drop** (Toon, sound, hits harder if the foe moved last), **Echo Verse** (Mind, sound, may confuse), **Bass Boom** (Pixel, sound, hits all foes in double battles), **Hype Chorus** (Toon, sound, raises the party's Speed). Any Toon, Pixel or Mind Echo can learn them. *(The full list of sound moves, for `RES_SOUNDWINS`, is any move tagged "sound" in the move list, which these four join.)*
+> **MC MIXTAPE:** Believe it, then do it. That's the whole lesson. The moves are just... the bonus track.
+
+**Result:** gets the **Dance Pad** and 1 Fine Ink; MC Mixtape becomes a move tutor.
+- A **Steplet** with 10 wins holding the Dance Pad (`RES_PADWINS`) Ascends into **Arrowhare** right away.
+- An **Arrowhare** in the party when the player scores a 100-combo on the Joystick Palace Dance cabinet Ascends into **Perfectare** right after the song.
+- A **Lyrebeat** (Lv 30+) with 10 wins finished by a sound move (`RES_SOUNDWINS`) Ascends into **Rhymebird** right away.
+
+---
+
+#### RES-E16: "Copy That" (Copikid line)
+**Type:** Evolution, multi-part
+**Where:** Blockton, Rivet Robotics workshop   **Trigger:** Talk to Dr. Rivet   **Needs:** `RES_SEAL_1` (part 2 needs `RES_SEAL_4` in Respawn Reach; part 3 needs `RES_NGPLUS`)
+**Reward:** a gift **Copikid** (Lv 10), the **Copy Chip**, the Boss Emblem case (decoration).
+
+> *(A workshop of gears and blueprints. A tall man in goggles holds up a bolt like a baby.)*
+> **DR. RIVET:** This is Bolt Number 4,016. Her name is Gertrude. Say hi, Gertrude.
+> **DR. RIVET:** Ahem. I'm Dr. Rivet. I build helper robots. And one of them built himself into an Echo!
+> *(A little orange robot chameleon waves its cannon arm. Its armor flickers through four colors.)*
+> **DR. RIVET:** This is Copikid. He learns from everyone he battles. He copies their colors. Their style.
+> **DR. RIVET:** He wants to see the world. He wants to beat every boss. I'm too old to beat bosses. Gertrude's too small.
+> **DR. RIVET:** Would you take him? Let him battle the Chapter Masters here. He'll copy all four.
+
+**Part 2 (a Blastercham in the party after all 4 Respawn Reach Seals):**
+> **DR. RIVET:** Four Seals! Let me see his armor! Zip's green, Bex's brown, Pix's neon, Lyle's steel. He copied them all!
+> **DR. RIVET:** Level him up now. He'll upgrade. The charge cannon. I've been waiting years to see it.
+> *(If he hasn't Ascended yet:)* **DR. RIVET:** Go on. A level. Then boom. Weaponeon!
+> **DR. RIVET:** And at fifty or more, give him this. The Copy Chip. My best work. It stores every boss weapon at once.
+
+**Part 3 (New Game+, after `RES_NGPLUS`):**
+> **DR. RIVET:** New Game+? The Chapter Masters are tougher? He'll want to beat them all again. Every one.
+> **DR. RIVET:** Beat all four again with him in the party. Then he becomes the final upgrade. I'll build a display case for his emblems.
+> **DR. RIVET:** Gertrude is so proud. Look at her. She's a bolt, but look at her.
+
+**Result:** gets a **Copikid** (Lv 10) and, in part 2, the **Copy Chip**.
+- **Copikid** → Blastercham at Lv 18.
+- A **Blastercham** that levels up after `RES_SEAL_1` to `RES_SEAL_4` are all set Ascends into **Weaponeon**.
+- A **Weaponeon** (Lv 50+): use the Copy Chip → **Arsenacham**.
+- An **Arsenacham** in the party when all four Respawn Reach Chapter Masters have been beaten again in New Game+ Ascends into **Omnicham** right after the 4th rematch.
+- Copikid can be found wild (rare) on the Deep Mine's workshop floor after this quest.
+
+---
+
+#### RES-E17: "The Class Hall" (Blankit's eight forms)
+**Type:** Evolution, repeatable (Blankit)
+**Where:** The Raid Hall, Class Hall   **Trigger:** Talk to Guildmistress Ivy   **Needs:** `RES_SEAL_3`
+**Reward:** a gift **Blankit** (Lv 15), one free class item of your choice. More class items for Raid Tokens or trials.
+
+> *(A round room with eight doors, each with a symbol: sword, flame, dagger, heart, bow, lute, fist, horn.)*
+> **GUILDMISTRESS IVY:** Welcome to the Class Hall. Every adventurer starts as nobody in particular. Then they choose.
+> *(A plain grey pixel kitten sits on the floor. A blinking "P1" floats over its head.)*
+> **GUILDMISTRESS IVY:** This one hasn't chosen. A Blankit. Plain as a placeholder. It's waiting for a path.
+> **GUILDMISTRESS IVY:** Take it. And pick a path. Walk it well.
+> **GUILDMISTRESS IVY:** Each door has a trial. Pass it and you earn that class's item. Or pay three Raid Tokens.
+
+**The eight classes (use the item on Blankit; one-way):**
+| Door | Item | Trial | Becomes |
+|---|---|---|---|
+| Sword | **Knight Crest** | Win a battle without switching out | **Valorkit** (Metal/Brawl) |
+| Flame | **Arcane Scroll** | Win a battle using only special moves | **Spellkit** (Mind/Blaze) |
+| Dagger | **Shade Cloak** | Sneak past 4 guards in the Class Hall cellar without being seen | **Sneakit** (Shadow/Pixel) |
+| Heart | **Mend Charm** | Win a battle in which you heal at least once and no Echo faints | **Healkit** (Radiant/Spirit) |
+| Bow | **Longbow Token** | Hit 10 targets in the archery yard | **Archkit** (Verdant/Gale) |
+| Lute | **Lute Pick** | Play 3 songs at the Beat Floor (any score) | **Bardkit** (Toon/Mind) |
+| Fist | **Monk Wraps** | Beat floor 5 of the Combo Tower | **Fistkit** (Ki/Brawl) |
+| Horn | **Summon Gem** | Have 3 different Divine or Spirit Echoes in your party at once and talk to Ivy | **Callkit** (Divine/Pixel) |
+
+> **GUILDMISTRESS IVY (after the first class):** Look at it. It knows who it is now. That's all a class is.
+> **GUILDMISTRESS IVY:** Want another? Blankits wander in here sometimes. The Lorebook can find them now. Try again.
+> **GUILDMISTRESS IVY (all 8 forms in the Lorebook):** Every path. You walked every one. Here: the Guild Banner. Hang it with pride.
+> **BATTLE (optional, after 4 forms):** Guildmistress Ivy (Early: Valorkit Lv 26, Spellkit Lv 26, Healkit Lv 26 / Mid: Valorkit Lv 40, Spellkit Lv 40, Sneakit Lv 40, Healkit Lv 40 / Late: Valorkit Lv 54, Spellkit Lv 54, Archkit Lv 54, Callkit Lv 54, Healkit Lv 54)
+
+**Result:** gets a **Blankit** (Lv 15) and one free class item. Each class item can be earned again by its trial (once a day) or bought for 3 Raid Tokens (from RES-S24 raids). Blankit appears wild (rare) in the Class Hall after this quest. All 8 forms: the Guild Banner (decoration).
+
+---
+
+#### RES-E18: "Merge Day" (Dropple line)
+**Type:** Evolution
+**Where:** Harvest Hollow berry rows   **Trigger:** Talk to Jelly Rancher Gummy with a Dropple-line Echo   **Needs:** `RES_TWIST`
+**Reward:** **Jelly Wagon** (held item), 10 Pixel Berries.
+
+> *(Peach-colored jellies bounce in the berry rows. A man in a straw hat bounces with them.)*
+> **JELLY RANCHER GUMMY:** Howdy! Boing. I'm Gummy. I raise Dropples. Boing.
+> **JELLY RANCHER GUMMY:** They're happy little drips. They love friends. The more friends, the bigger they get. Boing.
+> **JELLY RANCHER GUMMY:** Eight Dropples together merge into a king! A Royaljel! With a crown! Boing!
+> **TIPS:** TIP: But your party only holds six. TIP: I did the math. TIP: Six is less than eight.
+> **JELLY RANCHER GUMMY:** That's why I made the Jelly Wagon! A little cart. Holds three more jellies. Just for merging. Boing.
+> **JELLY RANCHER GUMMY:** Give it to your Peachlump. Load the wagon with Dropple-line friends from storage. Seven friends total, it at thirty-two or more, and level up. Merge time!
+
+> **JELLY RANCHER GUMMY:** One more secret. Way more rare. Boing.
+> **JELLY RANCHER GUMMY:** A Royaljel that runs away three times in a row, first thing, right when a wild fight starts...
+> **JELLY RANCHER GUMMY:** It gets SHINY. Chrome. Fast. Smug. A Chromajel. Fifty or more, then level it.
+> **JELLY RANCHER GUMMY:** Running away is how a chrome jelly wins. Funny, huh? Boing.
+
+> **BATTLE (optional):** Jelly Rancher Gummy (Early: Dropple Lv 15, Peachlump Lv 16, Peachlump Lv 17 / Mid: Peachlump Lv 30, Royaljel Lv 34 / Late: Royaljel Lv 49, Chromajel Lv 51)
+> **GUMMY (if you win):** Boing... that one was a sad boing.
+
+**Result:** gets the **Jelly Wagon** and 10 Pixel Berries.
+- **Dropple** → Peachlump at Lv 15.
+- A **Peachlump** (Lv 32+) that levels up with 7 other Dropple-line Echoes in the party (the Jelly Wagon carries up to 3 extra for this check) Ascends into **Royaljel**.
+- A **Royaljel** (Lv 50+) that levels up after 3 flee wins in a row (`RES_FLEE_STREAK`: it leads, and you escape on turn 1 of a wild battle) Ascends into **Chromajel**.
+
+---
+
+#### RES-E19: "Roll Up the Stars" (Rollbeet line)
+**Type:** Evolution, multi-part
+**Where:** Continue Spire base, the Star Garden   **Trigger:** Talk to Duchess Comet at night   **Needs:** `RES_SEAL_2` (part 3 needs `RES_SHARD`)
+**Reward:** **Sticky Ball** (held item), **Royal Rainbow**, 1 Gilded Ink.
+
+> *(A garden at the foot of the Spire. Empty star-shaped holes in the sky above it. A very tall lady in a puffy gown and a crown of tiny planets sighs.)*
+> **DUCHESS COMET:** OH. A small person. How lovely. I am Duchess Comet. Mistress of the night sky. Formerly.
+> **DUCHESS COMET:** I had a whole sky of stars. I polished them every night. Then I sneezed.
+> **DUCHESS COMET:** One sneeze. And every star fell out of the sky. All over the Reach. Into fields. Into houses. Into the cow.
+> **TIPS:** TIP: The square cow? TIP: There's a star in the square cow? TIP: That explains so much.
+> **DUCHESS COMET:** The little dung beetles, the Rollbeets, roll things up. Big balls of things. Bigger and bigger.
+> **DUCHESS COMET:** Roll a ball big enough and it becomes a NEW star. That's how stars are made. Obviously.
+
+**Part 1: the Sticky Ball.**
+> **DUCHESS COMET:** Here. A Sticky Ball. Let your Clumpbeet hold it. Then go about your business.
+> **DUCHESS COMET:** Every little thing you pick up sticks to the ball. Rings. Berries. Ore. Staves. Coins on the ground. Everything.
+> **DUCHESS COMET:** Five hundred little things, and a Clumpbeet at thirty or more grows into a Cosmobeet. Then it can roll houses. Delightful.
+
+**Part 2: the Royal Rainbow (a Cosmobeet in the party).**
+> **DUCHESS COMET:** A Cosmobeet! Oh, you darling! Now we make a real star. Go and roll.
+> *(Rolling minigame in Harvest Hollow: roll a ball that grows as it picks up crates, fences, hay bales and, at the end, a barn. 3-minute timer.)*
+> **DUCHESS COMET (if the ball is big enough):** MAGNIFICENT. A barn! In a ball! I shall make it a star at once.
+> *(She tosses the ball into the sky. It sparkles into a new star. A rainbow drips from it into her hands.)*
+> **DUCHESS COMET:** The Royal Rainbow. For your Cosmobeet, at fifty or more. It will push stars from now on. Like me. Better than me. Don't tell me that.
+> **DUCHESS COMET (if too small):** Hmm. That is a bun. That is a big bun. Roll again.
+
+**Part 3 (after `RES_SHARD`, a Starbeet in the party):**
+> **DUCHESS COMET:** The Spire is shining again. Climb to the top with your Starbeet. At night. Level it up under the real stars.
+> **DUCHESS COMET:** It will roll a galaxy. I've always wanted a galaxy. Be a dear.
+
+**Result:** gets the **Sticky Ball**, the **Royal Rainbow** and 1 Gilded Ink.
+- **Rollbeet** → Clumpbeet at Lv 16.
+- A **Clumpbeet** (Lv 30+) that levels up after 500 pickups on the Sticky Ball (`RES_STICKY`) Ascends into **Cosmobeet**.
+- A **Cosmobeet** (Lv 50+): use the Royal Rainbow → **Starbeet**. The rolling minigame can be repeated for a new Royal Rainbow once a week.
+- A **Starbeet** that levels up on top of Continue Spire at night (after `RES_SHARD`) Ascends into **Galaxbeet**.
+- The stars Duchess Comet lost show up as 20 "Fallen Star" pickups around the Reach (one is in the square cow; talk to it 3 times). All 20: the Star Lamp (decoration).
+
+---
+#### RES-E20: "Mirror on the Mountain" (Summitpika SPLIT)
+**Type:** Evolution, choice (split)
+**Where:** Summit Stairs, then the Mirror Temple near the top   **Trigger:** Talk to Climber Juniper at the foot of the stairs   **Needs:** `RES_SEAL_3` (Climb, Glide)
+**Reward:** the Summit Strawberry (Bond treat) or the **Mirror Shard** (your choice; the other can be had later), Juniper's Scarf (decoration), 1 Gilded Ink.
+
+> *(A huge pixel mountain. Snow drifts. A girl with a long teal scarf stands at the bottom, breathing in and out.)*
+> **CLIMBER JUNIPER:** You can do this. You can do this. ...Oh! Hi. Sorry. I was talking to me.
+> **CLIMBER JUNIPER:** I'm Juniper. I'm climbing Summit Stairs. To the top. I've tried eleven times.
+> **CLIMBER JUNIPER:** I always stop at the Mirror Temple. There's... a me in there. A darker me.
+> **CLIMBER JUNIPER:** She says I'm not good enough. She says it in my voice. It's very convincing.
+> **CLIMBER JUNIPER:** Will you climb with me? The little pikas climb with us. They're scared too. That helps, weirdly.
+
+> *(The climb: Climb walls, a Glide across a chasm, dashing ledges that crumble after two seconds. If you fall, you land on the last ledge with a soft "pomf." Juniper cheers every ledge.)*
+> **CLIMBER JUNIPER:** You can do this. I mean you. And me. We can do this.
+> **TIPS:** TIP: Strawberries on hard ledges! TIP: They don't do anything. TIP: They're just to be proud of.
+> *(Halfway: the Mirror Temple. Tall cracked mirrors. Juniper's reflection steps out: the same girl, violet, with red eyes and a scarf like smoke.)*
+> **MIRROR JUNIPER:** Turn back. You'll fall. You always fall. I'm only trying to keep you safe.
+> **CLIMBER JUNIPER:** I... I know. I know you are. That's why you're so loud.
+> **BATTLE:** Mirror Juniper (Early: Dashpika Lv 26, Summitpika Lv 24 / Mid: Dashpika Lv 36, Mirrorpika Lv 38 / Late: Peakpika Lv 52, Mirrorpika Lv 52)
+> **MIRROR JUNIPER (if you win):** ...You're still here. Why are you still here?
+
+> **CLIMBER JUNIPER:** I don't want to fight her. She's me. The scared part. She just doesn't know how to help.
+> **{PLAYER} chooses:**
+> - "Climb together. All of you." → *(Juniper holds out her hand. Her reflection takes it. The violet fades into a soft lavender. They climb side by side.)*
+> - "Take her power. Leave her in the mirror." → *(Juniper reaches into the mirror. A violet shard comes loose. The reflection fades with a last whisper: "Fine. Go alone.")*
+
+**If "together":**
+> *(The summit. Sunrise. Two scarves, teal and lavender, flutter on the flag.)*
+> **CLIMBER JUNIPER:** I made it. We made it. She's quiet now. Not gone. Just... with me.
+> **CLIMBER JUNIPER:** Here. A strawberry from the top. For your Dashpika. Pikas grow when their heart is full.
+> **CLIMBER JUNIPER:** Max Bond, thirty-six. That's when they reach the peak. With their twin.
+
+**If "power":**
+> *(The summit. The sky is grey. Juniper stands alone, the violet shard in her hand. It's cold.)*
+> **CLIMBER JUNIPER:** I made it. I made it alone. ...Why does it feel worse?
+> **CLIMBER JUNIPER:** Take the shard. I don't want it. A Dashpika at night, at thirty-six, holding it... it becomes the reflection.
+> **CLIMBER JUNIPER:** Shadow pika. Fast. Strong. Very lonely. Be kind to it.
+
+> *(Either way, later:)* **CLIMBER JUNIPER (at the foot, any time after):** Want to climb again? The mirror's still up there. Every time is a new choice.
+
+**Result:** the choice gives the Summit Strawberry (raises Bond by a lot) or the **Mirror Shard**; replaying the climb lets you make the other choice and get the other item. Gets Juniper's Scarf and 1 Gilded Ink the first time.
+- **Summitpika** → Dashpika at Lv 18.
+- A **Dashpika** that reaches Lv 36 with max Bond Ascends into **Peakpika**.
+- A **Dashpika** that reaches Lv 36 at night while holding the Mirror Shard Ascends into **Mirrorpika** instead.
+
+---
+
+#### RES-E21: "The Fine Print" (Thimblet SPLIT)
+**Type:** Evolution, choice (split)
+**Where:** Coin-Op City, Sepia Alley and the Lucky Dice Parlor   **Trigger:** Enter Sepia Alley with a Fingershot in the party   **Needs:** `RES_M05`
+**Reward:** **Devil's Contract** (if you sign), or the Torn Contract (keepsake, if you refuse); 1 Gilded Ink.
+
+> *(Sepia Alley is black-and-white with film grain, like an old cartoon. A jazzy tune crackles. A neon sign: LUCKY DICE PARLOR. TICKETS ONLY. NO COINS.)*
+> *(Inside, a dapper cartoon imp in a red suit and tiny horns spins a pair of dice on one finger.)*
+> **DUKE DEALER:** Well, well, WELL! A new player! Step right in, kid! The Duke's got a deal for ya!
+> **DUKE DEALER:** Every Thimblet in town comes to me sooner or later. Big dreams. Small thimbles.
+> **DUKE DEALER:** Your little Fingershot there? It wants to be a big shot. I can make that happen. Today!
+> **DUKE DEALER:** Just sign right here. On the dotted line. It's a teensy contract. Hardly any words.
+> *(He unrolls a contract. It keeps unrolling. It rolls out the door and down the alley.)*
+> **TIPS:** TIP: That's a lot of "hardly any words." TIP: Let me read it. TIP: ...Uh oh.
+> **TIPS:** TIP: It says your Echo works for the Duke forever. Collecting other people's tickets. TIP: Forever is long.
+
+> **DUKE DEALER:** Details, details! Sure, it's a henchman job. But it's STEADY work! Good hat!
+> **DUKE DEALER:** Or... you could do it the hard way. Win five fights in a row here in Coin-Op City. Prove you don't need me.
+> **DUKE DEALER:** Nobody ever does. They lose one. They come back. They sign. Heh heh.
+> **{PLAYER} chooses:**
+> - Sign the contract. → **DUKE DEALER:** "ATTA KID! Here's your copy. Use it on your Fingershot. Welcome to the family!" *(You get the Devil's Contract.)*
+> - "No deal. We'll win our own way." → **DUKE DEALER:** "Ha! Okay, tough guy. Five in a row. I'll be watching. Hee hee."
+
+**If you refuse (the streak):** `RES_COIN_STREAK` must reach 5 (any battles in Coin-Op City, a loss anywhere resets it). After the 5th win, the Duke appears at the battle's end.
+> **DUKE DEALER:** Five in a row?! No signing?! That ain't how the story goes, kid!
+> **DUKE DEALER:** Okay, okay. Last chance. I'll make it sweeter. Sign now and I'll throw in a golden hat!
+> **{PLAYER} chooses:**
+> - "Still no." → *(Your Fingershot grabs the long contract and rips it in half. And again. And again. Confetti.)*
+> - "...Fine, I'll sign." → *(You get the Devil's Contract after all.)*
+> **DUKE DEALER (if refused twice):** My contract! My beautiful fine print! ...Aw, nuts. You win, kid. Fair and square. I hate fair and square.
+> **DUKE DEALER:** Go on. Level it up. Your little pal's the boss of its own story now.
+> *(Back in the alley, the Thimblets who signed before tip their red thimbles. One whispers: "Can you rip ours too?")*
+> **BATTLE (after refusing, optional):** Duke Dealer (Early: Hellhench Lv 26, Hellhench Lv 26, Fingershot Lv 25 / Mid: Hellhench Lv 38, Hellhench Lv 38, Bosschip Lv 40 / Late: Hellhench Lv 52, Hellhench Lv 52, Hellhench Lv 52, Bosschip Lv 54)
+> **DUKE DEALER (if you win):** All right, all right! The alley's Thimblets are free! Contracts void! Sheesh!
+
+**Result:**
+- **Thimblet** → Fingershot at Lv 20.
+- A **Fingershot** that levels up after a 5-win Coin-Op City streak *and* refusing the contract (sets `RES_CONTRACT_REFUSED`) Ascends into **Bosschip**.
+- **Fingershot**: use the **Devil's Contract** → **Hellhench**.
+- The Duke always has another Devil's Contract on his desk, free ("First one's always free, kid. So's the second."). So players who refused can still get a Hellhench later, and players who signed can still refuse with a second Fingershot.
+
+---
+
+#### RES-E22: "Pale Light, Hollow Dark" (Paleskate SPLIT, Shellshot SPLIT)
+**Type:** Evolution, dungeon, two endings
+**Where:** The Underdeep, under the Lag Temple; then the Glitch Fields   **Trigger:** Fall through the crack in the Lag Temple's first floor (use Light)   **Needs:** `RES_SEAL_4`
+**Reward:** **Pale Charm**, **Heat Coil**, the Underdeep Map, 2 Gilded Ink. The **Void Shard** is in the Glitch Fields part.
+
+> *(Dark water. Old stone halls. Bug-shaped statues with their heads bowed. Lanterns that only light when you're near.)*
+> **TIPS:** TIP: It's so quiet. TIP: Do I have to whisper? TIP: I'm whispering.
+> *(A glowing firefly sits on a ledge with a pencil and a huge roll of paper.)*
+> **LAMPLIGHTER WICK:** Hm hm hmm. Hmm hmm. Oh! A traveler. Hello. I'm Wick. I'm drawing the Underdeep.
+> **LAMPLIGHTER WICK:** It was a kingdom once. Water strider knights. Lanterns everywhere.
+> **LAMPLIGHTER WICK:** Then an orange haze rose from the bottom. A sleepy sickness. Everyone stopped. Just... stopped.
+> **LAMPLIGHTER WICK:** The little Paleskates are the last knights. Tiny. Masked. Brave.
+> **LAMPLIGHTER WICK:** Legend says one of them will go to the bottom and seal the haze. Or... become the dark.
+> **LAMPLIGHTER WICK:** Here. My map. Hm hm hmm. It's not finished. Nothing down here is.
+
+> *(Three zones. Each ends with a statue that hands you a piece of the Pale Charm when you light its lantern.)*
+> - **Lantern Hall:** dark water you skate across. Paleskates follow you.
+> - **Crystal Caverns:** rolling Shellshots. Hot vents. A glowing **Heat Coil** sits in one vent (Climb).
+> > **SIGNAL OFFICER NOVA (if `RES_ORBIT`, by radio):** Pathfinder. Nova here. That coil's the real deal. A Plasmermit at fifty-two can wear it like armor.
+> - **The Hollow Throne:** an empty throne. The orange haze swirls in a pit below it.
+> > *(A big masked strider knight rises from the haze. Its mask is cracked. It sways like it's sleepwalking.)*
+> > **BATTLE:** The Sleeping Knight (Early: Vesselskate Lv 36 / Mid: Vesselskate Lv 46 / Late: Sealstrider Lv 56). It can't be Inked.
+> > *(After the battle, the knight lays down its needle-blade and sleeps peacefully.)*
+
+> **LAMPLIGHTER WICK:** You found all three pieces. The Pale Charm. A Vesselskate wearing it at forty-eight can seal the haze. Wrap it in light.
+> **LAMPLIGHTER WICK:** But hear me. Hm. There's another way. Up in the Glitch Fields, at midnight, the map is broken.
+> **LAMPLIGHTER WICK:** A Vesselskate that grows there, at forty-eight, at midnight... becomes the void. A great dark shape. All mask, no light.
+> **LAMPLIGHTER WICK:** It's not evil. It's just empty. The kingdom's emptiness, given legs. Many legs.
+> **{PLAYER} chooses:**
+> - "We'll seal the haze." → **LAMPLIGHTER WICK:** "Hm hm. Then the lanterns will stay lit. I'll draw that ending."
+> - "We'll see what the dark is." → **LAMPLIGHTER WICK:** "Hm. Then I'll draw that one too. Every ending is a page."
+> *(Either way, the charm is yours. The choice is just what Wick draws on your map.)*
+
+**The Glitch Fields part (the Void Shard):**
+> *(In the Glitch Fields, past the "DO NOT DO THE GLITCH" sign, a black crystal floats in a missing tile. It only appears when a Morphermit is in the party.)*
+> **SIGNAL OFFICER NOVA (if `RES_ORBIT`, by radio):** That's a Void Shard. It copies whoever touches it. Badly. Darkly.
+> **SIGNAL OFFICER NOVA:** A Morphermit holding it here, at thirty-six, turns into a clone. Black shell, violet veins. It'll still be yours. Just... moodier.
+> **SIGNAL OFFICER NOVA:** Or skip it, and your Morphermit grows into a real hunter at thirty-six anywhere else. Your call.
+
+**Result:** gets the **Pale Charm**, the **Heat Coil** (a new one appears in the vent each week), the Underdeep Map and 2 Gilded Ink. The **Void Shard** can be picked up in the Glitch Fields (it re-forms each week).
+- **Paleskate** → Nailstrider at Lv 18.
+- A **Nailstrider** that reaches Lv 34 inside the Lag Temple (the Underdeep counts) Ascends into **Vesselskate**.
+- A **Vesselskate** that reaches Lv 48 holding the Pale Charm Ascends into **Sealstrider**.
+- A **Vesselskate** that reaches Lv 48 in the Glitch Fields at midnight (not holding the Pale Charm) Ascends into **Voidskater** instead.
+- **Shellshot** → Morphermit at Lv 18. A **Morphermit** at Lv 36 Ascends into **Plasmermit**; a Morphermit that reaches Lv 36 holding the Void Shard in the Glitch Fields Ascends into **Phazermit** instead, and a Phazermit Ascends into **Voidermit** at its next level-up.
+- A **Plasmermit** (Lv 52+): use the Heat Coil → **Huntermit**.
+
+---
+
+#### RES-E23: "The Last Bonfire" (Ashboar SPLIT)
+**Type:** Evolution, choice (split)
+**Where:** Summit Stairs, the Cinder Steps   **Trigger:** Sit at the cold bonfire   **Needs:** `RES_SEAL_3`
+**Reward:** **Ember of Kindling** or **Dark Sigil** (your choice; the other can be had later), the Ashen Flask (heals the party once, refills at the Save Point Inn), 1 Gilded Ink.
+
+> *(A long stair of ash-grey stone. Broken swords in the ground. At the top, a sword stuck in a pile of cold grey ash. A knight in battered armor kneels beside it, cupping one tiny flame.)*
+> **FIREKEEPER EMBRY:** Ah. Another traveler. Rest. Rest if you can. It's cold, I know.
+> **FIREKEEPER EMBRY:** I'm Embry. Keeper of the Last Bonfire. This little flame is all that's left of it.
+> **FIREKEEPER EMBRY:** The Ashboars come here. Little armored piglets. They try. They fall. They try again.
+> **FIREKEEPER EMBRY:** That's what this place is for. Falling, and getting up. The Reach's oldest lesson.
+> **FIREKEEPER EMBRY:** The little ones grow first at the Save Point Inn. Twenty, by a warm bed. Then they get hollow. Tired.
+> **FIREKEEPER EMBRY:** A Hollowboar that's fallen ten times in battle, and risen each time... at thirty-eight, it becomes a true knight.
+
+> **FIREKEEPER EMBRY:** But the bonfire. The big one. It needs a choice. It always needs a choice.
+> **FIREKEEPER EMBRY:** Feed my last ember to it, and the fire grows. Warm. Bright. It costs the keeper. It costs me.
+> **FIREKEEPER EMBRY:** Or let it die. Let the dark come. A new age. Cold. Quiet. Nobody has to keep anything.
+> **FIREKEEPER EMBRY:** Before you decide, show me you can carry it. Battle me.
+> **BATTLE:** Firekeeper Embry (Early: Hollowboar Lv 28, Ashboar Lv 24, Embraven Lv 25 / Mid: Emberboar Lv 40, Hollowboar Lv 38, Runraven Lv 38 / Late: Flamelord Lv 54, Darkboar Lv 54, Boonraven Lv 53)
+> **FIREKEEPER EMBRY (if you win):** You get up when you fall. Good. Then you can choose.
+> **FIREKEEPER EMBRY (if you lose):** Rest. Get up. That's all I ask. That's all anyone here asks.
+
+> **{PLAYER} chooses:**
+> - "Link the fire. We'll keep it together." → *(You and Embry hold the ember to the ash. FWOOMP. A great warm fire roars up. Embry sits back, tired but smiling.)* **FIREKEEPER EMBRY:** "Warm. I'd forgotten warm. Take this. The Ember of Kindling. For an Emberboar."
+> - "Let it go dark." → *(The tiny flame goes out. The stair goes silent. A black ring glows in the ash.)* **FIREKEEPER EMBRY:** "...So be it. Quiet. Take the sigil. Use it at night. A dark lord will rise. It will still love you."
+> **FIREKEEPER EMBRY (either):** Come back. The fire, or the dark, will still be here. Choices here are never final. That's the mercy of the Reach.
+
+**Result:** gets the **Ember of Kindling** or the **Dark Sigil**, the Ashen Flask and 1 Gilded Ink. Coming back later lets you make the other choice (the bonfire relights or dims) and get the other item, once a week.
+- An **Ashboar** that reaches Lv 20 at the Save Point Inn (level it up while standing inside the inn, for example with an Exp Scroll) Ascends into **Hollowboar**.
+- A **Hollowboar** that reaches Lv 38 after fainting 10 times in battle (`RES_FAINTS`) Ascends into **Emberboar**.
+- **Emberboar**: use the Ember of Kindling → **Flamelord**.
+- **Emberboar**: use the Dark Sigil at night → **Darkboar**.
+
+---
+
+#### RES-E24: "The Frozen Blade" (Prinlion SPLIT, gear)
+**Type:** Evolution, choice (split)
+**Where:** The Raid Hall, then Frostfang Ridge behind it   **Trigger:** Talk to Knight Aldric in the hall with a Crusalion in the party   **Needs:** `RES_SEAL_3`
+**Reward:** **Checkpoint Mail** (Top), the **Cursed Runeblade** (if you take it), 1 Gilded Ink.
+
+> *(A tall paladin with a silver beard sits alone at the end of a long table. His armor is chipped with frost.)*
+> **KNIGHT ALDRIC:** That lion. A Crusalion. I haven't seen one in years. Not since mine.
+> **KNIGHT ALDRIC:** I'm Aldric. I was a paladin of this hall. My Echo, Leo, was a Crusalion. Proud. Brave. Impatient.
+> **KNIGHT ALDRIC:** There's a sword on Frostfang Ridge. Buried in the ice. It whispers.
+> **KNIGHT ALDRIC:** It whispered to Leo that it could save everyone. Faster. Stronger. All he had to do was take it.
+> **KNIGHT ALDRIC:** He took it. He saved them. And then he never came back down. He's up there still. A frozen king.
+> **KNIGHT ALDRIC:** I'm too old to climb. Will you go? Will you bring him... peace? Somehow?
+
+> *(Frostfang Ridge: snowy cliffs, ice slides, a blizzard. At the top, a frozen lion king sits on a throne of ice. A runed sword glows blue at its side.)*
+> **THE FROST KING (Leo, a Frostthrone):** *(a low, cold growl. Frost spreads across the ground.)*
+> **BATTLE:** The Frost King (Early: Lichlion Lv 36 / Mid: Frostthrone Lv 46 / Late: Frostthrone Lv 57). It can't be Inked.
+> *(After the battle, the ice cracks. The frozen lion's eyes soften. Then it falls asleep on its throne, snow settling like a blanket.)*
+> *(The runed sword hums. A voice like cold wind:)* **THE RUNEBLADE:** Take me. Your lion could be a king. Stronger than this one. Stronger than anything.
+> **{PLAYER} chooses:**
+> - Leave the sword in the ice. → *(Your Crusalion steps between you and the blade and roars. The sword cracks and goes quiet.)*
+> - Take the sword. → *(It's very cold. Your Crusalion shivers and stares at it. It wants it.)*
+
+> *(Back at the hall.)*
+> **KNIGHT ALDRIC:** You saw him. You let him sleep. Thank you. I'll climb up in spring. Slowly. With soup.
+> **KNIGHT ALDRIC (if you left it):** You left the blade. Good. Your lion is a real paladin. Love it to the top of its heart. At fifty-five, it will shine like the sun.
+> **KNIGHT ALDRIC (if you took it):** You took it. ...I understand. It's powerful. Use it on your Crusalion and it becomes a frozen king. Like Leo.
+> **KNIGHT ALDRIC (if you took it):** It will still be your friend. Leo always was. He just got very, very cold.
+> **KNIGHT ALDRIC:** Take my old chest plate. A paladin's armor. I won't need it on my soup trip.
+
+**Result:** gets the **Checkpoint Mail** and 1 Gilded Ink, and the **Cursed Runeblade** if taken. The sword can be taken on any later climb (it re-forms in the ice).
+- **Prinlion** → Paladion at Lv 18; **Paladion** → Crusalion at Lv 34.
+- A **Crusalion** that reaches Lv 55 with max Bond Ascends into **Sunmane**.
+- **Crusalion**: use the Cursed Runeblade → **Lichlion**. A **Lichlion** Ascends into **Frostthrone** at its next level-up.
+
+---
+
+#### RES-E25: "Rescue or Harvest" (Drillatee SPLIT)
+**Type:** Evolution, choice (split)
+**Where:** The Drowned Arcade, under Coin-Op City Pier   **Trigger:** Ride the glass elevator down   **Needs:** `RES_M05`
+**Reward:** the Free Dock opens; the **Harvest Vial** (if you take it); Diver's Lamp (decoration); 1 Gilded Ink.
+
+> *(A glass dome under the sea. Old arcade signs glow through the water. Leaky pipes drip. Tiny glowing sprites float everywhere, like fireflies made of light.)*
+> **DIVER MARLOW:** Mind the drip. *(drip)* That one too. I'm Marlow. Hm-hm-hmm. I keep the place from flooding.
+> **DIVER MARLOW:** See the little lights? Glimmers. They're not Echoes. They're the city's glow. Little bits of happy.
+> **DIVER MARLOW:** The Drillatees guard them. Big brass suits, big kind hearts. They carry Glimmers on their backs.
+> **DIVER MARLOW:** But somebody's been catching Glimmers in jars. Bottling the glow. For power.
+> *(A man in a shiny suit walks up with a tray of glowing vials. He's smiling a lot.)*
+> **MR. GLIMMERBY:** Marlow, Marlow. Always so dramatic. I'm Glimmerby! I make the city efficient!
+> **MR. GLIMMERBY:** Each Glimmer in a vial makes a Diveatee much stronger. Very efficient. A dark red glow. Very powerful.
+> **MR. GLIMMERBY:** The Glimmers fade a bit, sure. But think of the power! Here, a free sample.
+
+> **DIVER MARLOW:** Or help me. Hm. The Glimmers are trapped in Glimmerby's tanks. And the Drillatees are too.
+> **DIVER MARLOW:** He caught some wild Echoes from up top as well. Locked them in the tanks for "storage."
+> **DIVER MARLOW:** Open the tanks. Set them free. That's what a guardian does.
+> **{PLAYER} chooses:**
+> - "Let's open the tanks." *(KIND +1)* → **MR. GLIMMERBY:** "Inefficient! Wasteful! Fine! Battle!"
+> - Take the vial and walk away. *(HARSH +1)* → **MR. GLIMMERBY:** "A smart customer! Use it on your Diveatee. You'll see." *(You get the Harvest Vial. Marlow says nothing. He just looks sad.)*
+
+**If you open the tanks:**
+> **BATTLE:** Mr. Glimmerby (Early: Plasmatee Lv 28, Blobslug Lv 25 / Mid: Plasmatee Lv 40, Chainslug Lv 37, Diveatee Lv 38 / Late: Plasmatee Lv 54, Combudi Lv 52, Guardatee Lv 52)
+> **MR. GLIMMERBY (if you win):** My tanks! My efficiency! ...Ugh. Fine. Open them. I'll go be efficient upstairs.
+> *(Turn three valves. The tanks drain. Hundreds of Glimmers swirl free and light up the whole dome. Drillatees float out and hum in their helmets.)*
+> **DIVER MARLOW:** Look at it. The whole city, glowing. Hm-hm-hmm.
+> **DIVER MARLOW:** Now. This here's the Free Dock. When an Echo's caught up top and doesn't want to be, bring it here. Let it go home.
+> **DIVER MARLOW:** Rescue seven Echoes you caught in the Reach. Set them free. Your Diveatee will see it, and at forty it'll grow into a true guardian.
+> **TIPS:** TIP: Freed Echoes go back to their home areas. TIP: You can visit them! TIP: They remember you. TIP: They wave.
+
+> **DIVER MARLOW (either choice, later):** The tanks are open either way now. And Glimmerby still sells his vials upstairs. Choices down here aren't final. The water forgives. Slowly.
+
+**Result:** gets the Diver's Lamp and 1 Gilded Ink. The **Free Dock** opens either way (release any Echo caught in Respawn Reach; it returns to its home area and waves when you pass). If you took it: the **Harvest Vial**. Glimmerby sells more Harvest Vials at the Pier (3,000 coins) after this quest, so both paths are always open.
+- **Drillatee** → Diveatee at Lv 22.
+- A **Diveatee** that reaches Lv 40 after 7 Respawn Reach Echoes have been set free at the Free Dock (`RES_RELEASED` 7+) Ascends into **Guardatee**.
+- **Diveatee**: use a Harvest Vial → **Plasmatee**.
+- **Safety rule:** the Free Dock won't release the starter, a Paragon, a Sovereign, a gift Echo or the last Echo in the party, and asks twice ("Really set it free? It'll be happy. Will you?").
+
+---
+#### RES-E26: "Crewmate" (Crewpole SPLIT; the Orbit Deck)
+**Type:** Evolution, choice (split); opens the Orbit Deck
+**Where:** Turbo Loop launch pad, then the Orbit Deck   **Trigger:** Glide off the Turbo Loop ramp into the launch pad   **Needs:** `RES_SEAL_3`
+**Reward:** the Crew Badge (key item: travel to and from the Orbit Deck), the **Sabotage Chip** (found in the vents), 1 Gilded Ink. Sets `RES_ORBIT`.
+
+> *(The launch pad hums. WHOOSH. A short flight through scrolling stars. The player lands in a round airlock. A door slides open.)*
+> **CREW CHIEF KIKO:** NEW CREW! Hi! Welcome aboard the Orbit Deck! I'm Kiko! Here's a checklist!
+> **CREW CHIEF KIKO:** Step one: get a badge. Step two: do your tasks. Step three: have fun! I love step three.
+> *(A tiny tadpole in a bubble helmet floats up with a tablet.)*
+> **CREW CHIEF KIKO:** This is a Crewpole! Our best little helper. Every task on the ship, it helps.
+> **CREW CHIEF KIKO:** Do tasks with it during the day shift, and it grows up into a Taskfrog. Twenty-four, in the daylight. Easy!
+
+> *(Tasks: fix a wire panel, swipe a card (it's always too fast or too slow), empty a chute, align the engine. Each is a tiny minigame.)*
+> **CREW CHIEF KIKO:** Great job! Wait. Who's been in the vents? The lights keep going out. The doors keep locking.
+> **CREW CHIEF KIKO:** Somebody on this ship is a saboteur. A secret one. Eek. Not me! I love checklists!
+> **TIPS:** TIP: Let's find out who. TIP: Look for clues. TIP: Footprints. Vent dust. Snack wrappers.
+> *(Talk to four crew members. Each one points at someone else. A vent in the cargo bay is open. Inside: a little red computer chip with a grinning toad face drawn on it.)*
+> **TIPS:** TIP: That's a Sabotage Chip. TIP: Whoever's using it can lock doors from the vents.
+> *(In the reactor room, a Redactor grunt in a stolen spacesuit is crawling out of a vent.)*
+> **GRUNT (SPACESUIT):** I'm a crewmate! I'm doing a task! The task is... vents! Vent inspector!
+> **BATTLE:** Redactor Grunt (Early: Crewpole Lv 22, Sustoad Lv 25 / Mid: Taskfrog Lv 34, Sustoad Lv 35 / Late: Sustoad Lv 50, Sustoad Lv 50, Taskfrog Lv 49)
+> **GRUNT (SPACESUIT) (if you win):** Okay, I'm not a vent inspector. I was locking doors for Lieutenant Nerf. Sorry! The ship is very nice!
+
+> **CREW CHIEF KIKO:** Mystery solved! You get a Crew Badge! You can come and go any time!
+> **CREW CHIEF KIKO:** Oh, and that chip... keep it out of the light, okay? A Crewpole holding it at night, at twenty-four...
+> **CREW CHIEF KIKO:** It turns into a Sustoad. Very shifty. Very sharp teeth. Still a good friend! Just sneakier.
+> **CREW CHIEF KIKO:** Day: Taskfrog. Night with the chip: Sustoad. Okay? Okay! Checklist complete!
+
+**Result:** gets the Crew Badge, the **Sabotage Chip** and 1 Gilded Ink. Sets `RES_ORBIT`. The Orbit Deck opens (Commandfal, Plateram, Boxtortle, Crewpole, Beamzing in the window). Captain Vale, Quartermaster Hex, Dr. Helix, Sergeant Snooze and Signal Officer Nova can now be met.
+- A **Crewpole** that reaches Lv 24 during the day Ascends into **Taskfrog**.
+- A **Crewpole** that reaches Lv 24 at night holding the Sabotage Chip Ascends into **Sustoad** instead.
+
+---
+
+#### RES-E27: "Captain's Log" (Commandfal SPLIT, the Bridge Sim)
+**Type:** Evolution, choice tally (split)
+**Where:** The Orbit Deck bridge   **Trigger:** Talk to Captain Vale with a Commandfal-line Echo   **Needs:** `RES_ORBIT`
+**Reward:** the Captain's Log (key item: shows `RES_KIND` and `RES_HARSH`), the Bridge Sim (one tagged choice a day), 1 Gilded Ink.
+
+> *(A wide bridge with a window full of stars. A tall falcon-feathered captain in a navy coat turns her chair.)*
+> **CAPTAIN VALE:** Pathfinder. Welcome to the bridge. I'm Captain Vale.
+> **CAPTAIN VALE:** Your cadet there. A Commandfal. It's watching you. It's learning how to lead from you.
+> **CAPTAIN VALE:** Every choice you make, it writes down. Kind ones. Harsh ones. A captain becomes their choices.
+> **CAPTAIN VALE:** Ten kind calls, and at fifty-two it becomes a Paragon. Heals its scars. The fleet follows it gladly.
+> **CAPTAIN VALE:** Ten harsh calls, and at fifty-two it becomes a Renegade. Gets the job done. The fleet follows it... nervously.
+> **CAPTAIN VALE:** If both reach ten, the bigger number wins. If they're tied, it waits for your next call.
+> **TIPS:** TIP: Choices marked kind or harsh all over the Reach count. TIP: I'll show you which ones. TIP: I'm very helpful.
+
+> **CAPTAIN VALE:** Here. A Captain's Log. It keeps the tally. And the Bridge Sim is open to you. One scenario a day.
+> **CAPTAIN VALE:** Here's today's. What's your call?
+
+**The Bridge Sim (one per real day, rotating; each is a tagged choice):**
+| Day | Scenario | Kind call *(KIND +1)* | Harsh call *(HARSH +1)* |
+|---|---|---|---|
+| 1 | A damaged ship asks for help, but it might be a trick | Send help and keep shields up | Ignore it and fly on |
+| 2 | A crew member broke the coffee machine | Help them fix it | Put them on cleaning duty for a month |
+| 3 | A rival captain lost a race and is crying | Offer a rematch | Post the result on the big screen |
+| 4 | Pirates surrender | Take them home safely | Leave them on a moon |
+| 5 | Your cadet made a mistake in battle | "We'll practice together" | "Do it right next time" |
+| 6 | A stowaway Echo is eating the snacks | Let it join the crew | Drop it off at the next stop |
+| 7 | Two crew members argue over the last seat | Give them yours | Make them both stand |
+
+> **CAPTAIN VALE (after a kind call):** Noted. Good call. Your cadet's chest just puffed up.
+> **CAPTAIN VALE (after a harsh call):** Noted. Efficient. Your cadet's eyes narrowed a bit.
+> **CAPTAIN VALE (when either total reaches 10):** Your Log is full, Pathfinder. Your cadet knows what kind of captain it'll be. Fifty-two, then level up.
+> **BATTLE (optional, once):** Captain Vale (Early: Ensignfal Lv 28, Plateram Lv 26, Crewpole Lv 26 / Mid: Captainfal Lv 40, Visoram Lv 38, Taskfrog Lv 38 / Late: Paragonfal Lv 55, Ringram Lv 53, Taskfrog Lv 52, Captivore Lv 52)
+> **CAPTAIN VALE (if you win):** Well commanded. You'd make a fine captain. Maybe you already are one.
+
+**Result:** gets the Captain's Log, the Bridge Sim and 1 Gilded Ink.
+- **Commandfal** → Ensignfal at Lv 18; **Ensignfal** → Captainfal at Lv 34.
+- A **Captainfal** that reaches Lv 52 with `RES_KIND` 10+ (and higher than `RES_HARSH`) Ascends into **Paragonfal**.
+- A **Captainfal** that reaches Lv 52 with `RES_HARSH` 10+ (and higher than `RES_KIND`) Ascends into **Renegfal**.
+- The tally counts every tagged choice in this section from the start of the save, even ones made before meeting Vale. Vale can reset both counters to 0 once per week, for players who want the other branch with a second Commandfal.
+
+---
+
+#### RES-E28: "The Little Box of Light" (Sparelamb SPLIT)
+**Type:** Evolution, counters (split)
+**Where:** Sporewood Hollow (the purple flower caves)   **Trigger:** Talk to Shepherd Fennimore with a Sparelamb-line Echo   **Needs:** `RES_TWIST`
+**Reward:** the Shepherd's Bell (shows `RES_MERCY` and `RES_NOCATCH`), 1 Gilded Ink.
+
+> *(A cave full of purple flowers. Soft light. A tiny lamb stands in a little square of black, with a glowing heart in its chest.)*
+> **SHEPHERD FENNIMORE:** Shh. Quietly, now. That's a Sparelamb. The black square is its battle box.
+> **SHEPHERD FENNIMORE:** I'm Fennimore. I look after them. They're gentle. They believe every fight can end without anyone falling.
+> **SHEPHERD FENNIMORE:** Run from a fight before anyone gets hurt, and they glow a little warmer.
+> **SHEPHERD FENNIMORE:** Run from thirty fights like that, with a Mercylamb beside you, no Echoes knocked out, none of yours fainted...
+> **SHEPHERD FENNIMORE:** And at thirty-two it becomes a Kindram. A ring of happy little friends around it. All the ones you let go.
+
+> **SHEPHERD FENNIMORE:** But the heart can crack. If you knock out a hundred wild Echoes and catch none of them...
+> **SHEPHERD FENNIMORE:** It gets cold. Hollow. At thirty-two it becomes a Dustram. Dusty. Grinning. Very, very alone.
+> **SHEPHERD FENNIMORE:** Catching even one resets the cold. It's never too late, you see. Not until it's grown.
+> **{PLAYER} chooses:**
+> - "Why would anyone choose the cold path?" → **SHEPHERD FENNIMORE:** "Some want to be strong more than they want company. It's a lonely kind of strong."
+> - "Which path is right?" → **SHEPHERD FENNIMORE:** "The one you can live with. I only ask that you choose it, and not drift into it."
+> **SHEPHERD FENNIMORE:** Here. A shepherd's bell. It rings soft for every gentle run, and low for every knockout. You'll always know where you stand.
+> **TIPS:** TIP: Wild Echoes that get knocked out go home grumpy. TIP: Nobody's really hurt. TIP: But the lamb can tell.
+
+> **SHEPHERD FENNIMORE (later, `RES_MERCY` 30+):** Listen. The bell sings now. Your lamb is ready to be kind forever.
+> **SHEPHERD FENNIMORE (later, `RES_NOCATCH` 100+):** The bell's gone quiet. ...I'll still be here. If you ever want to sit in the flowers.
+
+**Result:** gets the Shepherd's Bell and 1 Gilded Ink.
+- **Sparelamb** → Mercylamb at Lv 16.
+- A **Mercylamb** that reaches Lv 32 after 30 mercy runs (`RES_MERCY`) Ascends into **Kindram**.
+- A **Mercylamb** that reaches Lv 32 after 100 defeats without a catch (`RES_NOCATCH`) Ascends into **Dustram** instead. If both counters are done, the kind path wins unless the player turns down the evolution once (then the Dustram path happens at the next level-up).
+
+---
+
+#### RES-E29: "Box and Twin" (Boxtortle line SPLIT, trade)
+**Type:** Evolution (stealth; split by trade)
+**Where:** The Orbit Deck cargo bay and lab   **Trigger:** Lift a box in the cargo bay and find Sergeant Snooze under it   **Needs:** `RES_ORBIT`
+**Reward:** the Cardboard Box (decoration: you can wear it on the map; Echoes don't notice you while you stand still in it), the **Clone Gene**, 1 Gilded Ink.
+
+> *(A big cargo bay. Hundreds of cardboard boxes. One of them is breathing.)*
+> **SERGEANT SNOOZE:** *(whispering)* Don't. Lift. The box.
+> **SERGEANT SNOOZE:** *(whispering)* ...You lifted the box.
+> **SERGEANT SNOOZE:** I'm Sergeant Snooze. I teach stealth. You are bad at it. That's okay. Most people start bad.
+> **SERGEANT SNOOZE:** The Boxtortles here are the best sneakers on the ship. Never get spotted. Never get hit.
+> **SERGEANT SNOOZE:** Win ten battles without your Boxtortle taking a single hit. Then level it up. It'll get its sneaking suit.
+> **SERGEANT SNOOZE:** Practice first. Get across the bay without the guard drones seeing you. Use the boxes.
+
+> *(Stealth minigame: guard drones with vision cones. Hide under boxes. If seen, a "!" pops up and you go back to the last box. No battles.)*
+> **SERGEANT SNOOZE (if you make it):** ...Good. Very good. Take my spare box. Wear it with pride. Quietly.
+
+> *(In the lab, a nervous man in a lab coat is whispering to a test tube.)*
+> **DR. HELIX:** Oh! Oh, you startled me. And Gene. This is Gene. A test tube. He's a very good listener.
+> **DR. HELIX:** I'm Dr. Helix. I study the Sneaktortles. They have a twin gene, you know. A secret one.
+> **DR. HELIX:** If one is traded holding this, the Clone Gene, it comes back... different. A twin. Blond crest, long coat, a big attitude.
+> **DR. HELIX:** I don't know why trading does it. I think it likes the trip. Gene thinks so too.
+> **DR. HELIX:** Take one. Barter Bea at the Rift Gate does round-trip trades if you've no friend to trade with.
+> **DR. HELIX:** Or keep your Sneaktortle as it is, and at forty-two it becomes a legend of its own. Your call. Gene says hi.
+
+**Result:** gets the Cardboard Box, the **Clone Gene** (Dr. Helix makes a new one each week) and 1 Gilded Ink.
+- A **Boxtortle** that levels up after 10 no-hit wins (`RES_NOHIT`) Ascends into **Sneaktortle**.
+- A **Sneaktortle** at Lv 42 Ascends into **Ghosttortle**.
+- A **Sneaktortle** traded while holding the Clone Gene Ascends into **Twintortle** instead (Barter Bea's Round-Trip Trade, PRO-E02, or Swap-Shop Sally, CAP-S06).
+
+---
+
+#### RES-E30: "Again, and Again" (Embraven line; the Loop Below; gear)
+**Type:** Evolution, roguelike dungeon (gear)
+**Where:** The Loop Below, under the Glitch Fields   **Trigger:** Open the trapdoor past the upside-down tree   **Needs:** `RES_M06`
+**Reward:** **Lucky 1-Up Cap** (Head), a Boon each run, Biscuit's Collar (key item: shows `RES_NOHEAL`), 2,000 coins on the first clear.
+
+> *(A red stone hall. Torches burn sideways. The doors rearrange themselves with a "shhhk" every time you blink.)*
+> **TIPS:** TIP: This is the Loop Below. TIP: Every time you come in, the rooms are different. TIP: I hate it. TIP: It's very exciting.
+> *(A young raven with a laurel of tiny flames on its head swoops past. It's an Embraven, and it's in a hurry.)*
+> **TIPS:** TIP: It's trying to escape. TIP: It always is. TIP: It never gives up. TIP: Respect.
+
+**How a run works:**
+- A run is 8 rooms. Each room is a battle, a puzzle or a treasure. Rooms are random.
+- After each battle room, pick 1 of 3 **Boons**: little gifts of light that last until the run ends (for example: "+10% Blaze moves," "heal 10% after each battle," "first move each battle is a critical hit").
+- You can't use healing items in the Loop Below. Boons that heal do count as healing for `RES_NOHEAL`.
+- If your whole party faints, you wake up at the trapdoor. No loss of coins. "Again?" floats over the door.
+- One wild Embraven appears in a random room each run.
+
+**Room 8: the Doorkeeper.**
+> *(A big gate. In front of it, a puppy with three heads, wagging one tail.)*
+> **BISCUIT (left head):** HI!
+> **BISCUIT (middle head):** Hello. Welcome to the last room. We're the doorkeeper.
+> **BISCUIT (right head):** We're supposed to be scary. Grr. Was that scary?
+> **BISCUIT (middle head):** Everyone who comes down here is trying to get out. Up. To the surface. To the sunrise.
+> **BISCUIT (left head):** The ravens try the hardest! They fall down, and they pop back up, and they try again!
+> **BISCUIT (right head):** It's very inspiring. We cry a lot. All three of us.
+> **BISCUIT (middle head):** We have to battle you. It's the rule. Don't worry. We're mostly fluff.
+> **BATTLE:** Biscuit (Early: Runraven Lv 30, Hellhornet Lv 30, Emberboar Lv 30 / Mid: Boonraven Lv 44, Hellhornet Lv 44, Emberboar Lv 44 / Late: Escaraven Lv 56, Hellhornet Lv 56, Flamelord Lv 56)
+> **BISCUIT (if you win):** YOU WIN! / You may pass. / Can we come? We can't come. We have a job.
+> **BISCUIT (if you lose):** Again? / Again. / AGAIN! We love again!
+
+> *(The gate opens on a little ledge in Spawn Point, at sunrise. The player is back on the surface.)*
+> **BISCUIT (from below, middle head):** For the first time out: a hat! It's lucky! It gives you one more try. Once a day.
+> **BISCUIT (right head):** And a collar! Ours! A spare! It counts how many fights your raven wins without being healed.
+> **BISCUIT (left head):** Five in a row, it learns the gods' gifts! Ten in a row, in the New Game+, it reaches the sunrise! BYE! COME BACK!
+
+**Result:** gets the **Lucky 1-Up Cap**, Biscuit's Collar and 2,000 coins the first time. Each later clear gives 500 coins and a random Pixel Ink, Fine Ink or Exp Scroll.
+- **Embraven** → Runraven at Lv 18.
+- A **Runraven** that levels up after 5 wins in a row without being healed (`RES_NOHEAL`) Ascends into **Boonraven**.
+- A **Boonraven** that levels up after 10 wins in a row without being healed, in New Game+ (`RES_NGPLUS`), Ascends into **Escaraven**.
+
+---
+### X9. Gear table
+
+Fifteen wearable pieces. The three **Checkpoint** pieces form a set. None of them copies any famous character's outfit: they're in the Reach's own style (square pixels, save-icon green, arcade neon).
+
+| Gear | Slot | Looks like | Power-up | Where / how to get it |
+|---|---|---|---|---|
+| **Pixel Shades** | Head | Big square sunglasses with chunky pixel edges | Pixel-type wild Echoes appear 50% more often **(RR)** | Free from Skinsmith Suki, RES-S09 |
+| **Lucky 1-Up Cap** | Head | Round green cap with a white heart and a tiny "+1" stitched on the brim | Once a day, the first Echo that would faint keeps 1 HP instead | Biscuit, first clear of the Loop Below, RES-E30 |
+| **Retro Headset** | Head | Chunky grey-and-teal headphones with a little antenna that blinks | Pings when a hidden item, crate, chest, Fallen Star or Gold Ring is within 10 tiles (a blip sound and an arrow) | Norbert, end of the Patch Notes arc, RES-S33 |
+| **Checkpoint Helm** | Head | Silver helm with a green save-icon crest | Set piece. With the full set: once a day, walking past any checkpoint flag fully heals the party | Raid Leader Bram, RES-S24 |
+| **High Score Hoodie** | Top | Black arcade-staff hoodie with neon "HI" on the back | +10% Ink success: the Rune Ring zone is 10% bigger and High Score targets are 10% lower **(RR)** | Retro Collector Rex, all 4 cabinets, RES-E10 |
+| **Checkpoint Mail** | Top | Silver chest plate with a green flag emblem | Set piece. Your Echoes take 5% less damage in trainer battles | Knight Aldric, RES-E24 |
+| **Checkpoint Greaves** | Bottom | Silver leg plates with green trim | Set piece. Light (the travel move) lights a bigger circle | Chronicler Tock, RES-S21 |
+| **Speedrun Track Pants** | Bottom | Swishy blue track pants with a stopwatch patch | Gale-type Echoes in the party get +10% EXP | Time Trial Tamsin, RES-E13 |
+| **Turbo Sneakers** | Shoes | Bright orange runners with tiny lightning bolts | Run 30% faster in Respawn Reach, 15% faster elsewhere | Speedrunner Zip, RES-S30 |
+| **Girder Boots** | Shoes | Red work boots with springy yellow soles | Field ability **Hop**: jump over 1-tile gaps marked yellow-and-black (optional shortcuts and bonus items in Girder Yard, Crate Canyon, the Deep Mine and Summit Stairs) | Foreman Rivetta, RES-E08 |
+| **Combo Wristband** | Accessory | Red sweatband with a "x10" combo counter | Brawl- and Ki-type Echoes in the party get +10% EXP | Bell Belinda, Champ Ladder, RES-S22 |
+| **Lucky Ticket Charm** | Accessory | A gold arcade ticket on a string | +20% coins from battles and +20% tickets from cabinets | Skin Shop, 5,000 coins (after RES-S09) |
+| **Night Guard Badge** | Accessory | Star-shaped guard badge with a little flashlight | Your Echoes can't get Fear at night, and night-only wild Echoes appear 50% more **(RR)** | Night Guard Nico after 5 shifts, RES-E14 |
+| **Pixel Wing Cape** | Back | Short sky-blue cape that flaps in 2 frames | Field ability **Long Glide**: Glide goes twice as far (6 optional ledges with bonus items) | Starkeeper Twinkle, RES-S12 part 2 |
+| **Boombox Pack** | Back | A small square speaker backpack with glowing rings | Rhythm-type High Score rounds play 15% slower, and sound moves get +10% power | Dance Queen Dee, RES-S31 |
+
+**Notes for the engine:**
+- "+EXP for a type" applies to any Echo with that type (main or second).
+- The Lucky 1-Up Cap and the Checkpoint set heal reset at 6 AM game time.
+- Gear power-ups are switched off in Sovereign Trials (so Trials stay fair) but still show on the character.
+- Suki re-sells any piece already found (RES-S09), so lost or sold gear can always be replaced.
+
+---
+
+### X10. New Game+ in Respawn Reach, and other new rules
+
+**New Game+ (Respawn Reach only).** After `CREDITS_DONE` and `RES_SHARD`, the pedestal on top of Continue Spire shows a new menu: "NEW GAME+? (RESPAWN REACH)."
+> **TIPS:** TIP: New Game+! TIP: You keep everything. Echoes, items, gear, me.
+> **TIPS:** TIP: But the Reach gets harder. Chapter Masters, Undo, Nerf, raids, all tougher. TIP: Like a sequel. TIP: In the same game.
+> **{PLAYER} chooses:**
+> - "Start New Game+." → *(The screen flashes green. A chime: "NEW GAME+ STARTED." Sets `RES_NGPLUS`.)*
+> - "Not yet." → **TIPS:** "TIP: It'll be here. TIP: It's always here. TIP: That's the point of this place."
+- `RES_NGPLUS` doesn't reset the save. It opens **rematches** with all four Respawn Reach Chapter Masters (their Late teams +8 levels, one extra new Echo each: Zip adds Goldmoa, Bex adds Kegtyrant, Pix adds Armadasquid, Lyle adds Arsenacham), Formation's Endless mode, and the NG+ counters.
+- The NG+ conditions are: Mothersquid → Armadasquid (Formation Endless), Arsenacham → Omnicham (beat all four NG+ Chapter Master rematches), Boonraven → Escaraven (10 no-heal wins in a row, counting only after `RES_NGPLUS`).
+- Other Realms may add their own NG+ the same way. This one only changes Respawn Reach.
+
+**Other rules this section relies on:**
+1. **The Stat Tracker counters** (X3), with per-Echo counters on a "Stats" tab.
+2. **Wearable gear** (X4, X9): six slots, the Wardrobe tab, small power-ups, some limited to Respawn Reach.
+3. **Kind / harsh tags** on choices (`RES_KIND`, `RES_HARSH`). Other Realms could tag their choices too; they'd count toward Commandfal.
+4. **Releasing Echoes** at the Free Dock (RES-E25), with the safety rules there. Released Echoes walk back to their home area and wave.
+5. **The Jelly Wagon** (RES-E18): a held item that counts up to 3 more Echoes for the Peachlump check.
+6. **Game time "nights in a row"** (Nightbadger) uses the game clock: a "night" is 8 PM to 6 AM.
+7. **The siren** (Cagemantis): plays at midnight in Greyfog Lane, or for 1 minute after the Siren Bell.
+8. **Fog**: Greyfog Lane is always foggy. Fog weather in other Realms (like Hollowmere) also counts for Fogmantis.
+9. **"Right away" evolutions** (marked in X3): some feats evolve the Echo at the moment the counter fills, not at the next level-up.
+
+---
+
+### RES-N2: NPC lines for the new areas
+
+Lines marked *(after X)* replace the normal line once that flag is set. *(if wearing X)* lines play when the player wears that gear.
+
+#### Spawn Point and Sunny Suburb
+> **SKINSMITH SUKI:** Builds, builds, builds! Show me your build. *(if wearing Pixel Shades)* "Classic. Nine out of ten."
+> **STATKEEPER CASS:** Fact: there are 50 new kinds of Echo in the Reach. Fact: I've seen 3. Fact: I need to go outside.
+> **TILLY TALLYBELL:** Loans! Lovely loans! Today's interest rate: zero! Tomorrow's: also zero! Ha!
+> **MAMA MARIGOLD:** Cookie? *(after `RES_MOMCALL`)* "Pip called! Did you hear? Pip CALLED! I'm baking a hundred cookies."
+> **HANDY HATTIE:** *Ka-chunk.* Need a fix? *(after RES-S14)* "Whole street's happy. Even the sprinkler. Listen to it go."
+> **MR. POOL:** I'm dry! I've been dry for days! I don't trust it!
+> **KID TWIG:** I have a FLOOR. Do you have a floor? Everyone should have a floor.
+> **MOODKAT WATCHER MILO:** A Moodkat's gem goes green when it's happy. Max Bond, Lv 20, and it moves into its own little house. Homekat!
+> **INK SHOP CLERK BYTE (after RES-S15):** Tilly's still here. She brought a plant. It's a nice plant. Thank you! Come again!
+> **SQUARE COW (after RES-E19):** Moo. *(It twinkles. Something fell out of it. It looks relieved.)*
+
+#### Level 1-1 Plains, Crossing Lane and the Pipe Garden
+> **CROSSING GUARD PEARL:** *FWEET!* Look both ways! Then a third way! There isn't a third way. Look anyway!
+> **FLAP KID FINN:** *(taps a button over and over)* I've flapped between 2 pipes. My record's 3. Flapfins never grow. They just get better at flapping.
+> **FLAP KID FINN:** That's the game. Flap. Bonk. Again. Flap. Bonk. Again. I LOVE it.
+> **PLAINS TRAINER (Duck Herder Dale):** My ducks are crossing! Battle me while they cross!
+> **BATTLE:** Duck Herder Dale (Hopduck Early Lv 8, Dropple Early Lv 8 / Mid: Logleaper Lv 28, Peachlump Lv 27 / Late: Crossdrake Lv 43, Royaljel Lv 43)
+> **DALE (defeat):** Quack. I mean, good game. I've been around ducks too long.
+
+#### Harvest Hollow
+> **MAYOR CLOVER:** I made a list of things I'm grateful for! You're on it! Number four! After jam.
+> **GARDENER PRIM:** Honestly! *(after RES-S17)* "Honestly, it's been calm. Suspiciously calm. Where's the goose."
+> **FARMER OATS:** I grow radishes. The goose steals radishes. I'm starting to think the goose is my best customer.
+> **JELLY RANCHER GUMMY:** Boing! Boing boing. That means hi in jelly.
+> **TOWER TOPPER TUCKER:** Timber! *(nothing falls)* ...I like to say it anyway.
+> **PAINTER SUMI:** Slow line. Then light. *(after RES-S20)* "Good mornings since you came. Good is enough."
+> **HOLLOW TRAINER (Fisher Flo):** The Glitch Carp only bites at night. Everything good bites at night. Battle!
+> **BATTLE:** Fisher Flo (Blobslug Early Lv 14, Dropple Early Lv 15 / Mid: Chainslug Lv 30, Peachlump Lv 30 / Late: Combudi Lv 45, Royaljel Lv 45)
+> **FLO (defeat):** Snapped my line. And my winning streak. Both!
+> **LOANSTER STALL KEEPER (Ledger Lou):** Little Loansters love coins. Carry ten thousand and they'll want to open a shop. Big dreams, small apron.
+
+#### Turbo Loop, Moa Ranch and the Neon Skyway
+> **MOA RANCHER ROSA:** Darlin'! Have you fed your bird? Feed your bird.
+> **TIME TRIAL TAMSIN:** One fifty-nine. One fifty-nine. One fifty-nine. That's my lucky number. It's three numbers.
+> **RIVAL RIDER RUSTY:** Next Derby I'm winning! I've been eating my vegetables! My moa's been eating mine too!
+> **ANNOUNCER VOX (after RES-S30):** I'M BACK TO FULL SPEED! I SAID THAT ALREADY! FAST!
+> **SPEEDRUNNER ZIP (if wearing Turbo Sneakers):** My old runners! They look good on you! Fast good!
+> **SKYWAY TRAINER (Pilot Pip-Jet):** Neon! Speed! Catfish! Battle!
+> **BATTLE:** Pilot Pip-Jet (Hoverbel Early Lv 17 / Mid: Jetcatfin Lv 32, Hoverbel Lv 30 / Late: Boltcatfin Lv 46, Jetcatfin Lv 45)
+> **PIP-JET (defeat):** Crashed. Softly. The track is very bouncy for safety.
+
+#### Blockton, Girder Yard, Crate Canyon and the Deep Mine
+> **FOREMAN RIVETTA:** HELLO! I'M NOT ANGRY! I'M JUST LOUD!
+> **INSPECTOR CRAGG:** Crate count: {RES_CRATES}. Mood: secretly delighted.
+> **FEATHERFACE:** Oo-wah. Spinny ones, safe. Oo-wah.
+> **DR. RIVET:** This is Bolt 4,017. His name is Kevin. He's Gertrude's brother.
+> **FORGE WARDEN IGNIS:** Hmph. Fine. *(That's all he ever says.)*
+> **THE BOSS (Kegtyrant, Girder Yard top):** *(If you were kind in RES-E08: it rolls you a barrel, gently. If harsh: it sulks, and throws barrels a bit faster.)*
+> **YARD TRAINER (Welder Wanda):** Sparks! Girders! Battle!
+> **BATTLE:** Welder Wanda (Barrelump Early Lv 16, Cratequoll Early Lv 16 / Mid: Girderwomb Lv 30, Twistquoll Lv 31 / Late: Kegtyrant Lv 46, Vortexquoll Lv 46)
+> **WANDA (defeat):** Welded shut. My mouth. Just kidding. Good fight.
+> **CANYON TRAINER (Smasher Sam):** I smash crates for fun. And trainers! Gently!
+> **BATTLE:** Smasher Sam (Cratequoll Early Lv 18 / Mid: Twistquoll Lv 34 / Late: Vortexquoll Lv 48, Riptoat Lv 46)
+> **SAM (defeat):** I've been smashed. Inspector Cragg, did you count that?
+> **INSPECTOR CRAGG:** No. You're not a crate.
+
+#### Coin-Op City: the Bonus Basement, Beat Floor, Science Arcade, Combo Tower, Pizzeria, Sepia Alley, the Drowned Arcade
+> **RETRO COLLECTOR REX:** *(whispering)* Mint condition. Mint. Condition.
+> **PADDLE PETE (Bonus Basement, back table):** Bip. Bop. Bip. Bop. The paddle game never changes. That's why I love it.
+> **PADDLE PETE:** Paddlays are like that too. One stage. Perfect the first time. Bip.
+> **COMBO KID CLEO:** One-two-three-FOUR-POP! Are you counting? You should be counting.
+> **DANCE QUEEN DEE:** Again, from the top! *(if wearing Boombox Pack)* "You brought my speaker! Turn it UP!"
+> **MC MIXTAPE:** Believe in yourself. And your feet. And your... beat. Sorry. Every time.
+> **TESSA (Science Arcade lobby):** Welcome back, test subject. I have prepared a new room. It is room seven again. I like room seven.
+> **MASTER RUO:** Slowly. Even in a fast tower. Slowly.
+> **BELL BELINDA:** *DING!* That was for you. You're doing great. *DING!*
+> **KING KAPOW:** I'm training a Jabrat now. Little guy. Hits like a big guy. I'm so proud I could kapow.
+> **NIGHT GUARD NICO:** *(daytime)* I'm a day guard now! It's so bright! I'm still a bit jumpy!
+> **DUKE DEALER:** Hey kid! Deal of the day! *(after `RES_CONTRACT_REFUSED`)* "...Not for you. You read the fine print. Ugh."
+> **SEPIA ALLEY THIMBLET:** *(a scratchy old-cartoon voice)* We're free! We're free! Tip-tip-tip of the thimble to ya!
+> **DIVER MARLOW:** Hm-hm-hmm. *(drip)* Mind the drip.
+> **MR. GLIMMERBY (Pier, after RES-E25):** Vials! Glow! Power! Efficient! ...Nobody's buying today. Hmph.
+> **BASEMENT TRAINER (Quarter Queen Quinn):** I've got a quarter for every cabinet down here. That's a lot of quarters. Battle!
+> **BATTLE:** Quarter Queen Quinn (Invadink Early Lv 18, Snoutle Early Lv 18 / Mid: Swarmsquid Lv 34, Cubesnoot Lv 34, Wedgecuttle Lv 34 / Late: Mothersquid Lv 48, Cubesnoot Lv 48, Hyperspacid Lv 48, Paddlay Lv 48)
+> **QUINN (defeat):** Game over. Insert another quarter. I'm out of quarters.
+> **BEAT TRAINER (Breakdancer Bix):** Spin! Spin! Battle! Spin!
+> **BATTLE:** Breakdancer Bix (Steplet Early Lv 20, Lyrebeat Early Lv 20 / Mid: Arrowhare Lv 35, Rhymebird Lv 35 / Late: Perfectare Lv 49, Rhymebird Lv 49)
+> **BIX (defeat):** I'm dizzy. That's normal. That's my whole life.
+
+#### Checkpoint Keep, the Raid Hall, Frostfang Ridge
+> **SISTER CANDELA:** One candle for you. Always one for you.
+> **CHRONICLER TOCK:** Tick. Today's page: you. Tock.
+> **RAID LEADER BRAM:** The plan. Is. On. The. Board. *(after RES-S24)* "Barnaby read the plan! He charged in second! Progress!"
+> **BRAVE BARNABY:** BAAARNABYYYY! ...Hi. Just warming up.
+> **GUILDMISTRESS IVY:** Pick a path. Walk it well.
+> **KNIGHT ALDRIC:** I'm packing soup. For the ridge. It's a long climb. Soup helps.
+> **COUNT FLAPWELL (Candle Stair, if kind in RES-S19):** My dark corner. My moody, cozy corner. Thank you.
+> **RAID HALL TRAINER (Squire Sienna):** I'm a squire! I want to be a paladin! Battle me and I'll get closer!
+> **BATTLE:** Squire Sienna (Prinlion Early Lv 22, Chargelet Early Lv 21 / Mid: Paladion Lv 34, Raidrooster Lv 33 / Late: Crusalion Lv 48, Raidrooster Lv 47, Valorkit Lv 47)
+> **SIENNA (defeat):** A loss! I'll write it in my squire book! Under "learning."
+> **NORBERT (Retro Rhoda's workshop, after `RES_NERF_REFORMED`):** Known issue: Rhoda's level 3 is still too hard. But fun. I wrote that forty years ago. Still true.
+> **RETRO RHODA (after `RES_NERF_REFORMED`):** I've got a tester again. Mind the floppies. And mind Norbert. He's very thorough.
+
+#### Static Manor, Greyfog Lane, Summit Stairs, the Cinder Steps
+> **CARETAKER GLOAM:** *(creeeak)* Sorry. Floorboard. *(creeeak)* Sorry. Me.
+> **THE COAT (Coatrhino, in a doorway):** *(It tips its hat. It's very polite for a rhino in a trench coat.)*
+> **BELLRINGER OTTOLINE:** Midnight soon. Want to hear the town sing?
+> **CLIMBER JUNIPER:** You can do this. *(after RES-E20)* "We can do this. We did this."
+> **FIREKEEPER EMBRY:** Rest. Then rise. That's all.
+> **MANOR TRAINER (Ghost Hunter Gus-Gus):** I hunt ghosts! I've found zero! Battle me while I keep looking!
+> **BATTLE:** Ghost Hunter Gus-Gus (Stalkhorn Early Lv 24, Animabadger Early Lv 24 / Mid: Coatrhino Lv 36, Showbadger Lv 35, Fogmantis Lv 34 / Late: Tyrhino Lv 50, Nightbadger Lv 50, Cagemantis Lv 50)
+> **GUS-GUS (defeat):** Spooked! By you! Is that a ghost? Are YOU a ghost?
+> **MOUNTAIN TRAINER (Hiker Peaks):** Up is the best direction. Battle!
+> **BATTLE:** Hiker Peaks (Summitpika Early Lv 22, Ashboar Early Lv 22 / Mid: Dashpika Lv 35, Hollowboar Lv 36 / Late: Peakpika Lv 50, Emberboar Lv 50)
+> **PEAKS (defeat):** Down is also a direction. I'm going that way now.
+
+#### The Orbit Deck
+> **CAPTAIN VALE:** What's your call, Pathfinder?
+> **CREW CHIEF KIKO:** Checklist! Checklist! Have you checked your checklist?
+> **QUARTERMASTER HEX:** Armor. Good.
+> **DR. HELIX:** Gene says you look well today. I agree with Gene.
+> **SERGEANT SNOOZE:** *(from inside a box)* ...I'm not here.
+> **SIGNAL OFFICER NOVA:** Day off. Hunting nothing. It's weird. I like it. Your Shellshot rolls nicely, by the way.
+> **DECK TRAINER (Ensign Echo-7):** Ensign reporting! For battle! And snacks!
+> **BATTLE:** Ensign Echo-7 (Commandfal Early Lv 20, Crewpole Early Lv 20, Plateram Early Lv 21 / Mid: Ensignfal Lv 34, Taskfrog Lv 33, Visoram Lv 34 / Late: Captainfal Lv 48, Taskfrog Lv 47, Ringram Lv 48, Ghosttortle Lv 47)
+> **ECHO-7 (defeat):** Mission failed. Snacks still available. Mission partly successful.
+
+#### The Underdeep and the Loop Below
+> **LAMPLIGHTER WICK:** Hm hm hmm. The map grows. So do you.
+> **THE SLEEPING KNIGHT (after RES-E22):** *(It snores softly. Tiny lanterns float around it.)*
+> **BISCUIT (left / middle / right):** HI! / Hello again. / Did you bring a snack? We're allowed snacks.
+> **LOOP RAVEN (a wild Embraven, if you're slow):** *(It flaps at the door impatiently. It wants to go. Again.)*
+
+---
+
+### Pageturner contacts (new)
+
+#### Statkeeper Cass (from RES-S10)
+> **Call 1:** "Fact: this is a phone call. Fact: I don't like phone calls. Fact: I wanted to say your crate count is {RES_CRATES}. Bye."
+> **Call 2:** "Fact: your best streak is higher than Undo's. Fact: I told him. Fact: he hung up on me."
+> **Call 3 (any counter hits its target):** "Fact: one of your Echoes is READY. Fact: I'm excited. Fact: that's a feeling. Gross. Go!"
+
+#### Norbert (from RES-S33)
+> **Call 1:** "Patch notes, version two point one. Added: a phone call. To say thanks. ...That's the whole patch."
+> **Call 2:** "Rhoda's new game has a final boss now. It's a dragon. It's got three heads. Biscuit insisted."
+> **Call 3:** "Undo got to level 3. He didn't cheat. He cried a little. Known issue. Working as intended."
+
+---
