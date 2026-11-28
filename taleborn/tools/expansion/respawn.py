@@ -403,7 +403,7 @@ FAMILIES = [
         stages=[
             ("Fogmantis", "Fright", "pale mantis hatchling in grey fog with a rusted iron cage-helm over its head"),
             ("Cagemantis", "Fright/Metal", "lanky mantis in a heavy rusted iron cage-helm, dragging one giant scythe arm through ash"),
-            ("Headsmantis", "Fright/Dread", "enormous mantis executioner with a towering rusted cage-helm and a huge rusted blade, sirens in the fog"),
+            ("Headsmantis", "Fright/Dread", "enormous mantis brute with a towering rusted cage-helm dragging a huge rusted anchor, sirens wailing in the fog"),
         ],
         evos=["Level 26 in fog", "Level 46 when the air-raid siren plays (midnight)"],
     ),
