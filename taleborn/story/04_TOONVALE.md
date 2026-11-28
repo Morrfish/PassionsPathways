@@ -1186,3 +1186,143 @@ With both Inkara and Erazor in the party, they Awaken in battle: Inkara (Final C
 | Whirlspin → Cyclonemaw | Use spinning moves 50 times | Wind Watcher Wes and his Spin Tally, Dustdevil Canyon (TOO-N) |
 | Titanox / Gauntlord (cross-file) | Hold Taleshard Echoes | Laughter Taleshard Echo given by Inkara (TOO-M06) |
 | Inkara / Erazor Awakening | Both Pacted and in the party | TOO-T1, TOO-T2 |
+
+---
+
+## 12. The Expanded Toonvale: new Echoes, NPCs, quests and gear
+
+*Expansion draft. Adds 50 new Echo families (see `tools/expansion/toonvale.py` and `ROSTER.md`), new corners of the map,
+new townsfolk, 22 side quests, 16 evolution quests and the new **Wardrobe** (wearable gear). Nothing above this line changes.*
+
+### 12.1 What the expansion adds
+
+Toonvale was always drawn in order, oldest era to newest. The expansion fills in the gaps between the old pages:
+a silent-film studio lot, a jazz cellar, storybook meadows, a Saturday-morning suburb, a stop-motion workshop,
+a snowy holiday-special village, a foggy bog and a tropical island. Each new corner keeps the realm's color rule.
+
+**The color rule still holds.** Flickerlot, the Velvet Crackle, the Toadstool Ring, Gigglesburg Pier and the Anvil Tower
+sit in the black-and-white zone, and stay black-and-white with film grain. Every other new place is reached only
+through Technicolor Crossing (or later), so it is already in color. If an Echo Ascends into a "full-color" stage
+inside the black-and-white zone, the screen shows that one frame of color (like {STARTER}'s flash in TOO-M01), then
+the film filter takes over again until the player reaches Technicolor Crossing.
+
+### 12.2 New areas
+
+| # | Area | Era / look | How to get in | What's there |
+|---|---|---|---|---|
+| N1 | **Flickerlot** | 1910s-1920s silent-film studio lot. Black-and-white, title cards instead of speech bubbles, a hand-cranked camera clatter | East of Inkspill Landing over the Film-Strip Bridge. Open from `TOO_ARRIVED` | Stage One (a tiny vaudeville stage), the Props Barn, the Film Vault, Continuity Clara's desk. Wild Shysaur, Satchkit, Luckleveret |
+| N2 | **The Velvet Crackle** | 1930s jazz cellar under Gigglesburg's bandstand. Black-and-white, a crackling microphone, round tables, a tiny stage | Stairs behind the Bandstand. Open from `TOO_ARRIVED`; the band plays fully after `TOO_LAUGHTRACK` | Miss Vivi Vibrato, Ivory Ike (Torch Song tutor), open-mic nights. Crooneal sings here at night |
+| N3 | **Pastel Hollow** | 1930s storybook shorts: soft pastel colors, fairy-tale cottages, everything sways to strings | South road from Technicolor Crossing (cartoon hedges: Cut). Needs `TOO_SEAL_1` and `TOO_COLOR_SEEN` | Three Little Cottages, Big Top Bluff (a circus), Old Whittlewick's toy workshop, Dawdle Fair (a carnival). Wild Huffcub, Earpotto, Stringecko |
+| N4 | **Rerun Row** | 1960s-1990s Saturday-morning TV suburb: flat bright colors, TV-shaped houses, a laugh track that plays from the lamp posts | The Channel Trolley from Technicolor Crossing. Needs `TOO_SEAL_1` | Basketwood Park, Playpen Park, Coral-free "Bubble Fountain", the Toybox Emporium, the Closet Works, the Morphwell house, Game-Night Gwen's rec room, Hutch Field. Many new Echoes |
+| N5 | **Clayhand Workshop** | Stop-motion clay studio inside the cliff in Cliffhanger Gulch. Thumbprints on everything, everything moves in little jerks | Door below the post office. Open from first arrival in Cliffhanger Gulch | Inventor Ogden Crumpet, clay bins, a toy train track. Wild Lumpnewt, Browkit |
+| N6 | **Jinglemoor** | 1960s holiday-special village: felt-and-wire stop-motion look, snow that falls in little cotton balls | Painted cliff ladders north of Cliffhanger Gulch (Climb). Needs `TOO_SEAL_2` | The sleigh paddock, Glimmering Hall (an ice palace), Grumble Crag, Frostfeather Peak (blizzards), the Pinecone Glacier |
+| N7 | **Mudgrumble Bog** | 2000s swamp-movie look, mossy and glossy, with a cozy outhouse that is somehow a landmark | Off the lower end of Mistwood Lane, by the Mystery Snack Club bus stop. Needs `TOO_SEAL_1` and `TOO_COLOR_SEEN` | Old Bogsworth's cottage, the Oddpine Shack (a mystery-summer shack). Wild Bogling, Deltray |
+| N8 | **Sunpatch Isle** | Early-2000s island-movie colors: warm sunsets, flower leis, a scorched crater in the palm trees | The WACKO Diving Bell's new "Surface Stop" (bell pops up at the island). Needs `TOO_SEAL_2` | The Crash Crater, Copperkettle Cove (a sea cave full of old teakettles), Beachcomber Bo's hut. Wild Experibat, Lampkit, Swimwhim |
+
+**New landmarks inside old places**
+
+| Landmark | Where | Why it matters |
+|---|---|---|
+| **Gigglesburg Pier** | Black-and-white harbor behind the Gag Shop | Swabling splash here; Swabbie Nell's boat |
+| **The Toadstool Ring** | A hidden glade off Whistle Lane (cartoon hedge: Cut after `TOO_SEAL_1`, or crawl through a rabbit hole before) | Capshrew village; Elder Puffcap |
+| **The Anvil Tower** | A tower of stacked anvils behind the Gag Shop, Gigglesburg | Climbed in TOO-S23. Wingpop's evolution spot (top floor) |
+| **The Moonshot Lair** | A villain-lair film set carved into the cliffs of Cliffhanger Gulch | Gloomvark and its goggled grubs; a moon-shaped blimp |
+| **Ember Mesa** | Hot red mesa at the west end of Dustdevil Canyon | Scarmander; Old Kettlebrew's tea stall sits at the foot |
+| **The Scrap Lot** | Behind Lightbox Studios' water tower. Needs `TOO_SEAL_3` | Cubeshell; Beep Bolton |
+| **Lightbox Gift Shop** | Front lot of Lightbox Studios. Needs `TOO_SEAL_3` | Merch Marla sells the School Yearbook |
+| **The WACKO Secret Elevator** | Behind the WACKO Factory's broom closet | TOO-S18; the Spy Fedora |
+
+### 12.3 New flags
+
+| Flag | Meaning |
+|---|---|
+| `TOO_COLOR_SEEN` | The player has walked into Technicolor Crossing once (color is back for good) |
+| `TOO_BLOOPER_BOOK` | Got the Blooper Book (TOO-S09); it shows every Toonvale counter below |
+| `TOO_CRACKLE_1`, `TOO_CRACKLE_2` | Velvet Crackle quest parts done (TOO-S10) |
+| `TOO_FLEES` | Battles fled with a Stringecko-line Echo in the party (shown in the Blooper Book) |
+| `TOO_HONEST` | Set in TOO-E07 if the player tells Whittlewick the truth |
+| `TOO_JINGLE_SAVED` | TOO-E08 finished on the kind path; Jinglemoor's feast happens every snowfall |
+| `TOO_ROW_PASS` | Channel Trolley pass (TOO-S19 or the Trolley conductor) |
+| `TOO_CHEER`, `TOO_JEER` | Count of Cheer and Jeer deeds done at the Cheer & Jeer Board (TOO-S24); each one moves `ALIGN` |
+| `TOO_NEIGHBORS_1` ... `_3` | Ovalpuff's three neighbor errands (TOO-S25) |
+| `TOO_RERUN_1` ... `TOO_RERUN_5` | The Redactor Reruns arc (TOO-S26 to TOO-S30) |
+| `TOO_STET_LAUGHED` | Supervisor Stet laughed (TOO-S30) |
+| `GEAR_<NAME>` | One flag per wearable item owned (see 12.9) |
+
+### 12.4 New rules the expansion needs
+
+- **`ALIGN` in Toonvale.** The Hero/Villain meter (`ALIGN`, from Capeworth) can now also be moved in Toonvale, so
+  Scarmander and Gloomvark can branch in any realm order. Moves come from the Cheer & Jeer Board (TOO-S24) and from
+  choices marked `ALIGN +10` / `ALIGN -10` below. "High Hero meter" means `ALIGN` ≥ +30; "high Villain meter" means `ALIGN` ≤ -30.
+- **The Blooper Book counters.** These per-Echo counters are tracked by the game and shown in the Blooper Book:
+  battles won while leading (Shysaur line), critical hits (Hoopeck line), losses to smaller Echoes (Bobkit line), Brawl-type KOs
+  (Cagepeep line), KOs of higher-level Echoes (Radigope line), items stolen with Snatch (Snackbadge line), Gale-type KOs
+  (Hutchling line), side quests finished in the party (Ovalpuff line), minigames played in the party (Quokkit line), steps
+  while leading (Swimwhim line), battles fled (Stringecko line), Grant Wish uses (Lampkit line). They count from the moment
+  the Echo is caught, even before the player owns the Blooper Book.
+- **Side quests count anywhere.** For Ovalpuff, any side quest (`XXX-S##`) in any realm counts, not only Toonvale's.
+- **Minigames count anywhere.** For Quokkit, any minigame in any realm counts (Stack Attack in Respawn Reach too).
+- **"Smaller" and "higher-level".** "Smaller Echo" means a lower-level foe. "Higher-level" means the foe's level is above yours when the battle starts.
+- **"Older Blaze-type"** means a Blaze-type Echo in the party at a higher level than the Scarmander-line Echo.
+- **Wardrobe.** A new gear system (12.9). Six slots. Gear works for the player, not for Echoes.
+
+### 12.5 Where to find them: all 50 new families
+
+*Levels assume Toonvale is the first Realm. Wild levels scale with `SEALS` like everything else in this file.
+"Runner" means a Chase runner (TOO-M02 rules).*
+
+| # | Family (Stage I) | Type | Where it first appears | How | Lv |
+|---|---|---|---|---|---|
+| 1 | **Shysaur** | Stone/Toon | Flickerlot, Stage One (peeks from behind the curtain) | Stand still for 3 seconds and it tiptoes out; walk toward it and it hides | 4-7 |
+| 2 | **Blotpole** | Toon/Shadow | Inkspill Landing, the spilled-ink puddles | Runner (slides through ink; Banana Peel or Painted Tunnel) | 3-6 |
+| 3 | **Satchkit** | Toon | Flickerlot, the alley behind the Props Barn | Runner holding a prop (Giant Magnet pulls the prop and the kit) | 4-7 |
+| 4 | **Luckleveret** | Toon | Flickerlot Film Vault; rare (5%) on Whistle Lane | Runner, very fast (Painted Tunnel) | 5-8 |
+| 5 | **Crooneal** | Toon | The Velvet Crackle, Gigglesburg, on stage at night | Sings one song during open mic, then battles (after TOO-S10 Part 1) | 6-9 |
+| 6 | **Swabling** | Tide | Gigglesburg Pier (black-and-white); also Kelp Highway | Wild in the water by the pier; fishing spots | 6-9 |
+| 7 | **Huffcub** | Gale | Pastel Hollow, the meadow by the Three Little Cottages | Runner; it huffs your gag away unless you use the Anvil | 12-15 |
+| 8 | **Hoopeck** | Verdant/Toon | Whistle Lane, in the dancing trees (follow the *tok-tok-tok*) | Flying runner (Falling Anvil) | 5-8 |
+| 9 | **Radigope** | Toon | Whistle Lane dirt holes | Pops out of a random hole; paint a Painted Tunnel over the last open hole | 5-9 |
+| 10 | **Bobkit** | Toon | Gigglesburg alleys and rooftops | Runner chasing a mouse; Banana Peel | 6-9 |
+| 11 | **Cagepeep** | Toon/Gale | Technicolor Crossing rooftops and the Bijou marquee | Flying runner (Falling Anvil); hides a tiny mallet | 12-15 |
+| 12 | **Glumrus** | Tide/Toon | Technicolor Crossing fountain (it is always already sitting there) | Walk up. If you run from it, it is waiting at the next screen too | 12-15 |
+| 13 | **Gobblurt** | Toon | Whistle Lane, the farm fence nearest Gigglesburg | Walk up (you will hear it first) | 6-9 |
+| 14 | **Zapcocoon** | Volt | Cliffhanger Gulch, the rocket chimneys of the WACKO Factory | Wild; more at night | 17-20 |
+| 15 | **Wispjel** | Spirit/Tide | Spookington Manor at night; Mistwhistle pond | Floats up to say hi (it never runs) | 29-32 |
+| 16 | **Earpotto** | Gale/Toon | Pastel Hollow, Big Top Bluff | Wild around the circus tents; hides under its ears | 13-16 |
+| 17 | **Stringecko** | Verdant/Toon | Pastel Hollow, outside Old Whittlewick's workshop | Runner (its strings snag on a Giant Magnet) | 12-15 |
+| 18 | **Snackbadge** | Toon | Rerun Row, Basketwood Park | Runner carrying a picnic basket (Giant Magnet) | 13-16 |
+| 19 | **Cavedillo** | Stone/Toon | Dustdevil Canyon, the rock quarry | Rolls into a ball and runs (Banana Peel does nothing; use the Painted Tunnel) | 14-15 |
+| 20 | **Tiptoenet** | Toon/Shadow | Technicolor Crossing, only at night | Cannot be stopped by gags. Found and caught through TOO-S22 (then rare at night) | 14-18 |
+| 21 | **Sourpine** | Toon/Venom | Jinglemoor, Grumble Crag | Wild; sneaks up behind you | 17-19 |
+| 22 | **Glimmerkid** | Radiant/Frost | Jinglemoor sleigh paddock (it hides at the back) | Walk up slowly; its nose glows brighter when it trusts you | 17-19 |
+| 23 | **Lumpnewt** | Toon/Stone | Clayhand Workshop clay bins | Wild; looks like a lump of clay until it blinks | 17-20 |
+| 24 | **Capshrew** | Verdant/Toon | The Toadstool Ring off Whistle Lane | Wild in groups of 2-3 (double battles) | 6-9 |
+| 25 | **Draftgolin** | Mind | Gigglesburg Town Hall steps | Sits on the bottom step; walk up | 8-10 |
+| 26 | **Hutchling** | Toon/Gale | Rerun Row, Hutch Field (asleep on hutch roofs) | Walk up while it naps | 13-16 |
+| 27 | **Napybara** | Toon | Gigglesburg Healing Inn garden, on the cushions | Walk up; it does not wake up until the battle starts | 7-10 |
+| 28 | **Sproutshell** | Metal/Toon | WACKO Factory scrap bins, Cliffhanger Gulch | Wild | 17-19 |
+| 29 | **Morphlet** | Toon | Rerun Row, the Morphwell house yard (one gift in TOO-E19); wild rare in Rerun Row | Disguised as a mailbox, a bench or a staircase. Bump into it | 13-16 |
+| 30 | **Bravotter** | Tide/Toon | Rerun Row, Playpen Park pond | Runner that crawls fast (Banana Peel) | 13-15 |
+| 31 | **Ovalpuff** | Tide/Toon | Bubbleton, the stoops of Coral Court | Walk up; it waves first | 23-26 |
+| 32 | **Goggalago** | Mind/Metal | Rerun Row, basement windows (a glow under the houses) | Wild at night | 15-17 |
+| 33 | **Scarmander** | Blaze | Dustdevil Canyon, Ember Mesa | Wild; frowns at you from a rock | 15-17 |
+| 34 | **Wishfin** | Tide/Toon | Rerun Row, the Bubble Fountain | Wild in the water; it poofs into a pebble when scared | 13-16 |
+| 35 | **Agentidna** | Toon/Shadow | Rerun Row backyards | Wild. Stares blankly. Sometimes vanishes mid-battle and reappears behind you | 14-16 |
+| 36 | **Zipperbot** | Metal/Toon | Rerun Row, Toybox Emporium (aisle 3, at night) | Runner chasing a taco (Giant Magnet pulls its zipper) | 14-17 |
+| 37 | **Hoarhoot** | Frost | Jinglemoor, the lower slopes of Frostfeather Peak | Flying runner (Falling Anvil, it says "oof" in a tiny voice) | 15-17 |
+| 38 | **Deltray** | Mind/Shadow | Mudgrumble Bog, around the Oddpine Shack, only in fog or at night | Glides in the air (Falling Anvil); it winks before it runs | 18-22 |
+| 39 | **Quokkit** | Toon | Rerun Row, Game-Night Gwen's yard | Runner after a balloon (pop the balloon with the Anvil) | 13-15 |
+| 40 | **Antlerret** | Verdant/Spirit | Whistle Lane mossy rocks, mornings only (rare) | Walk up slowly | 6-9 |
+| 41 | **Browkit** | Toon/Mind | Clayhand Workshop, by the toy train | Wild; raises one eyebrow at you | 18-20 |
+| 42 | **Swimwhim** | Tide | Sunpatch Isle lagoon; Kelp Highway | Wild; forgets the battle halfway and swims in circles | 18-24 |
+| 43 | **Tuskjerbo** | Frost/Toon | Jinglemoor, the Pinecone Glacier | Runner chasing a frozen pine cone. Pull the pine cone with the Giant Magnet and the jerbo follows | 18-22 |
+| 44 | **Wingpop** | Metal/Toon | Rerun Row, Toybox Emporium (top shelf) | Wild; it "flies" off the shelf and falls. Catch it before it lands | 14-17 |
+| 45 | **Bogling** | Verdant | Mudgrumble Bog mud pools | Wild; grumbles. Sits in the mud and won't come out unless you battle | 14-16 |
+| 46 | **Cubeshell** | Metal | Lightbox Studios, the Scrap Lot | Wild; it slowly stacks trash cubes | 30-33 |
+| 47 | **Gloomvark** | Shadow/Toon | Cliffhanger Gulch, the Moonshot Lair | Wild; tries a tiny freeze ray on you first (it misses) | 17-19 |
+| 48 | **Scaryak** | Toon/Fright | Rerun Row, the Closet Works (the door warehouse) | Bursts out of a random door; Painted Tunnel on the right door | 15-17 |
+| 49 | **Experibat** | Toon/Venom | Sunpatch Isle, the Crash Crater | Runner with four arms (it steals your Banana Peel and throws it back; use the Anvil) | 17-19 |
+| 50 | **Lampkit** | Toon/Spirit | Sunpatch Isle, Copperkettle Cove | Rub any teakettle; one in ten has a Lampkit inside | 18-20 |
+
+*Encounter notes:* Antlerret and Luckleveret are rare (5%). Tiptoenet is rare (3%) at night after TOO-S22.
+The Flickerframe Specs (gear) raise every Toon-type rate in Toonvale.

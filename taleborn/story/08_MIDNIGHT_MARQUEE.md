@@ -1577,3 +1577,133 @@ Every Marquee contact calls about **once per in-game day** (the classics' "phone
 **New flags:** `STUBS`, `MAR_STUB_1-4`, `MAR_REEL`, `EDMUND_FREE`, `HUSH_HOME`, `MAR_SHARD`, `PACTS`, `PACT_LASTLIGHT`, `PACT_BOGEYREIGN`, `QUILLION_JOINED`, `TRUE_END_DONE`, `MAR_CALLS`, `MAR_PUZZLES`, `TAPE_DAY`, `CARNI_DAY`, `EPI_ELDERS`, `EPI_SAGE`, `EPI_PROF`, `LAST_LINE`. Every other Realm file should add 1 to `PACTS` per Sovereign Pact.
 **Backstory detail other files should match:** Hush flew up toward a ringing phone when the seal flickered open for one stormy night 40 years ago, while young Edmund and Wren camped on the hill above Prologue Village. Miss Matinee still had Hush's kid-written ticket ("HUSH + EDMUND. ADMIT TWO"). Edmund speaks in crossed-out corrections until he is freed in MAR-M06, then speaks plainly. Edmund's red pen now restores scenes.
 **For `01`:** Lexa gives the Night Ferry Ticket; Sage stows away on the first Ferry ride (MAR-M01). Grandpa rides the Ferry up in MAR-M07. The true ending (MAR-M09) plays on the hill above Prologue Village.
+
+---
+
+## 14. The Expanded Marquee: new Echoes, NPCs, quests and gear
+
+This section adds the **50 new Echo families** from the Marquee expansion (`tools/expansion/marquee.py`, rows 1348 to 1521 in `ROSTER.md`) to the story. It adds six new **film sets** (islands), new NPCs, 28 side quests, 11 evolution quests, an optional 5-quest arc ("Coming Attractions") tied to Edmund's story, and a new system: wearable gear on the Lorebook's **Dress-Up Page** (see 14.7).
+
+Nothing above this section changes. Numbering continues from the quests above: side quests from **MAR-S09**, evolution quests from **MAR-E06**. The optional arc uses **MAR-X01** to **MAR-X05**.
+
+**Voice reminder:** the new sets are old movies, so the locals talk like their era. The silent backlot talks in title cards. The drive-in talks like a 1950s radio ad. The hotel staff are far too polite. The video store clerks are tired. Same rules as the rest of the Marquee: spooky-fun, nobody gets hurt, every monster is an Echo who wants to be in a good story.
+
+---
+
+### 14.1 The new film sets
+
+**The Backlot Tram.** After `MAR_ARRIVED`, a striped tram pulls up beside the Lobby's Ticket Booth. It runs on a rail of film that loops through the clouds. **Tram Conductor Lulu Spoke** runs it (see 14.4). All six new sets open with the tram, so the new Echoes can be found before, during or after the Night Masters, in any order.
+
+| Film set | What it is | How you get there | Key stuff |
+|---|---|---|---|
+| **The Silent Backlot** | A sepia, black-and-white studio lot. No sound at all, only piano music. Dialogue appears on title cards. Its stages: the **Crooked Town** (painted, tilted streets and a showman's tent), the **Staircase Stage**, the **Tomb Stage**, the **Opera Stage**, the **Lab Stage** with **Gaslight Street**, and the **Moor Stage** (a foggy heath with one bent tree) | Backlot Tram, stop 1 | Ada Flicker's projection shack (Silent Reels). Director Crank. Organist Marguerite. Dr. Fennimore. Landmarks: the Grand Staircase, the Tomb, the Opera Organ |
+| **The Starlite Drive-In** | A 1950s drive-in theater on a desert mesa of red cloud-sand. A giant screen, rows of parked cars, a neon snack bar on roller skates, the **Shiver Theater** (a little indoor cinema with buzzing seats), and the **Old Mesa Mine** beneath it | Backlot Tram, stop 2 | Buck Starling's double features. Carhop Dolly. Colonel Sandoval's tally board. Landmarks: the Big Screen, the Mesa (sandy), the Mine (cave) |
+| **Graylight Point** | A foggy fishing village on a cloud-cliff with a tall lighthouse. A cove with a sea cave (**Coffin Cove**), a reed-choked **Lantern Lagoon**, a little seaside schoolhouse with a jungle gym, and the Graylight Aquarium | Backlot Tram, stop 3, or a new Night Ferry stop | Keeper Abner Wick. Dr. Coral Vance (aquarium trades). Landmarks: the Lighthouse, the Lagoon. Fog every night |
+| **The Snowdrift Grand Hotel** | A grand mountain hotel snowed in on a frozen cloud next to the Arctic Outpost Set. Long carpeted halls, a ballroom, a hedge maze buried in snow, a typewriter in the writing room that types by itself | Backlot Tram, stop 4, or a cable car from the Arctic Outpost Set | Concierge Hearthstone. The Larkspur bellhops. Grandmother Setsu. Toymaker Nils. Always snowing. Landmarks: the Hedge Maze, the Writing Room |
+| **Vault Video** | A huge, dark, 1980s video superstore that never closes. Eight genre aisles, a kids' corner with picture books, a back room sealed with red tape, a security monitor wall | Backlot Tram, stop 5, or a rope bridge from Static Video | Manager Desmond Blockley (the genre reels). Juno Kessler. Mrs. Beatrix Fold. Landmark: the Monitor Wall |
+| **Camp Lost Pines** | A second, much deeper woods set: a backwoods fishing camp with two cabins, a ranger tower, tents, and the **Stickwood** (pines hung with little twig figures) | Backlot Tram, stop 6, or a trail from Camp Blackwater | The Mossgrove brothers. Documentarian Reggie Lens. Landmarks: the Ranger Tower, the Stickwood (forest) |
+
+**New spots on old islands:**
+| Spot | Island | What it is |
+|---|---|---|
+| **Hilltop Graveyard** | Hilltop Haunted House | A misty graveyard and a small marble mortuary behind the mansion. Counts as a graveyard and a dark place |
+| **The Cold Room** | Hilltop Haunted House | A bedroom where your breath steams. Counts as a cold place |
+| **The Portrait Gallery** | Hilltop Haunted House | A long hall of paintings. One painting has a cat in it that moves |
+| **Dreamlane High** | Dreamlane Suburbs | The school at the end of the street. A gym decorated for a prom that never ends |
+| **Dreamlane Elementary** | Dreamlane Suburbs | A schoolyard where the children all move at the same time |
+| **House 9** | Ring Road Cul-de-sac | The house with the creaky stairs and the sulky cat. Every door upstairs is a little bit open |
+| **The Tomato Patch** | The Old Farmhouse | Grandma Mabel's vegetable patch. The tomatoes roll |
+| **the Wax Hall of Stars** | Deadmart Mall | A wax museum attraction on the second floor |
+| **Curio Corner and Vine & Sons Florist** | Deadmart Mall | A dusty curio shop and a flower shop with a very big plant in the window |
+| **The Funhouse Beehive** | Carnival of Grins | A mirror booth behind the mirror maze, buzzing softly |
+
+### 14.2 New place and time rules
+
+These words appear in many Ascension methods. The game checks them like this:
+
+| Word in the method | What counts in the Marquee |
+|---|---|
+| **Dark place** | Any Marquee island at night with your Lantern **off**; and always: the Tomb Stage, the Old Mesa Mine, Coffin Cove, House 13, the Hilltop Graveyard, the Old Well, the Splicing Room. Outside the Marquee: caves and Hollowmere at night |
+| **Sandy place** | The Starlite Drive-In mesa, Thunderhead Bay's beach. Outside: any desert or beach map |
+| **Cave** | The Old Mesa Mine, Coffin Cove. Outside: any cave map |
+| **Cold place** | The Arctic Outpost Set, the Snowdrift Grand Hotel, the Hilltop Cold Room. Outside: any snow map |
+| **In snow** | The Arctic Outpost Set, the Snowdrift Grand Hotel (always snowing) |
+| **Forest** | Camp Blackwater's woods, Camp Lost Pines, the Stickwood |
+| **Graveyard** | The Hilltop Graveyard |
+| **Fog or rain** | Graylight Point at night (always foggy), Thunderhead Bay in a storm, any rain |
+| **Clear sky** | The Starlite Drive-In at night when the forecast says clear (most nights; Miss Matinee shows it) |
+| **In a house** | Any of the 12 Marquee houses below |
+| **Blood moon** | The full-moon night of each moon cycle, **seen from any Marquee island**. The red moon swells and the Lobby sign glows red. (Elsewhere it is just a full moon.) Miss Matinee's calendar marks it |
+| **Daytime, not bright sunlight** | Any Marquee daytime (the "matinee" light is soft gold, never bright), or any indoor map by day, or a cloudy day elsewhere |
+| **3 AM** | 3:00 to 3:59 on the in-game clock |
+| **Your birthday** | The date you tell Miss Matinee in MAR-E06 (default: the day you started your save) |
+
+**The 12 Marquee houses** (for Croakchild and Stairsulk, see MAR-E13): Wendell's house and the Big House (Dreamlane), Dollhouse Manor, House 9 and House 13 (Ring Road; House 13 only after `HUSH_HOME`), the Hilltop Haunted House, the Old Farmhouse, Grandma Setsu's cottage (Snowdrift Grand Hotel grounds), the Lighthouse keeper's cottage (Graylight Point), the Mossgrove cabin (Camp Lost Pines), the Crooked Town showman's house (Silent Backlot), and Sir Lionel's little wax cottage display in the Wax Hall of Stars (Deadmart; you shrink to go in, it counts).
+
+**New counters** shown on each Echo's summary page (like the Sequel Counter): battles won, battles won without moving first, battles won without sound moves, Fear hits taken while it is on the field, treats eaten, 1-HP comebacks, faint-and-revive loops today, nights with the Lantern out in Lost Pines, steps in the party, and moves used this battle.
+
+**Sound moves** (for Hushear): Shriek, Howl, Organ Dirge, Name Call, Mirror Call, Showstopper, Roar of the Crowd, Buzz Saw Hum, Ring Ring, Lullaby, and any move with a music-note icon.
+**Fear moves** (for Tinglepede): any move that can cause Fear (all Dread and Fright moves with the Fear tag, plus Jump Scare and Boo!). A move counts when it **hits Tinglepede's side of the field**, even if it targets a partner.
+
+---
+
+### 14.3 Where to find the 50 new families
+
+"First stage" is the Seedling. Some later stages also appear wild at higher levels (noted). Levels follow the Marquee's post-game range (wild Lv 55 to 75).
+
+| # | Family (first stage) | Type | Where it first appears | How | Lv |
+|---|---|---|---|---|---|
+| 1 | **Gauntmole** | Fright/Shadow | Silent Backlot, Staircase Stage | Night only. Its shadow shows on the wall before it does | 55-60 |
+| 2 | **Squidcount** | Fright/Tide | Graylight Point, Coffin Cove (sea cave) | Rises from a shell-coffin at night. Capelagic appears Lv 62+ | 55-62 |
+| 3 | **Wrapkit** | Fright/Stone | Silent Backlot, Tomb Stage | Always (dark place). Chases you, very slowly | 56-60 |
+| 4 | **Glassprig** | Fright/Mind | Silent Backlot, Lab Stage | Invisible: only its floating goggles show. Easy to see with the 3D Glasses | 56-61 |
+| 5 | **Moonpup** | Fright | Silent Backlot, Moor Stage | Night. More often on a full moon | 55-60 |
+| 6 | **Gillotl** | Fright/Tide | Graylight Point, Lantern Lagoon | Surf the lagoon. Shy: it swims away if you run | 56-62 |
+| 7 | **Maskwhit** | Fright/Mind | Silent Backlot, under the Opera Stage | Gift from Organist Marguerite (MAR-S15), then wild in the cellars | 58 (gift), 58-62 |
+| 8 | **Tonicub** | Mind | Silent Backlot, Gaslight Street | Daytime only. Also gift in MAR-S13 | 55-60 |
+| 9 | **Napsloth** | Fright/Mind | Silent Backlot, the showman's tent in the Crooked Town | First one is in the cabinet (MAR-S09); then wild in the Crooked Town at night | 55-60 |
+| 10 | **Mudwarden** | Stone/Fright | Silent Backlot, Crooked Town riverbank | One-time encounter: write the glowing word (MAR-S11). Respawns after the credits of MAR-X05 | 65 |
+| 11 | **Antomic** | Venom/Volt | Starlite Drive-In, the Mesa | Sandy place. Swarms of 3 in the tall cloud-grass | 55-60 |
+| 12 | **Gloopling** | Venom | Starlite Drive-In, under parked cars | Night. Grows into Oozeplop near the snack bar (wild Lv 62+) | 55-62 |
+| 13 | **Buzzlet** | Fright/Volt | Starlite Drive-In, the projection booth roof | Buzzes around the projector light at night | 56-60 |
+| 14 | **Pearlmouse** | Brawl | Starlite Drive-In, the Mesa | Clear nights only, near the crater | 55-60 |
+| 15 | **Podling** | Verdant/Mind | Dreamlane Suburbs, front gardens | Daytime. It sits in flowerbeds pretending to be a cabbage | 55-60 |
+| 16 | **Webbadune** | Venom/Stone | Starlite Drive-In, the Mesa | Sandy place. Chases you | 56-61 |
+| 17 | **Tinglepede** | Fright/Volt | Starlite Drive-In, the Shiver Theater seats | Sit in a seat that buzzes | 56-60 |
+| 18 | **Peeperier** | Spirit/Mind | Hilltop Haunted House, every room | Only visible with Ghost Glasses or the 3D Glasses on | 56-62 |
+| 19 | **Waxolotl** | Blaze/Fright | Deadmart Mall, the Wax Hall of Stars | Pretends to be a wax figure. It blinks | 56-60 |
+| 20 | **Pantherin** | Shadow | Silent Backlot, Gaslight Street | Night. Only its shadow walks beside you at first | 55-60 |
+| 21 | **Perchcrow** | Gale/Fright | Graylight Point, the schoolhouse jungle gym | Daytime. More gather every time you pass | 55-60 |
+| 22 | **Lambsight** | Mind/Fright | Dreamlane Elementary schoolyard | Always in groups of 3 that move together | 56-61 |
+| 23 | **Cygnelle** | Mind | Dreamlane High gym | Night. Also gift in MAR-S25 | 55-60 |
+| 24 | **Twinhog** | Frost/Fright | Snowdrift Grand Hotel halls | Always in pairs (double battle) | 55-60 |
+| 25 | **Fogcrab** | Tide/Spirit | Graylight Point beach and docks | Fog (every night) | 55-61 |
+| 26 | **Chromadil** | Metal/Fright | Hilltop Graveyard, the mortuary halls | Rolls down halls at you. Hide in an alcove or battle | 56-61 |
+| 27 | **Fenderbug** | Metal/Fright | Starlite Drive-In, back row of cars | Its headlights switch on when you walk past | 56-60 |
+| 28 | **Minemole** | Stone/Fright | Starlite Drive-In, Old Mesa Mine | Cave. Its headlamp bobs in the dark | 55-60 |
+| 29 | **Mirrorbee** | Fright/Mind | Carnival of Grins, the Funhouse Beehive | Say "buzz" to a mirror 5 times (a prompt). Or wild there at night | 56-60 |
+| 30 | **Glidget** | Toon | Deadmart Mall, Curio Corner | Gift only (MAR-S29). Breeding gives more | 55 |
+| 31 | **Burrowl** | Stone/Fright | Starlite Drive-In, the Mesa | Sandy place. Hunts by sound: running makes it come; walking doesn't | 55-60 |
+| 32 | **Mallowpup** | Toon/Fright | Carnival of Grins, the parade route | Daytime. Bounces along behind the parade float | 55-60 |
+| 33 | **Afterbug** | Spirit/Toon | Hilltop Haunted House, the attic model town | Appears if you say its name 3 times at the attic model (a prompt) | 56-60 |
+| 34 | **Snapsprout** | Verdant/Toon | Deadmart Mall, Vine & Sons Florist | Sings at you from a pot. Also wild in the Arctic greenhouse | 55-60 |
+| 35 | **Tomatumble** | Verdant/Toon | The Old Farmhouse, Tomato Patch | Daytime. Rolls in groups of 3 | 55-59 |
+| 36 | **Croakchild** | Spirit/Fright | Ring Road, House 9 | Night. On the stairs, under the covers, in the closet | 56-61 |
+| 37 | **Screenmoth** | Pixel/Spirit | Vault Video, the monitor wall | Night. It flutters out of a screen | 55-60 |
+| 38 | **Snowvixen** | Frost/Spirit | Snowdrift Grand Hotel grounds | Snow at night. It vanishes if you stare (walk away, then turn back) | 56-61 |
+| 39 | **Portrapuss** | Toon/Spirit | Hilltop Haunted House, Portrait Gallery | One-time encounter after MAR-S26. Respawns weekly | 64 |
+| 40 | **Twigfawn** | Verdant/Fright | Camp Lost Pines, the Stickwood | Forest at night | 55-60 |
+| 41 | **Nightlens** | Pixel/Spirit | Ring Road Cul-de-sac, porches | Night. Mounted on porch rails, blinking | 55-60 |
+| 42 | **Seelemur** | Mind | Hilltop Haunted House, the Cold Room | Always. Sits staring at an empty chair | 55-60 |
+| 43 | **Trailsnail** | Shadow/Fright | Camp Lost Pines trail; also any rope bridge at night | It walks toward you. Always. Slowly | 55-60 |
+| 44 | **Hushear** | Stone/Fright | The Old Farmhouse, the far cornfield | Only appears if you **walk** (no running). Night | 56-61 |
+| 45 | **Loopossum** | Fright | Dreamlane Suburbs, the birthday house | Night. Also gift in MAR-S27 | 55-60 |
+| 46 | **Woodchum** | Verdant/Brawl | Camp Lost Pines, near the cabins | Daytime. Friendly: it walks up to you | 55-60 |
+| 47 | **Stubbit** | Fright | Vault Video, every aisle; the Lobby's carpet | Always. Hides in popcorn buckets | 55-60 |
+| 48 | **Popagloom** | Fright/Shadow | Vault Video, the kids' corner | Night, inside a book on the floor | 56-60 |
+| 49 | **Saucermanta** | Gale/Fright | Starlite Drive-In sky, the one cloud that never moves | One-time encounter (MAR-S20). Respawns after MAR-X05 | 66 |
+| 50 | **Belljingle** | Frost/Dread | Snowdrift Grand Hotel grounds | Snow. More common in December | 55-60 |
+
+**Higher stages in the wild** (Lv 63 to 72): Staircreep (Staircase Stage, midnight), Capelagic (Coffin Cove), Tombpaw (Tomb Stage), Howlhide (Moor Stage, full moon), Formigant and Mesaweb (the Mesa), Oozeplop (snack bar), Flockrow (Graylight Point), Quakeworm (the Mesa), Feedleaf (florist back room), Pursuell (rope bridges), Hedgemaze (hotel hedge maze), Blizzarine (hotel grounds), Stickstag (Stickwood). Final stages and split stages are never wild.
+
+**Catching rules:** the Final Girl rule (MAR-M02) applies to every new Echo with Fright in its type. Echoes without Fright (Tonicub, Pantherin, Podling, Pearlmouse, Glidget, Seelemur and others) can be Inked normally. Reel Ink works on all of them.

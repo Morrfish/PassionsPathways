@@ -1412,3 +1412,108 @@ It grew from the stories of trainees who never give up, ninjas in moonlit forest
 - **Kage after the plot:** reformed in SAK-M06; helper teacher at Kagemori. In the Cutting Room (`01`, PRO-M09) a Redacted Copy fights in Kage's room and the real Kage arrives to help.
 - **Kipkip** is not wild; the gift Kipkip in SAK-S07 is the only non-starter source.
 - **Lexa's cameo** hints at the red light above the clouds (Seventh Realm myth).
+
+---
+
+## 13. The Expanded Sakuraden: new Echoes, NPCs, quests and gear
+
+*Added 2026-11-28 with the 50 new Sakuraden families (`tools/expansion/sakuraden.py`, `ROSTER.md` after the Realm's first lines).* Everything above this section stays as it is. This section adds:
+
+- **13.1** New sub-areas, and the new wild Echo table for all 50 families
+- **13.2** New NPCs (tutors, shopkeepers, quest givers, trainers)
+- **13.3** New side quests **SAK-S09 to SAK-S31**, including the optional 5-part **expansion arc**, "The Hiatus Files" (S09 to S13)
+- **13.4** New evolution quests **SAK-E06 to SAK-E18**
+- **13.5** **The Dress-Up Page**: wearable gear (a new system)
+- **13.6** Item table, gear table and evolution checklist for the new families
+- **13.7** Notes for other files and the engine
+
+**Level rule:** same as Section 0. Trainer and Redactor teams below are written **Early / Mid / Late** (`SEALS` 0-5 / 6-11 / 12-24). A slash list like "Kabebit Lv 12 / Kabeguard 30 / Kyojinx 46" means: that slot is Kabebit Lv 12 in Early, Kabeguard Lv 30 in Mid, Kyojinx Lv 46 in Late.
+
+**New flags at a glance:** `SAK_HIATUS_MET`, `SAK_LEDGER_SEALED` or `SAK_LEDGER_TORN`, `SAK_WALL_PROTECT` or `SAK_WALL_FREEDOM`, `SAK_ARCHIVE_DONE`, `SAK_HIATUS_DONE`, `SAK_SHELTERED_ONI` or `SAK_ONI_DRIVEN`, `SAK_WISH_CONTRACT`, `SAK_WISH_BRIGHT` or `SAK_WISH_CLOUDED`, `SAK_CARDS_5`, `SAK_CARDS_7`, `SAK_HERO_LICENSE`, `SAK_COOKOFF_WON`, `SAK_DIARY`, `SAK_IDOL_CLUB_SAVED`, `SAK_NATION_FOUNDED`, and the `ALIGN` changes listed in 13.7.
+
+---
+
+### 13.1 New sub-areas and where to find the new Echoes
+
+#### The new sub-areas
+| Place | Kind | Opens | What's there |
+|---|---|---|---|
+| **Hidamari Hill** | Meadow above Petalfall | From the start (a path behind Grandma Fumiko's house) | A sunny hilltop with a fishing pond, a picnic tree and an **old stone bus shelter** at the top. It rains here more than anywhere else (see the Noticeboard). Grandpa Tsuri fishes here |
+| **Petalfall Rice Paddies** | Fields | From the start | Petalfall's south fields, where Blossom Road begins. Granny Ine's paddies. Frogs, scarecrows, very muddy boots |
+| **Kabegaki Ward** | Old walled quarter, east of Kizuna City | After `SAK_CITY_SAVED` (monorail stop "Kabegaki Gate") | Three rings of old stone walls around a tiny market town. The **Ward Watch** guards it. A green moat, a gate tower, Alchemist Tenbin's workshop |
+| **Kizuna Broadcast Tower** | Landmark in Kizuna City | After `SAK_SHARD` (expansion arc) | The city's tall TV tower. The Station Chief's office, the roof antenna and, under it all, **the Rerun Archive** (a dungeon of old episode reels) |
+| **Café Kumo** | Shop in Kizuna City's back alleys | After `SAK_CITY_SAVED`, open 20:00 to 04:00 | A tiny night café. Coffee smell, quiet music, one shy owner |
+| **Tsukiyu Spirit Baths** | Landmark in Yuugure Shrine Town | After `SAK_SEAL_3`, open only at night | A steaming wooden bathhouse for spirits. Paper lanterns, floating lily pads, very polite ghosts |
+| **Yukimi Highlands** | Snowy plateau | Side path in the Moonless Tunnel (needs **Light**, `SAK_SEAL_3`) | A white plateau on the lower slopes of Final Arc Peak. A frozen pond, a campground, rocks full of hermit crabs. **It snows here every night**, and all day during Snow Weeks (Noticeboard) |
+
+*(Map note: Kabegaki Ward, the Broadcast Tower and Café Kumo are reached with no travel move. Yukimi Highlands needs only Light. Every new area follows the bible rule: Sakuraden routes need only Sakuraden's own Seal moves.)*
+
+#### Level bands for the new wild Echoes
+Wild levels still follow Section 0. New Echoes use one of three bands inside each tier:
+
+| Band | Early | Mid | Late |
+|---|---|---|---|
+| **A** (common, early places) | Lv 5 to 10 | Lv 24 to 28 | Lv 40 to 44 |
+| **B** (mid places) | Lv 10 to 15 | Lv 28 to 32 | Lv 44 to 48 |
+| **C** (rare or far places) | Lv 14 to 18 | Lv 32 to 36 | Lv 48 to 52 |
+
+A red headband in the "How" column means **Rival's Respect**: Ink is greyed out; win a fair 1-on-1 duel and it joins you (see SAK-M02).
+
+#### Where each new family first appears
+| # | First stage | Where | How | Band / level |
+|---|---|---|---|---|
+| 1 | **Kabebit** | Kabegaki Ward, on top of the walls | Wild, red headband | B. Also a gift (Lv 15) from Wardkeeper Toride in SAK-S11 if you have none |
+| 2 | **Kizutachi** | Kagemori Forest, daytime, near the training logs | Wild (rare) | A |
+| 3 | **Tsugibun** | Kizuna City outskirts, by the basketball court | Wild | A |
+| 4 | **Mugenko** | Yukimi Highlands, on the cliff edge | Wild (rare), red headband | C |
+| 5 | **Tsurikko** | Hidamari Hill pond | Fishing | A |
+| 6 | **Rengolin** | Neon Hangar scrap yard | Wild | B |
+| 7 | **Kakkingo** | Shiokaze Harbor beach | Wild (it strikes a pose before battle) | B |
+| 8 | **Ippanmo** | Top of the Hinode Castle wall | Special encounter, **SAK-S29** | Lv 20 / 38 / 54 |
+| 9 | **Shizupuff** | Shiokaze Bay | Fishing (Surf out past the pier) | B |
+| 10 | **Yankatoo** | Yuugure fields near the Spirit Gate, night | Wild | B |
+| 11 | **Kibamaru** | Kagemori Forest, night | Wild | A |
+| 12 | **Kuwabot** | Neon Hangar back bays | Wild | B |
+| 13 | **Syncotl** | Neon Hangar coolant pool | Fishing | B |
+| 14 | **Dougukoa** | Inventor Pipi's garage, Kizuna City | Gift (Lv 15), **SAK-S19** | Lv 15 |
+| 15 | **Tsubajet** | Blossom Road, in the sky over the paddies | Wild (flying shadows) | A |
+| 16 | **Spinoose** | Yuugure Shrine Town streets | Wild, red headband | B |
+| 17 | **Mahoram** | The Wishing Well, Petalfall, at night | Special encounter, **SAK-E07** | Lv 12 / 28 / 44 |
+| 18 | **Futapen** | Yukimi Highlands frozen pond | Wild, always in pairs (a wild Double Battle; Ink one, the other waddles off) | B |
+| 19 | **Fudalet** | Card-keeper Kotone, Petalfall | Gift (Lv 10), **SAK-S14** | Lv 10 |
+| 20 | **Tobikko** | Blossom Road, sandy riverbank | Wild | A |
+| 21 | **Dankuroo** | Kizuna City outskirts basketball court | Wild, red headband | A |
+| 22 | **Ringobat** | Petalfall apple orchard, night | Wild | A |
+| 23 | **Koorine** | Yukimi Highlands frozen pond | Wild | B |
+| 24 | **Togeko** | Ichiban Steps | Wild | B |
+| 25 | **Kekihamu** | Starfall Academy courtyard, after school (15:00 to 18:00) | Wild | A |
+| 26 | **Campmot** | Yukimi Highlands campground | Wild | B |
+| 27 | **Kokorisu** | Kizuna City park | Wild | A |
+| 28 | **Yuujinuki** | Yuugure shrine grounds, dusk | Wild (the statues wake at dusk) | B |
+| 29 | **Nitoret** | Kizuna arcade (it jumps out of a game cabinet) | Wild | B |
+| 30 | **Kaerimu** | Moonless Tunnel | Wild | B |
+| 31 | **Purumu** | Petalfall Rice Paddies, puddles after rain | Wild | A |
+| 32 | **Bakuzura** | Blossom Road tall grass (small pops of smoke) | Wild | A |
+| 33 | **Tatekame** | Kabegaki Ward moat | Wild (Surf not needed; it walks the banks) | B |
+| 34 | **Kiseikani** | Shiokaze Harbor tide pools, night | Wild | B |
+| 35 | **Mukaru** | Kizuna City back alleys, night | Wild | B |
+| 36 | **Tenotora** | Starfall Academy hallways | Wild, red headband | A |
+| 37 | **Hagureko** | Petalfall Village, outside the Twelve Stones shrine | Wild | A |
+| 38 | **Tabijika** | Hidamari Hill meadow | Wild (rare, 5%) | A |
+| 39 | **Hochoret** | Kizuna City, Ramen Yatai row (it steals scraps) | Wild | A |
+| 40 | **Nabezumi** | Moonless Tunnel | Wild | B |
+| 41 | **Mejiru** | Starfall Academy rooftop garden | Wild | A |
+| 42 | **Hoshizara** | Shiokaze Bay, night | Wild (Surf) | B |
+| 43 | **Sakasagi** | Yuugure river bank | Wild, red headband | B |
+| 44 | **Ikusapuff** | Shiokaze Harbor sea cliffs (Gull Rock) | Wild | B |
+| 45 | **Tabirou** | Shiokaze Harbor docks, night | Wild | B |
+| 46 | **Kujirakko** | Shiokaze Bay, deep water east of the pier | Wild (Surf) | B |
+| 47 | **Moriwom** | Hidamari Hill, by the old bus shelter, **rain only** | Wild | A |
+| 48 | **Omotekura** | Tsukiyu Spirit Baths | Special encounter, **SAK-S28** | Lv 22 / 38 / 52 |
+| 49 | **Yadoshiro** | Yukimi Highlands rocks | Wild | B |
+| 50 | **Hokihari** | Shiokaze Harbor rooftops and the post office | Wild | B |
+
+*(Wild battles in the new areas also show later stages at Mid and Late tier, at a lower rate: e.g. Kabeguard on the Kabegaki walls, Nagaretachi in Kagemori, Gogomingo on the beach.)*
+
+---
+

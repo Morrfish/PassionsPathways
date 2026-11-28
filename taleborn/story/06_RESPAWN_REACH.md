@@ -1213,3 +1213,236 @@ Lines marked *(after X)* replace the normal line once that flag is set.
 | Mazemaw → Pelletron | Level 30 at night | Hint from Night Owl Noah (RES-E07 hints, RES-N) |
 | Lineclear → Combotron | Trade | Hint from Trader Trixie; hub trade NPC at the Rift Gate (`01`) |
 | Respawnix / Nullcrash | Pact (Sovereign Trial) | RES-T1 (Extra Life Crest), RES-T2 (Error Crest) |
+
+---
+
+## The Expanded Respawn Reach: new Echoes, NPCs, quests and gear
+
+This section adds the **50 new Echo families** from `tools/expansion/respawn.py` (ROSTER numbers 994 to 1167) to Respawn Reach. Nothing above this line changes. Everything here uses the same rules as the rest of the file: the Early / Mid / Late level scaling, the High Score catching twist, and the flag style.
+
+It also adds two new systems that the engine has to support:
+1. **The Stat Tracker.** It counts crates, streaks, releases, choices and the other feats some new Echoes need (see "Counters and the Stat Tracker").
+2. **Wearable gear.** The player can dress their character, and each piece gives a small power-up (see "Wearable gear").
+
+**Quest IDs used here:** side quests RES-S09 to RES-S28, the expansion arc "Patch Notes" RES-S29 to RES-S33, and evolution quests RES-E08 to RES-E30. New NPC lines are under **RES-N2**.
+
+**Kind and harsh choices.** Some choices in this section are tagged *(KIND +1)* or *(HARSH +1)*. They add to the `RES_KIND` and `RES_HARSH` counters, which the Commandfal line uses (RES-E27). Untagged choices don't count. There are 16 tagged choices in these quests, plus one fresh choice a day on the Orbit Deck's Bridge Sim, so both totals of 10 can always be reached.
+
+---
+
+### X1. New areas
+
+All of these hook into the existing map. They only need travel moves that Respawn Reach's own Seals teach (Cut, Climb, Glide, Light), so every one of them can be finished in any Realm order.
+
+| New area | Where it joins the map | Opens with | What it is |
+|---|---|---|---|
+| **Sunny Suburb** | West edge of Spawn Point | Always open | A neat little cul-de-sac of square houses, square lawns and one very loud sprinkler. House-fixing quests |
+| **Crossing Lane** | The south strip of Level 1-1 Plains | `RES_TWIST` | A busy pixel highway beside a river of drifting logs. Ducklings try to cross it all day |
+| **Harvest Hollow** | Valley west of Sporewood | `RES_TWIST` | A cozy farming valley: a crumbly Community Hall, berry rows, a fishing pond, a goose problem and the **Tower Cliffs** |
+| **Moa Ranch** | Turbo Loop outfield | `RES_M03` | Paddocks of fluffy riding birds and a dirt derby track |
+| **Neon Skyway** | A glowing hover track above Turbo Loop | `RES_SEAL_1` | A floating time-trial track of pink and blue light strips |
+| **Girder Yard** | North side of Blockton | `RES_SEAL_1` | A construction site of tilted red girders, ladders and rolling barrels |
+| **Crate Canyon** | The floor of Blockton's cube canyon | `RES_SEAL_1` | A canyon stacked with wooden crates. Breaking them is encouraged |
+| **The Bonus Basement** | Under the Joystick Palace, Coin-Op City | `RES_M05` | A dusty basement of the oldest cabinets in the Reach. Black screens, glowing vector lines, cube pyramids |
+| **The Beat Floor** | Joystick Palace, 2nd floor | `RES_M05` | A dance and rhythm floor with light-up arrow pads, a rap stage and the Dance cabinet |
+| **The Science Arcade** | Coin-Op City, east block | `RES_M05` | Nineteen white test rooms full of glowing rings, springy floors and a talking ceiling |
+| **The Combo Tower** | Coin-Op City, north plaza | `RES_M05` | A ten-floor fighting tower with a boxing ring in the lobby |
+| **Party Pizzeria** | Coin-Op City, a shut-down party restaurant on Cable Street | `RES_M05` | Closed at night. The animatronic band still "practices." Night-shift quests |
+| **The Drowned Arcade** | Coin-Op City Pier, by glass elevator | `RES_M05` | An undersea arcade city under a glass dome, leaky pipes and warm porthole lights |
+| **The Raid Hall** | Checkpoint Keep, the great hall behind the Den | `RES_SEAL_3` | A guild hall with a raid board, a Class Hall, and the snowy **Frostfang Ridge** out back |
+| **Static Manor and Greyfog Lane** | Moat Road, east of Checkpoint Keep | `RES_SEAL_3` | A spooky-mansion level: creaky halls, a locked lab, and a foggy ghost town with a siren tower. Spooky-fun, never gory |
+| **Summit Stairs** | Mountain path north of Checkpoint Keep, up to the foot of Continue Spire | `RES_SEAL_3` (Climb, Glide) | A tall pixel mountain with a Mirror Temple near the top and the ashy **Cinder Steps** with an old bonfire |
+| **The Orbit Deck** | Launch pad at the top of the Turbo Loop ramp (Glide into the pad) | `RES_SEAL_3` | A docked starship: bridge, crew deck, cargo bay, armory and a little lab |
+| **The Underdeep** | A crack in the floor of the Lag Temple's first floor | `RES_SEAL_4` (Light) | A ruined underground bug kingdom of dark water, lanterns and silent statues |
+| **The Loop Below** | A trapdoor in the Glitch Fields, past the upside-down tree | `RES_M06` | A roguelike dungeon. The rooms reshuffle every time you go in. Boons, fire and a friendly three-headed pup at the end |
+
+**Level rule for new areas:** same as the rest of the Realm. Wild Echoes scale with `SEALS`. Spawn Point side areas sit at the low end of each tier, and the Underdeep and Loop Below sit at the top.
+
+---
+
+### X2. Where to find the 50 new families
+
+Levels are the first stage's wild level range for **Early / Mid / Late**. "High Score" means the Echo uses the Realm's catching twist (all Pixel-type Echoes do; some others choose to). "Gift" Echoes can also be bred from a caught one later.
+
+| # | Family (first stage) | Type | Where | How it appears | Lv (Early / Mid / Late) |
+|---|---|---|---|---|---|
+| 1 | **Barrelump** | Brawl | Girder Yard | Rolls down the girders in a barrel. Walk into the barrel to battle | 10-16 / 25-29 / 40-44 |
+| 2 | **Invadink** | Pixel | The Bonus Basement, Formation cabinet room | Steps out of the screen in rows. More at night. High Score (Dodge) | 8-14 / 24-28 / 40-44 |
+| 3 | **Hopduck** | Tide | Crossing Lane | Tall grass by the river and on drifting logs | 4-10 / 24-27 / 40-43 |
+| 4 | **Beamzing** | Gale | The Bonus Basement; Orbit Deck viewing window | Swoops in arcs over the dark floor | 12-18 / 26-30 / 42-46 |
+| 5 | **Snoutle** | Pixel | The Bonus Basement, cube pyramid room | Hops on the cubes. Each hop flips a cube's color. High Score (Stack) | 10-16 / 25-29 / 41-45 |
+| 6 | **Vectink** | Pixel | The Bonus Basement, Vector Room (dark: Light helps) | Drifts among glowing outline rocks. High Score (Dodge) | 12-18 / 26-30 / 42-46 |
+| 7 | **Paddlay** | Pixel | The Bonus Basement, back corner table | Rare. Only appears while a paddle cabinet is being played. High Score (Rhythm) | 15-20 / 28-32 / 44-48 |
+| 8 | **Copikid** | Metal | Gift from Dr. Rivet (RES-E16); rare wild in the Deep Mine's workshop floor | Gift Lv 10; wild only after RES-E16 | Gift 10 / wild 26-30 / 42-46 |
+| 9 | **Puffgulp** | Gale | Sporewood bounce-cap tops; Cloud Level above Checkpoint Keep | Floats down when you stand still | 8-14 / 24-28 / 40-44 |
+| 10 | **Cratequoll** | Brawl | Crate Canyon | Bursts out of every 20th crate you break | 10-16 / 25-29 / 40-44 |
+| 11 | **Summitpika** | Gale | Summit Stairs, lower ledges | Peeks out of cliff cracks in snowfall | 16-22 / 28-32 / 42-46 |
+| 12 | **Thimblet** | Toon | Coin-Op City, Sepia Alley (an old black-and-white street) | Runs past in grainy film. Chooses High Score (Rhythm) | 12-18 / 26-30 / 42-46 |
+| 13 | **Paleskate** | Spirit | The Underdeep, dark water pools | Skates on the water. Needs Light to see | 20-26 / 30-34 / 45-49 |
+| 14 | **Shellshot** | Metal | The Underdeep, crystal caverns | Rolls out of crystal clusters as a ball | 20-26 / 30-34 / 45-49 |
+| 15 | **Whipgoose** | Brawl | Checkpoint Keep, the Candle Stair tower | Pops out when you crack a candle stand. Night only | 14-20 / 27-31 / 42-46 |
+| 16 | **Inkfox** | Divine | Harvest Hollow, the Shrine Meadow | Daytime only. Rare. Leaves inky paw prints to follow | 14-20 / 27-31 / 42-46 |
+| 17 | **Dropple** | Tide | Level 1-1 Plains; Harvest Hollow berry rows | Common. Bounces in the grass | 4-10 / 24-27 / 40-43 |
+| 18 | **Moachick** | Gale | Moa Ranch paddocks | Wanders the paddock. Rosa gives one free (RES-E13) | 8-14 / 24-28 / 40-44 |
+| 19 | **Newtknight** | Tide | Checkpoint Keep moat; Lag Temple's moat stairs | Fishing spots and moat grass | 18-24 / 28-32 / 42-46 |
+| 20 | **Sparelamb** | Spirit | Sporewood Hollow (the purple flower caves in Sporewood) | Appears inside a little black box of light in the grass | 10-16 / 25-29 / 41-45 |
+| 21 | **Psypossum** | Mind | Sunny Suburb back yards | At dusk, under porch lights | 8-14 / 24-28 / 40-44 |
+| 22 | **Commandfal** | Gale | The Orbit Deck, crew deck | Salutes from the bunks | 16-22 / 28-32 / 42-46 |
+| 23 | **Jabrimp** | Ki | The Combo Tower, floors 1-5 | Practices on the training mats | 12-18 / 26-30 / 42-46 |
+| 24 | **Stingnin** | Venom | The Combo Tower, floors 6-10; the Glitch Fields | Drops from the rafters | 20-26 / 30-34 / 44-48 |
+| 25 | **Jabrat** | Brawl | The Combo Tower lobby ring | Hops around the ring ropes | 10-16 / 25-29 / 40-44 |
+| 26 | **Plateram** | Metal | The Orbit Deck, armory and hangar | Charges out of supply lockers | 16-22 / 28-32 / 42-46 |
+| 27 | **Riptoat** | Brawl | Deep Mine, the Lava Floor (new 4th floor, needs Light) | Scowls in the smoke by the decorative lava | 22-26 / 30-34 / 45-49 |
+| 28 | **Portamouse** | Mind | The Science Arcade, test rooms 1-6 | Pops through a ring of light behind you | 16-22 / 28-32 / 42-46 |
+| 29 | **Blobslug** | Tide | The Bonus Basement puzzle room; the Drowned Arcade | Bounces in groups of the same color | 10-16 / 25-29 / 40-44 |
+| 30 | **Slingpuff** | Gale | Harvest Hollow, the Tower Cliffs | Sits in the slingshots on the cliff edge. Grumpy | 8-14 / 24-28 / 40-44 |
+| 31 | **Flapfin** | Gale | Level 1-1 Plains, the Pipe Garden | Rare. Flaps between pipe tops. Flees after 1 turn unless asleep | 10-20 / 26-32 / 42-48 |
+| 32 | **Hoverbel** | Volt | The Neon Skyway | Zooms along the light strips | 14-20 / 27-31 / 42-46 |
+| 33 | **Stalkhorn** | Venom | Static Manor halls | Follows you slowly from room to room. Turn and face it to battle | 22-26 / 30-34 / 44-48 |
+| 34 | **Fogmantis** | Fright | Greyfog Lane | Only in the fog (Greyfog Lane is always foggy) | 22-26 / 30-34 / 44-48 |
+| 35 | **Animabadger** | Metal | Party Pizzeria | Night only. Shows up on the security camera first | 14-20 / 27-31 / 42-46 |
+| 36 | **Ashboar** | Stone | Summit Stairs, the Cinder Steps | Sits by cold bonfires | 18-24 / 28-32 / 42-46 |
+| 37 | **Honkgoose** | Toon | Harvest Hollow | Steals something and runs. Catch it in the chase (RES-S17), then battle | 12-26 / 28-34 / 44-50 |
+| 38 | **Bundlet** | Verdant | Harvest Hollow, around the Community Hall | Shy. Only appears if you stand still for 5 seconds | 10-16 / 25-29 / 40-44 |
+| 39 | **Moodkat** | Mind | Sunny Suburb front lawns | Chatters in gibberish by the mailboxes | 8-14 / 24-28 / 40-44 |
+| 40 | **Loanster** | Toon | Harvest Hollow market; Spawn Point Ink Shop doorstep | Daytime. Waves a ledger at you | 10-16 / 25-29 / 40-44 |
+| 41 | **Rollbeet** | Stone | Level 1-1 Plains; Harvest Hollow lanes | Rolls a little ball of junk across the path | 6-12 / 24-27 / 40-43 |
+| 42 | **Steplet** | Pixel | The Beat Floor | Dances on the arrow pads. High Score (Rhythm) | 12-18 / 26-30 / 42-46 |
+| 43 | **Lyrebeat** | Toon | The Beat Floor rap stage | Raps in the spotlight. Chooses High Score (Rhythm) | 14-20 / 27-31 / 42-46 |
+| 44 | **Prinlion** | Radiant | The Raid Hall training yard; Frostfang Ridge | Rare. Trains with a tiny hammer | 20-24 / 30-34 / 44-48 |
+| 45 | **Chargelet** | Brawl | The Raid Hall | Charges at you before you can talk to it | 12-18 / 26-30 / 42-46 |
+| 46 | **Boxtortle** | Shadow | The Orbit Deck cargo bay | Hides under cardboard boxes. Lift boxes to find it | 18-24 / 28-32 / 42-46 |
+| 47 | **Drillatee** | Tide | The Drowned Arcade | Swims by the porthole windows | 18-24 / 28-32 / 42-46 |
+| 48 | **Crewpole** | Pixel | The Orbit Deck crew deck and vents | In the open by day. High Score (Stack) | 14-20 / 27-31 / 42-46 |
+| 49 | **Embraven** | Blaze | The Loop Below, any room | One per run. Flies off if you take too long | 26 / 32-36 / 46-50 |
+| 50 | **Blankit** | Pixel | The Raid Hall, Class Hall | Gift from Guildmistress Ivy (RES-E17) at Lv 15; rare wild there after that. High Score (Stack) | Gift 15 / wild 28-32 / 42-46 |
+
+**Single-stage families** (Paddlay, Flapfin, Honkgoose) don't evolve. Each one has a small NPC who explains why (see RES-N2), and each is worth a Stat Tracker achievement.
+
+**Night and day.** Invadink is twice as common at night. Whipgoose and Animabadger appear only at night. Inkfox appears only by day. The village Noticeboard (PRO-E04) shows the clock as usual.
+
+---
+
+### X3. Counters and the Stat Tracker
+
+Many new Echoes evolve from a feat ("break 100 crates," "win 5 in a row"). The player tracks these on the **Stat Tracker**, a new Lorebook page from **Statkeeper Cass** (RES-S10). Before the player has it, the counters still run in the background. Cass just shows them.
+
+**How the counters work (engine rules):**
+- **Per-Echo counters** live on that Echo's summary page, on a new "Stats" tab. They follow the Echo if it's traded and come back.
+- **Player counters** live on the Stat Tracker page itself.
+- **Streaks** reset the moment the streak is broken. The tracker shows the current streak and the best streak.
+- A counter only ticks when the Echo is in the party, unless the row says otherwise.
+- When a counter hits its target, the Echo's summary page shows a small blinking "READY!" badge. It Ascends at its next level-up (or right away, if the row says so).
+
+| Counter (flag) | Kind | What ticks it | What resets it | Used by |
+|---|---|---|---|---|
+| Crates broken in Blockton (`RES_CRATES`) | Player | Breaking any crate in Blockton, Girder Yard or Crate Canyon | Never | Cratequoll → Twistquoll (100) |
+| Barrel Stave wins (`RES_STAVE_WINS`) | Per Echo | Winning a battle in Blockton (any of its areas) while it holds the Stave Bundle with 25+ Barrel Staves | Never | Girderwomb → Kegtyrant (10) |
+| Coin-Op City win streak (`RES_COIN_STREAK`) | Player | Winning a battle anywhere in Coin-Op City (its streets, buildings, basement and pier) | Losing any battle, anywhere | Fingershot → Bosschip (5, plus refuse the contract) |
+| No-heal streak (`RES_NOHEAL`) | Per Echo | Winning a battle it took part in | That Echo is healed by anything (item, move, inn, soup, Save Crystal), or it faints | Runraven → Boonraven (5); Boonraven → Escaraven (10, New Game+) |
+| Flee wins in a row (`RES_FLEE_STREAK`) | Per Echo | Escaping from a wild battle on turn 1 with it leading | Any other kind of battle ending in between | Royaljel → Chromajel (3, Lv 50+) |
+| Mercy runs (`RES_MERCY`) | Player | Running from a wild battle in which no wild Echo was knocked out and none of yours fainted, with a Sparelamb-line Echo in the party | Never (but see Dustram) | Mercylamb → Kindram (30, Lv 32) |
+| Defeats without a catch (`RES_NOCATCH`) | Player | Knocking out a wild Echo, with a Sparelamb-line Echo in the party | Catching any Echo resets it to 0 | Mercylamb → Dustram (100, Lv 32) |
+| Echoes set free (`RES_RELEASED`) | Player | Releasing an Echo that was caught in Respawn Reach, at the Free Dock in the Drowned Arcade | Never | Diveatee → Guardatee (7, Lv 40) |
+| Kind / harsh answers (`RES_KIND`, `RES_HARSH`) | Player | Tagged choices in this section, plus the daily Bridge Sim | Never | Captainfal → Paragonfal / Renegfal (10, Lv 52) |
+| Faints (`RES_FAINTS`) | Per Echo | That Echo fainting in battle | Never | Hollowboar → Emberboar (10, Lv 38) |
+| Nights in a row (`RES_NIGHTS`) | Per Echo | Leveling up in Coin-Op City at night, on a new night | A night where it doesn't level up there | Nightbadger → Springbadger (5) |
+| Plains steps (`RES_PLAINS_STEPS`) | Per Echo | Steps on Level 1-1 Plains (Crossing Lane and the Pipe Garden count) | Never | Hopduck → Logleaper (2,000, evolves right away) |
+| Towers knocked down (`RES_TOWERS`) | Per Echo | Winning a battle where its last hit was a physical move | Never | Slingpuff → Towerpuff (50, evolves right away) |
+| First-move wins (`RES_FIRSTMOVE`) | Per Echo | Winning a battle where it used the move in its first slot every turn it was out | Never | Chargelet → Raidrooster (25, evolves right away) |
+| No-hit wins (`RES_NOHIT`) | Per Echo | Winning a battle in which it was never hit | Never | Boxtortle → Sneaktortle (10) |
+| Sound-move wins (`RES_SOUNDWINS`) | Per Echo | Winning a battle where its last hit was a sound move | Never | Lyrebeat → Rhymebird (10, Lv 30+, evolves right away) |
+| Dance Pad wins (`RES_PADWINS`) | Per Echo | Winning a battle while holding the Dance Pad | Never | Steplet → Arrowhare (10, evolves right away) |
+| Turbo Loop wins (`RES_TURBO_WINS`) | Per Echo | Winning a battle in Turbo Loop (track, outfield, Moa Ranch, Neon Skyway) while at max Bond | Never (wins below max Bond don't count) | Risingshrimp → Masterimp (20) |
+| Losses in a row (`RES_LOSS_STREAK`) | Player | Losing a battle (the inn still heals, as always) | Winning any battle | Risingshrimp → Darkshrimp (3, then Lv 45 at midnight) |
+| Total wins (`RES_WINS`) | Per Echo | Any win it took part in | Never | Ringram → Legionram (50, holding a Shield Core) |
+| Sticky Ball pickups (`RES_STICKY`) | Per Echo | Each small field item the player picks up while it holds the Sticky Ball | Never | Clumpbeet → Cosmobeet (500, Lv 30+) |
+| Finishing moves (`RES_FINISHER`) | Per Echo | Winning a battle by knocking out the last foe Echo in one hit from full HP | Never | Chainhornet → Hellhornet (1, then level up in the Glitch Fields) |
+| Houses fixed (`RES_HOUSES`) | Player | Each Sunny Suburb house finished in RES-S14 | Never | Homekat → Buildkat (5) |
+| Dropple-line in party | Check | Counted at level-up: 7 other Dropple-line Echoes in the party *and* the Jelly Wagon (RES-E18) | n/a | Peachlump → Royaljel (Lv 32+) |
+| Test rooms cleared (`RES_TESTS`) | Player | Each Science Arcade room finished | Never | Wormouse → Testmouse (19, evolves right away) |
+| High scores | Player | Best score on each cabinet | Never | Swarmsquid (30,000), Snoutle (10,000), Blobslug-line (5-chain), Arrowhare (100-combo) |
+
+**A party of 8.** Peachlump needs "7 other Dropple-line Echoes in the party," but a party holds 6. The **Jelly Wagon** (RES-E18) solves it: it's a held item that carries up to 3 more Dropple-line Echoes along with the party, for this check only. They don't battle.
+
+**Wild Echoes who get knocked out** don't get hurt. They poof into pixels and go home grumpy. TIPS says so the first time: "TIP: They're fine. TIP: They respawn at home. TIP: Grumpily."
+
+---
+
+### X4. Wearable gear (new system)
+
+The player can now dress their character. The **Wardrobe** is a new Lorebook tab. It's introduced by **Skinsmith Suki** in Spawn Point (RES-S09).
+
+**Rules (engine):**
+- Six slots: **Head, Top, Bottom, Shoes, Accessory, Back**. One piece per slot.
+- Gear changes how the player looks on the map, in battle intros and on the trainer card.
+- Each piece has one small power-up. Pieces in different slots stack. Two pieces never give the same bonus twice.
+- Power-ups marked **(RR)** only work in Respawn Reach. The rest work everywhere.
+- Gear can be swapped any time out of battle, from the Wardrobe tab.
+- Gear is never required for the main story. Field abilities from gear open optional spots only.
+- NPCs sometimes notice what you wear (lines marked *(if wearing X)*).
+- Other Realms can add their own gear using the same six slots.
+
+The full gear table is at the end of this section (X9).
+
+---
+
+### X5. New NPCs at a glance
+
+| NPC | Where | Role | Personality / verbal habit |
+|---|---|---|---|
+| **Skinsmith Suki** | Skin Shop, Spawn Point | Gear tutorial and shop | Calls outfits "builds"; rates everything out of ten |
+| **Statkeeper Cass** | Achievement Hall, Spawn Point (next to Trophy Tess) | Stat Tracker, counters | Speaks in numbers. "Fact:" before everything |
+| **Crossing Guard Pearl** | Crossing Lane | Hopduck quest | Blows a whistle mid-sentence. Very safety-minded |
+| **Starkeeper Twinkle** | Sporewood Star Fountain | Puff Star, Pixel Wing Cape | Sleepy. Talks like she's half dreaming |
+| **Mama Marigold** | Sunny Suburb, house #3 | Psypossum's mom; phone quest | Worries out loud, bakes too many cookies |
+| **Handy Hattie** | Sunny Suburb | House-fixing chain (Homekat) | Speaks in tool sounds: "Ka-chunk! Fixed." |
+| **Tilly Tallybell** | Spawn Point Ink Shop, loan desk | Loanster loan | Cheerful, always calculating interest out loud (there isn't any) |
+| **Mayor Clover** | Harvest Hollow Community Hall | Bundlet bundles | Kind, a little forgetful, loves lists |
+| **Gardener Prim** | Harvest Hollow | Honkgoose chase | Polite fury. Says "Honestly!" |
+| **Tower Topper Tucker** | Harvest Hollow, Tower Cliffs | Slingpuff counter | Builds wobbly towers just to see them fall |
+| **Jelly Rancher Gummy** | Harvest Hollow berry rows | Dropple line, Jelly Wagon | Bouncy. Ends sentences with "boing" |
+| **Painter Sumi** | Harvest Hollow Shrine Meadow | Sun Brush (Inkfox) | Calm. Talks in brushstrokes: "Slow line. Then light." |
+| **Moa Rancher Rosa** | Moa Ranch | Moachick, Moa Derby | Loud, warm, calls every bird "darlin'" |
+| **Time Trial Tamsin** | Neon Skyway start line | Hoverbel time trial | Wears three stopwatches. Counts milliseconds |
+| **Foreman Rivetta** | Girder Yard | Barrel Staves (Girderwomb), Girder Boots | Shouts over machine noise even when it's quiet |
+| **Inspector Cragg** | Crate Canyon | Crate counter | Stern clipboard man who secretly loves smashing |
+| **Featherface** | Crate Canyon (a floating wooden mask spirit) | Guardian Feathers | Speaks in short chants. "Oo-wah. Feathers three." |
+| **Dr. Rivet** | Blockton, Rivet Robotics workshop | Copikid gift, Copy Chip | Inventor who names every bolt |
+| **Retro Collector Rex** | The Bonus Basement | Old cabinets, Dual Fighter chip, Warp Button, High Score Hoodie | Collector. Whispers about "mint condition" |
+| **Combo Kid Cleo** | The Bonus Basement puzzle room | Chain Mode (Blobslug) | Tiny genius. Counts out loud: "One-two-three-FOUR-POP" |
+| **TESSA** | The Science Arcade (the voice in the ceiling) | 19 test rooms (Portamouse) | Polite testing assistant who is very bad at hiding her opinions |
+| **Night Guard Nico** | Party Pizzeria | Night-shift counter (Animabadger), Night Guard Badge | Jumpy. Brave anyway. Drinks a lot of cocoa |
+| **Dance Queen Dee** | The Beat Floor | Dance Pad, 100-combo | Fierce, sparkly, says "Again, from the top!" |
+| **MC Mixtape** | The Beat Floor rap stage | Sound-move tutor (Lyrebeat) | Rhymes by accident and apologizes |
+| **Master Ruo** | The Combo Tower, top floor | Jabrimp line, both endings | Gentle, very slow speaker in a very fast tower |
+| **Bell Belinda** | The Combo Tower lobby ring | Champ Ladder (Jabrat), Combo Wristband | Ring announcer who rings a tiny bell for everything |
+| **Duke Dealer** | Sepia Alley, the Lucky Dice Parlor | The Devil's Contract (Thimblet) | Smooth cartoon imp in a red suit. Talks in "deals" |
+| **Diver Marlow** | The Drowned Arcade | Drillatee rescue, Free Dock | Gruff old diver, soft heart, hums in his helmet |
+| **Mr. Glimmerby** | The Drowned Arcade, Glow Lab | Offers the Harvest Vial | Smiling salesman who says "efficient" a lot |
+| **Sister Candela** | Checkpoint Keep chapel | Holy Flask (Whipgoose) | Brave, kind, lights a candle for every visitor |
+| **Chronicler Tock** | The Lag Temple entrance hall | Hero Medal (Newtknight), Checkpoint Greaves | Clockwork historian who ticks between words |
+| **Raid Leader Bram** | The Raid Hall | Raid nights, Checkpoint Helm | Plans everything on a chalkboard, nobody waits |
+| **Brave Barnaby** | The Raid Hall | Chargelet line | Charges in shouting his own name. Every time |
+| **Guildmistress Ivy** | The Raid Hall, Class Hall | Blankit's eight class items | Brisk and fair. "Pick a path. Walk it well." |
+| **Knight Aldric** | Frostfang Ridge | Cursed Runeblade (Prinlion), Checkpoint Mail | Proud, tired paladin with a secret |
+| **Caretaker Gloam** | Static Manor | The manor, Virus Vial | Creaky old caretaker who apologizes for the creaks |
+| **Bellringer Ottoline** | Greyfog Lane siren tower | Fog and siren (Fogmantis) | Shy, rings the siren at midnight "so the town remembers" |
+| **Climber Juniper** | Summit Stairs | Summitpika, Mirror Temple | Anxious. Talks herself up each step: "You can do this." |
+| **Firekeeper Embry** | Summit Stairs, Cinder Steps | Ashboar: link or let it die | Ash-covered knight who keeps one tiny flame alive |
+| **Captain Vale** | The Orbit Deck bridge | Commandfal, the Bridge Sim | Calm commander who asks "What's your call?" |
+| **Crew Chief Kiko** | The Orbit Deck crew deck | Crewpole, Sabotage Chip | Bossy, cheerful, loves checklists |
+| **Quartermaster Hex** | The Orbit Deck armory | Shield Core (Plateram) | Terse. Two-word sentences. "Armor. Good." |
+| **Dr. Helix** | The Orbit Deck lab | Clone Gene (Boxtortle) | Nervous scientist, talks to his test tubes |
+| **Sergeant Snooze** | The Orbit Deck cargo bay | Boxtortle no-hit wins | Stealth coach who whispers everything |
+| **Signal Officer Nova** | The Orbit Deck comms room | Shellshot line, Void Shard | Brisk bounty hunter on her day off |
+| **Lamplighter Wick** | The Underdeep | Paleskate line, Pale Charm | Glowing firefly mapmaker, hums while drawing |
+| **Forge Warden Ignis** | Deep Mine, Lava Floor | Hellforge Shard (Riptoat) | Grumpy smith in sooty armor. "Hmph. Fine." |
+| **Duchess Comet** | Continue Spire base, the Star Garden | Royal Rainbow, Sticky Ball (Rollbeet) | Grand, dramatic, lost all her stars |
+| **Shepherd Fennimore** | Sporewood Hollow | Sparelamb, both paths | Soft-spoken shepherd. Never raises his voice |
+| **Biscuit** | The Loop Below, last room | Embraven line, Lucky 1-Up Cap | A friendly three-headed puppy. Each head talks |
+| **Lieutenant Nerf** | Expansion arc (RES-S29 to S33) | Redactor villain | Speaks in patch notes: "Fixed: fun." |
+
+That's 51 new named NPCs. More small NPCs are in RES-N2.
+
+---
