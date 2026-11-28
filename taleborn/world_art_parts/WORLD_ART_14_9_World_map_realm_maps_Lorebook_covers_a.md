@@ -1,0 +1,234 @@
+# Taleborn world art prompts (part 14)
+
+## 9. World map, realm maps, Lorebook covers and credits
+
+### Maps
+
+**MAP-WORLD-01: World map (six realms)**  
+Final size: 1920 x 1080. File: `assets/maps/MAP-WORLD-01_world.png`
+
+```
+Detailed high-resolution pixel art scene in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design. Rich but limited palette, crisp dark outlines, 3-4 step shading, clean pixel clusters, no blur. No characters or creatures unless asked, no text, no letters, no numbers, no UI, no border, no watermark. World map illustration drawn like a page in an old storybook atlas, top-down: Prologue Village in the centre and the six realms around it as a hexagon of islands floating in white blank paper (the Margin), joined by dotted ink paths: Sakuraden (pink blossoms and a neon city), Capeworth (a comic city), Toonvale (a black-and-white cartoon land fading into color), Pantheos (golden temples on a ring of sky bridges), Respawn Reach (green 8-bit hills), Hollowmere (foggy pines and a loch). Storm clouds at the top edge with the faintest red glow. No labels.
+```
+
+**MAP-WORLD-02: World map (seven realms, post-game)**  
+Final size: 1920 x 1080. File: `assets/maps/MAP-WORLD-02_world_seven.png`  
+_Upload MAP-WORLD-01 first so the layout matches._
+
+```
+Detailed high-resolution pixel art scene in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design. Rich but limited palette, crisp dark outlines, 3-4 step shading, clean pixel clusters, no blur. No characters or creatures unless asked, no text, no letters, no numbers, no UI, no border, no watermark. The same world map as MAP-WORLD-01 but after the credits: the storm clouds at the top have parted and the Midnight Marquee, a cluster of floating cloud islands under a blood-red moon, glows above the hexagon. No labels.
+```
+
+**MAP-PRO-01: Prologue Village realm map**  
+Final size: 1920 x 1080. File: `assets/maps/MAP-PRO-01_prologue.png`
+
+```
+Detailed high-resolution pixel art scene in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design. Rich but limited palette, crisp dark outlines, 3-4 step shading, clean pixel clusters, no blur. No characters or creatures unless asked, no text, no letters, no numbers, no UI, no border, no watermark. Town-map screen for Prologue Village: a top-down illustrated map like a storybook atlas page, showing these places as small pictures joined by paths and routes (no labels, the game adds name pins): Rise & Shine Bakery, Library-Lab, Ink Shop, Healing Inn, The Bindery, Quill Square, Clocktower and Noticeboard, Rift Gate, Sage's house, Story Stones, Mill Pond, The Margin, The Cutting Room, The Grand Anthology. Realm look: a cozy storybook village: thatched and shingled cottages, cobbled paths, a fountain, ink-blue flowers, paper and quill motifs everywhere. Realm colors: cozy storybook colors: cream paper, ink blue, wheat gold, soft meadow green and rose pink. Paper texture border.
+```
+
+**MAP-SAK-01: Sakuraden realm map**  
+Final size: 1920 x 1080. File: `assets/maps/MAP-SAK-01_sakuraden.png`
+
+```
+Detailed high-resolution pixel art scene in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design. Rich but limited palette, crisp dark outlines, 3-4 step shading, clean pixel clusters, no blur. No characters or creatures unless asked, no text, no letters, no numbers, no UI, no border, no watermark. Town-map screen for Sakuraden: a top-down illustrated map like a storybook atlas page, showing these places as small pictures joined by paths and routes (no labels, the game adds name pins): Rift Gate Torii, Petalfall Village, Blossom Road, Kagemori Forest, Kizuna City, Starfall Academy, Shiokaze Harbor, Moonless Tunnel, Yuugure Shrine Town, Hinode Castle, Ichiban Steps, Final Arc Peak, Hidamari Hill, Petalfall Rice Paddies, Kabegaki Ward, Kizuna Broadcast Tower, Café Kumo, Tsukiyu Spirit Baths, Yukimi Highlands. Realm look: an anime-inspired land: cherry blossoms that never stop falling, pagodas, dojos, torii gates, stone lanterns, bamboo, rice paddies, and a neon city of tower blocks and monorails. Realm colors: cherry-blossom pink, neon cyan, ink black and gold. Paper texture border.
+```
+
+**MAP-CAP-01: Capeworth realm map**  
+Final size: 1920 x 1080. File: `assets/maps/MAP-CAP-01_capeworth.png`
+
+```
+Detailed high-resolution pixel art scene in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design. Rich but limited palette, crisp dark outlines, 3-4 step shading, clean pixel clusters, no blur. No characters or creatures unless asked, no text, no letters, no numbers, no UI, no border, no watermark. Town-map screen for Capeworth: a top-down illustrated map like a storybook atlas page, showing these places as small pictures joined by paths and routes (no labels, the game adds name pins): Splash Page Plaza, Speech Bubble Bridge, Gutter Alley, Rooftop Run, Sparkton, Halftone Harbor, Mayhem Isle, The Cancelled Issue, The Sentinel, Phoenix Point, Seam Street, The Weather Dome, Undertow Grotto, Bramblemire Bayou, The Reject Pile. Realm look: a comic-book city: bold ink outlines, halftone dot shading, skyscrapers, rooftops with water towers, rainy crime alleys, a science district, harbor docks. Realm colors: comic-book primaries (red, blue, yellow), halftone dots, bold ink outlines. Paper texture border.
+```
+
+**MAP-TOO-01: Toonvale realm map**  
+Final size: 1920 x 1080. File: `assets/maps/MAP-TOO-01_toonvale.png`
+
+```
+Detailed high-resolution pixel art scene in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design. Rich but limited palette, crisp dark outlines, 3-4 step shading, clean pixel clusters, no blur. No characters or creatures unless asked, no text, no letters, no numbers, no UI, no border, no watermark. Town-map screen for Toonvale: a top-down illustrated map like a storybook atlas page, showing these places as small pictures joined by paths and routes (no labels, the game adds name pins): Inkspill Landing, Gigglesburg, Whistle Lane, Technicolor Crossing, Dustdevil Canyon, Cliffhanger Gulch, Kelp Highway, Bubbleton, Mistwood Lane, Mistwhistle Village + Spookington Manor, Lightbox Studios, Inkwell Spire, Flickerlot, The Velvet Crackle, Pastel Hollow, Rerun Row, Clayhand Workshop, Jinglemoor, Mudgrumble Bog, Sunpatch Isle, Gigglesburg Pier, The Toadstool Ring, The Anvil Tower, The Moonshot Lair, Ember Mesa, The Scrap Lot, Lightbox Gift Shop, The WACKO Secret Elevator. Realm look: a cartoon world laid out by animation era: 1910s-1930s black-and-white rubber-hose towns first, then 1940s color splashes, 1950s desert roads, 1990s seafloor towns and finally a shiny modern animated-movie studio. Squash-and-stretch shapes, wobbly lines. Realm colors: bright saturated cartoon colors with thick black outlines. Paper texture border.
+```
+
+**MAP-PAN-01: Pantheos realm map**  
+Final size: 1920 x 1080. File: `assets/maps/MAP-PAN-01_pantheos.png`
+
+```
+Detailed high-resolution pixel art scene in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design. Rich but limited palette, crisp dark outlines, 3-4 step shading, clean pixel clusters, no blur. No characters or creatures unless asked, no text, no letters, no numbers, no UI, no border, no watermark. Town-map screen for Pantheos: a top-down illustrated map like a storybook atlas page, showing these places as small pictures joined by paths and routes (no labels, the game adds name pins): Concordia, The Sky Bridge, Span of Laurels, Span of Reeds, Span of Runes, Span of Lanterns, Span of Oaks, Span of Plumes, Delphos Rise, Sunreed, Skaldhall, Jade Moon Terraces, Glenmorrow, Featherstep, The Lethe Cistern, The Starwell, Pilgrim Pier, The Lotus Steps, Sweetwater Bend, Thousand-Gate Hill and Ebb Cove, Hookstone Atoll and Ember Crown, Birchwood Hollow, The Condor Terraces, The Lapis Ziggurat, The Saltdeep, The Foam Steps, The Laurel Ground, The Shield Ruins. Realm look: a realm of myths: marble temples, gold leaf, a ring of sky bridges between districts of many cultures (Greek, Egyptian, Norse, Chinese folklore, Celtic, Mesoamerican and the Wayfarer Isles), always drawn respectfully. Realm colors: marble white, gold leaf, lapis blue, jade green and sunset red. Paper texture border.
+```
+
+**MAP-RES-01: Respawn Reach realm map**  
+Final size: 1920 x 1080. File: `assets/maps/MAP-RES-01_respawn.png`
+
+```
+Detailed high-resolution pixel art scene in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design. Rich but limited palette, crisp dark outlines, 3-4 step shading, clean pixel clusters, no blur. No characters or creatures unless asked, no text, no letters, no numbers, no UI, no border, no watermark. Town-map screen for Respawn Reach: a top-down illustrated map like a storybook atlas page, showing these places as small pictures joined by paths and routes (no labels, the game adds name pins): The Start Screen, Spawn Point, Level 1-1 Plains, Sporewood, Sporeburg, Turbo Loop, Blockton, The Deep Mine, Coin-Op City, Checkpoint Keep, The Lag Temple, The Glitch Fields, Continue Spire, Sunny Suburb, Crossing Lane, Harvest Hollow, Moa Ranch, Neon Skyway, Girder Yard, Crate Canyon, The Bonus Basement, The Beat Floor, The Science Arcade, The Combo Tower, Party Pizzeria, The Drowned Arcade, The Raid Hall, Static Manor and Greyfog Lane. Realm look: a video-game world: chunky 8-bit plains with floating blocks and pipes, a mushroom forest, a racetrack town, a block-built mining town, a neon arcade city, a castle town with checkpoint flags and a glitchy broken zone. Realm colors: 8-bit primaries, neon arcade glow, CRT scanline feel. Paper texture border.
+```
+
+**MAP-HOL-01: Hollowmere realm map**  
+Final size: 1920 x 1080. File: `assets/maps/MAP-HOL-01_hollowmere.png`
+
+```
+Detailed high-resolution pixel art scene in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design. Rich but limited palette, crisp dark outlines, 3-4 step shading, clean pixel clusters, no blur. No characters or creatures unless asked, no text, no letters, no numbers, no UI, no border, no watermark. Town-map screen for Hollowmere: a top-down illustrated map like a storybook atlas page, showing these places as small pictures joined by paths and routes (no labels, the game adds name pins): Fogbank Crossing, Pinecrook, Whispering Pines, Morrowby, Loch Morrow, Gloaming Gorge and the Silver Bridge, The Pine Barrens, Gravenhollow, Barrow's Rest and Frostpeak, Old Morrow, Sealsong Sea Caves, Floe Point, Mizuhashi, Under the Silver Bridge, Loupe Landing, Birch Hollow, Old Lumber Camp, The Steamwood, Redrock Mesa, Billabong Flats, Keening Moor, Gaslight Alley, The Crooked Pass, The Hemlock Grove, The Lantern Market, The Storytellers' Circle. Realm look: a foggy cryptid country: pine woods, a misty loch, swamps, log-cabin towns, a crooked gothic village with a castle and storm tower, a snowy mountain, campfire light. Realm colors: misty green, swamp brown, moonlight blue and campfire orange. Paper texture border.
+```
+
+**MAP-MAR-01: The Midnight Marquee realm map**  
+Final size: 1920 x 1080. File: `assets/maps/MAP-MAR-01_marquee.png`
+
+```
+Detailed high-resolution pixel art scene in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design. Rich but limited palette, crisp dark outlines, 3-4 step shading, clean pixel clusters, no blur. No characters or creatures unless asked, no text, no letters, no numbers, no UI, no border, no watermark. Town-map screen for The Midnight Marquee: a top-down illustrated map like a storybook atlas page, showing these places as small pictures joined by paths and routes (no labels, the game adds name pins): The Lobby, Camp Blackwater, Dreamlane Suburbs, Dollhouse Manor, Carnival of Grins, Static Video & the Old Well, The Old Farmhouse & Cornfield, The Puzzle Works, Ring Road Cul-de-sac, Hilltop Haunted House, Deadmart Mall, The Arctic Outpost Set, Thunderhead Bay, Projection Tower, The Silent Backlot, The Starlite Drive-In, Graylight Point, The Snowdrift Grand Hotel, Vault Video, Camp Lost Pines, Hilltop Graveyard, The Cold Room, The Portrait Gallery, Dreamlane High, Dreamlane Elementary, House 9, The Tomato Patch, the Wax Hall of Stars. Realm look: a horror-movie realm of floating cloud islands under a blood-red moon, each island a movie set (summer camp, suburb, dollhouse, carnival, video store, farmhouse and cornfield, mall, arctic outpost, beach town), joined by rope bridges and cable cars. Spooky-fun, never gory. Realm colors: blood-moon red, midnight purple, old-film sepia and flickering projector white. Paper texture border.
+```
+
+### Lorebook covers
+
+**COV-01: Lorebook front cover**  
+Final size: 1200 x 1600. File: `assets/ui/covers/COV-01_lorebook_front_cover.png`
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. the player's Lorebook closed, seen straight on: a thick leather-and-cloth book, gold corner caps, a glowing quill emblem in the middle, six small colored gems in an arc and a seventh empty socket above them, a ribbon bookmark. Fill the image, portrait 3:4, no letters.
+```
+
+**COV-02: Lorebook back cover and spine**  
+Final size: 1200 x 1600. File: `assets/ui/covers/COV-02_lorebook_back_cover_and_spine.png`
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. the back cover and spine of the same Lorebook, plain leather with gold tooling. Fill the image, portrait 3:4, no letters.
+```
+
+**COV-03: Lorebook seventh-page (Quillion) cover**  
+Final size: 1200 x 1600. File: `assets/ui/covers/COV-03_lorebook_seventh_page_quillion_cover.png`
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. a golden glowing final page with the outline of a great feathered serpent-bird made of pages and ink, seven colored feathers. Fill the image, portrait 3:4, no letters.
+```
+
+**COV-SAK: Lorebook chapter divider: Sakuraden**  
+Final size: 1200 x 1600. File: `assets/ui/covers/COV-SAK_lorebook_chapter_divider_sakuraden.png`
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. a decorative chapter title page for Sakuraden (no words): a framed vignette of the realm (an anime-inspired land: cherry blossoms that never stop falling, pagodas, dojos, torii gates, stone lanterns, bamboo, rice paddies, and a neon city of tower blocks and monorails) inside a border in its colors (cherry-blossom pink, neon cyan, ink black and gold). Fill the image, portrait 3:4, no letters.
+```
+
+**COV-CAP: Lorebook chapter divider: Capeworth**  
+Final size: 1200 x 1600. File: `assets/ui/covers/COV-CAP_lorebook_chapter_divider_capeworth.png`
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. a decorative chapter title page for Capeworth (no words): a framed vignette of the realm (a comic-book city: bold ink outlines, halftone dot shading, skyscrapers, rooftops with water towers, rainy crime alleys, a science district, harbor docks) inside a border in its colors (comic-book primaries (red, blue, yellow), halftone dots, bold ink outlines). Fill the image, portrait 3:4, no letters.
+```
+
+**COV-TOO: Lorebook chapter divider: Toonvale**  
+Final size: 1200 x 1600. File: `assets/ui/covers/COV-TOO_lorebook_chapter_divider_toonvale.png`
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. a decorative chapter title page for Toonvale (no words): a framed vignette of the realm (a cartoon world laid out by animation era: 1910s-1930s black-and-white rubber-hose towns first, then 1940s color splashes, 1950s desert roads, 1990s seafloor towns and finally a shiny modern animated-movie studio. Squash-and-stretch shapes, wobbly lines) inside a border in its colors (bright saturated cartoon colors with thick black outlines). Fill the image, portrait 3:4, no letters.
+```
+
+**COV-PAN: Lorebook chapter divider: Pantheos**  
+Final size: 1200 x 1600. File: `assets/ui/covers/COV-PAN_lorebook_chapter_divider_pantheos.png`
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. a decorative chapter title page for Pantheos (no words): a framed vignette of the realm (a realm of myths: marble temples, gold leaf, a ring of sky bridges between districts of many cultures (Greek, Egyptian, Norse, Chinese folklore, Celtic, Mesoamerican and the Wayfarer Isles), always drawn respectfully) inside a border in its colors (marble white, gold leaf, lapis blue, jade green and sunset red). Fill the image, portrait 3:4, no letters.
+```
+
+**COV-RES: Lorebook chapter divider: Respawn Reach**  
+Final size: 1200 x 1600. File: `assets/ui/covers/COV-RES_lorebook_chapter_divider_respawn_reach.png`
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. a decorative chapter title page for Respawn Reach (no words): a framed vignette of the realm (a video-game world: chunky 8-bit plains with floating blocks and pipes, a mushroom forest, a racetrack town, a block-built mining town, a neon arcade city, a castle town with checkpoint flags and a glitchy broken zone) inside a border in its colors (8-bit primaries, neon arcade glow, CRT scanline feel). Fill the image, portrait 3:4, no letters.
+```
+
+**COV-HOL: Lorebook chapter divider: Hollowmere**  
+Final size: 1200 x 1600. File: `assets/ui/covers/COV-HOL_lorebook_chapter_divider_hollowmere.png`
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. a decorative chapter title page for Hollowmere (no words): a framed vignette of the realm (a foggy cryptid country: pine woods, a misty loch, swamps, log-cabin towns, a crooked gothic village with a castle and storm tower, a snowy mountain, campfire light) inside a border in its colors (misty green, swamp brown, moonlight blue and campfire orange). Fill the image, portrait 3:4, no letters.
+```
+
+**COV-MAR: Lorebook chapter divider: The Midnight Marquee**  
+Final size: 1200 x 1600. File: `assets/ui/covers/COV-MAR_lorebook_chapter_divider_the_midnight_marquee.png`
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. a decorative chapter title page for The Midnight Marquee (no words): a framed vignette of the realm (a horror-movie realm of floating cloud islands under a blood-red moon, each island a movie set (summer camp, suburb, dollhouse, carnival, video store, farmhouse and cornfield, mall, arctic outpost, beach town), joined by rope bridges and cable cars. Spooky-fun, never gory) inside a border in its colors (blood-moon red, midnight purple, old-film sepia and flickering projector white). Fill the image, portrait 3:4, no letters.
+```
+
+### Credits art
+
+**CRD-01: Credits: the journey begins**  
+Final size: 1920 x 1080. File: `assets/credits/CRD-01_credits_the_journey_begins.png`
+
+```
+Detailed high-resolution pixel art scene in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design. Rich but limited palette, crisp dark outlines, 3-4 step shading, clean pixel clusters, no blur. No characters or creatures unless asked, no text, no letters, no numbers, no UI, no border, no watermark. Credits illustration, 1920 x 1080, warm storybook mood: the player and their starter Echo stepping out of the Rift Gate at dawn, Grandpa and the Professor waving. Characters may appear here. No text.
+```
+
+**CRD-02: Credits: Sakuraden**  
+Final size: 1920 x 1080. File: `assets/credits/CRD-02_credits_sakuraden.png`
+
+```
+Detailed high-resolution pixel art scene in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design. Rich but limited palette, crisp dark outlines, 3-4 step shading, clean pixel clusters, no blur. No characters or creatures unless asked, no text, no letters, no numbers, no UI, no border, no watermark. Credits illustration, 1920 x 1080, warm storybook mood: the player and Taro sharing ramen under falling cherry blossoms, Hayate smiling in the dojo doorway. Characters may appear here. No text.
+```
+
+**CRD-03: Credits: Capeworth**  
+Final size: 1920 x 1080. File: `assets/credits/CRD-03_credits_capeworth.png`
+
+```
+Detailed high-resolution pixel art scene in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design. Rich but limited palette, crisp dark outlines, 3-4 step shading, clean pixel clusters, no blur. No characters or creatures unless asked, no text, no letters, no numbers, no UI, no border, no watermark. Credits illustration, 1920 x 1080, warm storybook mood: a city parade with confetti, Captain Valor's cape restored, the Nightjar watching from a rooftop. Characters may appear here. No text.
+```
+
+**CRD-04: Credits: Toonvale**  
+Final size: 1920 x 1080. File: `assets/credits/CRD-04_credits_toonvale.png`
+
+```
+Detailed high-resolution pixel art scene in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design. Rich but limited palette, crisp dark outlines, 3-4 step shading, clean pixel clusters, no blur. No characters or creatures unless asked, no text, no letters, no numbers, no UI, no border, no watermark. Credits illustration, 1920 x 1080, warm storybook mood: the black-and-white town bursting into color as Admin Smudge laughs for the first time. Characters may appear here. No text.
+```
+
+**CRD-05: Credits: Pantheos**  
+Final size: 1920 x 1080. File: `assets/credits/CRD-05_credits_pantheos.png`
+
+```
+Detailed high-resolution pixel art scene in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design. Rich but limited palette, crisp dark outlines, 3-4 step shading, clean pixel clusters, no blur. No characters or creatures unless asked, no text, no letters, no numbers, no UI, no border, no watermark. Credits illustration, 1920 x 1080, warm storybook mood: the Hall of Many Voices with a hundred lamps lit and banners of every culture. Characters may appear here. No text.
+```
+
+**CRD-06: Credits: Respawn Reach**  
+Final size: 1920 x 1080. File: `assets/credits/CRD-06_credits_respawn_reach.png`
+
+```
+Detailed high-resolution pixel art scene in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design. Rich but limited palette, crisp dark outlines, 3-4 step shading, clean pixel clusters, no blur. No characters or creatures unless asked, no text, no letters, no numbers, no UI, no border, no watermark. Credits illustration, 1920 x 1080, warm storybook mood: a pixel sunset over the plains with a 'continue' heart blinking in the sky (no letters). Characters may appear here. No text.
+```
+
+**CRD-07: Credits: Hollowmere**  
+Final size: 1920 x 1080. File: `assets/credits/CRD-07_credits_hollowmere.png`
+
+```
+Detailed high-resolution pixel art scene in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design. Rich but limited palette, crisp dark outlines, 3-4 step shading, clean pixel clusters, no blur. No characters or creatures unless asked, no text, no letters, no numbers, no UI, no border, no watermark. Credits illustration, 1920 x 1080, warm storybook mood: a campfire on a foggy hill with Old Man Barrow telling a story and cryptids peeking from the trees. Characters may appear here. No text.
+```
+
+**CRD-08: Credits: Sage and the player**  
+Final size: 1920 x 1080. File: `assets/credits/CRD-08_credits_sage_and_the_player.png`
+
+```
+Detailed high-resolution pixel art scene in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design. Rich but limited palette, crisp dark outlines, 3-4 step shading, clean pixel clusters, no blur. No characters or creatures unless asked, no text, no letters, no numbers, no UI, no border, no watermark. Credits illustration, 1920 x 1080, warm storybook mood: Sage and the player sitting on a hill above Prologue Village at sunset, starters asleep beside them. Characters may appear here. No text.
+```
+
+**CRD-09: Credits: Lexa**  
+Final size: 1920 x 1080. File: `assets/credits/CRD-09_credits_lexa.png`
+
+```
+Detailed high-resolution pixel art scene in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design. Rich but limited palette, crisp dark outlines, 3-4 step shading, clean pixel clusters, no blur. No characters or creatures unless asked, no text, no letters, no numbers, no UI, no border, no watermark. Credits illustration, 1920 x 1080, warm storybook mood: Lexa looking out over the six realms from the top of the Grand Anthology, coat blowing. Characters may appear here. No text.
+```
+
+**CRD-10: Post-credits: the red beam**  
+Final size: 1920 x 1080. File: `assets/credits/CRD-10_post_credits_the_red_beam.png`
+
+```
+Detailed high-resolution pixel art scene in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design. Rich but limited palette, crisp dark outlines, 3-4 step shading, clean pixel clusters, no blur. No characters or creatures unless asked, no text, no letters, no numbers, no UI, no border, no watermark. Credits illustration, 1920 x 1080, warm storybook mood: a red beam shooting up from the Grand Anthology into storm clouds where a shadowy floating island appears. Characters may appear here. No text.
+```
+
+**CRD-11: True ending: Edmund and Hush**  
+Final size: 1920 x 1080. File: `assets/credits/CRD-11_true_ending_edmund_and_hush.png`
+
+```
+Detailed high-resolution pixel art scene in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design. Rich but limited palette, crisp dark outlines, 3-4 step shading, clean pixel clusters, no blur. No characters or creatures unless asked, no text, no letters, no numbers, no UI, no border, no watermark. Credits illustration, 1920 x 1080, warm storybook mood: an old man in a rumpled white suit hugging a small round owl-like Echo on a cloud island at sunrise, Grandpa Wren beside them. Characters may appear here. No text.
+```
+
+**CRD-12: True ending: Quillion**  
+Final size: 1920 x 1080. File: `assets/credits/CRD-12_true_ending_quillion.png`
+
+```
+Detailed high-resolution pixel art scene in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design. Rich but limited palette, crisp dark outlines, 3-4 step shading, clean pixel clusters, no blur. No characters or creatures unless asked, no text, no letters, no numbers, no UI, no border, no watermark. Credits illustration, 1920 x 1080, warm storybook mood: a great feathered serpent-bird of pages and ink unfolding its wings over all seven realms, the player writing on the last page. Characters may appear here. No text.
+```
