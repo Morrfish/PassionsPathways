@@ -1255,6 +1255,10 @@ All of these hook into the existing map. They only need travel moves that Respaw
 | **The Orbit Deck** | Launch pad at the top of the Turbo Loop ramp (Glide into the pad) | `RES_SEAL_3` | A docked starship: bridge, crew deck, cargo bay, armory and a little lab |
 | **The Underdeep** | A crack in the floor of the Lag Temple's first floor | `RES_SEAL_4` (Light) | A ruined underground bug kingdom of dark water, lanterns and silent statues |
 | **The Loop Below** | A trapdoor in the Glitch Fields, past the upside-down tree | `RES_M06` | A roguelike dungeon. The rooms reshuffle every time you go in. Boons, fire and a friendly three-headed pup at the end |
+| **The Pipe Garden** | East end of Level 1-1 Plains | `RES_TWIST` | A field of green pipes of every height. Flapfins flap between them |
+| **Sporewood Hollow** | Purple flower caves under Sporewood's biggest mushroom | `RES_TWIST` | Soft light and quiet. Sparelambs and their shepherd |
+| **Sepia Alley** | A side street of Coin-Op City | `RES_M05` | A black-and-white street with film grain and a jazzy tune. The Lucky Dice Parlor (tickets only) |
+| **The Lava Floor** | A new 4th floor of the Deep Mine | `RES_SEAL_4` (Light) | Hot, smoky, full of decorative lava and the Hellforge |
 
 **Level rule for new areas:** same as the rest of the Realm. Wild Echoes scale with `SEALS`. Spawn Point side areas sit at the low end of each tier, and the Underdeep and Loop Below sit at the top.
 
