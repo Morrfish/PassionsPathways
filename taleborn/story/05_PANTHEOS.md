@@ -3154,3 +3154,59 @@ Teams are written T1 / T2 / T3 / T4 (Section 5 tiers). Every stage shown is lega
 - **Skaldhall Ink Shop** sells Skald's Snow Boots after `PAN_SEAL_3` (4,000 coins).
 - Weather services, once a day each: **Nakht** (rain, Sunreed and Span of Reeds, for Gold Leaf), **Atl** (rain for Honeycomb or thunderstorm for Bright Feather, Featherstep and Span of Plumes), and the old **Sigrun** (blizzard or thunderstorm, Skaldhall and Span of Runes, PAN-E04). **Rain** in any requirement also counts a thunderstorm.
 
+### 17.14 Gear table (Pantheos Wardrobe)
+
+| Gear | Slot | Power-up | Where / how to get it |
+|---|---|---|---|
+| **Pilgrim's Sky Scarf** | Accessory | Cloud Skiff rides are free; wind gusts on the Sky Bridge Spans don't push you | Gift from Wardrobe-keeper Calliope, PAN-S10 |
+| **Victor's Laurel** | Head | In Pantheos, the Rune Ring zone is 10% bigger | Win the Laurel Games, Games-master Leonidas, PAN-S12 |
+| **Messenger's Wingsandals** | Shoes | Run 25% faster (everywhere); Gale-type Echoes in the party gain 10% more EXP | Finish Courier Phaedra's Messenger Relay before noon, PAN-S13 |
+| **Skald's Snow Boots** | Shoes | No slipping on ice; normal walking speed in blizzards; Frost-type Echoes in the party gain 10% more EXP | Skaldhall Ink Shop, 4,000 coins, after `PAN_SEAL_3` |
+| **Falcon-Feather Cloak** | Back | Glide 50% farther and land softly; Gale-type Echoes gain 10% more EXP (does not stack with the Wingsandals) | Cat-keeper Ylva and Weatherwife Sigrun, PAN-S16 |
+| **Falconsight Pendant** | Accessory | Hidden items sparkle on the map; in Pantheos, wild Divine-type Echoes appear 20% more often | Falconer Hori, "The Mended Eye," PAN-S18 |
+| **Reed-Linen Wrap** | Bottom | Surf 25% faster; Tide-type Echoes in the party gain 10% more EXP | Floodwatcher Nakht, PAN-S19 |
+| **Wayfinder's Star Compass** | Accessory | Menu shows the direction of the nearest shrine not used today; the Cloud Skiff sails straight to any visited isle from any pier | Navigator Kaimana, PAN-S27 |
+| **Firebird Plume Cap** | Head | A small glow in dark places (half the reach of Light); at night, wild Blaze-type Echoes appear 20% more often | Babushka Zoya, "The Firebird's Feather," PAN-S29 |
+| **Terrace Weaver's Poncho** | Top | Warm in cold places; Verdant-type Echoes gain 10% more EXP; in Pantheos, Offerings found on the ground come in pairs | Weaver Killa, "The Weaver's Gift," PAN-S31 |
+| **Storyteller's Satchel** | Back | After each won battle, 10% chance to find an Offering; in Pantheos, shrine riddles show the answer's first letter | Auntie Efua, after all nine tales, PAN-S32 |
+| **Lantern-Silk Sash** | Bottom | At night in Pantheos, the Rune Ring needle spins 10% slower | Lantern-Maker Wei, "Lantern Night," PAN-S36 |
+| **Harper's Woolen Cap** | Head | Echoes gain Bond 25% faster from walking | Harper Aoife, "Nine Hundred Years of Song," PAN-E16 |
+| **Ballcourt Hip Guards** | Bottom | Brawl-type Echoes gain 15% more EXP; Twindillo-line Echoes appear twice as often at the Ballcourt | Win Coach Yaretzi's Sun-and-Moon Cup, PAN-E17 |
+| **Hall Archivist's Robe** | Top | In Pantheos, shrine riddles cross out one wrong answer, and each Offering has a 20% chance not to be used up | High Archon Selene, end of the expansion arc, PAN-M14 |
+
+**Slot count:** Head 3, Top 2, Bottom 3, Shoes 2, Accessory 3, Back 2. Fifteen pieces.
+
+### 17.15 Items, tools and key items added by the expansion
+
+| Item | Kind | Effect | Where to get it |
+|---|---|---|---|
+| **Winged Sandal** | Evolution item | Use on Wingtoe → Caducell | Courier Phaedra's Messenger Relay, PAN-S13 (another every Monday) |
+| **Trident Shell** | Evolution item | Use on Surgallop → Hippotrid | Fisher Nerissa, PAN-S14 (afterwards she trades one for 5 Olive Sprigs, once a week) |
+| **Pomegranate Seed** | Evolution item | Use on Blossmouse, then level it up in the Lethe Cistern → Pomgloom | Gardener Anthea, PAN-E08 (another each in-game month) |
+| **Mirror Shield** | Evolution item | Use on Snakelock → Aegisaur | Shield-keeper Medon, PAN-E11 (Medon polishes another for 5,000 coins) |
+| **Ambrosia Cup** | Evolution item | Use on Twelvemane on the Keystone Arch → Apotheon (never use it for Earthmane) | Games-master Leonidas, PAN-E12 (another for each weekly Laurel Games win) |
+| **Amber Necklace** | Held item | Amberlynx holding it at Lv 44 → Folkvara (not used up) | Cat-keeper Ylva, PAN-S15 |
+| **Reed Pen** | Evolution item | Use on Scribis inside the Hall of Scales → Moonscribe | Scribe Meri, PAN-S17 (sold by Meri afterwards, 1,000 coins) |
+| **Eye Amulet** | Evolution item | Use on Eyehawk at dawn (05:00-06:59) → Wedjafal | Falconer Hori, PAN-S18 (sold by Hori afterwards, 3,000 coins) |
+| **Golden Headband** | Held item | Staffape holding it at Lv 36 → Cloudsage (not used up) | Pilgrim Wen, PAN-E15 |
+| **Elixir Peach** | Evolution item (existing) | Jadehare → Lunarch (Section 10); a peach eaten *without asking* in PAN-E15 sets up Havocape | PAN-S04; PAN-E15 ("ask" choice); after PAN-S04, Granny Chen gives one each full moon if you ask her |
+| **Dragon Pearl** | Evolution item | Use on Rainwyrm → Seathrone | Falls-keeper Lian, PAN-S35 (another each time an Echo of yours becomes a Gatefin at the falls) |
+| **Bottomless Ladle** | Evolution item | Use on Cauldrursa → Goodbruin | Cook Dermot, PAN-S33 (another at each 7-day Harvest Feast) |
+| **Lava Pearl** | Evolution item | Use on Magmagoose → Calderose | Auntie Leilani, PAN-S28 (one more for each new Nenember shown to her, once a day) |
+| **Offerings** (Honeycomb, Olive Sprig, Bright Feather, Gold Leaf, Osmanthus Blossom) | Consumables (existing) | Shrine catching; Offering evolutions (Hearthling forms, Mellotter, Pathtusk, Plumeblaze, Terrapaca); Pebbleshell's five kinds | Ink Shops, isle Offering stalls, quest rewards |
+| **Date Cake** | Treat | Raises an Echo's Bond, like a Butter Roll | Auntie Tiaa, PAN-S20; Baker Henu, 300 coins |
+| **Herb Bundle** | Healing item | Cures every status condition | Pilgrim Kamala, PAN-S22 |
+| **Skiff Logbook** | Key item | Cloud Skiff routes | Captain Junia, PAN-S11 |
+| **Labor Cord** | Key item | Shows the current win streak (Laborlion's 12, Sistrapaw's 10) | Games-master Leonidas, PAN-S12 |
+| **Offering Ledger** | Key item (Pouch upgrade) | Counts Offerings made with each Echo in the party (Ricegard's 9) and the kinds given to each Echo with Give (Pebbleshell's 5) | Mr. Inoue, PAN-S25 |
+| **Lucky Tally Float** | Key item | Counts Echoes Inscribed with a Breamlet in the party (30) | Uncle Tsune, PAN-S26 |
+| **Mischief Notches** | Key item | Counts status moves used by each Echo (Shiftsalm's 30) | Rune-carver Ulf, PAN-E13 |
+| **Span Tally** | Key item | Counts battles won on the Sky Bridge (Prismhorn's 30) | Bridgewarden Hector, PAN-E20 |
+| **Tale Tally** | Key item | Counts the nine tales of the Storyteller's Steps (Riddlespin) | Auntie Efua, PAN-S32 |
+| **Hearth Map** | Key item | Shows all eight Hearthling forms and where they come from | Shrine Keeper Thea, PAN-E19 |
+| **Brass Hand Mirror** | Key item | Look into it at a shrine to see that shrine's favorite Offering | Mother Yetunde, PAN-S24 |
+| **Clay Tablet of Gates** | Key item | Lists the seven gates; needed for PAN-E18 | Tablet-Keeper Belit, PAN-S37 |
+| **Star-reader's Chart** | Key item | Shows when the evening star is up | Star-reader Ennu, PAN-E18 |
+| **Welcome Tokens** (8) | Key items | Sewn into the Hall's new banners; "Call a Voice" in PAN-M14 | Isle keepers, PAN-M11 and PAN-M12 |
+| **TM-scrolls** *Pathcutter* (Metal), *Pestle Pound* (Toon), *Jade Downpour* (Tide), *Anvil Drop* (Metal) | Move scrolls | Teach one move | PAN-S23, PAN-S30, PAN-S34, PAN-E10 |
+
