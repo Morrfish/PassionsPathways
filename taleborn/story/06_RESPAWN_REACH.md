@@ -872,9 +872,9 @@ Each Seal raises the obey level cap one step and teaches a travel move. **If the
 > **GRANDPA DAWDLE:** I'll follow right behind you. Don't go too fast. Don't go too slow.
 > *(Grandpa Dawdle walks at half speed. If the player gets too far ahead, he sits down.)*
 > **GRANDPA DAWDLE:** I'll just rest here. Hm. Nice bench. Is this a bench? It's a rock. Nice rock.
-> *(Wild Echoes appear and battle the player, never Pokey.)*
+> *(Wild Echoes appear and battle the player, never Dawdle.)*
 > **GRANDPA DAWDLE:** Ooh, a battle! Go get 'em! I'll cheer. Hip hip... I'm tired. Hooray.
-> *(At the bridge, Pokey stops.)*
+> *(At the bridge, Dawdle stops.)*
 > **GRANDPA DAWDLE:** I don't like bridges. Can you hold my hand? There. Better.
 > *(Arriving in Blockton. Bex runs out.)*
 > **BUILDER BEX:** GRANDPA! You walked all the way?!
