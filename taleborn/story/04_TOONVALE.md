@@ -11,6 +11,13 @@ Toonvale is the realm that grew from cartoons. It was drawn in order, like a his
 the oldest part is flickery black-and-white, and every road you travel gets a little more colorful,
 until the newest corner looks like a shiny modern animated movie.
 
+**Toonvale starts in black and white.** From the moment the player steps through the Rift Gate, the
+whole screen goes black-and-white with film grain and a soft projector flicker: the player, their
+Echoes, the menus and every wild Echo on Whistle Lane. Only the opening areas (Inkspill Landing,
+Gigglesburg, Whistle Lane) stay that way. The first real color the player sees is the single frame
+when their lead Echo flashes into color at Inkspill Landing. Color pours back for good when the
+player first walks into Technicolor Crossing, and each later area is more colorful than the last.
+
 Everyone here knows they're in a cartoon. They step out of the frame, talk to the "audience,"
 and bounce back from anything. An anvil to the head means a flat face for two seconds, then *BOING!*,
 good as new. Nobody here is ever really hurt. That's the cartoon rule.
