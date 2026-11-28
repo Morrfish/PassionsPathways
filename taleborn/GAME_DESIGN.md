@@ -162,7 +162,7 @@ Every line uses a mix of these, so no two lines feel the same:
 | **Partner** | Level up with another Metal type in the party (Mechakko "combines") |
 | **Trade** | Tinkerbeetle and Quadlet get a "tech upgrade" when traded |
 | **Cross-Realm** | Take it to another Realm: Snackpup the detective dog Ascends in Hollowmere by "unmasking a monster" |
-| **Collection** | Gather all 7 Star Beads, or hold Realm Gems from all six Realms (Pebblox's gauntlet) |
+| **Collection** | Gather all 7 Star Beads, or hold Taleshards from all six Realms (Pebblox's gauntlet) |
 | **Alignment** | Your Hero/Villain meter decides: Webbit becomes a hero spider or a goo-villain spider |
 | **Story** | Some starters' final stage needs a story chapter cleared |
 | **Power-up chain** | Shroomy only Ascends by eating power-ups (Grow Shroom, Flame Bloom, Invinci-Star, Hero Leaf) |

@@ -114,12 +114,12 @@ LINES = {
    ("Harlequeen", "Mind/Venom", "chaotic hyena in red and black harlequin diamonds swinging a giant mallet"),
    ("Chaosjest", "Mind/Shadow", "towering hyena ringmaster of chaos, top hat, cards swirling, toxic green smoke")]),
  ("Pebblox", "standard", "the mad purple titan collecting gems for his gauntlet",
-  ["Level 22", "Level 36", "Hold Realm Gems from 5 regions", "Level up holding all 6 Realm Gems (one per region)"],
+  ["Level 22", "Level 36", "Hold Taleshards from 5 realms", "Level up holding all 6 Taleshards (one per realm)"],
   [("Pebblox", "Stone", "small purple rock creature with a ridged chin and one empty gem socket on its fist"),
    ("Gemfist", "Stone/Brawl", "rock golem with a golden gauntlet holding two glowing gems"),
    ("Titanox", "Stone/Brawl", "massive purple stone brute in gold armor, four gems in its gauntlet"),
    ("Gauntlord", "Stone/Mind", "colossal titan in a gold helm, five gems blazing in its gauntlet, grim face"),
-   ("Infinitox", "Stone/Mind", "cosmic titan with six realm gems glowing in its gauntlet, poised to snap, galaxy cape")]),
+   ("Infinitox", "Stone/Mind", "cosmic titan with six glowing crystal Taleshards in its gauntlet, poised to snap, galaxy cape")]),
  ("Tinkerbeetle", "standard", "the genius in red-and-gold powered armor",
   ["Level 17", "Use an Arc Core", "Knows the move Repulse Beam", "Trade it (a 'tech upgrade')"],
   [("Tinkerbeetle", "Metal", "small beetle in welding goggles holding a wrench, sparks flying"),
@@ -527,10 +527,18 @@ def write_csv(rows):
     path = os.path.join(OUT, "creatures.csv")
     cols = ["dex", "region", "line", "kind", "stage", "name", "types", "evolves_next", "look",
             "front_sprite", "back_sprite", "party_icon", "follower_sprite"]
+    # keep the ticks already made in the checklist columns
+    done = {}
+    if os.path.exists(path):
+        for old in csv.DictReader(open(path)):
+            done[old["dex"]] = {c: old.get(c, "") for c in cols[9:]}
     with open(path, "w", newline="") as f:
         w = csv.DictWriter(f, fieldnames=cols, extrasaction="ignore")
         w.writeheader()
         for r in rows:
+            if str(r["dex"]) in done and any(done[str(r["dex"])].values()):
+                w.writerow({**r, **done[str(r["dex"])]})
+                continue
             w.writerow({**r, "front_sprite": "", "back_sprite": "", "party_icon": "", "follower_sprite": ("n/a (battle-only form)" if r["stage"] == "Awakened" else "")})
 
 

@@ -147,9 +147,9 @@ _Nod: the mad purple titan collecting gems for his gauntlet_
 |---|---|---|---|---|---|
 | 60 | 1 Seedling | **Pebblox** | Stone | Level 22 | small purple rock creature with a ridged chin and one empty gem socket on its fist |
 | 61 | 2 Rookie | **Gemfist** | Stone/Brawl | Level 36 | rock golem with a golden gauntlet holding two glowing gems |
-| 62 | 3 Veteran | **Titanox** | Stone/Brawl | Hold Realm Gems from 5 regions | massive purple stone brute in gold armor, four gems in its gauntlet |
-| 63 | 4 Elite | **Gauntlord** | Stone/Mind | Level up holding all 6 Realm Gems (one per region) | colossal titan in a gold helm, five gems blazing in its gauntlet, grim face |
-| 64 | 5 Ascended | **Infinitox** | Stone/Mind | - | cosmic titan with six realm gems glowing in its gauntlet, poised to snap, galaxy cape |
+| 62 | 3 Veteran | **Titanox** | Stone/Brawl | Hold Taleshards from 5 realms | massive purple stone brute in gold armor, four gems in its gauntlet |
+| 63 | 4 Elite | **Gauntlord** | Stone/Mind | Level up holding all 6 Taleshards (one per realm) | colossal titan in a gold helm, five gems blazing in its gauntlet, grim face |
+| 64 | 5 Ascended | **Infinitox** | Stone/Mind | - | cosmic titan with six glowing crystal Taleshards in its gauntlet, poised to snap, galaxy cape |
 
 ### Tinkerbeetle line
 _Nod: the genius in red-and-gold powered armor_
