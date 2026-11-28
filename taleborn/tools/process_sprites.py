@@ -1,8 +1,11 @@
 #!/usr/bin/env python3
 """Turn ChatGPT sprite sheets into game-ready Taleborn sprites.
 
+Default is the HIGH-RES look the user chose (2026-11-28): 1920x1080 game, battle sprites on a 384x384
+canvas, party icons on 144x144, full colors and smooth edges. --pixel gives the retro look instead.
+
 Usage:
-  python3 -I taleborn/tools/process_sprites.py LINE_ID SRC_DIR OUT_DIR [--battle 96] [--icon 48]
+  python3 -I taleborn/tools/process_sprites.py LINE_ID SRC_DIR OUT_DIR [--battle 384] [--icon 144] [--pixel --colors 31]
 
 SRC_DIR must contain LINE_ID-F.png, LINE_ID-B.png and LINE_ID-I.png (or LINE_ID-I-v2.png, preferred).
 Dex numbers and names come from taleborn/creatures.csv.
@@ -52,8 +55,30 @@ def remove_background(img, light=228, chroma=22):
         nb[:, 1:] |= bg[:, :-1]; nb[:, :-1] |= bg[:, 1:]
         halo = nb & ~bg & (rgb.min(2) >= 200) & ((rgb.max(2) - rgb.min(2)) <= 30)
         bg |= halo
+    bg |= enclosed_white(rgb, bg)
     rgba = np.dstack([rgb.astype(np.uint8), np.where(bg, 0, 255).astype(np.uint8)])
     return rgba
+
+
+def enclosed_white(rgb, bg, min_area=150):
+    """Background trapped inside shapes (e.g. inside a curled tail) is PURE white and fairly large.
+    Cream wraps and pale hair are tinted or small, so they are kept."""
+    pure = (rgb.min(2) >= 246) & ((rgb.max(2) - rgb.min(2)) <= 8) & ~bg
+    m = Image.fromarray(np.where(pure, 255, 0).astype(np.uint8)).copy()
+    out = np.zeros_like(bg)
+    arr = np.asarray(m)
+    ys, xs = np.nonzero(arr == 255)
+    seen = np.zeros_like(bg)
+    for y, x in zip(ys, xs):
+        if seen[y, x]:
+            continue
+        ImageDraw.floodfill(m, (int(x), int(y)), 77)
+        comp = np.asarray(m) == 77
+        seen |= comp
+        if comp.sum() >= min_area:
+            out |= comp
+        m.paste(0, mask=Image.fromarray((comp * 255).astype(np.uint8)))
+    return out
 
 
 def runs(occ, min_gap, min_len):
@@ -110,10 +135,16 @@ def split_grid(rgba, rows, cols):
 
 
 # ---------- scaling and palette ----------
+HD = True  # set by --pixel to False
+
+
 def area_downscale(rgba, scale):
-    """Average colors of opaque pixels only; a pixel is opaque if >= 50% of its area was."""
+    """HD (default): high-quality smooth resize that keeps all the drawn detail and soft edges.
+    --pixel mode: average colors of opaque pixels only; a pixel is opaque if >= 50% of its area was."""
     h, w = rgba.shape[:2]
     nh, nw = max(1, round(h / scale)), max(1, round(w / scale))
+    if HD:
+        return np.asarray(Image.fromarray(rgba, "RGBA").resize((nw, nh), Image.LANCZOS)).copy()
     im = Image.fromarray(rgba, "RGBA")
     a = np.asarray(im.split()[3].resize((nw, nh), Image.BOX)).astype(np.float32) / 255
     pre = rgba[..., :3].astype(np.float32) * (rgba[..., 3:4] / 255.0)
@@ -126,7 +157,10 @@ def area_downscale(rgba, scale):
 
 
 def palettize(*sprites, colors=15):
-    """Snap one or more sprites to ONE shared palette (so front and back use identical colors)."""
+    """Snap one or more sprites to ONE shared palette (so front and back use identical colors).
+    colors=0 (HD default) keeps the full colors."""
+    if not colors:
+        return list(sprites)
     allpix = np.concatenate([s[s[..., 3] > 0][:, :3] for s in sprites]).reshape(-1, 1, 3)
     pal = Image.fromarray(allpix, "RGB").quantize(colors=colors, method=Image.Quantize.MAXCOVERAGE,
                                                    dither=Image.Dither.NONE)
@@ -185,10 +219,13 @@ def line_rows(line_id):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("line_id"); ap.add_argument("src"); ap.add_argument("out")
-    ap.add_argument("--battle", type=int, nargs="+", default=[96])
-    ap.add_argument("--icon", type=int, nargs="+", default=[48])
-    ap.add_argument("--colors", type=int, default=31)
+    ap.add_argument("--battle", type=int, nargs="+", default=[384])
+    ap.add_argument("--icon", type=int, nargs="+", default=[144])
+    ap.add_argument("--colors", type=int, default=0)
+    ap.add_argument("--pixel", action="store_true", help="retro mode: hard edges + palette (use with --colors 31)")
     args = ap.parse_args()
+    global HD
+    HD = not args.pixel
 
     creatures = line_rows(args.line_id)
     names = [f"{int(r['dex']):03d}_{slug(r['name'])}" for r in creatures]

@@ -69,6 +69,10 @@ That's the same 5 creatures from behind. Then:
 
 That's the little party-menu icons.
 
+> **Make prompt SAK-01-W**
+
+That's the follower sheet: the little top-down walking versions that follow the player around the map.
+
 **Save your favorite FRONT sheet as your "style reference."** From now on, attach that image to the first message of every new chat and say *"Match this style."* This is the best way to keep 300+ creatures looking like one game.
 
 ---
@@ -76,7 +80,7 @@ That's the little party-menu icons.
 ## Step 4: Work through the list
 
 - **One new chat per realm**, or about every 10 prompts. Very long chats start drifting off style. Attach your style reference each time.
-- **The order for every line:** `-F` (front), then `-B` (back), then `-I` (icons).
+- **The order for every line:** `-F` (front), then `-B` (back), then `-I` (icons), then `-W` (the follower that walks behind the player on the map).
 - **Prompt IDs by realm:**
 
 | Code | Realm | Lines | Legendaries |
@@ -102,7 +106,7 @@ Line 01 in each ground realm is the starter, and line 07 is the Paragon (line 13
 
 ## Step 5: Save and check off
 
-1. Download each image. Crop each creature out, remove the white background, and shrink it with **nearest-neighbor** resizing (no smoothing) to 96x96 px (party icons: 48x48). The free sites remove.bg and Piskel can do this.
+1. Put each image in `1 Inbox` and tell Claude *"Check the Taleborn inbox."* Claude crops each creature, removes the white background and saves it at full detail: battle sprites on a 384x384 canvas, party icons at 144x144, followers at 128x128 per frame.
 2. Name the files with the dex number from `ROSTER.md`:
    - `creatures/front/001_kipkip.png`
    - `creatures/back/001_kipkip.png`

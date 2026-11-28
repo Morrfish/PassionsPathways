@@ -25,23 +25,24 @@ Reply "Ready" and wait for my first request.
 1. **One evolution line per message.** The prompt asks for all 5 stages in one sheet, so they look like the same creature.
 2. **Every creature needs a FRONT sprite (facing you) and a BACK sprite (seen from behind).** For each line, make the `-F` prompt first, then the `-B` prompt in the same chat so the designs match, then the `-I` party icons. Full how-to: `CHATGPT_START_HERE.md`.
 3. If one stage comes out wrong, say: *"Redo only stage 3, keep everything else the same."*
-4. **Clean-up after downloading:** crop each sprite, remove the white background, and resize with **nearest-neighbor** (no smoothing) to the final size below. ChatGPT can't hit exact pixel sizes, so you always shrink afterwards.
+4. **Clean-up:** Claude does this with `tools/process_sprites.py`: it crops each sprite, removes the white background (including white trapped inside a curled tail), and fits it onto the canvas sizes below **at full detail** (high-res look, chosen 2026-11-28).
 5. Save with the file names below so the game can load them automatically.
 
 ## Final sizes and file names
 
 | Asset | Final size | File name example |
 |---|---|---|
-| Creature front (battle) | 96 x 96 px | `creatures/front/001_kipkip.png` |
-| Creature back (battle) | 96 x 96 px | `creatures/back/001_kipkip.png` |
-| Sovereign / Quillion front and back | 128 x 128 px (bigger on purpose) | `creatures/front/036_eternoryu.png` |
-| Party icon (2 frames) | 48 x 48 px each, side by side (96 x 48) | `creatures/icon/001_kipkip.png` |
-| Overworld tiles | 16 x 16 px | `tiles/sakuraden_town.png` |
-| Characters, overworld | 16 x 24 px per frame | `chars/player_a_walk.png` |
-| Trainer battle portrait | 96 x 96 px | `trainers/hayate.png` |
-| Item icon | 16 x 16 px | `items/moon_locket.png` |
-| Battle background | 384 x 152 px | `battle_bg/sakuraden_grass.png` |
-| Screen size of the game | 384 x 216 px widescreen (scales exactly 5x to 1920 x 1080) | |
+| Creature front (battle) | 384 x 384 px canvas, full detail | `creatures/front/001_kipkip.png` |
+| Creature back (battle) | 384 x 384 px canvas, full detail | `creatures/back/001_kipkip.png` |
+| Sovereign / Quillion front and back | 512 x 512 px (bigger on purpose) | `creatures/front/036_shoukai.png` |
+| Party icon (2 frames) | 144 x 144 px each, side by side (288 x 144) | `creatures/icon/001_kipkip.png` |
+| **Follower** (walks behind the player) | 128 x 128 px per frame, 6 frames in a row (down x2, up x2, left x2; right = mirrored left) | `creatures/follow/001_kipkip.png` |
+| Overworld tiles | 64 x 64 px | `tiles/sakuraden_town.png` |
+| Characters, overworld | 64 x 96 px per frame | `chars/player_a_walk.png` |
+| Trainer battle portrait | 384 x 384 px | `trainers/hayate.png` |
+| Item icon | 64 x 64 px | `items/moon_locket.png` |
+| Battle background | 1920 x 760 px | `battle_bg/sakuraden_grass.png` |
+| Screen size of the game | 1920 x 1080 (HD), high-res pixel-art look | |
 
 The dex number is the `dex` column in `creatures.csv`.
 
@@ -49,15 +50,17 @@ The dex number is the `dex` column in `creatures.csv`.
 
 ## A. Creatures (see `CREATURE_PROMPTS.md`)
 
-| Group | Designs | Images (front + back + icon) |
-|---|---|---|
-| 6 starter lines (5 stages) | 30 | 90 |
-| 30 ground-realm lines (5 stages) + 2 Webbit villain-branch stages | 152 | 456 |
-| 12 sky-realm (Midnight Marquee) horror lines (5 stages) | 60 | 180 |
-| 7 Paragon lines (5 stages) | 35 | 105 |
-| 14 Sovereigns (normal + Awakened) | 28 | 84 |
-| Quillion (normal + Awakened) | 2 | 6 |
-| **Total** | **307** | **921** |
+| Group | Designs | Battle images (front + back + icon) | Follower sheets |
+|---|---|---|---|
+| 6 starter lines (5 stages) | 30 | 90 | 30 |
+| 30 ground-realm lines (5 stages) + 2 Webbit villain-branch stages | 152 | 456 | 152 |
+| 12 sky-realm (Midnight Marquee) horror lines (5 stages) | 60 | 180 | 60 |
+| 7 Paragon lines (5 stages) | 35 | 105 | 35 |
+| 14 Sovereigns (normal + Awakened) | 28 | 84 | 14 (normal form only) |
+| Quillion (normal + Awakened) | 2 | 6 | 1 |
+| **Total** | **307** | **921** | **292** |
+
+**Followers:** like the games where your lead creature walks behind you on the map. Battle art can't be reused for this (it's one fixed pose seen from the side, with no walking frames), so every creature gets a small top-down walking sheet: the `-W` prompts. Awakened forms only appear in battle, so they don't need one.
 
 Also needed:
 - [ ] **Shiny palettes**: no new art. Recolor in code.
@@ -68,12 +71,12 @@ Also needed:
 
 ## B. Characters
 
-Each character needs: **battle portrait** (96x96) and, if they walk around, an **overworld sheet** (4 directions x 3 walk frames = 12 frames, 16x24 each).
+Each character needs: **battle portrait** (96x96) and, if they walk around, an **overworld sheet** (4 directions x 3 walk frames = 12 frames, 64x96 px each).
 
 **Overworld-sheet prompt template:**
 ```
 Top-down overworld walking sprite sheet for a GBA/DS-era style RPG. Character: [DESCRIPTION].
-4 rows (facing down, up, left, right) x 3 columns (step left, standing, step right). Tiny chunky 16x24 pixel proportions,
+4 rows (facing down, up, left, right) x 3 columns (step left, standing, step right). Chunky proportions (each frame is 64x96 px in the game),
 big head, white background, no text.
 ```
 **Battle-portrait prompt template:**
@@ -156,7 +159,7 @@ Each needs a portrait and a walk sheet. **35 characters.** Also a badge icon for
 
 **Tileset prompt template:**
 ```
-Top-down 16x16 pixel tileset sheet for a GBA/DS-era style RPG, [REALM] theme: [DESCRIPTION].
+Top-down pixel-art tileset sheet (each tile is 64x64 px in the game) for a GBA/DS-era style RPG, [REALM] theme: [DESCRIPTION].
 Include: ground, path, grass, tall grass (wild creature grass), water edges, trees, cliffs, fences, signs,
 building roofs and walls, doors, windows. Arrange as a neat grid of square tiles, no text.
 ```
@@ -202,11 +205,11 @@ Pixel art battle background for a GBA/DS-era style monster RPG, [SCENE]. Two fla
 
 ---
 
-## E. Items (16 x 16 icons)
+## E. Items (64 x 64 icons)
 
 **Item-icon prompt template (do 10 to 16 at once):**
 ```
-Sheet of 16x16 pixel art item icons for a GBA/DS-era style RPG, evenly spaced in a grid, white background, no text:
+Sheet of detailed pixel-art item icons (each shown at 64x64 px) for a GBA/DS-era style RPG, evenly spaced in a grid, white background, no text:
 [LIST OF ITEMS WITH SHORT DESCRIPTIONS]
 ```
 
@@ -266,6 +269,7 @@ Pixel art battle effect animation, 6 frames in a row, GBA/DS-era style, [TYPE] a
 | Category | Images |
 |---|---|
 | Creatures (front, back, icon) | 921 |
+| Creature followers (walking sheets) | 292 |
 | Characters (portraits + walk sheets, including main cast, 35 bosses, 70 trainers and townspeople, staff) | about 200 |
 | Badges (Chapter Seals, Ticket Stubs, Final Reel) | 29 |
 | Tilesets and maps | about 59 |
@@ -273,6 +277,6 @@ Pixel art battle effect animation, 6 frames in a row, GBA/DS-era style, [TYPE] a
 | Items | about 100 |
 | UI pieces | about 63 |
 | Battle effects | 26 |
-| **Total** | **about 1,435 images** |
+| **Total** | **about 1,727 images** |
 
 **Don't make them all at once.** Start with the Phase 1 list (Section 9 of `GAME_DESIGN.md`): Style Lock test, the player, the Professor, the rival, the Sakuraden tileset, the 7 Sakuraden creature lines and the battle UI. Once those look right together, the rest follows the same recipe.
