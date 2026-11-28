@@ -158,397 +158,419 @@ _Nod: the bald hero so strong he ends every fight with a single punch and is bor
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 322 | 1 Seedling | **Ippanmo** | Brawl | - | round pink naked mole rat with a shiny bald head, gold rubber gloves, short pink cape and a totally bored deadpan face |
+| 322 | 1 Seedling | **Ippanmo** | Brawl | Level 30 | round pink naked mole rat with a shiny bald head, gold rubber gloves, short pink cape and a totally bored deadpan face |
+| 323 | 2 Rookie | **Ippanken** | Brawl | Win 20 battles with a single hit (Training Diary) | taller pink mole rat with a broad chest, scuffed gold gloves and a frayed pink cape snapping in the wind, yawning mid-stride |
+| 324 | 3 Veteran | **Ippanrai** | Brawl/Ki | Level 60 after the Final Arc is cleared | muscular pink mole rat wrapped in a crackling gold ki aura, gloves glowing white-hot, cape torn into ribbons, face still totally bored |
+| 325 | 4 Elite | **Ippanzen** | Ki/Brawl | - | towering serene mole rat seated cross-legged on a split boulder, gold gloves resting on its knees, a sunrise-colored aura flaring behind its bored eyes |
 
 ### Shizupuff line
 _Nod: the quiet psychic boy whose bottled-up feelings count up to an explosion at one hundred percent_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 323 | 1 Seedling | **Shizupuff** | Mind | Level 26 | small calm cyan pufferfish with a neat ink-black bowl-cut fin crest, a tiny gold gauge on its side sitting empty |
-| 324 | 2 Rookie | **Kanjopuff** | Mind/Tide | Level up after it has been hit by 100 attacks (its feelings reach one hundred) | half-inflated cyan pufferfish with spoons floating around it, its side gauge glowing pink and filling up |
-| 325 | 3 Veteran | **Hyakupuff** | Mind/Ki | - | huge fully inflated pufferfish blazing with a swirling pink-and-cyan psychic aura, glowing spines, eyes calm and blank |
+| 326 | 1 Seedling | **Shizupuff** | Mind | Level 26 | small calm cyan pufferfish with a neat ink-black bowl-cut fin crest, a tiny gold gauge on its side sitting empty |
+| 327 | 2 Rookie | **Kanjopuff** | Mind/Tide | Level up after it has been hit by 100 attacks (its feelings reach one hundred) | half-inflated cyan pufferfish with spoons floating around it, its side gauge glowing pink and filling up |
+| 328 | 3 Veteran | **Hyakupuff** | Mind/Ki | - | huge fully inflated pufferfish blazing with a swirling pink-and-cyan psychic aura, glowing spines, eyes calm and blank |
 
 ### Yankatoo line
 _Nod: the slick-haired delinquent who died saving a kid and came back as a spirit detective firing blasts from one finger_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 326 | 1 Seedling | **Yankatoo** | Spirit | Faint once, then win a battle (it comes back from the other side) | small white cockatoo chick with a slicked-back pink pompadour crest and an open cyan school jacket, wingtip pointed like a finger |
-| 327 | 2 Rookie | **Reikatoo** | Spirit/Ki | Level 45 at the Spirit Gate | cockatoo in a cyan student uniform pointing one wingtip, a glowing cyan spirit orb charging at the tip, cocky smirk |
-| 328 | 3 Veteran | **Makaitoo** | Ki/Spirit | - | tall cockatoo with a long pink crest flowing down its back, glowing gold markings, firing a huge cyan spirit blast from one wingtip |
+| 329 | 1 Seedling | **Yankatoo** | Spirit | Faint once, then win a battle (it comes back from the other side) | small white cockatoo chick with a slicked-back pink pompadour crest and an open cyan school jacket, wingtip pointed like a finger |
+| 330 | 2 Rookie | **Reikatoo** | Spirit/Ki | Level 45 at the Spirit Gate | cockatoo in a cyan student uniform pointing one wingtip, a glowing cyan spirit orb charging at the tip, cocky smirk |
+| 331 | 3 Veteran | **Makaitoo** | Ki/Spirit | - | tall cockatoo with a long pink crest flowing down its back, glowing gold markings, firing a huge cyan spirit blast from one wingtip |
 
 ### Kibamaru line (SPLIT)
 _Nod: the half-demon dog boy whose demon blood takes over whenever he loses his great fang sword_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 329 | 1 Seedling | **Kibamaru** | Shadow | Level 16 | small ink-black dhole pup with gold eyes, fuzzy triangle ears, a cyan haori and a cord of pink sakura beads around its neck |
-| 330 | 2 Rookie | **Kibanyou** | Shadow/Ki | Level 38 while holding a Fang Cleaver (it stays itself) (or Level 38 while holding no item (its demon blood takes over) -> Kibaryoma) | dhole wanderer in a cyan haori swinging a chipped fang cleaver bigger than itself, pink bead cord bouncing |
-| 331 | 3 Veteran | **Kibagami** | Ki/Metal | - | grand dhole in a long cyan haori, its fang cleaver transformed into a massive glowing gold blade, standing guard |
-| 332 | 3 Veteran (branch) | **Kibaryoma** | Shadow/Dread | - | SPLIT PATH: wild ink-black dhole with jagged violet cheek stripes, blood-red eyes and long claws, no sword, crouched to pounce |
+| 332 | 1 Seedling | **Kibamaru** | Shadow | Level 16 | small ink-black dhole pup with gold eyes, fuzzy triangle ears, a cyan haori and a cord of pink sakura beads around its neck |
+| 333 | 2 Rookie | **Kibanyou** | Shadow/Ki | Level 38 while holding a Fang Cleaver (it stays itself) (or Level 38 while holding no item (its demon blood takes over) -> Kibaryoma) | dhole wanderer in a cyan haori swinging a chipped fang cleaver bigger than itself, pink bead cord bouncing |
+| 334 | 3 Veteran | **Kibagami** | Ki/Metal | - | grand dhole in a long cyan haori, its fang cleaver transformed into a massive glowing gold blade, standing guard |
+| 335 | 3 Veteran (branch) | **Kibaryoma** | Shadow/Dread | - | SPLIT PATH: wild ink-black dhole with jagged violet cheek stripes, blood-red eyes and long claws, no sword, crouched to pounce |
 
 ### Kuwabot line
 _Nod: the teen who stumbles into a prototype war machine and duels a masked ace rival_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 333 | 1 Seedling | **Kuwabot** | Metal | Level 22 at the Neon Hangar | little ink-black stag beetle sitting in a round pink cockpit pod with tiny thrusters, small gold mandible crest |
-| 334 | 2 Rookie | **Kuwasuit** | Metal/Gale | Defeat 5 trainers whose lead Echo is a Metal-type | stag beetle sealed inside a pink-and-ink humanoid war suit with a beam rifle and round shield, gold mandible crest |
-| 335 | 3 Veteran | **Kuwarex** | Metal/Volt | Level 55 with max Bond | towering beetle war suit with a cyan beam saber, winged thruster pack and flared gold mandible crest, mid-charge |
-| 336 | 4 Elite | **Kuwazenith** | Metal/Radiant | - | colossal gold-and-pink beetle mech with a halo of floating cyan beam blades, wings of light spread over the stars |
+| 336 | 1 Seedling | **Kuwabot** | Metal | Level 22 at the Neon Hangar | little ink-black stag beetle sitting in a round pink cockpit pod with tiny thrusters, small gold mandible crest |
+| 337 | 2 Rookie | **Kuwasuit** | Metal/Gale | Defeat 5 trainers whose lead Echo is a Metal-type | stag beetle sealed inside a pink-and-ink humanoid war suit with a beam rifle and round shield, gold mandible crest |
+| 338 | 3 Veteran | **Kuwarex** | Metal/Volt | Level 55 with max Bond | towering beetle war suit with a cyan beam saber, winged thruster pack and flared gold mandible crest, mid-charge |
+| 339 | 4 Elite | **Kuwazenith** | Metal/Radiant | - | colossal gold-and-pink beetle mech with a halo of floating cyan beam blades, wings of light spread over the stars |
 
 ### Syncotl line
 _Nod: the reluctant boy pilot whose biomechanical giant goes berserk and howls when its power runs out_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 337 | 1 Seedling | **Syncotl** | Metal | Level 30 with max Bond (the sync rises) | small pink axolotl in a sleek cyan pilot suit, a long ink-black power cable trailing from its back like a tail |
-| 338 | 2 Rookie | **Kidotl** | Metal/Dread | Use up all the PP of one move in a battle, then win (it goes berserk) | lanky axolotl in ink-black-and-pink armor plates with a single horn on its helm, power cable plugged into its back |
-| 339 | 3 Veteran | **Bousotl** | Dread/Metal | - | berserk giant axolotl with its armor cracked open, jaw unhinged in a howl, glowing cyan eyes, power cable snapped |
+| 340 | 1 Seedling | **Syncotl** | Metal | Level 30 with max Bond (the sync rises) | small pink axolotl in a sleek cyan pilot suit, a long ink-black power cable trailing from its back like a tail |
+| 341 | 2 Rookie | **Kidotl** | Metal/Dread | Use up all the PP of one move in a battle, then win (it goes berserk) | lanky axolotl in ink-black-and-pink armor plates with a single horn on its helm, power cable plugged into its back |
+| 342 | 3 Veteran | **Bousotl** | Dread/Metal | - | berserk giant axolotl with its armor cracked open, jaw unhinged in a howl, glowing cyan eyes, power cable snapped |
 
 ### Dougukoa line
 _Nod: the round robot cat from the future who pulls amazing gadgets out of his belly pocket_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 340 | 1 Seedling | **Dougukoa** | Metal | Level 20 | round little robot koala with pink-and-white metal fur, a cyan gadget satchel and a tiny gold gear charm on its ear |
-| 341 | 2 Rookie | **Miraikoa** | Metal/Mind | Level up while holding a Time Gear | robot koala pulling a huge glowing gadget out of its satchel, a ring of tiny helper drones buzzing around it |
-| 342 | 3 Veteran | **Jikukoa** | Mind/Metal | - | big robot koala riding a flying carpet of gold gears through a swirling time tunnel, its satchel spilling stars |
+| 343 | 1 Seedling | **Dougukoa** | Metal | Level 20 | round little robot koala with pink-and-white metal fur, a cyan gadget satchel and a tiny gold gear charm on its ear |
+| 344 | 2 Rookie | **Miraikoa** | Metal/Mind | Level up while holding a Time Gear | robot koala pulling a huge glowing gadget out of its satchel, a ring of tiny helper drones buzzing around it |
+| 345 | 3 Veteran | **Jikukoa** | Mind/Metal | - | big robot koala riding a flying carpet of gold gears through a swirling time tunnel, its satchel spilling stars |
 
 ### Tsubajet line
 _Nod: the ace pilot of a jet that transforms into a robot, while a pop idol's song ends the war_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 343 | 1 Seedling | **Tsubajet** | Gale | Level 24 | small swallow chick in a tiny flight helmet, cyan-and-pink jet fins on its wings, goggles pushed up |
-| 344 | 2 Rookie | **Swiftroid** | Gale/Metal | Level 38 | swallow half-transformed into a robot, wings folding into arms, missiles spiraling out in pink contrails |
-| 345 | 3 Veteran | **Hanegaroid** | Metal/Gale | Level up while a Radiant-type that knows a sound move is in the party (her song) | sleek swallow battle robot standing tall, wing cannons glowing cyan, gold tail fins flared |
-| 346 | 4 Elite | **Utawing** | Gale/Radiant | - | huge transforming swallow mech with its cockpit open, a tiny pink idol microphone on its shoulder, notes of light around it |
+| 346 | 1 Seedling | **Tsubajet** | Gale | Level 24 | small swallow chick in a tiny flight helmet, cyan-and-pink jet fins on its wings, goggles pushed up |
+| 347 | 2 Rookie | **Swiftroid** | Gale/Metal | Level 38 | swallow half-transformed into a robot, wings folding into arms, missiles spiraling out in pink contrails |
+| 348 | 3 Veteran | **Hanegaroid** | Metal/Gale | Level up while a Radiant-type that knows a sound move is in the party (her song) | sleek swallow battle robot standing tall, wing cannons glowing cyan, gold tail fins flared |
+| 349 | 4 Elite | **Utawing** | Gale/Radiant | - | huge transforming swallow mech with its cockpit open, a tiny pink idol microphone on its shoulder, notes of light around it |
 
 ### Spinoose line
 _Nod: the hip-hop wandering samurai trio searching for the samurai who smells of sunflowers_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 347 | 1 Seedling | **Spinoose** | Brawl | Level 20 | scrappy mongoose kit in a pink haori and cyan bandana, spinning on its head in a breakdance with a wooden sword |
-| 348 | 2 Rookie | **Scratchoose** | Brawl/Ki | Level up in Yuugure Shrine Town while holding a Sunflower Seed | mongoose samurai in a breakdance spin-kick, katana flashing, gold sandals, a sunflower tucked in its scarf |
-| 349 | 3 Veteran | **Himawoose** | Ki/Gale | - | tall mongoose ronin in a long pink coat, katana held behind its back, a field of gold sunflowers spiraling around it |
+| 350 | 1 Seedling | **Spinoose** | Brawl | Level 20 | scrappy mongoose kit in a pink haori and cyan bandana, spinning on its head in a breakdance with a wooden sword |
+| 351 | 2 Rookie | **Scratchoose** | Brawl/Ki | Level up in Yuugure Shrine Town while holding a Sunflower Seed | mongoose samurai in a breakdance spin-kick, katana flashing, gold sandals, a sunflower tucked in its scarf |
+| 352 | 3 Veteran | **Himawoose** | Ki/Gale | - | tall mongoose ronin in a long pink coat, katana held behind its back, a field of gold sunflowers spiraling around it |
 
 ### Mahoram line (SPLIT)
 _Nod: the kind girl offered a wish contract by a cute creature, where hope can curdle into a witch of despair_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 350 | 1 Seedling | **Mahoram** | Radiant | Level 22 after you accept the wish contract at the Wishing Well | fluffy pink lamb with a cyan ribbon, a tiny gold egg-shaped gem on its collar, wide hopeful eyes |
-| 351 | 2 Rookie | **Kiboram** | Radiant/Mind | Level 42 while holding a Bright Wishgem (hope) (or Level 42 while holding a Clouded Wishgem (despair) -> Zetsuboram) | lamb in a frilly pink-and-white magical dress with a bow made of light, its gold collar gem glowing |
-| 352 | 3 Veteran | **Hikariram** | Radiant/Divine | - | lamb goddess in a flowing white-and-gold gown, pink wool streaming like hair, huge feathered wings of light, bow raised |
-| 353 | 3 Veteran (branch) | **Zetsuboram** | Dread/Shadow | - | SPLIT PATH: monstrous ink-black ram witch with a cracked gold gem for a heart, a warped candy-colored maze behind it, horns tangled in thorny ribbons |
+| 353 | 1 Seedling | **Mahoram** | Radiant | Level 22 after you accept the wish contract at the Wishing Well | fluffy pink lamb with a cyan ribbon, a tiny gold egg-shaped gem on its collar, wide hopeful eyes |
+| 354 | 2 Rookie | **Kiboram** | Radiant/Mind | Level 42 while holding a Bright Wishgem (hope) (or Level 42 while holding a Clouded Wishgem (despair) -> Zetsuboram) | lamb in a frilly pink-and-white magical dress with a bow made of light, its gold collar gem glowing |
+| 355 | 3 Veteran | **Hikariram** | Radiant/Divine | - | lamb goddess in a flowing white-and-gold gown, pink wool streaming like hair, huge feathered wings of light, bow raised |
+| 356 | 3 Veteran (branch) | **Zetsuboram** | Dread/Shadow | - | SPLIT PATH: monstrous ink-black ram witch with a cracked gold gem for a heart, a warped candy-colored maze behind it, horns tangled in thorny ribbons |
 
 ### Futapen line
 _Nod: two ordinary girls who hold hands to transform into fist-fighting magical heroines_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 354 | 1 Seedling | **Futapen** | Radiant | Max Bond | two tiny penguin chicks, one pink and one cyan, holding flippers, wearing matching gold heart brooches |
-| 355 | 2 Rookie | **Kyuapen** | Radiant/Brawl | Level 40 while another Radiant-type is in the party | two penguins in frilly pink and cyan fighting dresses, flippers clasped, their free flippers balled into glowing fists |
-| 356 | 3 Veteran | **Kirapen** | Radiant/Ki | - | two grand penguin heroines back to back in gold-trimmed gowns, joined flippers firing a rainbow-gold beam |
+| 357 | 1 Seedling | **Futapen** | Radiant | Max Bond | two tiny penguin chicks, one pink and one cyan, holding flippers, wearing matching gold heart brooches |
+| 358 | 2 Rookie | **Kyuapen** | Radiant/Brawl | Level 40 while another Radiant-type is in the party | two penguins in frilly pink and cyan fighting dresses, flippers clasped, their free flippers balled into glowing fists |
+| 359 | 3 Veteran | **Kirapen** | Radiant/Ki | - | two grand penguin heroines back to back in gold-trimmed gowns, joined flippers firing a rainbow-gold beam |
 
 ### Fudalet line (MULTI-FORM)
 _Nod: the schoolgirl who captures magical cards, each one an elemental spirit with its own form_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 357 | 1 Seedling | **Fudalet** | Radiant | Several evolutions: Use a Wind Card -> Fudakaze; Use a Wave Card -> Fudamizu; Use a Flame Card -> Fudahomura; Use an Earth Card -> Fudaiwa; Use a Thunder Card -> Fudarai; Level up at night while holding a Shadow Card -> Fudakage; Level up while it snows holding a Snow Card -> Fudayuki; Max Bond in daytime -> Fudahikari | tiny pink sugar glider curled up inside a glowing gold-and-cyan card, a sakura-tipped tail, sleepy sparkly eyes |
-| 358 | 2 Rookie (form) | **Fudakaze** | Gale | - | pink sugar glider spirit with cyan wind-ribbon wings, gliding on a swirl of petals, a gold card on its chest |
-| 359 | 2 Rookie (form) | **Fudamizu** | Tide | - | sugar glider spirit made of flowing cyan water with a pink fin-like tail, a gold card on its chest |
-| 360 | 2 Rookie (form) | **Fudahomura** | Blaze | - | sugar glider spirit with blazing gold-and-pink flame fur and ember wings, a gold card on its chest |
-| 361 | 2 Rookie (form) | **Fudaiwa** | Stone | - | sturdy sugar glider spirit with pink crystal plates on its back, standing on a floating rock, a gold card on its chest |
-| 362 | 2 Rookie (form) | **Fudarai** | Volt | - | sugar glider spirit crackling with cyan lightning, zigzag gold tail, fur standing on end, a gold card on its chest |
-| 363 | 2 Rookie (form) | **Fudakage** | Shadow | - | ink-black sugar glider spirit with a cloak of shadow wings and glowing pink eyes, a gold card on its chest |
-| 364 | 2 Rookie (form) | **Fudayuki** | Frost | - | white sugar glider spirit with frosty cyan wings and a snowflake crown, flakes swirling, a gold card on its chest |
-| 365 | 2 Rookie (form) | **Fudahikari** | Radiant | - | glowing gold-and-pink sugar glider spirit with angel-feather wings and a sakura halo, a gold card on its chest |
+| 360 | 1 Seedling | **Fudalet** | Radiant | Several evolutions: Use a Wind Card -> Fudakaze; Use a Wave Card -> Fudamizu; Use a Flame Card -> Fudahomura; Use an Earth Card -> Fudaiwa; Use a Thunder Card -> Fudarai; Level up at night while holding a Shadow Card -> Fudakage; Level up while it snows holding a Snow Card -> Fudayuki; Max Bond in daytime -> Fudahikari | tiny pink sugar glider curled up inside a glowing gold-and-cyan card, a sakura-tipped tail, sleepy sparkly eyes |
+| 361 | 2 Rookie (form) | **Fudakaze** | Gale | Level 36 | pink sugar glider spirit with cyan wind-ribbon wings, gliding on a swirl of petals, a gold card on its chest |
+| 362 | 3 Veteran (form) | **Arashifuda** | Gale/Radiant | - | larger sugar glider spirit riding a cyclone of sakura petals, four cyan wind-ribbon wings fanned wide, the gold card on its chest shining |
+| 363 | 2 Rookie (form) | **Fudamizu** | Tide | Level up in rainy weather | sugar glider spirit made of flowing cyan water with a pink fin-like tail, a gold card on its chest |
+| 364 | 3 Veteran (form) | **Umifuda** | Tide/Radiant | - | graceful sugar glider spirit of rolling cyan waves with a long pink fin tail and a foam crown, the gold card on its chest shining |
+| 365 | 2 Rookie (form) | **Fudahomura** | Blaze | Level 36 in daytime | sugar glider spirit with blazing gold-and-pink flame fur and ember wings, a gold card on its chest |
+| 366 | 3 Veteran (form) | **Kaenfuda** | Blaze/Radiant | - | blazing sugar glider spirit with a mane of gold-and-pink fire and wide phoenix-like ember wings, the gold card on its chest shining |
+| 367 | 2 Rookie (form) | **Fudaiwa** | Stone | Level up at the Ichiban Steps | sturdy sugar glider spirit with pink crystal plates on its back, standing on a floating rock, a gold card on its chest |
+| 368 | 3 Veteran (form) | **Daichifuda** | Stone/Radiant | - | sturdy sugar glider spirit armored in pink crystal plates, riding a floating island of rock and roots, the gold card on its chest shining |
+| 369 | 2 Rookie (form) | **Fudarai** | Volt | Level up in a thunderstorm | sugar glider spirit crackling with cyan lightning, zigzag gold tail, fur standing on end, a gold card on its chest |
+| 370 | 3 Veteran (form) | **Ikazufuda** | Volt/Radiant | - | sugar glider spirit wreathed in a storm of cyan lightning bolts, its zigzag gold tail splitting into three, the gold card on its chest shining |
+| 371 | 2 Rookie (form) | **Fudakage** | Shadow | Level 40 on a new-moon night | ink-black sugar glider spirit with a cloak of shadow wings and glowing pink eyes, a gold card on its chest |
+| 372 | 3 Veteran (form) | **Yamifuda** | Shadow/Mind | - | ink-black sugar glider spirit wrapped in a great cloak of starless shadow, glowing pink eyes and a halo of dark cards, the gold card on its chest shining |
+| 373 | 2 Rookie (form) | **Fudayuki** | Frost | Level 40 in Yukimi Highlands | white sugar glider spirit with frosty cyan wings and a snowflake crown, flakes swirling, a gold card on its chest |
+| 374 | 3 Veteran (form) | **Hyoufuda** | Frost/Radiant | - | regal white sugar glider spirit with crystal ice wings and a tall snowflake crown, a blizzard swirling at its feet, the gold card on its chest shining |
+| 375 | 2 Rookie (form) | **Fudahikari** | Radiant | Use a Star Card | glowing gold-and-pink sugar glider spirit with angel-feather wings and a sakura halo, a gold card on its chest |
+| 376 | 3 Veteran (form) | **Hoshifuda** | Radiant/Divine | - | radiant gold-and-pink sugar glider spirit with six angel-feather wings and a ring of seven tiny orbiting cards, the gold card on its chest shining |
 
 ### Tobikko line
 _Nod: the short volleyball spiker who jumps higher than anyone, paired with a genius setter_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 366 | 1 Seedling | **Tobikko** | Gale | Level 18 | tiny sandy jerboa with huge springy back feet, an ink-black-and-pink team jersey, hugging a gold volleyball |
-| 367 | 2 Rookie | **Tobiace** | Gale/Brawl | Win 10 Double Battles | jerboa in an ink-black team jersey leaping high above a net, one paw raised to spike a gold volleyball |
-| 368 | 3 Veteran | **Tobisora** | Gale/Ki | - | jerboa ace hanging at the peak of an enormous jump, gold volleyball blazing, cyan wings of wind trailing its feet |
+| 377 | 1 Seedling | **Tobikko** | Gale | Level 18 | tiny sandy jerboa with huge springy back feet, an ink-black-and-pink team jersey, hugging a gold volleyball |
+| 378 | 2 Rookie | **Tobiace** | Gale/Brawl | Win 10 Double Battles | jerboa in an ink-black team jersey leaping high above a net, one paw raised to spike a gold volleyball |
+| 379 | 3 Veteran | **Tobisora** | Gale/Ki | - | jerboa ace hanging at the peak of an enormous jump, gold volleyball blazing, cyan wings of wind trailing its feet |
 
 ### Dankuroo line
 _Nod: the red-haired delinquent who joins the basketball team to impress a girl and becomes a rebound king_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 369 | 1 Seedling | **Dankuroo** | Brawl | Level 22 | lanky kangaroo joey with a spiky pink buzz-cut tuft, ink-black tank top, spinning a gold basketball on one claw |
-| 370 | 2 Rookie | **Rebakuroo** | Brawl/Ki | Win 10 battles where it was the last Echo you sent out | tall kangaroo in a cyan-and-ink jersey leaping for a rebound, tail braced, wild grin |
-| 371 | 3 Veteran | **Tensaikuroo** | Ki/Brawl | - | towering kangaroo slamming a gold ball through a hoop, sweatband on its brow, bandaged back, pink fighting-spirit flames |
+| 380 | 1 Seedling | **Dankuroo** | Brawl | Level 22 | lanky kangaroo joey with a spiky pink buzz-cut tuft, ink-black tank top, spinning a gold basketball on one claw |
+| 381 | 2 Rookie | **Rebakuroo** | Brawl/Ki | Win 10 battles where it was the last Echo you sent out | tall kangaroo in a cyan-and-ink jersey leaping for a rebound, tail braced, wild grin |
+| 382 | 3 Veteran | **Tensaikuroo** | Ki/Brawl | - | towering kangaroo slamming a gold ball through a hoop, sweatband on its brow, bandaged back, pink fighting-spirit flames |
 
 ### Ringobat line
 _Nod: the honor student who finds a death god's notebook and decides to become the god of a new world_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 372 | 1 Seedling | **Ringobat** | Shadow | Level 26 at night | small ink-black fruit bat hugging a shiny pink apple and a blank gold-edged notebook, curious grin |
-| 373 | 2 Rookie | **Shinikomori** | Shadow/Mind | Level up at midnight while holding a Black Ledger | lanky fruit bat with ragged wings and gold-ringed eyes, scribbling in an ink-black notebook with a quill |
-| 374 | 3 Veteran | **Shinikabat** | Shadow/Dread | - | tall gaunt fruit bat god with a crown of black feathers, a notebook floating open beside it, wide unsettling grin, apple core in claw |
+| 383 | 1 Seedling | **Ringobat** | Shadow | Level 26 at night | small ink-black fruit bat hugging a shiny pink apple and a blank gold-edged notebook, curious grin |
+| 384 | 2 Rookie | **Shinikomori** | Shadow/Mind | Level up at midnight while holding a Black Ledger | lanky fruit bat with ragged wings and gold-ringed eyes, scribbling in an ink-black notebook with a quill |
+| 385 | 3 Veteran | **Shinikabat** | Shadow/Dread | - | tall gaunt fruit bat god with a crown of black feathers, a notebook floating open beside it, wide unsettling grin, apple core in claw |
 
 ### Koorine line
 _Nod: the anxious figure skater coached by his flamboyant idol, gliding toward a gold medal_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 375 | 1 Seedling | **Koorine** | Frost | Level 24 with max Bond | fluffy grey cygnet in tiny gold skates and a cyan scarf, wobbling nervously on a patch of ice |
-| 376 | 2 Rookie | **Swanspin** | Frost/Ki | Level up while it snows | graceful swan in a sparkling ink-black and pink costume, spinning on one gold skate blade |
-| 377 | 3 Veteran | **Kinswan** | Frost/Radiant | - | majestic white swan in mid-leap of a quadruple jump, gold medal glowing on its chest, cyan ice crystals spiraling |
+| 386 | 1 Seedling | **Koorine** | Frost | Level 24 with max Bond | fluffy grey cygnet in tiny gold skates and a cyan scarf, wobbling nervously on a patch of ice |
+| 387 | 2 Rookie | **Swanspin** | Frost/Ki | Level up while it snows | graceful swan in a sparkling ink-black and pink costume, spinning on one gold skate blade |
+| 388 | 3 Veteran | **Kinswan** | Frost/Radiant | - | majestic white swan in mid-leap of a quadruple jump, gold medal glowing on its chest, cyan ice crystals spiraling |
 
 ### Togeko line
 _Nod: the sleepy tofu delivery boy who drifts down mountain passes in his dad's old car_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 378 | 1 Seedling | **Togeko** | Gale | Level 20 at dawn (the morning delivery) | sleepy cyan gecko yawning, a full cup of water balanced on its back and a little pink tofu box in its tail |
-| 379 | 2 Rookie | **Togedrift** | Gale/Volt | Level up on the Ichiban Steps at night | gecko sliding sideways on four paws down a mountain road, gold sparks off its claws, the water cup unspilled |
-| 380 | 3 Veteran | **Togekami** | Gale/Ki | - | sleek racing gecko streaking around a hairpin turn trailing pink-and-cyan light, cool half-lidded eyes |
+| 389 | 1 Seedling | **Togeko** | Gale | Level 20 at dawn (the morning delivery) | sleepy cyan gecko yawning, a full cup of water balanced on its back and a little pink tofu box in its tail |
+| 390 | 2 Rookie | **Togedrift** | Gale/Volt | Level up on the Ichiban Steps at night | gecko sliding sideways on four paws down a mountain road, gold sparks off its claws, the water cup unspilled |
+| 391 | 3 Veteran | **Togekami** | Gale/Ki | - | sleek racing gecko streaking around a hairpin turn trailing pink-and-cyan light, cool half-lidded eyes |
 
 ### Kekihamu line
 _Nod: the after-school light music club who mostly drink tea and eat cake, then rock out_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 381 | 1 Seedling | **Kekihamu** | Toon | Feed it 10 Moon Mochi | round cream hamster nibbling a strawberry shortcake, a pink guitar strapped on that is bigger than it is |
-| 382 | 2 Rookie | **Gitahamu** | Toon/Radiant | Level up on Mira's stage at Starfall Academy | hamster in a school blazer with a cyan tie strumming a pink guitar, a teacup resting on the amp beside it |
-| 383 | 3 Veteran | **Rokkuhamu** | Radiant/Toon | - | hamster rock star leaping on stage with its pink guitar under a gold spotlight, tea set and cake stacked on the amp |
+| 392 | 1 Seedling | **Kekihamu** | Toon | Feed it 10 Moon Mochi | round cream hamster nibbling a strawberry shortcake, a pink guitar strapped on that is bigger than it is |
+| 393 | 2 Rookie | **Gitahamu** | Toon/Radiant | Level up on Mira's stage at Starfall Academy | hamster in a school blazer with a cyan tie strumming a pink guitar, a teacup resting on the amp beside it |
+| 394 | 3 Veteran | **Rokkuhamu** | Radiant/Toon | - | hamster rock star leaping on stage with its pink guitar under a gold spotlight, tea set and cake stacked on the amp |
 
 ### Campmot line
 _Nod: the girls who go winter camping alone or together, cooking noodles by a lake with a mountain view_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 384 | 1 Seedling | **Campmot** | Blaze | Walk 5,000 steps with it leading, then level up at night by Blossom Road | chubby marmot in a puffy pink down coat and cyan beanie, holding a steaming cup of noodles by a tiny campfire |
-| 385 | 2 Rookie | **Yamamot** | Blaze/Stone | - | marmot lounging in a camping chair by a big crackling fire, gold lantern hanging from a tent pole, snowy mountains behind |
+| 395 | 1 Seedling | **Campmot** | Blaze | Walk 5,000 steps with it leading, then level up at night by Blossom Road | chubby marmot in a puffy pink down coat and cyan beanie, holding a steaming cup of noodles by a tiny campfire |
+| 396 | 2 Rookie | **Yamamot** | Blaze/Stone | Level 40 | marmot lounging in a camping chair by a big crackling fire, gold lantern hanging from a tent pole, snowy mountains behind |
+| 397 | 3 Veteran | **Takibimot** | Blaze/Stone | Level up on Final Arc Peak on a meteor-shower night | big marmot in a patched pink parka grilling skewers over a ring of mountain stones, a cyan thermos on its hip, snowy pines all around |
+| 398 | 4 Elite | **Hoshimot** | Blaze/Radiant | - | grand marmot wrapped in a starry pink blanket beside a roaring gold bonfire on a summit, cyan meteors streaking across the night sky above |
 
 ### Kokorisu line
 _Nod: the spy dad, assassin mom and mind-reading little girl pretending to be a normal family_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 386 | 1 Seedling | **Kokorisu** | Mind | Level 20 | tiny chipmunk with fuzzy cyan cheek fur and two little pink acorn barrettes, clutching a peanut, smug wide eyes |
-| 387 | 2 Rookie | **Supairisu** | Mind/Shadow | Use a Stellar Badge | chipmunk in a tiny ink-black trench coat and hat, eyes glowing cyan as it reads thoughts, peanut bandolier |
-| 388 | 3 Veteran | **Kazokurisu** | Mind/Radiant | - | chipmunk in an elegant ink-black school uniform with gold trim and a gold star badge, smirking, telepathic sparkles |
+| 399 | 1 Seedling | **Kokorisu** | Mind | Level 20 | tiny chipmunk with fuzzy cyan cheek fur and two little pink acorn barrettes, clutching a peanut, smug wide eyes |
+| 400 | 2 Rookie | **Supairisu** | Mind/Shadow | Use a Stellar Badge | chipmunk in a tiny ink-black trench coat and hat, eyes glowing cyan as it reads thoughts, peanut bandolier |
+| 401 | 3 Veteran | **Kazokurisu** | Mind/Radiant | - | chipmunk in an elegant ink-black school uniform with gold trim and a gold star badge, smirking, telepathic sparkles |
 
 ### Yuujinuki line
 _Nod: the boy who inherited a book of spirit names, guarded by a greedy lucky-charm cat spirit_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 389 | 1 Seedling | **Yuujinuki** | Spirit | Level up at the Spirit Gate while holding a Book of Names | round ceramic tanuki figurine with pink swirl cheeks, a sake bottle and a tiny book of names tied to its back |
-| 390 | 2 Rookie | **Ookinuki** | Spirit/Divine | - | huge ghostly white tanuki beast with long flowing fur, pink-and-gold markings, the little book of names floating beside it |
+| 402 | 1 Seedling | **Yuujinuki** | Spirit | Level up at the Spirit Gate while holding a Book of Names | round ceramic tanuki figurine with pink swirl cheeks, a sake bottle and a tiny book of names tied to its back |
+| 403 | 2 Rookie | **Ookinuki** | Spirit/Divine | Level up at dusk after 50 in-game days in your party | huge ghostly white tanuki beast with long flowing fur, pink-and-gold markings, the little book of names floating beside it |
+| 404 | 3 Veteran | **Shinkinuki** | Divine/Spirit | - | colossal white tanuki guardian crowned with floating gold paper charms, the book of names open and glowing, pink spirit fireflies orbiting its belly |
 
 ### Nitoret line
 _Nod: the black-clad swordsman trapped inside a deadly virtual game, fighting with two swords_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 391 | 1 Seedling | **Nitoret** | Pixel | Level 25 | small ink-black civet in a pixel-edged coat, a glowing cyan health bar floating over its head, one short sword |
-| 392 | 2 Rookie | **Nitoblade** | Pixel/Ki | Win 30 battles, then level up at the Kizuna City arcade | civet swordsman in a long ink-black coat dual-wielding a black blade and a cyan crystal blade |
-| 393 | 3 Veteran | **Nitolord** | Pixel/Metal | - | towering civet in a gold-trimmed black longcoat, two swords crossed, a floating pixel castle behind it |
+| 405 | 1 Seedling | **Nitoret** | Pixel | Level 25 | small ink-black civet in a pixel-edged coat, a glowing cyan health bar floating over its head, one short sword |
+| 406 | 2 Rookie | **Nitoblade** | Pixel/Ki | Win 30 battles, then level up at the Kizuna City arcade | civet swordsman in a long ink-black coat dual-wielding a black blade and a cyan crystal blade |
+| 407 | 3 Veteran | **Nitolord** | Pixel/Metal | - | towering civet in a gold-trimmed black longcoat, two swords crossed, a floating pixel castle behind it |
 
 ### Kaerimu line
 _Nod: the boy dropped into a fantasy world who returns by death, reliving the same day until he saves everyone_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 394 | 1 Seedling | **Kaerimu** | Shadow | Faint 5 times (it always comes back) | small grey dormouse in an ink-black tracksuit with pink trim, clutching a cracked gold hourglass |
-| 395 | 2 Rookie | **Modorimu** | Shadow/Mind | Level 45 | tired-eyed dormouse with a ghostly ink-black hand wrapped around its heart, gold hourglass at its hip |
-| 396 | 3 Veteran | **Jikanmu** | Mind/Spirit | - | determined dormouse hero standing inside a ring of a hundred faded copies of itself, hourglass glowing cyan |
+| 408 | 1 Seedling | **Kaerimu** | Shadow | Faint 5 times (it always comes back) | small grey dormouse in an ink-black tracksuit with pink trim, clutching a cracked gold hourglass |
+| 409 | 2 Rookie | **Modorimu** | Shadow/Mind | Level 45 | tired-eyed dormouse with a ghostly ink-black hand wrapped around its heart, gold hourglass at its hip |
+| 410 | 3 Veteran | **Jikanmu** | Mind/Spirit | - | determined dormouse hero standing inside a ring of a hundred faded copies of itself, hourglass glowing cyan |
 
 ### Purumu line
 _Nod: the office worker reborn as a cute slime who eats skills and builds a monster nation_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 397 | 1 Seedling | **Purumu** | Tide | Level 15 | small pink jelly blob with a sakura leaf stuck on top, big dot eyes, wobbling happily |
-| 398 | 2 Rookie | **Kuipuru** | Tide/Mind | Learn 8 different moves (it eats their skills) | pink jelly blob stretching wide to swallow a glowing skill orb, gold sparks swirling inside its body |
-| 399 | 3 Veteran | **Kunipuru** | Tide/Ki | Level up at Hinode Castle with a full party of six (it founds a nation) | pink jelly blob wearing a tiny gold crown and a cyan sash, little monster-village flags planted around it |
-| 400 | 4 Elite | **Maopuru** | Tide/Shadow | Level 60 at night | pink jelly lord shaped like a tall cloaked figure of jelly, ink-black-and-gold coat, glowing cyan eyes |
-| 401 | 5 Ascended | **Tenpuru** | Divine/Tide | - | vast shimmering pink jelly deity with a gold halo and sakura-leaf crown, tiny galaxies floating inside its body |
+| 411 | 1 Seedling | **Purumu** | Tide | Level 15 | small pink jelly blob with a sakura leaf stuck on top, big dot eyes, wobbling happily |
+| 412 | 2 Rookie | **Kuipuru** | Tide/Mind | Learn 8 different moves (it eats their skills) | pink jelly blob stretching wide to swallow a glowing skill orb, gold sparks swirling inside its body |
+| 413 | 3 Veteran | **Kunipuru** | Tide/Ki | Level up at Hinode Castle with a full party of six (it founds a nation) | pink jelly blob wearing a tiny gold crown and a cyan sash, little monster-village flags planted around it |
+| 414 | 4 Elite | **Maopuru** | Tide/Shadow | Level 60 at night | pink jelly lord shaped like a tall cloaked figure of jelly, ink-black-and-gold coat, glowing cyan eyes |
+| 415 | 5 Ascended | **Tenpuru** | Divine/Tide | - | vast shimmering pink jelly deity with a gold halo and sakura-leaf crown, tiny galaxies floating inside its body |
 
 ### Bakuzura line
 _Nod: the useless adventuring party led by a mage who can cast one giant explosion a day and then collapses_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 402 | 1 Seedling | **Bakuzura** | Blaze | Knock itself out with its own move 10 times | tiny round quail chick in a floppy ink-black witch hat with gold trim and a pink eyepatch, waving a stubby staff |
-| 403 | 2 Rookie | **Daibakuzura** | Blaze/Mind | - | quail mage in a cyan cloak and enormous witch hat, staff raised as a giant pink explosion blossoms behind it |
+| 416 | 1 Seedling | **Bakuzura** | Blaze | Knock itself out with its own move 10 times | tiny round quail chick in a floppy ink-black witch hat with gold trim and a pink eyepatch, waving a stubby staff |
+| 417 | 2 Rookie | **Daibakuzura** | Blaze/Mind | Level 38 | quail mage in a cyan cloak and enormous witch hat, staff raised as a giant pink explosion blossoms behind it |
+| 418 | 3 Veteran | **Bakuhana** | Blaze/Mind | Level up while knowing Grand Kaboom at night | tall quail archmage in a gold-trimmed pink robe, its huge hat smoldering with embers, staff topped with a blooming firework crystal |
+| 419 | 4 Elite | **Bakuseiza** | Blaze/Radiant | Use a Crimson Fuse | quail archmage floating on a cushion of smoke, a ring of cyan magic circles spinning around it, hat brim sparkling like a starry sky |
+| 420 | 5 Ascended | **Bakuteiou** | Blaze/Divine | - | enormous regal quail in a sweeping ink-black-and-gold mantle, staff crowned with a miniature sun, a colossal pink blast blooming behind it |
 
 ### Tatekame line (SPLIT)
 _Nod: the betrayed hero summoned with only a shield, tempted by a cursed shield of wrath_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 404 | 1 Seedling | **Tatekame** | Stone | Level 18 | small tortoise with a round shield-shaped shell rimmed in gold, a short cyan cape and a grumpy scowl |
-| 405 | 2 Rookie | **Gokame** | Stone/Metal | Level 40 with max Bond (it learns to trust again) (or Level 40 while holding a Wrath Shard -> Ikarikame) | tortoise warrior holding up a big gem-studded shield shell like a wall, cyan cape, a little gold coin pouch |
-| 406 | 3 Veteran | **Jihikame** | Stone/Radiant | - | tortoise hero whose gleaming pink-and-gold shield shell blooms into a dome of light protecting its friends |
-| 407 | 3 Veteran (branch) | **Ikarikame** | Stone/Dread | - | SPLIT PATH: tortoise with a jagged ink-black-and-crimson shell wreathed in black flames, glowing furious gold eyes |
+| 421 | 1 Seedling | **Tatekame** | Stone | Level 18 | small tortoise with a round shield-shaped shell rimmed in gold, a short cyan cape and a grumpy scowl |
+| 422 | 2 Rookie | **Gokame** | Stone/Metal | Level 40 with max Bond (it learns to trust again) (or Level 40 while holding a Wrath Shard -> Ikarikame) | tortoise warrior holding up a big gem-studded shield shell like a wall, cyan cape, a little gold coin pouch |
+| 423 | 3 Veteran | **Jihikame** | Stone/Radiant | - | tortoise hero whose gleaming pink-and-gold shield shell blooms into a dome of light protecting its friends |
+| 424 | 3 Veteran (branch) | **Ikarikame** | Stone/Dread | - | SPLIT PATH: tortoise with a jagged ink-black-and-crimson shell wreathed in black flames, glowing furious gold eyes |
 
 ### Kiseikani line
 _Nod: the teen whose right hand was taken over by a calm, talking alien parasite_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 408 | 1 Seedling | **Kiseikani** | Venom | Level 22 | small pink fiddler crab whose one oversized claw has a single curious cyan eye and a tiny mouth |
-| 409 | 2 Rookie | **Kiseiclaw** | Venom/Mind | Level 40 at night | crab whose giant claw stretches into a blade-like shape, the eye on it chatting calmly |
-| 410 | 3 Veteran | **Kyoseikani** | Venom/Fright | - | big armored crab with its claw split into many whirling silver blades, both crab and claw staring coldly |
+| 425 | 1 Seedling | **Kiseikani** | Venom | Level 22 | small pink fiddler crab whose one oversized claw has a single curious cyan eye and a tiny mouth |
+| 426 | 2 Rookie | **Kiseiclaw** | Venom/Mind | Level 40 at night | crab whose giant claw stretches into a blade-like shape, the eye on it chatting calmly |
+| 427 | 3 Veteran | **Kyoseikani** | Venom/Fright | - | big armored crab with its claw split into many whirling silver blades, both crab and claw staring coldly |
 
 ### Mukaru line
 _Nod: the shy college boy turned half-ghoul, with one crimson eye and a coffee shop for a hideout_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 411 | 1 Seedling | **Mukaru** | Shadow | Level 25 at night | small ink-black centipede curled around a steaming coffee cup, one eye glowing pink |
-| 412 | 2 Rookie | **Kakumuka** | Shadow/Fright | Level up in Kizuna City while holding a Dark Roast Bean | centipede with a gold-stitched half-mask over its mouth, four pink crystal tentacle tails rising behind it |
-| 413 | 3 Veteran | **Shiromuka** | Fright/Shadow | - | huge pale centipede with snow-white plates and a gold half-mask, many pink crystal tentacles fanned out like wings |
+| 428 | 1 Seedling | **Mukaru** | Shadow | Level 25 at night | small ink-black centipede curled around a steaming coffee cup, one eye glowing pink |
+| 429 | 2 Rookie | **Kakumuka** | Shadow/Fright | Level up in Kizuna City while holding a Dark Roast Bean | centipede with a gold-stitched half-mask over its mouth, four pink crystal tentacle tails rising behind it |
+| 430 | 3 Veteran | **Shiromuka** | Fright/Shadow | - | huge pale centipede with snow-white plates and a gold half-mask, many pink crystal tentacles fanned out like wings |
 
 ### Tenotora line
 _Nod: the tiny fierce girl nicknamed the palm-sized tiger and the gentle boy with a scary face_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 414 | 1 Seedling | **Tenotora** | Brawl | Max Bond on a snowy night | palm-sized tiger cub with pink-cream stripes and a long fluffy ink-black mane, gripping a wooden sword, furious scowl |
-| 415 | 2 Rookie | **Koitora** | Brawl/Radiant | - | small but proud tiger in a school uniform with a gold heart hairpin, wooden sword over its shoulder, blushing |
+| 431 | 1 Seedling | **Tenotora** | Brawl | Max Bond on a snowy night | palm-sized tiger cub with pink-cream stripes and a long fluffy ink-black mane, gripping a wooden sword, furious scowl |
+| 432 | 2 Rookie | **Koitora** | Brawl/Radiant | Level 42 with a Dread-type in the party | small but proud tiger in a school uniform with a gold heart hairpin, wooden sword over its shoulder, blushing |
+| 433 | 3 Veteran | **Sotsutora** | Brawl/Radiant | - | proud tiger in a flowing cyan graduation sash, its wooden sword lacquered gold, long mane tied with the gold heart pin, fierce but smiling |
 
 ### Hagureko line
 _Nod: the family cursed to turn into zodiac animals when hugged, and the cat left out of the zodiac_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 416 | 1 Seedling | **Hagureko** | Spirit | Level 24 | lonely orange-and-cream kitten with a pink-and-gold bead bracelet, sitting outside a ring of twelve tiny animal statues |
-| 417 | 2 Rookie | **Juunineko** | Spirit/Brawl | Max Bond in Petalfall Village (the curse breaks) | lean martial-arts cat in a cyan gi with the bead bracelet, glaring, a rice ball in one paw |
-| 418 | 3 Veteran | **Tomoneko** | Spirit/Radiant | - | calm cat with warm glowing gold fur, the bead bracelet gone, hugging a rice ball with a pink plum on top |
+| 434 | 1 Seedling | **Hagureko** | Spirit | Level 24 | lonely orange-and-cream kitten with a pink-and-gold bead bracelet, sitting outside a ring of twelve tiny animal statues |
+| 435 | 2 Rookie | **Juunineko** | Spirit/Brawl | Max Bond in Petalfall Village (the curse breaks) | lean martial-arts cat in a cyan gi with the bead bracelet, glaring, a rice ball in one paw |
+| 436 | 3 Veteran | **Tomoneko** | Spirit/Radiant | - | calm cat with warm glowing gold fur, the bead bracelet gone, hugging a rice ball with a pink plum on top |
 
 ### Tabijika line
 _Nod: the elf mage who outlives her hero party and slowly learns what their short journey meant_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 419 | 1 Seedling | **Tabijika** | Mind | Level 20 | small silver fawn with long pointed ears, a cyan travel cloak and a gold-ringed staff, quietly yawning |
-| 420 | 2 Rookie | **Eienjika** | Mind/Spirit | Level 34 after it has been in your party for 100 in-game days | elegant silver deer mage in a long ink-black and gold coat, staff glowing, tiny pink flowers blooming at its hooves |
-| 421 | 3 Veteran | **Kiokujika** | Mind/Spirit | Max Bond + Level 60 | silver deer sorceress with four small friendship charms hung from its antlers, a soft cyan spell drifting from its staff |
-| 422 | 4 Elite | **Sennenjika** | Mind/Radiant | - | ancient silver stag sorceress with four faded charms on its antlers, casting a sea of pink flowers from its staff |
+| 437 | 1 Seedling | **Tabijika** | Mind | Level 20 | small silver fawn with long pointed ears, a cyan travel cloak and a gold-ringed staff, quietly yawning |
+| 438 | 2 Rookie | **Eienjika** | Mind/Spirit | Level 34 after it has been in your party for 100 in-game days | elegant silver deer mage in a long ink-black and gold coat, staff glowing, tiny pink flowers blooming at its hooves |
+| 439 | 3 Veteran | **Kiokujika** | Mind/Spirit | Max Bond + Level 60 | silver deer sorceress with four small friendship charms hung from its antlers, a soft cyan spell drifting from its staff |
+| 440 | 4 Elite | **Sennenjika** | Mind/Radiant | - | ancient silver stag sorceress with four faded charms on its antlers, casting a sea of pink flowers from its staff |
 
 ### Hochoret line
 _Nod: the diner's son who wins cooking duels with dishes so delicious the judges are blown away_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 423 | 1 Seedling | **Hochoret** | Blaze | Level 20 | small ferret in a cyan bandana and apron, flipping a frying pan with a sizzling omelet in it |
-| 424 | 2 Rookie | **Shefuret** | Blaze/Ki | Win the cook-off at Ramen Daisuke's stall after Ramen Rush | ferret chef in an ink-black chef coat with gold buttons, two knives flashing, presenting a steaming bowl with a bow |
-| 425 | 3 Veteran | **Gokuret** | Blaze/Radiant | - | master ferret chef lifting the lid off a glowing golden dish, a blast of pink delicious aura sending petals flying |
+| 441 | 1 Seedling | **Hochoret** | Blaze | Level 20 | small ferret in a cyan bandana and apron, flipping a frying pan with a sizzling omelet in it |
+| 442 | 2 Rookie | **Shefuret** | Blaze/Ki | Win the cook-off at Ramen Daisuke's stall after Ramen Rush | ferret chef in an ink-black chef coat with gold buttons, two knives flashing, presenting a steaming bowl with a bow |
+| 443 | 3 Veteran | **Gokuret** | Blaze/Radiant | - | master ferret chef lifting the lid off a glowing golden dish, a blast of pink delicious aura sending petals flying |
 
 ### Nabezumi line
 _Nod: the adventurers who cook and eat the monsters of the dungeon to survive_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 426 | 1 Seedling | **Nabezumi** | Verdant | Defeat 30 wild Echoes in the Moonless Tunnel | tiny brown shrew wearing an upturned cooking pot as a helmet, carrying a ladle and a skewered walking mushroom |
-| 427 | 2 Rookie | **Nabeyoroi** | Verdant/Brawl | Level 44 | shrew adventurer in pot-helmet and frying-pan shield armor, a bubbling stew on its back, cyan scarf |
-| 428 | 3 Veteran | **Nabeou** | Verdant/Stone | - | grand shrew dungeon chef with a huge cauldron backpack and a gold axe-ladle, a tiny dragon tail roasting on a spit |
+| 444 | 1 Seedling | **Nabezumi** | Verdant | Defeat 30 wild Echoes in the Moonless Tunnel | tiny brown shrew wearing an upturned cooking pot as a helmet, carrying a ladle and a skewered walking mushroom |
+| 445 | 2 Rookie | **Nabeyoroi** | Verdant/Brawl | Level 44 | shrew adventurer in pot-helmet and frying-pan shield armor, a bubbling stew on its back, cyan scarf |
+| 446 | 3 Veteran | **Nabeou** | Verdant/Stone | - | grand shrew dungeon chef with a huge cauldron backpack and a gold axe-ladle, a tiny dragon tail roasting on a spit |
 
 ### Mejiru line
 _Nod: the school idol group formed to save their school from closing_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 429 | 1 Seedling | **Mejiru** | Radiant | Level 20 at Starfall Academy | tiny pink-tinted white-eye songbird in a school blazer, holding a heart-shaped flyer in its beak |
-| 430 | 2 Rookie | **Mejistar** | Radiant/Gale | Level up with a full party of six (the group is complete) | white-eye idol in a frilly cyan-and-pink stage outfit, one wing raised, singing on a small stage |
-| 431 | 3 Veteran | **Mejidiva** | Radiant/Ki | - | white-eye idol center in a gold-and-pink gown, eight small backup songbirds behind it, confetti falling |
+| 447 | 1 Seedling | **Mejiru** | Radiant | Level 20 at Starfall Academy | tiny pink-tinted white-eye songbird in a school blazer, holding a heart-shaped flyer in its beak |
+| 448 | 2 Rookie | **Mejistar** | Radiant/Gale | Level up with a full party of six (the group is complete) | white-eye idol in a frilly cyan-and-pink stage outfit, one wing raised, singing on a small stage |
+| 449 | 3 Veteran | **Mejidiva** | Radiant/Ki | - | white-eye idol center in a gold-and-pink gown, eight small backup songbirds behind it, confetti falling |
 
 ### Hoshizara line (SPLIT)
 _Nod: the reborn idol twins with star-shaped eyes: one chases the stage, the other chases revenge_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 432 | 1 Seedling | **Hoshizara** | Radiant | Level 30 with max Bond (it chooses the stage) (or Level 30 at night while holding a Black Star Pin (it chooses revenge) -> Fukushuzara) | fluffy white harp seal pup with glowing star-shaped pupils, a tiny pink idol bow and a cyan glow stick |
-| 433 | 2 Rookie | **Butaizara** | Radiant/Ki | Level 50 after you win the Starfall Talent Show | seal idol in a sparkling pink-and-gold stage dress, one star eye glowing gold, microphone in its flipper |
-| 434 | 3 Veteran | **Ichibanzara** | Radiant/Divine | - | top-star seal idol on a huge stage, both gold star eyes blazing, a sea of fans' glow sticks below |
-| 435 | 2 Rookie (branch) | **Fukushuzara** | Shadow/Mind | Level 50 at night | SPLIT PATH: sleek seal in an ink-black hoodie with one star eye glowing dark pink, a cold calculating stare |
-| 436 | 3 Veteran (branch) | **Kurozara** | Shadow/Dread | - | SPLIT PATH: seal in a long ink-black coat with a black star burning in its eye, shadowy stage curtains parting behind it |
+| 450 | 1 Seedling | **Hoshizara** | Radiant | Level 30 with max Bond (it chooses the stage) (or Level 30 at night while holding a Black Star Pin (it chooses revenge) -> Fukushuzara) | fluffy white harp seal pup with glowing star-shaped pupils, a tiny pink idol bow and a cyan glow stick |
+| 451 | 2 Rookie | **Butaizara** | Radiant/Ki | Level 50 after you win the Starfall Talent Show | seal idol in a sparkling pink-and-gold stage dress, one star eye glowing gold, microphone in its flipper |
+| 452 | 3 Veteran | **Ichibanzara** | Radiant/Divine | - | top-star seal idol on a huge stage, both gold star eyes blazing, a sea of fans' glow sticks below |
+| 453 | 2 Rookie (branch) | **Fukushuzara** | Shadow/Mind | Level 50 at night | SPLIT PATH: sleek seal in an ink-black hoodie with one star eye glowing dark pink, a cold calculating stare |
+| 454 | 3 Veteran (branch) | **Kurozara** | Shadow/Dread | - | SPLIT PATH: seal in a long ink-black coat with a black star burning in its eye, shadowy stage curtains parting behind it |
 
 ### Sakasagi line (SPLIT)
 _Nod: the wandering ex-assassin with a reverse-edged sword, sworn never to kill again_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 437 | 1 Seedling | **Sakasagi** | Brawl | Level 18 | small grey heron chick with a long ponytail of pink plumes, holding a wooden sword the wrong way round |
-| 438 | 2 Rookie | **Rurosagi** | Brawl/Metal | Level 42 while holding a Reverse-Edge Blade (it keeps its vow) (or Level 42 at night after it has knocked out 100 foes (the old killer returns) -> Hitokirisagi) | wandering heron in a cyan kimono and gold hakama, katana held edge-backward, a tiny notch in its beak |
-| 439 | 3 Veteran | **Mamorisagi** | Metal/Radiant | - | serene heron swordsman sheathing its reverse-edged blade, pink plume ponytail flowing, rescued villagers behind it |
-| 440 | 3 Veteran (branch) | **Hitokirisagi** | Metal/Shadow | - | SPLIT PATH: heron with cold gold eyes in an ink-black kimono, blade flipped to its true edge, a pale moon behind it |
+| 455 | 1 Seedling | **Sakasagi** | Brawl | Level 18 | small grey heron chick with a long ponytail of pink plumes, holding a wooden sword the wrong way round |
+| 456 | 2 Rookie | **Rurosagi** | Brawl/Metal | Level 42 while holding a Reverse-Edge Blade (it keeps its vow) (or Level 42 at night after it has knocked out 100 foes (the old killer returns) -> Hitokirisagi) | wandering heron in a cyan kimono and gold hakama, katana held edge-backward, a tiny notch in its beak |
+| 457 | 3 Veteran | **Mamorisagi** | Metal/Radiant | - | serene heron swordsman sheathing its reverse-edged blade, pink plume ponytail flowing, rescued villagers behind it |
+| 458 | 3 Veteran (branch) | **Hitokirisagi** | Metal/Shadow | - | SPLIT PATH: heron with cold gold eyes in an ink-black kimono, blade flipped to its true edge, a pale moon behind it |
 
 ### Ikusapuff line (SPLIT)
 _Nod: the young warrior raised on revenge who lays down his blades and becomes a farmer with no enemies_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 441 | 1 Seedling | **Ikusapuff** | Brawl | Level 18 | fierce little puffin with twin short daggers, an ink-black-and-pink beak and a scruffy cyan cape |
-| 442 | 2 Rookie | **Senpuff** | Brawl/Gale | Lose 5 battles, then level up in the Petalfall rice paddies (it lays down its blades) (or Level 38 while holding a Vengeance Dagger -> Fukushupuff) | lean puffin warrior leaping off a longship, daggers drawn, scars across its wings |
-| 443 | 3 Veteran | **Nouenpuff** | Verdant/Ki | Max Bond + Level 55 | calm puffin farmer in a simple linen tunic, daggers set aside, planting a field of pink sprouts under a gold sun |
-| 444 | 4 Elite | **Yasurapuff** | Verdant/Radiant | - | wise puffin standing empty-handed on a hill above a peaceful village, a land with no enemies blooming around it |
-| 445 | 3 Veteran (branch) | **Fukushupuff** | Brawl/Shadow | - | SPLIT PATH: grim puffin berserker with notched daggers and a torn ink-black cape, empty eyes, standing on a smoky battlefield |
+| 459 | 1 Seedling | **Ikusapuff** | Brawl | Level 18 | fierce little puffin with twin short daggers, an ink-black-and-pink beak and a scruffy cyan cape |
+| 460 | 2 Rookie | **Senpuff** | Brawl/Gale | Lose 5 battles, then level up in the Petalfall rice paddies (it lays down its blades) (or Level 38 while holding a Vengeance Dagger -> Fukushupuff) | lean puffin warrior leaping off a longship, daggers drawn, scars across its wings |
+| 461 | 3 Veteran | **Nouenpuff** | Verdant/Ki | Max Bond + Level 55 | calm puffin farmer in a simple linen tunic, daggers set aside, planting a field of pink sprouts under a gold sun |
+| 462 | 4 Elite | **Yasurapuff** | Verdant/Radiant | - | wise puffin standing empty-handed on a hill above a peaceful village, a land with no enemies blooming around it |
+| 463 | 3 Veteran (branch) | **Fukushupuff** | Brawl/Shadow | - | SPLIT PATH: grim puffin berserker with notched daggers and a torn ink-black cape, empty eyes, standing on a smoky battlefield |
 
 ### Tabirou line
 _Nod: the lanky bounty hunter on a battered spaceship, with a jazz soundtrack and a genius dog aboard_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 446 | 1 Seedling | **Tabirou** | Gale | Level 25 | lanky maned-wolf pup in a loose ink-black suit and pink shirt, holding a toy ray gun, lazy smile |
-| 447 | 2 Rookie | **Karirou** | Gale/Brawl | Level up at Shiokaze Harbor while holding a Bounty Poster | maned wolf bounty hunter in a rumpled ink-black suit doing a fluid martial-arts kick, ray pistol in paw |
-| 448 | 3 Veteran | **Ginkarou** | Gale/Metal | - | maned wolf in a long ink-black coat walking away from a burning starship, gold hunter's badge, stars behind |
+| 464 | 1 Seedling | **Tabirou** | Gale | Level 25 | lanky maned-wolf pup in a loose ink-black suit and pink shirt, holding a toy ray gun, lazy smile |
+| 465 | 2 Rookie | **Karirou** | Gale/Brawl | Level up at Shiokaze Harbor while holding a Bounty Poster | maned wolf bounty hunter in a rumpled ink-black suit doing a fluid martial-arts kick, ray pistol in paw |
+| 466 | 3 Veteran | **Ginkarou** | Gale/Metal | - | maned wolf in a long ink-black coat walking away from a burning starship, gold hunter's badge, stars behind |
 
 ### Kujirakko line
 _Nod: the rusted old battleship rebuilt to cross the galaxy and save a dying Earth_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 449 | 1 Seedling | **Kujirakko** | Tide | Surf 10,000 steps | small grey whale calf with a tiny battleship bridge tower on its back and a single gold cannon |
-| 450 | 2 Rookie | **Kujirakan** | Tide/Metal | Level 50 on Final Arc Peak (it launches) | whale battleship with a cyan-lit bridge tower, triple pink cannon turrets and a huge cannon in its bow |
-| 451 | 3 Veteran | **Ginkujira** | Metal/Radiant | - | colossal starship whale sailing through space, its gold bow cannon charged and blazing, stars streaming past |
+| 467 | 1 Seedling | **Kujirakko** | Tide | Surf 10,000 steps | small grey whale calf with a tiny battleship bridge tower on its back and a single gold cannon |
+| 468 | 2 Rookie | **Kujirakan** | Tide/Metal | Level 50 on Final Arc Peak (it launches) | whale battleship with a cyan-lit bridge tower, triple pink cannon turrets and a huge cannon in its bow |
+| 469 | 3 Veteran | **Ginkujira** | Metal/Radiant | - | colossal starship whale sailing through space, its gold bow cannon charged and blazing, stars streaming past |
 
 ### Moriwom line
 _Nod: the giant fluffy forest spirit who waits at the country bus stop in the rain_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 452 | 1 Seedling | **Moriwom** | Verdant | Level up in rainy weather | tiny moss-green wombat with a pink-cream belly and an acorn sprouting on its head, sleepy smile |
-| 453 | 2 Rookie | **Amawom** | Verdant/Spirit | Level up on Blossom Road under a full moon | round moss-green wombat with acorn sprouts on its back, splashing happily through rain puddles among glowing fireflies |
-| 454 | 3 Veteran | **Kamiwom** | Verdant/Divine | - | giant fluffy moss-green wombat spirit with a forest growing on its back, ringing a wind chime as sprouts burst into trees |
+| 470 | 1 Seedling | **Moriwom** | Verdant | Level up in rainy weather | tiny moss-green wombat with a pink-cream belly and an acorn sprouting on its head, sleepy smile |
+| 471 | 2 Rookie | **Amawom** | Verdant/Spirit | Level up on Blossom Road under a full moon | round moss-green wombat with acorn sprouts on its back, splashing happily through rain puddles among glowing fireflies |
+| 472 | 3 Veteran | **Kamiwom** | Verdant/Divine | - | giant fluffy moss-green wombat spirit with a forest growing on its back, ringing a wind chime as sprouts burst into trees |
 
 ### Omotekura line
 _Nod: the lonely masked spirit at the spirit bathhouse who offers gold and cannot speak_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 455 | 1 Seedling | **Omotekura** | Spirit/Shadow | - | shy see-through ink-black jellyfish spirit wearing a pink-and-gold mask, offering a pile of gold flakes from its tentacles |
+| 473 | 1 Seedling | **Omotekura** | Spirit/Shadow | Level 34 at night | shy see-through ink-black jellyfish spirit wearing a pink-and-gold mask, offering a pile of gold flakes from its tentacles |
+| 474 | 2 Rookie | **Kamenkura** | Spirit/Shadow | Max Bond, then level up with a full party of six (it finally has friends) | taller see-through jellyfish spirit with a cracked pink-and-gold mask, long ribbon tentacles trailing gold flakes, a faint smile painted on |
+| 475 | 3 Veteran | **Tomokura** | Spirit/Radiant | - | grand glowing jellyfish spirit, its mask lifted to show kind gold eyes, tentacles holding little lanterns for a ring of tiny spirit friends |
 
 ### Yadoshiro line
 _Nod: the vain wizard's walking castle with a chatty fire demon in its hearth_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 456 | 1 Seedling | **Yadoshiro** | Stone | Level 26 | small hermit crab living in a teacup-sized clay cottage shell, a flicker of flame in its little chimney |
-| 457 | 2 Rookie | **Yadojo** | Stone/Blaze | Level up while holding a Falling Star Ember | hermit crab hauling a ramshackle castle shell of turrets and pipes, a grinning fire spirit glowing in a window |
-| 458 | 3 Veteran | **Yadotenshu** | Blaze/Gale | - | towering hermit-crab walking castle on long crab legs, pink smoke from its chimneys, flame heart blazing, gold doors |
+| 476 | 1 Seedling | **Yadoshiro** | Stone | Level 26 | small hermit crab living in a teacup-sized clay cottage shell, a flicker of flame in its little chimney |
+| 477 | 2 Rookie | **Yadojo** | Stone/Blaze | Level up while holding a Falling Star Ember | hermit crab hauling a ramshackle castle shell of turrets and pipes, a grinning fire spirit glowing in a window |
+| 478 | 3 Veteran | **Yadotenshu** | Blaze/Gale | - | towering hermit-crab walking castle on long crab legs, pink smoke from its chimneys, flame heart blazing, gold doors |
 
 ### Hokihari line
 _Nod: the young witch who flies a broom delivering parcels in a seaside town with her black cat_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 459 | 1 Seedling | **Hokihari** | Gale | Max Bond, then level up at Shiokaze Harbor | little hedgehog in an ink-black witch dress with a big cyan ribbon, clutching a tiny broom and a pink parcel |
-| 460 | 2 Rookie | **Takuhari** | Gale/Radiant | - | hedgehog witch flying a broom over a seaside town with a parcel and a gold lantern, cyan ribbon streaming |
+| 479 | 1 Seedling | **Hokihari** | Gale | Max Bond, then level up at Shiokaze Harbor | little hedgehog in an ink-black witch dress with a big cyan ribbon, clutching a tiny broom and a pink parcel |
+| 480 | 2 Rookie | **Takuhari** | Gale/Radiant | Level 36 | hedgehog witch flying a broom over a seaside town with a parcel and a gold lantern, cyan ribbon streaming |
+| 481 | 3 Veteran | **Kazehari** | Gale/Radiant | Level up in windy weather while holding a Courier Broom Charm | bigger hedgehog witch riding a long broom loaded with parcels, its quills tied back with the cyan ribbon, a gold bell jingling on the bristles |
+| 482 | 4 Elite | **Sorahari** | Gale/Spirit | - | grand hedgehog witch soaring above the clouds on a gleaming broom, a cloak of cyan wind and pink paper cranes delivering letters around it |
 
 ### Sovereigns
 
@@ -646,484 +668,507 @@ _Nod: the immortal island warrior princess with a rope that forces the truth and
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 461 | 1 Seedling | **Foalwarden** | Cape | Level 16 | small teal-maned foal with bronze wrist cuffs and a laurel-leaf circlet, a coil of glowing golden rope at its hip, halftone background |
-| 462 | 2 Rookie | **Bracemare** | Cape/Brawl | Level 30 | young teal-maned mare rearing up, crossing bronze bracers to bounce sparks, golden rope looped over one shoulder, laurel circlet |
-| 463 | 3 Veteran | **Lassonne** | Cape/Brawl | Use a Truth Cord | athletic warrior mare in teal and bronze armor whirling a glowing golden rope overhead, laurel circlet shining, bold ink outlines |
-| 464 | 4 Elite | **Amazonyx** | Cape/Divine | Max Bond with Hero alignment | tall armored mare queen in teal and bronze with a winged laurel helm, golden rope crackling with light, round bronze shield |
-| 465 | 5 Ascended | **Truthmare** | Divine/Cape | - | towering radiant mare goddess in gleaming bronze armor, mane of teal fire, an endless golden rope of light circling her like a halo |
+| 483 | 1 Seedling | **Foalwarden** | Cape | Level 16 | small teal-maned foal with bronze wrist cuffs and a laurel-leaf circlet, a coil of glowing golden rope at its hip, halftone background |
+| 484 | 2 Rookie | **Bracemare** | Cape/Brawl | Level 30 | young teal-maned mare rearing up, crossing bronze bracers to bounce sparks, golden rope looped over one shoulder, laurel circlet |
+| 485 | 3 Veteran | **Lassonne** | Cape/Brawl | Use a Truth Cord | athletic warrior mare in teal and bronze armor whirling a glowing golden rope overhead, laurel circlet shining, bold ink outlines |
+| 486 | 4 Elite | **Amazonyx** | Cape/Divine | Max Bond with Hero alignment | tall armored mare queen in teal and bronze with a winged laurel helm, golden rope crackling with light, round bronze shield |
+| 487 | 5 Ascended | **Truthmare** | Divine/Cape | - | towering radiant mare goddess in gleaming bronze armor, mane of teal fire, an endless golden rope of light circling her like a halo |
 
 ### Dashkit line
 _Nod: the scarlet speedster scientist who outruns lightning and races through time_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 466 | 1 Seedling | **Dashkit** | Volt | Walk 10,000 steps with it leading the party | tiny cheetah cub in orange-and-violet running goggles, little comet-streak stripes on its cheeks, kicking up dust |
-| 467 | 2 Rookie | **Blurrcat** | Volt/Cape | Level 38 during a thunderstorm | lean cheetah in a violet speed suit with an orange comet-streak chest stripe, afterimages trailing behind it |
-| 468 | 3 Veteran | **Velocheet** | Volt/Cape | - | streamlined cheetah blur in violet and orange crackling with lightning, racing on a glowing time-tunnel road with clocks spinning past |
+| 488 | 1 Seedling | **Dashkit** | Volt | Walk 10,000 steps with it leading the party | tiny cheetah cub in orange-and-violet running goggles, little comet-streak stripes on its cheeks, kicking up dust |
+| 489 | 2 Rookie | **Blurrcat** | Volt/Cape | Level 38 during a thunderstorm | lean cheetah in a violet speed suit with an orange comet-streak chest stripe, afterimages trailing behind it |
+| 490 | 3 Veteran | **Velocheet** | Volt/Cape | - | streamlined cheetah blur in violet and orange crackling with lightning, racing on a glowing time-tunnel road with clocks spinning past |
 
 ### Glimmet line (SPLIT)
 _Nod: the test pilot given a willpower ring, who later fell to a fear entity and became a cosmic villain (splits by alignment)_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 469 | 1 Seedling | **Glimmet** | Radiant | Level 18 | tiny firefly with a glowing violet-blue abdomen and aviator goggles pushed up on its head |
-| 470 | 2 Rookie | **Oathfly** | Radiant/Cape | Use a Willpower Lamp | firefly in a midnight-blue flight suit with a glowing violet ring on one leg, a little lamp-shaped light swirling around it |
-| 471 | 3 Veteran | **Willglow** | Radiant/Cape | Level 48 with Hero alignment (or Level 48 with Villain alignment holding a Dread Lamp -> Fearglow) | heroic firefly in a navy suit projecting a giant violet-blue light construct of a fist, lamp glowing at its side |
-| 472 | 4 Elite | **Oathbeacon** | Radiant/Cape | - | HERO PATH: cosmic firefly knight blazing violet-blue light, a squadron of light-construct jets forming around it in space |
-| 473 | 4 Elite (branch) | **Fearglow** | Radiant/Dread | - | SPLIT PATH: VILLAIN PATH: firefly turned sickly ochre and grey, a giant insect-shaped fear entity of yellow smoke wrapped around it, cracked goggles |
+| 491 | 1 Seedling | **Glimmet** | Radiant | Level 18 | tiny firefly with a glowing violet-blue abdomen and aviator goggles pushed up on its head |
+| 492 | 2 Rookie | **Oathfly** | Radiant/Cape | Use a Willpower Lamp | firefly in a midnight-blue flight suit with a glowing violet ring on one leg, a little lamp-shaped light swirling around it |
+| 493 | 3 Veteran | **Willglow** | Radiant/Cape | Level 48 with Hero alignment (or Level 48 with Villain alignment holding a Dread Lamp -> Fearglow) | heroic firefly in a navy suit projecting a giant violet-blue light construct of a fist, lamp glowing at its side |
+| 494 | 4 Elite | **Oathbeacon** | Radiant/Cape | - | HERO PATH: cosmic firefly knight blazing violet-blue light, a squadron of light-construct jets forming around it in space |
+| 495 | 4 Elite (branch) | **Fearglow** | Radiant/Dread | - | SPLIT PATH: VILLAIN PATH: firefly turned sickly ochre and grey, a giant insect-shaped fear entity of yellow smoke wrapped around it, cracked goggles |
 
 ### Finling line
 _Nod: the undersea king with a trident who talks to sea creatures_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 474 | 1 Seedling | **Finling** | Tide | Level 20 | small coral-pink seahorse with navy fins and a tiny shell crown, blowing a bubble |
-| 475 | 2 Rookie | **Tridentide** | Tide/Cape | Level up at Halftone Harbor | seahorse in coral scale armor holding a little three-pronged spear, schools of fish following it |
-| 476 | 3 Veteran | **Reefmonarch** | Tide/Cape | Use a Trident Shard | regal coral-and-navy seahorse in scale armor with a flowing kelp cape, raising a golden three-pronged spear |
-| 477 | 4 Elite | **Abyssovereign** | Tide/Divine | - | colossal seahorse emperor on a throne of coral, golden trident raised, whales and krakens bowing in the deep |
+| 496 | 1 Seedling | **Finling** | Tide | Level 20 | small coral-pink seahorse with navy fins and a tiny shell crown, blowing a bubble |
+| 497 | 2 Rookie | **Tridentide** | Tide/Cape | Level up at Halftone Harbor | seahorse in coral scale armor holding a little three-pronged spear, schools of fish following it |
+| 498 | 3 Veteran | **Reefmonarch** | Tide/Cape | Use a Trident Shard | regal coral-and-navy seahorse in scale armor with a flowing kelp cape, raising a golden three-pronged spear |
+| 499 | 4 Elite | **Abyssovereign** | Tide/Divine | - | colossal seahorse emperor on a throne of coral, golden trident raised, whales and krakens bowing in the deep |
 
 ### Shellsoldier line
 _Nod: the frail wartime volunteer made into a super-soldier who fights with a round shield_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 478 | 1 Seedling | **Shellsoldier** | Brawl | Use a Vigor Serum | skinny little tortoise in an oversized army helmet, shell painted navy with a silver compass-rose emblem |
-| 479 | 2 Rookie | **Serumshell** | Brawl/Cape | Level 30 | suddenly muscular tortoise in a navy and silver uniform, holding its round shell-plate shield up, compass-rose emblem |
-| 480 | 3 Veteran | **Bulwarkle** | Brawl/Cape | Win 13 battles in a row | heroic tortoise throwing a round silver shell-shield that ricochets off walls, navy uniform with a compass-rose chest emblem |
-| 481 | 4 Elite | **Vanguardon** | Brawl/Metal | Level 55 with Hero alignment | veteran tortoise commander in battered navy armor, a dented silver shell-shield on its arm, leading a charge |
-| 482 | 5 Ascended | **Paragonshell** | Cape/Metal | - | legendary giant tortoise with a gleaming silver shell-shield, compass-rose emblem blazing, a city skyline and flags behind it |
+| 500 | 1 Seedling | **Shellsoldier** | Brawl | Use a Vigor Serum | skinny little tortoise in an oversized army helmet, shell painted navy with a silver compass-rose emblem |
+| 501 | 2 Rookie | **Serumshell** | Brawl/Cape | Level 30 | suddenly muscular tortoise in a navy and silver uniform, holding its round shell-plate shield up, compass-rose emblem |
+| 502 | 3 Veteran | **Bulwarkle** | Brawl/Cape | Win 13 battles in a row | heroic tortoise throwing a round silver shell-shield that ricochets off walls, navy uniform with a compass-rose chest emblem |
+| 503 | 4 Elite | **Vanguardon** | Brawl/Metal | Level 55 with Hero alignment | veteran tortoise commander in battered navy armor, a dented silver shell-shield on its arm, leading a charge |
+| 504 | 5 Ascended | **Paragonshell** | Cape/Metal | - | legendary giant tortoise with a gleaming silver shell-shield, compass-rose emblem blazing, a city skyline and flags behind it |
 
 ### Grumpod line
 _Nod: the gentle scientist who turns into a giant rage monster when angry_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 483 | 1 Seedling | **Grumpod** | Brawl | Win a battle while under 10% HP | small mild-mannered magenta toad in round glasses and a lab coat, a nervous frown, fists clenched |
-| 484 | 2 Rookie | **Ragetoad** | Brawl | Level 45 | huge bulging purple-magenta toad bursting out of a torn lab coat, ragged teal shorts, stomping a crater |
-| 485 | 3 Veteran | **Smashquake** | Brawl/Stone | - | towering purple-magenta toad behemoth clapping its hands into a shockwave, ragged teal shorts, rubble flying |
+| 505 | 1 Seedling | **Grumpod** | Brawl | Win a battle while under 10% HP | small mild-mannered magenta toad in round glasses and a lab coat, a nervous frown, fists clenched |
+| 506 | 2 Rookie | **Ragetoad** | Brawl | Level 45 | huge bulging purple-magenta toad bursting out of a torn lab coat, ragged teal shorts, stomping a crater |
+| 507 | 3 Veteran | **Smashquake** | Brawl/Stone | - | towering purple-magenta toad behemoth clapping its hands into a shockwave, ragged teal shorts, rubble flying |
 
 ### Clawgrit line
 _Nod: the gruff short-tempered mutant with a healing factor and unbreakable metal claws_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 486 | 1 Seedling | **Clawgrit** | Brawl | Level 16 | scrappy honey badger cub with amber and charcoal fur, tiny stubby claws, a stubborn scowl |
-| 487 | 2 Rookie | **Ferrobadger** | Brawl/Metal | Level 30 | honey badger with amber-charcoal fur and twin steel claws popping from each paw, leather jacket |
-| 488 | 3 Veteran | **Ragebadger** | Brawl/Metal | Use an Unbreakable Alloy at Volta Labs | snarling honey badger in an amber and charcoal suit with spiked fur, three gleaming steel claws on each paw |
-| 489 | 4 Elite | **Adamaul** | Metal/Brawl | Level 55 with max Bond | battle-scarred honey badger warrior healing mid-fight, unbreakable steel claws crossed in an X, smoke around it |
-| 490 | 5 Ascended | **Healfang** | Metal/Ki | - | legendary ageless honey badger samurai in amber armor with a steel skeleton glowing through, claws like six katanas |
+| 508 | 1 Seedling | **Clawgrit** | Brawl | Level 16 | scrappy honey badger cub with amber and charcoal fur, tiny stubby claws, a stubborn scowl |
+| 509 | 2 Rookie | **Ferrobadger** | Brawl/Metal | Level 30 | honey badger with amber-charcoal fur and twin steel claws popping from each paw, leather jacket |
+| 510 | 3 Veteran | **Ragebadger** | Brawl/Metal | Use an Unbreakable Alloy at Volta Labs | snarling honey badger in an amber and charcoal suit with spiked fur, three gleaming steel claws on each paw |
+| 511 | 4 Elite | **Adamaul** | Metal/Brawl | Level 55 with max Bond | battle-scarred honey badger warrior healing mid-fight, unbreakable steel claws crossed in an X, smoke around it |
+| 512 | 5 Ascended | **Healfang** | Metal/Ki | - | legendary ageless honey badger samurai in amber armor with a steel skeleton glowing through, claws like six katanas |
 
 ### Squallet line
 _Nod: the white-haired weather goddess mutant who commands storms and lightning_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 491 | 1 Seedling | **Squallet** | Gale | Level 22 during rain | small crowned crane chick with a white crest plume and glowing white eyes, a tiny raincloud above its head |
-| 492 | 2 Rookie | **Tempestra** | Gale/Volt | Level 40 during a thunderstorm | elegant crowned crane with a long white crest and a black flowing cape, lightning arcing between its wings |
-| 493 | 3 Veteran | **Monsoonne** | Gale/Volt | - | majestic crowned crane goddess floating inside a hurricane eye, white crest blazing, wings summoning lightning |
+| 513 | 1 Seedling | **Squallet** | Gale | Level 22 during rain | small crowned crane chick with a white crest plume and glowing white eyes, a tiny raincloud above its head |
+| 514 | 2 Rookie | **Tempestra** | Gale/Volt | Level 40 during a thunderstorm | elegant crowned crane with a long white crest and a black flowing cape, lightning arcing between its wings |
+| 515 | 3 Veteran | **Monsoonne** | Gale/Volt | - | majestic crowned crane goddess floating inside a hurricane eye, white crest blazing, wings summoning lightning |
 
 ### Pangolord line
 _Nod: the warrior king of a hidden high-tech nation, protected by a living metal suit_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 494 | 1 Seedling | **Pangolord** | Metal | Level 18 | small pangolin prince curled in violet-shimmering metal scales, a tiny gold beaded collar |
-| 495 | 2 Rookie | **Vibrascale** | Metal/Brawl | Level 32 | pangolin with scales that glow violet when struck, gold beaded collar and a royal sash, crouched to pounce |
-| 496 | 3 Veteran | **Kinglet** | Metal/Cape | Use a Royal Herb at the Glint Museum | pangolin warrior king with violet-glowing metal scales, a gold beaded necklace and a draped royal cape |
-| 497 | 4 Elite | **Herbking** | Metal/Cape | Max Bond | pangolin king after a sacred herb ritual, violet energy pulsing across its plated scales, glowing spirit eyes |
-| 498 | 5 Ascended | **Throneclad** | Metal/Divine | - | majestic giant pangolin monarch on a futuristic throne, scales of living violet metal, ancestor spirits behind it |
+| 516 | 1 Seedling | **Pangolord** | Metal | Level 18 | small pangolin prince curled in violet-shimmering metal scales, a tiny gold beaded collar |
+| 517 | 2 Rookie | **Vibrascale** | Metal/Brawl | Level 32 | pangolin with scales that glow violet when struck, gold beaded collar and a royal sash, crouched to pounce |
+| 518 | 3 Veteran | **Kinglet** | Metal/Cape | Use a Royal Herb at the Glint Museum | pangolin warrior king with violet-glowing metal scales, a gold beaded necklace and a draped royal cape |
+| 519 | 4 Elite | **Herbking** | Metal/Cape | Max Bond | pangolin king after a sacred herb ritual, violet energy pulsing across its plated scales, glowing spirit eyes |
+| 520 | 5 Ascended | **Throneclad** | Metal/Divine | - | majestic giant pangolin monarch on a futuristic throne, scales of living violet metal, ancestor spirits behind it |
 
 ### Gabblotl line
 _Nod: the wisecracking scarred mercenary who regenerates from anything and knows he is in a comic_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 499 | 1 Seedling | **Gabblotl** | Toon | Lose 10 battles | giggling magenta axolotl in a grey hooded ninja mask with goofy eyes, two toy swords, speech bubbles |
-| 500 | 2 Rookie | **Mercalotl** | Toon/Brawl | Level 40 knowing the move Fourth Wall | magenta and grey axolotl mercenary crossing two katanas, regrowing a leg, winking at the viewer |
-| 501 | 3 Veteran | **Quipster** | Toon/Brawl | - | chaotic magenta axolotl antihero in grey tactical gear, katanas and taco in hand, breaking out of the comic panel |
+| 521 | 1 Seedling | **Gabblotl** | Toon | Lose 10 battles | giggling magenta axolotl in a grey hooded ninja mask with goofy eyes, two toy swords, speech bubbles |
+| 522 | 2 Rookie | **Mercalotl** | Toon/Brawl | Level 40 knowing the move Fourth Wall | magenta and grey axolotl mercenary crossing two katanas, regrowing a leg, winking at the viewer |
+| 523 | 3 Veteran | **Quipster** | Toon/Brawl | - | chaotic magenta axolotl antihero in grey tactical gear, katanas and taco in hand, breaking out of the comic panel |
 
 ### Kidbolt line
 _Nod: the young boy who says a magic word and becomes a grown-up superhero_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 502 | 1 Seedling | **Kidbolt** | Cape | Use a Thunder Word | small goat kid in a hoodie and sneakers looking up at a stormy sky, a tiny cloud-shaped badge |
-| 503 | 2 Rookie | **Wordgoat** | Volt/Cape | - | huge grown-up goat hero in a sky-blue and silver suit with a long scarf, cloud-shaped emblem, struck by lightning |
+| 524 | 1 Seedling | **Kidbolt** | Cape | Use a Thunder Word | small goat kid in a hoodie and sneakers looking up at a stormy sky, a tiny cloud-shaped badge |
+| 525 | 2 Rookie | **Wordgoat** | Volt/Cape | Level 46 during a thunderstorm | huge grown-up goat hero in a sky-blue and silver suit with a long scarf, cloud-shaped emblem, struck by lightning |
+| 526 | 3 Veteran | **Stormgallant** | Volt/Cape | - | towering goat champion in a sky-blue and silver suit with a storm-grey cape, curled horns crackling, riding a thundercloud over the skyline |
 
 ### Minkspy line (SPLIT)
 _Nod: the red-haired super-spy raised as an assassin who defected to join the heroes (splits by alignment)_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 504 | 1 Seedling | **Minkspy** | Shadow | Level 20 | sleek little mink with a red fur crest and a black jumpsuit, a red diamond belt buckle, peeking from a vent |
-| 505 | 2 Rookie | **Stingmink** | Shadow/Brawl | Level 36 with Hero alignment (or Level 36 with Villain alignment -> Ledgermink) | agile mink with a red fur crest in a black catsuit, glowing wrist stingers and a red diamond buckle, mid-flip |
-| 506 | 3 Veteran | **Defectra** | Shadow/Cape | Max Bond | HERO PATH: confident mink agent in black tactical gear with a teal team patch, wrist stingers sparking, red diamond buckle |
-| 507 | 4 Elite | **Valormink** | Brawl/Cape | - | HERO PATH: veteran mink hero in black and teal armor leaping in front of her team, red crest flying, stingers blazing |
-| 508 | 3 Veteran (branch) | **Ledgermink** | Shadow/Venom | Max Bond | SPLIT PATH: VILLAIN PATH: cold mink assassin in black with a red diamond mask visor, poisoned wrist stingers, ballet-pose silhouette |
-| 509 | 4 Elite (branch) | **Shroudmink** | Shadow/Venom | - | SPLIT PATH: VILLAIN PATH: deadly shadow mink in a long black coat with red diamond emblems, a dossier of ledgers swirling around her |
+| 527 | 1 Seedling | **Minkspy** | Shadow | Level 20 | sleek little mink with a red fur crest and a black jumpsuit, a red diamond belt buckle, peeking from a vent |
+| 528 | 2 Rookie | **Stingmink** | Shadow/Brawl | Level 36 with Hero alignment (or Level 36 with Villain alignment -> Ledgermink) | agile mink with a red fur crest in a black catsuit, glowing wrist stingers and a red diamond buckle, mid-flip |
+| 529 | 3 Veteran | **Defectra** | Shadow/Cape | Max Bond | HERO PATH: confident mink agent in black tactical gear with a teal team patch, wrist stingers sparking, red diamond buckle |
+| 530 | 4 Elite | **Valormink** | Brawl/Cape | - | HERO PATH: veteran mink hero in black and teal armor leaping in front of her team, red crest flying, stingers blazing |
+| 531 | 3 Veteran (branch) | **Ledgermink** | Shadow/Venom | Max Bond | SPLIT PATH: VILLAIN PATH: cold mink assassin in black with a red diamond mask visor, poisoned wrist stingers, ballet-pose silhouette |
+| 532 | 4 Elite (branch) | **Shroudmink** | Shadow/Venom | - | SPLIT PATH: VILLAIN PATH: deadly shadow mink in a long black coat with red diamond emblems, a dossier of ledgers swirling around her |
 
 ### Quiverling line
 _Nod: the never-miss trick-arrow archer with no powers on a team of gods and monsters_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 510 | 1 Seedling | **Quiverling** | Gale | Level 20 | tiny teal-and-orange kingfisher with a toy bow and a quiver of suction-cup arrows, squinting to aim |
-| 511 | 2 Rookie | **Trickfisher** | Gale/Cape | Land 30 critical hits | kingfisher archer in a teal hooded vest drawing a bow, a quiver of gadget arrows: boxing glove, net, gum |
-| 512 | 3 Veteran | **Bullseyer** | Gale/Cape | - | veteran kingfisher archer with a hearing aid and teal sunglasses, firing three trick arrows at once from a rooftop |
+| 533 | 1 Seedling | **Quiverling** | Gale | Level 20 | tiny teal-and-orange kingfisher with a toy bow and a quiver of suction-cup arrows, squinting to aim |
+| 534 | 2 Rookie | **Trickfisher** | Gale/Cape | Land 30 critical hits | kingfisher archer in a teal hooded vest drawing a bow, a quiver of gadget arrows: boxing glove, net, gum |
+| 535 | 3 Veteran | **Bullseyer** | Gale/Cape | - | veteran kingfisher archer with a hearing aid and teal sunglasses, firing three trick arrows at once from a rooftop |
 
 ### Pipshrew line
 _Nod: the ex-burglar in a shrinking suit who talks to ants and can also grow giant_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 513 | 1 Seedling | **Pipshrew** | Metal | Knows the move Shrink Down | tiny shrew in an orange and graphite helmet with antennae, riding on the back of a beetle |
-| 514 | 2 Rookie | **Shrinkshrew** | Metal/Cape | Level 40 holding a Size Dial | shrew in an orange and graphite suit shrinking to the size of a crumb, a size-dial belt glowing |
-| 515 | 3 Veteran | **Gigashrew** | Metal/Brawl | - | skyscraper-sized shrew hero in an orange and graphite suit, size-dial belt maxed, stepping over a bridge |
+| 536 | 1 Seedling | **Pipshrew** | Metal | Knows the move Shrink Down | tiny shrew in an orange and graphite helmet with antennae, riding on the back of a beetle |
+| 537 | 2 Rookie | **Shrinkshrew** | Metal/Cape | Level 40 holding a Size Dial | shrew in an orange and graphite suit shrinking to the size of a crumb, a size-dial belt glowing |
+| 538 | 3 Veteran | **Gigashrew** | Metal/Brawl | - | skyscraper-sized shrew hero in an orange and graphite suit, size-dial belt maxed, stepping over a bridge |
 
 ### Lemyst line
 _Nod: the arrogant surgeon who lost his hands' skill and became the sorcerer supreme_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 516 | 1 Seedling | **Lemyst** | Mind | Level 18 | small ring-tailed lemur in a surgeon's cap with bandaged paws, wide golden eyes |
-| 517 | 2 Rookie | **Runelemur** | Mind/Spirit | Level 30 at night | lemur in blue monk robes drawing glowing orange spell circles in the air with its paws |
-| 518 | 3 Veteran | **Cloaklemur** | Mind/Spirit | Use a Mystic Eye Amulet | lemur mage in navy robes with a floating crimson collared cloak that moves by itself, amber eye amulet |
-| 519 | 4 Elite | **Arcanemur** | Mind/Spirit | Level 56 at Phoenix Point under a full moon | master sorcerer lemur with a stiff high-collared cloak, amber eye amulet open and glowing, mirror shards around it |
-| 520 | 5 Ascended | **Sorcerine** | Spirit/Divine | - | supreme lemur sorcerer floating cross-legged before a mandala of spinning orange spell rings, many astral copies |
+| 539 | 1 Seedling | **Lemyst** | Mind | Level 18 | small ring-tailed lemur in a surgeon's cap with bandaged paws, wide golden eyes |
+| 540 | 2 Rookie | **Runelemur** | Mind/Spirit | Level 30 at night | lemur in blue monk robes drawing glowing orange spell circles in the air with its paws |
+| 541 | 3 Veteran | **Cloaklemur** | Mind/Spirit | Use a Mystic Eye Amulet | lemur mage in navy robes with a floating crimson collared cloak that moves by itself, amber eye amulet |
+| 542 | 4 Elite | **Arcanemur** | Mind/Spirit | Level 56 at Phoenix Point under a full moon | master sorcerer lemur with a stiff high-collared cloak, amber eye amulet open and glowing, mirror shards around it |
+| 543 | 5 Ascended | **Sorcerine** | Spirit/Divine | - | supreme lemur sorcerer floating cross-legged before a mandala of spinning orange spell rings, many astral copies |
 
 ### Quillode line (SPLIT)
 _Nod: the master of magnetism, a survivor who became a mutant supremacist villain and later reformed to teach (splits by alignment)_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 521 | 1 Seedling | **Quillode** | Metal | Level 24 | small echidna with metallic quills that float bolts and paperclips around it, a little copper visor |
-| 522 | 2 Rookie | **Magnechid** | Metal/Mind | Level 42 (or Level 42 with Hero alignment -> Mentorquill) | echidna in a navy suit and copper crested helm-visor, metal quills hovering, crushing a car with a gesture |
-| 523 | 3 Veteran | **Polarion** | Metal/Mind | Level 54 with Villain alignment | VILLAIN PATH: imposing echidna in a long navy cape and copper crested helm lifting a steel bridge into the sky |
-| 524 | 4 Elite | **Ironquill** | Metal/Dread | - | VILLAIN PATH: towering echidna overlord in a navy and copper helm on a floating asteroid fortress of twisted metal |
-| 525 | 3 Veteran (branch) | **Mentorquill** | Metal/Cape | Level 54 with Villain alignment | SPLIT PATH: HERO PATH: older echidna in a tweed coat with copper helm under his arm, metal quills shielding a group of students |
-| 526 | 4 Elite (branch) | **Magnetutor** | Mind/Cape | - | SPLIT PATH: HERO PATH: wise echidna headmaster in a navy cape over a tweed coat, magnetic field glowing around a school building |
+| 544 | 1 Seedling | **Quillode** | Metal | Level 24 | small echidna with metallic quills that float bolts and paperclips around it, a little copper visor |
+| 545 | 2 Rookie | **Magnechid** | Metal/Mind | Level 42 (or Level 42 with Hero alignment -> Mentorquill) | echidna in a navy suit and copper crested helm-visor, metal quills hovering, crushing a car with a gesture |
+| 546 | 3 Veteran | **Polarion** | Metal/Mind | Level 54 with Villain alignment | VILLAIN PATH: imposing echidna in a long navy cape and copper crested helm lifting a steel bridge into the sky |
+| 547 | 4 Elite | **Ironquill** | Metal/Dread | - | VILLAIN PATH: towering echidna overlord in a navy and copper helm on a floating asteroid fortress of twisted metal |
+| 548 | 3 Veteran (branch) | **Mentorquill** | Metal/Cape | Level 54 with Villain alignment | SPLIT PATH: HERO PATH: older echidna in a tweed coat with copper helm under his arm, metal quills shielding a group of students |
+| 549 | 4 Elite (branch) | **Magnetutor** | Mind/Cape | - | SPLIT PATH: HERO PATH: wise echidna headmaster in a navy cape over a tweed coat, magnetic field glowing around a school building |
 
 ### Telepakari line
 _Nod: the bald psychic professor in a wheelchair who runs a school for gifted mutants_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 527 | 1 Seedling | **Telepakari** | Mind | - | wise bald red-faced uakari monkey in a grey suit on a hovering chair, violet psychic rings around its head |
+| 550 | 1 Seedling | **Telepakari** | Mind | Level 38 | wise bald red-faced uakari monkey in a grey suit on a hovering chair, violet psychic rings around its head |
+| 551 | 2 Rookie | **Psiakari** | Mind/Cape | Level up inside the Thinking Tower | stately red-faced uakari in a charcoal suit on a gleaming hover throne, a halo of linked violet thought-rings reaching every student's mind |
+| 552 | 3 Veteran | **Omnikari** | Mind/Radiant | - | serene giant uakari mentor floating above a glowing chair, a vast violet dome of thought-light shielding a whole school of young Echoes |
 
 ### Siphunk line
 _Nod: the southern mutant who absorbs powers and memories with a touch and has a white streak in her hair_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 528 | 1 Seedling | **Siphunk** | Venom | Level 22 | shy little skunk in oversized green-yellow gloves, a white streak down its head, keeping its paws to itself |
-| 529 | 2 Rookie | **Drainskunk** | Venom/Cape | Knows moves of 4 different types | skunk in a leather bomber jacket and long gloves, glowing with a stolen power aura, white streak blowing |
-| 530 | 3 Veteran | **Absorbuna** | Venom/Cape | - | powerful flying skunk heroine in a bomber jacket, auras of many borrowed powers swirling around her white-streaked crest |
+| 553 | 1 Seedling | **Siphunk** | Venom | Level 22 | shy little skunk in oversized green-yellow gloves, a white streak down its head, keeping its paws to itself |
+| 554 | 2 Rookie | **Drainskunk** | Venom/Cape | Knows moves of 4 different types | skunk in a leather bomber jacket and long gloves, glowing with a stolen power aura, white streak blowing |
+| 555 | 3 Veteran | **Absorbuna** | Venom/Cape | - | powerful flying skunk heroine in a bomber jacket, auras of many borrowed powers swirling around her white-streaked crest |
 
 ### Visorsier line
 _Nod: the stern team leader whose eyes fire uncontrollable optic beams held back by a ruby visor_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 531 | 1 Seedling | **Visorsier** | Radiant | Level 20 | tiny tarsier with huge eyes covered by an amber wraparound visor, a glow leaking from the edges |
-| 532 | 2 Rookie | **Beamsier** | Radiant/Cape | Level 36 with a full party of 6 | tarsier in a navy and gold team suit firing an amber beam from its visor, one finger on the side switch |
-| 533 | 3 Veteran | **Opticommand** | Radiant/Cape | - | commanding tarsier leader in navy and gold armor, visor blasting a wide amber beam, team insignia on its belt |
+| 556 | 1 Seedling | **Visorsier** | Radiant | Level 20 | tiny tarsier with huge eyes covered by an amber wraparound visor, a glow leaking from the edges |
+| 557 | 2 Rookie | **Beamsier** | Radiant/Cape | Level 36 with a full party of 6 | tarsier in a navy and gold team suit firing an amber beam from its visor, one finger on the side switch |
+| 558 | 3 Veteran | **Opticommand** | Radiant/Cape | - | commanding tarsier leader in navy and gold armor, visor blasting a wide amber beam, team insignia on its belt |
 
 ### Glidefin line (SPLIT)
 _Nod: the shining herald who surfs the cosmos for a world-devouring giant and finally rebels to protect a planet (splits by alignment)_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 534 | 1 Seedling | **Glidefin** | Gale | Level 24 | small chrome-blue flying fish skimming over waves on its wing-fins, tiny stars in its eyes |
-| 535 | 2 Rookie | **Starskim** | Metal/Gale | Level 44 with Hero alignment (or Level 44 with Villain alignment on the Sentinel -> Voidherald) | gleaming chrome-blue flying fish riding a comet-shaped skimboard through space, cosmic sparkles trailing |
-| 536 | 3 Veteran | **Heraldfin** | Metal/Divine | - | HERO PATH: noble chrome flying fish on a starlit skimboard shielding a blue planet from a wave of cosmic fire |
-| 537 | 3 Veteran (branch) | **Voidherald** | Metal/Dread | - | SPLIT PATH: VILLAIN PATH: tarnished dark-silver flying fish on a cracked skimboard, eyes of void, leading a planet-eater's shadow to a world |
+| 559 | 1 Seedling | **Glidefin** | Gale | Level 24 | small chrome-blue flying fish skimming over waves on its wing-fins, tiny stars in its eyes |
+| 560 | 2 Rookie | **Starskim** | Metal/Gale | Level 44 with Hero alignment (or Level 44 with Villain alignment on the Sentinel -> Voidherald) | gleaming chrome-blue flying fish riding a comet-shaped skimboard through space, cosmic sparkles trailing |
+| 561 | 3 Veteran | **Heraldfin** | Metal/Divine | - | HERO PATH: noble chrome flying fish on a starlit skimboard shielding a blue planet from a wave of cosmic fire |
+| 562 | 3 Veteran (branch) | **Voidherald** | Metal/Dread | - | SPLIT PATH: VILLAIN PATH: tarnished dark-silver flying fish on a cracked skimboard, eyes of void, leading a planet-eater's shadow to a world |
 
 ### Molesense line
 _Nod: the blind lawyer by day whose other senses make him a radar-guided street vigilante_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 538 | 1 Seedling | **Molesense** | Brawl | Level 20 at night | little star-nosed mole in a tiny suit and round dark glasses, its pink star nose twitching |
-| 539 | 2 Rookie | **Radarmole** | Brawl/Shadow | Level up in Gutter Alley during rain | star-nosed mole in a maroon bandana blindfold and maroon suit, spinning a fighting cane, sound-ripple rings |
-| 540 | 3 Veteran | **Alleyward** | Brawl/Shadow | - | fearless star-nosed mole vigilante in dark maroon armor on a rainy rooftop, twin batons, radar rings glowing |
+| 563 | 1 Seedling | **Molesense** | Brawl | Level 20 at night | little star-nosed mole in a tiny suit and round dark glasses, its pink star nose twitching |
+| 564 | 2 Rookie | **Radarmole** | Brawl/Shadow | Level up in Gutter Alley during rain | star-nosed mole in a maroon bandana blindfold and maroon suit, spinning a fighting cane, sound-ripple rings |
+| 565 | 3 Veteran | **Alleyward** | Brawl/Shadow | - | fearless star-nosed mole vigilante in dark maroon armor on a rainy rooftop, twin batons, radar rings glowing |
 
 ### Cinderdingo line
 _Nod: the stunt rider who made a deal and turns into a flaming spirit of vengeance on a motorcycle_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 541 | 1 Seedling | **Cinderdingo** | Blaze | Level 24 at night | small sandy dingo pup in a leather jacket, smoke curling from its ears, a toy chain at its side |
-| 542 | 2 Rookie | **Chaindingo** | Blaze/Spirit | Level up holding a Penance Chain while riding 1,000 steps | dingo biker whose head is wreathed in blue spirit flame, swinging a glowing chain, leather jacket studs |
-| 543 | 3 Veteran | **Penancer** | Spirit/Blaze | - | towering dingo rider with a head of roaring blue spirit flame on a blazing wheeled motorbike, burning chain |
+| 566 | 1 Seedling | **Cinderdingo** | Blaze | Level 24 at night | small sandy dingo pup in a leather jacket, smoke curling from its ears, a toy chain at its side |
+| 567 | 2 Rookie | **Chaindingo** | Blaze/Spirit | Level up holding a Penance Chain while riding 1,000 steps | dingo biker whose head is wreathed in blue spirit flame, swinging a glowing chain, leather jacket studs |
+| 568 | 3 Veteran | **Penancer** | Spirit/Blaze | - | towering dingo rider with a head of roaring blue spirit flame on a blazing wheeled motorbike, burning chain |
 
 ### Wrenlet line (SPLIT)
 _Nod: the acrobat boy-wonder sidekick who grew up and became a hero in his own city (splits by choice)_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 544 | 1 Seedling | **Wrenlet** | Gale | Level 16 | tiny wren in an orange vest and a little teal domino mask, doing a cartwheel on a trapeze bar |
-| 545 | 2 Rookie | **Sidewren** | Gale/Cape | Level 34 with Nightpip's line in the party (or Level 34 at Halftone Harbor with no other Cape type in the party -> Soarwing) | acrobat wren in an orange and teal sidekick suit with a short yellow cape and domino mask, mid-flip |
-| 546 | 3 Veteran | **Partnerwren** | Gale/Cape | Max Bond | LOYAL PATH: confident wren beside a big-shadow mentor's silhouette, orange and teal suit, grapple gun |
-| 547 | 4 Elite | **Ladderwren** | Cape/Shadow | - | LOYAL PATH: veteran wren leading a whole team of young sidekicks, orange and teal armor, cape snapping |
-| 548 | 3 Veteran (branch) | **Soarwing** | Gale/Shadow | Max Bond | SPLIT PATH: SOLO PATH: grown-up wren in a sleek midnight-purple suit with a gold swallow stripe, twin fighting sticks, no cape |
-| 549 | 4 Elite (branch) | **Skystride** | Gale/Cape | - | SPLIT PATH: SOLO PATH: legendary wren acrobat in midnight purple and gold diving between skyscrapers of its own city |
+| 569 | 1 Seedling | **Wrenlet** | Gale | Level 16 | tiny wren in an orange vest and a little teal domino mask, doing a cartwheel on a trapeze bar |
+| 570 | 2 Rookie | **Sidewren** | Gale/Cape | Level 34 with Nightpip's line in the party (or Level 34 at Halftone Harbor with no other Cape type in the party -> Soarwing) | acrobat wren in an orange and teal sidekick suit with a short yellow cape and domino mask, mid-flip |
+| 571 | 3 Veteran | **Partnerwren** | Gale/Cape | Max Bond | LOYAL PATH: confident wren beside a big-shadow mentor's silhouette, orange and teal suit, grapple gun |
+| 572 | 4 Elite | **Ladderwren** | Cape/Shadow | - | LOYAL PATH: veteran wren leading a whole team of young sidekicks, orange and teal armor, cape snapping |
+| 573 | 3 Veteran (branch) | **Soarwing** | Gale/Shadow | Max Bond | SPLIT PATH: SOLO PATH: grown-up wren in a sleek midnight-purple suit with a gold swallow stripe, twin fighting sticks, no cape |
+| 574 | 4 Elite (branch) | **Skystride** | Gale/Cape | - | SPLIT PATH: SOLO PATH: legendary wren acrobat in midnight purple and gold diving between skyscrapers of its own city |
 
 ### Possumlaw line (SPLIT)
 _Nod: the city's honest district attorney who was scarred and became a coin-flipping two-sided villain (splits by alignment)_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 550 | 1 Seedling | **Possumlaw** | Mind | Level 22 | neat little opossum in a cream suit and tie holding a law book and a silver coin, earnest smile |
-| 551 | 2 Rookie | **Verdictpos** | Mind/Cape | Level 40 with Hero alignment (or Level 40 with Villain alignment holding a Scorched Coin -> Coinflux) | confident opossum lawyer in a cream suit at a courtroom podium, flipping a shiny silver coin |
-| 552 | 3 Veteran | **Justicepos** | Mind/Radiant | - | HERO PATH: heroic opossum prosecutor with balanced scales of light, an unscratched silver coin, cream suit |
-| 553 | 3 Veteran (branch) | **Coinflux** | Mind/Shadow | - | SPLIT PATH: VILLAIN PATH: opossum split down the middle, one half cream suit, the other half scorched charcoal fur, flipping a scarred coin |
+| 575 | 1 Seedling | **Possumlaw** | Mind | Level 22 | neat little opossum in a cream suit and tie holding a law book and a silver coin, earnest smile |
+| 576 | 2 Rookie | **Verdictpos** | Mind/Cape | Level 40 with Hero alignment (or Level 40 with Villain alignment holding a Scorched Coin -> Coinflux) | confident opossum lawyer in a cream suit at a courtroom podium, flipping a shiny silver coin |
+| 577 | 3 Veteran | **Justicepos** | Mind/Radiant | - | HERO PATH: heroic opossum prosecutor with balanced scales of light, an unscratched silver coin, cream suit |
+| 578 | 3 Veteran (branch) | **Coinflux** | Mind/Shadow | - | SPLIT PATH: VILLAIN PATH: opossum split down the middle, one half cream suit, the other half scorched charcoal fur, flipping a scarred coin |
 
 ### Puffbrella line
 _Nod: the short umbrella-wielding crime boss in a top hat who runs the city's underworld_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 554 | 1 Seedling | **Puffbrella** | Tide | Level 32 at Halftone Harbor at night | chubby little puffin in a bowler hat holding a closed striped umbrella, a smug look |
-| 555 | 2 Rookie | **Mobsterpuff** | Tide/Shadow | - | rotund puffin crime boss in a pinstripe suit and bowler hat, umbrella-cane shooting gas, waddling with goons |
+| 579 | 1 Seedling | **Puffbrella** | Tide | Level 32 at Halftone Harbor at night | chubby little puffin in a bowler hat holding a closed striped umbrella, a smug look |
+| 580 | 2 Rookie | **Mobsterpuff** | Tide/Shadow | Level 44 with Villain alignment | rotund puffin crime boss in a pinstripe suit and bowler hat, umbrella-cane shooting gas, waddling with goons |
+| 581 | 3 Veteran | **Bossbrella** | Tide/Shadow | Level up holding a Gilded Umbrella | portly puffin underworld boss in a velvet tailcoat and tall bowler, twin umbrella-canes fanned out, a ring of loyal goon puffins bowing |
+| 582 | 4 Elite | **Tycoonpuff** | Tide/Shadow | - | enormous puffin tycoon in a gold-trimmed tuxedo atop a harbor yacht, a giant striped umbrella crackling with storm gas over the docks |
 
 ### Ringburgle line
 _Nod: the cat-themed jewel thief who balances between villain and hero_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 556 | 1 Seedling | **Ringburgle** | Shadow | Level 20 at night | small ringtail with a striped tail and night-vision goggles, clutching a sparkly gem |
-| 557 | 2 Rookie | **Prowltail** | Shadow/Cape | Level up at the Glint Museum at night | sleek ringtail cat burglar in a teal scarf and night-vision monocle, swinging from a rooftop by its striped tail |
-| 558 | 3 Veteran | **Heistress** | Shadow/Cape | - | glamorous ringtail master thief in a teal cape with a lockpick fan, a bag of glittering jewels over her shoulder |
+| 583 | 1 Seedling | **Ringburgle** | Shadow | Level 20 at night | small ringtail with a striped tail and night-vision goggles, clutching a sparkly gem |
+| 584 | 2 Rookie | **Prowltail** | Shadow/Cape | Level up at the Glint Museum at night | sleek ringtail cat burglar in a teal scarf and night-vision monocle, swinging from a rooftop by its striped tail |
+| 585 | 3 Veteran | **Heistress** | Shadow/Cape | - | glamorous ringtail master thief in a teal cape with a lockpick fan, a bag of glittering jewels over her shoulder |
 
 ### Vinegecko line
 _Nod: the botanist turned plant-controlling eco-villain with poisonous kisses_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 559 | 1 Seedling | **Vinegecko** | Verdant | Level 22 | small leaf-tailed gecko wrapped in curling vines, a single red rose on its head |
-| 560 | 2 Rookie | **Thornlizard** | Verdant/Venom | Level up holding a Toxic Bloom | leaf-tailed gecko in a dress of ivy leaves, thorny vines lashing from its tail, toxic pollen sparkles |
-| 561 | 3 Veteran | **Florakine** | Verdant/Venom | - | towering leaf-tailed gecko queen on a throne of giant carnivorous plants, roses and toxic pink pollen everywhere |
+| 586 | 1 Seedling | **Vinegecko** | Verdant | Level 22 | small leaf-tailed gecko wrapped in curling vines, a single red rose on its head |
+| 587 | 2 Rookie | **Thornlizard** | Verdant/Venom | Level up holding a Toxic Bloom | leaf-tailed gecko in a dress of ivy leaves, thorny vines lashing from its tail, toxic pollen sparkles |
+| 588 | 3 Veteran | **Florakine** | Verdant/Venom | - | towering leaf-tailed gecko queen on a throne of giant carnivorous plants, roses and toxic pink pollen everywhere |
 
 ### Chillpup line
 _Nod: the heartbroken cryo-scientist who must stay frozen in a refrigerated suit_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 562 | 1 Seedling | **Chillpup** | Frost | Level 24 during snow | small harbor seal pup with frosty whiskers and a little frosted visor, an icicle on its nose |
-| 563 | 2 Rookie | **Cryoseal** | Frost/Metal | Use a Coolant Core | harbor seal in a chunky refrigerated suit with a frosted visor and coolant backpack, holding a freeze ray |
-| 564 | 3 Veteran | **Glaciarch** | Frost/Metal | - | grim seal in a towering refrigerated mech suit, frosted visor glowing blue, freezing the harbor solid |
+| 589 | 1 Seedling | **Chillpup** | Frost | Level 24 during snow | small harbor seal pup with frosty whiskers and a little frosted visor, an icicle on its nose |
+| 590 | 2 Rookie | **Cryoseal** | Frost/Metal | Use a Coolant Core | harbor seal in a chunky refrigerated suit with a frosted visor and coolant backpack, holding a freeze ray |
+| 591 | 3 Veteran | **Glaciarch** | Frost/Metal | - | grim seal in a towering refrigerated mech suit, frosted visor glowing blue, freezing the harbor solid |
 
 ### Burlacrow line
 _Nod: the psychology professor who dresses as a scarecrow and sprays fear gas_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 565 | 1 Seedling | **Burlacrow** | Fright | Level 24 at night | small crow wearing a stitched burlap sack hood with button eyes, straw poking out, holding a tiny scythe |
-| 566 | 2 Rookie | **Dreadcrow** | Fright/Venom | Inflict 25 status conditions | crow in a ragged burlap hood and tattered coat puffing green fear gas from a syringe glove |
-| 567 | 3 Veteran | **Panicrow** | Fright/Venom | - | huge crow in a burlap hood with glowing eyes, giant scythe, nightmare-gas swirling into shapes of fears |
+| 592 | 1 Seedling | **Burlacrow** | Fright | Level 24 at night | small crow wearing a stitched burlap sack hood with button eyes, straw poking out, holding a tiny scythe |
+| 593 | 2 Rookie | **Dreadcrow** | Fright/Venom | Inflict 25 status conditions | crow in a ragged burlap hood and tattered coat puffing green fear gas from a syringe glove |
+| 594 | 3 Veteran | **Panicrow** | Fright/Venom | - | huge crow in a burlap hood with glowing eyes, giant scythe, nightmare-gas swirling into shapes of fears |
 
 ### Puzzlerot line
 _Nod: the puzzle-obsessed genius villain who leaves riddles at every crime scene_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 568 | 1 Seedling | **Puzzlerot** | Mind | Solve all the Back Issues riddle boards and level up | small violet parrot holding a jigsaw puzzle piece in its beak, a tiny bowler hat |
-| 569 | 2 Rookie | **Enigmaw** | Mind/Toon | - | lanky violet parrot in a bowler hat and purple waistcoat with a puzzle-piece cane, puzzle pieces floating around |
+| 595 | 1 Seedling | **Puzzlerot** | Mind | Solve all the Back Issues riddle boards and level up | small violet parrot holding a jigsaw puzzle piece in its beak, a tiny bowler hat |
+| 596 | 2 Rookie | **Enigmaw** | Mind/Toon | Level 38 | lanky violet parrot in a bowler hat and purple waistcoat with a puzzle-piece cane, puzzle pieces floating around |
+| 597 | 3 Veteran | **Riddlecrest** | Mind/Toon | Win 20 battles with it leading | tall violet parrot with a puzzle-piece crest in a green tailcoat stitched with puzzle seams, juggling glowing riddle cards in a spiral |
+| 598 | 4 Elite | **Mazewing** | Mind/Toon | Level 55 | violet parrot mastermind whose wings unfold into shifting hedge-maze patterns, a puzzle-piece cane lighting up each wrong turn |
+| 599 | 5 Ascended | **Paradoxaw** | Mind/Shadow | - | grand violet parrot riddle-lord in a puzzle-piece cloak, floating inside an impossible staircase of jigsaw pieces that fold back on themselves |
 
 ### Blinkaye line
 _Nod: the blue-furred, tailed teleporting acrobat with a devilish look and a kind heart_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 570 | 1 Seedling | **Blinkaye** | Shadow | Level 30 at night | little indigo aye-aye with three-fingered hands and a long tail, vanishing in a puff of smoke |
-| 571 | 2 Rookie | **Poofaye** | Shadow/Spirit | - | acrobatic indigo aye-aye in a red-and-black circus vest, clinging upside down by its tail, teleport smoke rings |
+| 600 | 1 Seedling | **Blinkaye** | Shadow | Level 30 at night | little indigo aye-aye with three-fingered hands and a long tail, vanishing in a puff of smoke |
+| 601 | 2 Rookie | **Poofaye** | Shadow/Spirit | Walk 5,000 steps with it leading | acrobatic indigo aye-aye in a red-and-black circus vest, clinging upside down by its tail, teleport smoke rings |
+| 602 | 3 Veteran | **Vanishaye** | Shadow/Spirit | - | graceful indigo aye-aye acrobat in a red-and-black ringmaster coat, blinking between a dozen smoky doorways at once, tail curled like a hook |
 
 ### Frostbill line
 _Nod: the cheerful teen mutant who turns his body into ice and slides on ice ramps_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 572 | 1 Seedling | **Frostbill** | Frost | Level 18 | tiny penguin with frost on its flippers, sliding on its belly over a short ice ramp, big grin |
-| 573 | 2 Rookie | **Slidequin** | Frost/Cape | Level 36 during a blizzard | penguin made half of clear ice surfing along a twisting ice ramp it creates, frosty spikes on its head |
-| 574 | 3 Veteran | **Glacierking** | Frost/Cape | - | penguin hero of pure glowing ice crystal, building giant ice bridges across the city, snowflakes everywhere |
+| 603 | 1 Seedling | **Frostbill** | Frost | Level 18 | tiny penguin with frost on its flippers, sliding on its belly over a short ice ramp, big grin |
+| 604 | 2 Rookie | **Slidequin** | Frost/Cape | Level 36 during a blizzard | penguin made half of clear ice surfing along a twisting ice ramp it creates, frosty spikes on its head |
+| 605 | 3 Veteran | **Glacierking** | Frost/Cape | - | penguin hero of pure glowing ice crystal, building giant ice bridges across the city, snowflakes everywhere |
 
 ### Flareamander line
 _Nod: the hot-headed teen member of a superhero family who bursts into flame and flies_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 575 | 1 Seedling | **Flareamander** | Blaze | Level 28 knowing the move Ember Rise | small red-orange salamander with flame-tipped toes, a big cocky grin, tiny sparks around it |
-| 576 | 2 Rookie | **Pyromander** | Blaze/Gale | - | salamander completely ablaze and flying, a fiery trail spelling a number in the sky |
+| 606 | 1 Seedling | **Flareamander** | Blaze | Level 28 knowing the move Ember Rise | small red-orange salamander with flame-tipped toes, a big cocky grin, tiny sparks around it |
+| 607 | 2 Rookie | **Pyromander** | Blaze/Gale | Level 42 | salamander completely ablaze and flying, a fiery trail spelling a number in the sky |
+| 608 | 3 Veteran | **Blazemander** | Blaze/Gale | Level up with Ferretch's and Rubbledillo's lines in the party | lean salamander wrapped in white-hot flame, flying loops over the city, a family-team patch glowing on its chest through the fire |
+| 609 | 4 Elite | **Novamander** | Blaze/Radiant | - | blazing salamander hero burning like a small sun, fiery wings stretched over the skyline, its flame trail drawing a ring around the whole team |
 
 ### Rubbledillo line
 _Nod: the gruff pilot turned into a lumpy rock-skinned brute with a heart of gold_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 577 | 1 Seedling | **Rubbledillo** | Stone | Level 20 | small armadillo with slate-blue craggy rock plates, a little blue cap, rolled up into a ball |
-| 578 | 2 Rookie | **Bricklo** | Stone/Brawl | Level 42 with Flareamander's line in the party | big lumpy slate-blue rock armadillo in a team jacket, cracking its knuckles, rubble around its feet |
-| 579 | 3 Veteran | **Boulderbrute** | Stone/Brawl | - | massive slate-blue rock armadillo rolling into a stone wall, team jacket torn, fists the size of boulders |
+| 610 | 1 Seedling | **Rubbledillo** | Stone | Level 20 | small armadillo with slate-blue craggy rock plates, a little blue cap, rolled up into a ball |
+| 611 | 2 Rookie | **Bricklo** | Stone/Brawl | Level 42 with Flareamander's line in the party | big lumpy slate-blue rock armadillo in a team jacket, cracking its knuckles, rubble around its feet |
+| 612 | 3 Veteran | **Boulderbrute** | Stone/Brawl | - | massive slate-blue rock armadillo rolling into a stone wall, team jacket torn, fists the size of boulders |
 
 ### Ferretch line
 _Nod: the stretchy genius scientist leader of a superhero family of explorers_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 580 | 1 Seedling | **Ferretch** | Mind | Level 22 | small ferret in a tiny teal lab coat and goggles, its body already a bit too long |
-| 581 | 2 Rookie | **Elastoret** | Mind/Cape | Level up at Volta Labs | ferret stretching its body across a laboratory to grab three beakers at once, teal team suit |
-| 582 | 3 Veteran | **Pliamind** | Mind/Cape | - | genius ferret stretched into a giant net around a falling rocket, teal team suit, equations floating |
+| 613 | 1 Seedling | **Ferretch** | Mind | Level 22 | small ferret in a tiny teal lab coat and goggles, its body already a bit too long |
+| 614 | 2 Rookie | **Elastoret** | Mind/Cape | Level up at Volta Labs | ferret stretching its body across a laboratory to grab three beakers at once, teal team suit |
+| 615 | 3 Veteran | **Pliamind** | Mind/Cape | - | genius ferret stretched into a giant net around a falling rocket, teal team suit, equations floating |
 
 ### Clearfrog line
 _Nod: the family's quiet powerhouse who turns invisible and projects force fields_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 583 | 1 Seedling | **Clearfrog** | Mind | Level 22 | small glass frog with see-through green skin and visible heart, a soft shimmering bubble around it |
-| 584 | 2 Rookie | **Glassprite** | Mind/Radiant | Max Bond | glass frog fading in and out of view, projecting a glimmering force-field dome over its friends |
-| 585 | 3 Veteran | **Aegifrog** | Mind/Radiant | - | graceful glass frog heroine almost invisible except for glowing outlines, holding up giant force-field walls |
+| 616 | 1 Seedling | **Clearfrog** | Mind | Level 22 | small glass frog with see-through green skin and visible heart, a soft shimmering bubble around it |
+| 617 | 2 Rookie | **Glassprite** | Mind/Radiant | Max Bond | glass frog fading in and out of view, projecting a glimmering force-field dome over its friends |
+| 618 | 3 Veteran | **Aegifrog** | Mind/Radiant | - | graceful glass frog heroine almost invisible except for glowing outlines, holding up giant force-field walls |
 
 ### Calfdoom line (SPLIT)
 _Nod: the demon child summoned to end the world who grew up to hunt monsters with a stone fist instead (splits by alignment)_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 586 | 1 Seedling | **Calfdoom** | Dread | Level 22 | small copper-brown bull calf with filed-down horn stubs, one oversized stone hoof, a little trench coat |
-| 587 | 2 Rookie | **Stonehoof** | Dread/Brawl | Level 40 with Hero alignment (or Level 40 with Villain alignment in the Cancelled Issue -> Doomhorn) | copper-brown bull investigator in a tattered duster, punching with a huge stone hoof, horn stubs smoking |
-| 588 | 3 Veteran | **Hornhunter** | Brawl/Cape | Max Bond | HERO PATH: rugged bull monster-hunter in a tattered duster with a revolver and stone gauntlet hoof, filed horns |
-| 589 | 4 Elite | **Fistwarden** | Brawl/Radiant | - | HERO PATH: legendary bull hero holding back a tide of monsters with a glowing stone hoof, duster flying, horns filed |
-| 590 | 3 Veteran (branch) | **Doomhorn** | Dread/Blaze | Max Bond | SPLIT PATH: VILLAIN PATH: bull whose horns have grown back huge and burning, crown of fire, stone hoof glowing like a key |
-| 591 | 4 Elite (branch) | **Endbringer** | Dread/Blaze | - | SPLIT PATH: VILLAIN PATH: colossal fire-horned bull beast of the apocalypse, stone hoof cracking the sky, burning crown |
+| 619 | 1 Seedling | **Calfdoom** | Dread | Level 22 | small copper-brown bull calf with filed-down horn stubs, one oversized stone hoof, a little trench coat |
+| 620 | 2 Rookie | **Stonehoof** | Dread/Brawl | Level 40 with Hero alignment (or Level 40 with Villain alignment in the Cancelled Issue -> Doomhorn) | copper-brown bull investigator in a tattered duster, punching with a huge stone hoof, horn stubs smoking |
+| 621 | 3 Veteran | **Hornhunter** | Brawl/Cape | Max Bond | HERO PATH: rugged bull monster-hunter in a tattered duster with a revolver and stone gauntlet hoof, filed horns |
+| 622 | 4 Elite | **Fistwarden** | Brawl/Radiant | - | HERO PATH: legendary bull hero holding back a tide of monsters with a glowing stone hoof, duster flying, horns filed |
+| 623 | 3 Veteran (branch) | **Doomhorn** | Dread/Blaze | Max Bond | SPLIT PATH: VILLAIN PATH: bull whose horns have grown back huge and burning, crown of fire, stone hoof glowing like a key |
+| 624 | 4 Elite (branch) | **Endbringer** | Dread/Blaze | - | SPLIT PATH: VILLAIN PATH: colossal fire-horned bull beast of the apocalypse, stone hoof cracking the sky, burning crown |
 
 ### Glidegrim line
 _Nod: the murdered soldier sent back from the underworld as an antihero with chains and a living cape_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 592 | 1 Seedling | **Glidegrim** | Shadow | Level 18 at night | small dark flying squirrel with glowing amber eyes, its gliding skin flapping like a ragged little cape |
-| 593 | 2 Rookie | **Chainglider** | Shadow/Dread | Level 32 | flying squirrel with a ragged crimson living cape for gliding skin, rusty chains wrapped around its arms |
-| 594 | 3 Veteran | **Hellglide** | Shadow/Dread | Knows the move Chain Lash | flying squirrel antihero in black armor with spikes, huge tattered crimson living cape, chains whipping |
-| 595 | 4 Elite | **Necrosquirrel** | Dread/Shadow | Defeat 100 Dread-type foes | towering flying squirrel warlord in black and white armor, an enormous living crimson cape with eyes, amber glare |
-| 596 | 5 Ascended | **Underlord** | Dread/Cape | - | giant flying squirrel king of the underworld on a throne of chains, its crimson cape filling the whole sky |
+| 625 | 1 Seedling | **Glidegrim** | Shadow | Level 18 at night | small dark flying squirrel with glowing amber eyes, its gliding skin flapping like a ragged little cape |
+| 626 | 2 Rookie | **Chainglider** | Shadow/Dread | Level 32 | flying squirrel with a ragged crimson living cape for gliding skin, rusty chains wrapped around its arms |
+| 627 | 3 Veteran | **Hellglide** | Shadow/Dread | Knows the move Chain Lash | flying squirrel antihero in black armor with spikes, huge tattered crimson living cape, chains whipping |
+| 628 | 4 Elite | **Necrosquirrel** | Dread/Shadow | Defeat 100 Dread-type foes | towering flying squirrel warlord in black and white armor, an enormous living crimson cape with eyes, amber glare |
+| 629 | 5 Ascended | **Underlord** | Dread/Cape | - | giant flying squirrel king of the underworld on a throne of chains, its crimson cape filling the whole sky |
 
 ### Vinewraith line
 _Nod: the masked jungle guardian whose mantle passes from parent to child, so people think he never dies_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 597 | 1 Seedling | **Vinewraith** | Shadow | - | clouded leopard in a skin-tight indigo bodysuit and black domino mask, a paw-print ring, jungle vines behind it |
+| 630 | 1 Seedling | **Vinewraith** | Shadow | Level 40 at night | clouded leopard in a skin-tight indigo bodysuit and black domino mask, a paw-print ring, jungle vines behind it |
+| 631 | 2 Rookie | **Mantlewraith** | Shadow/Verdant | Level up after finishing The Proof Copy arc (CAP-S45) | broad clouded leopard in an indigo bodysuit and long dark hooded mantle, black domino mask, vines coiling at its feet under a moonlit canopy |
+| 632 | 3 Veteran | **Eternwraith** | Shadow/Spirit | - | legendary clouded leopard guardian in an indigo bodysuit and mask, faint ghostly leopards of past guardians standing behind it in the vines |
 
 ### Songale line
 _Nod: the martial-artist heroine whose sonic scream shatters steel_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 598 | 1 Seedling | **Songale** | Gale | Level 22 | small brown nightingale in a tiny leather jacket, beak open in a loud chirp with sound rings |
-| 599 | 2 Rookie | **Shriekgale** | Gale/Brawl | Knows the move Sonic Cry | nightingale in a denim-blue bomber jacket, high kick, sonic rings shattering a window |
-| 600 | 3 Veteran | **Sonicrest** | Gale/Brawl | - | powerful nightingale heroine unleashing a sonic wave that rips up the street, blue bomber jacket flying |
+| 633 | 1 Seedling | **Songale** | Gale | Level 22 | small brown nightingale in a tiny leather jacket, beak open in a loud chirp with sound rings |
+| 634 | 2 Rookie | **Shriekgale** | Gale/Brawl | Knows the move Sonic Cry | nightingale in a denim-blue bomber jacket, high kick, sonic rings shattering a window |
+| 635 | 3 Veteran | **Sonicrest** | Gale/Brawl | - | powerful nightingale heroine unleashing a sonic wave that rips up the street, blue bomber jacket flying |
 
 ### Hoodlynx line (SPLIT)
 _Nod: the quiet empath sorceress, daughter of a demon lord, who fights the darkness inside her (splits corrupted or purified)_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 601 | 1 Seedling | **Hoodlynx** | Mind | Level 22 | little lynx kitten in a deep indigo hooded cloak, a glowing rune mark on its forehead, reading a book |
-| 602 | 2 Rookie | **Empalynx** | Mind/Shadow | Level 40 with Hero alignment holding a Hero Snack (or Level 40 with Villain alignment at night -> Hexlynx) | lynx in an indigo hooded cloak floating cross-legged, dark soul-shaped energy coiling from its paws |
-| 603 | 3 Veteran | **Haloynx** | Mind/Radiant | Max Bond | PURIFIED PATH: lynx in a pure white hooded cloak, the rune mark glowing white, a soul-shaped bird of light rising |
-| 604 | 4 Elite | **Dawnlynx** | Radiant/Spirit | - | PURIFIED PATH: serene lynx sorceress in white and gold, giant bird of light behind her, darkness sealed away |
-| 605 | 3 Veteran (branch) | **Hexlynx** | Mind/Dread | Max Bond | SPLIT PATH: CORRUPTED PATH: lynx in a crimson-lined black cloak with four glowing red eyes, dark energy horns |
-| 606 | 4 Elite (branch) | **Demonlynx** | Dread/Shadow | - | SPLIT PATH: CORRUPTED PATH: giant shadow lynx with four red eyes and a cloak of living darkness, a demon throne behind it |
+| 636 | 1 Seedling | **Hoodlynx** | Mind | Level 22 | little lynx kitten in a deep indigo hooded cloak, a glowing rune mark on its forehead, reading a book |
+| 637 | 2 Rookie | **Empalynx** | Mind/Shadow | Level 40 with Hero alignment holding a Hero Snack (or Level 40 with Villain alignment at night -> Hexlynx) | lynx in an indigo hooded cloak floating cross-legged, dark soul-shaped energy coiling from its paws |
+| 638 | 3 Veteran | **Haloynx** | Mind/Radiant | Max Bond | PURIFIED PATH: lynx in a pure white hooded cloak, the rune mark glowing white, a soul-shaped bird of light rising |
+| 639 | 4 Elite | **Dawnlynx** | Radiant/Spirit | - | PURIFIED PATH: serene lynx sorceress in white and gold, giant bird of light behind her, darkness sealed away |
+| 640 | 3 Veteran (branch) | **Hexlynx** | Mind/Dread | Max Bond | SPLIT PATH: CORRUPTED PATH: lynx in a crimson-lined black cloak with four glowing red eyes, dark energy horns |
+| 641 | 4 Elite (branch) | **Demonlynx** | Dread/Shadow | - | SPLIT PATH: CORRUPTED PATH: giant shadow lynx with four red eyes and a cloak of living darkness, a demon throne behind it |
 
 ### Crackleglide line
 _Nod: the teen who gained electric powers in a gang-war gas cloud and rides a flying lid_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 607 | 1 Seedling | **Crackleglide** | Volt | Level 20 in Sparkton | small sugar glider with fur standing up from static, sparks popping, wearing a baseball cap backwards |
-| 608 | 2 Rookie | **Zapglider** | Volt/Cape | Level 38 during a thunderstorm | sugar glider in a long coat and cap riding a hovering metal trash-can lid, electric arcs between its paws |
-| 609 | 3 Veteran | **Shocksurge** | Volt/Cape | - | sugar glider hero crackling with electric field lines, surfing a lid through Sparkton's power lines |
+| 642 | 1 Seedling | **Crackleglide** | Volt | Level 20 in Sparkton | small sugar glider with fur standing up from static, sparks popping, wearing a baseball cap backwards |
+| 643 | 2 Rookie | **Zapglider** | Volt/Cape | Level 38 during a thunderstorm | sugar glider in a long coat and cap riding a hovering metal trash-can lid, electric arcs between its paws |
+| 644 | 3 Veteran | **Shocksurge** | Volt/Cape | - | sugar glider hero crackling with electric field lines, surfing a lid through Sparkton's power lines |
 
 ### Lunamoth line
 _Nod: the mercenary revived by a moon god who fights in white with crescent darts and has several identities_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 610 | 1 Seedling | **Lunamoth** | Spirit | Level 22 at night | small pale-green luna moth wrapped in white bandage-like silk, tiny crescent darts in its feelers |
-| 611 | 2 Rookie | **Crescentmoth** | Spirit/Cape | Level up under a full moon on Rooftop Run | luna moth vigilante in a white hooded cloak throwing silver crescent darts across a moonlit rooftop |
-| 612 | 3 Veteran | **Moonsentry** | Spirit/Divine | - | towering luna moth in white wrappings and a hooded cape, a giant glowing moon behind it, three masks orbiting |
+| 645 | 1 Seedling | **Lunamoth** | Spirit | Level 22 at night | small pale-green luna moth wrapped in white bandage-like silk, tiny crescent darts in its feelers |
+| 646 | 2 Rookie | **Crescentmoth** | Spirit/Cape | Level up under a full moon on Rooftop Run | luna moth vigilante in a white hooded cloak throwing silver crescent darts across a moonlit rooftop |
+| 647 | 3 Veteran | **Moonsentry** | Spirit/Divine | - | towering luna moth in white wrappings and a hooded cape, a giant glowing moon behind it, three masks orbiting |
 
 ### Molegrand line
 _Nod: the bald billionaire genius who hates the strongest hero and builds a power suit to beat him_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 613 | 1 Seedling | **Molegrand** | Mind | Level 24 holding a Hero Day Fund coin | small naked mole rat in a tiny business suit and tie, holding a briefcase, a scheming smirk |
-| 614 | 2 Rookie | **Tycoonmole** | Mind/Metal | Level 38 at Steele Tower | naked mole rat billionaire in a gold and charcoal suit atop a corporate tower, a glowing rock in a case |
-| 615 | 3 Veteran | **Powermole** | Metal/Mind | Use an Arc Core with Villain alignment | naked mole rat in a bulky gold and charcoal power-armor suit, chest cannon charging, cape-shaped thrusters |
-| 616 | 4 Elite | **Megacorp** | Metal/Dread | - | giant naked mole rat in an enormous gold and charcoal war-suit, a skyline of its own towers glowing behind it |
+| 648 | 1 Seedling | **Molegrand** | Mind | Level 24 holding a Hero Day Fund coin | small naked mole rat in a tiny business suit and tie, holding a briefcase, a scheming smirk |
+| 649 | 2 Rookie | **Tycoonmole** | Mind/Metal | Level 38 at Steele Tower | naked mole rat billionaire in a gold and charcoal suit atop a corporate tower, a glowing rock in a case |
+| 650 | 3 Veteran | **Powermole** | Metal/Mind | Use an Arc Core with Villain alignment | naked mole rat in a bulky gold and charcoal power-armor suit, chest cannon charging, cape-shaped thrusters |
+| 651 | 4 Elite | **Megacorp** | Metal/Dread | - | giant naked mole rat in an enormous gold and charcoal war-suit, a skyline of its own towers glowing behind it |
 
 ### Cardcraw line
 _Nod: the charming bayou thief who charges playing cards with explosive kinetic energy_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 617 | 1 Seedling | **Cardcraw** | Volt | Level 24 | small red crawfish holding a single glowing cyan card in one claw, a tiny patchwork bandana |
-| 618 | 2 Rookie | **Chargecraw** | Volt/Shadow | Level up at Mayhem Isle's Boardwalk of Bad Ideas | swaggering crawfish in a long patchwork duster, flicking glowing cyan cards that explode, spinning a staff |
-| 619 | 3 Veteran | **Kineticraw** | Volt/Shadow | - | dashing crawfish gambler in a patchwork duster, a fan of blazing cyan cards in each claw, glowing eyes |
+| 652 | 1 Seedling | **Cardcraw** | Volt | Level 24 | small red crawfish holding a single glowing cyan card in one claw, a tiny patchwork bandana |
+| 653 | 2 Rookie | **Chargecraw** | Volt/Shadow | Level up at Mayhem Isle's Boardwalk of Bad Ideas | swaggering crawfish in a long patchwork duster, flicking glowing cyan cards that explode, spinning a staff |
+| 654 | 3 Veteran | **Kineticraw** | Volt/Shadow | - | dashing crawfish gambler in a patchwork duster, a fan of blazing cyan cards in each claw, glowing eyes |
 
 ### Bulldozhorn line
 _Nod: the unstoppable brute in a magic domed helmet who cannot be stopped once he starts running_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 620 | 1 Seedling | **Bulldozhorn** | Brawl | - | massive rhinoceros in a riveted bronze domed helmet and studded armor, charging through a brick wall |
+| 655 | 1 Seedling | **Bulldozhorn** | Brawl | Level 38 | massive rhinoceros in a riveted bronze domed helmet and studded armor, charging through a brick wall |
+| 656 | 2 Rookie | **Rampahorn** | Brawl/Metal | Win 13 battles in a row with it leading | colossal rhinoceros in a bronze domed helmet with glowing rune rivets, studded plate armor, leaving a trench of rubble behind its charge |
+| 657 | 3 Veteran | **Colossahorn** | Brawl/Metal | - | gigantic armored rhinoceros with a towering bronze dome helm and horn, shockwaves rippling ahead of each step, a whole wall bursting apart |
 
 ### Mossgator line
 _Nod: the scientist who died in a swamp and was reborn as a plant elemental guarding the green_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 621 | 1 Seedling | **Mossgator** | Verdant | Level 24 during rain | small alligator hatchling with moss sprouting from its back, little mushrooms on its tail |
-| 622 | 2 Rookie | **Bogroot** | Verdant/Spirit | Level up holding a Toxic Bloom with max Bond | hulking alligator made of moss, roots and swamp mud, glowing orange eyes, fireflies in its vines |
-| 623 | 3 Veteran | **Mireguard** | Verdant/Spirit | - | towering alligator plant elemental of vines and roots, a whole swamp growing from its body, glowing orange eyes |
+| 658 | 1 Seedling | **Mossgator** | Verdant | Level 24 during rain | small alligator hatchling with moss sprouting from its back, little mushrooms on its tail |
+| 659 | 2 Rookie | **Bogroot** | Verdant/Spirit | Level up holding a Toxic Bloom with max Bond | hulking alligator made of moss, roots and swamp mud, glowing orange eyes, fireflies in its vines |
+| 660 | 3 Veteran | **Mireguard** | Verdant/Spirit | - | towering alligator plant elemental of vines and roots, a whole swamp growing from its body, glowing orange eyes |
 
 ### Pupsoldier line (SPLIT)
 _Nod: the wartime hero's teen partner, captured, brainwashed into a metal-armed assassin, then freed (splits corrupted or freed)_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 624 | 1 Seedling | **Pupsoldier** | Brawl | Level 20 | small grey wolf pup in a tiny navy soldier cap and scarf, saluting proudly |
-| 625 | 2 Rookie | **Ironpaw** | Brawl/Metal | Level 38 with Hero alignment (or Level 38 with Villain alignment during a blizzard -> Frostasset) | grey wolf soldier with a gleaming silver prosthetic foreleg banded with a red ring, a dark tactical jacket |
-| 626 | 3 Veteran | **Thawolf** | Brawl/Metal | Max Bond | FREED PATH: grey wolf with silver foreleg and shaggy hair, tearing off a muzzle mask, navy jacket, determined eyes |
-| 627 | 4 Elite | **Redeemfang** | Metal/Cape | - | FREED PATH: grey wolf hero in navy armor with a silver foreleg raised beside a round shield, mask gone, a team patch |
-| 628 | 3 Veteran (branch) | **Frostasset** | Metal/Frost | Max Bond | SPLIT PATH: BRAINWASHED PATH: grey wolf in black tactical gear with a muzzle mask and goggles, silver foreleg, frost on its fur |
-| 629 | 4 Elite (branch) | **Coldwolf** | Metal/Frost | - | SPLIT PATH: BRAINWASHED PATH: silent grey wolf assassin rising from a frosted cryo-pod, silver foreleg glowing cold blue |
+| 661 | 1 Seedling | **Pupsoldier** | Brawl | Level 20 | small grey wolf pup in a tiny navy soldier cap and scarf, saluting proudly |
+| 662 | 2 Rookie | **Ironpaw** | Brawl/Metal | Level 38 with Hero alignment (or Level 38 with Villain alignment during a blizzard -> Frostasset) | grey wolf soldier with a gleaming silver prosthetic foreleg banded with a red ring, a dark tactical jacket |
+| 663 | 3 Veteran | **Thawolf** | Brawl/Metal | Max Bond | FREED PATH: grey wolf with silver foreleg and shaggy hair, tearing off a muzzle mask, navy jacket, determined eyes |
+| 664 | 4 Elite | **Redeemfang** | Metal/Cape | - | FREED PATH: grey wolf hero in navy armor with a silver foreleg raised beside a round shield, mask gone, a team patch |
+| 665 | 3 Veteran (branch) | **Frostasset** | Metal/Frost | Max Bond | SPLIT PATH: BRAINWASHED PATH: grey wolf in black tactical gear with a muzzle mask and goggles, silver foreleg, frost on its fur |
+| 666 | 4 Elite (branch) | **Coldwolf** | Metal/Frost | - | SPLIT PATH: BRAINWASHED PATH: silent grey wolf assassin rising from a frosted cryo-pod, silver foreleg glowing cold blue |
 
 ### Hexkit line (SPLIT)
 _Nod: the reality-warping chaos witch who joined the heroes but broke the world in grief (splits by alignment)_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 630 | 1 Seedling | **Hexkit** | Mind | Level 22 | small red fox kit with a circlet of glowing hex runes, crimson sparks dancing between its paws |
-| 631 | 2 Rookie | **Chaosvix** | Mind/Spirit | Level 40 with Hero alignment (or Level 40 with Villain alignment holding a Wild Card -> Unravix) | red fox sorceress in a crimson hooded coat, crimson hex sparks warping the air into ribbons |
-| 632 | 3 Veteran | **Wardvixen** | Mind/Cape | Max Bond | HERO PATH: red fox heroine in a crimson coat with a team patch, crimson hex energy shielding her friends |
-| 633 | 4 Elite | **Realmvix** | Spirit/Cape | - | HERO PATH: majestic red fox witch rewriting a broken skyline back together with gentle crimson hex light |
-| 634 | 3 Veteran (branch) | **Unravix** | Mind/Dread | Max Bond | SPLIT PATH: VILLAIN PATH: grieving red fox witch in a jagged crimson crown of runes, reality cracking like glass around her |
-| 635 | 4 Elite (branch) | **Ruinvixen** | Dread/Spirit | - | SPLIT PATH: VILLAIN PATH: towering red fox chaos witch remaking the city into a dream of her own, crimson storm, many faces |
+| 667 | 1 Seedling | **Hexkit** | Mind | Level 22 | small red fox kit with a circlet of glowing hex runes, crimson sparks dancing between its paws |
+| 668 | 2 Rookie | **Chaosvix** | Mind/Spirit | Level 40 with Hero alignment (or Level 40 with Villain alignment holding a Wild Card -> Unravix) | red fox sorceress in a crimson hooded coat, crimson hex sparks warping the air into ribbons |
+| 669 | 3 Veteran | **Wardvixen** | Mind/Cape | Max Bond | HERO PATH: red fox heroine in a crimson coat with a team patch, crimson hex energy shielding her friends |
+| 670 | 4 Elite | **Realmvix** | Spirit/Cape | - | HERO PATH: majestic red fox witch rewriting a broken skyline back together with gentle crimson hex light |
+| 671 | 3 Veteran (branch) | **Unravix** | Mind/Dread | Max Bond | SPLIT PATH: VILLAIN PATH: grieving red fox witch in a jagged crimson crown of runes, reality cracking like glass around her |
+| 672 | 4 Elite (branch) | **Ruinvixen** | Dread/Spirit | - | SPLIT PATH: VILLAIN PATH: towering red fox chaos witch remaking the city into a dream of her own, crimson storm, many faces |
 
 ### Dialchin line (MULTI-FORM)
 _Nod: the ordinary kid with a strange dial that turns him into a different hero every time he spins it_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 636 | 1 Seedling | **Dialchin** | Cape | Several evolutions: Use a Glowing Isotope -> Isotchin; Use a Spell Scroll -> Spellchin; Use an Arc Core -> Techchin; Level up on the Sentinel -> Cosmichin; Use a Moon Charm at night -> Wolfchin; Level up with max Bond -> Mightchin; Level up at Phoenix Point during a thunderstorm -> Stormchin; Level up with Villain alignment -> Rogachin | small grey chinchilla in a striped T-shirt wearing a big old rotary-phone dial as a pendant, curious eyes |
-| 637 | 2 Rookie (form) | **Isotchin** | Volt/Cape | - | chinchilla hero glowing neon green-yellow from radiation, a hazard-stripe suit, dial pendant crackling |
-| 638 | 2 Rookie (form) | **Spellchin** | Spirit/Cape | - | chinchilla mage in a starry violet cloak and pointy hood, dial pendant glowing with rune circles |
-| 639 | 2 Rookie (form) | **Techchin** | Metal/Cape | - | chinchilla in chunky silver and red mech armor with rocket boots, dial pendant built into the chestplate |
-| 640 | 2 Rookie (form) | **Cosmichin** | Radiant/Cape | - | chinchilla hero with fur full of galaxies, floating in space with a cosmic aura, dial pendant shining like a star |
-| 641 | 2 Rookie (form) | **Wolfchin** | Dread/Brawl | - | chinchilla cursed into a shaggy moonlit beast with claws and a torn shirt, dial pendant glowing silver |
-| 642 | 2 Rookie (form) | **Mightchin** | Brawl/Cape | - | huge muscle-bound chinchilla strongman in a red and white leotard and short cape, dial pendant on its belt |
-| 643 | 2 Rookie (form) | **Stormchin** | Gale/Volt | - | chinchilla hero riding a lightning cloud, goggles and scarf whipping, dial pendant spinning with sparks |
-| 644 | 2 Rookie (form) | **Rogachin** | Shadow/Cape | - | sneering chinchilla in a black and green villain cloak with a mask, dial pendant spun backwards, dark sparks |
+| 673 | 1 Seedling | **Dialchin** | Cape | Several evolutions: Use a Glowing Isotope -> Isotchin; Use a Spell Scroll -> Spellchin; Use an Arc Core -> Techchin; Level up on the Sentinel -> Cosmichin; Use a Moon Charm at night -> Wolfchin; Level up with max Bond -> Mightchin; Level up at Phoenix Point during a thunderstorm -> Stormchin; Level up with Villain alignment -> Rogachin | small grey chinchilla in a striped T-shirt wearing a big old rotary-phone dial as a pendant, curious eyes |
+| 674 | 2 Rookie (form) | **Isotchin** | Volt/Cape | Level 40 | chinchilla hero glowing neon green-yellow from radiation, a hazard-stripe suit, dial pendant crackling |
+| 675 | 3 Veteran (form) | **Fissionchin** | Volt/Cape | - | towering chinchilla hero made of crackling neon green-yellow energy, hazard-stripe suit blazing, dial pendant pulsing like a reactor core |
+| 676 | 2 Rookie (form) | **Spellchin** | Spirit/Cape | Level up knowing 3 Spirit-type moves | chinchilla mage in a starry violet cloak and pointy hood, dial pendant glowing with rune circles |
+| 677 | 3 Veteran (form) | **Runechin** | Spirit/Cape | - | chinchilla archmage in a flowing starry violet robe, floating amid orbiting rune circles, dial pendant opened into a spell wheel |
+| 678 | 2 Rookie (form) | **Techchin** | Metal/Cape | Level 38 at Volta Labs | chinchilla in chunky silver and red mech armor with rocket boots, dial pendant built into the chestplate |
+| 679 | 3 Veteran (form) | **Mechachin** | Metal/Cape | - | chinchilla pilot inside a towering silver and red battle mech with jet wings, dial pendant glowing in the cockpit |
+| 680 | 2 Rookie (form) | **Cosmichin** | Radiant/Cape | Level 45 at night | chinchilla hero with fur full of galaxies, floating in space with a cosmic aura, dial pendant shining like a star |
+| 681 | 3 Veteran (form) | **Galaxchin** | Radiant/Cape | - | majestic chinchilla of living starlight with a cape made of a spiral galaxy, planets circling it, dial pendant blazing like a sun |
+| 682 | 2 Rookie (form) | **Wolfchin** | Dread/Brawl | Defeat 100 Dread-type foes | chinchilla cursed into a shaggy moonlit beast with claws and a torn shirt, dial pendant glowing silver |
+| 683 | 3 Veteran (form) | **Direchin** | Dread/Brawl | - | massive moonlit chinchilla beast with silver-tipped fur and huge claws, howling on a rooftop, dial pendant glowing like a full moon |
+| 684 | 2 Rookie (form) | **Mightchin** | Brawl/Cape | Level 44 | huge muscle-bound chinchilla strongman in a red and white leotard and short cape, dial pendant on its belt |
+| 685 | 3 Veteran (form) | **Titanchin** | Brawl/Cape | - | giant chinchilla strongman in a red and white leotard and flowing cape, holding a bridge overhead, dial pendant shining on a champion belt |
+| 686 | 2 Rookie (form) | **Stormchin** | Gale/Volt | Ride 1,000 Hoverbike steps with it leading | chinchilla hero riding a lightning cloud, goggles and scarf whipping, dial pendant spinning with sparks |
+| 687 | 3 Veteran (form) | **Tempestchin** | Gale/Volt | - | chinchilla hero at the heart of a roaring storm cloud, lightning lances in both paws, scarf whipping, dial pendant spinning like a turbine |
+| 688 | 2 Rookie (form) | **Rogachin** | Shadow/Cape | Level up with Villain alignment after finishing CAP-S40 | sneering chinchilla in a black and green villain cloak with a mask, dial pendant spun backwards, dark sparks |
+| 689 | 3 Veteran (form) | **Despochin** | Shadow/Cape | - | imperious chinchilla overlord in a sweeping black and green cloak and crowned mask, dial pendant spun backwards into a dark vortex |
 
 ### Sovereigns
 
@@ -1219,471 +1264,495 @@ _Nod: the bashful trained dinosaur of the earliest vaudeville cartoon, who does 
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 645 | 1 Seedling | **Shysaur** | Stone/Toon | Level 20 | chubby striped duck-billed dinosaur calf with big shy eyes, drawn in scratchy hand-inked lines on cream paper, a bit of wobble in every line |
-| 646 | 2 Rookie | **Vaudesaur** | Stone/Toon | Win 20 battles while it leads the party (it takes a bow every time) | long-tailed striped duck-billed dinosaur balancing a ball on its bill on a little vaudeville stage, scratchy inked lines, a tiny bow tie |
-| 647 | 3 Veteran | **Encorasaur** | Stone/Radiant | - | towering striped duck-billed dinosaur taking a deep bow under a spotlight, roses landing at its feet, a velvet stage curtain behind it |
+| 690 | 1 Seedling | **Shysaur** | Stone/Toon | Level 20 | chubby striped duck-billed dinosaur calf with big shy eyes, drawn in scratchy hand-inked lines on cream paper, a bit of wobble in every line |
+| 691 | 2 Rookie | **Vaudesaur** | Stone/Toon | Win 20 battles while it leads the party (it takes a bow every time) | long-tailed striped duck-billed dinosaur balancing a ball on its bill on a little vaudeville stage, scratchy inked lines, a tiny bow tie |
+| 692 | 3 Veteran | **Encorasaur** | Stone/Radiant | - | towering striped duck-billed dinosaur taking a deep bow under a spotlight, roses landing at its feet, a velvet stage curtain behind it |
 
 ### Blotpole line
 _Nod: the cartoon clown who climbs out of the animator's inkwell to cause trouble on the drawing desk_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 648 | 1 Seedling | **Blotpole** | Toon/Shadow | Level 16 at Inkspill Landing | little ink-black tadpole wriggling out of a tipped inkwell, a white clown ruff around its neck and two pie-cut eyes, drip trail behind it |
-| 649 | 2 Rookie | **Inkcroak** | Toon/Shadow | Level 32 | lanky ink-black frog with a white clown ruff and three pom-pom buttons, hopping across a drawing desk leaving inky footprints |
-| 650 | 3 Veteran | **Nibhopper** | Toon/Shadow | Use a Bottomless Inkwell (Nana Nib's pencil cup, Gigglesburg) | ink-black frog clown riding a dipping fountain pen like a pogo stick, splattering ink, white ruff flapping |
-| 651 | 4 Elite | **Wellwarden** | Shadow/Radiant | - | giant ink-black frog clown rising out of a towering crystal inkwell, ruff of white paper, ink rivers swirling into drawings around it |
+| 693 | 1 Seedling | **Blotpole** | Toon/Shadow | Level 16 at Inkspill Landing | little ink-black tadpole wriggling out of a tipped inkwell, a white clown ruff around its neck and two pie-cut eyes, drip trail behind it |
+| 694 | 2 Rookie | **Inkcroak** | Toon/Shadow | Level 32 | lanky ink-black frog with a white clown ruff and three pom-pom buttons, hopping across a drawing desk leaving inky footprints |
+| 695 | 3 Veteran | **Nibhopper** | Toon/Shadow | Use a Bottomless Inkwell (Nana Nib's pencil cup, Gigglesburg) | ink-black frog clown riding a dipping fountain pen like a pogo stick, splattering ink, white ruff flapping |
+| 696 | 4 Elite | **Wellwarden** | Shadow/Radiant | - | giant ink-black frog clown rising out of a towering crystal inkwell, ruff of white paper, ink rivers swirling into drawings around it |
 
 ### Satchkit line
 _Nod: the grinning silent-era cartoon cat who pulls anything he needs out of a magic bag of tricks_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 652 | 1 Seedling | **Satchkit** | Toon | Level 18 | black-and-white striped skunk kit with a huge toothy grin, dragging a patched carpetbag bigger than itself, flickery silent-film grain |
-| 653 | 2 Rookie | **Tricksatch** | Toon/Mind | Level up holding a Giant Magnet (it stuffs the magnet in the bag, then the bag gets magnetic) | striped skunk with a lavender bow pulling a ladder, a pie and a balloon out of its patched carpetbag, wide grin, film grain |
-| 654 | 3 Veteran | **Grabbagger** | Toon/Mind | - | grand striped skunk magician whose carpetbag yawns open into a starry hole, endless props spilling out, top-to-tail grin |
+| 697 | 1 Seedling | **Satchkit** | Toon | Level 18 | black-and-white striped skunk kit with a huge toothy grin, dragging a patched carpetbag bigger than itself, flickery silent-film grain |
+| 698 | 2 Rookie | **Tricksatch** | Toon/Mind | Level up holding a Giant Magnet (it stuffs the magnet in the bag, then the bag gets magnetic) | striped skunk with a lavender bow pulling a ladder, a pie and a balloon out of its patched carpetbag, wide grin, film grain |
+| 699 | 3 Veteran | **Grabbagger** | Toon/Mind | - | grand striped skunk magician whose carpetbag yawns open into a starry hole, endless props spilling out, top-to-tail grin |
 
 ### Luckleveret line (SPLIT)
 _Nod: the lucky cartoon rabbit who was lost to another studio for decades and finally came home_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 655 | 1 Seedling | **Luckleveret** | Toon | Level 15 | skinny 1920s black-and-white mountain hare leveret with long floppy ears, a horseshoe necklace and a striped scarf, rubber-hose limbs |
-| 656 | 2 Rookie | **Charmleveret** | Toon/Radiant | Level 30 in Gigglesburg after Erazor has come home (lost things come home together) (or Level 30 at the Erasure Crater before Erazor has come home (it wanders into the blank and is forgotten) -> Blankleveret) | springy mountain hare with long ears tied in a bow, a lucky horseshoe necklace and a four-leaf clover tucked in its striped scarf, sepia tint |
-| 657 | 3 Veteran | **Homeleveret** | Toon/Radiant | Max Bond | full-color mountain hare dancing on a welcome mat with a glowing horseshoe necklace and striped scarf, a doorway light behind it |
-| 658 | 4 Elite | **Heirloomhare** | Radiant/Toon | - | grand golden mountain hare in a long striped scarf standing on a pedestal of old film reels, horseshoe halo, every era of color in its fur |
-| 659 | 3 Veteran (branch) | **Blankleveret** | Toon/Shadow | Max Bond | SPLIT PATH: faded grey mountain hare drawn in half-erased pencil, its horseshoe necklace rusted and its scarf missing stripes, standing in white emptiness |
-| 660 | 4 Elite (branch) | **Forgothare** | Shadow/Spirit | - | SPLIT PATH: tall ghostly hare made of smudged eraser crumbs and broken film strips, rusted horseshoe crown, wandering a wasteland of forgotten drawings |
+| 700 | 1 Seedling | **Luckleveret** | Toon | Level 15 | skinny 1920s black-and-white mountain hare leveret with long floppy ears, a horseshoe necklace and a striped scarf, rubber-hose limbs |
+| 701 | 2 Rookie | **Charmleveret** | Toon/Radiant | Level 30 in Gigglesburg after Erazor has come home (lost things come home together) (or Level 30 at the Erasure Crater before Erazor has come home (it wanders into the blank and is forgotten) -> Blankleveret) | springy mountain hare with long ears tied in a bow, a lucky horseshoe necklace and a four-leaf clover tucked in its striped scarf, sepia tint |
+| 702 | 3 Veteran | **Homeleveret** | Toon/Radiant | Max Bond | full-color mountain hare dancing on a welcome mat with a glowing horseshoe necklace and striped scarf, a doorway light behind it |
+| 703 | 4 Elite | **Heirloomhare** | Radiant/Toon | - | grand golden mountain hare in a long striped scarf standing on a pedestal of old film reels, horseshoe halo, every era of color in its fur |
+| 704 | 3 Veteran (branch) | **Blankleveret** | Toon/Shadow | Max Bond | SPLIT PATH: faded grey mountain hare drawn in half-erased pencil, its horseshoe necklace rusted and its scarf missing stripes, standing in white emptiness |
+| 705 | 4 Elite (branch) | **Forgothare** | Shadow/Spirit | - | SPLIT PATH: tall ghostly hare made of smudged eraser crumbs and broken film strips, rusted horseshoe crown, wandering a wasteland of forgotten drawings |
 
 ### Crooneal line
 _Nod: the 1930s jazz-age flapper cartoon star with the huge eyes and curls who sings in a baby-doll squeak_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 661 | 1 Seedling | **Crooneal** | Toon | Level 17 | black-and-white harp seal pup with enormous lashed eyes and one kiss-curl of fur, a tiny cloche hat and a pearl strand, singing into a big old microphone |
-| 662 | 2 Rookie | **Jazzeal** | Toon/Tide | Level up in Gigglesburg while the Laugh Track gramophone is playing again (after the laughs are restored) | two-tone technicolor harp seal in a mint beaded cloche hat and long pearls, crooning into a chrome microphone, music notes bubbling up |
-| 663 | 3 Veteran | **Divaseal** | Toon/Radiant | - | glamorous full-color harp seal on a crescent-moon stage swing, sequined teal cloche, triple pearls and a golden microphone, spotlight sparkles |
+| 706 | 1 Seedling | **Crooneal** | Toon | Level 17 | black-and-white harp seal pup with enormous lashed eyes and one kiss-curl of fur, a tiny cloche hat and a pearl strand, singing into a big old microphone |
+| 707 | 2 Rookie | **Jazzeal** | Toon/Tide | Level up in Gigglesburg while the Laugh Track gramophone is playing again (after the laughs are restored) | two-tone technicolor harp seal in a mint beaded cloche hat and long pearls, crooning into a chrome microphone, music notes bubbling up |
+| 708 | 3 Veteran | **Divaseal** | Toon/Radiant | - | glamorous full-color harp seal on a crescent-moon stage swing, sequined teal cloche, triple pearls and a golden microphone, spotlight sparkles |
 
 ### Swabling line
 _Nod: the squinting sailor who gulps a can of greens to get giant forearms and win every brawl_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 664 | 1 Seedling | **Swabling** | Tide | Level 16 | squat little mantis shrimp with one squinting eye, tiny forearms and a white sailor cap, chewing a kelp-stalk like a pipe |
-| 665 | 2 Rookie | **Kelpuncher** | Tide/Brawl | Use a Can of Sea Kelp (Bubbleton Ink Shop): it squeezes the can and gulps it in one go | mantis shrimp with bulging striped forearms tattooed with anchors, one squinting eye and a sailor cap, puffing bubbles from a kelp-stalk pipe |
-| 666 | 3 Veteran | **Anchorfist** | Tide/Brawl | Win a battle against a higher-level Brawl-type Echo | burly mantis shrimp with forearms as big as barrels, swinging a ship's anchor, sailor cap and kelp-stalk pipe, ocean spray |
-| 667 | 4 Elite | **Brinebrawn** | Tide/Brawl | Level 55 at Pineapple Reef | hulking mantis shrimp sea captain with gigantic anchor-tattooed forearms, a navy pea coat and a captain's cap, a green kelp can bursting in its claw |
-| 668 | 5 Ascended | **Tidewhalloper** | Tide/Radiant | - | titanic glowing mantis shrimp admiral bursting from a whirlpool, rainbow shell, fists like battleships, kelp leaves swirling like a hurricane |
+| 709 | 1 Seedling | **Swabling** | Tide | Level 16 | squat little mantis shrimp with one squinting eye, tiny forearms and a white sailor cap, chewing a kelp-stalk like a pipe |
+| 710 | 2 Rookie | **Kelpuncher** | Tide/Brawl | Use a Can of Sea Kelp (Bubbleton Ink Shop): it squeezes the can and gulps it in one go | mantis shrimp with bulging striped forearms tattooed with anchors, one squinting eye and a sailor cap, puffing bubbles from a kelp-stalk pipe |
+| 711 | 3 Veteran | **Anchorfist** | Tide/Brawl | Win a battle against a higher-level Brawl-type Echo | burly mantis shrimp with forearms as big as barrels, swinging a ship's anchor, sailor cap and kelp-stalk pipe, ocean spray |
+| 712 | 4 Elite | **Brinebrawn** | Tide/Brawl | Level 55 at Pineapple Reef | hulking mantis shrimp sea captain with gigantic anchor-tattooed forearms, a navy pea coat and a captain's cap, a green kelp can bursting in its claw |
+| 713 | 5 Ascended | **Tidewhalloper** | Tide/Radiant | - | titanic glowing mantis shrimp admiral bursting from a whirlpool, rainbow shell, fists like battleships, kelp leaves swirling like a hurricane |
 
 ### Huffcub line
 _Nod: the hungry fairy-tale wolf of the 1930s storybook short who huffs and puffs at the pigs' houses_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 669 | 1 Seedling | **Huffcub** | Gale | Level 18 | scrappy spotted hyena pup in a ragged little top hat, cheeks puffed out like balloons, pastel 1930s storybook colors |
-| 670 | 2 Rookie | **Puffyena** | Gale/Toon | Knows the move Huff and Puff | lanky spotted hyena in a ragged top hat and patched vest, blowing a gust that peels straw off a little roof, cheeks ballooned |
-| 671 | 3 Veteran | **Blowhouser** | Gale/Brawl | - | huge spotted hyena with bellows-shaped lungs and a tattered top hat, a hurricane huff flattening a brick wall, sly toothy grin |
+| 714 | 1 Seedling | **Huffcub** | Gale | Level 18 | scrappy spotted hyena pup in a ragged little top hat, cheeks puffed out like balloons, pastel 1930s storybook colors |
+| 715 | 2 Rookie | **Puffyena** | Gale/Toon | Knows the move Huff and Puff | lanky spotted hyena in a ragged top hat and patched vest, blowing a gust that peels straw off a little roof, cheeks ballooned |
+| 716 | 3 Veteran | **Blowhouser** | Gale/Brawl | - | huge spotted hyena with bellows-shaped lungs and a tattered top hat, a hurricane huff flattening a brick wall, sly toothy grin |
 
 ### Hoopeck line
 _Nod: the cackling, crazy woodpecker who drills holes in everything and laughs his signature laugh_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 672 | 1 Seedling | **Hoopeck** | Verdant/Toon | Level 18 | cocky cinnamon hoopoe chick with a fanned black-and-white barred crest, buck-toothed beak and a cackling open mouth |
-| 673 | 2 Rookie | **Cackledrill** | Verdant/Toon | Land 30 critical hits | cinnamon hoopoe drilling a hole through a tree in a blur, barred crest standing straight up, sawdust and laughing sound-effect lettering |
-| 674 | 3 Veteran | **Woodcackler** | Gale/Toon | - | giant cinnamon hoopoe whirling like a drill bit through a forest, crest spinning like a propeller, a ring of cackle letters around it |
+| 717 | 1 Seedling | **Hoopeck** | Verdant/Toon | Level 18 | cocky cinnamon hoopoe chick with a fanned black-and-white barred crest, buck-toothed beak and a cackling open mouth |
+| 718 | 2 Rookie | **Cackledrill** | Verdant/Toon | Land 30 critical hits | cinnamon hoopoe drilling a hole through a tree in a blur, barred crest standing straight up, sawdust and laughing sound-effect lettering |
+| 719 | 3 Veteran | **Woodcackler** | Gale/Toon | - | giant cinnamon hoopoe whirling like a drill bit through a forest, crest spinning like a propeller, a ring of cackle letters around it |
 
 ### Radigope line
 _Nod: the wisecracking carrot-chomping rabbit who always wins and keeps popping out of the wrong hole_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 675 | 1 Seedling | **Radigope** | Toon | Level 16 | lanky sandy-gold pocket gopher with half-lidded eyes and buck teeth, casually chomping a pink radish, one foot tapping |
-| 676 | 2 Rookie | **Burrowise** | Toon/Stone | Level up at Technicolor Crossing (it pops out of the wrong hole and decides it likes it) | sandy-gold gopher leaning on a dirt mound out of a tunnel, chewing a pink radish, holding a crumpled map upside down |
-| 677 | 3 Veteran | **Tunnelwit** | Stone/Toon | Defeat 15 Echoes that are higher level than it | smug sandy-gold gopher in a tiny painted-on disguise mustache popping out of five tunnel holes at once, radish in hand |
-| 678 | 4 Elite | **Maestrogope** | Toon/Radiant | Level 56 at the Bijou Cinema (it takes a final curtain call) | grand sandy-gold gopher conducting an orchestra with a radish baton, long tailcoat and wild windblown hair-tuft, opera stage |
-| 679 | 5 Ascended | **Encoregope** | Toon/Radiant | - | legendary sandy-gold gopher bowing on a golden radish-shaped stage, a cape of film strips, a crowd of defeated hunters applauding |
+| 720 | 1 Seedling | **Radigope** | Toon | Level 16 | lanky sandy-gold pocket gopher with half-lidded eyes and buck teeth, casually chomping a pink radish, one foot tapping |
+| 721 | 2 Rookie | **Burrowise** | Toon/Stone | Level up at Technicolor Crossing (it pops out of the wrong hole and decides it likes it) | sandy-gold gopher leaning on a dirt mound out of a tunnel, chewing a pink radish, holding a crumpled map upside down |
+| 722 | 3 Veteran | **Tunnelwit** | Stone/Toon | Defeat 15 Echoes that are higher level than it | smug sandy-gold gopher in a tiny painted-on disguise mustache popping out of five tunnel holes at once, radish in hand |
+| 723 | 4 Elite | **Maestrogope** | Toon/Radiant | Level 56 at the Bijou Cinema (it takes a final curtain call) | grand sandy-gold gopher conducting an orchestra with a radish baton, long tailcoat and wild windblown hair-tuft, opera stage |
+| 724 | 5 Ascended | **Encoregope** | Toon/Radiant | - | legendary sandy-gold gopher bowing on a golden radish-shaped stage, a cape of film strips, a crowd of defeated hunters applauding |
 
 ### Bobkit line
 _Nod: the housecat who forever chases a clever little mouse and always ends up flattened by a frying pan_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 680 | 1 Seedling | **Bobkit** | Toon | Level 18 | lanky tawny bobcat kit with ear tufts and a stubby tail, its face squashed flat in the shape of a frying pan, stars circling |
-| 681 | 2 Rookie | **Pouncebob** | Toon/Brawl | Lose 5 battles to smaller Echoes, then level up (it gets outsmarted, gets up, tries again) | tawny bobcat mid-pounce with claws out and an enormous grin, a mousetrap snapped on its tail, ear tufts flying |
-| 682 | 3 Veteran | **Skilletlynx** | Toon/Metal | - | big tawny bobcat wearing a dented frying pan as a helmet and holding a cast-iron skillet like a shield, bandaged tail |
+| 725 | 1 Seedling | **Bobkit** | Toon | Level 18 | lanky tawny bobcat kit with ear tufts and a stubby tail, its face squashed flat in the shape of a frying pan, stars circling |
+| 726 | 2 Rookie | **Pouncebob** | Toon/Brawl | Lose 5 battles to smaller Echoes, then level up (it gets outsmarted, gets up, tries again) | tawny bobcat mid-pounce with claws out and an enormous grin, a mousetrap snapped on its tail, ear tufts flying |
+| 727 | 3 Veteran | **Skilletlynx** | Toon/Metal | - | big tawny bobcat wearing a dented frying pan as a helmet and holding a cast-iron skillet like a shield, bandaged tail |
 
 ### Cagepeep line
 _Nod: the big-headed little canary who keeps thinking he sees a hungry cat_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 683 | 1 Seedling | **Cagepeep** | Toon/Gale | Defeat 15 Brawl-type Echoes (it always beats the big bruisers) | tiny lilac finch chick with an enormous round head, huge innocent green eyes and three feathers on top, sitting on a swing perch |
-| 684 | 2 Rookie | **Belfinch** | Gale/Toon | - | lilac finch with a huge round head riding a swinging golden birdcage like a flying ship, innocent wide eyes, a mallet hidden behind its back |
+| 728 | 1 Seedling | **Cagepeep** | Toon/Gale | Defeat 15 Brawl-type Echoes (it always beats the big bruisers) | tiny lilac finch chick with an enormous round head, huge innocent green eyes and three feathers on top, sitting on a swing perch |
+| 729 | 2 Rookie | **Belfinch** | Gale/Toon | Level 34 | lilac finch with a huge round head riding a swinging golden birdcage like a flying ship, innocent wide eyes, a mallet hidden behind its back |
+| 730 | 3 Veteran | **Gildcaptain** | Gale/Toon | Level up during a windstorm (its cage-ship catches the gale) | lilac finch in a tiny captain's hat steering a great flying birdcage-galleon with yellow silk sails, its mallet now the ship's wheel |
+| 731 | 4 Elite | **Aviarkeep** | Gale/Metal | - | regal lilac finch atop a towering golden aviary-fortress drifting through the clouds, a giant mallet on its back, eyes still sweetly innocent |
 
 ### Glumrus line
 _Nod: the deadpan, sad-eyed little hound who is somehow always already waiting wherever the villain runs_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 685 | 1 Seedling | **Glumrus** | Tide/Toon | Level 20 | small grey walrus pup with heavy sleepy eyelids, saggy jowls, short tusks and a tiny knit beanie, completely unimpressed |
-| 686 | 2 Rookie | **Mopetusk** | Tide/Toon | Level 40 after winning a battle as the last Echo standing (it was there the whole time) | sleepy-eyed grey walrus in a knit beanie waving one flipper limply, popping out of a mailbox, a tree and a fish bowl at once |
-| 687 | 3 Veteran | **Yawnolith** | Tide/Stone | - | enormous sleepy-eyed grey walrus asleep on an iceberg, tusks like pillars, knit beanie, still somehow everywhere at once |
+| 732 | 1 Seedling | **Glumrus** | Tide/Toon | Level 20 | small grey walrus pup with heavy sleepy eyelids, saggy jowls, short tusks and a tiny knit beanie, completely unimpressed |
+| 733 | 2 Rookie | **Mopetusk** | Tide/Toon | Level 40 after winning a battle as the last Echo standing (it was there the whole time) | sleepy-eyed grey walrus in a knit beanie waving one flipper limply, popping out of a mailbox, a tree and a fish bowl at once |
+| 734 | 3 Veteran | **Yawnolith** | Tide/Stone | - | enormous sleepy-eyed grey walrus asleep on an iceberg, tusks like pillars, knit beanie, still somehow everywhere at once |
 
 ### Gobblurt line
 _Nod: the loudmouth southern rooster who never stops talking, I say, never stops talking_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 688 | 1 Seedling | **Gobblurt** | Toon | Level 18 | chesty bronze turkey poult with a too-big wattle, a tiny string tie and a puffed-out chest, beak open mid-holler |
-| 689 | 2 Rookie | **Boomgobble** | Toon/Gale | Level up in Gigglesburg at dawn (it wakes the whole town) | big bronze turkey with a fanned tail and a string tie, leaning in to shout, sound-wave lines knocking a fence over |
-| 690 | 3 Veteran | **Hornblare** | Gale/Brawl | - | towering bronze turkey on a farmhouse porch with a megaphone beak, fanned tail like a stage curtain, booming text lettering |
+| 735 | 1 Seedling | **Gobblurt** | Toon | Level 18 | chesty bronze turkey poult with a too-big wattle, a tiny string tie and a puffed-out chest, beak open mid-holler |
+| 736 | 2 Rookie | **Boomgobble** | Toon/Gale | Level up in Gigglesburg at dawn (it wakes the whole town) | big bronze turkey with a fanned tail and a string tie, leaning in to shout, sound-wave lines knocking a fence over |
+| 737 | 3 Veteran | **Hornblare** | Gale/Brawl | - | towering bronze turkey on a farmhouse porch with a megaphone beak, fanned tail like a stage curtain, booming text lettering |
 
 ### Zapcocoon line
 _Nod: the tiny helmeted alien who wants to blow up the Earth because it blocks his view of Venus_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 691 | 1 Seedling | **Zapcocoon** | Volt | Level 22 | tiny pale-green moon-moth caterpillar in a goldfish-bowl space helmet holding a toy ray gun, big round eyes peeking out |
-| 692 | 2 Rookie | **Kaboomoth** | Volt/Toon | Level up holding a Space Modulator (a ticking gizmo from the WACKO Factory) | pale-green moon moth with long trailing wing tails, a goldfish-bowl helmet and a chunky ray gun, tiny red cape, sparks |
-| 693 | 3 Veteran | **Modulamoth** | Volt/Pixel | - | grand pale-green moon moth on a hovering saucer with a ticking ray-cannon aimed at a cartoon planet, bubble helmet glinting |
+| 738 | 1 Seedling | **Zapcocoon** | Volt | Level 22 | tiny pale-green moon-moth caterpillar in a goldfish-bowl space helmet holding a toy ray gun, big round eyes peeking out |
+| 739 | 2 Rookie | **Kaboomoth** | Volt/Toon | Level up holding a Space Modulator (a ticking gizmo from the WACKO Factory) | pale-green moon moth with long trailing wing tails, a goldfish-bowl helmet and a chunky ray gun, tiny red cape, sparks |
+| 740 | 3 Veteran | **Modulamoth** | Volt/Pixel | - | grand pale-green moon moth on a hovering saucer with a ticking ray-cannon aimed at a cartoon planet, bubble helmet glinting |
 
 ### Wispjel line
 _Nod: the friendly little ghost who only wants to make friends but scares everyone away_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 694 | 1 Seedling | **Wispjel** | Spirit/Tide | Max Bond (it only wanted a friend) | round little white jellyfish ghost with soft trailing tendrils, a big friendly smile and rosy cheeks, waving hello |
-| 695 | 2 Rookie | **Huggenjel** | Spirit/Toon | Level 40 in Spookington Manor | white jellyfish ghost floating with tendrils open for a hug, rosy cheeks, tiny friends peeking out from behind its bell |
-| 696 | 3 Veteran | **Glowmedusa** | Spirit/Radiant | - | huge glowing white jellyfish ghost drifting over a moonlit manor, a crowd of little creatures riding on its tendrils, warm smile |
+| 741 | 1 Seedling | **Wispjel** | Spirit/Tide | Max Bond (it only wanted a friend) | round little white jellyfish ghost with soft trailing tendrils, a big friendly smile and rosy cheeks, waving hello |
+| 742 | 2 Rookie | **Huggenjel** | Spirit/Toon | Level 40 in Spookington Manor | white jellyfish ghost floating with tendrils open for a hug, rosy cheeks, tiny friends peeking out from behind its bell |
+| 743 | 3 Veteran | **Glowmedusa** | Spirit/Radiant | - | huge glowing white jellyfish ghost drifting over a moonlit manor, a crowd of little creatures riding on its tendrils, warm smile |
 
 ### Earpotto line
 _Nod: the baby circus elephant with giant ears who learns to fly with a magic feather_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 697 | 1 Seedling | **Earpotto** | Gale/Toon | Use a Magic Feather (Bandleader Bob, Gigglesburg) | chubby lavender baby hippo with gigantic floppy ears dragging on the ground and a tiny clown collar, shy teary eyes |
-| 698 | 2 Rookie | **Flapotamus** | Gale/Toon | Level 40 (it learns it never needed the feather) | lavender baby hippo flapping its huge ears in mid-air, clutching a black crow feather in its mouth, circus tent behind |
-| 699 | 3 Veteran | **Skypotamus** | Gale/Radiant | - | big lavender hippo soaring over a circus big top on enormous ear-wings, a ringmaster's sash, confetti and spotlights |
+| 744 | 1 Seedling | **Earpotto** | Gale/Toon | Use a Magic Feather (Bandleader Bob, Gigglesburg) | chubby lavender baby hippo with gigantic floppy ears dragging on the ground and a tiny clown collar, shy teary eyes |
+| 745 | 2 Rookie | **Flapotamus** | Gale/Toon | Level 40 (it learns it never needed the feather) | lavender baby hippo flapping its huge ears in mid-air, clutching a black crow feather in its mouth, circus tent behind |
+| 746 | 3 Veteran | **Skypotamus** | Gale/Radiant | - | big lavender hippo soaring over a circus big top on enormous ear-wings, a ringmaster's sash, confetti and spotlights |
 
 ### Stringecko line (SPLIT)
 _Nod: the wooden puppet boy whose nose grows when he lies and who wishes to become real_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 700 | 1 Seedling | **Stringecko** | Verdant/Toon | Level 18 | little pine-wood gecko puppet with jointed limbs, painted freckles, a tiny feathered cap and puppet strings, curious eyes |
-| 701 | 2 Rookie | **Fibbeko** | Verdant/Toon | Max Bond and never fled a battle with it (its tail stops growing and it becomes real) (or Level 30 after fleeing 20 battles with it in the party (it skips school at the carnival) -> Brayko) | wooden gecko puppet whose tail has grown long and leafy from fibbing, strings tangled, tiny feathered cap, guilty grin |
-| 702 | 3 Veteran | **Heartgecko** | Verdant/Radiant | - | real living green gecko with soft scales, puppet strings cut and floating away as sparkles, feathered cap, a glowing heart |
-| 703 | 3 Veteran (branch) | **Brayko** | Toon/Shadow | Level 50 | SPLIT PATH: wooden gecko puppet sprouting fuzzy grey donkey ears and a tufted tail, sheepish grin, carnival lights behind |
-| 704 | 4 Elite (branch) | **Muleko** | Shadow/Brawl | - | SPLIT PATH: big grey wooden mule-gecko with donkey ears and hooves, puppet strings dragging, braying at a rollercoaster |
+| 747 | 1 Seedling | **Stringecko** | Verdant/Toon | Level 18 | little pine-wood gecko puppet with jointed limbs, painted freckles, a tiny feathered cap and puppet strings, curious eyes |
+| 748 | 2 Rookie | **Fibbeko** | Verdant/Toon | Max Bond and never fled a battle with it (its tail stops growing and it becomes real) (or Level 30 after fleeing 20 battles with it in the party (it skips school at the carnival) -> Brayko) | wooden gecko puppet whose tail has grown long and leafy from fibbing, strings tangled, tiny feathered cap, guilty grin |
+| 749 | 3 Veteran | **Heartgecko** | Verdant/Radiant | - | real living green gecko with soft scales, puppet strings cut and floating away as sparkles, feathered cap, a glowing heart |
+| 750 | 3 Veteran (branch) | **Brayko** | Toon/Shadow | Level 50 | SPLIT PATH: wooden gecko puppet sprouting fuzzy grey donkey ears and a tufted tail, sheepish grin, carnival lights behind |
+| 751 | 4 Elite (branch) | **Muleko** | Shadow/Brawl | - | SPLIT PATH: big grey wooden mule-gecko with donkey ears and hooves, puppet strings dragging, braying at a rollercoaster |
 
 ### Snackbadge line
 _Nod: the picnic-basket-stealing park bear who is smarter than the average_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 705 | 1 Seedling | **Snackbadge** | Toon | Level 18 | stout honey-brown badger cub in a red-checked kerchief and a battered straw sunhat, eyeing a picnic basket |
-| 706 | 2 Rookie | **Basketbadger** | Toon/Brawl | Steal 15 held items with the move Snatch | honey-brown badger tiptoeing away with three picnic baskets, red-checked kerchief, straw sunhat, a ranger whistle in the distance |
-| 707 | 3 Veteran | **Parkpilfer** | Toon/Mind | - | big honey-brown badger in a red-checked kerchief flying a contraption made of picnic baskets and a tablecloth over a forest park |
+| 752 | 1 Seedling | **Snackbadge** | Toon | Level 18 | stout honey-brown badger cub in a red-checked kerchief and a battered straw sunhat, eyeing a picnic basket |
+| 753 | 2 Rookie | **Basketbadger** | Toon/Brawl | Steal 15 held items with the move Snatch | honey-brown badger tiptoeing away with three picnic baskets, red-checked kerchief, straw sunhat, a ranger whistle in the distance |
+| 754 | 3 Veteran | **Parkpilfer** | Toon/Mind | - | big honey-brown badger in a red-checked kerchief flying a contraption made of picnic baskets and a tablecloth over a forest park |
 
 ### Cavedillo line
 _Nod: the stone-age dad who drives a foot-powered rock car home when the quarry whistle blows_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 708 | 1 Seedling | **Cavedillo** | Stone/Toon | Level 16 | round tan armadillo pup with a zebra-striped hide sash and a big friendly bone-club, stone-age doodle style |
-| 709 | 2 Rookie | **Pedalillo** | Stone/Brawl | Level 34 in the evening in Dustdevil Canyon (the quarry whistle blows) | tan armadillo pedaling a log-wheeled stone car with its feet, zebra-striped sash, bone-club tucked behind its ear |
-| 710 | 3 Veteran | **Quarryking** | Stone/Brawl | - | hulking tan armadillo riding a brontosaurus-neck crane at a rock quarry, zebra-striped sash and a bone crown, happy holler |
+| 755 | 1 Seedling | **Cavedillo** | Stone/Toon | Level 16 | round tan armadillo pup with a zebra-striped hide sash and a big friendly bone-club, stone-age doodle style |
+| 756 | 2 Rookie | **Pedalillo** | Stone/Brawl | Level 34 in the evening in Dustdevil Canyon (the quarry whistle blows) | tan armadillo pedaling a log-wheeled stone car with its feet, zebra-striped sash, bone-club tucked behind its ear |
+| 757 | 3 Veteran | **Quarryking** | Stone/Brawl | - | hulking tan armadillo riding a brontosaurus-neck crane at a rock quarry, zebra-striped sash and a bone crown, happy holler |
 
 ### Tiptoenet line
 _Nod: the cool, silent, slinky cat burglar who tiptoes to a jazzy theme_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 711 | 1 Seedling | **Tiptoenet** | Toon/Shadow | - | long slinky mint-green genet with half-closed cool eyes, a long ringed tail and an endless tiptoe stride, never says a word |
+| 758 | 1 Seedling | **Tiptoenet** | Toon/Shadow | Level 24 | long slinky mint-green genet with half-closed cool eyes, a long ringed tail and an endless tiptoe stride, never says a word |
+| 759 | 2 Rookie | **Slinkgenet** | Toon/Shadow | Level up in Technicolor Crossing at night (its jazzy theme plays from nowhere) | taller mint-green genet tiptoeing along a rooftop ledge on the very tips of its toes, ringed tail curled like a question mark, cool half-lidded eyes |
+| 760 | 3 Veteran | **Nocturnet** | Shadow/Toon | - | grand mint-green genet gliding through moonlit streets in impossibly long silent strides, ringed tail trailing stardust, a smug cool smile |
 
 ### Sourpine line (SPLIT)
 _Nod: the grumpy hermit who steals a whole town's holiday, until his small heart grows three sizes_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 712 | 1 Seedling | **Sourpine** | Toon/Venom | Level 20 | small sour-faced mustard-yellow porcupine with drooping quills, narrowed red eyes, a sly too-wide smile and a raggedy plum scarf |
-| 713 | 2 Rookie | **Grumbquill** | Venom/Toon | Level 38 during snowfall with low Bond (or Level up during snowfall at max Bond (its heart grows three sizes) -> Heartquill) | mustard-yellow porcupine sneaking with a lumpy sack over its shoulder, raggedy plum scarf, quills bristling, sly grin |
-| 714 | 3 Veteran | **Snatchquill** | Venom/Shadow | - | huge mustard-yellow porcupine on a mountaintop sled piled with stolen gifts, quills like icicles, wicked grin, plum scarf whipping |
-| 715 | 3 Veteran (branch) | **Heartquill** | Toon/Radiant | Level 50 | SPLIT PATH: mustard-yellow porcupine with soft fluffy quills and a glowing heart three sizes too big, hugging a returned gift |
-| 716 | 4 Elite (branch) | **Giftpine** | Radiant/Toon | - | SPLIT PATH: big beaming mustard-yellow porcupine carving a holiday feast for a whole village, quills hung with ribbons, warm glow |
+| 761 | 1 Seedling | **Sourpine** | Toon/Venom | Level 20 | small sour-faced mustard-yellow porcupine with drooping quills, narrowed red eyes, a sly too-wide smile and a raggedy plum scarf |
+| 762 | 2 Rookie | **Grumbquill** | Venom/Toon | Level 38 during snowfall with low Bond (or Level up during snowfall at max Bond (its heart grows three sizes) -> Heartquill) | mustard-yellow porcupine sneaking with a lumpy sack over its shoulder, raggedy plum scarf, quills bristling, sly grin |
+| 763 | 3 Veteran | **Snatchquill** | Venom/Shadow | - | huge mustard-yellow porcupine on a mountaintop sled piled with stolen gifts, quills like icicles, wicked grin, plum scarf whipping |
+| 764 | 3 Veteran (branch) | **Heartquill** | Toon/Radiant | Level 50 | SPLIT PATH: mustard-yellow porcupine with soft fluffy quills and a glowing heart three sizes too big, hugging a returned gift |
+| 765 | 4 Elite (branch) | **Giftpine** | Radiant/Toon | - | SPLIT PATH: big beaming mustard-yellow porcupine carving a holiday feast for a whole village, quills hung with ribbons, warm glow |
 
 ### Glimmerkid line
 _Nod: the stop-motion holiday reindeer whose glowing nose got him teased, then made him leader of the sleigh_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 717 | 1 Seedling | **Glimmerkid** | Radiant/Frost | Level 20 while every other Echo in the party is higher level (they never let it play) | fuzzy white mountain-goat kid with a round glowing amber nose like a lantern, shy eyes and stubby horns, stop-motion felt texture |
-| 718 | 2 Rookie | **Fogbeacon** | Radiant/Frost | Level up in fog on Mistwood Lane | white mountain goat leaping through thick fog, its amber nose beaming a lighthouse ray, felt-and-wire stop-motion look |
-| 719 | 3 Veteran | **Sleighleader** | Radiant/Gale | - | proud white mountain goat pulling a starry sleigh through a snowstorm, nose blazing gold, jingle-bell harness |
+| 766 | 1 Seedling | **Glimmerkid** | Radiant/Frost | Level 20 while every other Echo in the party is higher level (they never let it play) | fuzzy white mountain-goat kid with a round glowing amber nose like a lantern, shy eyes and stubby horns, stop-motion felt texture |
+| 767 | 2 Rookie | **Fogbeacon** | Radiant/Frost | Level up in fog on Mistwood Lane | white mountain goat leaping through thick fog, its amber nose beaming a lighthouse ray, felt-and-wire stop-motion look |
+| 768 | 3 Veteran | **Sleighleader** | Radiant/Gale | - | proud white mountain goat pulling a starry sleigh through a snowstorm, nose blazing gold, jingle-bell harness |
 
 ### Lumpnewt line
 _Nod: the bendy clay boy who walks right into storybooks with his pony pal_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 720 | 1 Seedling | **Lumpnewt** | Toon/Stone | Level up holding a Storybook (Bijou Cinema lobby): it walks into the pages | orange modeling-clay newt with a lopsided bump on its head, visible thumbprints and wobbly bendable legs, stop-motion clay texture |
-| 721 | 2 Rookie | **Moldamander** | Stone/Toon | - | tall orange clay salamander stretching into shapes, stepping out of an open storybook, thumbprints and clay seams showing |
+| 769 | 1 Seedling | **Lumpnewt** | Toon/Stone | Level up holding a Storybook (Bijou Cinema lobby): it walks into the pages | orange modeling-clay newt with a lopsided bump on its head, visible thumbprints and wobbly bendable legs, stop-motion clay texture |
+| 770 | 2 Rookie | **Moldamander** | Stone/Toon | Level 36 | tall orange clay salamander stretching into shapes, stepping out of an open storybook, thumbprints and clay seams showing |
+| 771 | 3 Veteran | **Kilnamander** | Stone/Toon | Level up at max Bond at the Bijou Cinema (it takes you into the story) | big kiln-fired orange clay salamander with a glossy glazed shine, its head bump grown into a proud crest, thumbprints baked in |
+| 772 | 4 Elite | **Fablemander** | Stone/Mind | - | towering orange clay salamander striding out of a giant storybook, a clay pony pal riding its back, whole storybook scenes sculpted along its body |
 
 ### Capshrew line
 _Nod: the little blue village folk who live in mushroom houses and sing all day_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 722 | 1 Seedling | **Capshrew** | Verdant/Toon | Level 16 | tiny tangerine shrew in a floppy white-dotted toadstool cap and leaf trousers, waving, mushroom-house village behind |
-| 723 | 2 Rookie | **Sporeshrew** | Verdant/Toon | Level up with two other Capshrew-line Echoes in the party (the whole village) | tangerine shrew in a tall floppy toadstool cap carrying a basket of berries, whistling, little mushroom chimneys smoking |
-| 724 | 3 Veteran | **Elderspore** | Verdant/Mind | - | wise old tangerine shrew with a long white whisker beard and a grand plum-colored toadstool cap, holding a spell book |
+| 773 | 1 Seedling | **Capshrew** | Verdant/Toon | Level 16 | tiny tangerine shrew in a floppy white-dotted toadstool cap and leaf trousers, waving, mushroom-house village behind |
+| 774 | 2 Rookie | **Sporeshrew** | Verdant/Toon | Level up with two other Capshrew-line Echoes in the party (the whole village) | tangerine shrew in a tall floppy toadstool cap carrying a basket of berries, whistling, little mushroom chimneys smoking |
+| 775 | 3 Veteran | **Elderspore** | Verdant/Mind | - | wise old tangerine shrew with a long white whisker beard and a grand plum-colored toadstool cap, holding a spell book |
 
 ### Draftgolin line (SPLIT)
 _Nod: the little rolled-up bill on the capitol steps singing about how he hopes to become a law_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 725 | 1 Seedling | **Draftgolin** | Mind | Level 18 | small cream-colored pangolin whose scales are rolled parchment, a red ribbon around its middle, sitting hopefully on stone steps |
-| 726 | 2 Rookie | **Quorumgolin** | Mind/Toon | Level up at Gigglesburg Town Hall at max Bond (it becomes a law) (or Level up at Gigglesburg Town Hall with low Bond (it gets vetoed) -> Vetogolin) | parchment-scaled pangolin climbing tall stone steps with a satchel of signatures, red ribbon, determined little face |
-| 727 | 3 Veteran | **Lawgolin** | Mind/Radiant | - | grand golden parchment pangolin unrolled into a glowing charter, wax seals for buttons, standing atop the capitol steps |
-| 728 | 3 Veteran (branch) | **Vetogolin** | Mind/Shadow | - | SPLIT PATH: crumpled grey parchment pangolin with a big red VETO stamp across its back, sulking on the bottom step |
+| 776 | 1 Seedling | **Draftgolin** | Mind | Level 18 | small cream-colored pangolin whose scales are rolled parchment, a red ribbon around its middle, sitting hopefully on stone steps |
+| 777 | 2 Rookie | **Quorumgolin** | Mind/Toon | Level up at Gigglesburg Town Hall at max Bond (it becomes a law) (or Level up at Gigglesburg Town Hall with low Bond (it gets vetoed) -> Vetogolin) | parchment-scaled pangolin climbing tall stone steps with a satchel of signatures, red ribbon, determined little face |
+| 778 | 3 Veteran | **Lawgolin** | Mind/Radiant | - | grand golden parchment pangolin unrolled into a glowing charter, wax seals for buttons, standing atop the capitol steps |
+| 779 | 3 Veteran (branch) | **Vetogolin** | Mind/Shadow | - | SPLIT PATH: crumpled grey parchment pangolin with a big red VETO stamp across its back, sulking on the bottom step |
 
 ### Hutchling line
 _Nod: the daydreaming beagle who sleeps on top of his doghouse and pretends to be a flying ace_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 729 | 1 Seedling | **Hutchling** | Toon/Gale | Level 18 while it leads the party | fluffy white lop-eared rabbit kit asleep on the green-shingled roof of its hutch, a tiny leather flying cap slipping over one eye |
-| 730 | 2 Rookie | **Acelop** | Gale/Toon | Defeat 10 Gale-type Echoes | white lop-eared rabbit in a leather flying cap and goggles sitting on its hutch roof like a cockpit, long ears flapping like a scarf |
-| 731 | 3 Veteran | **Skyhutch** | Gale/Metal | - | heroic white lop rabbit flying its hutch through the clouds with a propeller on the front, flying cap, smoke puffs |
+| 780 | 1 Seedling | **Hutchling** | Toon/Gale | Level 18 while it leads the party | fluffy white lop-eared rabbit kit asleep on the green-shingled roof of its hutch, a tiny leather flying cap slipping over one eye |
+| 781 | 2 Rookie | **Acelop** | Gale/Toon | Defeat 10 Gale-type Echoes | white lop-eared rabbit in a leather flying cap and goggles sitting on its hutch roof like a cockpit, long ears flapping like a scarf |
+| 782 | 3 Veteran | **Skyhutch** | Gale/Metal | - | heroic white lop rabbit flying its hutch through the clouds with a propeller on the front, flying cap, smoke puffs |
 
 ### Napybara line
 _Nod: the lazy lasagna-loving comic-strip cat who hates Mondays_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 732 | 1 Seedling | **Napybara** | Toon | Feed it 5 Hot Lasagnas (Healing Inn kitchen, Gigglesburg) | chubby sleepy capybara pup with heavy-lidded eyes and a smug little smile, curled on a cushion, a lasagna smear on its cheek |
-| 733 | 2 Rookie | **Lasagnabara** | Toon/Blaze | Level up on a Monday (it hates it, then sleeps it off) | plump capybara holding a steaming pan of lasagna, smug half-lidded eyes, a napkin bib, cushion nearby |
-| 734 | 3 Veteran | **Couchbara** | Toon/Stone | - | huge smug capybara sunk deep into a giant armchair, a tower of lasagna pans beside it, an alarm clock flattened under one paw |
+| 783 | 1 Seedling | **Napybara** | Toon | Feed it 5 Hot Lasagnas (Healing Inn kitchen, Gigglesburg) | chubby sleepy capybara pup with heavy-lidded eyes and a smug little smile, curled on a cushion, a lasagna smear on its cheek |
+| 784 | 2 Rookie | **Lasagnabara** | Toon/Blaze | Level up on a Monday (it hates it, then sleeps it off) | plump capybara holding a steaming pan of lasagna, smug half-lidded eyes, a napkin bib, cushion nearby |
+| 785 | 3 Veteran | **Couchbara** | Toon/Stone | - | huge smug capybara sunk deep into a giant armchair, a tower of lasagna pans beside it, an alarm clock flattened under one paw |
 
 ### Sproutshell line
 _Nod: the bumbling cyborg detective whose hat sprouts gadgets while his niece and dog do the real work_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 735 | 1 Seedling | **Sproutshell** | Metal/Toon | Level 20 | little teal hermit crab in a grey snail shell with a tiny spring and a magnifier sprouting from the top, eager eyes |
-| 736 | 2 Rookie | **Springsnoop** | Metal/Mind | Use a Fold-Out Shell (WACKO Factory testing range) | teal hermit crab whose shell pops open into a toolbox of arms: a spring, a flashlight, an umbrella and a mitt, confused face |
-| 737 | 3 Veteran | **Helipincer** | Metal/Gale | - | big teal hermit crab flying by a helicopter rotor sprouting from its shell, gadget arms everywhere, clueless proud grin |
+| 786 | 1 Seedling | **Sproutshell** | Metal/Toon | Level 20 | little teal hermit crab in a grey snail shell with a tiny spring and a magnifier sprouting from the top, eager eyes |
+| 787 | 2 Rookie | **Springsnoop** | Metal/Mind | Use a Fold-Out Shell (WACKO Factory testing range) | teal hermit crab whose shell pops open into a toolbox of arms: a spring, a flashlight, an umbrella and a mitt, confused face |
+| 788 | 3 Veteran | **Helipincer** | Metal/Gale | - | big teal hermit crab flying by a helicopter rotor sprouting from its shell, gadget arms everywhere, clueless proud grin |
 
 ### Morphlet line (MULTI-FORM)
 _Nod: the pear-shaped shapeshifting blob family who turn into anything, each child a different color and talent_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 738 | 1 Seedling | **Morphlet** | Toon | Several evolutions: Use a Coral Paintbrush -> Paintblob; Level up at the WACKO Factory -> Gearblob; Level up at the Bijou Cinema while it knows a sound move -> Tuneblob; Level up in Bubbleton -> Tideblob; Level up holding a Storybook -> Readblob; Level up at Spookington Manor at night -> Shadeblob; Level up at Lightbox Studios -> Shineblob; Level up on Whistle Lane at dawn -> Bloomblob | small cream-colored pear-shaped blob with dot eyes and a little smile, stretching part of its body into a staircase |
-| 739 | 2 Rookie (form) | **Paintblob** | Toon/Verdant | - | fuzzy charcoal-grey pear blob shaping its body into an easel, paint smears on its belly, holding a brush in one stretch |
-| 740 | 2 Rookie (form) | **Gearblob** | Toon/Metal | - | sky-blue pear blob in round goggles shaping one arm into a wrench and the other into a beaker |
-| 741 | 2 Rookie (form) | **Tuneblob** | Toon/Mind | - | mint-green pear blob shaping itself into a tuba, music notes floating out of its bell |
-| 742 | 2 Rookie (form) | **Tideblob** | Toon/Tide | - | aqua pear blob shaped like a little submarine with a periscope tuft, fish friends swimming around it |
-| 743 | 2 Rookie (form) | **Readblob** | Mind/Toon | - | tangerine pear blob in reading glasses shaping itself into a bookshelf, a book open on its tummy |
-| 744 | 2 Rookie (form) | **Shadeblob** | Toon/Shadow | - | midnight-purple pear blob shaped like a creaky haunted armchair, glowing eyes in the cushion |
-| 745 | 2 Rookie (form) | **Shineblob** | Toon/Radiant | - | glossy gold pear blob with soft 3D shine shaping itself into a movie camera, lens-flare sparkles |
-| 746 | 2 Rookie (form) | **Bloomblob** | Verdant/Toon | - | sunny-yellow pear blob shaped like a flowerpot, birds and rabbits napping in the flowers growing from its head |
+| 789 | 1 Seedling | **Morphlet** | Toon | Several evolutions: Use a Coral Paintbrush -> Paintblob; Level up at the WACKO Factory -> Gearblob; Level up at the Bijou Cinema while it knows a sound move -> Tuneblob; Level up in Bubbleton -> Tideblob; Level up holding a Storybook -> Readblob; Level up at Spookington Manor at night -> Shadeblob; Level up at Lightbox Studios -> Shineblob; Level up on Whistle Lane at dawn -> Bloomblob | small cream-colored pear-shaped blob with dot eyes and a little smile, stretching part of its body into a staircase |
+| 790 | 2 Rookie (form) | **Paintblob** | Toon/Verdant | Level 40 | fuzzy charcoal-grey pear blob shaping its body into an easel, paint smears on its belly, holding a brush in one stretch |
+| 791 | 3 Veteran (form) | **Muralblob** | Toon/Verdant | - | big charcoal-grey pear blob stretched into a whole painted wall, a bright mural of the realm across its body, a brush in every stretch |
+| 792 | 2 Rookie (form) | **Gearblob** | Toon/Metal | Level up holding a Space Modulator | sky-blue pear blob in round goggles shaping one arm into a wrench and the other into a beaker |
+| 793 | 3 Veteran (form) | **Gizmoblob** | Toon/Metal | - | large sky-blue pear blob in goggles shaped into a whirring workshop, gears, wrenches and bubbling beakers sprouting from its body |
+| 794 | 2 Rookie (form) | **Tuneblob** | Toon/Mind | Level up at max Bond while it knows Torch Song | mint-green pear blob shaping itself into a tuba, music notes floating out of its bell |
+| 795 | 3 Veteran (form) | **Bandblob** | Toon/Mind | - | big mint-green pear blob shaped into a whole marching band at once, tuba, drum and trumpets, music notes swirling around it |
+| 796 | 2 Rookie (form) | **Tideblob** | Toon/Tide | Level up during rain | aqua pear blob shaped like a little submarine with a periscope tuft, fish friends swimming around it |
+| 797 | 3 Veteran (form) | **Fleetblob** | Toon/Tide | - | large aqua pear blob shaped into a grand submarine with portholes and twin periscopes, a whole school of fish escorting it |
+| 798 | 2 Rookie (form) | **Readblob** | Mind/Toon | Level 42 | tangerine pear blob in reading glasses shaping itself into a bookshelf, a book open on its tummy |
+| 799 | 3 Veteran (form) | **Tomeblob** | Mind/Toon | - | tall tangerine pear blob in reading glasses shaped into a towering library, ladders on its sides, books flying open around it |
+| 800 | 2 Rookie (form) | **Shadeblob** | Toon/Shadow | Level up at Spookington Manor during fog | midnight-purple pear blob shaped like a creaky haunted armchair, glowing eyes in the cushion |
+| 801 | 3 Veteran (form) | **Hauntblob** | Toon/Shadow | - | large midnight-purple pear blob shaped into a whole creaky haunted parlor, glowing eyes in every portrait and cushion |
+| 802 | 2 Rookie (form) | **Shineblob** | Toon/Radiant | Win 20 battles with it leading the party | glossy gold pear blob with soft 3D shine shaping itself into a movie camera, lens-flare sparkles |
+| 803 | 3 Veteran (form) | **Glamblob** | Toon/Radiant | - | big glossy gold pear blob shaped into a premiere stage with spotlights and a red carpet, lens flares bursting from its shine |
+| 804 | 2 Rookie (form) | **Bloomblob** | Verdant/Toon | Walk 5,000 steps with it leading the party | sunny-yellow pear blob shaped like a flowerpot, birds and rabbits napping in the flowers growing from its head |
+| 805 | 3 Veteran (form) | **Meadowblob** | Verdant/Toon | - | big sunny-yellow pear blob shaped into a rolling meadow hill, trees and flowers on its head, birds, rabbits and deer resting on it |
 
 ### Bravotter line (SPLIT)
 _Nod: the fearless diapered baby who leads his playpen pals on adventures (and the later show where they all grew up)_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 747 | 1 Seedling | **Bravotter** | Tide/Toon | Level 16 | brave baby river otter in a loose cloth diaper and a yellow-striped onesie, one tuft of fur on top, gripping a toy screwdriver |
-| 748 | 2 Rookie | **Toddlotter** | Tide/Toon | Level 34 at max Bond (it stays a brave baby forever) (or Level 34 holding a School Yearbook (Lightbox Studios gift shop): it grows up -> Teenotter) | toddler river otter climbing out of a playpen with a toy screwdriver, diaper and yellow-striped onesie, determined scowl |
-| 749 | 3 Veteran | **Adventotter** | Toon/Brawl | - | still-a-baby river otter standing on a toy-block tower leading a crew of toddlers, screwdriver held high like a sword, diaper cape |
-| 750 | 3 Veteran (branch) | **Teenotter** | Tide/Mind | - | SPLIT PATH: lanky teenage river otter in a yellow-striped hoodie and sneakers, the old toy screwdriver clipped to its belt, confident smile |
+| 806 | 1 Seedling | **Bravotter** | Tide/Toon | Level 16 | brave baby river otter in a loose cloth diaper and a yellow-striped onesie, one tuft of fur on top, gripping a toy screwdriver |
+| 807 | 2 Rookie | **Toddlotter** | Tide/Toon | Level 34 at max Bond (it stays a brave baby forever) (or Level 34 holding a School Yearbook (Lightbox Studios gift shop): it grows up -> Teenotter) | toddler river otter climbing out of a playpen with a toy screwdriver, diaper and yellow-striped onesie, determined scowl |
+| 808 | 3 Veteran | **Adventotter** | Toon/Brawl | - | still-a-baby river otter standing on a toy-block tower leading a crew of toddlers, screwdriver held high like a sword, diaper cape |
+| 809 | 3 Veteran (branch) | **Teenotter** | Tide/Mind | - | SPLIT PATH: lanky teenage river otter in a yellow-striped hoodie and sneakers, the old toy screwdriver clipped to its belt, confident smile |
 
 ### Ovalpuff line
 _Nod: the football-headed city kid who sits on his front stoop and helps every neighbor_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 751 | 1 Seedling | **Ovalpuff** | Tide/Toon | Complete 10 side quests with it in the party (it helps every neighbor) | wide football-shaped pufferfish with a tiny tilted red knit cap and a plaid scarf, kind patient eyes |
-| 752 | 2 Rookie | **Stoopuffer** | Tide/Mind | - | football-shaped pufferfish sitting on a stone stoop of a seafloor apartment, red knit cap and plaid scarf, neighbors leaning out of windows |
+| 810 | 1 Seedling | **Ovalpuff** | Tide/Toon | Complete 10 side quests with it in the party (it helps every neighbor) | wide football-shaped pufferfish with a tiny tilted red knit cap and a plaid scarf, kind patient eyes |
+| 811 | 2 Rookie | **Stoopuffer** | Tide/Mind | Level 40 | football-shaped pufferfish sitting on a stone stoop of a seafloor apartment, red knit cap and plaid scarf, neighbors leaning out of windows |
+| 812 | 3 Veteran | **Blockpuffer** | Tide/Mind | - | huge football-shaped pufferfish carrying a whole row of tiny seafloor apartments on its back, red knit cap and plaid scarf, every neighbor waving |
 
 ### Goggalago line
 _Nod: the boy genius with a secret laboratory whose big sister keeps wrecking it_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 753 | 1 Seedling | **Goggalago** | Mind/Metal | Level 20 | tiny bushbaby with enormous round eyes behind thick goggles, a crisp white lab coat and rubber boots, clutching a beaker |
-| 754 | 2 Rookie | **Labgalago** | Mind/Metal | Level 42 at the WACKO Factory | bushbaby in goggles and lab coat typing at a giant glowing computer in a secret lab, a ballet slipper stuck on a lever |
-| 755 | 3 Veteran | **Megalago** | Metal/Mind | - | bushbaby genius piloting a towering robot suit shaped like itself, goggles glowing, lab coat flapping from the cockpit |
+| 813 | 1 Seedling | **Goggalago** | Mind/Metal | Level 20 | tiny bushbaby with enormous round eyes behind thick goggles, a crisp white lab coat and rubber boots, clutching a beaker |
+| 814 | 2 Rookie | **Labgalago** | Mind/Metal | Level 42 at the WACKO Factory | bushbaby in goggles and lab coat typing at a giant glowing computer in a secret lab, a ballet slipper stuck on a lever |
+| 815 | 3 Veteran | **Megalago** | Metal/Mind | - | bushbaby genius piloting a towering robot suit shaped like itself, goggles glowing, lab coat flapping from the cockpit |
 
 ### Scarmander line (SPLIT)
 _Nod: the banished, scarred fire prince hunting for his honor, who finally turned good_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 756 | 1 Seedling | **Scarmander** | Blaze | Level 18 | small red fire salamander with a pale scar ring around one eye, a little flame topknot and a sulky frown |
-| 757 | 2 Rookie | **Exilander** | Blaze/Shadow | Level 40 with a high Villain meter (or Level 40 with a high Hero meter while an older Blaze-type Echo is in the party (it listens to its uncle over a cup of tea) -> Honormander) | lean red fire salamander in a hooded traveler's cloak, scar around one eye, flame topknot, glaring from a ship's deck |
-| 758 | 3 Veteran | **Tyrantander** | Blaze/Dread | - | huge armored red salamander with blue-hot flames and a spiked crown, scar glowing, the throne of a burning city behind |
-| 759 | 3 Veteran (branch) | **Honormander** | Blaze/Radiant | Level 50 | SPLIT PATH: red fire salamander standing tall with a calm warm smile, scar no longer hidden, gold-orange flames, a tea cup at its feet |
-| 760 | 4 Elite (branch) | **Dawnmander** | Blaze/Divine | - | SPLIT PATH: noble red salamander with a sunrise-colored flame mane and dragon-swirl fire, scar proud, bowing to a rising sun |
+| 816 | 1 Seedling | **Scarmander** | Blaze | Level 18 | small red fire salamander with a pale scar ring around one eye, a little flame topknot and a sulky frown |
+| 817 | 2 Rookie | **Exilander** | Blaze/Shadow | Level 40 with a high Villain meter (or Level 40 with a high Hero meter while an older Blaze-type Echo is in the party (it listens to its uncle over a cup of tea) -> Honormander) | lean red fire salamander in a hooded traveler's cloak, scar around one eye, flame topknot, glaring from a ship's deck |
+| 818 | 3 Veteran | **Tyrantander** | Blaze/Dread | - | huge armored red salamander with blue-hot flames and a spiked crown, scar glowing, the throne of a burning city behind |
+| 819 | 3 Veteran (branch) | **Honormander** | Blaze/Radiant | Level 50 | SPLIT PATH: red fire salamander standing tall with a calm warm smile, scar no longer hidden, gold-orange flames, a tea cup at its feet |
+| 820 | 4 Elite (branch) | **Dawnmander** | Blaze/Divine | - | SPLIT PATH: noble red salamander with a sunrise-colored flame mane and dragon-swirl fire, scar proud, bowing to a rising sun |
 
 ### Wishfin line
 _Nod: the fairy godparents who grant a lonely kid's wishes and hide as goldfish in his fishbowl_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 761 | 1 Seedling | **Wishfin** | Tide/Toon | Level 20 while you have under 500 coins (someone needs a wish) | chubby goldfish with tiny dragonfly wings and a floating star-tipped wand, bubbly grin, in a little round fishbowl |
-| 762 | 2 Rookie | **Crownfin** | Toon/Mind | Use a Wand Star | goldfish with dragonfly wings, a hovering little crown and a star wand, poofing a giant cake into existence |
-| 763 | 3 Veteran | **Grantfin** | Toon/Radiant | - | grand golden goldfish with shimmering wings and a floating crown, a rule book under one fin, wishes swirling in sparkles |
+| 821 | 1 Seedling | **Wishfin** | Tide/Toon | Level 20 while you have under 500 coins (someone needs a wish) | chubby goldfish with tiny dragonfly wings and a floating star-tipped wand, bubbly grin, in a little round fishbowl |
+| 822 | 2 Rookie | **Crownfin** | Toon/Mind | Use a Wand Star | goldfish with dragonfly wings, a hovering little crown and a star wand, poofing a giant cake into existence |
+| 823 | 3 Veteran | **Grantfin** | Toon/Radiant | - | grand golden goldfish with shimmering wings and a floating crown, a rule book under one fin, wishes swirling in sparkles |
 
 ### Agentidna line
 _Nod: the blank-faced family pet who is secretly an agent fighting a goofy mad scientist_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 764 | 1 Seedling | **Agentidna** | Toon/Shadow | Level up holding a Spy Fedora (hidden behind the WACKO Factory's secret elevator) | spiny chocolate echidna with an amber snout and a blank vacant stare, waddling on all fours making a little chattering sound |
-| 765 | 2 Rookie | **Fedoridna** | Shadow/Brawl | - | chocolate echidna standing upright with a sharp glare in a grey trench coat and spy hat, a grappling hook ready |
+| 824 | 1 Seedling | **Agentidna** | Toon/Shadow | Level up holding a Spy Fedora (hidden behind the WACKO Factory's secret elevator) | spiny chocolate echidna with an amber snout and a blank vacant stare, waddling on all fours making a little chattering sound |
+| 825 | 2 Rookie | **Fedoridna** | Shadow/Brawl | Defeat 10 Metal-type Echoes (it foils the mad scientist's machines) | chocolate echidna standing upright with a sharp glare in a grey trench coat and spy hat, a grappling hook ready |
+| 826 | 3 Veteran | **Gadgetidna** | Shadow/Metal | Level 52 | chocolate echidna agent in a trench coat and spy hat with a jet-pack, a wristwatch radio and a utility belt of gadgets, sharp glare |
+| 827 | 4 Elite | **Spymasteridna** | Shadow/Brawl | - | commanding chocolate echidna in a long grey trench coat atop a secret hideout control chair, spy hat tilted, a wall of monitors glowing behind |
 
 ### Zipperbot line
 _Nod: the malfunctioning alien robot sidekick in a dog costume who loves snacks and sometimes snaps into duty mode_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 766 | 1 Seedling | **Zipperbot** | Metal/Toon | Level up at night with low Bond (its eyes flash red: duty mode) | tiny silver robot in a baggy lime-green frog costume with a visible zipper, lemon-yellow eyes, tongue lolling, holding a taco |
-| 767 | 2 Rookie | **Dutybot** | Metal/Dread | - | silver robot with its frog costume unzipped, eyes glowing red, standing at stiff attention, rocket boots blazing |
+| 828 | 1 Seedling | **Zipperbot** | Metal/Toon | Level up at night with low Bond (its eyes flash red: duty mode) | tiny silver robot in a baggy lime-green frog costume with a visible zipper, lemon-yellow eyes, tongue lolling, holding a taco |
+| 829 | 2 Rookie | **Dutybot** | Metal/Dread | Level up during a thunderstorm (lightning overcharges it) | silver robot with its frog costume unzipped, eyes glowing red, standing at stiff attention, rocket boots blazing |
+| 830 | 3 Veteran | **Commandroid** | Metal/Dread | - | towering silver robot with red glowing eyes, the frog costume worn as a tattered cape, arm cannons unfolded, still secretly clutching a taco |
 
 ### Hoarhoot line (SPLIT)
 _Nod: the crown-cursed ice wizard who kidnaps princesses, but was once a kind scholar and was finally freed of the crown_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 768 | 1 Seedling | **Hoarhoot** | Frost | Level 18 | fluffy snowy-owl chick with a long white beard-like ruff, big round worried eyes and a tiny silver crown with three teal gems |
-| 769 | 2 Rookie | **Crownhoot** | Frost/Mind | Use a Gem Crown | snowy owl in a wizard's blue robe, beard ruff to its feet, silver crown with glowing teal gems, ice sparks crackling from its wings |
-| 770 | 3 Veteran | **Blizzarch** | Frost/Mind | Level 50 during a blizzard (or Level up at Inkwell Spire at max Bond after Erazor has come home (the crown's spell is erased) -> Scholowl) | big snowy owl flying with a flock of penguin-like snowbirds, crown gems blazing, mumbling, a blizzard trailing behind |
-| 771 | 4 Elite | **Hoarmonarch** | Frost/Shadow | - | giant snowy owl on an ice-castle throne, crown grown huge and spiky with teal gems, frosty eyes swirling, icicle beard |
-| 772 | 4 Elite (branch) | **Scholowl** | Frost/Radiant | - | SPLIT PATH: gentle snowy owl in round spectacles and a tweed scarf holding an old book, the cursed crown resting harmlessly beside it, kind smile |
+| 831 | 1 Seedling | **Hoarhoot** | Frost | Level 18 | fluffy snowy-owl chick with a long white beard-like ruff, big round worried eyes and a tiny silver crown with three teal gems |
+| 832 | 2 Rookie | **Crownhoot** | Frost/Mind | Use a Gem Crown | snowy owl in a wizard's blue robe, beard ruff to its feet, silver crown with glowing teal gems, ice sparks crackling from its wings |
+| 833 | 3 Veteran | **Blizzarch** | Frost/Mind | Level 50 during a blizzard (or Level up at Inkwell Spire at max Bond after Erazor has come home (the crown's spell is erased) -> Scholowl) | big snowy owl flying with a flock of penguin-like snowbirds, crown gems blazing, mumbling, a blizzard trailing behind |
+| 834 | 4 Elite | **Hoarmonarch** | Frost/Shadow | - | giant snowy owl on an ice-castle throne, crown grown huge and spiky with teal gems, frosty eyes swirling, icicle beard |
+| 835 | 4 Elite (branch) | **Scholowl** | Frost/Radiant | - | SPLIT PATH: gentle snowy owl in round spectacles and a tweed scarf holding an old book, the cursed crown resting harmlessly beside it, kind smile |
 
 ### Deltray line
 _Nod: the one-eyed triangle dream demon of the mystery-shack summer who makes deals in your dreams_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 773 | 1 Seedling | **Deltray** | Mind/Shadow | Level 25 while it is asleep (it gets into your dreams) | small flat triangular mint-teal manta ray with one huge eye in its middle and stubby fin-arms, a crooked crown of flickering zigzags |
-| 774 | 2 Rookie | **Pyramanta** | Mind/Shadow | Level 50 at midnight under a new moon | triangular mint-teal manta with one huge eye, gliding inside a dream bubble, offering a fin to shake, zigzag crown flickering |
-| 775 | 3 Veteran | **Dreamanta** | Mind/Dread | - | colossal triangular manta with one blazing eye splitting the sky, reality cracking into zigzags around it, zigzag crown |
+| 836 | 1 Seedling | **Deltray** | Mind/Shadow | Level 25 while it is asleep (it gets into your dreams) | small flat triangular mint-teal manta ray with one huge eye in its middle and stubby fin-arms, a crooked crown of flickering zigzags |
+| 837 | 2 Rookie | **Pyramanta** | Mind/Shadow | Level 50 at midnight under a new moon | triangular mint-teal manta with one huge eye, gliding inside a dream bubble, offering a fin to shake, zigzag crown flickering |
+| 838 | 3 Veteran | **Dreamanta** | Mind/Dread | - | colossal triangular manta with one blazing eye splitting the sky, reality cracking into zigzags around it, zigzag crown |
 
 ### Quokkit line
 _Nod: the blue heeler puppy who turns every afternoon into an imaginative family game_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 776 | 1 Seedling | **Quokkit** | Toon | Level 16 | cheerful tawny-orange quokka joey with a huge smile, playing with a red balloon, flat bright modern cartoon colors |
-| 777 | 2 Rookie | **Keepyokka** | Toon/Gale | Play any minigame 10 times with it in the party | tawny-orange quokka mid-jump keeping a red balloon off the floor, couch cushions everywhere, big grin |
-| 778 | 3 Veteran | **Imaginokka** | Toon/Mind | - | tall tawny-orange quokka in a cardboard crown and a towel cape, a whole pretend world of cardboard castles popping up around it |
+| 839 | 1 Seedling | **Quokkit** | Toon | Level 16 | cheerful tawny-orange quokka joey with a huge smile, playing with a red balloon, flat bright modern cartoon colors |
+| 840 | 2 Rookie | **Keepyokka** | Toon/Gale | Play any minigame 10 times with it in the party | tawny-orange quokka mid-jump keeping a red balloon off the floor, couch cushions everywhere, big grin |
+| 841 | 3 Veteran | **Imaginokka** | Toon/Mind | - | tall tawny-orange quokka in a cardboard crown and a towel cape, a whole pretend world of cardboard castles popping up around it |
 
 ### Antlerret line
 _Nod: the antlered deer-fox companion of the blue-haired adventurer girl from the troll-filled mountains_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 779 | 1 Seedling | **Antlerret** | Verdant/Spirit | Level 18 on Whistle Lane | small sandy-grey ferret with tiny rust-tipped branching antlers and big gentle eyes, curled on a mossy rock |
-| 780 | 2 Rookie | **Bramblerret** | Verdant/Spirit | Level 40 at dawn | sandy-grey ferret with taller rust-tipped antlers bounding over a mountain stream, leaves caught in its antlers |
-| 781 | 3 Veteran | **Elkerret** | Verdant/Spirit | - | proud sandy-grey ferret the size of a deer with grand rust-tipped antlers, a troll-shaped boulder behind it, northern lights above |
+| 842 | 1 Seedling | **Antlerret** | Verdant/Spirit | Level 18 on Whistle Lane | small sandy-grey ferret with tiny rust-tipped branching antlers and big gentle eyes, curled on a mossy rock |
+| 843 | 2 Rookie | **Bramblerret** | Verdant/Spirit | Level 40 at dawn | sandy-grey ferret with taller rust-tipped antlers bounding over a mountain stream, leaves caught in its antlers |
+| 844 | 3 Veteran | **Elkerret** | Verdant/Spirit | - | proud sandy-grey ferret the size of a deer with grand rust-tipped antlers, a troll-shaped boulder behind it, northern lights above |
 
 ### Browkit line
 _Nod: the silent, brainy stop-motion dog who saves his cheese-loving inventor master by laying train track ahead of himself_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 782 | 1 Seedling | **Browkit** | Toon/Mind | Level 22 | silent caramel beaver kit with expressive thick eyebrows and no mouth showing, holding knitting needles, clay stop-motion thumbprints |
-| 783 | 2 Rookie | **Knitbeaver** | Mind/Toon | Win a battle while it is under 10% HP (it lays the track just in time) | caramel beaver raising one thick eyebrow while reading a newspaper, knitting a scarf with its tail, clay stop-motion texture |
-| 784 | 3 Veteran | **Railbeaver** | Mind/Metal | - | caramel beaver riding a toy train and laying the track down just ahead of itself at top speed, eyebrows raised, clay texture |
+| 845 | 1 Seedling | **Browkit** | Toon/Mind | Level 22 | silent caramel beaver kit with expressive thick eyebrows and no mouth showing, holding knitting needles, clay stop-motion thumbprints |
+| 846 | 2 Rookie | **Knitbeaver** | Mind/Toon | Win a battle while it is under 10% HP (it lays the track just in time) | caramel beaver raising one thick eyebrow while reading a newspaper, knitting a scarf with its tail, clay stop-motion texture |
+| 847 | 3 Veteran | **Railbeaver** | Mind/Metal | - | caramel beaver riding a toy train and laying the track down just ahead of itself at top speed, eyebrows raised, clay texture |
 
 ### Swimwhim line
 _Nod: the forgetful, cheerful reef fish who just keeps swimming_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 785 | 1 Seedling | **Swimwhim** | Tide | Walk 10,000 steps with it leading the party (it just keeps swimming) | sunny-yellow seahorse with violet fins and big hopeful eyes, a blank thought bubble floating over its head |
-| 786 | 2 Rookie | **Keepswim** | Tide/Toon | - | sunny-yellow seahorse zooming through a kelp forest with a determined smile, violet fins blurred, a trail of question marks |
+| 848 | 1 Seedling | **Swimwhim** | Tide | Walk 10,000 steps with it leading the party (it just keeps swimming) | sunny-yellow seahorse with violet fins and big hopeful eyes, a blank thought bubble floating over its head |
+| 849 | 2 Rookie | **Keepswim** | Tide/Toon | Level 32 | sunny-yellow seahorse zooming through a kelp forest with a determined smile, violet fins blurred, a trail of question marks |
+| 850 | 3 Veteran | **Currentwhim** | Tide/Toon | Level up in the Kelp Highway | bigger sunny-yellow seahorse riding a swirling ocean current like a slide, violet fins wide, grinning, little fish friends hitching a ride |
+| 851 | 4 Elite | **Reefwhimsy** | Tide/Toon | Level up at max Bond (it finally remembers your name) | grand sunny-yellow seahorse leading a parade of reef fish through a coral arch, violet fins like banners, a thought bubble with one clear idea |
+| 852 | 5 Ascended | **Memorimerrow** | Tide/Mind | - | majestic sunny-yellow seahorse with long flowing violet fins, its thought bubble now full of shining memories of every friend it ever met |
 
 ### Tuskjerbo line
 _Nod: the prehistoric saber-toothed squirrel forever chasing one nut through the ice age_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 787 | 1 Seedling | **Tuskjerbo** | Frost/Toon | - | scrawny frost-grey jerboa with two huge saber tusks, bulging frantic eyes and a long tufted tail, clutching a frozen pine cone |
+| 853 | 1 Seedling | **Tuskjerbo** | Frost/Toon | Level 20 | scrawny frost-grey jerboa with two huge saber tusks, bulging frantic eyes and a long tufted tail, clutching a frozen pine cone |
+| 854 | 2 Rookie | **Sabrejerbo** | Frost/Toon | Level 36 during a blizzard | wiry frost-grey jerboa with longer saber tusks, frantic bulging eyes, clinging to a frozen pine cone while an icy crack opens under its feet |
+| 855 | 3 Veteran | **Glaciertusk** | Frost/Stone | Level up at the Pinecone Glacier at max Bond (it finally keeps the pine cone) | big frost-grey jerboa with huge icicle tusks, frozen fur armor and a tufted tail, hugging a pine cone on top of a cracking glacier |
+| 856 | 4 Elite | **Epochjerbo** | Frost/Radiant | - | giant frost-grey jerboa with towering crystal tusks, glowing proudly as it finally holds its golden pine cone high above the ice age |
 
 ### Wingpop line
 _Nod: the toy space hero who thinks he is a real spaceman and learns he can only fall with style_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 788 | 1 Seedling | **Wingpop** | Metal/Toon | Level 18 | plastic-looking rhinoceros beetle toy with a white-and-tangerine spacesuit shell, a pull-string on its back and folded wing flaps |
-| 789 | 2 Rookie | **Glidebeetle** | Metal/Gale | Level up at the top of the Anvil Tower (it falls with style) | white-and-tangerine toy beetle with wing flaps popped open, gliding off a bedroom shelf, heroic pose, toy shine |
-| 790 | 3 Veteran | **Cosmobeetle** | Metal/Gale | - | big white-and-tangerine beetle with jet-pack wings blazing, a laser on its wrist, rocketing past a mobile of toy planets |
+| 857 | 1 Seedling | **Wingpop** | Metal/Toon | Level 18 | plastic-looking rhinoceros beetle toy with a white-and-tangerine spacesuit shell, a pull-string on its back and folded wing flaps |
+| 858 | 2 Rookie | **Glidebeetle** | Metal/Gale | Level up at the top of the Anvil Tower (it falls with style) | white-and-tangerine toy beetle with wing flaps popped open, gliding off a bedroom shelf, heroic pose, toy shine |
+| 859 | 3 Veteran | **Cosmobeetle** | Metal/Gale | - | big white-and-tangerine beetle with jet-pack wings blazing, a laser on its wrist, rocketing past a mobile of toy planets |
 
 ### Bogling line
 _Nod: the grumpy swamp ogre who is like an onion: he has layers_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 791 | 1 Seedling | **Bogling** | Verdant | Level 16 | stout mossy-brown warthog piglet with curly ears, layered onion-skin tusks and a grumpy scowl, mud on its snout |
-| 792 | 2 Rookie | **Layerboar** | Verdant/Venom | Level up while it is poisoned (it likes the mud) | mossy-brown warthog peeling an onion with its tusks, curly ears, grumpy but secretly smiling, swamp reeds behind |
-| 793 | 3 Veteran | **Swamphog** | Verdant/Brawl | Max Bond (it finally lets someone in) | big mossy-brown warthog in a leather vest bursting out of an outhouse door, layered onion tusks, mud splashing |
-| 794 | 4 Elite | **Bogwarden** | Verdant/Brawl | - | huge mossy-brown warthog king with a crown of cattails, onion-layer armor and a happy roar, a cozy swamp cottage behind |
+| 860 | 1 Seedling | **Bogling** | Verdant | Level 16 | stout mossy-brown warthog piglet with curly ears, layered onion-skin tusks and a grumpy scowl, mud on its snout |
+| 861 | 2 Rookie | **Layerboar** | Verdant/Venom | Level up while it is poisoned (it likes the mud) | mossy-brown warthog peeling an onion with its tusks, curly ears, grumpy but secretly smiling, swamp reeds behind |
+| 862 | 3 Veteran | **Swamphog** | Verdant/Brawl | Max Bond (it finally lets someone in) | big mossy-brown warthog in a leather vest bursting out of an outhouse door, layered onion tusks, mud splashing |
+| 863 | 4 Elite | **Bogwarden** | Verdant/Brawl | - | huge mossy-brown warthog king with a crown of cattails, onion-layer armor and a happy roar, a cozy swamp cottage behind |
 
 ### Cubeshell line
 _Nod: the lonely trash-compacting robot who keeps a tiny plant safe on an empty Earth_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 795 | 1 Seedling | **Cubeshell** | Metal | Level up holding a Tiny Sprout (it keeps it safe) | rusty boxy tortoise whose square shell is a cube of squashed trash, big sad round eyes and stubby feet, a sprout in an old boot beside it |
-| 796 | 2 Rookie | **Sproutcube** | Metal/Verdant | Level 45 at max Bond | rusty boxy tortoise with a little green sprout growing from the top of its trash-cube shell, gazing up at the stars |
-| 797 | 3 Veteran | **Gardenhull** | Verdant/Metal | - | towering tortoise whose square shell has become a glass greenhouse full of trees and flowers, rusty plates, gentle eyes |
+| 864 | 1 Seedling | **Cubeshell** | Metal | Level up holding a Tiny Sprout (it keeps it safe) | rusty boxy tortoise whose square shell is a cube of squashed trash, big sad round eyes and stubby feet, a sprout in an old boot beside it |
+| 865 | 2 Rookie | **Sproutcube** | Metal/Verdant | Level 45 at max Bond | rusty boxy tortoise with a little green sprout growing from the top of its trash-cube shell, gazing up at the stars |
+| 866 | 3 Veteran | **Gardenhull** | Verdant/Metal | - | towering tortoise whose square shell has become a glass greenhouse full of trees and flowers, rusty plates, gentle eyes |
 
 ### Gloomvark line (SPLIT)
 _Nod: the supervillain who planned to steal the moon, then adopted three girls and turned good_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 798 | 1 Seedling | **Gloomvark** | Shadow/Toon | Level 20 | lanky charcoal-grey aardvark pup with a long pointed snout, hunched shoulders, a mustard-and-maroon zigzag scarf and a tiny freeze ray |
-| 799 | 2 Rookie | **Heistvark** | Shadow/Metal | Level 42 with a high Villain meter (or Level up at max Bond with three Stage I Echoes in the party (it adopts them) -> Papavark) | tall charcoal-grey aardvark in a long coat and zigzag scarf, unrolling a blueprint of the moon, tiny goggled grub henchmen around it |
-| 800 | 3 Veteran | **Moonvark** | Dread/Metal | - | giant charcoal-grey aardvark in a rocket-ship coat holding a shrunken moon in its palm, zigzag scarf, sinister grin |
-| 801 | 3 Veteran (branch) | **Papavark** | Toon/Radiant | - | SPLIT PATH: charcoal-grey aardvark in a cozy cardigan and zigzag scarf reading a bedtime storybook to three little kits, big soft smile |
+| 867 | 1 Seedling | **Gloomvark** | Shadow/Toon | Level 20 | lanky charcoal-grey aardvark pup with a long pointed snout, hunched shoulders, a mustard-and-maroon zigzag scarf and a tiny freeze ray |
+| 868 | 2 Rookie | **Heistvark** | Shadow/Metal | Level 42 with a high Villain meter (or Level up at max Bond with three Stage I Echoes in the party (it adopts them) -> Papavark) | tall charcoal-grey aardvark in a long coat and zigzag scarf, unrolling a blueprint of the moon, tiny goggled grub henchmen around it |
+| 869 | 3 Veteran | **Moonvark** | Dread/Metal | - | giant charcoal-grey aardvark in a rocket-ship coat holding a shrunken moon in its palm, zigzag scarf, sinister grin |
+| 870 | 3 Veteran (branch) | **Papavark** | Toon/Radiant | - | SPLIT PATH: charcoal-grey aardvark in a cozy cardigan and zigzag scarf reading a bedtime storybook to three little kits, big soft smile |
 
 ### Scaryak line (SPLIT)
 _Nod: the big furry top scarer whose company switched from collecting screams to collecting laughs_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 802 | 1 Seedling | **Scaryak** | Toon/Fright | Level 20 | shaggy amber-orange yak calf with lilac tiger stripes, little curved horns and a big toothy roar that is mostly cute |
-| 803 | 2 Rookie | **Screamyak** | Fright/Toon | Level 42 at night (or Use a Laugh Canister (filled at the Laugh Track gramophone, Gigglesburg) -> Gigglyak) | shaggy amber yak with lilac stripes bursting through a bedroom closet door, horns lowered, roaring, a scream canister on its belt |
-| 804 | 3 Veteran | **Nightmarak** | Fright/Dread | - | enormous shaggy amber yak with long lilac stripes and curled horns looming in a doorway at night, eyes glowing, thunderous roar |
-| 805 | 3 Veteran (branch) | **Gigglyak** | Toon/Radiant | Level 50 | SPLIT PATH: shaggy amber yak with lilac stripes doing a goofy pratfall in a doorway, a glowing laugh canister on its belt |
-| 806 | 4 Elite (branch) | **Chortlyak** | Radiant/Toon | - | SPLIT PATH: giant cuddly amber yak with lilac stripes juggling glowing laugh canisters for a crowd of giggling kids, huge grin |
+| 871 | 1 Seedling | **Scaryak** | Toon/Fright | Level 20 | shaggy amber-orange yak calf with lilac tiger stripes, little curved horns and a big toothy roar that is mostly cute |
+| 872 | 2 Rookie | **Screamyak** | Fright/Toon | Level 42 at night (or Use a Laugh Canister (filled at the Laugh Track gramophone, Gigglesburg) -> Gigglyak) | shaggy amber yak with lilac stripes bursting through a bedroom closet door, horns lowered, roaring, a scream canister on its belt |
+| 873 | 3 Veteran | **Nightmarak** | Fright/Dread | - | enormous shaggy amber yak with long lilac stripes and curled horns looming in a doorway at night, eyes glowing, thunderous roar |
+| 874 | 3 Veteran (branch) | **Gigglyak** | Toon/Radiant | Level 50 | SPLIT PATH: shaggy amber yak with lilac stripes doing a goofy pratfall in a doorway, a glowing laugh canister on its belt |
+| 875 | 4 Elite (branch) | **Chortlyak** | Radiant/Toon | - | SPLIT PATH: giant cuddly amber yak with lilac stripes juggling glowing laugh canisters for a crowd of giggling kids, huge grin |
 
 ### Experibat line (SPLIT)
 _Nod: the destructive alien lab experiment who crash-lands on a tropical island and learns that family means nobody gets left behind_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 807 | 1 Seedling | **Experibat** | Toon/Venom | Level 18 | small scarlet bat pup with four stubby arms, a numbered lab ear-tag and a wild toothy grin, scorched crash crater behind |
-| 808 | 2 Rookie | **Rampabat** | Venom/Toon | Level 36 with low Bond (or Max Bond with a full party of six (it finds its family) -> Kinbat) | scarlet bat with four arms juggling a stolen car, a lamp and a toaster, numbered ear-tag, chaotic grin |
-| 809 | 3 Veteran | **Wreckbat** | Venom/Brawl | - | huge scarlet bat with four muscular arms ripping through a city skyline, glowing lab tag, wings like torn sails |
-| 810 | 3 Veteran (branch) | **Kinbat** | Toon/Radiant | Level 50 | SPLIT PATH: scarlet bat with four arms wrapped around a family photo, a flower lei over its numbered tag, happy teary eyes |
-| 811 | 4 Elite (branch) | **Familibat** | Radiant/Toon | - | SPLIT PATH: big scarlet bat spreading its wings like a beach umbrella over a whole crowd of friends, flower lei, sunset beach |
+| 876 | 1 Seedling | **Experibat** | Toon/Venom | Level 18 | small scarlet bat pup with four stubby arms, a numbered lab ear-tag and a wild toothy grin, scorched crash crater behind |
+| 877 | 2 Rookie | **Rampabat** | Venom/Toon | Level 36 with low Bond (or Max Bond with a full party of six (it finds its family) -> Kinbat) | scarlet bat with four arms juggling a stolen car, a lamp and a toaster, numbered ear-tag, chaotic grin |
+| 878 | 3 Veteran | **Wreckbat** | Venom/Brawl | - | huge scarlet bat with four muscular arms ripping through a city skyline, glowing lab tag, wings like torn sails |
+| 879 | 3 Veteran (branch) | **Kinbat** | Toon/Radiant | Level 50 | SPLIT PATH: scarlet bat with four arms wrapped around a family photo, a flower lei over its numbered tag, happy teary eyes |
+| 880 | 4 Elite (branch) | **Familibat** | Radiant/Toon | - | SPLIT PATH: big scarlet bat spreading its wings like a beach umbrella over a whole crowd of friends, flower lei, sunset beach |
 
 ### Lampkit line (SPLIT)
 _Nod: the wisecracking wish-granting lamp spirit with cosmic power and a tiny living space, who wished to be free_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 812 | 1 Seedling | **Lampkit** | Toon/Spirit | Level 20 | tiny rose-gold fox kit made of curling smoke from the waist down, peeking out of a dented copper teakettle, golden cuffs on its paws |
-| 813 | 2 Rookie | **Wishvixen** | Spirit/Mind | Level 45 after it has used the move Grant Wish 3 times (or Use a Freedom Wish (Director Reel's prize, Lightbox Studios): you spend your last wish on it -> Freevix) | rose-gold smoke fox swirling out of a copper teakettle doing impressions, golden cuffs, a ring of sparkle smoke |
-| 814 | 3 Veteran | **Cosmovix** | Mind/Spirit | - | colossal rose-gold smoke fox filling the sky with fireworks, golden cuffs chained to a tiny copper teakettle below |
-| 815 | 3 Veteran (branch) | **Freevix** | Spirit/Gale | - | SPLIT PATH: rose-gold fox now with solid legs, broken golden cuffs flying off its paws, backpack on, ready to see the world |
+| 881 | 1 Seedling | **Lampkit** | Toon/Spirit | Level 20 | tiny rose-gold fox kit made of curling smoke from the waist down, peeking out of a dented copper teakettle, golden cuffs on its paws |
+| 882 | 2 Rookie | **Wishvixen** | Spirit/Mind | Level 45 after it has used the move Grant Wish 3 times (or Use a Freedom Wish (Director Reel's prize, Lightbox Studios): you spend your last wish on it -> Freevix) | rose-gold smoke fox swirling out of a copper teakettle doing impressions, golden cuffs, a ring of sparkle smoke |
+| 883 | 3 Veteran | **Cosmovix** | Mind/Spirit | - | colossal rose-gold smoke fox filling the sky with fireworks, golden cuffs chained to a tiny copper teakettle below |
+| 884 | 3 Veteran (branch) | **Freevix** | Spirit/Gale | - | SPLIT PATH: rose-gold fox now with solid legs, broken golden cuffs flying off its paws, backpack on, ready to see the world |
 
 ### Sovereigns
 
@@ -1779,475 +1848,496 @@ _Nod: Hestia, keeper of the hearth fire lit first in every temple (Greek)_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 816 | 1 Seedling | **Hearthling** | Blaze | Several evolutions: Offer an Olive Sprig at the Laurel Agora shrine in Delphos Rise -> Laurelflame; Offer Gold Leaf at the Sunreed Riverbank shrine -> Lotusflare; Offer a Bright Feather at the Skaldhall Gate shrine -> Runeblaze; Offer an Osmanthus Blossom at the Jade Moon Terraces shrine -> Lanternwisp; Offer Honeycomb at the Glenmorrow Stones shrine -> Oakember; Offer Honeycomb at the Featherstep Market shrine -> Plumeflare; Level up at the Starwell at midnight -> Vigilflame; Max Bond, then level up at the Shrine of First Offerings in Concordia -> Concordflame | tiny round flame spirit with a marble-white face, sitting in a gold offering bowl, sparks drifting up like seeds |
-| 817 | 2 Rookie (form) | **Laurelflame** | Blaze/Divine | - | flame spirit crowned with a laurel wreath, burning in a white marble tripod bowl, gold-leaf sparks swirling |
-| 818 | 2 Rookie (form) | **Lotusflare** | Blaze/Tide | - | flame spirit floating on a blue lotus lamp on a starry river, lapis eye markings around its glow |
-| 819 | 2 Rookie (form) | **Runeblaze** | Blaze/Frost | - | flame spirit in a carved rune-stone brazier, frost crystals ringing its blue-white fire |
-| 820 | 2 Rookie (form) | **Lanternwisp** | Blaze/Radiant | - | flame spirit glowing inside a red paper lantern with jade tassels, osmanthus petals floating around it |
-| 821 | 2 Rookie (form) | **Oakember** | Blaze/Verdant | - | flame spirit nestled in an oak-root hearth ringed with knotwork embers and curling ivy |
-| 822 | 2 Rookie (form) | **Plumeflare** | Blaze/Gale | - | flame spirit in a stepped jade brazier, red and green feathers of fire fanning out like a headdress |
-| 823 | 2 Rookie (form) | **Vigilflame** | Shadow/Divine | - | flame spirit with a starry violet fire in an obsidian bowl, keeping a quiet watch through the night |
-| 824 | 2 Rookie (form) | **Concordflame** | Blaze/Divine | - | great hearth spirit with six-colored fire, a marble ring carved with every district's symbols around its bowl |
+| 885 | 1 Seedling | **Hearthling** | Blaze | Several evolutions: Offer an Olive Sprig at the Laurel Agora shrine in Delphos Rise -> Laurelflame; Offer Gold Leaf at the Sunreed Riverbank shrine -> Lotusflare; Offer a Bright Feather at the Skaldhall Gate shrine -> Runeblaze; Offer an Osmanthus Blossom at the Jade Moon Terraces shrine -> Lanternwisp; Offer Honeycomb at the Glenmorrow Stones shrine -> Oakember; Offer Honeycomb at the Featherstep Market shrine -> Plumeflare; Level up at the Starwell at midnight -> Vigilflame; Max Bond, then level up at the Shrine of First Offerings in Concordia -> Concordflame | tiny round flame spirit with a marble-white face, sitting in a gold offering bowl, sparks drifting up like seeds |
+| 886 | 2 Rookie (form) | **Laurelflame** | Blaze/Divine | Level 36 | flame spirit crowned with a laurel wreath, burning in a white marble tripod bowl, gold-leaf sparks swirling |
+| 887 | 3 Veteran (form) | **Agorapyre** | Blaze/Divine | - | towering hearth spirit blazing in a columned marble altar-bowl, a laurel crown of white-gold fire and olive-leaf sparks circling it |
+| 888 | 2 Rookie (form) | **Lotusflare** | Blaze/Tide | Level up on the Sunreed Riverbank while it rains | flame spirit floating on a blue lotus lamp on a starry river, lapis eye markings around its glow |
+| 889 | 3 Veteran (form) | **Lapislume** | Blaze/Tide | - | grand lotus-lamp spirit drifting on a rain-dimpled river, lapis markings glowing and a ring of floating lamps trailing behind it |
+| 890 | 2 Rookie (form) | **Runeblaze** | Blaze/Frost | Level up during a blizzard | flame spirit in a carved rune-stone brazier, frost crystals ringing its blue-white fire |
+| 891 | 3 Veteran (form) | **Skaldpyre** | Blaze/Frost | - | great rune-brazier spirit roaring with blue-white fire, standing stones of carved runes orbiting it in a swirl of snow |
+| 892 | 2 Rookie (form) | **Lanternwisp** | Blaze/Radiant | Level 30 under a full moon | flame spirit glowing inside a red paper lantern with jade tassels, osmanthus petals floating around it |
+| 893 | 3 Veteran (form) | **Moonlantern** | Blaze/Radiant | - | tall lantern spirit of red silk and jade, glowing like a small moon, strings of lesser lanterns and osmanthus petals swaying around it |
+| 894 | 2 Rookie (form) | **Oakember** | Blaze/Verdant | Walk 3,000 steps with it leading | flame spirit nestled in an oak-root hearth ringed with knotwork embers and curling ivy |
+| 895 | 3 Veteran (form) | **Knotblaze** | Blaze/Verdant | - | broad hearth spirit rising from a living oak trunk, knotwork embers flowing down its bark and ivy flowering in its warm glow |
+| 896 | 2 Rookie (form) | **Plumeflare** | Blaze/Gale | Level up while it knows a Gale-type move | flame spirit in a stepped jade brazier, red and green feathers of fire fanning out like a headdress |
+| 897 | 3 Veteran (form) | **Plumecrown** | Blaze/Gale | - | soaring flame spirit atop a stepped jade pyramid-brazier, a vast fan of red and green fire-feathers spread behind it like wings |
+| 898 | 2 Rookie (form) | **Vigilflame** | Shadow/Divine | Level 42 | flame spirit with a starry violet fire in an obsidian bowl, keeping a quiet watch through the night |
+| 899 | 3 Veteran (form) | **Nightvigil** | Shadow/Divine | - | solemn guardian flame burning in a tall obsidian lampstand, a cloak of starry violet fire draped around it as it keeps the long watch |
+| 900 | 2 Rookie (form) | **Concordflame** | Blaze/Divine | Level up after the Many Voices, One Sky quest (PAN-M14) | great hearth spirit with six-colored fire, a marble ring carved with every district's symbols around its bowl |
+| 901 | 3 Veteran (form) | **Unityhearth** | Blaze/Divine | - | radiant great hearth spirit whose six-colored fire weaves into one white flame, every district's banner hung from its carved marble ring |
 
 ### Lyrtle line
 _Nod: Hermes, swift messenger of the gods who made the first lyre from a tortoise shell (Greek)_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 825 | 1 Seedling | **Lyrtle** | Gale | Level 18 | tiny tortoise with a lyre-shaped shell strung with gold strings and little winged booties |
-| 826 | 2 Rookie | **Wingtoe** | Gale/Mind | Use a Winged Sandal | quick tortoise with buzzing winged sandals, a messenger satchel and a humming lyre shell |
-| 827 | 3 Veteran | **Caducell** | Gale/Divine | Level 48 on any Span of the Sky Bridge | sleek sky tortoise in a winged helmet, lyre shell ringing, tail ending in a twin-serpent staff |
-| 828 | 4 Elite | **Heraldon** | Gale/Divine | - | radiant messenger tortoise racing across clouds on golden winged sandals, lyre shell bursting with light |
+| 902 | 1 Seedling | **Lyrtle** | Gale | Level 18 | tiny tortoise with a lyre-shaped shell strung with gold strings and little winged booties |
+| 903 | 2 Rookie | **Wingtoe** | Gale/Mind | Use a Winged Sandal | quick tortoise with buzzing winged sandals, a messenger satchel and a humming lyre shell |
+| 904 | 3 Veteran | **Caducell** | Gale/Divine | Level 48 on any Span of the Sky Bridge | sleek sky tortoise in a winged helmet, lyre shell ringing, tail ending in a twin-serpent staff |
+| 905 | 4 Elite | **Heraldon** | Gale/Divine | - | radiant messenger tortoise racing across clouds on golden winged sandals, lyre shell bursting with light |
 
 ### Foamfoal line
 _Nod: Poseidon, sea god of horses and earthquakes, and his hippocamps (Greek)_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 829 | 1 Seedling | **Foamfoal** | Tide | Level 20 | sea-green foal with a fish tail, a seafoam mane and a tiny coral trident on its brow |
-| 830 | 2 Rookie | **Surgallop** | Tide | Use a Trident Shell | horse-fish galloping over waves with a spraying foam mane and a lapis-blue shell bridle |
-| 831 | 3 Veteran | **Hippotrid** | Tide/Divine | Level 52 while it rains | great hippocamp with a three-pronged coral horn and scale armor of lapis and gold, waves at its hooves |
-| 832 | 4 Elite | **Quakemane** | Tide/Stone | - | colossal sea stallion stamping up earthquakes, whitecap mane, golden trident crown and marble reef armor |
+| 906 | 1 Seedling | **Foamfoal** | Tide | Level 20 | sea-green foal with a fish tail, a seafoam mane and a tiny coral trident on its brow |
+| 907 | 2 Rookie | **Surgallop** | Tide | Use a Trident Shell | horse-fish galloping over waves with a spraying foam mane and a lapis-blue shell bridle |
+| 908 | 3 Veteran | **Hippotrid** | Tide/Divine | Level 52 while it rains | great hippocamp with a three-pronged coral horn and scale armor of lapis and gold, waves at its hooves |
+| 909 | 4 Elite | **Quakemane** | Tide/Stone | - | colossal sea stallion stamping up earthquakes, whitecap mane, golden trident crown and marble reef armor |
 
 ### Tripup line
 _Nod: Cerberus, the three-headed hound who guards the gate of the underworld (Greek)_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 833 | 1 Seedling | **Tripup** | Shadow | Level 19 | fluffy black puppy with three heads, each in a different gold collar, one tail wagging wildly |
-| 834 | 2 Rookie | **Gatehound** | Shadow/Blaze | Level 40 inside the Lethe Cistern | three-headed hound guarding a small bronze gate, ember eyes and a snake for a tail |
-| 835 | 3 Veteran | **Kerberax** | Shadow/Divine | - | huge three-headed guardian hound in marble-and-gold collars, serpent mane, flames at the underworld gate |
+| 910 | 1 Seedling | **Tripup** | Shadow | Level 19 | fluffy black puppy with three heads, each in a different gold collar, one tail wagging wildly |
+| 911 | 2 Rookie | **Gatehound** | Shadow/Blaze | Level 40 inside the Lethe Cistern | three-headed hound guarding a small bronze gate, ember eyes and a snake for a tail |
+| 912 | 3 Veteran | **Kerberax** | Shadow/Divine | - | huge three-headed guardian hound in marble-and-gold collars, serpent mane, flames at the underworld gate |
 
 ### Dormkin line (SPLIT)
 _Nod: Persephone, goddess of spring who ate pomegranate seeds and became queen of the underworld (Greek)_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 836 | 1 Seedling | **Dormkin** | Verdant | Level 16 | sleepy dormouse with a pomegranate-red tail and tiny spring blossoms tucked in its fur |
-| 837 | 2 Rookie | **Blossmouse** | Verdant/Radiant | Level 34 in the daytime at the Olive Terraces (or Use a Pomegranate Seed, then level up inside the Lethe Cistern (it chooses the underworld) -> Pomgloom) | dormouse in a wreath of spring flowers carrying a little basket of wheat and poppies |
-| 838 | 3 Veteran | **Springreign** | Verdant/Divine | Max Bond + Level 52 | graceful dormouse queen in petal robes, flowers blooming where she steps, a gold-leaf crown |
-| 839 | 4 Elite | **Evergrain** | Verdant/Divine | - | towering dormouse goddess of spring in a mantle of wheat and blossoms, the four seasons turning in her eyes |
-| 840 | 3 Veteran (branch) | **Pomgloom** | Shadow/Verdant | Level 52 | SPLIT PATH: dormouse in a dark pomegranate cloak with glowing red seeds, pale flowers sprouting in shadow |
-| 841 | 4 Elite (branch) | **Underqueen** | Shadow/Divine | - | SPLIT PATH: regal dormouse queen of the underworld on a throne of roots and pomegranates, a starlit crown |
+| 913 | 1 Seedling | **Dormkin** | Verdant | Level 16 | sleepy dormouse with a pomegranate-red tail and tiny spring blossoms tucked in its fur |
+| 914 | 2 Rookie | **Blossmouse** | Verdant/Radiant | Level 34 in the daytime at the Olive Terraces (or Use a Pomegranate Seed, then level up inside the Lethe Cistern (it chooses the underworld) -> Pomgloom) | dormouse in a wreath of spring flowers carrying a little basket of wheat and poppies |
+| 915 | 3 Veteran | **Springreign** | Verdant/Divine | Max Bond + Level 52 | graceful dormouse queen in petal robes, flowers blooming where she steps, a gold-leaf crown |
+| 916 | 4 Elite | **Evergrain** | Verdant/Divine | - | towering dormouse goddess of spring in a mantle of wheat and blossoms, the four seasons turning in her eyes |
+| 917 | 3 Veteran (branch) | **Pomgloom** | Shadow/Verdant | Level 52 | SPLIT PATH: dormouse in a dark pomegranate cloak with glowing red seeds, pale flowers sprouting in shadow |
+| 918 | 4 Elite (branch) | **Underqueen** | Shadow/Divine | - | SPLIT PATH: regal dormouse queen of the underworld on a throne of roots and pomegranates, a starlit crown |
 
 ### Lyraven line (SPLIT)
 _Nod: Apollo's white raven, whose feathers were turned black for bringing bad news (Greek)_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 842 | 1 Seedling | **Lyraven** | Radiant | Level 18 | snow-white raven chick with gold-tipped feathers and a tiny laurel sprig in its beak |
-| 843 | 2 Rookie | **Sunquill** | Radiant/Mind | Level 34 in the daytime (or Level 34 at night after losing a battle (it brings bad news and its feathers darken) -> Gossicrow) | white raven with a lyre-shaped tail and gold-leaf wing edges, carrying a rolled message |
-| 844 | 3 Veteran | **Augurine** | Radiant/Divine | - | majestic white raven with a sunburst halo, laurel crown and a lyre tail glowing gold |
-| 845 | 3 Veteran (branch) | **Gossicrow** | Shadow/Mind | Level 48 | SPLIT PATH: raven scorched from white to black, sharp gold eyes, whispering into a bundle of rumor scrolls |
-| 846 | 4 Elite (branch) | **Blackaugur** | Shadow/Divine | - | SPLIT PATH: great black raven seer with a dark sun halo, feathers shimmering lapis, a cracked golden lyre tail |
+| 919 | 1 Seedling | **Lyraven** | Radiant | Level 18 | snow-white raven chick with gold-tipped feathers and a tiny laurel sprig in its beak |
+| 920 | 2 Rookie | **Sunquill** | Radiant/Mind | Level 34 in the daytime (or Level 34 at night after losing a battle (it brings bad news and its feathers darken) -> Gossicrow) | white raven with a lyre-shaped tail and gold-leaf wing edges, carrying a rolled message |
+| 921 | 3 Veteran | **Augurine** | Radiant/Divine | - | majestic white raven with a sunburst halo, laurel crown and a lyre tail glowing gold |
+| 922 | 3 Veteran (branch) | **Gossicrow** | Shadow/Mind | Level 48 | SPLIT PATH: raven scorched from white to black, sharp gold eyes, whispering into a bundle of rumor scrolls |
+| 923 | 4 Elite (branch) | **Blackaugur** | Shadow/Divine | - | SPLIT PATH: great black raven seer with a dark sun halo, feathers shimmering lapis, a cracked golden lyre tail |
 
 ### Forgewt line (SPLIT)
 _Nod: Hephaestus, smith of the gods who was cast down from the mountain and forged his own greatness (Greek)_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 847 | 1 Seedling | **Forgewt** | Blaze | Level 17 | little orange newt with a tiny hammer-shaped tail, ember spots and soot on its nose |
-| 848 | 2 Rookie | **Bellowmander** | Blaze/Metal | Level 34 on the Keystone Arch (or Lose a battle on the Keystone Arch, then level up at the Rune Forge (it is cast down and builds anew) -> Castforge) | salamander with bellows-like lungs puffing sparks and riveted bronze plates on its back |
-| 849 | 3 Veteran | **Olympyre** | Blaze/Divine | - | gold-plated salamander smith on a marble anvil high in the clouds, wearing a crown of sparks |
-| 850 | 3 Veteran (branch) | **Castforge** | Metal/Blaze | Level 48 | SPLIT PATH: sturdy salamander with a bronze leg brace it forged itself, sparks flying from its hammer tail |
-| 851 | 4 Elite (branch) | **Volcanvil** | Metal/Stone | - | SPLIT PATH: massive salamander smith inside a volcano, little bronze automaton helpers beside its magma anvil |
+| 924 | 1 Seedling | **Forgewt** | Blaze | Level 17 | little orange newt with a tiny hammer-shaped tail, ember spots and soot on its nose |
+| 925 | 2 Rookie | **Bellowmander** | Blaze/Metal | Level 34 on the Keystone Arch (or Lose a battle on the Keystone Arch, then level up at the Rune Forge (it is cast down and builds anew) -> Castforge) | salamander with bellows-like lungs puffing sparks and riveted bronze plates on its back |
+| 926 | 3 Veteran | **Olympyre** | Blaze/Divine | - | gold-plated salamander smith on a marble anvil high in the clouds, wearing a crown of sparks |
+| 927 | 3 Veteran (branch) | **Castforge** | Metal/Blaze | Level 48 | SPLIT PATH: sturdy salamander with a bronze leg brace it forged itself, sparks flying from its hammer tail |
+| 928 | 4 Elite (branch) | **Volcanvil** | Metal/Stone | - | SPLIT PATH: massive salamander smith inside a volcano, little bronze automaton helpers beside its magma anvil |
 
 ### Gorgling line (SPLIT)
 _Nod: Medusa, the temple priestess whose snake hair was a curse or a protective blessing (Greek)_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 852 | 1 Seedling | **Gorgling** | Venom | Level 18 | small green lizard with a mane of tiny wriggling snakes and big shy golden eyes |
-| 853 | 2 Rookie | **Snakelock** | Venom/Stone | Use a Mirror Shield (or Level 38 at night inside the Lethe Cistern (the curse takes hold) -> Petrisk) | lizard with a full mane of hissing snakes, its stare leaving little pebbles of stone |
-| 854 | 3 Veteran | **Aegisaur** | Stone/Divine | Level 50 at the Oracle's Spring | guardian lizard with gold-shielded scales, its snake mane forming a protective halo, kind eyes |
-| 855 | 4 Elite | **Wardgorga** | Stone/Divine | - | towering temple-guardian lizard whose snake mane fans like a golden shield over marble steps |
-| 856 | 3 Veteran (branch) | **Petrisk** | Stone/Dread | Level 50 | SPLIT PATH: lizard with blazing green eyes and a crown of hissing snakes, little stone statues frozen around it |
-| 857 | 4 Elite (branch) | **Stonestare** | Stone/Dread | - | SPLIT PATH: huge snake-maned lizard in a cave of statues, its glowing gaze turning the air itself to grey stone |
+| 929 | 1 Seedling | **Gorgling** | Venom | Level 18 | small green lizard with a mane of tiny wriggling snakes and big shy golden eyes |
+| 930 | 2 Rookie | **Snakelock** | Venom/Stone | Use a Mirror Shield (or Level 38 at night inside the Lethe Cistern (the curse takes hold) -> Petrisk) | lizard with a full mane of hissing snakes, its stare leaving little pebbles of stone |
+| 931 | 3 Veteran | **Aegisaur** | Stone/Divine | Level 50 at the Oracle's Spring | guardian lizard with gold-shielded scales, its snake mane forming a protective halo, kind eyes |
+| 932 | 4 Elite | **Wardgorga** | Stone/Divine | - | towering temple-guardian lizard whose snake mane fans like a golden shield over marble steps |
+| 933 | 3 Veteran (branch) | **Petrisk** | Stone/Dread | Level 50 | SPLIT PATH: lizard with blazing green eyes and a crown of hissing snakes, little stone statues frozen around it |
+| 934 | 4 Elite (branch) | **Stonestare** | Stone/Dread | - | SPLIT PATH: huge snake-maned lizard in a cave of statues, its glowing gaze turning the air itself to grey stone |
 
 ### Cloudcolt line
 _Nod: Pegasus, the winged horse whose hoof struck open a spring (Greek)_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 858 | 1 Seedling | **Cloudcolt** | Gale | Level 22 at the Oracle's Spring | white foal with stubby feathered wings and a mane like a fluffy puff of cloud |
-| 859 | 2 Rookie | **Springwing** | Gale/Divine | Max Bond, then level up at night | winged white horse with gold-leaf feathers, a spring of water bursting where its hoof lands |
-| 860 | 3 Veteran | **Starsteed** | Gale/Radiant | - | great winged stallion soaring among constellations, wings of marble white edged in gold |
+| 935 | 1 Seedling | **Cloudcolt** | Gale | Level 22 at the Oracle's Spring | white foal with stubby feathered wings and a mane like a fluffy puff of cloud |
+| 936 | 2 Rookie | **Springwing** | Gale/Divine | Max Bond, then level up at night | winged white horse with gold-leaf feathers, a spring of water bursting where its hoof lands |
+| 937 | 3 Veteran | **Starsteed** | Gale/Radiant | - | great winged stallion soaring among constellations, wings of marble white edged in gold |
 
 ### Nemeling line (SPLIT)
 _Nod: Heracles, the mortal hero of twelve labors who was raised up to become a god (Greek)_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 861 | 1 Seedling | **Nemeling** | Brawl | Level 18 | stout lion cub wearing an oversized lion-pelt hood and dragging a tiny wooden club |
-| 862 | 2 Rookie | **Laborlion** | Brawl | Win 12 battles in a row (its twelve labors) | muscular young lion with a club, a lion-pelt cloak and twelve knotted cords on its belt |
-| 863 | 3 Veteran | **Twelvemane** | Brawl/Radiant | Use an Ambrosia Cup on the Keystone Arch (or Level 55 at max Bond without ever using an Ambrosia Cup (it chooses to stay mortal with you) -> Earthmane) | towering lion hero glowing gold, twelve trophies on its belt, mane like a laurel crown |
-| 864 | 4 Elite | **Apotheon** | Brawl/Divine | - | starry demigod lion standing among constellations, a club of light and a marble-and-gold pelt cape |
-| 865 | 4 Elite (branch) | **Earthmane** | Brawl/Stone | - | SPLIT PATH: grey-maned old lion hero resting on its worn club, scarred and laurel-crowned, proud and fully mortal |
+| 938 | 1 Seedling | **Nemeling** | Brawl | Level 18 | stout lion cub wearing an oversized lion-pelt hood and dragging a tiny wooden club |
+| 939 | 2 Rookie | **Laborlion** | Brawl | Win 12 battles in a row (its twelve labors) | muscular young lion with a club, a lion-pelt cloak and twelve knotted cords on its belt |
+| 940 | 3 Veteran | **Twelvemane** | Brawl/Radiant | Use an Ambrosia Cup on the Keystone Arch (or Level 55 at max Bond without ever using an Ambrosia Cup (it chooses to stay mortal with you) -> Earthmane) | towering lion hero glowing gold, twelve trophies on its belt, mane like a laurel crown |
+| 941 | 4 Elite | **Apotheon** | Brawl/Divine | - | starry demigod lion standing among constellations, a club of light and a marble-and-gold pelt cape |
+| 942 | 4 Elite (branch) | **Earthmane** | Brawl/Stone | - | SPLIT PATH: grey-maned old lion hero resting on its worn club, scarred and laurel-crowned, proud and fully mortal |
 
 ### Doormarm line
 _Nod: Janus, two-faced god of doorways and beginnings (Roman)_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 866 | 1 Seedling | **Doormarm** | Mind/Spirit | - | two-faced marmot, one face young and one old, curled around a marble doorway arch holding a gold key |
+| 943 | 1 Seedling | **Doormarm** | Mind/Spirit | Level 16 | two-faced marmot, one face young and one old, curled around a marble doorway arch holding a gold key |
+| 944 | 2 Rookie | **Lintelmarm** | Mind/Spirit | Level up at the Twofold Arch at dawn (05:00-06:59) | sturdier two-faced marmot perched on a carved door lintel, one face watching sunrise and one sunset, a ring of gold keys on its tail |
+| 945 | 3 Veteran | **Archmarm** | Mind/Spirit | Level up on the first day of a new in-game month | tall two-faced marmot standing inside its own marble archway, laurel growing up the pillars and a bronze key in each forepaw |
+| 946 | 4 Elite | **Yearturner** | Mind/Divine | Level 56 | noble two-faced marmot robed in a calendar of twelve carved stones, one face young and one wise, swinging a great gold key |
+| 947 | 5 Ascended | **Aeonarch** | Mind/Divine | - | majestic two-faced guardian marmot within a towering arch of white marble and gold, one doorway showing dawn and the other dusk |
 
 ### Fibfin line (SPLIT)
 _Nod: Loki, the shapeshifting trickster who hid as a salmon: helper of the gods or bringer of chaos (Norse)_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 867 | 1 Seedling | **Fibfin** | Tide/Toon | Level 18 | silvery salmon fry with a sly grin, mismatched eyes and a tail that keeps changing color |
-| 868 | 2 Rookie | **Shiftsalm** | Tide/Mind | Max Bond + Level 36 (or Level 36 at night after using 30 status moves (its chaotic side wins) -> Chaosalm) | salmon half-shapeshifting into a mare, a fly and a seal all at once, giggling bubbles |
-| 869 | 3 Veteran | **Giftrick** | Mind/Divine | - | salmon trickster in a green-and-gold cloak, carrying the gifts it tricked from smiths: a ring, a spear, a golden wig |
-| 870 | 3 Veteran (branch) | **Chaosalm** | Shadow/Toon | Level 50 | SPLIT PATH: dark salmon trickster with flame-red fins, a cracked grin and wriggling net-shaped shadows |
-| 871 | 4 Elite (branch) | **Ruinfin** | Shadow/Dread | - | SPLIT PATH: huge storm-dark salmon leaping through a burning net, wild grin, sparks of chaos raining down |
+| 948 | 1 Seedling | **Fibfin** | Tide/Toon | Level 18 | silvery salmon fry with a sly grin, mismatched eyes and a tail that keeps changing color |
+| 949 | 2 Rookie | **Shiftsalm** | Tide/Mind | Max Bond + Level 36 (or Level 36 at night after using 30 status moves (its chaotic side wins) -> Chaosalm) | salmon half-shapeshifting into a mare, a fly and a seal all at once, giggling bubbles |
+| 950 | 3 Veteran | **Giftrick** | Mind/Divine | - | salmon trickster in a green-and-gold cloak, carrying the gifts it tricked from smiths: a ring, a spear, a golden wig |
+| 951 | 3 Veteran (branch) | **Chaosalm** | Shadow/Toon | Level 50 | SPLIT PATH: dark salmon trickster with flame-red fins, a cracked grin and wriggling net-shaped shadows |
+| 952 | 4 Elite (branch) | **Ruinfin** | Shadow/Dread | - | SPLIT PATH: huge storm-dark salmon leaping through a burning net, wild grin, sparks of chaos raining down |
 
 ### Ambkit line
 _Nod: Freyja, goddess of love whose tears were amber and whose chariot was drawn by cats (Norse)_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 872 | 1 Seedling | **Ambkit** | Radiant | Level 18 | fluffy grey kitten with sparkling amber-gold tears on its cheeks and a flower behind one ear |
-| 873 | 2 Rookie | **Amberlynx** | Radiant/Divine | Level 44 while holding an Amber Necklace | lynx-like forest cat with a glowing amber necklace and a cloak of falcon feathers |
-| 874 | 3 Veteran | **Folkvara** | Radiant/Divine | - | majestic gold-and-grey forest cat pulling a twin-cat chariot, falcon-feather cloak, shining amber necklace |
+| 953 | 1 Seedling | **Ambkit** | Radiant | Level 18 | fluffy grey kitten with sparkling amber-gold tears on its cheeks and a flower behind one ear |
+| 954 | 2 Rookie | **Amberlynx** | Radiant/Divine | Level 44 while holding an Amber Necklace | lynx-like forest cat with a glowing amber necklace and a cloak of falcon feathers |
+| 955 | 3 Veteran | **Folkvara** | Radiant/Divine | - | majestic gold-and-grey forest cat pulling a twin-cat chariot, falcon-feather cloak, shining amber necklace |
 
 ### Gjallamb line
 _Nod: Heimdall, watchman of the rainbow bridge who will sound the great horn (Norse)_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 875 | 1 Seedling | **Gjallamb** | Radiant | Level 16 | white lamb with rainbow-striped wool and a little curled horn it toots proudly |
-| 876 | 2 Rookie | **Watchram** | Radiant/Gale | Level 33 on the Span of Runes | ram standing sentry with keen gold eyes and a rainbow scarf, a carved horn at its side |
-| 877 | 3 Veteran | **Prismhorn** | Radiant/Divine | Win 30 battles on the Sky Bridge | tall guardian ram in rune-etched gold armor on a rainbow bridge, its great horn raised |
-| 878 | 4 Elite | **Dawnwarden** | Radiant/Divine | - | colossal shining ram guarding a rainbow bridge, its horn call shaking the clouds, eyes seeing a hundred leagues |
+| 956 | 1 Seedling | **Gjallamb** | Radiant | Level 16 | white lamb with rainbow-striped wool and a little curled horn it toots proudly |
+| 957 | 2 Rookie | **Watchram** | Radiant/Gale | Level 33 on the Span of Runes | ram standing sentry with keen gold eyes and a rainbow scarf, a carved horn at its side |
+| 958 | 3 Veteran | **Prismhorn** | Radiant/Divine | Win 30 battles on the Sky Bridge | tall guardian ram in rune-etched gold armor on a rainbow bridge, its great horn raised |
+| 959 | 4 Elite | **Dawnwarden** | Radiant/Divine | - | colossal shining ram guarding a rainbow bridge, its horn call shaking the clouds, eyes seeing a hundred leagues |
 
 ### Ringeel line
 _Nod: Jormungandr, the world serpent that circles the whole sea (Norse)_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 879 | 1 Seedling | **Ringeel** | Tide | Level 20 | little sea serpent biting its own tail to make a ring, sea-green scales and round curious eyes |
-| 880 | 2 Rookie | **Tidecoil** | Tide/Venom | Level 38 while it rains | long sea serpent coiled in loops, frothy waves along its spines, venom-green fangs |
-| 881 | 3 Veteran | **Brinewyrm** | Tide/Venom | Level 52 at night | giant sea serpent rising from a stormy sea, barnacled scales and a crest of whitecaps |
-| 882 | 4 Elite | **Abyssring** | Tide/Shadow | Level 64 | titanic sea serpent sinking into the dark deep, ring-shaped scars glowing lapis along its length |
-| 883 | 5 Ascended | **Oceanouros** | Tide/Divine | - | endless serpent circling the whole sea, tail in its jaws, waves cresting over its gold-tipped spines |
+| 960 | 1 Seedling | **Ringeel** | Tide | Level 20 | little sea serpent biting its own tail to make a ring, sea-green scales and round curious eyes |
+| 961 | 2 Rookie | **Tidecoil** | Tide/Venom | Level 38 while it rains | long sea serpent coiled in loops, frothy waves along its spines, venom-green fangs |
+| 962 | 3 Veteran | **Brinewyrm** | Tide/Venom | Level 52 at night | giant sea serpent rising from a stormy sea, barnacled scales and a crest of whitecaps |
+| 963 | 4 Elite | **Abyssring** | Tide/Shadow | Level 64 | titanic sea serpent sinking into the dark deep, ring-shaped scars glowing lapis along its length |
+| 964 | 5 Ascended | **Oceanouros** | Tide/Divine | - | endless serpent circling the whole sea, tail in its jaws, waves cresting over its gold-tipped spines |
 
 ### Eightrot line
 _Nod: Sleipnir, the eight-legged steed who gallops between worlds (Norse)_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 884 | 1 Seedling | **Eightrot** | Gale | Walk 10,000 steps with it leading | grey foal with eight little legs tripping over each other and rune marks on its flanks |
-| 885 | 2 Rookie | **Runestrider** | Gale/Spirit | Level 46 on the Span of Runes | swift grey horse on eight legs with glowing runes, galloping through a gap between worlds |
-| 886 | 3 Veteran | **Yggstride** | Gale/Divine | - | huge silver-grey eight-legged stallion leaping between world-tree branches, mane like northern lights |
+| 965 | 1 Seedling | **Eightrot** | Gale | Walk 10,000 steps with it leading | grey foal with eight little legs tripping over each other and rune marks on its flanks |
+| 966 | 2 Rookie | **Runestrider** | Gale/Spirit | Level 46 on the Span of Runes | swift grey horse on eight legs with glowing runes, galloping through a gap between worlds |
+| 967 | 3 Veteran | **Yggstride** | Gale/Divine | - | huge silver-grey eight-legged stallion leaping between world-tree branches, mane like northern lights |
 
 ### Kittari line (SPLIT)
 _Nod: Bastet and Sekhmet, the gentle cat and the fierce lioness: two faces of one goddess (ancient Egypt)_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 887 | 1 Seedling | **Kittari** | Radiant | Level 18 | slim black kitten with a gold earring, lapis eye lines and a tiny rattling sistrum |
-| 888 | 2 Rookie | **Sistrapaw** | Radiant | Max Bond, then level up in Sunreed (or Level 34 at noon after winning 10 battles in a row (its fierce face awakens) -> Ragemane) | elegant cat shaking a gold sistrum, wearing a broad collar of lapis and gold beads |
-| 889 | 3 Veteran | **Gildpurr** | Radiant/Divine | - | graceful temple cat guardian in a gold collar and lapis earrings, sheltering a basket of kittens |
-| 890 | 3 Veteran (branch) | **Ragemane** | Blaze/Brawl | Level 48 | SPLIT PATH: lioness with a blazing red mane and a sun disk on her brow, breathing desert heat |
-| 891 | 4 Elite (branch) | **Sunfury** | Blaze/Divine | - | SPLIT PATH: mighty lioness warrior with a flaring sun-disk crown and red linen sash, a desert wind of fire around her |
+| 968 | 1 Seedling | **Kittari** | Radiant | Level 18 | slim black kitten with a gold earring, lapis eye lines and a tiny rattling sistrum |
+| 969 | 2 Rookie | **Sistrapaw** | Radiant | Max Bond, then level up in Sunreed (or Level 34 at noon after winning 10 battles in a row (its fierce face awakens) -> Ragemane) | elegant cat shaking a gold sistrum, wearing a broad collar of lapis and gold beads |
+| 970 | 3 Veteran | **Gildpurr** | Radiant/Divine | - | graceful temple cat guardian in a gold collar and lapis earrings, sheltering a basket of kittens |
+| 971 | 3 Veteran (branch) | **Ragemane** | Blaze/Brawl | Level 48 | SPLIT PATH: lioness with a blazing red mane and a sun disk on her brow, breathing desert heat |
+| 972 | 4 Elite (branch) | **Sunfury** | Blaze/Divine | - | SPLIT PATH: mighty lioness warrior with a flaring sun-disk crown and red linen sash, a desert wind of fire around her |
 
 ### Inkibis line
 _Nod: Thoth, the ibis-headed scribe of the gods and keeper of writing (ancient Egypt)_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 892 | 1 Seedling | **Inkibis** | Mind | Level 18 | little white ibis chick with a curved reed-pen beak dripping a single drop of ink |
-| 893 | 2 Rookie | **Scribis** | Mind | Use a Reed Pen in the Hall of Scales | ibis scribe holding a palette and papyrus scroll, crescent-moon marks on its black wingtips |
-| 894 | 3 Veteran | **Moonscribe** | Mind/Divine | - | tall ibis sage in lapis and white linen, writing on a glowing scroll beneath a crescent moon |
+| 973 | 1 Seedling | **Inkibis** | Mind | Level 18 | little white ibis chick with a curved reed-pen beak dripping a single drop of ink |
+| 974 | 2 Rookie | **Scribis** | Mind | Use a Reed Pen in the Hall of Scales | ibis scribe holding a palette and papyrus scroll, crescent-moon marks on its black wingtips |
+| 975 | 3 Veteran | **Moonscribe** | Mind/Divine | - | tall ibis sage in lapis and white linen, writing on a glowing scroll beneath a crescent moon |
 
 ### Wedjling line
 _Nod: Horus, the falcon sky god whose eyes were the sun and the moon (ancient Egypt)_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 895 | 1 Seedling | **Wedjling** | Gale | Level 17 | falcon chick with a painted eye marking on one cheek and a tiny red-and-white crown |
-| 896 | 2 Rookie | **Eyehawk** | Gale/Radiant | Use an Eye Amulet at dawn | sleek falcon with lapis-blue wings, a glowing eye marking and a red-and-white double crown |
-| 897 | 3 Veteran | **Wedjafal** | Gale/Divine | - | great sky falcon whose wings span the horizon, one eye shining like the sun and one like the moon |
+| 976 | 1 Seedling | **Wedjling** | Gale | Level 17 | falcon chick with a painted eye marking on one cheek and a tiny red-and-white crown |
+| 977 | 2 Rookie | **Eyehawk** | Gale/Radiant | Use an Eye Amulet at dawn | sleek falcon with lapis-blue wings, a glowing eye marking and a red-and-white double crown |
+| 978 | 3 Veteran | **Wedjafal** | Gale/Divine | - | great sky falcon whose wings span the horizon, one eye shining like the sun and one like the moon |
 
 ### Reedsnap line
 _Nod: Sobek, the crocodile god of the Nile and its life-giving floods (ancient Egypt)_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 898 | 1 Seedling | **Reedsnap** | Tide | Level 20 | baby crocodile with bright green scales and a tiny gold armband, snapping at river reeds |
-| 899 | 2 Rookie | **Riverjaw** | Tide/Stone | Level 44 on the Sunreed riverbank while it rains | strong crocodile with lapis-blue back plates and a gold sun-disk headdress |
-| 900 | 3 Veteran | **Floodlord** | Tide/Divine | - | massive crocodile river guardian in a tall feathered crown, a flooding starry river greening fields behind it |
+| 979 | 1 Seedling | **Reedsnap** | Tide | Level 20 | baby crocodile with bright green scales and a tiny gold armband, snapping at river reeds |
+| 980 | 2 Rookie | **Riverjaw** | Tide/Stone | Level 44 on the Sunreed riverbank while it rains | strong crocodile with lapis-blue back plates and a gold sun-disk headdress |
+| 981 | 3 Veteran | **Floodlord** | Tide/Divine | - | massive crocodile river guardian in a tall feathered crown, a flooding starry river greening fields behind it |
 
 ### Snugpo line
 _Nod: Taweret, the hippo goddess who protects mothers and babies (ancient Egypt)_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 901 | 1 Seedling | **Snugpo** | Tide | Max Bond | chubby baby hippo wearing a little protective amulet and a lion-pelt bib |
-| 902 | 2 Rookie | **Guardpota** | Tide/Divine | - | upright hippo guardian with lioness paws, a crocodile-scale cape and a protection knot held high |
+| 982 | 1 Seedling | **Snugpo** | Tide | Max Bond | chubby baby hippo wearing a little protective amulet and a lion-pelt bib |
+| 983 | 2 Rookie | **Guardpota** | Tide/Divine | Level 44 while it rains | upright hippo guardian with lioness paws, a crocodile-scale cape and a protection knot held high |
+| 984 | 3 Veteran | **Cradlequeen** | Tide/Divine | - | towering hippo matron with lioness paws and a crocodile-scale mantle, a ring of glowing protection knots circling sleeping baby Echoes at her feet |
 
 ### Tuskbloom line
 _Nod: Ganesha, the elephant-headed remover of obstacles and patron of writing (Hindu)_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 903 | 1 Seedling | **Tuskbloom** | Mind | Level 18 | gentle elephant calf with a lotus on its forehead, one tusk shaped like a quill and a mouse friend |
-| 904 | 2 Rookie | **Pathtusk** | Mind/Stone | Offer Honeycomb at the Hall of Many Voices, then level up | young elephant clearing fallen rocks from a path with its trunk, red and gold saddlecloth, mouse riding on top |
-| 905 | 3 Veteran | **Vighnaward** | Mind/Divine | - | wise, serene elephant guardian seated on a lotus, writing a great book with its quill tusk, mouse at its feet |
+| 985 | 1 Seedling | **Tuskbloom** | Mind | Level 18 | gentle elephant calf with a lotus on its forehead, one tusk shaped like a quill and a mouse friend |
+| 986 | 2 Rookie | **Pathtusk** | Mind/Stone | Offer Honeycomb at the Hall of Many Voices, then level up | young elephant clearing fallen rocks from a path with its trunk, red and gold saddlecloth, mouse riding on top |
+| 987 | 3 Veteran | **Vighnaward** | Mind/Divine | - | wise, serene elephant guardian seated on a lotus, writing a great book with its quill tusk, mouse at its feet |
 
 ### Pawanlet line
 _Nod: Hanuman, the devoted monkey hero who leapt the sea and carried a mountain of healing herbs (Hindu)_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 906 | 1 Seedling | **Pawanlet** | Ki | Level 18 | small golden langur monkey with a long curling tail and a little red-and-gold mace |
-| 907 | 2 Rookie | **Skyleaper** | Ki/Gale | Max Bond + Level 40 | golden monkey leaping across the sea, mace over its shoulder, tail streaming like a banner |
-| 908 | 3 Veteran | **Mountbearer** | Ki/Divine | - | mighty golden monkey guardian flying with a mountain of glowing herbs in one hand, calm devoted eyes |
+| 988 | 1 Seedling | **Pawanlet** | Ki | Level 18 | small golden langur monkey with a long curling tail and a little red-and-gold mace |
+| 989 | 2 Rookie | **Skyleaper** | Ki/Gale | Max Bond + Level 40 | golden monkey leaping across the sea, mace over its shoulder, tail streaming like a banner |
+| 990 | 3 Veteran | **Mountbearer** | Ki/Divine | - | mighty golden monkey guardian flying with a mountain of glowing herbs in one hand, calm devoted eyes |
 
 ### Vahakit line
 _Nod: Garuda, king of birds and the mount of Vishnu (Hindu and Buddhist)_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 909 | 1 Seedling | **Vahakit** | Gale | Level 20 | golden eaglet with red-tipped wings and a tiny jeweled crown perched on its head |
-| 910 | 2 Rookie | **Sunpinion** | Gale/Radiant | Level 50 at the Wind Temple | great eagle with gold and crimson plumage, wings that roar like a rising wind |
-| 911 | 3 Veteran | **Skymount** | Gale/Divine | - | immense golden eagle guardian with outspread crimson wings, a jeweled crown, carrying a lotus throne |
+| 991 | 1 Seedling | **Vahakit** | Gale | Level 20 | golden eaglet with red-tipped wings and a tiny jeweled crown perched on its head |
+| 992 | 2 Rookie | **Sunpinion** | Gale/Radiant | Level 50 at the Wind Temple | great eagle with gold and crimson plumage, wings that roar like a rising wind |
+| 993 | 3 Veteran | **Skymount** | Gale/Divine | - | immense golden eagle guardian with outspread crimson wings, a jeweled crown, carrying a lotus throne |
 
 ### Pebblape line (SPLIT)
 _Nod: Sun Wukong, the stone-born Monkey King: rebel of heaven or enlightened pilgrim (Chinese, Journey to the West)_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 912 | 1 Seedling | **Pebblape** | Stone | Level 17 | tiny macaque hatching from a round stone egg, crumbs of rock still on its head |
-| 913 | 2 Rookie | **Staffape** | Ki/Stone | Level 36 while holding a Golden Headband (or Level 36 after eating an Elixir Peach from the Peach Orchard without asking (it makes havoc in heaven) -> Havocape) | monkey spinning a red-and-gold staff that grows and shrinks, riding a small curly cloud |
-| 914 | 3 Veteran | **Cloudsage** | Ki/Divine | - | golden monkey in pilgrim robes on a somersault cloud, golden headband glowing, staff calmly planted |
-| 915 | 3 Veteran (branch) | **Havocape** | Ki/Toon | Level 50 | SPLIT PATH: wild monkey king in a plumed golden helmet, staff smashing clouds, peach pits scattered everywhere |
-| 916 | 4 Elite (branch) | **Uproarcus** | Ki/Brawl | - | SPLIT PATH: giant monkey king leading a heavenly uproar, dozens of its own shapes flickering around a pillar-tall staff |
+| 994 | 1 Seedling | **Pebblape** | Stone | Level 17 | tiny macaque hatching from a round stone egg, crumbs of rock still on its head |
+| 995 | 2 Rookie | **Staffape** | Ki/Stone | Level 36 while holding a Golden Headband (or Level 36 after eating an Elixir Peach from the Peach Orchard without asking (it makes havoc in heaven) -> Havocape) | monkey spinning a red-and-gold staff that grows and shrinks, riding a small curly cloud |
+| 996 | 3 Veteran | **Cloudsage** | Ki/Divine | - | golden monkey in pilgrim robes on a somersault cloud, golden headband glowing, staff calmly planted |
+| 997 | 3 Veteran (branch) | **Havocape** | Ki/Toon | Level 50 | SPLIT PATH: wild monkey king in a plumed golden helmet, staff smashing clouds, peach pits scattered everywhere |
+| 998 | 4 Elite (branch) | **Uproarcus** | Ki/Brawl | - | SPLIT PATH: giant monkey king leading a heavenly uproar, dozens of its own shapes flickering around a pillar-tall staff |
 
 ### Lotalotl line
 _Nod: Nezha, the boy guardian reborn from a lotus who rides wind-fire wheels (Chinese)_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 917 | 1 Seedling | **Lotalotl** | Tide | Level 17 | pink axolotl with lotus-petal gills, a red silk sash and a tiny gold ring on one arm |
-| 918 | 2 Rookie | **Wheelotl** | Blaze/Tide | Level 38 at the Jade Moon Terraces lotus pond | axolotl rolling on two flaming wind-fire wheels, red sash fluttering and gold ring spinning |
-| 919 | 3 Veteran | **Pyrolotus** | Blaze/Divine | - | fierce lotus-bodied axolotl guardian on blazing wheels, a fire-tipped spear and streaming red silk |
+| 999 | 1 Seedling | **Lotalotl** | Tide | Level 17 | pink axolotl with lotus-petal gills, a red silk sash and a tiny gold ring on one arm |
+| 1000 | 2 Rookie | **Wheelotl** | Blaze/Tide | Level 38 at the Jade Moon Terraces lotus pond | axolotl rolling on two flaming wind-fire wheels, red sash fluttering and gold ring spinning |
+| 1001 | 3 Veteran | **Pyrolotus** | Blaze/Divine | - | fierce lotus-bodied axolotl guardian on blazing wheels, a fire-tipped spear and streaming red silk |
 
 ### Gatecarp line
 _Nod: the Dragon Kings of the four seas, and the carp that leaps the Dragon Gate (Chinese)_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 920 | 1 Seedling | **Gatecarp** | Tide | Level 20 | little gold koi with long whisker barbels and a tiny pearl on its forehead |
-| 921 | 2 Rookie | **Leapkoi** | Tide/Gale | Level 32 at a waterfall on the Span of Lanterns | koi leaping up a waterfall, fins stretching into wing-like fans and small horns budding |
-| 922 | 3 Veteran | **Gatefin** | Tide/Gale | Level 44 while it rains | young carp-dragon with a koi body, a short whiskered snout and new horns glittering at the Dragon Gate |
-| 923 | 4 Elite | **Rainwyrm** | Tide/Divine | Use a Dragon Pearl | jade-green dragon with koi scales and long whiskers, holding a pearl and calling down rain |
-| 924 | 5 Ascended | **Seathrone** | Tide/Divine | - | majestic dragon king of the sea coiled around a coral palace, pearl in its claw, a robe of waves |
+| 1002 | 1 Seedling | **Gatecarp** | Tide | Level 20 | little gold koi with long whisker barbels and a tiny pearl on its forehead |
+| 1003 | 2 Rookie | **Leapkoi** | Tide/Gale | Level 32 at a waterfall on the Span of Lanterns | koi leaping up a waterfall, fins stretching into wing-like fans and small horns budding |
+| 1004 | 3 Veteran | **Gatefin** | Tide/Gale | Level 44 while it rains | young carp-dragon with a koi body, a short whiskered snout and new horns glittering at the Dragon Gate |
+| 1005 | 4 Elite | **Rainwyrm** | Tide/Divine | Use a Dragon Pearl | jade-green dragon with koi scales and long whiskers, holding a pearl and calling down rain |
+| 1006 | 5 Ascended | **Seathrone** | Tide/Divine | - | majestic dragon king of the sea coiled around a coral palace, pearl in its claw, a robe of waves |
 
 ### Pebbleshell line
 _Nod: Nuwa, who mended the broken sky with five colored stones and propped it on a great turtle (Chinese)_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 925 | 1 Seedling | **Pebbleshell** | Stone | Level 40 after you give it all five kinds of Offering | small turtle carrying five little colored stones in the gaps of its shell |
-| 926 | 2 Rookie | **Pillartort** | Stone/Divine | - | giant tortoise whose legs are stone pillars holding up a patched rainbow sky, five stones glowing in its shell |
+| 1007 | 1 Seedling | **Pebbleshell** | Stone | Level 40 after you give it all five kinds of Offering | small turtle carrying five little colored stones in the gaps of its shell |
+| 1008 | 2 Rookie | **Pillartort** | Stone/Divine | Level 54 | giant tortoise whose legs are stone pillars holding up a patched rainbow sky, five stones glowing in its shell |
+| 1009 | 3 Veteran | **Skymender** | Stone/Divine | - | colossal tortoise whose pillar legs and mountain shell hold up a whole mended sky, five-colored light streaming through the rainbow seams |
 
 ### Ricekit line
 _Nod: Inari's white fox messengers of rice and harvest (Japanese)_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 927 | 1 Seedling | **Ricekit** | Verdant | Level 18 | white fox kit with a red bib, a rice-stalk tail tip and a little key held in its mouth |
-| 928 | 2 Rookie | **Ricegard** | Verdant/Spirit | Level 40 after making 9 Offerings with it in your party | white fox in a red bib guarding a red shrine gate, rice sheaves and a jewel-key beside it |
-| 929 | 3 Veteran | **Harvestvix** | Verdant/Divine | - | noble white fox messenger with several flowing tails and a glowing wish-jewel, red gates in a row behind |
+| 1010 | 1 Seedling | **Ricekit** | Verdant | Level 18 | white fox kit with a red bib, a rice-stalk tail tip and a little key held in its mouth |
+| 1011 | 2 Rookie | **Ricegard** | Verdant/Spirit | Level 40 after making 9 Offerings with it in your party | white fox in a red bib guarding a red shrine gate, rice sheaves and a jewel-key beside it |
+| 1012 | 3 Veteran | **Harvestvix** | Verdant/Divine | - | noble white fox messenger with several flowing tails and a glowing wish-jewel, red gates in a row behind |
 
 ### Breamlet line
 _Nod: Ebisu, the laughing god of fishermen and good fortune (Japanese)_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 930 | 1 Seedling | **Breamlet** | Tide | Catch 30 Echoes with it in your party | rosy red sea bream fry with a big happy smile and a fin shaped like a tiny fishing rod |
-| 931 | 2 Rookie | **Luckbream** | Tide/Radiant | - | plump, beaming red sea bream in a tall cap, holding a fishing rod and a bundle of lucky coins |
+| 1013 | 1 Seedling | **Breamlet** | Tide | Catch 30 Echoes with it in your party | rosy red sea bream fry with a big happy smile and a fin shaped like a tiny fishing rod |
+| 1014 | 2 Rookie | **Luckbream** | Tide/Radiant | Level 36 | plump, beaming red sea bream in a tall cap, holding a fishing rod and a bundle of lucky coins |
+| 1015 | 3 Veteran | **Bountybream** | Tide/Radiant | Level up while holding a Gold Leaf at Ebb Cove at sunrise (05:00-06:59) | big jolly red sea bream riding a wave of gold coins, cap tipped back, its rod bent with a catch of shining good luck |
+| 1016 | 4 Elite | **Fortunafin** | Tide/Radiant | - | grand laughing sea bream on a treasure-boat of coral, rod held high, lucky coins and rice bales spilling over the bow in the sunrise |
 
 ### Imbolamb line
 _Nod: Brigid, goddess of the hearth fire, healing wells and poetry (Irish)_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 932 | 1 Seedling | **Imbolamb** | Blaze | Level 16 | white lamb with a little ember glowing in its wool and a woven rush charm on its collar |
-| 933 | 2 Rookie | **Wellewe** | Blaze/Tide | Level 36 at dawn in Glenmorrow | young ewe with flame-tipped fleece standing beside a holy well, horns curled like a harp |
-| 934 | 3 Veteran | **Brightfleece** | Blaze/Divine | - | radiant sheep in a mantle of fire and water, a smith's hammer charm, a harp and a well at its hooves |
+| 1017 | 1 Seedling | **Imbolamb** | Blaze | Level 16 | white lamb with a little ember glowing in its wool and a woven rush charm on its collar |
+| 1018 | 2 Rookie | **Wellewe** | Blaze/Tide | Level 36 at dawn in Glenmorrow | young ewe with flame-tipped fleece standing beside a holy well, horns curled like a harp |
+| 1019 | 3 Veteran | **Brightfleece** | Blaze/Divine | - | radiant sheep in a mantle of fire and water, a smith's hammer charm, a harp and a well at its hooves |
 
 ### Fatecaw line
 _Nod: the Morrigan, shapeshifting crow queen of fate (Irish)_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 935 | 1 Seedling | **Fatecaw** | Shadow | Level 18 | little black crow chick with violet eye markings and three tiny feathers in its crest |
-| 936 | 2 Rookie | **Fordcrow** | Shadow/Tide | Level 40 at night at the Standing Stones | crow washing a tiny suit of armor at a river ford, eerie violet eyes glowing |
-| 937 | 3 Veteran | **Trimorrow** | Shadow/Divine | - | great crow queen whose shadow splits into three crows, a black feather cloak, foretelling battles |
+| 1020 | 1 Seedling | **Fatecaw** | Shadow | Level 18 | little black crow chick with violet eye markings and three tiny feathers in its crest |
+| 1021 | 2 Rookie | **Fordcrow** | Shadow/Tide | Level 40 at night at the Standing Stones | crow washing a tiny suit of armor at a river ford, eerie violet eyes glowing |
+| 1022 | 3 Veteran | **Trimorrow** | Shadow/Divine | - | great crow queen whose shadow splits into three crows, a black feather cloak, foretelling battles |
 
 ### Hushcyg line (SPLIT)
 _Nod: the Children of Lir, turned into swans for nine hundred years (Irish)_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 938 | 1 Seedling | **Hushcyg** | Tide | Level 18 | small grey cygnet with a golden harp-shaped crest, singing a soft lullaby |
-| 939 | 2 Rookie | **Songswan** | Tide/Spirit | Level 36 in a blizzard (or Level 36 after hearing the Harper's Dawn Song at the Harper's Cottage (the curse breaks) -> Lirsong) | white swan in a silver collar whose song makes everyone nearby fall gently asleep |
-| 940 | 3 Veteran | **Mistswan** | Frost/Spirit | - | ancient snow-white swan drifting on a frozen sea, silver collar, a mournful beautiful song |
-| 941 | 3 Veteran (branch) | **Lirsong** | Spirit/Divine | - | SPLIT PATH: radiant swan spirit shedding its feathers into light, its wings forming a golden harp |
+| 1023 | 1 Seedling | **Hushcyg** | Tide | Level 18 | small grey cygnet with a golden harp-shaped crest, singing a soft lullaby |
+| 1024 | 2 Rookie | **Songswan** | Tide/Spirit | Level 36 in a blizzard (or Level 36 after hearing the Harper's Dawn Song at the Harper's Cottage (the curse breaks) -> Lirsong) | white swan in a silver collar whose song makes everyone nearby fall gently asleep |
+| 1025 | 3 Veteran | **Mistswan** | Frost/Spirit | - | ancient snow-white swan drifting on a frozen sea, silver collar, a mournful beautiful song |
+| 1026 | 3 Veteran (branch) | **Lirsong** | Spirit/Divine | - | SPLIT PATH: radiant swan spirit shedding its feathers into light, its wings forming a golden harp |
 
 ### Cauldcub line
 _Nod: the Dagda, the good god with the bottomless cauldron, the living harp and the great club (Irish)_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 942 | 1 Seedling | **Cauldcub** | Stone | Level 20 | round brown bear cub sitting in a little iron cauldron, hugging a tiny harp |
-| 943 | 2 Rookie | **Cauldrursa** | Stone/Brawl | Use a Bottomless Ladle | big bear stirring an always-full cauldron, a huge oak club slung across its back |
-| 944 | 3 Veteran | **Goodbruin** | Stone/Divine | - | towering kindly bear chieftain with a bottomless cauldron, a harp that changes the seasons and a great club |
+| 1027 | 1 Seedling | **Cauldcub** | Stone | Level 20 | round brown bear cub sitting in a little iron cauldron, hugging a tiny harp |
+| 1028 | 2 Rookie | **Cauldrursa** | Stone/Brawl | Use a Bottomless Ladle | big bear stirring an always-full cauldron, a huge oak club slung across its back |
+| 1029 | 3 Veteran | **Goodbruin** | Stone/Divine | - | towering kindly bear chieftain with a bottomless cauldron, a harp that changes the seasons and a great club |
 
 ### Obsicub line
 _Nod: Tezcatlipoca, the jaguar lord of night and the smoking mirror (Aztec)_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 945 | 1 Seedling | **Obsicub** | Shadow | Level 18 at night | black jaguar cub with an obsidian mirror spot on one paw, a wisp of smoke curling from it |
-| 946 | 2 Rookie | **Smokejag** | Shadow/Mind | Level 42 at the Sun Pyramid at midnight | sleek jaguar with smoky rosettes and an obsidian mirror reflecting the night sky |
-| 947 | 3 Veteran | **Obsidjag** | Shadow/Divine | - | great night jaguar whose fur is a starry sky, a smoking obsidian mirror set on its chest |
+| 1030 | 1 Seedling | **Obsicub** | Shadow | Level 18 at night | black jaguar cub with an obsidian mirror spot on one paw, a wisp of smoke curling from it |
+| 1031 | 2 Rookie | **Smokejag** | Shadow/Mind | Level 42 at the Sun Pyramid at midnight | sleek jaguar with smoky rosettes and an obsidian mirror reflecting the night sky |
+| 1032 | 3 Veteran | **Obsidjag** | Shadow/Divine | - | great night jaguar whose fur is a starry sky, a smoking obsidian mirror set on its chest |
 
 ### Vesperpup line
 _Nod: Xolotl, the dog god of the evening star who guides the sun through the underworld (Aztec)_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 948 | 1 Seedling | **Vesperpup** | Volt/Spirit | Level 34 at dusk | hairless grey puppy with a tuft of hair on its head and ears that spark like the evening star |
-| 949 | 2 Rookie | **Starguide** | Volt/Divine | - | lean hairless dog with a turquoise collar and lightning ears, carrying the sun's ember through the dark |
+| 1033 | 1 Seedling | **Vesperpup** | Volt/Spirit | Level 34 at dusk | hairless grey puppy with a tuft of hair on its head and ears that spark like the evening star |
+| 1034 | 2 Rookie | **Starguide** | Volt/Divine | Level 50 during a new moon | lean hairless dog with a turquoise collar and lightning ears, carrying the sun's ember through the dark |
+| 1035 | 3 Veteran | **Duskherald** | Volt/Divine | - | tall regal hairless hound crowned by a blazing evening star, turquoise collar crackling as it leads the sun's ember across a starry sky |
 
 ### Gogglet line
 _Nod: Tlaloc, the goggle-eyed rain god with jars of storms (Aztec)_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 950 | 1 Seedling | **Gogglet** | Tide | Level 18 | little blue tree frog with ring-shaped goggle eyes and a tuft of rain cloud on its head |
-| 951 | 2 Rookie | **Stormtoad** | Tide/Volt | Level 38 during a thunderstorm in Featherstep | chunky blue frog with goggle-ring eyes and little jaguar fangs, a jade jar of rain on its back |
-| 952 | 3 Veteran | **Jadedeluge** | Tide/Divine | - | massive turquoise rain frog on a mountaintop, four jade jars pouring rain and lightning around it |
+| 1036 | 1 Seedling | **Gogglet** | Tide | Level 18 | little blue tree frog with ring-shaped goggle eyes and a tuft of rain cloud on its head |
+| 1037 | 2 Rookie | **Stormtoad** | Tide/Volt | Level 38 during a thunderstorm in Featherstep | chunky blue frog with goggle-ring eyes and little jaguar fangs, a jade jar of rain on its back |
+| 1038 | 3 Veteran | **Jadedeluge** | Tide/Divine | - | massive turquoise rain frog on a mountaintop, four jade jars pouring rain and lightning around it |
 
 ### Twindillo line (SPLIT)
 _Nod: the Hero Twins of the ballgame, who outwitted the underworld and rose as the sun and moon (Maya)_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 953 | 1 Seedling | **Twindillo** | Brawl | Level 18 | tiny two-headed armadillo, one head gold-striped and one silver-striped, curled up like a rubber ball |
-| 954 | 2 Rookie | **Courtroll** | Brawl/Ki | Level 38 at the Ballcourt in the daytime (or Level 38 at the Ballcourt at night -> Moonarmadil) | two-headed armadillo bouncing around a ballcourt in padded hip guards, gold and silver bands on its shell |
-| 955 | 3 Veteran | **Sunarmadil** | Radiant/Divine | - | radiant two-headed armadillo with a shell like a golden sun, rising from the ballcourt into the sky |
-| 956 | 3 Veteran (branch) | **Moonarmadil** | Mind/Divine | - | SPLIT PATH: silver two-headed armadillo with a full-moon shell glowing softly over a ballcourt at night |
+| 1039 | 1 Seedling | **Twindillo** | Brawl | Level 18 | tiny two-headed armadillo, one head gold-striped and one silver-striped, curled up like a rubber ball |
+| 1040 | 2 Rookie | **Courtroll** | Brawl/Ki | Level 38 at the Ballcourt in the daytime (or Level 38 at the Ballcourt at night -> Moonarmadil) | two-headed armadillo bouncing around a ballcourt in padded hip guards, gold and silver bands on its shell |
+| 1041 | 3 Veteran | **Sunarmadil** | Radiant/Divine | - | radiant two-headed armadillo with a shell like a golden sun, rising from the ballcourt into the sky |
+| 1042 | 3 Veteran (branch) | **Moonarmadil** | Mind/Divine | - | SPLIT PATH: silver two-headed armadillo with a full-moon shell glowing softly over a ballcourt at night |
 
 ### Cowricalf line
 _Nod: Yemoja, mother of the waters and protector of children (Yoruba)_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 957 | 1 Seedling | **Cowricalf** | Tide | Level 20 | gentle baby manatee with a string of white cowrie shells and blue-and-white wave stripes |
-| 958 | 2 Rookie | **Tidemana** | Tide/Spirit | Max Bond, then level up on the River of Stars | graceful manatee in blue and white wearing a seven-strand cowrie necklace, cradling little fish |
-| 959 | 3 Veteran | **Deepmatron** | Tide/Divine | - | vast serene manatee holding the whole sea, blue-and-white beads, fans of silver water, sea creatures sheltered beneath |
+| 1043 | 1 Seedling | **Cowricalf** | Tide | Level 20 | gentle baby manatee with a string of white cowrie shells and blue-and-white wave stripes |
+| 1044 | 2 Rookie | **Tidemana** | Tide/Spirit | Max Bond, then level up on the River of Stars | graceful manatee in blue and white wearing a seven-strand cowrie necklace, cradling little fish |
+| 1045 | 3 Veteran | **Deepmatron** | Tide/Divine | - | vast serene manatee holding the whole sea, blue-and-white beads, fans of silver water, sea creatures sheltered beneath |
 
 ### Machetail line
 _Nod: Ogun, the orisha of iron who clears the path through the wilderness (Yoruba)_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 960 | 1 Seedling | **Machetail** | Metal | Level 18 | sturdy iron-grey puppy with a leaf-shaped blade tail and green palm fronds on its collar |
-| 961 | 2 Rookie | **Trailhound** | Metal/Verdant | Walk 12,000 steps with it leading | iron-plated hound cutting a path through jungle with its blade tail, green and black bead collar |
-| 962 | 3 Veteran | **Pathforger** | Metal/Divine | - | mighty iron guardian hound clearing roads through forest and mountain, sparks at its paws |
+| 1046 | 1 Seedling | **Machetail** | Metal | Level 18 | sturdy iron-grey puppy with a leaf-shaped blade tail and green palm fronds on its collar |
+| 1047 | 2 Rookie | **Trailhound** | Metal/Verdant | Walk 12,000 steps with it leading | iron-plated hound cutting a path through jungle with its blade tail, green and black bead collar |
+| 1048 | 3 Veteran | **Pathforger** | Metal/Divine | - | mighty iron guardian hound clearing roads through forest and mountain, sparks at its paws |
 
 ### Mellotter line
 _Nod: Oshun, the orisha of sweet rivers, love and honey (Yoruba)_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 963 | 1 Seedling | **Mellotter** | Tide | Offer Honeycomb at the Sunreed Riverbank shrine | little golden river otter with a tiny brass bangle, nibbling a piece of honeycomb |
-| 964 | 2 Rookie | **Brassotter** | Tide/Radiant | Max Bond | elegant golden otter with jingling brass bangles and a hand mirror, river flowers in its fur |
-| 965 | 3 Veteran | **Goldstream** | Tide/Divine | - | radiant golden otter guardian of the sweet river, a brass fan and mirror, honey glowing in a gourd |
+| 1049 | 1 Seedling | **Mellotter** | Tide | Offer Honeycomb at the Sunreed Riverbank shrine | little golden river otter with a tiny brass bangle, nibbling a piece of honeycomb |
+| 1050 | 2 Rookie | **Brassotter** | Tide/Radiant | Max Bond | elegant golden otter with jingling brass bangles and a hand mirror, river flowers in its fur |
+| 1051 | 3 Veteran | **Goldstream** | Tide/Divine | - | radiant golden otter guardian of the sweet river, a brass fan and mirror, honey glowing in a gourd |
 
 ### Hookpip line
 _Nod: Maui, the demigod who fished up islands, slowed the sun and once became a pigeon (Polynesian)_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 966 | 1 Seedling | **Hookpip** | Gale | Level 18 | little green-and-white wood pigeon chick holding a tiny bone fishhook in its beak |
-| 967 | 2 Rookie | **Sunsnarer** | Gale/Brawl | Level 44 at dawn | plump pigeon with a fishhook-shaped crest and a flax rope lasso, chasing the sun |
-| 968 | 3 Veteran | **Islandhook** | Gale/Divine | - | great pigeon hauling an island from the sea on a giant fishhook, flax ropes and a slowed sun behind |
+| 1052 | 1 Seedling | **Hookpip** | Gale | Level 18 | little green-and-white wood pigeon chick holding a tiny bone fishhook in its beak |
+| 1053 | 2 Rookie | **Sunsnarer** | Gale/Brawl | Level 44 at dawn | plump pigeon with a fishhook-shaped crest and a flax rope lasso, chasing the sun |
+| 1054 | 3 Veteran | **Islandhook** | Gale/Divine | - | great pigeon hauling an island from the sea on a giant fishhook, flax ropes and a slowed sun behind |
 
 ### Nenember line
 _Nod: Pele, goddess of volcanoes and fire (Hawaiian)_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 969 | 1 Seedling | **Nenember** | Blaze | Level 18 | fluffy black-and-gold gosling of cooled lava with glowing cracks and fine golden glass-hair threads |
-| 970 | 2 Rookie | **Magmagoose** | Blaze/Stone | Use a Lava Pearl | goose with lava-rock feathers and red glowing seams, steam rising from its wings |
-| 971 | 3 Veteran | **Calderose** | Blaze/Divine | - | majestic volcanic goose with wings of flowing lava, long golden glass-hair plumes, a glowing crater behind |
+| 1055 | 1 Seedling | **Nenember** | Blaze | Level 18 | fluffy black-and-gold gosling of cooled lava with glowing cracks and fine golden glass-hair threads |
+| 1056 | 2 Rookie | **Magmagoose** | Blaze/Stone | Use a Lava Pearl | goose with lava-rock feathers and red glowing seams, steam rising from its wings |
+| 1057 | 3 Veteran | **Calderose** | Blaze/Divine | - | majestic volcanic goose with wings of flowing lava, long golden glass-hair plumes, a glowing crater behind |
 
 ### Starcub line (SPLIT)
 _Nod: Inanna (Ishtar), queen of heaven who descended through seven gates to the underworld and returned (Mesopotamian)_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 972 | 1 Seedling | **Starcub** | Radiant | Level 18 | golden lion cub with an eight-pointed star on its forehead and a mane of lapis beads |
-| 973 | 2 Rookie | **Lapislion** | Radiant/Divine | Level 42 in the daytime (or Level 42 after descending into the Starwell (it leaves its seven jewels at seven gates) -> Underlion) | lioness wearing seven lapis jewels and a tall crown, an eight-pointed star shining above |
-| 974 | 3 Veteran | **Queenstar** | Radiant/Divine | - | majestic star lioness queen of heaven in a lapis crown, rosettes in her mane, the evening star blazing |
-| 975 | 3 Veteran (branch) | **Underlion** | Shadow/Spirit | Level 52 | SPLIT PATH: bare lioness with glowing star scars, the shadows of seven gates behind her, underworld eyes |
-| 976 | 4 Elite (branch) | **Netherqueen** | Shadow/Divine | - | SPLIT PATH: lioness returned from the underworld in a crown of night, half starlight and half shadow, seven gates open |
+| 1058 | 1 Seedling | **Starcub** | Radiant | Level 18 | golden lion cub with an eight-pointed star on its forehead and a mane of lapis beads |
+| 1059 | 2 Rookie | **Lapislion** | Radiant/Divine | Level 42 in the daytime (or Level 42 after descending into the Starwell (it leaves its seven jewels at seven gates) -> Underlion) | lioness wearing seven lapis jewels and a tall crown, an eight-pointed star shining above |
+| 1060 | 3 Veteran | **Queenstar** | Radiant/Divine | - | majestic star lioness queen of heaven in a lapis crown, rosettes in her mane, the evening star blazing |
+| 1061 | 3 Veteran (branch) | **Underlion** | Shadow/Spirit | Level 52 | SPLIT PATH: bare lioness with glowing star scars, the shadows of seven gates behind her, underworld eyes |
+| 1062 | 4 Elite (branch) | **Netherqueen** | Shadow/Divine | - | SPLIT PATH: lioness returned from the underworld in a crown of night, half starlight and half shadow, seven gates open |
 
 ### Primordrake line
 _Nod: Tiamat, the primordial dragon of the salt sea (Babylonian)_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 977 | 1 Seedling | **Primordrake** | Tide/Dread | - | huge sea dragon of the first ocean, swirling horns and scales of churning salt-blue and sweet-water green |
+| 1063 | 1 Seedling | **Primordrake** | Tide/Dread | Level up in the Saltdeep during a thunderstorm | huge sea dragon of the first ocean, swirling horns and scales of churning salt-blue and sweet-water green |
+| 1064 | 2 Rookie | **Brinemother** | Tide/Dread | Max Bond, then level up | vast sea dragon coiled through a storm-dark ocean, horns crowned in lightning and salt and sweet waters braiding along her scales |
+| 1065 | 3 Veteran | **Firstdeep** | Tide/Divine | - | immense primordial sea dragon whose body is the whole churning first ocean, starlight in her horns and new islands rising where she breathes |
 
 ### Cuneibull line
 _Nod: the Lamassu, winged bull guardians of palace gates (Assyrian)_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 978 | 1 Seedling | **Cuneibull** | Stone/Divine | - | winged bull guardian carved in white stone, a curled lapis beard, horned cap and five sturdy legs |
+| 1066 | 1 Seedling | **Cuneibull** | Stone/Divine | Win 30 battles on the Sky Bridge with it in your party | winged bull guardian carved in white stone, a curled lapis beard, horned cap and five sturdy legs |
+| 1067 | 2 Rookie | **Palacegard** | Stone/Divine | Level 58 at the Lapis Ziggurat | towering winged bull guardian of white and lapis stone, great feathered wings spread wide and a crown of horns above its carved beard |
+| 1068 | 3 Veteran | **Gatecolossus** | Stone/Divine | - | colossal winged bull guardian as tall as a palace gate, lapis beard in perfect curls and wings carved with starry cuneiform-like lines |
 
 ### Cluckhut line
 _Nod: Baba Yaga's walking hut on chicken legs (Slavic folklore)_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 979 | 1 Seedling | **Cluckhut** | Toon/Fright | Level 20 | tiny log hut on scrawny chicken legs, a smoking chimney and a doorstep shaped like a mortar |
-| 980 | 2 Rookie | **Mortarhen** | Fright/Verdant | Level 42 at midnight at the Standing Stones | hut on big hen legs spinning in place, a mortar and pestle flying around it, birch moss on its roof |
-| 981 | 3 Veteran | **Witchroost** | Fright/Shadow | - | towering walking hut-bird on huge chicken legs, glowing lanterns on its fence, mortar and broom orbiting it |
+| 1069 | 1 Seedling | **Cluckhut** | Toon/Fright | Level 20 | tiny log hut on scrawny chicken legs, a smoking chimney and a doorstep shaped like a mortar |
+| 1070 | 2 Rookie | **Mortarhen** | Fright/Verdant | Level 42 at midnight at the Standing Stones | hut on big hen legs spinning in place, a mortar and pestle flying around it, birch moss on its roof |
+| 1071 | 3 Veteran | **Witchroost** | Fright/Shadow | - | towering walking hut-bird on huge chicken legs, glowing lanterns on its fence, mortar and broom orbiting it |
 
 ### Glowpheas line
 _Nod: the Firebird, whose glowing feather begins every quest (Slavic folklore)_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 982 | 1 Seedling | **Glowpheas** | Blaze | Level 18 | golden pheasant chick whose feathers glow like embers even in daylight |
-| 983 | 2 Rookie | **Plumeblaze** | Blaze/Radiant | Offer a Bright Feather at night | pheasant with a long fiery tail of gold and red eye-feathers, each one lit like a lantern |
-| 984 | 3 Veteran | **Zharplume** | Blaze/Divine | - | majestic firebird with a cascading tail of glowing gold-red plumes, a golden apple in its beak |
+| 1072 | 1 Seedling | **Glowpheas** | Blaze | Level 18 | golden pheasant chick whose feathers glow like embers even in daylight |
+| 1073 | 2 Rookie | **Plumeblaze** | Blaze/Radiant | Offer a Bright Feather at night | pheasant with a long fiery tail of gold and red eye-feathers, each one lit like a lantern |
+| 1074 | 3 Veteran | **Zharplume** | Blaze/Divine | - | majestic firebird with a cascading tail of glowing gold-red plumes, a golden apple in its beak |
 
 ### Woolsprout line
 _Nod: Pachamama, Mother Earth of the Andes (Inca and Andean)_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 985 | 1 Seedling | **Woolsprout** | Verdant | Level 18 | fluffy baby alpaca with potato-flower tufts and a little woven rainbow blanket |
-| 986 | 2 Rookie | **Terrapaca** | Verdant/Stone | Offer Gold Leaf at the Keystone Arch shrine, then level up | alpaca whose wool grows tiny terraced fields of corn, braided tassels in its ears |
-| 987 | 3 Veteran | **Earthfleece** | Verdant/Divine | - | giant gentle alpaca whose back is a terraced mountain of crops and flowers, condors circling above |
+| 1075 | 1 Seedling | **Woolsprout** | Verdant | Level 18 | fluffy baby alpaca with potato-flower tufts and a little woven rainbow blanket |
+| 1076 | 2 Rookie | **Terrapaca** | Verdant/Stone | Offer Gold Leaf at the Keystone Arch shrine, then level up | alpaca whose wool grows tiny terraced fields of corn, braided tassels in its ears |
+| 1077 | 3 Veteran | **Earthfleece** | Verdant/Divine | - | giant gentle alpaca whose back is a terraced mountain of crops and flowers, condors circling above |
 
 ### Webtale line
 _Nod: Anansi, the spider who won all the world's stories from the sky god (Akan, West Africa)_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 988 | 1 Seedling | **Webtale** | Mind | Level 17 | small brown spider with a striped hat and a tiny bundle of story scrolls on its back |
-| 989 | 2 Rookie | **Riddlespin** | Mind/Toon | Level 40 after hearing every tale on the Storyteller's Steps | clever spider weaving webs shaped like words, a calabash of stories slung on its back |
-| 990 | 3 Veteran | **Skeinsage** | Mind/Divine | - | grand spider sage in bright woven silk, a web holding every story in the sky, its calabash glowing gold |
+| 1078 | 1 Seedling | **Webtale** | Mind | Level 17 | small brown spider with a striped hat and a tiny bundle of story scrolls on its back |
+| 1079 | 2 Rookie | **Riddlespin** | Mind/Toon | Level 40 after hearing every tale on the Storyteller's Steps | clever spider weaving webs shaped like words, a calabash of stories slung on its back |
+| 1080 | 3 Veteran | **Skeinsage** | Mind/Divine | - | grand spider sage in bright woven silk, a web holding every story in the sky, its calabash glowing gold |
 
 ### Sovereigns
 
@@ -2343,477 +2433,504 @@ _Nod: the giant arcade ape who hurls rolling barrels down slanted girders at a j
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 991 | 1 Seedling | **Barrelump** | Brawl | Level 20 | chubby brown baby wombat hugging a tiny wooden keg, standing on a red pixel girder with a little rivet hat |
-| 992 | 2 Rookie | **Girderwomb** | Brawl/Pixel | Win 10 battles in Blockton holding 25 Barrel Staves | stocky wombat stomping on tilted red steel girders, a keg on each shoulder and pixel sparks at its feet |
-| 993 | 3 Veteran | **Kegtyrant** | Brawl/Stone | - | huge chest-pounding wombat atop a towering girder stack, flinging flaming barrels with 8-bit smoke trails |
+| 1081 | 1 Seedling | **Barrelump** | Brawl | Level 20 | chubby brown baby wombat hugging a tiny wooden keg, standing on a red pixel girder with a little rivet hat |
+| 1082 | 2 Rookie | **Girderwomb** | Brawl/Pixel | Win 10 battles in Blockton holding 25 Barrel Staves | stocky wombat stomping on tilted red steel girders, a keg on each shoulder and pixel sparks at its feet |
+| 1083 | 3 Veteran | **Kegtyrant** | Brawl/Stone | - | huge chest-pounding wombat atop a towering girder stack, flinging flaming barrels with 8-bit smoke trails |
 
 ### Invadink line
 _Nod: the rows of blocky aliens that march sideways and step down toward the player's cannon_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 994 | 1 Seedling | **Invadink** | Pixel | Level 16 | tiny green pixel squid with four blocky tentacles, hopping side to side in two-frame animation on a black screen |
-| 995 | 2 Rookie | **Marchquid** | Pixel/Volt | Level 32 at night | neon-teal pixel squid leading a row of smaller copies, zigzag laser bolts dropping from its tentacles |
-| 996 | 3 Veteran | **Swarmsquid** | Pixel/Volt | Score 30,000 in a Coin-Op City cabinet | magenta pixel squid stepping down a starry CRT screen with a whole formation of squids glowing behind it |
-| 997 | 4 Elite | **Mothersquid** | Pixel/Shadow | Clear 10 waves in a row with no misses (New Game+ only) | giant saucer-shaped pixel squid mothership flashing a mystery score, raining blocky laser zigzags |
-| 998 | 5 Ascended | **Armadasquid** | Pixel/Shadow | - | colossal neon pixel squid emperor filling the whole CRT screen, endless squid fleets marching from its crown |
+| 1084 | 1 Seedling | **Invadink** | Pixel | Level 16 | tiny green pixel squid with four blocky tentacles, hopping side to side in two-frame animation on a black screen |
+| 1085 | 2 Rookie | **Marchquid** | Pixel/Volt | Level 32 at night | neon-teal pixel squid leading a row of smaller copies, zigzag laser bolts dropping from its tentacles |
+| 1086 | 3 Veteran | **Swarmsquid** | Pixel/Volt | Score 30,000 in a Coin-Op City cabinet | magenta pixel squid stepping down a starry CRT screen with a whole formation of squids glowing behind it |
+| 1087 | 4 Elite | **Mothersquid** | Pixel/Shadow | Clear 10 waves in a row with no misses (New Game+ only) | giant saucer-shaped pixel squid mothership flashing a mystery score, raining blocky laser zigzags |
+| 1088 | 5 Ascended | **Armadasquid** | Pixel/Shadow | - | colossal neon pixel squid emperor filling the whole CRT screen, endless squid fleets marching from its crown |
 
 ### Hopduck line
 _Nod: the little hopper that must cross a busy highway and a river of drifting logs to reach home_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 999 | 1 Seedling | **Hopduck** | Tide | Walk 2,000 steps on Level 1-1 Plains | fluffy yellow pixel duckling hopping across a striped road between tiny blocky cars, one webbed foot raised |
-| 1000 | 2 Rookie | **Logleaper** | Tide/Gale | Level 34 | lanky orange duck leaping from floating log to floating log, a lily pad hat and pixel water ripples |
-| 1001 | 3 Veteran | **Crossdrake** | Tide/Pixel | - | proud teal drake standing in a safe home slot above a neon highway and river, five little ducklings behind it |
+| 1089 | 1 Seedling | **Hopduck** | Tide | Walk 2,000 steps on Level 1-1 Plains | fluffy yellow pixel duckling hopping across a striped road between tiny blocky cars, one webbed foot raised |
+| 1090 | 2 Rookie | **Logleaper** | Tide/Gale | Level 34 | lanky orange duck leaping from floating log to floating log, a lily pad hat and pixel water ripples |
+| 1091 | 3 Veteran | **Crossdrake** | Tide/Pixel | - | proud teal drake standing in a safe home slot above a neon highway and river, five little ducklings behind it |
 
 ### Beamzing line
 _Nod: the swooping insect-alien boss of the space shooter that steals the player's fighter with a tractor beam_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 1002 | 1 Seedling | **Beamzing** | Gale | Level 22 | small pixel dragonfly in red and blue with glowing compound eyes, diving in a swooping arc |
-| 1003 | 2 Rookie | **Swoopfly** | Gale/Pixel | Level 40 holding a Dual Fighter chip | bigger dragonfly flying in loop formations with wings of flickering neon segments |
-| 1004 | 3 Veteran | **Captivore** | Gale/Mind | - | regal violet dragonfly boss shining a blue tractor-beam cone from its jaws, a captured tiny ship in the beam |
+| 1092 | 1 Seedling | **Beamzing** | Gale | Level 22 | small pixel dragonfly in red and blue with glowing compound eyes, diving in a swooping arc |
+| 1093 | 2 Rookie | **Swoopfly** | Gale/Pixel | Level 40 holding a Dual Fighter chip | bigger dragonfly flying in loop formations with wings of flickering neon segments |
+| 1094 | 3 Veteran | **Captivore** | Gale/Mind | - | regal violet dragonfly boss shining a blue tractor-beam cone from its jaws, a captured tiny ship in the beam |
 
 ### Snoutle line
 _Nod: the big-snouted hopper who changes the colors of a cube pyramid and swears in symbols when caught_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 1005 | 1 Seedling | **Snoutle** | Pixel | Score 10,000 in Stack Attack | round teal elephant shrew with a huge tube snout hopping on an isometric cube, a tiny @!#? speech bubble |
-| 1006 | 2 Rookie | **Cubesnoot** | Pixel/Mind | - | springy teal elephant shrew on top of a color-flipped cube pyramid, glowing cubes and a floating disc beside it |
+| 1095 | 1 Seedling | **Snoutle** | Pixel | Score 10,000 in Stack Attack | round teal elephant shrew with a huge tube snout hopping on an isometric cube, a tiny @!#? speech bubble |
+| 1096 | 2 Rookie | **Cubesnoot** | Pixel/Mind | Level 36 | springy teal elephant shrew on top of a color-flipped cube pyramid, glowing cubes and a floating disc beside it |
+| 1097 | 3 Veteran | **Pyramisnoot** | Pixel/Mind | Level up in the Bonus Basement holding a Spin Disc | tall teal elephant shrew crowned with a tiny cube pyramid, every cube flashing a new color as its trumpet snout honks |
+| 1098 | 4 Elite | **Discsnorkel** | Pixel/Gale | - | grand teal elephant shrew riding a spinning rainbow disc high over a vast glowing cube pyramid, a giant @!#? bubble trailing |
 
 ### Vectink line
 _Nod: the triangle ship of the vector-graphics shooter that splits drifting rocks into smaller and smaller pieces_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 1007 | 1 Seedling | **Vectink** | Pixel | Level 24 | tiny wireframe cuttlefish drawn in glowing white vector lines, thrusting a little flame from its mantle |
-| 1008 | 2 Rookie | **Wedgecuttle** | Pixel/Stone | Use a Warp Button | wedge-shaped wireframe cuttlefish firing dotted beams that crack outlined boulders into halves |
-| 1009 | 3 Veteran | **Hyperspacid** | Pixel/Mind | - | huge vector cuttlefish of white and cyan lines blinking in and out of hyperspace among shattered rock outlines |
+| 1099 | 1 Seedling | **Vectink** | Pixel | Level 24 | tiny wireframe cuttlefish drawn in glowing white vector lines, thrusting a little flame from its mantle |
+| 1100 | 2 Rookie | **Wedgecuttle** | Pixel/Stone | Use a Warp Button | wedge-shaped wireframe cuttlefish firing dotted beams that crack outlined boulders into halves |
+| 1101 | 3 Veteran | **Hyperspacid** | Pixel/Mind | - | huge vector cuttlefish of white and cyan lines blinking in and out of hyperspace among shattered rock outlines |
 
 ### Paddlay line
 _Nod: the very first two-paddle tennis blip game_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 1010 | 1 Seedling | **Paddlay** | Pixel | - | flat white rectangular manta ray beating a square pixel ball back and forth across a dashed center line |
+| 1102 | 1 Seedling | **Paddlay** | Pixel | Level 14 | flat white rectangular manta ray beating a square pixel ball back and forth across a dashed center line |
+| 1103 | 2 Rookie | **Rallyray** | Pixel | Level up while it knows a Gale-type move | wider white pixel manta ray with paddle-flat fins, returning two square balls at once with a bright blip |
+| 1104 | 3 Veteran | **Spinray** | Pixel/Gale | Level 34 | white pixel manta ray twisting mid-swing so the square ball curves, dotted spin trails curling off its fin tips |
+| 1105 | 4 Elite | **Volleyray** | Pixel/Volt | Win 5 battles in a row in the Bonus Basement | big glowing manta ray hovering at the net line, fins crackling as it smashes pixel balls into a scoreboard |
+| 1106 | 5 Ascended | **Courtmanta** | Pixel/Volt | - | colossal white manta ray filling a whole pixel court, two giant paddle fins framing a blazing 21-0 scoreboard overhead |
 
 ### Copikid line
 _Nod: the little robot hero with an arm cannon who copies the weapon of every robot boss he beats_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 1011 | 1 Seedling | **Copikid** | Metal | Level 18 | small orange robot chameleon with one arm ending in a round buster cannon and color-shifting armor panels |
-| 1012 | 2 Rookie | **Blastercham** | Metal/Pixel | Level up after earning 4 Respawn Reach Chapter Seals | robot chameleon striking a pose, armor flickering through boss color palettes, pellets puffing from its cannon |
-| 1013 | 3 Veteran | **Weaponeon** | Metal/Volt | Use a Copy Chip (Lv 50+) | armored chameleon with a charging cannon glowing white, eight boss emblems spinning around its curled tail |
-| 1014 | 4 Elite | **Arsenacham** | Metal/Radiant | Defeat every Respawn Reach Chapter Master again in New Game+ | grand robot chameleon in gold-trimmed armor with a giant charge cannon and a ring of copied weapons behind it |
-| 1015 | 5 Ascended | **Omnicham** | Metal/Radiant | - | towering final robot chameleon in white-gold armor, every boss weapon fused into one huge prism cannon |
+| 1107 | 1 Seedling | **Copikid** | Metal | Level 18 | small orange robot chameleon with one arm ending in a round buster cannon and color-shifting armor panels |
+| 1108 | 2 Rookie | **Blastercham** | Metal/Pixel | Level up after earning 4 Respawn Reach Chapter Seals | robot chameleon striking a pose, armor flickering through boss color palettes, pellets puffing from its cannon |
+| 1109 | 3 Veteran | **Weaponeon** | Metal/Volt | Use a Copy Chip (Lv 50+) | armored chameleon with a charging cannon glowing white, eight boss emblems spinning around its curled tail |
+| 1110 | 4 Elite | **Arsenacham** | Metal/Radiant | Defeat every Respawn Reach Chapter Master again in New Game+ | grand robot chameleon in gold-trimmed armor with a giant charge cannon and a ring of copied weapons behind it |
+| 1111 | 5 Ascended | **Omnicham** | Metal/Radiant | - | towering final robot chameleon in white-gold armor, every boss weapon fused into one huge prism cannon |
 
 ### Puffgulp line
 _Nod: the round puffball who inhales enemies to copy their powers and floats by puffing up_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 1016 | 1 Seedling | **Puffgulp** | Gale | Level 18 | round sky-blue pufferfish with stubby fins and huge sparkling eyes, cheeks puffed full of air |
-| 1017 | 2 Rookie | **Swallowpuff** | Gale/Toon | Use a Puff Star (Lv 36+) | sky-blue pufferfish inhaling a swirling vortex of stars, wearing a tiny copied fire crown |
-| 1018 | 3 Veteran | **Copypuffer** | Gale/Pixel | - | big floating pufferfish riding a warp star, wearing a rotating set of copied hats from sword to spark |
+| 1112 | 1 Seedling | **Puffgulp** | Gale | Level 18 | round sky-blue pufferfish with stubby fins and huge sparkling eyes, cheeks puffed full of air |
+| 1113 | 2 Rookie | **Swallowpuff** | Gale/Toon | Use a Puff Star (Lv 36+) | sky-blue pufferfish inhaling a swirling vortex of stars, wearing a tiny copied fire crown |
+| 1114 | 3 Veteran | **Copypuffer** | Gale/Pixel | - | big floating pufferfish riding a warp star, wearing a rotating set of copied hats from sword to spark |
 
 ### Cratequoll line
 _Nod: the goofy spinning marsupial who smashes crates and is guarded by a floating magic mask_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 1019 | 1 Seedling | **Cratequoll** | Brawl | Break 100 crates in Blockton | hyper spotted quoll in a tiny crash helmet, half-buried in broken wooden crates |
-| 1020 | 2 Rookie | **Twistquoll** | Brawl/Gale | Level 38 holding 3 Guardian Feathers | spotted quoll spinning like a tornado through crates, a feathered stone mask floating beside it |
-| 1021 | 3 Veteran | **Vortexquoll** | Brawl/Gale | - | muscular quoll in a whirlwind spin smashing crate towers, a glowing masked guardian shielding it |
+| 1115 | 1 Seedling | **Cratequoll** | Brawl | Break 100 crates in Blockton | hyper spotted quoll in a tiny crash helmet, half-buried in broken wooden crates |
+| 1116 | 2 Rookie | **Twistquoll** | Brawl/Gale | Level 38 holding 3 Guardian Feathers | spotted quoll spinning like a tornado through crates, a feathered stone mask floating beside it |
+| 1117 | 3 Veteran | **Vortexquoll** | Brawl/Gale | - | muscular quoll in a whirlwind spin smashing crate towers, a glowing masked guardian shielding it |
 
 ### Summitpika line (SPLIT)
 _Nod: the anxious mountain climber whose dark reflection first fights her, then becomes her partner_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 1022 | 1 Seedling | **Summitpika** | Gale | Level 18 | tiny pika with a long teal scarf and a backpack, clinging to a pixel cliff ledge, snowflakes drifting |
-| 1023 | 2 Rookie | **Dashpika** | Gale/Pixel | Level 36 with max Bond (or Level 36 at night holding a Mirror Shard -> Mirrorpika) | pika mid air-dash with its scarf flashing from teal to pink, a strawberry pinned on its pack |
-| 1024 | 3 Veteran | **Peakpika** | Gale/Radiant | - | brave pika on a summit flag beside a smiling violet twin, both scarves glowing in the sunrise |
-| 1025 | 3 Veteran (branch) | **Mirrorpika** | Gale/Shadow | - | SPLIT PATH: violet shadow pika with red eyes and a scarf like smoke, dashing through a cracked mirror |
+| 1118 | 1 Seedling | **Summitpika** | Gale | Level 18 | tiny pika with a long teal scarf and a backpack, clinging to a pixel cliff ledge, snowflakes drifting |
+| 1119 | 2 Rookie | **Dashpika** | Gale/Pixel | Level 36 with max Bond (or Level 36 at night holding a Mirror Shard -> Mirrorpika) | pika mid air-dash with its scarf flashing from teal to pink, a strawberry pinned on its pack |
+| 1120 | 3 Veteran | **Peakpika** | Gale/Radiant | - | brave pika on a summit flag beside a smiling violet twin, both scarves glowing in the sunrise |
+| 1121 | 3 Veteran (branch) | **Mirrorpika** | Gale/Shadow | - | SPLIT PATH: violet shadow pika with red eyes and a scarf like smoke, dashing through a cracked mirror |
 
 ### Thimblet line (SPLIT)
 _Nod: the 1930s rubber-hose cartoon brother who lost a bet with the devil and must collect soul contracts_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 1026 | 1 Seedling | **Thimblet** | Toon | Level 20 | rubber-hose 1930s chipmunk with a thimble on its head, pie-cut eyes and finger-gun pose, grainy film look |
-| 1027 | 2 Rookie | **Fingershot** | Toon/Pixel | Win 5 Coin-Op City battles in a row and refuse the Devil's Contract (or Use a Devil's Contract -> Hellhench) | chipmunk running and gunning with glowing finger shots, thimble hat tipped, sepia film grain |
-| 1028 | 3 Veteran | **Bosschip** | Toon/Radiant | - | triumphant chipmunk tearing up a stack of contracts, golden thimble crown, jazz notes swirling |
-| 1029 | 3 Veteran (branch) | **Hellhench** | Toon/Shadow | - | SPLIT PATH: chipmunk henchman with little horns and a red thimble, grinning crookedly while holding a casino contract |
+| 1122 | 1 Seedling | **Thimblet** | Toon | Level 20 | rubber-hose 1930s chipmunk with a thimble on its head, pie-cut eyes and finger-gun pose, grainy film look |
+| 1123 | 2 Rookie | **Fingershot** | Toon/Pixel | Win 5 Coin-Op City battles in a row and refuse the Devil's Contract (or Use a Devil's Contract -> Hellhench) | chipmunk running and gunning with glowing finger shots, thimble hat tipped, sepia film grain |
+| 1124 | 3 Veteran | **Bosschip** | Toon/Radiant | - | triumphant chipmunk tearing up a stack of contracts, golden thimble crown, jazz notes swirling |
+| 1125 | 3 Veteran (branch) | **Hellhench** | Toon/Shadow | - | SPLIT PATH: chipmunk henchman with little horns and a red thimble, grinning crookedly while holding a casino contract |
 
 ### Paleskate line (SPLIT)
 _Nod: the tiny masked bug knight of a ruined underground kingdom, a hollow vessel who can seal the plague or become the void_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 1030 | 1 Seedling | **Paleskate** | Spirit | Level 18 | tiny water strider with a smooth porcelain face mask with one crescent crest and a short grey cloak |
-| 1031 | 2 Rookie | **Nailstrider** | Spirit/Metal | Level 34 in the Lag Temple | water strider knight skating on dark water holding a thin needle-blade, crescent mask gleaming |
-| 1032 | 3 Veteran | **Vesselskate** | Spirit/Metal | Level 48 holding a Pale Charm (or Level 48 in the Glitch Fields at midnight -> Voidskater) | cloaked strider knight with a cracked mask and a glowing white soul orb, ruins and lanterns behind it |
-| 1033 | 4 Elite | **Sealstrider** | Spirit/Radiant | - | noble strider knight wrapped in pale light, sealing a writhing orange haze with its needle-blade raised |
-| 1034 | 4 Elite (branch) | **Voidskater** | Shadow/Dread | - | SPLIT PATH: colossal shadow strider made of living black void with many tendril legs, only its crescent mask glowing |
+| 1126 | 1 Seedling | **Paleskate** | Spirit | Level 18 | tiny water strider with a smooth porcelain face mask with one crescent crest and a short grey cloak |
+| 1127 | 2 Rookie | **Nailstrider** | Spirit/Metal | Level 34 in the Lag Temple | water strider knight skating on dark water holding a thin needle-blade, crescent mask gleaming |
+| 1128 | 3 Veteran | **Vesselskate** | Spirit/Metal | Level 48 holding a Pale Charm (or Level 48 in the Glitch Fields at midnight -> Voidskater) | cloaked strider knight with a cracked mask and a glowing white soul orb, ruins and lanterns behind it |
+| 1129 | 4 Elite | **Sealstrider** | Spirit/Radiant | - | noble strider knight wrapped in pale light, sealing a writhing orange haze with its needle-blade raised |
+| 1130 | 4 Elite (branch) | **Voidskater** | Shadow/Dread | - | SPLIT PATH: colossal shadow strider made of living black void with many tendril legs, only its crescent mask glowing |
 
 ### Shellshot line (SPLIT)
 _Nod: the armored bounty hunter who curls into a ball, and the glowing dark clone made of a corrupting substance that copies her_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 1035 | 1 Seedling | **Shellshot** | Metal | Level 18 | little hermit crab in a magenta biomechanical shell with a stubby claw cannon and a green glass visor |
-| 1036 | 2 Rookie | **Morphermit** | Metal/Pixel | Level 36 (or Level 36 holding a Void Shard in the Glitch Fields -> Phazermit) | hermit crab curled into a glowing rolling shell ball, missile hatches open on its armored shell |
-| 1037 | 3 Veteran | **Plasmermit** | Metal/Volt | Use a Heat Coil (Lv 52+) | armored hermit crab blasting a charged plasma beam from its claw, shell plated with silver and magenta |
-| 1038 | 4 Elite | **Huntermit** | Metal/Radiant | - | legendary hermit crab hunter in gleaming gold-magenta shell armor, visor shining, starship lights behind it |
-| 1039 | 3 Veteran (branch) | **Phazermit** | Metal/Shadow | Use a Heat Coil (Lv 52+) | SPLIT PATH: black-shelled clone hermit crab streaked with glowing violet veins, its visor a cold violet slit |
-| 1040 | 4 Elite (branch) | **Voidermit** | Shadow/Pixel | - | SPLIT PATH: towering violet-black clone crab dripping glowing corruption, its claw cannon crackling with void beams |
+| 1131 | 1 Seedling | **Shellshot** | Metal | Level 18 | little hermit crab in a magenta biomechanical shell with a stubby claw cannon and a green glass visor |
+| 1132 | 2 Rookie | **Morphermit** | Metal/Pixel | Level 36 (or Level 36 holding a Void Shard in the Glitch Fields -> Phazermit) | hermit crab curled into a glowing rolling shell ball, missile hatches open on its armored shell |
+| 1133 | 3 Veteran | **Plasmermit** | Metal/Volt | Use a Heat Coil (Lv 52+) | armored hermit crab blasting a charged plasma beam from its claw, shell plated with silver and magenta |
+| 1134 | 4 Elite | **Huntermit** | Metal/Radiant | - | legendary hermit crab hunter in gleaming gold-magenta shell armor, visor shining, starship lights behind it |
+| 1135 | 3 Veteran (branch) | **Phazermit** | Metal/Shadow | Use a Heat Coil (Lv 52+) | SPLIT PATH: black-shelled clone hermit crab streaked with glowing violet veins, its visor a cold violet slit |
+| 1136 | 4 Elite (branch) | **Voidermit** | Shadow/Pixel | - | SPLIT PATH: towering violet-black clone crab dripping glowing corruption, its claw cannon crackling with void beams |
 
 ### Whipgoose line
 _Nod: the whip-cracking family of vampire hunters climbing a monster-filled castle_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 1041 | 1 Seedling | **Whipgoose** | Brawl | Level 22 | small mongoose in a leather vest twirling a short chain whip, a candle flickering on a stone ledge |
-| 1042 | 2 Rookie | **Chainmongo** | Brawl/Radiant | Level up in Checkpoint Keep at night holding a Holy Flask | mongoose hunter cracking a long chain whip, holy water flasks and a thrown axe on its belt |
-| 1043 | 3 Veteran | **Nightbane** | Radiant/Spirit | - | heroic mongoose in a long hunter's coat with a glowing morning-star whip, a moonlit gothic castle behind |
+| 1137 | 1 Seedling | **Whipgoose** | Brawl | Level 22 | small mongoose in a leather vest twirling a short chain whip, a candle flickering on a stone ledge |
+| 1138 | 2 Rookie | **Chainmongo** | Brawl/Radiant | Level up in Checkpoint Keep at night holding a Holy Flask | mongoose hunter cracking a long chain whip, holy water flasks and a thrown axe on its belt |
+| 1139 | 3 Veteran | **Nightbane** | Radiant/Spirit | - | heroic mongoose in a long hunter's coat with a glowing morning-star whip, a moonlit gothic castle behind |
 
 ### Inkfox line
 _Nod: the sun goddess in the form of a white wolf who paints miracles onto the world with a celestial brush_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 1044 | 1 Seedling | **Inkfox** | Divine | Level 24 during the day | white fox kit with soft indigo ink markings and a tail shaped like a calligraphy brush |
-| 1045 | 2 Rookie | **Brushkit** | Divine/Verdant | Use a Sun Brush (Lv 44+) | white fox painting a glowing indigo circle in the air with its brush tail, flowers blooming where ink lands |
-| 1046 | 3 Veteran | **Solarbrush** | Divine/Radiant | - | majestic white fox with a fiery sun disc on its back and indigo ink swirls, painting a sunrise across the sky |
+| 1140 | 1 Seedling | **Inkfox** | Divine | Level 24 during the day | white fox kit with soft indigo ink markings and a tail shaped like a calligraphy brush |
+| 1141 | 2 Rookie | **Brushkit** | Divine/Verdant | Use a Sun Brush (Lv 44+) | white fox painting a glowing indigo circle in the air with its brush tail, flowers blooming where ink lands |
+| 1142 | 3 Veteran | **Solarbrush** | Divine/Radiant | - | majestic white fox with a fiery sun disc on its back and indigo ink swirls, painting a sunrise across the sky |
 
 ### Dropple line
 _Nod: the cheerful teardrop slime of the classic console RPG series, which can merge into a king or turn into rare runaway metal_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 1047 | 1 Seedling | **Dropple** | Tide | Level 15 | smiling peach-colored teardrop jelly with a curled tip and a wide happy grin, bouncing on 8-bit grass |
-| 1048 | 2 Rookie | **Peachlump** | Tide/Pixel | Level up with 7 other Dropple line Echoes in the party (Lv 32+) | larger peach jelly with a tiny leaf sprout on its tip, three smaller jellies bouncing around it |
-| 1049 | 3 Veteran | **Royaljel** | Tide/Radiant | Win 3 battles in a row by fleeing first (Lv 50+) | huge peach jelly wearing a jeweled crown, made of eight smaller jellies merged together |
-| 1050 | 4 Elite | **Chromajel** | Metal/Pixel | - | shining chrome jelly with a smug grin and a crown, dashing away so fast it leaves silver after-images |
+| 1143 | 1 Seedling | **Dropple** | Tide | Level 15 | smiling peach-colored teardrop jelly with a curled tip and a wide happy grin, bouncing on 8-bit grass |
+| 1144 | 2 Rookie | **Peachlump** | Tide/Pixel | Level up with 7 other Dropple line Echoes in the party (Lv 32+) | larger peach jelly with a tiny leaf sprout on its tip, three smaller jellies bouncing around it |
+| 1145 | 3 Veteran | **Royaljel** | Tide/Radiant | Win 3 battles in a row by fleeing first (Lv 50+) | huge peach jelly wearing a jeweled crown, made of eight smaller jellies merged together |
+| 1146 | 4 Elite | **Chromajel** | Metal/Pixel | - | shining chrome jelly with a smug grin and a crown, dashing away so fast it leaves silver after-images |
 
 ### Moachick line
 _Nod: the big yellow riding bird of the long-running fantasy RPG series, bred in many colors_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 1051 | 1 Seedling | **Moachick** | Gale | Feed it 30 Pixel Berries | fluffy teal moa chick with a stubby beak and huge feet, a tiny saddle blanket on its back |
-| 1052 | 2 Rookie | **Ridermoa** | Gale/Brawl | Win the Turbo Loop Moa Derby | tall teal moa with a feathered crest and a saddle, sprinting with a dust trail |
-| 1053 | 3 Veteran | **Goldmoa** | Gale/Radiant | - | magnificent gold-and-teal racing moa with a jeweled bridle, crossing water and mountains in one stride |
+| 1147 | 1 Seedling | **Moachick** | Gale | Feed it 30 Pixel Berries | fluffy teal moa chick with a stubby beak and huge feet, a tiny saddle blanket on its back |
+| 1148 | 2 Rookie | **Ridermoa** | Gale/Brawl | Win the Turbo Loop Moa Derby | tall teal moa with a feathered crest and a saddle, sprinting with a dust trail |
+| 1149 | 3 Veteran | **Goldmoa** | Gale/Radiant | - | magnificent gold-and-teal racing moa with a jeweled bridle, crossing water and mountains in one stride |
 
 ### Newtknight line
 _Nod: the knight cursed into an amphibian who carries a broken legendary sword in the time-travel RPG_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 1054 | 1 Seedling | **Newtknight** | Tide | Level 28 | small newt in a tattered cape gripping a broken sword hilt, a tiny dented helmet on its head |
-| 1055 | 2 Rookie | **Bladenewt** | Tide/Metal | Use a Hero Medal at the Lag Temple | newt swordsman in a blue cape lifting a reforged blade that glows with ancient light |
-| 1056 | 3 Veteran | **Valornewt** | Tide/Radiant | - | legendary newt knight with a royal cape, a shining restored sword held high across a time portal |
+| 1150 | 1 Seedling | **Newtknight** | Tide | Level 28 | small newt in a tattered cape gripping a broken sword hilt, a tiny dented helmet on its head |
+| 1151 | 2 Rookie | **Bladenewt** | Tide/Metal | Use a Hero Medal at the Lag Temple | newt swordsman in a blue cape lifting a reforged blade that glows with ancient light |
+| 1152 | 3 Veteran | **Valornewt** | Tide/Radiant | - | legendary newt knight with a royal cape, a shining restored sword held high across a time portal |
 
 ### Sparelamb line (SPLIT)
 _Nod: the indie RPG where every monster can be spared, with a kind ending for mercy and a dark ending for killing everyone_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 1057 | 1 Seedling | **Sparelamb** | Spirit | Level 16 | tiny ghostly white lamb with a glowing heart-shaped core in its chest, standing in a black battle box |
-| 1058 | 2 Rookie | **Mercylamb** | Spirit/Pixel | Level 32 after running from 30 wild battles without fainting any Echo (or Level 32 after defeating 100 wild Echoes without catching any -> Dustram) | pale lamb with a golden heart core and a small white flag of truce floating in front of it |
-| 1059 | 3 Veteran | **Kindram** | Spirit/Radiant | - | gentle glowing ram with a bright golden heart and a ring of happy pixel monsters around it under a sunrise |
-| 1060 | 3 Veteran (branch) | **Dustram** | Shadow/Dread | - | SPLIT PATH: hollow-eyed grey ram with a cracked red heart, standing in drifting dust with a cold grin |
+| 1153 | 1 Seedling | **Sparelamb** | Spirit | Level 16 | tiny ghostly white lamb with a glowing heart-shaped core in its chest, standing in a black battle box |
+| 1154 | 2 Rookie | **Mercylamb** | Spirit/Pixel | Level 32 after running from 30 wild battles without fainting any Echo (or Level 32 after defeating 100 wild Echoes without catching any -> Dustram) | pale lamb with a golden heart core and a small white flag of truce floating in front of it |
+| 1155 | 3 Veteran | **Kindram** | Spirit/Radiant | - | gentle glowing ram with a bright golden heart and a ring of happy pixel monsters around it under a sunrise |
+| 1156 | 3 Veteran (branch) | **Dustram** | Shadow/Dread | - | SPLIT PATH: hollow-eyed grey ram with a cracked red heart, standing in drifting dust with a cold grin |
 
 ### Psypossum line
 _Nod: the psychic suburban kid with a baseball bat on a quirky road-trip RPG to save the world_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 1061 | 1 Seedling | **Psypossum** | Mind | Level 20 | small possum kit in an orange beanie with a wooden bat, a tiny backpack and a psychic sparkle |
-| 1062 | 2 Rookie | **Battypossum** | Mind/Brawl | Level up after calling your mom (talk to the Save Point Inn phone) at Lv 40+ | possum kid swinging a bat with a psychic flash, a yo-yo and a yellow backpack on its back |
-| 1063 | 3 Veteran | **Rockinpossum** | Mind/Radiant | - | possum hero levitating in a swirl of rainbow psychic light, bat glowing, a little alien meteor behind |
+| 1157 | 1 Seedling | **Psypossum** | Mind | Level 20 | small possum kit in an orange beanie with a wooden bat, a tiny backpack and a psychic sparkle |
+| 1158 | 2 Rookie | **Battypossum** | Mind/Brawl | Level up after calling your mom (talk to the Save Point Inn phone) at Lv 40+ | possum kid swinging a bat with a psychic flash, a yo-yo and a yellow backpack on its back |
+| 1159 | 3 Veteran | **Rockinpossum** | Mind/Radiant | - | possum hero levitating in a swirl of rainbow psychic light, bat glowing, a little alien meteor behind |
 
 ### Commandfal line (SPLIT)
 _Nod: the starship commander whose choices make them a paragon hero or a ruthless renegade_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 1064 | 1 Seedling | **Commandfal** | Gale | Level 18 | small falcon chick in a navy space cadet jacket with a tiny comm earpiece |
-| 1065 | 2 Rookie | **Ensignfal** | Gale/Metal | Level 34 | sharp falcon in a navy armored space suit with a red-white stripe on one arm |
-| 1066 | 3 Veteran | **Captainfal** | Gale/Metal | Level 52 after choosing the kind answer in 10 NPC choices (or Level 52 after choosing the harsh answer in 10 NPC choices -> Renegfal) | veteran falcon officer in heavy navy armor, a holographic wrist tool glowing orange |
-| 1067 | 4 Elite | **Paragonfal** | Gale/Radiant | - | noble falcon commander in shining white-and-navy armor, glowing blue scars healed, a fleet behind it |
-| 1068 | 4 Elite (branch) | **Renegfal** | Gale/Shadow | - | SPLIT PATH: scarred falcon commander in black-and-red armor with glowing red facial cracks and a cold glare |
+| 1160 | 1 Seedling | **Commandfal** | Gale | Level 18 | small falcon chick in a navy space cadet jacket with a tiny comm earpiece |
+| 1161 | 2 Rookie | **Ensignfal** | Gale/Metal | Level 34 | sharp falcon in a navy armored space suit with a red-white stripe on one arm |
+| 1162 | 3 Veteran | **Captainfal** | Gale/Metal | Level 52 after choosing the kind answer in 10 NPC choices (or Level 52 after choosing the harsh answer in 10 NPC choices -> Renegfal) | veteran falcon officer in heavy navy armor, a holographic wrist tool glowing orange |
+| 1163 | 4 Elite | **Paragonfal** | Gale/Radiant | - | noble falcon commander in shining white-and-navy armor, glowing blue scars healed, a fleet behind it |
+| 1164 | 4 Elite (branch) | **Renegfal** | Gale/Shadow | - | SPLIT PATH: scarred falcon commander in black-and-red armor with glowing red facial cracks and a cold glare |
 
 ### Jabrimp line (SPLIT)
 _Nod: the wandering martial artist who throws energy fireballs and struggles against a murderous dark power inside him_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 1069 | 1 Seedling | **Jabrimp** | Ki | Level 16 | small mantis shrimp in a charcoal gi with a blue sash, rainbow shell glinting, tiny fists up |
-| 1070 | 2 Rookie | **Pulseshrimp** | Ki/Brawl | Level 32 | mantis shrimp martial artist firing a blue energy ball from cupped claws, gi sleeves torn |
-| 1071 | 3 Veteran | **Risingshrimp** | Ki/Brawl | Win 20 battles in Turbo Loop with max Bond (or Level 45 at midnight after losing 3 battles in a row -> Darkshrimp) | mantis shrimp soaring in a rising uppercut with a blue flame trail, a long sash flowing |
-| 1072 | 4 Elite | **Masterimp** | Ki/Radiant | - | calm master mantis shrimp meditating under a waterfall, a white-blue aura and a frayed sash |
-| 1073 | 4 Elite (branch) | **Darkshrimp** | Ki/Shadow | - | SPLIT PATH: mantis shrimp with darkened shell, glowing red eyes and a crackling purple aura, a burning kanji-like mark on its back |
+| 1165 | 1 Seedling | **Jabrimp** | Ki | Level 16 | small mantis shrimp in a charcoal gi with a blue sash, rainbow shell glinting, tiny fists up |
+| 1166 | 2 Rookie | **Pulseshrimp** | Ki/Brawl | Level 32 | mantis shrimp martial artist firing a blue energy ball from cupped claws, gi sleeves torn |
+| 1167 | 3 Veteran | **Risingshrimp** | Ki/Brawl | Win 20 battles in Turbo Loop with max Bond (or Level 45 at midnight after losing 3 battles in a row -> Darkshrimp) | mantis shrimp soaring in a rising uppercut with a blue flame trail, a long sash flowing |
+| 1168 | 4 Elite | **Masterimp** | Ki/Radiant | - | calm master mantis shrimp meditating under a waterfall, a white-blue aura and a frayed sash |
+| 1169 | 4 Elite (branch) | **Darkshrimp** | Ki/Shadow | - | SPLIT PATH: mantis shrimp with darkened shell, glowing red eyes and a crackling purple aura, a burning kanji-like mark on its back |
 
 ### Stingnin line
 _Nod: the undead ninja of the gory tournament fighter who yanks foes in with a spear on a chain and breathes hellfire_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 1074 | 1 Seedling | **Stingnin** | Venom | Level 25 | small hornet in a charcoal ninja hood with ember-orange stripes and a stinger on a short chain |
-| 1075 | 2 Rookie | **Chainhornet** | Venom/Blaze | Level up in the Glitch Fields after winning with a finishing move (a 1-hit KO) | hornet ninja hurling its stinger-spear on a long chain, skull-shaped embers flickering |
-| 1076 | 3 Veteran | **Hellhornet** | Blaze/Dread | - | fearsome hornet ninja with a flaming bare-skull face, chain spear blazing, standing in hellfire |
+| 1170 | 1 Seedling | **Stingnin** | Venom | Level 25 | small hornet in a charcoal ninja hood with ember-orange stripes and a stinger on a short chain |
+| 1171 | 2 Rookie | **Chainhornet** | Venom/Blaze | Level up in the Glitch Fields after winning with a finishing move (a 1-hit KO) | hornet ninja hurling its stinger-spear on a long chain, skull-shaped embers flickering |
+| 1172 | 3 Veteran | **Hellhornet** | Blaze/Dread | - | fearsome hornet ninja with a flaming bare-skull face, chain spear blazing, standing in hellfire |
 
 ### Jabrat line
 _Nod: the tiny underdog boxer who climbs the ranks by beating giant, silly champions_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 1077 | 1 Seedling | **Jabrat** | Brawl | Level 22 | tiny kangaroo rat in oversized orange boxing gloves and a black tank top, hopping on its toes |
-| 1078 | 2 Rookie | **Uppercat** | Brawl/Pixel | Beat a trainer whose lead Echo is 15 levels higher | kangaroo rat boxer throwing a star uppercut, pixel stars bursting from its glove |
-| 1079 | 3 Veteran | **Titlerat** | Brawl/Radiant | - | champion kangaroo rat raising a huge golden title belt over its head under arena lights |
+| 1173 | 1 Seedling | **Jabrat** | Brawl | Level 22 | tiny kangaroo rat in oversized orange boxing gloves and a black tank top, hopping on its toes |
+| 1174 | 2 Rookie | **Uppercat** | Brawl/Pixel | Beat a trainer whose lead Echo is 15 levels higher | kangaroo rat boxer throwing a star uppercut, pixel stars bursting from its glove |
+| 1175 | 3 Veteran | **Titlerat** | Brawl/Radiant | - | champion kangaroo rat raising a huge golden title belt over its head under arena lights |
 
 ### Plateram line
 _Nod: the silent armored super soldier of the sci-fi shooter, fighting an alien alliance on a ring world_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 1080 | 1 Seedling | **Plateram** | Metal | Level 18 | small ram lamb in slate-grey armor plates with a rounded teal visor over its eyes |
-| 1081 | 2 Rookie | **Visoram** | Metal/Volt | Level 34 | armored ram with a teal visor and energy shield shimmering, a rifle strapped on its back |
-| 1082 | 3 Veteran | **Ringram** | Metal/Volt | Level up holding a Shield Core after 50 wins | heavy armored ram charging horns-first, shield flaring blue, a giant ring world arching in the sky |
-| 1083 | 4 Elite | **Legionram** | Metal/Radiant | Level 70 | legendary armored ram in battle-scarred slate armor, teal visor reflecting stars, standing on a crashed ship |
-| 1084 | 5 Ascended | **Mythram** | Metal/Divine | - | titanic armored ram in ancient silver star-age plating, teal visor blazing, a ring world arching behind its horns |
+| 1176 | 1 Seedling | **Plateram** | Metal | Level 18 | small ram lamb in slate-grey armor plates with a rounded teal visor over its eyes |
+| 1177 | 2 Rookie | **Visoram** | Metal/Volt | Level 34 | armored ram with a teal visor and energy shield shimmering, a rifle strapped on its back |
+| 1178 | 3 Veteran | **Ringram** | Metal/Volt | Level up holding a Shield Core after 50 wins | heavy armored ram charging horns-first, shield flaring blue, a giant ring world arching in the sky |
+| 1179 | 4 Elite | **Legionram** | Metal/Radiant | Level 70 | legendary armored ram in battle-scarred slate armor, teal visor reflecting stars, standing on a crashed ship |
+| 1180 | 5 Ascended | **Mythram** | Metal/Divine | - | titanic armored ram in ancient silver star-age plating, teal visor blazing, a ring world arching behind its horns |
 
 ### Riptoat line
 _Nod: the furious demon-slaying space marine who tears through hell with a shotgun and a chainsaw_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 1085 | 1 Seedling | **Riptoat** | Brawl | Level 25 | angry little stoat in dented rust-red armor with a tiny shotgun, scowling |
-| 1086 | 2 Rookie | **Shredstoat** | Brawl/Blaze | Level 45 holding a Hellforge Shard | stoat in rust-red power armor revving a chainsaw tail, demon horns as trophies on its belt |
-| 1087 | 3 Veteran | **Rampstoat** | Brawl/Blaze | - | terrifying armored stoat with a glowing blade on its wrist, stomping through hellfire and thick pixel smoke |
+| 1181 | 1 Seedling | **Riptoat** | Brawl | Level 25 | angry little stoat in dented rust-red armor with a tiny shotgun, scowling |
+| 1182 | 2 Rookie | **Shredstoat** | Brawl/Blaze | Level 45 holding a Hellforge Shard | stoat in rust-red power armor revving a chainsaw tail, demon horns as trophies on its belt |
+| 1183 | 3 Veteran | **Rampstoat** | Brawl/Blaze | - | terrifying armored stoat with a glowing blade on its wrist, stomping through hellfire and thick pixel smoke |
 
 ### Portamouse line
 _Nod: the silent test subject with a portal gun, a heart-stamped companion cube and a sarcastic testing AI_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 1088 | 1 Seedling | **Portamouse** | Mind | Level 24 | white lab mouse in an orange jumpsuit holding a tiny device that opens teal and amber rings |
-| 1089 | 2 Rookie | **Wormouse** | Mind/Pixel | Clear 19 test rooms at Coin-Op City Science Arcade | lab mouse leaping through a teal ring and out an amber ring, a grey heart-stamped cube beside it |
-| 1090 | 3 Veteran | **Testmouse** | Mind/Metal | - | lab mouse with spring heel boots standing among glowing portals, a robotic eye watching from above |
+| 1184 | 1 Seedling | **Portamouse** | Mind | Level 24 | white lab mouse in an orange jumpsuit holding a tiny device that opens teal and amber rings |
+| 1185 | 2 Rookie | **Wormouse** | Mind/Pixel | Clear 19 test rooms at Coin-Op City Science Arcade | lab mouse leaping through a teal ring and out an amber ring, a grey heart-stamped cube beside it |
+| 1186 | 3 Veteran | **Testmouse** | Mind/Metal | - | lab mouse with spring heel boots standing among glowing portals, a robotic eye watching from above |
 
 ### Blobslug line
 _Nod: the chain-reaction puzzle game where four same-colored blobs pop and drop combos_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 1091 | 1 Seedling | **Blobslug** | Tide | Level 20 | round squishy red sea slug with frilly gills and big happy eyes, bouncing on a puzzle grid |
-| 1092 | 2 Rookie | **Chainslug** | Tide/Mind | Score a 5-chain in the Stack Attack minigame | sea slug linked to three matching blue and green sea slugs, all glowing before a chain pops |
-| 1093 | 3 Veteran | **Combudi** | Tide/Mind | - | big rainbow sea slug made of many colored blobs, a floating 7-CHAIN counter flashing overhead |
+| 1187 | 1 Seedling | **Blobslug** | Tide | Level 20 | round squishy red sea slug with frilly gills and big happy eyes, bouncing on a puzzle grid |
+| 1188 | 2 Rookie | **Chainslug** | Tide/Mind | Score a 5-chain in the Stack Attack minigame | sea slug linked to three matching blue and green sea slugs, all glowing before a chain pops |
+| 1189 | 3 Veteran | **Combudi** | Tide/Mind | - | big rainbow sea slug made of many colored blobs, a floating 7-CHAIN counter flashing overhead |
 
 ### Slingpuff line
 _Nod: the furious round birds launched from a slingshot to knock down towers of egg-stealing pigs_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 1094 | 1 Seedling | **Slingpuff** | Gale | Knock down 50 towers (win 50 battles with a physical move) | round grumpy puffin with thick eyebrows sitting in a wooden slingshot pouch |
-| 1095 | 2 Rookie | **Towerpuff** | Gale/Stone | - | big round furious puffin cannonballing into a wobbly wooden tower, planks flying |
+| 1190 | 1 Seedling | **Slingpuff** | Gale | Knock down 50 towers (win 50 battles with a physical move) | round grumpy puffin with thick eyebrows sitting in a wooden slingshot pouch |
+| 1191 | 2 Rookie | **Towerpuff** | Gale/Stone | Level 42 | big round furious puffin cannonballing into a wobbly wooden tower, planks flying |
+| 1192 | 3 Veteran | **Siegepuff** | Gale/Stone | - | huge armored puffin with thunderous eyebrows perched on a giant slingshot fort, a toppled stone castle smoking below |
 
 ### Flapfin line
 _Nod: the impossibly hard one-tap mobile game about flapping between pipes_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 1096 | 1 Seedling | **Flapfin** | Gale | - | tiny orange goldfish with stubby feathered wings flapping wildly between striped pixel columns |
+| 1193 | 1 Seedling | **Flapfin** | Gale | Level 18 | tiny orange goldfish with stubby feathered wings flapping wildly between striped pixel columns |
+| 1194 | 2 Rookie | **Pipefin** | Gale/Pixel | Score 100 pipes in the Pipe Garden flap course | plump orange goldfish with bigger feathered wings gliding through a gap in green pipes, a score counter ticking above |
+| 1195 | 3 Veteran | **Gapfin** | Gale/Pixel | Level up after walking 3,000 steps with it leading your party | sleek orange goldfish with sharp swept wings threading three pipe gaps at once, a gold medal blinking on its fin |
+| 1196 | 4 Elite | **Skyfinnow** | Gale/Radiant | - | majestic orange goldfish with wide golden wings soaring above a whole forest of pipes, sunrise pixels glittering behind it |
 
 ### Hoverbel line
 _Nod: the futuristic hover-car racing league at blistering speed on twisting tracks above cities_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 1097 | 1 Seedling | **Hoverbel** | Volt | Level 24 | sleek little catfish with jet fins and a hover glow under its belly, whiskers streaming |
-| 1098 | 2 Rookie | **Jetcatfin** | Volt/Gale | Win the Turbo Loop Grand Prix in under 2 minutes | chrome-blue jet catfish skimming a neon track, boost flames blazing from its tail |
-| 1099 | 3 Veteran | **Boltcatfin** | Volt/Metal | - | huge armored hover catfish breaking the sound barrier, energy strip glowing pink and blue |
+| 1197 | 1 Seedling | **Hoverbel** | Volt | Level 24 | sleek little catfish with jet fins and a hover glow under its belly, whiskers streaming |
+| 1198 | 2 Rookie | **Jetcatfin** | Volt/Gale | Win the Turbo Loop Grand Prix in under 2 minutes | chrome-blue jet catfish skimming a neon track, boost flames blazing from its tail |
+| 1199 | 3 Veteran | **Boltcatfin** | Volt/Metal | - | huge armored hover catfish breaking the sound barrier, energy strip glowing pink and blue |
 
 ### Stalkhorn line
 _Nod: the unstoppable hulking bio-weapon in a trench coat who stalks survivors through a zombie-infested police station_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 1100 | 1 Seedling | **Stalkhorn** | Venom | Level 20 | squat grey rhino calf in an oversized brown trench coat, stomping heavy boots |
-| 1101 | 2 Rookie | **Coatrhino** | Venom/Brawl | Level 38 at night | towering grey rhino in a long trench coat and fedora, breaking through a wall |
-| 1102 | 3 Veteran | **Tyrhino** | Venom/Fright | Use a Virus Vial (Lv 55+) | hulking rhino with its coat torn open, a glowing mutated heart and claws, stalking through rain |
-| 1103 | 4 Elite | **Mutarhino** | Venom/Dread | - | monstrous mutated rhino with tentacle growths, exposed veins glowing green, a rocket launcher on one arm |
+| 1200 | 1 Seedling | **Stalkhorn** | Venom | Level 20 | squat grey rhino calf in an oversized brown trench coat, stomping heavy boots |
+| 1201 | 2 Rookie | **Coatrhino** | Venom/Brawl | Level 38 at night | towering grey rhino in a long trench coat and fedora, breaking through a wall |
+| 1202 | 3 Veteran | **Tyrhino** | Venom/Fright | Use a Virus Vial (Lv 55+) | hulking rhino with its coat torn open, a glowing mutated heart and claws, stalking through rain |
+| 1203 | 4 Elite | **Mutarhino** | Venom/Dread | - | monstrous mutated rhino with tentacle growths, exposed veins glowing green, a rocket launcher on one arm |
 
 ### Fogmantis line
 _Nod: the faceless executioner with a giant metal helmet and great knife who stalks a fog-covered town_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 1104 | 1 Seedling | **Fogmantis** | Fright | Level 26 in fog | pale mantis hatchling in grey fog with a rusted iron cage-helm over its head |
-| 1105 | 2 Rookie | **Cagemantis** | Fright/Metal | Level 46 when the air-raid siren plays (midnight) | lanky mantis in a heavy rusted iron cage-helm, dragging one giant scythe arm through ash |
-| 1106 | 3 Veteran | **Headsmantis** | Fright/Dread | - | enormous mantis brute with a towering rusted cage-helm dragging a huge rusted anchor, sirens wailing in the fog |
+| 1204 | 1 Seedling | **Fogmantis** | Fright | Level 26 in fog | pale mantis hatchling in grey fog with a rusted iron cage-helm over its head |
+| 1205 | 2 Rookie | **Cagemantis** | Fright/Metal | Level 46 when the air-raid siren plays (midnight) | lanky mantis in a heavy rusted iron cage-helm, dragging one giant scythe arm through ash |
+| 1206 | 3 Veteran | **Headsmantis** | Fright/Dread | - | enormous mantis brute with a towering rusted cage-helm dragging a huge rusted anchor, sirens wailing in the fog |
 
 ### Animabadger line
 _Nod: the haunted pizzeria animatronics who roam at night while a guard watches the cameras_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 1107 | 1 Seedling | **Animabadger** | Metal | Level 20 | cute animatronic badger mascot with a party hat and a microphone, plastic eyes a bit off |
-| 1108 | 2 Rookie | **Showbadger** | Metal/Fright | Level up between midnight and 6 AM | worn animatronic badger on a dim stage, fur torn at the joints, eyes glowing in the dark |
-| 1109 | 3 Veteran | **Nightbadger** | Metal/Fright | Survive 5 nights (level up 5 nights in a row) in Coin-Op City | creepy animatronic badger leaning into a security camera view, endoskeleton teeth showing |
-| 1110 | 4 Elite | **Springbadger** | Metal/Dread | Level up at 3 AM on a new moon | rotting golden-suited animatronic badger with wires and springs bursting, static on the screen |
-| 1111 | 5 Ascended | **Phantobadger** | Fright/Spirit | - | ghostly burnt animatronic badger flickering on a static-filled monitor, hollow glowing eyes and smoke curling |
+| 1207 | 1 Seedling | **Animabadger** | Metal | Level 20 | cute animatronic badger mascot with a party hat and a microphone, plastic eyes a bit off |
+| 1208 | 2 Rookie | **Showbadger** | Metal/Fright | Level up between midnight and 6 AM | worn animatronic badger on a dim stage, fur torn at the joints, eyes glowing in the dark |
+| 1209 | 3 Veteran | **Nightbadger** | Metal/Fright | Survive 5 nights (level up 5 nights in a row) in Coin-Op City | creepy animatronic badger leaning into a security camera view, endoskeleton teeth showing |
+| 1210 | 4 Elite | **Springbadger** | Metal/Dread | Level up at 3 AM on a new moon | rotting golden-suited animatronic badger with wires and springs bursting, static on the screen |
+| 1211 | 5 Ascended | **Phantobadger** | Fright/Spirit | - | ghostly burnt animatronic badger flickering on a static-filled monitor, hollow glowing eyes and smoke curling |
 
 ### Ashboar line (SPLIT)
 _Nod: the cursed undead knight of the punishing dark fantasy action RPG who rests at bonfires and chooses to link the fire or let it die_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 1112 | 1 Seedling | **Ashboar** | Stone | Level 20 at the Save Point Inn | small hollow-eyed boar piglet in rusty knight armor sitting by a sword stuck in a bonfire |
-| 1113 | 2 Rookie | **Hollowboar** | Stone/Spirit | Level 38 after fainting 10 times in battle | gaunt armored boar with ashen grey bristles, a battered shield and a flask of orange flame |
-| 1114 | 3 Veteran | **Emberboar** | Stone/Blaze | Use an Ember of Kindling (or Use a Dark Sigil at night -> Darkboar) | seasoned boar knight in ornate battered armor, a greatsword wreathed in embers, ash falling |
-| 1115 | 4 Elite | **Flamelord** | Blaze/Radiant | - | mighty boar lord whose armor is cracked with golden firelight, kneeling to link a giant flame |
-| 1116 | 4 Elite (branch) | **Darkboar** | Stone/Shadow | - | SPLIT PATH: boar lord in black armor with a dark ring hole in its chest, a dying flame in its hand |
+| 1212 | 1 Seedling | **Ashboar** | Stone | Level 20 at the Save Point Inn | small hollow-eyed boar piglet in rusty knight armor sitting by a sword stuck in a bonfire |
+| 1213 | 2 Rookie | **Hollowboar** | Stone/Spirit | Level 38 after fainting 10 times in battle | gaunt armored boar with ashen grey bristles, a battered shield and a flask of orange flame |
+| 1214 | 3 Veteran | **Emberboar** | Stone/Blaze | Use an Ember of Kindling (or Use a Dark Sigil at night -> Darkboar) | seasoned boar knight in ornate battered armor, a greatsword wreathed in embers, ash falling |
+| 1215 | 4 Elite | **Flamelord** | Blaze/Radiant | - | mighty boar lord whose armor is cracked with golden firelight, kneeling to link a giant flame |
+| 1216 | 4 Elite (branch) | **Darkboar** | Stone/Shadow | - | SPLIT PATH: boar lord in black armor with a dark ring hole in its chest, a dying flame in its hand |
 
 ### Honkgoose line
 _Nod: the horrible goose who terrorizes a quiet village by stealing things and honking_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 1117 | 1 Seedling | **Honkgoose** | Toon | - | smug white goose waddling off with a gardener's key in its beak, mid honk, a straw hat on its head |
+| 1217 | 1 Seedling | **Honkgoose** | Toon | Level 20 | smug white goose waddling off with a gardener's key in its beak, mid honk, a straw hat on its head |
+| 1218 | 2 Rookie | **Honkander** | Toon/Gale | Level up in Harvest Hollow while holding an item it stole in battle | bigger smug white goose sprinting through a garden with a rake, a bell and a sandwich, honk lines flying |
+| 1219 | 3 Veteran | **Havocgoose** | Toon/Dread | - | towering white goose wearing a stolen crown of keys and hats, wings spread wide over a panicked village, one enormous honk |
 
 ### Bundlet line
 _Nod: the shy little forest spirits who restore an old community center in the cozy farming game_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 1118 | 1 Seedling | **Bundlet** | Verdant | Give it 6 different berries, flowers or fish (Level 25+) | tiny round leaf spirit with a sprout on top and dot eyes, holding a bundle of parsnips |
-| 1119 | 2 Rookie | **Bundlebloom** | Verdant/Spirit | - | glowing green leaf spirit carrying a wrapped bundle, a ring of tiny colored spirits dancing |
+| 1220 | 1 Seedling | **Bundlet** | Verdant | Give it 6 different berries, flowers or fish (Level 25+) | tiny round leaf spirit with a sprout on top and dot eyes, holding a bundle of parsnips |
+| 1221 | 2 Rookie | **Bundlebloom** | Verdant/Spirit | Level up after the Harvest Hollow Community Hall is restored | glowing green leaf spirit carrying a wrapped bundle, a ring of tiny colored spirits dancing |
+| 1222 | 3 Veteran | **Hallkeeper** | Verdant/Spirit | Level 55 at dawn | large round leaf spirit with a leafy roof-shaped crown, cradling a glowing community hall lantern, spirits on its arms |
+| 1223 | 4 Elite | **Bloomwarden** | Verdant/Divine | - | grand tree-sized leaf spirit with a flowering canopy and a golden star sprout, a whole valley of colored spirits circling |
 
 ### Moodkat line
 _Nod: the life simulation game where people speak gibberish and show their mood with a gem floating overhead_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 1120 | 1 Seedling | **Moodkat** | Mind | Level 20 with max Bond | little meerkat in pajamas with a floating green diamond above its head, a speech bubble of gibberish |
-| 1121 | 2 Rookie | **Homekat** | Mind/Toon | Level up after fixing 5 houses for Spawn Point NPCs | meerkat in a cardigan rearranging furniture, mood diamond glowing, a pool ladder missing behind it |
-| 1122 | 3 Veteran | **Buildkat** | Mind/Radiant | - | proud meerkat family leader in front of a dream house, a big shining diamond above its head |
+| 1224 | 1 Seedling | **Moodkat** | Mind | Level 20 with max Bond | little meerkat in pajamas with a floating green diamond above its head, a speech bubble of gibberish |
+| 1225 | 2 Rookie | **Homekat** | Mind/Toon | Level up after fixing 5 houses for Spawn Point NPCs | meerkat in a cardigan rearranging furniture, mood diamond glowing, a pool ladder missing behind it |
+| 1226 | 3 Veteran | **Buildkat** | Mind/Radiant | - | proud meerkat family leader in front of a dream house, a big shining diamond above its head |
 
 ### Loanster line
 _Nod: the cheerful shopkeeper landlord who sells you a house on a never-ending loan in the island life game_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 1123 | 1 Seedling | **Loanster** | Toon | Level up holding 10,000 coins (Lv 20+) | chubby hamster in a tiny apron with a leaf tucked behind its ear and a ledger |
-| 1124 | 2 Rookie | **Shopster** | Toon/Metal | Pay off a 100,000-coin loan at the Spawn Point Ink Shop | hamster shopkeeper behind a counter in a sweater vest, a big bell bag of coins at its side |
-| 1125 | 3 Veteran | **Mortgaster** | Toon/Radiant | - | grand hamster tycoon in a fancy suit with a giant golden bell bag and a row of houses behind it |
+| 1227 | 1 Seedling | **Loanster** | Toon | Level up holding 10,000 coins (Lv 20+) | chubby hamster in a tiny apron with a leaf tucked behind its ear and a ledger |
+| 1228 | 2 Rookie | **Shopster** | Toon/Metal | Pay off a 100,000-coin loan at the Spawn Point Ink Shop | hamster shopkeeper behind a counter in a sweater vest, a big bell bag of coins at its side |
+| 1229 | 3 Veteran | **Mortgaster** | Toon/Radiant | - | grand hamster tycoon in a fancy suit with a giant golden bell bag and a row of houses behind it |
 
 ### Rollbeet line
 _Nod: the tiny prince of all the cosmos who rolls a sticky ball bigger and bigger to make new stars_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 1126 | 1 Seedling | **Rollbeet** | Stone | Level 16 | tiny green dung beetle pushing a sticky ball with a thumbtack and an eraser stuck in it |
-| 1127 | 2 Rookie | **Clumpbeet** | Stone/Toon | Level up holding 500 small items (any held objects count, Lv 30+) | dung beetle pushing a ball of toys, pencils and a cat stuck to it, music notes bouncing |
-| 1128 | 3 Veteran | **Cosmobeet** | Stone/Mind | Use a Royal Rainbow (Lv 50+) | big dung beetle rolling a ball made of houses, trees and cars, its antenna crowned with stars |
-| 1129 | 4 Elite | **Starbeet** | Stone/Radiant | Level up on top of Continue Spire at night | regal beetle pushing a glowing new star made from a whole rolled-up city into the night sky |
-| 1130 | 5 Ascended | **Galaxbeet** | Stone/Divine | - | cosmic beetle with a starfield shell rolling a whole glowing galaxy, a tiny crown of planets on its antennae |
+| 1230 | 1 Seedling | **Rollbeet** | Stone | Level 16 | tiny green dung beetle pushing a sticky ball with a thumbtack and an eraser stuck in it |
+| 1231 | 2 Rookie | **Clumpbeet** | Stone/Toon | Level up holding 500 small items (any held objects count, Lv 30+) | dung beetle pushing a ball of toys, pencils and a cat stuck to it, music notes bouncing |
+| 1232 | 3 Veteran | **Cosmobeet** | Stone/Mind | Use a Royal Rainbow (Lv 50+) | big dung beetle rolling a ball made of houses, trees and cars, its antenna crowned with stars |
+| 1233 | 4 Elite | **Starbeet** | Stone/Radiant | Level up on top of Continue Spire at night | regal beetle pushing a glowing new star made from a whole rolled-up city into the night sky |
+| 1234 | 5 Ascended | **Galaxbeet** | Stone/Divine | - | cosmic beetle with a starfield shell rolling a whole glowing galaxy, a tiny crown of planets on its antennae |
 
 ### Steplet line
 _Nod: the arcade dance game where you step on glowing arrows to fast songs_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 1131 | 1 Seedling | **Steplet** | Pixel | Win 10 battles holding a Dance Pad | small hare with springy feet standing on a pad of four glowing arrows, headphones on its ears |
-| 1132 | 2 Rookie | **Arrowhare** | Pixel/Gale | Score a 100-combo in the Joystick Palace Dance cabinet | hare dancing on neon arrow panels, legs a blur, scrolling arrows rising behind it |
-| 1133 | 3 Veteran | **Perfectare** | Pixel/Radiant | - | superstar hare spinning on a glowing dance stage, a giant PERFECT x100 combo flashing |
+| 1235 | 1 Seedling | **Steplet** | Pixel | Win 10 battles holding a Dance Pad | small hare with springy feet standing on a pad of four glowing arrows, headphones on its ears |
+| 1236 | 2 Rookie | **Arrowhare** | Pixel/Gale | Score a 100-combo in the Joystick Palace Dance cabinet | hare dancing on neon arrow panels, legs a blur, scrolling arrows rising behind it |
+| 1237 | 3 Veteran | **Perfectare** | Pixel/Radiant | - | superstar hare spinning on a glowing dance stage, a giant PERFECT x100 combo flashing |
 
 ### Lyrebeat line
 _Nod: the rhythm game where a cheerful young rapper learns from quirky masters and believes in himself_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 1134 | 1 Seedling | **Lyrebeat** | Toon | Win 10 battles with sound moves (Lv 30+) | small brown lyrebird in a little beanie with a microphone, tail feathers curled like a music staff |
-| 1135 | 2 Rookie | **Rhymebird** | Toon/Mind | - | lyrebird rapper with a gold chain and its lyre-shaped tail fanned like a stage backdrop, notes flying |
+| 1238 | 1 Seedling | **Lyrebeat** | Toon | Win 10 battles with sound moves (Lv 30+) | small brown lyrebird in a little beanie with a microphone, tail feathers curled like a music staff |
+| 1239 | 2 Rookie | **Rhymebird** | Toon/Mind | Level 45 holding a Gold Mic | lyrebird rapper with a gold chain and its lyre-shaped tail fanned like a stage backdrop, notes flying |
+| 1240 | 3 Veteran | **Anthemlyre** | Toon/Radiant | - | regal lyrebird headliner on a glowing stage, its giant golden lyre tail lit like a speaker wall, a crowd of notes cheering |
 
 ### Prinlion line (SPLIT)
 _Nod: the heroic paladin prince of the fantasy strategy saga who takes up a cursed runeblade and becomes an undead frost king_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 1136 | 1 Seedling | **Prinlion** | Radiant | Level 18 | white-maned lion cub in a small silver paladin tabard holding a tiny hammer |
-| 1137 | 2 Rookie | **Paladion** | Radiant/Metal | Level 34 | young lion in silver-and-blue paladin armor, warhammer glowing with holy light |
-| 1138 | 3 Veteran | **Crusalion** | Radiant/Metal | Level 55 with max Bond (or Use a Cursed Runeblade -> Lichlion) | noble lion paladin in a heavy cloak on a snowy cliff, a hammer of light raised, a cursed sword buried in ice nearby |
-| 1139 | 4 Elite | **Sunmane** | Radiant/Divine | - | majestic lion king in shining gold armor, mane blazing like the sun, the cursed sword shattered at its feet |
-| 1140 | 4 Elite (branch) | **Lichlion** | Frost/Shadow | Level 50 | SPLIT PATH: frozen undead lion king in spiked icy armor, eyes glowing blue, a runed sword whispering frost |
-| 1141 | 5 Ascended (branch) | **Frostthrone** | Frost/Shadow | - | SPLIT PATH: colossal undead lion seated on a frozen throne, a crown of ice spikes and a runeblade of blue fire |
+| 1241 | 1 Seedling | **Prinlion** | Radiant | Level 18 | white-maned lion cub in a small silver paladin tabard holding a tiny hammer |
+| 1242 | 2 Rookie | **Paladion** | Radiant/Metal | Level 34 | young lion in silver-and-blue paladin armor, warhammer glowing with holy light |
+| 1243 | 3 Veteran | **Crusalion** | Radiant/Metal | Level 55 with max Bond (or Use a Cursed Runeblade -> Lichlion) | noble lion paladin in a heavy cloak on a snowy cliff, a hammer of light raised, a cursed sword buried in ice nearby |
+| 1244 | 4 Elite | **Sunmane** | Radiant/Divine | - | majestic lion king in shining gold armor, mane blazing like the sun, the cursed sword shattered at its feet |
+| 1245 | 4 Elite (branch) | **Lichlion** | Frost/Shadow | Level 50 | SPLIT PATH: frozen undead lion king in spiked icy armor, eyes glowing blue, a runed sword whispering frost |
+| 1246 | 5 Ascended (branch) | **Frostthrone** | Frost/Shadow | - | SPLIT PATH: colossal undead lion seated on a frozen throne, a crown of ice spikes and a runeblade of blue fire |
 
 ### Chargelet line
 _Nod: the infamous MMO raider who charges in yelling his own name before the group finishes the plan_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 1142 | 1 Seedling | **Chargelet** | Brawl | Win a battle using the first move every turn 25 times | tiny bantam chick in a bucket helmet, flapping into battle with a wooden sword and a chicken-leg snack |
-| 1143 | 2 Rookie | **Raidrooster** | Brawl/Metal | - | reckless rooster knight in plate armor charging alone at a dragon, shouting with its beak wide open |
+| 1247 | 1 Seedling | **Chargelet** | Brawl | Win a battle using the first move every turn 25 times | tiny bantam chick in a bucket helmet, flapping into battle with a wooden sword and a chicken-leg snack |
+| 1248 | 2 Rookie | **Raidrooster** | Brawl/Metal | Level 40 with 2 or more other Brawl-type Echoes in your party | reckless rooster knight in plate armor charging alone at a dragon, shouting with its beak wide open |
+| 1249 | 3 Veteran | **Warcrower** | Brawl/Metal | Level up after your first raid is done | battle-scarred rooster warlord in dented plate with a raid banner on its back, crowing so loud the banner ripples |
+| 1250 | 4 Elite | **Mythroost** | Brawl/Radiant | - | legendary golden-plumed rooster champion in shining armor atop a defeated dragon, beak open in a victory crow of light |
 
 ### Boxtortle line (SPLIT)
 _Nod: the gruff stealth soldier who hides in a cardboard box, and his cloned twin brother who turned against him_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 1144 | 1 Seedling | **Boxtortle** | Shadow | Level up after winning 10 battles without being hit | little box turtle peeking out from under a cardboard box with a periscope, a dark bandana trailing |
-| 1145 | 2 Rookie | **Sneaktortle** | Shadow/Metal | Level 42 (or Trade it holding a Clone Gene -> Twintortle) | box turtle in a grey sneaking suit pressing against a wall, a ! alert mark popping over a guard |
-| 1146 | 3 Veteran | **Ghosttortle** | Shadow/Metal | - | veteran box turtle in a sneaking suit with a long bandana, a giant walking tank looming behind it |
-| 1147 | 3 Veteran (branch) | **Twintortle** | Shadow/Blaze | - | SPLIT PATH: smug twin box turtle with swept-back blond-tipped crest and a long coat, standing on a tank |
+| 1251 | 1 Seedling | **Boxtortle** | Shadow | Level up after winning 10 battles without being hit | little box turtle peeking out from under a cardboard box with a periscope, a dark bandana trailing |
+| 1252 | 2 Rookie | **Sneaktortle** | Shadow/Metal | Level 42 (or Trade it holding a Clone Gene -> Twintortle) | box turtle in a grey sneaking suit pressing against a wall, a ! alert mark popping over a guard |
+| 1253 | 3 Veteran | **Ghosttortle** | Shadow/Metal | - | veteran box turtle in a sneaking suit with a long bandana, a giant walking tank looming behind it |
+| 1254 | 3 Veteran (branch) | **Twintortle** | Shadow/Blaze | - | SPLIT PATH: smug twin box turtle with swept-back blond-tipped crest and a long coat, standing on a tank |
 
 ### Drillatee line (SPLIT)
 _Nod: the armored diving-suit guardian and the tiny girl he protects in the underwater city, where you rescue or harvest the girls_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 1148 | 1 Seedling | **Drillatee** | Tide | Level 22 | chubby manatee calf in a small brass diving helmet with glowing round porthole windows |
-| 1149 | 2 Rookie | **Diveatee** | Tide/Metal | Level 40 after rescuing 7 Echoes (release 7 Echoes caught in Respawn Reach) (or Use a Harvest Vial -> Plasmatee) | manatee in a heavy brass diving suit with a drill arm, a tiny glowing sprite riding its back |
-| 1150 | 3 Veteran | **Guardatee** | Tide/Radiant | - | huge brass-suited manatee guardian with warm golden portholes, sheltering a crowd of little sprites |
-| 1151 | 3 Veteran (branch) | **Plasmatee** | Tide/Venom | - | SPLIT PATH: hulking manatee in a rusted brass suit with red glowing portholes and a dripping spliced-gene drill |
+| 1255 | 1 Seedling | **Drillatee** | Tide | Level 22 | chubby manatee calf in a small brass diving helmet with glowing round porthole windows |
+| 1256 | 2 Rookie | **Diveatee** | Tide/Metal | Level 40 after rescuing 7 Echoes (release 7 Echoes caught in Respawn Reach) (or Use a Harvest Vial -> Plasmatee) | manatee in a heavy brass diving suit with a drill arm, a tiny glowing sprite riding its back |
+| 1257 | 3 Veteran | **Guardatee** | Tide/Radiant | - | huge brass-suited manatee guardian with warm golden portholes, sheltering a crowd of little sprites |
+| 1258 | 3 Veteran (branch) | **Plasmatee** | Tide/Venom | - | SPLIT PATH: hulking manatee in a rusted brass suit with red glowing portholes and a dripping spliced-gene drill |
 
 ### Crewpole line (SPLIT)
 _Nod: the spaceship party game where crewmates finish tasks while a hidden impostor sabotages them_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 1152 | 1 Seedling | **Crewpole** | Pixel | Level 24 during the day (or Level 24 at night holding a Sabotage Chip -> Sustoad) | little tadpole in a round bubble space helmet with a backpack oxygen tank, waving a task tablet |
-| 1153 | 2 Rookie | **Taskfrog** | Pixel/Mind | - | young spacefaring frog in a puffy suit with a bubble helmet, a completed task checklist glowing |
-| 1154 | 2 Rookie (branch) | **Sustoad** | Pixel/Shadow | - | SPLIT PATH: shifty spacesuit toad with a bubble helmet hiding a mouth full of needle teeth, venting through a grate |
+| 1259 | 1 Seedling | **Crewpole** | Pixel | Level 24 during the day (or Level 24 at night holding a Sabotage Chip -> Sustoad) | little tadpole in a round bubble space helmet with a backpack oxygen tank, waving a task tablet |
+| 1260 | 2 Rookie | **Taskfrog** | Pixel/Mind | Level 42 on the Orbit Deck bridge | young spacefaring frog in a puffy suit with a bubble helmet, a completed task checklist glowing |
+| 1261 | 3 Veteran | **Bridgefrog** | Pixel/Radiant | - | tall frog captain in a gleaming star-badged spacesuit at a ship's wheel of screens, every task light on the console green |
+| 1262 | 2 Rookie (branch) | **Sustoad** | Pixel/Shadow | Win 3 battles in a row at night | SPLIT PATH: shifty spacesuit toad with a bubble helmet hiding a mouth full of needle teeth, venting through a grate |
+| 1263 | 3 Veteran (branch) | **Ventoad** | Shadow/Venom | - | SPLIT PATH: huge sly spacesuit toad bursting from a floor vent, cracked bubble helmet, long tongue and red emergency lights spinning |
 
 ### Embraven line
 _Nod: the prince of the underworld who keeps dying and trying again to escape his father's realm in the mythic roguelike_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 1155 | 1 Seedling | **Embraven** | Blaze | Level 18 | young raven with a laurel of tiny flames on its head and feet trailing embers |
-| 1156 | 2 Rookie | **Runraven** | Blaze/Shadow | Win 5 battles in a row without healing | raven prince in a red cape with a short blade, flame laurel bright, boon symbols orbiting it |
-| 1157 | 3 Veteran | **Boonraven** | Blaze/Divine | Win 10 battles in a row without healing (New Game+ only) | raven prince dashing through red underworld halls, wings wreathed in gifts of light from gods |
-| 1158 | 4 Elite | **Escaraven** | Blaze/Divine | - | regal raven prince standing on the surface under a sunrise, flaming laurel crown and a three-headed dog's collar in its talon |
+| 1264 | 1 Seedling | **Embraven** | Blaze | Level 18 | young raven with a laurel of tiny flames on its head and feet trailing embers |
+| 1265 | 2 Rookie | **Runraven** | Blaze/Shadow | Win 5 battles in a row without healing | raven prince in a red cape with a short blade, flame laurel bright, boon symbols orbiting it |
+| 1266 | 3 Veteran | **Boonraven** | Blaze/Divine | Win 10 battles in a row without healing (New Game+ only) | raven prince dashing through red underworld halls, wings wreathed in gifts of light from gods |
+| 1267 | 4 Elite | **Escaraven** | Blaze/Divine | - | regal raven prince standing on the surface under a sunrise, flaming laurel crown and a three-headed dog's collar in its talon |
 
 ### Blankit line (MULTI-FORM)
 _Nod: the blank player-one hero of job-class fantasy RPGs who becomes a warrior, mage, thief or healer depending on the class chosen_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 1159 | 1 Seedling | **Blankit** | Pixel | Several evolutions: Use a Knight Crest -> Valorkit; Use an Arcane Scroll -> Spellkit; Use a Shade Cloak -> Sneakit; Use a Mend Charm -> Healkit; Use a Longbow Token -> Archkit; Use a Lute Pick -> Bardkit; Use Monk Wraps -> Fistkit; Use a Summon Gem -> Callkit | featureless grey placeholder kitten made of plain pixels with a floating blinking P1 marker over its head |
-| 1160 | 2 Rookie (form) | **Valorkit** | Metal/Brawl | - | pixel kitten knight in heavy blue plate armor with a big sword and a kite shield |
-| 1161 | 2 Rookie (form) | **Spellkit** | Mind/Blaze | - | pixel kitten mage in a pointed blue straw hat and robe, eyes glowing yellow, a fire spell in its paw |
-| 1162 | 2 Rookie (form) | **Sneakit** | Shadow/Pixel | - | pixel kitten rogue in a dark green hood with twin daggers and a jingling stolen coin purse |
-| 1163 | 2 Rookie (form) | **Healkit** | Radiant/Spirit | - | pixel kitten healer in a white robe with red trim, a staff topped with a glowing heart |
-| 1164 | 2 Rookie (form) | **Archkit** | Verdant/Gale | - | pixel kitten ranger in a leaf cloak drawing a longbow, a feather in its cap |
-| 1165 | 2 Rookie (form) | **Bardkit** | Toon/Mind | - | pixel kitten bard in a plumed hat strumming a lute, glowing music notes buffing friends |
-| 1166 | 2 Rookie (form) | **Fistkit** | Ki/Brawl | - | pixel kitten monk with bandaged paws and a topknot, mid flying kick in an orange gi |
-| 1167 | 2 Rookie (form) | **Callkit** | Divine/Pixel | - | pixel kitten summoner with a horn headband and a giant spectral beast rising behind it |
+| 1268 | 1 Seedling | **Blankit** | Pixel | Several evolutions: Use a Knight Crest -> Valorkit; Use an Arcane Scroll -> Spellkit; Use a Shade Cloak -> Sneakit; Use a Mend Charm -> Healkit; Use a Longbow Token -> Archkit; Use a Lute Pick -> Bardkit; Use Monk Wraps -> Fistkit; Use a Summon Gem -> Callkit | featureless grey placeholder kitten made of plain pixels with a floating blinking P1 marker over its head |
+| 1269 | 2 Rookie (form) | **Valorkit** | Metal/Brawl | Level 40 | pixel kitten knight in heavy blue plate armor with a big sword and a kite shield |
+| 1270 | 3 Veteran (form) | **Aegiskit** | Metal/Radiant | - | pixel kitten paladin in gleaming gold-trimmed plate with a tower shield and a glowing greatsword, a cape snapping behind |
+| 1271 | 2 Rookie (form) | **Spellkit** | Mind/Blaze | Level up while it knows 4 Mind or Blaze moves | pixel kitten mage in a pointed blue straw hat and robe, eyes glowing yellow, a fire spell in its paw |
+| 1272 | 3 Veteran (form) | **Sagekit** | Mind/Blaze | - | pixel kitten archmage in a tall starry hat and long robe, eyes blazing gold, three spell circles orbiting its paws |
+| 1273 | 2 Rookie (form) | **Sneakit** | Shadow/Pixel | Level 38 at night | pixel kitten rogue in a dark green hood with twin daggers and a jingling stolen coin purse |
+| 1274 | 3 Veteran (form) | **Shadekit** | Shadow/Pixel | - | pixel kitten master thief in a flowing black hood, twin glowing daggers and a cloak of flickering missing pixels |
+| 1275 | 2 Rookie (form) | **Healkit** | Radiant/Spirit | Level up with max Bond | pixel kitten healer in a white robe with red trim, a staff topped with a glowing heart |
+| 1276 | 3 Veteran (form) | **Saintkit** | Radiant/Divine | - | pixel kitten high healer in white and gold vestments, a halo of hearts and a tall staff raining soft light |
+| 1277 | 2 Rookie (form) | **Archkit** | Verdant/Gale | Level up after walking 3,000 steps with it leading your party | pixel kitten ranger in a leaf cloak drawing a longbow, a feather in its cap |
+| 1278 | 3 Veteran (form) | **Wildkit** | Verdant/Gale | - | pixel kitten master ranger in a mossy cloak with a great antler bow, a hawk companion on its shoulder |
+| 1279 | 2 Rookie (form) | **Bardkit** | Toon/Mind | Win 10 battles in a row | pixel kitten bard in a plumed hat strumming a lute, glowing music notes buffing friends |
+| 1280 | 3 Veteran (form) | **Maestrokit** | Toon/Mind | - | pixel kitten maestro in a grand feathered hat, a golden lute and a baton conducting a swirling orchestra of notes |
+| 1281 | 2 Rookie (form) | **Fistkit** | Ki/Brawl | Win 20 battles using only physical moves | pixel kitten monk with bandaged paws and a topknot, mid flying kick in an orange gi |
+| 1282 | 3 Veteran (form) | **Zenkit** | Ki/Brawl | - | pixel kitten grandmaster in a flowing saffron gi, floating cross-legged, a ring of chi fists glowing around it |
+| 1283 | 2 Rookie (form) | **Callkit** | Divine/Pixel | Level 50 in New Game+ | pixel kitten summoner with a horn headband and a giant spectral beast rising behind it |
+| 1284 | 3 Veteran (form) | **Eidolkit** | Divine/Pixel | - | pixel kitten grand summoner with a jeweled horn crown, three towering spectral beasts rising from a glowing gate |
 
 ### Sovereigns
 
@@ -2909,480 +3026,503 @@ _Nod: the antlered, ever-hungry winter spirit of north-woods legend (wendigo-typ
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 1168 | 1 Seedling | **Gnawfawn** | Frost | Level 20 | gaunt little white fawn with frost-tipped antler nubs, hollow moonlight-blue eyes and a tummy that rumbles in the snow |
-| 1169 | 2 Rookie | **Hungerhorn** | Frost/Dread | Level 36 in a blizzard on Frostpeak (or Level 36 at max Bond after sharing a meal at the Barrow's Rest campfire (the hunger curse breaks) -> Hearthstag) | lanky pale deer-creature with branching icy antlers, shaggy ribbed fur and breath that freezes into curling mist |
-| 1170 | 3 Veteran | **Famishade** | Frost/Dread | Level 54 | towering thin antlered stalker of the snowy pines, frost trailing from its long claws and blue fog pooling around its hooves |
-| 1171 | 4 Elite | **Wintermaw** | Frost/Dread | - | colossal antlered winter spirit whose antlers hold a whole frozen forest, a blizzard swirling from its open jaws under a pale moon |
-| 1172 | 3 Veteran (branch) | **Hearthstag** | Frost/Radiant | Level 54 | SPLIT PATH: sturdy white stag with a full fluffy winter coat, its antlers wrapped in a warm orange campfire glow |
-| 1173 | 4 Elite (branch) | **Kindlehorn** | Blaze/Frost | - | SPLIT PATH: great white elk spirit whose antlers burn like a gentle campfire, melting the snow into wildflowers beneath it |
+| 1285 | 1 Seedling | **Gnawfawn** | Frost | Level 20 | gaunt little white fawn with frost-tipped antler nubs, hollow moonlight-blue eyes and a tummy that rumbles in the snow |
+| 1286 | 2 Rookie | **Hungerhorn** | Frost/Dread | Level 36 in a blizzard on Frostpeak (or Level 36 at max Bond after sharing a meal at the Barrow's Rest campfire (the hunger curse breaks) -> Hearthstag) | lanky pale deer-creature with branching icy antlers, shaggy ribbed fur and breath that freezes into curling mist |
+| 1287 | 3 Veteran | **Famishade** | Frost/Dread | Level 54 | towering thin antlered stalker of the snowy pines, frost trailing from its long claws and blue fog pooling around its hooves |
+| 1288 | 4 Elite | **Wintermaw** | Frost/Dread | - | colossal antlered winter spirit whose antlers hold a whole frozen forest, a blizzard swirling from its open jaws under a pale moon |
+| 1289 | 3 Veteran (branch) | **Hearthstag** | Frost/Radiant | Level 54 | SPLIT PATH: sturdy white stag with a full fluffy winter coat, its antlers wrapped in a warm orange campfire glow |
+| 1290 | 4 Elite (branch) | **Kindlehorn** | Blaze/Frost | - | SPLIT PATH: great white elk spirit whose antlers burn like a gentle campfire, melting the snow into wildflowers beneath it |
 
 ### Dishlet line
 _Nod: the kappa, the Japanese river imp with a water-filled dish on its head who must bow back when you bow to it_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 1174 | 1 Seedling | **Dishlet** | Tide | Level 18 | tiny green turtle-backed imp with a shallow dish of water on its head, a duck beak and webbed little hands |
-| 1175 | 2 Rookie | **Sumoshell** | Tide/Brawl | Level up at Gloomwater Bog holding a Fresh Cucumber | stout turtle-shelled river imp crouched in a sumo stance, its head-dish brimming and sloshing, beak grinning |
-| 1176 | 3 Veteran | **Brookbeak** | Tide/Brawl | Level 48 after bowing (using Bow) 30 times | muscular mossy river imp bowing politely, water pouring from its head-dish into a stream that coils around its arms |
-| 1177 | 4 Elite | **Torrentkap** | Tide/Brawl | - | giant river-guardian imp with a shell like a mossy boulder, a waterfall spilling endlessly from the great dish on its head |
+| 1291 | 1 Seedling | **Dishlet** | Tide | Level 18 | tiny green turtle-backed imp with a shallow dish of water on its head, a duck beak and webbed little hands |
+| 1292 | 2 Rookie | **Sumoshell** | Tide/Brawl | Level up at Gloomwater Bog holding a Fresh Cucumber | stout turtle-shelled river imp crouched in a sumo stance, its head-dish brimming and sloshing, beak grinning |
+| 1293 | 3 Veteran | **Brookbeak** | Tide/Brawl | Level 48 after bowing (using Bow) 30 times | muscular mossy river imp bowing politely, water pouring from its head-dish into a stream that coils around its arms |
+| 1294 | 4 Elite | **Torrentkap** | Tide/Brawl | - | giant river-guardian imp with a shell like a mossy boulder, a waterfall spilling endlessly from the great dish on its head |
 
 ### Leafpup line
 _Nod: the tanuki, Japan's cheerful shapeshifting raccoon dog who balances a leaf on its head to change shape_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 1178 | 1 Seedling | **Leafpup** | Verdant | Level 17 | round brown raccoon-dog pup with a black eye mask, a green leaf balanced on its head and a bushy striped tail |
-| 1179 | 2 Rookie | **Fibnuki** | Verdant/Mind | Use a Shifting Leaf | chubby raccoon-dog in a straw hat, half-disguised as a teakettle with its striped tail still poking out |
-| 1180 | 3 Veteran | **Drumbelly** | Verdant/Mind | Level 50 under a full moon | big-bellied raccoon-dog drumming on its round tummy under the moon, a swirl of leaves turning into lanterns around it |
-| 1181 | 4 Elite | **Grandnuki** | Mind/Verdant | - | huge jolly raccoon-dog elder in a leaf cloak, a whole illusion village of glowing lanterns rising from its giant leaf |
+| 1295 | 1 Seedling | **Leafpup** | Verdant | Level 17 | round brown raccoon-dog pup with a black eye mask, a green leaf balanced on its head and a bushy striped tail |
+| 1296 | 2 Rookie | **Fibnuki** | Verdant/Mind | Use a Shifting Leaf | chubby raccoon-dog in a straw hat, half-disguised as a teakettle with its striped tail still poking out |
+| 1297 | 3 Veteran | **Drumbelly** | Verdant/Mind | Level 50 under a full moon | big-bellied raccoon-dog drumming on its round tummy under the moon, a swirl of leaves turning into lanterns around it |
+| 1298 | 4 Elite | **Grandnuki** | Mind/Verdant | - | huge jolly raccoon-dog elder in a leaf cloak, a whole illusion village of glowing lanterns rising from its giant leaf |
 
 ### Billabub line
 _Nod: the bunyip, the booming swamp creature of Australian billabong legend_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 1182 | 1 Seedling | **Billabub** | Tide | Level 22 | small furry swamp-brown water pup with seal flippers, a dog-like snout and reeds stuck in its whiskers |
-| 1183 | 2 Rookie | **Reedbellow** | Tide/Dread | Level up in Gloomwater Bog at night | shaggy dark water beast half-hidden in reeds, cheeks puffed as it booms a deep call across the misty swamp |
-| 1184 | 3 Veteran | **Boomwallow** | Tide/Dread | - | huge tusked swamp monster rising from a misty billabong, mud and lilies sliding off its shaggy back as it bellows |
+| 1299 | 1 Seedling | **Billabub** | Tide | Level 22 | small furry swamp-brown water pup with seal flippers, a dog-like snout and reeds stuck in its whiskers |
+| 1300 | 2 Rookie | **Reedbellow** | Tide/Dread | Level up in Gloomwater Bog at night | shaggy dark water beast half-hidden in reeds, cheeks puffed as it booms a deep call across the misty swamp |
+| 1301 | 3 Veteran | **Boomwallow** | Tide/Dread | - | huge tusked swamp monster rising from a misty billabong, mud and lilies sliding off its shaggy back as it bellows |
 
 ### Mokelet line
 _Nod: mokele-mbembe, the long-necked river-blocking beast said to live in the swamps of the Congo Basin_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 1185 | 1 Seedling | **Mokelet** | Stone | Level 25 | little grey-green long-necked river reptile with stubby elephant-like legs and river pebbles on its back |
-| 1186 | 2 Rookie | **Damneck** | Stone/Tide | Level 46 after using Surf 50 times | long-necked swamp reptile lying across a river like a living dam, water rushing around its mossy grey body |
-| 1187 | 3 Veteran | **Basinsaur** | Stone/Tide | - | enormous sauropod-like river guardian wading through jungle swamp, vines on its neck and a waterfall off its tail |
+| 1302 | 1 Seedling | **Mokelet** | Stone | Level 25 | little grey-green long-necked river reptile with stubby elephant-like legs and river pebbles on its back |
+| 1303 | 2 Rookie | **Damneck** | Stone/Tide | Level 46 after using Surf 50 times | long-necked swamp reptile lying across a river like a living dam, water rushing around its mossy grey body |
+| 1304 | 3 Veteran | **Basinsaur** | Stone/Tide | - | enormous sauropod-like river guardian wading through jungle swamp, vines on its neck and a waterfall off its tail |
 
 ### Pelkit line (SPLIT)
 _Nod: the selkie, the seal of Scottish and Irish island tales that sheds its skin to walk on land_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 1188 | 1 Seedling | **Pelkit** | Tide | Level 20 | round grey seal pup with huge dark eyes and a silvery pelt that looks one size too big |
-| 1189 | 2 Rookie | **Skinseal** | Tide/Spirit | Level 38 on the Morrowby shore under a full moon (it keeps its coat and returns to the sea) (or Use a Sealskin Coat at the Morrowby Lighthouse (it chooses the shore) -> Hearthseal) | sleek seal whose silvery pelt slips off one shoulder like a coat, a shy glowing paw-hand peeking out |
-| 1190 | 3 Veteran | **Tidemantle** | Tide/Spirit | Level 55 | graceful moonlit seal spirit wrapped tightly in its shimmering pelt, gliding through waves of blue mist |
-| 1191 | 4 Elite | **Selkiara** | Tide/Spirit | - | majestic seal queen of the moonlit sea with a pelt like a flowing silver gown and a crown of pearly sea foam |
-| 1192 | 3 Veteran (branch) | **Hearthseal** | Tide/Radiant | Level 55 | SPLIT PATH: seal-folk Echo standing on two feet, its pelt worn as a hooded cloak, holding a warm orange fishing lantern |
-| 1193 | 4 Elite (branch) | **Harborkeep** | Tide/Radiant | - | SPLIT PATH: tall seal-folk keeper in a silver sealskin cloak, a lighthouse lamp glowing in its paws to guide boats home |
+| 1305 | 1 Seedling | **Pelkit** | Tide | Level 20 | round grey seal pup with huge dark eyes and a silvery pelt that looks one size too big |
+| 1306 | 2 Rookie | **Skinseal** | Tide/Spirit | Level 38 on the Morrowby shore under a full moon (it keeps its coat and returns to the sea) (or Use a Sealskin Coat at the Morrowby Lighthouse (it chooses the shore) -> Hearthseal) | sleek seal whose silvery pelt slips off one shoulder like a coat, a shy glowing paw-hand peeking out |
+| 1307 | 3 Veteran | **Tidemantle** | Tide/Spirit | Level 55 | graceful moonlit seal spirit wrapped tightly in its shimmering pelt, gliding through waves of blue mist |
+| 1308 | 4 Elite | **Selkiara** | Tide/Spirit | - | majestic seal queen of the moonlit sea with a pelt like a flowing silver gown and a crown of pearly sea foam |
+| 1309 | 3 Veteran (branch) | **Hearthseal** | Tide/Radiant | Level 55 | SPLIT PATH: seal-folk Echo standing on two feet, its pelt worn as a hooded cloak, holding a warm orange fishing lantern |
+| 1310 | 4 Elite (branch) | **Harborkeep** | Tide/Radiant | - | SPLIT PATH: tall seal-folk keeper in a silver sealskin cloak, a lighthouse lamp glowing in its paws to guide boats home |
 
 ### Wailette line (SPLIT)
 _Nod: the banshee, the keening spirit of Irish family legend who cries out before a misfortune_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 1194 | 1 Seedling | **Wailette** | Spirit | Level 22 at night | small pale ghost wisp with long silver hair, a tattered grey shawl and a wide open mouth mid-cry |
-| 1195 | 2 Rookie | **Keenwisp** | Spirit/Dread | Level 40 in Gravenhollow at night (or Level 40 at max Bond (it wails to warn, not to frighten) -> Wardkeen) | floating ghostly figure in a hooded green cloak, silver hair streaming, her cry rippling the fog like water |
-| 1196 | 3 Veteran | **Dirgeveil** | Spirit/Dread | - | tall mourning spirit in a flowing grey veil drifting over a misty moor, her wail shattering moonlight into shards |
-| 1197 | 3 Veteran (branch) | **Wardkeen** | Spirit/Radiant | - | SPLIT PATH: gentle guardian spirit in a glowing white shawl, her silver hair lit like a lighthouse beam sweeping through the fog |
+| 1311 | 1 Seedling | **Wailette** | Spirit | Level 22 at night | small pale ghost wisp with long silver hair, a tattered grey shawl and a wide open mouth mid-cry |
+| 1312 | 2 Rookie | **Keenwisp** | Spirit/Dread | Level 40 in Gravenhollow at night (or Level 40 at max Bond (it wails to warn, not to frighten) -> Wardkeen) | floating ghostly figure in a hooded green cloak, silver hair streaming, her cry rippling the fog like water |
+| 1313 | 3 Veteran | **Dirgeveil** | Spirit/Dread | - | tall mourning spirit in a flowing grey veil drifting over a misty moor, her wail shattering moonlight into shards |
+| 1314 | 3 Veteran (branch) | **Wardkeen** | Spirit/Radiant | - | SPLIT PATH: gentle guardian spirit in a glowing white shawl, her silver hair lit like a lighthouse beam sweeping through the fog |
 
 ### Claylet line
 _Nod: the clay golem of Prague legend, a guardian brought to life by a word written on its brow_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 1198 | 1 Seedling | **Claylet** | Stone | Level 18 | small lumpy river-clay figure with thumbprint dents and a single glowing letter pressed into its forehead |
-| 1199 | 2 Rookie | **Kilnguard** | Stone/Brawl | Use a Word Scroll | sturdy baked-clay guardian with cracked orange kiln-fired arms and a glowing rune on its brow |
-| 1200 | 3 Veteran | **Runebrow** | Stone/Mind | Level 42 | tall clay sentinel covered in carved glowing runes, a rolled paper scroll tucked into a slot in its forehead |
-| 1201 | 4 Elite | **Clayward** | Stone/Mind | Level 58 at max Bond | massive clay protector standing at a town gate, runes glowing moonlight blue across its body and lanterns hung on its arms |
-| 1202 | 5 Ascended | **Templem** | Stone/Mind | - | colossal ancient clay guardian whose body is a whole old stone town wall, a great glowing word blazing on its brow |
+| 1315 | 1 Seedling | **Claylet** | Stone | Level 18 | small lumpy river-clay figure with thumbprint dents and a single glowing letter pressed into its forehead |
+| 1316 | 2 Rookie | **Kilnguard** | Stone/Brawl | Use a Word Scroll | sturdy baked-clay guardian with cracked orange kiln-fired arms and a glowing rune on its brow |
+| 1317 | 3 Veteran | **Runebrow** | Stone/Mind | Level 42 | tall clay sentinel covered in carved glowing runes, a rolled paper scroll tucked into a slot in its forehead |
+| 1318 | 4 Elite | **Clayward** | Stone/Mind | Level 58 at max Bond | massive clay protector standing at a town gate, runes glowing moonlight blue across its body and lanterns hung on its arms |
+| 1319 | 5 Ascended | **Templem** | Stone/Mind | - | colossal ancient clay guardian whose body is a whole old stone town wall, a great glowing word blazing on its brow |
 
 ### Wyvlet line
 _Nod: the wyvern, the two-legged, sting-tailed dragon of European heraldry_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 1203 | 1 Seedling | **Wyvlet** | Gale | Level 20 | little two-legged dragonling with bat-like wings, a curled barbed tail and swamp-green scales |
-| 1204 | 2 Rookie | **Stingwing** | Gale/Venom | Level 36 | lean wyvern swooping with its barbed tail raised, venom glowing green at the tip, leathery wings spread |
-| 1205 | 3 Veteran | **Heraldrake** | Gale/Venom | Level 56 at Castle Nocturne | proud two-legged dragon perched on a castle battlement like a crest, tattered banners caught on its wings |
-| 1206 | 4 Elite | **Bannerwyrm** | Venom/Gale | - | giant heraldic wyvern circling Castle Nocturne's towers, wings painted like great banners and a glowing venom tail |
+| 1320 | 1 Seedling | **Wyvlet** | Gale | Level 20 | little two-legged dragonling with bat-like wings, a curled barbed tail and swamp-green scales |
+| 1321 | 2 Rookie | **Stingwing** | Gale/Venom | Level 36 | lean wyvern swooping with its barbed tail raised, venom glowing green at the tip, leathery wings spread |
+| 1322 | 3 Veteran | **Heraldrake** | Gale/Venom | Level 56 at Castle Nocturne | proud two-legged dragon perched on a castle battlement like a crest, tattered banners caught on its wings |
+| 1323 | 4 Elite | **Bannerwyrm** | Venom/Gale | - | giant heraldic wyvern circling Castle Nocturne's towers, wings painted like great banners and a glowing venom tail |
 
 ### Kelpfoal line (SPLIT)
 _Nod: the kelpie, the shape-shifting water horse of Scottish lochs that can be tamed with its own bridle_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 1207 | 1 Seedling | **Kelpfoal** | Tide | Level 24 in fog | dripping dark-green foal with a mane of tangled pondweed and shiny wet hooves leaving puddles |
-| 1208 | 2 Rookie | **Lochmare** | Tide/Dread | Level 44 at Loch Morrow at night (or Use a Silver Bridle (it is tamed) -> Bridlemere) | sleek black-green water horse rising from the loch, weedy mane streaming and eyes glowing pale green in the fog |
-| 1209 | 3 Veteran | **Mistcharger** | Tide/Dread | Level 58 | wild water horse galloping across the surface of a foggy loch, its body half made of crashing waves |
-| 1210 | 4 Elite | **Floodsteed** | Tide/Dread | - | colossal storm-dark water horse whose mane is a rushing flood, lightning-lit waves rearing behind it |
-| 1211 | 3 Veteran (branch) | **Bridlemere** | Tide/Radiant | Level 58 | SPLIT PATH: proud water horse wearing a gleaming silver bridle, its mane flowing like a clear stream and a saddle of shells |
-| 1212 | 4 Elite (branch) | **Brookcourser** | Tide/Radiant | - | SPLIT PATH: noble river horse in silver tack galloping over moonlit water, every hoofbeat blooming into white water lilies |
+| 1324 | 1 Seedling | **Kelpfoal** | Tide | Level 24 in fog | dripping dark-green foal with a mane of tangled pondweed and shiny wet hooves leaving puddles |
+| 1325 | 2 Rookie | **Lochmare** | Tide/Dread | Level 44 at Loch Morrow at night (or Use a Silver Bridle (it is tamed) -> Bridlemere) | sleek black-green water horse rising from the loch, weedy mane streaming and eyes glowing pale green in the fog |
+| 1326 | 3 Veteran | **Mistcharger** | Tide/Dread | Level 58 | wild water horse galloping across the surface of a foggy loch, its body half made of crashing waves |
+| 1327 | 4 Elite | **Floodsteed** | Tide/Dread | - | colossal storm-dark water horse whose mane is a rushing flood, lightning-lit waves rearing behind it |
+| 1328 | 3 Veteran (branch) | **Bridlemere** | Tide/Radiant | Level 58 | SPLIT PATH: proud water horse wearing a gleaming silver bridle, its mane flowing like a clear stream and a saddle of shells |
+| 1329 | 4 Elite (branch) | **Brookcourser** | Tide/Radiant | - | SPLIT PATH: noble river horse in silver tack galloping over moonlit water, every hoofbeat blooming into white water lilies |
 
 ### Antlerhop line
 _Nod: the jackalope, the antlered jackrabbit of Wild West tall tales_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 1213 | 1 Seedling | **Antlerhop** | Verdant | Level up at dusk in Whispering Pines | fluffy brown jackrabbit kit with tall ears and two tiny forked antlers sprouting between them |
-| 1214 | 2 Rookie | **Jackhorn** | Verdant/Brawl | - | muscular long-eared jackrabbit with a big rack of deer antlers, leaping over sagebrush at sunset |
+| 1330 | 1 Seedling | **Antlerhop** | Verdant | Level up at dusk in Whispering Pines | fluffy brown jackrabbit kit with tall ears and two tiny forked antlers sprouting between them |
+| 1331 | 2 Rookie | **Jackhorn** | Verdant/Brawl | Level 36 | muscular long-eared jackrabbit with a big rack of deer antlers, leaping over sagebrush at sunset |
+| 1332 | 3 Veteran | **Sagerack** | Verdant/Brawl | Level up on Redrock Mesa during a full moon | big rangy jackalope whose branching antlers sprout sagebrush and desert blossoms, thumping a hind foot like a drum |
+| 1333 | 4 Elite | **Mesacrown** | Verdant/Stone | - | legendary giant jackalope standing on a red mesa under a full moon, its antlers spreading like a sunset-lit tree of sandstone |
 
 ### Rumblet line
 _Nod: the thunderbird, the great storm-bringing sky bird of many Indigenous North American stories, shown as a respectful sky guardian_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 1215 | 1 Seedling | **Rumblet** | Volt | Level 22 | fluffy storm-grey eaglet with tiny crackling wingtips and a puff of rain cloud for a crest |
-| 1216 | 2 Rookie | **Stormbeak** | Volt/Gale | Level up during a thunderstorm in Gravenhollow | young storm eagle with zigzag wing markings, sparks crackling off its feathers as it rides the wind |
-| 1217 | 3 Veteran | **Skyclap** | Volt/Gale | Level 58 | huge eagle whose wingbeats clap like thunder, lightning flickering between its long flight feathers |
-| 1218 | 4 Elite | **Cloudthrone** | Volt/Gale | - | colossal sky-guardian eagle wrapped in storm clouds, its wings stretching across the whole sky, eyes flashing lightning |
+| 1334 | 1 Seedling | **Rumblet** | Volt | Level 22 | fluffy storm-grey eaglet with tiny crackling wingtips and a puff of rain cloud for a crest |
+| 1335 | 2 Rookie | **Stormbeak** | Volt/Gale | Level up during a thunderstorm in Gravenhollow | young storm eagle with zigzag wing markings, sparks crackling off its feathers as it rides the wind |
+| 1336 | 3 Veteran | **Skyclap** | Volt/Gale | Level 58 | huge eagle whose wingbeats clap like thunder, lightning flickering between its long flight feathers |
+| 1337 | 4 Elite | **Cloudthrone** | Volt/Gale | - | colossal sky-guardian eagle wrapped in storm clouds, its wings stretching across the whole sky, eyes flashing lightning |
 
 ### Humplet line
 _Nod: Ogopogo, the many-humped lake serpent said to swim in Okanagan Lake, Canada_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 1219 | 1 Seedling | **Humplet** | Tide | Level 20 | small green lake serpent pup whose wavy back makes three cute humps above the water |
-| 1220 | 2 Rookie | **Coilhump** | Tide/Dread | Level 46 in the fog called by the Fog Horn | long lake serpent with a horse-like head and a row of humps rolling across the misty water |
-| 1221 | 3 Veteran | **Lakewinder** | Tide/Dread | - | enormous many-humped serpent looping across a whole foggy lake, its horse-like head rising under the moon |
+| 1338 | 1 Seedling | **Humplet** | Tide | Level 20 | small green lake serpent pup whose wavy back makes three cute humps above the water |
+| 1339 | 2 Rookie | **Coilhump** | Tide/Dread | Level 46 in the fog called by the Fog Horn | long lake serpent with a horse-like head and a row of humps rolling across the misty water |
+| 1340 | 3 Veteran | **Lakewinder** | Tide/Dread | - | enormous many-humped serpent looping across a whole foggy lake, its horse-like head rising under the moon |
 
 ### Strollet line
 _Nod: the Fresno nightcrawler, the pale walking-trousers figure caught strolling past a security camera_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 1222 | 1 Seedling | **Strollet** | Spirit | Level 30 at night on Lamplight Lane | small pale glowing figure that is just two long white legs with a tiny round top, waddling across a lawn |
-| 1223 | 2 Rookie | **Nightstrider** | Spirit/Shadow | - | tall white stilt-legged figure striding silently down a moonlit street, its little head bobbing high above |
+| 1341 | 1 Seedling | **Strollet** | Spirit | Level 30 at night on Lamplight Lane | small pale glowing figure that is just two long white legs with a tiny round top, waddling across a lawn |
+| 1342 | 2 Rookie | **Nightstrider** | Spirit/Shadow | Level up after walking 3,000 steps together with it leading the party | tall white stilt-legged figure striding silently down a moonlit street, its little head bobbing high above |
+| 1343 | 3 Veteran | **Moonstilt** | Spirit/Shadow | - | towering pale stilt-legged spirit stepping over rooftops in long glowing strides, moonlight shining through its slim white legs |
 
 ### Tearlet line (SPLIT)
 _Nod: La Llorona, the weeping woman of Mexican folklore who wanders the riverbanks at night, searching_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 1224 | 1 Seedling | **Tearlet** | Spirit | Level 24 near water at night | little ghostly willow sprite in a white lace veil, glowing moonlight-blue tears dripping into the reeds |
-| 1225 | 2 Rookie | **Rivermourn** | Spirit/Tide | Level 42 at night in the rain (or Use a Found Locket after reuniting the lost ducklings at Gloomwater Bog (it finds what it sought and moves on) -> Dawnveil) | veiled ghost spirit drifting along a misty riverbank, long willow-branch sleeves trailing in the water |
-| 1226 | 3 Veteran | **Wailwillow** | Spirit/Dread | - | tall weeping willow ghost whose branches are a long white veil, her tears filling the river with blue fog |
-| 1227 | 3 Veteran (branch) | **Dawnveil** | Spirit/Radiant | - | SPLIT PATH: serene white-veiled spirit glowing gold at sunrise, her tears turned to drifting fireflies, smiling at last |
+| 1344 | 1 Seedling | **Tearlet** | Spirit | Level 24 near water at night | little ghostly willow sprite in a white lace veil, glowing moonlight-blue tears dripping into the reeds |
+| 1345 | 2 Rookie | **Rivermourn** | Spirit/Tide | Level 42 at night in the rain (or Use a Found Locket after reuniting the lost ducklings at Gloomwater Bog (it finds what it sought and moves on) -> Dawnveil) | veiled ghost spirit drifting along a misty riverbank, long willow-branch sleeves trailing in the water |
+| 1346 | 3 Veteran | **Wailwillow** | Spirit/Dread | - | tall weeping willow ghost whose branches are a long white veil, her tears filling the river with blue fog |
+| 1347 | 3 Veteran (branch) | **Dawnveil** | Spirit/Radiant | - | SPLIT PATH: serene white-veiled spirit glowing gold at sunrise, her tears turned to drifting fireflies, smiling at last |
 
 ### Lupling line (SPLIT)
 _Nod: the werewolf and the loup-garou of European and Louisiana bayou folklore, a beast that changes under the full moon_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 1228 | 1 Seedling | **Lupling** | Dread | Level 20 at night | scruffy brown wolf pup in a too-big plaid shirt, ears perked toward a crescent moon |
-| 1229 | 2 Rookie | **Moonruff** | Dread/Brawl | Level 38 under a full moon (or Level 38 under a new moon holding a Moonsilver Collar (it is tamed) -> Hearthwolf) | half-wolf youngster with a shaggy mane bursting out of a torn plaid shirt, eyes glowing gold at the moon |
-| 1230 | 3 Veteran | **Garoulf** | Dread/Brawl | Level 55 | towering two-legged wolf beast howling on a foggy bayou dock, full moon blazing behind its bristling mane |
-| 1231 | 4 Elite | **Garoumane** | Dread/Shadow | - | colossal shadow-furred wolf lord whose mane swirls like storm clouds, a giant full moon caught in its eyes |
-| 1232 | 3 Veteran (branch) | **Hearthwolf** | Brawl/Radiant | Level 55 | SPLIT PATH: big friendly wolf wearing a shining moonsilver collar, curled up beside a cozy porch lamp |
-| 1233 | 4 Elite (branch) | **Lanternwolf** | Brawl/Radiant | - | SPLIT PATH: noble guardian wolf with a moonsilver collar and a lantern hung from it, leading lost hikers through the pines |
+| 1348 | 1 Seedling | **Lupling** | Dread | Level 20 at night | scruffy brown wolf pup in a too-big plaid shirt, ears perked toward a crescent moon |
+| 1349 | 2 Rookie | **Moonruff** | Dread/Brawl | Level 38 under a full moon (or Level 38 under a new moon holding a Moonsilver Collar (it is tamed) -> Hearthwolf) | half-wolf youngster with a shaggy mane bursting out of a torn plaid shirt, eyes glowing gold at the moon |
+| 1350 | 3 Veteran | **Garoulf** | Dread/Brawl | Level 55 | towering two-legged wolf beast howling on a foggy bayou dock, full moon blazing behind its bristling mane |
+| 1351 | 4 Elite | **Garoumane** | Dread/Shadow | - | colossal shadow-furred wolf lord whose mane swirls like storm clouds, a giant full moon caught in its eyes |
+| 1352 | 3 Veteran (branch) | **Hearthwolf** | Brawl/Radiant | Level 55 | SPLIT PATH: big friendly wolf wearing a shining moonsilver collar, curled up beside a cozy porch lamp |
+| 1353 | 4 Elite (branch) | **Lanternwolf** | Brawl/Radiant | - | SPLIT PATH: noble guardian wolf with a moonsilver collar and a lantern hung from it, leading lost hikers through the pines |
 
 ### Bogglim line
 _Nod: the will-o'-the-wisp, the drifting marsh light that leads travelers astray in British folklore_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 1234 | 1 Seedling | **Bogglim** | Blaze | Level 18 in fog | tiny floating ball of flickering pale-green flame with two bright eyes, bobbing over a bog |
-| 1235 | 2 Rookie | **Marshflick** | Blaze/Spirit | Level 34 in Gloomwater Bog at night | playful wisp of green-and-orange flame trailing sparks through the reeds, grinning like a lantern |
-| 1236 | 3 Veteran | **Lurelight** | Blaze/Spirit | Level 52 | tall wispy flame spirit holding out a beckoning flame-hand, little ghost lights trailing behind it |
-| 1237 | 4 Elite | **Wanderflame** | Blaze/Spirit | - | grand marsh-fire spirit made of dozens of swirling wisp lights, a whole misty bog glowing beneath it |
+| 1354 | 1 Seedling | **Bogglim** | Blaze | Level 18 in fog | tiny floating ball of flickering pale-green flame with two bright eyes, bobbing over a bog |
+| 1355 | 2 Rookie | **Marshflick** | Blaze/Spirit | Level 34 in Gloomwater Bog at night | playful wisp of green-and-orange flame trailing sparks through the reeds, grinning like a lantern |
+| 1356 | 3 Veteran | **Lurelight** | Blaze/Spirit | Level 52 | tall wispy flame spirit holding out a beckoning flame-hand, little ghost lights trailing behind it |
+| 1357 | 4 Elite | **Wanderflame** | Blaze/Spirit | - | grand marsh-fire spirit made of dozens of swirling wisp lights, a whole misty bog glowing beneath it |
 
 ### Cadepup line (SPLIT)
 _Nod: the cadejo of Central American folklore: a white spirit dog that guards night walkers, and a black one that tests them_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 1238 | 1 Seedling | **Cadepup** | Spirit | Level 30 during the day (or Level 30 at night -> Duskcadejo) | shaggy spirit puppy, half white and half black, with glowing ember eyes and little goat-like hooves |
-| 1239 | 2 Rookie | **Paleguard** | Spirit/Radiant | Level 52 | tall white spirit dog with goat hooves and glowing eyes, walking beside a lantern-lit dirt road |
-| 1240 | 3 Veteran | **Dawnhound** | Spirit/Radiant | - | great white guardian hound blazing with soft dawn light, chains of flowers around its neck, eyes like stars |
-| 1241 | 2 Rookie (branch) | **Duskcadejo** | Spirit/Dread | Level 52 | SPLIT PATH: lanky black spirit dog with goat hooves and ember-red eyes, rattling chains as it trots through the dark |
-| 1242 | 3 Veteran (branch) | **Gloamhound** | Shadow/Dread | - | SPLIT PATH: huge shadow-black hound with burning orange eyes and smoky fur, its rattling chains echoing down a moonlit road |
+| 1358 | 1 Seedling | **Cadepup** | Spirit | Level 30 during the day (or Level 30 at night -> Duskcadejo) | shaggy spirit puppy, half white and half black, with glowing ember eyes and little goat-like hooves |
+| 1359 | 2 Rookie | **Paleguard** | Spirit/Radiant | Level 52 | tall white spirit dog with goat hooves and glowing eyes, walking beside a lantern-lit dirt road |
+| 1360 | 3 Veteran | **Dawnhound** | Spirit/Radiant | - | great white guardian hound blazing with soft dawn light, chains of flowers around its neck, eyes like stars |
+| 1361 | 2 Rookie (branch) | **Duskcadejo** | Spirit/Dread | Level 52 | SPLIT PATH: lanky black spirit dog with goat hooves and ember-red eyes, rattling chains as it trots through the dark |
+| 1362 | 3 Veteran (branch) | **Gloamhound** | Shadow/Dread | - | SPLIT PATH: huge shadow-black hound with burning orange eyes and smoky fur, its rattling chains echoing down a moonlit road |
 
 ### Spadelet line
 _Nod: the Flatwoods monster of West Virginia, the spade-hooded figure with glowing eyes and a hissing mist_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 1243 | 1 Seedling | **Spadelet** | Metal | Level 24 | small metallic figure with a big spade-shaped hood, round glowing eyes and a tiny pleated skirt |
-| 1244 | 2 Rookie | **Hoodhiss** | Metal/Venom | Level up in Ember Crater at night | tall green metal figure with a spade-shaped hood and claw hands, hissing a purple mist into the woods |
-| 1245 | 3 Veteran | **Spadecowl** | Metal/Venom | - | towering hovering figure with an enormous ace-of-spades hood, glowing orange eyes and a cloud of eerie mist |
+| 1363 | 1 Seedling | **Spadelet** | Metal | Level 24 | small metallic figure with a big spade-shaped hood, round glowing eyes and a tiny pleated skirt |
+| 1364 | 2 Rookie | **Hoodhiss** | Metal/Venom | Level up in Ember Crater at night | tall green metal figure with a spade-shaped hood and claw hands, hissing a purple mist into the woods |
+| 1365 | 3 Veteran | **Spadecowl** | Metal/Venom | - | towering hovering figure with an enormous ace-of-spades hood, glowing orange eyes and a cloud of eerie mist |
 
 ### Doverling line
 _Nod: the Dover Demon of Massachusetts, the big-headed little figure with glowing orange eyes seen on a stone wall_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 1246 | 1 Seedling | **Doverling** | Mind | - | thin pale peach creature with a huge melon-shaped head, glowing orange eyes, crouched on a mossy stone wall |
+| 1366 | 1 Seedling | **Doverling** | Mind | Level 24 | thin pale peach creature with a huge melon-shaped head, glowing orange eyes, crouched on a mossy stone wall |
+| 1367 | 2 Rookie | **Wallperch** | Mind | Level up at night knowing Warning Cry | lanky pale creature with long spindly fingers gripping the top of a stone wall, its melon head glowing a soft orange |
+| 1368 | 3 Veteran | **Glowgourd** | Mind/Dread | Level 52 | tall thin figure with a lantern-bright melon head, orange eyes casting two beams across the foggy farm fields |
+| 1369 | 4 Elite | **Orangaze** | Mind/Dread | - | great pale watcher perched on an ancient stone wall under the stars, its huge head glowing like a harvest moon |
 
 ### Grubzap line
 _Nod: the Mongolian death worm (olgoi-khorkhoi), the red desert worm said to spit venom and shoot sparks_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 1247 | 1 Seedling | **Grubzap** | Venom | Level 22 | chubby little red sand worm with no eyes, a round mouth and tiny sparks fizzing off its body |
-| 1248 | 2 Rookie | **Dunesquirm** | Venom/Volt | Level 44 in Ember Crater | long bright-red worm bursting from desert sand, crackling with blue electricity and dripping green venom |
-| 1249 | 3 Veteran | **Gobicoil** | Venom/Volt | - | enormous crimson sand worm coiling over a dune, lightning crackling along its segments under a moonlit sky |
+| 1370 | 1 Seedling | **Grubzap** | Venom | Level 22 | chubby little red sand worm with no eyes, a round mouth and tiny sparks fizzing off its body |
+| 1371 | 2 Rookie | **Dunesquirm** | Venom/Volt | Level 44 in Ember Crater | long bright-red worm bursting from desert sand, crackling with blue electricity and dripping green venom |
+| 1372 | 3 Veteran | **Gobicoil** | Venom/Volt | - | enormous crimson sand worm coiling over a dune, lightning crackling along its segments under a moonlit sky |
 
 ### Krakit line
 _Nod: the kraken, the island-sized sea beast of Scandinavian sailor tales_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 1250 | 1 Seedling | **Krakit** | Tide | Level 22 | little deep-blue squid with huge round eyes and tentacles curled around a toy ship's wheel |
-| 1251 | 2 Rookie | **Shipgrip** | Tide/Brawl | Level up in Old Morrow | big squid gripping an old rowboat in its tentacles, barnacles on its mantle and eyes glowing in the dark water |
-| 1252 | 3 Veteran | **Deepcoil** | Tide/Shadow | Level 46 | giant shadowy squid rising from the black depths, tentacles wrapped around a sunken bell tower |
-| 1253 | 4 Elite | **Shoalgrasp** | Tide/Shadow | Level 62 | vast kraken with a mossy mantle mistaken for an island, pine trees and a tiny lighthouse growing on its back |
-| 1254 | 5 Ascended | **Isleclutch** | Tide/Shadow | - | colossal kraken whose tentacles stretch across the whole sea, an entire foggy island town riding on its back |
+| 1373 | 1 Seedling | **Krakit** | Tide | Level 22 | little deep-blue squid with huge round eyes and tentacles curled around a toy ship's wheel |
+| 1374 | 2 Rookie | **Shipgrip** | Tide/Brawl | Level up in Old Morrow | big squid gripping an old rowboat in its tentacles, barnacles on its mantle and eyes glowing in the dark water |
+| 1375 | 3 Veteran | **Deepcoil** | Tide/Shadow | Level 46 | giant shadowy squid rising from the black depths, tentacles wrapped around a sunken bell tower |
+| 1376 | 4 Elite | **Shoalgrasp** | Tide/Shadow | Level 62 | vast kraken with a mossy mantle mistaken for an island, pine trees and a tiny lighthouse growing on its back |
+| 1377 | 5 Ascended | **Isleclutch** | Tide/Shadow | - | colossal kraken whose tentacles stretch across the whole sea, an entire foggy island town riding on its back |
 
 ### Hodlet line
 _Nod: the hodag, the horned, grinning swamp-forest beast of Wisconsin lumberjack legend_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 1255 | 1 Seedling | **Hodlet** | Verdant | Level 20 | stocky green pup with a frog-like grinning face, two tiny horns and a row of soft spikes down its back |
-| 1256 | 2 Rookie | **Spikegrin** | Verdant/Brawl | Level 42 in Whispering Pines | squat horned beast with an enormous toothy grin, a spiked tail and a stink cloud around its paws |
-| 1257 | 3 Veteran | **Timberhorn** | Verdant/Venom | - | huge spike-backed forest beast with bull horns and a wide grin, stomping out of a lumber camp, pine logs scattered |
+| 1378 | 1 Seedling | **Hodlet** | Verdant | Level 20 | stocky green pup with a frog-like grinning face, two tiny horns and a row of soft spikes down its back |
+| 1379 | 2 Rookie | **Spikegrin** | Verdant/Brawl | Level 42 in Whispering Pines | squat horned beast with an enormous toothy grin, a spiked tail and a stink cloud around its paws |
+| 1380 | 3 Veteran | **Timberhorn** | Verdant/Venom | - | huge spike-backed forest beast with bull horns and a wide grin, stomping out of a lumber camp, pine logs scattered |
 
 ### Snallet line
 _Nod: the snallygaster, the metal-beaked dragon-bird of Maryland that farmers painted hex stars to ward off_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 1258 | 1 Seedling | **Snallet** | Gale | Level 20 | little reptilian chick with stubby wings, one big eye and a shiny silver beak |
-| 1259 | 2 Rookie | **Hexbeak** | Gale/Metal | Level 40 at Thirteen Pines | half-bird half-dragon with a gleaming steel beak, swooping over a barn painted with a colorful hex star |
-| 1260 | 3 Veteran | **Gasterwing** | Gale/Metal | Level 56 | large dragon-bird with steel-tipped feathers and long tentacle-like whiskers, shrieking like a train whistle |
-| 1261 | 4 Elite | **Chromegaster** | Metal/Gale | - | giant chrome-beaked dragon-bird blotting out the moon, polished metal wings flashing like mirrors |
+| 1381 | 1 Seedling | **Snallet** | Gale | Level 20 | little reptilian chick with stubby wings, one big eye and a shiny silver beak |
+| 1382 | 2 Rookie | **Hexbeak** | Gale/Metal | Level 40 at Thirteen Pines | half-bird half-dragon with a gleaming steel beak, swooping over a barn painted with a colorful hex star |
+| 1383 | 3 Veteran | **Gasterwing** | Gale/Metal | Level 56 | large dragon-bird with steel-tipped feathers and long tentacle-like whiskers, shrieking like a train whistle |
+| 1384 | 4 Elite | **Chromegaster** | Metal/Gale | - | giant chrome-beaked dragon-bird blotting out the moon, polished metal wings flashing like mirrors |
 
 ### Wampkit line
 _Nod: the wampus cat, the yellow-eyed phantom cat of Appalachian mountain tales_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 1262 | 1 Seedling | **Wampkit** | Shadow | Level 19 | lanky black kitten with oversized glowing yellow eyes and a long crooked tail |
-| 1263 | 2 Rookie | **Hollerpaw** | Shadow/Dread | Level 40 at night in Whispering Pines | sleek shadowy cat slinking along a misty ridge, yellow eyes glowing and a yowl echoing through the holler |
-| 1264 | 3 Veteran | **Ridgeprowl** | Shadow/Dread | - | huge smoky panther-cat stalking the mountain ridges, eyes blazing like twin yellow lanterns in the fog |
+| 1385 | 1 Seedling | **Wampkit** | Shadow | Level 19 | lanky black kitten with oversized glowing yellow eyes and a long crooked tail |
+| 1386 | 2 Rookie | **Hollerpaw** | Shadow/Dread | Level 40 at night in Whispering Pines | sleek shadowy cat slinking along a misty ridge, yellow eyes glowing and a yowl echoing through the holler |
+| 1387 | 3 Veteran | **Ridgeprowl** | Shadow/Dread | - | huge smoky panther-cat stalking the mountain ridges, eyes blazing like twin yellow lanterns in the fog |
 
 ### Scapeling line
 _Nod: the Lizard Man of Scape Ore Swamp, South Carolina's three-toed green swamp prowler_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 1265 | 1 Seedling | **Scapeling** | Venom | Level 22 in the rain | small upright green lizard with three-toed feet, bright red eyes and swamp mud on its knees |
-| 1266 | 2 Rookie | **Mirescale** | Venom/Dread | Level 44 | tall scaly green swamp prowler with three-fingered claws, dripping with mud and glowing red eyes in the rain |
-| 1267 | 3 Veteran | **Bogclaw** | Venom/Brawl | - | hulking muscular lizard man bursting out of the swamp, three huge claws raised and moss hanging from its scales |
+| 1388 | 1 Seedling | **Scapeling** | Venom | Level 22 in the rain | small upright green lizard with three-toed feet, bright red eyes and swamp mud on its knees |
+| 1389 | 2 Rookie | **Mirescale** | Venom/Dread | Level 44 | tall scaly green swamp prowler with three-fingered claws, dripping with mud and glowing red eyes in the rain |
+| 1390 | 3 Veteran | **Bogclaw** | Venom/Brawl | - | hulking muscular lizard man bursting out of the swamp, three huge claws raised and moss hanging from its scales |
 
 ### Wandtad line
 _Nod: the Loveland frogman of Ohio, the upright frog said to wave a sparking wand by the river_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 1268 | 1 Seedling | **Wandtad** | Tide | Level 18 | little upright green tadpole-frog holding a tiny twig wand with a spark on the end |
-| 1269 | 2 Rookie | **Sparkcroak** | Tide/Volt | Level up during a thunderstorm while surfing | four-foot upright frog in a leafy cape waving a crackling wand, little lightning sparks over the river |
-| 1270 | 3 Veteran | **Riverwand** | Tide/Volt | - | tall regal frog wizard on a riverbank, its glowing wand calling lightning down into the misty water |
+| 1391 | 1 Seedling | **Wandtad** | Tide | Level 18 | little upright green tadpole-frog holding a tiny twig wand with a spark on the end |
+| 1392 | 2 Rookie | **Sparkcroak** | Tide/Volt | Level up during a thunderstorm while surfing | four-foot upright frog in a leafy cape waving a crackling wand, little lightning sparks over the river |
+| 1393 | 3 Veteran | **Riverwand** | Tide/Volt | - | tall regal frog wizard on a riverbank, its glowing wand calling lightning down into the misty water |
 
 ### Trunklet line
 _Nod: the grootslang, the elephant-headed great snake said to guard a gem-filled cave in South Africa_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 1271 | 1 Seedling | **Trunklet** | Stone | Level 26 | small grey snake with a baby elephant's head, floppy ears and a tiny curled trunk |
-| 1272 | 2 Rookie | **Gemcoil** | Stone/Dread | Use a Cave Diamond | long elephant-headed serpent with short tusks, coiled around a pile of glittering gems in a cave |
-| 1273 | 3 Veteran | **Cavetusk** | Stone/Dread | Level 58 | massive grey snake with a huge elephant head and long tusks, its body winding deep into a shining crystal cave |
-| 1274 | 4 Elite | **Hoardslang** | Stone/Dread | - | colossal elephant-headed serpent whose scales are studded with diamonds, guarding a bottomless cavern of treasure |
+| 1394 | 1 Seedling | **Trunklet** | Stone | Level 26 | small grey snake with a baby elephant's head, floppy ears and a tiny curled trunk |
+| 1395 | 2 Rookie | **Gemcoil** | Stone/Dread | Use a Cave Diamond | long elephant-headed serpent with short tusks, coiled around a pile of glittering gems in a cave |
+| 1396 | 3 Veteran | **Cavetusk** | Stone/Dread | Level 58 | massive grey snake with a huge elephant head and long tusks, its body winding deep into a shining crystal cave |
+| 1397 | 4 Elite | **Hoardslang** | Stone/Dread | - | colossal elephant-headed serpent whose scales are studded with diamonds, guarding a bottomless cavern of treasure |
 
 ### Tsuchibun line
 _Nod: the tsuchinoko, the chubby bottle-shaped snake of Japanese folklore that rolls down hills and chirps_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 1275 | 1 Seedling | **Tsuchibun** | Venom | Level up after rolling down the Frostpeak trail (use Roll Out there) | plump little snake shaped like a fat bottle with a tiny tail, chirping with its mouth wide open |
-| 1276 | 2 Rookie | **Rollsnake** | Venom/Brawl | - | big round snake curled into a wheel and rolling downhill, chubby belly and a gleeful face |
+| 1398 | 1 Seedling | **Tsuchibun** | Venom | Level up after rolling down the Frostpeak trail (use Roll Out there) | plump little snake shaped like a fat bottle with a tiny tail, chirping with its mouth wide open |
+| 1399 | 2 Rookie | **Rollsnake** | Venom/Brawl | Level 34 | big round snake curled into a wheel and rolling downhill, chubby belly and a gleeful face |
+| 1400 | 3 Veteran | **Chirpwheel** | Venom/Brawl | Win 3 battles in a row with it leading the party | hefty bottle-shaped snake spinning like a cartwheel, chirping a cheerful tune as it bounces over rocks |
+| 1401 | 4 Elite | **Barrelcoil** | Venom/Stone | Level 58 | huge barrel-bodied snake with a pebbly stone-plated belly, rolling downhill like a boulder with a big happy grin |
+| 1402 | 5 Ascended | **Hillhoop** | Venom/Stone | - | legendary giant hoop snake curled around a whole mountain path, rumbling chirps echoing off the snowy peaks |
 
 ### Mossloth line
 _Nod: the mapinguari, the shaggy one-eyed giant sloth of Amazon rainforest legend with a mouth on its belly_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 1277 | 1 Seedling | **Mossloth** | Verdant | Level 24 | small mossy sloth with one big sleepy eye, long curved claws and tiny ferns growing on its back |
-| 1278 | 2 Rookie | **Bellymaw** | Verdant/Brawl | Level 46 in the rain | shaggy upright sloth beast with one glowing eye and a big grinning mouth on its round belly |
-| 1279 | 3 Veteran | **Jungloth** | Verdant/Dread | - | giant one-eyed sloth guardian of the rainforest, vines and orchids draped over it, rain streaming off its fur |
+| 1403 | 1 Seedling | **Mossloth** | Verdant | Level 24 | small mossy sloth with one big sleepy eye, long curved claws and tiny ferns growing on its back |
+| 1404 | 2 Rookie | **Bellymaw** | Verdant/Brawl | Level 46 in the rain | shaggy upright sloth beast with one glowing eye and a big grinning mouth on its round belly |
+| 1405 | 3 Veteran | **Jungloth** | Verdant/Dread | - | giant one-eyed sloth guardian of the rainforest, vines and orchids draped over it, rain streaming off its fur |
 
 ### Glintchick line
 _Nod: the alicanto, the glowing metal-eating bird of Chilean miners' tales that leads travelers to silver_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 1280 | 1 Seedling | **Glintchick** | Metal | Level up in Ember Crater after eating a Silver Nugget | tiny shimmering chick with silvery feathers, glowing eyes and a crumb of gold ore in its beak |
-| 1281 | 2 Rookie | **Silverlure** | Metal/Radiant | Level 48 | long-legged bird with feathers of polished silver, its wings shining like a lantern in a dark mine |
-| 1282 | 3 Veteran | **Alicantra** | Metal/Radiant | - | majestic radiant bird with wings of gold and silver plates, lighting up a whole cavern of glittering ore |
+| 1406 | 1 Seedling | **Glintchick** | Metal | Level up in Ember Crater after eating a Silver Nugget | tiny shimmering chick with silvery feathers, glowing eyes and a crumb of gold ore in its beak |
+| 1407 | 2 Rookie | **Silverlure** | Metal/Radiant | Level 48 | long-legged bird with feathers of polished silver, its wings shining like a lantern in a dark mine |
+| 1408 | 3 Veteran | **Alicantra** | Metal/Radiant | - | majestic radiant bird with wings of gold and silver plates, lighting up a whole cavern of glittering ore |
 
 ### Velulet line
 _Nod: the peluda (La Velue), the shaggy, quill-shooting little dragon of French river legend_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 1283 | 1 Seedling | **Velulet** | Venom | Level 20 | small fuzzy green dragon with a turtle-like head and soft quills hidden in its shaggy fur |
-| 1284 | 2 Rookie | **Quillfur** | Venom/Blaze | Level 40 near water at night | shaggy green dragon with poison-tipped quills bristling through its fur and smoke curling from its nostrils |
-| 1285 | 3 Veteran | **Shagdrake** | Blaze/Venom | - | huge long-furred river dragon firing glowing quills, steam rising off the river around its snake-like tail |
+| 1409 | 1 Seedling | **Velulet** | Venom | Level 20 | small fuzzy green dragon with a turtle-like head and soft quills hidden in its shaggy fur |
+| 1410 | 2 Rookie | **Quillfur** | Venom/Blaze | Level 40 near water at night | shaggy green dragon with poison-tipped quills bristling through its fur and smoke curling from its nostrils |
+| 1411 | 3 Veteran | **Shagdrake** | Blaze/Venom | - | huge long-furred river dragon firing glowing quills, steam rising off the river around its snake-like tail |
 
 ### Tarakit line (SPLIT)
 _Nod: the tarasque, the turtle-shelled river dragon of Provence that was tamed with a song and a ribbon_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 1286 | 1 Seedling | **Tarakit** | Stone | Level 22 | little six-legged dragon hatchling with a spiky turtle shell and a lion-like snub face |
-| 1287 | 2 Rookie | **Shellsnap** | Stone/Blaze | Level 44 in Ember Crater (or Level 44 at max Bond after hearing a lullaby at the Barrow's Rest campfire (tamed with a ribbon) -> Ribbonrask) | stocky six-legged dragon with a spiked shell and a scaly tail, smoke snorting from its lion muzzle |
-| 1288 | 3 Veteran | **Rampashell** | Stone/Blaze | Level 60 | huge spiked-shell dragon stomping across a riverbank, smoke and embers pouring from its roaring mouth |
-| 1289 | 4 Elite | **Volcarasque** | Stone/Blaze | - | colossal turtle-shelled dragon whose spiked shell is a smoking volcano, lava glowing between its plates |
-| 1290 | 3 Veteran (branch) | **Ribbonrask** | Stone/Radiant | Level 60 | SPLIT PATH: calm six-legged shelled dragon with a blue silk ribbon tied around its neck, flowers growing on its shell |
-| 1291 | 4 Elite (branch) | **Songshell** | Stone/Radiant | - | SPLIT PATH: gentle giant shelled dragon carrying a village on its flowered back, a long silk ribbon trailing like a banner |
+| 1412 | 1 Seedling | **Tarakit** | Stone | Level 22 | little six-legged dragon hatchling with a spiky turtle shell and a lion-like snub face |
+| 1413 | 2 Rookie | **Shellsnap** | Stone/Blaze | Level 44 in Ember Crater (or Level 44 at max Bond after hearing a lullaby at the Barrow's Rest campfire (tamed with a ribbon) -> Ribbonrask) | stocky six-legged dragon with a spiked shell and a scaly tail, smoke snorting from its lion muzzle |
+| 1414 | 3 Veteran | **Rampashell** | Stone/Blaze | Level 60 | huge spiked-shell dragon stomping across a riverbank, smoke and embers pouring from its roaring mouth |
+| 1415 | 4 Elite | **Volcarasque** | Stone/Blaze | - | colossal turtle-shelled dragon whose spiked shell is a smoking volcano, lava glowing between its plates |
+| 1416 | 3 Veteran (branch) | **Ribbonrask** | Stone/Radiant | Level 60 | SPLIT PATH: calm six-legged shelled dragon with a blue silk ribbon tied around its neck, flowers growing on its shell |
+| 1417 | 4 Elite (branch) | **Songshell** | Stone/Radiant | - | SPLIT PATH: gentle giant shelled dragon carrying a village on its flowered back, a long silk ribbon trailing like a banner |
 
 ### Glarechick line
 _Nod: the cockatrice, the rooster-headed serpent of medieval bestiaries whose stare turns things to stone_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 1292 | 1 Seedling | **Glarechick** | Stone | Level 20 | fluffy grey chick with a tiny red comb, a scaly snake tail and wide staring golden eyes |
-| 1293 | 2 Rookie | **Gazecoil** | Stone/Venom | Level up holding a Hand Mirror | rooster-headed serpent with bat-like wings, its glowing golden stare turning nearby leaves to stone |
-| 1294 | 3 Veteran | **Petrifowl** | Stone/Venom | - | large cockatrice with a crimson comb and long serpent body, surrounded by stone statues of startled crows |
+| 1418 | 1 Seedling | **Glarechick** | Stone | Level 20 | fluffy grey chick with a tiny red comb, a scaly snake tail and wide staring golden eyes |
+| 1419 | 2 Rookie | **Gazecoil** | Stone/Venom | Level up holding a Hand Mirror | rooster-headed serpent with bat-like wings, its glowing golden stare turning nearby leaves to stone |
+| 1420 | 3 Veteran | **Petrifowl** | Stone/Venom | - | large cockatrice with a crimson comb and long serpent body, surrounded by stone statues of startled crows |
 
 ### Spoutling line
 _Nod: the gargoyle, the stone rain-spout guardian of old cathedrals said to wake at night_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 1295 | 1 Seedling | **Spoutling** | Stone | Level 20 in the rain | small grumpy stone imp with stubby wings, perched on a ledge with rainwater pouring out of its mouth |
-| 1296 | 2 Rookie | **Gutterwing** | Stone/Gale | Level up at Castle Nocturne at night | winged stone gargoyle shaking off moss as it takes flight in the rain, glowing eyes in its craggy face |
-| 1297 | 3 Veteran | **Cornicegard** | Stone/Shadow | Level 54 | large horned gargoyle crouched on a castle corner, moonlight on its weathered wings and a lantern in its claws |
-| 1298 | 4 Elite | **Spireward** | Stone/Shadow | - | giant gargoyle guardian wrapped around a cathedral spire, its stone wings shielding the town below |
+| 1421 | 1 Seedling | **Spoutling** | Stone | Level 20 in the rain | small grumpy stone imp with stubby wings, perched on a ledge with rainwater pouring out of its mouth |
+| 1422 | 2 Rookie | **Gutterwing** | Stone/Gale | Level up at Castle Nocturne at night | winged stone gargoyle shaking off moss as it takes flight in the rain, glowing eyes in its craggy face |
+| 1423 | 3 Veteran | **Cornicegard** | Stone/Shadow | Level 54 | large horned gargoyle crouched on a castle corner, moonlight on its weathered wings and a lantern in its claws |
+| 1424 | 4 Elite | **Spireward** | Stone/Shadow | - | giant gargoyle guardian wrapped around a cathedral spire, its stone wings shielding the town below |
 
 ### Mossnose line
 _Nod: the bridge troll of Scandinavian folk tales who turns to stone if the sunrise catches him_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 1299 | 1 Seedling | **Mossnose** | Stone | Level 24 under the Silver Bridge | little lumpy troll with a huge mossy nose, pebble teeth and a tuft of grass for hair |
-| 1300 | 2 Rookie | **Tollhulk** | Stone/Brawl | Level 50 at dawn | big shaggy troll sitting under a stone bridge with a toll jar, mushrooms growing on its shoulders |
-| 1301 | 3 Veteran | **Dawnrock** | Stone/Brawl | - | towering half-stone troll frozen mid-stride at sunrise, pine trees growing from its mountain-like back |
+| 1425 | 1 Seedling | **Mossnose** | Stone | Level 24 under the Silver Bridge | little lumpy troll with a huge mossy nose, pebble teeth and a tuft of grass for hair |
+| 1426 | 2 Rookie | **Tollhulk** | Stone/Brawl | Level 50 at dawn | big shaggy troll sitting under a stone bridge with a toll jar, mushrooms growing on its shoulders |
+| 1427 | 3 Veteran | **Dawnrock** | Stone/Brawl | - | towering half-stone troll frozen mid-stride at sunrise, pine trees growing from its mountain-like back |
 
 ### Crumbkin line (SPLIT)
 _Nod: the brownie and the boggart of British homes: a helpful house sprite who turns prankster if teased_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 1302 | 1 Seedling | **Crumbkin** | Mind | Max Bond (leave it a bowl of cream at the Snug Bear Inn) (or Level 25 with LOW Bond (someone teased it) -> Bogglart) | tiny shaggy brown house sprite in a patched apron, holding a broom bigger than itself |
-| 1303 | 2 Rookie | **Tidybrow** | Mind/Verdant | Level 40 | cheerful little brown sprite sweeping a cabin floor at night, a bowl of cream beside it and a candle glowing |
-| 1304 | 3 Veteran | **Hearthkeep** | Mind/Verdant | - | wise old house sprite with a long bushy beard, sitting by a crackling hearth surrounded by mended things |
-| 1305 | 2 Rookie (branch) | **Bogglart** | Mind/Dread | Level 40 | SPLIT PATH: scruffy brown sprite with a crooked grin, knocking over pots and pulling blankets off sleeping campers |
-| 1306 | 3 Veteran (branch) | **Rattleshade** | Shadow/Dread | - | SPLIT PATH: shadowy prankster sprite rattling every door and shutter of a cabin at night, eyes glowing in the dark |
+| 1428 | 1 Seedling | **Crumbkin** | Mind | Max Bond (leave it a bowl of cream at the Snug Bear Inn) (or Level 25 with LOW Bond (someone teased it) -> Bogglart) | tiny shaggy brown house sprite in a patched apron, holding a broom bigger than itself |
+| 1429 | 2 Rookie | **Tidybrow** | Mind/Verdant | Level 40 | cheerful little brown sprite sweeping a cabin floor at night, a bowl of cream beside it and a candle glowing |
+| 1430 | 3 Veteran | **Hearthkeep** | Mind/Verdant | - | wise old house sprite with a long bushy beard, sitting by a crackling hearth surrounded by mended things |
+| 1431 | 2 Rookie (branch) | **Bogglart** | Mind/Dread | Level 40 | SPLIT PATH: scruffy brown sprite with a crooked grin, knocking over pots and pulling blankets off sleeping campers |
+| 1432 | 3 Veteran (branch) | **Rattleshade** | Shadow/Dread | - | SPLIT PATH: shadowy prankster sprite rattling every door and shutter of a cabin at night, eyes glowing in the dark |
 
 ### Pestlet line
 _Nod: Baba Yaga's flying mortar and pestle from Slavic fairy tales_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 1307 | 1 Seedling | **Pestlet** | Stone | Level 22 | little stone bowl creature with stubby legs, a pestle for a tail and two beady eyes peeking over the rim |
-| 1308 | 2 Rookie | **Broomgrind** | Stone/Gale | Level up in Whispering Pines on a moonless night | flying stone mortar creature steering with its pestle tail, a birch broom sweeping its tracks behind it |
-| 1309 | 3 Veteran | **Yagavault** | Gale/Mind | - | great old iron-banded flying mortar zooming over a moonless forest, a whirlwind of leaves and crows behind it |
+| 1433 | 1 Seedling | **Pestlet** | Stone | Level 22 | little stone bowl creature with stubby legs, a pestle for a tail and two beady eyes peeking over the rim |
+| 1434 | 2 Rookie | **Broomgrind** | Stone/Gale | Level up in Whispering Pines on a moonless night | flying stone mortar creature steering with its pestle tail, a birch broom sweeping its tracks behind it |
+| 1435 | 3 Veteran | **Yagavault** | Gale/Mind | - | great old iron-banded flying mortar zooming over a moonless forest, a whirlwind of leaves and crows behind it |
 
 ### Vialet line (SPLIT)
 _Nod: the gentle doctor and his wild other self from the classic Victorian novella Dr. Jekyll and Mr. Hyde_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 1310 | 1 Seedling | **Vialet** | Mind | Level 20 | small spectacled badger cub in a tiny waistcoat, carrying a bubbling green glass vial |
-| 1311 | 2 Rookie | **Phialbrock** | Mind/Venom | Use a Calm Draught (or Use a Wild Draught at midnight -> Fogbrute) | badger in a long lab coat and spectacles mixing glowing potions, one eye flickering a wild red |
-| 1312 | 3 Veteran | **Serenbrock** | Mind/Radiant | - | calm distinguished badger doctor in a top coat, holding a glowing golden remedy, gaslit fog behind him |
-| 1313 | 3 Veteran (branch) | **Fogbrute** | Brawl/Dread | Level 50 | SPLIT PATH: hunched shaggy badger brute with wild red eyes and a torn lab coat, prowling a foggy gaslit street |
-| 1314 | 4 Elite (branch) | **Gaslurk** | Shadow/Dread | - | SPLIT PATH: huge shadowy badger beast looming over flickering gas lamps, broken vials glowing on its belt |
+| 1436 | 1 Seedling | **Vialet** | Mind | Level 20 | small spectacled badger cub in a tiny waistcoat, carrying a bubbling green glass vial |
+| 1437 | 2 Rookie | **Phialbrock** | Mind/Venom | Use a Calm Draught (or Use a Wild Draught at midnight -> Fogbrute) | badger in a long lab coat and spectacles mixing glowing potions, one eye flickering a wild red |
+| 1438 | 3 Veteran | **Serenbrock** | Mind/Radiant | - | calm distinguished badger doctor in a top coat, holding a glowing golden remedy, gaslit fog behind him |
+| 1439 | 3 Veteran (branch) | **Fogbrute** | Brawl/Dread | Level 50 | SPLIT PATH: hunched shaggy badger brute with wild red eyes and a torn lab coat, prowling a foggy gaslit street |
+| 1440 | 4 Elite (branch) | **Gaslurk** | Shadow/Dread | - | SPLIT PATH: huge shadowy badger beast looming over flickering gas lamps, broken vials glowing on its belt |
 
 ### Fenlet line
 _Nod: Grendel, the lonely fen-dwelling monster of the Old English poem Beowulf_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 1315 | 1 Seedling | **Fenlet** | Shadow | Level 26 | small hunched shaggy creature with long arms and big sad eyes, peeking out of a misty fen |
-| 1316 | 2 Rookie | **Moorgrumble** | Shadow/Brawl | Level 46 in Gloomwater Bog at night | tall shaggy moor monster with long clawed arms covering its ears against the noise of a distant feast hall |
-| 1317 | 3 Veteran | **Fenhulk** | Shadow/Brawl | - | huge shaggy monster striding out of a foggy marsh at night, swamp water streaming from its long arms |
+| 1441 | 1 Seedling | **Fenlet** | Shadow | Level 26 | small hunched shaggy creature with long arms and big sad eyes, peeking out of a misty fen |
+| 1442 | 2 Rookie | **Moorgrumble** | Shadow/Brawl | Level 46 in Gloomwater Bog at night | tall shaggy moor monster with long clawed arms covering its ears against the noise of a distant feast hall |
+| 1443 | 3 Veteran | **Fenhulk** | Shadow/Brawl | - | huge shaggy monster striding out of a foggy marsh at night, swamp water streaming from its long arms |
 
 ### Burblet line
 _Nod: the Jabberwock, the whiffling, burbling dragon of Lewis Carroll's nonsense poem_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 1318 | 1 Seedling | **Burblet** | Gale | Level up in Whispering Pines at dusk | gangly little dragon with buck teeth, big flame-orange eyes, a long neck and a waistcoat |
-| 1319 | 2 Rookie | **Whifflewyrm** | Gale/Dread | - | tall gangly dragon whiffling through a tulgey wood, eyes of flame, antennae and a lanky waistcoat |
+| 1444 | 1 Seedling | **Burblet** | Gale | Level up in Whispering Pines at dusk | gangly little dragon with buck teeth, big flame-orange eyes, a long neck and a waistcoat |
+| 1445 | 2 Rookie | **Whifflewyrm** | Gale/Dread | Listen to a story at the Barrow's Rest campfire, then level up | tall gangly dragon whiffling through a tulgey wood, eyes of flame, antennae and a lanky waistcoat |
+| 1446 | 3 Veteran | **Frabjowyrm** | Gale/Dread | - | towering whiffling dragon in a grand tattered waistcoat, flame-orange eyes blazing and great leathery wings stirring the tulgey wood |
 
 ### Tiltkid line
 _Nod: the dahu, the Alpine goat whose legs are shorter on one side so it can only circle the mountain one way_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 1320 | 1 Seedling | **Tiltkid** | Stone | Level 28 on Frostpeak | fluffy mountain goat kid leaning sideways because its left legs are much shorter than its right legs |
-| 1321 | 2 Rookie | **Lopsidram** | Stone/Gale | - | shaggy mountain ram walking around a steep snowy slope, short legs uphill and long legs downhill |
+| 1447 | 1 Seedling | **Tiltkid** | Stone | Level 28 on Frostpeak | fluffy mountain goat kid leaning sideways because its left legs are much shorter than its right legs |
+| 1448 | 2 Rookie | **Lopsidram** | Stone/Gale | Level up during a blizzard on Frostpeak | shaggy mountain ram walking around a steep snowy slope, short legs uphill and long legs downhill |
+| 1449 | 3 Veteran | **Slopecrest** | Stone/Gale | Level 54 | powerful lopsided ram with curling horns, striding sideways along an icy ridge as snow whirls off its shaggy coat |
+| 1450 | 4 Elite | **Spiralhorn** | Stone/Gale | - | legendary giant lopsided ram circling the snowy summit forever one way, its spiral horns wrapped in wind and cloud |
 
 ### Sobling line
 _Nod: the squonk, the shy warty Pennsylvania forest creature that weeps itself into a puddle when seen_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 1322 | 1 Seedling | **Sobling** | Tide | Level 22 in the rain | small lumpy pinkish-brown creature covered in warts, big wet eyes always welling up with tears |
-| 1323 | 2 Rookie | **Weepwart** | Tide/Spirit | Max Bond (it stops hiding) | shy warty creature hiding behind a hemlock, half melted into a puddle of glowing tears |
-| 1324 | 3 Veteran | **Puddlemourn** | Tide/Spirit | - | large gentle squonk sitting in a moonlit pool of its own tears, small smile at last, fireflies around it |
+| 1451 | 1 Seedling | **Sobling** | Tide | Level 22 in the rain | small lumpy pinkish-brown creature covered in warts, big wet eyes always welling up with tears |
+| 1452 | 2 Rookie | **Weepwart** | Tide/Spirit | Max Bond (it stops hiding) | shy warty creature hiding behind a hemlock, half melted into a puddle of glowing tears |
+| 1453 | 3 Veteran | **Puddlemourn** | Tide/Spirit | - | large gentle squonk sitting in a moonlit pool of its own tears, small smile at last, fireflies around it |
 
 ### Lurktrunk line
 _Nod: the hidebehind of North American logging tall tales, which always hides behind whatever you look past_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 1325 | 1 Seedling | **Lurktrunk** | Shadow | - | thin shadowy creature with bark-like skin and huge eyes, peeking out from behind a pine trunk |
+| 1454 | 1 Seedling | **Lurktrunk** | Shadow | Level 26 | thin shadowy creature with bark-like skin and huge eyes, peeking out from behind a pine trunk |
+| 1455 | 2 Rookie | **Barkpeek** | Shadow | Level up in fog in Whispering Pines | tall bark-skinned shadow creature with long thin arms, only its huge glowing eyes showing from behind a mossy log |
+| 1456 | 3 Veteran | **Pinelurk** | Shadow/Verdant | - | towering shadowy forest giant hiding behind a whole stand of pines, fog drifting around its bark skin and moon-bright eyes |
 
 ### Dropkoa line
 _Nod: the drop bear, Australia's campfire tall tale of koala-like beasts that drop from trees onto campers_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 1326 | 1 Seedling | **Dropkoa** | Brawl | Level 20 | fluffy grey koala cub clinging to a eucalyptus branch with an innocent face and surprisingly big claws |
-| 1327 | 2 Rookie | **Gumdropper** | Brawl/Verdant | Level 42 in Whispering Pines | stocky koala-beast leaping from a gum tree with paws spread wide, leaves flying |
-| 1328 | 3 Veteran | **Canopounce** | Brawl/Verdant | - | huge muscular koala-like beast crouched on a thick branch above a campfire trail, eyes glinting in the dark |
+| 1457 | 1 Seedling | **Dropkoa** | Brawl | Level 20 | fluffy grey koala cub clinging to a eucalyptus branch with an innocent face and surprisingly big claws |
+| 1458 | 2 Rookie | **Gumdropper** | Brawl/Verdant | Level 42 in Whispering Pines | stocky koala-beast leaping from a gum tree with paws spread wide, leaves flying |
+| 1459 | 3 Veteran | **Canopounce** | Brawl/Verdant | - | huge muscular koala-like beast crouched on a thick branch above a campfire trail, eyes glinting in the dark |
 
 ### Fizzgrem line
 _Nod: the gremlin, the mischievous gadget-wrecking imp of old aviators' folklore_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 1329 | 1 Seedling | **Fizzgrem** | Volt | Level 24 at the Castle Lab | tiny big-eared imp with goggles, a screwdriver and sparks popping from its fingertips |
-| 1330 | 2 Rookie | **Wrenchgrem** | Volt/Metal | - | wiry imp in a pilot's cap riding on a propeller, unscrewing bolts with a giant wrench and grinning |
+| 1460 | 1 Seedling | **Fizzgrem** | Volt | Level 24 at the Castle Lab | tiny big-eared imp with goggles, a screwdriver and sparks popping from its fingertips |
+| 1461 | 2 Rookie | **Wrenchgrem** | Volt/Metal | Level 40 at max Bond | wiry imp in a pilot's cap riding on a propeller, unscrewing bolts with a giant wrench and grinning |
+| 1462 | 3 Veteran | **Boltbaron** | Volt/Metal | Level up in the Stormtower hangar after HOL-M06 is complete | stocky gremlin in a patched flight jacket and goggles, tinkering on a sparking gadget made of a hundred stolen bolts |
+| 1463 | 4 Elite | **Hangarking** | Volt/Gale | - | grand gremlin chief riding a rattling homemade flying machine, lightning crackling off its propellers and a bolt crown on its head |
 
 ### Floeling line
 _Nod: the ningen, the huge pale whale-like figure sailors claimed to see in Antarctic waters_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 1331 | 1 Seedling | **Floeling** | Frost | Level 26 in snow | small smooth white seal-like creature with stubby arms and a blank round face, floating on an ice floe |
-| 1332 | 2 Rookie | **Palefloe** | Frost/Tide | Level 48 at night | large pale whale-like figure with long arms drifting just under icy water, two dark eyes on a smooth face |
-| 1333 | 3 Veteran | **Rimewalker** | Frost/Tide | - | towering ghost-white sea figure wading through frozen waters at night, icebergs shining around it |
+| 1464 | 1 Seedling | **Floeling** | Frost | Level 26 in snow | small smooth white seal-like creature with stubby arms and a blank round face, floating on an ice floe |
+| 1465 | 2 Rookie | **Palefloe** | Frost/Tide | Level 48 at night | large pale whale-like figure with long arms drifting just under icy water, two dark eyes on a smooth face |
+| 1466 | 3 Veteran | **Rimewalker** | Frost/Tide | - | towering ghost-white sea figure wading through frozen waters at night, icebergs shining around it |
 
 ### Nianlet line
 _Nod: the Nian, the horned beast of Chinese New Year legend that is scared off by red banners and firecrackers_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 1334 | 1 Seedling | **Nianlet** | Blaze | Level 20 | chubby lion-like cub with a single horn, a fluffy mane and a slightly worried face |
-| 1335 | 2 Rookie | **Bannerhorn** | Blaze/Brawl | Level 42 holding a Red Banner during a new moon | lion-like beast with a curved horn and a red-and-gold mane, firecracker sparks crackling at its paws |
-| 1336 | 3 Veteran | **Crackleox** | Blaze/Brawl | - | huge horned festival beast wreathed in red paper lanterns and fireworks, mane blazing like a bonfire |
+| 1467 | 1 Seedling | **Nianlet** | Blaze | Level 20 | chubby lion-like cub with a single horn, a fluffy mane and a slightly worried face |
+| 1468 | 2 Rookie | **Bannerhorn** | Blaze/Brawl | Level 42 holding a Red Banner during a new moon | lion-like beast with a curved horn and a red-and-gold mane, firecracker sparks crackling at its paws |
+| 1469 | 3 Veteran | **Crackleox** | Blaze/Brawl | - | huge horned festival beast wreathed in red paper lanterns and fireworks, mane blazing like a bonfire |
 
 ### Mistbald line
 _Nod: the umibozu, the giant smooth-headed sea spirit of Japanese sailor tales that rises from calm night seas_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 1337 | 1 Seedling | **Mistbald** | Tide | Level 30 at Loch Morrow at night | small round black sea spirit with a smooth bald dome head and two big glowing eyes, bobbing in the water |
-| 1338 | 2 Rookie | **Loomhead** | Tide/Shadow | Level 55 | huge smooth black head rising out of a calm dark sea, glowing eyes and long shadowy arms |
-| 1339 | 3 Veteran | **Seadome** | Tide/Shadow | - | colossal dark sea spirit towering over a fishing boat, its dome head blotting out the moon |
+| 1470 | 1 Seedling | **Mistbald** | Tide | Level 30 at Loch Morrow at night | small round black sea spirit with a smooth bald dome head and two big glowing eyes, bobbing in the water |
+| 1471 | 2 Rookie | **Loomhead** | Tide/Shadow | Level 55 | huge smooth black head rising out of a calm dark sea, glowing eyes and long shadowy arms |
+| 1472 | 3 Veteran | **Seadome** | Tide/Shadow | - | colossal dark sea spirit towering over a fishing boat, its dome head blotting out the moon |
 
 ### Kindlekin line (MULTI-FORM)
 _Nod: the fairy changeling of Irish and Scottish folklore, swapped in from the hollow hills, shown here as a friendly mimic that becomes whichever legend it hears_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 1340 | 1 Seedling | **Kindlekin** | Dread | Several evolutions: Hear the big-footed ape story at the Barrow's Rest campfire -> Hushfoot; Hear the loch monster story at the Barrow's Rest campfire -> Mistneck; Hear the red-eyed bridge omen story at the Barrow's Rest campfire -> Lampwing; Hear the Pine Barrens devil story at the Barrow's Rest campfire -> Emberhoof; Hear the lightning-stitched giant story at the Barrow's Rest campfire -> Sparkstitch; Hear the spiny goat-sucker story at the Barrow's Rest campfire -> Quillhop; Hear the story of the Mystery Taleshard at the Barrow's Rest campfire after HOL-M06 -> Foglore | small fuzzy grey creature like a puff of campfire smoke, huge curious eyes and wiggly ears always listening |
-| 1341 | 2 Rookie (form) | **Hushfoot** | Dread/Brawl | - | smoky grey changeling with huge furry feet and long shaggy arms, leaving glowing footprints in the pine needles |
-| 1342 | 2 Rookie (form) | **Mistneck** | Dread/Tide | - | smoky changeling with a long curving neck and flippers, a little hump of fog trailing behind it |
-| 1343 | 2 Rookie (form) | **Lampwing** | Dread/Gale | - | smoky changeling with dusty moth wings and two glowing red eyes, fluttering toward a lamp |
-| 1344 | 2 Rookie (form) | **Emberhoof** | Dread/Blaze | - | smoky changeling with little hooves, bat wings and a forked tail, campfire embers in its breath |
-| 1345 | 2 Rookie (form) | **Sparkstitch** | Dread/Volt | - | smoky changeling stitched with glowing thread, two crackling bolts on its neck |
-| 1346 | 2 Rookie (form) | **Quillhop** | Dread/Venom | - | smoky changeling with a row of glowing quills down its back, hopping like a kangaroo |
-| 1347 | 2 Rookie (form) | **Foglore** | Dread/Mind | - | smoky changeling swirling with dark-blue fog, a tiny lantern glowing inside its chest, every shape at once |
+| 1473 | 1 Seedling | **Kindlekin** | Dread | Several evolutions: Hear the big-footed ape story at the Barrow's Rest campfire -> Hushfoot; Hear the loch monster story at the Barrow's Rest campfire -> Mistneck; Hear the red-eyed bridge omen story at the Barrow's Rest campfire -> Lampwing; Hear the Pine Barrens devil story at the Barrow's Rest campfire -> Emberhoof; Hear the lightning-stitched giant story at the Barrow's Rest campfire -> Sparkstitch; Hear the spiny goat-sucker story at the Barrow's Rest campfire -> Quillhop; Hear the story of the Mystery Taleshard at the Barrow's Rest campfire after HOL-M06 -> Foglore | small fuzzy grey creature like a puff of campfire smoke, huge curious eyes and wiggly ears always listening |
+| 1474 | 2 Rookie (form) | **Hushfoot** | Dread/Brawl | Level 40 | smoky grey changeling with huge furry feet and long shaggy arms, leaving glowing footprints in the pine needles |
+| 1475 | 3 Veteran (form) | **Bigshroud** | Dread/Brawl | - | towering smoky ape-like changeling striding through the pines, glowing footprints trailing behind it and starlight caught in its shaggy fur |
+| 1476 | 2 Rookie (form) | **Mistneck** | Dread/Tide | Level up in fog at Loch Morrow | smoky changeling with a long curving neck and flippers, a little hump of fog trailing behind it |
+| 1477 | 3 Veteran (form) | **Lochveil** | Dread/Tide | - | great smoky loch serpent changeling rising from the misty water, its long neck and humps made of swirling silver fog |
+| 1478 | 2 Rookie (form) | **Lampwing** | Dread/Gale | Level up at night on the Silver Bridge | smoky changeling with dusty moth wings and two glowing red eyes, fluttering toward a lamp |
+| 1479 | 3 Veteran (form) | **Glarewing** | Dread/Gale | - | huge smoky moth changeling with dusty wings as wide as a bridge, two red eyes glowing like warning lamps in the night |
+| 1480 | 2 Rookie (form) | **Emberhoof** | Dread/Blaze | Level 38 at max Bond | smoky changeling with little hooves, bat wings and a forked tail, campfire embers in its breath |
+| 1481 | 3 Veteran (form) | **Pyrehoof** | Dread/Blaze | - | tall smoky changeling with hooves, broad bat wings and a forked tail, campfire sparks swirling around it like fireflies |
+| 1482 | 2 Rookie (form) | **Sparkstitch** | Dread/Volt | Level up during a thunderstorm in Gravenhollow | smoky changeling stitched with glowing thread, two crackling bolts on its neck |
+| 1483 | 3 Veteran (form) | **Boltstitch** | Dread/Volt | - | big smoky stitched giant changeling with glowing seams, lightning arcing between the two great bolts on its neck |
+| 1484 | 2 Rookie (form) | **Quillhop** | Dread/Venom | Level up in the rain | smoky changeling with a row of glowing quills down its back, hopping like a kangaroo |
+| 1485 | 3 Veteran (form) | **Spinebound** | Dread/Venom | - | tall smoky changeling bounding high through the rain, a crest of long glowing quills fanning down its back like a crown |
+| 1486 | 2 Rookie (form) | **Foglore** | Dread/Mind | Level up after HOL-S33 is complete | smoky changeling swirling with dark-blue fog, a tiny lantern glowing inside its chest, every shape at once |
+| 1487 | 3 Veteran (form) | **Mythmantle** | Dread/Mind | - | grand smoky changeling cloaked in deep-blue fog, a bright lantern in its chest and the shadows of every legend shifting across its body |
 
 ### Sovereigns
 
@@ -3544,474 +3684,497 @@ _Nod: the gaunt silent-film vampire whose long-fingered shadow creeps up the sta
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 1348 | 1 Seedling | **Gauntmole** | Fright/Shadow | Level 30 at night | tiny bald sepia mole-rat with pointed ears, two buck fangs and very long thin fingers, flickering like old film |
-| 1349 | 2 Rookie | **Staircreep** | Fright/Shadow | Use a Silent Reel at midnight | tall hunched sepia mole-rat climbing a crooked stair, its long-fingered shadow stretching far ahead of it on the wall |
-| 1350 | 3 Veteran | **Nocturat** | Fright/Shadow | - | towering gaunt mole-rat lord in a stiff black coat on the deck of a ghost ship, a giant shadow hand cast across the full moon |
+| 1488 | 1 Seedling | **Gauntmole** | Fright/Shadow | Level 30 at night | tiny bald sepia mole-rat with pointed ears, two buck fangs and very long thin fingers, flickering like old film |
+| 1489 | 2 Rookie | **Staircreep** | Fright/Shadow | Use a Silent Reel at midnight | tall hunched sepia mole-rat climbing a crooked stair, its long-fingered shadow stretching far ahead of it on the wall |
+| 1490 | 3 Veteran | **Nocturat** | Fright/Shadow | - | towering gaunt mole-rat lord in a stiff black coat on the deck of a ghost ship, a giant shadow hand cast across the full moon |
 
 ### Squidcount line
 _Nod: the elegant caped count who rises from his coffin in a cobwebbed castle_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 1351 | 1 Seedling | **Squidcount** | Fright/Tide | Level 16 | small midnight-purple vampire squid with a tiny high collar and webbed arms like a little cape, two sleepy red eyes |
-| 1352 | 2 Rookie | **Capelagic** | Fright/Tide | Level 30 inside a coffin (rest it in the Green Room overnight) | vampire squid in a velvet cape-web lined blood-moon red, drifting out of a coffin-shaped seashell |
-| 1353 | 3 Veteran | **Countacle** | Fright/Tide | Level 42 at midnight | dashing vampire squid with slicked-back fins, a medallion and a sweeping red-lined cape, bowing in a cobwebbed sea cave |
-| 1354 | 4 Elite | **Duskcastle** | Fright/Shadow | Level up during a blood moon | grand vampire squid floating above a stormy cliff, its cape-web spread wide as a swarm of little bats circles it |
-| 1355 | 5 Ascended | **Bloodmoorn** | Fright/Shadow | - | colossal vampire squid count wrapped around a floating gothic castle under a huge blood-red moon, eyes glowing |
+| 1491 | 1 Seedling | **Squidcount** | Fright/Tide | Level 16 | small midnight-purple vampire squid with a tiny high collar and webbed arms like a little cape, two sleepy red eyes |
+| 1492 | 2 Rookie | **Capelagic** | Fright/Tide | Level 30 inside a coffin (rest it in the Green Room overnight) | vampire squid in a velvet cape-web lined blood-moon red, drifting out of a coffin-shaped seashell |
+| 1493 | 3 Veteran | **Countacle** | Fright/Tide | Level 42 at midnight | dashing vampire squid with slicked-back fins, a medallion and a sweeping red-lined cape, bowing in a cobwebbed sea cave |
+| 1494 | 4 Elite | **Duskcastle** | Fright/Shadow | Level up during a blood moon | grand vampire squid floating above a stormy cliff, its cape-web spread wide as a swarm of little bats circles it |
+| 1495 | 5 Ascended | **Bloodmoorn** | Fright/Shadow | - | colossal vampire squid count wrapped around a floating gothic castle under a huge blood-red moon, eyes glowing |
 
 ### Wrapkit line
 _Nod: the bandage-wrapped tomb king who wakes when someone reads the forbidden scroll_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 1356 | 1 Seedling | **Wrapkit** | Fright/Stone | Level 22 | small sand cat loosely wrapped in old linen bandages, one curious eye peeking out, a tiny gold scarab on its collar |
-| 1357 | 2 Rookie | **Tombpaw** | Fright/Stone | Use an Ancient Scroll in a dark place | sleek sand cat in neat glowing bandages walking out of a painted sarcophagus, trailing loose linen and golden dust |
-| 1358 | 3 Veteran | **Sarcophex** | Fright/Divine | - | towering cat pharaoh wrapped in golden-trimmed bandages and a striped headdress, a glowing scroll floating before it |
+| 1496 | 1 Seedling | **Wrapkit** | Fright/Stone | Level 22 | small sand cat loosely wrapped in old linen bandages, one curious eye peeking out, a tiny gold scarab on its collar |
+| 1497 | 2 Rookie | **Tombpaw** | Fright/Stone | Use an Ancient Scroll in a dark place | sleek sand cat in neat glowing bandages walking out of a painted sarcophagus, trailing loose linen and golden dust |
+| 1498 | 3 Veteran | **Sarcophex** | Fright/Divine | - | towering cat pharaoh wrapped in golden-trimmed bandages and a striped headdress, a glowing scroll floating before it |
 
 ### Glassprig line
 _Nod: the scientist who drank a formula that made him unseen, known only by his floating clothes_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 1359 | 1 Seedling | **Glassprig** | Fright/Mind | Level 25 | see-through glass frog, its tiny heart and bones faintly visible, wearing a small floating plaid scarf |
-| 1360 | 2 Rookie | **Unseenewt** | Fright/Mind | Level up while it has evasion raised in a dark place | almost invisible glass frog shown only by a floating bowler hat, a plaid scarf and two empty gloves |
-| 1361 | 3 Veteran | **Vanishire** | Fright/Spirit | - | tall shimmering glass frog in a floating long coat and hat over an empty space, laughing as papers swirl around it |
+| 1499 | 1 Seedling | **Glassprig** | Fright/Mind | Level 25 | see-through glass frog, its tiny heart and bones faintly visible, wearing a small floating plaid scarf |
+| 1500 | 2 Rookie | **Unseenewt** | Fright/Mind | Level up while it has evasion raised in a dark place | almost invisible glass frog shown only by a floating bowler hat, a plaid scarf and two empty gloves |
+| 1501 | 3 Veteran | **Vanishire** | Fright/Spirit | - | tall shimmering glass frog in a floating long coat and hat over an empty space, laughing as papers swirl around it |
 
 ### Moonpup line (SPLIT)
 _Nod: the cursed man who turns into a wolf-beast under the full moon and hates what he becomes_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 1362 | 1 Seedling | **Moonpup** | Fright | Level 20 | fluffy sepia coyote pup with a crescent-moon patch on its forehead, a tiny woolen cap, ears twitching at the moon |
-| 1363 | 2 Rookie | **Howlhide** | Fright/Brawl | Level 36 during a full moon (or Level 36 at dawn with max Bond (it chooses to stay itself) -> Dawnhowl) | lanky coyote in a torn country shirt, fur bristling and eyes glowing yellow as a full moon rises behind it |
-| 1364 | 3 Veteran | **Lunarage** | Fright/Brawl | - | huge shaggy coyote beast standing tall in a foggy forest, howling at a giant full moon, wisps of silver light in its fur |
-| 1365 | 3 Veteran (branch) | **Dawnhowl** | Fright/Radiant | - | SPLIT PATH: calm coyote with silver-tipped fur sitting on a hill at sunrise, the moon patch glowing softly gold |
+| 1502 | 1 Seedling | **Moonpup** | Fright | Level 20 | fluffy sepia coyote pup with a crescent-moon patch on its forehead, a tiny woolen cap, ears twitching at the moon |
+| 1503 | 2 Rookie | **Howlhide** | Fright/Brawl | Level 36 during a full moon (or Level 36 at dawn with max Bond (it chooses to stay itself) -> Dawnhowl) | lanky coyote in a torn country shirt, fur bristling and eyes glowing yellow as a full moon rises behind it |
+| 1504 | 3 Veteran | **Lunarage** | Fright/Brawl | - | huge shaggy coyote beast standing tall in a foggy forest, howling at a giant full moon, wisps of silver light in its fur |
+| 1505 | 3 Veteran (branch) | **Dawnhowl** | Fright/Radiant | - | SPLIT PATH: calm coyote with silver-tipped fur sitting on a hill at sunrise, the moon patch glowing softly gold |
 
 ### Gillotl line (SPLIT)
 _Nod: the gill-creature of a hidden jungle lagoon, a lonely misunderstood swimmer who only wanted to be left alone_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 1366 | 1 Seedling | **Gillotl** | Fright/Tide | Level 22 | small dark-green axolotl with frilly gills, webbed claws and big round shy eyes, peeking out of lagoon weeds |
-| 1367 | 2 Rookie | **Lagoonhand** | Fright/Tide | Level up in Thunderhead Bay with max Bond (or Trade it (it is taken away to the aquarium, like in the sequel) -> Tankrage) | scaly green axolotl standing on two legs in a misty swamp, webbed hand reaching up out of dark water |
-| 1368 | 3 Veteran | **Murkregal** | Tide/Spirit | - | tall graceful axolotl guardian of a moonlit lagoon, gills glowing like lanterns, water lilies in its frills |
-| 1369 | 3 Veteran (branch) | **Tankrage** | Fright/Brawl | Level 50 | SPLIT PATH: angry axolotl bursting out of a cracked aquarium tank, gills flared, water splashing, tank sign hanging crooked |
-| 1370 | 4 Elite (branch) | **Landgill** | Fright/Metal | - | SPLIT PATH: axolotl who learned to walk on land, wearing an ill-fitting sepia suit, gills tucked in, looking sadly at the sea |
+| 1506 | 1 Seedling | **Gillotl** | Fright/Tide | Level 22 | small dark-green axolotl with frilly gills, webbed claws and big round shy eyes, peeking out of lagoon weeds |
+| 1507 | 2 Rookie | **Lagoonhand** | Fright/Tide | Level up in Thunderhead Bay with max Bond (or Trade it (it is taken away to the aquarium, like in the sequel) -> Tankrage) | scaly green axolotl standing on two legs in a misty swamp, webbed hand reaching up out of dark water |
+| 1508 | 3 Veteran | **Murkregal** | Tide/Spirit | - | tall graceful axolotl guardian of a moonlit lagoon, gills glowing like lanterns, water lilies in its frills |
+| 1509 | 3 Veteran (branch) | **Tankrage** | Fright/Brawl | Level 50 | SPLIT PATH: angry axolotl bursting out of a cracked aquarium tank, gills flared, water splashing, tank sign hanging crooked |
+| 1510 | 4 Elite (branch) | **Landgill** | Fright/Metal | - | SPLIT PATH: axolotl who learned to walk on land, wearing an ill-fitting sepia suit, gills tucked in, looking sadly at the sea |
 
 ### Maskwhit line (SPLIT)
 _Nod: the masked composer who haunts the cellars beneath the grand opera house_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 1371 | 1 Seedling | **Maskwhit** | Fright/Mind | Level 24 | little nightjar bird with a golden quarter-mask over one eye, humming a tune, a tiny velvet curtain cape |
-| 1372 | 2 Rookie | **Arianight** | Fright/Mind | Level 40 while knowing the move Organ Dirge (or Level up in the Lobby with max Bond after a duet (it lets go of the mask) -> Encorelle) | elegant nightjar in a long velvet cape singing on an opera balcony, golden quarter-mask gleaming under a chandelier |
-| 1373 | 3 Veteran | **Crescendusk** | Fright/Spirit | - | grand nightjar maestro gliding across an underground lake on a gondola, organ pipes rising behind it like a throne |
-| 1374 | 3 Veteran (branch) | **Encorelle** | Spirit/Radiant | - | SPLIT PATH: kind nightjar with no mask, bowing on a lit stage as rose petals fall, its golden mask set gently aside |
+| 1511 | 1 Seedling | **Maskwhit** | Fright/Mind | Level 24 | little nightjar bird with a golden quarter-mask over one eye, humming a tune, a tiny velvet curtain cape |
+| 1512 | 2 Rookie | **Arianight** | Fright/Mind | Level 40 while knowing the move Organ Dirge (or Level up in the Lobby with max Bond after a duet (it lets go of the mask) -> Encorelle) | elegant nightjar in a long velvet cape singing on an opera balcony, golden quarter-mask gleaming under a chandelier |
+| 1513 | 3 Veteran | **Crescendusk** | Fright/Spirit | - | grand nightjar maestro gliding across an underground lake on a gondola, organ pipes rising behind it like a throne |
+| 1514 | 3 Veteran (branch) | **Encorelle** | Spirit/Radiant | - | SPLIT PATH: kind nightjar with no mask, bowing on a lit stage as rose petals fall, its golden mask set gently aside |
 
 ### Tonicub line (SPLIT)
 _Nod: the polite doctor whose potion turns him into his wild, rude other self_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 1375 | 1 Seedling | **Tonicub** | Mind | Use a Calm Tonic (or Use a Wild Tonic -> Snarlret) | neat little ferret in a tiny lab coat and round glasses, holding a bubbling purple test tube |
-| 1376 | 2 Rookie | **Dapperret** | Mind/Radiant | Level 38 during the day | dapper ferret doctor in a sepia frock coat and top hat, calmly stirring a glowing gold tonic |
-| 1377 | 3 Veteran | **Physicorn** | Mind/Radiant | - | distinguished ferret professor in a grand Victorian laboratory, shelves of calm golden potions glowing around it |
-| 1378 | 2 Rookie (branch) | **Snarlret** | Fright/Brawl | Level 38 during the day | SPLIT PATH: scruffy hunched ferret with wild fur and a crooked grin, the lab coat torn, a cracked green bottle in its paw |
-| 1379 | 3 Veteran (branch) | **Foggrime** | Fright/Dread | - | SPLIT PATH: huge shaggy ferret brute stalking a gaslit cobblestone street in the fog, coat in tatters, eyes glowing green |
+| 1515 | 1 Seedling | **Tonicub** | Mind | Use a Calm Tonic (or Use a Wild Tonic -> Snarlret) | neat little ferret in a tiny lab coat and round glasses, holding a bubbling purple test tube |
+| 1516 | 2 Rookie | **Dapperret** | Mind/Radiant | Level 38 during the day | dapper ferret doctor in a sepia frock coat and top hat, calmly stirring a glowing gold tonic |
+| 1517 | 3 Veteran | **Physicorn** | Mind/Radiant | - | distinguished ferret professor in a grand Victorian laboratory, shelves of calm golden potions glowing around it |
+| 1518 | 2 Rookie (branch) | **Snarlret** | Fright/Brawl | Level 38 during the day | SPLIT PATH: scruffy hunched ferret with wild fur and a crooked grin, the lab coat torn, a cracked green bottle in its paw |
+| 1519 | 3 Veteran (branch) | **Foggrime** | Fright/Dread | - | SPLIT PATH: huge shaggy ferret brute stalking a gaslit cobblestone street in the fog, coat in tatters, eyes glowing green |
 
 ### Napsloth line
 _Nod: the sleepwalker kept in a showman's cabinet in a crooked, painted silent-film town_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 1380 | 1 Seedling | **Napsloth** | Fright/Mind | Level up while it is Asleep | pale sepia sloth fast asleep in a tall wooden cabinet, dark rings around its eyes, zigzag painted shadows behind it |
-| 1381 | 2 Rookie | **Somnamble** | Fright/Mind | Use a Silent Reel | tall thin sloth in a black leotard sleepwalking along a crooked painted rooftop, arms stretched out, eyes shut |
-| 1382 | 3 Veteran | **Zigzaggard** | Mind/Shadow | - | towering sloth sleepwalker gliding through a twisted painted town of slanted houses and jagged shadows |
+| 1520 | 1 Seedling | **Napsloth** | Fright/Mind | Level up while it is Asleep | pale sepia sloth fast asleep in a tall wooden cabinet, dark rings around its eyes, zigzag painted shadows behind it |
+| 1521 | 2 Rookie | **Somnamble** | Fright/Mind | Use a Silent Reel | tall thin sloth in a black leotard sleepwalking along a crooked painted rooftop, arms stretched out, eyes shut |
+| 1522 | 3 Veteran | **Zigzaggard** | Mind/Shadow | - | towering sloth sleepwalker gliding through a twisted painted town of slanted houses and jagged shadows |
 
 ### Mudwarden line
 _Nod: the clay giant shaped from riverbank mud and woken by a glowing word to guard its town_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 1383 | 1 Seedling | **Mudwarden** | Stone/Fright | - | huge river-clay tortoise with a cracked stone shell like old rooftops and a glowing letter tile shining on its brow |
+| 1523 | 1 Seedling | **Mudwarden** | Stone/Fright | Level 38 on the Silent Backlot | huge river-clay tortoise with a cracked stone shell like old rooftops and a glowing letter tile shining on its brow |
+| 1524 | 2 Rookie | **Kilnshell** | Stone/Fright | Level up while it knows Name Call | towering kiln-baked tortoise with a shell of fired red roof tiles, chimney puffs rising from it and three glowing letter tiles on its brow |
+| 1525 | 3 Veteran | **Wardstead** | Stone/Radiant | - | mountain-sized clay tortoise carrying a whole sleepy little town on its tiled shell, a great glowing word blazing on its brow like a lighthouse |
 
 ### Antomic line
 _Nod: the giant ants that grew huge after atomic tests in the desert_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 1384 | 1 Seedling | **Antomic** | Venom/Volt | Level 18 | small sandy ant with a faint green glow, twitching antennae picking up a geiger-counter click |
-| 1385 | 2 Rookie | **Formigant** | Venom/Volt | Level 32 in a sandy place | dog-sized glowing ant marching out of a desert sand hole, antennae crackling with green sparks |
-| 1386 | 3 Veteran | **Mandimesa** | Venom/Fright | Level 48 after winning 30 battles | car-sized ant with enormous pincers looming over a 1950s desert road sign, glowing faintly green |
-| 1387 | 4 Elite | **Queenucle** | Venom/Fright | - | colossal winged queen ant rising above a desert mesa under searchlights, glowing atomic green in black-and-white film grain |
+| 1526 | 1 Seedling | **Antomic** | Venom/Volt | Level 18 | small sandy ant with a faint green glow, twitching antennae picking up a geiger-counter click |
+| 1527 | 2 Rookie | **Formigant** | Venom/Volt | Level 32 in a sandy place | dog-sized glowing ant marching out of a desert sand hole, antennae crackling with green sparks |
+| 1528 | 3 Veteran | **Mandimesa** | Venom/Fright | Level 48 after winning 30 battles | car-sized ant with enormous pincers looming over a 1950s desert road sign, glowing faintly green |
+| 1529 | 4 Elite | **Queenucle** | Venom/Fright | - | colossal winged queen ant rising above a desert mesa under searchlights, glowing atomic green in black-and-white film grain |
 
 ### Gloopling line
 _Nod: the creeping jelly from space that grows bigger with everything it swallows_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 1388 | 1 Seedling | **Gloopling** | Venom | Level 15 | tiny wobbly blob of blood-moon red jelly with two little eyes, glistening as it slides out of a fallen meteorite |
-| 1389 | 2 Rookie | **Oozeplop** | Venom/Fright | Level up after eating 20 treats | bigger wobbling red jelly oozing under a diner door, half-swallowed soda bottles floating inside it |
-| 1390 | 3 Veteran | **Gelatonne** | Venom/Fright | Level 50 | huge glossy red jelly mound flowing over a small-town movie theater, popcorn and tickets floating inside |
-| 1391 | 4 Elite | **Absorbath** | Venom/Fright | - | gigantic wobbling crimson jelly covering a whole town square, faint glowing eyes inside, fire-hose ice turning its edges to frost |
+| 1530 | 1 Seedling | **Gloopling** | Venom | Level 15 | tiny wobbly blob of blood-moon red jelly with two little eyes, glistening as it slides out of a fallen meteorite |
+| 1531 | 2 Rookie | **Oozeplop** | Venom/Fright | Level up after eating 20 treats | bigger wobbling red jelly oozing under a diner door, half-swallowed soda bottles floating inside it |
+| 1532 | 3 Veteran | **Gelatonne** | Venom/Fright | Level 50 | huge glossy red jelly mound flowing over a small-town movie theater, popcorn and tickets floating inside |
+| 1533 | 4 Elite | **Absorbath** | Venom/Fright | - | gigantic wobbling crimson jelly covering a whole town square, faint glowing eyes inside, fire-hose ice turning its edges to frost |
 
 ### Buzzlet line (SPLIT)
 _Nod: the scientist whose teleport pod mixed him up with a housefly_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 1392 | 1 Seedling | **Buzzlet** | Fright/Volt | Level 20 | tiny housefly with huge red compound eyes and a little lab coat, sitting on a brass teleport button |
-| 1393 | 2 Rookie | **Telepod** | Fright/Volt | Use a Classic Reel (the original version) (or Use a Remake Reel (the remake version) -> Slowmorph) | housefly riding inside a round glass teleport pod, sparks crackling, one human-style glove on a front leg |
-| 1394 | 3 Veteran | **Swapwing** | Fright/Volt | - | tall housefly scientist in a sepia lab, giant compound eyes glowing, a tiny voice in a web calling for help |
-| 1395 | 3 Veteran (branch) | **Slowmorph** | Fright/Venom | Level 50 | SPLIT PATH: bigger housefly halfway changed, wiry bristles sprouting from a lab shirt, crawling on the ceiling of a loft lab |
-| 1396 | 4 Elite (branch) | **Fusionfly** | Fright/Venom | - | SPLIT PATH: huge sleek fly-creature fused with a chrome teleport pod, glowing violet wings spread, sad big eyes |
+| 1534 | 1 Seedling | **Buzzlet** | Fright/Volt | Level 20 | tiny housefly with huge red compound eyes and a little lab coat, sitting on a brass teleport button |
+| 1535 | 2 Rookie | **Telepod** | Fright/Volt | Use a Classic Reel (the original version) (or Use a Remake Reel (the remake version) -> Slowmorph) | housefly riding inside a round glass teleport pod, sparks crackling, one human-style glove on a front leg |
+| 1536 | 3 Veteran | **Swapwing** | Fright/Volt | - | tall housefly scientist in a sepia lab, giant compound eyes glowing, a tiny voice in a web calling for help |
+| 1537 | 3 Veteran (branch) | **Slowmorph** | Fright/Venom | Level 50 | SPLIT PATH: bigger housefly halfway changed, wiry bristles sprouting from a lab shirt, crawling on the ceiling of a loft lab |
+| 1538 | 4 Elite (branch) | **Fusionfly** | Fright/Venom | - | SPLIT PATH: huge sleek fly-creature fused with a chrome teleport pod, glowing violet wings spread, sad big eyes |
 
 ### Pearlmouse line
 _Nod: the woman who grew fifty feet tall after a close encounter and went stomping into town_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 1397 | 1 Seedling | **Pearlmouse** | Brawl | Level 28 at night under a clear sky | small field mouse in a sundress and a pearl necklace, looking up at a glowing satellite in the night sky |
-| 1398 | 2 Rookie | **Towermouse** | Brawl/Fright | Level up holding a Giant Pearl | mouse twice the height of a house, pearl necklace now like boulders, peering into a motel window |
-| 1399 | 3 Veteran | **Colossmouse** | Brawl/Fright | - | enormous mouse in a flowing sundress striding over a tiny 1950s highway, pearls the size of cars, drive-in poster colors |
+| 1539 | 1 Seedling | **Pearlmouse** | Brawl | Level 28 at night under a clear sky | small field mouse in a sundress and a pearl necklace, looking up at a glowing satellite in the night sky |
+| 1540 | 2 Rookie | **Towermouse** | Brawl/Fright | Level up holding a Giant Pearl | mouse twice the height of a house, pearl necklace now like boulders, peering into a motel window |
+| 1541 | 3 Veteran | **Colossmouse** | Brawl/Fright | - | enormous mouse in a flowing sundress striding over a tiny 1950s highway, pearls the size of cars, drive-in poster colors |
 
 ### Podling line
 _Nod: the alien seed pods that grow perfect sleeping copies of people in a quiet town_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 1400 | 1 Seedling | **Podling** | Verdant/Mind | Level up while another party member is Asleep, with the pod in the party | little green seed pod with leafy eyelids, splitting open to show a sleepy face inside |
-| 1401 | 2 Rookie | **Duplipod** | Verdant/Mind | - | big glossy greenhouse pod splitting open to reveal a calm, perfect, blank-eyed copy, pointing and shrieking |
+| 1542 | 1 Seedling | **Podling** | Verdant/Mind | Level up while another party member is Asleep, with the pod in the party | little green seed pod with leafy eyelids, splitting open to show a sleepy face inside |
+| 1543 | 2 Rookie | **Duplipod** | Verdant/Mind | Level 42 in Dreamlane at night | big glossy greenhouse pod splitting open to reveal a calm, perfect, blank-eyed copy, pointing and shrieking |
+| 1544 | 3 Veteran | **Orchardupe** | Verdant/Mind | - | huge vine-wrapped pod tree heavy with glossy sleeping pods, each one humming the same calm lullaby under a quiet town moon |
 
 ### Webbadune line
 _Nod: the giant desert tarantula from the lab that grew to the size of a barn_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 1402 | 1 Seedling | **Webbadune** | Venom/Stone | Level 20 | fuzzy sepia tarantula spiderling with eight shiny black eyes, sitting in a lab dish in the desert |
-| 1403 | 2 Rookie | **Mesaweb** | Venom/Stone | Level 44 in a sandy place at night | horse-sized fuzzy tarantula crawling over a desert ridge at dusk, tumbleweed caught in its fur |
-| 1404 | 3 Veteran | **Canyonarach** | Venom/Fright | - | mountain-sized tarantula rising over a desert highway at night, eight eyes reflecting headlights and the moon |
+| 1545 | 1 Seedling | **Webbadune** | Venom/Stone | Level 20 | fuzzy sepia tarantula spiderling with eight shiny black eyes, sitting in a lab dish in the desert |
+| 1546 | 2 Rookie | **Mesaweb** | Venom/Stone | Level 44 in a sandy place at night | horse-sized fuzzy tarantula crawling over a desert ridge at dusk, tumbleweed caught in its fur |
+| 1547 | 3 Veteran | **Canyonarach** | Venom/Fright | - | mountain-sized tarantula rising over a desert highway at night, eight eyes reflecting headlights and the moon |
 
 ### Tinglepede line
 _Nod: the creature that lives in your spine and grows when you're scared, stopped only by screaming_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 1405 | 1 Seedling | **Tinglepede** | Fright/Volt | Level up after its side is hit by 20 Fear moves (scream at the screen!) | small sepia centipede with a crackling white glow along its back, tiny buzzers on every leg |
-| 1406 | 2 Rookie | **Shivermaw** | Fright/Volt | - | long armored centipede rattling under theater seats, buzzing sparks jumping between its legs into the audience |
+| 1548 | 1 Seedling | **Tinglepede** | Fright/Volt | Level up after its side is hit by 20 Fear moves (scream at the screen!) | small sepia centipede with a crackling white glow along its back, tiny buzzers on every leg |
+| 1549 | 2 Rookie | **Shivermaw** | Fright/Volt | Level 40 | long armored centipede rattling under theater seats, buzzing sparks jumping between its legs into the audience |
+| 1550 | 3 Veteran | **Screamcoil** | Fright/Volt | Level up at the Starlite Drive-In at midnight | giant coiled centipede wrapped around a whole theater balcony, every seat buzzing with its sparks as the audience shrieks and laughs |
+| 1551 | 4 Elite | **Gimmickrail** | Fright/Volt | - | colossal glowing centipede curled around a drive-in movie screen at midnight, lightning crackling from its legs to every car speaker below |
 
 ### Peeperier line
 _Nod: the haunted mansion of a dozen ghosts that you can only see through special viewer glasses_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 1407 | 1 Seedling | **Peeperier** | Spirit/Mind | Use Ghost Glasses | tiny tarsier with huge round eyes wearing red-and-blue paper viewer glasses, little ghosts reflected in the lenses |
-| 1408 | 2 Rookie | **Spectacler** | Spirit/Mind | Level up with 12 Spirit-type Echoes inscribed in the Lorebook | tarsier in a velvet smoking jacket holding up big viewer goggles, faint ghosts drifting around it |
-| 1409 | 3 Veteran | **Dozenghast** | Spirit/Fright | - | grand tarsier in a glowing goggle crown, a ring of twelve friendly little ghosts circling it, making thirteen |
+| 1552 | 1 Seedling | **Peeperier** | Spirit/Mind | Use Ghost Glasses | tiny tarsier with huge round eyes wearing red-and-blue paper viewer glasses, little ghosts reflected in the lenses |
+| 1553 | 2 Rookie | **Spectacler** | Spirit/Mind | Level up with 12 Spirit-type Echoes inscribed in the Lorebook | tarsier in a velvet smoking jacket holding up big viewer goggles, faint ghosts drifting around it |
+| 1554 | 3 Veteran | **Dozenghast** | Spirit/Fright | - | grand tarsier in a glowing goggle crown, a ring of twelve friendly little ghosts circling it, making thirteen |
 
 ### Waxolotl line
 _Nod: the wax museum where the lifelike figures seem a little too lifelike_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 1410 | 1 Seedling | **Waxolotl** | Blaze/Fright | Level 26 | little salamander made of creamy candle wax with a tiny lit wick on its head, wax drips like freckles |
-| 1411 | 2 Rookie | **Tallowisp** | Blaze/Fright | Level up at the Lobby at midnight | salamander of melting wax posing on a museum pedestal with a velvet rope, flame flickering on its crown |
-| 1412 | 3 Veteran | **Museumolt** | Blaze/Spirit | - | grand wax salamander curator in a candlelit gallery of still wax statues that turn their heads when you look away |
+| 1555 | 1 Seedling | **Waxolotl** | Blaze/Fright | Level 26 | little salamander made of creamy candle wax with a tiny lit wick on its head, wax drips like freckles |
+| 1556 | 2 Rookie | **Tallowisp** | Blaze/Fright | Level up at the Lobby at midnight | salamander of melting wax posing on a museum pedestal with a velvet rope, flame flickering on its crown |
+| 1557 | 3 Veteran | **Museumolt** | Blaze/Spirit | - | grand wax salamander curator in a candlelit gallery of still wax statues that turn their heads when you look away |
 
 ### Pantherin line
 _Nod: the shy woman who fears she turns into a shadowy panther when her feelings run high_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 1413 | 1 Seedling | **Pantherin** | Shadow | Level up with high Bond at night | small black panther kitten in a 1940s scarf, green eyes, its own shadow slightly too big |
-| 1414 | 2 Rookie | **Stalkitten** | Shadow/Fright | Level 40 in a dark place | sleek panther padding beside a dark swimming pool, only its shadow on the wall shows claws and a snarl |
-| 1415 | 3 Veteran | **Noirpanther** | Shadow/Fright | - | elegant huge black panther in moonlit film-noir shadows, green eyes glowing, a silk scarf trailing behind |
+| 1558 | 1 Seedling | **Pantherin** | Shadow | Level up with high Bond at night | small black panther kitten in a 1940s scarf, green eyes, its own shadow slightly too big |
+| 1559 | 2 Rookie | **Stalkitten** | Shadow/Fright | Level 40 in a dark place | sleek panther padding beside a dark swimming pool, only its shadow on the wall shows claws and a snarl |
+| 1560 | 3 Veteran | **Noirpanther** | Shadow/Fright | - | elegant huge black panther in moonlit film-noir shadows, green eyes glowing, a silk scarf trailing behind |
 
 ### Perchcrow line
 _Nod: the seaside town where every bird in town suddenly gathers on the jungle gym and attack_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 1416 | 1 Seedling | **Perchcrow** | Gale/Fright | Level 15 | small crow sitting very still on a schoolyard jungle gym, head tilted, watching you with one shiny eye |
-| 1417 | 2 Rookie | **Flockrow** | Gale/Fright | Level 28 with 2 Gale types in the party | crow with two smaller crows perched on its wings, crowding along a telephone wire over a seaside town |
-| 1418 | 3 Veteran | **Gatherave** | Gale/Fright | Level 42 | big crow leading a whirling dark flock past a lighthouse, feathers swirling like a storm cloud |
-| 1419 | 4 Elite | **Murderwing** | Gale/Dread | Level up during a thunderstorm in Thunderhead Bay | huge crow made of a hundred smaller crows, shaped like one giant bird, perched over a farmhouse roof |
-| 1420 | 5 Ascended | **Skyflockor** | Gale/Dread | - | colossal crow formed by a sky-covering flock blotting out the sunset over a whole coastal town, eyes like two lighthouse beams |
+| 1561 | 1 Seedling | **Perchcrow** | Gale/Fright | Level 15 | small crow sitting very still on a schoolyard jungle gym, head tilted, watching you with one shiny eye |
+| 1562 | 2 Rookie | **Flockrow** | Gale/Fright | Level 28 with 2 Gale types in the party | crow with two smaller crows perched on its wings, crowding along a telephone wire over a seaside town |
+| 1563 | 3 Veteran | **Gatherave** | Gale/Fright | Level 42 | big crow leading a whirling dark flock past a lighthouse, feathers swirling like a storm cloud |
+| 1564 | 4 Elite | **Murderwing** | Gale/Dread | Level up during a thunderstorm in Thunderhead Bay | huge crow made of a hundred smaller crows, shaped like one giant bird, perched over a farmhouse roof |
+| 1565 | 5 Ascended | **Skyflockor** | Gale/Dread | - | colossal crow formed by a sky-covering flock blotting out the sunset over a whole coastal town, eyes like two lighthouse beams |
 
 ### Lambsight line
 _Nod: the strange quiet children with pale hair and glowing eyes who all think together_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 1421 | 1 Seedling | **Lambsight** | Mind/Fright | Level 25 with 2 Mind types in the party | fluffy white lamb with neat pale wool and softly glowing silver eyes, standing very still and calm |
-| 1422 | 2 Rookie | **Flockmind** | Mind/Fright | Level 45 | lamb with brilliant glowing eyes, four identical lamb silhouettes behind it all staring the same direction |
-| 1423 | 3 Veteran | **Hivewool** | Mind/Dread | - | tall regal lamb with a cloud of pale wool and blazing eyes, a ring of glowing-eyed lambs linked by light around it |
+| 1566 | 1 Seedling | **Lambsight** | Mind/Fright | Level 25 with 2 Mind types in the party | fluffy white lamb with neat pale wool and softly glowing silver eyes, standing very still and calm |
+| 1567 | 2 Rookie | **Flockmind** | Mind/Fright | Level 45 | lamb with brilliant glowing eyes, four identical lamb silhouettes behind it all staring the same direction |
+| 1568 | 3 Veteran | **Hivewool** | Mind/Dread | - | tall regal lamb with a cloud of pale wool and blazing eyes, a ring of glowing-eyed lambs linked by light around it |
 
 ### Cygnelle line (SPLIT)
 _Nod: the shy teen with mind powers whose prom night goes terribly wrong_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 1424 | 1 Seedling | **Cygnelle** | Mind | Level 18 | small grey cygnet with downy feathers looking shyly down, a few little objects floating around it |
-| 1425 | 2 Rookie | **Promswan** | Mind/Fright | Level 36 at the Lobby on a blood moon night (or Level 36 with max Bond (you stand by it at the prom) -> Crowncygne) | young white swan in a pastel prom gown and glittery tiara, gym-floor balloons floating up around it |
-| 1426 | 3 Veteran | **Tiaragale** | Mind/Fright | - | furious swan levitating above a gym stage, prom streamers whirling, doors slamming shut by themselves, eyes wide |
-| 1427 | 3 Veteran (branch) | **Crowncygne** | Mind/Radiant | Level 50 | SPLIT PATH: graceful white swan queen in a glowing tiara, floating gently over a starry dance floor, smiling |
-| 1428 | 4 Elite (branch) | **Promregent** | Mind/Divine | - | SPLIT PATH: majestic swan queen on a throne of floating prom flowers and lights, everyone applauding |
+| 1569 | 1 Seedling | **Cygnelle** | Mind | Level 18 | small grey cygnet with downy feathers looking shyly down, a few little objects floating around it |
+| 1570 | 2 Rookie | **Promswan** | Mind/Fright | Level 36 at the Lobby on a blood moon night (or Level 36 with max Bond (you stand by it at the prom) -> Crowncygne) | young white swan in a pastel prom gown and glittery tiara, gym-floor balloons floating up around it |
+| 1571 | 3 Veteran | **Tiaragale** | Mind/Fright | - | furious swan levitating above a gym stage, prom streamers whirling, doors slamming shut by themselves, eyes wide |
+| 1572 | 3 Veteran (branch) | **Crowncygne** | Mind/Radiant | Level 50 | SPLIT PATH: graceful white swan queen in a glowing tiara, floating gently over a starry dance floor, smiling |
+| 1573 | 4 Elite (branch) | **Promregent** | Mind/Divine | - | SPLIT PATH: majestic swan queen on a throne of floating prom flowers and lights, everyone applauding |
 
 ### Twinhog line
 _Nod: the snowbound mountain hotel with the twins in the hallway, the hedge maze and the haunted typewriter_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 1429 | 1 Seedling | **Twinhog** | Frost/Fright | Level 20 in snow | two identical baby hedgehogs holding paws in frosty knit scarves, snowflakes drifting around them |
-| 1430 | 2 Rookie | **Hedgemaze** | Frost/Fright | Level up with the Snowbound Room Key held | hedgehog twins grown into one creature whose quills are a frosted hedge maze, footprints winding through the snow |
-| 1431 | 3 Veteran | **Typewrath** | Frost/Fright | Level 50 at the Arctic Outpost set | big frosty hedgehog clacking a typewriter on its back, endless pages of the same line spilling into the snow |
-| 1432 | 4 Elite | **Overlodge** | Frost/Spirit | - | towering ice hedgehog whose back is a whole snowbound mountain hotel, glowing windows and a ballroom of ghost dancers |
+| 1574 | 1 Seedling | **Twinhog** | Frost/Fright | Level 20 in snow | two identical baby hedgehogs holding paws in frosty knit scarves, snowflakes drifting around them |
+| 1575 | 2 Rookie | **Hedgemaze** | Frost/Fright | Level up with the Snowbound Room Key held | hedgehog twins grown into one creature whose quills are a frosted hedge maze, footprints winding through the snow |
+| 1576 | 3 Veteran | **Typewrath** | Frost/Fright | Level 50 at the Arctic Outpost set | big frosty hedgehog clacking a typewriter on its back, endless pages of the same line spilling into the snow |
+| 1577 | 4 Elite | **Overlodge** | Frost/Spirit | - | towering ice hedgehog whose back is a whole snowbound mountain hotel, glowing windows and a ballroom of ghost dancers |
 
 ### Fogcrab line
 _Nod: the glowing fog that rolls in over a seaside town carrying the ghost sailors of an old shipwreck_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 1433 | 1 Seedling | **Fogcrab** | Tide/Spirit | Level 24 in fog or rain | small hermit crab living in a rusty ship lantern, glowing fog leaking out of its shell |
-| 1434 | 2 Rookie | **Mistclaw** | Tide/Spirit | Level up at Thunderhead Bay at midnight | hermit crab wearing a broken ship hull as its shell, ghostly sailor lights glowing in the portholes |
-| 1435 | 3 Veteran | **Wreckhaze** | Tide/Fright | - | huge hermit crab carrying a whole glowing ghost ship as its shell, a bank of glowing fog rolling ahead of it |
+| 1578 | 1 Seedling | **Fogcrab** | Tide/Spirit | Level 24 in fog or rain | small hermit crab living in a rusty ship lantern, glowing fog leaking out of its shell |
+| 1579 | 2 Rookie | **Mistclaw** | Tide/Spirit | Level up at Thunderhead Bay at midnight | hermit crab wearing a broken ship hull as its shell, ghostly sailor lights glowing in the portholes |
+| 1580 | 3 Veteran | **Wreckhaze** | Tide/Fright | - | huge hermit crab carrying a whole glowing ghost ship as its shell, a bank of glowing fog rolling ahead of it |
 
 ### Chromadil line
 _Nod: the flying silver sphere that zips down the halls of a creepy mortuary, and the tall undertaker who sends it_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 1436 | 1 Seedling | **Chromadil** | Metal/Fright | Level 22 | tiny armadillo whose shell is polished mirror-chrome, rolled into a gleaming ball that hovers a little off the ground |
-| 1437 | 2 Rookie | **Spherollo** | Metal/Fright | Level 44 at a graveyard or in a dark place | chrome armadillo ball zipping down a marble hallway, little whirring fins popping out of its shell |
-| 1438 | 3 Veteran | **Undertaller** | Metal/Dread | - | very tall gaunt armadillo in an undertaker's suit, chrome spheres orbiting it in a silent marble mortuary |
+| 1581 | 1 Seedling | **Chromadil** | Metal/Fright | Level 22 | tiny armadillo whose shell is polished mirror-chrome, rolled into a gleaming ball that hovers a little off the ground |
+| 1582 | 2 Rookie | **Spherollo** | Metal/Fright | Level 44 at a graveyard or in a dark place | chrome armadillo ball zipping down a marble hallway, little whirring fins popping out of its shell |
+| 1583 | 3 Veteran | **Undertaller** | Metal/Dread | - | very tall gaunt armadillo in an undertaker's suit, chrome spheres orbiting it in a silent marble mortuary |
 
 ### Fenderbug line
 _Nod: the jealous vintage car that drives itself and fixes its own dents_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 1439 | 1 Seedling | **Fenderbug** | Metal/Fright | Level 30 after its dents heal on their own (restore it from 1 HP 10 times) | small beetle shaped like a midnight-purple 1950s car with sepia chrome fins, glowing headlight eyes |
-| 1440 | 2 Rookie | **Tailfinor** | Metal/Fright | - | big shiny beetle-car with purple paint and sweeping tail fins, headlights blazing and the radio playing oldies by itself |
+| 1584 | 1 Seedling | **Fenderbug** | Metal/Fright | Level 30 after its dents heal on their own (restore it from 1 HP 10 times) | small beetle shaped like a midnight-purple 1950s car with sepia chrome fins, glowing headlight eyes |
+| 1585 | 2 Rookie | **Tailfinor** | Metal/Fright | Use a Remake Reel (the sequel!) | big shiny beetle-car with purple paint and sweeping tail fins, headlights blazing and the radio playing oldies by itself |
+| 1586 | 3 Veteran | **Chromeroar** | Metal/Dread | - | enormous gleaming beetle-car with a grille like a grin, chrome fins sweeping like wings, headlights flaring as it rolls itself out of a dark garage |
 
 ### Minemole line
 _Nod: the gas-masked miner who returns to the little mining town every Valentine's Day_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 1441 | 1 Seedling | **Minemole** | Stone/Fright | Level 22 in a cave | little mole in a round miner's helmet with a lamp, a small gas mask around its neck, holding a candy heart |
-| 1442 | 2 Rookie | **Shaftmask** | Stone/Fright | Level up holding a Candy Heart on February 14 (in-game) | mole in grey coveralls and a gas mask, helmet lamp glowing, carrying a heart-shaped candy box down a mine shaft |
-| 1443 | 3 Veteran | **Valentunnel** | Stone/Dread | - | huge mole miner looming out of a dark mine tunnel, lamp beam sweeping, paper valentine hearts swirling around it |
+| 1587 | 1 Seedling | **Minemole** | Stone/Fright | Level 22 in a cave | little mole in a round miner's helmet with a lamp, a small gas mask around its neck, holding a candy heart |
+| 1588 | 2 Rookie | **Shaftmask** | Stone/Fright | Level up holding a Candy Heart on February 14 (in-game) | mole in grey coveralls and a gas mask, helmet lamp glowing, carrying a heart-shaped candy box down a mine shaft |
+| 1589 | 3 Veteran | **Valentunnel** | Stone/Dread | - | huge mole miner looming out of a dark mine tunnel, lamp beam sweeping, paper valentine hearts swirling around it |
 
 ### Mirrorbee line
 _Nod: the spirit you summon by saying its name five times in the mirror, who arrives with a swarm of bees_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 1444 | 1 Seedling | **Mirrorbee** | Fright/Mind | Level 22 | plump honeybee peeking out of a small hand mirror, one tiny honey drop on its antenna |
-| 1445 | 2 Rookie | **Hivegleam** | Fright/Mind | Use the move Mirror Call 5 times in one battle | honeybee in a long sepia coat buzzing out of a bathroom mirror, a small cloud of bees humming around it |
-| 1446 | 3 Veteran | **Swarmglass** | Fright/Spirit | - | towering bee spirit in a long coat inside a giant ornate mirror, a whirling golden swarm shaped like its silhouette |
+| 1590 | 1 Seedling | **Mirrorbee** | Fright/Mind | Level 22 | plump honeybee peeking out of a small hand mirror, one tiny honey drop on its antenna |
+| 1591 | 2 Rookie | **Hivegleam** | Fright/Mind | Use the move Mirror Call 5 times in one battle | honeybee in a long sepia coat buzzing out of a bathroom mirror, a small cloud of bees humming around it |
+| 1592 | 3 Veteran | **Swarmglass** | Fright/Spirit | - | towering bee spirit in a long coat inside a giant ornate mirror, a whirling golden swarm shaped like its silhouette |
 
 ### Glidget line (SPLIT)
 _Nod: the cute little pet with three rules: no bright light, never get it wet, and never feed it after midnight_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 1447 | 1 Seedling | **Glidget** | Toon | Level 30 with max Bond during the day (but never in bright sunlight) (or Level up after midnight holding a Midnight Snack -> Mischglide) | tiny fluffy sugar glider with big moist purple eyes and floppy ears, humming a little song |
-| 1448 | 2 Rookie | **Snugglider** | Toon/Radiant | - | cuddly sugar glider in a tiny knitted scarf gliding over a snowy town at Christmas, eyes sparkling |
-| 1449 | 2 Rookie (branch) | **Mischglide** | Toon/Fright | Level 50 | SPLIT PATH: scaly grinning sugar glider with long ears and a spiky mohawk, swinging from a chandelier, popcorn flying |
-| 1450 | 3 Veteran (branch) | **Prankmaw** | Toon/Dread | - | SPLIT PATH: big scaly glider gang leader in sunglasses at a ruined movie theater, a crowd of little copies laughing behind it |
+| 1593 | 1 Seedling | **Glidget** | Toon | Level 30 with max Bond during the day (but never in bright sunlight) (or Level up after midnight holding a Midnight Snack -> Mischglide) | tiny fluffy sugar glider with big moist purple eyes and floppy ears, humming a little song |
+| 1594 | 2 Rookie | **Snugglider** | Toon/Radiant | Level up after walking 3,000 steps with it leading the party | cuddly sugar glider in a tiny knitted scarf gliding over a snowy town at Christmas, eyes sparkling |
+| 1595 | 3 Veteran | **Yulegleam** | Toon/Radiant | - | big fluffy sugar glider in a cozy knitted cape gliding over a snowy town square, soft fairy-light sparkles trailing from its ears |
+| 1596 | 2 Rookie (branch) | **Mischglide** | Toon/Fright | Level up after walking 3,000 steps with it leading the party | SPLIT PATH: scaly grinning sugar glider with long ears and a spiky mohawk, swinging from a chandelier, popcorn flying |
+| 1597 | 3 Veteran (branch) | **Prankmaw** | Toon/Dread | - | SPLIT PATH: big scaly glider gang leader in sunglasses at a ruined movie theater, a crowd of little copies laughing behind it |
 
 ### Burrowl line
 _Nod: the giant underground worms that hunt by sound in a tiny desert town_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 1451 | 1 Seedling | **Burrowl** | Stone/Fright | Level 18 in a sandy place | small sandy worm-mole poking its head out of the dirt, three little tongue feelers waving |
-| 1452 | 2 Rookie | **Quakeworm** | Stone/Fright | Level 34 | long armored sand worm bursting out of the desert floor, a ring of feeler-tongues listening for footsteps |
-| 1453 | 3 Veteran | **Rumblemaw** | Stone/Fright | Level up after winning 10 battles without moving first | huge armored sandworm tunneling under a desert road, the ground cracking in a line behind it |
-| 1454 | 4 Elite | **Dunebellow** | Stone/Dread | - | colossal sandworm queen rising out of a canyon, rocks pouring off its armored back, feelers as long as trees |
+| 1598 | 1 Seedling | **Burrowl** | Stone/Fright | Level 18 in a sandy place | small sandy worm-mole poking its head out of the dirt, three little tongue feelers waving |
+| 1599 | 2 Rookie | **Quakeworm** | Stone/Fright | Level 34 | long armored sand worm bursting out of the desert floor, a ring of feeler-tongues listening for footsteps |
+| 1600 | 3 Veteran | **Rumblemaw** | Stone/Fright | Level up after winning 10 battles without moving first | huge armored sandworm tunneling under a desert road, the ground cracking in a line behind it |
+| 1601 | 4 Elite | **Dunebellow** | Stone/Dread | - | colossal sandworm queen rising out of a canyon, rocks pouring off its armored back, feelers as long as trees |
 
 ### Mallowpup line
 _Nod: the harmless thought that becomes a giant smiling marshmallow mascot stomping through the city_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 1455 | 1 Seedling | **Mallowpup** | Toon/Fright | Level 20 | squishy white marshmallow seal pup with a tiny purple bow, round cheerful face and toasted edges |
-| 1456 | 2 Rookie | **Puffsquish** | Toon/Fright | Level up after thinking of something harmless (use the move Happy Thought) | big bouncy marshmallow seal with a giant grin waddling between city cars, little toasted brown spots |
-| 1457 | 3 Veteran | **Stompuff** | Toon/Fright | - | skyscraper-sized smiling marshmallow seal stomping down a city avenue at night, sticky goo on its flippers |
+| 1602 | 1 Seedling | **Mallowpup** | Toon/Fright | Level 20 | squishy white marshmallow seal pup with a tiny purple bow, round cheerful face and toasted edges |
+| 1603 | 2 Rookie | **Puffsquish** | Toon/Fright | Level up after thinking of something harmless (use the move Happy Thought) | big bouncy marshmallow seal with a giant grin waddling between city cars, little toasted brown spots |
+| 1604 | 3 Veteran | **Stompuff** | Toon/Fright | - | skyscraper-sized smiling marshmallow seal stomping down a city avenue at night, sticky goo on its flippers |
 
 ### Afterbug line
 _Nod: the rude afterlife prankster who appears when you say his name three times_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 1458 | 1 Seedling | **Afterbug** | Spirit/Toon | Level 22 | small dung beetle with mossy green fuzz in a purple-and-sepia checkered jacket, grinning |
-| 1459 | 2 Rookie | **Bioscarab** | Spirit/Toon | Use the move Name Call 3 times in a row | dung beetle in a big checkered suit popping out of a model town, an afterlife rulebook under its arm |
-| 1460 | 3 Veteran | **Waitroomor** | Spirit/Toon | - | towering beetle showman in a checkered suit in a crowded afterlife waiting room, taking a number and laughing |
+| 1605 | 1 Seedling | **Afterbug** | Spirit/Toon | Level 22 | small dung beetle with mossy green fuzz in a purple-and-sepia checkered jacket, grinning |
+| 1606 | 2 Rookie | **Bioscarab** | Spirit/Toon | Use the move Name Call 3 times in a row | dung beetle in a big checkered suit popping out of a model town, an afterlife rulebook under its arm |
+| 1607 | 3 Veteran | **Waitroomor** | Spirit/Toon | - | towering beetle showman in a checkered suit in a crowded afterlife waiting room, taking a number and laughing |
 
 ### Snapsprout line
 _Nod: the singing flower-shop plant that keeps asking to be fed_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 1461 | 1 Seedling | **Snapsprout** | Verdant/Toon | Level 16 | small potted venus flytrap with lipsticked lips and big leaves, wiggling hungrily in a coffee can |
-| 1462 | 2 Rookie | **Feedleaf** | Verdant/Toon | Level up after eating 20 treats | taller flytrap with a toothy grin singing into a microphone vine, leaves bopping in a flower shop window |
-| 1463 | 3 Veteran | **Chompetal** | Verdant/Fright | Level 50 while knowing the move Showstopper | huge flytrap filling the whole flower shop, vines snaking out the door, mouth open in a big song |
-| 1464 | 4 Elite | **Floracroon** | Verdant/Fright | - | gigantic crooning flytrap towering over the city skyline, spotlight on it, a chorus of little pod plants singing backup |
+| 1608 | 1 Seedling | **Snapsprout** | Verdant/Toon | Level 16 | small potted venus flytrap with lipsticked lips and big leaves, wiggling hungrily in a coffee can |
+| 1609 | 2 Rookie | **Feedleaf** | Verdant/Toon | Level up after eating 20 treats | taller flytrap with a toothy grin singing into a microphone vine, leaves bopping in a flower shop window |
+| 1610 | 3 Veteran | **Chompetal** | Verdant/Fright | Level 50 while knowing the move Showstopper | huge flytrap filling the whole flower shop, vines snaking out the door, mouth open in a big song |
+| 1611 | 4 Elite | **Floracroon** | Verdant/Fright | - | gigantic crooning flytrap towering over the city skyline, spotlight on it, a chorus of little pod plants singing backup |
 
 ### Tomatumble line
 _Nod: the low-budget comedy where tomatoes roll around attacking the city_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 1465 | 1 Seedling | **Tomatumble** | Verdant/Toon | Level 25 with 2 other Tomatumble-line Echoes in the party | small shiny red tomato with a leafy cap, tiny angry eyebrows, rolling across a picnic blanket |
-| 1466 | 2 Rookie | **Saucerush** | Verdant/Toon | - | huge red tomato rolling down a hill, a pile of smaller grumpy tomatoes bouncing after it |
+| 1612 | 1 Seedling | **Tomatumble** | Verdant/Toon | Level 25 with 2 other Tomatumble-line Echoes in the party | small shiny red tomato with a leafy cap, tiny angry eyebrows, rolling across a picnic blanket |
+| 1613 | 2 Rookie | **Saucerush** | Verdant/Toon | Level 36 in the Tomato Patch | huge red tomato rolling down a hill, a pile of smaller grumpy tomatoes bouncing after it |
+| 1614 | 3 Veteran | **Vinevalanche** | Verdant/Toon | Level 48 | giant red tomato tumbling down a farm road wrapped in curling green vines, a rolling wave of grumpy little tomatoes behind it |
+| 1615 | 4 Elite | **Tumbletide** | Verdant/Brawl | Level up after winning 15 battles with it in the lead | house-sized tomato with fierce leafy eyebrows bowling through a cardboard city set, tiny tomatoes riding on its vines like a parade |
+| 1616 | 5 Ascended | **Saucelossus** | Verdant/Toon | - | colossal shiny tomato as tall as a water tower, crowned with a leafy cap, a whole marching army of grumpy tomatoes rolling at its feet |
 
 ### Croakchild line
 _Nod: the pale croaking ghost child and black cat of the cursed house, whose curse clings to anyone who enters_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 1467 | 1 Seedling | **Croakchild** | Spirit/Fright | Level 26 in a house | small chalk-white tree frog with huge dark eyes and a black kitten tail, making a low croaking rattle |
-| 1468 | 2 Rookie | **Stairsulk** | Spirit/Fright | Level 46 after visiting 10 houses in the Marquee | pale tree frog crawling slowly down a dark wooden staircase, long black hair hanging over its face |
-| 1469 | 3 Veteran | **Clingcurse** | Spirit/Dread | - | tall white frog ghost in a dim house, peeking from under every blanket, black cat eyes glowing in the closet |
+| 1617 | 1 Seedling | **Croakchild** | Spirit/Fright | Level 26 in a house | small chalk-white tree frog with huge dark eyes and a black kitten tail, making a low croaking rattle |
+| 1618 | 2 Rookie | **Stairsulk** | Spirit/Fright | Level 46 after visiting 10 houses in the Marquee | pale tree frog crawling slowly down a dark wooden staircase, long black hair hanging over its face |
+| 1619 | 3 Veteran | **Clingcurse** | Spirit/Dread | - | tall white frog ghost in a dim house, peeking from under every blanket, black cat eyes glowing in the closet |
 
 ### Screenmoth line
 _Nod: the lonely ghosts that slip into the world through the internet and rooms sealed with red tape_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 1470 | 1 Seedling | **Screenmoth** | Pixel/Spirit | Level up at Static Video | small grey moth with dim blue-screen wings glowing like an old monitor, a few pixels flickering off it |
-| 1471 | 2 Rookie | **Dialupwing** | Pixel/Spirit | Level 44 while holding a Roll of Red Tape | moth flickering inside a chunky old computer monitor, a webcam image of an empty room on its wings |
-| 1472 | 3 Veteran | **Tapesealed** | Pixel/Dread | - | huge moth ghost spreading out of a door sealed with red tape, its body fading into static and shadow |
+| 1620 | 1 Seedling | **Screenmoth** | Pixel/Spirit | Level up at Static Video | small grey moth with dim blue-screen wings glowing like an old monitor, a few pixels flickering off it |
+| 1621 | 2 Rookie | **Dialupwing** | Pixel/Spirit | Level 44 while holding a Roll of Red Tape | moth flickering inside a chunky old computer monitor, a webcam image of an empty room on its wings |
+| 1622 | 3 Veteran | **Tapesealed** | Pixel/Dread | - | huge moth ghost spreading out of a door sealed with red tape, its body fading into static and shadow |
 
 ### Snowvixen line
 _Nod: the pale snow woman of the old ghost-story anthology who spares a young woodcutter in a blizzard_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 1473 | 1 Seedling | **Snowvixen** | Frost/Spirit | Level 24 in snow | white arctic fox kit with frosty blue eyes and a tiny kimono sash, its breath sparkling with snow |
-| 1474 | 2 Rookie | **Blizzarine** | Frost/Spirit | Use a Moon Charm at midnight | elegant white fox in a flowing ice-blue kimono drifting through a snowy forest, breath freezing the air |
-| 1475 | 3 Veteran | **Yukimantle** | Frost/Spirit | - | tall graceful white fox spirit in a long kimono of snowflakes, standing in a painted blizzard |
+| 1623 | 1 Seedling | **Snowvixen** | Frost/Spirit | Level 24 in snow | white arctic fox kit with frosty blue eyes and a tiny kimono sash, its breath sparkling with snow |
+| 1624 | 2 Rookie | **Blizzarine** | Frost/Spirit | Use a Moon Charm at midnight | elegant white fox in a flowing ice-blue kimono drifting through a snowy forest, breath freezing the air |
+| 1625 | 3 Veteran | **Yukimantle** | Frost/Spirit | - | tall graceful white fox spirit in a long kimono of snowflakes, standing in a painted blizzard |
 
 ### Portrapuss line
 _Nod: the psychedelic country house where a fluffy white cat lives in a painting and the piano bites_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 1476 | 1 Seedling | **Portrapuss** | Toon/Spirit | - | fluffy white cat lounging inside an ornate picture frame, glowing green eyes, a toothy grand piano behind it |
+| 1626 | 1 Seedling | **Portrapuss** | Toon/Spirit | Level 30 in the Portrait Gallery | fluffy white cat lounging inside an ornate picture frame, glowing green eyes, a toothy grand piano behind it |
+| 1627 | 2 Rookie | **Framewhisk** | Toon/Spirit | Level up with max Bond at midnight | fluffy white cat stepping halfway out of a tall gilded frame, swirling psychedelic colors behind it and piano keys grinning at its paws |
+| 1628 | 3 Veteran | **Parlorpurr** | Toon/Mind | Level 55 during a blood moon | big fluffy white cat lounging on a velvet chaise in a swirling rainbow parlor, every painting on the walls showing its glowing green eyes |
+| 1629 | 4 Elite | **Manoryowl** | Spirit/Toon | - | giant fluffy white cat curled around an entire country house, its tail wrapping the roof and the grand piano playing itself in its paws |
 
 ### Twigfawn line
 _Nod: the found-footage woods where lost campers find stick figures hanging in the trees_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 1477 | 1 Seedling | **Twigfawn** | Verdant/Fright | Level 22 in a forest at night | small fawn made of twigs and moss, a stick-figure charm hanging from its antler nub, a camcorder strap round its neck |
-| 1478 | 2 Rookie | **Stickstag** | Verdant/Fright | Level up with the lantern out after 3 nights | deer of tied branches standing in dark woods at night, shaky camcorder light on it, stick figures dangling |
-| 1479 | 3 Veteran | **Corneroot** | Verdant/Dread | - | towering stick-figure stag facing the corner of an old cabin cellar, the woods twisting into a dark ring around it |
+| 1630 | 1 Seedling | **Twigfawn** | Verdant/Fright | Level 22 in a forest at night | small fawn made of twigs and moss, a stick-figure charm hanging from its antler nub, a camcorder strap round its neck |
+| 1631 | 2 Rookie | **Stickstag** | Verdant/Fright | Level up with the lantern out after 3 nights | deer of tied branches standing in dark woods at night, shaky camcorder light on it, stick figures dangling |
+| 1632 | 3 Veteran | **Corneroot** | Verdant/Dread | - | towering stick-figure stag facing the corner of an old cabin cellar, the woods twisting into a dark ring around it |
 
 ### Nightlens line
 _Nod: the home security camera footage where doors open by themselves at 3 AM_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 1480 | 1 Seedling | **Nightlens** | Pixel/Spirit | Level 20 at night | tiny bush baby with enormous green night-vision eyes perched on a camcorder tripod, a red REC light blinking |
-| 1481 | 2 Rookie | **Tripodeer** | Pixel/Spirit | Level up at exactly 3 AM (3:00-3:59 on the clock) | bush baby standing on a tall tripod in a dark bedroom, green night-vision glow, the door behind it slowly opening |
-| 1482 | 3 Veteran | **Footagaunt** | Pixel/Dread | - | huge pale bush baby ghost glimpsed only in green static, timestamp 3:00 AM glowing, sheets lifting off the bed |
+| 1633 | 1 Seedling | **Nightlens** | Pixel/Spirit | Level 20 at night | tiny bush baby with enormous green night-vision eyes perched on a camcorder tripod, a red REC light blinking |
+| 1634 | 2 Rookie | **Tripodeer** | Pixel/Spirit | Level up at exactly 3 AM (3:00-3:59 on the clock) | bush baby standing on a tall tripod in a dark bedroom, green night-vision glow, the door behind it slowly opening |
+| 1635 | 3 Veteran | **Footagaunt** | Pixel/Dread | - | huge pale bush baby ghost glimpsed only in green static, timestamp 3:00 AM glowing, sheets lifting off the bed |
 
 ### Seelemur line (SPLIT)
 _Nod: the quiet boy who sees ghosts, and the twist ending that changes everything_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 1483 | 1 Seedling | **Seelemur** | Mind | Level 22 in a cold place | small ring-tailed lemur in a sweater with huge worried eyes, hiding in a blanket fort, whispering |
-| 1484 | 2 Rookie | **Glimpsur** | Mind/Spirit | Level 42 with max Bond (or Level up after the Twist Ending story event at the Hilltop Haunted House -> Twistghast) | lemur kneeling by a church-candle fort, breath fogging in the cold air, pale ghosts waiting politely nearby |
-| 1485 | 3 Veteran | **Sightmentor** | Mind/Radiant | - | grown wise lemur who helps lost ghosts move on, lit by warm lamp light, a line of grateful spirits behind it |
-| 1486 | 3 Veteran (branch) | **Twistghast** | Spirit/Fright | Level 50 | SPLIT PATH: lemur ghost in a sepia suit who only just realized it was a ghost all along, faded, with a gentle shocked look |
-| 1487 | 4 Elite (branch) | **Revealemur** | Spirit/Dread | - | SPLIT PATH: luminous lemur spirit at peace, a wedding ring glowing on its tail, fading into soft morning light |
+| 1636 | 1 Seedling | **Seelemur** | Mind | Level 22 in a cold place | small ring-tailed lemur in a sweater with huge worried eyes, hiding in a blanket fort, whispering |
+| 1637 | 2 Rookie | **Glimpsur** | Mind/Spirit | Level 42 with max Bond (or Level up after the Twist Ending story event at the Hilltop Haunted House -> Twistghast) | lemur kneeling by a church-candle fort, breath fogging in the cold air, pale ghosts waiting politely nearby |
+| 1638 | 3 Veteran | **Sightmentor** | Mind/Radiant | - | grown wise lemur who helps lost ghosts move on, lit by warm lamp light, a line of grateful spirits behind it |
+| 1639 | 3 Veteran (branch) | **Twistghast** | Spirit/Fright | Level 50 | SPLIT PATH: lemur ghost in a sepia suit who only just realized it was a ghost all along, faded, with a gentle shocked look |
+| 1640 | 4 Elite (branch) | **Revealemur** | Spirit/Dread | - | SPLIT PATH: luminous lemur spirit at peace, a wedding ring glowing on its tail, fading into soft morning light |
 
 ### Trailsnail line
 _Nod: the slow-walking curse that follows you forever, always walking straight toward you_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 1488 | 1 Seedling | **Trailsnail** | Shadow/Fright | Level 15 | small grey snail with a calm blank face, a faint shadow trail behind it, always pointed at you |
-| 1489 | 2 Rookie | **Pursuell** | Shadow/Fright | Walk 5,000 steps with it in the party | snail with a tall dark spiral shell sliding steadily down an empty suburban street at dusk |
-| 1490 | 3 Veteran | **Stillstride** | Shadow/Fright | Level 40 | big snail with a spooky smooth face and a shell like an old house, gliding through a school hallway, never hurrying |
-| 1491 | 4 Elite | **Endlesshell** | Shadow/Dread | Walk 20,000 steps with it in the party | huge snail whose spiral shell is made of looping streets, a glowing trail circling the whole town |
-| 1492 | 5 Ascended | **Neverslow** | Shadow/Dread | - | colossal snail under a violet dusk sky, shadowy copies of it walking in from every direction across the clouds |
+| 1641 | 1 Seedling | **Trailsnail** | Shadow/Fright | Level 15 | small grey snail with a calm blank face, a faint shadow trail behind it, always pointed at you |
+| 1642 | 2 Rookie | **Pursuell** | Shadow/Fright | Walk 5,000 steps with it in the party | snail with a tall dark spiral shell sliding steadily down an empty suburban street at dusk |
+| 1643 | 3 Veteran | **Stillstride** | Shadow/Fright | Level 40 | big snail with a spooky smooth face and a shell like an old house, gliding through a school hallway, never hurrying |
+| 1644 | 4 Elite | **Endlesshell** | Shadow/Dread | Walk 20,000 steps with it in the party | huge snail whose spiral shell is made of looping streets, a glowing trail circling the whole town |
+| 1645 | 5 Ascended | **Neverslow** | Shadow/Dread | - | colossal snail under a violet dusk sky, shadowy copies of it walking in from every direction across the clouds |
 
 ### Hushear line
 _Nod: the blind creatures that hunt anything that makes a sound, so a family lives in total silence_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 1493 | 1 Seedling | **Hushear** | Stone/Fright | Level 22 | small eyeless pangolin with huge layered ear flaps, curled up and listening in the quiet |
-| 1494 | 2 Rookie | **Silencale** | Stone/Fright | Level up after winning 10 battles without using sound moves | lanky armored pangolin with ear flaps unfolding like petals, standing frozen in a silent cornfield |
-| 1495 | 3 Veteran | **Quietfold** | Stone/Dread | - | huge armored pangolin with giant ear petals spread wide, stalking across a moonlit farm, sand paths underfoot |
+| 1646 | 1 Seedling | **Hushear** | Stone/Fright | Level 22 | small eyeless pangolin with huge layered ear flaps, curled up and listening in the quiet |
+| 1647 | 2 Rookie | **Silencale** | Stone/Fright | Level up after winning 10 battles without using sound moves | lanky armored pangolin with ear flaps unfolding like petals, standing frozen in a silent cornfield |
+| 1648 | 3 Veteran | **Quietfold** | Stone/Dread | - | huge armored pangolin with giant ear petals spread wide, stalking across a moonlit farm, sand paths underfoot |
 
 ### Loopossum line (SPLIT)
 _Nod: the birthday time loop where the same day repeats until she unmasks the baby-faced killer_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 1496 | 1 Seedling | **Loopossum** | Fright | Level 20 on your birthday (in-game) | small opossum in a grinning paper birthday-cake mask and party hat, holding a single glowing candle |
-| 1497 | 2 Rookie | **Partymask** | Fright/Dread | Level 40 (or Faint and be revived 9 times in one in-game day (it learns from every loop) -> Loopbreaker) | opossum in a hooded sepia jacket and cake mask, lurking behind a college bell tower with party streamers |
-| 1498 | 3 Veteran | **Repeatdusk** | Fright/Dread | - | tall opossum in a cake mask surrounded by floating clocks all stuck at the same hour, birthday balloons drifting |
-| 1499 | 3 Veteran (branch) | **Loopbreaker** | Brawl/Radiant | Level 50 | SPLIT PATH: bold opossum holding the cracked cake mask up like a trophy, clock hands spinning free behind it |
-| 1500 | 4 Elite (branch) | **Sunrisossum** | Brawl/Radiant | - | SPLIT PATH: heroic opossum in a party crown waking up to a brand new sunrise, a calendar finally turned to the next day |
+| 1649 | 1 Seedling | **Loopossum** | Fright | Level 20 on your birthday (in-game) | small opossum in a grinning paper birthday-cake mask and party hat, holding a single glowing candle |
+| 1650 | 2 Rookie | **Partymask** | Fright/Dread | Level 40 (or Faint and be revived 9 times in one in-game day (it learns from every loop) -> Loopbreaker) | opossum in a hooded sepia jacket and cake mask, lurking behind a college bell tower with party streamers |
+| 1651 | 3 Veteran | **Repeatdusk** | Fright/Dread | - | tall opossum in a cake mask surrounded by floating clocks all stuck at the same hour, birthday balloons drifting |
+| 1652 | 3 Veteran (branch) | **Loopbreaker** | Brawl/Radiant | Level 50 | SPLIT PATH: bold opossum holding the cracked cake mask up like a trophy, clock hands spinning free behind it |
+| 1653 | 4 Elite (branch) | **Sunrisossum** | Brawl/Radiant | - | SPLIT PATH: heroic opossum in a party crown waking up to a brand new sunrise, a calendar finally turned to the next day |
 
 ### Woodchum line (SPLIT)
 _Nod: the friendly backwoods buddies on a fishing trip who get mistaken for killers by panicking campers_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 1501 | 1 Seedling | **Woodchum** | Verdant/Brawl | Level 20 | chubby woodchuck in a trucker cap and plaid overalls, waving hello with a fishing pole |
-| 1502 | 2 Rookie | **Cabinchuck** | Verdant/Brawl | Level 38 with max Bond (or Level up with low Bond after hearing the Campfire Rumor (it becomes what everyone feared) -> Rumorchuck) | big woodchuck in overalls fixing up an old cabin, a friendly grin, a bucket of berries in its paw |
-| 1503 | 3 Veteran | **Neighborbuck** | Verdant/Radiant | - | huge kindly woodchuck sitting on a porch swing with a guitar, lantern lit, campers sitting safely around it |
-| 1504 | 3 Veteran (branch) | **Rumorchuck** | Fright/Brawl | Level 50 | SPLIT PATH: scowling woodchuck in a work shirt standing in the dark woods, only its glowing eyes lit by a flashlight |
-| 1505 | 4 Elite (branch) | **Myththicket** | Fright/Dread | - | SPLIT PATH: giant shadowy woodchuck as tall as the pine trees, made from every scary campfire tale, mist curling around it |
+| 1654 | 1 Seedling | **Woodchum** | Verdant/Brawl | Level 20 | chubby woodchuck in a trucker cap and plaid overalls, waving hello with a fishing pole |
+| 1655 | 2 Rookie | **Cabinchuck** | Verdant/Brawl | Level 38 with max Bond (or Level up with low Bond after hearing the Campfire Rumor (it becomes what everyone feared) -> Rumorchuck) | big woodchuck in overalls fixing up an old cabin, a friendly grin, a bucket of berries in its paw |
+| 1656 | 3 Veteran | **Neighborbuck** | Verdant/Radiant | - | huge kindly woodchuck sitting on a porch swing with a guitar, lantern lit, campers sitting safely around it |
+| 1657 | 3 Veteran (branch) | **Rumorchuck** | Fright/Brawl | Level 50 | SPLIT PATH: scowling woodchuck in a work shirt standing in the dark woods, only its glowing eyes lit by a flashlight |
+| 1658 | 4 Elite (branch) | **Myththicket** | Fright/Dread | - | SPLIT PATH: giant shadowy woodchuck as tall as the pine trees, made from every scary campfire tale, mist curling around it |
 
 ### Stubbit line (MULTI-FORM)
 _Nod: the meta horror movie where a hidden control room keeps every kind of monster in its own elevator box_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 1506 | 1 Seedling | **Stubbit** | Fright | Several evolutions: Watch a Slasher Reel -> Stubslash; Watch a Creature Reel -> Stubscale; Watch a Ghost Reel -> Stubwhisp; Watch a Witch Reel -> Stubhex; Watch a Vampire Reel -> Stubfang; Watch a Space Reel -> Stubstar; Watch a Comedy Reel -> Stubgiggle; Watch a Footage Reel -> Stubstatic | tiny paper movie-ticket stub creature with a torn edge, a perforated grin and two stubby feet, ADMIT ONE across its belly |
-| 1507 | 2 Rookie (form) | **Stubslash** | Fright/Brawl | - | ticket stub creature in a plain painted mask and work coveralls, standing still at the end of a dim hallway |
-| 1508 | 2 Rookie (form) | **Stubscale** | Fright/Tide | - | ticket stub creature with webbed fins and scaly green paper skin, rising out of a puddle |
-| 1509 | 2 Rookie (form) | **Stubwhisp** | Fright/Spirit | - | see-through glowing ticket stub floating in a white sheet, two eye holes and a soft wail |
-| 1510 | 2 Rookie (form) | **Stubhex** | Fright/Mind | - | ticket stub creature in a crooked pointed hat stirring a tiny bubbling cauldron of green light |
-| 1511 | 2 Rookie (form) | **Stubfang** | Fright/Shadow | - | ticket stub creature in a red-lined black cape with two little paper fangs, hanging upside down |
-| 1512 | 2 Rookie (form) | **Stubstar** | Fright/Volt | - | ticket stub creature in a glass fishbowl helmet with antennae, riding a tiny spinning silver saucer |
-| 1513 | 2 Rookie (form) | **Stubgiggle** | Fright/Toon | - | ticket stub creature in a rubber monster mask with googly eyes, laughing in a tub of popcorn |
-| 1514 | 2 Rookie (form) | **Stubstatic** | Fright/Pixel | - | ticket stub creature filmed in shaky green night vision, a red REC dot blinking on its forehead |
+| 1659 | 1 Seedling | **Stubbit** | Fright | Several evolutions: Watch a Slasher Reel -> Stubslash; Watch a Creature Reel -> Stubscale; Watch a Ghost Reel -> Stubwhisp; Watch a Witch Reel -> Stubhex; Watch a Vampire Reel -> Stubfang; Watch a Space Reel -> Stubstar; Watch a Comedy Reel -> Stubgiggle; Watch a Footage Reel -> Stubstatic | tiny paper movie-ticket stub creature with a torn edge, a perforated grin and two stubby feet, ADMIT ONE across its belly |
+| 1660 | 2 Rookie (form) | **Stubslash** | Fright/Brawl | Level 36 at night | ticket stub creature in a plain painted mask and work coveralls, standing still at the end of a dim hallway |
+| 1661 | 3 Veteran (form) | **Matineemask** | Fright/Brawl | - | tall ticket stub creature in a plain painted mask and long work coat, its torn edge fluttering as it stands under a flickering EXIT sign |
+| 1662 | 2 Rookie (form) | **Stubscale** | Fright/Tide | Level 36 in fog or rain | ticket stub creature with webbed fins and scaly green paper skin, rising out of a puddle |
+| 1663 | 3 Veteran (form) | **Lagoonticket** | Fright/Tide | - | big scaly green ticket stub creature with sweeping fins and gills, rising from a misty lagoon with ADMIT ONE glowing on its chest |
+| 1664 | 2 Rookie (form) | **Stubwhisp** | Fright/Spirit | Level up at midnight | see-through glowing ticket stub floating in a white sheet, two eye holes and a soft wail |
+| 1665 | 3 Veteran (form) | **Stubshroud** | Fright/Spirit | - | towering glowing ticket stub draped in a long flowing sheet, drifting through a dark theater as dozens of tiny paper ghosts follow it |
+| 1666 | 2 Rookie (form) | **Stubhex** | Fright/Mind | Level 36 while it knows Mirror Call | ticket stub creature in a crooked pointed hat stirring a tiny bubbling cauldron of green light |
+| 1667 | 3 Veteran (form) | **Stubcoven** | Fright/Mind | - | tall ticket stub creature in a sweeping pointed hat and starry cloak, stirring a huge cauldron as glowing green ticket confetti swirls up |
+| 1668 | 2 Rookie (form) | **Stubfang** | Fright/Shadow | Level up during a blood moon | ticket stub creature in a red-lined black cape with two little paper fangs, hanging upside down |
+| 1669 | 3 Veteran (form) | **Stubcastle** | Fright/Shadow | - | grand ticket stub creature in a high-collared red-lined cape, paper fangs gleaming, a little cardboard castle and paper bats behind it |
+| 1670 | 2 Rookie (form) | **Stubstar** | Fright/Volt | Level up at the Starlite Drive-In | ticket stub creature in a glass fishbowl helmet with antennae, riding a tiny spinning silver saucer |
+| 1671 | 3 Veteran (form) | **Stubsaucer** | Fright/Volt | - | big ticket stub creature in a gleaming bubble helmet piloting a full-size silver saucer, ray-gun sparkles crackling from its antennae |
+| 1672 | 2 Rookie (form) | **Stubgiggle** | Fright/Toon | Level up with max Bond | ticket stub creature in a rubber monster mask with googly eyes, laughing in a tub of popcorn |
+| 1673 | 3 Veteran (form) | **Stubjamboree** | Fright/Toon | - | big ticket stub creature in a giant wobbly monster suit with googly eyes, surfing a wave of popcorn while a crowd of little stubs cheers |
+| 1674 | 2 Rookie (form) | **Stubstatic** | Fright/Pixel | Level 36 at Vault Video | ticket stub creature filmed in shaky green night vision, a red REC dot blinking on its forehead |
+| 1675 | 3 Veteran (form) | **Stubsignal** | Fright/Pixel | - | tall ticket stub creature made of rolling green night-vision static, a camcorder lens eye and REC lights blinking all over its paper body |
 
 ### Popagloom line
 _Nod: the creepy pop-up storybook whose monster won't go away once you've let it in_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 1515 | 1 Seedling | **Popagloom** | Fright/Shadow | Use a Pop-Up Book at night | small paper praying mantis folded out of a dark pop-up book page, long paper fingers, a creepy rhyme printed on its back |
-| 1516 | 2 Rookie | **Foldwhisper** | Fright/Shadow | Level up with max Bond (you learn to live with it) | tall paper mantis in a folded cloak stepping out of a pop-up book, its long shadow-fingers tapping on the bedroom door |
-| 1517 | 3 Veteran | **Cellarfold** | Fright/Dread | - | huge paper mantis living peacefully in a basement, a little bowl of worms beside it, still a bit spooky |
+| 1676 | 1 Seedling | **Popagloom** | Fright/Shadow | Use a Pop-Up Book at night | small paper praying mantis folded out of a dark pop-up book page, long paper fingers, a creepy rhyme printed on its back |
+| 1677 | 2 Rookie | **Foldwhisper** | Fright/Shadow | Level up with max Bond (you learn to live with it) | tall paper mantis in a folded cloak stepping out of a pop-up book, its long shadow-fingers tapping on the bedroom door |
+| 1678 | 3 Veteran | **Cellarfold** | Fright/Dread | - | huge paper mantis living peacefully in a basement, a little bowl of worms beside it, still a bit spooky |
 
 ### Saucermanta line
 _Nod: the flying-saucer-shaped sky animal hiding in one cloud that never moves, which swallows anything that looks at it_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 1518 | 1 Seedling | **Saucermanta** | Gale/Fright | - | huge disc-shaped sky manta ray hiding in a single still cloud, unfurling into a giant square flag-like shape of shimmering white cloth |
+| 1679 | 1 Seedling | **Saucermanta** | Gale/Fright | Level 50 under a clear sky | huge disc-shaped sky manta ray hiding in a single still cloud, unfurling into a giant square flag-like shape of shimmering white cloth |
+| 1680 | 2 Rookie | **Nimbusray** | Gale/Fright | Level up after finishing Red Carpet Night (MAR-X05) | vast cloud-white manta spreading shimmering cloth wings across the whole sky, a ring of tiny floodlight eyes glowing along its rim |
+| 1681 | 3 Veteran | **Horizonray** | Gale/Dread | - | sky-filling manta whose shimmering cloth wings stretch from horizon to horizon at sunset, the drive-in lights twinkling far below it |
 
 ### Belljingle line
 _Nod: the horned holiday goat-demon who visits naughty houses at Christmas_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 1519 | 1 Seedling | **Belljingle** | Frost/Dread | Level 25 in snow | small shaggy goat kid with curly horns and a string of brass sleigh bells, a little sack over its shoulder |
-| 1520 | 2 Rookie | **Naughtyhorn** | Frost/Dread | Level up on Christmas Eve (in-game Dec 24) after losing a battle | tall shaggy goat on two legs in a snowstorm, long horns, bells clanging, a bulging sack and a bundle of birch twigs |
-| 1521 | 3 Veteran | **Yuletower** | Frost/Fright | - | towering horned goat looming over a snowy rooftop on a blood-moon Christmas Eve, gingerbread helpers marching behind it |
+| 1682 | 1 Seedling | **Belljingle** | Frost/Dread | Level 25 in snow | small shaggy goat kid with curly horns and a string of brass sleigh bells, a little sack over its shoulder |
+| 1683 | 2 Rookie | **Naughtyhorn** | Frost/Dread | Level up on Christmas Eve (in-game Dec 24) after losing a battle | tall shaggy goat on two legs in a snowstorm, long horns, bells clanging, a bulging sack and a bundle of birch twigs |
+| 1684 | 3 Veteran | **Yuletower** | Frost/Fright | - | towering horned goat looming over a snowy rooftop on a blood-moon Christmas Eve, gingerbread helpers marching behind it |
 
 ### Sovereigns
 

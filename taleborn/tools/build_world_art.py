@@ -516,7 +516,7 @@ def build_player(gear_all):
         note="Upload PLY-BODY-01-W first so ChatGPT matches it. Claude builds PLY-GUIDE-P from it.", group="Body")
     guide_w = "EDIT of the uploaded guide image PLY-GUIDE-W (3 x 3 cells, a flat green body in every cell). Keep the image size, the cells and the green body exactly where they are. Draw ONLY the following on top of the green body in every one of the 9 frames, matching each frame's direction and step:"
     guide_p = "EDIT of the uploaded guide image PLY-GUIDE-P (one flat green body in the battle/menu pose). Keep the image size and the green body exactly where it is. Draw ONLY the following on top of it:"
-    gray = " Draw it ONLY in neutral greys (#d8d8d8, #b4b4b4, #8c8c8c, #646464) with a dark plum outline, no other colors, so the game can tint it."
+    gray = "Draw it ONLY in neutral greys (#d8d8d8, #b4b4b4, #8c8c8c, #646464) with a dark plum outline, no other colors, so the game can tint it. "
 
     def layer(pid, title, what, colored=False, note="", group=""):
         tint = "" if colored else gray

@@ -534,7 +534,7 @@ def build():
             for i, (name, types, look) in enumerate(st):
                 dex += 1
                 if forms:
-                    nxt = "Several evolutions: " + "; ".join(f"{m} -> {fn}" for (m, fn, _, _) in forms)
+                    nxt = "Several evolutions: " + "; ".join(f"{m} -> {fn}" for (m, fn, *_) in forms)
                 elif i < len(st) - 1:
                     nxt = evos[i] + (f" (or {sp['method']} -> {sp['stages'][0][0]})" if sp and sp["at"] == i else "")
                 else:
