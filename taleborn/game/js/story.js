@@ -408,7 +408,7 @@ window.TB = window.TB || {};
       const c = await choose(["I'm ready!", "Not yet."]);
       if (c !== 0) { await say("HAYATE", "A wise warrior knows when to wait. Eat something first."); return; }
       await say("HAYATE", "Then show me your spirit!");
-      const r = await TB.battle({ bg: "dojo", trainer: trainer("SENSEI HAYATE", TB.LOOKS.hayate, [TB.makeMon(sp("Kunikit"), 11), TB.makeMon(sp("Kiyaru"), 12)], {
+      const r = await TB.battle({ bg: "dojo", trainer: trainer("SENSEI HAYATE", TB.LOOKS.hayate, [TB.makeMon(sp("Kunikit"), 10), TB.makeMon(sp("Kiyaru"), 12)], {
         lastLine: "This is where the music changes! GO, KIYARU!",
         winLines: ["...!", "HA HA HA! Magnificent! My bones are rattling and my heart is singing!", "You fought like someone who knows why they fight. That's the real Ki."],
         loseLines: ["Down, but not out! Get up, eat a rice ball, and come again!"], prize: 1200,
