@@ -20,7 +20,7 @@ Read this first when continuing the project in a new Claude chat. Branch: `claud
 
 ## Open to-do list (in order)
 1. DONE 2026-11-28: `WORLD_ART_PROMPTS.md` / `world_art.csv` (from `tools/build_world_art.py`, 2,382 prompts, 3,576 images) uploaded to Drive "4 Project Files" in parts (`world_art_parts/`, Drive limit ~3 MB). Still to build: process_sprites support for green-guide player layers, 4-row NPC sheets, 4x3 icon sheets, black-background effects.
-2. Review ChatGPT's expansion batch 01 (SAK-08, SAK-09, SAK-10; 20 sheets in Drive "1 Inbox"), process with `--alt` for the X sheets, approve or request redos in "6 Messages".
+2. DONE 2026-11-28: expansion batch 01 (SAK-08 to SAK-10) approved and in the game (91 creatures with art). SAK-08-F/B needed hand-cut stages (effects bridged the gaps); ChatGPT asked for a 40 px clear strip between creatures.
 3. Still waiting on ChatGPT: SAK-06-W-r3 (Stretchcap row), Toonvale redos TOO-01/03/04/06 (original animals, own outfits), TOO-07 Doodlet F/B/I cleanup. CAP-03 hero/villain branch and all Sovereign 2-form sheets need engine support before they can go in.
 4. Engine work from the "To build in the engine" checklist at the end of `story/10_GAME_SYSTEMS.md` (clock and calendar, Ascension checker with split prompts, Training Diary counters, moon, weather, ALIGN, field abilities, more gear effects).
 5. Keep building the playable game beyond Phase 1 (Kagemori Forest onward).
