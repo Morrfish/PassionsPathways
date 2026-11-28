@@ -375,3 +375,7 @@ Facts the script files rely on. If one changes, update every file that cites it.
 | **Travel moves** | See Section 3. Rift comes from the Professor at 8 Seals, not from a Seal | `01`, Professor's lines |
 | **Level-scaling tiers** | One standard for every file, by total `SEALS` when a battle starts: **Early 0-5, Mid 6-11, Late 12-17, Final 18-24**. Files may list Early/Mid/Late/Final teams on this scale (3-tier files fold Late and Final together as 12-24; Hollowmere and Pantheos call them T1-T4; Toonvale's formula scales from the same totals) | all files |
 | **Mystery Snacks** | Snacks from anywhere count toward Snackpup's 10, including the 3 from Constable Mudge in Hollowmere | `04` TOO-S02, `07` HOL-E02 |
+
+---
+
+**Game systems:** the rules for every game system the story relies on (the clock, calendar, moon and weather; the Wardrobe gear system and field abilities; the per-Echo Training Diary counters; `ALIGN` in every realm; split Ascensions; move tags and tutors; fishing, trades, releasing and New Game+) live in `10_GAME_SYSTEMS.md`. Where this bible or a realm file disagrees with it, `10_GAME_SYSTEMS.md` wins.
