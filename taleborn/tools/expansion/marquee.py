@@ -18,10 +18,10 @@ FAMILIES = [
     ),
     # 2 caped count of the castle
     dict(
-        line="Squidula",
+        line="Squidcount",
         nod="the elegant caped count who rises from his coffin in a cobwebbed castle",
         stages=[
-            ("Squidula", "Fright/Tide", "small midnight-purple vampire squid with a tiny high collar and webbed arms like a little cape, two sleepy red eyes"),
+            ("Squidcount", "Fright/Tide", "small midnight-purple vampire squid with a tiny high collar and webbed arms like a little cape, two sleepy red eyes"),
             ("Capelagic", "Fright/Tide", "vampire squid in a velvet cape-web lined blood-moon red, drifting out of a coffin-shaped seashell"),
             ("Countacle", "Fright/Tide", "dashing vampire squid with slicked-back fins, a medallion and a sweeping red-lined cape, bowing in a cobwebbed sea cave"),
             ("Duskcastle", "Fright/Shadow", "grand vampire squid floating above a stormy cliff, its cape-web spread wide as a swarm of little bats circles it"),
@@ -68,7 +68,7 @@ FAMILIES = [
     # 6 lagoon gill-creature (SPLIT: the misunderstood guardian vs. the captured, sequel creature)
     dict(
         line="Gillotl",
-        nod="the gill-creature of the black lagoon, a lonely misunderstood swimmer who only wanted to be left alone",
+        nod="the gill-creature of a hidden jungle lagoon, a lonely misunderstood swimmer who only wanted to be left alone",
         stages=[
             ("Gillotl", "Fright/Tide", "small dark-green axolotl with frilly gills, webbed claws and big round shy eyes, peeking out of lagoon weeds"),
             ("Lagoonhand", "Fright/Tide", "scaly green axolotl standing on two legs in a misty swamp, webbed hand reaching up out of dark water"),
@@ -122,10 +122,10 @@ FAMILIES = [
     ),
     # 10 clay giant (single stage)
     dict(
-        line="Clayward",
+        line="Mudwarden",
         nod="the clay giant shaped from riverbank mud and woken by a glowing word to guard its town",
         stages=[
-            ("Clayward", "Stone/Fright", "huge river-clay tortoise with a cracked stone shell like old rooftops and a glowing letter tile shining on its brow"),
+            ("Mudwarden", "Stone/Fright", "huge river-clay tortoise with a cracked stone shell like old rooftops and a glowing letter tile shining on its brow"),
         ],
         evos=[],
     ),
@@ -143,10 +143,10 @@ FAMILIES = [
     ),
     # 12 creeping space jelly
     dict(
-        line="Jellump",
+        line="Gloopling",
         nod="the creeping jelly from space that grows bigger with everything it swallows",
         stages=[
-            ("Jellump", "Venom", "tiny wobbly blob of blood-moon red jelly with two little eyes, glistening as it slides out of a fallen meteorite"),
+            ("Gloopling", "Venom", "tiny wobbly blob of blood-moon red jelly with two little eyes, glistening as it slides out of a fallen meteorite"),
             ("Oozeplop", "Venom/Fright", "bigger wobbling red jelly oozing under a diner door, half-swallowed soda bottles floating inside it"),
             ("Gelatonne", "Venom/Fright", "huge glossy red jelly mound flowing over a small-town movie theater, popcorn and tickets floating inside"),
             ("Absorbath", "Venom/Fright", "gigantic wobbling crimson jelly covering a whole town square, faint glowing eyes inside, fire-hose ice turning its edges to frost"),
@@ -246,7 +246,7 @@ FAMILIES = [
     # 21 the flocking birds
     dict(
         line="Perchcrow",
-        nod="the seaside town where all the birds suddenly gather on the jungle gym and attack",
+        nod="the seaside town where every bird in town suddenly gathers on the jungle gym and attack",
         stages=[
             ("Perchcrow", "Gale/Fright", "small crow sitting very still on a schoolyard jungle gym, head tilted, watching you with one shiny eye"),
             ("Flockrow", "Gale/Fright", "crow with two smaller crows perched on its wings, crowding along a telephone wire over a seaside town"),
@@ -292,7 +292,7 @@ FAMILIES = [
             ("Typewrath", "Frost/Fright", "big frosty hedgehog clacking a typewriter on its back, endless pages of the same line spilling into the snow"),
             ("Overlodge", "Frost/Spirit", "towering ice hedgehog whose back is a whole snowbound mountain hotel, glowing windows and a ballroom of ghost dancers"),
         ],
-        evos=["Level 20 in snow", "Level up with Room Key 237 held", "Level 50 at the Arctic Outpost set"],
+        evos=["Level 20 in snow", "Level up with the Snowbound Room Key held", "Level 50 at the Arctic Outpost set"],
     ),
     # 25 the glowing ghost-ship fog
     dict(
@@ -301,7 +301,7 @@ FAMILIES = [
         stages=[
             ("Fogcrab", "Tide/Spirit", "small hermit crab living in a rusty ship lantern, glowing fog leaking out of its shell"),
             ("Mistclaw", "Tide/Spirit", "hermit crab wearing a broken ship hull as its shell, ghostly sailor lights glowing in the portholes"),
-            ("Wreckhaze", "Tide/Fright", "huge hermit crab carrying a whole glowing ghost ship as its shell, a bank of shining fog rolling ahead of it"),
+            ("Wreckhaze", "Tide/Fright", "huge hermit crab carrying a whole glowing ghost ship as its shell, a bank of glowing fog rolling ahead of it"),
         ],
         evos=["Level 24 in fog or rain", "Level up at Thunderhead Bay at midnight"],
     ),
@@ -379,7 +379,7 @@ FAMILIES = [
         line="Mallowpup",
         nod="the harmless thought that becomes a giant smiling marshmallow mascot stomping through the city",
         stages=[
-            ("Mallowpup", "Toon/Fright", "squishy white marshmallow seal pup with a tiny blue bow, round cheerful face and toasted edges"),
+            ("Mallowpup", "Toon/Fright", "squishy white marshmallow seal pup with a tiny purple bow, round cheerful face and toasted edges"),
             ("Puffsquish", "Toon/Fright", "big bouncy marshmallow seal with a giant grin waddling between city cars, little toasted brown spots"),
             ("Stompuff", "Toon/Fright", "skyscraper-sized smiling marshmallow seal stomping down a city avenue at night, sticky goo on its flippers"),
         ],
@@ -391,7 +391,7 @@ FAMILIES = [
         nod="the rude afterlife prankster who appears when you say his name three times",
         stages=[
             ("Afterbug", "Spirit/Toon", "small dung beetle with mossy green fuzz in a purple-and-sepia checkered jacket, grinning"),
-            ("Bioscarab", "Spirit/Toon", "dung beetle in a big checkered suit popping out of a model town, a 'Handbook for the Recently Ghosted' under its arm"),
+            ("Bioscarab", "Spirit/Toon", "dung beetle in a big checkered suit popping out of a model town, an afterlife rulebook under its arm"),
             ("Waitroomor", "Spirit/Toon", "towering beetle showman in a checkered suit in a crowded afterlife waiting room, taking a number and laughing"),
         ],
         evos=["Level 22", "Use the move Name Call 3 times in a row"],
@@ -418,14 +418,14 @@ FAMILIES = [
         ],
         evos=["Level 25 with 2 other Tomatumble-line Echoes in the party"],
     ),
-    # 36 the croaking grudge ghost and its cat
+    # 36 the croaking cursed-house ghost and its cat
     dict(
         line="Croakchild",
-        nod="the pale croaking ghost child and black cat of the cursed house, whose grudge spreads to anyone who enters",
+        nod="the pale croaking ghost child and black cat of the cursed house, whose curse clings to anyone who enters",
         stages=[
             ("Croakchild", "Spirit/Fright", "small chalk-white tree frog with huge dark eyes and a black kitten tail, making a low croaking rattle"),
             ("Stairsulk", "Spirit/Fright", "pale tree frog crawling slowly down a dark wooden staircase, long black hair hanging over its face"),
-            ("Grudgeling", "Spirit/Dread", "tall white frog ghost in a dim house, peeking from under every blanket, black cat eyes glowing in the closet"),
+            ("Clingcurse", "Spirit/Dread", "tall white frog ghost in a dim house, peeking from under every blanket, black cat eyes glowing in the closet"),
         ],
         evos=["Level 26 in a house", "Level 46 after visiting 10 houses in the Marquee"],
     ),
@@ -533,7 +533,7 @@ FAMILIES = [
         evos=["Level 20 on your birthday (in-game)", "Level 40"],
         split=dict(at=1, method="Faint and be revived 9 times in one in-game day (it learns from every loop)", stages=[
             ("Loopbreaker", "Brawl/Radiant", "bold opossum holding the cracked cake mask up like a trophy, clock hands spinning free behind it"),
-            ("Morningstar", "Brawl/Radiant", "heroic opossum in a party crown waking up to a brand new sunrise, a calendar finally turned to the next day"),
+            ("Sunrisossum", "Brawl/Radiant", "heroic opossum in a party crown waking up to a brand new sunrise, a calendar finally turned to the next day"),
         ]),
     ),
     # 46 the misunderstood backwoods friends (SPLIT: the friendly truth vs. the campfire rumor)
@@ -575,7 +575,7 @@ FAMILIES = [
         line="Popagloom",
         nod="the creepy pop-up storybook whose monster won't go away once you've let it in",
         stages=[
-            ("Popagloom", "Fright/Shadow", "small paper praying mantis folded out of a dark pop-up book page, long paper fingers, a 'ba-ba' rhyme printed on its back"),
+            ("Popagloom", "Fright/Shadow", "small paper praying mantis folded out of a dark pop-up book page, long paper fingers, a creepy rhyme printed on its back"),
             ("Foldwhisper", "Fright/Shadow", "tall paper mantis in a folded cloak stepping out of a pop-up book, its long shadow-fingers tapping on the bedroom door"),
             ("Cellarfold", "Fright/Dread", "huge paper mantis living peacefully in a basement, a little bowl of worms beside it, still a bit spooky"),
         ],

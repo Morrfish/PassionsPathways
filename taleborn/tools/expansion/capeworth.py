@@ -135,7 +135,7 @@ FAMILIES = [
         nod="the young boy who says a magic word and becomes a grown-up superhero",
         stages=[
             ("Kidbolt", "Cape", "small goat kid in a hoodie and sneakers looking up at a stormy sky, a tiny cloud-shaped badge"),
-            ("Wordgoat", "Volt/Cape", "huge grown-up goat hero in a white and gold suit with a short flowing cape, cloud-shaped emblem, struck by lightning"),
+            ("Wordgoat", "Volt/Cape", "huge grown-up goat hero in a sky-blue and silver suit with a long scarf, cloud-shaped emblem, struck by lightning"),
         ],
         evos=["Use a Thunder Word"],
     ),
@@ -319,8 +319,8 @@ FAMILIES = [
         nod="the cat-themed jewel thief who balances between villain and hero",
         stages=[
             ("Ringburgle", "Shadow", "small ringtail with a striped tail and night-vision goggles, clutching a sparkly gem"),
-            ("Prowltail", "Shadow/Cape", "sleek ringtail cat burglar in a plum bodysuit and goggles, cracking a whip on a rooftop"),
-            ("Heistress", "Shadow/Cape", "glamorous ringtail master thief in plum, goggles up, whip coiled, a bag of glittering jewels over her shoulder"),
+            ("Prowltail", "Shadow/Cape", "sleek ringtail cat burglar in a teal scarf and night-vision monocle, swinging from a rooftop by its striped tail"),
+            ("Heistress", "Shadow/Cape", "glamorous ringtail master thief in a teal cape with a lockpick fan, a bag of glittering jewels over her shoulder"),
         ],
         evos=["Level 20 at night", "Level up at the Glint Museum at night"],
     ),
@@ -475,8 +475,8 @@ FAMILIES = [
         nod="the martial-artist heroine whose sonic scream shatters steel",
         stages=[
             ("Songale", "Gale", "small brown nightingale in a tiny leather jacket, beak open in a loud chirp with sound rings"),
-            ("Shriekgale", "Gale/Brawl", "nightingale in a black leather jacket and dark leggings, high kick, sonic rings shattering a window"),
-            ("Sonicrest", "Gale/Brawl", "powerful nightingale heroine unleashing a screaming sonic wave that rips up the street, leather jacket flying"),
+            ("Shriekgale", "Gale/Brawl", "nightingale in a denim-blue bomber jacket, high kick, sonic rings shattering a window"),
+            ("Sonicrest", "Gale/Brawl", "powerful nightingale heroine unleashing a sonic wave that rips up the street, blue bomber jacket flying"),
         ],
         evos=["Level 22", "Knows the move Sonic Cry"],
     ),
