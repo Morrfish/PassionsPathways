@@ -1326,3 +1326,281 @@ the film filter takes over again until the player reaches Technicolor Crossing.
 
 *Encounter notes:* Antlerret and Luckleveret are rare (5%). Tiptoenet is rare (3%) at night after TOO-S22.
 The Flickerframe Specs (gear) raise every Toon-type rate in Toonvale.
+
+---
+
+### 12.6 New NPCs
+
+*Trainer teams use the listed levels and the realm's scaling rule (Section 1). Lines marked (after X) replace the normal line once that flag is set.*
+
+#### Flickerlot (silent era, black-and-white)
+
+**CONTINUITY CLARA** — Flickerlot, the desk by the gate. A brisk woman in a cardigan with six pencils in her bun.
+She writes down everything. *Everything.* Gives the Blooper Book (TOO-S09).
+> **CONTINUITY CLARA:** Name? Echo? Shoe size? Never mind, I've got it. *(scribble)*
+> **CONTINUITY CLARA:** Every take counts, dearie. Even the ones where you fall over. ESPECIALLY those.
+> **CONTINUITY CLARA:** Your hat moved two inches since the last scene. I've made a note.
+> **CONTINUITY CLARA (after `TOO_BLOOPER_BOOK`):** Check your Blooper Book! I logged seven of your trips today.
+
+**SILENT SID** — Flickerlot, Stage One. The lot's director. He never speaks; every line appears on a title card with a curly border.
+He points a lot. Trainer.
+> **SILENT SID:** *(title card)* "YOU THERE! YES, YOU!"
+> **SILENT SID:** *(title card)* "WE NEED A STAR. YOU HAVE A FACE. CLOSE ENOUGH."
+> **SILENT SID:** *(title card)* "BATTLE! ACTION! DRAMA!" *(He mimes all three.)*
+> **BATTLE:** Silent Sid (Shysaur Lv 7, Satchkit Lv 7, Luckleveret Lv 8)
+> **SILENT SID (if you win):** *(title card)* "MAGNIFICENT!!" *(a second card)* "TOO MANY EXCLAMATION POINTS? NO SUCH THING."
+
+**PROPSMASTER POCKETS** — Flickerlot, the Props Barn. A gangly man in a coat with forty pockets. He loses things in all of them.
+> **PROPSMASTER POCKETS:** Ladder? Pocket nine. Pie? Pocket twelve. My lunch? ...Still looking.
+> **PROPSMASTER POCKETS:** A good prop is like a good friend. Always there when you reach for it.
+> **PROPSMASTER POCKETS (after TOO-S11):** Pocket forty! I found my lunch! It was a sandwich. It WAS.
+
+#### Gigglesburg (black-and-white)
+
+**MISS VIVI VIBRATO** — The Velvet Crackle. The club's star singer: tiny, huge-eyed, a voice like a squeaky music box.
+She answers every question with a little "boop." Trainer.
+> **MISS VIVI VIBRATO:** Welcome to the Velvet Crackle, sugar! Boop!
+> **MISS VIVI VIBRATO:** We had the hottest little band in town. Then the laughs left, and the notes went flat.
+> **MISS VIVI VIBRATO:** A song without a laugh in it is just... noise with manners.
+> **BATTLE:** Miss Vivi Vibrato (Crooneal Lv 9, Swabling Lv 8, Gobblurt Lv 9)
+> **MISS VIVI VIBRATO (if you win):** Oh, you're a hit! A smash! A real boop-a-doodle!
+> **MISS VIVI VIBRATO (after `TOO_CRACKLE_2`):** Every night's a full house now. Bring your Crooneal by. It's got pipes!
+
+**IVORY IKE** — The Velvet Crackle, at the piano. An old, round bear-ish fellow who plays with his eyes shut and talks in rhythm.
+Move tutor: **Torch Song** (a sound move).
+> **IVORY IKE:** Ba-dum. Hello. Ba-dum. Sit down. Ba-dum-tss. Have a peanut.
+> **IVORY IKE:** Wanna learn a tune, friend? A sound move. The kind you feel in your toes.
+> **IVORY IKE:** It's called Torch Song. First lesson free. After that, bring me a peanut. Any peanut.
+> *(Teaches Torch Song to any Echo that can learn sound moves. Cost after the first: 1 Ballpark Peanut, sold at the Gag Shop for 50.)*
+
+**LOST-AND-FOUND LOU** — Gigglesburg Town Hall, a tiny window marked LOST & FOUND. A pale, patient goose in a visor.
+Everything in his shelves came home eventually. Starts TOO-E06.
+> **LOST-AND-FOUND LOU:** Lost something, friend? Everyone has. It's why I keep the window open.
+> **LOST-AND-FOUND LOU:** A mitten, a kite, a cousin. They all come home. Sooner or later.
+> **LOST-AND-FOUND LOU:** Except one thing. Biggest thing ever lost in Toonvale. Pink. Rubbery. You know.
+> **LOST-AND-FOUND LOU (after `TOO_ERAZOR_HOME`):** Crossed it off my list! First time in years. I cried a little. Into the visor.
+
+**CHEF RICOTTA ROSA** — Gigglesburg Healing Inn kitchen. A loud, warm hen with a wooden spoon she conducts with.
+Sells Hot Lasagna after TOO-S12.
+> **CHEF RICOTTA ROSA:** In my kitchen we have three rules! Stir! Taste! Stir again!
+> **CHEF RICOTTA ROSA:** You look thin. Your Echoes look thin. EVERYONE looks thin. Sit!
+> **CHEF RICOTTA ROSA (after TOO-S12):** Hot Lasagna, fresh from the oven! 300 coins a pan! Mind the cheese, it's lava!
+
+**SWABBIE NELL** — Gigglesburg Pier, aboard a rowboat named *The Leaky Teacup*. A squinty, tough old sailor lady with arms like
+hams, who laughs "hah-hah!" in two short barks. Trainer. Starts TOO-S15.
+> **SWABBIE NELL:** Hah-hah! A landlubber! Mind the planks, they bite.
+> **SWABBIE NELL:** I've been in every brawl from here to Bubbleton. Lost one. Once. To a seagull.
+> **SWABBIE NELL:** Strength ain't in the arms, kid. It's in what ya eat for breakfast. And mine's kelp.
+> **BATTLE:** Swabbie Nell (Swabling Lv 9, Swabling Lv 9)
+> **SWABBIE NELL (if you win):** Hah-hah! Ya got gumption. And a decent left hook.
+
+**BIRDCAGE BERTRAM** — Gigglesburg, Bertram's Bird Shop. A fussy, polite little hound in a waistcoat who keeps saying he "thought he saw" something.
+> **BIRDCAGE BERTRAM:** Good day. I thought I saw a customer. And I did! Splendid.
+> **BIRDCAGE BERTRAM:** The tiny birds here look sweet. They are not. They beat bruisers for breakfast.
+> **BIRDCAGE BERTRAM:** A Cagepeep that beats fifteen Brawl-type Echoes grows a whole golden cage to ride. Mark my words.
+
+**WHISKERS WILHELMINA** — Gigglesburg, a mousehole in the Gag Shop wall. A clever mouse in a tiny apron. Every Bobkit in town has chased her. None have won.
+> **WHISKERS WILHELMINA:** Psst. Down here. No, lower. Hello!
+> **WHISKERS WILHELMINA:** The Bobkits chase me every day. I win every day. I feel a LITTLE bad.
+> **WHISKERS WILHELMINA:** But here's a secret. Every time one gets outsmarted, it gets up and tries again. Smarter.
+> **WHISKERS WILHELMINA:** Lose five battles to smaller Echoes, then level up, and a Pouncebob learns to wear a skillet. Clever kitty!
+
+**CLERK QUILLBY** — Gigglesburg Town Hall, the records desk. A tall, nervous pangolin-ish man with ink on every finger. He stamps things to calm down.
+> **CLERK QUILLBY:** Do you have an appointment? No? That's fine. *(stamp)* Now you do.
+> **CLERK QUILLBY:** Every rule in Gigglesburg starts as a little idea on these steps. Most of them are about pie.
+> **CLERK QUILLBY:** Rule 47: no frowning at the Bandstand. Rule 48: see Rule 47. *(stamp)*
+
+#### Whistle Lane and the Toadstool Ring (black-and-white)
+
+**LUMBERJILL JO** — Whistle Lane, a stump by the dancing trees. A big, cheerful woman in a checkered hat who counts every *tok* she hears.
+> **LUMBERJILL JO:** Hear that? *Tok-tok-tok.* That's a Hoopeck. Drills right through my best trees. Ha!
+> **LUMBERJILL JO:** They aim for the weak spot. Every. Single. Time. That's a critical hit, friend.
+> **LUMBERJILL JO:** Land thirty of those with a Cackledrill and it'll whirl up into a full drill-bird.
+
+**ELDER PUFFCAP** — The Toadstool Ring. A tiny old shrew with a white whisker beard and a plum cap. Speaks in little rhymes, badly.
+> **ELDER PUFFCAP:** Welcome, tall one, to our ring! We sing and sing and sing and... sing.
+> **ELDER PUFFCAP:** Rhyming's hard. I do my best. Now sit down and take a rest. Ha! Got one!
+> **ELDER PUFFCAP:** One shrew is a shrew. Three shrews is a village! Bring three, and a Sporeshrew grows wise.
+
+#### Technicolor Crossing
+
+**CONSTABLE SNOOZE** — Technicolor Crossing, beside the fountain. A droopy-eyed walrus policeman who speaks very slowly and is always already where you're going.
+> **CONSTABLE SNOOZE:** ...Oh. Hello. You're here. ...So am I.
+> **CONSTABLE SNOOZE:** *(You walk to the Bijou. He is already there.)* ...Hello again.
+> **CONSTABLE SNOOZE:** A Mopetusk that wins as the last Echo standing... it was there all along. Level 40 and it gets big. ...Zzz.
+
+**HOLE-IN-ONE HAL** — Technicolor Crossing, a map stall with every map upside down. A sly gopher in a flat cap.
+> **HOLE-IN-ONE HAL:** Lookin' for somewhere? I've dug a tunnel to everywhere. Mostly the wrong where.
+> **HOLE-IN-ONE HAL:** A Burrowise that levels up here pops out in the wrong town and decides it likes it.
+> **HOLE-IN-ONE HAL:** Then beat fifteen Echoes bigger than it, and it starts showin' off. Big time.
+> **HOLE-IN-ONE HAL:** And when it's a real star? Take it to the Bijou at Level 56 for one last bow.
+
+**HECKLER HUGO and CHEERLEADER CHERRY** — Technicolor Crossing, the Cheer & Jeer Board (a big billboard). Twin siblings who
+argue all day. Hugo boos everything. Cherry cheers everything. Run TOO-S24.
+> **CHEERLEADER CHERRY:** Gimme a G! Gimme an O! Gimme an OD! GOOD DEEDS! Yaaay!
+> **HECKLER HUGO:** Boooo! Good deeds are boring! Gimme a PRANK! *(He gives himself a prank. It's a whoopee cushion. He sits.)*
+> **CHEERLEADER CHERRY:** Every deed on the board moves your meter, Pathfinder. Hero up!
+> **HECKLER HUGO:** Or villain down! It's your story! Booooo! ...That boo was for you. In a nice way.
+
+#### Pastel Hollow
+
+**MABEL MORTAR** — Pastel Hollow, the brick cottage. A sturdy hedgehog builder in a hard hat who has heard every huffing joke. Huff and Puff tutor (TOO-E17).
+> **MABEL MORTAR:** Bricks! You can't beat bricks. Well, you can. With a hammer. But don't.
+> **MABEL MORTAR:** My brothers built with straw and sticks. Lovely houses. For about a minute.
+> **MABEL MORTAR:** The Huffcubs here think they're tough. They're just windy. I'll teach yours to huff RIGHT.
+
+**OLD WHITTLEWICK** — Pastel Hollow, a wooden workshop full of clocks. A kind old badger woodcarver with glasses on his nose and sawdust in his beard. Starts TOO-E07.
+> **OLD WHITTLEWICK:** Tick, tock, tick... ah! A visitor. Wipe your feet, the floor is pine.
+> **OLD WHITTLEWICK:** I carve little things. Little things with big hearts. Sometimes they walk off on their own.
+> **OLD WHITTLEWICK:** A carving becomes real when it's loved, and when it doesn't run from trouble. That's the old rule.
+
+**BARKER BIX** — Pastel Hollow, the gate of Dawdle Fair. A grinning fox in a striped jacket who talks too fast and never stops selling.
+> **BARKER BIX:** Step right up, step right up! No school! No chores! Just fun, fun, FUN!
+> **BARKER BIX:** Rides! Games! Candy floss the size of your head! Why go home? Home is SO boring!
+> **BARKER BIX:** Just leave your worries at the gate. And your responsibilities. And maybe your shoes.
+
+**RINGMASTER RUFFLES** — Pastel Hollow, Big Top Bluff. A plump, shy walrus in a too-big top hat who trembles when he has to speak in public. Trainer.
+> **RINGMASTER RUFFLES:** L-ladies and gentlemen... and, um, everyone else... welcome to the... circus.
+> **RINGMASTER RUFFLES:** Sorry. I'm better at the "welcome." The "to the circus" part makes me sweat.
+> **BATTLE:** Ringmaster Ruffles (Earpotto Lv 15, Huffcub Lv 14, Stringecko Lv 15)
+> **RINGMASTER RUFFLES (if you win):** You were w-wonderful! I mean... wonderful! See? I said it without the w-w.
+
+#### Rerun Row
+
+**TROLLEY CONDUCTOR CLICKETY** — Technicolor Crossing / Rerun Row. Drives the Channel Trolley. Changes the channel between stops; each one is a different show's music.
+> **TROLLEY CONDUCTOR CLICKETY:** All aboard the Channel Trolley! Next stop: Rerun Row! Previous stop: also Rerun Row!
+> **TROLLEY CONDUCTOR CLICKETY:** *(click)* Now showing: your ride. *(click)* Now showing: still your ride.
+> **TROLLEY CONDUCTOR CLICKETY:** Rides are free on Saturdays. Every day is Saturday on Rerun Row.
+
+**AUNTIE WISHWELL** — Rerun Row, a cozy house with a fishbowl in every window. A tiny, sparkly old aunt who floats an inch off the ground and calls everyone "petal." Grant Wish tutor (TOO-S19).
+> **AUNTIE WISHWELL:** Hello, petal! Mind the fishbowls. They're full of wishes. And fish.
+> **AUNTIE WISHWELL:** A wish isn't magic, petal. It's just someone who wants to help, with extra sparkle.
+> **AUNTIE WISHWELL:** The best wishes go to folks who need them. Broke folks. Lonely folks. You, maybe!
+
+**RANGER ROSALIND** — Rerun Row, Basketwood Park ranger station. A cheerful, exhausted ranger with a whistle she blows at least once a sentence. Snatch tutor (TOO-E18).
+> **RANGER ROSALIND:** *(FWEET!)* Welcome to Basketwood Park! Please keep your picnic baskets... *(FWEET!)* ...closed!
+> **RANGER ROSALIND:** The Snackbadges here are clever. Too clever. One took my hat yesterday. It looked good on him.
+
+**MAMA MORPHWELL** — Rerun Row, the Morphwell house. A cream-colored pear-shaped lady who keeps turning into furniture mid-sentence. Starts TOO-E19.
+> **MAMA MORPHWELL:** Oh, hello, dear! Have a seat! *(She becomes a chair.)* Not ON me. Well. If you must.
+> **MAMA MORPHWELL:** My little ones can be anything! A boat, a bookshelf, a tuba. They just have to find what they love.
+
+**GAME-NIGHT GWEN** — Rerun Row, the rec room. A bouncy mom in a tracksuit who turns everything into a game. Everything.
+> **GAME-NIGHT GWEN:** New rule! Whoever says hello first gets ten points! ...Hello! I win!
+> **GAME-NIGHT GWEN:** Balloon game? Floor-is-lava game? Pretend-we're-pirates game? ALL OF THEM!
+> **GAME-NIGHT GWEN:** Play ten games with a Keepyokka in your party and it'll imagine a whole kingdom up. Promise!
+
+**ACE AVIATOR FERN** — Rerun Row, Hutch Field (a backyard with a doghouse-shaped hangar). A daydreaming kid in leather flying goggles who narrates her own dogfights. Trainer.
+> **ACE AVIATOR FERN:** Ace Fern reporting! Enemy at twelve o'clock! ...Oh, it's lunchtime. Never mind.
+> **ACE AVIATOR FERN:** My Acelop beat ten Gale-type flyers. Now its hutch has a propeller. Top secret!
+> **BATTLE:** Ace Aviator Fern (Hutchling Lv 15, Acelop Lv 18, Cagepeep Lv 16)
+> **ACE AVIATOR FERN (if you win):** Shot down! Curses! ...I mean, good battle. Curses, though.
+
+**LAB KID LEOPOLD** — Rerun Row, a basement lab under a very normal-looking house. A tiny genius with thick goggles and a big accent of his own invention. Trainer.
+> **LAB KID LEOPOLD:** Who dares enter my secret laboratory?! ...Oh. It's not secret. The sign says "LAB." Hm.
+> **LAB KID LEOPOLD:** My sister keeps pressing my buttons. Real buttons. With her elbows. Dancing.
+> **BATTLE:** Lab Kid Leopold (Goggalago Lv 17, Sproutshell Lv 17, Zipperbot Lv 16)
+> **LAB KID LEOPOLD (if you win):** Impossible! I calculated everything! ...Except you. Next time, I calculate you.
+> **LAB KID LEOPOLD:** Take a Labgalago to the WACKO Factory at Level 42. It'll build itself a robot suit. Science!
+
+**TOYMAKER TOBIAS** — Rerun Row, the Toybox Emporium. A gentle old man with a wind-up key on his back (he is not sure why). Sells toys; the top shelf holds Wingpops.
+> **TOYMAKER TOBIAS:** Welcome, welcome. Every toy here was loved by somebody. Some are waiting for the next somebody.
+> **TOYMAKER TOBIAS:** The beetle toys on the top shelf think they can fly. They can't. They fall. Beautifully.
+> **TOYMAKER TOBIAS:** Take a Glidebeetle to the top of the Anvil Tower and let it jump. It'll figure the rest out.
+> **TOYMAKER TOBIAS:** And the little robots in frog suits? Sweet as pie. Unless you're mean to them at night. Then... duty mode.
+
+**FLOOR BOSS BELLOWS** — Rerun Row, the Closet Works. A huge, gentle one-eyed yak foreman with a clipboard and a fear of paper cuts. Starts TOO-E13.
+> **FLOOR BOSS BELLOWS:** Welcome to the Closet Works! We make doors! Closet doors! Bedroom doors! Side doors!
+> **FLOOR BOSS BELLOWS:** Our Scaryaks jump out of 'em. For the screams. Screams used to power the whole Row.
+> **FLOOR BOSS BELLOWS:** But lately the kids just giggle. And you know what? The giggles light the lamps BRIGHTER.
+
+**NANNY BUTTON** — Rerun Row, the Button Nest Home (a little foundling house). A busy, round mother-hen of a lady with a hundred buttons on her apron. Starts TOO-E12.
+> **NANNY BUTTON:** Shoes off, please! I've just mopped. Again. Third time today.
+> **NANNY BUTTON:** I look after the little lost Echoes. Kits, mostly. They need someone. Everybody does.
+
+#### Cliffhanger Gulch, Clayhand Workshop and Ember Mesa
+
+**INVENTOR OGDEN CRUMPET** — Clayhand Workshop. A cheery, clumsy clay man in a sweater vest who loves crumpets and terrible inventions. His silent beaver Browkit saves him daily.
+> **INVENTOR OGDEN CRUMPET:** Splendid! A guest! Have a crumpet. Have two. Have the whole plate, really.
+> **INVENTOR OGDEN CRUMPET:** My latest invention: Automatic Trousers! They walk on their own. Mostly into walls.
+> **INVENTOR OGDEN CRUMPET:** My Browkit never says a word. It doesn't need to. It just raises an eyebrow and fixes everything.
+
+**ASSISTANT SPROCKET** — WACKO Factory. Professor Wackoff's assistant. A tiny, calm robot with a fire extinguisher for a hand. Starts TOO-S16 and TOO-S17.
+> **ASSISTANT SPROCKET:** Hello. I am Sprocket. I put out the Professor. *(FSSSH)* Professionally.
+> **ASSISTANT SPROCKET:** Invention 1,000 is ready. It ticks. That is either very good or very bad.
+
+**MISTER MOP** — WACKO Factory, the broom closet. A slouching janitor who mops very slowly. He is secretly a spy. Everyone knows. Starts TOO-S18.
+> **MISTER MOP:** Just a janitor. Mopping. Normal mopping. *(His mop has an antenna.)*
+> **MISTER MOP:** You didn't see a secret elevator. Because there isn't one. *(DING.)* ...That was the microwave.
+
+**FOREMAN GRAVELDA** — Dustdevil Canyon, the rock quarry. A loud, tough armadillo-ish foreman in a hard hat who blows the quarry whistle every evening.
+> **FOREMAN GRAVELDA:** Shift ends at sundown! When the whistle blows, everybody goes home! *FWEEEEEEEEEEE!*
+> **FOREMAN GRAVELDA:** My Pedalillos pedal the stone carts all day. At sundown they pedal home singing.
+> **FOREMAN GRAVELDA:** A Pedalillo that levels up here at evening, Level 34 or more, takes over the crane. Quarry royalty!
+
+**OLD KETTLEBREW** — Dustdevil Canyon, a tea stall at the foot of Ember Mesa. A round, sleepy, very wise old salamander-ish man who solves every problem with tea. Starts TOO-E11.
+> **OLD KETTLEBREW:** Ah. A traveler. Sit. The tea is warm. The problems can wait.
+> **OLD KETTLEBREW:** Anger is like a kettle, young one. Leave it on too long and it screams.
+> **OLD KETTLEBREW:** Take it off the heat, pour a cup... and then it's something you can share.
+
+#### Jinglemoor
+
+**MAYOR MITTENS** — Jinglemoor, the village green. A plump felt snowman in a too-small top hat. Very jolly, very forgetful.
+> **MAYOR MITTENS:** Welcome to Jinglemoor! Where it's always the night before the big holiday! Every night!
+> **MAYOR MITTENS:** Which holiday? Oh, ALL of them. We're not picky. We just like the feast.
+
+**TINSEL TILLY** — Jinglemoor, the sleigh paddock. A sharp, bossy little elf-girl coach who runs the village sleigh team. Trainer.
+> **TINSEL TILLY:** Team practice! Line up, tallest to shortest! You there, tiny goat, back of the line!
+> **TINSEL TILLY:** ...Wait. Why do I always put the little one at the back?
+> **BATTLE:** Tinsel Tilly (Glimmerkid Lv 18, Hoarhoot Lv 18, Sourpine Lv 19)
+> **TINSEL TILLY (if you win):** Hmph! Fine! You're on the team. Honorary! Don't let it go to your head.
+
+**PROFESSOR HOLLYBERRY** — Jinglemoor, Glimmering Hall library. A gentle, absent-minded old scholar in a tweed scarf who once wore a cursed crown and doesn't remember most of it. Starts TOO-S20 and TOO-E16.
+> **PROFESSOR HOLLYBERRY:** Oh! Hello. Do I know you? I don't know most people. Or most things. It's fine.
+> **PROFESSOR HOLLYBERRY:** I was a scholar once. Then I found a crown. Then... a lot of snow. And shouting.
+> **PROFESSOR HOLLYBERRY:** I'm better now. Mostly. I still say "PRINCESS!" when I sneeze.
+
+#### Mudgrumble Bog and the Oddpine Shack
+
+**OLD BOGSWORTH** — Mudgrumble Bog. A big, grumpy, mossy warthog hermit who wants to be left alone and secretly loves visitors.
+> **OLD BOGSWORTH:** Get off my bog! ...Wait, did you bring snacks? Fine. Five minutes.
+> **OLD BOGSWORTH:** Folks think I'm just grumpy. I'm grumpy on the OUTSIDE. Inside I'm... also a bit grumpy.
+> **OLD BOGSWORTH:** But deep down, under all that? Soft as mud. Don't tell anyone.
+
+**WENDELL ODDPINE** — The Oddpine Shack. A twitchy teen who runs a summer souvenir shack full of fake oddities, and one or two real ones.
+> **WENDELL ODDPINE:** Welcome to the Oddpine Shack! Every oddity guaranteed! Not a guarantee.
+> **WENDELL ODDPINE:** That triangle thing in the fog? Don't make deals with it. I made one. Now I owe it a sock.
+> **WENDELL ODDPINE:** A Deltray that levels up while it's asleep slips into your dreams. Level 25. Creepy, right?
+> **WENDELL ODDPINE:** And a Pyramanta at midnight on a new moon? Don't. Okay, do. But tell me how it goes.
+
+#### Sunpatch Isle
+
+**BEACHCOMBER BO** — Sunpatch Isle, a hut made of driftwood. A laid-back old turtle in a flower lei who never leaves anyone behind, not even a shell. Starts TOO-E14.
+> **BEACHCOMBER BO:** Hey, friend. Welcome to Sunpatch. Shoes optional. Smiles required.
+> **BEACHCOMBER BO:** Somethin' crashed in the crater last month. Little red fella. Four arms. Big trouble.
+> **BEACHCOMBER BO:** Trouble just means nobody's hugged it yet. That's what I think.
+
+#### Bubbleton
+
+**GRANDPA GROUPER** — Bubbleton, Coral Court. A slow, kind old fish who sits on the stoop and knows every neighbor's business (kindly). Starts TOO-S25.
+> **GRANDPA GROUPER:** Evening, sport. Have a seat on the stoop. Best seat in the whole sea.
+> **GRANDPA GROUPER:** That little football-shaped puffer next door? Helps everybody. Never asks for a thing.
+
+**INK SHOP CLERK FINN (new lines)** — Bubbleton Ink Shop.
+> **INK SHOP CLERK FINN:** New stock! Can of Sea Kelp, 800 coins! The Swablings go nuts for it!
+> **INK SHOP CLERK FINN:** Squeeze, gulp, MUSCLES. That's the slogan. I wrote it. It's good.
+
+#### Lightbox Studios
+
+**MERCH MARLA** — Lightbox Studios Gift Shop. A bright, bubbly teen clerk who sells souvenirs of every show ever made.
+> **MERCH MARLA:** Hi hi hi! Welcome to the Gift Shop! Mugs! Hats! A plush of literally everyone!
+> **MERCH MARLA:** Best seller? The School Yearbook! Pictures of every cartoon kid... all grown up! It's SO weird!
+
+**BEEP BOLTON** — Lightbox Studios, the Scrap Lot. A small, square cleaning robot who only says "beep" in different tones. Starts TOO-S21.
+> **BEEP BOLTON:** Beep. *(happy)* Beep? *(curious)* Beeeep. *(sad, looking at a dead flowerpot)*
+
+**SUPERVISOR STET** — The Redactor Reruns arc (TOO-S26 to S30). A Redactor middle-manager with a grey tie ruler-straight to his chin,
+reading glasses on a chain and a rubber stamp marked CANCELLED. Never got the memo that Smudge quit. Speaks in office memos.
+> **SUPERVISOR STET:** Per my last memo: all fun is to be filed, folded and forgotten.
+> **SUPERVISOR STET:** I am Supervisor Stet. In proofreading, "stet" means "leave it as it is." I like things as they are. Grey.
+> **SUPERVISOR STET:** Reruns. That's all cartoons are. The same jokes, over and over. Cancel them.

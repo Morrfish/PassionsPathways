@@ -1293,3 +1293,201 @@ T1 = `SEALS` 0-5, T2 = 6-11, T3 = 12-17, T4 = 18-24 (the bible's standard tiers)
 | Sunserpent → Quetzalcoron | Level 70 | Normal leveling |
 | Solarchon / Nyxarion | Pacts; Eclipse Forms with both in party | PAN-T1, PAN-T2 |
 | Pebblox line (Capeworth) | Taleshard Echo (Legend) | Given in PAN-M07 |
+
+---
+
+## 17. The Expanded Pantheos: new Echoes, NPCs, quests and gear
+
+This section adds the **50 new Echo families** from the expansion roster (`tools/expansion/pantheos.py`, `ROSTER.md` after the original Pantheos lines) to the realm. It adds new places, new people, 29 side quests, 13 evolution quests, an optional 5-part Redactor arc and the new **Wardrobe** (wearable gear) system.
+
+Everything in Sections 1 to 16 still stands. Nothing here changes the main story. A player can ignore all of it and still finish Pantheos.
+
+### 17.1 Respect rule for the expansion
+
+The expansion brings in stories that are still honored today: Hindu, Yoruba, Shinto (Japanese), Hawaiian and wider Polynesian, Andean and Akan traditions. That needs extra care.
+
+- **No god walks around as a character.** The Echoes are guardian animals that carry a deity's sacred animal, symbol or story beat. Keepers *tell about* the gods. Nobody plays one.
+- **Keepers are dignified.** Temple keepers, teachers, navigators and weavers are wise, kind and a little funny about *people and technology*, never about their faith.
+- **Living traditions are spoken of in the present tense.** Keepers say things like "Many families honor her today," not "people used to believe."
+- **No sacred garments as gear.** Wardrobe items come from Pantheos's own invented customs (the Laurel Games, the Hall's archivists, the Skiff pilgrims), from ancient myths no longer practiced, or from everyday crafts given as gifts (a woven poncho, a navigator's practice compass). Nothing worn in a real worship service is gear.
+- **Places are visited as guests.** On the Lotus Steps, guests leave their shoes at the bottom step. On the volcano, nobody takes stones away. On Thousand-Gate Hill, nobody runs through the gates. The game shows these as good manners, never as jokes or penalties.
+- **Myths are retold gently.** Where an old myth has a fight or a punishment, the keepers tell the kind version, or the game offers a gentler new ending ("In the old tale, a hero fought her. Here, we try something new.").
+
+### 17.2 The Wayfarer Isles
+
+> **NARRATOR:** Pantheos always had six districts. But the sky is bigger than six.
+> **NARRATOR:** Far below the Sky Bridge, small temple-isles drift in the Outer Clouds.
+> **NARRATOR:** Their pilgrims visited Concordia for a hundred years. Now the isles themselves have come close.
+
+A new dock, **Pilgrim Pier**, opens on the west edge of Concordia after `PAN_MET_SELENE`. The **Cloud Skiff**, a little sailboat with a cloud-cotton sail, carries the player to the Wayfarer Isles. No travel move is needed. Wild levels on every isle use the same tier table as the rest of Pantheos (Section 1).
+
+#### New map
+
+| Place | Kind | Tradition | What's here | Opens |
+|---|---|---|---|---|
+| **Pilgrim Pier** | Dock (Concordia) | All | Cloud Skiff (Captain Junia), the **Twofold Arch** (Roman nod), the Robing Room (Wardrobe-keeper Calliope) | `PAN_MET_SELENE` |
+| **The Lotus Steps** | Isle | Hindu | A white riverside stair-temple, the Banyan Grove, the Library of Many Leaves, the Bell Spire | Cloud Skiff, `PAN_MET_SELENE` |
+| **Sweetwater Bend** | Isle | Yoruba | A golden sweet river through green forest, the River Shrine, the Ironpath Forest and its smithy, the Blue Lagoon where the river meets the sea | Cloud Skiff, `PAN_MET_SELENE` |
+| **Thousand-Gate Hill and Ebb Cove** | Isle | Japanese (Shinto) | A path of red gates up a rice-terraced hill to a small fox-guarded shrine; Ebb Cove fishing harbor below | Cloud Skiff, `PAN_MET_SELENE` |
+| **Hookstone Atoll and Ember Crown** | Isle | Hawaiian and Polynesian | A ring-shaped island and lagoon, the Canoe House, and Ember Crown, a young volcano with fern forests | Cloud Skiff, any 2 Pantheos Seals |
+| **Birchwood Hollow** | Isle | Slavic folklore | A white birch forest, the wooden Storyhouse, the Firebird Glade, the Hut Clearing | Cloud Skiff, any 2 Pantheos Seals |
+| **The Condor Terraces** | Isle | Andean (Inca and Quechua) | Green farming terraces up a mountain, the Weavers' Yard, the stone cairn on the High Pass, alpaca meadows | Cloud Skiff, any 2 Pantheos Seals |
+| **The Lapis Ziggurat** | Isle | Mesopotamian | A stepped tower of blue-glazed brick with seven gates, winged-bull guardian statues, the Tablet House | Cloud Skiff, any 3 Pantheos Seals |
+| **The Saltdeep** | Dungeon | Babylonian nod | Two great pools under the Ziggurat, one salt and one sweet, where the first ocean sleeps | PAN-M12 (expansion arc) |
+
+#### New spots in the old districts
+
+| Spot | District | What it's for |
+|---|---|---|
+| **The Foam Steps** | Delphos Rise, below Potters' Row | Sea-cliff pools. Foamfoal line. PAN-S14 |
+| **The Laurel Ground** | Delphos Rise, beside the Laurel Agora | Running track and wrestling ring. The Laurel Games, PAN-S12 |
+| **The Shield Ruins** | Delphos Rise, rocky end of the Olive Terraces | A fallen temple porch. Gorgling line. PAN-E11 |
+| **The River Gauge** | Sunreed riverbank | Stone steps that measure the river. Floodwatcher Nakht calls rain, PAN-S19 |
+| **The River Nursery** | Sunreed, beside the Healing Inn | A shady pond and play yard. PAN-S20 |
+| **The Fjord Docks** | Skaldhall | Surf into the fjord. Ringeel and Fibfin lines |
+| **The Winter Barn** | Skaldhall, under the Winter Shrine | Where the forest cats sleep. PAN-S15, PAN-S16 |
+| **Lotus Moon Pond** | Jade Moon Terraces, below the Moon Pavilion | Lotalotl line. PAN-S36 |
+| **Dragon Gate Falls** | Span of Lanterns, halfway along | A waterfall pouring off the Span into the clouds. Gatecarp line. PAN-S35 |
+| **Flower-Fruit Rocks** | Jade Moon Terraces, cliffs below the Peach Orchard | Stone eggs. Pebblape line. PAN-E15 |
+| **The Bright Well** | Glenmorrow, behind the Harper's Cottage | A holy well with a fire bowl. Imbolamb line |
+| **The Rain Jar Shrine** | Featherstep, terraces above the Feather Market | Four jade jars. Rain-Keeper Atl calls rain, PAN-S34 |
+| **The Obsidian Quarry** | Featherstep, behind the Sun Pyramid | Black glass steps. Obsicub line |
+| **The Voices Shrine** | Hall of Many Voices, Concordia | A new offering bowl under the banners. Opened in PAN-S21 |
+| **The Spider's Corner** | Storyteller's Steps, Concordia | Auntie Efua's story circle. PAN-S32 |
+| **The Starwell Ledge** | Under the Keystone Arch | A ring path around the top of the Starwell. Opens after `PAN_M04_DONE` (Hector unlocks the gate). The **Seven Gates** stair down into the Starwell opens after `PAN_SHARD` (PAN-E18) |
+
+**The Lethe Cistern after the main story.** After PAN-M07, the Cistern stays open as an optional dungeon. Its lamps stay lit, so the map no longer blanks. The grunts are gone; wild Echoes live there instead.
+
+### 17.3 New shrines and riddles
+
+All new shrines work like the old ones (Section 3): the right Offering calls the shrine's Echo, and a right answer doubles the Rune Ring zone.
+
+| Shrine | Offering | Echo | Riddle | Answer |
+|---|---|---|---|---|
+| Twofold Arch, Pilgrim Pier | Honeycomb | Doormarm (dawn and dusk only) | "I open and I shut, but I am not a book. I begin every journey and end every journey." | A door |
+| Voices Shrine, Hall of Many Voices | Honeycomb | Tuskbloom line | "I have a trunk but I am not a tree. I have fans for ears but I hear no breeze." | An elephant |
+| Lotus Steps, Bell Spire | Bright Feather | Vahakit line | "I have no voice, but I sing when I am struck. I call people home at evening." | A bell |
+| Sweetwater Bend, River Shrine | Honeycomb | Mellotter line | "I have a mouth but never eat. I have a bed but never sleep. I run but never walk." | A river |
+| Thousand-Gate Hill | Gold Leaf | Ricekit line | "I am green in spring and gold in autumn, and every evening I am in your bowl." | Rice |
+| Ebb Cove pier | Bright Feather | Breamlet line | "I have a long thin line and one bent tooth. I catch dinner but I never eat it." | A fishing hook |
+| Hookstone Atoll, Canoe House | Bright Feather | Hookpip line | "We point the way with no fingers. We come out only when the sun goes home." | The stars |
+| Birchwood Hollow, Firebird Glade | Bright Feather | Glowpheas line | "I fill a whole room but take up no space. You can't hold me, but I can show you your hands." | Light |
+| Condor Terraces, High Pass cairn | Honeycomb | Woolsprout line | "Potatoes sleep in me. Corn stands on me. Every road you ever walked was laid across my back." | The earth |
+| Lapis Ziggurat, First Gate | Gold Leaf | Starcub line | "I am the first light of evening and the last light of morning. I am not the moon." | The evening star |
+| Spider's Corner, Storyteller's Steps | Gold Leaf | Webtale line (night only) | "The more of me you give away, the more of me there are." | A story |
+
+### 17.4 Where to find the 50 new families
+
+Levels: **Wild (tier)** means the standard Pantheos wild levels for the current tier (T1 8-14, T2 20-27, T3 32-39, T4 44-52). Later stages appear wild where the table says so, always at stage-correct levels.
+
+| # | Family (first stage) | Type | Where it first appears | How | Levels |
+|---|---|---|---|---|---|
+| 1 | **Hearthling** | Blaze | Shrine of First Offerings, Concordia, and every district shrine | Shrine Echo at dusk (17:00-19:59): any Offering calls it instead of the usual Echo. Also a gift in PAN-E19 | Wild (tier) |
+| 2 | **Lyrtle** | Gale | Span of Laurels, Delphos Rise outskirts | Grass, mornings (06:00-11:59) more often | Wild (tier). Wingtoe T2+ |
+| 3 | **Foamfoal** | Tide | The Foam Steps (Delphos Rise); Span of Laurels while it rains | Surf the pools (Scarab Seal), or grass in rain | Wild (tier). Surgallop T2+ |
+| 4 | **Tripup** | Shadow | The Lethe Cistern (after PAN-M07); Concordia's old Cistern grate at night (rare) | Walking in the Cistern halls | Wild (tier). Gatehound T2+ |
+| 5 | **Dormkin** | Verdant | The Olive Terraces, Delphos Rise | Flower beds, daytime. At night it is found asleep (battle starts with it asleep) | Wild (tier) |
+| 6 | **Lyraven** | Radiant | Oracle's Spring and Laurel Agora rooftops | Daytime only | Wild (tier) |
+| 7 | **Forgewt** | Blaze | The shared kiln on Potters' Row hill | Walking in the kiln yard (after PAN-S03 the kiln is lit every day; before, only on odd days) | Wild (tier) |
+| 8 | **Gorgling** | Venom | The Shield Ruins, Olive Terraces | Rocky grass. Shy: runs away after 2 turns unless asleep or paralyzed | Wild (tier), T2+ only |
+| 9 | **Cloudcolt** | Gale | Span of Laurels, cloud banks at the railing | Clear weather only, rare | Wild (tier) |
+| 10 | **Nemeling** | Brawl | The Laurel Ground, Delphos Rise | Gift from Games-master Leonidas (PAN-S12); also wild on the Olive Terraces hill, rare | Gift Lv 10 (T1) / 20 / 32 / 44; wild (tier) |
+| 11 | **Doormarm** | Mind/Spirit (single stage) | The Twofold Arch, Pilgrim Pier | Shrine Echo, dawn (05:00-06:59) or dusk (17:00-19:59) only, after PAN-S38 | T1 14 / T2 27 / T3 39 / T4 52 |
+| 12 | **Fibfin** | Tide/Toon | Skaldhall: Fisherman Torvald's ice holes and the Fjord Docks | Interact with an ice hole, or Surf the fjord | Wild (tier) |
+| 13 | **Ambkit** | Radiant | The Winter Barn and the amber pines below the Winter Shrine, Skaldhall | Grass and hay piles | Wild (tier) |
+| 14 | **Gjallamb** | Radiant | Span of Runes | Appears for one hour after rain or a thunderstorm ends (when the rainbow shows) | Wild (tier). Watchram T2+ |
+| 15 | **Ringeel** | Tide | The Fjord Docks, Skaldhall | Surf | Wild (tier). Tidecoil T2+ |
+| 16 | **Eightrot** | Gale | Span of Runes snowfields | Runs past on the map; walk into it. T2+ only (the foals hide in the snow before that) | Wild (tier) |
+| 17 | **Kittari** | Radiant | Sunreed market rooftops and the Hall of Scales steps | Walking; more at noon | Wild (tier) |
+| 18 | **Inkibis** | Mind | Sunreed riverbank reeds; Hall of Scales courtyard | Reeds | Wild (tier) |
+| 19 | **Wedjling** | Gale | Span of Reeds | Grass; more at dawn | Wild (tier). Eyehawk T2+ |
+| 20 | **Reedsnap** | Tide | Sunreed riverbank; River of Stars | Reeds, or Surf; doubled while it rains | Wild (tier). Riverjaw T2+ |
+| 21 | **Snugpo** | Tide | The River Nursery pond, Sunreed | Gift from Auntie Tiaa (PAN-S20); wild in the pond, rare | Gift Lv 8 (T1) / 20 / 32 / 44 |
+| 22 | **Tuskbloom** | Mind | The Lotus Steps, Library garden; Voices Shrine (after PAN-S21) | Garden grass; shrine Echo | Wild (tier) |
+| 23 | **Pawanlet** | Ki | The Lotus Steps, Banyan Grove | Swinging from the banyan roots on the map; walk under it | Wild (tier) |
+| 24 | **Vahakit** | Gale | The Lotus Steps, Bell Spire; Span of Plumes (T3+) | Shrine Echo; grass on the Span | Wild (tier). Sunpinion T3+ |
+| 25 | **Pebblape** | Stone | Flower-Fruit Rocks, Jade Moon Terraces | Round stones on the map wobble; touch one and it hatches | Wild (tier) |
+| 26 | **Lotalotl** | Tide | Lotus Moon Pond, Jade Moon Terraces | Lily pads; walk-on shallows | Wild (tier) |
+| 27 | **Gatecarp** | Tide | Dragon Gate Falls pool, Span of Lanterns | Surf the pool | Wild (tier). Leapkoi T2+ |
+| 28 | **Pebbleshell** | Stone | Under the Osmanthus Tree, Jade Moon Terraces | Rocks at the roots, rare | Wild (tier) |
+| 29 | **Ricekit** | Verdant | Thousand-Gate Hill rice terraces | Rice paddies; shrine Echo | Wild (tier) |
+| 30 | **Breamlet** | Tide | Ebb Cove | Surf, or the pier shrine | Wild (tier) |
+| 31 | **Imbolamb** | Blaze | The Bright Well, Glenmorrow | Meadow grass around the well | Wild (tier) |
+| 32 | **Fatecaw** | Shadow | Glenmorrow: the Standing Stones and the river ford | Night only | Wild (tier) |
+| 33 | **Hushcyg** | Tide | The lake beside the Harper's Cottage, Glenmorrow | Surf; at dusk it sings and you can walk up to it on the shore | Wild (tier) |
+| 34 | **Cauldcub** | Stone | The hollow under the Sacred Oak, Glenmorrow | Honey-scented grass; doubled if you carry Honeycomb | Wild (tier) |
+| 35 | **Obsicub** | Shadow | The Obsidian Quarry, Featherstep | Night only | Wild (tier) |
+| 36 | **Vesperpup** | Volt/Spirit | Span of Plumes | Dusk only (17:00-19:59) | Wild (tier) |
+| 37 | **Gogglet** | Tide | Featherstep maize terraces; the Rain Jar Shrine | Grass while it rains (Rain-Keeper Atl can call rain, PAN-S34) | Wild (tier) |
+| 38 | **Twindillo** | Brawl | Around the Ballcourt, Featherstep | Rolls across the court; walk into it | Wild (tier) |
+| 39 | **Cowricalf** | Tide | The Blue Lagoon, Sweetwater Bend | Walk-in shallows (no Surf needed) | Wild (tier) |
+| 40 | **Machetail** | Metal | Ironpath Forest, Sweetwater Bend | Forest grass; gift from Smith Kunle (PAN-S23) | Wild (tier); gift at the tier's low end |
+| 41 | **Mellotter** | Tide | Sweetwater Bend river shallows | Shallows; shrine Echo | Wild (tier) |
+| 42 | **Hookpip** | Gale | Hookstone Atoll palms | Grass; shrine Echo | Wild (tier) |
+| 43 | **Nenember** | Blaze | Ember Crown fern slopes | Fern grass. Never on the lava rock itself | Wild (tier) |
+| 44 | **Starcub** | Radiant | Lapis Ziggurat terraces | Daytime only; shrine Echo | Wild (tier) |
+| 45 | **Primordrake** | Tide/Dread (single stage) | The Saltdeep | One encounter at the end of the expansion arc (PAN-M14). If it faints, it sleeps and returns the next day | T1 25 / T2 35 / T3 45 / T4 55 |
+| 46 | **Cuneibull** | Stone/Divine (single stage) | The Lapis Ziggurat, the Seventh Gate | One encounter after PAN-S37; afterwards rare on the Ziggurat stairs (T3+) | T1 15 / T2 27 / T3 39 / T4 52 |
+| 47 | **Cluckhut** | Toon/Fright | Birchwood Hollow, the Hut Clearing | Night only. Visible on the map; it chases you, then sits down if you stand still | Wild (tier) |
+| 48 | **Glowpheas** | Blaze | Birchwood Hollow, the Firebird Glade | Night; shrine Echo | Wild (tier) |
+| 49 | **Woolsprout** | Verdant | The Condor Terraces alpaca meadows | Grass; shrine Echo | Wild (tier) |
+| 50 | **Webtale** | Mind | The Spider's Corner, Storyteller's Steps, Concordia | Night only; shrine Echo | Wild (tier) |
+
+### 17.5 The Wardrobe (new system)
+
+From the expansion on, {PLAYER} can dress their character. The Lorebook gets a **Wardrobe** tab in PAN-S10.
+
+**How it works**
+- Six slots: **Head, Top, Bottom, Shoes, Accessory, Back.** One item per slot.
+- Each item has one small **power-up**. It works only while worn.
+- Some power-ups say **"in Pantheos"**: they only work in this Realm. The rest work everywhere.
+- Two items can't give the same power-up twice. If two worn items both boost the same thing, only the stronger one counts.
+- Change clothes from the Lorebook menu any time outside battle, or at any Healing Inn mirror.
+- What you wear shows on the overworld sprite, in the battle intro and on the Trainer Card.
+- Gear can't be sold or lost. A slot can also be left empty.
+
+The full list of Pantheos gear and where to get each piece is in the gear table, 17.14.
+
+### 17.6 New people of Pantheos
+
+Named NPCs added by the expansion. Each has a habit, so they sound like someone. Trainers are in 17.11.
+
+| NPC | Where | Who they are | Voice / habit |
+|---|---|---|---|
+| **Wardrobe-keeper Calliope** | Robing Room, Pilgrim Pier | Tailor for Skiff pilgrims. Opens the Wardrobe | Measures everything, including your mood. "Hold still. You're a size 'adventurous.'" |
+| **Skiff-Captain Junia** | Pilgrim Pier | Sails the Cloud Skiff. Keeps the Twofold Arch | Says "Onward!" and "Backward!" for every decision, like a two-faced door. Loves knots |
+| **Auntie Efua** | Spider's Corner, Storyteller's Steps | Akan storyteller from the Wayfarer Isles who now lives in Concordia | Starts every tale with "We do not really mean, we do not really mean..." and laughs before the funny parts |
+| **Games-master Leonidas** | The Laurel Ground, Delphos Rise | Runs the Laurel Games | Booming coach voice. Counts everything in twelves |
+| **Courier Phaedra** | Laurel Agora | Fastest message-runner on the Sky Bridge | Talks very, very fast, then apologizes slowly |
+| **Fisher Nerissa** | The Foam Steps | Sea-cliff fisher who grew up with the sea foals | Calm and salty. Talks to the waves like neighbors |
+| **Shield-keeper Medon** | The Shield Ruins | Old caretaker of a fallen temple porch | Gentle and careful. Never looks anyone in the eye for long, out of habit |
+| **Gardener Anthea** | The Olive Terraces | Grows the spring flower beds | Speaks in seasons. "That's a very autumn thing to say." |
+| **Cat-keeper Ylva** | The Winter Barn, Skaldhall | Looks after the forest cats | Tough on the outside, melts for kittens. "Hmph. Fine. Pet it." |
+| **Falconer Hori** | Span of Reeds | Trains falcons. Lost one eye's sight as a boy, sees fine with the other | Proud and funny. "I see half as much and notice twice as much." |
+| **Floodwatcher Nakht** | The River Gauge, Sunreed | Reads the river's height every morning | Slow and exact. Measures his words like water |
+| **Auntie Tiaa** | The River Nursery, Sunreed | Runs the riverside nursery for little ones | Warm, unstoppable. Calls everyone "little hippo" |
+| **Acharya Devika** | The Lotus Steps | Teacher who leads the Library of Many Leaves | Patient. Answers questions with a better question, then smiles |
+| **Librarian Ravi** | Library of Many Leaves | Copies old palm-leaf books onto new paper | Nervous about dust. Has a sneeze for every shelf |
+| **Pilgrim Kamala** | The Banyan Grove | A grandmother on pilgrimage around the Wayfarer Isles | Brave, cheerful, stubborn. "My knees complain. I don't listen to them." |
+| **Mother Yetunde** | River Shrine, Sweetwater Bend | Keeper of the sweet-river shrine | Serene. Hums river songs between sentences |
+| **Smith Kunle** | Ironpath Forest smithy | Ironworker who keeps the forest roads clear | Few words, big laugh. Ends plans with "Then we go." |
+| **Drummer Tayo** | Sweetwater Bend landing | Plays the talking drum to greet visitors | Speaks in rhythm. Drums the end of his own sentences |
+| **Shrine-keeper Mr. Inoue** | Thousand-Gate Hill | Sweeps the gates and keeps the small hill shrine | Very polite, quietly funny. Bows to the broom when he's done |
+| **Grandma Haru** | Thousand-Gate rice terraces | Rice farmer who feeds the fox Echoes | Calls the rice "the children." Scolds the weather |
+| **Uncle Tsune** | Ebb Cove pier | Cheerful old fisherman | Laughs at everything, especially empty nets |
+| **Navigator Kaimana** | Canoe House, Hookstone Atoll | Wayfinder who sails by stars, waves and birds | Calm and curious. Asks "What do you notice?" |
+| **Auntie Leilani** | Ember Crown trailhead | Keeps the volcano trail and its visitors safe | Kind, firm. "We are guests here. Guests wipe their feet." |
+| **Storyteller Babushka Zoya** | The Storyhouse, Birchwood Hollow | Tells Slavic fairy tales by the stove | Spooky voice for scary parts, giggles right after |
+| **Woodcarver Bogdan** | Hut Clearing | Builds and fixes little wooden huts | Grumbles, but kindly. "Bah. Hold this." |
+| **Kid Vasya** | Birchwood Hollow | Brave nine-year-old who wants a firebird feather | Says "I'm not scared" right before being scared |
+| **Mama Rosa** | The Condor Terraces | Terrace farmer, knows a hundred kinds of potato | Practical and proud. Names every potato |
+| **Weaver Killa** | The Weavers' Yard | Weaves bright patterned cloth on a backstrap loom | Quiet. Speaks in colors. "Today is a red day." |
+| **Rain-Keeper Atl** | Rain Jar Shrine, Featherstep | Keeps the four jade rain jars | Moody like weather. Sunny one minute, drizzly the next |
+| **Falls-keeper Auntie Lian** | Dragon Gate Falls | Watches the carp climb the falls | Cheers for every carp like it's a race. "Jump! JUMP!" |
+| **Cook Dermot** | Glenmorrow, the Healing Inn kitchen | Feeds the whole village at festivals | Never stops stirring. Never stops talking |
+| **Tablet-Keeper Belit** | The Tablet House, Lapis Ziggurat | Keeps clay tablets of the oldest written stories | Precise. "Let us write it in clay, so it lasts." |
+| **Star-reader Ennu** | Lapis Ziggurat, top terrace | Charts the evening star | Dreamy. Loses track of time. Then panics about it |
+| **Pilgrim Wen** | Flower-Fruit Rocks, Jade Moon Terraces | Young traveler walking the long road of the Monkey King tale | Earnest, a little preachy, learns to laugh |
+| **Night-runner Yaotl** | The Obsidian Quarry, Featherstep | Runs messages at night between the temples | Whispers. Loves the dark sky. Hates loud cacao sellers |
+| **Censor Vell** | The expansion arc | A Redactor who was Oblivia's second-in-command | Speaks in short, clipped lines. Tidy. Lonely. See PAN-M10 to M14 |
+

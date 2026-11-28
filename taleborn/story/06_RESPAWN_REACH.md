@@ -1446,3 +1446,256 @@ The full gear table is at the end of this section (X9).
 That's 51 new named NPCs. More small NPCs are in RES-N2.
 
 ---
+
+### X6. New side quests
+
+#### RES-S09: "Dress for the Level"
+**Type:** Side (gear tutorial)
+**Where:** Spawn Point, the Skin Shop (new shop next to the Ink Shop)   **Trigger:** Walk past the Skin Shop window   **Needs:** `RES_ARRIVED`
+**Reward:** **Pixel Shades** (Head), the Wardrobe tab. Sets `RES_WARDROBE`.
+
+> *(A shop window full of tiny outfits on square mannequins. A girl with a measuring tape waves you in.)*
+> **SKINSMITH SUKI:** Whoa. Stop. Look at you. That's a default build.
+> **SKINSMITH SUKI:** Default builds are fine! They're a six out of ten. I want you at a ten.
+> **TIPS:** TIP: This is the Skin Shop. TIP: "Skins" means outfits. TIP: Not actual skin.
+> **SKINSMITH SUKI:** Gross, pop-up. Okay, outfit school. Ready?
+> **SKINSMITH SUKI:** You've got six slots. Head, Top, Bottom, Shoes, Accessory, Back.
+> **SKINSMITH SUKI:** One thing per slot. Each piece looks cool AND gives you a little boost.
+> **SKINSMITH SUKI:** Some only work here in the Reach. The tag will say "RR."
+> **SKINSMITH SUKI:** You'll find gear all over. Quests, shops, prizes. Collect it all!
+
+> **SKINSMITH SUKI:** Here. Starter piece. On the house. Pixel Shades!
+> *(Big square sunglasses with chunky pixel edges. {PLAYER} puts them on. The screen gets a tiny bit cooler.)*
+> **SKINSMITH SUKI:** Wearing those, Pixel-type Echoes come out of hiding more. They think you're one of them.
+> **SKINSMITH SUKI:** Nine out of ten. You lose a point for the confused face.
+> **{STARTER}:** *(stares at the shades, then at {PLAYER}, then tries to put them on itself)*
+> **SKINSMITH SUKI:** Aw! Sorry, buddy. Echo sizes are coming in the sequel.
+> **TIPS:** TIP: Open the Wardrobe tab in your Lorebook to change clothes. TIP: Anywhere! Except mid-battle.
+> **SKINSMITH SUKI:** Come back when you've got more pieces. I'll rate your build. Honestly.
+
+**Skin Shop stock (after RES-S09):** **Lucky Ticket Charm** (Accessory, 5,000 coins). Suki also re-sells any gear you've already found once, in case you sell or lose it (half its listed price, or 2,000 coins if it has no price).
+
+**Suki's build ratings (any time):**
+> **SKINSMITH SUKI (0-2 pieces):** It's a start. Six out of ten. Seven if you smile.
+> **SKINSMITH SUKI (3-5 pieces):** Ooh, a theme is forming. Eight!
+> **SKINSMITH SUKI (all 6 slots filled):** TEN. Full build. I'm putting you in the window. Not literally.
+> **SKINSMITH SUKI (wearing the full Checkpoint set):** Matching armor? You're a whole knight. Eleven. That's not even allowed.
+
+**Result:** gets the **Pixel Shades** and the Wardrobe tab. Sets `RES_WARDROBE`. The Skin Shop opens.
+
+---
+
+#### RES-S10: "Stats for Nerds"
+**Type:** Side (counter tutorial)
+**Where:** Spawn Point, Achievement Hall   **Trigger:** Talk to Statkeeper Cass (at the desk beside Trophy Tess)   **Needs:** none
+**Reward:** **Stat Tracker** (Lorebook page), 1 Pixel Ink. Sets `RES_TRACKER`.
+
+> **STATKEEPER CASS:** Fact: you have taken 412 steps in this building. Fact: that's a lot for one room.
+> **STATKEEPER CASS:** I'm Cass. I keep stats. Tess gives the trophies. I keep the numbers that earn them.
+> **TROPHY TESS:** DING! She's my best friend! Achievement: "Met Cass"! ...That's not a real one. Yet.
+> **STATKEEPER CASS:** Fact: some Echoes here grow from numbers, not levels.
+> **STATKEEPER CASS:** Break a hundred crates. Win five in a row. Run from thirty fights. Things like that.
+> **STATKEEPER CASS:** The numbers are always counting. But you can't see them. So here.
+> *(She slides a page into the Lorebook. It's covered in tiny tally marks that rearrange themselves into a chart.)*
+> **STATKEEPER CASS:** The Stat Tracker. Every counter in the Reach, on one page.
+> **STATKEEPER CASS:** And each Echo gets a "Stats" tab now. Its own little numbers. Its own little streaks.
+
+> **TIPS:** TIP: A streak is a "how many in a row." TIP: If you break it, it starts over.
+> **STATKEEPER CASS:** Correct, pop-up. Fact: the tracker keeps your best streak too. Even if you break it.
+> **STATKEEPER CASS:** When a counter's done, the Echo's page blinks "READY!" Then level it up.
+> **{PLAYER} chooses:**
+> - "Why do you love numbers so much?" → **STATKEEPER CASS:** "Numbers don't lie. People round. Numbers never round." *(She blushes.)* "Okay, sometimes I round."
+> - "This is a lot of math." → **STATKEEPER CASS:** "Fact: you don't have to do any of it. That's the point. I did it for you."
+> **STATKEEPER CASS:** Come back any time. I'll read your numbers out loud. With feeling.
+
+**Cass's readouts (repeatable):**
+> **STATKEEPER CASS:** Fact: you've broken {RES_CRATES} crates in Blockton. Fact: crates have feelings. Kidding.
+> **STATKEEPER CASS:** Fact: your Coin-Op City streak is {RES_COIN_STREAK}. Your best is higher. Or the same. Facts are boring sometimes.
+> **STATKEEPER CASS:** Fact: you've set {RES_RELEASED} Echoes free at the Free Dock. They send postcards. Not really. I wish.
+> **STATKEEPER CASS:** Fact: kind answers {RES_KIND}. Harsh answers {RES_HARSH}. No judgment. Just numbers.
+
+**Result:** gets the **Stat Tracker** and 1 Pixel Ink. Sets `RES_TRACKER`. Trophy Tess adds a 13th achievement, "Read Every Number" (talk to Cass with 10 counters above zero), worth 1 Pixel Ink.
+
+---
+
+#### RES-S11: "Why Did the Duckling Cross the Road?"
+**Type:** Side (Hopduck)
+**Where:** Crossing Lane, Level 1-1 Plains   **Trigger:** Hear a whistle south of the Plains   **Needs:** `RES_TWIST`
+**Reward:** 1 Fine Ink, 500 coins, the Duckling Sash (decoration for your room). Sets `RES_S11`.
+
+> *(A pixel highway. Square cars zip left and right. A river of logs drifts behind it. A girl in a bright vest blows a whistle.)*
+> **CROSSING GUARD PEARL:** *FWEET!* Stop! Look both ways! Then look both ways again!
+> **CROSSING GUARD PEARL:** I'm Pearl. I help the Hopducks get home. Their nests are on the far bank.
+> **CROSSING GUARD PEARL:** Road. River. Five little slots on the other side. That's home.
+> **CROSSING GUARD PEARL:** But the Redactors erased my crosswalk! *FWEET!* Look at it!
+> *(Where the crosswalk was, there's a blank white strip. Cars don't stop for blank paper.)*
+> **TIPS:** TIP: Ink can fill it in. TIP: But a crosswalk needs to be painted while traffic is clear.
+
+> *(Minigame: hop forward one row at a time. Cars move in lanes. Logs carry you across the river. Five ducklings follow your steps.)*
+> *(At each of the five white stripes, stop and use 1 Ink. Pearl gives you 5 Plain Ink for it.)*
+> **CROSSING GUARD PEARL:** Easy! Easy! Okay that car was close. *FWEET!* I'm fine!
+> *(If a car bumps you: you hop back to the curb. The ducklings honk at you. Nobody's hurt.)*
+> *(When all five stripes are painted, the cars stop at the crosswalk. The ducklings waddle home.)*
+
+> **CROSSING GUARD PEARL:** They made it! All five! In their little slots!
+> **CROSSING GUARD PEARL:** One problem. A Redactor grunt is still sitting in slot five. Eating a sandwich.
+> **GRUNT (SANDWICH):** What? It's a nice spot. Good view of the river.
+> **{PLAYER} chooses:**
+> - "That's a duckling's home. Please move. I'll help you find a new spot." *(KIND +1)* → **GRUNT (SANDWICH):** "Oh. Oh, I didn't know. Sorry, little guys."
+> - "Move it or I'll move you." *(HARSH +1)* → **GRUNT (SANDWICH):** "Okay, okay! Yikes. I'm going." *(He still battles you on the way out.)*
+> **BATTLE (harsh choice only):** Redactor Grunt (Hopduck Early Lv 9, Rollpip Early Lv 10 / Mid: Logleaper Lv 27, Stackit Lv 27 / Late: Crossdrake Lv 42, Lineclear Lv 42)
+> **GRUNT (SANDWICH) (if you win):** I'm going! I'm going! Can I keep the sandwich?
+
+> **CROSSING GUARD PEARL:** Thank you. *FWEET!* That's a thank-you whistle.
+> **CROSSING GUARD PEARL:** Tip for you: Hopducks love walking these Plains. Two thousand steps here and they stretch right out.
+> **CROSSING GUARD PEARL:** Crossing Lane and the Pipe Garden count too. Look both ways!
+
+**Result:** gets 1 Fine Ink, 500 coins and the Duckling Sash. Sets `RES_S11`. Hopduck now appears twice as often in Crossing Lane. A Hopduck that has walked 2,000 steps on Level 1-1 Plains (`RES_PLAINS_STEPS`) Ascends into **Logleaper** right away.
+
+---
+
+#### RES-S12: "Puff Up"
+**Type:** Side (Puff Star, gear)
+**Where:** Sporewood Star Fountain, then the Cloud Level above Checkpoint Keep   **Trigger:** Talk to Starkeeper Twinkle at night   **Needs:** `RES_SEAL_1` (part 2 needs `RES_SEAL_3`, Glide)
+**Reward:** **Puff Star**, **Pixel Wing Cape** (Back), 1 Gilded Ink.
+
+> *(A fountain in Sporewood. It should spray stars. It sprays nothing. A girl in a nightcap sits on the edge, yawning.)*
+> **STARKEEPER TWINKLE:** Mmh... oh. A visitor. Hello, visitor. Are you a dream? You're very square for a dream.
+> **STARKEEPER TWINKLE:** I'm Twinkle. I keep the Star Fountain. It makes Puff Stars.
+> **STARKEEPER TWINKLE:** Puffgulps ride them. Wheee. Up and away. Very nice. Very sleepy.
+> **STARKEEPER TWINKLE:** But the stars stopped coming. Something's sucking them up. Like a big straw.
+> **TIPS:** TIP: A big straw. TIP: In a mushroom forest. TIP: Oh no, I bet it's a Puffgulp.
+
+> *(Behind the fountain, a very round Swallowpuff floats with its cheeks stuffed. Stars poke out of its mouth.)*
+> **STARKEEPER TWINKLE:** Oh. It's my Swallowpuff, Biggles. He's been eating them. Biggles. Biggles, no.
+> **STARKEEPER TWINKLE:** He's not bad. He's hungry. A Redactor took his dinner. So he ate the stars.
+> **BATTLE:** Biggles the Swallowpuff (Early Lv 22 / Mid Lv 34 / Late Lv 48). *(It inhales your first move and spits it back once.)*
+> **TIPS (during battle):** TIP: He'll copy the first move you use! TIP: Start with a weak one!
+> **STARKEEPER TWINKLE (if you win):** He spat them all out. Look. Ohh. Pretty.
+> *(Stars burst from Biggles's mouth and fly back into the fountain. It sprays light again.)*
+> **STARKEEPER TWINKLE:** Here. The first new Puff Star. A Swallowpuff at Lv 36 or more can ride it and grow.
+> **STARKEEPER TWINKLE:** The fountain makes a new one every full moon. Come back if you need more.
+
+**Part 2 (with `RES_SEAL_3`, at night):**
+> **STARKEEPER TWINKLE:** Visitor. I had a dream. A real one. You were flying higher than the clouds.
+> **STARKEEPER TWINKLE:** There's a cape up on the Cloud Level. The stars used to wear it. Bring it down?
+> *(Glide off the Checkpoint Keep tower. On the Cloud Level, the giggling clouds have formed a staircase of puffs. At the top, a sky-blue cape hangs on a star.)*
+> **STARKEEPER TWINKLE:** Ohh. It fits you. Mmh. Dream come true. Literally. That's rare.
+> **STARKEEPER TWINKLE:** With that on, your Glides go further. There are ledges in the Reach only a cape can reach.
+
+**Result:** gets the **Puff Star** (Swallowpuff → Copypuffer, Lv 36+) and 1 Gilded Ink. Part 2 gives the **Pixel Wing Cape** (Back: Glide twice as far; opens 6 Long Glide ledges with bonus items). A new Puff Star appears in the fountain every full moon.
+
+---
+
+#### RES-S13: "Call Your Mom"
+**Type:** Side (Psypossum)
+**Where:** Sunny Suburb, then the Save Point Inn   **Trigger:** Talk to Mama Marigold on her porch   **Needs:** none (part 2 needs a Battypossum at Lv 40+)
+**Reward:** a gift **Psypossum** (Lv 8, if you don't have one), Cookie Tin (5 Bond cookies), the inn phone. Sets `RES_MOMCALL`.
+
+> *(A square house with a yellow door. A grey possum in an apron stands on the porch with a plate of cookies.)*
+> **MAMA MARIGOLD:** Oh, hello, dear! Cookie? Take two. Take three. I baked forty.
+> **MAMA MARIGOLD:** I'm Marigold. I raise Psypossums. Little psychic darlings. They wander off.
+> **MAMA MARIGOLD:** They all grow up and go on big road trips to save the world. Every one of them!
+> **MAMA MARIGOLD:** And not one of them calls home. Not one!
+> *(A little possum kit in an orange beanie peeks out from behind her apron.)*
+> **MAMA MARIGOLD:** This is my youngest. Pip. Pip wants to go on a big trip too.
+> **MAMA MARIGOLD:** Would you take Pip along? Keep Pip safe? Make sure Pip eats a vegetable?
+
+> **{PLAYER} chooses:**
+> - "I'll take good care of Pip. And Pip will call you." *(KIND +1)* → **MAMA MARIGOLD:** "Oh! You promise? Pinky promise? Possums have very small pinkies."
+> - "Pip's old enough to look after itself." *(HARSH +1)* → **MAMA MARIGOLD:** "...Well. Maybe. But you'll still have Pip call, won't you? Mothers worry."
+> *(If you already have a Psypossum-line Echo, Mama Marigold hugs it instead and gives you the Cookie Tin.)*
+> **MAMA MARIGOLD:** The phone at the Save Point Inn reaches my kitchen. Any time. Day or night.
+> **MAMA MARIGOLD:** When Pip gets big and strong, you have Pip ring me. That's all I ask.
+
+**Part 2: the call (a Battypossum Lv 40+ in the party, use the phone in the Save Point Inn lobby):**
+> *(The phone is a chunky square thing on the inn counter. It rings twice. A voice picks up.)*
+> **MAMA MARIGOLD (phone):** Hello? Who's this? ...PIP? Is that you? You sound so grown up!
+> **BATTYPOSSUM:** *(chirps, a little embarrassed)*
+> **MAMA MARIGOLD (phone):** Are you eating? Are you sleeping? Are you saving the world? Wear a jacket!
+> **MAMA MARIGOLD (phone):** Oh, I'm so proud I could burst. Go on, sweetheart. Go be a hero. Then call me again.
+> *(Battypossum sits very still. A rainbow sparkle flickers in its eyes.)*
+> **INNKEEPER HARTLEY:** That's the stuff. A call home always gives you an extra life. Ha! Inn joke.
+> **TIPS:** TIP: Level it up now. TIP: Something's ready to happen. TIP: It's full of feelings.
+> **TIPS (if `{PLAYER}` uses the phone with no Battypossum):** TIP: You can call home too, you know. *(The phone rings Grandpa Wren's bakery. "Sprout! You called! Is everything bready over there?")*
+
+**Result:** gets a **Psypossum** (Pip, Lv 8) or the Cookie Tin. Sets `RES_MOMCALL` after the call. A **Battypossum** at Lv 40+ that levels up after the call Ascends into **Rockinpossum**. The phone can be used any time, and calling Grandpa Wren from it raises Bond for the lead Echo once a day.
+
+---
+
+#### RES-S14: "Fixer-Upper" (five houses)
+**Type:** Side, 5 parts (Homekat)
+**Where:** Sunny Suburb   **Trigger:** Talk to Handy Hattie by her toolbox   **Needs:** none (houses 4 and 5 need `RES_SEAL_1` and `RES_SEAL_2`)
+**Reward:** per house: 200 coins. At 5: the Golden Toolbox (decoration), 1 Gilded Ink. Sets `RES_HOUSES` (count).
+
+> **HANDY HATTIE:** *Ka-chunk!* Hi! Hattie. Fixer. Of things. Mostly houses.
+> **HANDY HATTIE:** The Redactors went down this street with Erasers. *Squeak squeak.* Bits of houses, gone.
+> **HANDY HATTIE:** Five neighbors need help. I've only got two hands. And one hammer. *Bonk.*
+> **HANDY HATTIE:** You help, I'll teach you. Got a Moodkat? Bring it. They LOVE fixing homes.
+> **HANDY HATTIE:** Watch the green gem over its head. Happy home, happy gem.
+
+**House 1, the Pools (missing pool ladder):**
+> **MR. POOL:** My pool ladder got erased. I'm in the pool. I've been in the pool since Tuesday.
+> *(Find a ladder in Hattie's shed and place it. Mr. Pool climbs out, very wrinkly.)*
+> **MR. POOL:** Freedom! I'm a raisin! A happy raisin!
+
+**House 2, the Lumens (no lights):**
+> **MRS. LUMEN:** It's so dark in here. I keep sitting on the cat. Sorry, cat.
+> *(Use 1 Ink on each of 3 blank lamps.)* **MRS. LUMEN:** Light! And there's the cat. Hello, cat.
+
+**House 3, Kid Twig's treehouse (missing floor):**
+> **KID TWIG:** My treehouse has a roof, walls and a ladder. And no floor. It's a tree-hole.
+> *(Bring 5 wooden planks: they drop from crates in Crate Canyon, or Hattie sells them, 50 coins each.)*
+> **KID TWIG:** A floor! I can stand in my house! This is the best day!
+
+**House 4, Grandma Fern's porch swing (needs `RES_SEAL_1`, Cut):**
+> **GRANDMA FERN:** The hedge ate my porch swing. It's in there somewhere. Squeaking.
+> *(Cut the hedge. The swing is inside, with a sleeping Dropple on it.)*
+> **{PLAYER} chooses:**
+> - Let the Dropple keep napping and carry the swing around it. *(KIND +1)* → **GRANDMA FERN:** "Ha! It can stay. It's a swing for two now."
+> - Tip the Dropple off. *(HARSH +1)* → *(The Dropple bounces away, offended.)* **GRANDMA FERN:** "Oh. Well. It'll be back. They always come back."
+
+**House 5, the Nobody House (needs `RES_SEAL_2`, Climb):**
+> **HANDY HATTIE:** This last one's empty. Nobody lives here. The roof's half blank.
+> **HANDY HATTIE:** I always wanted someone to move in. But who wants a half-roof house?
+> *(Climb to the roof and place 8 Ore Blocks. The roof fills with color.)*
+> *(A Moodkat waddles in through the door and curls up on the rug. Its gem glows bright green.)*
+> **HANDY HATTIE:** *Ka-chunk.* Somebody wanted it after all.
+> **HANDY HATTIE:** Five houses. That's a whole street of happy gems. Here. The Golden Toolbox.
+> **HANDY HATTIE:** If your Homekat watched all that, it's ready to build its own dream home. Level it up!
+
+**Result:** 200 coins per house; at 5, the Golden Toolbox and 1 Gilded Ink. Sets `RES_HOUSES` = 5. A **Homekat** that levels up after `RES_HOUSES` = 5 Ascends into **Buildkat** (it doesn't need to have been there; Hattie says "It can tell. Homes talk."). Sunny Suburb's Moodkat spawns double after house 5.
+
+---
+
+#### RES-S15: "The Never-Ending Loan"
+**Type:** Side, repeatable (Loanster)
+**Where:** Spawn Point Ink Shop, the new loan desk   **Trigger:** Talk to Tilly Tallybell   **Needs:** none
+**Reward:** a gift **Loanster** (Lv 10), the **Ledger** (key item). Paying off the loan: the Paid-in-Full Bell (decoration), 2 Gilded Ink.
+
+> *(A tiny desk squeezed beside Clerk Byte's counter. A hamster in an apron peers over a giant ledger.)*
+> **TILLY TALLYBELL:** Welcome, welcome! Tilly Tallybell, Spawn Point Loans! You look like you need a house!
+> **INK SHOP CLERK BYTE:** She's been here an hour. I don't know who let her in. Thank you! Come again!
+> **TILLY TALLYBELL:** Every Pathfinder needs a home base! I've got a lovely one! Next to the square cow!
+> **TILLY TALLYBELL:** It's only 100,000 coins! Pay it whenever! No rush! No interest! No catch!
+> **TIPS:** TIP: There's always a catch. TIP: ...I can't find it. TIP: That worries me more.
+> **TILLY TALLYBELL:** The catch is: you have to finish! Ha ha! Most people don't. They pay a bit and wander off.
+
+> **{PLAYER} chooses:**
+> - "I'll take it." → **TILLY TALLYBELL:** "Wonderful! Here's the key to the Starter House, and my assistant!"
+> - "I'll think about it." → **TILLY TALLYBELL:** "Think fast! The cow might take it! Kidding. Cows can't sign."
+> *(If you take it: you get the Starter House by the square cow, a free storage box and bed. A small hamster in an apron hops off the desk.)*
+> **TILLY TALLYBELL:** This is Penny, my apprentice Loanster. She's yours. She'll keep you honest.
+> **TILLY TALLYBELL:** Loansters love coins. Have her level up while you carry 10,000 coins and she'll open a shop!
+> **TILLY TALLYBELL:** And if you ever pay off the whole loan... well. Nobody's done that. You'd be the first.
+
+**Paying it off:** any amount, any time, at Tilly's desk. The Ledger key item shows {RES_LOAN} paid of 100,000.
+> **TILLY TALLYBELL (under 50,000 paid):** {RES_LOAN} paid! Lovely! Ka-ching! Want to upgrade? Bigger house? Bigger loan?
+> **TILLY TALLYBELL (50,000+):** Halfway! You're the furthest anyone's gotten! I'm a little nervous!
+> **TILLY TALLYBELL (100,000):** You... paid it. All of it. I don't have a speech for this.
+> **TILLY TALLYBELL:** Here. The Paid-in-Full Bell. Ring it and feel rich. Ding!
+> **TILLY TALLYBELL:** Bring your Shopster by. It watched you do it. It'll want to be a tycoon now.
+
+**Result:** gets a **Loanster** (Penny, Lv 10) and the Starter House. A **Loanster** (Lv 20+) that levels up while the player holds 10,000+ coins Ascends into **Shopster**. A **Shopster** in the party when the 100,000-coin loan is paid off (`RES_LOAN` = 100,000) Ascends into **Mortgaster** right away. (The house is cosmetic: a bed, a storage box and a spot for decorations.)
+
+---

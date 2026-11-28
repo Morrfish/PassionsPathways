@@ -1517,3 +1517,242 @@ A red headband in the "How" column means **Rival's Respect**: Ink is greyed out;
 
 ---
 
+### 13.2 New NPCs
+
+Each new NPC has a verbal habit (bible, Section 1). Quest lines are in 13.3 and 13.4; these are their everyday lines.
+
+#### Inspector Hiatus — Redactor, Kizuna Broadcast Tower (expansion arc villain)
+*A tall, thin Redactor with a TV-screen visor that shows "PLEASE STAND BY." Carries a clipboard called the Program Schedule. Talks like a late-night TV announcer. Not cruel: scared of endings. Redeemable (SAK-S13).*
+> **HIATUS:** "We interrupt this adventure for an important announcement."
+> **HIATUS:** "Your favorite story has been placed... on hiatus."
+> **HIATUS:** "Hiatus means a break. A long break. A forever break."
+> **HIATUS:** "Please stand by. Forever. Thank you for watching."
+
+#### Grunts Static, Filler and Laugh-Track — Hiatus's crew
+*Three Redactor Grunts in grey hoodies with antenna caps. Static fizzes when nervous. Filler repeats what others just said. Laugh-Track laughs at the wrong moments.*
+> **STATIC:** "Kzzt. You're not supposed to be on this channel."
+> **FILLER:** "Yeah! Not supposed to be on this channel!"
+> **LAUGH-TRACK:** "HA HA HA HA! ...Sorry. It's a reflex."
+
+#### Station Chief Oto — Kizuna Broadcast Tower
+*Runs the city's TV station. Wears headphones around her neck at all times. Counts down before every sentence.*
+> **OTO:** "In three, two... Welcome to Kizuna Broadcast Tower!"
+> **OTO:** "In three, two... Every show in Sakuraden goes out from this antenna."
+> **OTO (after `SAK_HIATUS_DONE`):** "In three, two... We're back on the air. And this time, we're airing endings."
+
+#### Wardkeeper Toride — Kabegaki Ward gate tower
+*Captain of the Ward Watch. Huge, gruff, gentle with kids. Knocks on the wall before he speaks, "to check it's still there."*
+> *(knock knock)* **TORIDE:** "Still there. Good. Welcome to Kabegaki Ward."
+> **TORIDE:** "Three walls, one town. We built them to keep out the blank. They keep out the wind, too."
+> **TORIDE:** "Some say walls make you safe. Some say walls make you small. I say: wipe your feet."
+
+#### Scout Hagane — Kabegaki Ward walls (trainer)
+*A young Ward Watch scout who zips between rooftops on grappling lines. Fierce, impatient, always looking past the wall.*
+> **HAGANE:** "Beyond the third wall there's a whole world. I want to see ALL of it."
+> **HAGANE:** "Toride says 'not yet.' Toride always says 'not yet.'"
+> **BATTLE:** Scout Hagane (Kabebit Lv 12 / Kabeguard 30 / Kyojinx 46, Tatekame Lv 11 / Gokame 29 / Jihikame 45)
+> **HAGANE (if you win):** "...You fight like someone who's been past a LOT of walls."
+
+#### Alchemist Tenbin — Kabegaki Ward, the Brass Workshop
+*Gentle old pangolin-keeper with chalk dust on everything. Weighs every word on a tiny scale on his desk before saying it. Says "Balanced!" when happy.*
+> **TENBIN:** "Hmm. A visitor. That's one guest... and one cup of tea. Balanced!"
+> **TENBIN:** "You can't make something from nothing. Every gift asks for a gift back."
+> **TENBIN:** "That's not a rule of magic, child. It's a rule of friendship."
+
+#### Card-keeper Kotone — Petalfall Village, outside the Ink Shop
+*An eleven-year-old with a satchel of glowing blank cards and a sugar-glider-shaped hair clip. Narrates her own life like a magical girl show, then gets embarrassed.*
+> **KOTONE:** "Card-keeper Kotone, on duty! ...I made up that title. It's still official."
+> **KOTONE:** "My grandma's cards flew away in a storm. Seven of them. Each one holds a little weather spirit."
+> **KOTONE:** "Every time I find one, I do a pose. You don't have to watch. ...You can watch."
+
+#### Examiner Gantetsu — Kizuna City, the Hero Office (next to the monorail station)
+*A retired hero, very large, very loud, terrible at desks. Gives every applicant a thumbs-up, even when they fail.*
+> **GANTETSU:** "WELCOME, APPLICANT! Are you here for the Hero License exam?!"
+> **GANTETSU:** "A hero isn't the strongest person in the room. It's the first one to help."
+> **GANTETSU:** "Also you have to pass a written test. I hate the written test. I wrote it."
+
+#### Inventor Pipi Kurogane — Kizuna City, the garage under the monorail
+*Nine years old. Goggles on her forehead, a screwdriver in every pocket. Says "From tomorrow!" about every invention.*
+> **PIPI:** "This is my Tomorrow Clock! It tells you what time it'll be TOMORROW!"
+> **PIPI:** "...It's always the same time as today, but tomorrow. Still useful!"
+> **PIPI:** "From tomorrow, everyone will have one!"
+
+#### Posemaster Kirari — Shiokaze Harbor beach
+*Tall, sparkly, never stands normally. Every line comes with a pose. Rates other people's poses out of ten.*
+> **KIRARI:** *(one knee up, arm twisted behind head)* "Ah! A newcomer! Your pose... is a two."
+> **KIRARI:** "A pose is a promise to the world! It says 'Here I am! Behold me!'"
+> **KIRARI:** *(holding a new pose)* "This one is called 'Seagull at Sunset.' It hurts my back."
+
+#### Gardener Himari — Yuugure Shrine Town, the sunflower lot behind the tea house
+*Cheerful farmer in a big straw hat. Talks to her flowers by name. Every sentence ends with a little hum.*
+> **HIMARI:** "Good morning, Sunny! Good morning, Goldie! Good morning, Kevin! ...Mm-hm."
+> **HIMARI:** "Sunflowers always turn to face the light. I think we should too. Mm-hm."
+
+#### Ume, the Well Frog — the Wishing Well, Petalfall (night only)
+*An old, glowing frog spirit who lives at the bottom of the Wishing Well. Very polite. Croaks between words. Grants exactly one wish per Echo and takes wishes seriously.*
+> **UME:** "Good evening. *ribbit.* You may call me Ume. Grandma Fumiko calls me 'the frog.'"
+> **UME:** "A wish is a seed, child. *ribbit.* What grows depends on how you tend it."
+> **UME:** "I never trick anyone. *ribbit.* But wishes can still go wrong. That is why they need friends."
+
+#### Hunter Sakaki — Kagemori Forest, the east watchtower
+*A stern swordsman who guards the Ninja Academy at night. Has never smiled in public. Secretly feeds stray Echoes.*
+> **SAKAKI:** "The forest is dangerous after dark. Go home. ...Here. Take a rice ball first."
+> **SAKAKI:** "I protect the little shadows at the academy. Nothing gets past my tower."
+> **SAKAKI (after `SAK_SHELTERED_ONI`):** "...The horned one is still asleep in the box. I checked. Twice. Don't tell anyone."
+
+#### Grandma Kiku — Yuugure tea house, the corner table
+*Tea house regular and the best flower-card player in Sakuraden. Shuffles cards while she talks. Pretends to lose on purpose to kids, then wins anyway.*
+> **KIKU:** "Flower cards! Twelve months, forty-eight cards. Pick one, dear."
+> **KIKU:** "Ooh, the Willow in Rain. A lucky card. For me."
+> **KIKU:** "My late husband carved a card of the sun from cedar. It glows at dawn. Win it if you can!"
+
+#### Swordsmith Kanetsugu — Yuugure Shrine Town, the forge by the river
+*Silent smith who answers in hammer strikes: one for yes, two for no, three for "come back tomorrow." Speaks only when a blade is finished.*
+> **KANETSUGU:** *(clang)*
+> **KANETSUGU:** *(clang clang)*
+> **KANETSUGU (when a blade is done):** "...A blade is a question. Who holds it is the answer."
+
+#### Old Shieldbearer Kamejii — Kabegaki Ward moat
+*Ancient tortoise-keeper who sits on the moat wall fishing with no hook. Grumbles, but gives good advice.*
+> **KAMEJII:** "Bah. Young people. Always rushing. A shell doesn't grow in a day."
+> **KAMEJII:** "I was betrayed once. By a friend. I carried it like a stone for forty years."
+> **KAMEJII:** "...Then I put the stone down. My back has never felt better."
+
+#### Ronin Elder Sakon — Yuugure river bank, under the old willow
+*A white-haired wandering swordsman with a scar across his hat. Kind, slow, sad eyes. Says "Hm, hm" when he agrees.*
+> **SAKON:** "Hm, hm. A young traveler. Sit, if you like. The river doesn't charge."
+> **SAKON:** "Long ago, my blade was fast. Too fast. Now I use it to cut carrots."
+
+#### Granny Ine — Petalfall Rice Paddies
+*Tiny, strong, always ankle-deep in mud. Calls everyone "sprout." Hums planting songs.*
+> **INE:** "Mind your boots, sprout! The paddies eat boots. I've lost six."
+> **INE:** "You can't hurry rice. You plant it, you wait, you plant some more."
+
+#### Raider Captain Ryuga — Gull Rock, Shiokaze Harbor (sea cliffs)
+*A loud sea-raider with a horned helmet and a ship that's too small for him. Loves battles, hates losing, sulks for hours. Not a Redactor, just grumpy.*
+> **RYUGA:** "HAAR! Another challenger for Captain Ryuga!"
+> **RYUGA:** "I've never forgiven anyone who beat me. Not once! I keep a LIST."
+> **BATTLE:** Raider Captain Ryuga (Ikusapuff Lv 14 / Senpuff 31 / Fukushupuff 47, Kujirakko Lv 13 / Kujirakan 30 / Kujirakan 46, Tabirou Lv 13 / Karirou 30 / Ginkarou 46)
+> **RYUGA (if you win):** "...Your name's going on the list. At the TOP."
+
+#### Grandpa Tsuri — Hidamari Hill pond
+*An old fisherman who's been "about to catch the big one" for fifty years. Laughs from his belly. Calls everyone "kiddo."*
+> **TSURI:** "Shh, kiddo. The big one's right there. I can feel it."
+> **TSURI:** "...Nope. Gone. Ha ha! That's fishing. That's life!"
+
+#### Voice Coach Hibiki — Starfall Academy music room
+*Mira Starlight's old singing teacher. Speaks in perfect pitch, sometimes literally singing her sentences. Taps a tuning fork on everything.*
+> **HIBIKI:** *(ting!)* "Ahhh. That doorframe is an A. Lovely."
+> **HIBIKI:** "Every Echo has a voice. Some just haven't found the right song."
+
+#### Stats Club President Kazuha — Starfall Academy library, back table
+*Quiet girl with three calculators and a pencil behind each ear. Loves numbers more than people, but loves people a lot.*
+> **KAZUHA:** "Did you know your {LEAD} has blinked four thousand times today? I estimate."
+> **KAZUHA:** "Numbers don't lie. People lie. Numbers just... wait for you to look."
+
+#### Fireworks Master Dondon — Blossom Road, a shed full of fireworks by the river
+*Retired fireworks maker with singed eyebrows and a very loud voice, because of the fireworks.*
+> **DONDON:** "WHAT? OH, A VISITOR! WELCOME!"
+> **DONDON:** "A GOOD FIREWORK GIVES EVERYTHING IN ONE BIG BLOOM! THEN IT RESTS! LIKE ME!"
+
+#### Tailor Nuiko — Petalfall Village, the shop "Hanagasa Tailors"
+*Sakuraden's best tailor, with pins in her mouth at all times. Measures everyone with her eyes. Says "Fits like a story!"*
+> **NUIKO:** "Mmf! Hold still. You're a medium. A medium hero."
+> **NUIKO:** "Clothes tell people who you are before you say a word. Fits like a story!"
+
+#### Café Owner Kumo — Café Kumo, Kizuna City back alleys (20:00 to 04:00)
+*Shy, quiet, drapes a dish towel over one shoulder. Only talks to customers while polishing a cup.*
+> **KUMO:** "...Welcome. Sit anywhere. ...Anywhere is fine."
+> **KUMO:** "The night shift gets tired. Coffee is a small light. ...I like small lights."
+
+#### Bounty Broker Ginko — Shiokaze Harbor, the noticeboard shack on the docks
+*Sharp-eyed, chews on a toothpick-shaped licorice stick, talks fast and slangy. Runs the Harbor's "favor board."*
+> **GINKO:** "Name's Ginko. Got a problem? I've got a poster for it."
+> **GINKO:** "Bounties here aren't for bad guys. They're for lost cats, stolen pies and noisy neighbors."
+
+#### Postmistress Kaede — Shiokaze Post Office
+*Runs the post office with a hedgehog courier team. Organized, kind, has a bell on her pen.*
+> **KAEDE:** "Every letter is a little story going somewhere. *ding!*"
+> **KAEDE:** "Our couriers fly brooms. Small brooms. Very small hedgehogs."
+
+#### Bath Keeper Oyu — Tsukiyu Spirit Baths, Yuugure (night)
+*Warm, round, sleepy bath keeper with a towel on her head. Welcomes every spirit with the same bow, no matter how strange.*
+> **OYU:** "Welcome, welcome. Shoes off. Worries off. Tails in the basket."
+> **OYU:** "Every guest is a guest. Even the ones who don't have a face. Especially them."
+
+#### Camper Fuyumi — Yukimi Highlands campground
+*Loves winter camping alone. Very cool and calm until someone mentions food, then she gets very excited.*
+> **FUYUMI:** "Camping alone is peaceful. Just me, the snow and a hot pot."
+> **FUYUMI:** "...Camping with friends is also nice. More hot pot. That's math."
+
+#### Tofu Maker Bunji — Ichiban Steps, the tofu shop at the bottom
+*Sleepy, half-lidded eyes. Delivers tofu up the Steps every dawn and has never spilled a drop. Says "Mm" a lot.*
+> **BUNJI:** "Mm. Tofu's fresh. Want some? Mm."
+> **BUNJI:** "The trick to the Steps? Don't rush. Just... flow. Mm."
+
+#### Volleyball Captain Takane — Starfall Academy gym
+*Short, loud, jumps when excited (which is always). Loves Double Battles more than anything.*
+> **TAKANE:** "Two players! One net! ZERO giving up!"
+> **TAKANE:** "Jumping high isn't about how tall you are. It's about how hard you push off!"
+
+#### Old Traveler Towa — Hidamari Hill, the picnic tree
+*A calm woman with silver hair who looks young and old at the same time. Has traveled with many parties. Speaks slowly and remembers everything.*
+> **TOWA:** "I've seen this hill a thousand springs. It's never once looked the same."
+> **TOWA:** "My old friends are gone traveling now. I still talk to them. They don't mind."
+
+#### Ace Pilot Shiden — Neon Hangar, Launch Bay 3
+*The Hangar's top test pilot. Silver flight jacket, cool sunglasses, very competitive with Captain Rin (they're best friends).*
+> **SHIDEN:** "Rin flies with heart. I fly with math. We both crash sometimes."
+> **SHIDEN:** "A machine is only as good as its pilot's stubbornness."
+
+#### Spirit Kid Nanashi — Yuugure, the Spirit Gate steps (dusk)
+*A see-through spirit child in a too-big kimono who has forgotten their own name. Cheerful anyway. Introduces themselves as "Nanashi," which means "no name."*
+> **NANASHI:** "Hi! I'm Nanashi! That's not my name. It's my nickname for not having a name!"
+> **NANASHI:** "I'll remember someday. It's on the tip of my tongue. My see-through tongue."
+
+#### Idol Club President Utako — Starfall Academy, the old club room
+*Big dreams, small club (just her). Talks in exclamation points and writes song lyrics on her arm.*
+> **UTAKO:** "Welcome to the Idol Club! Members: me! Fans: also me!"
+> **UTAKO:** "If we don't have six members by Friday, the club closes. Forever! ...Join?"
+
+#### Vice Principal Kirin — Starfall Academy, main office
+*Strict but fair. Long neck, longer to-do list. Hands out the Stellar Badge for students who show "brains, heart and guts."*
+> **KIRIN:** "Walk, don't run. Unless someone needs help. Then run."
+> **KIRIN:** "A Stellar Badge isn't for the smartest student. It's for the one who uses smarts kindly."
+
+#### Fan Club Kid Pochi — Hinode Castle, outer wall
+*Six-year-old with a hand-drawn "Hero Fan Club" sash. Follows a bored mole rat around everywhere.*
+> **POCHI:** "That's my hero up there! It beat every castle guard! With ONE punch each!"
+> **POCHI:** "It's so strong it's sad. Can you make it un-sad?"
+
+#### Stonekeeper Mochizuki — Petalfall Village, the Twelve Stones shrine
+*Keeper of a small shrine ringed by twelve animal statues. Soft-spoken. Always sets out one extra cup of tea "for whoever's left out."*
+> **MOCHIZUKI:** "Twelve stones, twelve animals. The old story says a thirteenth was late to the party."
+> **MOCHIZUKI:** "So I keep a thirteenth cup. Nobody should be left out of tea."
+
+#### Dungeon Chef Mogu — Moonless Tunnel, a cooking camp in the side cave
+*Cheerful adventurer-cook who lives in the tunnel. Wears a pot as a helmet. Rates every wild Echo by "how good it smells" (she never actually cooks Echoes, only mushrooms and moss).*
+> **MOGU:** "Welcome to Mogu's Tunnel Kitchen! Today's special: glowing mushroom stew!"
+> **MOGU:** "Tunnels are scary. Tunnels with soup are cozy. That's science."
+
+#### Light Music Club and Tea Club — Starfall Academy
+- **TEA CLUB PRESIDENT KANOKO:** "Tea and cake! The two pillars of club life! Moon Mochi, 300 coins each!" *(sells Moon Mochi any time after `SAK_CITY_SAVED`)*
+- **LIGHT MUSIC CLUB DRUMMER TAKU:** "We practice twenty minutes, then eat cake for an hour. It's a balanced schedule."
+
+#### New route trainers
+*(Defeat lines in parentheses. All use the Section 0 tiers.)*
+- **WALL SCOUT ISAO**, Kabegaki Ward (Kabebit Lv 13 / Kabeguard 30 / Kabeguard 46, Rengolin Lv 12 / Transgolin 29 / Transgolin 45): "The wall is my home! And my gym!" ("...And now my nap spot.")
+- **SCHOOL KID MEGU**, Starfall Academy (Kokorisu Lv 10 / Supairisu 27 / Kazokurisu 43, Kekihamu Lv 10 / Gitahamu 27 / Rokkuhamu 43): "I already know what move you'll pick. ...Kidding! I have no idea!" ("I SHOULD have known.")
+- **SKATER YUZUKI**, Yukimi Highlands (Koorine Lv 15 / Swanspin 32 / Kinswan 48, Futapen Lv 14 / Kyuapen 31 / Kirapen 47): "Watch my spin! It's my best spin! It's my only spin!" ("I fell. Gracefully, though.")
+- **BALLER JUNPEI**, Kizuna basketball court (Dankuroo Lv 9 / Rebakuroo 27 / Tensaikuroo 43, Tsugibun Lv 9 / Inheribit 27 / Sparkhare 43): "Rebound battle! Whoever wants it more wins!" ("You wanted it more. I respect that.")
+- **NIGHT OWL MIKADO**, Kizuna back alleys at night (Mukaru Lv 14 / Kakumuka 31 / Shiromuka 47, Ringobat Lv 13 / Shinikomori 30 / Shinikabat 46): "The city's different at night. Quieter. Spookier. Better coffee." ("I'm going to Café Kumo to think about my life.")
+- **GAMER SHIRO-KUN**, Kizuna arcade (Nitoret Lv 13 / Nitoblade 30 / Nitolord 46, Kaerimu Lv 12 / Modorimu 29 / Jikanmu 45): "Insert coin to battle! ...You don't need a coin. I just like saying it." ("Game over. Continue? ...Please say yes.")
+- **SHRINE ACOLYTE HOTARU**, Yuugure at dusk (Yuujinuki Lv 14 / Ookinuki 31 / Ookinuki 47, Yankatoo Lv 13 / Reikatoo 30 / Makaitoo 46): "The spirits are watching. Let's give them a good show." ("They're clapping. Ghostly clapping. It's very quiet.")
+- **SURF COOK HAJIME**, Shiokaze Bay (Hochoret Lv 14 / Shefuret 31 / Gokuret 47, Shizupuff Lv 13 / Kanjopuff 30 / Hyakupuff 46): "I cook on my surfboard! The sea adds the salt!" ("The soup fell in the sea. Again.")
+- **DRIFT KID KAZE**, Ichiban Steps at night (Togeko Lv 16 / Togedrift 33 / Togekami 49, Tsubajet Lv 15 / Swiftroid 32 / Hanegaroid 48): "First one down the Steps wins!" ("You took the inside line. Clean.")
+- **TUNNEL DELVER RIKU**, Moonless Tunnel (Nabezumi Lv 15 / Nabeyoroi 32 / Nabeou 48, Purumu Lv 14 / Kuipuru 31 / Kunipuru 47): "I've mapped every inch of this tunnel. Twice. In the dark." ("I'll draw you on my map. As a big scary X.")
+- **TRAVELING SWORDSWOMAN AYAME**, Blossom Road (Spinoose Lv 10 / Scratchoose 27 / Himawoose 43, Kizutachi Lv 9 / Nagaretachi 27 / Hinotachi 43): "My blade spins! My feet spin! Everything spins!" ("...I'm dizzy. That's on me.")
+- **HILL WATCHER SORAO**, Hidamari Hill (Moriwom Lv 8 / Amawom 26 / Kamiwom 42, Tabijika Lv 9 / Eienjika 27 / Kiokujika 43): "I come here to watch the clouds. They're slow. Like me." ("...Good battle. I'll watch the clouds now.")
+
+---
+

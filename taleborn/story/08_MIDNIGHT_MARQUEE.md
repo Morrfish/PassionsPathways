@@ -1582,7 +1582,7 @@ Every Marquee contact calls about **once per in-game day** (the classics' "phone
 
 ## 14. The Expanded Marquee: new Echoes, NPCs, quests and gear
 
-This section adds the **50 new Echo families** from the Marquee expansion (`tools/expansion/marquee.py`, rows 1348 to 1521 in `ROSTER.md`) to the story. It adds six new **film sets** (islands), new NPCs, 28 side quests, 11 evolution quests, an optional 5-quest arc ("Coming Attractions") tied to Edmund's story, and a new system: wearable gear on the Lorebook's **Dress-Up Page** (see 14.7).
+This section adds the **50 new Echo families** from the Marquee expansion (`tools/expansion/marquee.py`, rows 1348 to 1521 in `ROSTER.md`) to the story. It adds six new **film sets** (islands), new NPCs, 29 side quests, 11 evolution quests, an optional 5-quest arc ("The Lost Trailers") tied to Edmund's story, and a new system: wearable gear on the Lorebook's **Dress-Up Page** (see 14.7).
 
 Nothing above this section changes. Numbering continues from the quests above: side quests from **MAR-S09**, evolution quests from **MAR-E06**. The optional arc uses **MAR-X01** to **MAR-X05**.
 
@@ -1662,7 +1662,7 @@ These words appear in many Ascension methods. The game checks them like this:
 | 7 | **Maskwhit** | Fright/Mind | Silent Backlot, under the Opera Stage | Gift from Organist Marguerite (MAR-S15), then wild in the cellars | 58 (gift), 58-62 |
 | 8 | **Tonicub** | Mind | Silent Backlot, Gaslight Street | Daytime only. Also gift in MAR-S13 | 55-60 |
 | 9 | **Napsloth** | Fright/Mind | Silent Backlot, the showman's tent in the Crooked Town | First one is in the cabinet (MAR-S09); then wild in the Crooked Town at night | 55-60 |
-| 10 | **Mudwarden** | Stone/Fright | Silent Backlot, Crooked Town riverbank | One-time encounter: write the glowing word (MAR-S11). Respawns after the credits of MAR-X05 | 65 |
+| 10 | **Mudwarden** | Stone/Fright | Silent Backlot, Crooked Town riverbank | One-time encounter: write the glowing word (MAR-S11). Respawns after MAR-X05 | 65 |
 | 11 | **Antomic** | Venom/Volt | Starlite Drive-In, the Mesa | Sandy place. Swarms of 3 in the tall cloud-grass | 55-60 |
 | 12 | **Gloopling** | Venom | Starlite Drive-In, under parked cars | Night. Grows into Oozeplop near the snack bar (wild Lv 62+) | 55-62 |
 | 13 | **Buzzlet** | Fright/Volt | Starlite Drive-In, the projection booth roof | Buzzes around the projector light at night | 56-60 |
@@ -1707,3 +1707,92 @@ These words appear in many Ascension methods. The game checks them like this:
 **Higher stages in the wild** (Lv 63 to 72): Staircreep (Staircase Stage, midnight), Capelagic (Coffin Cove), Tombpaw (Tomb Stage), Howlhide (Moor Stage, full moon), Formigant and Mesaweb (the Mesa), Oozeplop (snack bar), Flockrow (Graylight Point), Quakeworm (the Mesa), Feedleaf (florist back room), Pursuell (rope bridges), Hedgemaze (hotel hedge maze), Blizzarine (hotel grounds), Stickstag (Stickwood). Final stages and split stages are never wild.
 
 **Catching rules:** the Final Girl rule (MAR-M02) applies to every new Echo with Fright in its type. Echoes without Fright (Tonicub, Pantherin, Podling, Pearlmouse, Glidget, Seelemur and others) can be Inked normally. Reel Ink works on all of them.
+
+---
+
+### 14.4 New NPCs
+
+Every name below is new. Each has a verbal habit, so they sound like someone. Quest IDs show where they matter most. Trainers on the new sets use **Lv 60 to 68**, a little above the old route trainers (Lv 58 to 66). The arc boss uses Lv 74 to 78. All are post-game, so they don't scale with Stubs.
+
+#### The cast
+| NPC | Who they are | Where | Personality and habit | Sample line | Quests |
+|---|---|---|---|---|---|
+| **Tram Conductor Lulu Spoke** | Runs the Backlot Tram | The Lobby, the tram | Cheerful, rings her bell between sentences, calls everything a "stop" | "Ding! Next stop: the scary part! Ding! Mind your elbows!" | All sets |
+| **Wardrobe Mistress Constance Hem** | Keeps the Marquee's costume racks | The Green Room's new Dressing Room | Pins in her mouth, talks through them, judges outfits kindly | "Mmf. Hold still. A hero needs a costume. Even a scared one." | MAR-S09, gear |
+| **Understudy Ophelia Wings** | Knows every part in every movie; teaches moves | The Lobby, by the stage curtain | Eager, always "ready to step in," quotes her own fake reviews | "I know your lines. I know your Echo's lines. I know the CURTAIN'S lines." | MAR-E11 |
+| **Snip** | A living scrap of cut film with scissor-blade ears, born from the Projectionist's leftover red ink | Everywhere (MAR-X arc) | Speaks only in short words and *snip* sounds. Copies what it saw Edmund do | "Snip. Snip! ...Snip?" | MAR-X01 to X05 |
+| **Ada Flicker** | Silent-film projectionist who hand-cranks her projector | Silent Backlot, the projection shack | Counts in crank turns, hums the piano music | "Crank, crank. Every picture needs a hand on the handle." | MAR-S10, S11 |
+| **Director Ignatius Crank** | Silent-film director with a megaphone and riding boots | Silent Backlot, the Crooked Town | Can't speak out loud on the lot, so his lines show as title cards | "[TITLE CARD: YOU! YES, YOU! YOU HAVE A FACE FOR PICTURES!]" | MAR-S10 |
+| **Showman Barnaby Somnus** | Keeper of the cabinet in the showman's tent | Silent Backlot, the Crooked Town | Yawns mid-sentence, says "behold" a lot | "Behold! The Sleeper! He has not woken in... *yawn* ...ages." | MAR-S10 |
+| **Organist Marguerite Pell** | Plays the great organ under the Opera Stage | Silent Backlot, the opera cellars | Sings half her lines, very dramatic, very lonely | "La la LAAA. Oh. A visitor. Nobody visits the cellar. ♪Nobody♪." | MAR-S16 |
+| **Dr. Hollis Fennimore** | A gentle doctor with a green bottle and a blue bottle | Silent Backlot, the Lab Stage | Apologizes constantly, then apologizes for apologizing | "Terribly sorry. Sorry. I do that. Sorry about that too." | MAR-S14 |
+| **Dr. Ramona Dustbury** | An archaeologist (an actress playing one) | Silent Backlot, the Tomb Stage | Bossy and brave, breaks every rule she states | "Rule one: never read the scroll aloud. I read it aloud. Twice." | MAR-S13 |
+| **Old Gideon Hale** | A shepherd on the foggy moor | Silent Backlot, the Moor Stage | Slow, kind, speaks in weather | "Moon's coming up fat tonight. Fat moons make for hard choices." | MAR-S15 |
+| **Clarence Vane** | A stand-in actor nobody can see. Only his hat floats | Silent Backlot, the Lab Stage | Polite, waves (you can tell by the hat), teaches Vanishing Act | "I'm right here. No, here. The hat. Follow the hat." | MAR-E11 |
+| **Odile Noir** | A café singer on Gaslight Street | Silent Backlot, Gaslight Street | Smoky voice, talks about shadows like old friends | "Every shadow on this street has a cat in it, chéri. Look closer." | Tip (Pantherin) |
+| **Buck Starling** | Owner and projectionist of the drive-in | Starlite Drive-In, the booth | Talks like a 1950s radio ad. Calls everyone "folks" | "Folks! Tonight! TWO features! ONE low price! ZERO refunds!" | MAR-S19, X02 |
+| **Carhop Dolly Swift** | Roller-skating waitress at the snack bar | Starlite Drive-In, snack bar | Talks very fast, never stops skating | "Order up! Hurry up! Shake a leg, the sauce gets cold!" | MAR-S22 |
+| **Colonel Myrtle Sandoval** | An army officer who studies the desert ants | Starlite Drive-In, her jeep | Barks orders, keeps a tally board of everything | "Tally, Pathfinder! Thirty wins! I want THIRTY marks on that board!" | MAR-E08 |
+| **Prospector Earlene Dunn** | A desert handywoman who listens to the ground | Starlite Drive-In, the Mesa | Talks in a whisper, puts her ear on rocks | "Shh. Hear that? No? That's the scary part. It's quiet." | MAR-E08 |
+| **Mechanic Roz Tread** | Runs the drive-in's body shop | Starlite Drive-In, back lot | Grease on her nose, loves "self-healing" cars | "Dents? Pfft. My cars fix their own dents. Mostly out of spite." | MAR-E10 |
+| **Percival Buzzwell** | Showman of the Shiver Theater | Starlite Drive-In, the Shiver Theater | A gimmick king. Shouts "SCREAM!" at random | "Ladies, gents, and Echoes! When the lights go out... SCREAM!" | MAR-E07 |
+| **Professor Gwendolyn Crater** | A space scientist who tracks meteors | Starlite Drive-In, the crater rim | Measures everything in "feet" and gets louder with bigger numbers | "Ten feet tall? Interesting. Twenty? FASCINATING. Fifty?! RUN!" | MAR-S20 |
+| **Dusty Orbit** | A kid who watches the sky with a toy telescope | Starlite Drive-In, the car roofs | Never looks straight at anything, always out of the corner of an eye | "Don't look at the cloud. Look NEXT to the cloud. That's the trick." | MAR-S21 |
+| **Miner Hap Hollister** | The last miner in the Old Mesa Mine | Starlite Drive-In, the Mine | Hums love songs, can't remember the words | "♪Hm-hm-hmm, be my... something...♪ Oh! Watch your head, kid." | MAR-S32 |
+| **Keeper Abner Wick** | Lighthouse keeper | Graylight Point, the lighthouse | Gruff, speaks in sailor's rules, rings a bell when nervous | "Rule of the light: you keep it lit. Even when nobody's watching." | MAR-S18 |
+| **Dr. Coral Vance** | Runs the little Graylight Aquarium | Graylight Point, the aquarium | Earnest scientist, talks to the fish, feels guilty a lot | "I just wanted people to SEE them. Was that wrong? Don't answer." | MAR-S17 |
+| **Miss Annabel Perch** | Teacher at the seaside schoolhouse | Graylight Point, the schoolhouse | Calm, counts birds the way teachers count kids | "One, two, three... forty... I'll need a bigger seating chart." | MAR-S18 (tip) |
+| **Harbormaster Elspeth Marsh** | Keeps the dock log | Graylight Point, the docks | Reads every line from a logbook | "Logbook says: fog at eight. Ghost ship at nine. Tea at ten." | Tip (Fogcrab) |
+| **Countess Wilhelmina Tidewater** | An actress who has played the vampire countess 300 times | Graylight Point, Coffin Cove | Grand, sleepy, says "daaarling" and "the night is young" | "The night is young, daaarling. I, however, need a nap. In my coffin." | Tip (Squidcount) |
+| **Concierge Aldous Hearthstone** | Head of the Snowdrift Grand Hotel | Snowdrift Grand Hotel, the front desk | Far too polite. Ends lines with "and do enjoy your stay" | "Your room is ready. It has always been ready. Do enjoy your stay." | MAR-S23 |
+| **Jasper and Juniper Larkspur** | Brother and sister bellhops | Snowdrift Grand Hotel, the halls | They finish each other's sentences | **JASPER:** "Luggage, sir or—" **JUNIPER:** "—ma'am or Echo?" | MAR-S23 |
+| **Grandmother Setsu** | A storyteller in a snowy cottage on the hotel grounds | Snowdrift Grand Hotel grounds | Speaks slowly, ends with "and that is a true story, probably" | "The snow keeps every promise. People forget theirs." | MAR-S24 |
+| **Toymaker Nils Bellweather** | A jolly toymaker snowed in at the hotel | Snowdrift Grand Hotel, the gift shop | Laughs "ho" once, never three times. Keeps a "Nice List" and a "Working On It List" | "Ho. Just the one. Three is trademarked by somebody bigger." | MAR-S25 |
+| **Novelist Hester Inkley** | A writer stuck in the hotel writing room | Snowdrift Grand Hotel, the Writing Room | Can't finish a sentence; the typewriter finishes them for her | "I came here to write the scariest... the scariest..." *(clack clack)* | Tip (Twinhog) |
+| **Manager Desmond Blockley** | Night manager of Vault Video | Vault Video, the counter | Tired, flat voice, secretly loves every movie | "Welcome to Vault Video. We never close. I have never slept." | MAR-E15 |
+| **Juno Kessler** | A teen who hasn't left the back room in "a while" | Vault Video, the red-tape back room | Types while talking, says "lol" out loud | "lol. Hi. Don't open that door. lol. Seriously." | MAR-S31 |
+| **Mrs. Beatrix Fold** | Leads story time in the kids' corner | Vault Video, the kids' corner | A whispery librarian voice, turns pages for drama | "Story time. Sit. And whatever you do... don't let it in. Page turn." | MAR-S33 |
+| **Burl and Otto Mossgrove** | Two big friendly backwoods buddies on a fishing trip | Camp Lost Pines, their cabin | Burl talks, Otto nods. Both apologize to everyone | **BURL:** "We're real sorry about the noise. That was a fish. A big one." | MAR-S29 |
+| **Chaz and Kimberly** | Teen campers who scare easily and gossip faster | Camp Lost Pines, the tents | They tell each rumor bigger than the last | **CHAZ:** "I heard the cabin guys eat CANOES." **KIMBERLY:** "Whole canoes." | MAR-S29 |
+| **Documentarian Reggie Lens** | A filmmaker who only sees the world through his camera | Camp Lost Pines, the Stickwood | Narrates himself, shaky voice, "this is fine" | "Day three. Reggie here. Still lost. This is fine. This is footage." | MAR-E14 |
+| **Daisy Swale** | A shy student at Dreamlane High with a Cygnelle | Dreamlane High gym | Whispers, then shouts by accident when nervous | "I wasn't going to come to the prom. THE PROM. Sorry. Loud." | MAR-S26 |
+| **DJ Sparkle Tran** | The prom DJ | Dreamlane High gym | Talks in song intros | "This one goes out to everybody hiding by the punch bowl!" | MAR-S26 |
+| **Mr. Percy Quinn** | Substitute teacher at Dreamlane Elementary | Dreamlane Elementary | Nervous, wears earmuffs ("they think very loudly") | "Class, please stop thinking in unison. It's unsettling. Thank you." | Tip (Lambsight) |
+| **Tess Daybreak** | A girl living the same birthday over and over | Dreamlane, the birthday house | Tired, sarcastic, eats cake for breakfast every day | "Happy birthday to me. Again. Again. Again." | MAR-S28 |
+| **Rusty Furrow** | Grandma Mabel's grandnephew | The Old Farmhouse, the Tomato Patch | Overexcited about vegetables | "They ROLL! The tomatoes ROLL! Nobody believes me!" | Tip (Tomatumble) |
+| **Agnes and Tobiah Stillwater** | A mother and son who live on the quietest farm | The Old Farmhouse, the far cornfield | Whisper, use hand signs, laugh without sound | **AGNES:** *(whispering)* "Shh. Out here, quiet is how we say hello." | MAR-E09 |
+| **Dr. Zebulon Peep** | A spectacle-maker who sells "ghost glasses" | Hilltop Haunted House, the gate | Peers through four pairs of glasses at once | "Hm. Hm-hm. You've got a ghost on your shoulder. No. That's lint." | MAR-E16 |
+| **Ottoline Ash** | The graveyard keeper | Hilltop Graveyard | Cheerful about tombstones, polishes them while chatting | "Lovely evening for a stroll among the stones. Mind the silver ball." | Tip (Chromadil) |
+| **Mr. Ambrose Lark** | An old gentleman in a sepia suit who hosts the Hilltop | Hilltop Haunted House, the parlor | Warm, old-fashioned, never touches anything | "Welcome, welcome. Do sit. I'd take your coat, but I'm all thumbs." | MAR-S27 |
+| **Ms. Delphine Waite** | An afterlife "caseworker" with a clipboard in the attic | Hilltop Haunted House, the attic | Bored, stamps papers, everything takes "forever" | "Take a number. You're number... nine hundred billion. Have a seat." | MAR-E11 |
+| **Honoria Glass** | Beekeeper of the Funhouse Beehive | Carnival of Grins | Buzzes on her S's. Never looks in mirrors | "Ssssay it five timesss. No more. No lesss. Then ssstep back." | MAR-E11 |
+| **Marshall Puffington** | Captain of the parade float | Carnival of Grins, the parade route | Relentlessly positive, very squishy hugs | "Think of something nice! Nicer! NICER! There! Feel that?!" | MAR-E11 |
+| **Petunia Vine** | Runs Vine & Sons Florist (there are no sons, only the plant) | Deadmart Mall | Sweet, nervous, keeps feeding the plant "just one more" | "It's not hungry. It's growing. There's a difference. Is there?" | MAR-E12 |
+| **Sir Lionel Tallow** | Wax sculptor of the Wax Hall of Stars | Deadmart Mall | Speaks in a hush, very proud, polishes noses | "Every figure, my own hands. Every one. Except that one. That one MOVED." | Tip (Waxolotl) |
+| **Mrs. Philippa Thimble** | Owner of Curio Corner | Deadmart Mall | Strict about rules, soft about everything else | "I don't sell him. I trust him to someone. There's a difference." | MAR-S30 |
+| **Bernadette Pruitt** | House-sitter of House 9 | Ring Road Cul-de-sac | Brave until a stair creaks | "I'm fine. I've been fine for days. *creak* AAH. Fine." | MAR-E13 |
+| **Gordon Haskell** | A dad who put cameras on every porch | Ring Road Cul-de-sac | Rewinds footage for anyone who'll watch | "Look, 3:07 AM. The door opens. By itself! ...Okay, it was the cat." | Tip (Nightlens) |
+| **Nurse Velvet** (existing) | Healer in the Green Room | The Lobby | New: rents a velvet coffin bed for "beauty rest," and checks Bond | "Coffin's freshly fluffed, star. Beauty rest. One night. Lid optional." | MAR-E06 |
+
+#### New trainers on the film sets
+| Trainer | Where | Team | Before | Defeat |
+|---|---|---|---|---|
+| **Scream Queen Cora Shrill** | Lobby stage (MAR-S35) | Shivermaw Lv 64, Promswan Lv 64, Hivegleam Lv 65 | "Forty movies. Forty screams. Want to hear number forty-one?" | "That was a GOOD scream. Yours, I mean." |
+| **Scream Queen Marisol Vega** | Lobby stage (MAR-S35) | Howlhide Lv 64, Arianight Lv 65, Mistclaw Lv 65 | "I scream in three octaves. Pick one." | "Beaten in all three." |
+| **Scream Queen Bettina Bloom** | Lobby stage (MAR-S35) | Stalkitten Lv 65, Flockrow Lv 65, Spectacler Lv 66, Clingcurse Lv 66 | "I'm the scream at the very end of the trailer. The big one." | "...That's the trailer for MY loss." |
+| **Stunt Double Rocco Fallon** | Silent Backlot rooftops (MAR-S36) | Telepod Lv 64, Tailfinor Lv 64, Quakeworm Lv 65 | "I fall off things for a living. Today I fall off YOU." | "Professionally? That was a great fall." |
+| **Prop Master Gert Plinth** | Vault Video stockroom (MAR-S37) | Waxolotl Lv 64, Tallowisp Lv 65, Spherollo Lv 66 | "Every prop in the Marquee? Mine. Every one. Touch nothing." | "Fine. You can touch ONE thing." |
+| **Projection Boy Ollie** | Silent Backlot, the shack roof | Gauntmole Lv 60, Staircreep Lv 62 | "Crank, crank! Ada says I can battle if I stop dropping reels." | "Dropped it. The battle, I mean." |
+| **Carhop Trixie** | Starlite Drive-In | Oozeplop Lv 61, Formigant Lv 62 | "Two burgers, one battle, hold the pickles!" | "Order cancelled!" |
+| **Greaser Duke** | Starlite Drive-In, back row | Fenderbug Lv 62, Mesaweb Lv 63 | "My car's got a mind of its own. So does my comb." | "My hair's still perfect. That's something." |
+| **Sky-Watcher Neville** | Starlite Drive-In, crater rim | Buzzlet Lv 61, Towermouse Lv 63, Duplipod Lv 63 | "Something's out there! Probably! Battle while we wait!" | "It wasn't out there. It was in here. My loss." |
+| **Fisherman Silas Brine** | Graylight Point docks | Fogcrab Lv 61, Lagoonhand Lv 63, Capelagic Lv 63 | "Fog's thick. Can't see you. Can still battle you." | "Fog lifted. So did my pride." |
+| **Bellhop Jasper Larkspur** | Snowdrift Grand Hotel | Twinhog Lv 62, Hedgemaze Lv 64 | "Luggage first, then—" | "—a lovely loss. Do enjoy your stay." |
+| **Bellhop Juniper Larkspur** | Snowdrift Grand Hotel | Twinhog Lv 62, Blizzarine Lv 64 | "—then a battle, if you'd—" | "—like. We liked it. Mostly." |
+| **Ski Instructor Bjorn** | Snowdrift Grand Hotel grounds | Snowvixen Lv 62, Naughtyhorn Lv 64 | "Knees bent! Lean forward! Battle!" | "You leaned better." |
+| **Clerk Nadia** | Vault Video, aisles | Stubwhisp Lv 62, Stubfang Lv 62, Dialupwing Lv 64 | "Be kind. Rewind. Battle." | "I rewound. Still lost." |
+| **Night-Vision Nora** | Camp Lost Pines, the Stickwood | Nightlens Lv 61, Tripodeer Lv 63, Stickstag Lv 64 | "I can see you. In green. You look scared." | "Battery's dead. Also my team." |
+| **Ranger Holloway** | Camp Lost Pines, the Ranger Tower | Woodchum Lv 62, Cabinchuck Lv 64, Pursuell Lv 64 | "Ranger rules: leave no trace. Except a battle." | "Leave no trace. Of my winning streak." |
+| **Prom King Brock** | Dreamlane High gym | Cygnelle Lv 61, Flockmind Lv 63, Partymask Lv 64 | "Every prom needs a king. Every king needs a battle." | "Crown's yours. Sort of. Don't take it, it's rented." |
+| **Graveyard Goth Ravenna** | Hilltop Graveyard | Chromadil Lv 62, Spherollo Lv 64, Glimpsur Lv 64 | "I come here to relax. You're making it loud." | "Okay. That was fun. Don't tell anyone I said fun." |
+| **Parade Clown Bonbon** | Carnival parade route | Mallowpup Lv 61, Puffsquish Lv 63, Hivegleam Lv 63 | "Honk! Battle! Honk honk!" | "...honk." |

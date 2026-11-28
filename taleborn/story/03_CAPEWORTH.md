@@ -1507,3 +1507,202 @@ The one-time choices add up to **+90 or -90**. The daily activities let any play
 | Aegisor | Pact | Crest from Steele (**CAP-S11**), Trial (**CAP-T1**) |
 | Malefax | Pact | Crest from Mayhem's riddles (**CAP-S12**), Trial (**CAP-T2**) |
 | Markomega trade, Lineclear trade (Respawn Reach) | Trade | Swap-Shop Sally (**CAP-S06**) also serves other Realms' trade Ascensions |
+
+---
+
+## 19. The Expanded Capeworth: new Echoes, NPCs, quests and gear
+
+**First draft of the expansion. Everything here can be changed.** This section brings the 50 new Capeworth families from `tools/expansion/capeworth.py` (also listed in `ROSTER.md`, #461 onward) into the story. Nothing above this line was changed. New quests continue the old numbering: side quests start at **CAP-S13**, evolution quests at **CAP-E07**.
+
+> **CAPTION:** MEANWHILE... CAPEWORTH GOT BIGGER!
+> **CAPTION:** FIFTY NEW ECHO FAMILIES! FIVE NEW PLACES! A WHOLE STREET OF CLOTHES SHOPS!
+> **CAPTION:** (THE CAPTION HAS ALREADY PICKED OUT A HAT.)
+
+### 19.1 What's in this section
+
+| Part | What it adds |
+|---|---|
+| 19.2 | New rules the expansion uses (gear, the Forecast Remote, riding steps, tallies, Dialchin's forms) |
+| 19.3 | Five new sub-areas |
+| 19.4 | Where to find all 50 new families |
+| 19.5 | The new NPC directory (32 named NPCs, plus 4 returning ones with new jobs) |
+| 19.6 | New side quests **CAP-S13 to CAP-S40** |
+| 19.7 | The expansion arc **"The Proof Copy"**, CAP-S41 to CAP-S45 (Redactor plot, optional) |
+| 19.8 | New evolution quests **CAP-E07 to CAP-E19** |
+| 19.9 | Wearable gear (new system) |
+| 19.10 | New route trainers (hero and villain teams) |
+| 19.11 | New NPC lines (CAP-N, expansion) |
+| 19.12 | New `ALIGN` choices |
+| 19.13 | Evolution checklist for the new families |
+| 19.14 | Item table |
+| 19.15 | Gear table |
+| 19.16 | New things other files should know |
+
+---
+
+### 19.2 New rules the expansion uses
+
+**Level scaling** stays the same as Section 2: teams are written **A / B / C** by `SEALS` held. Wild levels in the tables below are given per tier too.
+
+**Wild stages.** A wild Echo appears as whatever stage its level reaches by **plain level-ups only**. So at Tier B a wild Foalwarden may show up as a Bracemare, but a Lassonne (which needs a Truth Cord) never appears wild. Trainers can own any stage.
+
+**Rescue or Reform** (Section 4) applies to every new family. Each row of the table in 19.4 says which. Split families start as one or the other based on how their story begins.
+
+**Held vs. used items.** "Use a ___" items are used up when the Echo Ascends. "Holding a ___" items stay with the Echo afterward, except Hero Snacks (it eats them). Every item that gets used up has a second source in the item table (19.14), so a player can raise more than one of a family.
+
+**The Forecast Remote** (key item, from Dr. Nimbus Fairweather, CAP-E08). Once per in-game day, in any outdoor Capeworth area, choose **rain, thunderstorm, snow or blizzard** for one in-game hour. The weather is real: it counts for every weather Ascension. Inside the **Weather Dome** the player can pick any weather at any time, for free. (Many new families need weather, and Capeworth is usually sunny.)
+
+**Riding steps.** The **Hoverbike** from Revva's Rental (CAP-S26) is a rideable on Capeworth's streets, the bridge, the harbor road and Mayhem Isle's Boardwalk. Steps taken while riding are counted separately (the Lorebook shows a little wheel icon). Cinderdingo's line uses them.
+
+**Tallies.** Several new families need battle feats. Each feat has a named NPC who counts it, and the count also shows on the Echo's Lorebook page once that NPC has explained it. Feats done before meeting the NPC still count.
+
+| Tally | Counted by | Quest |
+|---|---|---|
+| Win 13 battles in a row | Sergeant Hildy Steady's **Streak Board** | CAP-E10 |
+| Land 30 critical hits | Fletcher Finch's **Bullseye Board** | CAP-E11 |
+| Lose 10 battles | Stan Quipley's **Heckle Log** | CAP-E12 |
+| Win while under 10% HP | Dr. Ida Placid's **Calm Meter** | CAP-E09 |
+| Defeat 100 Dread-type foes | Mags McCoy's **Dread Tally** | CAP-E15 |
+| Inflict 25 status conditions | Pemberton's **Fuss Counter** (already in CAP-E06) | CAP-E06, now also counts Dreadcrow |
+| Walk 10,000 steps with it leading | Coach Zuri Zane's **Stride Card** | CAP-E07 |
+| Ride 1,000 steps holding the Penance Chain | Grandma Revva's **Odometer** | CAP-S26 |
+
+**Dialchin's forms.** Dialchin is a multi-form Echo. It has no level-up Ascension. Instead, the first of its eight triggers that happens decides its form, and the change is permanent. A player who wants more forms catches more Dialchin (they appear wild, rarely, see 19.4). Old Ruben Dialo explains every trigger (CAP-S40).
+
+**Wearable gear (new system).** See 19.9. The short version: the player has six gear slots (Head, Top, Bottom, Shoes, Accessory, Back), and each piece has one small power-up. Gear is never needed to finish any quest, and gear field abilities only open optional shortcuts and bonus caches.
+
+---
+
+### 19.3 New sub-areas
+
+| Place | Kind | Where it attaches | Needs | What's there |
+|---|---|---|---|---|
+| **Seam Street** | Shopping street | A side street off Splash Page Plaza, behind the Valor Dome | none | **Hemline's Costume Works** (Madame Hemline, gear and dyes), **Dialo's Phone Repair** (Old Ruben Dialo), the **Capeworth Courthouse** (Judge Verity Gavelle), **Firehouse No. 9** (Fire Chief Hettie Hydrant) |
+| **The Weather Dome** | Indoor landmark | A glass dome on the Sparkton skyline, next to Volta Labs | `CAP_M03_DONE` | Dr. Nimbus Fairweather's climate lab. Four weather rooms (Rain, Storm, Snow, Blizzard) and a sunny lobby |
+| **Undertow Grotto** | Sea cave (Surf) | Under the Halftone Harbor piers | `CAP_SEAL_4` (Surf). The Freezer Docks entrance opens from land with `CAP_SEAL_3` | Tide pools, a sunken ferry, coral halls. Its icy back half is the **Freezer Docks**, an old cold-storage warehouse that leaks frost into the caves |
+| **Bramblemire Bayou** | Route-style swamp | Behind the Boardwalk of Bad Ideas, Mayhem Isle | `CAP_M04_DONE` (Ferry Pass) | Boardwalk paths over green water, cypress trees, fireflies, Professor Sprig's stilt house, Mama Lucine's porch, the Old Guardian's Tree |
+| **The Reject Pile** | Dungeon floor | Below the Cancelled Issue's presses, down a paper chute | `CAP_M05_DONE` | A huge cave of crumpled, unprinted pages. Rejected-draft Echoes (sketch-colored Dread types) roam here. Mags McCoy's camp. The arc's Proof Press (CAP-S44) |
+
+> **CAPTION:** SEAM STREET. WHERE EVERY HERO GETS THEIR LOOK.
+> **CAPTION:** AND EVERY VILLAIN GETS THEIRS. AT THE SAME SHOP. THERE'S A LOT OF AWKWARD WAVING.
+
+> **CAPTION:** THE REJECT PILE. EVERY STORY NOBODY PRINTED ENDS UP HERE.
+> **CAPTION:** IT IS VERY QUIET. THE CAPTION WHISPERS. (THIS IS THE CAPTION WHISPERING.)
+
+---
+
+### 19.4 Where to find the 50 new families
+
+Levels are **A / B / C**. "Rescue" and "Reform" follow Section 4. "Gift" and "Special" Echoes come at the levels shown and always arrive as their first stage.
+
+| # | First stage | Type | Where | How | Rescue / Reform | Levels (A / B / C) |
+|---|---|---|---|---|---|---|
+| 1 | **Foalwarden** | Cape | Speech Bubble Bridge (day) | Wild, uncommon. Tangled in loose speech bubbles | Rescue | 9-12 / 25-28 / 39-42 |
+| 2 | **Dashkit** | Volt | Rooftop Run (day) | Wild. It races off: catch up to it across three roofs to start the Rescue | Rescue | 12-15 / 27-30 / 40-43 |
+| 3 | **Glimmet** | Radiant | Rooftop Run (night); Steele Tower helipad | Wild. Gift from Juno Ray in CAP-S17 | Rescue | 12-15 / 27-30 / 40-43 |
+| 4 | **Finling** | Tide | Halftone Harbor (Surf); Undertow Grotto | Wild | Rescue | 15-18 / 30-33 / 43-46 |
+| 5 | **Shellsoldier** | Brawl | Speech Bubble Bridge (rare); Valor Dome training yard | Wild, rare. Gift from Sgt. Hildy Steady in CAP-E10 | Rescue | 9-12 / 25-28 / 39-42 |
+| 6 | **Grumpod** | Brawl | Sparkton, outside the Calm Lab | Wild | Rescue | 13-16 / 28-31 / 41-44 |
+| 7 | **Clawgrit** | Brawl | Gutter Alley (night) | Wild | Reform | 10-13 / 25-28 / 39-42 |
+| 8 | **Squallet** | Gale | Rooftop Run (rain); Weather Dome Rain Room | Wild, only in rain | Rescue | 12-15 / 27-30 / 40-43 |
+| 9 | **Pangolord** | Metal | The Glint Museum | Special encounter in CAP-S21 (curled up in a crown display). Also wild, rare, in Undertow Grotto | Rescue | 16 / 32 / 46 |
+| 10 | **Gabblotl** | Toon | Boardwalk of Bad Ideas, Mayhem Isle | Wild | Reform | 16-19 / 31-34 / 44-47 |
+| 11 | **Kidbolt** | Cape | Speech Bubble Bridge | Wild, common | Rescue | 8-11 / 24-27 / 38-41 |
+| 12 | **Minkspy** | Shadow | Gutter Alley vents (night) | Wild. Gift from Madame Tally or Agent Ash Avery in CAP-S33 | Reform | 10-13 / 25-28 / 39-42 |
+| 13 | **Quiverling** | Gale | Rooftop Run (day) | Wild | Rescue | 12-15 / 27-30 / 40-43 |
+| 14 | **Pipshrew** | Metal | Sparkton gardens; Professor Teeny's Micro Lab | Wild, small and quick (it rides beetles) | Rescue | 13-16 / 28-31 / 41-44 |
+| 15 | **Lemyst** | Mind | Gutter Alley (night, rare) | Wild, rare. Gift from Madame Orla Vey in CAP-S23 | Rescue | 10-13 / 25-28 / 39-42 |
+| 16 | **Quillode** | Metal | Halftone Harbor scrapyard (cranes) | Wild. It pulls bolts off the cranes | Reform | 15-18 / 30-33 / 43-46 |
+| 17 | **Telepakari** | Mind | The Thinking Tower, Mayhem Isle | Special encounter at the end of CAP-S34 (single stage, one per save) | Rescue | 20 / 36 / 50 |
+| 18 | **Siphunk** | Venom | Gutter Alley | Wild, shy. It hides behind trash cans | Rescue | 10-13 / 25-28 / 39-42 |
+| 19 | **Visorsier** | Radiant | Sparkton (day) | Wild | Rescue | 13-16 / 28-31 / 41-44 |
+| 20 | **Glidefin** | Gale | Halftone Harbor waters (Surf) | Wild. Leaps over the ferry's wake | Rescue | 15-18 / 30-33 / 43-46 |
+| 21 | **Molesense** | Brawl | Gutter Alley (rain) | Wild, only in rain | Rescue | 10-13 / 25-28 / 39-42 |
+| 22 | **Cinderdingo** | Blaze | Halftone Harbor road (night); Bramblemire Bayou | Wild | Reform | 15-18 / 30-33 / 43-46 |
+| 23 | **Wrenlet** | Gale | Rooftop Run; the Roost (after CAP-C2) | Wild. Gift from Robbie Rook in CAP-S32 | Rescue | 12-15 / 27-30 / 40-43 |
+| 24 | **Possumlaw** | Mind | Capeworth Courthouse steps, Seam Street | Wild (it plays dead when startled, so the Rescue is "help it up") | Rescue | 9-12 / 25-28 / 39-42 |
+| 25 | **Puffbrella** | Tide | Halftone Harbor (night) | Wild | Reform | 15-18 / 30-33 / 43-46 |
+| 26 | **Ringburgle** | Shadow | Rooftop Run (night); outside the Glint Museum (night) | Wild | Reform | 12-15 / 27-30 / 40-43 |
+| 27 | **Vinegecko** | Verdant | Bramblemire Bayou | Wild | Reform | 16-19 / 31-34 / 44-47 |
+| 28 | **Chillpup** | Frost | Freezer Docks; Weather Dome Snow Room | Wild | Reform | 16-19 / 31-34 / 44-47 |
+| 29 | **Burlacrow** | Fright | Bramblemire Bayou (night); Mayhem Isle (night) | Wild | Reform | 16-19 / 31-34 / 44-47 |
+| 30 | **Puzzlerot** | Mind | Mayhem Isle; Back Issues | Wild. Gift from Gus Panelli after the first riddle board (CAP-S28) | Reform | 16-19 / 31-34 / 44-47 |
+| 31 | **Blinkaye** | Shadow | Rooftop Run (night) | Wild. Teleports between chimneys | Rescue | 12-15 / 27-30 / 40-43 |
+| 32 | **Frostbill** | Frost | Weather Dome Snow Room; Freezer Docks | Wild | Rescue | 13-16 / 28-31 / 41-44 |
+| 33 | **Flareamander** | Blaze | Sparkton; Firehouse No. 9 yard | Wild. Gift from Rocco Kettleby in CAP-E14 | Rescue | 13-16 / 28-31 / 41-44 |
+| 34 | **Rubbledillo** | Stone | Halftone Harbor breakwater | Wild, rolls along the rocks | Rescue | 15-18 / 30-33 / 43-46 |
+| 35 | **Ferretch** | Mind | Sparkton | Wild | Rescue | 13-16 / 28-31 / 41-44 |
+| 36 | **Clearfrog** | Mind | Bramblemire Bayou (clear pools) | Wild. Nearly invisible: look for ripples | Rescue | 16-19 / 31-34 / 44-47 |
+| 37 | **Calfdoom** | Dread | The Reject Pile | Wild. Gift from Mags McCoy in CAP-S35 | Reform | 18-20 / 33-36 / 46-50 |
+| 38 | **Glidegrim** | Shadow | The Reject Pile; Rooftop Run (night, rare) | Wild | Reform | 12-20 / 27-36 / 40-50 |
+| 39 | **Vinewraith** | Shadow | The Old Guardian's Tree, Bramblemire Bayou | Special encounter at the end of CAP-S27 (single stage, one per save) | Rescue | 20 / 36 / 50 |
+| 40 | **Songale** | Gale | Gutter Alley, outside the Echo Chamber club | Wild | Rescue | 10-13 / 25-28 / 39-42 |
+| 41 | **Hoodlynx** | Mind | Mayhem Isle library garden (night, rare) | Wild, rare. Gift from Rae Duskwood in CAP-S36 | Rescue | 16-19 / 31-34 / 44-47 |
+| 42 | **Crackleglide** | Volt | Sparkton power lines | Wild | Rescue | 13-16 / 28-31 / 41-44 |
+| 43 | **Lunamoth** | Spirit | Rooftop Run (night) | Wild | Rescue | 12-15 / 27-30 / 40-43 |
+| 44 | **Molegrand** | Mind | Splash Page Plaza (day), near Steele Tower | Wild. It "buys" your Ink back unless you fill its bar | Reform | 9-12 / 25-28 / 39-42 |
+| 45 | **Cardcraw** | Volt | Bramblemire Bayou; Boardwalk of Bad Ideas | Wild | Reform | 16-19 / 31-34 / 44-47 |
+| 46 | **Bulldozhorn** | Brawl | Speech Bubble Bridge | Special encounter, CAP-S14 (single stage, one per save) | Reform | 18 / 34 / 48 |
+| 47 | **Mossgator** | Verdant | Bramblemire Bayou (rain) | Wild, only in rain | Rescue | 16-19 / 31-34 / 44-47 |
+| 48 | **Pupsoldier** | Brawl | Halftone Harbor docks (rare) | Wild, rare. Gift (Buddy) from Corporal Clem Hartley in CAP-S37 | Rescue | 15-18 / 30-33 / 43-46 |
+| 49 | **Hexkit** | Mind | Mayhem Isle, Academy gardens | Wild. Gift from Tamsin Marlowe in CAP-S38 | Rescue | 16-19 / 31-34 / 44-47 |
+| 50 | **Dialchin** | Cape | Seam Street (rare, all day) | Wild, rare. Gift from Old Ruben Dialo in CAP-S40 | Rescue | 9-12 / 25-28 / 39-42 |
+
+**Rescue scenes for the new Hero Echoes** (each is a short overworld event, like the Webbit banner in CAP-M01):
+- **Foalwarden:** a loose speech bubble from the bridge has floated around it and stuck. Pop it by pressing A three times.
+- **Dashkit:** it won't stop running. Catch up across three rooftops. It skids to a stop and pants happily.
+- **Glimmet:** its light flickers out in a dark water tower. Use Light to show it the way out.
+- **Squallet / Mossgator / Molesense:** stuck under an overflowing gutter in the rain. Clear the leaves.
+- **Possumlaw:** it plays dead when it sees you. Wait without moving for five seconds. It peeks, then sits up.
+- **Clearfrog:** you can only see it by its ripples. Follow them to the edge of the pool.
+- **Dialchin:** its dial pendant is stuck in a phone booth's coin slot. Wiggle it free.
+
+---
+
+### 19.5 New NPC directory
+
+Every NPC below has full dialogue in the quests (19.6 to 19.8), the trainer list (19.10) or the NPC lines (19.11). Each has a verbal habit, per the bible's text-box rules.
+
+| NPC | Where | Personality and verbal habit | Role | Quests |
+|---|---|---|---|---|
+| **Madame Hemline** | Hemline's Costume Works, Seam Street | Grand, fussy, kind. Measures everyone on sight. Says "Snip snip!" when she has an idea | Gear shop, dyes, gear tutorial | CAP-S13, gear (19.9) |
+| **Old Ruben Dialo** | Dialo's Phone Repair, Seam Street | Slow, gentle phone repairman. Talks about "the old days of the rotary." Says "Ring-a-ding" | Dialchin gift and form guide | CAP-S40 |
+| **Judge Verity Gavelle** | Capeworth Courthouse, Seam Street | Strict but fair. Taps her gavel on everything. Says "Order in the panel!" | Truth Cord, court cases | CAP-S15, CAP-S16 |
+| **Fire Chief Hettie Hydrant** | Firehouse No. 9, Seam Street | Loud, warm, safety-obsessed. Ends tips with "Stop, drop and roll!" | Flame On tutor | CAP-E14 |
+| **Dr. Nimbus Fairweather** | The Weather Dome, Sparkton | Dreamy weather scientist with a tiny raincloud that follows her. Talks in forecasts ("Ninety percent chance of yes") | Forecast Remote, weather rooms | CAP-E08 |
+| **Juno Ray** | Steele Tower helipad | Retired test pilot. Brave in the air, scared of the dark since a blackout flight. Says "Roger that" | Willpower Lamp | CAP-S17 |
+| **Agent Dimmer** | Wherever the lights flicker | A Redactor who turns lights down when he talks. Whispers. Says "Shhh, the dark is cozy" | Offers the Dread Lamp; arc villain helper | CAP-S18, CAP-S44 |
+| **Tonia Vim** | Vim & Vigor Juice Bar, Sparkton | Peppy smoothie maker in a sweatband. "Drink up, buttercup!" | Vigor Serum | CAP-S19 |
+| **Dr. Ingot Forgeworth** | The Forge, Volta Labs basement | Huge, quiet metallurgist. Measures everything in degrees. Says "Hotter" | Unbreakable Alloy | CAP-S20 |
+| **Gardener Oolong** | Academy Greenhouse, Mayhem Isle | Reformed villain ("The Leaf"). Calm, sips tea, talks about patience | Royal Herb | CAP-S21 |
+| **Wendell Wordwell** | Lost Words booth, Speech Bubble Bridge | Keeper of lost words. Uses huge words, then explains them. Says "Which is to say..." | Thunder Word | CAP-S22 |
+| **Madame Orla Vey** | Curio Corner, Gutter Alley | Mysterious shopkeeper. Reads cards that are secretly takeout menus. Says "The cards foresee..." | Mystic Eye Amulet, Spell Scroll | CAP-S23 |
+| **Marisol Reef** | Diving dock, Halftone Harbor | Salty, cheerful diver. Calls everyone "minnow" | Trident Shard, Harbor Diving Boots | CAP-S24 |
+| **Mr. Scoops Kowalski** | Ice-cream truck, Halftone Harbor | Talks only in ice-cream words ("That's a sprinkle of trouble") | Coolant Core | CAP-S25 |
+| **Grandma Revva Dunmore** | Revva's Hoverbike Rental, Halftone Harbor road | Retired stunt rider. Tough, funny, says "Vroom" instead of "okay" | Hoverbike, Penance Chain, Ember-Stripe Helmet | CAP-S26 |
+| **Professor Wilhelmina Sprig** | Stilt house, Bramblemire Bayou | Botanist who talks to plants first and people second | Toxic Bloom | CAP-S27 |
+| **Mama Lucine** | Her porch, Bramblemire Bayou | Bayou storyteller. Rocks in her chair. Starts every story with "Now, child..." | Vinewraith legend | CAP-S27 |
+| **Dr. Hana Halflife** | Isotope Lab, Sparkton | Counts everything in halves. "Half a moment!" | Glowing Isotope, Lab Goggles | CAP-S30 |
+| **Stargazer Sol Okoro** | Observatory water tower, Rooftop Run | Night-owl astronomer. Whispers about the moon like it's a friend | Moon Charm, moon calendar, Skyline Cape | CAP-S31 |
+| **Madame Tally** | The Ledger's back office, Gutter Alley | Cool spy-ring boss. Keeps score of everything in a little book. "Noted." | Villain side of CAP-S33 | CAP-S33 |
+| **Agent Ash Avery** | Steele Tower, 13th floor ("the Quiet Squad") | Calm hero agent who used to work for the Ledger. Speaks softly, never wastes a word | Hero side of CAP-S33 | CAP-S33 |
+| **Lodestar Lucius** | Magnet Garden, Mayhem Isle | Old ex-villain magnet master, now a reluctant teacher. Grand voice, says "Attract, repel" | Quillode split | CAP-S34 |
+| **Mags McCoy** | Hunter's camp, the Reject Pile | Monster hunter in a duster. Folksy. "Well, butter my boots" | Chain Lash tutor, Dread Tally, Calfdoom | CAP-S35, CAP-E15 |
+| **Rae Duskwood** | Academy library, Mayhem Isle | Quiet teen student who hears a whispering book. Short, careful sentences | Hoodlynx split | CAP-S36 |
+| **Corporal Clem Hartley** | Halftone Harbor, bench by the docks | Old soldier with a kind voice and a scarf he never takes off. Says "Steady on" | Pupsoldier split | CAP-S37 |
+| **Tamsin Marlowe** | Mayhem Isle, Academy gardens | Kid whose family comic stall was blanked by Redactors. Angry, sad, clever | Hexkit split, second Wild Card | CAP-S38 |
+| **Lt. Nova Quinn** | Starboard Observatory, the Sentinel | Watchtower astronomer. Speaks in countdowns | Glidefin split | CAP-S39 |
+| **Stan Quipley** | Comedy stage, Boardwalk of Bad Ideas | Comedian whose jokes always flop. Thinks flopping is the point. "Is this thing on?" | Fourth Wall tutor, Heckle Log | CAP-E12 |
+| **Dr. Ida Placid** | The Calm Lab, Sparkton | Gentle scientist who teaches calm breathing. Counts to four a lot | Calm Meter | CAP-E09 |
+| **Sergeant Hildy Steady** | Training yard behind the Valor Dome | Drill sergeant with a heart of gold. "Hup, hup, hero!" | Streak Board, Shellsoldier gift | CAP-E10 |
+| **Fletcher Finch** | Archery roof, Rooftop Run | Laid-back archer. Never misses, always shrugs. "Eh. Bullseye." | Bullseye Board | CAP-E11 |
+| **Professor Tiberius Teeny** | The Micro Lab, Sparkton | Very tall scientist who studies very small things. Whispers so he won't scare the ants | Shrink Down tutor, Size Dial | CAP-E13 |
+| **Dee-Dee Decibel** | The Echo Chamber club, Gutter Alley | Rock singer. Speaks in ALL CAPS when excited. Earplugs for sale | Sonic Cry tutor | CAP-E16 |
+| **Copycat Cora** | Academy hallway, Mayhem Isle | Student who copies other people's styles. Changes her accent mid-sentence | Siphunk tip | CAP-E17 |
+| **Coach Zuri Zane** | Rooftop Run, track on the billboard roofs | Speedy running coach. Talks fast. Says "Go-go-go!" | Stride Card, Comet Sneakers | CAP-E07 |
+| **The Kettleby Family** (Dr. Sigrid, Junie, Rocco, Uncle Otto) | Firehouse No. 9 picnic yard and Sparkton | A family of explorer-heroes. Sigrid explains everything; Junie is quiet and kind; Rocco is a show-off; Otto is grumpy and sweet | Hero family trainers, Flareamander gift | CAP-E14 |
+| **Proofreader Prim** | Anywhere she has "corrected" | Redactor proofreader with red pencils behind both ears. Corrects people mid-sentence. "*Ahem.* That's a typo." | Villain of the expansion arc | CAP-S41 to CAP-S45 |
+
+**Returning NPCs with new jobs:** Gus Panelli (riddle boards, CAP-S28), Baker Benedetta (Hero Day Fund coin, CAP-S29), Robbie Rook and the Nightjar (CAP-S32), Grunt Gary (now runs **Gary's Pizza** on the harbor road, CAP-S42 onward), Mr. Moneybags (Molegrand trainer, 19.10), Inspector Grey (CAP-E18), Curator Opal (CAP-S21), Pemberton (Fuss Counter, CAP-E06).
+
+---
