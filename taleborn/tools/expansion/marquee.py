@@ -287,7 +287,7 @@ FAMILIES = [
         line="Twinhog",
         nod="the snowbound mountain hotel with the twins in the hallway, the hedge maze and the haunted typewriter",
         stages=[
-            ("Twinhog", "Frost/Fright", "two identical baby hedgehogs holding paws in matching sepia dresses with lavender ribbons, standing in a patterned hallway"),
+            ("Twinhog", "Frost/Fright", "two identical baby hedgehogs holding paws in frosty knit scarves, snowflakes drifting around them"),
             ("Hedgemaze", "Frost/Fright", "hedgehog twins grown into one creature whose quills are a frosted hedge maze, footprints winding through the snow"),
             ("Typewrath", "Frost/Fright", "big frosty hedgehog clacking a typewriter on its back, endless pages of the same line spilling into the snow"),
             ("Overlodge", "Frost/Spirit", "towering ice hedgehog whose back is a whole snowbound mountain hotel, glowing windows and a ballroom of ghost dancers"),
