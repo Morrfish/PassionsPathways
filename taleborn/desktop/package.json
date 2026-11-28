@@ -1,0 +1,36 @@
+{
+  "name": "taleborn-desktop",
+  "productName": "Taleborn",
+  "version": "0.1.0",
+  "description": "Taleborn: The Six Realms (test build).",
+  "author": "Passions Pathways",
+  "main": "main.js",
+  "scripts": {
+    "start": "node copy-app.js && electron .",
+    "prebuild": "node copy-app.js",
+    "build": "electron-builder --win nsis portable --x64"
+  },
+  "build": {
+    "appId": "org.passionspathways.taleborn",
+    "files": ["main.js", "app/**"],
+    "directories": { "output": "dist" },
+    "win": { "target": ["nsis", "portable"], "signAndEditExecutable": false },
+    "portable": { "artifactName": "Taleborn-Portable.exe" },
+    "nsis": {
+      "artifactName": "Taleborn-Setup.exe",
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Taleborn",
+      "uninstallDisplayName": "Taleborn",
+      "runAfterFinish": true,
+      "deleteAppDataOnUninstall": false
+    }
+  },
+  "devDependencies": {
+    "electron": "^33.0.0",
+    "electron-builder": "^25.1.8"
+  }
+}
