@@ -2991,3 +2991,61 @@ The arc can be played after `PAN_SHARD`, at any point after Interlude II or III 
 
 **Result:** gets the Hall Archivist's Robe; Primordrake if Inscribed (it returns daily until caught). Sets `PAN_ARC_DONE`. Eight banners hang in the Hall from now on. Vell works at Pilgrim Pier (`PAN_VELL_REDEEMED`) and battles once a day as a reformed trainer (same team, "for practice").
 
+### 17.10 New trainers
+
+Teams are written T1 / T2 / T3 / T4 (Section 5 tiers). Every stage shown is legal for its level.
+
+| Place | Trainer | Team (T1 / T2 / T3 / T4) | Before | Defeated |
+|---|---|---|---|---|
+| Span of Laurels | Courier Pip (kid) | Lyrtle 10 / Wingtoe 22 / Caducell 33 / Heraldon 48 | "Special delivery! It's a battle! Sign here!" | "Return to sender. That's me. I'm the sender." |
+| Olive Terraces | Gardener Anthea | Dormkin 11 / Blossmouse 23 / Springreign 35 / Springreign 46, Evergrain 52 | "Spring is coming. So is my Dormkin." | "That was a very winter thing to do to me." |
+| Potters' Row kiln | Kiln-hand Doros | Forgewt 11, Hearthling 11 / Bellowmander 23, Laurelflame 23 / Olympyre 35, Laurelflame 35 / Olympyre 47, Volcanvil 48 | "Hot! Everything here is hot! Including this battle!" | "Cooled off. Completely. Brr." |
+| Laurel Ground | Athlete Kleon | Nemeling 12 / Laborlion 24 / Laborlion 35, Caducell 35 / Twelvemane 48, Caducell 47 | "I've stretched for an hour. My feelings are very loose." | "I trained for a year. I'll train for two." |
+| Oracle's Spring meadow | Augur Cassia | Lyraven 11, Cloudcolt 11 / Sunquill 23, Springwing 24 / Augurine 35, Springwing 35 / Blackaugur 48, Starsteed 48 | "The birds told me you'd come. The birds gossip." | "The birds did NOT tell me that part." |
+| Shield Ruins | Climber Thaleia | Gorgling 21 (T2 min) / Snakelock 23 / Aegisaur 35, Snakelock 34 / Wardgorga 50, Stonestare 50 | "Don't look it in the eye! Kidding. It's shy." | "It's hiding behind me now. Good job, I guess." |
+| Lethe Cistern (after PAN-M07) | Lampkeeper Ismene | Tripup 12 / Gatehound 24 / Gatehound 37, Petrisk 38 / Kerberax 47, Stonestare 50 | "I keep the Cistern lamps lit now. All of them. In order. Sorry, Oblivia." | "Good. Now help me with lamp 84. It flickers." |
+| Fjord Docks | Sea-skald Brynja | Ringeel 12, Fibfin 12 / Tidecoil 24, Shiftsalm 24 / Brinewyrm 38, Shiftsalm 36 / Abyssring 52, Giftrick 48 | "A saga of the sea! Short version: SPLASH!" | "A saga of losing! Even shorter!" |
+| Span of Runes | Rider Eirik | Eightrot 12, Gjallamb 12 / Runestrider 24, Watchram 24 / Runestrider 35, Prismhorn 35 / Yggstride 48, Dawnwarden 48 | "Eight legs beat two! ...That's just math." | "Two legs won. I need to check my math." |
+| Winter Barn | Cat-keeper Ylva | Ambkit 12 / Amberlynx 24 / Amberlynx 36 / Folkvara 48 | "Hmph. Battle. Fine. Don't call them cute." | "...They're cute. Even losing." |
+| Sunreed market | Temple-cat Keeper Nofret | Kittari 11 / Sistrapaw 23 / Gildpurr 35, Ragemane 36 / Gildpurr 47, Sunfury 49 | "*(chk-chk-chk)* That's the battle bell, too." | "The cats are bored now. That's high praise." |
+| Span of Reeds | Falconer apprentice Pentu | Wedjling 10, Inkibis 10 / Eyehawk 22, Scribis 22 / Eyehawk 33, Moonscribe 34 / Wedjafal 46, Moonscribe 46 | "Master Hori says I notice too little. I'll notice you!" | "I noticed that I lost." |
+| River of Stars (Surf) | Boatwoman Ankhet | Reedsnap 12 / Riverjaw 24, Surgallop 22 / Riverjaw 36, Hippotrid 36 / Floodlord 47, Quakemane 52 | "Mind the crocodile. He's on my side." | "The crocodile is sulking. He's allowed." |
+| Lotus Steps garden | Student Arjun | Tuskbloom 10, Pawanlet 10 / Pathtusk 22, Skyleaper 22 / Vighnaward 34, Skyleaper 34 / Vighnaward 46, Mountbearer 46 | "Acharya Devika says I should test what I learn. Test!" | "I learned something. Mostly about losing." |
+| Bell Spire | Kite-runner Priya | Vahakit 11 / Sunpinion 24 / Sunpinion 36 / Skymount 50 | "My eagle flies higher than my kite. Watch!" | "Both of them are stuck in the bell now. Thanks." |
+| Lotus Moon Pond | Boatman Jiang | Lotalotl 11, Gatecarp 11 / Wheelotl 22, Leapkoi 22 / Pyrolotus 38, Gatefin 35 / Pyrolotus 47, Rainwyrm 47 | "My boat is small. My battle is big." | "My boat is small. My dignity is smaller." |
+| Flower-Fruit Rocks | Pilgrim Wen | Pebblape 12, Pebbleshell 12 / Staffape 24, Pebbleshell 24 / Cloudsage 37, Pebbleshell 36 / Cloudsage 48, Pillartort 48 | "The long road has many battles. This is one." | "The long road has many losses. That was one. Onward." |
+| Thousand-Gate Hill | Gate-sweeper Sora | Ricekit 11 / Ricegard 23 / Ricegard 35 / Harvestvix 47 | "Please, no running on the path. Battling is allowed." | "Thank you. Please sweep up your victory on the way out." |
+| Ebb Cove | Net-mender Kaito | Breamlet 10, Breamlet 10 / Luckbream 22 / Luckbream 34, Gatefin 34 / Luckbream 46, Seathrone 50 | "Lucky day! For one of us." | "Unlucky day. Uncle Tsune says laugh. Ha. Ha." |
+| Glenmorrow ford | Ford-watcher Siobhan | Fatecaw 11, Imbolamb 11 / Fordcrow 23, Wellewe 23 / Fordcrow 36, Brightfleece 37 / Trimorrow 47, Brightfleece 47 | "The crows said I'd win. Crows are liars." | "See? Liars." |
+| Harper's lake | Swan-boy Conall | Hushcyg 10 / Songswan 22 / Mistswan 37 / Lirsong 47, Mistswan 47 | "Shh. My swan is singing. Battle quietly." | "That was the quietest loss ever. Thank you." |
+| Sacred Oak hollow | Cook Dermot (after PAN-S33) | Cauldcub 12 / Cauldrursa 24 / Goodbruin 36 / Goodbruin 48 | "Stir, stir, battle! Hold my spoon!" | "Soup's ready. Loser serves. That's me." |
+| Obsidian Quarry | Night-runner Yaotl | Obsicub 12, Vesperpup 12 / Smokejag 24, Vesperpup 24 / Smokejag 36, Starguide 36 / Obsidjag 48, Starguide 48 | "*(whispering)* Battle. Quietly. The stars are listening." | "*(whispering)* Well done. Now go to bed." |
+| Featherstep terraces | Rain-Keeper Atl | Gogglet 12 / Stormtoad 24 / Jadedeluge 38 / Jadedeluge 48, Stormtoad 47 | "Sunny mood! Battle mood! Both!" | "Drizzly mood. Thanks." |
+| Ballcourt | Twins Ollin and Yolotl (double) | Twindillo 11, Twindillo 11 / Courtroll 23, Courtroll 23 / Sunarmadil 38, Moonarmadil 38 / Sunarmadil 48, Moonarmadil 48 | **OLLIN:** "Sun!" **YOLOTL:** "Moon!" | **OLLIN:** "Eclipse." **YOLOTL:** "Ours." |
+| Sweetwater landing | Drummer Tayo | Mellotter 11, Machetail 11 / Brassotter 22, Trailhound 22 / Brassotter 34, Pathforger 34 / Goldstream 47, Pathforger 47 | "*(dum-da-DUM)* Welcome! *(dum)* Battle! *(DUM)*" | "*(dum... dum...)* That's a sad rhythm. For me." |
+| Blue Lagoon | Canoe-girl Bisi | Cowricalf 10 / Tidemana 22 / Tidemana 34 / Deepmatron 46 | "My manatee is gentle. I am not!" | "Okay. I'm gentle too. Sometimes." |
+| Hookstone Atoll | Paddler Makoa | Hookpip 11, Nenember 11 / Sunsnarer 23, Magmagoose 23 / Sunsnarer 35, Magmagoose 35 / Islandhook 47, Calderose 47 | "Paddle hard, battle harder!" | "Okay. Paddle soft now. I'm tired." |
+| Birchwood Hollow | Kid Vasya | Glowpheas 10, Cluckhut 10 / Plumeblaze 22, Mortarhen 22 / Plumeblaze 34, Mortarhen 34 / Zharplume 46, Witchroost 46 | "I'm not scared of you! ...Of the battle! Of anything!" | "I'm not scared of losing either. I'm just sad." |
+| Condor Terraces | Herder Wayra | Woolsprout 11 / Terrapaca 23 / Terrapaca 35 / Earthfleece 47 | "My alpacas are fluffy. And very serious." | "The fluff has lost. The fluff will recover." |
+| Lapis Ziggurat | Star-reader Ennu | Starcub 12 / Lapislion 24 / Lapislion 36 / Queenstar 47, Underlion 47 | "The star is up! Battle! Wait, what time is it?" | "Late. I'm late. And I lost. Busy day." |
+| Spider's Corner | Riddler Kofi | Webtale 11 / Riddlespin 23 / Riddlespin 37 / Skeinsage 47 | "Answer me this: who wins? ...Let's find out!" | "Answer me this: why do I ask riddles I don't know?" |
+| Pilgrim Pier (after PAN-M14) | Route-carver Vell | Censor Vell's team (PAN-M13) | "For practice. Neatly." | "...Untidy. Thank you." |
+
+### 17.11 New Pageturner contacts
+
+#### Skiff-Captain Junia (after PAN-S11)
+- **PAN-PT-JUN1:** "Ahoy! Junia here. The Skiff's got a new sail. It's... also a cloud. Same as the old one. Onward!"
+- **PAN-PT-JUN2 (after any 2 Pantheos Seals):** "The far isles are close enough now! Hookstone, Birchwood and the Terraces. Come sail! Backward is NOT an option today!"
+- **PAN-PT-JUN3 (after PAN-M14):** "Vell tied his first knot today. It's perfect. It's annoyingly perfect. Onward, I suppose!"
+
+#### Auntie Efua (after PAN-S32 starts)
+- **PAN-PT-EFU1 (evening):** "Child! It's story night. The cushions are warm. The spider is grumpy. Come!"
+- **PAN-PT-EFU2 (after `PAN_NINE_TALES`):** "I told your story tonight. The one where you listened to nine tales. People loved it. You're a story now. Ha!"
+
+#### Games-master Leonidas (after PAN-S12)
+- **PAN-PT-LEO1:** "STRETCH! That's all. That's the call. Stretch. Goodbye!"
+- **PAN-PT-LEO2 (when the Labor Cord reaches 11):** "ELEVEN KNOTS! One more! ONE MORE! I'm not nervous! You're nervous!"
+
+#### Arne, Ylva's brother (one call, after PAN-S15)
+- **PAN-PT-ARNE1:** "Hello? Ylva gave you this number? She never gives anyone this number. ...Tell her the cats can expect me in spring. And her. Tell her too."
+

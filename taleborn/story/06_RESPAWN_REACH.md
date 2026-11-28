@@ -3455,6 +3455,7 @@ Decorations (no effect): Duckling Sash, Golden Toolbox, Paid-in-Full Bell, Berry
 | `RES_STAVE_WINS`, `RES_NOHEAL`, `RES_FLEE_STREAK`, `RES_FAINTS`, `RES_NIGHTS`, `RES_PLAINS_STEPS`, `RES_TOWERS`, `RES_FIRSTMOVE`, `RES_NOHIT`, `RES_SOUNDWINS`, `RES_PADWINS`, `RES_TURBO_WINS`, `RES_WINS`, `RES_FINISHER` | Per-Echo counters (X3) |
 
 ---
+
 ### X13. Evolution checklist: the 50 new families
 
 Every Ascension of every new family, and where the game supplies it.

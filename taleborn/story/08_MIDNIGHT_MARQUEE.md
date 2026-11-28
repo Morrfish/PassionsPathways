@@ -3307,4 +3307,70 @@ Every name below is new. Each has a verbal habit, so they sound like someone. Qu
 > **DESMOND BLOCKLEY:** Show a Stubbit a reel, and it becomes that genre's form. Slasher: Stubslash. Creature: Stubscale.
 > **DESMOND BLOCKLEY:** Ghost: Stubwhisp. Witch: Stubhex. Vampire: Stubfang. Space: Stubstar. Comedy: Stubgiggle. Footage: Stubstatic.
 > **DESMOND BLOCKLEY:** One reel per Stubbit. Once it's chosen, it's chosen. Like me and this job.
-> **DESMOND BLOCKLEY:** Stubbits hide in every aisle here. And on the Lobby carpet, under dropped popcorn. Catch a few. Collect them all. I'm not saying that like a slogan. I'm saying it because they're cute.
+> **DESMOND BLOCKLEY:** Stubbits hide in every aisle here. And on the Lobby carpet, under dropped popcorn. Catch a few. Catch all eight kinds. I'm not judging. They're cute.
+
+---
+
+### MAR-E16: "The Dozen" (Peeperier)
+**Type:** Evolution
+**Where:** Hilltop Haunted House, the gate and every room   **Trigger:** Talk to Dr. Zebulon Peep at the gate   **Needs:** `MAR_S06`
+**Reward:** **Ghost Glasses** x1 (Dr. Peep sells more: 3,000 coins), Spirit-count on the Lorebook. Sets `MAR_E16`
+
+> *(At the mansion gate, a skinny man with four pairs of glasses stacked on his nose peers at {PLAYER}.)*
+> **DR. PEEP:** Hm. Hm-hm. You've got a ghost on your shoulder. No. That's lint.
+> **DR. PEEP:** Dr. Zebulon Peep. Spectacles for the supernatural. This house has twelve ghosts. Exactly twelve.
+> **DR. PEEP:** You can't see them without the right lenses. I can. I'm wearing four pairs. It gives me a headache.
+> **DR. PEEP:** And there's one more. A little peeping bird. It only shows up through glass. Peeperier.
+> **DR. PEEP:** Here's the deal. You find all twelve ghosts with these, and I'll give you a pair to keep.
+> *(He hands over a pair of round spectacles with one green lens and one violet lens.)*
+> **Ghost hunt:** with the Ghost Glasses on, 12 friendly ghosts appear in the mansion (a ghost butler, a ghost cook, ghost twins playing cards, a ghost cellist, a ghost dog, and others). Tap each one. Each one waves and fades. The 12th is in the Cold Room, next to Mr. Lark (after MAR-S27 he says "Oh! I'm number twelve? How exciting.").
+> *(Wild Peeperiers flutter out from behind mirrors while the glasses are on.)*
+> **BATTLE:** Wild Spectacler Lv 64 *(it guards the attic stairs)*
+> **DR. PEEP:** Twelve! Twelve exactly! Splendid! Keep the glasses. I have a drawer full.
+> **{PLAYER} got the GHOST GLASSES!**
+> **DR. PEEP:** Use the Ghost Glasses on a Peeperier, and it sees the whole house at once. It becomes a Spectacler.
+> **DR. PEEP:** A Spectacler is a collector. It grows into a Dozenghast once your Lorebook has twelve Spirit-types written in.
+> **DR. PEEP:** Any twelve different Spirit-type species. Fogcrabs. Snow foxes. Screen moths. Croaking children. That Afterbug fellow.
+> **DR. PEEP:** The Haunt Bell from those yellow-jacket kids helps. It rings when Spirit-types are near. Then level it up.
+> **DR. PEEP:** And ALSO: the 3D Glasses from the drive-in show Peeperiers too. Different lenses, same idea. Don't tell my customers.
+
+---
+
+### 14.7 The Dress-Up Page (wearable gear, a new system)
+
+**How it works:**
+- The player can now dress their character. Wearing a piece changes the player's look in the overworld and in battle intros.
+- There are **6 slots**: **Head, Top, Bottom, Shoes, Accessory, Back**. One piece per slot. All six can be worn at once, and their power-ups stack.
+- Change outfits any time outside battle, on the Lorebook's **Dress-Up Page** (unlocked in MAR-S09), or at Constance Hem's mirror in the Green Room (she comments on each outfit).
+- A power-up marked **(Marquee)** only works on Marquee islands. All others work everywhere.
+- **Field abilities** (marked ✦) are used with the field-move button when you're wearing the piece, like a travel move. They never block the main story: every place they reach is optional.
+- Gear never changes stats in battle directly. It changes catching, finding, moving and growing.
+- Echoes don't wear gear. ("Echoes are born in costume." — Constance Hem)
+- Plain cosmetic pieces (like the Marquee Tee) have no power-up and don't count toward the 15.
+
+**Design rule for all gear:** every look is original. Nothing copies a famous movie villain's mask, gloves, sweater or costume.
+
+| # | Gear | Slot | Look | Power-up | Where and how you get it |
+|---|---|---|---|---|---|
+| 1 | **Double-Feature 3D Glasses** | Head | Heavy chrome frames, one red lens and one blue lens, a little "STARLITE" stamp on the arm | **See hidden things in the dark:** invisible Echoes (the Glassprig line, Peeperier line, Clarence Vane) and hidden items show up inside your Lantern light and in dark places. Shows the Saucermanta in its cloud | Dusty Orbit and Buck Starling's box, Starlite Drive-In (MAR-S21) |
+| 2 | **Usher's Pillbox Cap** | Head | A round red usher's cap with gold piping and a tiny brass flashlight clipped to the brim | **Lantern Oil drains 25% slower** (Marquee). Ushers and ticket-takers wave you through: Tram rides are free | Usher Mortimer, the Lobby (MAR-X01) |
+| 3 | **Silent-Star Bowler** | Head | A dusty black bowler hat with a sepia ribbon and a white film-strip band | **Title-card hints** (Marquee): a sepia title card pops up near any secret within 10 steps (hidden items, Mudwarden's word letters, broken props). **+10% EXP for Shadow-type Echoes** | Ada Flicker, Silent Backlot (MAR-S11) |
+| 4 | **Letterman Jacket** | Top | A maroon wool varsity jacket with cream sleeves and a big stitched "D" for Dreamlane, plus a patch of a running sneaker | **Run 20% faster** everywhere. **+10% EXP for Brawl-type Echoes** | Prom King Brock, Dreamlane High (MAR-S26) |
+| 5 | **Lighthouse Rain Slicker** | Top | A bright yellow fisherman's slicker with a hood and toggles, a tiny lighthouse embroidered on the pocket | **Fog doesn't hide paths:** fog and rain don't shorten your view, and you can see through Graylight Point's fog. **+10% EXP for Tide-type Echoes** | Keeper Abner Wick, Graylight Point (MAR-S18) |
+| 6 | **Stunt Double Cargo Pants** | Bottom | Padded khaki cargo pants with yellow knee pads and a stripe of reflective tape | ✦ **Stunt Fall:** drop off any ledge marked with a yellow X (shortcuts on every new set). In the Projection Tower's Splicing Room, a fall no longer sends you back | Stunt Double Rocco Fallon, Silent Backlot (MAR-S36) |
+| 7 | **Dreamwalker Pajama Pants** | Bottom | Soft navy pajama trousers printed with little crescent moons and floating doors | ✦ **Nap:** sit on any bench in the Marquee and sleep until the next dusk, midnight, 3 AM or dawn (you pick). Great for timed Ascensions. **+10% EXP for Mind-type Echoes** | Mrs. Pillowby, Dreamlane Suburbs (MAR-S34) |
+| 8 | **Carhop Roller Skates** | Shoes | Cherry-red roller skates with white laces and glittery wheels | **+40% speed on flat floors and roads** (indoors, the drive-in lot, the Lobby, the mall). Chasing Echoes lose track of you faster | Carhop Dolly Swift, Starlite Drive-In (MAR-S22) |
+| 9 | **Snowdrift Lodge Boots** | Shoes | Tall fur-trimmed brown boots with red laces and spiky grip soles | **No slowdown in snow** and no slipping on ice. **+10% EXP for Frost-type Echoes** | Concierge Hearthstone, Snowdrift Grand Hotel (MAR-S23) |
+| 10 | **Tiptoe Slippers** | Shoes | Grey felt slippers with soft round toes, stitched with a little "shh" | **Silent steps:** Echoes that hunt by sound (Burrowl, Hushear lines, and any chaser) can't hear you walk; Hushear and Burrowl appear 25% more often when you walk | Agnes Stillwater, the quiet farm (MAR-E09) |
+| 11 | **Scream Queen Sash** | Accessory | A satin sash in midnight blue, embroidered with tiny silver film reels and the words SCREAM-OFF CHAMPION | **+10% Ink success on Fright-type Echoes** (Marquee): the Rune Ring's zone is 10% bigger | The Scream-Off, the Lobby stage (MAR-S35) |
+| 12 | **Counselor's Friendship Lanyard** | Accessory | A braided lanyard in camp colors, green, orange and white, with a whistle-shaped wooden bead | **Bond grows 25% faster** for every Echo in your party (walking, battles, treats). Helps every max-Bond Ascension | Burl Mossgrove, Camp Lost Pines (MAR-S29) |
+| 13 | **Prop Master's Tool Belt** | Accessory | A worn leather belt with a hammer loop, a roll of gaffer tape and a pocket of rubber bats | **Prop crates give a bonus item** (30% chance). ✦ **Fix It:** repair broken props marked with a sparkle (opens 6 shortcuts, see MAR-S37) | Prop Master Gert Plinth, Vault Video (MAR-S37) |
+| 14 | **Final Survivor Flashlight Pack** | Back | A battered orange backpack with a big round flashlight strapped to each shoulder strap and a first-aid patch | **No more jump scares:** your lead never gets Fear from a battle starting with your Lantern out. ✦ **Flash:** stun a chasing Echo for 5 seconds (cooldown 10 seconds) | The end of the Lost Trailers arc, Lobby (MAR-X05) |
+| 15 | **Duskmoth Opera Cape** | Back | A long cape shaped like folded moth wings, dusk-purple outside, lined with a starry gold movie-palace ceiling pattern. A moth-shaped clasp, no collar | **Fright-type Echoes appear 25% more often** in the wild. ✦ **Swoop:** glide across short broken gaps between bridges and stage rafters | Organist Marguerite Pell, Silent Backlot (MAR-S16) |
+
+**Constance Hem's outfit comments** (at the Green Room mirror; she picks one line based on what you wear):
+> **CONSTANCE HEM (3D Glasses + Cape):** "Mmf. Opera on top, drive-in on your face. Bold. I approve."
+> **CONSTANCE HEM (Letterman Jacket + Pajama Pants):** "Going to school or going to bed? ...Both? Both."
+> **CONSTANCE HEM (Slicker + Lodge Boots):** "Dressed for every weather the sky can throw. Sensible. Very sensible. Mmf."
+> **CONSTANCE HEM (all six slots filled):** "A full costume. Head to toe. You look like the poster now, dear."
+> **CONSTANCE HEM (Marquee Tee only):** "Comfort. Underrated. I said that. I stand by it."

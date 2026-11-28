@@ -3420,3 +3420,112 @@ The arc uses the `ALIGN` meter but works for any alignment. Every part has a her
 | Mentorquill → Magnetutor, Ledgermink → Shroudmink, Soarwing → Skystride, Doomhorn → Endbringer, Hexlynx → Demonlynx, Frostasset → Coldwolf, Unravix → Ruinvixen | "Level up" (the roster gives no level; see 19.16) | The NPC from that family's split quest | e.g. **ROBBIE:** "Once it's gone solo, it just keeps growing. One more level and it's a legend." |
 
 ---
+
+### 19.9 Wearable gear (new system)
+
+> **MADAME HEMLINE:** Darling, a Pathfinder is a story too. And every story deserves a costume.
+
+**How it works**
+- The Lorebook gets a **Wardrobe** page in CAP-S13. The player has six slots: **Head, Top, Bottom, Shoes, Accessory, Back**. A **full suit** fills Top and Bottom at once.
+- Gear changes the player's look on the map and in the battle intro. It never changes an Echo's stats directly.
+- Each piece has **one small power-up**. Power-ups from different slots stack. Two "+EXP" bonuses add together.
+- Unless a row says **Everywhere**, a power-up only works in Capeworth. (Other Realms can add their own gear later. See 19.15.)
+- "Appears more" means that kind of wild Echo shows up about half again as often.
+- Gear field abilities only open **optional** places (bonus caches, shortcuts). No quest needs gear. Every Capeworth route still only needs Climb, Light, Glide and Surf.
+- Gear can be changed any time outside battle. Madame Hemline **dyes** any piece in one of six colors for 200 coins (looks only).
+- **Originality:** every piece is the player's own design. None copies a famous hero's costume or chest emblem. Hemline's rule: "No borrowed symbols, darling. Make your own."
+
+**The 15 pieces**
+
+1. **Domino Mask** (Head). A simple black eye mask with a teal stitch line. *+10% Ink success in Capeworth: the Rune Ring's zone is 10% bigger.* From Madame Hemline, CAP-S13.
+2. **Newsie Cap** (Head). A flat cap with a pencil tucked in the band. *Rare and special Echoes in Capeworth show a little "!" bubble when they are on screen.* From Dash, CAP-S14 (hero choice), or Lil' Pete in Gutter Alley for 1,500 coins.
+3. **Lab Goggles** (Head). Chunky safety goggles with orange straps. *Volt and Metal Echoes gain +10% EXP. Everywhere.* From Dr. Hana Halflife, CAP-S30.
+4. **Ember-Stripe Helmet** (Head). A round riding helmet with a single flame-orange stripe. *Hoverbike steps count double for riding tallies, and the Hoverbike is faster.* From Grandma Revva, CAP-S26.
+5. **Gumshoe Trench Coat** (Top). A long, rain-darkened tan coat with the collar up. *At night or in rain, Shadow-type Echoes appear more, and hidden-item sparkles show in Gutter Alley.* From Inspector Grey, CAP-E18.
+6. **Masquerade Coat** (Top). A swishy plum coat with silver buttons and a velvet collar. *Mischief Board pranks give `ALIGN` -7 instead of -5, and Villain (Reform) Echoes appear more.* From the Mischief Board after **15 pranks** (Gary's anonymous note: "Fifteen! Here's a coat. I found it. It's not stolen. It's 'found.' — G.").
+7. **Patchwork Cargo Pants** (Bottom). Baggy pants with pockets on the pockets, every patch a different color. *They beep near hidden items: Scrap Bolts, riddle boards, Trident Shard chips.* From Robbie Rook, CAP-S32.
+8. **Comet Sneakers** (Shoes). White running shoes with an orange streak. *Run 25% faster in Capeworth. Dashkit-line Echoes gain +10% EXP.* From Coach Zuri Zane at 10,000 steps, CAP-E07.
+9. **Harbor Diving Boots** (Shoes). Heavy brass-toed boots with blue laces. *Field ability: **Dive** at bubbling spots in the harbor and Undertow Grotto for bonus caches. Tide-type Echoes appear more while surfing.* From Marisol Reef, CAP-S24.
+10. **Reformer's Gloves** (Accessory). Soft grey gloves with one gold thread at each cuff. *Cape and Radiant hits fill a Villain Echo's Redemption bar an extra 10%.* From Queen Mayhem, CAP-S34.
+11. **Hotline Wristband** (Accessory). A red rubber band with a tiny phone charm. *Hero Hotline calls give `ALIGN` +7 instead of +5, and Hal mentions which Rescue Echo is nearby.* From Hal after **15 Hotline calls** ("Fifteen! You're basically my coworker now. Here. Company merch.").
+12. **Snowline Scarf** (Accessory). A long knitted scarf, white with pale blue zigzags. *Frost-type Echoes appear more and gain +10% EXP. No sliding on ice panels unless you want to.* From Dr. Nimbus, CAP-E08.
+13. **Skyline Cape** (Back). A short, light cape of grey "rooftop silk." *Field ability: **Long Glide**, glides go twice as far, reaching the Skyline Ledges on Rooftop Run (bonus caches). Gale-type Echoes appear more on Rooftop Run.* From Stargazer Sol, CAP-S31.
+14. **Two-Sided Cape** (Back). Gold on one side, green-black on the other. Flip it in the Wardrobe. *Gold side: every Hero choice gives +2 extra `ALIGN`, and Cape-type Echoes appear more. Green side: every Villain choice gives -2 extra, and Shadow-type Echoes appear more.* From Gus Panelli, CAP-S28.
+15. **Sentinel Flight Suit** (full suit: Top + Bottom). A silver-and-navy jumpsuit with a mission patch the player designs (a simple shape and color picker). *Cape and Radiant Echoes gain +10% EXP. Everywhere. On the Sentinel, gravity panels flip instantly.* From Commissioner Steele, CAP-S45.
+
+**Gear table**
+
+| # | Gear | Slot | Power-up | Where / how to get it |
+|---|---|---|---|---|
+| 1 | Domino Mask | Head | +10% Ink success in Capeworth | Madame Hemline, CAP-S13 |
+| 2 | Newsie Cap | Head | "!" over rare and special Echoes in Capeworth | Dash, CAP-S14 (hero choice); Lil' Pete, Gutter Alley, 1,500 coins |
+| 3 | Lab Goggles | Head | Volt and Metal +10% EXP (Everywhere) | Dr. Hana Halflife, CAP-S30 |
+| 4 | Ember-Stripe Helmet | Head | Riding steps count double; faster Hoverbike | Grandma Revva, CAP-S26 |
+| 5 | Gumshoe Trench Coat | Top | More Shadow types at night or in rain; hidden sparkles in Gutter Alley | Inspector Grey, CAP-E18 |
+| 6 | Masquerade Coat | Top | Mischief pranks -7 `ALIGN`; more Villain (Reform) Echoes | Mischief Board, 15 pranks (CAP-S10 milestone) |
+| 7 | Patchwork Cargo Pants | Bottom | Beeps near hidden items | Robbie Rook, CAP-S32 |
+| 8 | Comet Sneakers | Shoes | Run 25% faster; Dashkit line +10% EXP | Coach Zuri Zane, CAP-E07 (10,000 steps) |
+| 9 | Harbor Diving Boots | Shoes | Dive at bubble spots; more Tide types while surfing | Marisol Reef, CAP-S24 |
+| 10 | Reformer's Gloves | Accessory | Redemption bars fill an extra 10% per Cape/Radiant hit | Queen Mayhem, CAP-S34 |
+| 11 | Hotline Wristband | Accessory | Hotline calls +7 `ALIGN`; Hal points out Rescue Echoes | Hal, 15 Hotline calls (CAP-S09 milestone) |
+| 12 | Snowline Scarf | Accessory | More Frost types; Frost +10% EXP; no ice sliding | Dr. Nimbus, CAP-E08 |
+| 13 | Skyline Cape | Back | Long Glide to Skyline Ledges; more Gale types on Rooftop Run | Stargazer Sol, CAP-S31 |
+| 14 | Two-Sided Cape | Back | Gold: Hero choices +2 extra, more Cape types. Green: Villain choices -2 extra, more Shadow types | Gus Panelli, CAP-S28 |
+| 15 | Sentinel Flight Suit | Top + Bottom (full suit) | Cape and Radiant +10% EXP (Everywhere); instant gravity flips on the Sentinel | Commissioner Steele, CAP-S45 |
+
+---
+
+### 19.10 New route trainers
+
+Teams follow Section 2 (**A / B / C** by `SEALS`).
+
+**Speech Bubble Bridge**
+> **ROOKIE HERO KAI KESTREL:** I'm a hero! Officially! I made the badge myself! It's cardboard! It's beautiful!
+> **BATTLE:** Rookie Hero Kai Kestrel (Foalwarden, Kidbolt; A Lv 10 / B Lv 26 Bracemare, Kidbolt / C Lv 40 Lassonne, Wordgoat)
+> **KAI (if you win):** My badge got bent! ...A bent badge means I've been in a real fight! Yes!
+
+**Splash Page Plaza (near Steele Tower)**
+> **MR. MONEYBAGS:** I say! A battle? With MY Echoes? They're the most expensive Echoes in the city!
+> **BATTLE:** Mr. Moneybags (Molegrand, Possumlaw; A Lv 12 / B Lv 28 Tycoonmole, Verdictpos / C Lv 42 Powermole, Coinflux, Megacorp)
+> **MR. MONEYBAGS (if you win):** Everything has a price! And apparently, that was mine! Ugh!
+
+**Rooftop Run**
+> **SIDEKICK TWINS POPPY AND PIP LARKIN:** We're sidekicks! / We're each other's sidekick! / Nobody's in charge! / I'm in charge!
+> **BATTLE (double):** Poppy and Pip Larkin (Wrenlet + Quiverling; A Lv 14 / B Lv 29 Sidewren + Trickfisher / C Lv 42 Partnerwren + Bullseyer)
+> **POPPY (if you win):** We lost! / Together! / That's the best way to lose! / I still think I'm in charge.
+
+**Gutter Alley (night)**
+> **NIGHT WATCH VOLUNTEER HECTOR HALE:** Halt! Night watch! I watch the night! The night watches back! It's mutual!
+> **BATTLE:** Hector Hale (Molesense, Songale, Clawgrit; A Lv 13 / B Lv 28 Radarmole, Shriekgale, Ferrobadger / C Lv 42 Alleyward, Sonicrest, Ragebadger)
+> **HECTOR (if you win):** You're good. The night approves. I asked it.
+
+**Sparkton**
+> **TEEN HERO SPARKY DESMOND:** I got my powers in a science fair accident! It was MY science fair! I won second place!
+> **BATTLE:** Sparky Desmond (Crackleglide, Visorsier, Ferretch; A Lv 15 / B Lv 30 Zapglider, Beamsier, Elastoret / C Lv 44 Shocksurge, Opticommand, Pliamind)
+> **SPARKY (if you win):** Second place again! At least I'm consistent!
+
+**Halftone Harbor (rematch, after CAP-S16)**
+> **BARON BROLLY:** You again! I've bought new umbrellas! With MONEY! ...Some money.
+> **BATTLE:** Baron Brolly (tier +2 from his CAP-S16 team)
+> **BROLLY (if you win):** Rained out. Again.
+
+**Bramblemire Bayou**
+> **SWAMP RANGER BAYOU BO:** Shh. Easy now. The bayou's sleeping. Let's battle quiet-like.
+> **BATTLE:** Bayou Bo (Mossgator, Clearfrog, Vinegecko; A Lv 17 / B Lv 32 Bogroot, Glassprite, Thornlizard / C Lv 46 Mireguard, Aegifrog, Florakine)
+> **BO (if you win):** Well, now. The frogs are clapping. That's a first.
+
+> **STUFFING SID:** Boo! Did I scare you? I'm practicing. It's harder without a mouth. My hood has no mouth.
+> **BATTLE:** Stuffing Sid (Burlacrow, Cardcraw, Cinderdingo; A Lv 17 / B Lv 32 Dreadcrow, Chargecraw, Chaindingo / C Lv 46 Panicrow, Kineticraw, Penancer)
+> **SID (if you win):** Scared off! By a kid! ...That's fair. Kids are scary.
+
+**The Reject Pile**
+> **APPRENTICE HUNTER TILLY THORNE:** Mags says I'm her best apprentice! I'm her only apprentice! Still counts!
+> **BATTLE:** Tilly Thorne (Calfdoom, Glidegrim, Lunamoth; A Lv 19 / B Lv 34 Stonehoof, Chainglider, Crescentmoth / C Lv 48 Hornhunter, Hellglide, Moonsentry)
+> **TILLY (if you win):** Butter my... no, that's Mags's line. Uh. Toast my socks!
+
+**Freezer Docks (rematch, if the hero choice was made in CAP-S25)**
+> **DR. GELIDA RIME:** I'm letting it thaw a little. One degree a day. ...Battle? For old times' sake?
+> **BATTLE:** Dr. Gelida Rime (tier +2 from her CAP-S25 team)
+> **RIME (if you win):** Things change. I'm... learning to like that. One degree at a time.
+
+---
