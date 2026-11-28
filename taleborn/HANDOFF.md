@@ -16,7 +16,7 @@ Read this first when continuing the project in a new Claude chat. Branch: `claud
 - Toonvale opens fully black and white until Technicolor Crossing. One Toonvale family (Crooneal) nods to the 1930s jazz-age flapper singer.
 - The move is called "Ember Rise". The gear menu is "the Wardrobe".
 - ChatGPT will also make ALL non-creature art (UI, player layers, NPCs, tiles, buildings, backgrounds, items, gear, effects) after the creatures, from `WORLD_ART_PROMPTS.md`.
-- No buildings or scenery baked into creature sprites; check hands and grips (ChatGPT's art rules).
+- Creature sprites: no buildings, terrain or scenery around them (they hid the feet). Spirit partners, companions, auras and floating weapons that are part of a design ARE allowed (owner clarified 2026-11-28). Check hands and grips. SAK-14 Gogomingo/Standingo redo requested with their spirit fighter.
 
 ## Open to-do list (in order)
 1. DONE 2026-11-28: `WORLD_ART_PROMPTS.md` / `world_art.csv` (from `tools/build_world_art.py`, 2,382 prompts, 3,576 images) uploaded to Drive "4 Project Files" in parts (`world_art_parts/`, Drive limit ~3 MB). Still to build: process_sprites support for green-guide player layers, 4-row NPC sheets, 4x3 icon sheets, black-background effects.
