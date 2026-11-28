@@ -79,36 +79,36 @@ dex,region,line,kind,stage,name,types,evolves_next,look,front_sprite,back_sprite
 75-A,Capeworth,Aegisor,sovereign,Awakened,Aegisor (Crisis Form),Cape/Radiant,-,cape becomes a field of stars and the shield splits into orbiting plates (awakened form of: golden armored lion-knight statue come to life with a shield emblem chest and cape of light),,,,n/a (battle-only form)
 76,Capeworth,Malefax,sovereign,Sovereign,Malefax,Cape/Shadow,Awaken via Pact (see design doc),iron-masked armored overlord in a green hooded cloak with sorcery glowing in its gauntlets,,,,
 76-A,Capeworth,Malefax,sovereign,Awakened,Malefax (Doomsday Form),Cape/Shadow,-,"mask cracked, a throne of dark energy rising behind it (awakened form of: iron-masked armored overlord in a green hooded cloak with sorcery glowing in its gauntlets)",,,,n/a (battle-only form)
-77,Toonvale,Squeakit,starter,1 Seedling,Squeakit,Toon,Level 15,"tiny sepia-toned gerbil drawn like an old flip-book sketch, long tufted tail, round cream ears, film-strip scarf, NO gloves, NO shorts, NO black round ears",,,,
-78,Toonvale,Squeakit,starter,2 Rookie,Toonmouse,Toon,Level 30,"bright technicolor gerbil in a striped sailor shirt and beret holding a paintbrush, bouncy squash-and-stretch pose, bare paws, NO shorts, NO shoes, NO gloves",,,,
-79,Toonvale,Squeakit,starter,3 Veteran,Saturdaze,Toon/Gale,Use a Remaster Reel,"1990s Saturday-morning cartoon gerbil on a skateboard with a neon windbreaker and headphones, thick outlines, attitude",,,,
-80,Toonvale,Squeakit,starter,4 Elite,Pixmouse,Toon/Radiant,Max Bond + Level 55,"modern 3D-animated-movie gerbil with soft sandy fur, huge shiny eyes, soft lighting and a tufted tail",,,,
-81,Toonvale,Squeakit,starter,5 Ascended,Animagnus,Toon/Radiant,-,"gerbil whose body shifts between every animation style, film-reel cape, director's megaphone",,,,
+77,Toonvale,Squeakit,starter,1 Seedling,Squeakit,Toon,Level 15,"1930s black-and-white rubber-hose cartoon mouse with pie-cut eyes, a bow tie and patched overalls, film grain (an original mouse: NOT round black disc ears, NO white gloves, NO button shorts)",,,,
+78,Toonvale,Squeakit,starter,2 Rookie,Toonmouse,Toon,Level 30,"1940s technicolor cartoon mouse with a striped sailor shirt, a newsboy cap and big sneakers, bouncy squash-and-stretch pose (NOT red shorts, NOT yellow shoes, NO white gloves)",,,,
+79,Toonvale,Squeakit,starter,3 Veteran,Saturdaze,Toon/Gale,Use a Remaster Reel,"1990s Saturday-morning cartoon mouse in sneakers and a backwards cap, thick outlines, attitude",,,,
+80,Toonvale,Squeakit,starter,4 Elite,Pixmouse,Toon/Radiant,Max Bond + Level 55,"modern 3D-animated-movie mouse with soft fur, huge shiny eyes and soft lighting",,,,
+81,Toonvale,Squeakit,starter,5 Ascended,Animagnus,Toon/Radiant,-,"mouse whose body shifts between every animation style, film-reel cape, director's megaphone",,,,
 82,Toonvale,Pupyote,standard,1 Seedling,Pupyote,Toon,Level 18,scrawny coyote pup with a bandaged nose holding a fork and napkin,x,x,x,x
 83,Toonvale,Pupyote,standard,2 Rookie,Schemeote,Toon/Metal,Lose 10 battles with it in the party (it never gives up),"coyote with blueprints and a lit dynamite stick, sly grin",x,x,x,x
 84,Toonvale,Pupyote,standard,3 Veteran,Rocketyote,Toon/Metal,Use a Mail-Order Crate,coyote strapped to a backfiring rocket wearing roller skates and goggles,x,x,x,x
 85,Toonvale,Pupyote,standard,4 Elite,Contraptor,Toon/Metal,Level 52,coyote piloting a clanky catapult-mech built from crates stamped WACKO,x,x,x,x
 86,Toonvale,Pupyote,standard,5 Ascended,Supergeniote,Toon/Mind,-,"coyote in a lab coat with a giant brain-dome helmet, gadgets orbiting, anvil hovering overhead",x,x,x,x
-87,Toonvale,Spongelet,standard,1 Seedling,Spongelet,Tide,Level 16,"tiny ROUND lumpy coral-pink natural sea sponge with big green eyes and a small smile (NO buck teeth, NOT yellow, NOT square), bubbles around it",,,,
-88,Toonvale,Spongelet,standard,2 Rookie,Soakster,Tide/Toon,Knows the move Bubble Blow,"round coral-pink sponge in a little chef apron and sea-green bandana holding a ladle (NO shirt and tie, NO spatula)",,,,
-89,Toonvale,Spongelet,standard,3 Veteran,Bubblebod,Tide/Toon,Level up at Pineapple Reef,coral-pink sponge in a striped swim cap and goggles blowing giant shaped bubbles,,,,
-90,Toonvale,Spongelet,standard,4 Elite,Absorbo,Tide/Toon,Level 50,huge waterlogged coral-pink sponge giant with barnacle-and-kelp armor and a conch-shell helmet,,,,
-91,Toonvale,Spongelet,standard,5 Ascended,Oceanspong,Tide/Radiant,-,"majestic coral-pink sponge king with a pearl trident and seashell crown, waves around it",,,,
-92,Toonvale,Snackpup,standard,1 Seedling,Snackpup,Toon,Feed it 10 Mystery Snacks,"gangly blue-grey whippet puppy with a white chest and a long striped knit scarf, nervous face (NOT brown, NO spots, NO diamond tag)",,,,
-93,Toonvale,Snackpup,standard,2 Rookie,Mysterhound,Toon/Mind,Level 28 at night,"lanky blue-grey whippet holding a magnifying glass, knees knocking, striped scarf",,,,
-94,Toonvale,Snackpup,standard,3 Veteran,Sleuthane,Toon/Spirit,Level up in Hollowmere (it unmasks a monster),"blue-grey whippet detective in a deerstalker hat holding an old oil lantern, a wisp of fog curling nearby",,,,
-95,Toonvale,Snackpup,standard,4 Elite,Unmaskane,Toon/Spirit,Level 52,brave whippet pulling a hood off a cardboard cut-out phantom on a stick,,,,
-96,Toonvale,Snackpup,standard,5 Ascended,Mythdane,Spirit/Toon,-,"legendary ghost-hunting whippet with a spectral glow, a long trench coat and a round lantern-shield",,,,
+87,Toonvale,Spongelet,standard,1 Seedling,Spongelet,Tide,Level 16,"tiny round lumpy sea sponge (rounded, NOT square) with big green eyes and a gap-toothed grin, bubbles around it",,,,
+88,Toonvale,Spongelet,standard,2 Rookie,Soakster,Tide/Toon,Knows the move Bubble Blow,round sea sponge in a fry-cook paper hat and a striped apron holding a spatula (NO white shirt and red tie),,,,
+89,Toonvale,Spongelet,standard,3 Veteran,Bubblebod,Tide/Toon,Level up at Pineapple Reef,sponge in karate headgear blowing giant shaped bubbles,,,,
+90,Toonvale,Spongelet,standard,4 Elite,Absorbo,Tide/Toon,Level 50,huge waterlogged sponge giant with coral armor and a pineapple-shaped helmet,,,,
+91,Toonvale,Spongelet,standard,5 Ascended,Oceanspong,Tide/Radiant,-,"majestic sponge king with a trident-spatula and jellyfish crown, waves around it",,,,
+92,Toonvale,Snackpup,standard,1 Seedling,Snackpup,Toon,Feed it 10 Mystery Snacks,"gangly grey-and-white harlequin Great Dane puppy with a bone-shaped tag on a green collar, nervous face (NOT brown with black spots, NO diamond tag)",,,,
+93,Toonvale,Snackpup,standard,2 Rookie,Mysterhound,Toon/Mind,Level 28 at night,"lanky harlequin Great Dane holding a magnifying glass, knees knocking",,,,
+94,Toonvale,Snackpup,standard,3 Veteran,Sleuthane,Toon/Spirit,Level up in Hollowmere (it unmasks a monster),"harlequin Great Dane detective in a deerstalker hat with a flashlight, a bedsheet ghost nearby",,,,
+95,Toonvale,Snackpup,standard,4 Elite,Unmaskane,Toon/Spirit,Level 52,brave harlequin Great Dane ripping a rubber mask off a fake ghost,,,,
+96,Toonvale,Snackpup,standard,5 Ascended,Mythdane,Spirit/Toon,-,legendary ghost-hunting harlequin Great Dane with a spectral glow and a giant-sandwich shield,,,,
 97,Toonvale,Spinnip,standard,1 Seedling,Spinnip,Gale,Level 18,"stocky brown devil-imp with tiny horns, a huge mouth and drool",x,x,x,x
 98,Toonvale,Spinnip,standard,2 Rookie,Twisterdevil,Gale/Brawl,Level up in windy weather,"devil spinning into a mini tornado, legs blurred",x,x,x,x
 99,Toonvale,Spinnip,standard,3 Veteran,Whirlspin,Gale/Brawl,Use spinning moves 50 times,big-jawed devil inside a dust cyclone with debris flying,x,x,x,x
 100,Toonvale,Spinnip,standard,4 Elite,Cyclonemaw,Gale/Brawl,Level 50,tornado-shaped beast with a giant toothy mouth in its center,x,x,x,x
 101,Toonvale,Spinnip,standard,5 Ascended,Vortexx,Gale/Toon,-,"grinning storm titan made of spinning cartoon wind lines, sucking up the landscape",x,x,x,x
-102,Toonvale,Duckat,standard,1 Seedling,Duckat,Metal,Level 15,"colorful teal-and-orange wood-duck duckling with a monocle and a tiny coin satchel holding one gold coin (NOT white, NO spectacles, NO top hat)",,,,
-103,Toonvale,Duckat,standard,2 Rookie,Penniquack,Metal/Gale,"Level up while you have 50,000 coins","teal-and-orange wood duck in a green waistcoat with a pocket watch and an abacus, coins jingling (NO blue frock coat, NO spats, NO cane)",,,,
-104,Toonvale,Duckat,standard,3 Veteran,Tycoonard,Metal/Gale,Use a Lucky Dime,teal-and-orange wood duck riding a mine cart overflowing with gold coins,,,,
-105,Toonvale,Duckat,standard,4 Elite,Vaultduck,Metal/Stone,Level 50,"armored teal-and-orange wood duck with a bank-vault door for a chest, stacks of gold",,,,
-106,Toonvale,Duckat,standard,5 Ascended,Fortunquack,Metal/Radiant,-,"golden wood-duck emperor on a treasure-chest throne, coins raining down",,,,
+102,Toonvale,Duckat,standard,1 Seedling,Duckat,Metal,Level 15,"duckling with a monocle and a tiny bowler hat holding one gold coin (NO round spectacles, NO top hat)",,,,
+103,Toonvale,Duckat,standard,2 Rookie,Penniquack,Metal/Gale,"Level up while you have 50,000 coins","duck in a green-and-gold checked waistcoat with a pocket watch and a coin purse, coins jingling (NO blue frock coat, NO spats, NO cane)",,,,
+104,Toonvale,Duckat,standard,3 Veteran,Tycoonard,Metal/Gale,Use a Lucky Dime,rich duck surfing a wave of gold coins on a silver tray,,,,
+105,Toonvale,Duckat,standard,4 Elite,Vaultduck,Metal/Stone,Level 50,"armored duck with a bank-vault door for a chest, stacks of gold",,,,
+106,Toonvale,Duckat,standard,5 Ascended,Fortunquack,Metal/Radiant,-,"golden duck emperor on a treasure-chest throne, coins raining down",,,,
 107,Toonvale,Doodlet,paragon,1 Seedling,Doodlet,Toon,Level 30,rough pencil scribble of a baby dragon on paper with eraser smudges and stick wings,,,,
 108,Toonvale,Doodlet,paragon,2 Rookie,Sketchwyrm,Toon/Mind,Level 45,cleaner pencil-line dragon with construction lines and guide circles still visible,,,,
 109,Toonvale,Doodlet,paragon,3 Veteran,Inkdrake,Toon/Shadow,Use a Golden Pencil,fully inked black-line dragon with ink splatter drips and bold outlines,,,,

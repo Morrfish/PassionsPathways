@@ -64,7 +64,7 @@ This guide lists every Echo in `ROSTER.md` whose "Evolves by" is anything other 
 | Schemeote → Rocketyote | Lose 10 battles with it in the party (it never gives up) | Grit McGuffin's Never-Quit Counter, TOO-E04, `04` |
 | Rocketyote → Contraptor | Use a Mail-Order Crate | Mail-Order Crate from Postmaster Parcel Pete, TOO-S01, `04` |
 | Soakster → Bubblebod | Knows the move Bubble Blow | Coach Suds's Bubble Blow lessons, TOO-E01, `04`; backup at the Bindery, PRO-E01, `01` |
-| Bubblebod → Absorbo | Level up at Conch Reef | Conch Reef landmark (opened in TOO-M04); Conch Percy, TOO-E02, `04` |
+| Bubblebod → Absorbo | Level up at Pineapple Reef | Pineapple Reef landmark (opened in TOO-M04); Pineapple Percy, TOO-E02, `04` |
 | Snackpup → Mysterhound | Feed it 10 Mystery Snacks | Shelby Clue's Mystery Snack Club, TOO-S02, `04`; 3 more from Constable Mudge, HOL-E02, `07` |
 | Mysterhound → Sleuthane | Level 28 at night | Any night; Shelby Clue's clue at the end of TOO-S02, `04`; Noticeboard, PRO-E04, `01` |
 | Sleuthane → Unmaskane | Level up in Hollowmere (it unmasks a monster) | Hint from Shelby Clue, TOO-E03, `04`; Constable Mudge's Bog Ghost case, HOL-E02, `07` (Mudge's Deputy Star guarantees the level-up) |

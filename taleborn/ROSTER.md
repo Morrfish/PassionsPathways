@@ -186,15 +186,15 @@ _Nod: the psychic heroine consumed by a cosmic firebird_
 Signature type: **Toon**
 
 ### Squeakit line (Starter)
-_Nod: a gerbil who grows through every era of animation_
+_Nod: rubber-hose cartoon mice through every era of animation_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 77 | 1 Seedling | **Squeakit** | Toon | Level 15 | tiny sepia-toned gerbil drawn like an old flip-book sketch, long tufted tail, round cream ears, film-strip scarf, NO gloves, NO shorts, NO black round ears |
-| 78 | 2 Rookie | **Toonmouse** | Toon | Level 30 | bright technicolor gerbil in a striped sailor shirt and beret holding a paintbrush, bouncy squash-and-stretch pose, bare paws, NO shorts, NO shoes, NO gloves |
-| 79 | 3 Veteran | **Saturdaze** | Toon/Gale | Use a Remaster Reel | 1990s Saturday-morning cartoon gerbil on a skateboard with a neon windbreaker and headphones, thick outlines, attitude |
-| 80 | 4 Elite | **Pixmouse** | Toon/Radiant | Max Bond + Level 55 | modern 3D-animated-movie gerbil with soft sandy fur, huge shiny eyes, soft lighting and a tufted tail |
-| 81 | 5 Ascended | **Animagnus** | Toon/Radiant | - | gerbil whose body shifts between every animation style, film-reel cape, director's megaphone |
+| 77 | 1 Seedling | **Squeakit** | Toon | Level 15 | 1930s black-and-white rubber-hose cartoon mouse with pie-cut eyes, a bow tie and patched overalls, film grain (an original mouse: NOT round black disc ears, NO white gloves, NO button shorts) |
+| 78 | 2 Rookie | **Toonmouse** | Toon | Level 30 | 1940s technicolor cartoon mouse with a striped sailor shirt, a newsboy cap and big sneakers, bouncy squash-and-stretch pose (NOT red shorts, NOT yellow shoes, NO white gloves) |
+| 79 | 3 Veteran | **Saturdaze** | Toon/Gale | Use a Remaster Reel | 1990s Saturday-morning cartoon mouse in sneakers and a backwards cap, thick outlines, attitude |
+| 80 | 4 Elite | **Pixmouse** | Toon/Radiant | Max Bond + Level 55 | modern 3D-animated-movie mouse with soft fur, huge shiny eyes and soft lighting |
+| 81 | 5 Ascended | **Animagnus** | Toon/Radiant | - | mouse whose body shifts between every animation style, film-reel cape, director's megaphone |
 
 ### Pupyote line
 _Nod: the scheming coyote who mail-orders gadgets to catch a speedy bird_
@@ -208,26 +208,26 @@ _Nod: the scheming coyote who mail-orders gadgets to catch a speedy bird_
 | 86 | 5 Ascended | **Supergeniote** | Toon/Mind | - | coyote in a lab coat with a giant brain-dome helmet, gadgets orbiting, anvil hovering overhead |
 
 ### Spongelet line
-_Nod: the cheerful undersea sea-sponge chef_
+_Nod: the cheerful undersea sponge fry cook_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 87 | 1 Seedling | **Spongelet** | Tide | Level 16 | tiny ROUND lumpy coral-pink natural sea sponge with big green eyes and a small smile (NO buck teeth, NOT yellow, NOT square), bubbles around it |
-| 88 | 2 Rookie | **Soakster** | Tide/Toon | Knows the move Bubble Blow | round coral-pink sponge in a little chef apron and sea-green bandana holding a ladle (NO shirt and tie, NO spatula) |
-| 89 | 3 Veteran | **Bubblebod** | Tide/Toon | Level up at Pineapple Reef | coral-pink sponge in a striped swim cap and goggles blowing giant shaped bubbles |
-| 90 | 4 Elite | **Absorbo** | Tide/Toon | Level 50 | huge waterlogged coral-pink sponge giant with barnacle-and-kelp armor and a conch-shell helmet |
-| 91 | 5 Ascended | **Oceanspong** | Tide/Radiant | - | majestic coral-pink sponge king with a pearl trident and seashell crown, waves around it |
+| 87 | 1 Seedling | **Spongelet** | Tide | Level 16 | tiny round lumpy sea sponge (rounded, NOT square) with big green eyes and a gap-toothed grin, bubbles around it |
+| 88 | 2 Rookie | **Soakster** | Tide/Toon | Knows the move Bubble Blow | round sea sponge in a fry-cook paper hat and a striped apron holding a spatula (NO white shirt and red tie) |
+| 89 | 3 Veteran | **Bubblebod** | Tide/Toon | Level up at Pineapple Reef | sponge in karate headgear blowing giant shaped bubbles |
+| 90 | 4 Elite | **Absorbo** | Tide/Toon | Level 50 | huge waterlogged sponge giant with coral armor and a pineapple-shaped helmet |
+| 91 | 5 Ascended | **Oceanspong** | Tide/Radiant | - | majestic sponge king with a trident-spatula and jellyfish crown, waves around it |
 
 ### Snackpup line
-_Nod: the cowardly mystery-solving whippet_
+_Nod: the cowardly mystery-solving Great Dane_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 92 | 1 Seedling | **Snackpup** | Toon | Feed it 10 Mystery Snacks | gangly blue-grey whippet puppy with a white chest and a long striped knit scarf, nervous face (NOT brown, NO spots, NO diamond tag) |
-| 93 | 2 Rookie | **Mysterhound** | Toon/Mind | Level 28 at night | lanky blue-grey whippet holding a magnifying glass, knees knocking, striped scarf |
-| 94 | 3 Veteran | **Sleuthane** | Toon/Spirit | Level up in Hollowmere (it unmasks a monster) | blue-grey whippet detective in a deerstalker hat holding an old oil lantern, a wisp of fog curling nearby |
-| 95 | 4 Elite | **Unmaskane** | Toon/Spirit | Level 52 | brave whippet pulling a hood off a cardboard cut-out phantom on a stick |
-| 96 | 5 Ascended | **Mythdane** | Spirit/Toon | - | legendary ghost-hunting whippet with a spectral glow, a long trench coat and a round lantern-shield |
+| 92 | 1 Seedling | **Snackpup** | Toon | Feed it 10 Mystery Snacks | gangly grey-and-white harlequin Great Dane puppy with a bone-shaped tag on a green collar, nervous face (NOT brown with black spots, NO diamond tag) |
+| 93 | 2 Rookie | **Mysterhound** | Toon/Mind | Level 28 at night | lanky harlequin Great Dane holding a magnifying glass, knees knocking |
+| 94 | 3 Veteran | **Sleuthane** | Toon/Spirit | Level up in Hollowmere (it unmasks a monster) | harlequin Great Dane detective in a deerstalker hat with a flashlight, a bedsheet ghost nearby |
+| 95 | 4 Elite | **Unmaskane** | Toon/Spirit | Level 52 | brave harlequin Great Dane ripping a rubber mask off a fake ghost |
+| 96 | 5 Ascended | **Mythdane** | Spirit/Toon | - | legendary ghost-hunting harlequin Great Dane with a spectral glow and a giant-sandwich shield |
 
 ### Spinnip line
 _Nod: the hungry whirlwind-spinning devil_
@@ -241,15 +241,15 @@ _Nod: the hungry whirlwind-spinning devil_
 | 101 | 5 Ascended | **Vortexx** | Gale/Toon | - | grinning storm titan made of spinning cartoon wind lines, sucking up the landscape |
 
 ### Duckat line
-_Nod: the penny-pinching wood-duck tycoon_
+_Nod: the miserly money-swimming duck tycoon_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 102 | 1 Seedling | **Duckat** | Metal | Level 15 | colorful teal-and-orange wood-duck duckling with a monocle and a tiny coin satchel holding one gold coin (NOT white, NO spectacles, NO top hat) |
-| 103 | 2 Rookie | **Penniquack** | Metal/Gale | Level up while you have 50,000 coins | teal-and-orange wood duck in a green waistcoat with a pocket watch and an abacus, coins jingling (NO blue frock coat, NO spats, NO cane) |
-| 104 | 3 Veteran | **Tycoonard** | Metal/Gale | Use a Lucky Dime | teal-and-orange wood duck riding a mine cart overflowing with gold coins |
-| 105 | 4 Elite | **Vaultduck** | Metal/Stone | Level 50 | armored teal-and-orange wood duck with a bank-vault door for a chest, stacks of gold |
-| 106 | 5 Ascended | **Fortunquack** | Metal/Radiant | - | golden wood-duck emperor on a treasure-chest throne, coins raining down |
+| 102 | 1 Seedling | **Duckat** | Metal | Level 15 | duckling with a monocle and a tiny bowler hat holding one gold coin (NO round spectacles, NO top hat) |
+| 103 | 2 Rookie | **Penniquack** | Metal/Gale | Level up while you have 50,000 coins | duck in a green-and-gold checked waistcoat with a pocket watch and a coin purse, coins jingling (NO blue frock coat, NO spats, NO cane) |
+| 104 | 3 Veteran | **Tycoonard** | Metal/Gale | Use a Lucky Dime | rich duck surfing a wave of gold coins on a silver tray |
+| 105 | 4 Elite | **Vaultduck** | Metal/Stone | Level 50 | armored duck with a bank-vault door for a chest, stacks of gold |
+| 106 | 5 Ascended | **Fortunquack** | Metal/Radiant | - | golden duck emperor on a treasure-chest throne, coins raining down |
 
 ### Doodlet line (PARAGON)
 _Nod: a pencil sketch that comes to life as an animated dragon_

@@ -439,7 +439,7 @@ Use this table whenever a Sage battle lists "{RIVAL_STARTER} Lv X." Show the sta
 > **PROFESSOR:** Kipkip! From Sakuraden. It trains every day and never, ever gives up.
 > **CAPUP (Cape, from Capeworth):** *(It strikes a pose. Its little cape flaps with no wind.)*
 > **PROFESSOR:** Capup! From Capeworth. It wants to save someone. Anyone. Desperately.
-> **SQUEAKIT (Toon, from Toonvale):** *(It's black-and-white. It waves a tiny paw. *Squeak!*)*
+> **SQUEAKIT (Toon, from Toonvale):** *(It's black-and-white. It waves with a white glove. *Squeak!*)*
 > **PROFESSOR:** Squeakit! From Toonvale. Old-fashioned, and a terrible influence. I adore it.
 > **BLEATBOLT (Divine, from Pantheos):** *(A tiny storm cloud over its head rumbles. *Baa.*)*
 > **PROFESSOR:** Bleatbolt! From Pantheos. Thunder in a very small goat.

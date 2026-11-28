@@ -36,7 +36,7 @@ no Pen. No Pen, and the **Laughter Taleshard** is Smudge's for the taking.
 | 5 | **Dustdevil Canyon** (route) | 1950s desert canyon roads, painted cliffs, signs that point both ways | Wild Echoes, trainers, Grit McGuffin, windy weather |
 | 6 | **Cliffhanger Gulch** | A canyon town that hangs off a cliff edge | Town. The WACKO Factory: Professor Wackoff (C2). Post office |
 | 7 | **Kelp Highway** (route) | Ride the WACKO Diving Bell down; 1990s bright colors | Underwater route, trainers |
-| 8 | **Bubbleton** | Seafloor town, 1990s-2000s cartoon colors | Town. Captain Barnacle (C3), **Conch Reef** landmark, Coach Suds (Bubble Blow tutor) |
+| 8 | **Bubbleton** | Seafloor town, 1990s-2000s cartoon colors | Town. Captain Barnacle (C3), **Pineapple Reef** landmark, Coach Suds (Bubble Blow tutor) |
 | 9 | **Mistwood Lane** (route) | 1970s mystery-cartoon fog, a van-shaped bus stop | Trainers, the Mystery Snack Club clubhouse |
 | 10 | **Mistwhistle Village + Spookington Manor** | Haunted mansion with sliding bookcases | Madame Mystery (C4), secret passages |
 | 11 | **Lightbox Studios** | The newest era: smooth 3D-movie shine | The Animation Studio. Director Reel (Realm Champion). Miss Pencilworth (Paragon quest). Under it: **The Grey Room** (Admin Smudge's hideout) |
@@ -90,7 +90,7 @@ the Margin roads to Toonvale's two neighbors open there too (see file 01).
 > **PIP NEWSREEL:** Name's Pip Newsreel, ace reporter. Mostly I just yell "Extra!"
 
 **If `FIRST_REALM` is Toonvale:**
-> **PIP NEWSREEL:** Hey, that's a Squeakit! A real Gigglesburg gerbil! Welcome home, little fella!
+> **PIP NEWSREEL:** Hey, that's a Squeakit! A real Gigglesburg mouse! Welcome home, little fella!
 > *({STARTER} does a happy hop. The film crackles. For one frame, {STARTER} goes in color.)*
 > **PIP NEWSREEL:** Whoa! Did ya see that? Pal, I think you two are gonna be a real picture!
 > **PIP NEWSREEL:** First time in a Realm, huh? Easy! Here, everything's funny and nothin' hurts.
@@ -431,18 +431,18 @@ The Diving Bell runs to Kelp Highway. Professor Wackoff becomes a Pageturner con
 
 ### TOO-M04: "Color Me Gone"
 **Type:** Main
-**Where:** Kelp Highway → Bubbleton → Conch Reef   **Trigger:** first arrival in Bubbleton   **Needs:** `TOO_SEAL_2`
+**Where:** Kelp Highway → Bubbleton → Pineapple Reef   **Trigger:** first arrival in Bubbleton   **Needs:** `TOO_SEAL_2`
 **Reward:** Coral Paintbrush (key item: restores bleached spots), 3 Toon Ink, sets `TOO_REEF_SAVED`
 
 > *(The Diving Bell sinks. GLUB GLUB GLUB. Bright fish swim past wearing tiny hats.)*
-> *(Bubbleton: houses made of shells, a rock, a giant conch shell. Bubbles rise from every chimney.)*
+> *(Bubbleton: houses made of shells, a rock, a giant pineapple. Bubbles rise from every chimney.)*
 > *(But half the reef is white. Not stone-white. Sketch-white: blank outlines with no color at all.)*
 > **CORAL KID:** Mister! Miss! Pathfinder! The reef's going blank! It's like somebody's coloring it OUT!
 > *(A gruff old man in a sea captain's coat and a big brass diving helmet stomps over.)*
 > **CAPTAIN BARNACLE:** Arr, barnacles! Another landlubber come to gawk at our troubles?
 > **CAPTAIN BARNACLE:** Captain Barnacle. Fifty years on the seven seas. Well, three seas. Small ones.
 > **CAPTAIN BARNACLE:** Grey sailors came down in a crate. Now the reef loses its color, a bit every hour.
-> **CAPTAIN BARNACLE:** If Conch Reef goes blank, Bubbleton goes blank with it. Every fish, every shell.
+> **CAPTAIN BARNACLE:** If Pineapple Reef goes blank, Bubbleton goes blank with it. Every fish, every shell.
 > **CAPTAIN BARNACLE:** I'd stop 'em meself, but... they're out past the drop-off. In the deep part.
 > **CAPTAIN BARNACLE:** And I... I don't do the deep part. *(cough)* Bad knee. Yes. The knee.
 > **{PLAYER} chooses:**
@@ -451,7 +451,7 @@ The Diving Bell runs to Kelp Highway. Professor Wackoff becomes a Pageturner con
 > *(He hands over a brush made of coral. Its bristles drip every color.)*
 > **CAPTAIN BARNACLE:** Coral Paintbrush. Dab it on a blank spot and the color comes back. Most of the time.
 
-> *(Conch Reef. A Redactor grunt is pumping grey Blackout Ink into the water from a big tank.)*
+> *(Pineapple Reef. A Redactor grunt is pumping grey Blackout Ink into the water from a big tank.)*
 > *(Every few steps, a blank white fish swims by. The player dabs it with the brush: SPLOOSH! Color returns.)*
 > *(Restore 5 blank spots on the way. Each one plays a happy little "ta-da!" jingle.)*
 > **REDACTOR GRUNT:** Ugh, a do-gooder. You know how long it took me to bleach that clam?
@@ -460,7 +460,7 @@ The Diving Bell runs to Kelp Highway. Professor Wackoff becomes a Pageturner con
 > **BATTLE:** Redactor Grunt Gary (Ottskip Lv 24, Duckat Lv 23, Schemeote Lv 24)
 > **GARY (if you win):** Okay, look. I just wanted a beach job. This is under the beach. It's not the same.
 > *(The player turns the tank's valve. GLORP. Grey ink stops. The player paints the reef back, splash by splash.)*
-> *(The Conch at the center glows. Its leaves wave. The whole reef bursts back into color.)*
+> *(The Pineapple at the center glows. Its leaves wave. The whole reef bursts back into color.)*
 
 > *(Back in Bubbleton. Barnacle is waiting at the edge of the drop-off. His knees are knocking.)*
 > **CAPTAIN BARNACLE:** Ye did it. The reef's singing again. Hear that? That's a happy reef.
@@ -473,7 +473,7 @@ The Diving Bell runs to Kelp Highway. Professor Wackoff becomes a Pageturner con
 > **CAPTAIN BARNACLE:** Arr. Don't tell anyone I said that.
 > **PIP NEWSREEL (in a tiny submarine):** EXTRA! EXTRA! Captain afraid of de... *(Barnacle glares.)* ...Nothing! No news!
 
-**Result:** sets `TOO_REEF_SAVED`. **Conch Reef** is now a landmark (see TOO-E02).
+**Result:** sets `TOO_REEF_SAVED`. **Pineapple Reef** is now a landmark (see TOO-E02).
 
 ### TOO-C3: Captain Barnacle, the Barnacle Seal
 **Type:** Chapter Master
@@ -722,7 +722,7 @@ After this, Smudge appears in Lightbox Studios as a friendly NPC (see TOO-N). He
 
 > **NANA NIB:** Pull up a stool, sweetie. Nana Nib's been sketchin' here since Toonvale was a doodle.
 > **NANA NIB:** Long ago, the First Storyteller dropped a pen and an eraser on a blank page.
-> **NANA NIB:** The Pen, Inkara, drew everything. Hills, houses, a gerbil in a film-strip scarf.
+> **NANA NIB:** The Pen, Inkara, drew everything. Hills, houses, a mouse in white gloves.
 > **NANA NIB:** The Eraser, Erazor, fixed the mistakes. A drawing needs both, see? Draw, fix. Draw, fix.
 > **NANA NIB:** They bickered like an old married... like old roommates. "Too many lines!" "Too few!"
 > **NANA NIB:** But together they made Toonvale. And they guarded our heart: the Laughter Taleshard.
@@ -819,7 +819,7 @@ With both Inkara and Erazor in the party, they Awaken in battle: Inkara (Final C
 > *(She hands over a list. It's a drawing of a list.)*
 > 1. **The First Line** — "Where everyone starts. The black-and-white town." *(Gigglesburg: talk to Nana Nib. She has kept it in her pencil cup for years.)*
 > 2. **The Motion Lines** — "Something that never stops running." *(Dustdevil Canyon: catch any runner with The Chase. The motion lines it leaves behind are the piece.)*
-> 3. **The Color** — "The brightest spot under the sea." *(Conch Reef: dab the Coral Paintbrush on the Conch. A drop of every color.)*
+> 3. **The Color** — "The brightest spot under the sea." *(Pineapple Reef: dab the Coral Paintbrush on the Pineapple. A drop of every color.)*
 > 4. **The Laugh** — "Without it, nothing comes alive." *(Needs `TOO_LAUGHTRACK`: Mayor Gigglesworth gives one "har-har-hoo," in a jar.)*
 > *(Returning all four:)*
 > **MISS PENCILWORTH:** Oh, my. Oh, you found them all. Let's see now... First Line, here.
@@ -889,7 +889,7 @@ With both Inkara and Erazor in the party, they Awaken in battle: Inkara (Final C
 > *(A tiny old duck in a top hat, counting coins. Click. Click. Click.)*
 > **CORNELIUS COINSWORTH:** Bah! Visitors cost money! Every word I say costs me a penny! ...That's one.
 > **CORNELIUS COINSWORTH:** My first dime! Earned shining shoes, eighty years ago! It's GONE!
-> **CORNELIUS COINSWORTH:** A Duckat snatched it. It's swimming in the coin-pile behind Conch Reef. Get it!
+> **CORNELIUS COINSWORTH:** A Duckat snatched it. It's swimming in the coin-pile behind Pineapple Reef. Get it!
 > *(The coin-pile: a mountain of gold coins. Three Duckats swim in it like it's a pool. All runners.)*
 > *(Use the Giant Magnet: KLANNNG! Coins, Duckats and one shiny dime fly out.)*
 > **BATTLE:** Wild Duckat Lv 24 (the one with the dime)
@@ -912,10 +912,10 @@ With both Inkara and Erazor in the party, they Awaken in battle: Inkara (Final C
 > *(Clean Sound: from WACKO's sound room. Choose the right one: *BONK*, *BOING* or *KABOOM*. Any choice works. Wackoff says "All three!")*
 > *(New Frame: from the Lightbox Studios cutting desk, after Sage's scene. Needs `TOO_SAGE_2` or Director Reel's OK.)*
 > **FLICKER:** That's everything! Roll film!
-> *(The old cartoon plays. It's a sepia gerbil dancing. Then the colors pour in. The crowd cheers.)*
+> *(The old cartoon plays. It's a black-and-white mouse dancing. Then the colors pour in. The crowd cheers.)*
 > **FLICKER:** It's the same story, just... brighter. Here, take the leftover reel. The **Remaster Reel**.
 > **FLICKER:** Use it on a Saturdaze and it'll get the full modern-movie makeover. Soft fur, sparkly eyes!
-> **FLICKER:** Same gerbil. Same heart. Just... remastered.
+> **FLICKER:** Same mouse. Same heart. Just... remastered.
 
 ### TOO-S05: "Director's Cut"
 **Type:** Side (evolution item)
@@ -991,16 +991,16 @@ With both Inkara and Erazor in the party, they Awaken in battle: Inkara (Final C
 > **COACH SUDS:** First lesson's free. After that, bring me a Shiny Shell from Kelp Highway. I collect 'em.
 > *(Choose an Echo. If it's a Spongelet-line Echo:)* **COACH SUDS:** A natural! Look at that duck-shaped bubble!
 
-### TOO-E02: "Conch Training Grounds" (landmark)
+### TOO-E02: "Pineapple Training Grounds" (landmark)
 **Type:** Evolution
-**Where:** Conch Reef, Bubbleton   **Trigger:** after M04   **Needs:** `TOO_REEF_SAVED`
+**Where:** Pineapple Reef, Bubbleton   **Trigger:** after M04   **Needs:** `TOO_REEF_SAVED`
 **Reward:** Bubblebod evolves into Absorbo when it levels up here
 
-> *(A little fish who lives in the Conch's doorway.)*
-> **CONCH PERCY:** Ooh, is that a Bubblebod? Nice swim cap! Bloop-bloop! *(He blows a bubble right back.)*
-> **CONCH PERCY:** Any Bubblebod that levels up right here at Conch Reef soaks up the whole sea.
-> **CONCH PERCY:** It gets HUGE. Kelp armor. A conch-shell helmet, just like my house!
-> *(Landmark: a Bubblebod that levels up anywhere inside Conch Reef becomes Absorbo.)*
+> *(A little fish who lives in the Pineapple's doorway.)*
+> **PINEAPPLE PERCY:** Ooh, is that a Bubblebod? Nice karate headgear! Hi-YAH! *(He karate-chops a bubble.)*
+> **PINEAPPLE PERCY:** Any Bubblebod that levels up right here at Pineapple Reef soaks up the whole sea.
+> **PINEAPPLE PERCY:** It gets HUGE. Coral armor. A pineapple helmet, just like my house!
+> *(Landmark: a Bubblebod that levels up anywhere inside Pineapple Reef becomes Absorbo.)*
 
 ### TOO-E03: "A Dog in Monster Country" (hint for Sleuthane)
 **Type:** Evolution
@@ -1084,7 +1084,7 @@ With both Inkara and Erazor in the party, they Awaken in battle: Inkara (Final C
 > **COACH SUDS:** FWEEET! Bubble lessons at the Bubble Bar! Squares, stars, little ducks!
 > **CORNELIUS COINSWORTH:** Talk costs money. ...That was three pennies. Shoo!
 > **CORAL KID:** The reef's all colorful again! I painted a fish purple. He likes it!
-> **GRUMPY CRAB SID:** I live next to a giant conch shell. Do you know what you hear in a conch shell? The OCEAN. All night. LOUD.
+> **GRUMPY SQUID SID:** I live next to a giant pineapple. Do you know how loud pineapples are? LOUD.
 > **JELLY JAN:** Wanna see a jellyfish dance? *(bzzzt)* Ow. Okay. That's the dance.
 > **SURFER SANDY:** Surf's up! Well, down. We're under it. Surf's... sideways?
 > **GOSSIP GILL:** Psst. They say the Captain's never been past the drop-off. *(after C3)* ...They say he goes every day now!
@@ -1167,7 +1167,7 @@ With both Inkara and Erazor in the party, they Awaken in battle: Inkara (Final C
 | Saturdaze → Pixmouse | Remaster Reel | Flicker restores the old cartoon at the Bijou, Technicolor Crossing (TOO-S04) |
 | Rocketyote → Contraptor | Mail-Order Crate | Postmaster Parcel Pete's lost crates, Cliffhanger Gulch (TOO-S01) |
 | Soakster → Bubblebod | Knows Bubble Blow | Coach Suds, move tutor at the Bubble Bar, Bubbleton (TOO-E01) |
-| Bubblebod → Absorbo | Level up at Conch Reef | Conch Reef landmark, opened in TOO-M04; Conch Percy explains (TOO-E02) |
+| Bubblebod → Absorbo | Level up at Pineapple Reef | Pineapple Reef landmark, opened in TOO-M04; Pineapple Percy explains (TOO-E02) |
 | Snackpup → Mysterhound | Feed it 10 Mystery Snacks | Shelby Clue's Mystery Snack Club, 10 cases (TOO-S02); 3 more from Constable Mudge in Hollowmere (07, HOL-E02) also count |
 | Sleuthane → Unmaskane | Level up in Hollowmere | Shelby Clue's hint (TOO-E03); file 07 has the Hollowmere local |
 | Tycoonard → Vaultduck | Lucky Dime | Cornelius Coinsworth's lost dime, Bubbleton Bank (TOO-S03) |
