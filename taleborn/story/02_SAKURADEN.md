@@ -1423,7 +1423,7 @@ It grew from the stories of trainees who never give up, ninjas in moonlit forest
 - **13.2** New NPCs (tutors, shopkeepers, quest givers, trainers)
 - **13.3** New side quests **SAK-S09 to SAK-S32**, including the optional 5-part **expansion arc**, "The Hiatus Files" (S09 to S13)
 - **13.4** New evolution quests **SAK-E06 to SAK-E18**
-- **13.5** **The Dress-Up Page**: wearable gear (a new system)
+- **13.5** **The Wardrobe**: wearable gear (a new system)
 - **13.6** Item table, gear table and evolution checklist for the new families
 - **13.7** Notes for other files and the engine
 
@@ -3093,9 +3093,9 @@ These cover every new evolution that needs no item: time, weather, place, Bond o
 
 ---
 
-### 13.5 The Dress-Up Page: wearable gear (new system)
+### 13.5 The Wardrobe: wearable gear (new system)
 
-**How it works.** After SAK-M01, Tailor Nuiko in Petalfall adds a **Dress-Up Page** to the Lorebook (other Realms can use the same page; see 13.7).
+**How it works.** After SAK-M01, Tailor Nuiko in Petalfall adds a **Wardrobe** to the Lorebook (other Realms can use the same page; see 13.7).
 - The player character has **six slots: Head, Top, Bottom, Shoes, Accessory, Back.** One item per slot. A **Full Outfit** fills Top and Bottom together.
 - Change clothes any time outside battle, from the Lorebook. Gear shows on the player's sprite in the field and in battle intros.
 - Each item has **one small power-up**. Power-ups from different slots stack. Bonuses marked "in Sakuraden" only work in Sakuraden. **Field abilities** only work where the item says.
@@ -3307,7 +3307,7 @@ These cover every new evolution that needs no item: time, weather, place, Bond o
 ### 13.7 Notes for other files and the engine
 
 - **`ALIGN` now moves in Sakuraden too.** The Hero/Villain meter (bible Section 8, "only in Capeworth") is used by the Kabebit split, so these Sakuraden choices change it: SAK-S11 (help Filler +10 / leave him -10; hold the wall +10 / tear it down -10), SAK-S13 (play the reel +10 / cancel Hiatus -10), SAK-E09 (leave the Wrath Shard +10 / take it -10), SAK-E12 (refuse the dagger +10 / take it -10). That's ±50 available here, so a player can reach the ±30 thresholds without visiting Capeworth. Capeworth's choices still count. **The bible's flag table and `03_CAPEWORTH.md` should mention this.**
-- **Wearable gear is a new system** (the Dress-Up Page, 13.5). Six slots, one Full Outfit type, bonuses that only work in the Realm they're from, field abilities tied to marked spots. Other Realm files can add their own pieces; the engine needs: slot rules, stacking, "in Realm X" checks, encounter-rate weights by type, EXP multipliers by type, shop discount, Ink success bonus, bonus-item rolls, rematch-once-per-day, and the field abilities Grapple Line, Rooftop Dash, Broom Hop and Step Slide.
+- **Wearable gear is a new system** (the Wardrobe, 13.5). Six slots, one Full Outfit type, bonuses that only work in the Realm they're from, field abilities tied to marked spots. Other Realm files can add their own pieces; the engine needs: slot rules, stacking, "in Realm X" checks, encounter-rate weights by type, EXP multipliers by type, shop discount, Ink success bonus, bonus-item rolls, rematch-once-per-day, and the field abilities Grapple Line, Rooftop Dash, Broom Hop and Step Slide.
 - **New Lorebook counters** (Training Diary, SAK-E15): 19 per-Echo counters. Engine needs to track super-effective hits, no-damage wins, attacks taken, faint-then-win, Metal-lead trainers beaten, all-PP-used-then-win, Double Battle wins, last-sent-out wins, total wins, faints, distinct moves learned, self-KOs by own move, in-game days in party, wild KOs per map (Moonless Tunnel), total KOs, losses, steps leading, steps surfed, wins under 25% HP. These should count from the moment an Echo is caught, even before the player has the Diary.
 - **Move tags:** moves need a **sound** tag (Starlit Song; Utawing checks any Radiant party member with a sound move) and a **self-faint** flag (Grand Kaboom; Bakuzura counts self-KOs by any self-faint move).
 - **Weather and places:** Yukimi Highlands snows every night (also all day in Snow Weeks); Hidamari Hill rains often; the Noticeboard (PRO-E04) should list Sakuraden rain, snow, full moons and the meteor-shower nights (every 5 in-game days). "Level up at [place]" checks for Starfall Academy, Mira's stage, Yuugure Shrine Town, the Spirit Gate, Kizuna City, the Kizuna arcade, Hinode Castle, the Petalfall Rice Paddies, Petalfall Village, Shiokaze Harbor, the Neon Hangar, the Ichiban Steps, Final Arc Peak and Blossom Road.

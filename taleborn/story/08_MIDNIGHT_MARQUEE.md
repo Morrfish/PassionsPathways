@@ -1582,7 +1582,7 @@ Every Marquee contact calls about **once per in-game day** (the classics' "phone
 
 ## 14. The Expanded Marquee: new Echoes, NPCs, quests and gear
 
-This section adds the **50 new Echo families** from the Marquee expansion (`tools/expansion/marquee.py`, rows 1348 to 1521 in `ROSTER.md`) to the story. It adds six new **film sets** (islands), new NPCs, 29 side quests, 11 evolution quests, an optional 5-quest arc ("The Lost Trailers") tied to Edmund's story, and a new system: wearable gear on the Lorebook's **Dress-Up Page** (see 14.7).
+This section adds the **50 new Echo families** from the Marquee expansion (`tools/expansion/marquee.py`, rows 1348 to 1521 in `ROSTER.md`) to the story. It adds six new **film sets** (islands), new NPCs, 29 side quests, 11 evolution quests, an optional 5-quest arc ("The Lost Trailers") tied to Edmund's story, and a new system: wearable gear on the Lorebook's **Wardrobe** (see 14.7).
 
 Nothing above this section changes. Numbering continues from the quests above: side quests from **MAR-S09**, evolution quests from **MAR-E06**. The optional arc uses **MAR-X01** to **MAR-X05**.
 
@@ -1638,7 +1638,7 @@ These words appear in many Ascension methods. The game checks them like this:
 | **3 AM** | 3:00 to 3:59 on the in-game clock |
 | **Your birthday** | The date you tell Miss Matinee in MAR-E06 (default: the day you started your save) |
 
-**The 12 Marquee houses** (for Croakchild and Stairsulk, see MAR-E13): Wendell's house and the Big House (Dreamlane), Dollhouse Manor, House 9 and House 13 (Ring Road; House 13 only after `HUSH_HOME`), the Hilltop Haunted House, the Old Farmhouse, Grandma Setsu's cottage (Snowdrift Grand Hotel grounds), the Lighthouse keeper's cottage (Graylight Point), the Mossgrove cabin (Camp Lost Pines), the Crooked Town showman's house (Silent Backlot), and Sir Lionel's little wax cottage display in the Wax Hall of Stars (Deadmart; you shrink to go in, it counts).
+**The 12 Marquee houses** (for Croakchild and Stairsulk, see MAR-E13): Wendell's house and the Big House (Dreamlane), Dollhouse Manor, House 9 and House 13 (Ring Road; House 13 only after `HUSH_HOME`), the Hilltop Haunted House, the Old Farmhouse, Grandmother Setsu's cottage (Snowdrift Grand Hotel grounds), the Lighthouse keeper's cottage (Graylight Point), the Mossgrove cabin (Camp Lost Pines), the Crooked Town showman's house (Silent Backlot), and Sir Lionel's little wax cottage display in the Wax Hall of Stars (Deadmart; you shrink to go in, it counts).
 
 **New counters** shown on each Echo's summary page (like the Sequel Counter): battles won, battles won without moving first, battles won without sound moves, Fear hits taken while it is on the field, treats eaten, 1-HP comebacks, faint-and-revive loops today, nights with the Lantern out in Lost Pines, steps in the party, and moves used this battle.
 
@@ -1659,10 +1659,10 @@ These words appear in many Ascension methods. The game checks them like this:
 | 4 | **Glassprig** | Fright/Mind | Silent Backlot, Lab Stage | Invisible: only its floating goggles show. Easy to see with the 3D Glasses | 56-61 |
 | 5 | **Moonpup** | Fright | Silent Backlot, Moor Stage | Night. More often on a full moon | 55-60 |
 | 6 | **Gillotl** | Fright/Tide | Graylight Point, Lantern Lagoon | Surf the lagoon. Shy: it swims away if you run | 56-62 |
-| 7 | **Maskwhit** | Fright/Mind | Silent Backlot, under the Opera Stage | Gift from Organist Marguerite (MAR-S15), then wild in the cellars | 58 (gift), 58-62 |
-| 8 | **Tonicub** | Mind | Silent Backlot, Gaslight Street | Daytime only. Also gift in MAR-S13 | 55-60 |
-| 9 | **Napsloth** | Fright/Mind | Silent Backlot, the showman's tent in the Crooked Town | First one is in the cabinet (MAR-S09); then wild in the Crooked Town at night | 55-60 |
-| 10 | **Mudwarden** | Stone/Fright | Silent Backlot, Crooked Town riverbank | One-time encounter: write the glowing word (MAR-S11). Respawns after MAR-X05 | 65 |
+| 7 | **Maskwhit** | Fright/Mind | Silent Backlot, under the Opera Stage | Gift from Organist Marguerite (MAR-S16), then wild in the cellars | 58 (gift), 58-62 |
+| 8 | **Tonicub** | Mind | Silent Backlot, Gaslight Street | Daytime only. Also gift in MAR-S14 | 55-60 |
+| 9 | **Napsloth** | Fright/Mind | Silent Backlot, the showman's tent in the Crooked Town | First one is in the cabinet (MAR-S10); then wild in the Crooked Town at night | 55-60 |
+| 10 | **Mudwarden** | Stone/Fright | Silent Backlot, Crooked Town riverbank | One-time encounter: write the glowing word (MAR-S12). Respawns after MAR-X05 | 65 |
 | 11 | **Antomic** | Venom/Volt | Starlite Drive-In, the Mesa | Sandy place. Swarms of 3 in the tall cloud-grass | 55-60 |
 | 12 | **Gloopling** | Venom | Starlite Drive-In, under parked cars | Night. Grows into Oozeplop near the snack bar (wild Lv 62+) | 55-62 |
 | 13 | **Buzzlet** | Fright/Volt | Starlite Drive-In, the projection booth roof | Buzzes around the projector light at night | 56-60 |
@@ -1675,14 +1675,14 @@ These words appear in many Ascension methods. The game checks them like this:
 | 20 | **Pantherin** | Shadow | Silent Backlot, Gaslight Street | Night. Only its shadow walks beside you at first | 55-60 |
 | 21 | **Perchcrow** | Gale/Fright | Graylight Point, the schoolhouse jungle gym | Daytime. More gather every time you pass | 55-60 |
 | 22 | **Lambsight** | Mind/Fright | Dreamlane Elementary schoolyard | Always in groups of 3 that move together | 56-61 |
-| 23 | **Cygnelle** | Mind | Dreamlane High gym | Night. Also gift in MAR-S25 | 55-60 |
+| 23 | **Cygnelle** | Mind | Dreamlane High gym | Night. Also gift in MAR-S26 | 55-60 |
 | 24 | **Twinhog** | Frost/Fright | Snowdrift Grand Hotel halls | Always in pairs (double battle) | 55-60 |
 | 25 | **Fogcrab** | Tide/Spirit | Graylight Point beach and docks | Fog (every night) | 55-61 |
 | 26 | **Chromadil** | Metal/Fright | Hilltop Graveyard, the mortuary halls | Rolls down halls at you. Hide in an alcove or battle | 56-61 |
 | 27 | **Fenderbug** | Metal/Fright | Starlite Drive-In, back row of cars | Its headlights switch on when you walk past | 56-60 |
 | 28 | **Minemole** | Stone/Fright | Starlite Drive-In, Old Mesa Mine | Cave. Its headlamp bobs in the dark | 55-60 |
 | 29 | **Mirrorbee** | Fright/Mind | Carnival of Grins, the Funhouse Beehive | Say "buzz" to a mirror 5 times (a prompt). Or wild there at night | 56-60 |
-| 30 | **Glidget** | Toon | Deadmart Mall, Curio Corner | Gift only (MAR-S29). Breeding gives more | 55 |
+| 30 | **Glidget** | Toon | Deadmart Mall, Curio Corner | Gift only (MAR-S30). Mrs. Thimble trusts you with one more after MAR-X05 | 55 |
 | 31 | **Burrowl** | Stone/Fright | Starlite Drive-In, the Mesa | Sandy place. Hunts by sound: running makes it come; walking doesn't | 55-60 |
 | 32 | **Mallowpup** | Toon/Fright | Carnival of Grins, the parade route | Daytime. Bounces along behind the parade float | 55-60 |
 | 33 | **Afterbug** | Spirit/Toon | Hilltop Haunted House, the attic model town | Appears if you say its name 3 times at the attic model (a prompt) | 56-60 |
@@ -1691,17 +1691,17 @@ These words appear in many Ascension methods. The game checks them like this:
 | 36 | **Croakchild** | Spirit/Fright | Ring Road, House 9 | Night. On the stairs, under the covers, in the closet | 56-61 |
 | 37 | **Screenmoth** | Pixel/Spirit | Vault Video, the monitor wall | Night. It flutters out of a screen | 55-60 |
 | 38 | **Snowvixen** | Frost/Spirit | Snowdrift Grand Hotel grounds | Snow at night. It vanishes if you stare (walk away, then turn back) | 56-61 |
-| 39 | **Portrapuss** | Toon/Spirit | Hilltop Haunted House, Portrait Gallery | One-time encounter after MAR-S26. Respawns weekly | 64 |
+| 39 | **Portrapuss** | Toon/Spirit | Hilltop Haunted House, Portrait Gallery | One-time encounter after MAR-S27. Respawns weekly | 64 |
 | 40 | **Twigfawn** | Verdant/Fright | Camp Lost Pines, the Stickwood | Forest at night | 55-60 |
 | 41 | **Nightlens** | Pixel/Spirit | Ring Road Cul-de-sac, porches | Night. Mounted on porch rails, blinking | 55-60 |
 | 42 | **Seelemur** | Mind | Hilltop Haunted House, the Cold Room | Always. Sits staring at an empty chair | 55-60 |
 | 43 | **Trailsnail** | Shadow/Fright | Camp Lost Pines trail; also any rope bridge at night | It walks toward you. Always. Slowly | 55-60 |
 | 44 | **Hushear** | Stone/Fright | The Old Farmhouse, the far cornfield | Only appears if you **walk** (no running). Night | 56-61 |
-| 45 | **Loopossum** | Fright | Dreamlane Suburbs, the birthday house | Night. Also gift in MAR-S27 | 55-60 |
+| 45 | **Loopossum** | Fright | Dreamlane Suburbs, the birthday house | Night. Also gift in MAR-S28 | 55-60 |
 | 46 | **Woodchum** | Verdant/Brawl | Camp Lost Pines, near the cabins | Daytime. Friendly: it walks up to you | 55-60 |
 | 47 | **Stubbit** | Fright | Vault Video, every aisle; the Lobby's carpet | Always. Hides in popcorn buckets | 55-60 |
 | 48 | **Popagloom** | Fright/Shadow | Vault Video, the kids' corner | Night, inside a book on the floor | 56-60 |
-| 49 | **Saucermanta** | Gale/Fright | Starlite Drive-In sky, the one cloud that never moves | One-time encounter (MAR-S20). Respawns after MAR-X05 | 66 |
+| 49 | **Saucermanta** | Gale/Fright | Starlite Drive-In sky, the one cloud that never moves | One-time encounter (MAR-S21). Respawns after MAR-X05 | 66 |
 | 50 | **Belljingle** | Frost/Dread | Snowdrift Grand Hotel grounds | Snow. More common in December | 55-60 |
 
 **Higher stages in the wild** (Lv 63 to 72): Staircreep (Staircase Stage, midnight), Capelagic (Coffin Cove), Tombpaw (Tomb Stage), Howlhide (Moor Stage, full moon), Formigant and Mesaweb (the Mesa), Oozeplop (snack bar), Flockrow (Graylight Point), Quakeworm (the Mesa), Feedleaf (florist back room), Pursuell (rope bridges), Hedgemaze (hotel hedge maze), Blizzarine (hotel grounds), Stickstag (Stickwood). Final stages and split stages are never wild.
@@ -1805,7 +1805,7 @@ Every name below is new. Each has a verbal habit, so they sound like someone. Qu
 | Flag | Meaning |
 |---|---|
 | `MAR_TRAM` | The Backlot Tram is running (set by MAR-S09) |
-| `DRESSUP` | The Dress-Up Page is unlocked |
+| `DRESSUP` | The Wardrobe is unlocked |
 | `MAR_S09` ... `MAR_S37` | Side quest done |
 | `MAR_E06` ... `MAR_E16` | Evolution quest done |
 | `MAR_X01` ... `MAR_X05` | Lost Trailers arc step done |
@@ -1828,7 +1828,7 @@ Every name below is new. Each has a verbal habit, so they sound like someone. Qu
 ### MAR-S09: "Costume Fitting"
 **Type:** Side
 **Where:** The Lobby, the Green Room's Dressing Room   **Trigger:** Walk past the tram stop after `MAR_ARRIVED`; Lulu Spoke sends you to the Green Room   **Needs:** `MAR_ARRIVED`
-**Reward:** the **Dress-Up Page** in the Lorebook, a Tram Pass, the plain **Marquee Tee** (no power-up). Sets `DRESSUP`, `MAR_TRAM`, `MAR_S09`
+**Reward:** the **Wardrobe** in the Lorebook, a Tram Pass, the plain **Marquee Tee** (no power-up). Sets `DRESSUP`, `MAR_TRAM`, `MAR_S09`
 
 > *(A striped tram rolls up beside the Ticket Booth. Its bell rings. A woman in a conductor's cap leans out.)*
 > **LULU SPOKE:** Ding! New tram, new stops, new scary parts! Ding!
@@ -1857,7 +1857,7 @@ Every name below is new. Each has a verbal habit, so they sound like someone. Qu
 > **TRAILER VOICE:** IN A WORLD... where the costumes... are also... the power-ups...
 > **LULU SPOKE:** He's going to narrate every stop, isn't he. Ding.
 
-**Result:** the Backlot Tram runs to all six new sets. The Dress-Up Page is open (rules in 14.7). Constance Hem rewards you with a small speech each time you bring a new piece ("Mmf. That's a costume with a story.").
+**Result:** the Backlot Tram runs to all six new sets. The Wardrobe is open (rules in 14.7). Constance Hem rewards you with a small speech each time you bring a new piece ("Mmf. That's a costume with a story.").
 
 ---
 
@@ -1901,7 +1901,7 @@ Every name below is new. Each has a verbal habit, so they sound like someone. Qu
 > **BARNABY SOMNUS:** Then a Somnamble watches a Silent Reel... and its dreams go all zigzag. Behold.
 > **DIRECTOR CRANK:** [TITLE CARD: MY STAR IS SAFE! THE PICTURE IS SAVED! THE END! ...OF SCENE ONE!]
 
-**Result:** Napsloth joins. Tip: Napsloth Ascends by leveling up while Asleep (Lullaby Tea, sold at Concessions, puts your own Echo to sleep; see 14.9). Somnamble Ascends with a Silent Reel.
+**Result:** Napsloth joins. Tip: Napsloth Ascends by leveling up while Asleep (Lullaby Tea, from MAR-S34 and then Concessions, puts your own Echo to sleep; see 14.10). Somnamble Ascends with a Silent Reel.
 
 ---
 
@@ -2191,7 +2191,7 @@ Every name below is new. Each has a verbal habit, so they sound like someone. Qu
 
 ---
 
-### MAR-S18: "The Fog Bell"
+### MAR-S18: "Bell in the Mist"
 **Type:** Side
 **Where:** Graylight Point, the lighthouse and the docks   **Trigger:** Talk to Keeper Abner Wick at the lighthouse at night   **Needs:** `MAR_TRAM`
 **Reward:** **Lighthouse Rain Slicker** (Top gear), 3 Lantern Oil, 5,000 coins. Sets `MAR_S18`
@@ -2695,7 +2695,8 @@ Every name below is new. Each has a verbal habit, so they sound like someone. Qu
 > **BURL MOSSGROVE:** Burl Mossgrove. This is my brother Otto. Otto doesn't talk much. He nods. Nod, Otto.
 > *(Otto nods.)*
 > **BURL MOSSGROVE:** We come up every summer to fish and fix up the cabin. Those kids down the hill keep screaming at us.
-> **BURL MOSSGROVE:** I waved at one. She ran into a tree. Then she ran into the lake. I pulled her out. Now she says I tried to "drag her off."
+> **BURL MOSSGROVE:** I waved at one. She ran into a tree. Then she ran into the lake.
+> **BURL MOSSGROVE:** I pulled her out. Now she says I tried to "drag her off."
 > **BURL MOSSGROVE:** We just want to be good neighbors. Could you... help us say hi? Without anybody screaming?
 > *(Quest: three misunderstandings to clear up. Each one: watch a scene, then choose how to fix it.)*
 > *(1. The "rumble in the dark": Otto's old truck. Its engine growls. The kids hear it every night. Choice: put a "FRIENDLY TRUCK" sign on it, or teach the kids the truck's name ("Gertie").)*
@@ -3030,12 +3031,15 @@ Every name below is new. Each has a verbal habit, so they sound like someone. Qu
 
 **Blood moon and full moon:**
 > **MISS MATINEE (on a full-moon night):** It's a BLOOD MOON, sweetheart! Look at that red! Every Marquee island can see it!
-> **MISS MATINEE:** Squid counts, Duskcastles: level one up tonight and it's a Bloodmoorn! And prom swans in this Lobby, Lv 36, go Tiaragale!
-> **MISS MATINEE:** Down on the Moor Stage, it's just a big full moon. Howlhides at 36 go Lunarage. Blood or not, a full moon's a full moon.
+> **MISS MATINEE:** Got a Duskcastle? Level it up tonight and it's a Bloodmoorn!
+> **MISS MATINEE:** And prom swans in this Lobby, Lv 36, go Tiaragale!
+> **MISS MATINEE:** Down on the Moor Stage, it's just a big full moon.
+> **MISS MATINEE:** Howlhides at 36 go Lunarage. Blood or not, a full moon's a full moon.
 > **MISS MATINEE (otherwise):** Next blood moon in {N} nights. It's the full moon, but red, because it's US.
 
 **Dawn:**
-> **MISS MATINEE:** Dawn is the first hour of light. 5:00 to 5:59 on the clock. The moor gets pink. Howlhides with max Bond at 36 or more go Dawnhowl.
+> **MISS MATINEE:** Dawn is the first hour of light. 5:00 to 5:59 on the clock.
+> **MISS MATINEE:** The moor gets pink. Howlhides with max Bond at 36 or more go Dawnhowl.
 
 **3 AM:**
 > **MISS MATINEE:** Three in the morning! 3:00 to 3:59. Nobody should be awake. Tripodeers love it. Level one then: Footagaunt.
@@ -3046,14 +3050,17 @@ Every name below is new. Each has a verbal habit, so they sound like someone. Qu
 > **MISS MATINEE (otherwise):** Valentine's is {N} days away. Hap at the mine has the candy. Concessions sells it in February, too.
 
 **Christmas Eve (Dec 24):**
-> **MISS MATINEE (if Dec 24):** Christmas Eve! Got a Naughtyhorn? Lose a battle today, then level it! Nils will lose-battle you. If you're lucky, you'll lose!
+> **MISS MATINEE (if Dec 24):** Christmas Eve! Got a Naughtyhorn? Lose a battle today, then level it!
+> **MISS MATINEE:** Nils will lose-battle you. If you're lucky, you'll lose!
 > **MISS MATINEE (otherwise):** Christmas Eve is {N} days away. December twenty-fourth. Belljingles get extra jingly in December.
 
 **Forecast (new lines):**
-> **MISS MATINEE:** Starlite Drive-In: clear skies tonight {or: cloudy tonight, clear in {N} nights}. Pearlmice at Lv 28 go Towermouse on a clear night!
+> **MISS MATINEE:** Starlite Drive-In: clear skies tonight {or: cloudy tonight, clear in {N} nights}.
+> **MISS MATINEE:** Pearlmice at Lv 28 go Towermouse on a clear night!
 > **MISS MATINEE:** Graylight Point: fog. Every night. They keep a whole fog machine. Fogcrabs at Lv 24 grow in it.
 > **MISS MATINEE:** Snowdrift Grand: snow, snow, snow. Twinhogs, Snowvixens, Belljingles all love it.
-> **MISS MATINEE:** Thunderhead Bay: storms tonight {or: in {N} nights}. Murderwings that level up in a Thunderhead storm become Skyflockors.
+> **MISS MATINEE:** Thunderhead Bay: storms tonight {or: in {N} nights}.
+> **MISS MATINEE:** Murderwings that level up in a Thunderhead storm become Skyflockors.
 > **MISS MATINEE:** And Mondays, Professor Crater finds a new pearl in the crater. She shouts. You'll hear it.
 
 **The Lobby's own showtimes:**
@@ -3248,7 +3255,7 @@ Every name below is new. Each has a verbal habit, so they sound like someone. Qu
 > **BERNADETTE PRUITT:** Bernadette Pruitt. House-sitter. The owners left. Forty years ago. I'm very committed.
 > **BERNADETTE PRUITT:** There's a little pale ghost-child who croaks. On the stairs. Under the covers. In the cupboard.
 > *(Croak. At the top of the stairs: a pale little frog-ghost in a too-big shirt. A Croakchild. It ducks behind the banister.)*
-> **BERNADETTE PRUITT:** It follows people home. It visits every house it can find. It doesn't want to be stuck in one.
+> **BERNADETTE PRUITT:** It tags along home with people. It visits every house it can find. It doesn't want to be stuck in one.
 > **BERNADETTE PRUITT:** A Croakchild grows into a Stairsulk at Lv 26, inside a house. This one. Any house.
 > **BERNADETTE PRUITT:** But a Stairsulk only grows into a Clingcurse at Lv 46, after it's seen ten houses up here. It's nosy.
 > **BERNADETTE PRUITT:** Here. A stamp card. Each Marquee house you walk into, you get a stamp. Ten stamps, then a level.
@@ -3270,7 +3277,8 @@ Every name below is new. Each has a verbal habit, so they sound like someone. Qu
 > **{PLAYER} chooses:**
 > - "I like bread." → **REGGIE LENS:** "...Dr. Kestrel told me about you. Okay. You're real."
 > - "Are YOU real?" → **REGGIE LENS:** "I hope so. I've been talking to my camera for three days. It's a good listener."
-> **REGGIE LENS:** I came to make a documentary. "The Woods Where Nobody Comes Back." Except I keep coming back. Every morning. Same tent.
+> **REGGIE LENS:** I came to make a documentary. "The Woods Where Nobody Comes Back."
+> **REGGIE LENS:** Except I keep coming back. Every morning. Same tent.
 > *(A little fawn made of twigs and leaves, with glowing green eyes, steps into the flashlight beam. A Twigfawn. It tilts its head at the camera.)*
 > **REGGIE LENS:** THAT. That's what I've been filming. It makes the stick figures. It's... decorating.
 > **REGGIE LENS:** Twigfawns grow into Stickstags at Lv 22, in a forest at night. These woods.
@@ -3279,7 +3287,8 @@ Every name below is new. Each has a verbal habit, so they sound like someone. Qu
 > **REGGIE LENS:** Use my tent. Sleep there with your Lantern off, and the night passes. I'll count. On camera.
 > **Rule:** resting in the Lost Pines Tent with your Lantern off moves the clock to dawn and counts 1 night for every Stickstag in your party (once per in-game night). After 3 nights, level it up with your Lantern off to get Corneroot.
 > **BATTLE:** Night-Vision Nora (Nightlens Lv 61, Tripodeer Lv 63, Stickstag Lv 64) *(she's filming Reggie filming you: "I can see you. In green. You look scared.")*
-> **REGGIE LENS (after 3 nights):** Night three. Reggie here. Something's in the corner of the tent. It's a Stickstag. It made me a little twig Reggie. I'm keeping it.
+> **REGGIE LENS (after 3 nights):** Night three. Reggie here. Something's in the corner of the tent.
+> **REGGIE LENS:** It's a Stickstag. It made me a little twig Reggie. I'm keeping it.
 
 ---
 
@@ -3308,7 +3317,8 @@ Every name below is new. Each has a verbal habit, so they sound like someone. Qu
 > **DESMOND BLOCKLEY:** Show a Stubbit a reel, and it becomes that genre's form. Slasher: Stubslash. Creature: Stubscale.
 > **DESMOND BLOCKLEY:** Ghost: Stubwhisp. Witch: Stubhex. Vampire: Stubfang. Space: Stubstar. Comedy: Stubgiggle. Footage: Stubstatic.
 > **DESMOND BLOCKLEY:** One reel per Stubbit. Once it's chosen, it's chosen. Like me and this job.
-> **DESMOND BLOCKLEY:** Stubbits hide in every aisle here. And on the Lobby carpet, under dropped popcorn. Catch a few. Catch all eight kinds. I'm not judging. They're cute.
+> **DESMOND BLOCKLEY:** Stubbits hide in every aisle here. And on the Lobby carpet, under dropped popcorn.
+> **DESMOND BLOCKLEY:** Catch a few. Catch all eight kinds. I'm not judging. They're cute.
 
 ---
 
@@ -3337,12 +3347,12 @@ Every name below is new. Each has a verbal habit, so they sound like someone. Qu
 
 ---
 
-### 14.7 The Dress-Up Page (wearable gear, a new system)
+### 14.7 The Wardrobe (wearable gear, a new system)
 
 **How it works:**
 - The player can now dress their character. Wearing a piece changes the player's look in the overworld and in battle intros.
 - There are **6 slots**: **Head, Top, Bottom, Shoes, Accessory, Back**. One piece per slot. All six can be worn at once, and their power-ups stack.
-- Change outfits any time outside battle, on the Lorebook's **Dress-Up Page** (unlocked in MAR-S09), or at Constance Hem's mirror in the Green Room (she comments on each outfit).
+- Change outfits any time outside battle, on the Lorebook's **Wardrobe** (unlocked in MAR-S09), or at Constance Hem's mirror in the Green Room (she comments on each outfit).
 - A power-up marked **(Marquee)** only works on Marquee islands. All others work everywhere.
 - **Field abilities** (marked ✦) are used with the field-move button when you're wearing the piece, like a travel move. They never block the main story: every place they reach is optional.
 - Gear never changes stats in battle directly. It changes catching, finding, moving and growing.
@@ -3504,7 +3514,8 @@ Every name below is new. Each has a verbal habit, so they sound like someone. Qu
 > **SAGE:** You know what that means. Double battle! Me and you! Against... whatever those are.
 > *(Out of the pines: half-sketched Echoes, white in the middle.)*
 > **BATTLE (double, with Sage):** Wild Corneroot Lv 74 + Wild Myththicket Lv 75 *(Sage fights beside you with {RIVAL_STARTER} Lv 76)*
-> **SAGE (mid-battle):** Remember the Blank Village? This is like that. But in the woods. And nobody's trying to erase my grandpa's bakery. Your grandpa's. Whatever.
+> **SAGE (mid-battle):** Remember the Blank Village? This is like that. But in the woods.
+> **SAGE:** And nobody's trying to erase my grandpa's bakery. Your grandpa's. Whatever.
 > *(After the battle, Edmund fills in the sketches. The Myththicket shrinks, embarrassed, into a Woodchum-sized blush and wanders off.)*
 > **SAGE:** Here. Plot Twist Popcorn. It's popcorn. The twist is that it's caramel.
 > **{PLAYER} got a TRAILER FRAME! (Lost Pines)**
@@ -3725,3 +3736,247 @@ Lines marked **Tip** explain an Ascension that isn't taught in a quest above.
 | **Lulu Spoke** | The tram | "Ding! Stop one, the silent lot! Stop two, the drive-in! Stop three, the fog! Stop four, the snow! Stop five, the store! Stop six, the pines! Ding! All aboard!" |
 | **Wardrobe Mistress Constance Hem** | The Green Room | See 14.7. "Mmf. Every costume has a story. Wear it like you mean it." |
 | **Understudy Ophelia Wings** | The Lobby | See MAR-E11. "I know Vincent's lines, too. IN A WORLD— no? Too soon? Too soon." |
+
+---
+
+### 14.10 Where every new method comes from
+
+#### Special methods and counters
+| Method | Echo it helps | Source (giver, place, quest) |
+|---|---|---|
+| Night / midnight / dawn / 3 AM | Gauntmole, Staircreep, Countacle, Howlhide (Dawnhowl), Blizzarine, Tallowisp, Mistclaw, Nightlens, Tripodeer, Mesaweb, Glidget (Mischglide), Pantherin, Popagloom | In-game clock; Miss Matinee's Showtimes (MAR-E01, MAR-E06); Dreamwalker Pajama Pants nap (MAR-S34) |
+| Full moon / blood moon | Howlhide (Lunarage), Duskcastle, Promswan (Tiaragale) | Moon calendar; Miss Matinee (MAR-E06); Noticeboard (PRO-E04, `01`) |
+| Clear sky | Pearlmouse | Drive-In forecast, Miss Matinee (MAR-E06) |
+| Fog or rain | Fogcrab | Graylight Point every night (14.2) |
+| Thunderstorm in Thunderhead Bay | Murderwing | Thunderhead Bay storms; forecast (MAR-E01, MAR-E06) |
+| In snow / cold place | Twinhog, Snowvixen, Belljingle, Seelemur | Snowdrift Grand Hotel, Arctic Outpost Set, Hilltop Cold Room (14.2) |
+| Sandy place | Formigant, Mesaweb, Burrowl | Starlite Drive-In mesa, Thunderhead Bay beach (14.2) |
+| Cave | Minemole | Old Mesa Mine, Coffin Cove (14.2, MAR-S32) |
+| Forest at night | Twigfawn | Camp Lost Pines, Stickwood (MAR-E14) |
+| Graveyard or dark place | Spherollo, Unseenewt, Stalkitten, Tombpaw | Hilltop Graveyard (Ottoline Ash), any dark place (14.2) |
+| In a house / 10 houses | Croakchild, Stairsulk | 12 Marquee houses; House Card (MAR-E13) |
+| Level up at a named place | Screenmoth (Static Video), Tallowisp (Lobby, midnight), Lagoonhand (Thunderhead Bay), Mistclaw (Thunderhead Bay, midnight), Typewrath (Arctic Outpost set), Arianight (Lobby, Encorelle) | Those maps (MAR-S31, MAR-E06, MAR-S17, MAR-S18, MAR-S23, MAR-S16) |
+| Coffin rest | Capelagic | Nurse Velvet's Coffin Bed, Green Room (MAR-E06) |
+| Max Bond / high Bond / low Bond | Howlhide (Dawnhowl), Lagoonhand (Murkregal), Arianight (Encorelle), Promswan (Crowncygne), Glimpsur (Sightmentor), Cabinchuck (Neighborbuck / Rumorchuck), Glidget (Snugglider), Foldwhisper, Pantherin | Bond check: Nurse Velvet (MAR-E06), Grandpa Wren (PRO-E03, `01`; Lobby after `HUSH_HOME`); treats (MAR-E12); Friendship Lanyard (MAR-S29) |
+| Party partners | Flockrow (2 Gale), Lambsight (2 Mind), Tomatumble (2 Tomatumble-line), Podling (partner Asleep) | Tips: Miss Perch, Mr. Quinn, Rusty Furrow (14.9); Mrs. Pillowby (MAR-S34) |
+| While Asleep | Napsloth (itself), Podling (a partner) | Lullaby Tea (MAR-S34; Concessions) |
+| Duet event | Arianight (Encorelle) | Organist Marguerite's duet (MAR-S16, repeatable) |
+| Prom event | Promswan (Crowncygne) | "Slow Dance at Dreamlane High" (MAR-S26) |
+| Twist Ending event | Glimpsur (Twistghast) | "The Twist" (MAR-S27) |
+| Campfire Rumor + low Bond | Cabinchuck (Rumorchuck) | "Campfire Rumors" (MAR-S29) |
+| Trade | Lagoonhand (Tankrage) | Dr. Vance's Aquarium Loan (MAR-S17); Barter Bea (PRO-E02, `01`); Swap-Shop Sally (CAP-S06, `03`) |
+| 30 battle wins | Mandimesa | Colonel Sandoval's tally (MAR-E08) |
+| 10 wins without moving first | Rumblemaw | Earlene Dunn's count and Sand Weights (MAR-E08) |
+| 10 wins without sound moves | Silencale | The Stillwaters (MAR-E09); sound-move list (14.2) |
+| 20 Fear hits on its side | Tinglepede | Percival's Shiver Screening (MAR-E07); Fear-move list (14.2) |
+| 10 restores from 1 HP | Fenderbug | Roz Tread's Demolition Derby (MAR-E10) |
+| 20 treats | Oozeplop, Feedleaf | Popcorn Pete's tally (MAR-E12) |
+| 9 faint-and-revive loops in a day | Partymask (Loopbreaker) | "Same Day Again" (MAR-S28); "Loops today" counter |
+| Lose a battle on Dec 24 | Naughtyhorn | Nils's snowball exhibition with the Holly Wreath (MAR-S25) |
+| Lantern out, 3 nights | Stickstag | Reggie Lens's tent (MAR-E14) |
+| Steps (5,000 / 20,000) | Pursuell, Endlesshell | Any walking; Ranger Holloway's tip (14.9) |
+| 12 Spirit-types inscribed | Spectacler | Dr. Peep (MAR-E16); Haunt Bell (MAR-S06) |
+| Your birthday | Loopossum | Set with Miss Matinee (MAR-E06) |
+| Feb 14 | Shaftmask (with Candy Heart) | Calendar (MAR-E06); Hap Hollister (MAR-S32) |
+| Plain "Level up" after a split | Snarlret, Tankrage, Slowmorph, Crowncygne, Twistghast, Loopbreaker, Rumorchuck, Mischglide | Its very next level-up after the split stage (shown on its summary page as "Ready to grow") |
+
+#### Move tutors
+| Move | Free tutor | Backup tutor |
+|---|---|---|
+| Organ Dirge | Organist Marguerite Pell, Opera cellars (MAR-S16) | Understudy Ophelia, Lobby (MAR-E11) |
+| Mirror Call | Honoria Glass, Funhouse Beehive (MAR-E11) | Ophelia |
+| Happy Thought | Marshall Puffington, Carnival parade (MAR-E11) | Ophelia |
+| Name Call | Ms. Delphine Waite, Hilltop attic (MAR-E11) | Ophelia |
+| Showstopper | Petunia Vine, Deadmart florist (MAR-E11) | Ophelia |
+| Vanishing Act | Clarence Vane, Lab Stage (MAR-E11) | Ophelia |
+
+#### One-time encounters
+| Echo | How | Quest |
+|---|---|---|
+| Mudwarden | Write the glowing word on the riverbank giant, then battle it | MAR-S12 (respawns after MAR-X05, or nightly with `HOME`) |
+| Saucermanta | Light the 4 floodlights without looking at the cloud | MAR-S21 (respawns after MAR-X05) |
+| Portrapuss | Play the piano in the Portrait Gallery | After MAR-S27 (respawns weekly) |
+
+#### Item table: evolution items, held items, treats and key items
+| Item | Kind | Effect | Where to get it |
+|---|---|---|---|
+| **Silent Reel** | Evolution | Staircreep → Nocturat (use at midnight); Somnamble → Zigzaggard | Barnaby Somnus (MAR-S10), Ada Flicker (MAR-S11); then Ada's shop, 3,000 coins |
+| **Ancient Scroll** | Evolution | Tombpaw → Sarcophex (use in a dark place) | Dr. Dustbury, Tomb Stage (MAR-S13) |
+| **Calm Tonic** | Evolution | Tonicub → Dapperret | Dr. Fennimore (MAR-S14, free if chosen); then his lab, 2,500 coins |
+| **Wild Tonic** | Evolution | Tonicub → Snarlret | Dr. Fennimore (MAR-S14, free if chosen); then his lab, 2,500 coins |
+| **Classic Reel** | Evolution | Telepod → Swapwing | Buck Starling (MAR-S19, free if chosen); then the snack bar, 4,000 coins |
+| **Remake Reel** | Evolution | Telepod → Slowmorph | Buck Starling (MAR-S19, free if chosen); then the snack bar, 4,000 coins |
+| **Giant Pearl** | Held (evolution) | Towermouse levels up holding it → Colossmouse | Professor Crater (MAR-S20); 1 more every Monday |
+| **Ghost Glasses** | Evolution | Peeperier → Spectacler. Also lets you see the Hilltop's 12 ghosts | Dr. Peep (MAR-E16); then 3,000 coins |
+| **Snowbound Room Key** | Held (evolution) | Hedgemaze levels up holding it → Typewrath. Opens Room 12-B (free rest) | Hedge maze, Snowdrift Grand Hotel (MAR-S23) |
+| **Candy Heart** | Held (evolution) / treat | Shaftmask levels up holding it on Feb 14 → Valentunnel. Can be fed as a treat | Hap Hollister (MAR-S32, 3, plus 3 free every Feb 14); Concessions in February, 300 coins |
+| **Midnight Snack** | Held (evolution) | Glidget levels up after midnight holding it → Mischglide | Mrs. Thimble (MAR-S30); Concessions after midnight, 800 coins |
+| **Roll of Red Tape** | Held (evolution) | Dialupwing Lv 44+ holding it → Tapesealed | Juno Kessler (MAR-S31); then 2,000 coins |
+| **Moon Charm** | Evolution | Blizzarine → Yukimantle (use at midnight) | Grandmother Setsu (MAR-S24); 1 more each full moon |
+| **Pop-Up Book** | Evolution | Popagloom → Foldwhisper (use at night) | Mrs. Fold (MAR-S33); 2 spares, 1 per week |
+| **Slasher / Creature / Ghost / Witch / Vampire / Space / Comedy / Footage Reel** | Form change (not used up) | Stubbit → Stubslash / Stubscale / Stubwhisp / Stubhex / Stubfang / Stubstar / Stubgiggle / Stubstatic | The eight aisles of Vault Video (MAR-E15); spares from Desmond, 3,000 coins |
+| **Lullaby Tea** | Battle item | Puts one of your own Echoes to sleep for 2 turns (for Napsloth, Podling, Dozeclaw) | Mrs. Pillowby (MAR-S34, 5); then Concessions, 400 coins |
+| **Sand Weights** | Held | The holder always moves after the foe (for Rumblemaw's count) | Earlene Dunn (MAR-E08) |
+| **River Stone** | Held | Restores 1/16 HP each turn on the Silent Backlot | Mudwarden with the word HOME (MAR-S12) |
+| **Holly Wreath** | Key | Unlocks Nils's Christmas Eve snowball battle (lose it to grow Naughtyhorn) | Nils Bellweather (MAR-S25) |
+| **House Card** | Key | Stamps the 12 Marquee houses (Stairsulk count) | Bernadette Pruitt (MAR-E13) |
+| **Tram Pass** | Key | Rides the Backlot Tram to the six film sets | Lulu Spoke (MAR-S09) |
+| **Trailer Frames** (x6) | Key | Open the Cutting Room Floor | MAR-X02, MAR-X03 |
+| **Premiere Pass** | Key | Weekly Premiere rematches (Lv 75) | Miss Matinee (MAR-X05) |
+| **Popcorn Ball** | Treat | +Bond; counts as 1 treat | Dolly Swift (MAR-S22, 10); Concessions 200 coins (Dolly: 100 after MAR-S22) |
+| **Shepherd's Biscuit** | Treat | +1 Bond heart (once a day per Echo); counts as 1 treat | Gideon Hale (MAR-S15, 5); Dr. Vance (MAR-S17, 3); Burl (MAR-S29, 5); Mossgrove cabin shop (TRUTH) |
+| **Slice of Birthday Cake** | Treat | +Bond; counts as 1 treat | Tess Daybreak (MAR-S28); Tess gives 1 a day afterward |
+| **Plot Twist Popcorn** | Treat | +Bond; counts as 1 treat | Sage (MAR-X03) |
+| **Wardrobe** | System | Unlocks wearable gear | Constance Hem (MAR-S09) |
+
+---
+
+### 14.11 Evolution checklist for the new families
+
+| Echo | Requirement | Where/how (mission ID) |
+|---|---|---|
+| Gauntmole → Staircreep | Lv 30 at night | Ada Flicker (MAR-S11) |
+| Staircreep → Nocturat | **Silent Reel** at midnight | MAR-S10, MAR-S11; Ada's shop |
+| Squidcount → Capelagic | Lv 16 | Wild at Coffin Cove |
+| Capelagic → Countacle | Lv 30 after a coffin rest | Nurse Velvet's Coffin Bed (MAR-E06); Countess Tidewater (14.9) |
+| Countacle → Duskcastle | Lv 42 at midnight | Calendar (MAR-E06) |
+| Duskcastle → Bloodmoorn | Level up on a blood moon | Calendar (MAR-E06) |
+| Wrapkit → Tombpaw | Lv 22 | Dr. Dustbury (MAR-S13) |
+| Tombpaw → Sarcophex | **Ancient Scroll** in a dark place | MAR-S13 |
+| Glassprig → Unseenewt | Lv 25 | Clarence Vane (MAR-E11) |
+| Unseenewt → Vanishire | Level up with evasion raised in a dark place | Vanishing Act tutor (MAR-E11) |
+| Moonpup → Howlhide | Lv 20 | Gideon Hale (MAR-S15) |
+| Howlhide → Lunarage | Lv 36 under a full moon | MAR-S15; calendar (MAR-E06) |
+| Howlhide → Dawnhowl (split) | Lv 36 at dawn with max Bond | MAR-S15; dawn (MAR-E06) |
+| Gillotl → Lagoonhand | Lv 22 | Dr. Vance (MAR-S17) |
+| Lagoonhand → Murkregal | Level up in Thunderhead Bay with max Bond | MAR-S17 |
+| Lagoonhand → Tankrage (split) | Trade | Aquarium Loan (MAR-S17); Barter Bea (PRO-E02) |
+| Tankrage → Landgill | Its next level-up | MAR-S17 |
+| Maskwhit → Arianight | Lv 24 | Marguerite (MAR-S16) |
+| Arianight → Crescendusk | Lv 40 knowing **Organ Dirge** | MAR-S16; Ophelia (MAR-E11) |
+| Arianight → Encorelle (split) | Level up in the Lobby with max Bond after the duet | Duet (MAR-S16); Lobby (MAR-E06) |
+| Tonicub → Dapperret | **Calm Tonic** | MAR-S14 |
+| Dapperret → Physicorn | Lv 38 during the day | MAR-S14 |
+| Tonicub → Snarlret (split) | **Wild Tonic** | MAR-S14 |
+| Snarlret → Foggrime | Its next level-up | MAR-S14 |
+| Napsloth → Somnamble | Level up while it is Asleep | Lullaby Tea (MAR-S34); Barnaby (MAR-S10) |
+| Somnamble → Zigzaggard | **Silent Reel** | MAR-S10, MAR-S11 |
+| Mudwarden | Single stage | One-time encounter (MAR-S12) |
+| Antomic → Formigant | Lv 18 | Colonel Sandoval (MAR-E08) |
+| Formigant → Mandimesa | Lv 32 in a sandy place | The Mesa (MAR-E08) |
+| Mandimesa → Queenucle | Lv 48 after 30 wins | Tally board (MAR-E08) |
+| Gloopling → Oozeplop | Lv 15 | Dolly Swift (MAR-S22) |
+| Oozeplop → Gelatonne | Level up after 20 treats | Treat tally (MAR-E12) |
+| Gelatonne → Absorbath | Lv 50 | Level |
+| Buzzlet → Telepod | Lv 20 | Buck Starling (MAR-S19) |
+| Telepod → Swapwing | **Classic Reel** | MAR-S19 |
+| Telepod → Slowmorph (split) | **Remake Reel** | MAR-S19 |
+| Slowmorph → Fusionfly | Its next level-up | MAR-S19 |
+| Pearlmouse → Towermouse | Lv 28 at night under a clear sky | Professor Crater (MAR-S20); forecast (MAR-E06) |
+| Towermouse → Colossmouse | Level up holding a **Giant Pearl** | MAR-S20 |
+| Podling → Duplipod | Level up with another party member Asleep | Mrs. Pillowby, Lullaby Tea (MAR-S34) |
+| Webbadune → Mesaweb | Lv 20 | Colonel Sandoval (MAR-E08) |
+| Mesaweb → Canyonarach | Lv 44 in a sandy place at night | MAR-E08 |
+| Tinglepede → Shivermaw | Level up after 20 Fear moves hit its side | Shiver Screening (MAR-E07) |
+| Peeperier → Spectacler | **Ghost Glasses** | MAR-E16 |
+| Spectacler → Dozenghast | Level up with 12 Spirit-types inscribed | MAR-E16; Haunt Bell (MAR-S06) |
+| Waxolotl → Tallowisp | Lv 26 | Sir Lionel Tallow (14.9) |
+| Tallowisp → Museumolt | Level up in the Lobby at midnight | Sir Lionel (14.9); Miss Matinee (MAR-E06) |
+| Pantherin → Stalkitten | Level up with high Bond (4+ hearts) at night | Odile Noir (14.9); Nurse Velvet's Bond check (MAR-E06) |
+| Stalkitten → Noirpanther | Lv 40 in a dark place | Odile Noir (14.9) |
+| Perchcrow → Flockrow | Lv 15 | Miss Perch (14.9) |
+| Flockrow → Gatherave | Lv 28 with 2 Gale types in the party | Miss Perch (14.9) |
+| Gatherave → Murderwing | Lv 42 | Level |
+| Murderwing → Skyflockor | Level up in a Thunderhead Bay thunderstorm | Miss Perch (14.9); forecast (MAR-E06) |
+| Lambsight → Flockmind | Lv 25 with 2 Mind types in the party | Mr. Quinn (14.9) |
+| Flockmind → Hivewool | Lv 45 | Level |
+| Cygnelle → Promswan | Lv 18 | Daisy Swale (MAR-S26) |
+| Promswan → Tiaragale | Lv 36 in the Lobby on a blood moon night | MAR-S26; calendar (MAR-E06) |
+| Promswan → Crowncygne (split) | Lv 36 with max Bond | MAR-S26 |
+| Crowncygne → Promregent | Its next level-up | MAR-S26 |
+| Twinhog → Hedgemaze | Lv 20 in snow | Bellhops (MAR-S23) |
+| Hedgemaze → Typewrath | Level up holding the **Snowbound Room Key** | MAR-S23 |
+| Typewrath → Overlodge | Lv 50 at the Arctic Outpost set | Hester Inkley (MAR-S23, 14.9) |
+| Fogcrab → Mistclaw | Lv 24 in fog or rain | Abner Wick (MAR-S18) |
+| Mistclaw → Wreckhaze | Level up at Thunderhead Bay at midnight | MAR-S18; Elspeth Marsh (14.9) |
+| Chromadil → Spherollo | Lv 22 | Ottoline Ash (14.9) |
+| Spherollo → Undertaller | Lv 44 in a graveyard or dark place | Hilltop Graveyard; Ottoline Ash (14.9) |
+| Fenderbug → Tailfinor | Lv 30 after 10 restores from 1 HP | Demolition Derby (MAR-E10) |
+| Minemole → Shaftmask | Lv 22 in a cave | Old Mesa Mine (MAR-S32) |
+| Shaftmask → Valentunnel | Level up holding a **Candy Heart** on Feb 14 | MAR-S32; calendar (MAR-E06) |
+| Mirrorbee → Hivegleam | Lv 22 | Honoria Glass (MAR-E11) |
+| Hivegleam → Swarmglass | Use **Mirror Call** 5 times in one battle | MAR-E11 |
+| Glidget → Snugglider | Lv 30 with max Bond in the daytime, not in bright sunlight | Mrs. Thimble (MAR-S30) |
+| Glidget → Mischglide (split) | Level up after midnight holding a **Midnight Snack** | MAR-S30 |
+| Mischglide → Prankmaw | Its next level-up | MAR-S30 |
+| Burrowl → Quakeworm | Lv 18 in a sandy place | Earlene Dunn (MAR-E08) |
+| Quakeworm → Rumblemaw | Lv 34 | Level |
+| Rumblemaw → Dunebellow | Level up after 10 wins without moving first | Sand Weights (MAR-E08) |
+| Mallowpup → Puffsquish | Lv 20 | Marshall Puffington (MAR-E11) |
+| Puffsquish → Stompuff | Level up in a battle where it used **Happy Thought** | MAR-E11 |
+| Afterbug → Bioscarab | Lv 22 | Delphine Waite (MAR-E11) |
+| Bioscarab → Waitroomor | Use **Name Call** 3 times in a row | MAR-E11 |
+| Snapsprout → Feedleaf | Lv 16 | Petunia Vine (MAR-E11) |
+| Feedleaf → Chompetal | Level up after 20 treats | MAR-E12 |
+| Chompetal → Floracroon | Lv 50 knowing **Showstopper** | MAR-E11 |
+| Tomatumble → Saucerush | Lv 25 with 2 other Tomatumble-line Echoes in the party | Rusty Furrow (14.9) |
+| Croakchild → Stairsulk | Lv 26 in a house | Bernadette Pruitt (MAR-E13) |
+| Stairsulk → Clingcurse | Lv 46 after visiting 10 Marquee houses | House Card (MAR-E13) |
+| Screenmoth → Dialupwing | Level up at Static Video | Juno Kessler (MAR-S31) |
+| Dialupwing → Tapesealed | Lv 44 holding a **Roll of Red Tape** | MAR-S31 |
+| Snowvixen → Blizzarine | Lv 24 in snow | Grandmother Setsu (MAR-S24) |
+| Blizzarine → Yukimantle | **Moon Charm** at midnight | MAR-S24 |
+| Portrapuss | Single stage | One-time encounter (after MAR-S27) |
+| Twigfawn → Stickstag | Lv 22 in a forest at night | Reggie Lens (MAR-E14) |
+| Stickstag → Corneroot | Level up with the Lantern out after 3 nights | Lost Pines Tent (MAR-E14) |
+| Nightlens → Tripodeer | Lv 20 at night | Gordon Haskell (14.9) |
+| Tripodeer → Footagaunt | Level up at 3 AM | Gordon Haskell (14.9); calendar (MAR-E06) |
+| Seelemur → Glimpsur | Lv 22 in a cold place | Mr. Lark (MAR-S27) |
+| Glimpsur → Sightmentor | Lv 42 with max Bond | MAR-S27 |
+| Glimpsur → Twistghast (split) | Level up after the Twist Ending event | MAR-S27 (`MAR_TWIST`) |
+| Twistghast → Revealemur | Its next level-up | MAR-S27 |
+| Trailsnail → Pursuell | Lv 15 | Ranger Holloway (14.9) |
+| Pursuell → Stillstride | Walk 5,000 steps with it in the party | 14.9 |
+| Stillstride → Endlesshell | Lv 40 | Level |
+| Endlesshell → Neverslow | Walk 20,000 steps with it in the party | 14.9 |
+| Hushear → Silencale | Lv 22 | The Stillwaters (MAR-E09) |
+| Silencale → Quietfold | Level up after 10 wins without sound moves | MAR-E09 |
+| Loopossum → Partymask | Lv 20 on your birthday | Tess (MAR-S28); birthday (MAR-E06) |
+| Partymask → Repeatdusk | Lv 40 | MAR-S28 |
+| Partymask → Loopbreaker (split) | Faint and be revived 9 times in one in-game day | MAR-S28 |
+| Loopbreaker → Sunrisossum | Its next level-up | MAR-S28 |
+| Woodchum → Cabinchuck | Lv 20 | Burl Mossgrove (MAR-S29) |
+| Cabinchuck → Neighborbuck | Lv 38 with max Bond | MAR-S29 |
+| Cabinchuck → Rumorchuck (split) | Level up with low Bond after hearing the Campfire Rumor | MAR-S29 (`MAR_RUMOR`) |
+| Rumorchuck → Myththicket | Its next level-up | MAR-S29 |
+| Stubbit → 8 forms | Watch the matching Genre Reel | Vault Video (MAR-E15) |
+| Popagloom → Foldwhisper | **Pop-Up Book** at night | MAR-S33 |
+| Foldwhisper → Cellarfold | Level up with max Bond | MAR-S33 |
+| Saucermanta | Single stage | One-time encounter (MAR-S21) |
+| Belljingle → Naughtyhorn | Lv 25 in snow | Nils (MAR-S25) |
+| Naughtyhorn → Yuletower | Level up on Dec 24 after losing a battle | Holly Wreath snowball battle (MAR-S25); calendar (MAR-E06) |
+
+**New landmarks on the Marquee map:** the Grand Staircase, the Tomb, the Opera Organ (Silent Backlot); the Big Screen, the Mesa, the Mine (Starlite Drive-In); the Lighthouse and Lantern Lagoon (Graylight Point); the Hedge Maze and the Writing Room (Snowdrift Grand Hotel); the Monitor Wall (Vault Video); the Ranger Tower and the Stickwood (Camp Lost Pines); the Hilltop Graveyard.
+
+---
+
+### 14.12 Notes for other files and the engine
+
+**For `09_ITEMS_AND_EVOLUTION_GUIDE.md`:** add the 14.11 rows to the Marquee table, and the 14.10 item table to Section 3.
+**For `00_STORY_BIBLE.md`:** the Wardrobe (wearable gear) is a new system; add it to Section 3 (collectibles) and to the list of what every Realm file contains, if other Realms add gear too. The name "Wardrobe" matches the Sakuraden expansion; if the Realms pick a different name, change it here.
+**For `01_PROLOGUE_HUB_AND_FINALE.md`:** the Noticeboard (PRO-E04) should also show the blood moon, your birthday, Feb 14 and Dec 24, so the Marquee calendar matches.
+
+**Engine rules this section needs:**
+1. **Gear system:** 6 slots (Head, Top, Bottom, Shoes, Accessory, Back), one item each, stacking power-ups, Marquee-only flags, and field abilities (✦) on the field-move button.
+2. **"Dark place" check:** Lantern off on a Marquee island at night, plus fixed dark maps (14.2).
+3. **Blood moon:** the full-moon night, flagged as "blood moon" while on any Marquee island.
+4. **Player birthday** stored on the save (`BIRTHDAY`), default the save's start date.
+5. **Per-Echo counters:** battles won; wins without moving first; wins without sound moves; Fear hits on its side; treats eaten; restores from exactly 1 HP; faint-and-revive loops per in-game day; Lantern-out nights at the Lost Pines tent; Marquee houses visited (shared, on the House Card).
+6. **Tags:** a **sound** tag on moves (Hushear) and a **Fear** tag (Tinglepede); Fender Tap (leaves the target at 1 HP).
+7. **Event flags that count as "seen" for every Echo of a line:** `MAR_DUET` (only Echoes in the party at the time), `MAR_TWIST`, `MAR_RUMOR`.
+8. **"Its next level-up" after a split:** the roster's plain "Level up" for Tankrage, Snarlret, Slowmorph, Crowncygne, Twistghast, Loopbreaker, Rumorchuck and Mischglide is read as "Ascends at its very next level-up."
+9. **Reusable form items:** the eight Genre Reels are not used up.
+10. **Coffin rest mark:** "Rested in a coffin" lasts until the Echo's next level-up.
+11. **Time-skip nap** (Dreamwalker Pajama Pants) to dusk, midnight, 3 AM or dawn.
+12. **Saucermanta's Look Away** command (a battle option that replaces a move).
+13. **Lullaby Tea:** a battle item that puts your own Echo to sleep.
