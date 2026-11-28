@@ -3129,3 +3129,25 @@ Plain "Level N" steps are left out unless they need a time, place or weather. Sp
 | **Moves:** Bow, Roll Out, Surf (battle), Warning Cry | Moves | Tutors in this file; Bow, Roll Out and Surf also at the Bindery (PRO-E01) once met |
 | **Bracken, Morven, Dash and Priya** | Pageturner | 9 more calls toward Dialhoot (13.10) |
 | `09_ITEMS_AND_EVOLUTION_GUIDE.md` | To update | Add the 13.13 rows and the 13.12 items when this expansion is approved |
+
+### New evolution stages (every family evolves at least twice)
+
+The roster now gives every Hollowmere family at least two evolutions. Existing stages and methods are unchanged; these stages are added after them.
+
+| Family | New stage(s) | How it evolves | Where / how the player learns it |
+|---|---|---|---|
+| Antlerhop | Sagerack, Mesacrown | Jackhorn → Sagerack at Lv 36; Sagerack → Mesacrown: level up on Redrock Mesa during a full moon | Cowboy Dusty (Whispering Pines): "Big ones grow at thirty-six. The biggest wait for a full moon on the Mesa." Morven's Almanac shows the next full moon |
+| Strollet | Moonstilt | Nightstrider → Moonstilt: level up after walking 3,000 steps together with it leading the party | Lenny Okafor (Lamplight Lane, night): "Tape shows it walks with you. Keep walking. It gets taller." |
+| Doverling | Wallperch, Glowgourd, Orangaze | Doverling → Wallperch at Lv 24; Wallperch → Glowgourd: level up at night knowing Warning Cry; Glowgourd → Orangaze at Lv 52 | Farmer Ezra Coyle (Coyle Goat Farm): "That wall-sitter's not a problem, exactly. Teach it Nuala's cry and it lights up at night." Warning Cry from Nuala O'Dea, **HOL-E10** |
+| Tsuchibun | Chirpwheel, Barrelcoil, Hillhoop | Rollsnake → Chirpwheel at Lv 34; Chirpwheel → Barrelcoil: win 3 battles in a row with it leading; Barrelcoil → Hillhoop at Lv 58 | Cowherd Vreni (Crooked Pass, after her battle): "Win three in a row with it in front. It rolls itself into a barrel, so proud." |
+| Burblet | Frabjowyrm | Whifflewyrm → Frabjowyrm: "Listen to a story" at the Barrow's Rest campfire, then level up | Poet Barnaby (Whispering Pines): "A good tale by Barrow's fire and it turns frabjous! Also made that word up. Mostly." |
+| Tiltkid | Slopecrest, Spiralhorn | Lopsidram → Slopecrest: level up during a blizzard on Frostpeak; Slopecrest → Spiralhorn at Lv 54 | Lise Abegg (Crooked Pass): "Blow the Alpenhorn and level your ram in the snow. Round and round, bigger and bigger." Alpenhorn from **HOL-S12** |
+| Lurktrunk | Barkpeek, Pinelurk | Lurktrunk → Barkpeek at Lv 26; Barkpeek → Pinelurk: level up in fog in Whispering Pines | Lumberjack Ole (Old Lumber Camp, after his battle): "Mine grew in the fog. I think. I never saw it. It was behind me." |
+| Fizzgrem | Boltbaron, Hangarking | Wrenchgrem → Boltbaron at Lv 40 at max Bond; Boltbaron → Hangarking: level up in the Stormtower hangar after HOL-M06 | Tobias (Stormtower hangar, after HOL-S21): "Sorry! Friendly ones grow at forty. And after the Redactors are gone, the hangar is theirs. Sorry." |
+| Kindlekin (Hushfoot) | Bigshroud | Lv 40 | The Storytellers' Circle, Barrow's Rest: Barrow says every story grows a second chapter |
+| Kindlekin (Mistneck) | Lochveil | Level up in fog at Loch Morrow | Fergus (Fog Horn, **HOL-S04**): "Blow the horn by the loch. The wee smoky one will feel at home." |
+| Kindlekin (Lampwing) | Glarewing | Level up at night on the Silver Bridge | Mabel (Silver Bridge booth): "Red eyes on a bridge at night. Mark my words, it'll want to be there." |
+| Kindlekin (Emberhoof) | Pyrehoof | Lv 38 at max Bond | Jolene Hatch (Storytellers' Circle): "The Barrens devil grows when it trusts you. Thirty-eight, and fond of you." |
+| Kindlekin (Sparkstitch) | Boltstitch | Level up during a thunderstorm in Gravenhollow | Dr. Galvani (Castle Lab): her barometer forecasts the next storm |
+| Kindlekin (Quillhop) | Spinebound | Level up in the rain | Bog Fisher Nell (Frog Whistle, **HOL-S11**): "Whistle up some rain. Quills love a puddle." |
+| Kindlekin (Foglore) | Mythmantle | Level up after HOL-S33 is complete | Tío Nando (Storytellers' Circle, after HOL-S33): "Now that every version is written down, the fog-child can wear them all." |
