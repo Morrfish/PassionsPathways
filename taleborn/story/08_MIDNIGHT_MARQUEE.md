@@ -2430,11 +2430,12 @@ Every name below is new. Each has a verbal habit, so they sound like someone. Qu
 > **CONCIERGE HEARTHSTONE:** And these boots, from the lost-and-found. Forty winters lost. Now found.
 > **{PLAYER} got the SNOWDRIFT LODGE BOOTS!**
 > **JASPER:** The Twinhogs, by the way—
-> **JUNIPER:** —become Hedgemazes when they level up holding that key. They—
+> **JUNIPER:** —grow into Hedgemazes at Lv 20, in snow. Here, it's always—
+> **BOTH:** —snowing.
+> **JASPER:** And a Hedgemaze that levels up holding that key—
+> **JUNIPER:** —becomes a Typewrath. They—
 > **BOTH:** —love that key.
-> **JASPER:** And Twinhogs grow up at Lv 20, in snow. Here, it's always—
-> **JUNIPER:** —snowing.
-> **HESTER INKLEY:** And the Hedgemazes grow into... typewriters. Typewraths. At Lv 50, at the research base next door.
+> **HESTER INKLEY:** And a Typewrath at Lv 50 grows into the whole hotel. Overlodge. But only at the research base next door.
 > **HESTER INKLEY:** The Arctic Outpost set. Something about the cold, the snow and a scientist's notes. Ugh. It's a writer's thing.
 
 **Result:** Room 12-B is a free Healing Inn. If you chose OUT, Hester finishes her book ("The Hotel That Wanted a Guest") and gives you a signed copy (a Lorebook page). If STAY, the hotel ballroom holds a weekly party where Twinhogs appear twice as often.
@@ -3052,7 +3053,7 @@ Every name below is new. Each has a verbal habit, so they sound like someone. Qu
 > **MISS MATINEE:** Starlite Drive-In: clear skies tonight {or: cloudy tonight, clear in {N} nights}. Pearlmice at Lv 28 go Towermouse on a clear night!
 > **MISS MATINEE:** Graylight Point: fog. Every night. They keep a whole fog machine. Fogcrabs at Lv 24 grow in it.
 > **MISS MATINEE:** Snowdrift Grand: snow, snow, snow. Twinhogs, Snowvixens, Belljingles all love it.
-> **MISS MATINEE:** Thunderhead Bay: storms tonight {or: in {N} nights}. Gatheraves at 42 and up turn Murderwing in a Thunderhead storm.
+> **MISS MATINEE:** Thunderhead Bay: storms tonight {or: in {N} nights}. Murderwings that level up in a Thunderhead storm become Skyflockors.
 > **MISS MATINEE:** And Mondays, Professor Crater finds a new pearl in the crater. She shouts. You'll hear it.
 
 **The Lobby's own showtimes:**
@@ -3249,7 +3250,7 @@ Every name below is new. Each has a verbal habit, so they sound like someone. Qu
 > *(Croak. At the top of the stairs: a pale little frog-ghost in a too-big shirt. A Croakchild. It ducks behind the banister.)*
 > **BERNADETTE PRUITT:** It follows people home. It visits every house it can find. It doesn't want to be stuck in one.
 > **BERNADETTE PRUITT:** A Croakchild grows into a Stairsulk at Lv 26, inside a house. This one. Any house.
-> **BERNADETTE PRUITT:** But a Stairsulk only grows into a Clingcurse after it's seen ten houses up here. It's nosy.
+> **BERNADETTE PRUITT:** But a Stairsulk only grows into a Clingcurse at Lv 46, after it's seen ten houses up here. It's nosy.
 > **BERNADETTE PRUITT:** Here. A stamp card. Each Marquee house you walk into, you get a stamp. Ten stamps, then a level.
 > **{PLAYER} got the HOUSE CARD!**
 > **BATTLE:** Wild Croakchild Lv 58 *(it pops out from under the covers in the main bedroom; jump scare if your Lantern's out)*
@@ -3674,7 +3675,7 @@ Lines marked **Tip** explain an Ascension that isn't taught in a quest above.
 | **Jasper and Juniper Larkspur** | **JASPER:** "Ice machine's on the—" **JUNIPER:** "—second floor. It's haunted. It only makes—" **BOTH:** "—very cold ice." |
 | **Grandmother Setsu** | See MAR-S24. "Every snowflake is a story. Most of them are about snow." |
 | **Toymaker Nils Bellweather** | See MAR-S25. "Ho. Still just the one. Working on it." |
-| **Novelist Hester Inkley** | **Tip:** "Twinhogs become Hedgemazes holding Room 12-B's key. Hedgemazes become Typewraths at Lv 50, but only at the Arctic Outpost set next door." / "And a Typewrath? Level it at Lv 50... no, wait, it's done. Overlodge. The whole hotel, in one Echo. Never finished my sentence. It's fine. It's FINE." *(Typewrath → Overlodge is the last stage: Typewrath Lv 50 at the Outpost becomes Overlodge.)* |
+| **Novelist Hester Inkley** | **Tip:** "Twinhogs become Hedgemazes at Lv 20, in snow. A Hedgemaze holding Room 12-B's key, at its next level, becomes a Typewrath." / "And a Typewrath at Lv 50, at the Arctic Outpost set next door, becomes... the whole hotel. Overlodge. In one Echo. I never finished my sentence about it. It's fine. It's FINE."  |
 | **Ski Instructor Bjorn** | "Knees bent! Lean forward! You are now skiing! You are now in a snowbank! Good!" |
 | **Guest, Mr. Prickett** | After MAR-S25: "The soup is cold. I am saying that NICELY now. Cold. Soup. Nicely." |
 | **Lost guest, Ms. Varga** | "I went to get ice. That was in 1985. I think I'm close." |
@@ -3695,7 +3696,7 @@ Lines marked **Tip** explain an Ascension that isn't taught in a quest above.
 | **Burl and Otto Mossgrove** | See MAR-S29. **BURL:** "Morning! Fish are biting. Otto's biting too. Breakfast. Not people. Breakfast." *(Otto nods.)* |
 | **Chaz and Kimberly** | TRUTH: "We're in the cabin guys' fan club now. There are two members. It's us." / RUMOR: "We heard the cabin guys are actually NICE. ...That's even scarier." |
 | **Documentarian Reggie Lens** | See MAR-E14. "Day eleven. Reggie here. I've stopped looking for the way out. I like it here." |
-| **Ranger Holloway** | **Tip:** "Trailsnails? They follow you. Always. Lv 15, they're Pursuells. Then walk 5,000 steps with one in your party." / "Stillstride at Lv 40. Then 20,000 more steps for an Endlesshell, and it'll be a Neverslow. Slowest race in history. It always wins." |
+| **Ranger Holloway** | **Tip:** "Trailsnails? They follow you. Always. Lv 15, they're Pursuells. Walk 5,000 steps with a Pursuell in your party and it's a Stillstride." / "A Stillstride at Lv 40 becomes an Endlesshell. Walk 20,000 more steps with that one, and it's a Neverslow. Slowest race in history. It always wins." |
 | **Night-Vision Nora** | "Everything looks green to me. My Echoes. You. My sandwich." |
 | **Lost scout, Bodie** | "I'm earning my 'Lost in the Woods' badge. I think I've earned it. Can someone tell the badge people?" |
 
