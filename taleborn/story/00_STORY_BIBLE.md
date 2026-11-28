@@ -269,7 +269,7 @@ Each row names the Echo that evolves when the condition is met (same as the 'Evo
 | Saturdaze | Remaster Reel | Side quest |
 | Rocketyote | Mail-Order Crate | Side quest |
 | Soakster | Move: Bubble Blow | Move tutor |
-| Bubblebod | Level up at Pineapple Reef | Landmark |
+| Bubblebod | Level up at Conch Reef | Landmark |
 | Snackpup | 10 Mystery Snacks | Mystery Snack Club side quest (Hollowmere's HOL-E02 gives 3 that also count) |
 | Whirlspin | Use spinning moves 50 times | Wind Watcher Wes's Spin Tally (TOO-N) |
 | Sleuthane | Level up in Hollowmere | An NPC hint pointing to Hollowmere |
