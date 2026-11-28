@@ -1438,7 +1438,7 @@ The full gear table is at the end of this section (X9).
 | **Signal Officer Nova** | The Orbit Deck comms room | Shellshot line, Void Shard | Brisk bounty hunter on her day off |
 | **Lamplighter Wick** | The Underdeep | Paleskate line, Pale Charm | Glowing firefly mapmaker, hums while drawing |
 | **Forge Warden Ignis** | Deep Mine, Lava Floor | Hellforge Shard (Riptoat) | Grumpy smith in sooty armor. "Hmph. Fine." |
-| **Duchess Comet** | Continue Spire base, the Star Garden | Royal Rainbow, Sticky Ball (Rollbeet) | Grand, dramatic, lost all her stars |
+| **Duchess Comet** | The Star Garden, top of Summit Stairs | Royal Rainbow, Sticky Ball (Rollbeet) | Grand, dramatic, lost all her stars |
 | **Shepherd Fennimore** | Sporewood Hollow | Sparelamb, both paths | Soft-spoken shepherd. Never raises his voice |
 | **Biscuit** | The Loop Below, last room | Embraven line, Lucky 1-Up Cap | A friendly three-headed puppy. Each head talks |
 | **Lieutenant Hotfix** | Expansion arc (RES-S29 to S33) | Redactor villain | Speaks in patch notes: "Fixed: fun." |
@@ -2705,7 +2705,7 @@ That's 51 new named NPCs. More small NPCs are in RES-N2.
 
 #### RES-E19: "Roll Up the Stars" (Rollbeet line)
 **Type:** Evolution, multi-part
-**Where:** Continue Spire base, the Star Garden   **Trigger:** Talk to Duchess Comet at night   **Needs:** `RES_SEAL_2` (part 3 needs `RES_SHARD`)
+**Where:** The Star Garden, on the top ledge of Summit Stairs at the foot of Continue Spire   **Trigger:** Talk to Duchess Comet at night   **Needs:** `RES_SEAL_3` (part 3 needs `RES_SHARD`)
 **Reward:** **Sticky Ball** (held item), **Royal Rainbow**, 1 Gilded Ink.
 
 > *(A garden at the foot of the Spire. Empty star-shaped holes in the sky above it. A very tall lady in a puffy gown and a crown of tiny planets sighs.)*

@@ -3049,3 +3049,108 @@ Teams are written T1 / T2 / T3 / T4 (Section 5 tiers). Every stage shown is lega
 #### Arne, Ylva's brother (one call, after PAN-S15)
 - **PAN-PT-ARNE1:** "Hello? Ylva gave you this number? She never gives anyone this number. ...Tell her the cats can expect me in spring. And her. Tell her too."
 
+### 17.12 NPC lines on the Wayfarer Isles and new spots
+
+#### PAN-N: Pilgrim Pier
+| NPC | Lines |
+|---|---|
+| **Skiff-Captain Junia** | "Onward or backward? Both are directions. Sideways is for crabs." / (after PAN-M14) "Vell re-carved every route-stone. Neatly. Annoyingly neatly." |
+| **Wardrobe-keeper Calliope** | "Ooh, turn around. Slowly. ...Yes. YES. That outfit says 'I have been places.'" / (wearing the Hall Archivist's Robe) "An archivist! In MY pier! I'm gasping. I told you I'd gasp." |
+| **Pilgrim Benedek** | "Every year I sail to Concordia and every year I get lost on the Storyteller's Steps. It's tradition now." |
+| **Kid Lucia** | "I touched the arch's young face for luck. My brother touched the old face. He says he feels wiser. He doesn't look wiser." |
+| **Route-carver Vell** (after PAN-M14) | "Every stone has a name on it now. I check them twice. Then once more. Habit." |
+
+#### PAN-N: The Lotus Steps
+| NPC | Lines |
+|---|---|
+| **Acharya Devika** | "A question for you today: what did you learn from your last loss? ...Take your time. I'll be here." |
+| **Librarian Ravi** | "*(sneeze)* Shelf seven. *(sneeze)* Shelf eight. I have a different sneeze for each shelf. It's a filing system." |
+| **Pilgrim Kamala** (before PAN-S22) | "My knees complain. I don't listen. *(cough)* My cough also complains. I'm listening a little." |
+| **Bell-ringer Mohan** | "The Spire bell rings at dawn and dusk. The eagle Echoes come home when they hear it. So does my nephew." |
+| **Flower-seller Lakshmi** | "Marigolds, lotus, jasmine. For the shrine, or just to smell. Smelling is free." |
+| **Kid Anil** | "I raced my friend around the whole isle! He just walked around his grandma and said he won. I'm still thinking about it." |
+| **Rest-hut keeper Sunita** | "Rest here. Leave your worries at the bottom step, with your shoes." |
+
+#### PAN-N: Sweetwater Bend
+| NPC | Lines |
+|---|---|
+| **Mother Yetunde** | "*(humming)* The river is in a good mood today. You can tell by the color. Gold is a good mood." |
+| **Smith Kunle** | "Road's clear. Then we go." / (after PAN-S23) "The grey hoods came to the festival. They ate four plates. Then we go." |
+| **Drummer Tayo** | "*(dum-da-dum)* The drum talks, you know. It just said your name. *(dum-dum)* Badly. It's still learning." |
+| **Canoe-girl Bisi** | "The manatee calves follow my canoe. I tell them stories. They fall asleep. Same as my little brother." |
+| **Cloth-dyer Abeni** | "Indigo for the river, gold for the honey. Every color here is borrowed from something kind." |
+| **Elder Baba Femi** | "When I was a boy, our isle was lost in fog for forty years. Now look. Visitors! I've had to learn manners again." |
+| **Rest-hut keeper Funmi** | "Sit. Eat. Rest. In that order. No arguments." |
+
+#### PAN-N: Thousand-Gate Hill and Ebb Cove
+| NPC | Lines |
+|---|---|
+| **Shrine-keeper Mr. Inoue** | "Walk, please. The foxes notice who runs. They write it down. I'm joking. Mostly." |
+| **Grandma Haru** | "Cloud! You rained on the wrong terrace AGAIN. ...Hello. Don't mind me. The children are thirsty." |
+| **Uncle Tsune** | "Ha ha! Another empty net! The fish are laughing too, I bet!" |
+| **Gate-sweeper Sora** | "There are nine hundred and twelve gates. I swept them all. Then a leaf fell." |
+| **Kid Hina** | "I fed the white fox rice and it bowed! Then it fell over. Grandma Haru says it's still learning." |
+| **Rest-hut keeper Ayumi** | "Green tea, warm rice and a quiet room. Your Echoes will sleep like stones." |
+
+#### PAN-N: Hookstone Atoll and Ember Crown
+| NPC | Lines |
+|---|---|
+| **Navigator Kaimana** | "Look at the swells. They come in long and slow from the north today. There's an island that way. There always is." |
+| **Auntie Leilani** | "Photos, yes. Footprints, yes. Stones? They stay home." |
+| **Paddler Makoa** | "My cousin gave back the rock he took. He felt lighter after. He says it's science. It's not science." |
+| **Canoe-builder Pono** | "This hull took two years. The next one will take two years. I'm very patient. Except at lunch." |
+| **Kid Keoni** | "I tried to lasso the sun like Maui. I lassoed my dad. He was not slower." |
+| **Rest-hut keeper Noelani** | "Rest in the shade. The breeze is free. So is the coconut, if you can open it." |
+
+#### PAN-N: Birchwood Hollow
+| NPC | Lines |
+|---|---|
+| **Babushka Zoya** | "*(very low)* Once upon a time... *(giggle)* Sorry. The spooky voice tickles." |
+| **Woodcarver Bogdan** | "Bah. Hold this. No, the other end. Bah." / (after PAN-S30) "The hut-Echo likes its new house. It walked off with my bench too. Bah." |
+| **Kid Vasya** | (after PAN-S29) "I have a feather. Now I need a quest. Babushka says my quest is bedtime." |
+| **Beekeeper Yaroslava** | "Birch-honey! Thin and sweet. The firebird steals it. I pretend not to see." |
+| **Mushroom-picker Ilya** | "Never pick a mushroom you can't name. I can name forty. I eat four." |
+| **Rest-hut keeper Galina** | "A warm stove, a soft bed. And soup. Always soup. It's the law. My law." |
+
+#### PAN-N: The Condor Terraces
+| NPC | Lines |
+|---|---|
+| **Mama Rosa** | "This potato is called 'Makes the Daughter-in-Law Cry.' It's very hard to peel. Ha!" |
+| **Weaver Killa** | "...Today is a blue day." / (wearing the poncho) "...You got it dirty. Good." |
+| **Herder Wayra** | "Alpacas hum when they're happy. Listen. Mmmmm. That one's happy. That one's just loud." |
+| **Terrace-builder Mateo** | "Each stone fits the next. No glue. No mortar. Just patience and a good eye." |
+| **Kid Inti** | "I saw a condor! It was this big! No, BIGGER! It was a cloud. But then a condor!" |
+| **Rest-hut keeper Doña Justina** | "Rest. The air's thin up here. Breathe slow. Your Echoes too." |
+
+#### PAN-N: The Lapis Ziggurat
+| NPC | Lines |
+|---|---|
+| **Tablet-Keeper Belit** | "Let us write it in clay, so it lasts. ...Even this? Yes. Even 'nice weather today.' It lasts." |
+| **Star-reader Ennu** | "The evening star is up! Or down. What time is it? Oh no. Oh no." |
+| **Brick-glazer Ninsar** | "Each blue brick is fired three times. Like a good argument." |
+| **Student scribe Ubar** | "I pressed my name into wet clay. Then I sat on it. Now my name is on my trousers." |
+| **Rest-hut keeper Adda** | "Bread, dates and a cool room. The bulls are statues. Probably. Sleep well." |
+
+#### PAN-N: New spots in the old districts
+| NPC | Lines |
+|---|---|
+| **Games-master Leonidas** (Laurel Ground) | "Twelve laps! Twelve throws! Twelve snacks! Twelve is the number of glory!" |
+| **Courier Phaedra** (Laurel Agora) | "Monday-relay-Monday-relay-are-you-coming? ...Sorry. ARE. YOU. COMING." |
+| **Fisher Nerissa** (Foam Steps) | "The foals are quiet today. That means the sea is happy. Or napping." |
+| **Shield-keeper Medon** (Shield Ruins) | "I looked up today. For a whole minute. The sky's lovely. Who knew?" |
+| **Falconer Hori** (Span of Reeds) | "Half the eyes, twice the noticing. You've got mud on your shoe, by the way." |
+| **Floodwatcher Nakht** (River Gauge) | "Ninth step. Rising. Good." |
+| **Auntie Tiaa** (River Nursery) | "Nap time! Everyone! Yes, you too, Pathfinder. Ten minutes. You look tired." |
+| **Falls-keeper Lian** (Dragon Gate Falls) | "JUMP! ...Oh, sorry. I cheer at everything now. Even you. JUMP!" |
+| **Rain-Keeper Atl** (Rain Jar Shrine) | "Sunny! Cloudy! Sunny! I need a hobby that isn't weather." |
+| **Cook Dermot** (Glenmorrow) | "Stir, stir, the ladle's never once come up empty. Don't ask it questions." |
+
+### 17.13 Services on the isles
+
+- Every Wayfarer Isle has a **Rest Hut** (heals your party like a Healing Inn, with a Wardrobe mirror) and an **Offering stall** that sells all five Offerings at Ink Shop prices.
+- **Baker Henu** (Sunreed) sells Date Cakes after PAN-S20 (300 coins).
+- **Falconer Hori** sells Eye Amulets after PAN-S18 (3,000 coins).
+- **Scribe Meri** sells Reed Pens after PAN-S17 (1,000 coins).
+- **Skaldhall Ink Shop** sells Skald's Snow Boots after `PAN_SEAL_3` (4,000 coins).
+- Weather services, once a day each: **Nakht** (rain, Sunreed and Span of Reeds, for Gold Leaf), **Atl** (rain for Honeycomb or thunderstorm for Bright Feather, Featherstep and Span of Plumes), and the old **Sigrun** (blizzard or thunderstorm, Skaldhall and Span of Runes, PAN-E04). **Rain** in any requirement also counts a thunderstorm.
+
