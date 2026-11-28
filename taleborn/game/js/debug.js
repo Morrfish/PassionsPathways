@@ -6,7 +6,7 @@ window.TB = window.TB || {};
   const KEY = "taleborn_debug";
   TB.debugOn = () => { try { return localStorage.getItem(KEY) === "1"; } catch (e) { return false; } };
   TB.setDebug = (on) => { try { localStorage.setItem(KEY, on ? "1" : "0"); } catch (e) { /* no storage */ } };
-  TB.DBG = { noEncounters: false, walkThroughWalls: false, alwaysCatch: false, oneHitWins: false };
+  TB.DBG = { noEncounters: false, walkThroughWalls: false, alwaysCatch: false, oneHitWins: false, autoCatch: true };
 
   // ---------- Chapter Candy: +1 level, outside battle ----------
   TB.ITEMS.chaptercandy = { name: "Chapter Candy", desc: "A sweet that skips ahead one chapter. Raises an Echo's level by 1.", candy: 1, price: 4800 };
@@ -96,7 +96,7 @@ window.TB = window.TB || {};
         "Items and gear": ["Get Chapter Candy x99", "Get any item", "Get every item x99", "Get every gear piece", "+100,000 coins"],
         "Echoes": ["Add any Echo", "Level up an Echo", "Max out my party (Lv 100)", "Force an Ascension", "Heal my party", "Fill the Lorebook"],
         "World and cheats": ["Teleport", "No wild encounters: " + tog(TB.DBG.noEncounters), "Walk through walls: " + tog(TB.DBG.walkThroughWalls),
-          "Ink always works: " + tog(TB.DBG.alwaysCatch), "One-hit wins: " + tog(TB.DBG.oneHitWins)],
+          "Automatic catch: " + tog(TB.DBG.autoCatch), "Ink always works: " + tog(TB.DBG.alwaysCatch), "One-hit wins: " + tog(TB.DBG.oneHitWins)],
       };
       const gnames = Object.keys(groups).concat(["Close"]);
       const g = await TB.choose(gnames, "DEBUG MODE", { cancel: gnames.length - 1 });
@@ -150,6 +150,7 @@ window.TB = window.TB || {};
       }
       else if (o.startsWith("No wild")) TB.DBG.noEncounters = !TB.DBG.noEncounters;
       else if (o.startsWith("Walk through")) TB.DBG.walkThroughWalls = !TB.DBG.walkThroughWalls;
+      else if (o.startsWith("Automatic catch")) TB.DBG.autoCatch = !TB.DBG.autoCatch;
       else if (o.startsWith("Ink always")) TB.DBG.alwaysCatch = !TB.DBG.alwaysCatch;
       else if (o.startsWith("One-hit")) TB.DBG.oneHitWins = !TB.DBG.oneHitWins;
     }

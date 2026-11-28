@@ -516,13 +516,13 @@ def build_player(gear_all):
         note="Upload PLY-BODY-01-W first so ChatGPT matches it. Claude builds PLY-GUIDE-P from it.", group="Body")
     guide_w = "EDIT of the uploaded guide image PLY-GUIDE-W (3 x 3 cells, a flat green body in every cell). Keep the image size, the cells and the green body exactly where they are. Draw ONLY the following on top of the green body in every one of the 9 frames, matching each frame's direction and step:"
     guide_p = "EDIT of the uploaded guide image PLY-GUIDE-P (one flat green body in the battle/menu pose). Keep the image size and the green body exactly where it is. Draw ONLY the following on top of it:"
-    gray = "Draw it ONLY in neutral greys (#d8d8d8, #b4b4b4, #8c8c8c, #646464) with a dark plum outline, no other colors, so the game can tint it."
+    gray = " Draw it ONLY in neutral greys (#d8d8d8, #b4b4b4, #8c8c8c, #646464) with a dark plum outline, no other colors, so the game can tint it."
 
     def layer(pid, title, what, colored=False, note="", group=""):
         tint = "" if colored else gray
-        add(S, pid + "-W", title + ", overworld layer", f"{BASE} {guide_w} {what} {tint} Leave everything else untouched.",
+        add(S, pid + "-W", title + ", overworld layer", f"{BASE} {guide_w} {what} {tint}Leave everything else untouched.",
             [f1(pid + "-W", "player_layer", "ALL", title, f"{FRAME_W*3} x {FRAME_H*3}", f"assets/player/{pid}-W.png")], note=note, group=group)
-        add(S, pid + "-P", title + ", pose layer", f"{BASE} {guide_p} {what} {tint} Leave everything else untouched.",
+        add(S, pid + "-P", title + ", pose layer", f"{BASE} {guide_p} {what} {tint}Leave everything else untouched.",
             [f1(pid + "-P", "player_layer", "ALL", title + " (pose)", f"{BATTLE_W} x {BATTLE_H}", f"assets/player/{pid}-W_pose.png")], note=note, group=group)
 
     layer("PLY-EYES-01", "Eyes", "a pair of friendly eyes on the face (none in the UP-facing row; one eye toward the front in the LEFT row): "
@@ -915,6 +915,25 @@ def harvest(lines, reg, code=""):
                             reg[n].has_profile = True
         if s.startswith("####") or s.startswith("### "):
             head = plain(s.lstrip("#"))
+            left = re.split(r" — | - ", head)[0]
+            if ("," in left or " and " in left) and not re.match(r"^[A-Z]{3}-", left):
+                hits = [n for n, p in pats.items() if p.search(left)]
+                if len(hits) >= 2:
+                    italic = []
+                    for j in range(i + 1, min(i + 5, len(lines))):
+                        t = lines[j].strip()
+                        if t.startswith("*") and not t.startswith("**") and not t.startswith("*(") and len(t) > 12:
+                            italic.append(t)
+                        elif t.startswith(">") or t.startswith("#") or t.startswith("|"):
+                            break
+                    where = head[len(left):].strip(" —-")
+                    for n in hits:
+                        for t in italic:
+                            reg[n].add_desc(t)
+                            reg[n].has_profile = True
+                        if where and not reg[n].where:
+                            reg[n].where = clip(where, 120)
+                    continue
             head_name = re.split(r" — | - | \(|, |: ", head)[0].strip()
             for n, p in pats.items():
                 m = p.search(head_name)
@@ -1008,11 +1027,12 @@ def npc_text(npc, rname):
     if npc.where:
         parts.append("found at " + npc.where)
     who = "; ".join(parts)
-    desc = " ".join(npc.desc)
+    desc = " ".join(d if d.endswith((".", "!", "?")) else d + "." for d in npc.desc).rstrip(".")
     desc = clip(desc, 520)
     if not desc:
         sec = npc.first_section
-        sec = re.sub(r"^[A-Z]{3}-[A-Z0-9]+:?\s*", "", sec).strip(' "')
+        sec = re.sub(r"^[A-Z]{3}-[A-Z0-9]+(\s*\([^)]*\))?:?\s*", "", sec)
+        sec = re.sub(r"\s*\([^)]*\)", "", sec).replace('"', "").strip()
         desc = f"(no look given in the story; first appears in \"{sec}\"). Invent a fitting look for a {rname} local"
     return who, desc
 
@@ -1190,6 +1210,7 @@ def extract_areas():
                     continue
                 bold_in += bolds(v)
             what = [plain(v) for k, v in rest.items() if k not in ("opens", "needs", "how you get there", "how to get in", "#", "kind", "tradition", "era / look", "counts as", "reached from", "where it attaches", "where it joins the map", "opens with", "district", "island")]
+            desc = (kind + ". " if kind and len(kind) < 60 else "") + "; ".join(w for w in what if w)
             areas[code].append(dict(name=name, kind=kind, desc=clip(desc, 420), bolds=bold_in, realm=code, what=what,
                                     bw=("black-and-white" in desc.lower() or "black and white" in desc.lower() or "sepia" in desc.lower())))
     # hub extras (not in map tables)
@@ -1211,6 +1232,24 @@ BUILDING_WORDS = re.compile(r"\b(castle|tower|spire|lighthouse|academy|school|la
                             r"cistern|vault|tent|camp|tower|toll)\b", re.I)
 
 
+def describe(name, lines, limit=2):
+    """Up to `limit` sentences from the story text that describe a named place."""
+    out = []
+    pat = re.compile(r"(?<![\w'])" + re.escape(re.sub(r"^the ", "", name, flags=re.I)) + r"(?![\w'])", re.I)
+    for ln in lines:
+        s = ln.strip()
+        if not s or s.startswith(("#", "|")) or re.match(r"^>\s*\*\*[^*]+\*\*", s) or s.startswith("**Where") or s.startswith("**Reward"):
+            continue
+        txt = plain(s.lstrip("> -"))
+        for sent in re.split(r"(?<=[.!?])\s+", txt.strip("()")):
+            if pat.search(sent) and 30 <= len(sent) <= 260 and '"' not in sent and not re.search(r"`|_DONE|SEAL_|\b[A-Z]{3}-[A-Z]?\d", sent):
+                if sent not in out:
+                    out.append(sent.strip("() "))
+                if len(out) >= limit:
+                    return " ".join(out)
+    return " ".join(out)
+
+
 def footprint(name):
     n = name.lower()
     if re.search(r"tower|spire|lighthouse|clocktower|bell spire|obelisk", n):
@@ -1230,6 +1269,7 @@ def footprint(name):
 
 def build_buildings(areas, npc_names):
     S = "5"
+    texts = {c: read(f) for c, f in REALM_FILES.items()}
     out = OrderedDict((c, []) for c in REALM)
     for code, alist in areas.items():
         seen = set()
@@ -1299,13 +1339,15 @@ def build_buildings(areas, npc_names):
             door = (w + 1) // 2
             size = f"{w * TILE_ART} x {(h + up) * TILE_ART} ({w} x {h} tile footprint + {up} tiles of roof/height)"
             bw = code == "TOO" and re.search(r"gigglesburg|flickerlot|whistle|velvet|inkspill", (b["where"] + b["name"]).lower())
+            own = describe(b["name"], texts[code]) if not b["name"].startswith(("Small house", "Large house", "Rift Gate arrival")) else ""
+            story = (own + " Around it: " if own else "") + clip(b["desc"], 300)
             look = "Draw it in greys only, like a 1920s-30s black-and-white cartoon." if bw else ""
             txt = (f"{BASE} Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera "
                    f"(you see the roof and the whole front wall). It sits on a grid of square tiles: footprint {w} tiles wide x {h} tiles deep, "
                    f"the roof and upper parts may rise up to {up} more tiles above. The bottom edge of the drawing is the ground line, "
                    f"perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front "
                    f"(bottom) wall in tile column {door} counted from the left (draw it clearly, it is where the player walks in). "
-                   f"Building: {b['name']} ({R['name']}, at {b['where']}). From the story: {clip(b['desc'], 380)}. "
+                   f"Building: {b['name']} ({R['name']}, at {b['where']}). From the story: {story}. "
                    f"Realm style: {REALM_STYLE[code]}. Realm colors: {R['palette']}. Signs are blank shapes (no letters). {look}")
             add(S, bid, b["name"], txt, [f1(bid, "building", code, b["name"], size, f"assets/buildings/{R['key']}/{bid}_{slug(b['name'])}.png")],
                 realm=code, group=R["name"], note=f"Door: bottom row, column {door} of {w}.")
@@ -1501,7 +1543,7 @@ def build_battle_bgs(areas, story_text):
                     realm=code, group=R["name"], note=f"Upload {bid} first and ask for the night version so the layout matches.")
                 count += 1
     # special arenas
-    arenas = ARENAS + [(f"BG-SOV-{i:02d}", nm, code, f"Sovereign Trial arena of {nm} ({nod}): {look}. The arena itself tells its story")
+    arenas = ARENAS + [(f"BG-SOV-{i:02d}", f"Sovereign Trial arena: {nm}", code, f"the place where the Sovereign {nm} ({nod}) is faced, themed on its look ({look}); the creature itself is NOT in the picture")
                        for i, (nm, code, nod, look) in enumerate(sovereign_list(), 1)]
     for bid, title, code, desc in arenas:
         R = REALM[code]
@@ -1582,10 +1624,27 @@ def extract_gear():
     gear = OrderedDict()
     for g in gear_from_style_js():
         gear[g["name"].lower()] = g
-    for code, fname in REALM_FILES.items():
+    sources = list(REALM_FILES.items())
+    if os.path.exists(os.path.join(STORY, "10_GAME_SYSTEMS.md")):
+        sources.append(("SYS", "10_GAME_SYSTEMS.md"))
+    names_by_realm = {"sakuraden": "SAK", "capeworth": "CAP", "toonvale": "TOO", "pantheos": "PAN", "respawn": "RES",
+                      "hollowmere": "HOL", "marquee": "MAR", "midnight": "MAR", "starter": "PRO"}
+    for code0, fname in sources:
         lines = read(fname)
         text = "\n".join(lines)
+        sub = {}
+        cur = code0
+        for i, ln in enumerate(lines):
+            if code0 == "SYS" and (ln.startswith("**") or ln.startswith("#")):
+                for k, v in names_by_realm.items():
+                    if k in ln.lower():
+                        cur = v
+                        break
+            sub[i] = cur
         for i, header, cells in table_rows(lines):
+            code = sub.get(i, code0)
+            if code == "SYS":
+                continue
             h = [x.lower().strip("* ") for x in header]
             if "gear" not in h or "slot" not in h:
                 continue
@@ -1626,6 +1685,18 @@ def extract_gear():
         g["id"] = f"GEAR-{g['realm']}-{counters[g['realm']]:02d}"
         out.append(g)
     return out
+
+
+SKIP_ITEMS = {"wardrobe", "flags", "offerings", "gift echoes", "free dock", "moon room", "inn phone", "starter house", "tm-scrolls",
+              "taleshard echo", "headband", "pageturner", "evidence lens, zoom strap", "calm tea", "chain mode", "chain yank", "warp button"}
+
+
+def split_names(nm):
+    parts = [p.strip() for p in re.split(r"\s+\+\s+|\s*/\s*", nm) if p.strip()]
+    if len(parts) > 1 and len(parts[-1].split()) >= 2 and all(len(p.split()) == 1 for p in parts[:-1]):
+        suffix = parts[-1].split()[-1]
+        parts = [p + " " + suffix if len(p.split()) == 1 else p for p in parts]
+    return parts
 
 
 ITEM_BASE = [
@@ -1671,7 +1742,9 @@ def extract_items(gear_names, npc_names):
     def put(name, kind, realm, desc):
         name = plain(name).strip(" .,:;")
         name = re.sub(r"^\d+\s+", "", name)
-        if not name or len(name) > 48 or "→" in name or re.match(r"^(Level|Lv|Max Bond|Trade|Knows|Hold|Win|Walk|Lose|Surf|Use)\b", name):
+        if not name or name.lower() in SKIP_ITEMS or '"' in name or "," in name or name.startswith(("Moves:", "The seven")):
+            return
+        if len(name) > 48 or "→" in name or re.match(r"^(Level|Lv|Max Bond|Trade|Knows|Hold|Win|Walk|Lose|Surf|Use)\b", name):
             return
         if name.lower() in gear_names or name.upper() in CREATURES or name.upper() in npc_names:
             return
@@ -1690,18 +1763,27 @@ def extract_items(gear_names, npc_names):
     # 09 guide: key, held and evolution items
     g = read("09_ITEMS_AND_EVOLUTION_GUIDE.md")
     fmap = {"`01`": "PRO", "`02`": "SAK", "`03`": "CAP", "`04`": "TOO", "`05`": "PAN", "`06`": "RES", "`07`": "HOL", "`08`": "MAR"}
+    head_realm = {}
+    cur = "PRO"
+    names_by_realm = {"Sakuraden": "SAK", "Capeworth": "CAP", "Toonvale": "TOO", "Pantheos": "PAN", "Respawn Reach": "RES",
+                      "Hollowmere": "HOL", "The Midnight Marquee": "MAR", "Midnight Marquee": "MAR"}
+    for i, ln in enumerate(g):
+        if ln.startswith("### "):
+            t = plain(ln[4:]).split(" (")[0].strip()
+            cur = names_by_realm.get(t, cur)
+        head_realm[i] = cur
     for i, header, cells in table_rows(g):
         if not header or header[0].lower() != "item":
             continue
-        realm = fmap.get(cells[-1].split(",")[0].strip(), "PRO")
+        realm = fmap.get(cells[-1].split(",")[0].strip(), head_realm.get(i, "PRO"))
         first = cells[0]
-        if "(move)" in first:
+        if re.search(r"\((move|tab|sound|system)\b", first, re.I):
             continue
         names = bolds(first)
         if not names:
             names = [x.strip() for x in re.split(r",| and ", plain(first))]
         for nm in names:
-            for part in re.split(r"\s+\+\s+|\s+/\s+", nm):
+            for part in split_names(nm):
                 put(part, "item", realm, cells[1] if len(cells) > 1 else "")
         rest = re.sub(r"\*\*[^*]+\*\*", "", first)
         m = re.search(r"\(([^)]*)\)", rest)
@@ -1721,10 +1803,14 @@ def extract_items(gear_names, npc_names):
                 if kind_col is None or len(cells) <= kind_col or not re.search(r"item|tool|held|key|treat|offering|gag", cells[kind_col], re.I):
                     continue
             first = cells[0]
+            if re.search(r"\((move|tab|sound|system)\b", first, re.I):
+                continue
+            if "kind" in hl and len(cells) > hl.index("kind") and re.search(r"system|move|flag|place", cells[hl.index("kind")], re.I):
+                continue
             names = bolds(first) or [plain(first)]
             desc = " ".join(plain(c) for c in cells[1:3])
             for nm in names:
-                for part in re.split(r"\s+\+\s+|\s+/\s+", nm):
+                for part in split_names(nm):
                     put(part, "item", code, desc)
     # crests, eggs, taleshards, seals
     for nm, code, nod, look in sovereign_list():
@@ -1770,7 +1856,10 @@ def build_items(items, gear):
                 iid = f"ITEM-{ITEM_NO[0]:04d}"
                 it["id"] = iid
                 files.append(f1(iid, "item_icon", code, it["name"], f"{ICON} x {ICON}", f"assets/items/{iid}_{slug(it['name'])}.png"))
-                rows.append(f"({len(rows) + 1}) {it['name']}: {it['desc'] or 'design it from its name'}")
+                d = it["desc"]
+                if it["kind"] not in ("ink", "healing", "crest", "egg", "taleshard", "key", "offering") or not d:
+                    d = f"design it from its name (in the game: {d or 'a story item'})"
+                rows.append(f"({len(rows) + 1}) {it['name']}: {d}")
             add(S, sid, f"{R['name']} items {n0 // 12 + 1} ({chunk[0]['id']} to {chunk[-1]['id']})",
                 f"{BASE} Sheet of item icons for the bag menu: a grid of 4 COLUMNS x 3 ROWS of equal square cells (fill left to right, top to "
                 f"bottom, leave unused cells empty), one item centred in each cell, each a clear readable object at small size, slight 3/4 "

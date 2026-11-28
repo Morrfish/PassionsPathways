@@ -108,7 +108,8 @@ window.TB = window.TB || {};
           let sel = Math.max(0, items.findIndex((it) => !it.disabled));
           B.menu = {
             draw() {
-              const x = 120, y = H - 300, w = W - 240, h = 260;
+              const rows = Math.ceil(items.length / 2), extra = Math.max(0, rows - 2) * 112;
+              const x = 120, y = H - 300 - extra, w = W - 240, h = 260 + extra;
               TB.rr(x, y, w, h, 28, "#fffaf2", "#3a2a48", 8);
               if (opts2 && opts2.prompt) TB.text(TB.fill(opts2.prompt), x + 50, y + 40, 42, "#2a2030", "left", 700);
               const gx = opts2 && opts2.prompt ? x + w - 900 : x + 40, gw = opts2 && opts2.prompt ? 860 : w - 80;
@@ -369,11 +370,13 @@ window.TB = window.TB || {};
               { label: "Echoes", sub: opts.respect ? "No switching!" : "Switch partner", disabled: !!opts.respect, color: "#dff2ff" },
               { label: "Run", sub: canRun ? "Get away" : "Can't run!", disabled: !canRun, color: "#e2f6dc" },
             ];
+            if (TB.debugOn && TB.debugOn() && TB.DBG.autoCatch && opts.wild) items.push({ label: "Catch!", sub: "Debug: instant catch", color: "#e8dcff" });
             const pick = await grid(items, null, false, { prompt: "What will " + TB.monName(B.me) + " do?" });
             if (pick === 0) { const mv = await chooseMove(); if (mv) action = { type: "move", mv }; }
             if (pick === 1) action = await bagMenu();
             if (pick === 2) { const m = await choosePartyMon("Switch to which Echo?", true); if (m) action = { type: "switch", mon: m }; }
             if (pick === 3) action = { type: "run" };
+            if (pick === 4) action = { type: "debugcatch" };
           }
           const foeMv = foeMove();
           // ---- resolve ----
@@ -385,9 +388,11 @@ window.TB = window.TB || {};
             await say("Go, " + TB.monName(B.me) + "!");
           } else if (action.type === "item") {
             // already applied inside bagMenu
-          } else if (action.type === "ink") {
-            await say("You opened the " + TB.ITEMS[action.ink].name + "... The Rune Ring appears!");
-            const ok = await runeRing(B.foe(), action.ink);
+          } else if (action.type === "ink" || action.type === "debugcatch") {
+            const auto = action.type === "debugcatch" || (TB.DBG && TB.DBG.autoCatch);
+            if (!auto) await say("You opened the " + TB.ITEMS[action.ink].name + "... The Rune Ring appears!");
+            else await say("Debug catch! The Ink writes itself into the page...");
+            const ok = auto ? true : await runeRing(B.foe(), action.ink);
             if (ok) {
               const mon = B.foe();
               await say("Yes! " + TB.monName(mon) + " was written into your Lorebook!");
