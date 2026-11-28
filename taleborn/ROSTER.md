@@ -759,7 +759,7 @@ _Nod: the red-haired super-spy raised as an assassin who defected to join the he
 | 505 | 2 Rookie | **Stingmink** | Shadow/Brawl | Level 36 with Hero alignment (or Level 36 with Villain alignment -> Ledgermink) | agile mink with a red fur crest in a black catsuit, glowing wrist stingers and a red diamond buckle, mid-flip |
 | 506 | 3 Veteran | **Defectra** | Shadow/Cape | Max Bond | HERO PATH: confident mink agent in black tactical gear with a teal team patch, wrist stingers sparking, red diamond buckle |
 | 507 | 4 Elite | **Valormink** | Brawl/Cape | - | HERO PATH: veteran mink hero in black and teal armor leaping in front of her team, red crest flying, stingers blazing |
-| 508 | 3 Veteran (branch) | **Ledgermink** | Shadow/Venom | Level up | SPLIT PATH: VILLAIN PATH: cold mink assassin in black with a red diamond mask visor, poisoned wrist stingers, ballet-pose silhouette |
+| 508 | 3 Veteran (branch) | **Ledgermink** | Shadow/Venom | Max Bond | SPLIT PATH: VILLAIN PATH: cold mink assassin in black with a red diamond mask visor, poisoned wrist stingers, ballet-pose silhouette |
 | 509 | 4 Elite (branch) | **Shroudmink** | Shadow/Venom | - | SPLIT PATH: VILLAIN PATH: deadly shadow mink in a long black coat with red diamond emblems, a dossier of ledgers swirling around her |
 
 ### Quiverling line
@@ -800,7 +800,7 @@ _Nod: the master of magnetism, a survivor who became a mutant supremacist villai
 | 522 | 2 Rookie | **Magnechid** | Metal/Mind | Level 42 (or Level 42 with Hero alignment -> Mentorquill) | echidna in a navy suit and copper crested helm-visor, metal quills hovering, crushing a car with a gesture |
 | 523 | 3 Veteran | **Polarion** | Metal/Mind | Level 54 with Villain alignment | VILLAIN PATH: imposing echidna in a long navy cape and copper crested helm lifting a steel bridge into the sky |
 | 524 | 4 Elite | **Ironquill** | Metal/Dread | - | VILLAIN PATH: towering echidna overlord in a navy and copper helm on a floating asteroid fortress of twisted metal |
-| 525 | 3 Veteran (branch) | **Mentorquill** | Metal/Cape | Level up | SPLIT PATH: HERO PATH: older echidna in a tweed coat with copper helm under his arm, metal quills shielding a group of students |
+| 525 | 3 Veteran (branch) | **Mentorquill** | Metal/Cape | Level 54 with Villain alignment | SPLIT PATH: HERO PATH: older echidna in a tweed coat with copper helm under his arm, metal quills shielding a group of students |
 | 526 | 4 Elite (branch) | **Magnetutor** | Mind/Cape | - | SPLIT PATH: HERO PATH: wise echidna headmaster in a navy cape over a tweed coat, magnetic field glowing around a school building |
 
 ### Telepakari line
@@ -865,7 +865,7 @@ _Nod: the acrobat boy-wonder sidekick who grew up and became a hero in his own c
 | 545 | 2 Rookie | **Sidewren** | Gale/Cape | Level 34 with Nightpip's line in the party (or Level 34 at Halftone Harbor with no other Cape type in the party -> Soarwing) | acrobat wren in an orange and teal sidekick suit with a short yellow cape and domino mask, mid-flip |
 | 546 | 3 Veteran | **Partnerwren** | Gale/Cape | Max Bond | LOYAL PATH: confident wren beside a big-shadow mentor's silhouette, orange and teal suit, grapple gun |
 | 547 | 4 Elite | **Ladderwren** | Cape/Shadow | - | LOYAL PATH: veteran wren leading a whole team of young sidekicks, orange and teal armor, cape snapping |
-| 548 | 3 Veteran (branch) | **Soarwing** | Gale/Shadow | Level up | SPLIT PATH: SOLO PATH: grown-up wren in a sleek midnight-purple suit with a gold swallow stripe, twin fighting sticks, no cape |
+| 548 | 3 Veteran (branch) | **Soarwing** | Gale/Shadow | Max Bond | SPLIT PATH: SOLO PATH: grown-up wren in a sleek midnight-purple suit with a gold swallow stripe, twin fighting sticks, no cape |
 | 549 | 4 Elite (branch) | **Skystride** | Gale/Cape | - | SPLIT PATH: SOLO PATH: legendary wren acrobat in midnight purple and gold diving between skyscrapers of its own city |
 
 ### Possumlaw line (SPLIT)
@@ -952,7 +952,7 @@ _Nod: the hot-headed teen member of a superhero family who bursts into flame and
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 575 | 1 Seedling | **Flareamander** | Blaze | Level 28 knowing the move Flame On | small red-orange salamander with flame-tipped toes, a big cocky grin, tiny sparks around it |
+| 575 | 1 Seedling | **Flareamander** | Blaze | Level 28 knowing the move Blaze Up | small red-orange salamander with flame-tipped toes, a big cocky grin, tiny sparks around it |
 | 576 | 2 Rookie | **Pyromander** | Blaze/Gale | - | salamander completely ablaze and flying, a fiery trail spelling a number in the sky |
 
 ### Rubbledillo line
@@ -991,7 +991,7 @@ _Nod: the demon child summoned to end the world who grew up to hunt monsters wit
 | 587 | 2 Rookie | **Stonehoof** | Dread/Brawl | Level 40 with Hero alignment (or Level 40 with Villain alignment in the Cancelled Issue -> Doomhorn) | copper-brown bull investigator in a tattered duster, punching with a huge stone hoof, horn stubs smoking |
 | 588 | 3 Veteran | **Hornhunter** | Brawl/Cape | Max Bond | HERO PATH: rugged bull monster-hunter in a tattered duster with a revolver and stone gauntlet hoof, filed horns |
 | 589 | 4 Elite | **Fistwarden** | Brawl/Radiant | - | HERO PATH: legendary bull hero holding back a tide of monsters with a glowing stone hoof, duster flying, horns filed |
-| 590 | 3 Veteran (branch) | **Doomhorn** | Dread/Blaze | Level up | SPLIT PATH: VILLAIN PATH: bull whose horns have grown back huge and burning, crown of fire, stone hoof glowing like a key |
+| 590 | 3 Veteran (branch) | **Doomhorn** | Dread/Blaze | Max Bond | SPLIT PATH: VILLAIN PATH: bull whose horns have grown back huge and burning, crown of fire, stone hoof glowing like a key |
 | 591 | 4 Elite (branch) | **Endbringer** | Dread/Blaze | - | SPLIT PATH: VILLAIN PATH: colossal fire-horned bull beast of the apocalypse, stone hoof cracking the sky, burning crown |
 
 ### Glidegrim line
@@ -1030,7 +1030,7 @@ _Nod: the quiet empath sorceress, daughter of a demon lord, who fights the darkn
 | 602 | 2 Rookie | **Empalynx** | Mind/Shadow | Level 40 with Hero alignment holding a Hero Snack (or Level 40 with Villain alignment at night -> Hexlynx) | lynx in an indigo hooded cloak floating cross-legged, dark soul-shaped energy coiling from its paws |
 | 603 | 3 Veteran | **Haloynx** | Mind/Radiant | Max Bond | PURIFIED PATH: lynx in a pure white hooded cloak, the rune mark glowing white, a soul-shaped bird of light rising |
 | 604 | 4 Elite | **Dawnlynx** | Radiant/Spirit | - | PURIFIED PATH: serene lynx sorceress in white and gold, giant bird of light behind her, darkness sealed away |
-| 605 | 3 Veteran (branch) | **Hexlynx** | Mind/Dread | Level up | SPLIT PATH: CORRUPTED PATH: lynx in a crimson-lined black cloak with four glowing red eyes, dark energy horns |
+| 605 | 3 Veteran (branch) | **Hexlynx** | Mind/Dread | Max Bond | SPLIT PATH: CORRUPTED PATH: lynx in a crimson-lined black cloak with four glowing red eyes, dark energy horns |
 | 606 | 4 Elite (branch) | **Demonlynx** | Dread/Shadow | - | SPLIT PATH: CORRUPTED PATH: giant shadow lynx with four red eyes and a cloak of living darkness, a demon throne behind it |
 
 ### Crackleglide line
@@ -1095,7 +1095,7 @@ _Nod: the wartime hero's teen partner, captured, brainwashed into a metal-armed 
 | 625 | 2 Rookie | **Ironpaw** | Brawl/Metal | Level 38 with Hero alignment (or Level 38 with Villain alignment during a blizzard -> Frostasset) | grey wolf soldier with a gleaming silver prosthetic foreleg banded with a red ring, a dark tactical jacket |
 | 626 | 3 Veteran | **Thawolf** | Brawl/Metal | Max Bond | FREED PATH: grey wolf with silver foreleg and shaggy hair, tearing off a muzzle mask, navy jacket, determined eyes |
 | 627 | 4 Elite | **Redeemfang** | Metal/Cape | - | FREED PATH: grey wolf hero in navy armor with a silver foreleg raised beside a round shield, mask gone, a team patch |
-| 628 | 3 Veteran (branch) | **Frostasset** | Metal/Frost | Level up | SPLIT PATH: BRAINWASHED PATH: grey wolf in black tactical gear with a muzzle mask and goggles, silver foreleg, frost on its fur |
+| 628 | 3 Veteran (branch) | **Frostasset** | Metal/Frost | Max Bond | SPLIT PATH: BRAINWASHED PATH: grey wolf in black tactical gear with a muzzle mask and goggles, silver foreleg, frost on its fur |
 | 629 | 4 Elite (branch) | **Coldwolf** | Metal/Frost | - | SPLIT PATH: BRAINWASHED PATH: silent grey wolf assassin rising from a frosted cryo-pod, silver foreleg glowing cold blue |
 
 ### Hexkit line (SPLIT)
@@ -1107,7 +1107,7 @@ _Nod: the reality-warping chaos witch who joined the heroes but broke the world 
 | 631 | 2 Rookie | **Chaosvix** | Mind/Spirit | Level 40 with Hero alignment (or Level 40 with Villain alignment holding a Wild Card -> Unravix) | red fox sorceress in a crimson hooded coat, crimson hex sparks warping the air into ribbons |
 | 632 | 3 Veteran | **Wardvixen** | Mind/Cape | Max Bond | HERO PATH: red fox heroine in a crimson coat with a team patch, crimson hex energy shielding her friends |
 | 633 | 4 Elite | **Realmvix** | Spirit/Cape | - | HERO PATH: majestic red fox witch rewriting a broken skyline back together with gentle crimson hex light |
-| 634 | 3 Veteran (branch) | **Unravix** | Mind/Dread | Level up | SPLIT PATH: VILLAIN PATH: grieving red fox witch in a jagged crimson crown of runes, reality cracking like glass around her |
+| 634 | 3 Veteran (branch) | **Unravix** | Mind/Dread | Max Bond | SPLIT PATH: VILLAIN PATH: grieving red fox witch in a jagged crimson crown of runes, reality cracking like glass around her |
 | 635 | 4 Elite (branch) | **Ruinvixen** | Dread/Spirit | - | SPLIT PATH: VILLAIN PATH: towering red fox chaos witch remaking the city into a dream of her own, crimson storm, many faces |
 
 ### Dialchin line (MULTI-FORM)
@@ -1251,7 +1251,7 @@ _Nod: the lucky cartoon rabbit who was lost to another studio for decades and fi
 | 656 | 2 Rookie | **Charmleveret** | Toon/Radiant | Level 30 in Gigglesburg after Erazor has come home (lost things come home together) (or Level 30 at the Erasure Crater before Erazor has come home (it wanders into the blank and is forgotten) -> Blankleveret) | springy mountain hare with long ears tied in a bow, a lucky horseshoe necklace and a four-leaf clover tucked in its striped scarf, sepia tint |
 | 657 | 3 Veteran | **Homeleveret** | Toon/Radiant | Max Bond | full-color mountain hare dancing on a welcome mat with a glowing horseshoe necklace and striped scarf, a doorway light behind it |
 | 658 | 4 Elite | **Heirloomhare** | Radiant/Toon | - | grand golden mountain hare in a long striped scarf standing on a pedestal of old film reels, horseshoe halo, every era of color in its fur |
-| 659 | 3 Veteran (branch) | **Blankleveret** | Toon/Shadow | Level up | SPLIT PATH: faded grey mountain hare drawn in half-erased pencil, its horseshoe necklace rusted and its scarf missing stripes, standing in white emptiness |
+| 659 | 3 Veteran (branch) | **Blankleveret** | Toon/Shadow | Max Bond | SPLIT PATH: faded grey mountain hare drawn in half-erased pencil, its horseshoe necklace rusted and its scarf missing stripes, standing in white emptiness |
 | 660 | 4 Elite (branch) | **Forgothare** | Shadow/Spirit | - | SPLIT PATH: tall ghostly hare made of smudged eraser crumbs and broken film strips, rusted horseshoe crown, wandering a wasteland of forgotten drawings |
 
 ### Crooneal line
@@ -1373,7 +1373,7 @@ _Nod: the wooden puppet boy whose nose grows when he lies and who wishes to beco
 | 700 | 1 Seedling | **Stringecko** | Verdant/Toon | Level 18 | little pine-wood gecko puppet with jointed limbs, painted freckles, a tiny feathered cap and puppet strings, curious eyes |
 | 701 | 2 Rookie | **Fibbeko** | Verdant/Toon | Max Bond and never fled a battle with it (its tail stops growing and it becomes real) (or Level 30 after fleeing 20 battles with it in the party (it skips school at the carnival) -> Brayko) | wooden gecko puppet whose tail has grown long and leafy from fibbing, strings tangled, tiny feathered cap, guilty grin |
 | 702 | 3 Veteran | **Heartgecko** | Verdant/Radiant | - | real living green gecko with soft scales, puppet strings cut and floating away as sparkles, feathered cap, a glowing heart |
-| 703 | 3 Veteran (branch) | **Brayko** | Toon/Shadow | Level up | SPLIT PATH: wooden gecko puppet sprouting fuzzy grey donkey ears and a tufted tail, sheepish grin, carnival lights behind |
+| 703 | 3 Veteran (branch) | **Brayko** | Toon/Shadow | Level 50 | SPLIT PATH: wooden gecko puppet sprouting fuzzy grey donkey ears and a tufted tail, sheepish grin, carnival lights behind |
 | 704 | 4 Elite (branch) | **Muleko** | Shadow/Brawl | - | SPLIT PATH: big grey wooden mule-gecko with donkey ears and hooves, puppet strings dragging, braying at a rollercoaster |
 
 ### Snackbadge line
@@ -1409,7 +1409,7 @@ _Nod: the grumpy hermit who steals a whole town's holiday, until his small heart
 | 712 | 1 Seedling | **Sourpine** | Toon/Venom | Level 20 | small sour-faced mustard-yellow porcupine with drooping quills, narrowed red eyes, a sly too-wide smile and a raggedy plum scarf |
 | 713 | 2 Rookie | **Grumbquill** | Venom/Toon | Level 38 during snowfall with low Bond (or Level up during snowfall at max Bond (its heart grows three sizes) -> Heartquill) | mustard-yellow porcupine sneaking with a lumpy sack over its shoulder, raggedy plum scarf, quills bristling, sly grin |
 | 714 | 3 Veteran | **Snatchquill** | Venom/Shadow | - | huge mustard-yellow porcupine on a mountaintop sled piled with stolen gifts, quills like icicles, wicked grin, plum scarf whipping |
-| 715 | 3 Veteran (branch) | **Heartquill** | Toon/Radiant | Level up | SPLIT PATH: mustard-yellow porcupine with soft fluffy quills and a glowing heart three sizes too big, hugging a returned gift |
+| 715 | 3 Veteran (branch) | **Heartquill** | Toon/Radiant | Level 50 | SPLIT PATH: mustard-yellow porcupine with soft fluffy quills and a glowing heart three sizes too big, hugging a returned gift |
 | 716 | 4 Elite (branch) | **Giftpine** | Radiant/Toon | - | SPLIT PATH: big beaming mustard-yellow porcupine carving a holiday feast for a whole village, quills hung with ribbons, warm glow |
 
 ### Glimmerkid line
@@ -1525,7 +1525,7 @@ _Nod: the banished, scarred fire prince hunting for his honor, who finally turne
 | 756 | 1 Seedling | **Scarmander** | Blaze | Level 18 | small red fire salamander with a pale scar ring around one eye, a little flame topknot and a sulky frown |
 | 757 | 2 Rookie | **Exilander** | Blaze/Shadow | Level 40 with a high Villain meter (or Level 40 with a high Hero meter while an older Blaze-type Echo is in the party (it listens to its uncle over a cup of tea) -> Honormander) | lean red fire salamander in a hooded traveler's cloak, scar around one eye, flame topknot, glaring from a ship's deck |
 | 758 | 3 Veteran | **Tyrantander** | Blaze/Dread | - | huge armored red salamander with blue-hot flames and a spiked crown, scar glowing, the throne of a burning city behind |
-| 759 | 3 Veteran (branch) | **Honormander** | Blaze/Radiant | Level up | SPLIT PATH: red fire salamander standing tall with a calm warm smile, scar no longer hidden, gold-orange flames, a tea cup at its feet |
+| 759 | 3 Veteran (branch) | **Honormander** | Blaze/Radiant | Level 50 | SPLIT PATH: red fire salamander standing tall with a calm warm smile, scar no longer hidden, gold-orange flames, a tea cup at its feet |
 | 760 | 4 Elite (branch) | **Dawnmander** | Blaze/Divine | - | SPLIT PATH: noble red salamander with a sunrise-colored flame mane and dragon-swirl fire, scar proud, bowing to a rising sun |
 
 ### Wishfin line
@@ -1661,7 +1661,7 @@ _Nod: the big furry top scarer whose company switched from collecting screams to
 | 802 | 1 Seedling | **Scaryak** | Toon/Fright | Level 20 | shaggy amber-orange yak calf with lilac tiger stripes, little curved horns and a big toothy roar that is mostly cute |
 | 803 | 2 Rookie | **Screamyak** | Fright/Toon | Level 42 at night (or Use a Laugh Canister (filled at the Laugh Track gramophone, Gigglesburg) -> Gigglyak) | shaggy amber yak with lilac stripes bursting through a bedroom closet door, horns lowered, roaring, a scream canister on its belt |
 | 804 | 3 Veteran | **Nightmarak** | Fright/Dread | - | enormous shaggy amber yak with long lilac stripes and curled horns looming in a doorway at night, eyes glowing, thunderous roar |
-| 805 | 3 Veteran (branch) | **Gigglyak** | Toon/Radiant | Level up | SPLIT PATH: shaggy amber yak with lilac stripes doing a goofy pratfall in a doorway, a glowing laugh canister on its belt |
+| 805 | 3 Veteran (branch) | **Gigglyak** | Toon/Radiant | Level 50 | SPLIT PATH: shaggy amber yak with lilac stripes doing a goofy pratfall in a doorway, a glowing laugh canister on its belt |
 | 806 | 4 Elite (branch) | **Chortlyak** | Radiant/Toon | - | SPLIT PATH: giant cuddly amber yak with lilac stripes juggling glowing laugh canisters for a crowd of giggling kids, huge grin |
 
 ### Experibat line (SPLIT)
@@ -1672,7 +1672,7 @@ _Nod: the destructive alien lab experiment who crash-lands on a tropical island 
 | 807 | 1 Seedling | **Experibat** | Toon/Venom | Level 18 | small scarlet bat pup with four stubby arms, a numbered lab ear-tag and a wild toothy grin, scorched crash crater behind |
 | 808 | 2 Rookie | **Rampabat** | Venom/Toon | Level 36 with low Bond (or Max Bond with a full party of six (it finds its family) -> Kinbat) | scarlet bat with four arms juggling a stolen car, a lamp and a toaster, numbered ear-tag, chaotic grin |
 | 809 | 3 Veteran | **Wreckbat** | Venom/Brawl | - | huge scarlet bat with four muscular arms ripping through a city skyline, glowing lab tag, wings like torn sails |
-| 810 | 3 Veteran (branch) | **Kinbat** | Toon/Radiant | Level up | SPLIT PATH: scarlet bat with four arms wrapped around a family photo, a flower lei over its numbered tag, happy teary eyes |
+| 810 | 3 Veteran (branch) | **Kinbat** | Toon/Radiant | Level 50 | SPLIT PATH: scarlet bat with four arms wrapped around a family photo, a flower lei over its numbered tag, happy teary eyes |
 | 811 | 4 Elite (branch) | **Familibat** | Radiant/Toon | - | SPLIT PATH: big scarlet bat spreading its wings like a beach umbrella over a whole crowd of friends, flower lei, sunset beach |
 
 ### Lampkit line (SPLIT)
@@ -1827,7 +1827,7 @@ _Nod: Persephone, goddess of spring who ate pomegranate seeds and became queen o
 | 837 | 2 Rookie | **Blossmouse** | Verdant/Radiant | Level 34 in the daytime at the Olive Terraces (or Use a Pomegranate Seed, then level up inside the Lethe Cistern (it chooses the underworld) -> Pomgloom) | dormouse in a wreath of spring flowers carrying a little basket of wheat and poppies |
 | 838 | 3 Veteran | **Springreign** | Verdant/Divine | Max Bond + Level 52 | graceful dormouse queen in petal robes, flowers blooming where she steps, a gold-leaf crown |
 | 839 | 4 Elite | **Evergrain** | Verdant/Divine | - | towering dormouse goddess of spring in a mantle of wheat and blossoms, the four seasons turning in her eyes |
-| 840 | 3 Veteran (branch) | **Pomgloom** | Shadow/Verdant | Level up | SPLIT PATH: dormouse in a dark pomegranate cloak with glowing red seeds, pale flowers sprouting in shadow |
+| 840 | 3 Veteran (branch) | **Pomgloom** | Shadow/Verdant | Max Bond + Level 52 | SPLIT PATH: dormouse in a dark pomegranate cloak with glowing red seeds, pale flowers sprouting in shadow |
 | 841 | 4 Elite (branch) | **Underqueen** | Shadow/Divine | - | SPLIT PATH: regal dormouse queen of the underworld on a throne of roots and pomegranates, a starlit crown |
 
 ### Lyraven line (SPLIT)
@@ -1838,7 +1838,7 @@ _Nod: Apollo's white raven, whose feathers were turned black for bringing bad ne
 | 842 | 1 Seedling | **Lyraven** | Radiant | Level 18 | snow-white raven chick with gold-tipped feathers and a tiny laurel sprig in its beak |
 | 843 | 2 Rookie | **Sunquill** | Radiant/Mind | Level 34 in the daytime (or Level 34 at night after losing a battle (it brings bad news and its feathers darken) -> Gossicrow) | white raven with a lyre-shaped tail and gold-leaf wing edges, carrying a rolled message |
 | 844 | 3 Veteran | **Augurine** | Radiant/Divine | - | majestic white raven with a sunburst halo, laurel crown and a lyre tail glowing gold |
-| 845 | 3 Veteran (branch) | **Gossicrow** | Shadow/Mind | Level up | SPLIT PATH: raven scorched from white to black, sharp gold eyes, whispering into a bundle of rumor scrolls |
+| 845 | 3 Veteran (branch) | **Gossicrow** | Shadow/Mind | Level 50 | SPLIT PATH: raven scorched from white to black, sharp gold eyes, whispering into a bundle of rumor scrolls |
 | 846 | 4 Elite (branch) | **Blackaugur** | Shadow/Divine | - | SPLIT PATH: great black raven seer with a dark sun halo, feathers shimmering lapis, a cracked golden lyre tail |
 
 ### Forgewt line (SPLIT)
@@ -1849,7 +1849,7 @@ _Nod: Hephaestus, smith of the gods who was cast down from the mountain and forg
 | 847 | 1 Seedling | **Forgewt** | Blaze | Level 17 | little orange newt with a tiny hammer-shaped tail, ember spots and soot on its nose |
 | 848 | 2 Rookie | **Bellowmander** | Blaze/Metal | Level 34 on the Keystone Arch (or Lose a battle on the Keystone Arch, then level up at the Rune Forge (it is cast down and builds anew) -> Castforge) | salamander with bellows-like lungs puffing sparks and riveted bronze plates on its back |
 | 849 | 3 Veteran | **Olympyre** | Blaze/Divine | - | gold-plated salamander smith on a marble anvil high in the clouds, wearing a crown of sparks |
-| 850 | 3 Veteran (branch) | **Castforge** | Metal/Blaze | Level up | SPLIT PATH: sturdy salamander with a bronze leg brace it forged itself, sparks flying from its hammer tail |
+| 850 | 3 Veteran (branch) | **Castforge** | Metal/Blaze | Level 50 | SPLIT PATH: sturdy salamander with a bronze leg brace it forged itself, sparks flying from its hammer tail |
 | 851 | 4 Elite (branch) | **Volcanvil** | Metal/Stone | - | SPLIT PATH: massive salamander smith inside a volcano, little bronze automaton helpers beside its magma anvil |
 
 ### Gorgling line (SPLIT)
@@ -1861,7 +1861,7 @@ _Nod: Medusa, the temple priestess whose snake hair was a curse or a protective 
 | 853 | 2 Rookie | **Snakelock** | Venom/Stone | Use a Mirror Shield (or Level 38 at night inside the Lethe Cistern (the curse takes hold) -> Petrisk) | lizard with a full mane of hissing snakes, its stare leaving little pebbles of stone |
 | 854 | 3 Veteran | **Aegisaur** | Stone/Divine | Level 50 at the Oracle's Spring | guardian lizard with gold-shielded scales, its snake mane forming a protective halo, kind eyes |
 | 855 | 4 Elite | **Wardgorga** | Stone/Divine | - | towering temple-guardian lizard whose snake mane fans like a golden shield over marble steps |
-| 856 | 3 Veteran (branch) | **Petrisk** | Stone/Dread | Level up | SPLIT PATH: lizard with blazing green eyes and a crown of hissing snakes, little stone statues frozen around it |
+| 856 | 3 Veteran (branch) | **Petrisk** | Stone/Dread | Level 50 at the Oracle's Spring | SPLIT PATH: lizard with blazing green eyes and a crown of hissing snakes, little stone statues frozen around it |
 | 857 | 4 Elite (branch) | **Stonestare** | Stone/Dread | - | SPLIT PATH: huge snake-maned lizard in a cave of statues, its glowing gaze turning the air itself to grey stone |
 
 ### Cloudcolt line
@@ -1899,7 +1899,7 @@ _Nod: Loki, the shapeshifting trickster who hid as a salmon: helper of the gods 
 | 867 | 1 Seedling | **Fibfin** | Tide/Toon | Level 18 | silvery salmon fry with a sly grin, mismatched eyes and a tail that keeps changing color |
 | 868 | 2 Rookie | **Shiftsalm** | Tide/Mind | Max Bond + Level 36 (or Level 36 at night after using 30 status moves (its chaotic side wins) -> Chaosalm) | salmon half-shapeshifting into a mare, a fly and a seal all at once, giggling bubbles |
 | 869 | 3 Veteran | **Giftrick** | Mind/Divine | - | salmon trickster in a green-and-gold cloak, carrying the gifts it tricked from smiths: a ring, a spear, a golden wig |
-| 870 | 3 Veteran (branch) | **Chaosalm** | Shadow/Toon | Level up | SPLIT PATH: dark salmon trickster with flame-red fins, a cracked grin and wriggling net-shaped shadows |
+| 870 | 3 Veteran (branch) | **Chaosalm** | Shadow/Toon | Level 50 | SPLIT PATH: dark salmon trickster with flame-red fins, a cracked grin and wriggling net-shaped shadows |
 | 871 | 4 Elite (branch) | **Ruinfin** | Shadow/Dread | - | SPLIT PATH: huge storm-dark salmon leaping through a burning net, wild grin, sparks of chaos raining down |
 
 ### Ambkit line
@@ -1949,7 +1949,7 @@ _Nod: Bastet and Sekhmet, the gentle cat and the fierce lioness: two faces of on
 | 887 | 1 Seedling | **Kittari** | Radiant | Level 18 | slim black kitten with a gold earring, lapis eye lines and a tiny rattling sistrum |
 | 888 | 2 Rookie | **Sistrapaw** | Radiant | Max Bond, then level up in Sunreed (or Level 34 at noon after winning 10 battles in a row (its fierce face awakens) -> Ragemane) | elegant cat shaking a gold sistrum, wearing a broad collar of lapis and gold beads |
 | 889 | 3 Veteran | **Gildpurr** | Radiant/Divine | - | graceful temple cat guardian in a gold collar and lapis earrings, sheltering a basket of kittens |
-| 890 | 3 Veteran (branch) | **Ragemane** | Blaze/Brawl | Level up | SPLIT PATH: lioness with a blazing red mane and a sun disk on her brow, breathing desert heat |
+| 890 | 3 Veteran (branch) | **Ragemane** | Blaze/Brawl | Level 50 | SPLIT PATH: lioness with a blazing red mane and a sun disk on her brow, breathing desert heat |
 | 891 | 4 Elite (branch) | **Sunfury** | Blaze/Divine | - | SPLIT PATH: mighty lioness warrior with a flaring sun-disk crown and red linen sash, a desert wind of fire around her |
 
 ### Inkibis line
@@ -2022,7 +2022,7 @@ _Nod: Sun Wukong, the stone-born Monkey King: rebel of heaven or enlightened pil
 | 912 | 1 Seedling | **Pebblape** | Stone | Level 17 | tiny macaque hatching from a round stone egg, crumbs of rock still on its head |
 | 913 | 2 Rookie | **Staffape** | Ki/Stone | Level 36 while holding a Golden Headband (or Level 36 after eating an Elixir Peach from the Peach Orchard without asking (it makes havoc in heaven) -> Havocape) | monkey spinning a red-and-gold staff that grows and shrinks, riding a small curly cloud |
 | 914 | 3 Veteran | **Cloudsage** | Ki/Divine | - | golden monkey in pilgrim robes on a somersault cloud, golden headband glowing, staff calmly planted |
-| 915 | 3 Veteran (branch) | **Havocape** | Ki/Toon | Level up | SPLIT PATH: wild monkey king in a plumed golden helmet, staff smashing clouds, peach pits scattered everywhere |
+| 915 | 3 Veteran (branch) | **Havocape** | Ki/Toon | Level 50 | SPLIT PATH: wild monkey king in a plumed golden helmet, staff smashing clouds, peach pits scattered everywhere |
 | 916 | 4 Elite (branch) | **Uproarcus** | Ki/Brawl | - | SPLIT PATH: giant monkey king leading a heavenly uproar, dozens of its own shapes flickering around a pillar-tall staff |
 
 ### Lotalotl line
@@ -2196,7 +2196,7 @@ _Nod: Inanna (Ishtar), queen of heaven who descended through seven gates to the 
 | 972 | 1 Seedling | **Starcub** | Radiant | Level 18 | golden lion cub with an eight-pointed star on its forehead and a mane of lapis beads |
 | 973 | 2 Rookie | **Lapislion** | Radiant/Divine | Level 42 in the daytime (or Level 42 after descending into the Starwell (it leaves its seven jewels at seven gates) -> Underlion) | lioness wearing seven lapis jewels and a tall crown, an eight-pointed star shining above |
 | 974 | 3 Veteran | **Queenstar** | Radiant/Divine | - | majestic star lioness queen of heaven in a lapis crown, rosettes in her mane, the evening star blazing |
-| 975 | 3 Veteran (branch) | **Underlion** | Shadow/Spirit | Level up | SPLIT PATH: bare lioness with glowing star scars, the shadows of seven gates behind her, underworld eyes |
+| 975 | 3 Veteran (branch) | **Underlion** | Shadow/Spirit | Level 50 | SPLIT PATH: bare lioness with glowing star scars, the shadows of seven gates behind her, underworld eyes |
 | 976 | 4 Elite (branch) | **Netherqueen** | Shadow/Divine | - | SPLIT PATH: lioness returned from the underworld in a crown of night, half starlight and half shadow, seven gates open |
 
 ### Primordrake line
@@ -2469,7 +2469,7 @@ _Nod: the armored bounty hunter who curls into a ball, and the glowing dark clon
 | 1036 | 2 Rookie | **Morphermit** | Metal/Pixel | Level 36 (or Level 36 holding a Void Shard in the Glitch Fields -> Phazermit) | hermit crab curled into a glowing rolling shell ball, missile hatches open on its armored shell |
 | 1037 | 3 Veteran | **Plasmermit** | Metal/Volt | Use a Heat Coil (Lv 52+) | armored hermit crab blasting a charged plasma beam from its claw, shell plated with silver and magenta |
 | 1038 | 4 Elite | **Huntermit** | Metal/Radiant | - | legendary hermit crab hunter in gleaming gold-magenta shell armor, visor shining, starship lights behind it |
-| 1039 | 3 Veteran (branch) | **Phazermit** | Metal/Shadow | Level up | SPLIT PATH: black-shelled clone hermit crab streaked with glowing violet veins, its visor a cold violet slit |
+| 1039 | 3 Veteran (branch) | **Phazermit** | Metal/Shadow | Use a Heat Coil (Lv 52+) | SPLIT PATH: black-shelled clone hermit crab streaked with glowing violet veins, its visor a cold violet slit |
 | 1040 | 4 Elite (branch) | **Voidermit** | Shadow/Pixel | - | SPLIT PATH: towering violet-black clone crab dripping glowing corruption, its claw cannon crackling with void beams |
 
 ### Whipgoose line
@@ -2750,7 +2750,7 @@ _Nod: the heroic paladin prince of the fantasy strategy saga who takes up a curs
 | 1137 | 2 Rookie | **Paladion** | Radiant/Metal | Level 34 | young lion in silver-and-blue paladin armor, warhammer glowing with holy light |
 | 1138 | 3 Veteran | **Crusalion** | Radiant/Metal | Level 55 with max Bond (or Use a Cursed Runeblade -> Lichlion) | noble lion paladin in a heavy cloak on a snowy cliff, a hammer of light raised, a cursed sword buried in ice nearby |
 | 1139 | 4 Elite | **Sunmane** | Radiant/Divine | - | majestic lion king in shining gold armor, mane blazing like the sun, the cursed sword shattered at its feet |
-| 1140 | 4 Elite (branch) | **Lichlion** | Frost/Shadow | Level up | SPLIT PATH: frozen undead lion king in spiked icy armor, eyes glowing blue, a runed sword whispering frost |
+| 1140 | 4 Elite (branch) | **Lichlion** | Frost/Shadow | Level 50 | SPLIT PATH: frozen undead lion king in spiked icy armor, eyes glowing blue, a runed sword whispering frost |
 | 1141 | 5 Ascended (branch) | **Frostthrone** | Frost/Shadow | - | SPLIT PATH: colossal undead lion seated on a frozen throne, a crown of ice spikes and a runeblade of blue fire |
 
 ### Chargelet line
@@ -2913,7 +2913,7 @@ _Nod: the antlered, ever-hungry winter spirit of north-woods legend (wendigo-typ
 | 1169 | 2 Rookie | **Hungerhorn** | Frost/Dread | Level 36 in a blizzard on Frostpeak (or Level 36 at max Bond after sharing a meal at the Barrow's Rest campfire (the hunger curse breaks) -> Hearthstag) | lanky pale deer-creature with branching icy antlers, shaggy ribbed fur and breath that freezes into curling mist |
 | 1170 | 3 Veteran | **Famishade** | Frost/Dread | Level 54 | towering thin antlered stalker of the snowy pines, frost trailing from its long claws and blue fog pooling around its hooves |
 | 1171 | 4 Elite | **Wintermaw** | Frost/Dread | - | colossal antlered winter spirit whose antlers hold a whole frozen forest, a blizzard swirling from its open jaws under a pale moon |
-| 1172 | 3 Veteran (branch) | **Hearthstag** | Frost/Radiant | Level up | SPLIT PATH: sturdy white stag with a full fluffy winter coat, its antlers wrapped in a warm orange campfire glow |
+| 1172 | 3 Veteran (branch) | **Hearthstag** | Frost/Radiant | Level 54 | SPLIT PATH: sturdy white stag with a full fluffy winter coat, its antlers wrapped in a warm orange campfire glow |
 | 1173 | 4 Elite (branch) | **Kindlehorn** | Blaze/Frost | - | SPLIT PATH: great white elk spirit whose antlers burn like a gentle campfire, melting the snow into wildflowers beneath it |
 
 ### Dishlet line
@@ -2963,7 +2963,7 @@ _Nod: the selkie, the seal of Scottish and Irish island tales that sheds its ski
 | 1189 | 2 Rookie | **Skinseal** | Tide/Spirit | Level 38 on the Morrowby shore under a full moon (it keeps its coat and returns to the sea) (or Use a Sealskin Coat at the Morrowby Lighthouse (it chooses the shore) -> Hearthseal) | sleek seal whose silvery pelt slips off one shoulder like a coat, a shy glowing paw-hand peeking out |
 | 1190 | 3 Veteran | **Tidemantle** | Tide/Spirit | Level 55 | graceful moonlit seal spirit wrapped tightly in its shimmering pelt, gliding through waves of blue mist |
 | 1191 | 4 Elite | **Selkiara** | Tide/Spirit | - | majestic seal queen of the moonlit sea with a pelt like a flowing silver gown and a crown of pearly sea foam |
-| 1192 | 3 Veteran (branch) | **Hearthseal** | Tide/Radiant | Level up | SPLIT PATH: seal-folk Echo standing on two feet, its pelt worn as a hooded cloak, holding a warm orange fishing lantern |
+| 1192 | 3 Veteran (branch) | **Hearthseal** | Tide/Radiant | Level 55 | SPLIT PATH: seal-folk Echo standing on two feet, its pelt worn as a hooded cloak, holding a warm orange fishing lantern |
 | 1193 | 4 Elite (branch) | **Harborkeep** | Tide/Radiant | - | SPLIT PATH: tall seal-folk keeper in a silver sealskin cloak, a lighthouse lamp glowing in its paws to guide boats home |
 
 ### Wailette line (SPLIT)
@@ -3006,7 +3006,7 @@ _Nod: the kelpie, the shape-shifting water horse of Scottish lochs that can be t
 | 1208 | 2 Rookie | **Lochmare** | Tide/Dread | Level 44 at Loch Morrow at night (or Use a Silver Bridle (it is tamed) -> Bridlemere) | sleek black-green water horse rising from the loch, weedy mane streaming and eyes glowing pale green in the fog |
 | 1209 | 3 Veteran | **Mistcharger** | Tide/Dread | Level 58 | wild water horse galloping across the surface of a foggy loch, its body half made of crashing waves |
 | 1210 | 4 Elite | **Floodsteed** | Tide/Dread | - | colossal storm-dark water horse whose mane is a rushing flood, lightning-lit waves rearing behind it |
-| 1211 | 3 Veteran (branch) | **Bridlemere** | Tide/Radiant | Level up | SPLIT PATH: proud water horse wearing a gleaming silver bridle, its mane flowing like a clear stream and a saddle of shells |
+| 1211 | 3 Veteran (branch) | **Bridlemere** | Tide/Radiant | Level 58 | SPLIT PATH: proud water horse wearing a gleaming silver bridle, its mane flowing like a clear stream and a saddle of shells |
 | 1212 | 4 Elite (branch) | **Brookcourser** | Tide/Radiant | - | SPLIT PATH: noble river horse in silver tack galloping over moonlit water, every hoofbeat blooming into white water lilies |
 
 ### Antlerhop line
@@ -3063,7 +3063,7 @@ _Nod: the werewolf and the loup-garou of European and Louisiana bayou folklore, 
 | 1229 | 2 Rookie | **Moonruff** | Dread/Brawl | Level 38 under a full moon (or Level 38 under a new moon holding a Moonsilver Collar (it is tamed) -> Hearthwolf) | half-wolf youngster with a shaggy mane bursting out of a torn plaid shirt, eyes glowing gold at the moon |
 | 1230 | 3 Veteran | **Garoulf** | Dread/Brawl | Level 55 | towering two-legged wolf beast howling on a foggy bayou dock, full moon blazing behind its bristling mane |
 | 1231 | 4 Elite | **Garoumane** | Dread/Shadow | - | colossal shadow-furred wolf lord whose mane swirls like storm clouds, a giant full moon caught in its eyes |
-| 1232 | 3 Veteran (branch) | **Hearthwolf** | Brawl/Radiant | Level up | SPLIT PATH: big friendly wolf wearing a shining moonsilver collar, curled up beside a cozy porch lamp |
+| 1232 | 3 Veteran (branch) | **Hearthwolf** | Brawl/Radiant | Level 55 | SPLIT PATH: big friendly wolf wearing a shining moonsilver collar, curled up beside a cozy porch lamp |
 | 1233 | 4 Elite (branch) | **Lanternwolf** | Brawl/Radiant | - | SPLIT PATH: noble guardian wolf with a moonsilver collar and a lantern hung from it, leading lost hikers through the pines |
 
 ### Bogglim line
@@ -3084,7 +3084,7 @@ _Nod: the cadejo of Central American folklore: a white spirit dog that guards ni
 | 1238 | 1 Seedling | **Cadepup** | Spirit | Level 30 during the day (or Level 30 at night -> Duskcadejo) | shaggy spirit puppy, half white and half black, with glowing ember eyes and little goat-like hooves |
 | 1239 | 2 Rookie | **Paleguard** | Spirit/Radiant | Level 52 | tall white spirit dog with goat hooves and glowing eyes, walking beside a lantern-lit dirt road |
 | 1240 | 3 Veteran | **Dawnhound** | Spirit/Radiant | - | great white guardian hound blazing with soft dawn light, chains of flowers around its neck, eyes like stars |
-| 1241 | 2 Rookie (branch) | **Duskcadejo** | Spirit/Dread | Level up | SPLIT PATH: lanky black spirit dog with goat hooves and ember-red eyes, rattling chains as it trots through the dark |
+| 1241 | 2 Rookie (branch) | **Duskcadejo** | Spirit/Dread | Level 52 | SPLIT PATH: lanky black spirit dog with goat hooves and ember-red eyes, rattling chains as it trots through the dark |
 | 1242 | 3 Veteran (branch) | **Gloamhound** | Shadow/Dread | - | SPLIT PATH: huge shadow-black hound with burning orange eyes and smoky fur, its rattling chains echoing down a moonlit road |
 
 ### Spadelet line
@@ -3223,7 +3223,7 @@ _Nod: the tarasque, the turtle-shelled river dragon of Provence that was tamed w
 | 1287 | 2 Rookie | **Shellsnap** | Stone/Blaze | Level 44 in Ember Crater (or Level 44 at max Bond after hearing a lullaby at the Barrow's Rest campfire (tamed with a ribbon) -> Ribbonrask) | stocky six-legged dragon with a spiked shell and a scaly tail, smoke snorting from its lion muzzle |
 | 1288 | 3 Veteran | **Rampashell** | Stone/Blaze | Level 60 | huge spiked-shell dragon stomping across a riverbank, smoke and embers pouring from its roaring mouth |
 | 1289 | 4 Elite | **Volcarasque** | Stone/Blaze | - | colossal turtle-shelled dragon whose spiked shell is a smoking volcano, lava glowing between its plates |
-| 1290 | 3 Veteran (branch) | **Ribbonrask** | Stone/Radiant | Level up | SPLIT PATH: calm six-legged shelled dragon with a blue silk ribbon tied around its neck, flowers growing on its shell |
+| 1290 | 3 Veteran (branch) | **Ribbonrask** | Stone/Radiant | Level 60 | SPLIT PATH: calm six-legged shelled dragon with a blue silk ribbon tied around its neck, flowers growing on its shell |
 | 1291 | 4 Elite (branch) | **Songshell** | Stone/Radiant | - | SPLIT PATH: gentle giant shelled dragon carrying a village on its flowered back, a long silk ribbon trailing like a banner |
 
 ### Glarechick line
@@ -3262,7 +3262,7 @@ _Nod: the brownie and the boggart of British homes: a helpful house sprite who t
 | 1302 | 1 Seedling | **Crumbkin** | Mind | Max Bond (leave it a bowl of cream at the Snug Bear Inn) (or Level 25 with LOW Bond (someone teased it) -> Bogglart) | tiny shaggy brown house sprite in a patched apron, holding a broom bigger than itself |
 | 1303 | 2 Rookie | **Tidybrow** | Mind/Verdant | Level 40 | cheerful little brown sprite sweeping a cabin floor at night, a bowl of cream beside it and a candle glowing |
 | 1304 | 3 Veteran | **Hearthkeep** | Mind/Verdant | - | wise old house sprite with a long bushy beard, sitting by a crackling hearth surrounded by mended things |
-| 1305 | 2 Rookie (branch) | **Bogglart** | Mind/Dread | Level up | SPLIT PATH: scruffy brown sprite with a crooked grin, knocking over pots and pulling blankets off sleeping campers |
+| 1305 | 2 Rookie (branch) | **Bogglart** | Mind/Dread | Level 40 | SPLIT PATH: scruffy brown sprite with a crooked grin, knocking over pots and pulling blankets off sleeping campers |
 | 1306 | 3 Veteran (branch) | **Rattleshade** | Shadow/Dread | - | SPLIT PATH: shadowy prankster sprite rattling every door and shutter of a cabin at night, eyes glowing in the dark |
 
 ### Pestlet line
@@ -3282,7 +3282,7 @@ _Nod: the gentle doctor and his wild other self from the classic Victorian novel
 | 1310 | 1 Seedling | **Vialet** | Mind | Level 20 | small spectacled badger cub in a tiny waistcoat, carrying a bubbling green glass vial |
 | 1311 | 2 Rookie | **Phialbrock** | Mind/Venom | Use a Calm Draught (or Use a Wild Draught at midnight -> Fogbrute) | badger in a long lab coat and spectacles mixing glowing potions, one eye flickering a wild red |
 | 1312 | 3 Veteran | **Serenbrock** | Mind/Radiant | - | calm distinguished badger doctor in a top coat, holding a glowing golden remedy, gaslit fog behind him |
-| 1313 | 3 Veteran (branch) | **Fogbrute** | Brawl/Dread | Level up | SPLIT PATH: hunched shaggy badger brute with wild red eyes and a torn lab coat, prowling a foggy gaslit street |
+| 1313 | 3 Veteran (branch) | **Fogbrute** | Brawl/Dread | Level 50 | SPLIT PATH: hunched shaggy badger brute with wild red eyes and a torn lab coat, prowling a foggy gaslit street |
 | 1314 | 4 Elite (branch) | **Gaslurk** | Shadow/Dread | - | SPLIT PATH: huge shadowy badger beast looming over flickering gas lamps, broken vials glowing on its belt |
 
 ### Fenlet line
@@ -3595,7 +3595,7 @@ _Nod: the gill-creature of a hidden jungle lagoon, a lonely misunderstood swimme
 | 1366 | 1 Seedling | **Gillotl** | Fright/Tide | Level 22 | small dark-green axolotl with frilly gills, webbed claws and big round shy eyes, peeking out of lagoon weeds |
 | 1367 | 2 Rookie | **Lagoonhand** | Fright/Tide | Level up in Thunderhead Bay with max Bond (or Trade it (it is taken away to the aquarium, like in the sequel) -> Tankrage) | scaly green axolotl standing on two legs in a misty swamp, webbed hand reaching up out of dark water |
 | 1368 | 3 Veteran | **Murkregal** | Tide/Spirit | - | tall graceful axolotl guardian of a moonlit lagoon, gills glowing like lanterns, water lilies in its frills |
-| 1369 | 3 Veteran (branch) | **Tankrage** | Fright/Brawl | Level up | SPLIT PATH: angry axolotl bursting out of a cracked aquarium tank, gills flared, water splashing, tank sign hanging crooked |
+| 1369 | 3 Veteran (branch) | **Tankrage** | Fright/Brawl | Level 50 | SPLIT PATH: angry axolotl bursting out of a cracked aquarium tank, gills flared, water splashing, tank sign hanging crooked |
 | 1370 | 4 Elite (branch) | **Landgill** | Fright/Metal | - | SPLIT PATH: axolotl who learned to walk on land, wearing an ill-fitting sepia suit, gills tucked in, looking sadly at the sea |
 
 ### Maskwhit line (SPLIT)
@@ -3616,7 +3616,7 @@ _Nod: the polite doctor whose potion turns him into his wild, rude other self_
 | 1375 | 1 Seedling | **Tonicub** | Mind | Use a Calm Tonic (or Use a Wild Tonic -> Snarlret) | neat little ferret in a tiny lab coat and round glasses, holding a bubbling purple test tube |
 | 1376 | 2 Rookie | **Dapperret** | Mind/Radiant | Level 38 during the day | dapper ferret doctor in a sepia frock coat and top hat, calmly stirring a glowing gold tonic |
 | 1377 | 3 Veteran | **Physicorn** | Mind/Radiant | - | distinguished ferret professor in a grand Victorian laboratory, shelves of calm golden potions glowing around it |
-| 1378 | 2 Rookie (branch) | **Snarlret** | Fright/Brawl | Level up | SPLIT PATH: scruffy hunched ferret with wild fur and a crooked grin, the lab coat torn, a cracked green bottle in its paw |
+| 1378 | 2 Rookie (branch) | **Snarlret** | Fright/Brawl | Level 38 during the day | SPLIT PATH: scruffy hunched ferret with wild fur and a crooked grin, the lab coat torn, a cracked green bottle in its paw |
 | 1379 | 3 Veteran (branch) | **Foggrime** | Fright/Dread | - | SPLIT PATH: huge shaggy ferret brute stalking a gaslit cobblestone street in the fog, coat in tatters, eyes glowing green |
 
 ### Napsloth line
@@ -3663,7 +3663,7 @@ _Nod: the scientist whose teleport pod mixed him up with a housefly_
 | 1392 | 1 Seedling | **Buzzlet** | Fright/Volt | Level 20 | tiny housefly with huge red compound eyes and a little lab coat, sitting on a brass teleport button |
 | 1393 | 2 Rookie | **Telepod** | Fright/Volt | Use a Classic Reel (the original version) (or Use a Remake Reel (the remake version) -> Slowmorph) | housefly riding inside a round glass teleport pod, sparks crackling, one human-style glove on a front leg |
 | 1394 | 3 Veteran | **Swapwing** | Fright/Volt | - | tall housefly scientist in a sepia lab, giant compound eyes glowing, a tiny voice in a web calling for help |
-| 1395 | 3 Veteran (branch) | **Slowmorph** | Fright/Venom | Level up | SPLIT PATH: bigger housefly halfway changed, wiry bristles sprouting from a lab shirt, crawling on the ceiling of a loft lab |
+| 1395 | 3 Veteran (branch) | **Slowmorph** | Fright/Venom | Level 50 | SPLIT PATH: bigger housefly halfway changed, wiry bristles sprouting from a lab shirt, crawling on the ceiling of a loft lab |
 | 1396 | 4 Elite (branch) | **Fusionfly** | Fright/Venom | - | SPLIT PATH: huge sleek fly-creature fused with a chrome teleport pod, glowing violet wings spread, sad big eyes |
 
 ### Pearlmouse line
@@ -3755,7 +3755,7 @@ _Nod: the shy teen with mind powers whose prom night goes terribly wrong_
 | 1424 | 1 Seedling | **Cygnelle** | Mind | Level 18 | small grey cygnet with downy feathers looking shyly down, a few little objects floating around it |
 | 1425 | 2 Rookie | **Promswan** | Mind/Fright | Level 36 at the Lobby on a blood moon night (or Level 36 with max Bond (you stand by it at the prom) -> Crowncygne) | young white swan in a pastel prom gown and glittery tiara, gym-floor balloons floating up around it |
 | 1426 | 3 Veteran | **Tiaragale** | Mind/Fright | - | furious swan levitating above a gym stage, prom streamers whirling, doors slamming shut by themselves, eyes wide |
-| 1427 | 3 Veteran (branch) | **Crowncygne** | Mind/Radiant | Level up | SPLIT PATH: graceful white swan queen in a glowing tiara, floating gently over a starry dance floor, smiling |
+| 1427 | 3 Veteran (branch) | **Crowncygne** | Mind/Radiant | Level 50 | SPLIT PATH: graceful white swan queen in a glowing tiara, floating gently over a starry dance floor, smiling |
 | 1428 | 4 Elite (branch) | **Promregent** | Mind/Divine | - | SPLIT PATH: majestic swan queen on a throne of floating prom flowers and lights, everyone applauding |
 
 ### Twinhog line
@@ -3819,7 +3819,7 @@ _Nod: the cute little pet with three rules: no bright light, never get it wet, a
 |---|---|---|---|---|---|
 | 1447 | 1 Seedling | **Glidget** | Toon | Level 30 with max Bond during the day (but never in bright sunlight) (or Level up after midnight holding a Midnight Snack -> Mischglide) | tiny fluffy sugar glider with big moist purple eyes and floppy ears, humming a little song |
 | 1448 | 2 Rookie | **Snugglider** | Toon/Radiant | - | cuddly sugar glider in a tiny knitted scarf gliding over a snowy town at Christmas, eyes sparkling |
-| 1449 | 2 Rookie (branch) | **Mischglide** | Toon/Fright | Level up | SPLIT PATH: scaly grinning sugar glider with long ears and a spiky mohawk, swinging from a chandelier, popcorn flying |
+| 1449 | 2 Rookie (branch) | **Mischglide** | Toon/Fright | Level 50 | SPLIT PATH: scaly grinning sugar glider with long ears and a spiky mohawk, swinging from a chandelier, popcorn flying |
 | 1450 | 3 Veteran (branch) | **Prankmaw** | Toon/Dread | - | SPLIT PATH: big scaly glider gang leader in sunglasses at a ruined movie theater, a crowd of little copies laughing behind it |
 
 ### Burrowl line
@@ -3928,7 +3928,7 @@ _Nod: the quiet boy who sees ghosts, and the twist ending that changes everythin
 | 1483 | 1 Seedling | **Seelemur** | Mind | Level 22 in a cold place | small ring-tailed lemur in a sweater with huge worried eyes, hiding in a blanket fort, whispering |
 | 1484 | 2 Rookie | **Glimpsur** | Mind/Spirit | Level 42 with max Bond (or Level up after the Twist Ending story event at the Hilltop Haunted House -> Twistghast) | lemur kneeling by a church-candle fort, breath fogging in the cold air, pale ghosts waiting politely nearby |
 | 1485 | 3 Veteran | **Sightmentor** | Mind/Radiant | - | grown wise lemur who helps lost ghosts move on, lit by warm lamp light, a line of grateful spirits behind it |
-| 1486 | 3 Veteran (branch) | **Twistghast** | Spirit/Fright | Level up | SPLIT PATH: lemur ghost in a sepia suit who only just realized it was a ghost all along, faded, with a gentle shocked look |
+| 1486 | 3 Veteran (branch) | **Twistghast** | Spirit/Fright | Level 50 | SPLIT PATH: lemur ghost in a sepia suit who only just realized it was a ghost all along, faded, with a gentle shocked look |
 | 1487 | 4 Elite (branch) | **Revealemur** | Spirit/Dread | - | SPLIT PATH: luminous lemur spirit at peace, a wedding ring glowing on its tail, fading into soft morning light |
 
 ### Trailsnail line
@@ -3959,7 +3959,7 @@ _Nod: the birthday time loop where the same day repeats until she unmasks the ba
 | 1496 | 1 Seedling | **Loopossum** | Fright | Level 20 on your birthday (in-game) | small opossum in a grinning paper birthday-cake mask and party hat, holding a single glowing candle |
 | 1497 | 2 Rookie | **Partymask** | Fright/Dread | Level 40 (or Faint and be revived 9 times in one in-game day (it learns from every loop) -> Loopbreaker) | opossum in a hooded sepia jacket and cake mask, lurking behind a college bell tower with party streamers |
 | 1498 | 3 Veteran | **Repeatdusk** | Fright/Dread | - | tall opossum in a cake mask surrounded by floating clocks all stuck at the same hour, birthday balloons drifting |
-| 1499 | 3 Veteran (branch) | **Loopbreaker** | Brawl/Radiant | Level up | SPLIT PATH: bold opossum holding the cracked cake mask up like a trophy, clock hands spinning free behind it |
+| 1499 | 3 Veteran (branch) | **Loopbreaker** | Brawl/Radiant | Level 50 | SPLIT PATH: bold opossum holding the cracked cake mask up like a trophy, clock hands spinning free behind it |
 | 1500 | 4 Elite (branch) | **Sunrisossum** | Brawl/Radiant | - | SPLIT PATH: heroic opossum in a party crown waking up to a brand new sunrise, a calendar finally turned to the next day |
 
 ### Woodchum line (SPLIT)
@@ -3970,7 +3970,7 @@ _Nod: the friendly backwoods buddies on a fishing trip who get mistaken for kill
 | 1501 | 1 Seedling | **Woodchum** | Verdant/Brawl | Level 20 | chubby woodchuck in a trucker cap and plaid overalls, waving hello with a fishing pole |
 | 1502 | 2 Rookie | **Cabinchuck** | Verdant/Brawl | Level 38 with max Bond (or Level up with low Bond after hearing the Campfire Rumor (it becomes what everyone feared) -> Rumorchuck) | big woodchuck in overalls fixing up an old cabin, a friendly grin, a bucket of berries in its paw |
 | 1503 | 3 Veteran | **Neighborbuck** | Verdant/Radiant | - | huge kindly woodchuck sitting on a porch swing with a guitar, lantern lit, campers sitting safely around it |
-| 1504 | 3 Veteran (branch) | **Rumorchuck** | Fright/Brawl | Level up | SPLIT PATH: scowling woodchuck in a work shirt standing in the dark woods, only its glowing eyes lit by a flashlight |
+| 1504 | 3 Veteran (branch) | **Rumorchuck** | Fright/Brawl | Level 50 | SPLIT PATH: scowling woodchuck in a work shirt standing in the dark woods, only its glowing eyes lit by a flashlight |
 | 1505 | 4 Elite (branch) | **Myththicket** | Fright/Dread | - | SPLIT PATH: giant shadowy woodchuck as tall as the pine trees, made from every scary campfire tale, mist curling around it |
 
 ### Stubbit line (MULTI-FORM)

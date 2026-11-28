@@ -3374,3 +3374,353 @@ Every name below is new. Each has a verbal habit, so they sound like someone. Qu
 > **CONSTANCE HEM (Slicker + Lodge Boots):** "Dressed for every weather the sky can throw. Sensible. Very sensible. Mmf."
 > **CONSTANCE HEM (all six slots filled):** "A full costume. Head to toe. You look like the poster now, dear."
 > **CONSTANCE HEM (Marquee Tee only):** "Comfort. Underrated. I said that. I stand by it."
+
+---
+
+### 14.8 The Lost Trailers (optional expansion arc)
+
+**What it is:** a 5-quest optional arc that ties the six new film sets to Edmund's story. It needs `EDMUND_FREE` (after MAR-M06). It does not block the true ending, and the true ending doesn't block it.
+
+**The idea:** the Final Reel restored every scene the Projectionist cut. But for forty years, Edmund's red pen also dripped red ink onto the Splicing Room floor. That ink soaked up the one thing it ever saw him do: cut. Now it's alive. A little scrap of film with scissor-blade ears called **Snip**. It is cutting the endings off the new sets' trailers. And the Trailer Voice, Vincent, is losing his voice, because a trailer with no ending has nothing to say.
+
+**Scaling:** Snip's battles use Lv 72 to 78, matching the Projectionist's team.
+
+---
+
+### MAR-X01: "Lights Down"
+**Type:** Main (expansion arc)
+**Where:** The Lobby and the Projection Booth   **Trigger:** Return to the Lobby after `EDMUND_FREE` with `MAR_TRAM` set   **Needs:** `EDMUND_FREE`, `MAR_TRAM`
+**Reward:** **Usher's Pillbox Cap** (Head gear), 5 Lantern Oil. Sets `MAR_X01`
+
+> *(The Lobby. Above the big screen, six new posters have appeared since the tram started running: a crooked town, a drive-in, a lighthouse, a snowy hotel, a video store, dark pines. COMING ATTRACTIONS.)*
+> *(The screen flickers. A trailer starts.)*
+> **TRAILER VOICE:** IN A WORLD... of crooked rooftops and sleepwalkers... one town... needs...
+> *(Snip. The film jumps. A white frame. Silence.)*
+> **TRAILER VOICE:** ...needs... *(cough)* ...needs... Hm. I've lost my place.
+> *(The next trailer starts: the drive-in. It plays for a few seconds. Snip. White. The next: the lighthouse. Snip.)*
+> **TRAILER VOICE:** IN A... *(croak)* ...in a... world...
+> **MISS MATINEE:** Vincent? Vincent, sweetheart, you sound terrible.
+> **TRAILER VOICE:** *(hoarse)* Every trailer... ends... before the good part. I can't... narrate... a trailer with no end...
+> **USHER MORTIMER:** Please keep your voices down. Mostly because Vincent can't keep his up.
+> *(In the corner of the screen, for one frame: a tiny scrap of film with two pointed scissor-blade ears, holding a red ink drop like a pair of scissors. It waves. Snip.)*
+> **{PLAYER} chooses:**
+> - "Did anyone else see that?" → **USHER MORTIMER:** "I did. I'm an usher. I see everything in the dark. It's the job."
+> - Go straight to the Booth. → *(The player climbs the Tower.)*
+> *(The Projection Booth. Edmund sits restoring a frame of film with his red pen. Hush is asleep on the projector.)*
+> **EDMUND:** {PLAYER}. Hush, wake up, we have company. Ah. You've seen the trailers.
+> **EDMUND:** I've seen that little shape before. Under my desk. In the Splicing Room. Every night, for years.
+> **EDMUND:** I thought it was a stain. My ink, dripping. Forty years of red ink, on one floor.
+> **EDMUND:** But ink in the Marquee doesn't stay still, does it. It becomes something. It became that.
+> **EDMUND:** And the only thing it ever saw me do... was cut.
+> **{PLAYER} chooses:**
+> - "It's not your fault." → **EDMUND:** "Some of it is. That's all right. I'd like to be the one who helps fix it."
+> - "It's just copying you." → **EDMUND:** "Exactly. A child copies what it sees. I was not a good thing to see."
+> **HUSH:** Hoo.
+> **EDMUND:** Hush says it isn't bad. Just small. And lost. ...She'd know.
+> **EDMUND:** It's on the new sets. Snipping the endings off the trailers. Vincent's whole voice is made of trailers.
+> **EDMUND:** Will you help me find it? I'll come too. I'm slow on stairs. But I'm coming.
+> *(Back in the Lobby. Usher Mortimer is waiting.)*
+> **USHER MORTIMER:** Here. My spare cap. Ushers know the dark aisles. Your Lantern will last longer in it.
+> **USHER MORTIMER:** And show it to Lulu on the tram. Ushers ride free. That's the rule. I made it. Just now.
+> **{PLAYER} got the USHER'S PILLBOX CAP!**
+> **TRAILER VOICE:** *(a whisper)* ...Thank you...
+
+**Result:** Edmund and Hush join you as a follower for MAR-X02 to X04 (Hush rides on your shoulder; Edmund comments on each set). Snip appears for one frame on every Marquee TV.
+
+---
+
+### MAR-X02: "Snip, Snip"
+**Type:** Main (expansion arc)
+**Where:** The Silent Backlot, Starlite Drive-In, Graylight Point   **Trigger:** Ride the tram with Edmund after MAR-X01   **Needs:** `MAR_X01`
+**Reward:** 3 **Trailer Frames** (key items), 10,000 coins. Sets `MAR_X02`
+
+> **TRAILER VOICE (very faint):** In a... world... three sets... three endings...
+> **EDMUND:** We follow the snips. The newest cut is always the warmest. Ink stays wet for an hour.
+**Stop 1: The Silent Backlot.**
+> *(Ada Flicker's shack. Her projector runs, but the film ends in a white strip. She's still cranking.)*
+> **ADA FLICKER:** Crank, crank. Hello again. Somebody snipped the last scene off every reel I own.
+> **ADA FLICKER:** Pictures with no ending. Crank. My hand doesn't know when to stop.
+> **EDMUND:** ...I know that feeling. May I?
+> *(Edmund takes out the red pen. He draws on the white strip. Lines. A staircase. A sunrise. Color fills in.)*
+> **ADA FLICKER:** Oh. Oh, that's the ending. You remembered it?
+> **EDMUND:** I had forty years to memorize every ending I took. I'd like to put them back.
+> *(On the roof, something rustles. A tiny film scrap with scissor ears peeks over the edge, then flees.)*
+> **SNIP:** Snip!
+> **BATTLE:** Wild Staircreep Lv 72 *(half-sketched, blank in the middle; after the battle, Edmund's pen fills it in and it scampers off, whole)*
+> **{PLAYER} got a TRAILER FRAME! (Backlot)**
+**Stop 2: Starlite Drive-In.**
+> *(The giant screen shows the double feature, but the last minute of each reel is white. The cars honk in confusion.)*
+> **BUCK STARLING:** Folks! FOLKS! Where's my ending?! I promised a double feature with TWO endings!
+> **EDMUND:** Mr. Starling. I'm Edmund. I used to be the Projectionist. I'm very sorry about... everything.
+> **BUCK STARLING:** The Projectionist?! Folks! The— ...Hey. You look like a nice old guy. Can you fix it?
+> **EDMUND:** I can try. With help.
+> *(Snip is on the screen frame, holding a strip of film. It sees {PLAYER}, panics, and swings away on the strip.)*
+> **SNIP:** Snip, snip! END!
+> **EDMUND:** "End." It thinks an ending is a cut. That's what I taught it. Oh, little one.
+> **BATTLE:** Wild Mandimesa Lv 73 + Wild Canyonarach Lv 73 (double battle; both half-sketched)
+> *(Edmund draws the endings back onto both reels. The cars flash their headlights, delighted.)*
+> **{PLAYER} got a TRAILER FRAME! (Drive-In)**
+**Stop 3: Graylight Point.**
+> *(The lighthouse beam is a white blank, snipped right out of the sky. Abner Wick stands at the top, ringing his bell.)*
+> **ABNER WICK:** Rule of the light: you keep it lit. Somebody CUT my light. You can't cut a light! *(ding ding ding)*
+> *(Snip sits on the railing at the top of the lighthouse. It holds the snipped beam like a long ribbon. It looks at Edmund.)*
+> **SNIP:** ...Snip?
+> **EDMUND:** Hello. Hello, little one. You don't have to run. I'm the one who made you, I think.
+> **SNIP:** Snip! Snip snip. END.
+> **EDMUND:** No. That's not what an end is. I got that wrong. I'm sorry I taught you that.
+> **{PLAYER} chooses:**
+> - Hold out your hand. → *(Snip edges closer. It almost takes it. Then a gust of fog, and it bolts.)*
+> - Shine the Lantern on the beam. → *(The ribbon glows. Snip drops it in surprise and flees.)*
+> *(Edmund catches the dropped beam and draws it back into the sky. The light sweeps out over the fog again.)*
+> **ABNER WICK:** ...That's my light. Thank you, mister. Whoever you are.
+> **EDMUND:** Just a man who's learning which way the pen goes.
+> **{PLAYER} got a TRAILER FRAME! (Graylight Point)**
+> **TRAILER VOICE (a little stronger):** IN A WORLD... where three trailers... got their endings... *(cough)* ...better. Three more.
+
+---
+
+### MAR-X03: "Cut to Black"
+**Type:** Main (expansion arc)
+**Where:** Snowdrift Grand Hotel, Camp Lost Pines, Vault Video   **Trigger:** After MAR-X02   **Needs:** `MAR_X02`
+**Reward:** 3 more **Trailer Frames**, Sage's Plot Twist Popcorn (a treat), 10,000 coins. Sets `MAR_X03`
+
+**Stop 4: Snowdrift Grand Hotel.**
+> *(The typewriter in the Writing Room types by itself. CLACK CLACK. Every page ends mid-word. Hester Inkley is pulling her hair.)*
+> **HESTER INKLEY:** It keeps cutting off my... my... *(clack)* ...it won't let anything FINISH!
+> *(On the typewriter carriage, Snip rides back and forth like a little train, snipping the paper off at the end of each line.)*
+> **SNIP:** Snip! Snip! Snip!
+> **EDMUND:** It's... having fun. Look at it. It doesn't know it's doing harm.
+> **BATTLE:** Wild Typewrath Lv 74 *(half-sketched; Snip watches from the shelf)*
+> *(Edmund writes the last word of Hester's page: "...home." Snip stares at the finished page. It doesn't snip it.)*
+> **{PLAYER} got a TRAILER FRAME! (Hotel)**
+**Stop 5: Camp Lost Pines.**
+> *(The campfire. Somebody in a purple hoodie is sitting on a log, toasting a marshmallow on a stick, with a bag of popcorn.)*
+> **SAGE:** Plot twist! I was here first. I heard there were new sets. I've been camping. Badly.
+> **SAGE:** Oh. Hi, Edmund. Hi, Hush. ...This is weird. Is it weird? It's a little weird.
+> **EDMUND:** It's very weird. Hello, Sage. I'm sorry about your Echo. In Interlude One. And... the rest.
+> **SAGE:** ...Yeah. Okay. Thanks. I'm going to need a few more apologies, but that's a really good first one.
+> **SAGE:** Anyway! There's a little film thing snipping the end off every campfire story. Chaz and Kimberly are FURIOUS.
+> **SAGE:** You know what that means. Double battle! Me and you! Against... whatever those are.
+> *(Out of the pines: half-sketched Echoes, white in the middle.)*
+> **BATTLE (double, with Sage):** Wild Corneroot Lv 74 + Wild Myththicket Lv 75 *(Sage fights beside you with {RIVAL_STARTER} Lv 76)*
+> **SAGE (mid-battle):** Remember the Blank Village? This is like that. But in the woods. And nobody's trying to erase my grandpa's bakery. Your grandpa's. Whatever.
+> *(After the battle, Edmund fills in the sketches. The Myththicket shrinks, embarrassed, into a Woodchum-sized blush and wanders off.)*
+> **SAGE:** Here. Plot Twist Popcorn. It's popcorn. The twist is that it's caramel.
+> **{PLAYER} got a TRAILER FRAME! (Lost Pines)**
+**Stop 6: Vault Video.**
+> *(The monitor wall. Fifty screens. Every screen shows a trailer for a different set, and every one is snipped off at the same spot. Then all fifty go white at once. One word fills every screen, written in red ink:)*
+> *(END. END. END. END.)*
+> **DESMOND BLOCKLEY:** I've worked nights here for forty years. That's the scariest thing I've ever seen. And I've seen the kids' corner.
+> *(Snip sits on top of the monitor wall. In its arms is a huge tangle of every snipped ending, bundled together.)*
+> **SNIP:** END! ...end. Snip?
+> **EDMUND:** Little one. Will you come down?
+> *(Snip looks at the bundle. At Edmund. At the red pen in Edmund's hand. It trembles.)*
+> **SNIP:** ...Snip.
+> *(It dives into a monitor. The screen shows the Projection Tower, then the Splicing Room, then a trapdoor in its floor that was never there before.)*
+> **EDMUND:** The Cutting Room Floor. Where it was born. Of course. It went home.
+> **{PLAYER} got a TRAILER FRAME! (Vault Video)**
+> **TRAILER VOICE (almost normal):** IN A WORLD... where six frames... lead to ONE floor...
+
+---
+
+### MAR-X04: "The Cutting Room Floor"
+**Type:** Main (expansion arc, boss)
+**Where:** Projection Tower, under the Splicing Room   **Trigger:** Bring the 6 Trailer Frames to the Splicing Room at midnight   **Needs:** `MAR_X03`
+**Reward:** 20,000 coins, Master Ink. Sets `MAR_SNIP`, `MAR_X04`
+
+> *(A trapdoor in the Splicing Room floor, sealed with dried red ink. The six Trailer Frames glow and fit into six slots around it. It opens.)*
+> *(Below: a long, low room. The floor is carpeted with forty years of cut film. Strips hang from the ceiling like vines. Some frames still flicker: a campfire, a teacup, a phone booth. In the middle, a nest made of film. Snip sits in it, hugging the bundle of endings.)*
+> **TRAILER VOICE:** IN A WORLD... where every cut... landed... somewhere...
+> **EDMUND:** Oh. Oh, look at it all. I thought I kept every frame on the Final Reel. These are the scraps. The bits between.
+> **EDMUND:** Every time I cut, a little piece fell here. It built a home out of my mistakes.
+> **SNIP:** Snip. ...Mine.
+> **{PLAYER} chooses:**
+> - "Those endings belong to the stories." → **SNIP:** "MINE! Snip! END!"
+> - "You can keep the nest. Just give the endings back." → **SNIP:** "...END?" *(It hugs the bundle tighter.)*
+> *(If you have `PACT_BOGEYREIGN` and Bogeyreign is in the party, it steps out of your shadow.)*
+> **BOGEYREIGN:** I know this little one. It was born while I whispered to the old man. It heard everything I said.
+> **BOGEYREIGN:** "Cut. Cut. Finish the reel." It never heard anything else. That's on me. Some of it.
+> **BOGEYREIGN:** Let me show it the other kind of ending. The kind where the monster rests.
+> *(If not: on the wall, a long shadow with many masks leans in, then pulls away, like it's thinking better of it.)*
+> *(The film strips around the room flicker to life. Half-sketched Echoes step out of them, one from each set.)*
+> **SNIP:** Snip! Snip snip! *(It points its ears like scissors.)*
+> **BATTLE:** Snip's Montage (Nocturat Lv 74, Undertaller Lv 75, Typewrath Lv 75, Footagaunt Lv 76, Myththicket Lv 77, Bloodmoorn Lv 78) *(all half-sketched; they fight normally)*
+> **Battle rule: the Montage.** Every 2 turns, the floor "cuts" to a different set: **Backlot** (no sound: sound moves fail), **Drive-In** (sand: Stone and Venom moves +20%), **Lighthouse** (fog: all accuracy -10%), **Hotel** (snow: Frost moves +20%, Speed -1 for non-Frost), **Video Store** (static: one of your moves greys out each turn), **Pines** (dark: your lead gets Fear unless your Lantern has oil). Edmund stands beside you: at the start of each cut, his pen restores 10% HP to your lead.
+> **SNIP (when Bloodmoorn comes out):** END! END! ...end?
+> **EDMUND (at the last Echo):** That's it. That's the last scrap. It's nearly over, little one. And that's all right.
+> **(if you lose):** **EDMUND:** "Cut. ...No. Not cut. Let's call it intermission. Rest, and we'll try again."
+> **(if you win):** *(The half-sketched Echoes fill in with color and wander back up through the trapdoor. Snip sits alone in its nest. It's shaking.)*
+> **SNIP:** ...end. *(It holds out the bundle of endings. Very small.)* ...end?
+> **EDMUND:** Yes. That's an end. But look.
+> *(Edmund kneels in the film. He takes one ending from the bundle, the campfire at Lost Pines, and holds it next to the scene before it. He draws a little line between them with the red pen. They join. The strip plays: the story, then the ending, in one piece.)*
+> **EDMUND:** That's called splicing. You don't cut the end off. You join it on. That's what a pen is really for.
+> **SNIP:** ...Snip?
+> **EDMUND:** No. Not snip. Join.
+> **SNIP:** ...Jo. ...Join.
+> *(Snip takes the next ending and holds it up to the next scene. Edmund draws the line. It joins. Snip makes a happy squeaky sound.)*
+> **HUSH:** HOO!
+> **EDMUND:** Now. Where does it go? It can't live down here forever. Nothing should live on a cutting room floor.
+> **{PLAYER} chooses:**
+> - "It should stay with you, Edmund." → *(see EDMUND)*
+> - "Give it to Vincent. Trailers are all cuts." → *(see VINCENT)*
+> *(EDMUND: Snip climbs onto Edmund's shoulder, next to Hush. Hush pecks it once, gently. It squeaks. They're friends.)*
+> **EDMUND:** An assistant. I've never had one. I'll teach you to join. You'll teach me to stop being so serious.
+> *(VINCENT: Edmund laughs, for real.)*
+> **EDMUND:** Of course. A trailer IS cuts. The good kind. Little pieces that make you want the whole story.
+> **EDMUND:** Vincent will teach it the right kind of snip. The kind that says "coming soon," not "the end."
+> **SNIP:** Snip! ...Join! ...Snip-join!
+> **EDMUND:** Close enough.
+
+**Result:** `MAR_SNIP` = `EDMUND` (Snip lives in the Booth; Edmund's daily tips now include "Snip found something!" with a free item once a day) or `VINCENT` (Snip lives in the Lobby's speaker box; every new trailer Vincent plays ends on "COMING SOON" with a little *snip-join!*; once a day it gives a hint about a not-yet-done expansion quest).
+
+---
+
+### MAR-X05: "Red Carpet Night"
+**Type:** Main (expansion arc finale)
+**Where:** The Lobby   **Trigger:** Return to the Lobby after MAR-X04   **Needs:** `MAR_X04`
+**Reward:** **Final Survivor Flashlight Pack** (Back gear), Premiere Pass (key item: weekly Premiere rematches), 30,000 coins. Mudwarden and Saucermanta respawn. Sets `MAR_X05`
+
+> *(The Lobby, dressed for a premiere: velvet ropes, spotlights sweeping the clouds, a red carpet out to the tram stop. Everyone from the new sets is here.)*
+> *(Director Crank holds a title card. Buck Starling hands out popcorn. The Larkspur bellhops take coats. Dolly Swift skates by with drinks. The Mossgroves stand at the back. Otto nods at everyone.)*
+> **MISS MATINEE:** SHOWTIME! Opening night for six new sets! Every seat's sold, sweetheart!
+> **LULU SPOKE:** Ding! Last tram's in! Everybody's here! Ding ding!
+> **CONSTANCE HEM:** Mmf. Let me look at you. Turn. Good. A star needs a star's costume. Hold still.
+> *(Scout Calloway and Bonnie Graves walk up together, carrying something orange.)*
+> **SCOUT CALLOWAY:** Kid. You walked six new sets and brought the old man's ink-baby home.
+> **BONNIE GRAVES:** In survivor terms? That's a full season. We pooled our gear.
+> **SCOUT CALLOWAY:** My two best flashlights. Her best backpack. Stitched together. Stay in the light. Always.
+> **BONNIE GRAVES:** Aim low. Stay calm. And never get jump-scared again. Not with these.
+> **{PLAYER} got the FINAL SURVIVOR FLASHLIGHT PACK!**
+> *(The lights dim. Edmund appears at the Booth window high above. {If MAR_SNIP = EDMUND: Snip on his shoulder. If VINCENT: Snip is perched on the speaker box.} Hush hoots once. The projector whirs.)*
+> **EDMUND (from the Booth):** Ladies and gentlemen. Echoes. Old friends. Tonight, for the first time... a trailer with all its endings.
+> *(The big screen lights up. Six sets, one after another, each with its last scene joined on.)*
+> **TRAILER VOICE:** IN A WORLD... *(his voice is back, full and booming)* ...where a crooked town... found its sleeper...
+> **TRAILER VOICE:** ...where a drive-in... got both its endings... and a giant mouse... got her pearl...
+> **TRAILER VOICE:** ...where the fog came home... to a lighthouse... that kept its light...
+> **TRAILER VOICE:** ...where a hotel... finally had a guest... and a typewriter... finished a sentence...
+> **TRAILER VOICE:** ...where the screens... let somebody in... and the woods... got the truth... or a really good story...
+> **TRAILER VOICE:** ...ONE Pathfinder... and ONE old man with a red pen... learned the difference... between an ending... and a cut.
+> **TRAILER VOICE:** THE MIDNIGHT MARQUEE. *(beat)* ...Now showing. Everywhere.
+> *(Applause. Real applause. Director Crank's title card reads: [TITLE CARD: APPLAUSE!] and then, below it, in shaky handwriting: [TITLE CARD: ...I CAN HEAR IT.])*
+> **MISS MATINEE:** Vincent! You're BACK!
+> **TRAILER VOICE:** I'm back, Tilly. And I've never narrated a happy trailer before. I'm going to need lozenges. Again.
+> *(If `HUSH_HOME`: Grandpa Wren steps up beside {PLAYER} with a basket of rolls.)*
+> **GRANDPA WREN:** A premiere, sprout! Eddie sent me a ticket. Admit one. He spelled it right this time.
+> **GRANDPA WREN:** He's doing all right, isn't he. Better than all right. He's doing... joined-up.
+> **{PLAYER} chooses:**
+> - "He fixed his own mistakes." → **GRANDPA WREN:** "With a little help. Everybody needs a little help. That's what grandkids are for."
+> - "Can I have a roll?" → **GRANDPA WREN:** "Course you can. Premiere rolls. Rye-t this way." *(+1 Bond heart to the {LEAD}.)*
+> **MISS MATINEE:** And here, sweetheart. A Premiere Pass. Every week, the stars of the new sets want a rematch. Showtime!
+
+**Result:** the arc is done. **Premiere rematches** (once a week, Lv 75 teams): Ada Flicker, Buck Starling, Dr. Coral Vance, Concierge Hearthstone, Desmond Blockley and Burl Mossgrove each battle you with a team of six new Echoes from their set (their final stages, including Dr. Fennimore's tonic choice and Gideon's Echo by `MAR_TONIC`/`MAR_GIDEON`). Mudwarden respawns at the Crooked Town riverbank and Saucermanta in its cloud. Snip stays where you chose.
+
+---
+
+### 14.9 NPC lines on the new sets (and tip-givers)
+
+Lines marked **Tip** explain an Ascension that isn't taught in a quest above.
+
+#### The Silent Backlot (all lines show as title cards on the lot)
+| NPC | Lines |
+|---|---|
+| **Ada Flicker** | See MAR-S11. "Crank, crank. A reel's not finished till someone watches it." / After MAR-X02: "Crank. The endings are back. My hand finally knows when to stop." |
+| **Director Ignatius Crank** | See MAR-S10, S12, S36. "[TITLE CARD: QUIET ON SET! ...IT IS ALWAYS QUIET ON SET. I MISS SAYING IT.]" |
+| **Barnaby Somnus** | See MAR-S10. "Behold! An empty cabinet! ...It's very relaxing. Have a lie-down. *Yawn.*" |
+| **Organist Marguerite Pell** | See MAR-S16. After: "♪Upstairs♪! I play UPSTAIRS now! In the LIGHT! Everyone can see my shoes!" |
+| **Dr. Hollis Fennimore** | See MAR-S14. CALM: "Thank you. Not sorry. Thank you." / WILD: "MORNING! Sorry. Not sorry. MORNING!" |
+| **Dr. Ramona Dustbury** | See MAR-S13. "Rule three: never trust a prop sandwich. Rule four: I ate it. It was fine." |
+| **Old Gideon Hale** | See MAR-S15. "Fog's lifting. Moon's thin tonight. Easy night for a pup." |
+| **Clarence Vane** | See MAR-E11. "Wave if you can see me. ...You waved at the coat rack. Close." |
+| **Odile Noir** (café singer) | **Tip:** "Every shadow on this street has a cat in it, chéri. A Pantherin only grows if it trusts you. High Bond, four hearts or more, at night." / "Then a Stalkitten at Lv 40, somewhere dark, becomes a Noirpanther. Turn off your lamp, chéri. Let it be what it is." |
+| **Painted Baker** | "[TITLE CARD: FRESH BREAD! IT IS PAINTED! DO NOT BITE THE BREAD!]" |
+| **Painted Child** | "[TITLE CARD: THE GIANT WAVES AT ME EVERY MORNING!]" (after MAR-S12) |
+| **Projection Boy Ollie** | "Crank, crank! I only dropped two reels today! That's a record! Low! A low record!" |
+| **Stunt Double Rocco Fallon** | See MAR-S36. "Tuck. Roll. Smile. Repeat. That's the whole job. And the whole life, kid." |
+| **Extra in a nightshirt, Mabel Jr.** | "I'm Sleepwalker Number Four. I've been sleepwalking in the background for forty years. Nobody's ever noticed. Wait. You noticed?" |
+
+#### Starlite Drive-In
+| NPC | Lines |
+|---|---|
+| **Buck Starling** | See MAR-S19, S21. "Folks! Tonight! Popcorn! Tomorrow! More popcorn!" |
+| **Carhop Dolly Swift** | See MAR-S22. "Order up! Hurry up! Honey, you look like a cheeseburger kind of Pathfinder." |
+| **Colonel Myrtle Sandoval** | See MAR-E08. "Tally! Every win a mark! Every mark a medal! I don't have medals. Marks." |
+| **Prospector Earlene Dunn** | See MAR-E08. "Shh. ...Okay, you can talk now. It went the other way." |
+| **Mechanic Roz Tread** | See MAR-E10. "That car's got feelings. Don't kick the tires. It remembers." |
+| **Percival Buzzwell** | See MAR-E07. "When the lights go out... SCREAM! ...Or clap. Clapping's fine. I'll take clapping." |
+| **Professor Gwendolyn Crater** | See MAR-S20. "Five feet! Lovely. Ten? Marvelous. That mouse is FIFTY. I measure every Monday." |
+| **Dusty Orbit** | See MAR-S21. "Look NEXT to the thing. That's my whole life advice. Also, eat your vegetables." |
+| **Miner Hap Hollister** | See MAR-S32. "♪Be my... something...♪ I'll remember the words one day. Probably on February 14th." |
+| **Car-roof couple, Vern and Lou** | "We've been watching the same movie for forty years. We still scream at the same part. It's tradition." |
+| **Kid in pajamas in a back seat, Pidge** | "I'm supposed to be asleep. I'm watching through my fingers. Fingers make it less scary. Mostly." |
+| **Greaser Duke** | See MAR-S20. "My comb's been through a lot. Don't ask about the comb." |
+| **Sky-Watcher Neville** | **Tip:** "Duplipods? Copy pods? Dreamlane grows them. They only sprout when somebody else in your party's asleep. Spooky. Cozy. Both." |
+
+#### Graylight Point
+| NPC | Lines |
+|---|---|
+| **Keeper Abner Wick** | See MAR-S18. "Rule of the light: you keep it lit. *(ding)* Rule two: wipe your boots." |
+| **Dr. Coral Vance** | See MAR-S17. "Aquarium Loan? Hand it over, get it back. Same Echo. Maybe a little different. That's the science." |
+| **Miss Annabel Perch** (schoolteacher) | **Tip:** "One, two, three... forty crows. Perchcrows become Flockrows at Lv 15. Then they need company." / "Lv 28, with two Gale types in your party, and they're Gatheraves. Then Lv 42: Murderwing. That name! I've written to someone." / "A Murderwing caught in a Thunderhead Bay storm grows into a Skyflockor. The sky goes dark with them. Then they all sit nicely on the jungle gym." |
+| **Harbormaster Elspeth Marsh** | **Tip:** "Logbook says: Fogcrabs, Lv 24 in fog or rain, become Mistclaws. Mistclaws at Thunderhead Bay at midnight become Wreckhazes. Logbook also says: lunch." |
+| **Countess Wilhelmina Tidewater** (Coffin Cove) | **Tip:** "The night is young, daaarling. Squidcounts become Capelagics at Lv 16." / "A Capelagic must rest in a proper coffin before it grows. Lv 30. Nurse Velvet has a lovely one in the Green Room." / "Countacle at Lv 42, at midnight. Duskcastle under a blood moon. And then, daaarling... Bloodmoorn. The castle and the count, all in one." |
+| **Fisherman Silas Brine** | See MAR-S17. "It folded my hat again. I'm starting to like it." |
+| **Lagoon kid, Minnow** | "I wave at the lagoon thing every night. It waves back. Mom says it's the reeds. The reeds don't have FINGERS, Mom." |
+| **Fishwife Doreen** | "Fresh fish! Fresh fog! The fog's free. Please take some. We have too much." |
+
+#### Snowdrift Grand Hotel
+| NPC | Lines |
+|---|---|
+| **Concierge Aldous Hearthstone** | See MAR-S23. "Room 12-B is always ready. Do enjoy your stay. And do, please, stay." |
+| **Jasper and Juniper Larkspur** | **JASPER:** "Ice machine's on the—" **JUNIPER:** "—second floor. It's haunted. It only makes—" **BOTH:** "—very cold ice." |
+| **Grandmother Setsu** | See MAR-S24. "Every snowflake is a story. Most of them are about snow." |
+| **Toymaker Nils Bellweather** | See MAR-S25. "Ho. Still just the one. Working on it." |
+| **Novelist Hester Inkley** | **Tip:** "Twinhogs become Hedgemazes holding Room 12-B's key. Hedgemazes become Typewraths at Lv 50, but only at the Arctic Outpost set next door." / "And a Typewrath? Level it at Lv 50... no, wait, it's done. Overlodge. The whole hotel, in one Echo. Never finished my sentence. It's fine. It's FINE." *(Typewrath → Overlodge is the last stage: Typewrath Lv 50 at the Outpost becomes Overlodge.)* |
+| **Ski Instructor Bjorn** | "Knees bent! Lean forward! You are now skiing! You are now in a snowbank! Good!" |
+| **Guest, Mr. Prickett** | After MAR-S25: "The soup is cold. I am saying that NICELY now. Cold. Soup. Nicely." |
+| **Lost guest, Ms. Varga** | "I went to get ice. That was in 1985. I think I'm close." |
+
+#### Vault Video
+| NPC | Lines |
+|---|---|
+| **Manager Desmond Blockley** | See MAR-E15. "Be honest with me. Did you rewind it? ...I'm not mad. I'm tired." |
+| **Juno Kessler** | See MAR-S31. After: "lol. I went outside. For a whole minute. The moths came with me. Big day." |
+| **Mrs. Beatrix Fold** | See MAR-S33. "The shadow likes the duck book best. Everybody likes the duck book best." |
+| **Clerk Nadia** | "Horror section? It's ALL the horror section. Except Comedy. Comedy is also the horror section, for me personally." |
+| **Kid regular, Archie** | "I've rented every Stubbit-genre reel twice. My Stubbit's a Ghost one. It says 'oooo' when it's happy." |
+| **Prop Master Gert Plinth** | See MAR-S37. "Touch nothing. ...Okay. Touch that one. Gently." |
+
+#### Camp Lost Pines
+| NPC | Lines |
+|---|---|
+| **Burl and Otto Mossgrove** | See MAR-S29. **BURL:** "Morning! Fish are biting. Otto's biting too. Breakfast. Not people. Breakfast." *(Otto nods.)* |
+| **Chaz and Kimberly** | TRUTH: "We're in the cabin guys' fan club now. There are two members. It's us." / RUMOR: "We heard the cabin guys are actually NICE. ...That's even scarier." |
+| **Documentarian Reggie Lens** | See MAR-E14. "Day eleven. Reggie here. I've stopped looking for the way out. I like it here." |
+| **Ranger Holloway** | **Tip:** "Trailsnails? They follow you. Always. Lv 15, they're Pursuells. Then walk 5,000 steps with one in your party." / "Stillstride at Lv 40. Then 20,000 more steps for an Endlesshell, and it'll be a Neverslow. Slowest race in history. It always wins." |
+| **Night-Vision Nora** | "Everything looks green to me. My Echoes. You. My sandwich." |
+| **Lost scout, Bodie** | "I'm earning my 'Lost in the Woods' badge. I think I've earned it. Can someone tell the badge people?" |
+
+#### New spots on the old islands
+| NPC | Where | Lines |
+|---|---|---|
+| **Daisy Swale** | Dreamlane High | See MAR-S26. "LOUD. Sorry. I'm working on it. I'm working on it LOUDLY." |
+| **DJ Sparkle Tran** | Dreamlane High | "This next one's for the Pathfinder who stood on stage covered in glitter! Legend!" |
+| **Mr. Percy Quinn** | Dreamlane Elementary | **Tip:** "Class, please stop thinking in unison. Lambsights become Flockminds at Lv 25 if there are two Mind types in your party. They think together." / "Flockmind to Hivewool at Lv 45. A whole class, thinking one big fluffy thought. I need a raise." |
+| **Tess Daybreak** | Dreamlane, the birthday house | See MAR-S28. "It's Wednesday! I've never had a Wednesday! It's AMAZING. Nothing happens!" |
+| **Rusty Furrow** | The Old Farmhouse, Tomato Patch | **Tip:** "They ROLL! Tomatumbles roll in threes! Have the Tomatumble and two more Tomatumble-line pals in your party, Lv 25: Saucerush!" / "Two Saucerushes count too! Any Tomatumble-line! Grandma says I'm too excited about this. I'm the RIGHT amount of excited." |
+| **Agnes and Tobiah Stillwater** | The quiet farm | See MAR-E09. **TOBIAH:** *(signs, then whispers)* "Wanna see my Hushear? It's asleep. Shh. It snores. Silently." |
+| **Mr. Ambrose Lark** | Hilltop parlor | See MAR-S27. After `MAR_TWIST`: "Tea? It's warm today. Imagine that." |
+| **Dr. Zebulon Peep** | Hilltop gate | See MAR-E16. "Twelve ghosts, one house. It's cozy. They play cards on Thursdays." |
+| **Ms. Delphine Waite** | Hilltop attic | See MAR-E11. "Now serving number... four. *(stamp)* We'll get to you." |
+| **Ottoline Ash** (graveyard keeper) | Hilltop Graveyard | **Tip:** "Mind the silver ball, dear. Chromadils roll down the mortuary halls. They become Spherollos at Lv 22." / "A Spherollo at Lv 44 in a graveyard, or anywhere dark, grows into an Undertaller. Very tall. Very polite. Takes its hat off indoors." |
+| **Graveyard Goth Ravenna** | Hilltop Graveyard | "I come here to relax. The silver balls zoom past. It's honestly very soothing." |
+| **Gordon Haskell** | Ring Road | **Tip:** "Look, 3:07 AM, the door opens by itself! ...It's my Nightlens. They grow at night, Lv 20. Tripodeers." / "And a Tripodeer only grows at exactly 3 AM. 3:00 to 3:59. I have it on tape. Forty tapes." |
+| **Bernadette Pruitt** | Ring Road, House 9 | See MAR-E13. "*creak* That one was me. I'm learning to creak on purpose. It helps." |
+| **Sir Lionel Tallow** | Deadmart, Wax Hall of Stars | **Tip:** "Every figure, my own hands. Waxolotls hide among them. Lv 26, they melt into Tallowisps." / "Bring a Tallowisp to the Lobby at midnight, under the big chandelier, and level it. Museumolt. A museum that walks." |
+| **Mrs. Philippa Thimble** | Deadmart, Curio Corner | See MAR-S30. "Rule three, dear. I can tell when you've had a snack after midnight. You've got crumbs." |
+| **Petunia Vine** | Deadmart, Vine & Sons | See MAR-E11, E12. "It sang the big number again last night. The mall applauded. The bunnies cried." |
+| **Honoria Glass** | Carnival, the Funhouse Beehive | See MAR-E11. "Buzzzz. Don't look in the mirrorsss, dear. They look back. Buzz." |
+| **Marshall Puffington** | Carnival parade route | See MAR-E11. "Everyone gets a hug! The rule is HUGS! There are no other rules!" |
+| **Parade Clown Bonbon** | Carnival parade route | "Honk! ...Pip's scared of me. I'm scared of Pip. It's a whole clown thing." |
+| **Lulu Spoke** | The tram | "Ding! Stop one, the silent lot! Stop two, the drive-in! Stop three, the fog! Stop four, the snow! Stop five, the store! Stop six, the pines! Ding! All aboard!" |
+| **Wardrobe Mistress Constance Hem** | The Green Room | See 14.7. "Mmf. Every costume has a story. Wear it like you mean it." |
+| **Understudy Ophelia Wings** | The Lobby | See MAR-E11. "I know Vincent's lines, too. IN A WORLD— no? Too soon? Too soon." |

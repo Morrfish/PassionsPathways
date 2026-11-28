@@ -1525,18 +1525,17 @@ The one-time choices add up to **+90 or -90**. The daily activities let any play
 | 19.2 | New rules the expansion uses (gear, the Forecast Remote, riding steps, tallies, Dialchin's forms) |
 | 19.3 | Five new sub-areas |
 | 19.4 | Where to find all 50 new families |
-| 19.5 | The new NPC directory (32 named NPCs, plus 4 returning ones with new jobs) |
+| 19.5 | The new NPC directory (40 named NPCs with roles; about 15 more named trainers and bit parts appear in the quests), plus returning NPCs with new jobs |
 | 19.6 | New side quests **CAP-S13 to CAP-S40** |
 | 19.7 | The expansion arc **"The Proof Copy"**, CAP-S41 to CAP-S45 (Redactor plot, optional) |
 | 19.8 | New evolution quests **CAP-E07 to CAP-E19** |
-| 19.9 | Wearable gear (new system) |
+| 19.9 | Wearable gear (new system), ending with the gear table |
 | 19.10 | New route trainers (hero and villain teams) |
 | 19.11 | New NPC lines (CAP-N, expansion) |
 | 19.12 | New `ALIGN` choices |
 | 19.13 | Evolution checklist for the new families |
-| 19.14 | Item table |
-| 19.15 | Gear table |
-| 19.16 | New things other files should know |
+| 19.14 | Item table (every new evolution item, tool and tutor, and where to get it) |
+| 19.15 | New things other files should know |
 
 ---
 
@@ -1668,7 +1667,7 @@ Every NPC below has full dialogue in the quests (19.6 to 19.8), the trainer list
 | **Madame Hemline** | Hemline's Costume Works, Seam Street | Grand, fussy, kind. Measures everyone on sight. Says "Snip snip!" when she has an idea | Gear shop, dyes, gear tutorial | CAP-S13, gear (19.9) |
 | **Old Ruben Dialo** | Dialo's Phone Repair, Seam Street | Slow, gentle phone repairman. Talks about "the old days of the rotary." Says "Ring-a-ding" | Dialchin gift and form guide | CAP-S40 |
 | **Judge Verity Gavelle** | Capeworth Courthouse, Seam Street | Strict but fair. Taps her gavel on everything. Says "Order in the panel!" | Truth Cord, court cases | CAP-S15, CAP-S16 |
-| **Fire Chief Hettie Hydrant** | Firehouse No. 9, Seam Street | Loud, warm, safety-obsessed. Ends tips with "Stop, drop and roll!" | Flame On tutor | CAP-E14 |
+| **Fire Chief Hettie Hydrant** | Firehouse No. 9, Seam Street | Loud, warm, safety-obsessed. Ends tips with "Stop, drop and roll!" | Blaze Up tutor | CAP-E14 |
 | **Dr. Nimbus Fairweather** | The Weather Dome, Sparkton | Dreamy weather scientist with a tiny raincloud that follows her. Talks in forecasts ("Ninety percent chance of yes") | Forecast Remote, weather rooms | CAP-E08 |
 | **Juno Ray** | Steele Tower helipad | Retired test pilot. Brave in the air, scared of the dark since a blackout flight. Says "Roger that" | Willpower Lamp | CAP-S17 |
 | **Agent Dimmer** | Wherever the lights flicker | A Redactor who turns lights down when he talks. Whispers. Says "Shhh, the dark is cozy" | Offers the Dread Lamp; arc villain helper | CAP-S18, CAP-S44 |
@@ -2303,7 +2302,7 @@ Every NPC below has full dialogue in the quests (19.6 to 19.8), the trainer list
 >   **PERCIVAL:** Ugh! Honest AND clever! My least favorite combination! Battle me, then!
 > - "Give me the card." → `ALIGN -5`
 >   **PERCIVAL:** Ha-HA! Here. *(The card says "ANSWER: THINK HARDER.")* A riddle about riddles! Now, battle!
-> **BATTLE:** Percival Puzzlewit (Puzzlerot A Lv 18, Ferretch A Lv 18, Possumlaw A Lv 19 / Enigmaw B Lv 34, Elastoret B Lv 34, Verdictpos B Lv 35 / Enigmaw C Lv 47, Pliamind C Lv 47, Coinflux C Lv 48, Molegrand C Lv 47 Powermole)
+> **BATTLE:** Percival Puzzlewit (Puzzlerot A Lv 18, Ferretch A Lv 18, Possumlaw A Lv 19 / Enigmaw B Lv 34, Elastoret B Lv 34, Verdictpos B Lv 35 / Enigmaw C Lv 47, Pliamind C Lv 47, Coinflux C Lv 48, Powermole C Lv 47)
 > **PERCIVAL (if you win):** Defeated! Which is the answer to my favorite riddle: "What am I right now?"
 > *(Then the player solves board 5.)*
 > **GUS (back at the shop):** All five! Kid, your Puzzlerot's gonna grow a whole new hat.
@@ -2336,7 +2335,7 @@ Every NPC below has full dialogue in the quests (19.6 to 19.8), the trainer list
 3. **Sparkton:** **DR. VOLTA:** "For the parade? Take my lunch money! I'll eat... a battery. No. A sandwich. I'll find a sandwich."
 4. **Halftone Harbor:** **BIG LOU:** "For the bakery? Sure. Benedetta made my wedding cake. Stood twelve feet tall."
 5. **Mayhem Isle:** **QUEEN MAYHEM:** "A charity drive! Darling, I've robbed a thousand of these. Giving to one is thrilling."
-> *(The jar is full and heavy. On the way back, the player passes the Ink Shop. A sign reads: "GILDED INK, 300 COINS."*
+> *(The jar is full and heavy. On the way back, the player passes the Ink Shop. A sign reads: "GILDED INK, 300 COINS.")*
 > **CAPTION:** A VERY FULL JAR. A VERY SHINY INK. NOBODY IS LOOKING.
 > **{PLAYER} chooses:**
 > - "Add 500 of my own coins to the jar." → `ALIGN +5`, -500 coins
@@ -3243,16 +3242,16 @@ The arc uses the `ALIGN` meter but works for any alignment. Every part has a her
 
 ---
 
-### CAP-E14: "Fire Safety" (Flame On tutor, the Kettleby Family)
+### CAP-E14: "Fire Safety" (Blaze Up tutor, the Kettleby Family)
 **Type:** Evolution / Move tutor
 **Where:** Firehouse No. 9, Seam Street   **Trigger:** Talk to Fire Chief Hettie Hydrant   **Needs:** `CAP_SEAL_1`
-**Reward:** teaches the move **Flame On** (Blaze), gift **Flareamander** (from Rocco Kettleby), flag `CAP_E14_DONE`
+**Reward:** teaches the move **Blaze Up** (Blaze), gift **Flareamander** (from Rocco Kettleby), flag `CAP_E14_DONE`
 
 > *(A red firehouse with a shiny truck. A big woman in a helmet slides down the pole and lands with a THUD.)*
 > **FIRE CHIEF HETTIE HYDRANT:** THUD! That's my landing! Chief Hydrant! Fire safety is everybody's job! Stop, drop and roll!
 > **HETTIE:** I know what you're thinking. A fire chief teaching a fire move? That's backwards!
 > **HETTIE:** Nope! The safest fire is a fire somebody knows how to control. That's the whole lesson.
-> **HETTIE:** I teach Flareamanders the move Flame On. They burst into flame and fly. On purpose. Carefully.
+> **HETTIE:** I teach Flareamanders the move Blaze Up. They burst into flame and fly. On purpose. Carefully.
 > **HETTIE:** Learn it, and at level twenty-eight they become Pyromanders. Sky-high and safe!
 > **HETTIE:** But first! Today's our picnic with the Kettlebys! Explorer family! Very loud! Very nice!
 
@@ -3278,9 +3277,9 @@ The arc uses the `ALIGN` meter but works for any alignment. Every part has a her
 > **SIGRID:** Junie. Battle the Pathfinder. You're better than all of us. She won't say so.
 > **BATTLE:** Junie Kettleby and Dr. Sigrid Kettleby (double): (Clearfrog + Ferretch A Lv 15 / Glassprite + Elastoret B Lv 32 / Aegifrog + Pliamind C Lv 47, plus Glassprite + Elastoret at the same tier -1)
 > **JUNIE (if you win):** ...That was fun. *(tiny smile)*
-> **HETTIE (after):** Now! Flame On! Stand back. Everybody. Further. Good. Stop, drop and roll if you need it!
+> **HETTIE (after):** Now! Blaze Up! Stand back. Everybody. Further. Good. Stop, drop and roll if you need it!
 
-**Result:** Flame On tutor (free), Flareamander. **Use:** Flareamander at **Lv 28 knowing Flame On** → Pyromander. Bricklo at **Lv 42 with a Flareamander-line Echo in the party** → Boulderbrute. Elastoret **levels up at Volta Labs** → Pliamind. Glassprite **at max Bond** → Aegifrog. Sets `CAP_E14_DONE`.
+**Result:** Blaze Up tutor (free), Flareamander. **Use:** Flareamander at **Lv 28 knowing Blaze Up** → Pyromander. Bricklo at **Lv 42 with a Flareamander-line Echo in the party** → Boulderbrute. Elastoret **levels up at Volta Labs** → Pliamind. Glassprite **at max Bond** → Aegifrog. Sets `CAP_E14_DONE`.
 
 ---
 
@@ -3417,7 +3416,7 @@ The arc uses the `ALIGN` meter but works for any alignment. Every part has a her
 | Glidefin → Starskim | Lv 24 | Lt. Nova Quinn (Pageturner, after CAP-S39) | "T-minus twenty-four levels. Then it surfs to space." |
 | Minkspy → Stingmink | Lv 20 | Agent Ash Avery | "Twenty. Stingers on. Quietly." |
 | Quillode → Magnechid | Lv 24 | Lodestar Lucius | "Twenty-four. Attract, repel." |
-| Mentorquill → Magnetutor, Ledgermink → Shroudmink, Soarwing → Skystride, Doomhorn → Endbringer, Hexlynx → Demonlynx, Frostasset → Coldwolf, Unravix → Ruinvixen | "Level up" (the roster gives no level; see 19.16) | The NPC from that family's split quest | e.g. **ROBBIE:** "Once it's gone solo, it just keeps growing. One more level and it's a legend." |
+| Mentorquill → Magnetutor, Ledgermink → Shroudmink, Soarwing → Skystride, Doomhorn → Endbringer, Hexlynx → Demonlynx, Frostasset → Coldwolf, Unravix → Ruinvixen | "Level up" (the roster gives no level; see 19.15) | The NPC from that family's split quest | e.g. **ROBBIE:** "Once it's gone solo, it just keeps growing. One more level and it's a legend." |
 
 ---
 
@@ -3490,8 +3489,8 @@ Teams follow Section 2 (**A / B / C** by `SEALS`).
 > **MR. MONEYBAGS (if you win):** Everything has a price! And apparently, that was mine! Ugh!
 
 **Rooftop Run**
-> **SIDEKICK TWINS POPPY AND PIP LARKIN:** We're sidekicks! / We're each other's sidekick! / Nobody's in charge! / I'm in charge!
-> **BATTLE (double):** Poppy and Pip Larkin (Wrenlet + Quiverling; A Lv 14 / B Lv 29 Sidewren + Trickfisher / C Lv 42 Partnerwren + Bullseyer)
+> **SIDEKICK TWINS POPPY AND PENN LARKIN:** We're sidekicks! / We're each other's sidekick! / Nobody's in charge! / I'm in charge!
+> **BATTLE (double):** Poppy and Penn Larkin (Wrenlet + Quiverling; A Lv 14 / B Lv 29 Sidewren + Trickfisher / C Lv 42 Partnerwren + Bullseyer)
 > **POPPY (if you win):** We lost! / Together! / That's the best way to lose! / I still think I'm in charge.
 
 **Gutter Alley (night)**
@@ -3602,7 +3601,7 @@ Teams follow Section 2 (**A / B / C** by `SEALS`).
 **After the Proof Copy arc (`CAP_PROOF_DONE`)**
 > **PROOFREADER PRIM (Daily Caption office):** *Ahem.* Dash, "definately" has no "a." ...Leave it. Stet. It's charming.
 > **PRIM:** I'm drawing again. Page two of "The Girl Who Could Go Either Way." She's having soup. I haven't decided what kind.
-> **AGENT DIMMER (Glint Museum, night tours with Null):** Shhh. This is the dark gallery. The lights are low because it's cozy. Not because of me. Mostly.
+> **AGENT DIMMER (Glint Museum, night tours):** Shhh. This is the dark gallery. The lights are low because it's cozy. Not because of me. Mostly.
 > **CAPTION:** THE CAPTION WOULD LIKE TO THANK EVERYONE FOR GETTING ITS WORDS BACK. MEANWHILE! SUDDENLY! KA-POW! (JUST CHECKING THEY STILL WORK.)
 
 ---
@@ -3654,3 +3653,132 @@ These add to the table in Section 14. Every choice can be swung back with the He
 The new one-time choices add up to **+250 or -250**, far past the cap, so a player who mostly picks one side will sit at the end of the meter. That's on purpose: the **split evolutions read `ALIGN` at the moment of Ascension**, not the choice made in their own quest, so the daily Hotline and Mischief Board are how players swing back to raise the other branch. The **Two-Sided Cape** and the **Hotline Wristband** / **Masquerade Coat** make swinging faster.
 
 ---
+
+### 19.13 Evolution checklist for the new families
+
+Plain "Level N" steps are listed only where an NPC hint matters. Every special step has a source.
+
+| # | Family | Special steps | Where / how in this file |
+|---|---|---|---|
+| 1 | Foalwarden | Lassonne: use a **Truth Cord** → Amazonyx. Amazonyx: **Max Bond with Hero alignment** → Truthmare | Truth Cord, CAP-S15. Hints CAP-E19 (Judge Gavelle). Bond check: Grandpa Wren (PRO-E03) or Professor Ponder (CAP-E02) |
+| 2 | Dashkit | Dashkit: **10,000 steps leading** → Blurrcat. Blurrcat: **Lv 38 in a thunderstorm** → Velocheet | Stride Card, CAP-E07. Storms: Forecast Remote / Weather Dome, CAP-E08 |
+| 3 | Glimmet (split) | Oathfly: use a **Willpower Lamp** → Willglow. Willglow Lv 48: Hero → Oathbeacon; Villain **holding a Dread Lamp** → Fearglow | Willpower Lamp, CAP-S17. Dread Lamp, CAP-S18 (or Robbie's Confiscated Shelf) |
+| 4 | Finling | Tridentide: **level up at Halftone Harbor** → Reefmonarch. Reefmonarch: use a **Trident Shard** → Abyssovereign | CAP-S24 (Marisol sells more shards) |
+| 5 | Shellsoldier | Shellsoldier: use a **Vigor Serum** → Serumshell. Bulwarkle: **win 13 in a row** → Vanguardon. Vanguardon: **Lv 55 with Hero alignment** → Paragonshell | Vigor Serum, CAP-S19. Streak Board, CAP-E10 |
+| 6 | Grumpod | Grumpod: **win while under 10% HP** → Ragetoad | Calm Meter, CAP-E09 |
+| 7 | Clawgrit | Ragebadger: use an **Unbreakable Alloy at Volta Labs** → Adamaul. Adamaul: **Lv 55 with max Bond** → Healfang | CAP-S20; hint CAP-E19 |
+| 8 | Squallet | Squallet: **Lv 22 in rain** → Tempestra. Tempestra: **Lv 40 in a thunderstorm** → Monsoonne | Weather Dome / Forecast Remote, CAP-E08 |
+| 9 | Pangolord | Kinglet: use a **Royal Herb at the Glint Museum** → Herbking. Herbking: **Max Bond** → Throneclad | CAP-S21; hints CAP-E19 |
+| 10 | Gabblotl | Gabblotl: **lose 10 battles** → Mercalotl. Mercalotl: **Lv 40 knowing Fourth Wall** → Quipster | Heckle Log and Fourth Wall tutor, CAP-E12 |
+| 11 | Kidbolt | Kidbolt: use a **Thunder Word** → Wordgoat | CAP-S22 |
+| 12 | Minkspy (split) | Stingmink Lv 36: Hero → Defectra (Max Bond → Valormink); Villain → Ledgermink (level up → Shroudmink) | CAP-S33 (gift and story); hints CAP-E19 |
+| 13 | Quiverling | Trickfisher: **30 critical hits** → Bullseyer | Bullseye Board, CAP-E11 |
+| 14 | Pipshrew | Pipshrew: **knows Shrink Down** → Shrinkshrew. Shrinkshrew: **Lv 40 holding a Size Dial** → Gigashrew | CAP-E13 |
+| 15 | Lemyst | Runelemur: **Lv 30 at night** → Cloaklemur. Cloaklemur: use a **Mystic Eye Amulet** → Arcanemur. Arcanemur: **Lv 56 at Phoenix Point under a full moon** → Sorcerine | CAP-S23; Moon Almanac, CAP-S31 |
+| 16 | Quillode (split) | Magnechid Lv 42: **Hero** → Mentorquill (level up → Magnetutor); otherwise → Polarion. Polarion: **Lv 54 with Villain alignment** → Ironquill | CAP-S34 |
+| 17 | Telepakari | Single stage | Special encounter, CAP-S34 |
+| 18 | Siphunk | Drainskunk: **knows moves of 4 different types** → Absorbuna | Move Mirror, CAP-E17 |
+| 19 | Visorsier | Beamsier: **Lv 36 with a full party of 6** → Opticommand | Hint, CAP-E10 |
+| 20 | Glidefin (split) | Starskim Lv 44: Hero → Heraldfin; Villain **on the Sentinel** → Voidherald | CAP-S39 |
+| 21 | Molesense | Molesense: **Lv 20 at night** → Radarmole. Radarmole: **level up in Gutter Alley in rain** → Alleyward | CAP-E18; Forecast Remote, CAP-E08 |
+| 22 | Cinderdingo | Cinderdingo: **Lv 24 at night** → Chaindingo. Chaindingo: **level up holding the Penance Chain after riding 1,000 steps** → Penancer | Hoverbike, Penance Chain, Odometer, CAP-S26 |
+| 23 | Wrenlet (split) | Sidewren Lv 34: **Nightpip line in party** → Partnerwren (Max Bond → Ladderwren); **at Halftone Harbor, no other Cape type** → Soarwing (level up → Skystride) | CAP-S32 |
+| 24 | Possumlaw (split) | Verdictpos Lv 40: Hero → Justicepos; Villain **holding a Scorched Coin** → Coinflux | CAP-S16 (or Robbie's Confiscated Shelf) |
+| 25 | Puffbrella | Puffbrella: **Lv 32 at Halftone Harbor at night** → Mobsterpuff | Hint from Baron Brolly, CAP-E19 |
+| 26 | Ringburgle | Ringburgle: **Lv 20 at night** → Prowltail. Prowltail: **level up at the Glint Museum at night** → Heistress | Hint from Velvet Vane, CAP-E19; the Glint stays open at night after CAP-S21 |
+| 27 | Vinegecko | Thornlizard: **level up holding a Toxic Bloom** → Florakine | CAP-S27 |
+| 28 | Chillpup | Chillpup: **Lv 24 in snow** → Cryoseal. Cryoseal: use a **Coolant Core** → Glaciarch | CAP-S25; snow from CAP-E08 or the Freezer Docks |
+| 29 | Burlacrow | Burlacrow: **Lv 24 at night** → Dreadcrow. Dreadcrow: **inflict 25 status conditions** → Panicrow | Pemberton's Fuss Counter, CAP-E06; hint CAP-E19 |
+| 30 | Puzzlerot | Puzzlerot: **solve all 5 riddle boards, then level up** → Enigmaw | CAP-S28 |
+| 31 | Blinkaye | Blinkaye: **Lv 30 at night** → Poofaye | Hint from Stargazer Sol, CAP-E19 |
+| 32 | Frostbill | Slidequin: **Lv 36 in a blizzard** → Glacierking | CAP-E08 |
+| 33 | Flareamander | Flareamander: **Lv 28 knowing Blaze Up** → Pyromander | Blaze Up tutor, CAP-E14 |
+| 34 | Rubbledillo | Bricklo: **Lv 42 with a Flareamander-line Echo in the party** → Boulderbrute | Hint from Uncle Otto, CAP-E14 |
+| 35 | Ferretch | Elastoret: **level up at Volta Labs** → Pliamind | Hint from Dr. Sigrid, CAP-E14 |
+| 36 | Clearfrog | Glassprite: **Max Bond** → Aegifrog | Hint from Junie, CAP-E14 |
+| 37 | Calfdoom (split) | Stonehoof Lv 40: Hero → Hornhunter (Max Bond → Fistwarden); Villain **in the Cancelled Issue** (the Reject Pile counts) → Doomhorn (level up → Endbringer) | CAP-S35 |
+| 38 | Glidegrim | Glidegrim: **Lv 18 at night** → Chainglider. Hellglide: **knows Chain Lash** → Necrosquirrel. Necrosquirrel: **defeat 100 Dread-type foes** → Underlord | Chain Lash tutor and Dread Tally, CAP-E15 |
+| 39 | Vinewraith | Single stage | Special encounter, CAP-S27 |
+| 40 | Songale | Shriekgale: **knows Sonic Cry** → Sonicrest | CAP-E16 |
+| 41 | Hoodlynx (split) | Empalynx Lv 40: Hero **holding a Hero Snack** → Haloynx (Max Bond → Dawnlynx); Villain **at night** → Hexlynx (level up → Demonlynx) | CAP-S36; Hero Snacks from any Capeworth Ink Shop |
+| 42 | Crackleglide | Crackleglide: **Lv 20 in Sparkton** → Zapglider. Zapglider: **Lv 38 in a thunderstorm** → Shocksurge | Hint CAP-E19; CAP-E08 |
+| 43 | Lunamoth | Lunamoth: **Lv 22 at night** → Crescentmoth. Crescentmoth: **level up under a full moon on Rooftop Run** → Moonsentry | Moon Almanac, CAP-S31 |
+| 44 | Molegrand | Molegrand: **Lv 24 holding a Hero Day Fund coin** → Tycoonmole. Tycoonmole: **Lv 38 at Steele Tower** → Powermole. Powermole: **use an Arc Core with Villain alignment** → Megacorp | Coin, CAP-S29; Arc Core, CAP-S04 (Ohmar); hints CAP-E19 |
+| 45 | Cardcraw | Chargecraw: **level up on the Boardwalk of Bad Ideas** → Kineticraw | Hint from the Great Fanfare, CAP-E19 |
+| 46 | Bulldozhorn | Single stage | Special encounter, CAP-S14 |
+| 47 | Mossgator | Mossgator: **Lv 24 in rain** → Bogroot. Bogroot: **level up holding a Toxic Bloom with max Bond** → Mireguard | CAP-S27; CAP-E08 |
+| 48 | Pupsoldier (split) | Ironpaw Lv 38: Hero → Thawolf (Max Bond → Redeemfang); Villain **in a blizzard** → Frostasset (level up → Coldwolf) | CAP-S37; blizzard from CAP-E08 |
+| 49 | Hexkit (split) | Chaosvix Lv 40: Hero → Wardvixen (Max Bond → Realmvix); Villain **holding a Wild Card** → Unravix (level up → Ruinvixen) | CAP-S38 (Wild Card); more from the Great Fanfare |
+| 50 | Dialchin (multi-form) | Glowing Isotope → Isotchin. Spell Scroll → Spellchin. Arc Core → Techchin. Level up on the Sentinel → Cosmichin. Moon Charm at night → Wolfchin. Level up at max Bond → Mightchin. Level up at Phoenix Point in a thunderstorm → Stormchin. Level up with Villain alignment → Rogachin | CAP-S40 (guide, Busy Signal). Isotope CAP-S30; Scroll CAP-S23; Arc Core CAP-S04; Moon Charm CAP-S31; storms CAP-E08 |
+
+---
+
+### 19.14 Item table (expansion)
+
+| Item | Effect | Where to get it |
+|---|---|---|
+| **Truth Cord** | Use on Lassonne → Amazonyx | Judge Gavelle, CAP-S15. More: Gavelle sells them, 2,500 |
+| **Willpower Lamp** | Use on Oathfly → Willglow | Juno Ray, CAP-S17. More: Juno, 2,500 |
+| **Dread Lamp** | Held: Willglow at Lv 48 with Villain alignment → Fearglow | Agent Dimmer, CAP-S18 (villain choice). Or Robbie Rook's Confiscated Shelf, 2,500 (after CAP-S18) |
+| **Trident Shard** | Use on Reefmonarch → Abyssovereign | Marisol Reef, CAP-S24. More: Marisol, 2,500 |
+| **Vigor Serum** | Use on Shellsoldier → Serumshell | Tonia Vim, CAP-S19. More: Tonia, 1,500 |
+| **Unbreakable Alloy** | Use on Ragebadger at Volta Labs → Adamaul | Dr. Forgeworth, CAP-S20. More: Forgeworth, 3,000 |
+| **Royal Herb** | Use on Kinglet at the Glint Museum → Herbking | Gardener Oolong, CAP-S21. More: 3,000, or grow one in three days |
+| **Thunder Word** | Use on Kidbolt → Wordgoat | Wendell Wordwell, CAP-S22. More: Wendell, 2,500 |
+| **Mystic Eye Amulet** | Use on Cloaklemur → Arcanemur | Madame Orla Vey, CAP-S23. More: Orla, 3,000 |
+| **Spell Scroll** | Use on Dialchin → Spellchin | Madame Orla Vey, CAP-S23. More: Orla, 2,000 |
+| **Size Dial** | Held: Shrinkshrew at Lv 40 → Gigashrew | Professor Teeny, CAP-E13. More: Teeny, 2,500 |
+| **Scorched Coin** | Held: Verdictpos at Lv 40 with Villain alignment → Coinflux | CAP-S16 (villain choice). Or Robbie Rook's Confiscated Shelf, 2,000 (after CAP-S16) |
+| **Clean Silver Coin** | Keepsake, no effect | CAP-S16 (hero choice) |
+| **Penance Chain** | Held: Chaindingo after 1,000 riding steps → Penancer (not used up) | Grandma Revva, CAP-S26 |
+| **Hoverbike** | Rideable on streets, bridge, harbor road, Boardwalk; counts riding steps | Grandma Revva, CAP-S26 |
+| **Toxic Bloom** | Held: Thornlizard → Florakine; Bogroot at max Bond → Mireguard | Professor Sprig, CAP-S27. More: weekly, 2,000 or free after watering |
+| **Coolant Core** | Use on Cryoseal → Glaciarch | Mr. Scoops, CAP-S25. More: Scoops, 2,500 |
+| **Hero Day Fund coin** | Held: Molegrand at Lv 24 → Tycoonmole | Baker Benedetta, CAP-S29. More: one per in-game month on Hero Day, or 1,000 |
+| **Arc Core** (existing) | New uses: Powermole with Villain alignment → Megacorp; Dialchin → Techchin | Intern Ohmar, CAP-S04 (sells more, 3,000) |
+| **Wild Card** (existing) | New use: held, Chaosvix at Lv 40 with Villain alignment → Unravix | The Great Fanfare, CAP-S03 and CAP-S38. More: Fanfare, 3,000 (after CAP-S38) |
+| **Hero Snack** (existing) | New use: held, Empalynx at Lv 40 with Hero alignment → Haloynx (it eats the snack) | Any Capeworth Ink Shop, 200; Rae Duskwood gives 5, CAP-S36 |
+| **Glowing Isotope** | Use on Dialchin → Isotchin | Dr. Hana Halflife, CAP-S30. More: Hana, 2,000 |
+| **Moon Charm** | Use on Dialchin at night → Wolfchin | Stargazer Sol, CAP-S31. More: Sol, 2,000 |
+| **Busy Signal** | Held by Dialchin: none of its level-up forms trigger | Old Ruben Dialo, 500 (after CAP-S40) |
+| **Forecast Remote** | Once a day: rain, storm, snow or blizzard for one hour in an outdoor Capeworth area | Dr. Nimbus, CAP-E08 |
+| **Moon Almanac** | Shows the next full moon in every Realm | Stargazer Sol, CAP-S31 |
+| **Stride Card** | Counts steps with the lead Echo | Coach Zuri, CAP-E07 |
+| **Calm Meter** | Counts wins under 10% HP | Dr. Ida Placid, CAP-E09 |
+| **Streak Board** | Counts wins in a row (at the training yard and in the Lorebook) | Sgt. Hildy Steady, CAP-E10 |
+| **Bullseye Board** | Counts critical hits | Fletcher Finch, CAP-E11 |
+| **Keen Feather** | Held: higher critical-hit rate | Fletcher Finch at 30 crits, CAP-E11 |
+| **Heckle Log** | Counts lost battles | Stan Quipley, CAP-E12 |
+| **Dread Tally** | Counts Dread-type foes defeated | Mags McCoy, CAP-E15 |
+| **Move Mirror** | Shows the types of an Echo's four moves | Copycat Cora, CAP-E17 |
+| **Earplugs** | Held: immune to sound-based moves | Dee-Dee Decibel's song game, CAP-E16 |
+| **Approval Stamp** | Opens the Reject Pile's sealed doors | Dropped by Prim, CAP-S43 |
+| **Calm Tea**, **Ice Pop**, **Shield Bun** | Healing items (Calm Tea also cures Confusion) | CAP-E09, CAP-S25, CAP-S29; Healing Inns sell all three, 300 |
+| **Stardust** | Sells for 500 | CAP-S39 |
+| **Alloy Trophy**, **Clem's Scarf** | Key items (trophy; quest item) | CAP-S20 (villain choice), CAP-S37 |
+| **Move tutors** | **Fourth Wall** (Toon), **Shrink Down** (Metal), **Blaze Up** (Blaze), **Chain Lash** (Shadow), **Sonic Cry** (Gale) | Stan Quipley CAP-E12 (1,500 coins); Professor Teeny CAP-E13; Chief Hydrant CAP-E14; Mags McCoy CAP-E15; Dee-Dee Decibel CAP-E16 (the last four are free) |
+
+**Robbie Rook's Confiscated Shelf** (Gutter Alley, opens after CAP-S16 or CAP-S18): Officer Bree hands Robbie the villain items that hero players turned down, so every branch can be raised on one save file. Stock: Scorched Coin (2,000), Dread Lamp (2,500). **ROBBIE:** "Evidence! Legally for sale! Bree checked! Twice!"
+
+---
+
+### 19.15 New things other files should know
+
+| Thing | Kind | Notes |
+|---|---|---|
+| **Wearable gear** (Wardrobe page) | New system | Six slots (Head, Top, Bottom, Shoes, Accessory, Back); full suits fill Top + Bottom. Capeworth has 15 pieces (19.9). Other Realm files can add their own, and the bible should get a short rule. Gear effects are Capeworth-only unless marked Everywhere |
+| **Forecast Remote** | Key item / engine | Calls real weather for one hour, once a day, in outdoor Capeworth areas. The Weather Dome's rooms count as real weather. The Noticeboard (PRO-E04) should note it |
+| **Riding steps** | Engine | Steps on the Hoverbike are counted separately (Cinderdingo line) |
+| **Freezer Docks** | Place rule | Counts as "snow" for Ascensions at all times |
+| **Gutter Alley rain** | Weather rule | It rains in Gutter Alley on most nights (the existing "rainy back streets"), so Radarmole and Molesense rain needs are easy there |
+| **Dialchin** | Engine | Multi-form: the first of its eight triggers decides the form, permanently. If two level-up triggers happen at once: place (Sentinel, Phoenix Point) first, then max Bond, then Villain alignment. The **Busy Signal** held item blocks all its level-up triggers |
+| **"Level up" branch steps** | Roster gap | `ROSTER.md` lists Magnetutor, Shroudmink, Skystride, Endbringer, Demonlynx, Coldwolf and Ruinvixen as "Level up" with no level. Story suggestion: the next level-up at Lv 50 or higher. The engine needs a number |
+| **Split evolutions** | Rule | They read `ALIGN` at the moment of Ascension. The split quests set the scene and give items, but do not lock a path |
+| **New tallies** | Engine | Streak Board, Bullseye Board, Heckle Log, Calm Meter, Dread Tally, Stride Card, Odometer. Feats from any Realm count. The Fuss Counter (CAP-E06) now counts for Dreadcrow too |
+| **Move tutors** | Backup | Fourth Wall, Shrink Down, Blaze Up, Chain Lash and Sonic Cry are only taught in Capeworth. The Bindery (PRO-E01, `01`) could add them as backups |
+| **Move name check** | Originality | The expansion data names a move **Blaze Up**, which is also a famous hero catchphrase. Suggest renaming it (for example "Blaze Up") in `capeworth.py`, the roster and this file together |
+| **Proofreader Prim** | Redactor | A new Redactor sent by the Editor after Null. Redeemed in CAP-S45 (Daily Caption proofreader). Could appear in the Cutting Room (`01`) or be mentioned by the Editor. Flags `CAP_PROOF_1` to `CAP_PROOF_4`, `CAP_PROOF_DONE`, `CAP_PRIM_STET`, `CAP_PRIM_PRINTED` |
+| **Agent Dimmer** | Redactor | Prim's helper; quietly quits in CAP-S44 and gives night tours at the Glint. Flag `CAP_DIMMER_MET` |
+| **Gary's Pizza** | Recurring | Grunt Gary's pizza truck on the harbor road, from CAP-S41 on |
+| **New flags** | Flags | `CAP_S13_DONE` to `CAP_S40_DONE`, `CAP_E07_DONE` to `CAP_E18_DONE`, `CAP_RIDDLES_5`, `CAP_WREN_LOYAL` / `CAP_WREN_SOLO`, `CAP_LEDGER_HERO` / `CAP_LEDGER_VILLAIN` |
+| **09 guide** | Doc | `09_ITEMS_AND_EVOLUTION_GUIDE.md` and the bible's Section 9 should get rows for the 50 new families from 19.13 and 19.14 |

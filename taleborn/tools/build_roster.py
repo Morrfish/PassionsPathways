@@ -545,8 +545,9 @@ def build():
                 for j, (name, types, look) in enumerate(sp["stages"]):
                     dex += 1
                     k = sp["at"] + 1 + j
+                    main_evo = evos[k] if k < len(evos) else "Level 50"
                     nxt = (sp.get("evos", [])[j] if j < len(sp["stages"]) - 1 and j < len(sp.get("evos", [])) else
-                           ("Level up" if j < len(sp["stages"]) - 1 else "-"))
+                           (main_evo if j < len(sp["stages"]) - 1 else "-"))
                     rows.append(dict(dex=dex, region=reg["name"], line=f["line"], kind="standard", stage=f"{k+1} {STAGES[k]} (branch)",
                                      name=name, types=types, evolves_next=nxt, look="SPLIT PATH: " + look, nod=f["nod"], family="new"))
             for (m, name, types, look) in forms:
