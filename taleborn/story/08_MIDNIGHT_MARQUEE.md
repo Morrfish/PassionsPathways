@@ -3980,3 +3980,24 @@ Lines marked **Tip** explain an Ascension that isn't taught in a quest above.
 11. **Time-skip nap** (Dreamwalker Pajama Pants) to dusk, midnight, 3 AM or dawn.
 12. **Saucermanta's Look Away** command (a battle option that replaces a move).
 13. **Lullaby Tea:** a battle item that puts your own Echo to sleep.
+
+### New evolution stages (every family evolves at least twice)
+
+| Family | New stage(s) | How it evolves | Where/how the player learns the method |
+|---|---|---|---|
+| Mudwarden | Kilnshell, Wardstead | Mudwarden → Kilnshell at Lv 38 on the Silent Backlot; Kilnshell → Wardstead on level-up while it knows Name Call | Director Ignatius Crank (Silent Backlot) after MAR-S12: "[TITLE CARD: THE GIANT GROWS WHERE IT WAS MADE. TEACH IT A NAME AND IT GUARDS A WHOLE TOWN.]" Name Call from Ms. Delphine Waite (MAR-E11) |
+| Podling | Orchardupe | Duplipod → Orchardupe at Lv 42 in Dreamlane at night | Sky-Watcher Neville (Starlite Drive-In), new line: "And a Duplipod left in Dreamlane after dark, Lv 42? It grows into a whole pod tree. Orchardupe. Cozier. Spookier." |
+| Tinglepede | Screamcoil, Gimmickrail | Shivermaw → Screamcoil at Lv 40; Screamcoil → Gimmickrail on level-up at the Starlite Drive-In at midnight | Percival Buzzwell (Starlite Drive-In), after MAR-E07: "Bring the big one back at midnight, under MY screen! Everyone screams at once!" |
+| Fenderbug | Chromeroar | Tailfinor → Chromeroar with a Remake Reel (the sequel) | Mechanic Roz Tread (Starlite Drive-In), after MAR-E10: "Every good car gets a sequel. Buck sells Remake Reels at the snack bar." |
+| Glidget (main path) | Yulegleam | Snugglider → Yulegleam on level-up after walking 3,000 steps with it leading the party | Mrs. Philippa Thimble (Deadmart, Curio Corner): "Follow the rules, take it for walks, let it lead. Three thousand steps, dear. It sparkles after that." |
+| Tomatumble | Vinevalanche, Tumbletide, Saucelossus | Saucerush → Vinevalanche at Lv 36 in the Tomato Patch; → Tumbletide at Lv 48; → Saucelossus on level-up after 15 wins with it in the lead | Rusty Furrow (The Old Farmhouse, Tomato Patch), new tip: "Back to the patch at 36! Then 48! Then let it lead fifteen wins and it's as tall as the water tower!" |
+| Portrapuss | Framewhisk, Parlorpurr, Manoryowl | Portrapuss → Framewhisk at Lv 30 in the Portrait Gallery; → Parlorpurr on level-up with max Bond at midnight; → Manoryowl at Lv 55 during a blood moon | Mr. Ambrose Lark (Hilltop parlor), after `MAR_TWIST`: "The cat in the painting? Play for it in the Gallery, love it, sit up with it at midnight. On a blood moon it takes the whole house." |
+| Saucermanta | Nimbusray, Horizonray | Saucermanta → Nimbusray at Lv 50 under a clear sky; Nimbusray → Horizonray on level-up after finishing Red Carpet Night (MAR-X05) | Dusty Orbit (Starlite Drive-In), after MAR-S21: "Clear skies, Lv 50, it opens up. And after the big premiere? It fills the whole horizon. Look NEXT to it." |
+| Stubbit (Slasher) | Matineemask | Stubslash → Matineemask at Lv 36 at night | Kid regular Archie (Vault Video), new one-liner per genre: "Slasher ones grow at 36, but only at night." |
+| Stubbit (Creature) | Lagoonticket | Stubscale → Lagoonticket at Lv 36 in fog or rain | Archie: "Creature ones like the wet. Lv 36 in fog or rain. Graylight's always foggy!" |
+| Stubbit (Ghost) | Stubshroud | Stubwhisp → Stubshroud on level-up at midnight | Archie: "Mine's a Ghost one! Level it at midnight and it gets a big sheet. 'OOOOO.'" |
+| Stubbit (Witch) | Stubcoven | Stubhex → Stubcoven at Lv 36 while it knows Mirror Call | Archie: "Witch ones need Mirror Call. Honoria at the Funhouse teaches it." |
+| Stubbit (Vampire) | Stubcastle | Stubfang → Stubcastle on level-up during a blood moon | Archie: "Vampire ones wait for the blood moon. Ask Miss Matinee when it is." |
+| Stubbit (Space) | Stubsaucer | Stubstar → Stubsaucer on level-up at the Starlite Drive-In | Archie: "Space ones have to level up at the Drive-In. Under the big screen." |
+| Stubbit (Comedy) | Stubjamboree | Stubgiggle → Stubjamboree on level-up with max Bond | Archie: "Comedy ones just need to love you a LOT. Feed it popcorn." |
+| Stubbit (Footage) | Stubsignal | Stubstatic → Stubsignal at Lv 36 at Vault Video | Archie: "Footage ones grow right here at Vault Video, Lv 36. Mr. Blockley says please rewind it after." |
