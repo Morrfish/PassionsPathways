@@ -1,0 +1,1215 @@
+# 06 — Respawn Reach (the Video Game Realm)
+
+Realm code: **RES**. Signature type: **Pixel**. Taleshard: the **Continue Taleshard** (green, blinks like a save icon).
+First draft. Change names here and in `00_STORY_BIBLE.md` together.
+
+---
+
+## RES overview
+
+Respawn Reach grew from every game anyone ever played past bedtime. The sky is a scrolling backdrop. Clouds are the same three clouds, repeating. Coins hang in the air for no reason, and everyone who lives here knows it and thinks it's normal.
+
+People here talk in gamer slang, count everything, and wink at the camera. Tutorial pop-ups appear in mid-air and argue back. Save points are a big deal. Some NPCs say the same line until you finish their quest, then say something new, and are very proud of it.
+
+**The Redactor plot:** Admin Undo wants the Continue Taleshard. Without it, nothing in the Realm can try again: no respawns, no continues, no saves. One mistake and a thing is erased forever. Undo thinks that's "fair." Really, he has never finished a game in his life, and he's tired of losing.
+
+### The map
+
+| Place | What it is | Notes |
+|---|---|---|
+| **The Start Screen** | Where the Margin path ends. A giant floating "PRESS START" sign over a pixel doorway | Rift arrival point |
+| **Spawn Point** | Starting town on the 8-bit plains. Square houses, square trees, square cows | Save Point Inn, Ink Shop, TIPS appears here |
+| **Level 1-1 Plains** | Route of flat green plains with floating ? blocks, pipes and gold rings | Twist tutorial (RES-M02) |
+| **Sporewood** | A forest of giant mushrooms, bounce caps and vines | Power-up quests start here |
+| **Sporeburg** | Village built inside hollow mushrooms | Shroomy's home, Save Crystal |
+| **Turbo Loop** | Racetrack town with loops, boost pads and a grandstand | Chapter Master Zip |
+| **Blockton** | Block-built town at the edge of a cube canyon | Chapter Master Bex |
+| **The Deep Mine** | Huge mine under Blockton, block-built, with lava pockets (no one falls in; the lava is "decorative, please") | Blockbuddy landmark, ore mining |
+| **Coin-Op City** | Neon arcade city of cabinets, prize counters and claw machines | Chapter Master Pix, Stack Attack, Pellet Maze |
+| **Checkpoint Keep** | Castle town full of flags that go "ding" when you walk past | Chapter Master Lyle, Retro Rhoda |
+| **The Lag Temple** | Ancient dungeon where time stutters | Bladesong and Ancient Blade |
+| **The Glitch Fields** | A broken zone where the map tiles flicker and the sky is missing | Admin Undo's base, the Debug Room |
+| **Continue Spire** | A tower at the top of the map with a blinking green light | Taleshard shrine, Sovereigns |
+
+**Route order (normal):** Start Screen → Spawn Point → Level 1-1 Plains → Sporewood / Sporeburg → Turbo Loop → Blockton and the Deep Mine → Coin-Op City → Checkpoint Keep → the Glitch Fields → Continue Spire. The Lag Temple sits behind Checkpoint Keep.
+
+**Connection to the Margin:** the blank Margin path turns into a row of pixel stepping stones, then a title screen. The words "PRESS START" blink until the player steps forward.
+
+### Level scaling (use for every team in this file)
+
+Teams are written as **Early / Mid / Late**, chosen by the `SEALS` flag when the battle starts:
+- **Early:** `SEALS` 0 to 5
+- **Mid:** `SEALS` 6 to 11
+- **Late:** `SEALS` 12 to 24
+
+Wild Echoes: Early Lv 4 to 26, Mid Lv 24 to 40, Late Lv 40 to 55 (lower near Spawn Point, higher near the Glitch Fields).
+
+### Wild Echoes in Respawn Reach
+
+| Area | Echoes |
+|---|---|
+| Level 1-1 Plains | Shroomy (rare), Rollpip, Quadlet, Chompip |
+| Sporewood | Shroomy, Questlet, Chompip |
+| Turbo Loop outfield | Rollpip, Spinnip (visitor from Toonvale) |
+| Blockton / Deep Mine | Pixcube, Blockbuddy (deep floors), Pebblox (visitor from Capeworth) |
+| Coin-Op City alleys | Quadlet, Chompip, Mazemaw (night only) |
+| Checkpoint Keep fields | Questlet, Tinkerbeetle (visitor from Capeworth) |
+| The Glitch Fields | Mazemaw, Stackit, Pelletron (rare) |
+
+Shroomy is also the Respawn Reach starter. If the player picked Shroomy, wild Shroomy still appear (rarely) and NPCs comment on it.
+
+### Flags this file sets
+
+| Flag | Meaning |
+|---|---|
+| `RES_SEAL_1` to `RES_SEAL_4` | The four Seals here |
+| `RES_SHARD` | Continue Taleshard recovered |
+| `RES_UNDO_1`, `RES_UNDO_2` | First and second Undo battles won |
+| `RES_SAGE_1`, `RES_SAGE_2` | Sage scenes done |
+| `RES_LEXA` | Lexa cameo seen |
+| `RES_RINGS` | Gold Rings held (number) |
+| `RES_CHESTS` | Treasure chests opened in this Realm (number) |
+| `RES_ORE` | Ore Blocks held (number) |
+| `RES_BERRIES` | Pixel Berries fed to the Chompip line (number) |
+| `RES_LAG_CLEAR` | The Lag Temple cleared |
+| `RES_CREST_R`, `RES_CREST_N` | Extra Life Crest, Error Crest found |
+| `RES_PACT_R`, `RES_PACT_N` | Pacts with Respawnix, Nullcrash |
+| `RES_EGG` | Bitling Paragon Egg received |
+| `RES_TIPS_MUTED` | The player told TIPS to be quiet (TIPS sulks, see RES-N) |
+
+---
+
+## Main missions
+
+### RES-M01: "Press Start"
+**Type:** Main
+**Where:** The Start Screen, then Spawn Point   **Trigger:** First time through the Rift Gate to Respawn Reach   **Needs:** none
+**Reward:** 5 Pixel Ink, Pageturner contact: TIPS. Sets `RES_ARRIVED`.
+
+> *(The blank Margin path turns into pixel stepping stones. A huge sign floats in the dark.)*
+> *(The sign blinks: PRESS START. PRESS START. PRESS START.)*
+> **{PLAYER} chooses:**
+> - Press Start → *(A chime. The world fills in, one row of pixels at a time.)*
+> - Wait → *(The sign blinks faster. Then a small box pops up.)* **???:** "Pressing Start is the whole thing. Just so you know."
+
+> *(A rectangle with a blue border pops into the air next to {PLAYER}. It has two eyes.)*
+> **TIPS:** TIP: This is a tutorial pop-up. Hi! I'm TIPS.
+> **TIPS:** TIP: Press A to acknowledge this tip.
+> *(A pause.)*
+> **TIPS:** ...You don't have an A button, huh. Nobody does anymore.
+> **TIPS:** Fine. Just nod. TIP: Nodding counts.
+
+**If `FIRST_REALM` = RES:**
+> **TIPS:** TIP: You are brand new! I can smell the fresh save file.
+> **TIPS:** TIP: Walk with the arrow keys. Talk to people. Don't eat the coins.
+> **TIPS:** You'd be amazed how many people eat the coins.
+> **{STARTER}:** *(bounces happily; little 8-bit sparkles pop off it)*
+> **TIPS:** Oh! A local Echo! Welcome home, {STARTER}.
+
+**If `FIRST_REALM` is not RES:**
+> **TIPS:** TIP: You've done this before! You have {SEALS} Seals.
+> **TIPS:** Which means you'll skip all my tips. Everyone skips my tips.
+> **TIPS:** I'm going to give them anyway. It's my whole personality.
+
+> **TIPS:** TIP: Respawn Reach runs on three rules.
+> **TIPS:** One: you can always try again. Two: save often.
+> **TIPS:** Three: if a stranger in a hoodie offers you a "free cheat code," walk away.
+> *(The ground shakes. Somewhere ahead, a sound like a game console being unplugged: BWOOOMP.)*
+> **TIPS:** ...That was not a normal sound.
+> **TIPS:** TIP: Let's go look! TIP: Carefully!
+
+> *(Spawn Point. Square houses, square trees, a square cow. A crowd stands around the Save Point Inn.)*
+> *(The glowing save crystal outside the inn has gone grey. It's a blank white sketch.)*
+> **INNKEEPER HARTLEY:** My save crystal! It's... it's blank!
+> **INNKEEPER HARTLEY:** Your progress has been saved! ...No it hasn't. Nothing has.
+> **FARMER BALES:** I was gonna save before I fed the pigs. Now if I trip, that's it?
+> **KID (DEV):** Mom says if you can't save, you can't take risks.
+> **KID (DEV):** I wanted to take a risk today. It was gonna be a big one.
+> **TIPS:** TIP: This is bad. Save points are what make this place brave.
+> **TIPS:** No saves, no second tries. Everybody gets scared to jump.
+
+> *(On the inn roof, a figure in a grey hoodie with a gamer headset. The headset has a logo: Ctrl+Z.)*
+> **???:** Heh. Gotcha. One save point down. A whole Realm to go.
+> **???:** Nobody gets a do-over anymore. Not you. Not me. Fair's fair.
+> *(He taps his headset. He flickers like a lagging video and vanishes.)*
+> **TIPS:** TIP: That was a Redactor. TIP: I don't like him.
+> **TIPS:** TIP: I've never said that about anyone. I like the spike pits!
+
+**If `EDMUND_KNOWN`:**
+> **TIPS:** You know who's behind this, don't you? You've got the face.
+> **TIPS:** TIP: That's your "it's Edmund again" face. I'm learning it.
+
+> **INNKEEPER HARTLEY:** Pathfinder! You've got a Lorebook. Can you fix it?
+> **INNKEEPER HARTLEY:** Ink brought the crystal to life once. Maybe it can again.
+> *(If the player has any Ink: {PLAYER} touches the crystal with the Lorebook. A dribble of color comes back, then fades.)*
+> **TIPS:** TIP: Not enough. Whoever did this took the source.
+> **TIPS:** The Continue Taleshard, up on Continue Spire. It keeps all saves alive.
+> **TIPS:** If its light is dimming, someone is draining it.
+> **INNKEEPER HARTLEY:** Here. Pixel Ink. Strong stuff in this Realm.
+> **INNKEEPER HARTLEY:** And the inn still heals. The beds work. Just not the saving.
+> **TIPS:** TIP: I'm coming with you. TIP: You don't get a choice. I'm a pop-up.
+> *(TIPS shrinks and tucks itself into the corner of the screen.)*
+
+**Result:** gets 5 Pixel Ink. TIPS joins as a helper and Pageturner contact. The Save Point Inn still heals. Sets `RES_ARRIVED`.
+
+---
+
+### RES-M02: "High Score"
+**Type:** Main (catching twist tutorial)
+**Where:** Level 1-1 Plains   **Trigger:** Leave Spawn Point to the east   **Needs:** `RES_ARRIVED`
+**Reward:** 3 Pixel Ink, 10 Gold Rings, Twist unlocked: **High Score**. Sets `RES_TWIST`.
+
+> *(Floating ? blocks. Green pipes. A girl in a backwards cap stands on a pipe, shouting at a Quadlet.)*
+> **HI-SCORE HANA:** C'mon, little guy! Best two out of three! Three out of five!
+> *(The wild Quadlet shuffles away. It looks very smug for a T-shaped thing.)*
+> **HI-SCORE HANA:** Aw, crumbs. It beat my score again.
+> **HI-SCORE HANA:** Oh! A Pathfinder! Do you know about High Score?
+> **{PLAYER} chooses:**
+> - "What's High Score?" → **HI-SCORE HANA:** "Oh, you're gonna LOVE this."
+> - "I know how to catch Echoes." → **HI-SCORE HANA:** "Not HERE you don't. Here, they play back!"
+
+> **HI-SCORE HANA:** Out there, you use Ink and the Rune Ring, right? Three hits, it's yours.
+> **HI-SCORE HANA:** Here, Pixel Echoes think the Rune Ring is a game. Because it is.
+> **HI-SCORE HANA:** When you Ink one, the ring turns into a quick arcade round.
+> **HI-SCORE HANA:** Beat its score and it joins you. Echoes here love a worthy player.
+> **TIPS:** TIP: There are three kinds of round. TIP: I'll explain them.
+> **HI-SCORE HANA:** Whoa, a talking pop-up! Can I keep it?
+> **TIPS:** TIP: No.
+
+> **TIPS:** TIP: **Dodge**: move your cursor away from falling pixels. Survive the timer.
+> **TIPS:** TIP: **Rhythm**: tap when the notes hit the line. It's the Rune Ring with a beat.
+> **TIPS:** TIP: **Stack**: drop blocks to fill a line. Clear the target number of lines.
+> **HI-SCORE HANA:** The Echo picks the game. Chompip always picks Dodge. Quadlet always picks Stack.
+> **HI-SCORE HANA:** And the weaker it is, the lower the score you have to beat!
+> **HI-SCORE HANA:** Status conditions help too. A sleepy Echo is bad at games. Like my brother.
+> **TIPS:** TIP: Better Ink gives you more time. Pixel Ink gives you a bonus life.
+> **HI-SCORE HANA:** And if you lose the round? It runs off, or it says "Again?" and you try again.
+> **HI-SCORE HANA:** This is Respawn Reach. There's almost always an "Again?"
+> *(She looks at the grey save crystal in the distance and frowns.)*
+> **HI-SCORE HANA:** ...Almost always. For now.
+
+> **HI-SCORE HANA:** Okay, practice time! That Quadlet's still looking at us all smug.
+> **BATTLE:** Wild Quadlet (Early Lv 6 / Mid Lv 14 / Late Lv 14). Hana gives the player 1 Pixel Ink just for this.
+> *(When the player uses Ink, the High Score round starts. Quadlet picks Stack. Target: 2 lines.)*
+> **HI-SCORE HANA (if you catch it):** NEW HIGH SCORE! Write your initials! ...Oh, it's a Lorebook. Close enough.
+> **HI-SCORE HANA (if you miss):** It wants a rematch! It always wants a rematch. That's a good sign!
+> *(If missed, the Quadlet says "Again?" over its head. The player can retry once for free.)*
+
+> **HI-SCORE HANA:** You're a natural! Here, take these. Rings for the road.
+> **HI-SCORE HANA:** Somebody in Spawn Point counts rings. You'll see. He's a lot.
+> **HI-SCORE HANA:** And hey, if you see a guy in a Ctrl+Z headset...
+> **HI-SCORE HANA:** He beat me at Stack Attack yesterday. Then he un-did MY turn.
+> **HI-SCORE HANA:** You can't un-do someone else's turn! That's not a rule! That's cheating!
+> **TIPS:** TIP: She's right. TIP: I checked the rules. I am the rules.
+
+**Result:** gets 3 Pixel Ink and 10 Gold Rings (counts toward RES-E01). Unlocks High Score catching for all Pixel-type wild Echoes in this Realm. Sets `RES_TWIST`.
+
+---
+### RES-M03: "Lost Save Data"
+**Type:** Main
+**Where:** Sporewood, then Sporeburg   **Trigger:** Enter Sporeburg   **Needs:** `RES_TWIST`
+**Reward:** 500 coins, 1 Fine Ink, Sporeburg Save Crystal restored. Sets `RES_M03`.
+
+> *(Sporeburg. Mushroom houses with round doors. Every villager is walking in a tiny circle.)*
+> **VILLAGER (MOSS):** Welcome to Sporeburg! Welcome to Sporeburg! Welcome to Sporeburg!
+> **TIPS:** TIP: That's normal. TIP: Mostly.
+> **ELDER TRUFFLE:** It is not normal, little box. They're stuck in a loop.
+> **ELDER TRUFFLE:** Our Save Crystal went blank this morning. Without it, they keep their last line.
+> **ELDER TRUFFLE:** Over and over. Like a record with a scratch. I'm the only one who was saved.
+> **ELDER TRUFFLE:** Because I'm old. I save every five minutes. Habit, sprout. Habit.
+> **{STARTER}:** *(tugs at {PLAYER}'s sleeve and points behind the big mushroom)*
+
+> *(Two Redactor grunts are scrubbing the Save Crystal with a giant Eraser. It squeaks.)*
+> **GRUNT 1:** Scrub, scrub. Boss says every crystal in the Realm. Every. One.
+> **GRUNT 2:** My arms hurt. Can we save first and finish later?
+> **GRUNT 1:** We're erasing the saves, genius. There's nowhere to save!
+> **GRUNT 2:** ...Oh. Oh no. That's a design flaw.
+> **GRUNT 1:** Hey! A Pathfinder! Uh. Ignore us. We're a cutscene.
+> **TIPS:** TIP: They are not a cutscene. TIP: Cutscenes don't sweat that much.
+
+> **BATTLE:** Redactor Grunt (Chompip Early Lv 9 / Mid Lv 26 / Late Lv 42; Quadlet Early Lv 10, or Stackit Mid Lv 27 / Late Lv 43)
+> **GRUNT 1 (if you win):** Game over! Totally game over!
+> **GRUNT 1 (if you lose):** Ha! And you can't even reload! ...Wait, can we? I forget the plan.
+> **BATTLE:** Redactor Grunt (Pixcube Early Lv 11, or Blockbuddy Mid Lv 27 / Late Lv 43)
+> **GRUNT 2 (if you win):** Okay, okay! I quit! Ragequit! That's what the boss does!
+
+> **GRUNT 2:** Don't tell Admin Undo we lost. He'll un-do our lunch break.
+> **GRUNT 1:** Shh! Don't say his name!
+> **GRUNT 2:** You just said it. We both said it. We're bad at this.
+> **GRUNT 1:** Whatever. The boss is draining the Continue Taleshard one save at a time.
+> **GRUNT 1:** When it's empty, nobody gets a second try. Ever. Then he wins.
+> **GRUNT 2:** He said "then I can't lose, because nobody can play." I didn't get it.
+> *(They drop the Eraser and run. One trips on a mushroom, gets up and keeps running.)*
+
+> **ELDER TRUFFLE:** Quick! Before the blank sets in! Ink on the crystal!
+> *(The player uses Ink. The Save Crystal spins and glows green. A chime: "Progress saved!")*
+> **VILLAGER (MOSS):** Welcome to Spor... oh! I can say other things!
+> **VILLAGER (MOSS):** I'm going to say "potato." Potato! Ha! That felt amazing.
+> **ELDER TRUFFLE:** Bless you, sprout. You've given us our second tries back.
+> **ELDER TRUFFLE:** But this is only one crystal. If the Taleshard goes dark, they all go.
+> **ELDER TRUFFLE:** Go to Turbo Loop. The Grand Prix is today. Everyone will be there.
+> **ELDER TRUFFLE:** If I were a cheater, that's where I'd cheat.
+> **TIPS:** TIP: The Save Crystal works now! TIP: Touch it to save.
+> **TIPS:** TIP: Please touch it. It's been a hard day for everyone.
+
+**Result:** gets 500 coins and 1 Fine Ink. The Sporeburg Save Crystal works again. Sets `RES_M03`. Opens the path to Turbo Loop.
+
+---
+
+### RES-M04: "The Rigged Grand Prix"
+**Type:** Main (Sage appearance 1, first Admin Undo battle)
+**Where:** Turbo Loop   **Trigger:** Enter the grandstand after RES-M03   **Needs:** `RES_M03`
+**Reward:** 1,000 coins, 2 Pixel Ink, 10 Gold Rings. Sets `RES_UNDO_1`, `RES_SAGE_1`.
+
+> *(Turbo Loop. A huge track with loops, boost pads and a grandstand. Engines go vroom in text.)*
+> *(VROOM. VROOOOM. A Rollpip rolls past at top speed and through a loop.)*
+> **ANNOUNCER VOX:** WELCOME TO THE TURBO LOOP GRAND PRIX! I'M VOX! I SAY EVERYTHING LIKE THIS!
+> **ANNOUNCER VOX:** TODAY'S RACERS RIDE THEIR ECHOES! FIRST ACROSS THE LINE WINS THE GOLDEN TIRE!
+> *(A familiar purple hoodie is stretching by the starting line.)*
+> **SAGE:** {PLAYER}! Plot twist! You're here too? Of course you're here.
+
+**If `INTERLUDE_1_DONE` is not set:**
+> **SAGE:** I'm racing! I caught a Dashadillo. Fastest thing on the track. Probably.
+> **SAGE:** You should enter. You'll come second. Second's great! For you.
+> **SAGE:** Lexa won this race when she was ten. I'm going to win it at... my age. Now.
+
+**If `INTERLUDE_1_DONE` and not `INTERLUDE_2_DONE`:**
+> **SAGE:** Hey. I'm... racing. Getting my confidence back. You know.
+> **SAGE:** {RIVAL_STARTER}'s all colored in again. Look! It can do loops now.
+> **SAGE:** Don't go easy on me. If you go easy on me, I'll know.
+
+**If `INTERLUDE_2_DONE`:**
+> **SAGE:** Partner! Okay, today we're rivals again, but nice rivals. Fun rivals.
+> **SAGE:** If Edmund's goons show up, we drop the race and team up. Deal?
+
+> **SAGE:** But first, a warm-up! Battle me. Loser buys the winner a rocket pop.
+> **BATTLE:** Rival Sage (Early: {RIVAL_STARTER} Lv 18, Dashadillo Lv 16, Quadlet Lv 14 / Mid: {RIVAL_STARTER} Lv 34, Spindash Lv 32, Stackit Lv 31 / Late: {RIVAL_STARTER} Lv 50, Spindash Lv 48, Lineclear Lv 47, Mazemaw Lv 47)
+> **SAGE (if you win):** Okay. Wow. Okay! That was a respectable loss. I'm respecting it right now.
+> **SAGE (if you lose):** Plot twist! I win! Don't worry, there's a Healing Inn. Probably.
+
+> **ANNOUNCER VOX:** RACERS! TO YOUR MARKS! ...WAIT. WHAT IS THAT?
+> *(A racer in a grey hoodie rolls onto the grid on a Dashadillo. His headset reads Ctrl+Z.)*
+> **ADMIN UNDO:** Name's Undo. I'll be winning today. Hope that's cool. Doesn't matter if it's not.
+> **ANNOUNCER VOX:** GO!
+> *(The race is a short minigame: hold forward, hit boost pads, jump the gap. The player rides {LEAD}.)*
+> *(Halfway through, Undo drives straight through a wall. The wall flickers. He comes out in first place.)*
+> **TIPS:** TIP: You cannot drive through walls. TIP: That's a glitch!
+> **ANNOUNCER VOX:** UNDO TAKES THE LEAD THROUGH... A WALL? IS THAT ALLOWED? I'M CHECKING!
+> *(Every time someone passes Undo, he taps his headset. The race rewinds three seconds. He's in front again.)*
+> **SAGE:** He's rewinding the race! That's not even a shortcut! That's just lying!
+> *(Undo crosses the line. The Golden Tire floats up. He grabs it and the scoreboard goes blank.)*
+> **ADMIN UNDO:** GG. Good game. For me. Not for you.
+
+> **{PLAYER} chooses:**
+> - "You cheated!" → **ADMIN UNDO:** "Cheating's just winning before the other guy does."
+> - "Give back the Golden Tire." → **ADMIN UNDO:** "Make me. No, really. Try. You'll lose."
+> **ADMIN UNDO:** Listen. Respawn Reach is too soft. Lose? Try again. Fall? Respawn.
+> **ADMIN UNDO:** You know what that means? It means the people who win are just the people who never stop.
+> **ADMIN UNDO:** I stopped. A lot. So I'm taking the Continue away. One life each. Fair.
+> **ADMIN UNDO:** And I'll be the only one with an Undo button.
+
+**If `EDMUND_KNOWN`:**
+> **ADMIN UNDO:** Mr. Blank says a story with no second tries is a "~~cruel~~ clean" story.
+> **ADMIN UNDO:** Whatever. I just like winning.
+
+**If not `EDMUND_KNOWN`:**
+> **ADMIN UNDO:** The Editor says a story with no second tries is a "~~cruel~~ clean" story.
+> **ADMIN UNDO:** Whatever. I just like winning.
+
+> **BATTLE:** Admin Undo (Early: Mazemaw Lv 19, Dashadillo Lv 20 / Mid: Mazemaw Lv 29, Spindash Lv 35, Stackit Lv 35 / Late: Pelletron Lv 49, Spindash Lv 50, Lineclear Lv 50)
+> *(Special rule: the first time Undo's lead Echo faints, he taps his headset. "UNDO!" It comes back at half HP. Once only.)*
+> **TIPS:** TIP: He un-did a faint. TIP: That is reportable. TIP: I'm reporting it.
+> *(A little "REPORTED" stamp hits the screen. Undo's headset sparks. He can't do it again this battle.)*
+> **ADMIN UNDO (if you win):** No. No no no. That's lag. That was LAG! My controller's broken!
+> **ADMIN UNDO (if you win):** I'm not playing anymore. I QUIT!
+> *(He throws the Golden Tire. It bounces off Sage's head. *BOINK*. He vanishes in a glitchy flicker.)*
+> **ADMIN UNDO (if you lose):** See? One life. You lose, you're done. Go home. ...Fine, the inn heals you. Ugh.
+
+> **SAGE:** Ow. My head. He rage-quit! Who rage-quits a whole villain plan?
+> **ANNOUNCER VOX:** THE GOLDEN TIRE GOES TO... WHOEVER IT BOUNCED OFF!
+> **SAGE:** That's me! I won! ...By getting hit with it. I'll take it. That counts.
+> **SAGE:** Actually... no. You beat the cheater. Here. It's half yours.
+> *(Sage rolls the Golden Tire over. It's very heavy. Vox gives the player the prize money instead.)*
+> **SAGE:** I'm heading to Coin-Op City. My sister's scores are all over that place.
+> **SAGE:** I'm gonna beat every one. Then she'll HAVE to notice. See ya!
+> **TIPS:** TIP: Sage seems nice. TIP: Sage seems sad. TIP: Those can both be true.
+> **SPEEDRUNNER ZIP:** *(zooming past)* Nice driving, newbie! Come find me at the pit garage!
+
+**Result:** gets 1,000 coins, 2 Pixel Ink and 10 Gold Rings (counts toward RES-E01). Sets `RES_UNDO_1`, `RES_SAGE_1`. Unlocks the Zip Chapter Master scene (RES-C1).
+
+---
+
+### RES-M05: "Insert Coin to Continue"
+**Type:** Main (Lexa cameo)
+**Where:** Coin-Op City   **Trigger:** Enter Coin-Op City after RES-M04   **Needs:** `RES_UNDO_1`
+**Reward:** 3 Continue Tokens (key item), 1 Gilded Ink. Sets `RES_M05`, `RES_LEXA`.
+
+> *(Coin-Op City. Neon signs flash. Arcade cabinets line every street. It's very loud.)*
+> **TIPS:** TIP: This is Coin-Op City. TIP: Every cabinet here is a little bit alive.
+> **GRANNY JOY:** Well, look at you! A new player! Come in, come in, mind the cables.
+> **GRANNY JOY:** I'm Granny Joy. I've run the Joystick Palace for sixty years.
+> **GRANNY JOY:** And today, for the first time in sixty years... nobody can Continue.
+> *(A whole row of cabinets reads: CONTINUE? 10... 9... 8... then goes blank.)*
+> **GRANNY JOY:** Someone stole the Continue Tokens out of my prize vault. All of them.
+> **GRANNY JOY:** Every game in the city uses them. Lose a life, drop a token, play on.
+> **GRANNY JOY:** Without them, one mistake and it's GAME OVER. Kids are crying. I'm crying. Look.
+> *(She is not crying. She's eating popcorn. But she looks sad about it.)*
+
+> *(A cabinet at the back plays a Stack Attack round on its own. The score is huge. The initials read LXA.)*
+> *(A young woman in a long coat stands in front of it. She doesn't look away from the screen.)*
+> **LEXA:** ...
+> **{PLAYER} chooses:**
+> - "Are you Lexa?" → **LEXA:** "You're in my light."
+> - "Have you seen a guy with a Ctrl+Z headset?" → **LEXA:** "He went north. Toward the broken part of the map."
+> **LEXA:** The tokens are in the Pellet Maze, under the city. He left them there on purpose.
+> **LEXA:** Bait. He wants someone to chase him into the Glitch Fields.
+> **LEXA:** Go if you want. I won't stop you.
+> *(She clears four lines at once. The cabinet plays a fanfare. She walks out without looking back.)*
+
+**If `RES_SAGE_1`:**
+> **LEXA:** *(at the door, not turning around)* Is Sage eating?
+> **{PLAYER} chooses:**
+> - "Yeah, they're fine." → **LEXA:** "Good." *(She leaves.)*
+> - "Why don't you ask them?" → **LEXA:** "...Good question." *(She leaves.)*
+
+> **GRANNY JOY:** That was Lexa. She holds every high score in my palace.
+> **GRANNY JOY:** Never smiles. Played here every day when she was little. Smiled all the time then.
+> **TIPS:** TIP: The Pellet Maze! TIP: There's a hatch behind the claw machines.
+
+> *(The Pellet Maze: a life-size maze of glowing dots under the city. Grunts patrol the corridors.)*
+> **TIPS:** TIP: Each grunt walks a fixed path. TIP: Sneak behind them, or battle them.
+> **GRUNT (MAZE A):** Waka waka waka... sorry, it's a habit down here.
+> **BATTLE:** Redactor Grunt (Chompip Early Lv 15 / Mid Lv 30 / Late Lv 45; Mazemaw Early Lv 16 / Mid Lv 29 / Late Lv 46)
+> **GRUNT (MAZE A) (if you win):** I ate too many pellets. I need a lie-down.
+> **GRUNT (MAZE B):** You can't get the tokens! They're behind a really hard puzzle!
+> **GRUNT (MAZE B):** Okay, it's a door. It's a regular door. Please don't open it.
+> **BATTLE:** Redactor Grunt (Quadlet Early Lv 14, Stackit Early Lv 16 / Mid: Stackit Lv 30, Blockbuddy Lv 30 / Late: Lineclear Lv 46, Blockbuddy Lv 45)
+> **GRUNT (MAZE B) (if you win):** I told you it was a regular door. Nobody listens to me.
+
+> *(Behind the door: a pile of gold Continue Tokens and a note in red pen.)*
+> **NOTE:** "Nice job, hero. Want the Taleshard? Come and get it. ~~Good luck~~ No luck. —U"
+> **NOTE:** "P.S. I'm in the Glitch Fields. Bring snacks. It's boring when nobody's losing."
+> **TIPS:** TIP: It's a trap. TIP: All traps are traps. TIP: We're still going, aren't we?
+> *(Back upstairs. Granny Joy pours the tokens into the vault. Every cabinet in the city lights up: CONTINUE? YES!)*
+> **GRANNY JOY:** Oh, listen to that! That's the sound of a second chance, dear.
+> **GRANNY JOY:** Keep three tokens. They'll open the gate to the Glitch Fields.
+> **GRANNY JOY:** And come back and see me. I've got old stories about that Spire.
+
+**Result:** gets 3 Continue Tokens (key item) and 1 Gilded Ink. Coin-Op City's games work again. Sets `RES_M05`, `RES_LEXA`. Granny Joy's Sovereign legend (RES-T1) becomes available after all 4 Seals.
+
+---
+
+### RES-M06: "Out of Bounds"
+**Type:** Main (Sage appearance 2, double battle)
+**Where:** The Glitch Fields   **Trigger:** Use the Continue Tokens on the gate north of Checkpoint Keep   **Needs:** `RES_M05` and `RES_SEAL_3`
+**Reward:** Debug Key (key item), 1 Gilded Ink. Sets `RES_SAGE_2`, `RES_M06`.
+
+> *(Three tokens drop into a slot in a stone gate. Clink. Clink. Clink. The gate flickers open.)*
+> *(Beyond it, the map tiles flicker. Trees are upside down. The sky is a grey checkerboard.)*
+> **TIPS:** TIP: Welcome to the Glitch Fields. TIP: You... shouldn't be here.
+> **TIPS:** TIP: Neither should I. My text is going wobbly. Is my text wobbly?
+> **TIPS:** T1P: Okay it's a little wobbly.
+> *(A purple hoodie is stuck halfway inside a tree. Only the legs are kicking.)*
+> **SAGE:** HELLO? Is someone there? I'm stuck in a tree! INSIDE a tree!
+> **SAGE:** I walked into it and it let me. Then it stopped letting me.
+> **{PLAYER} chooses:**
+> - Pull Sage out → *(POP! Sage flies out and lands on their face.)*
+> - "Plot twist?" → **SAGE:** "Do NOT use my line while I'm in a tree!" *(Then you pull them out. POP!)*
+
+> **SAGE:** Thanks. I followed Undo in here. Then the floor fell off the map. Then the tree.
+> **SAGE:** He's in a room called the Debug Room. Grunts at the door. Two of them.
+> **SAGE:** I could take them on my own. Totally. But...
+
+**If `INTERLUDE_2_DONE`:**
+> **SAGE:** We're a team now. Remember? Let's do the thing. The double battle thing.
+
+**If not `INTERLUDE_2_DONE`:**
+> **SAGE:** ...okay, I can't. Just this once. Team up? Don't make it weird.
+
+> *(Two grunts stand by a door made of floating green text. One holds a sign: "NO PLAYERS.")*
+> **GRUNT (ALPHA):** Halt! This area is out of bounds! Says so on our sign!
+> **GRUNT (BETA):** I made the sign. I'm proud of the sign.
+> **SAGE:** Nice sign. We're gonna battle you now.
+> **GRUNT (BETA):** Aw. I hoped the sign would work.
+> **BATTLE (double, with Sage):** Redactor Grunts (Early: Mazemaw Lv 24, Stackit Lv 24, Blockbuddy Lv 25, Dashadillo Lv 25 / Mid: Pelletron Lv 36, Stackit Lv 36, Cubolem Lv 37, Spindash Lv 37 / Late: Pelletron Lv 50, Lineclear Lv 50, Cubolem Lv 51, Spindash Lv 51). Sage uses {RIVAL_STARTER} and one other Echo.
+> **GRUNT (ALPHA) (if you win):** We've been... de-bugged.
+> **GRUNT (BETA) (if you win):** Can I keep the sign at least?
+> **SAGE (if you win):** That was AWESOME. We're like a combo move!
+
+> **GRUNT (ALPHA):** Here. The Debug Key. Boss made us hold it. We don't even like him.
+> **GRUNT (ALPHA):** He shouts at us when he loses. He loses a lot. He shouts a lot.
+> **GRUNT (BETA):** He used to be nice. Before he played the Lag Temple and couldn't finish it.
+> **GRUNT (BETA):** He tried it two hundred times. Then he said "games are unfair" and went weird.
+> *(They hand over the Debug Key and walk away holding their sign.)*
+
+> **SAGE:** Huh. He got stuck on a level. That's... kind of sad, actually.
+> **SAGE:** I get stuck all the time. On my sister. On being me. On trees.
+> **SAGE:** You go in. I'll guard the door so no more grunts sneak up.
+> **SAGE:** And {PLAYER}? Win. Don't make me come in and do it myself.
+> *(Sage stands in front of the door, arms crossed, very serious. Then waves. Then crosses arms again.)*
+
+**Result:** gets the Debug Key and 1 Gilded Ink. Sets `RES_SAGE_2`, `RES_M06`. Opens the Debug Room (RES-M07).
+
+---
+
+### RES-M07: "Continue?"
+**Type:** Main (final Admin battle, Taleshard recovery)
+**Where:** The Debug Room, then the top of Continue Spire   **Trigger:** Use the Debug Key   **Needs:** `RES_M06` and `RES_SEAL_4`
+**Reward:** the **Continue Taleshard**, 3,000 coins, Respawn Reach Rift point at Continue Spire. Sets `RES_SHARD`, `RES_UNDO_2`; `SHARDS` +1.
+
+> *(The Debug Room. A grey void with floating menus: "SPAWN ITEM," "NO CLIP," "GOD MODE: ON.")*
+> *(In the middle, Admin Undo sits on a floating chair. A green crystal hangs above him, blinking slowly.)*
+> *(Blink... blink...... blink. Each blink is slower than the last.)*
+> **ADMIN UNDO:** You again. You know you keep trying, right? That's the whole problem with you.
+> **ADMIN UNDO:** It's almost empty. Look. One more blink, maybe two.
+> **ADMIN UNDO:** Then nobody in Respawn Reach respawns. Lose once and you're a blank sketch.
+> **TIPS:** TIP: Why would you want that?! TIP: Seriously! I'm asking!
+> **ADMIN UNDO:** Because then it's FAIR. Everyone gets one try. Same as me.
+> **ADMIN UNDO:** I tried the Lag Temple two hundred times. Two hundred! I never beat it.
+> **ADMIN UNDO:** And every time I respawned, everyone watched me fail again.
+> **ADMIN UNDO:** With one life, you fail once and it's over. Nobody has to watch.
+
+> **{PLAYER} chooses:**
+> - "Failing isn't the end. That's the point of trying again." → **ADMIN UNDO:** "Easy to say when you're winning."
+> - "I'd watch. And I'd cheer." → **ADMIN UNDO:** "...Nobody cheers for the guy on try two hundred."
+> - "You're just a sore loser." → **ADMIN UNDO:** "YES. I KNOW. THANKS."
+> **ADMIN UNDO:** Whatever. I turned on God Mode. You can't beat God Mode.
+> **TIPS:** TIP: ...Actually, God Mode isn't allowed in Pathfinder battles.
+> **TIPS:** TIP: I am turning it off. TIP: *click*
+> *(The "GOD MODE: ON" menu flips to "OFF." Undo's jaw drops.)*
+> **ADMIN UNDO:** You can't do that! You're a tutorial!
+> **TIPS:** TIP: I'm a tutorial with ADMIN RIGHTS. Read the fine print.
+
+> **BATTLE:** Admin Undo (Early: Mazemaw Lv 28, Stackit Lv 28, Blockbuddy Lv 29, Pelletron Lv 30 / Mid: Pelletron Lv 42, Lineclear Lv 42, Cubolem Lv 43, Spindash Lv 43, Mazemaw Lv 42 / Late: Ghostgobbler Lv 55, Combotron Lv 55, Craftitan Lv 55, Boostgolin Lv 56, Pelletron Lv 55)
+> *(Special rule: every 4 turns, Undo hits "UNDO" and his last move is replayed. TIPS warns one turn before: "TIP: Rewind incoming!")*
+> **ADMIN UNDO (if you lose):** See? One try. That's how it fee... ugh, the inn's still working. Fine. Come back.
+> **ADMIN UNDO (if you win):** ...
+> **ADMIN UNDO (if you win):** I lost. Again. On the last level. Again.
+> **ADMIN UNDO (if you win):** I QUIT. I QUIT! I'M UNPLUGGING!
+> *(He grabs his headset cable and yanks it. Nothing happens. He's not plugged into anything.)*
+> **ADMIN UNDO:** ...It's wireless. I forgot it's wireless.
+
+> *(He slumps in the floating chair. The Taleshard blinks once, very faintly.)*
+> **{PLAYER} chooses:**
+> - "Want to try the Lag Temple together sometime?" → **ADMIN UNDO:** "...Co-op? Nobody's ever asked me to co-op."
+> - "Try two hundred and one. That's the one you win." → **ADMIN UNDO:** "...That's the dumbest thing I ever heard." *(He almost smiles.)*
+> **ADMIN UNDO:** Take the stupid crystal. It's yours. It was always gonna be yours.
+> **ADMIN UNDO:** The hero always wins in the end. That's just how the game's written.
+> **ADMIN UNDO:** *(quietly)* I wanted to be in the part where you win, just once.
+> *(He flickers out. A little text box hangs where he was: "PLAYER 2 HAS LEFT THE GAME.")*
+> *(Then, very small, another one: "PLAYER 2 MIGHT COME BACK.")*
+
+> *(The player takes the Continue Taleshard. The Debug Room shakes. The floor un-glitches, tile by tile.)*
+> *(A spiral of green light carries the player up through the ceiling to the top of Continue Spire.)*
+> *(The Taleshard slots into its pedestal. It blinks: blink, blink, blink! Steady and bright.)*
+> *(Across the whole map, every Save Crystal lights green at once. A chime: "PROGRESS SAVED.")*
+> **TIPS:** TIP: You did it! TIP: Everyone can respawn again! TIP: I'm crying! Pop-ups can cry!
+
+> *(Two shapes fill the sky above the Spire. A phoenix of green and gold pixels, trailing heart icons.)*
+> *(And a kraken made of checkerboard squares and broken code, its tentacles flickering.)*
+> **RESPAWNIX:** *(A bright chiptune trill. Little hearts fall like snow.)*
+> **NULLCRASH:** *(A crackle of static. The screen shakes for one frame.)*
+> **TIPS:** TIP: Those are the Sovereigns. Respawnix, the Extra Life. Nullcrash, the Fatal Error.
+> **TIPS:** TIP: One gives everything another try. The other makes trying matter.
+> **TIPS:** TIP: They don't fight anyone yet. They're watching you. That means you impressed them.
+> *(Respawnix drops a single glowing copy of the Taleshard into the Lorebook. Then both Sovereigns fade.)*
+> **TIPS:** TIP: That's a Taleshard Echo. A copy you can carry.
+> **TIPS:** TIP: Some Echoes can hold it. A gem-fisted fellow from Capeworth especially.
+
+**If `SHARDS` = 2, 4 or 6 after this:** the Pageturner rings. It's Grandpa Wren: "Sprout? Come home when you can." (Interlude trigger, see `01_PROLOGUE_HUB_AND_FINALE.md`.)
+
+**Result:** recovers the **Continue Taleshard**. Gets 3,000 coins and a Taleshard Echo (Continue). Sets `RES_SHARD`, `RES_UNDO_2`; `SHARDS` +1. Unlocks the Sovereign Trials (RES-T1, RES-T2) once the Crests are found. Admin Undo will appear again in The Cutting Room (Interlude III).
+
+---
+## Chapter Masters
+
+Each Seal raises the obey level cap one step and teaches a travel move. **If the player already learned that move in another Realm,** TIPS says: "TIP: You already know this one! Have 500 coins instead." and gives 500 coins (the Seal still counts).
+
+### RES-C1: "Any Percent" (Speedrunner Zip, Gale)
+**Type:** Chapter Master
+**Where:** Turbo Loop pit garage   **Trigger:** Talk to Zip after RES-M04   **Needs:** `RES_UNDO_1`
+**Reward:** **Split Seal** (travel move: Cut), TM-style move disc "Quick Lap," 1,500 coins. Sets `RES_SEAL_1`; `SEALS` +1.
+
+> *(The pit garage. A girl in goggles and a scarf is a blur. She's in four places at once.)*
+> **SPEEDRUNNER ZIP:** Hey-newbie-nice-race-I'm-Zip-wanna-battle-great-let's-go!
+> **TIPS:** TIP: She talks fast. TIP: I'll slow it down for you.
+> **SPEEDRUNNER ZIP:** I'm Zip. I've finished every course here in record time. Skipped every cutscene too.
+> **SPEEDRUNNER ZIP:** Cutscenes are slow. Talking is slow. This conversation is slow. No offense.
+> *(A small boy in a helmet waves from the stands. Zip doesn't see him.)*
+> **SPEEDRUNNER ZIP:** One problem. My Rollpip won't roll. It just sits there. Sulking.
+> **SPEEDRUNNER ZIP:** Can you figure out why? Fast? I'm timing you. Starting... now.
+
+> *(Talk to the boy in the stands: TEDDY, Zip's little brother.)*
+> **TEDDY:** I made a cheer for Zip. With a sign. It has glitter.
+> **TEDDY:** But every time I try to show her, she's already gone. Zoom.
+> **TEDDY:** Rollpip likes my cheers. It used to roll extra fast when I cheered.
+> *(Bring Teddy to the garage. Zip starts to zoom away.)*
+> **{PLAYER} chooses:**
+> - "Zip, wait. Watch this." → *(Zip skids to a stop.)*
+> - Stand in her way → *(Zip bonks into {PLAYER}. BONK. She stops.)*
+> **TEDDY:** GO ZIP GO! FASTEST SISTER IN THE WHOLE REACH! WOOOO!
+> *(His sign says "ZIP IS #1" with a lot of glitter. Rollpip uncurls, squeaks and starts rolling in happy circles.)*
+> **SPEEDRUNNER ZIP:** ...Oh. It wasn't tired. It missed the cheering.
+> **SPEEDRUNNER ZIP:** I skipped the best part. I skip the best part a lot, huh?
+> **SPEEDRUNNER ZIP:** Okay. New rule. Some cutscenes are worth watching. That one was.
+> **SPEEDRUNNER ZIP:** Now! Battle! Fast! Teddy, you're doing the cheering!
+
+> **BATTLE:** Speedrunner Zip (Early: Rollpip Lv 12, Spinnip Lv 13, Dashadillo Lv 14 / Mid: Dashadillo Lv 29, Twisterdevil Lv 30, Spindash Lv 32 / Late: Whirlspin Lv 46, Spindash Lv 47, Boostgolin Lv 48)
+> **SPEEDRUNNER ZIP (if you win):** New personal worst! Ha! I mean it as a compliment.
+> **SPEEDRUNNER ZIP (if you lose):** Too slow! Heal up and run it back. Runners always run it back.
+> **SPEEDRUNNER ZIP:** Take the Split Seal. You can Cut through bushes now. Shortcuts!
+> **SPEEDRUNNER ZIP:** And this disc: Quick Lap. Your Echo moves first. Like me.
+> **SPEEDRUNNER ZIP:** Tip from a pro: win fast. If your Dashadillo's a Spindash now, it LOVES fast wins.
+> **SPEEDRUNNER ZIP:** Ten wins in three turns or less, and it'll level up into something special.
+> **TEDDY:** Bye! Can I put you on my sign next? You'll need glitter.
+
+**Result:** gets the **Split Seal** (Cut), the Quick Lap disc and 1,500 coins. Sets `RES_SEAL_1`; `SEALS` +1. Zip becomes a Pageturner contact.
+
+---
+
+### RES-C2: "One Block at a Time" (Builder Bex, Stone)
+**Type:** Chapter Master
+**Where:** Blockton build site   **Trigger:** Enter Blockton   **Needs:** `RES_SEAL_1`
+**Reward:** **Block Seal** (travel move: Climb), 1,500 coins, 8 Ore Blocks. Sets `RES_SEAL_2`; `SEALS` +1.
+
+> *(Blockton. Everything is cubes. In the town square stands a giant castle... half of it is a white sketch.)*
+> **BUILDER BEX:** Don't touch the sketchy half. It's fragile. Like my feelings right now.
+> **BUILDER BEX:** I'm Bex. I built that castle. Ten thousand blocks. Took me a year.
+> **BUILDER BEX:** Then some grey hoodies came with an Eraser and went "squeak squeak" on it.
+> **BUILDER BEX:** I could rebuild it. I just... don't want to start over. Starting over is the worst.
+> **TIPS:** TIP: That's like Undo. TIP: Everyone here hates starting over today.
+> **BUILDER BEX:** Who's Undo? Never mind. Can you bring me 8 Ore Blocks from the Deep Mine?
+> **BUILDER BEX:** Not to rebuild. Just... to see if I feel like it.
+
+> *(The player goes into the Deep Mine's first floor. Shiny ore blocks glow in the walls. Press A to mine.)*
+> *(After 8 Ore Blocks, return to Bex. The player places one block in the sketch. It fills with color.)*
+> **BUILDER BEX:** Huh. It's not starting over. It's just... putting the next block down.
+> **BUILDER BEX:** Then the next one. That's all building ever was.
+> **BUILDER BEX:** Okay! I'm in. But first: you're going to fight me. Builders test their foundations.
+
+> **BATTLE:** Builder Bex (Early: Pixcube Lv 14, Pebblox Lv 17, Blockbuddy Lv 19 / Mid: Blockbuddy Lv 34, Gemfist Lv 35, Cubolem Lv 36 / Late: Titanox Lv 49, Cubolem Lv 50, Craftitan Lv 51)
+> **BUILDER BEX (if you win):** Solid. Like bedrock. You've got good foundations, kid.
+> **BUILDER BEX (if you lose):** Cracked! Rebuild your team and come back. Block by block.
+> **BUILDER BEX:** The Block Seal. Climb block walls and ladders now. Go up!
+> **BUILDER BEX:** Keep those Ore Blocks. Got a Cubolem? Get it a full stack of 64.
+> **BUILDER BEX:** And level a Blockbuddy deep in the mine. It'll know what to do. Trust it.
+
+**Result:** gets the **Block Seal** (Climb), 1,500 coins and keeps the 8 Ore Blocks (counts toward RES-E04). Sets `RES_SEAL_2`; `SEALS` +1. Bex's castle is rebuilt a little more each time the player gets a Seal anywhere.
+
+---
+
+### RES-C3: "The King of Coin-Op" (Arcade King Pix, Pixel)
+**Type:** Chapter Master
+**Where:** Joystick Palace, top floor, Coin-Op City   **Trigger:** Climb to the top floor   **Needs:** `RES_SEAL_2` and `RES_M05`
+**Reward:** **Token Seal** (travel move: Glide), 2,000 coins, 3 Pixel Ink. Sets `RES_SEAL_3`; `SEALS` +1.
+
+> *(A throne built from old cabinets. A teen in a paper crown and sunglasses. He doesn't look up.)*
+> **ARCADE KING PIX:** Halt. The King is busy. The King is... not playing anything.
+> **ARCADE KING PIX:** I am the Arcade King. Was. Am. Kinda.
+> **ARCADE KING PIX:** Every top score in this palace used to say PIX. Now they say LXA.
+> **ARCADE KING PIX:** Some lady came in, beat them all in one afternoon, and left. Didn't even say hi.
+> **ARCADE KING PIX:** So I stopped playing. Can't lose your crown if you never play. Big brain.
+> **TIPS:** TIP: That's not big brain. TIP: That's small brain in a crown.
+> **ARCADE KING PIX:** Who said that? Was that the pop-up? Rude. Accurate. But rude.
+
+> **{PLAYER} chooses:**
+> - "Play one game with me. Just for fun." → **ARCADE KING PIX:** "...For fun? Nobody's said that to me in years."
+> - "Lexa beats everyone. You're in good company." → **ARCADE KING PIX:** "...Huh. I never thought of it like that."
+> *(Pix and the player play one round of Stack Attack side by side. The player's score doesn't matter.)*
+> *(Pix laughs halfway through. He drops a block in the wrong spot and laughs louder.)*
+> **ARCADE KING PIX:** I forgot! I forgot it's FUN even when you mess up! Oh man.
+> **ARCADE KING PIX:** The crown was never the score. It was the playing.
+> **ARCADE KING PIX:** Okay. Okay okay okay. Now let's battle. For real. With crowns on.
+> *(He hands {PLAYER} a paper crown. It says "PLAYER 2.")*
+
+> **BATTLE:** Arcade King Pix (Early: Chompip Lv 21, Stackit Lv 22, Jumpcap Lv 24 / Mid: Stackit Lv 38, Pelletron Lv 39, Jumpcap Lv 40 / Late: Lineclear Lv 52, Ghostgobbler Lv 51, Flarecap Lv 53, Combotron Lv 54)
+> **ARCADE KING PIX (if you win):** GG! GG for real! Put your initials on my heart. Figuratively.
+> **ARCADE KING PIX (if you lose):** Victory for the King! Wanna go again? Again? AGAIN?
+> **ARCADE KING PIX:** The Token Seal! Jump pads launch you into a Glide now. Wheee!
+> **ARCADE KING PIX:** Stack Attack is downstairs. Score 10,000 and Stackits go nuts for it.
+> **ARCADE KING PIX:** I'm going to go lose at everything. On purpose. For fun. Bye!
+
+**Result:** gets the **Token Seal** (Glide), 2,000 coins and 3 Pixel Ink. Sets `RES_SEAL_3`; `SEALS` +1. Pix's Stack Attack high score board now shows PIX again, under LXA.
+
+---
+
+### RES-C4: "Fair Play" (Dungeon Master Lyle, Metal)
+**Type:** Chapter Master
+**Where:** The Dungeon Master's Den, Checkpoint Keep   **Trigger:** Enter the Den   **Needs:** `RES_SEAL_3`
+**Reward:** **Boss Key Seal** (travel move: Light), 2,500 coins, Boss Key (opens the Lag Temple's lowest floor). Sets `RES_SEAL_4`; `SEALS` +1.
+
+> *(A stone hall. Spike traps, swinging axes made of foam, a sign: "ABANDON ALL HOPE (AND SNACKS).")*
+> **DUNGEON MASTER LYLE:** Welcome, adventurer, to the HARDEST DUNGEON IN THE REALM!
+> **DUNGEON MASTER LYLE:** I'm Lyle. I build dungeons. Nobody has ever finished mine.
+> **DUNGEON MASTER LYLE:** Not one. Ever. I'm so proud. And... a little lonely, actually.
+> **TIPS:** TIP: There's a door with no handle. TIP: And a floor that's entirely traps.
+> **TIPS:** TIP: And the key is inside a locked box. Inside the room the key opens.
+> **DUNGEON MASTER LYLE:** Clever, right?!
+> **TIPS:** TIP: No.
+
+> **DUNGEON MASTER LYLE:** People come in, try once, and leave. They say "unfair." Ha! Weaklings.
+> **DUNGEON MASTER LYLE:** ...They don't come back, though. Nobody comes back.
+> **{PLAYER} chooses:**
+> - "A good dungeon is hard but fair." → **DUNGEON MASTER LYLE:** "Fair? Fair is... a thing I could try."
+> - "Undo got stuck in the Lag Temple and gave up on everything." → **DUNGEON MASTER LYLE:** "...Oh no. I did that to people too, didn't I?"
+> **DUNGEON MASTER LYLE:** Help me fix it. Tell me what's unfair. I'll take notes.
+> *(A short walk through the dungeon. At each trap, the player picks "Fair" or "Unfair." Lyle fixes the unfair ones.)*
+> *(The key-in-a-box gets a little hint sign. The no-handle door gets a handle. Lyle beams.)*
+> **DUNGEON MASTER LYLE:** A hint sign! People can still lose, but now they can learn!
+> **DUNGEON MASTER LYLE:** Now. Every dungeon ends with a boss. I'm the boss. EN GARDE!
+
+> **BATTLE:** Dungeon Master Lyle (Early: Rivetle Lv 26, Pilodyne Lv 27, Wanderko Lv 28 / Mid: Rivetle Lv 42, Wanderko Lv 42, Frameheart Lv 43, Bladesong Lv 44 / Late: Armorantle Lv 55, Bladesong Lv 55, Craftitan Lv 56, Keeperko Lv 57)
+> **DUNGEON MASTER LYLE (if you win):** The first person to finish my dungeon! I'm going to cry into my helmet!
+> **DUNGEON MASTER LYLE (if you lose):** The boss wins! But look, there's a checkpoint right outside. Fair!
+> **DUNGEON MASTER LYLE:** The Boss Key Seal. Light up dark places now.
+> **DUNGEON MASTER LYLE:** And the Boss Key. It opens the bottom of the Lag Temple. Ancient place. Not mine.
+> **DUNGEON MASTER LYLE:** Whoever built it was MEAN. Even meaner than me. Before today.
+> **DUNGEON MASTER LYLE:** Clear it and bring a Bladesong. The temple remembers swords.
+
+**Result:** gets the **Boss Key Seal** (Light), 2,500 coins and the Boss Key. Sets `RES_SEAL_4`; `SEALS` +1. Opens the Lag Temple's lowest floor (RES-E03) and the Debug Room (RES-M07). With all 4 Seals, the Sovereign Crest quests open.
+
+---
+
+## Sovereign lore and Trials
+
+### The legend (Granny Joy, Joystick Palace, any time after `RES_M05`)
+> **GRANNY JOY:** Sit down, dear. Popcorn? This is the story of the first game ever played here.
+> **GRANNY JOY:** In the beginning, the Reach had one rule: one life. Fall once and you were done.
+> **GRANNY JOY:** Folks got scared. Nobody jumped, nobody explored. The world stood still.
+> **GRANNY JOY:** So a bird made of green light flew down. Respawnix, the Extra Life.
+> **GRANNY JOY:** Wherever it dropped a heart, people could try again. And they got brave.
+> **GRANNY JOY:** But then nothing mattered. Fall? Who cares. Lose? Who cares. People got bored.
+> **GRANNY JOY:** So up from the broken places came Nullcrash, the Fatal Error.
+> **GRANNY JOY:** Wherever it touched, a mistake cost something. And winning felt good again.
+> **GRANNY JOY:** They fought for ages. Then they made a deal and put it in a crystal.
+> **GRANNY JOY:** The Continue Taleshard. "Try again, but try for real." That's our heart, dear.
+> **GRANNY JOY:** If you want to meet them properly, you'll need their Crests.
+> **GRANNY JOY:** The Extra Life Crest is made of three hidden 1-Up Hearts. The Error Crest... is in the broken part.
+
+### RES-T1: "Three Lives" (Respawnix, the Extra Life)
+**Type:** Sovereign
+**Where:** Continue Spire summit   **Trigger:** Bring the Extra Life Crest to the pedestal   **Needs:** `RES_SEAL_1` to `RES_SEAL_4`, `RES_SHARD`, `RES_CREST_R`
+**Reward:** Pact with Respawnix (joins at Lv 60). Sets `RES_PACT_R`, `PACTS` +1.
+
+**Finding the Extra Life Crest:** three 1-Up Hearts hide in the Realm. Each sits on top of something you can only reach with a travel move:
+1. On top of the tallest mushroom in Sporewood (Climb).
+2. At the end of a Glide off the Turbo Loop ramp (Glide).
+3. In a dark side-room of the Deep Mine (Light).
+
+> *(When the third heart is collected, the three hearts spin together and become a green medallion.)*
+> **TIPS:** TIP: The Extra Life Crest! TIP: It's warm. TIP: Like a fresh save.
+
+> *(Continue Spire. The player places the Crest. The pixel phoenix bursts out of the Taleshard light.)*
+> **RESPAWNIX:** *(chiptune trill; three hearts float above it: ♥ ♥ ♥)*
+> **TIPS:** TIP: It has three lives. TIP: It wants you to take all three. In a row.
+> **TIPS:** TIP: If you heal or switch out between rounds, it gets a heart back. No breaks!
+> **BATTLE (Trial):** Respawnix (Lv 60), three rounds. Each time it faints, it respawns at full HP and loses one heart. The player's team does NOT heal between rounds.
+> *(Round 2: Respawnix's feathers turn gold. Round 3: it trails rainbow sparks and moves first.)*
+> **TIPS (if you win):** TIP: All three lives! TIP: It's bowing! Phoenixes can bow!
+> *(Respawnix lands. One heart floats to the Lorebook and becomes a page.)*
+> **TIPS (if you lose):** TIP: It's okay. TIP: That's literally its whole thing. Try again.
+
+**Result:** Pact with **Respawnix** (Blaze/Pixel, Lv 60). Sets `RES_PACT_R`. Its New Game+ Form appears in battle when Nullcrash is also in the party.
+
+### RES-T2: "Fatal Error" (Nullcrash, the Fatal Error)
+**Type:** Sovereign
+**Where:** The Debug Room (after RES-M07, it's quiet and glitchy)   **Trigger:** Bring the Error Crest to the center of the room   **Needs:** `RES_SEAL_1` to `RES_SEAL_4`, `RES_SHARD`, `RES_CREST_N`
+**Reward:** Pact with Nullcrash (joins at Lv 60). Sets `RES_PACT_N`, `PACTS` +1.
+
+**Finding the Error Crest:** in the Glitch Fields, a sign reads "DO NOT DO THE GLITCH." The player does the glitch: walk up 3, left 1, and talk to the sign while facing away from it.
+> *(The screen tears. The player falls through the floor into a checkerboard space. A cracked medallion sits there.)*
+> **TIPS:** TIP: You did the glitch. TIP: The sign said not to. TIP: I'm so proud of you.
+> **TIPS:** TIP: The Error Crest. It's... buzzing. Don't lick it.
+
+> *(The Debug Room. The player places the Error Crest. The floor turns blue. The checkerboard kraken rises.)*
+> **NULLCRASH:** *(static; floating text appears: "AN ERROR HAS OCCURRED. PLAY ANYWAY? Y/N")*
+> **{PLAYER} chooses:**
+> - Y → *(The battle starts.)*
+> - N → **TIPS:** "TIP: It heard 'Y.' TIP: Errors don't listen." *(The battle starts.)*
+> **TIPS:** TIP: The screen will glitch. Your menu will shuffle. Read every button before you press it!
+> **BATTLE (Trial):** Nullcrash (Lv 60). Every turn, the battle menu buttons swap places and move names scramble for one turn. The screen tears and flickers. Win before 20 turns.
+> **TIPS (during battle):** TIP: "Fight" is where "Bag" was! TIP: Deep breaths!
+> **TIPS (if you win):** TIP: You beat the error! TIP: The error is... smiling? Errors can smile?
+> *(Nullcrash's tentacles stop flickering. One squiggle of code writes itself into the Lorebook.)*
+> **TIPS (if you lose):** TIP: Error 404: win not found. TIP: Try again. It's fair. It's FAIR this time.
+
+**Result:** Pact with **Nullcrash** (Pixel/Shadow, Lv 60). Sets `RES_PACT_N`. Its Blue Screen Form appears in battle when Respawnix is also in the party.
+
+---
+## Paragon Egg quest
+
+### RES-P: "The Unfinished Boss"
+**Type:** Paragon
+**Where:** Checkpoint Keep (Retro Rhoda's workshop), Deep Mine, Joystick Palace, Turbo Loop   **Trigger:** Talk to Retro Rhoda   **Needs:** `RES_SEAL_2`
+**Reward:** **Bitling Paragon Egg** (hatches after 5,000 steps). Later: **Render Core**. Sets `RES_EGG`.
+
+> *(A cluttered workshop of old cartridges and graph-paper drawings of dragons.)*
+> **RETRO RHODA:** Oh! A visitor! Mind the floppy disks, they bite. Not really. Maybe.
+> **RETRO RHODA:** I'm Rhoda. Forty years ago, I designed a game. Great hero, great levels.
+> **RETRO RHODA:** But I never finished the final boss. A dragon. I couldn't make it good enough.
+> **RETRO RHODA:** So I hid its three pieces around the Reach, and I quit. Always regretted it.
+> **RETRO RHODA:** Find them for me? The Sprite Chip, the Sound Chip and the Heart Chip.
+> **TIPS:** TIP: A collect-three-things quest! TIP: My favorite genre!
+
+> *(Sprite Chip: Deep Mine, bottom floor, inside a block only a pickaxe can break. Needs Climb.)*
+> *(Sound Chip: Joystick Palace. Beat the dusty old cabinet in the corner, a Rhythm round, at any score.)*
+> **DUSTY CABINET:** INSERT COIN. ...WOW. NOBODY HAS PLAYED ME IN TWENTY YEARS. THANK YOU.
+> *(Heart Chip: Turbo Loop. Take the hidden shortcut behind the third loop, using Cut, then Glide.)*
+> **SPEEDRUNNER ZIP:** *(if Zip sees you)* You found my secret shortcut! I only show that to friends! So... hi, friend.
+
+> *(Back at the workshop. Rhoda slots the three chips into a cartridge. It glows. It hums. It cracks open.)*
+> *(Inside is an egg covered in big, chunky pixels. Only four colors.)*
+> **RETRO RHODA:** Oh my. It's not a cartridge anymore. It's an egg.
+> **RETRO RHODA:** I think the boss didn't want to be finished by me. It wanted to grow.
+> **RETRO RHODA:** Every great boss gets better graphics in the sequel. Take it. Raise it.
+> **RETRO RHODA:** And come back if it ever turns into triangles. I'll have something for it.
+> **TIPS:** TIP: A Paragon Egg! TIP: Only one per save file! TIP: Do NOT drop it!
+
+**Part 2 (with a Polydrake in the party):**
+> **RETRO RHODA:** TRIANGLES! Look at those facets! You're doing so well, little boss.
+> **RETRO RHODA:** Here. The Render Core. I built it the year I quit. Never had anyone to give it to.
+> **RETRO RHODA:** Use it, and it'll shine like real light. Then keep leveling. It'll finish itself.
+> **RETRO RHODA:** Thank you. You finished my game. Well. You're finishing it. Same thing.
+
+**Result:** gets the **Bitling Paragon Egg** (5,000 steps to hatch). Sets `RES_EGG`. Part 2 gives the **Render Core** (Polydrake → Raytrake).
+
+---
+
+## Side quests
+
+### RES-S01: "Grow Up!" (Grow Shroom)
+**Type:** Side (power-up 1 of 4)
+**Where:** Sporewood   **Trigger:** Talk to Capper Lou by the big ? block   **Needs:** `RES_TWIST`
+**Reward:** **Grow Shroom**, 300 coins.
+
+> **CAPPER LOU:** See that ? block? Something's in it. I can't reach it. I'm short.
+> **CAPPER LOU:** I've been short my whole life. Shroomies are supposed to grow. I didn't.
+> **CAPPER LOU:** You gotta hit it from below. Jump! Do you jump? Pathfinders jump, right?
+> *(A small puzzle: push three bounce caps into a line under the block, then hop up and hit it. BONK!)*
+> *(A red-and-white mushroom pops out and slides along the ground. The player chases it down.)*
+> **CAPPER LOU:** A Grow Shroom! Ha! Keep it. I'm happy being short. Short people see the bugs.
+> **CAPPER LOU:** Give it to a Shroomy that's Lv 15 or up. It'll shoot right up. Doot doot doot!
+> **CAPPER LOU:** There are three more power-ups out there. A hot one, a shiny one and a leafy one.
+
+**Result:** gets a **Grow Shroom** (Shroomy → Jumpcap, Lv 15+) and 300 coins. Sporewood's ? block refills every Monday with a spare.
+
+### RES-S02: "Hot Stuff" (Flame Bloom)
+**Type:** Side (power-up 2 of 4)
+**Where:** Sporewood's Ember Castle (a tiny castle with spinning fire bars)   **Trigger:** Talk to Chef Sizzle in Sporeburg   **Needs:** `RES_SEAL_1`
+**Reward:** **Flame Bloom**, 1 Fine Ink.
+
+> **CHEF SIZZLE:** My oven's gone cold. Cold oven, cold soup, sad Sporeburg.
+> **CHEF SIZZLE:** Only a Flame Bloom can light it. It grows in Ember Castle. Past the fire bars.
+> **CHEF SIZZLE:** The bars spin. Time your steps. Don't touch 'em. They tickle. A LOT.
+> *(Dodge three rings of spinning fire bars. If touched, the player goes back to the last flag. No damage, just giggles.)*
+> *(At the end, on a little pedestal: a flower with a smiling flame on top.)*
+> **CHEF SIZZLE:** You got it! Let me just... *(he waves it at the oven. FWOOMP.)* Perfect!
+> **CHEF SIZZLE:** It only needed a spark. Keep the flower. A Jumpcap at Lv 30 will love it.
+> **CHEF SIZZLE:** Soup's on! Free soup forever. Okay, once a day. But forever.
+
+**Result:** gets a **Flame Bloom** (Jumpcap → Flarecap, Lv 30+) and 1 Fine Ink. Chef Sizzle's soup heals the party once a day.
+
+### RES-S03: "Starstruck" (Invinci-Star)
+**Type:** Side (power-up 3 of 4)
+**Where:** Level 1-1 Plains, then all over the Realm   **Trigger:** At night, a star bounces past Spawn Point   **Needs:** `RES_SEAL_2`
+**Reward:** **Invinci-Star**, 1,000 coins.
+
+> *(A star with eyes bounces across the plains, leaving a rainbow trail. Music plays: a fast, happy tune.)*
+> **TIPS:** TIP: An Invinci-Star! TIP: It never stops bouncing. TIP: Chase it!
+> *(The star bounces to four places, one at a time: the Turbo Loop finish line, the top of Bex's castle, a Coin-Op City rooftop, Checkpoint Keep's flagpole.)*
+> *(At each one, a local yells a hint.)*
+> **ANNOUNCER VOX:** IT WENT TOWARD BLOCKTON! AT SPEED! I RESPECT IT!
+> **BUILDER BEX:** It bounced off my castle! Rude! It's heading for the neon!
+> **ARCADE KING PIX:** It's on my roof! It's... dancing? Go get it, it's going to the Keep!
+> **DUNGEON MASTER LYLE:** Stop it! It's touching the flagpole! It's getting free checkpoints!
+> *(At the flagpole, it finally stops, tired, and floats into the player's hands.)*
+> **TIPS:** TIP: Got it! TIP: Its music is stuck in my head forever now. Thanks.
+
+**Result:** gets an **Invinci-Star** (Flarecap → Starcap, Lv 42+) and 1,000 coins. If lost, a new star bounces past Spawn Point every full moon.
+
+### RES-S04: "Leaf It to Me" (Hero Leaf)
+**Type:** Side (power-up 4 of 4)
+**Where:** Cloud Level, above Checkpoint Keep (reached with Glide)   **Trigger:** Talk to Old Tanuki-Tail Tam at the Keep's tallest tower   **Needs:** `RES_SEAL_3`
+**Reward:** **Hero Leaf**, 1 Gilded Ink.
+
+> **TAM:** I used to fly up there. With a leaf! Tail spinning! Whee!
+> **TAM:** I'm too old now. My knees go "creak" and my tail goes "nope."
+> **TAM:** There's one leaf left on the Cloud Tree. Bring it down. Let an old flier see it once more.
+> *(Glide from the tower to a row of fluffy clouds that are also platforms. Some clouds have faces. They giggle when stepped on.)*
+> *(Avoid three grumpy storm clouds. They don't hurt; they just say "Hmph!" and push you back.)*
+> *(At the top: a small tree with one golden leaf.)*
+> **TAM:** There it is. Oh, look at it. That leaf made me a hero once.
+> **TAM:** You keep it. You've got a Starcap someday, I bet. Lv 55, give it this.
+> **TAM:** It'll grow a tail and a cape and a crown. Best day of its life.
+
+**Result:** gets a **Hero Leaf** (Starcap → Legendcap, Lv 55+) and 1 Gilded Ink.
+
+### RES-S05: "Fetch Quest Fred"
+**Type:** Side
+**Where:** Spawn Point   **Trigger:** Talk to Fred by the well   **Needs:** none
+**Reward:** 15 Gold Rings, 1 Pixel Ink, the title "Errand Hero."
+
+> **FRED:** I need five Blinky Bolts. I need five Blinky Bolts. I need five Blinky Bolts.
+> **TIPS:** TIP: He'll say that until you bring them. TIP: That's the law here.
+> *(Blinky Bolts drop from wild Rollpip and Quadlet on Level 1-1 Plains, about 1 in 3 battles.)*
+> **FRED (with 1 to 4 bolts):** I need five Blinky Bolts. You have some. Still need five. Five's the number.
+> **FRED (with 5 bolts):** I need five Bl... OH! You brought them! I can say a new line!
+> **FRED:** Thank you! I've been saying that line for eleven years.
+> **FRED:** What do I need them for? ...I don't remember. It's been eleven years.
+> **FRED:** Here, have some rings. I'm going to go stand by a different well. A new well! Freedom!
+> *(Later, at the other well:)*
+> **FRED:** Hello! I don't need anything! Isn't that WONDERFUL?
+
+**Result:** gets 15 Gold Rings (counts toward RES-E01), 1 Pixel Ink and the trainer card title "Errand Hero."
+
+### RES-S06: "The Escort Mission"
+**Type:** Side
+**Where:** Turbo Loop to Blockton   **Trigger:** Talk to Grandpa Pokey at Turbo Loop's gate   **Needs:** `RES_SEAL_1`
+**Reward:** 1 treasure chest (counts toward RES-E02) with 2 Pixel Ink and 500 coins inside.
+
+> **GRANDPA POKEY:** Young one! Walk me to Blockton? My granddaughter's there. I walk... slowly.
+> **TIPS:** TIP: Oh no. TIP: It's an escort mission. TIP: Brace yourself.
+> **GRANDPA POKEY:** I'll follow right behind you. Don't go too fast. Don't go too slow.
+> *(Grandpa Pokey walks at half speed. If the player gets too far ahead, he sits down.)*
+> **GRANDPA POKEY:** I'll just rest here. Hm. Nice bench. Is this a bench? It's a rock. Nice rock.
+> *(Wild Echoes appear and battle the player, never Pokey.)*
+> **GRANDPA POKEY:** Ooh, a battle! Go get 'em! I'll cheer. Hip hip... I'm tired. Hooray.
+> *(At the bridge, Pokey stops.)*
+> **GRANDPA POKEY:** I don't like bridges. Can you hold my hand? There. Better.
+> *(Arriving in Blockton. Bex runs out.)*
+> **BUILDER BEX:** GRANDPA! You walked all the way?!
+> **GRANDPA POKEY:** This kind Pathfinder walked me. Very patiently. Mostly.
+> **GRANDPA POKEY:** Here. My old adventuring chest. I don't need what's in it. I need my granddaughter.
+> **TIPS:** TIP: Okay, that was a nice one. TIP: I take back the "brace yourself."
+
+**Result:** opens a treasure chest (counts toward RES-E02) with 2 Pixel Ink and 500 coins. (If done before RES-C2, Bex says, "You're the one who brought Grandpa! You get a discount on losing to me.")
+
+### RES-S07: "No Clip Nell"
+**Type:** Side
+**Where:** Coin-Op City alley   **Trigger:** Find a girl stuck halfway inside a wall   **Needs:** `RES_M05`
+**Reward:** 1 Gilded Ink, 10 Gold Rings, Stuck Chest Key (opens the "stuck chest" in the same alley).
+
+> **NO CLIP NELL:** Hi! Don't mind me! I'm in a wall!
+> **NO CLIP NELL:** I walked into the corner at a weird angle and... schwoop. Wall.
+> **NO CLIP NELL:** Ever since the Redactors came, the walls have been soft. Glitchy.
+> **TIPS:** TIP: Classic clipping. TIP: We need to un-clip her. Gently.
+> *(Puzzle: push a cabinet so it bumps the wall at the "same weird angle." The wall glitches. Nell pops out.)*
+> **NO CLIP NELL:** FREE! Oh, it's so roomy out here! Everything's so un-wall!
+> **NO CLIP NELL:** While I was in there, I saw stuff. Rings. And a key. Inside the wall. Here.
+> **NO CLIP NELL:** If you need anything un-clipped, call me. I'm a wall expert now.
+
+**Result:** gets 1 Gilded Ink, 10 Gold Rings (counts toward RES-E01) and a key that opens the stuck chest in the alley (counts toward RES-E02; holds a Fine Ink).
+
+### RES-S08: "Achievement Unlocked"
+**Type:** Side
+**Where:** Spawn Point, Achievement Hall   **Trigger:** Talk to Trophy Tess   **Needs:** none
+**Reward:** a new Pixel Ink every 3 achievements; at 12, the **Gold Controller** (decoration) and 3,000 coins.
+
+> **TROPHY TESS:** DING! Achievement unlocked: "Talked to Tess." Ha! You've got one!
+> **TROPHY TESS:** I give out achievements. For everything. Big things. Tiny things. Silly things.
+> **TROPHY TESS:** Come back when you've done more stuff. I'll know. I always know.
+> *(Achievements list, checked each visit:)*
+> *"Talked to Tess" · "Saved at 5 different crystals" · "Caught a Pixel Echo in High Score" · "Lost a race to a wall-cheater" · "Ate Chef Sizzle's soup" · "Freed Fred" · "Walked Grandpa Pokey" · "Un-clipped Nell" · "Beat a Chapter Master" · "Did the forbidden glitch" · "Said 'potato' to Moss" · "Recovered the Continue Taleshard"*
+> **TROPHY TESS (at 12):** DING DING DING! Achievement: "Got All The Achievements"! That's the best one!
+> **TROPHY TESS:** Here's the Gold Controller. Put it in your room. It doesn't do anything. That's the point.
+
+**Result:** Pixel Ink every 3 achievements. At all 12: the Gold Controller and 3,000 coins.
+
+---
+## Evolution quests
+
+### RES-E01: "Ring Counter" (50 Gold Rings, for Boostgolin)
+**Type:** Evolution
+**Where:** Spawn Point (Ring Counter Rory's stand), rings all over the Realm   **Trigger:** Pick up any Gold Ring   **Needs:** none
+**Reward:** **Ring Pouch** (holds Gold Rings so an Echo can carry them). At 50: 1,000 coins. At 100: a Rollpip-shaped trophy.
+
+> **RING COUNTER RORY:** Rings! You've got rings! I can HEAR them. Ching ching!
+> **RING COUNTER RORY:** I count rings. It's my whole thing. You have {RES_RINGS}. Lovely number.
+> **RING COUNTER RORY:** Take this Ring Pouch. Let an Echo hold your rings. Speedy ones love 'em.
+> **RING COUNTER RORY:** A Boostgolin holding fifty? It turns GOLD! Glowing! Zwoom!
+> **RING COUNTER RORY (under 50):** {RES_RINGS} rings! Keep going! Rings are everywhere! Look up!
+> **RING COUNTER RORY (50+):** FIFTY! Oh, it's beautiful. Here's a thousand coins. Don't spend the rings!
+> **RING COUNTER RORY (100+):** A HUNDRED! In the old days, a hundred rings gave you an extra life! Now it gives you this trophy!
+
+**Where to find Gold Rings (110 in all; 50 needed):**
+| Place | Rings |
+|---|---|
+| RES-M02 reward (Hana) | 10 |
+| RES-M04 reward (Turbo Loop) | 10 |
+| RES-S05 (Fred) | 15 |
+| RES-S07 (Nell) | 10 |
+| Level 1-1 Plains, floating rows and ? blocks | 20 |
+| Sporewood bounce-cap tops | 10 |
+| Turbo Loop outfield loops (Glide) | 15 |
+| Glitch Fields, floating in the void | 10 |
+| Coin-Op City rooftops (Glide) | 10 |
+
+Loose rings on routes come back once a week.
+
+**Result:** gets the Ring Pouch. A **Boostgolin** that levels up holding 50 Gold Rings Ascends into **Hyperolin**. (The rings stay in the pouch.)
+
+### RES-E02: "Open Sesame" (20 treasure chests, for Wanderko)
+**Type:** Evolution
+**Where:** Checkpoint Keep (Lockett's key shop)   **Trigger:** Open any treasure chest in Respawn Reach   **Needs:** none
+**Reward:** At 20: 1,500 coins and a **Wanderer's Map** (shows unopened chests). At all 24: a Gilded Ink.
+
+> **LOCKETT:** *(rattling a giant key ring)* Ah. A chest-opener. I can tell by the way you walk.
+> **LOCKETT:** I count every chest opened in the Reach. You've done {RES_CHESTS}.
+> **LOCKETT:** There's a little gecko, Wanderko. Loves adventure. Hates closed lids.
+> **LOCKETT:** Open twenty with one in your party, and it'll take up the sword for good.
+> **LOCKETT (20+):** Twenty! Da-da-da-DAAA! That's the sound chests make. In my heart.
+
+**Chest locations (24):** Spawn Point (2: inn attic, behind the square cow); Level 1-1 Plains (3: on top of pipes); Sporewood (3); Sporeburg (1: Elder Truffle's cellar); Turbo Loop (2: pit garage, secret shortcut); RES-S06 Grandpa Pokey's chest (1); Blockton (2); Deep Mine (3: one per floor); Coin-Op City (2: RES-S07 stuck chest, prize counter); Checkpoint Keep (2: Lyle's fixed dungeon, Lockett's shop); Lag Temple (2); Glitch Fields (1: upside-down tree).
+
+**Result:** a Wanderko that levels up after 20 chests opened (with it in the party) Ascends into **Bladesong**. Sets `RES_CHESTS` (count).
+
+### RES-E03: "The Lag Temple"
+**Type:** Evolution (dungeon)
+**Where:** The Lag Temple, behind Checkpoint Keep   **Trigger:** Enter the temple   **Needs:** `RES_SEAL_2` for floors 1 and 2; `RES_SEAL_4` (Light and the Boss Key) for floor 3
+**Reward:** **Ancient Blade**, 2 treasure chests (counted in RES-E02), 3,000 coins. Sets `RES_LAG_CLEAR`.
+
+> *(A stone temple. Everything moves a little late. Torches flicker... then flicker again a second later.)*
+> **TIPS:** TIP: Welcome to the Lag Temple. TIP: Every... thing... here... is... delayed.
+> **TIPS:** TIP: Even... me. TIP: This... is... humiliating.
+
+**Floor 1, Stutter Hall:** the player's steps register half a second late. Statues move only when the player stops. Freeze-tag puzzle: reach the far door without a statue catching you moving.
+> **STONE STATUE:** ...I... saw... you... move. *(It slides the player back to the start, gently.)*
+
+**Floor 2, Rubber-Band Bridge:** the bridge snaps the player back three tiles every few seconds. Time the dash between snaps (Cut lets you slash the rubber ropes to stop them).
+> **TEMPLE TRAINER (Knight Dex):** I've... been... here... for... a... while. Battle?
+> **BATTLE:** Knight Dex (Wanderko Early Lv 22 / Mid Lv 38 / Late Lv 50, Rivetle Early Lv 22 / Mid Lv 38 / Late Lv 50)
+> **KNIGHT DEX (if you win):** Good... game... I'll... feel... that... later.
+
+**Floor 3, Frame-Drop Falls (needs Light):** the room is dark and only lit in flashes. Light shows the path between flashes.
+> *(At the bottom, a giant stone knight sits on a throne, frozen mid-yawn. A loading wheel spins over its head.)*
+> **SIR BUFFERING:** Please... wait... Loading... boss... battle...
+> **SIR BUFFERING:** ...Ah. There we are. I am Sir Buffering, keeper of the Ancient Blade.
+> **SIR BUFFERING:** Many have come. A young man in a headset came two hundred times.
+> **SIR BUFFERING:** He never saw that the lag was the lesson. Go slow. Watch. Then strike.
+> **BATTLE:** Sir Buffering (Early: Bladesong Lv 30, Cubolem Lv 31, Stackit Lv 31 / Mid: Bladesong Lv 44, Cubolem Lv 45, Lineclear Lv 45 / Late: Keeperko Lv 56, Craftitan Lv 56, Combotron Lv 56)
+> *(Special rule: Sir Buffering's Echoes always move one turn late: they use the move they chose LAST turn. TIPS shows it.)*
+> **SIR BUFFERING (if you win):** Well... played. Patient. Sharp. Take the blade.
+> **SIR BUFFERING (if you lose):** Please... wait... Retry... loading. *(Checkpoint at the top of Floor 3.)*
+
+> *(The Ancient Blade rises from the throne, glowing gold. If a Bladesong is in the party, it glows too.)*
+> **SIR BUFFERING:** The temple remembers every sword that clears it. Your Bladesong is ready to Ascend.
+> **SIR BUFFERING:** And the Ancient Blade waits for a Keeperko, Lv 50 or more. Then legends ride.
+> **SIR BUFFERING (if `RES_UNDO_2`):** If the young man in the headset comes back... tell him I'll wait.
+> **SIR BUFFERING (if `RES_UNDO_2`):** Try two hundred and one is still a try.
+
+**Result:** gets the **Ancient Blade** (Keeperko → Courageko, Lv 50+), 3,000 coins and 2 chests. Sets `RES_LAG_CLEAR`. **Bladesong** in the party when the temple is cleared Ascends into **Keeperko** at its next level-up. (A Bladesong caught or raised later Ascends by levelling up inside the Lag Temple once `RES_LAG_CLEAR` is set.)
+
+### RES-E04: "One Full Stack" (Deep Mine and 64 Ore Blocks)
+**Type:** Evolution
+**Where:** Blockton and the Deep Mine   **Trigger:** Talk to Miner Moxie at the mine entrance   **Needs:** `RES_SEAL_1`
+**Reward:** **Ore Satchel** (holds Ore Blocks for an Echo), 1 Gilded Ink at 64.
+
+> **MINER MOXIE:** Down the mine, are ya? Grab a pick. Mind the decorative lava.
+> **MINER MOXIE:** That lava's all show. Touch it and it goes "nope" and puts you back on the ladder.
+> **MINER MOXIE:** Two things about this mine. One: a Blockbuddy that levels up down here grows strong.
+> **MINER MOXIE:** It turns into a Cubolem. Big iron fella. Always holding a flower. Sweetheart.
+> **MINER MOXIE:** Two: Cubolems love ore. Give one a full stack, sixty-four blocks, and watch.
+> **MINER MOXIE:** Here, an Ore Satchel. It holds your stack. Mine away!
+> *(Ore Blocks glow in the Deep Mine walls: 1 per block mined, about 30 per floor, regrowing daily. Bex gives 8 in RES-C2.)*
+> **MINER MOXIE (under 64):** {RES_ORE}? Not a full stack yet. Sixty-four's the magic number. Don't ask why.
+> **MINER MOXIE (64+):** A full stack! Clink! Here's some Gilded Ink. Go make a titan.
+
+**Result:** gets the Ore Satchel. Any **Blockbuddy** that levels up inside the Deep Mine Ascends into **Cubolem**. A Cubolem that levels up holding 64 Ore Blocks Ascends into **Craftitan**.
+
+### RES-E05: "Power Up the Maze" (Power Pellet)
+**Type:** Evolution (arcade quest)
+**Where:** The Pellet Maze, under Coin-Op City   **Trigger:** Talk to Granny Joy after RES-M05   **Needs:** `RES_M05`
+**Reward:** **Power Pellet**, 1,000 coins.
+
+> **GRANNY JOY:** Those Redactors left the Pellet Maze in a state. Ghosts everywhere.
+> **GRANNY JOY:** Eat every pellet down there, dear, and the big one appears in the middle.
+> **GRANNY JOY:** The Power Pellet. Glows blue. Makes a Pelletron brave enough to chase ghosts.
+> *(Minigame: walk the maze and pick up all 120 dots. Four friendly Mazemaw "ghosts" chase the player. If caught, the player goes back to the start of the row, not the whole maze.)*
+> **TIPS:** TIP: Use the side tunnels! TIP: Go in one side, come out the other!
+> *(When all dots are gone, a big glowing blue pellet appears in the center.)*
+> **MAZEMAW (wild, friendly):** *(waka waka, but sad, because it's the ghost this time)*
+> **GRANNY JOY:** You've got the Power Pellet! The cabinets are cheering! Listen!
+
+**Result:** gets the **Power Pellet** (Pelletron → Ghostgobbler). The maze can be replayed for coins.
+
+### RES-E06: "Stack Attack" (10,000 points)
+**Type:** Evolution (arcade minigame)
+**Where:** Joystick Palace, ground floor   **Trigger:** Play the Stack Attack cabinet   **Needs:** `RES_M05`
+**Reward:** At 10,000: a **Line Trophy** and 2,000 coins.
+
+> **STACK ATTACK CABINET:** STACK ATTACK! DROP THE BLOCKS! CLEAR THE LINES! SCORE TO WIN!
+> *(Falling-block puzzle. 100 points per line, 800 for four at once, speed rises every 10 lines.)*
+> **TIPS:** TIP: Leave a gap on the side. TIP: Wait for the long piece. TIP: Then BOOM.
+> **TOP SCORES:** 1. LXA 999,999 · 2. PIX 412,000 (after RES-C3) · 3. UND 9,998 *(He never got 10,000.)*
+> **ARCADE KING PIX (if nearby):** Bring a Stackit! They watch. They learn. Then they evolve. It's beautiful.
+> **STACK ATTACK CABINET (10,000+):** NEW RECORD FOR YOU! ...STILL NOT LXA. NOBODY IS LXA.
+
+**Result:** a **Stackit** in the party when the player scores 10,000 or more Ascends into **Lineclear** right after the round. Gets the Line Trophy and 2,000 coins the first time.
+
+### RES-E07: "Feed the Chompip" (100 berries)
+**Type:** Evolution
+**Where:** Bales Berry Farm, Spawn Point   **Trigger:** Talk to Farmer Bales with a Chompip in the party   **Needs:** none
+**Reward:** **Berry Basket** (feeding tool), 30 Pixel Berries.
+
+> **FARMER BALES:** Ha! A Chompip! Look at that mouth. Hungry little fella, ain't he?
+> **FARMER BALES:** I grow Pixel Berries. Square ones. Don't ask me how. They just grow square.
+> **FARMER BALES:** Feed that Chompip a hundred and it'll grow into a Mazemaw. Ghost buddy and all.
+> **FARMER BALES:** Here's a basket and thirty to start. Bush out back regrows ten a day. Help yourself.
+> **FARMER BALES:** The Ink Shops sell 'em too. Ten for 100 coins. Highway robbery. I love it.
+> *(Feed from the Berry Basket in the party menu. A counter shows {RES_BERRIES} / 100.)*
+> **FARMER BALES (50+):** Halfway! Look at that belly! He's practically a beach ball!
+> **FARMER BALES (100):** WAKA WAKA! That's the hundredth! Stand back!
+
+**Result:** gets the Berry Basket and 30 Pixel Berries. A **Chompip** fed 100 Pixel Berries Ascends into **Mazemaw**. Pixel Berries sold at every Respawn Reach Ink Shop (10 for 100 coins).
+
+### Other Respawn Reach Ascension hints (NPCs)
+> **NIGHT OWL NOAH (Coin-Op City, at night):** Mazemaws get weird at night. Level one past 30 after dark. You'll see.
+> **SPEEDRUNNER ZIP (after RES-C1):** Rollpips love to walk. 3,000 steps in front and it'll start sprinting.
+> **TRADER TRIXIE (Coin-Op City prize counter):** Lineclear wants a tech upgrade. Trade it! No friend? The Rift Gate trader back home will swap with you.
+
+---
+## RES-N: NPC lines
+
+Lines marked *(after X)* replace the normal line once that flag is set.
+
+### Spawn Point
+> **INNKEEPER HARTLEY (Save Point Inn):** Rest up! Your progress has been saved! *(before RES-M07: "...Not really. Sorry. Just the healing.")*
+> **INK SHOP CLERK BYTE:** Pixel Ink, Plain Ink, Pixel Berries! Buy three, get a "thank you"!
+> **INK SHOP CLERK BYTE:** Thank you! Come again! Thank you! Come again! *(It's the only other line.)*
+> **KID (DEV):** I want to make games when I grow up. Fair ones. With checkpoints. *(after RES-M07: "I took my big risk! I jumped off the shed! I respawned on the porch!")*
+> **HI-SCORE HANA:** Have you beaten my score yet? Any score? I'm not picky.
+> **SQUARE COW:** Moo. *(It's a square.)* Moo.
+> **GOSSIP GLADYS:** Did you hear? The Arcade King hasn't played a game in a MONTH. Scandal!
+> **OLD MAN PIXELTON:** In my day, we had four colors. FOUR. And we were grateful.
+> **TIP-GIVER (sign by the well):** Hint: Pixel moves are weak against Divine Echoes. Don't bring a game to a god fight.
+> **FARMER BALES:** Square berries! Square cows! Round farmer! Ha!
+> **TIPS (if `RES_TIPS_MUTED`):** ... *(TIPS holds up a tiny sign: "I'M NOT TALKING TO YOU." Then: "TIP: Okay I am.")*
+
+### Level 1-1 Plains (route trainers)
+> **YOUNGSTER JUMP-JAY:** I jumped on twelve blocks today! Battle me! I'll jump on you! Not really!
+> **BATTLE:** Youngster Jump-Jay (Shroomy Early Lv 6 / Mid Lv 24 / Late Lv 40, Rollpip same levels)
+> **JUMP-JAY (defeat):** I got jumped! Respectfully!
+> **PIPE PLUMBER PAM:** Don't go in the pipes. I go in the pipes. It's my job. Battle!
+> **BATTLE:** Plumber Pam (Quadlet Early Lv 8, or Stackit Mid Lv 25 / Late Lv 41; Chompip Early Lv 8 / Mid Lv 25 / Late Lv 41)
+> **PAM (defeat):** Drained! Like a sink!
+
+### Sporeburg and Sporewood
+> **ELDER TRUFFLE:** Save often, sprout. Save before you're brave. Then be brave.
+> **VILLAGER (MOSS):** Potato! *(after RES-M03, forever)*
+> **CHEF SIZZLE:** Soup? Soup. *(after RES-S02: "Hot soup! Heals the whole party! Once a day!")*
+> **CAPPER LOU:** Short and proud! Short and proud!
+> **SPORE KIDS (TWINS CAP and CAPPY):** We're twins! / We're NOT the same! I have one more spot!
+> **INK SHOP CLERK FUNGUS:** Ink? Ink! Mushroom-scented, no extra charge.
+> **SHROOMY FAN (only if `{STARTER}` is a Shroomy-line Echo):** It's a Shroomy! From Sporeburg! It came HOME! Hi, {STARTER}!
+> **SPOREWOOD TRAINER (Bug Catcher Lacy):** The bounce caps throw me everywhere. Battle?
+> **BATTLE:** Lacy (Questlet Early Lv 11, or Wanderko Mid Lv 28 / Late Lv 43; Chompip Early Lv 12 / Mid Lv 28 / Late Lv 43)
+> **LACY (defeat):** Boing. I lost. Boing.
+
+### Turbo Loop
+> **ANNOUNCER VOX:** WELCOME TO TURBO LOOP! I'M VOX! I'M ALWAYS LIKE THIS! EVEN AT HOME!
+> **TEDDY:** I have a sign for EVERYONE now. Want one? It says "YOU'RE #1." Glitter's extra.
+> **PIT MECHANIC GEARS:** Tires, tune-ups, tissue. Racing makes people cry. Happy tears, mostly.
+> **RACER RHEA:** I've come second forty times! Forty! Second is my best place! *(She's thrilled.)*
+> **BATTLE:** Racer Rhea (Rollpip Early Lv 13, Dashadillo Early Lv 14 / Mid: Dashadillo Lv 28, Spindash Lv 30 / Late: Spindash Lv 45, Boostgolin Lv 46)
+> **RHEA (defeat):** Second again! Wooo! Consistency!
+> **GOSSIP GUS:** Zip's got a brother? I never saw him. Then again, I never saw Zip. Too fast.
+> **INK SHOP CLERK REVV:** Ink's on aisle... gone, I zoomed. Here, take it.
+
+### Blockton and the Deep Mine
+> **BUILDER BEX:** Next block. Then the next. *(Her castle grows a tower for each Seal you have.)*
+> **GRANDPA POKEY (after RES-S06):** I walked here, you know. With help. Slowly. Best walk of my life.
+> **MINER MOXIE:** Decorative lava! Decorative! Stop asking!
+> **BLOCK KID STEVIE:** I built a house out of dirt. Mom says it's "rustic."
+> **ARCHITECT ARLO:** In Blockton, round things are illegal. Not really. But I glare at them.
+> **INK SHOP CLERK GRAVEL:** One cube of Ink, please! Ha, I'm joking. Ink comes in bottles.
+> **MINE TRAINER (Hiker Cobble):** I came down for ore. I stayed for the vibe. Battle!
+> **BATTLE:** Hiker Cobble (Pixcube Early Lv 14, Pebblox Early Lv 16 / Mid: Blockbuddy Lv 31, Gemfist Lv 32 / Late: Cubolem Lv 46, Titanox Lv 47)
+> **COBBLE (defeat):** Rocked. Literally.
+
+### Coin-Op City
+> **GRANNY JOY:** Mind the cables, dear. Popcorn? Story? Both? Both.
+> **ARCADE KING PIX (after RES-C3):** I lost nine games today! Personal record! Of losing! For fun!
+> **CLAW MACHINE (talking):** I could give you the prize. I won't. But I could.
+> **TRADER TRIXIE:** Tickets for prizes! A hundred tickets for a bouncy ball! A thousand for a slightly bigger bouncy ball!
+> **NIGHT OWL NOAH (night only):** Mazemaws come out after dark. They're shy. Like me. Hi.
+> **NO CLIP NELL (after RES-S07):** Don't lean on the walls! Trust me!
+> **GAMER GIRL GIGI:** I'm on a 40-hour streak. Of being here. I should go home. I won't.
+> **INK SHOP CLERK NEON:** Ink! Bright Ink! Ink you can see from SPACE!
+> **ARCADE TRAINER (Gamer Kai):** One more round! Battle me between my games!
+> **BATTLE:** Gamer Kai (Stackit Early Lv 20, Chompip Early Lv 20 / Mid: Stackit Lv 36, Pelletron Lv 36 / Late: Lineclear Lv 50, Pelletron Lv 50)
+> **KAI (defeat):** GG. I'm putting this in my highlights.
+> **GOSSIP GLITTER:** There's a girl who plays here at dawn. Never smiles. Initials L-X-A. Spooky!
+
+### Checkpoint Keep
+> **DUNGEON MASTER LYLE (after RES-C4):** I added a hint sign to everything. Even my lunchbox. "Hint: sandwich."
+> **LOCKETT:** Every chest has a story. Most stories are "there were coins."
+> **RETRO RHODA:** Floppy disks: bite-free, mostly. Come in!
+> **TAM:** Tail's creaky, heart's soaring. Ah, the old days.
+> **FLAG KEEPER FERN:** Walk past a flag. Hear it go "ding"? That's a checkpoint. You're welcome.
+> **KNIGHT SQUIRE NED:** I'm training to be a knight. Mostly I polish things. It's important polishing.
+> **INK SHOP CLERK MOAT:** Ink! Drawbridge is down, shop is open!
+> **KEEP TRAINER (Knight Gwen):** Halt! I challenge you! Then I'll give directions. Both!
+> **BATTLE:** Knight Gwen (Wanderko Early Lv 24, Rivetle Early Lv 24 / Mid: Wanderko Lv 40, Rivetle Lv 40 / Late: Bladesong Lv 52, Armorantle Lv 52)
+> **GWEN (defeat):** Well fought! The Den is that way. The Lag Temple is that way. Slowly.
+
+### The Glitch Fields
+> **GLITCHED NPC (???):** Hello I am a person. Hello I am a perso. Hello I am a pers.
+> **UPSIDE-DOWN TREE:** *(It's upside down. It seems fine with it.)*
+> **SIGN:** DO NOT DO THE GLITCH. *(See RES-T2.)*
+> **GRUNT (BETA) (after RES-M07):** I'm keeping the sign. I'm not a Redactor anymore. I'm a sign guy.
+> **LOST GRUNT (LOU-ISE):** I clipped through the floor two days ago. Is it still Tuesday?
+
+### Admin Undo after the Realm (after `RES_UNDO_2` and `INTERLUDE_3_DONE`)
+> *(Outside the Lag Temple, a figure in a hoodie, headset around his neck, sits on the steps.)*
+> **UNDO:** Don't look at me. I'm on try two hundred and one.
+> **UNDO:** No cheats. No rewind. Just... trying. It's terrible. I hate it. I'm kind of having fun?
+> **UNDO:** If I win, don't tell anyone. If I lose... come cheer. Just once.
+
+---
+
+## Pageturner contacts
+
+### TIPS (from RES-M01)
+> **Call 1:** "TIP: This is TIPS. TIP: Calling to say hi. TIP: Hi. ...TIP: Bye!"
+> **Call 2:** "TIP: Did you save? TIP: You should save. TIP: I'm not nagging. TIP: Save."
+> **Call 3 (after `RES_SHARD`):** "TIP: Everybody's respawning again. TIP: I just wanted you to know. TIP: You did that."
+
+**If the player tells TIPS to be quiet (choice in Call 2):** sets `RES_TIPS_MUTED`. TIPS sends silent calls with only "..." until the player visits Spawn Point. Then: "TIP: I forgive you. TIP: I'm a tutorial. Forgiving is in my code."
+
+### Speedrunner Zip (from RES-C1)
+> **Call 1:** "Hi-it's-Zip-wanna-race-no-time-bye! ...Wait. Come back. I wanted to say thanks. Bye!"
+> **Call 2:** "Teddy made you a sign. It says '{PLAYER} IS #2, BECAUSE ZIP IS #1.' He means it nicely."
+> **Call 3 (rematch):** "I've been practicing. The slow parts. Turns out they're my favorite. Rematch at Turbo Loop?" *(Unlocks a weekly rematch: Late team +3 levels.)*
+
+### Granny Joy (from RES-M05)
+> **Call 1:** "Hello, dear! I got one of these phone things! Is this... hello? HELLO?"
+> **Call 2:** "Lexa came by at dawn. She played one round and asked if you'd been in. Funny girl."
+> **Call 3 (after `RES_PACT_R` or `RES_PACT_N`):** "You met them? The Sovereigns? Oh, I've waited my whole life to hear that. Come tell me everything."
+
+---
+
+## Evolution checklist
+
+| Echo | Requirement | Where/how in this file (mission ID) |
+|---|---|---|
+| Shroomy → Jumpcap | Grow Shroom (Lv 15+) | Sporewood ? block puzzle (RES-S01); spare in the ? block every Monday |
+| Jumpcap → Flarecap | Flame Bloom (Lv 30+) | Ember Castle for Chef Sizzle (RES-S02) |
+| Flarecap → Starcap | Invinci-Star (Lv 42+) | Chase the bouncing star (RES-S03); a new one every full moon |
+| Starcap → Legendcap | Hero Leaf (Lv 55+) | Cloud Level for Tam (RES-S04) |
+| Spindash → Boostgolin | Win 10 battles in 3 turns or fewer | Hint and Quick Lap disc from Zip (RES-C1) |
+| Boostgolin → Hyperolin | Level up holding 50 Gold Rings | Ring Counter Rory and ring list (RES-E01); rings also from RES-M02, M04, S05, S07 |
+| Wanderko → Bladesong | Open 20 treasure chests | Lockett and the 24 chests (RES-E02); chests in RES-S06, S07, E03 |
+| Bladesong → Keeperko | Clear the Lag Temple dungeon | The Lag Temple (RES-E03), sets `RES_LAG_CLEAR` |
+| Keeperko → Courageko | Ancient Blade (Lv 50+) | Sir Buffering's reward, Lag Temple (RES-E03) |
+| Blockbuddy → Cubolem | Level up in the Deep Mine | Deep Mine landmark, explained by Miner Moxie (RES-E04) |
+| Cubolem → Craftitan | Level up holding 64 Ore Blocks | Mining in the Deep Mine; 8 from Bex (RES-C2, RES-E04) |
+| Pelletron → Ghostgobbler | Power Pellet | The Pellet Maze arcade quest (RES-E05) |
+| Stackit → Lineclear | Score 10,000 in Stack Attack | Joystick Palace cabinet (RES-E06) |
+| Chompip → Mazemaw | Feed 100 berries | Farmer Bales and the Berry Basket; Pixel Berries in every RES Ink Shop (RES-E07) |
+| Polydrake → Raytrake | Render Core | Retro Rhoda, part 2 of the Paragon quest (RES-P) |
+| Bitling (Paragon Egg) | Hatch the egg | "The Unfinished Boss" (RES-P) |
+| Rollpip → Dashadillo | Walk 3,000 steps leading | Hint from Zip (RES-C1, RES-N) |
+| Dashadillo → Spindash | Level 30 | Normal level-up |
+| Mazemaw → Pelletron | Level 30 at night | Hint from Night Owl Noah (RES-E07 hints, RES-N) |
+| Lineclear → Combotron | Trade | Hint from Trader Trixie; hub trade NPC at the Rift Gate (`01`) |
+| Respawnix / Nullcrash | Pact (Sovereign Trial) | RES-T1 (Extra Life Crest), RES-T2 (Error Crest) |

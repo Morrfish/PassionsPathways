@@ -8,7 +8,7 @@ Usage:
   python3 -I taleborn/tools/process_sprites.py LINE_ID SRC_DIR OUT_DIR [--battle 384] [--icon 144] [--follow 128] [--pixel --colors 31]
 
 Output: OUT_DIR/front, back, icon (2 frames side by side) and follow (6 frames: down x2, up x2, left x2).
-The newest version of each sheet is used automatically (-r2 beats -v3 beats -v2 beats no suffix).
+The newest version of each sheet is used automatically (-r3 beats -r2 beats -v3 beats -v2 beats no suffix).
 
 SRC_DIR must contain LINE_ID-F.png, LINE_ID-B.png and LINE_ID-I.png (or LINE_ID-I-v2.png, preferred).
 Dex numbers and names come from taleborn/creatures.csv.
@@ -63,9 +63,30 @@ def remove_background(img, light=228, chroma=22):
     return rgba
 
 
+def ringed_by_outline(comp, rgb, width=3, dark=110, need=0.6):
+    """True if most of the pixels just outside this white area are the dark outline.
+    A gap inside a curled tail is ringed by outline; white fur, masks and highlights are ringed by
+    light shading, so they are kept."""
+    ys, xs = np.nonzero(comp)
+    y0, y1 = max(0, ys.min() - width), min(comp.shape[0], ys.max() + width + 1)
+    x0, x1 = max(0, xs.min() - width), min(comp.shape[1], xs.max() + width + 1)
+    c = comp[y0:y1, x0:x1]
+    grown = c.copy()
+    for _ in range(width):
+        g = grown.copy()
+        g[1:, :] |= grown[:-1, :]; g[:-1, :] |= grown[1:, :]
+        g[:, 1:] |= grown[:, :-1]; g[:, :-1] |= grown[:, 1:]
+        grown = g
+    ring = grown & ~c
+    if not ring.any():
+        return False
+    lum = rgb[y0:y1, x0:x1].astype(np.float32).mean(2)[ring]
+    return float((lum < dark).mean()) >= need
+
+
 def enclosed_white(rgb, bg, min_area=150):
-    """Background trapped inside shapes (e.g. inside a curled tail) is PURE white and fairly large.
-    Cream wraps and pale hair are tinted or small, so they are kept."""
+    """Background trapped inside shapes (e.g. inside a curled tail): a fairly large PURE white area
+    that is ringed by the dark outline. White fur, masks, wraps and highlights are kept."""
     pure = (rgb.min(2) >= 246) & ((rgb.max(2) - rgb.min(2)) <= 8) & ~bg
     m = Image.fromarray(np.where(pure, 255, 0).astype(np.uint8)).copy()
     out = np.zeros_like(bg)
@@ -78,7 +99,7 @@ def enclosed_white(rgb, bg, min_area=150):
         ImageDraw.floodfill(m, (int(x), int(y)), 77)
         comp = np.asarray(m) == 77
         seen |= comp
-        if comp.sum() >= min_area:
+        if comp.sum() >= min_area and ringed_by_outline(comp, rgb):
             out |= comp
         m.paste(0, mask=Image.fromarray((comp * 255).astype(np.uint8)))
     return out
@@ -144,9 +165,22 @@ def split_axis(rgba, expected, axis, min_gap=6):
     occ = counts > 0
     gap = min_gap
     parts = [(x0, x1, False, False) for x0, x1 in runs(occ, gap, 8)]
-    while len(parts) > expected and gap < 200:  # petals/aura bits can sit in gaps
-        gap += 4
-        parts = [(x0, x1, False, False) for x0, x1 in runs(occ, gap, 8)]
+    # Too many pieces: only small stray bits (petals, sparks) may be joined to their nearest neighbour.
+    # If a real-sized piece would have to be merged, the sheet has the wrong layout: stop, don't guess.
+    while len(parts) > expected:
+        mass = [int(counts[x0:x1].sum()) for x0, x1, _, _ in parts]
+        k = int(np.argmin(mass))
+        if mass[k] > 0.15 * float(np.median(mass)):
+            raise SystemExit(f"expected {expected} pieces but the sheet has {len(parts)} "
+                             f"(axis {'columns' if axis == 1 else 'rows'}); check the sheet layout")
+        if k == 0:
+            j = 1
+        elif k == len(parts) - 1:
+            j = k - 1
+        else:
+            j = k - 1 if parts[k][0] - parts[k - 1][1] <= parts[k + 1][0] - parts[k][1] else k + 1
+        lo, hi = min(k, j), max(k, j)
+        parts[lo:hi + 1] = [(parts[lo][0], parts[hi][1], parts[lo][2], parts[hi][3])]
     while len(parts) < expected:
         k = max(range(len(parts)), key=lambda j: parts[j][1] - parts[j][0])
         x0, x1, clo, chi = parts[k]
@@ -174,7 +208,12 @@ def split_row(rgba, expected, min_gap=6):
 
 
 def split_grid(rgba, rows, cols):
-    return [[trim(c) for c in split_axis(r, cols, axis=1)] for r in split_axis(rgba, rows, axis=0)]
+    row_parts = split_axis(rgba, rows, axis=0)
+    hs = [trim(r).shape[0] for r in row_parts]
+    if max(hs) > 1.9 * float(np.median(hs)):
+        raise SystemExit(f"grid rows are very uneven (heights {hs}): probably rows touching or the wrong "
+                         f"number of rows (expected {rows}); check the sheet layout")
+    return [[trim(c) for c in split_axis(r, cols, axis=1)] for r in row_parts]
 
 
 def align_dx(ref, mov, size, search=12):

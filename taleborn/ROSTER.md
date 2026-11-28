@@ -32,10 +32,10 @@ _Nod: giant-robot anime and combining super robots_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 11 | 1 Seedling | **Mechakko** | Metal | Level 20 | small round robot cub with one antenna, glowing visor eye, stubby arms, white and blue plating |
+| 11 | 1 Seedling | **Mechakko** | Metal | Level 20 | small round robot cub with one antenna, glowing visor eye, stubby arms, white, pink and gold plating |
 | 12 | 2 Rookie | **Pilodyne** | Metal/Volt | Use a Core Drive | bipedal robot with a tiny cockpit dome on its chest, shoulder fins, V-shaped head crest |
 | 13 | 3 Veteran | **Frameheart** | Metal/Volt | Level up at the Neon Hangar | sleek mech with a glowing heart reactor, energy saber at its hip, folded thruster wings |
-| 14 | 4 Elite | **Titanframe** | Metal/Volt | Level up with another Metal-type in the party (they combine) | towering red, white and blue battle mech with a giant drill arm and an energy cape |
+| 14 | 4 Elite | **Titanframe** | Metal/Volt | Level up with another Metal-type in the party (they combine) | towering pink, white and gold battle mech with a giant drill arm and an energy cape |
 | 15 | 5 Ascended | **Gattaigon** | Metal/Radiant | - | huge combined super robot built from five vehicles, galaxy-pattern chest core, enormous drill sword |
 
 ### Mewlet line
@@ -43,11 +43,11 @@ _Nod: transforming magical-girl heroines with moon wands_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 16 | 1 Seedling | **Mewlet** | Radiant | Max Bond | kitten with a crescent-moon mark on its forehead, pink bow, sparkly eyes |
-| 17 | 2 Rookie | **Ribbonette** | Radiant/Mind | Level 30 at night | cat standing on hind legs with a sailor-collar ribbon and a tiny star wand |
-| 18 | 3 Veteran | **Lunastra** | Radiant/Mind | Use a Moon Locket | elegant cat in a ribbon dress with long twin-tail fur and a glowing moon tiara |
-| 19 | 4 Elite | **Prismheart** | Radiant/Mind | Level 52 while holding a Star Brooch | cat warrior with crystal wings, heart-shaped scepter, swirling ribbons and sparkles |
-| 20 | 5 Ascended | **Seraphine** | Radiant/Gale | - | celestial cat goddess in a gown of light with a crescent halo and giant feathered wings |
+| 16 | 1 Seedling | **Mewlet** | Radiant | Max Bond | soft lilac kitten with cream muzzle and paws, a small pink crescent with a tiny cyan star on its forehead (NOT a black cat, NOT a gold crescent), pink bow and bell, sparkly eyes |
+| 17 | 2 Rookie | **Ribbonette** | Radiant/Mind | Level 30 at night | lilac cat standing on hind legs with a sailor-collar ribbon and a tiny star wand, pink crescent-and-cyan-star forehead mark |
+| 18 | 3 Veteran | **Lunastra** | Radiant/Mind | Use a Moon Locket | elegant lilac cat in a ribbon dress with long pink twin-tail fur and a glowing moon tiara |
+| 19 | 4 Elite | **Prismheart** | Radiant/Mind | Level 52 while holding a Star Brooch | lilac cat warrior with crystal wings, heart-shaped scepter, swirling ribbons and sparkles |
+| 20 | 5 Ascended | **Seraphine** | Radiant/Gale | - | celestial lilac cat goddess in a gown of light with a crescent halo and giant feathered wings |
 
 ### Fledgedge line
 _Nod: soul-reaping swordsmen with oversized blades_
@@ -65,22 +65,22 @@ _Nod: rubber-limbed pirate captain hunting a legendary treasure_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 26 | 1 Seedling | **Ottskip** | Tide | Level 15 | baby sea otter in a small straw hat hugging a shell like treasure |
-| 27 | 2 Rookie | **Buccotter** | Tide/Brawl | Surf 5,000 steps | otter in a red vest and straw hat stretching one arm extra long |
-| 28 | 3 Veteran | **Stretchcap** | Tide/Brawl | Use a Strange Fruit | pirate otter with rubbery stretched limbs, scar under one eye, skull-and-bones sash |
-| 29 | 4 Elite | **Kaizotter** | Tide/Brawl | Max Bond + Level 55 | otter captain with a long red coat draped on its shoulders, cutlass, wild grin |
-| 30 | 5 Ascended | **Solbuccan** | Tide/Radiant | - | white-furred laughing otter sun-spirit, swirling clouds, glowing eyes, bouncy rubbery pose |
+| 26 | 1 Seedling | **Ottskip** | Tide | Level 15 | baby sea otter in a small straw hat with a TEAL band and a sakura flower, hugging a shell like treasure |
+| 27 | 2 Rookie | **Buccotter** | Tide/Brawl | Surf 5,000 steps | otter in an ink-black vest with gold trim and a pink sash, teal-banded straw hat, stretching one arm extra long |
+| 28 | 3 Veteran | **Stretchcap** | Tide/Brawl | Use a Strange Fruit | pirate otter with rubbery stretched limbs, a small notch in one ear (no face scar), skull-and-bones sash |
+| 29 | 4 Elite | **Kaizotter** | Tide/Brawl | Max Bond + Level 55 | otter captain with a long red coat draped on its shoulders, tricorn hat with a pink feather, ear notch, cutlass, wild grin |
+| 30 | 5 Ascended | **Solbuccan** | Tide/Radiant | - | warm golden-cream-furred laughing otter sun-spirit, swirling clouds, sun halo, glowing eyes, bouncy rubbery pose |
 
 ### Starbead line (PARAGON)
-_Nod: a wish-granting eternal dragon summoned from seven orbs_
+_Nod: a wish-granting sky dragon born from seven blossom orbs_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 31 | 1 Seedling | **Starbead** | Ki | Level 30 | glowing orange orb with a red star inside and a tiny green serpent curled within |
-| 32 | 2 Rookie | **Wishwyrm** | Ki/Gale | Level 45 | small jade serpent dragon with long whiskers, hugging the star orb |
-| 33 | 3 Veteran | **Ryuuden** | Ki/Gale | Collect all 7 Star Beads hidden in Sakuraden | long green dragon coiling through clouds, antlers and red eyes |
-| 34 | 4 Elite | **Skycoil** | Ki/Gale | Level 70 | enormous emerald sky dragon in storm clouds with seven orbs orbiting it |
-| 35 | 5 Ascended | **Eternoryu** | Ki/Radiant | - | colossal golden-green eternal dragon filling the sky, seven blazing orbs in a ring, aurora |
+| 31 | 1 Seedling | **Starbead** | Ki | Level 30 | pearly pink-and-cyan glass orb holding a small gold sakura blossom, a tiny jade-teal serpent curled within (no star, not orange) |
+| 32 | 2 Rookie | **Wishwyrm** | Ki/Gale | Level 45 | small jade-teal serpent dragon with long whiskers and cyan eyes, hugging its blossom orb |
+| 33 | 3 Veteran | **Ryuuden** | Ki/Gale | Collect all 7 Blossom Beads hidden in Sakuraden | long jade-teal dragon coiling through pink clouds, gold antlers and bright cyan eyes |
+| 34 | 4 Elite | **Skycoil** | Ki/Gale | Level 70 | enormous jade-teal sky dragon in storm clouds with seven pearly blossom orbs orbiting it |
+| 35 | 5 Ascended | **Eternoryu** | Ki/Radiant | - | colossal jade-and-gold eternal sky dragon with cyan eyes, seven glowing blossom orbs in a ring around it (plain white background, no sky backdrop) |
 
 ### Sovereigns
 
@@ -111,23 +111,23 @@ _Nod: the dark-knight vigilante detective_
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
 | 43 | 1 Seedling | **Nightpip** | Shadow | Level 18 at night | tiny bat with pointed ear-cowl, little grey cape and a serious frown |
-| 44 | 2 Rookie | **Gadgebat** | Shadow/Cape | Use a Utility Belt | bat wearing a yellow utility belt, grappling hook in its claw |
-| 45 | 3 Veteran | **Vigilbat** | Shadow/Cape | Win 10 battles at night | armored bat in a black cowl and scalloped cape with glowing white eyes |
+| 44 | 2 Rookie | **Gadgebat** | Shadow/Cape | Use a Utility Belt | bat wearing a yellow utility belt, grappling hook in its claw, a yellow crescent-moon-and-star chest emblem (NO bat-shaped logo) |
+| 45 | 3 Veteran | **Vigilbat** | Shadow/Cape | Win 10 battles at night | armored bat in a black cowl and scalloped cape with glowing white eyes, crescent-moon-and-star chest emblem (NO bat-shaped logo) |
 | 46 | 4 Elite | **Cowlord** | Shadow/Metal | Level 50 | heavy armored bat knight with gadget gauntlets and a rain-soaked cape |
-| 47 | 5 Ascended | **Duskwarden** | Shadow/Cape | - | giant mech-armored bat guardian perched on a gargoyle, signal-light emblem behind it |
+| 47 | 5 Ascended | **Duskwarden** | Shadow/Cape | - | giant mech-armored bat guardian perched on a gargoyle, a searchlight in the sky behind it showing a crescent moon and star (NO bat-shaped logo) |
 
 ### Webbit line
 _Nod: the friendly wall-crawling hero and his black-goo rival (branches by alignment)_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 48 | 1 Seedling | **Webbit** | Venom | Level 15 | small red and blue spider with big white eye patches, sitting in a web |
+| 48 | 1 Seedling | **Webbit** | Venom | Level 15 | small red and blue spider with a solid red head, a yellow zigzag visor stripe and round glossy blue spider eyes (no web-line mask, no white lens eyes), sitting in a web |
 | 49 | 2 Rookie | **Swingling** | Venom/Cape | Level 28 | spider swinging on a web line, mask-like face pattern |
 | 50 | 3 Veteran | **Arachnero** | Venom/Cape | Level 42: Hero alignment -> Amazarach, Villain alignment -> Symbiax | athletic spider hero with a red-blue web pattern, crouched on a wall |
 | 51 | 4 Elite | **Amazarach** | Venom/Radiant | Level 56 | HERO PATH: spider hero in sleek red-gold armor with four mechanical legs |
 | 52 | 5 Ascended | **Spectacurach** | Cape/Radiant | - | HERO PATH: avatar of every spider hero, multiverse portals behind it |
-| 53 | 4 Elite (branch) | **Symbiax** | Venom/Shadow | Level 56 | VILLAIN PATH: spider covered in black living goo with white jagged eyes and a long tongue |
-| 54 | 5 Ascended (branch) | **Voidmaw** | Venom/Shadow | - | VILLAIN PATH: hulking black and red goo-spider monster with many fanged mouths and tendrils |
+| 53 | 4 Elite (branch) | **Symbiax** | Venom/Shadow | Level 56 | VILLAIN PATH: spider covered in glossy black living goo with clusters of glowing red slit eyes, small mandibles and jagged red crack lines (no big fanged grin, no long tongue) |
+| 54 | 5 Ascended (branch) | **Voidmaw** | Venom/Shadow | - | VILLAIN PATH: hulking black goo-spider monster with tendrils and many glowing red eye clusters, red crack lines (no fanged grins, no tongue) |
 
 ### Gigglet line
 _Nod: the chaotic clown-prince villain and his jester partner_
@@ -141,15 +141,15 @@ _Nod: the chaotic clown-prince villain and his jester partner_
 | 59 | 5 Ascended | **Chaosjest** | Mind/Shadow | - | towering hyena ringmaster of chaos, top hat, cards swirling, toxic green smoke |
 
 ### Pebblox line
-_Nod: the mad purple titan collecting gems for his gauntlet_
+_Nod: a stone titan whose fist grows a new crystal for every realm it conquers_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 60 | 1 Seedling | **Pebblox** | Stone | Level 22 | small purple rock creature with a ridged chin and one empty gem socket on its fist |
-| 61 | 2 Rookie | **Gemfist** | Stone/Brawl | Level 36 | rock golem with a golden gauntlet holding two glowing gems |
-| 62 | 3 Veteran | **Titanox** | Stone/Brawl | Hold Taleshards from 5 realms | massive purple stone brute in gold armor, four gems in its gauntlet |
-| 63 | 4 Elite | **Gauntlord** | Stone/Mind | Level up holding all 6 Taleshards (one per realm) | colossal titan in a gold helm, five gems blazing in its gauntlet, grim face |
-| 64 | 5 Ascended | **Infinitox** | Stone/Mind | - | cosmic titan with six glowing crystal Taleshards in its gauntlet, poised to snap, galaxy cape |
+| 60 | 1 Seedling | **Pebblox** | Stone | Level 22 | small purple rock creature with a smooth jaw and a rocky fist with one empty crystal hollow |
+| 61 | 2 Rookie | **Gemfist** | Stone/Brawl | Level 36 | rock golem whose rocky fist has two crystals growing out of it like a geode (no gold glove) |
+| 62 | 3 Veteran | **Titanox** | Stone/Brawl | Hold Taleshards from 5 realms | massive purple stone brute, all stone with gold bands on wrists and ankles, four geode crystals growing from its fist |
+| 63 | 4 Elite | **Gauntlord** | Stone/Mind | Level up holding all 6 Taleshards (one per realm) | colossal stone titan with a crown of jagged crystal spikes (no horned helm), five crystals blazing from its rocky fist |
+| 64 | 5 Ascended | **Infinitox** | Stone/Mind | - | cosmic stone titan with six glowing crystal Taleshards growing from its raised rocky fist (no finger snap), crystal-spike crown, galaxy cape |
 
 ### Tinkerbeetle line
 _Nod: the genius in red-and-gold powered armor_

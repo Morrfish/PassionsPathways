@@ -74,8 +74,19 @@ It is treated as a campfire tale until the post-game.
 | **Paragon Eggs** | One per Realm, from a side quest | 7 |
 | **Ink** | Catching items (Plain, Fine, Gilded, Master, plus 7 Realm Inks) | n/a |
 | **Coins** | Money | n/a |
-| **The Pageturner** | The player's phone: a little page-shaped device. NPCs call the player with tips, rematches and gossip. (Dialhoot needs 10 calls to evolve!) | 1 |
+| **The Pageturner** | The player's phone: a little page-shaped device. NPCs call the player with tips, rematches and gossip. (Ringeye needs 10 calls to evolve!) | 1 |
 | **Index Page** | The Professor's master page that shows where every Taleshard is. Stolen in the Prologue | 1 |
+
+**Travel moves.** Each Chapter Seal teaches one travel move (Cut, Surf, Climb, Glide, Light). The first Seal that teaches a move unlocks it everywhere; a Seal whose move is already unlocked gives 500 coins instead (the Seal still counts). Rift (fast travel between Realms) unlocks at 8 Seals from the Professor. A Realm's own routes may only require moves that Realm's own Seals teach, so every map is completable in any Realm order.
+
+| Realm | Seal 1 | Seal 2 | Seal 3 | Seal 4 |
+|---|---|---|---|---|
+| Sakuraden | Fist: Cut | Gear: Surf | Star: Light | Blade: Climb |
+| Capeworth | Valor: Climb | Roost: Light | Spark: Glide | Mayhem: Surf |
+| Toonvale | Giggle: Cut | Backfire: Climb | Barnacle: Surf | Séance: Light |
+| Pantheos | Laurel: Cut | Scarab: Surf | Rune: Climb | Plume: Glide |
+| Respawn Reach | Split: Cut | Block: Climb | Token: Glide | Boss Key: Light |
+| Hollowmere | Trail: Cut | Ripple: Surf | Fang: Light | Spark: Climb |
 
 ### The six (+1) Taleshards
 | Realm | Taleshard | Guarded by |
@@ -99,7 +110,7 @@ It is treated as a campfire tale until the post-game.
 | **Professor Odessa Inkwell** | The Echo scholar who runs the Library-Lab | Scatterbrained, talks to her bookshelves, says "Footnote!" when she remembers something | Gives the starter and the Lorebook; her stolen Index Page drives Act 1 |
 | **Sage** | The rival and the player's best friend since diapers. Purple hoodie, pen behind one ear | Cocky, fast-talking, nicknames everyone, says "Plot twist!" | Lives in the shadow of their famous older sister Lexa and secretly fears their own story is "boring." Loses badly in Interlude I, joins forces with the player in Interlude II, and gives a heartfelt final rival battle before the league. Learns your story matters because it's *yours* |
 | **Lexa** | The Grand Champion and Sage's older sister | Calm, few words, a little cold at first | Pushes Sage hard because she's afraid for them. Warms up. Gives the Night Ferry ticket |
-| **The Editor (Edmund Blank)** | Leader of the Redactors. White suit, a mask like a blank page, a giant red pen | Speaks in crossed-out corrections ("Your adventure is ~~exciting~~ irrelevant"). Polite, sad, chilling | Was Grandpa Wren's partner. His beloved Echo partner **Hush** (a Dialhoot) was sealed in the Seventh Realm when Quillion sealed it long ago. He believes erasing all six Realms will break the seal and bring Hush back. The Boogeyman (Bogeyreign) has been whispering to him from the sealed realm. He is unmasked as **The Projectionist** in the post-game, freed, and reunited with Hush |
+| **The Editor (Edmund Blank)** | Leader of the Redactors. White suit, a mask like a blank page, a giant red pen | Speaks in crossed-out corrections ("Your adventure is ~~exciting~~ irrelevant"). Polite, sad, chilling | Was Grandpa Wren's partner. His beloved Echo partner **Hush** (a Dialhoot) flew up into the sealed Seventh Realm 40 years ago, the one night its seal flickered open, and was shut inside. He believes erasing all six Realms will break the seal and bring Hush back. The Boogeyman (Bogeyreign) has been whispering to him from the sealed realm. He is unmasked as **The Projectionist** in the post-game, freed, and reunited with Hush |
 | **Hush** | Edmund's lost Dialhoot partner | Never speaks, only hoots | The key to the true ending |
 
 ### The Redactors
@@ -112,7 +123,7 @@ Grey hoodies with a black bar across the chest. They "redact" things: blank out 
 | **Admin Smudge** | Toonvale | Black-and-white uniform with smeared ink | Hates jokes, has never laughed. Laughs at the end |
 | **Admin Oblivia** | Pantheos | Priest-like robes with black bars | Wants the old gods forgotten so there are "no more rules." Respects the player in the end |
 | **Admin Undo** | Respawn Reach | Gamer headset, a "Ctrl+Z" logo | Rage-quits every loss; cheats at games |
-| **Admin Hush-Hush** | Hollowmere | Trench coat, camera | Covers up cryptid sightings ("Nothing to see here"). Ironically terrified of the dark |
+| **Admin Shush** | Hollowmere | Trench coat, camera | Covers up cryptid sightings ("Nothing to see here"). Ironically terrified of the dark |
 
 ### Grand Anthology (the league)
 The 6 Realm Champions, then Lexa. See the design doc for the Champions and Chapter Masters.
@@ -138,7 +149,7 @@ The 6 Realm Champions, then Lexa. See the design doc for the Champions and Chapt
 |---|---|---|
 | **I. "Sage's Bad Day"** | 2 Taleshards | The player is called home. Sage lost to a Redactor Admin, and their {RIVAL_STARTER} was half-erased into a sketch. The Professor restores it with Ink. Lexa visits and is cold to Sage ("You're not ready"). Grandpa tells the story of his old friend Edmund, but doesn't say he's the Editor |
 | **II. "The Blank Village"** | 4 Taleshards | The Editor attacks Prologue Village. Everything drains to blank white paper, the bakery included, and the Professor is frozen as a sketch. The player and Sage team up for a **double battle** and drive him off. He drops his mask: Grandpa recognizes **Edmund**. Grandpa explains the sealed Seventh Realm and Hush. Sage apologizes for being a jerk. The Professor is restored |
-| **III. "The Cutting Room"** | 6 Taleshards | The six Taleshards glow together and open a door in the Margin... and the Editor snatches them all. It was his plan: the player gathered them for him. Dungeon: **The Cutting Room**, with rematches against all six Admins, then the Editor with the enslaved Sovereign **Erazor**. The player wins, the Taleshards return to their Realms, Erazor is freed, and the Editor escapes into the Margin. Admins scatter; some quietly change sides |
+| **III. "The Cutting Room"** | 6 Taleshards | The six Taleshards glow together and open a door in the Margin... and the Editor snatches them all. It was his plan: the player gathered them for him. Dungeon: **The Cutting Room**, with rematches against all six Admins, then the Editor with the enslaved Sovereign **Erazor**. Admins who already reformed in their Realms (Kage, Smudge, Shush) are replaced by blank-paper **Redacted Copies**, and the real ones turn up to help. The player wins, the Taleshards return to their Realms, Erazor is freed, and the Editor escapes into the Margin. The remaining Admins scatter |
 
 **Toonvale note:** Erazor is missing when you visit Toonvale (the Editor took it in the backstory). Inkara can be Pacted there. Erazor can only be Pacted after Interlude III.
 
@@ -212,6 +223,8 @@ The 6 Realm Champions, then Lexa. See the design doc for the Champions and Chapt
 | `INTERLUDE_1/2/3_DONE` | Interludes finished |
 | `ALIGN` | Hero/Villain meter (-100 to +100), only in Capeworth |
 | `EDMUND_KNOWN` | After Interlude II, characters may say "Edmund" |
+| `PACTS` | Number of Sovereign Pacts (0 to 14). Every Realm file adds 1 per Pact; Quillion appears at 14 |
+| `RIFT_UNLOCKED` | Rift fast travel (set by the Professor at 8 Seals) |
 | `CREDITS_DONE` | Main game finished; the Marquee is open |
 
 ---
@@ -220,18 +233,21 @@ The 6 Realm Champions, then Lexa. See the design doc for the Champions and Chapt
 
 Every item and condition below must be obtainable in-world. The Realm file named in the first column is responsible for it.
 
+Each row names the Echo that evolves when the condition is met (same as the 'Evolves by' column in ROSTER.md).
+
 ### Sakuraden (`02`)
 | Echo | Needs | Supply it through |
 |---|---|---|
 | Goldenrai → Zenkaiyo | The "Limit Break" story chapter | A side story with Sensei Hayate about Kipkip-line spirit |
 | Kagetsune | Move: Clone Dance | Move tutor in Sakuraden |
+| Hakuretsu | Walk 10,000 steps leading | Master Oboro's tip (SAK-E02) |
 | Pilodyne | Core Drive | Side quest |
 | Frameheart | Level up at the Neon Hangar | Landmark |
 | Lunastra | Moon Locket | Side quest |
 | Prismheart | Star Brooch | Side quest |
 | Kurozan | Level up at the Spirit Gate at dusk | Landmark |
 | Stretchcap | Strange Fruit | Side quest |
-| Starbead line (Ryuuden) | All 7 Star Beads hidden around Sakuraden | Scavenger hunt with clues (also part of the Paragon Egg quest) |
+| Starbead line (Ryuuden) | All 7 Blossom Beads hidden around Sakuraden | Scavenger hunt with clues (also part of the Paragon Egg quest) |
 | Ravenin | Land 30 critical hits | An NPC who teaches about crits and gives a reward when you do it |
 
 ### Capeworth (`03`)
@@ -254,7 +270,8 @@ Every item and condition below must be obtainable in-world. The Realm file named
 | Rocketyote | Mail-Order Crate | Side quest |
 | Soakster | Move: Bubble Blow | Move tutor |
 | Bubblebod | Level up at Pineapple Reef | Landmark |
-| Snackpup | 10 Mystery Snacks | Mystery Snack Club side quest |
+| Snackpup | 10 Mystery Snacks | Mystery Snack Club side quest (Hollowmere's HOL-E02 gives 3 that also count) |
+| Whirlspin | Use spinning moves 50 times | Wind Watcher Wes's Spin Tally (TOO-N) |
 | Sleuthane | Level up in Hollowmere | An NPC hint pointing to Hollowmere |
 | Tycoonard | Lucky Dime | Side quest |
 | Inkdrake | Golden Pencil | Paragon side quest or Animation Studio quest |
@@ -337,3 +354,24 @@ See `GAME_DESIGN.md` for details. The most important ones:
 - Paragon Eggs: one per save file, from a side quest.
 - The Genre Cycle: Cape > Dread > Divine > Pixel > Toon > Ki > Cape.
 - Every creature named in a script must exist in `ROSTER.md`, with its correct type.
+
+---
+
+## 11. Decisions made while writing
+
+Facts the script files rely on. If one changes, update every file that cites it.
+
+| Topic | Decision | Where |
+|---|---|---|
+| **Kipkip** | Not found wild. Players with another starter get a gift Kipkip from the Rooftop Lunch Club | `02`, SAK-S07 |
+| **Taleshard Echoes** | Every Realm's Sovereigns hand one out at that Realm's Taleshard scene (SAK-M06, CAP-M06, TOO-M06, PAN-M07, RES-M07, HOL-M06, plus the Midnight one in `08`). They are kept in Curator Opal's **Gauntlet Case**, which a Pebblox-line Echo holds | `03`, CAP-S07 |
+| **Trade evolutions** | Two NPCs do round-trip trades for anyone with no trading partner: **Swap-Shop Sally** in Sparkton (Capeworth) and **Barter Bea**, the trader at the Rift Gate in Prologue Village | `03` CAP-S06, `01` PRO-E02 |
+| **Admins after their Realm** | **Kage** reforms in SAK-M06 (teacher's helper at the Kagemori Ninja Academy). **Null** is "reforming" after CAP-M06 if he was listened to (`CAP_NULL_REFORMING`), then gives tours at the Glint Museum after Interlude III. **Smudge** laughs and reforms in TOO-M06 (assistant animator at Lightbox Studios). **Oblivia** is redeemed after Interlude III (PAN-S09; lights the lamps in the Hall of Many Voices). **Undo** stays sour until after Interlude III, then tries again without cheats ("try 201") outside the Lag Temple. **Shush** reforms in HOL-M06 (`SHUSH_REFORMED`) and becomes Pinecrook's Night Guide; he visits Prologue Village on nights off | `02`-`07`, `01` |
+| **The Cutting Room** | Kage, Smudge and Shush have always reformed by then, so their rooms hold Redacted Copies and the real Admins arrive to help. Null, Oblivia and Undo fight in person | `01`, PRO-M09 |
+| **Hush's backstory** | 40 years ago, on a stormy night, young Edmund and Wren were camping on the hill above Prologue Village. The seal flickered open: a red light glowed in the clouds and a phone rang up there. Hush flew up toward the red light and the ringing phone, and the seal closed behind it | `01` PRO-M07, `08` |
+| **Admin Shush's name** | The Editor kept telling him "hush"; he took "Shush" as his name. (A quiet hint about Edmund's owl. Not to be confused with **Hush** the Dialhoot) | `07`, HOL-M04 |
+| **Night Ferry** | Lexa gives the Night Ferry Ticket after the credits; Sage stows away on the first Ferry ride | `01` PRO-M21, `08` MAR-M01 |
+| **Pacts** | Every Sovereign Pact adds 1 to `PACTS`; Quillion appears at 14 | all Realm files, `08` MAR-M09 |
+| **Travel moves** | See Section 3. Rift comes from the Professor at 8 Seals, not from a Seal | `01`, Professor's lines |
+| **Level-scaling tiers** | One standard for every file, by total `SEALS` when a battle starts: **Early 0-5, Mid 6-11, Late 12-17, Final 18-24**. Files may list Early/Mid/Late/Final teams on this scale (3-tier files fold Late and Final together as 12-24; Hollowmere and Pantheos call them T1-T4; Toonvale's formula scales from the same totals) | all files |
+| **Mystery Snacks** | Snacks from anywhere count toward Snackpup's 10, including the 3 from Constable Mudge in Hollowmere | `04` TOO-S02, `07` HOL-E02 |
