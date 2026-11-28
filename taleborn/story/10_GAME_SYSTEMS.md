@@ -705,7 +705,7 @@ Each move in the move data can carry these tags. Counters and Ascensions check t
 | Just a Punch | Brawl | Ippanmo's own move | Ippanmo knows it (SAK-S29) | |
 | Fourth Wall | Toon | Mercalotl → Quipster | Stan Quipley, CAP-E12 (1,500) | Bindery |
 | Shrink Down | Metal | Pipshrew → Shrinkshrew | Professor Teeny, CAP-E13 | Bindery |
-| Blaze Up | Blaze | Flareamander → Pyromander | Chief Hydrant, CAP-E14 | Bindery (rename pending, Section 16) |
+| Ember Rise | Blaze | Flareamander → Pyromander | Chief Hydrant, CAP-E14 | Bindery (rename pending, Section 16) |
 | Chain Lash | Shadow | Hellglide → Necrosquirrel | Mags McCoy, CAP-E15 | Bindery |
 | Sonic Cry (`sound`) | Gale | Shriekgale → Sonicrest | Dee-Dee Decibel, CAP-E16 | Bindery |
 | Torch Song (`sound`) | | Morphlet → Tuneblob (or Ka-Boom) | Ivory Ike, TOO-S10 (a Ballpark Peanut per lesson) | Bindery |
@@ -848,7 +848,7 @@ Offering Ascensions need the evolving Echo to **lead the party** when the Offeri
 | **Hand Mirror** (HOL, Gazecoil) and **Brass Hand Mirror** (PAN, key item) | Different items. Keep "Brass" in the PAN name |
 | **Calm Tonic / Wild Tonic** (MAR), **Calm Draught / Wild Draught** (HOL) | Different evolution items for different lines. Keep the names as they are |
 | **Keen Lens** (SAK) and **Keen Feather** (CAP) | Both held, both raise the critical-hit rate. They don't stack (held items are one per Echo anyway) |
-| **Blaze Up** (CAP move) | CAP 19.15 flags it as too close to a famous hero catchphrase. Rename it **Ember Rise** in `capeworth.py`, `ROSTER.md` and `03` together |
+| **Ember Rise** (CAP move) | CAP 19.15 flags it as too close to a famous hero catchphrase. Rename it **Ember Rise** in `capeworth.py`, `ROSTER.md` and `03` together |
 | **Training Diary / Blooper Book / Stat Tracker** | Kept as items; all open the same Diary (Section 6) |
 | **Streak Board / Labor Cord / Streak Bell** | Kept as items; all read the same win-streak counter |
 

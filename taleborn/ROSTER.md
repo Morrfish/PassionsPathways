@@ -952,7 +952,7 @@ _Nod: the hot-headed teen member of a superhero family who bursts into flame and
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 575 | 1 Seedling | **Flareamander** | Blaze | Level 28 knowing the move Blaze Up | small red-orange salamander with flame-tipped toes, a big cocky grin, tiny sparks around it |
+| 575 | 1 Seedling | **Flareamander** | Blaze | Level 28 knowing the move Ember Rise | small red-orange salamander with flame-tipped toes, a big cocky grin, tiny sparks around it |
 | 576 | 2 Rookie | **Pyromander** | Blaze/Gale | - | salamander completely ablaze and flying, a fiery trail spelling a number in the sky |
 
 ### Rubbledillo line

@@ -396,7 +396,7 @@ FAMILIES = [
             ("Flareamander", "Blaze", "small red-orange salamander with flame-tipped toes, a big cocky grin, tiny sparks around it"),
             ("Pyromander", "Blaze/Gale", "salamander completely ablaze and flying, a fiery trail spelling a number in the sky"),
         ],
-        evos=["Level 28 knowing the move Blaze Up"],
+        evos=["Level 28 knowing the move Ember Rise"],
     ),
     # 34
     dict(

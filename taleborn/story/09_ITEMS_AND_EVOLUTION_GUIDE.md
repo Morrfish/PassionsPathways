@@ -494,7 +494,7 @@ Standard Inks (Plain, Fine, Gilded, Master) and each Realm's Ink are in `GAME_DE
 | Puzzlerot | Puzzlerot: **solve all 5 riddle boards, then level up** → Enigmaw | CAP-S28 |
 | Blinkaye | Blinkaye: **Lv 30 at night** → Poofaye | Hint from Stargazer Sol, CAP-E19 |
 | Frostbill | Slidequin: **Lv 36 in a blizzard** → Glacierking | CAP-E08 |
-| Flareamander | Flareamander: **Lv 28 knowing Blaze Up** → Pyromander | Blaze Up tutor, CAP-E14 |
+| Flareamander | Flareamander: **Lv 28 knowing Ember Rise** → Pyromander | Ember Rise tutor, CAP-E14 |
 | Rubbledillo | Bricklo: **Lv 42 with a Flareamander-line Echo in the party** → Boulderbrute | Hint from Uncle Otto, CAP-E14 |
 | Ferretch | Elastoret: **level up at Volta Labs** → Pliamind | Hint from Dr. Sigrid, CAP-E14 |
 | Clearfrog | Glassprite: **Max Bond** → Aegifrog | Hint from Junie, CAP-E14 |

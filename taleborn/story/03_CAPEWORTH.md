@@ -1667,7 +1667,7 @@ Every NPC below has full dialogue in the quests (19.6 to 19.8), the trainer list
 | **Madame Hemline** | Hemline's Costume Works, Seam Street | Grand, fussy, kind. Measures everyone on sight. Says "Snip snip!" when she has an idea | Gear shop, dyes, gear tutorial | CAP-S13, gear (19.9) |
 | **Old Ruben Dialo** | Dialo's Phone Repair, Seam Street | Slow, gentle phone repairman. Talks about "the old days of the rotary." Says "Ring-a-ding" | Dialchin gift and form guide | CAP-S40 |
 | **Judge Verity Gavelle** | Capeworth Courthouse, Seam Street | Strict but fair. Taps her gavel on everything. Says "Order in the panel!" | Truth Cord, court cases | CAP-S15, CAP-S16 |
-| **Fire Chief Hettie Hydrant** | Firehouse No. 9, Seam Street | Loud, warm, safety-obsessed. Ends tips with "Stop, drop and roll!" | Blaze Up tutor | CAP-E14 |
+| **Fire Chief Hettie Hydrant** | Firehouse No. 9, Seam Street | Loud, warm, safety-obsessed. Ends tips with "Stop, drop and roll!" | Ember Rise tutor | CAP-E14 |
 | **Dr. Nimbus Fairweather** | The Weather Dome, Sparkton | Dreamy weather scientist with a tiny raincloud that follows her. Talks in forecasts ("Ninety percent chance of yes") | Forecast Remote, weather rooms | CAP-E08 |
 | **Juno Ray** | Steele Tower helipad | Retired test pilot. Brave in the air, scared of the dark since a blackout flight. Says "Roger that" | Willpower Lamp | CAP-S17 |
 | **Agent Dimmer** | Wherever the lights flicker | A Redactor who turns lights down when he talks. Whispers. Says "Shhh, the dark is cozy" | Offers the Dread Lamp; arc villain helper | CAP-S18, CAP-S44 |
@@ -3242,16 +3242,16 @@ The arc uses the `ALIGN` meter but works for any alignment. Every part has a her
 
 ---
 
-### CAP-E14: "Fire Safety" (Blaze Up tutor, the Kettleby Family)
+### CAP-E14: "Fire Safety" (Ember Rise tutor, the Kettleby Family)
 **Type:** Evolution / Move tutor
 **Where:** Firehouse No. 9, Seam Street   **Trigger:** Talk to Fire Chief Hettie Hydrant   **Needs:** `CAP_SEAL_1`
-**Reward:** teaches the move **Blaze Up** (Blaze), gift **Flareamander** (from Rocco Kettleby), flag `CAP_E14_DONE`
+**Reward:** teaches the move **Ember Rise** (Blaze), gift **Flareamander** (from Rocco Kettleby), flag `CAP_E14_DONE`
 
 > *(A red firehouse with a shiny truck. A big woman in a helmet slides down the pole and lands with a THUD.)*
 > **FIRE CHIEF HETTIE HYDRANT:** THUD! That's my landing! Chief Hydrant! Fire safety is everybody's job! Stop, drop and roll!
 > **HETTIE:** I know what you're thinking. A fire chief teaching a fire move? That's backwards!
 > **HETTIE:** Nope! The safest fire is a fire somebody knows how to control. That's the whole lesson.
-> **HETTIE:** I teach Flareamanders the move Blaze Up. They burst into flame and fly. On purpose. Carefully.
+> **HETTIE:** I teach Flareamanders the move Ember Rise. They burst into flame and fly. On purpose. Carefully.
 > **HETTIE:** Learn it, and at level twenty-eight they become Pyromanders. Sky-high and safe!
 > **HETTIE:** But first! Today's our picnic with the Kettlebys! Explorer family! Very loud! Very nice!
 
@@ -3277,9 +3277,9 @@ The arc uses the `ALIGN` meter but works for any alignment. Every part has a her
 > **SIGRID:** Junie. Battle the Pathfinder. You're better than all of us. She won't say so.
 > **BATTLE:** Junie Kettleby and Dr. Sigrid Kettleby (double): (Clearfrog + Ferretch A Lv 15 / Glassprite + Elastoret B Lv 32 / Aegifrog + Pliamind C Lv 47, plus Glassprite + Elastoret at the same tier -1)
 > **JUNIE (if you win):** ...That was fun. *(tiny smile)*
-> **HETTIE (after):** Now! Blaze Up! Stand back. Everybody. Further. Good. Stop, drop and roll if you need it!
+> **HETTIE (after):** Now! Ember Rise! Stand back. Everybody. Further. Good. Stop, drop and roll if you need it!
 
-**Result:** Blaze Up tutor (free), Flareamander. **Use:** Flareamander at **Lv 28 knowing Blaze Up** → Pyromander. Bricklo at **Lv 42 with a Flareamander-line Echo in the party** → Boulderbrute. Elastoret **levels up at Volta Labs** → Pliamind. Glassprite **at max Bond** → Aegifrog. Sets `CAP_E14_DONE`.
+**Result:** Ember Rise tutor (free), Flareamander. **Use:** Flareamander at **Lv 28 knowing Ember Rise** → Pyromander. Bricklo at **Lv 42 with a Flareamander-line Echo in the party** → Boulderbrute. Elastoret **levels up at Volta Labs** → Pliamind. Glassprite **at max Bond** → Aegifrog. Sets `CAP_E14_DONE`.
 
 ---
 
@@ -3692,7 +3692,7 @@ Plain "Level N" steps are listed only where an NPC hint matters. Every special s
 | 30 | Puzzlerot | Puzzlerot: **solve all 5 riddle boards, then level up** → Enigmaw | CAP-S28 |
 | 31 | Blinkaye | Blinkaye: **Lv 30 at night** → Poofaye | Hint from Stargazer Sol, CAP-E19 |
 | 32 | Frostbill | Slidequin: **Lv 36 in a blizzard** → Glacierking | CAP-E08 |
-| 33 | Flareamander | Flareamander: **Lv 28 knowing Blaze Up** → Pyromander | Blaze Up tutor, CAP-E14 |
+| 33 | Flareamander | Flareamander: **Lv 28 knowing Ember Rise** → Pyromander | Ember Rise tutor, CAP-E14 |
 | 34 | Rubbledillo | Bricklo: **Lv 42 with a Flareamander-line Echo in the party** → Boulderbrute | Hint from Uncle Otto, CAP-E14 |
 | 35 | Ferretch | Elastoret: **level up at Volta Labs** → Pliamind | Hint from Dr. Sigrid, CAP-E14 |
 | 36 | Clearfrog | Glassprite: **Max Bond** → Aegifrog | Hint from Junie, CAP-E14 |
@@ -3756,7 +3756,7 @@ Plain "Level N" steps are listed only where an NPC hint matters. Every special s
 | **Calm Tea**, **Ice Pop**, **Shield Bun** | Healing items (Calm Tea also cures Confusion) | CAP-E09, CAP-S25, CAP-S29; Healing Inns sell all three, 300 |
 | **Stardust** | Sells for 500 | CAP-S39 |
 | **Alloy Trophy**, **Clem's Scarf** | Key items (trophy; quest item) | CAP-S20 (villain choice), CAP-S37 |
-| **Move tutors** | **Fourth Wall** (Toon), **Shrink Down** (Metal), **Blaze Up** (Blaze), **Chain Lash** (Shadow), **Sonic Cry** (Gale) | Stan Quipley CAP-E12 (1,500 coins); Professor Teeny CAP-E13; Chief Hydrant CAP-E14; Mags McCoy CAP-E15; Dee-Dee Decibel CAP-E16 (the last four are free) |
+| **Move tutors** | **Fourth Wall** (Toon), **Shrink Down** (Metal), **Ember Rise** (Blaze), **Chain Lash** (Shadow), **Sonic Cry** (Gale) | Stan Quipley CAP-E12 (1,500 coins); Professor Teeny CAP-E13; Chief Hydrant CAP-E14; Mags McCoy CAP-E15; Dee-Dee Decibel CAP-E16 (the last four are free) |
 
 **Robbie Rook's Confiscated Shelf** (Gutter Alley, opens after CAP-S16 or CAP-S18): Officer Bree hands Robbie the villain items that hero players turned down, so every branch can be raised on one save file. Stock: Scorched Coin (2,000), Dread Lamp (2,500). **ROBBIE:** "Evidence! Legally for sale! Bree checked! Twice!"
 
@@ -3775,8 +3775,8 @@ Plain "Level N" steps are listed only where an NPC hint matters. Every special s
 | **"Level up" branch steps** | Roster gap | `ROSTER.md` lists Magnetutor, Shroudmink, Skystride, Endbringer, Demonlynx, Coldwolf and Ruinvixen as "Level up" with no level. Story suggestion: the next level-up at Lv 50 or higher. The engine needs a number |
 | **Split evolutions** | Rule | They read `ALIGN` at the moment of Ascension. The split quests set the scene and give items, but do not lock a path |
 | **New tallies** | Engine | Streak Board, Bullseye Board, Heckle Log, Calm Meter, Dread Tally, Stride Card, Odometer. Feats from any Realm count. The Fuss Counter (CAP-E06) now counts for Dreadcrow too |
-| **Move tutors** | Backup | Fourth Wall, Shrink Down, Blaze Up, Chain Lash and Sonic Cry are only taught in Capeworth. The Bindery (PRO-E01, `01`) could add them as backups |
-| **Move name check** | Originality | The expansion data names a move **Blaze Up**, which is also a famous hero catchphrase. Suggest renaming it (for example "Blaze Up") in `capeworth.py`, the roster and this file together |
+| **Move tutors** | Backup | Fourth Wall, Shrink Down, Ember Rise, Chain Lash and Sonic Cry are only taught in Capeworth. The Bindery (PRO-E01, `01`) could add them as backups |
+| **Move name check** | Originality | The expansion data names a move **Ember Rise**, which is also a famous hero catchphrase. Suggest renaming it (for example "Ember Rise") in `capeworth.py`, the roster and this file together |
 | **Proofreader Prim** | Redactor | A new Redactor sent by the Editor after Null. Redeemed in CAP-S45 (Daily Caption proofreader). Could appear in the Cutting Room (`01`) or be mentioned by the Editor. Flags `CAP_PROOF_1` to `CAP_PROOF_4`, `CAP_PROOF_DONE`, `CAP_PRIM_STET`, `CAP_PRIM_PRINTED` |
 | **Agent Dimmer** | Redactor | Prim's helper; quietly quits in CAP-S44 and gives night tours at the Glint. Flag `CAP_DIMMER_MET` |
 | **Gary's Pizza** | Recurring | Grunt Gary's pizza truck on the harbor road, from CAP-S41 on |
