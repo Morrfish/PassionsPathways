@@ -214,7 +214,7 @@ window.TB = window.TB || {};
       if (!this.map || TB.top() !== this) return;
       if (this.moving) {
         const mv = this.moving;
-        mv.t += dt * (TB.held.run ? 7.5 : 4.2);
+        mv.t += dt * (TB.held.run ? 7.5 : 4.2) * TB.gearFx("run");
         const p = Math.min(1, mv.t);
         this.px = (mv.fx + (mv.tx - mv.fx) * p) * T; this.py = (mv.fy + (mv.ty - mv.fy) * p) * T;
         this.step = mv.t;
@@ -297,7 +297,7 @@ window.TB = window.TB || {};
         const fdir = b.dir || TB.S.dir;
         list.push({ y: fy - 1, draw: () => drawFollower(lead.species, fx - cx, fy - cy, fdir, this.moving ? this.step : 0) });
       }
-      list.push({ y: this.py, draw: () => TB.drawPerson(TB.S.look || TB.LOOKS.player, this.px - cx, this.py - cy - 20, TB.S.dir, this.moving ? this.step : 0) });
+      list.push({ y: this.py, draw: () => TB.drawPerson(TB.playerLook(), this.px - cx, this.py - cy - 20, TB.S.dir, this.moving ? this.step : 0) });
       list.sort((p, q) => p.y - q.y).forEach((s) => s.draw());
       if (m.overlay) m.overlay(cx, cy, this.time);
       ctx.restore();

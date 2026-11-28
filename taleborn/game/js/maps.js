@@ -175,9 +175,9 @@ window.TB = window.TB || {};
     };
   }
   innMap("pv_inn", "Healing Inn", TB.LOOKS.nurse, "NURSE COMFORT", ["Rough day? There, there. The chapter's not over."], { map: "village", x: 25, y: 17 }, "inn");
-  innMap("pv_shop", "Ink Shop", TB.LOOKS.shop, "DOT", ["Welcome to the Ink Shop. Plain Ink, best price in town. Full stop."], { map: "village", x: 6, y: 17 }, "shop", ["plainink", "honeybun", "tonic"]);
+  innMap("pv_shop", "Ink Shop", TB.LOOKS.shop, "DOT", ["Welcome to the Ink Shop. Plain Ink, best price in town. Full stop."], { map: "village", x: 6, y: 17 }, "shop", ["plainink", "honeybun", "tonic", "cargo_shorts"]);
   innMap("sak_inn", "Petalfall Healing Inn", TB.LOOKS.nurse, "INNKEEPER HANA", ["Welcome, traveler! A warm futon and a cup of tea fix everything."], { map: "petalfall", x: 25, y: 9 }, "inn");
-  innMap("sak_shop", "Petalfall Ink Shop", TB.LOOKS.shop, "CLERK KENJI", ["Irasshai! Sakura Ink is stronger here in Sakuraden. Very good value!"], { map: "petalfall", x: 24, y: 17 }, "shop", ["plainink", "sakuraink", "riceball", "tonic"]);
+  innMap("sak_shop", "Petalfall Ink Shop", TB.LOOKS.shop, "CLERK KENJI", ["Irasshai! Sakura Ink is stronger here in Sakuraden. Very good value!"], { map: "petalfall", x: 24, y: 17 }, "shop", ["plainink", "sakuraink", "riceball", "tonic", "sakura_sandals", "ink_satchel", "merchant_badge"]);
 
   // ---------- Sakuraden: Petalfall Village ----------
   (function () {

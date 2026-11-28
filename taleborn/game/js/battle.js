@@ -229,7 +229,7 @@ window.TB = window.TB || {};
         const parts = [...B.participants].filter((m) => m.hp > 0);
         if (!parts.length) return;
         for (const m of parts) {
-          const share = Math.max(1, Math.floor(total / parts.length));
+          const share = Math.max(1, Math.floor(total / parts.length * TB.gearFx("exp", { types: TB.CREATURES[m.species].types })));
           m.exp += share;
           await say(TB.monName(m) + " gained " + share + " EXP!");
           while (m.level < 100 && m.exp >= TB.expFor(m.level + 1)) {
@@ -261,6 +261,7 @@ window.TB = window.TB || {};
           let zone = 0.34 + 0.9 * (1 - hpFrac);
           if (ink.realmInk && ink.realmInk === c.region) zone *= 1.35;
           if (S.caught[foe.species]) zone *= 1.2;
+          zone *= TB.gearFx("ink", { realm: c.region });
           zone *= (1.15 - Math.min(c.stage, 5) * 0.08);
           zone = Math.max(0.3, Math.min(1.7, zone));
           let ang = 0, speed = 3.2, hits = 0, zoneStart = Math.random() * Math.PI * 2, done = false, msgT = 0, msg = "";
@@ -459,7 +460,7 @@ window.TB = window.TB || {};
         const m = await choosePartyMonHeal();
         if (!m) return null;
         S.bag[id]--;
-        const before = m.hp; m.hp = Math.min(m.maxhp, m.hp + TB.ITEMS[id].heal);
+        const before = m.hp; m.hp = Math.min(m.maxhp, m.hp + TB.ITEMS[id].heal + TB.gearFx("heal"));
         await say(TB.monName(m) + " recovered " + (m.hp - before) + " HP!");
         return { type: "item" };
       }
@@ -473,9 +474,12 @@ window.TB = window.TB || {};
 
   // a wild battle from an encounter table [[speciesName, minLv, maxLv, weight], ...]
   TB.wildBattle = async function (table) {
-    const total = table.reduce((a, r) => a + (r[3] || 1), 0);
+    // lucky gear makes the rarer rows (lowest weight) more likely
+    const minW = Math.min(...table.map((t) => t[3] || 1)), luck = TB.gearFx("luck");
+    const wt = (t) => (t[3] || 1) * ((t[3] || 1) === minW ? luck : 1);
+    const total = table.reduce((a, t) => a + wt(t), 0);
     let r = Math.random() * total, row = table[0];
-    for (const t of table) { r -= (t[3] || 1); if (r <= 0) { row = t; break; } }
+    for (const t of table) { r -= wt(t); if (r <= 0) { row = t; break; } }
     const lvl = row[1] + Math.floor(Math.random() * (row[2] - row[1] + 1));
     const mon = TB.makeMon(TB.findSpecies(row[0]), lvl);
     const respect = TB.flag("SAK_RESPECT_ON") && row[4] === "respect" && Math.random() < 0.5;

@@ -273,7 +273,7 @@ window.TB = window.TB || {};
     try { localStorage.setItem("taleborn_save_v1", JSON.stringify(TB.S)); return true; } catch (e) { return false; }
   };
   TB.load = function () {
-    try { const s = localStorage.getItem("taleborn_save_v1"); if (s) { TB.S = JSON.parse(s); return true; } } catch (e) { /* none */ }
+    try { const s = localStorage.getItem("taleborn_save_v1"); if (s) { TB.S = JSON.parse(s); if (TB.ensureStyle) TB.ensureStyle(); return true; } } catch (e) { /* none */ }
     return false;
   };
   TB.hasSave = () => { try { return !!localStorage.getItem("taleborn_save_v1"); } catch (e) { return false; } };

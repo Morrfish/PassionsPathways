@@ -376,3 +376,22 @@ They give out **4 Ticket Stubs** instead of Chapter Seals.
 
 ### Keep it spooky, not gory
 Your players include kids, so keep this Realm at "scary sleepover movie" level: no blood or wounds. Weapons look like props (motor-tusks, claw tips, an oar). Jump scares, creepy music and chases are where the fear comes from.
+
+## Player creation and gear (added 2026-11-28)
+
+**Create your Pathfinder.** After naming themselves, players build their look: body (classic, slim, sturdy), 7 skin tones, 8 hair styles (short, spiky, long, ponytail, twin buns, curly, braids, buzz), 8 hair colors, 6 eye colors, and shirt, pants and shoe colors. The look can be changed any time from **Menu > Wardrobe > Change my look**.
+
+**Gear.** Wearable items fill six slots: **Head, Top, Bottom, Shoes, Accessory, Back**. Gear shows on the player's sprite and gives a small power-up. Kinds of effect the game supports now:
+
+| Effect | Example |
+|---|---|
+| Run speed | Sakura Sandals: run 15% faster |
+| Ink (catch) bonus, everywhere or in one realm | Blossom Scarf: Ink works 15% better in Sakuraden |
+| EXP bonus, all Echoes or one type | Dojo Gi: +10% EXP; Rival's Headband: +15% EXP for Ki types |
+| Shop discount | Merchant's Badge: prices 10% lower |
+| Healing bonus | Baker's Scarf: healing items restore 10 more HP |
+| Luck (rarer wild Echoes more often) | Petal Hairpin |
+
+Planned effect kinds for later realms (written into each realm's story): field abilities (gliding, double-jumping gaps, seeing hidden Echoes in fog or the dark), alignment bonuses, a once-a-day revive, and type-encounter boosts. Each realm has 12-15 gear pieces found in quests, hidden chests, shops, trainer prizes and mini-games; see the "gear" table at the end of each realm's story file.
+
+**Gear in the Phase 1 demo:** Pathfinder Cap and Jacket (start), Baker's Scarf (Grandpa, prologue), Rival's Headband (Taro, Blossom Road), Petal Hairpin (beat Momo), Blossom Scarf (restore all 8 blossom trees), Dojo Gi (win the Fist Seal), and Sakura Sandals, Ink Satchel, Merchant's Badge and Explorer Shorts in shops.

@@ -46,6 +46,8 @@ window.TB = window.TB || {};
       await say("GRANDPA", "Here. Honey Buns for the road, and some pocket money. Don't spend it all on Ink. Spend some on Ink.");
       TB.give("honeybun", 3); S().coins += 500;
       await notice("Got 3 Honey Buns! Got 500 coins!");
+      await say("GRANDPA", "And take my old scarf. Flour-dusted, but lucky. A bun tastes better from someone who wears it!");
+      await TB.giveGear("baker_scarf");
       await say("GRANDPA", "I was a Pathfinder too, you know. I walked all six Realms with my best friend.");
       await say("(Grandpa goes quiet and looks at an old photo above the shelf.)");
       await say("GRANDPA", "...Anyway! The Professor's expecting you. The Library-Lab, northwest of the square. Don't loaf around!");
@@ -315,7 +317,7 @@ window.TB = window.TB || {};
       else { TB.healParty(); await say("TARO", "It's not mad! It just wants a rematch. Rivals are like that."); }
       await say("TARO", "Here. Take this headband. Echoes with a Rival's Heart will challenge you to duels like that one!");
       TB.setFlag("SAK_RESPECT_ON");
-      await notice("Got the Headband!");
+      await TB.giveGear("rival_band");
       // Sage
       await say("(Footsteps. A purple hoodie. A pen behind one ear.)");
       await say("SAGE", "Plot twist! Guess who's ALSO in Sakuraden? Heard it had the best food. Did NOT hear it had grey-hoodie ninjas.");
@@ -356,6 +358,7 @@ window.TB = window.TB || {};
         TB.setFlag("SAK_TREES_DONE"); TB.give("riceball", 3); S().coins += 1000;
         await say("(Grandma Fumiko's whole row of trees is pink again! Taro's promise is kept.)");
         await notice("Grandma Fumiko sends 3 Rice Balls and 1000 coins as thanks!");
+        await TB.giveGear("blossom_scarf");
       }
     },
     async bamboo() {
@@ -367,7 +370,11 @@ window.TB = window.TB || {};
       const r = await TB.battle({ bg: "sakura", trainer: trainer("PETAL KID MOMO", TB.LOOKS.kid, [TB.makeMon(sp("Fledgedge"), 5), TB.makeMon(sp("Mewlet"), 6)], {
         intro: ["You walked into my petal patch! That means we battle! It's the rules!"], winLines: ["Awww! My petals got scattered!"], prize: 120,
       }) });
-      if (r === "win") TB.setFlag("MOMO_BEATEN"); else await TB.whiteout();
+      if (r === "win") {
+        TB.setFlag("MOMO_BEATEN");
+        await say("MOMO", "Okay, okay, you win! Here. My lucky petal hairpin. It helps you find shy Echoes. I'll get another one!");
+        await TB.giveGear("petal_pin");
+      } else await TB.whiteout();
     },
     // ---------------- SAK-C1 ----------------
     async taroTalk() {
@@ -416,6 +423,8 @@ window.TB = window.TB || {};
       if (r !== "win") { if (!(S().bag.riceball > 0)) TB.give("riceball", 1); await TB.whiteout(); return; }
       TB.setFlag("SAK_SEAL_1"); S().seals = (S().seals || 0) + 1;
       await notice("Got the Fist Seal!");
+      await say("HAYATE", "And this gi! Every student of my dojo wears one. Train hard in it, and your Echoes will grow fast!");
+      await TB.giveGear("dojo_gi");
       await say("HAYATE", "Take the Fist Seal. With it, your Echoes can Cut the bamboo thickets. Kagemori Forest is past the bamboo. Hm! I hear the ninjas there are in trouble.");
       TB.save();
       await say("★ You've finished the Phase 1 demo of TALEBORN! ★");

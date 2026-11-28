@@ -132,17 +132,19 @@ window.TB = window.TB || {};
 
   TB.openMenu = async function () {
     if (!TB.S.party.length) {
-      const p = await TB.choose(["Save", "Close"], "Menu");
-      if (p === 0) await TB.say(TB.save() ? "Game saved!" : "Saving isn't available in this browser.");
+      const p = await TB.choose(["Wardrobe", "Save", "Close"], "Menu");
+      if (p === 0) await TB.wardrobe();
+      if (p === 1) await TB.say(TB.save() ? "Game saved!" : "Saving isn't available in this browser.");
       return;
     }
     while (true) {
-      const p = await TB.choose(["Echoes", "Bag", "Lorebook", "Save", "Close"], null, { cancel: 4 });
+      const p = await TB.choose(["Echoes", "Bag", "Wardrobe", "Lorebook", "Save", "Close"], null, { cancel: 5 });
       if (p === 0) await partyMenu();
       if (p === 1) await bagMenu();
-      if (p === 2) await lorebook();
-      if (p === 3) { await TB.say(TB.save() ? "Game saved! Your story is safe." : "Saving isn't available in this browser."); }
-      if (p === 4) return;
+      if (p === 2) await TB.wardrobe();
+      if (p === 3) await lorebook();
+      if (p === 4) { await TB.say(TB.save() ? "Game saved! Your story is safe." : "Saving isn't available in this browser."); }
+      if (p === 5 || p < 0) return;
     }
   };
 
@@ -150,10 +152,22 @@ window.TB = window.TB || {};
   TB.shop = async function (stock) {
     const S = TB.S;
     while (true) {
-      const rows = stock.map((k) => ({ label: TB.ITEMS[k].name, sub: TB.ITEMS[k].desc, right: TB.ITEMS[k].price + " c" }));
+      const cost = (k) => Math.round((TB.ITEMS[k] || TB.GEAR[k]).price * TB.gearFx("shop"));
+      const rows = stock.map((k) => {
+        const it = TB.ITEMS[k] || TB.GEAR[k];
+        const owned = TB.GEAR[k] && S.wardrobe && S.wardrobe.includes(k);
+        return { label: it.name + (TB.GEAR[k] ? "  [" + it.slot + "]" : ""), sub: it.desc, right: owned ? "owned" : cost(k) + " c" };
+      });
       const i = await listScene("Shop   (You have " + S.coins + " coins)", rows);
       if (i < 0) return;
-      const id = stock[i], price = TB.ITEMS[id].price;
+      const id = stock[i], price = cost(id);
+      if (TB.GEAR[id]) {
+        if (S.wardrobe.includes(id)) { await TB.say("You already have that one."); continue; }
+        if (S.coins < price) { await TB.say("You don't have enough coins."); continue; }
+        const ok = await TB.choose(["Buy it (" + price + ")", "Never mind"], TB.GEAR[id].name + "?");
+        if (ok !== 0) continue;
+        S.coins -= price; await TB.giveGear(id); continue;
+      }
       const q = await TB.choose(["Buy 1 (" + price + ")", "Buy 5 (" + price * 5 + ")", "Never mind"], TB.ITEMS[id].name + "?");
       const n = q === 0 ? 1 : q === 1 ? 5 : 0;
       if (!n) continue;
