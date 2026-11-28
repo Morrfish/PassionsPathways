@@ -3782,3 +3782,28 @@ Plain "Level N" steps are listed only where an NPC hint matters. Every special s
 | **Gary's Pizza** | Recurring | Grunt Gary's pizza truck on the harbor road, from CAP-S41 on |
 | **New flags** | Flags | `CAP_S13_DONE` to `CAP_S40_DONE`, `CAP_E07_DONE` to `CAP_E18_DONE`, `CAP_RIDDLES_5`, `CAP_WREN_LOYAL` / `CAP_WREN_SOLO`, `CAP_LEDGER_HERO` / `CAP_LEDGER_VILLAIN` |
 | **09 guide** | Doc | `09_ITEMS_AND_EVOLUTION_GUIDE.md` and the bible's Section 9 should get rows for the 50 new families from 19.13 and 19.14 |
+
+### New evolution stages (every family evolves at least twice)
+
+Every Capeworth family now has at least three stages on every path. Old stages, names and methods are unchanged; the new stages come after them. Dialchin's eight forms each gain one final stage.
+
+| Family | New stage(s) | How it evolves | Where / how the player learns it |
+|---|---|---|---|
+| Kidbolt | **Stormgallant** | Wordgoat → Stormgallant: Lv 46 during a thunderstorm | Wendell Wordwell (Lost Words booth): "A Thunder Word needs thunder to finish its sentence. Which is to say, wait for a storm." Dr. Nimbus Fairweather's Forecast Remote can call one |
+| Telepakari | **Psiakari**, **Omnikari** | Lv 38 → Psiakari; level up inside the Thinking Tower → Omnikari | Rae Duskwood (Academy library): "The Professor's chair hums louder in the Tower. Short answer: take it there." |
+| Puffbrella | **Bossbrella**, **Tycoonpuff** | Lv 44 with Villain `ALIGN` → Bossbrella; level up holding a **Gilded Umbrella** → Tycoonpuff | Madame Tally (the Ledger's back office) explains the boss step ("Bosses are chosen. Noted."). Madame Hemline sells the Gilded Umbrella at Hemline's Costume Works (3,000 coins; a held item, kept afterward) |
+| Puzzlerot | **Riddlecrest**, **Mazewing**, **Paradoxaw** | Lv 38 → Riddlecrest; win 20 battles with it leading → Mazewing; Lv 55 → Paradoxaw | Gus Panelli (Back Issues) after the last riddle board: "Twenty wins with the bird out front, and it starts drawing mazes on my receipts." The count shows on its Lorebook page |
+| Blinkaye | **Vanishaye** | Walk 5,000 steps with it leading → Vanishaye | Coach Zuri Zane (Rooftop Run track) adds it to the Stride Card: "It blinks less when it walks with you. Go-go-go!" |
+| Flareamander | **Blazemander**, **Novamander** | Lv 42 → Blazemander; level up with Ferretch's and Rubbledillo's lines in the party → Novamander | Dr. Sigrid Kettleby (Firehouse No. 9 picnic yard): "Rocco burns brightest when the whole family is on the team." |
+| Vinewraith | **Mantlewraith**, **Eternwraith** | Lv 40 at night → Mantlewraith; level up after finishing The Proof Copy arc (CAP-S45, `CAP_PROOF_DONE`) → Eternwraith | Mama Lucine (her porch, Bramblemire Bayou): "Now, child... the mantle wears best at night. And the old guardians only stand up once a true story's been saved." |
+| Bulldozhorn | **Rampahorn**, **Colossahorn** | Lv 38 → Rampahorn; win 13 battles in a row with it leading → Colossahorn | Sergeant Hildy Steady's Streak Board (training yard behind the Valor Dome): "Thirteen straight, and nothing stops it. Hup, hup, hero!" |
+| Dialchin: Isotchin | **Fissionchin** | Lv 40 | Dr. Hana Halflife (Isotope Lab): "Half the glow now, the other half at forty!" |
+| Dialchin: Spellchin | **Runechin** | Level up knowing 3 Spirit-type moves | Madame Orla Vey (Curio Corner): "The cards foresee... three spirit spells, then a grand wizard." |
+| Dialchin: Techchin | **Mechachin** | Lv 38 at Volta Labs | Old Ruben Dialo (Dialo's Phone Repair): "Take the tin one to the labs for an upgrade. Ring-a-ding." |
+| Dialchin: Cosmichin | **Galaxchin** | Lv 45 at night | Stargazer Sol Okoro (Observatory water tower): "Its stars only finish at night, like mine." |
+| Dialchin: Wolfchin | **Direchin** | Defeat 100 Dread-type foes | Mags McCoy's Dread Tally (Reject Pile camp) counts it: "Well, butter my boots, that little wolf hunts!" |
+| Dialchin: Mightchin | **Titanchin** | Lv 44 | Old Ruben Dialo: "The strong one just needs time and lunch." |
+| Dialchin: Stormchin | **Tempestchin** | Ride 1,000 Hoverbike steps with it leading | Grandma Revva Dunmore's Odometer (Revva's Hoverbike Rental): "Storms like speed. Vroom." |
+| Dialchin: Rogachin | **Despochin** | Level up with Villain `ALIGN` after finishing CAP-S40 | Old Ruben Dialo, quietly, after CAP-S40: "Spin it backwards long enough and it stops listening to me." |
+
+The Busy Signal (CAP-S40) still blocks every Dialchin level-up trigger, including the new final stages.
