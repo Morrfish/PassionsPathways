@@ -871,8 +871,8 @@ Each Night Master's island had a scene **cut** by the Projectionist's beam (it's
 > **{PLAYER} got 3 RED BALLOONS!**
 
 **Carnival tips:**
-- **FORTUNE TELLER ZELDA:** *"I see... a Grinmire... leveling up here, at night, under the big top... and turning into a great clown toad."* (Grinmire → Carnivoad.)
-- **FORTUNE TELLER ZELDA:** *"And a Carnivoad that waits twenty-seven nights, Lv 54 or more... becomes the big top itself. The Ticket Booth keeps the count, dear."* (Carnivoad → Bigtopor, see MAR-E01.)
+- **FORTUNE TELLER ZINNIA:** *"I see... a Grinmire... leveling up here, at night, under the big top... and turning into a great clown toad."* (Grinmire → Carnivoad.)
+- **FORTUNE TELLER ZINNIA:** *"And a Carnivoad that waits twenty-seven nights, Lv 54 or more... becomes the big top itself. The Ticket Booth keeps the count, dear."* (Carnivoad → Bigtopor, see MAR-E01.)
 
 ---
 
@@ -1258,7 +1258,7 @@ Every Marquee contact calls about **once per in-game day** (the classics' "phone
 | NPC | Lines |
 |---|---|
 | **Pip** (balloon clown) | See MAR-S02. "Don't look at my face. AAAH. I looked at my own face again." |
-| **Fortune Teller Zelda** (tip-giver) | See MAR-S02 tips. "Cross my palm with a coin, dear. Or a cookie. Mostly cookies." |
+| **Fortune Teller Zinnia** (tip-giver) | See MAR-S02 tips. "Cross my palm with a coin, dear. Or a cookie. Mostly cookies." |
 | **Ring-Toss Barker, Lou** | "Step right up! Win a prize! The prizes are haunted! Step right up!" |
 | **Ferris Wheel Operator, Gus** | "Wheel's been stuck at the top for forty years. Eh. Great view." |
 | **Cotton Candy Kid, Mo** | "It's blue cotton candy. It glows. I've eaten nine. I can see sounds." |
@@ -1518,8 +1518,8 @@ Every Marquee contact calls about **once per in-game day** (the classics' "phone
 | Marionix → Dollmother | Lv 52 inside Dollhouse Manor | Landmark: the Manor (MAR-C2) |
 | Croakle → Balloonatic | Level 15 | Wild at the Carnival |
 | Balloonatic → Grinmire | Level up holding **3 Red Balloons** | Side quest "Three Red Balloons" (MAR-S02) |
-| Grinmire → Carnivoad | Level up at the Carnival of Grins at night | Landmark; Zelda's tip (MAR-S02) |
-| Carnivoad → Bigtopor | Lv 54, 27 in-game days after its last Ascension | 27-day timer: Miss Matinee (MAR-E01), Zelda (MAR-S02) |
+| Grinmire → Carnivoad | Level up at the Carnival of Grins at night | Landmark; Zinnia's tip (MAR-S02) |
+| Carnivoad → Bigtopor | Lv 54, 27 in-game days after its last Ascension | 27-day timer: Miss Matinee (MAR-E01), Zinnia (MAR-S02) |
 | Fuzzlet → Wellwisp | Level 16 | Wild near Static Video |
 | Wellwisp → Tapehaunt | Level up next to the Old Well | Landmark: the Old Well (MAR-C3, MAR-S03) |
 | Tapehaunt → Screencrawl | Use a **Cursed Tape**, then wait 7 in-game days | Side quest "Late Fees" (MAR-S03); 7-day timer (MAR-E01) |

@@ -1159,7 +1159,7 @@ Interludes trigger when `SHARDS` reaches 2, 4 and 6. The next time the player us
 > **MR. MARGINALIA:** Six Realm Champions. Six chapters. Then the Grand Champion. No breaks.
 > **MR. MARGINALIA:** Once you begin, the book does not close until you finish it. Or it finishes you.
 > **MR. MARGINALIA:** ...That sounded scarier than I meant. You'll just be sent back to the Lobby.
-> **ANTHOLOGY INK CLERK:** Last chance for supplies! Full Restore Tea! Revive Quills! Buns? No buns. Sorry.
+> **ANTHOLOGY INK CLERK:** Last chance for supplies! Complete Tea! Revive Quills! Buns? No buns. Sorry.
 > **LOBBY NURSE:** Rest here first. Every chapter's harder than the last.
 
 ---

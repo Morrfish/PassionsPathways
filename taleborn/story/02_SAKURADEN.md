@@ -213,7 +213,7 @@ It grew from the stories of trainees who never give up, ninjas in moonlit forest
 ### SAK-M03: "Ambush in Kagemori Forest"
 **Type:** Main
 **Where:** Kagemori Forest   **Trigger:** cut through the bamboo after the Fist Seal   **Needs:** `SAK_KAGE_MET`, `SAK_SEAL_1`
-**Reward:** Smoke Ball x3, Fine Ink x3, Kizuna City monorail pass. Sets `SAK_FOREST_DONE`.
+**Reward:** Smoke Pellet x3, Fine Ink x3, Kizuna City monorail pass. Sets `SAK_FOREST_DONE`.
 
 > *(Tall bamboo. Mist. A bell somewhere. Then silence.)*
 > *(Three tiny ninjas drop down in front of the player. They are about seven years old.)*
@@ -1157,7 +1157,7 @@ It grew from the stories of trainees who never give up, ninjas in moonlit forest
 ### SAK-E02: "The Art of Many Shadows" (Clone Dance move tutor)
 **Type:** Evolution (move tutor)
 **Where:** Kagemori Ninja Academy   **Trigger:** talk to Master Oboro with a Kagetsune in the party (or anytime after `SAK_FOREST_DONE` for the tutor itself)   **Needs:** `SAK_FOREST_DONE`
-**Reward:** teaches **Clone Dance** (Shadow move) to Kunikit-line Echoes. Kagetsune that knows Clone Dance Ascends into Hakuretsu on its next level up. Free the first time; 3 Smoke Balls each time after.
+**Reward:** teaches **Clone Dance** (Shadow move) to Kunikit-line Echoes. Kagetsune that knows Clone Dance Ascends into Hakuretsu on its next level up. Free the first time; 3 Smoke Pellets each time after.
 
 > **OBORO:** "Ah, the child with good timing. And a Kagetsune! Four tails. Very nice."
 > **OBORO:** "It can make two shadow copies. But it's missing the dance."
@@ -1224,7 +1224,7 @@ It grew from the stories of trainees who never give up, ninjas in moonlit forest
 ### SAK-E05: "Thirty Perfect Strikes" (Ravenin → Kurozan)
 **Type:** Evolution (battle feat)
 **Where:** Yuugure Shrine Town, the Crit Dojo   **Trigger:** talk to Swordmaster Itto   **Needs:** none (best after `SAK_SEAL_3`)
-**Reward:** Crit Counter (key item: shows each Echo's critical hit count), Scope Lens (held item), and Itto's **Honing Stone** when a Ravenin reaches 30 crits (decorative; a trophy). Ravenin Ascends after landing its 30th critical hit, at the end of that battle.
+**Reward:** Crit Counter (key item: shows each Echo's critical hit count), Keen Lens (held item), and Itto's **Honing Stone** when a Ravenin reaches 30 crits (decorative; a trophy). Ravenin Ascends after landing its 30th critical hit, at the end of that battle.
 
 > **ITTO:** "HAI! Welcome to the Crit Dojo! I am Swordmaster Itto! I have never missed a vital point!"
 > **ITTO:** "...Except once. On a pumpkin. Long story."
@@ -1232,7 +1232,7 @@ It grew from the stories of trainees who never give up, ninjas in moonlit forest
 > **ITTO:** "Some moves find that spot more often. Some held items help. And some Echoes have sharp eyes."
 > **ITTO:** "A Ravenin, for example. A wandering crow swordsman! It lives to land the perfect strike!"
 > **ITTO:** "Land thirty critical hits with a Ravenin, and it will grow into something mighty!"
-> **ITTO:** "Here. A Crit Counter. It keeps track. And a Scope Lens, so your Echo sees the vital points."
+> **ITTO:** "Here. A Crit Counter. It keeps track. And a Keen Lens, so your Echo sees the vital points."
 > *(Talk again any time:)*
 > **ITTO (0 to 9 crits):** "Only {N}? Patience! A blade is sharpened one stroke at a time!"
 > **ITTO (10 to 19):** "{N}! Your Ravenin's eyes are getting keen! Like a hawk! A crow-hawk!"
@@ -1240,7 +1240,7 @@ It grew from the stories of trainees who never give up, ninjas in moonlit forest
 > **ITTO (30, after the Ascension):** "THIRTY! PERFECT! A Kurozan stands before me! I must sit down. I'm emotional."
 > **ITTO:** "Take this Honing Stone. For your trophy shelf. You don't have a trophy shelf? Get one."
 
-**Result:** gets the Crit Counter and Scope Lens. Ravenin → Kurozan after its 30th critical hit.
+**Result:** gets the Crit Counter and Keen Lens. Ravenin → Kurozan after its 30th critical hit.
 
 ---
 
@@ -1406,7 +1406,7 @@ It grew from the stories of trainees who never give up, ninjas in moonlit forest
 ## 12. Notes for other files
 
 - **New key items:** Headband (Rival's Respect marker), Fumiko's Clue Book, Blossom Bead Case + 7 Blossom Beads, Kage's Hood Scrap, Spirit Bell, Shogun's Fan (Anthology invitation token), Crit Counter, Rooftop Key, Kizuna monorail pass.
-- **New evolution / held items:** Core Drive, Moon Locket, Star Brooch, Strange Fruit, Prayer Beads, Petal Charm, Shadow Scarf, Pirate Bandana, Glow Stick, Scope Lens, Honing Stone (trophy), Spirit Ramen, Moon Mochi, Bento Box, Rice Ball, Smoke Ball, Power Cell.
+- **New evolution / held items:** Core Drive, Moon Locket, Star Brooch, Strange Fruit, Prayer Beads, Petal Charm, Shadow Scarf, Pirate Bandana, Glow Stick, Keen Lens, Honing Stone (trophy), Spirit Ramen, Moon Mochi, Bento Box, Rice Ball, Smoke Pellet, Power Cell.
 - **New flags:** `SAK_ARRIVED`, `SAK_KAGE_MET`, `SAK_FOREST_DONE`, `SAK_CITY_SAVED`, `SAK_KAGE_1_BEATEN`, `SAK_KAGE_DONE`, `SAK_LIMIT_BREAK`, `SAK_PARAGON`, `SAK_BEADS_7`, `SAK_PACT_SHOUKAI`, `SAK_PACT_MAOURYN`.
 - **Seal travel moves:** Fist = Cut, Gear = Surf, Star = Light, Blade = Climb. Follows the bible's travel-move rule (Section 3): a Seal whose move is already unlocked gives 500 coins instead. Sakuraden's routes only need these four moves.
 - **Kage after the plot:** reformed in SAK-M06; helper teacher at Kagemori. In the Cutting Room (`01`, PRO-M09) a Redacted Copy fights in Kage's room and the real Kage arrives to help.

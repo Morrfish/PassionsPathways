@@ -153,8 +153,8 @@ This guide lists every Echo in `ROSTER.md` whose "Evolves by" is anything other 
 | Porcelurk → Marionix | Level 32 at midnight | Midnight (MAR-E01); Madame Marionette, MAR-C2, `08` |
 | Marionix → Dollmother | Level 52 inside the Dollhouse Manor | Dollhouse Manor landmark, MAR-C2, `08` |
 | Balloonatic → Grinmire | Level up holding 3 Red Balloons | 3 Red Balloons, "Three Red Balloons", MAR-S02, `08` |
-| Grinmire → Carnivoad | Level up at the Carnival of Grins at night | Carnival of Grins at night; Zelda's tip, MAR-S02, `08` |
-| Carnivoad → Bigtopor | Level 54 after 27 in-game days | 27-day timer on Showtimes, MAR-E01; Zelda, MAR-S02, `08` |
+| Grinmire → Carnivoad | Level up at the Carnival of Grins at night | Carnival of Grins at night; Zinnia's tip, MAR-S02, `08` |
+| Carnivoad → Bigtopor | Level 54 after 27 in-game days | 27-day timer on Showtimes, MAR-E01; Zinnia, MAR-S02, `08` |
 | Wellwisp → Tapehaunt | Level up next to the Old Well | The Old Well, MAR-C3 / MAR-S03, `08` |
 | Tapehaunt → Screencrawl | Use a Cursed Tape, then wait 7 in-game days | Cursed Tape, "Late Fees", MAR-S03; 7-day timer, MAR-E01, `08` |
 | Revhog → Chainsnout | Level up at the Old Farmhouse | Old Farmhouse landmark; Farmhand Otis, MAR-E04, `08` |
@@ -213,9 +213,9 @@ Standard Inks (Plain, Fine, Gilded, Master) and each Realm's Ink are in `GAME_DE
 | **Petal Charm** | Held: Ki moves +20% | SAK-S06 | `02` |
 | **Shadow Scarf** | Held: holder moves first once per battle | SAK-S08 | `02` |
 | **Pirate Bandana** | Held: boosts Tide moves | SAK-S04 | `02` |
-| **Scope Lens** | Held item (crits) | SAK-E05 | `02` |
+| **Keen Lens** | Held item (crits) | SAK-E05 | `02` |
 | **Honing Stone** | Trophy for a Ravenin's 30th crit | SAK-E05 | `02` |
-| **Smoke Ball** | Pays for Clone Dance lessons after the first | SAK-M03, SAK-E02 | `02` |
+| **Smoke Pellet** | Pays for Clone Dance lessons after the first | SAK-M03, SAK-E02 | `02` |
 | **Power Cell** | Reward from the Neon Hangar battle sim | SAK-M04, SAK-E03 | `02` |
 | Spirit Ramen, Moon Mochi, Bento Box, Rice Ball, Glow Stick | Healing and battle items | SAK-S05, SAK-S02, SAK-S07, SAK-M01, SAK-S03 | `02` |
 | **Gauntlet Case** | Holds every Taleshard Echo; a Pebblox-line Echo holds the case | Curator Opal, CAP-S07 | `03` |

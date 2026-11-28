@@ -864,22 +864,22 @@ Each Seal raises the obey level cap one step and teaches a travel move. **If the
 
 ### RES-S06: "The Escort Mission"
 **Type:** Side
-**Where:** Turbo Loop to Blockton   **Trigger:** Talk to Grandpa Pokey at Turbo Loop's gate   **Needs:** `RES_SEAL_1`
+**Where:** Turbo Loop to Blockton   **Trigger:** Talk to Grandpa Dawdle at Turbo Loop's gate   **Needs:** `RES_SEAL_1`
 **Reward:** 1 treasure chest (counts toward RES-E02) with 2 Pixel Ink and 500 coins inside.
 
-> **GRANDPA POKEY:** Young one! Walk me to Blockton? My granddaughter's there. I walk... slowly.
+> **GRANDPA DAWDLE:** Young one! Walk me to Blockton? My granddaughter's there. I walk... slowly.
 > **TIPS:** TIP: Oh no. TIP: It's an escort mission. TIP: Brace yourself.
-> **GRANDPA POKEY:** I'll follow right behind you. Don't go too fast. Don't go too slow.
-> *(Grandpa Pokey walks at half speed. If the player gets too far ahead, he sits down.)*
-> **GRANDPA POKEY:** I'll just rest here. Hm. Nice bench. Is this a bench? It's a rock. Nice rock.
+> **GRANDPA DAWDLE:** I'll follow right behind you. Don't go too fast. Don't go too slow.
+> *(Grandpa Dawdle walks at half speed. If the player gets too far ahead, he sits down.)*
+> **GRANDPA DAWDLE:** I'll just rest here. Hm. Nice bench. Is this a bench? It's a rock. Nice rock.
 > *(Wild Echoes appear and battle the player, never Pokey.)*
-> **GRANDPA POKEY:** Ooh, a battle! Go get 'em! I'll cheer. Hip hip... I'm tired. Hooray.
+> **GRANDPA DAWDLE:** Ooh, a battle! Go get 'em! I'll cheer. Hip hip... I'm tired. Hooray.
 > *(At the bridge, Pokey stops.)*
-> **GRANDPA POKEY:** I don't like bridges. Can you hold my hand? There. Better.
+> **GRANDPA DAWDLE:** I don't like bridges. Can you hold my hand? There. Better.
 > *(Arriving in Blockton. Bex runs out.)*
 > **BUILDER BEX:** GRANDPA! You walked all the way?!
-> **GRANDPA POKEY:** This kind Pathfinder walked me. Very patiently. Mostly.
-> **GRANDPA POKEY:** Here. My old adventuring chest. I don't need what's in it. I need my granddaughter.
+> **GRANDPA DAWDLE:** This kind Pathfinder walked me. Very patiently. Mostly.
+> **GRANDPA DAWDLE:** Here. My old adventuring chest. I don't need what's in it. I need my granddaughter.
 > **TIPS:** TIP: Okay, that was a nice one. TIP: I take back the "brace yourself."
 
 **Result:** opens a treasure chest (counts toward RES-E02) with 2 Pixel Ink and 500 coins. (If done before RES-C2, Bex says, "You're the one who brought Grandpa! You get a discount on losing to me.")
@@ -909,7 +909,7 @@ Each Seal raises the obey level cap one step and teaches a travel move. **If the
 > **TROPHY TESS:** I give out achievements. For everything. Big things. Tiny things. Silly things.
 > **TROPHY TESS:** Come back when you've done more stuff. I'll know. I always know.
 > *(Achievements list, checked each visit:)*
-> *"Talked to Tess" · "Saved at 5 different crystals" · "Caught a Pixel Echo in High Score" · "Lost a race to a wall-cheater" · "Ate Chef Sizzle's soup" · "Freed Fred" · "Walked Grandpa Pokey" · "Un-clipped Nell" · "Beat a Chapter Master" · "Did the forbidden glitch" · "Said 'potato' to Moss" · "Recovered the Continue Taleshard"*
+> *"Talked to Tess" · "Saved at 5 different crystals" · "Caught a Pixel Echo in High Score" · "Lost a race to a wall-cheater" · "Ate Chef Sizzle's soup" · "Freed Fred" · "Walked Grandpa Dawdle" · "Un-clipped Nell" · "Beat a Chapter Master" · "Did the forbidden glitch" · "Said 'potato' to Moss" · "Recovered the Continue Taleshard"*
 > **TROPHY TESS (at 12):** DING DING DING! Achievement: "Got All The Achievements"! That's the best one!
 > **TROPHY TESS:** Here's the Gold Controller. Put it in your room. It doesn't do anything. That's the point.
 
@@ -959,7 +959,7 @@ Loose rings on routes come back once a week.
 > **LOCKETT:** Open twenty with one in your party, and it'll take up the sword for good.
 > **LOCKETT (20+):** Twenty! Da-da-da-DAAA! That's the sound chests make. In my heart.
 
-**Chest locations (24):** Spawn Point (2: inn attic, behind the square cow); Level 1-1 Plains (3: on top of pipes); Sporewood (3); Sporeburg (1: Elder Truffle's cellar); Turbo Loop (2: pit garage, secret shortcut); RES-S06 Grandpa Pokey's chest (1); Blockton (2); Deep Mine (3: one per floor); Coin-Op City (2: RES-S07 stuck chest, prize counter); Checkpoint Keep (2: Lyle's fixed dungeon, Lockett's shop); Lag Temple (2); Glitch Fields (1: upside-down tree).
+**Chest locations (24):** Spawn Point (2: inn attic, behind the square cow); Level 1-1 Plains (3: on top of pipes); Sporewood (3); Sporeburg (1: Elder Truffle's cellar); Turbo Loop (2: pit garage, secret shortcut); RES-S06 Grandpa Dawdle's chest (1); Blockton (2); Deep Mine (3: one per floor); Coin-Op City (2: RES-S07 stuck chest, prize counter); Checkpoint Keep (2: Lyle's fixed dungeon, Lockett's shop); Lag Temple (2); Glitch Fields (1: upside-down tree).
 
 **Result:** a Wanderko that levels up after 20 chests opened (with it in the party) Ascends into **Bladesong**. Sets `RES_CHESTS` (count).
 
@@ -1117,7 +1117,7 @@ Lines marked *(after X)* replace the normal line once that flag is set.
 
 ### Blockton and the Deep Mine
 > **BUILDER BEX:** Next block. Then the next. *(Her castle grows a tower for each Seal you have.)*
-> **GRANDPA POKEY (after RES-S06):** I walked here, you know. With help. Slowly. Best walk of my life.
+> **GRANDPA DAWDLE (after RES-S06):** I walked here, you know. With help. Slowly. Best walk of my life.
 > **MINER MOXIE:** Decorative lava! Decorative! Stop asking!
 > **BLOCK KID STEVIE:** I built a house out of dirt. Mom says it's "rustic."
 > **ARCHITECT ARLO:** In Blockton, round things are illegal. Not really. But I glare at them.

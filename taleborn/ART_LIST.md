@@ -228,7 +228,7 @@ Banana Peel, Painted Tunnel, Giant Magnet, Falling Anvil, Honey Jar, Olive Branc
 ### Sovereign Crests: 14 (one per Sovereign, a round medallion of its symbol) + Paragon Eggs: 7 (one per Paragon, patterned like its line)
 
 ### Healing and everyday items: about 14
-Tonic, Super Tonic, Max Tonic, Full Restore Tonic, Revive Quill, Max Revive Quill, Burn Salve, Thaw Tea, Wake Bell, Antidote, Calm Charm (cures Fear), Clarity Tea (cures Sanity), Bond Treat, Repel Spray
+Tonic, Super Tonic, Max Tonic, Complete Tonic, Revive Quill, Grand Revive Quill, Burn Salve, Thaw Tea, Wake Bell, Antidote, Calm Charm (cures Fear), Clarity Tea (cures Sanity), Bond Treat, Repel Spray
 
 **Item total: about 100 icons.**
 
