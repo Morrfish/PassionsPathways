@@ -129,7 +129,7 @@ FAMILIES = [
         nod="Pegasus, the winged horse whose hoof struck open a spring (Greek)",
         stages=[
             ("Cloudcolt", "Gale", "white foal with stubby feathered wings and a mane like a fluffy puff of cloud"),
-            ("Skystride", "Gale/Divine", "winged white horse with gold-leaf feathers, a spring of water bursting where its hoof lands"),
+            ("Springwing", "Gale/Divine", "winged white horse with gold-leaf feathers, a spring of water bursting where its hoof lands"),
             ("Starsteed", "Gale/Radiant", "great winged stallion soaring among constellations, wings of marble white edged in gold"),
         ],
         evos=["Level 22 at the Oracle's Spring", "Max Bond, then level up at night"],
@@ -201,9 +201,10 @@ FAMILIES = [
             ("Ringeel", "Tide", "little sea serpent biting its own tail to make a ring, sea-green scales and round curious eyes"),
             ("Tidecoil", "Tide/Venom", "long sea serpent coiled in loops, frothy waves along its spines, venom-green fangs"),
             ("Brinewyrm", "Tide/Venom", "giant sea serpent rising from a stormy sea, barnacled scales and a crest of whitecaps"),
+            ("Abyssring", "Tide/Shadow", "titanic sea serpent sinking into the dark deep, ring-shaped scars glowing lapis along its length"),
             ("Oceanouros", "Tide/Divine", "endless serpent circling the whole sea, tail in its jaws, waves cresting over its gold-tipped spines"),
         ],
-        evos=["Level 20", "Level 38 while it rains", "Level 60"],
+        evos=["Level 20", "Level 38 while it rains", "Level 52 at night", "Level 64"],
     ),
     dict(
         line="Eightrot",
@@ -334,10 +335,11 @@ FAMILIES = [
         stages=[
             ("Gatecarp", "Tide", "little gold koi with long whisker barbels and a tiny pearl on its forehead"),
             ("Leapkoi", "Tide/Gale", "koi leaping up a waterfall, fins stretching into wing-like fans and small horns budding"),
+            ("Gatefin", "Tide/Gale", "young carp-dragon with a koi body, a short whiskered snout and new horns glittering at the Dragon Gate"),
             ("Rainwyrm", "Tide/Divine", "jade-green dragon with koi scales and long whiskers, holding a pearl and calling down rain"),
             ("Seathrone", "Tide/Divine", "majestic dragon king of the sea coiled around a coral palace, pearl in its claw, a robe of waves"),
         ],
-        evos=["Level 20", "Level 40 while it rains on the Span of Lanterns", "Use a Dragon Pearl"],
+        evos=["Level 20", "Level 32 at a waterfall on the Span of Lanterns", "Level 44 while it rains", "Use a Dragon Pearl"],
     ),
     dict(
         line="Pebbleshell",
