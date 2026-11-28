@@ -170,6 +170,7 @@ window.TB = window.TB || {};
     npcs() { return (this.map.npcs || []).filter((n) => !n.cond || n.cond()); },
     npcAt(x, y) { return this.npcs().find((n) => (typeof n.x === "function" ? n.x() : n.x) === x && (typeof n.y === "function" ? n.y() : n.y) === y); },
     blocked(x, y) {
+      if (TB.DBG && TB.DBG.walkThroughWalls && x >= 0 && y >= 0 && x < this.map.w && y < this.map.h) return false;
       if (TB.isSolidTile(this.tileAt(x, y))) {
         const w = (this.map.warps || []).find((w) => w.x === x && w.y === y);
         return !w;
@@ -257,7 +258,7 @@ window.TB = window.TB || {};
       for (const b of this.map.buildings || []) if (b.door && b.door.x === x && b.door.y === y && b.door.to) return this.doWarp(b.door);
       const trig = (this.map.triggers || []).find((t) => x >= t.x && x < t.x + (t.w || 1) && y >= t.y && y < t.y + (t.h || 1) && (!t.cond || t.cond()));
       if (trig) return this.run(() => trig.run());
-      if (this.tileAt(x, y) === '"' && this.map.encounters && TB.S.party.length && Math.random() < (this.map.encounters.rate || 0.1)) {
+      if (this.tileAt(x, y) === '"' && !(TB.DBG && TB.DBG.noEncounters) && this.map.encounters && TB.S.party.length && Math.random() < (this.map.encounters.rate || 0.1)) {
         return this.run(() => TB.wildBattle(this.map.encounters.table));
       }
     },

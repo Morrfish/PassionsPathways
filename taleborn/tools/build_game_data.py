@@ -90,6 +90,10 @@ def main():
         for r in arows:
             key = f"{int(r['dex']):03d}_{slug(r['name'])}"
             n = int(r["stage"].split()[0])
+            if "(form)" in r["stage"] and n == 3:
+                out[prev_alt]["next"] = key
+                prev_alt = key
+                continue
             if "(form)" in r["stage"]:
                 src = main[0]
                 how = next((p.split(" -> ")[0] for p in out[src]["evoText"].split(": ", 1)[-1].split("; ")

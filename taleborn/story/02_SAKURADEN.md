@@ -3319,3 +3319,23 @@ These cover every new evolution that needs no item: time, weather, place, Bond o
 - **New key items:** Tower Pass, The Last Reel, Archive Pass, Training Diary, Shiden's Rival List. **New flags:** listed at the top of Section 13.
 - **Hiatus** is a new Redactor (not an Admin). He has no Cutting Room room in `01`; if `SAK_HIATUS_DONE` is set before Interlude III, a short extra line plays there (Kage: "Hiatus says hi. He's watching this on the monitors. Live.").
 - **Names checked against the rules:** every Echo name above is copied from `tools/expansion/sakuraden.py`. "Comet Courier" is a made-up show inside the game.
+
+### New evolution stages (every family evolves at least twice)
+
+| Family | New stage(s) | How it evolves | Where / how the player learns it |
+|---|---|---|---|
+| Ippanmo | Ippanken → Ippanrai → Ippanzen | Ippanmo Lv 30 → Ippanken; Ippanken after 20 wins with a single hit (Training Diary) → Ippanrai; Ippanrai Lv 60 after the Final Arc is cleared → Ippanzen | Fan Club Kid Pochi (SAK-N, Hinode Castle): "One punch, twenty times! Then one day it'll just... sit on a mountain. After the very end." The counter is in the Training Diary (SAK-E15) |
+| Fudalet (Fudakaze) | Arashifuda | Level 36 | Card-keeper Kotone (SAK-S14/S15): "Every card spirit grows up once more. Wind is the easy one. Just keep training!" |
+| Fudalet (Fudamizu) | Umifuda | Level up in rainy weather | Kotone; Hill Watcher Sorao (SAK-N) points to Hidamari Hill's rain |
+| Fudalet (Fudahomura) | Kaenfuda | Level 36 in daytime | Kotone |
+| Fudalet (Fudaiwa) | Daichifuda | Level up at the Ichiban Steps | Kotone; Old Sensei Goro (SAK-N): "A rock-card glider climbed my steps and grew roots!" |
+| Fudalet (Fudarai) | Ikazufuda | Level up in a thunderstorm | Kotone; thunderstorms are on the Noticeboard (PRO-E04) |
+| Fudalet (Fudakage) | Yamifuda | Level 40 on a new-moon night | Kotone; moon calendar on the Noticeboard (PRO-E04) |
+| Fudalet (Fudayuki) | Hyoufuda | Level 40 in Yukimi Highlands | Kotone; Skater Yuzuki (SAK-N) |
+| Fudalet (Fudahikari) | Hoshifuda | Use a **Star Card** (new item) | Kotone gives the Star Card once the Lorebook has all seven other Fudalet forms: "You found every spirit! The light card wants to be a star now." |
+| Campmot | Takibimot → Hoshimot | Yamamot Lv 40 → Takibimot; Takibimot levels up on Final Arc Peak on a meteor-shower night → Hoshimot | Camper Fuyumi (SAK-S26/S27, and her phone calls): "Next time there's a meteor shower, take it up Final Arc Peak. Best campsite in the Realm." |
+| Yuujinuki | Shinkinuki | Ookinuki levels up at dusk after 50 in-game days in your party | Shrine Acolyte Hotaru, Yuugure at dusk: "The big ones become guardians when they've walked beside you a long time. Fifty days. At dusk." |
+| Bakuzura | Bakuhana → Bakuseiza → Bakuteiou | Daibakuzura Lv 38 → Bakuhana; Bakuhana levels up at night while knowing Grand Kaboom → Bakuseiza; use a **Crimson Fuse** (new item) on Bakuseiza → Bakuteiou | Fireworks Master Dondon (SAK-E16): "Night shows are the best shows!" Dondon sells the Crimson Fuse (3,000 coins) after SAK-E16 |
+| Tenotora | Sotsutora | Koitora Lv 42 with a Dread-type in the party | Tiger-Taming Student Kohei (SAK-N): "It's softer around scary-looking friends. Weird, right? Bring one along and it'll graduate." |
+| Omotekura | Kamenkura → Tomokura | Omotekura Lv 34 at night → Kamenkura; Kamenkura with max Bond levels up with a full party of six → Tomokura | Bath Keeper Oyu (SAK-N, SAK-S28): "It grows at night, when the baths are full. And once it has a whole party of friends... it takes the mask off." |
+| Hokihari | Kazehari → Sorahari | Takuhari Lv 36 → Kazehari; Kazehari levels up in windy weather holding the Courier Broom Charm → Sorahari | Postmistress Kaede (SAK-S30): "On windy days the big couriers fly above the clouds. Keep the charm on it." |

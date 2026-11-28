@@ -19,7 +19,7 @@ for b in B.BRANCHES.values():
 for k, fs in load().items():
     if k == key: continue
     for f in fs:
-        for s in f["stages"] + f.get("split", {}).get("stages", []) + [(x[1],) for x in f.get("forms", [])]:
+        for s in f["stages"] + f.get("split", {}).get("stages", []) + [(x[1],) for x in f.get("forms", [])] + [(x[4][1],) for x in f.get("forms", []) if len(x) > 4]:
             names[s[0].lower()] = k
 err = []
 seen = set()
@@ -32,7 +32,15 @@ for f in fams:
     if st[0][0] != ln: err.append(f"{ln}: line name must equal first stage name")
     if not 1 <= len(st) <= 5: err.append(f"{ln}: 1-5 stages")
     if len(f["evos"]) != len(st) - 1: err.append(f"{ln}: evos must have {len(st)-1} entries")
-    allst = list(st) + list(f.get("split", {}).get("stages", [])) + [(x[1], x[2], x[3]) for x in f.get("forms", [])]
+    allst = list(st) + list(f.get("split", {}).get("stages", [])) + [(x[1], x[2], x[3]) for x in f.get("forms", [])] + [tuple(x[4][1:4]) for x in f.get("forms", []) if len(x) > 4]
+    # every path must have at least 3 stages (two evolutions)
+    if "forms" in f:
+        for x in f["forms"]:
+            if len(x) < 5: err.append(f"{ln}: form {x[1]} needs a final stage (baby -> form -> final)")
+    else:
+        if len(st) < 3: err.append(f"{ln}: needs at least 3 stages (has {len(st)})")
+        if "split" in f and f["split"]["at"] + 1 + len(f["split"]["stages"]) < 3:
+            err.append(f"{ln}: split path is shorter than 3 stages")
     if "forms" in f and len(st) != 1: err.append(f"{ln}: forms only on a 1-stage line")
     if "split" in f:
         sp = f["split"]
@@ -44,7 +52,7 @@ for f in fams:
         seen.add(n.lower())
         chk_types(n, t)
         if len(look) < 40: err.append(f"{n}: look too short")
-print(f"{key}: {len(fams)} families, {sum(len(f['stages']) + len(f.get('split', {}).get('stages', [])) + len(f.get('forms', [])) for f in fams)} creatures, "
+print(f"{key}: {len(fams)} families, {sum(len(f['stages']) + len(f.get('split', {}).get('stages', [])) + sum(2 if len(x) > 4 else 1 for x in f.get('forms', [])) for f in fams)} creatures, "
       f"{sum(1 for f in fams if 'split' in f)} splits, {sum(1 for f in fams if 'forms' in f)} multi-form")
 print("\n".join(err) if err else "OK")
 sys.exit(1 if err else 0)

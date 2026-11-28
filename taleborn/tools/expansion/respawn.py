@@ -58,8 +58,10 @@ FAMILIES = [
         stages=[
             ("Snoutle", "Pixel", "round teal elephant shrew with a huge tube snout hopping on an isometric cube, a tiny @!#? speech bubble"),
             ("Cubesnoot", "Pixel/Mind", "springy teal elephant shrew on top of a color-flipped cube pyramid, glowing cubes and a floating disc beside it"),
+            ("Pyramisnoot", "Pixel/Mind", "tall teal elephant shrew crowned with a tiny cube pyramid, every cube flashing a new color as its trumpet snout honks"),
+            ("Discsnorkel", "Pixel/Gale", "grand teal elephant shrew riding a spinning rainbow disc high over a vast glowing cube pyramid, a giant @!#? bubble trailing"),
         ],
-        evos=["Score 10,000 in Stack Attack"],
+        evos=["Score 10,000 in Stack Attack", "Level 36", "Level up in the Bonus Basement holding a Spin Disc"],
     ),
     # 6. Arcade: vector ship that splits rocks
     dict(
@@ -78,8 +80,12 @@ FAMILIES = [
         nod="the very first two-paddle tennis blip game",
         stages=[
             ("Paddlay", "Pixel", "flat white rectangular manta ray beating a square pixel ball back and forth across a dashed center line"),
+            ("Rallyray", "Pixel", "wider white pixel manta ray with paddle-flat fins, returning two square balls at once with a bright blip"),
+            ("Spinray", "Pixel/Gale", "white pixel manta ray twisting mid-swing so the square ball curves, dotted spin trails curling off its fin tips"),
+            ("Volleyray", "Pixel/Volt", "big glowing manta ray hovering at the net line, fins crackling as it smashes pixel balls into a scoreboard"),
+            ("Courtmanta", "Pixel/Volt", "colossal white manta ray filling a whole pixel court, two giant paddle fins framing a blazing 21-0 scoreboard overhead"),
         ],
-        evos=[],
+        evos=["Level 14", "Level up while it knows a Gale-type move", "Level 34", "Win 5 battles in a row in the Bonus Basement"],
     ),
     # 8. Platformer: robot hero who copies bosses' weapons
     dict(
@@ -361,8 +367,9 @@ FAMILIES = [
         stages=[
             ("Slingpuff", "Gale", "round grumpy puffin with thick eyebrows sitting in a wooden slingshot pouch"),
             ("Towerpuff", "Gale/Stone", "big round furious puffin cannonballing into a wobbly wooden tower, planks flying"),
+            ("Siegepuff", "Gale/Stone", "huge armored puffin with thunderous eyebrows perched on a giant slingshot fort, a toppled stone castle smoking below"),
         ],
-        evos=["Knock down 50 towers (win 50 battles with a physical move)"],
+        evos=["Knock down 50 towers (win 50 battles with a physical move)", "Level 42"],
     ),
     # 31. Indie: single-stage endless flapper
     dict(
@@ -370,8 +377,11 @@ FAMILIES = [
         nod="the impossibly hard one-tap mobile game about flapping between pipes",
         stages=[
             ("Flapfin", "Gale", "tiny orange goldfish with stubby feathered wings flapping wildly between striped pixel columns"),
+            ("Pipefin", "Gale/Pixel", "plump orange goldfish with bigger feathered wings gliding through a gap in green pipes, a score counter ticking above"),
+            ("Gapfin", "Gale/Pixel", "sleek orange goldfish with sharp swept wings threading three pipe gaps at once, a gold medal blinking on its fin"),
+            ("Skyfinnow", "Gale/Radiant", "majestic orange goldfish with wide golden wings soaring above a whole forest of pipes, sunrise pixels glittering behind it"),
         ],
-        evos=[],
+        evos=["Level 18", "Score 100 pipes in the Pipe Garden flap course", "Level up after walking 3,000 steps with it leading your party"],
     ),
     # 32. Racing: hover machines at impossible speed
     dict(
@@ -441,8 +451,10 @@ FAMILIES = [
         nod="the horrible goose who terrorizes a quiet village by stealing things and honking",
         stages=[
             ("Honkgoose", "Toon", "smug white goose waddling off with a gardener's key in its beak, mid honk, a straw hat on its head"),
+            ("Honkander", "Toon/Gale", "bigger smug white goose sprinting through a garden with a rake, a bell and a sandwich, honk lines flying"),
+            ("Havocgoose", "Toon/Dread", "towering white goose wearing a stolen crown of keys and hats, wings spread wide over a panicked village, one enormous honk"),
         ],
-        evos=[],
+        evos=["Level 20", "Level up in Harvest Hollow while holding an item it stole in battle"],
     ),
     # 38. Farming: little forest spirits and community bundles
     dict(
@@ -451,8 +463,10 @@ FAMILIES = [
         stages=[
             ("Bundlet", "Verdant", "tiny round leaf spirit with a sprout on top and dot eyes, holding a bundle of parsnips"),
             ("Bundlebloom", "Verdant/Spirit", "glowing green leaf spirit carrying a wrapped bundle, a ring of tiny colored spirits dancing"),
+            ("Hallkeeper", "Verdant/Spirit", "large round leaf spirit with a leafy roof-shaped crown, cradling a glowing community hall lantern, spirits on its arms"),
+            ("Bloomwarden", "Verdant/Divine", "grand tree-sized leaf spirit with a flowering canopy and a golden star sprout, a whole valley of colored spirits circling"),
         ],
-        evos=["Give it 6 different berries, flowers or fish (Level 25+)"],
+        evos=["Give it 6 different berries, flowers or fish (Level 25+)", "Level up after the Harvest Hollow Community Hall is restored", "Level 55 at dawn"],
     ),
     # 39. Life sim: gibberish neighbors and the mood gem
     dict(
@@ -507,8 +521,9 @@ FAMILIES = [
         stages=[
             ("Lyrebeat", "Toon", "small brown lyrebird in a little beanie with a microphone, tail feathers curled like a music staff"),
             ("Rhymebird", "Toon/Mind", "lyrebird rapper with a gold chain and its lyre-shaped tail fanned like a stage backdrop, notes flying"),
+            ("Anthemlyre", "Toon/Radiant", "regal lyrebird headliner on a glowing stage, its giant golden lyre tail lit like a speaker wall, a crowd of notes cheering"),
         ],
-        evos=["Win 10 battles with sound moves (Lv 30+)"],
+        evos=["Win 10 battles with sound moves (Lv 30+)", "Level 45 holding a Gold Mic"],
     ),
     # 44. Strategy/MMO: the prince corrupted by a cursed runeblade (SPLIT)
     dict(
@@ -533,8 +548,10 @@ FAMILIES = [
         stages=[
             ("Chargelet", "Brawl", "tiny bantam chick in a bucket helmet, flapping into battle with a wooden sword and a chicken-leg snack"),
             ("Raidrooster", "Brawl/Metal", "reckless rooster knight in plate armor charging alone at a dragon, shouting with its beak wide open"),
+            ("Warcrower", "Brawl/Metal", "battle-scarred rooster warlord in dented plate with a raid banner on its back, crowing so loud the banner ripples"),
+            ("Mythroost", "Brawl/Radiant", "legendary golden-plumed rooster champion in shining armor atop a defeated dragon, beak open in a victory crow of light"),
         ],
-        evos=["Win a battle using the first move every turn 25 times"],
+        evos=["Win a battle using the first move every turn 25 times", "Level 40 with 2 or more other Brawl-type Echoes in your party", "Level up after your first raid is done"],
     ),
     # 46. Stealth: the cardboard box soldier and his clone brother (SPLIT)
     dict(
@@ -571,11 +588,13 @@ FAMILIES = [
         stages=[
             ("Crewpole", "Pixel", "little tadpole in a round bubble space helmet with a backpack oxygen tank, waving a task tablet"),
             ("Taskfrog", "Pixel/Mind", "young spacefaring frog in a puffy suit with a bubble helmet, a completed task checklist glowing"),
+            ("Bridgefrog", "Pixel/Radiant", "tall frog captain in a gleaming star-badged spacesuit at a ship's wheel of screens, every task light on the console green"),
         ],
-        evos=["Level 24 during the day"],
+        evos=["Level 24 during the day", "Level 42 on the Orbit Deck bridge"],
         split=dict(at=0, method="Level 24 at night holding a Sabotage Chip", stages=[
             ("Sustoad", "Pixel/Shadow", "shifty spacesuit toad with a bubble helmet hiding a mouth full of needle teeth, venting through a grate"),
-        ]),
+            ("Ventoad", "Shadow/Venom", "huge sly spacesuit toad bursting from a floor vent, cracked bubble helmet, long tongue and red emergency lights spinning"),
+        ], evos=["Win 3 battles in a row at night"]),
     ),
     # 49. Roguelike: underworld prince escaping again and again
     dict(
@@ -598,14 +617,14 @@ FAMILIES = [
         ],
         evos=[],
         forms=[
-            ("Use a Knight Crest", "Valorkit", "Metal/Brawl", "pixel kitten knight in heavy blue plate armor with a big sword and a kite shield"),
-            ("Use an Arcane Scroll", "Spellkit", "Mind/Blaze", "pixel kitten mage in a pointed blue straw hat and robe, eyes glowing yellow, a fire spell in its paw"),
-            ("Use a Shade Cloak", "Sneakit", "Shadow/Pixel", "pixel kitten rogue in a dark green hood with twin daggers and a jingling stolen coin purse"),
-            ("Use a Mend Charm", "Healkit", "Radiant/Spirit", "pixel kitten healer in a white robe with red trim, a staff topped with a glowing heart"),
-            ("Use a Longbow Token", "Archkit", "Verdant/Gale", "pixel kitten ranger in a leaf cloak drawing a longbow, a feather in its cap"),
-            ("Use a Lute Pick", "Bardkit", "Toon/Mind", "pixel kitten bard in a plumed hat strumming a lute, glowing music notes buffing friends"),
-            ("Use Monk Wraps", "Fistkit", "Ki/Brawl", "pixel kitten monk with bandaged paws and a topknot, mid flying kick in an orange gi"),
-            ("Use a Summon Gem", "Callkit", "Divine/Pixel", "pixel kitten summoner with a horn headband and a giant spectral beast rising behind it"),
+            ("Use a Knight Crest", "Valorkit", "Metal/Brawl", "pixel kitten knight in heavy blue plate armor with a big sword and a kite shield", ("Level 40", "Aegiskit", "Metal/Radiant", "pixel kitten paladin in gleaming gold-trimmed plate with a tower shield and a glowing greatsword, a cape snapping behind")),
+            ("Use an Arcane Scroll", "Spellkit", "Mind/Blaze", "pixel kitten mage in a pointed blue straw hat and robe, eyes glowing yellow, a fire spell in its paw", ("Level up while it knows 4 Mind or Blaze moves", "Sagekit", "Mind/Blaze", "pixel kitten archmage in a tall starry hat and long robe, eyes blazing gold, three spell circles orbiting its paws")),
+            ("Use a Shade Cloak", "Sneakit", "Shadow/Pixel", "pixel kitten rogue in a dark green hood with twin daggers and a jingling stolen coin purse", ("Level 38 at night", "Shadekit", "Shadow/Pixel", "pixel kitten master thief in a flowing black hood, twin glowing daggers and a cloak of flickering missing pixels")),
+            ("Use a Mend Charm", "Healkit", "Radiant/Spirit", "pixel kitten healer in a white robe with red trim, a staff topped with a glowing heart", ("Level up with max Bond", "Saintkit", "Radiant/Divine", "pixel kitten high healer in white and gold vestments, a halo of hearts and a tall staff raining soft light")),
+            ("Use a Longbow Token", "Archkit", "Verdant/Gale", "pixel kitten ranger in a leaf cloak drawing a longbow, a feather in its cap", ("Level up after walking 3,000 steps with it leading your party", "Wildkit", "Verdant/Gale", "pixel kitten master ranger in a mossy cloak with a great antler bow, a hawk companion on its shoulder")),
+            ("Use a Lute Pick", "Bardkit", "Toon/Mind", "pixel kitten bard in a plumed hat strumming a lute, glowing music notes buffing friends", ("Win 10 battles in a row", "Maestrokit", "Toon/Mind", "pixel kitten maestro in a grand feathered hat, a golden lute and a baton conducting a swirling orchestra of notes")),
+            ("Use Monk Wraps", "Fistkit", "Ki/Brawl", "pixel kitten monk with bandaged paws and a topknot, mid flying kick in an orange gi", ("Win 20 battles using only physical moves", "Zenkit", "Ki/Brawl", "pixel kitten grandmaster in a flowing saffron gi, floating cross-legged, a ring of chi fists glowing around it")),
+            ("Use a Summon Gem", "Callkit", "Divine/Pixel", "pixel kitten summoner with a horn headband and a giant spectral beast rising behind it", ("Level 50 in New Game+", "Eidolkit", "Divine/Pixel", "pixel kitten grand summoner with a jeweled horn crown, three towering spectral beasts rising from a glowing gate")),
         ],
     ),
 ]

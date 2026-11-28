@@ -136,8 +136,10 @@ FAMILIES = [
         stages=[
             ("Cagepeep", "Toon/Gale", "tiny lilac finch chick with an enormous round head, huge innocent green eyes and three feathers on top, sitting on a swing perch"),
             ("Belfinch", "Gale/Toon", "lilac finch with a huge round head riding a swinging golden birdcage like a flying ship, innocent wide eyes, a mallet hidden behind its back"),
+            ("Gildcaptain", "Gale/Toon", "lilac finch in a tiny captain's hat steering a great flying birdcage-galleon with yellow silk sails, its mallet now the ship's wheel"),
+            ("Aviarkeep", "Gale/Metal", "regal lilac finch atop a towering golden aviary-fortress drifting through the clouds, a giant mallet on its back, eyes still sweetly innocent"),
         ],
-        evos=["Defeat 15 Brawl-type Echoes (it always beats the big bruisers)"],
+        evos=["Defeat 15 Brawl-type Echoes (it always beats the big bruisers)", "Level 34", "Level up during a windstorm (its cage-ship catches the gale)"],
     ),
     dict(
         line="Glumrus",
@@ -229,8 +231,10 @@ FAMILIES = [
         nod="the cool, silent, slinky cat burglar who tiptoes to a jazzy theme",
         stages=[
             ("Tiptoenet", "Toon/Shadow", "long slinky mint-green genet with half-closed cool eyes, a long ringed tail and an endless tiptoe stride, never says a word"),
+            ("Slinkgenet", "Toon/Shadow", "taller mint-green genet tiptoeing along a rooftop ledge on the very tips of its toes, ringed tail curled like a question mark, cool half-lidded eyes"),
+            ("Nocturnet", "Shadow/Toon", "grand mint-green genet gliding through moonlit streets in impossibly long silent strides, ringed tail trailing stardust, a smug cool smile"),
         ],
-        evos=[],
+        evos=["Level 24", "Level up in Technicolor Crossing at night (its jazzy theme plays from nowhere)"],
     ),
     dict(
         line="Sourpine",
@@ -265,8 +269,10 @@ FAMILIES = [
         stages=[
             ("Lumpnewt", "Toon/Stone", "orange modeling-clay newt with a lopsided bump on its head, visible thumbprints and wobbly bendable legs, stop-motion clay texture"),
             ("Moldamander", "Stone/Toon", "tall orange clay salamander stretching into shapes, stepping out of an open storybook, thumbprints and clay seams showing"),
+            ("Kilnamander", "Stone/Toon", "big kiln-fired orange clay salamander with a glossy glazed shine, its head bump grown into a proud crest, thumbprints baked in"),
+            ("Fablemander", "Stone/Mind", "towering orange clay salamander striding out of a giant storybook, a clay pony pal riding its back, whole storybook scenes sculpted along its body"),
         ],
-        evos=["Level up holding a Storybook (Bijou Cinema lobby): it walks into the pages"],
+        evos=["Level up holding a Storybook (Bijou Cinema lobby): it walks into the pages", "Level 36", "Level up at max Bond at the Bijou Cinema (it takes you into the story)"],
     ),
     dict(
         line="Capshrew",
@@ -329,14 +335,14 @@ FAMILIES = [
         ],
         evos=[],
         forms=[
-            ("Use a Coral Paintbrush", "Paintblob", "Toon/Verdant", "fuzzy charcoal-grey pear blob shaping its body into an easel, paint smears on its belly, holding a brush in one stretch"),
-            ("Level up at the WACKO Factory", "Gearblob", "Toon/Metal", "sky-blue pear blob in round goggles shaping one arm into a wrench and the other into a beaker"),
-            ("Level up at the Bijou Cinema while it knows a sound move", "Tuneblob", "Toon/Mind", "mint-green pear blob shaping itself into a tuba, music notes floating out of its bell"),
-            ("Level up in Bubbleton", "Tideblob", "Toon/Tide", "aqua pear blob shaped like a little submarine with a periscope tuft, fish friends swimming around it"),
-            ("Level up holding a Storybook", "Readblob", "Mind/Toon", "tangerine pear blob in reading glasses shaping itself into a bookshelf, a book open on its tummy"),
-            ("Level up at Spookington Manor at night", "Shadeblob", "Toon/Shadow", "midnight-purple pear blob shaped like a creaky haunted armchair, glowing eyes in the cushion"),
-            ("Level up at Lightbox Studios", "Shineblob", "Toon/Radiant", "glossy gold pear blob with soft 3D shine shaping itself into a movie camera, lens-flare sparkles"),
-            ("Level up on Whistle Lane at dawn", "Bloomblob", "Verdant/Toon", "sunny-yellow pear blob shaped like a flowerpot, birds and rabbits napping in the flowers growing from its head"),
+            ("Use a Coral Paintbrush", "Paintblob", "Toon/Verdant", "fuzzy charcoal-grey pear blob shaping its body into an easel, paint smears on its belly, holding a brush in one stretch", ("Level 40", "Muralblob", "Toon/Verdant", "big charcoal-grey pear blob stretched into a whole painted wall, a bright mural of the realm across its body, a brush in every stretch")),
+            ("Level up at the WACKO Factory", "Gearblob", "Toon/Metal", "sky-blue pear blob in round goggles shaping one arm into a wrench and the other into a beaker", ("Level up holding a Space Modulator", "Gizmoblob", "Toon/Metal", "large sky-blue pear blob in goggles shaped into a whirring workshop, gears, wrenches and bubbling beakers sprouting from its body")),
+            ("Level up at the Bijou Cinema while it knows a sound move", "Tuneblob", "Toon/Mind", "mint-green pear blob shaping itself into a tuba, music notes floating out of its bell", ("Level up at max Bond while it knows Torch Song", "Bandblob", "Toon/Mind", "big mint-green pear blob shaped into a whole marching band at once, tuba, drum and trumpets, music notes swirling around it")),
+            ("Level up in Bubbleton", "Tideblob", "Toon/Tide", "aqua pear blob shaped like a little submarine with a periscope tuft, fish friends swimming around it", ("Level up during rain", "Fleetblob", "Toon/Tide", "large aqua pear blob shaped into a grand submarine with portholes and twin periscopes, a whole school of fish escorting it")),
+            ("Level up holding a Storybook", "Readblob", "Mind/Toon", "tangerine pear blob in reading glasses shaping itself into a bookshelf, a book open on its tummy", ("Level 42", "Tomeblob", "Mind/Toon", "tall tangerine pear blob in reading glasses shaped into a towering library, ladders on its sides, books flying open around it")),
+            ("Level up at Spookington Manor at night", "Shadeblob", "Toon/Shadow", "midnight-purple pear blob shaped like a creaky haunted armchair, glowing eyes in the cushion", ("Level up at Spookington Manor during fog", "Hauntblob", "Toon/Shadow", "large midnight-purple pear blob shaped into a whole creaky haunted parlor, glowing eyes in every portrait and cushion")),
+            ("Level up at Lightbox Studios", "Shineblob", "Toon/Radiant", "glossy gold pear blob with soft 3D shine shaping itself into a movie camera, lens-flare sparkles", ("Win 20 battles with it leading the party", "Glamblob", "Toon/Radiant", "big glossy gold pear blob shaped into a premiere stage with spotlights and a red carpet, lens flares bursting from its shine")),
+            ("Level up on Whistle Lane at dawn", "Bloomblob", "Verdant/Toon", "sunny-yellow pear blob shaped like a flowerpot, birds and rabbits napping in the flowers growing from its head", ("Walk 5,000 steps with it leading the party", "Meadowblob", "Verdant/Toon", "big sunny-yellow pear blob shaped into a rolling meadow hill, trees and flowers on its head, birds, rabbits and deer resting on it")),
         ],
     ),
     # ---------------------------------------------------------------- 1990s-2000s TV
@@ -359,8 +365,9 @@ FAMILIES = [
         stages=[
             ("Ovalpuff", "Tide/Toon", "wide football-shaped pufferfish with a tiny tilted red knit cap and a plaid scarf, kind patient eyes"),
             ("Stoopuffer", "Tide/Mind", "football-shaped pufferfish sitting on a stone stoop of a seafloor apartment, red knit cap and plaid scarf, neighbors leaning out of windows"),
+            ("Blockpuffer", "Tide/Mind", "huge football-shaped pufferfish carrying a whole row of tiny seafloor apartments on its back, red knit cap and plaid scarf, every neighbor waving"),
         ],
-        evos=["Complete 10 side quests with it in the party (it helps every neighbor)"],
+        evos=["Complete 10 side quests with it in the party (it helps every neighbor)", "Level 40"],
     ),
     dict(
         line="Goggalago",
@@ -402,8 +409,10 @@ FAMILIES = [
         stages=[
             ("Agentidna", "Toon/Shadow", "spiny chocolate echidna with an amber snout and a blank vacant stare, waddling on all fours making a little chattering sound"),
             ("Fedoridna", "Shadow/Brawl", "chocolate echidna standing upright with a sharp glare in a grey trench coat and spy hat, a grappling hook ready"),
+            ("Gadgetidna", "Shadow/Metal", "chocolate echidna agent in a trench coat and spy hat with a jet-pack, a wristwatch radio and a utility belt of gadgets, sharp glare"),
+            ("Spymasteridna", "Shadow/Brawl", "commanding chocolate echidna in a long grey trench coat atop a secret hideout control chair, spy hat tilted, a wall of monitors glowing behind"),
         ],
-        evos=["Level up holding a Spy Fedora (hidden behind the WACKO Factory's secret elevator)"],
+        evos=["Level up holding a Spy Fedora (hidden behind the WACKO Factory's secret elevator)", "Defeat 10 Metal-type Echoes (it foils the mad scientist's machines)", "Level 52"],
     ),
     dict(
         line="Zipperbot",
@@ -411,8 +420,9 @@ FAMILIES = [
         stages=[
             ("Zipperbot", "Metal/Toon", "tiny silver robot in a baggy lime-green frog costume with a visible zipper, lemon-yellow eyes, tongue lolling, holding a taco"),
             ("Dutybot", "Metal/Dread", "silver robot with its frog costume unzipped, eyes glowing red, standing at stiff attention, rocket boots blazing"),
+            ("Commandroid", "Metal/Dread", "towering silver robot with red glowing eyes, the frog costume worn as a tattered cape, arm cannons unfolded, still secretly clutching a taco"),
         ],
-        evos=["Level up at night with low Bond (its eyes flash red: duty mode)"],
+        evos=["Level up at night with low Bond (its eyes flash red: duty mode)", "Level up during a thunderstorm (lightning overcharges it)"],
     ),
     # ---------------------------------------------------------------- modern TV and streaming
     dict(
@@ -477,16 +487,22 @@ FAMILIES = [
         stages=[
             ("Swimwhim", "Tide", "sunny-yellow seahorse with violet fins and big hopeful eyes, a blank thought bubble floating over its head"),
             ("Keepswim", "Tide/Toon", "sunny-yellow seahorse zooming through a kelp forest with a determined smile, violet fins blurred, a trail of question marks"),
+            ("Currentwhim", "Tide/Toon", "bigger sunny-yellow seahorse riding a swirling ocean current like a slide, violet fins wide, grinning, little fish friends hitching a ride"),
+            ("Reefwhimsy", "Tide/Toon", "grand sunny-yellow seahorse leading a parade of reef fish through a coral arch, violet fins like banners, a thought bubble with one clear idea"),
+            ("Memorimerrow", "Tide/Mind", "majestic sunny-yellow seahorse with long flowing violet fins, its thought bubble now full of shining memories of every friend it ever met"),
         ],
-        evos=["Walk 10,000 steps with it leading the party (it just keeps swimming)"],
+        evos=["Walk 10,000 steps with it leading the party (it just keeps swimming)", "Level 32", "Level up in the Kelp Highway", "Level up at max Bond (it finally remembers your name)"],
     ),
     dict(
         line="Tuskjerbo",
         nod="the prehistoric saber-toothed squirrel forever chasing one nut through the ice age",
         stages=[
             ("Tuskjerbo", "Frost/Toon", "scrawny frost-grey jerboa with two huge saber tusks, bulging frantic eyes and a long tufted tail, clutching a frozen pine cone"),
+            ("Sabrejerbo", "Frost/Toon", "wiry frost-grey jerboa with longer saber tusks, frantic bulging eyes, clinging to a frozen pine cone while an icy crack opens under its feet"),
+            ("Glaciertusk", "Frost/Stone", "big frost-grey jerboa with huge icicle tusks, frozen fur armor and a tufted tail, hugging a pine cone on top of a cracking glacier"),
+            ("Epochjerbo", "Frost/Radiant", "giant frost-grey jerboa with towering crystal tusks, glowing proudly as it finally holds its golden pine cone high above the ice age"),
         ],
-        evos=[],
+        evos=["Level 20", "Level 36 during a blizzard", "Level up at the Pinecone Glacier at max Bond (it finally keeps the pine cone)"],
     ),
     dict(
         line="Wingpop",

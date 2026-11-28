@@ -3396,3 +3396,22 @@ Every evolution of every new family, with its requirement exactly as in the rost
 13. **Item named like gear.** The *Winged Sandal* (evolution item) and the *Messenger's Wingsandals* (gear) are different items with different icons.
 14. **Respect checks for art.** No Wardrobe item copies a real religious garment. Keepers on the Lotus Steps, Sweetwater Bend, Thousand-Gate Hill, Hookstone Atoll and the Condor Terraces wear everyday or work clothes, drawn with care.
 
+### New evolution stages (every family evolves at least twice)
+
+| Family | New stage(s) | How it evolves | Where/how the player learns it |
+|---|---|---|---|
+| Hearthling (Laurelflame) | Agorapyre | Laurelflame Lv 36 | Shrine Keeper Thea; the Hearth Map now shows each form's final stage |
+| Hearthling (Lotusflare) | Lapislume | Level up on the Sunreed Riverbank while it rains | Thea; Nakht can call the rain |
+| Hearthling (Runeblaze) | Skaldpyre | Level up during a blizzard | Thea; Weatherwife Sigrun can bring a blizzard |
+| Hearthling (Lanternwisp) | Moonlantern | Lv 30 under a full moon | Thea; Wei, Jade Moon Terraces: "Lanterns love the full moon. At 30 they glow like one." |
+| Hearthling (Oakember) | Knotblaze | Walk 3,000 steps with it leading | Thea; Oak-Keeper Rowan: "Let it walk ahead of you a long while. Roots grow slowly." |
+| Hearthling (Plumeflare) | Plumecrown | Level up while it knows a Gale-type move | Thea; Priestess Itzel at the Wind Temple |
+| Hearthling (Vigilflame) | Nightvigil | Vigilflame Lv 42 | Thea; the Hearth Map |
+| Hearthling (Concordflame) | Unityhearth | Level up after PAN-M14 "Many Voices, One Sky" | Thea, after the expansion arc ends |
+| Doormarm | Lintelmarm → Archmarm → Yearturner → Aeonarch | Lv 16; level up at the Twofold Arch at dawn (05:00-06:59); level up on the first day of a new in-game month; Lv 56 | Skiff-Captain Junia, Pilgrim Pier: "Onward! A door grows at dawn, a year turns on the first of the month. Backward! ...No, onward." |
+| Snugpo | Cradlequeen | Guardpota Lv 44 while it rains | Auntie Tiaa (PAN-S20) |
+| Pebbleshell | Skymender | Pillartort Lv 54 | Granny Chen; Pilgrim Wen |
+| Breamlet | Bountybream → Fortunafin | Luckbream Lv 36; Bountybream levels up holding Gold Leaf at Ebb Cove at sunrise (05:00-06:59) | Uncle Tsune; Net-mender Kaito, Ebb Cove |
+| Vesperpup | Duskherald | Starguide Lv 50 during a new moon | Night-runner Yaotl; Star-reader Ennu (Star-reader's Chart) |
+| Primordrake | Brinemother → Firstdeep | Level up in the Saltdeep during a thunderstorm; then Max Bond and level up | Sea-skald Brynja: "The salt-dragon wakes fully in a storm. After that, only friendship can make her the first sea again." |
+| Cuneibull | Palacegard → Gatecolossus | Win 30 battles on the Sky Bridge with it in your party (Span Tally); Lv 58 at the Lapis Ziggurat | Bridgewarden Hector; Tablet-Keeper Belit, Lapis Ziggurat |

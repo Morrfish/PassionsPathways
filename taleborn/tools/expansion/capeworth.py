@@ -136,8 +136,9 @@ FAMILIES = [
         stages=[
             ("Kidbolt", "Cape", "small goat kid in a hoodie and sneakers looking up at a stormy sky, a tiny cloud-shaped badge"),
             ("Wordgoat", "Volt/Cape", "huge grown-up goat hero in a sky-blue and silver suit with a long scarf, cloud-shaped emblem, struck by lightning"),
+            ("Stormgallant", "Volt/Cape", "towering goat champion in a sky-blue and silver suit with a storm-grey cape, curled horns crackling, riding a thundercloud over the skyline"),
         ],
-        evos=["Use a Thunder Word"],
+        evos=["Use a Thunder Word", "Level 46 during a thunderstorm"],
     ),
     # 12 SPLIT: villain spy who reformed
     dict(
@@ -212,8 +213,10 @@ FAMILIES = [
         nod="the bald psychic professor in a wheelchair who runs a school for gifted mutants",
         stages=[
             ("Telepakari", "Mind", "wise bald red-faced uakari monkey in a grey suit on a hovering chair, violet psychic rings around its head"),
+            ("Psiakari", "Mind/Cape", "stately red-faced uakari in a charcoal suit on a gleaming hover throne, a halo of linked violet thought-rings reaching every student's mind"),
+            ("Omnikari", "Mind/Radiant", "serene giant uakari mentor floating above a glowing chair, a vast violet dome of thought-light shielding a whole school of young Echoes"),
         ],
-        evos=[],
+        evos=["Level 38", "Level up inside the Thinking Tower"],
     ),
     # 18
     dict(
@@ -310,8 +313,10 @@ FAMILIES = [
         stages=[
             ("Puffbrella", "Tide", "chubby little puffin in a bowler hat holding a closed striped umbrella, a smug look"),
             ("Mobsterpuff", "Tide/Shadow", "rotund puffin crime boss in a pinstripe suit and bowler hat, umbrella-cane shooting gas, waddling with goons"),
+            ("Bossbrella", "Tide/Shadow", "portly puffin underworld boss in a velvet tailcoat and tall bowler, twin umbrella-canes fanned out, a ring of loyal goon puffins bowing"),
+            ("Tycoonpuff", "Tide/Shadow", "enormous puffin tycoon in a gold-trimmed tuxedo atop a harbor yacht, a giant striped umbrella crackling with storm gas over the docks"),
         ],
-        evos=["Level 32 at Halftone Harbor at night"],
+        evos=["Level 32 at Halftone Harbor at night", "Level 44 with Villain alignment", "Level up holding a Gilded Umbrella"],
     ),
     # 26
     dict(
@@ -364,8 +369,11 @@ FAMILIES = [
         stages=[
             ("Puzzlerot", "Mind", "small violet parrot holding a jigsaw puzzle piece in its beak, a tiny bowler hat"),
             ("Enigmaw", "Mind/Toon", "lanky violet parrot in a bowler hat and purple waistcoat with a puzzle-piece cane, puzzle pieces floating around"),
+            ("Riddlecrest", "Mind/Toon", "tall violet parrot with a puzzle-piece crest in a green tailcoat stitched with puzzle seams, juggling glowing riddle cards in a spiral"),
+            ("Mazewing", "Mind/Toon", "violet parrot mastermind whose wings unfold into shifting hedge-maze patterns, a puzzle-piece cane lighting up each wrong turn"),
+            ("Paradoxaw", "Mind/Shadow", "grand violet parrot riddle-lord in a puzzle-piece cloak, floating inside an impossible staircase of jigsaw pieces that fold back on themselves"),
         ],
-        evos=["Solve all the Back Issues riddle boards and level up"],
+        evos=["Solve all the Back Issues riddle boards and level up", "Level 38", "Win 20 battles with it leading", "Level 55"],
     ),
     # 31
     dict(
@@ -374,8 +382,9 @@ FAMILIES = [
         stages=[
             ("Blinkaye", "Shadow", "little indigo aye-aye with three-fingered hands and a long tail, vanishing in a puff of smoke"),
             ("Poofaye", "Shadow/Spirit", "acrobatic indigo aye-aye in a red-and-black circus vest, clinging upside down by its tail, teleport smoke rings"),
+            ("Vanishaye", "Shadow/Spirit", "graceful indigo aye-aye acrobat in a red-and-black ringmaster coat, blinking between a dozen smoky doorways at once, tail curled like a hook"),
         ],
-        evos=["Level 30 at night"],
+        evos=["Level 30 at night", "Walk 5,000 steps with it leading"],
     ),
     # 32
     dict(
@@ -395,8 +404,10 @@ FAMILIES = [
         stages=[
             ("Flareamander", "Blaze", "small red-orange salamander with flame-tipped toes, a big cocky grin, tiny sparks around it"),
             ("Pyromander", "Blaze/Gale", "salamander completely ablaze and flying, a fiery trail spelling a number in the sky"),
+            ("Blazemander", "Blaze/Gale", "lean salamander wrapped in white-hot flame, flying loops over the city, a family-team patch glowing on its chest through the fire"),
+            ("Novamander", "Blaze/Radiant", "blazing salamander hero burning like a small sun, fiery wings stretched over the skyline, its flame trail drawing a ring around the whole team"),
         ],
-        evos=["Level 28 knowing the move Ember Rise"],
+        evos=["Level 28 knowing the move Ember Rise", "Level 42", "Level up with Ferretch's and Rubbledillo's lines in the party"],
     ),
     # 34
     dict(
@@ -466,8 +477,10 @@ FAMILIES = [
         nod="the masked jungle guardian whose mantle passes from parent to child, so people think he never dies",
         stages=[
             ("Vinewraith", "Shadow", "clouded leopard in a skin-tight indigo bodysuit and black domino mask, a paw-print ring, jungle vines behind it"),
+            ("Mantlewraith", "Shadow/Verdant", "broad clouded leopard in an indigo bodysuit and long dark hooded mantle, black domino mask, vines coiling at its feet under a moonlit canopy"),
+            ("Eternwraith", "Shadow/Spirit", "legendary clouded leopard guardian in an indigo bodysuit and mask, faint ghostly leopards of past guardians standing behind it in the vines"),
         ],
-        evos=[],
+        evos=["Level 40 at night", "Level up after finishing The Proof Copy arc (CAP-S45)"],
     ),
     # 40
     dict(
@@ -547,8 +560,10 @@ FAMILIES = [
         nod="the unstoppable brute in a magic domed helmet who cannot be stopped once he starts running",
         stages=[
             ("Bulldozhorn", "Brawl", "massive rhinoceros in a riveted bronze domed helmet and studded armor, charging through a brick wall"),
+            ("Rampahorn", "Brawl/Metal", "colossal rhinoceros in a bronze domed helmet with glowing rune rivets, studded plate armor, leaving a trench of rubble behind its charge"),
+            ("Colossahorn", "Brawl/Metal", "gigantic armored rhinoceros with a towering bronze dome helm and horn, shockwaves rippling ahead of each step, a whole wall bursting apart"),
         ],
-        evos=[],
+        evos=["Level 38", "Win 13 battles in a row with it leading"],
     ),
     # 47
     dict(
@@ -602,14 +617,14 @@ FAMILIES = [
         ],
         evos=[],
         forms=[
-            ("Use a Glowing Isotope", "Isotchin", "Volt/Cape", "chinchilla hero glowing neon green-yellow from radiation, a hazard-stripe suit, dial pendant crackling"),
-            ("Use a Spell Scroll", "Spellchin", "Spirit/Cape", "chinchilla mage in a starry violet cloak and pointy hood, dial pendant glowing with rune circles"),
-            ("Use an Arc Core", "Techchin", "Metal/Cape", "chinchilla in chunky silver and red mech armor with rocket boots, dial pendant built into the chestplate"),
-            ("Level up on the Sentinel", "Cosmichin", "Radiant/Cape", "chinchilla hero with fur full of galaxies, floating in space with a cosmic aura, dial pendant shining like a star"),
-            ("Use a Moon Charm at night", "Wolfchin", "Dread/Brawl", "chinchilla cursed into a shaggy moonlit beast with claws and a torn shirt, dial pendant glowing silver"),
-            ("Level up with max Bond", "Mightchin", "Brawl/Cape", "huge muscle-bound chinchilla strongman in a red and white leotard and short cape, dial pendant on its belt"),
-            ("Level up at Phoenix Point during a thunderstorm", "Stormchin", "Gale/Volt", "chinchilla hero riding a lightning cloud, goggles and scarf whipping, dial pendant spinning with sparks"),
-            ("Level up with Villain alignment", "Rogachin", "Shadow/Cape", "sneering chinchilla in a black and green villain cloak with a mask, dial pendant spun backwards, dark sparks"),
+            ("Use a Glowing Isotope", "Isotchin", "Volt/Cape", "chinchilla hero glowing neon green-yellow from radiation, a hazard-stripe suit, dial pendant crackling", ("Level 40", "Fissionchin", "Volt/Cape", "towering chinchilla hero made of crackling neon green-yellow energy, hazard-stripe suit blazing, dial pendant pulsing like a reactor core")),
+            ("Use a Spell Scroll", "Spellchin", "Spirit/Cape", "chinchilla mage in a starry violet cloak and pointy hood, dial pendant glowing with rune circles", ("Level up knowing 3 Spirit-type moves", "Runechin", "Spirit/Cape", "chinchilla archmage in a flowing starry violet robe, floating amid orbiting rune circles, dial pendant opened into a spell wheel")),
+            ("Use an Arc Core", "Techchin", "Metal/Cape", "chinchilla in chunky silver and red mech armor with rocket boots, dial pendant built into the chestplate", ("Level 38 at Volta Labs", "Mechachin", "Metal/Cape", "chinchilla pilot inside a towering silver and red battle mech with jet wings, dial pendant glowing in the cockpit")),
+            ("Level up on the Sentinel", "Cosmichin", "Radiant/Cape", "chinchilla hero with fur full of galaxies, floating in space with a cosmic aura, dial pendant shining like a star", ("Level 45 at night", "Galaxchin", "Radiant/Cape", "majestic chinchilla of living starlight with a cape made of a spiral galaxy, planets circling it, dial pendant blazing like a sun")),
+            ("Use a Moon Charm at night", "Wolfchin", "Dread/Brawl", "chinchilla cursed into a shaggy moonlit beast with claws and a torn shirt, dial pendant glowing silver", ("Defeat 100 Dread-type foes", "Direchin", "Dread/Brawl", "massive moonlit chinchilla beast with silver-tipped fur and huge claws, howling on a rooftop, dial pendant glowing like a full moon")),
+            ("Level up with max Bond", "Mightchin", "Brawl/Cape", "huge muscle-bound chinchilla strongman in a red and white leotard and short cape, dial pendant on its belt", ("Level 44", "Titanchin", "Brawl/Cape", "giant chinchilla strongman in a red and white leotard and flowing cape, holding a bridge overhead, dial pendant shining on a champion belt")),
+            ("Level up at Phoenix Point during a thunderstorm", "Stormchin", "Gale/Volt", "chinchilla hero riding a lightning cloud, goggles and scarf whipping, dial pendant spinning with sparks", ("Ride 1,000 Hoverbike steps with it leading", "Tempestchin", "Gale/Volt", "chinchilla hero at the heart of a roaring storm cloud, lightning lances in both paws, scarf whipping, dial pendant spinning like a turbine")),
+            ("Level up with Villain alignment", "Rogachin", "Shadow/Cape", "sneering chinchilla in a black and green villain cloak with a mask, dial pendant spun backwards, dark sparks", ("Level up with Villain alignment after finishing CAP-S40", "Despochin", "Shadow/Cape", "imperious chinchilla overlord in a sweeping black and green cloak and crowned mask, dial pendant spun backwards into a dark vortex")),
         ],
     ),
 ]

@@ -550,10 +550,16 @@ def build():
                            (main_evo if j < len(sp["stages"]) - 1 else "-"))
                     rows.append(dict(dex=dex, region=reg["name"], line=f["line"], kind="standard", stage=f"{k+1} {STAGES[k]} (branch)",
                                      name=name, types=types, evolves_next=nxt, look="SPLIT PATH: " + look, nod=f["nod"], family="new"))
-            for (m, name, types, look) in forms:
+            for fm in forms:
+                (m, name, types, look) = fm[:4]
+                fin = fm[4] if len(fm) > 4 else None  # optional final stage: (method, name, types, look)
                 dex += 1
                 rows.append(dict(dex=dex, region=reg["name"], line=f["line"], kind="standard", stage="2 Rookie (form)",
-                                 name=name, types=types, evolves_next="-", look=look, nod=f["nod"], family="new"))
+                                 name=name, types=types, evolves_next=(fin[0] if fin else "-"), look=look, nod=f["nod"], family="new"))
+                if fin:
+                    dex += 1
+                    rows.append(dict(dex=dex, region=reg["name"], line=f["line"], kind="standard", stage="3 Veteran (form)",
+                                     name=fin[1], types=fin[2], evolves_next="-", look=fin[3], nod=f["nod"], family="new"))
     return rows
 
 

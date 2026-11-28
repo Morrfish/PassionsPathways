@@ -103,8 +103,11 @@ FAMILIES = [
         nod="the bald hero so strong he ends every fight with a single punch and is bored about it",
         stages=[
             ("Ippanmo", "Brawl", "round pink naked mole rat with a shiny bald head, gold rubber gloves, short pink cape and a totally bored deadpan face"),
+            ("Ippanken", "Brawl", "taller pink mole rat with a broad chest, scuffed gold gloves and a frayed pink cape snapping in the wind, yawning mid-stride"),
+            ("Ippanrai", "Brawl/Ki", "muscular pink mole rat wrapped in a crackling gold ki aura, gloves glowing white-hot, cape torn into ribbons, face still totally bored"),
+            ("Ippanzen", "Ki/Brawl", "towering serene mole rat seated cross-legged on a split boulder, gold gloves resting on its knees, a sunrise-colored aura flaring behind its bored eyes"),
         ],
-        evos=[],
+        evos=["Level 30", "Win 20 battles with a single hit (Training Diary)", "Level 60 after the Final Arc is cleared"],
     ),
     # 9. Shonen: quiet psychic whose feelings count up to 100
     dict(
@@ -233,14 +236,14 @@ FAMILIES = [
         ],
         evos=[],
         forms=[
-            ("Use a Wind Card", "Fudakaze", "Gale", "pink sugar glider spirit with cyan wind-ribbon wings, gliding on a swirl of petals, a gold card on its chest"),
-            ("Use a Wave Card", "Fudamizu", "Tide", "sugar glider spirit made of flowing cyan water with a pink fin-like tail, a gold card on its chest"),
-            ("Use a Flame Card", "Fudahomura", "Blaze", "sugar glider spirit with blazing gold-and-pink flame fur and ember wings, a gold card on its chest"),
-            ("Use an Earth Card", "Fudaiwa", "Stone", "sturdy sugar glider spirit with pink crystal plates on its back, standing on a floating rock, a gold card on its chest"),
-            ("Use a Thunder Card", "Fudarai", "Volt", "sugar glider spirit crackling with cyan lightning, zigzag gold tail, fur standing on end, a gold card on its chest"),
-            ("Level up at night while holding a Shadow Card", "Fudakage", "Shadow", "ink-black sugar glider spirit with a cloak of shadow wings and glowing pink eyes, a gold card on its chest"),
-            ("Level up while it snows holding a Snow Card", "Fudayuki", "Frost", "white sugar glider spirit with frosty cyan wings and a snowflake crown, flakes swirling, a gold card on its chest"),
-            ("Max Bond in daytime", "Fudahikari", "Radiant", "glowing gold-and-pink sugar glider spirit with angel-feather wings and a sakura halo, a gold card on its chest"),
+            ("Use a Wind Card", "Fudakaze", "Gale", "pink sugar glider spirit with cyan wind-ribbon wings, gliding on a swirl of petals, a gold card on its chest", ("Level 36", "Arashifuda", "Gale/Radiant", "larger sugar glider spirit riding a cyclone of sakura petals, four cyan wind-ribbon wings fanned wide, the gold card on its chest shining")),
+            ("Use a Wave Card", "Fudamizu", "Tide", "sugar glider spirit made of flowing cyan water with a pink fin-like tail, a gold card on its chest", ("Level up in rainy weather", "Umifuda", "Tide/Radiant", "graceful sugar glider spirit of rolling cyan waves with a long pink fin tail and a foam crown, the gold card on its chest shining")),
+            ("Use a Flame Card", "Fudahomura", "Blaze", "sugar glider spirit with blazing gold-and-pink flame fur and ember wings, a gold card on its chest", ("Level 36 in daytime", "Kaenfuda", "Blaze/Radiant", "blazing sugar glider spirit with a mane of gold-and-pink fire and wide phoenix-like ember wings, the gold card on its chest shining")),
+            ("Use an Earth Card", "Fudaiwa", "Stone", "sturdy sugar glider spirit with pink crystal plates on its back, standing on a floating rock, a gold card on its chest", ("Level up at the Ichiban Steps", "Daichifuda", "Stone/Radiant", "sturdy sugar glider spirit armored in pink crystal plates, riding a floating island of rock and roots, the gold card on its chest shining")),
+            ("Use a Thunder Card", "Fudarai", "Volt", "sugar glider spirit crackling with cyan lightning, zigzag gold tail, fur standing on end, a gold card on its chest", ("Level up in a thunderstorm", "Ikazufuda", "Volt/Radiant", "sugar glider spirit wreathed in a storm of cyan lightning bolts, its zigzag gold tail splitting into three, the gold card on its chest shining")),
+            ("Level up at night while holding a Shadow Card", "Fudakage", "Shadow", "ink-black sugar glider spirit with a cloak of shadow wings and glowing pink eyes, a gold card on its chest", ("Level 40 on a new-moon night", "Yamifuda", "Shadow/Mind", "ink-black sugar glider spirit wrapped in a great cloak of starless shadow, glowing pink eyes and a halo of dark cards, the gold card on its chest shining")),
+            ("Level up while it snows holding a Snow Card", "Fudayuki", "Frost", "white sugar glider spirit with frosty cyan wings and a snowflake crown, flakes swirling, a gold card on its chest", ("Level 40 in Yukimi Highlands", "Hyoufuda", "Frost/Radiant", "regal white sugar glider spirit with crystal ice wings and a tall snowflake crown, a blizzard swirling at its feet, the gold card on its chest shining")),
+            ("Max Bond in daytime", "Fudahikari", "Radiant", "glowing gold-and-pink sugar glider spirit with angel-feather wings and a sakura halo, a gold card on its chest", ("Use a Star Card", "Hoshifuda", "Radiant/Divine", "radiant gold-and-pink sugar glider spirit with six angel-feather wings and a ring of seven tiny orbiting cards, the gold card on its chest shining")),
         ],
     ),
     # 20. Sports: the short spiker who jumps highest
@@ -316,8 +319,10 @@ FAMILIES = [
         stages=[
             ("Campmot", "Blaze", "chubby marmot in a puffy pink down coat and cyan beanie, holding a steaming cup of noodles by a tiny campfire"),
             ("Yamamot", "Blaze/Stone", "marmot lounging in a camping chair by a big crackling fire, gold lantern hanging from a tent pole, snowy mountains behind"),
+            ("Takibimot", "Blaze/Stone", "big marmot in a patched pink parka grilling skewers over a ring of mountain stones, a cyan thermos on its hip, snowy pines all around"),
+            ("Hoshimot", "Blaze/Radiant", "grand marmot wrapped in a starry pink blanket beside a roaring gold bonfire on a summit, cyan meteors streaking across the night sky above"),
         ],
-        evos=["Walk 5,000 steps with it leading, then level up at night by Blossom Road"],
+        evos=["Walk 5,000 steps with it leading, then level up at night by Blossom Road", "Level 40", "Level up on Final Arc Peak on a meteor-shower night"],
     ),
     # 27. Comedy: fake spy family with a mind-reading kid
     dict(
@@ -337,8 +342,9 @@ FAMILIES = [
         stages=[
             ("Yuujinuki", "Spirit", "round ceramic tanuki figurine with pink swirl cheeks, a sake bottle and a tiny book of names tied to its back"),
             ("Ookinuki", "Spirit/Divine", "huge ghostly white tanuki beast with long flowing fur, pink-and-gold markings, the little book of names floating beside it"),
+            ("Shinkinuki", "Divine/Spirit", "colossal white tanuki guardian crowned with floating gold paper charms, the book of names open and glowing, pink spirit fireflies orbiting its belly"),
         ],
-        evos=["Level up at the Spirit Gate while holding a Book of Names"],
+        evos=["Level up at the Spirit Gate while holding a Book of Names", "Level up at dusk after 50 in-game days in your party"],
     ),
     # 29. Isekai (VR): trapped in a deadly game, two swords
     dict(
@@ -382,8 +388,11 @@ FAMILIES = [
         stages=[
             ("Bakuzura", "Blaze", "tiny round quail chick in a floppy ink-black witch hat with gold trim and a pink eyepatch, waving a stubby staff"),
             ("Daibakuzura", "Blaze/Mind", "quail mage in a cyan cloak and enormous witch hat, staff raised as a giant pink explosion blossoms behind it"),
+            ("Bakuhana", "Blaze/Mind", "tall quail archmage in a gold-trimmed pink robe, its huge hat smoldering with embers, staff topped with a blooming firework crystal"),
+            ("Bakuseiza", "Blaze/Radiant", "quail archmage floating on a cushion of smoke, a ring of cyan magic circles spinning around it, hat brim sparkling like a starry sky"),
+            ("Bakuteiou", "Blaze/Divine", "enormous regal quail in a sweeping ink-black-and-gold mantle, staff crowned with a miniature sun, a colossal pink blast blooming behind it"),
         ],
-        evos=["Knock itself out with its own move 10 times"],
+        evos=["Knock itself out with its own move 10 times", "Level 38", "Level up while knowing Grand Kaboom at night", "Use a Crimson Fuse"],
     ),
     # 33. Isekai: betrayed shield hero, SPLIT compassion vs wrath
     dict(
@@ -428,8 +437,9 @@ FAMILIES = [
         stages=[
             ("Tenotora", "Brawl", "palm-sized tiger cub with pink-cream stripes and a long fluffy ink-black mane, gripping a wooden sword, furious scowl"),
             ("Koitora", "Brawl/Radiant", "small but proud tiger in a school uniform with a gold heart hairpin, wooden sword over its shoulder, blushing"),
+            ("Sotsutora", "Brawl/Radiant", "proud tiger in a flowing cyan graduation sash, its wooden sword lacquered gold, long mane tied with the gold heart pin, fierce but smiling"),
         ],
-        evos=["Max Bond on a snowy night"],
+        evos=["Max Bond on a snowy night", "Level 42 with a Dread-type in the party"],
     ),
     # 37. Romance drama: the zodiac curse and the cat left out
     dict(
@@ -570,8 +580,10 @@ FAMILIES = [
         nod="the lonely masked spirit at the spirit bathhouse who offers gold and cannot speak",
         stages=[
             ("Omotekura", "Spirit/Shadow", "shy see-through ink-black jellyfish spirit wearing a pink-and-gold mask, offering a pile of gold flakes from its tentacles"),
+            ("Kamenkura", "Spirit/Shadow", "taller see-through jellyfish spirit with a cracked pink-and-gold mask, long ribbon tentacles trailing gold flakes, a faint smile painted on"),
+            ("Tomokura", "Spirit/Radiant", "grand glowing jellyfish spirit, its mask lifted to show kind gold eyes, tentacles holding little lanterns for a ring of tiny spirit friends"),
         ],
-        evos=[],
+        evos=["Level 34 at night", "Max Bond, then level up with a full party of six (it finally has friends)"],
     ),
     # 49. Ghibli-style: the wizard's walking castle with a fire demon
     dict(
@@ -591,7 +603,9 @@ FAMILIES = [
         stages=[
             ("Hokihari", "Gale", "little hedgehog in an ink-black witch dress with a big cyan ribbon, clutching a tiny broom and a pink parcel"),
             ("Takuhari", "Gale/Radiant", "hedgehog witch flying a broom over a seaside town with a parcel and a gold lantern, cyan ribbon streaming"),
+            ("Kazehari", "Gale/Radiant", "bigger hedgehog witch riding a long broom loaded with parcels, its quills tied back with the cyan ribbon, a gold bell jingling on the bristles"),
+            ("Sorahari", "Gale/Spirit", "grand hedgehog witch soaring above the clouds on a gleaming broom, a cloak of cyan wind and pink paper cranes delivering letters around it"),
         ],
-        evos=["Max Bond, then level up at Shiokaze Harbor"],
+        evos=["Max Bond, then level up at Shiokaze Harbor", "Level 36", "Level up in windy weather while holding a Courier Broom Charm"],
     ),
 ]

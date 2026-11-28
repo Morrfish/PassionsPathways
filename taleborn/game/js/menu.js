@@ -111,6 +111,14 @@ window.TB = window.TB || {};
         if (m.hp >= m.maxhp || m.hp <= 0) { await TB.say(m.hp <= 0 ? "It's fainted. Rest at an inn!" : "It's already full of energy!"); continue; }
         S.bag[id]--; const b = m.hp; m.hp = Math.min(m.maxhp, m.hp + it.heal);
         await TB.say(TB.monName(m) + " recovered " + (m.hp - b) + " HP!");
+      } else if (it.candy) {
+        const rows2 = S.party.map((m) => ({ icon: m.species, label: TB.monName(m) + "  Lv" + m.level, sub: TB.CREATURES[m.species].name }));
+        const j = await listScene("Give " + it.name + " to...", rows2);
+        if (j < 0) continue;
+        const m = S.party[j];
+        if (m.level >= 100) { await TB.say(TB.monName(m) + " is already level 100!"); continue; }
+        S.bag[id]--;
+        await TB.levelUp(m, it.candy);
       } else await TB.say(it.ink ? "Use Ink in battle, after tiring out a wild Echo." : it.desc);
     }
   }
@@ -132,13 +140,19 @@ window.TB = window.TB || {};
 
   TB.openMenu = async function () {
     if (!TB.S.party.length) {
-      const p = await TB.choose(["Wardrobe", "Save", "Close"], "Menu");
+      const items = TB.debugOn() ? ["Wardrobe", "Save", "Debug", "Close"] : ["Wardrobe", "Save", "Close"];
+      const p = await TB.choose(items, "Menu");
       if (p === 0) await TB.wardrobe();
       if (p === 1) await TB.say(TB.save() ? "Game saved!" : "Saving isn't available in this browser.");
+      if (items[p] === "Debug") await TB.debugMenu();
       return;
     }
     while (true) {
-      const p = await TB.choose(["Echoes", "Bag", "Wardrobe", "Lorebook", "Save", "Close"], null, { cancel: 5 });
+      const items = ["Echoes", "Bag", "Wardrobe", "Lorebook", "Save", "Close"];
+      if (TB.debugOn()) items.splice(5, 0, "Debug");
+      const p0 = await TB.choose(items, null, { cancel: items.length - 1 });
+      if (items[p0] === "Debug") { await TB.debugMenu(); continue; }
+      const p = p0 < 0 ? 5 : (items[p0] === "Close" ? 5 : p0);
       if (p === 0) await partyMenu();
       if (p === 1) await bagMenu();
       if (p === 2) await TB.wardrobe();

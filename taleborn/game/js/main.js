@@ -6,7 +6,8 @@ window.TB = window.TB || {};
 
   function titleScreen() {
     return new Promise((resolve) => {
-      const opts = TB.hasSave() ? ["Continue", "New Game"] : ["New Game"];
+      const opts = TB.hasSave() ? ["Continue", "New Game", "Debug Mode"] : ["New Game", "Debug Mode"];
+      const dbgLabel = () => "Debug Mode: " + (TB.debugOn() ? "ON" : "OFF");
       let sel = 0, t = 0;
       const parade = ["001_kipkip", "038_capup", "006_kunikit", "055_gigglet", "021_fledgedge", "070_cindrel"];
       const scene = {
@@ -33,7 +34,7 @@ window.TB = window.TB || {};
           opts.forEach((o, i) => {
             const y = 850 + i * 90, on = i === sel;
             TB.rr(W / 2 - 220, y, 440, 74, 24, on ? "#3a2a48" : "#fffaf2", "#3a2a48", 5);
-            TB.text(o, W / 2, y + 14, 42, on ? "#fff" : "#3a2a48", "center", 800);
+            TB.text(o === "Debug Mode" ? dbgLabel() : o, W / 2, y + 14, 42, on ? "#fff" : "#3a2a48", "center", 800);
             TB.hits.push({ x: W / 2 - 220, y, w: 440, h: 74, fn: () => { sel = i; scene.key("ok"); } });
           });
           TB.text("Arrows / WASD to move  ·  Z, Space or Enter to talk  ·  Esc for the menu  ·  Shift to run", W / 2, H - 50, 26, "#7a6a88", "center", 700);
@@ -41,6 +42,7 @@ window.TB = window.TB || {};
         key(k) {
           if (k === "up") sel = (sel + opts.length - 1) % opts.length;
           if (k === "down") sel = (sel + 1) % opts.length;
+          if (k === "ok" && opts[sel] === "Debug Mode") { TB.setDebug(!TB.debugOn()); return; }
           if (k === "ok") { TB.hits = []; TB.pop(scene); resolve(opts[sel]); }
         },
       };

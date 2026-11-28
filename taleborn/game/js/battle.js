@@ -196,7 +196,7 @@ window.TB = window.TB || {};
         const r = doMove(user, target, mvSlot, userIsMe);
         if (r.dmg) {
           let dmg = r.dmg;
-          if (!userIsMe && false) dmg = 0;
+          if (userIsMe && TB.DBG && TB.DBG.oneHitWins) dmg = target.hp;
           if (userIsMe && opts.endure && !B.endureUsed && target.hp - dmg <= 0) { dmg = target.hp - 1; B.endureUsed = true; B.endureNow = true; }
           target.hp = Math.max(0, target.hp - dmg);
           B.shake[userIsMe ? "foe" : "me"] = 0.4; B.flash[userIsMe ? "foe" : "me"] = 0.5;
@@ -264,6 +264,7 @@ window.TB = window.TB || {};
           zone *= TB.gearFx("ink", { realm: c.region });
           zone *= (1.15 - Math.min(c.stage, 5) * 0.08);
           zone = Math.max(0.3, Math.min(1.7, zone));
+          if (TB.DBG && TB.DBG.alwaysCatch) zone = Math.PI * 2;
           let ang = 0, speed = 3.2, hits = 0, zoneStart = Math.random() * Math.PI * 2, done = false, msgT = 0, msg = "";
           B.ring = {
             draw() {

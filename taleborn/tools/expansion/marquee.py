@@ -126,8 +126,10 @@ FAMILIES = [
         nod="the clay giant shaped from riverbank mud and woken by a glowing word to guard its town",
         stages=[
             ("Mudwarden", "Stone/Fright", "huge river-clay tortoise with a cracked stone shell like old rooftops and a glowing letter tile shining on its brow"),
+            ("Kilnshell", "Stone/Fright", "towering kiln-baked tortoise with a shell of fired red roof tiles, chimney puffs rising from it and three glowing letter tiles on its brow"),
+            ("Wardstead", "Stone/Radiant", "mountain-sized clay tortoise carrying a whole sleepy little town on its tiled shell, a great glowing word blazing on its brow like a lighthouse"),
         ],
-        evos=[],
+        evos=["Level 38 on the Silent Backlot", "Level up while it knows Name Call"],
     ),
     # 11 giant atomic desert ants
     dict(
@@ -186,8 +188,9 @@ FAMILIES = [
         stages=[
             ("Podling", "Verdant/Mind", "little green seed pod with leafy eyelids, splitting open to show a sleepy face inside"),
             ("Duplipod", "Verdant/Mind", "big glossy greenhouse pod splitting open to reveal a calm, perfect, blank-eyed copy, pointing and shrieking"),
+            ("Orchardupe", "Verdant/Mind", "huge vine-wrapped pod tree heavy with glossy sleeping pods, each one humming the same calm lullaby under a quiet town moon"),
         ],
-        evos=["Level up while another party member is Asleep, with the pod in the party"],
+        evos=["Level up while another party member is Asleep, with the pod in the party", "Level 42 in Dreamlane at night"],
     ),
     # 16 giant desert spider of the B-movie
     dict(
@@ -207,8 +210,10 @@ FAMILIES = [
         stages=[
             ("Tinglepede", "Fright/Volt", "small sepia centipede with a crackling white glow along its back, tiny buzzers on every leg"),
             ("Shivermaw", "Fright/Volt", "long armored centipede rattling under theater seats, buzzing sparks jumping between its legs into the audience"),
+            ("Screamcoil", "Fright/Volt", "giant coiled centipede wrapped around a whole theater balcony, every seat buzzing with its sparks as the audience shrieks and laughs"),
+            ("Gimmickrail", "Fright/Volt", "colossal glowing centipede curled around a drive-in movie screen at midnight, lightning crackling from its legs to every car speaker below"),
         ],
-        evos=["Level up after its side is hit by 20 Fear moves (scream at the screen!)"],
+        evos=["Level up after its side is hit by 20 Fear moves (scream at the screen!)", "Level 40", "Level up at the Starlite Drive-In at midnight"],
     ),
     # 18 ghost-viewer glasses
     dict(
@@ -323,8 +328,9 @@ FAMILIES = [
         stages=[
             ("Fenderbug", "Metal/Fright", "small beetle shaped like a midnight-purple 1950s car with sepia chrome fins, glowing headlight eyes"),
             ("Tailfinor", "Metal/Fright", "big shiny beetle-car with purple paint and sweeping tail fins, headlights blazing and the radio playing oldies by itself"),
+            ("Chromeroar", "Metal/Dread", "enormous gleaming beetle-car with a grille like a grin, chrome fins sweeping like wings, headlights flaring as it rolls itself out of a dark garage"),
         ],
-        evos=["Level 30 after its dents heal on their own (restore it from 1 HP 10 times)"],
+        evos=["Level 30 after its dents heal on their own (restore it from 1 HP 10 times)", "Use a Remake Reel (the sequel!)"],
     ),
     # 28 the masked miner of the valentine town
     dict(
@@ -355,8 +361,9 @@ FAMILIES = [
         stages=[
             ("Glidget", "Toon", "tiny fluffy sugar glider with big moist purple eyes and floppy ears, humming a little song"),
             ("Snugglider", "Toon/Radiant", "cuddly sugar glider in a tiny knitted scarf gliding over a snowy town at Christmas, eyes sparkling"),
+            ("Yulegleam", "Toon/Radiant", "big fluffy sugar glider in a cozy knitted cape gliding over a snowy town square, soft fairy-light sparkles trailing from its ears"),
         ],
-        evos=["Level 30 with max Bond during the day (but never in bright sunlight)"],
+        evos=["Level 30 with max Bond during the day (but never in bright sunlight)", "Level up after walking 3,000 steps with it leading the party"],
         split=dict(at=0, method="Level up after midnight holding a Midnight Snack", stages=[
             ("Mischglide", "Toon/Fright", "scaly grinning sugar glider with long ears and a spiky mohawk, swinging from a chandelier, popcorn flying"),
             ("Prankmaw", "Toon/Dread", "big scaly glider gang leader in sunglasses at a ruined movie theater, a crowd of little copies laughing behind it"),
@@ -415,8 +422,11 @@ FAMILIES = [
         stages=[
             ("Tomatumble", "Verdant/Toon", "small shiny red tomato with a leafy cap, tiny angry eyebrows, rolling across a picnic blanket"),
             ("Saucerush", "Verdant/Toon", "huge red tomato rolling down a hill, a pile of smaller grumpy tomatoes bouncing after it"),
+            ("Vinevalanche", "Verdant/Toon", "giant red tomato tumbling down a farm road wrapped in curling green vines, a rolling wave of grumpy little tomatoes behind it"),
+            ("Tumbletide", "Verdant/Brawl", "house-sized tomato with fierce leafy eyebrows bowling through a cardboard city set, tiny tomatoes riding on its vines like a parade"),
+            ("Saucelossus", "Verdant/Toon", "colossal shiny tomato as tall as a water tower, crowned with a leafy cap, a whole marching army of grumpy tomatoes rolling at its feet"),
         ],
-        evos=["Level 25 with 2 other Tomatumble-line Echoes in the party"],
+        evos=["Level 25 with 2 other Tomatumble-line Echoes in the party", "Level 36 in the Tomato Patch", "Level 48", "Level up after winning 15 battles with it in the lead"],
     ),
     # 36 the croaking cursed-house ghost and its cat
     dict(
@@ -457,8 +467,11 @@ FAMILIES = [
         nod="the psychedelic country house where a fluffy white cat lives in a painting and the piano bites",
         stages=[
             ("Portrapuss", "Toon/Spirit", "fluffy white cat lounging inside an ornate picture frame, glowing green eyes, a toothy grand piano behind it"),
+            ("Framewhisk", "Toon/Spirit", "fluffy white cat stepping halfway out of a tall gilded frame, swirling psychedelic colors behind it and piano keys grinning at its paws"),
+            ("Parlorpurr", "Toon/Mind", "big fluffy white cat lounging on a velvet chaise in a swirling rainbow parlor, every painting on the walls showing its glowing green eyes"),
+            ("Manoryowl", "Spirit/Toon", "giant fluffy white cat curled around an entire country house, its tail wrapping the roof and the grand piano playing itself in its paws"),
         ],
-        evos=[],
+        evos=["Level 30 in the Portrait Gallery", "Level up with max Bond at midnight", "Level 55 during a blood moon"],
     ),
     # 40 the found-footage woods and stick figures
     dict(
@@ -560,14 +573,14 @@ FAMILIES = [
         ],
         evos=[],
         forms=[
-            ("Watch a Slasher Reel", "Stubslash", "Fright/Brawl", "ticket stub creature in a plain painted mask and work coveralls, standing still at the end of a dim hallway"),
-            ("Watch a Creature Reel", "Stubscale", "Fright/Tide", "ticket stub creature with webbed fins and scaly green paper skin, rising out of a puddle"),
-            ("Watch a Ghost Reel", "Stubwhisp", "Fright/Spirit", "see-through glowing ticket stub floating in a white sheet, two eye holes and a soft wail"),
-            ("Watch a Witch Reel", "Stubhex", "Fright/Mind", "ticket stub creature in a crooked pointed hat stirring a tiny bubbling cauldron of green light"),
-            ("Watch a Vampire Reel", "Stubfang", "Fright/Shadow", "ticket stub creature in a red-lined black cape with two little paper fangs, hanging upside down"),
-            ("Watch a Space Reel", "Stubstar", "Fright/Volt", "ticket stub creature in a glass fishbowl helmet with antennae, riding a tiny spinning silver saucer"),
-            ("Watch a Comedy Reel", "Stubgiggle", "Fright/Toon", "ticket stub creature in a rubber monster mask with googly eyes, laughing in a tub of popcorn"),
-            ("Watch a Footage Reel", "Stubstatic", "Fright/Pixel", "ticket stub creature filmed in shaky green night vision, a red REC dot blinking on its forehead"),
+            ("Watch a Slasher Reel", "Stubslash", "Fright/Brawl", "ticket stub creature in a plain painted mask and work coveralls, standing still at the end of a dim hallway", ("Level 36 at night", "Matineemask", "Fright/Brawl", "tall ticket stub creature in a plain painted mask and long work coat, its torn edge fluttering as it stands under a flickering EXIT sign")),
+            ("Watch a Creature Reel", "Stubscale", "Fright/Tide", "ticket stub creature with webbed fins and scaly green paper skin, rising out of a puddle", ("Level 36 in fog or rain", "Lagoonticket", "Fright/Tide", "big scaly green ticket stub creature with sweeping fins and gills, rising from a misty lagoon with ADMIT ONE glowing on its chest")),
+            ("Watch a Ghost Reel", "Stubwhisp", "Fright/Spirit", "see-through glowing ticket stub floating in a white sheet, two eye holes and a soft wail", ("Level up at midnight", "Stubshroud", "Fright/Spirit", "towering glowing ticket stub draped in a long flowing sheet, drifting through a dark theater as dozens of tiny paper ghosts follow it")),
+            ("Watch a Witch Reel", "Stubhex", "Fright/Mind", "ticket stub creature in a crooked pointed hat stirring a tiny bubbling cauldron of green light", ("Level 36 while it knows Mirror Call", "Stubcoven", "Fright/Mind", "tall ticket stub creature in a sweeping pointed hat and starry cloak, stirring a huge cauldron as glowing green ticket confetti swirls up")),
+            ("Watch a Vampire Reel", "Stubfang", "Fright/Shadow", "ticket stub creature in a red-lined black cape with two little paper fangs, hanging upside down", ("Level up during a blood moon", "Stubcastle", "Fright/Shadow", "grand ticket stub creature in a high-collared red-lined cape, paper fangs gleaming, a little cardboard castle and paper bats behind it")),
+            ("Watch a Space Reel", "Stubstar", "Fright/Volt", "ticket stub creature in a glass fishbowl helmet with antennae, riding a tiny spinning silver saucer", ("Level up at the Starlite Drive-In", "Stubsaucer", "Fright/Volt", "big ticket stub creature in a gleaming bubble helmet piloting a full-size silver saucer, ray-gun sparkles crackling from its antennae")),
+            ("Watch a Comedy Reel", "Stubgiggle", "Fright/Toon", "ticket stub creature in a rubber monster mask with googly eyes, laughing in a tub of popcorn", ("Level up with max Bond", "Stubjamboree", "Fright/Toon", "big ticket stub creature in a giant wobbly monster suit with googly eyes, surfing a wave of popcorn while a crowd of little stubs cheers")),
+            ("Watch a Footage Reel", "Stubstatic", "Fright/Pixel", "ticket stub creature filmed in shaky green night vision, a red REC dot blinking on its forehead", ("Level 36 at Vault Video", "Stubsignal", "Fright/Pixel", "tall ticket stub creature made of rolling green night-vision static, a camcorder lens eye and REC lights blinking all over its paper body")),
         ],
     ),
     # 48 the pop-up book monster
@@ -587,8 +600,10 @@ FAMILIES = [
         nod="the flying-saucer-shaped sky animal hiding in one cloud that never moves, which swallows anything that looks at it",
         stages=[
             ("Saucermanta", "Gale/Fright", "huge disc-shaped sky manta ray hiding in a single still cloud, unfurling into a giant square flag-like shape of shimmering white cloth"),
+            ("Nimbusray", "Gale/Fright", "vast cloud-white manta spreading shimmering cloth wings across the whole sky, a ring of tiny floodlight eyes glowing along its rim"),
+            ("Horizonray", "Gale/Dread", "sky-filling manta whose shimmering cloth wings stretch from horizon to horizon at sunset, the drive-in lights twinkling far below it"),
         ],
-        evos=[],
+        evos=["Level 50 under a clear sky", "Level up after finishing Red Carpet Night (MAR-X05)"],
     ),
     # 50 the horned holiday punisher
     dict(

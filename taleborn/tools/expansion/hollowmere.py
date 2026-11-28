@@ -145,8 +145,10 @@ FAMILIES = [
         stages=[
             ("Antlerhop", "Verdant", "fluffy brown jackrabbit kit with tall ears and two tiny forked antlers sprouting between them"),
             ("Jackhorn", "Verdant/Brawl", "muscular long-eared jackrabbit with a big rack of deer antlers, leaping over sagebrush at sunset"),
+            ("Sagerack", "Verdant/Brawl", "big rangy jackalope whose branching antlers sprout sagebrush and desert blossoms, thumping a hind foot like a drum"),
+            ("Mesacrown", "Verdant/Stone", "legendary giant jackalope standing on a red mesa under a full moon, its antlers spreading like a sunset-lit tree of sandstone"),
         ],
-        evos=["Level up at dusk in Whispering Pines"],
+        evos=["Level up at dusk in Whispering Pines", "Level 36", "Level up on Redrock Mesa during a full moon"],
     ),
     # 12. Thunderbird
     dict(
@@ -178,8 +180,9 @@ FAMILIES = [
         stages=[
             ("Strollet", "Spirit", "small pale glowing figure that is just two long white legs with a tiny round top, waddling across a lawn"),
             ("Nightstrider", "Spirit/Shadow", "tall white stilt-legged figure striding silently down a moonlit street, its little head bobbing high above"),
+            ("Moonstilt", "Spirit/Shadow", "towering pale stilt-legged spirit stepping over rooftops in long glowing strides, moonlight shining through its slim white legs"),
         ],
-        evos=["Level 30 at night on Lamplight Lane"],
+        evos=["Level 30 at night on Lamplight Lane", "Level up after walking 3,000 steps together with it leading the party"],
     ),
     # 15. La Llorona (SPLIT: moves on vs lingers)
     dict(
@@ -255,8 +258,11 @@ FAMILIES = [
         nod="the Dover Demon of Massachusetts, the big-headed little figure with glowing orange eyes seen on a stone wall",
         stages=[
             ("Doverling", "Mind", "thin pale peach creature with a huge melon-shaped head, glowing orange eyes, crouched on a mossy stone wall"),
+            ("Wallperch", "Mind", "lanky pale creature with long spindly fingers gripping the top of a stone wall, its melon head glowing a soft orange"),
+            ("Glowgourd", "Mind/Dread", "tall thin figure with a lantern-bright melon head, orange eyes casting two beams across the foggy farm fields"),
+            ("Orangaze", "Mind/Dread", "great pale watcher perched on an ancient stone wall under the stars, its huge head glowing like a harvest moon"),
         ],
-        evos=[],
+        evos=["Level 24", "Level up at night knowing Warning Cry", "Level 52"],
     ),
     # 21. Mongolian death worm
     dict(
@@ -357,8 +363,11 @@ FAMILIES = [
         stages=[
             ("Tsuchibun", "Venom", "plump little snake shaped like a fat bottle with a tiny tail, chirping with its mouth wide open"),
             ("Rollsnake", "Venom/Brawl", "big round snake curled into a wheel and rolling downhill, chubby belly and a gleeful face"),
+            ("Chirpwheel", "Venom/Brawl", "hefty bottle-shaped snake spinning like a cartwheel, chirping a cheerful tune as it bounces over rocks"),
+            ("Barrelcoil", "Venom/Stone", "huge barrel-bodied snake with a pebbly stone-plated belly, rolling downhill like a boulder with a big happy grin"),
+            ("Hillhoop", "Venom/Stone", "legendary giant hoop snake curled around a whole mountain path, rumbling chirps echoing off the snowy peaks"),
         ],
-        evos=["Level up after rolling down the Frostpeak trail (use Roll Out there)"],
+        evos=["Level up after rolling down the Frostpeak trail (use Roll Out there)", "Level 34", "Win 3 battles in a row with it leading the party", "Level 58"],
     ),
     # 30. Mapinguari
     dict(
@@ -502,8 +511,9 @@ FAMILIES = [
         stages=[
             ("Burblet", "Gale", "gangly little dragon with buck teeth, big flame-orange eyes, a long neck and a waistcoat"),
             ("Whifflewyrm", "Gale/Dread", "tall gangly dragon whiffling through a tulgey wood, eyes of flame, antennae and a lanky waistcoat"),
+            ("Frabjowyrm", "Gale/Dread", "towering whiffling dragon in a grand tattered waistcoat, flame-orange eyes blazing and great leathery wings stirring the tulgey wood"),
         ],
-        evos=["Level up in Whispering Pines at dusk"],
+        evos=["Level up in Whispering Pines at dusk", "Listen to a story at the Barrow's Rest campfire, then level up"],
     ),
     # 42. Dahu
     dict(
@@ -512,8 +522,10 @@ FAMILIES = [
         stages=[
             ("Tiltkid", "Stone", "fluffy mountain goat kid leaning sideways because its left legs are much shorter than its right legs"),
             ("Lopsidram", "Stone/Gale", "shaggy mountain ram walking around a steep snowy slope, short legs uphill and long legs downhill"),
+            ("Slopecrest", "Stone/Gale", "powerful lopsided ram with curling horns, striding sideways along an icy ridge as snow whirls off its shaggy coat"),
+            ("Spiralhorn", "Stone/Gale", "legendary giant lopsided ram circling the snowy summit forever one way, its spiral horns wrapped in wind and cloud"),
         ],
-        evos=["Level 28 on Frostpeak"],
+        evos=["Level 28 on Frostpeak", "Level up during a blizzard on Frostpeak", "Level 54"],
     ),
     # 43. Squonk
     dict(
@@ -532,8 +544,10 @@ FAMILIES = [
         nod="the hidebehind of North American logging tall tales, which always hides behind whatever you look past",
         stages=[
             ("Lurktrunk", "Shadow", "thin shadowy creature with bark-like skin and huge eyes, peeking out from behind a pine trunk"),
+            ("Barkpeek", "Shadow", "tall bark-skinned shadow creature with long thin arms, only its huge glowing eyes showing from behind a mossy log"),
+            ("Pinelurk", "Shadow/Verdant", "towering shadowy forest giant hiding behind a whole stand of pines, fog drifting around its bark skin and moon-bright eyes"),
         ],
-        evos=[],
+        evos=["Level 26", "Level up in fog in Whispering Pines"],
     ),
     # 45. Drop bear
     dict(
@@ -553,8 +567,10 @@ FAMILIES = [
         stages=[
             ("Fizzgrem", "Volt", "tiny big-eared imp with goggles, a screwdriver and sparks popping from its fingertips"),
             ("Wrenchgrem", "Volt/Metal", "wiry imp in a pilot's cap riding on a propeller, unscrewing bolts with a giant wrench and grinning"),
+            ("Boltbaron", "Volt/Metal", "stocky gremlin in a patched flight jacket and goggles, tinkering on a sparking gadget made of a hundred stolen bolts"),
+            ("Hangarking", "Volt/Gale", "grand gremlin chief riding a rattling homemade flying machine, lightning crackling off its propellers and a bolt crown on its head"),
         ],
-        evos=["Level 24 at the Castle Lab"],
+        evos=["Level 24 at the Castle Lab", "Level 40 at max Bond", "Level up in the Stormtower hangar after HOL-M06 is complete"],
     ),
     # 47. Ningen
     dict(
@@ -598,13 +614,13 @@ FAMILIES = [
         ],
         evos=[],
         forms=[
-            ("Hear the big-footed ape story at the Barrow's Rest campfire", "Hushfoot", "Dread/Brawl", "smoky grey changeling with huge furry feet and long shaggy arms, leaving glowing footprints in the pine needles"),
-            ("Hear the loch monster story at the Barrow's Rest campfire", "Mistneck", "Dread/Tide", "smoky changeling with a long curving neck and flippers, a little hump of fog trailing behind it"),
-            ("Hear the red-eyed bridge omen story at the Barrow's Rest campfire", "Lampwing", "Dread/Gale", "smoky changeling with dusty moth wings and two glowing red eyes, fluttering toward a lamp"),
-            ("Hear the Pine Barrens devil story at the Barrow's Rest campfire", "Emberhoof", "Dread/Blaze", "smoky changeling with little hooves, bat wings and a forked tail, campfire embers in its breath"),
-            ("Hear the lightning-stitched giant story at the Barrow's Rest campfire", "Sparkstitch", "Dread/Volt", "smoky changeling stitched with glowing thread, two crackling bolts on its neck"),
-            ("Hear the spiny goat-sucker story at the Barrow's Rest campfire", "Quillhop", "Dread/Venom", "smoky changeling with a row of glowing quills down its back, hopping like a kangaroo"),
-            ("Hear the story of the Mystery Taleshard at the Barrow's Rest campfire after HOL-M06", "Foglore", "Dread/Mind", "smoky changeling swirling with dark-blue fog, a tiny lantern glowing inside its chest, every shape at once"),
+            ("Hear the big-footed ape story at the Barrow's Rest campfire", "Hushfoot", "Dread/Brawl", "smoky grey changeling with huge furry feet and long shaggy arms, leaving glowing footprints in the pine needles", ("Level 40", "Bigshroud", "Dread/Brawl", "towering smoky ape-like changeling striding through the pines, glowing footprints trailing behind it and starlight caught in its shaggy fur")),
+            ("Hear the loch monster story at the Barrow's Rest campfire", "Mistneck", "Dread/Tide", "smoky changeling with a long curving neck and flippers, a little hump of fog trailing behind it", ("Level up in fog at Loch Morrow", "Lochveil", "Dread/Tide", "great smoky loch serpent changeling rising from the misty water, its long neck and humps made of swirling silver fog")),
+            ("Hear the red-eyed bridge omen story at the Barrow's Rest campfire", "Lampwing", "Dread/Gale", "smoky changeling with dusty moth wings and two glowing red eyes, fluttering toward a lamp", ("Level up at night on the Silver Bridge", "Glarewing", "Dread/Gale", "huge smoky moth changeling with dusty wings as wide as a bridge, two red eyes glowing like warning lamps in the night")),
+            ("Hear the Pine Barrens devil story at the Barrow's Rest campfire", "Emberhoof", "Dread/Blaze", "smoky changeling with little hooves, bat wings and a forked tail, campfire embers in its breath", ("Level 38 at max Bond", "Pyrehoof", "Dread/Blaze", "tall smoky changeling with hooves, broad bat wings and a forked tail, campfire sparks swirling around it like fireflies")),
+            ("Hear the lightning-stitched giant story at the Barrow's Rest campfire", "Sparkstitch", "Dread/Volt", "smoky changeling stitched with glowing thread, two crackling bolts on its neck", ("Level up during a thunderstorm in Gravenhollow", "Boltstitch", "Dread/Volt", "big smoky stitched giant changeling with glowing seams, lightning arcing between the two great bolts on its neck")),
+            ("Hear the spiny goat-sucker story at the Barrow's Rest campfire", "Quillhop", "Dread/Venom", "smoky changeling with a row of glowing quills down its back, hopping like a kangaroo", ("Level up in the rain", "Spinebound", "Dread/Venom", "tall smoky changeling bounding high through the rain, a crest of long glowing quills fanning down its back like a crown")),
+            ("Hear the story of the Mystery Taleshard at the Barrow's Rest campfire after HOL-M06", "Foglore", "Dread/Mind", "smoky changeling swirling with dark-blue fog, a tiny lantern glowing inside its chest, every shape at once", ("Level up after HOL-S33 is complete", "Mythmantle", "Dread/Mind", "grand smoky changeling cloaked in deep-blue fog, a bright lantern in its chest and the shadows of every legend shifting across its body")),
         ],
     ),
 ]

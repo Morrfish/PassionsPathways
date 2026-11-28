@@ -386,7 +386,7 @@ def main():
         raise SystemExit(f"{args.line_id}: no creatures for this sheet")
     names = [f"{int(r['dex']):03d}_{slug(r['name'])}" for r in creatures]
     # size by the creature's own stage (forms of a multi-form baby are drawn like stage 3)
-    lvl = [min(4, (2 if "(form)" in r["stage"] else int(r["stage"].split()[0]) - 1)) for r in creatures]
+    lvl = [min(4, int(r["stage"].split()[0]) - (0 if "(form)" in r["stage"] else 1)) for r in creatures]
     report = {"line": args.line_id, "creatures": names, "sources": {}, "battle": [], "icons": [], "follow": []}
     out = lambda kind, n: os.path.join(args.out, kind, f"{n}.png")
 

@@ -395,3 +395,12 @@ Your players include kids, so keep this Realm at "scary sleepover movie" level: 
 Planned effect kinds for later realms (written into each realm's story): field abilities (gliding, double-jumping gaps, seeing hidden Echoes in fog or the dark), alignment bonuses, a once-a-day revive, and type-encounter boosts. Each realm has 12-15 gear pieces found in quests, hidden chests, shops, trainer prizes and mini-games; see the "gear" table at the end of each realm's story file.
 
 **Gear in the Phase 1 demo:** Pathfinder Cap and Jacket (start), Baker's Scarf (Grandpa, prologue), Rival's Headband (Taro, Blossom Road), Petal Hairpin (beat Momo), Blossom Scarf (restore all 8 blossom trees), Dojo Gi (win the Fist Seal), and Sakura Sandals, Ink Satchel, Merchant's Badge and Explorer Shorts in shops.
+
+## Debug Mode and Chapter Candy (added 2026-11-28)
+
+**Chapter Candy** is Taleborn's level-up candy: use it from the Bag on any Echo to raise its level by 1 (it learns new moves and Ascends when it reaches its evolution level). Found as rare rewards (Grandma Fumiko's blossom-tree thanks, Sensei Hayate's Fist Seal prize) and sold late-game for 4,800 coins.
+
+**Debug Mode** is for testing. Turn it on from the title screen ("Debug Mode: ON/OFF", remembered between sessions). Then a **Debug** page appears in the pause menu, and **F9** opens it anywhere in the world:
+- Items and gear: 99 Chapter Candy, any item, 99 of every item, every gear piece, +100,000 coins.
+- Echoes: add any of the 1,500+ Echoes at any level (pick realm, family, form), level up an Echo (+1, +5, +10, to 100), max the whole party to Lv 100, force an Ascension (including choosing a split or a multi-form path), heal, fill the Lorebook.
+- World and cheats: teleport to any map, no wild encounters, walk through walls, Ink always works, one-hit wins.

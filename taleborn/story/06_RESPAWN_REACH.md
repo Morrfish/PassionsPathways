@@ -3518,3 +3518,27 @@ Every Ascension of every new family, and where the game supplies it.
 | Blankit | → Valorkit / Spellkit / Sneakit / Healkit / Archkit / Bardkit / Fistkit / Callkit: use the matching class item | Guildmistress Ivy's Class Hall, RES-E17 |
 
 **For `09_ITEMS_AND_EVOLUTION_GUIDE.md` and `00_STORY_BIBLE.md`:** the rows above should be copied into the Respawn Reach tables there, and the new items (X11) into the guide's item list. That's a follow-up edit; this section changes only `06`.
+
+### New evolution stages (every family evolves at least twice)
+
+| Family | New stage(s) | How it evolves | Where / how the player learns it |
+|---|---|---|---|
+| Snoutle | Pyramisnoot → Discsnorkel | Cubesnoot → Pyramisnoot Lv 36 → Discsnorkel: level up in the Bonus Basement holding a Spin Disc | Retro Collector Rex, the Bonus Basement (he sells the Spin Disc as "mint condition") |
+| Paddlay | Rallyray → Spinray → Volleyray → Courtmanta | Paddlay → Rallyray Lv 14 → Spinray: level up knowing a Gale-type move → Volleyray Lv 34 → Courtmanta: 5 wins in a row in the Bonus Basement | Paddle Pete (RES-N2) explains the whole line now instead of "single stage" |
+| Slingpuff | Siegepuff | Towerpuff → Siegepuff Lv 42 | Tower Topper Tucker, Tower Cliffs |
+| Flapfin | Pipefin → Gapfin → Skyfinnow | Flapfin → Pipefin Lv 18 → Gapfin: score 100 pipes on the Pipe Garden flap course → Skyfinnow: walk 3,000 steps with it leading the party | Flap Kid Finn (RES-N2), the Pipe Garden |
+| Honkgoose | Honkander → Havocgoose | Honkgoose → Honkander Lv 20 → Havocgoose: level up in Harvest Hollow holding an item it stole in battle | Gardener Prim, Harvest Hollow ("Honestly! It only gets worse when it has loot.") |
+| Bundlet | Hallkeeper → Bloomwarden | Bundlebloom → Hallkeeper: level up after the Community Hall is restored (`RES_HALL`) → Bloomwarden Lv 55 at dawn | Mayor Clover, Harvest Hollow Community Hall (it's on her list) |
+| Lyrebeat | Anthemlyre | Rhymebird → Anthemlyre: Lv 45 holding a Gold Mic | MC Mixtape, the Beat Floor rap stage (gives the Gold Mic after the sound-move lessons) |
+| Chargelet | Warcrower → Mythroost | Raidrooster → Warcrower: Lv 40 with 2+ other Brawl-type Echoes in the party → Mythroost: level up after the first raid (`RES_RAID`) | Brave Barnaby, the Raid Hall; Raid Leader Bram chalks the raid hint on his board |
+| Crewpole | Bridgefrog; Ventoad (split) | Taskfrog → Bridgefrog: Lv 42 on the Orbit Deck bridge / **or** Sustoad → Ventoad: 3 wins in a row at night | Crew Chief Kiko (crew deck) and Captain Vale (bridge), the Orbit Deck |
+| Blankit (Valorkit) | Aegiskit | Lv 40 | Guildmistress Ivy, Class Hall |
+| Blankit (Spellkit) | Sagekit | Level up knowing 4 Mind or Blaze moves | Guildmistress Ivy, Class Hall |
+| Blankit (Sneakit) | Shadekit | Lv 38 at night | Guildmistress Ivy, Class Hall |
+| Blankit (Healkit) | Saintkit | Level up with max Bond | Guildmistress Ivy, Class Hall |
+| Blankit (Archkit) | Wildkit | Walk 3,000 steps with it leading the party | Guildmistress Ivy, Class Hall |
+| Blankit (Bardkit) | Maestrokit | 10 wins in a row | Guildmistress Ivy, Class Hall |
+| Blankit (Fistkit) | Zenkit | 20 wins using only physical moves | Guildmistress Ivy, Class Hall |
+| Blankit (Callkit) | Eidolkit | Lv 50 in New Game+ (`RES_NGPLUS`) | Guildmistress Ivy, Class Hall ("Pick a path. Walk it well. Then walk it again.") |
+
+New items: **Spin Disc** (Retro Collector Rex, the Bonus Basement) and **Gold Mic** (MC Mixtape, the Beat Floor).

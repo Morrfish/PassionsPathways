@@ -359,6 +359,7 @@ window.TB = window.TB || {};
         await say("(Grandma Fumiko's whole row of trees is pink again! Taro's promise is kept.)");
         await notice("Grandma Fumiko sends 3 Rice Balls and 1000 coins as thanks!");
         await TB.giveGear("blossom_scarf");
+        TB.give("chaptercandy", 1); await notice("Grandma Fumiko tucked in a Chapter Candy, too!");
       }
     },
     async bamboo() {
@@ -425,6 +426,7 @@ window.TB = window.TB || {};
       await notice("Got the Fist Seal!");
       await say("HAYATE", "And this gi! Every student of my dojo wears one. Train hard in it, and your Echoes will grow fast!");
       await TB.giveGear("dojo_gi");
+      TB.give("chaptercandy", 2); await notice("Got 2 Chapter Candy!");
       await say("HAYATE", "Take the Fist Seal. With it, your Echoes can Cut the bamboo thickets. Kagemori Forest is past the bamboo. Hm! I hear the ninjas there are in trouble.");
       TB.save();
       await say("★ You've finished the Phase 1 demo of TALEBORN! ★");

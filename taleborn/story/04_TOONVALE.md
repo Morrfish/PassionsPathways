@@ -3070,3 +3070,24 @@ Power **(Toonvale):** when your lead Echo would faint, there's a 1-in-10 chance 
 | **Moves: Huff and Puff** | Puffyena → Blowhouser | Mabel Mortar, TOO-E17; Bindery backup (PRO-E01) |
 | **Moves: Snatch** | Counts toward Basketbadger → Parkpilfer | Ranger Rosalind, TOO-E18 |
 | **Moves: Grant Wish** | Counts toward Wishvixen → Cosmovix (3 uses) | Auntie Wishwell, TOO-S19 (also in the Lampkit line's level-up moves) |
+
+### New evolution stages (every family evolves at least twice)
+
+| Family | New stage(s) | How it evolves | Where/how the player learns the method |
+|---|---|---|---|
+| Cagepeep | Gildcaptain, Aviarkeep | Belfinch → Gildcaptain at Lv 34; Gildcaptain → Aviarkeep levelling up during a windstorm | Birdcage Bertram, Technicolor Crossing rooftops: "Fifteen bruisers, then thirty-four, then wait for a gale. The cage-ship needs wind!" |
+| Tiptoenet | Slinkgenet, Nocturnet | Tiptoenet → Slinkgenet at Lv 24; Slinkgenet → Nocturnet levelling up in Technicolor Crossing at night | The Bijou notice board at night (TOO-S22) gets a new line: "SEEN AGAIN: a tall slinky shape, tiptoeing. Only after dark. Bum. Bum." |
+| Lumpnewt | Kilnamander, Fablemander | Moldamander → Kilnamander at Lv 36; Kilnamander → Fablemander levelling up at max Bond in the Bijou Cinema | Lobby Lucille, Bijou lobby: "Bake it hard at thirty-six. Then love it, and bring it here. It'll take you into the story with it." |
+| Ovalpuff | Blockpuffer | Stoopuffer → Blockpuffer at Lv 40 | Grandpa Grouper, Coral Court (after TOO-S25): "Give Stoop time, sport. Level forty, and the whole block rides along." |
+| Agentidna | Gadgetidna, Spymasteridna | Fedoridna → Gadgetidna after defeating 10 Metal-type Echoes; Gadgetidna → Spymasteridna at Lv 52 | Mister Mop, WACKO Secret Elevator: "Ten machines foiled, it gets the gadgets. Fifty-two, it runs the agency. You didn't hear it from me." |
+| Zipperbot | Commandroid | Dutybot → Commandroid levelling up during a thunderstorm | Toymaker Tobias, Toybox Emporium: "Duty mode in a lightning storm? Overcharge. Big red eyes. It'll still want a taco, though." |
+| Swimwhim | Currentwhim, Reefwhimsy, Memorimerrow | Keepswim → Currentwhim at Lv 32; → Reefwhimsy levelling up on the Kelp Highway; → Memorimerrow levelling up at max Bond | Beachcomber Bo, Sunpatch Isle hut: "Thirty-two, it rides the current. The Kelp Highway, it leads the parade. Love it enough and it finally remembers your name." |
+| Tuskjerbo | Sabrejerbo, Glaciertusk, Epochjerbo | Tuskjerbo → Sabrejerbo at Lv 20; → Glaciertusk at Lv 36 during a blizzard; → Epochjerbo levelling up at the Pinecone Glacier at max Bond | Professor Hollyberry, Jinglemoor: "Twenty, then a blizzard at thirty-six. And if it trusts you on the Pinecone Glacier, it finally keeps that pine cone." |
+| Morphlet (Paintblob) | Muralblob | Lv 40 | Mama Morphwell, Morphwell house (TOO-E19); the Morphwell Map now lists every final shape |
+| Morphlet (Gearblob) | Gizmoblob | Level up holding a Space Modulator | Mama Morphwell (TOO-E19); Space Modulator from Assistant Sprocket, WACKO Factory (TOO-S16) |
+| Morphlet (Tuneblob) | Bandblob | Level up at max Bond while it knows Torch Song | Mama Morphwell (TOO-E19); Torch Song from Ivory Ike, the Velvet Crackle (TOO-S10) |
+| Morphlet (Tideblob) | Fleetblob | Level up during rain | Mama Morphwell (TOO-E19); Captain Barnacle repeats it: "A Tideblob in the rain grows a whole fleet, arr!" |
+| Morphlet (Readblob) | Tomeblob | Lv 42 | Mama Morphwell (TOO-E19) |
+| Morphlet (Shadeblob) | Hauntblob | Level up at Spookington Manor during fog | Mama Morphwell (TOO-E19); Sheetsworth at the Manor: "Foggy nights, the little purple one becomes the whole parlor, I'm afraid." |
+| Morphlet (Shineblob) | Glamblob | Win 20 battles with it leading the party | Mama Morphwell (TOO-E19); Continuity Clara counts the wins in the Blooper Book |
+| Morphlet (Bloomblob) | Meadowblob | Walk 5,000 steps with it leading the party | Mama Morphwell (TOO-E19); Lumberjill Jo on Whistle Lane: "Walk the yellow one a good long while. It grows a meadow." |
