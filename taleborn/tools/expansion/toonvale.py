@@ -6,10 +6,10 @@ Every creature is an original animal or creature. Nods describe the archetype in
 FAMILIES = [
     # ---------------------------------------------------------------- 1910s-1930s
     dict(
-        line="Gertlet",
+        line="Shysaur",
         nod="the bashful trained dinosaur of the earliest vaudeville cartoon, who does tricks on command and sulks when scolded",
         stages=[
-            ("Gertlet", "Stone/Toon", "chubby striped duck-billed dinosaur calf with big shy eyes, drawn in scratchy hand-inked lines on cream paper, a bit of wobble in every line"),
+            ("Shysaur", "Stone/Toon", "chubby striped duck-billed dinosaur calf with big shy eyes, drawn in scratchy hand-inked lines on cream paper, a bit of wobble in every line"),
             ("Vaudesaur", "Stone/Toon", "long-tailed striped duck-billed dinosaur balancing a ball on its bill on a little vaudeville stage, scratchy inked lines, a tiny bow tie"),
             ("Encorasaur", "Stone/Radiant", "towering striped duck-billed dinosaur taking a deep bow under a spotlight, roses landing at its feet, a velvet stage curtain behind it"),
         ],
@@ -84,7 +84,7 @@ FAMILIES = [
     ),
     dict(
         line="Huffcub",
-        nod="the big bad wolf of the 1930s storybook short who huffs and puffs at the pigs' houses",
+        nod="the hungry fairy-tale wolf of the 1930s storybook short who huffs and puffs at the pigs' houses",
         stages=[
             ("Huffcub", "Gale", "scrappy spotted hyena pup in a ragged little top hat, cheeks puffed out like balloons, pastel 1930s storybook colors"),
             ("Puffyena", "Gale/Toon", "lanky spotted hyena in a ragged top hat and patched vest, blowing a gust that peels straw off a little roof, cheeks ballooned"),
@@ -141,11 +141,11 @@ FAMILIES = [
     ),
     dict(
         line="Glumrus",
-        nod="the deadpan droopy-eyed hound who is somehow always already waiting wherever the villain runs",
+        nod="the deadpan, sad-eyed little hound who is somehow always already waiting wherever the villain runs",
         stages=[
-            ("Glumrus", "Tide/Toon", "small grey walrus pup with heavy droopy eyelids, saggy jowls, short tusks and a tiny knit beanie, completely unimpressed"),
-            ("Mopetusk", "Tide/Toon", "droopy grey walrus in a knit beanie waving one flipper limply, popping out of a mailbox, a tree and a fish bowl at once"),
-            ("Yawnolith", "Tide/Stone", "enormous droopy-eyed grey walrus asleep on an iceberg, tusks like pillars, knit beanie, still somehow everywhere at once"),
+            ("Glumrus", "Tide/Toon", "small grey walrus pup with heavy sleepy eyelids, saggy jowls, short tusks and a tiny knit beanie, completely unimpressed"),
+            ("Mopetusk", "Tide/Toon", "sleepy-eyed grey walrus in a knit beanie waving one flipper limply, popping out of a mailbox, a tree and a fish bowl at once"),
+            ("Yawnolith", "Tide/Stone", "enormous sleepy-eyed grey walrus asleep on an iceberg, tusks like pillars, knit beanie, still somehow everywhere at once"),
         ],
         evos=["Level 20", "Level 40 after winning a battle as the last Echo standing (it was there the whole time)"],
     ),
