@@ -5,7 +5,10 @@ Default is the HIGH-RES look the user chose (2026-11-28): 1920x1080 game, battle
 canvas, party icons on 144x144, full colors and smooth edges. --pixel gives the retro look instead.
 
 Usage:
-  python3 -I taleborn/tools/process_sprites.py LINE_ID SRC_DIR OUT_DIR [--battle 384] [--icon 144] [--pixel --colors 31]
+  python3 -I taleborn/tools/process_sprites.py LINE_ID SRC_DIR OUT_DIR [--battle 384] [--icon 144] [--follow 128] [--pixel --colors 31]
+
+Output: OUT_DIR/front, back, icon (2 frames side by side) and follow (6 frames: down x2, up x2, left x2).
+The newest version of each sheet is used automatically (-r2 beats -v3 beats -v2 beats no suffix).
 
 SRC_DIR must contain LINE_ID-F.png, LINE_ID-B.png and LINE_ID-I.png (or LINE_ID-I-v2.png, preferred).
 Dex numbers and names come from taleborn/creatures.csv.
@@ -100,38 +103,90 @@ def bbox(alpha):
     return xs.min(), ys.min(), xs.max() + 1, ys.max() + 1
 
 
-def split_row(rgba, expected, min_gap=6):
-    a = rgba[..., 3] > 0
-    occ = a.sum(0) > 0
-    gap = min_gap
-    parts = runs(occ, gap, 8)
-    # widen the gap until we get the expected count (petals/aura bits can sit in gaps)
-    while len(parts) > expected and gap < 200:
-        gap += 4
-        parts = runs(occ, gap, 8)
-    if len(parts) != expected:
-        raise SystemExit(f"expected {expected} sprites, found {len(parts)}")
+def components(mask):
+    """Label connected pieces of a boolean mask (4-neighbour) using PIL flood fill. Returns a list of masks."""
+    m = Image.fromarray(np.where(mask, 255, 0).astype(np.uint8)).copy()
     out = []
-    for x0, x1 in parts:
-        sub = rgba[:, x0:x1]
-        bx0, by0, bx1, by1 = bbox(sub[..., 3])
-        out.append(sub[by0:by1, bx0:bx1])
+    ys, xs = np.nonzero(mask)
+    done = np.zeros_like(mask)
+    for y, x in zip(ys, xs):
+        if done[y, x]:
+            continue
+        ImageDraw.floodfill(m, (int(x), int(y)), 77)
+        comp = np.asarray(m) == 77
+        done |= comp
+        out.append(comp)
+        m.paste(0, mask=Image.fromarray((comp * 255).astype(np.uint8)))
     return out
 
 
-def split_grid(rgba, rows, cols):
+def drop_cut_fragments(part, cut_lo, cut_hi, axis, keep_frac=0.05):
+    """After a forced cut, small pieces touching the cut line belong to the neighbour: remove them."""
+    a = part[..., 3] > 0
+    total = a.sum()
+    if total == 0:
+        return part
+    for comp in components(a):
+        n = comp.sum()
+        if n >= keep_frac * total:
+            continue
+        line = comp.any(axis=1 - axis) if axis == 1 else comp.any(axis=1)
+        if (cut_lo and line[0]) or (cut_hi and line[-1]):
+            part = part.copy(); part[comp, 3] = 0
+    return part
+
+
+def split_axis(rgba, expected, axis, min_gap=6):
+    """Split along columns (axis=1) or rows (axis=0) into `expected` pieces.
+    Empty gaps first; if pieces touch, cut at the thinnest line and clean the fragments."""
     a = rgba[..., 3] > 0
-    rparts = runs(a.sum(1) > 0, 6, 8)
-    gap = 6
-    while len(rparts) > rows and gap < 200:
+    counts = a.sum(0) if axis == 1 else a.sum(1)
+    occ = counts > 0
+    gap = min_gap
+    parts = [(x0, x1, False, False) for x0, x1 in runs(occ, gap, 8)]
+    while len(parts) > expected and gap < 200:  # petals/aura bits can sit in gaps
         gap += 4
-        rparts = runs(a.sum(1) > 0, gap, 8)
-    if len(rparts) != rows:
-        raise SystemExit(f"expected {rows} icon rows, found {len(rparts)}")
-    grid = []
-    for y0, y1 in rparts:
-        grid.append(split_row(rgba[y0:y1], cols))
-    return grid
+        parts = [(x0, x1, False, False) for x0, x1 in runs(occ, gap, 8)]
+    while len(parts) < expected:
+        k = max(range(len(parts)), key=lambda j: parts[j][1] - parts[j][0])
+        x0, x1, clo, chi = parts[k]
+        lo, hi = x0 + (x1 - x0) // 5, x1 - (x1 - x0) // 5
+        cut = lo + int(np.argmin(counts[lo:hi]))
+        parts[k:k + 1] = [(x0, cut, clo, True), (cut + 1, x1, True, chi)]
+    if len(parts) != expected:
+        raise SystemExit(f"expected {expected} pieces, found {len(parts)}")
+    out = []
+    for x0, x1, clo, chi in parts:
+        sub = rgba[:, x0:x1] if axis == 1 else rgba[x0:x1]
+        if clo or chi:
+            sub = drop_cut_fragments(sub, clo, chi, axis)
+        out.append(sub)
+    return out
+
+
+def trim(sub):
+    bx0, by0, bx1, by1 = bbox(sub[..., 3])
+    return sub[by0:by1, bx0:bx1]
+
+
+def split_row(rgba, expected, min_gap=6):
+    return [trim(p) for p in split_axis(rgba, expected, axis=1, min_gap=min_gap)]
+
+
+def split_grid(rgba, rows, cols):
+    return [[trim(c) for c in split_axis(r, cols, axis=1)] for r in split_axis(rgba, rows, axis=0)]
+
+
+def align_dx(ref, mov, size, search=12):
+    """Best horizontal shift so an animation frame lines up with frame 1 (stops side-to-side wobble)."""
+    r = place(ref, size)[..., 3] > 128
+    best, bdx = None, 0
+    for dx in range(-search, search + 1):
+        m = place(mov, size, dx=dx)[..., 3] > 128
+        score = (r & m).sum() / max(1, (r | m).sum())
+        if best is None or score > best:
+            best, bdx = score, dx
+    return bdx
 
 
 # ---------- scaling and palette ----------
@@ -216,11 +271,41 @@ def line_rows(line_id):
     return [r for r in rows if r["line"] == target and "branch" not in r["stage"]][:5]
 
 
+VERSION_ORDER = ["-r3", "-r2", "-v3", "-v2", ""]  # newest redo wins
+
+
+def pick(src, line_id, kind):
+    """Find the newest version of a sheet, e.g. SAK-01-F-r2.png beats SAK-01-F.png."""
+    for v in VERSION_ORDER:
+        p = os.path.join(src, f"{line_id}-{kind}{v}.png")
+        if os.path.exists(p):
+            return p
+    return None
+
+
+def split_uniform(rgba, rows, cols):
+    """Split an evenly spaced grid by cell size (for follower sheets, whose auras can touch)."""
+    h, w = rgba.shape[:2]
+    out = []
+    for r in range(rows):
+        row = []
+        for c in range(cols):
+            cell = rgba[r * h // rows:(r + 1) * h // rows, c * w // cols:(c + 1) * w // cols]
+            x0, y0, x1, y1 = bbox(cell[..., 3])
+            row.append(cell[y0:y1, x0:x1])
+        out.append(row)
+    return out
+
+
+FOLLOW_FILL = [0.70, 0.78, 0.86, 0.94, 1.0]
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("line_id"); ap.add_argument("src"); ap.add_argument("out")
-    ap.add_argument("--battle", type=int, nargs="+", default=[384])
-    ap.add_argument("--icon", type=int, nargs="+", default=[144])
+    ap.add_argument("--battle", type=int, default=384)
+    ap.add_argument("--icon", type=int, default=144)
+    ap.add_argument("--follow", type=int, default=128)
     ap.add_argument("--colors", type=int, default=0)
     ap.add_argument("--pixel", action="store_true", help="retro mode: hard edges + palette (use with --colors 31)")
     args = ap.parse_args()
@@ -229,41 +314,61 @@ def main():
 
     creatures = line_rows(args.line_id)
     names = [f"{int(r['dex']):03d}_{slug(r['name'])}" for r in creatures]
-    report = {"line": args.line_id, "creatures": names, "battle": {}, "icons": {}}
+    report = {"line": args.line_id, "creatures": names, "sources": {}, "battle": [], "icons": [], "follow": []}
+    out = lambda kind, n: os.path.join(args.out, kind, f"{n}.png")
 
-    F = split_row(remove_background(Image.open(os.path.join(args.src, f"{args.line_id}-F.png"))), 5)
-    B = split_row(remove_background(Image.open(os.path.join(args.src, f"{args.line_id}-B.png"))), 5)
-    for S in args.battle:
-        inner = S - 4
-        for i, n in enumerate(names):
-            # earlier stages are drawn smaller so the line visibly grows (stage 1 = 62% of the canvas)
-            inner_i = round(inner * STAGE_FILL[i])
-            sc = max(max(F[i].shape[:2]), max(B[i].shape[:2])) / inner_i  # same factor for front and back
-            fr, bk = palettize(area_downscale(F[i], sc), area_downscale(B[i], sc), colors=args.colors)
-            for view, spr in (("front", fr), ("back", bk)):
-                save(place(spr, S), os.path.join(args.out, f"battle{S}", view, f"{n}.png"))
-            report["battle"].setdefault(S, []).append({"name": n, "front_px": list(F[i].shape[:2]),
-                                                       "back_px": list(B[i].shape[:2]),
-                                                       "height_ratio_back_vs_front": round(B[i].shape[0] / F[i].shape[0], 2)})
+    fp, bp = pick(args.src, args.line_id, "F"), pick(args.src, args.line_id, "B")
+    report["sources"].update(F=os.path.basename(fp), B=os.path.basename(bp))
+    F = split_row(remove_background(Image.open(fp)), 5)
+    B = split_row(remove_background(Image.open(bp)), 5)
+    S = args.battle
+    for i, n in enumerate(names):
+        # earlier stages are drawn smaller so the line visibly grows (stage 1 = 62% of the canvas)
+        inner_i = round((S - 4) * STAGE_FILL[i])
+        sc = max(max(F[i].shape[:2]), max(B[i].shape[:2])) / inner_i  # same factor for front and back
+        fr, bk = palettize(area_downscale(F[i], sc), area_downscale(B[i], sc), colors=args.colors)
+        save(place(fr, S), out("front", n)); save(place(bk, S), out("back", n))
+        report["battle"].append({"name": n, "height_ratio_back_vs_front": round(B[i].shape[0] / F[i].shape[0], 2)})
 
-    icon_src = os.path.join(args.src, f"{args.line_id}-I-v2.png")
-    if not os.path.exists(icon_src):
-        icon_src = os.path.join(args.src, f"{args.line_id}-I.png")
-    G = split_grid(remove_background(Image.open(icon_src)), 5, 2)
-    for S in args.icon:
+    ip = pick(args.src, args.line_id, "I")
+    report["sources"]["I"] = os.path.basename(ip)
+    G = split_grid(remove_background(Image.open(ip)), 5, 2)
+    S = args.icon
+    for i, n in enumerate(names):
+        f1, f2 = G[i]
+        sc = max(max(f1.shape[:2]), max(f2.shape[:2])) / (S - 2)
+        a, b = palettize(area_downscale(f1, sc), area_downscale(f2, sc), colors=args.colors)
+        c1 = place(a, S); c2 = place(b, S, dx=align_dx(a, b, S))  # feet aligned; best side-to-side match
+        diff = float(((c1[..., 3] > 128) != (c2[..., 3] > 128)).mean())
+        save(np.concatenate([c1, c2], 1), out("icon", n))
+        report["icons"].append({"name": n, "frame_mismatch_pct": round(diff * 100, 1)})
+
+    wp = pick(args.src, args.line_id, "W")
+    if wp:
+        report["sources"]["W"] = os.path.basename(wp)
+        Wg = split_grid(remove_background(Image.open(wp)), 5, 6)
+        S = args.follow
         for i, n in enumerate(names):
-            f1, f2 = G[i]
-            sc = max(max(f1.shape[:2]), max(f2.shape[:2])) / (S - 2)
-            a, b = palettize(area_downscale(f1, sc), area_downscale(f2, sc), colors=args.colors)
-            # drawn frames: align on feet (bottom) and horizontal body center
-            c1 = place(a, S); c2 = place(b, S)
-            diff = float(((c1[..., 3] > 0) != (c2[..., 3] > 0)).mean())
-            sheet = np.concatenate([c1, c2], 1)
-            save(sheet, os.path.join(args.out, f"icon{S}", "drawn", f"{n}.png"))
-            # auto-bounce: frame 1, then frame 1 one pixel lower
-            auto = np.concatenate([place(a, S, baseline_pad=2), place(a, S, baseline_pad=1)], 1)
-            save(auto, os.path.join(args.out, f"icon{S}", "auto", f"{n}.png"))
-            report["icons"].setdefault(S, []).append({"name": n, "frame_mismatch_pct": round(diff * 100, 1)})
+            frames = list(Wg[i])
+            # the same creature should be the same height from every direction:
+            # rescale the up and left pairs to the height of the down pair
+            ref_h = max(frames[0].shape[0], frames[1].shape[0])
+            for j in (2, 4):
+                pair_h = max(frames[j].shape[0], frames[j + 1].shape[0])
+                k = ref_h / pair_h
+                if abs(k - 1) > 0.04:
+                    for q in (j, j + 1):
+                        f = frames[q]
+                        frames[q] = np.asarray(Image.fromarray(f, "RGBA").resize(
+                            (max(1, round(f.shape[1] * k)), max(1, round(f.shape[0] * k))), Image.LANCZOS))
+            big = max(max(f.shape[:2]) for f in frames)
+            sc = big / round((S - 4) * FOLLOW_FILL[i])  # one scale for all 6 frames
+            scaled = palettize(*[area_downscale(f, sc) for f in frames], colors=args.colors)
+            save(np.concatenate([place(f, S) for f in scaled], 1), out("follow", n))
+            hs = [f.shape[0] for f in frames]
+            report["follow"].append({"name": n, "frame_height_spread_pct": round(100 * (max(hs) - min(hs)) / max(hs), 1)})
+    else:
+        report["follow"] = "missing: no -W sheet yet"
 
     with open(os.path.join(args.out, "report.json"), "w") as fh:
         json.dump(report, fh, indent=1)
