@@ -313,18 +313,22 @@ def slug(name):
     return "".join(c for c in name.lower() if c.isalnum())
 
 
-def line_rows(line_id):
-    """Look up the 5 creatures of a prompt ID like SAK-01 from the roster CSV order."""
+def line_rows(line_id, alt=False):
+    """Look up the creatures of a prompt ID like SAK-01 from the roster CSV order.
+    alt=True gives the split-path or multi-form creatures (the -X sheets) instead of the main line."""
     codes = {"SAK": "Sakuraden", "CAP": "Capeworth", "TOO": "Toonvale", "PAN": "Pantheos",
              "RES": "Respawn Reach", "HOL": "Hollowmere", "MAR": "The Midnight Marquee"}
     code, num = line_id.split("-")[:2]
     rows = [r for r in csv.DictReader(open(CSV)) if r["region"] == codes[code] and r["kind"] != "sovereign"]
     lines = []
     for r in rows:
-        if r["line"] not in lines:
-            lines.append(r["line"])
-    target = lines[int(num) - 1]
-    return [r for r in rows if r["line"] == target and "branch" not in r["stage"]][:5]
+        if (r["kind"], r["line"]) not in lines:
+            lines.append((r["kind"], r["line"]))
+    kind, target = lines[int(num) - 1]
+    mine = [r for r in rows if r["line"] == target and r["kind"] == kind]
+    if alt:
+        return [r for r in mine if "(branch)" in r["stage"] or "(form)" in r["stage"]]
+    return [r for r in mine if "(" not in r["stage"]][:5]
 
 
 VERSION_ORDER = ["-r3", "-r2", "-v3", "-v2", ""]  # newest redo wins
@@ -367,6 +371,8 @@ def main():
     ap.add_argument("--clear-holes", type=int, default=0, metavar="AREA",
                     help="also clear enclosed pure-white areas of at least AREA source pixels, even without a dark "
                          "outline around them (white sky trapped inside a glowing ring)")
+    ap.add_argument("--alt", action="store_true",
+                    help="process the -XF/-XB/-XI/-XW sheets (split path or multi-form creatures)")
     ap.add_argument("--fit-each", action="store_true",
                     help="scale front and back separately (when the two sheets were drawn at different sizes)")
     ap.add_argument("--drop-ticks", action="store_true", help="remove small dark motion ticks beside icons")
@@ -375,19 +381,25 @@ def main():
     HD = not args.pixel
     HOLES = args.clear_holes
 
-    creatures = line_rows(args.line_id)
+    creatures = line_rows(args.line_id, alt=args.alt)
+    if not creatures:
+        raise SystemExit(f"{args.line_id}: no creatures for this sheet")
     names = [f"{int(r['dex']):03d}_{slug(r['name'])}" for r in creatures]
+    # size by the creature's own stage (forms of a multi-form baby are drawn like stage 3)
+    lvl = [min(4, (2 if "(form)" in r["stage"] else int(r["stage"].split()[0]) - 1)) for r in creatures]
     report = {"line": args.line_id, "creatures": names, "sources": {}, "battle": [], "icons": [], "follow": []}
     out = lambda kind, n: os.path.join(args.out, kind, f"{n}.png")
 
-    fp, bp = pick(args.src, args.line_id, "F"), pick(args.src, args.line_id, "B")
+    N = len(names)
+    X = "X" if args.alt else ""
+    fp, bp = pick(args.src, args.line_id, X + "F"), pick(args.src, args.line_id, X + "B")
     report["sources"].update(F=os.path.basename(fp), B=os.path.basename(bp))
-    F = split_row(remove_background(Image.open(fp)), 5)
-    B = split_row(remove_background(Image.open(bp)), 5)
+    F = split_row(remove_background(Image.open(fp)), N)
+    B = split_row(remove_background(Image.open(bp)), N)
     S = args.battle
     for i, n in enumerate(names):
         # earlier stages are drawn smaller so the line visibly grows (stage 1 = 62% of the canvas)
-        inner_i = round((S - 4) * STAGE_FILL[i])
+        inner_i = round((S - 4) * STAGE_FILL[lvl[i]])
         sc = max(max(F[i].shape[:2]), max(B[i].shape[:2])) / inner_i  # same factor for front and back
         scf = max(F[i].shape[:2]) / inner_i if args.fit_each else sc
         scb = max(B[i].shape[:2]) / inner_i if args.fit_each else sc
@@ -395,9 +407,9 @@ def main():
         save(place(fr, S), out("front", n)); save(place(bk, S), out("back", n))
         report["battle"].append({"name": n, "height_ratio_back_vs_front": round(B[i].shape[0] / F[i].shape[0], 2)})
 
-    ip = pick(args.src, args.line_id, "I")
+    ip = pick(args.src, args.line_id, X + "I")
     report["sources"]["I"] = os.path.basename(ip)
-    G = split_grid(remove_background(Image.open(ip)), 5, 2)
+    G = split_grid(remove_background(Image.open(ip)), N, 2)
     S = args.icon
     for i, n in enumerate(names):
         f1, f2 = G[i]
@@ -410,10 +422,10 @@ def main():
         save(np.concatenate([c1, c2], 1), out("icon", n))
         report["icons"].append({"name": n, "frame_mismatch_pct": round(diff * 100, 1)})
 
-    wp = pick(args.src, args.line_id, "W")
+    wp = pick(args.src, args.line_id, X + "W")
     if wp:
         report["sources"]["W"] = os.path.basename(wp)
-        Wg = split_grid(remove_background(Image.open(wp)), 5, 6)
+        Wg = split_grid(remove_background(Image.open(wp)), N, 6)
         S = args.follow
         for i, n in enumerate(names):
             frames = list(Wg[i])
@@ -429,7 +441,7 @@ def main():
                         frames[q] = np.asarray(Image.fromarray(f, "RGBA").resize(
                             (max(1, round(f.shape[1] * k)), max(1, round(f.shape[0] * k))), Image.LANCZOS))
             big = max(max(f.shape[:2]) for f in frames)
-            sc = big / round((S - 4) * FOLLOW_FILL[i])  # one scale for all 6 frames
+            sc = big / round((S - 4) * FOLLOW_FILL[lvl[i]])  # one scale for all 6 frames
             scaled = palettize(*[area_downscale(f, sc) for f in frames], colors=args.colors)
             save(np.concatenate([place(f, S) for f in scaled], 1), out("follow", n))
             hs = [f.shape[0] for f in frames]

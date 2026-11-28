@@ -7,6 +7,12 @@ real franchise or character name into a prompt.
 """
 import csv
 import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from expansion import load as _load_expansion  # noqa: E402
+
+EXPANSION = _load_expansion()
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.dirname(HERE)
@@ -516,10 +522,37 @@ def build():
                              look=aw_look + f" (awakened form of: {look})", nod=title))
     dex += 1
     n, t, title, look, aw, awl = ORIGIN
+    origin_dex = dex
     rows.append(dict(dex=dex, region="All Realms", line=n, kind="origin", stage="Origin", name=n, types=t,
                      evolves_next="Awaken after Pacts with all 14 Sovereigns", look=look, nod=title))
     rows.append(dict(dex=f"{dex}-A", region="All Realms", line=n, kind="origin", stage="Awakened",
                      name=f"{n} ({aw})", types=t, evolves_next="-", look=awl + f" (awakened form of: {look})", nod=title))
+    # ---- expansion families (added 2026-11-28): numbered after everything above ----
+    for reg in REGIONS:
+        for f in EXPANSION.get(reg["key"], []):
+            st, evos, sp, forms = f["stages"], f["evos"], f.get("split"), f.get("forms", [])
+            for i, (name, types, look) in enumerate(st):
+                dex += 1
+                if forms:
+                    nxt = "Several evolutions: " + "; ".join(f"{m} -> {fn}" for (m, fn, _, _) in forms)
+                elif i < len(st) - 1:
+                    nxt = evos[i] + (f" (or {sp['method']} -> {sp['stages'][0][0]})" if sp and sp["at"] == i else "")
+                else:
+                    nxt = "-"
+                rows.append(dict(dex=dex, region=reg["name"], line=f["line"], kind="standard", stage=f"{i+1} {STAGES[i]}",
+                                 name=name, types=types, evolves_next=nxt, look=look, nod=f["nod"], family="new"))
+            if sp:
+                for j, (name, types, look) in enumerate(sp["stages"]):
+                    dex += 1
+                    k = sp["at"] + 1 + j
+                    nxt = (sp.get("evos", [])[j] if j < len(sp["stages"]) - 1 and j < len(sp.get("evos", [])) else
+                           ("Level up" if j < len(sp["stages"]) - 1 else "-"))
+                    rows.append(dict(dex=dex, region=reg["name"], line=f["line"], kind="standard", stage=f"{k+1} {STAGES[k]} (branch)",
+                                     name=name, types=types, evolves_next=nxt, look="SPLIT PATH: " + look, nod=f["nod"], family="new"))
+            for (m, name, types, look) in forms:
+                dex += 1
+                rows.append(dict(dex=dex, region=reg["name"], line=f["line"], kind="standard", stage="2 Rookie (form)",
+                                 name=name, types=types, evolves_next="-", look=look, nod=f["nod"], family="new"))
     return rows
 
 
@@ -553,6 +586,14 @@ def write_roster(rows):
                   "| # | Stage | Name | Type | Evolves by | Look |", "|---|---|---|---|---|---|"]
             for r in rows:
                 if r["line"] == lname and r["kind"] == kind:
+                    L.append(f"| {r['dex']} | {r['stage']} | **{r['name']}** | {r['types']} | {r['evolves_next']} | {r['look']} |")
+            L.append("")
+        for f in EXPANSION.get(reg["key"], []):
+            tag = " (MULTI-FORM)" if f.get("forms") else (" (SPLIT)" if f.get("split") else "")
+            L += [f"### {f['line']} line{tag}", f"_Nod: {f['nod']}_", "",
+                  "| # | Stage | Name | Type | Evolves by | Look |", "|---|---|---|---|---|---|"]
+            for r in rows:
+                if r.get("family") == "new" and r["line"] == f["line"] and r["region"] == reg["name"]:
                     L.append(f"| {r['dex']} | {r['stage']} | **{r['name']}** | {r['types']} | {r['evolves_next']} | {r['look']} |")
             L.append("")
         L += ["### Sovereigns", "", "| # | Name | Title | Type | Look |", "|---|---|---|---|---|"]
@@ -626,6 +667,40 @@ def write_prompts(rows):
                 altdesc = " ".join(f"Row {k+1}: {r['name']}: {r['look']}." for k, r in enumerate(alt))
                 L.append(f"**{pid}-VW: Villain branch follower walking sheet (2 rows)**\n\n```\n{WALK} Match the creatures from {pid}-VF exactly. {altdesc}\n```\n")
                 count += 1
+        base_n = len(LINES[reg["key"]])
+        for n, f in enumerate(EXPANSION.get(reg["key"], []), base_n + 1):
+            mine = [r for r in rows if r.get("family") == "new" and r["line"] == f["line"] and r["region"] == reg["name"]]
+            main = [r for r in mine if "(" not in r["stage"]]
+            alt = [r for r in mine if "(branch)" in r["stage"] or "(form)" in r["stage"]]
+            pid = f"{code}-{n:02d}"
+            def sheet2(pid_, items, view, label, what):
+                parts = " ".join(f"({k+1}) {r['name']} (dex {r['dex']}): {r['look']}." for k, r in enumerate(items))
+                return (f"**{pid_}: {label}**\n\n```\n{STYLE} {what} {view} Region colors: {reg['palette']}. {parts}\n```\n")
+            many = f"Evolution sheet: {len(main)} stages of one creature line in a row, left to right, each bigger and more powerful than the last but clearly the same species." if len(main) > 1 else "One creature, centered."
+            tag = " (MULTI-FORM)" if f.get("forms") else (" (SPLIT)" if f.get("split") else "")
+            L.append(f"### {pid}: {f['line']} line{tag}")
+            L.append(sheet2(pid + "-F", main, FRONT, "FRONT sprites (facing you)", many))
+            L.append(sheet2(pid + "-B", main, BACK, "BACK sprites (seen from behind)", many))
+            L.append(f"**{pid}-I: Party icons ({len(main)} rows)**\n\n```\nTurn each creature from {pid}-F into a detailed party menu icon (shown fairly small in the game menu) "
+                     "(chunky shapes, clear dark outline, readable when small) with a two-frame idle bounce: frame 1 and frame 2 side by side, frame 2 just slightly lower or squashed, same design and colors in both frames, one row per creature, white background.\n```\n")
+            rowsdesc = " ".join(f"Row {k+1}: {r['name']}: {r['look']}." for k, r in enumerate(main))
+            L.append(f"**{pid}-W: Follower walking sheet ({len(main)} rows)**\n\n```\n{WALK} Match the creatures from {pid}-F exactly. {rowsdesc}\n```\n")
+            count += 4
+            if alt:
+                if f.get("forms"):
+                    what = (f"Evolution-forms sheet: {len(alt)} DIFFERENT evolved forms of the same baby creature ({main[0]['name']}), "
+                            "side by side in a row, each the same size, each clearly descended from the baby but themed differently.")
+                    lab = "evolved forms"
+                else:
+                    what = (f"Split-path sheet: {len(alt)} stage(s) of the ALTERNATE evolution path of {f['line']} in a row, left to right, "
+                            "each bigger than the last; same species as the main line but changed by its story.")
+                    lab = "split path"
+                L.append(sheet2(pid + "-XF", alt, FRONT, f"FRONT sprites, {lab}", what))
+                L.append(sheet2(pid + "-XB", alt, BACK, f"BACK sprites, {lab}", what))
+                L.append(f"**{pid}-XI: Party icons, {lab} ({len(alt)} rows)**\n\n```\nTurn each creature from {pid}-XF into a detailed party menu icon with a two-frame idle bounce, one row per creature, frame 2 slightly lower, white background.\n```\n")
+                altdesc = " ".join(f"Row {k+1}: {r['name']}: {r['look']}." for k, r in enumerate(alt))
+                L.append(f"**{pid}-XW: Follower walking sheet, {lab} ({len(alt)} rows)**\n\n```\n{WALK} Match the creatures from {pid}-XF exactly. {altdesc}\n```\n")
+                count += 4
         L += [f"### {reg['name']} Sovereigns (legendaries)", ""]
         sov = [x for x in rows if x["region"] == reg["name"] and x["kind"] == "sovereign" and x["stage"] == "Sovereign"]
         for k, r in enumerate(sov, 1):
