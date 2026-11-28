@@ -1827,7 +1827,7 @@ _Nod: Persephone, goddess of spring who ate pomegranate seeds and became queen o
 | 837 | 2 Rookie | **Blossmouse** | Verdant/Radiant | Level 34 in the daytime at the Olive Terraces (or Use a Pomegranate Seed, then level up inside the Lethe Cistern (it chooses the underworld) -> Pomgloom) | dormouse in a wreath of spring flowers carrying a little basket of wheat and poppies |
 | 838 | 3 Veteran | **Springreign** | Verdant/Divine | Max Bond + Level 52 | graceful dormouse queen in petal robes, flowers blooming where she steps, a gold-leaf crown |
 | 839 | 4 Elite | **Evergrain** | Verdant/Divine | - | towering dormouse goddess of spring in a mantle of wheat and blossoms, the four seasons turning in her eyes |
-| 840 | 3 Veteran (branch) | **Pomgloom** | Shadow/Verdant | Max Bond + Level 52 | SPLIT PATH: dormouse in a dark pomegranate cloak with glowing red seeds, pale flowers sprouting in shadow |
+| 840 | 3 Veteran (branch) | **Pomgloom** | Shadow/Verdant | Level 52 | SPLIT PATH: dormouse in a dark pomegranate cloak with glowing red seeds, pale flowers sprouting in shadow |
 | 841 | 4 Elite (branch) | **Underqueen** | Shadow/Divine | - | SPLIT PATH: regal dormouse queen of the underworld on a throne of roots and pomegranates, a starlit crown |
 
 ### Lyraven line (SPLIT)
@@ -1838,7 +1838,7 @@ _Nod: Apollo's white raven, whose feathers were turned black for bringing bad ne
 | 842 | 1 Seedling | **Lyraven** | Radiant | Level 18 | snow-white raven chick with gold-tipped feathers and a tiny laurel sprig in its beak |
 | 843 | 2 Rookie | **Sunquill** | Radiant/Mind | Level 34 in the daytime (or Level 34 at night after losing a battle (it brings bad news and its feathers darken) -> Gossicrow) | white raven with a lyre-shaped tail and gold-leaf wing edges, carrying a rolled message |
 | 844 | 3 Veteran | **Augurine** | Radiant/Divine | - | majestic white raven with a sunburst halo, laurel crown and a lyre tail glowing gold |
-| 845 | 3 Veteran (branch) | **Gossicrow** | Shadow/Mind | Level 50 | SPLIT PATH: raven scorched from white to black, sharp gold eyes, whispering into a bundle of rumor scrolls |
+| 845 | 3 Veteran (branch) | **Gossicrow** | Shadow/Mind | Level 48 | SPLIT PATH: raven scorched from white to black, sharp gold eyes, whispering into a bundle of rumor scrolls |
 | 846 | 4 Elite (branch) | **Blackaugur** | Shadow/Divine | - | SPLIT PATH: great black raven seer with a dark sun halo, feathers shimmering lapis, a cracked golden lyre tail |
 
 ### Forgewt line (SPLIT)
@@ -1849,7 +1849,7 @@ _Nod: Hephaestus, smith of the gods who was cast down from the mountain and forg
 | 847 | 1 Seedling | **Forgewt** | Blaze | Level 17 | little orange newt with a tiny hammer-shaped tail, ember spots and soot on its nose |
 | 848 | 2 Rookie | **Bellowmander** | Blaze/Metal | Level 34 on the Keystone Arch (or Lose a battle on the Keystone Arch, then level up at the Rune Forge (it is cast down and builds anew) -> Castforge) | salamander with bellows-like lungs puffing sparks and riveted bronze plates on its back |
 | 849 | 3 Veteran | **Olympyre** | Blaze/Divine | - | gold-plated salamander smith on a marble anvil high in the clouds, wearing a crown of sparks |
-| 850 | 3 Veteran (branch) | **Castforge** | Metal/Blaze | Level 50 | SPLIT PATH: sturdy salamander with a bronze leg brace it forged itself, sparks flying from its hammer tail |
+| 850 | 3 Veteran (branch) | **Castforge** | Metal/Blaze | Level 48 | SPLIT PATH: sturdy salamander with a bronze leg brace it forged itself, sparks flying from its hammer tail |
 | 851 | 4 Elite (branch) | **Volcanvil** | Metal/Stone | - | SPLIT PATH: massive salamander smith inside a volcano, little bronze automaton helpers beside its magma anvil |
 
 ### Gorgling line (SPLIT)
@@ -1861,7 +1861,7 @@ _Nod: Medusa, the temple priestess whose snake hair was a curse or a protective 
 | 853 | 2 Rookie | **Snakelock** | Venom/Stone | Use a Mirror Shield (or Level 38 at night inside the Lethe Cistern (the curse takes hold) -> Petrisk) | lizard with a full mane of hissing snakes, its stare leaving little pebbles of stone |
 | 854 | 3 Veteran | **Aegisaur** | Stone/Divine | Level 50 at the Oracle's Spring | guardian lizard with gold-shielded scales, its snake mane forming a protective halo, kind eyes |
 | 855 | 4 Elite | **Wardgorga** | Stone/Divine | - | towering temple-guardian lizard whose snake mane fans like a golden shield over marble steps |
-| 856 | 3 Veteran (branch) | **Petrisk** | Stone/Dread | Level 50 at the Oracle's Spring | SPLIT PATH: lizard with blazing green eyes and a crown of hissing snakes, little stone statues frozen around it |
+| 856 | 3 Veteran (branch) | **Petrisk** | Stone/Dread | Level 50 | SPLIT PATH: lizard with blazing green eyes and a crown of hissing snakes, little stone statues frozen around it |
 | 857 | 4 Elite (branch) | **Stonestare** | Stone/Dread | - | SPLIT PATH: huge snake-maned lizard in a cave of statues, its glowing gaze turning the air itself to grey stone |
 
 ### Cloudcolt line
@@ -1949,7 +1949,7 @@ _Nod: Bastet and Sekhmet, the gentle cat and the fierce lioness: two faces of on
 | 887 | 1 Seedling | **Kittari** | Radiant | Level 18 | slim black kitten with a gold earring, lapis eye lines and a tiny rattling sistrum |
 | 888 | 2 Rookie | **Sistrapaw** | Radiant | Max Bond, then level up in Sunreed (or Level 34 at noon after winning 10 battles in a row (its fierce face awakens) -> Ragemane) | elegant cat shaking a gold sistrum, wearing a broad collar of lapis and gold beads |
 | 889 | 3 Veteran | **Gildpurr** | Radiant/Divine | - | graceful temple cat guardian in a gold collar and lapis earrings, sheltering a basket of kittens |
-| 890 | 3 Veteran (branch) | **Ragemane** | Blaze/Brawl | Level 50 | SPLIT PATH: lioness with a blazing red mane and a sun disk on her brow, breathing desert heat |
+| 890 | 3 Veteran (branch) | **Ragemane** | Blaze/Brawl | Level 48 | SPLIT PATH: lioness with a blazing red mane and a sun disk on her brow, breathing desert heat |
 | 891 | 4 Elite (branch) | **Sunfury** | Blaze/Divine | - | SPLIT PATH: mighty lioness warrior with a flaring sun-disk crown and red linen sash, a desert wind of fire around her |
 
 ### Inkibis line
@@ -2196,7 +2196,7 @@ _Nod: Inanna (Ishtar), queen of heaven who descended through seven gates to the 
 | 972 | 1 Seedling | **Starcub** | Radiant | Level 18 | golden lion cub with an eight-pointed star on its forehead and a mane of lapis beads |
 | 973 | 2 Rookie | **Lapislion** | Radiant/Divine | Level 42 in the daytime (or Level 42 after descending into the Starwell (it leaves its seven jewels at seven gates) -> Underlion) | lioness wearing seven lapis jewels and a tall crown, an eight-pointed star shining above |
 | 974 | 3 Veteran | **Queenstar** | Radiant/Divine | - | majestic star lioness queen of heaven in a lapis crown, rosettes in her mane, the evening star blazing |
-| 975 | 3 Veteran (branch) | **Underlion** | Shadow/Spirit | Level 50 | SPLIT PATH: bare lioness with glowing star scars, the shadows of seven gates behind her, underworld eyes |
+| 975 | 3 Veteran (branch) | **Underlion** | Shadow/Spirit | Level 52 | SPLIT PATH: bare lioness with glowing star scars, the shadows of seven gates behind her, underworld eyes |
 | 976 | 4 Elite (branch) | **Netherqueen** | Shadow/Divine | - | SPLIT PATH: lioness returned from the underworld in a crown of night, half starlight and half shadow, seven gates open |
 
 ### Primordrake line

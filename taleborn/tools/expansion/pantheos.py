@@ -76,7 +76,7 @@ FAMILIES = [
             ("Evergrain", "Verdant/Divine", "towering dormouse goddess of spring in a mantle of wheat and blossoms, the four seasons turning in her eyes"),
         ],
         evos=["Level 16", "Level 34 in the daytime at the Olive Terraces", "Max Bond + Level 52"],
-        split=dict(at=1, method="Use a Pomegranate Seed, then level up inside the Lethe Cistern (it chooses the underworld)", stages=[
+        split=dict(evos=["Level 52"], at=1, method="Use a Pomegranate Seed, then level up inside the Lethe Cistern (it chooses the underworld)", stages=[
             ("Pomgloom", "Shadow/Verdant", "dormouse in a dark pomegranate cloak with glowing red seeds, pale flowers sprouting in shadow"),
             ("Underqueen", "Shadow/Divine", "regal dormouse queen of the underworld on a throne of roots and pomegranates, a starlit crown"),
         ]),
@@ -90,7 +90,7 @@ FAMILIES = [
             ("Augurine", "Radiant/Divine", "majestic white raven with a sunburst halo, laurel crown and a lyre tail glowing gold"),
         ],
         evos=["Level 18", "Level 34 in the daytime"],
-        split=dict(at=1, method="Level 34 at night after losing a battle (it brings bad news and its feathers darken)", stages=[
+        split=dict(evos=["Level 48"], at=1, method="Level 34 at night after losing a battle (it brings bad news and its feathers darken)", stages=[
             ("Gossicrow", "Shadow/Mind", "raven scorched from white to black, sharp gold eyes, whispering into a bundle of rumor scrolls"),
             ("Blackaugur", "Shadow/Divine", "great black raven seer with a dark sun halo, feathers shimmering lapis, a cracked golden lyre tail"),
         ]),
@@ -104,7 +104,7 @@ FAMILIES = [
             ("Olympyre", "Blaze/Divine", "gold-plated salamander smith on a marble anvil high in the clouds, wearing a crown of sparks"),
         ],
         evos=["Level 17", "Level 34 on the Keystone Arch"],
-        split=dict(at=1, method="Lose a battle on the Keystone Arch, then level up at the Rune Forge (it is cast down and builds anew)", stages=[
+        split=dict(evos=["Level 48"], at=1, method="Lose a battle on the Keystone Arch, then level up at the Rune Forge (it is cast down and builds anew)", stages=[
             ("Castforge", "Metal/Blaze", "sturdy salamander with a bronze leg brace it forged itself, sparks flying from its hammer tail"),
             ("Volcanvil", "Metal/Stone", "massive salamander smith inside a volcano, little bronze automaton helpers beside its magma anvil"),
         ]),
@@ -119,7 +119,7 @@ FAMILIES = [
             ("Wardgorga", "Stone/Divine", "towering temple-guardian lizard whose snake mane fans like a golden shield over marble steps"),
         ],
         evos=["Level 18", "Use a Mirror Shield", "Level 50 at the Oracle's Spring"],
-        split=dict(at=1, method="Level 38 at night inside the Lethe Cistern (the curse takes hold)", stages=[
+        split=dict(evos=["Level 50"], at=1, method="Level 38 at night inside the Lethe Cistern (the curse takes hold)", stages=[
             ("Petrisk", "Stone/Dread", "lizard with blazing green eyes and a crown of hissing snakes, little stone statues frozen around it"),
             ("Stonestare", "Stone/Dread", "huge snake-maned lizard in a cave of statues, its glowing gaze turning the air itself to grey stone"),
         ]),
@@ -168,7 +168,7 @@ FAMILIES = [
             ("Giftrick", "Mind/Divine", "salmon trickster in a green-and-gold cloak, carrying the gifts it tricked from smiths: a ring, a spear, a golden wig"),
         ],
         evos=["Level 18", "Max Bond + Level 36"],
-        split=dict(at=1, method="Level 36 at night after using 30 status moves (its chaotic side wins)", stages=[
+        split=dict(evos=["Level 50"], at=1, method="Level 36 at night after using 30 status moves (its chaotic side wins)", stages=[
             ("Chaosalm", "Shadow/Toon", "dark salmon trickster with flame-red fins, a cracked grin and wriggling net-shaped shadows"),
             ("Ruinfin", "Shadow/Dread", "huge storm-dark salmon leaping through a burning net, wild grin, sparks of chaos raining down"),
         ]),
@@ -227,7 +227,7 @@ FAMILIES = [
             ("Gildpurr", "Radiant/Divine", "graceful temple cat guardian in a gold collar and lapis earrings, sheltering a basket of kittens"),
         ],
         evos=["Level 18", "Max Bond, then level up in Sunreed"],
-        split=dict(at=1, method="Level 34 at noon after winning 10 battles in a row (its fierce face awakens)", stages=[
+        split=dict(evos=["Level 48"], at=1, method="Level 34 at noon after winning 10 battles in a row (its fierce face awakens)", stages=[
             ("Ragemane", "Blaze/Brawl", "lioness with a blazing red mane and a sun disk on her brow, breathing desert heat"),
             ("Sunfury", "Blaze/Divine", "mighty lioness warrior with a flaring sun-disk crown and red linen sash, a desert wind of fire around her"),
         ]),
@@ -314,7 +314,7 @@ FAMILIES = [
             ("Cloudsage", "Ki/Divine", "golden monkey in pilgrim robes on a somersault cloud, golden headband glowing, staff calmly planted"),
         ],
         evos=["Level 17", "Level 36 while holding a Golden Headband"],
-        split=dict(at=1, method="Level 36 after eating an Elixir Peach from the Peach Orchard without asking (it makes havoc in heaven)", stages=[
+        split=dict(evos=["Level 50"], at=1, method="Level 36 after eating an Elixir Peach from the Peach Orchard without asking (it makes havoc in heaven)", stages=[
             ("Havocape", "Ki/Toon", "wild monkey king in a plumed golden helmet, staff smashing clouds, peach pits scattered everywhere"),
             ("Uproarcus", "Ki/Brawl", "giant monkey king leading a heavenly uproar, dozens of its own shapes flickering around a pillar-tall staff"),
         ]),
@@ -525,7 +525,7 @@ FAMILIES = [
             ("Queenstar", "Radiant/Divine", "majestic star lioness queen of heaven in a lapis crown, rosettes in her mane, the evening star blazing"),
         ],
         evos=["Level 18", "Level 42 in the daytime"],
-        split=dict(at=1, method="Level 42 after descending into the Starwell (it leaves its seven jewels at seven gates)", stages=[
+        split=dict(evos=["Level 52"], at=1, method="Level 42 after descending into the Starwell (it leaves its seven jewels at seven gates)", stages=[
             ("Underlion", "Shadow/Spirit", "bare lioness with glowing star scars, the shadows of seven gates behind her, underworld eyes"),
             ("Netherqueen", "Shadow/Divine", "lioness returned from the underworld in a crown of night, half starlight and half shadow, seven gates open"),
         ]),
