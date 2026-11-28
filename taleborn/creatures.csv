@@ -4,36 +4,36 @@ dex,region,line,kind,stage,name,types,evolves_next,look,front_sprite,back_sprite
 3,Sakuraden,Kipkip,starter,3 Veteran,Kaizenka,Ki/Brawl,Comeback: win a battle while it is under 10% HP (Lv 40+),"muscular monkey fighter with a strong monkey muzzle and round ears, torn orange gi with crimson trim and sakura emblem, black belt with a gold knot, faint white aura, battle scar across the muzzle, longer swept-back flame-shaped mane of fur",x,x,x,x
 4,Sakuraden,Kipkip,starter,4 Elite,Goldenrai,Ki/Brawl,Level 55 after the 'Limit Break' story chapter,"powered-up monkey with a monkey muzzle whose mane becomes a flame-shaped crimson-and-gold blaze sweeping BACKWARD like fire (not upright spikes), glowing amber eyes, crackling crimson-gold aura, orange gi with crimson trim",x,x,x,x
 5,Sakuraden,Kipkip,starter,5 Ascended,Zenkaiyo,Ki/Radiant,-,"ultimate monkey with a calm monkey muzzle and round ears, long flowing silver-blue glowing mane, black and gold robe with a pink sakura panel, prayer-bead necklace, translucent blue aura and floating sparks",x,x,x,x
-6,Sakuraden,Kunikit,standard,1 Seedling,Kunikit,Shadow,Level 16,"one-tailed fox kit with a navy scarf and a toy throwing knife in its mouth, big ears",x,x,x,
-7,Sakuraden,Kunikit,standard,2 Rookie,Shinobix,Shadow/Ki,Level 30 at night,"two-tailed fox in a navy ninja wrap and metal forehead plate, crouched on a scroll",x,x,x,
-8,Sakuraden,Kunikit,standard,3 Veteran,Kagetsune,Shadow/Ki,Knows the move Clone Dance,"four-tailed fox ninja making a hand sign, two smoky shadow copies beside it",x,x,x,
-9,Sakuraden,Kunikit,standard,4 Elite,Hakuretsu,Shadow/Ki,"Walk 10,000 steps with it leading","seven-tailed fox with red swirl markings, a spinning wind orb in its paw, torn cloak",x,x,x,
-10,Sakuraden,Kunikit,standard,5 Ascended,Kyubirai,Shadow/Spirit,-,colossal nine-tailed fox spirit wreathed in red-orange flame with sage-like eye markings,x,x,x,
-11,Sakuraden,Mechakko,standard,1 Seedling,Mechakko,Metal,Level 20,"small round robot cub with one antenna, glowing visor eye, stubby arms, white, pink and gold plating",,,,
-12,Sakuraden,Mechakko,standard,2 Rookie,Pilodyne,Metal/Volt,Use a Core Drive,"bipedal robot with a tiny cockpit dome on its chest, shoulder fins, V-shaped head crest",,,,
-13,Sakuraden,Mechakko,standard,3 Veteran,Frameheart,Metal/Volt,Level up at the Neon Hangar,"sleek mech with a glowing heart reactor, energy saber at its hip, folded thruster wings",,,,
-14,Sakuraden,Mechakko,standard,4 Elite,Titanframe,Metal/Volt,Level up with another Metal-type in the party (they combine),"towering pink, white and gold battle mech with a giant drill arm and an energy cape",,,,
-15,Sakuraden,Mechakko,standard,5 Ascended,Gattaigon,Metal/Radiant,-,"huge combined super robot built from five vehicles, galaxy-pattern chest core, enormous drill sword",,,,
-16,Sakuraden,Mewlet,standard,1 Seedling,Mewlet,Radiant,Max Bond,"soft lilac kitten with cream muzzle and paws, a small pink crescent with a tiny cyan star on its forehead (NOT a black cat, NOT a gold crescent), pink bow and bell, sparkly eyes",,,,
-17,Sakuraden,Mewlet,standard,2 Rookie,Ribbonette,Radiant/Mind,Level 30 at night,"lilac cat standing on hind legs with a sailor-collar ribbon and a tiny star wand, pink crescent-and-cyan-star forehead mark",,,,
-18,Sakuraden,Mewlet,standard,3 Veteran,Lunastra,Radiant/Mind,Use a Moon Locket,elegant lilac cat in a ribbon dress with long pink twin-tail fur and a glowing moon tiara,,,,
-19,Sakuraden,Mewlet,standard,4 Elite,Prismheart,Radiant/Mind,Level 52 while holding a Star Brooch,"lilac cat warrior with crystal wings, heart-shaped scepter, swirling ribbons and sparkles",,,,
-20,Sakuraden,Mewlet,standard,5 Ascended,Seraphine,Radiant/Gale,-,celestial lilac cat goddess in a gown of light with a crescent halo and giant feathered wings,,,,
-21,Sakuraden,Fledgedge,standard,1 Seedling,Fledgedge,Spirit,Level 18,"fluffy black crow chick with a too-big samurai topknot, carrying a wooden sword",x,x,x,
-22,Sakuraden,Fledgedge,standard,2 Rookie,Ravenin,Spirit/Brawl,Land 30 critical hits,"wandering crow swordsman in a tattered black kimono and straw hat, katana at its side",x,x,x,
-23,Sakuraden,Fledgedge,standard,3 Veteran,Kurozan,Spirit/Brawl,Level up at the Spirit Gate at dusk,"tall crow swordsman with a huge cleaver-like blade, white sash, glowing blue eyes",x,x,x,
-24,Sakuraden,Fledgedge,standard,4 Elite,Tsukikage,Spirit/Brawl,Level 52,"crow warrior with a cracked white bone mask, black flame wings, blade wrapped in spirit energy",x,x,x,
-25,Sakuraden,Fledgedge,standard,5 Ascended,Soulrend,Spirit/Shadow,-,towering crow reaper in a long coat of black feathers holding two moonlit blades,x,x,x,
-26,Sakuraden,Ottskip,standard,1 Seedling,Ottskip,Tide,Level 15,"baby sea otter in a small straw hat with a TEAL band and a sakura flower, hugging a shell like treasure",,,,
-27,Sakuraden,Ottskip,standard,2 Rookie,Buccotter,Tide/Brawl,"Surf 5,000 steps","otter in an ink-black vest with gold trim and a pink sash, teal-banded straw hat, stretching one arm extra long",,,,
-28,Sakuraden,Ottskip,standard,3 Veteran,Stretchcap,Tide/Brawl,Use a Strange Fruit,"pirate otter with rubbery stretched limbs, a small notch in one ear (no face scar), skull-and-bones sash",,,,
-29,Sakuraden,Ottskip,standard,4 Elite,Kaizotter,Tide/Brawl,Max Bond + Level 55,"otter captain with a long red coat draped on its shoulders, tricorn hat with a pink feather, ear notch, cutlass, wild grin",,,,
-30,Sakuraden,Ottskip,standard,5 Ascended,Solbuccan,Tide/Radiant,-,"warm golden-cream-furred laughing otter sun-spirit, swirling clouds, sun halo, glowing eyes, bouncy rubbery pose",,,,
-31,Sakuraden,Starbead,paragon,1 Seedling,Starbead,Ki,Level 30,"pearly pink-and-cyan glass orb holding a small gold sakura blossom, a tiny jade-teal serpent curled within (no star, not orange)",,,,
-32,Sakuraden,Starbead,paragon,2 Rookie,Wishwyrm,Ki/Gale,Level 45,"small jade-teal serpent dragon with long whiskers and cyan eyes, hugging its blossom orb",,,,
-33,Sakuraden,Starbead,paragon,3 Veteran,Ryuuden,Ki/Gale,Collect all 7 Blossom Beads hidden in Sakuraden,"long jade-teal dragon coiling through pink clouds, gold antlers and bright cyan eyes",,,,
-34,Sakuraden,Starbead,paragon,4 Elite,Skycoil,Ki/Gale,Level 70,enormous jade-teal sky dragon in storm clouds with seven pearly blossom orbs orbiting it,,,,
-35,Sakuraden,Starbead,paragon,5 Ascended,Eternoryu,Ki/Radiant,-,"colossal jade-and-gold eternal sky dragon with cyan eyes, seven glowing blossom orbs in a ring around it (plain white background, no sky backdrop)",,,,
+6,Sakuraden,Kunikit,standard,1 Seedling,Kunikit,Shadow,Level 16,"one-tailed fox kit with a navy scarf and a toy throwing knife in its mouth, big ears",x,x,x,x
+7,Sakuraden,Kunikit,standard,2 Rookie,Shinobix,Shadow/Ki,Level 30 at night,"two-tailed fox in a navy ninja wrap and metal forehead plate, crouched on a scroll",x,x,x,x
+8,Sakuraden,Kunikit,standard,3 Veteran,Kagetsune,Shadow/Ki,Knows the move Clone Dance,"four-tailed fox ninja making a hand sign, two smoky shadow copies beside it",x,x,x,x
+9,Sakuraden,Kunikit,standard,4 Elite,Hakuretsu,Shadow/Ki,"Walk 10,000 steps with it leading","seven-tailed fox with red swirl markings, a spinning wind orb in its paw, torn cloak",x,x,x,x
+10,Sakuraden,Kunikit,standard,5 Ascended,Kyubirai,Shadow/Spirit,-,colossal nine-tailed fox spirit wreathed in red-orange flame with sage-like eye markings,x,x,x,x
+11,Sakuraden,Mechakko,standard,1 Seedling,Mechakko,Metal,Level 20,"small round robot cub with one antenna, glowing visor eye, stubby arms, white, pink and gold plating",x,x,x,x
+12,Sakuraden,Mechakko,standard,2 Rookie,Pilodyne,Metal/Volt,Use a Core Drive,"bipedal robot with a tiny cockpit dome on its chest, shoulder fins, V-shaped head crest",x,x,x,x
+13,Sakuraden,Mechakko,standard,3 Veteran,Frameheart,Metal/Volt,Level up at the Neon Hangar,"sleek mech with a glowing heart reactor, energy saber at its hip, folded thruster wings",x,x,x,x
+14,Sakuraden,Mechakko,standard,4 Elite,Titanframe,Metal/Volt,Level up with another Metal-type in the party (they combine),"towering pink, white and gold battle mech with a giant drill arm and an energy cape",x,x,x,x
+15,Sakuraden,Mechakko,standard,5 Ascended,Gattaigon,Metal/Radiant,-,"huge combined super robot built from five vehicles, galaxy-pattern chest core, enormous drill sword",x,x,x,x
+16,Sakuraden,Mewlet,standard,1 Seedling,Mewlet,Radiant,Max Bond,"soft lilac kitten with cream muzzle and paws, a small pink crescent with a tiny cyan star on its forehead (NOT a black cat, NOT a gold crescent), pink bow and bell, sparkly eyes",x,x,x,x
+17,Sakuraden,Mewlet,standard,2 Rookie,Ribbonette,Radiant/Mind,Level 30 at night,"lilac cat standing on hind legs with a sailor-collar ribbon and a tiny star wand, pink crescent-and-cyan-star forehead mark",x,x,x,x
+18,Sakuraden,Mewlet,standard,3 Veteran,Lunastra,Radiant/Mind,Use a Moon Locket,elegant lilac cat in a ribbon dress with long pink twin-tail fur and a glowing moon tiara,x,x,x,x
+19,Sakuraden,Mewlet,standard,4 Elite,Prismheart,Radiant/Mind,Level 52 while holding a Star Brooch,"lilac cat warrior with crystal wings, heart-shaped scepter, swirling ribbons and sparkles",x,x,x,x
+20,Sakuraden,Mewlet,standard,5 Ascended,Seraphine,Radiant/Gale,-,celestial lilac cat goddess in a gown of light with a crescent halo and giant feathered wings,x,x,x,x
+21,Sakuraden,Fledgedge,standard,1 Seedling,Fledgedge,Spirit,Level 18,"fluffy black crow chick with a too-big samurai topknot, carrying a wooden sword",x,x,x,x
+22,Sakuraden,Fledgedge,standard,2 Rookie,Ravenin,Spirit/Brawl,Land 30 critical hits,"wandering crow swordsman in a tattered black kimono and straw hat, katana at its side",x,x,x,x
+23,Sakuraden,Fledgedge,standard,3 Veteran,Kurozan,Spirit/Brawl,Level up at the Spirit Gate at dusk,"tall crow swordsman with a huge cleaver-like blade, white sash, glowing blue eyes",x,x,x,x
+24,Sakuraden,Fledgedge,standard,4 Elite,Tsukikage,Spirit/Brawl,Level 52,"crow warrior with a cracked white bone mask, black flame wings, blade wrapped in spirit energy",x,x,x,x
+25,Sakuraden,Fledgedge,standard,5 Ascended,Soulrend,Spirit/Shadow,-,towering crow reaper in a long coat of black feathers holding two moonlit blades,x,x,x,x
+26,Sakuraden,Ottskip,standard,1 Seedling,Ottskip,Tide,Level 15,"baby sea otter in a small straw hat with a TEAL band and a sakura flower, hugging a shell like treasure",x,x,x,x
+27,Sakuraden,Ottskip,standard,2 Rookie,Buccotter,Tide/Brawl,"Surf 5,000 steps","otter in an ink-black vest with gold trim and a pink sash, teal-banded straw hat, stretching one arm extra long",x,x,x,x
+28,Sakuraden,Ottskip,standard,3 Veteran,Stretchcap,Tide/Brawl,Use a Strange Fruit,"pirate otter with rubbery stretched limbs, a small notch in one ear (no face scar), skull-and-bones sash",x,x,x,
+29,Sakuraden,Ottskip,standard,4 Elite,Kaizotter,Tide/Brawl,Max Bond + Level 55,"otter captain with a long red coat draped on its shoulders, tricorn hat with a pink feather, ear notch, cutlass, wild grin",x,x,x,x
+30,Sakuraden,Ottskip,standard,5 Ascended,Solbuccan,Tide/Radiant,-,"warm golden-cream-furred laughing otter sun-spirit, swirling clouds, sun halo, glowing eyes, bouncy rubbery pose",x,x,x,x
+31,Sakuraden,Starbead,paragon,1 Seedling,Starbead,Ki,Level 30,"pearly pink-and-cyan glass orb holding a small gold sakura blossom, a tiny jade-teal serpent curled within (no star, not orange)",x,x,x,x
+32,Sakuraden,Starbead,paragon,2 Rookie,Wishwyrm,Ki/Gale,Level 45,"small jade-teal serpent dragon with long whiskers and cyan eyes, hugging its blossom orb",x,x,x,x
+33,Sakuraden,Starbead,paragon,3 Veteran,Ryuuden,Ki/Gale,Collect all 7 Blossom Beads hidden in Sakuraden,"long jade-teal dragon coiling through pink clouds, gold antlers and bright cyan eyes",x,x,x,x
+34,Sakuraden,Starbead,paragon,4 Elite,Skycoil,Ki/Gale,Level 70,enormous jade-teal sky dragon in storm clouds with seven pearly blossom orbs orbiting it,x,x,x,x
+35,Sakuraden,Starbead,paragon,5 Ascended,Eternoryu,Ki/Radiant,-,"colossal jade-and-gold eternal sky dragon with cyan eyes, seven glowing blossom orbs in a ring around it (plain white background, no sky backdrop)",x,x,x,x
 36,Sakuraden,Shoukai,sovereign,Sovereign,Shoukai,Ki/Radiant,Awaken via Pact (see design doc),"winged white lion with a flowing red scarf, glowing chest emblem and spiky golden mane",,,,
 36-A,Sakuraden,Shoukai,sovereign,Awakened,Shoukai (True Ending Form),Ki/Radiant,-,"mane becomes a sun crown and the scarf turns into wings of flame (awakened form of: winged white lion with a flowing red scarf, glowing chest emblem and spiky golden mane)",,,,n/a (battle-only form)
 37,Sakuraden,Maouryn,sovereign,Sovereign,Maouryn,Shadow/Ki,Awaken via Pact (see design doc),horned shadow emperor beast in a tattered royal cape with crimson eyes and a floating dark crown,,,,
@@ -43,11 +43,11 @@ dex,region,line,kind,stage,name,types,evolves_next,look,front_sprite,back_sprite
 40,Capeworth,Capup,starter,3 Veteran,Steelhound,Cape/Metal,Level up in daytime holding a Sun Crystal,"muscular hound with steel-blue fur, glowing heat-vision eyes, big chest emblem",x,x,x,x
 41,Capeworth,Capup,starter,4 Elite,Skyguardian,Cape/Gale,Level 55 with Hero alignment,"heroic dog floating above a city in sunlight, cape torn from battle",x,x,x,x
 42,Capeworth,Capup,starter,5 Ascended,Omnihound,Cape/Radiant,-,"godlike gold and blue hero dog radiating solar energy, emblem glowing like a star",x,x,x,x
-43,Capeworth,Nightpip,standard,1 Seedling,Nightpip,Shadow,Level 18 at night,"tiny bat with pointed ear-cowl, little grey cape and a serious frown",,,,
-44,Capeworth,Nightpip,standard,2 Rookie,Gadgebat,Shadow/Cape,Use a Utility Belt,"bat wearing a yellow utility belt, grappling hook in its claw, a yellow crescent-moon-and-star chest emblem (NO bat-shaped logo)",,,,
-45,Capeworth,Nightpip,standard,3 Veteran,Vigilbat,Shadow/Cape,Win 10 battles at night,"armored bat in a black cowl and scalloped cape with glowing white eyes, crescent-moon-and-star chest emblem (NO bat-shaped logo)",,,,
-46,Capeworth,Nightpip,standard,4 Elite,Cowlord,Shadow/Metal,Level 50,heavy armored bat knight with gadget gauntlets and a rain-soaked cape,,,,
-47,Capeworth,Nightpip,standard,5 Ascended,Duskwarden,Shadow/Cape,-,"giant mech-armored bat guardian perched on a gargoyle, a searchlight in the sky behind it showing a crescent moon and star (NO bat-shaped logo)",,,,
+43,Capeworth,Nightpip,standard,1 Seedling,Nightpip,Shadow,Level 18 at night,"tiny bat with pointed ear-cowl, little grey cape and a serious frown",x,x,x,x
+44,Capeworth,Nightpip,standard,2 Rookie,Gadgebat,Shadow/Cape,Use a Utility Belt,"bat wearing a yellow utility belt, grappling hook in its claw, a yellow crescent-moon-and-star chest emblem (NO bat-shaped logo)",x,x,x,x
+45,Capeworth,Nightpip,standard,3 Veteran,Vigilbat,Shadow/Cape,Win 10 battles at night,"armored bat in a black cowl and scalloped cape with glowing white eyes, crescent-moon-and-star chest emblem (NO bat-shaped logo)",x,x,x,x
+46,Capeworth,Nightpip,standard,4 Elite,Cowlord,Shadow/Metal,Level 50,heavy armored bat knight with gadget gauntlets and a rain-soaked cape,x,x,x,x
+47,Capeworth,Nightpip,standard,5 Ascended,Duskwarden,Shadow/Cape,-,"giant mech-armored bat guardian perched on a gargoyle, a searchlight in the sky behind it showing a crescent moon and star (NO bat-shaped logo)",x,x,x,x
 48,Capeworth,Webbit,standard,1 Seedling,Webbit,Venom,Level 15,"small red and blue spider with a solid red head, a yellow zigzag visor stripe and round glossy blue spider eyes (no web-line mask, no white lens eyes), sitting in a web",,,,
 49,Capeworth,Webbit,standard,2 Rookie,Swingling,Venom/Cape,Level 28,"spider swinging on a web line, mask-like face pattern",,,,
 50,Capeworth,Webbit,standard,3 Veteran,Arachnero,Venom/Cape,"Level 42: Hero alignment -> Amazarach, Villain alignment -> Symbiax","athletic spider hero with a red-blue web pattern, crouched on a wall",,,,
@@ -60,16 +60,16 @@ dex,region,line,kind,stage,name,types,evolves_next,look,front_sprite,back_sprite
 57,Capeworth,Gigglet,standard,3 Veteran,Jestrix,Mind/Venom,Use a Wild Card,"lanky hyena jester fanning out playing cards, red smile markings",x,x,x,x
 58,Capeworth,Gigglet,standard,4 Elite,Harlequeen,Mind/Venom,Level 54 with Villain alignment,chaotic hyena in red and black harlequin diamonds swinging a giant mallet,x,x,x,x
 59,Capeworth,Gigglet,standard,5 Ascended,Chaosjest,Mind/Shadow,-,"towering hyena ringmaster of chaos, top hat, cards swirling, toxic green smoke",x,x,x,x
-60,Capeworth,Pebblox,standard,1 Seedling,Pebblox,Stone,Level 22,small purple rock creature with a smooth jaw and a rocky fist with one empty crystal hollow,,,,
-61,Capeworth,Pebblox,standard,2 Rookie,Gemfist,Stone/Brawl,Level 36,rock golem whose rocky fist has two crystals growing out of it like a geode (no gold glove),,,,
-62,Capeworth,Pebblox,standard,3 Veteran,Titanox,Stone/Brawl,Hold Taleshards from 5 realms,"massive purple stone brute, all stone with gold bands on wrists and ankles, four geode crystals growing from its fist",,,,
-63,Capeworth,Pebblox,standard,4 Elite,Gauntlord,Stone/Mind,Level up holding all 6 Taleshards (one per realm),"colossal stone titan with a crown of jagged crystal spikes (no horned helm), five crystals blazing from its rocky fist",,,,
-64,Capeworth,Pebblox,standard,5 Ascended,Infinitox,Stone/Mind,-,"cosmic stone titan with six glowing crystal Taleshards growing from its raised rocky fist (no finger snap), crystal-spike crown, galaxy cape",,,,
-65,Capeworth,Tinkerbeetle,standard,1 Seedling,Tinkerbeetle,Metal,Level 17,"small beetle in welding goggles holding a wrench, sparks flying",,,,
-66,Capeworth,Tinkerbeetle,standard,2 Rookie,Rivetle,Metal/Volt,Use an Arc Core,beetle in a clunky grey prototype armor shell with a glowing chest light,,,,
-67,Capeworth,Tinkerbeetle,standard,3 Veteran,Armorantle,Metal/Volt,Knows the move Repulse Beam,sleek red and gold armored beetle with glowing palms and a chest reactor,,,,
-68,Capeworth,Tinkerbeetle,standard,4 Elite,Repulsor,Metal/Gale,Trade it (a 'tech upgrade'),flying armored beetle with jet boots and shoulder missile pods,,,,
-69,Capeworth,Tinkerbeetle,standard,5 Ascended,Markomega,Metal/Volt,-,nanotech armored beetle with energy wings and a ring of floating drones,,,,
+60,Capeworth,Pebblox,standard,1 Seedling,Pebblox,Stone,Level 22,small purple rock creature with a smooth jaw and a rocky fist with one empty crystal hollow,x,x,x,x
+61,Capeworth,Pebblox,standard,2 Rookie,Gemfist,Stone/Brawl,Level 36,rock golem whose rocky fist has two crystals growing out of it like a geode (no gold glove),x,x,x,x
+62,Capeworth,Pebblox,standard,3 Veteran,Titanox,Stone/Brawl,Hold Taleshards from 5 realms,"massive purple stone brute, all stone with gold bands on wrists and ankles, four geode crystals growing from its fist",x,x,x,x
+63,Capeworth,Pebblox,standard,4 Elite,Gauntlord,Stone/Mind,Level up holding all 6 Taleshards (one per realm),"colossal stone titan with a crown of jagged crystal spikes (no horned helm), five crystals blazing from its rocky fist",x,x,x,x
+64,Capeworth,Pebblox,standard,5 Ascended,Infinitox,Stone/Mind,-,"cosmic stone titan with six glowing crystal Taleshards growing from its raised rocky fist (no finger snap), crystal-spike crown, galaxy cape",x,x,x,x
+65,Capeworth,Tinkerbeetle,standard,1 Seedling,Tinkerbeetle,Metal,Level 17,"small beetle in welding goggles holding a wrench, sparks flying",x,x,x,x
+66,Capeworth,Tinkerbeetle,standard,2 Rookie,Rivetle,Metal/Volt,Use an Arc Core,beetle in a clunky grey prototype armor shell with a glowing chest light,x,x,x,x
+67,Capeworth,Tinkerbeetle,standard,3 Veteran,Armorantle,Metal/Volt,Knows the move Repulse Beam,sleek red and gold armored beetle with glowing palms and a chest reactor,x,x,x,x
+68,Capeworth,Tinkerbeetle,standard,4 Elite,Repulsor,Metal/Gale,Trade it (a 'tech upgrade'),flying armored beetle with jet boots and shoulder missile pods,x,x,x,x
+69,Capeworth,Tinkerbeetle,standard,5 Ascended,Markomega,Metal/Volt,-,nanotech armored beetle with energy wings and a ring of floating drones,x,x,x,x
 70,Capeworth,Cindrel,paragon,1 Seedling,Cindrel,Blaze,Level 30,"small ember bird chick with a glowing red crest, eyes closed",x,x,x,x
 71,Capeworth,Cindrel,paragon,2 Rookie,Pyrelet,Blaze/Mind,Level 45,young firebird with a green-gold mask pattern and a telekinetic glow,x,x,x,x
 72,Capeworth,Cindrel,paragon,3 Veteran,Mindflare,Blaze/Mind,Max Bond while it knows a Mind move,elegant phoenix with wings of fire and debris floating around it,x,x,x,x

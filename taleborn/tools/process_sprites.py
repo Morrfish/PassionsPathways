@@ -39,6 +39,9 @@ CSV = os.path.join(os.path.dirname(HERE), "creatures.csv")
 
 
 # ---------- background removal ----------
+HOLES = 0  # --clear-holes: also clear enclosed pure-white areas at least this big (0 = off)
+
+
 def remove_background(img, light=228, chroma=22):
     rgb = np.asarray(img.convert("RGB")).astype(np.int16)
     cand = (rgb.min(2) >= light) & ((rgb.max(2) - rgb.min(2)) <= chroma)
@@ -99,7 +102,7 @@ def enclosed_white(rgb, bg, min_area=150):
         ImageDraw.floodfill(m, (int(x), int(y)), 77)
         comp = np.asarray(m) == 77
         seen |= comp
-        if comp.sum() >= min_area and ringed_by_outline(comp, rgb):
+        if comp.sum() >= min_area and (ringed_by_outline(comp, rgb) or (HOLES and comp.sum() >= HOLES)):
             out |= comp
         m.paste(0, mask=Image.fromarray((comp * 255).astype(np.uint8)))
     return out
@@ -195,6 +198,20 @@ def split_axis(rgba, expected, axis, min_gap=6):
         if clo or chi:
             sub = drop_cut_fragments(sub, clo, chi, axis)
         out.append(sub)
+    return out
+
+
+def drop_ticks(sub, max_frac=0.02, dark=80):
+    """Remove small, dark, detached marks (motion ticks drawn beside a bouncing icon).
+    Small colored pieces such as sparkles, petals and raindrops are kept."""
+    comps = components(sub[..., 3] > 0)
+    if len(comps) < 2:
+        return sub
+    big = max(c.sum() for c in comps)
+    out = sub.copy()
+    for c in comps:
+        if c.sum() < big * max_frac and sub[..., :3][c].astype(np.float32).mean() < dark:
+            out[c, 3] = 0
     return out
 
 
@@ -347,9 +364,16 @@ def main():
     ap.add_argument("--follow", type=int, default=128)
     ap.add_argument("--colors", type=int, default=0)
     ap.add_argument("--pixel", action="store_true", help="retro mode: hard edges + palette (use with --colors 31)")
+    ap.add_argument("--clear-holes", type=int, default=0, metavar="AREA",
+                    help="also clear enclosed pure-white areas of at least AREA source pixels, even without a dark "
+                         "outline around them (white sky trapped inside a glowing ring)")
+    ap.add_argument("--fit-each", action="store_true",
+                    help="scale front and back separately (when the two sheets were drawn at different sizes)")
+    ap.add_argument("--drop-ticks", action="store_true", help="remove small dark motion ticks beside icons")
     args = ap.parse_args()
-    global HD
+    global HD, HOLES
     HD = not args.pixel
+    HOLES = args.clear_holes
 
     creatures = line_rows(args.line_id)
     names = [f"{int(r['dex']):03d}_{slug(r['name'])}" for r in creatures]
@@ -365,7 +389,9 @@ def main():
         # earlier stages are drawn smaller so the line visibly grows (stage 1 = 62% of the canvas)
         inner_i = round((S - 4) * STAGE_FILL[i])
         sc = max(max(F[i].shape[:2]), max(B[i].shape[:2])) / inner_i  # same factor for front and back
-        fr, bk = palettize(area_downscale(F[i], sc), area_downscale(B[i], sc), colors=args.colors)
+        scf = max(F[i].shape[:2]) / inner_i if args.fit_each else sc
+        scb = max(B[i].shape[:2]) / inner_i if args.fit_each else sc
+        fr, bk = palettize(area_downscale(F[i], scf), area_downscale(B[i], scb), colors=args.colors)
         save(place(fr, S), out("front", n)); save(place(bk, S), out("back", n))
         report["battle"].append({"name": n, "height_ratio_back_vs_front": round(B[i].shape[0] / F[i].shape[0], 2)})
 
@@ -375,6 +401,8 @@ def main():
     S = args.icon
     for i, n in enumerate(names):
         f1, f2 = G[i]
+        if args.drop_ticks:
+            f1, f2 = trim(drop_ticks(f1)), trim(drop_ticks(f2))
         sc = max(max(f1.shape[:2]), max(f2.shape[:2])) / (S - 2)
         a, b = palettize(area_downscale(f1, sc), area_downscale(f2, sc), colors=args.colors)
         c1 = place(a, S); c2 = place(b, S, dx=align_dx(a, b, S))  # feet aligned; best side-to-side match
