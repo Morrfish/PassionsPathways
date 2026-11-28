@@ -971,7 +971,13 @@ def harvest(lines, reg, code=""):
                 if not bs:
                     continue
                 for n, p in pats.items():
-                    hit = [b for b in bs if p.fullmatch(b) or (len(b) <= 40 and p.search(b) and p.search(b).end() == len(b))]
+                    hit = []
+                    for b in bs:
+                        mm = p.search(b)
+                        if not mm or len(b) > 40 or len(b.split()) > 4:
+                            continue
+                        if p.fullmatch(b) or mm.end() == len(b) or (mm.start() == 0 and re.fullmatch(r"\s[A-Z][\w'-]+", b[mm.end():])):
+                            hit.append(b)
                     if hit:
                         bs = hit
                         npc = reg[n]
@@ -995,6 +1001,8 @@ def harvest(lines, reg, code=""):
                     rest = plain(s.split("**", 2)[-1]) if s.startswith("**") else plain(s.split("**", 2)[-1])
                     rest = rest.strip(" —-:,.")
                     if len(rest) > 15 and not rest.startswith("("):
+                        if rest[0].islower():
+                            rest = f"{bs[0]} {rest}"
                         npc.add_desc(clip(rest, 300))
                         if not re.search(r"\bLv\b", s):
                             npc.has_profile = True
@@ -1029,11 +1037,13 @@ def npc_text(npc, rname):
     who = "; ".join(parts)
     desc = " ".join(d if d.endswith((".", "!", "?")) else d + "." for d in npc.desc).rstrip(".")
     desc = clip(desc, 520)
+    sec = npc.first_section
+    sec = re.sub(r"^[A-Z]{3}-[A-Z0-9]+(\s*\([^)]*\))?:?\s*", "", sec)
+    sec = re.sub(r"\s*\([^)]*\)", "", sec).replace('"', "").strip()
     if not desc:
-        sec = npc.first_section
-        sec = re.sub(r"^[A-Z]{3}-[A-Z0-9]+(\s*\([^)]*\))?:?\s*", "", sec)
-        sec = re.sub(r"\s*\([^)]*\)", "", sec).replace('"', "").strip()
-        desc = f"(no look given in the story; first appears in \"{sec}\"). Invent a fitting look for a {rname} local"
+        desc = f"(no look given in the story; first appears in '{sec}'). Invent a fitting look for a {rname} local"
+    elif not npc.cast and sec:
+        desc += f" (first appears in '{sec}')"
     return who, desc
 
 
@@ -1242,7 +1252,8 @@ def describe(name, lines, limit=2):
             continue
         txt = plain(s.lstrip("> -"))
         for sent in re.split(r"(?<=[.!?])\s+", txt.strip("()")):
-            if pat.search(sent) and 30 <= len(sent) <= 260 and '"' not in sent and not re.search(r"`|_DONE|SEAL_|\b[A-Z]{3}-[A-Z]?\d", sent):
+            if pat.search(sent) and 30 <= len(sent) <= 260 and '"' not in sent and not re.search(r"`|_DONE|SEAL_|\b[A-Z]{3}-[A-Z]?\d|\b(open|opens|closed|Needs|Trigger)\b|[A-Z]{3,} [A-Z]{3,}", sent) \
+                    and re.search(r"\b(is|stands|sits|built|shaped|looks|made of|tower|towers|rises|full of|covered|painted|glows|glowing|floats|hangs|old|tall|tiny|huge|giant|round|wooden|stone|glass|neon)\b", sent):
                 if sent not in out:
                     out.append(sent.strip("() "))
                 if len(out) >= limit:
@@ -1267,6 +1278,35 @@ def footprint(name):
     return 6, 4, 3
 
 
+def STD_BUILDINGS(code):
+    """Buildings every town needs, plus Prologue Village's own list (from maps.js and the hub map)."""
+    std = [("Healing Inn", "every town", "the realm's Healing Inn: free healing, warm windows, a heart-and-quill sign shape (no letters)"),
+           ("Ink Shop", "every town", "the realm's Ink Shop: ink bottles in the window, an ink-drop sign shape (no letters)"),
+           ("Small house A", "towns", "a typical small home of this realm"),
+           ("Small house B", "towns", "a second typical home, different roof and color"),
+           ("Large house", "towns", "a bigger two-story home of this realm"),
+           ("Rift Gate arrival point", "where the Margin opens", "the realm's Rift Gate arrival structure in this realm's style, with a glowing portal space")]
+    if code == "TOO":
+        std += [("Healing Inn (black-and-white era)", "Gigglesburg", "the Healing Inn of the black-and-white cartoon towns"),
+                ("Ink Shop (black-and-white era)", "Gigglesburg", "the Ink Shop of the black-and-white cartoon towns"),
+                ("Small house (black-and-white era)", "Gigglesburg", "a bouncy rubber-hose cartoon cottage")]
+    if code == "RES":
+        std.insert(0, ("Joystick Palace", "Coin-Op City", "the biggest arcade in Coin-Op City: a palace-shaped building made of giant arcade cabinets with a neon crown sign shape (no letters)"))
+    if code == "PRO":
+        std = [("Rise & Shine Bakery", "Prologue Village", "Grandpa Wren's bakery and the player's home: a two-story cottage with a big bread-loaf sign shape, a striped awning, warm ovens glowing, the player's window upstairs"),
+               ("Library-Lab", "Prologue Village", "Professor Inkwell's round library with a glass dome, book-spine pillars and a telescope"),
+               ("Clocktower and Noticeboard", "Quill Square", "a tall slim village clocktower with a quill-shaped clock hand and a wooden noticeboard at its foot"),
+               ("Ink Shop", "Prologue Village", "a small blue-roofed shop with ink bottles in the window (Dot's shop)"),
+               ("Healing Inn", "Prologue Village", "a pink-roofed cozy inn (Nurse Comfort)"),
+               ("The Bindery", "Prologue Village", "Old Spine's bookbinding workshop, a brown-roofed cottage with book-press machinery"),
+               ("Sage's house", "Prologue Village", "Sage and Lexa's family home, purple roof, a trophy glinting in the window"),
+               ("Rift Gate", "Prologue Village", "a tall stone arch with seven sockets in an arc (six glow, the seventh is dark red), a swirling white-pink portal between its pillars"),
+               ("Fountain of First Words", "Quill Square", "a round stone fountain whose water sparkles like ink"),
+               ("Story Stones", "south of the village", "a small circle of standing stones where kids play"),
+               ("Barter Bea's trade cart", "Rift Gate", "a colorful trader's cart with a canopy")] + std[2:5]
+    return std
+
+
 def build_buildings(areas, npc_names):
     S = "5"
     texts = {c: read(f) for c, f in REALM_FILES.items()}
@@ -1286,6 +1326,9 @@ def build_buildings(areas, npc_names):
                 return
             seen.add(k)
             out[code].append(dict(name=name, where=where, desc=desc))
+        std = STD_BUILDINGS(code)
+        for name, where, desc in std:
+            push(name, where, desc)
         for a in alist:
             cands = [plain(b).strip(" .,:;") for b in a["bolds"]]
             for body in (a.get("what", []) if code != "PRO" else []):
@@ -1307,29 +1350,6 @@ def build_buildings(areas, npc_names):
                     r"\b(route|span|road|lane|woods|forest|pines|bog|fields|plains|steps|pass|moor|highlands|bay|harbor|harbour|flats|mesa|canyon|gorge|caves?|isle|isles|village|town|city|district|suburbs?|hill|cove|point|landing|crossing)\b",
                     a["name"], re.I):
                 push(a["name"], a["name"], a["desc"])
-        # every town in every realm also needs these
-        std = [("Healing Inn", "every town", "the realm's Healing Inn: free healing, warm windows, a heart-and-quill sign shape (no letters)"),
-               ("Ink Shop", "every town", "the realm's Ink Shop: ink bottles in the window, an ink-drop sign shape (no letters)"),
-               ("Small house A", "towns", "a typical small home of this realm"),
-               ("Small house B", "towns", "a second typical home, different roof and color"),
-               ("Large house", "towns", "a bigger two-story home of this realm"),
-               ("Rift Gate arrival point", "where the Margin opens", "the realm's Rift Gate arrival structure in this realm's style, with a glowing portal space")]
-        if code == "RES":
-            std.insert(0, ("Joystick Palace", "Coin-Op City", "the biggest arcade in Coin-Op City: a palace-shaped building made of giant arcade cabinets with a neon crown sign shape (no letters)"))
-        if code == "PRO":
-            std = [("Rise & Shine Bakery", "Prologue Village", "Grandpa Wren's bakery and the player's home: a two-story cottage with a big bread-loaf sign shape, a striped awning, warm ovens glowing, the player's window upstairs"),
-                   ("Library-Lab", "Prologue Village", "Professor Inkwell's round library with a glass dome, book-spine pillars and a telescope"),
-                   ("Clocktower and Noticeboard", "Quill Square", "a tall slim village clocktower with a quill-shaped clock hand and a wooden noticeboard at its foot"),
-                   ("Ink Shop", "Prologue Village", "a small blue-roofed shop with ink bottles in the window (Dot's shop)"),
-                   ("Healing Inn", "Prologue Village", "a pink-roofed cozy inn (Nurse Comfort)"),
-                   ("The Bindery", "Prologue Village", "Old Spine's bookbinding workshop, a brown-roofed cottage with book-press machinery"),
-                   ("Sage's house", "Prologue Village", "Sage and Lexa's family home, purple roof, a trophy glinting in the window"),
-                   ("Rift Gate", "Prologue Village", "a tall stone arch with seven sockets in an arc (six glow, the seventh is dark red), a swirling white-pink portal between its pillars"),
-                   ("Fountain of First Words", "Quill Square", "a round stone fountain whose water sparkles like ink"),
-                   ("Story Stones", "south of the village", "a small circle of standing stones where kids play"),
-                   ("Barter Bea's trade cart", "Rift Gate", "a colorful trader's cart with a canopy")] + std[2:5]
-        for name, where, desc in std:
-            push(name, where, desc)
     total = 0
     for code, blist in out.items():
         R = REALM[code]
@@ -1339,7 +1359,7 @@ def build_buildings(areas, npc_names):
             door = (w + 1) // 2
             size = f"{w * TILE_ART} x {(h + up) * TILE_ART} ({w} x {h} tile footprint + {up} tiles of roof/height)"
             bw = code == "TOO" and re.search(r"gigglesburg|flickerlot|whistle|velvet|inkspill", (b["where"] + b["name"]).lower())
-            own = describe(b["name"], texts[code]) if not b["name"].startswith(("Small house", "Large house", "Rift Gate arrival")) else ""
+            own = describe(b["name"], texts[code]) if b["where"] not in ("every town", "towns", "where the Margin opens") else ""
             story = (own + " Around it: " if own else "") + clip(b["desc"], 300)
             look = "Draw it in greys only, like a 1920s-30s black-and-white cartoon." if bw else ""
             txt = (f"{BASE} Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera "
@@ -1347,7 +1367,7 @@ def build_buildings(areas, npc_names):
                    f"the roof and upper parts may rise up to {up} more tiles above. The bottom edge of the drawing is the ground line, "
                    f"perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front "
                    f"(bottom) wall in tile column {door} counted from the left (draw it clearly, it is where the player walks in). "
-                   f"Building: {b['name']} ({R['name']}, at {b['where']}). From the story: {story}. "
+                   f"Building: {b['name']} ({R['name']}, at {b['where']}). {'From the story' if own or b['where'] not in ('every town', 'towns', 'where the Margin opens') else 'What it is'}: {story}. "
                    f"Realm style: {REALM_STYLE[code]}. Realm colors: {R['palette']}. Signs are blank shapes (no letters). {look}")
             add(S, bid, b["name"], txt, [f1(bid, "building", code, b["name"], size, f"assets/buildings/{R['key']}/{bid}_{slug(b['name'])}.png")],
                 realm=code, group=R["name"], note=f"Door: bottom row, column {door} of {w}.")
