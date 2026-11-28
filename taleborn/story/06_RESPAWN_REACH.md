@@ -1441,7 +1441,7 @@ The full gear table is at the end of this section (X9).
 | **Duchess Comet** | Continue Spire base, the Star Garden | Royal Rainbow, Sticky Ball (Rollbeet) | Grand, dramatic, lost all her stars |
 | **Shepherd Fennimore** | Sporewood Hollow | Sparelamb, both paths | Soft-spoken shepherd. Never raises his voice |
 | **Biscuit** | The Loop Below, last room | Embraven line, Lucky 1-Up Cap | A friendly three-headed puppy. Each head talks |
-| **Lieutenant Nerf** | Expansion arc (RES-S29 to S33) | Redactor villain | Speaks in patch notes: "Fixed: fun." |
+| **Lieutenant Hotfix** | Expansion arc (RES-S29 to S33) | Redactor villain | Speaks in patch notes: "Fixed: fun." |
 
 That's 51 new named NPCs. More small NPCs are in RES-N2.
 
@@ -1748,7 +1748,7 @@ That's 51 new named NPCs. More small NPCs are in RES-N2.
 
 > **GARDENER PRIM:** Honestly! HONESTLY! That goose!
 > **GARDENER PRIM:** It took my key. Then my rake. Then my sandwich. Then my other key.
-> **GARDENER PRIM:** It's a menace. A white, flappy menace. With a hat. It stole the hat too.
+> **GARDENER PRIM:** It's a menace. A white, flapping menace. With a hat. It stole the hat too.
 > **TIPS:** TIP: That's a Honkgoose. TIP: It's not evil. TIP: It's just very, very rude.
 > **GARDENER PRIM:** Catch it! Please! And honestly, if you can, get my key back.
 
@@ -1903,9 +1903,9 @@ That's 51 new named NPCs. More small NPCs are in RES-N2.
 > **BELL BELINDA:** If one of them beats a trainer whose lead Echo is 15 levels higher? Big things happen. *DING!*
 
 **Rung 1:**
-> **BIG LOU LUNCHBOX:** I'm Big Lou! I eat a whole lunchbox before every fight! Including the box!
-> **BATTLE:** Big Lou Lunchbox (Early: Coatrhino Lv 22 / Mid: Coatrhino Lv 36 / Late: Tyrhino Lv 50)
-> **BIG LOU (if you win):** Ow! I'm going to go eat my feelings! They taste like ham!
+> **BIG MO LUNCHBOX:** I'm Big Mo! I eat a whole lunchbox before every fight! Including the box!
+> **BATTLE:** Big Mo Lunchbox (Early: Coatrhino Lv 22 / Mid: Coatrhino Lv 36 / Late: Tyrhino Lv 50)
+> **BIG MO (if you win):** Ow! I'm going to go eat my feelings! They taste like ham!
 
 **Rung 2:**
 > **BARON VON BRICK:** I am the Baron! My punches are like bricks! My jokes are also like bricks! Heavy!
@@ -1946,13 +1946,13 @@ That's 51 new named NPCs. More small NPCs are in RES-N2.
 |---|---|---|---|
 | 1 | Blackbelt Benji | Jabrimp 14 / Pulseshrimp 28 / Risingshrimp 42 | "Hi-YAH! That was my whole move." |
 | 2 | Rooftop Rana | Jabrat 15, Chargelet 15 / Uppercat 29, Raidrooster 29 / Titlerat 43, Raidrooster 43 | "The wind's at my back! It's cold! Let's go!" |
-| 3 | Twin Fists Tam & Tom | Double battle: Jabrimp 15, Jabrat 15 / Pulseshrimp 29, Uppercat 29 / Risingshrimp 44, Titlerat 44 | "We share one brain cell! It's very strong!" |
+| 3 | Twin Fists Tia & Tob | Double battle: Jabrimp 15, Jabrat 15 / Pulseshrimp 29, Uppercat 29 / Risingshrimp 44, Titlerat 44 | "We share one brain cell! It's very strong!" |
 | 4 | Train-Top Toshi | Stingnin 17 / Stingnin 30, Riptoat 30 / Chainhornet 45, Shredstoat 45 | "Next stop: your defeat! Mind the gap!" |
 | 5 | Dockside Dara | Blobslug 17, Drillatee 18 / Chainslug 31, Diveatee 31 / Combudi 46, Guardatee 46 | "Splash fight! Bring a towel!" |
-| 6 | Shadow Kid Kuro-bit | Boxtortle 19 / Sneaktortle 32, Stingnin 32 / Ghosttortle 47, Chainhornet 47 | "You didn't see me. Okay, you did. Battle!" |
+| 6 | Shadow Kid Skulk | Boxtortle 19 / Sneaktortle 32, Stingnin 32 / Ghosttortle 47, Chainhornet 47 | "You didn't see me. Okay, you did. Battle!" |
 | 7 | Iron Shin Ilse | Riptoat 20, Plateram 20 / Shredstoat 33, Visoram 33 / Rampstoat 48, Ringram 48 | "My shins are iron! Please don't kick them, it still hurts!" |
 | 8 | The Hooded Hornet | Stingnin 22, Chainhornet 25 / Chainhornet 35, Chainhornet 35 / Hellhornet 49, Chainhornet 49 | "Hello... I am... the Hornet... I buzz... slowly..." *(he is very polite, he just talks slowly)* |
-| 9 | Coach Kip | Pulseshrimp 24, Uppercat 24, Ridermoa 23 / Risingshrimp 36, Titlerat 36, Ridermoa 35 / Masterimp 50, Titlerat 50, Goldmoa 49 | "Good form! Bad form! I'm grading you!" |
+| 9 | Coach Kessa | Pulseshrimp 24, Uppercat 24, Ridermoa 23 / Risingshrimp 36, Titlerat 36, Ridermoa 35 / Masterimp 50, Titlerat 50, Goldmoa 49 | "Good form! Bad form! I'm grading you!" |
 
 **Hooded Hornet's tip (after you beat him):**
 > **HOODED HORNET:** Your... Chainhornet. Wants to... finish. Strong.
@@ -2137,11 +2137,11 @@ That's 51 new named NPCs. More small NPCs are in RES-N2.
 ---
 ### X7. Expansion arc: "Patch Notes" (RES-S29 to RES-S33)
 
-**Optional.** Five quests, tied to the Redactor plot. A new Redactor officer, **Lieutenant Nerf**, is "patching" the Reach: deleting every part he calls "extra." The Bonus Basement, the boost pads, the music. His orders come from Admin Undo, and above him, the Editor. The arc can be played alongside the main missions. Its last part needs `RES_M06`.
+**Optional.** Five quests, tied to the Redactor plot. A new Redactor officer, **Lieutenant Hotfix**, is "patching" the Reach: deleting every part he calls "extra." The Bonus Basement, the boost pads, the music. His orders come from Admin Undo, and above him, the Editor. The arc can be played alongside the main missions. Its last part needs `RES_M06`.
 
-**Who he is (revealed in S32):** Norbert "Nerf" Fenwick. Forty years ago he was ten years old and the only kid who playtested Retro Rhoda's game. He loved it. Then Rhoda quit before the final boss, and he never got an ending. He grew up deciding that anything unfinished should be cut, "so it can't let anyone down." The Editor told him that was "~~sad~~ sensible."
+**Who he is (revealed in S32):** Norbert "Hotfix" Fenwick. Forty years ago he was ten years old and the only kid who playtested Retro Rhoda's game. He loved it. Then Rhoda quit before the final boss, and he never got an ending. He grew up deciding that anything unfinished should be cut, "so it can't let anyone down." The Editor told him that was "~~sad~~ sensible."
 
-**Lieutenant Nerf's voice:** grey Redactor hoodie with a wrench logo, a tablet he reads from, speaks in patch notes ("Fixed: fun. Removed: second chances. Known issue: you.").
+**Lieutenant Hotfix's voice:** grey Redactor hoodie with a wrench logo, a tablet he reads from, speaks in patch notes ("Fixed: fun. Removed: second chances. Known issue: you.").
 
 **Arc flags:** `RES_ARC_1` to `RES_ARC_5`.
 
@@ -2160,25 +2160,25 @@ That's 51 new named NPCs. More small NPCs are in RES-N2.
 > **TIPS:** TIP: That's an erase. TIP: But slow. TIP: Like someone is doing it with a spreadsheet.
 
 > *(At the back, a young man in a grey hoodie with a wrench logo taps a tablet. Each tap, another cabinet goes grey.)*
-> **LIEUTENANT NERF:** Patch notes, version one point oh one. Removed: Bonus Basement. Reason: optional.
-> **LIEUTENANT NERF:** Oh. A player. Hi. You're in a deprecated area. Please exit through the gift shop.
+> **LIEUTENANT HOTFIX:** Patch notes, version one point oh one. Removed: Bonus Basement. Reason: optional.
+> **LIEUTENANT HOTFIX:** Oh. A player. Hi. You're in a deprecated area. Please exit through the gift shop.
 > **{PLAYER} chooses:**
-> - "Why are you deleting this?" → **LIEUTENANT NERF:** "Because nobody needs it. It's extra. Extra stuff just gets abandoned."
-> - "Stop that right now!" → **LIEUTENANT NERF:** "Request denied. Ticket closed. Have a nice day."
-> **LIEUTENANT NERF:** I'm Lieutenant Nerf. Admin Undo's quality control. And the Editor's.
-> **LIEUTENANT NERF:** Undo makes things unfair. I make things... smaller. Neater. Fewer things to lose.
-> **LIEUTENANT NERF:** Here's a fix for you: Pathfinder, nerfed. Battle.
-> **BATTLE:** Lieutenant Nerf (Early: Invadink Lv 16, Crewpole Lv 16, Copikid Lv 17 / Mid: Swarmsquid Lv 33, Taskfrog Lv 32, Blastercham Lv 33 / Late: Mothersquid Lv 47, Sustoad Lv 46, Weaponeon Lv 48)
-> *(Special rule: once per battle, Nerf "patches" your strongest move: its power drops by a third for 3 turns. A tiny patch-note box shows it.)*
-> **LIEUTENANT NERF (if you win):** Hm. Unexpected behavior. Logging it.
-> **LIEUTENANT NERF (if you lose):** As expected. Working as intended. ...The inn heals you. Ugh, that's a bug.
+> - "Why are you deleting this?" → **LIEUTENANT HOTFIX:** "Because nobody needs it. It's extra. Extra stuff just gets abandoned."
+> - "Stop that right now!" → **LIEUTENANT HOTFIX:** "Request denied. Ticket closed. Have a nice day."
+> **LIEUTENANT HOTFIX:** I'm Lieutenant Hotfix. Admin Undo's quality control. And the Editor's.
+> **LIEUTENANT HOTFIX:** Undo makes things unfair. I make things... smaller. Neater. Fewer things to lose.
+> **LIEUTENANT HOTFIX:** Here's a fix for you: Pathfinder, patched. Battle.
+> **BATTLE:** Lieutenant Hotfix (Early: Invadink Lv 16, Crewpole Lv 16, Copikid Lv 17 / Mid: Swarmsquid Lv 33, Taskfrog Lv 32, Blastercham Lv 33 / Late: Mothersquid Lv 47, Sustoad Lv 46, Weaponeon Lv 48)
+> *(Special rule: once per battle, Hotfix "patches" your strongest move: its power drops by a third for 3 turns. A tiny patch-note box shows it.)*
+> **LIEUTENANT HOTFIX (if you win):** Hm. Unexpected behavior. Logging it.
+> **LIEUTENANT HOTFIX (if you lose):** As expected. Working as intended. ...The inn heals you. Ugh, that's a bug.
 
-> **LIEUTENANT NERF:** Fine. Rollback. Your basement stays. For now.
-> **LIEUTENANT NERF:** Next patch goes out at Turbo Loop. It's way too fast over there. Very unbalanced.
+> **LIEUTENANT HOTFIX:** Fine. Rollback. Your basement stays. For now.
+> **LIEUTENANT HOTFIX:** Next patch goes out at Turbo Loop. It's way too fast over there. Very unbalanced.
 > *(He taps his tablet and blinks out like a closing window.)*
 > *(The grey bars fade. The Invadink fills back in and does a happy little sideways shuffle.)*
 > **RETRO COLLECTOR REX:** You saved them. Original cabinets. Original Echoes. Oh, I need to sit down.
-> **{PLAYER} chooses (Rex asks what to do with Nerf's dropped tablet stylus):**
+> **{PLAYER} chooses (Rex asks what to do with Hotfix's dropped tablet stylus):**
 > - "Keep it. If we see him again, we'll give it back. Maybe he'll talk." *(KIND +1)* → **RETRO COLLECTOR REX:** "A peace offering. Nice. I'll put it in a case."
 > - "Smash it. One less tool for him." *(HARSH +1)* → **RETRO COLLECTOR REX:** "...Well. That's one way. Please don't smash anything else down here."
 
@@ -2193,7 +2193,7 @@ That's 51 new named NPCs. More small NPCs are in RES-N2.
 
 > *(Turbo Loop is slow. Very slow. A Rollpip rolls past at the speed of a snail. Announcer Vox talks... very... slowly.)*
 > **ANNOUNCER VOX:** WELCOME... TO... TURBO... LOOP... THIS... IS... TERRIBLE...
-> **SPEEDRUNNER ZIP:** *(walking normally, which for her is shocking)* Newbie. Help. Someone nerfed the boost pads.
+> **SPEEDRUNNER ZIP:** *(walking normally, which for her is shocking)* Newbie. Help. Someone patched the boost pads. Slowed them right down.
 > **SPEEDRUNNER ZIP:** Boost pads, loops, the Skyway lights. Everything's at half speed. I'm WALKING. Do you know how slow walking is?
 > **TEDDY:** I made a sign. It says "GO ZIP GO." But slowly. *(The letters are very spread out.)*
 > **SPEEDRUNNER ZIP:** There are three patch beacons. Grey towers. They're broadcasting the slow-down. Smash 'em!
@@ -2202,13 +2202,13 @@ That's 51 new named NPCs. More small NPCs are in RES-N2.
 > **BATTLE (beacon 1):** Patch Grunt Alpha (Early: Hoverbel Lv 18, Rollpip Lv 18 / Mid: Jetcatfin Lv 32, Spindash Lv 32 / Late: Boltcatfin Lv 46, Boostgolin Lv 46)
 > **MOA RANCHER ROSA (at beacon 2):** Darlin'! My birds are jogging! JOGGING! Moas don't jog! Fix it!
 > **BATTLE (beacon 2):** Patch Grunt Beta (Early: Moachick Lv 18, Ridermoa Lv 20 / Mid: Ridermoa Lv 33, Ridermoa Lv 33 / Late: Goldmoa Lv 47, Goldmoa Lv 47)
-> *(Beacon 3: Lieutenant Nerf, reading from his tablet at the top of the Skyway.)*
-> **LIEUTENANT NERF:** Patch notes, version one point oh two. Speed reduced by fifty percent. Reason: some people can't keep up.
-> **LIEUTENANT NERF:** If nobody's fast, nobody gets left behind. That's fair. Undo agrees.
+> *(Beacon 3: Lieutenant Hotfix, reading from his tablet at the top of the Skyway.)*
+> **LIEUTENANT HOTFIX:** Patch notes, version one point oh two. Speed reduced by fifty percent. Reason: some people can't keep up.
+> **LIEUTENANT HOTFIX:** If nobody's fast, nobody gets left behind. That's fair. Undo agrees.
 > **SPEEDRUNNER ZIP:** Nobody gets left behind if you WAIT for them! I learned that! From my brother! Who has a SIGN!
-> **BATTLE:** Lieutenant Nerf (Early: Hoverbel Lv 20, Moachick Lv 19, Blastercham Lv 21 / Mid: Jetcatfin Lv 35, Ridermoa Lv 34, Weaponeon Lv 36 / Late: Boltcatfin Lv 49, Goldmoa Lv 48, Weaponeon Lv 50, Swarmsquid Lv 48)
+> **BATTLE:** Lieutenant Hotfix (Early: Hoverbel Lv 20, Moachick Lv 19, Blastercham Lv 21 / Mid: Jetcatfin Lv 35, Ridermoa Lv 34, Weaponeon Lv 36 / Late: Boltcatfin Lv 49, Goldmoa Lv 48, Weaponeon Lv 50, Swarmsquid Lv 48)
 > *(Special rule: all Echoes on both sides are slowed for the first 2 turns. Then the beacon breaks and the speed comes back.)*
-> **LIEUTENANT NERF (if you win):** Speed restored. Ugh. Fine. Hotfix later.
+> **LIEUTENANT HOTFIX (if you win):** Speed restored. Ugh. Fine. Hotfix later.
 > *(He blinks out. The Skyway lights flash pink and blue. Everything zooms again.)*
 
 > **ANNOUNCER VOX:** WE'RE BACK! FAST! LOUD! I'M SO HAPPY I COULD YELL! I AM YELLING!
@@ -2237,18 +2237,18 @@ That's 51 new named NPCs. More small NPCs are in RES-N2.
 > *(Each note is held by a wild Echo that won't let go until you beat it in a Rhythm round instead of a battle: tap 20 notes on the line.)*
 > **TIPS:** TIP: No fighting! TIP: Just rhythm! TIP: Tap on the beat! TIP: I'm the metronome!
 
-> *(With all three notes, the music blasts back. Lieutenant Nerf drops from the ceiling in the silence between songs.)*
-> **LIEUTENANT NERF:** Patch notes, version one point oh three. Restoring noise was not approved.
-> **LIEUTENANT NERF:** Music is a mistake waiting to happen. Every wrong note is recorded forever.
+> *(With all three notes, the music blasts back. Lieutenant Hotfix drops from the ceiling in the silence between songs.)*
+> **LIEUTENANT HOTFIX:** Patch notes, version one point oh three. Restoring noise was not approved.
+> **LIEUTENANT HOTFIX:** Music is a mistake waiting to happen. Every wrong note is recorded forever.
 > **MC MIXTAPE:** Wrong notes are how you find the right ones, man. That's... actually that's my best line.
-> **BATTLE:** Lieutenant Nerf (Early: Steplet Lv 22, Lyrebeat Lv 22, Animabadger Lv 22 / Mid: Arrowhare Lv 36, Rhymebird Lv 36, Showbadger Lv 36 / Late: Perfectare Lv 50, Rhymebird Lv 50, Nightbadger Lv 50, Mothersquid Lv 50)
+> **BATTLE:** Lieutenant Hotfix (Early: Steplet Lv 22, Lyrebeat Lv 22, Animabadger Lv 22 / Mid: Arrowhare Lv 36, Rhymebird Lv 36, Showbadger Lv 36 / Late: Perfectare Lv 50, Rhymebird Lv 50, Nightbadger Lv 50, Mothersquid Lv 50)
 > *(Special rule: the music plays during the battle. Moves used right on the beat (a small flash on the HP bar) get +10% power, for both sides.)*
-> **LIEUTENANT NERF (if you win):** You... kept the rhythm. That's not in the patch notes.
-> **LIEUTENANT NERF:** I used to... no. Never mind. Logging out.
+> **LIEUTENANT HOTFIX (if you win):** You... kept the rhythm. That's not in the patch notes.
+> **LIEUTENANT HOTFIX:** I used to... no. Never mind. Logging out.
 
-> **{PLAYER} chooses (Nerf hesitates at the door):**
-> - "You can stay and dance. Nobody here cares if you mess up." *(KIND +1)* → **LIEUTENANT NERF:** "...I don't dance. I... used to. Once. Forget it." *(He taps one foot to the beat before he vanishes.)*
-> - "Get out and don't come back." *(HARSH +1)* → **LIEUTENANT NERF:** "Noted. Ticket closed." *(He vanishes. The music skips once, then plays on.)*
+> **{PLAYER} chooses (Hotfix hesitates at the door):**
+> - "You can stay and dance. Nobody here cares if you mess up." *(KIND +1)* → **LIEUTENANT HOTFIX:** "...I don't dance. I... used to. Once. Forget it." *(He taps one foot to the beat before he vanishes.)*
+> - "Get out and don't come back." *(HARSH +1)* → **LIEUTENANT HOTFIX:** "Noted. Ticket closed." *(He vanishes. The music skips once, then plays on.)*
 > **DANCE QUEEN DEE:** Here. My old backpack speaker. You carry the music with you now.
 > **DANCE QUEEN DEE:** Rhythm rounds go a little slower when you wear it. And sound moves feel good. Again, from the top!
 
@@ -2258,7 +2258,7 @@ That's 51 new named NPCs. More small NPCs are in RES-N2.
 
 #### RES-S32: "Known Issues"
 **Type:** Side (expansion arc 4 of 5)
-**Where:** Retro Rhoda's workshop, Checkpoint Keep   **Trigger:** Show Rhoda one of Nerf's patch notes (you pick one up in S31)   **Needs:** `RES_ARC_3`, `RES_SEAL_3`
+**Where:** Retro Rhoda's workshop, Checkpoint Keep   **Trigger:** Show Rhoda one of Hotfix's patch notes (you pick one up in S31)   **Needs:** `RES_ARC_3`, `RES_SEAL_3`
 **Reward:** **Tester's Badge** (key item), the **Unfinished Level** cartridge (key item). Sets `RES_ARC_4`.
 
 > **RETRO RHODA:** Mind the floppies. What's that you've got? A note? Let me see.
@@ -2290,38 +2290,38 @@ That's 51 new named NPCs. More small NPCs are in RES-N2.
 #### RES-S33: "Final Build"
 **Type:** Side (expansion arc 5 of 5, Redactor battle, gear)
 **Where:** The Loop Below, the Patch Server room   **Trigger:** Enter the Loop Below with the Tester's Badge   **Needs:** `RES_ARC_4`, `RES_M06`
-**Reward:** **Retro Headset** (Head), 2 Gilded Ink, 3,000 coins. Sets `RES_ARC_5`, `RES_NERF_REFORMED`.
+**Reward:** **Retro Headset** (Head), 2 Gilded Ink, 3,000 coins. Sets `RES_ARC_5`, `RES_HOTFIX_REFORMED`.
 
 > *(The Loop Below shuffles. This time, every door leads to the same grey room: a server rack humming with patch notes scrolling up its sides.)*
-> *(Lieutenant Nerf sits on the floor, cross-legged, typing. A huge "DELETE ALL EXTRAS? Y/N" box floats over the rack.)*
-> **LIEUTENANT NERF:** You found the server. Of course you did. Players always find everything.
-> **LIEUTENANT NERF:** Final patch. One button. Every optional thing in the Reach, gone. The basement, the tower, the manor, the Skyway.
-> **LIEUTENANT NERF:** Just the main path. Start to finish. Nothing you can miss. Nothing that can let you down.
+> *(Lieutenant Hotfix sits on the floor, cross-legged, typing. A huge "DELETE ALL EXTRAS? Y/N" box floats over the rack.)*
+> **LIEUTENANT HOTFIX:** You found the server. Of course you did. Players always find everything.
+> **LIEUTENANT HOTFIX:** Final patch. One button. Every optional thing in the Reach, gone. The basement, the tower, the manor, the Skyway.
+> **LIEUTENANT HOTFIX:** Just the main path. Start to finish. Nothing you can miss. Nothing that can let you down.
 > **TIPS:** TIP: That would delete half the Echoes here. TIP: And all of my favorite side quests. TIP: Personally offended.
 
 **If `RES_UNDO_2` and `INTERLUDE_3_DONE`:**
 > *(A grey hoodie leans in the doorway, headset around his neck.)*
 > **UNDO:** Norbert. Stop. I told you to stop. A month ago. You didn't stop.
-> **LIEUTENANT NERF:** You gave the order, Admin.
+> **LIEUTENANT HOTFIX:** You gave the order, Admin.
 > **UNDO:** I gave a dumb order! I'm on try two hundred and one now. No cheats. It's hard. It's good.
 > **UNDO:** Pathfinder. I'm not good at this. You talk to him. I'll stand here. Supportively. Ugh.
 
 **If not:**
-> **LIEUTENANT NERF:** Admin Undo said "make it fair." The Editor said "make it ~~empty~~ clean." This is both.
+> **LIEUTENANT HOTFIX:** Admin Undo said "make it fair." The Editor said "make it ~~empty~~ clean." This is both.
 
-> **LIEUTENANT NERF:** One battle. If you win, I'll... think about it. If I win, Y.
-> **BATTLE:** Lieutenant Nerf (Early: Mothersquid Lv 30, Weaponeon Lv 31, Taskfrog Lv 30, Hyperspacid Lv 31 / Mid: Mothersquid Lv 44, Weaponeon Lv 45, Sustoad Lv 44, Hyperspacid Lv 45, Testmouse Lv 44 / Late: Armadasquid Lv 57, Arsenacham Lv 58, Sustoad Lv 56, Hyperspacid Lv 57, Testmouse Lv 56, Captivore Lv 57)
-> *(Special rule: every 3 turns Nerf "patches" one of your Echoes: one random move is greyed out for 2 turns. TIPS warns a turn early: "TIP: Patch incoming! TIP: Use your best move now!")*
-> **LIEUTENANT NERF (if you lose):** Y is still... no. Not yet. Come back. I'll wait. I'm good at waiting for things that never come.
-> **LIEUTENANT NERF (if you win):** ...You keep winning. Even the extra fights. Why do you even do the extra fights?
+> **LIEUTENANT HOTFIX:** One battle. If you win, I'll... think about it. If I win, Y.
+> **BATTLE:** Lieutenant Hotfix (Early: Mothersquid Lv 30, Weaponeon Lv 31, Taskfrog Lv 30, Hyperspacid Lv 31 / Mid: Mothersquid Lv 44, Weaponeon Lv 45, Sustoad Lv 44, Hyperspacid Lv 45, Testmouse Lv 44 / Late: Armadasquid Lv 57, Arsenacham Lv 58, Sustoad Lv 56, Hyperspacid Lv 57, Testmouse Lv 56, Captivore Lv 57)
+> *(Special rule: every 3 turns Hotfix "patches" one of your Echoes: one random move is greyed out for 2 turns. TIPS warns a turn early: "TIP: Patch incoming! TIP: Use your best move now!")*
+> **LIEUTENANT HOTFIX (if you lose):** Y is still... no. Not yet. Come back. I'll wait. I'm good at waiting for things that never come.
+> **LIEUTENANT HOTFIX (if you win):** ...You keep winning. Even the extra fights. Why do you even do the extra fights?
 
 > **{PLAYER} chooses:**
 > - Hand him the Tester's Badge. "Rhoda made this for you. She's sorry. She wants a tester again." *(KIND +1)* → *(He turns the badge over. On the back, in old marker: "BEST TESTER. KNOWN ISSUE: NONE.")*
-> - "The extras are the best part. You'd know that if you ever finished anything." *(HARSH +1)* → **LIEUTENANT NERF:** "...I never got to finish. That's the whole problem." *(Then you hand him the badge anyway. TIPS insists.)*
-> **LIEUTENANT NERF:** She... remembered me? She kept this?
+> - "The extras are the best part. You'd know that if you ever finished anything." *(HARSH +1)* → **LIEUTENANT HOTFIX:** "...I never got to finish. That's the whole problem." *(Then you hand him the badge anyway. TIPS insists.)*
+> **LIEUTENANT HOTFIX:** She... remembered me? She kept this?
 > *(You slot the Unfinished Level cartridge into the server. The empty boss room appears on every screen. The door opens. Behind it, a little pixel sign: "TO BE CONTINUED. BY US. TOGETHER?")*
-> **LIEUTENANT NERF:** That's her writing. That's... a co-op ending.
-> **LIEUTENANT NERF:** Patch notes, version two point oh. Removed: Lieutenant Nerf. Added: Norbert.
+> **LIEUTENANT HOTFIX:** That's her writing. That's... a co-op ending.
+> **LIEUTENANT HOTFIX:** Patch notes, version two point oh. Removed: Lieutenant Hotfix. Added: Norbert.
 > *(He presses N. The DELETE box shatters into confetti pixels.)*
 
 > **NORBERT:** Here. My headset. Quality control equipment. It pings when something hidden is nearby.
@@ -2331,7 +2331,7 @@ That's 51 new named NPCs. More small NPCs are in RES-N2.
 > **NORBERT (if Undo present):** Known issue: you're terrible at it. ...Yeah. Come on.
 > **TIPS:** TIP: Two villains walked off to playtest a game together. TIP: I need a minute. TIP: I'm fine.
 
-**Result:** gets the **Retro Headset**, 2 Gilded Ink and 3,000 coins. Sets `RES_ARC_5` and `RES_NERF_REFORMED`. Norbert now works in Retro Rhoda's workshop (new lines in RES-N2) and gives a weekly rematch there (his Late team +3 levels). The Patch Server room becomes a quiet save room in the Loop Below.
+**Result:** gets the **Retro Headset**, 2 Gilded Ink and 3,000 coins. Sets `RES_ARC_5` and `RES_HOTFIX_REFORMED`. Norbert now works in Retro Rhoda's workshop (new lines in RES-N2) and gives a weekly rematch there (his Late team +3 levels). The Patch Server room becomes a quiet save room in the Loop Below.
 
 ---
 ### X8. New evolution quests
@@ -3010,7 +3010,7 @@ That's 51 new named NPCs. More small NPCs are in RES-N2.
 > *(In the reactor room, a Redactor grunt in a stolen spacesuit is crawling out of a vent.)*
 > **GRUNT (SPACESUIT):** I'm a crewmate! I'm doing a task! The task is... vents! Vent inspector!
 > **BATTLE:** Redactor Grunt (Early: Crewpole Lv 22, Sustoad Lv 25 / Mid: Taskfrog Lv 34, Sustoad Lv 35 / Late: Sustoad Lv 50, Sustoad Lv 50, Taskfrog Lv 49)
-> **GRUNT (SPACESUIT) (if you win):** Okay, I'm not a vent inspector. I was locking doors for Lieutenant Nerf. Sorry! The ship is very nice!
+> **GRUNT (SPACESUIT) (if you win):** Okay, I'm not a vent inspector. I was locking doors for Lieutenant Hotfix. Sorry! The ship is very nice!
 
 > **CREW CHIEF KIKO:** Mystery solved! You get a Crew Badge! You can come and go any time!
 > **CREW CHIEF KIKO:** Oh, and that chip... keep it out of the light, okay? A Crewpole holding it at night, at twenty-four...
@@ -3202,7 +3202,7 @@ Fifteen wearable pieces. The three **Checkpoint** pieces form a set. None of the
 
 **New Game+ (Respawn Reach only).** After `CREDITS_DONE` and `RES_SHARD`, the pedestal on top of Continue Spire shows a new menu: "NEW GAME+? (RESPAWN REACH)."
 > **TIPS:** TIP: New Game+! TIP: You keep everything. Echoes, items, gear, me.
-> **TIPS:** TIP: But the Reach gets harder. Chapter Masters, Undo, Nerf, raids, all tougher. TIP: Like a sequel. TIP: In the same game.
+> **TIPS:** TIP: But the Reach gets harder. Chapter Masters, Undo, Hotfix, raids, all tougher. TIP: Like a sequel. TIP: In the same game.
 > **{PLAYER} chooses:**
 > - "Start New Game+." → *(The screen flashes green. A chime: "NEW GAME+ STARTED." Sets `RES_NGPLUS`.)*
 > - "Not yet." → **TIPS:** "TIP: It'll be here. TIP: It's always here. TIP: That's the point of this place."
@@ -3257,7 +3257,7 @@ Lines marked *(after X)* replace the normal line once that flag is set. *(if wea
 > **HOLLOW TRAINER (Fisher Flo):** The Glitch Carp only bites at night. Everything good bites at night. Battle!
 > **BATTLE:** Fisher Flo (Blobslug Early Lv 14, Dropple Early Lv 15 / Mid: Chainslug Lv 30, Peachlump Lv 30 / Late: Combudi Lv 45, Royaljel Lv 45)
 > **FLO (defeat):** Snapped my line. And my winning streak. Both!
-> **LOANSTER STALL KEEPER (Ledger Lou):** Little Loansters love coins. Carry ten thousand and they'll want to open a shop. Big dreams, small apron.
+> **LOANSTER STALL KEEPER (Ledger Lark):** Little Loansters love coins. Carry ten thousand and they'll want to open a shop. Big dreams, small apron.
 
 #### Turbo Loop, Moa Ranch and the Neon Skyway
 > **MOA RANCHER ROSA:** Darlin'! Have you fed your bird? Feed your bird.
@@ -3265,9 +3265,9 @@ Lines marked *(after X)* replace the normal line once that flag is set. *(if wea
 > **RIVAL RIDER RUSTY:** Next Derby I'm winning! I've been eating my vegetables! My moa's been eating mine too!
 > **ANNOUNCER VOX (after RES-S30):** I'M BACK TO FULL SPEED! I SAID THAT ALREADY! FAST!
 > **SPEEDRUNNER ZIP (if wearing Turbo Sneakers):** My old runners! They look good on you! Fast good!
-> **SKYWAY TRAINER (Pilot Pip-Jet):** Neon! Speed! Catfish! Battle!
-> **BATTLE:** Pilot Pip-Jet (Hoverbel Early Lv 17 / Mid: Jetcatfin Lv 32, Hoverbel Lv 30 / Late: Boltcatfin Lv 46, Jetcatfin Lv 45)
-> **PIP-JET (defeat):** Crashed. Softly. The track is very bouncy for safety.
+> **SKYWAY TRAINER (Pilot Zoomi):** Neon! Speed! Catfish! Battle!
+> **BATTLE:** Pilot Zoomi (Hoverbel Early Lv 17 / Mid: Jetcatfin Lv 32, Hoverbel Lv 30 / Late: Boltcatfin Lv 46, Jetcatfin Lv 45)
+> **ZOOMI (defeat):** Crashed. Softly. The track is very bouncy for safety.
 
 #### Blockton, Girder Yard, Crate Canyon and the Deep Mine
 > **FOREMAN RIVETTA:** HELLO! I'M NOT ANGRY! I'M JUST LOUD!
@@ -3318,8 +3318,8 @@ Lines marked *(after X)* replace the normal line once that flag is set. *(if wea
 > **RAID HALL TRAINER (Squire Sienna):** I'm a squire! I want to be a paladin! Battle me and I'll get closer!
 > **BATTLE:** Squire Sienna (Prinlion Early Lv 22, Chargelet Early Lv 21 / Mid: Paladion Lv 34, Raidrooster Lv 33 / Late: Crusalion Lv 48, Raidrooster Lv 47, Valorkit Lv 47)
 > **SIENNA (defeat):** A loss! I'll write it in my squire book! Under "learning."
-> **NORBERT (Retro Rhoda's workshop, after `RES_NERF_REFORMED`):** Known issue: Rhoda's level 3 is still too hard. But fun. I wrote that forty years ago. Still true.
-> **RETRO RHODA (after `RES_NERF_REFORMED`):** I've got a tester again. Mind the floppies. And mind Norbert. He's very thorough.
+> **NORBERT (Retro Rhoda's workshop, after `RES_HOTFIX_REFORMED`):** Known issue: Rhoda's level 3 is still too hard. But fun. I wrote that forty years ago. Still true.
+> **RETRO RHODA (after `RES_HOTFIX_REFORMED`):** I've got a tester again. Mind the floppies. And mind Norbert. He's very thorough.
 
 #### Static Manor, Greyfog Lane, Summit Stairs, the Cinder Steps
 > **CARETAKER GLOAM:** *(creeeak)* Sorry. Floorboard. *(creeeak)* Sorry. Me.
@@ -3327,9 +3327,9 @@ Lines marked *(after X)* replace the normal line once that flag is set. *(if wea
 > **BELLRINGER OTTOLINE:** Midnight soon. Want to hear the town sing?
 > **CLIMBER JUNIPER:** You can do this. *(after RES-E20)* "We can do this. We did this."
 > **FIREKEEPER EMBRY:** Rest. Then rise. That's all.
-> **MANOR TRAINER (Ghost Hunter Gus-Gus):** I hunt ghosts! I've found zero! Battle me while I keep looking!
-> **BATTLE:** Ghost Hunter Gus-Gus (Stalkhorn Early Lv 24, Animabadger Early Lv 24 / Mid: Coatrhino Lv 36, Showbadger Lv 35, Fogmantis Lv 34 / Late: Tyrhino Lv 50, Nightbadger Lv 50, Cagemantis Lv 50)
-> **GUS-GUS (defeat):** Spooked! By you! Is that a ghost? Are YOU a ghost?
+> **MANOR TRAINER (Ghost Hunter Gilly):** I hunt ghosts! I've found zero! Battle me while I keep looking!
+> **BATTLE:** Ghost Hunter Gilly (Stalkhorn Early Lv 24, Animabadger Early Lv 24 / Mid: Coatrhino Lv 36, Showbadger Lv 35, Fogmantis Lv 34 / Late: Tyrhino Lv 50, Nightbadger Lv 50, Cagemantis Lv 50)
+> **GILLY (defeat):** Spooked! By you! Is that a ghost? Are YOU a ghost?
 > **MOUNTAIN TRAINER (Hiker Peaks):** Up is the best direction. Battle!
 > **BATTLE:** Hiker Peaks (Summitpika Early Lv 22, Ashboar Early Lv 22 / Mid: Dashpika Lv 35, Hollowboar Lv 36 / Late: Peakpika Lv 50, Emberboar Lv 50)
 > **PEAKS (defeat):** Down is also a direction. I'm going that way now.
@@ -3448,7 +3448,7 @@ Decorations (no effect): Duckling Sash, Golden Toolbox, Paid-in-Full Bell, Berry
 | `RES_ORBIT` | Orbit Deck reached (RES-E26) |
 | `RES_CONTRACT_REFUSED` | The Devil's Contract refused after a 5-streak |
 | `RES_ARC_1` to `RES_ARC_5` | Patch Notes arc parts |
-| `RES_NERF_REFORMED` | Norbert reformed |
+| `RES_HOTFIX_REFORMED` | Norbert reformed |
 | `RES_NGPLUS` | New Game+ started in Respawn Reach |
 | `RES_KIND`, `RES_HARSH` | Tagged choice totals |
 | `RES_CRATES`, `RES_COIN_STREAK`, `RES_RELEASED`, `RES_MERCY`, `RES_NOCATCH`, `RES_LOSS_STREAK`, `RES_TESTS`, `RES_STICKY` | Player counters (X3) |

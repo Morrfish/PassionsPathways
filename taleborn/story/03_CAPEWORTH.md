@@ -3529,3 +3529,128 @@ Teams follow Section 2 (**A / B / C** by `SEALS`).
 > **RIME (if you win):** Things change. I'm... learning to like that. One degree at a time.
 
 ---
+
+### 19.11 New NPC lines (CAP-N, expansion)
+
+**Seam Street**
+> **MADAME HEMLINE:** Snip snip! Arms up! I'm not measuring you. I'm measuring your potential. It's very wide.
+> **HEMLINE (wearing 3+ gear pieces):** Look at you! A walking runway! A hero with a HEM!
+> **HEMLINE (Two-Sided Cape, gold side out):** Gold today? Brave, darling. Very brave. Very shiny.
+> **HEMLINE (Two-Sided Cape, green side out):** Green-black! Mysterious! I'll pretend I didn't see you.
+> **OLD RUBEN DIALO:** Ring-a-ding. Nobody waits for a dial tone anymore. Waiting's where the good thoughts live.
+> **JUDGE VERITY GAVELLE:** *(bang)* Order in the panel! ...Sorry. I bang it when I'm nervous. And when I'm happy. And always.
+> **FIRE CHIEF HETTIE HYDRANT:** Smoke alarm check! Have you checked yours? You have a Lorebook! Check that too!
+> **GAZETTE REPORTER (if you sold him the photo):** My best-selling issue! Thanks, kid! I mean... we've never met.
+
+**Splash Page Plaza**
+> **BAKER BENEDETTA (after CAP-S29):** Hero Day Fund coins! Hold one and you'll feel generous. Hold three, you're Mr. Moneybags.
+> **BAKER BENEDETTA (during the Proof Copy arc):** My sign says "BAKERY." Just "BAKERY." I could cry. Into a bun.
+> **MR. MONEYBAGS (after CAP-S21, if you refused him):** The one thing I couldn't buy! A HERB! I'm writing a strongly worded letter. To a herb.
+> **CITIZEN (Hero, wearing the Sentinel Flight Suit):** Is that a SENTINEL suit? Are you an astronaut? Sign my sandwich in space!
+> **CITIZEN (Villain, wearing the Masquerade Coat):** Ooh, the plum coat. Very dramatic. Are you going to a villain's ball? Can I come?
+
+**Gutter Alley**
+> **MADAME ORLA VEY:** The cards foresee... *(flip)* ..."Combo #4, no onions." The universe has spoken. Sort of.
+> **DEE-DEE DECIBEL (day):** *(whispering, hoarse)* I'm saving my voice. Come back tonight. Then I'll be LOUD.
+> **INSPECTOR GREY (after CAP-E18):** That coat suits you. It'll suit you better after another twenty years of rain.
+> **MADAME TALLY (after CAP-S33, villain choice):** You. Noted. The Ledger remembers its friends. And its debts.
+> **LIL' PETE:** Extra, extra! Newsie Caps for sale! Fifteen hundred! Comes with a free pencil! The pencil is not free!
+> **ROBBIE ROOK (Confiscated Shelf):** Spooky lamp, scorched coin, a very angry glove. Evidence! For sale! Legally! Bree said so!
+
+**Rooftop Run**
+> **COACH ZURI ZANE:** Go-go-go! Every step counts! Even the ones where you trip! Especially those!
+> **FLETCHER FINCH:** Eh. *(fires an arrow, bullseye)* Eh. *(another, bullseye)* ...I'm bored. Wanna battle?
+> **STARGAZER SOL OKORO (full moon):** She's full tonight. Look at her. Say hi. She can't hear you. Say hi anyway.
+> **STARGAZER SOL (new moon):** No moon tonight. She's resting. Even the moon needs a day off.
+> **VELVET VANE (if you took the jewels in CAP-S31):** Partner! Brunch is Sunday. Bring nothing that's yours. Ha!
+
+**Sparkton**
+> **DR. NIMBUS FAIRWEATHER:** Today's forecast: sunny with a ninety percent chance of Drizzle. *(The cloud rumbles happily.)*
+> **TONIA VIM:** Drink up, buttercup! Today's special is the Thunder Banana. Lightning not included. Mostly.
+> **DR. INGOT FORGEWORTH:** ...Hotter.
+> **DR. HANA HALFLIFE:** Half a moment! Have you seen my... no, it's in my pocket. Half my problems are in my pocket.
+> **PROFESSOR TIBERIUS TEENY:** *(whispering)* The ant queen sends her regards. She waved. You missed it. It was very small.
+> **DR. IDA PLACID:** In, two, three, four. You look stressed. Out, two, three, four. Better? Better.
+> **SPARKY DESMOND:** Hero tip! Put your cape on BEFORE you jump. I learned that the hard way. Twice.
+
+**Halftone Harbor**
+> **MARISOL REEF:** Ahoy, minnow! The seahorses are singing today. Listen. ...That's a seagull. But the seahorses are singing too.
+> **MR. SCOOPS KOWALSKI:** Today's flavor: Rocky Harbor! It's got actual rocks in it. Small ones. Fun ones.
+> **MR. SCOOPS (if Dr. Rime helps him):** Dr. Rime made my freezer so cold the ice cream froze the ice cream. Genius!
+> **GRANDMA REVVA DUNMORE:** Vroom. Helmet on? Vroom. Chain on? Vroom. Okay. VROOM.
+> **CORPORAL CLEM HARTLEY (after CAP-S37):** Bring Buddy round. Let him see the dock. He likes the seagulls. Saluted one once.
+> **GARY (Gary's Pizza):** Pizza! With toppings! As many as you want! You CHOOSE! It's the best feeling in the world!
+
+**Mayhem Isle and Bramblemire Bayou**
+> **LODESTAR LUCIUS (hero choice in CAP-S34):** Attract, repel. I teach Tuesdays now. The students call me "Professor Magnet." I allow it.
+> **LODESTAR LUCIUS (villain choice in CAP-S34):** They still talk about the bridge. Good. ...Mostly good. Pemberton had nightmares. I sent a card.
+> **GARDENER OOLONG:** Tea? It takes four minutes to steep. Most people can't wait four minutes. That's why they're grumpy.
+> **STAN QUIPLEY:** Why did the hero cross the road? To get to the other SIDE-kick. *(silence)* Flop! Love it!
+> **COPYCAT CORA (after CAP-E17, first choice):** This is my voice. I think. It sounds a bit like everybody. I like it.
+> **RAE DUSKWOOD:** It's quiet in the library now. I can hear the pages. They're just pages.
+> **TAMSIN MARLOWE (after the rebuild):** Pick an ending! Any ending! We've got eleven now! Pemberton keeps drawing dragons!
+> **PROFESSOR SPRIG:** Shh. The ferns are gossiping. About you. Nice things. Mostly.
+> **MAMA LUCINE:** Now, child. You met the Guardian, didn't you? I can tell. You walk a little quieter.
+
+**The Reject Pile**
+> **MAGS McCOY:** Marshmallow? I've got eleven. I've had eleven for three years. Nobody visits. Take two.
+> **REJECTED-DRAFT ECHO (just text):** *(A pale sketch-Echo blinks at you, then draws itself a little smile.)*
+
+**The Sentinel**
+> **LT. NOVA QUINN:** T-minus... nothing. Nothing's coming. It's a nice change. T-minus snack break.
+
+**After the Proof Copy arc (`CAP_PROOF_DONE`)**
+> **PROOFREADER PRIM (Daily Caption office):** *Ahem.* Dash, "definately" has no "a." ...Leave it. Stet. It's charming.
+> **PRIM:** I'm drawing again. Page two of "The Girl Who Could Go Either Way." She's having soup. I haven't decided what kind.
+> **AGENT DIMMER (Glint Museum, night tours with Null):** Shhh. This is the dark gallery. The lights are low because it's cozy. Not because of me. Mostly.
+> **CAPTION:** THE CAPTION WOULD LIKE TO THANK EVERYONE FOR GETTING ITS WORDS BACK. MEANWHILE! SUDDENLY! KA-POW! (JUST CHECKING THEY STILL WORK.)
+
+---
+
+### 19.12 New `ALIGN` choices
+
+These add to the table in Section 14. Every choice can be swung back with the Hero Hotline or the Mischief Board. `ALIGN` is still capped at -100 and +100.
+
+| Quest | Choice (Hero) | `ALIGN` | Choice (Villain) | `ALIGN` |
+|---|---|---|---|---|
+| CAP-S13 | Model the mask for free | +5 | Charge 300 coins | -5 |
+| CAP-S14 | Give Dash the story | +5 | Sell the photo to the Gazette | -5 |
+| CAP-S15 | Confess to stepping on the pie | +10 | Blame the Gigglet | -10 |
+| CAP-S16 | Use evidence, not a coin flip | +10 | Let the scorched coin decide | -10 |
+| CAP-S17 | Tell Juno she was brave too | +5 | Tease her | -5 |
+| CAP-S18 | Refuse the Dread Lamp | +10 | Take the Dread Lamp | -10 |
+| CAP-S19 | Give the serum to Pip-Squeak | +5 | Sell Tonia's recipe | -5 |
+| CAP-S20 | Strengthen the fire escapes | +5 | Make a trophy of yourself | -5 |
+| CAP-S21 | Refuse Mr. Moneybags | +5 | Sell him the herb | -5 |
+| CAP-S22 | Get the kid's kite first | +5 | Ask for the word first | -5 |
+| CAP-S23 | "I don't know everything" | +5 | "Pretty much, yeah" | -5 |
+| CAP-S24 | Return the trident to the throne | +10 | Sell it to the Glint | -10 |
+| CAP-S25 | Take one core, invite Rime for ice cream | +5 | Take all the cores | -5 |
+| CAP-S26 | "Saying sorry was still right" | +5 | "Forget him, let's jump" | -5 |
+| CAP-S27 | Pick one Bloom | +5 | Pick the whole patch | -5 |
+| CAP-S28 | Refuse Percival's cheat card | +5 | Take the cheat card | -5 |
+| CAP-S29 | Add your own coins | +5 | Skim 300 for Ink | -5 |
+| CAP-S30 | Report the leak | +5 | Keep it secret | -5 |
+| CAP-S31 | Return the lens and the jewels | +10 | Keep the jewels | -10 |
+| CAP-S32 | Ask the Nightjar for the notes | +5 | Peek in the drawer | -5 |
+| CAP-S33 | Defect and catch the Ledger | +10 | Do the job for Tally | -10 |
+| CAP-S34 | "Put it down gently" | +10 | "Lift the bridge!" | -10 |
+| CAP-S35 | Tear up the gloomy page | +10 | Read it out loud | -10 |
+| CAP-S36 | Lock the whispering book | +10 | Open it | -10 |
+| CAP-S37 | Offer Clem's scarf | +10 | Give Buddy an order | -10 |
+| CAP-S38 | Rebuild the stall together | +10 | Rewrite the Boardwalk | -10 |
+| CAP-S39 | Steer the comet into space | +10 | Steer it at Mayhem Isle | -10 |
+| CAP-S40 | Return the wallet | +5 | Keep the coins | -5 |
+| CAP-S41 | Keep your own record | +5 | Ask Prim to erase the bad parts | -5 |
+| CAP-S42 | Protect Gary | +5 | Name Gary as the informant | -5 |
+| CAP-S43 | Leave "Volume One" on Gus's shelf | +5 | Sell it | -5 |
+| CAP-S44 | Open the Caption's jar | +5 | Shake it first | -5 |
+| CAP-S45 | Print all three endings (stet) | +10 | Print a comic starring only you | -10 |
+| CAP-E07 | Run the whole track | +5 | Take the billboard shortcut | -5 |
+| CAP-E08 | Rain on Benedetta's garden | +5 | Rain on the garden party | -5 |
+| CAP-E13 | Take only the crown crumb | +5 | Pocket the ring and purse | -5 |
+| CAP-E18 | Return Robbie's hook | +5 | Keep it | -5 |
+
+The new one-time choices add up to **+250 or -250**, far past the cap, so a player who mostly picks one side will sit at the end of the meter. That's on purpose: the **split evolutions read `ALIGN` at the moment of Ascension**, not the choice made in their own quest, so the daily Hotline and Mischief Board are how players swing back to raise the other branch. The **Two-Sided Cape** and the **Hotline Wristband** / **Masquerade Coat** make swinging faster.
+
+---
