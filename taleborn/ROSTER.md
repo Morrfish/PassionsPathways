@@ -10,11 +10,11 @@ _Nod: spiky-haired martial artist who powers up with golden auras_
 
 | # | Stage | Name | Type | Evolves by | Look |
 |---|---|---|---|---|---|
-| 1 | 1 Seedling | **Kipkip** | Ki | Level 14 | tiny monkey cub with one spiky tuft of black hair, oversized orange wristbands, curly tail, determined grin |
-| 2 | 2 Rookie | **Kiyaru** | Ki | Level 28 | lean young monkey in an orange training gi, hair grown into three spikes, wrapped fists |
-| 3 | 3 Veteran | **Kaizenka** | Ki/Brawl | Comeback: win a battle while it is under 10% HP (Lv 40+) | muscular monkey fighter with torn gi sleeves, faint white aura, battle scar, taller hair spikes |
-| 4 | 4 Elite | **Goldenrai** | Ki/Brawl | Level 55 after the 'Limit Break' story chapter | powered-up monkey whose hair glows gold and stands straight up, crackling golden aura, teal eyes |
-| 5 | 5 Ascended | **Zenkaiyo** | Ki/Radiant | - | ultimate monkey with long flowing silver-blue glowing hair, calm face, translucent blue aura and floating sparks |
+| 1 | 1 Seedling | **Kipkip** | Ki | Level 14 | tiny monkey cub with a clear monkey muzzle and big round monkey ears, one soft flame-shaped tuft of fur on its head, oversized orange wristbands, curly tail, determined grin |
+| 2 | 2 Rookie | **Kiyaru** | Ki | Level 28 | lean young monkey with a clear monkey muzzle and round ears, orange training gi with crimson trim and a small pink sakura emblem on the chest, black belt with a gold knot, fur tuft swept BACK like a small flame (not upright spikes), wrapped fists |
+| 3 | 3 Veteran | **Kaizenka** | Ki/Brawl | Comeback: win a battle while it is under 10% HP (Lv 40+) | muscular monkey fighter with a strong monkey muzzle and round ears, torn orange gi with crimson trim and sakura emblem, black belt with a gold knot, faint white aura, battle scar across the muzzle, longer swept-back flame-shaped mane of fur |
+| 4 | 4 Elite | **Goldenrai** | Ki/Brawl | Level 55 after the 'Limit Break' story chapter | powered-up monkey with a monkey muzzle whose mane becomes a flame-shaped crimson-and-gold blaze sweeping BACKWARD like fire (not upright spikes), glowing amber eyes, crackling crimson-gold aura, orange gi with crimson trim |
+| 5 | 5 Ascended | **Zenkaiyo** | Ki/Radiant | - | ultimate monkey with a calm monkey muzzle and round ears, long flowing silver-blue glowing mane, black and gold robe with a pink sakura panel, prayer-bead necklace, translucent blue aura and floating sparks |
 
 ### Kunikit line
 _Nod: ninja with a sealed fox spirit and shadow clones_

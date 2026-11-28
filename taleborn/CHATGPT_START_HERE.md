@@ -36,8 +36,8 @@ When I say "Make prompt [ID]", find that exact ID in CREATURE_PROMPTS.md and gen
 that prompt, word for word. Don't change the creature designs or names.
 
 Style for EVERY image:
-- Pixel art, Game Boy Color / Game Boy Advance era monster-RPG look
-- Crisp 1-pixel dark outlines, simple 2-3 step shading, 6-8 colors per sprite
+- Detailed pixel art, Game Boy Advance / DS era monster-RPG look (match the approved Kipkip line)
+- Crisp dark outlines, 3-4 step shading, up to about 30 colors per sprite
 - Plain solid white background unless I ask for a scene
 - No text, labels, numbers, watermarks or frames in the image
 - Every creature and character is an ORIGINAL design. Never copy or name an existing franchise
@@ -102,7 +102,7 @@ Line 01 in each ground realm is the starter, and line 07 is the Paragon (line 13
 
 ## Step 5: Save and check off
 
-1. Download each image. Crop each creature out, remove the white background, and shrink it with **nearest-neighbor** resizing (no smoothing) to 64x64 px. The free sites remove.bg and Piskel can do this.
+1. Download each image. Crop each creature out, remove the white background, and shrink it with **nearest-neighbor** resizing (no smoothing) to 96x96 px (party icons: 48x48). The free sites remove.bg and Piskel can do this.
 2. Name the files with the dex number from `ROSTER.md`:
    - `creatures/front/001_kipkip.png`
    - `creatures/back/001_kipkip.png`

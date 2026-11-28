@@ -36,11 +36,11 @@ LINES = {
 "sakuraden": [
  ("Kipkip", "starter", "spiky-haired martial artist who powers up with golden auras",
   ["Level 14", "Level 28", "Comeback: win a battle while it is under 10% HP (Lv 40+)", "Level 55 after the 'Limit Break' story chapter"],
-  [("Kipkip", "Ki", "tiny monkey cub with one spiky tuft of black hair, oversized orange wristbands, curly tail, determined grin"),
-   ("Kiyaru", "Ki", "lean young monkey in an orange training gi, hair grown into three spikes, wrapped fists"),
-   ("Kaizenka", "Ki/Brawl", "muscular monkey fighter with torn gi sleeves, faint white aura, battle scar, taller hair spikes"),
-   ("Goldenrai", "Ki/Brawl", "powered-up monkey whose hair glows gold and stands straight up, crackling golden aura, teal eyes"),
-   ("Zenkaiyo", "Ki/Radiant", "ultimate monkey with long flowing silver-blue glowing hair, calm face, translucent blue aura and floating sparks")]),
+  [("Kipkip", "Ki", "tiny monkey cub with a clear monkey muzzle and big round monkey ears, one soft flame-shaped tuft of fur on its head, oversized orange wristbands, curly tail, determined grin"),
+   ("Kiyaru", "Ki", "lean young monkey with a clear monkey muzzle and round ears, orange training gi with crimson trim and a small pink sakura emblem on the chest, black belt with a gold knot, fur tuft swept BACK like a small flame (not upright spikes), wrapped fists"),
+   ("Kaizenka", "Ki/Brawl", "muscular monkey fighter with a strong monkey muzzle and round ears, torn orange gi with crimson trim and sakura emblem, black belt with a gold knot, faint white aura, battle scar across the muzzle, longer swept-back flame-shaped mane of fur"),
+   ("Goldenrai", "Ki/Brawl", "powered-up monkey with a monkey muzzle whose mane becomes a flame-shaped crimson-and-gold blaze sweeping BACKWARD like fire (not upright spikes), glowing amber eyes, crackling crimson-gold aura, orange gi with crimson trim"),
+   ("Zenkaiyo", "Ki/Radiant", "ultimate monkey with a calm monkey muzzle and round ears, long flowing silver-blue glowing mane, black and gold robe with a pink sakura panel, prayer-bead necklace, translucent blue aura and floating sparks")]),
  ("Kunikit", "standard", "ninja with a sealed fox spirit and shadow clones",
   ["Level 16", "Level 30 at night", "Knows the move Clone Dance", "Walk 10,000 steps with it leading"],
   [("Kunikit", "Shadow", "one-tailed fox kit with a navy scarf and a toy throwing knife in its mouth, big ears"),
@@ -485,9 +485,9 @@ ORIGIN = ("Quillion", "Radiant/Mind", "The First Storyteller",
           "great feathered serpent-bird made of book pages and ink, a giant quill as its crest, seven colored tail feathers (one per realm)",
           "Epilogue Form", "pages unfold into vast wings showing scenes from all seven realms")
 
-STYLE = ("Pixel art battle sprite in the style of a Game Boy Color era monster-collecting RPG. "
-         "ORIGINAL creature design, not a copy of any existing character. Limited palette (6-8 colors), "
-         "crisp 1-pixel dark outline, simple shading, plain white background, no text, no border.")
+STYLE = ("Detailed pixel art battle sprite in the style of a Game Boy Advance / DS era monster-collecting RPG. "
+         "ORIGINAL creature design, not a copy of any existing character. Rich but limited palette (up to about 30 colors), "
+         "crisp dark outline, 3-4 step shading, plain white background, no text, no border.")
 
 
 def build():
@@ -602,8 +602,8 @@ def write_prompts(rows):
                 L.append(sheet(pid + "-VF", br, FRONT, "Villain branch FRONT sprites (stages 1-3 + villain 4-5; you only need to keep 4-5)"))
                 L.append(sheet(pid + "-VB", br, BACK, "Villain branch BACK sprites (keep stages 4-5)"))
                 count += 2
-            L.append(f"**{pid}-I: Party icons**\n\n```\nTurn each creature from {pid}-F into a tiny 16x16-pixel party menu icon "
-                     "with a two-frame idle bounce (frame 1 and frame 2 side by side), very simple, same colors, white background.\n```\n")
+            L.append(f"**{pid}-I: Party icons**\n\n```\nTurn each creature from {pid}-F into a detailed party menu icon that will be shown at 48x48 pixels "
+                     "(chunky shapes, clear dark outline, readable when small) with a two-frame idle bounce: frame 1 and frame 2 side by side, frame 2 just slightly lower or squashed, same design and colors in both frames, white background.\n```\n")
             count += 1
         L += [f"### {reg['name']} Sovereigns (legendaries)", ""]
         sov = [x for x in rows if x["region"] == reg["name"] and x["kind"] == "sovereign" and x["stage"] == "Sovereign"]
@@ -615,7 +615,7 @@ def write_prompts(rows):
                     f"{r['name']} (dex {r['dex']}): {r['look']}. Draw two versions side by side: left = normal form, right = awakened form: {awl}.")
             L.append(f"**{pid}-F: {r['name']}, {r['nod']}: FRONT (normal + awakened)**\n\n```\n{STYLE} {FRONT} {body}\n```\n")
             L.append(f"**{pid}-B: {r['name']}: BACK (normal + awakened)**\n\n```\n{STYLE} {BACK} {body}\n```\n")
-            L.append(f"**{pid}-I: {r['name']}: party icons**\n\n```\nTurn both forms from {pid}-F into tiny 16x16-pixel party icons with a two-frame idle bounce, white background.\n```\n")
+            L.append(f"**{pid}-I: {r['name']}: party icons**\n\n```\nTurn both forms from {pid}-F into detailed party icons that will be shown at 48x48 pixels, with a two-frame idle bounce (frame 2 slightly lower), same design in both frames, white background.\n```\n")
             count += 3
     o = [x for x in rows if x["kind"] == "origin"]
     body = (f"The final, most powerful creature in the game. {o[0]['name']} (dex {o[0]['dex']}): {o[0]['look']}. "
@@ -623,7 +623,7 @@ def write_prompts(rows):
     L += ["## The Origin", "",
           f"**ORI-1-F: {o[0]['name']}, {o[0]['nod']}: FRONT (normal + awakened)**\n\n```\n{STYLE} {FRONT} {body}\n```\n",
           f"**ORI-1-B: {o[0]['name']}: BACK (normal + awakened)**\n\n```\n{STYLE} {BACK} {body}\n```\n",
-          f"**ORI-1-I: {o[0]['name']}: party icons**\n\n```\nTurn both forms from ORI-1-F into tiny 16x16-pixel party icons with a two-frame idle bounce, white background.\n```\n"]
+          f"**ORI-1-I: {o[0]['name']}: party icons**\n\n```\nTurn both forms from ORI-1-F into detailed party icons that will be shown at 48x48 pixels, with a two-frame idle bounce (frame 2 slightly lower), same design in both frames, white background.\n```\n"]
     count += 3
     L.insert(4, f"**{count} prompts in all.**\n")
     with open(os.path.join(OUT, "CREATURE_PROMPTS.md"), "w") as f:

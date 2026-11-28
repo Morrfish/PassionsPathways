@@ -2,7 +2,7 @@
 """Turn ChatGPT sprite sheets into game-ready Taleborn sprites.
 
 Usage:
-  python3 -I taleborn/tools/process_sprites.py LINE_ID SRC_DIR OUT_DIR [--battle 64] [--icon 32]
+  python3 -I taleborn/tools/process_sprites.py LINE_ID SRC_DIR OUT_DIR [--battle 96] [--icon 48]
 
 SRC_DIR must contain LINE_ID-F.png, LINE_ID-B.png and LINE_ID-I.png (or LINE_ID-I-v2.png, preferred).
 Dex numbers and names come from taleborn/creatures.csv.
@@ -185,8 +185,8 @@ def line_rows(line_id):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("line_id"); ap.add_argument("src"); ap.add_argument("out")
-    ap.add_argument("--battle", type=int, nargs="+", default=[64])
-    ap.add_argument("--icon", type=int, nargs="+", default=[32])
+    ap.add_argument("--battle", type=int, nargs="+", default=[96])
+    ap.add_argument("--icon", type=int, nargs="+", default=[48])
     ap.add_argument("--colors", type=int, default=31)
     args = ap.parse_args()
 

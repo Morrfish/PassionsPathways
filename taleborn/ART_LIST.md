@@ -11,8 +11,8 @@ Check things off in `creatures.csv` as you go.
 ```
 For this whole chat you are making art for my original creature-collecting RPG called "Taleborn: The Six Realms".
 Style rules for EVERY image:
-- Pixel art, Game Boy Color / Game Boy Advance era monster-RPG look
-- Crisp 1-pixel dark outlines, simple 2-3 step shading, limited palette (6-8 colors per sprite)
+- Detailed pixel art, Game Boy Advance / DS era monster-RPG look (match the approved Kipkip line)
+- Crisp dark outlines, 3-4 step shading, rich but limited palette (up to about 30 colors per sprite)
 - Plain solid white background unless I ask for a scene (so I can remove it)
 - No text, no labels, no watermark, no frame
 - All creatures and characters are ORIGINAL designs. Never copy an existing franchise character,
@@ -32,16 +32,16 @@ Reply "Ready" and wait for my first request.
 
 | Asset | Final size | File name example |
 |---|---|---|
-| Creature front (battle) | 64 x 64 px | `creatures/front/001_kipkip.png` |
-| Creature back (battle) | 64 x 64 px | `creatures/back/001_kipkip.png` |
-| Sovereign / Paragon Stage V front | 96 x 96 px (bigger on purpose) | `creatures/front/036_eternoryu.png` |
-| Party icon (2 frames) | 16 x 16 px each, side by side (32 x 16) | `creatures/icon/001_kipkip.png` |
+| Creature front (battle) | 96 x 96 px | `creatures/front/001_kipkip.png` |
+| Creature back (battle) | 96 x 96 px | `creatures/back/001_kipkip.png` |
+| Sovereign / Quillion front and back | 128 x 128 px (bigger on purpose) | `creatures/front/036_eternoryu.png` |
+| Party icon (2 frames) | 48 x 48 px each, side by side (96 x 48) | `creatures/icon/001_kipkip.png` |
 | Overworld tiles | 16 x 16 px | `tiles/sakuraden_town.png` |
 | Characters, overworld | 16 x 24 px per frame | `chars/player_a_walk.png` |
-| Trainer battle portrait | 64 x 64 px | `trainers/hayate.png` |
+| Trainer battle portrait | 96 x 96 px | `trainers/hayate.png` |
 | Item icon | 16 x 16 px | `items/moon_locket.png` |
-| Battle background | 240 x 112 px | `battle_bg/sakuraden_grass.png` |
-| Screen size of the game | 240 x 160 px (scaled up 3-4x) | |
+| Battle background | 384 x 152 px | `battle_bg/sakuraden_grass.png` |
+| Screen size of the game | 384 x 216 px widescreen (scales exactly 5x to 1920 x 1080) | |
 
 The dex number is the `dex` column in `creatures.csv`.
 
@@ -68,17 +68,17 @@ Also needed:
 
 ## B. Characters
 
-Each character needs: **battle portrait** (64x64) and, if they walk around, an **overworld sheet** (4 directions x 3 walk frames = 12 frames, 16x24 each).
+Each character needs: **battle portrait** (96x96) and, if they walk around, an **overworld sheet** (4 directions x 3 walk frames = 12 frames, 16x24 each).
 
 **Overworld-sheet prompt template:**
 ```
-Top-down overworld walking sprite sheet for a Game Boy Color style RPG. Character: [DESCRIPTION].
+Top-down overworld walking sprite sheet for a GBA/DS-era style RPG. Character: [DESCRIPTION].
 4 rows (facing down, up, left, right) x 3 columns (step left, standing, step right). Tiny chunky 16x24 pixel proportions,
 big head, white background, no text.
 ```
 **Battle-portrait prompt template:**
 ```
-Full-body trainer battle sprite for a Game Boy Color style RPG, 3/4 view, confident pose. Character: [DESCRIPTION]. White background.
+Full-body trainer battle sprite for a GBA/DS-era style RPG, 3/4 view, confident pose. Character: [DESCRIPTION]. White background.
 ```
 
 ### Main cast
@@ -156,7 +156,7 @@ Each needs a portrait and a walk sheet. **35 characters.** Also a badge icon for
 
 **Tileset prompt template:**
 ```
-Top-down 16x16 pixel tileset sheet for a Game Boy Color style RPG, [REALM] theme: [DESCRIPTION].
+Top-down 16x16 pixel tileset sheet for a GBA/DS-era style RPG, [REALM] theme: [DESCRIPTION].
 Include: ground, path, grass, tall grass (wild creature grass), water edges, trees, cliffs, fences, signs,
 building roofs and walls, doors, windows. Arrange as a neat grid of square tiles, no text.
 ```
@@ -180,9 +180,9 @@ building roofs and walls, doors, windows. Arrange as a neat grid of square tiles
 
 ---
 
-## D. Battle Backgrounds (240 x 112 each)
+## D. Battle Backgrounds (384 x 152 each)
 ```
-Pixel art battle background for a Game Boy Color style monster RPG, [SCENE]. Two flat oval ground pads
+Pixel art battle background for a GBA/DS-era style monster RPG, [SCENE]. Two flat oval ground pads
 (one lower-left for the player, one upper-right for the enemy). No creatures, no text.
 ```
 3 per realm (grass, cave or indoor, and a special) + the hub + league + 14 Sovereign arenas = **37 backgrounds**.
@@ -206,7 +206,7 @@ Pixel art battle background for a Game Boy Color style monster RPG, [SCENE]. Two
 
 **Item-icon prompt template (do 10 to 16 at once):**
 ```
-Sheet of 16x16 pixel art item icons for a Game Boy Color style RPG, evenly spaced in a grid, white background, no text:
+Sheet of 16x16 pixel art item icons for a GBA/DS-era style RPG, evenly spaced in a grid, white background, no text:
 [LIST OF ITEMS WITH SHORT DESCRIPTIONS]
 ```
 
@@ -256,7 +256,7 @@ Tonic, Super Tonic, Max Tonic, Full Restore Tonic, Revive Quill, Max Revive Quil
 ## G. Battle Effects (small animated sprite sheets, 4 to 6 frames)
 One effect per type (**21 effects**) + Inscription ink-swirl + ink-splat (miss) + level-up sparkle + Awakening burst + "Comeback" flare = **26 effect sheets**.
 ```
-Pixel art battle effect animation, 6 frames in a row, Game Boy Color style, [TYPE] attack: [DESCRIPTION, e.g. "a swirl of golden ki energy"]. White background.
+Pixel art battle effect animation, 6 frames in a row, GBA/DS-era style, [TYPE] attack: [DESCRIPTION, e.g. "a swirl of golden ki energy"]. White background.
 ```
 
 ---
