@@ -1395,7 +1395,7 @@ hams, who laughs "hah-hah!" in two short barks. Trainer. Starts TOO-S15.
 > **SWABBIE NELL (if you win):** Hah-hah! Ya got gumption. And a decent left hook.
 
 **BIRDCAGE BERTRAM** — Gigglesburg, Bertram's Bird Shop. A fussy, polite little hound in a waistcoat who double-checks every window twice, just in case.
-> **BIRDCAGE BERTRAM:** Good day. I thought I saw a customer. And I did! Splendid.
+> **BIRDCAGE BERTRAM:** Good day. One moment. *(He checks the window. Twice.)* Splendid. A customer.
 > **BIRDCAGE BERTRAM:** The tiny birds here look sweet. They are not. They beat bruisers for breakfast.
 > **BIRDCAGE BERTRAM:** A Cagepeep that beats fifteen Brawl-type Echoes grows a whole golden cage to ride. Mark my words.
 

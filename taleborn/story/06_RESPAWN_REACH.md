@@ -3343,7 +3343,7 @@ Lines marked *(after X)* replace the normal line once that flag is set. *(if wea
 > **SIGNAL OFFICER NOVA:** Day off. Hunting nothing. It's weird. I like it. Your Shellshot rolls nicely, by the way.
 > **DECK TRAINER (Ensign Echo-7):** Ensign reporting! For battle! And snacks!
 > **BATTLE:** Ensign Echo-7 (Commandfal Early Lv 20, Crewpole Early Lv 20, Plateram Early Lv 21 / Mid: Ensignfal Lv 34, Taskfrog Lv 33, Visoram Lv 34 / Late: Captainfal Lv 48, Taskfrog Lv 47, Ringram Lv 48, Ghosttortle Lv 47)
-> **ECHO-7 (defeat):** Mission failed. Snacks still available. Mission partly successful.
+> **ECHO-7 (defeat):** Battle lost. Snacks still available. So, half a win.
 
 #### The Underdeep and the Loop Below
 > **LAMPLIGHTER WICK:** Hm hm hmm. The map grows. So do you.
@@ -3363,6 +3363,95 @@ Lines marked *(after X)* replace the normal line once that flag is set. *(if wea
 #### Norbert (from RES-S33)
 > **Call 1:** "Patch notes, version two point one. Added: a phone call. To say thanks. ...That's the whole patch."
 > **Call 2:** "Rhoda's new game has a final boss now. It's a dragon. It's got three heads. Biscuit insisted."
-> **Call 3:** "Undo got to level 3. He didn't cheat. He cried a little. Known issue. Working as intended."
+> **Call 3 (after `INTERLUDE_3_DONE`):** "Undo got to level 3. He didn't cheat. He cried a little. Known issue. Working as intended."
+
+---
+### X11. New items: where to get them
+
+Every evolution item, tutor, counter tool and key item in this section. "Repeat" says how to get another.
+
+| Item | What it does | Where to get it | Repeat |
+|---|---|---|---|
+| **Stat Tracker** | Lorebook page showing every counter; adds a "Stats" tab to each Echo | Statkeeper Cass, RES-S10 | Key item |
+| **Wardrobe** (tab) | Lets the player wear gear | Skinsmith Suki, RES-S09 | Key item |
+| **Barrel Staves** + **Stave Bundle** | Girderwomb holds 25+ and wins 10 in Blockton → Kegtyrant | Rivetta (bundle + 10 staves), RES-E08; smash Girder Yard barrels (1 each) | Barrels roll forever |
+| **Guardian Feathers** (3) | Twistquoll at Lv 38 holding all 3 → Vortexquoll | Featherface's feather crates in Crate Canyon, RES-E09 | Kept (not used up) |
+| **Dual Fighter chip** | Swoopfly at Lv 40 holding it → Captivore | Twin Wings cabinet, Bonus Basement, RES-E10 | Clear the cabinet again for another |
+| **Warp Button** | Use on Wedgecuttle → Hyperspacid | Vector Void cabinet, RES-E10 | 1 a week |
+| **Chain Mode** | Stack Attack mode; a 5-chain evolves Chainslug → Combudi | Combo Kid Cleo, RES-E11 | Always on |
+| **Ring Gun** | Field tool inside the Science Arcade only | TESSA, RES-E12 | Key item |
+| **Berry Bucket** + **Pixel Berries** | Feed 30 to Moachick → Ridermoa | Rosa, RES-E13; berries from Farmer Bales (RES-E07) and every RES Ink Shop | Shops |
+| **Security Tablet** | Shows the pizzeria's cameras | Night Guard Nico, RES-E14 | Key item |
+| **Dance Pad** | Steplet holding it, 10 wins → Arrowhare | Dance Queen Dee, RES-E15 | Dee gives a spare if lost |
+| **Sound-move lessons**: Beat Drop, Echo Verse, Bass Boom, Hype Chorus | Sound moves (for Lyrebeat's 10 sound wins) | MC Mixtape, the Beat Floor, RES-E15 (1 Pixel Ink each) | Any time |
+| **Chain Yank** disc | Heavy Brawl move | Master Ruo, RES-S23; tutor stand on floor 10 (1 Pixel Ink) | Any time |
+| **Copy Chip** | Use on Weaponeon (Lv 50+) → Arsenacham | Dr. Rivet, RES-E16 part 2 | Dr. Rivet builds another each week |
+| **Knight Crest, Arcane Scroll, Shade Cloak, Mend Charm, Longbow Token, Lute Pick, Monk Wraps, Summon Gem** | Use on Blankit → Valorkit, Spellkit, Sneakit, Healkit, Archkit, Bardkit, Fistkit, Callkit | Guildmistress Ivy's Class Hall trials, RES-E17 (one free) | Trial once a day, or 3 Raid Tokens |
+| **Raid Tokens** | Currency for class items | Raid Leader Bram, RES-S24 (5), and the Friday raid (3) | Weekly raid |
+| **Jelly Wagon** | Held by Peachlump; counts up to 3 extra Dropple-line Echoes | Jelly Rancher Gummy, RES-E18 | Key held item |
+| **Sticky Ball** | Clumpbeet holds it; 500 pickups → Cosmobeet (Lv 30+) | Duchess Comet, RES-E19 | Key held item |
+| **Royal Rainbow** | Use on Cosmobeet (Lv 50+) → Starbeet | Duchess Comet's rolling minigame, RES-E19 | 1 a week |
+| **Summit Strawberry** | Big Bond boost (for Peakpika's max Bond) | Climber Juniper, "together" ending, RES-E20 | Replay the climb |
+| **Mirror Shard** | Dashpika at Lv 36 at night holding it → Mirrorpika | Climber Juniper, "power" ending, RES-E20 | Replay the climb |
+| **Devil's Contract** | Use on Fingershot → Hellhench | Duke Dealer, Lucky Dice Parlor, RES-E21 | Always on his desk, free |
+| **Pale Charm** | Vesselskate at Lv 48 holding it → Sealstrider | The Underdeep's three statues, RES-E22 | Kept |
+| **Heat Coil** | Use on Plasmermit (Lv 52+) → Huntermit | Crystal Caverns vent, the Underdeep, RES-E22 | 1 a week |
+| **Void Shard** | Morphermit at Lv 36 holding it in the Glitch Fields → Phazermit | A missing tile in the Glitch Fields, RES-E22 | Re-forms weekly |
+| **Ember of Kindling** | Use on Emberboar → Flamelord | Firekeeper Embry, "link" choice, RES-E23 | Return weekly, choose again |
+| **Dark Sigil** | Use on Emberboar at night → Darkboar | Firekeeper Embry, "dark" choice, RES-E23 | Return weekly, choose again |
+| **Ashen Flask** | Heals the party once; refills at the Save Point Inn | Firekeeper Embry, RES-E23 | Refills |
+| **Cursed Runeblade** | Use on Crusalion → Lichlion | Frostfang Ridge, RES-E24 | Re-forms in the ice |
+| **Harvest Vial** | Use on Diveatee → Plasmatee | Mr. Glimmerby, RES-E25; Pier stall 3,000 coins | Shop |
+| **Free Dock** | Release Respawn Reach Echoes (7 → Guardatee) | Diver Marlow, RES-E25 | Always open |
+| **Sabotage Chip** | Crewpole at Lv 24 at night holding it → Sustoad | Orbit Deck vents, RES-E26 | Kiko keeps a spare |
+| **Crew Badge** | Travel to and from the Orbit Deck | Crew Chief Kiko, RES-E26 | Key item |
+| **Captain's Log** + **Bridge Sim** | Kind/harsh tally; one tagged choice a day | Captain Vale, RES-E27 | Daily |
+| **Shepherd's Bell** | Shows mercy runs and no-catch defeats | Shepherd Fennimore, RES-E28 | Key item |
+| **Clone Gene** | Sneaktortle traded holding it → Twintortle | Dr. Helix, RES-E29 | 1 a week |
+| **Cardboard Box** | Wear on the map; still = unseen by wild Echoes | Sergeant Snooze, RES-E29 | Key item |
+| **Biscuit's Collar** | Shows no-heal streaks (Runraven, Boonraven) | Biscuit, RES-E30 | Key item |
+| **Puff Star** | Use on Swallowpuff (Lv 36+) → Copypuffer | Starkeeper Twinkle, RES-S12 | Every full moon |
+| **Inn phone** + **Cookie Tin** | Call Mama Marigold (Battypossum Lv 40+ → Rockinpossum) or Grandpa Wren (Bond) | Save Point Inn lobby; Mama Marigold, RES-S13 | Any time |
+| **Wooden planks** | For Kid Twig's floor and the Hall workshop | Crate Canyon crates; Handy Hattie (50 coins) | Daily crates |
+| **Ledger** + **Starter House** | Loan tracker; a home base | Tilly Tallybell, RES-S15 | Key item |
+| **Garden Key** | Opens Prim's shed | Gardener Prim, RES-S17 | Once |
+| **Tower Tally** | Shows tower wins before the Stat Tracker | Tower Topper Tucker, RES-S18 | Key item |
+| **Holy Flask** | Chainmongo levels up in Checkpoint Keep at night holding it → Nightbane | Sister Candela, RES-S19 | Refills nightly |
+| **Sun Brush** | Use on Brushkit (Lv 44+) → Solarbrush | Painter Sumi, RES-S20 | Sumi carves one a week |
+| **Hero Medal** | Use on Bladenewt in the Lag Temple → Valornewt | Chronicler Tock, RES-S21 | Tock keeps a copy |
+| **Hellforge Shard** | Shredstoat at Lv 45 holding it → Rampstoat | Forge Warden Ignis, RES-S25 | Every Monday |
+| **Virus Vial** | Use on Tyrhino (Lv 55+) → Mutarhino | Static Manor lab, RES-S26 | Every full moon |
+| **Manor Key** | Static Manor shortcut | Caretaker Gloam, RES-S26 | Key item |
+| **Siren Bell** | Plays the siren for 1 minute in Greyfog Lane, once a day | Bellringer Ottoline, RES-S27 | Daily |
+| **Shield Core** | Ringram with 50 wins levels up holding it → Legionram | Quartermaster Hex, RES-S28 | Hex keeps a spare |
+| **Tester's Badge**, **Unfinished Level** | Key items for the arc finale | Retro Rhoda's drawers; Ignis's forge, RES-S32 | Arc only |
+| **Exp Scroll** | An Echo gains a level (useful for place-based Ascensions) | Pantheos PAN-S06; Night Guard Nico (night 3 on), RES-E14; Loop Below clears, RES-E30 | Repeatable |
+
+Decorations (no effect): Duckling Sash, Golden Toolbox, Paid-in-Full Bell, Berry Hat, Prim's Straw Hat, Champ Belt, Chain Ribbon, Master Ruo's Sash, heart cube, Boss Emblem case, Guild Banner, Star Lamp, Juniper's Scarf, Diver's Lamp.
+
+---
+
+### X12. New flags
+
+| Flag | Meaning |
+|---|---|
+| `RES_WARDROBE` | Wardrobe tab unlocked (RES-S09) |
+| `RES_TRACKER` | Stat Tracker received (RES-S10) |
+| `RES_S11` | Crossing Lane crosswalk painted |
+| `RES_MOMCALL` | A Battypossum called Mama Marigold (RES-S13) |
+| `RES_HOUSES` | Sunny Suburb houses fixed (0 to 5) |
+| `RES_LOAN` | Coins paid on Tilly's loan (0 to 100,000) |
+| `RES_HALL` | Harvest Hollow Community Hall restored |
+| `RES_TOWER_CLEAR` | Combo Tower cleared |
+| `RES_RAID` | First raid done |
+| `RES_MANOR` | Static Manor cleared |
+| `RES_ORBIT` | Orbit Deck reached (RES-E26) |
+| `RES_CONTRACT_REFUSED` | The Devil's Contract refused after a 5-streak |
+| `RES_ARC_1` to `RES_ARC_5` | Patch Notes arc parts |
+| `RES_NERF_REFORMED` | Norbert reformed |
+| `RES_NGPLUS` | New Game+ started in Respawn Reach |
+| `RES_KIND`, `RES_HARSH` | Tagged choice totals |
+| `RES_CRATES`, `RES_COIN_STREAK`, `RES_RELEASED`, `RES_MERCY`, `RES_NOCATCH`, `RES_LOSS_STREAK`, `RES_TESTS`, `RES_STICKY` | Player counters (X3) |
+| `RES_STAVE_WINS`, `RES_NOHEAL`, `RES_FLEE_STREAK`, `RES_FAINTS`, `RES_NIGHTS`, `RES_PLAINS_STEPS`, `RES_TOWERS`, `RES_FIRSTMOVE`, `RES_NOHIT`, `RES_SOUNDWINS`, `RES_PADWINS`, `RES_TURBO_WINS`, `RES_WINS`, `RES_FINISHER` | Per-Echo counters (X3) |
 
 ---
