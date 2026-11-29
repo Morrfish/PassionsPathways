@@ -127,7 +127,8 @@ window.TB = window.TB || {};
       await say("???", "Six Realms. Thousands of Echoes. And not one of them has had an original thought in a hundred years.");
       await say("???", "Time for an edit.");
       await say("(The red pen slashes down. The Everbook TEARS. Thousands of pages burst up through the broken dome like a flock of white birds and stream away north, toward the Rift Gate.)");
-      await say("(Wickit, Kettlet, Sproutpaw and Zapfluff flicker... and turn into flat white sketches. Blank and scared, they bolt out the door.)");
+      await say("(Wickit, Kettlet, Sproutpaw and Zapfluff flicker. Three of them turn into flat white sketches and bolt out the door, blank and scared.)");
+      await say("(But " + pick + " dives into your bag before the ink can fade, and holds on tight!)");
       await say("SAGE", "NO! Come back! You were going to be ours!");
       await say("(The figure tucks a single golden page into his coat. The Index Page. Then he is gone, back up the ropes.)");
       await say("PROFESSOR", "The Everbook... the Index Page... Oh, no. Oh, no no no.");
@@ -304,6 +305,17 @@ window.TB = window.TB || {};
         S().flags.FIRST_REALM = c.region; S().rivalStarter = sp(st.sage);
         TB.setFlag("STARTER_CHOSEN");
         await notice("Got " + TB.monName(mon) + "!");
+        // the Professor's pick rode home in your bag (owner 2026-11-29: fake-outs usable from the start)
+        const f = S().flags;
+        if (f.TRIO_PICK && !f.TRIO_GIVEN) {
+          f.TRIO_GIVEN = true; f.RORY_WON = (f.RORY_WON || []).concat([f.TRIO_PICK]);
+          const tm = TB.makeMon(sp(f.TRIO_PICK), 5);
+          S().seen[tm.species] = true; S().caught[tm.species] = true;
+          if (S().party.length < 6) S().party.push(tm); else S().box.push(tm);
+          await say("(Your bag wriggles. " + f.TRIO_PICK + " pops its head out to meet " + TB.monName(mon) + ".)");
+          await say("GRANDPA", "Two partners on your first day? Ha! The Professor won't mind. Take good care of them both.");
+          await notice(f.TRIO_PICK + " joined your team!");
+        }
       });
     },
     async grandpaTalk() {
@@ -319,19 +331,20 @@ window.TB = window.TB || {};
     },
     // ---------------- PRO-S04: "The Classic Comeback" (owner 2026-11-29) ----------------
     // Rory, a traveler who walked through a rift from another world, found the Professor's four sketched partners
-    // after the attack, inked them back and trained them. Beat each one and he gifts it to you. Appears after the first Seal.
+    // after the attack, inked them back and trained them. Beat each one and he gifts it to you.
+    // For now (owner 2026-11-29) he waits in the village right after the prologue, and levels match your team.
     async roryTalk() {
       const four = ["Wickit", "Kettlet", "Sproutpaw", "Zapfluff"], f = S().flags;
       f.RORY_WON = f.RORY_WON || [];
       if (!f.RORY_MET) {
         f.RORY_MET = true;
-        await say("RORY", "Whoa, hey! You're the Echoweaver everyone's talking about! The kid with the Seal!");
+        await say("RORY", "Whoa, hey! You're the new Echoweaver everyone's talking about!");
         await say("RORY", "I'm Rory. Not from around here. Like, REALLY not from around here.");
         await say("RORY", "I was walking home through the tall grass in my world, and there was this shimmery crack in the air. I stepped through and... boom. Here. Everybody calls the little guys 'Echoes.' Back home we called 'em something else.");
-        await say("RORY", "The day I landed, the sky was full of flying pages. And under your grandpa's porch I found four little sketches. Scared stiff.");
-        await say("(Four Echoes peek out from behind Rory's huge backpack: Wickit, Kettlet, Sproutpaw and Zapfluff! Full color, and a lot tougher than before.)");
+        await say("RORY", "The day I landed, the sky was full of flying pages. And under your grandpa's porch I found some little sketches. Scared stiff.");
+        await say("(Echoes peek out from behind Rory's huge backpack: " + four.filter((n) => !f.RORY_WON.includes(n)).join(", ") + "! Full color again.)");
         await say("RORY", "I had a bit of Ink, so I fixed 'em up. We've been training every day since. But they keep looking at the Lab. Like they were waiting for somebody.");
-        if (f.TRIO_PICK) await say("RORY", "Especially " + f.TRIO_PICK + ". Every time you walk by, it does a little hop.");
+        if (f.TRIO_PICK && !f.RORY_WON.includes(f.TRIO_PICK)) await say("RORY", "Especially " + f.TRIO_PICK + ". Every time you walk by, it does a little hop.");
         await say("RORY", "Tell you what. Beat one of them one-on-one, and it's yours. That's how we settle things where I'm from.");
       }
       const left = four.filter((n) => !f.RORY_WON.includes(n));
@@ -339,15 +352,16 @@ window.TB = window.TB || {};
       const c = await choose(left.concat(["Not now"]), "Which one do you want to battle?");
       if (c === left.length) { await say("RORY", "No rush! I'll be right here. Practicing my pose."); return; }
       const name = left[c];
+      const lv = Math.max(5, Math.min(18, Math.max(...S().party.map((m) => m.level || 5))));
       await say("RORY", name + ", you're up! Let's show 'em what we've got!");
-      const res = await TB.battle({ bg: "grass", trainer: trainer("RORY", TB.LOOKS.rory, [TB.makeMon(sp(name), 18)], {
+      const res = await TB.battle({ bg: "grass", trainer: trainer("RORY", TB.LOOKS.rory, [TB.makeMon(sp(name), lv)], {
         intro: ["I'm gonna be the best there ever... wait, wrong world. Just battle me!"],
         winLines: ["Aw, man! You're really good. " + name + " thinks so too."], loseLines: ["Yes! Training pays off! Come back and try again anytime!"], prize: 400,
       }) });
       TB.healParty();
       if (res !== "win") return;
       f.RORY_WON.push(name);
-      const mon = TB.makeMon(sp(name), 15);
+      const mon = TB.makeMon(sp(name), lv);
       S().seen[mon.species] = true; S().caught[mon.species] = true;
       if (S().party.length < 6) S().party.push(mon); else S().box.push(mon);
       await say("RORY", "A deal's a deal. " + name + " picked you a long time ago, anyway.");

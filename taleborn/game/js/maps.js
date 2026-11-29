@@ -74,7 +74,7 @@ window.TB = window.TB || {};
         { id: "elder", x: 10, y: 19, look: TB.LOOKS.elder, dir: "right", talk: async () => { await TB.say("MRS. BRAMBLE", "Echoweaver Day! In my day we walked to the Rift Gate uphill. Both ways."); await TB.say("MRS. BRAMBLE", "Your grandpa was the best Echoweaver this village ever saw. Don't tell him I said so."); } },
         { id: "grandpa_gate", x: 16, y: 6, look: TB.LOOKS.grandpa, dir: "up", cond: () => TB.flag("LAB_DONE") && !TB.flag("PROLOGUE_DONE"), talk: () => STORY().gateScene() },
         { id: "prof_gate", x: 19, y: 5, look: TB.LOOKS.professor, dir: "up", cond: () => TB.flag("LAB_DONE") && !TB.flag("PROLOGUE_DONE"), talk: () => STORY().gateScene() },
-        { id: "rory", x: 21, y: 7, look: TB.LOOKS.rory, dir: "down", cond: () => TB.flag("SAK_SEAL_1") && !TB.flag("PRO_S04_DONE"), talk: () => STORY().roryTalk() },
+        { id: "rory", x: 21, y: 7, look: TB.LOOKS.rory, dir: "down", cond: () => TB.flag("LAB_DONE") && !TB.flag("PRO_S04_DONE"), talk: () => STORY().roryTalk() },
         { id: "sage_gate", x: 18, y: 5, look: TB.LOOKS.sage, dir: "up", cond: () => TB.flag("LAB_DONE") && !TB.flag("PROLOGUE_DONE"), talk: () => STORY().gateScene() },
       ],
       triggers: [
