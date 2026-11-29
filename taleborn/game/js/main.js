@@ -31,17 +31,19 @@ window.TB = window.TB || {};
           ctx.fillStyle = "rgba(200,60,80," + (0.15 + Math.max(0, Math.sin(t * 0.7)) * 0.25) + ")"; ctx.beginPath(); ctx.arc(W / 2 + 360, 60, 12, 0, 7); ctx.fill();
           parade.forEach((s, i) => TB.drawCreature(s, "front", 60 + i * 300, 560 + Math.sin(t * 3 + i) * 10, 260));
           TB.hits = [];
+          // buttons in one row so every option (incl. Debug Mode) is always on screen
+          const bw = 480, gap = 40, y = 860, x0 = W / 2 - (opts.length * bw + (opts.length - 1) * gap) / 2;
           opts.forEach((o, i) => {
-            const y = 850 + i * 90, on = i === sel;
-            TB.rr(W / 2 - 220, y, 440, 74, 24, on ? "#3a2a48" : "#fffaf2", "#3a2a48", 5);
-            TB.text(o === "Debug Mode" ? dbgLabel() : o, W / 2, y + 14, 42, on ? "#fff" : "#3a2a48", "center", 800);
-            TB.hits.push({ x: W / 2 - 220, y, w: 440, h: 74, fn: () => { sel = i; scene.key("ok"); } });
+            const x = x0 + i * (bw + gap), on = i === sel;
+            TB.rr(x, y, bw, 84, 26, on ? "#3a2a48" : "#fffaf2", "#3a2a48", 5);
+            TB.text(o === "Debug Mode" ? dbgLabel() : o, x + bw / 2, y + 18, 42, on ? "#fff" : "#3a2a48", "center", 800);
+            TB.hits.push({ x, y, w: bw, h: 84, fn: () => { sel = i; scene.key("ok"); } });
           });
-          TB.text("Arrows / WASD to move  ·  Z, Space or Enter to talk  ·  Esc for the menu  ·  Shift to run", W / 2, H - 50, 26, "#7a6a88", "center", 700);
+          TB.text("Arrows / WASD to move  ·  Z, Space or Enter to pick and talk  ·  Esc for the menu  ·  Shift to run  ·  F9: Debug page", W / 2, H - 50, 26, "#7a6a88", "center", 700);
         },
         key(k) {
-          if (k === "up") sel = (sel + opts.length - 1) % opts.length;
-          if (k === "down") sel = (sel + 1) % opts.length;
+          if (k === "up" || k === "left") sel = (sel + opts.length - 1) % opts.length;
+          if (k === "down" || k === "right") sel = (sel + 1) % opts.length;
           if (k === "ok" && opts[sel] === "Debug Mode") { TB.setDebug(!TB.debugOn()); return; }
           if (k === "ok") { TB.hits = []; TB.pop(scene); resolve(opts[sel]); }
         },
