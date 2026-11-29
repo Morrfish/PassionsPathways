@@ -438,22 +438,22 @@ dex,region,line,kind,stage,name,types,evolves_next,look,front_sprite,back_sprite
 422,Sakuraden,Tatekame,standard,2 Rookie,Gokame,Stone/Metal,Level 40 with max Bond (it learns to trust again) (or Level 40 while holding a Wrath Shard -> Ikarikame),"tortoise warrior holding up a big gem-studded shield shell like a wall, cyan cape, a little gold coin pouch",x,x,x,x
 423,Sakuraden,Tatekame,standard,3 Veteran,Jihikame,Stone/Radiant,-,tortoise hero whose gleaming pink-and-gold shield shell blooms into a dome of light protecting its friends,x,x,x,x
 424,Sakuraden,Tatekame,standard,3 Veteran (branch),Ikarikame,Stone/Dread,-,"SPLIT PATH: tortoise with a jagged ink-black-and-crimson shell wreathed in black flames, glowing furious gold eyes",x,x,x,x
-425,Sakuraden,Kiseikani,standard,1 Seedling,Kiseikani,Venom,Level 22,small pink fiddler crab whose one oversized claw has a single curious cyan eye and a tiny mouth,,,,
-426,Sakuraden,Kiseikani,standard,2 Rookie,Kiseiclaw,Venom/Mind,Level 40 at night,"crab whose giant claw stretches into a blade-like shape, the eye on it chatting calmly",,,,
-427,Sakuraden,Kiseikani,standard,3 Veteran,Kyoseikani,Venom/Fright,-,"big armored crab with its claw split into many whirling silver blades, both crab and claw staring coldly",,,,
-428,Sakuraden,Mukaru,standard,1 Seedling,Mukaru,Shadow,Level 25 at night,"small ink-black centipede curled around a steaming coffee cup, one eye glowing pink",,,,
-429,Sakuraden,Mukaru,standard,2 Rookie,Kakumuka,Shadow/Fright,Level up in Kizuna City while holding a Dark Roast Bean,"centipede with a gold-stitched half-mask over its mouth, four pink crystal tentacle tails rising behind it",,,,
-430,Sakuraden,Mukaru,standard,3 Veteran,Shiromuka,Fright/Shadow,-,"huge pale centipede with snow-white plates and a gold half-mask, many pink crystal tentacles fanned out like wings",,,,
-431,Sakuraden,Tenotora,standard,1 Seedling,Tenotora,Brawl,Max Bond on a snowy night,"palm-sized tiger cub with pink-cream stripes and a long fluffy ink-black mane, gripping a wooden sword, furious scowl",,,,
-432,Sakuraden,Tenotora,standard,2 Rookie,Koitora,Brawl/Radiant,Level 42 with a Dread-type in the party,"small but proud tiger in a school uniform with a gold heart hairpin, wooden sword over its shoulder, blushing",,,,
-433,Sakuraden,Tenotora,standard,3 Veteran,Sotsutora,Brawl/Radiant,-,"proud tiger in a flowing cyan graduation sash, its wooden sword lacquered gold, long mane tied with the gold heart pin, fierce but smiling",,,,
-434,Sakuraden,Hagureko,standard,1 Seedling,Hagureko,Spirit,Level 24,"lonely orange-and-cream kitten with a pink-and-gold bead bracelet, sitting outside a ring of twelve tiny animal statues",,,,
-435,Sakuraden,Hagureko,standard,2 Rookie,Juunineko,Spirit/Brawl,Max Bond in Petalfall Village (the curse breaks),"lean martial-arts cat in a cyan gi with the bead bracelet, glaring, a rice ball in one paw",,,,
-436,Sakuraden,Hagureko,standard,3 Veteran,Tomoneko,Spirit/Radiant,-,"calm cat with warm glowing gold fur, the bead bracelet gone, hugging a rice ball with a pink plum on top",,,,
-437,Sakuraden,Tabijika,standard,1 Seedling,Tabijika,Mind,Level 20,"small silver fawn with long pointed ears, a cyan travel cloak and a gold-ringed staff, quietly yawning",,,,
-438,Sakuraden,Tabijika,standard,2 Rookie,Eienjika,Mind/Spirit,Level 34 after it has been in your party for 100 in-game days,"elegant silver deer mage in a long ink-black and gold coat, staff glowing, tiny pink flowers blooming at its hooves",,,,
-439,Sakuraden,Tabijika,standard,3 Veteran,Kiokujika,Mind/Spirit,Max Bond + Level 60,"silver deer sorceress with four small friendship charms hung from its antlers, a soft cyan spell drifting from its staff",,,,
-440,Sakuraden,Tabijika,standard,4 Elite,Sennenjika,Mind/Radiant,-,"ancient silver stag sorceress with four faded charms on its antlers, casting a sea of pink flowers from its staff",,,,
+425,Sakuraden,Kiseikani,standard,1 Seedling,Kiseikani,Venom,Level 22,small pink fiddler crab whose one oversized claw has a single curious cyan eye and a tiny mouth,x,x,x,x
+426,Sakuraden,Kiseikani,standard,2 Rookie,Kiseiclaw,Venom/Mind,Level 40 at night,"crab whose giant claw stretches into a blade-like shape, the eye on it chatting calmly",x,x,x,x
+427,Sakuraden,Kiseikani,standard,3 Veteran,Kyoseikani,Venom/Fright,-,"big armored crab with its claw split into many whirling silver blades, both crab and claw staring coldly",x,x,x,x
+428,Sakuraden,Mukaru,standard,1 Seedling,Mukaru,Shadow,Level 25 at night,"small ink-black centipede curled around a steaming coffee cup, one eye glowing pink",x,x,x,x
+429,Sakuraden,Mukaru,standard,2 Rookie,Kakumuka,Shadow/Fright,Level up in Kizuna City while holding a Dark Roast Bean,"centipede with a gold-stitched half-mask over its mouth, four pink crystal tentacle tails rising behind it",x,x,x,x
+430,Sakuraden,Mukaru,standard,3 Veteran,Shiromuka,Fright/Shadow,-,"huge pale centipede with snow-white plates and a gold half-mask, many pink crystal tentacles fanned out like wings",x,x,x,x
+431,Sakuraden,Tenotora,standard,1 Seedling,Tenotora,Brawl,Max Bond on a snowy night,"palm-sized tiger cub with pink-cream stripes and a long fluffy ink-black mane, gripping a wooden sword, furious scowl",x,x,x,x
+432,Sakuraden,Tenotora,standard,2 Rookie,Koitora,Brawl/Radiant,Level 42 with a Dread-type in the party,"small but proud tiger in a school uniform with a gold heart hairpin, wooden sword over its shoulder, blushing",x,x,x,x
+433,Sakuraden,Tenotora,standard,3 Veteran,Sotsutora,Brawl/Radiant,-,"proud tiger in a flowing cyan graduation sash, its wooden sword lacquered gold, long mane tied with the gold heart pin, fierce but smiling",x,x,x,x
+434,Sakuraden,Hagureko,standard,1 Seedling,Hagureko,Spirit,Level 24,"lonely orange-and-cream kitten with a pink-and-gold bead bracelet, sitting outside a ring of twelve tiny animal statues",x,x,x,x
+435,Sakuraden,Hagureko,standard,2 Rookie,Juunineko,Spirit/Brawl,Max Bond in Petalfall Village (the curse breaks),"lean martial-arts cat in a cyan gi with the bead bracelet, glaring, a rice ball in one paw",x,x,x,x
+436,Sakuraden,Hagureko,standard,3 Veteran,Tomoneko,Spirit/Radiant,-,"calm cat with warm glowing gold fur, the bead bracelet gone, hugging a rice ball with a pink plum on top",x,x,x,x
+437,Sakuraden,Tabijika,standard,1 Seedling,Tabijika,Mind,Level 20,"small silver fawn with long pointed ears, a cyan travel cloak and a gold-ringed staff, quietly yawning",x,x,x,x
+438,Sakuraden,Tabijika,standard,2 Rookie,Eienjika,Mind/Spirit,Level 34 after it has been in your party for 100 in-game days,"elegant silver deer mage in a long ink-black and gold coat, staff glowing, tiny pink flowers blooming at its hooves",x,x,x,x
+439,Sakuraden,Tabijika,standard,3 Veteran,Kiokujika,Mind/Spirit,Max Bond + Level 60,"silver deer sorceress with four small friendship charms hung from its antlers, a soft cyan spell drifting from its staff",x,x,x,x
+440,Sakuraden,Tabijika,standard,4 Elite,Sennenjika,Mind/Radiant,-,"ancient silver stag sorceress with four faded charms on its antlers, casting a sea of pink flowers from its staff",x,x,x,x
 441,Sakuraden,Hochoret,standard,1 Seedling,Hochoret,Blaze,Level 20,"small ferret in a cyan bandana and apron, flipping a frying pan with a sizzling omelet in it",,,,
 442,Sakuraden,Hochoret,standard,2 Rookie,Shefuret,Blaze/Ki,Win the cook-off at Ramen Daisuke's stall after Ramen Rush,"ferret chef in an ink-black chef coat with gold buttons, two knives flashing, presenting a steaming bowl with a bow",,,,
 443,Sakuraden,Hochoret,standard,3 Veteran,Gokuret,Blaze/Radiant,-,"master ferret chef lifting the lid off a glowing golden dish, a blast of pink delicious aura sending petals flying",,,,
