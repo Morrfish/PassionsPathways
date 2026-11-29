@@ -98,7 +98,7 @@ window.TB = window.TB || {};
         { x: 9, y: 1, use: async () => { const c = await TB.choose(["Read it", "Leave it"], "Grandpa's worn picture book. The one he read you last night."); if (c === 0) await STORY().openingBook(true); } },
         { x: 8, y: 1, use: async () => { await TB.say("An old photo above the shelf: two young Echoweavers by the Rift Gate. One has an owl chick on his shoulder."); await TB.say("On the back, in faded pencil: 'W. and E. Forever partners.'"); } },
       ],
-      npcs: [{ id: "grandpa", x: 6, y: 4, look: TB.LOOKS.grandpa, dir: "down", cond: () => !TB.flag("LAB_DONE") || TB.flag("PROLOGUE_DONE"), talk: () => STORY().grandpaTalk() }],
+      npcs: [{ id: "grandpa", x: 6, y: 4, look: TB.LOOKS.grandpa, dir: "down", cond: () => !TB.flag("LAB_INTRO") || TB.flag("PROLOGUE_DONE"), talk: () => STORY().grandpaTalk() }],
       onEnter: async () => { if (!TB.flag("PRO_M01_DONE")) await STORY().riseAndShine(); },
     };
   })();
@@ -121,7 +121,7 @@ window.TB = window.TB || {};
         { id: "sage_lab", x: 10, y: 8, look: TB.LOOKS.sage, dir: "up", cond: () => TB.flag("LAB_INTRO") && !TB.flag("LAB_DONE"), talk: async () => { await TB.say("SAGE", "Thousands of pages. Plot twist: I'm going to save more than you."); } },
         { id: "hoots", x: 12, y: 3, look: {}, dir: "down", drawFn: (px, py, t) => TB.drawCreature(TB.findSpecies("Hootlet"), "front", px + 2, py - 10 + Math.sin(t * 2) * 3, 60), talk: async () => { await TB.say("PROFESSOR HOOTS", "Hoo. Hoo-hoo. (He blinks at you very wisely.)"); } },
       ],
-      onEnter: async () => { if (TB.flag("RIVAL_1") && !TB.flag("LAB_INTRO")) await STORY().labIntro(); },
+      onEnter: async () => { if (TB.flag("PRO_M01_DONE") && !TB.flag("LAB_INTRO")) await STORY().labIntro(); },
     };
   })();
 
