@@ -24,7 +24,7 @@ window.TB = window.TB || {};
     Hollowmere: ["Fog rolls over pine trees, and something howls far away.", "Hollowmere! Bring a camera. And a sweater. Mostly a sweater."],
   };
 
-  function trainer(name, look, team, extra) { return Object.assign({ name, look, team }, extra || {}); }
+  function trainer(name, look, team, extra) { return Object.assign({ name: TB.fill(name), look, team }, extra || {}); }
 
   TB.STORY = {
     // ---------------- the opening picture book, read by Grandpa in PRO-M04 (owner 2026-11-29) ----------------

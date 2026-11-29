@@ -366,7 +366,7 @@ Grandpa Wren gives the starter. Professor Inkwell gives the Lorebook and teaches
 
 ### PRO-M01: "Rise and Shine"
 **Type:** Main
-**Where:** Rise & Shine Bakery   **Trigger:** new game, after the character creator   **Needs:** none
+**Where:** Rise & Shine Bakery   **Trigger:** new game, after the character creator and naming the rival (default Sage)   **Needs:** none
 **Reward:** Pageturner, 3 Honey Buns, 500 coins, Baker's Scarf
 
 *(Echoweaver Day! The bakery smells like cinnamon. Grandpa pulls a tray of swirls out of the oven.)*

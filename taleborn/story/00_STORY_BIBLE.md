@@ -26,6 +26,7 @@ This is the master reference for the whole story. Every script file in this fold
 - One text box holds about **2 lines (roughly 90 characters)**. Write short lines and split long speeches into several boxes.
 - Every character should sound like *someone*: give each a verbal habit (a catchphrase, a speech rhythm, a favorite word).
 - Use these placeholders: `{PLAYER}` (the player's name), `{STARTER}` (the player's starter Echo's nickname), `{RIVAL_STARTER}` (Sage's starter), `{LEAD}` (whatever Echo is first in the party).
+- The rival's name: write **Sage** (or **SAGE** as a speaker). The player names the rival right after the character creator (default Sage), and the game swaps every "Sage" for that name, including speaker tags, trainer names and the "Sage's House" sign.
 
 ### Each realm's voice
 | Realm | How people talk there |

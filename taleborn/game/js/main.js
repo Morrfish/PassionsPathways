@@ -67,6 +67,7 @@ window.TB = window.TB || {};
       TB.S.name = await TB.askName("What's your name, Echoweaver?", "Wren");
       TB.ensureStyle();
       await TB.characterCreator(TB.S.name);
+      TB.S.rivalName = (await TB.askName("And your best friend? They're your rival too.", "Sage")) || "Sage";
       TB.world.load("bakery", 8, 6, "up");
     }
   }

@@ -336,7 +336,7 @@ window.TB = window.TB || {};
         const fdir = b.dir || TB.S.dir;
         list.push({ y: fy - 1, draw: () => drawFollower(lead.species, fx - cx, fy - cy, fdir, this.moving ? this.step : 0) });
       }
-      list.push({ y: this.py, draw: () => TB.drawPerson(TB.playerLook(), this.px - cx, this.py - cy - 20, TB.S.dir, this.moving ? this.step : 0) });
+      list.push({ y: this.py, draw: () => TB.drawPlayer(TB.playerLook(), this.px - cx, this.py - cy - 20, TB.S.dir, this.moving ? this.step : 0) });
       list.sort((p, q) => p.y - q.y).forEach((s) => s.draw());
       if (m.overlay) m.overlay(cx, cy, this.time);
       ctx.restore();
@@ -415,9 +415,10 @@ window.TB = window.TB || {};
       ctx.fillStyle = "#f2c232"; ctx.beginPath(); ctx.arc(x + dx + T - 22, y + dy + 26, 4, 0, 7); ctx.fill();
     }
     if (b.label) {
-      ctx.font = "800 26px " + TB.FONT; const tw = ctx.measureText(b.label).width + 30;
+      const label = TB.fill(b.label);
+      ctx.font = "800 26px " + TB.FONT; const tw = ctx.measureText(label).width + 30;
       TB.rr(x + w / 2 - tw / 2, y + roofH - 4, tw, 40, 10, "#3a2a48");
-      TB.text(b.label, x + w / 2, y + roofH + 2, 26, "#fff", "center", 800);
+      TB.text(label, x + w / 2, y + roofH + 2, 26, "#fff", "center", 800);
     }
   }
 })(window.TB);

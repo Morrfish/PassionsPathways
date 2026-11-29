@@ -25,17 +25,17 @@ window.TB = window.TB || {};
   // fx: run (speed x), ink (catch zone x, optional realm), exp (x, optional type), shop (price x), luck (rare encounters)
   // look: how it changes the drawn player
   TB.GEAR = {
-    pf_cap: { name: "Echoweaver Cap", slot: "Head", desc: "Your first cap. It's seen a lot of maps already.", fx: {}, look: { hat: { type: "cap", color: "#c83a3a" } } },
-    pf_jacket: { name: "Echoweaver Jacket", slot: "Top", desc: "Lots of pockets for Ink bottles.", fx: {}, look: { top: { color: "#3c7ae0", trim: "#f2c232" } } },
-    baker_scarf: { name: "Baker's Scarf", slot: "Accessory", desc: "Grandpa's flour-dusted scarf. Healing items restore 10 more HP.", fx: { heal: 10 }, look: { acc: { type: "scarf", color: "#f0d8b0" } } },
-    rival_band: { name: "Rival's Headband", slot: "Head", desc: "Taro's spare headband. Ki-type Echoes earn 15% more EXP.", fx: { exp: 1.15, expType: "Ki" }, look: { hat: { type: "band", color: "#e03a4a" } } },
-    sakura_sandals: { name: "Sakura Sandals", slot: "Shoes", desc: "Light wooden sandals. You run 15% faster.", fx: { run: 1.15 }, look: { shoes: "#c8845a" }, price: 1200 },
-    blossom_scarf: { name: "Blossom Scarf", slot: "Accessory", desc: "Woven by Grandma Fumiko. Ink works 15% better in Sakuraden.", fx: { ink: 1.15, inkRealm: "Sakuraden" }, look: { acc: { type: "scarf", color: "#ff9ec0" } } },
-    petal_pin: { name: "Petal Hairpin", slot: "Head", desc: "Momo's lucky hairpin. Rare wild Echoes appear a little more often.", fx: { luck: 1.5 }, look: { hat: { type: "pin", color: "#ff9ec0" } } },
-    dojo_gi: { name: "Dojo Gi", slot: "Top", desc: "A real training gi from Sensei Hayate. All your Echoes earn 10% more EXP.", fx: { exp: 1.1 }, look: { top: { color: "#f4f0ea", trim: "#2a2a2a", belt: "#2a2a2a" } } },
-    ink_satchel: { name: "Ink Satchel", slot: "Back", desc: "A sturdy satchel. Ink works 5% better everywhere.", fx: { ink: 1.05 }, look: { back: { type: "pack", color: "#a87e50" } }, price: 1500 },
-    merchant_badge: { name: "Merchant's Badge", slot: "Accessory", desc: "Shopkeepers like you. Shop prices are 10% lower.", fx: { shop: 0.9 }, look: { acc: { type: "badge", color: "#ffd36a" } }, price: 2500 },
-    cargo_shorts: { name: "Explorer Shorts", slot: "Bottom", desc: "Comfy shorts. You run 5% faster.", fx: { run: 1.05 }, look: { bottom: "#b89a6a" }, price: 600 },
+    pf_cap: { art: "GEAR-PRO-01", name: "Echoweaver Cap", slot: "Head", desc: "Your first cap. It's seen a lot of maps already.", fx: {}, look: { hat: { type: "cap", color: "#c83a3a" } } },
+    pf_jacket: { art: "GEAR-PRO-02", name: "Echoweaver Jacket", slot: "Top", desc: "Lots of pockets for Ink bottles.", fx: {}, look: { top: { color: "#3c7ae0", trim: "#f2c232" } } },
+    baker_scarf: { art: "GEAR-PRO-03", name: "Baker's Scarf", slot: "Accessory", desc: "Grandpa's flour-dusted scarf. Healing items restore 10 more HP.", fx: { heal: 10 }, look: { acc: { type: "scarf", color: "#f0d8b0" } } },
+    rival_band: { art: "GEAR-SAK-01", name: "Rival's Headband", slot: "Head", desc: "Taro's spare headband. Ki-type Echoes earn 15% more EXP.", fx: { exp: 1.15, expType: "Ki" }, look: { hat: { type: "band", color: "#e03a4a" } } },
+    sakura_sandals: { art: "GEAR-SAK-02", name: "Sakura Sandals", slot: "Shoes", desc: "Light wooden sandals. You run 15% faster.", fx: { run: 1.15 }, look: { shoes: "#c8845a" }, price: 1200 },
+    blossom_scarf: { art: "GEAR-SAK-03", name: "Blossom Scarf", slot: "Accessory", desc: "Woven by Grandma Fumiko. Ink works 15% better in Sakuraden.", fx: { ink: 1.15, inkRealm: "Sakuraden" }, look: { acc: { type: "scarf", color: "#ff9ec0" } } },
+    petal_pin: { art: "GEAR-SAK-04", name: "Petal Hairpin", slot: "Head", desc: "Momo's lucky hairpin. Rare wild Echoes appear a little more often.", fx: { luck: 1.5 }, look: { hat: { type: "pin", color: "#ff9ec0" } } },
+    dojo_gi: { art: "GEAR-SAK-05", name: "Dojo Gi", slot: "Top", desc: "A real training gi from Sensei Hayate. All your Echoes earn 10% more EXP.", fx: { exp: 1.1 }, look: { top: { color: "#f4f0ea", trim: "#2a2a2a", belt: "#2a2a2a" } } },
+    ink_satchel: { art: "GEAR-PRO-04", name: "Ink Satchel", slot: "Back", desc: "A sturdy satchel. Ink works 5% better everywhere.", fx: { ink: 1.05 }, look: { back: { type: "pack", color: "#a87e50" } }, price: 1500 },
+    merchant_badge: { art: "GEAR-PRO-05", name: "Merchant's Badge", slot: "Accessory", desc: "Shopkeepers like you. Shop prices are 10% lower.", fx: { shop: 0.9 }, look: { acc: { type: "badge", color: "#ffd36a" } }, price: 2500 },
+    cargo_shorts: { art: "GEAR-PRO-06", name: "Explorer Shorts", slot: "Bottom", desc: "Comfy shorts. You run 5% faster.", fx: { run: 1.05 }, look: { bottom: "#b89a6a" }, price: 600 },
   };
   TB.SLOTS = ["Head", "Top", "Bottom", "Shoes", "Accessory", "Back"];
 
@@ -169,6 +169,90 @@ window.TB = window.TB || {};
     if (L.acc && L.acc.type === "scarf") { TB.rr(cx - s(16), hy + s(14), s(32), s(8), s(4), L.acc.color, OL, s(2)); }
   };
 
+  // ---------- layered player art (paper doll, owner 2026-11-29) ----------
+  // Grey layers in assets/player are tinted to the chosen colors. Walk sheet: 3x3 frames of 128x192
+  // (rows down/up/left, columns stand/stepL/stepR; right = mirrored left), feet at y=184. Pose: 512x768, feet at y=740.
+  const PLY = "../assets/player/PLY-";
+  const HAIR_ART = { short: "01", spiky: "02", long: "03", ponytail: "04", buns: "05", curly: "06", braids: "07", buzz: "08" };
+  const tintCache = {};
+  function tinted(url, color, mode, ref) {
+    const im = TB.img(url);
+    if (!im) return null;
+    if (!color) return im;
+    const key = url + "|" + color + "|" + (mode || "");
+    if (tintCache[key]) return tintCache[key];
+    const c = document.createElement("canvas"); c.width = im.naturalWidth; c.height = im.naturalHeight;
+    const g = c.getContext("2d"); g.drawImage(im, 0, 0);
+    try {
+      const d = g.getImageData(0, 0, c.width, c.height), a = d.data;
+      const cr = parseInt(color.slice(1, 3), 16), cg = parseInt(color.slice(3, 5), 16), cb = parseInt(color.slice(5, 7), 16);
+      for (let i = 0; i < a.length; i += 4) {
+        if (!a[i + 3]) continue;
+        const r = a[i], gg = a[i + 1], b = a[i + 2];
+        if (Math.max(r, gg, b) - Math.min(r, gg, b) > 40) continue; // already colored: keep
+        const l = (r + gg + b) / 3;
+        if (mode === "iris" && (l < 115 || l > 205)) continue; // eye whites, outline and brows stay
+        const f = l / ref;
+        if (f <= 1) { a[i] = cr * f; a[i + 1] = cg * f; a[i + 2] = cb * f; }
+        else { const h = Math.min(1, (f - 1) * 1.5); a[i] = cr + (255 - cr) * h; a[i + 1] = cg + (255 - cg) * h; a[i + 2] = cb + (255 - cb) * h; }
+      }
+      g.putImageData(d, 0, 0);
+    } catch (e) { /* tainted canvas (file://): untinted */ }
+    tintCache[key] = c;
+    return c;
+  }
+  // what to draw, bottom to top: [url, color, mode, ref]
+  function playerLayers(look, gear, sfx, facingUp) {
+    const G = (slot) => { const g = gear && TB.GEAR[gear[slot]]; return g && g.art ? PLY + g.art + sfx : null; };
+    const full = gear && TB.GEAR[gear.Top] && TB.GEAR[gear.Top].slot === "Full Outfit";
+    const out = [];
+    const back = G("Back");
+    if (back && !facingUp) out.push([back]);
+    out.push([PLY + "BODY-01" + sfx, look.skin, "", 205]);
+    out.push(G("Shoes") ? [G("Shoes")] : [PLY + "CLOTH-03" + sfx, look.shoes, "", 180]);
+    if (!full) out.push(G("Bottom") ? [G("Bottom")] : [PLY + "CLOTH-02" + sfx, look.pants, "", 175]);
+    out.push(G("Top") ? [G("Top")] : [PLY + "CLOTH-01" + sfx, look.shirt, "", 175]);
+    if (G("Accessory")) out.push([G("Accessory")]);
+    out.push([PLY + "EYES-01" + sfx, look.eyes, "iris", 150]);
+    out.push([PLY + "HAIR-" + (HAIR_ART[look.hairStyle] || "01") + sfx, look.hair, "", 175]);
+    if (G("Head")) out.push([G("Head")]);
+    if (back && facingUp) out.push([back]);
+    return out;
+  }
+  TB.playerArtReady = () => !!TB.img(PLY + "BODY-01-W.png");
+  TB.preload([PLY + "BODY-01-W.png", PLY + "BODY-01-W_pose.png"]);
+  // overworld: same anchor as drawPerson (feet at py + 60*scale, centered on px + 32*scale)
+  TB.drawPlayer = function (look, px, py, dir, step, scale, gear) {
+    scale = scale || 1;
+    if (!TB.playerArtReady()) return TB.drawPerson(look, px, py, dir, step, scale);
+    gear = gear || (TB.S && TB.S.gear);
+    const row = dir === "up" ? 1 : dir === "left" || dir === "right" ? 2 : 0;
+    const col = step ? (step < 0.5 ? 1 : 2) : 0;
+    const bw = look.body === "slim" ? 0.9 : look.body === "sturdy" ? 1.1 : 1;
+    const k = 0.5 * scale, cx = px + 32 * scale, base = py + 60 * scale;
+    ctx.fillStyle = "rgba(0,0,0,0.2)"; ctx.beginPath(); ctx.ellipse(cx, base + 2 * scale, 20 * scale * bw, 7 * scale, 0, 0, 7); ctx.fill();
+    ctx.save(); ctx.translate(cx, base); ctx.scale((dir === "right" ? -1 : 1) * k * bw, k);
+    for (const [url, color, mode, ref] of playerLayers(look, gear, "-W.png", dir === "up")) {
+      const im = tinted(url, color, mode, ref);
+      if (im) ctx.drawImage(im, col * 128, row * 192, 128, 192, -64, -184, 128, 192);
+    }
+    ctx.restore();
+  };
+  // big pose for menus: feet at (x, footY), h = drawn height of the 768px canvas
+  TB.drawPlayerPose = function (look, x, footY, h, gear) {
+    gear = gear || (TB.S && TB.S.gear);
+    const k = h / 768, bw = look.body === "slim" ? 0.9 : look.body === "sturdy" ? 1.1 : 1;
+    ctx.save(); ctx.translate(x, footY); ctx.scale(k * bw, k);
+    for (const [url, color, mode, ref] of playerLayers(look, gear, "-W_pose.png", false)) {
+      const im = tinted(url, color, mode, ref);
+      if (im) ctx.drawImage(im, -256, -740);
+    }
+    ctx.restore();
+  };
+  // load every layer up front so the first frames are not missing pieces
+  TB.preload([].concat(["BODY-01", "EYES-01", "CLOTH-01", "CLOTH-02", "CLOTH-03"], Object.values(HAIR_ART).map((n) => "HAIR-" + n),
+    Object.values(TB.GEAR).filter((g) => g.art).map((g) => g.art)).flatMap((n) => [PLY + n + "-W.png", PLY + n + "-W_pose.png"]));
+
   // ---------- character creator ----------
   TB.characterCreator = function (startName) {
     TB.ensureStyle();
@@ -192,7 +276,10 @@ window.TB = window.TB || {};
           TB.rr(120, 150, 640, 760, 40, "#fffaf2", "#3a2a48", 6);
           const dirs = ["down", "left", "up", "right"];
           const d = dirs[Math.floor(t / 1.6) % 4];
-          TB.drawPerson(look, 440 - 32 * 5, 420, d, 0, 5);
+          if (TB.playerArtReady()) {
+            TB.drawPlayerPose(look, 380, 800, 640);
+            TB.drawPlayer(look, 600, 640, d, (t * 1.2) % 1, 2.4);
+          } else TB.drawPerson(look, 440 - 32 * 5, 420, d, 0, 5);
           TB.text(startName ? startName : "", 440, 840, 44, "#3a2a48", "center", 800);
           // rows
           TB.hits = [];
