@@ -404,3 +404,10 @@ Planned effect kinds for later realms (written into each realm's story): field a
 - Items and gear: 99 Chapter Candy, any item, 99 of every item, every gear piece, +100,000 coins.
 - Echoes: add any of the 1,500+ Echoes at any level (pick realm, family, form), level up an Echo (+1, +5, +10, to 100), max the whole party to Lv 100, force an Ascension (including choosing a split or a multi-form path), heal, fill the Lorebook.
 - World and cheats: teleport to any map, no wild encounters, walk through walls, **automatic catch** (on by default: a "Catch!" button in every wild battle, and any Ink catches instantly with no Rune Ring, even full-health Echoes and Rival duels), Ink always works, one-hit wins.
+
+
+## Realm structure rules (owner, 2026-11-29)
+- Arriving through the Rift Gate puts the player OUTSIDE the realm's first town, on a route with tall grass, wild Echoes and Challenger Echoweaver trainers. The town is reached on foot.
+- Every town is busy: many buildings you can enter, lots of NPCs, many of them with Echoes to battle, plus errands and side quests.
+- Earning a Chapter Seal takes real work: several required tasks around town and the routes, more trainers, and a gauntlet of the Master's students before the Master, with tougher teams.
+- The player is an **Echoweaver** (this replaced "Pathfinder").
