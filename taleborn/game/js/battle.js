@@ -98,7 +98,6 @@ window.TB = window.TB || {};
           }
           if (B.menu) B.menu.draw();
           if (B.ring) B.ring.draw();
-          if (B.evo) B.evo.draw();
         },
         key(k) { if (B.menu) B.menu.key(k); else if (B.ring) B.ring.key(k); },
       };
@@ -318,29 +317,13 @@ window.TB = window.TB || {};
           const c = TB.CREATURES[m.species];
           if (c.evoLevel && m.level >= c.evoLevel && c.next && m.hp > 0) {
             const nc = TB.CREATURES[c.next];
-            await say("What? " + TB.monName(m) + " is Ascending!");
-            B.hideFoe = true; B.hideMe = true;
-            let t = 0; const oldSpecies = m.species;
-            B.evo = {
-              draw() {
-                t += 1 / 60;
-                ctx.fillStyle = "rgba(255,250,240,0.92)"; ctx.fillRect(0, 0, W, H);
-                const flick = Math.floor(t * (4 + t * 6)) % 2;
-                const sp = t > 3 ? c.next : (flick ? c.next : oldSpecies);
-                ctx.save(); if (t < 3) { ctx.globalCompositeOperation = "source-over"; }
-                TB.drawCreature(sp, "front", W / 2 - 230, 120, 460, false, t < 3 ? 0.85 : 1);
-                ctx.restore();
-                for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2 + t; TB.text("✦", W / 2 + Math.cos(a) * 340 - 14, 350 + Math.sin(a) * 260, 40, "#ffb3cf"); }
-              },
-            };
-            await TB.wait(3300);
+            // the Ascension animation (evolve.js); B stops it, and it will try again after the next win
+            if (!(await TB.ascendScene(m.species, c.next, TB.monName(m)))) continue;
             const wasNamed = m.nick === c.name;
             const ratio = m.hp / m.maxhp;
             m.species = c.next; if (wasNamed) m.nick = nc.name;
             TB.calcStats(m); m.hp = Math.max(1, Math.round(m.maxhp * ratio));
             S.caught[m.species] = true; S.seen[m.species] = true;
-            await say("Congratulations! It Ascended into " + nc.name + "!");
-            B.evo = null;
             await learnMoves(m);
           }
         }

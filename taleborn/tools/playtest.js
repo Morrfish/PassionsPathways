@@ -79,7 +79,7 @@ function serve() {
   const team = +arg("--team", "3");
   const run = await page.evaluate(async ([starter, team]) => {
     const log = [], battles = [];
-    TB.wait = () => Promise.resolve(); TB.fade = () => Promise.resolve();
+    TB.wait = () => Promise.resolve(); TB.fade = () => Promise.resolve(); TB.EVO_FAST = true;
     // dialogue bot: advance text, pick the first choice
     setInterval(() => { const t = TB.top(); if (t && t !== TB.world && t.key && t.modal) { if ("done" in t) t.done = true; t.key("ok"); } }, 1);
     // battle bot: always Fight, best damaging move, next healthy Echo
