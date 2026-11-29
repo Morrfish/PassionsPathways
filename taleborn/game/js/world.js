@@ -8,7 +8,7 @@ window.TB = window.TB || {};
   TB.MAPS = TB.MAPS || {};
 
   // tile legend: walkable or not, and how to draw it
-  const SOLID = new Set(["#", "s", "~", "f", "b", "T", "K", "G", "P", "O", "B", "x", "L", "q", "Y", "R", "n", "h", "W", "|"]);
+  const SOLID = new Set(["#", "s", "~", "f", "b", "T", "K", "G", "P", "O", "B", "x", "L", "q", "Y", "R", "n", "h", "W", "|", "r", "w", "j"]);
   TB.isSolidTile = (ch) => SOLID.has(ch);
 
   function hash(x, y) { return ((x * 73856093) ^ (y * 19349663)) >>> 0; }
@@ -98,7 +98,23 @@ window.TB = window.TB || {};
       case "h": grass(); // bamboo thicket (needs Cut)
         ctx.fillStyle = "#6fae3c"; for (let i = 0; i < 5; i++) ctx.fillRect(px + 4 + i * 12, py + 2, 7, T - 4);
         ctx.fillStyle = "#4f8a2a"; for (let i = 0; i < 5; i++) ctx.fillRect(px + 4 + i * 12, py + 20 + (i % 2) * 14, 7, 3); break;
+      case "Y": // under an object: the ground around it
+        if (m.indoor) drawTile(m.battleBg === "dojo" ? "m" : "F", px, py, tx, ty, m, time); else grass(); break;
       case "|": ctx.fillStyle = m.wall || "#f4e2c8"; ctx.fillRect(px, py, T, T); break;
+      case "r": { // rice paddy: shallow water with rows of green shoots
+        ctx.fillStyle = "#7cc0d8"; ctx.fillRect(px, py, T, T);
+        ctx.fillStyle = "rgba(255,255,255,0.25)"; ctx.fillRect(px + ((h >> 2) % 40) + 4, py + 6 + Math.sin(time + tx) * 2, 14, 3);
+        ctx.fillStyle = "#5aa848";
+        for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) { const sx = px + 10 + i * 20, sy = py + 12 + j * 20; ctx.fillRect(sx, sy - 6, 3, 10); ctx.fillRect(sx - 4, sy - 3, 3, 7); ctx.fillRect(sx + 4, sy - 3, 3, 7); }
+        break;
+      }
+      case "w": // raised wooden dojo platform / spectator bench
+        ctx.fillStyle = "#c8945a"; ctx.fillRect(px, py, T, T);
+        ctx.fillStyle = "#a87440"; ctx.fillRect(px, py + 20, T, 4); ctx.fillRect(px, py + 44, T, 4);
+        ctx.fillStyle = "rgba(0,0,0,0.12)"; ctx.fillRect(px, py + T - 6, T, 6); break;
+      case "j": // little stone statue (Twelve Stones), on grass or on a floor
+        if (m.indoor) floor(m.floor || "#d9a86a", m.floor2 || "#c08e52"); else grass(); ctx.fillStyle = "#a8a8b4"; TB.rr(px + 14, py + 14, 36, 42, 10, "#b8b8c4", "#3a2a48", 3);
+        ctx.fillStyle = "#8a8a98"; ctx.beginPath(); ctx.arc(px + 32, py + 22, 10, 0, 7); ctx.fill(); break;
       default: grass();
     }
   }
@@ -164,11 +180,14 @@ window.TB = window.TB || {};
       this.px = x * T; this.py = y * T; this.moving = null;
       this.trail = [{ x, y }];
       m.h = m.tiles.length; m.w = m.tiles[0].length;
+      for (const n of m.npcs || []) { delete n._pos; n.ox = n.oy = 0; n.alert = null; if (n.dir0 === undefined) n.dir0 = n.dir; else n.dir = n.dir0; }
+      // an old save may stand where a building now is: move to the map's safe spot
+      if (m.safe && this.blocked(x, y)) { TB.S.x = m.safe.x; TB.S.y = m.safe.y; this.px = m.safe.x * T; this.py = m.safe.y * T; this.trail = [{ x: m.safe.x, y: m.safe.y }]; }
       if (m.onEnter) this.run(() => m.onEnter());
     },
     tileAt(x, y) { const m = this.map; if (y < 0 || x < 0 || y >= m.h || x >= m.w) return m.outside || "x"; return m.tiles[y][x]; },
     npcs() { return (this.map.npcs || []).filter((n) => !n.cond || n.cond()); },
-    npcAt(x, y) { return this.npcs().find((n) => (typeof n.x === "function" ? n.x() : n.x) === x && (typeof n.y === "function" ? n.y() : n.y) === y); },
+    npcAt(x, y) { return this.npcs().find((n) => { const p = TB.npcPos(n); return p.x === x && p.y === y; }); },
     blocked(x, y) {
       if (TB.DBG && TB.DBG.walkThroughWalls && x >= 0 && y >= 0 && x < this.map.w && y < this.map.h) return false;
       if (TB.isSolidTile(this.tileAt(x, y))) {
@@ -181,6 +200,7 @@ window.TB = window.TB || {};
           return true;
         }
       }
+      if ((this.map.objects || []).some((o) => o.solid && o.x === x && o.y === y && (!o.cond || o.cond()))) return true;
       return !!this.npcAt(x, y);
     },
     async run(fn) {
@@ -258,9 +278,41 @@ window.TB = window.TB || {};
       for (const b of this.map.buildings || []) if (b.door && b.door.x === x && b.door.y === y && b.door.to) return this.doWarp(b.door);
       const trig = (this.map.triggers || []).find((t) => x >= t.x && x < t.x + (t.w || 1) && y >= t.y && y < t.y + (t.h || 1) && (!t.cond || t.cond()));
       if (trig) return this.run(() => trig.run());
+      const spotter = this.spotter();
+      if (spotter) return this.run(() => this.spotted(spotter));
       if (this.tileAt(x, y) === '"' && !(TB.DBG && TB.DBG.noEncounters) && this.map.encounters && TB.S.party.length && Math.random() < (this.map.encounters.rate || 0.1)) {
         return this.run(() => TB.wildBattle(this.map.encounters.table));
       }
+    },
+    // ---------- Challenger Echoweavers: a trainer facing you spots you within `sight` tiles ----------
+    spotter() {
+      if (!TB.S.party.length || (TB.DBG && TB.DBG.walkThroughWalls)) return null;
+      for (const n of this.npcs()) {
+        if (!n.sight || (n.beaten && n.beaten())) continue;
+        const p = TB.npcPos(n), v = DIRV[n.dir || "down"];
+        for (let k = 1; k <= n.sight; k++) {
+          const tx = p.x + v[0] * k, ty = p.y + v[1] * k;
+          if (tx === TB.S.x && ty === TB.S.y) return n;
+          if (TB.isSolidTile(this.tileAt(tx, ty)) || this.npcAt(tx, ty)) break;
+          if ((this.map.buildings || []).some((b) => tx >= b.x && tx < b.x + b.w && ty >= b.y && ty < b.y + b.h)) break;
+        }
+      }
+      return null;
+    },
+    async spotted(n) {
+      n.alert = this.time;
+      await TB.wait(700);
+      n.alert = null;
+      const v = DIRV[n.dir || "down"];
+      // walk until next to the player
+      while (true) {
+        const p = TB.npcPos(n);
+        if (Math.abs(p.x - TB.S.x) + Math.abs(p.y - TB.S.y) <= 1) break;
+        for (let i = 1; i <= 8; i++) { n.ox = v[0] * T * i / 8; n.oy = v[1] * T * i / 8; await TB.wait(22); }
+        n._pos = { x: p.x + v[0], y: p.y + v[1] }; n.ox = n.oy = 0;
+      }
+      TB.S.dir = { up: "down", down: "up", left: "right", right: "left" }[n.dir];
+      await n.talk(n);
     },
     draw() {
       const m = this.map; const Z = TB.ZOOM, W = TB.W / Z, H = TB.H / Z;
@@ -285,8 +337,16 @@ window.TB = window.TB || {};
       // sprites sorted by y
       const list = [];
       for (const n of this.npcs()) {
-        const nx = typeof n.x === "function" ? n.x() : n.x, ny = typeof n.y === "function" ? n.y() : n.y;
-        list.push({ y: ny * T, draw: () => n.drawFn ? n.drawFn(nx * T - cx, ny * T - cy, this.time) : TB.drawPerson(n.look, nx * T - cx, ny * T - cy - 20, n.dir || "down", 0) });
+        const p = TB.npcPos(n), nx = p.x * T + (n.ox || 0), ny = p.y * T + (n.oy || 0);
+        list.push({ y: ny, draw: () => {
+          if (n.drawFn) n.drawFn(nx - cx, ny - cy, this.time);
+          else TB.drawPerson(n.look, nx - cx, ny - cy - 20, n.dir || "down", (n.ox || n.oy) ? this.time * 4 : 0);
+          if (n.pet) TB.drawCreature(n._pet || (n._pet = TB.findSpecies(n.pet)), "front", nx - cx + 34, ny - cy - 6 + Math.sin(this.time * 3 + p.x) * 2, 72, n.dir === "left");
+          if (n.alert !== null && n.alert !== undefined) {
+            TB.rr(nx - cx + 16, ny - cy - 96, 32, 44, 10, "#fffaf2", "#3a2a48", 4);
+            TB.text("!", nx - cx + 32, ny - cy - 92, 36, "#e0303a", "center", 900);
+          }
+        } });
       }
       // follower: the lead Echo walks one tile behind
       const lead = TB.S.party[0];
@@ -312,6 +372,8 @@ window.TB = window.TB || {};
     },
   };
   TB.world = world;
+  const DIRV = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
+  TB.npcPos = (n) => n._pos || { x: typeof n.x === "function" ? n.x() : n.x, y: typeof n.y === "function" ? n.y() : n.y };
   TB.banner = (t) => { world.banner = { text: t, t: 0 }; };
 
   function drawFollower(species, x, y, dir, step) {

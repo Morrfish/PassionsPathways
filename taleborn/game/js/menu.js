@@ -119,6 +119,18 @@ window.TB = window.TB || {};
         if (m.level >= 100) { await TB.say(TB.monName(m) + " is already level 100!"); continue; }
         S.bag[id]--;
         await TB.levelUp(m, it.candy);
+      } else if (it.card) {
+        const ok = S.party.filter((m) => m.species === it.card.from);
+        if (!ok.length) { await TB.say(it.desc); continue; }
+        const rows2 = ok.map((m) => ({ icon: m.species, label: TB.monName(m) + "  Lv" + m.level, sub: TB.CREATURES[m.species].name }));
+        const j = await listScene("Use the " + it.name + " on...", rows2);
+        if (j < 0) continue;
+        const m = ok[j], c = TB.CREATURES[m.species], nc = TB.CREATURES[it.card.to], wasNamed = m.nick === c.name;
+        S.bag[id]--;
+        await TB.say("The " + it.name + " glows and wraps itself around " + TB.monName(m) + "...");
+        m.species = it.card.to; if (wasNamed) m.nick = nc.name;
+        TB.calcStats(m); m.hp = m.maxhp; S.seen[m.species] = true; S.caught[m.species] = true;
+        await TB.say("It Ascended into " + nc.name + "!");
       } else await TB.say(it.ink ? "Use Ink in battle, after tiring out a wild Echo." : it.desc);
     }
   }
