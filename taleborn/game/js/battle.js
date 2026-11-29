@@ -372,7 +372,7 @@ window.TB = window.TB || {};
               { label: "Echoes", sub: opts.respect ? "No switching!" : "Switch partner", disabled: !!opts.respect, color: "#dff2ff" },
               { label: "Run", sub: canRun ? "Get away" : "Can't run!", disabled: !canRun, color: "#e2f6dc" },
             ];
-            if (TB.debugOn && TB.debugOn() && TB.DBG.autoCatch && opts.wild) items.push({ label: "Catch!", sub: "Debug: instant catch", color: "#e8dcff" });
+            if (TB.debugOn && TB.debugOn() && TB.DBG.autoCatch && (opts.wild || opts.trainer)) items.push({ label: "Catch!", sub: opts.trainer ? "Debug: copy their Echo" : "Debug: instant catch", color: "#e8dcff" });
             const pick = await grid(items, null, false, { prompt: "What will " + TB.monName(B.me) + " do?" });
             if (pick === 0) { const mv = await chooseMove(); if (mv) action = { type: "move", mv }; }
             if (pick === 1) action = await bagMenu();
@@ -390,6 +390,14 @@ window.TB = window.TB || {};
             await say("Go, " + TB.monName(B.me) + "!");
           } else if (action.type === "item") {
             // already applied inside bagMenu
+          } else if (action.type === "debugcatch" && opts.trainer) {
+            // debug: a trainer keeps their Echo, you get your own copy of it and the battle goes on
+            const foe = B.foe(), copy = JSON.parse(JSON.stringify(foe));
+            copy.uid = Math.random().toString(36).slice(2); copy.nick = TB.CREATURES[foe.species].name;
+            delete copy.status; TB.calcStats(copy); copy.hp = copy.maxhp; copy.moves.forEach((m) => { m.pp = TB.MOVES[m.id].pp; });
+            await say("Debug catch! The Ink copies " + opts.trainer.name + "'s " + TB.monName(foe) + " into your Lorebook...");
+            await addToTeam(copy);
+            continue battleLoop;
           } else if (action.type === "ink" || action.type === "debugcatch") {
             const auto = action.type === "debugcatch" || (TB.DBG && TB.DBG.autoCatch);
             if (!auto) await say("You opened the " + TB.ITEMS[action.ink].name + "... The Rune Ring appears!");

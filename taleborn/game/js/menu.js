@@ -140,15 +140,16 @@ window.TB = window.TB || {};
 
   TB.openMenu = async function () {
     if (!TB.S.party.length) {
-      const items = TB.debugOn() ? ["Wardrobe", "Save", "Debug", "Close"] : ["Wardrobe", "Save", "Close"];
+      const items = TB.debugOn() ? ["Wardrobe", "Save", "Debug", "Title Screen", "Close"] : ["Wardrobe", "Save", "Title Screen", "Close"];
       const p = await TB.choose(items, "Menu");
       if (p === 0) await TB.wardrobe();
       if (p === 1) await TB.say(TB.save() ? "Game saved!" : "Saving isn't available in this browser.");
       if (items[p] === "Debug") await TB.debugMenu();
+      if (items[p] === "Title Screen") await returnToTitle();
       return;
     }
     while (true) {
-      const items = ["Echoes", "Bag", "Journal", "Wardrobe", "Lorebook", "Save", "Close"];
+      const items = ["Echoes", "Bag", "Journal", "Wardrobe", "Lorebook", "Save", "Title Screen", "Close"];
       if (!TB.SAK || !TB.flag("SAK_ARRIVED")) items.splice(2, 1);
       if (TB.debugOn()) items.splice(items.length - 1, 0, "Debug");
       const p0 = await TB.choose(items, null, { cancel: items.length - 1 });
@@ -160,9 +161,21 @@ window.TB = window.TB || {};
       if (pick === "Wardrobe") await TB.wardrobe();
       if (pick === "Lorebook") await lorebook();
       if (pick === "Save") { await TB.say(TB.save() ? "Game saved! Your story is safe." : "Saving isn't available in this browser."); }
+      if (pick === "Title Screen") await returnToTitle();
       if (pick === "Close") return;
     }
   };
+
+  // back to the title screen: offer to save, then restart the game page fresh
+  async function returnToTitle() {
+    const p = await TB.choose(["Save and go to title", "Go without saving", "Cancel"], "Return to the title screen?", { cancel: 2 });
+    if (p === 2 || p < 0) return;
+    if (p === 0 && !TB.save()) { await TB.say("Saving isn't available in this browser."); return; }
+    await TB.fade(400, true);
+    location.reload();
+    await new Promise(() => {});
+  }
+  TB.returnToTitle = returnToTitle;
 
   // shop
   TB.shop = async function (stock) {
