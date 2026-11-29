@@ -513,42 +513,42 @@ dex,region,line,kind,stage,name,types,evolves_next,look,front_sprite,back_sprite
 497,Capeworth,Finling,standard,2 Rookie,Tridentide,Tide/Cape,Level up at Halftone Harbor,"seahorse in coral scale armor holding a little three-pronged spear, schools of fish following it",x,x,x,x
 498,Capeworth,Finling,standard,3 Veteran,Reefmonarch,Tide/Cape,Use a Trident Shard,"regal coral-and-navy seahorse in scale armor with a flowing kelp cape, raising a golden three-pronged spear",x,x,x,x
 499,Capeworth,Finling,standard,4 Elite,Abyssovereign,Tide/Divine,-,"colossal seahorse emperor on a throne of coral, golden trident raised, whales and krakens bowing in the deep",x,x,x,x
-500,Capeworth,Shellsoldier,standard,1 Seedling,Shellsoldier,Brawl,Use a Vigor Serum,"skinny little tortoise in an oversized army helmet, shell painted navy with a silver compass-rose emblem",,,,
-501,Capeworth,Shellsoldier,standard,2 Rookie,Serumshell,Brawl/Cape,Level 30,"suddenly muscular tortoise in a navy and silver uniform, holding its round shell-plate shield up, compass-rose emblem",,,,
-502,Capeworth,Shellsoldier,standard,3 Veteran,Bulwarkle,Brawl/Cape,Win 13 battles in a row,"heroic tortoise throwing a round silver shell-shield that ricochets off walls, navy uniform with a compass-rose chest emblem",,,,
-503,Capeworth,Shellsoldier,standard,4 Elite,Vanguardon,Brawl/Metal,Level 55 with Hero alignment,"veteran tortoise commander in battered navy armor, a dented silver shell-shield on its arm, leading a charge",,,,
-504,Capeworth,Shellsoldier,standard,5 Ascended,Paragonshell,Cape/Metal,-,"legendary giant tortoise with a gleaming silver shell-shield, compass-rose emblem blazing, a city skyline and flags behind it",,,,
-505,Capeworth,Grumpod,standard,1 Seedling,Grumpod,Brawl,Win a battle while under 10% HP,"small mild-mannered magenta toad in round glasses and a lab coat, a nervous frown, fists clenched",,,,
-506,Capeworth,Grumpod,standard,2 Rookie,Ragetoad,Brawl,Level 45,"huge bulging purple-magenta toad bursting out of a torn lab coat, ragged teal shorts, stomping a crater",,,,
-507,Capeworth,Grumpod,standard,3 Veteran,Smashquake,Brawl/Stone,-,"towering purple-magenta toad behemoth clapping its hands into a shockwave, ragged teal shorts, rubble flying",,,,
-508,Capeworth,Clawgrit,standard,1 Seedling,Clawgrit,Brawl,Level 16,"scrappy honey badger cub with amber and charcoal fur, tiny stubby claws, a stubborn scowl",,,,
-509,Capeworth,Clawgrit,standard,2 Rookie,Ferrobadger,Brawl/Metal,Level 30,"honey badger with amber-charcoal fur and twin steel claws popping from each paw, leather jacket",,,,
-510,Capeworth,Clawgrit,standard,3 Veteran,Ragebadger,Brawl/Metal,Use an Unbreakable Alloy at Volta Labs,"snarling honey badger in an amber and charcoal suit with spiked fur, three gleaming steel claws on each paw",,,,
-511,Capeworth,Clawgrit,standard,4 Elite,Adamaul,Metal/Brawl,Level 55 with max Bond,"battle-scarred honey badger warrior healing mid-fight, unbreakable steel claws crossed in an X, smoke around it",,,,
-512,Capeworth,Clawgrit,standard,5 Ascended,Healfang,Metal/Ki,-,"legendary ageless honey badger samurai in amber armor with a steel skeleton glowing through, claws like six katanas",,,,
-513,Capeworth,Squallet,standard,1 Seedling,Squallet,Gale,Level 22 during rain,"small crowned crane chick with a white crest plume and glowing white eyes, a tiny raincloud above its head",,,,
-514,Capeworth,Squallet,standard,2 Rookie,Tempestra,Gale/Volt,Level 40 during a thunderstorm,"elegant crowned crane with a long white crest and a black flowing cape, lightning arcing between its wings",,,,
-515,Capeworth,Squallet,standard,3 Veteran,Monsoonne,Gale/Volt,-,"majestic crowned crane goddess floating inside a hurricane eye, white crest blazing, wings summoning lightning",,,,
-516,Capeworth,Pangolord,standard,1 Seedling,Pangolord,Metal,Level 18,"small pangolin prince curled in violet-shimmering metal scales, a tiny gold beaded collar",,,,
-517,Capeworth,Pangolord,standard,2 Rookie,Vibrascale,Metal/Brawl,Level 32,"pangolin with scales that glow violet when struck, gold beaded collar and a royal sash, crouched to pounce",,,,
-518,Capeworth,Pangolord,standard,3 Veteran,Kinglet,Metal/Cape,Use a Royal Herb at the Glint Museum,"pangolin warrior king with violet-glowing metal scales, a gold beaded necklace and a draped royal cape",,,,
-519,Capeworth,Pangolord,standard,4 Elite,Herbking,Metal/Cape,Max Bond,"pangolin king after a sacred herb ritual, violet energy pulsing across its plated scales, glowing spirit eyes",,,,
-520,Capeworth,Pangolord,standard,5 Ascended,Throneclad,Metal/Divine,-,"majestic giant pangolin monarch on a futuristic throne, scales of living violet metal, ancestor spirits behind it",,,,
-521,Capeworth,Gabblotl,standard,1 Seedling,Gabblotl,Toon,Lose 10 battles,"giggling magenta axolotl in a grey hooded ninja mask with goofy eyes, two toy swords, speech bubbles",,,,
-522,Capeworth,Gabblotl,standard,2 Rookie,Mercalotl,Toon/Brawl,Level 40 knowing the move Fourth Wall,"magenta and grey axolotl mercenary crossing two katanas, regrowing a leg, winking at the viewer",,,,
-523,Capeworth,Gabblotl,standard,3 Veteran,Quipster,Toon/Brawl,-,"chaotic magenta axolotl antihero in grey tactical gear, katanas and taco in hand, breaking out of the comic panel",,,,
-524,Capeworth,Kidbolt,standard,1 Seedling,Kidbolt,Cape,Use a Thunder Word,"small goat kid in a hoodie and sneakers looking up at a stormy sky, a tiny cloud-shaped badge",,,,
-525,Capeworth,Kidbolt,standard,2 Rookie,Wordgoat,Volt/Cape,Level 46 during a thunderstorm,"huge grown-up goat hero in a sky-blue and silver suit with a long scarf, cloud-shaped emblem, struck by lightning",,,,
-526,Capeworth,Kidbolt,standard,3 Veteran,Stormgallant,Volt/Cape,-,"towering goat champion in a sky-blue and silver suit with a storm-grey cape, curled horns crackling, riding a thundercloud over the skyline",,,,
-527,Capeworth,Minkspy,standard,1 Seedling,Minkspy,Shadow,Level 20,"sleek little mink with a red fur crest and a black jumpsuit, a red diamond belt buckle, peeking from a vent",,,,
-528,Capeworth,Minkspy,standard,2 Rookie,Stingmink,Shadow/Brawl,Level 36 with Hero alignment (or Level 36 with Villain alignment -> Ledgermink),"agile mink with a red fur crest in a black catsuit, glowing wrist stingers and a red diamond buckle, mid-flip",,,,
-529,Capeworth,Minkspy,standard,3 Veteran,Defectra,Shadow/Cape,Max Bond,"HERO PATH: confident mink agent in black tactical gear with a teal team patch, wrist stingers sparking, red diamond buckle",,,,
-530,Capeworth,Minkspy,standard,4 Elite,Valormink,Brawl/Cape,-,"HERO PATH: veteran mink hero in black and teal armor leaping in front of her team, red crest flying, stingers blazing",,,,
-531,Capeworth,Minkspy,standard,3 Veteran (branch),Ledgermink,Shadow/Venom,Max Bond,"SPLIT PATH: VILLAIN PATH: cold mink assassin in black with a red diamond mask visor, poisoned wrist stingers, ballet-pose silhouette",,,,
-532,Capeworth,Minkspy,standard,4 Elite (branch),Shroudmink,Shadow/Venom,-,"SPLIT PATH: VILLAIN PATH: deadly shadow mink in a long black coat with red diamond emblems, a dossier of ledgers swirling around her",,,,
-533,Capeworth,Quiverling,standard,1 Seedling,Quiverling,Gale,Level 20,"tiny teal-and-orange kingfisher with a toy bow and a quiver of suction-cup arrows, squinting to aim",,,,
-534,Capeworth,Quiverling,standard,2 Rookie,Trickfisher,Gale/Cape,Land 30 critical hits,"kingfisher archer in a teal hooded vest drawing a bow, a quiver of gadget arrows: boxing glove, net, gum",,,,
-535,Capeworth,Quiverling,standard,3 Veteran,Bullseyer,Gale/Cape,-,"veteran kingfisher archer with a hearing aid and teal sunglasses, firing three trick arrows at once from a rooftop",,,,
+500,Capeworth,Shellsoldier,standard,1 Seedling,Shellsoldier,Brawl,Use a Vigor Serum,"skinny little tortoise in an oversized army helmet, shell painted navy with a silver compass-rose emblem",x,x,x,x
+501,Capeworth,Shellsoldier,standard,2 Rookie,Serumshell,Brawl/Cape,Level 30,"suddenly muscular tortoise in a navy and silver uniform, holding its round shell-plate shield up, compass-rose emblem",x,x,x,x
+502,Capeworth,Shellsoldier,standard,3 Veteran,Bulwarkle,Brawl/Cape,Win 13 battles in a row,"heroic tortoise throwing a round silver shell-shield that ricochets off walls, navy uniform with a compass-rose chest emblem",x,x,x,x
+503,Capeworth,Shellsoldier,standard,4 Elite,Vanguardon,Brawl/Metal,Level 55 with Hero alignment,"veteran tortoise commander in battered navy armor, a dented silver shell-shield on its arm, leading a charge",x,x,x,x
+504,Capeworth,Shellsoldier,standard,5 Ascended,Paragonshell,Cape/Metal,-,"legendary giant tortoise with a gleaming silver shell-shield, compass-rose emblem blazing, a city skyline and flags behind it",x,x,x,x
+505,Capeworth,Grumpod,standard,1 Seedling,Grumpod,Brawl,Win a battle while under 10% HP,"small mild-mannered magenta toad in round glasses and a lab coat, a nervous frown, fists clenched",x,x,x,x
+506,Capeworth,Grumpod,standard,2 Rookie,Ragetoad,Brawl,Level 45,"huge bulging purple-magenta toad bursting out of a torn lab coat, ragged teal shorts, stomping a crater",x,x,x,x
+507,Capeworth,Grumpod,standard,3 Veteran,Smashquake,Brawl/Stone,-,"towering purple-magenta toad behemoth clapping its hands into a shockwave, ragged teal shorts, rubble flying",x,x,x,x
+508,Capeworth,Clawgrit,standard,1 Seedling,Clawgrit,Brawl,Level 16,"scrappy honey badger cub with amber and charcoal fur, tiny stubby claws, a stubborn scowl",x,x,x,x
+509,Capeworth,Clawgrit,standard,2 Rookie,Ferrobadger,Brawl/Metal,Level 30,"honey badger with amber-charcoal fur and twin steel claws popping from each paw, leather jacket",x,x,x,x
+510,Capeworth,Clawgrit,standard,3 Veteran,Ragebadger,Brawl/Metal,Use an Unbreakable Alloy at Volta Labs,"snarling honey badger in an amber and charcoal suit with spiked fur, three gleaming steel claws on each paw",x,x,x,x
+511,Capeworth,Clawgrit,standard,4 Elite,Adamaul,Metal/Brawl,Level 55 with max Bond,"battle-scarred honey badger warrior healing mid-fight, unbreakable steel claws crossed in an X, smoke around it",x,x,x,x
+512,Capeworth,Clawgrit,standard,5 Ascended,Healfang,Metal/Ki,-,"legendary ageless honey badger samurai in amber armor with a steel skeleton glowing through, claws like six katanas",x,x,x,x
+513,Capeworth,Squallet,standard,1 Seedling,Squallet,Gale,Level 22 during rain,"small crowned crane chick with a white crest plume and glowing white eyes, a tiny raincloud above its head",x,x,x,x
+514,Capeworth,Squallet,standard,2 Rookie,Tempestra,Gale/Volt,Level 40 during a thunderstorm,"elegant crowned crane with a long white crest and a black flowing cape, lightning arcing between its wings",x,x,x,x
+515,Capeworth,Squallet,standard,3 Veteran,Monsoonne,Gale/Volt,-,"majestic crowned crane goddess floating inside a hurricane eye, white crest blazing, wings summoning lightning",x,x,x,x
+516,Capeworth,Pangolord,standard,1 Seedling,Pangolord,Metal,Level 18,"small pangolin prince curled in violet-shimmering metal scales, a tiny gold beaded collar",x,x,x,x
+517,Capeworth,Pangolord,standard,2 Rookie,Vibrascale,Metal/Brawl,Level 32,"pangolin with scales that glow violet when struck, gold beaded collar and a royal sash, crouched to pounce",x,x,x,x
+518,Capeworth,Pangolord,standard,3 Veteran,Kinglet,Metal/Cape,Use a Royal Herb at the Glint Museum,"pangolin warrior king with violet-glowing metal scales, a gold beaded necklace and a draped royal cape",x,x,x,x
+519,Capeworth,Pangolord,standard,4 Elite,Herbking,Metal/Cape,Max Bond,"pangolin king after a sacred herb ritual, violet energy pulsing across its plated scales, glowing spirit eyes",x,x,x,x
+520,Capeworth,Pangolord,standard,5 Ascended,Throneclad,Metal/Divine,-,"majestic giant pangolin monarch on a futuristic throne, scales of living violet metal, ancestor spirits behind it",x,x,x,x
+521,Capeworth,Gabblotl,standard,1 Seedling,Gabblotl,Toon,Lose 10 battles,"giggling magenta axolotl in a grey hooded ninja mask with goofy eyes, two toy swords, speech bubbles",x,x,x,x
+522,Capeworth,Gabblotl,standard,2 Rookie,Mercalotl,Toon/Brawl,Level 40 knowing the move Fourth Wall,"magenta and grey axolotl mercenary crossing two katanas, regrowing a leg, winking at the viewer",x,x,x,x
+523,Capeworth,Gabblotl,standard,3 Veteran,Quipster,Toon/Brawl,-,"chaotic magenta axolotl antihero in grey tactical gear, katanas and taco in hand, breaking out of the comic panel",x,x,x,x
+524,Capeworth,Kidbolt,standard,1 Seedling,Kidbolt,Cape,Use a Thunder Word,"small goat kid in a hoodie and sneakers looking up at a stormy sky, a tiny cloud-shaped badge",x,x,x,x
+525,Capeworth,Kidbolt,standard,2 Rookie,Wordgoat,Volt/Cape,Level 46 during a thunderstorm,"huge grown-up goat hero in a sky-blue and silver suit with a long scarf, cloud-shaped emblem, struck by lightning",x,x,x,x
+526,Capeworth,Kidbolt,standard,3 Veteran,Stormgallant,Volt/Cape,-,"towering goat champion in a sky-blue and silver suit with a storm-grey cape, curled horns crackling, riding a thundercloud over the skyline",x,x,x,x
+527,Capeworth,Minkspy,standard,1 Seedling,Minkspy,Shadow,Level 20,"sleek little mink with a red fur crest and a black jumpsuit, a red diamond belt buckle, peeking from a vent",x,x,x,x
+528,Capeworth,Minkspy,standard,2 Rookie,Stingmink,Shadow/Brawl,Level 36 with Hero alignment (or Level 36 with Villain alignment -> Ledgermink),"agile mink with a red fur crest in a black catsuit, glowing wrist stingers and a red diamond buckle, mid-flip",x,x,x,x
+529,Capeworth,Minkspy,standard,3 Veteran,Defectra,Shadow/Cape,Max Bond,"HERO PATH: confident mink agent in black tactical gear with a teal team patch, wrist stingers sparking, red diamond buckle",x,x,x,x
+530,Capeworth,Minkspy,standard,4 Elite,Valormink,Brawl/Cape,-,"HERO PATH: veteran mink hero in black and teal armor leaping in front of her team, red crest flying, stingers blazing",x,x,x,x
+531,Capeworth,Minkspy,standard,3 Veteran (branch),Ledgermink,Shadow/Venom,Max Bond,"SPLIT PATH: VILLAIN PATH: cold mink assassin in black with a red diamond mask visor, poisoned wrist stingers, ballet-pose silhouette",x,x,x,x
+532,Capeworth,Minkspy,standard,4 Elite (branch),Shroudmink,Shadow/Venom,-,"SPLIT PATH: VILLAIN PATH: deadly shadow mink in a long black coat with red diamond emblems, a dossier of ledgers swirling around her",x,x,x,x
+533,Capeworth,Quiverling,standard,1 Seedling,Quiverling,Gale,Level 20,"tiny teal-and-orange kingfisher with a toy bow and a quiver of suction-cup arrows, squinting to aim",x,x,x,x
+534,Capeworth,Quiverling,standard,2 Rookie,Trickfisher,Gale/Cape,Land 30 critical hits,"kingfisher archer in a teal hooded vest drawing a bow, a quiver of gadget arrows: boxing glove, net, gum",x,x,x,x
+535,Capeworth,Quiverling,standard,3 Veteran,Bullseyer,Gale/Cape,-,"veteran kingfisher archer with a hearing aid and teal sunglasses, firing three trick arrows at once from a rooftop",x,x,x,x
 536,Capeworth,Pipshrew,standard,1 Seedling,Pipshrew,Metal,Knows the move Shrink Down,"tiny shrew in an orange and graphite helmet with antennae, riding on the back of a beetle",,,,
 537,Capeworth,Pipshrew,standard,2 Rookie,Shrinkshrew,Metal/Cape,Level 40 holding a Size Dial,"shrew in an orange and graphite suit shrinking to the size of a crumb, a size-dial belt glowing",,,,
 538,Capeworth,Pipshrew,standard,3 Veteran,Gigashrew,Metal/Brawl,-,"skyscraper-sized shrew hero in an orange and graphite suit, size-dial belt maxed, stepping over a bridge",,,,
