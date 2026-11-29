@@ -908,7 +908,7 @@ Seals are earned in order: Valor, Roost, Spark, Mayhem.
 ### CAP-P: "Rise from the Ashes"
 **Type:** Paragon
 **Where:** Phoenix Point lighthouse, Mayhem Isle, then all five districts   **Trigger:** Talk to Ember Okafor at Phoenix Point   **Needs:** `CAP_SEAL_2` (the Mayhem Isle ferry also runs to Phoenix Point after the Roost Seal)
-**Reward:** **Paragon Egg (Cindrel)**, flag `CAP_EGG`. (One Paragon Egg per save file. If the player already has a Paragon from another Realm, Ember gives Gilded Ink x5 and a Cinder Feather keepsake instead.)
+**Reward:** **Paragon Egg (Cindrel)**, flag `CAP_EGG`. (One Paragon Egg per save file. If the player already has a Paragon from another Realm, Ember gives Gilded Ink x5 and a Cinder Feather keepsake instead. Calmlet from CAP-P2 never counts here: players can get both Capeworth Paragons.)
 
 **Story:** Ember Okafor is a retired heroine who once had a firebird partner. The firebird got so strong it frightened everyone, even Ember. It flew into the sun to keep everyone safe and left behind one ember. Ember has kept it warm in the lighthouse lamp for twenty years, but it won't hatch. "A firebird hatches when it feels the city is safe to love it again."
 
@@ -964,7 +964,7 @@ Seals are earned in order: Valor, Roost, Spark, Mayhem.
 ### CAP-P2: "Keep Calm" (second Capeworth Paragon: the Calmlet line)
 **Type:** Paragon
 **Where:** Sparkton, the sealed Isolation Lab under Volta Labs, then Gutter Alley, Halftone Harbor and Rooftop Run   **Trigger:** Talk to Dr. Mira Serene at the Isolation Lab door after CAP-M03   **Needs:** `CAP_SEAL_2`, `CAP_M03_DONE`
-**Reward:** **Paragon Egg (Calmlet)**, flag `CAP_EGG2`. Same rule as every Paragon Egg: **one Paragon per save file.** If the player already holds a Paragon Egg or Paragon (Cindrel included), Dr. Serene gives Gilded Ink x5 and a Cracked Lab Glasses keepsake instead. So in Capeworth the player picks a side: the firebird (CAP-P) or the rage giant (CAP-P2).
+**Reward:** **Paragon Egg (Calmlet)**, flag `CAP_EGG2`. One Calmlet Egg per save file. It does **not** count against any other Paragon Egg, so a player can raise both Capeworth Paragons, Cindrel and Calmlet, in the same save.
 
 **Nod:** the gentle scientist whose anger turns him into an unstoppable giant, and every rage-born version that giant becomes. Original design: a gorilla scientist, no borrowed names, colors or costume.
 
