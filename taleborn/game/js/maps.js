@@ -152,7 +152,7 @@ window.TB = window.TB || {};
   innMap("pv_inn", "Healing Inn", TB.LOOKS.nurse, "NURSE COMFORT", ["Rough day? There, there. The chapter's not over."], { map: "village", x: 25, y: 17 }, "inn");
   innMap("pv_shop", "Ink Shop", TB.LOOKS.shop, "DOT", ["Welcome to the Ink Shop. Plain Ink, best price in town. Full stop."], { map: "village", x: 6, y: 17 }, "shop", ["plainink", "honeybun", "tonic", "cargo_shorts"]);
   innMap("sak_inn", "Petalfall Healing Inn", TB.LOOKS.nurse, "INNKEEPER HANA", ["Welcome, traveler! A warm futon and a cup of tea fix everything."], { map: "petalfall", x: 27, y: 7 }, "inn");
-  innMap("sak_shop", "Petalfall Ink Shop", TB.LOOKS.shop, "CLERK KENJI", ["Irasshai! Sakura Ink is stronger here in Sakuraden. Very good value!"], { map: "petalfall", x: 35, y: 7 }, "shop", ["plainink", "sakuraink", "riceball", "tonic", "sakura_sandals", "ink_satchel", "merchant_badge"]);
+  innMap("sak_shop", "Petalfall Ink Shop", TB.LOOKS.shop, "CLERK KENJI", ["Irasshai! Sakura Ink is stronger here in Sakuraden. Very good value!"], { map: "petalfall", x: 35, y: 7 }, "shop", ["plainink", "sakuraink", "riceball", "tonic", "growshroom", "sakura_sandals", "ink_satchel", "merchant_badge"]);
 
   // Petalfall Village, the Ippo Dojo, the Torii Path and the Rice Paddies live in sakuraden.js.
 

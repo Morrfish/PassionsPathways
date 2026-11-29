@@ -303,6 +303,11 @@ window.TB = window.TB || {};
         S().party.push(mon); S().starterUid = mon.uid; S().starter = mon.species;
         S().seen[mon.species] = true; S().caught[mon.species] = true;
         S().flags.FIRST_REALM = c.region; S().rivalStarter = sp(st.sage);
+        if (TB.evoItemNeed(c, "Grow Shroom")) {
+          await say("GRANDPA", "Oh! Shroomies don't grow by training alone. They need one of these. A Grow Shroom.");
+          await say("GRANDPA", "Give it one once it reaches level " + TB.evoItemNeed(c, "Grow Shroom") + ". Not before. It'll just bounce off.");
+          TB.give("growshroom", 1); await notice("Got a Grow Shroom! (Use it from Menu > Bag)");
+        }
         TB.setFlag("STARTER_CHOSEN");
         await notice("Got " + TB.monName(mon) + "!");
         // the Professor's pick rode home in your bag (owner 2026-11-29: fake-outs usable from the start)
@@ -412,7 +417,7 @@ window.TB = window.TB || {};
       await say("TARO", "I can SEE you. You're wearing grey hoodies in a pink forest.");
       await say("GRUNT B", "...Rude.");
       await say("TARO", "I'll take the one on the right! You take the left!");
-      const r = await TB.battle({ bg: "sakura", trainer: trainer("GRUNT A", TB.LOOKS.grunt, [TB.makeMon(sp("Tinkerbeetle"), 6)], { winLines: ["We got... erased. Metaphorically."], prize: 180 }) });
+      const r = await TB.battle({ bg: "sakura", trainer: trainer("GRUNT A", TB.LOOKS.grunt, [TB.makeMon(sp("Tinkerbeetle"), 7), TB.makeMon(sp("Kibamaru"), 7)], { winLines: ["We got... erased. Metaphorically."], prize: 180 }) });
       if (r === "lose") { await TB.whiteout(); TB.S.flags.SAK_M02_STARTED = false; return; }
       await say("(Next to you, Taro's Kipkip sends Grunt B tumbling into a rice paddy. SPLASH!)");
       await say("GRUNT B", "Admin Kage's gonna be so mad.");
@@ -447,7 +452,7 @@ window.TB = window.TB || {};
       await say("SAGE", "Who's the shouty kid?");
       await say("TARO", "I'm Taro! And I'm NOT shouty!!");
       await say("SAGE", "Okay, Shouty. Look, {PLAYER}. In Sakuraden, rivals battle on sight. It's like, the law. Probably.");
-      const sr = await TB.battle({ bg: "sakura", noWhiteout: true, trainer: trainer("SAGE", TB.LOOKS.sage, [TB.makeMon(sp("Ottskip"), 7), TB.makeMon(S().rivalStarter, 9)], {
+      const sr = await TB.battle({ bg: "sakura", noWhiteout: true, trainer: trainer("SAGE", TB.LOOKS.sage, [TB.makeMon(sp("Ottskip"), 9), TB.makeMon(S().rivalStarter, 11)], {
         winLines: ["Ugh! Okay! Plot twist: you're kind of good.", "Don't let it go to your head. Your head's big enough. Like a rice ball."],
         loseLines: ["HA! The rival wins the first episode! Classic!"], prize: 400,
       }) });

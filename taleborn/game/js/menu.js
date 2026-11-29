@@ -119,6 +119,22 @@ window.TB = window.TB || {};
         if (m.level >= 100) { await TB.say(TB.monName(m) + " is already level 100!"); continue; }
         S.bag[id]--;
         await TB.levelUp(m, it.candy);
+      } else if (it.evo) {
+        const rows2 = S.party.map((m) => ({ icon: m.species, label: TB.monName(m) + "  Lv" + m.level, sub: TB.CREATURES[m.species].evoText || "" }));
+        const j = await listScene("Give " + it.name + " to...", rows2);
+        if (j < 0) continue;
+        const m = S.party[j], c = TB.CREATURES[m.species];
+        const need = TB.evoItemNeed(c, it.evo);
+        if (need === null) { await TB.say(TB.monName(m) + " sniffs the " + it.name + ". Nothing happens."); continue; }
+        if (m.level < need) { await TB.say(TB.monName(m) + " isn't ready yet. It needs to be Lv " + need + "."); continue; }
+        if (!(await TB.ascendScene(m.species, c.next, TB.monName(m)))) continue;
+        S.bag[id]--;
+        const wasNamed = m.nick === c.name, ratio = m.hp / m.maxhp;
+        m.species = c.next; if (wasNamed) m.nick = TB.CREATURES[c.next].name;
+        TB.calcStats(m); m.hp = Math.max(1, Math.round(m.maxhp * ratio));
+        S.seen[m.species] = true; S.caught[m.species] = true;
+        const newMoves = TB.catchUpMoves(m);
+        if (newMoves.length) await TB.say(TB.monName(m) + " learned " + newMoves.join(" and ") + "!");
       } else await TB.say(it.ink ? "Use Ink in battle, after tiring out a wild Echo." : it.desc);
     }
   }

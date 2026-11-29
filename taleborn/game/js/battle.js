@@ -487,6 +487,7 @@ window.TB = window.TB || {};
     const respect = TB.flag("SAK_RESPECT_ON") && row[4] === "respect" && Math.random() < 0.5;
     const res = await TB.battle({ wild: mon, bg: TB.world.map.battleBg || "grass", respect });
     if (res === "lose") await TB.whiteout();
+    return res;
   };
   TB.whiteout = async function () {
     const home = TB.S.lastHeal || { map: "bakery", x: 7, y: 5 };

@@ -142,7 +142,7 @@ The 6 Realm Champions, then Lexa. See the design doc for the Champions and Chapt
 4. At the Library-Lab the Professor offers the classic three (a fire one, a water one, a grass one) plus a staticky yellow fluffball, as a playful nod. Before the player can take one, the Redactors attack: the Editor tears the Everbook and takes the Index Page, and the four joke partners turn into sketches and run off.
 5. The player runs home. Grandpa tells the real story in his picture book (the opening panels) and gives the real starter from six saved pages. Sage picks the one that beats it (Genre Cycle).
 6. The two fight the grunts off in the village. The Professor gives the Lorebook and Plain Inks and explains: **every Echo you Inscribe writes its page back into the Everbook.** That's why an Echoweaver sets out to meet every Echo. Sage battles you, then the Rift Gate opens to your starter's home Realm. Sage leaves for their own starter's Realm, racing you to save the most pages.
-7. After the first Seal, Rory (a traveler from another world) returns the four joke partners: beat each one and it's yours (PRO-S04).
+7. Right after the Lab, Rory (a traveler from another world) turns up in Prologue Village with the joke partners: the one you picked in the Lab is already in your bag, and you beat each of the others 1-on-1 to earn it (PRO-S04). No Seal needed.
 
 ### Act 2: The Six Realms (any order after the first)
 - The player's **first Realm is their starter's home Realm**. After its 2nd Chapter Seal, the neighboring Realms open, and so on.

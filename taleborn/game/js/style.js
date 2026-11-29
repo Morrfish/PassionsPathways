@@ -36,6 +36,77 @@ window.TB = window.TB || {};
     ink_satchel: { art: "GEAR-PRO-04", name: "Ink Satchel", slot: "Back", desc: "A sturdy satchel. Ink works 5% better everywhere.", fx: { ink: 1.05 }, look: { back: { type: "pack", color: "#a87e50" } }, price: 1500 },
     merchant_badge: { art: "GEAR-PRO-05", name: "Merchant's Badge", slot: "Accessory", desc: "Shopkeepers like you. Shop prices are 10% lower.", fx: { shop: 0.9 }, look: { acc: { type: "badge", color: "#ffd36a" } }, price: 2500 },
     cargo_shorts: { art: "GEAR-PRO-06", name: "Explorer Shorts", slot: "Bottom", desc: "Comfy shorts. You run 5% faster.", fx: { run: 1.05 }, look: { bottom: "#b89a6a" }, price: 600 },
+    // gear from the Realm prompts (art installed 2026-11-29). wardrobe: true = in every Wardrobe from the start, for now
+    sakura_kimono_set: { art: "GEAR-SAK-06", name: "Sakura Kimono Set", slot: "Full Outfit", realm: "Sakuraden", desc: "+10% Ink success in Sakuraden.", fx: {"ink": 1.1, "inkRealm": "Sakuraden"}, look: {"top": {"color": "#ff9ec0"}}, wardrobe: true },
+    dojo_hachimaki: { art: "GEAR-SAK-07", name: "Dojo Hachimaki", slot: "Head", realm: "Sakuraden", desc: "Ki-type Echoes earn +10% EXP in Sakuraden.", fx: {"exp": 1.1, "expType": "Ki", "expRealm": "Sakuraden"}, look: {"hat": {"type": "cap", "color": "#ff9ec0"}}, wardrobe: true },
+    wave_pattern_haori: { art: "GEAR-SAK-08", name: "Wave-Pattern Haori", slot: "Back", realm: "Sakuraden", desc: "Wild Ki-type Echoes appear more often in Sakuraden. (Coming soon.)", fx: {}, look: {"back": {"type": "cape", "color": "#ff9ec0"}}, wardrobe: true },
+    kagemori_shadow_wrap: { art: "GEAR-SAK-09", name: "Kagemori Shadow Wrap", slot: "Top", realm: "Sakuraden", desc: "Patrols and wild Echoes notice you from shorter distances (stealth sections are easier; fewer random encounters while walking) (Coming soon.)", fx: {}, look: {"top": {"color": "#ff9ec0"}}, wardrobe: true },
+    ward_watch_cloak: { art: "GEAR-SAK-10", name: "Ward Watch Cloak", slot: "Back", realm: "Sakuraden", desc: "Field ability Grapple Line: zip across the marked gaps in Kabegaki Ward and the Rerun Archive. (Coming soon.)", fx: {}, look: {"back": {"type": "cape", "color": "#ff9ec0"}}, wardrobe: true },
+    rooftop_runners: { art: "GEAR-SAK-11", name: "Rooftop Runners", slot: "Shoes", realm: "Sakuraden", desc: "Run 25% faster everywhere. Field ability Rooftop Dash: cross marked rooftop gaps in Kizuna City (5 hidden chests, 2 shortcuts). (Only the speed boost works for now.)", fx: {"run": 1.25}, look: {"shoes": "#ff9ec0"}, wardrobe: true },
+    courier_broom_charm: { art: "GEAR-SAK-12", name: "Courier Broom Charm", slot: "Back", realm: "Sakuraden", desc: "Field ability Broom Hop: glide off ledges and piers and hop short water gaps in Shiokaze Harbor without Surf. (Coming soon.)", fx: {}, look: {"back": {"type": "cape", "color": "#ff9ec0"}}, wardrobe: true },
+    starfall_school_blazer: { art: "GEAR-SAK-13", name: "Starfall School Blazer", slot: "Top", realm: "Sakuraden", desc: "10% off at every shop in Sakuraden.", fx: {"shop": 0.9, "shopRealm": "Sakuraden"}, look: {"top": {"color": "#ff9ec0"}}, wardrobe: true },
+    idol_stage_ribbon: { art: "GEAR-SAK-14", name: "Idol Stage Ribbon", slot: "Accessory", realm: "Sakuraden", desc: "Wild Radiant-type Echoes appear more often in Sakuraden. (Coming soon.)", fx: {}, look: {"acc": {"type": "badge", "color": "#ff9ec0"}}, wardrobe: true },
+    pilot_goggles: { art: "GEAR-SAK-15", name: "Pilot Goggles", slot: "Head", realm: "Sakuraden", desc: "Wild Metal-type Echoes appear more often in Sakuraden; hidden items glint inside the Neon Hangar. (Coming soon.)", fx: {}, look: {"hat": {"type": "cap", "color": "#ff9ec0"}}, wardrobe: true },
+    ronin_straw_hat: { art: "GEAR-SAK-16", name: "Ronin Straw Hat", slot: "Head", realm: "Sakuraden", desc: "Brawl-type Echoes earn +10% EXP in Sakuraden.", fx: {"exp": 1.1, "expType": "Brawl", "expRealm": "Sakuraden"}, look: {"hat": {"type": "cap", "color": "#ff9ec0"}}, wardrobe: true },
+    winter_camp_beanie: { art: "GEAR-SAK-17", name: "Winter Camp Beanie", slot: "Head", realm: "Sakuraden", desc: "No slowdown in deep snow; Blaze-type Echoes earn +10% EXP in Sakuraden. (Only the EXP bonus works for now.)", fx: {"exp": 1.1, "expType": "Blaze", "expRealm": "Sakuraden"}, look: {"hat": {"type": "cap", "color": "#ff9ec0"}}, wardrobe: true },
+    many_pocket_cargo_shorts: { art: "GEAR-SAK-18", name: "Many-Pocket Cargo Shorts", slot: "Bottom", realm: "Sakuraden", desc: "After a battle, 10% chance to find a bonus item (Rice Ball, Fine Ink, Power Cell, Moon Mochi) (Coming soon.)", fx: {}, look: {"bottom": "#ff9ec0"}, wardrobe: true },
+    rerun_remote: { art: "GEAR-SAK-19", name: "Rerun Remote", slot: "Accessory", realm: "Sakuraden", desc: "Rematch any Sakuraden trainer you've beaten, once per in-game day (their team uses your current tier) (Coming soon.)", fx: {}, look: {"acc": {"type": "badge", "color": "#ff9ec0"}}, wardrobe: true },
+    drift_geta: { art: "GEAR-SAK-20", name: "Drift Geta", slot: "Shoes", realm: "Sakuraden", desc: "Field ability Step Slide: slide straight down the Ichiban Steps and Final Arc Peak's marked slopes. (Coming soon.)", fx: {}, look: {"shoes": "#ff9ec0"}, wardrobe: true },
+    domino_mask: { art: "GEAR-CAP-01", name: "Domino Mask", slot: "Head", realm: "Capeside", desc: "A simple black eye mask with a teal stitch line.", fx: {}, look: {"hat": {"type": "cap", "color": "#5a6a8a"}}, wardrobe: true },
+    newsie_cap: { art: "GEAR-CAP-02", name: "Newsie Cap", slot: "Head", realm: "Capeside", desc: "A flat cap with a pencil tucked in the band.", fx: {}, look: {"hat": {"type": "cap", "color": "#5a6a8a"}}, wardrobe: true },
+    lab_goggles: { art: "GEAR-CAP-03", name: "Lab Goggles", slot: "Head", realm: "Capeside", desc: "Chunky safety goggles with orange straps.", fx: {}, look: {"hat": {"type": "cap", "color": "#5a6a8a"}}, wardrobe: true },
+    ember_stripe_helmet: { art: "GEAR-CAP-04", name: "Ember-Stripe Helmet", slot: "Head", realm: "Capeside", desc: "A round riding helmet with a single flame-orange stripe.", fx: {}, look: {"hat": {"type": "cap", "color": "#5a6a8a"}}, wardrobe: true },
+    gumshoe_trench_coat: { art: "GEAR-CAP-05", name: "Gumshoe Trench Coat", slot: "Top", realm: "Capeside", desc: "A long, rain-darkened tan coat with the collar up.", fx: {}, look: {"top": {"color": "#5a6a8a"}}, wardrobe: true },
+    masquerade_coat: { art: "GEAR-CAP-06", name: "Masquerade Coat", slot: "Top", realm: "Capeside", desc: "A swishy plum coat with silver buttons and a velvet collar.", fx: {}, look: {"top": {"color": "#5a6a8a"}}, wardrobe: true },
+    patchwork_cargo_pants: { art: "GEAR-CAP-07", name: "Patchwork Cargo Pants", slot: "Bottom", realm: "Capeside", desc: "Baggy pants with pockets on the pockets, every patch a different color.", fx: {}, look: {"bottom": "#5a6a8a"}, wardrobe: true },
+    comet_sneakers: { art: "GEAR-CAP-08", name: "Comet Sneakers", slot: "Shoes", realm: "Capeside", desc: "White running shoes with an orange streak.", fx: {}, look: {"shoes": "#5a6a8a"}, wardrobe: true },
+    harbor_diving_boots: { art: "GEAR-CAP-09", name: "Harbor Diving Boots", slot: "Shoes", realm: "Capeside", desc: "Heavy brass-toed boots with blue laces.", fx: {}, look: {"shoes": "#5a6a8a"}, wardrobe: true },
+    reformers_gloves: { art: "GEAR-CAP-10", name: "Reformer's Gloves", slot: "Accessory", realm: "Capeside", desc: "Soft grey gloves with one gold thread at each cuff.", fx: {}, look: {"acc": {"type": "badge", "color": "#5a6a8a"}}, wardrobe: true },
+    hotline_wristband: { art: "GEAR-CAP-11", name: "Hotline Wristband", slot: "Accessory", realm: "Capeside", desc: "A red rubber band with a tiny phone charm.", fx: {}, look: {"acc": {"type": "badge", "color": "#5a6a8a"}}, wardrobe: true },
+    snowline_scarf: { art: "GEAR-CAP-12", name: "Snowline Scarf", slot: "Accessory", realm: "Capeside", desc: "A long knitted scarf, white with pale blue zigzags.", fx: {}, look: {"acc": {"type": "badge", "color": "#5a6a8a"}}, wardrobe: true },
+    skyline_cape: { art: "GEAR-CAP-13", name: "Skyline Cape", slot: "Back", realm: "Capeside", desc: "A short, light cape of grey \"rooftop silk.\"", fx: {}, look: {"back": {"type": "cape", "color": "#5a6a8a"}}, wardrobe: true },
+    two_sided_cape: { art: "GEAR-CAP-14", name: "Two-Sided Cape", slot: "Back", realm: "Capeside", desc: "Gold on one side, green-black on the other. Flip it in the Wardrobe.", fx: {}, look: {"back": {"type": "cape", "color": "#5a6a8a"}}, wardrobe: true },
+    sentinel_flight_suit: { art: "GEAR-CAP-15", name: "Sentinel Flight Suit", slot: "Full Outfit", realm: "Capeside", desc: "Cape-type and Radiant-type Echoes earn 10% more EXP everywhere. Gravity flips on the Sentinel: coming soon.", fx: {"exp": 1.1, "expType": ["Cape", "Radiant"]}, look: {"top": {"color": "#5a6a8a"}}, wardrobe: true },
+    flickerframe_specs: { art: "GEAR-TOO-01", name: "Flickerframe Specs", slot: "Accessory", realm: "Toonvale", desc: "Toon-type wild Echoes appear 25% more often (Toonvale) (Coming soon.)", fx: {}, look: {"acc": {"type": "badge", "color": "#3a3a4a"}}, wardrobe: true },
+    inkdrop_bowtie: { art: "GEAR-TOO-02", name: "Inkdrop Bowtie", slot: "Accessory", realm: "Toonvale", desc: "+10% Ink success on Toonvale Echoes.", fx: {"ink": 1.1, "inkRealm": "Toonvale"}, look: {"acc": {"type": "badge", "color": "#3a3a4a"}}, wardrobe: true },
+    patchwork_carpetbag: { art: "GEAR-TOO-03", name: "Patchwork Carpetbag", slot: "Back", realm: "Toonvale", desc: "1-in-10 chance a gag item isn't used up. (Coming soon.)", fx: {}, look: {"back": {"type": "cape", "color": "#3a3a4a"}}, wardrobe: true },
+    napping_nightcap: { art: "GEAR-TOO-04", name: "Napping Nightcap", slot: "Head", realm: "Toonvale", desc: "Field ability Nap: rest on a bench to skip to dawn, day, evening or night. (Coming soon.)", fx: {}, look: {"hat": {"type": "cap", "color": "#3a3a4a"}}, wardrobe: true },
+    bandleaders_jacket: { art: "GEAR-TOO-05", name: "Bandleader's Jacket", slot: "Top", realm: "Toonvale", desc: "Gale-type Echoes +10% EXP.", fx: {"exp": 1.1, "expType": "Gale"}, look: {"top": {"color": "#3a3a4a"}}, wardrobe: true },
+    kelp_weave_swim_trunks: { art: "GEAR-TOO-06", name: "Kelp-Weave Swim Trunks", slot: "Bottom", realm: "Toonvale", desc: "+25% Surf speed; Tide-type Echoes +10% EXP. (Only the EXP bonus works for now.)", fx: {"exp": 1.1, "expType": "Tide"}, look: {"bottom": "#3a3a4a"}, wardrobe: true },
+    whirlitop_beanie: { art: "GEAR-TOO-07", name: "Whirlitop Beanie", slot: "Head", realm: "Toonvale", desc: "Field ability Hover: cross small gaps, slow falls. (Coming soon.)", fx: {}, look: {"hat": {"type": "cap", "color": "#3a3a4a"}}, wardrobe: true },
+    boing_boing_mitts: { art: "GEAR-TOO-08", name: "Boing-Boing Mitts", slot: "Accessory", realm: "Toonvale", desc: "Falling hazards bounce off; missed gags don't flatten you (Toonvale) (Coming soon.)", fx: {}, look: {"acc": {"type": "badge", "color": "#3a3a4a"}}, wardrobe: true },
+    zoomline_sneakers: { art: "GEAR-TOO-09", name: "Zoomline Sneakers", slot: "Shoes", realm: "Toonvale", desc: "Run 25% faster.", fx: {"run": 1.25}, look: {"shoes": "#3a3a4a"}, wardrobe: true },
+    soft_shoe_slippers: { art: "GEAR-TOO-10", name: "Soft-Shoe Slippers", slot: "Shoes", realm: "Toonvale", desc: "Field ability Sneak: runners wait until you're 2 steps away. (Coming soon.)", fx: {}, look: {"shoes": "#3a3a4a"}, wardrobe: true },
+    holiday_knit_sweater: { art: "GEAR-TOO-11", name: "Holiday Knit Sweater", slot: "Top", realm: "Toonvale", desc: "Full speed in deep snow; Frost-type Echoes +10% EXP. (Only the EXP bonus works for now.)", fx: {"exp": 1.1, "expType": "Frost"}, look: {"top": {"color": "#3a3a4a"}}, wardrobe: true },
+    paint_splash_overalls: { art: "GEAR-TOO-12", name: "Paint-Splash Overalls", slot: "Bottom", realm: "Toonvale", desc: "Wider Coral Paintbrush; spot blank spots from farther (Toonvale) (Coming soon.)", fx: {}, look: {"bottom": "#3a3a4a"}, wardrobe: true },
+    stoop_sitter_cardigan: { art: "GEAR-TOO-13", name: "Stoop-Sitter Cardigan", slot: "Top", realm: "Toonvale", desc: "Party gains Bond whenever you finish a side quest. (Coming soon.)", fx: {}, look: {"top": {"color": "#3a3a4a"}}, wardrobe: true },
+    animators_beret: { art: "GEAR-TOO-14", name: "Animator's Beret", slot: "Head", realm: "Toonvale", desc: "Field ability Sketch Sight: hidden items and doors sparkle. (Coming soon.)", fx: {}, look: {"hat": {"type": "cap", "color": "#3a3a4a"}}, wardrobe: true },
+    happy_accident_cape: { art: "GEAR-TOO-15", name: "Happy Accident Cape", slot: "Back", realm: "Toonvale", desc: "1-in-10 chance the lead Echo bounces back at 1 HP, once per battle (Toonvale) (Coming soon.)", fx: {}, look: {"back": {"type": "cape", "color": "#3a3a4a"}}, wardrobe: true },
+    pilgrims_sky_scarf: { art: "GEAR-PAN-01", name: "Pilgrim's Sky Scarf", slot: "Accessory", realm: "Pantheos", desc: "Cloud Skiff rides are free; wind gusts on the Sky Bridge Spans don't push you. (Coming soon.)", fx: {}, look: {"acc": {"type": "badge", "color": "#e8c868"}}, wardrobe: true },
+    victors_laurel: { art: "GEAR-PAN-02", name: "Victor's Laurel", slot: "Head", realm: "Pantheos", desc: "In Pantheos, the Rune Ring zone is 10% bigger. (Coming soon.)", fx: {}, look: {"hat": {"type": "cap", "color": "#e8c868"}}, wardrobe: true },
+    messengers_wingsandals: { art: "GEAR-PAN-03", name: "Messenger's Wingsandals", slot: "Shoes", realm: "Pantheos", desc: "Winged sandals from the Pantheos messenger relay.", fx: {}, look: {"shoes": "#e8c868"}, wardrobe: true },
+    skalds_snow_boots: { art: "GEAR-PAN-04", name: "Skald's Snow Boots", slot: "Shoes", realm: "Pantheos", desc: "No slipping on ice; normal walking speed in blizzards; Frost-type Echoes in the party gain 10% more EXP. (Only the EXP bonus works for now.)", fx: {"exp": 1.1, "expType": "Frost"}, look: {"shoes": "#e8c868"}, wardrobe: true },
+    falcon_feather_cloak: { art: "GEAR-PAN-05", name: "Falcon-Feather Cloak", slot: "Back", realm: "Pantheos", desc: "Glide 50% farther and land softly; Gale-type Echoes gain 10% more EXP (does not stack with the Wingsandals). (Only the EXP bonus works for now.)", fx: {"exp": 1.1, "expType": "Gale"}, look: {"back": {"type": "cape", "color": "#e8c868"}}, wardrobe: true },
+    falconsight_pendant: { art: "GEAR-PAN-06", name: "Falconsight Pendant", slot: "Accessory", realm: "Pantheos", desc: "Hidden items sparkle on the map; in Pantheos, wild Divine-type Echoes appear 20% more often. (Coming soon.)", fx: {}, look: {"acc": {"type": "badge", "color": "#e8c868"}}, wardrobe: true },
+    reed_linen_wrap: { art: "GEAR-PAN-07", name: "Reed-Linen Wrap", slot: "Bottom", realm: "Pantheos", desc: "Surf 25% faster; Tide-type Echoes in the party gain 10% more EXP. (Only the EXP bonus works for now.)", fx: {"exp": 1.1, "expType": "Tide"}, look: {"bottom": "#e8c868"}, wardrobe: true },
+    wayfinders_star_compass: { art: "GEAR-PAN-08", name: "Wayfinder's Star Compass", slot: "Accessory", realm: "Pantheos", desc: "Menu shows the direction of the nearest shrine not used today; the Cloud Skiff sails straight to any visited isle from any pier. (Coming soon.)", fx: {}, look: {"acc": {"type": "badge", "color": "#e8c868"}}, wardrobe: true },
+    firebird_plume_cap: { art: "GEAR-PAN-09", name: "Firebird Plume Cap", slot: "Head", realm: "Pantheos", desc: "A small glow in dark places (half the reach of Light); at night, wild Blaze-type Echoes appear 20% more often. (Coming soon.)", fx: {}, look: {"hat": {"type": "cap", "color": "#e8c868"}}, wardrobe: true },
+    terrace_weavers_poncho: { art: "GEAR-PAN-10", name: "Terrace Weaver's Poncho", slot: "Top", realm: "Pantheos", desc: "Warm in cold places; Verdant-type Echoes gain 10% more EXP; in Pantheos, Offerings found on the ground come in pairs. (Only the EXP bonus works for now.)", fx: {"exp": 1.1, "expType": "Verdant"}, look: {"top": {"color": "#e8c868"}}, wardrobe: true },
+    storytellers_satchel: { art: "GEAR-PAN-11", name: "Storyteller's Satchel", slot: "Back", realm: "Pantheos", desc: "After each won battle, 10% chance to find an Offering; in Pantheos, shrine riddles show the answer's first letter. (Coming soon.)", fx: {}, look: {"back": {"type": "cape", "color": "#e8c868"}}, wardrobe: true },
+    lantern_silk_sash: { art: "GEAR-PAN-12", name: "Lantern-Silk Sash", slot: "Bottom", realm: "Pantheos", desc: "At night in Pantheos, the Rune Ring needle spins 10% slower. (Coming soon.)", fx: {}, look: {"bottom": "#e8c868"}, wardrobe: true },
+    harpers_woolen_cap: { art: "GEAR-PAN-13", name: "Harper's Woolen Cap", slot: "Head", realm: "Pantheos", desc: "Echoes gain Bond 25% faster from walking. (Coming soon.)", fx: {}, look: {"hat": {"type": "cap", "color": "#e8c868"}}, wardrobe: true },
+    ballcourt_hip_guards: { art: "GEAR-PAN-14", name: "Ballcourt Hip Guards", slot: "Bottom", realm: "Pantheos", desc: "Brawl-type Echoes gain 15% more EXP; Twindillo-line Echoes appear twice as often at the Ballcourt. (Only the EXP bonus works for now.)", fx: {"exp": 1.15, "expType": "Brawl"}, look: {"bottom": "#e8c868"}, wardrobe: true },
+    hall_archivists_robe: { art: "GEAR-PAN-15", name: "Hall Archivist's Robe", slot: "Top", realm: "Pantheos", desc: "In Pantheos, shrine riddles cross out one wrong answer, and each Offering has a 20% chance not to be used up. (Coming soon.)", fx: {}, look: {"top": {"color": "#e8c868"}}, wardrobe: true },
+    pixel_shades: { art: "GEAR-RES-01", name: "Pixel Shades", slot: "Head", realm: "Respawn Reach", desc: "Big square sunglasses with chunky pixel edges.", fx: {}, look: {"hat": {"type": "cap", "color": "#3cc8a0"}}, wardrobe: true },
+    lucky_1_up_cap: { art: "GEAR-RES-02", name: "Lucky 1-Up Cap", slot: "Head", realm: "Respawn Reach", desc: "Round green cap with a white heart and a tiny \"+1\" stitched on the brim.", fx: {}, look: {"hat": {"type": "cap", "color": "#3cc8a0"}}, wardrobe: true },
+    retro_headset: { art: "GEAR-RES-03", name: "Retro Headset", slot: "Head", realm: "Respawn Reach", desc: "Chunky grey-and-teal headphones with a little antenna that blinks.", fx: {}, look: {"hat": {"type": "cap", "color": "#3cc8a0"}}, wardrobe: true },
+    checkpoint_helm: { art: "GEAR-RES-04", name: "Checkpoint Helm", slot: "Head", realm: "Respawn Reach", desc: "Silver helm with a green save-icon crest.", fx: {}, look: {"hat": {"type": "cap", "color": "#3cc8a0"}}, wardrobe: true },
+    high_score_hoodie: { art: "GEAR-RES-05", name: "High Score Hoodie", slot: "Top", realm: "Respawn Reach", desc: "Black arcade-staff hoodie with neon \"HI\" on the back.", fx: {}, look: {"top": {"color": "#3cc8a0"}}, wardrobe: true },
+    checkpoint_mail: { art: "GEAR-RES-06", name: "Checkpoint Mail", slot: "Top", realm: "Respawn Reach", desc: "Silver chest plate with a green flag emblem.", fx: {}, look: {"top": {"color": "#3cc8a0"}}, wardrobe: true },
+    checkpoint_greaves: { art: "GEAR-RES-07", name: "Checkpoint Greaves", slot: "Bottom", realm: "Respawn Reach", desc: "Silver leg plates with green trim.", fx: {}, look: {"bottom": "#3cc8a0"}, wardrobe: true },
+    speedrun_track_pants: { art: "GEAR-RES-08", name: "Speedrun Track Pants", slot: "Bottom", realm: "Respawn Reach", desc: "Swishy blue track pants with a stopwatch patch.", fx: {}, look: {"bottom": "#3cc8a0"}, wardrobe: true },
+    turbo_sneakers: { art: "GEAR-RES-09", name: "Turbo Sneakers", slot: "Shoes", realm: "Respawn Reach", desc: "Bright orange runners with tiny lightning bolts.", fx: {}, look: {"shoes": "#3cc8a0"}, wardrobe: true },
+    girder_boots: { art: "GEAR-RES-10", name: "Girder Boots", slot: "Shoes", realm: "Respawn Reach", desc: "Red work boots with springy yellow soles.", fx: {}, look: {"shoes": "#3cc8a0"}, wardrobe: true },
   };
   TB.SLOTS = ["Head", "Top", "Bottom", "Shoes", "Accessory", "Back"];
 
@@ -44,7 +115,10 @@ window.TB = window.TB || {};
     S.look = Object.assign(TB.defaultLook(), S.look && S.look.body ? S.look : {});
     S.gear = S.gear || { Head: "pf_cap", Top: null, Bottom: null, Shoes: null, Accessory: null, Back: null };
     S.wardrobe = S.wardrobe || ["pf_cap", "pf_jacket"];
+    for (const id in TB.GEAR) if (TB.GEAR[id].wardrobe && !S.wardrobe.includes(id)) S.wardrobe.push(id);
   };
+  // the Realm of the map you're on (each Realm's file tags its maps)
+  TB.hereRealm = () => (TB.world && TB.world.map && TB.world.map.realm) || null;
   TB.giveGear = async function (id) {
     TB.ensureStyle();
     if (TB.S.wardrobe.includes(id)) return false;
@@ -61,7 +135,9 @@ window.TB = window.TB || {};
       const g = TB.GEAR[S.gear[slot]];
       if (!g || g.fx[kind] === undefined) continue;
       if (kind === "ink" && g.fx.inkRealm && g.fx.inkRealm !== (opt && opt.realm)) continue;
-      if (kind === "exp" && g.fx.expType && !(opt && opt.types && opt.types.includes(g.fx.expType))) continue;
+      if (kind === "exp" && g.fx.expType && !(opt && opt.types && [].concat(g.fx.expType).some((t) => opt.types.includes(t)))) continue;
+      if (kind === "exp" && g.fx.expRealm && g.fx.expRealm !== TB.hereRealm()) continue;
+      if (kind === "shop" && g.fx.shopRealm && g.fx.shopRealm !== TB.hereRealm()) continue;
       v = kind === "heal" ? v + g.fx.heal : v * g.fx[kind];
     }
     return v;
@@ -333,14 +409,18 @@ window.TB = window.TB || {};
       if (p === opts.length - 1 || p < 0) return;
       if (p === opts.length - 2) { await TB.characterCreator(S.name); continue; }
       const slot = TB.SLOTS[p];
-      const own = S.wardrobe.filter((id) => TB.GEAR[id] && TB.GEAR[id].slot === slot);
+      // a Full Outfit is worn in the Top slot and covers the Bottom too
+      const fits = (g) => g.slot === slot || (slot === "Top" && g.slot === "Full Outfit");
+      const own = S.wardrobe.filter((id) => TB.GEAR[id] && fits(TB.GEAR[id]));
       if (!own.length) { await TB.say("You don't have anything to wear there yet. Look for gear on your journey!"); continue; }
-      const labels = own.map((id) => TB.GEAR[id].name + (S.gear[slot] === id ? "  (wearing)" : ""));
-      labels.push("Take it off", "Back");
-      const q = await TB.choose(labels, slot, { cancel: labels.length - 1 });
-      if (q < 0 || q === labels.length - 1) continue;
-      if (q === labels.length - 2) { S.gear[slot] = null; continue; }
+      const rows = own.map((id) => { const g = TB.GEAR[id]; return { label: g.name + (S.gear[slot] === id ? "  (wearing)" : "") + (g.slot === "Full Outfit" ? "  [full outfit]" : ""), sub: g.desc.length > 66 ? g.desc.slice(0, 64) + "…" : g.desc }; });
+      rows.push({ label: "Take it off", sub: S.gear[slot] ? "Take off the " + TB.GEAR[S.gear[slot]].name : "Nothing on" });
+      const q = await TB.listScene(slot + "  (" + own.length + ")", rows, { per: 6, rh: 120, footer: "OK: wear it    X: back" });
+      if (q < 0) continue;
+      if (q === rows.length - 1) { S.gear[slot] = null; continue; }
       S.gear[slot] = own[q];
+      if (TB.GEAR[own[q]].slot === "Full Outfit") S.gear.Bottom = null;
+      if (slot === "Bottom" && TB.GEAR[S.gear.Top] && TB.GEAR[S.gear.Top].slot === "Full Outfit") S.gear.Top = null;
       await TB.say(TB.GEAR[own[q]].name + ": " + TB.GEAR[own[q]].desc);
     }
   };

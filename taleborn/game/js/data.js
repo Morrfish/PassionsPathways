@@ -76,6 +76,9 @@ window.TB = window.TB || {};
     riceball: { name: "Rice Ball", desc: "Restores 40 HP. Made with love.", heal: 40, price: 200 },
     plainink: { name: "Plain Ink", desc: "Inscribes a wild Echo. A basic Rune Ring.", ink: 1.0, price: 200 },
     sakuraink: { name: "Sakura Ink", desc: "Pink Ink. Much stronger in Sakuraden.", ink: 1.0, realmInk: "Sakuraden", price: 400 },
+    // Ascension items: an Echo whose evoText says "Use a <name> (Lv N+)" Ascends when given one at Lv N or higher
+    growshroom: { name: "Grow Shroom", desc: "A bouncy power-up mushroom. Shroomy Ascends when it eats one at Lv 15+.", evo: "Grow Shroom", price: 1500 },
+    flamebloom: { name: "Flame Bloom", desc: "A flower that burns without burning out. Jumpcap Ascends with it at Lv 30+.", evo: "Flame Bloom", price: 4000 },
   };
 
   // ---------- creature math ----------
@@ -103,6 +106,22 @@ window.TB = window.TB || {};
     TB.calcStats(mon);
     mon.hp = mon.maxhp;
     return mon;
+  };
+  // "Use a Grow Shroom (Lv 15+)" -> 15 for the Grow Shroom; null when that item does nothing for it
+  TB.evoItemNeed = function (c, itemName) {
+    const m = c && c.next && /^Use an? (.+?) \(Lv (\d+)\+\)/.exec(c.evoText || "");
+    return m && m[1] === itemName ? +m[2] : null;
+  };
+  // after an item Ascension: learn the new form's moves up to its level that it never got (better ones replace the weakest)
+  TB.catchUpMoves = function (m) {
+    const learned = [];
+    for (const [lv, id] of TB.learnset(TB.CREATURES[m.species])) {
+      if (lv > m.level || m.moves.find((x) => x.id === id)) continue;
+      if (m.moves.length < 4) { m.moves.push({ id, pp: TB.MOVES[id].pp }); learned.push(id); continue; }
+      const weakest = m.moves.reduce((a, b) => (TB.MOVES[a.id].power <= TB.MOVES[b.id].power ? a : b));
+      if (TB.MOVES[id].power > TB.MOVES[weakest.id].power) { weakest.id = id; weakest.pp = TB.MOVES[id].pp; learned.push(id); }
+    }
+    return learned.map((id) => TB.MOVES[id].name);
   };
   TB.monName = (mon) => mon.nick || TB.CREATURES[mon.species].name;
   TB.spriteUrl = function (species, kind) {
