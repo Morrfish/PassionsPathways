@@ -616,22 +616,22 @@ dex,region,line,kind,stage,name,types,evolves_next,look,front_sprite,back_sprite
 600,Capeworth,Blinkaye,standard,1 Seedling,Blinkaye,Shadow,Level 30 at night,"little indigo aye-aye with three-fingered hands and a long tail, vanishing in a puff of smoke",x,x,x,x
 601,Capeworth,Blinkaye,standard,2 Rookie,Poofaye,Shadow/Spirit,"Walk 5,000 steps with it leading","acrobatic indigo aye-aye in a red-and-black circus vest, clinging upside down by its tail, teleport smoke rings",x,x,x,x
 602,Capeworth,Blinkaye,standard,3 Veteran,Vanishaye,Shadow/Spirit,-,"graceful indigo aye-aye acrobat in a red-and-black ringmaster coat, blinking between a dozen smoky doorways at once, tail curled like a hook",x,x,x,x
-603,Capeworth,Frostbill,standard,1 Seedling,Frostbill,Frost,Level 18,"tiny penguin with frost on its flippers, sliding on its belly over a short ice ramp, big grin",,,,
-604,Capeworth,Frostbill,standard,2 Rookie,Slidequin,Frost/Cape,Level 36 during a blizzard,"penguin made half of clear ice surfing along a twisting ice ramp it creates, frosty spikes on its head",,,,
-605,Capeworth,Frostbill,standard,3 Veteran,Glacierking,Frost/Cape,-,"penguin hero of pure glowing ice crystal, building giant ice bridges across the city, snowflakes everywhere",,,,
-606,Capeworth,Flareamander,standard,1 Seedling,Flareamander,Blaze,Level 28 knowing the move Ember Rise,"small red-orange salamander with flame-tipped toes, a big cocky grin, tiny sparks around it",,,,
-607,Capeworth,Flareamander,standard,2 Rookie,Pyromander,Blaze/Gale,Level 42,"salamander completely ablaze and flying, a fiery trail spelling a number in the sky",,,,
-608,Capeworth,Flareamander,standard,3 Veteran,Blazemander,Blaze/Gale,Level up with Ferretch's and Rubbledillo's lines in the party,"lean salamander wrapped in white-hot flame, flying loops over the city, a family-team patch glowing on its chest through the fire",,,,
-609,Capeworth,Flareamander,standard,4 Elite,Novamander,Blaze/Radiant,-,"blazing salamander hero burning like a small sun, fiery wings stretched over the skyline, its flame trail drawing a ring around the whole team",,,,
-610,Capeworth,Rubbledillo,standard,1 Seedling,Rubbledillo,Stone,Level 20,"small armadillo with slate-blue craggy rock plates, a little blue cap, rolled up into a ball",,,,
-611,Capeworth,Rubbledillo,standard,2 Rookie,Bricklo,Stone/Brawl,Level 42 with Flareamander's line in the party,"big lumpy slate-blue rock armadillo in a team jacket, cracking its knuckles, rubble around its feet",,,,
-612,Capeworth,Rubbledillo,standard,3 Veteran,Boulderbrute,Stone/Brawl,-,"massive slate-blue rock armadillo rolling into a stone wall, team jacket torn, fists the size of boulders",,,,
-613,Capeworth,Ferretch,standard,1 Seedling,Ferretch,Mind,Level 22,"small ferret in a tiny teal lab coat and goggles, its body already a bit too long",,,,
-614,Capeworth,Ferretch,standard,2 Rookie,Elastoret,Mind/Cape,Level up at Volta Labs,"ferret stretching its body across a laboratory to grab three beakers at once, teal team suit",,,,
-615,Capeworth,Ferretch,standard,3 Veteran,Pliamind,Mind/Cape,-,"genius ferret stretched into a giant net around a falling rocket, teal team suit, equations floating",,,,
-616,Capeworth,Clearfrog,standard,1 Seedling,Clearfrog,Mind,Level 22,"small glass frog with see-through green skin and visible heart, a soft shimmering bubble around it",,,,
-617,Capeworth,Clearfrog,standard,2 Rookie,Glassprite,Mind/Radiant,Max Bond,"glass frog fading in and out of view, projecting a glimmering force-field dome over its friends",,,,
-618,Capeworth,Clearfrog,standard,3 Veteran,Aegifrog,Mind/Radiant,-,"graceful glass frog heroine almost invisible except for glowing outlines, holding up giant force-field walls",,,,
+603,Capeworth,Frostbill,standard,1 Seedling,Frostbill,Frost,Level 18,"tiny penguin with frost on its flippers, sliding on its belly over a short ice ramp, big grin",x,x,x,x
+604,Capeworth,Frostbill,standard,2 Rookie,Slidequin,Frost/Cape,Level 36 during a blizzard,"penguin made half of clear ice surfing along a twisting ice ramp it creates, frosty spikes on its head",x,x,x,x
+605,Capeworth,Frostbill,standard,3 Veteran,Glacierking,Frost/Cape,-,"penguin hero of pure glowing ice crystal, building giant ice bridges across the city, snowflakes everywhere",x,x,x,x
+606,Capeworth,Flareamander,standard,1 Seedling,Flareamander,Blaze,Level 28 knowing the move Ember Rise,"small red-orange salamander with flame-tipped toes, a big cocky grin, tiny sparks around it",x,x,x,x
+607,Capeworth,Flareamander,standard,2 Rookie,Pyromander,Blaze/Gale,Level 42,"salamander completely ablaze and flying, a fiery trail spelling a number in the sky",x,x,x,x
+608,Capeworth,Flareamander,standard,3 Veteran,Blazemander,Blaze/Gale,Level up with Ferretch's and Rubbledillo's lines in the party,"lean salamander wrapped in white-hot flame, flying loops over the city, a family-team patch glowing on its chest through the fire",x,x,x,x
+609,Capeworth,Flareamander,standard,4 Elite,Novamander,Blaze/Radiant,-,"blazing salamander hero burning like a small sun, fiery wings stretched over the skyline, its flame trail drawing a ring around the whole team",x,x,x,x
+610,Capeworth,Rubbledillo,standard,1 Seedling,Rubbledillo,Stone,Level 20,"small armadillo with slate-blue craggy rock plates, a little blue cap, rolled up into a ball",x,x,x,x
+611,Capeworth,Rubbledillo,standard,2 Rookie,Bricklo,Stone/Brawl,Level 42 with Flareamander's line in the party,"big lumpy slate-blue rock armadillo in a team jacket, cracking its knuckles, rubble around its feet",x,x,x,x
+612,Capeworth,Rubbledillo,standard,3 Veteran,Boulderbrute,Stone/Brawl,-,"massive slate-blue rock armadillo rolling into a stone wall, team jacket torn, fists the size of boulders",x,x,x,x
+613,Capeworth,Ferretch,standard,1 Seedling,Ferretch,Mind,Level 22,"small ferret in a tiny teal lab coat and goggles, its body already a bit too long",x,x,x,x
+614,Capeworth,Ferretch,standard,2 Rookie,Elastoret,Mind/Cape,Level up at Volta Labs,"ferret stretching its body across a laboratory to grab three beakers at once, teal team suit",x,x,x,x
+615,Capeworth,Ferretch,standard,3 Veteran,Pliamind,Mind/Cape,-,"genius ferret stretched into a giant net around a falling rocket, teal team suit, equations floating",x,x,x,x
+616,Capeworth,Clearfrog,standard,1 Seedling,Clearfrog,Mind,Level 22,"small glass frog with see-through green skin and visible heart, a soft shimmering bubble around it",x,x,x,x
+617,Capeworth,Clearfrog,standard,2 Rookie,Glassprite,Mind/Radiant,Max Bond,"glass frog fading in and out of view, projecting a glimmering force-field dome over its friends",x,x,x,x
+618,Capeworth,Clearfrog,standard,3 Veteran,Aegifrog,Mind/Radiant,-,"graceful glass frog heroine almost invisible except for glowing outlines, holding up giant force-field walls",x,x,x,x
 619,Capeworth,Calfdoom,standard,1 Seedling,Calfdoom,Dread,Level 22,"small copper-brown bull calf with filed-down horn stubs, one oversized stone hoof, a little trench coat",,,,
 620,Capeworth,Calfdoom,standard,2 Rookie,Stonehoof,Dread/Brawl,Level 40 with Hero alignment (or Level 40 with Villain alignment in the Cancelled Issue -> Doomhorn),"copper-brown bull investigator in a tattered duster, punching with a huge stone hoof, horn stubs smoking",,,,
 621,Capeworth,Calfdoom,standard,3 Veteran,Hornhunter,Brawl/Cape,Max Bond,"HERO PATH: rugged bull monster-hunter in a tattered duster with a revolver and stone gauntlet hoof, filed horns",,,,
