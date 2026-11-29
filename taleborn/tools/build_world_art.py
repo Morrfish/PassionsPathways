@@ -2020,6 +2020,27 @@ def build_maps(areas):
                ("CRD-10", "Post-credits: the red beam", "a red beam shooting up from the Grand Anthology into storm clouds where a shadowy floating island appears"),
                ("CRD-11", "True ending: Edmund and Hush", "an old man in a rumpled white suit hugging a small round owl-like Echo on a cloud island at sunrise, Grandpa Wren beside them"),
                ("CRD-12", "True ending: Quillion", "a great feathered serpent-bird of pages and ink unfolding its wings over all seven realms, the player writing on the last page")]
+    # Opening picture book (owner 2026-11-29): Grandpa Wren reads it the night before Echoweaver Day; see story/01 PRO-M00.
+    OPN_STYLE = ("Full-screen storybook illustration, 1920 x 1080, drawn like a painted page in a cozy old picture book but in the "
+                 "same detailed pixel art style as the game: warm candlelight colors, soft paper texture at the edges. "
+                 "Characters and creatures may appear. No text, no letters, no speech bubbles.")
+    opening = [
+        ("OPN-01", "Opening 1: Quillion writes the Realms", "a great feathered serpent-bird made of pages and ink, its quill-crest glowing gold, writing glowing lines across a night sky; six small worlds bloom out of the lines like pop-up book pages (cherry blossoms, a comic-book city, a black-and-white cartoon town, golden cloud temples, green pixel hills, a foggy pine forest)"),
+        ("OPN-02", "Opening 2: the first Echoes", "crowds of people from the six worlds laughing, cheering and gasping over stories by firelight and lamplight; small glowing creatures of every kind step out of the light rising from them, blinking, newly made"),
+        ("OPN-03", "Opening 3: the Everbook", "a giant open book on a carved wooden stand in a round stone hall with a glass dome, taller than a grown-up; every page shows a different creature drawn in living ink that seems to move; gold ribbon bookmark, a gold clasp, and a single glowing golden map page at the front"),
+        ("OPN-04", "Opening 4: two young Echoweavers", "two teenage best friends standing in front of a tall stone arch carved with feathers (the Rift Gate), grinning, packs on their backs; one is big and broad with a mop of brown hair and an apron tied round his waist; the other is thin with neat dark hair, his face turned away toward the arch, a tiny round owl chick on his shoulder"),
+        ("OPN-05", "Opening 5: the journey", "a storybook montage of the same two friends travelling through six worlds in panels that blend together: cherry blossoms, a comic-book city rooftop, a black-and-white cartoon street, golden temples above clouds, chunky green pixel hills, a foggy pine forest; friendly creatures of every kind walking with them"),
+        ("OPN-06", "Opening 6: the sky opens", "a stormy night above a small cozy village on a green island; a jagged crack of red light opens in the clouds, showing a dark floating island; the tiny owl flies up into the red light while the thin friend reaches after it from a hilltop; the crack is closing"),
+        ("OPN-07", "Opening 7: the friend walks away", "the thin friend, now a young man in a pale coat, walking away into a blank white papery nothingness with his back turned and a long shadow; the big friend stands at the stone arch holding a loaf of bread, watching him go, sad"),
+        ("OPN-08", "Opening 8: six saved pages", "close-up of an old man's big floury hands holding six small glowing book pages, each with a sleeping baby creature curled on it: a little monkey in a training gi, a puppy with a tiny cape, a black-and-white cartoon mouse with a bow tie, a baby goat with a tiny storm cloud over its head, a small red-capped mushroom creature, and a pair of huge furry feet poking out from under a page"),
+        ("OPN-09", "Opening 9: the break-in", "night view through a round attic window with rain on the glass: across the village a library's glass dome glows from inside; figures in grey hoodies with a thick black bar across the chest crouch on its roof; a tall figure in a white suit with a smooth blank-paper mask and a giant red pen stands over a huge open book under the dome"),
+        ("OPN-10", "Opening 10: the Everbook is torn", "inside the glass-domed library: the giant red pen slashes and the huge book tears; thousands of white pages burst up through the broken dome like a flock of birds and stream away into the night toward a glowing stone arch on the horizon"),
+        ("OPN-11", "Opening 11: the morning after", "morning light on a cozy village of bakeries and cottages; the pet creatures in the windows and on the rooftops have become flat white pencil sketches, blank and confused; the far edges of the island have faded to unfinished white paper like an unfinished drawing"),
+    ]
+    for cid, title, desc in opening:
+        add(S, cid, title, f"{OPN_STYLE} {desc}.",
+            [f1(cid, "opening", "PRO", title, SCREEN, f"assets/opening/{cid}_{slug(title)}.png")], group="Opening story panels",
+            note="Shown full screen while Grandpa reads the opening story (story/01 PRO-M00). Make these right after the player layers.")
     for cid, title, desc in credits:
         add(S, cid, title, f"{BASE_SCENE} Credits illustration, 1920 x 1080, warm storybook mood: {desc}. Characters may appear here. No text.",
             [f1(cid, "credits", "ALL", title, SCREEN, f"assets/credits/{cid}_{slug(title)}.png")], group="Credits art")

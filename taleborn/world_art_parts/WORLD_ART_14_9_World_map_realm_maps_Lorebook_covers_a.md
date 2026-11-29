@@ -147,6 +147,96 @@ Final size: 1200 x 1600. File: `assets/ui/covers/COV-MAR_lorebook_chapter_divide
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. a decorative chapter title page for The Midnight Marquee (no words): a framed vignette of the realm (a horror-movie realm of floating cloud islands under a blood-red moon, each island a movie set (summer camp, suburb, dollhouse, carnival, video store, farmhouse and cornfield, mall, arctic outpost, beach town), joined by rope bridges and cable cars. Spooky-fun, never gory) inside a border in its colors (blood-moon red, midnight purple, old-film sepia and flickering projector white). Fill the image, portrait 3:4, no letters.
 ```
 
+### Opening story panels
+
+**OPN-01: Opening 1: Quillion writes the Realms**  
+Final size: 1920 x 1080. File: `assets/opening/OPN-01_opening_1_quillion_writes_the_realms.png`  
+_Shown full screen while Grandpa reads the opening story (story/01 PRO-M00). Make these right after the player layers._
+
+```
+Full-screen storybook illustration, 1920 x 1080, drawn like a painted page in a cozy old picture book but in the same detailed pixel art style as the game: warm candlelight colors, soft paper texture at the edges. Characters and creatures may appear. No text, no letters, no speech bubbles. a great feathered serpent-bird made of pages and ink, its quill-crest glowing gold, writing glowing lines across a night sky; six small worlds bloom out of the lines like pop-up book pages (cherry blossoms, a comic-book city, a black-and-white cartoon town, golden cloud temples, green pixel hills, a foggy pine forest).
+```
+
+**OPN-02: Opening 2: the first Echoes**  
+Final size: 1920 x 1080. File: `assets/opening/OPN-02_opening_2_the_first_echoes.png`  
+_Shown full screen while Grandpa reads the opening story (story/01 PRO-M00). Make these right after the player layers._
+
+```
+Full-screen storybook illustration, 1920 x 1080, drawn like a painted page in a cozy old picture book but in the same detailed pixel art style as the game: warm candlelight colors, soft paper texture at the edges. Characters and creatures may appear. No text, no letters, no speech bubbles. crowds of people from the six worlds laughing, cheering and gasping over stories by firelight and lamplight; small glowing creatures of every kind step out of the light rising from them, blinking, newly made.
+```
+
+**OPN-03: Opening 3: the Everbook**  
+Final size: 1920 x 1080. File: `assets/opening/OPN-03_opening_3_the_everbook.png`  
+_Shown full screen while Grandpa reads the opening story (story/01 PRO-M00). Make these right after the player layers._
+
+```
+Full-screen storybook illustration, 1920 x 1080, drawn like a painted page in a cozy old picture book but in the same detailed pixel art style as the game: warm candlelight colors, soft paper texture at the edges. Characters and creatures may appear. No text, no letters, no speech bubbles. a giant open book on a carved wooden stand in a round stone hall with a glass dome, taller than a grown-up; every page shows a different creature drawn in living ink that seems to move; gold ribbon bookmark, a gold clasp, and a single glowing golden map page at the front.
+```
+
+**OPN-04: Opening 4: two young Echoweavers**  
+Final size: 1920 x 1080. File: `assets/opening/OPN-04_opening_4_two_young_echoweavers.png`  
+_Shown full screen while Grandpa reads the opening story (story/01 PRO-M00). Make these right after the player layers._
+
+```
+Full-screen storybook illustration, 1920 x 1080, drawn like a painted page in a cozy old picture book but in the same detailed pixel art style as the game: warm candlelight colors, soft paper texture at the edges. Characters and creatures may appear. No text, no letters, no speech bubbles. two teenage best friends standing in front of a tall stone arch carved with feathers (the Rift Gate), grinning, packs on their backs; one is big and broad with a mop of brown hair and an apron tied round his waist; the other is thin with neat dark hair, his face turned away toward the arch, a tiny round owl chick on his shoulder.
+```
+
+**OPN-05: Opening 5: the journey**  
+Final size: 1920 x 1080. File: `assets/opening/OPN-05_opening_5_the_journey.png`  
+_Shown full screen while Grandpa reads the opening story (story/01 PRO-M00). Make these right after the player layers._
+
+```
+Full-screen storybook illustration, 1920 x 1080, drawn like a painted page in a cozy old picture book but in the same detailed pixel art style as the game: warm candlelight colors, soft paper texture at the edges. Characters and creatures may appear. No text, no letters, no speech bubbles. a storybook montage of the same two friends travelling through six worlds in panels that blend together: cherry blossoms, a comic-book city rooftop, a black-and-white cartoon street, golden temples above clouds, chunky green pixel hills, a foggy pine forest; friendly creatures of every kind walking with them.
+```
+
+**OPN-06: Opening 6: the sky opens**  
+Final size: 1920 x 1080. File: `assets/opening/OPN-06_opening_6_the_sky_opens.png`  
+_Shown full screen while Grandpa reads the opening story (story/01 PRO-M00). Make these right after the player layers._
+
+```
+Full-screen storybook illustration, 1920 x 1080, drawn like a painted page in a cozy old picture book but in the same detailed pixel art style as the game: warm candlelight colors, soft paper texture at the edges. Characters and creatures may appear. No text, no letters, no speech bubbles. a stormy night above a small cozy village on a green island; a jagged crack of red light opens in the clouds, showing a dark floating island; the tiny owl flies up into the red light while the thin friend reaches after it from a hilltop; the crack is closing.
+```
+
+**OPN-07: Opening 7: the friend walks away**  
+Final size: 1920 x 1080. File: `assets/opening/OPN-07_opening_7_the_friend_walks_away.png`  
+_Shown full screen while Grandpa reads the opening story (story/01 PRO-M00). Make these right after the player layers._
+
+```
+Full-screen storybook illustration, 1920 x 1080, drawn like a painted page in a cozy old picture book but in the same detailed pixel art style as the game: warm candlelight colors, soft paper texture at the edges. Characters and creatures may appear. No text, no letters, no speech bubbles. the thin friend, now a young man in a pale coat, walking away into a blank white papery nothingness with his back turned and a long shadow; the big friend stands at the stone arch holding a loaf of bread, watching him go, sad.
+```
+
+**OPN-08: Opening 8: six saved pages**  
+Final size: 1920 x 1080. File: `assets/opening/OPN-08_opening_8_six_saved_pages.png`  
+_Shown full screen while Grandpa reads the opening story (story/01 PRO-M00). Make these right after the player layers._
+
+```
+Full-screen storybook illustration, 1920 x 1080, drawn like a painted page in a cozy old picture book but in the same detailed pixel art style as the game: warm candlelight colors, soft paper texture at the edges. Characters and creatures may appear. No text, no letters, no speech bubbles. close-up of an old man's big floury hands holding six small glowing book pages, each with a sleeping baby creature curled on it: a little monkey in a training gi, a puppy with a tiny cape, a black-and-white cartoon mouse with a bow tie, a baby goat with a tiny storm cloud over its head, a small red-capped mushroom creature, and a pair of huge furry feet poking out from under a page.
+```
+
+**OPN-09: Opening 9: the break-in**  
+Final size: 1920 x 1080. File: `assets/opening/OPN-09_opening_9_the_break_in.png`  
+_Shown full screen while Grandpa reads the opening story (story/01 PRO-M00). Make these right after the player layers._
+
+```
+Full-screen storybook illustration, 1920 x 1080, drawn like a painted page in a cozy old picture book but in the same detailed pixel art style as the game: warm candlelight colors, soft paper texture at the edges. Characters and creatures may appear. No text, no letters, no speech bubbles. night view through a round attic window with rain on the glass: across the village a library's glass dome glows from inside; figures in grey hoodies with a thick black bar across the chest crouch on its roof; a tall figure in a white suit with a smooth blank-paper mask and a giant red pen stands over a huge open book under the dome.
+```
+
+**OPN-10: Opening 10: the Everbook is torn**  
+Final size: 1920 x 1080. File: `assets/opening/OPN-10_opening_10_the_everbook_is_torn.png`  
+_Shown full screen while Grandpa reads the opening story (story/01 PRO-M00). Make these right after the player layers._
+
+```
+Full-screen storybook illustration, 1920 x 1080, drawn like a painted page in a cozy old picture book but in the same detailed pixel art style as the game: warm candlelight colors, soft paper texture at the edges. Characters and creatures may appear. No text, no letters, no speech bubbles. inside the glass-domed library: the giant red pen slashes and the huge book tears; thousands of white pages burst up through the broken dome like a flock of birds and stream away into the night toward a glowing stone arch on the horizon.
+```
+
+**OPN-11: Opening 11: the morning after**  
+Final size: 1920 x 1080. File: `assets/opening/OPN-11_opening_11_the_morning_after.png`  
+_Shown full screen while Grandpa reads the opening story (story/01 PRO-M00). Make these right after the player layers._
+
+```
+Full-screen storybook illustration, 1920 x 1080, drawn like a painted page in a cozy old picture book but in the same detailed pixel art style as the game: warm candlelight colors, soft paper texture at the edges. Characters and creatures may appear. No text, no letters, no speech bubbles. morning light on a cozy village of bakeries and cottages; the pet creatures in the windows and on the rooftops have become flat white pencil sketches, blank and confused; the far edges of the island have faded to unfinished white paper like an unfinished drawing.
+```
+
 ### Credits art
 
 **CRD-01: Credits: the journey begins**  

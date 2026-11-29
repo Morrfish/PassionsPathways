@@ -118,11 +118,11 @@ dex,region,line,kind,stage,name,types,evolves_next,look,front_sprite,back_sprite
 112-A,Toonvale,Inkara,sovereign,Awakened,Inkara (Final Cut Form),Toon/Radiant,-,"body ringed by a glowing animation-cel halo and film strips (awakened form of: great inkwell serpent with a fountain-pen nib for a head, drawing rainbow lines in the air)",,,,n/a (battle-only form)
 113,Toonvale,Erazor,sovereign,Sovereign,Erazor,Toon/Shadow,Awaken via Pact (see design doc),"giant pink and grey rubber eraser beast, everything behind it erased to blank white, crumbs swirling",,,,
 113-A,Toonvale,Erazor,sovereign,Awakened,Erazor (Delete Form),Toon/Shadow,-,"body becomes a hollow white void drawn only as an outline (awakened form of: giant pink and grey rubber eraser beast, everything behind it erased to blank white, crumbs swirling)",,,,n/a (battle-only form)
-114,Pantheos,Bleatbolt,starter,1 Seedling,Bleatbolt,Divine,Level 16,baby goat with lightning-bolt horns and a tiny storm cloud over its head,,,,
-115,Pantheos,Bleatbolt,starter,2 Rookie,Thundram,Divine/Volt,Level 32 during a thunderstorm,"young ram with a red cape, crackling horns and a small hammer charm",,,,
-116,Pantheos,Bleatbolt,starter,3 Veteran,Stormhorn,Divine/Volt,Use a Storm Hammer,"mighty goat pulling a chariot, hammer-shaped horns, wild white beard",,,,
-117,Pantheos,Bleatbolt,starter,4 Elite,Raikram,Volt/Gale,Level 55 on the Sky Bridge,"storm ram with a ring of thunder drums floating behind it, eagle-feather mane",,,,
-118,Pantheos,Bleatbolt,starter,5 Ascended,Allthunder,Divine/Volt,-,"colossal sky-father goat with a lightning bolt, hammer and drum ring, golden laurel",,,,
+114,Pantheos,Bleatbolt,starter,1 Seedling,Bleatbolt,Divine,Level 16,baby goat with lightning-bolt horns and a tiny storm cloud over its head,x,x,x,x
+115,Pantheos,Bleatbolt,starter,2 Rookie,Thundram,Divine/Volt,Level 32 during a thunderstorm,"young ram with a red cape, crackling horns and a small hammer charm",x,x,x,x
+116,Pantheos,Bleatbolt,starter,3 Veteran,Stormhorn,Divine/Volt,Use a Storm Hammer,"mighty goat pulling a chariot, hammer-shaped horns, wild white beard",x,x,x,x
+117,Pantheos,Bleatbolt,starter,4 Elite,Raikram,Volt/Gale,Level 55 on the Sky Bridge,"storm ram with a ring of thunder drums floating behind it, eagle-feather mane",x,x,x,x
+118,Pantheos,Bleatbolt,starter,5 Ascended,Allthunder,Divine/Volt,-,"colossal sky-father goat with a lightning bolt, hammer and drum ring, golden laurel",x,x,x,x
 119,Pantheos,Duatpup,standard,1 Seedling,Duatpup,Spirit,Level 17 at dusk,black jackal puppy with a gold collar and blue eyeliner markings,,,,
 120,Pantheos,Duatpup,standard,2 Rookie,Sandjackal,Spirit/Stone,Level up inside the Great Pyramid,jackal in a gold-striped headdress with an ankh charm,,,,
 121,Pantheos,Duatpup,standard,3 Veteran,Embalmor,Spirit/Divine,Use a Feather of Truth,tall jackal priest wrapped in linen strips holding a crook and flail,,,,
@@ -157,11 +157,11 @@ dex,region,line,kind,stage,name,types,evolves_next,look,front_sprite,back_sprite
 149-A,Pantheos,Solarchon,sovereign,Awakened,Solarchon (Eclipse Form),Blaze/Divine,-,"sun covered by a black disc with a wild corona of flame (awakened form of: radiant sun-disk falcon-lion with a halo of rays, golden mask and bronze mirror)",,,,n/a (battle-only form)
 150,Pantheos,Nyxarion,sovereign,Sovereign,Nyxarion,Shadow/Divine,Awaken via Pact (see design doc),star-veiled moth-serpent goddess of night with crescent horns and a cloak of stars,,,,
 150-A,Pantheos,Nyxarion,sovereign,Awakened,Nyxarion (Eclipse Form),Shadow/Divine,-,the night sky opens into a full galaxy behind her (awakened form of: star-veiled moth-serpent goddess of night with crescent horns and a cloak of stars),,,,n/a (battle-only form)
-151,Respawn Reach,Shroomy,starter,1 Seedling,Shroomy,Pixel,Use a Grow Shroom (Lv 15+),"small red-capped mushroom sprite with white spots, bushy mustache and tiny overalls",,,,
-152,Respawn Reach,Shroomy,starter,2 Rookie,Jumpcap,Pixel/Brawl,Use a Flame Bloom (Lv 30+),taller mushroom in blue overalls mid-jump with a fist raised,,,,
-153,Respawn Reach,Shroomy,starter,3 Veteran,Flarecap,Pixel/Blaze,Use an Invinci-Star (Lv 42+),white and red mushroom tossing a bouncing fireball,,,,
-154,Respawn Reach,Shroomy,starter,4 Elite,Starcap,Pixel/Radiant,Use a Hero Leaf (Lv 55+),rainbow-flashing invincible mushroom surrounded by star sparkles,,,,
-155,Respawn Reach,Shroomy,starter,5 Ascended,Legendcap,Pixel/Radiant,-,"giant mushroom hero with a cape, striped raccoon-like tail and a golden crown cap",,,,
+151,Respawn Reach,Shroomy,starter,1 Seedling,Shroomy,Pixel,Use a Grow Shroom (Lv 15+),"small red-capped mushroom sprite with white spots, bushy mustache and tiny overalls",x,x,x,x
+152,Respawn Reach,Shroomy,starter,2 Rookie,Jumpcap,Pixel/Brawl,Use a Flame Bloom (Lv 30+),taller mushroom in blue overalls mid-jump with a fist raised,x,x,x,x
+153,Respawn Reach,Shroomy,starter,3 Veteran,Flarecap,Pixel/Blaze,Use an Invinci-Star (Lv 42+),white and red mushroom tossing a bouncing fireball,x,x,x,x
+154,Respawn Reach,Shroomy,starter,4 Elite,Starcap,Pixel/Radiant,Use a Hero Leaf (Lv 55+),rainbow-flashing invincible mushroom surrounded by star sparkles,x,x,x,x
+155,Respawn Reach,Shroomy,starter,5 Ascended,Legendcap,Pixel/Radiant,-,"giant mushroom hero with a cape, striped raccoon-like tail and a golden crown cap",x,x,x,x
 156,Respawn Reach,Rollpip,standard,1 Seedling,Rollpip,Gale,"Walk 3,000 steps with it leading","small blue pangolin with red sneakers, half curled into a ball",,,,
 157,Respawn Reach,Rollpip,standard,2 Rookie,Dashadillo,Gale/Volt,Level 30,pangolin sprinting with speed lines and spiky blue scales,,,,
 158,Respawn Reach,Rollpip,standard,3 Veteran,Spindash,Gale/Volt,Win 10 battles in 3 turns or fewer,pangolin spinning as a bladed blue ball with a shockwave ring,,,,
@@ -196,11 +196,11 @@ dex,region,line,kind,stage,name,types,evolves_next,look,front_sprite,back_sprite
 186-A,Respawn Reach,Respawnix,sovereign,Awakened,Respawnix (New Game+ Form),Blaze/Pixel,-,"rainbow pixel wings and a crown, counters spinning (awakened form of: phoenix made of green and gold pixels trailing extra-life heart icons)",,,,n/a (battle-only form)
 187,Respawn Reach,Nullcrash,sovereign,Sovereign,Nullcrash,Pixel/Shadow,Awaken via Pact (see design doc),corrupted data kraken with missing-texture checkerboard skin and tentacles of glitched code,,,,
 187-A,Respawn Reach,Nullcrash,sovereign,Awakened,Nullcrash (Blue Screen Form),Pixel/Shadow,-,body breaks into scrambled floating squares over a blue error screen (awakened form of: corrupted data kraken with missing-texture checkerboard skin and tentacles of glitched code),,,,n/a (battle-only form)
-188,Hollowmere,Footling,starter,1 Seedling,Footling,Dread,Level 16,small shaggy brown ape-child with huge feet and pine needles in its fur,,,,
-189,Hollowmere,Footling,starter,2 Rookie,Shagfoot,Dread/Brawl,Level 32,lanky hairy forest ape caught mid-stride like a blurry photo,,,,
-190,Hollowmere,Footling,starter,3 Veteran,Sasquatchet,Dread/Brawl,Level up on Frostpeak (snowy mountain),"big muscular forest giant carrying a log, footprint trail behind it",,,,
-191,Hollowmere,Footling,starter,4 Elite,Yetimount,Frost/Dread,Level 55 after the 'Last Sighting' story chapter,white-furred mountain ape with icicle claws and snowy breath,,,,
-192,Hollowmere,Footling,starter,5 Ascended,Gigantopith,Stone/Dread,-,colossal ancient ape with mossy boulder shoulders and trees growing from its back,,,,
+188,Hollowmere,Footling,starter,1 Seedling,Footling,Dread,Level 16,small shaggy brown ape-child with huge feet and pine needles in its fur,x,x,x,x
+189,Hollowmere,Footling,starter,2 Rookie,Shagfoot,Dread/Brawl,Level 32,lanky hairy forest ape caught mid-stride like a blurry photo,x,x,x,x
+190,Hollowmere,Footling,starter,3 Veteran,Sasquatchet,Dread/Brawl,Level up on Frostpeak (snowy mountain),"big muscular forest giant carrying a log, footprint trail behind it",x,x,x,x
+191,Hollowmere,Footling,starter,4 Elite,Yetimount,Frost/Dread,Level 55 after the 'Last Sighting' story chapter,white-furred mountain ape with icicle claws and snowy breath,x,x,x,x
+192,Hollowmere,Footling,starter,5 Ascended,Gigantopith,Stone/Dread,-,colossal ancient ape with mossy boulder shoulders and trees growing from its back,x,x,x,x
 193,Hollowmere,Ripplet,standard,1 Seedling,Ripplet,Tide,Level 15,baby long-necked lake reptile peeking out of water with round flippers,,,,
 194,Hollowmere,Ripplet,standard,2 Rookie,Lochling,Tide/Dread,Level up in fog,green plesiosaur with a tartan-patterned fin,,,,
 195,Hollowmere,Ripplet,standard,3 Veteran,Nessaur,Tide/Dread,Level up in Loch Morrow at night,long-necked lake monster with humps showing above the water,,,,
@@ -649,22 +649,22 @@ dex,region,line,kind,stage,name,types,evolves_next,look,front_sprite,back_sprite
 633,Capeworth,Songale,standard,1 Seedling,Songale,Gale,Level 22,"small brown nightingale in a tiny leather jacket, beak open in a loud chirp with sound rings",x,x,x,x
 634,Capeworth,Songale,standard,2 Rookie,Shriekgale,Gale/Brawl,Knows the move Sonic Cry,"nightingale in a denim-blue bomber jacket, high kick, sonic rings shattering a window",x,x,x,x
 635,Capeworth,Songale,standard,3 Veteran,Sonicrest,Gale/Brawl,-,"powerful nightingale heroine unleashing a sonic wave that rips up the street, blue bomber jacket flying",x,x,x,x
-636,Capeworth,Hoodlynx,standard,1 Seedling,Hoodlynx,Mind,Level 22,"little lynx kitten in a deep indigo hooded cloak, a glowing rune mark on its forehead, reading a book",,,,
-637,Capeworth,Hoodlynx,standard,2 Rookie,Empalynx,Mind/Shadow,Level 40 with Hero alignment holding a Hero Snack (or Level 40 with Villain alignment at night -> Hexlynx),"lynx in an indigo hooded cloak floating cross-legged, dark soul-shaped energy coiling from its paws",,,,
-638,Capeworth,Hoodlynx,standard,3 Veteran,Haloynx,Mind/Radiant,Max Bond,"PURIFIED PATH: lynx in a pure white hooded cloak, the rune mark glowing white, a soul-shaped bird of light rising",,,,
-639,Capeworth,Hoodlynx,standard,4 Elite,Dawnlynx,Radiant/Spirit,-,"PURIFIED PATH: serene lynx sorceress in white and gold, giant bird of light behind her, darkness sealed away",,,,
-640,Capeworth,Hoodlynx,standard,3 Veteran (branch),Hexlynx,Mind/Dread,Max Bond,"SPLIT PATH: CORRUPTED PATH: lynx in a crimson-lined black cloak with four glowing red eyes, dark energy horns",,,,
-641,Capeworth,Hoodlynx,standard,4 Elite (branch),Demonlynx,Dread/Shadow,-,"SPLIT PATH: CORRUPTED PATH: giant shadow lynx with four red eyes and a cloak of living darkness, a demon throne behind it",,,,
-642,Capeworth,Crackleglide,standard,1 Seedling,Crackleglide,Volt,Level 20 in Sparkton,"small sugar glider with fur standing up from static, sparks popping, wearing a baseball cap backwards",,,,
-643,Capeworth,Crackleglide,standard,2 Rookie,Zapglider,Volt/Cape,Level 38 during a thunderstorm,"sugar glider in a long coat and cap riding a hovering metal trash-can lid, electric arcs between its paws",,,,
-644,Capeworth,Crackleglide,standard,3 Veteran,Shocksurge,Volt/Cape,-,"sugar glider hero crackling with electric field lines, surfing a lid through Sparkton's power lines",,,,
-645,Capeworth,Lunamoth,standard,1 Seedling,Lunamoth,Spirit,Level 22 at night,"small pale-green luna moth wrapped in white bandage-like silk, tiny crescent darts in its feelers",,,,
-646,Capeworth,Lunamoth,standard,2 Rookie,Crescentmoth,Spirit/Cape,Level up under a full moon on Rooftop Run,luna moth vigilante in a white hooded cloak throwing silver crescent darts across a moonlit rooftop,,,,
-647,Capeworth,Lunamoth,standard,3 Veteran,Moonsentry,Spirit/Divine,-,"towering luna moth in white wrappings and a hooded cape, a giant glowing moon behind it, three masks orbiting",,,,
-648,Capeworth,Molegrand,standard,1 Seedling,Molegrand,Mind,Level 24 holding a Hero Day Fund coin,"small naked mole rat in a tiny business suit and tie, holding a briefcase, a scheming smirk",,,,
-649,Capeworth,Molegrand,standard,2 Rookie,Tycoonmole,Mind/Metal,Level 38 at Steele Tower,"naked mole rat billionaire in a gold and charcoal suit atop a corporate tower, a glowing rock in a case",,,,
-650,Capeworth,Molegrand,standard,3 Veteran,Powermole,Metal/Mind,Use an Arc Core with Villain alignment,"naked mole rat in a bulky gold and charcoal power-armor suit, chest cannon charging, cape-shaped thrusters",,,,
-651,Capeworth,Molegrand,standard,4 Elite,Megacorp,Metal/Dread,-,"giant naked mole rat in an enormous gold and charcoal war-suit, a skyline of its own towers glowing behind it",,,,
+636,Capeworth,Hoodlynx,standard,1 Seedling,Hoodlynx,Mind,Level 22,"little lynx kitten in a deep indigo hooded cloak, a glowing rune mark on its forehead, reading a book",x,x,x,x
+637,Capeworth,Hoodlynx,standard,2 Rookie,Empalynx,Mind/Shadow,Level 40 with Hero alignment holding a Hero Snack (or Level 40 with Villain alignment at night -> Hexlynx),"lynx in an indigo hooded cloak floating cross-legged, dark soul-shaped energy coiling from its paws",x,x,x,x
+638,Capeworth,Hoodlynx,standard,3 Veteran,Haloynx,Mind/Radiant,Max Bond,"PURIFIED PATH: lynx in a pure white hooded cloak, the rune mark glowing white, a soul-shaped bird of light rising",x,x,x,x
+639,Capeworth,Hoodlynx,standard,4 Elite,Dawnlynx,Radiant/Spirit,-,"PURIFIED PATH: serene lynx sorceress in white and gold, giant bird of light behind her, darkness sealed away",x,x,x,x
+640,Capeworth,Hoodlynx,standard,3 Veteran (branch),Hexlynx,Mind/Dread,Max Bond,"SPLIT PATH: CORRUPTED PATH: lynx in a crimson-lined black cloak with four glowing red eyes, dark energy horns",x,x,x,x
+641,Capeworth,Hoodlynx,standard,4 Elite (branch),Demonlynx,Dread/Shadow,-,"SPLIT PATH: CORRUPTED PATH: giant shadow lynx with four red eyes and a cloak of living darkness, a demon throne behind it",x,x,x,x
+642,Capeworth,Crackleglide,standard,1 Seedling,Crackleglide,Volt,Level 20 in Sparkton,"small sugar glider with fur standing up from static, sparks popping, wearing a baseball cap backwards",x,x,x,x
+643,Capeworth,Crackleglide,standard,2 Rookie,Zapglider,Volt/Cape,Level 38 during a thunderstorm,"sugar glider in a long coat and cap riding a hovering metal trash-can lid, electric arcs between its paws",x,x,x,x
+644,Capeworth,Crackleglide,standard,3 Veteran,Shocksurge,Volt/Cape,-,"sugar glider hero crackling with electric field lines, surfing a lid through Sparkton's power lines",x,x,x,x
+645,Capeworth,Lunamoth,standard,1 Seedling,Lunamoth,Spirit,Level 22 at night,"small pale-green luna moth wrapped in white bandage-like silk, tiny crescent darts in its feelers",x,x,x,x
+646,Capeworth,Lunamoth,standard,2 Rookie,Crescentmoth,Spirit/Cape,Level up under a full moon on Rooftop Run,luna moth vigilante in a white hooded cloak throwing silver crescent darts across a moonlit rooftop,x,x,x,x
+647,Capeworth,Lunamoth,standard,3 Veteran,Moonsentry,Spirit/Divine,-,"towering luna moth in white wrappings and a hooded cape, a giant glowing moon behind it, three masks orbiting",x,x,x,x
+648,Capeworth,Molegrand,standard,1 Seedling,Molegrand,Mind,Level 24 holding a Hero Day Fund coin,"small naked mole rat in a tiny business suit and tie, holding a briefcase, a scheming smirk",x,x,x,x
+649,Capeworth,Molegrand,standard,2 Rookie,Tycoonmole,Mind/Metal,Level 38 at Steele Tower,"naked mole rat billionaire in a gold and charcoal suit atop a corporate tower, a glowing rock in a case",x,x,x,x
+650,Capeworth,Molegrand,standard,3 Veteran,Powermole,Metal/Mind,Use an Arc Core with Villain alignment,"naked mole rat in a bulky gold and charcoal power-armor suit, chest cannon charging, cape-shaped thrusters",x,x,x,x
+651,Capeworth,Molegrand,standard,4 Elite,Megacorp,Metal/Dread,-,"giant naked mole rat in an enormous gold and charcoal war-suit, a skyline of its own towers glowing behind it",x,x,x,x
 652,Capeworth,Cardcraw,standard,1 Seedling,Cardcraw,Volt,Level 24,"small red crawfish holding a single glowing cyan card in one claw, a tiny patchwork bandana",,,,
 653,Capeworth,Cardcraw,standard,2 Rookie,Chargecraw,Volt/Shadow,Level up at Mayhem Isle's Boardwalk of Bad Ideas,"swaggering crawfish in a long patchwork duster, flicking glowing cyan cards that explode, spinning a staff",,,,
 654,Capeworth,Cardcraw,standard,3 Veteran,Kineticraw,Volt/Shadow,-,"dashing crawfish gambler in a patchwork duster, a fan of blazing cyan cards in each claw, glowing eyes",,,,
