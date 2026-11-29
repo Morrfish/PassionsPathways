@@ -42,8 +42,8 @@ jobs:
           node copy-app.js
           npx cap add android
           npx --yes @capacitor/assets@4.0.0 generate --android --iconBackgroundColor '#ffdeec' --splashBackgroundColor '#1e1626'
-          # hold it like a handheld: portrait, and let the phone keyboard push the page up
-          sed -i 's|android:name=".MainActivity"|android:name=".MainActivity"\n            android:screenOrientation="userPortrait"\n            android:windowSoftInputMode="adjustResize"|' android/app/src/main/AndroidManifest.xml
+          # any rotation (sideways gives a bigger screen), and let the phone keyboard push the page up
+          sed -i 's|android:name=".MainActivity"|android:name=".MainActivity"\n            android:screenOrientation="fullUser"\n            android:windowSoftInputMode="adjustResize"|' android/app/src/main/AndroidManifest.xml
           npx cap sync android
           mkdir -p ~/.android && cp debug.keystore ~/.android/debug.keystore
       - name: Build the APK
