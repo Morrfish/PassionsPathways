@@ -39,7 +39,7 @@ window.TB = window.TB || {};
             TB.text(o === "Debug Mode" ? dbgLabel() : o, x + bw / 2, y + 18, 42, on ? "#fff" : "#3a2a48", "center", 800);
             TB.hits.push({ x, y, w: bw, h: 84, fn: () => { sel = i; scene.key("ok"); } });
           });
-          TB.text("Arrows / WASD to move  ·  Z, Space or Enter to pick and talk  ·  Esc for the menu  ·  Shift to run  ·  F9: Debug page", W / 2, H - 50, 26, "#7a6a88", "center", 700);
+          TB.text(TB.handheld ? "D-pad to move  ·  A to pick and talk  ·  B to go back  ·  Start for the menu  ·  Select turns running on or off" : "Arrows / WASD to move  ·  Z, Space or Enter to pick and talk  ·  Esc for the menu  ·  Shift to run  ·  F9: Debug page", W / 2, H - 50, 26, "#7a6a88", "center", 700);
         },
         key(k) {
           if (k === "up" || k === "left") sel = (sel + opts.length - 1) % opts.length;
