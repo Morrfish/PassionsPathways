@@ -55,6 +55,7 @@ window.TB = window.TB || {};
   #hh-screen canvas { display: block; }
   #hh-brand { text-align: left; font-weight: 900; font-style: italic; letter-spacing: 1px; margin: 10px 6px 0;
     font-size: 15px; color: var(--hh-ink); flex: 0 0 auto; }
+  #hh-brand img { height: 30px; vertical-align: middle; }
   #hh-brand small { font-weight: 700; font-style: normal; letter-spacing: 3px; font-size: 10px; opacity: .7; margin-left: 6px; }
   #hh-controls { position: relative; flex: 1 1 auto; min-height: 0; display: grid;
     grid-template-columns: 1fr 1fr; grid-template-rows: 1fr auto; align-items: center; }
@@ -120,7 +121,7 @@ window.TB = window.TB || {};
       <div id="hh-bezel">
                 <div id="hh-screen"></div>
       </div>
-      <div id="hh-brand"><span id="hh-led"></span>TALEBORN<small>POCKET</small></div>
+      <div id="hh-brand"><span id="hh-led"></span><img src="../assets/logo/taleborn_logo_small.png" alt="Taleborn"><small>POCKET</small></div>
     </div>
     <div id="hh-controls">
       <div id="hh-dpad" aria-label="Direction pad">
