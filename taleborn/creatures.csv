@@ -572,20 +572,20 @@ dex,region,line,kind,stage,name,types,evolves_next,look,front_sprite,back_sprite
 556,Capeworth,Visorsier,standard,1 Seedling,Visorsier,Radiant,Level 20,"tiny tarsier with huge eyes covered by an amber wraparound visor, a glow leaking from the edges",x,x,x,x
 557,Capeworth,Visorsier,standard,2 Rookie,Beamsier,Radiant/Cape,Level 36 with a full party of 6,"tarsier in a navy and gold team suit firing an amber beam from its visor, one finger on the side switch",x,x,x,x
 558,Capeworth,Visorsier,standard,3 Veteran,Opticommand,Radiant/Cape,-,"commanding tarsier leader in navy and gold armor, visor blasting a wide amber beam, team insignia on its belt",x,x,x,x
-559,Capeworth,Glidefin,standard,1 Seedling,Glidefin,Gale,Level 24,"small chrome-blue flying fish skimming over waves on its wing-fins, tiny stars in its eyes",,,,
-560,Capeworth,Glidefin,standard,2 Rookie,Starskim,Metal/Gale,Level 44 with Hero alignment (or Level 44 with Villain alignment on the Sentinel -> Voidherald),"gleaming chrome-blue flying fish riding a comet-shaped skimboard through space, cosmic sparkles trailing",,,,
-561,Capeworth,Glidefin,standard,3 Veteran,Heraldfin,Metal/Divine,-,HERO PATH: noble chrome flying fish on a starlit skimboard shielding a blue planet from a wave of cosmic fire,,,,
-562,Capeworth,Glidefin,standard,3 Veteran (branch),Voidherald,Metal/Dread,-,"SPLIT PATH: VILLAIN PATH: tarnished dark-silver flying fish on a cracked skimboard, eyes of void, leading a planet-eater's shadow to a world",,,,
-563,Capeworth,Molesense,standard,1 Seedling,Molesense,Brawl,Level 20 at night,"little star-nosed mole in a tiny suit and round dark glasses, its pink star nose twitching",,,,
-564,Capeworth,Molesense,standard,2 Rookie,Radarmole,Brawl/Shadow,Level up in Gutter Alley during rain,"star-nosed mole in a maroon bandana blindfold and maroon suit, spinning a fighting cane, sound-ripple rings",,,,
-565,Capeworth,Molesense,standard,3 Veteran,Alleyward,Brawl/Shadow,-,"fearless star-nosed mole vigilante in dark maroon armor on a rainy rooftop, twin batons, radar rings glowing",,,,
-566,Capeworth,Cinderdingo,standard,1 Seedling,Cinderdingo,Blaze,Level 24 at night,"small sandy dingo pup in a leather jacket, smoke curling from its ears, a toy chain at its side",,,,
-567,Capeworth,Cinderdingo,standard,2 Rookie,Chaindingo,Blaze/Spirit,"Level up holding a Penance Chain while riding 1,000 steps","dingo biker whose head is wreathed in blue spirit flame, swinging a glowing chain, leather jacket studs",,,,
-568,Capeworth,Cinderdingo,standard,3 Veteran,Penancer,Spirit/Blaze,-,"towering dingo rider with a head of roaring blue spirit flame on a blazing wheeled motorbike, burning chain",,,,
-569,Capeworth,Wrenlet,standard,1 Seedling,Wrenlet,Gale,Level 16,"tiny wren in an orange vest and a little teal domino mask, doing a cartwheel on a trapeze bar",,,,
-570,Capeworth,Wrenlet,standard,2 Rookie,Sidewren,Gale/Cape,Level 34 with Nightpip's line in the party (or Level 34 at Halftone Harbor with no other Cape type in the party -> Soarwing),"acrobat wren in an orange and teal sidekick suit with a short yellow cape and domino mask, mid-flip",,,,
-571,Capeworth,Wrenlet,standard,3 Veteran,Partnerwren,Gale/Cape,Max Bond,"LOYAL PATH: confident wren beside a big-shadow mentor's silhouette, orange and teal suit, grapple gun",,,,
-572,Capeworth,Wrenlet,standard,4 Elite,Ladderwren,Cape/Shadow,-,"LOYAL PATH: veteran wren leading a whole team of young sidekicks, orange and teal armor, cape snapping",,,,
+559,Capeworth,Glidefin,standard,1 Seedling,Glidefin,Gale,Level 24,"small chrome-blue flying fish skimming over waves on its wing-fins, tiny stars in its eyes",x,x,x,x
+560,Capeworth,Glidefin,standard,2 Rookie,Starskim,Metal/Gale,Level 44 with Hero alignment (or Level 44 with Villain alignment on the Sentinel -> Voidherald),"gleaming chrome-blue flying fish riding a comet-shaped skimboard through space, cosmic sparkles trailing",x,x,x,x
+561,Capeworth,Glidefin,standard,3 Veteran,Heraldfin,Metal/Divine,-,HERO PATH: noble chrome flying fish on a starlit skimboard shielding a blue planet from a wave of cosmic fire,x,x,x,x
+562,Capeworth,Glidefin,standard,3 Veteran (branch),Voidherald,Metal/Dread,-,"SPLIT PATH: VILLAIN PATH: tarnished dark-silver flying fish on a cracked skimboard, eyes of void, leading a planet-eater's shadow to a world",x,x,x,x
+563,Capeworth,Molesense,standard,1 Seedling,Molesense,Brawl,Level 20 at night,"little star-nosed mole in a tiny suit and round dark glasses, its pink star nose twitching",x,x,x,x
+564,Capeworth,Molesense,standard,2 Rookie,Radarmole,Brawl/Shadow,Level up in Gutter Alley during rain,"star-nosed mole in a maroon bandana blindfold and maroon suit, spinning a fighting cane, sound-ripple rings",x,x,x,x
+565,Capeworth,Molesense,standard,3 Veteran,Alleyward,Brawl/Shadow,-,"fearless star-nosed mole vigilante in dark maroon armor on a rainy rooftop, twin batons, radar rings glowing",x,x,x,x
+566,Capeworth,Cinderdingo,standard,1 Seedling,Cinderdingo,Blaze,Level 24 at night,"small sandy dingo pup in a leather jacket, smoke curling from its ears, a toy chain at its side",x,x,x,x
+567,Capeworth,Cinderdingo,standard,2 Rookie,Chaindingo,Blaze/Spirit,"Level up holding a Penance Chain while riding 1,000 steps","dingo biker whose head is wreathed in blue spirit flame, swinging a glowing chain, leather jacket studs",x,x,x,x
+568,Capeworth,Cinderdingo,standard,3 Veteran,Penancer,Spirit/Blaze,-,"towering dingo rider with a head of roaring blue spirit flame on a blazing wheeled motorbike, burning chain",x,x,x,x
+569,Capeworth,Wrenlet,standard,1 Seedling,Wrenlet,Gale,Level 16,"tiny wren in an orange vest and a little teal domino mask, doing a cartwheel on a trapeze bar",x,x,x,x
+570,Capeworth,Wrenlet,standard,2 Rookie,Sidewren,Gale/Cape,Level 34 with Nightpip's line in the party (or Level 34 at Halftone Harbor with no other Cape type in the party -> Soarwing),"acrobat wren in an orange and teal sidekick suit with a short yellow cape and domino mask, mid-flip",x,x,x,x
+571,Capeworth,Wrenlet,standard,3 Veteran,Partnerwren,Gale/Cape,Max Bond,"LOYAL PATH: confident wren beside a big-shadow mentor's silhouette, orange and teal suit, grapple gun",x,x,x,x
+572,Capeworth,Wrenlet,standard,4 Elite,Ladderwren,Cape/Shadow,-,"LOYAL PATH: veteran wren leading a whole team of young sidekicks, orange and teal armor, cape snapping",x,x,x,x
 573,Capeworth,Wrenlet,standard,3 Veteran (branch),Soarwing,Gale/Shadow,Max Bond,"SPLIT PATH: SOLO PATH: grown-up wren in a sleek midnight-purple suit with a gold swallow stripe, twin fighting sticks, no cape",,,,
 574,Capeworth,Wrenlet,standard,4 Elite (branch),Skystride,Gale/Cape,-,SPLIT PATH: SOLO PATH: legendary wren acrobat in midnight purple and gold diving between skyscrapers of its own city,,,,
 575,Capeworth,Possumlaw,standard,1 Seedling,Possumlaw,Mind,Level 22,"neat little opossum in a cream suit and tie holding a law book and a silver coin, earnest smile",,,,
