@@ -74,13 +74,18 @@ window.TB = window.TB || {};
         { id: "elder", x: 10, y: 19, look: TB.LOOKS.elder, dir: "right", talk: async () => { await TB.say("MRS. BRAMBLE", "Echoweaver Day! In my day we walked to the Rift Gate uphill. Both ways."); await TB.say("MRS. BRAMBLE", "Your grandpa was the best Echoweaver this village ever saw. Don't tell him I said so."); } },
         { id: "grandpa_gate", x: 16, y: 6, look: TB.LOOKS.grandpa, dir: "up", cond: () => TB.flag("LAB_DONE") && !TB.flag("PROLOGUE_DONE"), talk: () => STORY().gateScene() },
         { id: "prof_gate", x: 19, y: 5, look: TB.LOOKS.professor, dir: "up", cond: () => TB.flag("LAB_DONE") && !TB.flag("PROLOGUE_DONE"), talk: () => STORY().gateScene() },
+        { id: "rory", x: 21, y: 7, look: TB.LOOKS.rory, dir: "down", cond: () => TB.flag("SAK_SEAL_1") && !TB.flag("PRO_S04_DONE"), talk: () => STORY().roryTalk() },
         { id: "sage_gate", x: 18, y: 5, look: TB.LOOKS.sage, dir: "up", cond: () => TB.flag("LAB_DONE") && !TB.flag("PROLOGUE_DONE"), talk: () => STORY().gateScene() },
       ],
       triggers: [
         { x: 15, y: 10, w: 6, h: 5, cond: () => TB.flag("PRO_M01_DONE") && !TB.flag("PRO_SAGE_SQUARE"), run: () => STORY().sageSquare() },
         { x: 16, y: 4, w: 4, h: 3, cond: () => TB.flag("LAB_DONE") && !TB.flag("PROLOGUE_DONE"), run: () => STORY().gateScene() },
       ],
-      onEnter: async () => { TB.banner("Prologue Village"); },
+      onEnter: async () => {
+        TB.banner("Prologue Village");
+        if (TB.flag("STARTER_CHOSEN") && !TB.flag("TOWN_ATTACK")) await STORY().townAttack();
+        else if (TB.flag("LAB_INTRO") && !TB.flag("STARTER_CHOSEN") && !TB.flag("ATTACK_SEEN")) { TB.setFlag("ATTACK_SEEN"); await TB.say("(Grey hoodies are running through the streets with sacks of pages. Everything is going pale. The bakery is just south of the square!)"); }
+      },
     };
   })();
 
@@ -95,11 +100,11 @@ window.TB = window.TB || {};
       warps: [{ x: 8, y: 8, to: "village", tx: 17, ty: 22, dir: "down" }],
       objects: [
         { x: 1, y: 3, use: async () => { await TB.say("Trays of cinnamon swirls. Still warm. A sign says 'Echoweavers eat free.'"); } },
-        { x: 9, y: 1, use: async () => { const c = await TB.choose(["Read it", "Leave it"], "Grandpa's worn picture book. The one he read you last night."); if (c === 0) await STORY().openingBook(true); } },
+        { x: 9, y: 1, use: async () => { const c = await TB.choose(["Read it", "Leave it"], "Grandpa's worn picture book. The one about where Echoes come from."); if (c === 0) await STORY().openingBook(true); } },
         { x: 8, y: 1, use: async () => { await TB.say("An old photo above the shelf: two young Echoweavers by the Rift Gate. One has an owl chick on his shoulder."); await TB.say("On the back, in faded pencil: 'W. and E. Forever partners.'"); } },
       ],
       npcs: [{ id: "grandpa", x: 6, y: 4, look: TB.LOOKS.grandpa, dir: "down", cond: () => !TB.flag("LAB_DONE") || TB.flag("PROLOGUE_DONE"), talk: () => STORY().grandpaTalk() }],
-      onEnter: async () => { if (!TB.flag("PRO_M01_DONE")) await STORY().riseAndShine(); },
+      onEnter: async () => { if (!TB.flag("PRO_M01_DONE")) await STORY().riseAndShine(); else if (TB.flag("LAB_INTRO") && !TB.flag("GRANDPA_STORY")) await STORY().grandpaStory(); },
     };
   })();
 
@@ -113,15 +118,14 @@ window.TB = window.TB || {};
       name: "Library-Lab", indoor: true, tiles: strs(g), floor: "#d8c09a", floor2: "#c0a47c", wall: "#efe6ff", carpet: "#8a7ad8",
       warps: [{ x: 8, y: 11, to: "village", tx: 8, ty: 11, dir: "down" }],
       objects: [
-        { x: 14, y: 3, draw: (px, py) => drawCase(px, py), use: async () => { await TB.say("The great stand where the Everbook lay. Only a few torn threads of gold ribbon are left. The Index Page is gone too."); } },
+        { x: 14, y: 3, draw: (px, py) => drawCase(px, py), use: async () => { await TB.say(TB.flag("EVERBOOK_TORN") ? "The great stand where the Everbook lay. Only a few torn threads of gold ribbon are left. The Index Page is gone too." : "The Everbook, on its great stand. Every Echo that ever lived has a page in it. The pages glow softly."); } },
         { x: 3, y: 1, use: async () => { await TB.say(TB.flag("INDEX_STOLEN") ? "Gertrude is a white pencil sketch. A note says: 'Get well soon, Gertrude!'" : "A book on Gertrude the bookshelf: 'The Genre Cycle Made Simple.' It has a circle drawn on the cover."); } },
       ],
       npcs: [
         { id: "prof", x: 8, y: 3, look: TB.LOOKS.professor, dir: "down", talk: () => STORY().professorTalk() },
-        { id: "sage_lab", x: 10, y: 8, look: TB.LOOKS.sage, dir: "up", cond: () => TB.flag("LAB_INTRO") && !TB.flag("LAB_DONE"), talk: async () => { await TB.say("SAGE", "Thousands of pages. Plot twist: I'm going to save more than you."); } },
         { id: "hoots", x: 12, y: 3, look: {}, dir: "down", drawFn: (px, py, t) => TB.drawCreature(TB.findSpecies("Hootlet"), "front", px + 2, py - 10 + Math.sin(t * 2) * 3, 60), talk: async () => { await TB.say("PROFESSOR HOOTS", "Hoo. Hoo-hoo. (He blinks at you very wisely.)"); } },
       ],
-      onEnter: async () => { if (TB.flag("RIVAL_1") && !TB.flag("LAB_INTRO")) await STORY().labIntro(); },
+      onEnter: async () => { if (TB.flag("PRO_M01_DONE") && !TB.flag("LAB_INTRO")) await STORY().labIntro(); },
     };
   })();
 

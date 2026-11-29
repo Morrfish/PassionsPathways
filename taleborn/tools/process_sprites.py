@@ -317,7 +317,7 @@ def line_rows(line_id, alt=False):
     """Look up the creatures of a prompt ID like SAK-01 from the roster CSV order.
     alt=True gives the split-path or multi-form creatures (the -X sheets) instead of the main line."""
     codes = {"SAK": "Sakuraden", "CAP": "Capeworth", "TOO": "Toonvale", "PAN": "Pantheos",
-             "RES": "Respawn Reach", "HOL": "Hollowmere", "MAR": "The Midnight Marquee"}
+             "RES": "Respawn Reach", "HOL": "Hollowmere", "MAR": "The Midnight Marquee", "ELS": "Elsewhere"}
     code, num = line_id.split("-")[:2]
     rows = [r for r in csv.DictReader(open(CSV)) if r["region"] == codes[code] and r["kind"] != "sovereign"]
     lines = []
