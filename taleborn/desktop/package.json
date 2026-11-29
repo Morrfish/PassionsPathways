@@ -12,10 +12,25 @@
   },
   "build": {
     "appId": "org.passionspathways.taleborn",
-    "files": ["main.js", "app/**"],
-    "directories": { "output": "dist" },
-    "win": { "target": ["nsis", "portable"], "signAndEditExecutable": false },
-    "portable": { "artifactName": "Taleborn-Portable.exe" },
+    "files": [
+      "main.js",
+      "icon.png",
+      "app/**"
+    ],
+    "directories": {
+      "output": "dist"
+    },
+    "win": {
+      "target": [
+        "nsis",
+        "portable"
+      ],
+      "signAndEditExecutable": false,
+      "icon": "icon.png"
+    },
+    "portable": {
+      "artifactName": "Taleborn-Portable.exe"
+    },
     "nsis": {
       "artifactName": "Taleborn-Setup.exe",
       "oneClick": false,

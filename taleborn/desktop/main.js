@@ -12,7 +12,7 @@ const ROOT = path.join(__dirname, 'app');
 
 function createWindow() {
   const win = new BrowserWindow({
-    width: 1600, height: 900, minWidth: 960, minHeight: 540, backgroundColor: '#1e1626', title: 'Taleborn: The Six Realms',
+    width: 1600, height: 900, minWidth: 960, minHeight: 540, backgroundColor: '#1e1626', title: 'Taleborn: The Six Realms', icon: path.join(__dirname, 'icon.png'),
     webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true },
   });
   Menu.setApplicationMenu(null);

@@ -32,6 +32,7 @@ window.TB = window.TB || {};
   const vp = document.querySelector('meta[name="viewport"]');
   if (vp) vp.content = "width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover";
   document.documentElement.classList.add("hh-on");
+  if (native) document.documentElement.classList.add("hh-native");
 
   const css = `
   html.hh-on, html.hh-on body { background: var(--hh-bg); }
@@ -42,19 +43,19 @@ window.TB = window.TB || {};
   html.hh-on body { display: block; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
     -webkit-tap-highlight-color: transparent; touch-action: none; }
   #hh { position: fixed; inset: 0; display: flex; flex-direction: column; background: var(--hh-shell);
-    padding: max(env(safe-area-inset-top), 14px) max(env(safe-area-inset-right), 8px)
+    padding: max(env(safe-area-inset-top), 0px) max(env(safe-area-inset-right), 8px)
              max(env(safe-area-inset-bottom), 14px) max(env(safe-area-inset-left), 8px);
     box-sizing: border-box; font-family: "Nunito", "Trebuchet MS", sans-serif; color: var(--hh-ink); }
-  #hh-bezel { background: var(--hh-bezel); border-radius: 12px 12px 40px 12px; padding: 8px 8px 20px;
+  #hh-bezel { background: var(--hh-bezel); border-radius: 0 0 26px 26px; padding: 3px 3px 10px;
+    margin: 0 calc(-1 * max(env(safe-area-inset-right), 8px)) 0 calc(-1 * max(env(safe-area-inset-left), 8px));
     box-shadow: inset 0 2px 6px rgba(0,0,0,.45); flex: 0 0 auto; }
-  #hh-top { display: flex; align-items: center; gap: 8px; margin: 0 2px 8px; font-size: 11px; letter-spacing: 2px;
-    color: #a8a1bf; font-weight: 800; }
-  #hh-led { width: 9px; height: 9px; border-radius: 50%; background: #ff4d6a; box-shadow: 0 0 8px #ff4d6a; }
+  #hh-led { display: inline-block; vertical-align: middle; margin-right: 8px; width: 8px; height: 8px; border-radius: 50%; background: #ff4d6a; box-shadow: 0 0 8px #ff4d6a; }
   #hh-screen { position: relative; background: #000; border-radius: 4px; overflow: hidden; display: flex;
     align-items: center; justify-content: center; aspect-ratio: 16 / 9; width: 100%; }
   #hh-screen canvas { display: block; }
   #hh-brand { text-align: left; font-weight: 900; font-style: italic; letter-spacing: 1px; margin: 10px 6px 0;
     font-size: 15px; color: var(--hh-ink); flex: 0 0 auto; }
+  #hh-brand img { height: 30px; vertical-align: middle; }
   #hh-brand small { font-weight: 700; font-style: normal; letter-spacing: 3px; font-size: 10px; opacity: .7; margin-left: 6px; }
   #hh-controls { position: relative; flex: 1 1 auto; min-height: 0; display: grid;
     grid-template-columns: 1fr 1fr; grid-template-rows: 1fr auto; align-items: center; }
@@ -96,12 +97,14 @@ window.TB = window.TB || {};
   #hh-name input { flex: 1; min-width: 0; font: 800 22px "Nunito", sans-serif; padding: 10px 12px; border: 3px solid #e0507a;
     border-radius: 12px; color: #2a2030; }
   #hh-name button { font: 900 18px "Nunito", sans-serif; padding: 0 18px; border: 0; border-radius: 12px; background: #3a2a48; color: #fff; }
+  html.hh-native #hh { padding-top: max(env(safe-area-inset-top), var(--safe-area-inset-top, 0px), 30px); }
   /* phone turned sideways: controls on the left and right of the screen */
   @media (orientation: landscape) {
     #hh { flex-direction: row; align-items: center; gap: 12px; }
     #hh-main { flex: 1 1 auto; height: 100%; display: flex; flex-direction: column; justify-content: center; min-width: 0; }
-    #hh-bezel { padding: 8px 10px 12px; border-radius: 12px; }
-    #hh-screen { width: auto; height: calc(100vh - 110px); margin: 0 auto; max-width: 100%; }
+    #hh-bezel { padding: 4px; border-radius: 12px; margin: 0; }
+    #hh { padding-top: max(env(safe-area-inset-top), 8px); }
+    #hh-screen { width: auto; height: calc(100vh - 66px); margin: 0 auto; max-width: 100%; }
     #hh-brand { display: none; }
     #hh-dpad { --s: min(26vw, 46vh, 200px); flex: 0 0 auto; }
     #hh-ab { --b: min(11vw, 20vh, 84px); flex: 0 0 auto; }
@@ -116,10 +119,9 @@ window.TB = window.TB || {};
   root.innerHTML = `
     <div id="hh-main">
       <div id="hh-bezel">
-        <div id="hh-top"><div id="hh-led"></div>POWER</div>
-        <div id="hh-screen"></div>
+                <div id="hh-screen"></div>
       </div>
-      <div id="hh-brand">TALEBORN<small>POCKET</small></div>
+      <div id="hh-brand"><span id="hh-led"></span><img src="../assets/logo/taleborn_logo_small.png" alt="Taleborn"><small>POCKET</small></div>
     </div>
     <div id="hh-controls">
       <div id="hh-dpad" aria-label="Direction pad">

@@ -4,6 +4,8 @@ window.TB = window.TB || {};
   "use strict";
   const ctx = TB.ctx, W = TB.W, H = TB.H;
 
+  const LOGO = "../assets/logo/taleborn_logo.png";
+  TB.preload([LOGO]);
   function titleScreen() {
     return new Promise((resolve) => {
       const opts = TB.hasSave() ? ["Continue", "New Game", "Debug Mode"] : ["New Game", "Debug Mode"];
@@ -20,15 +22,15 @@ window.TB = window.TB || {};
             const x = ((i * 211 + t * 30 * (1 + (i % 3))) % (W + 100)) - 50, y = ((i * 97 + t * 50) % H);
             ctx.fillStyle = "rgba(255,160,195,0.7)"; ctx.beginPath(); ctx.ellipse(x, y, 10, 5, i + t, 0, 7); ctx.fill();
           }
-          // open book
-          ctx.fillStyle = "rgba(58,42,72,0.15)"; ctx.beginPath(); ctx.ellipse(W / 2, 470, 620, 60, 0, 0, 7); ctx.fill();
-          TB.rr(W / 2 - 620, 120, 1240, 340, 34, "#fffdf8", "#3a2a48", 8);
-          ctx.strokeStyle = "rgba(58,42,72,0.18)"; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(W / 2, 140); ctx.lineTo(W / 2, 440); ctx.stroke();
-          TB.text("TALEBORN", W / 2, 165, 150, "#3a2a48", "center", 900);
-          TB.text("The Six Realms", W / 2, 330, 64, "#e0507a", "center", 800);
-          const cols = ["#ff9ec0", "#e03a4a", "#222", "#e8c050", "#3cd07a", "#3c6ea0"];
-          cols.forEach((c, i) => { ctx.fillStyle = c; ctx.beginPath(); ctx.arc(W / 2 - 250 + i * 100, 430, 16, 0, 7); ctx.fill(); });
-          ctx.fillStyle = "rgba(200,60,80," + (0.15 + Math.max(0, Math.sin(t * 0.7)) * 0.25) + ")"; ctx.beginPath(); ctx.arc(W / 2 + 360, 60, 12, 0, 7); ctx.fill();
+          // the Taleborn logo (falls back to the drawn title until the image has loaded)
+          const logo = TB.img(LOGO);
+          if (logo) {
+            const lw = 1260, lh = lw * logo.naturalHeight / logo.naturalWidth;
+            ctx.drawImage(logo, W / 2 - lw / 2, 40 + Math.sin(t * 1.2) * 6, lw, lh);
+          } else {
+            TB.text("TALEBORN", W / 2, 165, 150, "#3a2a48", "center", 900);
+            TB.text("The Six Realms", W / 2, 330, 64, "#e0507a", "center", 800);
+          }
           parade.forEach((s, i) => TB.drawCreature(s, "front", 60 + i * 300, 560 + Math.sin(t * 3 + i) * 10, 260));
           TB.hits = [];
           // buttons in one row so every option (incl. Debug Mode) is always on screen
