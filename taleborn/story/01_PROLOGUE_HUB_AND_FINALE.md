@@ -7,7 +7,7 @@ Realm code: **PRO** (Prologue and hub). Follows `00_STORY_BIBLE.md`.
 |---|---|---|
 | 1 | Prologue Village overview and map | n/a |
 | 2 | Village NPCs and their lines | PRO-N |
-| 3 | Act 1: the Prologue (opening picture book, the torn Everbook) | PRO-M00 to PRO-M04 |
+| 3 | Act 1: the Prologue (the Professor's classic three, the attack, Grandpa's story) | PRO-M01 to PRO-M05 |
 | 4 | The three Interludes and The Cutting Room | PRO-M06 to PRO-M10 |
 | 5 | Act 3: the final rival battle and the Grand Anthology | PRO-M11 to PRO-M19 |
 | 6 | Credits and the post-credits scene | PRO-M20, PRO-M21 |
@@ -47,7 +47,7 @@ On stormy nights, a faint red light sometimes flickers in the clouds above the v
 
 | Place | What's there |
 |---|---|
-| **Rise & Shine Bakery** | Grandpa Wren's bakery. The player's room is upstairs. Grandpa gives the starter here (PRO-M01), his picture book on the shelf replays the opening, and his Bond check happens at the counter (PRO-E03) |
+| **Rise & Shine Bakery** | Grandpa Wren's bakery. The player's room is upstairs. Grandpa tells the Everbook story and gives the starter here after the attack (PRO-M04), his picture book on the shelf replays it, and his Bond check happens at the counter (PRO-E03) |
 | **Library-Lab** | Professor Inkwell's round library with a glass dome. The stand where the Everbook lay (empty after the tearing), the bookshelf named Gertrude |
 | **Ink Shop** | Sells Plain Ink and, later, Fine and Gilded Ink. Run by Dot |
 | **Healing Inn** | Free healing. Run by Nurse Comfort |
@@ -83,7 +83,7 @@ Lines change with flags. Use the first line block whose condition is true, worki
 > **GRANDPA:** Go see the Professor, sprout. She'll know what to do about the Everbook.
 > **GRANDPA:** Don't loaf around. Go on, get!
 
-**After PRO-M04, before Interlude I:**
+**After PRO-M05, before Interlude I:**
 > **GRANDPA:** Back for a bun? Help yourself. The cinnamon ones are still warm.
 > **GRANDPA:** Want me to check how {LEAD} feels about you? I've got a nose for it.
 > *(Opens the Bond check, PRO-E03.)*
@@ -110,9 +110,9 @@ Lines change with flags. Use the first line block whose condition is true, worki
 #### PROFESSOR ODESSA INKWELL (Library-Lab)
 *Habit: scatterbrained, talks to her bookshelves, says "Footnote!"*
 
-**Before PRO-M03:** *(she's hiding under her desk; see PRO-M03)*
+**Before PRO-M03:** *(she's waiting in the Lab with four "classic" partners; see PRO-M03)*
 
-**After PRO-M04:**
+**After PRO-M05:**
 > **PROFESSOR:** Your Lorebook! How's it filling in? Let me see. Ooh. Ahh.
 > **PROFESSOR:** Footnote! A new species is easier to Inscribe the second time.
 > **PROFESSOR:** The Rune Ring remembers. Like a song you've sung before.
@@ -151,7 +151,7 @@ Lines change with flags. Use the first line block whose condition is true, worki
 > *(A book on the shelf: "So You've Been Erased: A Recovery Guide.")*
 > *(A book on the shelf: "Bread, Butter and Bond" by W. Wren.)*
 > *(A book on the shelf: "The Genre Cycle Made Simple." It has a circle drawn on the cover.)*
-> *(After PRO-M04, before Interlude II: the shelf is a white sketch. A pencil note says "Get well soon, Gertrude!")*
+> *(After PRO-M05, before Interlude II: the shelf is a white sketch. A pencil note says "Get well soon, Gertrude!")*
 > *(After Interlude II: the shelf has a new book: "Six Lands Below," a collection of rhymes.)*
 
 ---
@@ -159,7 +159,7 @@ Lines change with flags. Use the first line block whose condition is true, worki
 #### SAGE (around the village, between visits)
 *Habit: cocky, fast-talking, nicknames everyone ("Slowcoach," "Champ," "Wrenny"), says "Plot twist!"*
 
-**Before PRO-M02:** *(Sage runs up in Quill Square after the player leaves the bakery, before either has an Echo; see PRO-M02)*
+**Before PRO-M02:** *(Sage is waiting in Quill Square on Echoweaver Day morning; see PRO-M02)*
 
 **After INTERLUDE_1_DONE:**
 > **SAGE:** I'm fine. Totally fine. {RIVAL_STARTER} is fine too. We're super fine.
@@ -215,7 +215,7 @@ See **PRO-E02** for the trade script.
 
 > **MRS. BRAMBLE:** You didn't hear it from me, but Sage practiced their battle face all week.
 > **MRS. BRAMBLE:** In the mirror. Out loud. I could hear it from my garden.
-> **MRS. BRAMBLE (after PRO-M04):** You didn't hear it from me, but someone stole from the Lab!
+> **MRS. BRAMBLE (after PRO-M05):** You didn't hear it from me, but someone stole from the Lab!
 > **MRS. BRAMBLE:** Grey hoodies! Black bars! Terrible fashion sense!
 > **MRS. BRAMBLE (after INTERLUDE_1_DONE):** You didn't hear it from me, but Lexa came home.
 > **MRS. BRAMBLE:** Didn't even stop for a cinnamon bun. Cold as a cellar, that one.
@@ -345,88 +345,44 @@ Use this table whenever a Sage battle lists "{RIVAL_STARTER} Lv X." Show the sta
 ---
 
 ### What changed (owner, 2026-11-29)
-Grandpa Wren gives the starter, not the Professor, and the game opens with a picture-book story and a real problem. **The Everbook** is the giant book in which every Echo's story is written. On the night before Echoweaver Day, the Redactors tear it apart. Its pages scatter across the six Realms and go blank: the Echoes on them forget who they are and run wild, and the edges of every Realm start fading to white paper. Every Echo the player Inscribes writes its page back into the Everbook. **Filling the Lorebook is how you save the world**, and that is why an Echoweaver tries to meet every Echo. The Redactors also keep the Everbook's **Index Page** (the map of the Taleshards), which drives the Realm stories as before.
+Courtnee's outline: wake up and talk to Grandpa, meet the rival, then go to the Professor like in the classic games. The Professor offers a fire one, a water one, a grass one and a yellow static fluffball (a playful nod; all four are original designs). Before the player can take one, the Redactors attack. The player runs home to check on Grandpa, who finally tells the real story in his picture book and gives the real six-starter pick. Then the player and Sage fight the Redactors off in town and leave through the Rift Gate.
 
-The player does **not** get the starter at home. Grandpa's six pages are locked in a tin at the Library-Lab. The player first meets Sage in Quill Square (neither has an Echo), then the two race to the wrecked Lab, where grunts are prying the tin open. Grandpa arrives, the player picks, Sage counter-picks, and the new partners fight the grunts together, then each other (owner 2026-11-29).
+**The Everbook** is the giant book in which every Echo's story is written. The Redactors tear it during the attack. Its pages scatter across the six Realms and go blank: the Echoes on them forget who they are and run wild, and the edges of every Realm start fading to white paper. Every Echo the player Inscribes writes its page back into the Everbook. **Filling the Lorebook is how you save the world**, and that is why an Echoweaver tries to meet every Echo. The Redactors also keep the Everbook's **Index Page** (the map of the Taleshards), which drives the Realm stories as before.
 
-Professor Inkwell stays in the village as the scholar of the Library-Lab. She gives the Lorebook and teaches Inscribing, but she no longer gives out starters.
+Grandpa Wren gives the starter. Professor Inkwell gives the Lorebook and teaches Inscribing. Her four "classic" partners (Wickit, Kettlet, Sproutpaw and Zapfluff) turn into sketches and run off in the attack. They are real Echoes (dex 1697 to 1708, three stages each). After the first Chapter Seal, Rory, a traveler who walked through a rift from another world, turns up in Prologue Village with all four: he found them as sketches, inked them back and trained them. Beat each one and he gives it to you (PRO-S04, "The Classic Comeback", owner 2026-11-29).
 
 | Flag | Set by | Meaning |
 |---|---|---|
-| `OPENING_SEEN` | PRO-M00 | The opening picture book has played (it can be replayed from Grandpa's shelf) |
-| `EVERBOOK_TORN` | PRO-M00 | The Everbook was torn. Replaces the old trigger for `INDEX_STOLEN`, which is also set here |
+| `PRO_M01_DONE` | PRO-M01 | Morning talk with Grandpa done; Pageturner given |
+| `PRO_SAGE_SQUARE` | PRO-M02 | Met Sage in Quill Square |
+| `LAB_INTRO` | PRO-M03 | The Lab scene has played |
+| `EVERBOOK_TORN`, `INDEX_STOLEN` | PRO-M03 | The attack: the Everbook is torn and the Index Page taken |
+| `GRANDPA_STORY`, `OPENING_SEEN` | PRO-M04 | Grandpa told the story (the book can be replayed from his shelf) |
+| `STARTER_CHOSEN` | PRO-M04 | The real starter is picked; Sage counter-picks |
+| `TOWN_ATTACK`, `RIVAL_1`, `LAB_DONE` | PRO-M05 | Grunts beaten, Lorebook given, first Sage battle done |
 | `PAGES_RESTORED` | every new Inscription | Count of Everbook pages written back. Equal to the number of species in the Lorebook |
-
----
-
-### PRO-M00: "Once Upon a Time" (the opening picture book)
-**Type:** Main (opening cutscene)
-**Where:** the player's attic bedroom, the night before Echoweaver Day   **Trigger:** new game, after the character creator   **Needs:** none
-**Reward:** flags `OPENING_SEEN`, `EVERBOOK_TORN`, `INDEX_STOLEN`
-
-*(Black screen. A clock ticks. A page turns.)*
-*(Fade in: the attic bedroom at night. Rain on the round window. Grandpa Wren sits on the end of the bed with a huge, worn picture book on his knees. A candle. A Mochibun asleep on the pillow.)*
-
-> **GRANDPA:** Can't sleep, sprout? Me neither. Big day tomorrow.
-> **GRANDPA:** Tell you what. One last bedtime story. The one you always ask for.
-> **GRANDPA:** The real one. The one about where Echoes come from.
-> *(He opens the book. Each picture fills the screen, one at a time, while Grandpa reads. The player presses a button to turn each page.)*
-
-| Panel | Art ID | What the picture shows | Grandpa reads |
-|---|---|---|---|
-| 1 | `OPN-01` | A great feathered serpent-bird made of pages and ink, its quill-crest glowing, writing in the sky. Six worlds bloom out of its words like pop-up book pages | "Long, long ago, before anybody, there was Quillion. The First Storyteller. Quillion wrote the very first stories, and the six Realms grew out of them like flowers from seeds." |
-| 2 | `OPN-02` | A crowd of people in all six Realms laughing, cheering and crying over stories. Glowing little creatures step out of the light of their love: the first Echoes | "When people loved a story enough, it left an echo. And the echo took a shape. A friend you could hold. That's an Echo." |
-| 3 | `OPN-03` | A giant open book on a stand in a round stone hall, taller than a person. Every page shows a different Echo, drawn in living ink that moves. Gold ribbon, gold clasp, a glowing Index Page at the front | "Every Echo that ever lived has a page in one book. The Everbook. As long as its page is written, an Echo remembers who it is. As long as the Everbook is whole, so are the Realms." |
-| 4 | `OPN-04` | Two young Echoweavers in front of the Rift Gate, grinning, packs on their backs. One is big and broad with a mop of brown hair (young Wren). The other is thin, with his face turned away toward the Gate and a small owl chick on his shoulder | "Once, two best friends set out to meet every Echo there was. One of them was a young baker who couldn't bake yet. That was me. The other was the cleverest boy I ever knew." |
-| 5 | `OPN-05` | The two friends in a montage of the six Realms: cherry blossoms, a comic-book city, a black-and-white cartoon town, golden temples, pixel hills, a foggy pine forest. Echoes of every kind around them | "We walked all six Realms. Every Echo we befriended, we wrote into our Lorebooks, and the Everbook grew brighter. Best years of my life, sprout." |
-| 6 | `OPN-06` | A stormy night above Prologue Village. A crack of red light opens in the clouds: a seventh, hidden Realm. The little owl flies up into it. The thin friend reaches after it from a hilltop. The red crack is closing | "Then one stormy night, the sky opened. A seventh Realm, sealed away up above. My friend's little owl flew up into the light... and the sky closed behind it." |
-| 7 | `OPN-07` | The thin friend, older now, walking away into the blank white Margin with his back turned, his shadow long. Young Wren stands at the Gate holding a loaf of bread, watching him go | "He searched for years. Then one day he just... walked away. Into the Margin. I came home and learned to bake. I kept the bread warm, in case he ever came back." |
-| 8 | `OPN-08` | Grandpa's big floury hands holding six small glowing book-pages, each with a sleeping baby Echo curled on it: a little monkey, a caped puppy, a black-and-white cartoon mouse, a goat with a storm cloud, a mushroom, and a pair of huge furry feet | "Before I hung up my Lorebook, I saved six special pages. Six young Echoes, one from every Realm, sleeping until someone was ready. And tomorrow, sprout... tomorrow one of them is yours." |
-
-> **GRANDPA:** *(closing the book)* The end. Well. The end for now. The best stories never really end.
-> **GRANDPA:** Sleep tight, sprout. Big day.
-> *(He blows out the candle. The screen goes dark.)*
-
-**The problem (the night of the tearing):**
-*(Later. Thunder. The window glows red for a second. The player wakes up.)*
-
-| Panel | Art ID | What happens |
-|---|---|---|
-| 9 | `OPN-09` | Through the attic window: the Library-Lab's glass dome lit up from inside. Shadowy figures in grey hoodies with a black bar across the chest on the rooftop. A tall figure in a white suit, with a face like a blank page and a giant red pen, stands over a huge open book. |
-| 10 | `OPN-10` | The red pen slashes. The Everbook tears. Thousands of pages burst out of the dome like a flock of white birds and stream away north, toward the glowing Rift Gate. |
-| 11 | `OPN-11` | Morning light on Prologue Village. The pet Echoes in the windows are white pencil sketches, blank and confused. A sketched Hootlet sits on the dome. The edges of the island have gone white, like an unfinished drawing. |
-
-*(While panels 9 and 10 show, there's no voice. Just rain, and paper rustling. On panel 11, Grandpa's voice, quiet:)*
-> **GRANDPA:** Sprout. Wake up. Something's happened.
-
-**Result:** sets `OPENING_SEEN`, `EVERBOOK_TORN`, `INDEX_STOLEN`. Leads straight into PRO-M01. Grandpa's picture book stays on the bakery shelf; examine it any time to replay panels 1 to 8.
-
-**Art note:** the eleven panels are full-screen storybook illustrations (prompts `OPN-01` to `OPN-11` in `WORLD_ART_PROMPTS.md`, Section 9). Until the art exists, the game shows each panel as a cream page with the caption text.
 
 ---
 
 ### PRO-M01: "Rise and Shine"
 **Type:** Main
-**Where:** Rise & Shine Bakery   **Trigger:** continues from PRO-M00   **Needs:** `EVERBOOK_TORN`
-**Reward:** Pageturner, 3 Honey Buns, 500 coins, Baker's Scarf. **No starter yet** (owner 2026-11-29: the player meets the rival and gets the starter later, at the Library-Lab)
+**Where:** Rise & Shine Bakery   **Trigger:** new game, after the character creator   **Needs:** none
+**Reward:** Pageturner, 3 Honey Buns, 500 coins, Baker's Scarf
 
-*(The bakery, early morning. The ovens are cold for the first time anyone can remember. The Mochibun that sleeps in the window is a white sketch, curled up, trembling.)*
+*(Echoweaver Day! The bakery smells like cinnamon. Grandpa pulls a tray of swirls out of the oven.)*
 
-> **GRANDPA:** You saw it too. Out the window. I know you did.
-> **GRANDPA:** The Everbook's torn, sprout. Every page, gone through the Rift Gate. Every Echo whose page went blank has forgotten who it is. Look at poor Mochi.
+> **GRANDPA:** There's the birthday sprout! Well. Echoweaver Day sprout. Same thing, at your age.
+> **GRANDPA:** Today the Professor gives out partners to every kid who's turned ten. You'll come home with an Echo of your own.
 > **{PLAYER} chooses:**
-> - "Can we fix it?" → **GRANDPA:** "Maybe. If those six pages are still safe."
-> - "Who did this?" → **GRANDPA:** "Men in grey with a black bar on their chests. And their boss... I couldn't see his face."
-> **GRANDPA:** The six pages from my story. Six young Echoes, one from every Realm. I locked them in a little tin in the Professor's Lab years ago. Safest place on the island, I thought.
-> **GRANDPA:** That's exactly where those Redactors broke in. If they found that tin...
-> **GRANDPA:** I can't leave the sketched Echoes alone like this. Run to the Library-Lab and check on the Professor and the tin. I'll be right behind you.
+> - "I can't wait!" → **GRANDPA:** "Ha! Me neither. I've been up since four. Kneaded three batches out of nerves."
+> - "What if I pick wrong?" → **GRANDPA:** "There's no wrong pick, sprout. Only the start of a different story."
 > **GRANDPA:** A Pageturner. Calls, messages, the works. Sage put themself in as "SAGE THE GREAT (BEST FRIEND)." In capitals.
 
 **Got the Pageturner! Got 3 Honey Buns! Got 500 coins! Got the Baker's Scarf!**
 
-> **GRANDPA:** No Echo of your own yet, so stay out of the tall grass. Go on, sprout. Quick feet.
+> **GRANDPA:** The Library-Lab, northwest of the square. No Echo yet, so stay out of the tall grass. I'll have buns waiting when you get back.
 
-**Result:** sets `PRO_M01_DONE`, `PAGETURNER`. The player walks through the village with no Echo (no wild encounters without a party).
+**Result:** sets `PRO_M01_DONE`, `PAGETURNER`. No wild encounters while the party is empty.
 
 **Optional, examine the photo above the oven:**
 > *(Two young Echoweavers in front of the Rift Gate. One has a little owl chick on his shoulder. It's the same picture as panel 4.)*
@@ -437,15 +393,13 @@ Professor Inkwell stays in the village as the scholar of the Library-Lab. She gi
 ### PRO-M02: "Plot Twist!" (meet the rival)
 **Type:** Main
 **Where:** Quill Square   **Trigger:** walk into the square, or enter the Lab first (Sage runs in after you)   **Needs:** `PRO_M01_DONE`
-**Reward:** none. Neither kid has an Echo yet.
 
-> **SAGE:** Wrenny! WRENNY! Did you SEE it last night?! Pages! Thousands of them! Flying!
-> **SAGE:** My mom's cat Echo is a sketch. It walked into a wall. Twice. And Lexa's trophies? All her Echo photos went blank. My big sister's gonna FREAK.
+> **SAGE:** Wrenny! WRENNY! It's TODAY! Echoweaver Day! I've been standing here since sunrise!
+> **SAGE:** I've been studying. I know every type. I drew a CHART. Lexa got her first partner here, and she's Grand Champion now. My big sister. You might have heard. Everyone has.
 > **{PLAYER} chooses:**
-> - "Grandpa's pages might be in danger." → **SAGE:** "The six pages from his bedtime story?! Those are REAL?! Plot twist of the CENTURY."
-> - "Did you see who did it?" → **SAGE:** "Grey hoodies! Running into the Library-Lab with sacks! I watched from my window. I was very brave about it. From my window."
-> **SAGE:** That means TODAY we get partners! Me and you! Rivals! Best-friend rivals! The best kind!
-> **SAGE:** One day I'm gonna be Grand Champion. Even better than Lexa. Then everyone will know my story. Not hers. MINE.
+> - "You'll be great, Sage." → **SAGE:** "I KNOW. But thank you. You're a good best friend. And a future rival."
+> - "I'm going to beat you." → **SAGE:** "HA! Plot twist: you're not. But I love the confidence."
+> **SAGE:** Best-friend rivals! The best kind! One day I'm gonna be Grand Champion. Even better than Lexa. Then everyone will know my story. Not hers. MINE.
 > *(Sage says it like a joke. It doesn't quite sound like one.)*
 > **SAGE:** Come on! The Library-Lab! Race you! Loser has to be the sidekick!
 
@@ -453,20 +407,76 @@ Professor Inkwell stays in the village as the scholar of the Library-Lab. She gi
 
 ---
 
-### PRO-M03: "The Blank Pages"
-**Type:** Main (starter choice, first rival battle)
+### PRO-M03: "The Classic Three" (and the attack)
+**Type:** Main
 **Where:** Library-Lab   **Trigger:** enter the Library-Lab   **Needs:** `PRO_M01_DONE`
-**Reward:** starter Echo (Lv 5), Lorebook, 10 Plain Inks, Rune Ring tutorial, the first restored page, 300 coins
 
-*(The Library-Lab is a wreck. The glass dome has a hole in it. The great stand in the middle is empty except for a few torn threads of gold ribbon. Gertrude the bookshelf is a white sketch.)*
-*(Two Redactor grunts crouch by the desk, trying to pry open a little flour-dusted tin. It glows from the inside.)*
+*(The Library-Lab is full of books and sunlight. Under the glass dome, the Everbook sits on its great stand, its pages softly glowing.)*
 
-> **GRUNT 1:** Uh oh. Kids.
-> **GRUNT 2:** Kids with no Echoes. Ha! Shoo, shoo. This tin's property of the Redactors now.
-> **SAGE:** That's Grandpa Wren's tin! Give it BACK!
-> *(The tin pops open. Six small glowing pages flutter up and swirl around the two kids, like they've been waiting.)*
-> *(Grandpa bursts through the door, out of breath, flour on his sleeves.)*
-> **GRANDPA:** I promised you'd pick one on Echoweaver Day. A promise is a promise. Torn book or no torn book. Pick, sprout! Quick!
+> **PROFESSOR:** Ah! My Echoweaver Day kids! Footnote: you're early. I love early. Early is just on time with extra enthusiasm.
+> **PROFESSOR:** I've picked out partners for you. The classics! A fire one, a water one, and a grass one.
+> **PROFESSOR:** And... this one. Nobody's sure what it is. It turned up in my sock drawer. It's very staticky.
+> **SAGE:** Wow. A fire one, a water one AND a grass one. How has nobody EVER thought of that before.
+> **PROFESSOR:** Sarcasm! Lovely. Footnote: you're both very sarcastic for ten.
+
+*(Pedestal picker. They are real Echoes, dex 1697 to 1708, creature art prompts `ELS-01` to `ELS-04`; see PRO-S04.)*
+
+| Partner | Type | What the player sees |
+|---|---|---|
+| Wickit | Blaze | A little gecko with a candle on its head. The flame does a tiny curtsy. |
+| Kettlet | Tide | A teapot-sized baby whale. It puffs a fountain out of its spout. Some of it lands on Sage. |
+| Sproutpaw | Verdant | A fluffy hamster in a leaf hat. It's asleep. It might be asleep forever. |
+| Zapfluff | Volt | A ball of yellow fluff, every hair standing straight up. A sock is stuck to it. It crackles. |
+
+> **PROFESSOR:** Excellent choice! [PICK] is a wonderful... Now just hold out your hand and let it touch your...
+> *(CRASH! The glass dome explodes. Grey hoodies drop down on ropes, a thick black bar across each chest.)*
+> *(A tall figure in a white suit lands without a sound. Where his face should be there is only a blank page. He holds a giant red pen.)*
+> **???:** Six Realms. Thousands of Echoes. And not one of them has had an original thought in a hundred years. Time for an edit.
+> *(The red pen slashes down. The Everbook TEARS. Thousands of pages burst up through the broken dome like a flock of white birds and stream away north, toward the Rift Gate.)*
+> *(Wickit, Kettlet, Sproutpaw and Zapfluff flicker into flat white sketches and bolt out the door.)*
+> **SAGE:** NO! Come back! You were going to be ours!
+> *(The figure tucks a single golden page into his coat, the Index Page, and is gone.)*
+> **PROFESSOR:** Your grandpa! The bakery's right in their path! Go check on him! Sage, go home and find your mom!
+
+**Result:** sets `LAB_INTRO`, `EVERBOOK_TORN`, `INDEX_STOLEN`. The game remembers the player's pick (`TRIO_PICK`) for PRO-S04. Walking back through the village, grey hoodies are running through the streets.
+
+---
+
+### PRO-M04: "Once Upon a Time" (Grandpa's story and the real pick)
+**Type:** Main (story cutscene)
+**Where:** Rise & Shine Bakery   **Trigger:** enter the bakery after the attack   **Needs:** `LAB_INTRO`
+**Reward:** starter Echo (Lv 5)
+
+*(The bakery door is hanging off one hinge. Flour everywhere. Grandpa is on the floor behind the counter, holding Mochi, who has turned into a white sketch.)*
+
+> **GRANDPA:** Sprout! You're okay. Oh, thank goodness. They came through like a storm. Took every page they could see.
+> **GRANDPA:** The Everbook's torn, isn't it. I saw the pages fly. Every Echo whose page went blank forgets who it is.
+> *(He pulls his huge, worn picture book off the shelf. His floury hands are shaking.)*
+> **GRANDPA:** Sit down, sprout. There's a story I should have told you properly a long time ago. The one about where Echoes come from.
+> *(Each picture fills the screen while Grandpa reads. The player presses a button to turn each page.)*
+
+| Panel | Art ID | What the picture shows | Grandpa reads |
+|---|---|---|---|
+| 1 | `OPN-01` | A great feathered serpent-bird made of pages and ink, its quill-crest glowing, writing in the sky. Six worlds bloom out of its words like pop-up book pages | "Long, long ago, before anybody, there was Quillion. The First Storyteller. Quillion wrote the very first stories, and the six Realms grew out of them like flowers from seeds." |
+| 2 | `OPN-02` | A crowd of people in all six Realms laughing, cheering and crying over stories. Glowing little creatures step out of the light of their love: the first Echoes | "When people loved a story enough, it left an echo. And the echo took a shape. A friend you could hold. That's an Echo." |
+| 3 | `OPN-03` | A giant open book on a stand in a round stone hall, taller than a person. Every page shows a different Echo, drawn in living ink that moves. Gold ribbon, gold clasp, a glowing Index Page at the front | "Every Echo that ever lived has a page in one book. The Everbook. As long as its page is written, an Echo remembers who it is. As long as the Everbook is whole, so are the Realms." |
+| 4 | `OPN-04` | Two young Echoweavers in front of the Rift Gate, grinning, packs on their backs. One is big and broad with a mop of brown hair (young Wren). The other is thin, with his face turned away toward the Gate and a small owl chick on his shoulder | "Once, two best friends set out to meet every Echo there was. One of them was a young baker who couldn't bake yet. That was me. The other was the cleverest boy I ever knew." |
+| 5 | `OPN-05` | The two friends in a montage of the six Realms: cherry blossoms, a comic-book city, a black-and-white cartoon town, golden temples, pixel hills, a foggy pine forest. Echoes of every kind around them | "We walked all six Realms. Every Echo we befriended, we wrote into our Lorebooks, and the Everbook grew brighter. Best years of my life, sprout." |
+| 6 | `OPN-06` | A stormy night above Prologue Village. A crack of red light opens in the clouds: a seventh, hidden Realm. The little owl flies up into it. The thin friend reaches after it from a hilltop. The red crack is closing | "Then one stormy night, the sky opened. A seventh Realm, sealed away up above. My friend's little owl flew up into the light... and the sky closed behind it." |
+| 7 | `OPN-07` | The thin friend, older now, walking away into the blank white Margin with his back turned, his shadow long. Young Wren stands at the Gate holding a loaf of bread, watching him go | "He searched for years. Then one day he just... walked away. Into the Margin. I came home and learned to bake. I kept the bread warm, in case he ever came back." |
+| 8 | `OPN-08` | Grandpa's big floury hands holding six small glowing book-pages, each with a sleeping baby Echo curled on it: a little monkey, a caped puppy, a black-and-white cartoon mouse, a goat with a storm cloud, a mushroom, and a pair of huge furry feet | "Before I hung up my Lorebook, I saved six special pages. Six young Echoes, one from every Realm, sleeping until someone was ready." |
+
+> **GRANDPA:** And today... well. You were there. You saw the rest.
+
+| Panel | Art ID | What happens |
+|---|---|---|
+| 9 | `OPN-09` | The attack: the Lab's dome shatters, grey hoodies drop on ropes, and the figure in the white suit raises the red pen over the Everbook. |
+| 10 | `OPN-10` | The red pen slashes. The Everbook tears. Thousands of pages burst out of the dome and stream away north, toward the Rift Gate. |
+| 11 | `OPN-11` | The town goes blank: pet Echoes in the windows turn into white pencil sketches, and the edges of the island fade to unfinished paper. |
+
+> **GRANDPA:** Six saved pages. I kept them in my apron pocket all these years. That's why they're still whole.
+> *(Grandpa opens his floury hand. Six small glowing pages, the only things in the room still in full color.)*
+> **GRANDPA:** I promised you'd go home with a partner today. A promise is a promise. Torn book or no torn book.
 
 *(Grandpa's six pages: a full-screen picker. Each page shows its Echo and Grandpa's line.)*
 
@@ -495,13 +505,10 @@ Professor Inkwell stays in the village as the scholar of the Library-Lab. She gi
 
 **Got {STARTER}!**
 
-*(Sage counter-picks at once, using the Genre Cycle.)*
-
-> **SAGE:** You picked {STARTER}. A [PLAYER TYPE] type. Which means...
-> **SAGE:** Cape beats Dread. Dread beats Divine. Divine beats Pixel. Pixel beats Toon. Toon beats Ki. Ki beats Cape. The Genre Cycle! And THIS one beats yours. I'll take [RIVAL STARTER]!
-> **GRANDPA:** Clever kid. Annoying, but clever. Now, the grunts!
-
-*(Sage's per-starter line, chosen by Sage's pick:)*
+> *(The door bangs open. Sage, out of breath, a scrape on one knee.)*
+> **SAGE:** Wrenny! My mom's okay! Is your grandpa... wait. Is that a PARTNER? From your GRANDPA?
+> **GRANDPA:** Sage. One for you too. Pick quick, they're still out there.
+> **SAGE:** You picked {STARTER}. A [PLAYER TYPE] type. Which means... Cape beats Dread. Dread beats Divine. Divine beats Pixel. Pixel beats Toon. Toon beats Ki. Ki beats Cape. The Genre Cycle! And THIS one beats yours. I'll take [RIVAL STARTER]!
 
 | Sage's pick | Sage's line |
 |---|---|
@@ -512,56 +519,48 @@ Professor Inkwell stays in the village as the scholar of the Library-Lab. She gi
 | Bleatbolt | "Lightning beats glitches! Order! Rules! I hate rules! But this goat's cute." |
 | Capup | "A HERO beats a monster! Every story! It's the rules! I love those rules!" |
 
-> **SAGE:** Left one's yours, Wrenny!
-> **BATTLE:** Redactor Grunt (Gleipup Lv 4)
-> **GRUNT 1 (if you win):** Okay, okay! Uh. This never happened. Redacted!
-> *(Sage's Echo sends the other grunt tumbling. The grunts scramble up a rope through the broken dome. Their sack of stolen pages snags and rips. A single page flutters down into the player's hands. It's blank, except for a faint outline: a little owl.)*
+> **GRANDPA:** Clever kid. Annoying, but clever. Now go, both of you. Chase those grey hoodies out of our village.
 
-*(Professor Inkwell climbs out from under a desk, hair full of paper scraps.)*
-> **PROFESSOR:** Is it safe? Are they gone? Footnote: I was NOT hiding. I was... cataloguing the floor.
-> **PROFESSOR:** {PLAYER}! Sage! Oh, you've got partners. Wren kept his promise. Of course he did.
-> **PROFESSOR:** They tore the Everbook. And their leader took the Index Page, the map of the Taleshards.
-> **PROFESSOR:** If they find the Taleshards too, whole Realms could fade to blank paper. For good.
-> **PROFESSOR:** But the pages... the pages we can save. Here.
-> *(She hands each of them a leather-bound book. The covers glow when they touch it.)*
+**Result:** sets `GRANDPA_STORY`, `OPENING_SEEN`, `STARTER`, `STARTER_CHOSEN`, `FIRST_REALM`, `RIVAL_STARTER`. The picture book stays on the bakery shelf; examine it any time to replay panels 1 to 8.
+
+**Art note:** the eleven panels are full-screen storybook illustrations (prompts `OPN-01` to `OPN-11` in `WORLD_ART_PROMPTS.md`, Section 9). Until the art exists, the game shows each panel as a cream page with its title.
+
+---
+
+### PRO-M05: "The First Page" (the town fight and the Rift Gate)
+**Type:** Main (first rival battle)
+**Where:** Quill Square, then the Rift Gate   **Trigger:** leave the bakery with a starter   **Needs:** `STARTER_CHOSEN`
+**Reward:** Lorebook, 10 Plain Inks, Rune Ring tutorial, the first restored page, 520 coins; flags `PROLOGUE_DONE`, `RIFT_OPEN`
+
+*(The square is chaos. Grey hoodies are stuffing loose pages into sacks. The fountain has gone pencil-grey.)*
+
+> **GRUNT:** Hey! Kids! With ECHOES? The boss said there'd be no Echoes left in this town!
+> **SAGE:** Plot twist! Left one's yours, Wrenny!
+> **BATTLE:** Redactor Grunt (Gleipup Lv 4)
+> *(Sage's Echo sends the other grunt tumbling into the fountain. SPLASH!)*
+> **BATTLE:** Redactor Grunt (Gleipup Lv 5)
+> *(The grunts retreat. One sack snags on the fountain and rips, and a single blank page flutters into the player's hands. It has a faint outline: a little owl.)*
+> *(Professor Inkwell hurries up, hair full of glass glitter, hugging a stack of leather books.)*
+> **PROFESSOR:** You chased them off! And you've got partners! Wren kept his promise. Of course he did.
+> **PROFESSOR:** They tore the Everbook. And their leader took the Index Page, the map of the Taleshards. If they find the Taleshards too, whole Realms could fade to blank paper. For good. But the pages... the pages we can save.
 
 **Got the Lorebook!**
 
-> **PROFESSOR:** A Lorebook. Every one of them is tied to the Everbook.
-> **PROFESSOR:** When you Inscribe an Echo into your Lorebook, its page is written back into the Everbook.
-> **PROFESSOR:** The Echo remembers who it is. Its Realm gets a little more color back.
-> **PROFESSOR:** Every Echo you meet, every Echo you befriend, is one more page saved.
-> **SAGE:** So... we have to catch ALL of them?
+> **PROFESSOR:** When you Inscribe an Echo into your Lorebook, its page is written back into the Everbook. The Echo remembers who it is. Its Realm gets a little more color back.
+> **SAGE:** So... we have to catch ALL of them? Even the fire one and the water one and the grass one and the sock one?
 > **PROFESSOR:** Every last one. Thousands of pages. It's the biggest job in the world.
 > **SAGE:** Plot twist: that's the best thing anyone has ever told me.
 
 **Got 10 Plain Inks!**
 
-*(Rune Ring tutorial on the blank owl page: the Professor's sketched Hootlet, Professor Hoots, flutters down, blank and confused.)*
-> **PROFESSOR:** Try on Professor Hoots. Battle isn't needed for him. Just the Ink.
-> **PROFESSOR:** The Rune Ring appears. Press when the needle's in the glowing zone. Three times.
-> *(Rune Ring practice. On success, color floods back into the Hootlet from the feet up. It hoots twice.)*
-> **PROFESSOR:** HOOTS! Oh, you're back! Footnote: I'm crying. It's the dust.
-> *(The Lorebook's counter appears for the first time: "Everbook pages restored: 1.")*
+*(Rune Ring tutorial on the blank owl page. Color floods back into Professor Hoots, from the feet up. "Everbook pages restored: 1.")*
 
-> **SAGE:** Okay, okay, saving the world, very important. BUT. We've got partners. We're Echoweavers. You know what that means.
-> **SAGE:** BATTLE! Right here! Right now! Our first battle. Our first page.
-> **PROFESSOR:** Not near Gertrude!
-> **BATTLE:** Sage ({RIVAL_STARTER} Lv 5)
-> *(Sage's Echo uses its genre move only half the time, and the player's starter has an element move that isn't weak.)*
+> **SAGE:** Okay, okay, saving the world, very important. BUT. We've got partners. You know what that means. BATTLE! Right here! Right now!
+> **BATTLE:** Sage ({RIVAL_STARTER} Lv 5). Sage's Echo uses its genre move only half the time.
 > **SAGE (if you win):** WHAT? I had the type advantage! I drew the CIRCLE!
 > **SAGE (if you lose):** HA! The Cycle never lies! Don't worry. You'll get me next time.
-> *(Either way, Grandpa heals both teams with warm buns.)*
-> **GRANDPA:** That's my sprout. Meet me at the Rift Gate, north of the square. Your story starts on the other side.
-
-**Result:** sets `STARTER`, `FIRST_REALM`, `RIVAL_STARTER`, `RIVAL_1` (`RIVAL_1_WON` if won), `LAB_DONE`, flag `LOREBOOK`, `PAGES_RESTORED` = 1 (Professor Hoots goes back to the Professor; he is not added to the party). Leads into PRO-M04.
-
----
-
-### PRO-M04: "The First Page"
-**Type:** Main
-**Where:** the Rift Gate   **Trigger:** leave the Library-Lab   **Needs:** `LOREBOOK`
-**Reward:** flags `PROLOGUE_DONE`, `RIFT_OPEN`. The Rift Gate opens to `FIRST_REALM`.
+> *(Grandpa limps over with a tray of slightly squashed buns. Both teams perk right up.)*
+> **GRANDPA:** The pages flew through the Rift Gate. That's where you're going. Meet us there, north of the square.
 
 *(Grandpa is waiting at the Rift Gate with a paper bag of buns. The stone arch hums. Quillion's carved feathers glow one by one.)*
 > **GRANDPA:** The Professor told me the plan. Every Echo. Every page.
@@ -1526,6 +1525,35 @@ Interludes trigger when `SHARDS` reaches 2, 4 and 6. The next time the player us
 > **GRANDPA (finish):** All five, and still warm? You're a natural, sprout. A Wren through and through.
 
 **Result:** rewards once per in-game week.
+
+### PRO-S04: "The Classic Comeback"
+**Type:** Side (special)
+**Where:** Prologue Village, near the Clocktower   **Trigger:** return to Prologue Village after earning the first Chapter Seal   **Needs:** `SAK_SEAL_1` (in the full game: any first Seal)
+**Reward:** Wickit, Kettlet, Sproutpaw and Zapfluff (Lv 15 each, one per win), 400 coins per win
+
+**Rory** is a cheerful teenage traveler with a teal cap, a green vest and an enormous backpack. He is a playful nod to the classic anime kid trainer, but an original character. He walked through a shimmering crack in the air in his own world and ended up here on the day of the attack.
+
+> **RORY:** Whoa, hey! You're the Echoweaver everyone's talking about! The kid with the Seal!
+> **RORY:** I'm Rory. Not from around here. Like, REALLY not from around here.
+> **RORY:** I was walking home through the tall grass in my world, and there was this shimmery crack in the air. I stepped through and... boom. Here. Everybody calls the little guys "Echoes." Back home we called 'em something else.
+> **RORY:** The day I landed, the sky was full of flying pages. And under your grandpa's porch I found four little sketches. Scared stiff.
+> *(Wickit, Kettlet, Sproutpaw and Zapfluff peek out from behind his backpack, full color and a lot tougher than before.)*
+> **RORY:** I had a bit of Ink, so I fixed 'em up. We've been training every day since. But they keep looking at the Lab. Like they were waiting for somebody.
+> **RORY:** *(if the player picked one in PRO-M03)* Especially [TRIO_PICK]. Every time you walk by, it does a little hop.
+> **RORY:** Tell you what. Beat one of them one-on-one, and it's yours. That's how we settle things where I'm from.
+*(Pick which of the remaining ones to battle. Each is a 1-on-1 trainer battle against a Lv 18 Echo. Lose and you can try again any time.)*
+> **RORY (battle intro):** I'm gonna be the best there ever... wait, wrong world. Just battle me!
+> **RORY (after each win):** A deal's a deal. [NAME] picked you a long time ago, anyway.
+> **RORY (all four):** That's all four! Wow. Okay. I think my story here's done. Maybe the next rift takes me home. Thanks, Echoweaver!
+
+**Result:** each win gives that Echo (to the party, or the Lorebook's storage pages if the party is full). All four sets `PRO_S04_DONE` and Rory leaves.
+
+| Line | Stage 1 | Stage 2 | Stage 3 | Types |
+|---|---|---|---|---|
+| Fire | Wickit (1697) | Candlizard (Lv 16) | Lanternagon (Lv 34) | Blaze, then Blaze/Radiant |
+| Water | Kettlet (1700) | Kettlewhale (Lv 16) | Teaviathan (Lv 34) | Tide, then Tide/Metal |
+| Grass | Sproutpaw (1703) | Gardenham (Lv 16) | Hamstead (Lv 34) | Verdant, then Verdant/Stone |
+| Static | Zapfluff (1706) | Staticloud (Lv 16) | Lintning (Lv 34) | Volt, then Volt/Gale |
 
 ---
 

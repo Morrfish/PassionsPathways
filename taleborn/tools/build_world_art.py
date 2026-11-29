@@ -2020,7 +2020,7 @@ def build_maps(areas):
                ("CRD-10", "Post-credits: the red beam", "a red beam shooting up from the Grand Anthology into storm clouds where a shadowy floating island appears"),
                ("CRD-11", "True ending: Edmund and Hush", "an old man in a rumpled white suit hugging a small round owl-like Echo on a cloud island at sunrise, Grandpa Wren beside them"),
                ("CRD-12", "True ending: Quillion", "a great feathered serpent-bird of pages and ink unfolding its wings over all seven realms, the player writing on the last page")]
-    # Opening picture book (owner 2026-11-29): Grandpa Wren reads it the night before Echoweaver Day; see story/01 PRO-M00.
+    # Opening picture book (owner 2026-11-29): Grandpa Wren reads it right after the Redactors attack; see story/01 PRO-M04.
     OPN_STYLE = ("Full-screen storybook illustration, 1920 x 1080, drawn like a painted page in a cozy old picture book but in the "
                  "same detailed pixel art style as the game: warm candlelight colors, soft paper texture at the edges. "
                  "Characters and creatures may appear. No text, no letters, no speech bubbles.")
@@ -2033,14 +2033,27 @@ def build_maps(areas):
         ("OPN-06", "Opening 6: the sky opens", "a stormy night above a small cozy village on a green island; a jagged crack of red light opens in the clouds, showing a dark floating island; the tiny owl flies up into the red light while the thin friend reaches after it from a hilltop; the crack is closing"),
         ("OPN-07", "Opening 7: the friend walks away", "the thin friend, now a young man in a pale coat, walking away into a blank white papery nothingness with his back turned and a long shadow; the big friend stands at the stone arch holding a loaf of bread, watching him go, sad"),
         ("OPN-08", "Opening 8: six saved pages", "close-up of an old man's big floury hands holding six small glowing book pages, each with a sleeping baby creature curled on it: a little monkey in a training gi, a puppy with a tiny cape, a black-and-white cartoon mouse with a bow tie, a baby goat with a tiny storm cloud over its head, a small red-capped mushroom creature, and a pair of huge furry feet poking out from under a page"),
-        ("OPN-09", "Opening 9: the break-in", "night view through a round attic window with rain on the glass: across the village a library's glass dome glows from inside; figures in grey hoodies with a thick black bar across the chest crouch on its roof; a tall figure in a white suit with a smooth blank-paper mask and a giant red pen stands over a huge open book under the dome"),
-        ("OPN-10", "Opening 10: the Everbook is torn", "inside the glass-domed library: the giant red pen slashes and the huge book tears; thousands of white pages burst up through the broken dome like a flock of birds and stream away into the night toward a glowing stone arch on the horizon"),
-        ("OPN-11", "Opening 11: the morning after", "morning light on a cozy village of bakeries and cottages; the pet creatures in the windows and on the rooftops have become flat white pencil sketches, blank and confused; the far edges of the island have faded to unfinished white paper like an unfinished drawing"),
+        ("OPN-09", "Opening 9: the attack", "bright morning over a cozy village: a library's glass dome shatters from above; figures in grey hoodies with a thick black bar across the chest drop down on ropes; a tall figure in a white suit with a smooth blank-paper mask and a giant red pen stands over a huge open book under the broken dome while two children and a scholar duck behind a desk"),
+        ("OPN-10", "Opening 10: the Everbook is torn", "inside the glass-domed library: the giant red pen slashes and the huge book tears; thousands of white pages burst up through the broken dome like a flock of birds and stream away across a daytime sky toward a glowing stone arch on the horizon"),
+        ("OPN-11", "Opening 11: the town goes blank", "a cozy village of bakeries and cottages in daylight; the pet creatures in the windows and on the rooftops have become flat white pencil sketches, blank and confused; grey-hooded figures run through the streets; the far edges of the island have faded to unfinished white paper like an unfinished drawing"),
     ]
+    # Rory (owner 2026-11-29): a nod to the classic anime "kid trainer from another world" type, but an ORIGINAL character.
+    # He gives the joke trio back in side quest PRO-S04 "The Classic Comeback".
+    RORY = ("Rory, a cheerful 14-year-old traveler from another world: messy dark-brown hair sticking out under a teal cap worn "
+            "forward with a small white feather badge on the front, a sleeveless forest-green zip vest over a mustard-yellow t-shirt, "
+            "olive cargo shorts, tall striped socks, scuffed orange high-top sneakers, fingerless brown gloves, an enormous "
+            "overstuffed canvas backpack with a frying pan and a rolled sleeping bag tied on, a sticking plaster on one cheek, big determined grin.")
+    add(S, "LAB-01", "Rory: overworld sheet", f"{BASE} {WALK_1} {RORY} {ORIGINAL_NPC}",
+        [f1("LAB-01", "npc", "PRO", "Rory (walk)", "3 x 3 cells of 64 x 96", "assets/npcs/PRO/LAB-01_rory.png")], group="Rory, the traveler from elsewhere",
+        note="Rory appears in Prologue Village after the first Seal (side quest PRO-S04).")
+    add(S, "LAB-02", "Rory: battle sprite", f"{BASE} {BATTLE_1} {RORY} {ORIGINAL_NPC}",
+        [f1("LAB-02", "trainer", "PRO", "Rory (battle)", "384 x 512", "assets/trainers/LAB-02_rory.png")], group="Rory, the traveler from elsewhere")
+    add(S, "LAB-03", "Rory: portrait", f"{BASE} {PORTRAIT_1} {RORY} {ORIGINAL_NPC}",
+        [f1("LAB-03", "npc_portrait", "PRO", "Rory", f"{PORTRAIT} x {PORTRAIT}", "assets/npcs/PRO/LAB-03-P_rory.png")], group="Rory, the traveler from elsewhere")
     for cid, title, desc in opening:
         add(S, cid, title, f"{OPN_STYLE} {desc}.",
             [f1(cid, "opening", "PRO", title, SCREEN, f"assets/opening/{cid}_{slug(title)}.png")], group="Opening story panels",
-            note="Shown full screen while Grandpa reads the opening story (story/01 PRO-M00). Make these right after the player layers.")
+            note="Shown full screen while Grandpa tells the story after the attack (story/01 PRO-M04). Make these right after the player layers.")
     for cid, title, desc in credits:
         add(S, cid, title, f"{BASE_SCENE} Credits illustration, 1920 x 1080, warm storybook mood: {desc}. Characters may appear here. No text.",
             [f1(cid, "credits", "ALL", title, SCREEN, f"assets/credits/{cid}_{slug(title)}.png")], group="Credits art")
