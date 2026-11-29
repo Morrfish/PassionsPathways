@@ -166,7 +166,7 @@ window.TB = window.TB || {};
     gatekeep: { shirt: "#d8343a", hair: "#2a2a2a", hat: "#2a2030", pants: "#2a2a2a" },
     cardkid: { shirt: "#ff8fb8", hair: "#5a3a8a", pants: "#3a3a5a" },
     granny: { shirt: "#6a8a4a", hair: "#e8e8e8", hat: "#e8c870" },
-    rory: { shirt: "#3a9a5a", hair: "#2a1a10", hat: "#2ab0b0", pants: "#3a4a6a" },
+    rory: { shirt: "#3a9a5a", hair: "#2a1a10", hat: "#2ab0b0", pants: "#3a4a6a", sheet: "../assets/npcs/PRO/RORY-01_rory.png", battle: "../assets/trainers/RORY-02_rory.png", portrait: "../assets/npcs/PRO/RORY-03-P_rory.png" },
   };
 
   // ---------- the world scene ----------

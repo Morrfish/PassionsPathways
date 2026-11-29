@@ -88,6 +88,16 @@ window.TB = window.TB || {};
   TB.drawPerson = function (look, px, py, dir, step, scale) {
     scale = scale || 1;
     const s = (v) => v * scale;
+    // NPCs with finished art: a 3x3 walk sheet of 64x96 cells (rows down/up/left, columns stand/stepL/stepR)
+    const sheet = look && look.sheet && TB.img(look.sheet);
+    if (sheet) {
+      const row = dir === "up" ? 1 : dir === "left" || dir === "right" ? 2 : 0, col = step ? (step < 0.5 ? 1 : 2) : 0;
+      const cx = px + s(32), base = py + s(60);
+      ctx.fillStyle = "rgba(0,0,0,0.2)"; ctx.beginPath(); ctx.ellipse(cx, base + s(2), s(20), s(7), 0, 0, 7); ctx.fill();
+      ctx.save(); ctx.translate(cx, base); ctx.scale(dir === "right" ? -scale : scale, scale);
+      ctx.drawImage(sheet, col * 64, row * 96, 64, 96, -32, -92, 64, 96); ctx.restore();
+      return;
+    }
     const L = Object.assign({ skin: "#f3c9a0", hair: "#5a3a2a", shirt: "#e04848", pants: "#3a3a5a", hat: null, shoes: "#2a2a30", eyes: "#2a2030" }, look);
     const bw = L.body === "slim" ? 0.86 : L.body === "sturdy" ? 1.16 : 1;
     const bob = step ? Math.abs(Math.sin(step * Math.PI)) * s(4) : 0;

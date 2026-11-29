@@ -85,7 +85,10 @@ window.TB = window.TB || {};
             if (!flick) TB.drawCreature(foe.species, "front", sx, 60 + Math.sin(B.time * 2) * 4, 384, false, B.foeAlpha);
             hpBox(foe, 70 - (1 - B.slide) * 900, 70, false);
           }
-          if (opts.trainer && B.showTrainer) TB.drawPerson(opts.trainer.look, 1530, 150, "down", 0, 3.2);
+          if (opts.trainer && B.showTrainer) {
+            const tim = opts.trainer.look && TB.img(opts.trainer.look.battle);
+            if (tim) ctx.drawImage(tim, 1632 - 150, 40, 300, 400); else TB.drawPerson(opts.trainer.look, 1530, 150, "down", 0, 3.2);
+          }
           // me
           if (B.me && !B.hideMe) {
             const sx = 220 - (1 - B.slide) * 900 + (B.shake.me > 0 ? Math.sin(B.time * 80) * 14 : 0);
