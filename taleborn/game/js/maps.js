@@ -155,7 +155,7 @@ window.TB = window.TB || {};
   })();
 
   // ---------- inns and shops (one layout, several places) ----------
-  function innMap(id, name, keeper, keeperName, lines, exit, kind, stock) {
+  function innMap(id, name, keeper, keeperName, lines, exit, kind, stock, healLine) {
     const g = G(11, 8, "F");
     rect(g, 0, 0, 10, 0, "W"); rect(g, 0, 0, 0, 7, "W"); rect(g, 10, 0, 10, 7, "W"); rect(g, 0, 7, 10, 7, "W"); put(g, 5, 7, "c");
     if (kind === "inn") { put(g, 1, 1, "B"); put(g, 2, 1, "B"); put(g, 8, 1, "B"); put(g, 9, 1, "B"); }
@@ -169,71 +169,15 @@ window.TB = window.TB || {};
         for (const l of lines) await TB.say(keeperName, l);
         if (kind === "inn") {
           const p = await TB.choose(["Yes, please", "No thanks"], "Rest your Echoes?");
-          if (p === 0) { TB.healParty(); TB.S.lastHeal = { map: exit.map, x: exit.x, y: exit.y }; await TB.say(keeperName, kind === "inn" && keeperName === "NURSE COMFORT" ? "All better! Every page smoothed flat." : "All rested! Come back anytime!"); }
+          if (p === 0) { TB.healParty(); TB.S.lastHeal = { map: exit.map, x: exit.x, y: exit.y }; await TB.say(keeperName, healLine || (keeperName === "NURSE COMFORT" ? "All better! Every page smoothed flat." : "All rested! Come back anytime!")); }
         } else await TB.shop(stock);
       } }],
     };
   }
   innMap("pv_inn", "Healing Inn", TB.LOOKS.nurse, "NURSE COMFORT", ["Rough day? There, there. The chapter's not over."], { map: "village", x: 25, y: 17 }, "inn");
   innMap("pv_shop", "Ink Shop", TB.LOOKS.shop, "DOT", ["Welcome to the Ink Shop. Plain Ink, best price in town. Full stop."], { map: "village", x: 6, y: 17 }, "shop", ["plainink", "honeybun", "tonic", "cargo_shorts"]);
-  innMap("sak_inn", "Petalfall Healing Inn", TB.LOOKS.nurse, "INNKEEPER HANA", ["Welcome, traveler! A warm futon and a cup of tea fix everything."], { map: "petalfall", x: 25, y: 9 }, "inn");
-  innMap("sak_shop", "Petalfall Ink Shop", TB.LOOKS.shop, "CLERK KENJI", ["Irasshai! Sakura Ink is stronger here in Sakuraden. Very good value!"], { map: "petalfall", x: 24, y: 17 }, "shop", ["plainink", "sakuraink", "riceball", "tonic", "sakura_sandals", "ink_satchel", "merchant_badge"]);
-
-  // ---------- Sakuraden: Petalfall Village ----------
-  (function () {
-    const g = G(36, 30, ".");
-    scatter(g, ",", ".", 120, 31);
-    frame(g, "x", 0); frame(g, "x", 1);
-    rect(g, 2, 2, 33, 2, "s"); rect(g, 2, 27, 33, 27, "s"); rect(g, 2, 2, 2, 27, "s"); rect(g, 33, 2, 33, 27, "s");
-    rect(g, 16, 2, 19, 2, "="); put(g, 17, 3, "R"); put(g, 18, 3, "R"); put(g, 16, 3, "="); put(g, 19, 3, "=");
-    rect(g, 17, 4, 18, 28, "="); rect(g, 5, 12, 30, 12, "="); rect(g, 9, 10, 9, 11, "="); rect(g, 25, 9, 25, 11, "=");
-    rect(g, 17, 18, 24, 18, "="); put(g, 24, 17, "=");
-    put(g, 13, 14, "Y"); put(g, 14, 14, "Y"); put(g, 21, 14, "Y");
-    [[16, 6], [19, 6], [16, 10], [19, 10], [16, 20], [19, 20], [16, 24], [19, 24]].forEach(([x, y]) => put(g, x, y, "L"));
-    [[6, 16], [8, 18], [10, 21], [27, 22], [29, 19], [6, 23], [12, 25], [24, 25], [29, 25], [11, 7], [29, 6], [5, 4], [30, 4]].forEach(([x, y]) => put(g, x, y, "s"));
-    put(g, 14, 11, "n");
-    TB.MAPS.petalfall = {
-      name: "Petalfall Village", tiles: strs(g), grass: "#9ee07a", grass2: "#8bd36a", path: "#f3dcc0", signOnGrass: true, battleBg: "sakura",
-      buildings: [
-        { x: 5, y: 5, w: 8, h: 5, style: "pagoda", roof: "#3a3a5a", wall: "#fff4e6", label: "Ippo Dojo", door: { x: 9, y: 9, to: "dojo", tx: 7, ty: 8, dir: "up" } },
-        { x: 23, y: 5, w: 5, h: 4, style: "pagoda", roof: "#d0506a", wall: "#fff4e6", label: "Healing Inn", door: { x: 25, y: 8, to: "sak_inn", tx: 5, ty: 6, dir: "up" } },
-        { x: 23, y: 14, w: 4, h: 3, style: "pagoda", roof: "#3c8ef0", wall: "#fff4e6", label: "Ink Shop", door: { x: 24, y: 16, to: "sak_shop", tx: 5, ty: 6, dir: "up" } },
-      ],
-      objects: [
-        { x: 17, y: 3, draw: (px, py, t) => drawTorii(px, py, t), use: () => STORY().riftGate() },
-        { x: 18, y: 3, use: () => STORY().riftGate() },
-        { x: 13, y: 14, draw: (px, py) => drawStall(px, py), use: () => STORY().ramenTalk() },
-        { x: 14, y: 14, use: () => STORY().ramenTalk() },
-        { x: 21, y: 14, draw: (px, py) => drawWell(px, py), use: async () => { await TB.say("The Wishing Well. A sign says: 'Wish loudly. The well is a little deaf.'"); } },
-      ],
-      signs: [{ x: 14, y: 11, text: ["PETALFALL VILLAGE. Ippo Dojo to the west. Blossom Road to the south.", "Rule of the village: never, EVER skip lunch."] }],
-      npcs: [
-        { id: "hayate_torii", x: 19, y: 5, look: TB.LOOKS.hayate, dir: "left", cond: () => false },
-        { id: "daisuke", x: 15, y: 14, look: TB.LOOKS.chef, dir: "left", talk: () => STORY().ramenTalk() },
-        { id: "emi", x: 21, y: 21, look: TB.LOOKS.kid, dir: "down", talk: async () => { await TB.say("EMI", "In anime... I mean, in SAKURADEN, the hero always gets back up!"); await TB.say("EMI", "Sensei Hayate says the Kipkip line gets stronger when it's almost out of HP. Comeback power!"); } },
-        { id: "grannyf", x: 27, y: 20, look: TB.LOOKS.elder, dir: "left", talk: async () => { await TB.say("GRANDMA FUMIKO", "My cherry trees on Blossom Road went white. Blank. Like nobody ever drew them."); await TB.say("GRANDMA FUMIKO", "If you have Ink, child... would you bring them back?"); } },
-      ],
-      warps: [{ x: 17, y: 28, to: "blossom", tx: 11, ty: 1, dir: "down" }, { x: 18, y: 28, to: "blossom", tx: 12, ty: 1, dir: "down" }],
-      onEnter: async () => { TB.banner("Petalfall Village"); if (!TB.flag("SAK_ARRIVED")) await STORY().sakArrival(); },
-    };
-  })();
-
-  // ---------- Ippo Dojo ----------
-  (function () {
-    const g = G(15, 10, "m");
-    rect(g, 0, 0, 14, 0, "W"); rect(g, 0, 1, 14, 1, "W"); rect(g, 0, 0, 0, 9, "W"); rect(g, 14, 0, 14, 9, "W"); rect(g, 0, 9, 14, 9, "W"); put(g, 7, 9, "m");
-    put(g, 2, 4, "Y");
-    TB.MAPS.dojo = {
-      name: "Ippo Dojo", indoor: true, tiles: strs(g), wall: "#f6e6c8", battleBg: "dojo",
-      warps: [{ x: 7, y: 9, to: "petalfall", tx: 9, ty: 10, dir: "down" }],
-      objects: [{ x: 2, y: 4, draw: (px, py) => drawSandbag(px, py), use: async () => { await TB.say("A battered sandbag. Someone has written 'NEVER GIVE UP' on it. Forty times."); } }],
-      overlay: (cx, cy) => { TB.text("一歩", 7.5 * T - cx, 0.3 * T - cy, 64, "#3a2a48", "center", 800); },
-      npcs: [
-        { id: "hayate", x: 7, y: 3, look: TB.LOOKS.hayate, dir: "down", talk: () => STORY().hayateTalk() },
-        { id: "taro", x: 3, y: 4, look: TB.LOOKS.taro, dir: "left", talk: () => STORY().taroTalk() },
-      ],
-    };
-  })();
+  // Sakuraden's Torii Path, Petalfall Village (and its buildings) and the Ippo Dojo live in sakuraden.js.
+  TB.mapKit = { G, rect, put, frame, strs, scatter, drawRiftGate, drawTorii, drawStall, drawWell, drawSandbag, innMap };
 
   // ---------- Blossom Road ----------
   (function () {
@@ -250,7 +194,7 @@ window.TB = window.TB || {};
     TB.MAPS.blossom = {
       name: "Blossom Road", tiles, grass: "#9ee07a", grass2: "#8bd36a", path: "#f3dcc0", tall: "#5aa848", signOnGrass: true, battleBg: "sakura",
       encounters: { rate: 0.12, table: [["Fledgedge", 4, 7, 4, "respect"], ["Mewlet", 4, 7, 3], ["Ottskip", 4, 7, 3], ["Kunikit", 5, 7, 1, "respect"]] },
-      warps: [{ x: 11, y: 0, to: "petalfall", tx: 17, ty: 27, dir: "up" }, { x: 12, y: 0, to: "petalfall", tx: 18, ty: 27, dir: "up" }],
+      warps: [{ x: 11, y: 0, to: "petalfall", tx: 23, ty: 38, dir: "up" }, { x: 12, y: 0, to: "petalfall", tx: 24, ty: 38, dir: "up" }],
       signs: [{ x: 13, y: 35, text: ["KAGEMORI FOREST ahead.", "A thick wall of bamboo blocks the way. An Echo could Cut through it, with a Fist Seal from the Ippo Dojo."] }],
       objects: [
         { x: 11, y: 36, use: () => STORY().bamboo() }, { x: 12, y: 36, use: () => STORY().bamboo() },
