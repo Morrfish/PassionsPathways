@@ -1,0 +1,73 @@
+// Taleborn: title screen and start-up.
+window.TB = window.TB || {};
+(function (TB) {
+  "use strict";
+  const ctx = TB.ctx, W = TB.W, H = TB.H;
+
+  function titleScreen() {
+    return new Promise((resolve) => {
+      const opts = TB.hasSave() ? ["Continue", "New Game", "Debug Mode"] : ["New Game", "Debug Mode"];
+      const dbgLabel = () => "Debug Mode: " + (TB.debugOn() ? "ON" : "OFF");
+      let sel = 0, t = 0;
+      const parade = ["001_kipkip", "038_capup", "006_kunikit", "055_gigglet", "021_fledgedge", "070_cindrel"];
+      const scene = {
+        full: true,
+        update(dt) { t += dt; },
+        draw() {
+          const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#ffd6e6"); g.addColorStop(0.6, "#fff2f7"); g.addColorStop(1, "#d6ecff");
+          ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+          for (let i = 0; i < 40; i++) {
+            const x = ((i * 211 + t * 30 * (1 + (i % 3))) % (W + 100)) - 50, y = ((i * 97 + t * 50) % H);
+            ctx.fillStyle = "rgba(255,160,195,0.7)"; ctx.beginPath(); ctx.ellipse(x, y, 10, 5, i + t, 0, 7); ctx.fill();
+          }
+          // open book
+          ctx.fillStyle = "rgba(58,42,72,0.15)"; ctx.beginPath(); ctx.ellipse(W / 2, 470, 620, 60, 0, 0, 7); ctx.fill();
+          TB.rr(W / 2 - 620, 120, 1240, 340, 34, "#fffdf8", "#3a2a48", 8);
+          ctx.strokeStyle = "rgba(58,42,72,0.18)"; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(W / 2, 140); ctx.lineTo(W / 2, 440); ctx.stroke();
+          TB.text("TALEBORN", W / 2, 165, 150, "#3a2a48", "center", 900);
+          TB.text("The Six Realms", W / 2, 330, 64, "#e0507a", "center", 800);
+          const cols = ["#ff9ec0", "#e03a4a", "#222", "#e8c050", "#3cd07a", "#3c6ea0"];
+          cols.forEach((c, i) => { ctx.fillStyle = c; ctx.beginPath(); ctx.arc(W / 2 - 250 + i * 100, 430, 16, 0, 7); ctx.fill(); });
+          ctx.fillStyle = "rgba(200,60,80," + (0.15 + Math.max(0, Math.sin(t * 0.7)) * 0.25) + ")"; ctx.beginPath(); ctx.arc(W / 2 + 360, 60, 12, 0, 7); ctx.fill();
+          parade.forEach((s, i) => TB.drawCreature(s, "front", 60 + i * 300, 560 + Math.sin(t * 3 + i) * 10, 260));
+          TB.hits = [];
+          // buttons in one row so every option (incl. Debug Mode) is always on screen
+          const bw = 480, gap = 40, y = 860, x0 = W / 2 - (opts.length * bw + (opts.length - 1) * gap) / 2;
+          opts.forEach((o, i) => {
+            const x = x0 + i * (bw + gap), on = i === sel;
+            TB.rr(x, y, bw, 84, 26, on ? "#3a2a48" : "#fffaf2", "#3a2a48", 5);
+            TB.text(o === "Debug Mode" ? dbgLabel() : o, x + bw / 2, y + 18, 42, on ? "#fff" : "#3a2a48", "center", 800);
+            TB.hits.push({ x, y, w: bw, h: 84, fn: () => { sel = i; scene.key("ok"); } });
+          });
+          TB.text(TB.handheld ? "D-pad to move  ·  A to pick and talk  ·  B to go back  ·  Start for the menu  ·  Select turns running on or off" : "Arrows / WASD to move  ·  Z, Space or Enter to pick and talk  ·  Esc for the menu  ·  Shift to run  ·  F9: Debug page", W / 2, H - 50, 26, "#7a6a88", "center", 700);
+        },
+        key(k) {
+          if (k === "up" || k === "left") sel = (sel + opts.length - 1) % opts.length;
+          if (k === "down" || k === "right") sel = (sel + 1) % opts.length;
+          if (k === "ok" && opts[sel] === "Debug Mode") { TB.setDebug(!TB.debugOn()); return; }
+          if (k === "ok") { TB.hits = []; TB.pop(scene); resolve(opts[sel]); }
+        },
+      };
+      TB.push(scene);
+    });
+  }
+
+  async function start() {
+    TB.preload(Object.keys(TB.CREATURES).flatMap((k) => ["front", "back", "icon", "follow"].map((kind) => TB.spriteUrl(k, kind))));
+    TB.startLoop();
+    const pick = await titleScreen();
+    TB.push(TB.world);
+    if (pick === "Continue" && TB.load()) {
+      TB.world.load(TB.S.map, TB.S.x, TB.S.y, TB.S.dir);
+      TB.banner(TB.world.map.name);
+    } else {
+      TB.S = TB.newState();
+      TB.S.name = await TB.askName("What's your name, Echoweaver?", "Wren");
+      TB.ensureStyle();
+      await TB.characterCreator(TB.S.name);
+      TB.world.load("bakery", 8, 6, "up");
+    }
+  }
+  TB.start = start;
+  window.addEventListener("load", () => { if (!window.TB_NO_AUTOSTART) start(); });
+})(window.TB);
