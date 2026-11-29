@@ -599,23 +599,23 @@ dex,region,line,kind,stage,name,types,evolves_next,look,front_sprite,back_sprite
 583,Capeworth,Ringburgle,standard,1 Seedling,Ringburgle,Shadow,Level 20 at night,"small ringtail with a striped tail and night-vision goggles, clutching a sparkly gem",x,x,x,x
 584,Capeworth,Ringburgle,standard,2 Rookie,Prowltail,Shadow/Cape,Level up at the Glint Museum at night,"sleek ringtail cat burglar in a teal scarf and night-vision monocle, swinging from a rooftop by its striped tail",x,x,x,x
 585,Capeworth,Ringburgle,standard,3 Veteran,Heistress,Shadow/Cape,-,"glamorous ringtail master thief in a teal cape with a lockpick fan, a bag of glittering jewels over her shoulder",x,x,x,x
-586,Capeworth,Vinegecko,standard,1 Seedling,Vinegecko,Verdant,Level 22,"small leaf-tailed gecko wrapped in curling vines, a single red rose on its head",,,,
-587,Capeworth,Vinegecko,standard,2 Rookie,Thornlizard,Verdant/Venom,Level up holding a Toxic Bloom,"leaf-tailed gecko in a dress of ivy leaves, thorny vines lashing from its tail, toxic pollen sparkles",,,,
-588,Capeworth,Vinegecko,standard,3 Veteran,Florakine,Verdant/Venom,-,"towering leaf-tailed gecko queen on a throne of giant carnivorous plants, roses and toxic pink pollen everywhere",,,,
-589,Capeworth,Chillpup,standard,1 Seedling,Chillpup,Frost,Level 24 during snow,"small harbor seal pup with frosty whiskers and a little frosted visor, an icicle on its nose",,,,
-590,Capeworth,Chillpup,standard,2 Rookie,Cryoseal,Frost/Metal,Use a Coolant Core,"harbor seal in a chunky refrigerated suit with a frosted visor and coolant backpack, holding a freeze ray",,,,
-591,Capeworth,Chillpup,standard,3 Veteran,Glaciarch,Frost/Metal,-,"grim seal in a towering refrigerated mech suit, frosted visor glowing blue, freezing the harbor solid",,,,
-592,Capeworth,Burlacrow,standard,1 Seedling,Burlacrow,Fright,Level 24 at night,"small crow wearing a stitched burlap sack hood with button eyes, straw poking out, holding a tiny scythe",,,,
-593,Capeworth,Burlacrow,standard,2 Rookie,Dreadcrow,Fright/Venom,Inflict 25 status conditions,crow in a ragged burlap hood and tattered coat puffing green fear gas from a syringe glove,,,,
-594,Capeworth,Burlacrow,standard,3 Veteran,Panicrow,Fright/Venom,-,"huge crow in a burlap hood with glowing eyes, giant scythe, nightmare-gas swirling into shapes of fears",,,,
-595,Capeworth,Puzzlerot,standard,1 Seedling,Puzzlerot,Mind,Solve all the Back Issues riddle boards and level up,"small violet parrot holding a jigsaw puzzle piece in its beak, a tiny bowler hat",,,,
-596,Capeworth,Puzzlerot,standard,2 Rookie,Enigmaw,Mind/Toon,Level 38,"lanky violet parrot in a bowler hat and purple waistcoat with a puzzle-piece cane, puzzle pieces floating around",,,,
-597,Capeworth,Puzzlerot,standard,3 Veteran,Riddlecrest,Mind/Toon,Win 20 battles with it leading,"tall violet parrot with a puzzle-piece crest in a green tailcoat stitched with puzzle seams, juggling glowing riddle cards in a spiral",,,,
-598,Capeworth,Puzzlerot,standard,4 Elite,Mazewing,Mind/Toon,Level 55,"violet parrot mastermind whose wings unfold into shifting hedge-maze patterns, a puzzle-piece cane lighting up each wrong turn",,,,
-599,Capeworth,Puzzlerot,standard,5 Ascended,Paradoxaw,Mind/Shadow,-,"grand violet parrot riddle-lord in a puzzle-piece cloak, floating inside an impossible staircase of jigsaw pieces that fold back on themselves",,,,
-600,Capeworth,Blinkaye,standard,1 Seedling,Blinkaye,Shadow,Level 30 at night,"little indigo aye-aye with three-fingered hands and a long tail, vanishing in a puff of smoke",,,,
-601,Capeworth,Blinkaye,standard,2 Rookie,Poofaye,Shadow/Spirit,"Walk 5,000 steps with it leading","acrobatic indigo aye-aye in a red-and-black circus vest, clinging upside down by its tail, teleport smoke rings",,,,
-602,Capeworth,Blinkaye,standard,3 Veteran,Vanishaye,Shadow/Spirit,-,"graceful indigo aye-aye acrobat in a red-and-black ringmaster coat, blinking between a dozen smoky doorways at once, tail curled like a hook",,,,
+586,Capeworth,Vinegecko,standard,1 Seedling,Vinegecko,Verdant,Level 22,"small leaf-tailed gecko wrapped in curling vines, a single red rose on its head",x,x,x,x
+587,Capeworth,Vinegecko,standard,2 Rookie,Thornlizard,Verdant/Venom,Level up holding a Toxic Bloom,"leaf-tailed gecko in a dress of ivy leaves, thorny vines lashing from its tail, toxic pollen sparkles",x,x,x,x
+588,Capeworth,Vinegecko,standard,3 Veteran,Florakine,Verdant/Venom,-,"towering leaf-tailed gecko queen on a throne of giant carnivorous plants, roses and toxic pink pollen everywhere",x,x,x,x
+589,Capeworth,Chillpup,standard,1 Seedling,Chillpup,Frost,Level 24 during snow,"small harbor seal pup with frosty whiskers and a little frosted visor, an icicle on its nose",x,x,x,x
+590,Capeworth,Chillpup,standard,2 Rookie,Cryoseal,Frost/Metal,Use a Coolant Core,"harbor seal in a chunky refrigerated suit with a frosted visor and coolant backpack, holding a freeze ray",x,x,x,x
+591,Capeworth,Chillpup,standard,3 Veteran,Glaciarch,Frost/Metal,-,"grim seal in a towering refrigerated mech suit, frosted visor glowing blue, freezing the harbor solid",x,x,x,x
+592,Capeworth,Burlacrow,standard,1 Seedling,Burlacrow,Fright,Level 24 at night,"small crow wearing a stitched burlap sack hood with button eyes, straw poking out, holding a tiny scythe",x,x,x,x
+593,Capeworth,Burlacrow,standard,2 Rookie,Dreadcrow,Fright/Venom,Inflict 25 status conditions,crow in a ragged burlap hood and tattered coat puffing green fear gas from a syringe glove,x,x,x,x
+594,Capeworth,Burlacrow,standard,3 Veteran,Panicrow,Fright/Venom,-,"huge crow in a burlap hood with glowing eyes, giant scythe, nightmare-gas swirling into shapes of fears",x,x,x,x
+595,Capeworth,Puzzlerot,standard,1 Seedling,Puzzlerot,Mind,Solve all the Back Issues riddle boards and level up,"small violet parrot holding a jigsaw puzzle piece in its beak, a tiny bowler hat",x,x,x,x
+596,Capeworth,Puzzlerot,standard,2 Rookie,Enigmaw,Mind/Toon,Level 38,"lanky violet parrot in a bowler hat and purple waistcoat with a puzzle-piece cane, puzzle pieces floating around",x,x,x,x
+597,Capeworth,Puzzlerot,standard,3 Veteran,Riddlecrest,Mind/Toon,Win 20 battles with it leading,"tall violet parrot with a puzzle-piece crest in a green tailcoat stitched with puzzle seams, juggling glowing riddle cards in a spiral",x,x,x,x
+598,Capeworth,Puzzlerot,standard,4 Elite,Mazewing,Mind/Toon,Level 55,"violet parrot mastermind whose wings unfold into shifting hedge-maze patterns, a puzzle-piece cane lighting up each wrong turn",x,x,x,x
+599,Capeworth,Puzzlerot,standard,5 Ascended,Paradoxaw,Mind/Shadow,-,"grand violet parrot riddle-lord in a puzzle-piece cloak, floating inside an impossible staircase of jigsaw pieces that fold back on themselves",x,x,x,x
+600,Capeworth,Blinkaye,standard,1 Seedling,Blinkaye,Shadow,Level 30 at night,"little indigo aye-aye with three-fingered hands and a long tail, vanishing in a puff of smoke",x,x,x,x
+601,Capeworth,Blinkaye,standard,2 Rookie,Poofaye,Shadow/Spirit,"Walk 5,000 steps with it leading","acrobatic indigo aye-aye in a red-and-black circus vest, clinging upside down by its tail, teleport smoke rings",x,x,x,x
+602,Capeworth,Blinkaye,standard,3 Veteran,Vanishaye,Shadow/Spirit,-,"graceful indigo aye-aye acrobat in a red-and-black ringmaster coat, blinking between a dozen smoky doorways at once, tail curled like a hook",x,x,x,x
 603,Capeworth,Frostbill,standard,1 Seedling,Frostbill,Frost,Level 18,"tiny penguin with frost on its flippers, sliding on its belly over a short ice ramp, big grin",,,,
 604,Capeworth,Frostbill,standard,2 Rookie,Slidequin,Frost/Cape,Level 36 during a blizzard,"penguin made half of clear ice surfing along a twisting ice ramp it creates, frosty spikes on its head",,,,
 605,Capeworth,Frostbill,standard,3 Veteran,Glacierking,Frost/Cape,-,"penguin hero of pure glowing ice crystal, building giant ice bridges across the city, snowflakes everywhere",,,,
