@@ -373,6 +373,9 @@ def main():
                          "outline around them (white sky trapped inside a glowing ring)")
     ap.add_argument("--alt", action="store_true",
                     help="process the -XF/-XB/-XI/-XW sheets (split path or multi-form creatures)")
+    ap.add_argument("--y", action="store_true",
+                    help="process the -YF/-YB/-YI/-YW sheets: alternate finals 5-8 of a line with more than 4 "
+                         "(with --alt alone, such a line gives finals 1-4 from the -X sheets)")
     ap.add_argument("--fit-each", action="store_true",
                     help="scale front and back separately (when the two sheets were drawn at different sizes)")
     ap.add_argument("--drop-ticks", action="store_true", help="remove small dark motion ticks beside icons")
@@ -381,7 +384,12 @@ def main():
     HD = not args.pixel
     HOLES = args.clear_holes
 
-    creatures = line_rows(args.line_id, alt=args.alt)
+    creatures = line_rows(args.line_id, alt=args.alt or args.y)
+    if args.y:
+        creatures = creatures[4:8]
+    elif args.alt and len(creatures) > 4 and all("(branch)" in r["stage"] for r in creatures) \
+            and len({r["stage"] for r in creatures}) == 1:
+        creatures = creatures[:4]  # many equal-rank finals: X sheets hold the first 4, Y sheets the rest
     if not creatures:
         raise SystemExit(f"{args.line_id}: no creatures for this sheet")
     names = [f"{int(r['dex']):03d}_{slug(r['name'])}" for r in creatures]
@@ -391,7 +399,7 @@ def main():
     out = lambda kind, n: os.path.join(args.out, kind, f"{n}.png")
 
     N = len(names)
-    X = "X" if args.alt else ""
+    X = "Y" if args.y else ("X" if args.alt else "")
     fp, bp = pick(args.src, args.line_id, X + "F"), pick(args.src, args.line_id, X + "B")
     report["sources"].update(F=os.path.basename(fp), B=os.path.basename(bp))
     F = split_row(remove_background(Image.open(fp)), N)
