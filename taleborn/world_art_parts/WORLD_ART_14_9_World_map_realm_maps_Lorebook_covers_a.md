@@ -147,6 +147,120 @@ Final size: 1200 x 1600. File: `assets/ui/covers/COV-MAR_lorebook_chapter_divide
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. a decorative chapter title page for The Midnight Marquee (no words): a framed vignette of the realm (a horror-movie realm of floating cloud islands under a blood-red moon, each island a movie set (summer camp, suburb, dollhouse, carnival, video store, farmhouse and cornfield, mall, arctic outpost, beach town), joined by rope bridges and cable cars. Spooky-fun, never gory) inside a border in its colors (blood-moon red, midnight purple, old-film sepia and flickering projector white). Fill the image, portrait 3:4, no letters.
 ```
 
+### Rory, the traveler from elsewhere
+
+**RORY-01: Rory: overworld sheet**  
+Final size: 3 x 3 cells of 64 x 96. File: `assets/npcs/PRO/RORY-01_rory.png`  
+_Rory appears in Prologue Village after the first Seal (side quest PRO-S04)._
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Overworld walking sprite sheet for a top-down monster-collecting RPG, seen from a high top-down 3/4 overhead camera like the classic handheld monster RPGs. Chunky proportions: big head (about one third of the body height), short body, readable at small size. GRID: 3 ROWS x 3 COLUMNS, every cell the same size and 2 wide by 3 tall, the character centered in each cell with the feet on the same baseline near the bottom of the cell. Row 1: facing DOWN (toward the viewer). Row 2: facing UP (back to the viewer). Row 3: facing LEFT (the game mirrors it to make RIGHT). Columns: (1) standing still, (2) walking, left foot forward, (3) walking, right foot forward. Same outfit, colors and size in every frame. No shadow under the feet (the game adds one). Rory, a cheerful 14-year-old traveler from another world: messy dark-brown hair sticking out under a teal cap worn forward with a small white feather badge on the front, a sleeveless forest-green zip vest over a mustard-yellow t-shirt, olive cargo shorts, tall striped socks, scuffed orange high-top sneakers, fingerless brown gloves, an enormous overstuffed canvas backpack with a frying pan and a rolled sleeping bag tied on, a sticking plaster on one cheek, big determined grin. If this character is a nod to a famous character type, keep only the general idea and invent everything else: a new outfit, new colors, a new hairstyle and new props, with no signature costume, emblem, logo or color combination of any existing character.
+```
+
+**RORY-02: Rory: battle sprite**  
+Final size: 384 x 512. File: `assets/trainers/RORY-02_rory.png`
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Full-body trainer battle sprite: the whole character from head to feet, 3/4 front view turned toward the LEFT (they stand on the enemy side of the battle screen and face the player), a confident signature pose, chunky RPG proportions matching the overworld sprite, plain white background, no shadow. Rory, a cheerful 14-year-old traveler from another world: messy dark-brown hair sticking out under a teal cap worn forward with a small white feather badge on the front, a sleeveless forest-green zip vest over a mustard-yellow t-shirt, olive cargo shorts, tall striped socks, scuffed orange high-top sneakers, fingerless brown gloves, an enormous overstuffed canvas backpack with a frying pan and a rolled sleeping bag tied on, a sticking plaster on one cheek, big determined grin. If this character is a nod to a famous character type, keep only the general idea and invent everything else: a new outfit, new colors, a new hairstyle and new props, with no signature costume, emblem, logo or color combination of any existing character.
+```
+
+**RORY-03: Rory: portrait**  
+Final size: 512 x 512. File: `assets/npcs/PRO/RORY-03-P_rory.png`
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Dialogue portrait for the text box: head-and-shoulders bust, body turned 3/4 toward the RIGHT of the image (the portrait sits at the left end of the dialogue box and looks into it), eyes toward the viewer, clear readable face, chunky RPG proportions that match the overworld sprite. Fill most of a square, top of the head near the top edge, shoulders cut off by the bottom edge. Plain white background, no frame. Rory, a cheerful 14-year-old traveler from another world: messy dark-brown hair sticking out under a teal cap worn forward with a small white feather badge on the front, a sleeveless forest-green zip vest over a mustard-yellow t-shirt, olive cargo shorts, tall striped socks, scuffed orange high-top sneakers, fingerless brown gloves, an enormous overstuffed canvas backpack with a frying pan and a rolled sleeping bag tied on, a sticking plaster on one cheek, big determined grin. If this character is a nod to a famous character type, keep only the general idea and invent everything else: a new outfit, new colors, a new hairstyle and new props, with no signature costume, emblem, logo or color combination of any existing character.
+```
+
+### Opening story panels
+
+**OPN-01: Opening 1: Quillion writes the Realms**  
+Final size: 1920 x 1080. File: `assets/opening/OPN-01_opening_1_quillion_writes_the_realms.png`  
+_Shown full screen while Grandpa tells the story after the attack (story/01 PRO-M04). Make these right after the player layers._
+
+```
+Full-screen storybook illustration, 1920 x 1080, drawn like a painted page in a cozy old picture book but in the same detailed pixel art style as the game: warm candlelight colors, soft paper texture at the edges. Characters and creatures may appear. No text, no letters, no speech bubbles. a great feathered serpent-bird made of pages and ink, its quill-crest glowing gold, writing glowing lines across a night sky; six small worlds bloom out of the lines like pop-up book pages (cherry blossoms, a comic-book city, a black-and-white cartoon town, golden cloud temples, green pixel hills, a foggy pine forest).
+```
+
+**OPN-02: Opening 2: the first Echoes**  
+Final size: 1920 x 1080. File: `assets/opening/OPN-02_opening_2_the_first_echoes.png`  
+_Shown full screen while Grandpa tells the story after the attack (story/01 PRO-M04). Make these right after the player layers._
+
+```
+Full-screen storybook illustration, 1920 x 1080, drawn like a painted page in a cozy old picture book but in the same detailed pixel art style as the game: warm candlelight colors, soft paper texture at the edges. Characters and creatures may appear. No text, no letters, no speech bubbles. crowds of people from the six worlds laughing, cheering and gasping over stories by firelight and lamplight; small glowing creatures of every kind step out of the light rising from them, blinking, newly made.
+```
+
+**OPN-03: Opening 3: the Everbook**  
+Final size: 1920 x 1080. File: `assets/opening/OPN-03_opening_3_the_everbook.png`  
+_Shown full screen while Grandpa tells the story after the attack (story/01 PRO-M04). Make these right after the player layers._
+
+```
+Full-screen storybook illustration, 1920 x 1080, drawn like a painted page in a cozy old picture book but in the same detailed pixel art style as the game: warm candlelight colors, soft paper texture at the edges. Characters and creatures may appear. No text, no letters, no speech bubbles. a giant open book on a carved wooden stand in a round stone hall with a glass dome, taller than a grown-up; every page shows a different creature drawn in living ink that seems to move; gold ribbon bookmark, a gold clasp, and a single glowing golden map page at the front.
+```
+
+**OPN-04: Opening 4: two young Echoweavers**  
+Final size: 1920 x 1080. File: `assets/opening/OPN-04_opening_4_two_young_echoweavers.png`  
+_Shown full screen while Grandpa tells the story after the attack (story/01 PRO-M04). Make these right after the player layers._
+
+```
+Full-screen storybook illustration, 1920 x 1080, drawn like a painted page in a cozy old picture book but in the same detailed pixel art style as the game: warm candlelight colors, soft paper texture at the edges. Characters and creatures may appear. No text, no letters, no speech bubbles. two teenage best friends standing in front of a tall stone arch carved with feathers (the Rift Gate), grinning, packs on their backs; one is big and broad with a mop of brown hair and an apron tied round his waist; the other is thin with neat dark hair, his face turned away toward the arch, a tiny round owl chick on his shoulder.
+```
+
+**OPN-05: Opening 5: the journey**  
+Final size: 1920 x 1080. File: `assets/opening/OPN-05_opening_5_the_journey.png`  
+_Shown full screen while Grandpa tells the story after the attack (story/01 PRO-M04). Make these right after the player layers._
+
+```
+Full-screen storybook illustration, 1920 x 1080, drawn like a painted page in a cozy old picture book but in the same detailed pixel art style as the game: warm candlelight colors, soft paper texture at the edges. Characters and creatures may appear. No text, no letters, no speech bubbles. a storybook montage of the same two friends travelling through six worlds in panels that blend together: cherry blossoms, a comic-book city rooftop, a black-and-white cartoon street, golden temples above clouds, chunky green pixel hills, a foggy pine forest; friendly creatures of every kind walking with them.
+```
+
+**OPN-06: Opening 6: the sky opens**  
+Final size: 1920 x 1080. File: `assets/opening/OPN-06_opening_6_the_sky_opens.png`  
+_Shown full screen while Grandpa tells the story after the attack (story/01 PRO-M04). Make these right after the player layers._
+
+```
+Full-screen storybook illustration, 1920 x 1080, drawn like a painted page in a cozy old picture book but in the same detailed pixel art style as the game: warm candlelight colors, soft paper texture at the edges. Characters and creatures may appear. No text, no letters, no speech bubbles. a stormy night above a small cozy village on a green island; a jagged crack of red light opens in the clouds, showing a dark floating island; the tiny owl flies up into the red light while the thin friend reaches after it from a hilltop; the crack is closing.
+```
+
+**OPN-07: Opening 7: the friend walks away**  
+Final size: 1920 x 1080. File: `assets/opening/OPN-07_opening_7_the_friend_walks_away.png`  
+_Shown full screen while Grandpa tells the story after the attack (story/01 PRO-M04). Make these right after the player layers._
+
+```
+Full-screen storybook illustration, 1920 x 1080, drawn like a painted page in a cozy old picture book but in the same detailed pixel art style as the game: warm candlelight colors, soft paper texture at the edges. Characters and creatures may appear. No text, no letters, no speech bubbles. the thin friend, now a young man in a pale coat, walking away into a blank white papery nothingness with his back turned and a long shadow; the big friend stands at the stone arch holding a loaf of bread, watching him go, sad.
+```
+
+**OPN-08: Opening 8: six saved pages**  
+Final size: 1920 x 1080. File: `assets/opening/OPN-08_opening_8_six_saved_pages.png`  
+_Shown full screen while Grandpa tells the story after the attack (story/01 PRO-M04). Make these right after the player layers._
+
+```
+Full-screen storybook illustration, 1920 x 1080, drawn like a painted page in a cozy old picture book but in the same detailed pixel art style as the game: warm candlelight colors, soft paper texture at the edges. Characters and creatures may appear. No text, no letters, no speech bubbles. close-up of an old man's big floury hands holding six small glowing book pages, each with a sleeping baby creature curled on it: a little monkey in a training gi, a puppy with a tiny cape, a black-and-white cartoon mouse with a bow tie, a baby goat with a tiny storm cloud over its head, a small red-capped mushroom creature, and a pair of huge furry feet poking out from under a page.
+```
+
+**OPN-09: Opening 9: the attack**  
+Final size: 1920 x 1080. File: `assets/opening/OPN-09_opening_9_the_attack.png`  
+_Shown full screen while Grandpa tells the story after the attack (story/01 PRO-M04). Make these right after the player layers._
+
+```
+Full-screen storybook illustration, 1920 x 1080, drawn like a painted page in a cozy old picture book but in the same detailed pixel art style as the game: warm candlelight colors, soft paper texture at the edges. Characters and creatures may appear. No text, no letters, no speech bubbles. bright morning over a cozy village: a library's glass dome shatters from above; figures in grey hoodies with a thick black bar across the chest drop down on ropes; a tall figure in a white suit with a smooth blank-paper mask and a giant red pen stands over a huge open book under the broken dome while two children and a scholar duck behind a desk.
+```
+
+**OPN-10: Opening 10: the Everbook is torn**  
+Final size: 1920 x 1080. File: `assets/opening/OPN-10_opening_10_the_everbook_is_torn.png`  
+_Shown full screen while Grandpa tells the story after the attack (story/01 PRO-M04). Make these right after the player layers._
+
+```
+Full-screen storybook illustration, 1920 x 1080, drawn like a painted page in a cozy old picture book but in the same detailed pixel art style as the game: warm candlelight colors, soft paper texture at the edges. Characters and creatures may appear. No text, no letters, no speech bubbles. inside the glass-domed library: the giant red pen slashes and the huge book tears; thousands of white pages burst up through the broken dome like a flock of birds and stream away across a daytime sky toward a glowing stone arch on the horizon.
+```
+
+**OPN-11: Opening 11: the town goes blank**  
+Final size: 1920 x 1080. File: `assets/opening/OPN-11_opening_11_the_town_goes_blank.png`  
+_Shown full screen while Grandpa tells the story after the attack (story/01 PRO-M04). Make these right after the player layers._
+
+```
+Full-screen storybook illustration, 1920 x 1080, drawn like a painted page in a cozy old picture book but in the same detailed pixel art style as the game: warm candlelight colors, soft paper texture at the edges. Characters and creatures may appear. No text, no letters, no speech bubbles. a cozy village of bakeries and cottages in daylight; the pet creatures in the windows and on the rooftops have become flat white pencil sketches, blank and confused; grey-hooded figures run through the streets; the far edges of the island have faded to unfinished white paper like an unfinished drawing.
+```
+
 ### Credits art
 
 **CRD-01: Credits: the journey begins**  

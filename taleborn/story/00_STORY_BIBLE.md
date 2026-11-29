@@ -75,7 +75,8 @@ It is treated as a campfire tale until the post-game.
 | **Ink** | Catching items (Plain, Fine, Gilded, Master, plus 7 Realm Inks) | n/a |
 | **Coins** | Money | n/a |
 | **The Pageturner** | The player's phone: a little page-shaped device. NPCs call the player with tips, rematches and gossip. (Ringeye needs 10 calls to evolve!) | 1 |
-| **Index Page** | The Professor's master page that shows where every Taleshard is. Stolen in the Prologue | 1 |
+| **Index Page** | The Everbook's first page, a map of where every Taleshard is. Taken by the Editor the night the Everbook is torn | 1 |
+| **The Everbook** | The giant book in Prologue Village where every Echo's page is written. Torn by the Editor in the Prologue; every Echo the player Inscribes writes its page back. Not the same as the Grand Anthology (the league) | 1 |
 
 **Travel moves.** Each Chapter Seal teaches one travel move (Cut, Surf, Climb, Glide, Light). The first Seal that teaches a move unlocks it everywhere; a Seal whose move is already unlocked gives 500 coins instead (the Seal still counts). Rift (fast travel between Realms) unlocks at 8 Seals from the Professor. A Realm's own routes may only require moves that Realm's own Seals teach, so every map is completable in any Realm order.
 
@@ -106,8 +107,9 @@ It is treated as a campfire tale until the post-game.
 | Character | Who they are | Voice / habit | Arc |
 |---|---|---|---|
 | **{PLAYER}** | A new Echoweaver from Prologue Village. Silent protagonist with dialogue choices | n/a | Becomes the Echoweaver who finishes the story nobody else could |
-| **Grandpa Wren** | The player's grandpa. Runs the Rise & Shine bakery. A retired Echoweaver | Bread puns ("Knead a hand?"), calls the player "sprout" | Was Edmund Blank's best friend and travel partner 40 years ago. Carries guilt about it. Reveals the truth in Interlude II |
-| **Professor Odessa Inkwell** | The Echo scholar who runs the Library-Lab | Scatterbrained, talks to her bookshelves, says "Footnote!" when she remembers something | Gives the starter and the Lorebook; her stolen Index Page drives Act 1 |
+| **Grandpa Wren** | The player's grandpa. Runs the Rise & Shine bakery. A retired Echoweaver | Bread puns ("Knead a hand?"), calls the player "sprout" | Sends the player to the Professor on Echoweaver Day (PRO-M01). After the attack he tells the Everbook story from his picture book and gives the real starter from six saved pages (PRO-M04). Was Edmund Blank's best friend and travel partner 40 years ago. Carries guilt about it. Reveals the truth in Interlude II |
+| **Professor Odessa Inkwell** | The Echo scholar who runs the Library-Lab | Scatterbrained, talks to her bookshelves, says "Footnote!" when she remembers something | Offers the classic three plus a static fluffball in PRO-M03, but the attack interrupts. Gives the Lorebook and teaches Inscribing (PRO-M05). Grandpa gives the real starter (owner 2026-11-29) |
+| **Rory** | A teenage traveler who walked through a rift from another world (an original nod to the classic anime kid trainer) | Upbeat, "that's how we settle things where I'm from" | Found the Professor's four joke partners after the attack and trained them. Gives each one to the player after a 1-on-1 win (PRO-S04) |
 | **Sage** | The rival and the player's best friend since diapers. Purple hoodie, pen behind one ear | Cocky, fast-talking, nicknames everyone, says "Plot twist!" | Lives in the shadow of their famous older sister Lexa and secretly fears their own story is "boring." Loses badly in Interlude I, joins forces with the player in Interlude II, and gives a heartfelt final rival battle before the league. Learns your story matters because it's *yours* |
 | **Lexa** | The Grand Champion and Sage's older sister | Calm, few words, a little cold at first | Pushes Sage hard because she's afraid for them. Warms up. Gives the Night Ferry ticket |
 | **The Editor (Edmund Blank)** | Leader of the Redactors. White suit, a mask like a blank page, a giant red pen | Speaks in crossed-out corrections ("Your adventure is ~~exciting~~ irrelevant"). Polite, sad, chilling | Was Grandpa Wren's partner. His beloved Echo partner **Hush** (a Dialhoot) flew up into the sealed Seventh Realm 40 years ago, the one night its seal flickered open, and was shut inside. He believes erasing all six Realms will break the seal and bring Hush back. The Boogeyman (Bogeyreign) has been whispering to him from the sealed realm. He is unmasked as **The Projectionist** in the post-game, freed, and reunited with Hush |
@@ -133,10 +135,13 @@ The 6 Realm Champions, then Lexa. See the design doc for the Champions and Chapt
 ## 5. The story (big picture)
 
 ### Act 1: Prologue (Prologue Village)
-1. Morning in Prologue Village. Grandpa Wren's bakery. It's {PLAYER}'s Echoweaver Day.
-2. Professor Inkwell's Library-Lab. Choose 1 of the 6 starters. Sage picks the one that beats it (Genre Cycle) and challenges you to the first battle.
-3. The Redactors break into the lab and steal the **Index Page**. The Editor appears for the first time (just a silhouette and a voice) and erases the Professor's bookshelf into a white sketch.
-4. The Professor gives you the Lorebook and Plain Inks. The Rift Gate opens to your starter's home Realm. Sage leaves for their own starter's Realm.
+1. The night before Echoweaver Day. Grandpa Wren reads {PLAYER} the picture-book story of Quillion, the **Everbook** (the giant book where every Echo's page is written), and his own journey with his best friend (Edmund, unnamed) and the little owl (Hush) lost to the sealed Seventh Realm. Eleven full-screen panels (`OPN-01` to `OPN-11`).
+2. That night the Redactors break into the Library-Lab and the Editor (a silhouette with a red pen) **tears the Everbook**. Its pages scatter through the Rift Gate. Every Echo whose page is blank forgets itself and runs wild, and the Realms' edges fade to white. The Editor keeps the **Index Page** (the Taleshard map).
+3. Echoweaver Day morning. Grandpa sends the player to the Professor. In Quill Square the player meets Sage, the rival; neither has an Echo yet.
+4. At the Library-Lab the Professor offers the classic three (a fire one, a water one, a grass one) plus a staticky yellow fluffball, as a playful nod. Before the player can take one, the Redactors attack: the Editor tears the Everbook and takes the Index Page, and the four joke partners turn into sketches and run off.
+5. The player runs home. Grandpa tells the real story in his picture book (the opening panels) and gives the real starter from six saved pages. Sage picks the one that beats it (Genre Cycle).
+6. The two fight the grunts off in the village. The Professor gives the Lorebook and Plain Inks and explains: **every Echo you Inscribe writes its page back into the Everbook.** That's why an Echoweaver sets out to meet every Echo. Sage battles you, then the Rift Gate opens to your starter's home Realm. Sage leaves for their own starter's Realm, racing you to save the most pages.
+7. After the first Seal, Rory (a traveler from another world) returns the four joke partners: beat each one and it's yours (PRO-S04).
 
 ### Act 2: The Six Realms (any order after the first)
 - The player's **first Realm is their starter's home Realm**. After its 2nd Chapter Seal, the neighboring Realms open, and so on.

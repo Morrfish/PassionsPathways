@@ -591,7 +591,9 @@ def write_csv(rows):
             "front_sprite", "back_sprite", "party_icon", "follower_sprite"]
     # keep the ticks already made in the checklist columns
     done = {}
+    keep = []  # hand-added rows (region "Elsewhere": the Professor's joke trio, owner 2026-11-29) survive a rebuild
     if os.path.exists(path):
+        keep = [r for r in csv.DictReader(open(path)) if r["region"] == "Elsewhere"]
         for old in csv.DictReader(open(path)):
             done[old["dex"]] = {c: old.get(c, "") for c in cols[9:]}
     with open(path, "w", newline="") as f:
@@ -602,6 +604,8 @@ def write_csv(rows):
                 w.writerow({**r, **done[str(r["dex"])]})
                 continue
             w.writerow({**r, "front_sprite": "", "back_sprite": "", "party_icon": "", "follower_sprite": ("n/a (battle-only form)" if r["stage"] == "Awakened" else "")})
+        for r in keep:
+            w.writerow(r)
 
 
 def write_roster(rows):

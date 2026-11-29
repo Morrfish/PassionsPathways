@@ -2,17 +2,18 @@
 window.TB = window.TB || {};
 (function (TB) {
   "use strict";
-  const say = TB.say, choose = TB.choose, notice = TB.notice;
+  const say = (a, b) => TB.say(a, b), choose = (a, b, c) => TB.choose(a, b, c), notice = (m) => TB.notice(m);
+  const ctx = TB.ctx, W = TB.W, H = TB.H;
   const S = () => TB.S;
   const sp = (n) => TB.findSpecies(n);
 
   const STARTERS = {
     Kipkip: { type: "Ki", realm: "Sakuraden", sage: "Squeakit", desc: "From Sakuraden. It trains every day and never, ever gives up.", act: "(It punches the air three times, then bows.)", sageLine: "A cartoon beats a karate monkey! Watch out for anvils, Wrenny!" },
     Capup: { type: "Cape", realm: "Capeworth", sage: "Kipkip", desc: "From Capeworth. It wants to save someone. Anyone. Desperately.", act: "(It strikes a pose. Its little cape flaps with no wind.)", sageLine: "Training beats capes! Me and this little guy are gonna do SO many push-ups." },
-    Squeakit: { type: "Toon", realm: "Toonvale", sage: "Shroomy", desc: "From Toonvale. Old-fashioned, and a terrible influence. I adore it.", act: "(It's black-and-white. It waves with a white glove. Squeak!)", sageLine: "Game over for your toon, Wrenny! Get it? GAME over?" },
+    Squeakit: { type: "Toon", realm: "Toonvale", sage: "Shroomy", desc: "From Toonvale. A troublemaker. The good kind. Mostly.", act: "(It's black-and-white and full of bounce. It tips its tiny bow tie. Squeak!)", sageLine: "Game over for your toon, Wrenny! Get it? GAME over?" },
     Bleatbolt: { type: "Divine", realm: "Pantheos", sage: "Footling", desc: "From Pantheos. Thunder in a very small goat.", act: "(A tiny storm cloud over its head rumbles. Baa.)", sageLine: "Spooky beats godly! I'll call it a cuddly nightmare. It's cuddly. Look at it!" },
     Shroomy: { type: "Pixel", realm: "Respawn Reach", sage: "Bleatbolt", desc: "From Respawn Reach. It grows from power-ups. Mostly it jumps.", act: "(It jumps. A little *boing!* plays. It jumps again.)", sageLine: "Lightning beats glitches! Order! Rules! I hate rules! But this goat's cute." },
-    Footling: { type: "Dread", realm: "Hollowmere", sage: "Capup", desc: "From Hollowmere. Shy, sweet, and VERY hard to photograph.", act: "(It hides behind the pedestal. Only its huge feet stick out.)", sageLine: "A HERO beats a monster! Every story! It's the rules! I love those rules!" },
+    Footling: { type: "Dread", realm: "Hollowmere", sage: "Capup", desc: "From Hollowmere. Shy, sweet, and VERY hard to photograph.", act: "(It hides behind the page. Only its huge feet stick out.)", sageLine: "A HERO beats a monster! Every story! It's the rules! I love those rules!" },
   };
   const GATE_LINES = {
     Sakuraden: ["Cherry petals swirl through the arch.", "Sakuraden! Bring snacks. They take friendship VERY seriously there."],
@@ -26,37 +27,288 @@ window.TB = window.TB || {};
   function trainer(name, look, team, extra) { return Object.assign({ name, look, team }, extra || {}); }
 
   TB.STORY = {
-    // ---------------- PRO-M01 ----------------
+    // ---------------- the opening picture book, read by Grandpa in PRO-M04 (owner 2026-11-29) ----------------
+    async openingBook(replay) {
+      const P = (id, slug) => "../assets/opening/" + id + "_" + slug + ".png";
+      const pages = [
+        [P("OPN-01", "opening_1_quillion_writes_the_realms"), "Quillion writes the Realms", "Long, long ago, before anybody, there was Quillion. The First Storyteller. Quillion wrote the very first stories, and the six Realms grew out of them like flowers from seeds."],
+        [P("OPN-02", "opening_2_the_first_echoes"), "The first Echoes", "When people loved a story enough, it left an echo. And the echo took a shape. A friend you could hold. That's an Echo."],
+        [P("OPN-03", "opening_3_the_everbook"), "The Everbook", "Every Echo that ever lived has a page in one book. The Everbook. As long as its page is written, an Echo remembers who it is. As long as the Everbook is whole, so are the Realms."],
+        [P("OPN-04", "opening_4_two_young_echoweavers"), "Two young Echoweavers", "Once, two best friends set out to meet every Echo there was. One of them was a young baker who couldn't bake yet. That was me. The other was the cleverest boy I ever knew."],
+        [P("OPN-05", "opening_5_the_journey"), "The journey", "We walked all six Realms. Every Echo we befriended, we wrote into our Lorebooks, and the Everbook grew brighter. Best years of my life, sprout."],
+        [P("OPN-06", "opening_6_the_sky_opens"), "The sky opens", "Then one stormy night, the sky opened. A seventh Realm, sealed away up above. My friend's little owl flew up into the light... and the sky closed behind it."],
+        [P("OPN-07", "opening_7_the_friend_walks_away"), "The friend walks away", "He searched for years. Then one day he just... walked away. Into the Margin. I came home and learned to bake. I kept the bread warm, in case he ever came back."],
+        [P("OPN-08", "opening_8_six_saved_pages"), "Six saved pages", "Before I hung up my Lorebook, I saved six special pages. Six young Echoes, one from every Realm, sleeping until someone was ready. And tomorrow, sprout... tomorrow one of them is yours."],
+      ];
+      const night = [
+        [P("OPN-09", "opening_9_the_attack"), "The attack", "(The Lab's glass dome shatters. Grey hoodies drop down on ropes. A tall figure in a white suit, with a face like a blank page, raises a giant red pen over the Everbook.)"],
+        [P("OPN-10", "opening_10_the_everbook_is_torn"), "The Everbook is torn", "(The red pen slashes. The Everbook tears. Thousands of pages burst up through the dome like a flock of white birds and stream away north, toward the glowing Rift Gate.)"],
+        [P("OPN-11", "opening_11_the_town_goes_blank"), "The town goes blank", "(All over the village, the pet Echoes in the windows turn into white pencil sketches, blank and confused. The edges of the island fade to unfinished paper.)"],
+      ];
+      const book = { full: true, modal: false, img: null, caption: "",
+        draw() {
+          ctx.fillStyle = "#1a1220"; ctx.fillRect(0, 0, W, H);
+          const im = TB.img(this.img);
+          const pw = W - 200, ph = H - 380, px = 100, py = 50;
+          TB.rr(px - 14, py - 14, pw + 28, ph + 28, 24, "#f6ecd6", "#3a2a48", 8);
+          if (im) ctx.drawImage(im, px, py, pw, ph);
+          else {
+            TB.rr(px, py, pw, ph, 16, "#fbf3e2");
+            TB.rr(px + 40, py + 40, pw - 80, ph - 80, 12, null, "#d9c6a4", 4);
+            if (this.caption) {
+              TB.text("~ " + this.caption + " ~", W / 2, py + ph / 2 - 50, 64, "#5a4668", "center", 800);
+              TB.text("(picture coming soon)", W / 2, py + ph / 2 + 40, 34, "#a08cae", "center", 600);
+            }
+          }
+        },
+        key() {},
+      };
+      TB.preload(pages.concat(night).map((p) => p[0]));
+      TB.push(book);
+      if (!replay) {
+        await say("(Grandpa pulls his huge, worn picture book off the shelf. His floury hands are shaking.)");
+        await say("GRANDPA", "Sit down, sprout. There's a story I should have told you properly a long time ago. The one about where Echoes come from.");
+      }
+      for (const [img, title, text] of pages) { book.img = img; book.caption = title; await say("GRANDPA", text); }
+      if (replay) { TB.pop(book); return; }
+      await say("GRANDPA", "And today... well. You were there. You saw the rest.");
+      for (const [img, title, text] of night) { book.img = img; book.caption = title; await say(text); }
+      TB.pop(book);
+      TB.setFlag("OPENING_SEEN");
+    },
+    // ---------------- PRO-M01 (owner 2026-11-29 outline: wake up, Grandpa, rival, Professor, attack, Grandpa's story, starters, town fight, Gate) ----------------
     async riseAndShine() {
       await TB.wait(300);
-      await say("(A rooster crows. Then a second rooster, much worse at it.)");
-      await say("GRANDPA", "Sprout! Rise and shine! Emphasis on the RISE!");
-      await say("GRANDPA", "There's my sprout. Happy Echoweaver Day!");
-      await say("GRANDPA", "I made your favorite. Cinnamon swirls. And a few dozen extra. Nerves make me bake.");
-      const c = await choose(["I'm so ready!", "I'm nervous too."]);
-      if (c === 0) await say("GRANDPA", "Ha! That's the Wren spirit. Rising to the occasion!");
-      else await say("GRANDPA", "Good. Nervous means you care. Bread's the same. It needs a little heat.");
-      await say("GRANDPA", "Now. Before you go... a Pageturner! Every Echoweaver needs one.");
-      await say("GRANDPA", "I put my number in already. And the Professor's. And Sage's, obviously.");
+      await say("(Echoweaver Day! The bakery smells like cinnamon. Grandpa is pulling a tray of swirls out of the oven.)");
+      await say("GRANDPA", "There's the birthday sprout! Well. Echoweaver Day sprout. Same thing, at your age.");
+      await say("GRANDPA", "Today the Professor gives out partners to every kid who's turned ten. You'll come home with an Echo of your own. Can you believe it?");
+      const c = await choose(["I can't wait!", "What if I pick wrong?"]);
+      await say("GRANDPA", c === 0 ? "Ha! Me neither. I've been up since four. Kneaded three batches out of nerves." : "There's no wrong pick, sprout. Only the start of a different story.");
+      await say("GRANDPA", "Now, a few things. A Pageturner! Calls, messages, the works. My number's in. And the Professor's. And Sage's.");
       await say("GRANDPA", "Sage put themself in as 'SAGE THE GREAT (BEST FRIEND).' In capitals.");
       await notice("Got the Pageturner!");
-      await say("GRANDPA", "Call me if you need anything. Especially to brag. I knead the gossip. Get it? KNEAD?");
-      const c2 = await choose(["Good one, Grandpa.", "(Groan.)"]);
-      await say("GRANDPA", c2 === 0 ? "I've got a million of 'em. Well. Forty. I reuse them." : "That groan is the sound of a pun landing perfectly.");
-      await say("GRANDPA", "Here. Honey Buns for the road, and some pocket money. Don't spend it all on Ink. Spend some on Ink.");
+      await say("GRANDPA", "Honey Buns for the road, and some pocket money. Spend some on Ink.");
       TB.give("honeybun", 3); S().coins += 500;
       await notice("Got 3 Honey Buns! Got 500 coins!");
-      await say("GRANDPA", "And take my old scarf. Flour-dusted, but lucky. A bun tastes better from someone who wears it!");
+      await say("GRANDPA", "And take my old scarf. Flour-dusted, but lucky.");
       await TB.giveGear("baker_scarf");
-      await say("GRANDPA", "I was an Echoweaver too, you know. I walked all six Realms with my best friend.");
-      await say("(Grandpa goes quiet and looks at an old photo above the shelf.)");
-      await say("GRANDPA", "...Anyway! The Professor's expecting you. The Library-Lab, northwest of the square. Don't loaf around!");
+      await say("GRANDPA", "The Library-Lab, northwest of the square. No Echo yet, so stay out of the tall grass. Go on! I'll have buns waiting when you get back.");
       TB.setFlag("PRO_M01_DONE"); TB.setFlag("PAGETURNER");
       S().lastHeal = { map: "bakery", x: 6, y: 5 };
       await say("(Tip: walk with the arrow keys or WASD. Z, Space or Enter to talk. Esc opens the menu. Hold Shift to run.)");
     },
+    // ---------------- PRO-M02: meet the rival ----------------
+    async sageSquare() {
+      TB.setFlag("PRO_SAGE_SQUARE");
+      await say("SAGE", "Wrenny! WRENNY! It's TODAY! Echoweaver Day! I've been standing here since sunrise!");
+      await say("SAGE", "I've been studying. I know every type. I drew a CHART. Lexa got her first partner here, and she's Grand Champion now. My big sister. You might have heard. Everyone has.");
+      const c = await choose(["You'll be great, Sage.", "I'm going to beat you."]);
+      await say("SAGE", c === 0 ? "I KNOW. But thank you. You're a good best friend. And a future rival. Best-friend rivals! The best kind!" : "HA! Plot twist: you're not. But I love the confidence. Rivals! Best-friend rivals! The best kind!");
+      await say("SAGE", "One day I'm gonna be Grand Champion. Even better than Lexa. Then everyone will know my story. Not hers. MINE.");
+      await say("(Sage says it like a joke. It doesn't quite sound like one.)");
+      await say("SAGE", "Come on! The Library-Lab! Race you! Loser has to be the sidekick!");
+    },
+    // ---------------- PRO-M03: the Professor's classic three (and a fluffball), then the attack ----------------
+    async labIntro() {
+      await TB.wait(200);
+      if (!TB.flag("PRO_SAGE_SQUARE")) { await say("(Footsteps pound up behind you. Sage skids through the door.)"); await TB.STORY.sageSquare(); }
+      TB.setFlag("LAB_INTRO");
+      await say("(The Library-Lab is full of books and sunlight. Under the glass dome, the Everbook sits on its great stand, its pages softly glowing.)");
+      await say("PROFESSOR", "Ah! My Echoweaver Day kids! Footnote: you're early. I love early. Early is just on time with extra enthusiasm.");
+      await say("PROFESSOR", "I've picked out partners for you. The classics! A fire one, a water one, and a grass one.");
+      await say("PROFESSOR", "And... this one. Nobody's sure what it is. It turned up in my sock drawer. It's very staticky.");
+      await say("SAGE", "Wow. A fire one, a water one AND a grass one. How has nobody EVER thought of that before.");
+      await say("PROFESSOR", "Sarcasm! Lovely. Footnote: you're both very sarcastic for ten.");
+      const pick = await TB.STORY.pickTrio(); S().flags.TRIO_PICK = pick;
+      await say("PROFESSOR", "Excellent choice! " + pick + " is a wonderful... Now just hold out your hand and let it touch your...");
+      await say("(CRASH! The glass dome explodes. Shards rain down like glitter.)");
+      await say("(Figures in grey hoodies drop down on ropes. Each has a thick black bar across the chest.)");
+      await say("(Behind them, a tall figure in a white suit lands without a sound. Where his face should be there is only a blank page. He holds a giant red pen.)");
+      await say("???", "Six Realms. Thousands of Echoes. And not one of them has had an original thought in a hundred years.");
+      await say("???", "Time for an edit.");
+      await say("(The red pen slashes down. The Everbook TEARS. Thousands of pages burst up through the broken dome like a flock of white birds and stream away north, toward the Rift Gate.)");
+      await say("(Wickit, Kettlet, Sproutpaw and Zapfluff flicker... and turn into flat white sketches. Blank and scared, they bolt out the door.)");
+      await say("SAGE", "NO! Come back! You were going to be ours!");
+      await say("(The figure tucks a single golden page into his coat. The Index Page. Then he is gone, back up the ropes.)");
+      await say("PROFESSOR", "The Everbook... the Index Page... Oh, no. Oh, no no no.");
+      await say("(Outside, people are screaming. Grey hoodies are running through the streets.)");
+      await say("PROFESSOR", "Your grandpa! The bakery's right in their path! Go check on him! Sage, go home and find your mom! I'll... I'll save what I can here!");
+      TB.setFlag("EVERBOOK_TORN"); TB.setFlag("INDEX_STOLEN");
+    },
+    // Lab pedestals: the joke trio (real Echoes, dex 1697+, prompt lines ELS-01..04). A soft blob shows until their art lands.
+    pickTrio() {
+      const trio = [
+        ["Wickit", "Fire", "#ff8a3a", "(A little gecko with a candle on its head. The flame does a tiny curtsy.)"],
+        ["Kettlet", "Water", "#4aa8ff", "(A teapot-sized baby whale. It puffs a fountain out of its spout. Some of it lands on Sage.)"],
+        ["Sproutpaw", "Grass", "#5ac85a", "(A fluffy hamster in a leaf hat. It's asleep. It might be asleep forever.)"],
+        ["Zapfluff", "???", "#ffd23a", "(A ball of yellow fluff, every hair standing straight up. A sock is stuck to it. It crackles.)"],
+      ];
+      TB.preload(trio.map((t) => "../assets/lab/trio_" + t[0].toLowerCase() + ".png"));
+      return new Promise((resolve) => {
+        let sel = 0, busy = false;
+        const scene = { full: false, modal: true,
+          draw() {
+            ctx.fillStyle = "rgba(20,10,30,0.72)"; ctx.fillRect(0, 0, W, H);
+            TB.text("The Professor's partners", W / 2, 60, 56, "#fff4d8", "center", 800);
+            const gap = (W - 400) / trio.length; TB.hits = [];
+            trio.forEach(([n, type, col], i) => {
+              const cx = 200 + gap * i + gap / 2, big = i === sel, s = big ? 260 : 200, t = performance.now() / 300;
+              TB.rr(cx - gap / 2 + 14, 170, gap - 28, 420, 22, big ? "#fff7e2" : "#e9dcc4", big ? "#e0507a" : "#3a2a48", big ? 8 : 4);
+              const id = sp(n), y = 440 - s + (big ? Math.sin(t) * 6 : 0);
+              const pic = TB.img("../assets/lab/trio_" + n.toLowerCase() + ".png");
+              if (TB.CREATURES[id] && TB.CREATURES[id].art.front) TB.drawCreature(id, "front", cx - s / 2, y, s);
+              else if (pic) ctx.drawImage(pic, cx - s / 2, y, s, s);
+              else { ctx.fillStyle = col; ctx.beginPath(); ctx.ellipse(cx, y + s * 0.62, s * 0.3, s * 0.26, 0, 0, 7); ctx.fill(); ctx.fillStyle = "#3a2a48"; ctx.beginPath(); ctx.arc(cx - s * 0.09, y + s * 0.58, 7, 0, 7); ctx.arc(cx + s * 0.09, y + s * 0.58, 7, 0, 7); ctx.fill(); }
+              TB.text(n, cx, 500, big ? 40 : 32, "#3a2a48", "center", 800);
+              TB.text(type, cx, 546, 28, "#7a6a88", "center", 700);
+              TB.hits.push({ x: cx - gap / 2 + 14, y: 170, w: gap - 28, h: 420, fn: () => { if (sel === i) scene.key("ok"); else sel = i; } });
+            });
+            TB.drawTextBox(trio[sel][0].toUpperCase() + " (" + trio[sel][1] + ")", TB.wrap(trio[sel][3], W - 360, 44), 1e7);
+          },
+          async key(k) {
+            if (busy) return;
+            if (k === "left") sel = (sel + trio.length - 1) % trio.length;
+            if (k === "right") sel = (sel + 1) % trio.length;
+            if (k !== "ok") return;
+            busy = true; TB.hits = [];
+            const yes = await choose(["Yes!", "Let me look again."], trio[sel][0] + "? Are you sure?");
+            if (yes !== 0) { busy = false; return; }
+            TB.pop(scene); resolve(trio[sel][0]);
+          },
+        };
+        TB.push(scene);
+      });
+    },
+    // ---------------- PRO-M04: back at the bakery, Grandpa's story and the real pick ----------------
+    async grandpaStory() {
+      TB.setFlag("GRANDPA_STORY");
+      await TB.wait(200);
+      await say("(The bakery door is hanging off one hinge. Flour everywhere. Grandpa is on the floor behind the counter, holding Mochi, who has turned into a white sketch.)");
+      await say("GRANDPA", "Sprout! You're okay. Oh, thank goodness. They came through like a storm. Took every page they could see.");
+      await say("GRANDPA", "The Everbook's torn, isn't it. I saw the pages fly. Every Echo whose page went blank forgets who it is. Look at poor Mochi.");
+      await TB.STORY.openingBook();
+      await say("GRANDPA", "Six saved pages. I kept them in my apron pocket all these years. That's why they're still whole.");
+      await say("(Grandpa opens his floury hand. Six small glowing pages, the only things in the room still in full color.)");
+      await say("GRANDPA", "I promised you'd go home with a partner today. A promise is a promise. Torn book or no torn book.");
+      await TB.STORY.pickStarter();
+      const st = STARTERS[TB.CREATURES[S().starter].name] || STARTERS.Kipkip, rivalName = TB.CREATURES[S().rivalStarter].name;
+      await say("(The door bangs open. Sage, out of breath, a scrape on one knee.)");
+      await say("SAGE", "Wrenny! My mom's okay! Is your grandpa... wait. Is that a PARTNER? From your GRANDPA?");
+      await say("GRANDPA", "Sage. One for you too. Pick quick, they're still out there.");
+      await say("SAGE", "Hmm. Hmmmm. HMMMMM. You picked " + TB.monName(S().party[0]) + ". A " + st.type + " type. Which means...");
+      await say("SAGE", "Cape beats Dread. Dread beats Divine. Divine beats Pixel. Pixel beats Toon. Toon beats Ki. Ki beats Cape. The Genre Cycle! And THIS one beats yours. I'll take " + rivalName + "!");
+      await say("SAGE", st.sageLine);
+      await say("GRANDPA", "Clever kid. Annoying, but clever. Now go, both of you. Chase those grey hoodies out of our village.");
+    },
+    // ---------------- PRO-M05: the village under attack ----------------
+    async townAttack() {
+      TB.setFlag("TOWN_ATTACK");
+      await TB.wait(200);
+      await say("(The square is chaos. Grey hoodies are stuffing loose pages into sacks. The fountain has gone pencil-grey.)");
+      await say("GRUNT", "Hey! Kids! With ECHOES? The boss said there'd be no Echoes left in this town!");
+      await say("SAGE", "Plot twist! Left one's yours, Wrenny!");
+      await say("(Tip: pick 'Fight' and choose a move.)");
+      await TB.battle({ bg: "grass", noWhiteout: true, trainer: trainer("REDACTOR GRUNT", TB.LOOKS.grunt, [TB.makeMon(sp("Gleipup"), 4)], {
+        intro: ["A kid with a brand-new Echo? Pfft. I'll erase you so fast you'll be a footnote!"], winLines: ["Wha... Okay, okay! This never happened. Redacted!"], loseLines: ["Ha! Go cry to your... wait, the boss needs me. Bye!"], prize: 100,
+      }) });
+      TB.healParty();
+      await say("(Sage's Echo sends the other grunt tumbling into the fountain. SPLASH!)");
+      await say("GRUNT 3", "You two are SO annoying. Fine. Me next!");
+      await TB.battle({ bg: "grass", noWhiteout: true, trainer: trainer("REDACTOR GRUNT", TB.LOOKS.grunt, [TB.makeMon(sp("Gleipup"), 5)], {
+        intro: ["I've got a sack full of pages and I'm not giving any back!"], winLines: ["Ugh! RETREAT! Everybody, to the ropes!"], loseLines: ["Ha! ...Wait, the boss is leaving without us. GO GO GO!"], prize: 120,
+      }) });
+      TB.healParty();
+      await say("(The grunts scramble away. One sack snags on the fountain and rips, and a single blank page flutters down into your hands. It has a faint outline: a little owl.)");
+      await say("(Professor Inkwell hurries up, hair full of glass glitter and paper scraps, hugging a stack of leather books.)");
+      await say("PROFESSOR", "You chased them off! And you've got partners! Wren kept his promise. Of course he did.");
+      await say("PROFESSOR", "They tore the Everbook. And their leader took the Index Page, the map of the Taleshards. If they find the Taleshards too, whole Realms could fade to blank paper. For good.");
+      await say("PROFESSOR", "But the pages... the pages we can save. Here. I grabbed these from under the rubble.");
+      await notice("Got the Lorebook!");
+      await say("PROFESSOR", "A Lorebook. Every one of them is tied to the Everbook. When you Inscribe an Echo into your Lorebook, its page is written back.");
+      await say("PROFESSOR", "The Echo remembers who it is. Its Realm gets a little more color back. Every Echo you befriend is one more page saved.");
+      await say("SAGE", "So... we have to catch ALL of them? Even the fire one and the water one and the grass one and the sock one?");
+      await say("PROFESSOR", "Every last one. Thousands of pages. It's the biggest job in the world.");
+      await say("SAGE", "Plot twist: that's the best thing anyone has ever told me.");
+      TB.give("plainink", 10);
+      await notice("Got 10 Plain Inks!");
+      await say("PROFESSOR", "You don't catch an Echo. You INSCRIBE it. Battle a wild Echo to tire it out, then open your Bag and use Ink.");
+      await say("PROFESSOR", "The Rune Ring appears. Press OK when the needle's in the gold zone, three times in a row. Try it on that page. It's Professor Hoots.");
+      await say("(You touch Ink to the blank owl page. The Rune Ring glows... one, two, three! Color floods back into a little Hootlet, from its feet to its ears.)");
+      await say("PROFESSOR HOOTS", "Hoo! Hoo-hoo!");
+      await say("PROFESSOR", "HOOTS! Oh, you're back! Footnote: I'm crying. It's the dust.");
+      await notice("Everbook pages restored: 1");
+      await say("SAGE", "Okay, okay, saving the world, very important. BUT. We've got partners. We're Echoweavers. You know what that means.");
+      await say("SAGE", "BATTLE! Right here! Right now! Our first battle. Our first page.");
+      const c2 = await choose(["You're on!", "Right in the square?"]);
+      await say("SAGE", c2 === 0 ? "YES. That's my best friend. Let's GO!" : "The square's tough! It survived TODAY! It can survive us!");
+      await say("(Tip: Sage's Echo has the type advantage, but you can still win!)");
+      const res = await TB.battle({
+        bg: "grass", noWhiteout: true,
+        trainer: trainer("SAGE", TB.LOOKS.sage, [TB.makeMon(S().rivalStarter, 5)], {
+          intro: ["Don't cry when you lose, okay?"], genreHalf: true,
+          winLines: ["WHAT? I had the type advantage! I drew the CIRCLE!", "...Fine. Plot twist: you're actually good. Don't let it go to your head."],
+          loseLines: ["HA! The Cycle never lies! Don't worry. You'll get me next time.", "Probably not. But maybe! I'm being supportive!"], prize: 300,
+        }),
+      });
+      TB.setFlag("RIVAL_1"); if (res === "win") TB.setFlag("RIVAL_1_WON");
+      TB.healParty();
+      await say("(Grandpa limps over with a tray of slightly squashed buns. Both teams perk right up.)");
+      await say("PROFESSOR", "The Redactors will go after the Taleshards. Earn your Chapter Seals, find out what they're up to, and save every page you can.");
+      const c = await choose(["I'll do it.", "What if I can't?"]);
+      await say("PROFESSOR", c === 0 ? "I knew you would. You're a Wren. Wrens are stubborn birds." : "Then you'll come home, eat a bun, and try again. That's how stories work.");
+      await say("GRANDPA", "The pages flew through the Rift Gate. That's where you're going. Meet us there, north of the square.");
+      TB.setFlag("LAB_DONE");
+    },
+    // Grandpa's six pages: a full-screen picker (left/right, OK)
+    pickStarter() {
+      const names = Object.keys(STARTERS);
+      return new Promise((resolve) => {
+        let sel = 0, busy = false;
+        const scene = { full: false, modal: true,
+          draw() {
+            ctx.fillStyle = "rgba(20,10,30,0.72)"; ctx.fillRect(0, 0, W, H);
+            TB.text("Grandpa's six pages", W / 2, 60, 56, "#fff4d8", "center", 800);
+            const gap = (W - 160) / names.length;
+            TB.hits = [];
+            names.forEach((n, i) => {
+              const cx = 80 + gap * i + gap / 2, big = i === sel, s = big ? 260 : 190, t = performance.now() / 300;
+              TB.rr(cx - gap / 2 + 14, 170, gap - 28, 420, 22, big ? "#fff7e2" : "#e9dcc4", big ? "#e0507a" : "#3a2a48", big ? 8 : 4);
+              TB.drawCreature(sp(n), "front", cx - s / 2, 440 - s + (big ? Math.sin(t) * 6 : 0), s);
+              TB.text(n, cx, 520, big ? 40 : 32, "#3a2a48", "center", 800);
+              TB.hits.push({ x: cx - gap / 2 + 14, y: 170, w: gap - 28, h: 420, fn: () => { if (sel === i) scene.key("ok"); else sel = i; } });
+            });
+            const st = STARTERS[names[sel]];
+            TB.drawTextBox(names[sel].toUpperCase() + " (" + st.type + ", " + st.realm + ")", TB.wrap(st.act + " " + st.desc, W - 360, 44), 1e7);
+          },
+          async key(k) {
+            if (busy) return;
+            if (k === "left") sel = (sel + names.length - 1) % names.length;
+            if (k === "right") sel = (sel + 1) % names.length;
+            if (k !== "ok") return;
+            busy = true; TB.hits = [];
+            const yes = await choose(["Yes!", "Let me look again."], names[sel] + "? You sure, sprout?");
+            if (yes !== 0) { busy = false; return; }
+            TB.pop(scene); resolve(names[sel]);
+          },
+        };
+        TB.push(scene);
+      }).then(async (name) => {
+        const st = STARTERS[name], c = TB.CREATURES[sp(name)];
+        const mon = TB.makeMon(sp(name), 5);
+        await say("(The page glows. " + name + " yawns, stretches, and tumbles off the page into your arms!)");
+        await say("GRANDPA", "Ha! It likes you already.");
+        const nn = await choose(["Yes", "No"], "Would you like to give " + name + " a nickname?");
+        if (nn === 0) mon.nick = await TB.askName("Nickname for " + name + "?", name);
+        S().party.push(mon); S().starterUid = mon.uid; S().starter = mon.species;
+        S().seen[mon.species] = true; S().caught[mon.species] = true;
+        S().flags.FIRST_REALM = c.region; S().rivalStarter = sp(st.sage);
+        TB.setFlag("STARTER_CHOSEN");
+        await notice("Got " + TB.monName(mon) + "!");
+      });
+    },
     async grandpaTalk() {
-      if (!TB.flag("PRO_SAGE_SQUARE") && !TB.flag("LAB_DONE")) { await say("GRANDPA", "Big day, sprout! The Professor's waiting. Don't loaf around. Go on, get!"); return; }
+      if (!TB.flag("LAB_INTRO")) { await say("GRANDPA", "The Library-Lab, sprout! Northwest of the square. Go get your partner!"); return; }
+      if (!TB.flag("LAB_DONE")) { await say("GRANDPA", "Go, sprout! Chase those grey hoodies out of our village. I'll be fine. I've got a rolling pin."); return; }
       await say("GRANDPA", "Back for a bun? Help yourself. The cinnamon ones are still warm.");
       if (S().party.length) {
         TB.healParty(); S().lastHeal = { map: "bakery", x: 6, y: 5 };
@@ -65,168 +317,66 @@ window.TB = window.TB || {};
         await say("GRANDPA", TB.monName(lead) + " looks at you like warm bread looks at butter. That's a good partner.");
       }
     },
-    // ---------------- PRO-M02 ----------------
-    async sageSquare() {
-      TB.setFlag("PRO_SAGE_SQUARE");
-      await say("SAGE", "Wrenny! Finally! I've been here since the bell rang. Twice.");
-      await say("SAGE", "Plot twist: I couldn't sleep. At ALL. I'm running on pure excitement.");
-      await say("SAGE", "Today I get my partner, and then everyone stops calling me 'Lexa's little sibling.'");
-      const c = await choose(["You'll be great.", "I'm picking first."]);
-      await say("SAGE", c === 0 ? "I know. But thanks. But I know. But thanks." : "Ha! Go ahead. Plot twist: going second is a strategy.");
-      await say("SAGE", "Race you to the Lab! GO!");
-      await say("(Sage sprints off toward the Library-Lab, trips on the steps, and pretends it was on purpose.)");
-    },
-    async labIntro() {
-      await TB.wait(200);
-      await say("PROFESSOR", "Hm? Who's there? Oh! It's you! It's both of you! It's TODAY!");
-      await say("(Professor Inkwell drops a stack of books.)");
-      await say("PROFESSOR", "Gertrude, would you mind... no? Fine. I'll pick them up myself.");
-      await say("SAGE", "She's talking to the bookshelf again.");
-      await say("PROFESSOR", "Gertrude is an excellent listener, Sage. Unlike SOME people.");
-      await say("PROFESSOR", "Every story people love leaves an echo. When enough people love a story, its echo takes shape. An Echo!");
-      await say("PROFESSOR", "Six Realms grew from six kinds of stories. And from each one...");
-      TB.setFlag("LAB_INTRO");
-      await say("(She pulls a cord. Six pedestals rise from the floor, each with a young Echo on it.)");
-      await say("PROFESSOR", "...one young Echo, ready for a partner. Ta-da! Footnote: I practiced the 'ta-da.'");
-      await say("PROFESSOR", "The Echo you choose decides which Realm your story starts in. No pressure! Well. Some pressure.");
-      await say("(Walk up to a pedestal and press Z to meet each Echo.)");
+    // ---------------- PRO-S04: "The Classic Comeback" (owner 2026-11-29) ----------------
+    // Rory, a traveler who walked through a rift from another world, found the Professor's four sketched partners
+    // after the attack, inked them back and trained them. Beat each one and he gifts it to you. Appears after the first Seal.
+    async roryTalk() {
+      const four = ["Wickit", "Kettlet", "Sproutpaw", "Zapfluff"], f = S().flags;
+      f.RORY_WON = f.RORY_WON || [];
+      if (!f.RORY_MET) {
+        f.RORY_MET = true;
+        await say("RORY", "Whoa, hey! You're the Echoweaver everyone's talking about! The kid with the Seal!");
+        await say("RORY", "I'm Rory. Not from around here. Like, REALLY not from around here.");
+        await say("RORY", "I was walking home through the tall grass in my world, and there was this shimmery crack in the air. I stepped through and... boom. Here. Everybody calls the little guys 'Echoes.' Back home we called 'em something else.");
+        await say("RORY", "The day I landed, the sky was full of flying pages. And under your grandpa's porch I found four little sketches. Scared stiff.");
+        await say("(Four Echoes peek out from behind Rory's huge backpack: Wickit, Kettlet, Sproutpaw and Zapfluff! Full color, and a lot tougher than before.)");
+        await say("RORY", "I had a bit of Ink, so I fixed 'em up. We've been training every day since. But they keep looking at the Lab. Like they were waiting for somebody.");
+        if (f.TRIO_PICK) await say("RORY", "Especially " + f.TRIO_PICK + ". Every time you walk by, it does a little hop.");
+        await say("RORY", "Tell you what. Beat one of them one-on-one, and it's yours. That's how we settle things where I'm from.");
+      }
+      const left = four.filter((n) => !f.RORY_WON.includes(n));
+      if (!left.length) { await say("RORY", "All four found their trainer. I guess I'll keep walking. There's always another rift, right? Take care of 'em!"); return; }
+      const c = await choose(left.concat(["Not now"]), "Which one do you want to battle?");
+      if (c === left.length) { await say("RORY", "No rush! I'll be right here. Practicing my pose."); return; }
+      const name = left[c];
+      await say("RORY", name + ", you're up! Let's show 'em what we've got!");
+      const res = await TB.battle({ bg: "grass", trainer: trainer("RORY", TB.LOOKS.rory, [TB.makeMon(sp(name), 18)], {
+        intro: ["I'm gonna be the best there ever... wait, wrong world. Just battle me!"],
+        winLines: ["Aw, man! You're really good. " + name + " thinks so too."], loseLines: ["Yes! Training pays off! Come back and try again anytime!"], prize: 400,
+      }) });
+      TB.healParty();
+      if (res !== "win") return;
+      f.RORY_WON.push(name);
+      const mon = TB.makeMon(sp(name), 15);
+      S().seen[mon.species] = true; S().caught[mon.species] = true;
+      if (S().party.length < 6) S().party.push(mon); else S().box.push(mon);
+      await say("RORY", "A deal's a deal. " + name + " picked you a long time ago, anyway.");
+      await notice("Got " + name + "!" + (S().party.length >= 6 && !S().party.includes(mon) ? " (Sent to your Lorebook's storage pages.)" : ""));
+      if (f.RORY_WON.length === 4) { TB.setFlag("PRO_S04_DONE"); await say("RORY", "That's all four! Wow. Okay. I think my story here's done. Maybe the next rift takes me home. Thanks, Echoweaver!"); }
     },
     async professorTalk() {
-      if (!TB.flag("LAB_INTRO")) { await say("PROFESSOR", "Ah! You! Yes! The Echoweaver Day person! Come in, come in!"); return; }
-      if (!TB.flag("STARTER_CHOSEN")) { await say("PROFESSOR", "Take your time! Walk up to a pedestal to meet each Echo. Gertrude and I will wait. Patiently-ish."); return; }
-      await say("PROFESSOR", "Your Lorebook! How's it filling in? Ooh. Ahh.");
+      if (!TB.flag("LAB_DONE")) { await say("PROFESSOR", "Mind the glass, dear. Footnote: there's a lot of glass."); return; }
+      await say("PROFESSOR", "Your Lorebook! How's it filling in? Every page you Inscribe is one more page of the Everbook written back.");
       await say("PROFESSOR", "Footnote! A species is easier to Inscribe the second time. The Rune Ring remembers. Like a song you've sung before.");
       const c = await choose(["Is there a seventh Realm?", "Never mind."]);
       if (c === 0) { await say("PROFESSOR", "Ha! The rhyme? Oh, that's a campfire tale."); await say("PROFESSOR", "Six Realms, six tabs. The seventh tab is just... a very stubborn printing error. Moving on!"); }
       else await say("PROFESSOR", "Never mind! My favorite topic. I've forgotten it already.");
     },
-    async pedestal(name) {
-      const st = STARTERS[name], c = TB.CREATURES[sp(name)];
-      await say(name.toUpperCase() + " (" + st.type + ", from " + c.region + ")", st.act);
-      await say("PROFESSOR", name + "! " + st.desc);
-      const yes = await choose(["Yes!", "Let me look again."], "So, " + S().name + ", will you choose " + name + "?");
-      if (yes !== 0) { await say("PROFESSOR", "Take your time. Gertrude and I will wait. Patiently-ish."); return; }
-      const mon = TB.makeMon(sp(name), 5);
-      await say("(" + name + " leaps into your arms!)");
-      const nn = await choose(["Yes", "No"], "Would you like to give " + name + " a nickname?");
-      if (nn === 0) mon.nick = await TB.askName("Nickname for " + name + "?", name);
-      S().party.push(mon); S().starterUid = mon.uid; S().starter = mon.species;
-      S().seen[mon.species] = true; S().caught[mon.species] = true;
-      S().flags.FIRST_REALM = c.region;
-      TB.setFlag("STARTER_CHOSEN");
-      await notice("Got " + TB.monName(mon) + "!");
-      // Sage's counter-pick
-      const rival = sp(st.sage); S().rivalStarter = rival;
-      await say("SAGE", "Hmm. Hmmmm. HMMMMM. You picked " + TB.monName(mon) + ". A " + st.type + " type. Which means...");
-      await say("SAGE", "Cape beats Dread. Dread beats Divine. Divine beats Pixel. Pixel beats Toon. Toon beats Ki. Ki beats Cape.");
-      await say("SAGE", "Round and round. The Genre Cycle! And THIS one beats yours. I'll take " + st.sage + "!");
-      await say("SAGE", st.sageLine);
-      await say("PROFESSOR", "Sage! That's... actually very clever. Footnote! You'll need your Lorebooks. Let me get them from the back.");
-      await say("(She disappears behind a shelf. Something crashes. 'I'm fine!')");
-      await TB.STORY.plotTwist();
-    },
-    // ---------------- PRO-M03 ----------------
-    async plotTwist() {
-      await say("SAGE", "Hey. Wrenny. We've got partners. We're Echoweavers. You know what that means.");
-      await say("SAGE", "It means... BATTLE! Right here! Right now! In the Library!");
-      const c = await choose(["You're on!", "In the LIBRARY?"]);
-      await say("SAGE", c === 0 ? "YES. That's my best friend. Let's GO!" : "Books are tough! They've survived worse! Probably!");
-      await say("PROFESSOR", "(from the back) Did someone say battle? In my library? ...Oh, go on. Gently!");
-      await say("(Tip: pick 'Fight' and choose a move. Sage's Echo has the type advantage, but you can still win!)");
-      const res = await TB.battle({
-        bg: "lab", noWhiteout: true,
-        trainer: trainer("SAGE", TB.LOOKS.sage, [TB.makeMon(S().rivalStarter, 5)], {
-          intro: ["Our first battle. Our first page. Don't cry when you lose, okay?"], genreHalf: true,
-          winLines: ["WHAT? I had the type advantage! I drew the CIRCLE!", "...Fine. Plot twist: you're actually good. Don't let it go to your head."],
-          loseLines: ["HA! The Cycle never lies! Don't worry. You'll get me next time.", "Probably not. But maybe! I'm being supportive!"], prize: 300,
-        }),
-      });
-      TB.setFlag("RIVAL_1"); if (res === "win") TB.setFlag("RIVAL_1_WON");
-      TB.healParty();
-      await say("PROFESSOR", "What a wonderful battle! Even Gertrude enjoyed it. Didn't you, Gertrude?");
-      await say("SAGE", "One day I'm gonna be Grand Champion. Even better than Lexa. Then everyone will know my story. Not hers. MINE.");
-      await say("(Sage says it like a joke. It doesn't quite sound like one.)");
-      await TB.STORY.redacted();
-    },
-    // ---------------- PRO-M04 ----------------
-    async redacted() {
-      await say("(The Professor returns holding two leather books. The lights flicker. The Hootlet on the lamp hoots in alarm.)");
-      await say("(CRASH. The glass dome rattles. Ropes drop from the skylight. Grey-hooded figures slide down.)");
-      await say("GRUNT", "Nobody move! We're... uh... we're the Redactors!");
-      await say("GRUNT 2", "You didn't see us. We're redacted. (He tries to hide behind a very thin lamp.)");
-      await say("PROFESSOR", "Get out of my library! Footnote: you're tracking mud on the rug!");
-      await say("GRUNT", "We're here for the Index Page! Hand it over, Professor!");
-      await say("PROFESSOR", "Absolutely not! That page shows where every Taleshard is! ...Oh, I shouldn't have said that out loud.");
-      await say("SAGE", "Wrenny! We can't let them! Take the left one, I've got the right one!");
-      const c = await choose(["Let's go!", "Are we allowed to?"]);
-      await say("SAGE", c === 0 ? "Team Prologue, ASSEMBLE!" : "They broke the SKYLIGHT, Wrenny! We're allowed!");
-      await TB.battle({ bg: "lab", noWhiteout: true, trainer: trainer("REDACTOR GRUNT", TB.LOOKS.grunt, [TB.makeMon(sp("Gleipup"), 4)], {
-        intro: ["A kid? Pfft. I'll erase you so fast you'll be a footnote!"], winLines: ["Wha... Okay, okay! This never happened. Redacted!"], loseLines: ["Ha! Go cry to your... wait, the others need me. Bye!"],
-      }) });
-      TB.healParty();
-      await say("GRUNT", "Got it! The Index Page! Let's get out of here!");
-      await say("(The lights go out. A cold white light spills from the skylight. A tall figure stands on the roof: a white suit, a face like a blank page, a long red pen.)");
-      await say("???", "That will do. Thank you, gentlemen.");
-      await say("???", "Good morning, Professor. I am sorry about your l̶i̶b̶r̶a̶r̶y̶ ...no. Not sorry. I am only sorry it has to be this way.");
-      await say("PROFESSOR", "Who are you? What do you want with the Index Page?");
-      await say("???", "I want what every writer wants, Professor. A h̶a̶p̶p̶y̶ ̶e̶n̶d̶i̶n̶g̶ blank page.");
-      await say("SAGE", "Hey! Get down here and battle us, you... you... paper face!");
-      await say("???", "You. The quiet one. {PLAYER}, is it? You have your grandfather's e̶y̶e̶s̶ ...Never mind.");
-      await say("???", "A small demonstration. So that you understand what we can do.");
-      TB.setFlag("INDEX_STOLEN");
-      await say("(He draws one long red line through the air. It hits Gertrude the bookshelf. The color drains out of it, top to bottom, until it's a flat white pencil sketch.)");
-      await say("PROFESSOR", "GERTRUDE!");
-      await say("???", "Do not worry. Nothing is ever truly gone. It is only ...unwritten. Redactors, we are leaving.");
-      await say("(The white light vanishes. The lights flicker back on.)");
-      await say("PROFESSOR", "Oh, old girl. The outline's still here. Erased things aren't destroyed. They're blank. They can be restored.");
-      await say("PROFESSOR", "But they took the Index Page. Every Realm has a Taleshard, its heart story. If one is erased... the whole Realm fades into blank paper.");
-      await TB.STORY.firstPage();
-    },
-    // ---------------- PRO-M05 ----------------
-    async firstPage() {
-      await say("PROFESSOR", "Right. Right! No time for being sad. I'll be sad later. With tea.");
-      await say("PROFESSOR", "Your Lorebooks. It holds your Echoes, a map, an encyclopedia, and your journal.");
-      await notice("Got the Lorebook!");
-      await say("(Six colored tabs. And a seventh at the end. It's blank and won't open, no matter how you tug it.)");
-      await say("PROFESSOR", "Oh, ignore that one. A printing error. Every Lorebook has it.");
-      await say("SAGE", "Isn't that from the rhyme? 'Six lands below and one above'?");
-      await say("PROFESSOR", "Campfire tale! A printing error AND a campfire tale. Very efficient.");
-      await say("PROFESSOR", "Now, Ink. You don't catch an Echo. You INSCRIBE it. You write it into your Lorebook.");
-      TB.give("plainink", 10);
-      await notice("Got 10 Plain Inks!");
-      await say("PROFESSOR", "First, battle a wild Echo and tire it out. Then open your Bag and use Ink.");
-      await say("PROFESSOR", "The Rune Ring appears. A needle spins around it. Press OK when it's in the gold zone. Three times in a row!");
-      await say("PROFESSOR", "Tired Echoes have bigger zones. And if you've Inscribed a species before, the Ring remembers.");
-      await say("PROFESSOR", "Now. Those Redactors will go after the Taleshards. I need Echoweavers out there. Earn your Chapter Seals. Find out what they're up to.");
-      const c = await choose(["I'll do it.", "What if I can't?"]);
-      await say("PROFESSOR", c === 0 ? "I knew you would. You're a Wren. Wrens are stubborn birds." : "Then you'll come home, eat a bun, and try again. That's how stories work.");
-      await say("PROFESSOR", "Meet me at the Rift Gate, north of the square. Your story starts on the other side.");
-      TB.setFlag("LAB_DONE");
-    },
-    async grandpaRuns() {
-      TB.setFlag("GRANDPA_RAN");
-      await say("(Grandpa is running up the lane, apron flapping, still holding a rolling pin.)");
-      await say("GRANDPA", "Sprout! I heard a crash! Mrs. Bramble said 'robbery' and 'terrible fashion'!");
-      await say("PROFESSOR", "We're fine, Wren. Gertrude... isn't. Their leader erased her with a red pen. A white suit. A mask like a blank page.");
-      await say("(Grandpa's face goes very still. The rolling pin lowers.)");
-      await say("GRANDPA", "...A red pen, you said. No. No. Just... an old story. Never mind it.");
-      await say("GRANDPA", "You're going, aren't you. Out there. Today. I'm not gonna stop you.");
-      await say("GRANDPA", "Just remember: a good loaf needs time. So does a good Echoweaver. Come home when you're tired. There's always bread.");
-      await say("(Everyone heads to the Rift Gate, at the north end of the village.)");
-    },
+    // ---------------- PRO-M05 (end): the Rift Gate ----------------
     async gateScene() {
       if (TB.flag("PROLOGUE_DONE")) return;
       const realm = S().flags.FIRST_REALM || "Sakuraden";
-      await say("PROFESSOR", "The Rift Gate opens into the Margin, the blank space between the Realms. Your Echo's heart will pull you toward its home. Watch.");
+      await say("GRANDPA", "The Professor told me the plan. Every Echo. Every page. That's what me and my friend set out to do, forty years ago. We never finished.");
+      await say("GRANDPA", "Maybe it was supposed to be you all along.");
+      await say("PROFESSOR", "Your Echo's heart will pull you toward its home. Watch.");
       await say("(" + GATE_LINES[realm][0] + ")");
-      await say("PROFESSOR", GATE_LINES[realm][1]);
+      await say("GRANDPA", GATE_LINES[realm][1]);
       await say("SAGE", "Whoa. Mine's going somewhere else. So... we're not going together?");
-      await say("SAGE", "That's fine! Better, even. Now it's a RACE. First one to four Seals wins. Loser buys buns for a month.");
+      await say("SAGE", "That's fine! Better, even. Now it's a RACE. Most pages saved wins. Loser buys buns for a month.");
       const c = await choose(["Deal.", "Be careful, Sage."]);
-      await say("SAGE", c === 0 ? "Deal! Shake on it. Spit shake? No? Okay. Normal shake." : "Careful is for people with boring stories! ...But yeah. You too.");
-      await say("SAGE", "See you on the other side, Wrenny. Don't get erased. That's an order.");
+      await say("SAGE", c === 0 ? "Deal! Normal shake. Okay. GO!" : "Careful is for people with boring stories! ...But yeah. You too.");
       await say("(Sage takes a run-up, whoops, and jumps through the Gate. Gone.)");
-      await say("GRANDPA", "That kid. Never walked into anything in their life. Go on, sprout. Make it a good one.");
+      await say("GRANDPA", "That kid. Never walked into anything in their life. Go on, sprout. Bring the pages home. Make it a good story.");
       if (realm !== "Sakuraden") {
         await say("PROFESSOR", "Footnote! The road to " + realm + " is still being written. (In this early build, every Echoweaver starts in Sakuraden. " + realm + " is coming soon!)");
       }
