@@ -120,7 +120,7 @@ the Margin roads to Toonvale's two neighbors open there too (see file 01).
 > *(A tall, round man in a top hat and sash runs out of Town Hall, waving his arms.)*
 > **MAYOR GIGGLESWORTH:** Disaster! Calamity! Catastrophe! And other big words!
 > **MAYOR GIGGLESWORTH:** The Laugh Track reel has been STOLEN! Har-har-HOO... oh. I can't even laugh.
-> **MAYOR GIGGLESWORTH:** Say, who's this? A Pathfinder? Oh boy, oh boy, oh boy!
+> **MAYOR GIGGLESWORTH:** Say, who's this? An Echoweaver? Oh boy, oh boy, oh boy!
 > *(The Mayor grabs your hand. BZZZT! A hand buzzer. Nobody laughs. The Mayor sighs.)*
 > **MAYOR GIGGLESWORTH:** See? Not even a chuckle. This town's in a real pickle.
 > **MAYOR GIGGLESWORTH:** And not the funny kind of pickle. The sad, soggy kind.
@@ -139,7 +139,7 @@ the Margin roads to Toonvale's two neighbors open there too (see file 01).
 > *(Smudge snaps his fingers. The grunts hop into a painted hole on the wall and vanish. FWOOMP!)*
 > *(Smudge looks right at the "camera." A flat stare. Then he's gone too.)*
 > **PIP NEWSREEL:** Did that guy just look at the audience? Only WE do that!
-> **MAYOR GIGGLESWORTH:** Pathfinder! Would ya, could ya, PLEASE get our Laugh Track back?
+> **MAYOR GIGGLESWORTH:** Echoweaver! Would ya, could ya, PLEASE get our Laugh Track back?
 > **{PLAYER} chooses:**
 > - "Leave it to me!" → **MAYOR GIGGLESWORTH:** Hot diggity! Now THAT'S a hero's line!
 > - "What's in it for me?" → **MAYOR GIGGLESWORTH:** A key to the city! It's a rubber key. It squeaks. *(squeak)*
@@ -208,7 +208,7 @@ the Margin roads to Toonvale's two neighbors open there too (see file 01).
 > **BATTLE:** Wild Pupyote Lv 6 (dizzy: its Rune Ring zone starts bigger)
 > **TUTORIAL PROMPT:** It's dizzy! Weaken it and use Ink. Or just win to get the reel back.
 > *(After the battle, the Pupyote shakes itself and drops the reel.)*
-> *(If the player Inscribed it:)* **PIP NEWSREEL:** Extra! Extra! New Pathfinder nabs speedy pup!
+> *(If the player Inscribed it:)* **PIP NEWSREEL:** Extra! Extra! New Echoweaver nabs speedy pup!
 > *(If not:)* *(The Pupyote holds up a sign: "THANKS." Then it zooms off, waving.)*
 
 > *(The two grunts come running back for the reel.)*
@@ -394,7 +394,7 @@ The cartoon hedges on Whistle Lane can be cut. Technicolor Crossing and Dustdevi
 > **PROFESSOR WACKOFF:** Bubbleton? That's at the bottom of the sea! He's going to the reef!
 > **PROFESSOR WACKOFF:** Here. A pass for my **WACKO Diving Bell**. Only gadget I ever made that never blew up.
 > **PROFESSOR WACKOFF:** Mostly because I forgot to put in the explosive part. Ha!
-> **PROFESSOR WACKOFF:** But first, Pathfinder... you saved my factory. Let me test my latest inventions on you!
+> **PROFESSOR WACKOFF:** But first, Echoweaver... you saved my factory. Let me test my latest inventions on you!
 > **PROFESSOR WACKOFF:** As a battle! I'm the Chapter Master here. The workshop's open whenever you are!
 
 **Result:** sets `TOO_FACTORY_SAVED`. The WACKO Diving Bell (to Kelp Highway and Bubbleton) can be used after `TOO_SEAL_2`.
@@ -411,7 +411,7 @@ the backfire *is* the gadget working.
 > *(The Testing Range: a desert yard full of scorch marks, dents and a rocket stuck in a cactus.)*
 > **PROFESSOR WACKOFF:** Welcome to the Testing Range! Mind the craters. I made them all. Proudly!
 > **PROFESSOR WACKOFF:** ...Proudly-ish.
-> **PROFESSOR WACKOFF:** Can I tell you a secret, Pathfinder? Nine hundred and ninety-nine inventions.
+> **PROFESSOR WACKOFF:** Can I tell you a secret, Echoweaver? Nine hundred and ninety-nine inventions.
 > **PROFESSOR WACKOFF:** Every single one backfired. Rocket skates? Backfired. Earthquake pills? Backfired.
 > **PROFESSOR WACKOFF:** A real inventor makes things that WORK. Maybe I'm just... a walking boom.
 > **{PLAYER} chooses:**
@@ -444,7 +444,7 @@ The Diving Bell runs to Kelp Highway. Professor Wackoff becomes a Pageturner con
 > *(The Diving Bell sinks. GLUB GLUB GLUB. Bright fish swim past wearing tiny hats.)*
 > *(Bubbleton: houses made of shells, a rock, a giant pineapple. Bubbles rise from every chimney.)*
 > *(But half the reef is white. Not stone-white. Sketch-white: blank outlines with no color at all.)*
-> **CORAL KID:** Mister! Miss! Pathfinder! The reef's going blank! It's like somebody's coloring it OUT!
+> **CORAL KID:** Mister! Miss! Echoweaver! The reef's going blank! It's like somebody's coloring it OUT!
 > *(A gruff old man in a sea captain's coat and a big brass diving helmet stomps over.)*
 > **CAPTAIN BARNACLE:** Arr, barnacles! Another landlubber come to gawk at our troubles?
 > **CAPTAIN BARNACLE:** Captain Barnacle. Fifty years on the seven seas. Well, three seas. Small ones.
@@ -538,7 +538,7 @@ Surfing up the inky river from Bubbleton's surface leads to Mistwood Lane.
 > **BATTLE:** Redactor Grunt (Fledgedge Lv 30, Snackpup Lv 30)
 > **MADAME MYSTERY:** And now, the moment of truth. Let's see who our "ghost" really is!
 > *(She pulls the sheet off a floating ghost. Underneath: Redactor Grunt Doug from Whistle Lane.)*
-> **DOUG:** And I would've scared everyone off, too, if it weren't for you nosy Pathfinders!
+> **DOUG:** And I would've scared everyone off, too, if it weren't for you nosy Echoweavers!
 > **DOUG:** ...I've always wanted to say that.
 > **MADAME MYSTERY:** Why scare the village away, dearie?
 > **DOUG:** So nobody'd notice the secret passage! It runs from the Manor all the way up to the Spire!
@@ -930,7 +930,7 @@ With both Inkara and Erazor in the party, they Awaken in battle: Inkara (Final C
 **Reward:** **Golden Pencil** (Inkdrake → Animadrake), 5,000 coins
 
 > *(A tall man in a beret and scarf with a megaphone. He speaks only in movie terms.)*
-> **DIRECTOR REEL:** CUT! No, no, the lighting's all wrong! ...Oh, it's you. The Pathfinder who saved Toonvale.
+> **DIRECTOR REEL:** CUT! No, no, the lighting's all wrong! ...Oh, it's you. The Echoweaver who saved Toonvale.
 > **DIRECTOR REEL:** Director Reel. I'm making a short about it. But I need a star. Take one!
 > **DIRECTOR REEL:** Scene one: the hero runs. Scene two: the hero trips. Scene three: the hero BATTLES.
 > *(Scene one: walk across the set. Scene two: step on a Banana Peel on cue. WHOOP! SPLAT!)*
@@ -941,7 +941,7 @@ With both Inkara and Erazor in the party, they Awaken in battle: Inkara (Final C
 > **DIRECTOR REEL (if you lose):** Let's go again from the top. Even legends need a second take.
 > **DIRECTOR REEL:** For you: the **Golden Pencil**. It drew our very first storyboard.
 > **DIRECTOR REEL:** Use it on an Inkdrake and it'll color itself in. Paint-fire and motion lines!
-> **DIRECTOR REEL:** And Pathfinder? I'll see you at the Grand Anthology. Bring your A-material.
+> **DIRECTOR REEL:** And Echoweaver? I'll see you at the Grand Anthology. Bring your A-material.
 
 ### TOO-S06: "The Sound Effects Shortage"
 **Type:** Side
@@ -960,7 +960,7 @@ With both Inkara and Erazor in the party, they Awaken in battle: Inkara (Final C
 **Where:** Spookington Manor   **Trigger:** talk to Sheetsworth after C4   **Needs:** `TOO_SEAL_4`
 **Reward:** Spooky Sheet (held item: boosts Spirit moves), 2,500 coins
 
-> **SHEETSWORTH:** Pathfinder, might I trouble you? I said "Boo" once. I'd like to do it... professionally.
+> **SHEETSWORTH:** Echoweaver, might I trouble you? I said "Boo" once. I'd like to do it... professionally.
 > **SHEETSWORTH:** Would you help me welcome three guests? A gentle scare. With a smile on top.
 > *(Walk Sheetsworth to three visitors in Mistwhistle. Choose the timing for each "Boo.")*
 > - The **jumpy kid**: wait until they laugh first. → **KID:** Eek! Hee hee! Do it again!
@@ -1049,8 +1049,8 @@ With both Inkara and Erazor in the party, they Awaken in battle: Inkara (Final C
 > **NURSE BELLE (Healing Inn):** Hiya, toots! Gimme your Echoes. *(Ding-a-ling!)* Fit as a fiddle!
 > **INK SHOP CLERK HANK:** Ink! Get yer ink here! Plain, Fine, and Toon Ink, swell for these parts!
 > **GAGSMITH GERTIE (Gag Shop):** Peels, tunnels, magnets, anvils! If it's funny, it's for sale!
-> **NANA NIB:** Toonvale was drawn one line at a time, sweetie. So's every Pathfinder.
-> **PIP NEWSREEL:** Extra! Extra! *(after `TOO_SHARD`)* EXTRA! The Pathfinder saves Toonvale! Read it twice!
+> **NANA NIB:** Toonvale was drawn one line at a time, sweetie. So's every Echoweaver.
+> **PIP NEWSREEL:** Extra! Extra! *(after `TOO_SHARD`)* EXTRA! The Echoweaver saves Toonvale! Read it twice!
 > **WHISTLING MILKMAN:** *(whistles a tune; the milk bottles whistle along)* Mornin'! Mornin'! Mornin'!
 > **TINY TIMMY TOOT:** I've got a balloon! It's a balloon of a balloon! Gee, ain't it swell?
 > **BANDLEADER BOB:** Every Echo battle needs a good tune. We play faster when you're winnin'!
@@ -1143,7 +1143,7 @@ With both Inkara and Erazor in the party, they Awaken in battle: Inkara (Final C
 > **FISHERMAN FRANK:** Caught a boot. Then another boot. Now I'm battling! **BATTLE:** Ripplet Lv 24, Spongelet Lv 25 → *(defeat)* "Maybe I'll catch a third boot."
 
 **Mistwood Lane**
-> **SLEUTH STEVIE:** A Pathfinder in the fog? Suspicious! Let's battle and find out! **BATTLE:** Snackpup Lv 29, Mysterhound Lv 30 → *(defeat)* "Mystery solved: you're just good."
+> **SLEUTH STEVIE:** An Echoweaver in the fog? Suspicious! Let's battle and find out! **BATTLE:** Snackpup Lv 29, Mysterhound Lv 30 → *(defeat)* "Mystery solved: you're just good."
 > **CAMPER CARLA:** Wanna hear a scary story? Okay, it's about a battle. You lose! **BATTLE:** Fledgedge Lv 29, Duatpup Lv 30 → *(defeat)* "...That's a scary ending for ME."
 
 ---
@@ -1439,7 +1439,7 @@ hams, who laughs "hah-hah!" in two short barks. Trainer. Starts TOO-S15.
 argue all day. Hugo boos everything. Cherry cheers everything. Run TOO-S24.
 > **CHEERLEADER CHERRY:** Gimme a G! Gimme an O! Gimme an OD! GOOD DEEDS! Yaaay!
 > **HECKLER HUGO:** Boooo! Good deeds are boring! Gimme a PRANK! *(He gives himself a prank. It's a whoopee cushion. He sits.)*
-> **CHEERLEADER CHERRY:** Every deed on the board moves your meter, Pathfinder. Hero up!
+> **CHEERLEADER CHERRY:** Every deed on the board moves your meter, Echoweaver. Hero up!
 > **HECKLER HUGO:** Or villain down! It's your story! Booooo! ...That boo was for you. In a nice way.
 
 #### Pastel Hollow
@@ -1775,7 +1775,7 @@ Flickerlot's wild Shysaur, Satchkit and Luckleveret now appear normally.
 **Where:** Pastel Hollow, Big Top Bluff   **Trigger:** talk to Bandleader Bob in Gigglesburg after `TOO_COLOR_SEEN`   **Needs:** `TOO_SEAL_1`, `TOO_COLOR_SEEN`
 **Reward:** **Magic Feather**, **Bandleader's Jacket** (gear, Top), 1,500 coins
 
-> **BANDLEADER BOB:** Pathfinder! My cousin runs the circus down in Pastel Hollow. He's in a pickle!
+> **BANDLEADER BOB:** Echoweaver! My cousin runs the circus down in Pastel Hollow. He's in a pickle!
 > **BANDLEADER BOB:** The big parade's tomorrow and his band quit. Bring him my spare drum? And my good luck charm?
 > *(He hands over a small drum and a black feather, tied with a ribbon.)*
 > **BANDLEADER BOB:** That feather's magic. Or I THINK it is. Never tested it. Didn't want to find out it wasn't.
@@ -1928,14 +1928,14 @@ Flickerlot's wild Shysaur, Satchkit and Luckleveret now appear normally.
 > **MISTER MOP:** My partner was on the case. A brilliant agent. Blank stare. Waddles. Makes a little chattering noise.
 > **MISTER MOP:** He vanished an hour ago. Probably at the Doctor's lair. Which is next door. In a building shaped like his face.
 > *(Next door: a building shaped like a frowning man in a lab coat. Inside, a chocolate echidna with an amber snout sits in a cage, staring at nothing.)*
-> **DOCTOR FIDDLESNOOT:** Ah-HA! The Pathfinder! Behold my Hat-Shrinkulator! With it, every hat in Toonvale will be TINY!
+> **DOCTOR FIDDLESNOOT:** Ah-HA! The Echoweaver! Behold my Hat-Shrinkulator! With it, every hat in Toonvale will be TINY!
 > **DOCTOR FIDDLESNOOT:** Why? Because when I was a boy, my hat was too big, and everyone laughed. I'm getting EVEN!
 > **{PLAYER} chooses:**
 > - "That's a really specific grudge." → **DOCTOR FIDDLESNOOT:** All the best grudges are!
 > - "Maybe get a hat that fits?" → **DOCTOR FIDDLESNOOT:** ...I hadn't considered that. NO. Shrinkulator!
 > **BATTLE:** Doctor Fiddlesnoot (Goggalago Lv 22, Zipperbot Lv 21, Agentidna Lv 22) *(his Agentidna is a "rival agent" he hired; it also stares blankly)*
 > *(The player opens the cage. The echidna stands up on two legs, puts on a tiny fedora, and glares. Then gets back on all fours and chatters.)*
-> **DOCTOR FIDDLESNOOT:** CURSES! Foiled by a Pathfinder and a... wait, is that YOU again, little agent?
+> **DOCTOR FIDDLESNOOT:** CURSES! Foiled by an Echoweaver and a... wait, is that YOU again, little agent?
 > *(The Hat-Shrinkulator backfires. The Doctor's own hat shrinks to the size of a coin. He looks at it. He likes it.)*
 > **DOCTOR FIDDLESNOOT:** ...It fits. It finally fits. I don't know how to feel.
 > *(Back at Base Bucket.)*
@@ -1971,7 +1971,7 @@ Flickerlot's wild Shysaur, Satchkit and Luckleveret now appear normally.
 > - "I wish for a mountain of coins!" → *(POOF. A mountain of chocolate coins.)* **AUNTIE WISHWELL:** Wishes are tricky! Have a snack. `ALIGN -10`
 > - "I wish my Echoes are always happy." → *(Your party's Bond goes up by one heart.)* **AUNTIE WISHWELL:** Now THAT'S a wish.
 > **AUNTIE WISHWELL:** Here. A spare **Wand Star**, from the jar. A Crownfin that holds... no, that USES one grows into a grand wish-keeper.
-> **AUNTIE WISHWELL:** And a little secret: a Wishfin grows best when its Pathfinder is broke. Under 500 coins, Level 20. Someone needs a wish!
+> **AUNTIE WISHWELL:** And a little secret: a Wishfin grows best when its Echoweaver is broke. Under 500 coins, Level 20. Someone needs a wish!
 > **AUNTIE WISHWELL:** I'll teach your Echoes Grant Wish, too. It's a gentle move. It heals a friend next turn. Use it with love.
 > **AUNTIE WISHWELL:** Lampkit-kind can learn it. Smoke foxes love wishes. Three times, and... well. You'll see.
 > **TROLLEY CONDUCTOR CLICKETY:** And here's your pass, kid! Ride anytime! *(click)* Even during the reruns!
@@ -2050,7 +2050,7 @@ Flickerlot's wild Shysaur, Satchkit and Luckleveret now appear normally.
 **Reward:** **Soft-Shoe Slippers** (gear, Shoes), a chance to Inscribe Tiptoenet, 2,000 coins
 
 > *(Night in Technicolor Crossing. A jazzy, sneaky bass line starts playing from nowhere. Bum. Bum. Bum-bum.)*
-> **FLICKER:** Pathfinder! Someone pinched the Pink Pearl from our lobby display! Our prize prop!
+> **FLICKER:** Echoweaver! Someone pinched the Pink Pearl from our lobby display! Our prize prop!
 > **FLICKER:** Nobody saw a thing. Nobody HEARD a thing. Just... that music. Hear it? Bum. Bum. Bum-bum.
 > **CONSTABLE SNOOZE (already there):** ...I'm on the case. ...Zzz.
 > *(A long, slinky mint-green genet tiptoes past behind the player, carrying the pearl on its tail. It never makes a sound.)*
@@ -2261,7 +2261,7 @@ Smudge is the player's partner for the whole arc and fights beside them in two d
 > **BATTLE (double, with Smudge):** Redactor Grunt and Redactor Grunt (Tuskjerbo Lv 39, Fogbeacon Lv 40 / Hoarhoot Lv 38, Sourpine Lv 38)
 > *(The bells ring. The grey fog parts. The snow turns white. The sleigh team pulls the feast down the mountain.)*
 > *(If TOO-E08's kind path is done (`TOO_JINGLE_SAVED`): a big beaming porcupine is already carving the feast. It waves a ribbon-hung quill.)*
-> **MAYOR MITTENS:** It's back! The night before! Every night! Oh, Pathfinder! Have some felt cocoa!
+> **MAYOR MITTENS:** It's back! The night before! Every night! Oh, Echoweaver! Have some felt cocoa!
 > *(A grey memo flutters down onto the feast table. Smudge reads it.)*
 > **SMUDGE:** "Final notice. All new merchandise is discontinued. Toybox Emporium. Tonight." — He's going after the toys.
 > **SMUDGE:** Toys are the newest stories. Kids play them out new every day. He can't stand that either. Nothing he can file.
@@ -2277,7 +2277,7 @@ Smudge is the player's partner for the whole arc and fights beside them in two d
 > **TOYMAKER TOBIAS:** My toys... He says nobody plays with old toys. Discontinued. Into the bin.
 > **TOYMAKER TOBIAS:** But every toy here got played with. Every single one. That's what makes them toys.
 > *(Supervisor Stet stands at the register, stamping price tags. CANCELLED. CANCELLED. CANCELLED.)*
-> **SUPERVISOR STET:** Ah. The Pathfinder. And the ex-Admin. You are both, per my calendar, late.
+> **SUPERVISOR STET:** Ah. The Echoweaver. And the ex-Admin. You are both, per my calendar, late.
 > **SMUDGE:** Stet. What happened to you? You used to file my memos. You used to bring donuts on Fridays.
 > **SUPERVISOR STET:** I brought PLAIN donuts. On schedule. Nothing has been on schedule since you laughed.
 > **SUPERVISOR STET:** Cartoons change. Black and white, then color, then shiny 3D. Everything old gets left behind.
@@ -2310,7 +2310,7 @@ Smudge is the player's partner for the whole arc and fights beside them in two d
 > **SUPERVISOR STET:** One stamp, and the projector shows only grey. Forever. Every era. Every channel. No more reruns.
 > **SUPERVISOR STET:** No more being replaced by something newer. No more being left on a shelf.
 > **SMUDGE:** Stet. I was on a shelf. Right there. *(He points at an empty shelf.)* For years. Grey. Waiting.
-> **SMUDGE:** Nobody threw me away. A Pathfinder showed up and I... got finished. Kind of. I'm still in progress.
+> **SMUDGE:** Nobody threw me away. An Echoweaver showed up and I... got finished. Kind of. I'm still in progress.
 > **SUPERVISOR STET:** That is a very touching memo. Battle.
 > **BATTLE (double, with Smudge):** Supervisor Stet (Moonvark Lv 43, Encorasaur Lv 43, Couchbara Lv 42, Dutybot Lv 43) — a double battle, Stet sends two at a time
 > *(Smudge's team: Toonmouse Lv 44, Rocketyote Lv 43, Fledgedge Lv 42.)*
@@ -2487,7 +2487,7 @@ Supervisor Stet becomes Flickerlot's archivist (new NPC lines below). Smudge's G
 > **{PLAYER} chooses:**
 > - "I do! It's a great idea, and so is my Echo." → *(The Quorumgolin unrolls a little, proud.)* *(+1 Bond heart)*
 > - "Uh, my Echo does. I'm just holding it." → *(The Quorumgolin sags. It climbs one step alone.)* *(-1 Bond heart)*
-> **MAYOR GIGGLESWORTH:** Hmm! HMMM! It's a good one. If this little fella levels up right here, with a Pathfinder who really believes in it...
+> **MAYOR GIGGLESWORTH:** Hmm! HMMM! It's a good one. If this little fella levels up right here, with an Echoweaver who really believes in it...
 > **MAYOR GIGGLESWORTH:** ...I'll sign it into a real rule! If not... *(he holds up a big red VETO stamp)* ...well. Ka-CHUNK.
 > **CLERK QUILLBY:** It's all about Bond. Love it all the way to the top, and it's a law. Leave it on the steps, and it's vetoed.
 
@@ -2650,7 +2650,7 @@ After the laugh path, the Closet Works switches to laughs, and Rerun Row's lamps
 > *(Lightbox Studios, after `TOO_SHARD`. Director Reel holds up a glass bottle with a single swirling star inside.)*
 > **DIRECTOR REEL:** CUT! ...Sorry. You want the Freedom Wish? The one from our very first wish-fox picture?
 > **DIRECTOR REEL:** I'll give it to you. On one condition. Shoot me an ending. The best ending a wish-fox picture ever had.
-> **DIRECTOR REEL:** Scene one: the wish-fox does impressions. Scene two: the Pathfinder battles. Scene three: the big choice. Action!
+> **DIRECTOR REEL:** Scene one: the wish-fox does impressions. Scene two: the Echoweaver battles. Scene three: the big choice. Action!
 > *(Scene one: the Wishvixen does impressions for the crew. They roar with laughter.)*
 > **BATTLE:** Director Reel, wish-fox screen test (Wishvixen Lv 42, Grantfin Lv 42, Divaseal Lv 42)
 > **DIRECTOR REEL (if you win):** Beautiful! Now. Scene three. Here's the bottle. One wish. Spend it how you like.
@@ -2659,7 +2659,7 @@ After the laugh path, the Closet Works switches to laughs, and Rerun Row's lamps
 >   → *(It looks at its new solid paws. It pulls a tiny backpack out of the teakettle. It grins.)* **DIRECTOR REEL:** ...And CUT. That's the ending. Print it. I'm crying. Nobody look at me.
 >   → *(If `TOO_SHARD`: the player can use the Freedom Wish later instead; the item is kept until used.)*
 > - "Keep the wish. Maybe later." → **DIRECTOR REEL:** A cliffhanger! Bold! Keep the bottle. Every good picture needs a sequel.
-> **DIRECTOR REEL:** One more thing, Pathfinder. If it never wants freedom, it'll grow huge instead. After it grants three wishes. Level 45.
+> **DIRECTOR REEL:** One more thing, Echoweaver. If it never wants freedom, it'll grow huge instead. After it grants three wishes. Level 45.
 > **DIRECTOR REEL:** Fireworks. The whole sky. And the teakettle right there underneath, tiny as ever. That's a different ending. Also good.
 
 **Result:** gets the Freedom Wish. **Wishvixen → Freevix:** use a Freedom Wish. **Wishvixen → Cosmovix:** Lv 45+ after using Grant Wish 3 times (Grant Wish: Auntie Wishwell, TOO-S19; the Blooper Book counts uses).
@@ -2717,7 +2717,7 @@ After the laugh path, the Closet Works switches to laughs, and Rerun Row's lamps
 > **RANGER ROSALIND:** We've got a badger problem. A clever badger problem. They tiptoe up and take baskets. Whole baskets.
 > **RANGER ROSALIND:** I've tried everything. Locks. Signs. Fake baskets full of rocks. They took the rocks.
 > *(A honey-brown badger in a red-checked kerchief tiptoes past with three baskets. It tips its straw hat at the ranger.)*
-> **RANGER ROSALIND:** That's the ringleader. A Basketbadger. Pathfinder, would you help me catch it in the act?
+> **RANGER ROSALIND:** That's the ringleader. A Basketbadger. Echoweaver, would you help me catch it in the act?
 > *(Stake-out: the player hides behind a tree. Choose a bait basket:)*
 > - The fancy basket (cake). → *(The Basketbadger takes it in two seconds. Too easy for it. It looks bored.)*
 > - The plain basket (sandwiches). → *(It sniffs. It shrugs. It takes it anyway.)*

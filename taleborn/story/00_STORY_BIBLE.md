@@ -47,11 +47,11 @@ This is the master reference for the whole story. Every script file in this fold
 
 **Quillion, the First Storyteller.** Long ago, a great feathered serpent-bird made of pages and ink wrote the first stories. The six Realms grew from them. Its quill-crest is the source of all **Ink**.
 
-**The Lorebook.** A Pathfinder's magic book. Echoes are *Inscribed* (caught) into it with Ink. It also holds the map, the Echo encyclopedia and the player's journal.
+**The Lorebook.** A Echoweaver's magic book. Echoes are *Inscribed* (caught) into it with Ink. It also holds the map, the Echo encyclopedia and the player's journal.
 
-**Pathfinders.** People who travel the Realms with Echo partners, keep stories alive and battle for fun and for glory.
+**Echoweavers.** People who travel the Realms with Echo partners, keep stories alive and battle for fun and for glory.
 
-**The Margin.** The blank space between the Realms. The **Rift Gate** in Prologue Village opens into it. Pathfinders travel between Realms through the Margin.
+**The Margin.** The blank space between the Realms. The **Rift Gate** in Prologue Village opens into it. Echoweavers travel between Realms through the Margin.
 
 **The Seventh Realm myth.** Everyone knows six Realms. Old storytellers whisper about a seventh "above the storms," where the stories too scary to finish were sealed away. Kids sing a rhyme about it:
 > *"Six lands below and one above,*
@@ -105,8 +105,8 @@ It is treated as a campfire tale until the post-game.
 
 | Character | Who they are | Voice / habit | Arc |
 |---|---|---|---|
-| **{PLAYER}** | A new Pathfinder from Prologue Village. Silent protagonist with dialogue choices | n/a | Becomes the Pathfinder who finishes the story nobody else could |
-| **Grandpa Wren** | The player's grandpa. Runs the Rise & Shine bakery. A retired Pathfinder | Bread puns ("Knead a hand?"), calls the player "sprout" | Was Edmund Blank's best friend and travel partner 40 years ago. Carries guilt about it. Reveals the truth in Interlude II |
+| **{PLAYER}** | A new Echoweaver from Prologue Village. Silent protagonist with dialogue choices | n/a | Becomes the Echoweaver who finishes the story nobody else could |
+| **Grandpa Wren** | The player's grandpa. Runs the Rise & Shine bakery. A retired Echoweaver | Bread puns ("Knead a hand?"), calls the player "sprout" | Was Edmund Blank's best friend and travel partner 40 years ago. Carries guilt about it. Reveals the truth in Interlude II |
 | **Professor Odessa Inkwell** | The Echo scholar who runs the Library-Lab | Scatterbrained, talks to her bookshelves, says "Footnote!" when she remembers something | Gives the starter and the Lorebook; her stolen Index Page drives Act 1 |
 | **Sage** | The rival and the player's best friend since diapers. Purple hoodie, pen behind one ear | Cocky, fast-talking, nicknames everyone, says "Plot twist!" | Lives in the shadow of their famous older sister Lexa and secretly fears their own story is "boring." Loses badly in Interlude I, joins forces with the player in Interlude II, and gives a heartfelt final rival battle before the league. Learns your story matters because it's *yours* |
 | **Lexa** | The Grand Champion and Sage's older sister | Calm, few words, a little cold at first | Pushes Sage hard because she's afraid for them. Warms up. Gives the Night Ferry ticket |
@@ -133,7 +133,7 @@ The 6 Realm Champions, then Lexa. See the design doc for the Champions and Chapt
 ## 5. The story (big picture)
 
 ### Act 1: Prologue (Prologue Village)
-1. Morning in Prologue Village. Grandpa Wren's bakery. It's {PLAYER}'s Pathfinder Day.
+1. Morning in Prologue Village. Grandpa Wren's bakery. It's {PLAYER}'s Echoweaver Day.
 2. Professor Inkwell's Library-Lab. Choose 1 of the 6 starters. Sage picks the one that beats it (Genre Cycle) and challenges you to the first battle.
 3. The Redactors break into the lab and steal the **Index Page**. The Editor appears for the first time (just a silhouette and a voice) and erases the Professor's bookshelf into a white sketch.
 4. The Professor gives you the Lorebook and Plain Inks. The Rift Gate opens to your starter's home Realm. Sage leaves for their own starter's Realm.

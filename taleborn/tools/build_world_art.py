@@ -342,7 +342,7 @@ def build_ui():
       "Below it, separately on white, six square slot frames with faint grey hint symbols: hat, shirt, pants, shoe, necklace charm, backpack.",
       note="The player preview is drawn in the mirror at 5x. Slot order: Head, Top, Bottom, Shoes, Accessory, Back.")
     u("UI-18", "Character creator panels", "preview frame 640 x 760; option row 960 x 78 (normal + selected, 9-slice 22); arrows 64 x 64; swatch ring 48 x 48", "creator",
-      "Pieces for the 'Create your Pathfinder' screen: a tall cream preview card with a soft spotlight circle on the floor, two option "
+      "Pieces for the 'Create your Echoweaver' screen: a tall cream preview card with a soft spotlight circle on the floor, two option "
       "row bars (normal cream, selected dark plum with gold edge), left and right chevron arrow buttons, and a round color swatch "
       "ring (the game fills its middle).",
       note="Rows: Body, Skin tone, Hair style, Hair color, Eye color, Shirt, Pants, Shoes. The background is UI-19.")
@@ -439,7 +439,7 @@ def build_ui():
     u("UI-41", "Battle intro swipe", "1920 x 1080 x 4 frames", "battle_swipe",
       "Four frames of an ink-splash wipe: black ink splashes in from the left and covers the screen, with a few gold sparkles.")
     u("UI-42", "Trainer card", "1200 x 760 (9-slice 60)", "trainer_card",
-      "A Pathfinder ID card: cream card with a ribbon band, an empty portrait window on the left, empty lines for text on the right, "
+      "A Echoweaver ID card: cream card with a ribbon band, an empty portrait window on the left, empty lines for text on the right, "
       "and a row of 6 small empty badge sockets at the bottom.")
     u("UI-43", "Emote bubbles (overworld)", "8 bubbles of 96 x 96", "emotes",
       "Eight small speech bubbles that pop over a character's head: exclamation shape made of a quill stroke (no letters), question "
@@ -640,7 +640,7 @@ NONPERSON_WORDS = {"VOICE", "CABINET", "MACHINE", "PLAQUE", "RIDDLE", "RIDDLE-ST
                    "SYSTEM", "PHONE", "CAPTION", "NARRATION", "NARRATOR", "BATTLE", "TALEBORN:", "STATUE", "SIGN", "RESULT",
                    "REWARD", "CHOICE", "CHOOSES", "OPTION"}
 GENERIC = set("""GRUNT GRUNTS REDACTOR REDACTORS STUDENT STUDENTS ACADEMY KID KIDS GUARD GUARDS CASTLE CITIZEN CITIZENS OWNER STALL
-CUSTOMER BAKER'S LOBBY NURSE INK SHOP CLERK KEEPER YOUNG PATHFINDER OLD MAN LADY WOMAN GIRL BOY FAN FANS DETECTIVE DOCK WORKER
+CUSTOMER BAKER'S LOBBY NURSE INK SHOP CLERK KEEPER YOUNG ECHOWEAVER OLD MAN LADY WOMAN GIRL BOY FAN FANS DETECTIVE DOCK WORKER
 WORKERS FERRY FISHERMAN GAZETTE REPORTER GOSSIP HEALING INN HOTLINE OPERATOR NERVOUS SHOPKEEPER NEWSIE SCIENTIST SENTINEL CUSTODIAN
 STREET MUSICIAN TELEPORTER TECH TIP-GIVER WALLET WITNESS SUB-PROOFER ROBOT GYM CHAIN BOSS TRAINER ARCADE BASEMENT BEAT CANYON
 DECK DRONE PILOT GLITCHED NPC HOLLOW KEEP LOST MANOR MINE MOUNTAIN PLAINS RAID HALL SKYWAY SPOREWOOD TEMPLE YARD VILLAGER VILLAGERS

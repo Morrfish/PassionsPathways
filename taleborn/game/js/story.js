@@ -31,12 +31,12 @@ window.TB = window.TB || {};
       await TB.wait(300);
       await say("(A rooster crows. Then a second rooster, much worse at it.)");
       await say("GRANDPA", "Sprout! Rise and shine! Emphasis on the RISE!");
-      await say("GRANDPA", "There's my sprout. Happy Pathfinder Day!");
+      await say("GRANDPA", "There's my sprout. Happy Echoweaver Day!");
       await say("GRANDPA", "I made your favorite. Cinnamon swirls. And a few dozen extra. Nerves make me bake.");
       const c = await choose(["I'm so ready!", "I'm nervous too."]);
       if (c === 0) await say("GRANDPA", "Ha! That's the Wren spirit. Rising to the occasion!");
       else await say("GRANDPA", "Good. Nervous means you care. Bread's the same. It needs a little heat.");
-      await say("GRANDPA", "Now. Before you go... a Pageturner! Every Pathfinder needs one.");
+      await say("GRANDPA", "Now. Before you go... a Pageturner! Every Echoweaver needs one.");
       await say("GRANDPA", "I put my number in already. And the Professor's. And Sage's, obviously.");
       await say("GRANDPA", "Sage put themself in as 'SAGE THE GREAT (BEST FRIEND).' In capitals.");
       await notice("Got the Pageturner!");
@@ -48,7 +48,7 @@ window.TB = window.TB || {};
       await notice("Got 3 Honey Buns! Got 500 coins!");
       await say("GRANDPA", "And take my old scarf. Flour-dusted, but lucky. A bun tastes better from someone who wears it!");
       await TB.giveGear("baker_scarf");
-      await say("GRANDPA", "I was a Pathfinder too, you know. I walked all six Realms with my best friend.");
+      await say("GRANDPA", "I was an Echoweaver too, you know. I walked all six Realms with my best friend.");
       await say("(Grandpa goes quiet and looks at an old photo above the shelf.)");
       await say("GRANDPA", "...Anyway! The Professor's expecting you. The Library-Lab, northwest of the square. Don't loaf around!");
       TB.setFlag("PRO_M01_DONE"); TB.setFlag("PAGETURNER");
@@ -92,7 +92,7 @@ window.TB = window.TB || {};
       await say("(Walk up to a pedestal and press Z to meet each Echo.)");
     },
     async professorTalk() {
-      if (!TB.flag("LAB_INTRO")) { await say("PROFESSOR", "Ah! You! Yes! The Pathfinder Day person! Come in, come in!"); return; }
+      if (!TB.flag("LAB_INTRO")) { await say("PROFESSOR", "Ah! You! Yes! The Echoweaver Day person! Come in, come in!"); return; }
       if (!TB.flag("STARTER_CHOSEN")) { await say("PROFESSOR", "Take your time! Walk up to a pedestal to meet each Echo. Gertrude and I will wait. Patiently-ish."); return; }
       await say("PROFESSOR", "Your Lorebook! How's it filling in? Ooh. Ahh.");
       await say("PROFESSOR", "Footnote! A species is easier to Inscribe the second time. The Rune Ring remembers. Like a song you've sung before.");
@@ -127,7 +127,7 @@ window.TB = window.TB || {};
     },
     // ---------------- PRO-M03 ----------------
     async plotTwist() {
-      await say("SAGE", "Hey. Wrenny. We've got partners. We're Pathfinders. You know what that means.");
+      await say("SAGE", "Hey. Wrenny. We've got partners. We're Echoweavers. You know what that means.");
       await say("SAGE", "It means... BATTLE! Right here! Right now! In the Library!");
       const c = await choose(["You're on!", "In the LIBRARY?"]);
       await say("SAGE", c === 0 ? "YES. That's my best friend. Let's GO!" : "Books are tough! They've survived worse! Probably!");
@@ -197,7 +197,7 @@ window.TB = window.TB || {};
       await say("PROFESSOR", "First, battle a wild Echo and tire it out. Then open your Bag and use Ink.");
       await say("PROFESSOR", "The Rune Ring appears. A needle spins around it. Press OK when it's in the gold zone. Three times in a row!");
       await say("PROFESSOR", "Tired Echoes have bigger zones. And if you've Inscribed a species before, the Ring remembers.");
-      await say("PROFESSOR", "Now. Those Redactors will go after the Taleshards. I need Pathfinders out there. Earn your Chapter Seals. Find out what they're up to.");
+      await say("PROFESSOR", "Now. Those Redactors will go after the Taleshards. I need Echoweavers out there. Earn your Chapter Seals. Find out what they're up to.");
       const c = await choose(["I'll do it.", "What if I can't?"]);
       await say("PROFESSOR", c === 0 ? "I knew you would. You're a Wren. Wrens are stubborn birds." : "Then you'll come home, eat a bun, and try again. That's how stories work.");
       await say("PROFESSOR", "Meet me at the Rift Gate, north of the square. Your story starts on the other side.");
@@ -211,7 +211,7 @@ window.TB = window.TB || {};
       await say("(Grandpa's face goes very still. The rolling pin lowers.)");
       await say("GRANDPA", "...A red pen, you said. No. No. Just... an old story. Never mind it.");
       await say("GRANDPA", "You're going, aren't you. Out there. Today. I'm not gonna stop you.");
-      await say("GRANDPA", "Just remember: a good loaf needs time. So does a good Pathfinder. Come home when you're tired. There's always bread.");
+      await say("GRANDPA", "Just remember: a good loaf needs time. So does a good Echoweaver. Come home when you're tired. There's always bread.");
       await say("(Everyone heads to the Rift Gate, at the north end of the village.)");
     },
     async gateScene() {
@@ -228,7 +228,7 @@ window.TB = window.TB || {};
       await say("(Sage takes a run-up, whoops, and jumps through the Gate. Gone.)");
       await say("GRANDPA", "That kid. Never walked into anything in their life. Go on, sprout. Make it a good one.");
       if (realm !== "Sakuraden") {
-        await say("PROFESSOR", "Footnote! The road to " + realm + " is still being written. (In this early build, every Pathfinder starts in Sakuraden. " + realm + " is coming soon!)");
+        await say("PROFESSOR", "Footnote! The road to " + realm + " is still being written. (In this early build, every Echoweaver starts in Sakuraden. " + realm + " is coming soon!)");
       }
       TB.setFlag("PROLOGUE_DONE"); TB.setFlag("RIFT_OPEN");
       TB.save();
@@ -267,7 +267,7 @@ window.TB = window.TB || {};
       await say("DAISUKE", c2 === 0 ? "THAT'S THE SPIRIT!" : "Share with your partner! Food tastes better with friends!");
       await say("HAYATE", "Now. Sakuraden has a problem. Yesterday, on Blossom Road, the cherry trees... went white. Blank. Like unfinished drawings.");
       await say("HAYATE", "Grey-hooded people were seen there, with a ninja leading them.");
-      await say("HAYATE", "Rest at the inn. Visit my dojo when you're ready. A Pathfinder must earn a Fist Seal!");
+      await say("HAYATE", "Rest at the inn. Visit my dojo when you're ready. An Echoweaver must earn a Fist Seal!");
       TB.give("sakuraink", 5); TB.give("riceball", 3);
       await notice("Got 5 Sakura Inks and 3 Rice Balls!");
       TB.setFlag("SAK_ARRIVED"); S().lastHeal = { map: "petalfall", x: 25, y: 9 };
@@ -282,7 +282,7 @@ window.TB = window.TB || {};
     async blankBlossoms() {
       TB.setFlag("SAK_M02_STARTED");
       await say("(Halfway down Blossom Road, a row of cherry trees has turned bone-white, like pencil sketches.)");
-      await say("TARO", "Hey! You're the new Pathfinder! Sensei told me about you! I'm Taro! Future greatest martial artist in all of Sakuraden!");
+      await say("TARO", "Hey! You're the new Echoweaver! Sensei told me about you! I'm Taro! Future greatest martial artist in all of Sakuraden!");
       await say("TARO", "...Currently the only student at the dojo. Long story. Look at these trees! Grandma Fumiko planted them. Now they're blank.");
       await say("(Two Redactor Grunts pop out from behind the blank trees with giant Eraser staffs.)");
       await say("GRUNT A", "Uh oh. Witnesses. Ahem. You did not see us. We are... redacted.");

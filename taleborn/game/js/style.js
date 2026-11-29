@@ -25,8 +25,8 @@ window.TB = window.TB || {};
   // fx: run (speed x), ink (catch zone x, optional realm), exp (x, optional type), shop (price x), luck (rare encounters)
   // look: how it changes the drawn player
   TB.GEAR = {
-    pf_cap: { name: "Pathfinder Cap", slot: "Head", desc: "Your first cap. It's seen a lot of maps already.", fx: {}, look: { hat: { type: "cap", color: "#c83a3a" } } },
-    pf_jacket: { name: "Pathfinder Jacket", slot: "Top", desc: "Lots of pockets for Ink bottles.", fx: {}, look: { top: { color: "#3c7ae0", trim: "#f2c232" } } },
+    pf_cap: { name: "Echoweaver Cap", slot: "Head", desc: "Your first cap. It's seen a lot of maps already.", fx: {}, look: { hat: { type: "cap", color: "#c83a3a" } } },
+    pf_jacket: { name: "Echoweaver Jacket", slot: "Top", desc: "Lots of pockets for Ink bottles.", fx: {}, look: { top: { color: "#3c7ae0", trim: "#f2c232" } } },
     baker_scarf: { name: "Baker's Scarf", slot: "Accessory", desc: "Grandpa's flour-dusted scarf. Healing items restore 10 more HP.", fx: { heal: 10 }, look: { acc: { type: "scarf", color: "#f0d8b0" } } },
     rival_band: { name: "Rival's Headband", slot: "Head", desc: "Taro's spare headband. Ki-type Echoes earn 15% more EXP.", fx: { exp: 1.15, expType: "Ki" }, look: { hat: { type: "band", color: "#e03a4a" } } },
     sakura_sandals: { name: "Sakura Sandals", slot: "Shoes", desc: "Light wooden sandals. You run 15% faster.", fx: { run: 1.15 }, look: { shoes: "#c8845a" }, price: 1200 },
@@ -187,7 +187,7 @@ window.TB = window.TB || {};
         draw() {
           const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#ffe6f0"); g.addColorStop(1, "#dcecff");
           ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-          TB.text("Create your Pathfinder", W / 2, 40, 64, "#3a2a48", "center", 900);
+          TB.text("Create your Echoweaver", W / 2, 40, 64, "#3a2a48", "center", 900);
           // preview: turns around slowly
           TB.rr(120, 150, 640, 760, 40, "#fffaf2", "#3a2a48", 6);
           const dirs = ["down", "left", "up", "right"];

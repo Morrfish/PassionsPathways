@@ -126,7 +126,7 @@ Footling-line Echoes are not common in the wild. Shagfoot sightings on Frostpeak
 > **MARGE:** Still counts. My thumb was *there*.
 
 **Catching twist tutorial: Evidence**
-> **MARGE:** Now listen, Pathfinder. Here's how Hollowmere works.
+> **MARGE:** Now listen, Echoweaver. Here's how Hollowmere works.
 > **MARGE:** Our cryptids are shy. In the wild they look like blurry shadows. No face, no name.
 > **MARGE:** You can't battle a shadow. You can't Inscribe a rumor.
 > **MARGE:** You need *evidence*. Three good photos. Then it has to admit it's real.
@@ -167,7 +167,7 @@ Footling-line Echoes are not common in the wild. Shagfoot sightings on Frostpeak
 
 > *(The Ranger Station. Maps, a stuffed owl, a coffee pot. Hollis is on the radio.)*
 > **HOLLIS:** Pinecone Troop, come in. Pinecone Troop. ...Mm-hm. Nothing but static.
-> **HOLLIS:** Oh. A Pathfinder. Marge called ahead. Said you were "a real go-getter, hon."
+> **HOLLIS:** Oh. An Echoweaver. Marge called ahead. Said you were "a real go-getter, hon."
 > **HOLLIS:** You want my Seal. I'd want it too. But I've got three scouts lost in the fog.
 > **HOLLIS:** The Pinecrook Pinecones. Ages nine to eleven. Went out to count owls at dusk.
 > **HOLLIS:** Fog came down like a lid. My knees won't do the ridge in this. Yours will.
@@ -191,7 +191,7 @@ Footling-line Echoes are not common in the wild. Shagfoot sightings on Frostpeak
 > **HOLLIS:** All three. And not a scratch. Mm-hm.
 > **HOLLIS:** A big footprint by the creek, you said? Huh. Haven't seen one of those in a long while.
 > *(She looks at an old photo pinned over her desk. It's very, very blurry.)*
-> **HOLLIS:** Never mind. Old story. Let's see what kind of Pathfinder walks out of the fog with three kids.
+> **HOLLIS:** Never mind. Old story. Let's see what kind of Echoweaver walks out of the fog with three kids.
 
 > **HOLLIS:** My Echoes are forest folk. They grow slow and they don't break easy.
 > **HOLLIS:** Woods'll tell you, if you let 'em. Let's hear what they say about you.
@@ -222,7 +222,7 @@ Footling-line Echoes are not common in the wild. Shagfoot sightings on Frostpeak
 **Professor Philippa Fogg** has studied Loch Morrow for forty years. Tweed, wellies, binoculars, a thermos of tea. She is cheerful about never having seen the monster. Habit: talks like a nature documentary ("And here we observe...") and says "Splendid!"
 
 > *(The boathouse. Photos of fog. Photos of more fog. A whiteboard: SIGHTINGS (CONFIRMED): 0. Under it: (YET!))*
-> **FOGG:** And here we observe a young Pathfinder in the wild. Curious. Brave. Slightly damp.
+> **FOGG:** And here we observe a young Echoweaver in the wild. Curious. Brave. Slightly damp.
 > **FOGG:** Philippa Fogg, Professor of Lochology. That's lochs. I made the subject up. Splendid, isn't it?
 > **FOGG:** Forty years on this loch, and I've never once seen her clearly. The Loch Lady.
 > **FOGG:** Not once! It's marvelous! Every day is a fresh chance!
@@ -381,7 +381,7 @@ Footling-line Echoes are not common in the wild. Shagfoot sightings on Frostpeak
 > *(Click. Click. Every flashlight on his coat switches on at once.)*
 > **SHUSH:** Nothing to see here.
 > **SHUSH:** Blurry. Blurry. Thumb. ...Thumb? Why would anyone keep a thumb?
-> **SHUSH:** You. Pathfinder. You've been taking photos. Of shadows. That's classified behavior.
+> **SHUSH:** You. Echoweaver. You've been taking photos. Of shadows. That's classified behavior.
 > **SHUSH:** I am Admin Shush. You have not heard of me. That is my job.
 > **{PLAYER} chooses:**
 > - "Give back Marge's photos!" → **SHUSH:** "Photos of what? Fog? Smudges? I'm doing her a favor."
@@ -412,7 +412,7 @@ Footling-line Echoes are not common in the wild. Shagfoot sightings on Frostpeak
 > *(Morrowby. Fishing boats, nets, gulls. And a loud WHIRRRR: three huge grey machines on the shore.)*
 > *(They are sucking the fog off the loch like a vacuum cleaner. The water looks flat, bare and ordinary.)*
 > **FOGG:** No, no, no! You can't vacuum a loch! Who vacuums a loch?!
-> **FOGG:** Oh, a Pathfinder! Professor Fogg. Lochology. Splendid to meet you. Not splendid *now*.
+> **FOGG:** Oh, an Echoweaver! Professor Fogg. Lochology. Splendid to meet you. Not splendid *now*.
 > **FOGG:** These dreadful machines are stealing the fog. Fog is the loch's blanket, dear!
 > **FOGG:** Without it, everything that lives down there feels... watched. They'll hide forever.
 > **FOGG:** Three machines. Three switches. And, I'm afraid, a lot of men in grey hoodies.
@@ -639,7 +639,7 @@ Footling-line Echoes are not common in the wild. Shagfoot sightings on Frostpeak
 > **CTHALOTH:** *(a voice like the tide, slow and enormous)* ...the dark... is not empty...
 > **CTHALOTH:** ...it is full... of things... waiting to be met...
 > **SANGUINAR:** Not every unknown is a threat, little Admin. Most are only shy.
-> **SANGUINAR:** Pathfinder. You carried a light into the dark, but you did not use it to chase the dark away.
+> **SANGUINAR:** Echoweaver. You carried a light into the dark, but you did not use it to chase the dark away.
 > **SANGUINAR:** You used it to find someone. That is the right use of a lantern.
 > *(The Taleshard floats to the player. The fog above Loch Morrow rolls back in, thick and soft.)*
 > **Got the Mystery Taleshard!**
@@ -745,7 +745,7 @@ Footling-line Echoes are not common in the wild. Shagfoot sightings on Frostpeak
 
 > *(Moonlight through tall windows. A ballroom with no dancers. A huge chandelier with no candles lit.)*
 > *(The Crest of the Count glows in the player's bag. A shadow pours down from the rafters and becomes Sanguinar.)*
-> **SANGUINAR:** Good evening, Pathfinder. You have brought my Crest. And your best manners, I trust.
+> **SANGUINAR:** Good evening, Echoweaver. You have brought my Crest. And your best manners, I trust.
 > **SANGUINAR:** I keep the night for Hollowmere. A Pact with me means I would keep it for you as well.
 > **SANGUINAR:** But I do not bind myself to anyone who cannot finish before the sun.
 > **SANGUINAR:** Night is generous. Night is also short. Show me what you can do before the dawn.
@@ -753,12 +753,12 @@ Footling-line Echoes are not common in the wild. Shagfoot sightings on Frostpeak
 > - "Let's dance." → **SANGUINAR:** "Ha! Delightful. The first dance is mine."
 > - "I'll be quick." → **SANGUINAR:** "Everyone says that. Few are."
 > **BATTLE (Sovereign Trial):** Sanguinar Lv 60 (Dread/Shadow). Clock: 11 PM → 6 AM.
-> **SANGUINAR (at 3 AM):** The darkest hour, Pathfinder. I like it best. Do you?
+> **SANGUINAR (at 3 AM):** The darkest hour, Echoweaver. I like it best. Do you?
 > **SANGUINAR (at 5 AM):** Do you hear the birds? They are early. They are always early.
 > **SANGUINAR (if the sun rises):** *(He raises his cape against the first light.)* Dawn. Our dance is over, for tonight.
 > **SANGUINAR (if the sun rises):** Come back tomorrow night. I'll keep the chandelier dark for you. *(Trial ends; retry next night.)*
 > **SANGUINAR (if you win):** *(He bows, very low.)* Before the sun. Elegantly done.
-> **SANGUINAR:** Then I will keep the night with you, Pathfinder. Wherever you walk, the dark will be a friend.
+> **SANGUINAR:** Then I will keep the night with you, Echoweaver. Wherever you walk, the dark will be a friend.
 > *(The player's Lorebook opens. Ink flows into a new page. Sanguinar signs it with one claw, like a quill.)*
 > **Sanguinar made a Pact with you!**
 > **SANGUINAR:** My cousin in the deep will want to meet you too. Mind your Sanity. It dreams loudly.
@@ -793,7 +793,7 @@ Footling-line Echoes are not common in the wild. Shagfoot sightings on Frostpeak
 > *(The Dream Hall fills with dream-shapes: a pie, a blurry fin, a thumb, forty chairs, a pinecone.)*
 > **CTHALOTH:** ...I dream... your stories... they are... good ones...
 > **CTHALOTH:** ...but to walk... beside me... you must keep... your own mind... inside a very large dream...
-> **CTHALOTH:** ...hold on... to yourself... Pathfinder...
+> **CTHALOTH:** ...hold on... to yourself... Echoweaver...
 > **BATTLE (Sovereign Trial):** Cthaloth Lv 60 (Dread/Tide). Sanity rule on.
 > **CTHALOTH (at the first Echo below 50 Sanity):** ...it is... drifting... call it back... gently...
 > **CTHALOTH (if the whole team falls asleep):** ...sleep now... dream of me... come back... when you are rested... *(Trial ends; retry any time.)*
@@ -927,7 +927,7 @@ Footling-line Echoes are not common in the wild. Shagfoot sightings on Frostpeak
 > **FERGUS:** Fetch me three things. Brass pipe from the fish market. Bellows from Dot's barn. And a good set of lungs.
 > **FERGUS:** The lungs are yours. Ha! Aye.
 *(Collect the pipe and bellows. Return.)*
-> **FERGUS:** Now blow, lad. Lass. Pathfinder. BLOW!
+> **FERGUS:** Now blow, lad. Lass. Echoweaver. BLOW!
 *(The player blows. HOOOOOOOONNNNK. Fog rolls in over the whole loch.)*
 > **FERGUS:** Aye! That's the stuff. Take the spare horn. Use it once a day, no more. Fog's a guest, not a lodger.
 > **FERGUS:** Lochling grows up in fog. Blow that, level one up, and watch it stretch.
@@ -946,7 +946,7 @@ Footling-line Echoes are not common in the wild. Shagfoot sightings on Frostpeak
 > **MA LARKIN:** Our Hoofkit. Little hooves, little wings. Ran off when the floodlights scared her.
 > **LARKIN KID 7:** She's not a devil, she's our sister! Mostly! She eats the curtains!
 *(The Pine Barrens at night. Follow small scorch marks and hoofprints. Thirteen is a blurry shadow. Photograph her 3 times; she's too scared to battle and runs home on the third photo.)*
-> **MA LARKIN:** One, two... twelve, THIRTEEN! All here! Thank you, Pathfinder.
+> **MA LARKIN:** One, two... twelve, THIRTEEN! All here! Thank you, Echoweaver.
 > **MA LARKIN:** Here's a tip from a mother of thirteen. A Hoofkit gets its big wings on its own. Pinewing, they call it.
 > **MA LARKIN:** Bring a Pinewing out here after dark and level it up. It'll grow into a real screecher.
 > **MA LARKIN:** And a Leedsfiend that wins thirteen battles in a row? Lucky thirteen. You'll see.
@@ -1131,7 +1131,7 @@ Footling-line Echoes are not common in the wild. Shagfoot sightings on Frostpeak
 > **SCOUT TILLY (after HOL-C1):** Forty-one owls. I'm sticking with it. The red-eyed one counts.
 > **OLD HANK (tip-giver, on the porch):** Wild critters here show up as shadows. Walk slow, snap steady. Three times.
 > **OLD HANK:** And a critter you've snapped before? Two photos'll do. They know you.
-> **TOWN HALL SIGN (after HOL-M01):** PINECROOK: 313 SIGHTINGS AND COUNTING. (313th: a Pathfinder, in the fog.)
+> **TOWN HALL SIGN (after HOL-M01):** PINECROOK: 313 SIGHTINGS AND COUNTING. (313th: an Echoweaver, in the fog.)
 > **SHUSH, NIGHT GUIDE (after `SHUSH_REFORMED`, booth on Lamplight Lane at night):** Night tours! Nothing to see here! That's a joke now. There's loads to see.
 > **SHUSH:** I keep one flashlight now. Just the one. *(He pats his coat.)* Okay, two.
 > **SHUSH (if `EDMUND_KNOWN`):** If you see the Editor... tell him Shush says thanks for the job. And sorry I quit.
@@ -1149,7 +1149,7 @@ Footling-line Echoes are not common in the wild. Shagfoot sightings on Frostpeak
 > **BOG FISHER NELL (defeat):** The frogs are laughing at me. I can tell.
 
 ### HOL-N: Morrowby
-> **FOGG (boathouse, any time):** And here we observe the Pathfinder returning to its natural habitat. Splendid!
+> **FOGG (boathouse, any time):** And here we observe the Echoweaver returning to its natural habitat. Splendid!
 > **FERGUS (lighthouse):** *(sniff)* Smells like fog. *(sniff)* Smells like you need a nap. Aye.
 > **DOT KETTLEBY (barn):** Mind Little Morrowby. That's the tiny church. You're standing on the tiny graveyard. It's for gnomes.
 > **FISHMONGER PADDY:** Fresh fish! Fresh-ish fish! Fish I found!
@@ -1645,7 +1645,7 @@ Every one of these has lines in the quests (13.6, 13.8) or in the NPC lines (13.
 **Part 1: "Where Do Stories Go?"**
 > *(The back booth. Teacups, maps, six open notebooks. A woman in a muddy tweed cape is arguing with a pie.)*
 > **BRACKEN:** No, no. You're a huckleberry pie. In the next valley, you'd be a bilberry pie. Ah, a variant!
-> **BRACKEN:** Oh! A Pathfinder. Ottoline Bracken. Folklorist. I collect stories. Mostly the strange ones.
+> **BRACKEN:** Oh! An Echoweaver. Ottoline Bracken. Folklorist. I collect stories. Mostly the strange ones.
 > **BRACKEN:** Do you know what's happening to this Realm, dear? It's *growing*.
 > **BRACKEN:** New corners. A sea cave nobody mapped. A river village. A desert mesa. A gum-tree billabong!
 > **{PLAYER} chooses:**
@@ -2166,7 +2166,7 @@ Every one of these has lines in the quests (13.6, 13.8) or in the NPC lines (13.
 > *(The diner. A man in a giant safari hat is talking to a camera held by a calm young woman.)*
 > **DASH:** Stay with us, folks! I'm Dash Huxley, and this is *Huxley Hunts!* Tonight: the Wall of Fame!
 > **PRIYA:** Dash. Nobody's watching. The light's not even on.
-> **DASH:** The fans are watching *in spirit*, Priya. Hi! A Pathfinder! Wave to the folks!
+> **DASH:** The fans are watching *in spirit*, Priya. Hi! An Echoweaver! Wave to the folks!
 > *(The player looks at the Wall of Fame. Little red stickers are on every photo: [CITATION NEEDED].)*
 > **MARGE:** Somebody's been stickering my Wall, hon. Every photo. Even the thumb. *Especially* the thumb.
 > **BRACKEN:** And somebody took my third notebook. The variants one. Two hundred tellings of the loch monster.
@@ -2527,7 +2527,7 @@ Most split families have a quest that retells the turning point of their legend.
 **Reward:** **Moonsilver Collar**, 1,500 coins, a porch fiddle tune (Loupe Landing's night music changes). Sets `HOL_E09_DONE`, `HOL_WOLF_HOWLED` or `HOL_WOLF_CALMED`
 
 > *(Loupe Landing at night. Stilt houses, fireflies, a fiddle somewhere. A small boy with a very big wolf pup on a rope.)*
-> **REMY:** Hey! Hey. You a Pathfinder? A Pathfinder? I'm Remy. Remy. This is Boudreaux. Big, big.
+> **REMY:** Hey! Hey. You an Echoweaver? An Echoweaver? I'm Remy. Remy. This is Boudreaux. Big, big.
 > **REMY:** He's a Lupling. Lupling. Every full moon he gets... funny. Funny. Hairy. Hairier.
 > **REMY:** Tante says he'll grow into the bayou wolf one day. Loup-garou. Battle me first! First!
 > **BATTLE:** Remy (Lupling Lv 14, Moonruff Lv 20)
@@ -2628,7 +2628,7 @@ Most split families have a quest that retells the turning point of their legend.
 > **BEA:** All you do is leave it a bowl of cream. Don't thank it out loud. Don't fuss. Just cream.
 > **PIP:** And if you tease it, it turns into a boggart! Knocks over pots! Pulls your blankets off! Cool!
 > **BEA:** Pip. That's not cool. That's a lot of blankets on the floor.
-> **PIP:** It's only a joke! Come on, Pathfinder, let's catch it tonight. I've got a bucket. And a feather.
+> **PIP:** It's only a joke! Come on, Echoweaver, let's catch it tonight. I've got a bucket. And a feather.
 > *(Night. The inn kitchen. The player hides. A tiny shaggy sprite in a patched apron appears and starts sweeping. Photograph it 3 times: a wild Crumbkin.)*
 > **{PLAYER} chooses:**
 > - Leave a bowl of cream and say nothing → *(The Crumbkin finds the cream. It drinks it, very politely. It sweeps a little faster, and hums.)* **BEA (morning):** "Look at my kitchen! It *gleams*. And it left you something." (`HOL_BROWNIE_HELPED`)
@@ -2696,7 +2696,7 @@ Most split families have a quest that retells the turning point of their legend.
 > **AURÉLIE:** Then a girl came, with only a song. She sang to it, and it lay down and listened.
 > **AURÉLIE:** She tied her ribbon round its neck, and walked it into town like a big, gentle dog.
 > **AURÉLIE:** *Now* there's a dragon in Ember Crater, stomping. A big one. And I've only got a song.
-> **BARROW:** Take the Pathfinder, Aurélie. They're good with stompers. Pass the cocoa.
+> **BARROW:** Take the Echoweaver, Aurélie. They're good with stompers. Pass the cocoa.
 > *(Ember Crater. Glowing blue rocks. A huge spiked-shell dragon stomping, embers pouring from its roaring mouth. Photograph it 3 times: a wild Rampashell, Lv 30.)*
 > **AURÉLIE:** There. Oh, it's so *loud*. It doesn't want to be loud. Listen to it.
 > **{PLAYER} chooses:**
@@ -2729,7 +2729,7 @@ Most split families have a quest that retells the turning point of their legend.
 
 > *(Thirteen Pines. A woman in a quilted coat is telling a story to the Larkin kids. All thirteen of them.)*
 > **JOLENE:** Thirteen... thirteen children, in a house in the pines. And the thirteenth was born with wings and hooves.
-> **JOLENE:** It flew up the chimney, shrieking, and it's been flying the Barrens ever since. Hello, Pathfinder.
+> **JOLENE:** It flew up the chimney, shrieking, and it's been flying the Barrens ever since. Hello, Echoweaver.
 > **JOLENE:** Jolene Hatch. Barrow wants me at his fire? Ha! About time. He tells my story wrong.
 > **MA LARKIN:** One, two... thirteen. Go, Jolene. We'll keep the cocoa warm.
 

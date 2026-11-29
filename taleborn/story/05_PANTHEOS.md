@@ -73,7 +73,7 @@ The Paragon (Quetzlet line) never appears in the wild. Thunder-goat Echoes (Blea
 > *({STARTER} sniffs the air. Its tiny storm cloud rumbles happily.)*
 > **{STARTER}:** *Baa-zzzt!*
 > **NARRATOR:** {STARTER} has come home. Somewhere above, thunder answers like an old friend.
-> **SHRINE KEEPER THEA:** Ah! A young thunder-goat, and a new Pathfinder walking with it.
+> **SHRINE KEEPER THEA:** Ah! A young thunder-goat, and a new Echoweaver walking with it.
 > **THEA:** Welcome home, little storm. And welcome, {PLAYER}. Pantheos has waited a long time for you.
 
 **If `FIRST_REALM` ≠ PAN:**
@@ -113,7 +113,7 @@ The Paragon (Quetzlet line) never appears in the wild. Thunder-goat Echoes (Blea
 > **THEA:** The wolf of the north loves a bright feather, like the ravens that fly with it in the tales.
 > **THEA:** And the moon rabbit loves the osmanthus flower, which blooms by the moon's own tree.
 > *(Thea hands over the Offering Pouch.)*
-> **THEA:** Here. Every Pathfinder in Pantheos carries one. Place the right Offering in a shrine bowl.
+> **THEA:** Here. Every Echoweaver in Pantheos carries one. Place the right Offering in a shrine bowl.
 > **THEA:** Then the shrine asks a riddle. Answer it well and the Echo trusts you.
 > **THEA:** When it trusts you, your Rune Ring's glowing zone grows much, much bigger.
 > **TUTORIAL:** At a shrine, choose **Offer**, then pick an Offering. A right Offering calls the shrine's Echo.
@@ -160,7 +160,7 @@ The Paragon (Quetzlet line) never appears in the wild. Thunder-goat Echoes (Blea
 **Reward:** Sky Bridge Pass (key item), flag `PAN_MET_SELENE`
 
 > *(A round hall. Six banners hang from the ceiling, one for each district. A tall woman in white and gold turns from a window.)*
-> **SELENE:** Thea sent word. A Pathfinder at the Threshold. Let it be written.
+> **SELENE:** Thea sent word. An Echoweaver at the Threshold. Let it be written.
 > **SELENE:** I am Selene, High Archon of Pantheos. My work is to keep the six districts talking to each other.
 > **SELENE:** Some days, that is like keeping six storms in one teacup.
 > **SELENE:** I will be plain. Someone is erasing the names on the Sky Bridge.
@@ -217,7 +217,7 @@ T1 = `SEALS` 0-5, T2 = 6-11, T3 = 12-17, T4 = 18-24 (the bible's standard tiers)
 > **REDACTOR GRUNT:** She said oracles are "rules about the future." Whatever that means. Bye!
 > *(The last blot dissolves. Steam rises bright and silver from the spring.)*
 > **DELPHINE:** Ohhh. Oh, there it is. The mist. Hello, old friend.
-> **DELPHINE:** I see... a Pathfinder. A battle. Owls. Many owls. And... someone very hungry.
+> **DELPHINE:** I see... an Echoweaver. A battle. Owls. Many owls. And... someone very hungry.
 > *({PLAYER}'s stomach growls.)*
 > **DELPHINE:** The mist is never wrong about lunch.
 > **DELPHINE:** But now I must ask. Seeing nothing for six days taught me something strange.
@@ -287,7 +287,7 @@ T1 = `SEALS` 0-5, T2 = 6-11, T3 = 12-17, T4 = 18-24 (the bible's standard tiers)
 > **SEFU:** Come back to the Hall of Scales. We'll do this in front of everyone. Like a real pharaoh.
 
 > *(Back at the Hall of Scales. Townsfolk gather.)*
-> **SEFU:** People of Sunreed! The Pathfinder {PLAYER} challenges the Hall! Let the scales decide!
+> **SEFU:** People of Sunreed! The Echoweaver {PLAYER} challenges the Hall! Let the scales decide!
 > **BATTLE:** Pharaoh Sefu
 > - T1: Duatpup Lv 12, Duatpup "Nefer" Lv 14
 > - T2: Duatpup Lv 23, Sandjackal Lv 24, Sandjackal "Nefer" Lv 26
@@ -380,7 +380,7 @@ T1 = `SEALS` 0-5, T2 = 6-11, T3 = 12-17, T4 = 18-24 (the bible's standard tiers)
 > **ITZEL:** There. Hear it now? Like a flute in the stones.
 > *(Children run past with kites, cheering.)*
 > **ITZEL:** The wind came back because someone went to look for it. That is how it is with most things.
-> **ITZEL:** Now. The Wind Temple tests every Pathfinder. Not to see how strong you are.
+> **ITZEL:** Now. The Wind Temple tests every Echoweaver. Not to see how strong you are.
 > **ITZEL:** To see if you can bend without breaking. Like a reed. Like a kite string.
 > **{PLAYER} chooses:**
 > - "I'm ready." → **ITZEL:** "Then let the wind decide who flies!"
@@ -417,7 +417,7 @@ T1 = `SEALS` 0-5, T2 = 6-11, T3 = 12-17, T4 = 18-24 (the bible's standard tiers)
 > **GRUNT B:** Aw. I liked the boat.
 > *(An old fisherman shouts from the reeds.)*
 > **OLD FISHERMAN AMUN:** Stop that! My father's name was on that stone! And his mother's!
-> **GRUNT A:** Uh oh. A witness. And... a Pathfinder? Redact them!
+> **GRUNT A:** Uh oh. A witness. And... an Echoweaver? Redact them!
 > **BATTLE:** Redactor Grunt A (Hootlet Lv 9 / Strateowl 22 / Strateowl 33 / Aegowl 45)
 > **BATTLE:** Redactor Grunt B (Duatpup Lv 10 / Duatpup 22, Sandjackal 23 / Sandjackal 34 / Embalmor 46)
 > **GRUNT B (defeated):** I told you we should've skipped the boat one.
@@ -425,8 +425,8 @@ T1 = `SEALS` 0-5, T2 = 6-11, T3 = 12-17, T4 = 18-24 (the bible's standard tiers)
 > *(They run. Amun touches the blank stone.)*
 > **AMUN:** Forty years I've walked past this stone. I never read it closely. Now I can't.
 > **AMUN:** Funny, isn't it. You don't know you love a thing until it goes white.
-> **AMUN:** Here. My grandson left these Inks in my boat. He'd want a Pathfinder to have them.
-> **AMUN:** And Pathfinder? The grey hoods went toward the Keystone Arch. Something bad is up there.
+> **AMUN:** Here. My grandson left these Inks in my boat. He'd want an Echoweaver to have them.
+> **AMUN:** And Echoweaver? The grey hoods went toward the Keystone Arch. Something bad is up there.
 
 **Result:** sets `PAN_M03_DONE`. Blank stones in Sunreed can be restored later with Ink once `PAN_SHARD` is set.
 
@@ -449,7 +449,7 @@ T1 = `SEALS` 0-5, T2 = 6-11, T3 = 12-17, T4 = 18-24 (the bible's standard tiers)
 > **OBLIVIA (if not `EDMUND_KNOWN`):** The Editor understands. He has promised me an empty sky. We will not stop.
 > **OBLIVIA:** But I will not battle a child on the Keystone. That is beneath the dignity of a... former acolyte.
 > *(She steps backward off the edge. Everyone gasps. She drifts down on a wide grey cloak like a falling leaf, into the clouds.)*
-> **OBLIVIA (fading):** Go home, Pathfinder. This is not your story.
+> **OBLIVIA (fading):** Go home, Echoweaver. This is not your story.
 
 *(Footsteps on the stairs. A purple hoodie. A pen behind one ear.)*
 
@@ -522,7 +522,7 @@ T1 = `SEALS` 0-5, T2 = 6-11, T3 = 12-17, T4 = 18-24 (the bible's standard tiers)
 > **{PLAYER} chooses:**
 > - "Let them go!" → **OBLIVIA:** "I will. When there's nothing left of them to hold."
 > - "They're not rules. They're stories." → **OBLIVIA:** "...Stories that told me how to stand. How to speak. How to be."
-> **OBLIVIA:** Watch closely, Pathfinder. This is what freedom looks like.
+> **OBLIVIA:** Watch closely, Echoweaver. This is what freedom looks like.
 > *(She lifts the Taleshard. Blank paper spreads across the Keystone. Then she vanishes in a swirl of grey ink.)*
 > **OBLIVIA (echoing):** If you want it back, come down to where the forgetting lives. If you dare.
 > *(Selene arrives, breathless.)*
@@ -564,7 +564,7 @@ T1 = `SEALS` 0-5, T2 = 6-11, T3 = 12-17, T4 = 18-24 (the bible's standard tiers)
 > - T3: Embalmor Lv 39, Aegowl Lv 39, Jadehare Lv 40, Fenrisk Lv 41
 > - T4: Anubix Lv 51, Wisdomhelm Lv 51, Lunarch Lv 52, Gadgebat Lv 51, Ragnarow Lv 53
 > **OBLIVIA (if you win):** ...You fought like someone who chose to be here. Nobody told you to.
-> **OBLIVIA (if you lose):** Go home, Pathfinder. ...No. Come back. I want to see if you will.
+> **OBLIVIA (if you lose):** Go home, Echoweaver. ...No. Come back. I want to see if you will.
 > *(She holds out the Taleshard. Her hand shakes.)*
 > **OBLIVIA:** Take it. I don't want it. I thought I would. I wanted a blank sky.
 > **OBLIVIA:** But a blank sky is just another rule. "Nothing here." "Nothing allowed."
@@ -573,7 +573,7 @@ T1 = `SEALS` 0-5, T2 = 6-11, T3 = 12-17, T4 = 18-24 (the bible's standard tiers)
 > - "You can make new stories." → **OBLIVIA:** "New ones. Next to the old ones. Is that allowed? ...Don't answer. I know."
 > *(Oblivia picks up one taper. She walks to a lamp near the back, a crooked little one, and lights it.)*
 > **OBLIVIA:** That one. I always liked that one. It's crooked. It was always last.
-> **OBLIVIA:** Thank you, Pathfinder. I won't say I was wrong. Not yet. But I was... unfinished.
+> **OBLIVIA:** Thank you, Echoweaver. I won't say I was wrong. Not yet. But I was... unfinished.
 > **OBLIVIA:** The Editor will be angry. Let him be. I have a lot of lamps to think about.
 > *(She walks into the dark, not running. The hundred lamps light themselves, one by one, in no order at all.)*
 
@@ -830,7 +830,7 @@ T1 = `SEALS` 0-5, T2 = 6-11, T3 = 12-17, T4 = 18-24 (the bible's standard tiers)
 > **KOSTAS:** We used to share the big kiln on the hill. Then she painted the sun's chariot with FOUR horses.
 > **IONE:** It has four horses! Every jar for a hundred years has four horses!
 > **KOSTAS:** It has as many horses as I feel like! That's art!
-> **IONE:** Pathfinder. Please. Settle this. Count the horses on the old jar in the Agora.
+> **IONE:** Echoweaver. Please. Settle this. Count the horses on the old jar in the Agora.
 
 *(The Agora jar is faded; the horses can't be counted. Talk to Oracle Delphine.)*
 
@@ -844,7 +844,7 @@ T1 = `SEALS` 0-5, T2 = 6-11, T3 = 12-17, T4 = 18-24 (the bible's standard tiers)
 > **IONE:** In the old tales, the olive branch was a sign of peace. Here. Take this branch from my tree.
 > **KOSTAS:** It's from MY tree. Her tree is the same tree. It's on the line between our gardens.
 > **IONE:** ...It's OUR tree.
-> **KOSTAS:** Our tree. Fine. Take it, Pathfinder. Give it to a wise owl. Owls like peace. They like quiet.
+> **KOSTAS:** Our tree. Fine. Take it, Echoweaver. Give it to a wise owl. Owls like peace. They like quiet.
 
 ### PAN-S04: "The Peach That Ripens Once"
 **Type:** Side (evolution item)
@@ -923,7 +923,7 @@ T1 = `SEALS` 0-5, T2 = 6-11, T3 = 12-17, T4 = 18-24 (the bible's standard tiers)
 > **YARETZI:** People have played the ballgame here for a very, very long time. Some places still play it today.
 > **YARETZI:** No hands, no feet. Hips only! Get the ball through the stone ring and you win the whole thing.
 > **YARETZI:** Nobody's done that in a hundred years. Ha! Usually you just win on points.
-> **YARETZI:** For Pathfinders, the Cup is a battle gauntlet. Beat my three best players, then me.
+> **YARETZI:** For Echoweavers, the Cup is a battle gauntlet. Beat my three best players, then me.
 > **BATTLE:** Player Tenoch (Spinnip T1 Lv 12 / Twisterdevil 24 / Twisterdevil 35 / Whirlspin 47)
 > **TENOCH (defeated):** My hips are fine. My pride is bruised.
 > **BATTLE:** Player Citlali (Hootlet Lv 12, Fawnling 12 / Strateowl 24, Antlerkin 24 / Aegowl 35, Antlerkin 35 / Aegowl 47, Grovestag 47)
@@ -962,7 +962,7 @@ T1 = `SEALS` 0-5, T2 = 6-11, T3 = 12-17, T4 = 18-24 (the bible's standard tiers)
 > *(Evening. The hundred lamps of the Hall. A woman without black bars on her robes stands with a taper. Selene stands beside her.)*
 > **SELENE:** {PLAYER}. Look who came back.
 > **OBLIVIA:** Don't make it a ceremony, Archon. There are already too many ceremonies.
-> **OBLIVIA:** ...Hello, Pathfinder. I heard what happened in the Cutting Room.
+> **OBLIVIA:** ...Hello, Echoweaver. I heard what happened in the Cutting Room.
 > **OBLIVIA (if `EDMUND_KNOWN`):** Edmund used us all. He used me. I let him. Because he promised quiet.
 > **OBLIVIA:** I came to light the lamps. Selene says I can light them in any order I like.
 > **SELENE:** As long as they're lit. That's the only rule. I've been told I have too many rules.
@@ -1047,7 +1047,7 @@ T1 = `SEALS` 0-5, T2 = 6-11, T3 = 12-17, T4 = 18-24 (the bible's standard tiers)
 **Where:** The Longhall, Skaldhall   **Trigger:** ask Bjorn for the full saga   **Needs:** `PAN_SEAL_3`
 **Reward:** Bjorn tracks Fenrisk's "chain count" for you
 
-> **BJORN:** You want the WHOLE saga? Sit! Everyone, sit! The Pathfinder wants a saga!
+> **BJORN:** You want the WHOLE saga? Sit! Everyone, sit! The Echoweaver wants a saga!
 > *(The hall goes quiet. Bjorn speaks softly, for once.)*
 > **BJORN:** In the old tales, there was a wolf pup who grew and grew, until everyone was afraid of him.
 > **BJORN:** So they tied him with a chain. He broke it. A bigger chain. He broke that too.
@@ -1157,7 +1157,7 @@ T1 = `SEALS` 0-5, T2 = 6-11, T3 = 12-17, T4 = 18-24 (the bible's standard tiers)
 | **Traveler from Toonvale** | "*BOING!* Sorry. Habit. Everyone here talks so fancy. I said 'howdy' and a statue sighed." |
 | **Acolyte Lysander** | "We light the Hall lamps every evening. (after Interlude III) Oblivia lights them now. Crooked one last." |
 | **Redactor-watcher Selim** (before `PAN_SHARD`) | "I saw grey hoods near the old Cistern grate. I didn't follow. I'm brave, but in a sitting-down way." |
-| **Oblivia** (after `PAN_OBLIVIA_REDEEMED`) | "Any order, Pathfinder. Any order you like. ...It still feels strange. Good strange." |
+| **Oblivia** (after `PAN_OBLIVIA_REDEEMED`) | "Any order, Echoweaver. Any order you like. ...It still feels strange. Good strange." |
 
 ### PAN-N: Delphos Rise
 | NPC | Lines |
@@ -1166,7 +1166,7 @@ T1 = `SEALS` 0-5, T2 = 6-11, T3 = 12-17, T4 = 18-24 (the bible's standard tiers)
 | **Potter Kostas** | (before S03) "Art doesn't count horses!" / (after) "Ione painted a horse on MY jar. Just one. A little one. I'm keeping it forever." |
 | **Owl-keeper Damon** | "Owls are wise, mostly. That one ate a pencil." (gives Hootlet/Strateowl hints) |
 | **Olive farmer Chloe** | "Olive Sprigs for shrines? Take a few. The trees make more than we can eat." |
-| **Philosopher Zeno** | "Is a Pathfinder still a Pathfinder if no one sees the path? ...Please say yes. I've been out here all day." |
+| **Philosopher Zeno** | "Is an Echoweaver still an Echoweaver if no one sees the path? ...Please say yes. I've been out here all day." |
 | **Kid Iris** | "I asked the Oracle if I'd grow tall. She said 'Eat vegetables.' Is that a prophecy?" |
 | **Healing Inn keeper Melina** | "Rest well. Our pillows are filled with laurel leaves. They smell like winning." |
 | **Gossip Thalia** | "The Oracle couldn't see for SIX DAYS. She walked into a column. Twice. Same column." |
@@ -1235,7 +1235,7 @@ T1 = `SEALS` 0-5, T2 = 6-11, T3 = 12-17, T4 = 18-24 (the bible's standard tiers)
 | **Kid Tonatiuh** | "I climbed all 365 steps! Then I had to climb down. Nobody told me about the down part." |
 | **Kid Nayeli** | "My kite is a feathered serpent. It's very long. It's stuck in a tree. It's still beautiful." |
 | **Healing Inn keeper Citla** | "Rest, traveler. The wind will sing you to sleep." |
-| **Gossip Paloma** | "A Pathfinder brought the wind back! Then Bjorn from Skaldhall sent a letter saying he did it. He didn't." |
+| **Gossip Paloma** | "An Echoweaver brought the wind back! Then Bjorn from Skaldhall sent a letter saying he did it. He didn't." |
 | **Terrace farmer Ehecatl** | "The rain's coming back now the wind's here. My maize says thank you. It told me. In corn language." |
 
 ---
@@ -1603,7 +1603,7 @@ Named NPCs added by the expansion. Each has a habit, so they sound like someone.
 **Reward:** **Winged Sandal** (evolves Wingtoe into Caducell). Gold time: **Messenger's Wingsandals** (Shoes). Flag `PAN_RELAY_DONE`
 
 > *(A girl in a short travel cloak jogs in place. A Wingtoe buzzes beside her on tiny winged booties.)*
-> **PHAEDRA:** Hi-hello-are-you-a-Pathfinder-you-look-like-a-Pathfinder-I'm-Phaedra.
+> **PHAEDRA:** Hi-hello-are-you-a-Echoweaver-you-look-like-a-Echoweaver-I'm-Phaedra.
 > **PHAEDRA:** ...Sorry. I'll say that slower. I'm. Phaedra. I run messages on the Sky Bridge.
 > **PHAEDRA:** In the old tales, the messenger of the gods had winged sandals and a winged hat.
 > **PHAEDRA:** He even made the first lyre, from a tortoise shell. Clever AND fast. My hero.
@@ -1698,7 +1698,7 @@ Named NPCs added by the expansion. Each has a habit, so they sound like someone.
 > *(Ylva puts the necklace on Mjuk, an old Amberlynx. Mjuk sniffs it, then pushes it toward {PLAYER}.)*
 > **YLVA:** ...She wants you to have it. She's giving her missing to someone who travels.
 > **YLVA:** A cat who wears it, when it's grown strong, will pull the sky-cart like in the sagas.
-> **YLVA:** And Pathfinder? Call my brother on that Pageturner of yours. Tell him the cats miss him.
+> **YLVA:** And Echoweaver? Call my brother on that Pageturner of yours. Tell him the cats miss him.
 > **YLVA:** Not me. The cats. Specifically the cats.
 
 **Result:** gets the Amber Necklace. Sets `PAN_AMBER_DONE`. Arne becomes a one-time Pageturner call (PAN-PT-ARNE1). Opens PAN-S16.
@@ -2829,13 +2829,13 @@ The arc can be played after `PAN_SHARD`, at any point after Interlude II or III 
 > *(Two Redactor grunts on a grey dinghy scrub a route-stone buoy.)*
 > **GRUNT A:** Rub-a-dub-dub. Censor Vell says these are "unnecessary."
 > **GRUNT B:** Necessary for what though? He didn't say. He never says much. He just looks tidy at you.
-> **GRUNT A:** Uh oh. A Pathfinder. The one who beat the Admin.
+> **GRUNT A:** Uh oh. An Echoweaver. The one who beat the Admin.
 > **BATTLE:** Redactor Grunt A (Tripup Lv 16, Fibfin 16 / Gatehound 27, Shiftsalm 27 / Gatehound 38, Chaosalm 38 / Kerberax 50, Chaosalm 50)
 > **BATTLE:** Redactor Grunt B (Gorgling Lv 17 / Snakelock 28 / Petrisk 39 / Stonestare 51)
 > **GRUNT B (defeated):** Okay, okay! But you can't fix them all. Vell's got crews on every route.
 > *(A grey skiff slides out of the fog. A young man stands at the tiller. Neat grey coat. Black bars on his gloves. He does not raise his voice.)*
 > **VELL:** That's enough, both of you. Come home.
-> **VELL:** You're the Pathfinder. Oblivia's... lesson.
+> **VELL:** You're the Echoweaver. Oblivia's... lesson.
 > **VELL:** Don't fix the stones. Please. Let the isles go.
 > **{PLAYER} chooses:**
 > - "Why would you do this?" → **VELL:** "Because the fog is kinder than a hall that doesn't see you."
@@ -2876,7 +2876,7 @@ The arc can be played after `PAN_SHARD`, at any point after Interlude II or III 
 > **GRUNT (Birchwood Hollow, typical):** I'm erasing this because Vell said. ...Why are you looking at me like that? I'll stop. I'll stop!
 > **BATTLE (one per isle, the player may skip by choosing "Ask them to stop" if they have done that isle's side quest):** Redactor Grunt (one tier-level new-family Echo from that isle's own wild list; T4 teams have two)
 > *(With seven tokens, the Pageturner rings.)*
-> **BELIT (call):** Pathfinder? The Ziggurat's pools are churning. The water is grey. And the route-stone here is blank. Hurry, if you can. Slowly. But hurry.
+> **BELIT (call):** Echoweaver? The Ziggurat's pools are churning. The water is grey. And the route-stone here is blank. Hurry, if you can. Slowly. But hurry.
 
 **Result:** gets seven Welcome Tokens. Sets `PAN_ARC_2`. Calliope starts sewing (the banners hang in PAN-M14).
 
@@ -2906,7 +2906,7 @@ The arc can be played after `PAN_SHARD`, at any point after Interlude II or III 
 > **BATTLE:** Redactor Grunt (Obsicub Lv 18, Fatecaw 18 / Smokejag 29, Fordcrow 29 / Smokejag 40, Fordcrow 40 / Obsidjag 51, Trimorrow 51)
 > **NARRATOR (if the bull opened the shortcut):** The stone bull bows its head at a cracked wall. *KRRRK.* The wall opens. It looks very pleased.
 > **GRUNT (level 3, at the last door):** Censor Vell's in there. With the big water. He said don't let anyone in.
-> **GRUNT (level 3):** ...He also said "if the Pathfinder comes, maybe let them in." He's confusing.
+> **GRUNT (level 3):** ...He also said "if the Echoweaver comes, maybe let them in." He's confusing.
 > **BATTLE:** Redactor Grunt (Gorgling Lv 18, Fibfin 19 / Snakelock 29, Shiftsalm 30 / Petrisk 40, Chaosalm 41 / Stonestare 52, Ruinfin 52)
 > *(On a stone shelf by the last door sits a small clay tablet. Stamped on it, in old wedge marks: COME IN.)*
 > **BELIT (Pageturner):** That's the Ziggurat's welcome. The oldest one we have. Take it. It belongs on a banner.
@@ -2942,7 +2942,7 @@ The arc can be played after `PAN_SHARD`, at any point after Interlude II or III 
 > **VELL (if you lose):** You'll come back. Everyone comes back for the isles. Then they leave.
 > *(The cave shakes hard. The grey mist pours into the salt pool. A great horned head rises from the water, eyes like storms.)*
 > **VELL:** No. No, no. She's waking. I didn't... I only wanted her to sleep.
-> **VELL:** Pathfinder. I don't know how to fix this. I only know how to erase.
+> **VELL:** Echoweaver. I don't know how to fix this. I only know how to erase.
 
 **Result:** sets `PAN_ARC_4`. Continues straight into PAN-M14.
 
@@ -3140,7 +3140,7 @@ Teams are written T1 / T2 / T3 / T4 (Section 5 tiers). Every stage shown is lega
 | **Shield-keeper Medon** (Shield Ruins) | "I looked up today. For a whole minute. The sky's lovely. Who knew?" |
 | **Falconer Hori** (Span of Reeds) | "Half the eyes, twice the noticing. You've got mud on your shoe, by the way." |
 | **Floodwatcher Nakht** (River Gauge) | "Ninth step. Rising. Good." |
-| **Auntie Tiaa** (River Nursery) | "Nap time! Everyone! Yes, you too, Pathfinder. Ten minutes. You look tired." |
+| **Auntie Tiaa** (River Nursery) | "Nap time! Everyone! Yes, you too, Echoweaver. Ten minutes. You look tired." |
 | **Falls-keeper Lian** (Dragon Gate Falls) | "JUMP! ...Oh, sorry. I cheer at everything now. Even you. JUMP!" |
 | **Rain-Keeper Atl** (Rain Jar Shrine) | "Sunny! Cloudy! Sunny! I need a hobby that isn't weather." |
 | **Cook Dermot** (Glenmorrow) | "Stir, stir, the ladle's never once come up empty. Don't ask it questions." |

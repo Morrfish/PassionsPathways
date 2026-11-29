@@ -423,7 +423,7 @@ Player counters live on the Lorebook's **Records** page (RES's Stat Tracker page
 ## 8. The Wardrobe (wearable gear)
 
 ### 8.1 How it works (one rule set)
-- The menu is called **the Wardrobe** everywhere. It's a page in the Lorebook, opened from **Menu > Wardrobe** (the same screen `style.js` already builds). It exists from the start of the game, with the Pathfinder Cap and Jacket.
+- The menu is called **the Wardrobe** everywhere. It's a page in the Lorebook, opened from **Menu > Wardrobe** (the same screen `style.js` already builds). It exists from the start of the game, with the Echoweaver Cap and Jacket.
 - Each realm has a **Wardrobe keeper** who introduces that realm's gear and dyes pieces: Tailor Nuiko (SAK, after SAK-M01), Madame Hemline (CAP-S13), Wardrobe-keeper Calliope (PAN-S10), Skinsmith Suki (RES-S09), Rhoda Birch (HOL-S09), Constance Hem (MAR-S09). TOO's pieces come straight from their quests. The keeper quests and flags (`PAN_WARDROBE`, `RES_WARDROBE` and the others) now mean "met this realm's Wardrobe keeper", not "unlocked the Wardrobe".
 - **Six slots: Head, Top, Bottom, Shoes, Accessory, Back.** One piece per slot. A slot can be empty.
 - **A full suit fills Top and Bottom together** (the Sakura Kimono Set, the Sentinel Flight Suit). Putting one on takes off the Top and Bottom. Putting on a Top or Bottom takes the suit off.
@@ -488,8 +488,8 @@ Effect kinds in brackets. "→ Everywhere" or "→ Home" marks a piece whose sco
 **Starter pieces (already in `style.js`)**
 | Gear | Slot | Power-up | Scope | Source |
 |---|---|---|---|---|
-| Pathfinder Cap | Head | None | | Start |
-| Pathfinder Jacket | Top | None | | Start |
+| Echoweaver Cap | Head | None | | Start |
+| Echoweaver Jacket | Top | None | | Start |
 | Baker's Scarf | Accessory | Healing items +10 HP [heal] | Everywhere | Grandpa, prologue |
 | Rival's Headband | Head | Ki +15% EXP [exp] | Everywhere | Taro, Blossom Road |
 | Sakura Sandals | Shoes | Run ×1.15 [run] | Everywhere | Shop, 1,200 |

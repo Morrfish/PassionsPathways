@@ -111,7 +111,7 @@ Lines change with flags. Use the first line block whose condition is true, worki
 *Habit: scatterbrained, talks to her bookshelves, says "Footnote!"*
 
 **Before PRO-M02:**
-> **PROFESSOR:** Ah! You! Yes! The Pathfinder Day person! Come in, come in!
+> **PROFESSOR:** Ah! You! Yes! The Echoweaver Day person! Come in, come in!
 > **PROFESSOR:** Mind the stack on the left, Gertrude. Don't sulk.
 
 **After PRO-M05:**
@@ -231,7 +231,7 @@ See **PRO-E02** for the trade script.
 #### MAYOR TUCK (by the Fountain)
 *Habit: gives tiny speeches to no one.*
 
-> **MAYOR TUCK:** Citizens! ...Citizen. Hello, {PLAYER}. Happy Pathfinder Day!
+> **MAYOR TUCK:** Citizens! ...Citizen. Hello, {PLAYER}. Happy Echoweaver Day!
 > **MAYOR TUCK:** Our village is the first page of every story. Remember that.
 > **MAYOR TUCK (after INTERLUDE_2_DONE):** I gave a speech to rebuild morale.
 > **MAYOR TUCK:** Nobody came. Everyone was busy rebuilding. Which was the point. Hooray!
@@ -297,7 +297,7 @@ See **PRO-E02** for the trade script.
 *Habit: worries out loud, then laughs at herself.*
 
 > **HAZEL:** Sage left their socks on the stairs again. Some things never change.
-> **HAZEL:** Both my kids, Pathfinders. I'm SO proud. I'm also SO going to worry. Ha!
+> **HAZEL:** Both my kids, Echoweavers. I'm SO proud. I'm also SO going to worry. Ha!
 > **HAZEL (after INTERLUDE_1_DONE):** Lexa means well. She's just... scared for Sage.
 > **HAZEL:** She'd never say it. That's the trouble with that girl.
 > **HAZEL (after CREDITS_DONE):** Lexa wrote me a letter. A LONG one. With feelings in it!
@@ -313,7 +313,7 @@ See **PRO-E02** for the trade script.
 > **BAKER'S CUSTOMER:** I came for one roll. I'm leaving with nine. It's a weekly problem.
 > **FARMER BRISKET (Orchard Path):** Echoes love fresh apples. Bond goes up, belly goes round.
 > **CLOCKTOWER KEEPER, ELIAS:** The bell rings on the hour. The noticeboard's updated at dawn.
-> **YOUNG PATHFINDER, ROWAN:** I'm getting my starter next year! I'm picking... all six!
+> **YOUNG ECHOWEAVER, ROWAN:** I'm getting my starter next year! I'm picking... all six!
 > **ROWAN (after CREDITS_DONE):** I'm still picking all six. The Professor says no. Rude.
 
 ---
@@ -358,12 +358,12 @@ Use this table whenever a Sage battle lists "{RIVAL_STARTER} Lv X." Show the sta
 > **GRANDPA (from downstairs):** Sprout! Rise and shine! Emphasis on the RISE!
 > **GRANDPA (from downstairs):** The bread's up. The sun's up. Why aren't YOU up?
 > *(The player gets out of bed. On the desk: a drawing of six starter Echoes, with circles and question marks.)*
-> *(Examine the mirror.)* *(It's {PLAYER}. Bedhead included. It's Pathfinder Day.)*
+> *(Examine the mirror.)* *(It's {PLAYER}. Bedhead included. It's Echoweaver Day.)*
 > *(Examine the window.)* *(Prologue Village is waking up. The Rift Gate glows faintly to the north.)*
 
 *(Downstairs: the bakery. Grandpa Wren, a big man with a white mustache and a flour-covered apron, pulls a tray from the oven.)*
 
-> **GRANDPA:** There's my sprout. Happy Pathfinder Day!
+> **GRANDPA:** There's my sprout. Happy Echoweaver Day!
 > **GRANDPA:** I made your favorite. Cinnamon swirls. And a few dozen extra.
 > **GRANDPA:** Nerves make me bake. I've been nervous since four in the morning.
 > **{PLAYER} chooses:**
@@ -371,7 +371,7 @@ Use this table whenever a Sage battle lists "{RIVAL_STARTER} Lv X." Show the sta
 > - "I'm nervous too." → **GRANDPA:** "Good. Nervous means you care. Bread's the same. It needs a little heat."
 > **GRANDPA:** Now. Before you go, I've got something for you.
 > *(He wipes his hands and pulls a small, page-shaped device from his apron.)*
-> **GRANDPA:** A Pageturner! Every Pathfinder needs one. Calls, messages, the works.
+> **GRANDPA:** A Pageturner! Every Echoweaver needs one. Calls, messages, the works.
 > **GRANDPA:** I put my number in already. And the Professor's. And Sage's, obviously.
 > **GRANDPA:** Sage put themself in as "SAGE THE GREAT (BEST FRIEND)." In capitals.
 
@@ -387,7 +387,7 @@ Use this table whenever a Sage battle lists "{RIVAL_STARTER} Lv X." Show the sta
 
 **Got 3 Honey Buns! Got 500 coins!**
 
-> **GRANDPA:** I was a Pathfinder too, you know. Long time ago.
+> **GRANDPA:** I was an Echoweaver too, you know. Long time ago.
 > **GRANDPA:** I walked all six Realms with my best friend. Best years of my life.
 > *(He goes quiet. He looks at a faded photo pinned above the oven: two young men, laughing. One face is turned away.)*
 > **GRANDPA:** ...Anyway! The Professor's expecting you. Go on. Don't loaf around!
@@ -396,7 +396,7 @@ Use this table whenever a Sage battle lists "{RIVAL_STARTER} Lv X." Show the sta
 **Result:** sets flag `PRO_M01_DONE`. Quill Square opens.
 
 **Optional, examine the photo before leaving:**
-> *(Two young Pathfinders in front of the Rift Gate. One has a little owl chick on his shoulder.)*
+> *(Two young Echoweavers in front of the Rift Gate. One has a little owl chick on his shoulder.)*
 > *(Written on the back in fading pencil: "W. and E. Forever partners.")*
 
 ---
@@ -425,7 +425,7 @@ Use this table whenever a Sage battle lists "{RIVAL_STARTER} Lv X." Show the sta
 > **PROFESSOR:** Gertrude, would you mind... no? Fine. I'll pick them up myself.
 > **SAGE:** She's talking to the bookshelf again.
 > **PROFESSOR:** Gertrude is an excellent listener, Sage. Unlike SOME people.
-> **PROFESSOR:** Now! Welcome, both of you, to your Pathfinder Day!
+> **PROFESSOR:** Now! Welcome, both of you, to your Echoweaver Day!
 > **PROFESSOR:** You know what an Echo is? Of course you do. But I have a speech. So.
 > **PROFESSOR:** Every story people love leaves an echo. When enough people love a story...
 > **PROFESSOR:** ...its echo takes shape. A creature! An Echo!
@@ -487,7 +487,7 @@ Use this table whenever a Sage battle lists "{RIVAL_STARTER} Lv X." Show the sta
 > **PROFESSOR:** Now. Footnote! You'll need your Lorebooks. Let me get them from the back.
 > *(She disappears behind a shelf. Something crashes. "I'm fine!")*
 > **SAGE:** Hey. Wrenny. While she's looking...
-> **SAGE:** We've got partners. We're Pathfinders. You know what that means.
+> **SAGE:** We've got partners. We're Echoweavers. You know what that means.
 
 **Result:** sets flags `STARTER` (chosen), `RIVAL_STARTER`, `FIRST_REALM`. Leads straight into PRO-M03.
 
@@ -605,7 +605,7 @@ Use this table whenever a Sage battle lists "{RIVAL_STARTER} Lv X." Show the sta
 
 > **PROFESSOR:** Right. Right! No time for being sad. I'll be sad later. With tea.
 > *(She hands each of them a leather-bound book. The covers glow when they touch it.)*
-> **PROFESSOR:** Your Lorebooks. A Pathfinder's most important tool.
+> **PROFESSOR:** Your Lorebooks. An Echoweaver's most important tool.
 > **PROFESSOR:** It holds your Echoes, a map, an encyclopedia, and your journal.
 > **PROFESSOR:** And it writes itself, a little. It knows what kind of story you're in.
 
@@ -633,10 +633,10 @@ Use this table whenever a Sage battle lists "{RIVAL_STARTER} Lv X." Show the sta
 > **PROFESSOR:** Splendid! Professor Hoots says you have a steady hand. He hooted twice. That's high praise.
 
 > **PROFESSOR:** Now. I'm going to ask you both for something enormous.
-> **PROFESSOR:** Those Redactors will go after the Taleshards. I need Pathfinders out there.
+> **PROFESSOR:** Those Redactors will go after the Taleshards. I need Echoweavers out there.
 > **PROFESSOR:** Earn your Chapter Seals. Make friends. Find out what they're up to.
 > **PROFESSOR:** And if you find a Taleshard... protect it. Help its Realm keep it.
-> **SAGE:** You don't have to ask twice! This is the BEST Pathfinder Day ever. Well. Except the robbery.
+> **SAGE:** You don't have to ask twice! This is the BEST Echoweaver Day ever. Well. Except the robbery.
 > **{PLAYER} chooses:**
 > - "I'll do it." → **PROFESSOR:** "I knew you would. You're a Wren. Wrens are stubborn birds."
 > - "What if I can't?" → **PROFESSOR:** "Then you'll come home, eat a bun, and try again. That's how stories work."
@@ -653,7 +653,7 @@ Use this table whenever a Sage battle lists "{RIVAL_STARTER} Lv X." Show the sta
 > *(He looks at the player, and the worry turns into something steadier.)*
 > **GRANDPA:** You're going, aren't you. Out there. Today.
 > **GRANDPA:** I'm not gonna stop you. Your grandma would've said I couldn't if I tried.
-> **GRANDPA:** Just remember: a good loaf needs time. So does a good Pathfinder.
+> **GRANDPA:** Just remember: a good loaf needs time. So does a good Echoweaver.
 > **GRANDPA:** Come home when you're tired. There's always bread.
 
 *(At the Rift Gate. The stone arch hums. Quillion's carved feathers glow one by one.)*
@@ -929,7 +929,7 @@ Interludes trigger when `SHARDS` reaches 2, 4 and 6. The next time the player us
 > **THE EDITOR:** Six Taleshards, all recovered. All glowing at once. All in one ~~place~~ beam.
 > **THE EDITOR:** Do you know how long I tried to find them myself? Years.
 > **THE EDITOR:** The Index Page showed me where they were. It did not show me how to ~~take~~ wake them.
-> **THE EDITOR:** Only a Pathfinder the Realms trust can do that. So I let you.
+> **THE EDITOR:** Only an Echoweaver the Realms trust can do that. So I let you.
 > **SAGE:** You... LET us?
 > **THE EDITOR:** Every Admin who fought you. Every Taleshard you ~~saved~~ carried. I needed you to win.
 > **THE EDITOR:** Thank you, {PLAYER}. You have been an excellent ~~hero~~ courier.
@@ -1155,7 +1155,7 @@ Interludes trigger when `SHARDS` reaches 2, 4 and 6. The next time the player us
 **Where:** Anthology Lobby   **Trigger:** enter   **Needs:** `RIVAL_FINAL`
 **Reward:** none
 
-> **ANTHOLOGY USHER, MR. MARGINALIA:** Welcome, Pathfinder, to the Grand Anthology.
+> **ANTHOLOGY USHER, MR. MARGINALIA:** Welcome, Echoweaver, to the Grand Anthology.
 > **MR. MARGINALIA:** Six Realm Champions. Six chapters. Then the Grand Champion. No breaks.
 > **MR. MARGINALIA:** Once you begin, the book does not close until you finish it. Or it finishes you.
 > **MR. MARGINALIA:** ...That sounded scarier than I meant. You'll just be sent back to the Lobby.
@@ -1171,7 +1171,7 @@ Interludes trigger when `SHARDS` reaches 2, 4 and 6. The next time the player us
 
 > **SHOGUN AKARI:** ...! So. You are the one who walked every Realm.
 > **SHOGUN AKARI:** In Sakuraden, we say a battle is a conversation between hearts.
-> **SHOGUN AKARI:** Then let us speak loudly. Show me your spirit, Pathfinder!
+> **SHOGUN AKARI:** Then let us speak loudly. Show me your spirit, Echoweaver!
 > **SHOGUN AKARI:** ...!
 > **BATTLE:** Shogun Akari (Tsukikage Lv 60, Seraphine Lv 60, Solbuccan Lv 61, Gattaigon Lv 61, Soulrend Lv 62, Zenkaiyo Lv 62)
 > **SHOGUN AKARI (if you win):** ...Magnificent. My heart heard yours. It was loud.
@@ -1184,7 +1184,7 @@ Interludes trigger when `SHARDS` reaches 2, 4 and 6. The next time the player us
 **Reward:** flag `CHAMP_2`
 
 > *(Caption box: "MEANWHILE, AT THE TOP OF THE TOWER...")*
-> **COMMISSIONER STEELE:** At ease, Pathfinder. I've read your file. All of it.
+> **COMMISSIONER STEELE:** At ease, Echoweaver. I've read your file. All of it.
 > **COMMISSIONER STEELE:** In Capeworth, being a hero isn't a cape. It's showing up. Every time.
 > **COMMISSIONER STEELE:** You've shown up for six Realms. Now show up for this.
 > **BATTLE:** Commissioner Steele (Vigilbat Lv 61, Chaosjest Lv 61, Cowlord Lv 62, Markomega Lv 62, Spectacurach Lv 63, Omnihound Lv 63)
@@ -1646,7 +1646,7 @@ The Pageturner rings at random while the player walks (not in battles or cutscen
 > **GRANDPA:** Ed loved it. Forty years, I never stopped. ...Silly. Anyway. Stay safe, sprout.
 
 **Call G5 (after CREDITS_DONE, before the Marquee reunion):**
-> **GRANDPA:** I've packed a bag. Rye, a sweater, my old Pathfinder badge. I'm ready when you are.
+> **GRANDPA:** I've packed a bag. Rye, a sweater, my old Echoweaver badge. I'm ready when you are.
 > **GRANDPA:** You call me the second you find him. The SECOND.
 
 ### Professor Inkwell

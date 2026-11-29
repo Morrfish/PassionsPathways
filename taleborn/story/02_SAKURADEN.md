@@ -120,7 +120,7 @@ It grew from the stories of trainees who never give up, ninjas in moonlit forest
 > **HAYATE:** "Yesterday, on Blossom Road, the cherry trees... went white. Blank. Like unfinished drawings."
 > **HAYATE:** "Grey-hooded people were seen there. With a ninja leading them."
 > **HAYATE (if `SHARDS` ≥ 1):** "The same Redactors you've fought before, I think."
-> **HAYATE:** "Rest at the inn. Visit my dojo when you're ready. A Pathfinder must earn a Fist Seal!"
+> **HAYATE:** "Rest at the inn. Visit my dojo when you're ready. An Echoweaver must earn a Fist Seal!"
 
 **Result:** gets Sakura Ink x5, Rice Ball x3. The Healing Inn, Ink Shop and Ippo Dojo are open. Blossom Road is marked on the map.
 
@@ -135,7 +135,7 @@ It grew from the stories of trainees who never give up, ninjas in moonlit forest
 
 > *(Halfway down Blossom Road, a row of cherry trees has turned bone-white, like pencil sketches. Petals fall and vanish.)*
 > *(A boy in a dojo uniform stands in front of them, fists clenched. This is TARO, Hayate's only student.)*
-> **TARO:** "Hey! You're the new Pathfinder! Sensei told me about you!"
+> **TARO:** "Hey! You're the new Echoweaver! Sensei told me about you!"
 > **TARO:** "I'm Taro! Future greatest martial artist in all of Sakuraden!"
 > **TARO:** "...Currently the only student at the dojo. Long story. Look at these trees!"
 > **TARO:** "Grandma Fumiko planted them. Now they're blank. Like nobody ever drew them."
@@ -222,7 +222,7 @@ It grew from the stories of trainees who never give up, ninjas in moonlit forest
 > **KENTA:** "There's a sign at the entrance that says 'Secret Ninja Forest.' It's very secret."
 > **SUZU:** "Shh! ...Wait. Are you a Redactor?"
 > **{PLAYER} chooses:**
-> - "Nope! I'm a Pathfinder." → **SUZU:** "Prove it! Say something a Redactor would NEVER say!"
+> - "Nope! I'm an Echoweaver." → **SUZU:** "Prove it! Say something a Redactor would NEVER say!"
 > - "Do I look like one?" → **MOMO:** "You don't have a grey hoodie. Okay, you pass."
 > **SUZU:** "Say 'friendship is the best.'"
 > *({PLAYER} says it. The kids cheer.)*
@@ -251,7 +251,7 @@ It grew from the stories of trainees who never give up, ninjas in moonlit forest
 > **OBORO:** "...and THAT is why you never turn your back on a teapot. Hm?"
 > **OBORO:** "Oh. I've been a sketch. How embarrassing. My hair was not done."
 > **SUZU, MOMO, KENTA:** "MASTER OBORO!!" *(group hug)*
-> **OBORO:** "My little shadows. And who is this? A Pathfinder with good timing."
+> **OBORO:** "My little shadows. And who is this? An Echoweaver with good timing."
 > **OBORO:** "Thank you, child. A ninja never forgets a debt. Neither does a grandma."
 > **OBORO:** "That hooded Admin. Kage. I know those footsteps."
 > **OBORO:** "Kage trained here once. Years ago. The quietest student I ever had."
@@ -275,7 +275,7 @@ It grew from the stories of trainees who never give up, ninjas in moonlit forest
 > **CITIZEN:** "My noodle stall's sign went out! How will people find my noodles?!"
 > **CITIZEN 2:** "By SMELL, Hiroshi! Like always!"
 > *(A searchlight. A girl in a mecha plugsuit runs up with a helmet under one arm. This is CAPTAIN RIN.)*
-> **RIN:** "You! With the Lorebook! Are you a Pathfinder?"
+> **RIN:** "You! With the Lorebook! Are you an Echoweaver?"
 > **RIN:** "Captain Rin, Neon Hangar Squad. I need a hand. Possibly two hands."
 > **RIN:** "Someone poured Blackout Ink into the city's power lines. Every light is going dark."
 > **RIN:** "If the Neon Hangar's reactor goes dark too, every mech in the city shuts down. Including mine."
@@ -310,7 +310,7 @@ It grew from the stories of trainees who never give up, ninjas in moonlit forest
 > **RIN:** "The rooftop? At Starfall Academy? What's up there except lunch tables and a view?"
 > **RIN:** "...And Mira's concert stage. And the old bell. The one that rings when a Sovereign wakes."
 > **RIN:** "Okay, that might be a big deal."
-> **RIN:** "Come back to the Hangar when you want a real battle, Pathfinder. I owe you one. Then I owe you a fight."
+> **RIN:** "Come back to the Hangar when you want a real battle, Echoweaver. I owe you one. Then I owe you a fight."
 
 **Result:** sets `SAK_CITY_SAVED`. Kizuna City lights return (night palette now neon). Rin's Chapter Master battle opens. Starfall Academy's rooftop is locked until `SAK_SEAL_2` (the principal says it's "closed for safety, and also for a test").
 
@@ -515,7 +515,7 @@ It grew from the stories of trainees who never give up, ninjas in moonlit forest
 **Reward:** Shogun's Fan (key item: a Grand Anthology invitation token, see `01`), Sakura Ink x10.
 
 > *(A red-and-gold throne room. Paper screens with painted cranes. A warrior in red-and-gold armor sits with a folding fan.)*
-> **AKARI:** "So. The Pathfinder who rang the Sovereign Bell."
+> **AKARI:** "So. The Echoweaver who rang the Sovereign Bell."
 > **AKARI:** "I am Akari, Shogun of Hinode Castle, and the Champion of Sakuraden."
 > **AKARI:** "Hayate's fists. Rin's gears. Mira's stars. Kuro's blade. You've earned all four."
 > **AKARI:** "Most travelers bow when they see me. You're staring at my snacks."
@@ -596,7 +596,7 @@ It grew from the stories of trainees who never give up, ninjas in moonlit forest
 **Reward:** **Gear Seal**, a Core Drive hint, 1,600 coins (scaled). Sets `SAK_SEAL_2`.
 
 **The problem: Rin is scared to fly again.**
-> **RIN:** "Pathfinder! Welcome to the Neon Hangar. Mind the rocket boots, they're live."
+> **RIN:** "Echoweaver! Welcome to the Neon Hangar. Mind the rocket boots, they're live."
 > **RIN:** "I said I owe you a fight. But... first I need to tell you something embarrassing."
 > **RIN:** "I haven't flown Bolt in a year."
 > **RIN:** "Last year, at the Kizuna Sky Race, we crashed. Nobody got hurt. Bolt was fine. I was fine."
@@ -615,7 +615,7 @@ It grew from the stories of trainees who never give up, ninjas in moonlit forest
 > - "Tell me about the first time you flew." → **RIN:** "I was eight. I screamed the whole time. Happy screaming." *(She smiles. The shaking stops.)*
 > *(Bolt soars through a hoop of fireworks. The whole city cheers from below.)*
 > **RIN:** "WE'RE FLYING! BOLT, WE'RE FLYING!"
-> **RIN:** "...Okay. I'm ready. Let's have that battle. Captain to Pathfinder!"
+> **RIN:** "...Okay. I'm ready. Let's have that battle. Captain to Echoweaver!"
 
 **The Chapter Master battle:**
 > **RIN:** "My squad doesn't fight alone. Every bolt holds a plate. Every plate holds a frame!"
@@ -625,7 +625,7 @@ It grew from the stories of trainees who never give up, ninjas in moonlit forest
 > **RIN (if you win):** "...! System overload! In a good way!"
 > **RIN:** "That's the Gear Seal. Your Echoes can Surf the rivers and the bay now."
 > **RIN:** "And the Margin roads to the neighboring Realms just opened up. I heard the ping."
-> **RIN (if you lose):** "Reboot and retry, Pathfinder! The hangar's always open!"
+> **RIN (if you lose):** "Reboot and retry, Echoweaver! The hangar's always open!"
 
 **After the Seal:**
 > **RIN:** "Hey. That Neon Hangar floor? It's full of old mech energy."
@@ -726,7 +726,7 @@ It grew from the stories of trainees who never give up, ninjas in moonlit forest
 > **SORA:** "...Then I win. I brought snacks."
 > **KURO:** "Hm. You win."
 > *(They sit on the steps and eat dango. Kuro hands one to the player.)*
-> **KURO:** "Now. You, Pathfinder. I still owe someone a duel tonight."
+> **KURO:** "Now. You, Echoweaver. I still owe someone a duel tonight."
 
 **The Chapter Master battle:**
 > **KURO:** "Draw your blade. Your Echoes are your blade."
@@ -1197,7 +1197,7 @@ It grew from the stories of trainees who never give up, ninjas in moonlit forest
 > **NARRATION:** The old mech energy is flowing into Frameheart's heart reactor...!
 > **MECHANIC MIKA:** "IT'S HAPPENING! Everybody get the camera!"
 > **RIN (if `SAK_SEAL_2`, appears in the doorway):** "A Titanframe! On MY floor! Bolt, look! Our little cousin grew up!"
-> **RIN:** "Tip, Pathfinder: a Titanframe wants a teammate. Level it with another Metal Echo in your party. Big things happen."
+> **RIN:** "Tip, Echoweaver: a Titanframe wants a teammate. Level it with another Metal Echo in your party. Big things happen."
 
 **Result:** Frameheart → Titanframe. Rin's tip covers Titanframe → Gattaigon.
 
@@ -1347,7 +1347,7 @@ It grew from the stories of trainees who never give up, ninjas in moonlit forest
 - **HEAD CHEF NOBU:** "The Shogun's favorite? Strawberry mochi. She says it's 'for guests.' The guests never see it."
 - **CASTLE CAT TAMA:** "Mrrow." *(It's a Mewlet. It sits on the throne when Akari isn't looking.)*
 - **ARMOR POLISHER KENZO:** "I polish the Shogun's armor every morning. It's so shiny she can see her opponents' moves in it."
-- **AKARI (after M07):** "Train hard, Pathfinder. Eat well. I'll see you at the Anthology."
+- **AKARI (after M07):** "Train hard, Echoweaver. Eat well. I'll see you at the Anthology."
 - **AKARI (after `CREDITS_DONE`):** "You beat me fair. I'll be telling that story for years. With hand gestures."
 
 ### SAK-N: Final Arc Peak
@@ -1370,7 +1370,7 @@ It grew from the stories of trainees who never give up, ninjas in moonlit forest
 - **Call 3 (if `SHARDS` ≥ 3):** "My cousin runs a noodle cart in another Realm! He says you saved it! The noodle family is proud!"
 
 ### Mira Starlight (added after SAK-C3)
-- **Call 1:** "Hi hi hi! It's Mira! New song! It's about you! It's called 'Pathfinder Sparkle!' It's mostly sparkles!"
+- **Call 1:** "Hi hi hi! It's Mira! New song! It's about you! It's called 'Echoweaver Sparkle!' It's mostly sparkles!"
 - **Call 2:** "Rin says Bolt dances in the hangar when my songs play. A ROBOT is my FAN. I'm crying."
 - **Call 3 (after `SAK_KAGE_DONE`):** "Kage came to my concert! Sat in the back! Pretended not to clap! I SAW the clapping!"
 
@@ -1870,13 +1870,13 @@ After Kage quits (SAK-M06), one Redactor stays behind: **Inspector Hiatus**, who
 **Reward:** **Ward Watch Cloak** (gear, Back), Kabebit (Lv 15 gift, only if the player has none), Fine Ink x5. Sets `SAK_WALL_PROTECT` or `SAK_WALL_FREEDOM`. `ALIGN` changes twice (see choices).
 
 > *(Kabegaki Ward. Three rings of grey stone. Outside the outer wall, a fog of static crackles. Huge grey shapes move inside it.)*
-> *(knock knock)* **TORIDE:** "Still there. Good. ...Pathfinder! You picked a bad day to visit."
+> *(knock knock)* **TORIDE:** "Still there. Good. ...Echoweaver! You picked a bad day to visit."
 > **TORIDE:** "Static Giants. Big blank sketches. Came out of the fog this morning."
 > **TORIDE:** "They don't hit. They just lean on the walls. And where they lean, the stone goes blank."
 > **HAGANE:** "Let me go out there! I'll scout the fog! I'll find where they're coming from!"
 > **TORIDE:** "Not yet."
 > **HAGANE:** "You ALWAYS say 'not yet'!"
-> **TORIDE:** "...Pathfinder. Go with her. Keep her alive. Keep her grumpy. Both are important."
+> **TORIDE:** "...Echoweaver. Go with her. Keep her alive. Keep her grumpy. Both are important."
 
 **Part 1: Into the fog**
 > *(The player and Hagane zip over the walls on grappling lines. Toride lends the player a scout cloak.)*
@@ -1980,7 +1980,7 @@ After Kage quits (SAK-M06), one Redactor stays behind: **Inspector Hiatus**, who
 > *(The player holds up The Last Reel. Hiatus's visor goes still.)*
 > **HIATUS:** "...That's... 'Comet Courier.' Episode fifty-two. That's not possible. It was never made."
 > **OTO (arriving, out of breath):** "It WAS made. It just never aired. It's been in our vault for twenty years."
-> **OTO:** "In three, two... it's your call, Pathfinder. The antenna's still live."
+> **OTO:** "In three, two... it's your call, Echoweaver. The antenna's still live."
 > **{PLAYER} chooses:**
 > - "Play it. For him. For everyone." → *(The antenna glows gold. On every screen in Sakuraden, an old cartoon plays: a girl on a comet makes her very last delivery, a letter to herself that says "Thank you for coming along.")* *(Hiatus watches the whole thing. His visor slowly changes from "PLEASE STAND BY" to a small, flickery smiley face.)* **HIATUS:** "...She made it. She made the last delivery." **HIATUS:** "It ended. And I'm... okay. It hurts, but it's a good hurt. Like the end of a summer." **HIATUS:** "I suppose that's what endings are for." *(`ALIGN` +10. Hiatus quits the Redactors and becomes the Broadcast Tower's night-shift host: "Late Night Reruns, with Hiatus.")*
 > - "Cancel HIM. Erase his schedule." → *(The player turns the switch the other way. Hiatus's Program Schedule turns blank in his hands. Every one of his plans, gone.)* **HIATUS:** "...My schedule. My whole schedule." **HIATUS:** "So this is what it feels like. From the other side." *(He stands up slowly. Oto takes the reel and plays it anyway, quietly, on one small monitor. Hiatus watches it alone.)* **HIATUS:** "...She made it. ...Thank you. I think." *(`ALIGN` -10. Hiatus leaves the tower. He returns 7 in-game days later, calmer, and asks Oto for a night job.)*
@@ -2001,7 +2001,7 @@ After Kage quits (SAK-M06), one Redactor stays behind: **Inspector Hiatus**, who
 **Where:** Petalfall Village → Blossom Road → Shiokaze Harbor → Neon Hangar → Kabegaki Ward → Kizuna City rooftops   **Trigger:** talk to Card-keeper Kotone outside the Ink Shop   **Needs:** `SAK_ARRIVED` (each card needs the place it's in to be open)
 **Reward:** gift **Fudalet** (Lv 10), **Wind Card**, **Wave Card**, **Flame Card**, **Earth Card**, **Thunder Card**. Sets `SAK_CARDS_5`.
 
-> **KOTONE:** "Card-keeper Kotone, on duty! ...Oh! You have a Lorebook! You're a Pathfinder!"
+> **KOTONE:** "Card-keeper Kotone, on duty! ...Oh! You have a Lorebook! You're an Echoweaver!"
 > **KOTONE:** "I need help. Big help. Card-level help."
 > **KOTONE:** "My grandma had seven weather cards. Each one holds a tiny weather spirit."
 > **KOTONE:** "Last week a storm blew them all over Sakuraden. And THIS little one came out of the empty card box."
@@ -2178,7 +2178,7 @@ After Kage quits (SAK-M06), one Redactor stays behind: **Inspector Hiatus**, who
 > **PIPI:** "I'm sorry I yelled. I do need you. You're my best invention. You're my best FRIEND."
 > **PIPI:** "...Please come home."
 > *(The robot koala looks at the player. Then at Pipi. Then it toddles over and hands Pipi the gear.)*
-> **PIPI:** "You can keep it. The gear. And... you can go with the Pathfinder, if you want. You always wanted to travel."
+> **PIPI:** "You can keep it. The gear. And... you can go with the Echoweaver, if you want. You always wanted to travel."
 > *(The Dougukoa beeps twice and hops into the player's Lorebook.)*
 > **NARRATION:** You received **Dougukoa**!
 > **PIPI:** "Take care of it! It gets scared of mice! It's a robot! It doesn't make sense! It's adorable!"
@@ -2701,7 +2701,7 @@ After Kage quits (SAK-M06), one Redactor stays behind: **Inspector Hiatus**, who
 > *(Kiboram's collar gem flickers. Ume's voice echoes down from above.)* **UME:** "Choose carefully. *ribbit.* Your Echo's gem is listening to you."
 > **{PLAYER} chooses:**
 > - "Wishes can go wrong. That's why we fix them together." → *(Kiboram steps forward and sings. Its gem turns bright gold. Light pours through the maze.)* **KANAE:** "...Together?" *(Kanae hugs her Mochibun. The Mochibun yawns. Then it falls asleep in her arms.)* **KANAE:** "It's sleeping! It's SLEEPING! ...Okay. Maybe hoping isn't dumb. Maybe it just needs help." *(The maze melts away. Sets `SAK_WISH_BRIGHT`. Gets the **Bright Wishgem**.)*
-> - "You're right. Hoping only hurts." → *(Kiboram's gem turns cloudy and dark. The maze stops growing. It goes very still.)* **KANAE:** "...Yeah. Yeah. See? Even the Pathfinder says so." *(Ume lifts them all out of the well. The Mochibun finally drops asleep from pure tiredness at dawn. Kanae doesn't smile.)* **UME:** "*ribbit.* ...Hope left alone gets cloudy. Even yours, child." *(The maze stays in the well, and its door opens on full-moon nights as a small battle area. Sets `SAK_WISH_CLOUDED`. Gets the **Clouded Wishgem**.)*
+> - "You're right. Hoping only hurts." → *(Kiboram's gem turns cloudy and dark. The maze stops growing. It goes very still.)* **KANAE:** "...Yeah. Yeah. See? Even the Echoweaver says so." *(Ume lifts them all out of the well. The Mochibun finally drops asleep from pure tiredness at dawn. Kanae doesn't smile.)* **UME:** "*ribbit.* ...Hope left alone gets cloudy. Even yours, child." *(The maze stays in the well, and its door opens on full-moon nights as a small battle area. Sets `SAK_WISH_CLOUDED`. Gets the **Clouded Wishgem**.)*
 > **UME:** "Give that gem to your Kiboram when it reaches Level 42."
 > **UME (if Bright):** "With a bright gem, it'll become something like a goddess of hope. Wings and all. *ribbit.*"
 > **UME (if Clouded):** "With a clouded gem... it'll become what hope turns into when it's given up. A witch of despair. It's still your partner. It'll just be... very sad. And very strong."
@@ -2985,7 +2985,7 @@ After Kage quits (SAK-M06), one Redactor stays behind: **Inspector Hiatus**, who
 > **CASTLE GUARD BOKU:** "Halt! State your— is that a jelly? With a crown?"
 > **COURT POET HARUKI:** "A jelly with a crown, and five friends behind it. That's the start of a poem. Or a nation."
 > *(If `SAK_SEAL_4`:)* **AKARI:** "...Hm. That little one carries itself like a ruler."
-> **AKARI:** "Do you know what makes a nation, Pathfinder? Not walls. Not gold. Not even a castle."
+> **AKARI:** "Do you know what makes a nation, Echoweaver? Not walls. Not gold. Not even a castle."
 > **AKARI:** "Six friends who decide to look after each other. That's a nation. Everything else is decoration."
 > *(If not `SAK_SEAL_4`, Court Poet Haruki says the same thing, then: "The Shogun says that. I wrote it down. I write everything down.")*
 > **{PLAYER} chooses:**

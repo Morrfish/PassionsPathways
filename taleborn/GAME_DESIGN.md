@@ -34,7 +34,7 @@ Every story people have ever told leaves an echo. In the world of **Taleborn**, 
 | 6 | **Hollowmere** | Cryptids and monsters | Dread | Foggy pine woods, a misty loch, a moth-haunted bridge, a monster castle, a sunken city |
 | 7? | **The Midnight Marquee** (a myth, until the post-game) | Horror movies | Fright | A haunted movie palace floating in storm clouds under a red moon. Each island is a different scary-movie set. See Section 12. |
 
-At the center is the hub, **Prologue Village**, home of **Professor Inkwell**. The player is a new **Pathfinder** who gets a **Lorebook** (the creature encyclopedia and storage) and one starter Echo.
+At the center is the hub, **Prologue Village**, home of **Professor Inkwell**. The player is a new **Echoweaver** who gets a **Lorebook** (the creature encyclopedia and storage) and one starter Echo.
 
 **The Seventh Realm is a myth.** Nothing in the game's title, menus or maps admits it exists. The player only hears about it:
 - A spooky nursery rhyme kids sing in every Realm: *"Six lands below and one above, where the stories go that no one loves."*
@@ -72,7 +72,7 @@ Then, after the Grand Champion, the myth turns out to be true (Section 12).
 | Respawn Reach | Speedrunner Zip (Gale), Builder Bex (Stone), Arcade King Pix (Pixel), Dungeon Master Lyle (Metal) | Player Zero |
 | Hollowmere | Ranger Hollis (Verdant), Professor Fogg (Tide), Countess Vesper (Dread), Dr. Ada Galvani (Volt) | Old Man Barrow |
 
-**Grand Champion:** Lexa, a Pathfinder who has walked all six Realms. Her team has one Echo from each Realm.
+**Grand Champion:** Lexa, an Echoweaver who has walked all six Realms. Her team has one Echo from each Realm.
 
 ---
 
@@ -174,7 +174,7 @@ Every line uses a mix of these, so no two lines feel the same:
 
 ## 5. Catching: "Inscribing"
 
-There are no balls. Pathfinders **write creatures into their Lorebook** with magic **Ink**.
+There are no balls. Echoweavers **write creatures into their Lorebook** with magic **Ink**.
 
 ### The basic Inscription
 1. Weaken the wild Echo in battle.
@@ -379,7 +379,7 @@ Your players include kids, so keep this Realm at "scary sleepover movie" level: 
 
 ## Player creation and gear (added 2026-11-28)
 
-**Create your Pathfinder.** After naming themselves, players build their look: body (classic, slim, sturdy), 7 skin tones, 8 hair styles (short, spiky, long, ponytail, twin buns, curly, braids, buzz), 8 hair colors, 6 eye colors, and shirt, pants and shoe colors. The look can be changed any time from **Menu > Wardrobe > Change my look**.
+**Create your Echoweaver.** After naming themselves, players build their look: body (classic, slim, sturdy), 7 skin tones, 8 hair styles (short, spiky, long, ponytail, twin buns, curly, braids, buzz), 8 hair colors, 6 eye colors, and shirt, pants and shoe colors. The look can be changed any time from **Menu > Wardrobe > Change my look**.
 
 **Gear.** Wearable items fill six slots: **Head, Top, Bottom, Shoes, Accessory, Back**. Gear shows on the player's sprite and gives a small power-up. Kinds of effect the game supports now:
 
@@ -394,7 +394,7 @@ Your players include kids, so keep this Realm at "scary sleepover movie" level: 
 
 Planned effect kinds for later realms (written into each realm's story): field abilities (gliding, double-jumping gaps, seeing hidden Echoes in fog or the dark), alignment bonuses, a once-a-day revive, and type-encounter boosts. Each realm has 12-15 gear pieces found in quests, hidden chests, shops, trainer prizes and mini-games; see the "gear" table at the end of each realm's story file.
 
-**Gear in the Phase 1 demo:** Pathfinder Cap and Jacket (start), Baker's Scarf (Grandpa, prologue), Rival's Headband (Taro, Blossom Road), Petal Hairpin (beat Momo), Blossom Scarf (restore all 8 blossom trees), Dojo Gi (win the Fist Seal), and Sakura Sandals, Ink Satchel, Merchant's Badge and Explorer Shorts in shops.
+**Gear in the Phase 1 demo:** Echoweaver Cap and Jacket (start), Baker's Scarf (Grandpa, prologue), Rival's Headband (Taro, Blossom Road), Petal Hairpin (beat Momo), Blossom Scarf (restore all 8 blossom trees), Dojo Gi (win the Fist Seal), and Sakura Sandals, Ink Satchel, Merchant's Badge and Explorer Shorts in shops.
 
 ## Debug Mode and Chapter Candy (added 2026-11-28)
 

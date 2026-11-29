@@ -139,7 +139,7 @@ Shroomy is also the Respawn Reach starter. If the player picked Shroomy, wild Sh
 > **TIPS:** You know who's behind this, don't you? You've got the face.
 > **TIPS:** TIP: That's your "it's Edmund again" face. I'm learning it.
 
-> **INNKEEPER HARTLEY:** Pathfinder! You've got a Lorebook. Can you fix it?
+> **INNKEEPER HARTLEY:** Echoweaver! You've got a Lorebook. Can you fix it?
 > **INNKEEPER HARTLEY:** Ink brought the crystal to life once. Maybe it can again.
 > *(If the player has any Ink: {PLAYER} touches the crystal with the Lorebook. A dribble of color comes back, then fades.)*
 > **TIPS:** TIP: Not enough. Whoever did this took the source.
@@ -163,7 +163,7 @@ Shroomy is also the Respawn Reach starter. If the player picked Shroomy, wild Sh
 > **HI-SCORE HANA:** C'mon, little guy! Best two out of three! Three out of five!
 > *(The wild Quadlet shuffles away. It looks very smug for a T-shaped thing.)*
 > **HI-SCORE HANA:** Aw, crumbs. It beat my score again.
-> **HI-SCORE HANA:** Oh! A Pathfinder! Do you know about High Score?
+> **HI-SCORE HANA:** Oh! A Echoweaver! Do you know about High Score?
 > **{PLAYER} chooses:**
 > - "What's High Score?" → **HI-SCORE HANA:** "Oh, you're gonna LOVE this."
 > - "I know how to catch Echoes." → **HI-SCORE HANA:** "Not HERE you don't. Here, they play back!"
@@ -224,7 +224,7 @@ Shroomy is also the Respawn Reach starter. If the player picked Shroomy, wild Sh
 > **GRUNT 2:** My arms hurt. Can we save first and finish later?
 > **GRUNT 1:** We're erasing the saves, genius. There's nowhere to save!
 > **GRUNT 2:** ...Oh. Oh no. That's a design flaw.
-> **GRUNT 1:** Hey! A Pathfinder! Uh. Ignore us. We're a cutscene.
+> **GRUNT 1:** Hey! A Echoweaver! Uh. Ignore us. We're a cutscene.
 > **TIPS:** TIP: They are not a cutscene. TIP: Cutscenes don't sweat that much.
 
 > **BATTLE:** Redactor Grunt (Chompip Early Lv 9 / Mid Lv 26 / Late Lv 42; Quadlet Early Lv 10, or Stackit Mid Lv 27 / Late Lv 43)
@@ -474,7 +474,7 @@ Shroomy is also the Respawn Reach starter. If the player picked Shroomy, wild Sh
 > - "I'd watch. And I'd cheer." → **ADMIN UNDO:** "...Nobody cheers for the guy on try two hundred."
 > - "You're just a sore loser." → **ADMIN UNDO:** "YES. I KNOW. THANKS."
 > **ADMIN UNDO:** Whatever. I turned on God Mode. You can't beat God Mode.
-> **TIPS:** TIP: ...Actually, God Mode isn't allowed in Pathfinder battles.
+> **TIPS:** TIP: ...Actually, God Mode isn't allowed in Echoweaver battles.
 > **TIPS:** TIP: I am turning it off. TIP: *click*
 > *(The "GOD MODE: ON" menu flips to "OFF." Undo's jaw drops.)*
 > **ADMIN UNDO:** You can't do that! You're a tutorial!
@@ -784,7 +784,7 @@ Each Seal raises the obey level cap one step and teaches a travel move. **If the
 
 > **CAPPER LOU:** See that ? block? Something's in it. I can't reach it. I'm short.
 > **CAPPER LOU:** I've been short my whole life. Shroomies are supposed to grow. I didn't.
-> **CAPPER LOU:** You gotta hit it from below. Jump! Do you jump? Pathfinders jump, right?
+> **CAPPER LOU:** You gotta hit it from below. Jump! Do you jump? Echoweavers jump, right?
 > *(A small puzzle: push three bounce caps into a line under the block, then hop up and hit it. BONK!)*
 > *(A red-and-white mushroom pops out and slides along the ground. The player chases it down.)*
 > **CAPPER LOU:** A Grow Shroom! Ha! Keep it. I'm happy being short. Short people see the bugs.
@@ -878,7 +878,7 @@ Each Seal raises the obey level cap one step and teaches a travel move. **If the
 > **GRANDPA DAWDLE:** I don't like bridges. Can you hold my hand? There. Better.
 > *(Arriving in Blockton. Bex runs out.)*
 > **BUILDER BEX:** GRANDPA! You walked all the way?!
-> **GRANDPA DAWDLE:** This kind Pathfinder walked me. Very patiently. Mostly.
+> **GRANDPA DAWDLE:** This kind Echoweaver walked me. Very patiently. Mostly.
 > **GRANDPA DAWDLE:** Here. My old adventuring chest. I don't need what's in it. I need my granddaughter.
 > **TIPS:** TIP: Okay, that was a nice one. TIP: I take back the "brace yourself."
 
@@ -1680,7 +1680,7 @@ That's 51 new named NPCs. More small NPCs are in RES-N2.
 > *(A tiny desk squeezed beside Clerk Byte's counter. A hamster in an apron peers over a giant ledger.)*
 > **TILLY TALLYBELL:** Welcome, welcome! Tilly Tallybell, Spawn Point Loans! You look like you need a house!
 > **INK SHOP CLERK BYTE:** She's been here an hour. I don't know who let her in. Thank you! Come again!
-> **TILLY TALLYBELL:** Every Pathfinder needs a home base! I've got a lovely one! Next to the square cow!
+> **TILLY TALLYBELL:** Every Echoweaver needs a home base! I've got a lovely one! Next to the square cow!
 > **TILLY TALLYBELL:** It's only 100,000 coins! Pay it whenever! No rush! No interest! No catch!
 > **TIPS:** TIP: There's always a catch. TIP: ...I can't find it. TIP: That worries me more.
 > **TILLY TALLYBELL:** The catch is: you have to finish! Ha ha! Most people don't. They pay a bit and wander off.
@@ -2123,7 +2123,7 @@ That's 51 new named NPCs. More small NPCs are in RES-N2.
 > *(Rows of lockers. A tall woman in grey armor counts helmets. She doesn't look up.)*
 > **QUARTERMASTER HEX:** Name. Rank.
 > **{PLAYER} chooses:**
-> - "{PLAYER}. Pathfinder." → **QUARTERMASTER HEX:** "Good. Short."
+> - "{PLAYER}. Echoweaver." → **QUARTERMASTER HEX:** "Good. Short."
 > - "Uh... I'm just visiting?" → **QUARTERMASTER HEX:** "Visitor. Fine."
 > **QUARTERMASTER HEX:** Shields broken. All. Need cores.
 > **QUARTERMASTER HEX:** Cores in hangar. Behind drones. Fetch. Bonus: core for you.
@@ -2158,7 +2158,7 @@ That's 51 new named NPCs. More small NPCs are in RES-N2.
 
 > *(The basement is dark, dusty and full of old cabinets. Half the screens show a grey bar: "THIS CONTENT IS NO LONGER SUPPORTED.")*
 > **RETRO COLLECTOR REX:** *(whispering)* Shh. Don't touch that one. Mint condition. Original paint. ...Who are you?
-> **RETRO COLLECTOR REX:** Oh. A Pathfinder. Thank goodness. Somebody is unplugging my cabinets.
+> **RETRO COLLECTOR REX:** Oh. A Echoweaver. Thank goodness. Somebody is unplugging my cabinets.
 > **RETRO COLLECTOR REX:** Not unplugging. Worse. Deleting. The Echoes that live in them are fading out.
 > *(An Invadink flickers on a screen. Its pixels turn white, one row at a time.)*
 > **TIPS:** TIP: That's an erase. TIP: But slow. TIP: Like someone is doing it with a spreadsheet.
@@ -2171,7 +2171,7 @@ That's 51 new named NPCs. More small NPCs are in RES-N2.
 > - "Stop that right now!" → **LIEUTENANT HOTFIX:** "Request denied. Ticket closed. Have a nice day."
 > **LIEUTENANT HOTFIX:** I'm Lieutenant Hotfix. Admin Undo's quality control. And the Editor's.
 > **LIEUTENANT HOTFIX:** Undo makes things unfair. I make things... smaller. Neater. Fewer things to lose.
-> **LIEUTENANT HOTFIX:** Here's a fix for you: Pathfinder, patched. Battle.
+> **LIEUTENANT HOTFIX:** Here's a fix for you: Echoweaver, patched. Battle.
 > **BATTLE:** Lieutenant Hotfix (Early: Invadink Lv 16, Crewpole Lv 16, Copikid Lv 17 / Mid: Swarmsquid Lv 33, Taskfrog Lv 32, Blastercham Lv 33 / Late: Mothersquid Lv 47, Sustoad Lv 46, Weaponeon Lv 48)
 > *(Special rule: once per battle, Hotfix "patches" your strongest move: its power drops by a third for 3 turns. A tiny patch-note box shows it.)*
 > **LIEUTENANT HOTFIX (if you win):** Hm. Unexpected behavior. Logging it.
@@ -2308,7 +2308,7 @@ That's 51 new named NPCs. More small NPCs are in RES-N2.
 > **UNDO:** Norbert. Stop. I told you to stop. A month ago. You didn't stop.
 > **LIEUTENANT HOTFIX:** You gave the order, Admin.
 > **UNDO:** I gave a dumb order! I'm on try two hundred and one now. No cheats. It's hard. It's good.
-> **UNDO:** Pathfinder. I'm not good at this. You talk to him. I'll stand here. Supportively. Ugh.
+> **UNDO:** Echoweaver. I'm not good at this. You talk to him. I'll stand here. Supportively. Ugh.
 
 **If not:**
 > **LIEUTENANT HOTFIX:** Admin Undo said "make it fair." The Editor said "make it ~~empty~~ clean." This is both.
@@ -2852,7 +2852,7 @@ That's 51 new named NPCs. More small NPCs are in RES-N2.
 > *(Three zones. Each ends with a statue that hands you a piece of the Pale Charm when you light its lantern.)*
 > - **Lantern Hall:** dark water you skate across. Paleskates follow you.
 > - **Crystal Caverns:** rolling Shellshots. Hot vents. A glowing **Heat Coil** sits in one vent (Climb).
-> > **SIGNAL OFFICER NOVA (if `RES_ORBIT`, by radio):** Pathfinder. Nova here. That coil's the real deal. A Plasmermit at fifty-two can wear it like armor.
+> > **SIGNAL OFFICER NOVA (if `RES_ORBIT`, by radio):** Echoweaver. Nova here. That coil's the real deal. A Plasmermit at fifty-two can wear it like armor.
 > - **The Hollow Throne:** an empty throne. The orange haze swirls in a pit below it.
 > > *(A big masked strider knight rises from the haze. Its mask is cracked. It sways like it's sleepwalking.)*
 > > **BATTLE:** The Sleeping Knight (Early: Vesselskate Lv 36 / Mid: Vesselskate Lv 46 / Late: Sealstrider Lv 56). It can't be Inked.
@@ -3033,7 +3033,7 @@ That's 51 new named NPCs. More small NPCs are in RES-N2.
 **Reward:** the Captain's Log (key item: shows `RES_KIND` and `RES_HARSH`), the Bridge Sim (one tagged choice a day), 1 Gilded Ink.
 
 > *(A wide bridge with a window full of stars. A tall falcon-feathered captain in a navy coat turns her chair.)*
-> **CAPTAIN VALE:** Pathfinder. Welcome to the bridge. I'm Captain Vale.
+> **CAPTAIN VALE:** Echoweaver. Welcome to the bridge. I'm Captain Vale.
 > **CAPTAIN VALE:** Your cadet there. A Commandfal. It's watching you. It's learning how to lead from you.
 > **CAPTAIN VALE:** Every choice you make, it writes down. Kind ones. Harsh ones. A captain becomes their choices.
 > **CAPTAIN VALE:** Ten kind calls, and at fifty-two it becomes a Paragon. Heals its scars. The fleet follows it gladly.
@@ -3057,7 +3057,7 @@ That's 51 new named NPCs. More small NPCs are in RES-N2.
 
 > **CAPTAIN VALE (after a kind call):** Noted. Good call. Your cadet's chest just puffed up.
 > **CAPTAIN VALE (after a harsh call):** Noted. Efficient. Your cadet's eyes narrowed a bit.
-> **CAPTAIN VALE (when either total reaches 10):** Your Log is full, Pathfinder. Your cadet knows what kind of captain it'll be. Fifty-two, then level up.
+> **CAPTAIN VALE (when either total reaches 10):** Your Log is full, Echoweaver. Your cadet knows what kind of captain it'll be. Fifty-two, then level up.
 > **BATTLE (optional, once):** Captain Vale (Early: Ensignfal Lv 28, Plateram Lv 26, Crewpole Lv 26 / Mid: Captainfal Lv 40, Visoram Lv 38, Taskfrog Lv 38 / Late: Paragonfal Lv 55, Ringram Lv 53, Taskfrog Lv 52, Captivore Lv 52)
 > **CAPTAIN VALE (if you win):** Well commanded. You'd make a fine captain. Maybe you already are one.
 
@@ -3339,7 +3339,7 @@ Lines marked *(after X)* replace the normal line once that flag is set. *(if wea
 > **PEAKS (defeat):** Down is also a direction. I'm going that way now.
 
 #### The Orbit Deck
-> **CAPTAIN VALE:** What's your call, Pathfinder?
+> **CAPTAIN VALE:** What's your call, Echoweaver?
 > **CREW CHIEF KIKO:** Checklist! Checklist! Have you checked your checklist?
 > **QUARTERMASTER HEX:** Armor. Good.
 > **DR. HELIX:** Gene says you look well today. I agree with Gene.

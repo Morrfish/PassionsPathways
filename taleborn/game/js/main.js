@@ -62,7 +62,7 @@ window.TB = window.TB || {};
       TB.banner(TB.world.map.name);
     } else {
       TB.S = TB.newState();
-      TB.S.name = await TB.askName("What's your name, Pathfinder?", "Wren");
+      TB.S.name = await TB.askName("What's your name, Echoweaver?", "Wren");
       TB.ensureStyle();
       await TB.characterCreator(TB.S.name);
       TB.world.load("bakery", 8, 6, "up");

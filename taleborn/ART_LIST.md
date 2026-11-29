@@ -87,9 +87,9 @@ Full-body trainer battle sprite for a GBA/DS-era style RPG, 3/4 view, confident 
 ### Main cast
 | # | Character | Description for the prompt | Needs |
 |---|---|---|---|
-| 1 | Player A | young Pathfinder with a red explorer jacket, satchel holding a glowing book, cap with a quill pin | Portrait, back view (for battle), walk, run, bike, surf, glide, cheer pose |
-| 2 | Player B | young Pathfinder with a teal explorer coat, braided hair, satchel with a glowing book, quill hair clip | Same as Player A |
-| 3 | Sage (rival) | cocky young Pathfinder in a purple hoodie with a pen behind one ear | Portrait (3 versions: early, middle, final), walk |
+| 1 | Player A | young Echoweaver with a red explorer jacket, satchel holding a glowing book, cap with a quill pin | Portrait, back view (for battle), walk, run, bike, surf, glide, cheer pose |
+| 2 | Player B | young Echoweaver with a teal explorer coat, braided hair, satchel with a glowing book, quill hair clip | Same as Player A |
+| 3 | Sage (rival) | cocky young Echoweaver in a purple hoodie with a pen behind one ear | Portrait (3 versions: early, middle, final), walk |
 | 4 | Professor Inkwell | kind older scholar with an ink-stained lab coat, round glasses, giant quill | Portrait, walk |
 | 5 | Player's family member | friendly adult in an apron at home | Walk |
 | 6 | Lexa (Grand Champion) | calm champion in a long coat with patches from all six realms | Portrait, walk |

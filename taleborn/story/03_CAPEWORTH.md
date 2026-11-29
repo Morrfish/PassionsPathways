@@ -143,7 +143,7 @@ The tutorial is part of CAP-M01.
 
 > *(Bree taps the Signal. The red shield comes back, faint but glowing.)*
 > **BREE:** It's weak, but it's back. The Signal needs heroes believing in it.
-> **BREE:** Hey, you're a Pathfinder, right? Want a quick lesson in how we catch Echoes here?
+> **BREE:** Hey, you're an Echoweaver, right? Want a quick lesson in how we catch Echoes here?
 > **BREE:** It's not like other places. Here, it's all about Rescue... or Reform!
 
 **Catching twist tutorial (Rescue):**
@@ -175,7 +175,7 @@ The tutorial is part of CAP-M01.
 > **CAPTION:** AND SO OUR HERO TAKES THEIR FIRST STEP INTO CAPEWORTH.
 > **CAPTION:** BUT HIGH ABOVE THE CITY... SOMEONE IS WATCHING.
 > *(Cut to a dark room. A monocle glints. A cape swishes.)*
-> **ADMIN NULL:** So. A Pathfinder. How delightful. Allow me to explain my plan in full.
+> **ADMIN NULL:** So. An Echoweaver. How delightful. Allow me to explain my plan in full.
 > **ADMIN NULL:** It began many years ago, on a cold and rainy—
 > **CAPTION:** MEANWHILE, BACK AT THE PLAZA!
 > **ADMIN NULL:** I WAS TALKING!
@@ -194,7 +194,7 @@ The tutorial is part of CAP-M01.
 > **CAPTION:** ALL OVER CAPEWORTH, CAPES ARE VANISHING!
 > **CAPTION:** NOT STOLEN. NOT LOST. JUST... BLANK.
 > *(In the Plaza, hero statues have blank white capes. Citizens point and whisper.)*
-> **DASH DAWSON:** Scoop alert! Scoop alert! Hey, you! You're the new Pathfinder, right?
+> **DASH DAWSON:** Scoop alert! Scoop alert! Hey, you! You're the new Echoweaver, right?
 > *(A kid in a flat cap with a press badge and a too-big camera runs up.)*
 > **DASH:** Dash Dawson, cub reporter for The Daily Caption! Front page or bust!
 > **DASH:** Somebody's erasing capes all over town. Statues, posters, even laundry!
@@ -216,7 +216,7 @@ The tutorial is part of CAP-M01.
 > **REDACTOR GRUNT A:** Then we take the big red rock! The Taleshard! Oops, was that a secret?
 > **REDACTOR GRUNT B:** It WAS. It's not anymore. Thanks, Gary.
 > **DASH:** *(whispering)* Did you get that? The TALESHARD! This is front page, page two AND the comics!
-> **GRUNT B:** Who's whispering? Hey! A Pathfinder!
+> **GRUNT B:** Who's whispering? Hey! An Echoweaver!
 > **BATTLE:** Redactor Grunts, double battle (Gigglet + Pebblox, A Lv 12 / B Lv 28 / C Lv 42 Cackleyena + Gemfist)
 > **GRUNT A (if you win):** We're redacting ourselves out of here!
 > *(They flee. The sack of coins stays behind. A tag reads "Holy Rolls Bakery: Hero Day Fund.")*
@@ -230,7 +230,7 @@ The tutorial is part of CAP-M01.
 > *(Holy Rolls Bakery, Splash Page Plaza. Baker Benedetta bursts into happy tears.)*
 > **BENEDETTA:** The Hero Day Fund! Oh, bless your buttered heart!
 > **BENEDETTA:** Here, here. Take a reward. No, I insist. Heroes need lunch money too.
-> **DASH:** Headline: "PATHFINDER RETURNS DOUGH." Get it? Dough? ...My editor will love it.
+> **DASH:** Headline: "ECHOWEAVER RETURNS DOUGH." Get it? Dough? ...My editor will love it.
 
 **If kept:**
 > **DASH:** Oh. Okay. I... won't put that in the paper.
@@ -337,7 +337,7 @@ The tutorial is part of CAP-M01.
 >   **DASH:** Hey! Not cool! You don't even know her!
 >   **STEELE:** Settle down, everyone. Booing isn't evidence either.
 
-> **STEELE:** Pathfinder. You've met three of our Chapter Masters. They speak well of you.
+> **STEELE:** Echoweaver. You've met three of our Chapter Masters. They speak well of you.
 > **STEELE:** I need someone to go to Mayhem Isle and find out what really happened.
 > **STEELE:** Here's a Ferry Pass. Ask Queen Mayhem yourself. And be polite. She bites. Verbally.
 > **CAPTION:** MEANWHILE, ON AN ISLAND SHAPED SUSPICIOUSLY LIKE A SKULL...
@@ -400,7 +400,7 @@ The tutorial is part of CAP-M01.
 >   **CAPTION:** (THE CAPTION WOULD LIKE TO SAY IT IS NOT JUDGING. IT IS JUDGING A LITTLE.)
 
 > *(The top floor. A throne made of stacked newspapers. Admin Null turns slowly in a swivel chair.)*
-> **ADMIN NULL:** Ah. The Pathfinder. You've come at last. Sit. This will take a while.
+> **ADMIN NULL:** Ah. The Echoweaver. You've come at last. Sit. This will take a while.
 > **ADMIN NULL:** Every villain deserves a full monologue. Mine has forty-three pages.
 > **ADMIN NULL:** Page one. The rain fell on the night I was born, and my mother said—
 > **{PLAYER} chooses:**
@@ -430,7 +430,7 @@ The tutorial is part of CAP-M01.
 **Reward:** **Valor Taleshard** recovered, **Valor Taleshard Echo** (key item), Master Ink x1, flags `CAP_SHARD`, `SHARDS +1`, `CAP_M06_DONE`, `ALIGN` ±15
 
 > **STEELE:** A Sentinel Keycard. Good work. By the book, I should send a squad.
-> **STEELE:** But the teleporter only takes one Pathfinder and their team. So. You're the squad.
+> **STEELE:** But the teleporter only takes one Echoweaver and their team. So. You're the squad.
 > **STEELE:** One more thing. Up there, you'll meet the guardians. Aegisor and Malefax.
 > **STEELE:** If the Taleshard's gone, they'll be weak. Help them, and they'll remember you.
 > *(The teleporter hums. Lights spin. {PLAYER} appears in a silver hallway full of stars.)*
@@ -447,7 +447,7 @@ The tutorial is part of CAP-M01.
 > **GARY (if you win):** Hey... if you see the boss... let him talk, okay? Just once.
 
 > *(The Sovereigns' Hall. Two huge statues flank an empty pedestal: a golden lion-knight with a cape of light, and an iron-masked overlord in a green hooded cloak. Both are cracked and flickering pale white.)*
-> **AEGISOR:** *(a voice like a trumpet, very faint)* ...A Pathfinder. Hear me.
+> **AEGISOR:** *(a voice like a trumpet, very faint)* ...An Echoweaver. Hear me.
 > **MALEFAX:** *(a voice like a cold drum)* ...Hear US. It speaks for me too, the show-off.
 > **AEGISOR:** The thief took our Taleshard. Without it, we are only stone.
 > **MALEFAX:** Every hero needs a villain. Every villain needs a hero. Without the story, we are nothing.
@@ -497,7 +497,7 @@ The tutorial is part of CAP-M01.
 >   **NULL:** Then a man in a white suit found me. He said, "In a blank world, no one interrupts."
 >   **NULL:** He said he'd ~~listen~~... No. He never listened either. He just gave orders.
 >   **NULL:** ...That's the end. It's shorter than forty-three pages. Turns out most of it was filler.
->   **NULL:** Thank you, Pathfinder. You're the first person who ever let me get to the end.
+>   **NULL:** Thank you, Echoweaver. You're the first person who ever let me get to the end.
 > - "Tell it to Commissioner Steele." → **NULL:** "Of course. Of course. Story of my life. Which you'll never hear."
 
 > *(The Taleshard glows. Light pours down the hall. The two statues crack open, and Aegisor and Malefax step out, whole and shining.)*
@@ -505,7 +505,7 @@ The tutorial is part of CAP-M01.
 > **MALEFAX:** Yes, yes. Very heroic. I suppose I must thank you. *(cough)* Thank... you.
 > **MALEFAX:** That was painful. Never make me do that again.
 > *(Far below, the Valor Signal blazes red. Every blank cape in the city fills back in with color.)*
-> **AEGISOR:** Pathfinder. Take this. It is a Taleshard Echo: a copy of our heart story, made of light.
+> **AEGISOR:** Echoweaver. Take this. It is a Taleshard Echo: a copy of our heart story, made of light.
 > **MALEFAX:** The real shard stays here, where it belongs. The Echo goes with you.
 > **AEGISOR:** An Echo of yours may hold it. Some Echoes grow strong from such things.
 > **MALEFAX:** The rock-fisted ones. The Pebblox. They collect them. It's a whole thing.
@@ -519,12 +519,12 @@ The tutorial is part of CAP-M01.
 
 **If `ALIGN` ≤ -30:**
 > **MALEFAX:** Oh, I like this one. A little crooked. A little bold.
-> **AEGISOR:** Do not listen to him, Pathfinder. A crooked road can always bend back.
+> **AEGISOR:** Do not listen to him, Echoweaver. A crooked road can always bend back.
 
 > *(Teleport back to Steele Tower. Null is led away by Bree, but he waves.)*
 
 **If `CAP_NULL_HEARD` is set:**
-> **ADMIN NULL:** Pathfinder! When this is over, I may write a memoir. Short. Very short.
+> **ADMIN NULL:** Echoweaver! When this is over, I may write a memoir. Short. Very short.
 > **ADMIN NULL:** And I'll let other people talk at my book signing. Some of the time.
 > *(Sets `CAP_NULL_REFORMING`: in the Cutting Room rematch, Null's lines are softer, and after Interlude III he becomes a librarian's assistant at the Glint Museum, see CAP-N.)*
 
@@ -559,7 +559,7 @@ The tutorial is part of CAP-M01.
 > **SAGE:** I don't want to talk about it. I want to battle. That's how I talk now.
 
 > **SAGE:** Heroes here give speeches before fights. So here's mine!
-> **SAGE:** "I, Sage, the coolest Pathfinder in six Realms, will now beat my best friend!"
+> **SAGE:** "I, Sage, the coolest Echoweaver in six Realms, will now beat my best friend!"
 > **SAGE:** ...It sounded better in my head. BATTLE!
 > **BATTLE:** Rival Sage
 > - Tier A: Tinkerbeetle Lv 11, Webbit Lv 11, {RIVAL_STARTER} (stage 1 or 2) Lv 14
@@ -633,7 +633,7 @@ Seals are earned in order: Valor, Roost, Spark, Mayhem.
 > **CAPTAIN VALOR:** Stand tall, citizen! The cape never made the hero. The hero made the cape!
 > *(The blank cape glows. Color rushes back into it from the hem up.)*
 > **CAPTION:** AND THAT, FOLKS, IS HOW YOU UN-ERASE A HERO.
-> **CAPTAIN VALOR:** Pathfinder! You helped me remember who I am. Now let me show you!
+> **CAPTAIN VALOR:** Echoweaver! You helped me remember who I am. Now let me show you!
 > **CAPTAIN VALOR:** Into the Dome! Stand tall! Stand proud! Stand... a little to the left, the light's better.
 > **BATTLE:** Captain Valor
 > - Tier A: Capup Lv 11, Webbit Lv 12, Capup Lv 14
@@ -681,7 +681,7 @@ Seals are earned in order: Valor, Roost, Spark, Mayhem.
 > *(Pip lands on the Nightjar's shoulder. The Nightjar's cowl hides it, but their voice shakes a little.)*
 > **NIGHTJAR:** You found orphans. In the drains. And you didn't tell me.
 > **NIGHTJAR:** ...Of course you didn't. You're me. Too proud to ask for help.
-> **NIGHTJAR:** Pathfinder. You did a thing I couldn't. Thank you.
+> **NIGHTJAR:** Echoweaver. You did a thing I couldn't. Thank you.
 > **NIGHTJAR:** Short version: I'm grateful. Long version: let's battle.
 > **BATTLE:** The Nightjar
 > - Tier A: Nightpip Lv 13, Kunikit Lv 14, Gadgebat Lv 18
@@ -854,7 +854,7 @@ Seals are earned in order: Valor, Roost, Spark, Mayhem.
 > **AEGISOR:** But can you protect it while you fight? Most heroes forget the city behind them.
 > **AEGISOR:** Strike me if you can. But never let the city fall.
 > **BATTLE:** Aegisor (Cape/Radiant, Lv 60). *City Meter active.*
-> **AEGISOR (City Meter at 50):** The skyline trembles, Pathfinder. Remember why you fight!
+> **AEGISOR (City Meter at 50):** The skyline trembles, Echoweaver. Remember why you fight!
 > **AEGISOR (City Meter at 20):** Do you hear them? The people below? Choose: the win, or the city?
 > **AEGISOR (if you win):** You struck true and you never forgot the people. That is a hero.
 > **AEGISOR (if the City Meter falls):** The city fell, and so the victory means nothing. Rise. Try again.
@@ -875,14 +875,14 @@ Seals are earned in order: Valor, Roost, Spark, Mayhem.
 
 > *(The iron-masked statue rises. Green sorcery crackles in its gauntlets.)*
 > **MALEFAX:** At last. Someone who knows where I keep my things. Did Mayhem send you? Of course she did.
-> **MALEFAX:** I do not test strength, Pathfinder. Strength is cheap. I test what you do with it.
+> **MALEFAX:** I do not test strength, Echoweaver. Strength is cheap. I test what you do with it.
 > **MALEFAX:** I will offer you power. Easy power. And you will want it. Everyone wants it.
 > **MALEFAX:** Let us see if you are the kind who says no.
 > **BATTLE:** Malefax (Cape/Shadow, Lv 60). *Hero Gauge active.*
 > **MALEFAX (Offer 1):** I could heal your whole team. Right now. Just say yes.
 > **MALEFAX (Offer 2):** Let me skip my turn. A gift. What could it hurt?
 > **MALEFAX (Offer 3):** Your next strike will land perfectly. Take it. No one will ever know.
-> **MALEFAX (Offer 4):** I'll tell you a secret, Pathfinder. Aegisor cheats at cards. Want to know how?
+> **MALEFAX (Offer 4):** I'll tell you a secret, Echoweaver. Aegisor cheats at cards. Want to know how?
 > **MALEFAX (if refused):** ...Refused. Annoying. And... interesting.
 > **MALEFAX (if accepted):** Ha! So easy! You'll make a fine villain one day.
 > **MALEFAX (if you win, Gauge 50+):** You won. And you did it without my help. That is the worst thing you could have done to me.
@@ -913,7 +913,7 @@ Seals are earned in order: Valor, Roost, Spark, Mayhem.
 
 > *(Phoenix Point. An old lighthouse with a flickering orange light. A woman with silver braids and a scarred leather jacket sits on the steps.)*
 > **EMBER OKAFOR:** Careful on the rocks. The gulls here are villains. Every one of them.
-> **EMBER:** You're the Pathfinder who's been fixing capes all over town. I've heard.
+> **EMBER:** You're the Echoweaver who's been fixing capes all over town. I've heard.
 > **EMBER:** I'm Ember. Used to fly with a firebird. The brightest thing you ever saw.
 > **EMBER:** But she got too bright. Too strong. People got scared. I got scared.
 > **EMBER:** So she flew up into the sun. To keep us all safe. And she left me this.
@@ -947,7 +947,7 @@ Seals are earned in order: Valor, Roost, Spark, Mayhem.
 > *(The egg glows brighter. It rolls gently from the nest toward {PLAYER}.)*
 > **EMBER:** It chose. Of course it chose you.
 > **EMBER:** Keep it warm. Walk with it. Talk to it. It hatches when it trusts the world.
-> **EMBER:** And Pathfinder? When it grows up, it may get very strong. Very bright.
+> **EMBER:** And Echoweaver? When it grows up, it may get very strong. Very bright.
 > **EMBER:** Don't be scared of it. Just love it. That's the whole secret.
 > **CAPTION:** AND SO, A NEW LEGEND BEGINS... AS AN EGG. ALL THE BEST ONES DO.
 
@@ -1126,7 +1126,7 @@ Seals are earned in order: Valor, Roost, Spark, Mayhem.
 **If the player has 0 Taleshard Echoes:**
 > **OPAL:** Every Realm has a Taleshard. Its heart story. The two Sovereigns guard it.
 > **OPAL:** You can't carry a real Taleshard around. Its Realm would fade without it.
-> **OPAL:** But when a Pathfinder saves a Taleshard, its guardians make a copy out of light.
+> **OPAL:** But when an Echoweaver saves a Taleshard, its guardians make a copy out of light.
 > **OPAL:** We call it a Taleshard Echo. A Pebblox-line Echo can hold one, like a gem in its gauntlet.
 
 **If the player has 1 or more:**
@@ -1144,7 +1144,7 @@ Seals are earned in order: Valor, Roost, Spark, Mayhem.
 
 **Return with 6 Taleshard Echoes:**
 > **OPAL:** All six. All SIX. *(She sits down heavily.)* I said I'd faint. I'm fainting a little.
-> **OPAL:** Take this Master Ink. And Pathfinder... rumor says there's a seventh. Above the storms.
+> **OPAL:** Take this Master Ink. And Echoweaver... rumor says there's a seventh. Above the storms.
 > **OPAL:** Ha! Just a campfire story. Probably. ...Probably.
 
 **If `CAP_NULL_REFORMING` is set (after Interlude III):**
@@ -1172,7 +1172,7 @@ Seals are earned in order: Valor, Roost, Spark, Mayhem.
 > - "Give the credit to the bus driver. She stayed calm and kept the kids safe." → `ALIGN +10`
 >   **DASH:** Huh. "LOCAL BUS DRIVER: THE REAL HERO." You know, that's a better story.
 > - "Put MY name in giant letters. With a fake quote about how amazing I am." → `ALIGN -10`
->   **DASH:** "...Pathfinder says, quote, 'I am amazing,' end quote." Okay. My editor will love it. I don't.
+>   **DASH:** "...Echoweaver says, quote, 'I am amazing,' end quote." Okay. My editor will love it. I don't.
 
 **Result:** Press Badge, 1,200 coins. Sets `CAP_S08_DONE`.
 
@@ -1336,7 +1336,7 @@ The one-time choices add up to **+90 or -90**. The daily activities let any play
 > **TIP-GIVER (Jogger Jo):** Hero Echoes won't fight you. Help them first! Villain Echoes? Cape moves, then Ink!
 > **MAN IN TOP HAT (Mr. Moneybags):** Everything has a price! Except that cat. That cat is priceless. And mean.
 > **CITIZEN (Hero, `ALIGN` ≥ +30):** It's YOU! Can I have an autograph? Sign my sandwich!
-> **CITIZEN (Villain, `ALIGN` ≤ -30):** Oh no, it's the sneaky Pathfinder. Hide your wallets! ...Kidding. Mostly.
+> **CITIZEN (Villain, `ALIGN` ≤ -30):** Oh no, it's the sneaky Echoweaver. Hide your wallets! ...Kidding. Mostly.
 > **STATUE PLAQUE:** "CAPTAIN VALOR. 204 RESCUES. 0 CRACKED EGGS."
 
 ### Gutter Alley
@@ -1452,7 +1452,7 @@ The one-time choices add up to **+90 or -90**. The daily activities let any play
 **Call 2 (random gossip):**
 > **DASH:** Hot tip! Captain Valor has a secret... he can't whistle. He's tried for forty years. Don't tell him I told you.
 **Call 3 (after CAP-M06):**
-> **DASH:** FRONT PAGE! "PATHFINDER SAVES THE SKY!" My editor cried. He said it was dust. It wasn't dust.
+> **DASH:** FRONT PAGE! "ECHOWEAVER SAVES THE SKY!" My editor cried. He said it was dust. It wasn't dust.
 > **DASH (if `ALIGN` ≥ +30):** Our readers voted you "Hero of the Month." You beat a firefighter and a really good dog.
 > **DASH (if `ALIGN` ≤ -30):** Our readers voted you "Most Mysterious." That's a nice way of saying "a little shady." I think it's cool.
 
@@ -1768,7 +1768,7 @@ Every NPC below has full dialogue in the quests (19.6 to 19.8), the trainer list
 > **BATTLE (special):** Bulldozhorn (A Lv 18 / B Lv 34 / C Lv 48). *Redemption bar active. It uses a Charge move every turn.*
 > **CAPTION (after the bar fills):** THE RHINO SLOWS. IT OPENS ONE EYE. IT IS... TIRED. SO TIRED.
 > *(The player may Inscribe it now. If they don't, it trots home to the harbor, calm.)*
-> **DASH:** I got it! The whole thing! "PATHFINDER STOPS THE UNSTOPPABLE!" Front page!
+> **DASH:** I got it! The whole thing! "ECHOWEAVER STOPS THE UNSTOPPABLE!" Front page!
 > *(A man in a shiny suit pops up from behind a lamppost: a reporter from the Capeworth Gazette.)*
 > **GAZETTE REPORTER:** Psst. Kid. You were in that photo. I'll pay 800 coins for the exclusive. Not his paper. Mine.
 > **{PLAYER} chooses:**
@@ -1806,7 +1806,7 @@ Every NPC below has full dialogue in the quests (19.6 to 19.8), the trainer list
 > **{PLAYER} chooses:**
 > - "Your Honor... it was me. I stepped on it. Sorry." → `ALIGN +10`
 >   *(The Cord hums so loudly the windows rattle.)*
->   **GAVELLE:** ...An honest Pathfinder. *(bang)* Case closed. And a mistake, not a crime.
+>   **GAVELLE:** ...An honest Echoweaver. *(bang)* Case closed. And a mistake, not a crime.
 >   **GAVELLE:** You'll bake the next pie. That's the sentence. I'll help. I make a very fair crust.
 > - "It was the Gigglet. Obviously." → `ALIGN -10`
 >   *(The Cord stays silent. The Gigglet looks at {PLAYER} with huge, sad eyes.)*
@@ -1814,7 +1814,7 @@ Every NPC below has full dialogue in the quests (19.6 to 19.8), the trainer list
 >   **CAPTION:** THE GIGGLET SWEEPS THE STEPS. IT IS NOT GIGGLING.
 > **GAVELLE:** Either way, the Cord woke up for you. It hasn't done that in years.
 > **GAVELLE:** Take it. It belongs with someone who'll use it. A strong Lassonne could, I hear.
-> **GAVELLE:** Truth isn't a rope you swing at people, Pathfinder. It's one you hold onto.
+> **GAVELLE:** Truth isn't a rope you swing at people, Echoweaver. It's one you hold onto.
 > *(If the player blamed the Gigglet, later in the day they can return and choose "I have something to confess." The judge laughs, gives the Hero Snacks, and the Gigglet goes free. No ALIGN change.)*
 
 **Result:** Truth Cord. **Use:** Use on Lassonne → Amazonyx. Sets `CAP_S15_DONE`.
@@ -1833,7 +1833,7 @@ Every NPC below has full dialogue in the quests (19.6 to 19.8), the trainer list
 > **GAVELLE:** Go to the harbor. Bring me proof, and he'll stand trial.
 
 > *(Halftone Harbor, a warehouse full of stolen umbrellas, all open, like a colorful forest.)*
-> **BARON BROLLY:** Well, well. A little Pathfinder and a little lawyer. How quaint. How DRY.
+> **BARON BROLLY:** Well, well. A little Echoweaver and a little lawyer. How quaint. How DRY.
 > **BROLLY:** You'll never prove a thing. My umbrellas are my umbrellas. I bought them. From people. Who weren't looking.
 > **BATTLE:** Baron Brolly (Puffbrella A Lv 18, Cardcraw A Lv 19 / Mobsterpuff B Lv 34, Chargecraw B Lv 34 / Mobsterpuff C Lv 47, Kineticraw C Lv 47, Coinflux C Lv 48)
 > **BROLLY (if you win):** Curses! Damp, soggy curses!
@@ -1841,8 +1841,8 @@ Every NPC below has full dialogue in the quests (19.6 to 19.8), the trainer list
 > **CAPTION:** THE LITTLE LAWYER IS FINE. BUT HALF ITS FUR IS SOOTY. AND HALF ITS COIN IS SCORCHED.
 > *(Back in court. Brolly sits at the defense table. His lawyer, a nervous man named Mr. Loophole, stands.)*
 > **MR. LOOPHOLE:** Your Honor, my client proposes a deal. A coin flip. Heads, he goes free. Tails, he confesses.
-> **MR. LOOPHOLE:** And look! The Pathfinder's Echo has a coin! Half clean, half scorched! How fitting!
-> **GAVELLE:** *(bang)* That is not how courts work. But... the choice is the Pathfinder's. They brought the case.
+> **MR. LOOPHOLE:** And look! The Echoweaver's Echo has a coin! Half clean, half scorched! How fitting!
+> **GAVELLE:** *(bang)* That is not how courts work. But... the choice is the Echoweaver's. They brought the case.
 > *(The Possumlaw-line Echo looks at its coin. Then at {PLAYER}. It's waiting.)*
 > **{PLAYER} chooses:**
 > - "No coin flips. We have evidence. Let's use it." → `ALIGN +10`
@@ -1854,7 +1854,7 @@ Every NPC below has full dialogue in the quests (19.6 to 19.8), the trainer list
 >   *(The Echo flips the scorched coin. It spins forever, then lands on its burnt side.)*
 >   **CAPTION:** TAILS. THE SCORCHED SIDE.
 >   **BROLLY:** ...Tails? Oh, rats. I confess. I'm very sorry about the umbrellas.
->   **GAVELLE:** *(quietly)* The right answer. For the wrong reason. Keep that coin, Pathfinder.
+>   **GAVELLE:** *(quietly)* The right answer. For the wrong reason. Keep that coin, Echoweaver.
 >   **GAVELLE:** But be careful. A coin can't care about anyone. Only you can.
 >   *(Gets the **Scorched Coin**.)*
 > *(Either way, every umbrella goes back to its owner. Next rainy day, the whole Plaza is full of them.)*
@@ -2201,7 +2201,7 @@ Every NPC below has full dialogue in the quests (19.6 to 19.8), the trainer list
 **Reward:** **Hoverbike** (rideable), **Penance Chain** (Chaindingo evolution item), **Ember-Stripe Helmet** (Head gear), flag `CAP_S26_DONE`, `ALIGN` ±5
 
 > *(A garage of hovering motorbikes. A tiny old woman in a leather jacket polishes one with her sleeve.)*
-> **GRANDMA REVVA DUNMORE:** Vroom. You're the Pathfinder. Vroom means "hello." Also "okay." Also "move."
+> **GRANDMA REVVA DUNMORE:** Vroom. You're the Echoweaver. Vroom means "hello." Also "okay." Also "move."
 > **REVVA:** Revva Dunmore. Stunt rider. Forty years of jumps, loops and one ill-advised ramp.
 > **REVVA:** I broke a lot of things back then. Fences. Fruit stands. One very nice gazebo.
 > **REVVA:** Never once said sorry. Too fast to stop. Now I'm slow enough to think about it.
@@ -2320,7 +2320,7 @@ Every NPC below has full dialogue in the quests (19.6 to 19.8), the trainer list
 **Reward:** **Hero Day Fund coin** (Molegrand evolution item, held), Shield Bun x5 (healing), flag `CAP_S29_DONE`, `ALIGN` ±5
 
 **If the player returned the fund in CAP-M02:**
-> **BENEDETTA:** My favorite Pathfinder! The parade was a dream, thanks to you!
+> **BENEDETTA:** My favorite Echoweaver! The parade was a dream, thanks to you!
 > **BENEDETTA:** I had souvenir coins made. Gold, with a little shield bun on the front.
 **If the player kept the fund in CAP-M02:**
 > **BENEDETTA:** Oh. Hello. *(a long pause)* ...You know what? Everyone deserves a second chance. Even you.
@@ -2448,7 +2448,7 @@ Every NPC below has full dialogue in the quests (19.6 to 19.8), the trainer list
 >   **NIGHTJAR:** ...You asked. Good. Here. *(hands over a notecard)* Partners share.
 > - "Peek in the drawer." → `ALIGN -5`
 >   **NIGHTJAR (without turning around):** I saw that. ...Take the card. Next time, ask.
-> **NIGHTJAR:** Pathfinder. Choose. Alley with me, or harbor with Robbie.
+> **NIGHTJAR:** Echoweaver. Choose. Alley with me, or harbor with Robbie.
 > **{PLAYER} chooses (no `ALIGN` change, sets which path the scene shows):**
 > - "Alley, with you." *(sets `CAP_WREN_LOYAL`)* → The player and the Nightjar follow the tracks to a Gigglet nest. Battle a wild Gigglet. The Wrenlet copies every move the Nightjar makes, perfectly.
 >   **NIGHTJAR:** It learns fast. It watches. A good partner watches.
@@ -2671,7 +2671,7 @@ Every NPC below has full dialogue in the quests (19.6 to 19.8), the trainer list
 > **CLEM (on the dock):** Buddy! ...Buddy, it's me.
 > *(Hero choice: Buddy runs to Clem and licks his face. Villain choice: Buddy pauses, wags once, then sits by {PLAYER}.)*
 > **CLEM:** He's young. He's got a long road. And I've got bad knees and a short one.
-> **CLEM:** You take him, Pathfinder. Take him on your road. Just bring him by. Let him see the dock.
+> **CLEM:** You take him, Echoweaver. Take him on your road. Just bring him by. Let him see the dock.
 > *(Gift Pupsoldier "Buddy" at A Lv 15 / B Lv 30 / C Lv 43. Buddy's Lorebook page has a note: "Saluted a seagull.")*
 > **CLEM:** He'll get a silver leg brace when he's an Ironpaw. Tough. Like the old days.
 > **CLEM:** At thirty-eight, he'll be tested. With a hero, he'll throw off the last of that mask for good.
@@ -2702,7 +2702,7 @@ Every NPC below has full dialogue in the quests (19.6 to 19.8), the trainer list
 > *(The Boardwalk. The Great Fanfare shuffles a deck, looking serious for once.)*
 > **THE GREAT FANFARE:** Ta... da. No. No ta-da. This one isn't a trick, kid.
 > **FANFARE:** I have one more Wild Card. The very last one I made. It can be any card. Even a whole new world.
-> **FANFARE:** Tamsin wants it. I said I'd only give it to her if a Pathfinder agreed. So. You decide.
+> **FANFARE:** Tamsin wants it. I said I'd only give it to her if an Echoweaver agreed. So. You decide.
 > **{PLAYER} chooses:**
 > - "Let's rebuild the stall the slow way. Everyone helps." → `ALIGN +10`
 >   *(A rebuild event: the player asks Pemberton to draw, Gus Panelli to donate old comics, Dash to write a story, Madame Hemline to sew an awning, and Captain Valor to carry the boards. Five quick scenes.)*
@@ -2710,13 +2710,13 @@ Every NPC below has full dialogue in the quests (19.6 to 19.8), the trainer list
 >   *(The new stall opens: "MARLOWE'S MANY MORE ENDINGS." A crowd lines up.)*
 >   **TAMSIN:** It's not the same. *(sniff)* It's... it's got more endings than before. Pemberton drew a dragon.
 >   **TAMSIN:** I didn't have to forget anything. I got to keep the sad part AND get the happy part.
->   **FANFARE:** That's the best trick of all. Here. The card's yours, Pathfinder. You earned it the honest way.
+>   **FANFARE:** That's the best trick of all. Here. The card's yours, Echoweaver. You earned it the honest way.
 > - "Use the Wild Card. Rewrite it all." → `ALIGN -10`
 >   *(Tamsin holds up the Wild Card. The Hexkit's circlet blazes crimson. The whole Boardwalk ripples like a page turning.)*
 >   *(For one in-game day, the Boardwalk becomes a dream: candy-striped, the stall huge and golden, and every NPC acts like it was always this way. Queen Mayhem's lines: "Hm. Was there always a candy river? I don't remember a candy river.")*
 >   *(Next morning it all fades back. The stall is still blank. Tamsin is sadder than before.)*
 >   **TAMSIN:** It didn't stick. It was never real. It just... covered it up.
->   **FANFARE:** That's what rewriting does, kid. It covers. It never fixes. Keep the card, Pathfinder. I don't want it back.
+>   **FANFARE:** That's what rewriting does, kid. It covers. It never fixes. Keep the card, Echoweaver. I don't want it back.
 >   *(The player can still do the rebuild event afterward. It gives no ALIGN change, and Tamsin thanks them.)*
 > **TAMSIN:** Take the kit. It likes you. And it needs someone who knows what changing things costs.
 > *(Gift Hexkit at A Lv 16 / B Lv 31 / C Lv 44. Gets the **Wild Card**.)*
@@ -2823,7 +2823,7 @@ The arc uses the `ALIGN` meter but works for any alignment. Every part has a her
 > **MR. CHATTERLY:** The Nightjar is... a person who... works nights. *(gasp)* That's so BORING!
 > *(A neat woman in a grey Redactor uniform walks across the Plaza, red pencils tucked behind both ears, glasses on a chain. She is correcting a street sign as she walks.)*
 > **PROOFREADER PRIM:** *Ahem.* "Splash Page Plaza." Three words, all of them silly. Correction: "Plaza."
-> **PRIM:** Oh. You must be the Pathfinder. The one Null couldn't stop. *Ahem.* The one Null didn't stop.
+> **PRIM:** Oh. You must be the Echoweaver. The one Null couldn't stop. *Ahem.* The one Null didn't stop.
 > **PRIM:** I'm Proofreader Prim. The Editor sent me to tidy up. This city is a very, very messy draft.
 > **PRIM:** Heroes who could be villains. Villains who could be heroes. Comics with three endings.
 > **PRIM:** It's sloppy. A story should have ONE version. Approved. Final. No choices. No take-backs.
@@ -2847,7 +2847,7 @@ The arc uses the `ALIGN` meter but works for any alignment. Every part has a her
 > **BATTLE:** Sub-Proofers, double (Visorsier + Possumlaw, A Lv 20 / Beamsier + Verdictpos, B Lv 35 / Opticommand + Verdictpos, C Lv 48)
 > **SUB-PROOFER 1 (if you win):** Typo! We've been... crossed out! Retreat!
 > *(As they run, a pizza truck screeches into the Plaza. "GARY'S PIZZA: NOW HIRING. NO REDACTORS." A familiar grey hoodie hangs from the window, with the black bar ripped off.)*
-> **GARY:** Pathfinder! It's me, Gary! I quit! I opened the pizza place! Like I said I would!
+> **GARY:** Echoweaver! It's me, Gary! I quit! I opened the pizza place! Like I said I would!
 > **GARY:** Listen. That Prim lady? She's way scarier than Null. Null just wanted people to listen.
 > **GARY:** Prim wants people to stop talking. Forever. Except to say approved stuff. No toppings, even!
 > **GARY:** She ordered two hundred pizzas. Plain cheese. No choices allowed. Delivery to the harbor. I'll keep my ears open.
@@ -2863,7 +2863,7 @@ The arc uses the `ALIGN` meter but works for any alignment. Every part has a her
 **Where:** Halftone Harbor   **Trigger:** Talk to Gary at Gary's Pizza on the harbor road   **Needs:** `CAP_PROOF_1`
 **Reward:** Fine Ink x5, flag `CAP_PROOF_2`, `ALIGN` ±5
 
-> **GARY:** Pathfinder! Okay, so, I made the delivery. And I saw stuff.
+> **GARY:** Echoweaver! Okay, so, I made the delivery. And I saw stuff.
 > **GARY:** Her sub-proofers are painting Echoes at the docks. With red ink. The Echoes just... freeze.
 > **GARY:** Like statues. "Approved poses." Then they load them on a barge. I didn't like it. I gave them extra cheese anyway. I'm weak.
 
@@ -2880,7 +2880,7 @@ The arc uses the `ALIGN` meter but works for any alignment. Every part has a her
 > **GARY:** "Watch the pizza guy"?! That's me! They know I've been telling you stuff!
 > **GARY:** If Prim finds out, she'll correct my whole business. "Gary's Pizza" will just say "FOOD."
 > *(A sub-proofer peeks around a crate.)*
-> **SUB-PROOFER 5:** Psst. Pathfinder. Who's been leaking our plans? Tell us, and Prim will owe you a favor. A big one.
+> **SUB-PROOFER 5:** Psst. Echoweaver. Who's been leaking our plans? Tell us, and Prim will owe you a favor. A big one.
 > **{PLAYER} chooses:**
 > - "Nobody. Leave Gary alone." → `ALIGN +5`
 >   **SUB-PROOFER 5:** Hm. Fine. *(leaves)*
@@ -2916,7 +2916,7 @@ The arc uses the `ALIGN` meter but works for any alignment. Every part has a her
 > **NULL:** Proofreader Prim! I worked for the same man you do! And I will now explain, in FULL, why—
 > **SUB-PROOFER:** Correction! You're not approved to... um... *(He can't think of an approved line.)*
 > **NULL:** You can't interrupt me! She corrected all your lines! HA! This is the greatest day of my life!
-> **NULL:** Pathfinder! I'll keep them busy. Page one: the night I was born. Go!
+> **NULL:** Echoweaver! I'll keep them busy. Page one: the night I was born. Go!
 **If `CAP_NULL_REFORMING` is not set:**
 > **DASH DAWSON:** Scoop alert! Everyone look over here! *(FLASH!)* Front page, sub-proofers! Smile!
 > **SUB-PROOFER:** Correction! Smiling is not... is it approved? I don't know!
@@ -2978,7 +2978,7 @@ The arc uses the `ALIGN` meter but works for any alignment. Every part has a her
 > **AGENT DIMMER:** ...You know, I liked it quiet. But this isn't quiet. It's empty.
 > **DIMMER:** I don't think I want to turn this on. *(He steps aside.)* Shhh. Don't tell her I said that.
 > **PRIM (over a speaker):** *Ahem.* Dimmer. Step back to your approved position.
-> **PRIM:** Pathfinder. Come to the top of the press. Let's finish this properly. One draft. One ending.
+> **PRIM:** Echoweaver. Come to the top of the press. Let's finish this properly. One draft. One ending.
 
 **Result:** The Caption is free and narrates normally again. Gilded Ink x3. Sets `CAP_PROOF_4`.
 
@@ -2990,7 +2990,7 @@ The arc uses the `ALIGN` meter but works for any alignment. Every part has a her
 **Reward:** **Sentinel Flight Suit** (full suit gear), Master Ink x1, 5,000 coins, flags `CAP_PROOF_DONE`, `CAP_PRIM_STET` (hero) or `CAP_PRIM_PRINTED` (villain), `ALIGN` ±10
 
 > *(The top of the press. Prim stands beside a single sheet of paper on a podium. She holds a red pencil like a sword.)*
-> **PRIM:** Do you know what "stet" means, Pathfinder? It's a proofreader's word.
+> **PRIM:** Do you know what "stet" means, Echoweaver? It's a proofreader's word.
 > **PRIM:** You write it when you crossed something out by mistake. It means "let it stand."
 > **PRIM:** I have never once written "stet." I don't make mistakes. I correct them.
 > **PRIM:** Now. Let me correct you.
@@ -3036,7 +3036,7 @@ The arc uses the `ALIGN` meter but works for any alignment. Every part has a her
 > *(Gets the **Sentinel Flight Suit**, Master Ink x1, 5,000 coins.)*
 > **DASH:** And guess who the Daily Caption just hired as a proofreader? Two red pencils. Very strict.
 > **PRIM (in a Daily Caption visor):** *Ahem.* Correction. "Proofreader and comic artist." Part-time. Approved.
-> **PRIM:** ...And Pathfinder? I still think you're a messy draft. *(a small smile)* Stet.
+> **PRIM:** ...And Echoweaver? I still think you're a messy draft. *(a small smile)* Stet.
 **If `CAP_NULL_REFORMING` is set:**
 > **ADMIN NULL:** I got to monologue for nineteen whole minutes and NOBODY interrupted. Best. Day. Ever.
 > **NULL:** Prim, we should form a club. Former Redactors. We meet Thursdays. Gary brings pizza.
@@ -3256,7 +3256,7 @@ The arc uses the `ALIGN` meter but works for any alignment. Every part has a her
 > **HETTIE:** But first! Today's our picnic with the Kettlebys! Explorer family! Very loud! Very nice!
 
 > *(The picnic yard. A family in matching teal jumpsuits: a mom in goggles, a quiet girl, a show-off teen and a grumpy, gentle uncle.)*
-> **DR. SIGRID KETTLEBY:** Fascinating! A Pathfinder! Did you know your Lorebook has a 96-page spine? I measured. From here.
+> **DR. SIGRID KETTLEBY:** Fascinating! An Echoweaver! Did you know your Lorebook has a 96-page spine? I measured. From here.
 > **JUNIE KETTLEBY:** *(softly)* Hi. I'm Junie. Mom measures everything. Sorry.
 > **ROCCO KETTLEBY:** Rocco! Fastest Kettleby! Hottest Kettleby! My Flareamander can write my name in the sky!
 > **UNCLE OTTO KETTLEBY:** Rocco. You wrote "ROCOC" last time. Sit down. Eat a sandwich.
@@ -3274,7 +3274,7 @@ The arc uses the `ALIGN` meter but works for any alignment. Every part has a her
 > **OTTO:** Rock and fire. Brothers in arms. Keep a Flareamander's line with your Bricklo. You'll see.
 > **SIGRID:** And our ferrets! Elastorets love Volta Labs. Level one up there and it stretches into genius.
 > **JUNIE:** *(softly)* My glass frogs grow when they trust you all the way. Max Bond. They're shy. Like me.
-> **SIGRID:** Junie. Battle the Pathfinder. You're better than all of us. She won't say so.
+> **SIGRID:** Junie. Battle the Echoweaver. You're better than all of us. She won't say so.
 > **BATTLE:** Junie Kettleby and Dr. Sigrid Kettleby (double): (Clearfrog + Ferretch A Lv 15 / Glassprite + Elastoret B Lv 32 / Aegifrog + Pliamind C Lv 47, plus Glassprite + Elastoret at the same tier -1)
 > **JUNIE (if you win):** ...That was fun. *(tiny smile)*
 > **HETTIE (after):** Now! Ember Rise! Stand back. Everybody. Further. Good. Stop, drop and roll if you need it!
@@ -3422,7 +3422,7 @@ The arc uses the `ALIGN` meter but works for any alignment. Every part has a her
 
 ### 19.9 Wearable gear (new system)
 
-> **MADAME HEMLINE:** Darling, a Pathfinder is a story too. And every story deserves a costume.
+> **MADAME HEMLINE:** Darling, an Echoweaver is a story too. And every story deserves a costume.
 
 **How it works**
 - The Lorebook gets a **Wardrobe** page in CAP-S13. The player has six slots: **Head, Top, Bottom, Shoes, Accessory, Back**. A **full suit** fills Top and Bottom at once.

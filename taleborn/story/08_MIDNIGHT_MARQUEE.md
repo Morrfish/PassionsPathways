@@ -10,7 +10,7 @@ This file covers the whole post-game: the Night Ferry, the movie-set islands, th
 
 ## 1. Realm overview
 
-**IN A WORLD... above the storm clouds... where the stories too scary to finish were locked away... one Pathfinder buys a ticket.**
+**IN A WORLD... above the storm clouds... where the stories too scary to finish were locked away... one Echoweaver buys a ticket.**
 
 Long ago, Quillion sealed the stories people were too scared to finish inside a movie palace above the clouds. They were stopped in the middle, in the scariest scene, and never got their endings. Those stories have been stuck in "the scary part" ever since. The fear that grew up there, with nobody to finish it, became **Bogeyreign**. The light that refused to go out became **Lastlight**.
 
@@ -79,7 +79,7 @@ Night Masters scale with Ticket Stubs: use the levels shown, then **add +2 to ev
 > *(Midnight. Fog rolls across the Anthology dock. A foghorn blows, low and long.)*
 > *(An old airship slides out of the storm clouds. Its balloon is patched velvet. Its lamps glow red.)*
 > **TRAILER VOICE:** IN A WORLD... where six Realms thought they were alone...
-> **TRAILER VOICE:** ...one Pathfinder... holds a ticket... to the SEVENTH.
+> **TRAILER VOICE:** ...one Echoweaver... holds a ticket... to the SEVENTH.
 > *(A gangplank drops with a THUNK. A tall, pale man in a fog-grey coat steps down.)*
 > **CAPTAIN GLOAM:** Ticket, please. Mind the gap between the clouds.
 > **CAPTAIN GLOAM:** Ah. One admit. Signed by the Champion herself. You're the one, then.
@@ -253,7 +253,7 @@ Each Night Master's island had a scene **cut** by the Projectionist's beam (it's
 > *(The nursery fills in: rocking horse, wallpaper with moons, a little table set for twelve.)*
 > **MADAME MARIONETTE:** A warning, darling, one collector to another. Dolls remember.
 > **MADAME MARIONETTE:** A Dollypop cracks into a Cracklette all on its own, as it grows. That's just age.
-> **MADAME MARIONETTE:** But treat a Cracklette coldly, and it turns on you. Some Pathfinders do it on purpose.
+> **MADAME MARIONETTE:** But treat a Cracklette coldly, and it turns on you. Some Echoweavers do it on purpose.
 > **MADAME MARIONETTE:** An unhappy Cracklette becomes a Porcelurk. Terribly powerful. Terribly sad.
 > **MADAME MARIONETTE:** You can always mend its heart after, darling. Treats, walks, kind words.
 > **MADAME MARIONETTE:** And at midnight, Porcelurks grow into marionettes. Raise one in this Manor, and it becomes a Dollmother.
@@ -336,13 +336,13 @@ Each Night Master's island had a scene **cut** by the Projectionist's beam (it's
 > **BONNIE GRAVES:** Fitting room. Classic. Breathe quiet. They're... trying on scarves. Ugh. Cute.
 > *(At the blank checkout, Sage is standing on a counter, surrounded by bunnies holding coupons.)*
 > **SAGE:** Hi. I'm fine. Totally fine. They just keep... handing me these.
-> **BONNIE GRAVES:** Okay, Pathfinder. Ink, Lantern, whatever it takes. Fill in that register.
+> **BONNIE GRAVES:** Okay, Echoweaver. Ink, Lantern, whatever it takes. Fill in that register.
 > *(The player shines the Lantern on the blank register. Sage holds the second light. The checkout fills in with color, beeping and glowing.)*
 > *(The bunnies form a perfectly polite line. One by one, they "buy" a hat and shuffle off, happy.)*
 > **BONNIE GRAVES:** ...They're queuing. They're the most polite horde I've ever seen.
 > **BONNIE GRAVES:** Forty years. I could've just opened a register.
 > **SAGE:** Plot twist: the real zombie apocalypse was customer service.
-> **BONNIE GRAVES:** I like this one. Okay, Pathfinder. Last Stub. Survivors don't hand 'em out. They make you survive.
+> **BONNIE GRAVES:** I like this one. Okay, Echoweaver. Last Stub. Survivors don't hand 'em out. They make you survive.
 > **BATTLE:** Night Master Bonnie Graves (Swarmbun Lv 62, Grinmire Lv 62, Mallhorde Lv 63, Carnivoad Lv 64, Apocalypsebun Lv 66) *(+2 per Stub held)*
 > **BONNIE GRAVES (when Apocalypsebun comes out):** Every bunny in the mall, all at once! Hold the line!
 > **BONNIE GRAVES (if you win):** You survived the horde. You survived ME. Here. The Survivor Stub.
@@ -371,7 +371,7 @@ Each Night Master's island had a scene **cut** by the Projectionist's beam (it's
 > **THE PROJECTIONIST:** Tonight's feature is ~~a happy ending~~ a short one. It is called THE END.
 > **THE PROJECTIONIST:** Every night, I cut one more scene. Soon the six Realms below will be ~~home~~ blank.
 > **THE PROJECTIONIST:** When the last scene is cut, the last seal falls. And what was lost comes home.
-> **THE PROJECTIONIST:** I see a new face in the seats. A young Pathfinder. With Wren's ~~eyes~~ stubbornness.
+> **THE PROJECTIONIST:** I see a new face in the seats. A young Echoweaver. With Wren's ~~eyes~~ stubbornness.
 > **THE PROJECTIONIST:** Go home, child. This is not ~~your story~~ a story for children.
 > *(The screen cuts to static. Behind the static, faint, something hoots once.)*
 > *(The lights come back on.)*
@@ -414,7 +414,7 @@ Each Night Master's island had a scene **cut** by the Projectionist's beam (it's
 > - "Hush? Is that you?" → **THE PHONE:** "HOO! Hoo-hoo-hoo!" *(It sounds excited. Then scared.)*
 > - Hoot back. → **THE PHONE:** "...hoo?" *(A pause.)* "HOO!"
 > *(A deep, slow breathing comes on the line, over the hoots. The phone cord turns cold.)*
-> **???:** ...What's your favorite spooky story, little Pathfinder?
+> **???:** ...What's your favorite spooky story, little Echoweaver?
 > **???:** Mine is the one where nobody ever comes. Where the owl waits, and waits.
 > **???:** The owl is MINE. The Editor is MINE. The dark is mine. Hang up.
 > *(The line goes dead. Every porch light on Ring Road goes out.)*
@@ -498,7 +498,7 @@ Each Night Master's island had a scene **cut** by the Projectionist's beam (it's
 > *(A shadow peels away from the wall behind him. Long arms. No face. It rests one hand on his shoulder. His mask flickers.)*
 > **BOGEYREIGN:** Yes. That was the deal. Finish the reel, Edmund.
 > **THE PROJECTIONIST:** Yes. Yes. Finish the reel. ~~Please help me~~ Please leave.
-> **THE PROJECTIONIST:** Then I'll cut you too, young Pathfinder. Places, everyone. Quiet on the set.
+> **THE PROJECTIONIST:** Then I'll cut you too, young Echoweaver. Places, everyone. Quiet on the set.
 > **BATTLE:** The Projectionist (Phantomcaller Lv 76, Dreamslash Lv 76, Bigtopor Lv 77, Sawtusk Lv 77, Slumberfiend Lv 78, Assimilatrix Lv 78)
 > **Battle rules:** every 3 turns, the projector's beam "cuts" the field: all stat changes on both sides reset (a white flash and a "SNIP!").
 > **THE PROJECTIONIST (when sending out Assimilatrix):** It copies whatever it faces. So do I. I copied the dark until I became it.
@@ -523,7 +523,7 @@ Each Night Master's island had a scene **cut** by the Projectionist's beam (it's
 > **EDMUND:** It whispered to me every night. "Erase them, and the owl comes back."
 > **EDMUND:** I wanted to believe it so badly that I stopped listening to anything else.
 > *(Bogeyreign's laugh echoes from somewhere above. The shadow slides up through a hatch in the ceiling, toward the Tower roof.)*
-> **BOGEYREIGN (far away):** You have the old man. I have the owl. And the Taleshard. Sleep well, Pathfinder.
+> **BOGEYREIGN (far away):** You have the old man. I have the owl. And the Taleshard. Sleep well, Echoweaver.
 > **EDMUND:** Hush. It has Hush. It always had Hush. I never even got to see...
 > **EDMUND:** I don't know where it keeps her. Somewhere dark. Somewhere I could never go.
 > **{PLAYER} chooses:**
@@ -667,7 +667,7 @@ Each Night Master's island had a scene **cut** by the Projectionist's beam (it's
 > *(Lastlight walks to the pedestal and lowers her antlers. The lantern swings, and a medallion glints in its light, then fades.)*
 > **EDMUND:** She's asking you to walk with her. All night, across every island, until the sun comes up again.
 > **EDMUND:** And Bogeyreign... it'll want one last show. A real one. Every movie, every rule.
-> **EDMUND:** That's what Pacts are for. Lights up, Pathfinder.
+> **EDMUND:** That's what Pacts are for. Lights up, Echoweaver.
 > *(The Taleshard Echo of the Midnight Taleshard appears in the bag: a small red glowing copy an Echo can hold.)*
 
 **Result:** Midnight Taleshard recovered. Sets `MAR_SHARD`. The Marquee now has a day cycle (day on the islands is a soft golden "matinee"; night is still spooky). Unlocks MAR-T1 and MAR-T2.
@@ -710,7 +710,7 @@ Each Night Master's island had a scene **cut** by the Projectionist's beam (it's
 > **LASTLIGHT (at half HP):** *(She doesn't fall. She plants her hooves. She looks at you like: "Is that all?")*
 > **(if you win):** *(Lastlight bows her antlers. Her lantern and yours glow with one flame. A Pact is written in gold across the Lorebook page.)*
 > **(if you lose):** *(The light goes out. Lastlight is still standing, waiting. She'll be at the dock tomorrow night.)*
-> **SCOUT CALLOWAY (on the Pageturner):** You walked the Final Girl home. Kid, that makes you one too. Final Pathfinder.
+> **SCOUT CALLOWAY (on the Pageturner):** You walked the Final Girl home. Kid, that makes you one too. Final Echoweaver.
 
 **Result:** Lastlight joins at Lv 60. Sets `PACT_LASTLIGHT`.
 
@@ -971,7 +971,7 @@ Each Night Master's island had a scene **cut** by the Projectionist's beam (it's
 > **TOBY:** We'll cover more ground if we split up!
 > **ROXANNE, MILES, PRIYA AND DEB:** NO!
 > *(They turn and see {PLAYER}.)*
-> **ROXANNE:** Oh good, a Pathfinder. Tell him. Tell him the rule.
+> **ROXANNE:** Oh good, an Echoweaver. Tell him. Tell him the rule.
 > **{PLAYER} chooses:**
 > - "Never split up." → **ROXANNE:** "THANK you."
 > - "Splitting up sounds fun." → **ROXANNE:** "Oh no. There's two of them now."
@@ -1005,7 +1005,7 @@ Each Night Master's island had a scene **cut** by the Projectionist's beam (it's
 
 > *(A clockwork factory. Gears turn on every wall. A tiny tricycle squeaks toward {PLAYER}. On it: a wind-up toy hamster with red spiral cheeks and a white face. A Tickit.)*
 > *(It stops. It rings its tiny bell. A crackly voice plays from a tape recorder strapped to the trike.)*
-> **THE GAMEWRIGHT (recording):** Greetings, Pathfinder. Let us play a little game. Mwa. Ha. Ha.
+> **THE GAMEWRIGHT (recording):** Greetings, Echoweaver. Let us play a little game. Mwa. Ha. Ha.
 > **THE GAMEWRIGHT (recording):** Five rooms. Five puzzles. Every trap is perfectly safe. That's the twist.
 > **THE GAMEWRIGHT (recording):** Win, and my little helper will grow. Lose, and... you get confetti. So much confetti.
 > **THE GAMEWRIGHT (recording):** Win, or be... confettied. Mwa ha ha. The confetti is biodegradable.
@@ -1210,7 +1210,7 @@ Every Marquee contact calls about **once per in-game day** (the classics' "phone
 |---|---|
 | **Miss Matinee** (Ticket Booth, calendar) | "Showtime!" / See MAR-E01. After `TRUE_END_DONE`: "Every seat's sold out, sweetheart. Forty years I waited for that." |
 | **Captain Gloam** (Night Ferry) | "Mind the gap between the clouds." / "Ferry stops: Lobby, Farmhouse, Deadmart, Outpost, Thunderhead Bay, and home." / After `HUSH_HOME`: "Your grandpa called me Bartholomew. I might let people do that again." |
-| **Trailer Voice (Vincent)** (a voice from the speakers; talk to the speaker box) | "IN A WORLD... where a Pathfinder talks to a speaker box..." / "I narrate. It's not a choice. It's a calling." / After `MAR_REEL`: "I've never narrated a happy ending before. I'm going to need lozenges." |
+| **Trailer Voice (Vincent)** (a voice from the speakers; talk to the speaker box) | "IN A WORLD... where an Echoweaver talks to a speaker box..." / "I narrate. It's not a choice. It's a calling." / After `MAR_REEL`: "I've never narrated a happy ending before. I'm going to need lozenges." |
 | **Popcorn Pete** (Concessions: Ink Shop) | "Popcorn, Reel Ink, Lantern Oil! The three food groups!" / "Butter? On the popcorn, sure. On the Ink? I've tried. Don't." |
 | **Nurse Velvet** (the Green Room: Healing Inn) | "Rest up, stars. Your Echoes will be camera-ready in a jiffy." / "Lantern refilled too. Free of charge. Nobody should face the dark on empty." |
 | **Jumpy Jen** (by the popcorn machine) | See MAR-E05. "AAAH! Oh. You again. Hi. AAAH. Sorry. Reflex." |
@@ -1364,7 +1364,7 @@ Every Marquee contact calls about **once per in-game day** (the classics' "phone
 **Reward:** **Quillion** joins (Lv 70). The Lorebook's seventh tab is complete. The subtitle is now *The Seven Realms* everywhere. Sets `QUILLION_JOINED`, `TRUE_END_DONE`
 
 > *(Night. The hill above Prologue Village. Everyone is here: Grandpa Wren, Edmund with Hush on his shoulder, Professor Inkwell, Sage, Lexa. A picnic blanket. A basket of Grandpa's rolls.)*
-> **PROFESSOR INKWELL:** Fourteen Pacts! Fourteen! Do you know how many Pathfinders have done that?
+> **PROFESSOR INKWELL:** Fourteen Pacts! Fourteen! Do you know how many Echoweavers have done that?
 > **PROFESSOR INKWELL:** Footnote! None! The answer is none! I checked every book. I asked the shelves.
 > **SAGE:** She really did ask the shelves. They said "no comment."
 > **GRANDPA WREN:** This is the spot, Eddie. Remember? Forty years ago. Right here.
@@ -1388,7 +1388,7 @@ Every Marquee contact calls about **once per in-game day** (the classics' "phone
 > **QUILLION:** Fourteen Sovereigns walk with you. Every Realm's best and worst, side by side.
 > **QUILLION:** Now, one last Trial. Every rule of every story, all at once. Show me you know them all.
 > **{PLAYER} chooses:**
-> - "Let's write it." → **QUILLION:** "Then pick up your pen, Pathfinder."
+> - "Let's write it." → **QUILLION:** "Then pick up your pen, Echoweaver."
 > - "Can I eat a roll first?" → **GRANDPA WREN:** "That's my sprout! Here. Rye not?" *(The player eats a roll. Full HP restored.)* **QUILLION:** "...Then pick up your pen."
 > **BATTLE (Origin Trial):** Quillion Lv 80
 > **Trial rule:** every 2 turns, one Realm's rule switches on (and the previous one switches off), in a random order:
@@ -1417,7 +1417,7 @@ Every Marquee contact calls about **once per in-game day** (the classics' "phone
 > **GRANDPA WREN:** Eddie, that's charcoal.
 > **EDMUND:** It's toast with a strong point of view.
 > **GRANDPA WREN:** Forty years and you still can't make toast. Some things never change. Thank goodness.
-> *(Scene B: the hill, dawn. Grandpa and Edmund in old Pathfinder coats, packs on their backs, Hush on Edmund's hat.)*
+> *(Scene B: the hill, dawn. Grandpa and Edmund in old Echoweaver coats, packs on their backs, Hush on Edmund's hat.)*
 > **GRANDPA WREN:** One more Realm, Eddie. Just the two of us. Like old times.
 > **EDMUND:** Like old times. But this time, I'll carry the sleeping bag.
 > **GRANDPA WREN:** And the bakery?
@@ -1732,7 +1732,7 @@ Every name below is new. Each has a verbal habit, so they sound like someone. Qu
 | **Odile Noir** | A café singer on Gaslight Street | Silent Backlot, Gaslight Street | Smoky voice, talks about shadows like old friends | "Every shadow on this street has a cat in it, chéri. Look closer." | Tip (Pantherin) |
 | **Buck Starling** | Owner and projectionist of the drive-in | Starlite Drive-In, the booth | Talks like a 1950s radio ad. Calls everyone "folks" | "Folks! Tonight! TWO features! ONE low price! ZERO refunds!" | MAR-S19, X02 |
 | **Carhop Dolly Swift** | Roller-skating waitress at the snack bar | Starlite Drive-In, snack bar | Talks very fast, never stops skating | "Order up! Hurry up! Shake a leg, the sauce gets cold!" | MAR-S22 |
-| **Colonel Myrtle Sandoval** | An army officer who studies the desert ants | Starlite Drive-In, her jeep | Barks orders, keeps a tally board of everything | "Tally, Pathfinder! Thirty wins! I want THIRTY marks on that board!" | MAR-E08 |
+| **Colonel Myrtle Sandoval** | An army officer who studies the desert ants | Starlite Drive-In, her jeep | Barks orders, keeps a tally board of everything | "Tally, Echoweaver! Thirty wins! I want THIRTY marks on that board!" | MAR-E08 |
 | **Prospector Earlene Dunn** | A desert handywoman who listens to the ground | Starlite Drive-In, the Mesa | Talks in a whisper, puts her ear on rocks | "Shh. Hear that? No? That's the scary part. It's quiet." | MAR-E08 |
 | **Mechanic Roz Tread** | Runs the drive-in's body shop | Starlite Drive-In, back lot | Grease on her nose, loves "self-healing" cars | "Dents? Pfft. My cars fix their own dents. Mostly out of spite." | MAR-E10 |
 | **Percival Buzzwell** | Showman of the Shiver Theater | Starlite Drive-In, the Shiver Theater | A gimmick king. Shouts "SCREAM!" at random | "Ladies, gents, and Echoes! When the lights go out... SCREAM!" | MAR-E07 |
@@ -2638,7 +2638,7 @@ Every name below is new. Each has a verbal habit, so they sound like someone. Qu
 > **TESS DAYBREAK:** I think if somebody unmasks it, the day finally ends. But I can never catch it.
 > **{PLAYER} chooses:**
 > - "Let's catch it together." → **TESS DAYBREAK:** "Together? Nobody's ever been in the loop with me. ...Okay. Let's go."
-> - "How many loops have you tried?" → **TESS DAYBREAK:** "Four thousand, three hundred and twelve. This is the first one with a Pathfinder."
+> - "How many loops have you tried?" → **TESS DAYBREAK:** "Four thousand, three hundred and twelve. This is the first one with an Echoweaver."
 > **Loop mechanic:** The party runs from 9 PM to midnight in about 3 minutes of play. Each loop, the masked thing appears somewhere different. If it splats your lead with frosting (a jump-scare battle you can't win yet), your lead "faints" (silly, sticky, unhurt) and you wake at 9 PM, revived. Each loop gives one clue. The game counts each faint-and-revive.
 > *(Loop 1: it jumps from the closet. SPLAT. Wake up. Tess hands you cake.)*
 > **TESS DAYBREAK:** Welcome to my life. Have cake. You'll want the energy.
@@ -3611,7 +3611,7 @@ Every name below is new. Each has a verbal habit, so they sound like someone. Qu
 > **TRAILER VOICE:** ...where the fog came home... to a lighthouse... that kept its light...
 > **TRAILER VOICE:** ...where a hotel... finally had a guest... and a typewriter... finished a sentence...
 > **TRAILER VOICE:** ...where the screens... let somebody in... and the woods... got the truth... or a really good story...
-> **TRAILER VOICE:** ...ONE Pathfinder... and ONE old man with a red pen... learned the difference... between an ending... and a cut.
+> **TRAILER VOICE:** ...ONE Echoweaver... and ONE old man with a red pen... learned the difference... between an ending... and a cut.
 > **TRAILER VOICE:** THE MIDNIGHT MARQUEE. *(beat)* ...Now showing. Everywhere.
 > *(Applause. Real applause. Director Crank's title card reads: [TITLE CARD: APPLAUSE!] and then, below it, in shaky handwriting: [TITLE CARD: ...I CAN HEAR IT.])*
 > **MISS MATINEE:** Vincent! You're BACK!
@@ -3654,7 +3654,7 @@ Lines marked **Tip** explain an Ascension that isn't taught in a quest above.
 | NPC | Lines |
 |---|---|
 | **Buck Starling** | See MAR-S19, S21. "Folks! Tonight! Popcorn! Tomorrow! More popcorn!" |
-| **Carhop Dolly Swift** | See MAR-S22. "Order up! Hurry up! Honey, you look like a cheeseburger kind of Pathfinder." |
+| **Carhop Dolly Swift** | See MAR-S22. "Order up! Hurry up! Honey, you look like a cheeseburger kind of Echoweaver." |
 | **Colonel Myrtle Sandoval** | See MAR-E08. "Tally! Every win a mark! Every mark a medal! I don't have medals. Marks." |
 | **Prospector Earlene Dunn** | See MAR-E08. "Shh. ...Okay, you can talk now. It went the other way." |
 | **Mechanic Roz Tread** | See MAR-E10. "That car's got feelings. Don't kick the tires. It remembers." |
@@ -3715,7 +3715,7 @@ Lines marked **Tip** explain an Ascension that isn't taught in a quest above.
 | NPC | Where | Lines |
 |---|---|---|
 | **Daisy Swale** | Dreamlane High | See MAR-S26. "LOUD. Sorry. I'm working on it. I'm working on it LOUDLY." |
-| **DJ Sparkle Tran** | Dreamlane High | "This next one's for the Pathfinder who stood on stage covered in glitter! Legend!" |
+| **DJ Sparkle Tran** | Dreamlane High | "This next one's for the Echoweaver who stood on stage covered in glitter! Legend!" |
 | **Mr. Percy Quinn** | Dreamlane Elementary | **Tip:** "Class, please stop thinking in unison. Lambsights become Flockminds at Lv 25 if there are two Mind types in your party. They think together." / "Flockmind to Hivewool at Lv 45. A whole class, thinking one big fluffy thought. I need a raise." |
 | **Tess Daybreak** | Dreamlane, the birthday house | See MAR-S28. "It's Wednesday! I've never had a Wednesday! It's AMAZING. Nothing happens!" |
 | **Rusty Furrow** | The Old Farmhouse, Tomato Patch | **Tip:** "They ROLL! Tomatumbles roll in threes! Have the Tomatumble and two more Tomatumble-line pals in your party, Lv 25: Saucerush!" / "Two Saucerushes count too! Any Tomatumble-line! Grandma says I'm too excited about this. I'm the RIGHT amount of excited." |

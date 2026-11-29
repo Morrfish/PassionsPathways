@@ -19,6 +19,11 @@ Read this first when continuing the project in a new Claude chat. Branch: `claud
 - Creature sprites: feet and base kept clear by default (no buildings, terrain, pedestals). Things at the feet are allowed only if they look good, and follower walk sheets are strictest because they must move with the player. Spirit partners, companions, auras and floating weapons that are part of a design ARE allowed (owner, 2026-11-28). Check hands and grips. SAK-14 Gogomingo/Standingo redo requested with their spirit fighter.
 
 ## Open to-do list (in order)
+0. NEW (owner feedback 2026-11-29, after playing): Sakuraden's first Seal is far too easy and Petalfall feels empty. Rebuild the Sakuraden opening in the game:
+   - The Rift Gate drops the player OUTSIDE town on a new route (e.g. "Torii Path"), with tall grass, wild Echoes and Challenger Echoweaver trainers, before reaching Petalfall.
+   - Petalfall becomes a full town: many buildings you can enter, lots of NPCs (several with Echoes to battle), side quests and errands from `story/02_SAKURADEN.md` (including its Expanded section).
+   - The Fist Seal takes real work: several required tasks in town and on the routes, more trainers, and a dojo gauntlet of students before Hayate, with tougher teams.
+   - The player is now called an **Echoweaver** (renamed from Pathfinder everywhere on 2026-11-29).
 1. DONE 2026-11-28: `WORLD_ART_PROMPTS.md` / `world_art.csv` (from `tools/build_world_art.py`, 2,382 prompts, 3,576 images) uploaded to Drive "4 Project Files" in parts (`world_art_parts/`, Drive limit ~3 MB). Still to build: process_sprites support for green-guide player layers, 4-row NPC sheets, 4x3 icon sheets, black-background effects.
 2. DONE through batch 08 (2026-11-29): SAK-08 to SAK-31 approved, 174 creatures with art. Multi-form families may arrive as per-branch sheet sets (e.g. SAK-26-WIND-XF): process them with `tools/process_subset.py` (runs process_sprites on a list of dex numbers). Use `--clear-holes` for white trapped inside closed shapes. Next: ChatGPT continues after SAK-31; check "6 Messages" for new batch notes.
 3. Still waiting on ChatGPT: SAK-06-W-r3 (Stretchcap row), Toonvale redos TOO-01/03/04/06 (original animals, own outfits), TOO-07 Doodlet F/B/I cleanup. CAP-03 hero/villain branch and all Sovereign 2-form sheets need engine support before they can go in.
