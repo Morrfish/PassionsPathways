@@ -11,7 +11,7 @@ Voice: formal and mythic, but warm and sometimes funny. The keepers of Pantheos 
 
 Pantheos is a sky of floating temple districts above a sea of gold-lit clouds. Six districts circle a central plaza, all linked by the **Sky Bridge**, a great ring of white stone arches that hums when the wind passes through it. At the top of the ring's tallest arch sits the **Horizon Altar**, where the **Legend Taleshard** (gold) rests between the sun and the night.
 
-The Margin's Rift Gate opens onto **the Threshold**, a stone landing at the edge of Concordia.
+The Margin's Rift Gate opens onto **the Threshold**, a stone landing on a cloud below Concordia. The **Pilgrim's Stair** (wild Echoes, four Challengers) climbs from it to Concordia's gate. *(Layout rule 2026-11-29: see "Realm layout" at the end of this file.)*
 
 ### Map
 
@@ -3415,3 +3415,27 @@ Every evolution of every new family, with its requirement exactly as in the rost
 | Vesperpup | Duskherald | Starguide Lv 50 during a new moon | Night-runner Yaotl; Star-reader Ennu (Star-reader's Chart) |
 | Primordrake | Brinemother → Firstdeep | Level up in the Saltdeep during a thunderstorm; then Max Bond and level up | Sea-skald Brynja: "The salt-dragon wakes fully in a storm. After that, only friendship can make her the first sea again." |
 | Cuneibull | Palacegard → Gatecolossus | Win 30 battles on the Sky Bridge with it in your party (Span Tally); Lv 58 at the Lapis Ziggurat | Bridgewarden Hector; Tablet-Keeper Belit, Lapis Ziggurat |
+
+
+---
+
+## Realm layout: arrival route, busy towns and Seals that take real work (owner rule, 2026-11-29)
+
+*Same pattern as Sakuraden (`02_SAKURADEN.md` Section 14, built and playable there): the Rift Gate leaves the player OUTSIDE the first town, on a route with wild Echoes and Challenger Echoweavers; every town is full of buildings to enter, NPCs with Echoes to battle, errands and side quests; and every Seal needs required tasks plus a gauntlet of the Master's people before the Master. This section is the design for when Pantheos is built. Challenger teams use this Realm's wild Echoes for the current tier, about 2 levels above the wild ones. Gauntlet teams are about 3 to 4 levels below the Master's ace, and the Master's ace is about 4 levels above the gauntlet.*
+
+### Arrival route: the Pilgrim's Stair
+**The Threshold** (Rift landing) now sits on a cloud below Concordia. The **Pilgrim's Stair** climbs from it in long switchbacks of white stone, laurel bushes and cloud "tall grass" up to Concordia's gate.
+- **Wild Echoes:** Hootlet, Mochibun (rare), Fawnling, Hearthling (dusk, at the stair shrine), Duatpup (dusk and night).
+- **Gatekeeper Ianus** (two faces, both polite) rests your Echoes at the Threshold shrine.
+- **Challengers:** PILGRIM THEO ("Our eyes met under the sky! The gods want a good show!"), OLIVE-PICKER DAPHNE, YOUNG SKALD ARNE, LANTERN-SELLER WEN.
+
+### Concordia (buildings to enter)
+The Hall of Many Voices (High Archon Selene), the Shrine of First Offerings, the Healing Inn, the Ink Shop, the Storyteller's Steps amphitheater, the Pilgrims' Hostel, the Bakery of Many Breads, the Scribes' Library, the Lamp-Lighters' tower, Pilgrim Pier (after `PAN_MET_SELENE`).
+**NPCs with Echoes:** one visiting Echoweaver from each district (Greek, Egyptian, Norse, Chinese, Celtic, Mesoamerican), each with their district's Echoes.
+**Errands:** light the 6 district lamps; carry offerings to the Shrine for 3 pilgrims; find 3 lost scrolls for the Scribes' Library; the Bakery's six-breads delivery.
+
+### The four Seals
+- **Laurel Seal (Oracle Delphine, Oracle's Spring).** Required: `PAN_MET_SELENE`; beat the 4 Pilgrim's Stair Challengers and the Span of Laurels trainers; Potters' Row errand (mend 3 broken amphorae). Gauntlet of the Spring's acolytes: **ACOLYTE IRENE**, **ACOLYTE NIKO**, **SIBYL APHRA**. Then Delphine.
+- **Scarab Seal (Pharaoh Sefu, Hall of Scales).** Required: the Great Pyramid's three lit chambers; the River of Stars ferry errand; beat the Span of Reeds trainers. Gauntlet: **SCRIBE KHAY**, **TOMB GUARD NEB**, **VIZIER TIYE**. Then Sefu.
+- **Rune Seal (Skald Bjorn, the Longhall).** Required: carve 3 missing verses onto the Saga Wall (one from each Skaldhall elder's story battle); the Rune Forge errand; beat the Span of Runes trainers in the snow. Gauntlet down the Longhall benches: **SHIELD-MAIDEN ASTRID**, **RUNESMITH OLAF**, **SAGA-KEEPER SIGRUN**. Then Bjorn.
+- **Plume Seal (Priestess Itzel, the Wind Temple).** Required: win a Ballcourt match; return 5 lost feathers to the Feather Market; beat the Span of Plumes trainers. Gauntlet up the temple steps: **BALLPLAYER TOCHTLI**, **FEATHER-WEAVER XOCHI**, **WIND-KEEPER EHECATL**. Then Itzel.

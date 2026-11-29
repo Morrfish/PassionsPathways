@@ -18,6 +18,7 @@ People here talk in gamer slang, count everything, and wink at the camera. Tutor
 | Place | What it is | Notes |
 |---|---|---|
 | **The Start Screen** | Where the Margin path ends. A giant floating "PRESS START" sign over a pixel doorway | Rift arrival point |
+| **Level 0-1: the Tutorial Meadow** | Arrival route from the Start Screen to Spawn Point | Wild Echoes, four Challengers *(Layout rule 2026-11-29: see "Realm layout" at the end of this file.)* |
 | **Spawn Point** | Starting town on the 8-bit plains. Square houses, square trees, square cows | Save Point Inn, Ink Shop, TIPS appears here |
 | **Level 1-1 Plains** | Route of flat green plains with floating ? blocks, pipes and gold rings | Twist tutorial (RES-M02) |
 | **Sporewood** | A forest of giant mushrooms, bounce caps and vines | Power-up quests start here |
@@ -3542,3 +3543,27 @@ Every Ascension of every new family, and where the game supplies it.
 | Blankit (Callkit) | Eidolkit | Lv 50 in New Game+ (`RES_NGPLUS`) | Guildmistress Ivy, Class Hall ("Pick a path. Walk it well. Then walk it again.") |
 
 New items: **Spin Disc** (Retro Collector Rex, the Bonus Basement) and **Gold Mic** (MC Mixtape, the Beat Floor).
+
+
+---
+
+## Realm layout: arrival route, busy towns and Seals that take real work (owner rule, 2026-11-29)
+
+*Same pattern as Sakuraden (`02_SAKURADEN.md` Section 14, built and playable there): the Rift Gate leaves the player OUTSIDE the first town, on a route with wild Echoes and Challenger Echoweavers; every town is full of buildings to enter, NPCs with Echoes to battle, errands and side quests; and every Seal needs required tasks plus a gauntlet of the Master's people before the Master. This section is the design for when Respawn Reach is built. Challenger teams use this Realm's wild Echoes for the current tier, about 2 levels above the wild ones. Gauntlet teams are about 3 to 4 levels below the Master's ace, and the Master's ace is about 4 levels above the gauntlet.*
+
+### Arrival route: Level 0-1, the Tutorial Meadow
+**The Start Screen** stays the arrival point, but Spawn Point is now a short walk away. **Level 0-1: the Tutorial Meadow** is a bright 8-bit field of floating ? blocks, square bushes and pixel "tall grass," with on-screen hint bubbles that pop up and say obvious things.
+- **Wild Echoes:** Rollpip, Quadlet, Chompip, Bitling, Shroomy (rare).
+- **TIPS** (the floating hint box) rests your Echoes at a Save Point by the PRESS START sign.
+- **Challengers:** SPEEDRUN KID FRAMES ("Our sprites touched! That's a battle! It's in the manual!"), BUTTON-MASHER BEA, COMPLETIONIST CARL (100% team), NPC NPC (an NPC whose name is NPC).
+
+### Spawn Point (buildings to enter)
+The Save Point Inn, the Ink Shop, the Item Shop with infinite stock, the Mayor's square house, the Square Cow Barn, the Bug Report Office, the Options Menu Hall, the Tutorial School, two square homes, the Well that says "WELL."
+**NPCs with Echoes:** the Tutorial School teacher, Barn Kid Pixel Pat, Bug Reporter Bugsby, the Mayor's speedrunning grandson.
+**Errands:** herd 3 square cows back into the barn; file 3 bug reports (find 3 glitches in town); fetch 4 coins from the Tutorial Meadow ? blocks for the Item Shop; teach the Tutorial School's class (a quiz battle).
+
+### The four Seals
+- **Split Seal (Speedrunner Zip, Turbo Loop).** Required: RES-M04; beat the Tutorial Meadow and Level 1-1 trainers; set a qualifying lap on Turbo Loop. Gauntlet in the pit lane: **PIT CREW PISTON**, **RIVAL RACER DRIFT**, **TEAM MANAGER LAPS**. Then Zip.
+- **Block Seal (Builder Bex, Blockton build site).** Required: deliver 3 ore types from the Deep Mine (each floor has a Miner battle); help 3 Blockton builders finish a house. Gauntlet across the scaffolding: **FOREWOMAN BRICKS**, **CRANE OPERATOR STACK**, **APPRENTICE CUBE**. Then Bex.
+- **Token Seal (Arcade King Pix, Joystick Palace).** Required: RES-M05; high scores on Stack Attack and Pellet Maze; win 5 prize-counter tickets in battles in Coin-Op City. Gauntlet, one per Palace floor: **CHAMP OF FLOOR 1 COINSLOT**, **CLAW MACHINE QUEEN GRABBY**, **HIGH-SCORE HOLDER ACE**. Then Pix.
+- **Key Seal (Dungeon Master Lyle, the Den).** Required: clear 3 Checkpoint Keep side dungeons (puzzle rooms with a mini-boss); Retro Rhoda's "fair play" errand. Gauntlet of the Keep's party: **ROGUE STEALTHA**, **CLERIC HEALIA**, **PALADIN SIR CHECKSUM**. Then Lyle.

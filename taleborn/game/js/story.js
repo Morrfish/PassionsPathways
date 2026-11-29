@@ -234,49 +234,8 @@ window.TB = window.TB || {};
       TB.save();
       await say("(You step through. White light. The sound of pages turning...)");
       await TB.fade(500, true);
-      TB.world.load("petalfall", 17, 5, "down");
+      TB.world.load("torii_path", 12, 5, "down");
       await TB.fade(500, false);
-    },
-    async riftGate() {
-      if (!TB.flag("PROLOGUE_DONE")) { await say("The Rift Gate hums quietly. Quillion's carved feathers glow, one by one. Seven of them."); return; }
-      const inVillage = TB.world.map === TB.MAPS.village;
-      const p = await choose([inVillage ? "Go to Sakuraden" : "Go to Prologue Village", "Stay here"], "The Rift Gate hums. Where to?");
-      if (p !== 0) return;
-      await TB.fade(400, true);
-      if (inVillage) TB.world.load("petalfall", 17, 5, "down"); else TB.world.load("village", 17, 5, "down");
-      await TB.fade(400, false);
-    },
-    // ---------------- SAK-M01 ----------------
-    async sakArrival() {
-      await TB.wait(300);
-      await say("(Pink light. Petals swirl. You tumble out under a giant red torii gate. Somewhere, a gong rings by itself.)");
-      await say("★ SAKURADEN — EPISODE 1: THE JOURNEY BEGINS! ★");
-      const c = await choose(["Did... a title card just appear?", "Cool!"]);
-      await say(c === 0 ? "(A second card appears: 'YES.')" : "(The title card sparkles, pleased.)");
-      if (S().flags.FIRST_REALM === "Sakuraden") await say("({STARTER} jumps out of the Lorebook and sniffs the air. Its eyes go wide. It knows this place. It's home.)");
-      await say("???", "Ohhh? A new face, arriving with the petals?");
-      await say("(An old man in a white gi lands from a tree. He does not use the stairs. He never uses the stairs.)");
-      await say("HAYATE", "I am Hayate, sensei of the Ippo Dojo. Hm! You have the eyes of a beginner. Good. Beginners grow the fastest!");
-      await say("HAYATE", "Welcome to Sakuraden, where every day is a new episode. Here, we have three rules.");
-      await say("HAYATE", "One: never give up. Two: a rival is just a friend who pushes you. Three... never, EVER skip lunch.");
-      await say("(His stomach growls like a thunderstorm.)");
-      await say("HAYATE", "...Which is now. Come! Ramen Daisuke's broth waits for no one!");
-      await say("DAISUKE", "Sensei! The usual? Extra egg, extra noodles, extra EXTRA? And one for the newcomer? A first bowl in Sakuraden!");
-      await say("(A bowl the size of a bathtub lands in front of you.)");
-      const c2 = await choose(["I'll finish it!", "This is... a lot of noodles."]);
-      await say("DAISUKE", c2 === 0 ? "THAT'S THE SPIRIT!" : "Share with your partner! Food tastes better with friends!");
-      await say("HAYATE", "Now. Sakuraden has a problem. Yesterday, on Blossom Road, the cherry trees... went white. Blank. Like unfinished drawings.");
-      await say("HAYATE", "Grey-hooded people were seen there, with a ninja leading them.");
-      await say("HAYATE", "Rest at the inn. Visit my dojo when you're ready. An Echoweaver must earn a Fist Seal!");
-      TB.give("sakuraink", 5); TB.give("riceball", 3);
-      await notice("Got 5 Sakura Inks and 3 Rice Balls!");
-      TB.setFlag("SAK_ARRIVED"); S().lastHeal = { map: "petalfall", x: 25, y: 9 };
-      await say("(Blossom Road is south of the village. The Ippo Dojo is to the west.)");
-    },
-    async ramenTalk() {
-      if (!TB.flag("SAK_ARRIVED")) return;
-      await say("DAISUKE", "Welcome back! One bowl, extra EXTRA! Eat it with your whole heart!");
-      if (S().party.length) { TB.healParty(); await say("(Your Echoes slurp noodles happily. They're fully rested!)"); }
     },
     // ---------------- SAK-M02 ----------------
     async blankBlossoms() {
@@ -366,71 +325,6 @@ window.TB = window.TB || {};
       if (TB.flag("SAK_SEAL_1")) await say("Your Fist Seal glows... but the path to Kagemori Forest is still being written. (Coming in the next update!)");
       else await say("A thick wall of bamboo. An Echo could Cut through it with a Fist Seal from the Ippo Dojo.");
     },
-    async momo() {
-      if (TB.flag("MOMO_BEATEN")) { await say("MOMO", "My Mewlet says you're cool. I'm going to train until it says I'M cool."); return; }
-      const r = await TB.battle({ bg: "sakura", trainer: trainer("PETAL KID MOMO", TB.LOOKS.kid, [TB.makeMon(sp("Fledgedge"), 5), TB.makeMon(sp("Mewlet"), 6)], {
-        intro: ["You walked into my petal patch! That means we battle! It's the rules!"], winLines: ["Awww! My petals got scattered!"], prize: 120,
-      }) });
-      if (r === "win") {
-        TB.setFlag("MOMO_BEATEN");
-        await say("MOMO", "Okay, okay, you win! Here. My lucky petal hairpin. It helps you find shy Echoes. I'll get another one!");
-        await TB.giveGear("petal_pin");
-      } else await TB.whiteout();
-    },
-    // ---------------- SAK-C1 ----------------
-    async taroTalk() {
-      if (TB.flag("SAK_SEAL_1")) { await say("TARO", "Thirty-three losses and counting! And two new students! They're both terrible. It's wonderful!"); return; }
-      if (TB.flag("TARO_SPAR")) { await say("TARO", "I'm not quitting! I'm gonna lose THIRTY-THREE TIMES IF I HAVE TO!"); return; }
-      await say("TARO", "Hi, {PLAYER}. I'm... training. Totally fine. Talk to Sensei.");
-    },
-    async hayateTalk() {
-      if (TB.flag("SAK_SEAL_1")) {
-        await say("HAYATE", "Taro has been training non-stop. He even signed up two new students. Twins. They are both terrible. It's wonderful.");
-        return;
-      }
-      if (!TB.flag("TARO_SPAR")) {
-        await say("HAYATE", "Ah, {PLAYER}. You've come for the Fist Seal. Before that, a favor. Taro has... lost his fire.");
-        await say("TARO", "I haven't lost anything! I'm fine! I'm TRAINING!");
-        await say("(Taro punches the sandbag. It doesn't move. Taro sniffs.)");
-        await say("HAYATE", "Every other student left for the big city dojos. Taro stayed. But yesterday he lost to a kid from Kizuna City. Badly.");
-        await say("TARO", "He said our dojo was a 'loser dojo.' Maybe he's right. I've lost thirty-one battles in a row.");
-        await say("HAYATE", "Thirty-TWO. I was counting. I'm proud of every one.");
-        await say("TARO", "Sensei! That doesn't HELP!");
-        await say("HAYATE", "{PLAYER}. Spar with him. Not to win. To remind him why he started.");
-        let stood = false;
-        await TB.battle({ bg: "dojo", noWhiteout: true, endure: async () => {
-          stood = true;
-          await say("(Taro's Kipkip should have fainted... but it refuses. It stands up.)");
-          await say("TARO", "It's... still standing. Why is it still standing?");
-          const c = await choose(["Because it believes in you.", "Because you never gave up on IT."]);
-          await say("TARO", "...!");
-        }, trainer: trainer("TARO", TB.LOOKS.taro, [TB.makeMon(sp("Kipkip"), 8)], { intro: ["Okay. Okay! Let's do this! Don't hold back!"] }) });
-        TB.healParty();
-        await say("TARO", "Thirty-two losses. And it stayed with me every time. ...Okay. OKAY! I'm not quitting!");
-        await say("TARO", "I'm gonna lose THIRTY-THREE TIMES IF I HAVE TO!");
-        await say("HAYATE", "...That's not exactly the lesson, but I'll take it!");
-        await say("TARO", "Thanks, {PLAYER}. When I'm the greatest, I'll say you were my first real rival!");
-        TB.setFlag("TARO_SPAR");
-      }
-      await say("HAYATE", "Now. The Fist Seal. My challenge is simple. Show me your spirit! Hold nothing back! And if you fall... get up!");
-      const c = await choose(["I'm ready!", "Not yet."]);
-      if (c !== 0) { await say("HAYATE", "A wise warrior knows when to wait. Eat something first."); return; }
-      await say("HAYATE", "Then show me your spirit!");
-      const r = await TB.battle({ bg: "dojo", trainer: trainer("SENSEI HAYATE", TB.LOOKS.hayate, [TB.makeMon(sp("Kunikit"), 10), TB.makeMon(sp("Kiyaru"), 12)], {
-        lastLine: "This is where the music changes! GO, KIYARU!",
-        winLines: ["...!", "HA HA HA! Magnificent! My bones are rattling and my heart is singing!", "You fought like someone who knows why they fight. That's the real Ki."],
-        loseLines: ["Down, but not out! Get up, eat a rice ball, and come again!"], prize: 1200,
-      }) });
-      if (r !== "win") { if (!(S().bag.riceball > 0)) TB.give("riceball", 1); await TB.whiteout(); return; }
-      TB.setFlag("SAK_SEAL_1"); S().seals = (S().seals || 0) + 1;
-      await notice("Got the Fist Seal!");
-      await say("HAYATE", "And this gi! Every student of my dojo wears one. Train hard in it, and your Echoes will grow fast!");
-      await TB.giveGear("dojo_gi");
-      TB.give("chaptercandy", 2); await notice("Got 2 Chapter Candy!");
-      await say("HAYATE", "Take the Fist Seal. With it, your Echoes can Cut the bamboo thickets. Kagemori Forest is past the bamboo. Hm! I hear the ninjas there are in trouble.");
-      TB.save();
-      await say("★ You've finished the Phase 1 demo of TALEBORN! ★");
-      await say("Thanks for playing! Kagemori Forest, Kizuna City and the other Realms are coming in the next updates. Your game has been saved, and you can keep exploring and training.");
-    },
+    // Rift Gate, the Sakuraden arrival, Taro, Hayate and the Fist Seal live in sakuraden.js.
   };
 })(window.TB);

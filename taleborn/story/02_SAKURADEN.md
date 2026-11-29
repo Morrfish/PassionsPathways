@@ -41,8 +41,9 @@ It grew from the stories of trainees who never give up, ninjas in moonlit forest
 ### The map
 | Place | Kind | What's there |
 |---|---|---|
-| **Rift Gate Torii** | Margin link | A red gate of floating petals where the Margin opens. Arrival point |
-| **Petalfall Village** | Town | Hayate's **Ippo Dojo**, Ramen Daisuke, Healing Inn, Ink Shop, the Wishing Well |
+| **Rift Gate Torii** | Margin link | A red gate of floating petals where the Margin opens. Arrival point, at the top of the Torii Path. Gate Keeper Ryo rests your Echoes here |
+| **Torii Path** | Arrival route | A winding stone path of lanterns and tall grass from the Rift Gate down to Petalfall. Wild Echoes and four Challenger Echoweavers (see Section 14) |
+| **Petalfall Village** | Town | Ten buildings you can enter: Hayate's **Ippo Dojo**, Ramen Daisuke, Healing Inn, Ink Shop, Hanagasa Tailors, Grandma Fumiko's house, the Twelve Stones shrine, Old Man Genji's house, Haru and Natsu's house, Isamu's farmhouse. The Wishing Well in the plaza. The Rice Paddies to the east |
 | **Blossom Road** | Route 1 | Cherry fields, rice paddies, stone lanterns |
 | **Kagemori Forest** | Route / dungeon | Bamboo ninja forest. Hidden camp of the **Kagemori Ninja Academy** |
 | **Kizuna City** | Big town | Neon tower blocks, **the Neon Hangar** (Rin's base), noodle stalls, arcades, the monorail |
@@ -54,12 +55,14 @@ It grew from the stories of trainees who never give up, ninjas in moonlit forest
 | **Ichiban Steps** | Landmark | A mountain path of a thousand steps. The "Limit Break" chapter |
 | **Final Arc Peak** | Dungeon | The tallest mountain. The **Sakura Spire** at its top holds the Blossom Taleshard. Admin Kage's hideout, the **Blank Pagoda**, is built into the cliff below it |
 
-**Route order (suggested):** Rift Gate Torii → Petalfall → Blossom Road → Kagemori Forest → Kizuna City (+ Starfall Academy) → Shiokaze Harbor → Moonless Tunnel → Yuugure → Hinode Castle → Ichiban Steps → Final Arc Peak.
+**Route order (suggested):** Rift Gate Torii → Torii Path → Petalfall (+ Rice Paddies) → Blossom Road → Kagemori Forest → Kizuna City (+ Starfall Academy) → Shiokaze Harbor → Moonless Tunnel → Yuugure → Hinode Castle → Ichiban Steps → Final Arc Peak.
 
 ### Wild Echoes
 | Area | Echoes |
 |---|---|
-| Blossom Road | Fledgedge, Mewlet, Ottskip (by the rice paddies) |
+| Torii Path | Fledgedge, Mewlet, Tobikko, Tsugibun, Kunikit (rare) (Lv 3 to 6) |
+| Petalfall Rice Paddies | Ottskip, Tsugibun, Kabebit, Mewlet (Lv 4 to 7) |
+| Blossom Road | Fledgedge, Mewlet, Ottskip (by the rice paddies), Spinoose, Kizutachi (rare), Kunikit (rare) (Lv 5 to 8) |
 | Kagemori Forest | Kunikit, Fledgedge, Nightpip (at night, a visitor from Capeworth) |
 | Kizuna City outskirts | Mechakko, Tinkerbeetle |
 | Shiokaze Bay (Surf) | Ottskip, Buccotter, Spongelet |
@@ -75,8 +78,10 @@ It grew from the stories of trainees who never give up, ninjas in moonlit forest
 
 ### SAK-M01: "Episode One!"
 **Type:** Main
-**Where:** Rift Gate Torii → Petalfall Village   **Trigger:** first time the player steps through the Rift Gate into Sakuraden   **Needs:** none
-**Reward:** Sakura Ink x5, Rice Ball x3, Town Map page. Sets `SAK_ARRIVED`.
+**Where:** Rift Gate Torii (top of the Torii Path) → walk the Torii Path → Petalfall Village   **Trigger:** first time the player steps through the Rift Gate into Sakuraden   **Needs:** none
+**Reward:** Sakura Ink x5, Rice Ball x3, Town Map page. Sets `SAK_ARRIVED` (on the Torii Path) and `SAK_RAMEN` (the first bowl in Petalfall).
+
+*(Realm layout rule, 2026-11-29: the Rift Gate leaves the player OUTSIDE town. Hayate meets the player under the torii, warns them about the Challengers on the path, and leaps away. The player walks the whole Torii Path, past wild Echoes and Challenger Echoweavers, to reach Petalfall. The ramen scene plays on arrival in Petalfall, with Hayate already sitting outside Ramen Daisuke.)*
 
 > *(Pink light. Petals swirl. The player tumbles out under a giant red torii gate. Somewhere, a gong rings by itself.)*
 > *(A title card slams onto the screen: "SAKURADEN — EPISODE 1: THE JOURNEY BEGINS!")*
@@ -107,10 +112,14 @@ It grew from the stories of trainees who never give up, ninjas in moonlit forest
 > **HAYATE:** "Two: a rival is just a friend who pushes you."
 > **HAYATE:** "Three... never, EVER skip lunch."
 > *(His stomach growls like a thunderstorm.)*
-> **HAYATE:** "...Which is now. Come! Ramen Daisuke's broth waits for no one!"
-> *(Cut to Petalfall Village. Ramen steam rises from every chimney.)*
+> **HAYATE:** "...Which is now. Petalfall Village is at the bottom of the Torii Path. Ramen Daisuke's broth waits for no one!"
+> **HAYATE:** "But be warned! Challenger Echoweavers train on this path. In Sakuraden, when two Echoweavers lock eyes, they battle!"
+> **HAYATE:** "Walk the road. Fight well. I'll save you a seat. Maybe. I'm very hungry."
+> *(Hayate leaps into the treetops and is gone. He still did not use the stairs.)*
+> **GATE KEEPER RYO:** "Welcome to Sakuraden! Mind the petals. They're slippery. If your Echoes get tired, come talk to me." *(Ryo rests the party at the gate shrine any time.)*
+> *(The player walks the Torii Path. At the bottom: Petalfall Village. Ramen steam rises from every chimney. Hayate is already sitting outside Ramen Daisuke. Of course he is.)*
 > **DAISUKE:** "Sensei! The usual? Extra egg, extra noodles, extra EXTRA?"
-> **HAYATE:** "And one for the newcomer, {PLAYER}. On me."
+> **HAYATE:** "And one for the newcomer, {PLAYER}. On me. You walked the whole Torii Path. You earned it."
 > **DAISUKE:** "A first bowl in Sakuraden! That's a big moment! Eat it with your whole heart!"
 > *(A bowl the size of a bathtub lands in front of the player.)*
 > **{PLAYER} chooses:**
@@ -120,7 +129,8 @@ It grew from the stories of trainees who never give up, ninjas in moonlit forest
 > **HAYATE:** "Yesterday, on Blossom Road, the cherry trees... went white. Blank. Like unfinished drawings."
 > **HAYATE:** "Grey-hooded people were seen there. With a ninja leading them."
 > **HAYATE (if `SHARDS` ≥ 1):** "The same Redactors you've fought before, I think."
-> **HAYATE:** "Rest at the inn. Visit my dojo when you're ready. An Echoweaver must earn a Fist Seal!"
+> **HAYATE:** "Rest at the inn. Visit my dojo when you're ready. But know this: a Fist Seal is not handed out with the noodles!"
+> **HAYATE:** "Petalfall is full of people who need a hand, and full of people who want a battle. Meet them all!"
 
 **Result:** gets Sakura Ink x5, Rice Ball x3. The Healing Inn, Ink Shop and Ippo Dojo are open. Blossom Road is marked on the map.
 
@@ -538,7 +548,7 @@ It grew from the stories of trainees who never give up, ninjas in moonlit forest
 
 ### SAK-C1: Sensei Hayate, "The Last Student"
 **Type:** Chapter Master
-**Where:** Ippo Dojo, Petalfall Village   **Trigger:** talk to Hayate in the dojo   **Needs:** `SAK_ARRIVED`
+**Where:** Ippo Dojo, Petalfall Village   **Trigger:** talk to Hayate in the dojo   **Needs:** `SAK_ARRIVED`; the battle itself needs a full **Training Scroll** (four stamps) and the **Seal gauntlet** (Section 14)
 **Reward:** **Fist Seal**, Move Scroll "Spirit Palm" (a Ki move), 1,200 coins (scaled). Sets `SAK_SEAL_1`.
 
 **The problem: Taro wants to quit.**
@@ -566,13 +576,28 @@ It grew from the stories of trainees who never give up, ninjas in moonlit forest
 > *(Taro wins or loses, it doesn't matter. Taro bows to the player.)*
 > **TARO:** "Thanks, {PLAYER}. When I'm the greatest, I'll say you were my first real rival!"
 
+**The Training Scroll (sets `SAK_SCROLL`):**
+> **HAYATE:** "Now. You want the Fist Seal on your first day in Sakuraden? HA! I like you. But a Seal is earned on the road, not in a doorway."
+> **HAYATE:** "Take this. My Training Scroll. It has four stamps."
+> **HAYATE:** "The Road Stamp: beat every Challenger on the Torii Path and Blossom Road. The Kindness Stamp: help three neighbors in Petalfall."
+> **HAYATE:** "The Promise Stamp: chase the Redactors off Blossom Road, and give color back to four of Fumiko's trees. And the Spirit Stamp... you just earned it. Taro is smiling again."
+> **HAYATE:** "Fill the scroll, and my challenge will be waiting. It will not be only me. Hm! You'll see."
+*(The scroll shows in Menu > Journal. Talking to Hayate before it is full lists each stamp and ends: "Not yet! Go! Eat something on the way!")*
+
+**The gauntlet (when the scroll is full):**
+> **HAYATE:** "Four stamps. Every one. And look who heard about it."
+> *(The dojo doors slide open. Three old students walk in, bags on their shoulders, and kneel on the mats. Taro's jaw drops.)*
+> **HAYATE:** "Keiko. Daigo. Yumi. My students came home to see who would challenge for the Fist Seal. And Taro wants his turn, too."
+> **HAYATE:** "Walk the mats, {PLAYER}. Beat all four. Then come to me."
+*(The four stand in a line down the middle of the mats and challenge on sight. Each steps aside after losing. Teams are in Section 14.)*
+
 **The Chapter Master battle:**
 > **HAYATE:** "Now. The Fist Seal. My challenge is simple."
 > **HAYATE:** "Show me your spirit! Hold nothing back! And if you fall... get up!"
 > **{PLAYER} chooses:**
 > - "I'm ready!" → **HAYATE:** "Then show me your spirit!"
 > - "Not yet." → **HAYATE:** "A wise warrior knows when to wait. Eat something first." *(ends)*
-> **BATTLE:** Sensei Hayate — Early: Kunikit Lv 13, Kiyaru Lv 14. Mid: Buccotter Lv 29, Shinobix Lv 29, Kaizenka Lv 31. Late: Stretchcap Lv 46, Hakuretsu Lv 47, Goldenrai Lv 49.
+> **BATTLE:** Sensei Hayate — Early: Shinobix Lv 18, Kizutachi Lv 18, Spinoose Lv 18, Kiyaru Lv 20. Mid: Buccotter Lv 31, Shinobix Lv 31, Scratchoose Lv 31, Kaizenka Lv 33. Late: Stretchcap Lv 47, Hakuretsu Lv 48, Himawoose Lv 48, Goldenrai Lv 50.
 > **HAYATE (at his last Echo):** "This is where the music changes! GO, KIYARU!" *(or Kaizenka / Goldenrai)*
 > **HAYATE (if you win):** "...!"
 > **HAYATE:** "HA HA HA! Magnificent! My bones are rattling and my heart is singing!"
@@ -582,7 +607,7 @@ It grew from the stories of trainees who never give up, ninjas in moonlit forest
 > **HAYATE (if you lose):** "Down, but not out! Get up, eat a rice ball, and come again!" *(Hayate gives a Rice Ball if the player has none.)*
 
 **After the Seal (talk again):**
-> **HAYATE:** "Taro has been training non-stop. He even signed up two new students. Twins. They are both terrible."
+> **HAYATE:** "Taro has been training non-stop. And look! Keiko, Daigo and Yumi came home. The mats are loud again. He even signed up two new students. Twins. They are both terrible."
 > **HAYATE:** "It's wonderful."
 > **HAYATE (if the player has Kaizenka or Goldenrai):** "...That Echo. It stands like a Kipkip that's met its limit. Come talk to me when it's strong." *(Hints SAK-E01.)*
 
@@ -620,7 +645,7 @@ It grew from the stories of trainees who never give up, ninjas in moonlit forest
 **The Chapter Master battle:**
 > **RIN:** "My squad doesn't fight alone. Every bolt holds a plate. Every plate holds a frame!"
 > **RIN:** "Show me how your team fits together! Engage!"
-> **BATTLE:** Captain Rin — Early: Tinkerbeetle Lv 16, Duckat Lv 16, Mechakko Lv 18. Mid: Penniquack Lv 31, Rivetle Lv 31, Frameheart Lv 33. Late: Rivetle Lv 47, Penniquack Lv 47, Frameheart Lv 48, Titanframe Lv 50.
+> **BATTLE:** Captain Rin — Early: Tinkerbeetle Lv 22, Penniquack Lv 22, Mechakko Lv 23, Rivetle Lv 24. Mid: Penniquack Lv 31, Rivetle Lv 31, Frameheart Lv 33. Late: Rivetle Lv 47, Penniquack Lv 47, Frameheart Lv 48, Titanframe Lv 50.
 > **RIN (at her last Echo):** "Bolt's not here, but his little cousins are! Full thrusters!"
 > **RIN (if you win):** "...! System overload! In a good way!"
 > **RIN:** "That's the Gear Seal. Your Echoes can Surf the rivers and the bay now."
@@ -668,7 +693,7 @@ It grew from the stories of trainees who never give up, ninjas in moonlit forest
 
 **The Chapter Master battle:**
 > **MIRA:** "By the light of every star, I'll sparkle you into next week!"
-> **BATTLE:** Mira Starlight — Early: Mewlet Lv 17, Mochibun Lv 18, Ribbonette Lv 20. Mid: Mortarabbit Lv 32, Ribbonette Lv 32, Lunastra Lv 34. Late: Mortarabbit Lv 48, Lunastra Lv 48, Jadehare Lv 49, Prismheart Lv 51.
+> **BATTLE:** Mira Starlight — Early: Mewlet Lv 25, Mochibun Lv 26, Mortarabbit Lv 26, Ribbonette Lv 28. Mid: Mortarabbit Lv 32, Ribbonette Lv 32, Lunastra Lv 34. Late: Mortarabbit Lv 48, Lunastra Lv 48, Jadehare Lv 49, Prismheart Lv 51.
 > **MIRA (at her last Echo):** "Transformation sequence! Everybody, wave your glow sticks!" *(the crowd cheers; Mira's Echo gets +1 Focus)*
 > **MIRA (if you win):** "...! You outshone me! On my own stage!"
 > **MIRA:** "That's a Star Seal, from one star to another! Your Echoes can use Light in dark places now."
@@ -732,7 +757,7 @@ It grew from the stories of trainees who never give up, ninjas in moonlit forest
 > **KURO:** "Draw your blade. Your Echoes are your blade."
 > **KURO:** "...Sora, cheer for whoever you want. Just not too loudly."
 > **SORA:** "GO {PLAYER}!! ...and also Kuro!! Both!!"
-> **BATTLE:** Kuro the Ronin — Early: Duatpup Lv 20, Ravenin Lv 21, Ravenin Lv 22. Mid: Sandjackal Lv 34, Ravenin Lv 33, Kurozan Lv 35. Late: Sandjackal Lv 49, Embalmor Lv 50, Kurozan Lv 50, Tsukikage Lv 51.
+> **BATTLE:** Kuro the Ronin — Early: Sandjackal Lv 29, Ravenin Lv 29, Ravenin Lv 30, Kurozan Lv 32. Mid: Sandjackal Lv 34, Ravenin Lv 33, Kurozan Lv 35. Late: Sandjackal Lv 49, Embalmor Lv 50, Kurozan Lv 50, Tsukikage Lv 51.
 > **KURO (at his last Echo):** "...The sun sets. The blade rises."
 > **KURO (if you win):** "...!"
 > **KURO:** "Clean. Honest. Like the dusk."
@@ -1246,7 +1271,8 @@ It grew from the stories of trainees who never give up, ninjas in moonlit forest
 
 ## 9. NPC lines (SAK-N)
 
-### SAK-N: Rift Gate Torii
+### SAK-N: Rift Gate Torii and the Torii Path
+- *(Torii Path Challengers and their teams are in Section 14.)*
 - **GATE KEEPER RYO:** "Welcome to Sakuraden! Mind the petals. They're slippery. I've fallen eleven times today."
 - **GATE KEEPER RYO (after `SAK_SHARD`):** "The petals are pinker since the Taleshard came home. Still slippery. Twelve times now."
 - **TRADE KID MIO:** "Where are you from? Another Realm? Do they have melon buns there? ...They DON'T?!"
@@ -1255,6 +1281,7 @@ It grew from the stories of trainees who never give up, ninjas in moonlit forest
 - **DAISUKE (Ramen Daisuke):** "Ramen is a hug in a bowl! Sit! Slurp! Slurping loudly is polite here!"
 - **DAISUKE (after S05):** "Regular! Your usual: extra everything! Your Echoes eat free!"
 - **GRANDMA FUMIKO:** "Come, sit on my porch. I have tea, cookies, and at least four legends."
+- *(Petalfall's NPCs with Echoes, errands and the gauntlet are in Section 14. In the game the innkeeper is HANA and the Ink Shop clerk is KENJI; SAKI and KOJI below are their cousins who cover the late shift.)*
 - **INN NURSE SAKI:** "Your Echoes are all healed! They're ready for the next episode!"
 - **INK SHOP OWNER KOJI:** "Sakura Ink! Extra strong right here in Sakuraden. Pink, too. Very stylish."
 - **KID HARU:** "I'm practicing my attack name. HYPER... MEGA... ULTRA... um... PUNCH! ...It needs work."
@@ -3339,3 +3366,90 @@ These cover every new evolution that needs no item: time, weather, place, Bond o
 | Tenotora | Sotsutora | Koitora Lv 42 with a Dread-type in the party | Tiger-Taming Student Kohei (SAK-N): "It's softer around scary-looking friends. Weird, right? Bring one along and it'll graduate." |
 | Omotekura | Kamenkura → Tomokura | Omotekura Lv 34 at night → Kamenkura; Kamenkura with max Bond levels up with a full party of six → Tomokura | Bath Keeper Oyu (SAK-N, SAK-S28): "It grows at night, when the baths are full. And once it has a whole party of friends... it takes the mask off." |
 | Hokihari | Kazehari → Sorahari | Takuhari Lv 36 → Kazehari; Kazehari levels up in windy weather holding the Courier Broom Charm → Sorahari | Postmistress Kaede (SAK-S30): "On windy days the big couriers fly above the clouds. Keep the charm on it." |
+
+---
+
+## 14. Realm layout: arrival route, busy towns and Seals that take real work (owner rule, 2026-11-29)
+
+*The owner played the first build and found the Fist Seal far too easy and Petalfall empty. This section is the fix, and it is the pattern every Realm now follows (see `GAME_DESIGN.md`, "Realm structure rules"). The Torii Path, Petalfall, the Rice Paddies, the Blossom Road trainers, the Training Scroll and the Seal gauntlet are **built and playable** in `game/js/sakuraden.js`. The Gear, Star and Blade Seal parts below are the design for when Kizuna City, Starfall Academy and Yuugure are built.*
+
+**Trainer tiers.** Teams below are the Early tier (what the game uses now). Mid tier: +18 levels and the next stage. Late tier: +34 levels and the next stage after that (same rule as Section 0).
+
+**Seal level ladder (Early tier, Sakuraden).** Each Master's ace is about 4 levels above the gauntlet before it, and each Seal is about 4 levels above the last: Fist Seal ace Lv 20, Gear Seal ace Lv 24, Star Seal ace Lv 28, Blade Seal ace Lv 32. (Hayate, Rin, Mira and Kuro's teams in Section 4 were raised to match.)
+
+### 14.1 The Torii Path (arrival route)
+The Rift Gate Torii stands at the top. A winding stone path runs down through tall grass and stone lanterns to Petalfall's north gate. Some grass patches cross the path, so wild battles can't always be dodged.
+- **Gate Keeper Ryo** stands by the torii. He rests your Echoes at the gate shrine any time and sets your respawn point there until you reach an inn.
+- **Trade Kid Mio** teaches the Challenger rule: "See the red dot over a person's head? That's a Challenger. If they spot you, you battle. No take-backs!"
+- **Wild Echoes (Lv 3 to 6):** Fledgedge (Rival's Respect), Mewlet, Tobikko, Tsugibun, Kunikit (rare, Rival's Respect).
+
+- **CHALLENGER YUNA** (Tobikko Lv 4, Mewlet Lv 5): "You just came through the Gate? Then you're a new Echoweaver! First battle of your episode!" / "Episode one, and I'm already the side character..."
+- **CHALLENGER KOTA** (Tsugibun Lv 6, Kunikit Lv 6): "Our eyes met! In Sakuraden, that means a battle! It's basically the law!" / "Okay! You're legit! I'm telling everyone."
+- **CHALLENGER HINA** (Tobikko Lv 6, Ottskip Lv 7): "I've been waiting all day for someone to battle! You'll do!" / "Waiting all day... for THAT?! Okay, it was worth it."
+- **CHALLENGER RENJI**, hiding in the tall grass (Kibamaru Lv 7, Mewlet Lv 6): "Shh! I'm hiding in the grass for a surprise attack! ...Surprise!" / "The surprise was mostly on me."
+
+### 14.2 Petalfall Village (ten buildings you can enter)
+| Building | Who is inside | What happens there |
+|---|---|---|
+| **Ippo Dojo** | Sensei Hayate, Taro | Taro's spar, the Training Scroll, the gauntlet, the Fist Seal |
+| **Ramen Daisuke** | Daisuke, a Noodle Fan | Free full heal with every bowl. Errand SAK-R02 |
+| **Healing Inn** | Innkeeper Hana | Rest; sets your respawn point |
+| **Ink Shop** | Clerk Kenji (Card-keeper Kotone waits outside) | Plain Ink, Sakura Ink, Rice Balls, Tonics, gear |
+| **Hanagasa Tailors** | Tailor Nuiko | Errand SAK-R03 |
+| **Grandma Fumiko's House** | Grandma Fumiko | Tea, legends, 2 Honey Buns on the first visit, the blank-tree count. One of Nuiko's pins |
+| **Twelve Stones Shrine** | Stonekeeper Mochizuki | Twelve animal statues. Errand SAK-R04. One of Nuiko's pins |
+| **Old Man Genji's House** | Old Man Genji | Battle |
+| **Haru and Natsu's House** | Kid Haru, Kid Natsu | Two battles |
+| **Isamu's Farmhouse** | Mrs. Isamu | 2 Rice Balls; points you to Granny Ine |
+
+Outside: the Wishing Well in the plaza (Ume lives in it at night, see 13.2), Tip-Giver Emi, Old Man Genji gossiping by the plaza, Farmer Isamu at the east road, Grandma Fumiko on her porch, villagers Sora and Tomo. East road: **Petalfall Rice Paddies** (Granny Ine, Farmer Isamu, a scarecrow in a tiny gi; wild Ottskip, Tsugibun, Kabebit, Mewlet Lv 4 to 7).
+
+**NPCs with Echoes in Petalfall (optional, but they pay well and grow your team):**
+- **CARD-KEEPER KOTONE**, outside the ink shop (Fudalet Lv 8, Futapen Lv 8): "A magical card battle! Ready? Transform! ...You don't have to transform. I just like saying it." / "My cards are scattered! Like in the storm! ...Okay, not that bad."
+- **OLD MAN GENJI**, his house (Ippanmo Lv 9, Spinoose Lv 10): "Then let's make some gossip of our own!" / "Did you hear? An old man just lost to a beginner! I'll tell everyone."
+- **KID HARU**, Haru and Natsu's house (Tsugibun Lv 8, Kabebit Lv 8): "HYPER... MEGA... ULTRA... um... PUNCH! Let's test it on you!" / "It needs work. The name AND the punch."
+- **KID NATSU**, Haru and Natsu's house (Tobikko Lv 8, Mewlet Lv 9): "I'm keeping the last bird. Battle!" / "My bird stayed. That's a win for me, kind of."
+- **FARMER ISAMU**, rice paddies (spots you) (Kabebit Lv 9, Ottskip Lv 10): "My back is NOT fine. But my Echoes are!" / "Ow. My back. Also my pride. Mostly my back."
+
+### 14.3 Petalfall errands (SAK-R01 to SAK-R04; any 3 fill the Kindness Stamp)
+- **SAK-R01 "Paddy Pests"** (Granny Ine, Rice Paddies). An Ottskip (Lv 8), a Kabebit (Lv 8) and a Tsugibun (Lv 9) are stomping the rice. Battle each one out (win or Ink it). Reward: 5 Rice Balls, 1 Chapter Candy. Flag `SAK_ERR_PESTS`.
+  > **INE:** "Mind your boots, sprout! The paddies eat boots. I've lost six." / "Battle them out of my paddies, would you? Keep them if you like. They just need somewhere better to play."
+- **SAK-R02 "Hot Delivery"** (Daisuke, Ramen Daisuke). Carry a bowl up the whole Torii Path to Gate Keeper Ryo, who forgot to eat. Reward: 500 coins, 3 Sakura Ink. Flag `SAK_ERR_DELIVERY`. *(A small cousin of SAK-S05 "Ramen Rush", which still opens after the Seal.)*
+  > **RYO:** "I've been guarding this gate since dawn! I forgot to eat! Thank you, Echoweaver!"
+- **SAK-R03 "Nuiko's Silver Pins"** (Tailor Nuiko). She sneezed her three pins out the window. Find the sparkles at Grandma Fumiko's house, by the Wishing Well and in the Twelve Stones shrine. Reward: **Hanagasa Hat** (Head gear: healing items restore 15 more HP). Flag `SAK_ERR_PINS`.
+  > **NUIKO:** "All three! Mmf! (She puts them straight back in her mouth.) Fits like a story!"
+- **SAK-R04 "The Twelve Stones"** (Stonekeeper Mochizuki). Touch the twelve statues in the old order: Rat, Ox, Tiger, Rabbit, Dragon, Snake, Horse, Sheep, Monkey, Rooster, Dog, Boar. A wrong stone turns them all cold again. Reward: 1 Chapter Candy, 3 Sakura Ink; the thirteenth cup fills itself with tea. Flag `SAK_ERR_STONES`.
+
+### 14.4 Blossom Road Challengers (all required for the Road Stamp)
+- **DOJO STUDENT KEN** (Kunikit Lv 8, Kibamaru Lv 8)
+- **SCHOOL KID AOI** (Mewlet Lv 8, Futapen Lv 9)
+- **FISHER BOY JIRO** (Ottskip Lv 9, Shizupuff Lv 8)
+- **PETAL KID MOMO** (Fledgedge Lv 8, Mewlet Lv 9). Gives the Petal Hairpin.
+- **RONIN-IN-TRAINING SHO** (Fledgedge Lv 9, Kizutachi Lv 10)
+- **SWORDSWOMAN AYAME**, Traveling Swordswoman, 13.2 (Spinoose Lv 10, Kizutachi Lv 10, Tobikko Lv 9)
+
+Blossom Road's wild list adds Spinoose and Kizutachi (Lv 5 to 8).
+
+### 14.5 The Fist Seal: Hayate's Training Scroll and the Seal gauntlet
+*(Not the same as the **Dojo Gauntlet** mini-game in SAK-N, which opens after `SAK_SEAL_1`: that one is five battles in a row with no healing for the Dojo Hachimaki. Keiko, Daigo and Yumi join its pool once they have come home.)*
+| Stamp | What it takes |
+|---|---|
+| **Road Stamp** | Beat all 10 Challengers: the 4 on the Torii Path and the 6 on Blossom Road |
+| **Kindness Stamp** | Finish any 3 of the 4 Petalfall errands (SAK-R01 to R04) |
+| **Promise Stamp** | Finish SAK-M02 (drive the Redactors off Blossom Road) and restore 4 of the 8 blank trees with Ink |
+| **Spirit Stamp** | Spar with Taro (SAK-C1) |
+
+Then the gauntlet on the dojo mats (they challenge on sight and step aside when beaten):
+- **STUDENT KEIKO**, came back from the city (Kizutachi Lv 15, Tsugibun Lv 15, Fledgedge Lv 16). Mid: Nagaretachi Lv 33, Inheribit Lv 33, Ravenin Lv 34. Late: Hinotachi Lv 49, Sparkhare Lv 49, Kurozan Lv 50.
+- **STUDENT DAIGO**, missed Hayate's lunches (Spinoose Lv 16, Kabebit Lv 16, Ippanmo Lv 17). Mid: Scratchoose Lv 34, Kabeguard Lv 34, Ippanken Lv 35. Late: Himawoose Lv 50, Kyojinx Lv 50, Ippanrai Lv 51.
+- **STUDENT YUMI**, left without saying goodbye (Shinobix Lv 16, Kibanyou Lv 16, Tobikko Lv 17). Mid: Kagetsune Lv 34, Kibagami Lv 34, Tobiace Lv 35. Late: Hakuretsu Lv 50, Kibagami Lv 50, Tobisora Lv 51.
+- **TARO**, full power (Buccotter Lv 17, Inheribit Lv 17, Kiyaru Lv 18). Mid: Stretchcap Lv 35, Sparkhare Lv 35, Kaizenka Lv 36. Late: Kaizotter Lv 51, Symbolhare Lv 51, Goldenrai Lv 52.
+
+Sensei Hayate's own team is in SAK-C1. The bot playtest (`tools/playtest.js`) takes about 46 battles and 4 errands to earn the Seal, with the lead Echo near Lv 20.
+
+### 14.6 The other three Sakuraden Seals (design, to build)
+**Kizuna City (busy town).** Buildings to enter: the Neon Hangar, the Hero Office (Examiner Gantetsu), Pipi Kurogane's garage under the monorail, the monorail station, two noodle stalls, the arcade (Gamer Shiro-kun), Café Kumo (night), the basketball court gym (Baller Junpei), the Broadcast Tower lobby, an apartment block with three homes to visit. Starfall Academy (music room, library, gym, old club room, main office, rooftop) is its own busy landmark.
+
+- **Gear Seal (Captain Rin, the Neon Hangar).** Required tasks: (1) SAK-M04 "Lights Out in Kizuna City"; (2) beat the 5 Challengers on the monorail platforms and in the arcade; (3) the **Hangar Checklist**: bring Pipi Kurogane 3 Spare Bolts (one from the arcade prize counter, one from a battle with Baller Junpei, one from the Hero Office lost-and-found) so Bolt can fly. Gauntlet (Launch Bay 1 to 3): **MECHANIC GONTA** (Mechakko 20, Tinkerbeetle 20, Dougukoa 21), **ENGINEER SAYA** (Rengolin 21, Kuwabot 21, Syncotl 21), **ACE PILOT SHIDEN** (Tsubajet 21, Mechakko 22, Kuwabot 22). Then Rin.
+- **Star Seal (Mira Starlight, the rooftop stage).** Required tasks: (1) SAK-M05; (2) **Fill the Seats**: win over 5 Starfall clubs so they come to the concert (Light Music Club battle, Tea Club cake delivery, Volleyball Captain Takane's battle, Stats Club President Kazuha's quiz, Idol Club President Utako's dance-step errand); (3) beat the 4 Starfall hallway Challengers (School Kid Megu and three classmates). Gauntlet (the backup dancers on the stairs to the roof): **DANCER RIKO** (Mewlet 24, Futapen 24, Mahoram 24), **DANCER SUZUNE** (Mochibun 24, Koorine 25, Ribbonette 25), **STAGE MANAGER TAKU** (Kekihamu 25, Kokorisu 25, Mortarabbit 26). Then Mira.
+- **Blade Seal (Kuro the Ronin, the Spirit Gate at dusk).** Yuugure Shrine Town buildings to enter: the tea house (Grandma Kiku), Kanetsugu's forge, the Tsukiyu Spirit Baths (night), the shrine office, the sunflower lot shed (Gardener Himari), three homes, an inn and an Ink Shop. Required tasks: (1) SAK_SEAL_3 and the Moonless Tunnel; (2) **The Three Duels** of Ronin Elder Sakon under the willow (three 1-on-1 Rival's Respect duels, no items); (3) **A Blade Worth Drawing**: bring Swordsmith Kanetsugu 3 Moon Ore from the Moonless Tunnel side caves (each guarded by a Tunnel Challenger). Gauntlet (the shrine steps at dusk): **SHRINE ACOLYTE HOTARU** (Yuujinuki 28, Yankatoo 28, Fledgedge 28), **WANDERING RONIN JUBEI** (Kizutachi 28, Ravenin 29, Kibanyou 29), **SPIRIT KID NANASHI** (Yankatoo 29, Duatpup 29, Ringobat 30). Then Kuro.

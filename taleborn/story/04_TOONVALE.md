@@ -37,6 +37,7 @@ no Pen. No Pen, and the **Laughter Taleshard** is Smudge's for the taking.
 | # | Place | Era / look | What's there |
 |---|---|---|---|
 | 1 | **Inkspill Landing** | A giant tipped-over inkwell in the Margin | Arrival point from the Rift Gate. The Opening Title Card (hidden Crest spot) |
+| 1b | **Inkdrip Trail** (arrival route) | Black-and-white hills of bouncing flowers | From Inkspill Landing to the Gigglesburg gate. Wild Echoes, four Challengers *(Layout rule 2026-11-29: see "Realm layout" at the end of this file.)* |
 | 2 | **Gigglesburg** | 1930s black-and-white, film crackle, everything bounces to music | Town. Mayor Gigglesworth (C1), Gag Shop, Healing Inn, Ink Shop, the Laugh Track gramophone |
 | 3 | **Whistle Lane** (route) | Black-and-white woods, trees that dance | Wild Echoes, trainers, first Chase |
 | 4 | **Technicolor Crossing** | 1940s: color splashes in mid-road | Small town. The Bijou Cinema (Remaster Reel quest) |
@@ -3091,3 +3092,27 @@ Power **(Toonvale):** when your lead Echo would faint, there's a 1-in-10 chance 
 | Morphlet (Shadeblob) | Hauntblob | Level up at Spookington Manor during fog | Mama Morphwell (TOO-E19); Sheetsworth at the Manor: "Foggy nights, the little purple one becomes the whole parlor, I'm afraid." |
 | Morphlet (Shineblob) | Glamblob | Win 20 battles with it leading the party | Mama Morphwell (TOO-E19); Continuity Clara counts the wins in the Blooper Book |
 | Morphlet (Bloomblob) | Meadowblob | Walk 5,000 steps with it leading the party | Mama Morphwell (TOO-E19); Lumberjill Jo on Whistle Lane: "Walk the yellow one a good long while. It grows a meadow." |
+
+
+---
+
+## Realm layout: arrival route, busy towns and Seals that take real work (owner rule, 2026-11-29)
+
+*Same pattern as Sakuraden (`02_SAKURADEN.md` Section 14, built and playable there): the Rift Gate leaves the player OUTSIDE the first town, on a route with wild Echoes and Challenger Echoweavers; every town is full of buildings to enter, NPCs with Echoes to battle, errands and side quests; and every Seal needs required tasks plus a gauntlet of the Master's people before the Master. This section is the design for when Toonvale is built. Challenger teams use this Realm's wild Echoes for the current tier, about 2 levels above the wild ones. Gauntlet teams are about 3 to 4 levels below the Master's ace, and the Master's ace is about 4 levels above the gauntlet.*
+
+### Arrival route: the Inkdrip Trail
+**Inkspill Landing** stays the arrival point, but it now sits outside Gigglesburg. The **Inkdrip Trail** winds from the tipped-over inkwell through black-and-white hills of bouncing flowers to the town gate (still black and white, film crackle and all).
+- **Wild Echoes:** Pupyote, Spinnip, Squeakit (rare), Snackpup, Doodlet (rare).
+- **Projectionist Pete** rests your Echoes at a little ticket stand by the inkwell.
+- **Challengers:** VAUDEVILLE KID VERA ("Hey, toots! Our peepers met! That means a song-and-dance... and a BATTLE!"), HOBO HOPS, PIE-THROWER PERCY, SILENT SAM (speaks only in title cards).
+
+### Gigglesburg (buildings to enter)
+The Bandstand, the Healing Inn (Nurse Belle), the Ink Shop (Hank), Gertie's Gag Shop, the Laugh Track gramophone hall, Nana Nib's cottage, the Milk Depot (the Whistling Milkman), the Newsreel office (Pip Newsreel), Old Man Crank's porch house, the Gigglesburg Firehouse.
+**NPCs with Echoes:** Bandleader Bob, Tiny Timmy Toot, Gossip Greta, Old Man Crank, Tip-Giver Tess.
+**Errands:** Deliver the milk before it sings off-key (timed); find Timmy's balloon-of-a-balloon three times; fetch three gags for Gertie from the Inkdrip Trail; wind the Laugh Track gramophone (three crank parts).
+
+### The four Seals
+- **Giggle Seal (Mayor Gigglesworth, the Bandstand).** Required: TOO-M02 (the laugh comes back); beat the 4 Inkdrip Trail Challengers and the 4 Whistle Lane trainers; win the first Chase. Gauntlet on the Bandstand steps: **TUBA PLAYER TOOTS**, **FIRE CHIEF BELLOWS**, **BANDLEADER BOB**. Then the Mayor.
+- **Backfire Seal (Professor Wackoff, the WACKO Factory).** Required: TOO-M03; three factory floors of test gadgets (each a short puzzle plus a Test Dummy battle); help Cliffhanger Gulch's post office sort 5 runaway parcels. Gauntlet: **SAFETY INSPECTOR SPRINGS**, **ROCKET RIDER RITA**, **HEAD TESTER DUD**. Then Wackoff.
+- **Barnacle Seal (Captain Barnacle, the Old Shipwreck Arena).** Required: TOO-M04; Coach Suds' Bubble Blow lesson; beat the 4 Kelp Highway trainers; return 3 lost Pineapple Reef shells. Gauntlet: **DECKHAND DORY-NOT-THAT-ONE**, **LIFEGUARD LULU**, **FIRST MATE FINNEGAN**. Then Barnacle.
+- **Séance Seal (Madame Mystery, the Séance Parlor).** Required: TOO-M05; solve the 3 secret passages of Spookington Manor; the Mystery Snack Club's 4-clue case on Mistwood Lane. Gauntlet through the haunted halls: **GROUNDSKEEPER GRUMBLE**, **GHOST-HUNTER GIGI**, **THE BUTLER (it was the butler)**. Then Madame Mystery.

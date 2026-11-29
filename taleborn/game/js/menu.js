@@ -148,17 +148,19 @@ window.TB = window.TB || {};
       return;
     }
     while (true) {
-      const items = ["Echoes", "Bag", "Wardrobe", "Lorebook", "Save", "Close"];
-      if (TB.debugOn()) items.splice(5, 0, "Debug");
+      const items = ["Echoes", "Bag", "Journal", "Wardrobe", "Lorebook", "Save", "Close"];
+      if (!TB.SAK || !TB.flag("SAK_ARRIVED")) items.splice(2, 1);
+      if (TB.debugOn()) items.splice(items.length - 1, 0, "Debug");
       const p0 = await TB.choose(items, null, { cancel: items.length - 1 });
-      if (items[p0] === "Debug") { await TB.debugMenu(); continue; }
-      const p = p0 < 0 ? 5 : (items[p0] === "Close" ? 5 : p0);
-      if (p === 0) await partyMenu();
-      if (p === 1) await bagMenu();
-      if (p === 2) await TB.wardrobe();
-      if (p === 3) await lorebook();
-      if (p === 4) { await TB.say(TB.save() ? "Game saved! Your story is safe." : "Saving isn't available in this browser."); }
-      if (p === 5 || p < 0) return;
+      const pick = p0 < 0 ? "Close" : items[p0];
+      if (pick === "Debug") { await TB.debugMenu(); continue; }
+      if (pick === "Echoes") await partyMenu();
+      if (pick === "Bag") await bagMenu();
+      if (pick === "Journal") await TB.SAK.journal();
+      if (pick === "Wardrobe") await TB.wardrobe();
+      if (pick === "Lorebook") await lorebook();
+      if (pick === "Save") { await TB.say(TB.save() ? "Game saved! Your story is safe." : "Saving isn't available in this browser."); }
+      if (pick === "Close") return;
     }
   };
 

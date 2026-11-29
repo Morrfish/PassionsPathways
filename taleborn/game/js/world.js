@@ -151,6 +151,21 @@ window.TB = window.TB || {};
     kid: { shirt: "#f2c232", hair: "#7a4a2a" },
     elder: { shirt: "#8a6a4a", hair: "#d8d8d8" },
     chef: { shirt: "#ffffff", hat: "#ffffff", hair: "#2a2a2a", apron: "#e04848" },
+    challenger: { shirt: "#3c7ae0", hair: "#2a1a1a", hat: "#f2c232", pants: "#2a2a3a" },
+    challenger2: { shirt: "#e0803a", hair: "#7a3a2a", pants: "#3a3a5a" },
+    challenger3: { shirt: "#4cb85a", hair: "#1a1a2a", hat: "#2a6a3a", pants: "#2a2a2a" },
+    student: { shirt: "#f4f0ea", hair: "#2a1a1a", pants: "#f4f0ea" },
+    student2: { shirt: "#f4f0ea", hair: "#8a4a2a", pants: "#2a2a2a" },
+    schoolkid: { shirt: "#2a3a6a", hair: "#1a1a2a", pants: "#3a3a5a" },
+    fisher: { shirt: "#5ab0f0", hair: "#3a2a1a", hat: "#e8d2a0", pants: "#3a4a2a" },
+    ronin: { shirt: "#3a3a4a", hair: "#1a1a1a", pants: "#2a2a30" },
+    farmer: { shirt: "#8ab04a", hair: "#4a3a2a", hat: "#e8c870", pants: "#5a4a3a" },
+    tailor: { shirt: "#c84a8a", hair: "#2a1a2a", apron: "#f4e0ec" },
+    monk: { shirt: "#e8a040", hair: "#3a2a2a", pants: "#7a4a2a" },
+    swords: { shirt: "#7a3ac0", hair: "#1a1a2a", pants: "#2a2a3a" },
+    gatekeep: { shirt: "#d8343a", hair: "#2a2a2a", hat: "#2a2030", pants: "#2a2a2a" },
+    cardkid: { shirt: "#ff8fb8", hair: "#5a3a8a", pants: "#3a3a5a" },
+    granny: { shirt: "#6a8a4a", hair: "#e8e8e8", hat: "#e8c870" },
   };
 
   // ---------- the world scene ----------
@@ -240,6 +255,22 @@ window.TB = window.TB || {};
       this.trail.length = Math.min(this.trail.length, 4);
       TB.S.x = nx; TB.S.y = ny;
     },
+    // a Challenger Echoweaver who can see the player (straight line, nothing solid between)
+    spotter(x, y) {
+      if (TB.DBG && TB.DBG.noEncounters) return null;
+      if (!TB.S.party.some((m) => m.hp > 0)) return null;
+      for (const n of this.npcs()) {
+        if (!n.trainer || TB.trainerBeaten(n)) continue;
+        const v = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] }[n.dir || "down"];
+        const nx = typeof n.x === "function" ? n.x() : n.x, ny = typeof n.y === "function" ? n.y() : n.y;
+        for (let i = 1; i <= (n.trainer.sight === undefined ? 4 : n.trainer.sight); i++) {
+          const tx = nx + v[0] * i, ty = ny + v[1] * i;
+          if (tx === x && ty === y) return n;
+          if (TB.isSolidTile(this.tileAt(tx, ty)) || this.npcAt(tx, ty)) break;
+        }
+      }
+      return null;
+    },
     edgeWarp(x, y) { return (this.map.warps || []).find((w) => w.x === x && w.y === y && w.bump); },
     async doWarp(w) {
       await this.run(async () => {
@@ -258,6 +289,8 @@ window.TB = window.TB || {};
       for (const b of this.map.buildings || []) if (b.door && b.door.x === x && b.door.y === y && b.door.to) return this.doWarp(b.door);
       const trig = (this.map.triggers || []).find((t) => x >= t.x && x < t.x + (t.w || 1) && y >= t.y && y < t.y + (t.h || 1) && (!t.cond || t.cond()));
       if (trig) return this.run(() => trig.run());
+      const spotter = this.spotter(x, y);
+      if (spotter) return this.run(() => TB.trainerChallenge(spotter, true));
       if (this.tileAt(x, y) === '"' && !(TB.DBG && TB.DBG.noEncounters) && this.map.encounters && TB.S.party.length && Math.random() < (this.map.encounters.rate || 0.1)) {
         return this.run(() => TB.wildBattle(this.map.encounters.table));
       }
@@ -286,7 +319,11 @@ window.TB = window.TB || {};
       const list = [];
       for (const n of this.npcs()) {
         const nx = typeof n.x === "function" ? n.x() : n.x, ny = typeof n.y === "function" ? n.y() : n.y;
-        list.push({ y: ny * T, draw: () => n.drawFn ? n.drawFn(nx * T - cx, ny * T - cy, this.time) : TB.drawPerson(n.look, nx * T - cx, ny * T - cy - 20, n.dir || "down", 0) });
+        list.push({ y: ny * T, draw: () => {
+          if (n.drawFn) n.drawFn(nx * T - cx, ny * T - cy, this.time); else TB.drawPerson(n.look, nx * T - cx, ny * T - cy - 20, n.dir || "down", 0);
+          if (n.alert) { TB.rr(nx * T - cx + 18, ny * T - cy - 112, 28, 40, 8, "#fffaf2", "#3a2a48", 4); TB.text("!", nx * T - cx + 32, ny * T - cy - 110, 32, "#e0303a", "center", 800); }
+          else if (n.trainer && !TB.trainerBeaten(n) && n.badge !== false) { ctx.fillStyle = "#e0303a"; ctx.beginPath(); ctx.arc(nx * T - cx + 52, ny * T - cy - 62, 7, 0, 7); ctx.fill(); }
+        } });
       }
       // follower: the lead Echo walks one tile behind
       const lead = TB.S.party[0];
@@ -312,6 +349,23 @@ window.TB = window.TB || {};
     },
   };
   TB.world = world;
+
+  // ---------- Challenger Echoweavers and other NPCs with Echoes ----------
+  // npc.trainer = { id, name, team: () => [mons], intro, winLines, loseLines, prize, after: [lines], sight, onWin }
+  TB.trainerBeaten = (n) => !!TB.S.flags["TR_" + n.trainer.id];
+  TB.trainerChallenge = async function (n, spotted) {
+    const tr = n.trainer;
+    if (TB.trainerBeaten(n)) { for (const l of [].concat(tr.after || ["Good battle earlier!"])) await TB.say(tr.name, l); if (tr.afterFn) await tr.afterFn(); return "done"; }
+    if (spotted) { n.alert = true; await TB.wait(650); n.alert = false; }
+    if (!TB.S.party.some((m) => m.hp > 0)) { await TB.say(tr.name, "Your Echoes look worn out. Heal up, then come battle me!"); return "none"; }
+    const r = await TB.battle({ bg: tr.bg || (world.map && world.map.battleBg) || "grass", trainer: { name: tr.name, look: n.look, team: tr.team(), intro: tr.intro, winLines: tr.winLines, loseLines: tr.loseLines, prize: tr.prize } });
+    if (r === "win") { TB.setFlag("TR_" + tr.id); if (tr.onWin) await tr.onWin(); }
+    else if (r === "lose") await TB.whiteout();
+    return r;
+  };
+  TB.trainerNpc = function (o) {
+    return Object.assign({ look: TB.LOOKS.kid, dir: "down" }, o, { talk: (n) => TB.trainerChallenge(n, false) });
+  };
   TB.banner = (t) => { world.banner = { text: t, t: 0 }; };
 
   function drawFollower(species, x, y, dir, step) {

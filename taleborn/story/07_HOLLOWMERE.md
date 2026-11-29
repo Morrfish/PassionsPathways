@@ -31,7 +31,7 @@ Campfire storytelling ("Now, this happened on a night a lot like tonight..."), s
 | 10 | **Old Morrow** (dungeon) | The town before the town: a sunken city of drowned streets, a bell tower and the **Dream Hall**, reached by the Dive Bell. Cthaloth sleeps below it |
 
 ### Connections
-- The Margin's Rift Gate opens at **Fogbank Crossing**, a short walk from Pinecrook.
+- The Margin's Rift Gate opens at **Fogbank Crossing**. Pinecrook is down the **Old Logging Road** (wild Echoes, four Challengers). *(Layout rule 2026-11-29: see "Realm layout" at the end of this file.)*
 - Pinecrook → Whispering Pines → Morrowby → (boat or Surf) → Gravenhollow. Morrowby → Gloaming Gorge → Silver Bridge → the Pine Barrens. Pinecrook → north trail → Barrow's Rest → Frostpeak.
 
 ### Weather and time (needed for Ascension)
@@ -3151,3 +3151,27 @@ The roster now gives every Hollowmere family at least two evolutions. Existing s
 | Kindlekin (Sparkstitch) | Boltstitch | Level up during a thunderstorm in Gravenhollow | Dr. Galvani (Castle Lab): her barometer forecasts the next storm |
 | Kindlekin (Quillhop) | Spinebound | Level up in the rain | Bog Fisher Nell (Frog Whistle, **HOL-S11**): "Whistle up some rain. Quills love a puddle." |
 | Kindlekin (Foglore) | Mythmantle | Level up after HOL-S33 is complete | Tío Nando (Storytellers' Circle, after HOL-S33): "Now that every version is written down, the fog-child can wear them all." |
+
+
+---
+
+## Realm layout: arrival route, busy towns and Seals that take real work (owner rule, 2026-11-29)
+
+*Same pattern as Sakuraden (`02_SAKURADEN.md` Section 14, built and playable there): the Rift Gate leaves the player OUTSIDE the first town, on a route with wild Echoes and Challenger Echoweavers; every town is full of buildings to enter, NPCs with Echoes to battle, errands and side quests; and every Seal needs required tasks plus a gauntlet of the Master's people before the Master. This section is the design for when Hollowmere is built. Challenger teams use this Realm's wild Echoes for the current tier, about 2 levels above the wild ones. Gauntlet teams are about 3 to 4 levels below the Master's ace, and the Master's ace is about 4 levels above the gauntlet.*
+
+### Arrival route: the Old Logging Road
+**Fogbank Crossing** (the bus shelter) stays the arrival point, but Pinecrook is now down the **Old Logging Road**: a foggy dirt road through pines, ferns and "tall grass" of bracken, with abandoned logging carts and a creaky footbridge.
+- **Wild Echoes:** Mothlet, Hoofkit, Chupip, Fawnling, Ripplet (by the creek).
+- **Bus Driver Gus** (the bus never leaves) rests your Echoes in the warm bus.
+- **Challengers:** CRYPTID HUNTER KAYLA ("Our eyes met! That's a sighting! And a battle!"), SCOUT TROOP LEADER BRAD, BIRDWATCHER BEV, NIGHT HIKER NOAH (night only).
+
+### Pinecrook (buildings to enter)
+The Ranger Station, the Sighting Diner (the Wall of Fame), the Snug Bear Inn, Gizzard's Ink & Bait, the town hall ("312 Sightings and Counting"), the post office, the lumberyard, the radio station, two log cabins, the general store.
+**NPCs with Echoes:** the Diner's waitress, the lumberyard foreman, the radio DJ, two kids from the cabins.
+**Errands:** photograph 3 "sightings" for the Wall of Fame; find the lost radio antenna parts (3) in the fog; deliver bait to 3 fishers on the Old Logging Road; help the post office sort a fog-soaked mailbag.
+
+### The four Seals
+- **Trail Seal (Ranger Hollis, Ranger Station).** Required: HOL-M01; beat the Old Logging Road Challengers and the Whispering Pines trainers; the Lost Hikers errand (find 3 hikers in the pines). Gauntlet of junior rangers: **JUNIOR RANGER PIP**, **JUNIOR RANGER OAKLEY**, **TRAIL CAPTAIN MAE**. Then Hollis.
+- **Ripple Seal (Professor Fogg, the Fogg Institute).** Required: HOL-M03; take 3 loch readings from the Dive Bell Dock, the Lighthouse and the Kettleby barn; beat the Morrowby shore trainers. Gauntlet of Fogg's lab: **GRAD STUDENT LEN**, **DIVER MARINA**, **LIGHTHOUSE KEEPER ABE**. Then Fogg.
+- **Fang Seal (Countess Vesper, Castle Nocturne).** Required: HOL-M04; gather 3 soup ingredients from Gravenhollow, the Pine Barrens and the Silver Bridge so the Countess has guests; beat the Gloaming Gorge trainers. Gauntlet through the castle at night: **BUTLER HOBBES**, **COOK MARGUERITE**, **GHOSTLY GUEST LORD ASHBY**. Then Vesper.
+- **Spark Seal (Dr. Ada Galvani, the Castle Lab).** Required: HOL-M05; restore power to 3 Stormtower floors (each a Boltneck battle and a switch puzzle); Gravenhollow's lantern errand. Gauntlet up the Stormtower: **LAB ASSISTANT FRITZ**, **ELECTRICIAN VOLTAIRE**, **ASSISTANT IGOR (yes, that one)**. Then Galvani.

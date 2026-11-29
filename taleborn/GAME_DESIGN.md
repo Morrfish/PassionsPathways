@@ -394,7 +394,7 @@ Your players include kids, so keep this Realm at "scary sleepover movie" level: 
 
 Planned effect kinds for later realms (written into each realm's story): field abilities (gliding, double-jumping gaps, seeing hidden Echoes in fog or the dark), alignment bonuses, a once-a-day revive, and type-encounter boosts. Each realm has 12-15 gear pieces found in quests, hidden chests, shops, trainer prizes and mini-games; see the "gear" table at the end of each realm's story file.
 
-**Gear in the Phase 1 demo:** Echoweaver Cap and Jacket (start), Baker's Scarf (Grandpa, prologue), Rival's Headband (Taro, Blossom Road), Petal Hairpin (beat Momo), Blossom Scarf (restore all 8 blossom trees), Dojo Gi (win the Fist Seal), and Sakura Sandals, Ink Satchel, Merchant's Badge and Explorer Shorts in shops.
+**Gear in the Phase 1 demo:** Echoweaver Cap and Jacket (start), Baker's Scarf (Grandpa, prologue), Rival's Headband (Taro, Blossom Road), Petal Hairpin (beat Momo), Hanagasa Hat (Tailor Nuiko's pins errand), Blossom Scarf (restore all 8 blossom trees), Dojo Gi (win the Fist Seal), and Sakura Sandals, Ink Satchel, Merchant's Badge and Explorer Shorts in shops.
 
 ## Debug Mode and Chapter Candy (added 2026-11-28)
 
@@ -411,3 +411,4 @@ Planned effect kinds for later realms (written into each realm's story): field a
 - Every town is busy: many buildings you can enter, lots of NPCs, many of them with Echoes to battle, plus errands and side quests.
 - Earning a Chapter Seal takes real work: several required tasks around town and the routes, more trainers, and a gauntlet of the Master's students before the Master, with tougher teams.
 - The player is an **Echoweaver** (this replaced "Pathfinder").
+- **Built for Sakuraden (2026-11-29):** the Torii Path arrival route (4 Challengers, rest point), Petalfall with 10 buildings to enter, 5 NPC battles, 4 errands, the Rice Paddies, 6 Blossom Road Challengers, Hayate's Training Scroll (Menu > Journal) and a 4-student Seal gauntlet. Full details: `story/02_SAKURADEN.md` Section 14; rules: `story/10_GAME_SYSTEMS.md` 15.5. Every other Realm file ends with a "Realm layout" section in the same pattern.

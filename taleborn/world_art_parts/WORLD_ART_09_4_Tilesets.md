@@ -191,130 +191,137 @@ Detailed high-resolution pixel art TILESET sheet for a top-down monster-collecti
 Final size: grid of 128 x 128 tiles. File: `assets/tiles/sakuraden/TILE-SAK-A01_rift_gate_torii.png`
 
 ```
-Detailed high-resolution pixel art TILESET sheet for a top-down monster-collecting RPG in the style of the Game Boy Advance / DS era, matching the Taleborn creature sprites. Seen from the classic high top-down 3/4 overhead camera (you see the tops of things and a little of their front). Rich but limited palette, crisp dark outlines on objects (ground tiles have no outlines), 3-4 step shading, no text, no letters, no characters. Lay everything out on an even square grid on a plain white background: every tile the same square size, a thin white gap between tiles, ground tiles must tile seamlessly with their neighbours. Area accent tiles for Rift Gate Torii in Sakuraden (Margin link): the ground, path, wall, plant and decor tiles that make this place look different from the rest of the realm (it reuses the realm's core tiles TILE-SAK-01 to -06 for everything else). From the story: Margin link. A red gate of floating petals where the Margin opens. Arrival point. Include about 24 tiles: 2 ground variants with edges, its special path or floor, its walls or borders, 6 to 10 decor objects (1x1 or 2x2) that only this place has. Realm colors: cherry-blossom pink, neon cyan, ink black and gold.
+Detailed high-resolution pixel art TILESET sheet for a top-down monster-collecting RPG in the style of the Game Boy Advance / DS era, matching the Taleborn creature sprites. Seen from the classic high top-down 3/4 overhead camera (you see the tops of things and a little of their front). Rich but limited palette, crisp dark outlines on objects (ground tiles have no outlines), 3-4 step shading, no text, no letters, no characters. Lay everything out on an even square grid on a plain white background: every tile the same square size, a thin white gap between tiles, ground tiles must tile seamlessly with their neighbours. Area accent tiles for Rift Gate Torii in Sakuraden (Margin link): the ground, path, wall, plant and decor tiles that make this place look different from the rest of the realm (it reuses the realm's core tiles TILE-SAK-01 to -06 for everything else). From the story: Margin link. A red gate of floating petals where the Margin opens. Arrival point, at the top of the Torii Path. Gate Keeper Ryo rests your Echoes here. Include about 24 tiles: 2 ground variants with edges, its special path or floor, its walls or borders, 6 to 10 decor objects (1x1 or 2x2) that only this place has. Realm colors: cherry-blossom pink, neon cyan, ink black and gold.
 ```
 
-**TILE-SAK-A02: Sakuraden: Petalfall Village accent tiles**  
-Final size: grid of 128 x 128 tiles. File: `assets/tiles/sakuraden/TILE-SAK-A02_petalfall_village.png`
+**TILE-SAK-A02: Sakuraden: Torii Path accent tiles**  
+Final size: grid of 128 x 128 tiles. File: `assets/tiles/sakuraden/TILE-SAK-A02_torii_path.png`
 
 ```
-Detailed high-resolution pixel art TILESET sheet for a top-down monster-collecting RPG in the style of the Game Boy Advance / DS era, matching the Taleborn creature sprites. Seen from the classic high top-down 3/4 overhead camera (you see the tops of things and a little of their front). Rich but limited palette, crisp dark outlines on objects (ground tiles have no outlines), 3-4 step shading, no text, no letters, no characters. Lay everything out on an even square grid on a plain white background: every tile the same square size, a thin white gap between tiles, ground tiles must tile seamlessly with their neighbours. Area accent tiles for Petalfall Village in Sakuraden (Town): the ground, path, wall, plant and decor tiles that make this place look different from the rest of the realm (it reuses the realm's core tiles TILE-SAK-01 to -06 for everything else). From the story: Town. Hayate's Ippo Dojo, Ramen Daisuke, Healing Inn, Ink Shop, the Wishing Well. Include about 24 tiles: 2 ground variants with edges, its special path or floor, its walls or borders, 6 to 10 decor objects (1x1 or 2x2) that only this place has. Realm colors: cherry-blossom pink, neon cyan, ink black and gold.
+Detailed high-resolution pixel art TILESET sheet for a top-down monster-collecting RPG in the style of the Game Boy Advance / DS era, matching the Taleborn creature sprites. Seen from the classic high top-down 3/4 overhead camera (you see the tops of things and a little of their front). Rich but limited palette, crisp dark outlines on objects (ground tiles have no outlines), 3-4 step shading, no text, no letters, no characters. Lay everything out on an even square grid on a plain white background: every tile the same square size, a thin white gap between tiles, ground tiles must tile seamlessly with their neighbours. Area accent tiles for Torii Path in Sakuraden (Arrival route): the ground, path, wall, plant and decor tiles that make this place look different from the rest of the realm (it reuses the realm's core tiles TILE-SAK-01 to -06 for everything else). From the story: Arrival route. A winding stone path of lanterns and tall grass from the Rift Gate down to Petalfall. Wild Echoes and four Challenger Echoweavers (see Section 14). Include about 24 tiles: 2 ground variants with edges, its special path or floor, its walls or borders, 6 to 10 decor objects (1x1 or 2x2) that only this place has. Realm colors: cherry-blossom pink, neon cyan, ink black and gold.
 ```
 
-**TILE-SAK-A03: Sakuraden: Blossom Road accent tiles**  
-Final size: grid of 128 x 128 tiles. File: `assets/tiles/sakuraden/TILE-SAK-A03_blossom_road.png`
+**TILE-SAK-A03: Sakuraden: Petalfall Village accent tiles**  
+Final size: grid of 128 x 128 tiles. File: `assets/tiles/sakuraden/TILE-SAK-A03_petalfall_village.png`
+
+```
+Detailed high-resolution pixel art TILESET sheet for a top-down monster-collecting RPG in the style of the Game Boy Advance / DS era, matching the Taleborn creature sprites. Seen from the classic high top-down 3/4 overhead camera (you see the tops of things and a little of their front). Rich but limited palette, crisp dark outlines on objects (ground tiles have no outlines), 3-4 step shading, no text, no letters, no characters. Lay everything out on an even square grid on a plain white background: every tile the same square size, a thin white gap between tiles, ground tiles must tile seamlessly with their neighbours. Area accent tiles for Petalfall Village in Sakuraden (Town): the ground, path, wall, plant and decor tiles that make this place look different from the rest of the realm (it reuses the realm's core tiles TILE-SAK-01 to -06 for everything else). From the story: Town. Ten buildings you can enter: Hayate's Ippo Dojo, Ramen Daisuke, Healing Inn, Ink Shop, Hanagasa Tailors, Grandma Fumiko's house, the Twelve Stones shrine, Old Man Genji's house, Haru and Natsu's house, Isamu's farmhouse. The Wishing Well in the plaza. The Rice Paddies to the east. Include about 24 tiles: 2 ground variants with edges, its special path or floor, its walls or borders, 6 to 10 decor objects (1x1 or 2x2) that only this place has. Realm colors: cherry-blossom pink, neon cyan, ink black and gold.
+```
+
+**TILE-SAK-A04: Sakuraden: Blossom Road accent tiles**  
+Final size: grid of 128 x 128 tiles. File: `assets/tiles/sakuraden/TILE-SAK-A04_blossom_road.png`
 
 ```
 Detailed high-resolution pixel art TILESET sheet for a top-down monster-collecting RPG in the style of the Game Boy Advance / DS era, matching the Taleborn creature sprites. Seen from the classic high top-down 3/4 overhead camera (you see the tops of things and a little of their front). Rich but limited palette, crisp dark outlines on objects (ground tiles have no outlines), 3-4 step shading, no text, no letters, no characters. Lay everything out on an even square grid on a plain white background: every tile the same square size, a thin white gap between tiles, ground tiles must tile seamlessly with their neighbours. Area accent tiles for Blossom Road in Sakuraden (Route 1): the ground, path, wall, plant and decor tiles that make this place look different from the rest of the realm (it reuses the realm's core tiles TILE-SAK-01 to -06 for everything else). From the story: Route 1. Cherry fields, rice paddies, stone lanterns. Include about 24 tiles: 2 ground variants with edges, its special path or floor, its walls or borders, 6 to 10 decor objects (1x1 or 2x2) that only this place has. Realm colors: cherry-blossom pink, neon cyan, ink black and gold.
 ```
 
-**TILE-SAK-A04: Sakuraden: Kagemori Forest accent tiles**  
-Final size: grid of 128 x 128 tiles. File: `assets/tiles/sakuraden/TILE-SAK-A04_kagemori_forest.png`
+**TILE-SAK-A05: Sakuraden: Kagemori Forest accent tiles**  
+Final size: grid of 128 x 128 tiles. File: `assets/tiles/sakuraden/TILE-SAK-A05_kagemori_forest.png`
 
 ```
 Detailed high-resolution pixel art TILESET sheet for a top-down monster-collecting RPG in the style of the Game Boy Advance / DS era, matching the Taleborn creature sprites. Seen from the classic high top-down 3/4 overhead camera (you see the tops of things and a little of their front). Rich but limited palette, crisp dark outlines on objects (ground tiles have no outlines), 3-4 step shading, no text, no letters, no characters. Lay everything out on an even square grid on a plain white background: every tile the same square size, a thin white gap between tiles, ground tiles must tile seamlessly with their neighbours. Area accent tiles for Kagemori Forest in Sakuraden (Route / dungeon): the ground, path, wall, plant and decor tiles that make this place look different from the rest of the realm (it reuses the realm's core tiles TILE-SAK-01 to -06 for everything else). From the story: Route / dungeon. Bamboo ninja forest. Hidden camp of the Kagemori Ninja Academy. Include about 24 tiles: 2 ground variants with edges, its special path or floor, its walls or borders, 6 to 10 decor objects (1x1 or 2x2) that only this place has. Realm colors: cherry-blossom pink, neon cyan, ink black and gold.
 ```
 
-**TILE-SAK-A05: Sakuraden: Kizuna City accent tiles**  
-Final size: grid of 128 x 128 tiles. File: `assets/tiles/sakuraden/TILE-SAK-A05_kizuna_city.png`
+**TILE-SAK-A06: Sakuraden: Kizuna City accent tiles**  
+Final size: grid of 128 x 128 tiles. File: `assets/tiles/sakuraden/TILE-SAK-A06_kizuna_city.png`
 
 ```
 Detailed high-resolution pixel art TILESET sheet for a top-down monster-collecting RPG in the style of the Game Boy Advance / DS era, matching the Taleborn creature sprites. Seen from the classic high top-down 3/4 overhead camera (you see the tops of things and a little of their front). Rich but limited palette, crisp dark outlines on objects (ground tiles have no outlines), 3-4 step shading, no text, no letters, no characters. Lay everything out on an even square grid on a plain white background: every tile the same square size, a thin white gap between tiles, ground tiles must tile seamlessly with their neighbours. Area accent tiles for Kizuna City in Sakuraden (Big town): the ground, path, wall, plant and decor tiles that make this place look different from the rest of the realm (it reuses the realm's core tiles TILE-SAK-01 to -06 for everything else). From the story: Big town. Neon tower blocks, the Neon Hangar (Rin's base), noodle stalls, arcades, the monorail. Include about 24 tiles: 2 ground variants with edges, its special path or floor, its walls or borders, 6 to 10 decor objects (1x1 or 2x2) that only this place has. Realm colors: cherry-blossom pink, neon cyan, ink black and gold.
 ```
 
-**TILE-SAK-A06: Sakuraden: Starfall Academy accent tiles**  
-Final size: grid of 128 x 128 tiles. File: `assets/tiles/sakuraden/TILE-SAK-A06_starfall_academy.png`
+**TILE-SAK-A07: Sakuraden: Starfall Academy accent tiles**  
+Final size: grid of 128 x 128 tiles. File: `assets/tiles/sakuraden/TILE-SAK-A07_starfall_academy.png`
 
 ```
 Detailed high-resolution pixel art TILESET sheet for a top-down monster-collecting RPG in the style of the Game Boy Advance / DS era, matching the Taleborn creature sprites. Seen from the classic high top-down 3/4 overhead camera (you see the tops of things and a little of their front). Rich but limited palette, crisp dark outlines on objects (ground tiles have no outlines), 3-4 step shading, no text, no letters, no characters. Lay everything out on an even square grid on a plain white background: every tile the same square size, a thin white gap between tiles, ground tiles must tile seamlessly with their neighbours. Area accent tiles for Starfall Academy in Sakuraden (Landmark in Kizuna City): the ground, path, wall, plant and decor tiles that make this place look different from the rest of the realm (it reuses the realm's core tiles TILE-SAK-01 to -06 for everything else). From the story: Landmark in Kizuna City. A high school with the famous school rooftop, Mira's stage. Include about 24 tiles: 2 ground variants with edges, its special path or floor, its walls or borders, 6 to 10 decor objects (1x1 or 2x2) that only this place has. Realm colors: cherry-blossom pink, neon cyan, ink black and gold.
 ```
 
-**TILE-SAK-A07: Sakuraden: Shiokaze Harbor accent tiles**  
-Final size: grid of 128 x 128 tiles. File: `assets/tiles/sakuraden/TILE-SAK-A07_shiokaze_harbor.png`
+**TILE-SAK-A08: Sakuraden: Shiokaze Harbor accent tiles**  
+Final size: grid of 128 x 128 tiles. File: `assets/tiles/sakuraden/TILE-SAK-A08_shiokaze_harbor.png`
 
 ```
 Detailed high-resolution pixel art TILESET sheet for a top-down monster-collecting RPG in the style of the Game Boy Advance / DS era, matching the Taleborn creature sprites. Seen from the classic high top-down 3/4 overhead camera (you see the tops of things and a little of their front). Rich but limited palette, crisp dark outlines on objects (ground tiles have no outlines), 3-4 step shading, no text, no letters, no characters. Lay everything out on an even square grid on a plain white background: every tile the same square size, a thin white gap between tiles, ground tiles must tile seamlessly with their neighbours. Area accent tiles for Shiokaze Harbor in Sakuraden (Town): the ground, path, wall, plant and decor tiles that make this place look different from the rest of the realm (it reuses the realm's core tiles TILE-SAK-01 to -06 for everything else). From the story: Town. A pirate-flag fishing port on Shiokaze Bay. Ottskip line. Include about 24 tiles: 2 ground variants with edges, its special path or floor, its walls or borders, 6 to 10 decor objects (1x1 or 2x2) that only this place has. Realm colors: cherry-blossom pink, neon cyan, ink black and gold.
 ```
 
-**TILE-SAK-A08: Sakuraden: Moonless Tunnel accent tiles**  
-Final size: grid of 128 x 128 tiles. File: `assets/tiles/sakuraden/TILE-SAK-A08_moonless_tunnel.png`
+**TILE-SAK-A09: Sakuraden: Moonless Tunnel accent tiles**  
+Final size: grid of 128 x 128 tiles. File: `assets/tiles/sakuraden/TILE-SAK-A09_moonless_tunnel.png`
 
 ```
 Detailed high-resolution pixel art TILESET sheet for a top-down monster-collecting RPG in the style of the Game Boy Advance / DS era, matching the Taleborn creature sprites. Seen from the classic high top-down 3/4 overhead camera (you see the tops of things and a little of their front). Rich but limited palette, crisp dark outlines on objects (ground tiles have no outlines), 3-4 step shading, no text, no letters, no characters. Lay everything out on an even square grid on a plain white background: every tile the same square size, a thin white gap between tiles, ground tiles must tile seamlessly with their neighbours. Area accent tiles for Moonless Tunnel in Sakuraden (Cave): the ground, path, wall, plant and decor tiles that make this place look different from the rest of the realm (it reuses the realm's core tiles TILE-SAK-01 to -06 for everything else). From the story: Cave. Dark tunnel (needs Light) between Kizuna City and Yuugure. Include about 24 tiles: 2 ground variants with edges, its special path or floor, its walls or borders, 6 to 10 decor objects (1x1 or 2x2) that only this place has. Realm colors: cherry-blossom pink, neon cyan, ink black and gold.
 ```
 
-**TILE-SAK-A09: Sakuraden: Yuugure Shrine Town accent tiles**  
-Final size: grid of 128 x 128 tiles. File: `assets/tiles/sakuraden/TILE-SAK-A09_yuugure_shrine_town.png`
+**TILE-SAK-A10: Sakuraden: Yuugure Shrine Town accent tiles**  
+Final size: grid of 128 x 128 tiles. File: `assets/tiles/sakuraden/TILE-SAK-A10_yuugure_shrine_town.png`
 
 ```
 Detailed high-resolution pixel art TILESET sheet for a top-down monster-collecting RPG in the style of the Game Boy Advance / DS era, matching the Taleborn creature sprites. Seen from the classic high top-down 3/4 overhead camera (you see the tops of things and a little of their front). Rich but limited palette, crisp dark outlines on objects (ground tiles have no outlines), 3-4 step shading, no text, no letters, no characters. Lay everything out on an even square grid on a plain white background: every tile the same square size, a thin white gap between tiles, ground tiles must tile seamlessly with their neighbours. Area accent tiles for Yuugure Shrine Town in Sakuraden (Town): the ground, path, wall, plant and decor tiles that make this place look different from the rest of the realm (it reuses the realm's core tiles TILE-SAK-01 to -06 for everything else). From the story: Town. Lantern-lit shrine town. The Spirit Gate (Kuro's home ground). Include about 24 tiles: 2 ground variants with edges, its special path or floor, its walls or borders, 6 to 10 decor objects (1x1 or 2x2) that only this place has. Realm colors: cherry-blossom pink, neon cyan, ink black and gold.
 ```
 
-**TILE-SAK-A10: Sakuraden: Hinode Castle accent tiles**  
-Final size: grid of 128 x 128 tiles. File: `assets/tiles/sakuraden/TILE-SAK-A10_hinode_castle.png`
+**TILE-SAK-A11: Sakuraden: Hinode Castle accent tiles**  
+Final size: grid of 128 x 128 tiles. File: `assets/tiles/sakuraden/TILE-SAK-A11_hinode_castle.png`
 
 ```
 Detailed high-resolution pixel art TILESET sheet for a top-down monster-collecting RPG in the style of the Game Boy Advance / DS era, matching the Taleborn creature sprites. Seen from the classic high top-down 3/4 overhead camera (you see the tops of things and a little of their front). Rich but limited palette, crisp dark outlines on objects (ground tiles have no outlines), 3-4 step shading, no text, no letters, no characters. Lay everything out on an even square grid on a plain white background: every tile the same square size, a thin white gap between tiles, ground tiles must tile seamlessly with their neighbours. Area accent tiles for Hinode Castle in Sakuraden (Landmark): the ground, path, wall, plant and decor tiles that make this place look different from the rest of the realm (it reuses the realm's core tiles TILE-SAK-01 to -06 for everything else). From the story: Landmark. Shogun Akari's castle on the hill. Include about 24 tiles: 2 ground variants with edges, its special path or floor, its walls or borders, 6 to 10 decor objects (1x1 or 2x2) that only this place has. Realm colors: cherry-blossom pink, neon cyan, ink black and gold.
 ```
 
-**TILE-SAK-A11: Sakuraden: Ichiban Steps accent tiles**  
-Final size: grid of 128 x 128 tiles. File: `assets/tiles/sakuraden/TILE-SAK-A11_ichiban_steps.png`
+**TILE-SAK-A12: Sakuraden: Ichiban Steps accent tiles**  
+Final size: grid of 128 x 128 tiles. File: `assets/tiles/sakuraden/TILE-SAK-A12_ichiban_steps.png`
 
 ```
 Detailed high-resolution pixel art TILESET sheet for a top-down monster-collecting RPG in the style of the Game Boy Advance / DS era, matching the Taleborn creature sprites. Seen from the classic high top-down 3/4 overhead camera (you see the tops of things and a little of their front). Rich but limited palette, crisp dark outlines on objects (ground tiles have no outlines), 3-4 step shading, no text, no letters, no characters. Lay everything out on an even square grid on a plain white background: every tile the same square size, a thin white gap between tiles, ground tiles must tile seamlessly with their neighbours. Area accent tiles for Ichiban Steps in Sakuraden (Landmark): the ground, path, wall, plant and decor tiles that make this place look different from the rest of the realm (it reuses the realm's core tiles TILE-SAK-01 to -06 for everything else). From the story: Landmark. A mountain path of a thousand steps. The "Limit Break" chapter. Include about 24 tiles: 2 ground variants with edges, its special path or floor, its walls or borders, 6 to 10 decor objects (1x1 or 2x2) that only this place has. Realm colors: cherry-blossom pink, neon cyan, ink black and gold.
 ```
 
-**TILE-SAK-A12: Sakuraden: Final Arc Peak accent tiles**  
-Final size: grid of 128 x 128 tiles. File: `assets/tiles/sakuraden/TILE-SAK-A12_final_arc_peak.png`
+**TILE-SAK-A13: Sakuraden: Final Arc Peak accent tiles**  
+Final size: grid of 128 x 128 tiles. File: `assets/tiles/sakuraden/TILE-SAK-A13_final_arc_peak.png`
 
 ```
 Detailed high-resolution pixel art TILESET sheet for a top-down monster-collecting RPG in the style of the Game Boy Advance / DS era, matching the Taleborn creature sprites. Seen from the classic high top-down 3/4 overhead camera (you see the tops of things and a little of their front). Rich but limited palette, crisp dark outlines on objects (ground tiles have no outlines), 3-4 step shading, no text, no letters, no characters. Lay everything out on an even square grid on a plain white background: every tile the same square size, a thin white gap between tiles, ground tiles must tile seamlessly with their neighbours. Area accent tiles for Final Arc Peak in Sakuraden (Dungeon): the ground, path, wall, plant and decor tiles that make this place look different from the rest of the realm (it reuses the realm's core tiles TILE-SAK-01 to -06 for everything else). From the story: Dungeon. The tallest mountain. The Sakura Spire at its top holds the Blossom Taleshard. Admin Kage's hideout, the Blank Pagoda, is built into the cliff below it. Include about 24 tiles: 2 ground variants with edges, its special path or floor, its walls or borders, 6 to 10 decor objects (1x1 or 2x2) that only this place has. Realm colors: cherry-blossom pink, neon cyan, ink black and gold.
 ```
 
-**TILE-SAK-A13: Sakuraden: Hidamari Hill accent tiles**  
-Final size: grid of 128 x 128 tiles. File: `assets/tiles/sakuraden/TILE-SAK-A13_hidamari_hill.png`
+**TILE-SAK-A14: Sakuraden: Hidamari Hill accent tiles**  
+Final size: grid of 128 x 128 tiles. File: `assets/tiles/sakuraden/TILE-SAK-A14_hidamari_hill.png`
 
 ```
 Detailed high-resolution pixel art TILESET sheet for a top-down monster-collecting RPG in the style of the Game Boy Advance / DS era, matching the Taleborn creature sprites. Seen from the classic high top-down 3/4 overhead camera (you see the tops of things and a little of their front). Rich but limited palette, crisp dark outlines on objects (ground tiles have no outlines), 3-4 step shading, no text, no letters, no characters. Lay everything out on an even square grid on a plain white background: every tile the same square size, a thin white gap between tiles, ground tiles must tile seamlessly with their neighbours. Area accent tiles for Hidamari Hill in Sakuraden (Meadow above Petalfall): the ground, path, wall, plant and decor tiles that make this place look different from the rest of the realm (it reuses the realm's core tiles TILE-SAK-01 to -06 for everything else). From the story: Meadow above Petalfall. A sunny hilltop with a fishing pond, a picnic tree and an old stone bus shelter at the top. It rains here more than anywhere else (see the Noticeboard). Grandpa Tsuri fishes here. Include about 24 tiles: 2 ground variants with edges, its special path or floor, its walls or borders, 6 to 10 decor objects (1x1 or 2x2) that only this place has. Realm colors: cherry-blossom pink, neon cyan, ink black and gold.
 ```
 
-**TILE-SAK-A14: Sakuraden: Petalfall Rice Paddies accent tiles**  
-Final size: grid of 128 x 128 tiles. File: `assets/tiles/sakuraden/TILE-SAK-A14_petalfall_rice_paddies.png`
+**TILE-SAK-A15: Sakuraden: Petalfall Rice Paddies accent tiles**  
+Final size: grid of 128 x 128 tiles. File: `assets/tiles/sakuraden/TILE-SAK-A15_petalfall_rice_paddies.png`
 
 ```
 Detailed high-resolution pixel art TILESET sheet for a top-down monster-collecting RPG in the style of the Game Boy Advance / DS era, matching the Taleborn creature sprites. Seen from the classic high top-down 3/4 overhead camera (you see the tops of things and a little of their front). Rich but limited palette, crisp dark outlines on objects (ground tiles have no outlines), 3-4 step shading, no text, no letters, no characters. Lay everything out on an even square grid on a plain white background: every tile the same square size, a thin white gap between tiles, ground tiles must tile seamlessly with their neighbours. Area accent tiles for Petalfall Rice Paddies in Sakuraden (Fields): the ground, path, wall, plant and decor tiles that make this place look different from the rest of the realm (it reuses the realm's core tiles TILE-SAK-01 to -06 for everything else). From the story: Fields. Petalfall's south fields, where Blossom Road begins. Granny Ine's paddies. Frogs, scarecrows, very muddy boots. Include about 24 tiles: 2 ground variants with edges, its special path or floor, its walls or borders, 6 to 10 decor objects (1x1 or 2x2) that only this place has. Realm colors: cherry-blossom pink, neon cyan, ink black and gold.
 ```
 
-**TILE-SAK-A15: Sakuraden: Kabegaki Ward accent tiles**  
-Final size: grid of 128 x 128 tiles. File: `assets/tiles/sakuraden/TILE-SAK-A15_kabegaki_ward.png`
+**TILE-SAK-A16: Sakuraden: Kabegaki Ward accent tiles**  
+Final size: grid of 128 x 128 tiles. File: `assets/tiles/sakuraden/TILE-SAK-A16_kabegaki_ward.png`
 
 ```
 Detailed high-resolution pixel art TILESET sheet for a top-down monster-collecting RPG in the style of the Game Boy Advance / DS era, matching the Taleborn creature sprites. Seen from the classic high top-down 3/4 overhead camera (you see the tops of things and a little of their front). Rich but limited palette, crisp dark outlines on objects (ground tiles have no outlines), 3-4 step shading, no text, no letters, no characters. Lay everything out on an even square grid on a plain white background: every tile the same square size, a thin white gap between tiles, ground tiles must tile seamlessly with their neighbours. Area accent tiles for Kabegaki Ward in Sakuraden (Old walled quarter, east of Kizuna City): the ground, path, wall, plant and decor tiles that make this place look different from the rest of the realm (it reuses the realm's core tiles TILE-SAK-01 to -06 for everything else). From the story: Old walled quarter, east of Kizuna City. Three rings of old stone walls around a tiny market town. The Ward Watch guards it. A green moat, a gate tower, Alchemist Tenbin's workshop. Include about 24 tiles: 2 ground variants with edges, its special path or floor, its walls or borders, 6 to 10 decor objects (1x1 or 2x2) that only this place has. Realm colors: cherry-blossom pink, neon cyan, ink black and gold.
 ```
 
-**TILE-SAK-A16: Sakuraden: Kizuna Broadcast Tower accent tiles**  
-Final size: grid of 128 x 128 tiles. File: `assets/tiles/sakuraden/TILE-SAK-A16_kizuna_broadcast_tower.png`
+**TILE-SAK-A17: Sakuraden: Kizuna Broadcast Tower accent tiles**  
+Final size: grid of 128 x 128 tiles. File: `assets/tiles/sakuraden/TILE-SAK-A17_kizuna_broadcast_tower.png`
 
 ```
 Detailed high-resolution pixel art TILESET sheet for a top-down monster-collecting RPG in the style of the Game Boy Advance / DS era, matching the Taleborn creature sprites. Seen from the classic high top-down 3/4 overhead camera (you see the tops of things and a little of their front). Rich but limited palette, crisp dark outlines on objects (ground tiles have no outlines), 3-4 step shading, no text, no letters, no characters. Lay everything out on an even square grid on a plain white background: every tile the same square size, a thin white gap between tiles, ground tiles must tile seamlessly with their neighbours. Area accent tiles for Kizuna Broadcast Tower in Sakuraden (Landmark in Kizuna City): the ground, path, wall, plant and decor tiles that make this place look different from the rest of the realm (it reuses the realm's core tiles TILE-SAK-01 to -06 for everything else). From the story: Landmark in Kizuna City. The city's tall TV tower. The Station Chief's office, the roof antenna and, under it all, the Rerun Archive (a dungeon of old episode reels). Include about 24 tiles: 2 ground variants with edges, its special path or floor, its walls or borders, 6 to 10 decor objects (1x1 or 2x2) that only this place has. Realm colors: cherry-blossom pink, neon cyan, ink black and gold.
 ```
 
-**TILE-SAK-A17: Sakuraden: Café Kumo accent tiles**  
-Final size: grid of 128 x 128 tiles. File: `assets/tiles/sakuraden/TILE-SAK-A17_caf_kumo.png`
+**TILE-SAK-A18: Sakuraden: Café Kumo accent tiles**  
+Final size: grid of 128 x 128 tiles. File: `assets/tiles/sakuraden/TILE-SAK-A18_caf_kumo.png`
 
 ```
 Detailed high-resolution pixel art TILESET sheet for a top-down monster-collecting RPG in the style of the Game Boy Advance / DS era, matching the Taleborn creature sprites. Seen from the classic high top-down 3/4 overhead camera (you see the tops of things and a little of their front). Rich but limited palette, crisp dark outlines on objects (ground tiles have no outlines), 3-4 step shading, no text, no letters, no characters. Lay everything out on an even square grid on a plain white background: every tile the same square size, a thin white gap between tiles, ground tiles must tile seamlessly with their neighbours. Area accent tiles for Café Kumo in Sakuraden (Shop in Kizuna City's back alleys): the ground, path, wall, plant and decor tiles that make this place look different from the rest of the realm (it reuses the realm's core tiles TILE-SAK-01 to -06 for everything else). From the story: Shop in Kizuna City's back alleys. A tiny night café. Coffee smell, quiet music, one shy owner. Include about 24 tiles: 2 ground variants with edges, its special path or floor, its walls or borders, 6 to 10 decor objects (1x1 or 2x2) that only this place has. Realm colors: cherry-blossom pink, neon cyan, ink black and gold.
 ```
 
-**TILE-SAK-A18: Sakuraden: Tsukiyu Spirit Baths accent tiles**  
-Final size: grid of 128 x 128 tiles. File: `assets/tiles/sakuraden/TILE-SAK-A18_tsukiyu_spirit_baths.png`
+**TILE-SAK-A19: Sakuraden: Tsukiyu Spirit Baths accent tiles**  
+Final size: grid of 128 x 128 tiles. File: `assets/tiles/sakuraden/TILE-SAK-A19_tsukiyu_spirit_baths.png`
 
 ```
 Detailed high-resolution pixel art TILESET sheet for a top-down monster-collecting RPG in the style of the Game Boy Advance / DS era, matching the Taleborn creature sprites. Seen from the classic high top-down 3/4 overhead camera (you see the tops of things and a little of their front). Rich but limited palette, crisp dark outlines on objects (ground tiles have no outlines), 3-4 step shading, no text, no letters, no characters. Lay everything out on an even square grid on a plain white background: every tile the same square size, a thin white gap between tiles, ground tiles must tile seamlessly with their neighbours. Area accent tiles for Tsukiyu Spirit Baths in Sakuraden (Landmark in Yuugure Shrine Town): the ground, path, wall, plant and decor tiles that make this place look different from the rest of the realm (it reuses the realm's core tiles TILE-SAK-01 to -06 for everything else). From the story: Landmark in Yuugure Shrine Town. A steaming wooden bathhouse for spirits. Paper lanterns, floating lily pads, very polite ghosts. Include about 24 tiles: 2 ground variants with edges, its special path or floor, its walls or borders, 6 to 10 decor objects (1x1 or 2x2) that only this place has. Realm colors: cherry-blossom pink, neon cyan, ink black and gold.
 ```
 
-**TILE-SAK-A19: Sakuraden: Yukimi Highlands accent tiles**  
-Final size: grid of 128 x 128 tiles. File: `assets/tiles/sakuraden/TILE-SAK-A19_yukimi_highlands.png`
+**TILE-SAK-A20: Sakuraden: Yukimi Highlands accent tiles**  
+Final size: grid of 128 x 128 tiles. File: `assets/tiles/sakuraden/TILE-SAK-A20_yukimi_highlands.png`
 
 ```
 Detailed high-resolution pixel art TILESET sheet for a top-down monster-collecting RPG in the style of the Game Boy Advance / DS era, matching the Taleborn creature sprites. Seen from the classic high top-down 3/4 overhead camera (you see the tops of things and a little of their front). Rich but limited palette, crisp dark outlines on objects (ground tiles have no outlines), 3-4 step shading, no text, no letters, no characters. Lay everything out on an even square grid on a plain white background: every tile the same square size, a thin white gap between tiles, ground tiles must tile seamlessly with their neighbours. Area accent tiles for Yukimi Highlands in Sakuraden (Snowy plateau): the ground, path, wall, plant and decor tiles that make this place look different from the rest of the realm (it reuses the realm's core tiles TILE-SAK-01 to -06 for everything else). From the story: Snowy plateau. A white plateau on the lower slopes of Final Arc Peak. A frozen pond, a campground, rocks full of hermit crabs. It snows here every night, and all day during Snow Weeks (Noticeboard). Include about 24 tiles: 2 ground variants with edges, its special path or floor, its walls or borders, 6 to 10 decor objects (1x1 or 2x2) that only this place has. Realm colors: cherry-blossom pink, neon cyan, ink black and gold.
@@ -380,106 +387,113 @@ Detailed high-resolution pixel art TILESET sheet for a top-down monster-collecti
 
 ### Capeworth areas
 
-**TILE-CAP-A01: Capeworth: Splash Page Plaza accent tiles**  
-Final size: grid of 128 x 128 tiles. File: `assets/tiles/capeworth/TILE-CAP-A01_splash_page_plaza.png`
+**TILE-CAP-A01: Capeworth: Splash Page Overpass accent tiles**  
+Final size: grid of 128 x 128 tiles. File: `assets/tiles/capeworth/TILE-CAP-A01_splash_page_overpass.png`
 
 ```
-Detailed high-resolution pixel art TILESET sheet for a top-down monster-collecting RPG in the style of the Game Boy Advance / DS era, matching the Taleborn creature sprites. Seen from the classic high top-down 3/4 overhead camera (you see the tops of things and a little of their front). Rich but limited palette, crisp dark outlines on objects (ground tiles have no outlines), 3-4 step shading, no text, no letters, no characters. Lay everything out on an even square grid on a plain white background: every tile the same square size, a thin white gap between tiles, ground tiles must tile seamlessly with their neighbours. Area accent tiles for Splash Page Plaza in Capeworth (Town (downtown hub)): the ground, path, wall, plant and decor tiles that make this place look different from the rest of the realm (it reuses the realm's core tiles TILE-CAP-01 to -06 for everything else). From the story: Town (downtown hub). Rift Rooftop (Margin arrival point), Healing Inn, Ink Shop, the Valor Dome (Captain Valor), Hero Hotline booth, Back Issues comic shop, Steele Tower. Include about 24 tiles: 2 ground variants with edges, its special path or floor, its walls or borders, 6 to 10 decor objects (1x1 or 2x2) that only this place has. Realm colors: comic-book primaries (red, blue, yellow), halftone dots, bold ink outlines.
+Detailed high-resolution pixel art TILESET sheet for a top-down monster-collecting RPG in the style of the Game Boy Advance / DS era, matching the Taleborn creature sprites. Seen from the classic high top-down 3/4 overhead camera (you see the tops of things and a little of their front). Rich but limited palette, crisp dark outlines on objects (ground tiles have no outlines), 3-4 step shading, no text, no letters, no characters. Lay everything out on an even square grid on a plain white background: every tile the same square size, a thin white gap between tiles, ground tiles must tile seamlessly with their neighbours. Area accent tiles for Splash Page Overpass in Capeworth (Arrival route): the ground, path, wall, plant and decor tiles that make this place look different from the rest of the realm (it reuses the realm's core tiles TILE-CAP-01 to -06 for everything else). From the story: Arrival route. From the Rift Rooftop (an old parking garage outside downtown) down to the Plaza. Wild Echoes, four Challengers. Include about 24 tiles: 2 ground variants with edges, its special path or floor, its walls or borders, 6 to 10 decor objects (1x1 or 2x2) that only this place has. Realm colors: comic-book primaries (red, blue, yellow), halftone dots, bold ink outlines.
 ```
 
-**TILE-CAP-A02: Capeworth: Speech Bubble Bridge accent tiles**  
-Final size: grid of 128 x 128 tiles. File: `assets/tiles/capeworth/TILE-CAP-A02_speech_bubble_bridge.png`
+**TILE-CAP-A02: Capeworth: Splash Page Plaza accent tiles**  
+Final size: grid of 128 x 128 tiles. File: `assets/tiles/capeworth/TILE-CAP-A02_splash_page_plaza.png`
+
+```
+Detailed high-resolution pixel art TILESET sheet for a top-down monster-collecting RPG in the style of the Game Boy Advance / DS era, matching the Taleborn creature sprites. Seen from the classic high top-down 3/4 overhead camera (you see the tops of things and a little of their front). Rich but limited palette, crisp dark outlines on objects (ground tiles have no outlines), 3-4 step shading, no text, no letters, no characters. Lay everything out on an even square grid on a plain white background: every tile the same square size, a thin white gap between tiles, ground tiles must tile seamlessly with their neighbours. Area accent tiles for Splash Page Plaza in Capeworth (Town (downtown hub)): the ground, path, wall, plant and decor tiles that make this place look different from the rest of the realm (it reuses the realm's core tiles TILE-CAP-01 to -06 for everything else). From the story: Town (downtown hub). Healing Inn, Ink Shop, the Valor Dome (Captain Valor), Hero Hotline booth, Back Issues comic shop, Steele Tower. Include about 24 tiles: 2 ground variants with edges, its special path or floor, its walls or borders, 6 to 10 decor objects (1x1 or 2x2) that only this place has. Realm colors: comic-book primaries (red, blue, yellow), halftone dots, bold ink outlines.
+```
+
+**TILE-CAP-A03: Capeworth: Speech Bubble Bridge accent tiles**  
+Final size: grid of 128 x 128 tiles. File: `assets/tiles/capeworth/TILE-CAP-A03_speech_bubble_bridge.png`
 
 ```
 Detailed high-resolution pixel art TILESET sheet for a top-down monster-collecting RPG in the style of the Game Boy Advance / DS era, matching the Taleborn creature sprites. Seen from the classic high top-down 3/4 overhead camera (you see the tops of things and a little of their front). Rich but limited palette, crisp dark outlines on objects (ground tiles have no outlines), 3-4 step shading, no text, no letters, no characters. Lay everything out on an even square grid on a plain white background: every tile the same square size, a thin white gap between tiles, ground tiles must tile seamlessly with their neighbours. Area accent tiles for Speech Bubble Bridge in Capeworth (Route C1): the ground, path, wall, plant and decor tiles that make this place look different from the rest of the realm (it reuses the realm's core tiles TILE-CAP-01 to -06 for everything else). From the story: Route C1. Big bridge of floating speech bubbles over the river. Wild Echoes, rookie trainers. Include about 24 tiles: 2 ground variants with edges, its special path or floor, its walls or borders, 6 to 10 decor objects (1x1 or 2x2) that only this place has. Realm colors: comic-book primaries (red, blue, yellow), halftone dots, bold ink outlines.
 ```
 
-**TILE-CAP-A03: Capeworth: Gutter Alley accent tiles**  
-Final size: grid of 128 x 128 tiles. File: `assets/tiles/capeworth/TILE-CAP-A03_gutter_alley.png`
+**TILE-CAP-A04: Capeworth: Gutter Alley accent tiles**  
+Final size: grid of 128 x 128 tiles. File: `assets/tiles/capeworth/TILE-CAP-A04_gutter_alley.png`
 
 ```
 Detailed high-resolution pixel art TILESET sheet for a top-down monster-collecting RPG in the style of the Game Boy Advance / DS era, matching the Taleborn creature sprites. Seen from the classic high top-down 3/4 overhead camera (you see the tops of things and a little of their front). Rich but limited palette, crisp dark outlines on objects (ground tiles have no outlines), 3-4 step shading, no text, no letters, no characters. Lay everything out on an even square grid on a plain white background: every tile the same square size, a thin white gap between tiles, ground tiles must tile seamlessly with their neighbours. Area accent tiles for Gutter Alley in Capeworth (Town (crime alleys)): the ground, path, wall, plant and decor tiles that make this place look different from the rest of the realm (it reuses the realm's core tiles TILE-CAP-01 to -06 for everything else). From the story: Town (crime alleys). Rainy back streets between the city's "panels." The Old Clocktower (The Roost, The Nightjar), Robbie Rook's Gadget Pawn, the Mischief Board. Include about 24 tiles: 2 ground variants with edges, its special path or floor, its walls or borders, 6 to 10 decor objects (1x1 or 2x2) that only this place has. Realm colors: comic-book primaries (red, blue, yellow), halftone dots, bold ink outlines.
 ```
 
-**TILE-CAP-A04: Capeworth: Rooftop Run accent tiles**  
-Final size: grid of 128 x 128 tiles. File: `assets/tiles/capeworth/TILE-CAP-A04_rooftop_run.png`
+**TILE-CAP-A05: Capeworth: Rooftop Run accent tiles**  
+Final size: grid of 128 x 128 tiles. File: `assets/tiles/capeworth/TILE-CAP-A05_rooftop_run.png`
 
 ```
 Detailed high-resolution pixel art TILESET sheet for a top-down monster-collecting RPG in the style of the Game Boy Advance / DS era, matching the Taleborn creature sprites. Seen from the classic high top-down 3/4 overhead camera (you see the tops of things and a little of their front). Rich but limited palette, crisp dark outlines on objects (ground tiles have no outlines), 3-4 step shading, no text, no letters, no characters. Lay everything out on an even square grid on a plain white background: every tile the same square size, a thin white gap between tiles, ground tiles must tile seamlessly with their neighbours. Area accent tiles for Rooftop Run in Capeworth (Route C2): the ground, path, wall, plant and decor tiles that make this place look different from the rest of the realm (it reuses the realm's core tiles TILE-CAP-01 to -06 for everything else). From the story: Route C2. Water towers, fire escapes, billboards, cape-glide gaps. Nighttime Echoes. Include about 24 tiles: 2 ground variants with edges, its special path or floor, its walls or borders, 6 to 10 decor objects (1x1 or 2x2) that only this place has. Realm colors: comic-book primaries (red, blue, yellow), halftone dots, bold ink outlines.
 ```
 
-**TILE-CAP-A05: Capeworth: Sparkton accent tiles**  
-Final size: grid of 128 x 128 tiles. File: `assets/tiles/capeworth/TILE-CAP-A05_sparkton.png`
+**TILE-CAP-A06: Capeworth: Sparkton accent tiles**  
+Final size: grid of 128 x 128 tiles. File: `assets/tiles/capeworth/TILE-CAP-A06_sparkton.png`
 
 ```
 Detailed high-resolution pixel art TILESET sheet for a top-down monster-collecting RPG in the style of the Game Boy Advance / DS era, matching the Taleborn creature sprites. Seen from the classic high top-down 3/4 overhead camera (you see the tops of things and a little of their front). Rich but limited palette, crisp dark outlines on objects (ground tiles have no outlines), 3-4 step shading, no text, no letters, no characters. Lay everything out on an even square grid on a plain white background: every tile the same square size, a thin white gap between tiles, ground tiles must tile seamlessly with their neighbours. Area accent tiles for Sparkton in Capeworth (Town (science district)): the ground, path, wall, plant and decor tiles that make this place look different from the rest of the realm (it reuses the realm's core tiles TILE-CAP-01 to -06 for everything else). From the story: Town (science district). Volta Labs (the secret lab, Dr. Volta), Max Thrust's Test Range (Repulse Beam tutor), Swap-Shop Sally's trade counter. Include about 24 tiles: 2 ground variants with edges, its special path or floor, its walls or borders, 6 to 10 decor objects (1x1 or 2x2) that only this place has. Realm colors: comic-book primaries (red, blue, yellow), halftone dots, bold ink outlines.
 ```
 
-**TILE-CAP-A06: Capeworth: Halftone Harbor accent tiles**  
-Final size: grid of 128 x 128 tiles. File: `assets/tiles/capeworth/TILE-CAP-A06_halftone_harbor.png`
+**TILE-CAP-A07: Capeworth: Halftone Harbor accent tiles**  
+Final size: grid of 128 x 128 tiles. File: `assets/tiles/capeworth/TILE-CAP-A07_halftone_harbor.png`
 
 ```
 Detailed high-resolution pixel art TILESET sheet for a top-down monster-collecting RPG in the style of the Game Boy Advance / DS era, matching the Taleborn creature sprites. Seen from the classic high top-down 3/4 overhead camera (you see the tops of things and a little of their front). Rich but limited palette, crisp dark outlines on objects (ground tiles have no outlines), 3-4 step shading, no text, no letters, no characters. Lay everything out on an even square grid on a plain white background: every tile the same square size, a thin white gap between tiles, ground tiles must tile seamlessly with their neighbours. Area accent tiles for Halftone Harbor in Capeworth (Route C3): the ground, path, wall, plant and decor tiles that make this place look different from the rest of the realm (it reuses the realm's core tiles TILE-CAP-01 to -06 for everything else). From the story: Route C3. Docks, cargo cranes, the Glint Museum (Curator Opal), the ferry to Mayhem Isle. Include about 24 tiles: 2 ground variants with edges, its special path or floor, its walls or borders, 6 to 10 decor objects (1x1 or 2x2) that only this place has. Realm colors: comic-book primaries (red, blue, yellow), halftone dots, bold ink outlines.
 ```
 
-**TILE-CAP-A07: Capeworth: Mayhem Isle accent tiles**  
-Final size: grid of 128 x 128 tiles. File: `assets/tiles/capeworth/TILE-CAP-A07_mayhem_isle.png`
+**TILE-CAP-A08: Capeworth: Mayhem Isle accent tiles**  
+Final size: grid of 128 x 128 tiles. File: `assets/tiles/capeworth/TILE-CAP-A08_mayhem_isle.png`
 
 ```
 Detailed high-resolution pixel art TILESET sheet for a top-down monster-collecting RPG in the style of the Game Boy Advance / DS era, matching the Taleborn creature sprites. Seen from the classic high top-down 3/4 overhead camera (you see the tops of things and a little of their front). Rich but limited palette, crisp dark outlines on objects (ground tiles have no outlines), 3-4 step shading, no text, no letters, no characters. Lay everything out on an even square grid on a plain white background: every tile the same square size, a thin white gap between tiles, ground tiles must tile seamlessly with their neighbours. Area accent tiles for Mayhem Isle in Capeworth (Town (the old villain's lair)): the ground, path, wall, plant and decor tiles that make this place look different from the rest of the realm (it reuses the realm's core tiles TILE-CAP-01 to -06 for everything else). From the story: Town (the old villain's lair). Mayhem Manor, now Queen Mayhem's Reform Academy (Chapter Master). The Boardwalk of Bad Ideas, Phoenix Point lighthouse. Include about 24 tiles: 2 ground variants with edges, its special path or floor, its walls or borders, 6 to 10 decor objects (1x1 or 2x2) that only this place has. Realm colors: comic-book primaries (red, blue, yellow), halftone dots, bold ink outlines.
 ```
 
-**TILE-CAP-A08: Capeworth: The Cancelled Issue accent tiles**  
-Final size: grid of 128 x 128 tiles. File: `assets/tiles/capeworth/TILE-CAP-A08_the_cancelled_issue.png`
+**TILE-CAP-A09: Capeworth: The Cancelled Issue accent tiles**  
+Final size: grid of 128 x 128 tiles. File: `assets/tiles/capeworth/TILE-CAP-A09_the_cancelled_issue.png`
 
 ```
 Detailed high-resolution pixel art TILESET sheet for a top-down monster-collecting RPG in the style of the Game Boy Advance / DS era, matching the Taleborn creature sprites. Seen from the classic high top-down 3/4 overhead camera (you see the tops of things and a little of their front). Rich but limited palette, crisp dark outlines on objects (ground tiles have no outlines), 3-4 step shading, no text, no letters, no characters. Lay everything out on an even square grid on a plain white background: every tile the same square size, a thin white gap between tiles, ground tiles must tile seamlessly with their neighbours. Area accent tiles for The Cancelled Issue in Capeworth (Dungeon): the ground, path, wall, plant and decor tiles that make this place look different from the rest of the realm (it reuses the realm's core tiles TILE-CAP-01 to -06 for everything else). From the story: Dungeon. A shut-down printing plant under the harbor. Admin Null's hideout. Include about 24 tiles: 2 ground variants with edges, its special path or floor, its walls or borders, 6 to 10 decor objects (1x1 or 2x2) that only this place has. Realm colors: comic-book primaries (red, blue, yellow), halftone dots, bold ink outlines.
 ```
 
-**TILE-CAP-A09: Capeworth: The Sentinel accent tiles**  
-Final size: grid of 128 x 128 tiles. File: `assets/tiles/capeworth/TILE-CAP-A09_the_sentinel.png`
+**TILE-CAP-A10: Capeworth: The Sentinel accent tiles**  
+Final size: grid of 128 x 128 tiles. File: `assets/tiles/capeworth/TILE-CAP-A10_the_sentinel.png`
 
 ```
 Detailed high-resolution pixel art TILESET sheet for a top-down monster-collecting RPG in the style of the Game Boy Advance / DS era, matching the Taleborn creature sprites. Seen from the classic high top-down 3/4 overhead camera (you see the tops of things and a little of their front). Rich but limited palette, crisp dark outlines on objects (ground tiles have no outlines), 3-4 step shading, no text, no letters, no characters. Lay everything out on an even square grid on a plain white background: every tile the same square size, a thin white gap between tiles, ground tiles must tile seamlessly with their neighbours. Area accent tiles for The Sentinel in Capeworth (Dungeon / landmark): the ground, path, wall, plant and decor tiles that make this place look different from the rest of the realm (it reuses the realm's core tiles TILE-CAP-01 to -06 for everything else). From the story: Dungeon / landmark. The orbiting watchtower. Reached by the Steele Tower teleporter. The Valor Vault, the Sovereigns' Hall. Include about 24 tiles: 2 ground variants with edges, its special path or floor, its walls or borders, 6 to 10 decor objects (1x1 or 2x2) that only this place has. Realm colors: comic-book primaries (red, blue, yellow), halftone dots, bold ink outlines.
 ```
 
-**TILE-CAP-A10: Capeworth: Phoenix Point accent tiles**  
-Final size: grid of 128 x 128 tiles. File: `assets/tiles/capeworth/TILE-CAP-A10_phoenix_point.png`
+**TILE-CAP-A11: Capeworth: Phoenix Point accent tiles**  
+Final size: grid of 128 x 128 tiles. File: `assets/tiles/capeworth/TILE-CAP-A11_phoenix_point.png`
 
 ```
 Detailed high-resolution pixel art TILESET sheet for a top-down monster-collecting RPG in the style of the Game Boy Advance / DS era, matching the Taleborn creature sprites. Seen from the classic high top-down 3/4 overhead camera (you see the tops of things and a little of their front). Rich but limited palette, crisp dark outlines on objects (ground tiles have no outlines), 3-4 step shading, no text, no letters, no characters. Lay everything out on an even square grid on a plain white background: every tile the same square size, a thin white gap between tiles, ground tiles must tile seamlessly with their neighbours. Area accent tiles for Phoenix Point in Capeworth (Landmark): the ground, path, wall, plant and decor tiles that make this place look different from the rest of the realm (it reuses the realm's core tiles TILE-CAP-01 to -06 for everything else). From the story: Landmark. Lighthouse at the tip of Mayhem Isle. The Paragon Egg quest. Include about 24 tiles: 2 ground variants with edges, its special path or floor, its walls or borders, 6 to 10 decor objects (1x1 or 2x2) that only this place has. Realm colors: comic-book primaries (red, blue, yellow), halftone dots, bold ink outlines.
 ```
 
-**TILE-CAP-A11: Capeworth: Seam Street accent tiles**  
-Final size: grid of 128 x 128 tiles. File: `assets/tiles/capeworth/TILE-CAP-A11_seam_street.png`
+**TILE-CAP-A12: Capeworth: Seam Street accent tiles**  
+Final size: grid of 128 x 128 tiles. File: `assets/tiles/capeworth/TILE-CAP-A12_seam_street.png`
 
 ```
 Detailed high-resolution pixel art TILESET sheet for a top-down monster-collecting RPG in the style of the Game Boy Advance / DS era, matching the Taleborn creature sprites. Seen from the classic high top-down 3/4 overhead camera (you see the tops of things and a little of their front). Rich but limited palette, crisp dark outlines on objects (ground tiles have no outlines), 3-4 step shading, no text, no letters, no characters. Lay everything out on an even square grid on a plain white background: every tile the same square size, a thin white gap between tiles, ground tiles must tile seamlessly with their neighbours. Area accent tiles for Seam Street in Capeworth (Shopping street): the ground, path, wall, plant and decor tiles that make this place look different from the rest of the realm (it reuses the realm's core tiles TILE-CAP-01 to -06 for everything else). From the story: Shopping street. Hemline's Costume Works (Madame Hemline, gear and dyes), Dialo's Phone Repair (Old Ruben Dialo), the Capeworth Courthouse (Judge Verity Gavelle), Firehouse No. 9 (Fire Chief Hettie Hydrant). Include about 24 tiles: 2 ground variants with edges, its special path or floor, its walls or borders, 6 to 10 decor objects (1x1 or 2x2) that only this place has. Realm colors: comic-book primaries (red, blue, yellow), halftone dots, bold ink outlines.
 ```
 
-**TILE-CAP-A12: Capeworth: The Weather Dome accent tiles**  
-Final size: grid of 128 x 128 tiles. File: `assets/tiles/capeworth/TILE-CAP-A12_the_weather_dome.png`
+**TILE-CAP-A13: Capeworth: The Weather Dome accent tiles**  
+Final size: grid of 128 x 128 tiles. File: `assets/tiles/capeworth/TILE-CAP-A13_the_weather_dome.png`
 
 ```
 Detailed high-resolution pixel art TILESET sheet for a top-down monster-collecting RPG in the style of the Game Boy Advance / DS era, matching the Taleborn creature sprites. Seen from the classic high top-down 3/4 overhead camera (you see the tops of things and a little of their front). Rich but limited palette, crisp dark outlines on objects (ground tiles have no outlines), 3-4 step shading, no text, no letters, no characters. Lay everything out on an even square grid on a plain white background: every tile the same square size, a thin white gap between tiles, ground tiles must tile seamlessly with their neighbours. Area accent tiles for The Weather Dome in Capeworth (Indoor landmark): the ground, path, wall, plant and decor tiles that make this place look different from the rest of the realm (it reuses the realm's core tiles TILE-CAP-01 to -06 for everything else). From the story: Indoor landmark. Dr. Nimbus Fairweather's climate lab. Four weather rooms (Rain, Storm, Snow, Blizzard) and a sunny lobby. Include about 24 tiles: 2 ground variants with edges, its special path or floor, its walls or borders, 6 to 10 decor objects (1x1 or 2x2) that only this place has. Realm colors: comic-book primaries (red, blue, yellow), halftone dots, bold ink outlines.
 ```
 
-**TILE-CAP-A13: Capeworth: Undertow Grotto accent tiles**  
-Final size: grid of 128 x 128 tiles. File: `assets/tiles/capeworth/TILE-CAP-A13_undertow_grotto.png`
+**TILE-CAP-A14: Capeworth: Undertow Grotto accent tiles**  
+Final size: grid of 128 x 128 tiles. File: `assets/tiles/capeworth/TILE-CAP-A14_undertow_grotto.png`
 
 ```
 Detailed high-resolution pixel art TILESET sheet for a top-down monster-collecting RPG in the style of the Game Boy Advance / DS era, matching the Taleborn creature sprites. Seen from the classic high top-down 3/4 overhead camera (you see the tops of things and a little of their front). Rich but limited palette, crisp dark outlines on objects (ground tiles have no outlines), 3-4 step shading, no text, no letters, no characters. Lay everything out on an even square grid on a plain white background: every tile the same square size, a thin white gap between tiles, ground tiles must tile seamlessly with their neighbours. Area accent tiles for Undertow Grotto in Capeworth (Sea cave (Surf)): the ground, path, wall, plant and decor tiles that make this place look different from the rest of the realm (it reuses the realm's core tiles TILE-CAP-01 to -06 for everything else). From the story: Sea cave (Surf). Tide pools, a sunken ferry, coral halls. Its icy back half is the Freezer Docks, an old cold-storage warehouse that leaks frost into the caves. Include about 24 tiles: 2 ground variants with edges, its special path or floor, its walls or borders, 6 to 10 decor objects (1x1 or 2x2) that only this place has. Realm colors: comic-book primaries (red, blue, yellow), halftone dots, bold ink outlines.
 ```
 
-**TILE-CAP-A14: Capeworth: Bramblemire Bayou accent tiles**  
-Final size: grid of 128 x 128 tiles. File: `assets/tiles/capeworth/TILE-CAP-A14_bramblemire_bayou.png`
+**TILE-CAP-A15: Capeworth: Bramblemire Bayou accent tiles**  
+Final size: grid of 128 x 128 tiles. File: `assets/tiles/capeworth/TILE-CAP-A15_bramblemire_bayou.png`
 
 ```
 Detailed high-resolution pixel art TILESET sheet for a top-down monster-collecting RPG in the style of the Game Boy Advance / DS era, matching the Taleborn creature sprites. Seen from the classic high top-down 3/4 overhead camera (you see the tops of things and a little of their front). Rich but limited palette, crisp dark outlines on objects (ground tiles have no outlines), 3-4 step shading, no text, no letters, no characters. Lay everything out on an even square grid on a plain white background: every tile the same square size, a thin white gap between tiles, ground tiles must tile seamlessly with their neighbours. Area accent tiles for Bramblemire Bayou in Capeworth (Route-style swamp): the ground, path, wall, plant and decor tiles that make this place look different from the rest of the realm (it reuses the realm's core tiles TILE-CAP-01 to -06 for everything else). From the story: Route-style swamp. Boardwalk paths over green water, cypress trees, fireflies, Professor Sprig's stilt house, Mama Lucine's porch, the Old Guardian's Tree. Include about 24 tiles: 2 ground variants with edges, its special path or floor, its walls or borders, 6 to 10 decor objects (1x1 or 2x2) that only this place has. Realm colors: comic-book primaries (red, blue, yellow), halftone dots, bold ink outlines.
 ```
 
-**TILE-CAP-A15: Capeworth: The Reject Pile accent tiles**  
-Final size: grid of 128 x 128 tiles. File: `assets/tiles/capeworth/TILE-CAP-A15_the_reject_pile.png`
+**TILE-CAP-A16: Capeworth: The Reject Pile accent tiles**  
+Final size: grid of 128 x 128 tiles. File: `assets/tiles/capeworth/TILE-CAP-A16_the_reject_pile.png`
 
 ```
 Detailed high-resolution pixel art TILESET sheet for a top-down monster-collecting RPG in the style of the Game Boy Advance / DS era, matching the Taleborn creature sprites. Seen from the classic high top-down 3/4 overhead camera (you see the tops of things and a little of their front). Rich but limited palette, crisp dark outlines on objects (ground tiles have no outlines), 3-4 step shading, no text, no letters, no characters. Lay everything out on an even square grid on a plain white background: every tile the same square size, a thin white gap between tiles, ground tiles must tile seamlessly with their neighbours. Area accent tiles for The Reject Pile in Capeworth (Dungeon floor): the ground, path, wall, plant and decor tiles that make this place look different from the rest of the realm (it reuses the realm's core tiles TILE-CAP-01 to -06 for everything else). From the story: Dungeon floor. A huge cave of crumpled, unprinted pages. Rejected-draft Echoes (sketch-colored Dread types) roam here. Mags McCoy's camp. The arc's Proof Press (CAP-S44). Include about 24 tiles: 2 ground variants with edges, its special path or floor, its walls or borders, 6 to 10 decor objects (1x1 or 2x2) that only this place has. Realm colors: comic-book primaries (red, blue, yellow), halftone dots, bold ink outlines.
@@ -552,190 +566,197 @@ Final size: grid of 128 x 128 tiles. File: `assets/tiles/toonvale/TILE-TOO-A01_i
 Detailed high-resolution pixel art TILESET sheet for a top-down monster-collecting RPG in the style of the Game Boy Advance / DS era, matching the Taleborn creature sprites. Seen from the classic high top-down 3/4 overhead camera (you see the tops of things and a little of their front). Rich but limited palette, crisp dark outlines on objects (ground tiles have no outlines), 3-4 step shading, no text, no letters, no characters. Lay everything out on an even square grid on a plain white background: every tile the same square size, a thin white gap between tiles, ground tiles must tile seamlessly with their neighbours. Area accent tiles for Inkspill Landing in Toonvale (A giant tipped-over inkwell in the Margin): the ground, path, wall, plant and decor tiles that make this place look different from the rest of the realm (it reuses the realm's core tiles TILE-TOO-01 to -06 for everything else). From the story: A giant tipped-over inkwell in the Margin. Arrival point from the Rift Gate. The Opening Title Card (hidden Crest spot). Include about 24 tiles: 2 ground variants with edges, its special path or floor, its walls or borders, 6 to 10 decor objects (1x1 or 2x2) that only this place has. Realm colors: bright saturated cartoon colors with thick black outlines.
 ```
 
-**TILE-TOO-A02: Toonvale: Gigglesburg accent tiles**  
-Final size: grid of 128 x 128 tiles. File: `assets/tiles/toonvale/TILE-TOO-A02_gigglesburg.png`
+**TILE-TOO-A02: Toonvale: Inkdrip Trail (arrival route) accent tiles**  
+Final size: grid of 128 x 128 tiles. File: `assets/tiles/toonvale/TILE-TOO-A02_inkdrip_trail_arrival_route.png`
+
+```
+Detailed high-resolution pixel art TILESET sheet for a top-down monster-collecting RPG in the style of the Game Boy Advance / DS era, matching the Taleborn creature sprites. Seen from the classic high top-down 3/4 overhead camera (you see the tops of things and a little of their front). Rich but limited palette, crisp dark outlines on objects (ground tiles have no outlines), 3-4 step shading, no text, no letters, no characters. Lay everything out on an even square grid on a plain white background: every tile the same square size, a thin white gap between tiles, ground tiles must tile seamlessly with their neighbours. Area accent tiles for Inkdrip Trail (arrival route) in Toonvale (Black-and-white hills of bouncing flowers): the ground, path, wall, plant and decor tiles that make this place look different from the rest of the realm (it reuses the realm's core tiles TILE-TOO-01 to -06 for everything else). From the story: Black-and-white hills of bouncing flowers. From Inkspill Landing to the Gigglesburg gate. Wild Echoes, four Challengers (Layout rule 2026-11-29: see "Realm layout" at the end of this file.). Include about 24 tiles: 2 ground variants with edges, its special path or floor, its walls or borders, 6 to 10 decor objects (1x1 or 2x2) that only this place has. Realm colors: bright saturated cartoon colors with thick black outlines. Draw it in greys only (black-and-white cartoon era), matching TILE-TOO-BW-01.
+```
+
+**TILE-TOO-A03: Toonvale: Gigglesburg accent tiles**  
+Final size: grid of 128 x 128 tiles. File: `assets/tiles/toonvale/TILE-TOO-A03_gigglesburg.png`
 
 ```
 Detailed high-resolution pixel art TILESET sheet for a top-down monster-collecting RPG in the style of the Game Boy Advance / DS era, matching the Taleborn creature sprites. Seen from the classic high top-down 3/4 overhead camera (you see the tops of things and a little of their front). Rich but limited palette, crisp dark outlines on objects (ground tiles have no outlines), 3-4 step shading, no text, no letters, no characters. Lay everything out on an even square grid on a plain white background: every tile the same square size, a thin white gap between tiles, ground tiles must tile seamlessly with their neighbours. Area accent tiles for Gigglesburg in Toonvale (1930s black-and-white, film crackle, everything bounces to music): the ground, path, wall, plant and decor tiles that make this place look different from the rest of the realm (it reuses the realm's core tiles TILE-TOO-01 to -06 for everything else). From the story: Town. Mayor Gigglesworth (C1), Gag Shop, Healing Inn, Ink Shop, the Laugh Track gramophone. Include about 24 tiles: 2 ground variants with edges, its special path or floor, its walls or borders, 6 to 10 decor objects (1x1 or 2x2) that only this place has. Realm colors: bright saturated cartoon colors with thick black outlines.
 ```
 
-**TILE-TOO-A03: Toonvale: Whistle Lane accent tiles**  
-Final size: grid of 128 x 128 tiles. File: `assets/tiles/toonvale/TILE-TOO-A03_whistle_lane.png`
+**TILE-TOO-A04: Toonvale: Whistle Lane accent tiles**  
+Final size: grid of 128 x 128 tiles. File: `assets/tiles/toonvale/TILE-TOO-A04_whistle_lane.png`
 
 ```
 Detailed high-resolution pixel art TILESET sheet for a top-down monster-collecting RPG in the style of the Game Boy Advance / DS era, matching the Taleborn creature sprites. Seen from the classic high top-down 3/4 overhead camera (you see the tops of things and a little of their front). Rich but limited palette, crisp dark outlines on objects (ground tiles have no outlines), 3-4 step shading, no text, no letters, no characters. Lay everything out on an even square grid on a plain white background: every tile the same square size, a thin white gap between tiles, ground tiles must tile seamlessly with their neighbours. Area accent tiles for Whistle Lane in Toonvale (Black-and-white woods, trees that dance): the ground, path, wall, plant and decor tiles that make this place look different from the rest of the realm (it reuses the realm's core tiles TILE-TOO-01 to -06 for everything else). From the story: Black-and-white woods, trees that dance. Wild Echoes, trainers, first Chase. Include about 24 tiles: 2 ground variants with edges, its special path or floor, its walls or borders, 6 to 10 decor objects (1x1 or 2x2) that only this place has. Realm colors: bright saturated cartoon colors with thick black outlines. Draw it in greys only (black-and-white cartoon era), matching TILE-TOO-BW-01.
 ```
 
-**TILE-TOO-A04: Toonvale: Technicolor Crossing accent tiles**  
-Final size: grid of 128 x 128 tiles. File: `assets/tiles/toonvale/TILE-TOO-A04_technicolor_crossing.png`
+**TILE-TOO-A05: Toonvale: Technicolor Crossing accent tiles**  
+Final size: grid of 128 x 128 tiles. File: `assets/tiles/toonvale/TILE-TOO-A05_technicolor_crossing.png`
 
 ```
 Detailed high-resolution pixel art TILESET sheet for a top-down monster-collecting RPG in the style of the Game Boy Advance / DS era, matching the Taleborn creature sprites. Seen from the classic high top-down 3/4 overhead camera (you see the tops of things and a little of their front). Rich but limited palette, crisp dark outlines on objects (ground tiles have no outlines), 3-4 step shading, no text, no letters, no characters. Lay everything out on an even square grid on a plain white background: every tile the same square size, a thin white gap between tiles, ground tiles must tile seamlessly with their neighbours. Area accent tiles for Technicolor Crossing in Toonvale (1940s: color splashes in mid-road): the ground, path, wall, plant and decor tiles that make this place look different from the rest of the realm (it reuses the realm's core tiles TILE-TOO-01 to -06 for everything else). From the story: 1940s: color splashes in mid-road. Small town. The Bijou Cinema (Remaster Reel quest). Include about 24 tiles: 2 ground variants with edges, its special path or floor, its walls or borders, 6 to 10 decor objects (1x1 or 2x2) that only this place has. Realm colors: bright saturated cartoon colors with thick black outlines.
 ```
 
-**TILE-TOO-A05: Toonvale: Dustdevil Canyon accent tiles**  
-Final size: grid of 128 x 128 tiles. File: `assets/tiles/toonvale/TILE-TOO-A05_dustdevil_canyon.png`
+**TILE-TOO-A06: Toonvale: Dustdevil Canyon accent tiles**  
+Final size: grid of 128 x 128 tiles. File: `assets/tiles/toonvale/TILE-TOO-A06_dustdevil_canyon.png`
 
 ```
 Detailed high-resolution pixel art TILESET sheet for a top-down monster-collecting RPG in the style of the Game Boy Advance / DS era, matching the Taleborn creature sprites. Seen from the classic high top-down 3/4 overhead camera (you see the tops of things and a little of their front). Rich but limited palette, crisp dark outlines on objects (ground tiles have no outlines), 3-4 step shading, no text, no letters, no characters. Lay everything out on an even square grid on a plain white background: every tile the same square size, a thin white gap between tiles, ground tiles must tile seamlessly with their neighbours. Area accent tiles for Dustdevil Canyon in Toonvale (1950s desert canyon roads, painted cliffs, signs that point both ways): the ground, path, wall, plant and decor tiles that make this place look different from the rest of the realm (it reuses the realm's core tiles TILE-TOO-01 to -06 for everything else). From the story: Wild Echoes, trainers, Grit McGuffin, windy weather. Include about 24 tiles: 2 ground variants with edges, its special path or floor, its walls or borders, 6 to 10 decor objects (1x1 or 2x2) that only this place has. Realm colors: bright saturated cartoon colors with thick black outlines.
 ```
 
-**TILE-TOO-A06: Toonvale: Cliffhanger Gulch accent tiles**  
-Final size: grid of 128 x 128 tiles. File: `assets/tiles/toonvale/TILE-TOO-A06_cliffhanger_gulch.png`
+**TILE-TOO-A07: Toonvale: Cliffhanger Gulch accent tiles**  
+Final size: grid of 128 x 128 tiles. File: `assets/tiles/toonvale/TILE-TOO-A07_cliffhanger_gulch.png`
 
 ```
 Detailed high-resolution pixel art TILESET sheet for a top-down monster-collecting RPG in the style of the Game Boy Advance / DS era, matching the Taleborn creature sprites. Seen from the classic high top-down 3/4 overhead camera (you see the tops of things and a little of their front). Rich but limited palette, crisp dark outlines on objects (ground tiles have no outlines), 3-4 step shading, no text, no letters, no characters. Lay everything out on an even square grid on a plain white background: every tile the same square size, a thin white gap between tiles, ground tiles must tile seamlessly with their neighbours. Area accent tiles for Cliffhanger Gulch in Toonvale (A canyon town that hangs off a cliff edge): the ground, path, wall, plant and decor tiles that make this place look different from the rest of the realm (it reuses the realm's core tiles TILE-TOO-01 to -06 for everything else). From the story: A canyon town that hangs off a cliff edge. Town. The WACKO Factory: Professor Wackoff (C2). Post office. Include about 24 tiles: 2 ground variants with edges, its special path or floor, its walls or borders, 6 to 10 decor objects (1x1 or 2x2) that only this place has. Realm colors: bright saturated cartoon colors with thick black outlines.
 ```
 
-**TILE-TOO-A07: Toonvale: Kelp Highway accent tiles**  
-Final size: grid of 128 x 128 tiles. File: `assets/tiles/toonvale/TILE-TOO-A07_kelp_highway.png`
+**TILE-TOO-A08: Toonvale: Kelp Highway accent tiles**  
+Final size: grid of 128 x 128 tiles. File: `assets/tiles/toonvale/TILE-TOO-A08_kelp_highway.png`
 
 ```
 Detailed high-resolution pixel art TILESET sheet for a top-down monster-collecting RPG in the style of the Game Boy Advance / DS era, matching the Taleborn creature sprites. Seen from the classic high top-down 3/4 overhead camera (you see the tops of things and a little of their front). Rich but limited palette, crisp dark outlines on objects (ground tiles have no outlines), 3-4 step shading, no text, no letters, no characters. Lay everything out on an even square grid on a plain white background: every tile the same square size, a thin white gap between tiles, ground tiles must tile seamlessly with their neighbours. Area accent tiles for Kelp Highway in Toonvale (Ride the WACKO Diving Bell down; 1990s bright colors): the ground, path, wall, plant and decor tiles that make this place look different from the rest of the realm (it reuses the realm's core tiles TILE-TOO-01 to -06 for everything else). From the story: Ride the WACKO Diving Bell down; 1990s bright colors. Underwater route, trainers. Include about 24 tiles: 2 ground variants with edges, its special path or floor, its walls or borders, 6 to 10 decor objects (1x1 or 2x2) that only this place has. Realm colors: bright saturated cartoon colors with thick black outlines.
 ```
 
-**TILE-TOO-A08: Toonvale: Bubbleton accent tiles**  
-Final size: grid of 128 x 128 tiles. File: `assets/tiles/toonvale/TILE-TOO-A08_bubbleton.png`
+**TILE-TOO-A09: Toonvale: Bubbleton accent tiles**  
+Final size: grid of 128 x 128 tiles. File: `assets/tiles/toonvale/TILE-TOO-A09_bubbleton.png`
 
 ```
 Detailed high-resolution pixel art TILESET sheet for a top-down monster-collecting RPG in the style of the Game Boy Advance / DS era, matching the Taleborn creature sprites. Seen from the classic high top-down 3/4 overhead camera (you see the tops of things and a little of their front). Rich but limited palette, crisp dark outlines on objects (ground tiles have no outlines), 3-4 step shading, no text, no letters, no characters. Lay everything out on an even square grid on a plain white background: every tile the same square size, a thin white gap between tiles, ground tiles must tile seamlessly with their neighbours. Area accent tiles for Bubbleton in Toonvale (Seafloor town, 1990s-2000s cartoon colors): the ground, path, wall, plant and decor tiles that make this place look different from the rest of the realm (it reuses the realm's core tiles TILE-TOO-01 to -06 for everything else). From the story: Seafloor town, 1990s-2000s cartoon colors. Town. Captain Barnacle (C3), Pineapple Reef landmark, Coach Suds (Bubble Blow tutor). Include about 24 tiles: 2 ground variants with edges, its special path or floor, its walls or borders, 6 to 10 decor objects (1x1 or 2x2) that only this place has. Realm colors: bright saturated cartoon colors with thick black outlines.
 ```
 
-**TILE-TOO-A09: Toonvale: Mistwood Lane accent tiles**  
-Final size: grid of 128 x 128 tiles. File: `assets/tiles/toonvale/TILE-TOO-A09_mistwood_lane.png`
+**TILE-TOO-A10: Toonvale: Mistwood Lane accent tiles**  
+Final size: grid of 128 x 128 tiles. File: `assets/tiles/toonvale/TILE-TOO-A10_mistwood_lane.png`
 
 ```
 Detailed high-resolution pixel art TILESET sheet for a top-down monster-collecting RPG in the style of the Game Boy Advance / DS era, matching the Taleborn creature sprites. Seen from the classic high top-down 3/4 overhead camera (you see the tops of things and a little of their front). Rich but limited palette, crisp dark outlines on objects (ground tiles have no outlines), 3-4 step shading, no text, no letters, no characters. Lay everything out on an even square grid on a plain white background: every tile the same square size, a thin white gap between tiles, ground tiles must tile seamlessly with their neighbours. Area accent tiles for Mistwood Lane in Toonvale (1970s mystery-cartoon fog, a van-shaped bus stop): the ground, path, wall, plant and decor tiles that make this place look different from the rest of the realm (it reuses the realm's core tiles TILE-TOO-01 to -06 for everything else). From the story: 1970s mystery-cartoon fog, a van-shaped bus stop. Trainers, the Mystery Snack Club clubhouse. Include about 24 tiles: 2 ground variants with edges, its special path or floor, its walls or borders, 6 to 10 decor objects (1x1 or 2x2) that only this place has. Realm colors: bright saturated cartoon colors with thick black outlines.
 ```
 
-**TILE-TOO-A10: Toonvale: Mistwhistle Village + Spookington Manor accent tiles**  
-Final size: grid of 128 x 128 tiles. File: `assets/tiles/toonvale/TILE-TOO-A10_mistwhistle_village_spookington_manor.png`
+**TILE-TOO-A11: Toonvale: Mistwhistle Village + Spookington Manor accent tiles**  
+Final size: grid of 128 x 128 tiles. File: `assets/tiles/toonvale/TILE-TOO-A11_mistwhistle_village_spookington_manor.png`
 
 ```
 Detailed high-resolution pixel art TILESET sheet for a top-down monster-collecting RPG in the style of the Game Boy Advance / DS era, matching the Taleborn creature sprites. Seen from the classic high top-down 3/4 overhead camera (you see the tops of things and a little of their front). Rich but limited palette, crisp dark outlines on objects (ground tiles have no outlines), 3-4 step shading, no text, no letters, no characters. Lay everything out on an even square grid on a plain white background: every tile the same square size, a thin white gap between tiles, ground tiles must tile seamlessly with their neighbours. Area accent tiles for Mistwhistle Village + Spookington Manor in Toonvale (Haunted mansion with sliding bookcases): the ground, path, wall, plant and decor tiles that make this place look different from the rest of the realm (it reuses the realm's core tiles TILE-TOO-01 to -06 for everything else). From the story: Haunted mansion with sliding bookcases. Madame Mystery (C4), secret passages. Include about 24 tiles: 2 ground variants with edges, its special path or floor, its walls or borders, 6 to 10 decor objects (1x1 or 2x2) that only this place has. Realm colors: bright saturated cartoon colors with thick black outlines.
 ```
 
-**TILE-TOO-A11: Toonvale: Lightbox Studios accent tiles**  
-Final size: grid of 128 x 128 tiles. File: `assets/tiles/toonvale/TILE-TOO-A11_lightbox_studios.png`
+**TILE-TOO-A12: Toonvale: Lightbox Studios accent tiles**  
+Final size: grid of 128 x 128 tiles. File: `assets/tiles/toonvale/TILE-TOO-A12_lightbox_studios.png`
 
 ```
 Detailed high-resolution pixel art TILESET sheet for a top-down monster-collecting RPG in the style of the Game Boy Advance / DS era, matching the Taleborn creature sprites. Seen from the classic high top-down 3/4 overhead camera (you see the tops of things and a little of their front). Rich but limited palette, crisp dark outlines on objects (ground tiles have no outlines), 3-4 step shading, no text, no letters, no characters. Lay everything out on an even square grid on a plain white background: every tile the same square size, a thin white gap between tiles, ground tiles must tile seamlessly with their neighbours. Area accent tiles for Lightbox Studios in Toonvale (The newest era: smooth 3D-movie shine): the ground, path, wall, plant and decor tiles that make this place look different from the rest of the realm (it reuses the realm's core tiles TILE-TOO-01 to -06 for everything else). From the story: The newest era: smooth 3D-movie shine. The Animation Studio. Director Reel (Realm Champion). Miss Pencilworth (Paragon quest). Under it: The Grey Room (Admin Smudge's hideout). Include about 24 tiles: 2 ground variants with edges, its special path or floor, its walls or borders, 6 to 10 decor objects (1x1 or 2x2) that only this place has. Realm colors: bright saturated cartoon colors with thick black outlines.
 ```
 
-**TILE-TOO-A12: Toonvale: Inkwell Spire accent tiles**  
-Final size: grid of 128 x 128 tiles. File: `assets/tiles/toonvale/TILE-TOO-A12_inkwell_spire.png`
+**TILE-TOO-A13: Toonvale: Inkwell Spire accent tiles**  
+Final size: grid of 128 x 128 tiles. File: `assets/tiles/toonvale/TILE-TOO-A13_inkwell_spire.png`
 
 ```
 Detailed high-resolution pixel art TILESET sheet for a top-down monster-collecting RPG in the style of the Game Boy Advance / DS era, matching the Taleborn creature sprites. Seen from the classic high top-down 3/4 overhead camera (you see the tops of things and a little of their front). Rich but limited palette, crisp dark outlines on objects (ground tiles have no outlines), 3-4 step shading, no text, no letters, no characters. Lay everything out on an even square grid on a plain white background: every tile the same square size, a thin white gap between tiles, ground tiles must tile seamlessly with their neighbours. Area accent tiles for Inkwell Spire in Toonvale (A tower shaped like a fountain pen, high above Gigglesburg): the ground, path, wall, plant and decor tiles that make this place look different from the rest of the realm (it reuses the realm's core tiles TILE-TOO-01 to -06 for everything else). From the story: A tower shaped like a fountain pen, high above Gigglesburg. Inkara's home and the Laughter Taleshard shrine. Beside it: the Erasure Crater, a perfectly blank white circle where Erazor used to sleep. Include about 24 tiles: 2 ground variants with edges, its special path or floor, its walls or borders, 6 to 10 decor objects (1x1 or 2x2) that only this place has. Realm colors: bright saturated cartoon colors with thick black outlines.
 ```
 
-**TILE-TOO-A13: Toonvale: Flickerlot accent tiles**  
-Final size: grid of 128 x 128 tiles. File: `assets/tiles/toonvale/TILE-TOO-A13_flickerlot.png`
+**TILE-TOO-A14: Toonvale: Flickerlot accent tiles**  
+Final size: grid of 128 x 128 tiles. File: `assets/tiles/toonvale/TILE-TOO-A14_flickerlot.png`
 
 ```
 Detailed high-resolution pixel art TILESET sheet for a top-down monster-collecting RPG in the style of the Game Boy Advance / DS era, matching the Taleborn creature sprites. Seen from the classic high top-down 3/4 overhead camera (you see the tops of things and a little of their front). Rich but limited palette, crisp dark outlines on objects (ground tiles have no outlines), 3-4 step shading, no text, no letters, no characters. Lay everything out on an even square grid on a plain white background: every tile the same square size, a thin white gap between tiles, ground tiles must tile seamlessly with their neighbours. Area accent tiles for Flickerlot in Toonvale (1910s-1920s silent-film studio lot. Black-and-white, title cards instead of speech bubbles, a hand-cranked camera clatter): the ground, path, wall, plant and decor tiles that make this place look different from the rest of the realm (it reuses the realm's core tiles TILE-TOO-01 to -06 for everything else). From the story: Stage One (a tiny vaudeville stage), the Props Barn, the Film Vault, Continuity Clara's desk. Wild Shysaur, Satchkit, Luckleveret. Include about 24 tiles: 2 ground variants with edges, its special path or floor, its walls or borders, 6 to 10 decor objects (1x1 or 2x2) that only this place has. Realm colors: bright saturated cartoon colors with thick black outlines.
 ```
 
-**TILE-TOO-A14: Toonvale: The Velvet Crackle accent tiles**  
-Final size: grid of 128 x 128 tiles. File: `assets/tiles/toonvale/TILE-TOO-A14_the_velvet_crackle.png`
+**TILE-TOO-A15: Toonvale: The Velvet Crackle accent tiles**  
+Final size: grid of 128 x 128 tiles. File: `assets/tiles/toonvale/TILE-TOO-A15_the_velvet_crackle.png`
 
 ```
 Detailed high-resolution pixel art TILESET sheet for a top-down monster-collecting RPG in the style of the Game Boy Advance / DS era, matching the Taleborn creature sprites. Seen from the classic high top-down 3/4 overhead camera (you see the tops of things and a little of their front). Rich but limited palette, crisp dark outlines on objects (ground tiles have no outlines), 3-4 step shading, no text, no letters, no characters. Lay everything out on an even square grid on a plain white background: every tile the same square size, a thin white gap between tiles, ground tiles must tile seamlessly with their neighbours. Area accent tiles for The Velvet Crackle in Toonvale (1930s jazz cellar under Gigglesburg's bandstand. Black-and-white, a crackling microphone, round tables, a tiny stage): the ground, path, wall, plant and decor tiles that make this place look different from the rest of the realm (it reuses the realm's core tiles TILE-TOO-01 to -06 for everything else). From the story: Miss Vivi Vibrato, Ivory Ike (Torch Song tutor), open-mic nights. Crooneal sings here at night. Include about 24 tiles: 2 ground variants with edges, its special path or floor, its walls or borders, 6 to 10 decor objects (1x1 or 2x2) that only this place has. Realm colors: bright saturated cartoon colors with thick black outlines.
 ```
 
-**TILE-TOO-A15: Toonvale: Pastel Hollow accent tiles**  
-Final size: grid of 128 x 128 tiles. File: `assets/tiles/toonvale/TILE-TOO-A15_pastel_hollow.png`
+**TILE-TOO-A16: Toonvale: Pastel Hollow accent tiles**  
+Final size: grid of 128 x 128 tiles. File: `assets/tiles/toonvale/TILE-TOO-A16_pastel_hollow.png`
 
 ```
 Detailed high-resolution pixel art TILESET sheet for a top-down monster-collecting RPG in the style of the Game Boy Advance / DS era, matching the Taleborn creature sprites. Seen from the classic high top-down 3/4 overhead camera (you see the tops of things and a little of their front). Rich but limited palette, crisp dark outlines on objects (ground tiles have no outlines), 3-4 step shading, no text, no letters, no characters. Lay everything out on an even square grid on a plain white background: every tile the same square size, a thin white gap between tiles, ground tiles must tile seamlessly with their neighbours. Area accent tiles for Pastel Hollow in Toonvale (1930s storybook shorts: soft pastel colors, fairy-tale cottages, everything sways to strings): the ground, path, wall, plant and decor tiles that make this place look different from the rest of the realm (it reuses the realm's core tiles TILE-TOO-01 to -06 for everything else). From the story: Three Little Cottages, Big Top Bluff (a circus), Old Whittlewick's toy workshop, Dawdle Fair (a carnival). Wild Huffcub, Earpotto, Stringecko. Include about 24 tiles: 2 ground variants with edges, its special path or floor, its walls or borders, 6 to 10 decor objects (1x1 or 2x2) that only this place has. Realm colors: bright saturated cartoon colors with thick black outlines.
 ```
 
-**TILE-TOO-A16: Toonvale: Rerun Row accent tiles**  
-Final size: grid of 128 x 128 tiles. File: `assets/tiles/toonvale/TILE-TOO-A16_rerun_row.png`
+**TILE-TOO-A17: Toonvale: Rerun Row accent tiles**  
+Final size: grid of 128 x 128 tiles. File: `assets/tiles/toonvale/TILE-TOO-A17_rerun_row.png`
 
 ```
 Detailed high-resolution pixel art TILESET sheet for a top-down monster-collecting RPG in the style of the Game Boy Advance / DS era, matching the Taleborn creature sprites. Seen from the classic high top-down 3/4 overhead camera (you see the tops of things and a little of their front). Rich but limited palette, crisp dark outlines on objects (ground tiles have no outlines), 3-4 step shading, no text, no letters, no characters. Lay everything out on an even square grid on a plain white background: every tile the same square size, a thin white gap between tiles, ground tiles must tile seamlessly with their neighbours. Area accent tiles for Rerun Row in Toonvale (1960s-1990s Saturday-morning TV suburb: flat bright colors, TV-shaped houses, a laugh track that plays from the lamp posts): the ground, path, wall, plant and decor tiles that make this place look different from the rest of the realm (it reuses the realm's core tiles TILE-TOO-01 to -06 for everything else). From the story: Basketwood Park, Playpen Park, the Bubble Fountain, the Toybox Emporium, the Closet Works, the Morphwell house, Game-Night Gwen's rec room, Hutch Field. Many new Echoes. Include about 24 tiles: 2 ground variants with edges, its special path or floor, its walls or borders, 6 to 10 decor objects (1x1 or 2x2) that only this place has. Realm colors: bright saturated cartoon colors with thick black outlines.
 ```
 
-**TILE-TOO-A17: Toonvale: Clayhand Workshop accent tiles**  
-Final size: grid of 128 x 128 tiles. File: `assets/tiles/toonvale/TILE-TOO-A17_clayhand_workshop.png`
+**TILE-TOO-A18: Toonvale: Clayhand Workshop accent tiles**  
+Final size: grid of 128 x 128 tiles. File: `assets/tiles/toonvale/TILE-TOO-A18_clayhand_workshop.png`
 
 ```
 Detailed high-resolution pixel art TILESET sheet for a top-down monster-collecting RPG in the style of the Game Boy Advance / DS era, matching the Taleborn creature sprites. Seen from the classic high top-down 3/4 overhead camera (you see the tops of things and a little of their front). Rich but limited palette, crisp dark outlines on objects (ground tiles have no outlines), 3-4 step shading, no text, no letters, no characters. Lay everything out on an even square grid on a plain white background: every tile the same square size, a thin white gap between tiles, ground tiles must tile seamlessly with their neighbours. Area accent tiles for Clayhand Workshop in Toonvale (Stop-motion clay studio inside the cliff in Cliffhanger Gulch. Thumbprints on everything, everything moves in little jerks): the ground, path, wall, plant and decor tiles that make this place look different from the rest of the realm (it reuses the realm's core tiles TILE-TOO-01 to -06 for everything else). From the story: Inventor Ogden Crumpet, clay bins, a toy train track. Wild Lumpnewt, Browkit. Include about 24 tiles: 2 ground variants with edges, its special path or floor, its walls or borders, 6 to 10 decor objects (1x1 or 2x2) that only this place has. Realm colors: bright saturated cartoon colors with thick black outlines.
 ```
 
-**TILE-TOO-A18: Toonvale: Jinglemoor accent tiles**  
-Final size: grid of 128 x 128 tiles. File: `assets/tiles/toonvale/TILE-TOO-A18_jinglemoor.png`
+**TILE-TOO-A19: Toonvale: Jinglemoor accent tiles**  
+Final size: grid of 128 x 128 tiles. File: `assets/tiles/toonvale/TILE-TOO-A19_jinglemoor.png`
 
 ```
 Detailed high-resolution pixel art TILESET sheet for a top-down monster-collecting RPG in the style of the Game Boy Advance / DS era, matching the Taleborn creature sprites. Seen from the classic high top-down 3/4 overhead camera (you see the tops of things and a little of their front). Rich but limited palette, crisp dark outlines on objects (ground tiles have no outlines), 3-4 step shading, no text, no letters, no characters. Lay everything out on an even square grid on a plain white background: every tile the same square size, a thin white gap between tiles, ground tiles must tile seamlessly with their neighbours. Area accent tiles for Jinglemoor in Toonvale (1960s holiday-special village: felt-and-wire stop-motion look, snow that falls in little cotton balls): the ground, path, wall, plant and decor tiles that make this place look different from the rest of the realm (it reuses the realm's core tiles TILE-TOO-01 to -06 for everything else). From the story: The sleigh paddock, Glimmering Hall (an ice palace), Grumble Crag, Frostfeather Peak (blizzards), the Pinecone Glacier. Include about 24 tiles: 2 ground variants with edges, its special path or floor, its walls or borders, 6 to 10 decor objects (1x1 or 2x2) that only this place has. Realm colors: bright saturated cartoon colors with thick black outlines.
 ```
 
-**TILE-TOO-A19: Toonvale: Mudgrumble Bog accent tiles**  
-Final size: grid of 128 x 128 tiles. File: `assets/tiles/toonvale/TILE-TOO-A19_mudgrumble_bog.png`
+**TILE-TOO-A20: Toonvale: Mudgrumble Bog accent tiles**  
+Final size: grid of 128 x 128 tiles. File: `assets/tiles/toonvale/TILE-TOO-A20_mudgrumble_bog.png`
 
 ```
 Detailed high-resolution pixel art TILESET sheet for a top-down monster-collecting RPG in the style of the Game Boy Advance / DS era, matching the Taleborn creature sprites. Seen from the classic high top-down 3/4 overhead camera (you see the tops of things and a little of their front). Rich but limited palette, crisp dark outlines on objects (ground tiles have no outlines), 3-4 step shading, no text, no letters, no characters. Lay everything out on an even square grid on a plain white background: every tile the same square size, a thin white gap between tiles, ground tiles must tile seamlessly with their neighbours. Area accent tiles for Mudgrumble Bog in Toonvale (2000s swamp-movie look, mossy and glossy, with a cozy outhouse that is somehow a landmark): the ground, path, wall, plant and decor tiles that make this place look different from the rest of the realm (it reuses the realm's core tiles TILE-TOO-01 to -06 for everything else). From the story: Old Bogsworth's cottage, the Oddpine Shack (a mystery-summer shack). Wild Bogling, Deltray. Include about 24 tiles: 2 ground variants with edges, its special path or floor, its walls or borders, 6 to 10 decor objects (1x1 or 2x2) that only this place has. Realm colors: bright saturated cartoon colors with thick black outlines.
 ```
 
-**TILE-TOO-A20: Toonvale: Sunpatch Isle accent tiles**  
-Final size: grid of 128 x 128 tiles. File: `assets/tiles/toonvale/TILE-TOO-A20_sunpatch_isle.png`
+**TILE-TOO-A21: Toonvale: Sunpatch Isle accent tiles**  
+Final size: grid of 128 x 128 tiles. File: `assets/tiles/toonvale/TILE-TOO-A21_sunpatch_isle.png`
 
 ```
 Detailed high-resolution pixel art TILESET sheet for a top-down monster-collecting RPG in the style of the Game Boy Advance / DS era, matching the Taleborn creature sprites. Seen from the classic high top-down 3/4 overhead camera (you see the tops of things and a little of their front). Rich but limited palette, crisp dark outlines on objects (ground tiles have no outlines), 3-4 step shading, no text, no letters, no characters. Lay everything out on an even square grid on a plain white background: every tile the same square size, a thin white gap between tiles, ground tiles must tile seamlessly with their neighbours. Area accent tiles for Sunpatch Isle in Toonvale (Early-2000s island-movie colors: warm sunsets, flower leis, a scorched crater in the palm trees): the ground, path, wall, plant and decor tiles that make this place look different from the rest of the realm (it reuses the realm's core tiles TILE-TOO-01 to -06 for everything else). From the story: The Crash Crater, Copperkettle Cove (a sea cave full of old teakettles), Beachcomber Bo's hut. Wild Experibat, Lampkit, Swimwhim. Include about 24 tiles: 2 ground variants with edges, its special path or floor, its walls or borders, 6 to 10 decor objects (1x1 or 2x2) that only this place has. Realm colors: bright saturated cartoon colors with thick black outlines.
 ```
 
-**TILE-TOO-A21: Toonvale: Gigglesburg Pier accent tiles**  
-Final size: grid of 128 x 128 tiles. File: `assets/tiles/toonvale/TILE-TOO-A21_gigglesburg_pier.png`
+**TILE-TOO-A22: Toonvale: Gigglesburg Pier accent tiles**  
+Final size: grid of 128 x 128 tiles. File: `assets/tiles/toonvale/TILE-TOO-A22_gigglesburg_pier.png`
 
 ```
 Detailed high-resolution pixel art TILESET sheet for a top-down monster-collecting RPG in the style of the Game Boy Advance / DS era, matching the Taleborn creature sprites. Seen from the classic high top-down 3/4 overhead camera (you see the tops of things and a little of their front). Rich but limited palette, crisp dark outlines on objects (ground tiles have no outlines), 3-4 step shading, no text, no letters, no characters. Lay everything out on an even square grid on a plain white background: every tile the same square size, a thin white gap between tiles, ground tiles must tile seamlessly with their neighbours. Area accent tiles for Gigglesburg Pier in Toonvale (Black-and-white harbor behind the Gag Shop): the ground, path, wall, plant and decor tiles that make this place look different from the rest of the realm (it reuses the realm's core tiles TILE-TOO-01 to -06 for everything else). From the story: Black-and-white harbor behind the Gag Shop. Black-and-white harbor behind the Gag Shop; Swabling splash here; Swabbie Nell's boat. Include about 24 tiles: 2 ground variants with edges, its special path or floor, its walls or borders, 6 to 10 decor objects (1x1 or 2x2) that only this place has. Realm colors: bright saturated cartoon colors with thick black outlines. Draw it in greys only (black-and-white cartoon era), matching TILE-TOO-BW-01.
 ```
 
-**TILE-TOO-A22: Toonvale: The Toadstool Ring accent tiles**  
-Final size: grid of 128 x 128 tiles. File: `assets/tiles/toonvale/TILE-TOO-A22_the_toadstool_ring.png`
+**TILE-TOO-A23: Toonvale: The Toadstool Ring accent tiles**  
+Final size: grid of 128 x 128 tiles. File: `assets/tiles/toonvale/TILE-TOO-A23_the_toadstool_ring.png`
 
 ```
 Detailed high-resolution pixel art TILESET sheet for a top-down monster-collecting RPG in the style of the Game Boy Advance / DS era, matching the Taleborn creature sprites. Seen from the classic high top-down 3/4 overhead camera (you see the tops of things and a little of their front). Rich but limited palette, crisp dark outlines on objects (ground tiles have no outlines), 3-4 step shading, no text, no letters, no characters. Lay everything out on an even square grid on a plain white background: every tile the same square size, a thin white gap between tiles, ground tiles must tile seamlessly with their neighbours. Area accent tiles for The Toadstool Ring in Toonvale (A hidden glade off Whistle Lane (cartoon hedge: Cut after TOO_SEAL_1, or crawl through a rabbit hole before)): the ground, path, wall, plant and decor tiles that make this place look different from the rest of the realm (it reuses the realm's core tiles TILE-TOO-01 to -06 for everything else). From the story: A hidden glade off Whistle Lane (cartoon hedge: Cut after TOO_SEAL_1, or crawl through a rabbit hole before); Capshrew village; Elder Puffcap. Include about 24 tiles: 2 ground variants with edges, its special path or floor, its walls or borders, 6 to 10 decor objects (1x1 or 2x2) that only this place has. Realm colors: bright saturated cartoon colors with thick black outlines.
 ```
 
-**TILE-TOO-A23: Toonvale: The Anvil Tower accent tiles**  
-Final size: grid of 128 x 128 tiles. File: `assets/tiles/toonvale/TILE-TOO-A23_the_anvil_tower.png`
+**TILE-TOO-A24: Toonvale: The Anvil Tower accent tiles**  
+Final size: grid of 128 x 128 tiles. File: `assets/tiles/toonvale/TILE-TOO-A24_the_anvil_tower.png`
 
 ```
 Detailed high-resolution pixel art TILESET sheet for a top-down monster-collecting RPG in the style of the Game Boy Advance / DS era, matching the Taleborn creature sprites. Seen from the classic high top-down 3/4 overhead camera (you see the tops of things and a little of their front). Rich but limited palette, crisp dark outlines on objects (ground tiles have no outlines), 3-4 step shading, no text, no letters, no characters. Lay everything out on an even square grid on a plain white background: every tile the same square size, a thin white gap between tiles, ground tiles must tile seamlessly with their neighbours. Area accent tiles for The Anvil Tower in Toonvale (A tower of stacked anvils behind the Gag Shop, Gigglesburg): the ground, path, wall, plant and decor tiles that make this place look different from the rest of the realm (it reuses the realm's core tiles TILE-TOO-01 to -06 for everything else). From the story: A tower of stacked anvils behind the Gag Shop, Gigglesburg. A tower of stacked anvils behind the Gag Shop, Gigglesburg; Climbed in TOO-S23. Wingpop's evolution spot (top floor). Include about 24 tiles: 2 ground variants with edges, its special path or floor, its walls or borders, 6 to 10 decor objects (1x1 or 2x2) that only this place has. Realm colors: bright saturated cartoon colors with thick black outlines.
 ```
 
-**TILE-TOO-A24: Toonvale: The Moonshot Lair accent tiles**  
-Final size: grid of 128 x 128 tiles. File: `assets/tiles/toonvale/TILE-TOO-A24_the_moonshot_lair.png`
+**TILE-TOO-A25: Toonvale: The Moonshot Lair accent tiles**  
+Final size: grid of 128 x 128 tiles. File: `assets/tiles/toonvale/TILE-TOO-A25_the_moonshot_lair.png`
 
 ```
 Detailed high-resolution pixel art TILESET sheet for a top-down monster-collecting RPG in the style of the Game Boy Advance / DS era, matching the Taleborn creature sprites. Seen from the classic high top-down 3/4 overhead camera (you see the tops of things and a little of their front). Rich but limited palette, crisp dark outlines on objects (ground tiles have no outlines), 3-4 step shading, no text, no letters, no characters. Lay everything out on an even square grid on a plain white background: every tile the same square size, a thin white gap between tiles, ground tiles must tile seamlessly with their neighbours. Area accent tiles for The Moonshot Lair in Toonvale (A villain-lair film set carved into the cliffs of Cliffhanger Gulch): the ground, path, wall, plant and decor tiles that make this place look different from the rest of the realm (it reuses the realm's core tiles TILE-TOO-01 to -06 for everything else). From the story: A villain-lair film set carved into the cliffs of Cliffhanger Gulch; Gloomvark and its goggled grubs; a moon-shaped blimp. Include about 24 tiles: 2 ground variants with edges, its special path or floor, its walls or borders, 6 to 10 decor objects (1x1 or 2x2) that only this place has. Realm colors: bright saturated cartoon colors with thick black outlines.
 ```
 
-**TILE-TOO-A25: Toonvale: Ember Mesa accent tiles**  
-Final size: grid of 128 x 128 tiles. File: `assets/tiles/toonvale/TILE-TOO-A25_ember_mesa.png`
+**TILE-TOO-A26: Toonvale: Ember Mesa accent tiles**  
+Final size: grid of 128 x 128 tiles. File: `assets/tiles/toonvale/TILE-TOO-A26_ember_mesa.png`
 
 ```
 Detailed high-resolution pixel art TILESET sheet for a top-down monster-collecting RPG in the style of the Game Boy Advance / DS era, matching the Taleborn creature sprites. Seen from the classic high top-down 3/4 overhead camera (you see the tops of things and a little of their front). Rich but limited palette, crisp dark outlines on objects (ground tiles have no outlines), 3-4 step shading, no text, no letters, no characters. Lay everything out on an even square grid on a plain white background: every tile the same square size, a thin white gap between tiles, ground tiles must tile seamlessly with their neighbours. Area accent tiles for Ember Mesa in Toonvale (Hot red mesa at the west end of Dustdevil Canyon): the ground, path, wall, plant and decor tiles that make this place look different from the rest of the realm (it reuses the realm's core tiles TILE-TOO-01 to -06 for everything else). From the story: Hot red mesa at the west end of Dustdevil Canyon. Hot red mesa at the west end of Dustdevil Canyon; Scarmander; Old Kettlebrew's tea stall sits at the foot. Include about 24 tiles: 2 ground variants with edges, its special path or floor, its walls or borders, 6 to 10 decor objects (1x1 or 2x2) that only this place has. Realm colors: bright saturated cartoon colors with thick black outlines.
 ```
 
-**TILE-TOO-A26: Toonvale: The Scrap Lot accent tiles**  
-Final size: grid of 128 x 128 tiles. File: `assets/tiles/toonvale/TILE-TOO-A26_the_scrap_lot.png`
+**TILE-TOO-A27: Toonvale: The Scrap Lot accent tiles**  
+Final size: grid of 128 x 128 tiles. File: `assets/tiles/toonvale/TILE-TOO-A27_the_scrap_lot.png`
 
 ```
 Detailed high-resolution pixel art TILESET sheet for a top-down monster-collecting RPG in the style of the Game Boy Advance / DS era, matching the Taleborn creature sprites. Seen from the classic high top-down 3/4 overhead camera (you see the tops of things and a little of their front). Rich but limited palette, crisp dark outlines on objects (ground tiles have no outlines), 3-4 step shading, no text, no letters, no characters. Lay everything out on an even square grid on a plain white background: every tile the same square size, a thin white gap between tiles, ground tiles must tile seamlessly with their neighbours. Area accent tiles for The Scrap Lot in Toonvale (Behind Lightbox Studios' water tower. Needs TOO_SEAL_3): the ground, path, wall, plant and decor tiles that make this place look different from the rest of the realm (it reuses the realm's core tiles TILE-TOO-01 to -06 for everything else). From the story: Behind Lightbox Studios' water tower. Needs TOO_SEAL_3. Behind Lightbox Studios' water tower. Needs TOO_SEAL_3; Cubeshell; Beep Bolton. Include about 24 tiles: 2 ground variants with edges, its special path or floor, its walls or borders, 6 to 10 decor objects (1x1 or 2x2) that only this place has. Realm colors: bright saturated cartoon colors with thick black outlines.
 ```
 
-**TILE-TOO-A27: Toonvale: Lightbox Gift Shop accent tiles**  
-Final size: grid of 128 x 128 tiles. File: `assets/tiles/toonvale/TILE-TOO-A27_lightbox_gift_shop.png`
+**TILE-TOO-A28: Toonvale: Lightbox Gift Shop accent tiles**  
+Final size: grid of 128 x 128 tiles. File: `assets/tiles/toonvale/TILE-TOO-A28_lightbox_gift_shop.png`
 
 ```
 Detailed high-resolution pixel art TILESET sheet for a top-down monster-collecting RPG in the style of the Game Boy Advance / DS era, matching the Taleborn creature sprites. Seen from the classic high top-down 3/4 overhead camera (you see the tops of things and a little of their front). Rich but limited palette, crisp dark outlines on objects (ground tiles have no outlines), 3-4 step shading, no text, no letters, no characters. Lay everything out on an even square grid on a plain white background: every tile the same square size, a thin white gap between tiles, ground tiles must tile seamlessly with their neighbours. Area accent tiles for Lightbox Gift Shop in Toonvale (Front lot of Lightbox Studios. Needs TOO_SEAL_3): the ground, path, wall, plant and decor tiles that make this place look different from the rest of the realm (it reuses the realm's core tiles TILE-TOO-01 to -06 for everything else). From the story: Front lot of Lightbox Studios. Needs TOO_SEAL_3. Front lot of Lightbox Studios. Needs TOO_SEAL_3; Merch Marla sells the School Yearbook. Include about 24 tiles: 2 ground variants with edges, its special path or floor, its walls or borders, 6 to 10 decor objects (1x1 or 2x2) that only this place has. Realm colors: bright saturated cartoon colors with thick black outlines.
 ```
 
-**TILE-TOO-A28: Toonvale: The WACKO Secret Elevator accent tiles**  
-Final size: grid of 128 x 128 tiles. File: `assets/tiles/toonvale/TILE-TOO-A28_the_wacko_secret_elevator.png`
+**TILE-TOO-A29: Toonvale: The WACKO Secret Elevator accent tiles**  
+Final size: grid of 128 x 128 tiles. File: `assets/tiles/toonvale/TILE-TOO-A29_the_wacko_secret_elevator.png`
 
 ```
 Detailed high-resolution pixel art TILESET sheet for a top-down monster-collecting RPG in the style of the Game Boy Advance / DS era, matching the Taleborn creature sprites. Seen from the classic high top-down 3/4 overhead camera (you see the tops of things and a little of their front). Rich but limited palette, crisp dark outlines on objects (ground tiles have no outlines), 3-4 step shading, no text, no letters, no characters. Lay everything out on an even square grid on a plain white background: every tile the same square size, a thin white gap between tiles, ground tiles must tile seamlessly with their neighbours. Area accent tiles for The WACKO Secret Elevator in Toonvale (Behind the WACKO Factory's broom closet): the ground, path, wall, plant and decor tiles that make this place look different from the rest of the realm (it reuses the realm's core tiles TILE-TOO-01 to -06 for everything else). From the story: Behind the WACKO Factory's broom closet. Behind the WACKO Factory's broom closet; TOO-S18; the Spy Fedora. Include about 24 tiles: 2 ground variants with edges, its special path or floor, its walls or borders, 6 to 10 decor objects (1x1 or 2x2) that only this place has. Realm colors: bright saturated cartoon colors with thick black outlines.
@@ -1164,246 +1185,253 @@ Final size: grid of 128 x 128 tiles. File: `assets/tiles/respawn/TILE-RES-A01_th
 Detailed high-resolution pixel art TILESET sheet for a top-down monster-collecting RPG in the style of the Game Boy Advance / DS era, matching the Taleborn creature sprites. Seen from the classic high top-down 3/4 overhead camera (you see the tops of things and a little of their front). Rich but limited palette, crisp dark outlines on objects (ground tiles have no outlines), 3-4 step shading, no text, no letters, no characters. Lay everything out on an even square grid on a plain white background: every tile the same square size, a thin white gap between tiles, ground tiles must tile seamlessly with their neighbours. Area accent tiles for The Start Screen in Respawn Reach (Where the Margin path ends. A giant floating "PRESS START" sign over a pixel doorway): the ground, path, wall, plant and decor tiles that make this place look different from the rest of the realm (it reuses the realm's core tiles TILE-RES-01 to -06 for everything else). From the story: Where the Margin path ends. A giant floating "PRESS START" sign over a pixel doorway; Rift arrival point. Include about 24 tiles: 2 ground variants with edges, its special path or floor, its walls or borders, 6 to 10 decor objects (1x1 or 2x2) that only this place has. Realm colors: 8-bit primaries, neon arcade glow, CRT scanline feel.
 ```
 
-**TILE-RES-A02: Respawn Reach: Spawn Point accent tiles**  
-Final size: grid of 128 x 128 tiles. File: `assets/tiles/respawn/TILE-RES-A02_spawn_point.png`
+**TILE-RES-A02: Respawn Reach: Level 0-1: the Tutorial Meadow accent tiles**  
+Final size: grid of 128 x 128 tiles. File: `assets/tiles/respawn/TILE-RES-A02_level_0_1_the_tutorial_meadow.png`
+
+```
+Detailed high-resolution pixel art TILESET sheet for a top-down monster-collecting RPG in the style of the Game Boy Advance / DS era, matching the Taleborn creature sprites. Seen from the classic high top-down 3/4 overhead camera (you see the tops of things and a little of their front). Rich but limited palette, crisp dark outlines on objects (ground tiles have no outlines), 3-4 step shading, no text, no letters, no characters. Lay everything out on an even square grid on a plain white background: every tile the same square size, a thin white gap between tiles, ground tiles must tile seamlessly with their neighbours. Area accent tiles for Level 0-1: the Tutorial Meadow in Respawn Reach (Arrival route from the Start Screen to Spawn Point): the ground, path, wall, plant and decor tiles that make this place look different from the rest of the realm (it reuses the realm's core tiles TILE-RES-01 to -06 for everything else). From the story: Arrival route from the Start Screen to Spawn Point. Arrival route from the Start Screen to Spawn Point; Wild Echoes, four Challengers (Layout rule 2026-11-29: see "Realm layout" at the end of this file.). Include about 24 tiles: 2 ground variants with edges, its special path or floor, its walls or borders, 6 to 10 decor objects (1x1 or 2x2) that only this place has. Realm colors: 8-bit primaries, neon arcade glow, CRT scanline feel.
+```
+
+**TILE-RES-A03: Respawn Reach: Spawn Point accent tiles**  
+Final size: grid of 128 x 128 tiles. File: `assets/tiles/respawn/TILE-RES-A03_spawn_point.png`
 
 ```
 Detailed high-resolution pixel art TILESET sheet for a top-down monster-collecting RPG in the style of the Game Boy Advance / DS era, matching the Taleborn creature sprites. Seen from the classic high top-down 3/4 overhead camera (you see the tops of things and a little of their front). Rich but limited palette, crisp dark outlines on objects (ground tiles have no outlines), 3-4 step shading, no text, no letters, no characters. Lay everything out on an even square grid on a plain white background: every tile the same square size, a thin white gap between tiles, ground tiles must tile seamlessly with their neighbours. Area accent tiles for Spawn Point in Respawn Reach (Starting town on the 8-bit plains. Square houses, square trees, square cows): the ground, path, wall, plant and decor tiles that make this place look different from the rest of the realm (it reuses the realm's core tiles TILE-RES-01 to -06 for everything else). From the story: Starting town on the 8-bit plains. Square houses, square trees, square cows; Save Point Inn, Ink Shop, TIPS appears here. Include about 24 tiles: 2 ground variants with edges, its special path or floor, its walls or borders, 6 to 10 decor objects (1x1 or 2x2) that only this place has. Realm colors: 8-bit primaries, neon arcade glow, CRT scanline feel.
 ```
 
-**TILE-RES-A03: Respawn Reach: Level 1-1 Plains accent tiles**  
-Final size: grid of 128 x 128 tiles. File: `assets/tiles/respawn/TILE-RES-A03_level_1_1_plains.png`
+**TILE-RES-A04: Respawn Reach: Level 1-1 Plains accent tiles**  
+Final size: grid of 128 x 128 tiles. File: `assets/tiles/respawn/TILE-RES-A04_level_1_1_plains.png`
 
 ```
 Detailed high-resolution pixel art TILESET sheet for a top-down monster-collecting RPG in the style of the Game Boy Advance / DS era, matching the Taleborn creature sprites. Seen from the classic high top-down 3/4 overhead camera (you see the tops of things and a little of their front). Rich but limited palette, crisp dark outlines on objects (ground tiles have no outlines), 3-4 step shading, no text, no letters, no characters. Lay everything out on an even square grid on a plain white background: every tile the same square size, a thin white gap between tiles, ground tiles must tile seamlessly with their neighbours. Area accent tiles for Level 1-1 Plains in Respawn Reach (Route of flat green plains with floating ? blocks, pipes and gold rings): the ground, path, wall, plant and decor tiles that make this place look different from the rest of the realm (it reuses the realm's core tiles TILE-RES-01 to -06 for everything else). From the story: Route of flat green plains with floating ? blocks, pipes and gold rings; Twist tutorial (RES-M02). Include about 24 tiles: 2 ground variants with edges, its special path or floor, its walls or borders, 6 to 10 decor objects (1x1 or 2x2) that only this place has. Realm colors: 8-bit primaries, neon arcade glow, CRT scanline feel.
 ```
 
-**TILE-RES-A04: Respawn Reach: Sporewood accent tiles**  
-Final size: grid of 128 x 128 tiles. File: `assets/tiles/respawn/TILE-RES-A04_sporewood.png`
+**TILE-RES-A05: Respawn Reach: Sporewood accent tiles**  
+Final size: grid of 128 x 128 tiles. File: `assets/tiles/respawn/TILE-RES-A05_sporewood.png`
 
 ```
 Detailed high-resolution pixel art TILESET sheet for a top-down monster-collecting RPG in the style of the Game Boy Advance / DS era, matching the Taleborn creature sprites. Seen from the classic high top-down 3/4 overhead camera (you see the tops of things and a little of their front). Rich but limited palette, crisp dark outlines on objects (ground tiles have no outlines), 3-4 step shading, no text, no letters, no characters. Lay everything out on an even square grid on a plain white background: every tile the same square size, a thin white gap between tiles, ground tiles must tile seamlessly with their neighbours. Area accent tiles for Sporewood in Respawn Reach (A forest of giant mushrooms, bounce caps and vines): the ground, path, wall, plant and decor tiles that make this place look different from the rest of the realm (it reuses the realm's core tiles TILE-RES-01 to -06 for everything else). From the story: A forest of giant mushrooms, bounce caps and vines. A forest of giant mushrooms, bounce caps and vines; Power-up quests start here. Include about 24 tiles: 2 ground variants with edges, its special path or floor, its walls or borders, 6 to 10 decor objects (1x1 or 2x2) that only this place has. Realm colors: 8-bit primaries, neon arcade glow, CRT scanline feel.
 ```
 
-**TILE-RES-A05: Respawn Reach: Sporeburg accent tiles**  
-Final size: grid of 128 x 128 tiles. File: `assets/tiles/respawn/TILE-RES-A05_sporeburg.png`
+**TILE-RES-A06: Respawn Reach: Sporeburg accent tiles**  
+Final size: grid of 128 x 128 tiles. File: `assets/tiles/respawn/TILE-RES-A06_sporeburg.png`
 
 ```
 Detailed high-resolution pixel art TILESET sheet for a top-down monster-collecting RPG in the style of the Game Boy Advance / DS era, matching the Taleborn creature sprites. Seen from the classic high top-down 3/4 overhead camera (you see the tops of things and a little of their front). Rich but limited palette, crisp dark outlines on objects (ground tiles have no outlines), 3-4 step shading, no text, no letters, no characters. Lay everything out on an even square grid on a plain white background: every tile the same square size, a thin white gap between tiles, ground tiles must tile seamlessly with their neighbours. Area accent tiles for Sporeburg in Respawn Reach (Village built inside hollow mushrooms): the ground, path, wall, plant and decor tiles that make this place look different from the rest of the realm (it reuses the realm's core tiles TILE-RES-01 to -06 for everything else). From the story: Village built inside hollow mushrooms. Village built inside hollow mushrooms; Shroomy's home, Save Crystal. Include about 24 tiles: 2 ground variants with edges, its special path or floor, its walls or borders, 6 to 10 decor objects (1x1 or 2x2) that only this place has. Realm colors: 8-bit primaries, neon arcade glow, CRT scanline feel.
 ```
 
-**TILE-RES-A06: Respawn Reach: Turbo Loop accent tiles**  
-Final size: grid of 128 x 128 tiles. File: `assets/tiles/respawn/TILE-RES-A06_turbo_loop.png`
+**TILE-RES-A07: Respawn Reach: Turbo Loop accent tiles**  
+Final size: grid of 128 x 128 tiles. File: `assets/tiles/respawn/TILE-RES-A07_turbo_loop.png`
 
 ```
 Detailed high-resolution pixel art TILESET sheet for a top-down monster-collecting RPG in the style of the Game Boy Advance / DS era, matching the Taleborn creature sprites. Seen from the classic high top-down 3/4 overhead camera (you see the tops of things and a little of their front). Rich but limited palette, crisp dark outlines on objects (ground tiles have no outlines), 3-4 step shading, no text, no letters, no characters. Lay everything out on an even square grid on a plain white background: every tile the same square size, a thin white gap between tiles, ground tiles must tile seamlessly with their neighbours. Area accent tiles for Turbo Loop in Respawn Reach (Racetrack town with loops, boost pads and a grandstand): the ground, path, wall, plant and decor tiles that make this place look different from the rest of the realm (it reuses the realm's core tiles TILE-RES-01 to -06 for everything else). From the story: Racetrack town with loops, boost pads and a grandstand. Racetrack town with loops, boost pads and a grandstand; Chapter Master Zip. Include about 24 tiles: 2 ground variants with edges, its special path or floor, its walls or borders, 6 to 10 decor objects (1x1 or 2x2) that only this place has. Realm colors: 8-bit primaries, neon arcade glow, CRT scanline feel.
 ```
 
-**TILE-RES-A07: Respawn Reach: Blockton accent tiles**  
-Final size: grid of 128 x 128 tiles. File: `assets/tiles/respawn/TILE-RES-A07_blockton.png`
+**TILE-RES-A08: Respawn Reach: Blockton accent tiles**  
+Final size: grid of 128 x 128 tiles. File: `assets/tiles/respawn/TILE-RES-A08_blockton.png`
 
 ```
 Detailed high-resolution pixel art TILESET sheet for a top-down monster-collecting RPG in the style of the Game Boy Advance / DS era, matching the Taleborn creature sprites. Seen from the classic high top-down 3/4 overhead camera (you see the tops of things and a little of their front). Rich but limited palette, crisp dark outlines on objects (ground tiles have no outlines), 3-4 step shading, no text, no letters, no characters. Lay everything out on an even square grid on a plain white background: every tile the same square size, a thin white gap between tiles, ground tiles must tile seamlessly with their neighbours. Area accent tiles for Blockton in Respawn Reach (Block-built town at the edge of a cube canyon): the ground, path, wall, plant and decor tiles that make this place look different from the rest of the realm (it reuses the realm's core tiles TILE-RES-01 to -06 for everything else). From the story: Block-built town at the edge of a cube canyon. Block-built town at the edge of a cube canyon; Chapter Master Bex. Include about 24 tiles: 2 ground variants with edges, its special path or floor, its walls or borders, 6 to 10 decor objects (1x1 or 2x2) that only this place has. Realm colors: 8-bit primaries, neon arcade glow, CRT scanline feel.
 ```
 
-**TILE-RES-A08: Respawn Reach: The Deep Mine accent tiles**  
-Final size: grid of 128 x 128 tiles. File: `assets/tiles/respawn/TILE-RES-A08_the_deep_mine.png`
+**TILE-RES-A09: Respawn Reach: The Deep Mine accent tiles**  
+Final size: grid of 128 x 128 tiles. File: `assets/tiles/respawn/TILE-RES-A09_the_deep_mine.png`
 
 ```
 Detailed high-resolution pixel art TILESET sheet for a top-down monster-collecting RPG in the style of the Game Boy Advance / DS era, matching the Taleborn creature sprites. Seen from the classic high top-down 3/4 overhead camera (you see the tops of things and a little of their front). Rich but limited palette, crisp dark outlines on objects (ground tiles have no outlines), 3-4 step shading, no text, no letters, no characters. Lay everything out on an even square grid on a plain white background: every tile the same square size, a thin white gap between tiles, ground tiles must tile seamlessly with their neighbours. Area accent tiles for The Deep Mine in Respawn Reach (Huge mine under Blockton, block-built, with lava pockets (no one falls in; the lava is "decorative, please")): the ground, path, wall, plant and decor tiles that make this place look different from the rest of the realm (it reuses the realm's core tiles TILE-RES-01 to -06 for everything else). From the story: Huge mine under Blockton, block-built, with lava pockets (no one falls in; the lava is "decorative, please"); Blockbuddy landmark, ore mining. Include about 24 tiles: 2 ground variants with edges, its special path or floor, its walls or borders, 6 to 10 decor objects (1x1 or 2x2) that only this place has. Realm colors: 8-bit primaries, neon arcade glow, CRT scanline feel.
 ```
 
-**TILE-RES-A09: Respawn Reach: Coin-Op City accent tiles**  
-Final size: grid of 128 x 128 tiles. File: `assets/tiles/respawn/TILE-RES-A09_coin_op_city.png`
+**TILE-RES-A10: Respawn Reach: Coin-Op City accent tiles**  
+Final size: grid of 128 x 128 tiles. File: `assets/tiles/respawn/TILE-RES-A10_coin_op_city.png`
 
 ```
 Detailed high-resolution pixel art TILESET sheet for a top-down monster-collecting RPG in the style of the Game Boy Advance / DS era, matching the Taleborn creature sprites. Seen from the classic high top-down 3/4 overhead camera (you see the tops of things and a little of their front). Rich but limited palette, crisp dark outlines on objects (ground tiles have no outlines), 3-4 step shading, no text, no letters, no characters. Lay everything out on an even square grid on a plain white background: every tile the same square size, a thin white gap between tiles, ground tiles must tile seamlessly with their neighbours. Area accent tiles for Coin-Op City in Respawn Reach (Neon arcade city of cabinets, prize counters and claw machines): the ground, path, wall, plant and decor tiles that make this place look different from the rest of the realm (it reuses the realm's core tiles TILE-RES-01 to -06 for everything else). From the story: Neon arcade city of cabinets, prize counters and claw machines; Chapter Master Pix, Stack Attack, Pellet Maze. Include about 24 tiles: 2 ground variants with edges, its special path or floor, its walls or borders, 6 to 10 decor objects (1x1 or 2x2) that only this place has. Realm colors: 8-bit primaries, neon arcade glow, CRT scanline feel.
 ```
 
-**TILE-RES-A10: Respawn Reach: Checkpoint Keep accent tiles**  
-Final size: grid of 128 x 128 tiles. File: `assets/tiles/respawn/TILE-RES-A10_checkpoint_keep.png`
+**TILE-RES-A11: Respawn Reach: Checkpoint Keep accent tiles**  
+Final size: grid of 128 x 128 tiles. File: `assets/tiles/respawn/TILE-RES-A11_checkpoint_keep.png`
 
 ```
 Detailed high-resolution pixel art TILESET sheet for a top-down monster-collecting RPG in the style of the Game Boy Advance / DS era, matching the Taleborn creature sprites. Seen from the classic high top-down 3/4 overhead camera (you see the tops of things and a little of their front). Rich but limited palette, crisp dark outlines on objects (ground tiles have no outlines), 3-4 step shading, no text, no letters, no characters. Lay everything out on an even square grid on a plain white background: every tile the same square size, a thin white gap between tiles, ground tiles must tile seamlessly with their neighbours. Area accent tiles for Checkpoint Keep in Respawn Reach (Castle town full of flags that go "ding" when you walk past): the ground, path, wall, plant and decor tiles that make this place look different from the rest of the realm (it reuses the realm's core tiles TILE-RES-01 to -06 for everything else). From the story: Castle town full of flags that go "ding" when you walk past. Castle town full of flags that go "ding" when you walk past; Chapter Master Lyle, Retro Rhoda. Include about 24 tiles: 2 ground variants with edges, its special path or floor, its walls or borders, 6 to 10 decor objects (1x1 or 2x2) that only this place has. Realm colors: 8-bit primaries, neon arcade glow, CRT scanline feel.
 ```
 
-**TILE-RES-A11: Respawn Reach: The Lag Temple accent tiles**  
-Final size: grid of 128 x 128 tiles. File: `assets/tiles/respawn/TILE-RES-A11_the_lag_temple.png`
+**TILE-RES-A12: Respawn Reach: The Lag Temple accent tiles**  
+Final size: grid of 128 x 128 tiles. File: `assets/tiles/respawn/TILE-RES-A12_the_lag_temple.png`
 
 ```
 Detailed high-resolution pixel art TILESET sheet for a top-down monster-collecting RPG in the style of the Game Boy Advance / DS era, matching the Taleborn creature sprites. Seen from the classic high top-down 3/4 overhead camera (you see the tops of things and a little of their front). Rich but limited palette, crisp dark outlines on objects (ground tiles have no outlines), 3-4 step shading, no text, no letters, no characters. Lay everything out on an even square grid on a plain white background: every tile the same square size, a thin white gap between tiles, ground tiles must tile seamlessly with their neighbours. Area accent tiles for The Lag Temple in Respawn Reach (Ancient dungeon where time stutters): the ground, path, wall, plant and decor tiles that make this place look different from the rest of the realm (it reuses the realm's core tiles TILE-RES-01 to -06 for everything else). From the story: Ancient dungeon where time stutters. Ancient dungeon where time stutters; Bladesong and Ancient Blade. Include about 24 tiles: 2 ground variants with edges, its special path or floor, its walls or borders, 6 to 10 decor objects (1x1 or 2x2) that only this place has. Realm colors: 8-bit primaries, neon arcade glow, CRT scanline feel.
 ```
 
-**TILE-RES-A12: Respawn Reach: The Glitch Fields accent tiles**  
-Final size: grid of 128 x 128 tiles. File: `assets/tiles/respawn/TILE-RES-A12_the_glitch_fields.png`
+**TILE-RES-A13: Respawn Reach: The Glitch Fields accent tiles**  
+Final size: grid of 128 x 128 tiles. File: `assets/tiles/respawn/TILE-RES-A13_the_glitch_fields.png`
 
 ```
 Detailed high-resolution pixel art TILESET sheet for a top-down monster-collecting RPG in the style of the Game Boy Advance / DS era, matching the Taleborn creature sprites. Seen from the classic high top-down 3/4 overhead camera (you see the tops of things and a little of their front). Rich but limited palette, crisp dark outlines on objects (ground tiles have no outlines), 3-4 step shading, no text, no letters, no characters. Lay everything out on an even square grid on a plain white background: every tile the same square size, a thin white gap between tiles, ground tiles must tile seamlessly with their neighbours. Area accent tiles for The Glitch Fields in Respawn Reach (A broken zone where the map tiles flicker and the sky is missing): the ground, path, wall, plant and decor tiles that make this place look different from the rest of the realm (it reuses the realm's core tiles TILE-RES-01 to -06 for everything else). From the story: A broken zone where the map tiles flicker and the sky is missing; Admin Undo's base, the Debug Room. Include about 24 tiles: 2 ground variants with edges, its special path or floor, its walls or borders, 6 to 10 decor objects (1x1 or 2x2) that only this place has. Realm colors: 8-bit primaries, neon arcade glow, CRT scanline feel.
 ```
 
-**TILE-RES-A13: Respawn Reach: Continue Spire accent tiles**  
-Final size: grid of 128 x 128 tiles. File: `assets/tiles/respawn/TILE-RES-A13_continue_spire.png`
+**TILE-RES-A14: Respawn Reach: Continue Spire accent tiles**  
+Final size: grid of 128 x 128 tiles. File: `assets/tiles/respawn/TILE-RES-A14_continue_spire.png`
 
 ```
 Detailed high-resolution pixel art TILESET sheet for a top-down monster-collecting RPG in the style of the Game Boy Advance / DS era, matching the Taleborn creature sprites. Seen from the classic high top-down 3/4 overhead camera (you see the tops of things and a little of their front). Rich but limited palette, crisp dark outlines on objects (ground tiles have no outlines), 3-4 step shading, no text, no letters, no characters. Lay everything out on an even square grid on a plain white background: every tile the same square size, a thin white gap between tiles, ground tiles must tile seamlessly with their neighbours. Area accent tiles for Continue Spire in Respawn Reach (A tower at the top of the map with a blinking green light): the ground, path, wall, plant and decor tiles that make this place look different from the rest of the realm (it reuses the realm's core tiles TILE-RES-01 to -06 for everything else). From the story: A tower at the top of the map with a blinking green light. A tower at the top of the map with a blinking green light; Taleshard shrine, Sovereigns. Include about 24 tiles: 2 ground variants with edges, its special path or floor, its walls or borders, 6 to 10 decor objects (1x1 or 2x2) that only this place has. Realm colors: 8-bit primaries, neon arcade glow, CRT scanline feel.
 ```
 
-**TILE-RES-A14: Respawn Reach: Sunny Suburb accent tiles**  
-Final size: grid of 128 x 128 tiles. File: `assets/tiles/respawn/TILE-RES-A14_sunny_suburb.png`
+**TILE-RES-A15: Respawn Reach: Sunny Suburb accent tiles**  
+Final size: grid of 128 x 128 tiles. File: `assets/tiles/respawn/TILE-RES-A15_sunny_suburb.png`
 
 ```
 Detailed high-resolution pixel art TILESET sheet for a top-down monster-collecting RPG in the style of the Game Boy Advance / DS era, matching the Taleborn creature sprites. Seen from the classic high top-down 3/4 overhead camera (you see the tops of things and a little of their front). Rich but limited palette, crisp dark outlines on objects (ground tiles have no outlines), 3-4 step shading, no text, no letters, no characters. Lay everything out on an even square grid on a plain white background: every tile the same square size, a thin white gap between tiles, ground tiles must tile seamlessly with their neighbours. Area accent tiles for Sunny Suburb in Respawn Reach (A neat little cul-de-sac of square houses, square lawns and one very loud sprinkler. House-fixing quests): the ground, path, wall, plant and decor tiles that make this place look different from the rest of the realm (it reuses the realm's core tiles TILE-RES-01 to -06 for everything else). From the story: A neat little cul-de-sac of square houses, square lawns and one very loud sprinkler. House-fixing quests. Include about 24 tiles: 2 ground variants with edges, its special path or floor, its walls or borders, 6 to 10 decor objects (1x1 or 2x2) that only this place has. Realm colors: 8-bit primaries, neon arcade glow, CRT scanline feel.
 ```
 
-**TILE-RES-A15: Respawn Reach: Crossing Lane accent tiles**  
-Final size: grid of 128 x 128 tiles. File: `assets/tiles/respawn/TILE-RES-A15_crossing_lane.png`
+**TILE-RES-A16: Respawn Reach: Crossing Lane accent tiles**  
+Final size: grid of 128 x 128 tiles. File: `assets/tiles/respawn/TILE-RES-A16_crossing_lane.png`
 
 ```
 Detailed high-resolution pixel art TILESET sheet for a top-down monster-collecting RPG in the style of the Game Boy Advance / DS era, matching the Taleborn creature sprites. Seen from the classic high top-down 3/4 overhead camera (you see the tops of things and a little of their front). Rich but limited palette, crisp dark outlines on objects (ground tiles have no outlines), 3-4 step shading, no text, no letters, no characters. Lay everything out on an even square grid on a plain white background: every tile the same square size, a thin white gap between tiles, ground tiles must tile seamlessly with their neighbours. Area accent tiles for Crossing Lane in Respawn Reach (A busy pixel highway beside a river of drifting logs. Ducklings try to cross it all day): the ground, path, wall, plant and decor tiles that make this place look different from the rest of the realm (it reuses the realm's core tiles TILE-RES-01 to -06 for everything else). From the story: A busy pixel highway beside a river of drifting logs. Ducklings try to cross it all day. Include about 24 tiles: 2 ground variants with edges, its special path or floor, its walls or borders, 6 to 10 decor objects (1x1 or 2x2) that only this place has. Realm colors: 8-bit primaries, neon arcade glow, CRT scanline feel.
 ```
 
-**TILE-RES-A16: Respawn Reach: Harvest Hollow accent tiles**  
-Final size: grid of 128 x 128 tiles. File: `assets/tiles/respawn/TILE-RES-A16_harvest_hollow.png`
+**TILE-RES-A17: Respawn Reach: Harvest Hollow accent tiles**  
+Final size: grid of 128 x 128 tiles. File: `assets/tiles/respawn/TILE-RES-A17_harvest_hollow.png`
 
 ```
 Detailed high-resolution pixel art TILESET sheet for a top-down monster-collecting RPG in the style of the Game Boy Advance / DS era, matching the Taleborn creature sprites. Seen from the classic high top-down 3/4 overhead camera (you see the tops of things and a little of their front). Rich but limited palette, crisp dark outlines on objects (ground tiles have no outlines), 3-4 step shading, no text, no letters, no characters. Lay everything out on an even square grid on a plain white background: every tile the same square size, a thin white gap between tiles, ground tiles must tile seamlessly with their neighbours. Area accent tiles for Harvest Hollow in Respawn Reach (A cozy farming valley: a crumbly Community Hall, berry rows, a fishing pond, a goose problem and the Tower Cliffs): the ground, path, wall, plant and decor tiles that make this place look different from the rest of the realm (it reuses the realm's core tiles TILE-RES-01 to -06 for everything else). From the story: A cozy farming valley: a crumbly Community Hall, berry rows, a fishing pond, a goose problem and the Tower Cliffs. Include about 24 tiles: 2 ground variants with edges, its special path or floor, its walls or borders, 6 to 10 decor objects (1x1 or 2x2) that only this place has. Realm colors: 8-bit primaries, neon arcade glow, CRT scanline feel.
 ```
 
-**TILE-RES-A17: Respawn Reach: Moa Ranch accent tiles**  
-Final size: grid of 128 x 128 tiles. File: `assets/tiles/respawn/TILE-RES-A17_moa_ranch.png`
+**TILE-RES-A18: Respawn Reach: Moa Ranch accent tiles**  
+Final size: grid of 128 x 128 tiles. File: `assets/tiles/respawn/TILE-RES-A18_moa_ranch.png`
 
 ```
 Detailed high-resolution pixel art TILESET sheet for a top-down monster-collecting RPG in the style of the Game Boy Advance / DS era, matching the Taleborn creature sprites. Seen from the classic high top-down 3/4 overhead camera (you see the tops of things and a little of their front). Rich but limited palette, crisp dark outlines on objects (ground tiles have no outlines), 3-4 step shading, no text, no letters, no characters. Lay everything out on an even square grid on a plain white background: every tile the same square size, a thin white gap between tiles, ground tiles must tile seamlessly with their neighbours. Area accent tiles for Moa Ranch in Respawn Reach (Paddocks of fluffy riding birds and a dirt derby track): the ground, path, wall, plant and decor tiles that make this place look different from the rest of the realm (it reuses the realm's core tiles TILE-RES-01 to -06 for everything else). From the story: Paddocks of fluffy riding birds and a dirt derby track. Paddocks of fluffy riding birds and a dirt derby track. Include about 24 tiles: 2 ground variants with edges, its special path or floor, its walls or borders, 6 to 10 decor objects (1x1 or 2x2) that only this place has. Realm colors: 8-bit primaries, neon arcade glow, CRT scanline feel.
 ```
 
-**TILE-RES-A18: Respawn Reach: Neon Skyway accent tiles**  
-Final size: grid of 128 x 128 tiles. File: `assets/tiles/respawn/TILE-RES-A18_neon_skyway.png`
+**TILE-RES-A19: Respawn Reach: Neon Skyway accent tiles**  
+Final size: grid of 128 x 128 tiles. File: `assets/tiles/respawn/TILE-RES-A19_neon_skyway.png`
 
 ```
 Detailed high-resolution pixel art TILESET sheet for a top-down monster-collecting RPG in the style of the Game Boy Advance / DS era, matching the Taleborn creature sprites. Seen from the classic high top-down 3/4 overhead camera (you see the tops of things and a little of their front). Rich but limited palette, crisp dark outlines on objects (ground tiles have no outlines), 3-4 step shading, no text, no letters, no characters. Lay everything out on an even square grid on a plain white background: every tile the same square size, a thin white gap between tiles, ground tiles must tile seamlessly with their neighbours. Area accent tiles for Neon Skyway in Respawn Reach (A floating time-trial track of pink and blue light strips): the ground, path, wall, plant and decor tiles that make this place look different from the rest of the realm (it reuses the realm's core tiles TILE-RES-01 to -06 for everything else). From the story: A floating time-trial track of pink and blue light strips. A floating time-trial track of pink and blue light strips. Include about 24 tiles: 2 ground variants with edges, its special path or floor, its walls or borders, 6 to 10 decor objects (1x1 or 2x2) that only this place has. Realm colors: 8-bit primaries, neon arcade glow, CRT scanline feel.
 ```
 
-**TILE-RES-A19: Respawn Reach: Girder Yard accent tiles**  
-Final size: grid of 128 x 128 tiles. File: `assets/tiles/respawn/TILE-RES-A19_girder_yard.png`
+**TILE-RES-A20: Respawn Reach: Girder Yard accent tiles**  
+Final size: grid of 128 x 128 tiles. File: `assets/tiles/respawn/TILE-RES-A20_girder_yard.png`
 
 ```
 Detailed high-resolution pixel art TILESET sheet for a top-down monster-collecting RPG in the style of the Game Boy Advance / DS era, matching the Taleborn creature sprites. Seen from the classic high top-down 3/4 overhead camera (you see the tops of things and a little of their front). Rich but limited palette, crisp dark outlines on objects (ground tiles have no outlines), 3-4 step shading, no text, no letters, no characters. Lay everything out on an even square grid on a plain white background: every tile the same square size, a thin white gap between tiles, ground tiles must tile seamlessly with their neighbours. Area accent tiles for Girder Yard in Respawn Reach (A construction site of tilted red girders, ladders and rolling barrels): the ground, path, wall, plant and decor tiles that make this place look different from the rest of the realm (it reuses the realm's core tiles TILE-RES-01 to -06 for everything else). From the story: A construction site of tilted red girders, ladders and rolling barrels. Include about 24 tiles: 2 ground variants with edges, its special path or floor, its walls or borders, 6 to 10 decor objects (1x1 or 2x2) that only this place has. Realm colors: 8-bit primaries, neon arcade glow, CRT scanline feel.
 ```
 
-**TILE-RES-A20: Respawn Reach: Crate Canyon accent tiles**  
-Final size: grid of 128 x 128 tiles. File: `assets/tiles/respawn/TILE-RES-A20_crate_canyon.png`
+**TILE-RES-A21: Respawn Reach: Crate Canyon accent tiles**  
+Final size: grid of 128 x 128 tiles. File: `assets/tiles/respawn/TILE-RES-A21_crate_canyon.png`
 
 ```
 Detailed high-resolution pixel art TILESET sheet for a top-down monster-collecting RPG in the style of the Game Boy Advance / DS era, matching the Taleborn creature sprites. Seen from the classic high top-down 3/4 overhead camera (you see the tops of things and a little of their front). Rich but limited palette, crisp dark outlines on objects (ground tiles have no outlines), 3-4 step shading, no text, no letters, no characters. Lay everything out on an even square grid on a plain white background: every tile the same square size, a thin white gap between tiles, ground tiles must tile seamlessly with their neighbours. Area accent tiles for Crate Canyon in Respawn Reach (A canyon stacked with wooden crates. Breaking them is encouraged): the ground, path, wall, plant and decor tiles that make this place look different from the rest of the realm (it reuses the realm's core tiles TILE-RES-01 to -06 for everything else). From the story: A canyon stacked with wooden crates. Breaking them is encouraged. Include about 24 tiles: 2 ground variants with edges, its special path or floor, its walls or borders, 6 to 10 decor objects (1x1 or 2x2) that only this place has. Realm colors: 8-bit primaries, neon arcade glow, CRT scanline feel.
 ```
 
-**TILE-RES-A21: Respawn Reach: The Bonus Basement accent tiles**  
-Final size: grid of 128 x 128 tiles. File: `assets/tiles/respawn/TILE-RES-A21_the_bonus_basement.png`
+**TILE-RES-A22: Respawn Reach: The Bonus Basement accent tiles**  
+Final size: grid of 128 x 128 tiles. File: `assets/tiles/respawn/TILE-RES-A22_the_bonus_basement.png`
 
 ```
 Detailed high-resolution pixel art TILESET sheet for a top-down monster-collecting RPG in the style of the Game Boy Advance / DS era, matching the Taleborn creature sprites. Seen from the classic high top-down 3/4 overhead camera (you see the tops of things and a little of their front). Rich but limited palette, crisp dark outlines on objects (ground tiles have no outlines), 3-4 step shading, no text, no letters, no characters. Lay everything out on an even square grid on a plain white background: every tile the same square size, a thin white gap between tiles, ground tiles must tile seamlessly with their neighbours. Area accent tiles for The Bonus Basement in Respawn Reach (A dusty basement of the oldest cabinets in the Reach. Black screens, glowing vector lines, cube pyramids): the ground, path, wall, plant and decor tiles that make this place look different from the rest of the realm (it reuses the realm's core tiles TILE-RES-01 to -06 for everything else). From the story: A dusty basement of the oldest cabinets in the Reach. Black screens, glowing vector lines, cube pyramids. Include about 24 tiles: 2 ground variants with edges, its special path or floor, its walls or borders, 6 to 10 decor objects (1x1 or 2x2) that only this place has. Realm colors: 8-bit primaries, neon arcade glow, CRT scanline feel.
 ```
 
-**TILE-RES-A22: Respawn Reach: The Beat Floor accent tiles**  
-Final size: grid of 128 x 128 tiles. File: `assets/tiles/respawn/TILE-RES-A22_the_beat_floor.png`
+**TILE-RES-A23: Respawn Reach: The Beat Floor accent tiles**  
+Final size: grid of 128 x 128 tiles. File: `assets/tiles/respawn/TILE-RES-A23_the_beat_floor.png`
 
 ```
 Detailed high-resolution pixel art TILESET sheet for a top-down monster-collecting RPG in the style of the Game Boy Advance / DS era, matching the Taleborn creature sprites. Seen from the classic high top-down 3/4 overhead camera (you see the tops of things and a little of their front). Rich but limited palette, crisp dark outlines on objects (ground tiles have no outlines), 3-4 step shading, no text, no letters, no characters. Lay everything out on an even square grid on a plain white background: every tile the same square size, a thin white gap between tiles, ground tiles must tile seamlessly with their neighbours. Area accent tiles for The Beat Floor in Respawn Reach (A dance and rhythm floor with light-up arrow pads, a rap stage and the Dance cabinet): the ground, path, wall, plant and decor tiles that make this place look different from the rest of the realm (it reuses the realm's core tiles TILE-RES-01 to -06 for everything else). From the story: A dance and rhythm floor with light-up arrow pads, a rap stage and the Dance cabinet. Include about 24 tiles: 2 ground variants with edges, its special path or floor, its walls or borders, 6 to 10 decor objects (1x1 or 2x2) that only this place has. Realm colors: 8-bit primaries, neon arcade glow, CRT scanline feel.
 ```
 
-**TILE-RES-A23: Respawn Reach: The Science Arcade accent tiles**  
-Final size: grid of 128 x 128 tiles. File: `assets/tiles/respawn/TILE-RES-A23_the_science_arcade.png`
+**TILE-RES-A24: Respawn Reach: The Science Arcade accent tiles**  
+Final size: grid of 128 x 128 tiles. File: `assets/tiles/respawn/TILE-RES-A24_the_science_arcade.png`
 
 ```
 Detailed high-resolution pixel art TILESET sheet for a top-down monster-collecting RPG in the style of the Game Boy Advance / DS era, matching the Taleborn creature sprites. Seen from the classic high top-down 3/4 overhead camera (you see the tops of things and a little of their front). Rich but limited palette, crisp dark outlines on objects (ground tiles have no outlines), 3-4 step shading, no text, no letters, no characters. Lay everything out on an even square grid on a plain white background: every tile the same square size, a thin white gap between tiles, ground tiles must tile seamlessly with their neighbours. Area accent tiles for The Science Arcade in Respawn Reach (Nineteen white test rooms full of glowing rings, springy floors and a talking ceiling): the ground, path, wall, plant and decor tiles that make this place look different from the rest of the realm (it reuses the realm's core tiles TILE-RES-01 to -06 for everything else). From the story: Nineteen white test rooms full of glowing rings, springy floors and a talking ceiling. Include about 24 tiles: 2 ground variants with edges, its special path or floor, its walls or borders, 6 to 10 decor objects (1x1 or 2x2) that only this place has. Realm colors: 8-bit primaries, neon arcade glow, CRT scanline feel.
 ```
 
-**TILE-RES-A24: Respawn Reach: The Combo Tower accent tiles**  
-Final size: grid of 128 x 128 tiles. File: `assets/tiles/respawn/TILE-RES-A24_the_combo_tower.png`
+**TILE-RES-A25: Respawn Reach: The Combo Tower accent tiles**  
+Final size: grid of 128 x 128 tiles. File: `assets/tiles/respawn/TILE-RES-A25_the_combo_tower.png`
 
 ```
 Detailed high-resolution pixel art TILESET sheet for a top-down monster-collecting RPG in the style of the Game Boy Advance / DS era, matching the Taleborn creature sprites. Seen from the classic high top-down 3/4 overhead camera (you see the tops of things and a little of their front). Rich but limited palette, crisp dark outlines on objects (ground tiles have no outlines), 3-4 step shading, no text, no letters, no characters. Lay everything out on an even square grid on a plain white background: every tile the same square size, a thin white gap between tiles, ground tiles must tile seamlessly with their neighbours. Area accent tiles for The Combo Tower in Respawn Reach (A ten-floor fighting tower with a boxing ring in the lobby): the ground, path, wall, plant and decor tiles that make this place look different from the rest of the realm (it reuses the realm's core tiles TILE-RES-01 to -06 for everything else). From the story: A ten-floor fighting tower with a boxing ring in the lobby. A ten-floor fighting tower with a boxing ring in the lobby. Include about 24 tiles: 2 ground variants with edges, its special path or floor, its walls or borders, 6 to 10 decor objects (1x1 or 2x2) that only this place has. Realm colors: 8-bit primaries, neon arcade glow, CRT scanline feel.
 ```
 
-**TILE-RES-A25: Respawn Reach: Party Pizzeria accent tiles**  
-Final size: grid of 128 x 128 tiles. File: `assets/tiles/respawn/TILE-RES-A25_party_pizzeria.png`
+**TILE-RES-A26: Respawn Reach: Party Pizzeria accent tiles**  
+Final size: grid of 128 x 128 tiles. File: `assets/tiles/respawn/TILE-RES-A26_party_pizzeria.png`
 
 ```
 Detailed high-resolution pixel art TILESET sheet for a top-down monster-collecting RPG in the style of the Game Boy Advance / DS era, matching the Taleborn creature sprites. Seen from the classic high top-down 3/4 overhead camera (you see the tops of things and a little of their front). Rich but limited palette, crisp dark outlines on objects (ground tiles have no outlines), 3-4 step shading, no text, no letters, no characters. Lay everything out on an even square grid on a plain white background: every tile the same square size, a thin white gap between tiles, ground tiles must tile seamlessly with their neighbours. Area accent tiles for Party Pizzeria in Respawn Reach (Closed at night. The animatronic band still "practices." Night-shift quests): the ground, path, wall, plant and decor tiles that make this place look different from the rest of the realm (it reuses the realm's core tiles TILE-RES-01 to -06 for everything else). From the story: Closed at night. The animatronic band still "practices." Night-shift quests. Include about 24 tiles: 2 ground variants with edges, its special path or floor, its walls or borders, 6 to 10 decor objects (1x1 or 2x2) that only this place has. Realm colors: 8-bit primaries, neon arcade glow, CRT scanline feel.
 ```
 
-**TILE-RES-A26: Respawn Reach: The Drowned Arcade accent tiles**  
-Final size: grid of 128 x 128 tiles. File: `assets/tiles/respawn/TILE-RES-A26_the_drowned_arcade.png`
+**TILE-RES-A27: Respawn Reach: The Drowned Arcade accent tiles**  
+Final size: grid of 128 x 128 tiles. File: `assets/tiles/respawn/TILE-RES-A27_the_drowned_arcade.png`
 
 ```
 Detailed high-resolution pixel art TILESET sheet for a top-down monster-collecting RPG in the style of the Game Boy Advance / DS era, matching the Taleborn creature sprites. Seen from the classic high top-down 3/4 overhead camera (you see the tops of things and a little of their front). Rich but limited palette, crisp dark outlines on objects (ground tiles have no outlines), 3-4 step shading, no text, no letters, no characters. Lay everything out on an even square grid on a plain white background: every tile the same square size, a thin white gap between tiles, ground tiles must tile seamlessly with their neighbours. Area accent tiles for The Drowned Arcade in Respawn Reach (An undersea arcade city under a glass dome, leaky pipes and warm porthole lights): the ground, path, wall, plant and decor tiles that make this place look different from the rest of the realm (it reuses the realm's core tiles TILE-RES-01 to -06 for everything else). From the story: An undersea arcade city under a glass dome, leaky pipes and warm porthole lights. Include about 24 tiles: 2 ground variants with edges, its special path or floor, its walls or borders, 6 to 10 decor objects (1x1 or 2x2) that only this place has. Realm colors: 8-bit primaries, neon arcade glow, CRT scanline feel.
 ```
 
-**TILE-RES-A27: Respawn Reach: The Raid Hall accent tiles**  
-Final size: grid of 128 x 128 tiles. File: `assets/tiles/respawn/TILE-RES-A27_the_raid_hall.png`
+**TILE-RES-A28: Respawn Reach: The Raid Hall accent tiles**  
+Final size: grid of 128 x 128 tiles. File: `assets/tiles/respawn/TILE-RES-A28_the_raid_hall.png`
 
 ```
 Detailed high-resolution pixel art TILESET sheet for a top-down monster-collecting RPG in the style of the Game Boy Advance / DS era, matching the Taleborn creature sprites. Seen from the classic high top-down 3/4 overhead camera (you see the tops of things and a little of their front). Rich but limited palette, crisp dark outlines on objects (ground tiles have no outlines), 3-4 step shading, no text, no letters, no characters. Lay everything out on an even square grid on a plain white background: every tile the same square size, a thin white gap between tiles, ground tiles must tile seamlessly with their neighbours. Area accent tiles for The Raid Hall in Respawn Reach (A guild hall with a raid board, a Class Hall, and the snowy Frostfang Ridge out back): the ground, path, wall, plant and decor tiles that make this place look different from the rest of the realm (it reuses the realm's core tiles TILE-RES-01 to -06 for everything else). From the story: A guild hall with a raid board, a Class Hall, and the snowy Frostfang Ridge out back. Include about 24 tiles: 2 ground variants with edges, its special path or floor, its walls or borders, 6 to 10 decor objects (1x1 or 2x2) that only this place has. Realm colors: 8-bit primaries, neon arcade glow, CRT scanline feel.
 ```
 
-**TILE-RES-A28: Respawn Reach: Static Manor and Greyfog Lane accent tiles**  
-Final size: grid of 128 x 128 tiles. File: `assets/tiles/respawn/TILE-RES-A28_static_manor_and_greyfog_lane.png`
+**TILE-RES-A29: Respawn Reach: Static Manor and Greyfog Lane accent tiles**  
+Final size: grid of 128 x 128 tiles. File: `assets/tiles/respawn/TILE-RES-A29_static_manor_and_greyfog_lane.png`
 
 ```
 Detailed high-resolution pixel art TILESET sheet for a top-down monster-collecting RPG in the style of the Game Boy Advance / DS era, matching the Taleborn creature sprites. Seen from the classic high top-down 3/4 overhead camera (you see the tops of things and a little of their front). Rich but limited palette, crisp dark outlines on objects (ground tiles have no outlines), 3-4 step shading, no text, no letters, no characters. Lay everything out on an even square grid on a plain white background: every tile the same square size, a thin white gap between tiles, ground tiles must tile seamlessly with their neighbours. Area accent tiles for Static Manor and Greyfog Lane in Respawn Reach (A spooky-mansion level: creaky halls, a locked lab, and a foggy ghost town with a siren tower. Spooky-fun, never gory): the ground, path, wall, plant and decor tiles that make this place look different from the rest of the realm (it reuses the realm's core tiles TILE-RES-01 to -06 for everything else). From the story: A spooky-mansion level: creaky halls, a locked lab, and a foggy ghost town with a siren tower. Spooky-fun, never gory. Include about 24 tiles: 2 ground variants with edges, its special path or floor, its walls or borders, 6 to 10 decor objects (1x1 or 2x2) that only this place has. Realm colors: 8-bit primaries, neon arcade glow, CRT scanline feel.
 ```
 
-**TILE-RES-A29: Respawn Reach: Summit Stairs accent tiles**  
-Final size: grid of 128 x 128 tiles. File: `assets/tiles/respawn/TILE-RES-A29_summit_stairs.png`
+**TILE-RES-A30: Respawn Reach: Summit Stairs accent tiles**  
+Final size: grid of 128 x 128 tiles. File: `assets/tiles/respawn/TILE-RES-A30_summit_stairs.png`
 
 ```
 Detailed high-resolution pixel art TILESET sheet for a top-down monster-collecting RPG in the style of the Game Boy Advance / DS era, matching the Taleborn creature sprites. Seen from the classic high top-down 3/4 overhead camera (you see the tops of things and a little of their front). Rich but limited palette, crisp dark outlines on objects (ground tiles have no outlines), 3-4 step shading, no text, no letters, no characters. Lay everything out on an even square grid on a plain white background: every tile the same square size, a thin white gap between tiles, ground tiles must tile seamlessly with their neighbours. Area accent tiles for Summit Stairs in Respawn Reach (A tall pixel mountain with a Mirror Temple near the top and the ashy Cinder Steps with an old bonfire): the ground, path, wall, plant and decor tiles that make this place look different from the rest of the realm (it reuses the realm's core tiles TILE-RES-01 to -06 for everything else). From the story: A tall pixel mountain with a Mirror Temple near the top and the ashy Cinder Steps with an old bonfire. Include about 24 tiles: 2 ground variants with edges, its special path or floor, its walls or borders, 6 to 10 decor objects (1x1 or 2x2) that only this place has. Realm colors: 8-bit primaries, neon arcade glow, CRT scanline feel.
 ```
 
-**TILE-RES-A30: Respawn Reach: The Orbit Deck accent tiles**  
-Final size: grid of 128 x 128 tiles. File: `assets/tiles/respawn/TILE-RES-A30_the_orbit_deck.png`
+**TILE-RES-A31: Respawn Reach: The Orbit Deck accent tiles**  
+Final size: grid of 128 x 128 tiles. File: `assets/tiles/respawn/TILE-RES-A31_the_orbit_deck.png`
 
 ```
 Detailed high-resolution pixel art TILESET sheet for a top-down monster-collecting RPG in the style of the Game Boy Advance / DS era, matching the Taleborn creature sprites. Seen from the classic high top-down 3/4 overhead camera (you see the tops of things and a little of their front). Rich but limited palette, crisp dark outlines on objects (ground tiles have no outlines), 3-4 step shading, no text, no letters, no characters. Lay everything out on an even square grid on a plain white background: every tile the same square size, a thin white gap between tiles, ground tiles must tile seamlessly with their neighbours. Area accent tiles for The Orbit Deck in Respawn Reach (A docked starship: bridge, crew deck, cargo bay, armory and a little lab): the ground, path, wall, plant and decor tiles that make this place look different from the rest of the realm (it reuses the realm's core tiles TILE-RES-01 to -06 for everything else). From the story: A docked starship: bridge, crew deck, cargo bay, armory and a little lab. Include about 24 tiles: 2 ground variants with edges, its special path or floor, its walls or borders, 6 to 10 decor objects (1x1 or 2x2) that only this place has. Realm colors: 8-bit primaries, neon arcade glow, CRT scanline feel.
 ```
 
-**TILE-RES-A31: Respawn Reach: The Underdeep accent tiles**  
-Final size: grid of 128 x 128 tiles. File: `assets/tiles/respawn/TILE-RES-A31_the_underdeep.png`
+**TILE-RES-A32: Respawn Reach: The Underdeep accent tiles**  
+Final size: grid of 128 x 128 tiles. File: `assets/tiles/respawn/TILE-RES-A32_the_underdeep.png`
 
 ```
 Detailed high-resolution pixel art TILESET sheet for a top-down monster-collecting RPG in the style of the Game Boy Advance / DS era, matching the Taleborn creature sprites. Seen from the classic high top-down 3/4 overhead camera (you see the tops of things and a little of their front). Rich but limited palette, crisp dark outlines on objects (ground tiles have no outlines), 3-4 step shading, no text, no letters, no characters. Lay everything out on an even square grid on a plain white background: every tile the same square size, a thin white gap between tiles, ground tiles must tile seamlessly with their neighbours. Area accent tiles for The Underdeep in Respawn Reach (A ruined underground bug kingdom of dark water, lanterns and silent statues): the ground, path, wall, plant and decor tiles that make this place look different from the rest of the realm (it reuses the realm's core tiles TILE-RES-01 to -06 for everything else). From the story: A ruined underground bug kingdom of dark water, lanterns and silent statues. Include about 24 tiles: 2 ground variants with edges, its special path or floor, its walls or borders, 6 to 10 decor objects (1x1 or 2x2) that only this place has. Realm colors: 8-bit primaries, neon arcade glow, CRT scanline feel.
 ```
 
-**TILE-RES-A32: Respawn Reach: The Loop Below accent tiles**  
-Final size: grid of 128 x 128 tiles. File: `assets/tiles/respawn/TILE-RES-A32_the_loop_below.png`
+**TILE-RES-A33: Respawn Reach: The Loop Below accent tiles**  
+Final size: grid of 128 x 128 tiles. File: `assets/tiles/respawn/TILE-RES-A33_the_loop_below.png`
 
 ```
 Detailed high-resolution pixel art TILESET sheet for a top-down monster-collecting RPG in the style of the Game Boy Advance / DS era, matching the Taleborn creature sprites. Seen from the classic high top-down 3/4 overhead camera (you see the tops of things and a little of their front). Rich but limited palette, crisp dark outlines on objects (ground tiles have no outlines), 3-4 step shading, no text, no letters, no characters. Lay everything out on an even square grid on a plain white background: every tile the same square size, a thin white gap between tiles, ground tiles must tile seamlessly with their neighbours. Area accent tiles for The Loop Below in Respawn Reach (A roguelike dungeon. The rooms reshuffle every time you go in. Boons, fire and a friendly three-headed pup at the end): the ground, path, wall, plant and decor tiles that make this place look different from the rest of the realm (it reuses the realm's core tiles TILE-RES-01 to -06 for everything else). From the story: A roguelike dungeon. The rooms reshuffle every time you go in. Boons, fire and a friendly three-headed pup at the end. Include about 24 tiles: 2 ground variants with edges, its special path or floor, its walls or borders, 6 to 10 decor objects (1x1 or 2x2) that only this place has. Realm colors: 8-bit primaries, neon arcade glow, CRT scanline feel.
 ```
 
-**TILE-RES-A33: Respawn Reach: The Pipe Garden accent tiles**  
-Final size: grid of 128 x 128 tiles. File: `assets/tiles/respawn/TILE-RES-A33_the_pipe_garden.png`
+**TILE-RES-A34: Respawn Reach: The Pipe Garden accent tiles**  
+Final size: grid of 128 x 128 tiles. File: `assets/tiles/respawn/TILE-RES-A34_the_pipe_garden.png`
 
 ```
 Detailed high-resolution pixel art TILESET sheet for a top-down monster-collecting RPG in the style of the Game Boy Advance / DS era, matching the Taleborn creature sprites. Seen from the classic high top-down 3/4 overhead camera (you see the tops of things and a little of their front). Rich but limited palette, crisp dark outlines on objects (ground tiles have no outlines), 3-4 step shading, no text, no letters, no characters. Lay everything out on an even square grid on a plain white background: every tile the same square size, a thin white gap between tiles, ground tiles must tile seamlessly with their neighbours. Area accent tiles for The Pipe Garden in Respawn Reach (A field of green pipes of every height. Flapfins flap between them): the ground, path, wall, plant and decor tiles that make this place look different from the rest of the realm (it reuses the realm's core tiles TILE-RES-01 to -06 for everything else). From the story: A field of green pipes of every height. Flapfins flap between them. Include about 24 tiles: 2 ground variants with edges, its special path or floor, its walls or borders, 6 to 10 decor objects (1x1 or 2x2) that only this place has. Realm colors: 8-bit primaries, neon arcade glow, CRT scanline feel.
 ```
 
-**TILE-RES-A34: Respawn Reach: Sporewood Hollow accent tiles**  
-Final size: grid of 128 x 128 tiles. File: `assets/tiles/respawn/TILE-RES-A34_sporewood_hollow.png`
+**TILE-RES-A35: Respawn Reach: Sporewood Hollow accent tiles**  
+Final size: grid of 128 x 128 tiles. File: `assets/tiles/respawn/TILE-RES-A35_sporewood_hollow.png`
 
 ```
 Detailed high-resolution pixel art TILESET sheet for a top-down monster-collecting RPG in the style of the Game Boy Advance / DS era, matching the Taleborn creature sprites. Seen from the classic high top-down 3/4 overhead camera (you see the tops of things and a little of their front). Rich but limited palette, crisp dark outlines on objects (ground tiles have no outlines), 3-4 step shading, no text, no letters, no characters. Lay everything out on an even square grid on a plain white background: every tile the same square size, a thin white gap between tiles, ground tiles must tile seamlessly with their neighbours. Area accent tiles for Sporewood Hollow in Respawn Reach (Soft light and quiet. Sparelambs and their shepherd): the ground, path, wall, plant and decor tiles that make this place look different from the rest of the realm (it reuses the realm's core tiles TILE-RES-01 to -06 for everything else). From the story: Soft light and quiet. Sparelambs and their shepherd. Soft light and quiet. Sparelambs and their shepherd. Include about 24 tiles: 2 ground variants with edges, its special path or floor, its walls or borders, 6 to 10 decor objects (1x1 or 2x2) that only this place has. Realm colors: 8-bit primaries, neon arcade glow, CRT scanline feel.
 ```
 
-**TILE-RES-A35: Respawn Reach: Sepia Alley accent tiles**  
-Final size: grid of 128 x 128 tiles. File: `assets/tiles/respawn/TILE-RES-A35_sepia_alley.png`
+**TILE-RES-A36: Respawn Reach: Sepia Alley accent tiles**  
+Final size: grid of 128 x 128 tiles. File: `assets/tiles/respawn/TILE-RES-A36_sepia_alley.png`
 
 ```
 Detailed high-resolution pixel art TILESET sheet for a top-down monster-collecting RPG in the style of the Game Boy Advance / DS era, matching the Taleborn creature sprites. Seen from the classic high top-down 3/4 overhead camera (you see the tops of things and a little of their front). Rich but limited palette, crisp dark outlines on objects (ground tiles have no outlines), 3-4 step shading, no text, no letters, no characters. Lay everything out on an even square grid on a plain white background: every tile the same square size, a thin white gap between tiles, ground tiles must tile seamlessly with their neighbours. Area accent tiles for Sepia Alley in Respawn Reach (A black-and-white street with film grain and a jazzy tune. The Lucky Dice Parlor (tickets only)): the ground, path, wall, plant and decor tiles that make this place look different from the rest of the realm (it reuses the realm's core tiles TILE-RES-01 to -06 for everything else). From the story: A black-and-white street with film grain and a jazzy tune. The Lucky Dice Parlor (tickets only). Include about 24 tiles: 2 ground variants with edges, its special path or floor, its walls or borders, 6 to 10 decor objects (1x1 or 2x2) that only this place has. Realm colors: 8-bit primaries, neon arcade glow, CRT scanline feel.
 ```
 
-**TILE-RES-A36: Respawn Reach: The Lava Floor accent tiles**  
-Final size: grid of 128 x 128 tiles. File: `assets/tiles/respawn/TILE-RES-A36_the_lava_floor.png`
+**TILE-RES-A37: Respawn Reach: The Lava Floor accent tiles**  
+Final size: grid of 128 x 128 tiles. File: `assets/tiles/respawn/TILE-RES-A37_the_lava_floor.png`
 
 ```
 Detailed high-resolution pixel art TILESET sheet for a top-down monster-collecting RPG in the style of the Game Boy Advance / DS era, matching the Taleborn creature sprites. Seen from the classic high top-down 3/4 overhead camera (you see the tops of things and a little of their front). Rich but limited palette, crisp dark outlines on objects (ground tiles have no outlines), 3-4 step shading, no text, no letters, no characters. Lay everything out on an even square grid on a plain white background: every tile the same square size, a thin white gap between tiles, ground tiles must tile seamlessly with their neighbours. Area accent tiles for The Lava Floor in Respawn Reach (Hot, smoky, full of decorative lava and the Hellforge): the ground, path, wall, plant and decor tiles that make this place look different from the rest of the realm (it reuses the realm's core tiles TILE-RES-01 to -06 for everything else). From the story: Hot, smoky, full of decorative lava and the Hellforge. Hot, smoky, full of decorative lava and the Hellforge. Include about 24 tiles: 2 ground variants with edges, its special path or floor, its walls or borders, 6 to 10 decor objects (1x1 or 2x2) that only this place has. Realm colors: 8-bit primaries, neon arcade glow, CRT scanline feel.
@@ -1920,4 +1948,3 @@ Final size: grid of 128 x 128 tiles. File: `assets/tiles/marquee/TILE-MAR-A30_th
 ```
 Detailed high-resolution pixel art TILESET sheet for a top-down monster-collecting RPG in the style of the Game Boy Advance / DS era, matching the Taleborn creature sprites. Seen from the classic high top-down 3/4 overhead camera (you see the tops of things and a little of their front). Rich but limited palette, crisp dark outlines on objects (ground tiles have no outlines), 3-4 step shading, no text, no letters, no characters. Lay everything out on an even square grid on a plain white background: every tile the same square size, a thin white gap between tiles, ground tiles must tile seamlessly with their neighbours. Area accent tiles for The Funhouse Beehive in The Midnight Marquee (A mirror booth behind the mirror maze, buzzing softly): the ground, path, wall, plant and decor tiles that make this place look different from the rest of the realm (it reuses the realm's core tiles TILE-MAR-01 to -06 for everything else). From the story: A mirror booth behind the mirror maze, buzzing softly. A mirror booth behind the mirror maze, buzzing softly. Include about 24 tiles: 2 ground variants with edges, its special path or floor, its walls or borders, 6 to 10 decor objects (1x1 or 2x2) that only this place has. Realm colors: blood-moon red, midnight purple, old-film sepia and flickering projector white.
 ```
-

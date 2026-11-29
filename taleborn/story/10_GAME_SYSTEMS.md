@@ -837,6 +837,13 @@ Offering Ascensions need the evolving Echo to **lead the party** when the Offeri
 
 ---
 
+### 15.5 Challengers, the Journal and Seal requirements (owner rule, 2026-11-29)
+- **Challenger Echoweavers.** NPCs with a team show a small red dot over their head until beaten. A Challenger looks straight ahead (2 to 5 tiles, stopped by anything solid or another person). If the player steps into that line, a "!" pops up and the battle starts. Talking to one starts the battle too. Beaten Challengers say an "after" line and stay beaten (`TR_<id>` flags). Losing sends the player to the last rest point, as with any loss. Built in `game/js/world.js` (`TB.trainerNpc`, `TB.trainerChallenge`).
+- **Rest points.** Every arrival route has a rest point beside its Rift Gate (Sakuraden: Gate Keeper Ryo), so a loss before the first inn does not send the player back to another Realm.
+- **Seal requirements.** Every Chapter Master first hands over a list of required tasks (Sakuraden: Hayate's Training Scroll with four stamps), then a gauntlet of 3 to 4 of the Master's people, then the Master. The list shows in **Menu > Journal** with a counter for each task.
+- **Seal level ladder (Early tier).** Gauntlet teams sit about 3 to 4 levels below the Master's ace, and each Seal in a Realm is about 4 levels above the one before. Sakuraden: aces at Lv 20, 24, 28, 32.
+- **Playtest bot.** `node tools/playtest.js` checks that every door, warp, NPC and sign on every map can be reached, and plays the built Seals with a bot (`--starter`, `--team`). It reports every battle and loss.
+
 ## 16. Item name clashes
 
 | Clash | Decision |
@@ -916,3 +923,4 @@ The top of the list unblocks the most story. Gear code already exists in `game/j
 19. **Rematch scheduling and one-time respawns.** Daily, weekly and nightly rematches; one-time Echoes return at the next daily reset.
 20. **New Game+ for Respawn Reach.** The Continue Spire pedestal, `RES_NGPLUS`, rematch teams +8, Formation Endless, NG+-only counters.
 21. **Riding.** The Hoverbike as a rideable with its own step counter.
+22. **Realm layout for each new Realm.** Arrival route with a rest point and 4 Challengers, a busy first town (about 10 buildings to enter, NPC battles, 4 errands), and for every Seal the Journal task list and gauntlet. Pattern and code: `game/js/sakuraden.js`; designs: the "Realm layout" section at the end of each Realm file.

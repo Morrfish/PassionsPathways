@@ -20,7 +20,8 @@ The Redactor Admin here is **Admin Null**: villain cape over the grey uniform, a
 
 | Place | Kind | What's there |
 |---|---|---|
-| **Splash Page Plaza** | Town (downtown hub) | Rift Rooftop (Margin arrival point), Healing Inn, Ink Shop, the **Valor Dome** (Captain Valor), Hero Hotline booth, Back Issues comic shop, Steele Tower |
+| **Splash Page Overpass** | Arrival route | From the Rift Rooftop (an old parking garage outside downtown) down to the Plaza. Wild Echoes, four Challengers |
+| **Splash Page Plaza** | Town (downtown hub) | Healing Inn, Ink Shop, the **Valor Dome** (Captain Valor), Hero Hotline booth, Back Issues comic shop, Steele Tower |
 | **Speech Bubble Bridge** | Route C1 | Big bridge of floating speech bubbles over the river. Wild Echoes, rookie trainers |
 | **Gutter Alley** | Town (crime alleys) | Rainy back streets between the city's "panels." The Old Clocktower (**The Roost**, The Nightjar), Robbie Rook's Gadget Pawn, the Mischief Board |
 | **Rooftop Run** | Route C2 | Water towers, fire escapes, billboards, cape-glide gaps. Nighttime Echoes |
@@ -31,7 +32,7 @@ The Redactor Admin here is **Admin Null**: villain cape over the grey uniform, a
 | **The Sentinel** | Dungeon / landmark | The orbiting watchtower. Reached by the Steele Tower teleporter. The Valor Vault, the Sovereigns' Hall |
 | **Phoenix Point** | Landmark | Lighthouse at the tip of Mayhem Isle. The Paragon Egg quest |
 
-**Margin connection:** The Rift Gate opens onto **Rift Rooftop**, the top of the tallest building in Splash Page Plaza, right beside a giant searchlight called the **Valor Signal**.
+**Margin connection:** The Rift Gate opens onto **Rift Rooftop**, the roof of an old parking garage at the edge of the city. The giant searchlight called the **Valor Signal** sits on the tallest building in Splash Page Plaza, in plain view across the **Splash Page Overpass**, which the player walks to reach town. *(Layout rule 2026-11-29: see "Realm layout" at the end of this file.)*
 
 ### Wild Echoes (levels scale with `SEALS`, see Section 2)
 
@@ -98,7 +99,7 @@ The tutorial is part of CAP-M01.
 
 ### CAP-M01: "MEANWHILE, A NEW HERO ARRIVES..."
 **Type:** Main
-**Where:** Rift Rooftop, Splash Page Plaza   **Trigger:** First trip through the Rift Gate to Capeworth   **Needs:** none
+**Where:** Rift Rooftop → Splash Page Overpass → Splash Page Plaza   **Trigger:** First trip through the Rift Gate to Capeworth   **Needs:** none
 **Reward:** Comic Ink x5, Hero Hotline unlocked, flag `CAP_M01_DONE`, `ALIGN` ±10 (choice)
 
 > *(The Rift Gate spits {PLAYER} onto a windy rooftop. The skyline glows. A caption box slides in.)*
@@ -3807,3 +3808,27 @@ Every Capeworth family now has at least three stages on every path. Old stages, 
 | Dialchin: Rogachin | **Despochin** | Level up with Villain `ALIGN` after finishing CAP-S40 | Old Ruben Dialo, quietly, after CAP-S40: "Spin it backwards long enough and it stops listening to me." |
 
 The Busy Signal (CAP-S40) still blocks every Dialchin level-up trigger, including the new final stages.
+
+
+---
+
+## Realm layout: arrival route, busy towns and Seals that take real work (owner rule, 2026-11-29)
+
+*Same pattern as Sakuraden (`02_SAKURADEN.md` Section 14, built and playable there): the Rift Gate leaves the player OUTSIDE the first town, on a route with wild Echoes and Challenger Echoweavers; every town is full of buildings to enter, NPCs with Echoes to battle, errands and side quests; and every Seal needs required tasks plus a gauntlet of the Master's people before the Master. This section is the design for when Capeworth is built. Challenger teams use this Realm's wild Echoes for the current tier, about 2 levels above the wild ones. Gauntlet teams are about 3 to 4 levels below the Master's ace, and the Master's ace is about 4 levels above the gauntlet.*
+
+### Arrival route: the Splash Page Overpass
+The Margin now opens on the **Rift Rooftop** of an old parking garage at the edge of the city, not in the Plaza. The **Splash Page Overpass** runs from the garage roof, down a spiral ramp and over a highway of comic-panel billboards, to Splash Page Plaza. Speech-balloon "tall grass" grows in the cracks.
+- **Wild Echoes:** Capup and Webbit (Rescue), Pebblox and Gigglet (Reform), Nightpip (night, Rescue).
+- **Parking Attendant Dot** rests your Echoes in her booth on the garage roof.
+- **Challengers:** ROOKIE HERO MAX ("Our eyes met! In Capeworth that's a team-up... or a showdown!"), SIDEKICK SUE, BILLBOARD PAINTER LOU (Reform-type team), NIGHT-SHIFT COP RITA (night only).
+
+### Splash Page Plaza (buildings to enter)
+The Valor Dome, the Healing Inn (Nurse Patch), the Ink Shop (Penny), Holy Rolls bakery (Baker Benedetta), Back Issues comic shop (Gus Panelli), the Hero Hotline booth, Steele Tower lobby, Mrs. Fitzgerald's apartment (Sir Whiskerton the cat), Mr. Chatterly's newsstand, the Capeworth Gazette office.
+**NPCs with Echoes:** Officer Bree Brightly, Kid Fan Tommy, Gus Panelli, Jogger Jo, Mr. Moneybags (Villain-leaning team).
+**Errands:** Find Sir Whiskerton three times (flagpole, Steele Tower ledge, Gazette roof); deliver Hero Day buns for Benedetta to three rooftops; return three overdue comics for Gus; a Hero Hotline call (stop a Gigglet stealing a purse, Rescue or Reform).
+
+### The four Seals
+- **Valor Seal (Captain Valor, the Valor Dome).** Required: CAP-M01; beat the 4 Overpass Challengers and 3 Plaza NPC battles; answer 3 Hero Hotline calls. Gauntlet: **CADET JUNE**, **CADET MARCUS**, **DOME TRAINER OFFICER BREE** (her real team). Then Valor.
+- **Roost Seal (The Nightjar, the Roost).** Required: CAP-M02; **The Clue Board**: collect 4 clues around Gutter Alley for Inspector Grey (the puddle, the Gigglet's mask, Robbie Rook's receipt, the sad saxophone's sheet music); beat the 4 Rooftop Run Challengers. Gauntlet up the Clocktower stairs: **ROBBIE ROOK**, **STREET MUSICIAN SAX SANCHEZ**, **NEWSIE LIL' PETE**. Then the Nightjar.
+- **Spark Seal (Dr. Volta, Volta Labs).** Required: CAP-M03; restart the 3 Sparkton generators (each guarded by a Lab Assistant battle); Swap-Shop Sally's trade errand; Max Thrust's Test Range target run. Gauntlet in the lab corridors: **LAB ASSISTANT IGOR-NOT-THAT-IGOR**, **INTERN PRIYA**, **TEST PILOT MAX THRUST**. Then Volta.
+- **Mayhem Seal (Queen Mayhem, Mayhem Manor).** Required: CAP-M04; earn the Ferry Pass by helping 3 Halftone Harbor dockworkers; Curator Opal's Glint Museum night patrol. Gauntlet of Reform Academy students: **REFORMED JESTER JAX**, **REFORMED SAFECRACKER LOLA**, **HEAD PREFECT GEMMA**. Then Queen Mayhem.

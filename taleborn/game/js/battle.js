@@ -105,6 +105,8 @@ window.TB = window.TB || {};
       // ---------- menus ----------
       function grid(items, onPick, onBack, opts2) {
         return new Promise((res) => {
+          // test hook: the automated playtest (tools/playtest.js) answers battle menus itself
+          if (TB.autoPick) { const r = TB.autoPick(items, B, opts2); if (r !== undefined) { setTimeout(() => res(r), 0); return; } }
           let sel = Math.max(0, items.findIndex((it) => !it.disabled));
           B.menu = {
             draw() {

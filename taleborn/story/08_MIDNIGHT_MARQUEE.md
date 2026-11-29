@@ -21,7 +21,7 @@ Now the seal is broken. The Marquee is a cluster of floating islands, each one a
 ### Map
 | Place | What it is | How you get there | Key stuff |
 |---|---|---|---|
-| **The Lobby** | Hub island: a grand old movie-palace foyer floating on a cloud. Red carpet, gold railings, a flickering marquee sign | Night Ferry dock | Ticket Booth (Miss Matinee, the calendar), Concessions (Ink Shop), the Green Room (Healing Inn), Operator Dot's switchboard |
+| **The Lobby** | Hub island: a grand old movie-palace foyer floating on a cloud. Red carpet, gold railings, a flickering marquee sign | The Night Ferry docks at the end of the **Red Carpet Pier** (arrival route: wild Echoes, four Challengers) *(Layout rule 2026-11-29: see "Realm layout" at the end of this file.)* | Ticket Booth (Miss Matinee, the calendar), Concessions (Ink Shop), the Green Room (Healing Inn), Operator Dot's switchboard |
 | **Camp Blackwater** | Summer-camp set: cabins, a dark lake, a dock, a campfire ring | Rope bridge from the Lobby | Night Master 1 (Scout Calloway). Lake landmark |
 | **Dreamlane Suburbs** | A sleepy street where every house is dreaming. The sky is a ceiling of floating doors | Cable car from the Lobby | Music box quest. The bed in House 13 (Bogeyreign's Crest) |
 | **Dollhouse Manor** | A giant dollhouse with one wall missing so you can see in | Rope bridge from Dreamlane | Night Master 2 (Madame Marionette). Manor landmark |
@@ -4001,3 +4001,29 @@ Lines marked **Tip** explain an Ascension that isn't taught in a quest above.
 | Stubbit (Space) | Stubsaucer | Stubstar → Stubsaucer on level-up at the Starlite Drive-In | Archie: "Space ones have to level up at the Drive-In. Under the big screen." |
 | Stubbit (Comedy) | Stubjamboree | Stubgiggle → Stubjamboree on level-up with max Bond | Archie: "Comedy ones just need to love you a LOT. Feed it popcorn." |
 | Stubbit (Footage) | Stubsignal | Stubstatic → Stubsignal at Lv 36 at Vault Video | Archie: "Footage ones grow right here at Vault Video, Lv 36. Mr. Blockley says please rewind it after." |
+
+
+---
+
+## Realm layout: arrival route, busy towns and Ticket Stubs that take real work (owner rule, 2026-11-29)
+
+*Same pattern as Sakuraden (`02_SAKURADEN.md` Section 14, built and playable there): the Rift Gate leaves the player OUTSIDE the first town, on a route with wild Echoes and Challenger Echoweavers; every town is full of buildings to enter, NPCs with Echoes to battle, errands and side quests; and every Ticket Stub needs required tasks plus a gauntlet of the Master's people before the Master. This section is the design for when the Midnight Marquee is built. Challenger teams use this Realm's wild Echoes for the current tier, about 2 levels above the wild ones. Gauntlet teams are about 3 to 4 levels below the Master's ace, and the Master's ace is about 4 levels above the gauntlet.*
+
+*(In the Marquee, the four Night Masters give Ticket Stubs instead of Seals. Wild levels are Lv 55 to 75, so Challengers and gauntlets are set in that range.)*
+
+### Arrival route: the Red Carpet Pier
+The Night Ferry no longer docks at the Lobby's doors. It docks at the far end of the **Red Carpet Pier**: a long boardwalk of red carpet, velvet ropes and spotlights over the clouds, with "tall grass" of popcorn drifts and coming-attraction posters that whisper.
+- **Wild Echoes:** Campcub, Napcoon, Dollypop, Croakle, Tickit (night), stray Mothlets from Hollowmere.
+- **Usher Velvet** rests your Echoes on a velvet bench at the ferry stop.
+- **Challengers:** SCREAM QUEEN SCARLETT ("Our eyes met in the dark! That's a jump scare! And a battle!"), STUNT DOUBLE DOUG, B-MOVIE BARON, POPCORN VENDOR POPPY.
+
+### The Lobby (rooms to enter)
+The Ticket Booth (Miss Matinee), Concessions (Ink Shop), the Green Room (Healing Inn), Operator Dot's switchboard, the Projection Hall, the Costume Closet, the Makeup Room, the Prop Warehouse, Screen 1 and Screen 2 (each shows a short battle "feature"), the lost-and-found.
+**NPCs with Echoes:** the Costume Mistress, a prop master, two film buffs, the late-shift usher.
+**Errands:** return 3 lost props; refill the Concessions popcorn from the pier drifts; find the missing reel pages (3) for the Projection Hall; get 3 autographs for Miss Matinee.
+
+### The four Ticket Stubs
+- **Campfire Stub (Scout Calloway, Camp Blackwater).** Required: `SURVIVE_TUTORIAL`; beat the Red Carpet Pier Challengers; relight 3 cabin lanterns. Gauntlet at the fire ring: **CAMP COUNSELOR CODY**, **LIFEGUARD LANA**, **CAMP COOK GRISWOLD**. Then Calloway.
+- **Puppet Stub (Madame Marionette, Dollhouse Manor).** Required: find the 3 missing dolls in Dreamlane Suburbs; the music-box quest. Gauntlet through the dollhouse rooms: **TIN SOLDIER TOBY**, **RAG DOLL ROSIE**, **JACK-IN-THE-BOX JACK**. Then Marionette.
+- **Rewind Stub (Professor Static, Static Video).** Required: rewind 5 overdue tapes; the Cursed Tape errand at the Old Well. Gauntlet between the shelves: **CLERK VHS VICKY**, **LATE-FEE LARRY**, **BETAMAX BETTY**. Then Static.
+- **Survivor Stub (Bonnie Graves, Deadmart Mall).** Required: clear 3 mall wings of the shopping zombie-bunnies (gentle battles); find the food court's lost recipe. Gauntlet across the food court: **MALL COP MILO**, **PRETZEL GIRL PIPER**, **JANITOR JUNE**. Then Bonnie.

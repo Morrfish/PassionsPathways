@@ -394,4 +394,3 @@ Final size: 4 frames of 960 x 540 (tiled 2x2 by the game). File: `assets/fx/weat
 ```
 Detailed high-resolution pixel art game effect in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design. Bright glowing colors on a plain solid BLACK background (the game turns black into transparency and adds the glow), no text, no letters, no border, no watermark. Full-screen weather overlay piece for a 1920x1080 game: soft round light glows in warm lantern orange, cool moon blue and dusk pink, 3 sizes each, for the game's day/night lighting. Frames side by side in equal cells; textures must tile seamlessly.
 ```
-
