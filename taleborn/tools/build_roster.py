@@ -11,6 +11,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from expansion import load as _load_expansion  # noqa: E402
+from expansion.late import LATE  # noqa: E402
 
 EXPANSION = _load_expansion()
 
@@ -560,6 +561,27 @@ def build():
                     dex += 1
                     rows.append(dict(dex=dex, region=reg["name"], line=f["line"], kind="standard", stage="3 Veteran (form)",
                                      name=fin[1], types=fin[2], evolves_next="-", look=fin[3], nod=f["nod"], family="new"))
+    # ---- late additions (added 2026-11-29): numbered after everything above ----
+    for reg in REGIONS:
+        for f in LATE.get(reg["key"], []):
+            st, evos, finals = f["stages"], f["evos"], f.get("finals", [])
+            for i, (name, types, look) in enumerate(st):
+                dex += 1
+                if i < len(st) - 1:
+                    nxt = evos[i]
+                    if finals and i == len(st) - 2:
+                        nxt += "".join(f" (or {m} -> {fn})" for (m, fn, _t, _l) in finals)
+                else:
+                    nxt = "-"
+                rows.append(dict(dex=dex, region=reg["name"], line=f["line"], kind=f.get("kind", "standard"),
+                                 stage=f"{i+1} {STAGES[i]}", name=name, types=types, evolves_next=nxt, look=look,
+                                 nod=f["nod"], family="late"))
+            k = len(st) - 1
+            for (m, name, types, look) in finals:
+                dex += 1
+                rows.append(dict(dex=dex, region=reg["name"], line=f["line"], kind=f.get("kind", "standard"),
+                                 stage=f"{k+1} {STAGES[k]} (branch)", name=name, types=types, evolves_next="-",
+                                 look="SPLIT PATH: " + look, nod=f["nod"], family="late"))
     return rows
 
 
@@ -601,6 +623,14 @@ def write_roster(rows):
                   "| # | Stage | Name | Type | Evolves by | Look |", "|---|---|---|---|---|---|"]
             for r in rows:
                 if r.get("family") == "new" and r["line"] == f["line"] and r["region"] == reg["name"]:
+                    L.append(f"| {r['dex']} | {r['stage']} | **{r['name']}** | {r['types']} | {r['evolves_next']} | {r['look']} |")
+            L.append("")
+        for f in LATE.get(reg["key"], []):
+            tag = " (PARAGON, SPLIT)" if f.get("kind") == "paragon" else " (SPLIT)"
+            L += [f"### {f['line']} line{tag}", f"_Nod: {f['nod']}_", "",
+                  "| # | Stage | Name | Type | Evolves by | Look |", "|---|---|---|---|---|---|"]
+            for r in rows:
+                if r.get("family") == "late" and r["line"] == f["line"] and r["region"] == reg["name"]:
                     L.append(f"| {r['dex']} | {r['stage']} | **{r['name']}** | {r['types']} | {r['evolves_next']} | {r['look']} |")
             L.append("")
         L += ["### Sovereigns", "", "| # | Name | Title | Type | Look |", "|---|---|---|---|---|"]
@@ -707,6 +737,39 @@ def write_prompts(rows):
                 L.append(f"**{pid}-XI: Party icons, {lab} ({len(alt)} rows)**\n\n```\nTurn each creature from {pid}-XF into a detailed party menu icon with a two-frame idle bounce, one row per creature, frame 2 slightly lower, white background.\n```\n")
                 altdesc = " ".join(f"Row {k+1}: {r['name']}: {r['look']}." for k, r in enumerate(alt))
                 L.append(f"**{pid}-XW: Follower walking sheet, {lab} ({len(alt)} rows)**\n\n```\n{WALK} Match the creatures from {pid}-XF exactly. {altdesc}\n```\n")
+                count += 4
+        for n, f in enumerate(LATE.get(reg["key"], []), base_n + len(EXPANSION.get(reg["key"], [])) + 1):
+            mine = [r for r in rows if r.get("family") == "late" and r["line"] == f["line"] and r["region"] == reg["name"]]
+            main = [r for r in mine if "(" not in r["stage"]]
+            alt = [r for r in mine if "(branch)" in r["stage"]]
+            pid = f"{code}-{n:02d}"
+            def sheet3(pid_, items, view, label, what):
+                parts = " ".join(f"({k+1}) {r['name']} (dex {r['dex']}): {r['look']}." for k, r in enumerate(items))
+                return (f"**{pid_}: {label}**\n\n```\n{STYLE} {what} {view} Region colors: {reg['palette']}. {parts}\n```\n")
+            tag = " (Paragon, SPLIT INTO MANY FINALS)" if f.get("kind") == "paragon" else " (SPLIT)"
+            L.append(f"### {pid}: {f['line']} line{tag}")
+            L.append(f"_{len(main)} main stages on the F/B/I/W sheets. The {len(alt)} alternate final forms all evolve from "
+                     f"{main[-2]['name']} and are drawn on the -X sheets (up to 4) and -Y sheets (the rest), one creature per slot._\n")
+            many = (f"Evolution sheet: {len(main)} stages of one creature line in a row, left to right, each bigger and more "
+                    "powerful than the last but clearly the same species.")
+            L.append(sheet3(pid + "-F", main, FRONT, "FRONT sprites (facing you)", many))
+            L.append(sheet3(pid + "-B", main, BACK, "BACK sprites (seen from behind)", many))
+            L.append(f"**{pid}-I: Party icons ({len(main)} rows)**\n\n```\nTurn each creature from {pid}-F into a detailed party menu icon (shown fairly small in the game menu) "
+                     "(chunky shapes, clear dark outline, readable when small) with a two-frame idle bounce: frame 1 and frame 2 side by side, frame 2 just slightly lower or squashed, same design and colors in both frames, one row per creature, white background.\n```\n")
+            rowsdesc = " ".join(f"Row {k+1}: {r['name']}: {r['look']}." for k, r in enumerate(main))
+            L.append(f"**{pid}-W: Follower walking sheet ({len(main)} rows)**\n\n```\n{WALK} Match the creatures from {pid}-F exactly. {rowsdesc}\n```\n")
+            count += 4
+            for letter, part in (("X", alt[:4]), ("Y", alt[4:8])):
+                if not part:
+                    continue
+                what = (f"Alternate-finals sheet: {len(part)} DIFFERENT final forms of the same creature, side by side in a row, "
+                        f"each the same size as the main final stage, each clearly the same species as {main[-2]['name']} "
+                        "(the stage they all evolve from) but changed by a different kind of rage. Not an evolution sequence: equal rank, equal size.")
+                L.append(sheet3(f"{pid}-{letter}F", part, FRONT, f"FRONT sprites, alternate finals ({letter})", what))
+                L.append(sheet3(f"{pid}-{letter}B", part, BACK, f"BACK sprites, alternate finals ({letter})", what))
+                L.append(f"**{pid}-{letter}I: Party icons, alternate finals ({len(part)} rows)**\n\n```\nTurn each creature from {pid}-{letter}F into a detailed party menu icon with a two-frame idle bounce, one row per creature, frame 2 slightly lower, white background.\n```\n")
+                d = " ".join(f"Row {k+1}: {r['name']}: {r['look']}." for k, r in enumerate(part))
+                L.append(f"**{pid}-{letter}W: Follower walking sheet, alternate finals ({len(part)} rows)**\n\n```\n{WALK} Match the creatures from {pid}-{letter}F exactly. {d}\n```\n")
                 count += 4
         L += [f"### {reg['name']} Sovereigns (legendaries)", ""]
         sov = [x for x in rows if x["region"] == reg["name"] and x["kind"] == "sovereign" and x["stage"] == "Sovereign"]

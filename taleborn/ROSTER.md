@@ -1170,6 +1170,24 @@ _Nod: the ordinary kid with a strange dial that turns him into a different hero 
 | 688 | 2 Rookie (form) | **Rogachin** | Shadow/Cape | Level up with Villain alignment after finishing CAP-S40 | sneering chinchilla in a black and green villain cloak with a mask, dial pendant spun backwards, dark sparks |
 | 689 | 3 Veteran (form) | **Despochin** | Shadow/Cape | - | imperious chinchilla overlord in a sweeping black and green cloak and crowned mask, dial pendant spun backwards into a dark vortex |
 
+### Calmlet line (PARAGON, SPLIT)
+_Nod: the gentle scientist whose anger turns him into an unstoppable green giant, and all the different rage-born versions of that giant (splits into eight finals)_
+
+| # | Stage | Name | Type | Evolves by | Look |
+|---|---|---|---|---|---|
+| 1685 | 1 Seedling | **Calmlet** | Mind | Level 30 | tiny pale mint-green baby gorilla in round glasses and an oversized white lab coat, hugging a cracked flask of glowing green goo, shy nervous smile |
+| 1686 | 2 Rookie | **Simmerape** | Mind/Brawl | Level 45 | lanky young mint-green gorilla scientist in a torn lab coat and navy lab trousers, glasses askew, glowing green veins creeping up one swollen arm, trying hard to stay calm |
+| 1687 | 3 Veteran | **Ragerilla** | Brawl/Cape | Use a Rage Isotope | big bright-green gorilla bursting out of its lab coat, ripped navy trousers, eyes flashing green, snapped glasses on the ground, fists raised |
+| 1688 | 4 Elite | **Rampageon** | Brawl/Stone | Level 70 (or Level 70 at night -> Ashbrute) (or Level 70 holding a Heat Core -> Scorchbrute) (or Level 70 with max Bond while it knows a Mind move -> Sagerilla) (or Level 70 with Hero alignment holding a Gavel -> Verdicta) (or Level 75 after winning 100 battles -> Worldsunder) (or Faint 10 times, then level up at midnight -> Gravewrath) (or Level 90 with Villain alignment -> Wrathking) | towering muscle-bound green gorilla giant with boulder-sized fists, shredded navy trousers, the ground cracking under every step, roaring with halftone shock lines |
+| 1689 | 5 Ascended | **Wildwrath** | Brawl/Stone | - | SAVAGE GREEN: colossal wild green gorilla giant leaping between broken rooftops, the angrier the bigger, a thunderclap shockwave between its palms, a tiny pair of cracked glasses tied to its wrist as a keepsake |
+| 1690 | 5 Ascended (branch) | **Ashbrute** | Shadow/Brawl | - | SPLIT PATH: GREY NIGHT FORM: smaller, sly slate-grey gorilla in a sharp charcoal vest and flat cap, a gold pocket watch chain, smirking under neon night-club lights, cunning instead of savage |
+| 1691 | 5 Ascended (branch) | **Scorchbrute** | Blaze/Brawl | - | SPLIT PATH: RED HOT FORM: crimson-red gorilla giant glowing hotter the angrier it gets, heat haze and steam pouring off its shoulders, an olive field belt and dog tags, molten orange eyes |
+| 1692 | 5 Ascended (branch) | **Sagerilla** | Mind/Brawl | - | SPLIT PATH: GENIUS FORM: calm, huge green gorilla with the giant's strength and the scientist's brain, half-moon glasses, a sweater vest and tie over its massive chest, a book in one hand and a bubbling flask in the other |
+| 1693 | 5 Ascended (branch) | **Verdicta** | Brawl/Cape | - | SPLIT PATH: COURTROOM FORM: tall, confident jade-green gorilla heroine in a tailored white suit with rolled sleeves, a golden gavel in one fist, sleek dark mane, winking at the viewer |
+| 1694 | 5 Ascended (branch) | **Worldsunder** | Stone/Radiant | - | SPLIT PATH: WORLD-SPLITTER FORM: colossal green gorilla warlord with molten gold cracks glowing across its skin, broken arena shackles on its wrists, the ground shattering into floating chunks around it |
+| 1695 | 5 Ascended (branch) | **Gravewrath** | Dread/Brawl | - | SPLIT PATH: UNDYING FORM: gaunt, hulking dark-green gorilla with hollow glowing green eyes and a sinister grin, stitched scars, a sickly green aura, rising again from a crater |
+| 1696 | 5 Ascended (branch) | **Wrathking** | Shadow/Mind | - | SPLIT PATH: OLD TYRANT FORM: ancient green gorilla king with a long white beard and cruel wise eyes, a ragged royal cape, seated on a throne of wrecked cars, a ruined future city behind it |
+
 ### Sovereigns
 
 | # | Name | Title | Type | Look |

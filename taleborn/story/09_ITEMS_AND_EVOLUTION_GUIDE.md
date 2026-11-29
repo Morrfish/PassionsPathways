@@ -457,6 +457,9 @@ Standard Inks (Plain, Fine, Gilded, Master) and each Realm's Ink are in `GAME_DE
 | **Glowing Isotope** | Use on Dialchin → Isotchin | Dr. Hana Halflife, CAP-S30. More: Hana, 2,000 |
 | **Moon Charm** | Use on Dialchin at night → Wolfchin | Stargazer Sol, CAP-S31. More: Sol, 2,000 |
 | **Busy Signal** | Held by Dialchin: none of its level-up forms trigger | Old Ruben Dialo, 500 (after CAP-S40) |
+| **Rage Isotope** | Use on Ragerilla → Rampageon (Calmlet Paragon line) | Dr. Mira Serene, after Calmlet hatches (CAP-P2). More: Serene, 3,000 |
+| **Heat Core** | Held: Rampageon at Lv 70 → Scorchbrute | Dr. Volta's shop, Sparkton, after CAP-P2, 3,000 |
+| **Gavel** | Held: Rampageon at Lv 70 with Hero alignment → Verdicta | Judge Gavelle, Calm Trial 4 of CAP-P2. More: Gavelle, 3,000 |
 
 **New evolution rows** (plain level-ups left out, except split stages that set a level)
 
@@ -512,6 +515,7 @@ Standard Inks (Plain, Fine, Gilded, Master) and each Realm's Ink are in `GAME_DE
 | Pupsoldier (split) | Ironpaw Lv 38: Hero → Thawolf (Max Bond → Redeemfang); Villain **in a blizzard** → Frostasset (level up → Coldwolf) | CAP-S37; blizzard from CAP-E08 |
 | Hexkit (split) | Chaosvix Lv 40: Hero → Wardvixen (Max Bond → Realmvix); Villain **holding a Wild Card** → Unravix (level up → Ruinvixen) | CAP-S38 (Wild Card); more from the Great Fanfare |
 | Dialchin (multi-form) | Glowing Isotope → Isotchin. Spell Scroll → Spellchin. Arc Core → Techchin. Level up on the Sentinel → Cosmichin. Moon Charm at night → Wolfchin. Level up at max Bond → Mightchin. Level up at Phoenix Point in a thunderstorm → Stormchin. Level up with Villain alignment → Rogachin | CAP-S40 (guide, Busy Signal). Isotope CAP-S30; Scroll CAP-S23; Arc Core CAP-S04; Moon Charm CAP-S31; storms CAP-E08 |
+| Calmlet (Paragon, splits into 8 finals) | Ragerilla: use a **Rage Isotope** → Rampageon. Rampageon: **Lv 70** → Wildwrath; **Lv 70 at night** → Ashbrute; **Lv 70 holding a Heat Core** → Scorchbrute; **Lv 70, max Bond, knows a Mind move** → Sagerilla; **Lv 70, Hero alignment, holding a Gavel** → Verdicta; **Lv 75 after 100 wins** → Worldsunder; **faint 10 times, then level up at midnight** → Gravewrath; **Lv 90 with Villain alignment** → Wrathking | CAP-P2 (Dr. Mira Serene); Gavel from Judge Gavelle; Mind tutor CAP-E02; Mischief Board CAP-S10 |
 
 ### Toonvale (`04_TOONVALE.md`, Expanded section)
 
