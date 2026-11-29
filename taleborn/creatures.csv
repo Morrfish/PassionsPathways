@@ -390,21 +390,21 @@ dex,region,line,kind,stage,name,types,evolves_next,look,front_sprite,back_sprite
 374,Sakuraden,Fudalet,standard,3 Veteran (form),Hyoufuda,Frost/Radiant,-,"regal white sugar glider spirit with crystal ice wings and a tall snowflake crown, a blizzard swirling at its feet, the gold card on its chest shining",x,x,x,x
 375,Sakuraden,Fudalet,standard,2 Rookie (form),Fudahikari,Radiant,Use a Star Card,"glowing gold-and-pink sugar glider spirit with angel-feather wings and a sakura halo, a gold card on its chest",x,x,x,x
 376,Sakuraden,Fudalet,standard,3 Veteran (form),Hoshifuda,Radiant/Divine,-,"radiant gold-and-pink sugar glider spirit with six angel-feather wings and a ring of seven tiny orbiting cards, the gold card on its chest shining",x,x,x,x
-377,Sakuraden,Tobikko,standard,1 Seedling,Tobikko,Gale,Level 18,"tiny sandy jerboa with huge springy back feet, an ink-black-and-pink team jersey, hugging a gold volleyball",,,,
-378,Sakuraden,Tobikko,standard,2 Rookie,Tobiace,Gale/Brawl,Win 10 Double Battles,"jerboa in an ink-black team jersey leaping high above a net, one paw raised to spike a gold volleyball",,,,
-379,Sakuraden,Tobikko,standard,3 Veteran,Tobisora,Gale/Ki,-,"jerboa ace hanging at the peak of an enormous jump, gold volleyball blazing, cyan wings of wind trailing its feet",,,,
-380,Sakuraden,Dankuroo,standard,1 Seedling,Dankuroo,Brawl,Level 22,"lanky kangaroo joey with a spiky pink buzz-cut tuft, ink-black tank top, spinning a gold basketball on one claw",,,,
-381,Sakuraden,Dankuroo,standard,2 Rookie,Rebakuroo,Brawl/Ki,Win 10 battles where it was the last Echo you sent out,"tall kangaroo in a cyan-and-ink jersey leaping for a rebound, tail braced, wild grin",,,,
-382,Sakuraden,Dankuroo,standard,3 Veteran,Tensaikuroo,Ki/Brawl,-,"towering kangaroo slamming a gold ball through a hoop, sweatband on its brow, bandaged back, pink fighting-spirit flames",,,,
-383,Sakuraden,Ringobat,standard,1 Seedling,Ringobat,Shadow,Level 26 at night,"small ink-black fruit bat hugging a shiny pink apple and a blank gold-edged notebook, curious grin",,,,
-384,Sakuraden,Ringobat,standard,2 Rookie,Shinikomori,Shadow/Mind,Level up at midnight while holding a Black Ledger,"lanky fruit bat with ragged wings and gold-ringed eyes, scribbling in an ink-black notebook with a quill",,,,
-385,Sakuraden,Ringobat,standard,3 Veteran,Shinikabat,Shadow/Dread,-,"tall gaunt fruit bat god with a crown of black feathers, a notebook floating open beside it, wide unsettling grin, apple core in claw",,,,
-386,Sakuraden,Koorine,standard,1 Seedling,Koorine,Frost,Level 24 with max Bond,"fluffy grey cygnet in tiny gold skates and a cyan scarf, wobbling nervously on a patch of ice",,,,
-387,Sakuraden,Koorine,standard,2 Rookie,Swanspin,Frost/Ki,Level up while it snows,"graceful swan in a sparkling ink-black and pink costume, spinning on one gold skate blade",,,,
-388,Sakuraden,Koorine,standard,3 Veteran,Kinswan,Frost/Radiant,-,"majestic white swan in mid-leap of a quadruple jump, gold medal glowing on its chest, cyan ice crystals spiraling",,,,
-389,Sakuraden,Togeko,standard,1 Seedling,Togeko,Gale,Level 20 at dawn (the morning delivery),"sleepy cyan gecko yawning, a full cup of water balanced on its back and a little pink tofu box in its tail",,,,
-390,Sakuraden,Togeko,standard,2 Rookie,Togedrift,Gale/Volt,Level up on the Ichiban Steps at night,"gecko sliding sideways on four paws down a mountain road, gold sparks off its claws, the water cup unspilled",,,,
-391,Sakuraden,Togeko,standard,3 Veteran,Togekami,Gale/Ki,-,"sleek racing gecko streaking around a hairpin turn trailing pink-and-cyan light, cool half-lidded eyes",,,,
+377,Sakuraden,Tobikko,standard,1 Seedling,Tobikko,Gale,Level 18,"tiny sandy jerboa with huge springy back feet, an ink-black-and-pink team jersey, hugging a gold volleyball",x,x,x,x
+378,Sakuraden,Tobikko,standard,2 Rookie,Tobiace,Gale/Brawl,Win 10 Double Battles,"jerboa in an ink-black team jersey leaping high above a net, one paw raised to spike a gold volleyball",x,x,x,x
+379,Sakuraden,Tobikko,standard,3 Veteran,Tobisora,Gale/Ki,-,"jerboa ace hanging at the peak of an enormous jump, gold volleyball blazing, cyan wings of wind trailing its feet",x,x,x,x
+380,Sakuraden,Dankuroo,standard,1 Seedling,Dankuroo,Brawl,Level 22,"lanky kangaroo joey with a spiky pink buzz-cut tuft, ink-black tank top, spinning a gold basketball on one claw",x,x,x,x
+381,Sakuraden,Dankuroo,standard,2 Rookie,Rebakuroo,Brawl/Ki,Win 10 battles where it was the last Echo you sent out,"tall kangaroo in a cyan-and-ink jersey leaping for a rebound, tail braced, wild grin",x,x,x,x
+382,Sakuraden,Dankuroo,standard,3 Veteran,Tensaikuroo,Ki/Brawl,-,"towering kangaroo slamming a gold ball through a hoop, sweatband on its brow, bandaged back, pink fighting-spirit flames",x,x,x,x
+383,Sakuraden,Ringobat,standard,1 Seedling,Ringobat,Shadow,Level 26 at night,"small ink-black fruit bat hugging a shiny pink apple and a blank gold-edged notebook, curious grin",x,x,x,x
+384,Sakuraden,Ringobat,standard,2 Rookie,Shinikomori,Shadow/Mind,Level up at midnight while holding a Black Ledger,"lanky fruit bat with ragged wings and gold-ringed eyes, scribbling in an ink-black notebook with a quill",x,x,x,x
+385,Sakuraden,Ringobat,standard,3 Veteran,Shinikabat,Shadow/Dread,-,"tall gaunt fruit bat god with a crown of black feathers, a notebook floating open beside it, wide unsettling grin, apple core in claw",x,x,x,x
+386,Sakuraden,Koorine,standard,1 Seedling,Koorine,Frost,Level 24 with max Bond,"fluffy grey cygnet in tiny gold skates and a cyan scarf, wobbling nervously on a patch of ice",x,x,x,x
+387,Sakuraden,Koorine,standard,2 Rookie,Swanspin,Frost/Ki,Level up while it snows,"graceful swan in a sparkling ink-black and pink costume, spinning on one gold skate blade",x,x,x,x
+388,Sakuraden,Koorine,standard,3 Veteran,Kinswan,Frost/Radiant,-,"majestic white swan in mid-leap of a quadruple jump, gold medal glowing on its chest, cyan ice crystals spiraling",x,x,x,x
+389,Sakuraden,Togeko,standard,1 Seedling,Togeko,Gale,Level 20 at dawn (the morning delivery),"sleepy cyan gecko yawning, a full cup of water balanced on its back and a little pink tofu box in its tail",x,x,x,x
+390,Sakuraden,Togeko,standard,2 Rookie,Togedrift,Gale/Volt,Level up on the Ichiban Steps at night,"gecko sliding sideways on four paws down a mountain road, gold sparks off its claws, the water cup unspilled",x,x,x,x
+391,Sakuraden,Togeko,standard,3 Veteran,Togekami,Gale/Ki,-,"sleek racing gecko streaking around a hairpin turn trailing pink-and-cyan light, cool half-lidded eyes",x,x,x,x
 392,Sakuraden,Kekihamu,standard,1 Seedling,Kekihamu,Toon,Feed it 10 Moon Mochi,"round cream hamster nibbling a strawberry shortcake, a pink guitar strapped on that is bigger than it is",,,,
 393,Sakuraden,Kekihamu,standard,2 Rookie,Gitahamu,Toon/Radiant,Level up on Mira's stage at Starfall Academy,"hamster in a school blazer with a cyan tie strumming a pink guitar, a teacup resting on the amp beside it",,,,
 394,Sakuraden,Kekihamu,standard,3 Veteran,Rokkuhamu,Radiant/Toon,-,"hamster rock star leaping on stage with its pink guitar under a gold spotlight, tea set and cake stacked on the amp",,,,
