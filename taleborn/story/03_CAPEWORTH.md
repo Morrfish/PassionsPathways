@@ -908,7 +908,7 @@ Seals are earned in order: Valor, Roost, Spark, Mayhem.
 ### CAP-P: "Rise from the Ashes"
 **Type:** Paragon
 **Where:** Phoenix Point lighthouse, Mayhem Isle, then all five districts   **Trigger:** Talk to Ember Okafor at Phoenix Point   **Needs:** `CAP_SEAL_2` (the Mayhem Isle ferry also runs to Phoenix Point after the Roost Seal)
-**Reward:** **Paragon Egg (Cindrel)**, flag `CAP_EGG`. (One Paragon Egg per save file. If the player already has a Paragon from another Realm, Ember gives Gilded Ink x5 and a Cinder Feather keepsake instead.)
+**Reward:** **Paragon Egg (Cindrel)**, flag `CAP_EGG`. (One Paragon Egg per save file. If the player already has a Paragon from another Realm, Ember gives Gilded Ink x5 and a Cinder Feather keepsake instead. Calmlet from CAP-P2 never counts here: players can get both Capeworth Paragons.)
 
 **Story:** Ember Okafor is a retired heroine who once had a firebird partner. The firebird got so strong it frightened everyone, even Ember. It flew into the sun to keep everyone safe and left behind one ember. Ember has kept it warm in the lighthouse lamp for twenty years, but it won't hatch. "A firebird hatches when it feels the city is safe to love it again."
 
@@ -958,6 +958,62 @@ Seals are earned in order: Valor, Roost, Spark, Mayhem.
 > **EMBER:** Look at those little closed eyes. She's dreaming already.
 > **EMBER:** When she's grown into a Mindflare, she'll want to think. Teach her a Mind move.
 > **EMBER:** Professor Ponder on Mayhem Isle tutors them. Then love her up. Max Bond. You'll see.
+
+---
+
+### CAP-P2: "Keep Calm" (second Capeworth Paragon: the Calmlet line)
+**Type:** Paragon
+**Where:** Sparkton, the sealed Isolation Lab under Volta Labs, then Gutter Alley, Halftone Harbor and Rooftop Run   **Trigger:** Talk to Dr. Mira Serene at the Isolation Lab door after CAP-M03   **Needs:** `CAP_SEAL_2`, `CAP_M03_DONE`
+**Reward:** **Paragon Egg (Calmlet)**, flag `CAP_EGG2`. One Calmlet Egg per save file. It does **not** count against any other Paragon Egg, so a player can raise both Capeworth Paragons, Cindrel and Calmlet, in the same save.
+
+**Nod:** the gentle scientist whose anger turns him into an unstoppable giant, and every rage-born version that giant becomes. Original design: a gorilla scientist, no borrowed names, colors or costume.
+
+**Story:** Dr. Mira Serene ran the Isolation Lab until an experiment with a Rage Isotope went wrong and her lab partner, a mild little gorilla Echo, grew into a giant every time it got upset. It smashed half of Sparkton, then sealed itself inside a containment egg so it could never hurt anyone again. The egg rattles whenever someone shouts nearby. "It doesn't need a cage. It needs someone who can stay calm with it."
+
+> *(The Isolation Lab. Padded green walls, a cracked observation window, and a heavy egg in a steel cradle, humming.)*
+> **DR. SOL SERENE:** Shh. Quietly, please. It hears everything.
+> **DR. SERENE:** That egg is my old partner. A sweet, nervous little gorilla. Clever as anyone in this building.
+> **DR. SERENE:** And when it got angry, it got big. Then bigger. Then it stopped being able to stop.
+> **DR. SERENE:** So it locked itself away. Its own idea. That's the saddest part.
+> **{PLAYER} chooses:**
+> - "Anger isn't a crime." → **DR. SERENE:** "No. But it needs somewhere safe to go. That's what I never built."
+> - "Is it dangerous?" → **DR. SERENE:** "Everything strong is dangerous. That's why it needs someone steady."
+> **DR. SERENE:** Prove the city can be calm around it. Four calm things. Then we'll see if it opens.
+
+**The four Calm Trials:**
+1. **Gutter Alley: the Shouting Match.** Two street gangs are yelling over a parking spot. Settle it without a battle (pick the calm answers, any loud answer restarts it).
+2. **Halftone Harbor: the Long Wait.** Stand still on the pier for 3 in-game hours while Big Lou tells the same fishing story. Moving resets the clock.
+3. **Rooftop Run: the Bully Battle.** A Challenger Echoweaver taunts between every turn. Win without using a single Brawl-type move.
+4. **Capeworth Courthouse: Order in the Panel.** Judge Verity Gavelle asks the player to keep a rowdy courtroom quiet for one case. Reward: a **Gavel** (Verdicta's evolution item).
+   > **JUDGE GAVELLE:** Order! ...Oh, you did it without me. Keep the gavel. You've earned it more than I have.
+
+> *(Back in the Isolation Lab. The egg has stopped humming. A soft green light glows through a crack.)*
+> **DR. SERENE:** Listen. Nothing. It's never been this quiet.
+> **DR. SERENE:** It isn't angry anymore. It's waiting for someone.
+> *(The egg rocks once, gently, toward {PLAYER}.)*
+> **DR. SERENE:** Take it. Walk with it. Talk softly. When it grows, it will get angry sometimes. Everyone does.
+> **DR. SERENE:** Don't fight the anger. Give it somewhere to go. That's the whole secret.
+> **CAPTION:** SOME HEROES ARE BORN. THIS ONE HAD TO LEARN TO BREATHE FIRST.
+
+**Result:** Paragon Egg (hatches into **Calmlet**, Mind, after 5,120 steps). Sets `CAP_EGG2`.
+
+**After it hatches (return to Dr. Serene):** she gives the **Rage Isotope** (Ragerilla → Rampageon) once Calmlet has become a Ragerilla, and explains the many ways a Rampageon can turn out:
+> **DR. SERENE:** At seventy it becomes what it's always been: a wild green giant. Wildwrath.
+> **DR. SERENE:** But anger takes a lot of shapes. At night it gets sly and grey. Hold a Heat Core and it runs red-hot.
+> **DR. SERENE:** Teach it to think while it trusts you completely, and you get the genius. Give it Judge Gavelle's gavel and a hero's heart, and it argues instead of smashing.
+> **DR. SERENE:** Win a hundred battles and it could split the ground itself. Let it fall ten times and it learns it can't be kept down.
+> **DR. SERENE:** And if it walks the villain's road long enough... it becomes a king. Please don't let it become a king.
+
+| Rampageon becomes | How | Where to get what you need |
+|---|---|---|
+| Wildwrath (main) | Level 70 | none |
+| Ashbrute | Level 70 at night | any night |
+| Scorchbrute | Level 70 holding a Heat Core | Heat Core: Dr. Volta's shop in Sparkton after CAP-P2, 3,000 |
+| Sagerilla | Level 70 with max Bond while it knows a Mind move | Professor Ponder's Mind tutor, CAP-E02 |
+| Verdicta | Level 70 with Hero alignment holding a Gavel | Gavel: Calm Trial 4 (Judge Gavelle). More: Gavelle, 3,000 |
+| Worldsunder | Level 75 after winning 100 battles | Battle counter shown in the Echo's summary |
+| Gravewrath | Faint 10 times, then level up at midnight | Faint counter shown in the Echo's summary |
+| Wrathking | Level 90 with Villain alignment | `ALIGN` ≤ -30 via the Mischief Board, CAP-S10 |
 
 ---
 
@@ -1480,7 +1536,7 @@ The one-time choices add up to **+90 or -90**. The daily activities let any play
 | **Swap-Shop Sally** | NPC (Sparkton) | Round-trip trades for any trade Ascension (Repulsor, Lineclear) |
 | **Admin Null redemption** | Flags | `CAP_NULL_LISTENED_1`, `CAP_NULL_HEARD`, `CAP_NULL_REFORMING` (softer Cutting Room lines; museum tour guide after Interlude III) |
 | **Grunt Gary** | Recurring grunt | Wants to open a pizza place. Could appear in other files or the Cutting Room |
-| Other flags | Flags | `CAP_M01_DONE` to `CAP_M06_DONE`, `CAP_SAGE_1`, `CAP_LEXA_SEEN`, `CAP_CREST_AEGIS`, `CAP_CREST_MALE`, `CAP_PACT_AEGISOR`, `CAP_PACT_MALEFAX`, `CAP_EGG`, `CAP_HOTLINE_COUNT`, `CAP_MISCHIEF_COUNT` |
+| Other flags | Flags | `CAP_M01_DONE` to `CAP_M06_DONE`, `CAP_SAGE_1`, `CAP_LEXA_SEEN`, `CAP_CREST_AEGIS`, `CAP_CREST_MALE`, `CAP_PACT_AEGISOR`, `CAP_PACT_MALEFAX`, `CAP_EGG`, `CAP_EGG2`, `CAP_HOTLINE_COUNT`, `CAP_MISCHIEF_COUNT` |
 | Seal unlocks (draft) | Field moves | Valor = Climb, Roost = Light, Spark = Glide, Mayhem = Surf (each gives 500 coins instead if the move is already unlocked, per the bible's Section 3 rule). Capeworth's routes only need these moves |
 
 ---
@@ -1505,6 +1561,7 @@ The one-time choices add up to **+90 or -90**. The daily activities let any play
 | Gauntlord → Infinitox | Level up holding all 6 Taleshard Echoes | Gauntlet Case (**CAP-S07**); one Echo from each Realm's Taleshard scene |
 | Mindflare → Phoenixa | Max Bond while it knows a Mind move | Professor Ponder's Mind move tutor and Bond check (**CAP-E02**); hint from Ember (**CAP-P**) |
 | Cindrel (Paragon) | Paragon Egg | Ember Okafor's Beacon quest, Phoenix Point (**CAP-P**) |
+| Calmlet (Paragon) | Paragon Egg | Dr. Mira Serene's Calm Trials, Isolation Lab, Sparkton (**CAP-P2**) |
 | Aegisor | Pact | Crest from Steele (**CAP-S11**), Trial (**CAP-T1**) |
 | Malefax | Pact | Crest from Mayhem's riddles (**CAP-S12**), Trial (**CAP-T2**) |
 | Markomega trade, Lineclear trade (Respawn Reach) | Trade | Swap-Shop Sally (**CAP-S06**) also serves other Realms' trade Ascensions |

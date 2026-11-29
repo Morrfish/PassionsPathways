@@ -83,7 +83,7 @@ Then, after the Grand Champion, the myth turns out to be true (Section 12).
 | Class | Like a... | How many | Stages | What makes it special |
 |---|---|---|---|---|
 | **Echo** | Normal creature | 48 lines (6 per ground Realm including the starter, 12 in the sky Realm) | 5 | Common to rare. Caught with Inks. |
-| **Paragon** | Pseudo-legendary | 7 lines (1 per Realm) | 5 | Slow to level, very strong (about 600 total stats). One per save file, from a Paragon Egg quest. |
+| **Paragon** | Pseudo-legendary | 8 lines (1 per Realm, 2 in Capeworth) | 5 | Slow to level, very strong (about 600 total stats). One per save file, from a Paragon Egg quest. Capeworth has two eggs and players can get both (Cindrel and Calmlet). The Calmlet line splits into 8 different finals. |
 | **Sovereign** | Legendary | 14 (a rival pair per Realm) | 1 + Awakened form | Can't be caught with Inks. Joins only through a **Pact** (Section 5). About 680 total stats. |
 | **Origin** | Mythical / the "final" one | 1 (Quillion) | 1 + Awakened form | Post-game. Wrote all the Realms, even the seventh. 720 total stats. |
 
@@ -106,6 +106,7 @@ Then, after the Grand Champion, the myth turns out to be true (Section 12).
 |---|---|---|
 | Starbead → Eternoryu | Sakuraden | Wish-granting dragon summoned from 7 orbs |
 | Cindrel → Cosmiflare | Capeworth | Psychic heroine consumed by a cosmic firebird |
+| Calmlet → Wildwrath (or 7 other finals) | Capeworth | Gentle scientist whose anger turns him into a giant; the line splits into a different rage giant for each kind of anger: savage green, sly grey, red-hot, genius, courtroom heroine, world-splitter, undying, old tyrant (CAP-P2) |
 | Doodlet → Magnumopus | Toonvale | Pencil sketch that becomes a fully animated dragon |
 | Quetzlet → Quetzalcoron | Pantheos | Mesoamerican feathered serpent |
 | Bitling → Maxrez | Respawn Reach | Final-boss dragon whose graphics improve each stage (8-bit to HD) |
