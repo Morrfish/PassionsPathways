@@ -149,23 +149,23 @@ Detailed high-resolution pixel art game asset in the style of a Game Boy Advance
 
 ### Rory, the traveler from elsewhere
 
-**LAB-01: Rory: overworld sheet**  
-Final size: 3 x 3 cells of 64 x 96. File: `assets/npcs/PRO/LAB-01_rory.png`  
+**RORY-01: Rory: overworld sheet**  
+Final size: 3 x 3 cells of 64 x 96. File: `assets/npcs/PRO/RORY-01_rory.png`  
 _Rory appears in Prologue Village after the first Seal (side quest PRO-S04)._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Overworld walking sprite sheet for a top-down monster-collecting RPG, seen from a high top-down 3/4 overhead camera like the classic handheld monster RPGs. Chunky proportions: big head (about one third of the body height), short body, readable at small size. GRID: 3 ROWS x 3 COLUMNS, every cell the same size and 2 wide by 3 tall, the character centered in each cell with the feet on the same baseline near the bottom of the cell. Row 1: facing DOWN (toward the viewer). Row 2: facing UP (back to the viewer). Row 3: facing LEFT (the game mirrors it to make RIGHT). Columns: (1) standing still, (2) walking, left foot forward, (3) walking, right foot forward. Same outfit, colors and size in every frame. No shadow under the feet (the game adds one). Rory, a cheerful 14-year-old traveler from another world: messy dark-brown hair sticking out under a teal cap worn forward with a small white feather badge on the front, a sleeveless forest-green zip vest over a mustard-yellow t-shirt, olive cargo shorts, tall striped socks, scuffed orange high-top sneakers, fingerless brown gloves, an enormous overstuffed canvas backpack with a frying pan and a rolled sleeping bag tied on, a sticking plaster on one cheek, big determined grin. If this character is a nod to a famous character type, keep only the general idea and invent everything else: a new outfit, new colors, a new hairstyle and new props, with no signature costume, emblem, logo or color combination of any existing character.
 ```
 
-**LAB-02: Rory: battle sprite**  
-Final size: 384 x 512. File: `assets/trainers/LAB-02_rory.png`
+**RORY-02: Rory: battle sprite**  
+Final size: 384 x 512. File: `assets/trainers/RORY-02_rory.png`
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Full-body trainer battle sprite: the whole character from head to feet, 3/4 front view turned toward the LEFT (they stand on the enemy side of the battle screen and face the player), a confident signature pose, chunky RPG proportions matching the overworld sprite, plain white background, no shadow. Rory, a cheerful 14-year-old traveler from another world: messy dark-brown hair sticking out under a teal cap worn forward with a small white feather badge on the front, a sleeveless forest-green zip vest over a mustard-yellow t-shirt, olive cargo shorts, tall striped socks, scuffed orange high-top sneakers, fingerless brown gloves, an enormous overstuffed canvas backpack with a frying pan and a rolled sleeping bag tied on, a sticking plaster on one cheek, big determined grin. If this character is a nod to a famous character type, keep only the general idea and invent everything else: a new outfit, new colors, a new hairstyle and new props, with no signature costume, emblem, logo or color combination of any existing character.
 ```
 
-**LAB-03: Rory: portrait**  
-Final size: 512 x 512. File: `assets/npcs/PRO/LAB-03-P_rory.png`
+**RORY-03: Rory: portrait**  
+Final size: 512 x 512. File: `assets/npcs/PRO/RORY-03-P_rory.png`
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Dialogue portrait for the text box: head-and-shoulders bust, body turned 3/4 toward the RIGHT of the image (the portrait sits at the left end of the dialogue box and looks into it), eyes toward the viewer, clear readable face, chunky RPG proportions that match the overworld sprite. Fill most of a square, top of the head near the top edge, shoulders cut off by the bottom edge. Plain white background, no frame. Rory, a cheerful 14-year-old traveler from another world: messy dark-brown hair sticking out under a teal cap worn forward with a small white feather badge on the front, a sleeveless forest-green zip vest over a mustard-yellow t-shirt, olive cargo shorts, tall striped socks, scuffed orange high-top sneakers, fingerless brown gloves, an enormous overstuffed canvas backpack with a frying pan and a rolled sleeping bag tied on, a sticking plaster on one cheek, big determined grin. If this character is a nod to a famous character type, keep only the general idea and invent everything else: a new outfit, new colors, a new hairstyle and new props, with no signature costume, emblem, logo or color combination of any existing character.

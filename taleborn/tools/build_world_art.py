@@ -2043,13 +2043,13 @@ def build_maps(areas):
             "forward with a small white feather badge on the front, a sleeveless forest-green zip vest over a mustard-yellow t-shirt, "
             "olive cargo shorts, tall striped socks, scuffed orange high-top sneakers, fingerless brown gloves, an enormous "
             "overstuffed canvas backpack with a frying pan and a rolled sleeping bag tied on, a sticking plaster on one cheek, big determined grin.")
-    add(S, "LAB-01", "Rory: overworld sheet", f"{BASE} {WALK_1} {RORY} {ORIGINAL_NPC}",
-        [f1("LAB-01", "npc", "PRO", "Rory (walk)", "3 x 3 cells of 64 x 96", "assets/npcs/PRO/LAB-01_rory.png")], group="Rory, the traveler from elsewhere",
+    add(S, "RORY-01", "Rory: overworld sheet", f"{BASE} {WALK_1} {RORY} {ORIGINAL_NPC}",
+        [f1("RORY-01", "npc", "PRO", "Rory (walk)", "3 x 3 cells of 64 x 96", "assets/npcs/PRO/RORY-01_rory.png")], group="Rory, the traveler from elsewhere",
         note="Rory appears in Prologue Village after the first Seal (side quest PRO-S04).")
-    add(S, "LAB-02", "Rory: battle sprite", f"{BASE} {BATTLE_1} {RORY} {ORIGINAL_NPC}",
-        [f1("LAB-02", "trainer", "PRO", "Rory (battle)", "384 x 512", "assets/trainers/LAB-02_rory.png")], group="Rory, the traveler from elsewhere")
-    add(S, "LAB-03", "Rory: portrait", f"{BASE} {PORTRAIT_1} {RORY} {ORIGINAL_NPC}",
-        [f1("LAB-03", "npc_portrait", "PRO", "Rory", f"{PORTRAIT} x {PORTRAIT}", "assets/npcs/PRO/LAB-03-P_rory.png")], group="Rory, the traveler from elsewhere")
+    add(S, "RORY-02", "Rory: battle sprite", f"{BASE} {BATTLE_1} {RORY} {ORIGINAL_NPC}",
+        [f1("RORY-02", "trainer", "PRO", "Rory (battle)", "384 x 512", "assets/trainers/RORY-02_rory.png")], group="Rory, the traveler from elsewhere")
+    add(S, "RORY-03", "Rory: portrait", f"{BASE} {PORTRAIT_1} {RORY} {ORIGINAL_NPC}",
+        [f1("RORY-03", "npc_portrait", "PRO", "Rory", f"{PORTRAIT} x {PORTRAIT}", "assets/npcs/PRO/RORY-03-P_rory.png")], group="Rory, the traveler from elsewhere")
     for cid, title, desc in opening:
         add(S, cid, title, f"{OPN_STYLE} {desc}.",
             [f1(cid, "opening", "PRO", title, SCREEN, f"assets/opening/{cid}_{slug(title)}.png")], group="Opening story panels",

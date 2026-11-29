@@ -665,9 +665,9 @@ dex,region,line,kind,stage,name,types,evolves_next,look,front_sprite,back_sprite
 649,Capeworth,Molegrand,standard,2 Rookie,Tycoonmole,Mind/Metal,Level 38 at Steele Tower,"naked mole rat billionaire in a gold and charcoal suit atop a corporate tower, a glowing rock in a case",x,x,x,x
 650,Capeworth,Molegrand,standard,3 Veteran,Powermole,Metal/Mind,Use an Arc Core with Villain alignment,"naked mole rat in a bulky gold and charcoal power-armor suit, chest cannon charging, cape-shaped thrusters",x,x,x,x
 651,Capeworth,Molegrand,standard,4 Elite,Megacorp,Metal/Dread,-,"giant naked mole rat in an enormous gold and charcoal war-suit, a skyline of its own towers glowing behind it",x,x,x,x
-652,Capeworth,Cardcraw,standard,1 Seedling,Cardcraw,Volt,Level 24,"small red crawfish holding a single glowing cyan card in one claw, a tiny patchwork bandana",,,,
-653,Capeworth,Cardcraw,standard,2 Rookie,Chargecraw,Volt/Shadow,Level up at Mayhem Isle's Boardwalk of Bad Ideas,"swaggering crawfish in a long patchwork duster, flicking glowing cyan cards that explode, spinning a staff",,,,
-654,Capeworth,Cardcraw,standard,3 Veteran,Kineticraw,Volt/Shadow,-,"dashing crawfish gambler in a patchwork duster, a fan of blazing cyan cards in each claw, glowing eyes",,,,
+652,Capeworth,Cardcraw,standard,1 Seedling,Cardcraw,Volt,Level 24,"small red crawfish holding a single glowing cyan card in one claw, a tiny patchwork bandana",x,x,x,x
+653,Capeworth,Cardcraw,standard,2 Rookie,Chargecraw,Volt/Shadow,Level up at Mayhem Isle's Boardwalk of Bad Ideas,"swaggering crawfish in a long patchwork duster, flicking glowing cyan cards that explode, spinning a staff",x,x,x,x
+654,Capeworth,Cardcraw,standard,3 Veteran,Kineticraw,Volt/Shadow,-,"dashing crawfish gambler in a patchwork duster, a fan of blazing cyan cards in each claw, glowing eyes",x,x,x,x
 655,Capeworth,Bulldozhorn,standard,1 Seedling,Bulldozhorn,Brawl,Level 38,"massive rhinoceros in a riveted bronze domed helmet and studded armor, charging through a brick wall",,,,
 656,Capeworth,Bulldozhorn,standard,2 Rookie,Rampahorn,Brawl/Metal,Win 13 battles in a row with it leading,"colossal rhinoceros in a bronze domed helmet with glowing rune rivets, studded plate armor, leaving a trench of rubble behind its charge",,,,
 657,Capeworth,Bulldozhorn,standard,3 Veteran,Colossahorn,Brawl/Metal,-,"gigantic armored rhinoceros with a towering bronze dome helm and horn, shockwaves rippling ahead of each step, a whole wall bursting apart",,,,
