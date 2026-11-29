@@ -649,22 +649,22 @@ dex,region,line,kind,stage,name,types,evolves_next,look,front_sprite,back_sprite
 633,Capeworth,Songale,standard,1 Seedling,Songale,Gale,Level 22,"small brown nightingale in a tiny leather jacket, beak open in a loud chirp with sound rings",x,x,x,x
 634,Capeworth,Songale,standard,2 Rookie,Shriekgale,Gale/Brawl,Knows the move Sonic Cry,"nightingale in a denim-blue bomber jacket, high kick, sonic rings shattering a window",x,x,x,x
 635,Capeworth,Songale,standard,3 Veteran,Sonicrest,Gale/Brawl,-,"powerful nightingale heroine unleashing a sonic wave that rips up the street, blue bomber jacket flying",x,x,x,x
-636,Capeworth,Hoodlynx,standard,1 Seedling,Hoodlynx,Mind,Level 22,"little lynx kitten in a deep indigo hooded cloak, a glowing rune mark on its forehead, reading a book",,,,
-637,Capeworth,Hoodlynx,standard,2 Rookie,Empalynx,Mind/Shadow,Level 40 with Hero alignment holding a Hero Snack (or Level 40 with Villain alignment at night -> Hexlynx),"lynx in an indigo hooded cloak floating cross-legged, dark soul-shaped energy coiling from its paws",,,,
-638,Capeworth,Hoodlynx,standard,3 Veteran,Haloynx,Mind/Radiant,Max Bond,"PURIFIED PATH: lynx in a pure white hooded cloak, the rune mark glowing white, a soul-shaped bird of light rising",,,,
-639,Capeworth,Hoodlynx,standard,4 Elite,Dawnlynx,Radiant/Spirit,-,"PURIFIED PATH: serene lynx sorceress in white and gold, giant bird of light behind her, darkness sealed away",,,,
-640,Capeworth,Hoodlynx,standard,3 Veteran (branch),Hexlynx,Mind/Dread,Max Bond,"SPLIT PATH: CORRUPTED PATH: lynx in a crimson-lined black cloak with four glowing red eyes, dark energy horns",,,,
-641,Capeworth,Hoodlynx,standard,4 Elite (branch),Demonlynx,Dread/Shadow,-,"SPLIT PATH: CORRUPTED PATH: giant shadow lynx with four red eyes and a cloak of living darkness, a demon throne behind it",,,,
-642,Capeworth,Crackleglide,standard,1 Seedling,Crackleglide,Volt,Level 20 in Sparkton,"small sugar glider with fur standing up from static, sparks popping, wearing a baseball cap backwards",,,,
-643,Capeworth,Crackleglide,standard,2 Rookie,Zapglider,Volt/Cape,Level 38 during a thunderstorm,"sugar glider in a long coat and cap riding a hovering metal trash-can lid, electric arcs between its paws",,,,
-644,Capeworth,Crackleglide,standard,3 Veteran,Shocksurge,Volt/Cape,-,"sugar glider hero crackling with electric field lines, surfing a lid through Sparkton's power lines",,,,
-645,Capeworth,Lunamoth,standard,1 Seedling,Lunamoth,Spirit,Level 22 at night,"small pale-green luna moth wrapped in white bandage-like silk, tiny crescent darts in its feelers",,,,
-646,Capeworth,Lunamoth,standard,2 Rookie,Crescentmoth,Spirit/Cape,Level up under a full moon on Rooftop Run,luna moth vigilante in a white hooded cloak throwing silver crescent darts across a moonlit rooftop,,,,
-647,Capeworth,Lunamoth,standard,3 Veteran,Moonsentry,Spirit/Divine,-,"towering luna moth in white wrappings and a hooded cape, a giant glowing moon behind it, three masks orbiting",,,,
-648,Capeworth,Molegrand,standard,1 Seedling,Molegrand,Mind,Level 24 holding a Hero Day Fund coin,"small naked mole rat in a tiny business suit and tie, holding a briefcase, a scheming smirk",,,,
-649,Capeworth,Molegrand,standard,2 Rookie,Tycoonmole,Mind/Metal,Level 38 at Steele Tower,"naked mole rat billionaire in a gold and charcoal suit atop a corporate tower, a glowing rock in a case",,,,
-650,Capeworth,Molegrand,standard,3 Veteran,Powermole,Metal/Mind,Use an Arc Core with Villain alignment,"naked mole rat in a bulky gold and charcoal power-armor suit, chest cannon charging, cape-shaped thrusters",,,,
-651,Capeworth,Molegrand,standard,4 Elite,Megacorp,Metal/Dread,-,"giant naked mole rat in an enormous gold and charcoal war-suit, a skyline of its own towers glowing behind it",,,,
+636,Capeworth,Hoodlynx,standard,1 Seedling,Hoodlynx,Mind,Level 22,"little lynx kitten in a deep indigo hooded cloak, a glowing rune mark on its forehead, reading a book",x,x,x,x
+637,Capeworth,Hoodlynx,standard,2 Rookie,Empalynx,Mind/Shadow,Level 40 with Hero alignment holding a Hero Snack (or Level 40 with Villain alignment at night -> Hexlynx),"lynx in an indigo hooded cloak floating cross-legged, dark soul-shaped energy coiling from its paws",x,x,x,x
+638,Capeworth,Hoodlynx,standard,3 Veteran,Haloynx,Mind/Radiant,Max Bond,"PURIFIED PATH: lynx in a pure white hooded cloak, the rune mark glowing white, a soul-shaped bird of light rising",x,x,x,x
+639,Capeworth,Hoodlynx,standard,4 Elite,Dawnlynx,Radiant/Spirit,-,"PURIFIED PATH: serene lynx sorceress in white and gold, giant bird of light behind her, darkness sealed away",x,x,x,x
+640,Capeworth,Hoodlynx,standard,3 Veteran (branch),Hexlynx,Mind/Dread,Max Bond,"SPLIT PATH: CORRUPTED PATH: lynx in a crimson-lined black cloak with four glowing red eyes, dark energy horns",x,x,x,x
+641,Capeworth,Hoodlynx,standard,4 Elite (branch),Demonlynx,Dread/Shadow,-,"SPLIT PATH: CORRUPTED PATH: giant shadow lynx with four red eyes and a cloak of living darkness, a demon throne behind it",x,x,x,x
+642,Capeworth,Crackleglide,standard,1 Seedling,Crackleglide,Volt,Level 20 in Sparkton,"small sugar glider with fur standing up from static, sparks popping, wearing a baseball cap backwards",x,x,x,x
+643,Capeworth,Crackleglide,standard,2 Rookie,Zapglider,Volt/Cape,Level 38 during a thunderstorm,"sugar glider in a long coat and cap riding a hovering metal trash-can lid, electric arcs between its paws",x,x,x,x
+644,Capeworth,Crackleglide,standard,3 Veteran,Shocksurge,Volt/Cape,-,"sugar glider hero crackling with electric field lines, surfing a lid through Sparkton's power lines",x,x,x,x
+645,Capeworth,Lunamoth,standard,1 Seedling,Lunamoth,Spirit,Level 22 at night,"small pale-green luna moth wrapped in white bandage-like silk, tiny crescent darts in its feelers",x,x,x,x
+646,Capeworth,Lunamoth,standard,2 Rookie,Crescentmoth,Spirit/Cape,Level up under a full moon on Rooftop Run,luna moth vigilante in a white hooded cloak throwing silver crescent darts across a moonlit rooftop,x,x,x,x
+647,Capeworth,Lunamoth,standard,3 Veteran,Moonsentry,Spirit/Divine,-,"towering luna moth in white wrappings and a hooded cape, a giant glowing moon behind it, three masks orbiting",x,x,x,x
+648,Capeworth,Molegrand,standard,1 Seedling,Molegrand,Mind,Level 24 holding a Hero Day Fund coin,"small naked mole rat in a tiny business suit and tie, holding a briefcase, a scheming smirk",x,x,x,x
+649,Capeworth,Molegrand,standard,2 Rookie,Tycoonmole,Mind/Metal,Level 38 at Steele Tower,"naked mole rat billionaire in a gold and charcoal suit atop a corporate tower, a glowing rock in a case",x,x,x,x
+650,Capeworth,Molegrand,standard,3 Veteran,Powermole,Metal/Mind,Use an Arc Core with Villain alignment,"naked mole rat in a bulky gold and charcoal power-armor suit, chest cannon charging, cape-shaped thrusters",x,x,x,x
+651,Capeworth,Molegrand,standard,4 Elite,Megacorp,Metal/Dread,-,"giant naked mole rat in an enormous gold and charcoal war-suit, a skyline of its own towers glowing behind it",x,x,x,x
 652,Capeworth,Cardcraw,standard,1 Seedling,Cardcraw,Volt,Level 24,"small red crawfish holding a single glowing cyan card in one claw, a tiny patchwork bandana",,,,
 653,Capeworth,Cardcraw,standard,2 Rookie,Chargecraw,Volt/Shadow,Level up at Mayhem Isle's Boardwalk of Bad Ideas,"swaggering crawfish in a long patchwork duster, flicking glowing cyan cards that explode, spinning a staff",,,,
 654,Capeworth,Cardcraw,standard,3 Veteran,Kineticraw,Volt/Shadow,-,"dashing crawfish gambler in a patchwork duster, a fan of blazing cyan cards in each claw, glowing eyes",,,,
