@@ -421,23 +421,23 @@ dex,region,line,kind,stage,name,types,evolves_next,look,front_sprite,back_sprite
 405,Sakuraden,Nitoret,standard,1 Seedling,Nitoret,Pixel,Level 25,"small ink-black civet in a pixel-edged coat, a glowing cyan health bar floating over its head, one short sword",x,x,x,x
 406,Sakuraden,Nitoret,standard,2 Rookie,Nitoblade,Pixel/Ki,"Win 30 battles, then level up at the Kizuna City arcade",civet swordsman in a long ink-black coat dual-wielding a black blade and a cyan crystal blade,x,x,x,x
 407,Sakuraden,Nitoret,standard,3 Veteran,Nitolord,Pixel/Metal,-,"towering civet in a gold-trimmed black longcoat, two swords crossed, a floating pixel castle behind it",x,x,x,x
-408,Sakuraden,Kaerimu,standard,1 Seedling,Kaerimu,Shadow,Faint 5 times (it always comes back),"small grey dormouse in an ink-black tracksuit with pink trim, clutching a cracked gold hourglass",,,,
-409,Sakuraden,Kaerimu,standard,2 Rookie,Modorimu,Shadow/Mind,Level 45,"tired-eyed dormouse with a ghostly ink-black hand wrapped around its heart, gold hourglass at its hip",,,,
-410,Sakuraden,Kaerimu,standard,3 Veteran,Jikanmu,Mind/Spirit,-,"determined dormouse hero standing inside a ring of a hundred faded copies of itself, hourglass glowing cyan",,,,
-411,Sakuraden,Purumu,standard,1 Seedling,Purumu,Tide,Level 15,"small pink jelly blob with a sakura leaf stuck on top, big dot eyes, wobbling happily",,,,
-412,Sakuraden,Purumu,standard,2 Rookie,Kuipuru,Tide/Mind,Learn 8 different moves (it eats their skills),"pink jelly blob stretching wide to swallow a glowing skill orb, gold sparks swirling inside its body",,,,
-413,Sakuraden,Purumu,standard,3 Veteran,Kunipuru,Tide/Ki,Level up at Hinode Castle with a full party of six (it founds a nation),"pink jelly blob wearing a tiny gold crown and a cyan sash, little monster-village flags planted around it",,,,
-414,Sakuraden,Purumu,standard,4 Elite,Maopuru,Tide/Shadow,Level 60 at night,"pink jelly lord shaped like a tall cloaked figure of jelly, ink-black-and-gold coat, glowing cyan eyes",,,,
-415,Sakuraden,Purumu,standard,5 Ascended,Tenpuru,Divine/Tide,-,"vast shimmering pink jelly deity with a gold halo and sakura-leaf crown, tiny galaxies floating inside its body",,,,
-416,Sakuraden,Bakuzura,standard,1 Seedling,Bakuzura,Blaze,Knock itself out with its own move 10 times,"tiny round quail chick in a floppy ink-black witch hat with gold trim and a pink eyepatch, waving a stubby staff",,,,
-417,Sakuraden,Bakuzura,standard,2 Rookie,Daibakuzura,Blaze/Mind,Level 38,"quail mage in a cyan cloak and enormous witch hat, staff raised as a giant pink explosion blossoms behind it",,,,
-418,Sakuraden,Bakuzura,standard,3 Veteran,Bakuhana,Blaze/Mind,Level up while knowing Grand Kaboom at night,"tall quail archmage in a gold-trimmed pink robe, its huge hat smoldering with embers, staff topped with a blooming firework crystal",,,,
-419,Sakuraden,Bakuzura,standard,4 Elite,Bakuseiza,Blaze/Radiant,Use a Crimson Fuse,"quail archmage floating on a cushion of smoke, a ring of cyan magic circles spinning around it, hat brim sparkling like a starry sky",,,,
-420,Sakuraden,Bakuzura,standard,5 Ascended,Bakuteiou,Blaze/Divine,-,"enormous regal quail in a sweeping ink-black-and-gold mantle, staff crowned with a miniature sun, a colossal pink blast blooming behind it",,,,
-421,Sakuraden,Tatekame,standard,1 Seedling,Tatekame,Stone,Level 18,"small tortoise with a round shield-shaped shell rimmed in gold, a short cyan cape and a grumpy scowl",,,,
-422,Sakuraden,Tatekame,standard,2 Rookie,Gokame,Stone/Metal,Level 40 with max Bond (it learns to trust again) (or Level 40 while holding a Wrath Shard -> Ikarikame),"tortoise warrior holding up a big gem-studded shield shell like a wall, cyan cape, a little gold coin pouch",,,,
-423,Sakuraden,Tatekame,standard,3 Veteran,Jihikame,Stone/Radiant,-,tortoise hero whose gleaming pink-and-gold shield shell blooms into a dome of light protecting its friends,,,,
-424,Sakuraden,Tatekame,standard,3 Veteran (branch),Ikarikame,Stone/Dread,-,"SPLIT PATH: tortoise with a jagged ink-black-and-crimson shell wreathed in black flames, glowing furious gold eyes",,,,
+408,Sakuraden,Kaerimu,standard,1 Seedling,Kaerimu,Shadow,Faint 5 times (it always comes back),"small grey dormouse in an ink-black tracksuit with pink trim, clutching a cracked gold hourglass",x,x,x,x
+409,Sakuraden,Kaerimu,standard,2 Rookie,Modorimu,Shadow/Mind,Level 45,"tired-eyed dormouse with a ghostly ink-black hand wrapped around its heart, gold hourglass at its hip",x,x,x,x
+410,Sakuraden,Kaerimu,standard,3 Veteran,Jikanmu,Mind/Spirit,-,"determined dormouse hero standing inside a ring of a hundred faded copies of itself, hourglass glowing cyan",x,x,x,x
+411,Sakuraden,Purumu,standard,1 Seedling,Purumu,Tide,Level 15,"small pink jelly blob with a sakura leaf stuck on top, big dot eyes, wobbling happily",x,x,x,x
+412,Sakuraden,Purumu,standard,2 Rookie,Kuipuru,Tide/Mind,Learn 8 different moves (it eats their skills),"pink jelly blob stretching wide to swallow a glowing skill orb, gold sparks swirling inside its body",x,x,x,x
+413,Sakuraden,Purumu,standard,3 Veteran,Kunipuru,Tide/Ki,Level up at Hinode Castle with a full party of six (it founds a nation),"pink jelly blob wearing a tiny gold crown and a cyan sash, little monster-village flags planted around it",x,x,x,x
+414,Sakuraden,Purumu,standard,4 Elite,Maopuru,Tide/Shadow,Level 60 at night,"pink jelly lord shaped like a tall cloaked figure of jelly, ink-black-and-gold coat, glowing cyan eyes",x,x,x,x
+415,Sakuraden,Purumu,standard,5 Ascended,Tenpuru,Divine/Tide,-,"vast shimmering pink jelly deity with a gold halo and sakura-leaf crown, tiny galaxies floating inside its body",x,x,x,x
+416,Sakuraden,Bakuzura,standard,1 Seedling,Bakuzura,Blaze,Knock itself out with its own move 10 times,"tiny round quail chick in a floppy ink-black witch hat with gold trim and a pink eyepatch, waving a stubby staff",x,x,x,x
+417,Sakuraden,Bakuzura,standard,2 Rookie,Daibakuzura,Blaze/Mind,Level 38,"quail mage in a cyan cloak and enormous witch hat, staff raised as a giant pink explosion blossoms behind it",x,x,x,x
+418,Sakuraden,Bakuzura,standard,3 Veteran,Bakuhana,Blaze/Mind,Level up while knowing Grand Kaboom at night,"tall quail archmage in a gold-trimmed pink robe, its huge hat smoldering with embers, staff topped with a blooming firework crystal",x,x,x,x
+419,Sakuraden,Bakuzura,standard,4 Elite,Bakuseiza,Blaze/Radiant,Use a Crimson Fuse,"quail archmage floating on a cushion of smoke, a ring of cyan magic circles spinning around it, hat brim sparkling like a starry sky",x,x,x,x
+420,Sakuraden,Bakuzura,standard,5 Ascended,Bakuteiou,Blaze/Divine,-,"enormous regal quail in a sweeping ink-black-and-gold mantle, staff crowned with a miniature sun, a colossal pink blast blooming behind it",x,x,x,x
+421,Sakuraden,Tatekame,standard,1 Seedling,Tatekame,Stone,Level 18,"small tortoise with a round shield-shaped shell rimmed in gold, a short cyan cape and a grumpy scowl",x,x,x,x
+422,Sakuraden,Tatekame,standard,2 Rookie,Gokame,Stone/Metal,Level 40 with max Bond (it learns to trust again) (or Level 40 while holding a Wrath Shard -> Ikarikame),"tortoise warrior holding up a big gem-studded shield shell like a wall, cyan cape, a little gold coin pouch",x,x,x,x
+423,Sakuraden,Tatekame,standard,3 Veteran,Jihikame,Stone/Radiant,-,tortoise hero whose gleaming pink-and-gold shield shell blooms into a dome of light protecting its friends,x,x,x,x
+424,Sakuraden,Tatekame,standard,3 Veteran (branch),Ikarikame,Stone/Dread,-,"SPLIT PATH: tortoise with a jagged ink-black-and-crimson shell wreathed in black flames, glowing furious gold eyes",x,x,x,x
 425,Sakuraden,Kiseikani,standard,1 Seedling,Kiseikani,Venom,Level 22,small pink fiddler crab whose one oversized claw has a single curious cyan eye and a tiny mouth,,,,
 426,Sakuraden,Kiseikani,standard,2 Rookie,Kiseiclaw,Venom/Mind,Level 40 at night,"crab whose giant claw stretches into a blade-like shape, the eye on it chatting calmly",,,,
 427,Sakuraden,Kiseikani,standard,3 Veteran,Kyoseikani,Venom/Fright,-,"big armored crab with its claw split into many whirling silver blades, both crab and claw staring coldly",,,,
