@@ -11,12 +11,15 @@ window.TB = window.TB || {};
   canvas.width = W; canvas.height = H;
   const ctx = canvas.getContext("2d");
   TB.ctx = ctx; TB.canvas = canvas;
+  // TB.screenBox (set by handheld.js) can give a smaller box than the window
   function fit() {
-    const s = Math.min(window.innerWidth / W, window.innerHeight / H);
+    const box = TB.screenBox ? TB.screenBox() : { w: window.innerWidth, h: window.innerHeight };
+    const s = Math.min(box.w / W, box.h / H);
     canvas.style.width = Math.floor(W * s) + "px";
     canvas.style.height = Math.floor(H * s) + "px";
   }
   window.addEventListener("resize", fit); fit();
+  TB.fit = fit;
 
   // ---------- input ----------
   const KEYMAP = {
@@ -47,6 +50,9 @@ window.TB = window.TB || {};
     }
     queue.push("ok");
   });
+  // on-screen buttons (handheld.js) press and release the same game keys
+  TB.press = (k) => { if (!TB.held[k]) queue.push(k); TB.held[k] = true; };
+  TB.release = (k) => { TB.held[k] = false; };
   TB.popKey = () => queue.shift();
   TB.clearKeys = () => { queue.length = 0; };
 
