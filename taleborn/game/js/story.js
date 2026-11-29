@@ -143,6 +143,7 @@ window.TB = window.TB || {};
         ["Sproutpaw", "Grass", "#5ac85a", "(A fluffy hamster in a leaf hat. It's asleep. It might be asleep forever.)"],
         ["Zapfluff", "???", "#ffd23a", "(A ball of yellow fluff, every hair standing straight up. A sock is stuck to it. It crackles.)"],
       ];
+      TB.preload(trio.map((t) => "../assets/lab/trio_" + t[0].toLowerCase() + ".png"));
       return new Promise((resolve) => {
         let sel = 0, busy = false;
         const scene = { full: false, modal: true,
@@ -154,7 +155,9 @@ window.TB = window.TB || {};
               const cx = 200 + gap * i + gap / 2, big = i === sel, s = big ? 260 : 200, t = performance.now() / 300;
               TB.rr(cx - gap / 2 + 14, 170, gap - 28, 420, 22, big ? "#fff7e2" : "#e9dcc4", big ? "#e0507a" : "#3a2a48", big ? 8 : 4);
               const id = sp(n), y = 440 - s + (big ? Math.sin(t) * 6 : 0);
+              const pic = TB.img("../assets/lab/trio_" + n.toLowerCase() + ".png");
               if (TB.CREATURES[id] && TB.CREATURES[id].art.front) TB.drawCreature(id, "front", cx - s / 2, y, s);
+              else if (pic) ctx.drawImage(pic, cx - s / 2, y, s, s);
               else { ctx.fillStyle = col; ctx.beginPath(); ctx.ellipse(cx, y + s * 0.62, s * 0.3, s * 0.26, 0, 0, 7); ctx.fill(); ctx.fillStyle = "#3a2a48"; ctx.beginPath(); ctx.arc(cx - s * 0.09, y + s * 0.58, 7, 0, 7); ctx.arc(cx + s * 0.09, y + s * 0.58, 7, 0, 7); ctx.fill(); }
               TB.text(n, cx, 500, big ? 40 : 32, "#3a2a48", "center", 800);
               TB.text(type, cx, 546, 28, "#7a6a88", "center", 700);
