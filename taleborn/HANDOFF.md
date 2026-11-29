@@ -11,6 +11,8 @@ Read this first when continuing the project in a new Claude chat. Branch: `claud
 - **Art pipeline:** ChatGPT makes art and drops it in Google Drive "Taleborn Art" (folder IDs in Claude's memory note `taleborn-drive-art-loop`). Process sheets with `tools/process_sprites.py LINE_ID SRC OUT` (`--alt` for -X sheets, `--clear-holes N`, `--drop-ticks`, `--fit-each`), copy to `assets/creatures/{front,back,icon,follow}/`, tick `creatures.csv`, rebuild game data. Reviews and requests go as NEW dated notes in Drive "6 Messages".
 
 ## Owner's standing decisions
+- New opening (owner, 2026-11-29): Grandpa Wren gives the starter, not the Professor. The game opens with Grandpa's picture-book story (11 panels, `OPN-01` to `OPN-11` in `WORLD_ART_PROMPTS.md` Section 9) and an inciting problem: the Redactors tear **the Everbook**, every Echo's page scatters and goes blank, and every Echo the player Inscribes writes its page back. That is why an Echoweaver tries to meet every Echo. See `story/01` PRO-M00 to PRO-M04. In the game: `TB.STORY.openingBook`, `pickStarter`, `sageSquare`, `labIntro`, `gateScene`. Panels show a placeholder until art lands in `assets/opening/`.
+- Art order (owner, 2026-11-29): the three missing starters (PAN-01, RES-01, HOL-01), then the player layers (Section 2 of `WORLD_ART_PROMPTS.md`), then the opening panels, then the rest of the Echoes.
 - Creatures may NOD to famous characters but designs stay original (no signature outfit/emblem copies). The owner accepted this for the Toonvale mouse/sponge/Great Dane/duck.
 - 50 new families per realm ON TOP of the originals; every path evolves at least twice.
 - Toonvale opens fully black and white until Technicolor Crossing. One Toonvale family (Crooneal) nods to the 1930s jazz-age flapper singer.

@@ -190,7 +190,7 @@ Standard Inks (Plain, Fine, Gilded, Master) and each Realm's Ink are in `GAME_DE
 | Item | What it does | Where to get it | File |
 |---|---|---|---|
 | **Pageturner** | The player's phone; NPC calls (calls count for Ringeye) | PRO-M01 | `01` |
-| **Lorebook** | Inscribing, map, encyclopedia, journal | PRO-M05 | `01` |
+| **Lorebook** | Inscribing, map, encyclopedia, journal | PRO-M03 | `01` |
 | **Index Page** | Shows where every Taleshard is | Stolen in PRO-M04, returned in PRO-M10 | `01` |
 | **Butter Roll** | Treat that raises Bond | Grandpa, once a day (PRO-E03); PRO-S01, PRO-S03 | `01` |
 | **Honey Bun** | Healing item | PRO-M01, PRO-S03 | `01` |
