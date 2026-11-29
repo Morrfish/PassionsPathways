@@ -118,11 +118,11 @@ dex,region,line,kind,stage,name,types,evolves_next,look,front_sprite,back_sprite
 112-A,Toonvale,Inkara,sovereign,Awakened,Inkara (Final Cut Form),Toon/Radiant,-,"body ringed by a glowing animation-cel halo and film strips (awakened form of: great inkwell serpent with a fountain-pen nib for a head, drawing rainbow lines in the air)",,,,n/a (battle-only form)
 113,Toonvale,Erazor,sovereign,Sovereign,Erazor,Toon/Shadow,Awaken via Pact (see design doc),"giant pink and grey rubber eraser beast, everything behind it erased to blank white, crumbs swirling",,,,
 113-A,Toonvale,Erazor,sovereign,Awakened,Erazor (Delete Form),Toon/Shadow,-,"body becomes a hollow white void drawn only as an outline (awakened form of: giant pink and grey rubber eraser beast, everything behind it erased to blank white, crumbs swirling)",,,,n/a (battle-only form)
-114,Pantheos,Bleatbolt,starter,1 Seedling,Bleatbolt,Divine,Level 16,baby goat with lightning-bolt horns and a tiny storm cloud over its head,,,,
-115,Pantheos,Bleatbolt,starter,2 Rookie,Thundram,Divine/Volt,Level 32 during a thunderstorm,"young ram with a red cape, crackling horns and a small hammer charm",,,,
-116,Pantheos,Bleatbolt,starter,3 Veteran,Stormhorn,Divine/Volt,Use a Storm Hammer,"mighty goat pulling a chariot, hammer-shaped horns, wild white beard",,,,
-117,Pantheos,Bleatbolt,starter,4 Elite,Raikram,Volt/Gale,Level 55 on the Sky Bridge,"storm ram with a ring of thunder drums floating behind it, eagle-feather mane",,,,
-118,Pantheos,Bleatbolt,starter,5 Ascended,Allthunder,Divine/Volt,-,"colossal sky-father goat with a lightning bolt, hammer and drum ring, golden laurel",,,,
+114,Pantheos,Bleatbolt,starter,1 Seedling,Bleatbolt,Divine,Level 16,baby goat with lightning-bolt horns and a tiny storm cloud over its head,x,x,x,x
+115,Pantheos,Bleatbolt,starter,2 Rookie,Thundram,Divine/Volt,Level 32 during a thunderstorm,"young ram with a red cape, crackling horns and a small hammer charm",x,x,x,x
+116,Pantheos,Bleatbolt,starter,3 Veteran,Stormhorn,Divine/Volt,Use a Storm Hammer,"mighty goat pulling a chariot, hammer-shaped horns, wild white beard",x,x,x,x
+117,Pantheos,Bleatbolt,starter,4 Elite,Raikram,Volt/Gale,Level 55 on the Sky Bridge,"storm ram with a ring of thunder drums floating behind it, eagle-feather mane",x,x,x,x
+118,Pantheos,Bleatbolt,starter,5 Ascended,Allthunder,Divine/Volt,-,"colossal sky-father goat with a lightning bolt, hammer and drum ring, golden laurel",x,x,x,x
 119,Pantheos,Duatpup,standard,1 Seedling,Duatpup,Spirit,Level 17 at dusk,black jackal puppy with a gold collar and blue eyeliner markings,,,,
 120,Pantheos,Duatpup,standard,2 Rookie,Sandjackal,Spirit/Stone,Level up inside the Great Pyramid,jackal in a gold-striped headdress with an ankh charm,,,,
 121,Pantheos,Duatpup,standard,3 Veteran,Embalmor,Spirit/Divine,Use a Feather of Truth,tall jackal priest wrapped in linen strips holding a crook and flail,,,,
@@ -157,11 +157,11 @@ dex,region,line,kind,stage,name,types,evolves_next,look,front_sprite,back_sprite
 149-A,Pantheos,Solarchon,sovereign,Awakened,Solarchon (Eclipse Form),Blaze/Divine,-,"sun covered by a black disc with a wild corona of flame (awakened form of: radiant sun-disk falcon-lion with a halo of rays, golden mask and bronze mirror)",,,,n/a (battle-only form)
 150,Pantheos,Nyxarion,sovereign,Sovereign,Nyxarion,Shadow/Divine,Awaken via Pact (see design doc),star-veiled moth-serpent goddess of night with crescent horns and a cloak of stars,,,,
 150-A,Pantheos,Nyxarion,sovereign,Awakened,Nyxarion (Eclipse Form),Shadow/Divine,-,the night sky opens into a full galaxy behind her (awakened form of: star-veiled moth-serpent goddess of night with crescent horns and a cloak of stars),,,,n/a (battle-only form)
-151,Respawn Reach,Shroomy,starter,1 Seedling,Shroomy,Pixel,Use a Grow Shroom (Lv 15+),"small red-capped mushroom sprite with white spots, bushy mustache and tiny overalls",,,,
-152,Respawn Reach,Shroomy,starter,2 Rookie,Jumpcap,Pixel/Brawl,Use a Flame Bloom (Lv 30+),taller mushroom in blue overalls mid-jump with a fist raised,,,,
-153,Respawn Reach,Shroomy,starter,3 Veteran,Flarecap,Pixel/Blaze,Use an Invinci-Star (Lv 42+),white and red mushroom tossing a bouncing fireball,,,,
-154,Respawn Reach,Shroomy,starter,4 Elite,Starcap,Pixel/Radiant,Use a Hero Leaf (Lv 55+),rainbow-flashing invincible mushroom surrounded by star sparkles,,,,
-155,Respawn Reach,Shroomy,starter,5 Ascended,Legendcap,Pixel/Radiant,-,"giant mushroom hero with a cape, striped raccoon-like tail and a golden crown cap",,,,
+151,Respawn Reach,Shroomy,starter,1 Seedling,Shroomy,Pixel,Use a Grow Shroom (Lv 15+),"small red-capped mushroom sprite with white spots, bushy mustache and tiny overalls",x,x,x,x
+152,Respawn Reach,Shroomy,starter,2 Rookie,Jumpcap,Pixel/Brawl,Use a Flame Bloom (Lv 30+),taller mushroom in blue overalls mid-jump with a fist raised,x,x,x,x
+153,Respawn Reach,Shroomy,starter,3 Veteran,Flarecap,Pixel/Blaze,Use an Invinci-Star (Lv 42+),white and red mushroom tossing a bouncing fireball,x,x,x,x
+154,Respawn Reach,Shroomy,starter,4 Elite,Starcap,Pixel/Radiant,Use a Hero Leaf (Lv 55+),rainbow-flashing invincible mushroom surrounded by star sparkles,x,x,x,x
+155,Respawn Reach,Shroomy,starter,5 Ascended,Legendcap,Pixel/Radiant,-,"giant mushroom hero with a cape, striped raccoon-like tail and a golden crown cap",x,x,x,x
 156,Respawn Reach,Rollpip,standard,1 Seedling,Rollpip,Gale,"Walk 3,000 steps with it leading","small blue pangolin with red sneakers, half curled into a ball",,,,
 157,Respawn Reach,Rollpip,standard,2 Rookie,Dashadillo,Gale/Volt,Level 30,pangolin sprinting with speed lines and spiky blue scales,,,,
 158,Respawn Reach,Rollpip,standard,3 Veteran,Spindash,Gale/Volt,Win 10 battles in 3 turns or fewer,pangolin spinning as a bladed blue ball with a shockwave ring,,,,
@@ -196,11 +196,11 @@ dex,region,line,kind,stage,name,types,evolves_next,look,front_sprite,back_sprite
 186-A,Respawn Reach,Respawnix,sovereign,Awakened,Respawnix (New Game+ Form),Blaze/Pixel,-,"rainbow pixel wings and a crown, counters spinning (awakened form of: phoenix made of green and gold pixels trailing extra-life heart icons)",,,,n/a (battle-only form)
 187,Respawn Reach,Nullcrash,sovereign,Sovereign,Nullcrash,Pixel/Shadow,Awaken via Pact (see design doc),corrupted data kraken with missing-texture checkerboard skin and tentacles of glitched code,,,,
 187-A,Respawn Reach,Nullcrash,sovereign,Awakened,Nullcrash (Blue Screen Form),Pixel/Shadow,-,body breaks into scrambled floating squares over a blue error screen (awakened form of: corrupted data kraken with missing-texture checkerboard skin and tentacles of glitched code),,,,n/a (battle-only form)
-188,Hollowmere,Footling,starter,1 Seedling,Footling,Dread,Level 16,small shaggy brown ape-child with huge feet and pine needles in its fur,,,,
-189,Hollowmere,Footling,starter,2 Rookie,Shagfoot,Dread/Brawl,Level 32,lanky hairy forest ape caught mid-stride like a blurry photo,,,,
-190,Hollowmere,Footling,starter,3 Veteran,Sasquatchet,Dread/Brawl,Level up on Frostpeak (snowy mountain),"big muscular forest giant carrying a log, footprint trail behind it",,,,
-191,Hollowmere,Footling,starter,4 Elite,Yetimount,Frost/Dread,Level 55 after the 'Last Sighting' story chapter,white-furred mountain ape with icicle claws and snowy breath,,,,
-192,Hollowmere,Footling,starter,5 Ascended,Gigantopith,Stone/Dread,-,colossal ancient ape with mossy boulder shoulders and trees growing from its back,,,,
+188,Hollowmere,Footling,starter,1 Seedling,Footling,Dread,Level 16,small shaggy brown ape-child with huge feet and pine needles in its fur,x,x,x,x
+189,Hollowmere,Footling,starter,2 Rookie,Shagfoot,Dread/Brawl,Level 32,lanky hairy forest ape caught mid-stride like a blurry photo,x,x,x,x
+190,Hollowmere,Footling,starter,3 Veteran,Sasquatchet,Dread/Brawl,Level up on Frostpeak (snowy mountain),"big muscular forest giant carrying a log, footprint trail behind it",x,x,x,x
+191,Hollowmere,Footling,starter,4 Elite,Yetimount,Frost/Dread,Level 55 after the 'Last Sighting' story chapter,white-furred mountain ape with icicle claws and snowy breath,x,x,x,x
+192,Hollowmere,Footling,starter,5 Ascended,Gigantopith,Stone/Dread,-,colossal ancient ape with mossy boulder shoulders and trees growing from its back,x,x,x,x
 193,Hollowmere,Ripplet,standard,1 Seedling,Ripplet,Tide,Level 15,baby long-necked lake reptile peeking out of water with round flippers,,,,
 194,Hollowmere,Ripplet,standard,2 Rookie,Lochling,Tide/Dread,Level up in fog,green plesiosaur with a tartan-patterned fin,,,,
 195,Hollowmere,Ripplet,standard,3 Veteran,Nessaur,Tide/Dread,Level up in Loch Morrow at night,long-necked lake monster with humps showing above the water,,,,

@@ -55,8 +55,10 @@ window.TB = window.TB || {};
           else {
             TB.rr(px, py, pw, ph, 16, "#fbf3e2");
             TB.rr(px + 40, py + 40, pw - 80, ph - 80, 12, null, "#d9c6a4", 4);
-            TB.text("~ " + this.caption + " ~", W / 2, py + ph / 2 - 50, 64, "#5a4668", "center", 800);
-            TB.text("(picture coming soon)", W / 2, py + ph / 2 + 40, 34, "#a08cae", "center", 600);
+            if (this.caption) {
+              TB.text("~ " + this.caption + " ~", W / 2, py + ph / 2 - 50, 64, "#5a4668", "center", 800);
+              TB.text("(picture coming soon)", W / 2, py + ph / 2 + 40, 34, "#a08cae", "center", 600);
+            }
           }
         },
         key() {},
