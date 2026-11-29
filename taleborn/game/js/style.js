@@ -107,6 +107,16 @@ window.TB = window.TB || {};
     speedrun_track_pants: { art: "GEAR-RES-08", name: "Speedrun Track Pants", slot: "Bottom", realm: "Respawn Reach", desc: "Swishy blue track pants with a stopwatch patch.", fx: {}, look: {"bottom": "#3cc8a0"}, wardrobe: true },
     turbo_sneakers: { art: "GEAR-RES-09", name: "Turbo Sneakers", slot: "Shoes", realm: "Respawn Reach", desc: "Bright orange runners with tiny lightning bolts.", fx: {}, look: {"shoes": "#3cc8a0"}, wardrobe: true },
     girder_boots: { art: "GEAR-RES-10", name: "Girder Boots", slot: "Shoes", realm: "Respawn Reach", desc: "Red work boots with springy yellow soles.", fx: {}, look: {"shoes": "#3cc8a0"}, wardrobe: true },
+    combo_wristband: { art: "GEAR-RES-11", name: "Combo Wristband", slot: "Accessory", realm: "Respawn Reach", desc: "Red sweatband with a \"x10\" combo counter.", fx: {}, look: {"acc": {"type": "badge", "color": "#3cc8a0"}}, wardrobe: true },
+    lucky_ticket_charm: { art: "GEAR-RES-12", name: "Lucky Ticket Charm", slot: "Accessory", realm: "Respawn Reach", desc: "A gold arcade ticket on a string.", fx: {}, look: {"acc": {"type": "badge", "color": "#3cc8a0"}}, wardrobe: true },
+    night_guard_badge: { art: "GEAR-RES-13", name: "Night Guard Badge", slot: "Accessory", realm: "Respawn Reach", desc: "Star-shaped guard badge with a little flashlight.", fx: {}, look: {"acc": {"type": "badge", "color": "#3cc8a0"}}, wardrobe: true },
+    pixel_wing_cape: { art: "GEAR-RES-14", name: "Pixel Wing Cape", slot: "Back", realm: "Respawn Reach", desc: "Short sky-blue cape that flaps in 2 frames.", fx: {}, look: {"back": {"type": "cape", "color": "#3cc8a0"}}, wardrobe: true },
+    boombox_pack: { art: "GEAR-RES-15", name: "Boombox Pack", slot: "Back", realm: "Respawn Reach", desc: "A small square speaker backpack with glowing rings.", fx: {}, look: {"back": {"type": "pack", "color": "#3cc8a0"}}, wardrobe: true },
+    trail_cargo_pants: { art: "GEAR-HOL-01", name: "Trail Cargo Pants", slot: "Bottom", realm: "Hollowmere", desc: "Run 20% faster on every Hollowmere route and in towns. (Coming soon.)", fx: {}, look: {"bottom": "#6a7a9a"}, wardrobe: true },
+    moon_pendant: { art: "GEAR-HOL-02", name: "Moon Pendant", slot: "Accessory", realm: "Hollowmere", desc: "Shows tonight's moon. On full-moon and new-moon nights, Dread-type wild Echoes appear more often. (Coming soon.)", fx: {}, look: {"acc": {"type": "badge", "color": "#6a7a9a"}}, wardrobe: true },
+    mud_boots: { art: "GEAR-HOL-03", name: "Mud Boots", slot: "Shoes", realm: "Hollowmere", desc: "Walk full speed through bog mud and sticky reeds. (Coming soon.)", fx: {}, look: {"shoes": "#6a7a9a"}, wardrobe: true },
+    snowshoes: { art: "GEAR-HOL-04", name: "Snowshoes", slot: "Shoes", realm: "Hollowmere", desc: "Walk full speed in deep snow; +10% EXP for Frost-type Echoes. (Only the EXP bonus works for now.)", fx: {"exp": 1.1, "expType": "Frost"}, look: {"shoes": "#6a7a9a"}, wardrobe: true },
+    fishers_cable_knit: { art: "GEAR-HOL-05", name: "Fisher's Cable-Knit", slot: "Top", realm: "Hollowmere", desc: "Fish bite twice as fast; rare fished Echoes more likely. (Coming soon.)", fx: {}, look: {"top": {"color": "#6a7a9a"}}, wardrobe: true },
   };
   TB.SLOTS = ["Head", "Top", "Bottom", "Shoes", "Accessory", "Back"];
 
