@@ -103,7 +103,7 @@ window.TB = window.TB || {};
     },
     scrollDone() { return this.stamps().every((s) => s.now >= s.need); },
     async journal() {
-      const rows = [];
+      const rows = TB.HELP ? TB.HELP.journalRows() : [];
       if (TB.flag("SAK_SCROLL") && !TB.flag("SAK_SEAL_1")) {
         rows.push({ label: "Hayate's Training Scroll", sub: "Fill all four stamps, then beat the Seal gauntlet" });
         for (const s of this.stamps()) rows.push({ label: (s.now >= s.need ? "✓ " : "○ ") + s.name, sub: s.how, right: Math.min(s.now, s.need) + " / " + s.need, dim: s.now >= s.need });
@@ -113,7 +113,7 @@ window.TB = window.TB || {};
       rows.push({ label: "Petalfall errands", sub: "Help the neighbors: " + errandsDone() + " of " + ERRANDS.length + " done" });
       for (const e of ERRANDS) rows.push({ label: (TB.flag(e.flag) ? "✓ " : "○ ") + e.name, dim: TB.flag(e.flag) });
       rows.push({ label: "Blank trees restored", right: treesDone() + " / 8" });
-      if (!TB.flag("SAK_ARRIVED")) rows.length = 0;
+      if (!TB.flag("SAK_ARRIVED") && !(TB.HELP && TB.HELP.journalRows().length)) rows.length = 0;
       if (!rows.length) { await say("Your journal is empty. Adventures go here!"); return; }
       await TB.listScene("Journal", rows, { per: 7, rh: 110, footer: "X: back" });
     },
@@ -166,10 +166,10 @@ window.TB = window.TB || {};
         TB.trainerNpc({ id: "tp_yuna", x: 6, y: 13, look: L.challenger, dir: "right", trainer: { id: "tp_yuna", name: "CHALLENGER YUNA", sight: 3, team: () => [mon("Tobikko", 4), mon("Mewlet", 5)],
           intro: ["You just came through the Gate? Then you're a new Echoweaver! First battle of your episode!"], winLines: ["Episode one, and I'm already the side character..."], prize: 150,
           after: ["Petalfall has an inn. Rest there. Trust me, I live there now."] } }),
-        TB.trainerNpc({ id: "tp_kota", x: 18, y: 22, look: L.challenger2, dir: "left", trainer: { id: "tp_kota", name: "CHALLENGER KOTA", sight: 3, team: () => [mon("Tsugibun", 6), mon("Kunikit", 6)],
+        TB.trainerNpc({ id: "tp_kota", x: 18, y: 22, look: L.challenger2, dir: "left", trainer: { id: "tp_kota", name: "CHALLENGER KOTA", sight: 3, team: () => [mon("Tsugibun", 5), mon("Kunikit", 5)],
           intro: ["Our eyes met! In Sakuraden, that means a battle! It's basically the law!"], winLines: ["Okay! You're legit! I'm telling everyone."], prize: 180,
           after: ["Sensei Hayate won't give a Seal to someone who skips the road. He checks. He ALWAYS checks."] } }),
-        TB.trainerNpc({ id: "tp_hina", x: 10, y: 31, look: L.challenger3, dir: "right", trainer: { id: "tp_hina", name: "CHALLENGER HINA", sight: 3, team: () => [mon("Tobikko", 6), mon("Ottskip", 7)],
+        TB.trainerNpc({ id: "tp_hina", x: 10, y: 31, look: L.challenger3, dir: "right", trainer: { id: "tp_hina", name: "CHALLENGER HINA", sight: 3, team: () => [mon("Tobikko", 5), mon("Ottskip", 6)],
           intro: ["I've been waiting all day for someone to battle! You'll do!"], winLines: ["Waiting all day... for THAT?! Okay, it was worth it."], prize: 200,
           after: ["The Ippo Dojo is huge and SO empty. Hayate's students all left. Sad, right?"] } }),
         TB.trainerNpc({ id: "tp_renji", x: 5, y: 37, look: L.schoolkid, dir: "up", trainer: { id: "tp_renji", name: "CHALLENGER RENJI", sight: 5, team: () => [mon("Kibamaru", 7), mon("Mewlet", 6)],
@@ -225,7 +225,7 @@ window.TB = window.TB || {};
         { x: 41, y: 15, text: ["EAST: Petalfall Rice Paddies. Mind your boots!"] },
       ],
       npcs: [
-        { id: "kotone", x: 36, y: 7, look: L.cardkid, dir: "down", trainer: { id: "pf_kotone", name: "CARD-KEEPER KOTONE", sight: 0, team: () => [mon("Fudalet", 8), mon("Futapen", 8)],
+        { id: "kotone", x: 36, y: 7, look: L.cardkid, dir: "down", trainer: { id: "pf_kotone", name: "CARD-KEEPER KOTONE", sight: 0, team: () => [mon("Fudalet", 10), mon("Futapen", 10)],
           intro: ["Card-keeper Kotone, on duty! ...I made up that title. It's still official.", "A magical card battle! Ready? Transform! ...You don't have to transform. I just like saying it."],
           winLines: ["My cards are scattered! Like in the storm! ...Okay, not that bad."], prize: 260,
           after: ["My grandma's cards flew away in a storm. Seven of them. When I'm braver, I'm going to find them all."] }, talk: (n) => TB.trainerChallenge(n, false), badge: true },
@@ -335,7 +335,7 @@ window.TB = window.TB || {};
       objects: [{ x: 18, y: 9, draw: (px, py) => drawScarecrow(px, py), use: async () => { await say("A scarecrow in a tiny red gi. Someone has given it a headband. It looks determined."); } }],
       npcs: [
         { id: "ine", x: 8, y: 10, look: L.granny, dir: "down", talk: () => TB.SAK.ine() },
-        TB.trainerNpc({ id: "isamu", x: 20, y: 10, look: L.farmer, dir: "left", trainer: { id: "pf_isamu", name: "FARMER ISAMU", sight: 3, team: () => [mon("Kabebit", 9), mon("Ottskip", 10)],
+        TB.trainerNpc({ id: "isamu", x: 20, y: 10, look: L.farmer, dir: "left", trainer: { id: "pf_isamu", name: "FARMER ISAMU", sight: 3, team: () => [mon("Kabebit", 11), mon("Ottskip", 12)],
           intro: ["My back is NOT fine. But my Echoes are! Ha ha! Let's go!"], winLines: ["Ow. My back. Also my pride. Mostly my back."], prize: 300,
           after: ["Rice paddies are fine. Turnips are fine. I'm going to lie down in the turnips."] } }),
         { id: "pest1", x: 6, y: 4, look: {}, dir: "down", drawFn: drawCreatureNpc("Ottskip", 0), cond: () => TB.flag("SAK_PESTS_ON") && !TB.flag("SAK_PEST_1"), talk: () => TB.SAK.pest(1, "Ottskip", 8) },
@@ -353,20 +353,20 @@ window.TB = window.TB || {};
     const m = TB.MAPS.blossom;
     m.npcs = m.npcs.filter((n) => n.id !== "momo");
     m.npcs.push(
-      TB.trainerNpc({ id: "br_ken", x: 10, y: 6, look: L.student, dir: "right", trainer: { id: "br_ken", name: "DOJO STUDENT KEN", sight: 2, team: () => [mon("Kunikit", 8), mon("Kibamaru", 8)],
+      TB.trainerNpc({ id: "br_ken", x: 10, y: 6, look: L.student, dir: "right", trainer: { id: "br_ken", name: "DOJO STUDENT KEN", sight: 2, team: () => [mon("Kunikit", 10), mon("Kibamaru", 11)],
         intro: ["Battle me! For honor! And because I'm bored!"], winLines: ["My honor! ...Is fine, actually. That was fun."], prize: 240,
         after: ["I used to train at the Ippo Dojo. If someone challenges Sensei for real... I'd want to see that."] } }),
-      TB.trainerNpc({ id: "br_aoi", x: 13, y: 13, look: L.schoolkid, dir: "left", trainer: { id: "br_aoi", name: "SCHOOL KID AOI", sight: 2, team: () => [mon("Mewlet", 8), mon("Futapen", 9)],
+      TB.trainerNpc({ id: "br_aoi", x: 13, y: 13, look: L.schoolkid, dir: "left", trainer: { id: "br_aoi", name: "SCHOOL KID AOI", sight: 2, team: () => [mon("Mewlet", 10), mon("Futapen", 11)],
         intro: ["I'm skipping cram school for this! Make it worth it!"], winLines: ["Worth it! Totally worth it! Don't tell my mom!"], prize: 240 } }),
-      TB.trainerNpc({ id: "br_jiro", x: 10, y: 21, look: L.fisher, dir: "right", trainer: { id: "br_jiro", name: "FISHER BOY JIRO", sight: 2, team: () => [mon("Ottskip", 9), mon("Shizupuff", 8)],
+      TB.trainerNpc({ id: "br_jiro", x: 10, y: 21, look: L.fisher, dir: "right", trainer: { id: "br_jiro", name: "FISHER BOY JIRO", sight: 2, team: () => [mon("Ottskip", 11), mon("Shizupuff", 11)],
         intro: ["I caught an Ottskip! It caught me first, technically."], winLines: ["It's hugging its shell. That's how it says 'good game.'"], prize: 260 } }),
-      TB.trainerNpc({ id: "br_momo", x: 13, y: 24, look: L.kid, dir: "left", trainer: { id: "br_momo", name: "PETAL KID MOMO", sight: 2, team: () => [mon("Fledgedge", 8), mon("Mewlet", 9)],
+      TB.trainerNpc({ id: "br_momo", x: 13, y: 24, look: L.kid, dir: "left", trainer: { id: "br_momo", name: "PETAL KID MOMO", sight: 2, team: () => [mon("Fledgedge", 10), mon("Mewlet", 11)],
         intro: ["You walked into my petal patch! That means we battle! It's the rules!"], winLines: ["Awww! My petals got scattered!"], prize: 200,
         after: ["My Mewlet says you're cool. I'm going to train until it says I'M cool."],
         onWin: async () => { await say("MOMO", "Okay, okay, you win! Here. My lucky petal hairpin. It helps you find shy Echoes. I'll get another one!"); await TB.giveGear("petal_pin"); } } }),
-      TB.trainerNpc({ id: "br_sho", x: 13, y: 29, look: L.ronin, dir: "left", trainer: { id: "br_sho", name: "RONIN-IN-TRAINING SHO", sight: 2, team: () => [mon("Fledgedge", 9), mon("Kizutachi", 10)],
+      TB.trainerNpc({ id: "br_sho", x: 13, y: 29, look: L.ronin, dir: "left", trainer: { id: "br_sho", name: "RONIN-IN-TRAINING SHO", sight: 2, team: () => [mon("Fledgedge", 11), mon("Kizutachi", 12)],
         intro: ["...I am a lone wolf. A lone crow. A lone... wolf-crow."], winLines: ["...Lone wolf-crows can make friends, right?"], prize: 280 } }),
-      TB.trainerNpc({ id: "br_ayame", x: 10, y: 34, look: L.swords, dir: "right", trainer: { id: "br_ayame", name: "SWORDSWOMAN AYAME", sight: 2, team: () => [mon("Spinoose", 10), mon("Kizutachi", 10), mon("Tobikko", 9)],
+      TB.trainerNpc({ id: "br_ayame", x: 10, y: 34, look: L.swords, dir: "right", trainer: { id: "br_ayame", name: "SWORDSWOMAN AYAME", sight: 2, team: () => [mon("Spinoose", 12), mon("Kizutachi", 12), mon("Tobikko", 11)],
         intro: ["My blade spins! My feet spin! Everything spins!"], winLines: ["...I'm dizzy. That's on me."], prize: 320,
         after: ["The bamboo ahead needs Cut. Only a Fist Seal from the Ippo Dojo teaches it."] } }),
     );
@@ -413,7 +413,7 @@ window.TB = window.TB || {};
           intro: ["...I was Sensei's best student. I left without saying goodbye.", "If you can beat me, maybe I can face him again."],
           winLines: ["...Thank you. I think I'm ready to say hello."], prize: 450, after: ["Taro's last. He's been waiting all day. Be ready."] }, talk: (n) => TB.trainerChallenge(n, false) },
         { id: "taro_g", x: 7, y: 4, look: L.taro, dir: "down", cond: () => gauntlet() && !TB.flag("TR_dj_taro"), trainer: { id: "dj_taro", name: "TARO", sight: 2,
-          team: () => [mon("Buccotter", 17), mon("Inheribit", 17), mon("Kiyaru", 18)],
+          team: () => [mon("Tsugibun", 16), mon("Buccotter", 16), mon("Kiyaru", 17)],
           intro: ["{PLAYER}! You did it! The old students came BACK! Because of YOU!", "But you still have to get past me. Rivals push each other, right? Here I go! Full power!"],
           winLines: ["Thirty-three losses! ...And it was the BEST one! Go! Sensei's waiting!"], prize: 500,
           after: ["Go on! I'll be cheering so loud the sandbags fall over!"] }, talk: (n) => TB.trainerChallenge(n, false) },
@@ -649,11 +649,12 @@ window.TB = window.TB || {};
       const c = await choose(["I'm ready!", "Not yet."]);
       if (c !== 0) { await say("HAYATE", "A wise warrior knows when to wait. Eat something first."); return; }
       await say("HAYATE", "Then show me your spirit!");
-      const r = await TB.battle({ bg: "dojo", trainer: { name: "SENSEI HAYATE", look: L.hayate, team: [mon("Shinobix", 18), mon("Kizutachi", 18), mon("Spinoose", 18), mon("Kiyaru", 20)],
+      const hayTeam = [mon("Shinobix", 18), mon("Kizutachi", 18), mon("Spinoose", 18), mon("Kiyaru", 20)];
+      const r = await TB.battle({ bg: "dojo", trainer: { name: "SENSEI HAYATE", look: L.hayate, team: hayTeam.map((m) => Object.assign({}, m, { moves: m.moves.map((x) => Object.assign({}, x)) })),
         lastLine: "This is where the music changes! GO, KIYARU!",
         winLines: ["...!", "HA HA HA! Magnificent! My bones are rattling and my heart is singing!", "You fought like someone who knows why they fight. That's the real Ki."],
         loseLines: ["Down, but not out! Get up, eat a rice ball, and come again!"], prize: 1200 } });
-      if (r !== "win") { if (!(S().bag.riceball > 0)) TB.give("riceball", 1); await TB.whiteout(); return; }
+      if (r !== "win") { if (!(S().bag.riceball > 0)) TB.give("riceball", 1); await TB.whiteout(); if (TB.HELP) await TB.HELP.onLoss("hayate", hayTeam, "Sensei Hayate"); return; }
       TB.setFlag("SAK_SEAL_1"); S().seals = (S().seals || 0) + 1;
       await notice("Got the Fist Seal!");
       await say("HAYATE", "And this gi! Every student of my dojo wears one. Train hard in it, and your Echoes will grow fast!");
@@ -665,4 +666,7 @@ window.TB = window.TB || {};
       await say("Thanks for playing! Kagemori Forest, Kizuna City and the other Realms are coming in the next updates. Your game has been saved, and you can keep exploring and training.");
     },
   });
+
+  // tag Sakuraden's maps so Realm-only gear knows where you are
+  for (const id in TB.MAPS) if (id.startsWith("sak_") || ["torii_path", "petalfall", "paddies", "dojo", "blossom"].includes(id) || (TB.MAPS[id].battleBg === "sakura" && !TB.MAPS[id].realm)) TB.MAPS[id].realm = "Sakuraden";
 })(window.TB);

@@ -27,10 +27,10 @@ window.TB = window.TB || {};
       const c = TB.CREATURES[m.species];
       if (c.evoLevel && m.level >= c.evoLevel && c.next) {
         const nc = TB.CREATURES[c.next], wasNamed = m.nick === c.name;
+        if (!quiet && !(await TB.ascendScene(m.species, c.next, TB.monName(m)))) continue;
         m.species = c.next; if (wasNamed) m.nick = nc.name;
         TB.calcStats(m); m.hp = m.maxhp;
         TB.S.seen[m.species] = true; TB.S.caught[m.species] = true;
-        await say("What? It's Ascending! It became " + nc.name + "!");
       }
     }
     if (!quiet) await TB.say(TB.monName(m) + " is now level " + m.level + "!");
@@ -49,10 +49,10 @@ window.TB = window.TB || {};
       if (pick < 0 || pick === opts.length) return;
     }
     const nc = TB.CREATURES[opts[pick].to], wasNamed = m.nick === c.name;
+    if (!(await TB.ascendScene(m.species, opts[pick].to, TB.monName(m)))) return;
     m.species = opts[pick].to; if (wasNamed) m.nick = nc.name;
     TB.calcStats(m); m.hp = m.maxhp;
     TB.S.seen[m.species] = true; TB.S.caught[m.species] = true;
-    await TB.say(TB.monName(m) + " Ascended into " + nc.name + "!");
   }
 
   // ---------- pick an Echo from all 1,500+ by realm, then family, then stage ----------

@@ -136,7 +136,7 @@ window.TB = window.TB || {};
   // await TB.say("GRANDPA", "Rise and shine!")    (speaker optional)
   TB.say = function (speaker, msg) {
     if (msg === undefined) { msg = speaker; speaker = null; }
-    msg = TB.fill(msg);
+    msg = TB.fill(msg); if (speaker) speaker = TB.fill(speaker);
     return new Promise((resolve) => {
       const lines = TB.wrap(msg, W - 360, 44);
       const total = msg.length;
@@ -262,7 +262,7 @@ window.TB = window.TB || {};
   // ---------- game state ----------
   TB.newState = () => ({
     name: "Wren", party: [], box: [], bag: {}, coins: 0, flags: {}, seen: {}, caught: {},
-    map: "bakery", x: 7, y: 6, dir: "down", starter: null, rivalStarter: null, seals: 0,
+    map: "bakery", x: 7, y: 6, dir: "down", starter: null, rivalStarter: null, rivalName: "Sage", seals: 0,
   });
   TB.S = TB.newState();
   TB.flag = (f) => !!TB.S.flags[f];
@@ -273,8 +273,11 @@ window.TB = window.TB || {};
     const st = S.party[0] ? TB.monName(S.party.find((m) => m.uid === S.starterUid) || S.party[0]) : "your Echo";
     return s.replace(/\{PLAYER\}/g, S.name).replace(/\{STARTER\}/g, st)
       .replace(/\{RIVAL_STARTER\}/g, S.rivalStarter ? TB.CREATURES[S.rivalStarter].name : "Sage's Echo")
-      .replace(/\{LEAD\}/g, S.party[0] ? TB.monName(S.party[0]) : "your Echo");
+      .replace(/\{LEAD\}/g, S.party[0] ? TB.monName(S.party[0]) : "your Echo")
+      .replace(/\bSAGE\b/g, TB.rivalName().toUpperCase()).replace(/\bSage\b/g, TB.rivalName());
   };
+  // the rival is "Sage" in every script line; the player can rename them at the start (owner 2026-11-29)
+  TB.rivalName = () => (TB.S && TB.S.rivalName) || "Sage";
   TB.save = function () {
     try { localStorage.setItem("taleborn_save_v1", JSON.stringify(TB.S)); return true; } catch (e) { return false; }
   };

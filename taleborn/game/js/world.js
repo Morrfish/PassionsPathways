@@ -166,7 +166,7 @@ window.TB = window.TB || {};
     gatekeep: { shirt: "#d8343a", hair: "#2a2a2a", hat: "#2a2030", pants: "#2a2a2a" },
     cardkid: { shirt: "#ff8fb8", hair: "#5a3a8a", pants: "#3a3a5a" },
     granny: { shirt: "#6a8a4a", hair: "#e8e8e8", hat: "#e8c870" },
-    rory: { shirt: "#3a9a5a", hair: "#2a1a10", hat: "#2ab0b0", pants: "#3a4a6a" },
+    rory: { shirt: "#3a9a5a", hair: "#2a1a10", hat: "#2ab0b0", pants: "#3a4a6a", sheet: "../assets/npcs/PRO/RORY-01_rory.png", battle: "../assets/trainers/RORY-02_rory.png", portrait: "../assets/npcs/PRO/RORY-03-P_rory.png" },
   };
 
   // ---------- the world scene ----------
@@ -336,7 +336,7 @@ window.TB = window.TB || {};
         const fdir = b.dir || TB.S.dir;
         list.push({ y: fy - 1, draw: () => drawFollower(lead.species, fx - cx, fy - cy, fdir, this.moving ? this.step : 0) });
       }
-      list.push({ y: this.py, draw: () => TB.drawPerson(TB.playerLook(), this.px - cx, this.py - cy - 20, TB.S.dir, this.moving ? this.step : 0) });
+      list.push({ y: this.py, draw: () => TB.drawPlayer(TB.playerLook(), this.px - cx, this.py - cy - 20, TB.S.dir, this.moving ? this.step : 0) });
       list.sort((p, q) => p.y - q.y).forEach((s) => s.draw());
       if (m.overlay) m.overlay(cx, cy, this.time);
       ctx.restore();
@@ -415,9 +415,10 @@ window.TB = window.TB || {};
       ctx.fillStyle = "#f2c232"; ctx.beginPath(); ctx.arc(x + dx + T - 22, y + dy + 26, 4, 0, 7); ctx.fill();
     }
     if (b.label) {
-      ctx.font = "800 26px " + TB.FONT; const tw = ctx.measureText(b.label).width + 30;
+      const label = TB.fill(b.label);
+      ctx.font = "800 26px " + TB.FONT; const tw = ctx.measureText(label).width + 30;
       TB.rr(x + w / 2 - tw / 2, y + roofH - 4, tw, 40, 10, "#3a2a48");
-      TB.text(b.label, x + w / 2, y + roofH + 2, 26, "#fff", "center", 800);
+      TB.text(label, x + w / 2, y + roofH + 2, 26, "#fff", "center", 800);
     }
   }
 })(window.TB);

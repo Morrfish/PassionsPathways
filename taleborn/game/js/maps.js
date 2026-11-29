@@ -74,7 +74,7 @@ window.TB = window.TB || {};
         { id: "elder", x: 10, y: 19, look: TB.LOOKS.elder, dir: "right", talk: async () => { await TB.say("MRS. BRAMBLE", "Echoweaver Day! In my day we walked to the Rift Gate uphill. Both ways."); await TB.say("MRS. BRAMBLE", "Your grandpa was the best Echoweaver this village ever saw. Don't tell him I said so."); } },
         { id: "grandpa_gate", x: 16, y: 6, look: TB.LOOKS.grandpa, dir: "up", cond: () => TB.flag("LAB_DONE") && !TB.flag("PROLOGUE_DONE"), talk: () => STORY().gateScene() },
         { id: "prof_gate", x: 19, y: 5, look: TB.LOOKS.professor, dir: "up", cond: () => TB.flag("LAB_DONE") && !TB.flag("PROLOGUE_DONE"), talk: () => STORY().gateScene() },
-        { id: "rory", x: 21, y: 7, look: TB.LOOKS.rory, dir: "down", cond: () => TB.flag("SAK_SEAL_1") && !TB.flag("PRO_S04_DONE"), talk: () => STORY().roryTalk() },
+        { id: "rory", x: 21, y: 7, look: TB.LOOKS.rory, dir: "down", cond: () => TB.flag("LAB_DONE") && !TB.flag("PRO_S04_DONE"), talk: () => STORY().roryTalk() },
         { id: "sage_gate", x: 18, y: 5, look: TB.LOOKS.sage, dir: "up", cond: () => TB.flag("LAB_DONE") && !TB.flag("PROLOGUE_DONE"), talk: () => STORY().gateScene() },
       ],
       triggers: [
@@ -152,7 +152,7 @@ window.TB = window.TB || {};
   innMap("pv_inn", "Healing Inn", TB.LOOKS.nurse, "NURSE COMFORT", ["Rough day? There, there. The chapter's not over."], { map: "village", x: 25, y: 17 }, "inn");
   innMap("pv_shop", "Ink Shop", TB.LOOKS.shop, "DOT", ["Welcome to the Ink Shop. Plain Ink, best price in town. Full stop."], { map: "village", x: 6, y: 17 }, "shop", ["plainink", "honeybun", "tonic", "cargo_shorts"]);
   innMap("sak_inn", "Petalfall Healing Inn", TB.LOOKS.nurse, "INNKEEPER HANA", ["Welcome, traveler! A warm futon and a cup of tea fix everything."], { map: "petalfall", x: 27, y: 7 }, "inn");
-  innMap("sak_shop", "Petalfall Ink Shop", TB.LOOKS.shop, "CLERK KENJI", ["Irasshai! Sakura Ink is stronger here in Sakuraden. Very good value!"], { map: "petalfall", x: 35, y: 7 }, "shop", ["plainink", "sakuraink", "riceball", "tonic", "sakura_sandals", "ink_satchel", "merchant_badge"]);
+  innMap("sak_shop", "Petalfall Ink Shop", TB.LOOKS.shop, "CLERK KENJI", ["Irasshai! Sakura Ink is stronger here in Sakuraden. Very good value!"], { map: "petalfall", x: 35, y: 7 }, "shop", ["plainink", "sakuraink", "riceball", "tonic", "growshroom", "sakura_sandals", "ink_satchel", "merchant_badge"]);
 
   // Petalfall Village, the Ippo Dojo, the Torii Path and the Rice Paddies live in sakuraden.js.
 

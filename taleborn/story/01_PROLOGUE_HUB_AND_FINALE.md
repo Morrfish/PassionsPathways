@@ -349,7 +349,7 @@ Courtnee's outline: wake up and talk to Grandpa, meet the rival, then go to the 
 
 **The Everbook** is the giant book in which every Echo's story is written. The Redactors tear it during the attack. Its pages scatter across the six Realms and go blank: the Echoes on them forget who they are and run wild, and the edges of every Realm start fading to white paper. Every Echo the player Inscribes writes its page back into the Everbook. **Filling the Lorebook is how you save the world**, and that is why an Echoweaver tries to meet every Echo. The Redactors also keep the Everbook's **Index Page** (the map of the Taleshards), which drives the Realm stories as before.
 
-Grandpa Wren gives the starter. Professor Inkwell gives the Lorebook and teaches Inscribing. Her four "classic" partners (Wickit, Kettlet, Sproutpaw and Zapfluff) turn into sketches and run off in the attack. They are real Echoes (dex 1697 to 1708, three stages each). After the first Chapter Seal, Rory, a traveler who walked through a rift from another world, turns up in Prologue Village with all four: he found them as sketches, inked them back and trained them. Beat each one and he gives it to you (PRO-S04, "The Classic Comeback", owner 2026-11-29).
+Grandpa Wren gives the starter. Professor Inkwell gives the Lorebook and teaches Inscribing. Her four "classic" partners (Wickit, Kettlet, Sproutpaw and Zapfluff) turn into sketches and run off in the attack. They are real Echoes (dex 1697 to 1708, three stages each). Right after the Lab (no Seal needed), Rory, a traveler who walked through a rift from another world, turns up in Prologue Village with all four: he found them as sketches, inked them back and trained them. Beat each one and he gives it to you (PRO-S04, "The Classic Comeback", owner 2026-11-29).
 
 | Flag | Set by | Meaning |
 |---|---|---|
@@ -366,7 +366,7 @@ Grandpa Wren gives the starter. Professor Inkwell gives the Lorebook and teaches
 
 ### PRO-M01: "Rise and Shine"
 **Type:** Main
-**Where:** Rise & Shine Bakery   **Trigger:** new game, after the character creator   **Needs:** none
+**Where:** Rise & Shine Bakery   **Trigger:** new game, after the character creator and naming the rival (default Sage)   **Needs:** none
 **Reward:** Pageturner, 3 Honey Buns, 500 coins, Baker's Scarf
 
 *(Echoweaver Day! The bakery smells like cinnamon. Grandpa pulls a tray of swirls out of the oven.)*
@@ -1528,12 +1528,12 @@ Interludes trigger when `SHARDS` reaches 2, 4 and 6. The next time the player us
 
 ### PRO-S04: "The Classic Comeback"
 **Type:** Side (special)
-**Where:** Prologue Village, near the Clocktower   **Trigger:** return to Prologue Village after earning the first Chapter Seal   **Needs:** `SAK_SEAL_1` (in the full game: any first Seal)
-**Reward:** Wickit, Kettlet, Sproutpaw and Zapfluff (Lv 15 each, one per win), 400 coins per win
+**Where:** Prologue Village, near the Clocktower   **Trigger:** walk past the Clocktower after the Lab   **Needs:** `LAB_DONE` (no Seal needed; owner 2026-11-29)
+**Reward:** Wickit, Kettlet, Sproutpaw and Zapfluff (level matched to your team, 5 to 18, one per win; the one you picked in the Lab joins for free), 400 coins per win
 
 **Rory** is a cheerful teenage traveler with a teal cap, a green vest and an enormous backpack. He is a playful nod to the classic anime kid trainer, but an original character. He walked through a shimmering crack in the air in his own world and ended up here on the day of the attack.
 
-> **RORY:** Whoa, hey! You're the Echoweaver everyone's talking about! The kid with the Seal!
+> **RORY:** Whoa, hey! You're the new Echoweaver everyone's talking about!
 > **RORY:** I'm Rory. Not from around here. Like, REALLY not from around here.
 > **RORY:** I was walking home through the tall grass in my world, and there was this shimmery crack in the air. I stepped through and... boom. Here. Everybody calls the little guys "Echoes." Back home we called 'em something else.
 > **RORY:** The day I landed, the sky was full of flying pages. And under your grandpa's porch I found four little sketches. Scared stiff.
