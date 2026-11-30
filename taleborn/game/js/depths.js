@@ -577,6 +577,19 @@ window.TB = window.TB || {};
     for (const [it, n] of items || []) { TB.give(it, n || 1); await notice("Got " + ((n || 1) > 1 ? (n || 1) + "x " : "") + (TB.ITEMS[it] ? TB.ITEMS[it].name : it) + "!"); }
   }
   function item(id, name, desc, extra) { TB.ITEMS[id] = Object.assign({ name, desc, key: true, price: 0 }, extra || {}); return id; }
+  // an item that Ascends whichever party Echo's evoText names it (spyfedora, tinysprout, ...): Bag > Use
+  function evoItem(id, name, desc, o) {
+    o = o || {};
+    TB.ITEMS[id] = Object.assign({ name, desc, price: 0 }, o, { fieldUse: async () => {
+      const list = S().party.filter((m) => { const c = TB.CREATURES[m.species]; return c.next && (c.evoText || "").includes(name); });
+      if (!list.length) { await say("(Nobody in your party reacts to the " + name + ". " + (o.hint || "") + ")"); return; }
+      const m = list[0], nx = TB.CREATURES[m.species].next;
+      const c = await choose(["Yes", "Not yet"], "Give the " + name + " to " + TB.monName(m) + "?");
+      if (c !== 0) return;
+      if (await ascendTo(m, TB.CREATURES[nx].name) && !o.keep) { S().bag[id]--; if (!S().bag[id]) delete S().bag[id]; }
+    } });
+    return id;
+  }
   function gear(id, o) { if (TB.GEAR && !TB.GEAR[id]) TB.GEAR[id] = Object.assign({ fx: {}, wardrobe: false }, o); }
   async function giveGear(id) {
     if (!TB.GEAR || !TB.GEAR[id]) return;
@@ -587,5 +600,5 @@ window.TB = window.TB || {};
   const npc = (map, x, y, o) => TB.EGG.addNpc(map, x, y, o);
   const obj = (map, x, y, o) => TB.EGG.addObj(map, x, y, o);
 
-  TB.DEEP = { lv, team, dungeon, DUN, installAll, battle, wild, partner, ascendTo, gift, lines, pay, item, gear, giveGear, npc, obj, qf, hookJournal, K, floorFlag, keys, addKey, darkOverlay };
+  TB.DEEP = { lv, team, dungeon, DUN, installAll, battle, wild, partner, ascendTo, gift, lines, pay, item, evoItem, gear, giveGear, npc, obj, qf, hookJournal, K, floorFlag, keys, addKey, darkOverlay };
 })(window.TB);
