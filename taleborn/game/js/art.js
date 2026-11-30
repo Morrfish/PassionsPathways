@@ -1,0 +1,204 @@
+// Taleborn: ChatGPT art hooks. Every tile, building, map object, NPC, portrait and story moment in the game has an art ID
+// (WORLD_ART_PROMPTS.md Section 0). When that file is in assets/ (listed in art_manifest.js), the game draws it;
+// until then it keeps its drawn stand-in. Owner request 2026-11-30: everything in the game should be ChatGPT art.
+window.TB = window.TB || {};
+(function (TB) {
+  "use strict";
+  const ctx = TB.ctx, W = TB.W || 1920, H = TB.H || 1080, T = TB.TILE || 64;
+  const A = "../assets/";
+  const HAVE = new Set(TB.ART_FILES || []);
+  const has = (p) => HAVE.has(p);
+  const img = (p) => (p && has(p) ? TB.img(A + p) : null);
+  TB.artHas = has;
+
+  // ---------- tiles ----------
+  const KITS = {
+    "TILE-PRO-01": [".", ".2", ",", '"', '"2', "=", "=2", "~", "~2", "#", "f", "L", "n", "q", "q2", "x"],
+    "TILE-SAK-01": [".", ".2", ",", '"', '"2', "=", "=2", "~", "~2", "s", "b", "h", "f", "L", "n", "x"],
+    "TILE-PRO-INT-01": ["F", "F2", "W", "|", "c", "T", "K", "G", "O", "B", "P", "case", "pot", "win", "stool", "side"],
+    "TILE-SAK-INT-01": ["F", "F2", "W", "|", "c", "T", "K", "B", "m", "m2", "O", "lamp", "Y", "pot", "alcove", "noren"],
+  };
+  const CELL = {};
+  for (const [k, list] of Object.entries(KITS)) { CELL[k] = {}; list.forEach((c, i) => { CELL[k][c] = i; }); }
+  const PRO_MAPS = new Set(["village", "bakery", "lab", "pv_inn", "pv_shop"]);
+  // chars with no cell of their own: draw this cell instead (objects are drawn on top by the map)
+  const UNDER = { R: ".", Y: ".", G: "K", q: "=", "#": "s", s: "#", m: "F", P: "F", O: "W", h: '"' };
+  function hash(x, y) { return ((x * 73856093) ^ (y * 19349663)) >>> 0; }
+
+  TB.artTile = function (ch, px, py, tx, ty, m, time) {
+    const kit = m.artKit; if (!kit) return false;
+    const im = img("tiles/" + kit + ".png"); if (!im) return false;
+    const cells = CELL[kit], h = hash(tx, ty);
+    let key = ch;
+    if (ch === "G" && cells.G !== undefined && !(TB.flag("INDEX_STOLEN") && !TB.flag("GERTRUDE_RESTORED"))) key = "K";
+    if (ch === "Y") key = m.indoor ? "F" : ".";
+    if (cells[key] === undefined) key = UNDER[key] && cells[UNDER[key]] !== undefined ? UNDER[key] : (m.indoor ? "F" : ".");
+    if (cells[key] === undefined) return false;
+    // animation frames and variants
+    if (key === "~" && Math.floor(time * 2 + (tx + ty) * 0.3) % 2) key = "~2";
+    else if (key === '"' && Math.floor(time * 1.6 + tx * 0.5) % 2) key = '"2';
+    else if (key === "q" && Math.floor(time * 4) % 2) key = "q2";
+    else if (key === "." && h % 7 === 0) key = ".2";
+    else if (key === "=" && h % 5 === 0) key = "=2";
+    else if (key === "F" && h % 6 === 0) key = "F2";
+    else if (key === "m" && (tx + ty) % 2) key = cells.m2 !== undefined ? "m2" : "m";
+    const i = cells[key] !== undefined ? cells[key] : cells[ch];
+    const cs = im.naturalWidth / 4;
+    ctx.drawImage(im, (i % 4) * cs, Math.floor(i / 4) * cs, cs, cs, px, py, T, T);
+    return true;
+  };
+
+  // ---------- buildings and objects ----------
+  const BLD = {
+    "village|Rise & Shine": "BLD-PRO-01_rise_shine", "village|Library-Lab": "BLD-PRO-02_library_lab", "village|Clocktower": "BLD-PRO-03_clocktower",
+    "village|Ink Shop": "BLD-PRO-04_ink_shop", "village|Healing Inn": "BLD-PRO-05_healing_inn", "village|Bindery": "BLD-PRO-06_bindery",
+    "village|Sage's House": "BLD-PRO-07_sages_house", "petalfall|Ippo Dojo": "BLD-SAK-09_ippo_dojo", "petalfall|Fumiko": "BLD-SAK-10_fumiko",
+    "petalfall|Healing Inn": "BLD-SAK-01_healing_inn", "petalfall|Ink Shop": "BLD-SAK-02_ink_shop", "petalfall|Ramen Daisuke": "BLD-SAK-29_ramen_daisuke",
+    "petalfall|Tailors": "BLD-SAK-30_tailors", "petalfall|Twelve Stones": "BLD-SAK-11_twelve_stones", "petalfall|Genji": "BLD-SAK-12_genji",
+    "petalfall|Haru & Natsu": "BLD-SAK-13_haru_natsu", "petalfall|Farmhouse": "BLD-SAK-14_farmhouse",
+  };
+  TB.artBuilding = function (b, x, y) {
+    const im = b.art && img("buildings/" + b.art + ".png"); if (!im) return false;
+    ctx.fillStyle = "rgba(0,0,0,0.15)"; ctx.fillRect(x + 8, y + 12, b.w * T, b.h * T);
+    ctx.drawImage(im, x, y, b.w * T, b.h * T);
+    return true;
+  };
+  const OBJ = { gate: "BLD-PRO-08_rift_gate", torii: "BLD-SAK-07_rift_gate_torii", well: "OBJ-SAK-01_village_well",
+    scarecrow: "OBJ-SAK-02_scarecrow", case: "OBJ-PRO-01_lab_display_case" };
+  // draw an object w tiles wide, h tiles tall, standing on the bottom of the tile at (px, py)
+  TB.artObject = function (kind, px, py, w, h) {
+    const im = img("objects/" + OBJ[kind] + ".png"); if (!im) return false;
+    ctx.drawImage(im, px, py + T - h * T, w * T, h * T);
+    return true;
+  };
+  // the 4x4 sheet OBJ-SAK-03: 12 zodiac stones, 2 sparkle frames, a sandbag
+  TB.artSheetCell = function (i, px, py, w, h) {
+    const im = img("objects/OBJ-SAK-03.png"); if (!im) return false;
+    const cs = im.naturalWidth / 4;
+    ctx.drawImage(im, (i % 4) * cs, Math.floor(i / 4) * cs, cs, cs, px, py + T - (h || 1) * T, (w || 1) * T, (h || 1) * T);
+    return true;
+  };
+
+  // ---------- people ----------
+  const NPC = {
+    sage_square: "PRO/NPC-PRO-001", sage_gate: "PRO/NPC-PRO-001", grandpa: "PRO/NPC-PRO-002", grandpa_gate: "PRO/NPC-PRO-002",
+    prof: "PRO/NPC-PRO-003", prof_gate: "PRO/NPC-PRO-003", elder: "PRO/NPC-PRO-012", kid1: "PRO/NPC-PRO-021",
+    pv_inn_k: "PRO/NPC-PRO-016", pv_shop_k: "PRO/NPC-PRO-015",
+    hayate: "SAK/NPC-SAK-002", taro: "SAK/NPC-SAK-007", taro_road: "SAK/NPC-SAK-007", taro_g: "SAK/NPC-SAK-007",
+    fumiko_out: "SAK/NPC-SAK-009", fumiko_in: "SAK/NPC-SAK-009", kotone: "SAK/NPC-SAK-011", daisuke: "SAK/NPC-SAK-023",
+    ine: "SAK/NPC-SAK-031", nuiko: "SAK/NPC-SAK-056", ryo: "SAK/NPC-SAK-057", mochizuki: "SAK/NPC-SAK-060", sak_inn_k: "SAK/NPC-SAK-066",
+    sak_shop_k: "SAK/NPC-SAK-101", mio: "SAK/NPC-SAK-102", emi: "SAK/NPC-SAK-103", genji: "SAK/NPC-SAK-104", genji_out: "SAK/NPC-SAK-104",
+    isamu: "SAK/NPC-SAK-105", isamu_out: "SAK/NPC-SAK-105", isamu_wife: "SAK/NPC-SAK-106", haru: "SAK/NPC-SAK-107", natsu: "SAK/NPC-SAK-108",
+    br_ken: "SAK/NPC-SAK-109", br_aoi: "SAK/NPC-SAK-110", br_jiro: "SAK/NPC-SAK-111", br_momo: "SAK/NPC-SAK-112", br_sho: "SAK/NPC-SAK-113",
+    br_ayame: "SAK/NPC-SAK-114", tp_yuna: "SAK/NPC-SAK-115", tp_kota: "SAK/NPC-SAK-116", tp_hina: "SAK/NPC-SAK-117", tp_renji: "SAK/NPC-SAK-118",
+    keiko: "SAK/NPC-SAK-119", daigo: "SAK/NPC-SAK-120", yumi: "SAK/NPC-SAK-121", villager1: "SAK/NPC-SAK-122", villager2: "SAK/NPC-SAK-123",
+    ramen_kid: "SAK/NPC-SAK-124",
+  };
+  const LOOK_ART = { grunt: "PRO/NPC-PRO-008", kage: "SAK/NPC-SAK-001", professor: "PRO/NPC-PRO-003", grandpa: "PRO/NPC-PRO-002",
+    sage: "PRO/NPC-PRO-001", hayate: "SAK/NPC-SAK-002", taro: "SAK/NPC-SAK-007" };
+  // speaker name in the text box -> portrait
+  const SPEAKER = { GRANDPA: "PRO/NPC-PRO-002", PROFESSOR: "PRO/NPC-PRO-003", SAGE: "PRO/NPC-PRO-001", RORY: null, PIP: "PRO/NPC-PRO-021",
+    "MRS. BRAMBLE": "PRO/NPC-PRO-012", "NURSE COMFORT": "PRO/NPC-PRO-016", DOT: "PRO/NPC-PRO-015", "REDACTOR GRUNT": "PRO/NPC-PRO-008",
+    GRUNT: "PRO/NPC-PRO-008", "GRUNT A": "PRO/NPC-PRO-008", "GRUNT B": "PRO/NPC-PRO-008", KAGE: "SAK/NPC-SAK-001", HAYATE: "SAK/NPC-SAK-002",
+    TARO: "SAK/NPC-SAK-007", "GRANDMA FUMIKO": "SAK/NPC-SAK-009", DAISUKE: "SAK/NPC-SAK-023", "GRANNY INE": "SAK/NPC-SAK-031",
+    NUIKO: "SAK/NPC-SAK-056", "GATE KEEPER RYO": "SAK/NPC-SAK-057", "STONEKEEPER MOCHIZUKI": "SAK/NPC-SAK-060", "INNKEEPER HANA": "SAK/NPC-SAK-066",
+    "CLERK KENJI": "SAK/NPC-SAK-101", "TRADE KID MIO": "SAK/NPC-SAK-102", "TIP-GIVER EMI": "SAK/NPC-SAK-103", "OLD MAN GENJI": "SAK/NPC-SAK-104",
+    "FARMER ISAMU": "SAK/NPC-SAK-105", "MRS. ISAMU": "SAK/NPC-SAK-106", "VILLAGER SORA": "SAK/NPC-SAK-122", "VILLAGER TOMO": "SAK/NPC-SAK-123",
+    "NOODLE FAN": "SAK/NPC-SAK-124", MOMO: "SAK/NPC-SAK-112" };
+  const DIRS = { PRO: "npcs/prologue/", SAK: "npcs/sakuraden/" };
+  function files(ref) {
+    if (!ref) return null;
+    const [realm, id] = ref.split("/"), dir = DIRS[realm];
+    const find = (suffix) => { const pre = dir + id + suffix; for (const f of HAVE) if (f.startsWith(pre)) return f; return null; };
+    const out = { sheetArt: find("-W_"), portraitArt: find("-P_"), battleArt: find("-B_") };
+    return out.sheetArt || out.portraitArt || out.battleArt ? out : null;
+  }
+  function dress(look, ref) {
+    const f = files(ref); if (!f) return look;
+    const o = Object.assign({}, look);
+    if (f.sheetArt) o.sheet = A + f.sheetArt;
+    if (f.portraitArt) o.portrait = A + f.portraitArt;
+    if (f.battleArt) o.battle = A + f.battleArt;
+    return o;
+  }
+  // overworld sheet: 3 rows (down, up, left; right = mirrored left) x 3 columns (stand, step L, step R)
+  TB.artPerson = function (look, px, py, dir, step, scale) {
+    if (!look || !look.sheet) return false;
+    const im = TB.img(look.sheet); if (!im) return false;
+    scale = scale || 1;
+    const fw = im.naturalWidth / 3, fh = im.naturalHeight / 3;
+    const row = dir === "up" ? 1 : (dir === "left" || dir === "right") ? 2 : 0;
+    const col = step ? (Math.floor(step * 2) % 2 ? 2 : 1) : 0;
+    const dw = 64 * scale, dh = dw * fh / fw, cx = px + 32 * scale, base = py + 62 * scale;
+    ctx.fillStyle = "rgba(0,0,0,0.2)"; ctx.beginPath(); ctx.ellipse(cx, base, 20 * scale, 7 * scale, 0, 0, 7); ctx.fill();
+    ctx.save();
+    if (dir === "right") { ctx.translate(cx, 0); ctx.scale(-1, 1); ctx.translate(-cx, 0); }
+    ctx.drawImage(im, col * fw, row * fh, fw, fh, cx - dw / 2, base - dh, dw, dh);
+    ctx.restore();
+    return true;
+  };
+  TB.portraitFor = function (speaker) {
+    let key = (speaker || "").toUpperCase();
+    if (TB.rivalName && key === TB.rivalName().toUpperCase()) key = "SAGE";
+    if (key === "RORY" && TB.LOOKS.rory && TB.LOOKS.rory.portrait) return TB.img(TB.LOOKS.rory.portrait);
+    const ref = SPEAKER[key];
+    const f = files(ref); return f && f.portraitArt ? TB.img(A + f.portraitArt) : null;
+  };
+  TB.drawPortrait = function (speaker, x, y, size) {
+    const im = TB.portraitFor(speaker); if (!im) return false;
+    const n = Math.max(1, Math.round(im.naturalWidth / im.naturalHeight)); // expression sheets: use the first face
+    const sw = im.naturalWidth / n;
+    TB.rr(x - 6, y - 6, size + 12, size + 12, 22, "#fffaf2", "#3a2a48", 6);
+    ctx.drawImage(im, 0, 0, sw, im.naturalHeight, x, y, size, size);
+    return true;
+  };
+
+  // ---------- big story moments: a full-screen picture behind the dialogue ----------
+  const MOMENTS = {};
+  for (const f of HAVE) { const m = /^story\/(SP-[A-Z]+-\d+)_/.exec(f); if (m) MOMENTS[m[1]] = f; }
+  let current = null;
+  TB.moment = function (id, fx) {
+    if (current) { TB.pop(current); current = null; }
+    if (!id || !MOMENTS[id]) return Promise.resolve(false);
+    const url = A + MOMENTS[id];
+    return TB.preload([url]).then(() => {
+      const im = TB.img(url); if (!im) return false;
+      const sc = {
+        t: 0, full: true,
+        update(dt) {
+          this.t += dt;
+          // nothing on top for a moment (the scene moved on): step aside so the map shows again
+          if (TB.top() === this) { this.idle = (this.idle || 0) + dt; if (this.idle > 0.3) { TB.pop(this); if (current === this) current = null; } } else this.idle = 0;
+        },
+        draw() {
+          const t = this.t, z = 1.06 - Math.min(1, t / 6) * 0.06;
+          const sh = fx === "shake" && t < 0.6 ? Math.sin(t * 90) * 18 * (1 - t / 0.6) : 0;
+          ctx.fillStyle = "#000"; ctx.fillRect(0, 0, W, H);
+          ctx.drawImage(im, (W - W * z) / 2 + sh, (H - H * z) / 2, W * z, H * z);
+          const fl = fx === "flash" || fx === "shake" ? Math.max(0, 1 - t / 0.35) : Math.max(0, 1 - t / 0.5) * 0.6;
+          if (fl > 0) { ctx.fillStyle = (fx ? "rgba(255,255,255," : "rgba(10,5,15,") + fl + ")"; ctx.fillRect(0, 0, W, H); }
+        },
+        key() {},
+      };
+      current = sc;
+      // sit under whatever is on top (the dialogue box comes next)
+      TB.push(sc);
+      return true;
+    });
+  };
+  TB.momentArt = (id) => (MOMENTS[id] ? TB.img(A + MOMENTS[id]) : null);
+
+  // ---------- hook everything up once the maps exist ----------
+  TB.artInit = function () {
+    for (const [id, m] of Object.entries(TB.MAPS || {})) {
+      const realm = PRO_MAPS.has(id) ? "PRO" : "SAK";
+      m.artKit = "TILE-" + realm + (m.indoor ? "-INT" : "") + "-01";
+      for (const b of m.buildings || []) { const a = BLD[id + "|" + b.label]; if (a) b.art = a; }
+      const list = Array.isArray(m.npcs) ? m.npcs : [];
+      for (const n of list) if (NPC[n.id]) n.look = dress(n.look, NPC[n.id]);
+      if (m.extra && Array.isArray(m.extra.npcs)) for (const n of m.extra.npcs) if (NPC[n.id]) n.look = dress(n.look, NPC[n.id]);
+    }
+    for (const [k, ref] of Object.entries(LOOK_ART)) if (TB.LOOKS[k]) Object.assign(TB.LOOKS[k], dress({}, ref));
+  };
+  TB.artInit();
+})(window.TB);

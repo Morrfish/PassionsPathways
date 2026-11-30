@@ -14,6 +14,7 @@ window.TB = window.TB || {};
   function hash(x, y) { return ((x * 73856093) ^ (y * 19349663)) >>> 0; }
 
   function drawTile(ch, px, py, tx, ty, m, time) {
+    if (TB.artTile && TB.artTile(ch, px, py, tx, ty, m, time)) return;
     const h = hash(tx, ty);
     const g1 = m.grass || "#8fd16a", g2 = m.grass2 || "#7cc35b";
     const grass = () => {
@@ -105,6 +106,7 @@ window.TB = window.TB || {};
 
   // ---------- characters (drawn, until character art arrives) ----------
   TB.drawPerson = function (look, px, py, dir, step, scale) {
+    if (TB.artPerson && TB.artPerson(look, px, py, dir, step, scale)) return;
     scale = scale || 1;
     const s = (v) => v * scale;
     const L = Object.assign({ skin: "#f3c9a0", hair: "#5a3a2a", shirt: "#e04848", pants: "#3a3a5a", hat: null }, look);
@@ -389,6 +391,15 @@ window.TB = window.TB || {};
   function drawBuilding(b, x, y) {
     const w = b.w * T, h = b.h * T;
     const roofH = Math.min(h * 0.5, T * 1.6);
+    if (TB.artBuilding && TB.artBuilding(b, x, y)) {
+      if (b.label) { // name plate under the eaves
+        const label = TB.fill(b.label);
+        ctx.font = "800 22px " + TB.FONT; const tw = ctx.measureText(label).width + 26;
+        TB.rr(x + w / 2 - tw / 2, y + roofH - 4, tw, 34, 9, "rgba(58,42,72,0.85)");
+        TB.text(label, x + w / 2, y + roofH + 1, 22, "#fff", "center", 800);
+      }
+      return;
+    }
     ctx.fillStyle = "rgba(0,0,0,0.15)"; ctx.fillRect(x + 8, y + 12, w, h);
     TB.rr(x, y + roofH - 10, w, h - roofH + 10, 6, b.wall || "#fff2dc", "#3a2a48", 4);
     // roof

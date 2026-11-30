@@ -164,6 +164,7 @@ window.TB = window.TB || {};
       TB.text(ln.slice(0, left), x + 60, y + 52 + i * 58, 44, "#2a2030", "left", 700);
       left -= ln.length + 1;
     });
+    if (speaker && TB.drawPortrait) TB.drawPortrait(speaker, x + w - 300, y - 290, 260);
     if (speaker) {
       ctx.font = "800 34px " + TB.FONT;
       const tw = ctx.measureText(speaker).width + 60;

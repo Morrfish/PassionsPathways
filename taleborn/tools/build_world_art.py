@@ -247,7 +247,7 @@ with open(os.path.join(ROOT, "creatures.csv"), encoding="utf-8") as _f:
 # ---------------------------------------------------------------------------
 PROMPTS = []   # dicts: sec, id, title, text, files [(id, category, realm, name, size, path)], note
 SECTIONS = OrderedDict([
-    ("1", "UI kit"), ("2", "Player (layered paper-doll)"), ("3", "NPCs and trainers"), ("4", "Tilesets"),
+    ("0", "In the game now (make these first)"), ("1", "UI kit"), ("2", "Player (layered paper-doll)"), ("3", "NPCs and trainers"), ("4", "Tilesets"),
     ("5", "Buildings and props"), ("6", "Battle backgrounds"), ("7", "Items, badges and gear icons"),
     ("8", "Effects"), ("9", "World map, realm maps, Lorebook covers and credits"),
 ])
@@ -2079,7 +2079,7 @@ def write(npc_stats, by_realm, areas, gear, items, notes):
     L.append(f"| **Total** | **{total_prompts}** | **{total_files}** |")
     L += ["", "## How to work through this", "",
           "1. **Start every new ChatGPT chat with the Style Lock below**, then paste prompts one at a time. You can say *\"Make prompt UI-01\"*, but pasting the text is more reliable.",
-          "2. **Order:** (a) **UI kit** (Section 1) so every screen has its frames; (b) **player layers** (Section 2): body first, then the guides Claude makes, then eyes, hair, base clothes and gear; "
+          "2. **Order:** start with **Section 0** (everything the game draws today, in shapes it can use at once), then (a) **UI kit** (Section 1) so every screen has its frames; (b) **player layers** (Section 2): body first, then the guides Claude makes, then eyes, hair, base clothes and gear; "
           "(c) **Prologue Village**: its tiles (TILE-PRO and TILE-MGN), buildings (BLD-PRO) and NPCs (NPC-PRO), then its battle backgrounds; "
           "(d) then **realm by realm in story order**: Sakuraden, Capeworth, Toonvale, Pantheos, Respawn Reach, Hollowmere, then the Midnight Marquee. "
           "Inside each realm: tiles, buildings, the main cast and Chapter Masters, the rest of the NPCs, battle backgrounds, items and gear icons. Effects (Section 8) and maps, covers and credits (Section 9) can be done any time.",
@@ -2114,6 +2114,9 @@ def write(npc_stats, by_realm, areas, gear, items, notes):
         L += [f"## {s}. {title}", ""]
         if s == "2":
             L += [PLAYER_RULES, ""]
+        if s == "0":
+            import ingame_art
+            L += ingame_art.intro_lines(globals())
         group = None
         for p in mine:
             if p["group"] != group:
@@ -2163,6 +2166,14 @@ def main():
     build_items(items, gear)
     build_fx()
     build_maps(areas)
+    # Section 0: what the game draws today, in game-ready shapes; its IDs replace the older entries
+    import ingame_art
+    ingame_art.build(globals())
+    own = ingame_art.section0_ids()
+    for p in PROMPTS:
+        if p["sec"] != "0":
+            p["files"] = [f for f in p["files"] if f[0] not in own]
+    PROMPTS[:] = [p for p in PROMPTS if p["files"]]
     # sort prompts by section, keeping the build order inside each section
     order = {s: i for i, s in enumerate(SECTIONS)}
     PROMPTS.sort(key=lambda p: order[p["sec"]])

@@ -16,6 +16,7 @@ window.TB = window.TB || {};
 
   // ---------- special object drawings ----------
   function drawRiftGate(px, py, t) {
+    if (TB.artObject && TB.artObject("gate", px, py, 2, 3)) return;
     ctx.fillStyle = "#b8b0c8"; ctx.strokeStyle = "#3a2a48"; ctx.lineWidth = 5;
     TB.rr(px - 10, py - 70, 30, 140, 6, "#c8c0d8", "#3a2a48", 5);
     TB.rr(px + 2 * T - 20, py - 70, 30, 140, 6, "#c8c0d8", "#3a2a48", 5);
@@ -32,6 +33,7 @@ window.TB = window.TB || {};
     ctx.fillStyle = g; ctx.beginPath(); ctx.arc(px + T, py - 10, 80 + Math.sin(t * 3) * 6, 0, 7); ctx.fill();
   }
   function drawCase(px, py) {
+    if (TB.artObject && TB.artObject("case", px, py, 1, 1)) { if (!TB.flag("INDEX_STOLEN")) { ctx.fillStyle = "#ffd36a"; ctx.fillRect(px + 20, py + 14 + Math.sin(performance.now() / 300) * 3, 24, 30); } return; }
     TB.rr(px + 8, py + 6, T - 16, T - 8, 8, "rgba(200,230,255,0.6)", "#3a2a48", 4);
     if (!TB.flag("INDEX_STOLEN")) { ctx.fillStyle = "#ffd36a"; ctx.fillRect(px + 20, py + 14 + Math.sin(performance.now() / 300) * 3, 24, 30); }
   }

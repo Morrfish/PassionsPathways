@@ -1,0 +1,271 @@
+"""Section 0 of WORLD_ART_PROMPTS.md: everything the game draws RIGHT NOW (Prologue Village + Sakuraden),
+in formats the game can slice and use as soon as the art lands (game/js/art.js reads the same IDs).
+
+Owner request 2026-11-30: "we need all of the images/sprites for all npc characters as well as all landscape,
+including buildings, furniture... and any big time animations... include anything i'm missing including UI,
+everything in the game should be created by ChatGPT."
+
+Called from build_world_art.main() with that module's globals, so it shares the style blocks and the registry.
+Section 0 wins: any ID defined here is removed from the later sections, so the CSV keeps one row per ID.
+"""
+
+GRID_NOTE = ("LAYOUT: one square image split into a 4 x 4 grid of 16 equal square cells by thin straight solid MAGENTA (#ff00ff) "
+             "lines (the game cuts along them). Nothing touches or crosses a magenta line. Cells are read left to right, top to bottom.")
+
+MAGENTA_OK = "Do not use magenta anywhere else in the picture."
+
+
+def kit_text(B, realm_style, ground_note, cells):
+    lines = " ".join(f"({i}) {c}" for i, c in enumerate(cells, 1))
+    base = B['BASE_TILE'].split(" Lay everything out")[0]
+    return (f"{base} {GRID_NOTE} Every cell is ONE 1 x 1 map tile seen from the high top-down 3/4 camera. "
+            f"Ground cells (grass, path, water, floors, walls) fill their whole cell edge to edge with no outline and must tile "
+            f"seamlessly with copies of themselves on all four sides. Object cells (trees, lamps, furniture) stand on {ground_note} "
+            f"that fills the rest of the cell, so they can be placed straight onto the map. {realm_style} Cells: {lines}. {MAGENTA_OK}")
+
+
+# ---------------------------------------------------------------------------
+# Tile kits: (id, title, realm, ground under objects, 16 cells, map chars per cell for art.js)
+# ---------------------------------------------------------------------------
+KITS = [
+    ("TILE-PRO-01", "Prologue Village outdoor tile kit", "PRO", "the village's soft meadow grass", [
+        "meadow grass, plain", "meadow grass with a few tiny pebbles and clover", "grass with small pink, yellow, white and lilac flowers",
+        "tall wild grass where wild Echoes hide, blades leaning left", "the same tall grass, blades leaning right (2nd animation frame)",
+        "warm sandy dirt path", "the same path with a few flat stones", "pond water with two white ripple lines",
+        "the same water, ripples shifted (2nd animation frame)", "a round leafy green tree, trunk at the bottom centre, canopy filling the cell",
+        "a short wooden rail fence running left to right", "an iron street lamp with a warm glowing lantern",
+        "a small wooden signpost with a blank board", "a round stone fountain seen from above, water splashing up (frame 1)",
+        "the same fountain, splash at a different height (frame 2)",
+        "blank white paper with faint blue ruled lines: the unfinished edge of the world"],
+     [".", ".2", ",", '"', '"2', "=", "=2", "~", "~2", "#", "f", "L", "n", "q", "q2", "x"]),
+    ("TILE-SAK-01", "Sakuraden outdoor tile kit", "SAK", "the bright spring grass of Sakuraden", [
+        "bright spring grass, plain", "spring grass with a few fallen pink petals", "grass with pink and white wildflowers and petals",
+        "tall wild grass where wild Echoes hide, blades leaning left", "the same tall grass, blades leaning right (2nd animation frame)",
+        "pale packed-earth path with fallen petals", "the same path with flat stepping stones", "clear stream or rice-paddy water with ripples",
+        "the same water, ripples shifted (2nd animation frame)", "a cherry blossom tree in full pink bloom, trunk at the bottom centre",
+        "the same cherry tree drawn ONLY as blank white pencil lines on white, no colour at all (an erased tree)",
+        "a dense bamboo thicket blocking the way (it can be cut down)", "a low woven bamboo fence running left to right",
+        "a stone toro lantern with a warm glow", "a small wooden signpost with a blank board",
+        "blank white paper with faint blue ruled lines: the unfinished edge of the world"],
+     [".", ".2", ",", '"', '"2', "=", "=2", "~", "~2", "s", "b", "h", "f", "L", "n", "x"]),
+    ("TILE-PRO-INT-01", "Prologue Village interior tile kit (bakery, inn, shop, Library-Lab)", "PRO", "warm honey wooden floorboards", [
+        "warm honey wooden floorboards", "the same floor with a knot and a scuff", "cream plaster wall seen from the front, with a skirting board",
+        "plain wall top (the thick top edge of a wall seen from above)", "a red-rose woven rug (tiles into a big rug)",
+        "a sturdy wooden counter / table, top seen from above", "a tall bookshelf packed with colourful books",
+        "the same bookshelf where every book is a blank white pencil sketch, no colour", "a brick bread oven with a glowing fire",
+        "a cosy single bed with a white pillow and a rose quilt", "an empty carved stone display stand (where a giant book used to lie)",
+        "a glass display case on a little stand holding a glowing golden page", "a potted leafy plant",
+        "a wall window with sunlight and a flower box", "a round wooden stool", "a small side table with a lamp and a teacup"],
+     ["F", "F2", "W", "|", "c", "T", "K", "G", "O", "B", "P", "case", "pot", "win", "stool", "side"]),
+    ("TILE-SAK-INT-01", "Sakuraden interior tile kit (homes, inn, shop, ramen bar, shrine, dojo)", "SAK", "smooth pale wooden floorboards", [
+        "smooth pale wooden floorboards", "the same floor with a knot", "a paper shoji wall panel with a dark wooden frame",
+        "plain wall top (the thick top edge of a wall seen from above)", "a deep-red floor cushion rug area (tiles into a big rug)",
+        "a low dark wooden table / counter, top seen from above", "a wooden shelf with pottery, scrolls and folded cloth",
+        "a folded futon bed with a patterned blanket", "a tatami mat with a dark cloth border", "a square tatami training mat (dojo floor)",
+        "a sunken irori hearth with a hanging kettle and glowing coals", "a hanging paper lantern on a low stand",
+        "a straw training dummy / sandbag on a wooden post", "a small potted bonsai", "a tokonoma alcove with a hanging scroll (blank scroll)",
+        "a noren cloth doorway curtain (blank, no letters)"],
+     ["F", "F2", "W", "|", "c", "T", "K", "B", "m", "m2", "O", "lamp", "Y", "pot", "alcove", "noren"]),
+]
+
+# ---------------------------------------------------------------------------
+# Buildings exactly as the maps place them: (id, map, label, w, h, door column (1-based), look, roof, wall)
+# ---------------------------------------------------------------------------
+BUILDINGS = [
+    ("BLD-PRO-01", "village", "Rise & Shine", 6, 4, 4, "Grandpa Wren's cosy bakery: a big shop window full of bread, a striped awning, a chimney puffing, a wooden bread-loaf sign (blank)", "warm orange", "cream"),
+    ("BLD-PRO-02", "village", "Library-Lab", 7, 6, 4, "Professor Inkwell's round library with a huge glass dome on top, tall arched windows, ivy, a brass telescope poking out", "lavender-purple dome glass", "pale lilac stone"),
+    ("BLD-PRO-03", "village", "Clocktower", 3, 6, 0, "a tall narrow stone clocktower with a big round clock face (no numbers, just tick marks), a little bell under a pointed roof, a noticeboard at its foot", "slate blue-grey", "sandstone"),
+    ("BLD-PRO-04", "village", "Ink Shop", 4, 3, 3, "a small shop with a bottle-shaped hanging sign (blank), ink bottles in the window", "bright blue", "cream"),
+    ("BLD-PRO-05", "village", "Healing Inn", 5, 3, 3, "a friendly inn with a heart-shaped hanging sign (blank), flower boxes, a bench by the door", "soft pink", "cream"),
+    ("BLD-PRO-06", "village", "Bindery", 4, 3, 3, "a book-binder's workshop with stacks of leather-bound books in the window and a book-press visible inside", "tan brown", "cream"),
+    ("BLD-PRO-07", "village", "Sage's House", 5, 3, 3, "the rival's family cottage, a bit messy: a bike leaning on the wall, a kite stuck on the roof", "purple", "cream"),
+    ("BLD-SAK-09", "petalfall", "Ippo Dojo", 9, 5, 5, "a wide traditional martial-arts dojo with a sweeping dark tiled roof, big wooden sliding doors, a training yard rope and a blank wooden plaque over the door", "dark indigo tiles", "white plaster and dark timber"),
+    ("BLD-SAK-10", "petalfall", "Fumiko", 5, 4, 3, "Grandma Fumiko's little house, cherry saplings in pots by the door, a garden bench", "terracotta tiles", "white plaster and timber"),
+    ("BLD-SAK-01", "petalfall", "Healing Inn", 6, 4, 3, "a ryokan-style healing inn with paper lanterns and a pink noren curtain at the door (blank)", "rose-red tiles", "white plaster and timber"),
+    ("BLD-SAK-02", "petalfall", "Ink Shop", 5, 4, 3, "a small shop with a blue noren curtain (blank) and ink pots on a display shelf", "bright blue tiles", "white plaster and timber"),
+    ("BLD-SAK-29", "petalfall", "Ramen Daisuke", 6, 4, 3, "a ramen bar with red paper lanterns, steam from a vent, a red noren curtain (blank), a bicycle parked outside", "red tiles", "white plaster and timber"),
+    ("BLD-SAK-30", "petalfall", "Tailors", 5, 4, 3, "Tailor Nuiko's shop: bolts of patterned cloth in the window, a sewing-needle shaped hanging sign (blank)", "magenta-pink tiles", "white plaster and timber"),
+    ("BLD-SAK-11", "petalfall", "Twelve Stones", 6, 5, 4, "a small hilltop shrine hall with a vermilion torii in front, rope and paper streamers, stone steps, a stone animal statue each side", "deep violet tiles", "warm cream and vermilion"),
+    ("BLD-SAK-12", "petalfall", "Genji", 5, 4, 3, "Old Man Genji's tidy house, a bonsai on the step, a hanging wind chime", "brown thatch-like tiles", "white plaster and timber"),
+    ("BLD-SAK-13", "petalfall", "Haru & Natsu", 5, 4, 3, "the twins' family house, two kites and two small bikes by the door, a trading-card box on the step", "sunny orange tiles", "white plaster and timber"),
+    ("BLD-SAK-14", "petalfall", "Farmhouse", 5, 4, 3, "Farmer Isamu's farmhouse with sacks of rice, a hand cart and hanging onions", "moss-green tiles", "white plaster and timber"),
+]
+
+# Map objects drawn on top of the tiles: (id, title, w tiles, h tiles, desc, file)
+OBJECTS = [
+    ("BLD-PRO-08", "Rift Gate", 2, 3, "the Rift Gate: a tall stone arch, 2 tiles wide, carved with seven big tail feathers around the curve (one of them cracked and faintly red), weathered lilac-grey stone, a soft swirl of golden light filling the opening"),
+    ("BLD-SAK-07", "Rift Gate torii", 2, 3, "the Sakuraden end of the Rift Gate: a bright vermilion torii gate, 2 tiles wide, black top beam, a faint pink glow and petals drifting inside the opening"),
+    ("OBJ-SAK-01", "Village well", 1, 1, "a round stone well with a little red wooden roof and a rope bucket"),
+    ("OBJ-SAK-02", "Scarecrow", 1, 2, "a scarecrow in a tiny red martial-arts gi with a straw hat, arms on a cross pole, tall and thin"),
+    ("OBJ-PRO-01", "Lab display case", 1, 1, "a small glass display case on a wooden stand, empty inside (the game draws the golden page)"),
+]
+
+STATUES = ("OBJ-SAK-03", "Twelve zodiac stones",
+           "TWELVE small grey stone animal statues on low square pedestals, one per cell in this order: rat, ox, tiger, rabbit, dragon, snake, horse, "
+           "goat, monkey, rooster, dog, boar. Same size, same pedestal and same stone colour in every cell, each fills most of its cell. "
+           "The last 4 cells: (13) a white four-point sparkle (a hidden item glint), (14) the same sparkle smaller (2nd frame), "
+           "(15) a round tan sandbag hanging on a post, (16) empty white.")
+
+# ---------------------------------------------------------------------------
+# People in the game: npc id -> (art ID, name). Existing IDs reuse their Section 3 prompt; NEW ones are written here.
+# ---------------------------------------------------------------------------
+EXISTING_NPCS = [
+    ("sage_square, sage_gate", "NPC-PRO-001", "Sage (rival)"), ("grandpa, grandpa_gate", "NPC-PRO-002", "Grandpa Wren"),
+    ("prof, prof_gate", "NPC-PRO-003", "Professor Odessa Inkwell"), ("(story: the attack)", "NPC-PRO-004", "The Editor"),
+    ("(story battles)", "NPC-PRO-008", "Redactor Grunt"), ("rory", "RORY-01..03", "Rory (already made)"),
+    ("elder", "NPC-PRO-012", "Mrs. Bramble"), ("kid1", "NPC-PRO-021", "Pip"),
+    ("pv_inn_k", "NPC-PRO-016", "Nurse Comfort"), ("pv_shop_k", "NPC-PRO-015", "Dot"),
+    ("(story: Blossom Road)", "NPC-SAK-001", "Admin Kage"), ("hayate", "NPC-SAK-002", "Sensei Hayate"),
+    ("taro, taro_road, taro_g", "NPC-SAK-007", "Taro"), ("fumiko_out, fumiko_in", "NPC-SAK-009", "Grandma Fumiko"),
+    ("kotone", "NPC-SAK-011", "Card-Keeper Kotone"), ("daisuke", "NPC-SAK-023", "Ramen Daisuke"),
+    ("ine", "NPC-SAK-031", "Granny Ine"), ("nuiko", "NPC-SAK-056", "Tailor Nuiko"), ("ryo", "NPC-SAK-057", "Gate Keeper Ryo"),
+    ("mochizuki", "NPC-SAK-060", "Stonekeeper Mochizuki"), ("sak_inn_k", "NPC-SAK-066", "Innkeeper Hana"),
+]
+
+# New people (only in the game so far). (npc ids, ID, name, battles?, look)
+NEW_NPCS = [
+    ("sak_shop_k", "NPC-SAK-101", "Clerk Kenji", False, "a cheerful young shop clerk in a blue happi coat over a white shirt, white apron, short black hair, a pencil behind one ear"),
+    ("mio", "NPC-SAK-102", "Trade Kid Mio", False, "a bouncy 9-year-old girl in a yellow hoodie with a melon-bun keychain, brown pigtails, a satchel of trade cards"),
+    ("emi", "NPC-SAK-103", "Tip-Giver Emi", False, "a know-it-all 10-year-old girl in a yellow cardigan and red headband, holding a little notebook of tips"),
+    ("genji, genji_out", "NPC-SAK-104", "Old Man Genji", True, "a wiry, very old man with a long white moustache and a bald head, brown jinbei jacket, wooden cane he never actually leans on, big mischievous grin"),
+    ("isamu, isamu_out", "NPC-SAK-105", "Farmer Isamu", True, "a broad cheerful farmer in a green work shirt, rolled-up brown trousers, a straw sugegasa hat, a hand pressed to his sore back"),
+    ("isamu_wife", "NPC-SAK-106", "Mrs. Isamu", False, "a brisk, kindly farm wife in a moss-green kimono-style work jacket and headscarf, sleeves tied back, grey bun"),
+    ("haru", "NPC-SAK-107", "Kid Haru", True, "a sporty 9-year-old boy twin in a yellow t-shirt and shorts, brown spiky hair, a plaster on his knee"),
+    ("natsu", "NPC-SAK-108", "Kid Natsu", True, "Haru's twin sister: a pink hoodie, purple bob haircut, a fan of trading cards in her hand"),
+    ("br_ken", "NPC-SAK-109", "Dojo Student Ken", True, "a serious teen martial-arts student in a white gi and a green belt, short black hair, fists ready"),
+    ("br_aoi", "NPC-SAK-110", "School Kid Aoi", True, "a schoolgirl in a navy sailor-style uniform (original design) with a big backpack, black ponytail"),
+    ("br_jiro", "NPC-SAK-111", "Fisher Boy Jiro", True, "a sunburnt boy in a light-blue tank top, khaki shorts, a straw hat and a bamboo fishing rod"),
+    ("br_momo", "NPC-SAK-112", "Petal Kid Momo", True, "a small kid in a yellow raincoat covered in stuck-on cherry petals, holding a petal-filled jar"),
+    ("br_sho", "NPC-SAK-113", "Ronin-in-Training Sho", True, "a skinny teen in a too-big dark grey hakama and a wooden practice sword, trying very hard to look cool"),
+    ("br_ayame", "NPC-SAK-114", "Swordswoman Ayame", True, "a calm young swordswoman in a violet haori over black hakama, long black hair tied high, a sheathed wooden sword"),
+    ("tp_yuna", "NPC-SAK-115", "Challenger Yuna", True, "an eager teen trainer in a blue jacket and a yellow cap worn backwards, black hair"),
+    ("tp_kota", "NPC-SAK-116", "Challenger Kota", True, "a loud teen trainer in an orange track jacket, red-brown messy hair, sneakers"),
+    ("tp_hina", "NPC-SAK-117", "Challenger Hina", True, "a cool teen trainer in a green windbreaker and a dark green beanie, black bob"),
+    ("tp_renji", "NPC-SAK-118", "Challenger Renji", True, "a dramatic schoolboy in a navy school blazer (original design) with the collar popped, one hand over his face in a pose"),
+    ("keiko", "NPC-SAK-119", "Student Keiko", True, "a dojo student in a white gi and blue belt, a short ponytail and a fierce stare"),
+    ("daigo", "NPC-SAK-120", "Student Daigo", True, "a big gentle dojo student in a white gi top and black hakama, red-brown buzz cut"),
+    ("yumi", "NPC-SAK-121", "Student Yumi", True, "a quiet dojo student in a dark grey gi, black hair in a long braid, arms folded"),
+    ("villager1", "NPC-SAK-122", "Villager Sora", False, "a cheerful young woman in an orange kimono-style top and dark trousers, shoulder-length red-brown hair"),
+    ("villager2", "NPC-SAK-123", "Villager Tomo", False, "a gloomy young man in a cream work shirt and dark trousers, messy brown hair, a broom in hand"),
+    ("ramen_kid", "NPC-SAK-124", "Noodle Fan", False, "a little kid in a navy school uniform with a bib on, holding chopsticks up proudly"),
+]
+
+# ---------------------------------------------------------------------------
+# Big story moments (full-screen keyframes shown behind the dialogue; the game adds shake, flashes, zooms and particles)
+# (id, title, where in the story, picture)
+# ---------------------------------------------------------------------------
+MOMENTS = [
+    ("SP-PRO-01", "The dome shatters", "PRO-M03, the attack", "inside a round sunlit library with a glass dome: the dome bursts inward in glittering shards; figures in grey hoodies with a thick black bar across the chest and grey face masks drop down on ropes; two children and a scholar in a white lab coat with purple hair and round glasses throw up their arms; a giant open book glows on its stand in the middle"),
+    ("SP-PRO-02", "The Editor lands", "PRO-M03", "low angle: a tall thin figure in an immaculate white suit and long white gloves lands silently in the broken library, a smooth mask like a blank sheet of paper with one folded corner and two thin eye slits, holding a giant red fountain pen like a spear; grey-hooded grunts kneel around him"),
+    ("SP-PRO-03", "The Everbook tears", "PRO-M03", "the giant red pen slashes down across the huge glowing open book; the book tears down the middle in a burst of light; thousands of white pages explode up through the broken dome like a flock of white birds"),
+    ("SP-PRO-04", "The classic partners turn to sketches", "PRO-M03", "three small starter creatures (a little fire one, a little water one, a little grass one) flicker into flat white pencil sketches with no colour and bolt out of an open library door, scared; a fourth small yellow static fluffball dives into a child's bag"),
+    ("SP-PRO-05", "The Index Page is taken", "PRO-M03", "close-up: a white-gloved hand tucks a single glowing golden map page into a white suit coat; behind, ropes lead up through the broken glass dome into a bright sky"),
+    ("SP-PRO-06", "The village under attack", "PRO-M05", "a cozy storybook village square with a fountain: grey-hooded grunts run between the cottages waving huge eraser staffs; the pet creatures in the windows are turning into white sketches; villagers hide behind barrels"),
+    ("SP-PRO-07", "The first page restored", "PRO-M05, first Inscription", "a small round owl creature drawn only in white pencil lines floods with colour from the feet up as golden ink swirls around it; a glowing book page floats above, words of light writing themselves onto it"),
+    ("SP-PRO-08", "The Rift Gate wakes", "PRO-M05 end", "a tall stone arch carved with seven tail feathers at the north edge of a village: six feathers light up gold one by one, a swirl of golden light and turning pages opens inside the arch; a grandfather baker, a scholar and two kids stand in front, hair blown back"),
+    ("SP-PRO-09", "Sage jumps through", "PRO-M05 end", "a cocky kid in an oversized purple hoodie takes a running leap into the swirling golden portal inside the stone arch, whooping, one arm thrown up; pages whirl around"),
+    ("SP-PRO-10", "Through the Gate", "PRO-M05 end, travel", "a tunnel of pure white light made of endless turning book pages rushing past the viewer, a tiny silhouette of a child falling forward through it"),
+    ("SP-SAK-01", "Arrival in Sakuraden", "Torii Path arrival", "a child tumbles out of a glowing vermilion torii gate onto a petal-covered path; cherry blossom trees everywhere, a pagoda town far below on a hillside, petals swirling"),
+    ("SP-SAK-02", "The blank blossoms", "SAK-M02", "a long road lined with cherry trees: halfway along, the trees are bone-white, drawn only in pencil lines with no colour, like an unfinished drawing; petals stop falling where the white begins"),
+    ("SP-SAK-03", "Admin Kage drops in", "SAK-M02", "a lean ninja-like figure in a dark hood over a grey Redactor uniform with a black bar across the chest drops silently from the top of a blank white tree, scarf trailing, eyes narrowed"),
+    ("SP-SAK-04", "Smoke bomb", "SAK-M02", "a big puff of grey smoke with a few black paper scraps where a ninja figure just was, on a road of white sketched trees; two kids coughing"),
+    ("SP-SAK-05", "Fumiko's trees bloom again", "Blossom Road restored", "a row of white sketch-line cherry trees bursting back into pink colour from the roots up, petals exploding into the air; a tiny old woman with a cane wiping a happy tear"),
+    ("SP-SAK-06", "Sensei Hayate's challenge", "the Fist Seal battle", "inside a wooden dojo hall: a powerful old martial-arts master with a long white beard and a white gi steps forward and bows, energy rippling, his students lined up kneeling along the walls"),
+    ("SP-SAK-07", "The Fist Seal", "after beating Hayate", "close-up of an old master's hands presenting a round bronze seal medallion with a fist emblem on a red silk cushion, warm light, petals falling"),
+    ("SP-ALL-01", "Seal earned (generic)", "any Chapter Seal", "a glowing round seal medallion spinning in golden light above an open book whose pages flutter, sparkles all around (no emblem: the game draws the seal icon on it)"),
+    ("SP-ALL-02", "Ascension", "evolution", "a creature-shaped silhouette of pure white light in a column of golden ink swirls and floating pages, rays bursting outward (the game draws the creatures on top)"),
+]
+
+UI_MAP = [
+    ("Dialogue box and name plate", "UI-01, UI-02, UI-03, UI-44"), ("Yes/No and menu choices", "UI-04, UI-05, UI-23"),
+    ("Pause menu", "UI-24"), ("Party screen", "UI-13, UI-09, UI-12"), ("Bag and shop", "UI-06, UI-16"),
+    ("Lorebook", "UI-14, UI-15, COV-01"), ("Wardrobe", "UI-17"), ("Character creator", "UI-18, UI-19"),
+    ("Battle screen", "UI-09, UI-10, UI-11, UI-21, UI-22, UI-41, battle backgrounds BG-PRO / BG-SAK / BG-ARN"),
+    ("Inscribing (Rune Ring)", "UI-20, FX-INK-SWIRL, FX-INK-SPLASH, FX-INK-MISS"), ("Area name banner", "UI-35"),
+    ("Item get / notices", "UI-36"), ("Title screen", "UI-37, UI-38, UI-39"), ("Save slots and options", "UI-33, UI-34"),
+    ("Journal / Training Scroll", "UI-06, UI-31"), ("Grandpa's six-page starter picker and the lab trio picker", "UI-14 (pages), UI-42"),
+    ("Battle hits, faint, level-up, heal, stat changes", "FX-HIT, FX-FAINT, FX-LEVELUP, FX-HEAL, FX-STAT, FX-<TYPE>"),
+    ("Evolution", "FX-ASCEND + SP-ALL-02"), ("Rift travel", "FX-RIFT"), ("Tall grass, water, footsteps", "FX-GRASS, FX-WATER, FX-DUST"),
+    ("Emotes over heads (Challenger spots you)", "UI-43"),
+]
+
+
+def build(G):
+    add, f1, slug = G["add"], G["f1"], G["slug"]
+    BASE, BASE_SCENE, WALK_1, PORTRAIT_1, BATTLE_1, ORIGINAL_NPC = (G[k] for k in ("BASE", "BASE_SCENE", "WALK_1", "PORTRAIT_1", "BATTLE_1", "ORIGINAL_NPC"))
+    REALM_STYLE, REALM = G["REALM_STYLE"], G["REALM"]
+    FRAME_W, FRAME_H, PORTRAIT, BATTLE_W, BATTLE_H, SCREEN = (G[k] for k in ("FRAME_W", "FRAME_H", "PORTRAIT", "BATTLE_W", "BATTLE_H", "SCREEN"))
+    S = "0"
+    style = lambda c: f"Realm: {REALM[c]['name']} ({REALM_STYLE[c]}). Realm colors: {REALM[c]['palette']}."
+
+    # tiles
+    for kid, title, code, ground, cells, chars in KITS:
+        add(S, kid, title, kit_text(G, style(code), ground, cells),
+            [f1(kid, "tileset", code, title, "4 x 4 cells of 128 x 128 (sheet 512 x 512)", f"assets/tiles/{kid}.png")],
+            realm=code, group="A. Tile kits (every map tile in the game)",
+            note="Map chars, cell by cell: " + " ".join(f"{i}=`{c}`" for i, c in enumerate(chars, 1)) + ". The game swaps its drawn tiles for these the moment the file lands.")
+    add(S, STATUES[0], STATUES[1], f"{G['BASE']} {GRID_NOTE} {STATUES[2]} {style('SAK')} {MAGENTA_OK}",
+        [f1(STATUES[0], "props", "SAK", STATUES[1], "4 x 4 cells of 128 x 128 (sheet 512 x 512)", f"assets/objects/{STATUES[0]}.png")],
+        realm="SAK", group="A. Tile kits (every map tile in the game)", note="Used by the Twelve Stones shrine, hidden-item sparkles and the dojo sandbags.")
+
+    # buildings and objects
+    for bid, mp, label, w, h, door, look, roof, wall in BUILDINGS:
+        code = "PRO" if bid.startswith("BLD-PRO") else "SAK"
+        dtxt = (f"The front door is in the BOTTOM row of the building, in tile column {door} of {w} counting from the left, and opens straight toward the viewer."
+                if door else "It has no door on this side.")
+        shape = "a sweeping curved Japanese-style tiled roof" if code == "SAK" else "a storybook pitched roof"
+        add(S, bid, f"{label} (building, {w} x {h} tiles)",
+            f"{BASE} One single building, alone, seen from the classic high top-down 3/4 RPG town camera (you see the roof from above and the front wall). "
+            f"The picture's shape is exactly {w} wide by {h} tall (one map tile = one square; imagine a {w} x {h} grid of squares). The building fills the picture edge to edge "
+            f"left to right, the roof at the top, the front wall reaching the very bottom edge (no ground, no shadow, nothing outside the building). {dtxt} "
+            f"It is {look}, with {shape} in {roof} and walls in {wall}. Any sign or plaque is BLANK (the game writes the name). {style(code)}",
+            [f1(bid, "building", code, label, f"{w*128} x {h*128} ({w} x {h} tile footprint)", f"assets/buildings/{bid}_{slug(label)}.png")],
+            realm=code, group="B. Buildings and map objects", note=f"Placed on map `{mp}`.")
+    for oid, title, w, h, desc in OBJECTS:
+        code = "SAK" if "SAK" in oid else "PRO"
+        add(S, oid, f"{title} ({w} x {h} tiles)",
+            f"{BASE} One single map object, alone, seen from the high top-down 3/4 RPG camera: {desc}. The picture's shape is exactly {w} wide by {h} tall "
+            f"(one map tile = one square). The object stands with its base on the bottom edge of the picture and fills the width. No ground, no shadow. {style(code)}",
+            [f1(oid, "props", code, title, f"{w*128} x {h*128}", f"assets/objects/{oid}_{slug(title)}.png")], realm=code, group="B. Buildings and map objects")
+
+    # people
+    for ids, nid, name, battles, look in NEW_NPCS:
+        body = f"Character: {name}. Look: {look}."
+        base_dir = "assets/npcs/sakuraden"
+        add(S, nid + "-W", f"{name}: walking sheet", f"{BASE} {WALK_1} {body} {style('SAK')} {ORIGINAL_NPC}",
+            [f1(nid + "-W", "npc_walk", "SAK", name, f"{FRAME_W*3} x {FRAME_H*3} (9 frames of {FRAME_W} x {FRAME_H})", f"{base_dir}/{nid}-W_{slug(name)}.png")],
+            realm="SAK", group="C. People in the game who had no prompt yet", note=f"Game NPC id: {ids}.")
+        add(S, nid + "-P", f"{name}: portrait", f"{BASE} {PORTRAIT_1} {body} Match the walking sheet {nid}-W. {style('SAK')}",
+            [f1(nid + "-P", "npc_portrait", "SAK", name, f"{PORTRAIT} x {PORTRAIT}", f"{base_dir}/{nid}-P_{slug(name)}.png")],
+            realm="SAK", group="C. People in the game who had no prompt yet")
+        if battles:
+            add(S, nid + "-B", f"{name}: battle sprite", f"{BASE} {BATTLE_1} {body} Match the walking sheet {nid}-W. {style('SAK')}",
+                [f1(nid + "-B", "npc_battle", "SAK", name, f"{BATTLE_W} x {BATTLE_H}", f"{base_dir}/{nid}-B_{slug(name)}.png")],
+                realm="SAK", group="C. People in the game who had no prompt yet")
+
+    # story moments
+    for sid, title, when, pic in MOMENTS:
+        add(S, sid, title,
+            f"{BASE_SCENE} Full-screen story moment for a cutscene, 1920 x 1080 (16:9 wide), dramatic camera angle and strong lighting, like a key frame from an anime "
+            f"opening but in the game's pixel art. Characters and creatures may appear. Keep the bottom quarter of the picture calmer (the dialogue box covers it). {pic}.",
+            [f1(sid, "story_moment", sid.split("-")[1], title, SCREEN, f"assets/story/{sid}_{slug(title)}.png")],
+            realm=sid.split("-")[1], group="D. Big story moments", note=f"Shown during: {when}.")
+
+
+def intro_lines(G):
+    L = ["Everything below is what the game draws **today** (Prologue Village and Sakuraden), in shapes the game can cut up and use the moment the file lands "
+         "(the game keeps its drawn stand-ins until then). Make this section first, top to bottom.", "",
+         "**People already in Section 3 that the game uses now** (make these from Section 3; the game picks them up by these IDs):", "",
+         "| In the game | Art ID | Who |", "|---|---|---|"]
+    for ids, aid, who in EXISTING_NPCS:
+        L.append(f"| `{ids}` | {aid} | {who} |")
+    L += ["", "**Screens and animations already covered by Sections 1 and 8** (the game uses these IDs):", "", "| Screen or moment | Art IDs |", "|---|---|"]
+    for what, ids in UI_MAP:
+        L.append(f"| {what} | {ids} |")
+    L += ["", "**Every creature** (front, back, icon and follower sprites) is in `CREATURE_PROMPTS.md`.", ""]
+    return L
+
+
+def section0_ids():
+    ids = {k[0] for k in KITS} | {b[0] for b in BUILDINGS} | {o[0] for o in OBJECTS} | {STATUES[0]}
+    return ids
