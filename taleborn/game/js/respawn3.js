@@ -15,7 +15,6 @@ window.TB = window.TB || {};
   const L = TB.LOOKS;
   Object.assign(L, {
     joy: { shirt: "#ff6ab8", hair: "#e8e8f0", pants: "#6a3a8a", glasses: true },
-    lexa: { shirt: "#3a3a4a", hair: "#2a1a3a", pants: "#2a2a36" },
     pix: { shirt: "#7a3ae0", hair: "#2a1a10", hat: "#f2c232", pants: "#2a2a3a", glasses: true },
     neon: { shirt: "#3affd0", hair: "#ff3a9a", pants: "#2a2a4a" },
     knight: { shirt: "#a8a8b8", hair: "#5a3a2a", hat: "#8a8a9a", pants: "#5a5a6a" },
