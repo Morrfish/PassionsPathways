@@ -24,10 +24,6 @@
   .learn span{font-size:12px;font-weight:700;background:#10132a;border:1px solid var(--line);border-radius:99px;padding:3px 9px}
   .card code{font-family:var(--mono);font-size:13px;color:var(--y);background:#0a0c18;border-radius:8px;padding:8px 10px;display:block;white-space:pre;line-height:1.5;margin-bottom:14px}
   .play{margin-top:auto;display:block;text-align:center;font-weight:800;font-size:17px;padding:11px;border-radius:12px;background:var(--c);color:#14080f}
-  .teacher{margin-top:36px;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px 22px}
-  .teacher h2{margin:0 0 8px}
-  .teacher li{margin:5px 0;color:#d5daf5}
-  .teacher code{font-family:var(--mono);color:var(--y)}
 </style>
 </head>
 <body>
@@ -89,21 +85,6 @@ end</code>
         <span class="play">Play Rover Run</span>
       </div>
     </a>
-  </div>
-
-  <div class="teacher">
-    <h2>For the teacher</h2>
-    <ul>
-      <li>Everything runs in the browser with no logins. Prize shelves, mission stars and the last program are saved on each computer.</li>
-      <li>Each game has <b>Run</b>, <b>Step</b> (one line at a time, good for debugging) and a speed setting. The camera starts in front, and in <b>Auto</b> it switches to a top view while things move. Students can also pick Front or Top themselves.</li>
-      <li>Movement numbers can be decimals (<code>right 1.5</code>, <code>trolley out 2.25</code>, <code>forward 0.5</code>), up to 2 digits after the point. <code>repeat</code> still needs a whole number.</li>
-      <li><b>Code Claw is like a real claw machine:</b> the claw only holds a prize if it lands near the prize's middle, and the pile shifts every time a prize is pulled out, so the same program won't keep winning. Students tap a prize to see exactly where it is (like right 2.3, back 1.8) and aim with decimals.</li>
-      <li>When code has a mistake, the line turns red and a plain-English message says what went wrong ("The hook is 2 levels above the crate. Lower 2 more").</li>
-      <li><b>Adding Code Claw prizes:</b> open <code>robot-arcade/js/prizes.js</code> and add a line like
-        <code>{ name: 'Rubber Chicken', emoji: '🐔', rarity: 'common', kind: 'funny', note: 'Squeaks when sad.' },</code>
-        Rarities are common, uncommon, rare, epic and legendary. Rarer prizes show up less often and hide farther from the chute.</li>
-      <li>Crane and rover missions are listed at the top of <code>js/crane.js</code> and <code>js/rover.js</code>.</li>
-    </ul>
   </div>
 </div>
 </body>
