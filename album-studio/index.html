@@ -19,7 +19,7 @@ a{color:var(--accent)}
 .wrap{max-width:1080px;margin:0 auto;padding-block:16px 80px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 .top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:6px 0 14px}
 .top h1{font-size:26px;display:flex;align-items:center;gap:10px}
-.disc{width:34px;height:34px;border-radius:50%;flex:none;background:radial-gradient(circle,var(--bg) 0 12%,var(--accent) 13% 34%,var(--ink) 35% 100%)}
+.logo{display:block;height:72px;width:auto;max-width:100%}
 .top .sp{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .saved{font-size:13px;color:var(--dim)}
 button{cursor:pointer;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:8px 14px;font-weight:600}
@@ -109,7 +109,7 @@ dialog .row{justify-content:flex-end;margin-top:14px}
 <body>
 <div class="wrap">
   <div class="top">
-    <h1><span class="disc" aria-hidden="true"></span>Album Studio</h1>
+    <h1><img class="logo" src="logo.webp" alt="Album Studio" width="720" height="249"></h1>
     <div class="sp">
       <span class="saved" id="saved" role="status"></span>
       <button class="small" id="btnSave" title="Save a copy of your album to this computer or your Drive">Save to file</button>
