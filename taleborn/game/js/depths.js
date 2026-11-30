@@ -273,8 +273,8 @@ window.TB = window.TB || {};
   }
   function drawEntrance(def, ent, px, py, t) {
     const M = TB.MAPS[ent.map];
-    if (TB.artDeep && TB.artDeep({ deepKit: def.kit }, "entrance", px, py - T, 1, 2)) return;
     const look = ent.look || "cave";
+    if (TB.artDeep && TB.artDeep({ deepKit: def.kit }, "entrance_" + look, px, py - T, 1, 2)) return;
     if (look === "cave") {
       ctx.fillStyle = "#6a5a4a"; ctx.beginPath(); ctx.ellipse(px + 32, py + 40, 38, 40, 0, Math.PI, 0); ctx.fill();
       ctx.fillStyle = "#120c18"; ctx.beginPath(); ctx.ellipse(px + 32, py + 44, 26, 30, 0, Math.PI, 0); ctx.fill(); ctx.fillRect(px + 6, py + 44, 52, 18);
@@ -449,9 +449,10 @@ window.TB = window.TB || {};
     },
   };
   TB.MYTH = MYTH;
+  const REALM_CODE = { Sakuraden: "SAK", Capeworth: "CAP", Toonvale: "TOO", Pantheos: "PAN", "Respawn Reach": "RES", Hollowmere: "HOL", "The Midnight Marquee": "MAR" };
   function drawStone(m, n, px, py, t) {
     const open = chOpen(m, n), done = chDone(m, n);
-    if (TB.artDeep && TB.artDeep({ deepKit: "OBJ-MYTH-01" }, m.sigil || m.id, px, py - T, 1, 2, { open, done })) return;
+    if (TB.artDeep && TB.artDeep({ deepKit: "OBJ-MYTH-01" }, REALM_CODE[m.realm] || "ALL", px, py - T, 1, 2, { open, done })) return;
     TB.rr(px + 12, py - 26, 40, 82, 10, done ? "#9a94a8" : "#b8b0c8", "#3a2a48", 4);
     ctx.fillStyle = m.color || "#ffd36a"; ctx.globalAlpha = done ? 0.4 : 1;
     ctx.beginPath(); ctx.arc(px + 32, py + 6, 11, 0, 7); ctx.fill(); ctx.globalAlpha = 1;

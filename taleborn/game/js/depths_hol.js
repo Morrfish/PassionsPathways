@@ -67,7 +67,7 @@ window.TB = window.TB || {};
         },
         spots: {
           1: { sign: ["(Chalk on a beam, very old: 'GLINT MINE. Dig slow. Listen for the Trunklets. They know where the diamonds are.')", "(Under it, in red pen, very new: 'Citation needed.')"] },
-          2: { trainer: { id: "dp_gm_miner", name: "OLD MINER HOLT", sight: 2, team: () => D.team([["Gemcoil", 89], ["Cavetusk", 90], ["Silverlure", 89]]), intro: ["These grey-hoodie folks put a desk in my mine. A DESK. Battle me. I need to hit something that isn't paperwork."], winLines: ["Ha! Good. Take the key off the hook back there. Lock 'em out of my mine."], prize: 5000 }, look: L.miner, dir: "down" },
+          2: { trainer: { id: "dp_gm_miner", name: "OLD MINER PERCY", sight: 2, team: () => D.team([["Gemcoil", 89], ["Cavetusk", 90], ["Silverlure", 89]]), intro: ["These grey-hoodie folks put a desk in my mine. A DESK. Battle me. I need to hit something that isn't paperwork."], winLines: ["Ha! Good. Take the key off the hook back there. Lock 'em out of my mine."], prize: 5000 }, look: L.miner, dir: "down" },
           3: { trainer: { id: "dp_gm_gruntS", name: "REDACTOR GRUNT S", sight: 3, team: () => D.team([["Glintchick", 90], ["Trunklet", 90], ["Hoodhiss", 90]]), intro: ["Halt! Do you have an appointment? Please take a number. The number is 'no.'"], winLines: ["Your appointment has been... approved. Reluctantly."], prize: 5000 }, look: L.grunt, dir: "left" },
         } },
       { id: "hol_gm2", name: "The Glint Mine: The Fact-Check Station", banner: "The Fact-Check Station", light: 220,
