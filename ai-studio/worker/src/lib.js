@@ -6,7 +6,7 @@ export const DEFAULT_SETTINGS = {
   weekly_credits: 100,
   models: { haiku: true, sonnet: true, opus: false },
   default_model: 'haiku',
-  max_output_tokens: 16000,
+  max_output_tokens: 32000,
   free_prompt: true,             // false = students must start from a template
   max_prompt_chars: 1500,
   require_reflection: true,      // students explain their work before asking to download

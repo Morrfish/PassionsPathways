@@ -242,7 +242,7 @@ async function settings() {
         <h3>Models students can use</h3>
         ${Object.entries(models).map(([k, m]) => `<label class="check"><input type="checkbox" data-model="${k}" ${s.models[k] ? 'checked' : ''}> ${esc(m.label)} <span class="hint">(${esc(m.id)})</span></label>`).join('')}
         <div class="field" style="margin-top:10px"><label for="defm">Starting choice</label><select id="defm">${Object.entries(models).map(([k, m]) => `<option value="${k}" ${k === s.default_model ? 'selected' : ''}>${esc(m.label)}</option>`).join('')}</select></div>
-        <div class="field"><label for="maxout">Longest answer (output tokens)</label><input type="number" id="maxout" min="2000" max="64000" step="1000" value="${s.max_output_tokens}"><span class="hint">Caps the cost of one build. 16,000 fits most small apps.</span></div>
+        <div class="field"><label for="maxout">Longest answer (output tokens)</label><input type="number" id="maxout" min="2000" max="64000" step="1000" value="${s.max_output_tokens}"><span class="hint">Caps the cost of one build. Too low and big apps get cut off; 32,000 fits most apps.</span></div>
       </div>
       <div class="card">
         <h3>Prompting</h3>

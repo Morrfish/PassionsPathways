@@ -3,9 +3,11 @@ import Anthropic from '@anthropic-ai/sdk';
 
 // Students pick by nickname; the server maps to the real model.
 export const MODELS = {
-  haiku: { id: 'claude-haiku-5-5', label: 'Haiku (fast, cheapest)', fallback: false },
-  sonnet: { id: 'claude-sonnet-5-5', label: 'Sonnet (better apps)', fallback: true },
-  opus: { id: 'claude-opus-5-5', label: 'Opus (best, most credits)', fallback: true },
+// effort: how much Claude plans before writing. Planning uses output tokens, so too much can
+// leave no room for the app itself. 'low' keeps most of each build for the code.
+  haiku: { id: 'claude-haiku-5-5', label: 'Haiku (fast, cheapest)', fallback: false, effort: 'medium' },
+  sonnet: { id: 'claude-sonnet-5-5', label: 'Sonnet (better apps)', fallback: true, effort: 'low' },
+  opus: { id: 'claude-opus-5-5', label: 'Opus (best, most credits)', fallback: true, effort: 'low' },
 };
 
 // US dollars per million tokens [input, output]. Unknown models are charged at the highest rate.
@@ -85,6 +87,7 @@ function params(env, nick, system, userText, maxTokens) {
     system,
     messages: [{ role: 'user', content: userText }],
     metadata: { user_id: 'student' }, // never send names or emails to the API
+    output_config: { effort: m.effort },
   };
   if (m.fallback) {
     // If a safety check declines on this model, the API retries on a fallback model in the same call.

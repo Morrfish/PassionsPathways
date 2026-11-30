@@ -264,7 +264,8 @@ function limitsFor(user, s) {
 async function spent(env, email, s) {
   const { day, week } = dayAndWeek(Date.now(), s.timezone);
   const r = await env.DB.prepare(
-    'SELECT COALESCE(SUM(CASE WHEN day = ? THEN credits END), 0) AS today, COALESCE(SUM(credits), 0) AS week FROM usage WHERE email = ? AND week = ?')
+    // Builds that failed on our side (status 'error') don't count against the student; they still show in the teacher's totals.
+    "SELECT COALESCE(SUM(CASE WHEN day = ? THEN credits END), 0) AS today, COALESCE(SUM(credits), 0) AS week FROM usage WHERE email = ? AND week = ? AND status != 'error'")
     .bind(day, email, week).first();
   return { today: round(r.today), week: round(r.week) };
 }
@@ -377,7 +378,7 @@ async function generate(req, env, ctx, me, s) {
     try {
       send('start', { model: nick, prompt, mock: useMock(env) });
       result = await streamBuild(env, nick, buildSystem(s), buildUserMessage(prompt, base && base.html),
-        Math.min(Number(s.max_output_tokens) || 16000, 64000), await anonId(me.email),
+        Math.min(Number(s.max_output_tokens) || 32000, 64000), await anonId(me.email),
         text => send('text', { t: text }), () => send('thinking', {}));
       result.credits = creditsFor(result.model === 'mock' ? modelId : result.model, result.usage);
       if (result.stop_reason === 'refusal') {
@@ -388,7 +389,13 @@ async function generate(req, env, ctx, me, s) {
       const { note, html } = splitReply(result.text);
       if (!html) {
         await finishUsage(env, uid, 'error', result);
-        send('fail', { error: "Claude didn't send back an app this time. Try saying more clearly what you want.", credits: result.credits });
+        const tooBig = result.stop_reason === 'max_tokens';
+        send('fail', {
+          error: tooBig
+            ? "That app was too big to finish in one build. Ask for a smaller first version (one screen, a few features), then add more with changes. These credits weren't counted against you."
+            : "Claude didn't send back an app this time. Try again, or describe it a different way. These credits weren't counted against you.",
+          credits: 0,
+        });
         return;
       }
       const vid = id('v'), now = Date.now();
