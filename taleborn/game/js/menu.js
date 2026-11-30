@@ -280,7 +280,7 @@ window.TB = window.TB || {};
       return;
     }
     while (true) {
-      const items = ["Echoes", "Bag", "Journal", "Wardrobe", "Lorebook", "Save", "Title Screen", "Close"];
+      const items = ["Echoes", "Bag", "Journal", "Wardrobe", "Lorebook", "Save", "Back Up Save", "Title Screen", "Close"];
       if (!TB.SAK || !TB.flag("SAK_ARRIVED")) items.splice(2, 1);
       if (TB.debugOn()) items.splice(items.length - 1, 0, "Debug");
       const p0 = await TB.choose(items, null, { cancel: items.length - 1 });
@@ -292,6 +292,7 @@ window.TB = window.TB || {};
       if (pick === "Wardrobe") await TB.wardrobe();
       if (pick === "Lorebook") await lorebook();
       if (pick === "Save") { await TB.say(TB.save() ? "Game saved! Your story is safe." : "Saving isn't available in this browser."); }
+      if (pick === "Back Up Save") await TB.say((await TB.exportSave()) ? "Your save code is copied! Paste it somewhere safe, like a note or a text to yourself. To get it back, pick Restore Save on the title screen." : "Couldn't copy the save code on this device.");
       if (pick === "Title Screen") await returnToTitle();
       if (pick === "Close") return;
     }

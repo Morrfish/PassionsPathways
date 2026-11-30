@@ -8,7 +8,7 @@ window.TB = window.TB || {};
   TB.preload([LOGO]);
   function titleScreen() {
     return new Promise((resolve) => {
-      const opts = TB.hasSave() ? ["Continue", "New Game", "Debug Mode"] : ["New Game", "Debug Mode"];
+      const opts = TB.hasSave() ? ["Continue", "New Game", "Restore Save", "Debug Mode"] : ["New Game", "Restore Save", "Debug Mode"];
       const dbgLabel = () => "Debug Mode: " + (TB.debugOn() ? "ON" : "OFF");
       let sel = 0, t = 0;
       const parade = ["001_kipkip", "038_capup", "006_kunikit", "055_gigglet", "021_fledgedge", "070_cindrel"];
@@ -34,7 +34,7 @@ window.TB = window.TB || {};
           parade.forEach((s, i) => TB.drawCreature(s, "front", 60 + i * 300, 560 + Math.sin(t * 3 + i) * 10, 260));
           TB.hits = [];
           // buttons in one row so every option (incl. Debug Mode) is always on screen
-          const bw = 480, gap = 40, y = 860, x0 = W / 2 - (opts.length * bw + (opts.length - 1) * gap) / 2;
+          const gap = 40, bw = Math.min(480, (W - 120) / opts.length - gap), y = 860, x0 = W / 2 - (opts.length * bw + (opts.length - 1) * gap) / 2;
           opts.forEach((o, i) => {
             const x = x0 + i * (bw + gap), on = i === sel;
             TB.rr(x, y, bw, 84, 26, on ? "#3a2a48" : "#fffaf2", "#3a2a48", 5);
@@ -57,7 +57,12 @@ window.TB = window.TB || {};
   async function start() {
     TB.preload(Object.keys(TB.CREATURES).flatMap((k) => ["front", "back", "icon", "follow"].map((kind) => TB.spriteUrl(k, kind))));
     TB.startLoop();
-    const pick = await titleScreen();
+    let pick = await titleScreen();
+    while (pick === "Restore Save") {
+      const ok = await TB.importSave();
+      await TB.say(ok ? "Save restored! Welcome back, Echoweaver." : "That didn't look like a Taleborn save code. Copy the code from Menu > Back Up Save first, then try again.");
+      pick = ok ? "Continue" : await titleScreen();
+    }
     TB.push(TB.world);
     if (pick === "Continue" && TB.load()) {
       TB.world.load(TB.S.map, TB.S.x, TB.S.y, TB.S.dir);
