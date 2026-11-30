@@ -471,8 +471,9 @@ window.TB = window.TB || {};
   // knowing a Sovereign's myth helps in its Trial: your hits land 15% harder on it
   const prevBattle = TB.battle;
   TB.battle = function (opts) {
-    if (opts && opts.sovereign && opts.trainer && opts.trainer.team && opts.trainer.team.length) {
-      const line = TB.CREATURES[opts.trainer.team[0].species] && TB.CREATURES[opts.trainer.team[0].species].line;
+    const sov = opts && opts.sovereign ? (opts.wild || (opts.trainer && opts.trainer.team && opts.trainer.team[0])) : null;
+    if (sov) {
+      const line = TB.CREATURES[sov.species] && TB.CREATURES[sov.species].line;
       const m = MYTHS.find((q) => q.line === line && q.trialHelp != null && mStep(q) >= q.trialHelp);
       if (m) {
         const prev = opts.dmgMod;
