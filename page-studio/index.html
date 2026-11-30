@@ -117,6 +117,30 @@ main{display:grid;grid-template-columns:190px 1fr 310px;min-height:0}
 .chunk .ptag{display:inline-block;font-size:11px;font-weight:700;background:var(--accent-soft);color:var(--accent);border-radius:6px;padding:0 6px;margin-bottom:3px}
 .chunk.used{opacity:.55}
 .chunk.used::after{content:"✓ used";position:absolute;right:8px;top:6px;font-size:11px;color:#2e8b57;font-weight:700}
+/* layers */
+.lyhint{font-size:12px;color:var(--muted);margin:8px 0 6px}
+.lylist{display:grid;gap:4px}
+.lyr{display:flex;align-items:center;gap:6px;padding:4px 6px;border-radius:9px;border:2px solid transparent;cursor:pointer;background:#fff;min-width:0}
+.lyr:hover{background:var(--hover)}
+.lyr.on{border-color:var(--accent);background:var(--accent-soft)}
+.lyr.off .lyth,.lyr.off .lynm{opacity:.4}
+.lyr.dragging{opacity:.4}
+.lyr.drop-before{box-shadow:0 -3px 0 -1px var(--sel)}
+.lyr.drop-after{box-shadow:0 3px 0 -1px var(--sel)}
+.lyr.fixed{cursor:default;background:transparent;border-style:dashed;border-color:var(--line)}
+.lygrip{color:var(--muted);cursor:grab;font-size:13px;letter-spacing:-2px;flex:none;width:12px}
+.lyth{width:40px;height:30px;flex:none;border-radius:5px;background:#f3eee6;border:1px solid var(--line)}
+.lynm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}
+.lynm input{padding:2px 5px}
+.lybadge{font-size:9px;font-weight:700;background:#7a3fd1;color:#fff;border-radius:6px;padding:1px 5px;flex:none}
+.lyr .ib{width:26px;height:26px;padding:0;border-color:transparent;background:transparent;flex:none;font-size:14px;line-height:1}
+.lyr .ib:hover{background:#fff;border-color:var(--line)}
+.lyr .ib.act{color:var(--accent)}
+/* cropping on the page */
+#cropBar{position:absolute;top:10px;left:10px;right:10px;margin:0 auto;width:fit-content;z-index:5;display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:center;
+  background:var(--panel);border:2px solid var(--ink);border-radius:12px;padding:6px 8px 6px 12px;box-shadow:0 3px 0 var(--ink);}
+#cropBar span{font-size:13px;color:var(--muted)}
+#cropBar b{color:var(--ink)}
 details.tipbox{margin-top:14px;font-size:12px;color:var(--muted)}
 details.tipbox summary{cursor:pointer;font-weight:600}
 details.tipbox pre{background:#f6f2ea;padding:8px;border-radius:8px;white-space:pre-wrap;color:var(--ink)}
@@ -219,6 +243,7 @@ dialog::backdrop{background:rgba(30,25,20,.45)}
       </div>
     </div>
     <div id="viewport">
+      <div id="cropBar" hidden><span id="cropMsg"></span><button id="cropReset">Reset</button><button id="cropCancel">Cancel</button><button id="cropDone" class="primary">Done</button></div>
       <div id="canvasWrap"><canvas id="cv"></canvas></div>
       <div id="empty" hidden>
         <div class="emptycard">
@@ -239,6 +264,7 @@ dialog::backdrop{background:rgba(30,25,20,.45)}
     <div class="tabs" role="tablist">
       <button class="tab on" data-tab="style" role="tab">Style</button>
       <button class="tab" data-tab="page" role="tab">Page</button>
+      <button class="tab" data-tab="layers" role="tab">Layers</button>
       <button class="tab" data-tab="script" role="tab">Text file</button>
       <button class="tab" data-tab="book" role="tab">Book</button>
     </div>
@@ -357,6 +383,7 @@ dialog::backdrop{background:rgba(30,25,20,.45)}
         <div class="sec" id="secPanelPic">
           <div class="sech">Picture in this panel</div>
           <div class="btns"><button id="ppChoose">Choose picture…</button><button id="ppRemove">Remove picture</button></div>
+          <button id="ppAdjust" class="wide" style="margin-top:6px">✂ Move &amp; zoom the picture on the page</button>
           <div id="ppKnobs">
             <label class="fl">Zoom</label><input type="range" data-k="imgZoom" min="1" max="4" step="0.01">
             <label class="fl">Slide left / right</label><input type="range" data-k="imgOX" min="-0.5" max="0.5" step="0.005">
@@ -371,6 +398,7 @@ dialog::backdrop{background:rgba(30,25,20,.45)}
             <button data-act="back" title="Send backward">Backward</button>
             <button data-act="bottom" title="Send to back">To back</button>
           </div>
+          <button id="bCrop" class="wide" style="margin-top:6px">✂ Crop this picture</button>
           <div class="btns">
             <button data-act="dup">Duplicate</button>
             <button data-act="del" class="danger">Delete</button>
@@ -381,6 +409,7 @@ dialog::backdrop{background:rgba(30,25,20,.45)}
     </div>
 
     <div class="tabbody" id="tab-page" hidden></div>
+    <div class="tabbody" id="tab-layers" hidden></div>
     <div class="tabbody" id="tab-script" hidden></div>
     <div class="tabbody" id="tab-book" hidden></div>
   </aside>
@@ -506,6 +535,8 @@ dialog::backdrop{background:rgba(30,25,20,.45)}
       <li><b>Book format</b> (Book tab): picture book, comic, graphic novel, manga, storybook, pop-up / interactive or webtoon. It sets the page size, black and white for manga, and how the flipbook reads: left to right, right to left, or scrolling.</li>
       <li><b>Panels</b> adds comic panel grids or picture + text layouts. Double-click a panel to put a picture in it, then zoom and slide it in the Style tab.</li>
       <li><b>✨ Magic</b> (toolbar, or the top of the Style tab): click a box or picture, then make it a <b>lift-the-flap or door</b> (opens from the top, bottom, left or right), a <b>pull tab</b> that slides out, a <b>pop-up</b> that springs off the page, a <b>spin wheel</b>, a <b>tap-to-move</b> piece (bounce, wiggle, spin, grow, jump, shake), a <b>surprise</b>, or a <b>find-it</b> hunt.</li>
+      <li><b>Layers</b> tab: every box and picture on the page, front to back. Drag to change which is in front, 👁 to hide one, 🔒 to lock it so it can't be moved by accident, and double-click a name to rename it.</li>
+      <li><b>Crop</b> a picture right on the page: double-click it (or press <b>✂ Crop</b> in the Style tab, or the Page tab for a page's own picture), drag the corners and edges, then press <b>Done</b> or Enter. Double-click a panel's picture to slide and zoom it inside the frame.</li>
       <li><b>Hidden pictures:</b> flaps and pull tabs can hide a picture underneath — choose it under <b>Hidden underneath</b> and tick <b>Peek</b> to see it while you work. Flaps can also have a picture on their back.</li>
       <li><b>Text file:</b> open a .txt file in the <b>Text file</b> tab, then click a passage to put it on the page. Start lines with <b>Page 3:</b> and use <b>Place all</b> to fill the whole book at once.</li>
       <li><b>Export</b> works for every book format: flipbook, PDF (single pages or two-page spreads), pictures, comic file (.cbz), eBook (.epub), webtoon strip and video. The cards marked <b>Best</b> fit the format you picked in the Book tab. Lift-the-flap, surprise and find-it pages only move in the flipbook.</li>
@@ -684,14 +715,15 @@ function commit(){
 }
 const commitSoon = debounce(commit, 450);
 function restoreSnap(s){
+  CROP = null; $('#cropBar').hidden = true;
   S = JSON.parse(s);
   cur = clamp(cur, 0, Math.max(0, S.pages.length - 1));
   if (!selObj()) selId = null;
   renderAll(); afterChange(true);
 }
-function undo(){ commitSoon.flush?.(); if (hi > 0){ hi--; restoreSnap(hist[hi]); } }
+function undo(){ if (CROP) finishCrop(false); commitSoon.flush?.(); if (hi > 0){ hi--; restoreSnap(hist[hi]); } }
 function redo(){ if (hi < hist.length - 1){ hi++; restoreSnap(hist[hi]); } }
-function afterChange(){ updateThumbs(); updateUndo(); autosaveSoon(); if (!$('#tab-book').hidden) renderBookTab(); }
+function afterChange(){ updateThumbs(); updateUndo(); autosaveSoon(); if (!$('#tab-book').hidden) renderBookTab(); renderLayers(); }
 function updateUndo(){ $('#bUndo').disabled = hi <= 0; $('#bRedo').disabled = hi >= hist.length - 1; }
 
 // ---------- autosave (IndexedDB, this browser only) ----------
@@ -1086,7 +1118,7 @@ function drawObject(ctx, o){
   ctx.globalAlpha = o.opacity ?? 1; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
   if (o.type === 'image'){
     const im = IMG.get(o.imageId), sw = o.strokeW || 0;
-    if (im) ctx.drawImage(im.el, o.x, o.y, o.w, o.h);
+    if (im) drawCropped(ctx, im, o.crop, o.x, o.y, o.w, o.h);
     else { ctx.fillStyle = '#ddd'; ctx.fillRect(o.x, o.y, o.w, o.h); }
     const rect = () => { ctx.beginPath(); ctx.rect(o.x + sw/2, o.y + sw/2, o.w - sw, o.h - sw); };
     rect(); strokeBorder(ctx, o, rect);
@@ -1126,10 +1158,11 @@ function renderPage(ctx, p, scale){
   ctx.fillStyle = p.bg || '#fff'; ctx.fillRect(0, 0, p.w, p.h);
   if (p.imageId){
     const im = IMG.get(p.imageId);
-    if (im) ctx.drawImage(im.el, 0, 0, p.w, p.h);
+    if (im) drawCropped(ctx, im, p.crop, 0, 0, p.w, p.h);
     else { ctx.fillStyle = '#eee'; ctx.fillRect(0, 0, p.w, p.h); ctx.fillStyle = '#999'; ctx.font = `${p.w*.04}px sans-serif`; ctx.textAlign = 'center'; ctx.fillText('Missing picture', p.w/2, p.h/2); }
   }
   for (const o of p.objects){
+    if (o.hidden) continue;
     // a flap or pull tab can hide a picture underneath it
     if (o.underImageId && ['flap', 'pull'].includes(o.role) && (!EDITOR_DRAW || o.peek)) drawUnder(ctx, o);
     if (o.underOnly) continue;
@@ -1140,6 +1173,11 @@ function renderPage(ctx, p, scale){
     drawObject(ctx, o);
   }
   ctx.restore();
+}
+// crop = part of the picture to show, as fractions of its width and height
+function drawCropped(ctx, im, c, x, y, w, h){
+  if (!c) return ctx.drawImage(im.el, x, y, w, h);
+  ctx.drawImage(im.el, c.x*im.w, c.y*im.h, Math.max(1e-3, c.w)*im.w, Math.max(1e-3, c.h)*im.h, x, y, w, h);
 }
 function drawUnder(ctx, o){
   const im = IMG.get(o.underImageId); if (!im) return;
@@ -1185,7 +1223,7 @@ function draw(){
   // badges for flipbook-only interactive pieces
   cx.font = '600 10px system-ui, sans-serif'; cx.textBaseline = 'middle'; cx.textAlign = 'left';
   for (const ob of p.objects){
-    let lab = ROLE_BADGE[ob.role]; if (!lab) continue;
+    let lab = ROLE_BADGE[ob.role]; if (!lab || ob.hidden) continue;
     if (ob.role === 'pull') lab += ' ' + (PULL_ARROW[ob.pullDir] || '→');
     if (ob.role === 'flap' && ob.hinge && ob.hinge !== 'top') lab = ob.hinge === 'bottom' ? 'FLAP ↓' : 'DOOR';
     const w = cx.measureText(lab).width + 12, bx = ob.x*s + 2, by = ob.y*s + 2;
@@ -1198,9 +1236,18 @@ function draw(){
     if (guides.h != null){ cx.beginPath(); cx.moveTo(0, guides.h*s); cx.lineTo(p.w*s, guides.h*s); cx.stroke(); }
     cx.setLineDash([]);
   }
+  if (CROP) return drawCropOverlay(p, s);
   if (!o) return;
-  cx.strokeStyle = '#7c3aed'; cx.lineWidth = 1.5; cx.setLineDash([5, 4]);
+  cx.strokeStyle = o.locked || o.hidden ? '#9a90b0' : '#7c3aed'; cx.lineWidth = 1.5; cx.setLineDash([5, 4]);
   cx.strokeRect(o.x*s, o.y*s, o.w*s, o.h*s); cx.setLineDash([]);
+  if (o.locked || o.hidden){
+    const lab = o.hidden ? 'hidden' : '🔒 locked';
+    cx.font = '600 11px system-ui, sans-serif'; cx.textBaseline = 'middle'; cx.textAlign = 'left';
+    const w = cx.measureText(lab).width + 12; cx.fillStyle = '#6b6385';
+    cx.beginPath(); cx.roundRect ? cx.roundRect(o.x*s, o.y*s - 20, w, 17, 8) : cx.rect(o.x*s, o.y*s - 20, w, 17); cx.fill();
+    cx.fillStyle = '#fff'; cx.fillText(lab, o.x*s + 6, o.y*s - 11.5);
+    return;
+  }
   cx.fillStyle = '#fff';
   for (const [, hx, hy] of handles(o)){ cx.fillRect(hx*s - 5, hy*s - 5, 10, 10); cx.strokeRect(hx*s - 5, hy*s - 5, 10, 10); }
   if (hasTail(o)){
@@ -1212,18 +1259,20 @@ function draw(){
 function evPt(e){ const r = cv.getBoundingClientRect(); return {x:(e.clientX - r.left)/view.scale, y:(e.clientY - r.top)/view.scale}; }
 function hitHandle(o, pt){
   const r = 8 / view.scale;
+  if (o.locked || o.hidden) return null;
   if (hasTail(o)){ const t = tailPt(o); if (Math.hypot(pt.x - t.x, pt.y - t.y) < r*1.4) return 'tail'; }
   for (const [n, hx, hy] of handles(o)) if (Math.abs(pt.x - hx) < r && Math.abs(pt.y - hy) < r) return n;
   return null;
 }
 function hitObj(pt){
   const p = page();
-  for (let i = p.objects.length - 1; i >= 0; i--){ const o = p.objects[i]; if (pt.x >= o.x && pt.x <= o.x + o.w && pt.y >= o.y && pt.y <= o.y + o.h) return o; }
+  for (let i = p.objects.length - 1; i >= 0; i--){ const o = p.objects[i]; if (o.hidden || o.locked) continue; if (pt.x >= o.x && pt.x <= o.x + o.w && pt.y >= o.y && pt.y <= o.y + o.h) return o; }
   return null;
 }
 const CURSORS = {nw:'nwse-resize', se:'nwse-resize', ne:'nesw-resize', sw:'nesw-resize', n:'ns-resize', s:'ns-resize', e:'ew-resize', w:'ew-resize', tail:'crosshair'};
 cv.addEventListener('pointerdown', e => {
   if (e.button !== 0 || !page()) return;
+  if (CROP){ cropDown(e); return; }
   const pt = evPt(e), o = selObj();
   const hd = o ? hitHandle(o, pt) : null;
   if (hd) drag = {mode: hd === 'tail' ? 'tail' : 'resize', hd, start:pt, orig:{...o}, o, moved:false};
@@ -1237,6 +1286,7 @@ cv.addEventListener('pointerdown', e => {
 });
 cv.addEventListener('pointermove', e => {
   const pt = evPt(e), p = page(); if (!p) return;
+  if (CROP){ cropMove(e, pt); return; }
   if (!drag){
     const o = selObj(), hd = o && hitHandle(o, pt);
     cv.style.cursor = hd ? CURSORS[hd] : hitObj(pt) ? 'move' : 'default';
@@ -1271,11 +1321,14 @@ cv.addEventListener('pointermove', e => {
   }
   draw();
 });
-function endDrag(){ if (drag && drag.moved) commit(); drag = null; guides = null; draw(); }
+function endDrag(){ if (CROP){ if (CROP.drag){ CROP.drag = null; } draw(); return; } if (drag && drag.moved) commit(); drag = null; guides = null; draw(); }
 cv.addEventListener('pointerup', endDrag);
 cv.addEventListener('pointercancel', endDrag);
 cv.addEventListener('dblclick', e => {
+  if (CROP) return;
   const h = page() && hitObj(evPt(e));
+  if (h && h.type === 'image' && IMG.get(h.imageId)){ select(h.id); startCrop('image'); return; }
+  if (h && h.type === 'panel' && h.imageId && IMG.get(h.imageId) && !h.text){ select(h.id); startCrop('panel'); return; }
   if (h && h.type === 'panel' && !h.text){ select(h.id); $('#inPanelImg').click(); return; }
   if (h && h.type !== 'image'){ select(h.id); showTab('style'); $('#fText').focus(); $('#fText').select(); }
 });
@@ -1291,7 +1344,8 @@ $('#zFit').onclick = () => setZoom(1);
 window.addEventListener('resize', debounce(layoutCanvas, 80));
 
 function select(id){
-  selId = id; syncStyleForm();
+  if (CROP && (!CROP.o || CROP.o.id !== id)) finishCrop(true);
+  selId = id; syncStyleForm(); markLayerSel();
   if (id && !$('#tab-page').hidden) showTab('style');
 }
 
@@ -1486,7 +1540,8 @@ function syncStyleForm(){
   $('#tailNote').hidden = !showTail;
   $('#patOpts').hidden = getK(o, 'pattern') === 'none';
   $('#secPanelPic').hidden = o.type !== 'panel';
-  $('#ppKnobs').hidden = $('#ppRemove').hidden = !o.imageId;
+  $('#ppKnobs').hidden = $('#ppRemove').hidden = $('#ppAdjust').hidden = !o.imageId;
+  $('#bCrop').hidden = !isImg;
   const role = getK(o, 'role');
   $('#roleNote').textContent = ROLE_NOTE[role] || '';
   $('#rowHinge').hidden = role !== 'flap'; $('#rowBack').hidden = role !== 'flap';
@@ -1516,7 +1571,9 @@ $('#styleForm').addEventListener('click', e => {
   else if (e.target.closest('#fFit')){ fitToText(o); }
   else if (e.target.closest('#fShuffle')){ o.seed = Math.floor(Math.random()*1e9); }
   else if (e.target.closest('#ppChoose')){ $('#inPanelImg').click(); return; }
-  else if (e.target.closest('#ppRemove')){ o.imageId = null; o.imgZoom = o.imgOX = o.imgOY = null; }
+  else if (e.target.closest('#ppAdjust')){ startCrop('panel'); return; }
+  else if (e.target.closest('#bCrop')){ startCrop('image'); return; }
+  else if (e.target.closest('#ppRemove')){ if (CROP) finishCrop(false); o.imageId = null; o.imgZoom = o.imgOX = o.imgOY = null; }
   else if (e.target.closest('#mgUnder')){ magicTarget = 'underImageId'; $('#inMagicImg').click(); return; }
   else if (e.target.closest('#mgBack')){ magicTarget = 'backImageId'; $('#inMagicImg').click(); return; }
   else if (e.target.closest('#mgUnderX')){ o.underImageId = null; o.peek = false; }
@@ -1539,8 +1596,9 @@ $('#styleForm').addEventListener('click', e => {
 // ---------- tabs ----------
 function showTab(name){
   $$('.tab').forEach(t => t.classList.toggle('on', t.dataset.tab === name));
-  for (const n of ['style','page','script','book']) $('#tab-' + n).hidden = n !== name;
+  for (const n of ['style','page','layers','script','book']) $('#tab-' + n).hidden = n !== name;
   if (name === 'book') renderBookTab();
+  if (name === 'layers') renderLayers();
 }
 $$('.tab').forEach(t => t.onclick = () => showTab(t.dataset.tab));
 
@@ -1556,7 +1614,7 @@ function labels(){
 }
 const thumbCache = new Map();
 function thumbFor(p){
-  const key = JSON.stringify([p.w, p.h, p.bg, p.imageId, p.objects, !!IMG.get(p.imageId), !!S.bw]);
+  const key = JSON.stringify([p.w, p.h, p.bg, p.imageId, p.crop, p.objects, !!IMG.get(p.imageId), !!S.bw]);
   const c = thumbCache.get(p.id);
   if (c && c.key === key) return c.url;
   const s = 240 / Math.max(p.w, p.h), t = document.createElement('canvas');
@@ -1583,11 +1641,12 @@ function renderPageList(){
 }
 function setPage(i){
   if (!S.pages.length) return;
+  if (CROP) finishCrop(true);
   commitSoon.flush?.();
   cur = clamp(i, 0, S.pages.length - 1); selId = null;
   $$('#pageList .pg').forEach((el, j) => el.classList.toggle('active', j === cur));
   const a = $('#pageList .pg.active'); if (a) a.scrollIntoView({block:'nearest'});
-  layoutCanvas(); renderPageTab(); syncStyleForm();
+  layoutCanvas(); renderPageTab(); syncStyleForm(); renderLayers();
 }
 function movePage(from, to){
   if (to > from) to--;
@@ -1678,7 +1737,7 @@ async function replacePicture(file){
         if (o.tStrokeW) o.tStrokeW = Math.round(o.tStrokeW*sf);
       }
     }
-    p.w = im.w; p.h = im.h; p.imageId = id;
+    p.w = im.w; p.h = im.h; p.imageId = id; p.crop = null;
     commit(); renderAll(); toast('Picture replaced — your text boxes were kept');
   } catch(e){ toast("Couldn't read that picture"); }
 }
@@ -1733,7 +1792,7 @@ function renderPageTab(){
     <div class="sec">
       <div class="sech">Picture</div>
       ${p.imageId ? `<p class="note">${p.w} × ${p.h} pixels</p>
-        <div class="btns"><button id="pReplace">Replace picture…</button><button id="pRemove">Remove picture</button></div>
+        <div class="btns"><button id="pCrop">✂ Crop picture</button><button id="pReplace">Replace picture…</button><button id="pRemove">Remove picture</button></div>
         <p class="note">Got an updated drawing? Replace it here and your text boxes stay where they are.</p>`
       : `<button id="pReplace" class="wide">Add a picture to this page…</button>
         <label class="fl" for="pPreset">Page size</label>
@@ -1755,7 +1814,8 @@ function renderPageTab(){
   $('#pName').oninput = e => { p.name = e.target.value; commitSoon(); renderPageList(); };
   $('#pBg').oninput = e => { p.bg = e.target.value; draw(); commitSoon(); };
   $('#pReplace').onclick = () => $('#inReplace').click();
-  if ($('#pRemove')) $('#pRemove').onclick = () => { p.imageId = null; commit(); renderAll(); };
+  if ($('#pRemove')) $('#pRemove').onclick = () => { p.imageId = null; p.crop = null; commit(); renderAll(); };
+  if ($('#pCrop')) $('#pCrop').onclick = () => startCrop('page');
   const setSize = (w, h) => { if (!(w >= 50 && h >= 50)) return; p.w = Math.round(w); p.h = Math.round(h); S.defaultW = p.w; S.defaultH = p.h; layoutCanvas(); commit(); };
   if ($('#pPreset')){
     $('#pPreset').onchange = e => { if (!e.target.value) return; const [w, h] = e.target.value.split('x').map(Number); setSize(w, h); renderPageTab(); };
@@ -2301,7 +2361,7 @@ async function flipPageData(p, max, label){
     paint(g); return c.toDataURL('image/png');
   };
   for (const o of p.objects){
-    if (!ROLE_BADGE[o.role]) continue;
+    if (!ROLE_BADGE[o.role] || o.hidden) continue;
     const b = objBounds(o, o.role !== 'find');
     const e = {k:o.role, x:b.x0/p.w*100, y:b.y0/p.h*100, w:(b.x1 - b.x0)/p.w*100, h:(b.y1 - b.y0)/p.h*100};
     if (lifted(o)) e.src = layer(b, g => drawObject(g, o));
@@ -2704,6 +2764,11 @@ window.addEventListener('keydown', e => {
   const tag = document.activeElement?.tagName, typing = /INPUT|TEXTAREA|SELECT/.test(tag), mod = e.ctrlKey || e.metaKey, k = e.key.toLowerCase();
   if (mod && k === 's'){ e.preventDefault(); saveProject(); return; }
   if (e.key === 'Escape' && !$('#gallery').hidden){ closeGallery(); return; }
+  if (CROP && !typing){
+    if (e.key === 'Enter'){ e.preventDefault(); finishCrop(true); return; }
+    if (e.key === 'Escape'){ e.preventDefault(); finishCrop(false); return; }
+    if (!(mod && /[zy]/.test(k))){ if (e.key === 'Delete' || e.key === 'Backspace' || e.key.startsWith('Arrow')) e.preventDefault(); return; }
+  }
   if (document.querySelector('dialog[open]') || typing) return;
   if (mod && k === 'z'){ e.preventDefault(); e.shiftKey ? redo() : undo(); return; }
   if (mod && k === 'y'){ e.preventDefault(); redo(); return; }
@@ -2721,6 +2786,7 @@ window.addEventListener('keydown', e => {
     if (e.key === 'ArrowUp' || e.key === 'ArrowLeft'){ e.preventDefault(); setPage(cur - 1); }
     return;
   }
+  if (o.locked && (e.key === 'Delete' || e.key === 'Backspace' || e.key.startsWith('Arrow'))){ e.preventDefault(); toast('This one is locked — unlock it in the Layers tab'); return; }
   if (e.key === 'Delete' || e.key === 'Backspace'){ e.preventDefault(); deleteSel(); }
   else if (mod && k === 'd'){ e.preventDefault(); duplicateSel(); }
   else if (e.key === 'Escape'){ select(null); draw(); }
@@ -2733,10 +2799,290 @@ window.addEventListener('keydown', e => {
 });
 window.addEventListener('beforeunload', () => { commitSoon.flush?.(); });
 
+// ---------- layers ----------
+const TYPE_NAME = {text:'Words', caption:'Caption', speech:'Speech bubble', thought:'Thought bubble', shout:'Shout', rect:'Box', round:'Rounded box', ellipse:'Oval', panel:'Panel', image:'Picture'};
+function layerName(o){
+  if (o.name) return o.name;
+  const t = (o.text || '').replace(/\s+/g, ' ').trim();
+  if (t) return t.length > 28 ? t.slice(0, 27) + '…' : t;
+  if (o.type === 'panel') return o.imageId ? 'Panel with picture' : 'Empty panel';
+  return TYPE_NAME[o.type] || (SHAPES.find(([v]) => v === o.type) || [, 'Box'])[1];
+}
+function layerThumb(c, o){
+  const g = c.getContext('2d'), W = c.width, H = c.height, b = objBounds(o), bw = b.x1 - b.x0, bh = b.y1 - b.y0;
+  const s = Math.min(W/bw, H/bh);
+  g.clearRect(0, 0, W, H); g.save(); g.translate((W - bw*s)/2, (H - bh*s)/2); g.scale(s, s); g.translate(-b.x0, -b.y0);
+  EDITOR_DRAW = true; try { drawObject(g, {...o, opacity:1}); } finally { EDITOR_DRAW = false; }
+  g.restore();
+}
+function markLayerSel(){ $$('#tab-layers .lyr[data-id]').forEach(r => r.classList.toggle('on', r.dataset.id === selId)); }
+function renderLayers(){
+  const el = $('#tab-layers'); if (!el || el.hidden) return;
+  if (el.contains(document.activeElement) && document.activeElement.tagName === 'INPUT') return;
+  const p = page();
+  if (!p){ el.innerHTML = '<div class="empty-note">Add a page to get started.</div>'; return; }
+  const n = p.objects.length;
+  el.innerHTML = `
+    <div class="sec">
+      <div class="sech">Layers on this page</div>
+      <p class="lyhint">${n ? 'The top of the list is in front. Drag to reorder. Double-click a name to rename it.' : 'Nothing on this page yet. Add words, bubbles or pictures with the toolbar.'}</p>
+      <div class="lylist" id="lyList">
+        ${p.objects.map((o, i) => ({o, i})).reverse().map(({o, i}) => `
+          <div class="lyr${o.id === selId ? ' on' : ''}${o.hidden ? ' off' : ''}" draggable="true" data-i="${i}" data-id="${o.id}">
+            <span class="lygrip" aria-hidden="true">⋮⋮</span>
+            <canvas class="lyth" width="80" height="60"></canvas>
+            <span class="lynm" title="${esc(layerName(o))}">${esc(layerName(o))}</span>
+            ${ROLE_BADGE[o.role] ? `<span class="lybadge">${ROLE_BADGE[o.role]}</span>` : ''}
+            <button class="ib${o.hidden ? '' : ' act'}" data-ly="hide" title="${o.hidden ? 'Show' : 'Hide'}" aria-label="${o.hidden ? 'Show' : 'Hide'} ${esc(layerName(o))}">${o.hidden ? '◌' : '👁'}</button>
+            <button class="ib${o.locked ? ' act' : ''}" data-ly="lock" title="${o.locked ? 'Unlock' : 'Lock so it can’t be moved'}" aria-label="${o.locked ? 'Unlock' : 'Lock'} ${esc(layerName(o))}">${o.locked ? '🔒' : '🔓'}</button>
+          </div>`).join('')}
+        <div class="lyr fixed">
+          <span class="lygrip"></span>
+          <canvas class="lyth" width="80" height="60" id="lyBg"></canvas>
+          <span class="lynm">${p.imageId ? 'Page picture' : 'Page background'}</span>
+          ${p.imageId ? '<button class="ib" data-ly="cropbg" title="Crop the page picture" aria-label="Crop the page picture">✂</button>' : ''}
+        </div>
+      </div>
+    </div>
+    <div class="sec">
+      <div class="btns">
+        <button data-ly="showall"${p.objects.some(o => o.hidden) ? '' : ' disabled'}>Show all</button>
+        <button data-ly="unlockall"${p.objects.some(o => o.locked) ? '' : ' disabled'}>Unlock all</button>
+      </div>
+      <p class="note">Hidden layers are left out of every export. Locked layers can still be styled, just not moved, resized or deleted by accident.</p>
+    </div>`;
+  el.querySelectorAll('.lyr[data-i]').forEach(r => layerThumb(r.querySelector('canvas'), p.objects[+r.dataset.i]));
+  const bg = $('#lyBg'), g = bg.getContext('2d'), s = Math.min(bg.width/p.w, bg.height/p.h);
+  g.fillStyle = '#f3eee6'; g.fillRect(0, 0, bg.width, bg.height);
+  g.save(); g.translate((bg.width - p.w*s)/2, (bg.height - p.h*s)/2); g.scale(s, s);
+  g.fillStyle = p.bg || '#fff'; g.fillRect(0, 0, p.w, p.h);
+  const im = p.imageId && IMG.get(p.imageId); if (im) drawCropped(g, im, p.crop, 0, 0, p.w, p.h);
+  g.restore();
+}
+(function(){
+  const el = $('#tab-layers'); let from = null;
+  const objAt = r => page()?.objects[+r.dataset.i];
+  el.addEventListener('click', e => {
+    const p = page(); if (!p) return;
+    const b = e.target.closest('[data-ly]'), r = e.target.closest('.lyr[data-i]');
+    if (b){
+      const a = b.dataset.ly, o = r && objAt(r);
+      if (a === 'hide' && o){ o.hidden = !o.hidden; if (o.hidden && o.id === selId && CROP) finishCrop(true); }
+      else if (a === 'lock' && o){ o.locked = !o.locked; }
+      else if (a === 'showall') p.objects.forEach(x => x.hidden = false);
+      else if (a === 'unlockall') p.objects.forEach(x => x.locked = false);
+      else if (a === 'cropbg'){ startCrop('page'); return; }
+      commit(); draw(); syncStyleForm(); return;
+    }
+    if (r && !e.target.closest('input')){ const o = objAt(r); if (o){ select(o.id); draw(); } }
+  });
+  el.addEventListener('dblclick', e => {
+    const nm = e.target.closest('.lyr[data-i] .lynm'); if (!nm) return;
+    const o = objAt(nm.closest('.lyr')); if (!o) return;
+    nm.innerHTML = `<input type="text" value="${esc(o.name || layerName(o))}" aria-label="Layer name">`;
+    const inp = nm.querySelector('input'); inp.focus(); inp.select();
+    let done = false;
+    const finish = save => { if (done) return; done = true; if (save){ const v = inp.value.trim(); o.name = v && v !== layerName({...o, name:''}) ? v : ''; } inp.blur(); commit(); renderLayers(); };
+    inp.addEventListener('keydown', ev => { ev.stopPropagation(); if (ev.key === 'Enter') finish(true); if (ev.key === 'Escape') finish(false); });
+    inp.addEventListener('blur', () => finish(true));
+  });
+  const clear = () => el.querySelectorAll('.drop-before,.drop-after,.dragging').forEach(x => x.classList.remove('drop-before', 'drop-after', 'dragging'));
+  el.addEventListener('dragstart', e => { const r = e.target.closest('.lyr[data-i]'); if (!r) return; from = +r.dataset.i; r.classList.add('dragging'); e.dataTransfer.effectAllowed = 'move'; try { e.dataTransfer.setData('text/plain', 'layer'); } catch(_) {} });
+  el.addEventListener('dragover', e => {
+    if (from == null) return; const r = e.target.closest('.lyr[data-i]'); if (!r) return;
+    e.preventDefault(); e.stopPropagation(); clear(); el.querySelector(`.lyr[data-i="${from}"]`)?.classList.add('dragging');
+    const box = r.getBoundingClientRect(); r.classList.add(e.clientY < box.top + box.height/2 ? 'drop-before' : 'drop-after');
+  });
+  el.addEventListener('drop', e => {
+    if (from == null) return; e.preventDefault(); e.stopPropagation();
+    const r = e.target.closest('.lyr[data-i]'), p = page();
+    if (r && p){
+      const box = r.getBoundingClientRect(), above = e.clientY < box.top + box.height/2;
+      // the list shows front first, so "above" in the list means later in the array
+      let to = +r.dataset.i + (above ? 1 : 0);
+      const [o] = p.objects.splice(from, 1); if (to > from) to--;
+      p.objects.splice(to, 0, o); commit(); draw();
+    }
+    from = null; clear();
+  });
+  el.addEventListener('dragend', () => { from = null; clear(); });
+})();
+
+// ---------- cropping, right on the page ----------
+// image: trim a picture box (the picture keeps its size, the box shrinks to what's left)
+// page:  trim the page's own picture; the kept part fills the page (keeps the page's shape)
+// panel: slide and zoom a picture inside a comic panel frame
+let CROP = null;
+const CROP_MSG = {
+  image:'<b>Crop:</b> drag the corners and edges · drag inside to move',
+  page:'<b>Crop the page picture:</b> drag a corner · drag inside to move',
+  panel:'<b>Fit the picture:</b> drag it to slide · drag a corner to zoom',
+};
+function startCrop(kind){
+  const p = page(); if (!p) return;
+  if (CROP) finishCrop(true);
+  let c;
+  if (kind === 'page'){
+    const im = p.imageId && IMG.get(p.imageId); if (!im) return toast('This page has no picture to crop');
+    const s = Math.min(p.w/im.w, p.h/im.h), F = {w:im.w*s, h:im.h*s}; F.x = (p.w - F.w)/2; F.y = (p.h - F.h)/2;
+    const k = p.crop || null, r = k ? {x:F.x + k.x*F.w, y:F.y + k.y*F.h, w:k.w*F.w, h:k.h*F.h} : fitAspect(F, p.w/p.h);
+    c = {kind, o:null, p, im, F, r, aspect:p.w/p.h, orig:p.crop ? {...p.crop} : null};
+  } else {
+    const o = selObj(); if (!o) return;
+    const im = o.imageId && IMG.get(o.imageId); if (!im) return toast('Add a picture first');
+    if (o.locked) return toast('This one is locked — unlock it in the Layers tab');
+    if (kind === 'image'){
+      const k = o.crop || {x:0, y:0, w:1, h:1}, F = {w:o.w/k.w, h:o.h/k.h}; F.x = o.x - k.x*F.w; F.y = o.y - k.y*F.h;
+      c = {kind, o, p, im, F, r:{x:o.x, y:o.y, w:o.w, h:o.h}, aspect:null, orig:{x:o.x, y:o.y, w:o.w, h:o.h, crop:o.crop ? {...o.crop} : null}};
+    } else {
+      c = {kind:'panel', o, p, im, F:panelFull(o, im), r:{x:o.x, y:o.y, w:o.w, h:o.h}, orig:{imgZoom:o.imgZoom, imgOX:o.imgOX, imgOY:o.imgOY}};
+    }
+  }
+  CROP = c;
+  $('#cropMsg').innerHTML = CROP_MSG[c.kind]; $('#cropBar').hidden = false;
+  draw();
+}
+function fitAspect(F, ar){
+  let w = F.w, h = w/ar; if (h > F.h){ h = F.h; w = h*ar; }
+  return {x:F.x + (F.w - w)/2, y:F.y + (F.h - h)/2, w, h};
+}
+function panelFull(o, im){
+  const z = o.imgZoom ?? 1, sc = Math.max(o.w/im.w, o.h/im.h)*z, dw = im.w*sc, dh = im.h*sc;
+  return {x:o.x + (o.w - dw)/2 - (o.imgOX ?? 0)*(dw - o.w), y:o.y + (o.h - dh)/2 - (o.imgOY ?? 0)*(dh - o.h), w:dw, h:dh};
+}
+function applyCrop(){
+  const c = CROP; if (!c) return;
+  const {F, r} = c, full = Math.abs(r.x - F.x) < .5 && Math.abs(r.y - F.y) < .5 && Math.abs(r.w - F.w) < .5 && Math.abs(r.h - F.h) < .5;
+  const frac = () => ({x:clamp((r.x - F.x)/F.w, 0, 1), y:clamp((r.y - F.y)/F.h, 0, 1), w:clamp(r.w/F.w, .001, 1), h:clamp(r.h/F.h, .001, 1)});
+  if (c.kind === 'image'){
+    const o = c.o; o.x = Math.round(r.x); o.y = Math.round(r.y); o.w = Math.max(1, Math.round(r.w)); o.h = Math.max(1, Math.round(r.h));
+    o.crop = full ? null : frac();
+  } else if (c.kind === 'page'){
+    c.p.crop = full && Math.abs(c.aspect - F.w/F.h) < .002 ? null : frac();
+  } else {
+    const o = c.o, base = Math.max(o.w/c.im.w, o.h/c.im.h);
+    o.imgZoom = clamp(F.w/(c.im.w*base), 1, 8);
+    o.imgOX = F.w - o.w > .5 ? clamp((o.x + (o.w - F.w)/2 - F.x)/(F.w - o.w), -.5, .5) : 0;
+    o.imgOY = F.h - o.h > .5 ? clamp((o.y + (o.h - F.h)/2 - F.y)/(F.h - o.h), -.5, .5) : 0;
+  }
+}
+function finishCrop(keep){
+  const c = CROP; if (!c) return;
+  if (keep) applyCrop();
+  else if (c.kind === 'page') c.p.crop = c.orig;
+  else Object.assign(c.o, c.orig);
+  CROP = null; $('#cropBar').hidden = true;
+  if (keep) commit();
+  draw(); syncStyleForm(); renderLayers();
+  if (keep && c.kind === 'page') updateThumbs();
+}
+function resetCrop(){
+  const c = CROP; if (!c) return;
+  if (c.kind === 'image') c.r = {...c.F};
+  else if (c.kind === 'page') c.r = fitAspect(c.F, c.aspect);
+  else { const o = c.o, sc = Math.max(o.w/c.im.w, o.h/c.im.h), w = c.im.w*sc, h = c.im.h*sc; c.F = {x:o.x + (o.w - w)/2, y:o.y + (o.h - h)/2, w, h}; }
+  applyCrop(); draw();
+}
+$('#cropDone').onclick = () => finishCrop(true);
+$('#cropCancel').onclick = () => finishCrop(false);
+$('#cropReset').onclick = resetCrop;
+const cropBox = c => c.kind === 'panel' ? c.F : c.r;   // the box that has handles
+function cropHit(pt){
+  const c = CROP, b = cropBox(c), r = 9 / view.scale;
+  const hs = c.kind === 'image' ? handles(b) : handles(b).filter(([n]) => n.length === 2);
+  for (const [n, hx, hy] of hs) if (Math.abs(pt.x - hx) < r && Math.abs(pt.y - hy) < r) return n;
+  const m = c.kind === 'panel' ? c.F : c.r;
+  if (pt.x >= m.x && pt.x <= m.x + m.w && pt.y >= m.y && pt.y <= m.y + m.h) return 'move';
+  return null;
+}
+function cropDown(e){
+  const pt = evPt(e), hd = cropHit(pt);
+  if (!hd){ finishCrop(true); return; }
+  CROP.drag = {hd, start:pt, F:{...CROP.F}, r:{...CROP.r}};
+  cv.setPointerCapture(e.pointerId);
+}
+function cropMove(e, pt){
+  const c = CROP;
+  if (!c.drag){ const hd = cropHit(pt); cv.style.cursor = !hd ? 'default' : hd === 'move' ? 'move' : CURSORS[hd]; return; }
+  const {hd, start, F:F0, r:r0} = c.drag, dx = pt.x - start.x, dy = pt.y - start.y, min = Math.max(8, 20 / view.scale);
+  if (c.kind === 'panel'){
+    const r = c.r; let F = {...F0};
+    if (hd === 'move'){ F.x = F0.x + dx; F.y = F0.y + dy; }
+    else {
+      // zoom around the opposite corner, keeping the picture's shape
+      const ar = F0.w/F0.h, ax = hd.includes('w') ? F0.x + F0.w : F0.x, ay = hd.includes('n') ? F0.y + F0.h : F0.y;
+      let w = hd.includes('e') ? F0.w + dx : F0.w - dx; const h0 = hd.includes('s') ? F0.h + dy : F0.h - dy;
+      w = Math.max(w, h0*ar, r.w, r.h*ar); const h = w/ar;
+      F = {w, h, x:hd.includes('w') ? ax - w : ax, y:hd.includes('n') ? ay - h : ay};
+    }
+    F.x = clamp(F.x, r.x + r.w - F.w, r.x); F.y = clamp(F.y, r.y + r.h - F.h, r.y);
+    c.F = F;
+  } else {
+    const F = c.F; let r = {...r0};
+    if (hd === 'move'){ r.x = clamp(r0.x + dx, F.x, F.x + F.w - r0.w); r.y = clamp(r0.y + dy, F.y, F.y + F.h - r0.h); }
+    else {
+      let x0 = r0.x, y0 = r0.y, x1 = r0.x + r0.w, y1 = r0.y + r0.h;
+      if (hd.includes('w')) x0 = clamp(r0.x + dx, F.x, x1 - min);
+      if (hd.includes('e')) x1 = clamp(x1 + dx, x0 + min, F.x + F.w);
+      if (hd.includes('n')) y0 = clamp(r0.y + dy, F.y, y1 - min);
+      if (hd.includes('s')) y1 = clamp(y1 + dy, y0 + min, F.y + F.h);
+      r = {x:x0, y:y0, w:x1 - x0, h:y1 - y0};
+      if (c.aspect){
+        // keep the page's shape: size from the wider pull, anchored at the opposite corner, inside the picture
+        const ar = c.aspect, ax = hd.includes('w') ? r0.x + r0.w : r0.x, ay = hd.includes('n') ? r0.y + r0.h : r0.y;
+        const maxW = Math.min(hd.includes('w') ? ax - F.x : F.x + F.w - ax, (hd.includes('n') ? ay - F.y : F.y + F.h - ay)*ar);
+        const w = clamp(Math.max(r.w, r.h*ar), min, maxW), h = w/ar;
+        r = {w, h, x:hd.includes('w') ? ax - w : ax, y:hd.includes('n') ? ay - h : ay};
+      }
+    }
+    c.r = r;
+  }
+  if (c.kind !== 'page') applyCrop();
+  draw();
+}
+function drawCropOverlay(p, s){
+  const c = CROP, g = cx, {F, r, im} = c;
+  g.save();
+  if (c.kind === 'page'){ g.fillStyle = '#2b2840'; g.fillRect(0, 0, p.w*s, p.h*s); }
+  else { g.fillStyle = 'rgba(20,16,40,.45)'; g.fillRect(0, 0, p.w*s, p.h*s); }
+  // the whole picture, faded, so you can see what's being trimmed away
+  g.globalAlpha = .45; g.drawImage(im.el, F.x*s, F.y*s, F.w*s, F.h*s); g.globalAlpha = 1;
+  // the part that stays, at full strength
+  g.save(); g.beginPath(); g.rect(r.x*s, r.y*s, r.w*s, r.h*s); g.clip();
+  if (c.kind === 'panel'){ g.scale(s, s); if (S.bw) g.filter = 'grayscale(1)'; drawObject(g, c.o); }
+  else g.drawImage(im.el, F.x*s, F.y*s, F.w*s, F.h*s);
+  g.restore();
+  // rule-of-thirds guides inside the kept part
+  g.strokeStyle = 'rgba(255,255,255,.55)'; g.lineWidth = 1;
+  for (const t of [1/3, 2/3]){
+    g.beginPath(); g.moveTo((r.x + r.w*t)*s, r.y*s); g.lineTo((r.x + r.w*t)*s, (r.y + r.h)*s);
+    g.moveTo(r.x*s, (r.y + r.h*t)*s); g.lineTo((r.x + r.w)*s, (r.y + r.h*t)*s); g.stroke();
+  }
+  g.strokeStyle = '#fff'; g.lineWidth = 2; g.strokeRect(r.x*s, r.y*s, r.w*s, r.h*s);
+  const b = cropBox(c);
+  if (c.kind === 'panel'){ g.setLineDash([6, 4]); g.strokeStyle = '#ff9f1c'; g.strokeRect(b.x*s, b.y*s, b.w*s, b.h*s); g.setLineDash([]); }
+  const hs = c.kind === 'image' ? handles(b) : handles(b).filter(([n]) => n.length === 2);
+  for (const [n, hx, hy] of hs){
+    g.fillStyle = '#ff9f1c'; g.strokeStyle = '#0f1230'; g.lineWidth = 2;
+    const L = n.length === 2 ? 14 : 10, W = 5;
+    if (n.length === 2){
+      // L-shaped corner grips
+      const sx = n.includes('w') ? 1 : -1, sy = n.includes('n') ? 1 : -1, x = hx*s, y = hy*s;
+      g.beginPath(); g.moveTo(x, y); g.lineTo(x + sx*L, y); g.lineTo(x + sx*L, y + sy*W); g.lineTo(x + sx*W, y + sy*W); g.lineTo(x + sx*W, y + sy*L); g.lineTo(x, y + sy*L); g.closePath(); g.fill(); g.stroke();
+    } else {
+      const horiz = n === 'n' || n === 's';
+      g.fillRect(hx*s - (horiz ? L : W/2), hy*s - (horiz ? W/2 : L), horiz ? L*2 : W, horiz ? W : L*2);
+      g.strokeRect(hx*s - (horiz ? L : W/2), hy*s - (horiz ? W/2 : L), horiz ? L*2 : W, horiz ? W : L*2);
+    }
+  }
+  g.restore();
+}
+
 // ---------- render all ----------
 function renderAll(){
+  if (CROP){ CROP = null; $('#cropBar').hidden = true; }
   $('#projName').value = S.name;
-  renderPageList(); layoutCanvas(); renderPageTab(); syncStyleForm(); renderScript(); renderBookTab(); updateUndo();
+  renderPageList(); layoutCanvas(); renderPageTab(); syncStyleForm(); renderScript(); renderBookTab(); updateUndo(); renderLayers();
 }
 
 // ---------- boot ----------
