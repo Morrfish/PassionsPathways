@@ -18,6 +18,7 @@ window.TB = window.TB || {};
       comic: ["#3cb4ff", "#bfe8ff", "#f2c232", "#e0a020"],
       comicnight: ["#3a2a7a", "#7a4ab8", "#5a5a7a", "#3a3a5a"],
       space: ["#0a0a2a", "#2a2a5a", "#c8c8d8", "#9a9aac"],
+      sky: ["#ffcf7a", "#fff4dc", "#f6efe0", "#e4d6b8"],
     };
     const c = sets[kind] || sets.grass;
     let g = ctx.createLinearGradient(0, 0, 0, 560); g.addColorStop(0, c[0]); g.addColorStop(1, c[1]);
@@ -33,6 +34,10 @@ window.TB = window.TB || {};
     if (kind === "comic" || kind === "comicnight") {
       ctx.fillStyle = "rgba(255,255,255,0.18)";
       for (let y = 20; y < 540; y += 36) for (let x = (y / 36) % 2 ? 18 : 0; x < W; x += 36) { ctx.beginPath(); ctx.arc(x, y, 6, 0, 7); ctx.fill(); }
+    }
+    if (kind === "sky") { // Pantheos: gold-lit clouds drifting under white stone
+      ctx.fillStyle = "rgba(255,255,255,0.55)";
+      for (let i = 0; i < 9; i++) { const x = ((i * 293 + time * 18) % (W + 300)) - 150, y = 330 + (i % 3) * 60; ctx.beginPath(); ctx.ellipse(x, y, 130, 26, 0, 0, 7); ctx.ellipse(x + 60, y - 14, 70, 22, 0, 0, 7); ctx.fill(); }
     }
     if (kind === "space") { ctx.fillStyle = "#fff"; for (let i = 0; i < 60; i++) ctx.fillRect((i * 331) % W, (i * 157) % 520, 3, 3); }
     // ground pads
@@ -300,6 +305,7 @@ window.TB = window.TB || {};
           if (ink.master) zone = Math.PI * 2;
           if (opts.rescue) zone = Math.max(zone * 2.5, 4.4);
           if (opts.dizzy) zone *= 1.6; // Toonvale: a runner stopped by a gag is seeing stars
+          if (opts.trust) zone *= 2; // Pantheos: a shrine Offering and a right riddle answer
           if (TB.DBG && TB.DBG.alwaysCatch) zone = Math.PI * 2;
           let ang = 0, speed = 3.2, hits = 0, zoneStart = Math.random() * Math.PI * 2, done = false, msgT = 0, msg = "";
           B.ring = {
