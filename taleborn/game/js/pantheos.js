@@ -215,8 +215,8 @@ window.TB = window.TB || {};
         ...[17, 18].map((y) => Object.assign({ x: 0, y, dir: "left" }, span("span_runes", 38, y - 12, () => TB.flag("PAN_SEAL_1")), { blockedText: notYet })),
         ...[7, 8].map((y) => Object.assign({ x: W - 1, y, dir: "right" }, span("span_reeds", 1, y - 2, () => TB.flag("PAN_MET_SELENE")), { blockedText: notYet })),
         ...[17, 18].map((y) => Object.assign({ x: W - 1, y, dir: "right" }, span("span_oaks", 1, y - 12, () => TB.flag("PAN_SEAL_1")), { blockedText: notYet })),
-        ...[5, 6].map((x) => Object.assign({ x, y: H - 1, dir: "down" }, span("span_lanterns", x + 14, 1, () => TB.flag("PAN_MET_SELENE")), { blockedText: notYet })),
-        ...[33, 34].map((x) => Object.assign({ x, y: H - 1, dir: "down" }, span("span_plumes", x - 14, 1, () => TB.flag("PAN_SEAL_2")), { blockedText: notYet })),
+        ...[5, 6].map((x) => Object.assign({ x, y: H - 1, dir: "down" }, span("span_lanterns", 38, x, () => TB.flag("PAN_MET_SELENE")), { blockedText: notYet })),
+        ...[33, 34].map((x) => Object.assign({ x, y: H - 1, dir: "down" }, span("span_plumes", 1, x - 28, () => TB.flag("PAN_SEAL_2")), { blockedText: notYet })),
         ...[31, 32].map((x) => Object.assign({ x, y: 0, dir: "up" }, span("pan_keystone", x - 12, 20, () => TB.flag("PAN_M03_DONE")), { blockedText: ["BRIDGEWARDEN CALLA: The Keystone Arch is closed while the names keep fading. High Archon's orders."] })),
       ],
       objects: [
@@ -417,7 +417,7 @@ window.TB = window.TB || {};
   // ---------- the Oracle's Spring: blots, the column grunt, the acolyte gauntlet and Oracle Delphine ----------
   const STAIR = ["ps_theo", "ps_daphne", "ps_arne", "ps_wen"], LAURELS = ["sl_petra", "sl_nikos"], ACOLYTES = ["os_irene", "os_niko", "os_aphra"];
   function drawBlot(px, py, t) { ctx.fillStyle = "#111"; ctx.beginPath(); ctx.ellipse(px + 32, py + 36, 22 + Math.sin(t * 3) * 2, 12, 0, 0, 7); ctx.fill(); ctx.beginPath(); ctx.arc(px + 46, py + 30, 6, 0, 7); ctx.fill(); }
-  room("pd_spring", { name: "Oracle's Spring", w: 13, h: 13, exit: dx(DB.spring), floor: "#eef4f4", floor2: "#dce8ea", wall: "#fbfbf6", carpet: "#8ab0c8",
+  room("pd_spring", { name: "Oracle's Spring", w: 13, h: 13, exit: dx(DB.spring), floor: "#eef4f4", floor2: "#dce8ea", wall: "#a8c4cc", carpet: "#8ab0c8",
     build: (g) => {
       for (const y of [8, 6, 4]) { rect(g, 1, y, 11, y, "|"); put(g, 6, y, "c"); }
       put(g, 5, 7, "F"); put(g, 5, 5, "F"); put(g, 5, 3, "F");
