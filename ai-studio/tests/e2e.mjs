@@ -1,0 +1,155 @@
+// End-to-end test in test mode (no real Claude calls).
+// 1) cd worker && npm install && npm run db:init:local && npm run dev
+// 2) in another terminal, from ai-studio/: python3 -m http.server 8080
+// 3) node tests/e2e.mjs [screenshot-folder]
+import { createRequire } from 'module';
+const { chromium } = createRequire(import.meta.url)('playwright');
+
+const SITE = 'http://localhost:8080';
+const shots = process.argv[2];
+const run = Date.now().toString(36);
+const student = `kid${run}@blufftonschools.org`;
+const teacher = 'morrisc@blufftonschools.org';
+let step = 0;
+const ok = msg => console.log(`  ok ${++step} - ${msg}`);
+const fail = msg => { throw new Error(msg); };
+
+async function signIn(page, email) {
+  await page.goto(SITE + '/css/studio.css'); // a page that never redirects
+  await page.evaluate(() => localStorage.clear());
+  await page.goto(SITE + '/index.html');
+  await page.fill('#devemail', email);
+  await page.click('#dev button');
+}
+
+const browser = await chromium.launch();
+const ctx = await browser.newContext({ viewport: { width: 1366, height: 768 }, acceptDownloads: true });
+const page = await ctx.newPage();
+const errors = [];
+page.on('pageerror', e => errors.push(e.message));
+
+try {
+  // teacher first, so the class settings exist and the class code is off
+  await signIn(page, teacher);
+  await page.waitForURL(/teacher\.html/);
+  await page.waitForSelector('.tiles');
+  if ((await page.textContent('#pauseBtn')).includes('Resume')) { await page.click('#pauseBtn'); await page.waitForSelector('text=Pause students'); }
+  ok('teacher lands on the dashboard');
+
+  // student builds from a template
+  await signIn(page, student);
+  await page.waitForURL(/studio\.html/);
+  await page.waitForSelector('.tcard');
+  if (shots) await page.screenshot({ path: `${shots}/1-home.png` });
+  ok('student sees the template gallery');
+  await page.click('.tcard[data-t="quiz"]');
+  await page.waitForSelector('#f_topic');
+  await page.fill('#f_topic', 'how neural networks learn');
+  await page.click('#coachBtn');
+  await page.waitForSelector('.coach');
+  ok('prompt check returns tips');
+  await page.fill('#f_topic', 'how neural networks learn');
+  await page.click('#buildBtn');
+  await page.waitForSelector('.vitem', { timeout: 20000 });
+  const frame = page.frameLocator('#pane iframe');
+  await frame.locator('text=how neural networks learn').first().waitFor();
+  if (shots) await page.screenshot({ path: `${shots}/2-built.png` });
+  ok('first build appears in the preview');
+  await frame.locator('#add').click();
+  if ((await frame.locator('#count').textContent()) !== '1') fail('app in preview did not run');
+  ok('the app runs inside the preview');
+  const meter = await page.textContent('#meterText');
+  if (!/credits left/.test(meter) || meter.startsWith('25 ')) fail('meter did not go down: ' + meter);
+  ok('credit meter went down: ' + meter);
+
+  // the preview can't reach the parent page
+  const leaked = await page.frameLocator('#pane iframe').locator('body').evaluate(() => { try { return String(window.parent.localStorage.length); } catch (e) { return 'blocked'; } });
+  if (leaked !== 'blocked') fail('preview could read the parent page');
+  ok('preview is sandboxed from the site');
+
+  // ask for a change
+  await page.fill('#prompt', 'Make the button purple');
+  await page.click('#buildBtn');
+  await page.waitForFunction(() => document.querySelectorAll('.vitem').length === 2, null, { timeout: 20000 });
+  ok('a change makes version 2');
+
+  // hand edit
+  await page.click('.tab[data-tab="code"]');
+  const code = await page.inputValue('#code');
+  await page.fill('#code', code.replace('Add one', 'Add a point'));
+  await page.click('#saveEdit');
+  await page.waitForFunction(() => document.querySelectorAll('.vitem').length === 3);
+  await page.frameLocator('#pane iframe').locator('text=Add a point').waitFor();
+  ok('a hand edit saves as version 3');
+
+  // explain
+  await page.click('#explainBtn');
+  await page.waitForSelector('.explain');
+  ok('explain this code works');
+
+  // ask to download
+  await page.click('#askBtn');
+  await page.fill('#reflection', 'short');
+  await page.click('#dlgSend');
+  await page.waitForSelector('#dlgErr:not(:empty)');
+  ok('a too-short reflection is refused');
+  await page.fill('#reflection', 'My quiz asks about neural networks. Claude made the button too small so I asked for a change, then I renamed it by hand.');
+  await page.click('#dlgSend');
+  await page.waitForSelector('text=Waiting for teacher');
+  if (shots) await page.screenshot({ path: `${shots}/3-waiting.png` });
+  ok('download request is sent');
+
+  // teacher approves
+  await signIn(page, teacher);
+  await page.waitForURL(/teacher\.html/);
+  await page.waitForSelector('.tiles');
+  if (shots) await page.screenshot({ path: `${shots}/4-teacher.png`, fullPage: true });
+  await page.click('.ttabs button[data-tab="approvals"]');
+  await page.waitForSelector('.req');
+  const card = page.locator('.req', { hasText: 'Quiz game' }).filter({ hasText: student.split('@')[0] }).first();
+  await card.locator('input[type=text]').fill('Nice work!');
+  if (shots) await page.screenshot({ path: `${shots}/5-approvals.png` });
+  await card.locator('[data-dec="approved"]').click();
+  await page.waitForTimeout(500);
+  ok('teacher approves the download');
+  await page.click('.ttabs button[data-tab="activity"]');
+  await page.waitForSelector('[data-v]');
+  await page.locator('[data-v]').first().click();
+  await page.frameLocator('#vframe iframe').locator('body').waitFor();
+  await page.click('#vclose');
+  ok('teacher can open any build from the activity log');
+  await page.click('.ttabs button[data-tab="settings"]');
+  await page.waitForSelector('#sform');
+  if (shots) await page.screenshot({ path: `${shots}/6-settings.png`, fullPage: true });
+  await page.check('#paused');
+  await page.click('#sform button[type=submit]');
+  await page.waitForSelector('text=Settings saved');
+  ok('teacher pauses students');
+
+  // student downloads, and can't build while paused
+  await signIn(page, student);
+  await page.waitForSelector('.plist button');
+  await page.click('.plist button');
+  await page.waitForSelector('#dlBtn');
+  const [dl] = await Promise.all([page.waitForEvent('download'), page.click('#dlBtn')]);
+  if (!dl.suggestedFilename().endsWith('.html')) fail('download name: ' + dl.suggestedFilename());
+  ok('student downloads the approved version: ' + dl.suggestedFilename());
+  if (!(await page.isDisabled('#buildBtn'))) fail('build button should be off while paused');
+  if (!(await page.isVisible('#banner'))) fail('pause banner missing');
+  ok('paused students cannot build');
+
+  // unpause for the next run
+  await signIn(page, teacher);
+  await page.waitForSelector('#pauseBtn');
+  await page.waitForSelector('.tiles');
+  if ((await page.textContent('#pauseBtn')).includes('Resume')) { await page.click('#pauseBtn'); await page.waitForTimeout(400); }
+
+  if (errors.length) fail('page errors: ' + errors.join(' | '));
+  console.log(`\nAll ${step} checks passed.`);
+} catch (e) {
+  console.error('\nFAILED at step ' + (step + 1) + ': ' + e.message);
+  if (shots) await page.screenshot({ path: `${shots}/fail.png` }).catch(() => {});
+  process.exitCode = 1;
+} finally {
+  await browser.close();
+}

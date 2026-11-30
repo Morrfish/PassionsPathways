@@ -1,0 +1,274 @@
+// Teacher dashboard: spending, students, download approvals, activity, and limits.
+import { api, requireSession, signOut, esc, fmtCredits, when, toast, footer } from './api.js';
+import { makeFrame, show } from './preview.js';
+
+const S = requireSession('teacher');
+const $ = id => document.getElementById(id);
+const money = credits => '$' + ((credits || 0) / 100).toFixed(2);
+const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+let tab = 'overview';
+let ov = null;
+let reqFilter = 'pending';
+let actFilter = '';
+
+if (S) {
+  $('foot').innerHTML = footer();
+  $('who').textContent = S.name;
+  $('signout').onclick = signOut;
+  $('vclose').onclick = () => $('vdlg').close();
+  document.querySelectorAll('.ttabs button').forEach(b => b.onclick = () => { location.hash = b.dataset.tab; });
+  window.addEventListener('hashchange', route);
+  $('pauseBtn').onclick = togglePause;
+  route();
+}
+
+function route() {
+  const h = location.hash.slice(1);
+  tab = ['overview', 'approvals', 'activity', 'settings'].includes(h) ? h : 'overview';
+  document.querySelectorAll('.ttabs button').forEach(b => { b.classList.toggle('on', b.dataset.tab === tab); b.setAttribute('aria-selected', b.dataset.tab === tab); });
+  ({ overview, approvals, activity, settings })[tab]().catch(e => { $('view').innerHTML = `<p class="err">${esc(e.message)}</p>`; });
+}
+
+async function loadOverview() {
+  ov = await api('/api/admin/overview');
+  const n = $('pendingN');
+  n.hidden = !ov.pending; n.textContent = ov.pending;
+  $('pauseBtn').textContent = ov.settings.paused ? 'Resume students' : 'Pause students';
+  $('pauseBtn').className = 'btn sm ' + (ov.settings.paused ? 'go' : 'warn');
+  const b = $('banner');
+  const msgs = [];
+  if (ov.mock) msgs.push('Test mode is on: builds return a sample app and cost nothing.');
+  if (ov.settings.paused) msgs.push('Students are paused. They can view and edit apps but cannot use credits.');
+  b.hidden = !msgs.length; b.textContent = msgs.join(' ');
+  b.className = 'banner' + (ov.settings.paused ? '' : ' info');
+  return ov;
+}
+
+async function togglePause() {
+  const d = ov || await loadOverview();
+  await api('/api/admin/settings', { method: 'PUT', json: { ...d.settings, paused: !d.settings.paused } });
+  toast(d.settings.paused ? 'Students can build again' : 'Students are paused');
+  route();
+}
+
+// ---------- overview ----------
+async function overview() {
+  const d = await loadOverview();
+  const t = d.totals;
+  const students = d.students.filter(s => s.role === 'student');
+  const maxDay = Math.max(1, ...d.days.map(x => x.credits));
+  $('view').innerHTML = `
+    <div class="tiles">
+      <div class="tile"><div class="k">Spent today</div><div class="v num">${money(t.today)}</div><div class="s">${fmtCredits(t.today)} credits · ${t.builds_today} builds</div></div>
+      <div class="tile"><div class="k">Spent this week</div><div class="v num">${money(t.week)}</div><div class="s">${fmtCredits(t.week)} credits</div></div>
+      <div class="tile"><div class="k">Last 30 days</div><div class="v num">${money(t.month)}</div><div class="s">Set a hard cap in the Claude Console too</div></div>
+      <div class="tile"><div class="k">Students</div><div class="v num">${students.length}</div><div class="s">${students.filter(s => s.today > 0).length} active today</div></div>
+      <div class="tile"><div class="k">Waiting for you</div><div class="v num">${d.pending}</div><div class="s"><a href="#approvals">Download requests</a></div></div>
+    </div>
+    <div class="card" style="margin-bottom:16px">
+      <h3>Daily spending, last 14 days</h3>
+      ${d.days.length ? `<div class="chart">${d.days.map(x => `<div class="b" style="height:${Math.max(2, (x.credits / maxDay) * 100)}%" title="${x.day}: ${money(x.credits)}, ${x.builds} builds"></div>`).join('')}</div>
+      <div class="chartx">${d.days.map(x => `<span>${x.day.slice(5)}</span>`).join('')}</div>` : '<p class="muted small">No spending yet.</p>'}
+    </div>
+    <div class="row" style="justify-content:space-between;margin-bottom:8px">
+      <h2 style="margin:0">Students</h2>
+      <button class="btn alt sm" id="csv">Download usage (CSV)</button>
+    </div>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Name</th><th class="n">Today</th><th class="n">This week</th><th class="n">All time</th><th class="n">Builds</th><th class="n">Apps</th><th>Last seen</th><th>Daily limit</th><th>Access</th><th></th></tr></thead>
+      <tbody>${d.students.map(s => {
+        const daily = s.daily_override ?? d.settings.daily_credits;
+        const pct = daily ? Math.min(100, (s.today / daily) * 100) : 100;
+        return `<tr>
+          <td><b>${esc(s.name)}</b>${s.role === 'teacher' ? ' <span class="chip ai">teacher</span>' : ''}<br><span class="small muted">${esc(s.email)}</span></td>
+          <td class="n">${fmtCredits(s.today)}<span class="ubar ${pct >= 100 ? 'full' : ''}"><i style="width:${pct}%"></i></span></td>
+          <td class="n">${fmtCredits(s.week)}</td>
+          <td class="n">${money(s.total)}</td>
+          <td class="n">${s.builds}</td>
+          <td class="n">${s.projects}</td>
+          <td class="small">${s.last_seen ? when(s.last_seen) : ''}</td>
+          <td><input type="number" min="0" step="1" style="width:84px" data-limit="${esc(s.email)}" value="${s.daily_override ?? ''}" placeholder="${d.settings.daily_credits}" aria-label="Daily credit limit for ${esc(s.name)}"></td>
+          <td>${s.role === 'teacher' ? '' : `<button class="btn sm ${s.status === 'blocked' ? 'go' : 'bad'}" data-block="${esc(s.email)}" data-to="${s.status === 'blocked' ? 'active' : 'blocked'}">${s.status === 'blocked' ? 'Unpause' : 'Pause'}</button>`}</td>
+          <td><button class="btn ghost sm" data-act="${esc(s.email)}">Activity</button></td>
+        </tr>`;
+      }).join('') || '<tr><td colspan="10" class="muted">No one has signed in yet. Share the studio link in Google Classroom.</td></tr>'}</tbody>
+    </table></div>
+    <p class="small muted">Credits: 1 credit = $0.01 of Claude API cost. Leave a daily limit blank to use the class limit (${d.settings.daily_credits}); type a number to give one student more or less.</p>`;
+
+  $('csv').onclick = downloadCsv;
+  document.querySelectorAll('[data-limit]').forEach(i => i.onchange = async () => {
+    try { await api('/api/admin/students', { json: { email: i.dataset.limit, daily_override: i.value } }); toast('Limit saved'); } catch (e) { toast(e.message, true); }
+  });
+  document.querySelectorAll('[data-block]').forEach(b => b.onclick = async () => {
+    try { await api('/api/admin/students', { json: { email: b.dataset.block, status: b.dataset.to } }); overview(); } catch (e) { toast(e.message, true); }
+  });
+  document.querySelectorAll('[data-act]').forEach(b => b.onclick = () => { actFilter = b.dataset.act; location.hash = 'activity'; });
+}
+
+async function downloadCsv() {
+  try {
+    const res = await api('/api/admin/export.csv', { raw: true });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(await res.blob());
+    a.download = 'ai-studio-usage.csv';
+    document.body.appendChild(a); a.click(); a.remove();
+  } catch (e) { toast(e.message, true); }
+}
+
+// ---------- approvals ----------
+async function approvals() {
+  await loadOverview();
+  const { requests } = await api('/api/admin/requests?status=' + reqFilter);
+  $('view').innerHTML = `
+    <div class="row" style="margin-bottom:12px">
+      ${['pending', 'approved', 'denied', 'all'].map(s => `<button class="btn sm ${s === reqFilter ? '' : 'alt'}" data-f="${s}">${s[0].toUpperCase() + s.slice(1)}</button>`).join('')}
+    </div>
+    <div id="reqs">${requests.length ? '' : `<p class="muted">No ${reqFilter === 'all' ? '' : reqFilter + ' '}requests.</p>`}</div>`;
+  document.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { reqFilter = b.dataset.f; approvals(); });
+  const box = $('reqs');
+  for (const r of requests) {
+    const el = document.createElement('div');
+    el.className = 'req card';
+    el.innerHTML = `
+      <div>
+        <h3 style="margin-bottom:2px">${esc(r.title)}</h3>
+        <div class="small muted">${esc(r.name || r.email)} · asked ${when(r.created_at)} ${r.status !== 'pending' ? `· <span class="chip ${r.status === 'approved' ? 'ok' : 'bad'}">${r.status}</span>` : ''}</div>
+        <p class="small" style="margin:10px 0 0"><b>Reflection</b></p>
+        <blockquote>${esc(r.reflection) || '<i>No reflection</i>'}</blockquote>
+        <div class="field"><label for="note_${r.id}">Note to the student (optional)</label><input type="text" id="note_${r.id}" value="${esc(r.teacher_note)}" placeholder="Great work on the scoring!"></div>
+        <div class="row">
+          <button class="btn go sm" data-dec="approved">Approve download</button>
+          <button class="btn bad sm" data-dec="denied">Not yet</button>
+          <button class="btn ghost sm" data-hist>See all versions</button>
+        </div>
+      </div>
+      <div class="frame"></div>`;
+    box.appendChild(el);
+    const f = makeFrame('Preview of ' + r.title);
+    el.querySelector('.frame').appendChild(f);
+    api('/api/admin/versions/' + r.version_id).then(d => show(f, d.version.html)).catch(() => {});
+    el.querySelectorAll('[data-dec]').forEach(b => b.onclick = async () => {
+      try {
+        await api('/api/admin/requests/' + r.id, { json: { status: b.dataset.dec, note: $('note_' + r.id).value } });
+        toast(b.dataset.dec === 'approved' ? 'Approved' : 'Sent back');
+        approvals();
+      } catch (e) { toast(e.message, true); }
+    });
+    el.querySelector('[data-hist]').onclick = () => { actFilter = r.email; location.hash = 'activity'; };
+  }
+}
+
+// ---------- activity ----------
+async function activity() {
+  await loadOverview();
+  const { activity: rows } = await api('/api/admin/activity?email=' + encodeURIComponent(actFilter));
+  const people = ov.students;
+  const kindName = { build: 'Build', coach: 'Prompt check', explain: 'Explain code' };
+  $('view').innerHTML = `
+    <div class="row" style="margin-bottom:12px">
+      <label for="who2" style="margin:0">Show</label>
+      <select id="who2" style="max-width:320px"><option value="">Everyone</option>${people.map(p => `<option value="${esc(p.email)}" ${p.email === actFilter ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}</select>
+      <span class="small muted">Newest first, last 300 requests. Click a build to see the app.</span>
+    </div>
+    <div class="tablewrap"><table>
+      <thead><tr><th>When</th><th>Student</th><th>What</th><th>Prompt</th><th>Model</th><th class="n">Credits</th><th>Result</th></tr></thead>
+      <tbody>${rows.map(r => `<tr>
+        <td class="small">${when(r.created_at)}</td>
+        <td>${esc(r.name || r.email)}</td>
+        <td>${kindName[r.kind] || r.kind}${r.title ? `<br><span class="small muted">${esc(r.title)}</span>` : ''}</td>
+        <td class="prompt small">${esc(r.prompt.length > 400 ? r.prompt.slice(0, 400) + '…' : r.prompt)}</td>
+        <td class="small">${esc(r.model.replace('claude-', ''))}</td>
+        <td class="n">${fmtCredits(r.credits)}</td>
+        <td>${r.version_id ? `<button class="btn alt sm" data-v="${r.version_id}">View app</button>` : `<span class="chip ${r.status === 'done' ? 'ok' : r.status === 'running' ? 'wait' : 'bad'}">${r.status}</span>`}</td>
+      </tr>`).join('') || '<tr><td colspan="7" class="muted">Nothing yet.</td></tr>'}</tbody>
+    </table></div>`;
+  $('who2').onchange = e => { actFilter = e.target.value; activity(); };
+  document.querySelectorAll('[data-v]').forEach(b => b.onclick = () => openVersion(b.dataset.v));
+}
+
+async function openVersion(vid) {
+  try {
+    const { version: v } = await api('/api/admin/versions/' + vid);
+    $('vtitle').textContent = v.title;
+    $('vmeta').textContent = `${v.email} · ${when(v.created_at)} · ${v.kind === 'ai' ? 'Asked: ' + v.prompt : 'Hand edit'}`;
+    const box = $('vframe');
+    let code = false;
+    const paint = () => {
+      box.innerHTML = '';
+      if (code) {
+        const ta = document.createElement('textarea');
+        ta.className = 'code'; ta.readOnly = true; ta.value = v.html; ta.setAttribute('aria-label', 'App code');
+        box.appendChild(ta);
+      } else {
+        const f = makeFrame('Preview of ' + v.title);
+        box.appendChild(f); show(f, v.html);
+      }
+      $('vcode').textContent = code ? 'Show app' : 'Show code';
+    };
+    $('vcode').onclick = () => { code = !code; paint(); };
+    paint();
+    $('vdlg').showModal();
+  } catch (e) { toast(e.message, true); }
+}
+
+// ---------- settings ----------
+async function settings() {
+  await loadOverview();
+  const { settings: s, models } = await api('/api/admin/settings');
+  $('view').innerHTML = `
+  <form id="sform">
+    <div class="setgrid">
+      <div class="card">
+        <h3>Credits</h3>
+        <div class="field"><label for="daily">Credits per student per day</label><input type="number" id="daily" min="0" value="${s.daily_credits}"><span class="hint">1 credit = $0.01. A Haiku build is about 1 credit; Sonnet about 8.</span></div>
+        <div class="field"><label for="weekly">Credits per student per week</label><input type="number" id="weekly" min="0" value="${s.weekly_credits}"></div>
+        <p class="small muted" id="estimate"></p>
+      </div>
+      <div class="card">
+        <h3>Models students can use</h3>
+        ${Object.entries(models).map(([k, m]) => `<label class="check"><input type="checkbox" data-model="${k}" ${s.models[k] ? 'checked' : ''}> ${esc(m.label)} <span class="hint">(${esc(m.id)})</span></label>`).join('')}
+        <div class="field" style="margin-top:10px"><label for="defm">Starting choice</label><select id="defm">${Object.entries(models).map(([k, m]) => `<option value="${k}" ${k === s.default_model ? 'selected' : ''}>${esc(m.label)}</option>`).join('')}</select></div>
+        <div class="field"><label for="maxout">Longest answer (output tokens)</label><input type="number" id="maxout" min="2000" max="64000" step="1000" value="${s.max_output_tokens}"><span class="hint">Caps the cost of one build. 16,000 fits most small apps.</span></div>
+      </div>
+      <div class="card">
+        <h3>Prompting</h3>
+        <label class="check"><input type="checkbox" id="free" ${s.free_prompt ? 'checked' : ''}> Students can start from their own idea (off = templates only)</label>
+        <div class="field" style="margin-top:10px"><label for="maxp">Longest prompt (characters)</label><input type="number" id="maxp" min="100" max="6000" value="${s.max_prompt_chars}"></div>
+        <label class="check"><input type="checkbox" id="refl" ${s.require_reflection ? 'checked' : ''}> Require a reflection before a download request</label>
+        <div class="field" style="margin-top:10px"><label for="rules">Extra rules for Claude</label><textarea id="rules" rows="4" placeholder="Example: Every app must include an About section that explains which AI concept it shows.">${esc(s.extra_rules)}</textarea><span class="hint">Added to the instructions Claude gets for every student build.</span></div>
+      </div>
+      <div class="card">
+        <h3>Access</h3>
+        <label class="check"><input type="checkbox" id="hours" ${s.hours.enabled ? 'checked' : ''}> Only allow builds during these hours</label>
+        <div class="row" style="margin:8px 0"><input type="time" id="hstart" value="${s.hours.start}" style="width:auto" aria-label="Start time"> to <input type="time" id="hend" value="${s.hours.end}" style="width:auto" aria-label="End time"></div>
+        <div class="row" style="margin-bottom:10px">${DAYS.map((d, i) => `<label class="check" style="margin:0"><input type="checkbox" data-day="${i}" ${s.hours.days.includes(i) ? 'checked' : ''}> ${d}</label>`).join('')}</div>
+        <div class="field"><label for="tz">Time zone</label><input type="text" id="tz" value="${esc(s.timezone)}"><span class="hint">Daily credits reset at midnight here.</span></div>
+        <div class="field"><label for="join">Class code</label><input type="text" id="join" value="${esc(s.join_code)}" placeholder="Leave blank to let any school account join"><span class="hint">New students must type this the first time they sign in.</span></div>
+        <label class="check"><input type="checkbox" id="paused" ${s.paused ? 'checked' : ''}> Pause all students now</label>
+      </div>
+    </div>
+    <div class="row" style="margin-top:16px"><button class="btn go" type="submit">Save settings</button><span class="small muted">Changes apply right away.</span></div>
+  </form>`;
+
+  const est = () => {
+    const n = Math.max(1, ov.students.filter(x => x.role === 'student').length);
+    const w = Number($('weekly').value) || 0;
+    $('estimate').textContent = `Most you could spend: ${n} student${n === 1 ? '' : 's'} × ${w} credits = ${money(n * w)} per week. Most weeks will be far less.`;
+  };
+  $('weekly').oninput = est; est();
+  $('sform').onsubmit = async e => {
+    e.preventDefault();
+    const models = {};
+    document.querySelectorAll('[data-model]').forEach(c => { models[c.dataset.model] = c.checked; });
+    if (!Object.values(models).some(Boolean)) { toast('Turn on at least one model.', true); return; }
+    const next = {
+      daily_credits: Number($('daily').value), weekly_credits: Number($('weekly').value),
+      models, default_model: $('defm').value, max_output_tokens: Number($('maxout').value),
+      free_prompt: $('free').checked, max_prompt_chars: Number($('maxp').value), require_reflection: $('refl').checked,
+      extra_rules: $('rules').value,
+      hours: { enabled: $('hours').checked, start: $('hstart').value, end: $('hend').value, days: [...document.querySelectorAll('[data-day]')].filter(c => c.checked).map(c => Number(c.dataset.day)) },
+      timezone: $('tz').value.trim(), join_code: $('join').value.trim(), paused: $('paused').checked,
+    };
+    try { await api('/api/admin/settings', { method: 'PUT', json: next }); toast('Settings saved'); settings(); } catch (er) { toast(er.message, true); }
+  };
+}

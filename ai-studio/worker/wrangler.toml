@@ -1,0 +1,24 @@
+# AI Studio server. See ../SETUP.md for the step-by-step guide.
+name = "ai-studio"
+main = "src/index.js"
+compatibility_date = "2026-10-01"
+compatibility_flags = ["nodejs_compat"]
+
+[vars]
+# Your Google Cloud OAuth "Web application" client ID (see SETUP.md, step 3).
+GOOGLE_CLIENT_ID = ""
+# Who can use the site. Comma-separated email domains. Leave empty to allow any Google account.
+ALLOWED_DOMAINS = "blufftonschools.org"
+# Teacher accounts (comma-separated). These open the teacher dashboard.
+TEACHER_EMAILS = "morrisc@blufftonschools.org"
+# Where the website lives (for browser security). Use "*" while testing.
+ALLOWED_ORIGINS = "https://morrfish.github.io"
+
+# Secrets are NOT stored here. Set them with:
+#   npx wrangler secret put ANTHROPIC_API_KEY
+#   npx wrangler secret put SESSION_SECRET
+
+[[d1_databases]]
+binding = "DB"
+database_name = "ai-studio"
+database_id = "REPLACE_WITH_YOUR_DATABASE_ID"

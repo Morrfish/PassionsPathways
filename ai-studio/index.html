@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AI Studio | Foundations of Artificial Intelligence</title>
+<meta name="description" content="Build apps with Claude for Foundations of Artificial Intelligence.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/studio.css">
+</head>
+<body>
+<div class="land">
+  <main>
+    <div class="signin">
+      <div class="eyebrow">Foundations of Artificial Intelligence</div>
+      <h1>AI <span>Studio</span></h1>
+      <p>Describe an app, and Claude writes it. Try it in the preview, change it with more prompts or by editing the code, and ask your teacher to download it when it's ready.</p>
+      <ul class="small">
+        <li>Sign in with your <b>school Google account</b>.</li>
+        <li>Each build uses <b>credits</b>. You get a set number each day.</li>
+        <li>Your teacher can see your prompts and apps.</li>
+      </ul>
+
+      <div class="card" id="box">
+        <div id="gwrap">
+          <div id="gbtn"></div>
+          <p class="small muted" id="gmissing" hidden>Google sign-in isn't set up yet. Your teacher needs to add the Google client ID (see SETUP.md).</p>
+        </div>
+        <div id="joinwrap" hidden>
+          <div class="field">
+            <label for="join">Class code</label>
+            <input type="text" id="join" autocomplete="off" placeholder="From your teacher">
+          </div>
+          <button class="btn go" id="joinbtn">Join class</button>
+        </div>
+        <form id="dev" hidden>
+          <p class="small muted" style="margin-top:10px">Test sign-in (only works on a local test server):</p>
+          <div class="row">
+            <input type="email" id="devemail" placeholder="student@blufftonschools.org" style="flex:1;min-width:200px" value="student@blufftonschools.org">
+            <button class="btn alt sm" type="submit">Sign in</button>
+          </div>
+        </form>
+        <p class="err" id="err" role="alert"></p>
+      </div>
+    </div>
+  </main>
+  <div id="foot"></div>
+</div>
+<script type="module">
+import { CONFIG } from './js/config.js';
+import { api, saveSession, session, footer } from './js/api.js';
+
+document.getElementById('foot').innerHTML = footer();
+const err = document.getElementById('err');
+let pending = null; // { kind, payload } waiting on a class code
+
+function go(s) { location.href = s.role === 'teacher' ? 'teacher.html' : 'studio.html'; }
+
+async function signIn(kind, payload) {
+  err.textContent = '';
+  try {
+    const s = await api(kind === 'google' ? '/api/login' : '/api/dev-login', { json: payload });
+    saveSession(s);
+    go(s);
+  } catch (e) {
+    if (e.data && e.data.need_join_code) {
+      pending = { kind, payload };
+      document.getElementById('joinwrap').hidden = false;
+      document.getElementById('join').focus();
+    }
+    err.textContent = e.message;
+  }
+}
+
+document.getElementById('joinbtn').onclick = () => {
+  if (pending) signIn(pending.kind, { ...pending.payload, join_code: document.getElementById('join').value });
+};
+document.getElementById('join').addEventListener('keydown', e => { if (e.key === 'Enter') document.getElementById('joinbtn').click(); });
+
+const existing = session();
+if (existing && existing.token) {
+  api('/api/me').then(() => go(existing)).catch(() => {});
+}
+
+if (CONFIG.GOOGLE_CLIENT_ID) {
+  const s = document.createElement('script');
+  s.src = 'https://accounts.google.com/gsi/client';
+  s.async = true;
+  s.onload = () => {
+    google.accounts.id.initialize({
+      client_id: CONFIG.GOOGLE_CLIENT_ID,
+      callback: r => signIn('google', { credential: r.credential }),
+      hd: CONFIG.SCHOOL_DOMAIN || undefined,
+    });
+    google.accounts.id.renderButton(document.getElementById('gbtn'), { theme: 'filled_blue', size: 'large', text: 'signin_with', shape: 'pill', width: 300 });
+  };
+  document.head.appendChild(s);
+} else {
+  document.getElementById('gmissing').hidden = false;
+}
+
+if (CONFIG.DEV_LOGIN) {
+  const f = document.getElementById('dev');
+  f.hidden = false;
+  f.onsubmit = e => { e.preventDefault(); signIn('dev', { email: document.getElementById('devemail').value }); };
+}
+</script>
+</body>
+</html>

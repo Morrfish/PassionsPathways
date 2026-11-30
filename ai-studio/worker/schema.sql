@@ -1,0 +1,77 @@
+-- AI Studio database (Cloudflare D1). Safe to run more than once.
+
+CREATE TABLE IF NOT EXISTS settings (
+  id INTEGER PRIMARY KEY CHECK (id = 1),
+  json TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS users (
+  email TEXT PRIMARY KEY,
+  name TEXT NOT NULL DEFAULT '',
+  role TEXT NOT NULL DEFAULT 'student',          -- student | teacher
+  status TEXT NOT NULL DEFAULT 'active',         -- active | blocked
+  daily_override REAL,                           -- NULL = use class setting
+  weekly_override REAL,
+  created_at INTEGER NOT NULL,
+  last_seen INTEGER NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS projects (
+  id TEXT PRIMARY KEY,
+  email TEXT NOT NULL,
+  title TEXT NOT NULL,
+  template_id TEXT NOT NULL DEFAULT 'free',
+  created_at INTEGER NOT NULL,
+  updated_at INTEGER NOT NULL,
+  deleted INTEGER NOT NULL DEFAULT 0
+);
+CREATE INDEX IF NOT EXISTS projects_email ON projects(email, deleted, updated_at);
+
+CREATE TABLE IF NOT EXISTS versions (
+  id TEXT PRIMARY KEY,
+  project_id TEXT NOT NULL,
+  email TEXT NOT NULL,
+  kind TEXT NOT NULL,              -- ai | edit
+  prompt TEXT NOT NULL DEFAULT '',
+  note TEXT NOT NULL DEFAULT '',   -- Claude's short summary of what it built or changed
+  html TEXT NOT NULL,
+  model TEXT NOT NULL DEFAULT '',
+  credits REAL NOT NULL DEFAULT 0,
+  created_at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS versions_project ON versions(project_id, created_at);
+
+-- One row per call to Claude. credits: 1 credit = $0.01 of API cost.
+CREATE TABLE IF NOT EXISTS usage (
+  id TEXT PRIMARY KEY,
+  email TEXT NOT NULL,
+  kind TEXT NOT NULL,              -- build | coach | explain
+  project_id TEXT,
+  version_id TEXT,
+  model TEXT NOT NULL,
+  prompt TEXT NOT NULL DEFAULT '',
+  status TEXT NOT NULL,            -- running | done | refused | error
+  input_tokens INTEGER NOT NULL DEFAULT 0,
+  output_tokens INTEGER NOT NULL DEFAULT 0,
+  credits REAL NOT NULL DEFAULT 0,
+  day TEXT NOT NULL,               -- local date, YYYY-MM-DD
+  week TEXT NOT NULL,              -- local date of that week's Monday
+  created_at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS usage_email_day ON usage(email, day);
+CREATE INDEX IF NOT EXISTS usage_email_week ON usage(email, week);
+CREATE INDEX IF NOT EXISTS usage_created ON usage(created_at);
+
+CREATE TABLE IF NOT EXISTS requests (
+  id TEXT PRIMARY KEY,
+  project_id TEXT NOT NULL,
+  version_id TEXT NOT NULL,
+  email TEXT NOT NULL,
+  reflection TEXT NOT NULL DEFAULT '',
+  status TEXT NOT NULL DEFAULT 'pending',   -- pending | approved | denied
+  teacher_note TEXT NOT NULL DEFAULT '',
+  created_at INTEGER NOT NULL,
+  decided_at INTEGER
+);
+CREATE INDEX IF NOT EXISTS requests_status ON requests(status, created_at);
+CREATE INDEX IF NOT EXISTS requests_project ON requests(project_id);
