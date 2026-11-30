@@ -357,8 +357,8 @@ window.TB = window.TB || {};
             const canRun = !opts.trainer && !opts.respect;
             const items = [
               { label: "Fight", sub: "Use a move", color: "#ffe0ec" },
-              { label: "Bag", sub: opts.respect ? "Not in a duel!" : "Items and Ink", disabled: !!opts.respect || !!opts.noBag, color: "#fff2c8" },
-              { label: "Echoes", sub: opts.respect ? "No switching!" : "Switch partner", disabled: !!opts.respect, color: "#dff2ff" },
+              { label: "Bag", sub: opts.respect || opts.duel ? "Not in a duel!" : "Items and Ink", disabled: !!opts.respect || !!opts.noBag || !!opts.duel, color: "#fff2c8" },
+              { label: "Echoes", sub: opts.respect || opts.duel ? "No switching!" : "Switch partner", disabled: !!opts.respect || !!opts.duel, color: "#dff2ff" },
               { label: "Run", sub: canRun ? "Get away" : "Can't run!", disabled: !canRun, color: "#e2f6dc" },
             ];
             if (TB.debugOn && TB.debugOn() && TB.DBG.autoCatch && (opts.wild || opts.trainer)) items.push({ label: "Catch!", sub: opts.trainer ? "Debug: copy their Echo" : "Debug: instant catch", color: "#e8dcff" });
@@ -439,6 +439,7 @@ window.TB = window.TB || {};
           }
           if (B.me.hp <= 0) {
             await say(TB.monName(B.me) + " fainted!");
+            if (opts.duel) { result = "lose"; break battleLoop; }
             if (S.party.some((m) => m.hp > 0)) {
               const m = await choosePartyMon("Choose your next Echo!", false);
               B.me = m; B.meStages = { atk: 0, def: 0 }; B.participants.add(B.me);

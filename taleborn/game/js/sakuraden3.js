@@ -20,9 +20,9 @@ window.TB = window.TB || {};
   const L = TB.LOOKS;
   Object.assign(L, {
     mira: { shirt: "#ff7ab8", hair: "#f2c232", pants: "#ffffff", hat: null },
-    student: { shirt: "#2a3a6a", hair: "#2a1a1a", pants: "#3a3a5a" },
-    student2: { shirt: "#2a3a6a", hair: "#7a4a2a", pants: "#d8343a" },
-    student3: { shirt: "#2a3a6a", hair: "#1a1a2a", pants: "#3a3a5a", glasses: true },
+    sfstudent: { shirt: "#2a3a6a", hair: "#2a1a1a", pants: "#3a3a5a" },
+    sfstudent2: { shirt: "#2a3a6a", hair: "#7a4a2a", pants: "#d8343a" },
+    sfstudent3: { shirt: "#2a3a6a", hair: "#1a1a2a", pants: "#3a3a5a", glasses: true },
     idol: { shirt: "#ff9ad0", hair: "#a040e0", pants: "#ffffff" },
     dancer: { shirt: "#2ae0c0", hair: "#ff7aa8", pants: "#2a2a3a" },
     dancer2: { shirt: "#f2c232", hair: "#3a2a1a", pants: "#2a2a3a" },
@@ -167,13 +167,13 @@ window.TB = window.TB || {};
     { id: "sf_ai", x: 13, y: 9, look: L.idol, dir: "down", talk: async () => { await say("FAN CLUB PRESIDENT AI", "We are the Starlight Squad! Two hundred members! ...Well, eleven. But LOUD."); } },
     { id: "sf_goro", x: 20, y: 9, look: L.janitor, dir: "left", talk: async () => { await say("JANITOR GORO", TB.flag("SAK_SEAL_3") ? "Fan club member number one, reporting. I sold the most glow sticks. Don't tell Ai." : "I was at Mira's first concert. One of three people. I'm her number one fan. Officially."); } },
     // the four hallway Challengers
-    tr({ id: "sf_sato", x: 6, y: 4, look: L.student3, dir: "right", trainer: { id: "sf_sato", name: "CLASS REP SATO", sight: 4, team: () => [mon("Kokorisu", 22), mon("Kekihamu", 22), mon("Mewlet", 23)],
+    tr({ id: "sf_sato", x: 6, y: 4, look: L.sfstudent3, dir: "right", trainer: { id: "sf_sato", name: "CLASS REP SATO", sight: 4, team: () => [mon("Kokorisu", 22), mon("Kekihamu", 22), mon("Mewlet", 23)],
       intro: ["No running in the halls! ...Unless it's dramatic. A battle is VERY dramatic."], winLines: ["I'll write myself up for that loss."], prize: 520, after: ["Rules are rules. Except on the roof. The roof has its own rules."] } }),
-    tr({ id: "sf_yuki", x: 16, y: 4, look: L.student, dir: "left", trainer: { id: "sf_yuki", name: "TRANSFER STUDENT YUKI", sight: 4, team: () => [mon("Futapen", 22), mon("Koorine", 23)],
+    tr({ id: "sf_yuki", x: 16, y: 4, look: L.sfstudent, dir: "left", trainer: { id: "sf_yuki", name: "TRANSFER STUDENT YUKI", sight: 4, team: () => [mon("Futapen", 22), mon("Koorine", 23)],
       intro: ["Everyone keeps saying I'm 'the start of a story.' Fine. Then the story starts with a battle."], winLines: ["...Okay. Maybe it is the start of a story."], prize: 500, after: ["I like it here. Don't tell anyone. They'll make it a whole episode."] } }),
     tr({ id: "sf_rui", x: 5, y: 8, look: L.idol, dir: "right", trainer: { id: "sf_rui", name: "IDOL TRAINEE RUI", sight: 4, team: () => [mon("Mewlet", 23), mon("Mochibun", 23)],
       intro: ["Watch my sparkle!"], winLines: ["Sparkle... dimmed. Temporarily!"], prize: 520, after: ["Mira's my idol. I'm her trainee. She doesn't know yet."] } }),
-    tr({ id: "sf_tomo", x: 17, y: 8, look: L.student2, dir: "down", trainer: { id: "sf_tomo", name: "SLEEPY STUDENT TOMO", sight: 0, team: () => [mon("Mochibun", 23), mon("Kokorisu", 23), mon("Kekihamu", 24)],
+    tr({ id: "sf_tomo", x: 17, y: 8, look: L.sfstudent2, dir: "down", trainer: { id: "sf_tomo", name: "SLEEPY STUDENT TOMO", sight: 0, team: () => [mon("Mochibun", 23), mon("Kokorisu", 23), mon("Kekihamu", 24)],
       intro: ["Zzz... a training montage... huh? A battle? In my DREAM? Okay..."], winLines: ["Zzz... I lost in my dream... five more minutes..."], prize: 540, after: ["Zzz..."] }, talk: (n) => TB.trainerChallenge(n, false) }),
   ];
 
@@ -182,14 +182,14 @@ window.TB = window.TB || {};
       await say("VOICE COACH HIBIKI", "(ting!) Ahhh. That doorframe is an A. Lovely.");
       await say("VOICE COACH HIBIKI", M05() && !beat("sf_nao") ? "The Light Music Club will play Mira's concert only if someone outplays them first. Nao is very... competitive." : "Every Echo has a voice. Some just haven't found the right song.");
     } },
-    tr({ id: "sf_nao", x: 7, y: 3, look: L.student2, dir: "down", trainer: { id: "sf_nao", name: "GUITARIST NAO", sight: 0, team: () => [mon("Kekihamu", 24), mon("Gitahamu", 24), mon("Mewlet", 24)],
+    tr({ id: "sf_nao", x: 7, y: 3, look: L.sfstudent2, dir: "down", trainer: { id: "sf_nao", name: "GUITARIST NAO", sight: 0, team: () => [mon("Kekihamu", 24), mon("Gitahamu", 24), mon("Mewlet", 24)],
       intro: ["Light Music Club! We practice twenty minutes, then eat cake for an hour. You want us at Mira's show? Battle for it!"], winLines: ["Okay, okay! We'll play the concert! I call the solo."], prize: 560,
       onWin: async () => { if (M05()) await notice("The Light Music Club will play Mira's concert! (Fill the Seats: Journal)"); },
       after: ["Our drummer Taku is also the stage manager. He's everywhere. He's the backbone. With drumsticks."] }, talk: (n) => TB.trainerChallenge(n, false) }),
   ];
   TB.MAPS.sf_library.npcs = [
     { id: "kazuha", x: 6, y: 3, look: L.teacher, dir: "down", talk: () => TB.SAK3.kazuha() },
-    { id: "sf_lib_kid", x: 2, y: 5, look: L.student, dir: "up", talk: async () => { await say("BOOKWORM KID", "Shh! I'm reading about Sovereigns. Did you know one is a dragon AND a demon? I'm terrified. I love it."); } },
+    { id: "sf_lib_kid", x: 2, y: 5, look: L.sfstudent, dir: "up", talk: async () => { await say("BOOKWORM KID", "Shh! I'm reading about Sovereigns. Did you know one is a dragon AND a demon? I'm terrified. I love it."); } },
   ];
   TB.MAPS.sf_club.npcs = [{ id: "utako", x: 5, y: 3, look: L.idol, dir: "down", talk: () => TB.SAK3.utako() }];
   TB.MAPS.sf_gym.npcs = [
@@ -197,10 +197,10 @@ window.TB = window.TB || {};
       intro: ["Two players! One net! ZERO giving up! ...It's one on one today. Still ZERO giving up!"], winLines: ["SPIKED! I got spiked! That was AMAZING!"], prize: 580,
       onWin: async () => { if (M05()) { await say("VOLLEYBALL CAPTAIN TAKANE", "The whole team's coming to Mira's concert! We'll jump the highest! We always jump the highest!"); await notice("The Volleyball Club will come to the concert! (Fill the Seats: Journal)"); } },
       after: ["Jumping high isn't about how tall you are. It's about how hard you push off!"] }, talk: (n) => TB.trainerChallenge(n, false) }),
-    { id: "sf_gym_kid", x: 3, y: 7, look: L.student, dir: "up", talk: async () => { await say("VOLLEYBALL ROOKIE", "Captain Takane jumps so high she gets snow on her head. In summer."); } },
+    { id: "sf_gym_kid", x: 3, y: 7, look: L.sfstudent, dir: "up", talk: async () => { await say("VOLLEYBALL ROOKIE", "Captain Takane jumps so high she gets snow on her head. In summer."); } },
   ];
   TB.MAPS.sf_office.npcs = [{ id: "kirin", x: 5, y: 2, look: L.teacher, dir: "down", talk: () => TB.SAK3.kirin() }];
-  TB.MAPS.sf_tea.npcs = [{ id: "kanoko", x: 5, y: 2, look: Object.assign({}, L.student2, { shirt: "#4cc86a" }), dir: "down", talk: () => TB.SAK3.kanoko() }];
+  TB.MAPS.sf_tea.npcs = [{ id: "kanoko", x: 5, y: 2, look: Object.assign({}, L.sfstudent2, { shirt: "#4cc86a" }), dir: "down", talk: () => TB.SAK3.kanoko() }];
 
   // the stairs: Sage, then the three backup dancers once Mira's checklist is done
   (function () {
@@ -224,7 +224,7 @@ window.TB = window.TB || {};
     { id: "kage_roof", x: 9, y: 2, look: L.kage, dir: "down", cond: () => !M05(), talk: () => TB.SAK3.rooftop() },
     { id: "sage_roof", x: 7, y: 6, look: L.sage, dir: "up", cond: () => TB.flag("SAK_M05_SAGE") && !M05(), talk: async () => { await say("SAGE", "{PLAYER}! Kage's on the bell! Let's GO!"); } },
     { id: "mira", x: 4, y: 3, look: L.mira, dir: "down", cond: () => M05(), talk: () => TB.SAK3.mira() },
-    { id: "sf_roof_fan", x: 13, y: 6, look: L.student, dir: "left", cond: () => TB.flag("SAK_SEAL_3"), talk: async () => { await say("STARLIGHT SQUAD MEMBER", "I waved my glow stick so hard it flew off the roof. Somebody in the street caught it. Now THEY'RE a fan."); } },
+    { id: "sf_roof_fan", x: 13, y: 6, look: L.sfstudent, dir: "left", cond: () => TB.flag("SAK_SEAL_3"), talk: async () => { await say("STARLIGHT SQUAD MEMBER", "I waved my glow stick so hard it flew off the roof. Somebody in the street caught it. Now THEY'RE a fan."); } },
   ];
 
   // ======================================================================
@@ -395,7 +395,7 @@ window.TB = window.TB || {};
       TB.give("chaptercandy", 2); await notice("Got 2 Chapter Candy!");
       TB.save();
       await say("★ Sakuraden Chapter 3 complete! ★");
-      await say("The Moonless Tunnel, Yuugure Shrine Town and Kuro's Blade Seal are being built next. Your game is saved, and you can keep exploring and training.");
+      await say("MIRA", "Head east out of Kizuna City to Shiokaze Harbor. The tunnel starts there. Bye bye! Sparkle!");
     },
     // the Stats Club quiz
     async kazuha() {
