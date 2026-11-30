@@ -1,4 +1,4 @@
-// Helpers: responses, ids, dates, settings, sign-in tokens and Google ID token checks.
+// Helpers: responses, ids, dates, settings, sign-in tokens, PINs and Google ID token checks.
 
 export const DEFAULT_SETTINGS = {
   paused: false,                 // stops all student requests
@@ -12,7 +12,9 @@ export const DEFAULT_SETTINGS = {
   require_reflection: true,      // students explain their work before asking to download
   hours: { enabled: false, start: '07:30', end: '15:30', days: [1, 2, 3, 4, 5] },
   timezone: 'America/New_York',
-  join_code: '',                 // if set, a new student must enter it on first sign-in
+  join_code: '',                 // students type this to make an account (made automatically if empty)
+  require_approval: false,       // new students wait for the teacher before they can build
+  class_daily_credits: 0,        // whole-class cap per day; 0 = no cap
   extra_rules: '',               // added to the instructions Claude gets for every build
 };
 
@@ -146,4 +148,57 @@ export function domainAllowed(env, email) {
   const domains = (env.ALLOWED_DOMAINS || '').toLowerCase().split(',').map(s => s.trim()).filter(Boolean);
   if (!domains.length || teacherEmails(env).includes(email)) return true;
   return domains.includes(email.split('@')[1]);
+}
+
+// ---------- student PINs and the teacher password ----------
+export function randomSalt() {
+  const b = new Uint8Array(12);
+  crypto.getRandomValues(b);
+  return b64u(b);
+}
+
+// HMAC with the server's secret, so a copied database alone can't be used to guess PINs.
+export async function hashPin(env, salt, pin) {
+  const sig = await crypto.subtle.sign('HMAC', await hmacKey(env.SESSION_SECRET), enc.encode('pin:' + salt + ':' + pin));
+  return b64u(sig);
+}
+
+export function sameText(a, b) {
+  a = String(a || ''); b = String(b || '');
+  let diff = a.length ^ b.length;
+  for (let i = 0; i < Math.max(a.length, b.length); i++) diff |= (a.charCodeAt(i) || 0) ^ (b.charCodeAt(i) || 0);
+  return diff === 0;
+}
+
+export function cleanName(name) {
+  const n = String(name || '').replace(/\s+/g, ' ').trim();
+  if (n.length < 2 || n.length > 30) throw new HttpError(400, 'Use your first name and last initial, like "Ava M."');
+  if (!/^[\p{L}][\p{L} .'-]*$/u.test(n)) throw new HttpError(400, 'Names can only use letters, spaces, periods, hyphens and apostrophes.');
+  return n;
+}
+
+export const studentKey = name => 's:' + name.toLowerCase().replace(/[^\p{L}]+/gu, '-').replace(/^-|-$/g, '');
+
+export function makeJoinCode() {
+  const words = ['ROBOT', 'PIXEL', 'NEURON', 'VECTOR', 'MODEL', 'TENSOR', 'BINARY', 'CIRCUIT', 'MATRIX', 'SIGNAL'];
+  const b = new Uint8Array(2);
+  crypto.getRandomValues(b);
+  return words[b[0] % words.length] + '-' + (100 + (b[1] % 900));
+}
+
+// Locks a name for 15 minutes after 5 wrong tries.
+export async function checkLock(env, key) {
+  const r = await env.DB.prepare('SELECT until FROM login_failures WHERE key = ?').bind(key).first();
+  if (r && r.until > Date.now()) throw new HttpError(429, 'Too many wrong tries. Wait 15 minutes, or ask your teacher to reset your PIN.');
+}
+export async function noteFailure(env, key) {
+  const now = Date.now();
+  const r = await env.DB.prepare('SELECT count FROM login_failures WHERE key = ?').bind(key).first();
+  const count = (r ? r.count : 0) + 1;
+  const until = count >= 5 ? now + 15 * 60_000 : 0;
+  await env.DB.prepare('INSERT INTO login_failures (key, count, until) VALUES (?, ?, ?) ON CONFLICT(key) DO UPDATE SET count = excluded.count, until = excluded.until')
+    .bind(key, count >= 5 ? 0 : count, until).run();
+}
+export async function clearFailures(env, key) {
+  await env.DB.prepare('DELETE FROM login_failures WHERE key = ?').bind(key).run();
 }

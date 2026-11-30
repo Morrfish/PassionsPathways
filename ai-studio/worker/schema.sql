@@ -6,10 +6,12 @@ CREATE TABLE IF NOT EXISTS settings (
 );
 
 CREATE TABLE IF NOT EXISTS users (
-  email TEXT PRIMARY KEY,
+  email TEXT PRIMARY KEY,                        -- students: "s:" + name; teacher: "teacher" or an email
   name TEXT NOT NULL DEFAULT '',
   role TEXT NOT NULL DEFAULT 'student',          -- student | teacher
-  status TEXT NOT NULL DEFAULT 'active',         -- active | blocked
+  status TEXT NOT NULL DEFAULT 'active',         -- active | pending | blocked
+  pin_hash TEXT,                                 -- students: HMAC of their PIN
+  pin_salt TEXT,
   daily_override REAL,                           -- NULL = use class setting
   weekly_override REAL,
   created_at INTEGER NOT NULL,
@@ -75,3 +77,9 @@ CREATE TABLE IF NOT EXISTS requests (
 );
 CREATE INDEX IF NOT EXISTS requests_status ON requests(status, created_at);
 CREATE INDEX IF NOT EXISTS requests_project ON requests(project_id);
+
+CREATE TABLE IF NOT EXISTS login_failures (
+  key TEXT PRIMARY KEY,
+  count INTEGER NOT NULL DEFAULT 0,
+  until INTEGER NOT NULL DEFAULT 0
+);
