@@ -291,200 +291,176 @@ _Door: bottom row, column 2 of 4._
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 4 tiles wide x 2 tiles deep, the roof and upper parts may rise up to 3 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 2 counted from the left (draw it clearly, it is where the player walks in). Building: The Spirit Gate (Sakuraden, at Yuugure Shrine Town). From the story: The Spirit Gate: a huge black torii on a hill, framed by a burning orange sky. Hotaru floats up through the Spirit Gate, glowing like a firefly. Around it: Town. Lantern-lit shrine town. The Spirit Gate (Kuro's home ground). Realm style: an anime-inspired land: cherry blossoms that never stop falling, pagodas, dojos, torii gates, stone lanterns, bamboo, rice paddies, and a neon city of tower blocks and monorails. Realm colors: cherry-blossom pink, neon cyan, ink black and gold. Signs are blank shapes (no letters).
 ```
 
-**BLD-SAK-24: Hinode Castle**  
-Final size: 1536 x 1664 (12 x 7 tile footprint + 6 tiles of roof/height). File: `assets/buildings/sakuraden/BLD-SAK-24_hinode_castle.png`  
-_Door: bottom row, column 6 of 12._
-
-```
-Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 12 tiles wide x 7 tiles deep, the roof and upper parts may rise up to 6 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 6 counted from the left (draw it clearly, it is where the player walks in). Building: Hinode Castle (Sakuraden, at Hinode Castle). From the story: To trigger it: bring a Kunipuru that is one level-up away, or any EXP item, to the throne room; any level up anywhere in Hinode Castle counts. Around it: Landmark. Shogun Akari's castle on the hill. Realm style: an anime-inspired land: cherry blossoms that never stop falling, pagodas, dojos, torii gates, stone lanterns, bamboo, rice paddies, and a neon city of tower blocks and monorails. Realm colors: cherry-blossom pink, neon cyan, ink black and gold. Signs are blank shapes (no letters).
-```
-
-**BLD-SAK-25: Sakura Spire**  
-Final size: 512 x 1152 (4 x 3 tile footprint + 6 tiles of roof/height). File: `assets/buildings/sakuraden/BLD-SAK-25_sakura_spire.png`  
-_Door: bottom row, column 2 of 4._
-
-```
-Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 4 tiles wide x 3 tiles deep, the roof and upper parts may rise up to 6 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 2 counted from the left (draw it clearly, it is where the player walks in). Building: Sakura Spire (Sakuraden, at Final Arc Peak). From the story: Dungeon. The tallest mountain. The Sakura Spire at its top holds the Blossom Taleshard. Admin Kage's hideout, the Blank Pagoda, is built into the cliff below it. Realm style: an anime-inspired land: cherry blossoms that never stop falling, pagodas, dojos, torii gates, stone lanterns, bamboo, rice paddies, and a neon city of tower blocks and monorails. Realm colors: cherry-blossom pink, neon cyan, ink black and gold. Signs are blank shapes (no letters).
-```
-
-**BLD-SAK-26: Blank Pagoda**  
-Final size: 640 x 896 (5 x 4 tile footprint + 3 tiles of roof/height). File: `assets/buildings/sakuraden/BLD-SAK-26_blank_pagoda.png`  
-_Door: bottom row, column 3 of 5._
-
-```
-Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 5 tiles wide x 4 tiles deep, the roof and upper parts may rise up to 3 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 3 counted from the left (draw it clearly, it is where the player walks in). Building: Blank Pagoda (Sakuraden, at Final Arc Peak). From the story: Dungeon. The tallest mountain. The Sakura Spire at its top holds the Blossom Taleshard. Admin Kage's hideout, the Blank Pagoda, is built into the cliff below it. Realm style: an anime-inspired land: cherry blossoms that never stop falling, pagodas, dojos, torii gates, stone lanterns, bamboo, rice paddies, and a neon city of tower blocks and monorails. Realm colors: cherry-blossom pink, neon cyan, ink black and gold. Signs are blank shapes (no letters).
-```
-
-**BLD-SAK-27: Alchemist Tenbin's workshop**  
-Final size: 1152 x 1280 (9 x 6 tile footprint + 4 tiles of roof/height). File: `assets/buildings/sakuraden/BLD-SAK-27_alchemist_tenbins_workshop.png`  
+**BLD-SAK-24: Alchemist Tenbin's workshop**  
+Final size: 1152 x 1280 (9 x 6 tile footprint + 4 tiles of roof/height). File: `assets/buildings/sakuraden/BLD-SAK-24_alchemist_tenbins_workshop.png`  
 _Door: bottom row, column 5 of 9._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 9 tiles wide x 6 tiles deep, the roof and upper parts may rise up to 4 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 5 counted from the left (draw it clearly, it is where the player walks in). Building: Alchemist Tenbin's workshop (Sakuraden, at Kabegaki Ward). From the story: Old walled quarter, east of Kizuna City. Three rings of old stone walls around a tiny market town. The Ward Watch guards it. A green moat, a gate tower, Alchemist Tenbin's workshop. Realm style: an anime-inspired land: cherry blossoms that never stop falling, pagodas, dojos, torii gates, stone lanterns, bamboo, rice paddies, and a neon city of tower blocks and monorails. Realm colors: cherry-blossom pink, neon cyan, ink black and gold. Signs are blank shapes (no letters).
 ```
 
-**BLD-SAK-28: Station Chief's office**  
-Final size: 640 x 896 (5 x 4 tile footprint + 3 tiles of roof/height). File: `assets/buildings/sakuraden/BLD-SAK-28_station_chiefs_office.png`  
+**BLD-SAK-25: Station Chief's office**  
+Final size: 640 x 896 (5 x 4 tile footprint + 3 tiles of roof/height). File: `assets/buildings/sakuraden/BLD-SAK-25_station_chiefs_office.png`  
 _Door: bottom row, column 3 of 5._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 5 tiles wide x 4 tiles deep, the roof and upper parts may rise up to 3 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 3 counted from the left (draw it clearly, it is where the player walks in). Building: Station Chief's office (Sakuraden, at Kizuna Broadcast Tower). From the story: Landmark in Kizuna City. The city's tall TV tower. The Station Chief's office, the roof antenna and, under it all, the Rerun Archive (a dungeon of old episode reels). Realm style: an anime-inspired land: cherry blossoms that never stop falling, pagodas, dojos, torii gates, stone lanterns, bamboo, rice paddies, and a neon city of tower blocks and monorails. Realm colors: cherry-blossom pink, neon cyan, ink black and gold. Signs are blank shapes (no letters).
 ```
 
-**BLD-SAK-31: Kizuna Broadcast Tower**  
-Final size: 512 x 1152 (4 x 3 tile footprint + 6 tiles of roof/height). File: `assets/buildings/sakuraden/BLD-SAK-31_kizuna_broadcast_tower.png`  
+**BLD-SAK-26: Kizuna Broadcast Tower**  
+Final size: 512 x 1152 (4 x 3 tile footprint + 6 tiles of roof/height). File: `assets/buildings/sakuraden/BLD-SAK-26_kizuna_broadcast_tower.png`  
 _Door: bottom row, column 2 of 4._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 4 tiles wide x 3 tiles deep, the roof and upper parts may rise up to 6 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 2 counted from the left (draw it clearly, it is where the player walks in). Building: Kizuna Broadcast Tower (Sakuraden, at Kizuna Broadcast Tower). From the story: Landmark in Kizuna City. The city's tall TV tower. The Station Chief's office, the roof antenna and, under it all, the Rerun Archive (a dungeon of old episode reels). Realm style: an anime-inspired land: cherry blossoms that never stop falling, pagodas, dojos, torii gates, stone lanterns, bamboo, rice paddies, and a neon city of tower blocks and monorails. Realm colors: cherry-blossom pink, neon cyan, ink black and gold. Signs are blank shapes (no letters).
 ```
 
-**BLD-SAK-32: Tsukiyu Spirit Baths**  
-Final size: 640 x 896 (5 x 4 tile footprint + 3 tiles of roof/height). File: `assets/buildings/sakuraden/BLD-SAK-32_tsukiyu_spirit_baths.png`  
+**BLD-SAK-27: Tsukiyu Spirit Baths**  
+Final size: 640 x 896 (5 x 4 tile footprint + 3 tiles of roof/height). File: `assets/buildings/sakuraden/BLD-SAK-27_tsukiyu_spirit_baths.png`  
 _Door: bottom row, column 3 of 5._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 5 tiles wide x 4 tiles deep, the roof and upper parts may rise up to 3 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 3 counted from the left (draw it clearly, it is where the player walks in). Building: Tsukiyu Spirit Baths (Sakuraden, at Tsukiyu Spirit Baths). From the story: Landmark in Yuugure Shrine Town. A steaming wooden bathhouse for spirits. Paper lanterns, floating lily pads, very polite ghosts. Realm style: an anime-inspired land: cherry blossoms that never stop falling, pagodas, dojos, torii gates, stone lanterns, bamboo, rice paddies, and a neon city of tower blocks and monorails. Realm colors: cherry-blossom pink, neon cyan, ink black and gold. Signs are blank shapes (no letters).
 ```
 
-**BLD-SAK-33: Great Blossom Buddha-style guardian statue**  
-Final size: 640 x 1280 (5 x 4 tile footprint + 6 tiles of roof/height). File: `assets/buildings/sakuraden/BLD-SAK-33_great_blossom_buddha_style_guardian_statue.png`  
+**BLD-SAK-28: Great Blossom Buddha-style guardian statue**  
+Final size: 640 x 1280 (5 x 4 tile footprint + 6 tiles of roof/height). File: `assets/buildings/sakuraden/BLD-SAK-28_great_blossom_buddha_style_guardian_statue.png`  
 _Door: bottom row, column 3 of 5._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 5 tiles wide x 4 tiles deep, the roof and upper parts may rise up to 6 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 3 counted from the left (draw it clearly, it is where the player walks in). Building: Great Blossom Buddha-style guardian statue (Sakuraden, at Blossom Road). From the story: a giant seated stone guardian statue covered in moss and falling petals, hands resting on its knees, peaceful face (an original figure, not any real deity). Realm style: an anime-inspired land: cherry blossoms that never stop falling, pagodas, dojos, torii gates, stone lanterns, bamboo, rice paddies, and a neon city of tower blocks and monorails. Realm colors: cherry-blossom pink, neon cyan, ink black and gold. Signs are blank shapes (no letters).
 ```
 
-**BLD-SAK-34: Five-story pagoda**  
-Final size: 512 x 1536 (4 x 4 tile footprint + 8 tiles of roof/height). File: `assets/buildings/sakuraden/BLD-SAK-34_five_story_pagoda.png`  
+**BLD-SAK-31: Five-story pagoda**  
+Final size: 512 x 1536 (4 x 4 tile footprint + 8 tiles of roof/height). File: `assets/buildings/sakuraden/BLD-SAK-31_five_story_pagoda.png`  
 _Door: bottom row, column 2 of 4._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 4 tiles wide x 4 tiles deep, the roof and upper parts may rise up to 8 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 2 counted from the left (draw it clearly, it is where the player walks in). Building: Five-story pagoda (Sakuraden, at Petalfall Village). From the story: a tall red and white five-story pagoda with curled roofs and bells at each corner. Realm style: an anime-inspired land: cherry blossoms that never stop falling, pagodas, dojos, torii gates, stone lanterns, bamboo, rice paddies, and a neon city of tower blocks and monorails. Realm colors: cherry-blossom pink, neon cyan, ink black and gold. Signs are blank shapes (no letters).
 ```
 
-**BLD-SAK-35: Hinode Castle main keep**  
-Final size: 1280 x 1920 (10 x 7 tile footprint + 8 tiles of roof/height). File: `assets/buildings/sakuraden/BLD-SAK-35_hinode_castle_main_keep.png`  
+**BLD-SAK-32: Hinode Castle main keep**  
+Final size: 1280 x 1920 (10 x 7 tile footprint + 8 tiles of roof/height). File: `assets/buildings/sakuraden/BLD-SAK-32_hinode_castle_main_keep.png`  
 _Door: bottom row, column 5 of 10._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 10 tiles wide x 7 tiles deep, the roof and upper parts may rise up to 8 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 5 counted from the left (draw it clearly, it is where the player walks in). Building: Hinode Castle main keep (Sakuraden, at Hinode). From the story: a big white Japanese-style castle keep with dark tiled roofs, gold fish ornaments and a stone base wall. Realm style: an anime-inspired land: cherry blossoms that never stop falling, pagodas, dojos, torii gates, stone lanterns, bamboo, rice paddies, and a neon city of tower blocks and monorails. Realm colors: cherry-blossom pink, neon cyan, ink black and gold. Signs are blank shapes (no letters).
 ```
 
-**BLD-SAK-36: Castle gatehouse**  
-Final size: 640 x 768 (5 x 2 tile footprint + 4 tiles of roof/height). File: `assets/buildings/sakuraden/BLD-SAK-36_castle_gatehouse.png`  
+**BLD-SAK-33: Castle gatehouse**  
+Final size: 640 x 768 (5 x 2 tile footprint + 4 tiles of roof/height). File: `assets/buildings/sakuraden/BLD-SAK-33_castle_gatehouse.png`  
 _Door: bottom row, column 3 of 5._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 5 tiles wide x 2 tiles deep, the roof and upper parts may rise up to 4 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 3 counted from the left (draw it clearly, it is where the player walks in). Building: Castle gatehouse (Sakuraden, at Hinode). From the story: a heavy wooden castle gate with iron studs, a small tiled roof and stone walls on both sides. Realm style: an anime-inspired land: cherry blossoms that never stop falling, pagodas, dojos, torii gates, stone lanterns, bamboo, rice paddies, and a neon city of tower blocks and monorails. Realm colors: cherry-blossom pink, neon cyan, ink black and gold. Signs are blank shapes (no letters).
 ```
 
-**BLD-SAK-37: Stone lantern avenue**  
-Final size: 768 x 512 (6 x 2 tile footprint + 2 tiles of roof/height). File: `assets/buildings/sakuraden/BLD-SAK-37_stone_lantern_avenue.png`  
+**BLD-SAK-34: Stone lantern avenue**  
+Final size: 768 x 512 (6 x 2 tile footprint + 2 tiles of roof/height). File: `assets/buildings/sakuraden/BLD-SAK-34_stone_lantern_avenue.png`  
 _Door: bottom row, column 3 of 6._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 6 tiles wide x 2 tiles deep, the roof and upper parts may rise up to 2 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 3 counted from the left (draw it clearly, it is where the player walks in). Building: Stone lantern avenue (Sakuraden, at Torii Path). From the story: a double row of tall stone lanterns on a stone path, warm glow. Realm style: an anime-inspired land: cherry blossoms that never stop falling, pagodas, dojos, torii gates, stone lanterns, bamboo, rice paddies, and a neon city of tower blocks and monorails. Realm colors: cherry-blossom pink, neon cyan, ink black and gold. Signs are blank shapes (no letters).
 ```
 
-**BLD-SAK-38: Fox guardian statues**  
-Final size: 512 x 640 (4 x 2 tile footprint + 3 tiles of roof/height). File: `assets/buildings/sakuraden/BLD-SAK-38_fox_guardian_statues.png`  
+**BLD-SAK-35: Fox guardian statues**  
+Final size: 512 x 640 (4 x 2 tile footprint + 3 tiles of roof/height). File: `assets/buildings/sakuraden/BLD-SAK-35_fox_guardian_statues.png`  
 _Door: bottom row, column 2 of 4._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 4 tiles wide x 2 tiles deep, the roof and upper parts may rise up to 3 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 2 counted from the left (draw it clearly, it is where the player walks in). Building: Fox guardian statues (Sakuraden, at Spirit Gate). From the story: a pair of stone fox guardian statues with red bibs on tall plinths. Realm style: an anime-inspired land: cherry blossoms that never stop falling, pagodas, dojos, torii gates, stone lanterns, bamboo, rice paddies, and a neon city of tower blocks and monorails. Realm colors: cherry-blossom pink, neon cyan, ink black and gold. Signs are blank shapes (no letters).
 ```
 
-**BLD-SAK-39: Giant blossom tree shrine**  
-Final size: 768 x 1536 (6 x 5 tile footprint + 7 tiles of roof/height). File: `assets/buildings/sakuraden/BLD-SAK-39_giant_blossom_tree_shrine.png`  
+**BLD-SAK-36: Giant blossom tree shrine**  
+Final size: 768 x 1536 (6 x 5 tile footprint + 7 tiles of roof/height). File: `assets/buildings/sakuraden/BLD-SAK-36_giant_blossom_tree_shrine.png`  
 _Door: bottom row, column 3 of 6._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 6 tiles wide x 5 tiles deep, the roof and upper parts may rise up to 7 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 3 counted from the left (draw it clearly, it is where the player walks in). Building: Giant blossom tree shrine (Sakuraden, at Petalfall Village). From the story: an enormous ancient cherry tree with a rope around its trunk, a tiny shrine at its roots. Realm style: an anime-inspired land: cherry blossoms that never stop falling, pagodas, dojos, torii gates, stone lanterns, bamboo, rice paddies, and a neon city of tower blocks and monorails. Realm colors: cherry-blossom pink, neon cyan, ink black and gold. Signs are blank shapes (no letters).
 ```
 
-**BLD-SAK-40: Bell tower**  
-Final size: 384 x 896 (3 x 3 tile footprint + 4 tiles of roof/height). File: `assets/buildings/sakuraden/BLD-SAK-40_bell_tower.png`  
+**BLD-SAK-37: Bell tower**  
+Final size: 384 x 896 (3 x 3 tile footprint + 4 tiles of roof/height). File: `assets/buildings/sakuraden/BLD-SAK-37_bell_tower.png`  
 _Door: bottom row, column 2 of 3._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 3 tiles wide x 3 tiles deep, the roof and upper parts may rise up to 4 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 2 counted from the left (draw it clearly, it is where the player walks in). Building: Bell tower (Sakuraden, at Petalfall Village). From the story: a wooden bell pavilion holding a huge bronze temple bell. Realm style: an anime-inspired land: cherry blossoms that never stop falling, pagodas, dojos, torii gates, stone lanterns, bamboo, rice paddies, and a neon city of tower blocks and monorails. Realm colors: cherry-blossom pink, neon cyan, ink black and gold. Signs are blank shapes (no letters).
 ```
 
-**BLD-SAK-41: Zen rock garden**  
-Final size: 640 x 640 (5 x 4 tile footprint + 1 tiles of roof/height). File: `assets/buildings/sakuraden/BLD-SAK-41_zen_rock_garden.png`  
+**BLD-SAK-38: Zen rock garden**  
+Final size: 640 x 640 (5 x 4 tile footprint + 1 tiles of roof/height). File: `assets/buildings/sakuraden/BLD-SAK-38_zen_rock_garden.png`  
 _Door: bottom row, column 3 of 5._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 5 tiles wide x 4 tiles deep, the roof and upper parts may rise up to 1 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 3 counted from the left (draw it clearly, it is where the player walks in). Building: Zen rock garden (Sakuraden, at Kagemori). From the story: a raked gravel garden with three mossy rocks inside a low clay wall. Realm style: an anime-inspired land: cherry blossoms that never stop falling, pagodas, dojos, torii gates, stone lanterns, bamboo, rice paddies, and a neon city of tower blocks and monorails. Realm colors: cherry-blossom pink, neon cyan, ink black and gold. Signs are blank shapes (no letters).
 ```
 
-**BLD-SAK-42: Koi pond bridge**  
-Final size: 640 x 640 (5 x 3 tile footprint + 2 tiles of roof/height). File: `assets/buildings/sakuraden/BLD-SAK-42_koi_pond_bridge.png`  
+**BLD-SAK-39: Koi pond bridge**  
+Final size: 640 x 640 (5 x 3 tile footprint + 2 tiles of roof/height). File: `assets/buildings/sakuraden/BLD-SAK-39_koi_pond_bridge.png`  
 _Door: bottom row, column 3 of 5._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 5 tiles wide x 3 tiles deep, the roof and upper parts may rise up to 2 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 3 counted from the left (draw it clearly, it is where the player walks in). Building: Koi pond bridge (Sakuraden, at Petalfall Village). From the story: an arched red wooden bridge over a koi pond with lily pads. Realm style: an anime-inspired land: cherry blossoms that never stop falling, pagodas, dojos, torii gates, stone lanterns, bamboo, rice paddies, and a neon city of tower blocks and monorails. Realm colors: cherry-blossom pink, neon cyan, ink black and gold. Signs are blank shapes (no letters).
 ```
 
-**BLD-SAK-43: Mecha hero statue**  
-Final size: 512 x 1408 (4 x 4 tile footprint + 7 tiles of roof/height). File: `assets/buildings/sakuraden/BLD-SAK-43_mecha_hero_statue.png`  
+**BLD-SAK-40: Mecha hero statue**  
+Final size: 512 x 1408 (4 x 4 tile footprint + 7 tiles of roof/height). File: `assets/buildings/sakuraden/BLD-SAK-40_mecha_hero_statue.png`  
 _Door: bottom row, column 2 of 4._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 4 tiles wide x 4 tiles deep, the roof and upper parts may rise up to 7 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 2 counted from the left (draw it clearly, it is where the player walks in). Building: Mecha hero statue (Sakuraden, at Neon City). From the story: a giant statue of an original heroic robot striking a pose, on a metal plinth with neon lights. Realm style: an anime-inspired land: cherry blossoms that never stop falling, pagodas, dojos, torii gates, stone lanterns, bamboo, rice paddies, and a neon city of tower blocks and monorails. Realm colors: cherry-blossom pink, neon cyan, ink black and gold. Signs are blank shapes (no letters).
 ```
 
-**BLD-SAK-44: Neon tower block**  
-Final size: 640 x 1664 (5 x 4 tile footprint + 9 tiles of roof/height). File: `assets/buildings/sakuraden/BLD-SAK-44_neon_tower_block.png`  
+**BLD-SAK-41: Neon tower block**  
+Final size: 640 x 1664 (5 x 4 tile footprint + 9 tiles of roof/height). File: `assets/buildings/sakuraden/BLD-SAK-41_neon_tower_block.png`  
 _Door: bottom row, column 3 of 5._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 5 tiles wide x 4 tiles deep, the roof and upper parts may rise up to 9 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 3 counted from the left (draw it clearly, it is where the player walks in). Building: Neon tower block (Sakuraden, at Neon City). From the story: a tall apartment tower covered in glowing signs (blank shapes), balconies and air conditioners. Realm style: an anime-inspired land: cherry blossoms that never stop falling, pagodas, dojos, torii gates, stone lanterns, bamboo, rice paddies, and a neon city of tower blocks and monorails. Realm colors: cherry-blossom pink, neon cyan, ink black and gold. Signs are blank shapes (no letters).
 ```
 
-**BLD-SAK-45: Shopping arcade gate**  
-Final size: 768 x 768 (6 x 2 tile footprint + 4 tiles of roof/height). File: `assets/buildings/sakuraden/BLD-SAK-45_shopping_arcade_gate.png`  
+**BLD-SAK-42: Shopping arcade gate**  
+Final size: 768 x 768 (6 x 2 tile footprint + 4 tiles of roof/height). File: `assets/buildings/sakuraden/BLD-SAK-42_shopping_arcade_gate.png`  
 _Door: bottom row, column 3 of 6._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 6 tiles wide x 2 tiles deep, the roof and upper parts may rise up to 4 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 3 counted from the left (draw it clearly, it is where the player walks in). Building: Shopping arcade gate (Sakuraden, at Neon City). From the story: a covered shopping street entrance with a glowing arch and hanging lanterns. Realm style: an anime-inspired land: cherry blossoms that never stop falling, pagodas, dojos, torii gates, stone lanterns, bamboo, rice paddies, and a neon city of tower blocks and monorails. Realm colors: cherry-blossom pink, neon cyan, ink black and gold. Signs are blank shapes (no letters).
 ```
 
-**BLD-SAK-46: Mountain temple**  
-Final size: 1024 x 1536 (8 x 6 tile footprint + 6 tiles of roof/height). File: `assets/buildings/sakuraden/BLD-SAK-46_mountain_temple.png`  
+**BLD-SAK-43: Mountain temple**  
+Final size: 1024 x 1536 (8 x 6 tile footprint + 6 tiles of roof/height). File: `assets/buildings/sakuraden/BLD-SAK-43_mountain_temple.png`  
 _Door: bottom row, column 4 of 8._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 8 tiles wide x 6 tiles deep, the roof and upper parts may rise up to 6 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 4 counted from the left (draw it clearly, it is where the player walks in). Building: Mountain temple (Sakuraden, at Mt. Hoshi). From the story: a temple on stilts against a cliff with a long wooden stair. Realm style: an anime-inspired land: cherry blossoms that never stop falling, pagodas, dojos, torii gates, stone lanterns, bamboo, rice paddies, and a neon city of tower blocks and monorails. Realm colors: cherry-blossom pink, neon cyan, ink black and gold. Signs are blank shapes (no letters).
 ```
 
-**BLD-SAK-47: Waterfall shrine**  
-Final size: 512 x 1024 (4 x 3 tile footprint + 5 tiles of roof/height). File: `assets/buildings/sakuraden/BLD-SAK-47_waterfall_shrine.png`  
+**BLD-SAK-44: Waterfall shrine**  
+Final size: 512 x 1024 (4 x 3 tile footprint + 5 tiles of roof/height). File: `assets/buildings/sakuraden/BLD-SAK-44_waterfall_shrine.png`  
 _Door: bottom row, column 2 of 4._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 4 tiles wide x 3 tiles deep, the roof and upper parts may rise up to 5 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 2 counted from the left (draw it clearly, it is where the player walks in). Building: Waterfall shrine (Sakuraden, at Mt. Hoshi). From the story: a small shrine beside a tall waterfall, rope with paper streamers across the falls. Realm style: an anime-inspired land: cherry blossoms that never stop falling, pagodas, dojos, torii gates, stone lanterns, bamboo, rice paddies, and a neon city of tower blocks and monorails. Realm colors: cherry-blossom pink, neon cyan, ink black and gold. Signs are blank shapes (no letters).
 ```
 
-**BLD-SAK-48: Rice farm storehouse**  
-Final size: 512 x 768 (4 x 3 tile footprint + 3 tiles of roof/height). File: `assets/buildings/sakuraden/BLD-SAK-48_rice_farm_storehouse.png`  
+**BLD-SAK-45: Rice farm storehouse**  
+Final size: 512 x 768 (4 x 3 tile footprint + 3 tiles of roof/height). File: `assets/buildings/sakuraden/BLD-SAK-45_rice_farm_storehouse.png`  
 _Door: bottom row, column 2 of 4._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 4 tiles wide x 3 tiles deep, the roof and upper parts may rise up to 3 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 2 counted from the left (draw it clearly, it is where the player walks in). Building: Rice farm storehouse (Sakuraden, at farm fields). From the story: a raised wooden rice storehouse on stilts with a thatched roof. Realm style: an anime-inspired land: cherry blossoms that never stop falling, pagodas, dojos, torii gates, stone lanterns, bamboo, rice paddies, and a neon city of tower blocks and monorails. Realm colors: cherry-blossom pink, neon cyan, ink black and gold. Signs are blank shapes (no letters).
 ```
 
-**BLD-SAK-49: Festival stage**  
-Final size: 768 x 896 (6 x 4 tile footprint + 3 tiles of roof/height). File: `assets/buildings/sakuraden/BLD-SAK-49_festival_stage.png`  
+**BLD-SAK-46: Festival stage**  
+Final size: 768 x 896 (6 x 4 tile footprint + 3 tiles of roof/height). File: `assets/buildings/sakuraden/BLD-SAK-46_festival_stage.png`  
 _Door: bottom row, column 3 of 6._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 6 tiles wide x 4 tiles deep, the roof and upper parts may rise up to 3 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 3 counted from the left (draw it clearly, it is where the player walks in). Building: Festival stage (Sakuraden, at Petalfall Village). From the story: a wooden festival stage with taiko drums and paper lantern strings. Realm style: an anime-inspired land: cherry blossoms that never stop falling, pagodas, dojos, torii gates, stone lanterns, bamboo, rice paddies, and a neon city of tower blocks and monorails. Realm colors: cherry-blossom pink, neon cyan, ink black and gold. Signs are blank shapes (no letters).
 ```
 
-**BLD-SAK-50: Hayate's Seal arena**  
-Final size: 1152 x 1280 (9 x 7 tile footprint + 3 tiles of roof/height). File: `assets/buildings/sakuraden/BLD-SAK-50_hayates_seal_arena.png`  
+**BLD-SAK-47: Hayate's Seal arena**  
+Final size: 1152 x 1280 (9 x 7 tile footprint + 3 tiles of roof/height). File: `assets/buildings/sakuraden/BLD-SAK-47_hayates_seal_arena.png`  
 _Door: bottom row, column 5 of 9._
 
 ```

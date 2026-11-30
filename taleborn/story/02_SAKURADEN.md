@@ -542,6 +542,8 @@ It grew from the stories of trainees who never give up, ninjas in moonlit forest
 
 **Result:** gets the Shogun's Fan. Hinode Castle stays open (NPCs, a Sakura Ink shop that sells Sakura Ink x5 for 1,500 coins).
 
+*Built in the game 2026-11-30 (`game/js/sakuraden5.js`): SAK-M06, SAK-M07, Fumiko's legend, both Crests and both Sovereign Trials. Changes for the game: the castle road east of Yuugure needs the Blade Seal, so the Final Arc is played after Seal 4 (route Yuugure → Hinode Castle → Ichiban Steps → Final Arc Peak). The pagoda grunts and Kage use one Mid-tier team each at Lv 31 to 36 (Kage: Gadgebat, Ravenin, Pilodyne, Shinobix, Hakuretsu 36), and the Twins are one battle (no double battles yet). Master Ink and Kage's Hood Scrap are given after Kage. The game has no clock, so the montage, the Steps summit and the pagoda Trial can be done any time. Shoukai's Trial is Lv 36 with its hits softened during the 10 survival turns; Maouryn's phases are Lv 34, 36 and 38 (the Crown heals Maouryn each turn in phase 2 instead of being a second target). Pacts give Shoukai Lv 40 and Maouryn Lv 42. The Ichiban Steps Ink shop is in Hinode town; Drift Kid Kaze battles at the foot of the Steps.*
+
 ---
 
 ## 4. The Chapter Masters

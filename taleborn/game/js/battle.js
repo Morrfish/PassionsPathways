@@ -99,6 +99,7 @@ window.TB = window.TB || {};
             if (!flick) TB.drawCreature(B.me.species, "back", sx, 250 + Math.sin(B.time * 2 + 1) * 4, 470);
             hpBox(B.me, 1190 + (1 - B.slide) * 900, 560, true);
           }
+          if (opts.hud) { const t = opts.hud(B); if (t) { TB.rr(W / 2 - 330, 14, 660, 64, 18, "rgba(30,16,40,0.8)", "#ffd36a", 4); TB.text(t, W / 2, 28, 36, "#ffd36a", "center"); } }
           if (B.menu) B.menu.draw();
           if (B.ring) B.ring.draw();
         },
@@ -200,17 +201,22 @@ window.TB = window.TB || {};
         const user = userIsMe ? B.me : B.foe(), target = userIsMe ? B.foe() : B.me;
         if (user.hp <= 0 || target.hp <= 0) return;
         const M = TB.MOVES[mvSlot.id];
-        await say((userIsMe ? "" : (opts.wild ? "The wild " : "The foe's ")) + TB.monName(user) + " used " + M.name + "!");
+        await say((userIsMe || opts.sovereign ? "" : (opts.wild ? "The wild " : "The foe's ")) + TB.monName(user) + " used " + M.name + "!");
         const r = doMove(user, target, mvSlot, userIsMe);
         if (r.dmg) {
           let dmg = r.dmg;
           if (userIsMe && TB.DBG && TB.DBG.oneHitWins) dmg = target.hp;
           if (userIsMe && opts.endure && !B.endureUsed && target.hp - dmg <= 0) { dmg = target.hp - 1; B.endureUsed = true; B.endureNow = true; }
+          if (opts.dmgMod) dmg = Math.max(1, Math.floor(opts.dmgMod(B, userIsMe, dmg)));
+          // special rules (Sovereign Trials): opts.spare(B, mon) can leave your Echo at 1 HP instead of fainting it
+          if (!userIsMe && opts.spare && target.hp - dmg <= 0 && opts.spare(B, target)) { dmg = target.hp - 1; B.spareNow = target; }
+          if (userIsMe) B.lastHitter = user;
           target.hp = Math.max(0, target.hp - dmg);
           B.shake[userIsMe ? "foe" : "me"] = 0.4; B.flash[userIsMe ? "foe" : "me"] = 0.5;
           await TB.wait(450);
         }
         for (const m of r.msgs) await say(m);
+        if (B.spareNow) { const m = B.spareNow; B.spareNow = null; await say(TB.monName(m) + " hung on with 1 HP!"); }
         if (B.endureNow) { B.endureNow = false; await opts.endure(); }
       }
 
@@ -272,6 +278,7 @@ window.TB = window.TB || {};
           zone *= TB.gearFx("ink", { realm: c.region });
           zone *= (1.15 - Math.min(c.stage, 5) * 0.08);
           zone = Math.max(0.3, Math.min(1.7, zone));
+          if (ink.master) zone = Math.PI * 2;
           if (TB.DBG && TB.DBG.alwaysCatch) zone = Math.PI * 2;
           let ang = 0, speed = 3.2, hits = 0, zoneStart = Math.random() * Math.PI * 2, done = false, msgT = 0, msg = "";
           B.ring = {
@@ -346,7 +353,7 @@ window.TB = window.TB || {};
           await say(opts.trainer.name + " sent out " + TB.monName(B.foe()) + "!");
         } else {
           await TB.wait(350);
-          await say((opts.respect ? "A wild " + TB.monName(B.foe()) + " wearing a red headband challenges you to a duel!" : "A wild " + TB.monName(B.foe()) + " appeared!"));
+          if (opts.sovereign) await say(opts.sovereignIntro || (TB.monName(B.foe()) + " descends!")); else await say((opts.respect ? "A wild " + TB.monName(B.foe()) + " wearing a red headband challenges you to a duel!" : "A wild " + TB.monName(B.foe()) + " appeared!"));
         }
         await say("Go, " + TB.monName(B.me) + "!");
 
@@ -354,7 +361,7 @@ window.TB = window.TB || {};
           // ---- player action ----
           let action = null;
           while (!action) {
-            const canRun = !opts.trainer && !opts.respect;
+            const canRun = !opts.trainer && !opts.respect && !opts.sovereign;
             const items = [
               { label: "Fight", sub: "Use a move", color: "#ffe0ec" },
               { label: "Bag", sub: opts.respect || opts.duel ? "Not in a duel!" : "Items and Ink", disabled: !!opts.respect || !!opts.noBag || !!opts.duel, color: "#fff2c8" },
@@ -418,10 +425,13 @@ window.TB = window.TB || {};
             await say(TB.monName(B.me) + " glows! Its Attack rose!");
             if (opts.cheer.after) await TB.say(opts.trainer ? opts.trainer.name : "", opts.cheer.after);
           }
+          B.turn = (B.turn || 0) + 1;
+          if (opts.onTurn && B.me.hp > 0 && B.foe().hp > 0) await opts.onTurn(B);
+          if (B.foe().hp <= 0 && opts.revive && (await opts.revive(B))) { B.flash.foe = 0.6; }
           // ---- faints ----
           if (B.foe().hp <= 0) {
             B.foeAlpha = 0.3;
-            await say((opts.wild ? "The wild " : "The foe's ") + TB.monName(B.foe()) + " fainted!");
+            await say((opts.sovereign ? "" : opts.wild ? "The wild " : "The foe's ") + TB.monName(B.foe()) + (opts.sovereign ? " is down!" : " fainted!"));
             await gainExp(B.foe());
             B.foeAlpha = 1;
             if (opts.trainer && B.foeIdx + 1 < B.foeTeam.length) {
@@ -464,7 +474,7 @@ window.TB = window.TB || {};
       })();
 
       async function bagMenu() {
-        const usable = Object.keys(S.bag).filter((k) => S.bag[k] > 0 && (TB.ITEMS[k].heal || (TB.ITEMS[k].ink && opts.wild && !opts.respect)));
+        const usable = Object.keys(S.bag).filter((k) => S.bag[k] > 0 && (TB.ITEMS[k].heal || (TB.ITEMS[k].ink && opts.wild && !opts.respect && !opts.sovereign)));
         if (!usable.length) { await say("Nothing useful in your bag right now."); return null; }
         const items = usable.map((k) => ({ label: TB.ITEMS[k].name + "  x" + S.bag[k], sub: TB.ITEMS[k].desc.slice(0, 40) }));
         const i = await grid(items, null, true);

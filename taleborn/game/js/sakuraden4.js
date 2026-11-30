@@ -498,7 +498,7 @@ window.TB = window.TB || {};
       TB.give("chaptercandy", 2); await notice("Got 2 Chapter Candy!");
       TB.save();
       await say("★ Sakuraden Chapter 4 complete! ★");
-      await say("Hinode Castle, the Sovereign Trials and Final Arc Peak are being built next. Your game is saved, and you can keep exploring and training.");
+      await say("Next: the castle road east of Yuugure climbs to Hinode Castle, where the Shogun is waiting. Kage is on Final Arc Peak beyond it.");
     },
   };
 
