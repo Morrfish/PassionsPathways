@@ -1,0 +1,82 @@
+# Builds a student's AI Studio app as a Windows exe or an Android APK.
+# The AI Studio server starts this with workflow_dispatch and gives it a
+# one-time token. The build fetches the app's HTML from the server and sends
+# the finished file back there, where the student downloads it. Nothing about
+# the student (name, prompts) is sent here, and nothing is published.
+# A push that changes ai-studio/export/ builds the sample app as a test.
+name: AI Studio export
+run-name: "AI Studio export: ${{ inputs.platform || 'test build' }} ${{ inputs.job }}"
+
+on:
+  workflow_dispatch:
+    inputs:
+      job: { description: Export job id, required: true }
+      platform: { description: windows or android, required: true }
+      name: { description: App name, required: true }
+      server: { description: AI Studio server URL, required: true }
+      token: { description: One-time build token, required: true }
+  push:
+    branches: ['claude/**']
+    paths:
+      - 'ai-studio/export/**'
+      - '.github/workflows/ai-studio-export.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      matrix:
+        platform: ${{ github.event_name == 'push' && fromJSON('["windows","android"]') || fromJSON(format('["{0}"]', inputs.platform)) }}
+    env:
+      JOB: ${{ inputs.job }}
+      SERVER: ${{ inputs.server }}
+      TOKEN: ${{ inputs.token }}
+      APP_NAME: ${{ inputs.name || 'Sample App' }}
+    steps:
+      - name: Hide the build token in logs
+        if: github.event_name == 'workflow_dispatch'
+        run: echo "::add-mask::$TOKEN"
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: ai-studio/export
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-java@v4
+        if: matrix.platform == 'android'
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Get the app
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            curl -fsS -H "Authorization: Bearer $TOKEN" "$SERVER/api/export-jobs/$JOB/source" -o app.html
+          else
+            cp ai-studio/export/sample.html app.html
+          fi
+      - name: Build
+        id: build
+        run: |
+          node ai-studio/export/build.mjs "${{ matrix.platform }}" app.html "$APP_NAME" "${JOB:-test}" out | tee build.log
+          echo "file=$(tail -n 1 build.log)" >> "$GITHUB_OUTPUT"
+      - name: Send the app back to AI Studio
+        if: github.event_name == 'workflow_dispatch'
+        run: |
+          f="${{ steps.build.outputs.file }}"
+          curl -fsS -X PUT -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/octet-stream" \
+            --data-binary "@$f" "$SERVER/api/export-jobs/$JOB/file?name=$(basename "$f")"
+      - name: Tell AI Studio the build failed
+        if: failure() && github.event_name == 'workflow_dispatch'
+        run: curl -sS -X POST -H "Authorization: Bearer $TOKEN" "$SERVER/api/export-jobs/$JOB/fail" || true
+      - name: Keep the test build
+        if: github.event_name == 'push'
+        uses: actions/upload-artifact@v4
+        with:
+          name: ai-studio-test-${{ matrix.platform }}
+          path: out/*
+          retention-days: 7
+          compression-level: 0
