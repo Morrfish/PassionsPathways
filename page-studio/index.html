@@ -141,6 +141,16 @@ main{display:grid;grid-template-columns:190px 1fr 310px;min-height:0}
   background:var(--panel);border:2px solid var(--ink);border-radius:12px;padding:6px 8px 6px 12px;box-shadow:0 3px 0 var(--ink);}
 #cropBar span{font-size:13px;color:var(--muted)}
 #cropBar b{color:var(--ink)}
+/* preview */
+#bPreview{font-weight:600}
+#preview{position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;background:#140c24}
+#preview[hidden]{display:none}
+.pvbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 12px;background:var(--panel);border-bottom:4px solid transparent;border-image:var(--swoosh) 1}
+.pvbar b{font-family:"Fredoka",system-ui,sans-serif;font-size:15px}
+.pvbar .note{margin:0}
+.pvbar select{width:auto}
+#pvFrame{flex:1;border:0;width:100%;background:#140c24}
+#pvWait{position:absolute;inset:60px 0 0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:15px;pointer-events:none}
 details.tipbox{margin-top:14px;font-size:12px;color:var(--muted)}
 details.tipbox summary{cursor:pointer;font-weight:600}
 details.tipbox pre{background:#f6f2ea;padding:8px;border-radius:8px;white-space:pre-wrap;color:var(--ink)}
@@ -207,6 +217,7 @@ dialog::backdrop{background:rgba(30,25,20,.45)}
   <button id="bRedo" title="Redo (Ctrl+Y)" aria-label="Redo">↷</button>
   <span class="sep"></span>
   <button id="bHelp" title="Help and shortcuts">Help</button>
+  <button id="bPreview" title="Read your book like a reader would, with page turns and magic (P)">▶ Preview</button>
   <button id="bExport" class="primary">Export…</button>
 </header>
 
@@ -537,6 +548,7 @@ dialog::backdrop{background:rgba(30,25,20,.45)}
       <li><b>✨ Magic</b> (toolbar, or the top of the Style tab): click a box or picture, then make it a <b>lift-the-flap or door</b> (opens from the top, bottom, left or right), a <b>pull tab</b> that slides out, a <b>pop-up</b> that springs off the page, a <b>spin wheel</b>, a <b>tap-to-move</b> piece (bounce, wiggle, spin, grow, jump, shake), a <b>surprise</b>, or a <b>find-it</b> hunt.</li>
       <li><b>Layers</b> tab: every box and picture on the page, front to back. Drag to change which is in front, 👁 to hide one, 🔒 to lock it so it can't be moved by accident, and double-click a name to rename it.</li>
       <li><b>Crop</b> a picture right on the page: double-click it (or press <b>✂ Crop</b> in the Style tab, or the Page tab for a page's own picture), drag the corners and edges, then press <b>Done</b> or Enter. Double-click a panel's picture to slide and zoom it inside the frame.</li>
+      <li><b>▶ Preview</b> (top bar, or press <b>P</b>) shows your book exactly as readers will see it, starting on the page you're on. Turn pages and tap flaps, pull tabs and other magic to make sure they work, then press <b>Esc</b> to go back to editing.</li>
       <li><b>Hidden pictures:</b> flaps and pull tabs can hide a picture underneath — choose it under <b>Hidden underneath</b> and tick <b>Peek</b> to see it while you work. Flaps can also have a picture on their back.</li>
       <li><b>Text file:</b> open a .txt file in the <b>Text file</b> tab, then click a passage to put it on the page. Start lines with <b>Page 3:</b> and use <b>Place all</b> to fill the whole book at once.</li>
       <li><b>Export</b> works for every book format: flipbook, PDF (single pages or two-page spreads), pictures, comic file (.cbz), eBook (.epub), webtoon strip and video. The cards marked <b>Best</b> fit the format you picked in the Book tab. Lift-the-flap, surprise and find-it pages only move in the flipbook.</li>
@@ -559,6 +571,19 @@ dialog::backdrop{background:rgba(30,25,20,.45)}
 </div>
 
 <div id="toast" role="status" aria-live="polite"></div>
+<div id="preview" hidden role="dialog" aria-label="Preview your book">
+  <div class="pvbar">
+    <b>Preview</b>
+    <span class="note">This is how readers will see your book. Turn pages and tap the magic pieces to test them.</span>
+    <div class="sp"></div>
+    <label class="note" for="pvMode">Readers will</label>
+    <select id="pvMode"></select>
+    <button id="pvStart" title="Go back to the cover">⟲ From the start</button>
+    <button id="pvClose" class="primary" title="Back to editing (Esc)">✕ Back to editing</button>
+  </div>
+  <iframe id="pvFrame" title="Book preview"></iframe>
+  <div id="pvWait" hidden>Getting your book ready…</div>
+</div>
 
 <script>
 'use strict';
@@ -2611,6 +2636,8 @@ if(D.mode==='scroll'){
   document.addEventListener('touchend',function(e){if(sx===null)return;var dx=e.changedTouches[0].clientX-sx;if(Math.abs(dx)>40){dx<0?goRight():goLeft();}sx=null;});
   window.addEventListener('resize',size);size();stack();update();
 }
+if(D.start&&jump)setTimeout(function(){jump(D.start);},80);
+try{window.focus();}catch(e){}
 <\/script>
 </body></html>`;
 }
@@ -2769,7 +2796,9 @@ window.addEventListener('keydown', e => {
     if (e.key === 'Escape'){ e.preventDefault(); finishCrop(false); return; }
     if (!(mod && /[zy]/.test(k))){ if (e.key === 'Delete' || e.key === 'Backspace' || e.key.startsWith('Arrow')) e.preventDefault(); return; }
   }
+  if (!$('#preview').hidden){ if (e.key === 'Escape'){ e.preventDefault(); closePreview(); } return; }
   if (document.querySelector('dialog[open]') || typing) return;
+  if (k === 'p' && !mod && !e.altKey && !CROP){ e.preventDefault(); openPreview(); return; }
   if (mod && k === 'z'){ e.preventDefault(); e.shiftKey ? redo() : undo(); return; }
   if (mod && k === 'y'){ e.preventDefault(); redo(); return; }
   const o = selObj();
@@ -3077,6 +3106,60 @@ function drawCropOverlay(p, s){
   }
   g.restore();
 }
+
+// ---------- preview (the real flipbook, without exporting) ----------
+let pvURL = null, pvRun = 0;
+$('#pvMode').innerHTML = READ_MODES.map(([v, l]) => `<option value="${v}">${l}</option>`).join('');
+async function openPreview(startAt){
+  if (!S.pages.length) return toast('Add a page first');
+  if (CROP) finishCrop(true);
+  commitSoon.flush?.();
+  const run = ++pvRun, n = S.pages.length, labs = labels();
+  $('#preview').hidden = false; $('#pvWait').hidden = false; $('#pvWait').textContent = 'Getting your book ready…';
+  $('#pvMode').value = S.readMode || 'ltr';
+  // big enough to look sharp on this screen, small enough to be quick
+  const max = Math.round(clamp(Math.max(innerWidth, innerHeight) * (window.devicePixelRatio || 1) * .75, 900, 1800));
+  try {
+    await loadUsedFonts?.();
+    const pages = [];
+    for (let i = 0; i < n; i++){
+      if (run !== pvRun) return;
+      $('#pvWait').textContent = `Getting your book ready… page ${i + 1} of ${n}`;
+      await tick(); pages.push(await flipPageData(S.pages[i], max, labs[i]));
+    }
+    if (run !== pvRun) return;
+    showPreview(pages, startAt ?? cur);
+  } catch(e){ closePreview(); toast("Couldn't build the preview"); }
+}
+let pvPages = null;
+function showPreview(pages, start){
+  pvPages = pages;
+  const html = flipbookHTML({title:S.name, mode:$('#pvMode').value, bg:$('#exFlipBg')?.value || '#2a1846', pages, start});
+  if (pvURL) URL.revokeObjectURL(pvURL);
+  pvURL = URL.createObjectURL(new Blob([html], {type:'text/html'}));
+  const fr = $('#pvFrame');
+  fr.onload = () => { $('#pvWait').hidden = true; try { fr.contentWindow.focus(); } catch(_) {} };
+  fr.src = pvURL;
+}
+function closePreview(){
+  pvRun++; pvPages = null;
+  $('#preview').hidden = true; $('#pvWait').hidden = true;
+  $('#pvFrame').src = 'about:blank';
+  if (pvURL){ URL.revokeObjectURL(pvURL); pvURL = null; }
+  cv.focus?.();
+}
+$('#bPreview').onclick = () => openPreview();
+$('#pvClose').onclick = closePreview;
+$('#pvStart').onclick = () => { if (pvPages) showPreview(pvPages, 0); };
+$('#pvMode').onchange = () => {
+  const v = $('#pvMode').value;
+  if (S.readMode !== v){ S.readMode = v; commit(); }
+  if (pvPages) showPreview(pvPages, 0);
+};
+// Esc inside the book closes the preview too
+$('#pvFrame').addEventListener('load', () => {
+  try { $('#pvFrame').contentWindow.addEventListener('keydown', e => { if (e.key === 'Escape') closePreview(); }); } catch(_) {}
+});
 
 // ---------- render all ----------
 function renderAll(){
