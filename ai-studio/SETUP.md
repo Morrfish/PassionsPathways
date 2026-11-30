@@ -10,6 +10,7 @@ AI Studio lets students build small web apps with Claude, using your Claude API 
 | Server | A Cloudflare Worker (the `worker/` folder) | Keeps your API key secret, checks sign-ins, enforces limits, saves projects |
 | Database | Cloudflare D1 (free) | Students, projects, versions, usage, download requests |
 | AI | Your Claude API account | Builds the apps |
+| App exports | GitHub Actions in this repo + Cloudflare KV storage | Turns approved apps into Windows and Android apps |
 | Sign-in | Built in | Class code, name and PIN; a password for the teacher |
 
 Your API key only ever lives on the server. Students never see it, and the website never has it.
@@ -82,6 +83,21 @@ Leave `SESSION_SECRET` alone; it keeps students signed in.
 - To stop new sign-ups (for example, after everyone has joined), change the class code.
 
 Google sign-in is optional and off. To turn it on later, create an OAuth client ID in Google Cloud and put it in `GOOGLE_CLIENT_ID` in both `js/config.js` and `worker/wrangler.toml`.
+
+## Windows and Android exports (optional)
+
+Approved apps can always be downloaded as a web page (.html). To also let students export **Windows (.exe)** and **Android (.apk)** apps, AI Studio asks GitHub to build them (`.github/workflows/ai-studio-export.yml`), then keeps the finished file for 14 days for the student to download. It needs a GitHub token that can start that build:
+
+1. Go to **github.com/settings/personal-access-tokens/new** (Settings → Developer settings → Fine-grained tokens → Generate new token).
+2. **Name:** `AI Studio exports`. **Expiration:** 1 year.
+3. **Repository access:** Only select repositories → **Morrfish/PassionsPathways**.
+4. **Permissions → Repository permissions → Actions:** **Read and write**. Leave everything else as is.
+5. **Generate token** and copy it.
+6. In Cloudflare (**ai-studio → Settings → Variables and Secrets → + Add**), add it with **Type: Secret**, name `GITHUB_TOKEN`.
+
+Students then see **Build** next to Windows and Android in the **Export** window. A Windows build takes about 2 minutes, Android about 5. You can turn exports off in **Limits and settings**.
+
+Notes for students: Windows may show "Windows protected your PC" (choose **More info → Run anyway**) because the app isn't signed by a company. Android asks to allow installing apps from that source. School-managed devices may block both.
 
 ## Everyday use
 

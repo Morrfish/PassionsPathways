@@ -189,7 +189,7 @@ async function activity() {
         <td class="small">${when(r.created_at)}</td>
         <td>${esc(r.name || r.email)}</td>
         <td>${kindName[r.kind] || r.kind}${r.title ? `<br><span class="small muted">${esc(r.title)}</span>` : ''}</td>
-        <td class="prompt small">${esc(r.prompt.length > 400 ? r.prompt.slice(0, 400) + '…' : r.prompt)}</td>
+        <td class="prompt small">${esc(r.prompt.length > 400 ? r.prompt.slice(0, 400) + '…' : r.prompt)}${r.images ? `<br><button class="btn alt sm" style="margin-top:4px" data-pics="${r.id}" data-n="${r.images}" data-who="${esc(r.name || r.email)}">${r.images} picture${r.images === 1 ? '' : 's'}</button>` : ''}</td>
         <td class="small">${esc(r.model.replace('claude-', ''))}</td>
         <td class="n">${fmtCredits(r.credits)}</td>
         <td>${r.version_id ? `<button class="btn alt sm" data-v="${r.version_id}">View app</button>` : `<span class="chip ${r.status === 'done' ? 'ok' : r.status === 'running' ? 'wait' : 'bad'}">${r.status}</span>`}</td>
@@ -197,6 +197,7 @@ async function activity() {
     </table></div>`;
   $('who2').onchange = e => { actFilter = e.target.value; activity(); };
   document.querySelectorAll('[data-v]').forEach(b => b.onclick = () => openVersion(b.dataset.v));
+  document.querySelectorAll('[data-pics]').forEach(b => b.onclick = () => openPics(b.dataset.pics, Number(b.dataset.n), b.dataset.who));
 }
 
 async function openVersion(vid) {
@@ -242,13 +243,14 @@ async function settings() {
         <h3>Models students can use</h3>
         ${Object.entries(models).map(([k, m]) => `<label class="check"><input type="checkbox" data-model="${k}" ${s.models[k] ? 'checked' : ''}> ${esc(m.label)} <span class="hint">(${esc(m.id)})</span></label>`).join('')}
         <div class="field" style="margin-top:10px"><label for="defm">Starting choice</label><select id="defm">${Object.entries(models).map(([k, m]) => `<option value="${k}" ${k === s.default_model ? 'selected' : ''}>${esc(m.label)}</option>`).join('')}</select></div>
-        <div class="field"><label for="maxout">Longest answer (output tokens)</label><input type="number" id="maxout" min="2000" max="64000" step="1000" value="${s.max_output_tokens}"><span class="hint">Caps the cost of one build. 16,000 fits most small apps.</span></div>
+        <div class="field"><label for="maxout">Longest answer (output tokens)</label><input type="number" id="maxout" min="2000" max="64000" step="1000" value="${s.max_output_tokens}"><span class="hint">Caps the cost of one build. Too low and big apps get cut off; 32,000 fits most apps.</span></div>
       </div>
       <div class="card">
         <h3>Prompting</h3>
         <label class="check"><input type="checkbox" id="free" ${s.free_prompt ? 'checked' : ''}> Students can start from their own idea (off = templates only)</label>
         <div class="field" style="margin-top:10px"><label for="maxp">Longest prompt (characters)</label><input type="number" id="maxp" min="100" max="6000" value="${s.max_prompt_chars}"></div>
         <label class="check"><input type="checkbox" id="refl" ${s.require_reflection ? 'checked' : ''}> Require a reflection before a download request</label>
+        <label class="check" style="margin-top:6px"><input type="checkbox" id="exportsOn" ${s.exports_enabled !== false ? 'checked' : ''}> Approved apps can also be exported as Windows and Android apps</label>
         <div class="field" style="margin-top:10px"><label for="rules">Extra rules for Claude</label><textarea id="rules" rows="4" placeholder="Example: Every app must include an About section that explains which AI concept it shows.">${esc(s.extra_rules)}</textarea><span class="hint">Added to the instructions Claude gets for every student build.</span></div>
       </div>
       <div class="card">
@@ -284,7 +286,31 @@ async function settings() {
       hours: { enabled: $('hours').checked, start: $('hstart').value, end: $('hend').value, days: [...document.querySelectorAll('[data-day]')].filter(c => c.checked).map(c => Number(c.dataset.day)) },
       timezone: $('tz').value.trim(), join_code: $('join').value.trim(), paused: $('paused').checked,
       require_approval: $('approve').checked, class_daily_credits: Number($('classcap').value),
+      exports_enabled: $('exportsOn').checked,
     };
     try { await api('/api/admin/settings', { method: 'PUT', json: next }); toast('Settings saved'); settings(); } catch (er) { toast(er.message, true); }
   };
+}
+
+// Reference pictures a student attached to a build.
+async function openPics(usageId, n, who) {
+  $('vtitle').textContent = 'Reference pictures';
+  $('vmeta').textContent = `Sent by ${who}. Pictures are kept for 90 days.`;
+  $('vcode').hidden = true;
+  const box = $('vframe');
+  box.innerHTML = '<div class="row" style="padding:10px;gap:10px;align-items:flex-start;overflow:auto;height:100%" id="picrow"></div>';
+  $('vdlg').showModal();
+  $('vdlg').addEventListener('close', () => { $('vcode').hidden = false; }, { once: true });
+  for (let i = 0; i < n; i++) {
+    try {
+      const res = await api(`/api/admin/usage/${usageId}/images/${i}`, { raw: true });
+      const img = document.createElement('img');
+      img.src = URL.createObjectURL(await res.blob());
+      img.alt = `Reference picture ${i + 1}`;
+      img.style.cssText = 'max-width:min(100%,480px);max-height:100%;border-radius:8px;border:1px solid var(--line)';
+      $('picrow').appendChild(img);
+    } catch (e) {
+      const p = document.createElement('p'); p.className = 'muted'; p.textContent = e.message; $('picrow').appendChild(p);
+    }
+  }
 }

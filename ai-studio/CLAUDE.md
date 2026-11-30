@@ -11,6 +11,13 @@ Students in *Foundations of Artificial Intelligence* (high school, Google Classr
 ## Sign-in
 Students: class code + first name/last initial + PIN (`/api/join`, `/api/signin`); user key is `s:` + name. Teacher: `TEACHER_PASSWORD` secret (`/api/teacher-login`). Google sign-in still works if `GOOGLE_CLIENT_ID` is set. 5 wrong tries lock a name for 15 minutes.
 
+## Builds, changes and pictures
+- First builds ask Claude for the whole file. Changes ask for small FIND/REPLACE edit blocks (`applyEdits` in `src/ai.js`), which cuts output tokens; if the edits don't apply, the server retries once as a full rewrite and the failed try is logged as `error` (not charged to the student).
+- Students can attach up to 3 reference pictures (shrunk to 1024 px JPEG in the browser). They're sent to Claude before the text and kept 90 days in the `EXPORTS` KV store (`img:<usage id>:<n>`) so the teacher can see them.
+
+## Exports
+Approved versions export as .html instantly, or as Windows (Neutralino) / Android (Capacitor) apps built by `.github/workflows/ai-studio-export.yml` (`ai-studio/export/build.mjs`). The Worker dispatches the workflow with a one-time token (needs the `GITHUB_TOKEN` secret); the build fetches the HTML and PUTs the file back; files live 14 days in KV (25 MB max each). Pushes that touch `ai-studio/export/` build a sample app as a test.
+
 ## Rules
 1. The Anthropic API key lives only in the Worker secret. Never put it in front-end code or the repo.
 2. Never send student names or emails to the API. `metadata.user_id` is an anonymous hash.
@@ -24,7 +31,7 @@ Test mode needs no API key (`MOCK_AI`, `DEV_LOGIN`; teacher password `test-teach
 ```
 cd worker && npm install && npm run db:init:local && npm run dev   # terminal 1
 python3 -m http.server 8080                                         # terminal 2, from ai-studio/
-node tests/e2e.mjs                                                  # 22 checks, needs Playwright
+node tests/e2e.mjs                                                  # 26 checks, needs Playwright
 ```
 
 ## Good next tasks

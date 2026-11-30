@@ -47,7 +47,7 @@ const browser = await chromium.launch();
 const ctx = await browser.newContext({ viewport: { width: 1366, height: 768 }, acceptDownloads: true });
 const page = await ctx.newPage();
 const errors = [];
-page.on('pageerror', e => errors.push(e.message));
+page.on('pageerror', e => { errors.push(e.message); console.log('  page error: ' + e.message); });
 
 try {
   // teacher first, so the class settings exist and the class code is off
@@ -104,20 +104,35 @@ try {
   if (leaked !== 'blocked') fail('preview could read the parent page');
   ok('preview is sandboxed from the site');
 
-  // ask for a change
+  // ask for a change, with a reference picture
+  const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAQAAAAECAIAAAAmkwkpAAAAFElEQVR4nGP8z8DAwMDAxMDAwMAAAB4AAg5L1rQAAAAASUVORK5CYII=', 'base64');
+  await page.setInputFiles('#picInput', { name: 'sketch.png', mimeType: 'image/png', buffer: png });
+  await page.waitForSelector('.pic img');
+  if (shots) await page.screenshot({ path: `${shots}/2b-picture.png` });
+  ok('a reference picture attaches');
   await page.fill('#prompt', 'Make the button purple');
   await page.click('#buildBtn');
   await page.waitForFunction(() => document.querySelectorAll('.vitem').length === 2, null, { timeout: 20000 });
-  ok('a change makes version 2');
+  const color = await page.frameLocator('#pane iframe').locator('#add').evaluate(b => getComputedStyle(b).backgroundColor);
+  if (color !== 'rgb(107, 63, 160)') fail('the edit was not applied, button is ' + color);
+  if (await page.isVisible('.pic img')) fail('pictures should clear after a build');
+  ok('a change is applied as a small edit (version 2)');
+
+  // edits that don't fit fall back to a full rewrite
+  await page.fill('#prompt', 'MOCKFAIL make it bigger');
+  await page.click('#buildBtn');
+  await page.waitForSelector("text=rewriting the whole app");
+  await page.waitForFunction(() => document.querySelectorAll('.vitem').length === 3, null, { timeout: 20000 });
+  ok('edits that do not fit fall back to a full rewrite (version 3)');
 
   // hand edit
   await page.click('.tab[data-tab="code"]');
   const code = await page.inputValue('#code');
   await page.fill('#code', code.replace('Add one', 'Add a point'));
   await page.click('#saveEdit');
-  await page.waitForFunction(() => document.querySelectorAll('.vitem').length === 3);
+  await page.waitForFunction(() => document.querySelectorAll('.vitem').length === 4);
   await page.frameLocator('#pane iframe').locator('text=Add a point').waitFor();
-  ok('a hand edit saves as version 3');
+  ok('a hand edit saves as version 4');
 
   // explain
   await page.click('#explainBtn');
@@ -151,6 +166,10 @@ try {
   ok('teacher approves the download');
   await page.click('.ttabs button[data-tab="activity"]');
   await page.waitForSelector('[data-v]');
+  await page.locator('[data-pics]').first().click();
+  await page.waitForSelector('#picrow img');
+  await page.click('#vclose');
+  ok('teacher can see the reference picture');
   await page.locator('[data-v]').first().click();
   await page.frameLocator('#vframe iframe').locator('body').waitFor();
   await page.click('#vclose');
@@ -171,7 +190,11 @@ try {
   await page.waitForSelector('.plist button');
   await page.click('.plist button');
   await page.waitForSelector('#dlBtn');
-  const [dl] = await Promise.all([page.waitForEvent('download'), page.click('#dlBtn')]);
+  await page.click('#dlBtn');
+  await page.waitForSelector('#exportDlg [data-dl-html]');
+  if (!(await page.isVisible('text=Not turned on'))) fail('app exports should show as off without a GitHub token');
+  ok('export dialog opens (Windows and Android off on the test server)');
+  const [dl] = await Promise.all([page.waitForEvent('download'), page.click('#exportDlg [data-dl-html]')]);
   if (!dl.suggestedFilename().endsWith('.html')) fail('download name: ' + dl.suggestedFilename());
   ok('student downloads the approved version: ' + dl.suggestedFilename());
   if (!(await page.isDisabled('#buildBtn'))) fail('build button should be off while paused');

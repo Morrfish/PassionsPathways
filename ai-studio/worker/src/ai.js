@@ -3,9 +3,11 @@ import Anthropic from '@anthropic-ai/sdk';
 
 // Students pick by nickname; the server maps to the real model.
 export const MODELS = {
-  haiku: { id: 'claude-haiku-5-5', label: 'Haiku (fast, cheapest)', fallback: false },
-  sonnet: { id: 'claude-sonnet-5-5', label: 'Sonnet (better apps)', fallback: true },
-  opus: { id: 'claude-opus-5-5', label: 'Opus (best, most credits)', fallback: true },
+// effort: how much Claude plans before writing. Planning uses output tokens, so too much can
+// leave no room for the app itself. 'low' keeps most of each build for the code.
+  haiku: { id: 'claude-haiku-5-5', label: 'Haiku (fast, cheapest)', fallback: false, effort: 'medium' },
+  sonnet: { id: 'claude-sonnet-5-5', label: 'Sonnet (better apps)', fallback: true, effort: 'low' },
+  opus: { id: 'claude-opus-5-5', label: 'Opus (best, most credits)', fallback: true, effort: 'low' },
 };
 
 // US dollars per million tokens [input, output]. Unknown models are charged at the highest rate.
@@ -28,9 +30,7 @@ export function creditsFor(model, usage) {
 
 const BUILD_RULES = `You build small web apps for high school students in a Foundations of Artificial Intelligence course. A student describes an app; you write it.
 
-How to answer:
-1. First write one or two plain sentences saying what you built or changed.
-2. Then write the complete app as ONE html document inside a single \`\`\`html code block. Always send the whole file, never a partial patch.
+{{FORMAT}}
 
 Rules for the app:
 - Everything goes in that one file: inline <style> and <script>. No external files, CDNs, fonts, images by URL, fetch, XHR or WebSockets. The app runs in a locked-down preview with no network.
@@ -45,14 +45,77 @@ Content rules (this is a school):
 - Do not build tools for cheating on schoolwork, collecting personal information or passwords, tracking people, pretending to be a real person, school or company, or getting around school filters.
 - If a request breaks these rules, still answer in the same format: build a small page that politely explains why you can't build that and suggests a school-friendly idea instead.`;
 
-export function buildSystem(settings) {
+const FULL_FORMAT = `How to answer:
+1. First write one or two plain sentences saying what you built or changed.
+2. Then write the complete app as ONE html document inside a single \`\`\`html code block. Always send the whole file.`;
+
+// Changes are sent as small find-and-replace edits, so Claude doesn't rewrite (and the
+// student doesn't pay for) the whole app every time. The server applies them.
+const EDIT_FORMAT = `How to answer (you are changing an app that already exists):
+1. First write one or two plain sentences saying what you changed.
+2. Then write only the changes, as edit blocks in exactly this form:
+<<<<<<< FIND
+lines copied exactly from the current app
+=======
+the new lines that replace them
+>>>>>>> REPLACE
+
+Edit block rules:
+- Copy the FIND lines exactly from the current app, with the same spaces and indentation. Each FIND must appear only once in the app, so include enough lines to be unique, but keep blocks short.
+- To add something new, FIND a nearby line and REPLACE it with that same line plus the new lines.
+- Use as many blocks as you need, in the order they appear in the file.
+- Only if the change rewrites most of the app, skip the edit blocks and send the complete new app in one \`\`\`html code block instead.`;
+
+export function buildSystem(settings, mode = 'full') {
+  const base = BUILD_RULES.replace('{{FORMAT}}', mode === 'edit' ? EDIT_FORMAT : FULL_FORMAT);
   const extra = String(settings.extra_rules || '').trim();
-  return extra ? `${BUILD_RULES}\n\nExtra rules from the teacher:\n${extra}` : BUILD_RULES;
+  return extra ? `${base}\n\nExtra rules from the teacher:\n${extra}` : base;
 }
 
-export function buildUserMessage(prompt, currentHtml) {
-  if (!currentHtml) return `Build this app:\n${prompt}`;
-  return `Here is the student's current app:\n\`\`\`html\n${currentHtml}\n\`\`\`\n\nChange it like this:\n${prompt}\n\nSend back the complete updated file.`;
+export function buildUserMessage(prompt, currentHtml, imageCount = 0) {
+  const pics = imageCount
+    ? `\n\nThe student attached ${imageCount === 1 ? 'a reference picture' : imageCount + ' reference pictures'} above. Use ${imageCount === 1 ? 'it' : 'them'} as a guide for the layout, colors, style or content. The app can't load the picture${imageCount === 1 ? '' : 's'}, so recreate what's needed with HTML, CSS, SVG or canvas.`
+    : '';
+  if (!currentHtml) return `Build this app:\n${prompt}${pics}`;
+  return `Here is the student's current app:\n\`\`\`html\n${currentHtml}\n\`\`\`\n\nChange it like this:\n${prompt}${pics}`;
+}
+
+// Reference pictures go before the text, as the API recommends.
+export function userContent(text, images) {
+  if (!images || !images.length) return text;
+  return [
+    ...images.map(im => ({ type: 'image', source: { type: 'base64', media_type: im.media_type, data: im.data } })),
+    { type: 'text', text },
+  ];
+}
+
+// Applies Claude's edit blocks to the current app. Returns { ok, html, note, count, failed }.
+// A FIND that doesn't match exactly is retried ignoring spaces at the ends of lines.
+export function applyEdits(current, text) {
+  const re = /<{7} FIND\r?\n([\s\S]*?)\r?\n={7}\r?\n([\s\S]*?)\r?\n?>{7} REPLACE/g;
+  const blocks = [...text.matchAll(re)];
+  if (!blocks.length) return { ok: false, count: 0 };
+  const note = text.slice(0, blocks[0].index).replace(/\s+/g, ' ').trim().slice(0, 600);
+  let html = current;
+  let failed = 0;
+  for (const [, find, repl] of blocks) {
+    if (!find.trim()) { failed++; continue; }
+    const first = html.indexOf(find);
+    if (first >= 0 && html.indexOf(find, first + 1) < 0) { html = html.slice(0, first) + repl + html.slice(first + find.length); continue; }
+    // Loose match: compare line by line, ignoring leading and trailing spaces.
+    const lines = html.split('\n');
+    const want = find.split('\n').map(l => l.trim());
+    const hits = [];
+    for (let i = 0; i + want.length <= lines.length; i++) {
+      let same = true;
+      for (let j = 0; j < want.length && same; j++) same = lines[i + j].trim() === want[j];
+      if (same) hits.push(i);
+    }
+    if (hits.length !== 1) { failed++; continue; }
+    lines.splice(hits[0], want.length, ...repl.split('\n'));
+    html = lines.join('\n');
+  }
+  return { ok: failed === 0, html, note, count: blocks.length, failed };
 }
 
 // Pull the html file out of Claude's reply. Returns { note, html }.
@@ -85,6 +148,7 @@ function params(env, nick, system, userText, maxTokens) {
     system,
     messages: [{ role: 'user', content: userText }],
     metadata: { user_id: 'student' }, // never send names or emails to the API
+    output_config: { effort: m.effort },
   };
   if (m.fallback) {
     // If a safety check declines on this model, the API retries on a fallback model in the same call.
@@ -96,9 +160,9 @@ function params(env, nick, system, userText, maxTokens) {
 
 // Streams a build. onText(delta) is called as text arrives; onThinking() once if Claude thinks first.
 // Resolves to { text, model, usage, stop_reason }.
-export async function streamBuild(env, nick, system, userText, maxTokens, anonId, onText, onThinking) {
-  if (useMock(env)) return mockBuild(userText, onText, onThinking);
-  const p = params(env, nick, system, userText, maxTokens);
+export async function streamBuild(env, nick, system, userText, maxTokens, anonId, onText, onThinking, images) {
+  if (useMock(env)) return mockBuild(userText, onText, onThinking, images, system);
+  const p = params(env, nick, system, userContent(userText, images), maxTokens);
   p.metadata.user_id = anonId;
   const api = client(env);
   const stream = p.betas ? api.beta.messages.stream(p) : api.messages.stream(p);
@@ -136,11 +200,18 @@ export const EXPLAIN_SYSTEM = `You explain code to a high school student who is 
 // ---------- mock mode: no API key needed, costs nothing ----------
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
-async function mockBuild(userText, onText, onThinking) {
+async function mockBuild(userText, onText, onThinking, images, system = '') {
   const ask = (userText.match(/(?:Build this app:|Change it like this:)\n([\s\S]*?)(\n\nSend back|$)/) || [, 'an app'])[1].trim();
   const safe = ask.replace(/[<>&"]/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' }[c]));
   onThinking();
   await sleep(150);
+  if (system.includes('edit blocks in exactly this form')) {
+    // Test mode change: a small edit, or a broken one if the request says MOCKFAIL.
+    const find = ask.includes('MOCKFAIL') ? 'this text is not in the app' : 'background: #1e2761; color: #fff;';
+    const t = `Changed the button color (test mode).\n\n<<<<<<< FIND\n${find}\n=======\nbackground: #6b3fa0; color: #fff;\n>>>>>>> REPLACE`;
+    for (let i = 0; i < t.length; i += 40) { onText(t.slice(i, i + 40)); await sleep(10); }
+    return { text: t, model: 'mock', usage: { input_tokens: 1800, output_tokens: 120 }, stop_reason: 'end_turn' };
+  }
   const text = `This is a practice build from test mode (no real AI, no real cost; the credits shown are simulated). It shows a counter app with your request at the top.\n\n` +
     '```html\n<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<title>Mock app</title>\n<style>\n  /* Page colors and layout */\n' +
     '  body { font-family: system-ui, sans-serif; background: #eef4ff; color: #1b2140; display: grid; place-items: center; min-height: 100vh; margin: 0; }\n' +
@@ -149,7 +220,7 @@ async function mockBuild(userText, onText, onThinking) {
     '</style>\n</head>\n<body>\n<div class="card">\n  <p><b>You asked for:</b> ' + safe + '</p>\n  <h1 id="count">0</h1>\n  <button id="add">Add one</button>\n</div>\n<script>\n' +
     '  // Keep the count in a variable and show it on the page\n  let count = 0;\n  document.getElementById("add").addEventListener("click", () => {\n    count += 1;\n    document.getElementById("count").textContent = count;\n  });\n</script>\n</body>\n</html>\n```';
   for (let i = 0; i < text.length; i += 60) { onText(text.slice(i, i + 60)); await sleep(15); }
-  return { text, model: 'mock', usage: { input_tokens: 900, output_tokens: 1200 }, stop_reason: 'end_turn' };
+  return { text, model: 'mock', usage: { input_tokens: 900 + (images ? images.length * 1500 : 0), output_tokens: 1200 }, stop_reason: 'end_turn' };
 }
 
 function mockQuick(system) {

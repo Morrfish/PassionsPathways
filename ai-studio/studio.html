@@ -37,8 +37,8 @@
 <dialog id="dlg">
   <form method="dialog" id="dlgForm">
     <div class="dbody">
-      <h2>Ask to download</h2>
-      <p class="small muted" style="margin:0">Your teacher will look at this version of your app and your reflection. Once it's approved, a Download button appears here.</p>
+      <h2>Ask to export</h2>
+      <p class="small muted" style="margin:0">Your teacher will look at this version of your app and your reflection. Once it's approved, an Export button appears here.</p>
       <div class="field">
         <label for="reflection">Reflection</label>
         <span class="hint">What does your app do? What did Claude get wrong or miss, and how did you fix it? What would you add next?</span>
@@ -52,6 +52,21 @@
       <button class="btn go" id="dlgSend" value="send">Send to teacher</button>
     </div>
   </form>
+</dialog>
+
+<!-- Export -->
+<dialog id="exportDlg">
+  <div class="dbody">
+    <div class="row" style="justify-content:space-between"><h2 style="margin:0">Export your app</h2><button class="btn ghost sm" id="exportClose">Close</button></div>
+    <p class="small muted" style="margin:0" id="exportWhich"></p>
+    <div class="exlist" id="exportList"></div>
+    <details class="small"><summary><b>How to open the apps</b></summary>
+      <p style="margin-top:6px"><b>Web page:</b> double-click the .html file. It opens in your browser and works without internet.</p>
+      <p><b>Windows:</b> double-click the .exe. If Windows says it "protected your PC", choose <b>More info</b> → <b>Run anyway</b>. That warning appears because the app isn't signed by a company. School computers may block apps you download.</p>
+      <p><b>Android:</b> send the .apk to the phone, open it, and allow installing apps from that source when asked. School-managed phones and Chromebooks may block this.</p>
+    </details>
+    <p class="err" id="exportErr" role="alert"></p>
+  </div>
 </dialog>
 
 <!-- Confirm -->

@@ -5,7 +5,7 @@ import {
   makeToken, readToken, verifyGoogle, teacherEmails, domainAllowed,
   randomSalt, hashPin, sameText, cleanName, studentKey, makeJoinCode, checkLock, noteFailure, clearFailures,
 } from './lib.js';
-import { MODELS, creditsFor, buildSystem, buildUserMessage, splitReply, streamBuild, quickAsk, COACH_SYSTEM, EXPLAIN_SYSTEM, useMock } from './ai.js';
+import { MODELS, creditsFor, buildSystem, buildUserMessage, splitReply, applyEdits, streamBuild, quickAsk, COACH_SYSTEM, EXPLAIN_SYSTEM, useMock } from './ai.js';
 import { renderTemplate, findTemplate } from '../../js/templates.js';
 
 const MAX_HTML = 150_000;
@@ -34,6 +34,7 @@ async function route(req, env, ctx) {
   let mt;
 
   if (p === '/api/health') return json({ ok: true, mock: useMock(env) });
+  if (p.startsWith('/api/export-jobs/')) return builder(p, m, req, url, env);
   if (p === '/api/join' && m === 'POST') return join(req, env);
   if (p === '/api/signin' && m === 'POST') return signin(req, env);
   if (p === '/api/teacher-login' && m === 'POST') return teacherLogin(req, env);
@@ -142,6 +143,104 @@ async function route(req, env, ctx) {
     return new Response(v.html, { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Content-Disposition': `attachment; filename="${name}.html"` } });
   }
 
+  if ((mt = p.match(/^\/api\/projects\/([\w-]+)\/exports$/))) {
+    const proj = await ownProject(env, me, mt[1]);
+    if (m === 'GET') return json({ exports: await listExports(env, proj.id), enabled: !!(settings.exports_enabled && env.GITHUB_TOKEN) });
+    if (m === 'POST') return startExport(req, env, me, settings, proj);
+  }
+  if ((mt = p.match(/^\/api\/exports\/([\w-]+)\/download$/)) && m === 'GET') {
+    const job = await env.DB.prepare('SELECT * FROM export_jobs WHERE id = ?').bind(mt[1]).first();
+    if (!job || (job.email !== me.email && me.role !== 'teacher')) throw new HttpError(404, 'That export was not found.');
+    if (job.status !== 'ready') throw new HttpError(409, 'That app is not ready yet.');
+    const file = await env.EXPORTS.get(job.id, 'stream');
+    if (!file) throw new HttpError(410, 'That download has expired. Build the app again.');
+    const type = job.platform === 'android' ? 'application/vnd.android.package-archive' : 'application/octet-stream';
+    return new Response(file, { headers: { 'Content-Type': type, 'Content-Disposition': `attachment; filename="${job.file_name}"` } });
+  }
+
+  throw new HttpError(404, 'Not found.');
+}
+
+// ---------- app exports (Windows / Android), built by GitHub Actions ----------
+const EXPORT_TTL = 14 * 86400;           // finished files are kept for 14 days
+const EXPORT_STALE = 25 * 60_000;        // a build that takes longer than this has failed
+const EXPORTS_PER_DAY = 6;
+
+async function sha256(text) {
+  const h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+  return [...new Uint8Array(h)].map(b => b.toString(16).padStart(2, '0')).join('');
+}
+
+async function listExports(env, projectId) {
+  await env.DB.prepare("UPDATE export_jobs SET status = 'failed', error = 'The build took too long.', token_hash = NULL WHERE project_id = ? AND status IN ('queued', 'building') AND updated_at < ?")
+    .bind(projectId, Date.now() - EXPORT_STALE).run();
+  return (await env.DB.prepare('SELECT id, version_id, platform, status, file_name, size, error, created_at, updated_at FROM export_jobs WHERE project_id = ? ORDER BY created_at DESC LIMIT 20')
+    .bind(projectId).all()).results;
+}
+
+async function startExport(req, env, me, s, proj) {
+  const b = await body(req);
+  if (!['windows', 'android'].includes(b.platform)) throw new HttpError(400, 'Choose Windows or Android.');
+  if (!s.exports_enabled) throw new HttpError(403, 'Your teacher has turned off app exports.');
+  if (!env.GITHUB_TOKEN) throw new HttpError(503, "App exports aren't set up yet. Ask your teacher.");
+  const v = await env.DB.prepare('SELECT id FROM versions WHERE id = ? AND project_id = ?').bind(b.version_id, proj.id).first();
+  if (!v) throw new HttpError(400, 'Pick a saved version to export.');
+  if (me.role !== 'teacher') {
+    const ok = await env.DB.prepare("SELECT id FROM requests WHERE version_id = ? AND status = 'approved'").bind(v.id).first();
+    if (!ok) throw new HttpError(403, 'Your teacher has to approve this version before you can export it.');
+    const today = await env.DB.prepare('SELECT COUNT(*) AS n FROM export_jobs WHERE email = ? AND created_at > ?').bind(me.email, Date.now() - 86400_000).first();
+    if (today.n >= EXPORTS_PER_DAY) throw new HttpError(429, `You can build ${EXPORTS_PER_DAY} apps a day. Try again tomorrow.`);
+  }
+  const busy = await env.DB.prepare("SELECT id FROM export_jobs WHERE project_id = ? AND platform = ? AND status IN ('queued', 'building') AND updated_at > ?")
+    .bind(proj.id, b.platform, Date.now() - EXPORT_STALE).first();
+  if (busy) throw new HttpError(409, 'That app is already being built.');
+
+  const jid = id('x');
+  const token = id('t') + id('t');
+  const now = Date.now();
+  await env.DB.prepare('INSERT INTO export_jobs (id, project_id, version_id, email, platform, status, token_hash, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)')
+    .bind(jid, proj.id, v.id, me.email, b.platform, 'queued', await sha256(token), now, now).run();
+
+  const repo = env.GITHUB_REPO || 'Morrfish/PassionsPathways';
+  const r = await fetch(`https://api.github.com/repos/${repo}/actions/workflows/ai-studio-export.yml/dispatches`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${env.GITHUB_TOKEN}`, Accept: 'application/vnd.github+json', 'User-Agent': 'ai-studio', 'X-GitHub-Api-Version': '2022-11-28' },
+    body: JSON.stringify({ ref: env.GITHUB_REF || 'main', inputs: { job: jid, platform: b.platform, name: proj.title, server: new URL(req.url).origin, token } }),
+  });
+  if (!r.ok) {
+    console.error('GitHub dispatch failed', r.status, await r.text());
+    await env.DB.prepare("UPDATE export_jobs SET status = 'failed', error = 'Could not start the build.', token_hash = NULL WHERE id = ?").bind(jid).run();
+    throw new HttpError(502, "Couldn't start the build. Ask your teacher to check the GitHub token.");
+  }
+  return json({ export: { id: jid, version_id: v.id, platform: b.platform, status: 'queued', created_at: now, updated_at: now } });
+}
+
+// Called by the GitHub build with its one-time token.
+async function builder(p, m, req, url, env) {
+  const mt = p.match(/^\/api\/export-jobs\/([\w-]+)\/(source|file|fail)$/);
+  if (!mt) throw new HttpError(404, 'Not found.');
+  const job = await env.DB.prepare('SELECT * FROM export_jobs WHERE id = ?').bind(mt[1]).first();
+  const token = (req.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '');
+  if (!job || !job.token_hash || !token || await sha256(token) !== job.token_hash) throw new HttpError(403, 'Not allowed.');
+  const now = Date.now();
+  if (mt[2] === 'source' && m === 'GET') {
+    const v = await env.DB.prepare('SELECT html FROM versions WHERE id = ?').bind(job.version_id).first();
+    await env.DB.prepare("UPDATE export_jobs SET status = 'building', updated_at = ? WHERE id = ?").bind(now, job.id).run();
+    return new Response(v ? v.html : '', { headers: { 'Content-Type': 'text/html; charset=utf-8' } });
+  }
+  if (mt[2] === 'file' && m === 'PUT') {
+    const data = await req.arrayBuffer();
+    if (!data.byteLength || data.byteLength > 25 * 1024 * 1024) throw new HttpError(413, 'The app file is too large to store.');
+    const name = String(url.searchParams.get('name') || 'app').replace(/[^\w.-]+/g, '-').slice(0, 60);
+    await env.EXPORTS.put(job.id, data, { expirationTtl: EXPORT_TTL });
+    await env.DB.prepare("UPDATE export_jobs SET status = 'ready', file_name = ?, size = ?, token_hash = NULL, updated_at = ? WHERE id = ?")
+      .bind(name, data.byteLength, now, job.id).run();
+    return json({ ok: true });
+  }
+  if (mt[2] === 'fail' && m === 'POST') {
+    await env.DB.prepare("UPDATE export_jobs SET status = 'failed', error = 'The build did not finish.', token_hash = NULL, updated_at = ? WHERE id = ?").bind(now, job.id).run();
+    return json({ ok: true });
+  }
   throw new HttpError(404, 'Not found.');
 }
 
@@ -264,7 +363,8 @@ function limitsFor(user, s) {
 async function spent(env, email, s) {
   const { day, week } = dayAndWeek(Date.now(), s.timezone);
   const r = await env.DB.prepare(
-    'SELECT COALESCE(SUM(CASE WHEN day = ? THEN credits END), 0) AS today, COALESCE(SUM(credits), 0) AS week FROM usage WHERE email = ? AND week = ?')
+    // Builds that failed on our side (status 'error') don't count against the student; they still show in the teacher's totals.
+    "SELECT COALESCE(SUM(CASE WHEN day = ? THEN credits END), 0) AS today, COALESCE(SUM(credits), 0) AS week FROM usage WHERE email = ? AND week = ? AND status != 'error'")
     .bind(day, email, week).first();
   return { today: round(r.today), week: round(r.week) };
 }
@@ -283,6 +383,7 @@ async function meInfo(env, me, s) {
       models: Object.entries(MODELS).filter(([k]) => s.models[k]).map(([k, v]) => ({ id: k, label: v.label })),
       default_model: s.models[s.default_model] ? s.default_model : Object.keys(MODELS).find(k => s.models[k]),
       free_prompt: s.free_prompt, max_prompt_chars: s.max_prompt_chars, require_reflection: s.require_reflection,
+      exports: !!(s.exports_enabled && env.GITHUB_TOKEN),
     },
   };
 }
@@ -332,6 +433,20 @@ async function finishUsage(env, uid, status, result, versionId) {
     .bind(status, result.model, result.usage.input_tokens || 0, result.usage.output_tokens || 0, result.credits || 0, versionId || null, uid).run();
 }
 
+// Reference pictures from the student: up to 3, already shrunk by the browser.
+const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
+function cleanImages(list) {
+  if (!Array.isArray(list) || !list.length) return [];
+  if (list.length > 3) throw new HttpError(400, 'Attach up to 3 pictures.');
+  return list.map(im => {
+    const media_type = String(im && im.media_type || '');
+    const data = String(im && im.data || '');
+    if (!IMAGE_TYPES.includes(media_type)) throw new HttpError(400, 'Pictures must be JPG, PNG, WebP or GIF.');
+    if (!/^[A-Za-z0-9+/]+={0,2}$/.test(data) || data.length > 2_000_000) throw new HttpError(400, 'One of the pictures is too large. Try a smaller one.');
+    return { media_type, data };
+  });
+}
+
 // ---------- build an app (streamed as server-sent events) ----------
 async function generate(req, env, ctx, me, s) {
   const b = await body(req);
@@ -346,6 +461,7 @@ async function generate(req, env, ctx, me, s) {
     base = await env.DB.prepare('SELECT id, html FROM versions WHERE project_id = ? ORDER BY created_at DESC LIMIT 1').bind(proj.id).first();
   }
   const ask = String(b.prompt || '').trim();
+  const images = cleanImages(b.images);
   const cap = me.role === 'teacher' ? 6000 : s.max_prompt_chars;
   if (ask.length > cap) throw new HttpError(400, `Keep your request under ${cap} characters.`);
 
@@ -363,6 +479,12 @@ async function generate(req, env, ctx, me, s) {
 
   const modelId = MODELS[nick].id;
   const uid = await startUsage(env, me, s, 'build', modelId, prompt, proj.id);
+  if (images.length) {
+    // Keep the pictures so the teacher can see them (90 days).
+    await Promise.all(images.map((im, i) => env.EXPORTS.put(`img:${uid}:${i}`, Uint8Array.from(atob(im.data), c => c.charCodeAt(0)),
+      { expirationTtl: 90 * 86400, metadata: { type: im.media_type } })));
+    await env.DB.prepare('UPDATE usage SET images = ? WHERE id = ?').bind(images.length, uid).run();
+  }
   const { readable, writable } = new TransformStream();
   const writer = writable.getWriter();
   const encoder = new TextEncoder();
@@ -374,21 +496,44 @@ async function generate(req, env, ctx, me, s) {
 
   const run = async () => {
     let result = { model: modelId, usage: {}, credits: 0 };
+    let usageId = uid;
     try {
       send('start', { model: nick, prompt, mock: useMock(env) });
-      result = await streamBuild(env, nick, buildSystem(s), buildUserMessage(prompt, base && base.html),
-        Math.min(Number(s.max_output_tokens) || 16000, 64000), await anonId(me.email),
-        text => send('text', { t: text }), () => send('thinking', {}));
-      result.credits = creditsFor(result.model === 'mock' ? modelId : result.model, result.usage);
-      if (result.stop_reason === 'refusal') {
-        await finishUsage(env, uid, 'refused', result);
-        send('fail', { error: 'Claude declined this request. Try describing a school-friendly version of your idea.', credits: result.credits });
-        return;
+      // Changes are asked for as small edits (cheaper). If the edits don't fit the code,
+      // try once more as a full rewrite; the failed try isn't counted against the student.
+      let mode = base ? 'edit' : 'full';
+      let html = '', note = '';
+      for (let attempt = 1; attempt <= 2; attempt++) {
+        result = await streamBuild(env, nick, buildSystem(s, mode), buildUserMessage(prompt, base && base.html, images.length),
+          Math.min(Number(s.max_output_tokens) || 32000, 64000), await anonId(me.email),
+          text => send('text', { t: text }), () => send('thinking', {}), images);
+        result.credits = creditsFor(result.model === 'mock' ? modelId : result.model, result.usage);
+        if (result.stop_reason === 'refusal') {
+          await finishUsage(env, usageId, 'refused', result);
+          send('fail', { error: 'Claude declined this request. Try describing a school-friendly version of your idea.', credits: result.credits });
+          return;
+        }
+        if (mode === 'edit') {
+          const ed = applyEdits(base.html, result.text);
+          if (ed.ok) { html = ed.html; note = ed.note; break; }
+        }
+        ({ note, html } = splitReply(result.text));
+        if (html || mode === 'full' || attempt === 2) break;
+        // The edits didn't fit: record this try as an error (not charged to the student) and rewrite in full.
+        await finishUsage(env, usageId, 'error', result);
+        usageId = await startUsage(env, me, s, 'build', modelId, prompt, proj.id);
+        mode = 'full';
+        send('retry', { message: "Claude's changes didn't fit your code, so it's rewriting the whole app instead." });
       }
-      const { note, html } = splitReply(result.text);
       if (!html) {
-        await finishUsage(env, uid, 'error', result);
-        send('fail', { error: "Claude didn't send back an app this time. Try saying more clearly what you want.", credits: result.credits });
+        await finishUsage(env, usageId, 'error', result);
+        const tooBig = result.stop_reason === 'max_tokens';
+        send('fail', {
+          error: tooBig
+            ? "That app was too big to finish in one build. Ask for a smaller first version (one screen, a few features), then add more with changes. These credits weren't counted against you."
+            : "Claude didn't send back an app this time. Try again, or describe it a different way. These credits weren't counted against you.",
+          credits: 0,
+        });
         return;
       }
       const vid = id('v'), now = Date.now();
@@ -397,14 +542,14 @@ async function generate(req, env, ctx, me, s) {
           .bind(vid, proj.id, me.email, 'ai', prompt, note, html, result.model, result.credits, now),
         env.DB.prepare('UPDATE projects SET updated_at = ? WHERE id = ?').bind(now, proj.id),
       ]);
-      await finishUsage(env, uid, 'done', result, vid);
+      await finishUsage(env, usageId, 'done', result, vid);
       send('done', {
         version: { id: vid, kind: 'ai', prompt, note, model: result.model, credits: result.credits, created_at: now },
         html, truncated: result.stop_reason === 'max_tokens', spent: await spent(env, me.email, s),
       });
     } catch (e) {
       console.error(e);
-      await finishUsage(env, uid, 'error', result).catch(() => {});
+      await finishUsage(env, usageId, 'error', result).catch(() => {});
       const msg = e && e.status === 429 ? 'Lots of people are building right now. Wait a minute and try again.'
         : e && e.status === 529 ? 'Claude is busy right now. Try again in a minute.'
         : 'Something went wrong while building. Try again.';
@@ -504,11 +649,16 @@ async function admin(p, m, req, url, env, s) {
   if (p === '/api/admin/activity' && m === 'GET') {
     const email = url.searchParams.get('email') || '';
     const rows = (await env.DB.prepare(
-      `SELECT g.id, g.email, u.name, g.kind, g.model, g.prompt, g.status, g.credits, g.input_tokens, g.output_tokens, g.created_at,
+      `SELECT g.id, g.email, u.name, g.kind, g.model, g.prompt, g.status, g.credits, g.input_tokens, g.output_tokens, g.created_at, g.images,
               g.project_id, g.version_id, p.title
        FROM usage g LEFT JOIN users u ON u.email = g.email LEFT JOIN projects p ON p.id = g.project_id
        WHERE (? = '' OR g.email = ?) ORDER BY g.created_at DESC LIMIT 300`).bind(email, email).all()).results;
     return json({ activity: rows });
+  }
+  if ((mt = p.match(/^\/api\/admin\/usage\/([\w-]+)\/images\/([0-2])$/)) && m === 'GET') {
+    const { value, metadata } = await env.EXPORTS.getWithMetadata(`img:${mt[1]}:${mt[2]}`, 'stream');
+    if (!value) throw new HttpError(404, 'That picture has expired or was not found.');
+    return new Response(value, { headers: { 'Content-Type': (metadata && metadata.type) || 'image/jpeg', 'Cache-Control': 'private, max-age=3600' } });
   }
   if ((mt = p.match(/^\/api\/admin\/versions\/([\w-]+)$/)) && m === 'GET') {
     const v = await env.DB.prepare('SELECT v.*, p.title FROM versions v JOIN projects p ON p.id = v.project_id WHERE v.id = ?').bind(mt[1]).first();
@@ -571,6 +721,7 @@ function cleanSettings(x) {
     timezone: (() => { try { new Intl.DateTimeFormat('en', { timeZone: x.timezone }); return x.timezone; } catch { return D.timezone; } })(),
     join_code: String(x.join_code || '').trim().toUpperCase().slice(0, 20) || makeJoinCode(),
     require_approval: !!x.require_approval,
+    exports_enabled: x.exports_enabled !== false,
     class_daily_credits: n(x.class_daily_credits, 0, 100000, 0),
     extra_rules: String(x.extra_rules || '').slice(0, 2000),
   };

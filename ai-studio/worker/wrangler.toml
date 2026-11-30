@@ -18,13 +18,21 @@ TEACHER_EMAILS = "morrisc@blufftonschools.org"
 TEACHER_NAME = "Dr. Morris"
 # Where the website lives (for browser security). Use "*" while testing.
 ALLOWED_ORIGINS = "https://morrfish.github.io"
+# Where the Windows/Android build runs (.github/workflows/ai-studio-export.yml).
+GITHUB_REPO = "Morrfish/PassionsPathways"
 
 # Secrets are NOT stored here. Set them with:
 #   npx wrangler secret put ANTHROPIC_API_KEY
 #   npx wrangler secret put SESSION_SECRET
 #   npx wrangler secret put TEACHER_PASSWORD
+#   npx wrangler secret put GITHUB_TOKEN   (only for Windows/Android exports)
 
 [[d1_databases]]
 binding = "DB"
 database_name = "ai-studio"
 database_id = "c4fda8dc-9f21-4127-bec3-607b67f6aa45"
+
+# Finished Windows and Android apps (kept 14 days).
+[[kv_namespaces]]
+binding = "EXPORTS"
+id = "9adcee6913d340238cac283d9f8d7c2e"
