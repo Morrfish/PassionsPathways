@@ -19,6 +19,8 @@ window.TB = window.TB || {};
       comicnight: ["#3a2a7a", "#7a4ab8", "#5a5a7a", "#3a3a5a"],
       space: ["#0a0a2a", "#2a2a5a", "#c8c8d8", "#9a9aac"],
       sky: ["#ffcf7a", "#fff4dc", "#f6efe0", "#e4d6b8"],
+      pixel: ["#4a7af0", "#9ad0ff", "#6ad04a", "#4ab03a"],
+      glitch: ["#2a2a3a", "#5a5a7a", "#3a3a4a", "#2a2a36"],
     };
     const c = sets[kind] || sets.grass;
     let g = ctx.createLinearGradient(0, 0, 0, 560); g.addColorStop(0, c[0]); g.addColorStop(1, c[1]);
@@ -38,6 +40,14 @@ window.TB = window.TB || {};
     if (kind === "sky") { // Pantheos: gold-lit clouds drifting under white stone
       ctx.fillStyle = "rgba(255,255,255,0.55)";
       for (let i = 0; i < 9; i++) { const x = ((i * 293 + time * 18) % (W + 300)) - 150, y = 330 + (i % 3) * 60; ctx.beginPath(); ctx.ellipse(x, y, 130, 26, 0, 0, 7); ctx.ellipse(x + 60, y - 14, 70, 22, 0, 0, 7); ctx.fill(); }
+    }
+    if (kind === "pixel") { // Respawn Reach: the same three blocky clouds, scrolling forever
+      ctx.fillStyle = "#ffffff";
+      for (let i = 0; i < 3; i++) { const x = ((i * 640 + time * 40) % (W + 300)) - 150, y = 90 + i * 70; ctx.fillRect(x, y, 160, 32); ctx.fillRect(x + 32, y - 32, 96, 32); }
+    }
+    if (kind === "glitch") { // the Glitch Fields: a missing sky, a checkerboard and flickering tiles
+      for (let y = 0; y < 540; y += 60) for (let x = (y / 60) % 2 ? 60 : 0; x < W; x += 120) { ctx.fillStyle = "rgba(255,0,255,0.12)"; ctx.fillRect(x, y, 60, 60); }
+      if (Math.floor(time * 7) % 5 === 0) { ctx.fillStyle = "rgba(80,255,160,0.25)"; ctx.fillRect(0, (time * 900) % 540, W, 14); }
     }
     if (kind === "space") { ctx.fillStyle = "#fff"; for (let i = 0; i < 60; i++) ctx.fillRect((i * 331) % W, (i * 157) % 520, 3, 3); }
     // ground pads
@@ -308,13 +318,15 @@ window.TB = window.TB || {};
           if (opts.trust) zone *= 2; // Pantheos: a shrine Offering and a right riddle answer
           if (TB.DBG && TB.DBG.alwaysCatch) zone = Math.PI * 2;
           let ang = 0, speed = 3.2, hits = 0, zoneStart = Math.random() * Math.PI * 2, done = false, msgT = 0, msg = "";
+          // Respawn Reach's High Score: Pixel Echoes treat the ring as an arcade round, and say "Again?" once (Pixel Ink: twice)
+          const hs = opts.highScore; let lives = hs ? 1 + (inkId === "pixelink" ? 1 : 0) : 0;
           B.ring = {
             draw() {
               if (!done) ang += speed / 60;
               const cx = W / 2, cy = 380, R = 230;
               ctx.fillStyle = "rgba(20,10,30,0.55)"; ctx.fillRect(0, 0, W, H);
               ctx.lineWidth = 34; ctx.strokeStyle = "#3a2a48"; ctx.beginPath(); ctx.arc(cx, cy, R, 0, 7); ctx.stroke();
-              ctx.strokeStyle = "#ffd36a"; ctx.lineWidth = 34; ctx.beginPath(); ctx.arc(cx, cy, R, zoneStart, zoneStart + zone); ctx.stroke();
+              ctx.strokeStyle = hs ? "#5aff8a" : "#ffd36a"; ctx.lineWidth = 34; ctx.beginPath(); ctx.arc(cx, cy, R, zoneStart, zoneStart + zone); ctx.stroke();
               ctx.lineWidth = 6; ctx.strokeStyle = "#f3c7d8"; ctx.beginPath(); ctx.arc(cx, cy, R - 40, 0, 7); ctx.stroke();
               // runes
               for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2; TB.text("✦", cx + Math.cos(a) * (R + 50) - 10, cy + Math.sin(a) * (R + 50) - 16, 28, "#f3c7d8"); }
@@ -323,7 +335,8 @@ window.TB = window.TB || {};
               ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(ang) * (R + 10), cy + Math.sin(ang) * (R + 10)); ctx.stroke(); ctx.lineCap = "butt";
               ctx.fillStyle = "#e0507a"; ctx.beginPath(); ctx.arc(cx, cy, 22, 0, 7); ctx.fill();
               for (let i = 0; i < 3; i++) TB.rr(cx - 120 + i * 90, cy + R + 70, 60, 60, 30, i < hits ? "#ffd36a" : "#5a4a68", "#fff", 4);
-              TB.text("Press OK when the needle is in the gold zone! (" + hits + "/3)", cx, 60, 44, "#fff", "center", 800);
+              if (hs) { TB.text("HIGH SCORE: " + hs.toUpperCase() + "!  Hit the green zone! (" + hits + "/3)", cx, 60, 44, "#5aff8a", "center", 800); TB.text("SCORE " + String(hits * 1000).padStart(6, "0") + "   LIVES " + "♥".repeat(lives + 1), cx, 118, 32, "#fff", "center", 700); }
+              else TB.text("Press OK when the needle is in the gold zone! (" + hits + "/3)", cx, 60, 44, "#fff", "center", 800);
               if (msgT > 0) { msgT -= 1 / 60; TB.text(msg, cx, cy - 30, 60, "#ffd36a", "center", 800); }
               TB.hits = [{ x: 0, y: 0, w: W, h: H, fn: () => B.ring.key("ok") }];
             },
@@ -332,10 +345,11 @@ window.TB = window.TB || {};
               const a = ((ang % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
               let rel = a - zoneStart; rel = ((rel % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
               if (rel <= zone) {
-                hits++; msg = ["One line!", "Two lines!", "Inscribed!"][hits - 1]; msgT = 0.7;
+                hits++; msg = (hs ? ["+1000!", "+2000!", "NEW HIGH SCORE!"] : ["One line!", "Two lines!", "Inscribed!"])[hits - 1]; msgT = 0.7;
                 speed *= 1.25; zoneStart = Math.random() * Math.PI * 2;
                 if (hits >= 3) { done = true; setTimeout(() => { B.ring = null; TB.hits = []; resolve(true); }, 700); }
-              } else { done = true; msg = "The ink smudged!"; msgT = 0.9; setTimeout(() => { B.ring = null; TB.hits = []; resolve(false); }, 900); }
+              } else if (lives > 0) { lives--; msg = "AGAIN?"; msgT = 0.9; zoneStart = Math.random() * Math.PI * 2; }
+              else { done = true; msg = hs ? "GAME OVER!" : "The ink smudged!"; msgT = 0.9; setTimeout(() => { B.ring = null; TB.hits = []; resolve(false); }, 900); }
             },
           };
         });

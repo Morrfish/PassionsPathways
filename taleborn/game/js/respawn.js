@@ -642,7 +642,7 @@ window.TB = window.TB || {};
 
     journalRows() {
       const rows = [];
-      if (!TB.flag("RES_SEAL_1")) {
+      if (!TB.flag("RES_M03")) {
         rows.push({ label: "Find the Continue Taleshard", sub: !TB.flag("RES_TWIST") ? "Head east from Spawn Point to Level 1-1 Plains" : !TB.flag("RES_M03") ? "Go through Sporewood to Sporeburg" : "Go east from Sporeburg to Turbo Loop" });
       }
       const errands = [
@@ -667,4 +667,6 @@ window.TB = window.TB || {};
     await TB.listScene("Journal: Respawn Reach", rows, { per: 7, rh: 110, footer: "X: back" });
   };
   TB.RES_JOURNAL = [() => TB.RES.journalRows()];
+  // shared with respawn2.js and later parts
+  TB.RES_KIT = { K, PIX, ring, GAME, drawQ, drawCrystal, drawCow, drawGlitch, drawTips, drawGate, drawPipe, drawShroom };
 })(window.TB);
