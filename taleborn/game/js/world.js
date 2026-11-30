@@ -227,7 +227,7 @@ window.TB = window.TB || {};
       }
       const sign = (this.map.signs || []).find((s) => s.x === fx && s.y === fy);
       if (sign) { this.run(async () => { for (const l of [].concat(sign.text)) await TB.say(l); }); return; }
-      const obj = (this.map.objects || []).find((o) => o.x === fx && o.y === fy && (!o.cond || o.cond()));
+      const obj = (this.map.objects || []).find((o) => o.x === fx && o.y === fy && o.use && (!o.cond || o.cond()));
       if (obj) this.run(() => obj.use());
     },
     update(dt) {
