@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AI Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/studio.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="studio.html">AI <b>Studio</b></a>
+  <span class="spacer"></span>
+  <div class="meter" id="meter" title="Credits left today">
+    <span id="meterText" class="num">…</span>
+    <span class="bar" aria-hidden="true"><i id="meterBar" style="width:0"></i></span>
+  </div>
+  <a class="btn alt sm" id="teacherLink" href="teacher.html" hidden>Teacher dashboard</a>
+  <span class="who" id="who"></span>
+  <button class="btn alt sm" id="signout">Sign out</button>
+</header>
+<div class="banner" id="banner" hidden></div>
+
+<div class="app" id="app">
+  <nav class="rail" aria-label="My apps">
+    <button class="btn go" id="newBtn">+ New app</button>
+    <h4>My apps</h4>
+    <div class="plist" id="plist"></div>
+  </nav>
+  <main class="stage" id="stage"></main>
+</div>
+
+<!-- Ask to download -->
+<dialog id="dlg">
+  <form method="dialog" id="dlgForm">
+    <div class="dbody">
+      <h2>Ask to download</h2>
+      <p class="small muted" style="margin:0">Your teacher will look at this version of your app and your reflection. Once it's approved, a Download button appears here.</p>
+      <div class="field">
+        <label for="reflection">Reflection</label>
+        <span class="hint">What does your app do? What did Claude get wrong or miss, and how did you fix it? What would you add next?</span>
+        <textarea id="reflection" rows="6"></textarea>
+        <span class="hint" id="reflCount"></span>
+      </div>
+      <p class="err" id="dlgErr" role="alert"></p>
+    </div>
+    <div class="dfoot">
+      <button class="btn alt" value="cancel" formnovalidate>Cancel</button>
+      <button class="btn go" id="dlgSend" value="send">Send to teacher</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Confirm -->
+<dialog id="confirmDlg">
+  <div class="dbody"><h2 id="confirmTitle">Are you sure?</h2><p id="confirmText"></p></div>
+  <div class="dfoot"><button class="btn alt" id="confirmNo">Cancel</button><button class="btn bad" id="confirmYes">Delete</button></div>
+</dialog>
+
+<script type="module" src="js/studio.js"></script>
+</body>
+</html>

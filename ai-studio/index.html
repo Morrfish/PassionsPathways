@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AI Studio | Foundations of Artificial Intelligence</title>
+<meta name="description" content="Build apps with Claude for Foundations of Artificial Intelligence.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/studio.css">
+<style>
+  .seg { display: flex; gap: 4px; background: var(--paper); border-radius: 99px; padding: 4px; margin-bottom: 14px }
+  .seg button { flex: 1; font: inherit; font-weight: 700; border: 0; background: none; padding: 7px 10px; border-radius: 99px; cursor: pointer; color: var(--muted) }
+  .seg button.on { background: var(--navy-700); color: #fff }
+  .pin { letter-spacing: .3em; font-variant-numeric: tabular-nums }
+  .tlink { background: none; border: 0; font: inherit; color: var(--cyan-d); text-decoration: underline; cursor: pointer; padding: 0 }
+</style>
+</head>
+<body>
+<div class="land">
+  <main>
+    <div class="signin">
+      <div class="eyebrow">Foundations of Artificial Intelligence</div>
+      <h1>AI <span>Studio</span></h1>
+      <p>Describe an app, and Claude writes it. Try it in the preview, change it with more prompts or by editing the code, and ask your teacher to download it when it's ready.</p>
+      <ul class="small">
+        <li>Each build uses <b>credits</b>. You get a set number each day.</li>
+        <li>Your teacher can see your prompts and apps.</li>
+        <li>Don't put private information (address, phone, passwords) in your prompts.</li>
+      </ul>
+
+      <div class="card" id="box">
+        <div class="seg" role="tablist" id="seg">
+          <button type="button" data-mode="signin" class="on">Sign in</button>
+          <button type="button" data-mode="new">I'm new</button>
+        </div>
+
+        <form id="studentForm">
+          <div class="field" id="codeField" hidden>
+            <label for="code">Class code</label>
+            <input type="text" id="code" autocomplete="off" autocapitalize="characters" placeholder="On the board, like ROBOT-123">
+          </div>
+          <div class="field">
+            <label for="name">Your name</label>
+            <input type="text" id="name" autocomplete="off" placeholder="First name and last initial, like Ava M." maxlength="30">
+          </div>
+          <div class="field">
+            <label for="pin" id="pinLabel">PIN</label>
+            <input type="password" id="pin" class="pin" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="••••">
+            <span class="hint" id="pinHint" hidden>4 to 8 digits. Don't use your birthday or locker combination. You'll need it every time.</span>
+          </div>
+          <div class="field" id="pin2Field" hidden>
+            <label for="pin2">Type your PIN again</label>
+            <input type="password" id="pin2" class="pin" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="••••">
+          </div>
+          <button class="btn go" type="submit" id="goBtn">Sign in</button>
+        </form>
+
+        <form id="teacherForm" hidden>
+          <div class="field">
+            <label for="tpass">Teacher password</label>
+            <input type="password" id="tpass" autocomplete="current-password">
+          </div>
+          <button class="btn go" type="submit">Sign in as teacher</button>
+        </form>
+
+        <div id="gwrap" hidden style="margin-top:14px"><div id="gbtn"></div></div>
+
+        <form id="dev" hidden>
+          <p class="small muted" style="margin-top:14px">Test sign-in (only works on a local test server):</p>
+          <div class="row">
+            <input type="email" id="devemail" style="flex:1;min-width:200px" value="student@blufftonschools.org" aria-label="Test email">
+            <button class="btn alt sm" type="submit">Sign in</button>
+          </div>
+        </form>
+        <p class="err" id="err" role="alert"></p>
+        <p class="small muted" style="margin:6px 0 0"><button type="button" class="tlink" id="tswitch">Teacher sign-in</button></p>
+      </div>
+    </div>
+  </main>
+  <div id="foot"></div>
+</div>
+<script type="module">
+import { CONFIG } from './js/config.js';
+import { api, saveSession, session, footer } from './js/api.js';
+
+const $ = id => document.getElementById(id);
+$('foot').innerHTML = footer();
+let mode = 'signin';
+let teacher = false;
+
+function go(s) { location.href = s.role === 'teacher' ? 'teacher.html' : 'studio.html'; }
+
+async function signIn(path, payload) {
+  $('err').textContent = '';
+  try {
+    const s = await api(path, { json: payload });
+    saveSession(s);
+    go(s);
+  } catch (e) { $('err').textContent = e.message; }
+}
+
+function setMode(m) {
+  mode = m;
+  document.querySelectorAll('#seg button').forEach(b => { b.classList.toggle('on', b.dataset.mode === m); b.setAttribute('aria-selected', b.dataset.mode === m); });
+  const isNew = m === 'new';
+  $('codeField').hidden = !isNew;
+  $('pin2Field').hidden = !isNew;
+  $('pinHint').hidden = !isNew;
+  $('pinLabel').textContent = isNew ? 'Pick a PIN' : 'PIN';
+  $('goBtn').textContent = isNew ? 'Make my account' : 'Sign in';
+  $('err').textContent = '';
+  (isNew ? $('code') : $('name')).focus();
+}
+document.querySelectorAll('#seg button').forEach(b => b.onclick = () => setMode(b.dataset.mode));
+
+$('studentForm').onsubmit = e => {
+  e.preventDefault();
+  const name = $('name').value, pin = $('pin').value;
+  if (mode === 'new') {
+    if (pin !== $('pin2').value) { $('err').textContent = "The two PINs don't match."; return; }
+    signIn('/api/join', { code: $('code').value, name, pin });
+  } else {
+    signIn('/api/signin', { name, pin });
+  }
+};
+
+$('tswitch').onclick = () => {
+  teacher = !teacher;
+  $('teacherForm').hidden = !teacher;
+  $('studentForm').hidden = teacher;
+  $('seg').hidden = teacher;
+  $('tswitch').textContent = teacher ? 'Student sign-in' : 'Teacher sign-in';
+  $('err').textContent = '';
+  if (teacher) $('tpass').focus();
+};
+$('teacherForm').onsubmit = e => { e.preventDefault(); signIn('/api/teacher-login', { password: $('tpass').value }); };
+
+const existing = session();
+if (existing && existing.token) api('/api/me').then(() => go(existing)).catch(() => {});
+
+// Optional: Google sign-in, only if a client ID is set in config.js
+if (CONFIG.GOOGLE_CLIENT_ID) {
+  $('gwrap').hidden = false;
+  const s = document.createElement('script');
+  s.src = 'https://accounts.google.com/gsi/client';
+  s.async = true;
+  s.onload = () => {
+    google.accounts.id.initialize({ client_id: CONFIG.GOOGLE_CLIENT_ID, callback: r => signIn('/api/login', { credential: r.credential }), hd: CONFIG.SCHOOL_DOMAIN || undefined });
+    google.accounts.id.renderButton($('gbtn'), { theme: 'outline', size: 'large', text: 'signin_with', shape: 'pill', width: 280 });
+  };
+  document.head.appendChild(s);
+}
+
+if (CONFIG.DEV_LOGIN) {
+  $('dev').hidden = false;
+  $('dev').onsubmit = e => { e.preventDefault(); signIn('/api/dev-login', { email: $('devemail').value }); };
+}
+</script>
+</body>
+</html>

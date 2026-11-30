@@ -1,0 +1,577 @@
+// AI Studio server (Cloudflare Worker). Holds the Claude API key, checks sign-ins,
+// enforces the teacher's limits, stores projects, and streams builds to students.
+import {
+  HttpError, cors, json, id, body, dayAndWeek, withinHours, getSettings, saveSettings, DEFAULT_SETTINGS,
+  makeToken, readToken, verifyGoogle, teacherEmails, domainAllowed,
+  randomSalt, hashPin, sameText, cleanName, studentKey, makeJoinCode, checkLock, noteFailure, clearFailures,
+} from './lib.js';
+import { MODELS, creditsFor, buildSystem, buildUserMessage, splitReply, streamBuild, quickAsk, COACH_SYSTEM, EXPLAIN_SYSTEM, useMock } from './ai.js';
+import { renderTemplate, findTemplate } from '../../js/templates.js';
+
+const MAX_HTML = 150_000;
+
+export default {
+  async fetch(req, env, ctx) {
+    const headers = cors(env, req);
+    if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers });
+    try {
+      const res = await route(req, env, ctx);
+      for (const [k, v] of Object.entries(headers)) res.headers.set(k, v);
+      return res;
+    } catch (e) {
+      const status = e instanceof HttpError ? e.status : 500;
+      if (status === 500) console.error(e);
+      const message = e instanceof HttpError ? e.message : 'Something went wrong on the server. Try again in a minute.';
+      return json({ error: message, ...(e.extra || {}) }, status, headers);
+    }
+  },
+};
+
+async function route(req, env, ctx) {
+  const url = new URL(req.url);
+  const p = url.pathname.replace(/\/+$/, '');
+  const m = req.method;
+  let mt;
+
+  if (p === '/api/health') return json({ ok: true, mock: useMock(env) });
+  if (p === '/api/join' && m === 'POST') return join(req, env);
+  if (p === '/api/signin' && m === 'POST') return signin(req, env);
+  if (p === '/api/teacher-login' && m === 'POST') return teacherLogin(req, env);
+  if (p === '/api/login' && m === 'POST') return login(req, env);
+  if (p === '/api/dev-login' && m === 'POST') return devLogin(req, env);
+
+  const me = await auth(req, env);
+  const settings = await getSettings(env);
+
+  if (p === '/api/me' && m === 'GET') return json(await meInfo(env, me, settings));
+
+  // ---------- teacher ----------
+  if (p.startsWith('/api/admin/')) {
+    if (me.role !== 'teacher') throw new HttpError(403, 'Only the teacher can open this page.');
+    return admin(p, m, req, url, env, settings);
+  }
+
+  // ---------- students (and the teacher trying things out) ----------
+  if (me.status === 'blocked') throw new HttpError(403, 'Your access to AI Studio is paused. Talk to your teacher.');
+
+  if (p === '/api/projects' && m === 'GET') {
+    const rows = await env.DB.prepare(
+      `SELECT p.id, p.title, p.template_id, p.created_at, p.updated_at,
+        (SELECT COUNT(*) FROM versions v WHERE v.project_id = p.id) AS versions,
+        (SELECT r.status FROM requests r WHERE r.project_id = p.id ORDER BY r.created_at DESC LIMIT 1) AS request_status
+       FROM projects p WHERE p.email = ? AND p.deleted = 0 ORDER BY p.updated_at DESC`).bind(me.email).all();
+    return json({ projects: rows.results });
+  }
+  if (p === '/api/projects' && m === 'POST') {
+    const b = await body(req);
+    const t = findTemplate(b.template_id || 'free');
+    if (!t) throw new HttpError(400, 'That template does not exist.');
+    if (t.id === 'free' && !settings.free_prompt && me.role !== 'teacher') throw new HttpError(403, 'Your teacher has asked everyone to start from a template right now.');
+    const pid = id('p'), now = Date.now();
+    const title = String(b.title || t.name).trim().slice(0, 80) || 'Untitled app';
+    await env.DB.prepare('INSERT INTO projects (id, email, title, template_id, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?)')
+      .bind(pid, me.email, title, t.id, now, now).run();
+    return json({ project: { id: pid, title, template_id: t.id, created_at: now, updated_at: now, versions: 0 } });
+  }
+  if ((mt = p.match(/^\/api\/projects\/([\w-]+)$/))) {
+    const proj = await ownProject(env, me, mt[1]);
+    if (m === 'GET') {
+      const versions = (await env.DB.prepare('SELECT id, kind, prompt, note, model, credits, created_at FROM versions WHERE project_id = ? ORDER BY created_at').bind(proj.id).all()).results;
+      const requests = (await env.DB.prepare('SELECT id, version_id, status, teacher_note, created_at, decided_at FROM requests WHERE project_id = ? ORDER BY created_at').bind(proj.id).all()).results;
+      const last = versions.length ? await env.DB.prepare('SELECT html FROM versions WHERE id = ?').bind(versions[versions.length - 1].id).first() : null;
+      return json({ project: proj, versions, requests, html: last ? last.html : '' });
+    }
+    if (m === 'PATCH') {
+      const b = await body(req);
+      const title = String(b.title || '').trim().slice(0, 80);
+      if (!title) throw new HttpError(400, 'Give your project a name.');
+      await env.DB.prepare('UPDATE projects SET title = ? WHERE id = ?').bind(title, proj.id).run();
+      return json({ ok: true });
+    }
+    if (m === 'DELETE') {
+      await env.DB.prepare('UPDATE projects SET deleted = 1 WHERE id = ?').bind(proj.id).run();
+      return json({ ok: true });
+    }
+  }
+  if ((mt = p.match(/^\/api\/versions\/([\w-]+)$/)) && m === 'GET') {
+    const v = await env.DB.prepare('SELECT * FROM versions WHERE id = ?').bind(mt[1]).first();
+    if (!v || v.email !== me.email) throw new HttpError(404, 'That version was not found.');
+    return json({ version: v });
+  }
+  // Save a hand edit as a new version (free).
+  if ((mt = p.match(/^\/api\/projects\/([\w-]+)\/versions$/)) && m === 'POST') {
+    const proj = await ownProject(env, me, mt[1]);
+    const b = await body(req);
+    const html = String(b.html || '');
+    if (!html.trim()) throw new HttpError(400, 'The code is empty.');
+    if (html.length > MAX_HTML) throw new HttpError(400, 'That file is too large to save.');
+    const vid = id('v'), now = Date.now();
+    await env.DB.batch([
+      env.DB.prepare('INSERT INTO versions (id, project_id, email, kind, prompt, note, html, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
+        .bind(vid, proj.id, me.email, 'edit', '', String(b.note || 'Edited the code by hand').slice(0, 200), html, now),
+      env.DB.prepare('UPDATE projects SET updated_at = ? WHERE id = ?').bind(now, proj.id),
+    ]);
+    return json({ version: { id: vid, kind: 'edit', prompt: '', note: 'Edited the code by hand', model: '', credits: 0, created_at: now } });
+  }
+  if (p === '/api/generate' && m === 'POST') return generate(req, env, ctx, me, settings);
+  if (p === '/api/coach' && m === 'POST') return coach(req, env, me, settings);
+  if (p === '/api/explain' && m === 'POST') return explain(req, env, me, settings);
+
+  if ((mt = p.match(/^\/api\/projects\/([\w-]+)\/requests$/)) && m === 'POST') {
+    const proj = await ownProject(env, me, mt[1]);
+    const b = await body(req);
+    const v = await env.DB.prepare('SELECT id FROM versions WHERE id = ? AND project_id = ?').bind(b.version_id, proj.id).first();
+    if (!v) throw new HttpError(400, 'Pick a saved version to download.');
+    const reflection = String(b.reflection || '').trim().slice(0, 2000);
+    if (settings.require_reflection && reflection.length < 40) throw new HttpError(400, 'Write at least a few sentences about what you built and what you changed.');
+    const dup = await env.DB.prepare("SELECT id FROM requests WHERE version_id = ? AND status = 'pending'").bind(v.id).first();
+    if (dup) throw new HttpError(409, 'You already asked to download this version. Your teacher will review it.');
+    const rid = id('r');
+    await env.DB.prepare('INSERT INTO requests (id, project_id, version_id, email, reflection, created_at) VALUES (?, ?, ?, ?, ?, ?)')
+      .bind(rid, proj.id, v.id, me.email, reflection, Date.now()).run();
+    return json({ request: { id: rid, version_id: v.id, status: 'pending' } });
+  }
+  if ((mt = p.match(/^\/api\/projects\/([\w-]+)\/download$/)) && m === 'GET') {
+    const proj = await ownProject(env, me, mt[1]);
+    const vid = url.searchParams.get('version');
+    const ok = me.role === 'teacher' || await env.DB.prepare("SELECT id FROM requests WHERE version_id = ? AND project_id = ? AND status = 'approved'").bind(vid, proj.id).first();
+    if (!ok) throw new HttpError(403, 'Your teacher has not approved this version for download yet.');
+    const v = await env.DB.prepare('SELECT html FROM versions WHERE id = ? AND project_id = ?').bind(vid, proj.id).first();
+    if (!v) throw new HttpError(404, 'That version was not found.');
+    const name = proj.title.replace(/[^\w -]+/g, '').trim().replace(/\s+/g, '-').toLowerCase() || 'my-app';
+    return new Response(v.html, { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Content-Disposition': `attachment; filename="${name}.html"` } });
+  }
+
+  throw new HttpError(404, 'Not found.');
+}
+
+// ---------- sign-in ----------
+async function upsertUser(env, email, name, joinCode) {
+  const now = Date.now();
+  const role = teacherEmails(env).includes(email) ? 'teacher' : 'student';
+  const existing = await env.DB.prepare('SELECT * FROM users WHERE email = ?').bind(email).first();
+  if (!existing) {
+    const settings = await getSettings(env);
+    if (role === 'student' && settings.join_code && String(joinCode || '').trim().toUpperCase() !== settings.join_code.toUpperCase()) {
+      throw new HttpError(403, joinCode ? 'That class code is not right. Check with your teacher.' : 'Enter your class code to join.', { need_join_code: true });
+    }
+    await env.DB.prepare('INSERT INTO users (email, name, role, created_at, last_seen) VALUES (?, ?, ?, ?, ?)').bind(email, name, role, now, now).run();
+  } else {
+    await env.DB.prepare('UPDATE users SET name = ?, role = ?, last_seen = ? WHERE email = ?').bind(name || existing.name, role, now, email).run();
+  }
+  return { email, name, role, token: await makeToken(env, email) };
+}
+
+async function login(req, env) {
+  if (!env.GOOGLE_CLIENT_ID) throw new HttpError(500, 'The server is missing GOOGLE_CLIENT_ID. See the setup guide.');
+  const b = await body(req);
+  const g = await verifyGoogle(env, b.credential);
+  if (!domainAllowed(env, g.email)) throw new HttpError(403, 'Sign in with your school Google account.');
+  return json(await upsertUser(env, g.email, g.name, b.join_code));
+}
+
+// ---------- class code + name + PIN (no Google needed) ----------
+function checkPin(pin) {
+  const p = String(pin || '');
+  if (!/^\d{4,8}$/.test(p)) throw new HttpError(400, 'Your PIN must be 4 to 8 digits.');
+  return p;
+}
+
+async function join(req, env) {
+  const b = await body(req);
+  const s = await getSettings(env);
+  if (!s.join_code) throw new HttpError(403, "Your teacher hasn't opened the class yet.");
+  if (String(b.code || '').trim().toUpperCase() !== s.join_code.toUpperCase()) throw new HttpError(403, 'That class code is not right. Check the board or ask your teacher.');
+  const name = cleanName(b.name);
+  const pin = checkPin(b.pin);
+  const key = studentKey(name);
+  const existing = await env.DB.prepare('SELECT email, pin_hash FROM users WHERE email = ?').bind(key).first();
+  if (existing && existing.pin_hash) throw new HttpError(409, 'Someone already uses that name. If it\'s you, choose "Sign in". If not, add more of your last name.');
+  const salt = randomSalt(), hash = await hashPin(env, salt, pin), now = Date.now();
+  const status = s.require_approval ? 'pending' : 'active';
+  if (existing) {
+    // The teacher reset this student's PIN: they choose a new one here.
+    await env.DB.prepare('UPDATE users SET pin_hash = ?, pin_salt = ?, last_seen = ? WHERE email = ?').bind(hash, salt, now, key).run();
+  } else {
+    await env.DB.prepare('INSERT INTO users (email, name, role, status, pin_hash, pin_salt, created_at, last_seen) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
+      .bind(key, name, 'student', status, hash, salt, now, now).run();
+  }
+  await clearFailures(env, key);
+  return json({ email: key, name, role: 'student', token: await makeToken(env, key) });
+}
+
+async function signin(req, env) {
+  const b = await body(req);
+  const name = cleanName(b.name);
+  const key = studentKey(name);
+  await checkLock(env, key);
+  const u = await env.DB.prepare('SELECT * FROM users WHERE email = ?').bind(key).first();
+  if (!u) throw new HttpError(404, 'No one has that name yet. Choose "I\'m new" to make your account.');
+  if (!u.pin_hash) throw new HttpError(409, 'Your teacher reset your PIN. Choose "I\'m new" and pick a new one.');
+  const pin = String(b.pin || '');
+  if (!sameText(await hashPin(env, u.pin_salt, pin), u.pin_hash)) {
+    await noteFailure(env, key);
+    throw new HttpError(401, 'That PIN is not right. After 5 wrong tries, your name is locked for 15 minutes.');
+  }
+  await clearFailures(env, key);
+  await env.DB.prepare('UPDATE users SET last_seen = ? WHERE email = ?').bind(Date.now(), key).run();
+  return json({ email: key, name: u.name, role: u.role, token: await makeToken(env, key) });
+}
+
+async function teacherLogin(req, env) {
+  if (!env.TEACHER_PASSWORD || env.TEACHER_PASSWORD.length < 8) throw new HttpError(500, 'The teacher password is not set up yet. Add TEACHER_PASSWORD in Cloudflare (see SETUP.md).');
+  const b = await body(req);
+  await checkLock(env, 'teacher');
+  if (!sameText(String(b.password || ''), env.TEACHER_PASSWORD)) {
+    await noteFailure(env, 'teacher');
+    throw new HttpError(401, 'That password is not right.');
+  }
+  await clearFailures(env, 'teacher');
+  const key = 'teacher', now = Date.now();
+  await env.DB.prepare("INSERT INTO users (email, name, role, created_at, last_seen) VALUES (?, ?, 'teacher', ?, ?) ON CONFLICT(email) DO UPDATE SET role = 'teacher', last_seen = excluded.last_seen")
+    .bind(key, env.TEACHER_NAME || 'Teacher', now, now).run();
+  const s = await getSettings(env);
+  if (!s.join_code) await saveSettings(env, { ...s, join_code: makeJoinCode() });
+  return json({ email: key, name: env.TEACHER_NAME || 'Teacher', role: 'teacher', token: await makeToken(env, key) });
+}
+
+// Local testing only: sign in as anyone without Google. Never set DEV_LOGIN on the real server.
+async function devLogin(req, env) {
+  if (env.DEV_LOGIN !== 'true') throw new HttpError(404, 'Not found.');
+  const b = await body(req);
+  const email = String(b.email || '').toLowerCase().trim();
+  if (!email.includes('@')) throw new HttpError(400, 'Enter an email.');
+  return json(await upsertUser(env, email, b.name || email.split('@')[0], b.join_code));
+}
+
+async function auth(req, env) {
+  const t = (req.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '');
+  const data = t ? await readToken(env, t) : null;
+  if (!data) throw new HttpError(401, 'Please sign in again.');
+  const u = await env.DB.prepare('SELECT * FROM users WHERE email = ?').bind(data.email).first();
+  if (!u) throw new HttpError(401, 'Please sign in again.');
+  return u;
+}
+
+// ---------- limits ----------
+function limitsFor(user, s) {
+  return {
+    daily: user.daily_override ?? s.daily_credits,
+    weekly: user.weekly_override ?? s.weekly_credits,
+  };
+}
+
+async function spent(env, email, s) {
+  const { day, week } = dayAndWeek(Date.now(), s.timezone);
+  const r = await env.DB.prepare(
+    'SELECT COALESCE(SUM(CASE WHEN day = ? THEN credits END), 0) AS today, COALESCE(SUM(credits), 0) AS week FROM usage WHERE email = ? AND week = ?')
+    .bind(day, email, week).first();
+  return { today: round(r.today), week: round(r.week) };
+}
+
+const round = n => Math.round((n || 0) * 100) / 100;
+
+async function meInfo(env, me, s) {
+  const lim = limitsFor(me, s);
+  return {
+    user: { email: me.email, name: me.name, role: me.role, status: me.status },
+    limits: lim,
+    spent: await spent(env, me.email, s),
+    mock: useMock(env),
+    settings: {
+      paused: s.paused, open: withinHours(s), hours: s.hours,
+      models: Object.entries(MODELS).filter(([k]) => s.models[k]).map(([k, v]) => ({ id: k, label: v.label })),
+      default_model: s.models[s.default_model] ? s.default_model : Object.keys(MODELS).find(k => s.models[k]),
+      free_prompt: s.free_prompt, max_prompt_chars: s.max_prompt_chars, require_reflection: s.require_reflection,
+    },
+  };
+}
+
+// Throws if this person can't spend credits right now.
+async function gate(env, me, s, nick) {
+  if (me.role !== 'teacher') {
+    if (me.status === 'pending') throw new HttpError(403, 'Your teacher needs to let you in before you can build. You can look around until then.');
+    if (s.paused) throw new HttpError(423, 'Your teacher has paused AI Studio for now.');
+    if (!withinHours(s)) throw new HttpError(423, `AI Studio is open ${s.hours.start} to ${s.hours.end} on school days.`);
+    const lim = limitsFor(me, s);
+    const sp = await spent(env, me.email, s);
+    if (sp.today >= lim.daily) throw new HttpError(402, `You've used today's ${lim.daily} credits. They refill tomorrow.`);
+    if (sp.week >= lim.weekly) throw new HttpError(402, `You've used this week's ${lim.weekly} credits. They refill on Monday.`);
+    if (s.class_daily_credits > 0) {
+      const { day } = dayAndWeek(Date.now(), s.timezone);
+      const all = await env.DB.prepare('SELECT COALESCE(SUM(credits), 0) AS c FROM usage WHERE day = ?').bind(day).first();
+      if (all.c >= s.class_daily_credits) throw new HttpError(402, 'The class has used all of today\'s AI credits. They refill tomorrow.');
+    }
+  }
+  if (nick && (!MODELS[nick] || (!s.models[nick] && me.role !== 'teacher'))) throw new HttpError(400, 'That model is not turned on for your class.');
+  const busy = await env.DB.prepare("SELECT id FROM usage WHERE email = ? AND status = 'running' AND created_at > ?").bind(me.email, Date.now() - 180_000).first();
+  if (busy) throw new HttpError(409, 'Claude is still working on your last request. Wait for it to finish.');
+}
+
+async function anonId(email) {
+  const h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('ai-studio:' + email));
+  return 'u_' + [...new Uint8Array(h)].slice(0, 8).map(b => b.toString(16).padStart(2, '0')).join('');
+}
+
+async function ownProject(env, me, pid) {
+  const proj = await env.DB.prepare('SELECT * FROM projects WHERE id = ? AND deleted = 0').bind(pid).first();
+  if (!proj || proj.email !== me.email) throw new HttpError(404, 'That project was not found.');
+  return proj;
+}
+
+async function startUsage(env, me, s, kind, model, prompt, projectId) {
+  const uid = id('u'), now = Date.now();
+  const { day, week } = dayAndWeek(now, s.timezone);
+  await env.DB.prepare('INSERT INTO usage (id, email, kind, project_id, model, prompt, status, day, week, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
+    .bind(uid, me.email, kind, projectId || null, model, String(prompt).slice(0, 4000), 'running', day, week, now).run();
+  return uid;
+}
+
+async function finishUsage(env, uid, status, result, versionId) {
+  await env.DB.prepare('UPDATE usage SET status = ?, model = ?, input_tokens = ?, output_tokens = ?, credits = ?, version_id = ? WHERE id = ?')
+    .bind(status, result.model, result.usage.input_tokens || 0, result.usage.output_tokens || 0, result.credits || 0, versionId || null, uid).run();
+}
+
+// ---------- build an app (streamed as server-sent events) ----------
+async function generate(req, env, ctx, me, s) {
+  const b = await body(req);
+  const nick = b.model || s.default_model;
+  const proj = await ownProject(env, me, b.project_id);
+  await gate(env, me, s, nick);
+
+  let base = null;
+  if (b.base_version_id) {
+    base = await env.DB.prepare('SELECT id, html FROM versions WHERE id = ? AND project_id = ?').bind(b.base_version_id, proj.id).first();
+  } else {
+    base = await env.DB.prepare('SELECT id, html FROM versions WHERE project_id = ? ORDER BY created_at DESC LIMIT 1').bind(proj.id).first();
+  }
+  const ask = String(b.prompt || '').trim();
+  const cap = me.role === 'teacher' ? 6000 : s.max_prompt_chars;
+  if (ask.length > cap) throw new HttpError(400, `Keep your request under ${cap} characters.`);
+
+  let prompt;
+  if (!base && b.template_id && b.template_id !== 'free') {
+    prompt = renderTemplate(b.template_id, b.fields);
+    if (!prompt) throw new HttpError(400, 'That template does not exist.');
+    if (ask) prompt += `\nAlso: ${ask}`;
+  } else {
+    if (!base && !s.free_prompt && me.role !== 'teacher') throw new HttpError(403, 'Start from a template, then ask for changes.');
+    if (ask.length < 5) throw new HttpError(400, 'Describe what you want Claude to build or change.');
+    prompt = ask;
+  }
+  if (base && base.html.length > MAX_HTML) throw new HttpError(400, 'This app has gotten too large to change with AI. Start a new project.');
+
+  const modelId = MODELS[nick].id;
+  const uid = await startUsage(env, me, s, 'build', modelId, prompt, proj.id);
+  const { readable, writable } = new TransformStream();
+  const writer = writable.getWriter();
+  const encoder = new TextEncoder();
+  let open = true;
+  const send = (event, data) => {
+    if (!open) return;
+    writer.write(encoder.encode(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`)).catch(() => { open = false; });
+  };
+
+  const run = async () => {
+    let result = { model: modelId, usage: {}, credits: 0 };
+    try {
+      send('start', { model: nick, prompt, mock: useMock(env) });
+      result = await streamBuild(env, nick, buildSystem(s), buildUserMessage(prompt, base && base.html),
+        Math.min(Number(s.max_output_tokens) || 16000, 64000), await anonId(me.email),
+        text => send('text', { t: text }), () => send('thinking', {}));
+      result.credits = creditsFor(result.model === 'mock' ? modelId : result.model, result.usage);
+      if (result.stop_reason === 'refusal') {
+        await finishUsage(env, uid, 'refused', result);
+        send('fail', { error: 'Claude declined this request. Try describing a school-friendly version of your idea.', credits: result.credits });
+        return;
+      }
+      const { note, html } = splitReply(result.text);
+      if (!html) {
+        await finishUsage(env, uid, 'error', result);
+        send('fail', { error: "Claude didn't send back an app this time. Try saying more clearly what you want.", credits: result.credits });
+        return;
+      }
+      const vid = id('v'), now = Date.now();
+      await env.DB.batch([
+        env.DB.prepare('INSERT INTO versions (id, project_id, email, kind, prompt, note, html, model, credits, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
+          .bind(vid, proj.id, me.email, 'ai', prompt, note, html, result.model, result.credits, now),
+        env.DB.prepare('UPDATE projects SET updated_at = ? WHERE id = ?').bind(now, proj.id),
+      ]);
+      await finishUsage(env, uid, 'done', result, vid);
+      send('done', {
+        version: { id: vid, kind: 'ai', prompt, note, model: result.model, credits: result.credits, created_at: now },
+        html, truncated: result.stop_reason === 'max_tokens', spent: await spent(env, me.email, s),
+      });
+    } catch (e) {
+      console.error(e);
+      await finishUsage(env, uid, 'error', result).catch(() => {});
+      const msg = e && e.status === 429 ? 'Lots of people are building right now. Wait a minute and try again.'
+        : e && e.status === 529 ? 'Claude is busy right now. Try again in a minute.'
+        : 'Something went wrong while building. Try again.';
+      send('fail', { error: msg });
+    } finally {
+      open = false;
+      writer.close().catch(() => {});
+    }
+  };
+  ctx.waitUntil(run()); // keeps going (and records the cost) even if the student closes the tab
+  return new Response(readable, { headers: { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache' } });
+}
+
+async function quick(env, me, s, kind, system, userText, logPrompt, projectId) {
+  await gate(env, me, s, null);
+  const uid = await startUsage(env, me, s, kind, MODELS.haiku.id, logPrompt, projectId);
+  let result = { model: MODELS.haiku.id, usage: {}, credits: 0 };
+  try {
+    result = await quickAsk(env, system, userText, 1500, await anonId(me.email));
+    result.credits = creditsFor(result.model, result.usage);
+    await finishUsage(env, uid, result.stop_reason === 'refusal' ? 'refused' : 'done', result);
+  } catch (e) {
+    await finishUsage(env, uid, 'error', result);
+    throw new HttpError(502, 'Claude could not answer right now. Try again in a minute.');
+  }
+  if (result.stop_reason === 'refusal') throw new HttpError(400, 'Claude declined this request.');
+  return json({ text: result.text, credits: result.credits, spent: await spent(env, me.email, s) });
+}
+
+async function coach(req, env, me, s) {
+  const b = await body(req);
+  const prompt = String(b.prompt || '').trim().slice(0, 2000);
+  if (prompt.length < 5) throw new HttpError(400, 'Write a prompt first, then ask for feedback.');
+  return quick(env, me, s, 'coach', COACH_SYSTEM, `Student's prompt:\n${prompt}`, prompt, null);
+}
+
+async function explain(req, env, me, s) {
+  const b = await body(req);
+  const v = await env.DB.prepare('SELECT html, project_id FROM versions WHERE id = ? AND email = ?').bind(b.version_id, me.email).first();
+  if (!v) throw new HttpError(404, 'That version was not found.');
+  return quick(env, me, s, 'explain', EXPLAIN_SYSTEM, `Explain this app's code:\n\`\`\`html\n${v.html.slice(0, 60000)}\n\`\`\``, 'Explain my code', v.project_id);
+}
+
+// ---------- teacher ----------
+async function admin(p, m, req, url, env, s) {
+  let mt;
+  const { day, week } = dayAndWeek(Date.now(), s.timezone);
+
+  if (p === '/api/admin/overview' && m === 'GET') {
+    const totals = await env.DB.prepare(
+      `SELECT COALESCE(SUM(CASE WHEN day = ? THEN credits END),0) AS today,
+              COALESCE(SUM(CASE WHEN week = ? THEN credits END),0) AS week,
+              COALESCE(SUM(CASE WHEN created_at > ? THEN credits END),0) AS month,
+              COUNT(CASE WHEN day = ? AND kind = 'build' THEN 1 END) AS builds_today
+       FROM usage`).bind(day, week, Date.now() - 30 * 86400_000, day).first();
+    const students = (await env.DB.prepare(
+      `SELECT u.email, u.name, u.role, u.status, u.daily_override, u.weekly_override, u.last_seen,
+        COALESCE(SUM(CASE WHEN g.day = ? THEN g.credits END),0) AS today,
+        COALESCE(SUM(CASE WHEN g.week = ? THEN g.credits END),0) AS week,
+        COALESCE(SUM(g.credits),0) AS total,
+        COUNT(CASE WHEN g.kind = 'build' THEN 1 END) AS builds,
+        (SELECT COUNT(*) FROM projects p WHERE p.email = u.email AND p.deleted = 0) AS projects
+       FROM users u LEFT JOIN usage g ON g.email = u.email
+       GROUP BY u.email ORDER BY u.role DESC, u.name`).bind(day, week).all()).results;
+    const days = (await env.DB.prepare(
+      'SELECT day, SUM(credits) AS credits, COUNT(CASE WHEN kind = \'build\' THEN 1 END) AS builds FROM usage WHERE created_at > ? GROUP BY day ORDER BY day')
+      .bind(Date.now() - 14 * 86400_000).all()).results;
+    const pending = await env.DB.prepare("SELECT COUNT(*) AS n FROM requests WHERE status = 'pending'").first();
+    return json({ totals, students, days, pending: pending.n, settings: s, mock: useMock(env) });
+  }
+
+  if (p === '/api/admin/settings') {
+    if (m === 'GET') return json({ settings: s, defaults: DEFAULT_SETTINGS, models: MODELS });
+    if (m === 'PUT') {
+      const b = await body(req);
+      const next = cleanSettings({ ...s, ...b });
+      await saveSettings(env, next);
+      return json({ settings: next });
+    }
+  }
+
+  if (p === '/api/admin/requests' && m === 'GET') {
+    const status = url.searchParams.get('status') || 'pending';
+    const rows = (await env.DB.prepare(
+      `SELECT r.*, p.title, u.name FROM requests r JOIN projects p ON p.id = r.project_id LEFT JOIN users u ON u.email = r.email
+       WHERE (? = 'all' OR r.status = ?) ORDER BY r.created_at DESC LIMIT 200`).bind(status, status).all()).results;
+    return json({ requests: rows });
+  }
+  if ((mt = p.match(/^\/api\/admin\/requests\/([\w-]+)$/)) && m === 'POST') {
+    const b = await body(req);
+    if (!['approved', 'denied', 'pending'].includes(b.status)) throw new HttpError(400, 'Choose approve or deny.');
+    await env.DB.prepare('UPDATE requests SET status = ?, teacher_note = ?, decided_at = ? WHERE id = ?')
+      .bind(b.status, String(b.note || '').slice(0, 1000), Date.now(), mt[1]).run();
+    return json({ ok: true });
+  }
+
+  if (p === '/api/admin/activity' && m === 'GET') {
+    const email = url.searchParams.get('email') || '';
+    const rows = (await env.DB.prepare(
+      `SELECT g.id, g.email, u.name, g.kind, g.model, g.prompt, g.status, g.credits, g.input_tokens, g.output_tokens, g.created_at,
+              g.project_id, g.version_id, p.title
+       FROM usage g LEFT JOIN users u ON u.email = g.email LEFT JOIN projects p ON p.id = g.project_id
+       WHERE (? = '' OR g.email = ?) ORDER BY g.created_at DESC LIMIT 300`).bind(email, email).all()).results;
+    return json({ activity: rows });
+  }
+  if ((mt = p.match(/^\/api\/admin\/versions\/([\w-]+)$/)) && m === 'GET') {
+    const v = await env.DB.prepare('SELECT v.*, p.title FROM versions v JOIN projects p ON p.id = v.project_id WHERE v.id = ?').bind(mt[1]).first();
+    if (!v) throw new HttpError(404, 'That version was not found.');
+    return json({ version: v });
+  }
+  if ((mt = p.match(/^\/api\/admin\/projects\/([\w-]+)$/)) && m === 'GET') {
+    const proj = await env.DB.prepare('SELECT * FROM projects WHERE id = ?').bind(mt[1]).first();
+    if (!proj) throw new HttpError(404, 'That project was not found.');
+    const versions = (await env.DB.prepare('SELECT id, kind, prompt, note, model, credits, created_at FROM versions WHERE project_id = ? ORDER BY created_at').bind(proj.id).all()).results;
+    return json({ project: proj, versions });
+  }
+  if (p === '/api/admin/students' && m === 'POST') {
+    const b = await body(req);
+    const email = String(b.email || '').toLowerCase();
+    const u = await env.DB.prepare('SELECT email FROM users WHERE email = ?').bind(email).first();
+    if (!u) throw new HttpError(404, 'That student was not found.');
+    const num = v => (v === null || v === '' || v === undefined) ? null : Math.max(0, Number(v) || 0);
+    if ('status' in b) await env.DB.prepare('UPDATE users SET status = ? WHERE email = ?').bind(b.status === 'blocked' ? 'blocked' : 'active', email).run();
+    if (b.reset_pin) {
+      await env.DB.prepare('UPDATE users SET pin_hash = NULL, pin_salt = NULL WHERE email = ?').bind(email).run();
+      await clearFailures(env, email);
+    }
+    if ('daily_override' in b) await env.DB.prepare('UPDATE users SET daily_override = ? WHERE email = ?').bind(num(b.daily_override), email).run();
+    if ('weekly_override' in b) await env.DB.prepare('UPDATE users SET weekly_override = ? WHERE email = ?').bind(num(b.weekly_override), email).run();
+    return json({ ok: true });
+  }
+  if (p === '/api/admin/export.csv' && m === 'GET') {
+    const rows = (await env.DB.prepare(
+      `SELECT g.created_at, g.email, u.name, g.kind, g.model, g.status, g.input_tokens, g.output_tokens, g.credits, p.title, g.prompt
+       FROM usage g LEFT JOIN users u ON u.email = g.email LEFT JOIN projects p ON p.id = g.project_id ORDER BY g.created_at`).all()).results;
+    const esc = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+    const lines = ['time,email,name,kind,model,status,input_tokens,output_tokens,credits,dollars,project,prompt'];
+    for (const r of rows) lines.push([new Date(r.created_at).toISOString(), r.email, r.name, r.kind, r.model, r.status, r.input_tokens, r.output_tokens, r.credits, (r.credits / 100).toFixed(4), r.title, r.prompt].map(esc).join(','));
+    return new Response(lines.join('\n'), { headers: { 'Content-Type': 'text/csv', 'Content-Disposition': 'attachment; filename="ai-studio-usage.csv"' } });
+  }
+  throw new HttpError(404, 'Not found.');
+}
+
+function cleanSettings(x) {
+  const n = (v, lo, hi, d) => { const k = Number(v); return Number.isFinite(k) ? Math.min(hi, Math.max(lo, k)) : d; };
+  const t = v => /^\d{2}:\d{2}$/.test(v) ? v : null;
+  const D = DEFAULT_SETTINGS;
+  return {
+    paused: !!x.paused,
+    daily_credits: n(x.daily_credits, 0, 10000, D.daily_credits),
+    weekly_credits: n(x.weekly_credits, 0, 50000, D.weekly_credits),
+    models: { haiku: !!x.models?.haiku, sonnet: !!x.models?.sonnet, opus: !!x.models?.opus },
+    default_model: MODELS[x.default_model] ? x.default_model : 'haiku',
+    max_output_tokens: n(x.max_output_tokens, 2000, 64000, D.max_output_tokens),
+    free_prompt: !!x.free_prompt,
+    max_prompt_chars: n(x.max_prompt_chars, 100, 6000, D.max_prompt_chars),
+    require_reflection: !!x.require_reflection,
+    hours: {
+      enabled: !!x.hours?.enabled,
+      start: t(x.hours?.start) || D.hours.start,
+      end: t(x.hours?.end) || D.hours.end,
+      days: Array.isArray(x.hours?.days) ? x.hours.days.map(Number).filter(d => d >= 0 && d <= 6) : D.hours.days,
+    },
+    timezone: (() => { try { new Intl.DateTimeFormat('en', { timeZone: x.timezone }); return x.timezone; } catch { return D.timezone; } })(),
+    join_code: String(x.join_code || '').trim().toUpperCase().slice(0, 20) || makeJoinCode(),
+    require_approval: !!x.require_approval,
+    class_daily_credits: n(x.class_daily_credits, 0, 100000, 0),
+    extra_rules: String(x.extra_rules || '').slice(0, 2000),
+  };
+}

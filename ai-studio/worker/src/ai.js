@@ -1,0 +1,160 @@
+// Everything that talks to Claude: models, prices, instructions, and a mock for testing.
+import Anthropic from '@anthropic-ai/sdk';
+
+// Students pick by nickname; the server maps to the real model.
+export const MODELS = {
+  haiku: { id: 'claude-haiku-5-5', label: 'Haiku (fast, cheapest)', fallback: false },
+  sonnet: { id: 'claude-sonnet-5-5', label: 'Sonnet (better apps)', fallback: true },
+  opus: { id: 'claude-opus-5-5', label: 'Opus (best, most credits)', fallback: true },
+};
+
+// US dollars per million tokens [input, output]. Unknown models are charged at the highest rate.
+const PRICES = {
+  'claude-haiku-5-5': [0.10, 0.50],
+  'claude-sonnet-5-5': [2, 10],
+  'claude-sonnet-5': [2, 10],
+  'claude-opus-5-5': [4, 20],
+  'claude-opus-5': [5, 25],
+  'claude-opus-4-8': [5, 25],
+};
+
+// 1 credit = $0.01
+export function creditsFor(model, usage) {
+  const [pin, pout] = PRICES[model] || [5, 25];
+  const input = (usage.input_tokens || 0) + (usage.cache_creation_input_tokens || 0) * 1.25 + (usage.cache_read_input_tokens || 0) * 0.1;
+  const dollars = (input * pin + (usage.output_tokens || 0) * pout) / 1e6;
+  return Math.round(dollars * 100 * 1000) / 1000;
+}
+
+const BUILD_RULES = `You build small web apps for high school students in a Foundations of Artificial Intelligence course. A student describes an app; you write it.
+
+How to answer:
+1. First write one or two plain sentences saying what you built or changed.
+2. Then write the complete app as ONE html document inside a single \`\`\`html code block. Always send the whole file, never a partial patch.
+
+Rules for the app:
+- Everything goes in that one file: inline <style> and <script>. No external files, CDNs, fonts, images by URL, fetch, XHR or WebSockets. The app runs in a locked-down preview with no network.
+- Draw graphics with CSS, SVG or canvas. Emoji are fine.
+- Do not use localStorage, sessionStorage, cookies or IndexedDB (they are blocked in the preview). Keep data in JavaScript variables.
+- Make it work with a mouse, a keyboard and a touch screen, and fit a Chromebook screen (1366x768) and a phone.
+- Add short comments in the code that explain the important parts, so a student can learn from it.
+- Make it look finished: clear layout, readable colors, labeled buttons, sample content so nothing starts empty.
+
+Content rules (this is a school):
+- Keep everything appropriate for high school. No sexual content, graphic violence, hate, drugs, gambling with money, or self-harm content.
+- Do not build tools for cheating on schoolwork, collecting personal information or passwords, tracking people, pretending to be a real person, school or company, or getting around school filters.
+- If a request breaks these rules, still answer in the same format: build a small page that politely explains why you can't build that and suggests a school-friendly idea instead.`;
+
+export function buildSystem(settings) {
+  const extra = String(settings.extra_rules || '').trim();
+  return extra ? `${BUILD_RULES}\n\nExtra rules from the teacher:\n${extra}` : BUILD_RULES;
+}
+
+export function buildUserMessage(prompt, currentHtml) {
+  if (!currentHtml) return `Build this app:\n${prompt}`;
+  return `Here is the student's current app:\n\`\`\`html\n${currentHtml}\n\`\`\`\n\nChange it like this:\n${prompt}\n\nSend back the complete updated file.`;
+}
+
+// Pull the html file out of Claude's reply. Returns { note, html }.
+export function splitReply(text) {
+  const fence = text.match(/```html\s*\n([\s\S]*?)(```|$)/i);
+  let html = fence ? fence[1] : '';
+  if (!html) {
+    const i = text.search(/<!doctype html|<html[\s>]/i);
+    if (i >= 0) html = text.slice(i);
+  }
+  const noteEnd = fence ? fence.index : text.search(/<!doctype html|<html[\s>]/i);
+  const note = (noteEnd > 0 ? text.slice(0, noteEnd) : '').replace(/\s+/g, ' ').trim().slice(0, 600);
+  return { note, html: html.trim() };
+}
+
+function client(env) {
+  if (!env.ANTHROPIC_API_KEY) throw new Error('The server is missing ANTHROPIC_API_KEY. See the setup guide.');
+  return new Anthropic({ apiKey: env.ANTHROPIC_API_KEY });
+}
+
+export function useMock(env) {
+  return env.MOCK_AI === 'true';
+}
+
+function params(env, nick, system, userText, maxTokens) {
+  const m = MODELS[nick];
+  const p = {
+    model: m.id,
+    max_tokens: maxTokens,
+    system,
+    messages: [{ role: 'user', content: userText }],
+    metadata: { user_id: 'student' }, // never send names or emails to the API
+  };
+  if (m.fallback) {
+    // If a safety check declines on this model, the API retries on a fallback model in the same call.
+    p.betas = ['server-side-fallback-2026-07-01'];
+    p.fallbacks = 'default';
+  }
+  return p;
+}
+
+// Streams a build. onText(delta) is called as text arrives; onThinking() once if Claude thinks first.
+// Resolves to { text, model, usage, stop_reason }.
+export async function streamBuild(env, nick, system, userText, maxTokens, anonId, onText, onThinking) {
+  if (useMock(env)) return mockBuild(userText, onText, onThinking);
+  const p = params(env, nick, system, userText, maxTokens);
+  p.metadata.user_id = anonId;
+  const api = client(env);
+  const stream = p.betas ? api.beta.messages.stream(p) : api.messages.stream(p);
+  let thought = false;
+  for await (const event of stream) {
+    if (event.type === 'content_block_start' && event.content_block.type === 'thinking' && !thought) { thought = true; onThinking(); }
+    if (event.type === 'content_block_delta' && event.delta.type === 'text_delta') onText(event.delta.text);
+  }
+  const msg = await stream.finalMessage();
+  const text = msg.content.filter(b => b.type === 'text').map(b => b.text).join('');
+  return { text, model: msg.model, usage: msg.usage, stop_reason: msg.stop_reason };
+}
+
+// Short, non-streaming calls (prompt coach, explain my code). Always Haiku.
+export async function quickAsk(env, system, userText, maxTokens, anonId) {
+  if (useMock(env)) {
+    return { text: mockQuick(system), model: MODELS.haiku.id, usage: { input_tokens: 400, output_tokens: 250 }, stop_reason: 'end_turn' };
+  }
+  const p = params(env, 'haiku', system, userText, maxTokens);
+  p.metadata.user_id = anonId;
+  p.output_config = { effort: 'low' };
+  const msg = await client(env).messages.create(p);
+  const text = msg.content.filter(b => b.type === 'text').map(b => b.text).join('');
+  return { text, model: msg.model, usage: msg.usage, stop_reason: msg.stop_reason };
+}
+
+export const COACH_SYSTEM = `You coach high school students on writing prompts that ask an AI to build a small web app. Reply in under 120 words, in plain language, using this format:
+Strong points: one sentence.
+Make it clearer: two or three short bullet points (what is missing: who it's for, what the screens are, what the buttons do, how it should look, example content).
+Try this version: a rewritten prompt of at most 3 sentences.
+Do not build the app.`;
+
+export const EXPLAIN_SYSTEM = `You explain code to a high school student who is new to programming. Reply in under 250 words. Use these headings: "What this app does", "How it's built" (3 to 5 bullets naming the main parts of the code and what each does), "One thing to try" (a small change they could make by hand to learn). Plain language; define any term you use.`;
+
+// ---------- mock mode: no API key needed, costs nothing ----------
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+async function mockBuild(userText, onText, onThinking) {
+  const ask = (userText.match(/(?:Build this app:|Change it like this:)\n([\s\S]*?)(\n\nSend back|$)/) || [, 'an app'])[1].trim();
+  const safe = ask.replace(/[<>&"]/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' }[c]));
+  onThinking();
+  await sleep(150);
+  const text = `This is a practice build from test mode (no real AI, no real cost; the credits shown are simulated). It shows a counter app with your request at the top.\n\n` +
+    '```html\n<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<title>Mock app</title>\n<style>\n  /* Page colors and layout */\n' +
+    '  body { font-family: system-ui, sans-serif; background: #eef4ff; color: #1b2140; display: grid; place-items: center; min-height: 100vh; margin: 0; }\n' +
+    '  .card { background: #fff; padding: 24px 32px; border-radius: 14px; box-shadow: 0 6px 20px #0002; text-align: center; max-width: 420px; }\n' +
+    '  button { font: inherit; font-size: 1.2rem; padding: 10px 22px; border-radius: 999px; border: 0; background: #1e2761; color: #fff; cursor: pointer; }\n' +
+    '</style>\n</head>\n<body>\n<div class="card">\n  <p><b>You asked for:</b> ' + safe + '</p>\n  <h1 id="count">0</h1>\n  <button id="add">Add one</button>\n</div>\n<script>\n' +
+    '  // Keep the count in a variable and show it on the page\n  let count = 0;\n  document.getElementById("add").addEventListener("click", () => {\n    count += 1;\n    document.getElementById("count").textContent = count;\n  });\n</script>\n</body>\n</html>\n```';
+  for (let i = 0; i < text.length; i += 60) { onText(text.slice(i, i + 60)); await sleep(15); }
+  return { text, model: 'mock', usage: { input_tokens: 900, output_tokens: 1200 }, stop_reason: 'end_turn' };
+}
+
+function mockQuick(system) {
+  if (system === COACH_SYSTEM) {
+    return 'Strong points: you named the topic.\nMake it clearer:\n- Say who will use it.\n- Describe what each screen shows.\n- Give an example of the content.\nTry this version: (mock mode) Build a quiz for 9th graders with 8 questions, one per screen, and a results page.';
+  }
+  return 'What this app does\nIt counts clicks. (Mock mode: this explanation is a sample.)\n\nHow it\'s built\n- The <style> section sets colors and layout.\n- The <script> keeps a number in a variable.\n- A click listener adds one and updates the page.\n\nOne thing to try\nChange `count += 1` to `count += 5` and save your edit.';
+}
