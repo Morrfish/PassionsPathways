@@ -151,6 +151,11 @@ main{display:grid;grid-template-columns:190px 1fr 310px;min-height:0}
 .pvbar select{width:auto}
 #pvFrame{flex:1;border:0;width:100%;background:#140c24}
 #pvWait{position:absolute;inset:60px 0 0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:15px;pointer-events:none}
+/* dropping pictures onto the page */
+#viewport.dropping{outline:4px dashed var(--accent);outline-offset:-10px}
+#viewport.dropping::after{content:attr(data-drop);position:absolute;left:50%;bottom:22px;transform:translateX(-50%);background:var(--accent);color:#fff;
+  font:600 14px "Fredoka",system-ui,sans-serif;padding:8px 16px;border-radius:999px;pointer-events:none;white-space:nowrap;z-index:6}
+#pageList.dropping{outline:3px dashed var(--accent);outline-offset:-4px;border-radius:10px}
 details.tipbox{margin-top:14px;font-size:12px;color:var(--muted)}
 details.tipbox summary{cursor:pointer;font-weight:600}
 details.tipbox pre{background:#f6f2ea;padding:8px;border-radius:8px;white-space:pre-wrap;color:var(--ink)}
@@ -260,7 +265,7 @@ dialog::backdrop{background:rgba(30,25,20,.45)}
         <div class="emptycard">
           <img class="biglogo" alt="Page Studio">
           <h2>Start your book</h2>
-          <p>Bring in your pictures or a PDF — every picture or PDF page becomes a book page, in file-name order. You can also drop files anywhere on this window. Pick your book format in the <b>Book</b> tab.</p>
+          <p>Bring in your pictures or a PDF — every picture or PDF page becomes a book page, in file-name order. You can also drop files anywhere on this window. Once you have pages, pictures you drop go onto the page you're on. Pick your book format in the <b>Book</b> tab.</p>
           <div class="btns">
             <button class="primary" id="eAddImgs">Add pictures</button>
             <button id="eBlank">Start with a blank page</button>
@@ -401,6 +406,17 @@ dialog::backdrop{background:rgba(30,25,20,.45)}
             <label class="fl">Slide up / down</label><input type="range" data-k="imgOY" min="-0.5" max="0.5" step="0.005">
           </div>
         </div>
+        <div class="sec" id="secTurn">
+          <div class="sech">Turn &amp; flip</div>
+          <div class="row"><input type="range" data-k="rot" id="fRot" min="-180" max="180" step="1" aria-label="Turn"><input type="number" data-k="rot" id="fRotN" min="-180" max="180" step="1" aria-label="Degrees" title="Degrees"></div>
+          <div class="btns">
+            <button data-turn="-90" title="Turn left a quarter">↺ 90°</button>
+            <button data-turn="90" title="Turn right a quarter">↻ 90°</button>
+            <button data-turn="0" title="Back to straight">Straighten</button>
+            <button data-turn="flip" title="Mirror left to right">⇋ Flip</button>
+          </div>
+          <p class="note">Or drag the round handle above the picture. Hold Shift to snap to 15°.</p>
+        </div>
         <div class="sec">
           <div class="sech">Arrange</div>
           <div class="btns">
@@ -538,7 +554,7 @@ dialog::backdrop{background:rgba(30,25,20,.45)}
   <form method="dialog" class="dlg help">
     <div class="dlgh"><h2>How to use Page Studio</h2><button value="close" class="x" aria-label="Close">×</button></div>
     <ul>
-      <li><b>Pictures become pages.</b> They're put in file-name order (page2 comes before page10). Drop files anywhere, or onto the page list to put them in an exact spot.</li>
+      <li><b>Pictures become pages.</b> They're put in file-name order (page2 comes before page10). Drop pictures onto the <b>page list</b> to make new pages in an exact spot. Drop them on the <b>page you're working on</b> and they're added to that page, right where you let go. PDFs always become pages.</li>
       <li><b>Reorder pages</b> by dragging them in the left list. Use the <b>Page</b> tab to mark a page as the front or back cover, give it a name, or <b>replace its picture</b> with an updated one — your text boxes stay put.</li>
       <li><b>Add words</b> with the toolbar. Type in the <b>Style</b> tab. Every shape can hold words.</li>
       <li><b>Speech, Thought and Shout</b> each open a gallery of ready-made styles. In the <b>Style</b> tab you can switch bubble style, tweak spikes and bumps, pick a tail type, a dashed or dotted border, and add a pattern.</li>
@@ -1143,6 +1159,10 @@ function drawObject(ctx, o){
   ctx.globalAlpha = o.opacity ?? 1; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
   if (o.type === 'image'){
     const im = IMG.get(o.imageId), sw = o.strokeW || 0;
+    if (o.rot || o.flipX){
+      const mx = o.x + o.w/2, my = o.y + o.h/2;
+      ctx.translate(mx, my); if (o.rot) ctx.rotate(o.rot*Math.PI/180); if (o.flipX) ctx.scale(-1, 1); ctx.translate(-mx, -my);
+    }
     if (im) drawCropped(ctx, im, o.crop, o.x, o.y, o.w, o.h);
     else { ctx.fillStyle = '#ddd'; ctx.fillRect(o.x, o.y, o.w, o.h); }
     const rect = () => { ctx.beginPath(); ctx.rect(o.x + sw/2, o.y + sw/2, o.w - sw, o.h - sw); };
@@ -1235,6 +1255,20 @@ function layoutCanvas(){
   $('#zLabel').textContent = zoom === 1 ? 'Fit' : Math.round(zoom*100) + '%';
   draw();
 }
+const normDeg = d => { d = ((d + 180) % 360 + 360) % 360 - 180; return Math.round(d === -180 ? 180 : d); };
+const turned = o => o.type === 'image' && !!o.rot;
+// a point in the box's own (unturned) frame, moved to where it really is on the page
+function rotPt(o, x, y){
+  if (!turned(o)) return {x, y};
+  const t = o.rot*Math.PI/180, c = Math.cos(t), s = Math.sin(t), mx = o.x + o.w/2, my = o.y + o.h/2;
+  return {x:mx + (x - mx)*c - (y - my)*s, y:my + (x - mx)*s + (y - my)*c};
+}
+function unrotPt(o, pt){
+  if (!turned(o)) return pt;
+  const t = -o.rot*Math.PI/180, c = Math.cos(t), s = Math.sin(t), mx = o.x + o.w/2, my = o.y + o.h/2;
+  return {x:mx + (pt.x - mx)*c - (pt.y - my)*s, y:my + (pt.x - mx)*s + (pt.y - my)*c};
+}
+const rotHandle = o => rotPt(o, o.x + o.w/2, o.y - 28 / view.scale);
 function handles(o){
   const {x, y, w, h} = o;
   return [['nw',x,y],['n',x+w/2,y],['ne',x+w,y],['e',x+w,y+h/2],['se',x+w,y+h],['s',x+w/2,y+h],['sw',x,y+h],['w',x,y+h/2]];
@@ -1264,7 +1298,11 @@ function draw(){
   if (CROP) return drawCropOverlay(p, s);
   if (!o) return;
   cx.strokeStyle = o.locked || o.hidden ? '#9a90b0' : '#7c3aed'; cx.lineWidth = 1.5; cx.setLineDash([5, 4]);
-  cx.strokeRect(o.x*s, o.y*s, o.w*s, o.h*s); cx.setLineDash([]);
+  if (turned(o)){
+    const cs = [rotPt(o, o.x, o.y), rotPt(o, o.x + o.w, o.y), rotPt(o, o.x + o.w, o.y + o.h), rotPt(o, o.x, o.y + o.h)];
+    cx.beginPath(); cs.forEach((q, i) => i ? cx.lineTo(q.x*s, q.y*s) : cx.moveTo(q.x*s, q.y*s)); cx.closePath(); cx.stroke();
+  } else cx.strokeRect(o.x*s, o.y*s, o.w*s, o.h*s);
+  cx.setLineDash([]);
   if (o.locked || o.hidden){
     const lab = o.hidden ? 'hidden' : '🔒 locked';
     cx.font = '600 11px system-ui, sans-serif'; cx.textBaseline = 'middle'; cx.textAlign = 'left';
@@ -1273,8 +1311,22 @@ function draw(){
     cx.fillStyle = '#fff'; cx.fillText(lab, o.x*s + 6, o.y*s - 11.5);
     return;
   }
+  if (o.type === 'image'){
+    // the turn handle: a round knob on a stalk above the top edge
+    const top = rotPt(o, o.x + o.w/2, o.y), k = rotHandle(o);
+    cx.beginPath(); cx.moveTo(top.x*s, top.y*s); cx.lineTo(k.x*s, k.y*s); cx.strokeStyle = '#7c3aed'; cx.lineWidth = 1.5; cx.stroke();
+    cx.beginPath(); cx.arc(k.x*s, k.y*s, 8, 0, Math.PI*2); cx.fillStyle = '#7c3aed'; cx.fill(); cx.strokeStyle = '#fff'; cx.lineWidth = 2; cx.stroke();
+    cx.beginPath(); cx.arc(k.x*s, k.y*s, 3.6, Math.PI*.15, Math.PI*1.65); cx.strokeStyle = '#fff'; cx.lineWidth = 1.4; cx.stroke();
+    if (drag && drag.mode === 'rotate'){
+      const lab = `${o.rot || 0}°`; cx.font = '600 12px system-ui, sans-serif'; cx.textAlign = 'center'; cx.textBaseline = 'middle';
+      const w = cx.measureText(lab).width + 14; cx.fillStyle = '#0f1230';
+      cx.beginPath(); cx.roundRect ? cx.roundRect(k.x*s - w/2, k.y*s - 34, w, 20, 10) : cx.rect(k.x*s - w/2, k.y*s - 34, w, 20); cx.fill();
+      cx.fillStyle = '#fff'; cx.fillText(lab, k.x*s, k.y*s - 24);
+    }
+    cx.strokeStyle = '#7c3aed'; cx.lineWidth = 1.5;
+  }
   cx.fillStyle = '#fff';
-  for (const [, hx, hy] of handles(o)){ cx.fillRect(hx*s - 5, hy*s - 5, 10, 10); cx.strokeRect(hx*s - 5, hy*s - 5, 10, 10); }
+  for (const [, hx0, hy0] of handles(o)){ const {x:hx, y:hy} = rotPt(o, hx0, hy0); cx.fillRect(hx*s - 5, hy*s - 5, 10, 10); cx.strokeRect(hx*s - 5, hy*s - 5, 10, 10); }
   if (hasTail(o)){
     const t = tailPt(o);
     cx.beginPath(); cx.arc(t.x*s, t.y*s, 7, 0, Math.PI*2);
@@ -1285,22 +1337,27 @@ function evPt(e){ const r = cv.getBoundingClientRect(); return {x:(e.clientX - r
 function hitHandle(o, pt){
   const r = 8 / view.scale;
   if (o.locked || o.hidden) return null;
+  if (o.type === 'image'){ const k = rotHandle(o); if (Math.hypot(pt.x - k.x, pt.y - k.y) < r*1.3) return 'rot'; }
+  if (turned(o)) pt = unrotPt(o, pt);
   if (hasTail(o)){ const t = tailPt(o); if (Math.hypot(pt.x - t.x, pt.y - t.y) < r*1.4) return 'tail'; }
   for (const [n, hx, hy] of handles(o)) if (Math.abs(pt.x - hx) < r && Math.abs(pt.y - hy) < r) return n;
   return null;
 }
 function hitObj(pt){
   const p = page();
-  for (let i = p.objects.length - 1; i >= 0; i--){ const o = p.objects[i]; if (o.hidden || o.locked) continue; if (pt.x >= o.x && pt.x <= o.x + o.w && pt.y >= o.y && pt.y <= o.y + o.h) return o; }
+  for (let i = p.objects.length - 1; i >= 0; i--){
+    const o = p.objects[i]; if (o.hidden || o.locked) continue;
+    const q = unrotPt(o, pt); if (q.x >= o.x && q.x <= o.x + o.w && q.y >= o.y && q.y <= o.y + o.h) return o;
+  }
   return null;
 }
-const CURSORS = {nw:'nwse-resize', se:'nwse-resize', ne:'nesw-resize', sw:'nesw-resize', n:'ns-resize', s:'ns-resize', e:'ew-resize', w:'ew-resize', tail:'crosshair'};
+const CURSORS = {nw:'nwse-resize', se:'nwse-resize', ne:'nesw-resize', sw:'nesw-resize', n:'ns-resize', s:'ns-resize', e:'ew-resize', w:'ew-resize', tail:'crosshair', rot:'grab'};
 cv.addEventListener('pointerdown', e => {
   if (e.button !== 0 || !page()) return;
   if (CROP){ cropDown(e); return; }
   const pt = evPt(e), o = selObj();
   const hd = o ? hitHandle(o, pt) : null;
-  if (hd) drag = {mode: hd === 'tail' ? 'tail' : 'resize', hd, start:pt, orig:{...o}, o, moved:false};
+  if (hd) drag = {mode: hd === 'tail' ? 'tail' : hd === 'rot' ? 'rotate' : 'resize', hd, start:pt, orig:{...o}, o, moved:false};
   else {
     const h = hitObj(pt);
     if (h){ select(h.id); drag = {mode:'move', start:pt, orig:{...h}, o:h, moved:false}; }
@@ -1325,23 +1382,39 @@ cv.addEventListener('pointermove', e => {
     if (Math.abs(nx + o.w/2 - p.w/2) < tol){ nx = p.w/2 - o.w/2; guides.v = p.w/2; }
     if (Math.abs(ny + o.h/2 - p.h/2) < tol){ ny = p.h/2 - o.h/2; guides.h = p.h/2; }
     o.x = Math.round(nx); o.y = Math.round(ny);
+  } else if (drag.mode === 'rotate'){
+    let a = Math.atan2(pt.y - (o.y + o.h/2), pt.x - (o.x + o.w/2))*180/Math.PI + 90;
+    if (e.shiftKey) a = Math.round(a/15)*15;
+    else { const q = Math.round(a/90)*90; if (Math.abs(a - q) < 4) a = q; }
+    o.rot = normDeg(a); syncStyleForm();
   } else if (drag.mode === 'tail'){
     o.tx = Math.round(pt.x - o.x); o.ty = Math.round(pt.y - o.y);
   } else {
     const hd = drag.hd, min = Math.max(8, 16 / view.scale);
+    // a turned picture resizes along its own sides
+    const th = turned(r) ? r.rot*Math.PI/180 : 0, cs = Math.cos(th), sn = Math.sin(th);
+    const lx = dx*cs + dy*sn, ly = -dx*sn + dy*cs;
     let w = r.w, h = r.h;
-    if (hd.includes('e')) w = r.w + dx;
-    if (hd.includes('w')) w = r.w - dx;
-    if (hd.includes('s')) h = r.h + dy;
-    if (hd.includes('n')) h = r.h - dy;
+    if (hd.includes('e')) w = r.w + lx;
+    if (hd.includes('w')) w = r.w - lx;
+    if (hd.includes('s')) h = r.h + ly;
+    if (hd.includes('n')) h = r.h - ly;
     if (hd.length === 2 && (o.type === 'image' || e.shiftKey)){
       const ar = r.w / r.h;
       if (Math.abs(w / r.w) > Math.abs(h / r.h)) h = w / ar; else w = h * ar;
     }
     w = Math.max(min, w); h = Math.max(min, h);
     o.w = Math.round(w); o.h = Math.round(h);
-    o.x = Math.round(hd.includes('w') ? r.x + r.w - w : r.x);
-    o.y = Math.round(hd.includes('n') ? r.y + r.h - h : r.y);
+    if (th){
+      // keep the opposite edge or corner pinned where it is on the page
+      const ax = hd.includes('w') ? 1 : hd.includes('e') ? -1 : 0, ay = hd.includes('n') ? 1 : hd.includes('s') ? -1 : 0;
+      const R = (x, y) => ({x:x*cs - y*sn, y:x*sn + y*cs}), A = R(ax*r.w/2, ay*r.h/2), B = R(ax*w/2, ay*h/2);
+      const cxw = r.x + r.w/2 + A.x - B.x, cyw = r.y + r.h/2 + A.y - B.y;
+      o.x = Math.round(cxw - w/2); o.y = Math.round(cyw - h/2);
+    } else {
+      o.x = Math.round(hd.includes('w') ? r.x + r.w - w : r.x);
+      o.y = Math.round(hd.includes('n') ? r.y + r.h - h : r.y);
+    }
     if (r.tx != null){ o.tx = Math.round(r.tx * w / r.w); o.ty = Math.round(r.ty * h / r.h); }
   }
   draw();
@@ -1467,15 +1540,28 @@ function addObject(key, text, preset){
   if (text == null && o.text){ $('#fText').focus(); $('#fText').select(); }
   return o;
 }
-async function addImageObject(file){
+// at = page point to center the picture on (e.g. where it was dropped); n staggers several at once
+async function addImageObject(file, at = null, n = 0, save = true){
   const p = page(); if (!p) return toast('Add a page first');
   try {
     const id = await addImageBlob(file), im = IMG.get(id);
     const s = Math.min(p.w*.6/im.w, p.h*.6/im.h);
-    const o = {id:uid(), type:'image', imageId:id, x:0, y:0, w:Math.round(im.w*s), h:Math.round(im.h*s), opacity:1, stroke:'#111111', strokeW:0, text:''};
-    o.x = Math.round((p.w - o.w)/2); o.y = Math.round((p.h - o.h)/2);
-    p.objects.push(o); select(o.id); showTab('style'); commit(); draw();
-  } catch(e){ toast("Couldn't read that picture"); }
+    const o = {id:uid(), type:'image', imageId:id, x:0, y:0, w:Math.round(im.w*s), h:Math.round(im.h*s), opacity:1, stroke:'#111111', strokeW:0, text:'', name:(file.name || '').replace(/\.[^.]+$/, '').slice(0, 40)};
+    const step = Math.round(Math.min(p.w, p.h)*.04)*n, c = at || {x:p.w/2, y:p.h/2};
+    o.x = Math.round(clamp(c.x - o.w/2 + step, 0, Math.max(0, p.w - o.w))); o.y = Math.round(clamp(c.y - o.h/2 + step, 0, Math.max(0, p.h - o.h)));
+    p.objects.push(o); select(o.id); showTab('style');
+    if (save){ commit(); draw(); }
+    return o;
+  } catch(e){ toast(`Couldn't read ${file.name ? '“' + file.name + '”' : 'that picture'}`); }
+}
+async function addPicturesToPage(files, at){
+  const p = page(); if (!p) return;
+  if (CROP) finishCrop(true);
+  let k = 0;
+  for (const f of files) if (await addImageObject(f, at, k, false)) k++;
+  if (!k) return;
+  commit(); draw();
+  toast(k === 1 ? `Picture added to ${labels()[cur].toLowerCase().startsWith('page') ? labels()[cur] : 'this page'} — drag it where you want it` : `${k} pictures added to this page`);
 }
 function textHeightFor(o){
   const b = innerBox(o); cx.save(); cx.font = fontStr(o);
@@ -1524,6 +1610,7 @@ function getK(o, k){
     case 'pullDist': return o.pullDist ?? 1;
     case 'anim': return o.anim || 'bounce';
     case 'peek': return !!o.peek;
+    case 'rot': return o.rot || 0;
     case 'imgZoom': return o.imgZoom ?? 1;
     case 'imgOX': return o.imgOX ?? 0;
     case 'imgOY': return o.imgOY ?? 0;
@@ -1566,7 +1653,7 @@ function syncStyleForm(){
   $('#patOpts').hidden = getK(o, 'pattern') === 'none';
   $('#secPanelPic').hidden = o.type !== 'panel';
   $('#ppKnobs').hidden = $('#ppRemove').hidden = $('#ppAdjust').hidden = !o.imageId;
-  $('#bCrop').hidden = !isImg;
+  $('#bCrop').hidden = !isImg; $('#secTurn').hidden = !isImg;
   const role = getK(o, 'role');
   $('#roleNote').textContent = ROLE_NOTE[role] || '';
   $('#rowHinge').hidden = role !== 'flap'; $('#rowBack').hidden = role !== 'flap';
@@ -1580,6 +1667,7 @@ $('#styleForm').addEventListener('input', e => {
   let v = el.type === 'checkbox' ? el.checked : (el.type === 'number' || el.type === 'range') ? parseFloat(el.value) : el.value;
   if (typeof v === 'number' && isNaN(v)) return;
   if (k === 'size') v = Math.max(1, v);
+  if (k === 'rot') v = normDeg(v);
   o[k] = v;
   if (k === 'type') o.variant = null;
   if (k === 'type' || k === 'variant') o.points = o.depth = o.rough = null;
@@ -1597,6 +1685,13 @@ $('#styleForm').addEventListener('click', e => {
   else if (e.target.closest('#fShuffle')){ o.seed = Math.floor(Math.random()*1e9); }
   else if (e.target.closest('#ppChoose')){ $('#inPanelImg').click(); return; }
   else if (e.target.closest('#ppAdjust')){ startCrop('panel'); return; }
+  else if (e.target.closest('[data-turn]')){
+    if (o.locked) return toast('This one is locked — unlock it in the Layers tab');
+    const t = e.target.closest('[data-turn]').dataset.turn;
+    if (t === 'flip') o.flipX = !o.flipX;
+    else if (t === '0') o.rot = 0;
+    else o.rot = normDeg(Math.round(((o.rot || 0) + +t) / 90) * 90);
+  }
   else if (e.target.closest('#bCrop')){ startCrop('image'); return; }
   else if (e.target.closest('#ppRemove')){ if (CROP) finishCrop(false); o.imageId = null; o.imgZoom = o.imgOX = o.imgOY = null; }
   else if (e.target.closest('#mgUnder')){ magicTarget = 'underImageId'; $('#inMagicImg').click(); return; }
@@ -2369,6 +2464,10 @@ $('#exVid').onclick = () => runExport(async () => {
 // area an object covers, including its tail and border, for flipbook overlays
 function objBounds(o, pad = true){
   let x0 = o.x, y0 = o.y, x1 = o.x + o.w, y1 = o.y + o.h;
+  if (turned(o)){
+    const cs = [rotPt(o, x0, y0), rotPt(o, x1, y0), rotPt(o, x1, y1), rotPt(o, x0, y1)];
+    x0 = Math.min(...cs.map(p => p.x)); x1 = Math.max(...cs.map(p => p.x)); y0 = Math.min(...cs.map(p => p.y)); y1 = Math.max(...cs.map(p => p.y));
+  }
   if (hasTail(o)){ const t = tailPt(o); x0 = Math.min(x0, t.x); y0 = Math.min(y0, t.y); x1 = Math.max(x1, t.x); y1 = Math.max(y1, t.y); }
   const p = pad ? Math.max(4, (o.strokeW || 0)*(o.dash === 'double' ? 3 : 1.5) + (o.tStrokeW || 0)) : 0;
   return {x0:x0 - p, y0:y0 - p, x1:x1 + p, y1:y1 + p};
@@ -2771,16 +2870,36 @@ onFile('#inMagicImg', async f => {
 onFile('#inText', f => importTextFiles(f));
 onFile('#inProj', f => openProject(f[0]));
 
-window.addEventListener('dragover', e => e.preventDefault());
+// dropping pictures: onto the page list they become new pages; anywhere else they go onto the page you're on
+const hasFiles = e => [...(e.dataTransfer?.types || [])].includes('Files');
+function dropHint(e){
+  const vp = $('#viewport'), inList = !!e?.target?.closest?.('#pagesPanel');
+  const onPage = e && hasFiles(e) && !inList && !!page();
+  vp.classList.toggle('dropping', onPage);
+  $('#pageList').classList.toggle('dropping', !!(e && hasFiles(e) && inList));
+  if (onPage) vp.dataset.drop = `Drop to add to ${labels()[cur]}`;
+}
+let dropT;
+window.addEventListener('dragover', e => { e.preventDefault(); dropHint(e); clearTimeout(dropT); dropT = setTimeout(() => dropHint(null), 200); });
+window.addEventListener('dragleave', e => { if (!e.relatedTarget) dropHint(null); });
 window.addEventListener('drop', async e => {
-  e.preventDefault();
+  e.preventDefault(); dropHint(null);
   const files = [...(e.dataTransfer?.files || [])]; if (!files.length) return;
   const proj = files.find(f => /\.(zip|pagestudio)$/i.test(f.name));
   if (proj) return openProject(proj);
   const texts = files.filter(f => /\.(txt|md)$/i.test(f.name) || f.type === 'text/plain');
   if (texts.length) await importTextFiles(texts);
-  const imgs = files.filter(f => !texts.includes(f));
-  if (imgs.length) await importImagesAsPages(imgs);
+  const rest = files.filter(f => !texts.includes(f));
+  if (!rest.length) return;
+  // no pages yet: pictures start the book
+  if (!page()) return importImagesAsPages(rest);
+  const pdfs = rest.filter(isPdf), pics = rest.filter(f => !isPdf(f));
+  if (pics.length){
+    const r = cv.getBoundingClientRect(), p = page();
+    const over = e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+    await addPicturesToPage(pics, over ? evPt(e) : null);
+  }
+  if (pdfs.length) await importImagesAsPages(pdfs, cur + 1);
 });
 window.addEventListener('paste', e => {
   if (/INPUT|TEXTAREA/.test(document.activeElement?.tagName)) return;
@@ -2962,7 +3081,8 @@ function startCrop(kind){
     if (o.locked) return toast('This one is locked — unlock it in the Layers tab');
     if (kind === 'image'){
       const k = o.crop || {x:0, y:0, w:1, h:1}, F = {w:o.w/k.w, h:o.h/k.h}; F.x = o.x - k.x*F.w; F.y = o.y - k.y*F.h;
-      c = {kind, o, p, im, F, r:{x:o.x, y:o.y, w:o.w, h:o.h}, aspect:null, orig:{x:o.x, y:o.y, w:o.w, h:o.h, crop:o.crop ? {...o.crop} : null}};
+      c = {kind, o, p, im, F, r:{x:o.x, y:o.y, w:o.w, h:o.h}, aspect:null, orig:{x:o.x, y:o.y, w:o.w, h:o.h, crop:o.crop ? {...o.crop} : null}, turn:{rot:o.rot || 0, flipX:!!o.flipX}};
+      if (o.rot || o.flipX){ o.rot = 0; o.flipX = false; toast('Cropping it straight — it turns back when you press Done'); }
     } else {
       c = {kind:'panel', o, p, im, F:panelFull(o, im), r:{x:o.x, y:o.y, w:o.w, h:o.h}, orig:{imgZoom:o.imgZoom, imgOX:o.imgOX, imgOY:o.imgOY}};
     }
@@ -3000,6 +3120,7 @@ function finishCrop(keep){
   if (keep) applyCrop();
   else if (c.kind === 'page') c.p.crop = c.orig;
   else Object.assign(c.o, c.orig);
+  if (c.turn) Object.assign(c.o, c.turn);
   CROP = null; $('#cropBar').hidden = true;
   if (keep) commit();
   draw(); syncStyleForm(); renderLayers();
