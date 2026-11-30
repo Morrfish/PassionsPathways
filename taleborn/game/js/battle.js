@@ -299,6 +299,7 @@ window.TB = window.TB || {};
           zone = Math.max(0.3, Math.min(1.7, zone));
           if (ink.master) zone = Math.PI * 2;
           if (opts.rescue) zone = Math.max(zone * 2.5, 4.4);
+          if (opts.dizzy) zone *= 1.6; // Toonvale: a runner stopped by a gag is seeing stars
           if (TB.DBG && TB.DBG.alwaysCatch) zone = Math.PI * 2;
           let ang = 0, speed = 3.2, hits = 0, zoneStart = Math.random() * Math.PI * 2, done = false, msgT = 0, msg = "";
           B.ring = {
@@ -536,7 +537,11 @@ window.TB = window.TB || {};
     const respect = TB.flag("SAK_RESPECT_ON") && row[4] === "respect" && Math.random() < 0.5;
     // Capeworth: Hero Echoes are easy to Inscribe (Rescue), Villain Echoes need their Redemption bar filled first (Reform)
     const kind = TB.world.map.realm === "Capeworth" && TB.capeKind ? TB.capeKind(mon) : null;
-    const res = await TB.battle({ wild: mon, bg: TB.world.map.battleBg || "grass", respect, redeem: kind === "villain", rescue: kind === "hero" });
+    // a Realm can step in first (Toonvale's Chase): return false to skip the battle, or extra battle options
+    let extra = null;
+    if (TB.wildHook) { extra = await TB.wildHook(mon); if (extra === false) return "run"; }
+    const res = await TB.battle(Object.assign({ wild: mon, bg: TB.world.map.battleBg || "grass", respect, redeem: kind === "villain", rescue: kind === "hero" }, extra || {}));
+    if (extra && extra.after) await extra.after(res);
     if (res === "lose") await TB.whiteout();
     return res;
   };
