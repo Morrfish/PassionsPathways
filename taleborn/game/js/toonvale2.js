@@ -24,7 +24,7 @@ window.TB = window.TB || {};
     labcoat: { shirt: "#f4f4f4", hair: "#3a2a1a", pants: "#3a3a48" },
     dummy: { shirt: "#d8b880", hair: "#d8b880", pants: "#d8b880", skin: "#d8b880" },
   });
-  TB.ITEMS.remasterreel = { name: "Remaster Reel", desc: "Flicker's leftover reel. A Toonmouse that holds it gets the full modern-movie makeover.", evo: "Remaster Reel", price: 0 };
+  TB.ITEMS.remasterreel = { name: "Remaster Reel", desc: "Flicker's leftover reel. A Saturdaze that holds it gets the full modern-movie makeover.", evo: "Remaster Reel", price: 0 };
   TB.ITEMS.mailcrate = { name: "Mail-Order Crate", desc: "Marked 'Return to Sender.' It keeps trying to launch. A Rocketyote builds a crate-mech out of it.", evo: "Mail-Order Crate", price: 0 };
   TB.ITEMS.quitcounter = { name: "Never-Quit Counter", desc: "Clicks every time you lose with a Schemeote in your party. Ten clicks and... WHOOSH.", key: true, price: 0 };
   TB.ITEMS.gagbelt = { name: "Gag Belt", desc: "Gertie's third most precious thing. Half the time, a gag you use comes right back.", key: true, price: 0 };
@@ -539,7 +539,7 @@ window.TB = window.TB || {};
       TB.setFlag("TOO_S04_DONE"); TB.give("remasterreel", 1); TB.give("bijouticket", 1);
       await say("FLICKER", "That's everything! Roll film!");
       await say("(The old cartoon plays. It's a black-and-white mouse dancing. Then the colors pour in. The crowd cheers.)");
-      await say("FLICKER", "It's the same story, just... brighter. Here, take the leftover reel. The Remaster Reel. Give it to a Toonmouse and it'll get the full modern-movie makeover. Same mouse. Same heart. Just... remastered.");
+      await say("FLICKER", "It's the same story, just... brighter. Here, take the leftover reel. The Remaster Reel. Use it on a Saturdaze and it'll get the full modern-movie makeover. Same mouse. Same heart. Just... remastered.");
       await notice("Got the Remaster Reel and a free Bijou Ticket!");
     },
     async fran() {
