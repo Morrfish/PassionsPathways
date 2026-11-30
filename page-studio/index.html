@@ -133,6 +133,11 @@ dialog::backdrop{background:rgba(30,25,20,.45)}
 .excard p{margin:0;font-size:13px;color:var(--muted)}
 .excard label{font-size:12px;font-weight:600;color:var(--muted);display:grid;gap:4px}
 .excard .primary{margin-top:auto}
+#dlgExport{max-width:min(1080px,calc(100vw - 32px));max-height:calc(100vh - 32px);overflow:auto}
+.excard{position:relative}
+.excard.best{border:2px solid #ff9f1c;box-shadow:0 4px 16px rgba(255,159,28,.22)}
+.excard .bestTag{position:absolute;top:-10px;right:12px;background:#ff9f1c;color:#fff;font-size:11px;font-weight:800;padding:2px 9px;border-radius:999px}
+#exBest{margin:0 0 12px;font-size:13px;color:var(--muted)}
 #exProg{margin-top:14px;display:flex;align-items:center;gap:10px;font-size:13px}
 .bar{flex:1;height:8px;background:var(--line);border-radius:99px;overflow:hidden}
 .bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .15s}
@@ -204,6 +209,7 @@ dialog::backdrop{background:rgba(30,25,20,.45)}
       <button class="tool" data-tool="round" title="Rounded box shape"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="14" height="12" rx="4"/></svg>Rounded</button>
       <button class="tool" data-tool="ellipse" title="Oval shape"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><ellipse cx="10" cy="10" rx="8" ry="6"/></svg>Oval</button>
       <button class="tool" data-tool="image" title="Put a picture onto this page (e.g. a manga panel or sticker)"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><rect x="2" y="3" width="16" height="14" rx="2"/><circle cx="7" cy="8" r="1.5"/><path d="M2.5 15l4.5-4.5 4 4 2-2 4.5 4.5"/></svg>Picture</button>
+      <button class="tool" data-tool="magic" title="Flipbook magic: flaps, pull tabs, pop-ups, spin wheels and more"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17L13 7M11.5 5.5l3 3"/><path d="M15 2v3M13.5 3.5h3M17 9v2M16 10h2M7 3v2M6 4h2"/></svg>Magic</button>
       <div class="sp"></div>
       <div class="zoom">
         <button id="zOut" title="Zoom out" aria-label="Zoom out">−</button>
@@ -240,6 +246,32 @@ dialog::backdrop{background:rgba(30,25,20,.45)}
     <div class="tabbody" id="tab-style">
       <div id="styleEmpty" class="empty-note">Click a box on the page to change it,<br>or add one with the toolbar above.</div>
       <div id="styleForm" hidden>
+        <div class="sec" id="secMagic">
+          <label class="fl" for="fRole">✨ Flipbook magic <span class="muted">(what it does when readers tap or drag it)</span></label>
+          <select id="fRole" data-k="role">
+            <option value="none">None</option>
+            <option value="flap">Lift-the-flap / door — opens to show what's under it</option>
+            <option value="pull">Pull tab — slide it to show what's under it</option>
+            <option value="popup">Pop-up — springs up off the page when the page opens</option>
+            <option value="wheel">Spin wheel — readers turn it around</option>
+            <option value="anim">Tap to move — bounces, wiggles, spins…</option>
+            <option value="surprise">Surprise — appears when tapped</option>
+            <option value="find">Find it — readers hunt for it (find the elf!)</option>
+          </select>
+          <p class="note" id="roleNote"></p>
+          <div id="rowHinge"><label class="fl">Opens from</label>
+            <div class="seg" data-seg="hinge"><button data-v="top">Top</button><button data-v="bottom">Bottom</button><button data-v="left">Left</button><button data-v="right">Right</button></div></div>
+          <div id="rowPull"><label class="fl">Pulls toward</label>
+            <div class="seg" data-seg="pullDir"><button data-v="left">← Left</button><button data-v="right">Right →</button><button data-v="up">↑ Up</button><button data-v="down">↓ Down</button></div>
+            <label class="fl">How far it slides</label><input type="range" data-k="pullDist" min="0.3" max="2" step="0.05"></div>
+          <div id="rowAnim"><label class="fl" for="fAnim">Movement</label>
+            <select id="fAnim" data-k="anim"><option value="bounce">Bounce</option><option value="wiggle">Wiggle</option><option value="spin">Spin around</option><option value="grow">Grow big</option><option value="jump">Jump for joy</option><option value="shake">Shake (jingle!)</option></select></div>
+          <div id="rowUnder"><label class="fl">Hidden underneath <span class="muted">(shows when it opens)</span></label>
+            <div class="btns"><button id="mgUnder">Choose picture…</button><button id="mgUnderX">Remove</button></div>
+            <label class="chk" id="lblPeek" style="margin-top:6px"><input type="checkbox" data-k="peek"> Peek underneath while I edit</label></div>
+          <div id="rowBack"><label class="fl">Back of the flap <span class="muted">(optional)</span></label>
+            <div class="btns"><button id="mgBack">Choose picture…</button><button id="mgBackX">Remove</button></div></div>
+        </div>
         <div class="sec" id="secText">
           <label class="fl" for="fText">Words</label>
           <textarea id="fText" data-k="text" rows="4" placeholder="Type here…"></textarea>
@@ -331,16 +363,6 @@ dialog::backdrop{background:rgba(30,25,20,.45)}
             <label class="fl">Slide up / down</label><input type="range" data-k="imgOY" min="-0.5" max="0.5" step="0.005">
           </div>
         </div>
-        <div class="sec" id="secMagic">
-          <label class="fl" for="fRole">Flipbook magic <span class="muted">(for pop-up / interactive books)</span></label>
-          <select id="fRole" data-k="role">
-            <option value="none">None</option>
-            <option value="flap">Lift-the-flap — tap to peek under it</option>
-            <option value="surprise">Surprise — appears when tapped</option>
-            <option value="find">Find it — readers hunt for it (find the elf!)</option>
-          </select>
-          <p class="note" id="roleNote"></p>
-        </div>
         <div class="sec">
           <div class="sech">Arrange</div>
           <div class="btns">
@@ -368,14 +390,16 @@ dialog::backdrop{background:rgba(30,25,20,.45)}
 <input type="file" id="inPanelImg" accept="image/*" hidden>
 <input type="file" id="inReplace" accept="image/*" hidden>
 <input type="file" id="inObjImg" accept="image/*" hidden>
+<input type="file" id="inMagicImg" accept="image/*" hidden>
 <input type="file" id="inText" accept=".txt,.md,text/plain" multiple hidden>
 <input type="file" id="inProj" accept=".zip,.pagestudio" hidden>
 
 <dialog id="dlgExport">
   <form method="dialog" class="dlg">
     <div class="dlgh"><h2>Export your book</h2><button value="close" class="x" aria-label="Close">×</button></div>
+    <p id="exBest"></p>
     <div class="excards">
-      <div class="excard">
+      <div class="excard" data-ex="imgs">
         <h3>Pictures</h3>
         <p>Every page as its own picture, named and numbered in order, together in one .zip file.</p>
         <label>Format
@@ -384,16 +408,19 @@ dialog::backdrop{background:rgba(30,25,20,.45)}
         <p class="note" id="exSample"></p>
         <button type="button" class="primary" id="exImgs">Download pictures</button>
       </div>
-      <div class="excard">
+      <div class="excard" data-ex="pdf">
         <h3>PDF</h3>
         <p>One finished PDF with all pages in order — ready to print or upload to a printer.</p>
         <label>Print resolution (DPI)
           <input type="number" id="exDpi" value="300" min="72" max="1200" step="1">
         </label>
+        <label>Layout
+          <select id="exPdfLay"><option value="single">One page per sheet</option><option value="spreads">Two-page spreads (like an open book)</option></select>
+        </label>
         <p class="note" id="exPdfSize"></p>
         <button type="button" class="primary" id="exPdf">Download PDF</button>
       </div>
-      <div class="excard">
+      <div class="excard" data-ex="flip">
         <h3>Digital flipbook</h3>
         <p>A page-turning book in a single .html file. Open it in any web browser, or share it.</p>
         <label>Quality
@@ -404,6 +431,51 @@ dialog::backdrop{background:rgba(30,25,20,.45)}
         </label>
         <label>Backdrop color <input type="color" id="exFlipBg" value="#2a1846"></label>
         <button type="button" class="primary" id="exFlip">Download flipbook</button>
+      </div>
+      <div class="excard" data-ex="cbz">
+        <h3>Comic book file (.cbz)</h3>
+        <p>The standard file comic and manga reader apps open. Manga books are marked to read right to left.</p>
+        <label>Quality
+          <select id="exCbzQ"><option value="1600">Standard</option><option value="2400">High</option><option value="0">Full size</option></select>
+        </label>
+        <button type="button" class="primary" id="exCbz">Download comic file</button>
+      </div>
+      <div class="excard" data-ex="epub">
+        <h3>eBook (.epub)</h3>
+        <p>A fixed-layout eBook for Apple Books, Google Play Books and most eBook reader apps. Keeps your page order and reading direction.</p>
+        <label>Quality
+          <select id="exEpubQ"><option value="1600">Standard (smaller file)</option><option value="2400">High</option></select>
+        </label>
+        <button type="button" class="primary" id="exEpub">Download eBook</button>
+      </div>
+      <div class="excard" data-ex="strip">
+        <h3>Webtoon strip</h3>
+        <p>Stacks every page into one tall scrolling comic, or into slices ready to upload to a webtoon site.</p>
+        <label>Make
+          <select id="exStripKind"><option value="long">One long picture</option><option value="slices">Upload slices (800 × 1280 each)</option></select>
+        </label>
+        <label>Width
+          <select id="exStripW"><option value="800">800 px (webtoon standard)</option><option value="1200">1200 px</option><option value="1600">1600 px</option></select>
+        </label>
+        <label>Space between pages
+          <select id="exStripGap"><option value="0">None</option><option value="40">Small</option><option value="120">Large</option></select>
+        </label>
+        <button type="button" class="primary" id="exStrip">Download strip</button>
+      </div>
+      <div class="excard" data-ex="video">
+        <h3>Video</h3>
+        <p>A movie of your book turning page by page (or scrolling, for webtoons). Keep this tab open while it records.</p>
+        <label>Readers will
+          <select id="exVidMode"></select>
+        </label>
+        <label>Seconds per page
+          <input type="number" id="exVidSec" value="4" min="1" max="20" step="0.5">
+        </label>
+        <label>Size
+          <select id="exVidSize"><option value="1920x1080">HD 1080p</option><option value="1280x720">720p (smaller file)</option></select>
+        </label>
+        <p class="note" id="exVidInfo"></p>
+        <button type="button" class="primary" id="exVid">Record video</button>
       </div>
     </div>
     <div id="exProg" hidden><div class="bar"><i></i></div><span></span></div>
@@ -433,8 +505,10 @@ dialog::backdrop{background:rgba(30,25,20,.45)}
       <li><b>Bubble tails:</b> drag the orange dot to point at the speaker.</li>
       <li><b>Book format</b> (Book tab): picture book, comic, graphic novel, manga, storybook, pop-up / interactive or webtoon. It sets the page size, black and white for manga, and how the flipbook reads: left to right, right to left, or scrolling.</li>
       <li><b>Panels</b> adds comic panel grids or picture + text layouts. Double-click a panel to put a picture in it, then zoom and slide it in the Style tab.</li>
-      <li><b>Flipbook magic</b> (Style tab) turns any box or picture into a lift-the-flap, a surprise that appears when tapped, or a find-it hunt.</li>
+      <li><b>✨ Magic</b> (toolbar, or the top of the Style tab): click a box or picture, then make it a <b>lift-the-flap or door</b> (opens from the top, bottom, left or right), a <b>pull tab</b> that slides out, a <b>pop-up</b> that springs off the page, a <b>spin wheel</b>, a <b>tap-to-move</b> piece (bounce, wiggle, spin, grow, jump, shake), a <b>surprise</b>, or a <b>find-it</b> hunt.</li>
+      <li><b>Hidden pictures:</b> flaps and pull tabs can hide a picture underneath — choose it under <b>Hidden underneath</b> and tick <b>Peek</b> to see it while you work. Flaps can also have a picture on their back.</li>
       <li><b>Text file:</b> open a .txt file in the <b>Text file</b> tab, then click a passage to put it on the page. Start lines with <b>Page 3:</b> and use <b>Place all</b> to fill the whole book at once.</li>
+      <li><b>Export</b> works for every book format: flipbook, PDF (single pages or two-page spreads), pictures, comic file (.cbz), eBook (.epub), webtoon strip and video. The cards marked <b>Best</b> fit the format you picked in the Book tab. Lift-the-flap, surprise and find-it pages only move in the flipbook.</li>
       <li><b>Your work saves itself</b> in this browser. Use <b>Save project</b> to keep a backup file or move it to another computer.</li>
     </ul>
     <div class="sech">Shortcuts</div>
@@ -524,15 +598,22 @@ const FORMATS = {
   storybook: {label:'Illustrated storybook', icon:'📖', size:[1800, 2700], read:'ltr', looks:'Longer text with a picture every page or two',
               tip:'Use the “Text only” and “Small picture, lots of text” layouts from the Panels menu for your longer pages.'},
   popup:     {label:'Pop-up / interactive', icon:'🎁', size:[2550, 2550], read:'ltr', looks:'Flaps, hidden pictures, “find the elf” pages',
-              tip:'Select any box or picture and set Flipbook magic (Style tab) to Lift-the-flap, Surprise, or Find it. They work when readers tap them in the flipbook.'},
+              tip:'Click any box or picture, then press ✨ Magic to make it a flap, door, pull tab, pop-up, spin wheel, tap-to-move piece, surprise or find-it. Give flaps and pull tabs a hidden picture underneath. It all works when readers tap in the flipbook.'},
   webtoon:   {label:'Webtoon / scrolling comic', icon:'📱', size:[1600, 2560], read:'scroll', looks:'Tall vertical panels',
               tip:'The flipbook becomes one long strip readers scroll down, like on a phone. Stack tall panels with space between them.'},
 };
 const READ_MODES = [['ltr','Turn pages left to right'],['rtl','Turn pages right to left (manga)'],['scroll','Scroll down (webtoon)']];
-const ROLE_BADGE = {flap:'FLAP', surprise:'SURPRISE', find:'FIND IT'};
+const ROLE_BADGE = {flap:'FLAP', pull:'PULL', popup:'POP-UP', wheel:'SPIN', anim:'TAP', surprise:'SURPRISE', find:'FIND IT'};
+const PULL_ARROW = {left:'←', right:'→', up:'↑', down:'↓'};
+// roles drawn as their own layer in the flipbook instead of on the flat page
+const LIFTED = ['flap', 'pull', 'popup', 'wheel', 'anim', 'surprise'];
 const ROLE_NOTE = {
   none:'',
-  flap:'Readers tap it and it lifts up like a paper flap, showing what is underneath on the page.',
+  flap:'Readers tap it and it opens like a paper flap or a door. Pick which side it opens from, and add a hidden picture to show underneath.',
+  pull:'Readers drag it (or tap it) and it slides out, showing the hidden picture underneath. Great for sliding a present out from under the tree.',
+  popup:'Lies flat, then springs up off the page when the page opens. Tap to make it pop again. Works best on pictures with see-through backgrounds.',
+  wheel:'Readers drag it around in a circle (or tap to turn it). Use a round picture, like a wreath or a clock.',
+  anim:'Readers tap it and it moves. Pick how it moves below.',
   surprise:'Hidden at first — a glowing “?” shows where it is. Readers tap to make it pop out.',
   find:'Stays visible. Readers search for it and tap it; the flipbook counts how many they found.',
 };
@@ -586,7 +667,7 @@ async function addImageBlob(blob, id = uid()){
 }
 function usedImageIds(){
   const s = new Set();
-  for (const p of S.pages){ if (p.imageId) s.add(p.imageId); for (const o of p.objects) if (o.imageId) s.add(o.imageId); }
+  for (const p of S.pages){ if (p.imageId) s.add(p.imageId); for (const o of p.objects) for (const k of ['imageId', 'underImageId', 'backImageId']) if (o[k]) s.add(o[k]); }
   return s;
 }
 
@@ -1048,8 +1129,23 @@ function renderPage(ctx, p, scale){
     if (im) ctx.drawImage(im.el, 0, 0, p.w, p.h);
     else { ctx.fillStyle = '#eee'; ctx.fillRect(0, 0, p.w, p.h); ctx.fillStyle = '#999'; ctx.font = `${p.w*.04}px sans-serif`; ctx.textAlign = 'center'; ctx.fillText('Missing picture', p.w/2, p.h/2); }
   }
-  for (const o of p.objects) drawObject(ctx, o);
+  for (const o of p.objects){
+    // a flap or pull tab can hide a picture underneath it
+    if (o.underImageId && ['flap', 'pull'].includes(o.role) && (!EDITOR_DRAW || o.peek)) drawUnder(ctx, o);
+    if (o.underOnly) continue;
+    if (EDITOR_DRAW && o.peek && o.underImageId && ['flap', 'pull'].includes(o.role)){
+      ctx.save(); ctx.setLineDash([o.w*.03, o.w*.02]); ctx.lineWidth = Math.max(2, o.w*.008); ctx.strokeStyle = '#7a3fd1'; ctx.strokeRect(o.x, o.y, o.w, o.h); ctx.restore();
+      continue;
+    }
+    drawObject(ctx, o);
+  }
   ctx.restore();
+}
+function drawUnder(ctx, o){
+  const im = IMG.get(o.underImageId); if (!im) return;
+  const sc = Math.max(o.w/im.w, o.h/im.h), dw = im.w*sc, dh = im.h*sc;
+  ctx.save(); ctx.beginPath(); ctx.rect(o.x, o.y, o.w, o.h); ctx.clip();
+  ctx.drawImage(im.el, o.x + (o.w - dw)/2, o.y + (o.h - dh)/2, dw, dh); ctx.restore();
 }
 async function renderFull(p, maxDim){
   const s = maxDim ? Math.min(1, maxDim / Math.max(p.w, p.h)) : 1;
@@ -1089,7 +1185,9 @@ function draw(){
   // badges for flipbook-only interactive pieces
   cx.font = '600 10px system-ui, sans-serif'; cx.textBaseline = 'middle'; cx.textAlign = 'left';
   for (const ob of p.objects){
-    const lab = ROLE_BADGE[ob.role]; if (!lab) continue;
+    let lab = ROLE_BADGE[ob.role]; if (!lab) continue;
+    if (ob.role === 'pull') lab += ' ' + (PULL_ARROW[ob.pullDir] || '→');
+    if (ob.role === 'flap' && ob.hinge && ob.hinge !== 'top') lab = ob.hinge === 'bottom' ? 'FLAP ↓' : 'DOOR';
     const w = cx.measureText(lab).width + 12, bx = ob.x*s + 2, by = ob.y*s + 2;
     cx.fillStyle = '#7a3fd1'; cx.beginPath(); cx.roundRect ? cx.roundRect(bx, by, w, 16, 8) : cx.rect(bx, by, w, 16); cx.fill();
     cx.fillStyle = '#fff'; cx.fillText(lab, bx + 6, by + 8);
@@ -1344,6 +1442,9 @@ function getK(o, k){
     case 'patSize': return o.patSize ?? 20;
     case 'patAlpha': return o.patAlpha ?? .3;
     case 'role': return o.role || 'none';
+    case 'pullDist': return o.pullDist ?? 1;
+    case 'anim': return o.anim || 'bounce';
+    case 'peek': return !!o.peek;
     case 'imgZoom': return o.imgZoom ?? 1;
     case 'imgOX': return o.imgOX ?? 0;
     case 'imgOY': return o.imgOY ?? 0;
@@ -1386,7 +1487,13 @@ function syncStyleForm(){
   $('#patOpts').hidden = getK(o, 'pattern') === 'none';
   $('#secPanelPic').hidden = o.type !== 'panel';
   $('#ppKnobs').hidden = $('#ppRemove').hidden = !o.imageId;
-  $('#roleNote').textContent = ROLE_NOTE[getK(o, 'role')] || '';
+  const role = getK(o, 'role');
+  $('#roleNote').textContent = ROLE_NOTE[role] || '';
+  $('#rowHinge').hidden = role !== 'flap'; $('#rowBack').hidden = role !== 'flap';
+  $('#rowPull').hidden = role !== 'pull'; $('#rowAnim').hidden = role !== 'anim';
+  $('#rowUnder').hidden = !['flap', 'pull'].includes(role);
+  $('#mgUnder').textContent = o.underImageId ? 'Change picture…' : 'Choose picture…'; $('#mgUnderX').hidden = !o.underImageId; $('#lblPeek').hidden = !o.underImageId;
+  $('#mgBack').textContent = o.backImageId ? 'Change picture…' : 'Choose picture…'; $('#mgBackX').hidden = !o.backImageId;
 }
 $('#styleForm').addEventListener('input', e => {
   const el = e.target, k = el.dataset.k, o = selObj(); if (!k || !o) return;
@@ -1396,6 +1503,7 @@ $('#styleForm').addEventListener('input', e => {
   o[k] = v;
   if (k === 'type') o.variant = null;
   if (k === 'type' || k === 'variant') o.points = o.depth = o.rough = null;
+  if (k === 'role'){ if (v === 'flap' && !o.hinge) o.hinge = 'top'; if (v === 'pull' && !o.pullDir) o.pullDir = 'right'; if (v === 'anim' && !o.anim) o.anim = 'bounce'; }
   if (['type','variant','tail','tailStyle','pattern','role'].includes(k) || el.type === 'range') syncStyleForm();
   if (k === 'font' || k === 'size') document.fonts.load(fontStr({...o, size:20})).then(draw).catch(() => {});
   draw(); commitSoon();
@@ -1409,6 +1517,10 @@ $('#styleForm').addEventListener('click', e => {
   else if (e.target.closest('#fShuffle')){ o.seed = Math.floor(Math.random()*1e9); }
   else if (e.target.closest('#ppChoose')){ $('#inPanelImg').click(); return; }
   else if (e.target.closest('#ppRemove')){ o.imageId = null; o.imgZoom = o.imgOX = o.imgOY = null; }
+  else if (e.target.closest('#mgUnder')){ magicTarget = 'underImageId'; $('#inMagicImg').click(); return; }
+  else if (e.target.closest('#mgBack')){ magicTarget = 'backImageId'; $('#inMagicImg').click(); return; }
+  else if (e.target.closest('#mgUnderX')){ o.underImageId = null; o.peek = false; }
+  else if (e.target.closest('#mgBackX')){ o.backImageId = null; }
   else if (act){
     const a = act.dataset.act;
     if (a === 'del') return deleteSel();
@@ -1861,9 +1973,34 @@ $('#exFmt').onchange = refreshExportInfo; $('#exDpi').oninput = refreshExportInf
 $('#bExport').onclick = () => {
   if (!S.pages.length) return toast('Add some pages first');
   commitSoon.flush?.(); select(null); draw();
-  $('#exRead').innerHTML = READ_MODES.map(([v, l]) => `<option value="${v}"${v === (S.readMode || 'ltr') ? ' selected' : ''}>${l}</option>`).join('');
+  const modeOpts = READ_MODES.map(([v, l]) => `<option value="${v}"${v === (S.readMode || 'ltr') ? ' selected' : ''}>${l}</option>`).join('');
+  $('#exRead').innerHTML = modeOpts; $('#exVidMode').innerHTML = modeOpts;
+  markBestExports();
+  const vt = pickVideoType();
+  $('#exVidInfo').textContent = vt ? `Saves as ${vt.ext.toUpperCase()}. Takes about ${Math.ceil(S.pages.length * (+$('#exVidSec').value || 4) + 3)} seconds.` : 'This browser cannot record video — try Chrome or Edge.';
   $('#exProg').hidden = true; refreshExportInfo(); $('#dlgExport').showModal();
 };
+$('#exVidSec').oninput = () => { const vt = pickVideoType(); if (vt) $('#exVidInfo').textContent = `Saves as ${vt.ext.toUpperCase()}. Takes about ${Math.ceil(S.pages.length * (+$('#exVidSec').value || 4) + 3)} seconds.`; };
+// which export cards suit each book format
+const BEST_EXPORTS = {
+  picture:   [['flip', 'pdf', 'epub', 'video'], 'Picture books shine as a flipbook, a printed PDF in two-page spreads, an eBook, or a read-along video.'],
+  comic:     [['flip', 'cbz', 'pdf'], 'Comics work best as a flipbook, a comic book file (.cbz) for reader apps, or a print PDF.'],
+  graphic:   [['flip', 'cbz', 'epub'], 'Graphic novels work best as a flipbook (with a chapter menu), a comic file, or an eBook.'],
+  manga:     [['flip', 'cbz', 'epub'], 'Manga exports read right to left in the flipbook, the comic file and the eBook.'],
+  storybook: [['flip', 'epub', 'pdf'], 'Storybooks work best as a flipbook, an eBook, or a printed PDF.'],
+  popup:     [['flip'], 'Only the flipbook makes flaps lift, surprises pop and find-it hunts count. Other exports show the page as you designed it.'],
+  webtoon:   [['flip', 'strip', 'video'], 'Webtoons work best as a scrolling flipbook, a tall webtoon strip, or a scrolling video.'],
+};
+function markBestExports(){
+  const b = BEST_EXPORTS[S.format] || BEST_EXPORTS.picture, f = FORMATS[S.format] || FORMATS.picture;
+  $('#exBest').innerHTML = `<b>${f.icon} ${esc(f.label)}:</b> ${esc(b[1])}`;
+  $$('#dlgExport .excard').forEach(c => {
+    const on = b[0].includes(c.dataset.ex);
+    c.classList.toggle('best', on);
+    c.querySelector('.bestTag')?.remove();
+    if (on){ const t = document.createElement('span'); t.className = 'bestTag'; t.textContent = '★ Best'; c.prepend(t); }
+  });
+}
 async function runExport(fn){
   busy(true);
   try { await loadUsedFonts(); await fn(); }
@@ -1884,20 +2021,266 @@ $('#exImgs').onclick = () => runExport(async () => {
 });
 $('#exPdf').onclick = () => runExport(async () => {
   if (!window.jspdf) throw new Error('the PDF helper did not load — check your internet connection');
-  const dpi = clamp(+$('#exDpi').value || 300, 72, 1200), n = S.pages.length; let doc;
-  for (let i = 0; i < n; i++){
-    setProg(i/n, `Adding page ${i + 1} of ${n}…`); await tick();
-    const p = S.pages[i], w = p.w/dpi*72, h = p.h/dpi*72, orient = w > h ? 'landscape' : 'portrait';
+  const dpi = clamp(+$('#exDpi').value || 300, 72, 1200), n = S.pages.length, rtl = S.readMode === 'rtl'; let doc;
+  // sheets: one page each, or the cover alone then facing pairs (right-to-left books put the first page of a pair on the right)
+  const sheets = [];
+  if ($('#exPdfLay').value === 'spreads'){
+    sheets.push([0]);
+    for (let i = 1; i < n; i += 2) sheets.push(i + 1 < n ? [i, i + 1] : [i]);
+  } else for (let i = 0; i < n; i++) sheets.push([i]);
+  for (let s = 0; s < sheets.length; s++){
+    const idx = sheets[s], ps = idx.map(i => S.pages[i]);
+    setProg(s/sheets.length, `Adding page ${idx[0] + 1}${idx.length > 1 ? '–' + (idx[1] + 1) : ''} of ${n}…`); await tick();
+    const ph = Math.max(...ps.map(p => p.h)), order = rtl ? [...ps].reverse() : ps;
+    const w = ps.reduce((a, p) => a + p.w, 0)/dpi*72, h = ph/dpi*72, orient = w > h ? 'landscape' : 'portrait';
     if (!doc) doc = new jspdf.jsPDF({unit:'pt', format:[w, h], orientation:orient, compress:true});
     else doc.addPage([w, h], orient);
-    const c = await renderFull(p);
-    doc.addImage(c.toDataURL('image/jpeg', .92), 'JPEG', 0, 0, w, h, undefined, 'FAST');
+    let x = 0;
+    for (const p of order){
+      const c = await renderFull(p), pw = p.w/dpi*72, hh = p.h/dpi*72;
+      doc.addImage(c.toDataURL('image/jpeg', .92), 'JPEG', x, (h - hh)/2, pw, hh, undefined, 'FAST');
+      x += pw;
+    }
   }
   doc.setProperties({title:S.name});
+  if (rtl){ try { doc.viewerPreferences({Direction:'R2L'}); } catch(e){} }
   setProg(1, 'Saving PDF…'); await tick();
   download(doc.output('blob'), slug(S.name) + '.pdf');
   setProg(1, 'Done — your PDF is in your Downloads.');
 });
+// ---------- comic book file (.cbz) ----------
+$('#exCbz').onclick = () => runExport(async () => {
+  if (!window.JSZip) throw new Error('the zip helper did not load — check your internet connection');
+  const max = +$('#exCbzQ').value, n = S.pages.length, names = fileNames('jpg'), zip = new JSZip(), info = [];
+  for (let i = 0; i < n; i++){
+    setProg(i/n, `Drawing page ${i + 1} of ${n}…`); await tick();
+    const p = S.pages[i], c = await renderFull(p, max || undefined);
+    zip.file(names[i], await canvasBlob(c, 'image/jpeg', .9), {compression:'STORE'});
+    const type = p.kind === 'cover' || (i === 0 && p.kind !== 'back') ? 'FrontCover' : p.kind === 'back' ? 'BackCover' : 'Story';
+    info.push(`    <Page Image="${i}" Type="${type}" ImageWidth="${c.width}" ImageHeight="${c.height}"/>`);
+  }
+  zip.file('ComicInfo.xml', `<?xml version="1.0" encoding="utf-8"?>
+<ComicInfo xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <Title>${esc(S.name)}</Title>
+  <PageCount>${n}</PageCount>
+  <LanguageISO>en</LanguageISO>
+  <Manga>${S.readMode === 'rtl' ? 'YesAndRightToLeft' : 'No'}</Manga>
+  <BlackAndWhite>${S.bw ? 'Yes' : 'No'}</BlackAndWhite>
+  <Notes>Made with Page Studio</Notes>
+  <Pages>
+${info.join('\n')}
+  </Pages>
+</ComicInfo>`);
+  setProg(1, 'Packing the comic file…'); await tick();
+  download(await zip.generateAsync({type:'blob', mimeType:'application/vnd.comicbook+zip'}), slug(S.name) + '.cbz');
+  setProg(1, 'Done — open the .cbz file in any comic reader app.');
+});
+
+// ---------- fixed-layout eBook (.epub) ----------
+$('#exEpub').onclick = () => runExport(async () => {
+  if (!window.JSZip) throw new Error('the zip helper did not load — check your internet connection');
+  const max = +$('#exEpubQ').value, n = S.pages.length, labs = labels(), zip = new JSZip();
+  const rtl = S.readMode === 'rtl', scroll = S.readMode === 'scroll', title = esc(S.name);
+  zip.file('mimetype', 'application/epub+zip', {compression:'STORE'});
+  zip.file('META-INF/container.xml', `<?xml version="1.0" encoding="UTF-8"?>
+<container version="1.0" xmlns="urn:oasis:names:tc:opendocument:xmlns:container">
+  <rootfiles><rootfile full-path="OEBPS/content.opf" media-type="application/oebps-package+xml"/></rootfiles>
+</container>`);
+  const man = [], spine = [], toc = [];
+  for (let i = 0; i < n; i++){
+    setProg(i/n, `Drawing page ${i + 1} of ${n}…`); await tick();
+    const c = await renderFull(S.pages[i], max), id = String(i + 1).padStart(3, '0');
+    zip.file(`OEBPS/images/p${id}.jpg`, await canvasBlob(c, 'image/jpeg', .9), {compression:'STORE'});
+    zip.file(`OEBPS/p${id}.xhtml`, `<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops" lang="en" xml:lang="en">
+<head><meta charset="UTF-8"/><title>${esc(labs[i])}</title>
+<meta name="viewport" content="width=${c.width}, height=${c.height}"/>
+<style>html,body{margin:0;padding:0;width:${c.width}px;height:${c.height}px}img{display:block;width:${c.width}px;height:${c.height}px}</style></head>
+<body><img src="images/p${id}.jpg" alt="${esc(labs[i])}"/></body>
+</html>`);
+    man.push(`    <item id="img${id}" href="images/p${id}.jpg" media-type="image/jpeg"${i === 0 ? ' properties="cover-image"' : ''}/>`,
+             `    <item id="pg${id}" href="p${id}.xhtml" media-type="application/xhtml+xml"/>`);
+    spine.push(`    <itemref idref="pg${id}"/>`);
+    toc.push(`      <li><a href="p${id}.xhtml">${esc(labs[i])}</a></li>`);
+  }
+  const bookId = (crypto.randomUUID ? crypto.randomUUID() : uid() + '-' + uid());
+  const modified = new Date().toISOString().replace(/\.\d+Z$/, 'Z');
+  zip.file('OEBPS/content.opf', `<?xml version="1.0" encoding="UTF-8"?>
+<package xmlns="http://www.idpf.org/2007/opf" version="3.0" unique-identifier="bookid" xml:lang="en" prefix="rendition: http://www.idpf.org/vocab/rendition/#">
+  <metadata xmlns:dc="http://purl.org/dc/elements/1.1/">
+    <dc:identifier id="bookid">urn:uuid:${bookId}</dc:identifier>
+    <dc:title>${title}</dc:title>
+    <dc:language>en</dc:language>
+    <meta property="dcterms:modified">${modified}</meta>
+    <meta property="rendition:layout">pre-paginated</meta>
+    <meta property="rendition:orientation">auto</meta>
+    <meta property="rendition:spread">${scroll ? 'none' : 'landscape'}</meta>${scroll ? '\n    <meta property="rendition:flow">scrolled-continuous</meta>' : ''}
+    <meta name="cover" content="img001"/>
+  </metadata>
+  <manifest>
+    <item id="nav" href="nav.xhtml" media-type="application/xhtml+xml" properties="nav"/>
+${man.join('\n')}
+  </manifest>
+  <spine page-progression-direction="${rtl ? 'rtl' : 'ltr'}">
+${spine.join('\n')}
+  </spine>
+</package>`);
+  zip.file('OEBPS/nav.xhtml', `<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops" lang="en" xml:lang="en">
+<head><meta charset="UTF-8"/><title>${title}</title></head>
+<body>
+  <nav epub:type="toc" id="toc"><h1>${title}</h1>
+    <ol>
+${toc.join('\n')}
+    </ol>
+  </nav>
+</body>
+</html>`);
+  setProg(1, 'Packing the eBook…'); await tick();
+  download(await zip.generateAsync({type:'blob', mimeType:'application/epub+zip', compression:'DEFLATE'}), slug(S.name) + '.epub');
+  setProg(1, 'Done — open the .epub file in Apple Books, Google Play Books or another eBook app.');
+});
+
+// ---------- webtoon strip ----------
+$('#exStrip').onclick = () => runExport(async () => {
+  const slices = $('#exStripKind').value === 'slices', W = slices ? 800 : +$('#exStripW').value, n = S.pages.length;
+  const gap = Math.round(+$('#exStripGap').value * W/800), parts = [];
+  let y = 0;
+  for (let i = 0; i < n; i++){
+    setProg(i/n*.6, `Drawing page ${i + 1} of ${n}…`); await tick();
+    const p = S.pages[i], c = document.createElement('canvas');
+    c.width = W; c.height = Math.max(1, Math.round(p.h*W/p.w));
+    renderPage(c.getContext('2d'), p, W/p.w);
+    parts.push({c, y}); y += c.height + (i < n - 1 ? gap : 0);
+  }
+  // one long picture is split only when it would be too tall for the browser to draw
+  const T = y, sliceH = slices ? 1280 : Math.min(32000, Math.floor(1.2e8/W)), count = Math.ceil(T/sliceH), blobs = [];
+  for (let k = 0; k < count; k++){
+    setProg(.6 + .4*k/count, `Stitching part ${k + 1} of ${count}…`); await tick();
+    const top = k*sliceH, c = document.createElement('canvas'), g = c.getContext('2d');
+    c.width = W; c.height = Math.min(sliceH, T - top);
+    g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height);
+    for (const pt of parts) if (pt.y < top + c.height && pt.y + pt.c.height > top) g.drawImage(pt.c, 0, pt.y - top);
+    blobs.push(await canvasBlob(c, 'image/jpeg', .92));
+  }
+  const base = slug(S.name) + (slices ? '_webtoon' : '_strip');
+  if (blobs.length === 1){ download(blobs[0], base + '.jpg'); }
+  else {
+    if (!window.JSZip) throw new Error('the zip helper did not load — check your internet connection');
+    const zip = new JSZip();
+    blobs.forEach((b, k) => zip.file(`${base}_${String(k + 1).padStart(3, '0')}.jpg`, b, {compression:'STORE'}));
+    download(await zip.generateAsync({type:'blob'}), base + '.zip');
+  }
+  setProg(1, slices ? `Done — ${blobs.length} slices ready to upload, in order.` : `Done — your strip is in your Downloads${blobs.length > 1 ? ` (${blobs.length} parts, top to bottom)` : ''}.`);
+});
+
+// ---------- video ----------
+function pickVideoType(){
+  if (!window.MediaRecorder || !HTMLCanvasElement.prototype.captureStream) return null;
+  const list = [['video/mp4;codecs=avc1.42E01E', 'mp4'], ['video/mp4;codecs=avc1', 'mp4'], ['video/mp4', 'mp4'], ['video/webm;codecs=vp9', 'webm'], ['video/webm;codecs=vp8', 'webm'], ['video/webm', 'webm']];
+  for (const [type, ext] of list) if (MediaRecorder.isTypeSupported(type)) return {type, ext};
+  return null;
+}
+const ease = u => u < .5 ? 2*u*u : 1 - Math.pow(-2*u + 2, 2)/2;
+$('#exVid').onclick = () => runExport(async () => {
+  const vt = pickVideoType();
+  if (!vt) throw new Error('this browser cannot record video — try Chrome or Edge');
+  let [VW, VH] = $('#exVidSize').value.split('x').map(Number);
+  const mode = $('#exVidMode').value, sec = clamp(+$('#exVidSec').value || 4, 1, 20), n = S.pages.length, bg = $('#exFlipBg').value;
+  const cv = document.createElement('canvas'), g = cv.getContext('2d');
+  let drawFrame, total;
+  if (mode === 'scroll'){
+    // portrait, phone-style: the strip scrolls up at an even pace
+    [VW, VH] = [VH, VW]; cv.width = VW; cv.height = VH;
+    const strip = []; let y = 0;
+    for (let i = 0; i < n; i++){
+      setProg(i/n*.25, `Getting page ${i + 1} of ${n} ready…`); await tick();
+      const p = S.pages[i], c = document.createElement('canvas');
+      c.width = VW; c.height = Math.max(1, Math.round(p.h*VW/p.w));
+      renderPage(c.getContext('2d'), p, VW/p.w);
+      strip.push({c, y}); y += c.height;
+    }
+    const dist = Math.max(0, y - VH), run = n*sec; total = run + 2;
+    drawFrame = t => {
+      const off = dist * ease(clamp((t - 1)/run, 0, 1));
+      g.fillStyle = bg; g.fillRect(0, 0, VW, VH);
+      for (const s of strip) if (s.y < off + VH && s.y + s.c.height > off) g.drawImage(s.c, 0, Math.round(s.y - off));
+    };
+  } else {
+    cv.width = VW; cv.height = VH;
+    const dir = mode === 'rtl' ? -1 : 1, AR = S.pages[0].w/S.pages[0].h;
+    let ph = VH*.86, pw = ph*AR;
+    if (pw*2 > VW*.92){ pw = VW*.46; ph = pw/AR; }
+    const top = (VH - ph)/2, imgs = [];
+    for (let i = 0; i < n; i++){
+      setProg(i/n*.25, `Getting page ${i + 1} of ${n} ready…`); await tick();
+      imgs.push(await renderFull(S.pages[i], Math.round(Math.max(pw, ph)*1.15)));
+    }
+    // views match the flipbook: the cover alone, then facing pages
+    const leaves = Math.ceil(n/2), views = n % 2 ? leaves : leaves + 1;
+    const L = k => k > 0 ? imgs[2*k - 1] : null, R = k => imgs[2*k] || null;
+    const spineFor = k => !L(k) ? VW/2 - dir*pw/2 : !R(k) ? VW/2 + dir*pw/2 : VW/2;
+    const F = 1.1, segs = []; let t0 = 0;
+    for (let k = 0; k < views; k++){
+      const d = sec * ((L(k) ? 1 : 0) + (R(k) ? 1 : 0));
+      segs.push({k, flip:false, a:t0, d}); t0 += d;
+      if (k < views - 1){ segs.push({k, flip:true, a:t0, d:F}); t0 += F; }
+    }
+    total = t0 + .5;
+    // s = +1 draws right of the spine, -1 left; sx squeezes the page toward the spine
+    const drawPage = (im, s, spine, sx = 1, shade = 0) => {
+      const x0 = s > 0 ? spine : spine - pw;
+      let w = pw, h = pw*im.height/im.width; if (h > ph){ h = ph; w = ph*im.width/im.height; }
+      const px = x0 + (pw - w)/2, py = top + (ph - h)/2;
+      g.save(); g.translate(spine, 0); g.scale(sx, 1); g.translate(-spine, 0);
+      g.shadowColor = 'rgba(0,0,0,.35)'; g.shadowBlur = 24; g.shadowOffsetY = 8;
+      g.fillStyle = '#fff'; g.fillRect(px, py, w, h);
+      g.shadowColor = 'transparent'; g.drawImage(im, px, py, w, h);
+      // a soft fold shadow by the spine
+      const fx = s > 0 ? px : px + w, gr = g.createLinearGradient(fx, 0, fx + s*w*.07, 0);
+      gr.addColorStop(0, 'rgba(0,0,0,.16)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(px, py, w, h);
+      if (shade){ g.fillStyle = `rgba(0,0,0,${shade})`; g.fillRect(px, py, w, h); }
+      g.restore();
+    };
+    const blankPage = (() => { const c = document.createElement('canvas'); c.width = Math.round(pw); c.height = Math.round(ph); const x = c.getContext('2d'); x.fillStyle = '#f3f0ea'; x.fillRect(0, 0, c.width, c.height); return c; })();
+    drawFrame = t => {
+      g.fillStyle = bg; g.fillRect(0, 0, VW, VH);
+      const sg = segs.find(s => t < s.a + s.d) || segs[segs.length - 1], k = sg.k;
+      if (!sg.flip){
+        const sp = spineFor(k);
+        if (L(k)) drawPage(L(k), -dir, sp);
+        if (R(k)) drawPage(R(k), dir, sp);
+        return;
+      }
+      const u = ease(clamp((t - sg.a)/sg.d, 0, 1)), sp = spineFor(k) + (spineFor(k + 1) - spineFor(k))*u;
+      if (L(k)) drawPage(L(k), -dir, sp);                 // page already read stays put
+      if (R(k + 1)) drawPage(R(k + 1), dir, sp);          // next page waits underneath
+      if (u < .5) drawPage(R(k), dir, sp, Math.cos(Math.PI*u), u*.5);
+      else drawPage(L(k + 1) || blankPage, -dir, sp, -Math.cos(Math.PI*u), (1 - u)*.5);
+    };
+  }
+  const stream = cv.captureStream(30), chunks = [];
+  const rec = new MediaRecorder(stream, {mimeType:vt.type, videoBitsPerSecond:Math.max(VW, VH) >= 1920 ? 8e6 : 5e6});
+  rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+  const stopped = new Promise(r => rec.onstop = r);
+  drawFrame(0); rec.start(250);
+  const start = performance.now();
+  await new Promise(res => {
+    const step = () => {
+      const t = (performance.now() - start)/1000;
+      drawFrame(Math.min(t, total));
+      setProg(.25 + .75*Math.min(1, t/total), `Recording… ${Math.floor(Math.min(t, total))} of ${Math.ceil(total)} seconds (keep this tab open)`);
+      if (t >= total) res(); else requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  });
+  rec.stop(); await stopped; stream.getTracks().forEach(tr => tr.stop());
+  download(new Blob(chunks, {type:vt.type.split(';')[0]}), slug(S.name) + '_video.' + vt.ext);
+  setProg(1, `Done — your ${vt.ext.toUpperCase()} video is in your Downloads.`);
+});
+
 // area an object covers, including its tail and border, for flipbook overlays
 function objBounds(o, pad = true){
   let x0 = o.x, y0 = o.y, x1 = o.x + o.w, y1 = o.y + o.h;
@@ -1906,21 +2289,28 @@ function objBounds(o, pad = true){
   return {x0:x0 - p, y0:y0 - p, x1:x1 + p, y1:y1 + p};
 }
 async function flipPageData(p, max, label){
-  const s = Math.min(1, max / Math.max(p.w, p.h)), lifted = o => o.role === 'flap' || o.role === 'surprise';
-  const base = await renderFull({...p, objects:p.objects.filter(o => !lifted(o))}, max);
+  const s = Math.min(1, max / Math.max(p.w, p.h)), lifted = o => LIFTED.includes(o.role);
+  // the flat page keeps hidden-underneath pictures; lifted pieces become their own layers
+  const base = await renderFull({...p, objects:p.objects.map(o => lifted(o) ? {...o, underOnly:true} : o)}, max);
   const ov = [];
+  const layer = (b, paint) => {
+    const c = document.createElement('canvas');
+    c.width = Math.max(1, Math.round((b.x1 - b.x0)*s)); c.height = Math.max(1, Math.round((b.y1 - b.y0)*s));
+    const g = c.getContext('2d'); g.scale(s, s); g.translate(-b.x0, -b.y0);
+    if (S.bw) g.filter = 'grayscale(1)';
+    paint(g); return c.toDataURL('image/png');
+  };
   for (const o of p.objects){
     if (!ROLE_BADGE[o.role]) continue;
     const b = objBounds(o, o.role !== 'find');
     const e = {k:o.role, x:b.x0/p.w*100, y:b.y0/p.h*100, w:(b.x1 - b.x0)/p.w*100, h:(b.y1 - b.y0)/p.h*100};
-    if (lifted(o)){
-      const c = document.createElement('canvas');
-      c.width = Math.max(1, Math.round((b.x1 - b.x0)*s)); c.height = Math.max(1, Math.round((b.y1 - b.y0)*s));
-      const g = c.getContext('2d'); g.scale(s, s); g.translate(-b.x0, -b.y0);
-      if (S.bw) g.filter = 'grayscale(1)';
-      drawObject(g, o);
-      e.src = c.toDataURL('image/png');
+    if (lifted(o)) e.src = layer(b, g => drawObject(g, o));
+    if (o.role === 'flap'){
+      e.hinge = o.hinge || 'top';
+      if (o.backImageId && IMG.get(o.backImageId)) e.back = layer(b, g => drawUnder(g, {...o, underImageId:o.backImageId}));
     }
+    if (o.role === 'pull'){ e.dir = o.pullDir || 'right'; e.dist = o.pullDist ?? 1; }
+    if (o.role === 'anim') e.anim = o.anim || 'bounce';
     ov.push(e);
   }
   return {src:base.toDataURL('image/jpeg', .88), ar:p.w/p.h, ov, ch:p.kind === 'chapter' ? label : null};
@@ -1967,10 +2357,50 @@ h1{font-size:16px;font-weight:600;margin:0;opacity:.9}
 .pb>img{width:100%;height:100%;display:block;pointer-events:none}
 .ov{position:absolute;cursor:pointer}
 .ov img{width:100%;height:100%;display:block;pointer-events:none}
-.flap{transform-origin:50% 0;transform:perspective(900px) rotateX(0deg);transition:transform .6s cubic-bezier(.3,1.3,.5,1);filter:drop-shadow(0 3px 4px rgba(0,0,0,.35))}
-.flap.open{transform:perspective(900px) rotateX(-80deg)}
-.flap .tab{position:absolute;right:8%;bottom:-10px;background:#ffd23f;color:#4a3300;font-size:11px;font-weight:800;padding:1px 8px;border-radius:0 0 8px 8px;letter-spacing:.04em}
+.flap{transform-style:preserve-3d;transform:perspective(1400px) rotateX(0deg) rotateY(0deg);transition:transform .8s cubic-bezier(.3,1.12,.5,1)}
+.flap .fs{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.flap .fs img{width:100%;height:100%;display:block;pointer-events:none}
+.flap .ff img{filter:drop-shadow(0 3px 4px rgba(0,0,0,.35))}
+.flap .fb{background:#efe7d6;box-shadow:inset 0 0 18px rgba(0,0,0,.2)}
+.flap .fb.pic{background:none;box-shadow:none}
+.h-top{transform-origin:50% 0}.h-bottom{transform-origin:50% 100%}.h-left{transform-origin:0 50%}.h-right{transform-origin:100% 50%}
+.h-top .fb,.h-bottom .fb{transform:rotateX(180deg)}.h-left .fb,.h-right .fb{transform:rotateY(180deg)}
+.h-top.open{transform:perspective(1400px) rotateX(165deg)}
+.h-bottom.open{transform:perspective(1400px) rotateX(-165deg)}
+.h-left.open{transform:perspective(1400px) rotateY(-165deg)}
+.h-right.open{transform:perspective(1400px) rotateY(165deg)}
+.tab{position:absolute;background:#ffd23f;color:#4a3300;font-size:11px;font-weight:800;letter-spacing:.04em;white-space:nowrap;pointer-events:none}
+.flap .tab{padding:1px 8px}
+.h-top .tab{right:8%;bottom:-10px;border-radius:0 0 8px 8px}
+.h-bottom .tab{right:8%;top:-10px;border-radius:8px 8px 0 0}
+.h-left .tab{right:-12px;top:42%;border-radius:0 8px 8px 0;padding:6px 2px;writing-mode:vertical-rl}
+.h-right .tab{left:-12px;top:42%;border-radius:8px 0 0 8px;padding:6px 2px;writing-mode:vertical-rl}
 .flap.open .tab{display:none}
+.pull,.wheel{touch-action:none;cursor:grab}
+.pull{transition:transform .55s cubic-bezier(.3,1.2,.5,1);filter:drop-shadow(0 3px 5px rgba(0,0,0,.35))}
+.pull.drag,.wheel.drag img{transition:none}
+.pull.drag,.wheel.drag{cursor:grabbing}
+.pull .tab{padding:3px 9px;border-radius:999px;box-shadow:0 2px 6px rgba(0,0,0,.3)}
+.d-right .tab{right:0;top:50%;transform:translate(50%,-50%)}
+.d-left .tab{left:0;top:50%;transform:translate(-50%,-50%)}
+.d-up .tab{top:0;left:50%;transform:translate(-50%,-50%)}
+.d-down .tab{bottom:0;left:50%;transform:translate(-50%,50%)}
+.pull.out .tab{opacity:.4}
+.pull.drag,.pull.out,.flap.open{z-index:5}
+.wheel img{transition:transform .5s cubic-bezier(.3,1.3,.5,1);filter:drop-shadow(0 3px 5px rgba(0,0,0,.3))}
+.wheel .tab{left:50%;bottom:-6px;transform:translateX(-50%);padding:2px 9px;border-radius:999px;transition:opacity .4s}
+.wheel.used .tab{opacity:0}
+.popup{transform-origin:50% 100%;transform:perspective(900px) rotateX(80deg) scale(.8);opacity:.25;transition:transform .9s cubic-bezier(.25,1.55,.45,1),opacity .35s}
+.popup.up{transform:perspective(900px) rotateX(0deg) scale(1);opacity:1}
+.popup img{filter:drop-shadow(0 12px 10px rgba(0,0,0,.35))}
+.anim .spark{position:absolute;right:-6px;top:-6px;width:22px;height:22px;border-radius:50%;background:#ffd23f;color:#4a3300;font-size:13px;display:flex;align-items:center;justify-content:center;animation:pulse 1.4s infinite;pointer-events:none}
+.anim.used .spark{display:none}
+@keyframes a-bounce{0%,100%{transform:translateY(0)}30%{transform:translateY(-22%)}55%{transform:translateY(0)}72%{transform:translateY(-8%)}}
+@keyframes a-wiggle{0%,100%{transform:rotate(0)}20%{transform:rotate(-12deg)}40%{transform:rotate(10deg)}60%{transform:rotate(-7deg)}80%{transform:rotate(4deg)}}
+@keyframes a-spin{to{transform:rotate(360deg)}}
+@keyframes a-grow{0%,100%{transform:scale(1)}45%{transform:scale(1.35)}}
+@keyframes a-jump{0%,100%{transform:translateY(0) scale(1,1)}15%{transform:translateY(0) scale(1.15,.85)}45%{transform:translateY(-35%) scale(.92,1.1)}75%{transform:translateY(0) scale(1.1,.9)}}
+@keyframes a-shake{0%,100%{transform:translateX(0)}10%,50%,90%{transform:translateX(-6%)}30%,70%{transform:translateX(6%)}}
 .surprise img{opacity:0;transform:scale(.4);transition:opacity .35s,transform .45s cubic-bezier(.3,1.6,.5,1)}
 .surprise.shown img{opacity:1;transform:scale(1)}
 .hint{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:34px;height:34px;border-radius:50%;background:rgba(255,210,63,.95);color:#4a3300;font-weight:900;display:flex;align-items:center;justify-content:center;animation:pulse 1.4s infinite}
@@ -2006,26 +2436,65 @@ P.forEach(function(p){p.ov.forEach(function(o){if(o.k==='find')totalFind++;});})
 function $(id){return document.getElementById(id);}
 function tap(el,o){
   if(o.k==='flap')el.classList.toggle('open');
+  else if(o.k==='popup'){el.classList.remove('up');setTimeout(function(){el.classList.add('up');},120);}
+  else if(o.k==='anim'){el.classList.add('used');el.style.animation='none';void el.offsetWidth;el.style.animation='a-'+(o.anim||'bounce')+' .9s ease';}
   else if(o.k==='surprise')el.classList.toggle('shown');
   else if(o.k==='find'&&!el.classList.contains('found')){el.classList.add('found');found++;showFound();if(found===totalFind)cheer();}
 }
 function showFound(){if(!totalFind)return;$('found').hidden=false;$('found').textContent='\\u2605 Found '+found+' of '+totalFind;}
 function cheer(){var c=$('cheer');c.hidden=false;c.classList.remove('go');void c.offsetWidth;c.classList.add('go');setTimeout(function(){c.hidden=true;},2600);}
-function makePB(p,lazy){
+var POPS=[];
+function makePB(p,lazy,idx){
   var pb=document.createElement('div');pb.className='pb';pb._ar=p.ar;
   var im=new Image();if(lazy)im.loading='lazy';im.src=p.src;im.alt='';pb.appendChild(im);
   p.ov.forEach(function(o){
     var el=document.createElement('div');el.className='ov '+o.k;
     el.style.left=o.x+'%';el.style.top=o.y+'%';el.style.width=o.w+'%';el.style.height=o.h+'%';
-    if(o.src){var oi=new Image();oi.src=o.src;oi.alt='';el.appendChild(oi);}
-    if(o.k==='surprise'){var h=document.createElement('span');h.className='hint';h.textContent='?';el.appendChild(h);}
-    if(o.k==='flap'){var t=document.createElement('span');t.className='tab';t.textContent='LIFT';el.appendChild(t);}
+    var add=function(cls,src,txt){var d=document.createElement(src?'img':'span');if(cls)d.className=cls;if(src){d.src=src;d.alt='';}if(txt)d.textContent=txt;return d;};
+    if(o.k==='flap'){
+      el.className+=' h-'+(o.hinge||'top');
+      var ff=add('fs ff');ff.appendChild(add('',o.src));ff.appendChild(add('tab','',(o.hinge==='left'||o.hinge==='right')?'OPEN':'LIFT'));
+      var fb=add('fs fb'+(o.back?' pic':''));if(o.back)fb.appendChild(add('',o.back));
+      el.appendChild(ff);el.appendChild(fb);
+    }else if(o.src){el.appendChild(add('',o.src));}
+    if(o.k==='surprise')el.appendChild(add('hint','','?'));
+    if(o.k==='anim')el.appendChild(add('spark','','\u2728'));
+    if(o.k==='pull'){el.className+=' d-'+(o.dir||'right');el.appendChild(add('tab','','PULL '+({left:'\u2190',right:'\u2192',up:'\u2191',down:'\u2193'})[o.dir||'right']));pullable(el,o);}
+    if(o.k==='wheel'){el.appendChild(add('tab','','\u21bb SPIN'));spinnable(el);}
+    if(o.k==='popup')POPS.push({i:idx,el:el});
     el.addEventListener('click',function(e){e.stopPropagation();tap(el,o);});
     el.addEventListener('touchstart',function(e){e.stopPropagation();},{passive:true});
     el.addEventListener('touchend',function(e){e.stopPropagation();});
     pb.appendChild(el);
   });
   return pb;
+}
+// pull tabs slide along one line; a tap opens or closes them all the way
+function pullable(el,o){
+  var ax=o.dir==='left'||o.dir==='right',sg=(o.dir==='left'||o.dir==='up')?-1:1,pos=0,st=null;
+  var max=function(){return (ax?el.offsetWidth:el.offsetHeight)*(o.dist||1);};
+  var set=function(v){pos=Math.max(0,Math.min(max(),v));el.style.transform=(ax?'translateX(':'translateY(')+(sg*pos)+'px)';el.classList.toggle('out',pos>max()*.5);};
+  el.addEventListener('pointerdown',function(e){e.stopPropagation();el.setPointerCapture(e.pointerId);st={x:e.clientX,y:e.clientY,p:pos,m:false};el.classList.add('drag');});
+  el.addEventListener('pointermove',function(e){if(!st)return;var d=(ax?e.clientX-st.x:e.clientY-st.y)*sg;if(Math.abs(d)>4)st.m=true;if(st.m)set(st.p+d);});
+  var end=function(){if(!st)return;el.classList.remove('drag');if(!st.m)set(pos>max()/2?0:max());st=null;};
+  el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end);
+}
+// spin wheels follow the finger around their middle; a tap turns them an eighth
+function spinnable(el){
+  var ang=0,st=null,img=el.querySelector('img');
+  var at=function(e){var r=el.getBoundingClientRect();return Math.atan2(e.clientY-(r.top+r.height/2),e.clientX-(r.left+r.width/2))*180/Math.PI;};
+  var set=function(){img.style.transform='rotate('+ang+'deg)';};
+  el.addEventListener('pointerdown',function(e){e.stopPropagation();el.setPointerCapture(e.pointerId);st={a:at(e),m:0};el.classList.add('drag','used');});
+  el.addEventListener('pointermove',function(e){if(!st)return;var a=at(e),d=a-st.a;if(d>180)d-=360;if(d<-180)d+=360;st.a=a;st.m+=Math.abs(d);if(st.m>4){ang+=d;set();}});
+  var end=function(){if(!st)return;el.classList.remove('drag');if(st.m<=4){ang+=45;set();}st=null;};
+  el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end);
+}
+// pop-ups stand up when their page comes into view
+var popT;
+function showPops(vis){
+  clearTimeout(popT);
+  POPS.forEach(function(q){if(vis.indexOf(q.i)<0)q.el.classList.remove('up');});
+  popT=setTimeout(function(){POPS.forEach(function(q){if(vis.indexOf(q.i)>=0)q.el.classList.add('up');});},550);
 }
 var CH=[];P.forEach(function(p,i){if(p.ch)CH.push([p.ch,i]);});
 if(CH.length){var sel=$('chap');sel.hidden=false;CH.forEach(function(c){var op=document.createElement('option');op.value=c[1];op.textContent=c[0];sel.appendChild(op);});
@@ -2034,16 +2503,18 @@ showFound();
 if(D.mode==='scroll'){
   document.body.className='scrollmode';
   var pbs=[];
-  P.forEach(function(p,i){var pb=makePB(p,i>2);pb.style.aspectRatio=p.ar;$('col').appendChild(pb);pbs.push(pb);});
+  P.forEach(function(p,i){var pb=makePB(p,i>2,i);pb.style.aspectRatio=p.ar;$('col').appendChild(pb);pbs.push(pb);});
+  if(window.IntersectionObserver){var io=new IntersectionObserver(function(es){es.forEach(function(en){var el=en.target;if(en.isIntersecting)setTimeout(function(){el.classList.add('up');},150);else el.classList.remove('up');});},{threshold:.35});POPS.forEach(function(q){io.observe(q.el);});}
+  else POPS.forEach(function(q){q.el.classList.add('up');});
   jump=function(i){pbs[i].scrollIntoView({behavior:'smooth',block:'start'});};
 }else{
   if(RTL)document.body.className='rtl';
   var book=$('book'),leaves=[],at=0,pbAll=[];
   for(var i=0;i<N;i+=2){
     var leaf=document.createElement('div');leaf.className='leaf';
-    var f=document.createElement('div');f.className='face front';var pa=makePB(P[i]);f.appendChild(pa);pbAll.push(pa);
+    var f=document.createElement('div');f.className='face front';var pa=makePB(P[i],false,i);f.appendChild(pa);pbAll.push(pa);
     var b=document.createElement('div');b.className='face back';
-    if(i+1<N){var pz=makePB(P[i+1]);b.appendChild(pz);pbAll.push(pz);}else{b.className+=' blank';}
+    if(i+1<N){var pz=makePB(P[i+1],false,i+1);b.appendChild(pz);pbAll.push(pz);}else{b.className+=' blank';}
     leaf.appendChild(f);leaf.appendChild(b);book.appendChild(leaf);leaves.push(leaf);
   }
   var zFor=function(i){return i<at?i+1:leaves.length*2-i;};
@@ -2055,6 +2526,7 @@ if(D.mode==='scroll'){
     book.style.transform='translateX('+shift+'%)';
     var txt;if(at===0)txt='Cover';else{var l=2*at,r=2*at+1;txt=r<=N?('Pages '+l+'\\u2013'+r+' of '+N):('Page '+l+' of '+N);}
     $('info').textContent=txt;
+    showPops(at===0?[0]:[2*at-1,2*at]);
     (RTL?$('left'):$('right')).disabled=end;(RTL?$('right'):$('left')).disabled=at===0;
   };
   var next=function(){if(at>=leaves.length)return;var i=at,lf=leaves[i];at++;lf.style.zIndex=999;lf.classList.add('flipped');settle(lf,i);update();};
@@ -2097,6 +2569,10 @@ $$('[data-tool]').forEach(b => b.onclick = () => {
   if (!page()) return toast('Add a page first');
   if (k === 'image') return $(selObj()?.type === 'panel' ? '#inPanelImg' : '#inObjImg').click();
   if (k === 'layouts') return openLayouts(b);
+  if (k === 'magic'){
+    if (!selObj()) return toast('Click a picture or box on the page first, then give it some magic ✨');
+    showTab('style'); $('#secMagic').scrollIntoView({block:'start', behavior:'smooth'}); $('#fRole').focus(); return;
+  }
   if (BUBBLES[k]) return openGallery(k, b);
   addObject(k);
 });
@@ -2197,6 +2673,12 @@ onFile('#inObjImg', f => addImageObject(f[0]));
 onFile('#inPanelImg', async f => {
   const o = selObj(); if (!o || o.type !== 'panel') return;
   try { o.imageId = await addImageBlob(f[0]); o.imgZoom = o.imgOX = o.imgOY = null; commit(); draw(); syncStyleForm(); }
+  catch(e){ toast("Couldn't read that picture"); }
+});
+let magicTarget = 'underImageId';
+onFile('#inMagicImg', async f => {
+  const o = selObj(); if (!o) return;
+  try { o[magicTarget] = await addImageBlob(f[0]); if (magicTarget === 'underImageId') o.peek = true; commit(); draw(); syncStyleForm(); toast(magicTarget === 'underImageId' ? 'Peeking underneath — untick “Peek” to see the flap again' : 'Back of the flap added'); }
   catch(e){ toast("Couldn't read that picture"); }
 });
 onFile('#inText', f => importTextFiles(f));
