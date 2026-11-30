@@ -408,12 +408,12 @@ function paintDownload() {
   const r = requestFor(c.viewId);
   const teacher = st.me.user.role === 'teacher';
   if (teacher || (r && r.status === 'approved')) {
-    el.innerHTML = `${r && r.teacher_note ? `<span class="small muted" title="Teacher note">${esc(r.teacher_note)}</span>` : ''}<button class="btn go sm" id="dlBtn">Download</button>`;
-    $('dlBtn').onclick = download;
+    el.innerHTML = `${r && r.teacher_note ? `<span class="small muted" title="Teacher note">${esc(r.teacher_note)}</span>` : ''}<button class="btn go sm" id="dlBtn">Export</button>`;
+    $('dlBtn').onclick = openExport;
   } else if (r && r.status === 'pending') {
     el.innerHTML = '<span class="chip wait">Waiting for teacher</span>';
   } else {
-    el.innerHTML = `${r && r.status === 'denied' ? `<span class="chip bad" title="${esc(r.teacher_note)}">Not approved${r.teacher_note ? ': ' + esc(r.teacher_note) : ''}</span>` : ''}<button class="btn alt sm" id="askBtn">Ask to download</button>`;
+    el.innerHTML = `${r && r.status === 'denied' ? `<span class="chip bad" title="${esc(r.teacher_note)}">Not approved${r.teacher_note ? ': ' + esc(r.teacher_note) : ''}</span>` : ''}<button class="btn alt sm" id="askBtn">Ask to export</button>`;
     $('askBtn').onclick = askDownload;
   }
 }
@@ -463,4 +463,73 @@ function confirmDelete() {
     try { await api('/api/projects/' + st.cur.project.id, { method: 'DELETE' }); await loadProjects(); openHome(); toast('App deleted'); } catch (e) { toast(e.message, true); }
   };
   d.showModal();
+}
+
+// ---------- export: web page, Windows app, Android app ----------
+const PLATFORMS = [
+  { id: 'html', name: 'Web page', ext: '.html', note: 'Opens in any browser. Ready right away.' },
+  { id: 'windows', name: 'Windows app', ext: '.exe', note: 'A small app for Windows 10 and 11. Takes about 2 minutes to build.' },
+  { id: 'android', name: 'Android app', ext: '.apk', note: 'Installs on Android phones and tablets. Takes about 5 minutes to build.' },
+];
+let exportPoll = null;
+
+async function openExport() {
+  const d = $('exportDlg');
+  const c = st.cur;
+  const n = c.versions.findIndex(v => v.id === c.viewId) + 1;
+  $('exportWhich').textContent = `Exports version ${n} of "${c.project.title}".`;
+  $('exportErr').textContent = '';
+  $('exportClose').onclick = () => d.close();
+  d.onclose = () => { clearTimeout(exportPoll); exportPoll = null; };
+  d.showModal();
+  await paintExports();
+}
+
+async function paintExports() {
+  clearTimeout(exportPoll);
+  const c = st.cur;
+  const d = $('exportDlg');
+  if (!d.open || !c) return;
+  let data;
+  try { data = await api(`/api/projects/${c.project.id}/exports`); } catch (e) { $('exportErr').textContent = e.message; return; }
+  const mine = data.exports.filter(x => x.version_id === c.viewId);
+  let active = false;
+  $('exportList').innerHTML = PLATFORMS.map(p => {
+    let right;
+    if (p.id === 'html') right = `<button class="btn go sm" data-dl-html>Download</button>`;
+    else if (!data.enabled) right = `<span class="small muted">Not turned on</span>`;
+    else {
+      const j = mine.find(x => x.platform === p.id);
+      if (j && (j.status === 'queued' || j.status === 'building')) {
+        active = true;
+        const mins = Math.max(0, Math.round((Date.now() - j.created_at) / 60000));
+        right = `<span class="chip wait">${j.status === 'queued' ? 'Starting…' : 'Building…'} ${mins ? mins + ' min' : ''}</span>`;
+      } else if (j && j.status === 'ready') {
+        right = `<span class="small muted">${(j.size / 1048576).toFixed(1)} MB</span><button class="btn go sm" data-dl-job="${j.id}" data-name="${esc(j.file_name)}">Download</button>`;
+      } else {
+        right = `${j && j.status === 'failed' ? `<span class="chip bad" title="${esc(j.error)}">Build failed</span>` : ''}<button class="btn alt sm" data-build="${p.id}">${j ? 'Try again' : 'Build'}</button>`;
+      }
+    }
+    return `<div class="exrow"><div><b>${p.name}</b> <span class="muted small">${p.ext}</span><div class="small muted">${p.note}</div></div><div class="row">${right}</div></div>`;
+  }).join('');
+  $('exportList').querySelector('[data-dl-html]').onclick = download;
+  $('exportList').querySelectorAll('[data-build]').forEach(b => b.onclick = async () => {
+    b.disabled = true;
+    $('exportErr').textContent = '';
+    try { await api(`/api/projects/${c.project.id}/exports`, { json: { version_id: c.viewId, platform: b.dataset.build } }); } catch (e) { $('exportErr').textContent = e.message; }
+    paintExports();
+  });
+  $('exportList').querySelectorAll('[data-dl-job]').forEach(b => b.onclick = () => downloadExport(b.dataset.dlJob, b.dataset.name));
+  if (active) exportPoll = setTimeout(paintExports, 10000);
+}
+
+async function downloadExport(jobId, name) {
+  try {
+    const res = await api(`/api/exports/${jobId}/download`, { raw: true });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(await res.blob());
+    a.download = name || 'app';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+  } catch (e) { $('exportErr').textContent = e.message; }
 }

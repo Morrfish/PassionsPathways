@@ -14,6 +14,7 @@ export const DEFAULT_SETTINGS = {
   timezone: 'America/New_York',
   join_code: '',                 // students type this to make an account (made automatically if empty)
   require_approval: false,       // new students wait for the teacher before they can build
+  exports_enabled: true,         // approved apps can be built as Windows and Android apps
   class_daily_credits: 0,        // whole-class cap per day; 0 = no cap
   extra_rules: '',               // added to the instructions Claude gets for every build
 };

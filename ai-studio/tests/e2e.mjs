@@ -171,7 +171,11 @@ try {
   await page.waitForSelector('.plist button');
   await page.click('.plist button');
   await page.waitForSelector('#dlBtn');
-  const [dl] = await Promise.all([page.waitForEvent('download'), page.click('#dlBtn')]);
+  await page.click('#dlBtn');
+  await page.waitForSelector('#exportDlg [data-dl-html]');
+  if (!(await page.isVisible('text=Not turned on'))) fail('app exports should show as off without a GitHub token');
+  ok('export dialog opens (Windows and Android off on the test server)');
+  const [dl] = await Promise.all([page.waitForEvent('download'), page.click('#exportDlg [data-dl-html]')]);
   if (!dl.suggestedFilename().endsWith('.html')) fail('download name: ' + dl.suggestedFilename());
   ok('student downloads the approved version: ' + dl.suggestedFilename());
   if (!(await page.isDisabled('#buildBtn'))) fail('build button should be off while paused');

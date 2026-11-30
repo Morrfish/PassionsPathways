@@ -249,6 +249,7 @@ async function settings() {
         <label class="check"><input type="checkbox" id="free" ${s.free_prompt ? 'checked' : ''}> Students can start from their own idea (off = templates only)</label>
         <div class="field" style="margin-top:10px"><label for="maxp">Longest prompt (characters)</label><input type="number" id="maxp" min="100" max="6000" value="${s.max_prompt_chars}"></div>
         <label class="check"><input type="checkbox" id="refl" ${s.require_reflection ? 'checked' : ''}> Require a reflection before a download request</label>
+        <label class="check" style="margin-top:6px"><input type="checkbox" id="exportsOn" ${s.exports_enabled !== false ? 'checked' : ''}> Approved apps can also be exported as Windows and Android apps</label>
         <div class="field" style="margin-top:10px"><label for="rules">Extra rules for Claude</label><textarea id="rules" rows="4" placeholder="Example: Every app must include an About section that explains which AI concept it shows.">${esc(s.extra_rules)}</textarea><span class="hint">Added to the instructions Claude gets for every student build.</span></div>
       </div>
       <div class="card">
@@ -284,6 +285,7 @@ async function settings() {
       hours: { enabled: $('hours').checked, start: $('hstart').value, end: $('hend').value, days: [...document.querySelectorAll('[data-day]')].filter(c => c.checked).map(c => Number(c.dataset.day)) },
       timezone: $('tz').value.trim(), join_code: $('join').value.trim(), paused: $('paused').checked,
       require_approval: $('approve').checked, class_daily_credits: Number($('classcap').value),
+      exports_enabled: $('exportsOn').checked,
     };
     try { await api('/api/admin/settings', { method: 'PUT', json: next }); toast('Settings saved'); settings(); } catch (er) { toast(er.message, true); }
   };

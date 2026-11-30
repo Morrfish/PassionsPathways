@@ -164,6 +164,12 @@ dialog .dfoot { padding: 12px 20px; background: var(--paper); display: flex; gap
 .toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); background: var(--navy-800); color: #fff; padding: 9px 18px; border-radius: 99px; z-index: 99; font-weight: 700; box-shadow: 0 6px 20px #0004; max-width: calc(100vw - 32px) }
 .toast.bad { background: var(--bad) }
 
+/* export dialog */
+.exlist { display: grid; gap: 8px }
+.exrow { display: flex; gap: 12px; align-items: center; justify-content: space-between; flex-wrap: wrap; border: 1px solid var(--line); border-radius: var(--r); padding: 10px 12px }
+.exrow > div:first-child { min-width: 0; flex: 1 }
+details summary { cursor: pointer }
+
 /* teacher */
 .tmain { padding: 18px clamp(16px, 3vw, 32px) 40px; max-width: 1280px; margin: 0 auto }
 .ttabs { display: flex; gap: 4px; flex-wrap: wrap; margin-bottom: 16px; border-bottom: 2px solid var(--line) }

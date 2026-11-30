@@ -34,6 +34,7 @@ async function route(req, env, ctx) {
   let mt;
 
   if (p === '/api/health') return json({ ok: true, mock: useMock(env) });
+  if (p.startsWith('/api/export-jobs/')) return builder(p, m, req, url, env);
   if (p === '/api/join' && m === 'POST') return join(req, env);
   if (p === '/api/signin' && m === 'POST') return signin(req, env);
   if (p === '/api/teacher-login' && m === 'POST') return teacherLogin(req, env);
@@ -142,6 +143,104 @@ async function route(req, env, ctx) {
     return new Response(v.html, { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Content-Disposition': `attachment; filename="${name}.html"` } });
   }
 
+  if ((mt = p.match(/^\/api\/projects\/([\w-]+)\/exports$/))) {
+    const proj = await ownProject(env, me, mt[1]);
+    if (m === 'GET') return json({ exports: await listExports(env, proj.id), enabled: !!(settings.exports_enabled && env.GITHUB_TOKEN) });
+    if (m === 'POST') return startExport(req, env, me, settings, proj);
+  }
+  if ((mt = p.match(/^\/api\/exports\/([\w-]+)\/download$/)) && m === 'GET') {
+    const job = await env.DB.prepare('SELECT * FROM export_jobs WHERE id = ?').bind(mt[1]).first();
+    if (!job || (job.email !== me.email && me.role !== 'teacher')) throw new HttpError(404, 'That export was not found.');
+    if (job.status !== 'ready') throw new HttpError(409, 'That app is not ready yet.');
+    const file = await env.EXPORTS.get(job.id, 'stream');
+    if (!file) throw new HttpError(410, 'That download has expired. Build the app again.');
+    const type = job.platform === 'android' ? 'application/vnd.android.package-archive' : 'application/octet-stream';
+    return new Response(file, { headers: { 'Content-Type': type, 'Content-Disposition': `attachment; filename="${job.file_name}"` } });
+  }
+
+  throw new HttpError(404, 'Not found.');
+}
+
+// ---------- app exports (Windows / Android), built by GitHub Actions ----------
+const EXPORT_TTL = 14 * 86400;           // finished files are kept for 14 days
+const EXPORT_STALE = 25 * 60_000;        // a build that takes longer than this has failed
+const EXPORTS_PER_DAY = 6;
+
+async function sha256(text) {
+  const h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+  return [...new Uint8Array(h)].map(b => b.toString(16).padStart(2, '0')).join('');
+}
+
+async function listExports(env, projectId) {
+  await env.DB.prepare("UPDATE export_jobs SET status = 'failed', error = 'The build took too long.', token_hash = NULL WHERE project_id = ? AND status IN ('queued', 'building') AND updated_at < ?")
+    .bind(projectId, Date.now() - EXPORT_STALE).run();
+  return (await env.DB.prepare('SELECT id, version_id, platform, status, file_name, size, error, created_at, updated_at FROM export_jobs WHERE project_id = ? ORDER BY created_at DESC LIMIT 20')
+    .bind(projectId).all()).results;
+}
+
+async function startExport(req, env, me, s, proj) {
+  const b = await body(req);
+  if (!['windows', 'android'].includes(b.platform)) throw new HttpError(400, 'Choose Windows or Android.');
+  if (!s.exports_enabled) throw new HttpError(403, 'Your teacher has turned off app exports.');
+  if (!env.GITHUB_TOKEN) throw new HttpError(503, "App exports aren't set up yet. Ask your teacher.");
+  const v = await env.DB.prepare('SELECT id FROM versions WHERE id = ? AND project_id = ?').bind(b.version_id, proj.id).first();
+  if (!v) throw new HttpError(400, 'Pick a saved version to export.');
+  if (me.role !== 'teacher') {
+    const ok = await env.DB.prepare("SELECT id FROM requests WHERE version_id = ? AND status = 'approved'").bind(v.id).first();
+    if (!ok) throw new HttpError(403, 'Your teacher has to approve this version before you can export it.');
+    const today = await env.DB.prepare('SELECT COUNT(*) AS n FROM export_jobs WHERE email = ? AND created_at > ?').bind(me.email, Date.now() - 86400_000).first();
+    if (today.n >= EXPORTS_PER_DAY) throw new HttpError(429, `You can build ${EXPORTS_PER_DAY} apps a day. Try again tomorrow.`);
+  }
+  const busy = await env.DB.prepare("SELECT id FROM export_jobs WHERE project_id = ? AND platform = ? AND status IN ('queued', 'building') AND updated_at > ?")
+    .bind(proj.id, b.platform, Date.now() - EXPORT_STALE).first();
+  if (busy) throw new HttpError(409, 'That app is already being built.');
+
+  const jid = id('x');
+  const token = id('t') + id('t');
+  const now = Date.now();
+  await env.DB.prepare('INSERT INTO export_jobs (id, project_id, version_id, email, platform, status, token_hash, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)')
+    .bind(jid, proj.id, v.id, me.email, b.platform, 'queued', await sha256(token), now, now).run();
+
+  const repo = env.GITHUB_REPO || 'Morrfish/PassionsPathways';
+  const r = await fetch(`https://api.github.com/repos/${repo}/actions/workflows/ai-studio-export.yml/dispatches`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${env.GITHUB_TOKEN}`, Accept: 'application/vnd.github+json', 'User-Agent': 'ai-studio', 'X-GitHub-Api-Version': '2022-11-28' },
+    body: JSON.stringify({ ref: env.GITHUB_REF || 'main', inputs: { job: jid, platform: b.platform, name: proj.title, server: new URL(req.url).origin, token } }),
+  });
+  if (!r.ok) {
+    console.error('GitHub dispatch failed', r.status, await r.text());
+    await env.DB.prepare("UPDATE export_jobs SET status = 'failed', error = 'Could not start the build.', token_hash = NULL WHERE id = ?").bind(jid).run();
+    throw new HttpError(502, "Couldn't start the build. Ask your teacher to check the GitHub token.");
+  }
+  return json({ export: { id: jid, version_id: v.id, platform: b.platform, status: 'queued', created_at: now, updated_at: now } });
+}
+
+// Called by the GitHub build with its one-time token.
+async function builder(p, m, req, url, env) {
+  const mt = p.match(/^\/api\/export-jobs\/([\w-]+)\/(source|file|fail)$/);
+  if (!mt) throw new HttpError(404, 'Not found.');
+  const job = await env.DB.prepare('SELECT * FROM export_jobs WHERE id = ?').bind(mt[1]).first();
+  const token = (req.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '');
+  if (!job || !job.token_hash || !token || await sha256(token) !== job.token_hash) throw new HttpError(403, 'Not allowed.');
+  const now = Date.now();
+  if (mt[2] === 'source' && m === 'GET') {
+    const v = await env.DB.prepare('SELECT html FROM versions WHERE id = ?').bind(job.version_id).first();
+    await env.DB.prepare("UPDATE export_jobs SET status = 'building', updated_at = ? WHERE id = ?").bind(now, job.id).run();
+    return new Response(v ? v.html : '', { headers: { 'Content-Type': 'text/html; charset=utf-8' } });
+  }
+  if (mt[2] === 'file' && m === 'PUT') {
+    const data = await req.arrayBuffer();
+    if (!data.byteLength || data.byteLength > 25 * 1024 * 1024) throw new HttpError(413, 'The app file is too large to store.');
+    const name = String(url.searchParams.get('name') || 'app').replace(/[^\w.-]+/g, '-').slice(0, 60);
+    await env.EXPORTS.put(job.id, data, { expirationTtl: EXPORT_TTL });
+    await env.DB.prepare("UPDATE export_jobs SET status = 'ready', file_name = ?, size = ?, token_hash = NULL, updated_at = ? WHERE id = ?")
+      .bind(name, data.byteLength, now, job.id).run();
+    return json({ ok: true });
+  }
+  if (mt[2] === 'fail' && m === 'POST') {
+    await env.DB.prepare("UPDATE export_jobs SET status = 'failed', error = 'The build did not finish.', token_hash = NULL, updated_at = ? WHERE id = ?").bind(now, job.id).run();
+    return json({ ok: true });
+  }
   throw new HttpError(404, 'Not found.');
 }
 
@@ -284,6 +383,7 @@ async function meInfo(env, me, s) {
       models: Object.entries(MODELS).filter(([k]) => s.models[k]).map(([k, v]) => ({ id: k, label: v.label })),
       default_model: s.models[s.default_model] ? s.default_model : Object.keys(MODELS).find(k => s.models[k]),
       free_prompt: s.free_prompt, max_prompt_chars: s.max_prompt_chars, require_reflection: s.require_reflection,
+      exports: !!(s.exports_enabled && env.GITHUB_TOKEN),
     },
   };
 }
@@ -578,6 +678,7 @@ function cleanSettings(x) {
     timezone: (() => { try { new Intl.DateTimeFormat('en', { timeZone: x.timezone }); return x.timezone; } catch { return D.timezone; } })(),
     join_code: String(x.join_code || '').trim().toUpperCase().slice(0, 20) || makeJoinCode(),
     require_approval: !!x.require_approval,
+    exports_enabled: x.exports_enabled !== false,
     class_daily_credits: n(x.class_daily_credits, 0, 100000, 0),
     extra_rules: String(x.extra_rules || '').slice(0, 2000),
   };
