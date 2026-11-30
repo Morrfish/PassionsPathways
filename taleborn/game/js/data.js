@@ -109,8 +109,15 @@ window.TB = window.TB || {};
   };
   // "Use a Grow Shroom (Lv 15+)" -> 15 for the Grow Shroom; null when that item does nothing for it
   TB.evoItemNeed = function (c, itemName) {
-    const m = c && c.next && /^Use an? (.+?) \(Lv (\d+)\+\)/.exec(c.evoText || "");
-    return m && m[1] === itemName ? +m[2] : null;
+    const m = c && c.next && /^Use an? (.+?)(?: \(Lv (\d+)\+\))?$/.exec(c.evoText || "");
+    return m && m[1] === itemName ? +(m[2] || 1) : null;
+  };
+  // "Level 14 at night" / "Level 20 in daytime": the level, when the time is right (night = the map says so)
+  TB.timedEvoLevel = function (c) {
+    const m = c && c.next && /^Level (\d+) (at night|in daytime)$/.exec(c.evoText || "");
+    if (!m) return null;
+    const night = TB.isNight ? TB.isNight() : false;
+    return (m[2] === "at night") === night ? +m[1] : null;
   };
   // after an item Ascension: learn the new form's moves up to its level that it never got (better ones replace the weakest)
   TB.catchUpMoves = function (m) {

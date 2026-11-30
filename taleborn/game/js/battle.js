@@ -15,6 +15,9 @@ window.TB = window.TB || {};
       forest: ["#9fd0a0", "#d8f0d0", "#5a9a48", "#3f7a36"],
       city: ["#2a2a5a", "#6a4a9a", "#8a8a9a", "#6a6a7a"],
       hangar: ["#5a6a7a", "#9aa8b8", "#7a7a84", "#5a5a64"],
+      comic: ["#3cb4ff", "#bfe8ff", "#f2c232", "#e0a020"],
+      comicnight: ["#3a2a7a", "#7a4ab8", "#5a5a7a", "#3a3a5a"],
+      space: ["#0a0a2a", "#2a2a5a", "#c8c8d8", "#9a9aac"],
     };
     const c = sets[kind] || sets.grass;
     let g = ctx.createLinearGradient(0, 0, 0, 560); g.addColorStop(0, c[0]); g.addColorStop(1, c[1]);
@@ -27,6 +30,11 @@ window.TB = window.TB || {};
         ctx.fillStyle = "rgba(255,170,200,0.8)"; ctx.beginPath(); ctx.ellipse(x, y, 9, 5, i + time, 0, 7); ctx.fill();
       }
     }
+    if (kind === "comic" || kind === "comicnight") {
+      ctx.fillStyle = "rgba(255,255,255,0.18)";
+      for (let y = 20; y < 540; y += 36) for (let x = (y / 36) % 2 ? 18 : 0; x < W; x += 36) { ctx.beginPath(); ctx.arc(x, y, 6, 0, 7); ctx.fill(); }
+    }
+    if (kind === "space") { ctx.fillStyle = "#fff"; for (let i = 0; i < 60; i++) ctx.fillRect((i * 331) % W, (i * 157) % 520, 3, 3); }
     // ground pads
     ctx.fillStyle = "rgba(0,0,0,0.13)";
     ctx.beginPath(); ctx.ellipse(1370, 430, 300, 70, 0, 0, 7); ctx.fill();
@@ -65,7 +73,7 @@ window.TB = window.TB || {};
         foeIdx: 0, me: S.party.find((m) => m.hp > 0),
         shake: { foe: 0, me: 0 }, flash: { foe: 0, me: 0 }, slide: 0, menu: null,
         foeStages: { atk: 0, def: 0 }, meStages: { atk: 0, def: 0 }, participants: new Set(),
-        endureUsed: false, hideFoe: false, hideMe: false,
+        endureUsed: false, hideFoe: false, hideMe: false, redeem: 0,
       };
       B.foe = () => B.foeTeam[B.foeIdx];
       const scene = {
@@ -87,6 +95,12 @@ window.TB = window.TB || {};
             const flick = B.flash.foe > 0 && Math.floor(B.time * 20) % 2;
             if (!flick) TB.drawCreature(foe.species, "front", sx, 60 + Math.sin(B.time * 2) * 4, 384, false, B.foeAlpha);
             hpBox(foe, 70 - (1 - B.slide) * 900, 70, false);
+            if (opts.redeem) {
+              const rx = 70 - (1 - B.slide) * 900, ry = 214;
+              TB.rr(rx, ry, 640, 52, 20, "#fffaf2", "#3a2a48", 5);
+              TB.text(B.redeem >= 3 ? "Halo! Ink it!" : "Redemption", rx + 24, ry + 10, 28, "#3a2a48", "left", 800);
+              for (let i = 0; i < 3; i++) TB.rr(rx + 300 + i * 104, ry + 12, 96, 28, 12, i < B.redeem ? "#ffd36a" : "#5a4a68");
+            }
           }
           if (opts.trainer && B.showTrainer) {
             const tim = opts.trainer.look && TB.img(opts.trainer.look.battle);
@@ -186,7 +200,8 @@ window.TB = window.TB || {};
         if (uc.types.includes(M.type)) dmg *= 1.5;
         const eff = TB.typeEffect(M.type, tc.types);
         dmg *= eff;
-        const crit = Math.random() < 1 / 16;
+        let crit = Math.random() < 1 / 16;
+        if (userIsMe && B.forceCrit) { crit = true; B.forceCrit = false; }
         if (crit) dmg *= 1.5;
         dmg *= 0.85 + Math.random() * 0.15;
         dmg = Math.max(1, Math.floor(dmg));
@@ -200,6 +215,7 @@ window.TB = window.TB || {};
       async function attack(userIsMe, mvSlot) {
         const user = userIsMe ? B.me : B.foe(), target = userIsMe ? B.foe() : B.me;
         if (user.hp <= 0 || target.hp <= 0) return;
+        if (!userIsMe && B.skipFoe) { B.skipFoe = false; await say(TB.monName(user) + " lets the turn pass."); return; }
         const M = TB.MOVES[mvSlot.id];
         await say((userIsMe || opts.sovereign ? "" : (opts.wild ? "The wild " : "The foe's ")) + TB.monName(user) + " used " + M.name + "!");
         const r = doMove(user, target, mvSlot, userIsMe);
@@ -210,12 +226,14 @@ window.TB = window.TB || {};
           if (opts.dmgMod) dmg = Math.max(1, Math.floor(opts.dmgMod(B, userIsMe, dmg)));
           // special rules (Sovereign Trials): opts.spare(B, mon) can leave your Echo at 1 HP instead of fainting it
           if (!userIsMe && opts.spare && target.hp - dmg <= 0 && opts.spare(B, target)) { dmg = target.hp - 1; B.spareNow = target; }
-          if (userIsMe) B.lastHitter = user;
+          if (userIsMe) { B.lastHitter = user; B.lastMyType = M.type; }
+          if (userIsMe && opts.redeem && B.redeem < 3 && (M.type === "Cape" || M.type === "Radiant")) { B.redeem++; B.redeemMsg = true; }
           target.hp = Math.max(0, target.hp - dmg);
           B.shake[userIsMe ? "foe" : "me"] = 0.4; B.flash[userIsMe ? "foe" : "me"] = 0.5;
           await TB.wait(450);
         }
         for (const m of r.msgs) await say(m);
+        if (B.redeemMsg) { B.redeemMsg = false; await say(B.redeem >= 3 ? "Good-guy energy! " + TB.monName(B.foe()) + " glows with a tiny halo!" : "Good-guy energy! The Redemption bar fills a little."); }
         if (B.spareNow) { const m = B.spareNow; B.spareNow = null; await say(TB.monName(m) + " hung on with 1 HP!"); }
         if (B.endureNow) { B.endureNow = false; await opts.endure(); }
       }
@@ -279,6 +297,7 @@ window.TB = window.TB || {};
           zone *= (1.15 - Math.min(c.stage, 5) * 0.08);
           zone = Math.max(0.3, Math.min(1.7, zone));
           if (ink.master) zone = Math.PI * 2;
+          if (opts.rescue) zone = Math.max(zone * 2.5, 4.4);
           if (TB.DBG && TB.DBG.alwaysCatch) zone = Math.PI * 2;
           let ang = 0, speed = 3.2, hits = 0, zoneStart = Math.random() * Math.PI * 2, done = false, msgT = 0, msg = "";
           B.ring = {
@@ -325,7 +344,8 @@ window.TB = window.TB || {};
       async function evolveCheck() {
         for (const m of S.party) {
           const c = TB.CREATURES[m.species];
-          if (c.evoLevel && m.level >= c.evoLevel && c.next && m.hp > 0) {
+          const lv = c.evoLevel || (TB.timedEvoLevel ? TB.timedEvoLevel(c) : null);
+          if (lv && m.level >= lv && c.next && m.hp > 0) {
             const nc = TB.CREATURES[c.next];
             // the Ascension animation (evolve.js); B stops it, and it will try again after the next win
             if (!(await TB.ascendScene(m.species, c.next, TB.monName(m)))) continue;
@@ -427,6 +447,7 @@ window.TB = window.TB || {};
           }
           B.turn = (B.turn || 0) + 1;
           if (opts.onTurn && B.me.hp > 0 && B.foe().hp > 0) await opts.onTurn(B);
+          if (B.forceEnd) { result = B.forceEnd; break battleLoop; }
           if (B.foe().hp <= 0 && opts.revive && (await opts.revive(B))) { B.flash.foe = 0.6; }
           // ---- faints ----
           if (B.foe().hp <= 0) {
@@ -475,12 +496,17 @@ window.TB = window.TB || {};
 
       async function bagMenu() {
         const usable = Object.keys(S.bag).filter((k) => S.bag[k] > 0 && (TB.ITEMS[k].heal || (TB.ITEMS[k].ink && opts.wild && !opts.respect && !opts.sovereign)));
+        if (opts.redeem) for (const k of Object.keys(S.bag)) if (S.bag[k] > 0 && TB.ITEMS[k] && TB.ITEMS[k].redeem && !usable.includes(k)) usable.push(k);
         if (!usable.length) { await say("Nothing useful in your bag right now."); return null; }
         const items = usable.map((k) => ({ label: TB.ITEMS[k].name + "  x" + S.bag[k], sub: TB.ITEMS[k].desc.slice(0, 40) }));
         const i = await grid(items, null, true);
         if (i < 0) return null;
         const id = usable[i];
-        if (TB.ITEMS[id].ink) { S.bag[id]--; return { type: "ink", ink: id }; }
+        if (TB.ITEMS[id].ink) {
+          if (opts.redeem && B.redeem < 3) { await say("The Ink won't stick! Fill its Redemption bar first (Cape or Radiant hits, or a Hero Snack)."); return null; }
+          S.bag[id]--; return { type: "ink", ink: id };
+        }
+        if (TB.ITEMS[id].redeem) { S.bag[id]--; B.redeem = Math.min(3, B.redeem + TB.ITEMS[id].redeem); await say("You toss a Hero Snack! " + TB.monName(B.foe()) + " munches it thoughtfully." + (B.redeem >= 3 ? " A little halo appears!" : "")); return { type: "item" }; }
         const m = await choosePartyMonHeal();
         if (!m) return null;
         S.bag[id]--;
@@ -507,7 +533,9 @@ window.TB = window.TB || {};
     const lvl = row[1] + Math.floor(Math.random() * (row[2] - row[1] + 1));
     const mon = TB.makeMon(TB.findSpecies(row[0]), lvl);
     const respect = TB.flag("SAK_RESPECT_ON") && row[4] === "respect" && Math.random() < 0.5;
-    const res = await TB.battle({ wild: mon, bg: TB.world.map.battleBg || "grass", respect });
+    // Capeworth: Hero Echoes are easy to Inscribe (Rescue), Villain Echoes need their Redemption bar filled first (Reform)
+    const kind = TB.world.map.realm === "Capeworth" && TB.capeKind ? TB.capeKind(mon) : null;
+    const res = await TB.battle({ wild: mon, bg: TB.world.map.battleBg || "grass", respect, redeem: kind === "villain", rescue: kind === "hero" });
     if (res === "lose") await TB.whiteout();
     return res;
   };
