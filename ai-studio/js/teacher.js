@@ -57,7 +57,13 @@ async function overview() {
   const t = d.totals;
   const students = d.students.filter(s => s.role === 'student');
   const maxDay = Math.max(1, ...d.days.map(x => x.credits));
+  const waiting = d.students.filter(s => s.status === 'pending').length;
   $('view').innerHTML = `
+    <div class="card" style="margin-bottom:16px;display:flex;gap:18px;align-items:center;flex-wrap:wrap">
+      <div><div class="small muted"><b>Class code</b> (students type this the first time)</div>
+      <div id="classCode" style="font-family:var(--font-head);font-size:2rem;font-weight:700;letter-spacing:.06em;color:var(--navy-800)">${esc(d.settings.join_code || 'Not set')}</div></div>
+      <div class="small muted" style="flex:1;min-width:220px">Students choose <b>I'm new</b>, type the code, their first name and last initial, and a PIN. Change the code in <a href="#settings">Limits and settings</a> to stop new sign-ups.${waiting ? `<br><b style="color:var(--amber-d)">${waiting} new student${waiting === 1 ? ' is' : 's are'} waiting for you to let them in.</b>` : ''}</div>
+    </div>
     <div class="tiles">
       <div class="tile"><div class="k">Spent today</div><div class="v num">${money(t.today)}</div><div class="s">${fmtCredits(t.today)} credits · ${t.builds_today} builds</div></div>
       <div class="tile"><div class="k">Spent this week</div><div class="v num">${money(t.week)}</div><div class="s">${fmtCredits(t.week)} credits</div></div>
@@ -80,7 +86,7 @@ async function overview() {
         const daily = s.daily_override ?? d.settings.daily_credits;
         const pct = daily ? Math.min(100, (s.today / daily) * 100) : 100;
         return `<tr>
-          <td><b>${esc(s.name)}</b>${s.role === 'teacher' ? ' <span class="chip ai">teacher</span>' : ''}<br><span class="small muted">${esc(s.email)}</span></td>
+          <td><b>${esc(s.name)}</b>${s.role === 'teacher' ? ' <span class="chip ai">teacher</span>' : ''}<br>${s.email.startsWith('s:') || s.email === 'teacher' ? '' : `<span class="small muted">${esc(s.email)}</span>`}${s.status === 'pending' ? ' <span class="chip wait">waiting</span>' : ''}</td>
           <td class="n">${fmtCredits(s.today)}<span class="ubar ${pct >= 100 ? 'full' : ''}"><i style="width:${pct}%"></i></span></td>
           <td class="n">${fmtCredits(s.week)}</td>
           <td class="n">${money(s.total)}</td>
@@ -88,10 +94,13 @@ async function overview() {
           <td class="n">${s.projects}</td>
           <td class="small">${s.last_seen ? when(s.last_seen) : ''}</td>
           <td><input type="number" min="0" step="1" style="width:84px" data-limit="${esc(s.email)}" value="${s.daily_override ?? ''}" placeholder="${d.settings.daily_credits}" aria-label="Daily credit limit for ${esc(s.name)}"></td>
-          <td>${s.role === 'teacher' ? '' : `<button class="btn sm ${s.status === 'blocked' ? 'go' : 'bad'}" data-block="${esc(s.email)}" data-to="${s.status === 'blocked' ? 'active' : 'blocked'}">${s.status === 'blocked' ? 'Unpause' : 'Pause'}</button>`}</td>
+          <td><div class="row" style="flex-wrap:nowrap">${s.role === 'teacher' ? '' : s.status === 'pending'
+            ? `<button class="btn sm go" data-block="${esc(s.email)}" data-to="active">Let in</button>`
+            : `<button class="btn sm ${s.status === 'blocked' ? 'go' : 'bad'}" data-block="${esc(s.email)}" data-to="${s.status === 'blocked' ? 'active' : 'blocked'}">${s.status === 'blocked' ? 'Unpause' : 'Pause'}</button>`}
+            ${s.role === 'teacher' ? '' : `<button class="btn ghost sm" data-reset="${esc(s.email)}" data-name="${esc(s.name)}">Reset PIN</button>`}</div></td>
           <td><button class="btn ghost sm" data-act="${esc(s.email)}">Activity</button></td>
         </tr>`;
-      }).join('') || '<tr><td colspan="10" class="muted">No one has signed in yet. Share the studio link in Google Classroom.</td></tr>'}</tbody>
+      }).join('') || '<tr><td colspan="10" class="muted">No one has signed in yet. Post the studio link in Google Classroom and put the class code on the board.</td></tr>'}</tbody>
     </table></div>
     <p class="small muted">Credits: 1 credit = $0.01 of Claude API cost. Leave a daily limit blank to use the class limit (${d.settings.daily_credits}); type a number to give one student more or less.</p>`;
 
@@ -101,6 +110,10 @@ async function overview() {
   });
   document.querySelectorAll('[data-block]').forEach(b => b.onclick = async () => {
     try { await api('/api/admin/students', { json: { email: b.dataset.block, status: b.dataset.to } }); overview(); } catch (e) { toast(e.message, true); }
+  });
+  document.querySelectorAll('[data-reset]').forEach(b => b.onclick = async () => {
+    if (b.dataset.armed !== '1') { b.dataset.armed = '1'; b.textContent = 'Click again to reset'; return; }
+    try { await api('/api/admin/students', { json: { email: b.dataset.reset, reset_pin: true } }); toast(`${b.dataset.name} can now choose "I'm new" to pick a new PIN`); overview(); } catch (e) { toast(e.message, true); }
   });
   document.querySelectorAll('[data-act]').forEach(b => b.onclick = () => { actFilter = b.dataset.act; location.hash = 'activity'; });
 }
@@ -222,6 +235,7 @@ async function settings() {
         <h3>Credits</h3>
         <div class="field"><label for="daily">Credits per student per day</label><input type="number" id="daily" min="0" value="${s.daily_credits}"><span class="hint">1 credit = $0.01. A Haiku build is about 1 credit; Sonnet about 8.</span></div>
         <div class="field"><label for="weekly">Credits per student per week</label><input type="number" id="weekly" min="0" value="${s.weekly_credits}"></div>
+        <div class="field"><label for="classcap">Whole-class cap per day</label><input type="number" id="classcap" min="0" value="${s.class_daily_credits || 0}"><span class="hint">Builds stop for everyone once the class uses this many credits in a day. 0 = no cap.</span></div>
         <p class="small muted" id="estimate"></p>
       </div>
       <div class="card">
@@ -243,7 +257,8 @@ async function settings() {
         <div class="row" style="margin:8px 0"><input type="time" id="hstart" value="${s.hours.start}" style="width:auto" aria-label="Start time"> to <input type="time" id="hend" value="${s.hours.end}" style="width:auto" aria-label="End time"></div>
         <div class="row" style="margin-bottom:10px">${DAYS.map((d, i) => `<label class="check" style="margin:0"><input type="checkbox" data-day="${i}" ${s.hours.days.includes(i) ? 'checked' : ''}> ${d}</label>`).join('')}</div>
         <div class="field"><label for="tz">Time zone</label><input type="text" id="tz" value="${esc(s.timezone)}"><span class="hint">Daily credits reset at midnight here.</span></div>
-        <div class="field"><label for="join">Class code</label><input type="text" id="join" value="${esc(s.join_code)}" placeholder="Leave blank to let any school account join"><span class="hint">New students must type this the first time they sign in.</span></div>
+        <div class="field"><label for="join">Class code</label><input type="text" id="join" value="${esc(s.join_code)}"><span class="hint">New students type this to make an account. Change it to stop new sign-ups; leave it blank to get a new random code.</span></div>
+        <label class="check"><input type="checkbox" id="approve" ${s.require_approval ? 'checked' : ''}> New students wait for me to let them in before they can build</label>
         <label class="check"><input type="checkbox" id="paused" ${s.paused ? 'checked' : ''}> Pause all students now</label>
       </div>
     </div>
@@ -268,6 +283,7 @@ async function settings() {
       extra_rules: $('rules').value,
       hours: { enabled: $('hours').checked, start: $('hstart').value, end: $('hend').value, days: [...document.querySelectorAll('[data-day]')].filter(c => c.checked).map(c => Number(c.dataset.day)) },
       timezone: $('tz').value.trim(), join_code: $('join').value.trim(), paused: $('paused').checked,
+      require_approval: $('approve').checked, class_daily_credits: Number($('classcap').value),
     };
     try { await api('/api/admin/settings', { method: 'PUT', json: next }); toast('Settings saved'); settings(); } catch (er) { toast(er.message, true); }
   };

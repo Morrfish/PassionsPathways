@@ -40,6 +40,7 @@ async function refreshMe() {
   const msgs = [];
   if (st.me.mock) msgs.push(['info', 'Test mode: builds use a sample app, not the real Claude. No real cost.']);
   if (user.status === 'blocked') msgs.push(['', 'Your access to AI Studio is paused. Talk to your teacher.']);
+  else if (user.status === 'pending') msgs.push(['', 'Welcome! Your teacher needs to let you in before you can build. You can look at the templates until then.']);
   else if (settings.paused && user.role !== 'teacher') msgs.push(['', 'Your teacher has paused AI Studio. You can still look at and edit your apps.']);
   else if (!settings.open && user.role !== 'teacher') msgs.push(['', `AI Studio builds are open ${settings.hours.start} to ${settings.hours.end} on school days.`]);
   const b = $('banner');
@@ -287,7 +288,7 @@ function paintPane() {
 
 function lockControls() {
   const s = st.me.settings, u = st.me.user;
-  const closed = u.role !== 'teacher' && (s.paused || !s.open || u.status === 'blocked');
+  const closed = u.role !== 'teacher' && (s.paused || !s.open || u.status === 'blocked' || u.status === 'pending');
   for (const id of ['buildBtn', 'coachBtn', 'explainBtn']) { const b = $(id); if (b) b.disabled = st.busy || closed || (id === 'explainBtn' && !st.cur.viewId); }
   const nb = $('newBtn'); if (nb) nb.disabled = st.busy;
 }

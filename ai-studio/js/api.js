@@ -32,7 +32,8 @@ export async function api(path, opts = {}) {
   } catch {
     throw new ApiError(0, { error: "Can't reach AI Studio. Check your internet connection." });
   }
-  if (res.status === 401 && !path.includes('login')) { signOut(); throw new ApiError(401, { error: 'Please sign in again.' }); }
+  const signingIn = /^\/api\/(signin|join|teacher-login|login|dev-login)$/.test(path);
+  if (res.status === 401 && !signingIn) { signOut(); throw new ApiError(401, { error: 'Please sign in again.' }); }
   if (opts.raw) {
     if (!res.ok) throw new ApiError(res.status, await res.json().catch(() => ({})));
     return res;

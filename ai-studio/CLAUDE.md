@@ -6,7 +6,10 @@ Students in *Foundations of Artificial Intelligence* (high school, Google Classr
 - Static front end (GitHub Pages, ES modules, no build step): `index.html` (sign-in), `studio.html` + `js/studio.js` (student), `teacher.html` + `js/teacher.js` (dashboard).
 - `js/templates.js` is shared: the server imports it to rebuild template prompts, so "templates only" mode can't be bypassed. Keep template ids stable.
 - `js/preview.js` runs student apps in a sandboxed iframe (no `allow-same-origin`) with a CSP that blocks all network. Never add `allow-same-origin` or open student HTML in a same-origin tab: it would expose the sign-in token.
-- `worker/` is the Cloudflare Worker: `src/index.js` (routes, limits, streaming), `src/ai.js` (models, prices, system prompt, mock mode), `src/lib.js` (settings, tokens, Google ID token check). D1 schema in `worker/schema.sql`.
+- `worker/` is the Cloudflare Worker: `src/index.js` (routes, limits, streaming), `src/ai.js` (models, prices, system prompt, mock mode), `src/lib.js` (settings, tokens, PINs, lockout, optional Google ID token check). D1 schema in `worker/schema.sql`.
+
+## Sign-in
+Students: class code + first name/last initial + PIN (`/api/join`, `/api/signin`); user key is `s:` + name. Teacher: `TEACHER_PASSWORD` secret (`/api/teacher-login`). Google sign-in still works if `GOOGLE_CLIENT_ID` is set. 5 wrong tries lock a name for 15 minutes.
 
 ## Rules
 1. The Anthropic API key lives only in the Worker secret. Never put it in front-end code or the repo.
@@ -17,15 +20,15 @@ Students in *Foundations of Artificial Intelligence* (high school, Google Classr
 6. Brand and footer match the AI Lab: navy/cyan/amber, Atkinson Hyperlegible + Bricolage Grotesque, TECH footer with Dr. Morris's name and email.
 
 ## Testing
-Test mode needs no API key (`MOCK_AI`, `DEV_LOGIN`):
+Test mode needs no API key (`MOCK_AI`, `DEV_LOGIN`; teacher password `test-teacher-pass`). After a schema change, add a `worker/migrate-NNN-*.sql` file and run it on the live database.
 ```
 cd worker && npm install && npm run db:init:local && npm run dev   # terminal 1
 python3 -m http.server 8080                                         # terminal 2, from ai-studio/
-node tests/e2e.mjs                                                  # 17 checks, needs Playwright
+node tests/e2e.mjs                                                  # 22 checks, needs Playwright
 ```
 
 ## Good next tasks
-- Not yet tested against the real Claude API or real Google sign-in (needs the teacher's keys).
+- Not yet tested against the real Claude API.
 - Assignments: tie a template to a due date and see submissions in one place.
 - Class gallery of approved apps that students can remix.
 - Side-by-side model comparison on the same prompt.

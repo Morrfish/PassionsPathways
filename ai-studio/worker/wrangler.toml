@@ -4,6 +4,8 @@ main = "src/index.js"
 account_id = "2ca47018224838e9841815ff2de12e36"
 compatibility_date = "2026-10-01"
 compatibility_flags = ["nodejs_compat"]
+# Keep settings added in the Cloudflare dashboard when deploying.
+keep_vars = true
 
 [vars]
 # Your Google Cloud OAuth "Web application" client ID (see SETUP.md, step 3).
@@ -12,12 +14,15 @@ GOOGLE_CLIENT_ID = ""
 ALLOWED_DOMAINS = "blufftonschools.org"
 # Teacher accounts (comma-separated). These open the teacher dashboard.
 TEACHER_EMAILS = "morrisc@blufftonschools.org"
+# Name shown when you sign in with the teacher password.
+TEACHER_NAME = "Dr. Morris"
 # Where the website lives (for browser security). Use "*" while testing.
 ALLOWED_ORIGINS = "https://morrfish.github.io"
 
 # Secrets are NOT stored here. Set them with:
 #   npx wrangler secret put ANTHROPIC_API_KEY
 #   npx wrangler secret put SESSION_SECRET
+#   npx wrangler secret put TEACHER_PASSWORD
 
 [[d1_databases]]
 binding = "DB"

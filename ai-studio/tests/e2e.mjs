@@ -8,18 +8,39 @@ const { chromium } = createRequire(import.meta.url)('playwright');
 const SITE = 'http://localhost:8080';
 const shots = process.argv[2];
 const run = Date.now().toString(36);
-const student = `kid${run}@blufftonschools.org`;
-const teacher = 'morrisc@blufftonschools.org';
+const studentName = `Kid ${run.replace(/\d/g, '')} Q.`; // names are letters only
+const PIN = '4321';
+const TEACHER_PASSWORD = 'test-teacher-pass'; // matches the dev script in worker/package.json
+let classCode = '';
 let step = 0;
 const ok = msg => console.log(`  ok ${++step} - ${msg}`);
 const fail = msg => { throw new Error(msg); };
 
-async function signIn(page, email) {
+async function fresh(page) {
   await page.goto(SITE + '/css/studio.css'); // a page that never redirects
   await page.evaluate(() => localStorage.clear());
   await page.goto(SITE + '/index.html');
-  await page.fill('#devemail', email);
-  await page.click('#dev button');
+}
+async function teacherIn(page) {
+  await fresh(page);
+  await page.click('#tswitch');
+  await page.fill('#tpass', TEACHER_PASSWORD);
+  await page.click('#teacherForm button');
+}
+async function studentNew(page) {
+  await fresh(page);
+  await page.click('#seg [data-mode="new"]');
+  await page.fill('#code', classCode.toLowerCase()); // codes are not case-sensitive
+  await page.fill('#name', studentName);
+  await page.fill('#pin', PIN);
+  await page.fill('#pin2', PIN);
+  await page.click('#goBtn');
+}
+async function studentIn(page, pin = PIN) {
+  await fresh(page);
+  await page.fill('#name', studentName.toLowerCase());
+  await page.fill('#pin', pin);
+  await page.click('#goBtn');
 }
 
 const browser = await chromium.launch();
@@ -30,14 +51,30 @@ page.on('pageerror', e => errors.push(e.message));
 
 try {
   // teacher first, so the class settings exist and the class code is off
-  await signIn(page, teacher);
+  await page.goto(SITE + '/index.html');
+  await page.click('#tswitch');
+  await page.fill('#tpass', 'wrong-password');
+  await page.click('#teacherForm button');
+  await page.waitForSelector('#err:not(:empty)');
+  ok('a wrong teacher password is refused');
+  await teacherIn(page);
   await page.waitForURL(/teacher\.html/);
   await page.waitForSelector('.tiles');
+  classCode = (await page.textContent('#classCode')).trim();
+  if (!/^[A-Z]+-\d+$/.test(classCode)) fail('class code not shown: ' + classCode);
   if ((await page.textContent('#pauseBtn')).includes('Resume')) { await page.click('#pauseBtn'); await page.waitForSelector('text=Pause students'); }
-  ok('teacher lands on the dashboard');
+  ok('teacher lands on the dashboard and sees class code ' + classCode);
 
-  // student builds from a template
-  await signIn(page, student);
+  // a new student makes an account with the class code
+  await fresh(page);
+  await page.click('#seg [data-mode="new"]');
+  await page.fill('#code', 'WRONG-1');
+  await page.fill('#name', studentName);
+  await page.fill('#pin', PIN); await page.fill('#pin2', PIN);
+  await page.click('#goBtn');
+  await page.waitForSelector('#err:not(:empty)');
+  ok('a wrong class code is refused');
+  await studentNew(page);
   await page.waitForURL(/studio\.html/);
   await page.waitForSelector('.tcard');
   if (shots) await page.screenshot({ path: `${shots}/1-home.png` });
@@ -100,13 +137,13 @@ try {
   ok('download request is sent');
 
   // teacher approves
-  await signIn(page, teacher);
+  await teacherIn(page);
   await page.waitForURL(/teacher\.html/);
   await page.waitForSelector('.tiles');
   if (shots) await page.screenshot({ path: `${shots}/4-teacher.png`, fullPage: true });
   await page.click('.ttabs button[data-tab="approvals"]');
   await page.waitForSelector('.req');
-  const card = page.locator('.req', { hasText: 'Quiz game' }).filter({ hasText: student.split('@')[0] }).first();
+  const card = page.locator('.req', { hasText: 'Quiz game' }).filter({ hasText: studentName }).first();
   await card.locator('input[type=text]').fill('Nice work!');
   if (shots) await page.screenshot({ path: `${shots}/5-approvals.png` });
   await card.locator('[data-dec="approved"]').click();
@@ -127,7 +164,10 @@ try {
   ok('teacher pauses students');
 
   // student downloads, and can't build while paused
-  await signIn(page, student);
+  await studentIn(page, '0000');
+  await page.waitForSelector('#err:not(:empty)');
+  ok('a wrong PIN is refused');
+  await studentIn(page);
   await page.waitForSelector('.plist button');
   await page.click('.plist button');
   await page.waitForSelector('#dlBtn');
@@ -138,11 +178,20 @@ try {
   if (!(await page.isVisible('#banner'))) fail('pause banner missing');
   ok('paused students cannot build');
 
-  // unpause for the next run
-  await signIn(page, teacher);
-  await page.waitForSelector('#pauseBtn');
+  // teacher unpauses and resets the student's PIN
+  await teacherIn(page);
   await page.waitForSelector('.tiles');
-  if ((await page.textContent('#pauseBtn')).includes('Resume')) { await page.click('#pauseBtn'); await page.waitForTimeout(400); }
+  if ((await page.textContent('#pauseBtn')).includes('Resume')) { await page.click('#pauseBtn'); await page.waitForSelector('text=Pause students'); }
+  await page.waitForSelector('.tiles');
+  const row = page.locator('tr', { hasText: studentName });
+  await row.locator('[data-reset]').click();
+  await row.locator('[data-reset]').click();
+  await page.waitForSelector('text=can now choose');
+  ok('teacher resets a PIN');
+  await studentNew(page);
+  await page.waitForURL(/studio\.html/);
+  await page.waitForSelector('.plist button');
+  ok('student picks a new PIN and keeps their apps');
 
   if (errors.length) fail('page errors: ' + errors.join(' | '));
   console.log(`\nAll ${step} checks passed.`);

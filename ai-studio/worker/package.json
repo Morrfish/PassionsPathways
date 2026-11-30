@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "wrangler dev --local --port 8787 --var DEV_LOGIN:true --var MOCK_AI:true --var SESSION_SECRET:local-testing-secret-0000 --var ALLOWED_ORIGINS:*",
+    "dev": "wrangler dev --local --port 8787 --var DEV_LOGIN:true --var MOCK_AI:true --var SESSION_SECRET:local-testing-secret-0000 --var ALLOWED_ORIGINS:* --var TEACHER_PASSWORD:test-teacher-pass",
     "deploy": "wrangler deploy",
     "db:init": "wrangler d1 execute ai-studio --remote --file=schema.sql",
     "db:init:local": "wrangler d1 execute ai-studio --local --file=schema.sql"

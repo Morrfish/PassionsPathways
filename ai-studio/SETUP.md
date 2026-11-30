@@ -1,6 +1,6 @@
 # AI Studio setup guide
 
-AI Studio lets students build small web apps with Claude, using your Claude API credits, inside limits you set. This guide takes about an hour the first time.
+AI Studio lets students build small web apps with Claude, using your Claude API credits, inside limits you set. This guide takes about 20 minutes.
 
 **How the pieces fit**
 
@@ -10,7 +10,7 @@ AI Studio lets students build small web apps with Claude, using your Claude API 
 | Server | A Cloudflare Worker (the `worker/` folder) | Keeps your API key secret, checks sign-ins, enforces limits, saves projects |
 | Database | Cloudflare D1 (free) | Students, projects, versions, usage, download requests |
 | AI | Your Claude API account | Builds the apps |
-| Sign-in | Google | Students use their school Google accounts |
+| Sign-in | Built in | Class code, name and PIN; a password for the teacher |
 
 Your API key only ever lives on the server. Students never see it, and the website never has it.
 
@@ -39,63 +39,49 @@ Asking for changes to a big app costs more than a first build, because Claude re
 1. Sign up at **dash.cloudflare.com** (free).
 2. Recommended: the **Workers Paid** plan ($5/month). The free plan caps the computing time of each request, and streaming a long app can hit that cap. You can start on free and upgrade if students see "Something went wrong while building."
 
-## 3. Google sign-in
+## 3. Put the server online
 
-1. Go to **console.cloud.google.com** signed in with your **school** Google account, and create a project named "AI Studio".
-2. **APIs & Services → OAuth consent screen.** Choose **Internal** (only people in your school's Google Workspace can sign in). App name: AI Studio. Support email: yours.
-3. **APIs & Services → Credentials → Create credentials → OAuth client ID.**
-   - Application type: **Web application**
-   - Authorized JavaScript origins: `https://morrfish.github.io` and `http://localhost:8080`
-4. Copy the **Client ID** (it ends in `.apps.googleusercontent.com`).
-5. **Ask your district IT** to allow it. Google Workspace for Education often blocks apps for students under 18 until an admin marks them as trusted (Admin console → Security → Access and data control → API controls → App access control). Give them the Client ID.
-
-## 4. Put the server online
-
-You need Node.js installed (nodejs.org). In a terminal:
+Already done for this class: the server runs at `https://ai-studio.macknmorris.workers.dev` with its database. To set up a new copy from scratch, install Node.js, then:
 
 ```bash
 cd ai-studio/worker
 npm install
 npx wrangler login
-npx wrangler d1 create ai-studio
-```
-
-The last command prints a `database_id`. Paste it into `worker/wrangler.toml` in place of `REPLACE_WITH_YOUR_DATABASE_ID`. In the same file, set:
-
-- `GOOGLE_CLIENT_ID`: the Client ID from step 3
-- `ALLOWED_DOMAINS`: your school's email domain (already `blufftonschools.org`)
-- `TEACHER_EMAILS`: your email (add a co-teacher with a comma)
-
-Then:
-
-```bash
+npx wrangler d1 create ai-studio        # paste the database_id it prints into wrangler.toml
 npm run db:init
-npx wrangler secret put ANTHROPIC_API_KEY
-npx wrangler secret put SESSION_SECRET
+npx wrangler secret put SESSION_SECRET  # any long random text
 npx wrangler deploy
 ```
 
-- For `ANTHROPIC_API_KEY`, paste the key from step 1.
-- For `SESSION_SECRET`, paste any long random text (40+ characters, mash the keyboard). It signs student sessions.
-- `deploy` prints your server address, like `https://ai-studio.yourname.workers.dev`.
+Put the address `deploy` prints into `API_BASE` in `ai-studio/js/config.js`.
 
-## 5. Point the website at the server
+## 4. Add your two secrets in Cloudflare
 
-Edit `ai-studio/js/config.js`:
+In **dash.cloudflare.com** → **Workers & Pages** → **ai-studio** → **Settings** → **Variables and Secrets** → **+ Add**. Add each of these with **Type: Secret** (not Text, which gets wiped when the server is updated):
 
-- `API_BASE`: the address from `deploy`
-- `GOOGLE_CLIENT_ID`: the Client ID from step 3
+| Name | Value |
+|---|---|
+| `ANTHROPIC_API_KEY` | your `sk-ant-...` key from step 1 |
+| `TEACHER_PASSWORD` | a password you choose (8+ characters) for the teacher dashboard |
 
-Commit and push. GitHub Pages publishes it in a minute or two.
+Leave `SESSION_SECRET` alone; it keeps students signed in.
 
-## 6. First run
+## 5. First run
 
-1. Open `https://morrfish.github.io/PassionsPathways/ai-studio/` and sign in. Your email is in `TEACHER_EMAILS`, so you land on the **teacher dashboard**.
-2. Open **Limits and settings**. Check the daily and weekly credits, which models are on, and class hours. Optionally set a **class code**.
-3. Click **Open the studio** and build one app yourself to check everything works.
-4. Post the link in **Google Classroom**.
+1. Open `https://morrfish.github.io/PassionsPathways/ai-studio/`, click **Teacher sign-in**, and use your teacher password.
+2. The dashboard shows your **class code**. Check **Limits and settings**: daily and weekly credits, models, class hours, the whole-class daily cap, and whether new students wait for you to let them in.
+3. Click **Open the studio** and build one app yourself to check the Claude key works.
+4. Post the link in **Google Classroom** and put the class code on the board.
 
----
+## How students sign in
+
+- **First time:** **I'm new** → class code, first name and last initial ("Ava M."), and a 4 to 8 digit PIN.
+- **After that:** **Sign in** → name and PIN.
+- **Forgot a PIN:** on the dashboard, click **Reset PIN** next to their name (twice to confirm). They choose **I'm new** and pick a new PIN; their apps stay.
+- 5 wrong PINs lock that name for 15 minutes.
+- To stop new sign-ups (for example, after everyone has joined), change the class code.
+
+Google sign-in is optional and off. To turn it on later, create an OAuth client ID in Google Cloud and put it in `GOOGLE_CLIENT_ID` in both `js/config.js` and `worker/wrangler.toml`.
 
 ## Everyday use
 
@@ -119,13 +105,14 @@ In a second terminal, from `ai-studio/`:
 python3 -m http.server 8080
 ```
 
-Open `http://localhost:8080` and use the test sign-in box. `morrisc@blufftonschools.org` opens the teacher dashboard; any other email is a student. The automated check is `node tests/e2e.mjs` (needs Playwright).
+Open `http://localhost:8080`. The teacher password is `test-teacher-pass`; the dashboard shows the class code students use. The automated check is `node tests/e2e.mjs` (needs Playwright).
 
 To try test mode with real Claude, remove `--var MOCK_AI:true` from the `dev` script in `worker/package.json` and put `ANTHROPIC_API_KEY=...` in a file named `worker/.dev.vars` (already ignored by git).
 
 ## Privacy and safety
 
-- Prompts and app code go to Anthropic's API to be processed. Student names and emails are **not** sent; each request carries only an anonymous ID.
+- AI Studio doesn't collect emails. Students give only a first name and last initial.
+- Prompts and app code go to Anthropic's API to be processed. Student names are **not** sent; each request carries only an anonymous ID.
 - Anthropic does not train its models on API data by default.
 - Every build gets school rules from the server (appropriate content, no tools for cheating, phishing or collecting personal information). You can add your own rules in **Limits and settings**.
 - Student apps run in a locked-down preview: they can't reach the internet, this website, or the student's sign-in.

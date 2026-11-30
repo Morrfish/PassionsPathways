@@ -3,6 +3,7 @@
 import {
   HttpError, cors, json, id, body, dayAndWeek, withinHours, getSettings, saveSettings, DEFAULT_SETTINGS,
   makeToken, readToken, verifyGoogle, teacherEmails, domainAllowed,
+  randomSalt, hashPin, sameText, cleanName, studentKey, makeJoinCode, checkLock, noteFailure, clearFailures,
 } from './lib.js';
 import { MODELS, creditsFor, buildSystem, buildUserMessage, splitReply, streamBuild, quickAsk, COACH_SYSTEM, EXPLAIN_SYSTEM, useMock } from './ai.js';
 import { renderTemplate, findTemplate } from '../../js/templates.js';
@@ -33,6 +34,9 @@ async function route(req, env, ctx) {
   let mt;
 
   if (p === '/api/health') return json({ ok: true, mock: useMock(env) });
+  if (p === '/api/join' && m === 'POST') return join(req, env);
+  if (p === '/api/signin' && m === 'POST') return signin(req, env);
+  if (p === '/api/teacher-login' && m === 'POST') return teacherLogin(req, env);
   if (p === '/api/login' && m === 'POST') return login(req, env);
   if (p === '/api/dev-login' && m === 'POST') return devLogin(req, env);
 
@@ -166,6 +170,71 @@ async function login(req, env) {
   return json(await upsertUser(env, g.email, g.name, b.join_code));
 }
 
+// ---------- class code + name + PIN (no Google needed) ----------
+function checkPin(pin) {
+  const p = String(pin || '');
+  if (!/^\d{4,8}$/.test(p)) throw new HttpError(400, 'Your PIN must be 4 to 8 digits.');
+  return p;
+}
+
+async function join(req, env) {
+  const b = await body(req);
+  const s = await getSettings(env);
+  if (!s.join_code) throw new HttpError(403, "Your teacher hasn't opened the class yet.");
+  if (String(b.code || '').trim().toUpperCase() !== s.join_code.toUpperCase()) throw new HttpError(403, 'That class code is not right. Check the board or ask your teacher.');
+  const name = cleanName(b.name);
+  const pin = checkPin(b.pin);
+  const key = studentKey(name);
+  const existing = await env.DB.prepare('SELECT email, pin_hash FROM users WHERE email = ?').bind(key).first();
+  if (existing && existing.pin_hash) throw new HttpError(409, 'Someone already uses that name. If it\'s you, choose "Sign in". If not, add more of your last name.');
+  const salt = randomSalt(), hash = await hashPin(env, salt, pin), now = Date.now();
+  const status = s.require_approval ? 'pending' : 'active';
+  if (existing) {
+    // The teacher reset this student's PIN: they choose a new one here.
+    await env.DB.prepare('UPDATE users SET pin_hash = ?, pin_salt = ?, last_seen = ? WHERE email = ?').bind(hash, salt, now, key).run();
+  } else {
+    await env.DB.prepare('INSERT INTO users (email, name, role, status, pin_hash, pin_salt, created_at, last_seen) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
+      .bind(key, name, 'student', status, hash, salt, now, now).run();
+  }
+  await clearFailures(env, key);
+  return json({ email: key, name, role: 'student', token: await makeToken(env, key) });
+}
+
+async function signin(req, env) {
+  const b = await body(req);
+  const name = cleanName(b.name);
+  const key = studentKey(name);
+  await checkLock(env, key);
+  const u = await env.DB.prepare('SELECT * FROM users WHERE email = ?').bind(key).first();
+  if (!u) throw new HttpError(404, 'No one has that name yet. Choose "I\'m new" to make your account.');
+  if (!u.pin_hash) throw new HttpError(409, 'Your teacher reset your PIN. Choose "I\'m new" and pick a new one.');
+  const pin = String(b.pin || '');
+  if (!sameText(await hashPin(env, u.pin_salt, pin), u.pin_hash)) {
+    await noteFailure(env, key);
+    throw new HttpError(401, 'That PIN is not right. After 5 wrong tries, your name is locked for 15 minutes.');
+  }
+  await clearFailures(env, key);
+  await env.DB.prepare('UPDATE users SET last_seen = ? WHERE email = ?').bind(Date.now(), key).run();
+  return json({ email: key, name: u.name, role: u.role, token: await makeToken(env, key) });
+}
+
+async function teacherLogin(req, env) {
+  if (!env.TEACHER_PASSWORD || env.TEACHER_PASSWORD.length < 8) throw new HttpError(500, 'The teacher password is not set up yet. Add TEACHER_PASSWORD in Cloudflare (see SETUP.md).');
+  const b = await body(req);
+  await checkLock(env, 'teacher');
+  if (!sameText(String(b.password || ''), env.TEACHER_PASSWORD)) {
+    await noteFailure(env, 'teacher');
+    throw new HttpError(401, 'That password is not right.');
+  }
+  await clearFailures(env, 'teacher');
+  const key = 'teacher', now = Date.now();
+  await env.DB.prepare("INSERT INTO users (email, name, role, created_at, last_seen) VALUES (?, ?, 'teacher', ?, ?) ON CONFLICT(email) DO UPDATE SET role = 'teacher', last_seen = excluded.last_seen")
+    .bind(key, env.TEACHER_NAME || 'Teacher', now, now).run();
+  const s = await getSettings(env);
+  if (!s.join_code) await saveSettings(env, { ...s, join_code: makeJoinCode() });
+  return json({ email: key, name: env.TEACHER_NAME || 'Teacher', role: 'teacher', token: await makeToken(env, key) });
+}
+
 // Local testing only: sign in as anyone without Google. Never set DEV_LOGIN on the real server.
 async function devLogin(req, env) {
   if (env.DEV_LOGIN !== 'true') throw new HttpError(404, 'Not found.');
@@ -221,12 +290,18 @@ async function meInfo(env, me, s) {
 // Throws if this person can't spend credits right now.
 async function gate(env, me, s, nick) {
   if (me.role !== 'teacher') {
+    if (me.status === 'pending') throw new HttpError(403, 'Your teacher needs to let you in before you can build. You can look around until then.');
     if (s.paused) throw new HttpError(423, 'Your teacher has paused AI Studio for now.');
     if (!withinHours(s)) throw new HttpError(423, `AI Studio is open ${s.hours.start} to ${s.hours.end} on school days.`);
     const lim = limitsFor(me, s);
     const sp = await spent(env, me.email, s);
     if (sp.today >= lim.daily) throw new HttpError(402, `You've used today's ${lim.daily} credits. They refill tomorrow.`);
     if (sp.week >= lim.weekly) throw new HttpError(402, `You've used this week's ${lim.weekly} credits. They refill on Monday.`);
+    if (s.class_daily_credits > 0) {
+      const { day } = dayAndWeek(Date.now(), s.timezone);
+      const all = await env.DB.prepare('SELECT COALESCE(SUM(credits), 0) AS c FROM usage WHERE day = ?').bind(day).first();
+      if (all.c >= s.class_daily_credits) throw new HttpError(402, 'The class has used all of today\'s AI credits. They refill tomorrow.');
+    }
   }
   if (nick && (!MODELS[nick] || (!s.models[nick] && me.role !== 'teacher'))) throw new HttpError(400, 'That model is not turned on for your class.');
   const busy = await env.DB.prepare("SELECT id FROM usage WHERE email = ? AND status = 'running' AND created_at > ?").bind(me.email, Date.now() - 180_000).first();
@@ -453,6 +528,10 @@ async function admin(p, m, req, url, env, s) {
     if (!u) throw new HttpError(404, 'That student was not found.');
     const num = v => (v === null || v === '' || v === undefined) ? null : Math.max(0, Number(v) || 0);
     if ('status' in b) await env.DB.prepare('UPDATE users SET status = ? WHERE email = ?').bind(b.status === 'blocked' ? 'blocked' : 'active', email).run();
+    if (b.reset_pin) {
+      await env.DB.prepare('UPDATE users SET pin_hash = NULL, pin_salt = NULL WHERE email = ?').bind(email).run();
+      await clearFailures(env, email);
+    }
     if ('daily_override' in b) await env.DB.prepare('UPDATE users SET daily_override = ? WHERE email = ?').bind(num(b.daily_override), email).run();
     if ('weekly_override' in b) await env.DB.prepare('UPDATE users SET weekly_override = ? WHERE email = ?').bind(num(b.weekly_override), email).run();
     return json({ ok: true });
@@ -490,7 +569,9 @@ function cleanSettings(x) {
       days: Array.isArray(x.hours?.days) ? x.hours.days.map(Number).filter(d => d >= 0 && d <= 6) : D.hours.days,
     },
     timezone: (() => { try { new Intl.DateTimeFormat('en', { timeZone: x.timezone }); return x.timezone; } catch { return D.timezone; } })(),
-    join_code: String(x.join_code || '').trim().slice(0, 20),
+    join_code: String(x.join_code || '').trim().toUpperCase().slice(0, 20) || makeJoinCode(),
+    require_approval: !!x.require_approval,
+    class_daily_credits: n(x.class_daily_credits, 0, 100000, 0),
     extra_rules: String(x.extra_rules || '').slice(0, 2000),
   };
 }
