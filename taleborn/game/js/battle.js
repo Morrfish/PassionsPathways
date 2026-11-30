@@ -177,6 +177,8 @@ window.TB = window.TB || {};
       }
 
       async function chooseMove() {
+        // out of PP on every move: fall back to Nudge so a battle can never get stuck
+        if (!B.me.moves.some((mv) => mv.pp > 0)) { await say(TB.monName(B.me) + " is out of PP! It gives a big Nudge instead."); return { id: "nudge", pp: 99 }; }
         const items = B.me.moves.map((mv) => {
           const M = TB.MOVES[mv.id];
           return { label: M.name, sub: (M.cat === "status" ? "Status" : "Power " + M.power) + "   PP " + mv.pp + "/" + M.pp, badge: M.type !== "None" ? M.type : null, disabled: mv.pp <= 0 };

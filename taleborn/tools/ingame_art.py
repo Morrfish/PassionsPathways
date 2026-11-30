@@ -1039,6 +1039,160 @@ NEW_NPCS += [(ids, f"NPC-RES-{140 + i}", name, battles, look) for i, (ids, name,
 MOMENTS += RES_MOMENTS
 EXISTING_NPCS += [(ids, _REX[k], who[0].title()) for ids, k, who in RES_EXISTING]
 
+# ---------------------------------------------------------------------------
+# Hollowmere (built 2026-11-30): kits, buildings from BLD-HOL-60, new people from NPC-HOL-114 (Section 3 stops at NPC-HOL-113)
+# ---------------------------------------------------------------------------
+KITS += [
+    ("TILE-HOL-KIT-01", "Hollowmere outdoor tile kit (foggy pine woods, log-cabin towns, the loch, the gorge, the crag, drowned Old Morrow)", "HOL", "damp mossy forest grass", [
+        "short damp mossy grass with a few pine needles", "the same grass with a tiny white night-flower", "tall dark ferny grass where wild Echoes hide",
+        "the same tall grass leaning right (2nd animation frame)", "a muddy forest trail with roots and pine needles", "the same trail with a faint boot print",
+        "dark green-grey loch water with a soft fog sheen", "the same water, ripples shifted (2nd animation frame)", "a tall dark pine tree seen from above (blocks the way)",
+        "a mossy grey rock cliff or old stone wall (blocks the way; it also works as drowned stone underwater)", "an old iron gas lamp post with a warm yellow glow (blocks the way)", "a small weathered wooden signpost with a blank board",
+        "an old round stone well with a mossy rim (blocks the way)", "a strip of wooden dock planks over water (you can walk on it)", "a big mossy boulder (blocks the way)",
+        "pure white blank-paper void (the edge of the map)"],
+     [".", ".2", '"', '"2', "=", "=2", "~", "~2", "#", "|", "L", "n", "q", "m", "s", "x"]),
+    ("TILE-HOL-KIT-INT-01", "Hollowmere interior tile kit (cabins, diner, institute, castle halls, crypts, the tower lab)", "HOL", "warm wooden plank floor", [
+        "warm wooden plank floor, a little worn", "the same floor with a knot in one plank", "a log-cabin or old stone wall seen from the front, with a dark wood trim band",
+        "wall top (the thick top edge of a wall seen from above, dark timber or castle stone)", "a long runner carpet in deep tartan red (tiles into a runner)", "a heavy wooden counter or desk, top seen from above, with a lantern",
+        "a tall bookshelf of field journals, jars and blurry photos", "a cosy quilted bed with a patchwork blanket", "a braided rag rug",
+        "a glass specimen tank of green loch water (blocks the way)", "the same tank, bubbles shifted (2nd animation frame)", "a potted fern",
+        "a small square window with fog and moonlight outside", "a hanging oil lantern", "a little side table with a mug of cocoa on it", "pure white blank-paper void"],
+     ["F", "F2", "W", "|", "c", "T", "K", "B", "m", "~", "~2", "pot", "win", "lamp", "side", "x"]),
+]
+HOL_BUILDINGS = [
+    ("hol_pinecrook", "Ranger Station", 6, 4, "a sturdy log ranger station with a fire-lookout bell, a flagpole and a carved bear by the door", "moss green", "honey logs"),
+    ("hol_pinecrook", "Sighting Diner", 6, 4, "a 1950s roadside diner with chrome trim, a neon coffee cup sign (blank) and a big window covered in blurry photos", "red", "cream"),
+    ("hol_pinecrook", "Gizzard's Ink & Bait", 5, 4, "a crooked bait-and-ink shack with fishing nets, a cooler and ink bottles in the window", "navy", "weathered pine"),
+    ("hol_pinecrook", "Snug Bear Inn", 5, 4, "a cosy two-storey log inn with a red heart-shaped sign (blank), smoke from the chimney and a porch swing", "brick red", "golden logs"),
+    ("hol_pinecrook", "General Store", 4, 4, "a little general store with a porch, barrels and a hand-painted sign (blank)", "brown", "tan boards"),
+    ("hol_pinecrook", "Log Cabin", 4, 3, "a small log cabin with a porch light and a stack of firewood", "dark brown", "honey logs"),
+    ("hol_pinecrook", "Radio KFOG", 5, 4, "a small radio station shack with a tall red-and-white antenna on the roof and an ON AIR light (blank)", "charcoal", "pale grey boards"),
+    ("hol_pinecrook", "Post Office", 5, 4, "a tidy little post office with a blue mailbox, a flag and a brass bell by the door", "slate blue", "cream"),
+    ("hol_pinecrook", "Log Cabin", 4, 3, "a small log cabin with a moose-antler rack over the door", "dark red-brown", "golden logs"),
+    ("hol_pinecrook", "Town Hall", 7, 5, "a wooden town hall with a little bell tower and a big wooden sign board on the front (blank)", "dark brown", "light timber"),
+    ("hol_pinecrook", "Lumberyard", 8, 5, "a big open-sided lumberyard barn with stacked logs, a saw and a crane hook", "rusty brown", "grey-brown planks"),
+    ("hol_morrowby", "Lochside Inn", 5, 4, "a stone lochside inn with a slate roof, a lantern and a blue door", "slate blue", "pale grey stone"),
+    ("hol_morrowby", "Ink & Notebooks", 5, 4, "a narrow stone shop with waterproof notebooks and ink bottles in a bay window", "plum", "pale stone"),
+    ("hol_morrowby", "Fogg Institute of Lochology", 7, 5, "a gothic little boathouse-turned-institute with a telescope on the roof, a weather vane shaped like a fin and a brass plaque (blank)", "dark brown", "grey-brown stone"),
+    ("hol_morrowby", "Fish Market", 6, 4, "an open fish market hall with striped awnings, ice crates and gulls on the roof", "teal", "white-washed boards"),
+    ("hol_morrowby", "Kettleby Barn", 7, 4, "a red barn with a tiny model town peeking out of the open doors", "barn red", "tan planks"),
+    ("hol_morrowby", "Fisher's Cottage", 4, 3, "a small stone fisher's cottage with nets drying on the wall", "blue-grey", "pale stone"),
+    ("hol_morrowby", "Net Loft", 4, 3, "a tall narrow net loft with a pulley and coils of rope", "rust", "pale stone"),
+    ("hol_morrowby", "Morrowby Lighthouse", 3, 6, "a tall red-and-white striped lighthouse with a glass lamp room on top and a foghorn", "red", "white"),
+    ("hol_barrens", "Thirteen Pines", 6, 4, "a long farmhouse with thirteen little boots on the porch and a scorched fence post", "brown", "pale tan boards"),
+    ("hol_barrens", "Totally a Weather Station", 5, 4, "a suspicious white prefab hut with a tiny weather vane, too many floodlights and a satellite dish", "bright white", "white"),
+    ("hol_graven", "Castle Nocturne", 10, 6, "a towering gothic castle on a crag with spires, stained-glass windows, bats (cute) and a huge iron door", "deep purple-black slate", "dark grey stone"),
+    ("hol_graven", "The Stormtower", 3, 5, "a tall narrow stone tower with a copper lightning coil on top crackling with sparks", "charcoal", "dark stone"),
+    ("hol_graven", "Hilde's Bakery", 5, 4, "a warm bakery with a pretzel sign (blank), crooked chimney and bread in the window", "rust orange", "cream plaster"),
+    ("hol_graven", "Old Tom's House", 4, 3, "a narrow crooked house with a twisty outdoor staircase", "slate grey", "grey plaster"),
+    ("hol_graven", "Odile's House", 4, 3, "a small crooked house with a cape drying on the line and bat bunting", "plum", "pale grey plaster"),
+    ("hol_graven", "Crag Inn", 5, 4, "a crooked gothic inn with a heart-shaped sign (blank) and candles in the windows", "wine red", "pale grey stone"),
+    ("hol_graven", "Gravenhollow Ink", 5, 4, "a tiny gothic ink shop with a raven weathervane and dark ink bottles in the window", "indigo", "grey stone"),
+]
+_HEX = {"barrow": "NPC-HOL-001", "shush": "NPC-HOL-002", "hollis": "NPC-HOL-003", "fogg": "NPC-HOL-004", "vesper": "NPC-HOL-005", "galvani": "NPC-HOL-006", "marge": "NPC-HOL-007",
+        "dot": "NPC-HOL-013", "nell": "NPC-HOL-016", "mabel": "NPC-HOL-019", "gizzard": "NPC-HOL-020", "sven": "NPC-HOL-025", "angus": "NPC-HOL-026", "fergus": "NPC-HOL-032",
+        "bea": "NPC-HOL-034", "larkin": "NPC-HOL-042", "ezra": "NPC-HOL-044", "lou": "NPC-HOL-045", "greaves": "NPC-HOL-064", "wick": "NPC-HOL-066", "odile": "NPC-HOL-067",
+        "skip": "NPC-HOL-069", "tilly": "NPC-HOL-070", "ros": "NPC-HOL-071", "hilde": "NPC-HOL-072", "tom": "NPC-HOL-073", "benny": "NPC-HOL-077", "ray": "NPC-HOL-078",
+        "gladys": "NPC-HOL-079", "hank": "NPC-HOL-080", "lkid": "NPC-HOL-090", "june": "NPC-HOL-091", "paddy": "NPC-HOL-092", "oona": "NPC-HOL-093", "rowan": "NPC-HOL-094",
+        "betty": "NPC-HOL-095", "seamus": "NPC-HOL-096", "moira": "NPC-HOL-097", "morwenna": "NPC-HOL-098", "milo": "NPC-HOL-103", "ole": "NPC-HOL-104"}
+HOL_EXISTING = [
+    ("br_barrow", "barrow", ["OLD MAN BARROW"]), ("wp_shush, ws_shush, lv_shush, dh_shush, ll_shush", "shush", ["SHUSH", "ADMIN SHUSH"]), ("pc_hollis", "hollis", ["HOLLIS", "RANGER HOLLIS"]),
+    ("mb_fogg, mb_fogg2", "fogg", ["FOGG", "PROFESSOR FOGG"]), ("cn_vesper", "vesper", ["VESPER", "COUNTESS VESPER"]), ("lb_galvani, gh_galvsign", "galvani", ["GALVANI", "DR. ADA GALVANI"]),
+    ("pc_marge, pc_marge2", "marge", ["MARGE"]), ("mb_dot", "dot", ["DOT KETTLEBY"]), ("wp_nell", "nell", ["BOG FISHER NELL"]), ("gg_mabel", "mabel", ["MABEL"]),
+    ("pc_gizzard2, hol_inkbait_k", "gizzard", ["GIZZARD"]), ("br_climber", "sven", ["SUMMIT CLIMBER SVEN"]), ("mb_angus, gh_angus", "angus", ["FERRYMAN ANGUS"]),
+    ("mb_fergus", "fergus", ["FERGUS"]), ("hol_inn_k", "bea", ["INNKEEPER BEA"]), ("pb_larkin", "larkin", ["MA LARKIN"]), ("wp_ezra", "ezra", ["FARMER EZRA COYLE"]),
+    ("br_lou", "lou", ["AUNT LOU"]), ("gh_greaves, cn_greaves", "greaves", ["GREAVES"]), ("ll_wick", "wick", ["WICK PENHALLOW"]), ("gh_odile", "odile", ["LITTLE ODILE"]),
+    ("pc_skip", "skip", ["KID SKIP"]), ("pc_tilly", "tilly", ["SCOUT TILLY"]), ("wp_ros", "ros", ["SCOUT ROSALIND"]), ("gh_hilde", "hilde", ["BAKER HILDE"]),
+    ("gh_tom", "tom", ["OLD TOM GRUBB"]), ("speaker only", "benny", ["SCOUT BENNY"]), ("pc_ray", "ray", ["DEPUTY RAY"]), ("pc_gladys", "gladys", ["GOSSIP GLADYS"]),
+    ("pc_hank", "hank", ["OLD HANK"]), ("pb_kid7", "lkid", ["LARKIN KID 7"]), ("pc_june", "june", ["KID JUNE"]), ("mb_paddy", "paddy", ["FISHMONGER PADDY"]),
+    ("hol_minn_k", "oona", ["INNKEEPER OONA"]), ("hol_mshop_k", "rowan", ["INK SHOP CLERK ROWAN"]), ("mb_betty", "betty", ["TOURIST BETTY"]), ("mb_seamus", "seamus", ["OLD SEAMUS"]),
+    ("mb_moira", "moira", ["KID MOIRA"]), ("hol_ginn_k", "morwenna", ["INNKEEPER MORWENNA"]), ("wp_milo", "milo", ["CROW-COUNTER MILO"]), ("pc_foreman", "ole", ["LUMBERYARD FOREMAN OLE"]),
+]
+HOL_PRO = {"gg_sage, mb_sage": "NPC-PRO-001", "ll_lexa": "NPC-PRO-005",
+           "ll_grunt, wp_gruntc, mb_gruntd, mb_grunte, mb_gruntf, pb_gruntg, ws_grunth, ws_grunti, cr_gruntj, cr_gruntk, om_grunts, om_grunts2, om_gruntsafter": "NPC-PRO-008"}
+WD = "warm woolly flannel-and-boots small-town-in-the-woods clothes"
+HOL_NEW = [
+    ("lr_gus", "Bus Driver Gus", ["BUS DRIVER GUS"], False, "a sleepy bus driver with a flat cap, a thermos of coffee and a fleece-lined jacket"),
+    ("lr_hiker", "Waiting Hiker", ["WAITING HIKER"], False, f"a patient hiker with a huge backpack, sitting on it, {WD}"),
+    ("lr_sales", "Traveling Salesman", ["TRAVELING SALESMAN"], False, "a fast-talking salesman in a checked suit with a suitcase full of flashlights and bigfoot keychains"),
+    ("lr_fish1, lr_fish2, lr_fish3", "Road Fisher", ["FISHER"], False, f"a fisher in a bucket hat and waders with a rod and a tackle box, {WD}"),
+    ("lr_kayla", "Cryptid Hunter Kayla", ["CRYPTID HUNTER KAYLA"], True, "a determined young cryptid hunter with a camera, a headlamp and a vest covered in pins of blurry monsters"),
+    ("lr_brad", "Scout Troop Leader Brad", ["SCOUT TROOP LEADER BRAD"], True, "a cheerful scout troop leader in khaki shorts, a neckerchief and a sash full of badges"),
+    ("lr_bev", "Birdwatcher Bev", ["BIRDWATCHER BEV"], True, "an older birdwatcher with huge binoculars, a sun hat and a field guide"),
+    ("lr_noah", "Night Hiker Noah", ["NIGHT HIKER NOAH"], True, "a night hiker with a red-light headlamp, reflective strips and a thermos"),
+    ("hol_store_k", "Storekeeper Etta", ["STOREKEEPER ETTA"], False, f"a brisk storekeeper with a pencil behind her ear and a canvas apron, {WD}"),
+    ("pc_mae", "Trail Captain Mae", ["TRAIL CAPTAIN MAE"], True, "a confident ranger trail captain with a campaign hat, a whistle and a coiled rope"),
+    ("pc_oakley, pc_pip", "Junior Ranger", ["JUNIOR RANGER OAKLEY", "JUNIOR RANGER PIP"], True, "a keen junior ranger in an oversized ranger shirt, a little campaign hat and a compass on a string"),
+    ("pc_dottie", "Waitress Dottie", ["WAITRESS DOTTIE"], True, "a diner waitress in a pink uniform and apron, pencil in her hair, carrying a coffee pot"),
+    ("pc_dj, pc_djbattle", "DJ Foggy Fran", ["RADIO DJ FOGGY FRAN", "DJ FOGGY FRAN"], True, "a late-night radio DJ with big headphones, a cosy cardigan and a mug that says nothing"),
+    ("pc_postie", "Postmaster Pearl", ["POSTMASTER PEARL"], False, "a tidy postmaster with a blue cap, a mail bag and a magnifying glass for messy handwriting"),
+    ("pc_mayor", "Mayor Pruitt", ["MAYOR PRUITT"], False, "a small-town mayor in a red flannel suit jacket with a sash and a pine-cone pin"),
+    ("wp_dale", "Hiker Dale", ["HIKER DALE"], True, f"a hiker with trekking poles and a bandana, {WD}"),
+    ("wp_kevin", "Crypto-Kid Kevin", ["CRYPTO-KID KEVIN"], True, "a kid in a tinfoil-trimmed cap with a homemade monster-detector made from a toaster"),
+    ("mb_kieran", "Kayak Kid Kieran", ["KAYAK KID KIERAN"], True, "a kid in a life jacket carrying a kayak paddle, hair wet from the loch"),
+    ("mb_lorna", "Loch Watcher Lorna", ["LOCH WATCHER LORNA"], True, "a tartan-scarfed loch watcher with a spyglass and a flask of tea"),
+    ("mb_niall", "Net Mender Niall", ["NET MENDER NIALL"], True, "a broad fisherman in a cable-knit jumper holding a fishing net and a big wooden needle"),
+    ("mb_granny", "Granny Mairi", ["GRANNY MAIRI"], False, "a tiny granny in a tartan shawl with knitting and a cup of tea"),
+    ("mb_finn", "Sailor Finn", ["SAILOR FINN"], True, "a young sailor in a striped jumper and a knit cap, a coil of rope over his shoulder"),
+    ("mb_abe", "Lighthouse Keeper Abe", ["LIGHTHOUSE KEEPER ABE"], True, "an old lighthouse keeper with a white beard, a yellow oilskin coat and a lantern"),
+    ("mb_marina", "Diver Marina", ["DIVER MARINA"], True, "a diver in an old-fashioned brass diving helmet tucked under her arm and a rubber suit"),
+    ("mb_len", "Grad Student Len", ["GRAD STUDENT LEN"], True, "a tired grad student with a clipboard, coffee and a sweater with a fin on it"),
+    ("gg_cass", "Cliff Climber Cass", ["CLIFF CLIMBER CASS"], True, "a rock climber with chalk bag, harness, rope and a helmet"),
+    ("gg_millie", "Moth-Watcher Millie", ["MOTH-WATCHER MILLIE"], True, "a moth-watcher with a butterfly net, a lantern and moth-shaped hair clips"),
+    ("gg_bart", "Bridge Painter Bart", ["BRIDGE PAINTER BART"], True, "a bridge painter in silver-splattered overalls with a long-handled roller"),
+    ("pb_hiker", "Pine Barrens Hiker", ["PINE BARRENS HIKER"], True, f"a sandy-booted hiker with a sun hat and a map, {WD}"),
+    ("pb_birder", "Night Birder Noreen", ["NIGHT BIRDER NOREEN"], True, "a night birder with a red flashlight, owl-patterned scarf and a little notebook"),
+    ("gh_hugo", "Lampwright Hugo", ["LAMPWRIGHT HUGO"], False, "an old lampwright with shaky hands, round spectacles, a leather apron and a box of lantern glass"),
+    ("gh_gossip", "Crag Gossip", ["CRAG GOSSIP"], False, "a gothic villager in a black lace shawl, whispering behind her hand"),
+    ("hol_gshop_k", "Ink Seller Ignatz", ["INK SELLER IGNATZ"], False, "a thin ink seller with a pointed beard, a velvet waistcoat and ink-stained fingers"),
+    ("cn_ashby", "Ghostly Guest Lord Ashby", ["GHOSTLY GUEST LORD ASHBY"], True, "a polite see-through ghost lord in an old powdered wig and long coat, a teacup in hand, friendly and pale blue"),
+    ("cn_marguerite", "Cook Marguerite", ["COOK MARGUERITE"], True, "a castle cook in a big white hat and apron, a soup ladle like a sword"),
+    ("cn_hobbes", "Under-Butler Hobbes", ["UNDER-BUTLER HOBBES"], True, "a nervous young under-butler in a tailcoat carrying a candelabra"),
+    ("st_fritz", "Lab Assistant Fritz", ["LAB ASSISTANT FRITZ"], True, "a jittery lab assistant with goggles, rubber gloves and frizzy static hair"),
+    ("st_voltaire", "Electrician Voltaire", ["ELECTRICIAN VOLTAIRE"], True, "a dapper electrician with a tool belt, a waxed moustache and rubber boots"),
+    ("st_igor", "Assistant Igor", ["ASSISTANT IGOR (YES, THAT ONE)"], True, "a cheerful lab assistant in a long coat with a lantern, a big grin and a slightly hunched, friendly posture"),
+    ("br_kid", "Campfire Kid", ["CAMPFIRE KID"], False, "a little kid in a puffy jacket holding a marshmallow on a stick"),
+    ("br_yeti", "Yeti Spotter Yvonne", ["YETI SPOTTER YVONNE"], True, "a mountain spotter in a furry parka with snow goggles and a camera with a giant lens"),
+]
+HOL_MOMENTS = [
+    ("SP-HOL-01", "Next bus: eventually", "HOL-M01 (arrival)", "a lonely bus shelter in thick fog on a pine-forest road at night, a flickering sign, something big crunching through the pines behind it, two eyes in the trees"),
+    ("SP-HOL-02", "Painting over the sign", "HOL-M01 (Pinecrook)", "a log-cabin town at night with porch lights, two grunts in grey hoodies painting black ink over a big wooden town sign, townsfolk watching from porches"),
+    ("SP-HOL-03", "The Sighting Diner", "HOL-M01 (the diner)", "a 1950s diner whose every wall is covered in framed blurry photos of shapes in the woods, a friendly waitress pouring coffee, a pie case glowing"),
+    ("SP-HOL-04", "The Ranger Station", "HOL-M01 (Ranger Hollis)", "a cosy ranger station with maps, a stuffed owl and a coffee pot, a ranger in her sixties in a flannel shirt and ranger hat talking on an old radio"),
+    ("SP-HOL-05", "The Trail Seal", "after beating Ranger Hollis", "a hand presenting a round bronze seal medallion with a footprint emblem, pine trees and fog behind"),
+    ("SP-HOL-06", "Flashlights on", "HOL-M02 (Whispering Pines)", "a dark pine clearing full of crates of photos, a tall figure in a trench coat covered in dozens of flashlights that all switch on at once"),
+    ("SP-HOL-07", "Vacuuming the loch", "HOL-M03 (Morrowby)", "a Scottish-style loch village with fishing boats and gulls, three huge grey machines sucking the fog off the water like vacuum cleaners"),
+    ("SP-HOL-08", "A tartan fin", "HOL-M03 (the fog comes back)", "a great soft wall of fog rolling back over a loch, villagers cheering on the shore, a green fin with a tartan pattern breaking the water"),
+    ("SP-HOL-09", "Fogg Institute", "HOL-C2 (Professor Fogg)", "a cluttered boathouse lab full of photos of fog, a whiteboard, a delighted older woman scientist in tweed holding up a slightly blurry photo of a fin"),
+    ("SP-HOL-10", "The Ripple Seal", "after beating Professor Fogg", "a hand presenting a round bronze seal medallion with a ripple emblem, a misty loch behind"),
+    ("SP-HOL-11", "The Silver Bridge", "HOL-M04 (Sage on the bridge)", "dusk on a tall old iron bridge over a gorge with lamps along its rails, red moth-eyes in the girders, a kid in a purple hoodie holding a camera upside down"),
+    ("SP-HOL-12", "Totally a weather station", "HOL-M04 (the blueprint)", "the inside of a suspicious hut with a big map of a castle and a blueprint on the table, a trench-coated figure with his back to us, every flashlight on his coat lit"),
+    ("SP-HOL-13", "A table for forty", "HOL-C3 (Countess Vesper)", "a huge dusty castle hall with a long table set for forty, one bowl of soup at the far end, a pale elegant countess in a high collar sipping alone"),
+    ("SP-HOL-14", "A full table", "HOL-C3 (the dinner)", "the same castle hall full of laughing villagers: a baker passing bread, a little girl in a cape, an old man counting stairs, candles everywhere"),
+    ("SP-HOL-15", "The Fang Seal", "after beating Countess Vesper", "a hand presenting a round bronze seal medallion with a fang emblem, candlelight and stained glass behind"),
+    ("SP-HOL-16", "Blazing white", "HOL-M05 (floodlights)", "a gothic hill village at midnight blasted with white floodlights on every rooftop aimed at a castle, villagers squinting, a moth bumping a lamp"),
+    ("SP-HOL-17", "The Lantern Vault", "HOL-M05 (the vault)", "a round stone room with an old iron lantern holding a dark blue crystal with fog inside, the room staying shadowy, a trench-coated figure reaching for it with shaking hands"),
+    ("SP-HOL-18", "Just a log", "HOL-M05 (the Taleshard is stolen)", "a loch shore with the fog thinning away, a wild loch Echo flickering into a blank white sketch with a label on it"),
+    ("SP-HOL-19", "A fish sandwich", "after the Taleshard comes home", "morning on a wooden dock, a kid in a purple hoodie sitting with feet over the water eating a fish sandwich, fog on the loch"),
+    ("SP-HOL-20", "The last lamp", "HOL lane (Lexa)", "a foggy lane of gas lamps at night, a tall young woman in a long coat standing very still under the last lamp, a grey moth on her glove"),
+    ("SP-HOL-21", "The Castle Lab", "HOL-C4 (Dr. Galvani)", "a mad-science tower lab crackling with copper coils, a cheerful scientist in goggles and a lab coat, a little stitched-up Echo warming on the bench"),
+    ("SP-HOL-22", "Old Morrow", "HOL-M06 (the dive)", "a drowned town at the bottom of a loch, old street lamps glowing faintly, fish swimming through windows, a tall bell tower, a brass dive bell settling"),
+    ("SP-HOL-23", "Sitting in the dark", "HOL-M06 (the Dream Hall)", "a round drowned hall, a lonely man in a trench coat sitting on the floor hugging a glowing blue crystal, all his flashlights dead"),
+    ("SP-HOL-24", "The pinecone", "HOL-M06 (the dream)", "a dream made of fog: a little boy at a cabin window at night, outside a small shaggy nervous Echo holding up a pinecone as a gift"),
+    ("SP-HOL-25", "One above, one below", "HOL-M06 (the Sovereigns appear)", "above, a tall bat-lord in a high-collared cape with crimson eyes and a castle silhouette; below, through a dark glass floor, a vast octopus-headed sleeper with folded wings, eyes half open"),
+    ("SP-HOL-26", "The Mystery Taleshard returns", "HOL-M06 (the shard comes home)", "the hero setting a dark blue crystal into an old iron lantern, the stone vault going beautifully dim, fog curling out"),
+    ("SP-HOL-27", "The campfire legend", "Barrow's Rest", "a big campfire under the stars with log benches, an old storyteller with a beard and cocoa, kids and shy Echoes at the edge of the light"),
+    ("SP-HOL-28", "The Midnight Masquerade", "HOL-S07 (the Masquerade)", "a candlelit castle ballroom full of masked guests dancing, a countess laughing, a man in a fedora mask, a giant chandelier"),
+    ("SP-HOL-29", "The five bells", "the Bell Tower of Old Morrow", "a drowned bell tower with five old bells ringing together, sound rings going down into the dark, a dark green carved stone rising from the water"),
+    ("SP-HOL-30", "Before dawn", "Sanguinar's Trial", "a moonlit ballroom with tall windows, a huge shadow pouring down from the rafters into a courtly bat-lord bowing, a clock near dawn"),
+    ("SP-HOL-31", "The Dreamer in the Deep", "Cthaloth's Trial", "a dark glass floor with stars drifting in the water below, one vast gold eye opening beneath it, dream shapes of a pie, a fin, a thumb and a pinecone floating around"),
+]
+BUILDINGS += [(f"BLD-HOL-{60 + i}", mp, label, w, h, w // 2 + 1, look, roof, wall) for i, (mp, label, w, h, look, roof, wall) in enumerate(HOL_BUILDINGS)]
+NEW_NPCS += [(ids, f"NPC-HOL-{114 + i}", name, battles, look) for i, (ids, name, _sp, battles, look) in enumerate(HOL_NEW)]
+MOMENTS += HOL_MOMENTS
+EXISTING_NPCS += [(ids, _HEX[k], who[0].title()) for ids, k, who in HOL_EXISTING]
+EXISTING_NPCS += [(ids, aid, {"NPC-PRO-001": "Sage", "NPC-PRO-005": "Lexa", "NPC-PRO-008": "Redactor Grunt"}[aid]) for ids, aid in HOL_PRO.items()]
+
 
 def build(G):
     add, f1, slug = G["add"], G["f1"], G["slug"]
@@ -1063,7 +1217,7 @@ def build(G):
         code = bid.split("-")[1]
         dtxt = (f"The front door is in the BOTTOM row of the building, in tile column {door} of {w} counting from the left, and opens straight toward the viewer."
                 if door else "It has no door on this side.")
-        shape = {"SAK": "a sweeping curved Japanese-style tiled roof", "CAP": "a bold comic-book city roofline (flat roofs, cornices, water tanks or a spire, thick ink outlines and Ben-Day dot shading)", "TOO": "a bouncy cartoon roofline with thick ink outlines (walls and roofs bend a little, like rubber-hose animation; black-and-white towns stay in greys)", "PAN": "a roof in the style of its own district (marble and terracotta, flat mud-brick, steep timber with snow, upturned tiled eaves, thatch, or flat stone), always respectful and with no idols or sacred symbols", "RES": "a chunky retro video-game roofline (pixel-block edges, bright flat colors, a little 8-bit glow, sometimes a floating coin or checkpoint flag on top)"}.get(code, "a storybook pitched roof")
+        shape = {"SAK": "a sweeping curved Japanese-style tiled roof", "CAP": "a bold comic-book city roofline (flat roofs, cornices, water tanks or a spire, thick ink outlines and Ben-Day dot shading)", "TOO": "a bouncy cartoon roofline with thick ink outlines (walls and roofs bend a little, like rubber-hose animation; black-and-white towns stay in greys)", "PAN": "a roof in the style of its own district (marble and terracotta, flat mud-brick, steep timber with snow, upturned tiled eaves, thatch, or flat stone), always respectful and with no idols or sacred symbols", "RES": "a chunky retro video-game roofline (pixel-block edges, bright flat colors, a little 8-bit glow, sometimes a floating coin or checkpoint flag on top)", "HOL": "a steep, mossy, slightly crooked storybook roofline (log-cabin shingles, slate or gothic spires, a little fog clinging to the eaves, warm lamplit windows)"}.get(code, "a storybook pitched roof")
         add(S, bid, f"{label} (building, {w} x {h} tiles)",
             f"{BASE} One single building, alone, seen from the classic high top-down 3/4 RPG town camera (you see the roof from above and the front wall). "
             f"The picture's shape is exactly {w} wide by {h} tall (one map tile = one square; imagine a {w} x {h} grid of squares). The building fills the picture edge to edge "
@@ -1082,7 +1236,7 @@ def build(G):
     for ids, nid, name, battles, look in NEW_NPCS:
         body = f"Character: {name}. Look: {look}."
         code = nid.split("-")[1]
-        base_dir = {"SAK": "assets/npcs/sakuraden", "CAP": "assets/npcs/capeworth", "TOO": "assets/npcs/toonvale", "PAN": "assets/npcs/pantheos", "RES": "assets/npcs/respawn"}.get(code, "assets/npcs/prologue")
+        base_dir = {"SAK": "assets/npcs/sakuraden", "CAP": "assets/npcs/capeworth", "TOO": "assets/npcs/toonvale", "PAN": "assets/npcs/pantheos", "RES": "assets/npcs/respawn", "HOL": "assets/npcs/hollowmere"}.get(code, "assets/npcs/prologue")
         add(S, nid + "-W", f"{name}: walking sheet", f"{BASE} {WALK_1} {body} {style(code)} {ORIGINAL_NPC}",
             [f1(nid + "-W", "npc_walk", code, name, f"{FRAME_W*3} x {FRAME_H*3} (9 frames of {FRAME_W} x {FRAME_H})", f"{base_dir}/{nid}-W_{slug(name)}.png")],
             realm=code, group="C. People in the game who had no prompt yet", note=f"Game NPC id: {ids}.")
@@ -1104,7 +1258,7 @@ def build(G):
 
 
 def intro_lines(G):
-    L = ["Everything below is what the game draws **today** (Prologue Village, Sakuraden, Capeworth, Toonvale, Pantheos and Respawn Reach), in shapes the game can cut up and use the moment the file lands "
+    L = ["Everything below is what the game draws **today** (Prologue Village, Sakuraden, Capeworth, Toonvale, Pantheos, Respawn Reach and Hollowmere), in shapes the game can cut up and use the moment the file lands "
          "(the game keeps its drawn stand-ins until then). Make this section first, top to bottom.", "",
          "**People already in Section 3 that the game uses now** (make these from Section 3; the game picks them up by these IDs):", "",
          "| In the game | Art ID | Who |", "|---|---|---|"]

@@ -1,6 +1,6 @@
 ## 0. In the game now (make these first)
 
-Everything below is what the game draws **today** (Prologue Village, Sakuraden, Capeworth, Toonvale, Pantheos and Respawn Reach), in shapes the game can cut up and use the moment the file lands (the game keeps its drawn stand-ins until then). Make this section first, top to bottom.
+Everything below is what the game draws **today** (Prologue Village, Sakuraden, Capeworth, Toonvale, Pantheos, Respawn Reach and Hollowmere), in shapes the game can cut up and use the moment the file lands (the game keeps its drawn stand-ins until then). Make this section first, top to bottom.
 
 **People already in Section 3 that the game uses now** (make these from Section 3; the game picks them up by these IDs):
 
@@ -109,6 +109,50 @@ Everything below is what the game draws **today** (Prologue Village, Sakuraden, 
 | `sp_bales` | NPC-RES-052 | Farmer Bales |
 | `res_inn_k` | NPC-RES-057 | Innkeeper Hartley |
 | `bh_dawdle` | NPC-RES-058 | Grandpa Dawdle |
+| `br_barrow` | NPC-HOL-001 | Old Man Barrow |
+| `wp_shush, ws_shush, lv_shush, dh_shush, ll_shush` | NPC-HOL-002 | Shush |
+| `pc_hollis` | NPC-HOL-003 | Hollis |
+| `mb_fogg, mb_fogg2` | NPC-HOL-004 | Fogg |
+| `cn_vesper` | NPC-HOL-005 | Vesper |
+| `lb_galvani, gh_galvsign` | NPC-HOL-006 | Galvani |
+| `pc_marge, pc_marge2` | NPC-HOL-007 | Marge |
+| `mb_dot` | NPC-HOL-013 | Dot Kettleby |
+| `wp_nell` | NPC-HOL-016 | Bog Fisher Nell |
+| `gg_mabel` | NPC-HOL-019 | Mabel |
+| `pc_gizzard2, hol_inkbait_k` | NPC-HOL-020 | Gizzard |
+| `br_climber` | NPC-HOL-025 | Summit Climber Sven |
+| `mb_angus, gh_angus` | NPC-HOL-026 | Ferryman Angus |
+| `mb_fergus` | NPC-HOL-032 | Fergus |
+| `hol_inn_k` | NPC-HOL-034 | Innkeeper Bea |
+| `pb_larkin` | NPC-HOL-042 | Ma Larkin |
+| `wp_ezra` | NPC-HOL-044 | Farmer Ezra Coyle |
+| `br_lou` | NPC-HOL-045 | Aunt Lou |
+| `gh_greaves, cn_greaves` | NPC-HOL-064 | Greaves |
+| `ll_wick` | NPC-HOL-066 | Wick Penhallow |
+| `gh_odile` | NPC-HOL-067 | Little Odile |
+| `pc_skip` | NPC-HOL-069 | Kid Skip |
+| `pc_tilly` | NPC-HOL-070 | Scout Tilly |
+| `wp_ros` | NPC-HOL-071 | Scout Rosalind |
+| `gh_hilde` | NPC-HOL-072 | Baker Hilde |
+| `gh_tom` | NPC-HOL-073 | Old Tom Grubb |
+| `speaker only` | NPC-HOL-077 | Scout Benny |
+| `pc_ray` | NPC-HOL-078 | Deputy Ray |
+| `pc_gladys` | NPC-HOL-079 | Gossip Gladys |
+| `pc_hank` | NPC-HOL-080 | Old Hank |
+| `pb_kid7` | NPC-HOL-090 | Larkin Kid 7 |
+| `pc_june` | NPC-HOL-091 | Kid June |
+| `mb_paddy` | NPC-HOL-092 | Fishmonger Paddy |
+| `hol_minn_k` | NPC-HOL-093 | Innkeeper Oona |
+| `hol_mshop_k` | NPC-HOL-094 | Ink Shop Clerk Rowan |
+| `mb_betty` | NPC-HOL-095 | Tourist Betty |
+| `mb_seamus` | NPC-HOL-096 | Old Seamus |
+| `mb_moira` | NPC-HOL-097 | Kid Moira |
+| `hol_ginn_k` | NPC-HOL-098 | Innkeeper Morwenna |
+| `wp_milo` | NPC-HOL-103 | Crow-Counter Milo |
+| `pc_foreman` | NPC-HOL-104 | Lumberyard Foreman Ole |
+| `gg_sage, mb_sage` | NPC-PRO-001 | Sage |
+| `ll_lexa` | NPC-PRO-005 | Lexa |
+| `ll_grunt, wp_gruntc, mb_gruntd, mb_grunte, mb_gruntf, pb_gruntg, ws_grunth, ws_grunti, cr_gruntj, cr_gruntk, om_grunts, om_grunts2, om_gruntsafter` | NPC-PRO-008 | Redactor Grunt |
 
 **Screens and animations already covered by Sections 1 and 8** (the game uses these IDs):
 
@@ -234,6 +278,22 @@ _Map chars, cell by cell: 1=`F` 2=`F2` 3=`W` 4=`|` 5=`c` 6=`T` 7=`K` 8=`B` 9=`m`
 
 ```
 Detailed high-resolution pixel art TILESET sheet for a top-down monster-collecting RPG in the style of the Game Boy Advance / DS era, matching the Taleborn creature sprites. Seen from the classic high top-down 3/4 overhead camera (you see the tops of things and a little of their front). Rich but limited palette, crisp dark outlines on objects (ground tiles have no outlines), 3-4 step shading, no text, no letters, no characters. LAYOUT: one square image split into a 4 x 4 grid of 16 equal square cells by thin straight solid MAGENTA (#ff00ff) lines (the game cuts along them). Nothing touches or crosses a magenta line. Cells are read left to right, top to bottom. Every cell is ONE 1 x 1 map tile seen from the high top-down 3/4 camera. Ground cells (grass, path, water, floors, walls) fill their whole cell edge to edge with no outline and must tile seamlessly with copies of themselves on all four sides. Object cells (trees, lamps, furniture) stand on clean square floor tiles that fills the rest of the cell, so they can be placed straight onto the map. Realm: Respawn Reach (a video-game world: chunky 8-bit plains with floating blocks and pipes, a mushroom forest, a racetrack town, a block-built mining town, a neon arcade city, a castle town with checkpoint flags and a glitchy broken zone). Realm colors: 8-bit primaries, neon arcade glow, CRT scanline feel. Cells: (1) clean light square floor tiles with thin grout lines (2) the same floor with one checkered tile (3) a plain wall seen from the front with a pixel trim band (4) plain wall top (the thick top edge of a wall seen from above) (5) a long runner carpet in bright primary blue (tiles into a runner) (6) a wooden counter or desk, top seen from above (7) a tall shelf of game cartridges, boxes and tools (8) a simple pixel bed with a striped blanket (9) a square welcome mat (10) a solid square block (an obstacle, like a stone or a crate) (11) an arcade cabinet seen from the front, screen dark (12) a potted square bush (13) a square window with a pixel sky (14) a hanging square lamp (15) a little side table with a game controller on it (16) pure white blank-paper void. Do not use magenta anywhere else in the picture.
+```
+
+**TILE-HOL-KIT-01: Hollowmere outdoor tile kit (foggy pine woods, log-cabin towns, the loch, the gorge, the crag, drowned Old Morrow)**  
+Final size: 4 x 4 cells of 128 x 128 (sheet 512 x 512). File: `assets/tiles/TILE-HOL-KIT-01.png`  
+_Map chars, cell by cell: 1=`.` 2=`.2` 3=`"` 4=`"2` 5=`=` 6=`=2` 7=`~` 8=`~2` 9=`#` 10=`|` 11=`L` 12=`n` 13=`q` 14=`m` 15=`s` 16=`x`. The game swaps its drawn tiles for these the moment the file lands._
+
+```
+Detailed high-resolution pixel art TILESET sheet for a top-down monster-collecting RPG in the style of the Game Boy Advance / DS era, matching the Taleborn creature sprites. Seen from the classic high top-down 3/4 overhead camera (you see the tops of things and a little of their front). Rich but limited palette, crisp dark outlines on objects (ground tiles have no outlines), 3-4 step shading, no text, no letters, no characters. LAYOUT: one square image split into a 4 x 4 grid of 16 equal square cells by thin straight solid MAGENTA (#ff00ff) lines (the game cuts along them). Nothing touches or crosses a magenta line. Cells are read left to right, top to bottom. Every cell is ONE 1 x 1 map tile seen from the high top-down 3/4 camera. Ground cells (grass, path, water, floors, walls) fill their whole cell edge to edge with no outline and must tile seamlessly with copies of themselves on all four sides. Object cells (trees, lamps, furniture) stand on damp mossy forest grass that fills the rest of the cell, so they can be placed straight onto the map. Realm: Hollowmere (a foggy cryptid country: pine woods, a misty loch, swamps, log-cabin towns, a crooked gothic village with a castle and storm tower, a snowy mountain, campfire light). Realm colors: misty green, swamp brown, moonlight blue and campfire orange. Cells: (1) short damp mossy grass with a few pine needles (2) the same grass with a tiny white night-flower (3) tall dark ferny grass where wild Echoes hide (4) the same tall grass leaning right (2nd animation frame) (5) a muddy forest trail with roots and pine needles (6) the same trail with a faint boot print (7) dark green-grey loch water with a soft fog sheen (8) the same water, ripples shifted (2nd animation frame) (9) a tall dark pine tree seen from above (blocks the way) (10) a mossy grey rock cliff or old stone wall (blocks the way; it also works as drowned stone underwater) (11) an old iron gas lamp post with a warm yellow glow (blocks the way) (12) a small weathered wooden signpost with a blank board (13) an old round stone well with a mossy rim (blocks the way) (14) a strip of wooden dock planks over water (you can walk on it) (15) a big mossy boulder (blocks the way) (16) pure white blank-paper void (the edge of the map). Do not use magenta anywhere else in the picture.
+```
+
+**TILE-HOL-KIT-INT-01: Hollowmere interior tile kit (cabins, diner, institute, castle halls, crypts, the tower lab)**  
+Final size: 4 x 4 cells of 128 x 128 (sheet 512 x 512). File: `assets/tiles/TILE-HOL-KIT-INT-01.png`  
+_Map chars, cell by cell: 1=`F` 2=`F2` 3=`W` 4=`|` 5=`c` 6=`T` 7=`K` 8=`B` 9=`m` 10=`~` 11=`~2` 12=`pot` 13=`win` 14=`lamp` 15=`side` 16=`x`. The game swaps its drawn tiles for these the moment the file lands._
+
+```
+Detailed high-resolution pixel art TILESET sheet for a top-down monster-collecting RPG in the style of the Game Boy Advance / DS era, matching the Taleborn creature sprites. Seen from the classic high top-down 3/4 overhead camera (you see the tops of things and a little of their front). Rich but limited palette, crisp dark outlines on objects (ground tiles have no outlines), 3-4 step shading, no text, no letters, no characters. LAYOUT: one square image split into a 4 x 4 grid of 16 equal square cells by thin straight solid MAGENTA (#ff00ff) lines (the game cuts along them). Nothing touches or crosses a magenta line. Cells are read left to right, top to bottom. Every cell is ONE 1 x 1 map tile seen from the high top-down 3/4 camera. Ground cells (grass, path, water, floors, walls) fill their whole cell edge to edge with no outline and must tile seamlessly with copies of themselves on all four sides. Object cells (trees, lamps, furniture) stand on warm wooden plank floor that fills the rest of the cell, so they can be placed straight onto the map. Realm: Hollowmere (a foggy cryptid country: pine woods, a misty loch, swamps, log-cabin towns, a crooked gothic village with a castle and storm tower, a snowy mountain, campfire light). Realm colors: misty green, swamp brown, moonlight blue and campfire orange. Cells: (1) warm wooden plank floor, a little worn (2) the same floor with a knot in one plank (3) a log-cabin or old stone wall seen from the front, with a dark wood trim band (4) wall top (the thick top edge of a wall seen from above, dark timber or castle stone) (5) a long runner carpet in deep tartan red (tiles into a runner) (6) a heavy wooden counter or desk, top seen from above, with a lantern (7) a tall bookshelf of field journals, jars and blurry photos (8) a cosy quilted bed with a patchwork blanket (9) a braided rag rug (10) a glass specimen tank of green loch water (blocks the way) (11) the same tank, bubbles shifted (2nd animation frame) (12) a potted fern (13) a small square window with fog and moonlight outside (14) a hanging oil lantern (15) a little side table with a mug of cocoa on it (16) pure white blank-paper void. Do not use magenta anywhere else in the picture.
 ```
 
 **OBJ-SAK-03: Twelve zodiac stones**  
@@ -1836,6 +1896,230 @@ _Placed on map `res_keep`._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. One single building, alone, seen from the classic high top-down 3/4 RPG town camera (you see the roof from above and the front wall). The picture's shape is exactly 5 wide by 4 tall (one map tile = one square; imagine a 5 x 4 grid of squares). The building fills the picture edge to edge left to right, the roof at the top, the front wall reaching the very bottom edge (no ground, no shadow, nothing outside the building). The front door is in the BOTTOM row of the building, in tile column 3 of 5 counting from the left, and opens straight toward the viewer. It is a low stone cellar entrance with steps going down and an unlit torch, with a chunky retro video-game roofline (pixel-block edges, bright flat colors, a little 8-bit glow, sometimes a floating coin or checkpoint flag on top) in black slate and walls in grey castle stone. Any sign or plaque is BLANK (the game writes the name). Realm: Respawn Reach (a video-game world: chunky 8-bit plains with floating blocks and pipes, a mushroom forest, a racetrack town, a block-built mining town, a neon arcade city, a castle town with checkpoint flags and a glitchy broken zone). Realm colors: 8-bit primaries, neon arcade glow, CRT scanline feel.
+```
+
+**BLD-HOL-60: Ranger Station (building, 6 x 4 tiles)**  
+Final size: 768 x 512 (6 x 4 tile footprint). File: `assets/buildings/BLD-HOL-60_ranger_station.png`  
+_Placed on map `hol_pinecrook`._
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. One single building, alone, seen from the classic high top-down 3/4 RPG town camera (you see the roof from above and the front wall). The picture's shape is exactly 6 wide by 4 tall (one map tile = one square; imagine a 6 x 4 grid of squares). The building fills the picture edge to edge left to right, the roof at the top, the front wall reaching the very bottom edge (no ground, no shadow, nothing outside the building). The front door is in the BOTTOM row of the building, in tile column 4 of 6 counting from the left, and opens straight toward the viewer. It is a sturdy log ranger station with a fire-lookout bell, a flagpole and a carved bear by the door, with a steep, mossy, slightly crooked storybook roofline (log-cabin shingles, slate or gothic spires, a little fog clinging to the eaves, warm lamplit windows) in moss green and walls in honey logs. Any sign or plaque is BLANK (the game writes the name). Realm: Hollowmere (a foggy cryptid country: pine woods, a misty loch, swamps, log-cabin towns, a crooked gothic village with a castle and storm tower, a snowy mountain, campfire light). Realm colors: misty green, swamp brown, moonlight blue and campfire orange.
+```
+
+**BLD-HOL-61: Sighting Diner (building, 6 x 4 tiles)**  
+Final size: 768 x 512 (6 x 4 tile footprint). File: `assets/buildings/BLD-HOL-61_sighting_diner.png`  
+_Placed on map `hol_pinecrook`._
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. One single building, alone, seen from the classic high top-down 3/4 RPG town camera (you see the roof from above and the front wall). The picture's shape is exactly 6 wide by 4 tall (one map tile = one square; imagine a 6 x 4 grid of squares). The building fills the picture edge to edge left to right, the roof at the top, the front wall reaching the very bottom edge (no ground, no shadow, nothing outside the building). The front door is in the BOTTOM row of the building, in tile column 4 of 6 counting from the left, and opens straight toward the viewer. It is a 1950s roadside diner with chrome trim, a neon coffee cup sign (blank) and a big window covered in blurry photos, with a steep, mossy, slightly crooked storybook roofline (log-cabin shingles, slate or gothic spires, a little fog clinging to the eaves, warm lamplit windows) in red and walls in cream. Any sign or plaque is BLANK (the game writes the name). Realm: Hollowmere (a foggy cryptid country: pine woods, a misty loch, swamps, log-cabin towns, a crooked gothic village with a castle and storm tower, a snowy mountain, campfire light). Realm colors: misty green, swamp brown, moonlight blue and campfire orange.
+```
+
+**BLD-HOL-62: Gizzard's Ink & Bait (building, 5 x 4 tiles)**  
+Final size: 640 x 512 (5 x 4 tile footprint). File: `assets/buildings/BLD-HOL-62_gizzards_ink_and_bait.png`  
+_Placed on map `hol_pinecrook`._
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. One single building, alone, seen from the classic high top-down 3/4 RPG town camera (you see the roof from above and the front wall). The picture's shape is exactly 5 wide by 4 tall (one map tile = one square; imagine a 5 x 4 grid of squares). The building fills the picture edge to edge left to right, the roof at the top, the front wall reaching the very bottom edge (no ground, no shadow, nothing outside the building). The front door is in the BOTTOM row of the building, in tile column 3 of 5 counting from the left, and opens straight toward the viewer. It is a crooked bait-and-ink shack with fishing nets, a cooler and ink bottles in the window, with a steep, mossy, slightly crooked storybook roofline (log-cabin shingles, slate or gothic spires, a little fog clinging to the eaves, warm lamplit windows) in navy and walls in weathered pine. Any sign or plaque is BLANK (the game writes the name). Realm: Hollowmere (a foggy cryptid country: pine woods, a misty loch, swamps, log-cabin towns, a crooked gothic village with a castle and storm tower, a snowy mountain, campfire light). Realm colors: misty green, swamp brown, moonlight blue and campfire orange.
+```
+
+**BLD-HOL-63: Snug Bear Inn (building, 5 x 4 tiles)**  
+Final size: 640 x 512 (5 x 4 tile footprint). File: `assets/buildings/BLD-HOL-63_snug_bear_inn.png`  
+_Placed on map `hol_pinecrook`._
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. One single building, alone, seen from the classic high top-down 3/4 RPG town camera (you see the roof from above and the front wall). The picture's shape is exactly 5 wide by 4 tall (one map tile = one square; imagine a 5 x 4 grid of squares). The building fills the picture edge to edge left to right, the roof at the top, the front wall reaching the very bottom edge (no ground, no shadow, nothing outside the building). The front door is in the BOTTOM row of the building, in tile column 3 of 5 counting from the left, and opens straight toward the viewer. It is a cosy two-storey log inn with a red heart-shaped sign (blank), smoke from the chimney and a porch swing, with a steep, mossy, slightly crooked storybook roofline (log-cabin shingles, slate or gothic spires, a little fog clinging to the eaves, warm lamplit windows) in brick red and walls in golden logs. Any sign or plaque is BLANK (the game writes the name). Realm: Hollowmere (a foggy cryptid country: pine woods, a misty loch, swamps, log-cabin towns, a crooked gothic village with a castle and storm tower, a snowy mountain, campfire light). Realm colors: misty green, swamp brown, moonlight blue and campfire orange.
+```
+
+**BLD-HOL-64: General Store (building, 4 x 4 tiles)**  
+Final size: 512 x 512 (4 x 4 tile footprint). File: `assets/buildings/BLD-HOL-64_general_store.png`  
+_Placed on map `hol_pinecrook`._
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. One single building, alone, seen from the classic high top-down 3/4 RPG town camera (you see the roof from above and the front wall). The picture's shape is exactly 4 wide by 4 tall (one map tile = one square; imagine a 4 x 4 grid of squares). The building fills the picture edge to edge left to right, the roof at the top, the front wall reaching the very bottom edge (no ground, no shadow, nothing outside the building). The front door is in the BOTTOM row of the building, in tile column 3 of 4 counting from the left, and opens straight toward the viewer. It is a little general store with a porch, barrels and a hand-painted sign (blank), with a steep, mossy, slightly crooked storybook roofline (log-cabin shingles, slate or gothic spires, a little fog clinging to the eaves, warm lamplit windows) in brown and walls in tan boards. Any sign or plaque is BLANK (the game writes the name). Realm: Hollowmere (a foggy cryptid country: pine woods, a misty loch, swamps, log-cabin towns, a crooked gothic village with a castle and storm tower, a snowy mountain, campfire light). Realm colors: misty green, swamp brown, moonlight blue and campfire orange.
+```
+
+**BLD-HOL-65: Log Cabin (building, 4 x 3 tiles)**  
+Final size: 512 x 384 (4 x 3 tile footprint). File: `assets/buildings/BLD-HOL-65_log_cabin.png`  
+_Placed on map `hol_pinecrook`._
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. One single building, alone, seen from the classic high top-down 3/4 RPG town camera (you see the roof from above and the front wall). The picture's shape is exactly 4 wide by 3 tall (one map tile = one square; imagine a 4 x 3 grid of squares). The building fills the picture edge to edge left to right, the roof at the top, the front wall reaching the very bottom edge (no ground, no shadow, nothing outside the building). The front door is in the BOTTOM row of the building, in tile column 3 of 4 counting from the left, and opens straight toward the viewer. It is a small log cabin with a porch light and a stack of firewood, with a steep, mossy, slightly crooked storybook roofline (log-cabin shingles, slate or gothic spires, a little fog clinging to the eaves, warm lamplit windows) in dark brown and walls in honey logs. Any sign or plaque is BLANK (the game writes the name). Realm: Hollowmere (a foggy cryptid country: pine woods, a misty loch, swamps, log-cabin towns, a crooked gothic village with a castle and storm tower, a snowy mountain, campfire light). Realm colors: misty green, swamp brown, moonlight blue and campfire orange.
+```
+
+**BLD-HOL-66: Radio KFOG (building, 5 x 4 tiles)**  
+Final size: 640 x 512 (5 x 4 tile footprint). File: `assets/buildings/BLD-HOL-66_radio_kfog.png`  
+_Placed on map `hol_pinecrook`._
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. One single building, alone, seen from the classic high top-down 3/4 RPG town camera (you see the roof from above and the front wall). The picture's shape is exactly 5 wide by 4 tall (one map tile = one square; imagine a 5 x 4 grid of squares). The building fills the picture edge to edge left to right, the roof at the top, the front wall reaching the very bottom edge (no ground, no shadow, nothing outside the building). The front door is in the BOTTOM row of the building, in tile column 3 of 5 counting from the left, and opens straight toward the viewer. It is a small radio station shack with a tall red-and-white antenna on the roof and an ON AIR light (blank), with a steep, mossy, slightly crooked storybook roofline (log-cabin shingles, slate or gothic spires, a little fog clinging to the eaves, warm lamplit windows) in charcoal and walls in pale grey boards. Any sign or plaque is BLANK (the game writes the name). Realm: Hollowmere (a foggy cryptid country: pine woods, a misty loch, swamps, log-cabin towns, a crooked gothic village with a castle and storm tower, a snowy mountain, campfire light). Realm colors: misty green, swamp brown, moonlight blue and campfire orange.
+```
+
+**BLD-HOL-67: Post Office (building, 5 x 4 tiles)**  
+Final size: 640 x 512 (5 x 4 tile footprint). File: `assets/buildings/BLD-HOL-67_post_office.png`  
+_Placed on map `hol_pinecrook`._
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. One single building, alone, seen from the classic high top-down 3/4 RPG town camera (you see the roof from above and the front wall). The picture's shape is exactly 5 wide by 4 tall (one map tile = one square; imagine a 5 x 4 grid of squares). The building fills the picture edge to edge left to right, the roof at the top, the front wall reaching the very bottom edge (no ground, no shadow, nothing outside the building). The front door is in the BOTTOM row of the building, in tile column 3 of 5 counting from the left, and opens straight toward the viewer. It is a tidy little post office with a blue mailbox, a flag and a brass bell by the door, with a steep, mossy, slightly crooked storybook roofline (log-cabin shingles, slate or gothic spires, a little fog clinging to the eaves, warm lamplit windows) in slate blue and walls in cream. Any sign or plaque is BLANK (the game writes the name). Realm: Hollowmere (a foggy cryptid country: pine woods, a misty loch, swamps, log-cabin towns, a crooked gothic village with a castle and storm tower, a snowy mountain, campfire light). Realm colors: misty green, swamp brown, moonlight blue and campfire orange.
+```
+
+**BLD-HOL-68: Log Cabin (building, 4 x 3 tiles)**  
+Final size: 512 x 384 (4 x 3 tile footprint). File: `assets/buildings/BLD-HOL-68_log_cabin.png`  
+_Placed on map `hol_pinecrook`._
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. One single building, alone, seen from the classic high top-down 3/4 RPG town camera (you see the roof from above and the front wall). The picture's shape is exactly 4 wide by 3 tall (one map tile = one square; imagine a 4 x 3 grid of squares). The building fills the picture edge to edge left to right, the roof at the top, the front wall reaching the very bottom edge (no ground, no shadow, nothing outside the building). The front door is in the BOTTOM row of the building, in tile column 3 of 4 counting from the left, and opens straight toward the viewer. It is a small log cabin with a moose-antler rack over the door, with a steep, mossy, slightly crooked storybook roofline (log-cabin shingles, slate or gothic spires, a little fog clinging to the eaves, warm lamplit windows) in dark red-brown and walls in golden logs. Any sign or plaque is BLANK (the game writes the name). Realm: Hollowmere (a foggy cryptid country: pine woods, a misty loch, swamps, log-cabin towns, a crooked gothic village with a castle and storm tower, a snowy mountain, campfire light). Realm colors: misty green, swamp brown, moonlight blue and campfire orange.
+```
+
+**BLD-HOL-69: Town Hall (building, 7 x 5 tiles)**  
+Final size: 896 x 640 (7 x 5 tile footprint). File: `assets/buildings/BLD-HOL-69_town_hall.png`  
+_Placed on map `hol_pinecrook`._
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. One single building, alone, seen from the classic high top-down 3/4 RPG town camera (you see the roof from above and the front wall). The picture's shape is exactly 7 wide by 5 tall (one map tile = one square; imagine a 7 x 5 grid of squares). The building fills the picture edge to edge left to right, the roof at the top, the front wall reaching the very bottom edge (no ground, no shadow, nothing outside the building). The front door is in the BOTTOM row of the building, in tile column 4 of 7 counting from the left, and opens straight toward the viewer. It is a wooden town hall with a little bell tower and a big wooden sign board on the front (blank), with a steep, mossy, slightly crooked storybook roofline (log-cabin shingles, slate or gothic spires, a little fog clinging to the eaves, warm lamplit windows) in dark brown and walls in light timber. Any sign or plaque is BLANK (the game writes the name). Realm: Hollowmere (a foggy cryptid country: pine woods, a misty loch, swamps, log-cabin towns, a crooked gothic village with a castle and storm tower, a snowy mountain, campfire light). Realm colors: misty green, swamp brown, moonlight blue and campfire orange.
+```
+
+**BLD-HOL-70: Lumberyard (building, 8 x 5 tiles)**  
+Final size: 1024 x 640 (8 x 5 tile footprint). File: `assets/buildings/BLD-HOL-70_lumberyard.png`  
+_Placed on map `hol_pinecrook`._
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. One single building, alone, seen from the classic high top-down 3/4 RPG town camera (you see the roof from above and the front wall). The picture's shape is exactly 8 wide by 5 tall (one map tile = one square; imagine a 8 x 5 grid of squares). The building fills the picture edge to edge left to right, the roof at the top, the front wall reaching the very bottom edge (no ground, no shadow, nothing outside the building). The front door is in the BOTTOM row of the building, in tile column 5 of 8 counting from the left, and opens straight toward the viewer. It is a big open-sided lumberyard barn with stacked logs, a saw and a crane hook, with a steep, mossy, slightly crooked storybook roofline (log-cabin shingles, slate or gothic spires, a little fog clinging to the eaves, warm lamplit windows) in rusty brown and walls in grey-brown planks. Any sign or plaque is BLANK (the game writes the name). Realm: Hollowmere (a foggy cryptid country: pine woods, a misty loch, swamps, log-cabin towns, a crooked gothic village with a castle and storm tower, a snowy mountain, campfire light). Realm colors: misty green, swamp brown, moonlight blue and campfire orange.
+```
+
+**BLD-HOL-71: Lochside Inn (building, 5 x 4 tiles)**  
+Final size: 640 x 512 (5 x 4 tile footprint). File: `assets/buildings/BLD-HOL-71_lochside_inn.png`  
+_Placed on map `hol_morrowby`._
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. One single building, alone, seen from the classic high top-down 3/4 RPG town camera (you see the roof from above and the front wall). The picture's shape is exactly 5 wide by 4 tall (one map tile = one square; imagine a 5 x 4 grid of squares). The building fills the picture edge to edge left to right, the roof at the top, the front wall reaching the very bottom edge (no ground, no shadow, nothing outside the building). The front door is in the BOTTOM row of the building, in tile column 3 of 5 counting from the left, and opens straight toward the viewer. It is a stone lochside inn with a slate roof, a lantern and a blue door, with a steep, mossy, slightly crooked storybook roofline (log-cabin shingles, slate or gothic spires, a little fog clinging to the eaves, warm lamplit windows) in slate blue and walls in pale grey stone. Any sign or plaque is BLANK (the game writes the name). Realm: Hollowmere (a foggy cryptid country: pine woods, a misty loch, swamps, log-cabin towns, a crooked gothic village with a castle and storm tower, a snowy mountain, campfire light). Realm colors: misty green, swamp brown, moonlight blue and campfire orange.
+```
+
+**BLD-HOL-72: Ink & Notebooks (building, 5 x 4 tiles)**  
+Final size: 640 x 512 (5 x 4 tile footprint). File: `assets/buildings/BLD-HOL-72_ink_and_notebooks.png`  
+_Placed on map `hol_morrowby`._
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. One single building, alone, seen from the classic high top-down 3/4 RPG town camera (you see the roof from above and the front wall). The picture's shape is exactly 5 wide by 4 tall (one map tile = one square; imagine a 5 x 4 grid of squares). The building fills the picture edge to edge left to right, the roof at the top, the front wall reaching the very bottom edge (no ground, no shadow, nothing outside the building). The front door is in the BOTTOM row of the building, in tile column 3 of 5 counting from the left, and opens straight toward the viewer. It is a narrow stone shop with waterproof notebooks and ink bottles in a bay window, with a steep, mossy, slightly crooked storybook roofline (log-cabin shingles, slate or gothic spires, a little fog clinging to the eaves, warm lamplit windows) in plum and walls in pale stone. Any sign or plaque is BLANK (the game writes the name). Realm: Hollowmere (a foggy cryptid country: pine woods, a misty loch, swamps, log-cabin towns, a crooked gothic village with a castle and storm tower, a snowy mountain, campfire light). Realm colors: misty green, swamp brown, moonlight blue and campfire orange.
+```
+
+**BLD-HOL-73: Fogg Institute of Lochology (building, 7 x 5 tiles)**  
+Final size: 896 x 640 (7 x 5 tile footprint). File: `assets/buildings/BLD-HOL-73_fogg_institute_of_lochology.png`  
+_Placed on map `hol_morrowby`._
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. One single building, alone, seen from the classic high top-down 3/4 RPG town camera (you see the roof from above and the front wall). The picture's shape is exactly 7 wide by 5 tall (one map tile = one square; imagine a 7 x 5 grid of squares). The building fills the picture edge to edge left to right, the roof at the top, the front wall reaching the very bottom edge (no ground, no shadow, nothing outside the building). The front door is in the BOTTOM row of the building, in tile column 4 of 7 counting from the left, and opens straight toward the viewer. It is a gothic little boathouse-turned-institute with a telescope on the roof, a weather vane shaped like a fin and a brass plaque (blank), with a steep, mossy, slightly crooked storybook roofline (log-cabin shingles, slate or gothic spires, a little fog clinging to the eaves, warm lamplit windows) in dark brown and walls in grey-brown stone. Any sign or plaque is BLANK (the game writes the name). Realm: Hollowmere (a foggy cryptid country: pine woods, a misty loch, swamps, log-cabin towns, a crooked gothic village with a castle and storm tower, a snowy mountain, campfire light). Realm colors: misty green, swamp brown, moonlight blue and campfire orange.
+```
+
+**BLD-HOL-74: Fish Market (building, 6 x 4 tiles)**  
+Final size: 768 x 512 (6 x 4 tile footprint). File: `assets/buildings/BLD-HOL-74_fish_market.png`  
+_Placed on map `hol_morrowby`._
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. One single building, alone, seen from the classic high top-down 3/4 RPG town camera (you see the roof from above and the front wall). The picture's shape is exactly 6 wide by 4 tall (one map tile = one square; imagine a 6 x 4 grid of squares). The building fills the picture edge to edge left to right, the roof at the top, the front wall reaching the very bottom edge (no ground, no shadow, nothing outside the building). The front door is in the BOTTOM row of the building, in tile column 4 of 6 counting from the left, and opens straight toward the viewer. It is an open fish market hall with striped awnings, ice crates and gulls on the roof, with a steep, mossy, slightly crooked storybook roofline (log-cabin shingles, slate or gothic spires, a little fog clinging to the eaves, warm lamplit windows) in teal and walls in white-washed boards. Any sign or plaque is BLANK (the game writes the name). Realm: Hollowmere (a foggy cryptid country: pine woods, a misty loch, swamps, log-cabin towns, a crooked gothic village with a castle and storm tower, a snowy mountain, campfire light). Realm colors: misty green, swamp brown, moonlight blue and campfire orange.
+```
+
+**BLD-HOL-75: Kettleby Barn (building, 7 x 4 tiles)**  
+Final size: 896 x 512 (7 x 4 tile footprint). File: `assets/buildings/BLD-HOL-75_kettleby_barn.png`  
+_Placed on map `hol_morrowby`._
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. One single building, alone, seen from the classic high top-down 3/4 RPG town camera (you see the roof from above and the front wall). The picture's shape is exactly 7 wide by 4 tall (one map tile = one square; imagine a 7 x 4 grid of squares). The building fills the picture edge to edge left to right, the roof at the top, the front wall reaching the very bottom edge (no ground, no shadow, nothing outside the building). The front door is in the BOTTOM row of the building, in tile column 4 of 7 counting from the left, and opens straight toward the viewer. It is a red barn with a tiny model town peeking out of the open doors, with a steep, mossy, slightly crooked storybook roofline (log-cabin shingles, slate or gothic spires, a little fog clinging to the eaves, warm lamplit windows) in barn red and walls in tan planks. Any sign or plaque is BLANK (the game writes the name). Realm: Hollowmere (a foggy cryptid country: pine woods, a misty loch, swamps, log-cabin towns, a crooked gothic village with a castle and storm tower, a snowy mountain, campfire light). Realm colors: misty green, swamp brown, moonlight blue and campfire orange.
+```
+
+**BLD-HOL-76: Fisher's Cottage (building, 4 x 3 tiles)**  
+Final size: 512 x 384 (4 x 3 tile footprint). File: `assets/buildings/BLD-HOL-76_fishers_cottage.png`  
+_Placed on map `hol_morrowby`._
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. One single building, alone, seen from the classic high top-down 3/4 RPG town camera (you see the roof from above and the front wall). The picture's shape is exactly 4 wide by 3 tall (one map tile = one square; imagine a 4 x 3 grid of squares). The building fills the picture edge to edge left to right, the roof at the top, the front wall reaching the very bottom edge (no ground, no shadow, nothing outside the building). The front door is in the BOTTOM row of the building, in tile column 3 of 4 counting from the left, and opens straight toward the viewer. It is a small stone fisher's cottage with nets drying on the wall, with a steep, mossy, slightly crooked storybook roofline (log-cabin shingles, slate or gothic spires, a little fog clinging to the eaves, warm lamplit windows) in blue-grey and walls in pale stone. Any sign or plaque is BLANK (the game writes the name). Realm: Hollowmere (a foggy cryptid country: pine woods, a misty loch, swamps, log-cabin towns, a crooked gothic village with a castle and storm tower, a snowy mountain, campfire light). Realm colors: misty green, swamp brown, moonlight blue and campfire orange.
+```
+
+**BLD-HOL-77: Net Loft (building, 4 x 3 tiles)**  
+Final size: 512 x 384 (4 x 3 tile footprint). File: `assets/buildings/BLD-HOL-77_net_loft.png`  
+_Placed on map `hol_morrowby`._
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. One single building, alone, seen from the classic high top-down 3/4 RPG town camera (you see the roof from above and the front wall). The picture's shape is exactly 4 wide by 3 tall (one map tile = one square; imagine a 4 x 3 grid of squares). The building fills the picture edge to edge left to right, the roof at the top, the front wall reaching the very bottom edge (no ground, no shadow, nothing outside the building). The front door is in the BOTTOM row of the building, in tile column 3 of 4 counting from the left, and opens straight toward the viewer. It is a tall narrow net loft with a pulley and coils of rope, with a steep, mossy, slightly crooked storybook roofline (log-cabin shingles, slate or gothic spires, a little fog clinging to the eaves, warm lamplit windows) in rust and walls in pale stone. Any sign or plaque is BLANK (the game writes the name). Realm: Hollowmere (a foggy cryptid country: pine woods, a misty loch, swamps, log-cabin towns, a crooked gothic village with a castle and storm tower, a snowy mountain, campfire light). Realm colors: misty green, swamp brown, moonlight blue and campfire orange.
+```
+
+**BLD-HOL-78: Morrowby Lighthouse (building, 3 x 6 tiles)**  
+Final size: 384 x 768 (3 x 6 tile footprint). File: `assets/buildings/BLD-HOL-78_morrowby_lighthouse.png`  
+_Placed on map `hol_morrowby`._
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. One single building, alone, seen from the classic high top-down 3/4 RPG town camera (you see the roof from above and the front wall). The picture's shape is exactly 3 wide by 6 tall (one map tile = one square; imagine a 3 x 6 grid of squares). The building fills the picture edge to edge left to right, the roof at the top, the front wall reaching the very bottom edge (no ground, no shadow, nothing outside the building). The front door is in the BOTTOM row of the building, in tile column 2 of 3 counting from the left, and opens straight toward the viewer. It is a tall red-and-white striped lighthouse with a glass lamp room on top and a foghorn, with a steep, mossy, slightly crooked storybook roofline (log-cabin shingles, slate or gothic spires, a little fog clinging to the eaves, warm lamplit windows) in red and walls in white. Any sign or plaque is BLANK (the game writes the name). Realm: Hollowmere (a foggy cryptid country: pine woods, a misty loch, swamps, log-cabin towns, a crooked gothic village with a castle and storm tower, a snowy mountain, campfire light). Realm colors: misty green, swamp brown, moonlight blue and campfire orange.
+```
+
+**BLD-HOL-79: Thirteen Pines (building, 6 x 4 tiles)**  
+Final size: 768 x 512 (6 x 4 tile footprint). File: `assets/buildings/BLD-HOL-79_thirteen_pines.png`  
+_Placed on map `hol_barrens`._
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. One single building, alone, seen from the classic high top-down 3/4 RPG town camera (you see the roof from above and the front wall). The picture's shape is exactly 6 wide by 4 tall (one map tile = one square; imagine a 6 x 4 grid of squares). The building fills the picture edge to edge left to right, the roof at the top, the front wall reaching the very bottom edge (no ground, no shadow, nothing outside the building). The front door is in the BOTTOM row of the building, in tile column 4 of 6 counting from the left, and opens straight toward the viewer. It is a long farmhouse with thirteen little boots on the porch and a scorched fence post, with a steep, mossy, slightly crooked storybook roofline (log-cabin shingles, slate or gothic spires, a little fog clinging to the eaves, warm lamplit windows) in brown and walls in pale tan boards. Any sign or plaque is BLANK (the game writes the name). Realm: Hollowmere (a foggy cryptid country: pine woods, a misty loch, swamps, log-cabin towns, a crooked gothic village with a castle and storm tower, a snowy mountain, campfire light). Realm colors: misty green, swamp brown, moonlight blue and campfire orange.
+```
+
+**BLD-HOL-80: Totally a Weather Station (building, 5 x 4 tiles)**  
+Final size: 640 x 512 (5 x 4 tile footprint). File: `assets/buildings/BLD-HOL-80_totally_a_weather_station.png`  
+_Placed on map `hol_barrens`._
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. One single building, alone, seen from the classic high top-down 3/4 RPG town camera (you see the roof from above and the front wall). The picture's shape is exactly 5 wide by 4 tall (one map tile = one square; imagine a 5 x 4 grid of squares). The building fills the picture edge to edge left to right, the roof at the top, the front wall reaching the very bottom edge (no ground, no shadow, nothing outside the building). The front door is in the BOTTOM row of the building, in tile column 3 of 5 counting from the left, and opens straight toward the viewer. It is a suspicious white prefab hut with a tiny weather vane, too many floodlights and a satellite dish, with a steep, mossy, slightly crooked storybook roofline (log-cabin shingles, slate or gothic spires, a little fog clinging to the eaves, warm lamplit windows) in bright white and walls in white. Any sign or plaque is BLANK (the game writes the name). Realm: Hollowmere (a foggy cryptid country: pine woods, a misty loch, swamps, log-cabin towns, a crooked gothic village with a castle and storm tower, a snowy mountain, campfire light). Realm colors: misty green, swamp brown, moonlight blue and campfire orange.
+```
+
+**BLD-HOL-81: Castle Nocturne (building, 10 x 6 tiles)**  
+Final size: 1280 x 768 (10 x 6 tile footprint). File: `assets/buildings/BLD-HOL-81_castle_nocturne.png`  
+_Placed on map `hol_graven`._
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. One single building, alone, seen from the classic high top-down 3/4 RPG town camera (you see the roof from above and the front wall). The picture's shape is exactly 10 wide by 6 tall (one map tile = one square; imagine a 10 x 6 grid of squares). The building fills the picture edge to edge left to right, the roof at the top, the front wall reaching the very bottom edge (no ground, no shadow, nothing outside the building). The front door is in the BOTTOM row of the building, in tile column 6 of 10 counting from the left, and opens straight toward the viewer. It is a towering gothic castle on a crag with spires, stained-glass windows, bats (cute) and a huge iron door, with a steep, mossy, slightly crooked storybook roofline (log-cabin shingles, slate or gothic spires, a little fog clinging to the eaves, warm lamplit windows) in deep purple-black slate and walls in dark grey stone. Any sign or plaque is BLANK (the game writes the name). Realm: Hollowmere (a foggy cryptid country: pine woods, a misty loch, swamps, log-cabin towns, a crooked gothic village with a castle and storm tower, a snowy mountain, campfire light). Realm colors: misty green, swamp brown, moonlight blue and campfire orange.
+```
+
+**BLD-HOL-82: The Stormtower (building, 3 x 5 tiles)**  
+Final size: 384 x 640 (3 x 5 tile footprint). File: `assets/buildings/BLD-HOL-82_the_stormtower.png`  
+_Placed on map `hol_graven`._
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. One single building, alone, seen from the classic high top-down 3/4 RPG town camera (you see the roof from above and the front wall). The picture's shape is exactly 3 wide by 5 tall (one map tile = one square; imagine a 3 x 5 grid of squares). The building fills the picture edge to edge left to right, the roof at the top, the front wall reaching the very bottom edge (no ground, no shadow, nothing outside the building). The front door is in the BOTTOM row of the building, in tile column 2 of 3 counting from the left, and opens straight toward the viewer. It is a tall narrow stone tower with a copper lightning coil on top crackling with sparks, with a steep, mossy, slightly crooked storybook roofline (log-cabin shingles, slate or gothic spires, a little fog clinging to the eaves, warm lamplit windows) in charcoal and walls in dark stone. Any sign or plaque is BLANK (the game writes the name). Realm: Hollowmere (a foggy cryptid country: pine woods, a misty loch, swamps, log-cabin towns, a crooked gothic village with a castle and storm tower, a snowy mountain, campfire light). Realm colors: misty green, swamp brown, moonlight blue and campfire orange.
+```
+
+**BLD-HOL-83: Hilde's Bakery (building, 5 x 4 tiles)**  
+Final size: 640 x 512 (5 x 4 tile footprint). File: `assets/buildings/BLD-HOL-83_hildes_bakery.png`  
+_Placed on map `hol_graven`._
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. One single building, alone, seen from the classic high top-down 3/4 RPG town camera (you see the roof from above and the front wall). The picture's shape is exactly 5 wide by 4 tall (one map tile = one square; imagine a 5 x 4 grid of squares). The building fills the picture edge to edge left to right, the roof at the top, the front wall reaching the very bottom edge (no ground, no shadow, nothing outside the building). The front door is in the BOTTOM row of the building, in tile column 3 of 5 counting from the left, and opens straight toward the viewer. It is a warm bakery with a pretzel sign (blank), crooked chimney and bread in the window, with a steep, mossy, slightly crooked storybook roofline (log-cabin shingles, slate or gothic spires, a little fog clinging to the eaves, warm lamplit windows) in rust orange and walls in cream plaster. Any sign or plaque is BLANK (the game writes the name). Realm: Hollowmere (a foggy cryptid country: pine woods, a misty loch, swamps, log-cabin towns, a crooked gothic village with a castle and storm tower, a snowy mountain, campfire light). Realm colors: misty green, swamp brown, moonlight blue and campfire orange.
+```
+
+**BLD-HOL-84: Old Tom's House (building, 4 x 3 tiles)**  
+Final size: 512 x 384 (4 x 3 tile footprint). File: `assets/buildings/BLD-HOL-84_old_toms_house.png`  
+_Placed on map `hol_graven`._
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. One single building, alone, seen from the classic high top-down 3/4 RPG town camera (you see the roof from above and the front wall). The picture's shape is exactly 4 wide by 3 tall (one map tile = one square; imagine a 4 x 3 grid of squares). The building fills the picture edge to edge left to right, the roof at the top, the front wall reaching the very bottom edge (no ground, no shadow, nothing outside the building). The front door is in the BOTTOM row of the building, in tile column 3 of 4 counting from the left, and opens straight toward the viewer. It is a narrow crooked house with a twisty outdoor staircase, with a steep, mossy, slightly crooked storybook roofline (log-cabin shingles, slate or gothic spires, a little fog clinging to the eaves, warm lamplit windows) in slate grey and walls in grey plaster. Any sign or plaque is BLANK (the game writes the name). Realm: Hollowmere (a foggy cryptid country: pine woods, a misty loch, swamps, log-cabin towns, a crooked gothic village with a castle and storm tower, a snowy mountain, campfire light). Realm colors: misty green, swamp brown, moonlight blue and campfire orange.
+```
+
+**BLD-HOL-85: Odile's House (building, 4 x 3 tiles)**  
+Final size: 512 x 384 (4 x 3 tile footprint). File: `assets/buildings/BLD-HOL-85_odiles_house.png`  
+_Placed on map `hol_graven`._
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. One single building, alone, seen from the classic high top-down 3/4 RPG town camera (you see the roof from above and the front wall). The picture's shape is exactly 4 wide by 3 tall (one map tile = one square; imagine a 4 x 3 grid of squares). The building fills the picture edge to edge left to right, the roof at the top, the front wall reaching the very bottom edge (no ground, no shadow, nothing outside the building). The front door is in the BOTTOM row of the building, in tile column 3 of 4 counting from the left, and opens straight toward the viewer. It is a small crooked house with a cape drying on the line and bat bunting, with a steep, mossy, slightly crooked storybook roofline (log-cabin shingles, slate or gothic spires, a little fog clinging to the eaves, warm lamplit windows) in plum and walls in pale grey plaster. Any sign or plaque is BLANK (the game writes the name). Realm: Hollowmere (a foggy cryptid country: pine woods, a misty loch, swamps, log-cabin towns, a crooked gothic village with a castle and storm tower, a snowy mountain, campfire light). Realm colors: misty green, swamp brown, moonlight blue and campfire orange.
+```
+
+**BLD-HOL-86: Crag Inn (building, 5 x 4 tiles)**  
+Final size: 640 x 512 (5 x 4 tile footprint). File: `assets/buildings/BLD-HOL-86_crag_inn.png`  
+_Placed on map `hol_graven`._
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. One single building, alone, seen from the classic high top-down 3/4 RPG town camera (you see the roof from above and the front wall). The picture's shape is exactly 5 wide by 4 tall (one map tile = one square; imagine a 5 x 4 grid of squares). The building fills the picture edge to edge left to right, the roof at the top, the front wall reaching the very bottom edge (no ground, no shadow, nothing outside the building). The front door is in the BOTTOM row of the building, in tile column 3 of 5 counting from the left, and opens straight toward the viewer. It is a crooked gothic inn with a heart-shaped sign (blank) and candles in the windows, with a steep, mossy, slightly crooked storybook roofline (log-cabin shingles, slate or gothic spires, a little fog clinging to the eaves, warm lamplit windows) in wine red and walls in pale grey stone. Any sign or plaque is BLANK (the game writes the name). Realm: Hollowmere (a foggy cryptid country: pine woods, a misty loch, swamps, log-cabin towns, a crooked gothic village with a castle and storm tower, a snowy mountain, campfire light). Realm colors: misty green, swamp brown, moonlight blue and campfire orange.
+```
+
+**BLD-HOL-87: Gravenhollow Ink (building, 5 x 4 tiles)**  
+Final size: 640 x 512 (5 x 4 tile footprint). File: `assets/buildings/BLD-HOL-87_gravenhollow_ink.png`  
+_Placed on map `hol_graven`._
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. One single building, alone, seen from the classic high top-down 3/4 RPG town camera (you see the roof from above and the front wall). The picture's shape is exactly 5 wide by 4 tall (one map tile = one square; imagine a 5 x 4 grid of squares). The building fills the picture edge to edge left to right, the roof at the top, the front wall reaching the very bottom edge (no ground, no shadow, nothing outside the building). The front door is in the BOTTOM row of the building, in tile column 3 of 5 counting from the left, and opens straight toward the viewer. It is a tiny gothic ink shop with a raven weathervane and dark ink bottles in the window, with a steep, mossy, slightly crooked storybook roofline (log-cabin shingles, slate or gothic spires, a little fog clinging to the eaves, warm lamplit windows) in indigo and walls in grey stone. Any sign or plaque is BLANK (the game writes the name). Realm: Hollowmere (a foggy cryptid country: pine woods, a misty loch, swamps, log-cabin towns, a crooked gothic village with a castle and storm tower, a snowy mountain, campfire light). Realm colors: misty green, swamp brown, moonlight blue and campfire orange.
 ```
 
 **BLD-PRO-08: Rift Gate (2 x 3 tiles)**  
@@ -9300,6 +9584,824 @@ Final size: 512 x 768. File: `assets/npcs/respawn/NPC-RES-206-B_speedglitcher_sk
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Full-body trainer battle sprite: the whole character from head to feet, 3/4 front view turned toward the LEFT (they stand on the enemy side of the battle screen and face the player), a confident signature pose, chunky RPG proportions matching the overworld sprite, plain white background, no shadow. Character: Speedglitcher Skip-2. Look: a kid half-flickering, a racing jacket with glitchy magenta pixels. Match the walking sheet NPC-RES-206-W. Realm: Respawn Reach (a video-game world: chunky 8-bit plains with floating blocks and pipes, a mushroom forest, a racetrack town, a block-built mining town, a neon arcade city, a castle town with checkpoint flags and a glitchy broken zone). Realm colors: 8-bit primaries, neon arcade glow, CRT scanline feel.
 ```
 
+**NPC-HOL-114-W: Bus Driver Gus: walking sheet**  
+Final size: 384 x 576 (9 frames of 128 x 192). File: `assets/npcs/hollowmere/NPC-HOL-114-W_bus_driver_gus.png`  
+_Game NPC id: lr_gus._
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Overworld walking sprite sheet for a top-down monster-collecting RPG, seen from a high top-down 3/4 overhead camera like the classic handheld monster RPGs. Chunky proportions: big head (about one third of the body height), short body, readable at small size. GRID: 3 ROWS x 3 COLUMNS, every cell the same size and 2 wide by 3 tall, the character centered in each cell with the feet on the same baseline near the bottom of the cell. Row 1: facing DOWN (toward the viewer). Row 2: facing UP (back to the viewer). Row 3: facing LEFT (the game mirrors it to make RIGHT). Columns: (1) standing still, (2) walking, left foot forward, (3) walking, right foot forward. Same outfit, colors and size in every frame. No shadow under the feet (the game adds one). Character: Bus Driver Gus. Look: a sleepy bus driver with a flat cap, a thermos of coffee and a fleece-lined jacket. Realm: Hollowmere (a foggy cryptid country: pine woods, a misty loch, swamps, log-cabin towns, a crooked gothic village with a castle and storm tower, a snowy mountain, campfire light). Realm colors: misty green, swamp brown, moonlight blue and campfire orange. If this character is a nod to a famous character type, keep only the general idea and invent everything else: a new outfit, new colors, a new hairstyle and new props, with no signature costume, emblem, logo or color combination of any existing character.
+```
+
+**NPC-HOL-114-P: Bus Driver Gus: portrait**  
+Final size: 512 x 512. File: `assets/npcs/hollowmere/NPC-HOL-114-P_bus_driver_gus.png`
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Dialogue portrait for the text box: head-and-shoulders bust, body turned 3/4 toward the RIGHT of the image (the portrait sits at the left end of the dialogue box and looks into it), eyes toward the viewer, clear readable face, chunky RPG proportions that match the overworld sprite. Fill most of a square, top of the head near the top edge, shoulders cut off by the bottom edge. Plain white background, no frame. Character: Bus Driver Gus. Look: a sleepy bus driver with a flat cap, a thermos of coffee and a fleece-lined jacket. Match the walking sheet NPC-HOL-114-W. Realm: Hollowmere (a foggy cryptid country: pine woods, a misty loch, swamps, log-cabin towns, a crooked gothic village with a castle and storm tower, a snowy mountain, campfire light). Realm colors: misty green, swamp brown, moonlight blue and campfire orange.
+```
+
+**NPC-HOL-115-W: Waiting Hiker: walking sheet**  
+Final size: 384 x 576 (9 frames of 128 x 192). File: `assets/npcs/hollowmere/NPC-HOL-115-W_waiting_hiker.png`  
+_Game NPC id: lr_hiker._
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Overworld walking sprite sheet for a top-down monster-collecting RPG, seen from a high top-down 3/4 overhead camera like the classic handheld monster RPGs. Chunky proportions: big head (about one third of the body height), short body, readable at small size. GRID: 3 ROWS x 3 COLUMNS, every cell the same size and 2 wide by 3 tall, the character centered in each cell with the feet on the same baseline near the bottom of the cell. Row 1: facing DOWN (toward the viewer). Row 2: facing UP (back to the viewer). Row 3: facing LEFT (the game mirrors it to make RIGHT). Columns: (1) standing still, (2) walking, left foot forward, (3) walking, right foot forward. Same outfit, colors and size in every frame. No shadow under the feet (the game adds one). Character: Waiting Hiker. Look: a patient hiker with a huge backpack, sitting on it, warm woolly flannel-and-boots small-town-in-the-woods clothes. Realm: Hollowmere (a foggy cryptid country: pine woods, a misty loch, swamps, log-cabin towns, a crooked gothic village with a castle and storm tower, a snowy mountain, campfire light). Realm colors: misty green, swamp brown, moonlight blue and campfire orange. If this character is a nod to a famous character type, keep only the general idea and invent everything else: a new outfit, new colors, a new hairstyle and new props, with no signature costume, emblem, logo or color combination of any existing character.
+```
+
+**NPC-HOL-115-P: Waiting Hiker: portrait**  
+Final size: 512 x 512. File: `assets/npcs/hollowmere/NPC-HOL-115-P_waiting_hiker.png`
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Dialogue portrait for the text box: head-and-shoulders bust, body turned 3/4 toward the RIGHT of the image (the portrait sits at the left end of the dialogue box and looks into it), eyes toward the viewer, clear readable face, chunky RPG proportions that match the overworld sprite. Fill most of a square, top of the head near the top edge, shoulders cut off by the bottom edge. Plain white background, no frame. Character: Waiting Hiker. Look: a patient hiker with a huge backpack, sitting on it, warm woolly flannel-and-boots small-town-in-the-woods clothes. Match the walking sheet NPC-HOL-115-W. Realm: Hollowmere (a foggy cryptid country: pine woods, a misty loch, swamps, log-cabin towns, a crooked gothic village with a castle and storm tower, a snowy mountain, campfire light). Realm colors: misty green, swamp brown, moonlight blue and campfire orange.
+```
+
+**NPC-HOL-116-W: Traveling Salesman: walking sheet**  
+Final size: 384 x 576 (9 frames of 128 x 192). File: `assets/npcs/hollowmere/NPC-HOL-116-W_traveling_salesman.png`  
+_Game NPC id: lr_sales._
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Overworld walking sprite sheet for a top-down monster-collecting RPG, seen from a high top-down 3/4 overhead camera like the classic handheld monster RPGs. Chunky proportions: big head (about one third of the body height), short body, readable at small size. GRID: 3 ROWS x 3 COLUMNS, every cell the same size and 2 wide by 3 tall, the character centered in each cell with the feet on the same baseline near the bottom of the cell. Row 1: facing DOWN (toward the viewer). Row 2: facing UP (back to the viewer). Row 3: facing LEFT (the game mirrors it to make RIGHT). Columns: (1) standing still, (2) walking, left foot forward, (3) walking, right foot forward. Same outfit, colors and size in every frame. No shadow under the feet (the game adds one). Character: Traveling Salesman. Look: a fast-talking salesman in a checked suit with a suitcase full of flashlights and bigfoot keychains. Realm: Hollowmere (a foggy cryptid country: pine woods, a misty loch, swamps, log-cabin towns, a crooked gothic village with a castle and storm tower, a snowy mountain, campfire light). Realm colors: misty green, swamp brown, moonlight blue and campfire orange. If this character is a nod to a famous character type, keep only the general idea and invent everything else: a new outfit, new colors, a new hairstyle and new props, with no signature costume, emblem, logo or color combination of any existing character.
+```
+
+**NPC-HOL-116-P: Traveling Salesman: portrait**  
+Final size: 512 x 512. File: `assets/npcs/hollowmere/NPC-HOL-116-P_traveling_salesman.png`
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Dialogue portrait for the text box: head-and-shoulders bust, body turned 3/4 toward the RIGHT of the image (the portrait sits at the left end of the dialogue box and looks into it), eyes toward the viewer, clear readable face, chunky RPG proportions that match the overworld sprite. Fill most of a square, top of the head near the top edge, shoulders cut off by the bottom edge. Plain white background, no frame. Character: Traveling Salesman. Look: a fast-talking salesman in a checked suit with a suitcase full of flashlights and bigfoot keychains. Match the walking sheet NPC-HOL-116-W. Realm: Hollowmere (a foggy cryptid country: pine woods, a misty loch, swamps, log-cabin towns, a crooked gothic village with a castle and storm tower, a snowy mountain, campfire light). Realm colors: misty green, swamp brown, moonlight blue and campfire orange.
+```
+
+**NPC-HOL-117-W: Road Fisher: walking sheet**  
+Final size: 384 x 576 (9 frames of 128 x 192). File: `assets/npcs/hollowmere/NPC-HOL-117-W_road_fisher.png`  
+_Game NPC id: lr_fish1, lr_fish2, lr_fish3._
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Overworld walking sprite sheet for a top-down monster-collecting RPG, seen from a high top-down 3/4 overhead camera like the classic handheld monster RPGs. Chunky proportions: big head (about one third of the body height), short body, readable at small size. GRID: 3 ROWS x 3 COLUMNS, every cell the same size and 2 wide by 3 tall, the character centered in each cell with the feet on the same baseline near the bottom of the cell. Row 1: facing DOWN (toward the viewer). Row 2: facing UP (back to the viewer). Row 3: facing LEFT (the game mirrors it to make RIGHT). Columns: (1) standing still, (2) walking, left foot forward, (3) walking, right foot forward. Same outfit, colors and size in every frame. No shadow under the feet (the game adds one). Character: Road Fisher. Look: a fisher in a bucket hat and waders with a rod and a tackle box, warm woolly flannel-and-boots small-town-in-the-woods clothes. Realm: Hollowmere (a foggy cryptid country: pine woods, a misty loch, swamps, log-cabin towns, a crooked gothic village with a castle and storm tower, a snowy mountain, campfire light). Realm colors: misty green, swamp brown, moonlight blue and campfire orange. If this character is a nod to a famous character type, keep only the general idea and invent everything else: a new outfit, new colors, a new hairstyle and new props, with no signature costume, emblem, logo or color combination of any existing character.
+```
+
+**NPC-HOL-117-P: Road Fisher: portrait**  
+Final size: 512 x 512. File: `assets/npcs/hollowmere/NPC-HOL-117-P_road_fisher.png`
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Dialogue portrait for the text box: head-and-shoulders bust, body turned 3/4 toward the RIGHT of the image (the portrait sits at the left end of the dialogue box and looks into it), eyes toward the viewer, clear readable face, chunky RPG proportions that match the overworld sprite. Fill most of a square, top of the head near the top edge, shoulders cut off by the bottom edge. Plain white background, no frame. Character: Road Fisher. Look: a fisher in a bucket hat and waders with a rod and a tackle box, warm woolly flannel-and-boots small-town-in-the-woods clothes. Match the walking sheet NPC-HOL-117-W. Realm: Hollowmere (a foggy cryptid country: pine woods, a misty loch, swamps, log-cabin towns, a crooked gothic village with a castle and storm tower, a snowy mountain, campfire light). Realm colors: misty green, swamp brown, moonlight blue and campfire orange.
+```
+
+**NPC-HOL-118-W: Cryptid Hunter Kayla: walking sheet**  
+Final size: 384 x 576 (9 frames of 128 x 192). File: `assets/npcs/hollowmere/NPC-HOL-118-W_cryptid_hunter_kayla.png`  
+_Game NPC id: lr_kayla._
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Overworld walking sprite sheet for a top-down monster-collecting RPG, seen from a high top-down 3/4 overhead camera like the classic handheld monster RPGs. Chunky proportions: big head (about one third of the body height), short body, readable at small size. GRID: 3 ROWS x 3 COLUMNS, every cell the same size and 2 wide by 3 tall, the character centered in each cell with the feet on the same baseline near the bottom of the cell. Row 1: facing DOWN (toward the viewer). Row 2: facing UP (back to the viewer). Row 3: facing LEFT (the game mirrors it to make RIGHT). Columns: (1) standing still, (2) walking, left foot forward, (3) walking, right foot forward. Same outfit, colors and size in every frame. No shadow under the feet (the game adds one). Character: Cryptid Hunter Kayla. Look: a determined young cryptid hunter with a camera, a headlamp and a vest covered in pins of blurry monsters. Realm: Hollowmere (a foggy cryptid country: pine woods, a misty loch, swamps, log-cabin towns, a crooked gothic village with a castle and storm tower, a snowy mountain, campfire light). Realm colors: misty green, swamp brown, moonlight blue and campfire orange. If this character is a nod to a famous character type, keep only the general idea and invent everything else: a new outfit, new colors, a new hairstyle and new props, with no signature costume, emblem, logo or color combination of any existing character.
+```
+
+**NPC-HOL-118-P: Cryptid Hunter Kayla: portrait**  
+Final size: 512 x 512. File: `assets/npcs/hollowmere/NPC-HOL-118-P_cryptid_hunter_kayla.png`
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Dialogue portrait for the text box: head-and-shoulders bust, body turned 3/4 toward the RIGHT of the image (the portrait sits at the left end of the dialogue box and looks into it), eyes toward the viewer, clear readable face, chunky RPG proportions that match the overworld sprite. Fill most of a square, top of the head near the top edge, shoulders cut off by the bottom edge. Plain white background, no frame. Character: Cryptid Hunter Kayla. Look: a determined young cryptid hunter with a camera, a headlamp and a vest covered in pins of blurry monsters. Match the walking sheet NPC-HOL-118-W. Realm: Hollowmere (a foggy cryptid country: pine woods, a misty loch, swamps, log-cabin towns, a crooked gothic village with a castle and storm tower, a snowy mountain, campfire light). Realm colors: misty green, swamp brown, moonlight blue and campfire orange.
+```
+
+**NPC-HOL-118-B: Cryptid Hunter Kayla: battle sprite**  
+Final size: 512 x 768. File: `assets/npcs/hollowmere/NPC-HOL-118-B_cryptid_hunter_kayla.png`
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Full-body trainer battle sprite: the whole character from head to feet, 3/4 front view turned toward the LEFT (they stand on the enemy side of the battle screen and face the player), a confident signature pose, chunky RPG proportions matching the overworld sprite, plain white background, no shadow. Character: Cryptid Hunter Kayla. Look: a determined young cryptid hunter with a camera, a headlamp and a vest covered in pins of blurry monsters. Match the walking sheet NPC-HOL-118-W. Realm: Hollowmere (a foggy cryptid country: pine woods, a misty loch, swamps, log-cabin towns, a crooked gothic village with a castle and storm tower, a snowy mountain, campfire light). Realm colors: misty green, swamp brown, moonlight blue and campfire orange.
+```
+
+**NPC-HOL-119-W: Scout Troop Leader Brad: walking sheet**  
+Final size: 384 x 576 (9 frames of 128 x 192). File: `assets/npcs/hollowmere/NPC-HOL-119-W_scout_troop_leader_brad.png`  
+_Game NPC id: lr_brad._
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Overworld walking sprite sheet for a top-down monster-collecting RPG, seen from a high top-down 3/4 overhead camera like the classic handheld monster RPGs. Chunky proportions: big head (about one third of the body height), short body, readable at small size. GRID: 3 ROWS x 3 COLUMNS, every cell the same size and 2 wide by 3 tall, the character centered in each cell with the feet on the same baseline near the bottom of the cell. Row 1: facing DOWN (toward the viewer). Row 2: facing UP (back to the viewer). Row 3: facing LEFT (the game mirrors it to make RIGHT). Columns: (1) standing still, (2) walking, left foot forward, (3) walking, right foot forward. Same outfit, colors and size in every frame. No shadow under the feet (the game adds one). Character: Scout Troop Leader Brad. Look: a cheerful scout troop leader in khaki shorts, a neckerchief and a sash full of badges. Realm: Hollowmere (a foggy cryptid country: pine woods, a misty loch, swamps, log-cabin towns, a crooked gothic village with a castle and storm tower, a snowy mountain, campfire light). Realm colors: misty green, swamp brown, moonlight blue and campfire orange. If this character is a nod to a famous character type, keep only the general idea and invent everything else: a new outfit, new colors, a new hairstyle and new props, with no signature costume, emblem, logo or color combination of any existing character.
+```
+
+**NPC-HOL-119-P: Scout Troop Leader Brad: portrait**  
+Final size: 512 x 512. File: `assets/npcs/hollowmere/NPC-HOL-119-P_scout_troop_leader_brad.png`
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Dialogue portrait for the text box: head-and-shoulders bust, body turned 3/4 toward the RIGHT of the image (the portrait sits at the left end of the dialogue box and looks into it), eyes toward the viewer, clear readable face, chunky RPG proportions that match the overworld sprite. Fill most of a square, top of the head near the top edge, shoulders cut off by the bottom edge. Plain white background, no frame. Character: Scout Troop Leader Brad. Look: a cheerful scout troop leader in khaki shorts, a neckerchief and a sash full of badges. Match the walking sheet NPC-HOL-119-W. Realm: Hollowmere (a foggy cryptid country: pine woods, a misty loch, swamps, log-cabin towns, a crooked gothic village with a castle and storm tower, a snowy mountain, campfire light). Realm colors: misty green, swamp brown, moonlight blue and campfire orange.
+```
+
+**NPC-HOL-119-B: Scout Troop Leader Brad: battle sprite**  
+Final size: 512 x 768. File: `assets/npcs/hollowmere/NPC-HOL-119-B_scout_troop_leader_brad.png`
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Full-body trainer battle sprite: the whole character from head to feet, 3/4 front view turned toward the LEFT (they stand on the enemy side of the battle screen and face the player), a confident signature pose, chunky RPG proportions matching the overworld sprite, plain white background, no shadow. Character: Scout Troop Leader Brad. Look: a cheerful scout troop leader in khaki shorts, a neckerchief and a sash full of badges. Match the walking sheet NPC-HOL-119-W. Realm: Hollowmere (a foggy cryptid country: pine woods, a misty loch, swamps, log-cabin towns, a crooked gothic village with a castle and storm tower, a snowy mountain, campfire light). Realm colors: misty green, swamp brown, moonlight blue and campfire orange.
+```
+
+**NPC-HOL-120-W: Birdwatcher Bev: walking sheet**  
+Final size: 384 x 576 (9 frames of 128 x 192). File: `assets/npcs/hollowmere/NPC-HOL-120-W_birdwatcher_bev.png`  
+_Game NPC id: lr_bev._
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Overworld walking sprite sheet for a top-down monster-collecting RPG, seen from a high top-down 3/4 overhead camera like the classic handheld monster RPGs. Chunky proportions: big head (about one third of the body height), short body, readable at small size. GRID: 3 ROWS x 3 COLUMNS, every cell the same size and 2 wide by 3 tall, the character centered in each cell with the feet on the same baseline near the bottom of the cell. Row 1: facing DOWN (toward the viewer). Row 2: facing UP (back to the viewer). Row 3: facing LEFT (the game mirrors it to make RIGHT). Columns: (1) standing still, (2) walking, left foot forward, (3) walking, right foot forward. Same outfit, colors and size in every frame. No shadow under the feet (the game adds one). Character: Birdwatcher Bev. Look: an older birdwatcher with huge binoculars, a sun hat and a field guide. Realm: Hollowmere (a foggy cryptid country: pine woods, a misty loch, swamps, log-cabin towns, a crooked gothic village with a castle and storm tower, a snowy mountain, campfire light). Realm colors: misty green, swamp brown, moonlight blue and campfire orange. If this character is a nod to a famous character type, keep only the general idea and invent everything else: a new outfit, new colors, a new hairstyle and new props, with no signature costume, emblem, logo or color combination of any existing character.
+```
+
+**NPC-HOL-120-P: Birdwatcher Bev: portrait**  
+Final size: 512 x 512. File: `assets/npcs/hollowmere/NPC-HOL-120-P_birdwatcher_bev.png`
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Dialogue portrait for the text box: head-and-shoulders bust, body turned 3/4 toward the RIGHT of the image (the portrait sits at the left end of the dialogue box and looks into it), eyes toward the viewer, clear readable face, chunky RPG proportions that match the overworld sprite. Fill most of a square, top of the head near the top edge, shoulders cut off by the bottom edge. Plain white background, no frame. Character: Birdwatcher Bev. Look: an older birdwatcher with huge binoculars, a sun hat and a field guide. Match the walking sheet NPC-HOL-120-W. Realm: Hollowmere (a foggy cryptid country: pine woods, a misty loch, swamps, log-cabin towns, a crooked gothic village with a castle and storm tower, a snowy mountain, campfire light). Realm colors: misty green, swamp brown, moonlight blue and campfire orange.
+```
+
+**NPC-HOL-120-B: Birdwatcher Bev: battle sprite**  
+Final size: 512 x 768. File: `assets/npcs/hollowmere/NPC-HOL-120-B_birdwatcher_bev.png`
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Full-body trainer battle sprite: the whole character from head to feet, 3/4 front view turned toward the LEFT (they stand on the enemy side of the battle screen and face the player), a confident signature pose, chunky RPG proportions matching the overworld sprite, plain white background, no shadow. Character: Birdwatcher Bev. Look: an older birdwatcher with huge binoculars, a sun hat and a field guide. Match the walking sheet NPC-HOL-120-W. Realm: Hollowmere (a foggy cryptid country: pine woods, a misty loch, swamps, log-cabin towns, a crooked gothic village with a castle and storm tower, a snowy mountain, campfire light). Realm colors: misty green, swamp brown, moonlight blue and campfire orange.
+```
+
+**NPC-HOL-121-W: Night Hiker Noah: walking sheet**  
+Final size: 384 x 576 (9 frames of 128 x 192). File: `assets/npcs/hollowmere/NPC-HOL-121-W_night_hiker_noah.png`  
+_Game NPC id: lr_noah._
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Overworld walking sprite sheet for a top-down monster-collecting RPG, seen from a high top-down 3/4 overhead camera like the classic handheld monster RPGs. Chunky proportions: big head (about one third of the body height), short body, readable at small size. GRID: 3 ROWS x 3 COLUMNS, every cell the same size and 2 wide by 3 tall, the character centered in each cell with the feet on the same baseline near the bottom of the cell. Row 1: facing DOWN (toward the viewer). Row 2: facing UP (back to the viewer). Row 3: facing LEFT (the game mirrors it to make RIGHT). Columns: (1) standing still, (2) walking, left foot forward, (3) walking, right foot forward. Same outfit, colors and size in every frame. No shadow under the feet (the game adds one). Character: Night Hiker Noah. Look: a night hiker with a red-light headlamp, reflective strips and a thermos. Realm: Hollowmere (a foggy cryptid country: pine woods, a misty loch, swamps, log-cabin towns, a crooked gothic village with a castle and storm tower, a snowy mountain, campfire light). Realm colors: misty green, swamp brown, moonlight blue and campfire orange. If this character is a nod to a famous character type, keep only the general idea and invent everything else: a new outfit, new colors, a new hairstyle and new props, with no signature costume, emblem, logo or color combination of any existing character.
+```
+
+**NPC-HOL-121-P: Night Hiker Noah: portrait**  
+Final size: 512 x 512. File: `assets/npcs/hollowmere/NPC-HOL-121-P_night_hiker_noah.png`
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Dialogue portrait for the text box: head-and-shoulders bust, body turned 3/4 toward the RIGHT of the image (the portrait sits at the left end of the dialogue box and looks into it), eyes toward the viewer, clear readable face, chunky RPG proportions that match the overworld sprite. Fill most of a square, top of the head near the top edge, shoulders cut off by the bottom edge. Plain white background, no frame. Character: Night Hiker Noah. Look: a night hiker with a red-light headlamp, reflective strips and a thermos. Match the walking sheet NPC-HOL-121-W. Realm: Hollowmere (a foggy cryptid country: pine woods, a misty loch, swamps, log-cabin towns, a crooked gothic village with a castle and storm tower, a snowy mountain, campfire light). Realm colors: misty green, swamp brown, moonlight blue and campfire orange.
+```
+
+**NPC-HOL-121-B: Night Hiker Noah: battle sprite**  
+Final size: 512 x 768. File: `assets/npcs/hollowmere/NPC-HOL-121-B_night_hiker_noah.png`
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Full-body trainer battle sprite: the whole character from head to feet, 3/4 front view turned toward the LEFT (they stand on the enemy side of the battle screen and face the player), a confident signature pose, chunky RPG proportions matching the overworld sprite, plain white background, no shadow. Character: Night Hiker Noah. Look: a night hiker with a red-light headlamp, reflective strips and a thermos. Match the walking sheet NPC-HOL-121-W. Realm: Hollowmere (a foggy cryptid country: pine woods, a misty loch, swamps, log-cabin towns, a crooked gothic village with a castle and storm tower, a snowy mountain, campfire light). Realm colors: misty green, swamp brown, moonlight blue and campfire orange.
+```
+
+**NPC-HOL-122-W: Storekeeper Etta: walking sheet**  
+Final size: 384 x 576 (9 frames of 128 x 192). File: `assets/npcs/hollowmere/NPC-HOL-122-W_storekeeper_etta.png`  
+_Game NPC id: hol_store_k._
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Overworld walking sprite sheet for a top-down monster-collecting RPG, seen from a high top-down 3/4 overhead camera like the classic handheld monster RPGs. Chunky proportions: big head (about one third of the body height), short body, readable at small size. GRID: 3 ROWS x 3 COLUMNS, every cell the same size and 2 wide by 3 tall, the character centered in each cell with the feet on the same baseline near the bottom of the cell. Row 1: facing DOWN (toward the viewer). Row 2: facing UP (back to the viewer). Row 3: facing LEFT (the game mirrors it to make RIGHT). Columns: (1) standing still, (2) walking, left foot forward, (3) walking, right foot forward. Same outfit, colors and size in every frame. No shadow under the feet (the game adds one). Character: Storekeeper Etta. Look: a brisk storekeeper with a pencil behind her ear and a canvas apron, warm woolly flannel-and-boots small-town-in-the-woods clothes. Realm: Hollowmere (a foggy cryptid country: pine woods, a misty loch, swamps, log-cabin towns, a crooked gothic village with a castle and storm tower, a snowy mountain, campfire light). Realm colors: misty green, swamp brown, moonlight blue and campfire orange. If this character is a nod to a famous character type, keep only the general idea and invent everything else: a new outfit, new colors, a new hairstyle and new props, with no signature costume, emblem, logo or color combination of any existing character.
+```
+
+**NPC-HOL-122-P: Storekeeper Etta: portrait**  
+Final size: 512 x 512. File: `assets/npcs/hollowmere/NPC-HOL-122-P_storekeeper_etta.png`
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Dialogue portrait for the text box: head-and-shoulders bust, body turned 3/4 toward the RIGHT of the image (the portrait sits at the left end of the dialogue box and looks into it), eyes toward the viewer, clear readable face, chunky RPG proportions that match the overworld sprite. Fill most of a square, top of the head near the top edge, shoulders cut off by the bottom edge. Plain white background, no frame. Character: Storekeeper Etta. Look: a brisk storekeeper with a pencil behind her ear and a canvas apron, warm woolly flannel-and-boots small-town-in-the-woods clothes. Match the walking sheet NPC-HOL-122-W. Realm: Hollowmere (a foggy cryptid country: pine woods, a misty loch, swamps, log-cabin towns, a crooked gothic village with a castle and storm tower, a snowy mountain, campfire light). Realm colors: misty green, swamp brown, moonlight blue and campfire orange.
+```
+
+**NPC-HOL-123-W: Trail Captain Mae: walking sheet**  
+Final size: 384 x 576 (9 frames of 128 x 192). File: `assets/npcs/hollowmere/NPC-HOL-123-W_trail_captain_mae.png`  
+_Game NPC id: pc_mae._
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Overworld walking sprite sheet for a top-down monster-collecting RPG, seen from a high top-down 3/4 overhead camera like the classic handheld monster RPGs. Chunky proportions: big head (about one third of the body height), short body, readable at small size. GRID: 3 ROWS x 3 COLUMNS, every cell the same size and 2 wide by 3 tall, the character centered in each cell with the feet on the same baseline near the bottom of the cell. Row 1: facing DOWN (toward the viewer). Row 2: facing UP (back to the viewer). Row 3: facing LEFT (the game mirrors it to make RIGHT). Columns: (1) standing still, (2) walking, left foot forward, (3) walking, right foot forward. Same outfit, colors and size in every frame. No shadow under the feet (the game adds one). Character: Trail Captain Mae. Look: a confident ranger trail captain with a campaign hat, a whistle and a coiled rope. Realm: Hollowmere (a foggy cryptid country: pine woods, a misty loch, swamps, log-cabin towns, a crooked gothic village with a castle and storm tower, a snowy mountain, campfire light). Realm colors: misty green, swamp brown, moonlight blue and campfire orange. If this character is a nod to a famous character type, keep only the general idea and invent everything else: a new outfit, new colors, a new hairstyle and new props, with no signature costume, emblem, logo or color combination of any existing character.
+```
+
+**NPC-HOL-123-P: Trail Captain Mae: portrait**  
+Final size: 512 x 512. File: `assets/npcs/hollowmere/NPC-HOL-123-P_trail_captain_mae.png`
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Dialogue portrait for the text box: head-and-shoulders bust, body turned 3/4 toward the RIGHT of the image (the portrait sits at the left end of the dialogue box and looks into it), eyes toward the viewer, clear readable face, chunky RPG proportions that match the overworld sprite. Fill most of a square, top of the head near the top edge, shoulders cut off by the bottom edge. Plain white background, no frame. Character: Trail Captain Mae. Look: a confident ranger trail captain with a campaign hat, a whistle and a coiled rope. Match the walking sheet NPC-HOL-123-W. Realm: Hollowmere (a foggy cryptid country: pine woods, a misty loch, swamps, log-cabin towns, a crooked gothic village with a castle and storm tower, a snowy mountain, campfire light). Realm colors: misty green, swamp brown, moonlight blue and campfire orange.
+```
+
+**NPC-HOL-123-B: Trail Captain Mae: battle sprite**  
+Final size: 512 x 768. File: `assets/npcs/hollowmere/NPC-HOL-123-B_trail_captain_mae.png`
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Full-body trainer battle sprite: the whole character from head to feet, 3/4 front view turned toward the LEFT (they stand on the enemy side of the battle screen and face the player), a confident signature pose, chunky RPG proportions matching the overworld sprite, plain white background, no shadow. Character: Trail Captain Mae. Look: a confident ranger trail captain with a campaign hat, a whistle and a coiled rope. Match the walking sheet NPC-HOL-123-W. Realm: Hollowmere (a foggy cryptid country: pine woods, a misty loch, swamps, log-cabin towns, a crooked gothic village with a castle and storm tower, a snowy mountain, campfire light). Realm colors: misty green, swamp brown, moonlight blue and campfire orange.
+```
+
+**NPC-HOL-124-W: Junior Ranger: walking sheet**  
+Final size: 384 x 576 (9 frames of 128 x 192). File: `assets/npcs/hollowmere/NPC-HOL-124-W_junior_ranger.png`  
+_Game NPC id: pc_oakley, pc_pip._
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Overworld walking sprite sheet for a top-down monster-collecting RPG, seen from a high top-down 3/4 overhead camera like the classic handheld monster RPGs. Chunky proportions: big head (about one third of the body height), short body, readable at small size. GRID: 3 ROWS x 3 COLUMNS, every cell the same size and 2 wide by 3 tall, the character centered in each cell with the feet on the same baseline near the bottom of the cell. Row 1: facing DOWN (toward the viewer). Row 2: facing UP (back to the viewer). Row 3: facing LEFT (the game mirrors it to make RIGHT). Columns: (1) standing still, (2) walking, left foot forward, (3) walking, right foot forward. Same outfit, colors and size in every frame. No shadow under the feet (the game adds one). Character: Junior Ranger. Look: a keen junior ranger in an oversized ranger shirt, a little campaign hat and a compass on a string. Realm: Hollowmere (a foggy cryptid country: pine woods, a misty loch, swamps, log-cabin towns, a crooked gothic village with a castle and storm tower, a snowy mountain, campfire light). Realm colors: misty green, swamp brown, moonlight blue and campfire orange. If this character is a nod to a famous character type, keep only the general idea and invent everything else: a new outfit, new colors, a new hairstyle and new props, with no signature costume, emblem, logo or color combination of any existing character.
+```
+
+**NPC-HOL-124-P: Junior Ranger: portrait**  
+Final size: 512 x 512. File: `assets/npcs/hollowmere/NPC-HOL-124-P_junior_ranger.png`
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Dialogue portrait for the text box: head-and-shoulders bust, body turned 3/4 toward the RIGHT of the image (the portrait sits at the left end of the dialogue box and looks into it), eyes toward the viewer, clear readable face, chunky RPG proportions that match the overworld sprite. Fill most of a square, top of the head near the top edge, shoulders cut off by the bottom edge. Plain white background, no frame. Character: Junior Ranger. Look: a keen junior ranger in an oversized ranger shirt, a little campaign hat and a compass on a string. Match the walking sheet NPC-HOL-124-W. Realm: Hollowmere (a foggy cryptid country: pine woods, a misty loch, swamps, log-cabin towns, a crooked gothic village with a castle and storm tower, a snowy mountain, campfire light). Realm colors: misty green, swamp brown, moonlight blue and campfire orange.
+```
+
+**NPC-HOL-124-B: Junior Ranger: battle sprite**  
+Final size: 512 x 768. File: `assets/npcs/hollowmere/NPC-HOL-124-B_junior_ranger.png`
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Full-body trainer battle sprite: the whole character from head to feet, 3/4 front view turned toward the LEFT (they stand on the enemy side of the battle screen and face the player), a confident signature pose, chunky RPG proportions matching the overworld sprite, plain white background, no shadow. Character: Junior Ranger. Look: a keen junior ranger in an oversized ranger shirt, a little campaign hat and a compass on a string. Match the walking sheet NPC-HOL-124-W. Realm: Hollowmere (a foggy cryptid country: pine woods, a misty loch, swamps, log-cabin towns, a crooked gothic village with a castle and storm tower, a snowy mountain, campfire light). Realm colors: misty green, swamp brown, moonlight blue and campfire orange.
+```
+
+**NPC-HOL-125-W: Waitress Dottie: walking sheet**  
+Final size: 384 x 576 (9 frames of 128 x 192). File: `assets/npcs/hollowmere/NPC-HOL-125-W_waitress_dottie.png`  
+_Game NPC id: pc_dottie._
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Overworld walking sprite sheet for a top-down monster-collecting RPG, seen from a high top-down 3/4 overhead camera like the classic handheld monster RPGs. Chunky proportions: big head (about one third of the body height), short body, readable at small size. GRID: 3 ROWS x 3 COLUMNS, every cell the same size and 2 wide by 3 tall, the character centered in each cell with the feet on the same baseline near the bottom of the cell. Row 1: facing DOWN (toward the viewer). Row 2: facing UP (back to the viewer). Row 3: facing LEFT (the game mirrors it to make RIGHT). Columns: (1) standing still, (2) walking, left foot forward, (3) walking, right foot forward. Same outfit, colors and size in every frame. No shadow under the feet (the game adds one). Character: Waitress Dottie. Look: a diner waitress in a pink uniform and apron, pencil in her hair, carrying a coffee pot. Realm: Hollowmere (a foggy cryptid country: pine woods, a misty loch, swamps, log-cabin towns, a crooked gothic village with a castle and storm tower, a snowy mountain, campfire light). Realm colors: misty green, swamp brown, moonlight blue and campfire orange. If this character is a nod to a famous character type, keep only the general idea and invent everything else: a new outfit, new colors, a new hairstyle and new props, with no signature costume, emblem, logo or color combination of any existing character.
+```
+
+**NPC-HOL-125-P: Waitress Dottie: portrait**  
+Final size: 512 x 512. File: `assets/npcs/hollowmere/NPC-HOL-125-P_waitress_dottie.png`
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Dialogue portrait for the text box: head-and-shoulders bust, body turned 3/4 toward the RIGHT of the image (the portrait sits at the left end of the dialogue box and looks into it), eyes toward the viewer, clear readable face, chunky RPG proportions that match the overworld sprite. Fill most of a square, top of the head near the top edge, shoulders cut off by the bottom edge. Plain white background, no frame. Character: Waitress Dottie. Look: a diner waitress in a pink uniform and apron, pencil in her hair, carrying a coffee pot. Match the walking sheet NPC-HOL-125-W. Realm: Hollowmere (a foggy cryptid country: pine woods, a misty loch, swamps, log-cabin towns, a crooked gothic village with a castle and storm tower, a snowy mountain, campfire light). Realm colors: misty green, swamp brown, moonlight blue and campfire orange.
+```
+
+**NPC-HOL-125-B: Waitress Dottie: battle sprite**  
+Final size: 512 x 768. File: `assets/npcs/hollowmere/NPC-HOL-125-B_waitress_dottie.png`
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Full-body trainer battle sprite: the whole character from head to feet, 3/4 front view turned toward the LEFT (they stand on the enemy side of the battle screen and face the player), a confident signature pose, chunky RPG proportions matching the overworld sprite, plain white background, no shadow. Character: Waitress Dottie. Look: a diner waitress in a pink uniform and apron, pencil in her hair, carrying a coffee pot. Match the walking sheet NPC-HOL-125-W. Realm: Hollowmere (a foggy cryptid country: pine woods, a misty loch, swamps, log-cabin towns, a crooked gothic village with a castle and storm tower, a snowy mountain, campfire light). Realm colors: misty green, swamp brown, moonlight blue and campfire orange.
+```
+
+**NPC-HOL-126-W: DJ Foggy Fran: walking sheet**  
+Final size: 384 x 576 (9 frames of 128 x 192). File: `assets/npcs/hollowmere/NPC-HOL-126-W_dj_foggy_fran.png`  
+_Game NPC id: pc_dj, pc_djbattle._
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Overworld walking sprite sheet for a top-down monster-collecting RPG, seen from a high top-down 3/4 overhead camera like the classic handheld monster RPGs. Chunky proportions: big head (about one third of the body height), short body, readable at small size. GRID: 3 ROWS x 3 COLUMNS, every cell the same size and 2 wide by 3 tall, the character centered in each cell with the feet on the same baseline near the bottom of the cell. Row 1: facing DOWN (toward the viewer). Row 2: facing UP (back to the viewer). Row 3: facing LEFT (the game mirrors it to make RIGHT). Columns: (1) standing still, (2) walking, left foot forward, (3) walking, right foot forward. Same outfit, colors and size in every frame. No shadow under the feet (the game adds one). Character: DJ Foggy Fran. Look: a late-night radio DJ with big headphones, a cosy cardigan and a mug that says nothing. Realm: Hollowmere (a foggy cryptid country: pine woods, a misty loch, swamps, log-cabin towns, a crooked gothic village with a castle and storm tower, a snowy mountain, campfire light). Realm colors: misty green, swamp brown, moonlight blue and campfire orange. If this character is a nod to a famous character type, keep only the general idea and invent everything else: a new outfit, new colors, a new hairstyle and new props, with no signature costume, emblem, logo or color combination of any existing character.
+```
+
+**NPC-HOL-126-P: DJ Foggy Fran: portrait**  
+Final size: 512 x 512. File: `assets/npcs/hollowmere/NPC-HOL-126-P_dj_foggy_fran.png`
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Dialogue portrait for the text box: head-and-shoulders bust, body turned 3/4 toward the RIGHT of the image (the portrait sits at the left end of the dialogue box and looks into it), eyes toward the viewer, clear readable face, chunky RPG proportions that match the overworld sprite. Fill most of a square, top of the head near the top edge, shoulders cut off by the bottom edge. Plain white background, no frame. Character: DJ Foggy Fran. Look: a late-night radio DJ with big headphones, a cosy cardigan and a mug that says nothing. Match the walking sheet NPC-HOL-126-W. Realm: Hollowmere (a foggy cryptid country: pine woods, a misty loch, swamps, log-cabin towns, a crooked gothic village with a castle and storm tower, a snowy mountain, campfire light). Realm colors: misty green, swamp brown, moonlight blue and campfire orange.
+```
+
+**NPC-HOL-126-B: DJ Foggy Fran: battle sprite**  
+Final size: 512 x 768. File: `assets/npcs/hollowmere/NPC-HOL-126-B_dj_foggy_fran.png`
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Full-body trainer battle sprite: the whole character from head to feet, 3/4 front view turned toward the LEFT (they stand on the enemy side of the battle screen and face the player), a confident signature pose, chunky RPG proportions matching the overworld sprite, plain white background, no shadow. Character: DJ Foggy Fran. Look: a late-night radio DJ with big headphones, a cosy cardigan and a mug that says nothing. Match the walking sheet NPC-HOL-126-W. Realm: Hollowmere (a foggy cryptid country: pine woods, a misty loch, swamps, log-cabin towns, a crooked gothic village with a castle and storm tower, a snowy mountain, campfire light). Realm colors: misty green, swamp brown, moonlight blue and campfire orange.
+```
+
+**NPC-HOL-127-W: Postmaster Pearl: walking sheet**  
+Final size: 384 x 576 (9 frames of 128 x 192). File: `assets/npcs/hollowmere/NPC-HOL-127-W_postmaster_pearl.png`  
+_Game NPC id: pc_postie._
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Overworld walking sprite sheet for a top-down monster-collecting RPG, seen from a high top-down 3/4 overhead camera like the classic handheld monster RPGs. Chunky proportions: big head (about one third of the body height), short body, readable at small size. GRID: 3 ROWS x 3 COLUMNS, every cell the same size and 2 wide by 3 tall, the character centered in each cell with the feet on the same baseline near the bottom of the cell. Row 1: facing DOWN (toward the viewer). Row 2: facing UP (back to the viewer). Row 3: facing LEFT (the game mirrors it to make RIGHT). Columns: (1) standing still, (2) walking, left foot forward, (3) walking, right foot forward. Same outfit, colors and size in every frame. No shadow under the feet (the game adds one). Character: Postmaster Pearl. Look: a tidy postmaster with a blue cap, a mail bag and a magnifying glass for messy handwriting. Realm: Hollowmere (a foggy cryptid country: pine woods, a misty loch, swamps, log-cabin towns, a crooked gothic village with a castle and storm tower, a snowy mountain, campfire light). Realm colors: misty green, swamp brown, moonlight blue and campfire orange. If this character is a nod to a famous character type, keep only the general idea and invent everything else: a new outfit, new colors, a new hairstyle and new props, with no signature costume, emblem, logo or color combination of any existing character.
+```
+
+**NPC-HOL-127-P: Postmaster Pearl: portrait**  
+Final size: 512 x 512. File: `assets/npcs/hollowmere/NPC-HOL-127-P_postmaster_pearl.png`
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Dialogue portrait for the text box: head-and-shoulders bust, body turned 3/4 toward the RIGHT of the image (the portrait sits at the left end of the dialogue box and looks into it), eyes toward the viewer, clear readable face, chunky RPG proportions that match the overworld sprite. Fill most of a square, top of the head near the top edge, shoulders cut off by the bottom edge. Plain white background, no frame. Character: Postmaster Pearl. Look: a tidy postmaster with a blue cap, a mail bag and a magnifying glass for messy handwriting. Match the walking sheet NPC-HOL-127-W. Realm: Hollowmere (a foggy cryptid country: pine woods, a misty loch, swamps, log-cabin towns, a crooked gothic village with a castle and storm tower, a snowy mountain, campfire light). Realm colors: misty green, swamp brown, moonlight blue and campfire orange.
+```
+
+**NPC-HOL-128-W: Mayor Pruitt: walking sheet**  
+Final size: 384 x 576 (9 frames of 128 x 192). File: `assets/npcs/hollowmere/NPC-HOL-128-W_mayor_pruitt.png`  
+_Game NPC id: pc_mayor._
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Overworld walking sprite sheet for a top-down monster-collecting RPG, seen from a high top-down 3/4 overhead camera like the classic handheld monster RPGs. Chunky proportions: big head (about one third of the body height), short body, readable at small size. GRID: 3 ROWS x 3 COLUMNS, every cell the same size and 2 wide by 3 tall, the character centered in each cell with the feet on the same baseline near the bottom of the cell. Row 1: facing DOWN (toward the viewer). Row 2: facing UP (back to the viewer). Row 3: facing LEFT (the game mirrors it to make RIGHT). Columns: (1) standing still, (2) walking, left foot forward, (3) walking, right foot forward. Same outfit, colors and size in every frame. No shadow under the feet (the game adds one). Character: Mayor Pruitt. Look: a small-town mayor in a red flannel suit jacket with a sash and a pine-cone pin. Realm: Hollowmere (a foggy cryptid country: pine woods, a misty loch, swamps, log-cabin towns, a crooked gothic village with a castle and storm tower, a snowy mountain, campfire light). Realm colors: misty green, swamp brown, moonlight blue and campfire orange. If this character is a nod to a famous character type, keep only the general idea and invent everything else: a new outfit, new colors, a new hairstyle and new props, with no signature costume, emblem, logo or color combination of any existing character.
+```
+
+**NPC-HOL-128-P: Mayor Pruitt: portrait**  
+Final size: 512 x 512. File: `assets/npcs/hollowmere/NPC-HOL-128-P_mayor_pruitt.png`
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Dialogue portrait for the text box: head-and-shoulders bust, body turned 3/4 toward the RIGHT of the image (the portrait sits at the left end of the dialogue box and looks into it), eyes toward the viewer, clear readable face, chunky RPG proportions that match the overworld sprite. Fill most of a square, top of the head near the top edge, shoulders cut off by the bottom edge. Plain white background, no frame. Character: Mayor Pruitt. Look: a small-town mayor in a red flannel suit jacket with a sash and a pine-cone pin. Match the walking sheet NPC-HOL-128-W. Realm: Hollowmere (a foggy cryptid country: pine woods, a misty loch, swamps, log-cabin towns, a crooked gothic village with a castle and storm tower, a snowy mountain, campfire light). Realm colors: misty green, swamp brown, moonlight blue and campfire orange.
+```
+
+**NPC-HOL-129-W: Hiker Dale: walking sheet**  
+Final size: 384 x 576 (9 frames of 128 x 192). File: `assets/npcs/hollowmere/NPC-HOL-129-W_hiker_dale.png`  
+_Game NPC id: wp_dale._
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Overworld walking sprite sheet for a top-down monster-collecting RPG, seen from a high top-down 3/4 overhead camera like the classic handheld monster RPGs. Chunky proportions: big head (about one third of the body height), short body, readable at small size. GRID: 3 ROWS x 3 COLUMNS, every cell the same size and 2 wide by 3 tall, the character centered in each cell with the feet on the same baseline near the bottom of the cell. Row 1: facing DOWN (toward the viewer). Row 2: facing UP (back to the viewer). Row 3: facing LEFT (the game mirrors it to make RIGHT). Columns: (1) standing still, (2) walking, left foot forward, (3) walking, right foot forward. Same outfit, colors and size in every frame. No shadow under the feet (the game adds one). Character: Hiker Dale. Look: a hiker with trekking poles and a bandana, warm woolly flannel-and-boots small-town-in-the-woods clothes. Realm: Hollowmere (a foggy cryptid country: pine woods, a misty loch, swamps, log-cabin towns, a crooked gothic village with a castle and storm tower, a snowy mountain, campfire light). Realm colors: misty green, swamp brown, moonlight blue and campfire orange. If this character is a nod to a famous character type, keep only the general idea and invent everything else: a new outfit, new colors, a new hairstyle and new props, with no signature costume, emblem, logo or color combination of any existing character.
+```
+
+**NPC-HOL-129-P: Hiker Dale: portrait**  
+Final size: 512 x 512. File: `assets/npcs/hollowmere/NPC-HOL-129-P_hiker_dale.png`
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Dialogue portrait for the text box: head-and-shoulders bust, body turned 3/4 toward the RIGHT of the image (the portrait sits at the left end of the dialogue box and looks into it), eyes toward the viewer, clear readable face, chunky RPG proportions that match the overworld sprite. Fill most of a square, top of the head near the top edge, shoulders cut off by the bottom edge. Plain white background, no frame. Character: Hiker Dale. Look: a hiker with trekking poles and a bandana, warm woolly flannel-and-boots small-town-in-the-woods clothes. Match the walking sheet NPC-HOL-129-W. Realm: Hollowmere (a foggy cryptid country: pine woods, a misty loch, swamps, log-cabin towns, a crooked gothic village with a castle and storm tower, a snowy mountain, campfire light). Realm colors: misty green, swamp brown, moonlight blue and campfire orange.
+```
+
+**NPC-HOL-129-B: Hiker Dale: battle sprite**  
+Final size: 512 x 768. File: `assets/npcs/hollowmere/NPC-HOL-129-B_hiker_dale.png`
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Full-body trainer battle sprite: the whole character from head to feet, 3/4 front view turned toward the LEFT (they stand on the enemy side of the battle screen and face the player), a confident signature pose, chunky RPG proportions matching the overworld sprite, plain white background, no shadow. Character: Hiker Dale. Look: a hiker with trekking poles and a bandana, warm woolly flannel-and-boots small-town-in-the-woods clothes. Match the walking sheet NPC-HOL-129-W. Realm: Hollowmere (a foggy cryptid country: pine woods, a misty loch, swamps, log-cabin towns, a crooked gothic village with a castle and storm tower, a snowy mountain, campfire light). Realm colors: misty green, swamp brown, moonlight blue and campfire orange.
+```
+
+**NPC-HOL-130-W: Crypto-Kid Kevin: walking sheet**  
+Final size: 384 x 576 (9 frames of 128 x 192). File: `assets/npcs/hollowmere/NPC-HOL-130-W_crypto_kid_kevin.png`  
+_Game NPC id: wp_kevin._
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Overworld walking sprite sheet for a top-down monster-collecting RPG, seen from a high top-down 3/4 overhead camera like the classic handheld monster RPGs. Chunky proportions: big head (about one third of the body height), short body, readable at small size. GRID: 3 ROWS x 3 COLUMNS, every cell the same size and 2 wide by 3 tall, the character centered in each cell with the feet on the same baseline near the bottom of the cell. Row 1: facing DOWN (toward the viewer). Row 2: facing UP (back to the viewer). Row 3: facing LEFT (the game mirrors it to make RIGHT). Columns: (1) standing still, (2) walking, left foot forward, (3) walking, right foot forward. Same outfit, colors and size in every frame. No shadow under the feet (the game adds one). Character: Crypto-Kid Kevin. Look: a kid in a tinfoil-trimmed cap with a homemade monster-detector made from a toaster. Realm: Hollowmere (a foggy cryptid country: pine woods, a misty loch, swamps, log-cabin towns, a crooked gothic village with a castle and storm tower, a snowy mountain, campfire light). Realm colors: misty green, swamp brown, moonlight blue and campfire orange. If this character is a nod to a famous character type, keep only the general idea and invent everything else: a new outfit, new colors, a new hairstyle and new props, with no signature costume, emblem, logo or color combination of any existing character.
+```
+
+**NPC-HOL-130-P: Crypto-Kid Kevin: portrait**  
+Final size: 512 x 512. File: `assets/npcs/hollowmere/NPC-HOL-130-P_crypto_kid_kevin.png`
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Dialogue portrait for the text box: head-and-shoulders bust, body turned 3/4 toward the RIGHT of the image (the portrait sits at the left end of the dialogue box and looks into it), eyes toward the viewer, clear readable face, chunky RPG proportions that match the overworld sprite. Fill most of a square, top of the head near the top edge, shoulders cut off by the bottom edge. Plain white background, no frame. Character: Crypto-Kid Kevin. Look: a kid in a tinfoil-trimmed cap with a homemade monster-detector made from a toaster. Match the walking sheet NPC-HOL-130-W. Realm: Hollowmere (a foggy cryptid country: pine woods, a misty loch, swamps, log-cabin towns, a crooked gothic village with a castle and storm tower, a snowy mountain, campfire light). Realm colors: misty green, swamp brown, moonlight blue and campfire orange.
+```
+
+**NPC-HOL-130-B: Crypto-Kid Kevin: battle sprite**  
+Final size: 512 x 768. File: `assets/npcs/hollowmere/NPC-HOL-130-B_crypto_kid_kevin.png`
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Full-body trainer battle sprite: the whole character from head to feet, 3/4 front view turned toward the LEFT (they stand on the enemy side of the battle screen and face the player), a confident signature pose, chunky RPG proportions matching the overworld sprite, plain white background, no shadow. Character: Crypto-Kid Kevin. Look: a kid in a tinfoil-trimmed cap with a homemade monster-detector made from a toaster. Match the walking sheet NPC-HOL-130-W. Realm: Hollowmere (a foggy cryptid country: pine woods, a misty loch, swamps, log-cabin towns, a crooked gothic village with a castle and storm tower, a snowy mountain, campfire light). Realm colors: misty green, swamp brown, moonlight blue and campfire orange.
+```
+
+**NPC-HOL-131-W: Kayak Kid Kieran: walking sheet**  
+Final size: 384 x 576 (9 frames of 128 x 192). File: `assets/npcs/hollowmere/NPC-HOL-131-W_kayak_kid_kieran.png`  
+_Game NPC id: mb_kieran._
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Overworld walking sprite sheet for a top-down monster-collecting RPG, seen from a high top-down 3/4 overhead camera like the classic handheld monster RPGs. Chunky proportions: big head (about one third of the body height), short body, readable at small size. GRID: 3 ROWS x 3 COLUMNS, every cell the same size and 2 wide by 3 tall, the character centered in each cell with the feet on the same baseline near the bottom of the cell. Row 1: facing DOWN (toward the viewer). Row 2: facing UP (back to the viewer). Row 3: facing LEFT (the game mirrors it to make RIGHT). Columns: (1) standing still, (2) walking, left foot forward, (3) walking, right foot forward. Same outfit, colors and size in every frame. No shadow under the feet (the game adds one). Character: Kayak Kid Kieran. Look: a kid in a life jacket carrying a kayak paddle, hair wet from the loch. Realm: Hollowmere (a foggy cryptid country: pine woods, a misty loch, swamps, log-cabin towns, a crooked gothic village with a castle and storm tower, a snowy mountain, campfire light). Realm colors: misty green, swamp brown, moonlight blue and campfire orange. If this character is a nod to a famous character type, keep only the general idea and invent everything else: a new outfit, new colors, a new hairstyle and new props, with no signature costume, emblem, logo or color combination of any existing character.
+```
+
+**NPC-HOL-131-P: Kayak Kid Kieran: portrait**  
+Final size: 512 x 512. File: `assets/npcs/hollowmere/NPC-HOL-131-P_kayak_kid_kieran.png`
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Dialogue portrait for the text box: head-and-shoulders bust, body turned 3/4 toward the RIGHT of the image (the portrait sits at the left end of the dialogue box and looks into it), eyes toward the viewer, clear readable face, chunky RPG proportions that match the overworld sprite. Fill most of a square, top of the head near the top edge, shoulders cut off by the bottom edge. Plain white background, no frame. Character: Kayak Kid Kieran. Look: a kid in a life jacket carrying a kayak paddle, hair wet from the loch. Match the walking sheet NPC-HOL-131-W. Realm: Hollowmere (a foggy cryptid country: pine woods, a misty loch, swamps, log-cabin towns, a crooked gothic village with a castle and storm tower, a snowy mountain, campfire light). Realm colors: misty green, swamp brown, moonlight blue and campfire orange.
+```
+
+**NPC-HOL-131-B: Kayak Kid Kieran: battle sprite**  
+Final size: 512 x 768. File: `assets/npcs/hollowmere/NPC-HOL-131-B_kayak_kid_kieran.png`
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Full-body trainer battle sprite: the whole character from head to feet, 3/4 front view turned toward the LEFT (they stand on the enemy side of the battle screen and face the player), a confident signature pose, chunky RPG proportions matching the overworld sprite, plain white background, no shadow. Character: Kayak Kid Kieran. Look: a kid in a life jacket carrying a kayak paddle, hair wet from the loch. Match the walking sheet NPC-HOL-131-W. Realm: Hollowmere (a foggy cryptid country: pine woods, a misty loch, swamps, log-cabin towns, a crooked gothic village with a castle and storm tower, a snowy mountain, campfire light). Realm colors: misty green, swamp brown, moonlight blue and campfire orange.
+```
+
+**NPC-HOL-132-W: Loch Watcher Lorna: walking sheet**  
+Final size: 384 x 576 (9 frames of 128 x 192). File: `assets/npcs/hollowmere/NPC-HOL-132-W_loch_watcher_lorna.png`  
+_Game NPC id: mb_lorna._
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Overworld walking sprite sheet for a top-down monster-collecting RPG, seen from a high top-down 3/4 overhead camera like the classic handheld monster RPGs. Chunky proportions: big head (about one third of the body height), short body, readable at small size. GRID: 3 ROWS x 3 COLUMNS, every cell the same size and 2 wide by 3 tall, the character centered in each cell with the feet on the same baseline near the bottom of the cell. Row 1: facing DOWN (toward the viewer). Row 2: facing UP (back to the viewer). Row 3: facing LEFT (the game mirrors it to make RIGHT). Columns: (1) standing still, (2) walking, left foot forward, (3) walking, right foot forward. Same outfit, colors and size in every frame. No shadow under the feet (the game adds one). Character: Loch Watcher Lorna. Look: a tartan-scarfed loch watcher with a spyglass and a flask of tea. Realm: Hollowmere (a foggy cryptid country: pine woods, a misty loch, swamps, log-cabin towns, a crooked gothic village with a castle and storm tower, a snowy mountain, campfire light). Realm colors: misty green, swamp brown, moonlight blue and campfire orange. If this character is a nod to a famous character type, keep only the general idea and invent everything else: a new outfit, new colors, a new hairstyle and new props, with no signature costume, emblem, logo or color combination of any existing character.
+```
+
+**NPC-HOL-132-P: Loch Watcher Lorna: portrait**  
+Final size: 512 x 512. File: `assets/npcs/hollowmere/NPC-HOL-132-P_loch_watcher_lorna.png`
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Dialogue portrait for the text box: head-and-shoulders bust, body turned 3/4 toward the RIGHT of the image (the portrait sits at the left end of the dialogue box and looks into it), eyes toward the viewer, clear readable face, chunky RPG proportions that match the overworld sprite. Fill most of a square, top of the head near the top edge, shoulders cut off by the bottom edge. Plain white background, no frame. Character: Loch Watcher Lorna. Look: a tartan-scarfed loch watcher with a spyglass and a flask of tea. Match the walking sheet NPC-HOL-132-W. Realm: Hollowmere (a foggy cryptid country: pine woods, a misty loch, swamps, log-cabin towns, a crooked gothic village with a castle and storm tower, a snowy mountain, campfire light). Realm colors: misty green, swamp brown, moonlight blue and campfire orange.
+```
+
+**NPC-HOL-132-B: Loch Watcher Lorna: battle sprite**  
+Final size: 512 x 768. File: `assets/npcs/hollowmere/NPC-HOL-132-B_loch_watcher_lorna.png`
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Full-body trainer battle sprite: the whole character from head to feet, 3/4 front view turned toward the LEFT (they stand on the enemy side of the battle screen and face the player), a confident signature pose, chunky RPG proportions matching the overworld sprite, plain white background, no shadow. Character: Loch Watcher Lorna. Look: a tartan-scarfed loch watcher with a spyglass and a flask of tea. Match the walking sheet NPC-HOL-132-W. Realm: Hollowmere (a foggy cryptid country: pine woods, a misty loch, swamps, log-cabin towns, a crooked gothic village with a castle and storm tower, a snowy mountain, campfire light). Realm colors: misty green, swamp brown, moonlight blue and campfire orange.
+```
+
+**NPC-HOL-133-W: Net Mender Niall: walking sheet**  
+Final size: 384 x 576 (9 frames of 128 x 192). File: `assets/npcs/hollowmere/NPC-HOL-133-W_net_mender_niall.png`  
+_Game NPC id: mb_niall._
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Overworld walking sprite sheet for a top-down monster-collecting RPG, seen from a high top-down 3/4 overhead camera like the classic handheld monster RPGs. Chunky proportions: big head (about one third of the body height), short body, readable at small size. GRID: 3 ROWS x 3 COLUMNS, every cell the same size and 2 wide by 3 tall, the character centered in each cell with the feet on the same baseline near the bottom of the cell. Row 1: facing DOWN (toward the viewer). Row 2: facing UP (back to the viewer). Row 3: facing LEFT (the game mirrors it to make RIGHT). Columns: (1) standing still, (2) walking, left foot forward, (3) walking, right foot forward. Same outfit, colors and size in every frame. No shadow under the feet (the game adds one). Character: Net Mender Niall. Look: a broad fisherman in a cable-knit jumper holding a fishing net and a big wooden needle. Realm: Hollowmere (a foggy cryptid country: pine woods, a misty loch, swamps, log-cabin towns, a crooked gothic village with a castle and storm tower, a snowy mountain, campfire light). Realm colors: misty green, swamp brown, moonlight blue and campfire orange. If this character is a nod to a famous character type, keep only the general idea and invent everything else: a new outfit, new colors, a new hairstyle and new props, with no signature costume, emblem, logo or color combination of any existing character.
+```
+
+**NPC-HOL-133-P: Net Mender Niall: portrait**  
+Final size: 512 x 512. File: `assets/npcs/hollowmere/NPC-HOL-133-P_net_mender_niall.png`
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Dialogue portrait for the text box: head-and-shoulders bust, body turned 3/4 toward the RIGHT of the image (the portrait sits at the left end of the dialogue box and looks into it), eyes toward the viewer, clear readable face, chunky RPG proportions that match the overworld sprite. Fill most of a square, top of the head near the top edge, shoulders cut off by the bottom edge. Plain white background, no frame. Character: Net Mender Niall. Look: a broad fisherman in a cable-knit jumper holding a fishing net and a big wooden needle. Match the walking sheet NPC-HOL-133-W. Realm: Hollowmere (a foggy cryptid country: pine woods, a misty loch, swamps, log-cabin towns, a crooked gothic village with a castle and storm tower, a snowy mountain, campfire light). Realm colors: misty green, swamp brown, moonlight blue and campfire orange.
+```
+
+**NPC-HOL-133-B: Net Mender Niall: battle sprite**  
+Final size: 512 x 768. File: `assets/npcs/hollowmere/NPC-HOL-133-B_net_mender_niall.png`
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Full-body trainer battle sprite: the whole character from head to feet, 3/4 front view turned toward the LEFT (they stand on the enemy side of the battle screen and face the player), a confident signature pose, chunky RPG proportions matching the overworld sprite, plain white background, no shadow. Character: Net Mender Niall. Look: a broad fisherman in a cable-knit jumper holding a fishing net and a big wooden needle. Match the walking sheet NPC-HOL-133-W. Realm: Hollowmere (a foggy cryptid country: pine woods, a misty loch, swamps, log-cabin towns, a crooked gothic village with a castle and storm tower, a snowy mountain, campfire light). Realm colors: misty green, swamp brown, moonlight blue and campfire orange.
+```
+
+**NPC-HOL-134-W: Granny Mairi: walking sheet**  
+Final size: 384 x 576 (9 frames of 128 x 192). File: `assets/npcs/hollowmere/NPC-HOL-134-W_granny_mairi.png`  
+_Game NPC id: mb_granny._
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Overworld walking sprite sheet for a top-down monster-collecting RPG, seen from a high top-down 3/4 overhead camera like the classic handheld monster RPGs. Chunky proportions: big head (about one third of the body height), short body, readable at small size. GRID: 3 ROWS x 3 COLUMNS, every cell the same size and 2 wide by 3 tall, the character centered in each cell with the feet on the same baseline near the bottom of the cell. Row 1: facing DOWN (toward the viewer). Row 2: facing UP (back to the viewer). Row 3: facing LEFT (the game mirrors it to make RIGHT). Columns: (1) standing still, (2) walking, left foot forward, (3) walking, right foot forward. Same outfit, colors and size in every frame. No shadow under the feet (the game adds one). Character: Granny Mairi. Look: a tiny granny in a tartan shawl with knitting and a cup of tea. Realm: Hollowmere (a foggy cryptid country: pine woods, a misty loch, swamps, log-cabin towns, a crooked gothic village with a castle and storm tower, a snowy mountain, campfire light). Realm colors: misty green, swamp brown, moonlight blue and campfire orange. If this character is a nod to a famous character type, keep only the general idea and invent everything else: a new outfit, new colors, a new hairstyle and new props, with no signature costume, emblem, logo or color combination of any existing character.
+```
+
+**NPC-HOL-134-P: Granny Mairi: portrait**  
+Final size: 512 x 512. File: `assets/npcs/hollowmere/NPC-HOL-134-P_granny_mairi.png`
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Dialogue portrait for the text box: head-and-shoulders bust, body turned 3/4 toward the RIGHT of the image (the portrait sits at the left end of the dialogue box and looks into it), eyes toward the viewer, clear readable face, chunky RPG proportions that match the overworld sprite. Fill most of a square, top of the head near the top edge, shoulders cut off by the bottom edge. Plain white background, no frame. Character: Granny Mairi. Look: a tiny granny in a tartan shawl with knitting and a cup of tea. Match the walking sheet NPC-HOL-134-W. Realm: Hollowmere (a foggy cryptid country: pine woods, a misty loch, swamps, log-cabin towns, a crooked gothic village with a castle and storm tower, a snowy mountain, campfire light). Realm colors: misty green, swamp brown, moonlight blue and campfire orange.
+```
+
+**NPC-HOL-135-W: Sailor Finn: walking sheet**  
+Final size: 384 x 576 (9 frames of 128 x 192). File: `assets/npcs/hollowmere/NPC-HOL-135-W_sailor_finn.png`  
+_Game NPC id: mb_finn._
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Overworld walking sprite sheet for a top-down monster-collecting RPG, seen from a high top-down 3/4 overhead camera like the classic handheld monster RPGs. Chunky proportions: big head (about one third of the body height), short body, readable at small size. GRID: 3 ROWS x 3 COLUMNS, every cell the same size and 2 wide by 3 tall, the character centered in each cell with the feet on the same baseline near the bottom of the cell. Row 1: facing DOWN (toward the viewer). Row 2: facing UP (back to the viewer). Row 3: facing LEFT (the game mirrors it to make RIGHT). Columns: (1) standing still, (2) walking, left foot forward, (3) walking, right foot forward. Same outfit, colors and size in every frame. No shadow under the feet (the game adds one). Character: Sailor Finn. Look: a young sailor in a striped jumper and a knit cap, a coil of rope over his shoulder. Realm: Hollowmere (a foggy cryptid country: pine woods, a misty loch, swamps, log-cabin towns, a crooked gothic village with a castle and storm tower, a snowy mountain, campfire light). Realm colors: misty green, swamp brown, moonlight blue and campfire orange. If this character is a nod to a famous character type, keep only the general idea and invent everything else: a new outfit, new colors, a new hairstyle and new props, with no signature costume, emblem, logo or color combination of any existing character.
+```
+
+**NPC-HOL-135-P: Sailor Finn: portrait**  
+Final size: 512 x 512. File: `assets/npcs/hollowmere/NPC-HOL-135-P_sailor_finn.png`
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Dialogue portrait for the text box: head-and-shoulders bust, body turned 3/4 toward the RIGHT of the image (the portrait sits at the left end of the dialogue box and looks into it), eyes toward the viewer, clear readable face, chunky RPG proportions that match the overworld sprite. Fill most of a square, top of the head near the top edge, shoulders cut off by the bottom edge. Plain white background, no frame. Character: Sailor Finn. Look: a young sailor in a striped jumper and a knit cap, a coil of rope over his shoulder. Match the walking sheet NPC-HOL-135-W. Realm: Hollowmere (a foggy cryptid country: pine woods, a misty loch, swamps, log-cabin towns, a crooked gothic village with a castle and storm tower, a snowy mountain, campfire light). Realm colors: misty green, swamp brown, moonlight blue and campfire orange.
+```
+
+**NPC-HOL-135-B: Sailor Finn: battle sprite**  
+Final size: 512 x 768. File: `assets/npcs/hollowmere/NPC-HOL-135-B_sailor_finn.png`
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Full-body trainer battle sprite: the whole character from head to feet, 3/4 front view turned toward the LEFT (they stand on the enemy side of the battle screen and face the player), a confident signature pose, chunky RPG proportions matching the overworld sprite, plain white background, no shadow. Character: Sailor Finn. Look: a young sailor in a striped jumper and a knit cap, a coil of rope over his shoulder. Match the walking sheet NPC-HOL-135-W. Realm: Hollowmere (a foggy cryptid country: pine woods, a misty loch, swamps, log-cabin towns, a crooked gothic village with a castle and storm tower, a snowy mountain, campfire light). Realm colors: misty green, swamp brown, moonlight blue and campfire orange.
+```
+
+**NPC-HOL-136-W: Lighthouse Keeper Abe: walking sheet**  
+Final size: 384 x 576 (9 frames of 128 x 192). File: `assets/npcs/hollowmere/NPC-HOL-136-W_lighthouse_keeper_abe.png`  
+_Game NPC id: mb_abe._
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Overworld walking sprite sheet for a top-down monster-collecting RPG, seen from a high top-down 3/4 overhead camera like the classic handheld monster RPGs. Chunky proportions: big head (about one third of the body height), short body, readable at small size. GRID: 3 ROWS x 3 COLUMNS, every cell the same size and 2 wide by 3 tall, the character centered in each cell with the feet on the same baseline near the bottom of the cell. Row 1: facing DOWN (toward the viewer). Row 2: facing UP (back to the viewer). Row 3: facing LEFT (the game mirrors it to make RIGHT). Columns: (1) standing still, (2) walking, left foot forward, (3) walking, right foot forward. Same outfit, colors and size in every frame. No shadow under the feet (the game adds one). Character: Lighthouse Keeper Abe. Look: an old lighthouse keeper with a white beard, a yellow oilskin coat and a lantern. Realm: Hollowmere (a foggy cryptid country: pine woods, a misty loch, swamps, log-cabin towns, a crooked gothic village with a castle and storm tower, a snowy mountain, campfire light). Realm colors: misty green, swamp brown, moonlight blue and campfire orange. If this character is a nod to a famous character type, keep only the general idea and invent everything else: a new outfit, new colors, a new hairstyle and new props, with no signature costume, emblem, logo or color combination of any existing character.
+```
+
+**NPC-HOL-136-P: Lighthouse Keeper Abe: portrait**  
+Final size: 512 x 512. File: `assets/npcs/hollowmere/NPC-HOL-136-P_lighthouse_keeper_abe.png`
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Dialogue portrait for the text box: head-and-shoulders bust, body turned 3/4 toward the RIGHT of the image (the portrait sits at the left end of the dialogue box and looks into it), eyes toward the viewer, clear readable face, chunky RPG proportions that match the overworld sprite. Fill most of a square, top of the head near the top edge, shoulders cut off by the bottom edge. Plain white background, no frame. Character: Lighthouse Keeper Abe. Look: an old lighthouse keeper with a white beard, a yellow oilskin coat and a lantern. Match the walking sheet NPC-HOL-136-W. Realm: Hollowmere (a foggy cryptid country: pine woods, a misty loch, swamps, log-cabin towns, a crooked gothic village with a castle and storm tower, a snowy mountain, campfire light). Realm colors: misty green, swamp brown, moonlight blue and campfire orange.
+```
+
+**NPC-HOL-136-B: Lighthouse Keeper Abe: battle sprite**  
+Final size: 512 x 768. File: `assets/npcs/hollowmere/NPC-HOL-136-B_lighthouse_keeper_abe.png`
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Full-body trainer battle sprite: the whole character from head to feet, 3/4 front view turned toward the LEFT (they stand on the enemy side of the battle screen and face the player), a confident signature pose, chunky RPG proportions matching the overworld sprite, plain white background, no shadow. Character: Lighthouse Keeper Abe. Look: an old lighthouse keeper with a white beard, a yellow oilskin coat and a lantern. Match the walking sheet NPC-HOL-136-W. Realm: Hollowmere (a foggy cryptid country: pine woods, a misty loch, swamps, log-cabin towns, a crooked gothic village with a castle and storm tower, a snowy mountain, campfire light). Realm colors: misty green, swamp brown, moonlight blue and campfire orange.
+```
+
+**NPC-HOL-137-W: Diver Marina: walking sheet**  
+Final size: 384 x 576 (9 frames of 128 x 192). File: `assets/npcs/hollowmere/NPC-HOL-137-W_diver_marina.png`  
+_Game NPC id: mb_marina._
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Overworld walking sprite sheet for a top-down monster-collecting RPG, seen from a high top-down 3/4 overhead camera like the classic handheld monster RPGs. Chunky proportions: big head (about one third of the body height), short body, readable at small size. GRID: 3 ROWS x 3 COLUMNS, every cell the same size and 2 wide by 3 tall, the character centered in each cell with the feet on the same baseline near the bottom of the cell. Row 1: facing DOWN (toward the viewer). Row 2: facing UP (back to the viewer). Row 3: facing LEFT (the game mirrors it to make RIGHT). Columns: (1) standing still, (2) walking, left foot forward, (3) walking, right foot forward. Same outfit, colors and size in every frame. No shadow under the feet (the game adds one). Character: Diver Marina. Look: a diver in an old-fashioned brass diving helmet tucked under her arm and a rubber suit. Realm: Hollowmere (a foggy cryptid country: pine woods, a misty loch, swamps, log-cabin towns, a crooked gothic village with a castle and storm tower, a snowy mountain, campfire light). Realm colors: misty green, swamp brown, moonlight blue and campfire orange. If this character is a nod to a famous character type, keep only the general idea and invent everything else: a new outfit, new colors, a new hairstyle and new props, with no signature costume, emblem, logo or color combination of any existing character.
+```
+
+**NPC-HOL-137-P: Diver Marina: portrait**  
+Final size: 512 x 512. File: `assets/npcs/hollowmere/NPC-HOL-137-P_diver_marina.png`
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Dialogue portrait for the text box: head-and-shoulders bust, body turned 3/4 toward the RIGHT of the image (the portrait sits at the left end of the dialogue box and looks into it), eyes toward the viewer, clear readable face, chunky RPG proportions that match the overworld sprite. Fill most of a square, top of the head near the top edge, shoulders cut off by the bottom edge. Plain white background, no frame. Character: Diver Marina. Look: a diver in an old-fashioned brass diving helmet tucked under her arm and a rubber suit. Match the walking sheet NPC-HOL-137-W. Realm: Hollowmere (a foggy cryptid country: pine woods, a misty loch, swamps, log-cabin towns, a crooked gothic village with a castle and storm tower, a snowy mountain, campfire light). Realm colors: misty green, swamp brown, moonlight blue and campfire orange.
+```
+
+**NPC-HOL-137-B: Diver Marina: battle sprite**  
+Final size: 512 x 768. File: `assets/npcs/hollowmere/NPC-HOL-137-B_diver_marina.png`
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Full-body trainer battle sprite: the whole character from head to feet, 3/4 front view turned toward the LEFT (they stand on the enemy side of the battle screen and face the player), a confident signature pose, chunky RPG proportions matching the overworld sprite, plain white background, no shadow. Character: Diver Marina. Look: a diver in an old-fashioned brass diving helmet tucked under her arm and a rubber suit. Match the walking sheet NPC-HOL-137-W. Realm: Hollowmere (a foggy cryptid country: pine woods, a misty loch, swamps, log-cabin towns, a crooked gothic village with a castle and storm tower, a snowy mountain, campfire light). Realm colors: misty green, swamp brown, moonlight blue and campfire orange.
+```
+
+**NPC-HOL-138-W: Grad Student Len: walking sheet**  
+Final size: 384 x 576 (9 frames of 128 x 192). File: `assets/npcs/hollowmere/NPC-HOL-138-W_grad_student_len.png`  
+_Game NPC id: mb_len._
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Overworld walking sprite sheet for a top-down monster-collecting RPG, seen from a high top-down 3/4 overhead camera like the classic handheld monster RPGs. Chunky proportions: big head (about one third of the body height), short body, readable at small size. GRID: 3 ROWS x 3 COLUMNS, every cell the same size and 2 wide by 3 tall, the character centered in each cell with the feet on the same baseline near the bottom of the cell. Row 1: facing DOWN (toward the viewer). Row 2: facing UP (back to the viewer). Row 3: facing LEFT (the game mirrors it to make RIGHT). Columns: (1) standing still, (2) walking, left foot forward, (3) walking, right foot forward. Same outfit, colors and size in every frame. No shadow under the feet (the game adds one). Character: Grad Student Len. Look: a tired grad student with a clipboard, coffee and a sweater with a fin on it. Realm: Hollowmere (a foggy cryptid country: pine woods, a misty loch, swamps, log-cabin towns, a crooked gothic village with a castle and storm tower, a snowy mountain, campfire light). Realm colors: misty green, swamp brown, moonlight blue and campfire orange. If this character is a nod to a famous character type, keep only the general idea and invent everything else: a new outfit, new colors, a new hairstyle and new props, with no signature costume, emblem, logo or color combination of any existing character.
+```
+
+**NPC-HOL-138-P: Grad Student Len: portrait**  
+Final size: 512 x 512. File: `assets/npcs/hollowmere/NPC-HOL-138-P_grad_student_len.png`
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Dialogue portrait for the text box: head-and-shoulders bust, body turned 3/4 toward the RIGHT of the image (the portrait sits at the left end of the dialogue box and looks into it), eyes toward the viewer, clear readable face, chunky RPG proportions that match the overworld sprite. Fill most of a square, top of the head near the top edge, shoulders cut off by the bottom edge. Plain white background, no frame. Character: Grad Student Len. Look: a tired grad student with a clipboard, coffee and a sweater with a fin on it. Match the walking sheet NPC-HOL-138-W. Realm: Hollowmere (a foggy cryptid country: pine woods, a misty loch, swamps, log-cabin towns, a crooked gothic village with a castle and storm tower, a snowy mountain, campfire light). Realm colors: misty green, swamp brown, moonlight blue and campfire orange.
+```
+
+**NPC-HOL-138-B: Grad Student Len: battle sprite**  
+Final size: 512 x 768. File: `assets/npcs/hollowmere/NPC-HOL-138-B_grad_student_len.png`
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Full-body trainer battle sprite: the whole character from head to feet, 3/4 front view turned toward the LEFT (they stand on the enemy side of the battle screen and face the player), a confident signature pose, chunky RPG proportions matching the overworld sprite, plain white background, no shadow. Character: Grad Student Len. Look: a tired grad student with a clipboard, coffee and a sweater with a fin on it. Match the walking sheet NPC-HOL-138-W. Realm: Hollowmere (a foggy cryptid country: pine woods, a misty loch, swamps, log-cabin towns, a crooked gothic village with a castle and storm tower, a snowy mountain, campfire light). Realm colors: misty green, swamp brown, moonlight blue and campfire orange.
+```
+
+**NPC-HOL-139-W: Cliff Climber Cass: walking sheet**  
+Final size: 384 x 576 (9 frames of 128 x 192). File: `assets/npcs/hollowmere/NPC-HOL-139-W_cliff_climber_cass.png`  
+_Game NPC id: gg_cass._
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Overworld walking sprite sheet for a top-down monster-collecting RPG, seen from a high top-down 3/4 overhead camera like the classic handheld monster RPGs. Chunky proportions: big head (about one third of the body height), short body, readable at small size. GRID: 3 ROWS x 3 COLUMNS, every cell the same size and 2 wide by 3 tall, the character centered in each cell with the feet on the same baseline near the bottom of the cell. Row 1: facing DOWN (toward the viewer). Row 2: facing UP (back to the viewer). Row 3: facing LEFT (the game mirrors it to make RIGHT). Columns: (1) standing still, (2) walking, left foot forward, (3) walking, right foot forward. Same outfit, colors and size in every frame. No shadow under the feet (the game adds one). Character: Cliff Climber Cass. Look: a rock climber with chalk bag, harness, rope and a helmet. Realm: Hollowmere (a foggy cryptid country: pine woods, a misty loch, swamps, log-cabin towns, a crooked gothic village with a castle and storm tower, a snowy mountain, campfire light). Realm colors: misty green, swamp brown, moonlight blue and campfire orange. If this character is a nod to a famous character type, keep only the general idea and invent everything else: a new outfit, new colors, a new hairstyle and new props, with no signature costume, emblem, logo or color combination of any existing character.
+```
+
+**NPC-HOL-139-P: Cliff Climber Cass: portrait**  
+Final size: 512 x 512. File: `assets/npcs/hollowmere/NPC-HOL-139-P_cliff_climber_cass.png`
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Dialogue portrait for the text box: head-and-shoulders bust, body turned 3/4 toward the RIGHT of the image (the portrait sits at the left end of the dialogue box and looks into it), eyes toward the viewer, clear readable face, chunky RPG proportions that match the overworld sprite. Fill most of a square, top of the head near the top edge, shoulders cut off by the bottom edge. Plain white background, no frame. Character: Cliff Climber Cass. Look: a rock climber with chalk bag, harness, rope and a helmet. Match the walking sheet NPC-HOL-139-W. Realm: Hollowmere (a foggy cryptid country: pine woods, a misty loch, swamps, log-cabin towns, a crooked gothic village with a castle and storm tower, a snowy mountain, campfire light). Realm colors: misty green, swamp brown, moonlight blue and campfire orange.
+```
+
+**NPC-HOL-139-B: Cliff Climber Cass: battle sprite**  
+Final size: 512 x 768. File: `assets/npcs/hollowmere/NPC-HOL-139-B_cliff_climber_cass.png`
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Full-body trainer battle sprite: the whole character from head to feet, 3/4 front view turned toward the LEFT (they stand on the enemy side of the battle screen and face the player), a confident signature pose, chunky RPG proportions matching the overworld sprite, plain white background, no shadow. Character: Cliff Climber Cass. Look: a rock climber with chalk bag, harness, rope and a helmet. Match the walking sheet NPC-HOL-139-W. Realm: Hollowmere (a foggy cryptid country: pine woods, a misty loch, swamps, log-cabin towns, a crooked gothic village with a castle and storm tower, a snowy mountain, campfire light). Realm colors: misty green, swamp brown, moonlight blue and campfire orange.
+```
+
+**NPC-HOL-140-W: Moth-Watcher Millie: walking sheet**  
+Final size: 384 x 576 (9 frames of 128 x 192). File: `assets/npcs/hollowmere/NPC-HOL-140-W_moth_watcher_millie.png`  
+_Game NPC id: gg_millie._
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Overworld walking sprite sheet for a top-down monster-collecting RPG, seen from a high top-down 3/4 overhead camera like the classic handheld monster RPGs. Chunky proportions: big head (about one third of the body height), short body, readable at small size. GRID: 3 ROWS x 3 COLUMNS, every cell the same size and 2 wide by 3 tall, the character centered in each cell with the feet on the same baseline near the bottom of the cell. Row 1: facing DOWN (toward the viewer). Row 2: facing UP (back to the viewer). Row 3: facing LEFT (the game mirrors it to make RIGHT). Columns: (1) standing still, (2) walking, left foot forward, (3) walking, right foot forward. Same outfit, colors and size in every frame. No shadow under the feet (the game adds one). Character: Moth-Watcher Millie. Look: a moth-watcher with a butterfly net, a lantern and moth-shaped hair clips. Realm: Hollowmere (a foggy cryptid country: pine woods, a misty loch, swamps, log-cabin towns, a crooked gothic village with a castle and storm tower, a snowy mountain, campfire light). Realm colors: misty green, swamp brown, moonlight blue and campfire orange. If this character is a nod to a famous character type, keep only the general idea and invent everything else: a new outfit, new colors, a new hairstyle and new props, with no signature costume, emblem, logo or color combination of any existing character.
+```
+
+**NPC-HOL-140-P: Moth-Watcher Millie: portrait**  
+Final size: 512 x 512. File: `assets/npcs/hollowmere/NPC-HOL-140-P_moth_watcher_millie.png`
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Dialogue portrait for the text box: head-and-shoulders bust, body turned 3/4 toward the RIGHT of the image (the portrait sits at the left end of the dialogue box and looks into it), eyes toward the viewer, clear readable face, chunky RPG proportions that match the overworld sprite. Fill most of a square, top of the head near the top edge, shoulders cut off by the bottom edge. Plain white background, no frame. Character: Moth-Watcher Millie. Look: a moth-watcher with a butterfly net, a lantern and moth-shaped hair clips. Match the walking sheet NPC-HOL-140-W. Realm: Hollowmere (a foggy cryptid country: pine woods, a misty loch, swamps, log-cabin towns, a crooked gothic village with a castle and storm tower, a snowy mountain, campfire light). Realm colors: misty green, swamp brown, moonlight blue and campfire orange.
+```
+
+**NPC-HOL-140-B: Moth-Watcher Millie: battle sprite**  
+Final size: 512 x 768. File: `assets/npcs/hollowmere/NPC-HOL-140-B_moth_watcher_millie.png`
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Full-body trainer battle sprite: the whole character from head to feet, 3/4 front view turned toward the LEFT (they stand on the enemy side of the battle screen and face the player), a confident signature pose, chunky RPG proportions matching the overworld sprite, plain white background, no shadow. Character: Moth-Watcher Millie. Look: a moth-watcher with a butterfly net, a lantern and moth-shaped hair clips. Match the walking sheet NPC-HOL-140-W. Realm: Hollowmere (a foggy cryptid country: pine woods, a misty loch, swamps, log-cabin towns, a crooked gothic village with a castle and storm tower, a snowy mountain, campfire light). Realm colors: misty green, swamp brown, moonlight blue and campfire orange.
+```
+
+**NPC-HOL-141-W: Bridge Painter Bart: walking sheet**  
+Final size: 384 x 576 (9 frames of 128 x 192). File: `assets/npcs/hollowmere/NPC-HOL-141-W_bridge_painter_bart.png`  
+_Game NPC id: gg_bart._
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Overworld walking sprite sheet for a top-down monster-collecting RPG, seen from a high top-down 3/4 overhead camera like the classic handheld monster RPGs. Chunky proportions: big head (about one third of the body height), short body, readable at small size. GRID: 3 ROWS x 3 COLUMNS, every cell the same size and 2 wide by 3 tall, the character centered in each cell with the feet on the same baseline near the bottom of the cell. Row 1: facing DOWN (toward the viewer). Row 2: facing UP (back to the viewer). Row 3: facing LEFT (the game mirrors it to make RIGHT). Columns: (1) standing still, (2) walking, left foot forward, (3) walking, right foot forward. Same outfit, colors and size in every frame. No shadow under the feet (the game adds one). Character: Bridge Painter Bart. Look: a bridge painter in silver-splattered overalls with a long-handled roller. Realm: Hollowmere (a foggy cryptid country: pine woods, a misty loch, swamps, log-cabin towns, a crooked gothic village with a castle and storm tower, a snowy mountain, campfire light). Realm colors: misty green, swamp brown, moonlight blue and campfire orange. If this character is a nod to a famous character type, keep only the general idea and invent everything else: a new outfit, new colors, a new hairstyle and new props, with no signature costume, emblem, logo or color combination of any existing character.
+```
+
+**NPC-HOL-141-P: Bridge Painter Bart: portrait**  
+Final size: 512 x 512. File: `assets/npcs/hollowmere/NPC-HOL-141-P_bridge_painter_bart.png`
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Dialogue portrait for the text box: head-and-shoulders bust, body turned 3/4 toward the RIGHT of the image (the portrait sits at the left end of the dialogue box and looks into it), eyes toward the viewer, clear readable face, chunky RPG proportions that match the overworld sprite. Fill most of a square, top of the head near the top edge, shoulders cut off by the bottom edge. Plain white background, no frame. Character: Bridge Painter Bart. Look: a bridge painter in silver-splattered overalls with a long-handled roller. Match the walking sheet NPC-HOL-141-W. Realm: Hollowmere (a foggy cryptid country: pine woods, a misty loch, swamps, log-cabin towns, a crooked gothic village with a castle and storm tower, a snowy mountain, campfire light). Realm colors: misty green, swamp brown, moonlight blue and campfire orange.
+```
+
+**NPC-HOL-141-B: Bridge Painter Bart: battle sprite**  
+Final size: 512 x 768. File: `assets/npcs/hollowmere/NPC-HOL-141-B_bridge_painter_bart.png`
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Full-body trainer battle sprite: the whole character from head to feet, 3/4 front view turned toward the LEFT (they stand on the enemy side of the battle screen and face the player), a confident signature pose, chunky RPG proportions matching the overworld sprite, plain white background, no shadow. Character: Bridge Painter Bart. Look: a bridge painter in silver-splattered overalls with a long-handled roller. Match the walking sheet NPC-HOL-141-W. Realm: Hollowmere (a foggy cryptid country: pine woods, a misty loch, swamps, log-cabin towns, a crooked gothic village with a castle and storm tower, a snowy mountain, campfire light). Realm colors: misty green, swamp brown, moonlight blue and campfire orange.
+```
+
+**NPC-HOL-142-W: Pine Barrens Hiker: walking sheet**  
+Final size: 384 x 576 (9 frames of 128 x 192). File: `assets/npcs/hollowmere/NPC-HOL-142-W_pine_barrens_hiker.png`  
+_Game NPC id: pb_hiker._
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Overworld walking sprite sheet for a top-down monster-collecting RPG, seen from a high top-down 3/4 overhead camera like the classic handheld monster RPGs. Chunky proportions: big head (about one third of the body height), short body, readable at small size. GRID: 3 ROWS x 3 COLUMNS, every cell the same size and 2 wide by 3 tall, the character centered in each cell with the feet on the same baseline near the bottom of the cell. Row 1: facing DOWN (toward the viewer). Row 2: facing UP (back to the viewer). Row 3: facing LEFT (the game mirrors it to make RIGHT). Columns: (1) standing still, (2) walking, left foot forward, (3) walking, right foot forward. Same outfit, colors and size in every frame. No shadow under the feet (the game adds one). Character: Pine Barrens Hiker. Look: a sandy-booted hiker with a sun hat and a map, warm woolly flannel-and-boots small-town-in-the-woods clothes. Realm: Hollowmere (a foggy cryptid country: pine woods, a misty loch, swamps, log-cabin towns, a crooked gothic village with a castle and storm tower, a snowy mountain, campfire light). Realm colors: misty green, swamp brown, moonlight blue and campfire orange. If this character is a nod to a famous character type, keep only the general idea and invent everything else: a new outfit, new colors, a new hairstyle and new props, with no signature costume, emblem, logo or color combination of any existing character.
+```
+
+**NPC-HOL-142-P: Pine Barrens Hiker: portrait**  
+Final size: 512 x 512. File: `assets/npcs/hollowmere/NPC-HOL-142-P_pine_barrens_hiker.png`
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Dialogue portrait for the text box: head-and-shoulders bust, body turned 3/4 toward the RIGHT of the image (the portrait sits at the left end of the dialogue box and looks into it), eyes toward the viewer, clear readable face, chunky RPG proportions that match the overworld sprite. Fill most of a square, top of the head near the top edge, shoulders cut off by the bottom edge. Plain white background, no frame. Character: Pine Barrens Hiker. Look: a sandy-booted hiker with a sun hat and a map, warm woolly flannel-and-boots small-town-in-the-woods clothes. Match the walking sheet NPC-HOL-142-W. Realm: Hollowmere (a foggy cryptid country: pine woods, a misty loch, swamps, log-cabin towns, a crooked gothic village with a castle and storm tower, a snowy mountain, campfire light). Realm colors: misty green, swamp brown, moonlight blue and campfire orange.
+```
+
+**NPC-HOL-142-B: Pine Barrens Hiker: battle sprite**  
+Final size: 512 x 768. File: `assets/npcs/hollowmere/NPC-HOL-142-B_pine_barrens_hiker.png`
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Full-body trainer battle sprite: the whole character from head to feet, 3/4 front view turned toward the LEFT (they stand on the enemy side of the battle screen and face the player), a confident signature pose, chunky RPG proportions matching the overworld sprite, plain white background, no shadow. Character: Pine Barrens Hiker. Look: a sandy-booted hiker with a sun hat and a map, warm woolly flannel-and-boots small-town-in-the-woods clothes. Match the walking sheet NPC-HOL-142-W. Realm: Hollowmere (a foggy cryptid country: pine woods, a misty loch, swamps, log-cabin towns, a crooked gothic village with a castle and storm tower, a snowy mountain, campfire light). Realm colors: misty green, swamp brown, moonlight blue and campfire orange.
+```
+
+**NPC-HOL-143-W: Night Birder Noreen: walking sheet**  
+Final size: 384 x 576 (9 frames of 128 x 192). File: `assets/npcs/hollowmere/NPC-HOL-143-W_night_birder_noreen.png`  
+_Game NPC id: pb_birder._
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Overworld walking sprite sheet for a top-down monster-collecting RPG, seen from a high top-down 3/4 overhead camera like the classic handheld monster RPGs. Chunky proportions: big head (about one third of the body height), short body, readable at small size. GRID: 3 ROWS x 3 COLUMNS, every cell the same size and 2 wide by 3 tall, the character centered in each cell with the feet on the same baseline near the bottom of the cell. Row 1: facing DOWN (toward the viewer). Row 2: facing UP (back to the viewer). Row 3: facing LEFT (the game mirrors it to make RIGHT). Columns: (1) standing still, (2) walking, left foot forward, (3) walking, right foot forward. Same outfit, colors and size in every frame. No shadow under the feet (the game adds one). Character: Night Birder Noreen. Look: a night birder with a red flashlight, owl-patterned scarf and a little notebook. Realm: Hollowmere (a foggy cryptid country: pine woods, a misty loch, swamps, log-cabin towns, a crooked gothic village with a castle and storm tower, a snowy mountain, campfire light). Realm colors: misty green, swamp brown, moonlight blue and campfire orange. If this character is a nod to a famous character type, keep only the general idea and invent everything else: a new outfit, new colors, a new hairstyle and new props, with no signature costume, emblem, logo or color combination of any existing character.
+```
+
+**NPC-HOL-143-P: Night Birder Noreen: portrait**  
+Final size: 512 x 512. File: `assets/npcs/hollowmere/NPC-HOL-143-P_night_birder_noreen.png`
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Dialogue portrait for the text box: head-and-shoulders bust, body turned 3/4 toward the RIGHT of the image (the portrait sits at the left end of the dialogue box and looks into it), eyes toward the viewer, clear readable face, chunky RPG proportions that match the overworld sprite. Fill most of a square, top of the head near the top edge, shoulders cut off by the bottom edge. Plain white background, no frame. Character: Night Birder Noreen. Look: a night birder with a red flashlight, owl-patterned scarf and a little notebook. Match the walking sheet NPC-HOL-143-W. Realm: Hollowmere (a foggy cryptid country: pine woods, a misty loch, swamps, log-cabin towns, a crooked gothic village with a castle and storm tower, a snowy mountain, campfire light). Realm colors: misty green, swamp brown, moonlight blue and campfire orange.
+```
+
+**NPC-HOL-143-B: Night Birder Noreen: battle sprite**  
+Final size: 512 x 768. File: `assets/npcs/hollowmere/NPC-HOL-143-B_night_birder_noreen.png`
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Full-body trainer battle sprite: the whole character from head to feet, 3/4 front view turned toward the LEFT (they stand on the enemy side of the battle screen and face the player), a confident signature pose, chunky RPG proportions matching the overworld sprite, plain white background, no shadow. Character: Night Birder Noreen. Look: a night birder with a red flashlight, owl-patterned scarf and a little notebook. Match the walking sheet NPC-HOL-143-W. Realm: Hollowmere (a foggy cryptid country: pine woods, a misty loch, swamps, log-cabin towns, a crooked gothic village with a castle and storm tower, a snowy mountain, campfire light). Realm colors: misty green, swamp brown, moonlight blue and campfire orange.
+```
+
+**NPC-HOL-144-W: Lampwright Hugo: walking sheet**  
+Final size: 384 x 576 (9 frames of 128 x 192). File: `assets/npcs/hollowmere/NPC-HOL-144-W_lampwright_hugo.png`  
+_Game NPC id: gh_hugo._
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Overworld walking sprite sheet for a top-down monster-collecting RPG, seen from a high top-down 3/4 overhead camera like the classic handheld monster RPGs. Chunky proportions: big head (about one third of the body height), short body, readable at small size. GRID: 3 ROWS x 3 COLUMNS, every cell the same size and 2 wide by 3 tall, the character centered in each cell with the feet on the same baseline near the bottom of the cell. Row 1: facing DOWN (toward the viewer). Row 2: facing UP (back to the viewer). Row 3: facing LEFT (the game mirrors it to make RIGHT). Columns: (1) standing still, (2) walking, left foot forward, (3) walking, right foot forward. Same outfit, colors and size in every frame. No shadow under the feet (the game adds one). Character: Lampwright Hugo. Look: an old lampwright with shaky hands, round spectacles, a leather apron and a box of lantern glass. Realm: Hollowmere (a foggy cryptid country: pine woods, a misty loch, swamps, log-cabin towns, a crooked gothic village with a castle and storm tower, a snowy mountain, campfire light). Realm colors: misty green, swamp brown, moonlight blue and campfire orange. If this character is a nod to a famous character type, keep only the general idea and invent everything else: a new outfit, new colors, a new hairstyle and new props, with no signature costume, emblem, logo or color combination of any existing character.
+```
+
+**NPC-HOL-144-P: Lampwright Hugo: portrait**  
+Final size: 512 x 512. File: `assets/npcs/hollowmere/NPC-HOL-144-P_lampwright_hugo.png`
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Dialogue portrait for the text box: head-and-shoulders bust, body turned 3/4 toward the RIGHT of the image (the portrait sits at the left end of the dialogue box and looks into it), eyes toward the viewer, clear readable face, chunky RPG proportions that match the overworld sprite. Fill most of a square, top of the head near the top edge, shoulders cut off by the bottom edge. Plain white background, no frame. Character: Lampwright Hugo. Look: an old lampwright with shaky hands, round spectacles, a leather apron and a box of lantern glass. Match the walking sheet NPC-HOL-144-W. Realm: Hollowmere (a foggy cryptid country: pine woods, a misty loch, swamps, log-cabin towns, a crooked gothic village with a castle and storm tower, a snowy mountain, campfire light). Realm colors: misty green, swamp brown, moonlight blue and campfire orange.
+```
+
+**NPC-HOL-145-W: Crag Gossip: walking sheet**  
+Final size: 384 x 576 (9 frames of 128 x 192). File: `assets/npcs/hollowmere/NPC-HOL-145-W_crag_gossip.png`  
+_Game NPC id: gh_gossip._
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Overworld walking sprite sheet for a top-down monster-collecting RPG, seen from a high top-down 3/4 overhead camera like the classic handheld monster RPGs. Chunky proportions: big head (about one third of the body height), short body, readable at small size. GRID: 3 ROWS x 3 COLUMNS, every cell the same size and 2 wide by 3 tall, the character centered in each cell with the feet on the same baseline near the bottom of the cell. Row 1: facing DOWN (toward the viewer). Row 2: facing UP (back to the viewer). Row 3: facing LEFT (the game mirrors it to make RIGHT). Columns: (1) standing still, (2) walking, left foot forward, (3) walking, right foot forward. Same outfit, colors and size in every frame. No shadow under the feet (the game adds one). Character: Crag Gossip. Look: a gothic villager in a black lace shawl, whispering behind her hand. Realm: Hollowmere (a foggy cryptid country: pine woods, a misty loch, swamps, log-cabin towns, a crooked gothic village with a castle and storm tower, a snowy mountain, campfire light). Realm colors: misty green, swamp brown, moonlight blue and campfire orange. If this character is a nod to a famous character type, keep only the general idea and invent everything else: a new outfit, new colors, a new hairstyle and new props, with no signature costume, emblem, logo or color combination of any existing character.
+```
+
+**NPC-HOL-145-P: Crag Gossip: portrait**  
+Final size: 512 x 512. File: `assets/npcs/hollowmere/NPC-HOL-145-P_crag_gossip.png`
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Dialogue portrait for the text box: head-and-shoulders bust, body turned 3/4 toward the RIGHT of the image (the portrait sits at the left end of the dialogue box and looks into it), eyes toward the viewer, clear readable face, chunky RPG proportions that match the overworld sprite. Fill most of a square, top of the head near the top edge, shoulders cut off by the bottom edge. Plain white background, no frame. Character: Crag Gossip. Look: a gothic villager in a black lace shawl, whispering behind her hand. Match the walking sheet NPC-HOL-145-W. Realm: Hollowmere (a foggy cryptid country: pine woods, a misty loch, swamps, log-cabin towns, a crooked gothic village with a castle and storm tower, a snowy mountain, campfire light). Realm colors: misty green, swamp brown, moonlight blue and campfire orange.
+```
+
+**NPC-HOL-146-W: Ink Seller Ignatz: walking sheet**  
+Final size: 384 x 576 (9 frames of 128 x 192). File: `assets/npcs/hollowmere/NPC-HOL-146-W_ink_seller_ignatz.png`  
+_Game NPC id: hol_gshop_k._
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Overworld walking sprite sheet for a top-down monster-collecting RPG, seen from a high top-down 3/4 overhead camera like the classic handheld monster RPGs. Chunky proportions: big head (about one third of the body height), short body, readable at small size. GRID: 3 ROWS x 3 COLUMNS, every cell the same size and 2 wide by 3 tall, the character centered in each cell with the feet on the same baseline near the bottom of the cell. Row 1: facing DOWN (toward the viewer). Row 2: facing UP (back to the viewer). Row 3: facing LEFT (the game mirrors it to make RIGHT). Columns: (1) standing still, (2) walking, left foot forward, (3) walking, right foot forward. Same outfit, colors and size in every frame. No shadow under the feet (the game adds one). Character: Ink Seller Ignatz. Look: a thin ink seller with a pointed beard, a velvet waistcoat and ink-stained fingers. Realm: Hollowmere (a foggy cryptid country: pine woods, a misty loch, swamps, log-cabin towns, a crooked gothic village with a castle and storm tower, a snowy mountain, campfire light). Realm colors: misty green, swamp brown, moonlight blue and campfire orange. If this character is a nod to a famous character type, keep only the general idea and invent everything else: a new outfit, new colors, a new hairstyle and new props, with no signature costume, emblem, logo or color combination of any existing character.
+```
+
+**NPC-HOL-146-P: Ink Seller Ignatz: portrait**  
+Final size: 512 x 512. File: `assets/npcs/hollowmere/NPC-HOL-146-P_ink_seller_ignatz.png`
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Dialogue portrait for the text box: head-and-shoulders bust, body turned 3/4 toward the RIGHT of the image (the portrait sits at the left end of the dialogue box and looks into it), eyes toward the viewer, clear readable face, chunky RPG proportions that match the overworld sprite. Fill most of a square, top of the head near the top edge, shoulders cut off by the bottom edge. Plain white background, no frame. Character: Ink Seller Ignatz. Look: a thin ink seller with a pointed beard, a velvet waistcoat and ink-stained fingers. Match the walking sheet NPC-HOL-146-W. Realm: Hollowmere (a foggy cryptid country: pine woods, a misty loch, swamps, log-cabin towns, a crooked gothic village with a castle and storm tower, a snowy mountain, campfire light). Realm colors: misty green, swamp brown, moonlight blue and campfire orange.
+```
+
+**NPC-HOL-147-W: Ghostly Guest Lord Ashby: walking sheet**  
+Final size: 384 x 576 (9 frames of 128 x 192). File: `assets/npcs/hollowmere/NPC-HOL-147-W_ghostly_guest_lord_ashby.png`  
+_Game NPC id: cn_ashby._
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Overworld walking sprite sheet for a top-down monster-collecting RPG, seen from a high top-down 3/4 overhead camera like the classic handheld monster RPGs. Chunky proportions: big head (about one third of the body height), short body, readable at small size. GRID: 3 ROWS x 3 COLUMNS, every cell the same size and 2 wide by 3 tall, the character centered in each cell with the feet on the same baseline near the bottom of the cell. Row 1: facing DOWN (toward the viewer). Row 2: facing UP (back to the viewer). Row 3: facing LEFT (the game mirrors it to make RIGHT). Columns: (1) standing still, (2) walking, left foot forward, (3) walking, right foot forward. Same outfit, colors and size in every frame. No shadow under the feet (the game adds one). Character: Ghostly Guest Lord Ashby. Look: a polite see-through ghost lord in an old powdered wig and long coat, a teacup in hand, friendly and pale blue. Realm: Hollowmere (a foggy cryptid country: pine woods, a misty loch, swamps, log-cabin towns, a crooked gothic village with a castle and storm tower, a snowy mountain, campfire light). Realm colors: misty green, swamp brown, moonlight blue and campfire orange. If this character is a nod to a famous character type, keep only the general idea and invent everything else: a new outfit, new colors, a new hairstyle and new props, with no signature costume, emblem, logo or color combination of any existing character.
+```
+
+**NPC-HOL-147-P: Ghostly Guest Lord Ashby: portrait**  
+Final size: 512 x 512. File: `assets/npcs/hollowmere/NPC-HOL-147-P_ghostly_guest_lord_ashby.png`
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Dialogue portrait for the text box: head-and-shoulders bust, body turned 3/4 toward the RIGHT of the image (the portrait sits at the left end of the dialogue box and looks into it), eyes toward the viewer, clear readable face, chunky RPG proportions that match the overworld sprite. Fill most of a square, top of the head near the top edge, shoulders cut off by the bottom edge. Plain white background, no frame. Character: Ghostly Guest Lord Ashby. Look: a polite see-through ghost lord in an old powdered wig and long coat, a teacup in hand, friendly and pale blue. Match the walking sheet NPC-HOL-147-W. Realm: Hollowmere (a foggy cryptid country: pine woods, a misty loch, swamps, log-cabin towns, a crooked gothic village with a castle and storm tower, a snowy mountain, campfire light). Realm colors: misty green, swamp brown, moonlight blue and campfire orange.
+```
+
+**NPC-HOL-147-B: Ghostly Guest Lord Ashby: battle sprite**  
+Final size: 512 x 768. File: `assets/npcs/hollowmere/NPC-HOL-147-B_ghostly_guest_lord_ashby.png`
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Full-body trainer battle sprite: the whole character from head to feet, 3/4 front view turned toward the LEFT (they stand on the enemy side of the battle screen and face the player), a confident signature pose, chunky RPG proportions matching the overworld sprite, plain white background, no shadow. Character: Ghostly Guest Lord Ashby. Look: a polite see-through ghost lord in an old powdered wig and long coat, a teacup in hand, friendly and pale blue. Match the walking sheet NPC-HOL-147-W. Realm: Hollowmere (a foggy cryptid country: pine woods, a misty loch, swamps, log-cabin towns, a crooked gothic village with a castle and storm tower, a snowy mountain, campfire light). Realm colors: misty green, swamp brown, moonlight blue and campfire orange.
+```
+
+**NPC-HOL-148-W: Cook Marguerite: walking sheet**  
+Final size: 384 x 576 (9 frames of 128 x 192). File: `assets/npcs/hollowmere/NPC-HOL-148-W_cook_marguerite.png`  
+_Game NPC id: cn_marguerite._
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Overworld walking sprite sheet for a top-down monster-collecting RPG, seen from a high top-down 3/4 overhead camera like the classic handheld monster RPGs. Chunky proportions: big head (about one third of the body height), short body, readable at small size. GRID: 3 ROWS x 3 COLUMNS, every cell the same size and 2 wide by 3 tall, the character centered in each cell with the feet on the same baseline near the bottom of the cell. Row 1: facing DOWN (toward the viewer). Row 2: facing UP (back to the viewer). Row 3: facing LEFT (the game mirrors it to make RIGHT). Columns: (1) standing still, (2) walking, left foot forward, (3) walking, right foot forward. Same outfit, colors and size in every frame. No shadow under the feet (the game adds one). Character: Cook Marguerite. Look: a castle cook in a big white hat and apron, a soup ladle like a sword. Realm: Hollowmere (a foggy cryptid country: pine woods, a misty loch, swamps, log-cabin towns, a crooked gothic village with a castle and storm tower, a snowy mountain, campfire light). Realm colors: misty green, swamp brown, moonlight blue and campfire orange. If this character is a nod to a famous character type, keep only the general idea and invent everything else: a new outfit, new colors, a new hairstyle and new props, with no signature costume, emblem, logo or color combination of any existing character.
+```
+
+**NPC-HOL-148-P: Cook Marguerite: portrait**  
+Final size: 512 x 512. File: `assets/npcs/hollowmere/NPC-HOL-148-P_cook_marguerite.png`
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Dialogue portrait for the text box: head-and-shoulders bust, body turned 3/4 toward the RIGHT of the image (the portrait sits at the left end of the dialogue box and looks into it), eyes toward the viewer, clear readable face, chunky RPG proportions that match the overworld sprite. Fill most of a square, top of the head near the top edge, shoulders cut off by the bottom edge. Plain white background, no frame. Character: Cook Marguerite. Look: a castle cook in a big white hat and apron, a soup ladle like a sword. Match the walking sheet NPC-HOL-148-W. Realm: Hollowmere (a foggy cryptid country: pine woods, a misty loch, swamps, log-cabin towns, a crooked gothic village with a castle and storm tower, a snowy mountain, campfire light). Realm colors: misty green, swamp brown, moonlight blue and campfire orange.
+```
+
+**NPC-HOL-148-B: Cook Marguerite: battle sprite**  
+Final size: 512 x 768. File: `assets/npcs/hollowmere/NPC-HOL-148-B_cook_marguerite.png`
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Full-body trainer battle sprite: the whole character from head to feet, 3/4 front view turned toward the LEFT (they stand on the enemy side of the battle screen and face the player), a confident signature pose, chunky RPG proportions matching the overworld sprite, plain white background, no shadow. Character: Cook Marguerite. Look: a castle cook in a big white hat and apron, a soup ladle like a sword. Match the walking sheet NPC-HOL-148-W. Realm: Hollowmere (a foggy cryptid country: pine woods, a misty loch, swamps, log-cabin towns, a crooked gothic village with a castle and storm tower, a snowy mountain, campfire light). Realm colors: misty green, swamp brown, moonlight blue and campfire orange.
+```
+
+**NPC-HOL-149-W: Under-Butler Hobbes: walking sheet**  
+Final size: 384 x 576 (9 frames of 128 x 192). File: `assets/npcs/hollowmere/NPC-HOL-149-W_under_butler_hobbes.png`  
+_Game NPC id: cn_hobbes._
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Overworld walking sprite sheet for a top-down monster-collecting RPG, seen from a high top-down 3/4 overhead camera like the classic handheld monster RPGs. Chunky proportions: big head (about one third of the body height), short body, readable at small size. GRID: 3 ROWS x 3 COLUMNS, every cell the same size and 2 wide by 3 tall, the character centered in each cell with the feet on the same baseline near the bottom of the cell. Row 1: facing DOWN (toward the viewer). Row 2: facing UP (back to the viewer). Row 3: facing LEFT (the game mirrors it to make RIGHT). Columns: (1) standing still, (2) walking, left foot forward, (3) walking, right foot forward. Same outfit, colors and size in every frame. No shadow under the feet (the game adds one). Character: Under-Butler Hobbes. Look: a nervous young under-butler in a tailcoat carrying a candelabra. Realm: Hollowmere (a foggy cryptid country: pine woods, a misty loch, swamps, log-cabin towns, a crooked gothic village with a castle and storm tower, a snowy mountain, campfire light). Realm colors: misty green, swamp brown, moonlight blue and campfire orange. If this character is a nod to a famous character type, keep only the general idea and invent everything else: a new outfit, new colors, a new hairstyle and new props, with no signature costume, emblem, logo or color combination of any existing character.
+```
+
+**NPC-HOL-149-P: Under-Butler Hobbes: portrait**  
+Final size: 512 x 512. File: `assets/npcs/hollowmere/NPC-HOL-149-P_under_butler_hobbes.png`
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Dialogue portrait for the text box: head-and-shoulders bust, body turned 3/4 toward the RIGHT of the image (the portrait sits at the left end of the dialogue box and looks into it), eyes toward the viewer, clear readable face, chunky RPG proportions that match the overworld sprite. Fill most of a square, top of the head near the top edge, shoulders cut off by the bottom edge. Plain white background, no frame. Character: Under-Butler Hobbes. Look: a nervous young under-butler in a tailcoat carrying a candelabra. Match the walking sheet NPC-HOL-149-W. Realm: Hollowmere (a foggy cryptid country: pine woods, a misty loch, swamps, log-cabin towns, a crooked gothic village with a castle and storm tower, a snowy mountain, campfire light). Realm colors: misty green, swamp brown, moonlight blue and campfire orange.
+```
+
+**NPC-HOL-149-B: Under-Butler Hobbes: battle sprite**  
+Final size: 512 x 768. File: `assets/npcs/hollowmere/NPC-HOL-149-B_under_butler_hobbes.png`
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Full-body trainer battle sprite: the whole character from head to feet, 3/4 front view turned toward the LEFT (they stand on the enemy side of the battle screen and face the player), a confident signature pose, chunky RPG proportions matching the overworld sprite, plain white background, no shadow. Character: Under-Butler Hobbes. Look: a nervous young under-butler in a tailcoat carrying a candelabra. Match the walking sheet NPC-HOL-149-W. Realm: Hollowmere (a foggy cryptid country: pine woods, a misty loch, swamps, log-cabin towns, a crooked gothic village with a castle and storm tower, a snowy mountain, campfire light). Realm colors: misty green, swamp brown, moonlight blue and campfire orange.
+```
+
+**NPC-HOL-150-W: Lab Assistant Fritz: walking sheet**  
+Final size: 384 x 576 (9 frames of 128 x 192). File: `assets/npcs/hollowmere/NPC-HOL-150-W_lab_assistant_fritz.png`  
+_Game NPC id: st_fritz._
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Overworld walking sprite sheet for a top-down monster-collecting RPG, seen from a high top-down 3/4 overhead camera like the classic handheld monster RPGs. Chunky proportions: big head (about one third of the body height), short body, readable at small size. GRID: 3 ROWS x 3 COLUMNS, every cell the same size and 2 wide by 3 tall, the character centered in each cell with the feet on the same baseline near the bottom of the cell. Row 1: facing DOWN (toward the viewer). Row 2: facing UP (back to the viewer). Row 3: facing LEFT (the game mirrors it to make RIGHT). Columns: (1) standing still, (2) walking, left foot forward, (3) walking, right foot forward. Same outfit, colors and size in every frame. No shadow under the feet (the game adds one). Character: Lab Assistant Fritz. Look: a jittery lab assistant with goggles, rubber gloves and frizzy static hair. Realm: Hollowmere (a foggy cryptid country: pine woods, a misty loch, swamps, log-cabin towns, a crooked gothic village with a castle and storm tower, a snowy mountain, campfire light). Realm colors: misty green, swamp brown, moonlight blue and campfire orange. If this character is a nod to a famous character type, keep only the general idea and invent everything else: a new outfit, new colors, a new hairstyle and new props, with no signature costume, emblem, logo or color combination of any existing character.
+```
+
+**NPC-HOL-150-P: Lab Assistant Fritz: portrait**  
+Final size: 512 x 512. File: `assets/npcs/hollowmere/NPC-HOL-150-P_lab_assistant_fritz.png`
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Dialogue portrait for the text box: head-and-shoulders bust, body turned 3/4 toward the RIGHT of the image (the portrait sits at the left end of the dialogue box and looks into it), eyes toward the viewer, clear readable face, chunky RPG proportions that match the overworld sprite. Fill most of a square, top of the head near the top edge, shoulders cut off by the bottom edge. Plain white background, no frame. Character: Lab Assistant Fritz. Look: a jittery lab assistant with goggles, rubber gloves and frizzy static hair. Match the walking sheet NPC-HOL-150-W. Realm: Hollowmere (a foggy cryptid country: pine woods, a misty loch, swamps, log-cabin towns, a crooked gothic village with a castle and storm tower, a snowy mountain, campfire light). Realm colors: misty green, swamp brown, moonlight blue and campfire orange.
+```
+
+**NPC-HOL-150-B: Lab Assistant Fritz: battle sprite**  
+Final size: 512 x 768. File: `assets/npcs/hollowmere/NPC-HOL-150-B_lab_assistant_fritz.png`
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Full-body trainer battle sprite: the whole character from head to feet, 3/4 front view turned toward the LEFT (they stand on the enemy side of the battle screen and face the player), a confident signature pose, chunky RPG proportions matching the overworld sprite, plain white background, no shadow. Character: Lab Assistant Fritz. Look: a jittery lab assistant with goggles, rubber gloves and frizzy static hair. Match the walking sheet NPC-HOL-150-W. Realm: Hollowmere (a foggy cryptid country: pine woods, a misty loch, swamps, log-cabin towns, a crooked gothic village with a castle and storm tower, a snowy mountain, campfire light). Realm colors: misty green, swamp brown, moonlight blue and campfire orange.
+```
+
+**NPC-HOL-151-W: Electrician Voltaire: walking sheet**  
+Final size: 384 x 576 (9 frames of 128 x 192). File: `assets/npcs/hollowmere/NPC-HOL-151-W_electrician_voltaire.png`  
+_Game NPC id: st_voltaire._
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Overworld walking sprite sheet for a top-down monster-collecting RPG, seen from a high top-down 3/4 overhead camera like the classic handheld monster RPGs. Chunky proportions: big head (about one third of the body height), short body, readable at small size. GRID: 3 ROWS x 3 COLUMNS, every cell the same size and 2 wide by 3 tall, the character centered in each cell with the feet on the same baseline near the bottom of the cell. Row 1: facing DOWN (toward the viewer). Row 2: facing UP (back to the viewer). Row 3: facing LEFT (the game mirrors it to make RIGHT). Columns: (1) standing still, (2) walking, left foot forward, (3) walking, right foot forward. Same outfit, colors and size in every frame. No shadow under the feet (the game adds one). Character: Electrician Voltaire. Look: a dapper electrician with a tool belt, a waxed moustache and rubber boots. Realm: Hollowmere (a foggy cryptid country: pine woods, a misty loch, swamps, log-cabin towns, a crooked gothic village with a castle and storm tower, a snowy mountain, campfire light). Realm colors: misty green, swamp brown, moonlight blue and campfire orange. If this character is a nod to a famous character type, keep only the general idea and invent everything else: a new outfit, new colors, a new hairstyle and new props, with no signature costume, emblem, logo or color combination of any existing character.
+```
+
+**NPC-HOL-151-P: Electrician Voltaire: portrait**  
+Final size: 512 x 512. File: `assets/npcs/hollowmere/NPC-HOL-151-P_electrician_voltaire.png`
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Dialogue portrait for the text box: head-and-shoulders bust, body turned 3/4 toward the RIGHT of the image (the portrait sits at the left end of the dialogue box and looks into it), eyes toward the viewer, clear readable face, chunky RPG proportions that match the overworld sprite. Fill most of a square, top of the head near the top edge, shoulders cut off by the bottom edge. Plain white background, no frame. Character: Electrician Voltaire. Look: a dapper electrician with a tool belt, a waxed moustache and rubber boots. Match the walking sheet NPC-HOL-151-W. Realm: Hollowmere (a foggy cryptid country: pine woods, a misty loch, swamps, log-cabin towns, a crooked gothic village with a castle and storm tower, a snowy mountain, campfire light). Realm colors: misty green, swamp brown, moonlight blue and campfire orange.
+```
+
+**NPC-HOL-151-B: Electrician Voltaire: battle sprite**  
+Final size: 512 x 768. File: `assets/npcs/hollowmere/NPC-HOL-151-B_electrician_voltaire.png`
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Full-body trainer battle sprite: the whole character from head to feet, 3/4 front view turned toward the LEFT (they stand on the enemy side of the battle screen and face the player), a confident signature pose, chunky RPG proportions matching the overworld sprite, plain white background, no shadow. Character: Electrician Voltaire. Look: a dapper electrician with a tool belt, a waxed moustache and rubber boots. Match the walking sheet NPC-HOL-151-W. Realm: Hollowmere (a foggy cryptid country: pine woods, a misty loch, swamps, log-cabin towns, a crooked gothic village with a castle and storm tower, a snowy mountain, campfire light). Realm colors: misty green, swamp brown, moonlight blue and campfire orange.
+```
+
+**NPC-HOL-152-W: Assistant Igor: walking sheet**  
+Final size: 384 x 576 (9 frames of 128 x 192). File: `assets/npcs/hollowmere/NPC-HOL-152-W_assistant_igor.png`  
+_Game NPC id: st_igor._
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Overworld walking sprite sheet for a top-down monster-collecting RPG, seen from a high top-down 3/4 overhead camera like the classic handheld monster RPGs. Chunky proportions: big head (about one third of the body height), short body, readable at small size. GRID: 3 ROWS x 3 COLUMNS, every cell the same size and 2 wide by 3 tall, the character centered in each cell with the feet on the same baseline near the bottom of the cell. Row 1: facing DOWN (toward the viewer). Row 2: facing UP (back to the viewer). Row 3: facing LEFT (the game mirrors it to make RIGHT). Columns: (1) standing still, (2) walking, left foot forward, (3) walking, right foot forward. Same outfit, colors and size in every frame. No shadow under the feet (the game adds one). Character: Assistant Igor. Look: a cheerful lab assistant in a long coat with a lantern, a big grin and a slightly hunched, friendly posture. Realm: Hollowmere (a foggy cryptid country: pine woods, a misty loch, swamps, log-cabin towns, a crooked gothic village with a castle and storm tower, a snowy mountain, campfire light). Realm colors: misty green, swamp brown, moonlight blue and campfire orange. If this character is a nod to a famous character type, keep only the general idea and invent everything else: a new outfit, new colors, a new hairstyle and new props, with no signature costume, emblem, logo or color combination of any existing character.
+```
+
+**NPC-HOL-152-P: Assistant Igor: portrait**  
+Final size: 512 x 512. File: `assets/npcs/hollowmere/NPC-HOL-152-P_assistant_igor.png`
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Dialogue portrait for the text box: head-and-shoulders bust, body turned 3/4 toward the RIGHT of the image (the portrait sits at the left end of the dialogue box and looks into it), eyes toward the viewer, clear readable face, chunky RPG proportions that match the overworld sprite. Fill most of a square, top of the head near the top edge, shoulders cut off by the bottom edge. Plain white background, no frame. Character: Assistant Igor. Look: a cheerful lab assistant in a long coat with a lantern, a big grin and a slightly hunched, friendly posture. Match the walking sheet NPC-HOL-152-W. Realm: Hollowmere (a foggy cryptid country: pine woods, a misty loch, swamps, log-cabin towns, a crooked gothic village with a castle and storm tower, a snowy mountain, campfire light). Realm colors: misty green, swamp brown, moonlight blue and campfire orange.
+```
+
+**NPC-HOL-152-B: Assistant Igor: battle sprite**  
+Final size: 512 x 768. File: `assets/npcs/hollowmere/NPC-HOL-152-B_assistant_igor.png`
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Full-body trainer battle sprite: the whole character from head to feet, 3/4 front view turned toward the LEFT (they stand on the enemy side of the battle screen and face the player), a confident signature pose, chunky RPG proportions matching the overworld sprite, plain white background, no shadow. Character: Assistant Igor. Look: a cheerful lab assistant in a long coat with a lantern, a big grin and a slightly hunched, friendly posture. Match the walking sheet NPC-HOL-152-W. Realm: Hollowmere (a foggy cryptid country: pine woods, a misty loch, swamps, log-cabin towns, a crooked gothic village with a castle and storm tower, a snowy mountain, campfire light). Realm colors: misty green, swamp brown, moonlight blue and campfire orange.
+```
+
+**NPC-HOL-153-W: Campfire Kid: walking sheet**  
+Final size: 384 x 576 (9 frames of 128 x 192). File: `assets/npcs/hollowmere/NPC-HOL-153-W_campfire_kid.png`  
+_Game NPC id: br_kid._
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Overworld walking sprite sheet for a top-down monster-collecting RPG, seen from a high top-down 3/4 overhead camera like the classic handheld monster RPGs. Chunky proportions: big head (about one third of the body height), short body, readable at small size. GRID: 3 ROWS x 3 COLUMNS, every cell the same size and 2 wide by 3 tall, the character centered in each cell with the feet on the same baseline near the bottom of the cell. Row 1: facing DOWN (toward the viewer). Row 2: facing UP (back to the viewer). Row 3: facing LEFT (the game mirrors it to make RIGHT). Columns: (1) standing still, (2) walking, left foot forward, (3) walking, right foot forward. Same outfit, colors and size in every frame. No shadow under the feet (the game adds one). Character: Campfire Kid. Look: a little kid in a puffy jacket holding a marshmallow on a stick. Realm: Hollowmere (a foggy cryptid country: pine woods, a misty loch, swamps, log-cabin towns, a crooked gothic village with a castle and storm tower, a snowy mountain, campfire light). Realm colors: misty green, swamp brown, moonlight blue and campfire orange. If this character is a nod to a famous character type, keep only the general idea and invent everything else: a new outfit, new colors, a new hairstyle and new props, with no signature costume, emblem, logo or color combination of any existing character.
+```
+
+**NPC-HOL-153-P: Campfire Kid: portrait**  
+Final size: 512 x 512. File: `assets/npcs/hollowmere/NPC-HOL-153-P_campfire_kid.png`
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Dialogue portrait for the text box: head-and-shoulders bust, body turned 3/4 toward the RIGHT of the image (the portrait sits at the left end of the dialogue box and looks into it), eyes toward the viewer, clear readable face, chunky RPG proportions that match the overworld sprite. Fill most of a square, top of the head near the top edge, shoulders cut off by the bottom edge. Plain white background, no frame. Character: Campfire Kid. Look: a little kid in a puffy jacket holding a marshmallow on a stick. Match the walking sheet NPC-HOL-153-W. Realm: Hollowmere (a foggy cryptid country: pine woods, a misty loch, swamps, log-cabin towns, a crooked gothic village with a castle and storm tower, a snowy mountain, campfire light). Realm colors: misty green, swamp brown, moonlight blue and campfire orange.
+```
+
+**NPC-HOL-154-W: Yeti Spotter Yvonne: walking sheet**  
+Final size: 384 x 576 (9 frames of 128 x 192). File: `assets/npcs/hollowmere/NPC-HOL-154-W_yeti_spotter_yvonne.png`  
+_Game NPC id: br_yeti._
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Overworld walking sprite sheet for a top-down monster-collecting RPG, seen from a high top-down 3/4 overhead camera like the classic handheld monster RPGs. Chunky proportions: big head (about one third of the body height), short body, readable at small size. GRID: 3 ROWS x 3 COLUMNS, every cell the same size and 2 wide by 3 tall, the character centered in each cell with the feet on the same baseline near the bottom of the cell. Row 1: facing DOWN (toward the viewer). Row 2: facing UP (back to the viewer). Row 3: facing LEFT (the game mirrors it to make RIGHT). Columns: (1) standing still, (2) walking, left foot forward, (3) walking, right foot forward. Same outfit, colors and size in every frame. No shadow under the feet (the game adds one). Character: Yeti Spotter Yvonne. Look: a mountain spotter in a furry parka with snow goggles and a camera with a giant lens. Realm: Hollowmere (a foggy cryptid country: pine woods, a misty loch, swamps, log-cabin towns, a crooked gothic village with a castle and storm tower, a snowy mountain, campfire light). Realm colors: misty green, swamp brown, moonlight blue and campfire orange. If this character is a nod to a famous character type, keep only the general idea and invent everything else: a new outfit, new colors, a new hairstyle and new props, with no signature costume, emblem, logo or color combination of any existing character.
+```
+
+**NPC-HOL-154-P: Yeti Spotter Yvonne: portrait**  
+Final size: 512 x 512. File: `assets/npcs/hollowmere/NPC-HOL-154-P_yeti_spotter_yvonne.png`
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Dialogue portrait for the text box: head-and-shoulders bust, body turned 3/4 toward the RIGHT of the image (the portrait sits at the left end of the dialogue box and looks into it), eyes toward the viewer, clear readable face, chunky RPG proportions that match the overworld sprite. Fill most of a square, top of the head near the top edge, shoulders cut off by the bottom edge. Plain white background, no frame. Character: Yeti Spotter Yvonne. Look: a mountain spotter in a furry parka with snow goggles and a camera with a giant lens. Match the walking sheet NPC-HOL-154-W. Realm: Hollowmere (a foggy cryptid country: pine woods, a misty loch, swamps, log-cabin towns, a crooked gothic village with a castle and storm tower, a snowy mountain, campfire light). Realm colors: misty green, swamp brown, moonlight blue and campfire orange.
+```
+
+**NPC-HOL-154-B: Yeti Spotter Yvonne: battle sprite**  
+Final size: 512 x 768. File: `assets/npcs/hollowmere/NPC-HOL-154-B_yeti_spotter_yvonne.png`
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Full-body trainer battle sprite: the whole character from head to feet, 3/4 front view turned toward the LEFT (they stand on the enemy side of the battle screen and face the player), a confident signature pose, chunky RPG proportions matching the overworld sprite, plain white background, no shadow. Character: Yeti Spotter Yvonne. Look: a mountain spotter in a furry parka with snow goggles and a camera with a giant lens. Match the walking sheet NPC-HOL-154-W. Realm: Hollowmere (a foggy cryptid country: pine woods, a misty loch, swamps, log-cabin towns, a crooked gothic village with a castle and storm tower, a snowy mountain, campfire light). Realm colors: misty green, swamp brown, moonlight blue and campfire orange.
+```
+
 ### D. Big story moments
 
 **SP-SAK-08: Master Oboro returns**  
@@ -10260,5 +11362,253 @@ _Shown during: Nullcrash's Trial._
 
 ```
 Detailed high-resolution pixel art scene in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design. Rich but limited palette, crisp dark outlines, 3-4 step shading, clean pixel clusters, no blur. No characters or creatures unless asked, no text, no letters, no numbers, no UI, no border, no watermark. Full-screen story moment for a cutscene, 1920 x 1080 (16:9 wide), dramatic camera angle and strong lighting, like a key frame from an anime opening but in the game's pixel art. Characters and creatures may appear. Keep the bottom quarter of the picture calmer (the dialogue box covers it). a dark room turning bright blue, a checkerboard kraken rising out of the floor, floating text boxes and screen tears everywhere, the hero holding a cracked buzzing medallion.
+```
+
+**SP-HOL-01: Next bus: eventually**  
+Final size: 1920 x 1080. File: `assets/story/SP-HOL-01_next_bus_eventually.png`  
+_Shown during: HOL-M01 (arrival)._
+
+```
+Detailed high-resolution pixel art scene in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design. Rich but limited palette, crisp dark outlines, 3-4 step shading, clean pixel clusters, no blur. No characters or creatures unless asked, no text, no letters, no numbers, no UI, no border, no watermark. Full-screen story moment for a cutscene, 1920 x 1080 (16:9 wide), dramatic camera angle and strong lighting, like a key frame from an anime opening but in the game's pixel art. Characters and creatures may appear. Keep the bottom quarter of the picture calmer (the dialogue box covers it). a lonely bus shelter in thick fog on a pine-forest road at night, a flickering sign, something big crunching through the pines behind it, two eyes in the trees.
+```
+
+**SP-HOL-02: Painting over the sign**  
+Final size: 1920 x 1080. File: `assets/story/SP-HOL-02_painting_over_the_sign.png`  
+_Shown during: HOL-M01 (Pinecrook)._
+
+```
+Detailed high-resolution pixel art scene in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design. Rich but limited palette, crisp dark outlines, 3-4 step shading, clean pixel clusters, no blur. No characters or creatures unless asked, no text, no letters, no numbers, no UI, no border, no watermark. Full-screen story moment for a cutscene, 1920 x 1080 (16:9 wide), dramatic camera angle and strong lighting, like a key frame from an anime opening but in the game's pixel art. Characters and creatures may appear. Keep the bottom quarter of the picture calmer (the dialogue box covers it). a log-cabin town at night with porch lights, two grunts in grey hoodies painting black ink over a big wooden town sign, townsfolk watching from porches.
+```
+
+**SP-HOL-03: The Sighting Diner**  
+Final size: 1920 x 1080. File: `assets/story/SP-HOL-03_the_sighting_diner.png`  
+_Shown during: HOL-M01 (the diner)._
+
+```
+Detailed high-resolution pixel art scene in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design. Rich but limited palette, crisp dark outlines, 3-4 step shading, clean pixel clusters, no blur. No characters or creatures unless asked, no text, no letters, no numbers, no UI, no border, no watermark. Full-screen story moment for a cutscene, 1920 x 1080 (16:9 wide), dramatic camera angle and strong lighting, like a key frame from an anime opening but in the game's pixel art. Characters and creatures may appear. Keep the bottom quarter of the picture calmer (the dialogue box covers it). a 1950s diner whose every wall is covered in framed blurry photos of shapes in the woods, a friendly waitress pouring coffee, a pie case glowing.
+```
+
+**SP-HOL-04: The Ranger Station**  
+Final size: 1920 x 1080. File: `assets/story/SP-HOL-04_the_ranger_station.png`  
+_Shown during: HOL-M01 (Ranger Hollis)._
+
+```
+Detailed high-resolution pixel art scene in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design. Rich but limited palette, crisp dark outlines, 3-4 step shading, clean pixel clusters, no blur. No characters or creatures unless asked, no text, no letters, no numbers, no UI, no border, no watermark. Full-screen story moment for a cutscene, 1920 x 1080 (16:9 wide), dramatic camera angle and strong lighting, like a key frame from an anime opening but in the game's pixel art. Characters and creatures may appear. Keep the bottom quarter of the picture calmer (the dialogue box covers it). a cosy ranger station with maps, a stuffed owl and a coffee pot, a ranger in her sixties in a flannel shirt and ranger hat talking on an old radio.
+```
+
+**SP-HOL-05: The Trail Seal**  
+Final size: 1920 x 1080. File: `assets/story/SP-HOL-05_the_trail_seal.png`  
+_Shown during: after beating Ranger Hollis._
+
+```
+Detailed high-resolution pixel art scene in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design. Rich but limited palette, crisp dark outlines, 3-4 step shading, clean pixel clusters, no blur. No characters or creatures unless asked, no text, no letters, no numbers, no UI, no border, no watermark. Full-screen story moment for a cutscene, 1920 x 1080 (16:9 wide), dramatic camera angle and strong lighting, like a key frame from an anime opening but in the game's pixel art. Characters and creatures may appear. Keep the bottom quarter of the picture calmer (the dialogue box covers it). a hand presenting a round bronze seal medallion with a footprint emblem, pine trees and fog behind.
+```
+
+**SP-HOL-06: Flashlights on**  
+Final size: 1920 x 1080. File: `assets/story/SP-HOL-06_flashlights_on.png`  
+_Shown during: HOL-M02 (Whispering Pines)._
+
+```
+Detailed high-resolution pixel art scene in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design. Rich but limited palette, crisp dark outlines, 3-4 step shading, clean pixel clusters, no blur. No characters or creatures unless asked, no text, no letters, no numbers, no UI, no border, no watermark. Full-screen story moment for a cutscene, 1920 x 1080 (16:9 wide), dramatic camera angle and strong lighting, like a key frame from an anime opening but in the game's pixel art. Characters and creatures may appear. Keep the bottom quarter of the picture calmer (the dialogue box covers it). a dark pine clearing full of crates of photos, a tall figure in a trench coat covered in dozens of flashlights that all switch on at once.
+```
+
+**SP-HOL-07: Vacuuming the loch**  
+Final size: 1920 x 1080. File: `assets/story/SP-HOL-07_vacuuming_the_loch.png`  
+_Shown during: HOL-M03 (Morrowby)._
+
+```
+Detailed high-resolution pixel art scene in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design. Rich but limited palette, crisp dark outlines, 3-4 step shading, clean pixel clusters, no blur. No characters or creatures unless asked, no text, no letters, no numbers, no UI, no border, no watermark. Full-screen story moment for a cutscene, 1920 x 1080 (16:9 wide), dramatic camera angle and strong lighting, like a key frame from an anime opening but in the game's pixel art. Characters and creatures may appear. Keep the bottom quarter of the picture calmer (the dialogue box covers it). a Scottish-style loch village with fishing boats and gulls, three huge grey machines sucking the fog off the water like vacuum cleaners.
+```
+
+**SP-HOL-08: A tartan fin**  
+Final size: 1920 x 1080. File: `assets/story/SP-HOL-08_a_tartan_fin.png`  
+_Shown during: HOL-M03 (the fog comes back)._
+
+```
+Detailed high-resolution pixel art scene in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design. Rich but limited palette, crisp dark outlines, 3-4 step shading, clean pixel clusters, no blur. No characters or creatures unless asked, no text, no letters, no numbers, no UI, no border, no watermark. Full-screen story moment for a cutscene, 1920 x 1080 (16:9 wide), dramatic camera angle and strong lighting, like a key frame from an anime opening but in the game's pixel art. Characters and creatures may appear. Keep the bottom quarter of the picture calmer (the dialogue box covers it). a great soft wall of fog rolling back over a loch, villagers cheering on the shore, a green fin with a tartan pattern breaking the water.
+```
+
+**SP-HOL-09: Fogg Institute**  
+Final size: 1920 x 1080. File: `assets/story/SP-HOL-09_fogg_institute.png`  
+_Shown during: HOL-C2 (Professor Fogg)._
+
+```
+Detailed high-resolution pixel art scene in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design. Rich but limited palette, crisp dark outlines, 3-4 step shading, clean pixel clusters, no blur. No characters or creatures unless asked, no text, no letters, no numbers, no UI, no border, no watermark. Full-screen story moment for a cutscene, 1920 x 1080 (16:9 wide), dramatic camera angle and strong lighting, like a key frame from an anime opening but in the game's pixel art. Characters and creatures may appear. Keep the bottom quarter of the picture calmer (the dialogue box covers it). a cluttered boathouse lab full of photos of fog, a whiteboard, a delighted older woman scientist in tweed holding up a slightly blurry photo of a fin.
+```
+
+**SP-HOL-10: The Ripple Seal**  
+Final size: 1920 x 1080. File: `assets/story/SP-HOL-10_the_ripple_seal.png`  
+_Shown during: after beating Professor Fogg._
+
+```
+Detailed high-resolution pixel art scene in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design. Rich but limited palette, crisp dark outlines, 3-4 step shading, clean pixel clusters, no blur. No characters or creatures unless asked, no text, no letters, no numbers, no UI, no border, no watermark. Full-screen story moment for a cutscene, 1920 x 1080 (16:9 wide), dramatic camera angle and strong lighting, like a key frame from an anime opening but in the game's pixel art. Characters and creatures may appear. Keep the bottom quarter of the picture calmer (the dialogue box covers it). a hand presenting a round bronze seal medallion with a ripple emblem, a misty loch behind.
+```
+
+**SP-HOL-11: The Silver Bridge**  
+Final size: 1920 x 1080. File: `assets/story/SP-HOL-11_the_silver_bridge.png`  
+_Shown during: HOL-M04 (Sage on the bridge)._
+
+```
+Detailed high-resolution pixel art scene in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design. Rich but limited palette, crisp dark outlines, 3-4 step shading, clean pixel clusters, no blur. No characters or creatures unless asked, no text, no letters, no numbers, no UI, no border, no watermark. Full-screen story moment for a cutscene, 1920 x 1080 (16:9 wide), dramatic camera angle and strong lighting, like a key frame from an anime opening but in the game's pixel art. Characters and creatures may appear. Keep the bottom quarter of the picture calmer (the dialogue box covers it). dusk on a tall old iron bridge over a gorge with lamps along its rails, red moth-eyes in the girders, a kid in a purple hoodie holding a camera upside down.
+```
+
+**SP-HOL-12: Totally a weather station**  
+Final size: 1920 x 1080. File: `assets/story/SP-HOL-12_totally_a_weather_station.png`  
+_Shown during: HOL-M04 (the blueprint)._
+
+```
+Detailed high-resolution pixel art scene in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design. Rich but limited palette, crisp dark outlines, 3-4 step shading, clean pixel clusters, no blur. No characters or creatures unless asked, no text, no letters, no numbers, no UI, no border, no watermark. Full-screen story moment for a cutscene, 1920 x 1080 (16:9 wide), dramatic camera angle and strong lighting, like a key frame from an anime opening but in the game's pixel art. Characters and creatures may appear. Keep the bottom quarter of the picture calmer (the dialogue box covers it). the inside of a suspicious hut with a big map of a castle and a blueprint on the table, a trench-coated figure with his back to us, every flashlight on his coat lit.
+```
+
+**SP-HOL-13: A table for forty**  
+Final size: 1920 x 1080. File: `assets/story/SP-HOL-13_a_table_for_forty.png`  
+_Shown during: HOL-C3 (Countess Vesper)._
+
+```
+Detailed high-resolution pixel art scene in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design. Rich but limited palette, crisp dark outlines, 3-4 step shading, clean pixel clusters, no blur. No characters or creatures unless asked, no text, no letters, no numbers, no UI, no border, no watermark. Full-screen story moment for a cutscene, 1920 x 1080 (16:9 wide), dramatic camera angle and strong lighting, like a key frame from an anime opening but in the game's pixel art. Characters and creatures may appear. Keep the bottom quarter of the picture calmer (the dialogue box covers it). a huge dusty castle hall with a long table set for forty, one bowl of soup at the far end, a pale elegant countess in a high collar sipping alone.
+```
+
+**SP-HOL-14: A full table**  
+Final size: 1920 x 1080. File: `assets/story/SP-HOL-14_a_full_table.png`  
+_Shown during: HOL-C3 (the dinner)._
+
+```
+Detailed high-resolution pixel art scene in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design. Rich but limited palette, crisp dark outlines, 3-4 step shading, clean pixel clusters, no blur. No characters or creatures unless asked, no text, no letters, no numbers, no UI, no border, no watermark. Full-screen story moment for a cutscene, 1920 x 1080 (16:9 wide), dramatic camera angle and strong lighting, like a key frame from an anime opening but in the game's pixel art. Characters and creatures may appear. Keep the bottom quarter of the picture calmer (the dialogue box covers it). the same castle hall full of laughing villagers: a baker passing bread, a little girl in a cape, an old man counting stairs, candles everywhere.
+```
+
+**SP-HOL-15: The Fang Seal**  
+Final size: 1920 x 1080. File: `assets/story/SP-HOL-15_the_fang_seal.png`  
+_Shown during: after beating Countess Vesper._
+
+```
+Detailed high-resolution pixel art scene in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design. Rich but limited palette, crisp dark outlines, 3-4 step shading, clean pixel clusters, no blur. No characters or creatures unless asked, no text, no letters, no numbers, no UI, no border, no watermark. Full-screen story moment for a cutscene, 1920 x 1080 (16:9 wide), dramatic camera angle and strong lighting, like a key frame from an anime opening but in the game's pixel art. Characters and creatures may appear. Keep the bottom quarter of the picture calmer (the dialogue box covers it). a hand presenting a round bronze seal medallion with a fang emblem, candlelight and stained glass behind.
+```
+
+**SP-HOL-16: Blazing white**  
+Final size: 1920 x 1080. File: `assets/story/SP-HOL-16_blazing_white.png`  
+_Shown during: HOL-M05 (floodlights)._
+
+```
+Detailed high-resolution pixel art scene in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design. Rich but limited palette, crisp dark outlines, 3-4 step shading, clean pixel clusters, no blur. No characters or creatures unless asked, no text, no letters, no numbers, no UI, no border, no watermark. Full-screen story moment for a cutscene, 1920 x 1080 (16:9 wide), dramatic camera angle and strong lighting, like a key frame from an anime opening but in the game's pixel art. Characters and creatures may appear. Keep the bottom quarter of the picture calmer (the dialogue box covers it). a gothic hill village at midnight blasted with white floodlights on every rooftop aimed at a castle, villagers squinting, a moth bumping a lamp.
+```
+
+**SP-HOL-17: The Lantern Vault**  
+Final size: 1920 x 1080. File: `assets/story/SP-HOL-17_the_lantern_vault.png`  
+_Shown during: HOL-M05 (the vault)._
+
+```
+Detailed high-resolution pixel art scene in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design. Rich but limited palette, crisp dark outlines, 3-4 step shading, clean pixel clusters, no blur. No characters or creatures unless asked, no text, no letters, no numbers, no UI, no border, no watermark. Full-screen story moment for a cutscene, 1920 x 1080 (16:9 wide), dramatic camera angle and strong lighting, like a key frame from an anime opening but in the game's pixel art. Characters and creatures may appear. Keep the bottom quarter of the picture calmer (the dialogue box covers it). a round stone room with an old iron lantern holding a dark blue crystal with fog inside, the room staying shadowy, a trench-coated figure reaching for it with shaking hands.
+```
+
+**SP-HOL-18: Just a log**  
+Final size: 1920 x 1080. File: `assets/story/SP-HOL-18_just_a_log.png`  
+_Shown during: HOL-M05 (the Taleshard is stolen)._
+
+```
+Detailed high-resolution pixel art scene in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design. Rich but limited palette, crisp dark outlines, 3-4 step shading, clean pixel clusters, no blur. No characters or creatures unless asked, no text, no letters, no numbers, no UI, no border, no watermark. Full-screen story moment for a cutscene, 1920 x 1080 (16:9 wide), dramatic camera angle and strong lighting, like a key frame from an anime opening but in the game's pixel art. Characters and creatures may appear. Keep the bottom quarter of the picture calmer (the dialogue box covers it). a loch shore with the fog thinning away, a wild loch Echo flickering into a blank white sketch with a label on it.
+```
+
+**SP-HOL-19: A fish sandwich**  
+Final size: 1920 x 1080. File: `assets/story/SP-HOL-19_a_fish_sandwich.png`  
+_Shown during: after the Taleshard comes home._
+
+```
+Detailed high-resolution pixel art scene in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design. Rich but limited palette, crisp dark outlines, 3-4 step shading, clean pixel clusters, no blur. No characters or creatures unless asked, no text, no letters, no numbers, no UI, no border, no watermark. Full-screen story moment for a cutscene, 1920 x 1080 (16:9 wide), dramatic camera angle and strong lighting, like a key frame from an anime opening but in the game's pixel art. Characters and creatures may appear. Keep the bottom quarter of the picture calmer (the dialogue box covers it). morning on a wooden dock, a kid in a purple hoodie sitting with feet over the water eating a fish sandwich, fog on the loch.
+```
+
+**SP-HOL-20: The last lamp**  
+Final size: 1920 x 1080. File: `assets/story/SP-HOL-20_the_last_lamp.png`  
+_Shown during: HOL lane (Lexa)._
+
+```
+Detailed high-resolution pixel art scene in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design. Rich but limited palette, crisp dark outlines, 3-4 step shading, clean pixel clusters, no blur. No characters or creatures unless asked, no text, no letters, no numbers, no UI, no border, no watermark. Full-screen story moment for a cutscene, 1920 x 1080 (16:9 wide), dramatic camera angle and strong lighting, like a key frame from an anime opening but in the game's pixel art. Characters and creatures may appear. Keep the bottom quarter of the picture calmer (the dialogue box covers it). a foggy lane of gas lamps at night, a tall young woman in a long coat standing very still under the last lamp, a grey moth on her glove.
+```
+
+**SP-HOL-21: The Castle Lab**  
+Final size: 1920 x 1080. File: `assets/story/SP-HOL-21_the_castle_lab.png`  
+_Shown during: HOL-C4 (Dr. Galvani)._
+
+```
+Detailed high-resolution pixel art scene in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design. Rich but limited palette, crisp dark outlines, 3-4 step shading, clean pixel clusters, no blur. No characters or creatures unless asked, no text, no letters, no numbers, no UI, no border, no watermark. Full-screen story moment for a cutscene, 1920 x 1080 (16:9 wide), dramatic camera angle and strong lighting, like a key frame from an anime opening but in the game's pixel art. Characters and creatures may appear. Keep the bottom quarter of the picture calmer (the dialogue box covers it). a mad-science tower lab crackling with copper coils, a cheerful scientist in goggles and a lab coat, a little stitched-up Echo warming on the bench.
+```
+
+**SP-HOL-22: Old Morrow**  
+Final size: 1920 x 1080. File: `assets/story/SP-HOL-22_old_morrow.png`  
+_Shown during: HOL-M06 (the dive)._
+
+```
+Detailed high-resolution pixel art scene in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design. Rich but limited palette, crisp dark outlines, 3-4 step shading, clean pixel clusters, no blur. No characters or creatures unless asked, no text, no letters, no numbers, no UI, no border, no watermark. Full-screen story moment for a cutscene, 1920 x 1080 (16:9 wide), dramatic camera angle and strong lighting, like a key frame from an anime opening but in the game's pixel art. Characters and creatures may appear. Keep the bottom quarter of the picture calmer (the dialogue box covers it). a drowned town at the bottom of a loch, old street lamps glowing faintly, fish swimming through windows, a tall bell tower, a brass dive bell settling.
+```
+
+**SP-HOL-23: Sitting in the dark**  
+Final size: 1920 x 1080. File: `assets/story/SP-HOL-23_sitting_in_the_dark.png`  
+_Shown during: HOL-M06 (the Dream Hall)._
+
+```
+Detailed high-resolution pixel art scene in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design. Rich but limited palette, crisp dark outlines, 3-4 step shading, clean pixel clusters, no blur. No characters or creatures unless asked, no text, no letters, no numbers, no UI, no border, no watermark. Full-screen story moment for a cutscene, 1920 x 1080 (16:9 wide), dramatic camera angle and strong lighting, like a key frame from an anime opening but in the game's pixel art. Characters and creatures may appear. Keep the bottom quarter of the picture calmer (the dialogue box covers it). a round drowned hall, a lonely man in a trench coat sitting on the floor hugging a glowing blue crystal, all his flashlights dead.
+```
+
+**SP-HOL-24: The pinecone**  
+Final size: 1920 x 1080. File: `assets/story/SP-HOL-24_the_pinecone.png`  
+_Shown during: HOL-M06 (the dream)._
+
+```
+Detailed high-resolution pixel art scene in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design. Rich but limited palette, crisp dark outlines, 3-4 step shading, clean pixel clusters, no blur. No characters or creatures unless asked, no text, no letters, no numbers, no UI, no border, no watermark. Full-screen story moment for a cutscene, 1920 x 1080 (16:9 wide), dramatic camera angle and strong lighting, like a key frame from an anime opening but in the game's pixel art. Characters and creatures may appear. Keep the bottom quarter of the picture calmer (the dialogue box covers it). a dream made of fog: a little boy at a cabin window at night, outside a small shaggy nervous Echo holding up a pinecone as a gift.
+```
+
+**SP-HOL-25: One above, one below**  
+Final size: 1920 x 1080. File: `assets/story/SP-HOL-25_one_above_one_below.png`  
+_Shown during: HOL-M06 (the Sovereigns appear)._
+
+```
+Detailed high-resolution pixel art scene in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design. Rich but limited palette, crisp dark outlines, 3-4 step shading, clean pixel clusters, no blur. No characters or creatures unless asked, no text, no letters, no numbers, no UI, no border, no watermark. Full-screen story moment for a cutscene, 1920 x 1080 (16:9 wide), dramatic camera angle and strong lighting, like a key frame from an anime opening but in the game's pixel art. Characters and creatures may appear. Keep the bottom quarter of the picture calmer (the dialogue box covers it). above, a tall bat-lord in a high-collared cape with crimson eyes and a castle silhouette; below, through a dark glass floor, a vast octopus-headed sleeper with folded wings, eyes half open.
+```
+
+**SP-HOL-26: The Mystery Taleshard returns**  
+Final size: 1920 x 1080. File: `assets/story/SP-HOL-26_the_mystery_taleshard_returns.png`  
+_Shown during: HOL-M06 (the shard comes home)._
+
+```
+Detailed high-resolution pixel art scene in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design. Rich but limited palette, crisp dark outlines, 3-4 step shading, clean pixel clusters, no blur. No characters or creatures unless asked, no text, no letters, no numbers, no UI, no border, no watermark. Full-screen story moment for a cutscene, 1920 x 1080 (16:9 wide), dramatic camera angle and strong lighting, like a key frame from an anime opening but in the game's pixel art. Characters and creatures may appear. Keep the bottom quarter of the picture calmer (the dialogue box covers it). the hero setting a dark blue crystal into an old iron lantern, the stone vault going beautifully dim, fog curling out.
+```
+
+**SP-HOL-27: The campfire legend**  
+Final size: 1920 x 1080. File: `assets/story/SP-HOL-27_the_campfire_legend.png`  
+_Shown during: Barrow's Rest._
+
+```
+Detailed high-resolution pixel art scene in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design. Rich but limited palette, crisp dark outlines, 3-4 step shading, clean pixel clusters, no blur. No characters or creatures unless asked, no text, no letters, no numbers, no UI, no border, no watermark. Full-screen story moment for a cutscene, 1920 x 1080 (16:9 wide), dramatic camera angle and strong lighting, like a key frame from an anime opening but in the game's pixel art. Characters and creatures may appear. Keep the bottom quarter of the picture calmer (the dialogue box covers it). a big campfire under the stars with log benches, an old storyteller with a beard and cocoa, kids and shy Echoes at the edge of the light.
+```
+
+**SP-HOL-28: The Midnight Masquerade**  
+Final size: 1920 x 1080. File: `assets/story/SP-HOL-28_the_midnight_masquerade.png`  
+_Shown during: HOL-S07 (the Masquerade)._
+
+```
+Detailed high-resolution pixel art scene in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design. Rich but limited palette, crisp dark outlines, 3-4 step shading, clean pixel clusters, no blur. No characters or creatures unless asked, no text, no letters, no numbers, no UI, no border, no watermark. Full-screen story moment for a cutscene, 1920 x 1080 (16:9 wide), dramatic camera angle and strong lighting, like a key frame from an anime opening but in the game's pixel art. Characters and creatures may appear. Keep the bottom quarter of the picture calmer (the dialogue box covers it). a candlelit castle ballroom full of masked guests dancing, a countess laughing, a man in a fedora mask, a giant chandelier.
+```
+
+**SP-HOL-29: The five bells**  
+Final size: 1920 x 1080. File: `assets/story/SP-HOL-29_the_five_bells.png`  
+_Shown during: the Bell Tower of Old Morrow._
+
+```
+Detailed high-resolution pixel art scene in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design. Rich but limited palette, crisp dark outlines, 3-4 step shading, clean pixel clusters, no blur. No characters or creatures unless asked, no text, no letters, no numbers, no UI, no border, no watermark. Full-screen story moment for a cutscene, 1920 x 1080 (16:9 wide), dramatic camera angle and strong lighting, like a key frame from an anime opening but in the game's pixel art. Characters and creatures may appear. Keep the bottom quarter of the picture calmer (the dialogue box covers it). a drowned bell tower with five old bells ringing together, sound rings going down into the dark, a dark green carved stone rising from the water.
+```
+
+**SP-HOL-30: Before dawn**  
+Final size: 1920 x 1080. File: `assets/story/SP-HOL-30_before_dawn.png`  
+_Shown during: Sanguinar's Trial._
+
+```
+Detailed high-resolution pixel art scene in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design. Rich but limited palette, crisp dark outlines, 3-4 step shading, clean pixel clusters, no blur. No characters or creatures unless asked, no text, no letters, no numbers, no UI, no border, no watermark. Full-screen story moment for a cutscene, 1920 x 1080 (16:9 wide), dramatic camera angle and strong lighting, like a key frame from an anime opening but in the game's pixel art. Characters and creatures may appear. Keep the bottom quarter of the picture calmer (the dialogue box covers it). a moonlit ballroom with tall windows, a huge shadow pouring down from the rafters into a courtly bat-lord bowing, a clock near dawn.
+```
+
+**SP-HOL-31: The Dreamer in the Deep**  
+Final size: 1920 x 1080. File: `assets/story/SP-HOL-31_the_dreamer_in_the_deep.png`  
+_Shown during: Cthaloth's Trial._
+
+```
+Detailed high-resolution pixel art scene in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design. Rich but limited palette, crisp dark outlines, 3-4 step shading, clean pixel clusters, no blur. No characters or creatures unless asked, no text, no letters, no numbers, no UI, no border, no watermark. Full-screen story moment for a cutscene, 1920 x 1080 (16:9 wide), dramatic camera angle and strong lighting, like a key frame from an anime opening but in the game's pixel art. Characters and creatures may appear. Keep the bottom quarter of the picture calmer (the dialogue box covers it). a dark glass floor with stars drifting in the water below, one vast gold eye opening beneath it, dream shapes of a pie, a fin, a thumb and a pinecone floating around.
 ```
 

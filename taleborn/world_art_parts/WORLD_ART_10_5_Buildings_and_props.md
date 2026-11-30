@@ -1753,288 +1753,232 @@ _Door: bottom row, column 2 of 4._
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 4 tiles wide x 2 tiles deep, the roof and upper parts may rise up to 3 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 2 counted from the left (draw it clearly, it is where the player walks in). Building: Rift Gate arrival point (Hollowmere, at where the Margin opens). What it is: the realm's Rift Gate arrival structure in this realm's style, with a glowing portal space. Realm style: a foggy cryptid country: pine woods, a misty loch, swamps, log-cabin towns, a crooked gothic village with a castle and storm tower, a snowy mountain, campfire light. Realm colors: misty green, swamp brown, moonlight blue and campfire orange. Signs are blank shapes (no letters).
 ```
 
-**BLD-HOL-07: Sighting Diner**  
-Final size: 640 x 896 (5 x 4 tile footprint + 3 tiles of roof/height). File: `assets/buildings/hollowmere/BLD-HOL-07_sighting_diner.png`  
-_Door: bottom row, column 3 of 5._
-
-```
-Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 5 tiles wide x 4 tiles deep, the roof and upper parts may rise up to 3 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 3 counted from the left (draw it clearly, it is where the player walks in). Building: Sighting Diner (Hollowmere, at Pinecrook). From the story: Log-cabin town in the pines. The Sighting Diner (Wall of Fame), Ranger Station (Chapter Master 1), the Snug Bear Inn (Healing Inn), Gizzard's Ink & Bait, the town hall with its "312 Sightings and Counting" sign, and Lamplight Lane, the old street of gas lamps (landmark: Glowmoth). Realm style: a foggy cryptid country: pine woods, a misty loch, swamps, log-cabin towns, a crooked gothic village with a castle and storm tower, a snowy mountain, campfire light. Realm colors: misty green, swamp brown, moonlight blue and campfire orange. Signs are blank shapes (no letters).
-```
-
-**BLD-HOL-08: Ranger Station**  
-Final size: 768 x 896 (6 x 4 tile footprint + 3 tiles of roof/height). File: `assets/buildings/hollowmere/BLD-HOL-08_ranger_station.png`  
-_Door: bottom row, column 3 of 6._
-
-```
-Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 6 tiles wide x 4 tiles deep, the roof and upper parts may rise up to 3 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 3 counted from the left (draw it clearly, it is where the player walks in). Building: Ranger Station (Hollowmere, at Pinecrook). From the story: Log-cabin town in the pines. The Sighting Diner (Wall of Fame), Ranger Station (Chapter Master 1), the Snug Bear Inn (Healing Inn), Gizzard's Ink & Bait, the town hall with its "312 Sightings and Counting" sign, and Lamplight Lane, the old street of gas lamps (landmark: Glowmoth). Realm style: a foggy cryptid country: pine woods, a misty loch, swamps, log-cabin towns, a crooked gothic village with a castle and storm tower, a snowy mountain, campfire light. Realm colors: misty green, swamp brown, moonlight blue and campfire orange. Signs are blank shapes (no letters).
-```
-
-**BLD-HOL-09: Snug Bear Inn**  
-Final size: 640 x 896 (5 x 4 tile footprint + 3 tiles of roof/height). File: `assets/buildings/hollowmere/BLD-HOL-09_snug_bear_inn.png`  
-_Door: bottom row, column 3 of 5._
-
-```
-Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 5 tiles wide x 4 tiles deep, the roof and upper parts may rise up to 3 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 3 counted from the left (draw it clearly, it is where the player walks in). Building: Snug Bear Inn (Hollowmere, at Pinecrook). From the story: Log-cabin town in the pines. The Sighting Diner (Wall of Fame), Ranger Station (Chapter Master 1), the Snug Bear Inn (Healing Inn), Gizzard's Ink & Bait, the town hall with its "312 Sightings and Counting" sign, and Lamplight Lane, the old street of gas lamps (landmark: Glowmoth). Realm style: a foggy cryptid country: pine woods, a misty loch, swamps, log-cabin towns, a crooked gothic village with a castle and storm tower, a snowy mountain, campfire light. Realm colors: misty green, swamp brown, moonlight blue and campfire orange. Signs are blank shapes (no letters).
-```
-
-**BLD-HOL-10: Fogg Institute of Lochology**  
-Final size: 1152 x 1280 (9 x 6 tile footprint + 4 tiles of roof/height). File: `assets/buildings/hollowmere/BLD-HOL-10_fogg_institute_of_lochology.png`  
-_Door: bottom row, column 5 of 9._
-
-```
-Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 9 tiles wide x 6 tiles deep, the roof and upper parts may rise up to 4 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 5 counted from the left (draw it clearly, it is where the player walks in). Building: Fogg Institute of Lochology (Hollowmere, at Morrowby). From the story: Fishing town on the west shore of Loch Morrow. The Fogg Institute of Lochology in the old boathouse (Chapter Master 2), the Morrowby Lighthouse, the Dive Bell Dock, the Kettleby barn. Realm style: a foggy cryptid country: pine woods, a misty loch, swamps, log-cabin towns, a crooked gothic village with a castle and storm tower, a snowy mountain, campfire light. Realm colors: misty green, swamp brown, moonlight blue and campfire orange. Signs are blank shapes (no letters).
-```
-
-**BLD-HOL-11: Morrowby Lighthouse**  
-Final size: 512 x 1152 (4 x 3 tile footprint + 6 tiles of roof/height). File: `assets/buildings/hollowmere/BLD-HOL-11_morrowby_lighthouse.png`  
-_Door: bottom row, column 2 of 4._
-
-```
-Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 4 tiles wide x 3 tiles deep, the roof and upper parts may rise up to 6 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 2 counted from the left (draw it clearly, it is where the player walks in). Building: Morrowby Lighthouse (Hollowmere, at Morrowby). From the story: Fishing town on the west shore of Loch Morrow. The Fogg Institute of Lochology in the old boathouse (Chapter Master 2), the Morrowby Lighthouse, the Dive Bell Dock, the Kettleby barn. Realm style: a foggy cryptid country: pine woods, a misty loch, swamps, log-cabin towns, a crooked gothic village with a castle and storm tower, a snowy mountain, campfire light. Realm colors: misty green, swamp brown, moonlight blue and campfire orange. Signs are blank shapes (no letters).
-```
-
-**BLD-HOL-12: Kettleby barn**  
-Final size: 640 x 896 (5 x 4 tile footprint + 3 tiles of roof/height). File: `assets/buildings/hollowmere/BLD-HOL-12_kettleby_barn.png`  
-_Door: bottom row, column 3 of 5._
-
-```
-Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 5 tiles wide x 4 tiles deep, the roof and upper parts may rise up to 3 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 3 counted from the left (draw it clearly, it is where the player walks in). Building: Kettleby barn (Hollowmere, at Morrowby). From the story: Fishing town on the west shore of Loch Morrow. The Fogg Institute of Lochology in the old boathouse (Chapter Master 2), the Morrowby Lighthouse, the Dive Bell Dock, the Kettleby barn. Realm style: a foggy cryptid country: pine woods, a misty loch, swamps, log-cabin towns, a crooked gothic village with a castle and storm tower, a snowy mountain, campfire light. Realm colors: misty green, swamp brown, moonlight blue and campfire orange. Signs are blank shapes (no letters).
-```
-
-**BLD-HOL-13: "Weather Station"**  
-Final size: 768 x 896 (6 x 4 tile footprint + 3 tiles of roof/height). File: `assets/buildings/hollowmere/BLD-HOL-13_weather_station.png`  
+**BLD-HOL-07: "Weather Station"**  
+Final size: 768 x 896 (6 x 4 tile footprint + 3 tiles of roof/height). File: `assets/buildings/hollowmere/BLD-HOL-07_weather_station.png`  
 _Door: bottom row, column 3 of 6._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 6 tiles wide x 4 tiles deep, the roof and upper parts may rise up to 3 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 3 counted from the left (draw it clearly, it is where the player walks in). Building: "Weather Station" (Hollowmere, at The Pine Barrens). From the story: Sandy, scrubby pine wilderness to the east. Thirteen Pines homestead, the "Weather Station" (Redactor hideout), and Ember Crater. Landmark at night: Pinewing. Realm style: a foggy cryptid country: pine woods, a misty loch, swamps, log-cabin towns, a crooked gothic village with a castle and storm tower, a snowy mountain, campfire light. Realm colors: misty green, swamp brown, moonlight blue and campfire orange. Signs are blank shapes (no letters).
 ```
 
-**BLD-HOL-14: Castle Nocturne**  
-Final size: 1536 x 1664 (12 x 7 tile footprint + 6 tiles of roof/height). File: `assets/buildings/hollowmere/BLD-HOL-14_castle_nocturne.png`  
-_Door: bottom row, column 6 of 12._
-
-```
-Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 12 tiles wide x 7 tiles deep, the roof and upper parts may rise up to 6 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 6 counted from the left (draw it clearly, it is where the player walks in). Building: Castle Nocturne (Hollowmere, at Gravenhollow). From the story: Crooked village on the north crag above the loch. Castle Nocturne (Chapter Master 3), and the castle's Stormtower, home of the Castle Lab (Chapter Master 4, landmark: Reanimator). Realm style: a foggy cryptid country: pine woods, a misty loch, swamps, log-cabin towns, a crooked gothic village with a castle and storm tower, a snowy mountain, campfire light. Realm colors: misty green, swamp brown, moonlight blue and campfire orange. Signs are blank shapes (no letters).
-```
-
-**BLD-HOL-15: Castle Lab**  
-Final size: 1536 x 1664 (12 x 7 tile footprint + 6 tiles of roof/height). File: `assets/buildings/hollowmere/BLD-HOL-15_castle_lab.png`  
+**BLD-HOL-08: Castle Lab**  
+Final size: 1536 x 1664 (12 x 7 tile footprint + 6 tiles of roof/height). File: `assets/buildings/hollowmere/BLD-HOL-08_castle_lab.png`  
 _Door: bottom row, column 6 of 12._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 12 tiles wide x 7 tiles deep, the roof and upper parts may rise up to 6 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 6 counted from the left (draw it clearly, it is where the player walks in). Building: Castle Lab (Hollowmere, at Gravenhollow). From the story: Crooked village on the north crag above the loch. Castle Nocturne (Chapter Master 3), and the castle's Stormtower, home of the Castle Lab (Chapter Master 4, landmark: Reanimator). Realm style: a foggy cryptid country: pine woods, a misty loch, swamps, log-cabin towns, a crooked gothic village with a castle and storm tower, a snowy mountain, campfire light. Realm colors: misty green, swamp brown, moonlight blue and campfire orange. Signs are blank shapes (no letters).
 ```
 
-**BLD-HOL-16: Dream Hall**  
-Final size: 1152 x 1280 (9 x 6 tile footprint + 4 tiles of roof/height). File: `assets/buildings/hollowmere/BLD-HOL-16_dream_hall.png`  
+**BLD-HOL-09: Dream Hall**  
+Final size: 1152 x 1280 (9 x 6 tile footprint + 4 tiles of roof/height). File: `assets/buildings/hollowmere/BLD-HOL-09_dream_hall.png`  
 _Door: bottom row, column 5 of 9._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 9 tiles wide x 6 tiles deep, the roof and upper parts may rise up to 4 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 5 counted from the left (draw it clearly, it is where the player walks in). Building: Dream Hall (Hollowmere, at Old Morrow). From the story: The town before the town: a sunken city of drowned streets, a bell tower and the Dream Hall, reached by the Dive Bell. Cthaloth sleeps below it. Realm style: a foggy cryptid country: pine woods, a misty loch, swamps, log-cabin towns, a crooked gothic village with a castle and storm tower, a snowy mountain, campfire light. Realm colors: misty green, swamp brown, moonlight blue and campfire orange. Signs are blank shapes (no letters).
 ```
 
-**BLD-HOL-17: Granny Morag's net hut**  
-Final size: 640 x 896 (5 x 4 tile footprint + 3 tiles of roof/height). File: `assets/buildings/hollowmere/BLD-HOL-17_granny_morags_net_hut.png`  
+**BLD-HOL-10: Granny Morag's net hut**  
+Final size: 640 x 896 (5 x 4 tile footprint + 3 tiles of roof/height). File: `assets/buildings/hollowmere/BLD-HOL-10_granny_morags_net_hut.png`  
 _Door: bottom row, column 3 of 5._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 5 tiles wide x 4 tiles deep, the roof and upper parts may rise up to 3 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 3 counted from the left (draw it clearly, it is where the player walks in). Building: Granny Morag's net hut (Hollowmere, at Sealsong Sea Caves). From the story: Echoing sea caves full of seals and old nets. Granny Morag's net hut, Captain Astrid's tour boat. Realm style: a foggy cryptid country: pine woods, a misty loch, swamps, log-cabin towns, a crooked gothic village with a castle and storm tower, a snowy mountain, campfire light. Realm colors: misty green, swamp brown, moonlight blue and campfire orange. Signs are blank shapes (no letters).
 ```
 
-**BLD-HOL-18: Hachi's kettle shop**  
-Final size: 640 x 896 (5 x 4 tile footprint + 3 tiles of roof/height). File: `assets/buildings/hollowmere/BLD-HOL-18_hachis_kettle_shop.png`  
+**BLD-HOL-11: Hachi's kettle shop**  
+Final size: 640 x 896 (5 x 4 tile footprint + 3 tiles of roof/height). File: `assets/buildings/hollowmere/BLD-HOL-11_hachis_kettle_shop.png`  
 _Door: bottom row, column 3 of 5._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 5 tiles wide x 4 tiles deep, the roof and upper parts may rise up to 3 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 3 counted from the left (draw it clearly, it is where the player walks in). Building: Hachi's kettle shop (Hollowmere, at Mizuhashi). From the story: A small river village of paper lanterns and cucumber gardens, founded by families whose grandparents told river-imp and raccoon-dog tales. Granny Suzu's garden, Oyakata Gen's riverside ring, Hachi's kettle shop. Realm style: a foggy cryptid country: pine woods, a misty loch, swamps, log-cabin towns, a crooked gothic village with a castle and storm tower, a snowy mountain, campfire light. Realm colors: misty green, swamp brown, moonlight blue and campfire orange. Signs are blank shapes (no letters).
 ```
 
-**BLD-HOL-19: Under the Silver Bridge**  
-Final size: 512 x 640 (4 x 2 tile footprint + 3 tiles of roof/height). File: `assets/buildings/hollowmere/BLD-HOL-19_under_the_silver_bridge.png`  
+**BLD-HOL-12: Under the Silver Bridge**  
+Final size: 512 x 640 (4 x 2 tile footprint + 3 tiles of roof/height). File: `assets/buildings/hollowmere/BLD-HOL-12_under_the_silver_bridge.png`  
 _Door: bottom row, column 2 of 4._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 4 tiles wide x 2 tiles deep, the roof and upper parts may rise up to 3 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 2 counted from the left (draw it clearly, it is where the player walks in). Building: Under the Silver Bridge (Hollowmere, at Under the Silver Bridge). From the story: The damp stone underside of the bridge, with a toll jar and a troll-sized armchair. Realm style: a foggy cryptid country: pine woods, a misty loch, swamps, log-cabin towns, a crooked gothic village with a castle and storm tower, a snowy mountain, campfire light. Realm colors: misty green, swamp brown, moonlight blue and campfire orange. Signs are blank shapes (no letters).
 ```
 
-**BLD-HOL-20: Tante Celestine's silver shop**  
-Final size: 640 x 896 (5 x 4 tile footprint + 3 tiles of roof/height). File: `assets/buildings/hollowmere/BLD-HOL-20_tante_celestines_silver_shop.png`  
+**BLD-HOL-13: Tante Celestine's silver shop**  
+Final size: 640 x 896 (5 x 4 tile footprint + 3 tiles of roof/height). File: `assets/buildings/hollowmere/BLD-HOL-13_tante_celestines_silver_shop.png`  
 _Door: bottom row, column 3 of 5._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 5 tiles wide x 4 tiles deep, the roof and upper parts may rise up to 3 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 3 counted from the left (draw it clearly, it is where the player walks in). Building: Tante Celestine's silver shop (Hollowmere, at Loupe Landing). From the story: A bayou hamlet of stilt houses, porch fiddles and fireflies. Tante Celestine's silver shop, Captain Duke's swamp tours. Realm style: a foggy cryptid country: pine woods, a misty loch, swamps, log-cabin towns, a crooked gothic village with a castle and storm tower, a snowy mountain, campfire light. Realm colors: misty green, swamp brown, moonlight blue and campfire orange. Signs are blank shapes (no letters).
 ```
 
-**BLD-HOL-21: Old Lumber Camp**  
-Final size: 768 x 896 (6 x 4 tile footprint + 3 tiles of roof/height). File: `assets/buildings/hollowmere/BLD-HOL-21_old_lumber_camp.png`  
+**BLD-HOL-14: Old Lumber Camp**  
+Final size: 768 x 896 (6 x 4 tile footprint + 3 tiles of roof/height). File: `assets/buildings/hollowmere/BLD-HOL-14_old_lumber_camp.png`  
 _Door: bottom row, column 3 of 6._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 6 tiles wide x 4 tiles deep, the roof and upper parts may rise up to 3 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 3 counted from the left (draw it clearly, it is where the player walks in). Building: Old Lumber Camp (Hollowmere, at Old Lumber Camp). From the story: An empty logging camp with a cook shack, bunkhouse and a sign: "BIGGEST YOU EVER SAW." Foreman Gus. Realm style: a foggy cryptid country: pine woods, a misty loch, swamps, log-cabin towns, a crooked gothic village with a castle and storm tower, a snowy mountain, campfire light. Realm colors: misty green, swamp brown, moonlight blue and campfire orange. Signs are blank shapes (no letters).
 ```
 
-**BLD-HOL-22: Ranger Reyes's hut**  
-Final size: 640 x 896 (5 x 4 tile footprint + 3 tiles of roof/height). File: `assets/buildings/hollowmere/BLD-HOL-22_ranger_reyess_hut.png`  
+**BLD-HOL-15: Ranger Reyes's hut**  
+Final size: 640 x 896 (5 x 4 tile footprint + 3 tiles of roof/height). File: `assets/buildings/hollowmere/BLD-HOL-15_ranger_reyess_hut.png`  
 _Door: bottom row, column 3 of 5._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 5 tiles wide x 4 tiles deep, the roof and upper parts may rise up to 3 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 3 counted from the left (draw it clearly, it is where the player walks in). Building: Ranger Reyes's hut (Hollowmere, at The Steamwood). From the story: A dripping jungle valley fed by hot springs. Orchids, huge ferns, a river that sometimes gets... blocked. Ranger Reyes's hut, Esperance's ferry. Realm style: a foggy cryptid country: pine woods, a misty loch, swamps, log-cabin towns, a crooked gothic village with a castle and storm tower, a snowy mountain, campfire light. Realm colors: misty green, swamp brown, moonlight blue and campfire orange. Signs are blank shapes (no letters).
 ```
 
-**BLD-HOL-23: Esperance's ferry**  
-Final size: 768 x 896 (6 x 4 tile footprint + 3 tiles of roof/height). File: `assets/buildings/hollowmere/BLD-HOL-23_esperances_ferry.png`  
+**BLD-HOL-16: Esperance's ferry**  
+Final size: 768 x 896 (6 x 4 tile footprint + 3 tiles of roof/height). File: `assets/buildings/hollowmere/BLD-HOL-16_esperances_ferry.png`  
 _Door: bottom row, column 3 of 6._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 6 tiles wide x 4 tiles deep, the roof and upper parts may rise up to 3 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 3 counted from the left (draw it clearly, it is where the player walks in). Building: Esperance's ferry (Hollowmere, at The Steamwood). From the story: A dripping jungle valley fed by hot springs. Orchids, huge ferns, a river that sometimes gets... blocked. Ranger Reyes's hut, Esperance's ferry. Realm style: a foggy cryptid country: pine woods, a misty loch, swamps, log-cabin towns, a crooked gothic village with a castle and storm tower, a snowy mountain, campfire light. Realm colors: misty green, swamp brown, moonlight blue and campfire orange. Signs are blank shapes (no letters).
 ```
 
-**BLD-HOL-24: Ranger Kirra's camp**  
-Final size: 768 x 896 (6 x 4 tile footprint + 3 tiles of roof/height). File: `assets/buildings/hollowmere/BLD-HOL-24_ranger_kirras_camp.png`  
+**BLD-HOL-17: Ranger Kirra's camp**  
+Final size: 768 x 896 (6 x 4 tile footprint + 3 tiles of roof/height). File: `assets/buildings/hollowmere/BLD-HOL-17_ranger_kirras_camp.png`  
 _Door: bottom row, column 3 of 6._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 6 tiles wide x 4 tiles deep, the roof and upper parts may rise up to 3 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 3 counted from the left (draw it clearly, it is where the player walks in). Building: Ranger Kirra's camp (Hollowmere, at Billabong Flats). From the story: A gum-tree plain around a misty waterhole. A campfire ring. Signs: "LOOK UP." Ranger Kirra's camp. Realm style: a foggy cryptid country: pine woods, a misty loch, swamps, log-cabin towns, a crooked gothic village with a castle and storm tower, a snowy mountain, campfire light. Realm colors: misty green, swamp brown, moonlight blue and campfire orange. Signs are blank shapes (no letters).
 ```
 
-**BLD-HOL-25: Lise's mountain hut**  
-Final size: 640 x 896 (5 x 4 tile footprint + 3 tiles of roof/height). File: `assets/buildings/hollowmere/BLD-HOL-25_lises_mountain_hut.png`  
+**BLD-HOL-18: Lise's mountain hut**  
+Final size: 640 x 896 (5 x 4 tile footprint + 3 tiles of roof/height). File: `assets/buildings/hollowmere/BLD-HOL-18_lises_mountain_hut.png`  
 _Door: bottom row, column 3 of 5._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 5 tiles wide x 4 tiles deep, the roof and upper parts may rise up to 3 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 3 counted from the left (draw it clearly, it is where the player walks in). Building: Lise's mountain hut (Hollowmere, at The Crooked Pass). From the story: A steep alpine pass with a slanted meadow, cowbells and Lise's mountain hut. Realm style: a foggy cryptid country: pine woods, a misty loch, swamps, log-cabin towns, a crooked gothic village with a castle and storm tower, a snowy mountain, campfire light. Realm colors: misty green, swamp brown, moonlight blue and campfire orange. Signs are blank shapes (no letters).
 ```
 
-**BLD-HOL-26: The Lantern Market**  
-Final size: 768 x 896 (6 x 4 tile footprint + 3 tiles of roof/height). File: `assets/buildings/hollowmere/BLD-HOL-26_the_lantern_market.png`  
+**BLD-HOL-19: The Lantern Market**  
+Final size: 768 x 896 (6 x 4 tile footprint + 3 tiles of roof/height). File: `assets/buildings/hollowmere/BLD-HOL-19_the_lantern_market.png`  
 _Door: bottom row, column 3 of 6._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 6 tiles wide x 4 tiles deep, the roof and upper parts may rise up to 3 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 3 counted from the left (draw it clearly, it is where the player walks in). Building: The Lantern Market (Hollowmere, at The Lantern Market). From the story: A night market of red lanterns, dumplings and firecracker stalls run by the Lau family. Realm style: a foggy cryptid country: pine woods, a misty loch, swamps, log-cabin towns, a crooked gothic village with a castle and storm tower, a snowy mountain, campfire light. Realm colors: misty green, swamp brown, moonlight blue and campfire orange. Signs are blank shapes (no letters).
 ```
 
-**BLD-HOL-27: The Storytellers' Circle**  
-Final size: 512 x 640 (4 x 2 tile footprint + 3 tiles of roof/height). File: `assets/buildings/hollowmere/BLD-HOL-27_the_storytellers_circle.png`  
+**BLD-HOL-20: The Storytellers' Circle**  
+Final size: 512 x 640 (4 x 2 tile footprint + 3 tiles of roof/height). File: `assets/buildings/hollowmere/BLD-HOL-20_the_storytellers_circle.png`  
 _Door: bottom row, column 2 of 4._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 4 tiles wide x 2 tiles deep, the roof and upper parts may rise up to 3 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 2 counted from the left (draw it clearly, it is where the player walks in). Building: The Storytellers' Circle (Hollowmere, at The Storytellers' Circle). From the story: Three new tellers join Barrow at the fire for good. Realm style: a foggy cryptid country: pine woods, a misty loch, swamps, log-cabin towns, a crooked gothic village with a castle and storm tower, a snowy mountain, campfire light. Realm colors: misty green, swamp brown, moonlight blue and campfire orange. Signs are blank shapes (no letters).
 ```
 
-**BLD-HOL-28: Castle Nocturne keep**  
-Final size: 1536 x 2304 (12 x 8 tile footprint + 10 tiles of roof/height). File: `assets/buildings/hollowmere/BLD-HOL-28_castle_nocturne_keep.png`  
+**BLD-HOL-21: Castle Nocturne keep**  
+Final size: 1536 x 2304 (12 x 8 tile footprint + 10 tiles of roof/height). File: `assets/buildings/hollowmere/BLD-HOL-21_castle_nocturne_keep.png`  
 _Door: bottom row, column 6 of 12._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 12 tiles wide x 8 tiles deep, the roof and upper parts may rise up to 10 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 6 counted from the left (draw it clearly, it is where the player walks in). Building: Castle Nocturne keep (Hollowmere, at the gothic village). From the story: a crooked gothic castle with tall pointed towers, bats and a storm cloud (friendly-spooky). Realm style: a foggy cryptid country: pine woods, a misty loch, swamps, log-cabin towns, a crooked gothic village with a castle and storm tower, a snowy mountain, campfire light. Realm colors: misty green, swamp brown, moonlight blue and campfire orange. Signs are blank shapes (no letters).
 ```
 
-**BLD-HOL-29: Storm tower**  
-Final size: 512 x 1792 (4 x 4 tile footprint + 10 tiles of roof/height). File: `assets/buildings/hollowmere/BLD-HOL-29_storm_tower.png`  
+**BLD-HOL-22: Storm tower**  
+Final size: 512 x 1792 (4 x 4 tile footprint + 10 tiles of roof/height). File: `assets/buildings/hollowmere/BLD-HOL-22_storm_tower.png`  
 _Door: bottom row, column 2 of 4._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 4 tiles wide x 4 tiles deep, the roof and upper parts may rise up to 10 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 2 counted from the left (draw it clearly, it is where the player walks in). Building: Storm tower (Hollowmere, at the gothic village). From the story: a slim stone tower with a lightning rod catching sparks. Realm style: a foggy cryptid country: pine woods, a misty loch, swamps, log-cabin towns, a crooked gothic village with a castle and storm tower, a snowy mountain, campfire light. Realm colors: misty green, swamp brown, moonlight blue and campfire orange. Signs are blank shapes (no letters).
 ```
 
-**BLD-HOL-30: Bigfoot statue**  
-Final size: 384 x 1152 (3 x 3 tile footprint + 6 tiles of roof/height). File: `assets/buildings/hollowmere/BLD-HOL-30_bigfoot_statue.png`  
+**BLD-HOL-23: Bigfoot statue**  
+Final size: 384 x 1152 (3 x 3 tile footprint + 6 tiles of roof/height). File: `assets/buildings/hollowmere/BLD-HOL-23_bigfoot_statue.png`  
 _Door: bottom row, column 2 of 3._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 3 tiles wide x 3 tiles deep, the roof and upper parts may rise up to 6 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 2 counted from the left (draw it clearly, it is where the player walks in). Building: Bigfoot statue (Hollowmere, at the pine woods). From the story: a giant carved wooden statue of a friendly hairy forest giant waving. Realm style: a foggy cryptid country: pine woods, a misty loch, swamps, log-cabin towns, a crooked gothic village with a castle and storm tower, a snowy mountain, campfire light. Realm colors: misty green, swamp brown, moonlight blue and campfire orange. Signs are blank shapes (no letters).
 ```
 
-**BLD-HOL-31: Loch monster monument**  
-Final size: 640 x 1152 (5 x 3 tile footprint + 6 tiles of roof/height). File: `assets/buildings/hollowmere/BLD-HOL-31_loch_monster_monument.png`  
+**BLD-HOL-24: Loch monster monument**  
+Final size: 640 x 1152 (5 x 3 tile footprint + 6 tiles of roof/height). File: `assets/buildings/hollowmere/BLD-HOL-24_loch_monster_monument.png`  
 _Door: bottom row, column 3 of 5._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 5 tiles wide x 3 tiles deep, the roof and upper parts may rise up to 6 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 3 counted from the left (draw it clearly, it is where the player walks in). Building: Loch monster monument (Hollowmere, at the misty loch). From the story: a stone statue of a long-necked loch creature rising from the shore. Realm style: a foggy cryptid country: pine woods, a misty loch, swamps, log-cabin towns, a crooked gothic village with a castle and storm tower, a snowy mountain, campfire light. Realm colors: misty green, swamp brown, moonlight blue and campfire orange. Signs are blank shapes (no letters).
 ```
 
-**BLD-HOL-32: Old covered mill**  
-Final size: 768 x 1024 (6 x 4 tile footprint + 4 tiles of roof/height). File: `assets/buildings/hollowmere/BLD-HOL-32_old_covered_mill.png`  
+**BLD-HOL-25: Old covered mill**  
+Final size: 768 x 1024 (6 x 4 tile footprint + 4 tiles of roof/height). File: `assets/buildings/hollowmere/BLD-HOL-25_old_covered_mill.png`  
 _Door: bottom row, column 3 of 6._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 6 tiles wide x 4 tiles deep, the roof and upper parts may rise up to 4 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 3 counted from the left (draw it clearly, it is where the player walks in). Building: Old covered mill (Hollowmere, at the pine woods). From the story: a mossy water mill with a turning wheel. Realm style: a foggy cryptid country: pine woods, a misty loch, swamps, log-cabin towns, a crooked gothic village with a castle and storm tower, a snowy mountain, campfire light. Realm colors: misty green, swamp brown, moonlight blue and campfire orange. Signs are blank shapes (no letters).
 ```
 
-**BLD-HOL-33: Fire lookout tower**  
-Final size: 384 x 1536 (3 x 3 tile footprint + 9 tiles of roof/height). File: `assets/buildings/hollowmere/BLD-HOL-33_fire_lookout_tower.png`  
+**BLD-HOL-26: Fire lookout tower**  
+Final size: 384 x 1536 (3 x 3 tile footprint + 9 tiles of roof/height). File: `assets/buildings/hollowmere/BLD-HOL-26_fire_lookout_tower.png`  
 _Door: bottom row, column 2 of 3._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 3 tiles wide x 3 tiles deep, the roof and upper parts may rise up to 9 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 2 counted from the left (draw it clearly, it is where the player walks in). Building: Fire lookout tower (Hollowmere, at the snowy mountain). From the story: a tall wooden fire lookout tower with a little cabin on top. Realm style: a foggy cryptid country: pine woods, a misty loch, swamps, log-cabin towns, a crooked gothic village with a castle and storm tower, a snowy mountain, campfire light. Realm colors: misty green, swamp brown, moonlight blue and campfire orange. Signs are blank shapes (no letters).
 ```
 
-**BLD-HOL-34: Swamp stilt village**  
-Final size: 1280 x 1280 (10 x 6 tile footprint + 4 tiles of roof/height). File: `assets/buildings/hollowmere/BLD-HOL-34_swamp_stilt_village.png`  
+**BLD-HOL-27: Swamp stilt village**  
+Final size: 1280 x 1280 (10 x 6 tile footprint + 4 tiles of roof/height). File: `assets/buildings/hollowmere/BLD-HOL-27_swamp_stilt_village.png`  
 _Door: bottom row, column 5 of 10._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 10 tiles wide x 6 tiles deep, the roof and upper parts may rise up to 4 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 5 counted from the left (draw it clearly, it is where the player walks in). Building: Swamp stilt village (Hollowmere, at the swamps). From the story: a cluster of stilt huts joined by plank walkways, lanterns hanging. Realm style: a foggy cryptid country: pine woods, a misty loch, swamps, log-cabin towns, a crooked gothic village with a castle and storm tower, a snowy mountain, campfire light. Realm colors: misty green, swamp brown, moonlight blue and campfire orange. Signs are blank shapes (no letters).
 ```
 
-**BLD-HOL-35: Gothic cathedral**  
-Final size: 1280 x 2048 (10 x 7 tile footprint + 9 tiles of roof/height). File: `assets/buildings/hollowmere/BLD-HOL-35_gothic_cathedral.png`  
+**BLD-HOL-28: Gothic cathedral**  
+Final size: 1280 x 2048 (10 x 7 tile footprint + 9 tiles of roof/height). File: `assets/buildings/hollowmere/BLD-HOL-28_gothic_cathedral.png`  
 _Door: bottom row, column 5 of 10._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 10 tiles wide x 7 tiles deep, the roof and upper parts may rise up to 9 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 5 counted from the left (draw it clearly, it is where the player walks in). Building: Gothic cathedral (Hollowmere, at the gothic village). From the story: a dark stone cathedral with a rose window and gargoyles (cute). Realm style: a foggy cryptid country: pine woods, a misty loch, swamps, log-cabin towns, a crooked gothic village with a castle and storm tower, a snowy mountain, campfire light. Realm colors: misty green, swamp brown, moonlight blue and campfire orange. Signs are blank shapes (no letters).
 ```
 
-**BLD-HOL-36: Graveyard gate**  
-Final size: 640 x 768 (5 x 2 tile footprint + 4 tiles of roof/height). File: `assets/buildings/hollowmere/BLD-HOL-36_graveyard_gate.png`  
+**BLD-HOL-29: Graveyard gate**  
+Final size: 640 x 768 (5 x 2 tile footprint + 4 tiles of roof/height). File: `assets/buildings/hollowmere/BLD-HOL-29_graveyard_gate.png`  
 _Door: bottom row, column 3 of 5._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 5 tiles wide x 2 tiles deep, the roof and upper parts may rise up to 4 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 3 counted from the left (draw it clearly, it is where the player walks in). Building: Graveyard gate (Hollowmere, at the gothic village). From the story: an iron cemetery gate with stone angels and friendly gravestones. Realm style: a foggy cryptid country: pine woods, a misty loch, swamps, log-cabin towns, a crooked gothic village with a castle and storm tower, a snowy mountain, campfire light. Realm colors: misty green, swamp brown, moonlight blue and campfire orange. Signs are blank shapes (no letters).
 ```
 
-**BLD-HOL-37: Mothman bridge**  
-Final size: 1024 x 1024 (8 x 3 tile footprint + 5 tiles of roof/height). File: `assets/buildings/hollowmere/BLD-HOL-37_mothman_bridge.png`  
+**BLD-HOL-30: Mothman bridge**  
+Final size: 1024 x 1024 (8 x 3 tile footprint + 5 tiles of roof/height). File: `assets/buildings/hollowmere/BLD-HOL-30_mothman_bridge.png`  
 _Door: bottom row, column 4 of 8._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 8 tiles wide x 3 tiles deep, the roof and upper parts may rise up to 5 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 4 counted from the left (draw it clearly, it is where the player walks in). Building: Mothman bridge (Hollowmere, at the silver river). From the story: a tall iron bridge with a statue of a red-eyed moth creature on top. Realm style: a foggy cryptid country: pine woods, a misty loch, swamps, log-cabin towns, a crooked gothic village with a castle and storm tower, a snowy mountain, campfire light. Realm colors: misty green, swamp brown, moonlight blue and campfire orange. Signs are blank shapes (no letters).
 ```
 
-**BLD-HOL-38: Snowy observatory**  
-Final size: 768 x 1280 (6 x 5 tile footprint + 5 tiles of roof/height). File: `assets/buildings/hollowmere/BLD-HOL-38_snowy_observatory.png`  
+**BLD-HOL-31: Snowy observatory**  
+Final size: 768 x 1280 (6 x 5 tile footprint + 5 tiles of roof/height). File: `assets/buildings/hollowmere/BLD-HOL-31_snowy_observatory.png`  
 _Door: bottom row, column 3 of 6._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 6 tiles wide x 5 tiles deep, the roof and upper parts may rise up to 5 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 3 counted from the left (draw it clearly, it is where the player walks in). Building: Snowy observatory (Hollowmere, at the snowy mountain). From the story: a domed observatory dusted with snow, telescope pointing at aurora. Realm style: a foggy cryptid country: pine woods, a misty loch, swamps, log-cabin towns, a crooked gothic village with a castle and storm tower, a snowy mountain, campfire light. Realm colors: misty green, swamp brown, moonlight blue and campfire orange. Signs are blank shapes (no letters).
 ```
 
-**BLD-HOL-39: Abandoned lighthouse**  
-Final size: 384 x 1408 (3 x 3 tile footprint + 8 tiles of roof/height). File: `assets/buildings/hollowmere/BLD-HOL-39_abandoned_lighthouse.png`  
+**BLD-HOL-32: Abandoned lighthouse**  
+Final size: 384 x 1408 (3 x 3 tile footprint + 8 tiles of roof/height). File: `assets/buildings/hollowmere/BLD-HOL-32_abandoned_lighthouse.png`  
 _Door: bottom row, column 2 of 3._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 3 tiles wide x 3 tiles deep, the roof and upper parts may rise up to 8 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 2 counted from the left (draw it clearly, it is where the player walks in). Building: Abandoned lighthouse (Hollowmere, at the misty loch). From the story: a crooked old lighthouse with a cracked lamp that still glows. Realm style: a foggy cryptid country: pine woods, a misty loch, swamps, log-cabin towns, a crooked gothic village with a castle and storm tower, a snowy mountain, campfire light. Realm colors: misty green, swamp brown, moonlight blue and campfire orange. Signs are blank shapes (no letters).
 ```
 
-**BLD-HOL-40: Log cabin town hall**  
-Final size: 1024 x 1280 (8 x 5 tile footprint + 5 tiles of roof/height). File: `assets/buildings/hollowmere/BLD-HOL-40_log_cabin_town_hall.png`  
+**BLD-HOL-33: Log cabin town hall**  
+Final size: 1024 x 1280 (8 x 5 tile footprint + 5 tiles of roof/height). File: `assets/buildings/hollowmere/BLD-HOL-33_log_cabin_town_hall.png`  
 _Door: bottom row, column 4 of 8._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 8 tiles wide x 5 tiles deep, the roof and upper parts may rise up to 5 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 4 counted from the left (draw it clearly, it is where the player walks in). Building: Log cabin town hall (Hollowmere, at log-cabin town). From the story: a big two-story log town hall with a bell and antlers over the door. Realm style: a foggy cryptid country: pine woods, a misty loch, swamps, log-cabin towns, a crooked gothic village with a castle and storm tower, a snowy mountain, campfire light. Realm colors: misty green, swamp brown, moonlight blue and campfire orange. Signs are blank shapes (no letters).
 ```
 
-**BLD-HOL-41: Standing totem of the woods**  
-Final size: 256 x 1152 (2 x 2 tile footprint + 7 tiles of roof/height). File: `assets/buildings/hollowmere/BLD-HOL-41_standing_totem_of_the_woods.png`  
+**BLD-HOL-34: Standing totem of the woods**  
+Final size: 256 x 1152 (2 x 2 tile footprint + 7 tiles of roof/height). File: `assets/buildings/hollowmere/BLD-HOL-34_standing_totem_of_the_woods.png`  
 _Door: bottom row, column 1 of 2._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 2 tiles wide x 2 tiles deep, the roof and upper parts may rise up to 7 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 1 counted from the left (draw it clearly, it is where the player walks in). Building: Standing totem of the woods (Hollowmere, at the pine woods). From the story: a tall carved pole of stacked friendly cryptid faces (an original design, not a real cultural totem). Realm style: a foggy cryptid country: pine woods, a misty loch, swamps, log-cabin towns, a crooked gothic village with a castle and storm tower, a snowy mountain, campfire light. Realm colors: misty green, swamp brown, moonlight blue and campfire orange. Signs are blank shapes (no letters).
 ```
 
-**BLD-HOL-42: Mountain monastery**  
-Final size: 1280 x 1664 (10 x 6 tile footprint + 7 tiles of roof/height). File: `assets/buildings/hollowmere/BLD-HOL-42_mountain_monastery.png`  
+**BLD-HOL-35: Mountain monastery**  
+Final size: 1280 x 1664 (10 x 6 tile footprint + 7 tiles of roof/height). File: `assets/buildings/hollowmere/BLD-HOL-35_mountain_monastery.png`  
 _Door: bottom row, column 5 of 10._
 
 ```
