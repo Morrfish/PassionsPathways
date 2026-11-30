@@ -1446,288 +1446,248 @@ Detailed high-resolution pixel art game asset in the style of a Game Boy Advance
 
 ### Respawn Reach
 
-**BLD-RES-01: Joystick Palace**  
-Final size: 1536 x 1664 (12 x 7 tile footprint + 6 tiles of roof/height). File: `assets/buildings/respawn/BLD-RES-01_joystick_palace.png`  
-_Door: bottom row, column 6 of 12._
-
-```
-Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 12 tiles wide x 7 tiles deep, the roof and upper parts may rise up to 6 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 6 counted from the left (draw it clearly, it is where the player walks in). Building: Joystick Palace (Respawn Reach, at Coin-Op City). From the story: the biggest arcade in Coin-Op City: a palace-shaped building made of giant arcade cabinets with a neon crown sign shape (no letters). Realm style: a video-game world: chunky 8-bit plains with floating blocks and pipes, a mushroom forest, a racetrack town, a block-built mining town, a neon arcade city, a castle town with checkpoint flags and a glitchy broken zone. Realm colors: 8-bit primaries, neon arcade glow, CRT scanline feel. Signs are blank shapes (no letters).
-```
-
-**BLD-RES-02: Healing Inn**  
-Final size: 640 x 896 (5 x 4 tile footprint + 3 tiles of roof/height). File: `assets/buildings/respawn/BLD-RES-02_healing_inn.png`  
-_Door: bottom row, column 3 of 5._
-
-```
-Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 5 tiles wide x 4 tiles deep, the roof and upper parts may rise up to 3 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 3 counted from the left (draw it clearly, it is where the player walks in). Building: Healing Inn (Respawn Reach, at every town). What it is: the realm's Healing Inn: free healing, warm windows, a heart-and-quill sign shape (no letters). Realm style: a video-game world: chunky 8-bit plains with floating blocks and pipes, a mushroom forest, a racetrack town, a block-built mining town, a neon arcade city, a castle town with checkpoint flags and a glitchy broken zone. Realm colors: 8-bit primaries, neon arcade glow, CRT scanline feel. Signs are blank shapes (no letters).
-```
-
-**BLD-RES-03: Ink Shop**  
-Final size: 640 x 896 (5 x 4 tile footprint + 3 tiles of roof/height). File: `assets/buildings/respawn/BLD-RES-03_ink_shop.png`  
-_Door: bottom row, column 3 of 5._
-
-```
-Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 5 tiles wide x 4 tiles deep, the roof and upper parts may rise up to 3 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 3 counted from the left (draw it clearly, it is where the player walks in). Building: Ink Shop (Respawn Reach, at every town). What it is: the realm's Ink Shop: ink bottles in the window, an ink-drop sign shape (no letters). Realm style: a video-game world: chunky 8-bit plains with floating blocks and pipes, a mushroom forest, a racetrack town, a block-built mining town, a neon arcade city, a castle town with checkpoint flags and a glitchy broken zone. Realm colors: 8-bit primaries, neon arcade glow, CRT scanline feel. Signs are blank shapes (no letters).
-```
-
-**BLD-RES-04: Small house A**  
-Final size: 1152 x 1280 (9 x 6 tile footprint + 4 tiles of roof/height). File: `assets/buildings/respawn/BLD-RES-04_small_house_a.png`  
+**BLD-RES-01: Small house A**  
+Final size: 1152 x 1280 (9 x 6 tile footprint + 4 tiles of roof/height). File: `assets/buildings/respawn/BLD-RES-01_small_house_a.png`  
 _Door: bottom row, column 5 of 9._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 9 tiles wide x 6 tiles deep, the roof and upper parts may rise up to 4 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 5 counted from the left (draw it clearly, it is where the player walks in). Building: Small house A (Respawn Reach, at towns). What it is: a typical small home of this realm. Realm style: a video-game world: chunky 8-bit plains with floating blocks and pipes, a mushroom forest, a racetrack town, a block-built mining town, a neon arcade city, a castle town with checkpoint flags and a glitchy broken zone. Realm colors: 8-bit primaries, neon arcade glow, CRT scanline feel. Signs are blank shapes (no letters).
 ```
 
-**BLD-RES-05: Small house B**  
-Final size: 1152 x 1280 (9 x 6 tile footprint + 4 tiles of roof/height). File: `assets/buildings/respawn/BLD-RES-05_small_house_b.png`  
+**BLD-RES-02: Small house B**  
+Final size: 1152 x 1280 (9 x 6 tile footprint + 4 tiles of roof/height). File: `assets/buildings/respawn/BLD-RES-02_small_house_b.png`  
 _Door: bottom row, column 5 of 9._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 9 tiles wide x 6 tiles deep, the roof and upper parts may rise up to 4 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 5 counted from the left (draw it clearly, it is where the player walks in). Building: Small house B (Respawn Reach, at towns). What it is: a second typical home, different roof and color. Realm style: a video-game world: chunky 8-bit plains with floating blocks and pipes, a mushroom forest, a racetrack town, a block-built mining town, a neon arcade city, a castle town with checkpoint flags and a glitchy broken zone. Realm colors: 8-bit primaries, neon arcade glow, CRT scanline feel. Signs are blank shapes (no letters).
 ```
 
-**BLD-RES-06: Large house**  
-Final size: 640 x 896 (5 x 4 tile footprint + 3 tiles of roof/height). File: `assets/buildings/respawn/BLD-RES-06_large_house.png`  
+**BLD-RES-03: Large house**  
+Final size: 640 x 896 (5 x 4 tile footprint + 3 tiles of roof/height). File: `assets/buildings/respawn/BLD-RES-03_large_house.png`  
 _Door: bottom row, column 3 of 5._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 5 tiles wide x 4 tiles deep, the roof and upper parts may rise up to 3 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 3 counted from the left (draw it clearly, it is where the player walks in). Building: Large house (Respawn Reach, at towns). What it is: a bigger two-story home of this realm. Realm style: a video-game world: chunky 8-bit plains with floating blocks and pipes, a mushroom forest, a racetrack town, a block-built mining town, a neon arcade city, a castle town with checkpoint flags and a glitchy broken zone. Realm colors: 8-bit primaries, neon arcade glow, CRT scanline feel. Signs are blank shapes (no letters).
 ```
 
-**BLD-RES-07: Rift Gate arrival point**  
-Final size: 512 x 640 (4 x 2 tile footprint + 3 tiles of roof/height). File: `assets/buildings/respawn/BLD-RES-07_rift_gate_arrival_point.png`  
+**BLD-RES-04: Rift Gate arrival point**  
+Final size: 512 x 640 (4 x 2 tile footprint + 3 tiles of roof/height). File: `assets/buildings/respawn/BLD-RES-04_rift_gate_arrival_point.png`  
 _Door: bottom row, column 2 of 4._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 4 tiles wide x 2 tiles deep, the roof and upper parts may rise up to 3 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 2 counted from the left (draw it clearly, it is where the player walks in). Building: Rift Gate arrival point (Respawn Reach, at where the Margin opens). What it is: the realm's Rift Gate arrival structure in this realm's style, with a glowing portal space. Realm style: a video-game world: chunky 8-bit plains with floating blocks and pipes, a mushroom forest, a racetrack town, a block-built mining town, a neon arcade city, a castle town with checkpoint flags and a glitchy broken zone. Realm colors: 8-bit primaries, neon arcade glow, CRT scanline feel. Signs are blank shapes (no letters).
 ```
 
-**BLD-RES-08: Save Point Inn**  
-Final size: 640 x 896 (5 x 4 tile footprint + 3 tiles of roof/height). File: `assets/buildings/respawn/BLD-RES-08_save_point_inn.png`  
-_Door: bottom row, column 3 of 5._
-
-```
-Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 5 tiles wide x 4 tiles deep, the roof and upper parts may rise up to 3 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 3 counted from the left (draw it clearly, it is where the player walks in). Building: Save Point Inn (Respawn Reach, at Spawn Point). From the story: A crowd stands around the Save Point Inn. Around it: Starting town on the 8-bit plains. Square houses, square trees, square cows; Save Point Inn, Ink Shop, TIPS appears here. Realm style: a video-game world: chunky 8-bit plains with floating blocks and pipes, a mushroom forest, a racetrack town, a block-built mining town, a neon arcade city, a castle town with checkpoint flags and a glitchy broken zone. Realm colors: 8-bit primaries, neon arcade glow, CRT scanline feel. Signs are blank shapes (no letters).
-```
-
-**BLD-RES-09: Checkpoint Keep**  
-Final size: 1152 x 1280 (9 x 6 tile footprint + 4 tiles of roof/height). File: `assets/buildings/respawn/BLD-RES-09_checkpoint_keep.png`  
+**BLD-RES-05: Checkpoint Keep**  
+Final size: 1152 x 1280 (9 x 6 tile footprint + 4 tiles of roof/height). File: `assets/buildings/respawn/BLD-RES-05_checkpoint_keep.png`  
 _Door: bottom row, column 5 of 9._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 9 tiles wide x 6 tiles deep, the roof and upper parts may rise up to 4 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 5 counted from the left (draw it clearly, it is where the player walks in). Building: Checkpoint Keep (Respawn Reach, at Checkpoint Keep). From the story: The Lag Temple sits behind Checkpoint Keep. Glide off the Checkpoint Keep tower. Around it: Castle town full of flags that go "ding" when you walk past. Castle town full of flags that go "ding" when you walk past; Chapter Master Lyle, Retro Rhoda. Realm style: a video-game world: chunky 8-bit plains with floating blocks and pipes, a mushroom forest, a racetrack town, a block-built mining town, a neon arcade city, a castle town with checkpoint flags and a glitchy broken zone. Realm colors: 8-bit primaries, neon arcade glow, CRT scanline feel. Signs are blank shapes (no letters).
 ```
 
-**BLD-RES-10: The Lag Temple**  
-Final size: 1152 x 1280 (9 x 6 tile footprint + 4 tiles of roof/height). File: `assets/buildings/respawn/BLD-RES-10_the_lag_temple.png`  
+**BLD-RES-06: The Lag Temple**  
+Final size: 1152 x 1280 (9 x 6 tile footprint + 4 tiles of roof/height). File: `assets/buildings/respawn/BLD-RES-06_the_lag_temple.png`  
 _Door: bottom row, column 5 of 9._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 9 tiles wide x 6 tiles deep, the roof and upper parts may rise up to 4 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 5 counted from the left (draw it clearly, it is where the player walks in). Building: The Lag Temple (Respawn Reach, at The Lag Temple). From the story: The Lag Temple sits behind Checkpoint Keep. A Bladesong caught or raised later Ascends by levelling up inside the Lag Temple once RES_LAG_CLEAR is set. Around it: Ancient dungeon where time stutters. Ancient dungeon where time stutters; Bladesong and Ancient Blade. Realm style: a video-game world: chunky 8-bit plains with floating blocks and pipes, a mushroom forest, a racetrack town, a block-built mining town, a neon arcade city, a castle town with checkpoint flags and a glitchy broken zone. Realm colors: 8-bit primaries, neon arcade glow, CRT scanline feel. Signs are blank shapes (no letters).
 ```
 
-**BLD-RES-11: Taleshard shrine**  
-Final size: 640 x 896 (5 x 4 tile footprint + 3 tiles of roof/height). File: `assets/buildings/respawn/BLD-RES-11_taleshard_shrine.png`  
+**BLD-RES-07: Taleshard shrine**  
+Final size: 640 x 896 (5 x 4 tile footprint + 3 tiles of roof/height). File: `assets/buildings/respawn/BLD-RES-07_taleshard_shrine.png`  
 _Door: bottom row, column 3 of 5._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 5 tiles wide x 4 tiles deep, the roof and upper parts may rise up to 3 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 3 counted from the left (draw it clearly, it is where the player walks in). Building: Taleshard shrine (Respawn Reach, at Continue Spire). From the story: A tower at the top of the map with a blinking green light. A tower at the top of the map with a blinking green light; Taleshard shrine, Sovereigns. Realm style: a video-game world: chunky 8-bit plains with floating blocks and pipes, a mushroom forest, a racetrack town, a block-built mining town, a neon arcade city, a castle town with checkpoint flags and a glitchy broken zone. Realm colors: 8-bit primaries, neon arcade glow, CRT scanline feel. Signs are blank shapes (no letters).
 ```
 
-**BLD-RES-12: Continue Spire**  
-Final size: 512 x 1152 (4 x 3 tile footprint + 6 tiles of roof/height). File: `assets/buildings/respawn/BLD-RES-12_continue_spire.png`  
+**BLD-RES-08: Continue Spire**  
+Final size: 512 x 1152 (4 x 3 tile footprint + 6 tiles of roof/height). File: `assets/buildings/respawn/BLD-RES-08_continue_spire.png`  
 _Door: bottom row, column 2 of 4._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 4 tiles wide x 3 tiles deep, the roof and upper parts may rise up to 6 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 2 counted from the left (draw it clearly, it is where the player walks in). Building: Continue Spire (Respawn Reach, at Continue Spire). From the story: A tower at the top of the map with a blinking green light. A tower at the top of the map with a blinking green light; Taleshard shrine, Sovereigns. Realm style: a video-game world: chunky 8-bit plains with floating blocks and pipes, a mushroom forest, a racetrack town, a block-built mining town, a neon arcade city, a castle town with checkpoint flags and a glitchy broken zone. Realm colors: 8-bit primaries, neon arcade glow, CRT scanline feel. Signs are blank shapes (no letters).
 ```
 
-**BLD-RES-13: Tower Cliffs**  
-Final size: 512 x 1152 (4 x 3 tile footprint + 6 tiles of roof/height). File: `assets/buildings/respawn/BLD-RES-13_tower_cliffs.png`  
+**BLD-RES-09: Tower Cliffs**  
+Final size: 512 x 1152 (4 x 3 tile footprint + 6 tiles of roof/height). File: `assets/buildings/respawn/BLD-RES-09_tower_cliffs.png`  
 _Door: bottom row, column 2 of 4._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 4 tiles wide x 3 tiles deep, the roof and upper parts may rise up to 6 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 2 counted from the left (draw it clearly, it is where the player walks in). Building: Tower Cliffs (Respawn Reach, at Harvest Hollow). From the story: A cozy farming valley: a crumbly Community Hall, berry rows, a fishing pond, a goose problem and the Tower Cliffs. Realm style: a video-game world: chunky 8-bit plains with floating blocks and pipes, a mushroom forest, a racetrack town, a block-built mining town, a neon arcade city, a castle town with checkpoint flags and a glitchy broken zone. Realm colors: 8-bit primaries, neon arcade glow, CRT scanline feel. Signs are blank shapes (no letters).
 ```
 
-**BLD-RES-14: The Science Arcade**  
-Final size: 1152 x 1280 (9 x 6 tile footprint + 4 tiles of roof/height). File: `assets/buildings/respawn/BLD-RES-14_the_science_arcade.png`  
+**BLD-RES-10: The Science Arcade**  
+Final size: 1152 x 1280 (9 x 6 tile footprint + 4 tiles of roof/height). File: `assets/buildings/respawn/BLD-RES-10_the_science_arcade.png`  
 _Door: bottom row, column 5 of 9._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 9 tiles wide x 6 tiles deep, the roof and upper parts may rise up to 4 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 5 counted from the left (draw it clearly, it is where the player walks in). Building: The Science Arcade (Respawn Reach, at The Science Arcade). From the story: Nineteen white test rooms full of glowing rings, springy floors and a talking ceiling. Realm style: a video-game world: chunky 8-bit plains with floating blocks and pipes, a mushroom forest, a racetrack town, a block-built mining town, a neon arcade city, a castle town with checkpoint flags and a glitchy broken zone. Realm colors: 8-bit primaries, neon arcade glow, CRT scanline feel. Signs are blank shapes (no letters).
 ```
 
-**BLD-RES-15: The Combo Tower**  
-Final size: 512 x 1152 (4 x 3 tile footprint + 6 tiles of roof/height). File: `assets/buildings/respawn/BLD-RES-15_the_combo_tower.png`  
+**BLD-RES-11: The Combo Tower**  
+Final size: 512 x 1152 (4 x 3 tile footprint + 6 tiles of roof/height). File: `assets/buildings/respawn/BLD-RES-11_the_combo_tower.png`  
 _Door: bottom row, column 2 of 4._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 4 tiles wide x 3 tiles deep, the roof and upper parts may rise up to 6 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 2 counted from the left (draw it clearly, it is where the player walks in). Building: The Combo Tower (Respawn Reach, at The Combo Tower). From the story: The three tracks are hidden as glowing music notes: one in a Bonus Basement cabinet, one in the Party Pizzeria's stage speaker, one at the top of the Combo Tower lift shaft. Around it: A ten-floor fighting tower with a boxing ring in the lobby. A ten-floor fighting tower with a boxing ring in the lobby. Realm style: a video-game world: chunky 8-bit plains with floating blocks and pipes, a mushroom forest, a racetrack town, a block-built mining town, a neon arcade city, a castle town with checkpoint flags and a glitchy broken zone. Realm colors: 8-bit primaries, neon arcade glow, CRT scanline feel. Signs are blank shapes (no letters).
 ```
 
-**BLD-RES-16: Party Pizzeria**  
-Final size: 640 x 896 (5 x 4 tile footprint + 3 tiles of roof/height). File: `assets/buildings/respawn/BLD-RES-16_party_pizzeria.png`  
+**BLD-RES-12: Party Pizzeria**  
+Final size: 640 x 896 (5 x 4 tile footprint + 3 tiles of roof/height). File: `assets/buildings/respawn/BLD-RES-12_party_pizzeria.png`  
 _Door: bottom row, column 3 of 5._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 5 tiles wide x 4 tiles deep, the roof and upper parts may rise up to 3 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 3 counted from the left (draw it clearly, it is where the player walks in). Building: Party Pizzeria (Respawn Reach, at Party Pizzeria). From the story: Closed at night. The animatronic band still "practices." Night-shift quests. Realm style: a video-game world: chunky 8-bit plains with floating blocks and pipes, a mushroom forest, a racetrack town, a block-built mining town, a neon arcade city, a castle town with checkpoint flags and a glitchy broken zone. Realm colors: 8-bit primaries, neon arcade glow, CRT scanline feel. Signs are blank shapes (no letters).
 ```
 
-**BLD-RES-17: The Drowned Arcade**  
-Final size: 1152 x 1280 (9 x 6 tile footprint + 4 tiles of roof/height). File: `assets/buildings/respawn/BLD-RES-17_the_drowned_arcade.png`  
+**BLD-RES-13: The Drowned Arcade**  
+Final size: 1152 x 1280 (9 x 6 tile footprint + 4 tiles of roof/height). File: `assets/buildings/respawn/BLD-RES-13_the_drowned_arcade.png`  
 _Door: bottom row, column 5 of 9._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 9 tiles wide x 6 tiles deep, the roof and upper parts may rise up to 4 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 5 counted from the left (draw it clearly, it is where the player walks in). Building: The Drowned Arcade (Respawn Reach, at The Drowned Arcade). From the story: An undersea arcade city under a glass dome, leaky pipes and warm porthole lights. Realm style: a video-game world: chunky 8-bit plains with floating blocks and pipes, a mushroom forest, a racetrack town, a block-built mining town, a neon arcade city, a castle town with checkpoint flags and a glitchy broken zone. Realm colors: 8-bit primaries, neon arcade glow, CRT scanline feel. Signs are blank shapes (no letters).
 ```
 
-**BLD-RES-18: Class Hall**  
-Final size: 1152 x 1280 (9 x 6 tile footprint + 4 tiles of roof/height). File: `assets/buildings/respawn/BLD-RES-18_class_hall.png`  
+**BLD-RES-14: Class Hall**  
+Final size: 1152 x 1280 (9 x 6 tile footprint + 4 tiles of roof/height). File: `assets/buildings/respawn/BLD-RES-14_class_hall.png`  
 _Door: bottom row, column 5 of 9._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 9 tiles wide x 6 tiles deep, the roof and upper parts may rise up to 4 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 5 counted from the left (draw it clearly, it is where the player walks in). Building: Class Hall (Respawn Reach, at The Raid Hall). From the story: A guild hall with a raid board, a Class Hall, and the snowy Frostfang Ridge out back. Realm style: a video-game world: chunky 8-bit plains with floating blocks and pipes, a mushroom forest, a racetrack town, a block-built mining town, a neon arcade city, a castle town with checkpoint flags and a glitchy broken zone. Realm colors: 8-bit primaries, neon arcade glow, CRT scanline feel. Signs are blank shapes (no letters).
 ```
 
-**BLD-RES-19: The Raid Hall**  
-Final size: 1152 x 1280 (9 x 6 tile footprint + 4 tiles of roof/height). File: `assets/buildings/respawn/BLD-RES-19_the_raid_hall.png`  
+**BLD-RES-15: The Raid Hall**  
+Final size: 1152 x 1280 (9 x 6 tile footprint + 4 tiles of roof/height). File: `assets/buildings/respawn/BLD-RES-15_the_raid_hall.png`  
 _Door: bottom row, column 5 of 9._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 9 tiles wide x 6 tiles deep, the roof and upper parts may rise up to 4 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 5 counted from the left (draw it clearly, it is where the player walks in). Building: The Raid Hall (Respawn Reach, at The Raid Hall). From the story: A guild hall with a raid board, a Class Hall, and the snowy Frostfang Ridge out back. Realm style: a video-game world: chunky 8-bit plains with floating blocks and pipes, a mushroom forest, a racetrack town, a block-built mining town, a neon arcade city, a castle town with checkpoint flags and a glitchy broken zone. Realm colors: 8-bit primaries, neon arcade glow, CRT scanline feel. Signs are blank shapes (no letters).
 ```
 
-**BLD-RES-20: Lucky Dice Parlor**  
-Final size: 640 x 896 (5 x 4 tile footprint + 3 tiles of roof/height). File: `assets/buildings/respawn/BLD-RES-20_lucky_dice_parlor.png`  
+**BLD-RES-16: Lucky Dice Parlor**  
+Final size: 640 x 896 (5 x 4 tile footprint + 3 tiles of roof/height). File: `assets/buildings/respawn/BLD-RES-16_lucky_dice_parlor.png`  
 _Door: bottom row, column 3 of 5._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 5 tiles wide x 4 tiles deep, the roof and upper parts may rise up to 3 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 3 counted from the left (draw it clearly, it is where the player walks in). Building: Lucky Dice Parlor (Respawn Reach, at Sepia Alley). From the story: A black-and-white street with film grain and a jazzy tune. The Lucky Dice Parlor (tickets only). Realm style: a video-game world: chunky 8-bit plains with floating blocks and pipes, a mushroom forest, a racetrack town, a block-built mining town, a neon arcade city, a castle town with checkpoint flags and a glitchy broken zone. Realm colors: 8-bit primaries, neon arcade glow, CRT scanline feel. Signs are blank shapes (no letters).
 ```
 
-**BLD-RES-21: 8-bit castle**  
-Final size: 1536 x 2048 (12 x 8 tile footprint + 8 tiles of roof/height). File: `assets/buildings/respawn/BLD-RES-21_8_bit_castle.png`  
+**BLD-RES-17: 8-bit castle**  
+Final size: 1536 x 2048 (12 x 8 tile footprint + 8 tiles of roof/height). File: `assets/buildings/respawn/BLD-RES-17_8_bit_castle.png`  
 _Door: bottom row, column 6 of 12._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 12 tiles wide x 8 tiles deep, the roof and upper parts may rise up to 8 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 6 counted from the left (draw it clearly, it is where the player walks in). Building: 8-bit castle (Respawn Reach, at castle town). From the story: a classic blocky video-game castle with crenellated towers and a flag on top. Realm style: a video-game world: chunky 8-bit plains with floating blocks and pipes, a mushroom forest, a racetrack town, a block-built mining town, a neon arcade city, a castle town with checkpoint flags and a glitchy broken zone. Realm colors: 8-bit primaries, neon arcade glow, CRT scanline feel. Signs are blank shapes (no letters).
 ```
 
-**BLD-RES-22: Hero statue made of blocks**  
-Final size: 512 x 1408 (4 x 4 tile footprint + 7 tiles of roof/height). File: `assets/buildings/respawn/BLD-RES-22_hero_statue_made_of_blocks.png`  
+**BLD-RES-18: Hero statue made of blocks**  
+Final size: 512 x 1408 (4 x 4 tile footprint + 7 tiles of roof/height). File: `assets/buildings/respawn/BLD-RES-18_hero_statue_made_of_blocks.png`  
 _Door: bottom row, column 2 of 4._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 4 tiles wide x 4 tiles deep, the roof and upper parts may rise up to 7 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 2 counted from the left (draw it clearly, it is where the player walks in). Building: Hero statue made of blocks (Respawn Reach, at castle town). From the story: a giant pixel statue of an original game hero raising a sword, made of colored blocks. Realm style: a video-game world: chunky 8-bit plains with floating blocks and pipes, a mushroom forest, a racetrack town, a block-built mining town, a neon arcade city, a castle town with checkpoint flags and a glitchy broken zone. Realm colors: 8-bit primaries, neon arcade glow, CRT scanline feel. Signs are blank shapes (no letters).
 ```
 
-**BLD-RES-23: Floating block island**  
-Final size: 768 x 1024 (6 x 4 tile footprint + 4 tiles of roof/height). File: `assets/buildings/respawn/BLD-RES-23_floating_block_island.png`  
+**BLD-RES-19: Floating block island**  
+Final size: 768 x 1024 (6 x 4 tile footprint + 4 tiles of roof/height). File: `assets/buildings/respawn/BLD-RES-19_floating_block_island.png`  
 _Door: bottom row, column 3 of 6._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 6 tiles wide x 4 tiles deep, the roof and upper parts may rise up to 4 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 3 counted from the left (draw it clearly, it is where the player walks in). Building: Floating block island (Respawn Reach, at 8-bit plains). From the story: a chunky floating island of grass and dirt blocks with a ? block on top. Realm style: a video-game world: chunky 8-bit plains with floating blocks and pipes, a mushroom forest, a racetrack town, a block-built mining town, a neon arcade city, a castle town with checkpoint flags and a glitchy broken zone. Realm colors: 8-bit primaries, neon arcade glow, CRT scanline feel. Signs are blank shapes (no letters).
 ```
 
-**BLD-RES-24: Warp pipe plaza**  
-Final size: 768 x 896 (6 x 4 tile footprint + 3 tiles of roof/height). File: `assets/buildings/respawn/BLD-RES-24_warp_pipe_plaza.png`  
+**BLD-RES-20: Warp pipe plaza**  
+Final size: 768 x 896 (6 x 4 tile footprint + 3 tiles of roof/height). File: `assets/buildings/respawn/BLD-RES-20_warp_pipe_plaza.png`  
 _Door: bottom row, column 3 of 6._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 6 tiles wide x 4 tiles deep, the roof and upper parts may rise up to 3 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 3 counted from the left (draw it clearly, it is where the player walks in). Building: Warp pipe plaza (Respawn Reach, at 8-bit plains). From the story: a cluster of green warp pipes of different heights in a plaza. Realm style: a video-game world: chunky 8-bit plains with floating blocks and pipes, a mushroom forest, a racetrack town, a block-built mining town, a neon arcade city, a castle town with checkpoint flags and a glitchy broken zone. Realm colors: 8-bit primaries, neon arcade glow, CRT scanline feel. Signs are blank shapes (no letters).
 ```
 
-**BLD-RES-25: Mushroom house**  
-Final size: 512 x 1152 (4 x 4 tile footprint + 5 tiles of roof/height). File: `assets/buildings/respawn/BLD-RES-25_mushroom_house.png`  
+**BLD-RES-21: Mushroom house**  
+Final size: 512 x 1152 (4 x 4 tile footprint + 5 tiles of roof/height). File: `assets/buildings/respawn/BLD-RES-21_mushroom_house.png`  
 _Door: bottom row, column 2 of 4._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 4 tiles wide x 4 tiles deep, the roof and upper parts may rise up to 5 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 2 counted from the left (draw it clearly, it is where the player walks in). Building: Mushroom house (Respawn Reach, at mushroom forest). From the story: a giant red-capped mushroom with a round door and windows. Realm style: a video-game world: chunky 8-bit plains with floating blocks and pipes, a mushroom forest, a racetrack town, a block-built mining town, a neon arcade city, a castle town with checkpoint flags and a glitchy broken zone. Realm colors: 8-bit primaries, neon arcade glow, CRT scanline feel. Signs are blank shapes (no letters).
 ```
 
-**BLD-RES-26: Racetrack grandstand**  
-Final size: 1536 x 1408 (12 x 5 tile footprint + 6 tiles of roof/height). File: `assets/buildings/respawn/BLD-RES-26_racetrack_grandstand.png`  
+**BLD-RES-22: Racetrack grandstand**  
+Final size: 1536 x 1408 (12 x 5 tile footprint + 6 tiles of roof/height). File: `assets/buildings/respawn/BLD-RES-22_racetrack_grandstand.png`  
 _Door: bottom row, column 6 of 12._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 12 tiles wide x 5 tiles deep, the roof and upper parts may rise up to 6 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 6 counted from the left (draw it clearly, it is where the player walks in). Building: Racetrack grandstand (Respawn Reach, at racetrack town). From the story: a grandstand with checkered flags, a start line arch and a blimp tied above. Realm style: a video-game world: chunky 8-bit plains with floating blocks and pipes, a mushroom forest, a racetrack town, a block-built mining town, a neon arcade city, a castle town with checkpoint flags and a glitchy broken zone. Realm colors: 8-bit primaries, neon arcade glow, CRT scanline feel. Signs are blank shapes (no letters).
 ```
 
-**BLD-RES-27: Pit garage**  
-Final size: 1024 x 896 (8 x 4 tile footprint + 3 tiles of roof/height). File: `assets/buildings/respawn/BLD-RES-27_pit_garage.png`  
-_Door: bottom row, column 4 of 8._
-
-```
-Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 8 tiles wide x 4 tiles deep, the roof and upper parts may rise up to 3 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 4 counted from the left (draw it clearly, it is where the player walks in). Building: Pit garage (Respawn Reach, at racetrack town). From the story: a row of pit garages with tools and kart lifts. Realm style: a video-game world: chunky 8-bit plains with floating blocks and pipes, a mushroom forest, a racetrack town, a block-built mining town, a neon arcade city, a castle town with checkpoint flags and a glitchy broken zone. Realm colors: 8-bit primaries, neon arcade glow, CRT scanline feel. Signs are blank shapes (no letters).
-```
-
-**BLD-RES-28: Block-built mine tower**  
-Final size: 640 x 1408 (5 x 4 tile footprint + 7 tiles of roof/height). File: `assets/buildings/respawn/BLD-RES-28_block_built_mine_tower.png`  
+**BLD-RES-23: Block-built mine tower**  
+Final size: 640 x 1408 (5 x 4 tile footprint + 7 tiles of roof/height). File: `assets/buildings/respawn/BLD-RES-23_block_built_mine_tower.png`  
 _Door: bottom row, column 3 of 5._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 5 tiles wide x 4 tiles deep, the roof and upper parts may rise up to 7 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 3 counted from the left (draw it clearly, it is where the player walks in). Building: Block-built mine tower (Respawn Reach, at block mining town). From the story: a tall wooden mine tower with a cart rail and lantern blocks. Realm style: a video-game world: chunky 8-bit plains with floating blocks and pipes, a mushroom forest, a racetrack town, a block-built mining town, a neon arcade city, a castle town with checkpoint flags and a glitchy broken zone. Realm colors: 8-bit primaries, neon arcade glow, CRT scanline feel. Signs are blank shapes (no letters).
 ```
 
-**BLD-RES-29: Pixel volcano**  
-Final size: 1280 x 2048 (10 x 8 tile footprint + 8 tiles of roof/height). File: `assets/buildings/respawn/BLD-RES-29_pixel_volcano.png`  
+**BLD-RES-24: Pixel volcano**  
+Final size: 1280 x 2048 (10 x 8 tile footprint + 8 tiles of roof/height). File: `assets/buildings/respawn/BLD-RES-24_pixel_volcano.png`  
 _Door: bottom row, column 5 of 10._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 10 tiles wide x 8 tiles deep, the roof and upper parts may rise up to 8 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 5 counted from the left (draw it clearly, it is where the player walks in). Building: Pixel volcano (Respawn Reach, at block mining town). From the story: a blocky volcano with a lava cube waterfall. Realm style: a video-game world: chunky 8-bit plains with floating blocks and pipes, a mushroom forest, a racetrack town, a block-built mining town, a neon arcade city, a castle town with checkpoint flags and a glitchy broken zone. Realm colors: 8-bit primaries, neon arcade glow, CRT scanline feel. Signs are blank shapes (no letters).
 ```
 
-**BLD-RES-30: Neon arcade skyscraper**  
-Final size: 768 x 1920 (6 x 5 tile footprint + 10 tiles of roof/height). File: `assets/buildings/respawn/BLD-RES-30_neon_arcade_skyscraper.png`  
+**BLD-RES-25: Neon arcade skyscraper**  
+Final size: 768 x 1920 (6 x 5 tile footprint + 10 tiles of roof/height). File: `assets/buildings/respawn/BLD-RES-25_neon_arcade_skyscraper.png`  
 _Door: bottom row, column 3 of 6._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 6 tiles wide x 5 tiles deep, the roof and upper parts may rise up to 10 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 3 counted from the left (draw it clearly, it is where the player walks in). Building: Neon arcade skyscraper (Respawn Reach, at Coin-Op City). From the story: a skyscraper shaped like a giant arcade cabinet with a glowing screen. Realm style: a video-game world: chunky 8-bit plains with floating blocks and pipes, a mushroom forest, a racetrack town, a block-built mining town, a neon arcade city, a castle town with checkpoint flags and a glitchy broken zone. Realm colors: 8-bit primaries, neon arcade glow, CRT scanline feel. Signs are blank shapes (no letters).
 ```
 
-**BLD-RES-31: High score monument**  
-Final size: 384 x 1280 (3 x 3 tile footprint + 7 tiles of roof/height). File: `assets/buildings/respawn/BLD-RES-31_high_score_monument.png`  
+**BLD-RES-26: High score monument**  
+Final size: 384 x 1280 (3 x 3 tile footprint + 7 tiles of roof/height). File: `assets/buildings/respawn/BLD-RES-26_high_score_monument.png`  
 _Door: bottom row, column 2 of 3._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 3 tiles wide x 3 tiles deep, the roof and upper parts may rise up to 7 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 2 counted from the left (draw it clearly, it is where the player walks in). Building: High score monument (Respawn Reach, at Coin-Op City). From the story: a tall glowing obelisk with pixel bars like a scoreboard (no letters). Realm style: a video-game world: chunky 8-bit plains with floating blocks and pipes, a mushroom forest, a racetrack town, a block-built mining town, a neon arcade city, a castle town with checkpoint flags and a glitchy broken zone. Realm colors: 8-bit primaries, neon arcade glow, CRT scanline feel. Signs are blank shapes (no letters).
 ```
 
-**BLD-RES-32: Boss tower**  
-Final size: 768 x 2048 (6 x 6 tile footprint + 10 tiles of roof/height). File: `assets/buildings/respawn/BLD-RES-32_boss_tower.png`  
+**BLD-RES-27: Boss tower**  
+Final size: 768 x 2048 (6 x 6 tile footprint + 10 tiles of roof/height). File: `assets/buildings/respawn/BLD-RES-27_boss_tower.png`  
 _Door: bottom row, column 3 of 6._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 6 tiles wide x 6 tiles deep, the roof and upper parts may rise up to 10 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 3 counted from the left (draw it clearly, it is where the player walks in). Building: Boss tower (Respawn Reach, at castle town). From the story: a dark spiked tower with a glowing door, the final level feel. Realm style: a video-game world: chunky 8-bit plains with floating blocks and pipes, a mushroom forest, a racetrack town, a block-built mining town, a neon arcade city, a castle town with checkpoint flags and a glitchy broken zone. Realm colors: 8-bit primaries, neon arcade glow, CRT scanline feel. Signs are blank shapes (no letters).
 ```
 
-**BLD-RES-33: Checkpoint flag shrine**  
-Final size: 256 x 896 (2 x 2 tile footprint + 5 tiles of roof/height). File: `assets/buildings/respawn/BLD-RES-33_checkpoint_flag_shrine.png`  
+**BLD-RES-28: Checkpoint flag shrine**  
+Final size: 256 x 896 (2 x 2 tile footprint + 5 tiles of roof/height). File: `assets/buildings/respawn/BLD-RES-28_checkpoint_flag_shrine.png`  
 _Door: bottom row, column 1 of 2._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 2 tiles wide x 2 tiles deep, the roof and upper parts may rise up to 5 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 1 counted from the left (draw it clearly, it is where the player walks in). Building: Checkpoint flag shrine (Respawn Reach, at 8-bit plains). From the story: a big flagpole with a glowing flag on a stone base. Realm style: a video-game world: chunky 8-bit plains with floating blocks and pipes, a mushroom forest, a racetrack town, a block-built mining town, a neon arcade city, a castle town with checkpoint flags and a glitchy broken zone. Realm colors: 8-bit primaries, neon arcade glow, CRT scanline feel. Signs are blank shapes (no letters).
 ```
 
-**BLD-RES-34: Glitch cathedral**  
-Final size: 1280 x 1920 (10 x 7 tile footprint + 8 tiles of roof/height). File: `assets/buildings/respawn/BLD-RES-34_glitch_cathedral.png`  
+**BLD-RES-29: Glitch cathedral**  
+Final size: 1280 x 1920 (10 x 7 tile footprint + 8 tiles of roof/height). File: `assets/buildings/respawn/BLD-RES-29_glitch_cathedral.png`  
 _Door: bottom row, column 5 of 10._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 10 tiles wide x 7 tiles deep, the roof and upper parts may rise up to 8 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 5 counted from the left (draw it clearly, it is where the player walks in). Building: Glitch cathedral (Respawn Reach, at glitchy broken zone). From the story: a cathedral whose parts are scrambled pixels and missing chunks, flickering. Realm style: a video-game world: chunky 8-bit plains with floating blocks and pipes, a mushroom forest, a racetrack town, a block-built mining town, a neon arcade city, a castle town with checkpoint flags and a glitchy broken zone. Realm colors: 8-bit primaries, neon arcade glow, CRT scanline feel. Signs are blank shapes (no letters).
 ```
 
-**BLD-RES-35: Treasure vault**  
-Final size: 768 x 1024 (6 x 4 tile footprint + 4 tiles of roof/height). File: `assets/buildings/respawn/BLD-RES-35_treasure_vault.png`  
+**BLD-RES-30: Treasure vault**  
+Final size: 768 x 1024 (6 x 4 tile footprint + 4 tiles of roof/height). File: `assets/buildings/respawn/BLD-RES-30_treasure_vault.png`  
 _Door: bottom row, column 3 of 6._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 6 tiles wide x 4 tiles deep, the roof and upper parts may rise up to 4 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 3 counted from the left (draw it clearly, it is where the player walks in). Building: Treasure vault (Respawn Reach, at castle town). From the story: a gold block vault with a giant treasure chest door. Realm style: a video-game world: chunky 8-bit plains with floating blocks and pipes, a mushroom forest, a racetrack town, a block-built mining town, a neon arcade city, a castle town with checkpoint flags and a glitchy broken zone. Realm colors: 8-bit primaries, neon arcade glow, CRT scanline feel. Signs are blank shapes (no letters).
 ```
 
-**BLD-RES-36: Speedrun clock tower**  
-Final size: 384 x 1408 (3 x 3 tile footprint + 8 tiles of roof/height). File: `assets/buildings/respawn/BLD-RES-36_speedrun_clock_tower.png`  
+**BLD-RES-31: Speedrun clock tower**  
+Final size: 384 x 1408 (3 x 3 tile footprint + 8 tiles of roof/height). File: `assets/buildings/respawn/BLD-RES-31_speedrun_clock_tower.png`  
 _Door: bottom row, column 2 of 3._
 
 ```

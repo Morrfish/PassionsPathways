@@ -868,6 +868,178 @@ MOMENTS += PAN_MOMENTS
 EXISTING_NPCS += [(ids, _PEX[k], who[0].title()) for ids, k, who in PAN_EXISTING]
 
 
+
+# ---------------------------------------------------------------------------
+# Respawn Reach (built 2026-11-30): kits, buildings from BLD-RES-60, new people from NPC-RES-140 (Section 3 stops at NPC-RES-139)
+# ---------------------------------------------------------------------------
+KITS += [
+    ("TILE-RES-01", "Respawn Reach outdoor tile kit (8-bit plains, towns, racetrack, mine, arcade city, glitch fields)", "RES", "chunky 8-bit grass", [
+        "short chunky 8-bit grass with square pixel tufts", "the same grass with a tiny square flower", "tall chunky pixel grass where wild Echoes hide",
+        "the same tall grass leaning right (2nd animation frame)", "a sandy pixel dirt path with square pebbles", "the same path with a faint checker pattern",
+        "bright blue pixel water with square ripples", "the same water, ripples shifted (2nd animation frame)", "a round square-leafed pixel tree (blocks the way)",
+        "a plain block wall of stacked square stones (blocks the way; it also works as dark mine rock)", "a small signpost with a blank board", "a square stone fountain with pixel water",
+        "a green warp pipe seen from above (blocks the way)", "a floating ? block, golden with a blank face (the game draws the ? mark)", "a cracked flickering glitch tile in magenta, black and green",
+        "pure white blank-paper void (the edge of the map)"],
+     [".", ".2", '"', '"2', "=", "=2", "~", "~2", "#", "|", "n", "q", "P", "qb", "glitch", "x"]),
+    ("TILE-RES-INT-01", "Respawn Reach interior tile kit (inns, shops, arcades, garages, castle halls)", "RES", "clean square floor tiles", [
+        "clean light square floor tiles with thin grout lines", "the same floor with one checkered tile", "a plain wall seen from the front with a pixel trim band",
+        "plain wall top (the thick top edge of a wall seen from above)", "a long runner carpet in bright primary blue (tiles into a runner)", "a wooden counter or desk, top seen from above",
+        "a tall shelf of game cartridges, boxes and tools", "a simple pixel bed with a striped blanket", "a square welcome mat",
+        "a solid square block (an obstacle, like a stone or a crate)", "an arcade cabinet seen from the front, screen dark", "a potted square bush",
+        "a square window with a pixel sky", "a hanging square lamp", "a little side table with a game controller on it", "pure white blank-paper void"],
+     ["F", "F2", "W", "|", "c", "T", "K", "B", "m", "Y", "cab", "pot", "win", "lamp", "side", "x"]),
+]
+RES_BUILDINGS = [
+    ("res_spawn", "Save Point Inn", 5, 4, "a cheerful square 8-bit inn with a big green save crystal sign (blank) and square windows", "red", "warm white"),
+    ("res_spawn", "Ink Shop", 5, 4, "a tidy square shop with a blue awning and chunky ink bottles in the window", "blue", "pale blue-white"),
+    ("res_spawn", "Item Shop", 5, 4, "a square shop with a golden awning and crates stacked by the door, an infinity-shaped knot carved over the door (no letters)", "gold", "cream"),
+    ("res_spawn", "Mayor's House", 6, 5, "a big square house with a purple roof, a little flagpole and a square garden", "purple", "lilac white"),
+    ("res_spawn", "House", 4, 3, "a tiny square 8-bit cottage with one square window", "green", "warm white"),
+    ("res_spawn", "House", 4, 3, "a tiny square 8-bit cottage with a flower box", "orange", "warm white"),
+    ("res_spawn", "Square Cow Barn", 7, 5, "a big red pixel barn with a hay loft, square doors and a square cow weathervane", "red", "cream planks"),
+    ("res_spawn", "Bug Report Office", 5, 4, "a small dark office with a magnifying-glass sign (blank) and papers pinned to the outside wall", "charcoal", "pale grey"),
+    ("res_spawn", "Options Menu Hall", 6, 4, "a neat hall with three big slider bars painted on the front wall like settings sliders", "slate grey", "pale grey-white"),
+    ("res_spawn", "Tutorial School", 6, 5, "a square school with a clock (no numbers), a bell and a chalkboard by the door", "sky blue", "white"),
+    ("res_sporeburg", "Healing Inn", 5, 4, "a house built inside a giant hollow mushroom, round door, red cap with white spots as the roof", "red mushroom cap", "cream stalk"),
+    ("res_sporeburg", "Ink Shop", 5, 4, "a mushroom house with a blue cap roof and ink bottles on a little round shelf", "blue mushroom cap", "cream stalk"),
+    ("res_sporeburg", "Elder Truffle's", 6, 5, "a wide old mushroom house with a brown cap roof, moss, a round door and a little porch", "brown mushroom cap", "cream stalk"),
+    ("res_sporeburg", "Cap House", 4, 3, "a small mushroom cottage with a yellow cap roof", "yellow mushroom cap", "cream stalk"),
+    ("res_sporeburg", "Cap House", 4, 3, "a small mushroom cottage with a pink cap roof", "pink mushroom cap", "cream stalk"),
+    ("res_turbo", "Pit Stop Inn", 5, 4, "a racing-themed inn with a checkered flag stripe and a tire stack by the door", "red", "warm white"),
+    ("res_turbo", "Ink Shop", 5, 4, "a shop with a speed-stripe awning and ink bottles shaped like fuel cans", "blue", "warm white"),
+    ("res_turbo", "Grandstand", 8, 5, "a race grandstand building with tiered seats on top under a striped canopy and a big blank scoreboard", "gold", "white"),
+    ("res_turbo", "Pit Garage", 6, 4, "a dark racing garage with a big roll-up door half open, tool racks and tires inside", "charcoal", "light grey"),
+    ("res_turbo", "Gears' Tune-Ups", 5, 3, "a small mechanic's workshop with a wrench sign (blank) and an oil can by the door", "steel grey", "pale grey"),
+    ("res_turbo", "Racer Flat", 4, 3, "a little flat with racing posters (blank) in the window", "orange", "warm white"),
+    ("res_blockton", "Block Inn", 5, 4, "an inn built entirely from big square stone and wood blocks, a red block roof", "red blocks", "light stone blocks"),
+    ("res_blockton", "Ink Shop", 5, 4, "a block-built shop with a blue block roof and a crate of ink bottles", "blue blocks", "light stone blocks"),
+    ("res_blockton", "Architect's Office", 5, 4, "a block-built office with rolled blueprints in the window and a square compass sign (blank)", "grey blocks", "light stone blocks"),
+    ("res_blockton", "Dirt House", 4, 3, "a lumpy little house built out of dirt blocks, very rustic", "dirt blocks", "dirt blocks"),
+    ("res_blockton", "Builders' Hall", 6, 4, "a block-built guild hall with a hard hat sign (blank) and scaffolding on one side", "yellow blocks", "light stone blocks"),
+    ("res_coinop", "Continue Inn", 5, 4, "a neon-lit arcade-city inn with a glowing pink outline and a blank neon sign", "neon pink", "dark navy"),
+    ("res_coinop", "Ink Shop", 5, 4, "a neon shop with glowing cyan trim and ink bottles lit from below", "neon cyan", "dark navy"),
+    ("res_coinop", "Joystick Palace", 8, 6, "a grand arcade palace shaped a little like a giant arcade cabinet, a big joystick on the roof, gold trim and neon lights", "gold", "deep purple"),
+    ("res_coinop", "Claw Parlor", 5, 4, "an arcade shop with a giant claw sign (blank) and plushies in the window", "red", "dark navy"),
+    ("res_coinop", "Prize Counter", 5, 4, "a prize shop with shelves of plushies and bouncy balls behind glass and a ticket sign (blank)", "gold", "dark navy"),
+    ("res_coinop", "High Score Hall", 6, 4, "an arcade hall with a huge blank scoreboard on the front and blinking lights", "blue", "dark navy"),
+    ("res_coinop", "Gamer Pad", 4, 3, "a small apartment with a glowing screen in the window and cables hanging out", "purple", "dark navy"),
+    ("res_keep", "Checkpoint Inn", 5, 4, "a cosy castle-town inn with a little checkpoint flag on the roof", "red", "pale castle stone"),
+    ("res_keep", "Ink Shop", 5, 4, "a castle-town shop with a drawbridge-style door and a blue roof", "blue", "pale castle stone"),
+    ("res_keep", "Rhoda's Workshop", 5, 4, "a cluttered retro game workshop with old cartridges and floppy disks in the window", "orange", "pale castle stone"),
+    ("res_keep", "Lockett's Chests", 4, 4, "a tiny shop with treasure chests stacked outside and a key-shaped sign (blank)", "brown", "pale castle stone"),
+    ("res_keep", "The Den", 8, 6, "a small dramatic dungeon keep with a foam-padded spiky gate, banners and a skull-shaped door knocker (cute, not scary)", "dark purple slate", "grey castle stone"),
+    ("res_keep", "Lever Hall", 5, 4, "a little stone dungeon entrance with a big lever by the door", "grey slate", "grey castle stone"),
+    ("res_keep", "Riddle Rooms", 5, 4, "a little stone dungeon entrance with three tiny doors painted on the front", "grey slate", "grey castle stone"),
+    ("res_keep", "Dark Cellar", 5, 4, "a low stone cellar entrance with steps going down and an unlit torch", "black slate", "grey castle stone"),
+]
+_REX = {"undo": "NPC-RES-001", "zip": "NPC-RES-002", "bex": "NPC-RES-003", "pix": "NPC-RES-004", "lyle": "NPC-RES-005", "rhoda": "NPC-RES-008", "joy": "NPC-RES-009",
+        "hana": "NPC-RES-011", "vox": "NPC-RES-030", "moxie": "NPC-RES-031", "truffle": "NPC-RES-043", "bales": "NPC-RES-052", "hartley": "NPC-RES-057", "dawdle": "NPC-RES-058"}
+RES_EXISTING = [
+    ("db_undo", "undo", ["ADMIN UNDO"]), ("tp_zip", "zip", ["SPEEDRUNNER ZIP"]), ("bt_bex", "bex", ["BUILDER BEX"]), ("pa_pix", "pix", ["ARCADE KING PIX"]),
+    ("dn_lyle", "lyle", ["DUNGEON MASTER LYLE"]), ("rh_rhoda", "rhoda", ["RETRO RHODA"]), ("co_joy_o, pa_joy", "joy", ["GRANNY JOY"]), ("pl_hana", "hana", ["HI-SCORE HANA"]),
+    ("tl_vox, tg_vox", "vox", ["ANNOUNCER VOX"]), ("mn_moxie", "moxie", ["MINER MOXIE"]), ("sb_truffle", "truffle", ["ELDER TRUFFLE"]), ("sp_bales", "bales", ["FARMER BALES"]),
+    ("res_inn_k", "hartley", ["INNKEEPER HARTLEY"]), ("bh_dawdle", "dawdle", ["GRANDPA DAWDLE"]),
+]
+PX = "chunky retro 8-bit video game style clothes"
+RES_NEW = [
+    ("res_sb_inn_k, res_tl_inn_k, res_bt_inn_k, res_co_inn_k, res_ck_inn_k", "Respawn Reach Inn Nurse", ["NURSE PORTOBELLA", "NURSE PITSTOP", "NURSE MORTAR", "NURSE PLAYER-TWO", "NURSE RESPAWNA"], False, f"a friendly inn nurse in a white cap with a green plus made of pixels and a square heart badge, {PX}"),
+    ("res_shop_k, res_sb_shop_k, res_tl_shop_k, res_bt_shop_k, res_ck_shop_k", "Respawn Reach Ink Clerk", ["CLERK BUTTON", "INK SHOP CLERK REVV", "INK SHOP CLERK GRAVEL", "INK SHOP CLERK MOAT"], False, f"a shop clerk in a blue apron with a pixel ink-bottle pin, {PX}"),
+    ("rs_frames", "Speedrun Kid Frames", ["SPEEDRUN KID FRAMES"], True, "a hyper kid with a stopwatch, a red cap on backwards and a green t-shirt"),
+    ("rs_bea", "Button-Masher Bea", ["BUTTON-MASHER BEA"], True, "a girl in a pink hoodie with a teal beanie, holding an old controller and pressing every button"),
+    ("rs_carl", "Completionist Carl", ["COMPLETIONIST CARL"], True, "a boy with a huge checklist clipboard, a yellow shirt and a pencil behind his ear"),
+    ("rs_npc", "NPC NPC", ["NPC NPC"], True, "a perfectly average kid in plain clothes with a name tag that is blank, standing very straight like a background character"),
+    ("sp_dev", "Kid Dev", ["KID (DEV)"], False, "a small kid in a big cardigan holding a pixel notebook of game ideas"),
+    ("sp_ringman", "Ring Counter Rick", ["RING COUNTER RICK"], False, "an excited man with a bag of spinning gold rings and a counter clicker"),
+    ("sp_grandson", "Speedy Sammy", ["SPEEDY SAMMY"], True, "the mayor's grandson in running shoes and a sweatband, always mid-sprint"),
+    ("sp_itemk", "Clerk Infinity", ["CLERK INFINITY"], False, "a calm shop clerk in a golden apron with an infinity knot pin (no letters)"),
+    ("sp_mayor", "Mayor Square", ["MAYOR SQUARE"], False, "a round-faced mayor in a purple suit with a very square top hat"),
+    ("sp_mom", "Dev's Mom", ["MOM (OF DEV)"], False, "a kind mom in an apron with a pixel heart on it"),
+    ("sp_gamerdad", "Retired Pro Pedro", ["RETIRED PRO PEDRO"], False, "a retired pro gamer dad with a faded team jersey and a headset around his neck"),
+    ("sp_pat", "Barn Kid Pixel Pat", ["BARN KID PIXEL PAT", "BARN KID PIXEL PAT"], True, "a farm kid in overalls and a straw hat with a square cow plush"),
+    ("sp_bugsby", "Bug Reporter Bugsby", ["BUG REPORTER BUGSBY"], True, "a nerdy reporter with round glasses, a magnifying glass and a notepad full of bug reports"),
+    ("sp_opt1", "Text Speed Tess", ["TEXT SPEED TESS"], False, "a girl in a grey uniform holding a slider bar like a staff"),
+    ("sp_opt2", "Volume Vernon", ["VOLUME VERNON"], False, "a boy in a grey uniform with a big volume knob badge and earmuffs"),
+    ("sp_teacher", "Teacher Tutoria", ["TEACHER TUTORIA"], True, "a cheerful teacher with a pointer stick, a cardigan and a pop-up-shaped hair clip"),
+    ("sp_pupil", "Pupil Pixel", ["PUPIL PIXEL"], False, "a little student with a backpack and a pencil, looking confused"),
+    ("pl_cora", "Coin Collector Cora", ["COIN COLLECTOR CORA"], True, "a girl in a pink jacket with a pouch overflowing with gold coins"),
+    ("pl_brandt", "Block-Bopper Brandt", ["BLOCK-BOPPER BRANDT"], True, "a jumpy boy in a red cap and green shirt, fist raised to bop a block"),
+    ("pl_skip", "Speedrunner-in-Training Skip", ["SPEEDRUNNER-IN-TRAINING SKIP"], True, "a young challenger in a racing jacket two sizes too big, with a toy stopwatch"),
+    ("sw_morella, sb_moss, sb_chanty, sb_sleepy", "Mushroom Villager", ["MUSHROOM PICKER MORELLA", "VILLAGER (MOSS)", "VILLAGER (CHANTERELLE)", "SLEEPY SHIITAKE"], True, "a Sporeburg villager with a red-and-white mushroom cap hat, a cream tunic and brown boots"),
+    ("sw_vern", "Vine Swinger Vern", ["VINE SWINGER VERN"], True, "an adventurous boy with a vine rope over his shoulder and leaves in his hair"),
+    ("sw_spencer", "Spore Scout Spencer", ["SPORE SCOUT SPENCER"], True, "a scout with a sash of mushroom badges and a little backpack"),
+    ("sb_kid", "Spore Kid", ["SPORE KID"], False, "a tiny kid in a mushroom cap hat that's too big"),
+    ("sb_porcini", "Cap Collector Porcini", ["CAP COLLECTOR PORCINI"], True, "a hat collector wearing three mushroom caps stacked on his head"),
+    ("sb_granny", "Granny Chanterelle", ["GRANNY CHANTERELLE"], False, "a tiny old lady with a golden mushroom cap bonnet and knitting"),
+    ("tl_tick", "Timekeeper Tick", ["TIMEKEEPER TICK"], False, "a race official with a huge stopwatch, a whistle and a checkered vest"),
+    ("tl_gus", "Gossip Gus", ["GOSSIP GUS"], False, "a chatty race fan in a yellow shirt with binoculars"),
+    ("tl_rhea, tl_drift", "Racer", ["RACER RHEA", "RIVAL RACER DRIFT"], True, "a racer in a white racing suit with red stripes and a red helmet under one arm"),
+    ("tl_loopy", "Stunt Rider Loopy", ["STUNT RIDER LOOPY"], True, "a dizzy stunt rider in a pink jumpsuit with a teal helmet and stars around her head"),
+    ("tl_fan", "Race Fan Fern", ["RACE FAN FERN"], True, "a little race fan with a giant foam finger"),
+    ("tg_teddy, tp_teddy", "Teddy", ["TEDDY"], False, "Zip's little brother, a small boy in a red helmet holding a glittery hand-made sign (blank)"),
+    ("tl_piston, tt_gears", "Pit Mechanic", ["PIT CREW PISTON", "PIT MECHANIC GEARS"], True, "a pit mechanic in blue coveralls and a grey apron, a wrench in hand and oil on one cheek"),
+    ("tl_laps", "Team Manager Laps", ["TEAM MANAGER LAPS"], True, "a brisk team manager with a clipboard, a headset and a tidy jacket"),
+    ("tf_nan", "Nana Nitro", ["NANA NITRO"], False, "a sprightly grandma in a vintage racing scarf and goggles"),
+    ("bt_morta, bt_plank, bt_slate, bt_bricks, bt_stack", "Blockton Builder", ["MASON MORTA", "CARPENTER PLANK", "ROOFER SLATE", "FOREWOMAN BRICKS", "CRANE OPERATOR STACK", "HALL FOREMAN"], True, "a builder in an orange safety vest and a yellow hard hat with a big square hammer"),
+    ("bt_cube", "Apprentice Cube", ["APPRENTICE CUBE"], True, "a young apprentice builder with a hard hat too big for her and one block under her arm"),
+    ("bt_stevie_o", "Block Kid Stevie", ["BLOCK KID STEVIE"], False, "a muddy kid holding a dirt block proudly"),
+    ("ba_arlo", "Architect Arlo", ["ARCHITECT ARLO"], False, "an architect with square glasses, a ruler and rolled blueprints"),
+    ("bs_mom", "Stevie's Mom", ["STEVIE'S MOM"], False, "a tired but loving mom with a broom and a dusty apron"),
+    ("mn_digby, mn_clay, mn_opal, mn_bud", "Deep Mine Miner", ["MINER DIGBY", "MINER CLAY", "MINER OPAL", "OLD MINER BUD"], True, "a miner with a yellow helmet lamp, brown work clothes and a square pickaxe"),
+    ("mn_cobble, mn_shaft", "Mine Hiker", ["HIKER COBBLE", "SPELUNKER SHAFT"], True, "a hiker-spelunker with a big backpack, rope and a headlamp"),
+    ("co_glitter", "Gossip Glitter", ["GOSSIP GLITTER"], False, "a sparkly gossip in a glittery jacket and big sunglasses"),
+    ("co_kai", "Gamer Kai", ["GAMER KAI"], True, "a gamer with a red cap, a green hoodie and a handheld console"),
+    ("co_jade", "Joypad Jade", ["JOYPAD JADE"], True, "a girl with neon pink hair, a cyan jacket and a joypad on a strap"),
+    ("co_cole", "Coin-Slot Cole", ["COIN-SLOT COLE"], True, "a boy with jingling pockets full of quarters and a yellow shirt"),
+    ("co_noah", "Night Owl Noah", ["NIGHT OWL NOAH"], True, "a shy kid in owl-ear pajamas holding a flashlight"),
+    ("co_bit, co_gigi", "Arcade Gamer", ["CHIPTUNE BITSY", "GAMER GIRL GIGI"], True, "an arcade gamer girl with a teal beanie, a pink jacket and big headphones"),
+    ("cl_kid, pa_fan2", "Arcade Kid", ["CLAW KID", "PLUSHIE KID"], False, "a small kid hugging a plushie, wide-eyed in front of the arcade"),
+    ("pr_trixie", "Trader Trixie", ["TRADER TRIXIE"], False, "a prize-counter clerk with neon hair, a ticket roll and a bouncy ball"),
+    ("hs_board", "Scorekeeper", ["SCOREKEEPER"], False, "a serious scorekeeper with a clipboard and a visor"),
+    ("pa_coinslot", "Champ of Floor 1 Coinslot", ["CHAMP OF FLOOR 1 COINSLOT"], True, "a cocky floor champion with a coin-shaped medal and a red cap"),
+    ("pa_grabby", "Claw Machine Queen Grabby", ["CLAW MACHINE QUEEN GRABBY"], True, "a queen of the claw machine with a claw-shaped tiara and an armful of plushies"),
+    ("pa_ace", "High-Score Holder Ace", ["HIGH-SCORE HOLDER ACE"], True, "a cool teen with a number-2 jersey and a trophy"),
+    ("mz_a, mz_b, gf_alpha, gf_beta, gf_louise", "Respawn Reach Grunt", ["REDACTOR GRUNT (MAZE A)", "REDACTOR GRUNT (MAZE B)", "GRUNT (ALPHA)", "GRUNT (BETA)", "LOST GRUNT (LOU-ISE)", "GRUNT 1", "GRUNT 2"], True, "a Redactor grunt in the grey uniform with a cheap gamer headset, holding a hand-made sign that is blank"),
+    ("ck_fern, ck_ned, ck_gwen", "Keep Knight", ["FLAG KEEPER FERN", "KNIGHT SQUIRE NED", "KNIGHT GWEN"], True, "a friendly castle-town knight in shiny grey armor with a small checkpoint flag pin"),
+    ("ck_kid1, ck_kid2, ck_kid3", "Cheat Code Kid", ["KID (PIP)", "GAMER (DOT)", "GAMER (MAX)"], False, "a kid holding a napkin with scribbles on it, looking a little guilty"),
+    ("ck_bard", "Bard Ballad", ["BARD BALLAD"], True, "a bard with a lute, a feathered cap and a big grin"),
+    ("lk_lockett", "Lockett", ["LOCKETT"], False, "an old chest-keeper with a huge ring of keys"),
+    ("rh_tam", "Tam", ["TAM"], False, "an old retired adventurer with a creaky tail-shaped scarf and a walking stick"),
+    ("dn_stealtha", "Rogue Stealtha", ["ROGUE STEALTHA"], True, "a sneaky rogue in a dark green hood and soft boots, half in shadow"),
+    ("dn_healia", "Cleric Healia", ["CLERIC HEALIA"], True, "a gentle cleric in white robes with a lavender hood and a healing staff with a green pixel gem"),
+    ("dn_checksum", "Paladin Sir Checksum", ["PALADIN SIR CHECKSUM"], True, "a proud paladin in polished armor with a shield marked with a check mark"),
+    ("gf_glitched", "Glitched NPC", ["GLITCHED NPC (???)"], False, "a villager whose edges flicker into pixels, colors slightly wrong"),
+    ("gf_glitchkid", "Speedglitcher Skip-2", ["SPEEDGLITCHER SKIP-2"], True, "a kid half-flickering, a racing jacket with glitchy magenta pixels"),
+    ("tips_speaker", "TIPS", ["TIPS"], False, "a floating rectangular tutorial pop-up box with a blue border and two dot eyes, no body"),
+]
+RES_MOMENTS = [
+    ("SP-RES-01", "Press Start", "RES-M01 (arrival at the Start Screen)", "the hero on pixel stepping stones over a dark void, a giant floating sign blinking PRESS START (only those two words), the world filling in one row of pixels at a time"),
+    ("SP-RES-02", "A grey hoodie on the roof", "RES-M01 (Spawn Point)", "a square 8-bit town around a grey blank save crystal, a crowd looking up at a figure in a grey hoodie with a gamer headset on the inn roof, a small blue-bordered pop-up box with eyes hovering beside the hero"),
+    ("SP-RES-03", "The Turbo Loop", "RES-M04 (the Grand Prix)", "a huge racetrack town with loops, boost pads and a packed grandstand, a little round Echo rolling at full speed through a loop, speed lines everywhere"),
+    ("SP-RES-04", "Undo on the grid", "RES-M04 (Admin Undo arrives)", "a racer in a grey hoodie and gamer headset rolling onto the starting grid on an armored Echo, smirking, other racers staring"),
+    ("SP-RES-05", "Speedrunner Zip", "RES-C1 (the pit garage)", "a speedrunner girl in goggles and a scarf blurring across a racing garage, shown in four places at once, a little Echo curled up and sulking on a workbench"),
+    ("SP-RES-06", "Go Zip go", "RES-C1 (Teddy's cheer)", "a small boy in a helmet holding up a huge glittery sign (blank), a speedrunner girl skidding to a stop with smoking shoes, a round Echo uncurling and rolling in happy circles"),
+    ("SP-RES-07", "The Split Seal", "after beating Speedrunner Zip", "a hand presenting a round bronze seal medallion with a lightning-split emblem, a checkered flag waving behind"),
+    ("SP-RES-08", "The sketched castle", "RES-C2 (Blockton)", "a giant block-built castle in a cube town, the left half solid stone blocks, the right half a white pencil sketch, a builder girl in a hard hat looking up at it sadly"),
+    ("SP-RES-09", "The Block Seal", "after beating Builder Bex", "a hand presenting a round bronze seal medallion with a single block emblem, the castle filling in with color behind"),
+    ("SP-RES-10", "Coin-Op City", "RES-M05 (arrival)", "a neon arcade city at night, cabinets lining every street, signs glowing pink and cyan, every screen reading a countdown that has gone blank"),
+    ("SP-RES-11", "LXA", "RES-M05 (the Lexa cameo)", "a young woman in a long dark coat standing in front of an arcade cabinet, her face lit by the screen, a huge blank score glowing, not looking away"),
+    ("SP-RES-12", "The Arcade King", "RES-C3 (the Joystick Palace)", "a throne built from old arcade cabinets, a teen in a paper crown and sunglasses slumped on it, not playing anything"),
+    ("SP-RES-13", "The Token Seal", "after beating Arcade King Pix", "a hand presenting a round bronze seal medallion with a coin emblem, neon lights and confetti behind"),
+    ("SP-RES-14", "The hardest dungeon", "RES-C4 (the Den)", "a stone dungeon hall with foam spike traps and swinging foam axes, a robed game master with a dice-patterned robe spreading his arms proudly"),
+    ("SP-RES-15", "The Key Seal", "after beating Dungeon Master Lyle", "a hand presenting a round bronze seal medallion with a key emblem, torchlight and a little hint sign behind"),
+    ("SP-RES-16", "Stuck in a tree", "RES-M06 (the Glitch Fields)", "a broken glitchy field with upside-down trees and a grey checkerboard sky, a purple hoodie stuck halfway inside a tree with only the legs kicking"),
+    ("SP-RES-17", "The Debug Room", "RES-M07 (Admin Undo)", "a grey void with floating menu boxes (blank), a sulky teen in a grey hoodie and gamer headset on a floating chair, a green crystal above him blinking dimly"),
+    ("SP-RES-18", "The Continue Taleshard returns", "RES-M07 (the shard comes home)", "the hero at the top of a tall spire setting a green crystal on a pedestal, green light bursting out, save crystals lighting up green across a pixel world far below"),
+    ("SP-RES-19", "Extra Life and Fatal Error", "RES-M07 (the Sovereigns appear)", "two huge Echoes in the sky above a spire: a phoenix of green and gold pixels trailing heart icons, and a kraken of checkerboard squares and broken code with flickering tentacles"),
+    ("SP-RES-20", "Three lives", "Respawnix's Trial", "a pixel phoenix bursting out of green light at the top of a spire, three hearts floating above it, the hero holding a green heart-shaped crest"),
+    ("SP-RES-21", "AN ERROR HAS OCCURRED", "Nullcrash's Trial", "a dark room turning bright blue, a checkerboard kraken rising out of the floor, floating text boxes and screen tears everywhere, the hero holding a cracked buzzing medallion"),
+]
+BUILDINGS += [(f"BLD-RES-{60 + i}", mp, label, w, h, w // 2 + 1, look, roof, wall) for i, (mp, label, w, h, look, roof, wall) in enumerate(RES_BUILDINGS)]
+NEW_NPCS += [(ids, f"NPC-RES-{140 + i}", name, battles, look) for i, (ids, name, _sp, battles, look) in enumerate(RES_NEW) if ids != "tips_speaker"]
+MOMENTS += RES_MOMENTS
+EXISTING_NPCS += [(ids, _REX[k], who[0].title()) for ids, k, who in RES_EXISTING]
+
+
 def build(G):
     add, f1, slug = G["add"], G["f1"], G["slug"]
     BASE, BASE_SCENE, WALK_1, PORTRAIT_1, BATTLE_1, ORIGINAL_NPC = (G[k] for k in ("BASE", "BASE_SCENE", "WALK_1", "PORTRAIT_1", "BATTLE_1", "ORIGINAL_NPC"))
@@ -891,7 +1063,7 @@ def build(G):
         code = bid.split("-")[1]
         dtxt = (f"The front door is in the BOTTOM row of the building, in tile column {door} of {w} counting from the left, and opens straight toward the viewer."
                 if door else "It has no door on this side.")
-        shape = {"SAK": "a sweeping curved Japanese-style tiled roof", "CAP": "a bold comic-book city roofline (flat roofs, cornices, water tanks or a spire, thick ink outlines and Ben-Day dot shading)", "TOO": "a bouncy cartoon roofline with thick ink outlines (walls and roofs bend a little, like rubber-hose animation; black-and-white towns stay in greys)", "PAN": "a roof in the style of its own district (marble and terracotta, flat mud-brick, steep timber with snow, upturned tiled eaves, thatch, or flat stone), always respectful and with no idols or sacred symbols"}.get(code, "a storybook pitched roof")
+        shape = {"SAK": "a sweeping curved Japanese-style tiled roof", "CAP": "a bold comic-book city roofline (flat roofs, cornices, water tanks or a spire, thick ink outlines and Ben-Day dot shading)", "TOO": "a bouncy cartoon roofline with thick ink outlines (walls and roofs bend a little, like rubber-hose animation; black-and-white towns stay in greys)", "PAN": "a roof in the style of its own district (marble and terracotta, flat mud-brick, steep timber with snow, upturned tiled eaves, thatch, or flat stone), always respectful and with no idols or sacred symbols", "RES": "a chunky retro video-game roofline (pixel-block edges, bright flat colors, a little 8-bit glow, sometimes a floating coin or checkpoint flag on top)"}.get(code, "a storybook pitched roof")
         add(S, bid, f"{label} (building, {w} x {h} tiles)",
             f"{BASE} One single building, alone, seen from the classic high top-down 3/4 RPG town camera (you see the roof from above and the front wall). "
             f"The picture's shape is exactly {w} wide by {h} tall (one map tile = one square; imagine a {w} x {h} grid of squares). The building fills the picture edge to edge "
@@ -910,7 +1082,7 @@ def build(G):
     for ids, nid, name, battles, look in NEW_NPCS:
         body = f"Character: {name}. Look: {look}."
         code = nid.split("-")[1]
-        base_dir = {"SAK": "assets/npcs/sakuraden", "CAP": "assets/npcs/capeworth", "TOO": "assets/npcs/toonvale", "PAN": "assets/npcs/pantheos"}.get(code, "assets/npcs/prologue")
+        base_dir = {"SAK": "assets/npcs/sakuraden", "CAP": "assets/npcs/capeworth", "TOO": "assets/npcs/toonvale", "PAN": "assets/npcs/pantheos", "RES": "assets/npcs/respawn"}.get(code, "assets/npcs/prologue")
         add(S, nid + "-W", f"{name}: walking sheet", f"{BASE} {WALK_1} {body} {style(code)} {ORIGINAL_NPC}",
             [f1(nid + "-W", "npc_walk", code, name, f"{FRAME_W*3} x {FRAME_H*3} (9 frames of {FRAME_W} x {FRAME_H})", f"{base_dir}/{nid}-W_{slug(name)}.png")],
             realm=code, group="C. People in the game who had no prompt yet", note=f"Game NPC id: {ids}.")
@@ -932,7 +1104,7 @@ def build(G):
 
 
 def intro_lines(G):
-    L = ["Everything below is what the game draws **today** (Prologue Village, Sakuraden, Capeworth, Toonvale and Pantheos), in shapes the game can cut up and use the moment the file lands "
+    L = ["Everything below is what the game draws **today** (Prologue Village, Sakuraden, Capeworth, Toonvale, Pantheos and Respawn Reach), in shapes the game can cut up and use the moment the file lands "
          "(the game keeps its drawn stand-ins until then). Make this section first, top to bottom.", "",
          "**People already in Section 3 that the game uses now** (make these from Section 3; the game picks them up by these IDs):", "",
          "| In the game | Art ID | Who |", "|---|---|---|"]

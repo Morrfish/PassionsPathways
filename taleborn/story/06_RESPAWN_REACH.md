@@ -3547,6 +3547,8 @@ New items: **Spin Disc** (Retro Collector Rex, the Bonus Basement) and **Gold Mi
 
 ---
 
+*Built in the game 2026-11-30 (`game/js/respawn.js` to `respawn4.js`): Spawn Point and the Tutorial School, Turbo Loop and the Pit, Blockton and the three Mines, Coin-Op City with the Claw Hall maze and the Palace, Checkpoint Keep and Rhoda's three dungeons, the Glitch Fields, the Debug Room and the Continue Spire; all four Seals with their checklists and gauntlets; RES-M01 to RES-M07 with Sage and Undo; the Continue Taleshard, the Error and Life Crests, the 1-Up Hearts and both Sovereign Trials. Changes for the game: levels follow the Realm ladder after Pantheos (Seal aces 83 to 86, Undo's ace 87, Respawnix and Nullcrash Lv 86 joining at 88); the race is a timing minigame; the RES-M06 double battle is a tag battle with Sage's Echo; the Lag Temple and Undo's after-Realm scene are not built yet.*
+
 ## Realm layout: arrival route, busy towns and Seals that take real work (owner rule, 2026-11-29)
 
 *Same pattern as Sakuraden (`02_SAKURADEN.md` Section 14, built and playable there): the Rift Gate leaves the player OUTSIDE the first town, on a route with wild Echoes and Challenger Echoweavers; every town is full of buildings to enter, NPCs with Echoes to battle, errands and side quests; and every Seal needs required tasks plus a gauntlet of the Master's people before the Master. This section is the design for when Respawn Reach is built. Challenger teams use this Realm's wild Echoes for the current tier, about 2 levels above the wild ones. Gauntlet teams are about 3 to 4 levels below the Master's ace, and the Master's ace is about 4 levels above the gauntlet.*

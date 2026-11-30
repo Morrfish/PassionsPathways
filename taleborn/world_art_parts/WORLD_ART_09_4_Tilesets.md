@@ -1048,13 +1048,6 @@ Detailed high-resolution pixel art TILESET sheet for a top-down monster-collecti
 
 ### Respawn Reach
 
-**TILE-RES-01: Respawn Reach: Ground, paths and grass**  
-Final size: grid of 128 x 128 tiles. File: `assets/tiles/respawn/TILE-RES-01_ground_paths_and_grass.png`
-
-```
-Detailed high-resolution pixel art TILESET sheet for a top-down monster-collecting RPG in the style of the Game Boy Advance / DS era, matching the Taleborn creature sprites. Seen from the classic high top-down 3/4 overhead camera (you see the tops of things and a little of their front). Rich but limited palette, crisp dark outlines on objects (ground tiles have no outlines), 3-4 step shading, no text, no letters, no characters. Lay everything out on an even square grid on a plain white background: every tile the same square size, a thin white gap between tiles, ground tiles must tile seamlessly with their neighbours. Respawn Reach Ground, paths and grass: plain ground grass in 4 subtle variants, a flower tile in 2 variants with realm flowers, TALL GRASS where wild Echoes hide (2 frames: still and swaying), a dirt/stone PATH as a full autotile set (centre, 4 edges, 4 outer corners, 4 inner corners), a second ground type (sand, snow, paving or moss, whatever fits the realm) with its own edge set, small pebbles and leaf litter decals. Realm look: a video-game world: chunky 8-bit plains with floating blocks and pipes, a mushroom forest, a racetrack town, a block-built mining town, a neon arcade city, a castle town with checkpoint flags and a glitchy broken zone. Realm specials to include where they fit: chunky 8-bit grass, ? blocks, green pipes, gold ring pickups, giant mushrooms, block-built dirt and ore, racetrack asphalt with boost pads, neon arcade floor, checkpoint flags, glitch tiles that flicker (3 frames). Realm colors: 8-bit primaries, neon arcade glow, CRT scanline feel. Each tile is one square cell; big objects use 2x2 cells.
-```
-
 **TILE-RES-02: Respawn Reach: Water (animated)**  
 Final size: grid of 128 x 128 tiles. File: `assets/tiles/respawn/TILE-RES-02_water_animated.png`
 
@@ -1088,13 +1081,6 @@ Final size: grid of 128 x 128 tiles. File: `assets/tiles/respawn/TILE-RES-06_tow
 
 ```
 Detailed high-resolution pixel art TILESET sheet for a top-down monster-collecting RPG in the style of the Game Boy Advance / DS era, matching the Taleborn creature sprites. Seen from the classic high top-down 3/4 overhead camera (you see the tops of things and a little of their front). Rich but limited palette, crisp dark outlines on objects (ground tiles have no outlines), 3-4 step shading, no text, no letters, no characters. Lay everything out on an even square grid on a plain white background: every tile the same square size, a thin white gap between tiles, ground tiles must tile seamlessly with their neighbours. Respawn Reach Town paving, walls and bridges: town plaza paving in an autotile set, low stone wall pieces, hedge pieces, a wooden bridge (horizontal and vertical), a stone bridge, a road with a curb, a market awning tile, and doorstep and window-box decals. Realm look: a video-game world: chunky 8-bit plains with floating blocks and pipes, a mushroom forest, a racetrack town, a block-built mining town, a neon arcade city, a castle town with checkpoint flags and a glitchy broken zone. Realm specials to include where they fit: chunky 8-bit grass, ? blocks, green pipes, gold ring pickups, giant mushrooms, block-built dirt and ore, racetrack asphalt with boost pads, neon arcade floor, checkpoint flags, glitch tiles that flicker (3 frames). Realm colors: 8-bit primaries, neon arcade glow, CRT scanline feel. Each tile is one square cell; big objects use 2x2 cells.
-```
-
-**TILE-RES-INT-01: Respawn Reach: Interior floors, walls, doors and windows**  
-Final size: grid of 128 x 128 tiles. File: `assets/tiles/respawn/TILE-RES-INT-01_interior_floors_walls_doors_and_windows.png`
-
-```
-Detailed high-resolution pixel art TILESET sheet for a top-down monster-collecting RPG in the style of the Game Boy Advance / DS era, matching the Taleborn creature sprites. Seen from the classic high top-down 3/4 overhead camera (you see the tops of things and a little of their front). Rich but limited palette, crisp dark outlines on objects (ground tiles have no outlines), 3-4 step shading, no text, no letters, no characters. Lay everything out on an even square grid on a plain white background: every tile the same square size, a thin white gap between tiles, ground tiles must tile seamlessly with their neighbours. Respawn Reach Interior floors, walls, doors and windows: wooden floor in 2 variants, stone or tile floor, carpet with edges (autotile), a mat or tatami tile, inside wall (top, middle, bottom trim), wall corners, a wall pillar, a door in the back wall, an exit doormat at the bottom, windows with daylight and night versions, wallpaper in the realm style, stairs going up and down. Realm look: a video-game world: chunky 8-bit plains with floating blocks and pipes, a mushroom forest, a racetrack town, a block-built mining town, a neon arcade city, a castle town with checkpoint flags and a glitchy broken zone. Realm colors: 8-bit primaries, neon arcade glow, CRT scanline feel. Each tile is one square cell.
 ```
 
 **TILE-RES-INT-02: Respawn Reach: Interior furniture**  
