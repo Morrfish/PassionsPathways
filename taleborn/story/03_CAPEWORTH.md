@@ -908,7 +908,7 @@ Seals are earned in order: Valor, Roost, Spark, Mayhem.
 ### CAP-P: "Rise from the Ashes"
 **Type:** Paragon
 **Where:** Phoenix Point lighthouse, Mayhem Isle, then all five districts   **Trigger:** Talk to Ember Okafor at Phoenix Point   **Needs:** `CAP_SEAL_2` (the Mayhem Isle ferry also runs to Phoenix Point after the Roost Seal)
-**Reward:** **Paragon Egg (Cindrel)**, flag `CAP_EGG`. (One Paragon Egg per save file. If the player already has a Paragon from another Realm, Ember gives Gilded Ink x5 and a Cinder Feather keepsake instead. Calmlet from CAP-P2 never counts here: players can get both Capeworth Paragons.)
+**Reward:** **Paragon Egg (Cindrel)**, flag `CAP_EGG`. (One Cindrel Egg per save file. Every Realm's Paragon Egg is its own reward, so a player can earn all eight in one save, including both Capeworth Paragons, Cindrel and Calmlet.)
 
 **Story:** Ember Okafor is a retired heroine who once had a firebird partner. The firebird got so strong it frightened everyone, even Ember. It flew into the sun to keep everyone safe and left behind one ember. Ember has kept it warm in the lighthouse lamp for twenty years, but it won't hatch. "A firebird hatches when it feels the city is safe to love it again."
 
@@ -959,6 +959,9 @@ Seals are earned in order: Valor, Roost, Spark, Mayhem.
 > **EMBER:** When she's grown into a Mindflare, she'll want to think. Teach her a Mind move.
 > **EMBER:** Professor Ponder on Mayhem Isle tutors them. Then love her up. Max Bond. You'll see.
 
+
+*Built in the game 2026-11-30 (`game/js/eggs.js`): Ember Okafor at Phoenix Point, the five Beacons (Valor, the Nightjar, Dr. Volta's wire puzzle, Big Lou, Queen Mayhem) and the Cindrel Egg (5,120 steps). Ember blesses a Mindflare, which then ascends after a win while it knows a Mind move. The egg system is in `game/js/eggs.js`: eggs ride in the bag, every step on the map warms them, and the hatching scene (wobble, crack, flash) gives a Lv 1 Paragon. Bag > Paragon Notes lists every egg quest and how far each egg has to go.*
+
 ---
 
 ### CAP-P2: "Keep Calm" (second Capeworth Paragon: the Calmlet line)
@@ -971,7 +974,7 @@ Seals are earned in order: Valor, Roost, Spark, Mayhem.
 **Story:** Dr. Mira Serene ran the Isolation Lab until an experiment with a Rage Isotope went wrong and her lab partner, a mild little gorilla Echo, grew into a giant every time it got upset. It smashed half of Sparkton, then sealed itself inside a containment egg so it could never hurt anyone again. The egg rattles whenever someone shouts nearby. "It doesn't need a cage. It needs someone who can stay calm with it."
 
 > *(The Isolation Lab. Padded green walls, a cracked observation window, and a heavy egg in a steel cradle, humming.)*
-> **DR. SOL SERENE:** Shh. Quietly, please. It hears everything.
+> **DR. MIRA SERENE:** Shh. Quietly, please. It hears everything.
 > **DR. SERENE:** That egg is my old partner. A sweet, nervous little gorilla. Clever as anyone in this building.
 > **DR. SERENE:** And when it got angry, it got big. Then bigger. Then it stopped being able to stop.
 > **DR. SERENE:** So it locked itself away. Its own idea. That's the saddest part.
@@ -1014,6 +1017,9 @@ Seals are earned in order: Valor, Roost, Spark, Mayhem.
 | Worldsunder | Level 75 after winning 100 battles | Battle counter shown in the Echo's summary |
 | Gravewrath | Faint 10 times, then level up at midnight | Faint counter shown in the Echo's summary |
 | Wrathking | Level 90 with Villain alignment | `ALIGN` ≤ -30 via the Mischief Board, CAP-S10 |
+
+
+*Built in the game 2026-11-30 (`game/js/eggs.js`): Dr. Mira Serene in the Volta Labs lab, the four Calm Trials (the Shouting Match, the Long Wait, Rooftop Bully Brad with no Brawl moves, Judge Gavelle's panel, which gives the Gavel) and the Calmlet Egg (5,120 steps). She hands over the Rage Isotope once Calmlet is a Ragerilla.*
 
 ---
 

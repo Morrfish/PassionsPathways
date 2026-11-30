@@ -935,6 +935,9 @@ It grew from the stories of trainees who never give up, ninjas in moonlit forest
 
 **Result:** gets the Paragon Egg (one per save file) and keeps the Blossom Bead Case with all 7 beads. Sets `SAK_PARAGON` and `SAK_BEADS_7`.
 
+
+*Built in the game 2026-11-30 (`game/js/eggs.js`): the Wishing Well in Petalfall starts it, all seven beads, the wish and the Starbead Egg (6,000 steps). Ryuuden ascends only with all seven beads in the Case. The egg system is in `game/js/eggs.js`: eggs ride in the bag, every step on the map warms them, and the hatching scene (wobble, crack, flash) gives a Lv 1 Paragon. Bag > Paragon Notes lists every egg quest and how far each egg has to go. Changes for the game: bead 6 (Shiokaze Bay) is a Dive choice once you hold the third Seal instead of needing Surf and Dive; bead 5 uses the real clock (after 5 PM); Oboro's real self is picked at random each try.*
+
 ---
 ## 7. Side quests
 

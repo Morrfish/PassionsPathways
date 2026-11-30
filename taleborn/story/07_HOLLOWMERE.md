@@ -859,6 +859,9 @@ Footling-line Echoes are not common in the wild. Shagfoot sightings on Frostpeak
 **Result:** sets `HOL_PARAGON_EGG`. Kaijuvi → Lizaurus (Lv 30) → Megasaur (Lv 45) → Atomaw (use the Atomic Core) → Kaijuggernaut (Lv 70).
 > **Note:** if the Kaijuvi line is traded away, a second Atomic Core can be found at the bottom of Ember Crater (glinting spot) after Part 2 is done, so no one is ever stuck.
 
+
+*Built in the game 2026-11-30 (`game/js/eggs3.js`): Dot Kettleby's barn, the stakeout, the tiny-track trail across the Pine Barrens (and the hiker), the nest in Ember Crater and the Kaijuvi Egg (7,000 steps). Part 2 gives the Atomic Core for a Megasaur; the spare one glints in the crater. The egg system is in `game/js/eggs.js`: eggs ride in the bag, every step on the map warms them, and the hatching scene (wobble, crack, flash) gives a Lv 1 Paragon. Bag > Paragon Notes lists every egg quest and how far each egg has to go. Changes for the game: the stakeout is a short scene, not a Lens minigame (the egg is too fast to photograph).*
+
 ---
 
 ## 7. Side quests

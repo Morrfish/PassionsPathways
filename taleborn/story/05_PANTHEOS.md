@@ -756,6 +756,9 @@ T1 = `SEALS` 0-5, T2 = 6-11, T3 = 12-17, T4 = 18-24 (the bible's standard tiers)
 
 **Result:** gets the **Paragon Egg**. Sets `PAN_PARAGON_EGG`. Hatches into **Quetzlet** (Gale) after 7,000 steps. The Sun Pyramid summit is the Featherwyrm Ascension landmark (see PAN-E07).
 
+
+*Built in the game 2026-11-30 (`game/js/eggs2.js`): Abuela Xochitl at the Sun Pyramid, the five feathers (Potter Ione, Pharaoh Sefu, Skald Bjorn, Mei Lin, Harper Aoife's song) and the Quetzlet Egg (7,000 steps). A Featherwyrm ascends at the top step of the Sun Pyramid at dawn (5 to 9 AM on the real clock). The egg system is in `game/js/eggs.js`: eggs ride in the bag, every step on the map warms them, and the hatching scene (wobble, crack, flash) gives a Lv 1 Paragon. Bag > Paragon Notes lists every egg quest and how far each egg has to go.*
+
 ---
 
 ## 10. Side quests

@@ -774,6 +774,9 @@ Each Seal raises the obey level cap one step and teaches a travel move. **If the
 
 **Result:** gets the **Bitling Paragon Egg** (5,000 steps to hatch). Sets `RES_EGG`. Part 2 gives the **Render Core** (Polydrake → Raytrake).
 
+
+*Built in the game 2026-11-30 (`game/js/eggs2.js`): Retro Rhoda's Workshop, the three chips (the Mine block, the dusty cabinet's rhythm game, Speedrunner Zip's shortcut) and the Bitling Egg (5,000 steps). Rhoda gives the Render Core once Bitling is a Polydrake. The egg system is in `game/js/eggs.js`: eggs ride in the bag, every step on the map warms them, and the hatching scene (wobble, crack, flash) gives a Lv 1 Paragon. Bag > Paragon Notes lists every egg quest and how far each egg has to go.*
+
 ---
 
 ## Side quests
