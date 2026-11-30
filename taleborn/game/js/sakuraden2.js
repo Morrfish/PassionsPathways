@@ -648,7 +648,7 @@ window.TB = window.TB || {};
       TB.give("chaptercandy", 2); await notice("Got 2 Chapter Candy!");
       TB.save();
       await say("★ Sakuraden Chapter 2 complete! ★");
-      await say("Starfall Academy, Mira's Star Seal and the roads to the other Realms are being built next. Your game is saved, and you can keep exploring and training.");
+      await say("RIN", "Kage said nobody was watching the Starfall Academy rooftop. It's in the south-east of the city. Go check it out!");
     },
   };
 

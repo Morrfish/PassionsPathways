@@ -410,6 +410,14 @@ window.TB = window.TB || {};
           } else if (action.type !== "run" || result !== "run") {
             await attack(false, foeMv);
           }
+          // a friend cheers once when your last Echo is in trouble (opts.cheer = {who, line, after})
+          if (opts.cheer && !B.cheered && B.me.hp > 0 && B.me.hp < B.me.maxhp * 0.4 && !S.party.some((m) => m !== B.me && m.hp > 0)) {
+            B.cheered = true;
+            await TB.say(opts.cheer.who, TB.fill(opts.cheer.line.replace(/\{LEAD\}/g, TB.monName(B.me))));
+            B.meStages.atk = Math.min(6, B.meStages.atk + 1);
+            await say(TB.monName(B.me) + " glows! Its Attack rose!");
+            if (opts.cheer.after) await TB.say(opts.trainer ? opts.trainer.name : "", opts.cheer.after);
+          }
           // ---- faints ----
           if (B.foe().hp <= 0) {
             B.foeAlpha = 0.3;
