@@ -299,13 +299,6 @@ Detailed high-resolution pixel art TILESET sheet for a top-down monster-collecti
 
 ### Capeworth
 
-**TILE-CAP-01: Capeworth: Ground, paths and grass**  
-Final size: grid of 128 x 128 tiles. File: `assets/tiles/capeworth/TILE-CAP-01_ground_paths_and_grass.png`
-
-```
-Detailed high-resolution pixel art TILESET sheet for a top-down monster-collecting RPG in the style of the Game Boy Advance / DS era, matching the Taleborn creature sprites. Seen from the classic high top-down 3/4 overhead camera (you see the tops of things and a little of their front). Rich but limited palette, crisp dark outlines on objects (ground tiles have no outlines), 3-4 step shading, no text, no letters, no characters. Lay everything out on an even square grid on a plain white background: every tile the same square size, a thin white gap between tiles, ground tiles must tile seamlessly with their neighbours. Capeworth Ground, paths and grass: plain ground grass in 4 subtle variants, a flower tile in 2 variants with realm flowers, TALL GRASS where wild Echoes hide (2 frames: still and swaying), a dirt/stone PATH as a full autotile set (centre, 4 edges, 4 outer corners, 4 inner corners), a second ground type (sand, snow, paving or moss, whatever fits the realm) with its own edge set, small pebbles and leaf litter decals. Realm look: a comic-book city: bold ink outlines, halftone dot shading, skyscrapers, rooftops with water towers, rainy crime alleys, a science district, harbor docks. Realm specials to include where they fit: city sidewalk and asphalt with crosswalk stripes, fire hydrants, newspaper boxes (blank), rooftop gravel and water towers, fire escapes, alley puddles, park trees with halftone shading. Realm colors: comic-book primaries (red, blue, yellow), halftone dots, bold ink outlines. Each tile is one square cell; big objects use 2x2 cells.
-```
-
 **TILE-CAP-02: Capeworth: Water (animated)**  
 Final size: grid of 128 x 128 tiles. File: `assets/tiles/capeworth/TILE-CAP-02_water_animated.png`
 
@@ -339,13 +332,6 @@ Final size: grid of 128 x 128 tiles. File: `assets/tiles/capeworth/TILE-CAP-06_t
 
 ```
 Detailed high-resolution pixel art TILESET sheet for a top-down monster-collecting RPG in the style of the Game Boy Advance / DS era, matching the Taleborn creature sprites. Seen from the classic high top-down 3/4 overhead camera (you see the tops of things and a little of their front). Rich but limited palette, crisp dark outlines on objects (ground tiles have no outlines), 3-4 step shading, no text, no letters, no characters. Lay everything out on an even square grid on a plain white background: every tile the same square size, a thin white gap between tiles, ground tiles must tile seamlessly with their neighbours. Capeworth Town paving, walls and bridges: town plaza paving in an autotile set, low stone wall pieces, hedge pieces, a wooden bridge (horizontal and vertical), a stone bridge, a road with a curb, a market awning tile, and doorstep and window-box decals. Realm look: a comic-book city: bold ink outlines, halftone dot shading, skyscrapers, rooftops with water towers, rainy crime alleys, a science district, harbor docks. Realm specials to include where they fit: city sidewalk and asphalt with crosswalk stripes, fire hydrants, newspaper boxes (blank), rooftop gravel and water towers, fire escapes, alley puddles, park trees with halftone shading. Realm colors: comic-book primaries (red, blue, yellow), halftone dots, bold ink outlines. Each tile is one square cell; big objects use 2x2 cells.
-```
-
-**TILE-CAP-INT-01: Capeworth: Interior floors, walls, doors and windows**  
-Final size: grid of 128 x 128 tiles. File: `assets/tiles/capeworth/TILE-CAP-INT-01_interior_floors_walls_doors_and_windows.png`
-
-```
-Detailed high-resolution pixel art TILESET sheet for a top-down monster-collecting RPG in the style of the Game Boy Advance / DS era, matching the Taleborn creature sprites. Seen from the classic high top-down 3/4 overhead camera (you see the tops of things and a little of their front). Rich but limited palette, crisp dark outlines on objects (ground tiles have no outlines), 3-4 step shading, no text, no letters, no characters. Lay everything out on an even square grid on a plain white background: every tile the same square size, a thin white gap between tiles, ground tiles must tile seamlessly with their neighbours. Capeworth Interior floors, walls, doors and windows: wooden floor in 2 variants, stone or tile floor, carpet with edges (autotile), a mat or tatami tile, inside wall (top, middle, bottom trim), wall corners, a wall pillar, a door in the back wall, an exit doormat at the bottom, windows with daylight and night versions, wallpaper in the realm style, stairs going up and down. Realm look: a comic-book city: bold ink outlines, halftone dot shading, skyscrapers, rooftops with water towers, rainy crime alleys, a science district, harbor docks. Realm colors: comic-book primaries (red, blue, yellow), halftone dots, bold ink outlines. Each tile is one square cell.
 ```
 
 **TILE-CAP-INT-02: Capeworth: Interior furniture**  

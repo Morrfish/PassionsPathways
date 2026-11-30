@@ -66,6 +66,21 @@ KITS = [
         "a straw training dummy / sandbag on a wooden post", "a small potted bonsai", "a tokonoma alcove with a hanging scroll (blank scroll)",
         "a noren cloth doorway curtain (blank, no letters)"],
      ["F", "F2", "W", "|", "c", "T", "K", "B", "m", "m2", "O", "lamp", "Y", "pot", "alcove", "noren"]),
+    ("TILE-CAP-01", "Capeworth outdoor tile kit (comic-book city)", "CAP", "grey city sidewalk paving", [
+        "a patch of bright city-park grass", "the same grass with a dropped comic page and a daisy", "tall speech-balloon grass where wild Echoes hide: small white speech bubbles sprouting like weeds, leaning left",
+        "the same balloon grass leaning right (2nd animation frame)", "grey sidewalk paving slabs with a thick comic ink outline", "the same paving with a round manhole cover",
+        "harbor or river water with Ben-Day dot shading and two white ripple lines", "the same water, ripples shifted (2nd animation frame)", "a round park tree with a bold ink outline, trunk at the bottom centre",
+        "an art-deco street lamp with a warm glowing globe", "a small signpost with a blank board", "a round stone fountain with a little caped-hero statue, water splashing (frame 1)",
+        "the same fountain, splash at a different height (frame 2)", "a solid block of red brick wall or a stack of crates (blocks the way)", "a short black iron railing fence running left to right",
+        "blank white paper with faint blue ruled lines: the unfinished edge of the world"],
+     [".", ".2", '"', '"2', "=", "=2", "~", "~2", "#", "L", "n", "q", "q2", "|", "f", "x"]),
+    ("TILE-CAP-INT-01", "Capeworth interior tile kit (shops, labs, the Roost, Mayhem Manor, the Sentinel)", "CAP", "polished checkerboard lino floor", [
+        "polished checkerboard lino floor (black and white, comic-book style)", "the same floor with a scuff and a dropped comic", "a cream city wall seen from the front, with a skirting board and a framed poster (blank)",
+        "plain wall top (the thick top edge of a wall seen from above)", "a bold blue carpet runner (tiles into a long runner)", "a sturdy shop counter / lab bench, top seen from above",
+        "a tall shelf packed with comic long-boxes and gadgets", "a cosy single bed with a striped blanket", "a grey metal lab console with blinking buttons",
+        "the same console with different buttons lit (2nd frame)", "a brick fireplace with a glowing fire", "a hanging spotlight on a stand",
+        "a gumball machine", "a potted rubber plant", "a big round wall clock", "a blank framed newspaper front page"],
+     ["F", "F2", "W", "|", "c", "T", "K", "B", "m", "m2", "O", "lamp", "Y", "pot", "alcove", "noren"]),
 ]
 
 # ---------------------------------------------------------------------------
@@ -320,6 +335,153 @@ UI_MAP = [
 ]
 
 
+# Capeworth Section 0 data (appended into tools/ingame_art.py)
+CAP_BUILDINGS = [
+    ("cap_plaza", "Healing Inn", 5, 4, "a bright city clinic with a big red cross-shaped awning (blank), glass doors and a bench out front", "cherry red", "white tile"),
+    ("cap_plaza", "Valor Dome", 10, 6, "a huge gold-and-red sports dome with a giant shield crest over the entrance (blank), spotlights on the roof rim, banners of a caped hero", "red and gold", "golden yellow"),
+    ("cap_plaza", "Ink Shop", 5, 4, "a corner shop with a big comic-style ink-drop sign (blank), a striped awning and ink bottles stacked in the window", "bright blue", "pale blue"),
+    ("cap_plaza", "Steele Tower", 5, 7, "a tall art-deco police headquarters tower with a searchlight on top, blue lamps by the doors and a big blank badge emblem", "slate blue", "light grey stone"),
+    ("cap_plaza", "Holy Rolls", 5, 4, "a cosy corner bakery with a striped orange awning, giant cinnamon rolls in the window and a chalkboard easel (blank)", "orange", "cream"),
+    ("cap_plaza", "Back Issues", 5, 4, "a cramped comic book shop with posters of heroes plastering the windows (shapes only, no words), a spinner rack by the door", "purple", "lavender"),
+    ("cap_plaza", "Capeworth Gazette", 6, 4, "a newspaper office with a big printing-press chimney, bundles of papers stacked by the door and a blank masthead sign", "charcoal", "pale grey"),
+    ("cap_plaza", "Newsstand", 4, 3, "a little green newsstand kiosk with magazines clipped all over it and a striped awning", "green", "cream"),
+    ("cap_plaza", "Fitzgerald Apartments", 7, 5, "a brick apartment block with fire escapes zig-zagging down the front, flower boxes and a cat sitting in one window", "rust brown", "red brick"),
+    ("cap_alley", "The Roost", 6, 7, "an old stone clocktower with a huge glowing clock face, gargoyles on its corners and rain streaking down; a tiny bat-shaped weathervane on top", "dark violet", "weathered grey stone"),
+    ("cap_alley", "Healing Inn", 5, 4, "a narrow back-alley clinic with a flickering red neon cross (blank) and puddles at the step", "rose red", "rain-dark plaster"),
+    ("cap_alley", "Ink Shop", 5, 4, "a tiny alley shop with a dripping blue awning, umbrellas in a bucket and ink bottles in the window", "blue", "rain-dark plaster"),
+    ("cap_alley", "Gadget Pawn", 5, 4, "a pawn shop crammed with grappling hooks, smoke pellets and gadgets, three gold balls hanging over the door, barred windows", "dark green", "tan brick"),
+    ("cap_alley", "Fumble's Store", 5, 4, "a nervous little corner store with a rolled-up security shutter and a hand-drawn 'please don't rob me' style sign (blank)", "orange", "beige"),
+    ("cap_alley", "Pruitt Walk-Ups", 7, 5, "a rainy row of narrow walk-up apartments with stoops, steaming vents and laundry lines strung between windows", "plum", "dusty pink brick"),
+    ("cap_sparkton", "Volta Labs", 10, 6, "a gleaming science lab with a glass dome, a Tesla coil on the roof crackling with sparks, pipes and a big lightning-bolt emblem (blank)", "electric blue", "white panels"),
+    ("cap_sparkton", "Healing Inn", 5, 4, "a modern white clinic with a glowing red cross (blank) and a little charging-station bench", "red", "white"),
+    ("cap_sparkton", "Ink Shop", 5, 4, "a tidy science-district shop with a bright blue ink-drop sign (blank) and hard hats on a shelf in the window", "blue", "pale grey"),
+    ("cap_sparkton", "Swap-Shop", 5, 4, "a cheerful trading post with roller skates hanging by the door, boxes of odds and ends and a big swap-arrows sign (blank)", "orange", "cream"),
+    ("cap_sparkton", "Test Range", 7, 5, "a test range hangar with a red-and-white target painted on the big door and scorch marks on the walls", "red", "light grey metal"),
+    ("cap_harbor", "Glint Museum", 7, 5, "a grand museum with columns, a gem-shaped skylight on the roof and banners of glittering jewels", "violet", "cream marble"),
+    ("cap_harbor", "Harbor Master", 5, 4, "a small harbor office with a lookout window, life rings on the wall and a flag pole", "navy", "white boards"),
+    ("cap_harbor", "Dockside Inn", 5, 4, "a seaside inn with a red cross (blank), lobster pots by the door and a seagull on the roof", "rose red", "weathered blue boards"),
+    ("cap_harbor", "The Cancelled Issue", 8, 6, "an abandoned printing plant with chained doors, broken windows, a cold chimney and torn posters peeling off the walls; faint black ink seeps from under the door", "black", "dirty grey concrete"),
+    ("cap_isle", "Mayhem Manor", 10, 7, "a grand purple gothic mansion with towers, a skull-shaped door knocker, bats-and-crowns ironwork and cheerful flower boxes (it's a school now)", "deep purple", "lilac stone"),
+    ("cap_isle", "Healing Inn", 5, 4, "a little purple clinic with a red cross (blank) and a hand-painted 'no traps' style sign (blank)", "purple", "lilac"),
+    ("cap_isle", "Ink Shop", 5, 4, "a slightly sinister-looking shop with a crooked awning and a cheerful 'fair prices' style sign (blank)", "purple", "grey stone"),
+]
+_EXIST = {"null": "NPC-CAP-001", "mayhem": "NPC-CAP-002", "valor": "NPC-CAP-003", "nightjar": "NPC-CAP-004", "volta": "NPC-CAP-005", "steele": "NPC-CAP-006",
+          "dash": "NPC-CAP-008", "gus": "NPC-CAP-009", "bree": "NPC-CAP-010", "robbie": "NPC-CAP-011", "opal": "NPC-CAP-012", "gary": "NPC-CAP-016",
+          "fanfare": "NPC-CAP-018", "benedetta": "NPC-CAP-021", "ohmar": "NPC-CAP-047", "sally": "NPC-CAP-048", "grey": "NPC-CAP-052", "money": "NPC-CAP-054", "ponder": "NPC-CAP-055"}
+CAP_EXISTING = [  # game npc ids -> existing Section 3 art; speaker names
+    ("ci_null, sn_null", "null", ["ADMIN NULL"]), ("mayhem, mi_mayhem1", "mayhem", ["QUEEN MAYHEM"]), ("valor", "valor", ["CAPTAIN VALOR", "CAPTAIN VALOR (behind the door)"]),
+    ("nightjar", "nightjar", ["THE NIGHTJAR"]), ("volta", "volta", ["DR. VOLTA", "DR. VOLTA (loudspeaker)"]), ("steele", "steele", ["COMMISSIONER STEELE", "COMMISSIONER STEELE (Pageturner)"]),
+    ("ga_dash, cp_dash", "dash", ["DASH DAWSON"]), ("cp_gus", "gus", ["GUS PANELLI"]), ("cp_bree, cd_bree", "bree", ["OFFICER BREE BRIGHTLY", "DOME TRAINER OFFICER BREE"]),
+    ("ga_robbie, gr_robbie", "robbie", ["ROBBIE ROOK"]), ("hb_opal", "opal", ["CURATOR OPAL GLINT"]), ("ci_gary", "gary", ["REDACTOR GRUNT GARY"]),
+    ("mi_fanfare", "fanfare", ["THE GREAT FANFARE"]), ("benedetta", "benedetta", ["BAKER BENEDETTA"]), ("sp_ohmar", "ohmar", ["INTERN OHMAR"]),
+    ("sp_sally", "sally", ["SWAP-SHOP SALLY"]), ("ga_grey", "grey", ["INSPECTOR GREY"]), ("cp_money", "money", ["MR. MONEYBAGS"]), ("mi_ponder", "ponder", ["PROFESSOR PONDER"]),
+]
+# (game ids, name, speaker names, battles, look)
+CAP_NEW = [
+    ("cap_dot", "Parking Attendant Dot", ["PARKING ATTENDANT DOT"], False, "a cheerful older woman in an orange safety vest and a peaked cap, a ticket punch on a lanyard, sitting-booth posture"),
+    ("co_max", "Rookie Hero Max", ["ROOKIE HERO MAX"], True, "a teenage boy in a homemade red superhero suit with a yellow lightning stripe and a too-big cape, fists on hips"),
+    ("co_sue", "Sidekick Sue", ["SIDEKICK SUE"], True, "an eager girl in a sky-blue sidekick costume with yellow boots, a domino mask and a utility pouch"),
+    ("co_lou", "Billboard Painter Lou", ["BILLBOARD PAINTER LOU"], True, "a paint-splattered man in white overalls and a yellow cap, a long roller brush over his shoulder"),
+    ("co_rita", "Night-Shift Cop Rita", ["NIGHT-SHIFT COP RITA"], True, "a sharp police officer in a navy uniform and peaked cap, a flashlight in one hand, a thermos of coffee in the other"),
+    ("cp_tommy", "Kid Fan Tommy", ["KID FAN TOMMY"], True, "a small boy in a Captain Valor fan t-shirt and a cardboard cape, holding a signed photo"),
+    ("cp_jo", "Jogger Jo", ["JOGGER JO"], True, "a fit jogger in an orange tracksuit and sweatband, earbuds in, mid-stride"),
+    ("cp_inn_k", "Nurse Patch", ["NURSE PATCH"], False, "a bubbly city nurse in a white uniform with a superhero-red cross, a bandage on her own cheek"),
+    ("cp_shop_k", "Penny", ["PENNY"], False, "a friendly shopkeeper girl in a blue apron with comic-book pins all over it"),
+    ("chatterly", "Mr. Chatterly", ["MR. CHATTERLY"], False, "a talkative old newsstand vendor in a green visor and cardigan, newspapers under both arms"),
+    ("fitzgerald", "Mrs. Fitzgerald", ["MRS. FITZGERALD"], False, "a sweet old lady in a lilac cardigan with cat hair on it, holding a can of cat food and a sandwich crust"),
+    ("cp_editor", "Gazette Editor", ["EDITOR", "GAZETTE EDITOR"], False, "a gruff newspaper editor with rolled-up sleeves, a pencil behind each ear and a cold cup of coffee"),
+    ("cp_reception", "Steele Tower Receptionist", ["RECEPTIONIST"], False, "a prim police receptionist with a headset and a clipboard, hair in a tight bun"),
+    ("cd_june", "Cadet June", ["CADET JUNE"], True, "a young hero cadet in a yellow and navy training uniform with a cadet badge and a lasso at her belt"),
+    ("cd_marcus", "Cadet Marcus", ["CADET MARCUS"], True, "a big, earnest hero cadet in a yellow and navy training uniform, a shield strapped to his back"),
+    ("cp_domeguard", "Dome Cadet", ["DOME CADET"], False, "a hero cadet in a yellow and navy uniform standing guard with arms folded, a whistle around the neck"),
+    ("cp_fan", "Glitter Card Fan", ["FAN"], False, "a little kid holding a handmade get-well card covered in glitter, crayon on their fingers"),
+    ("cb_kevin", "Youngster Kevin", ["YOUNGSTER KEVIN"], True, "a little boy with a bath towel tied on as a cape, a colander helmet and a big grin"),
+    ("cb_june", "Cosplayer June", ["COSPLAYER JUNE"], True, "a teen cosplayer in a homemade spider costume with eight foam legs, one leg falling off"),
+    ("cb_ty", "River Fisher Ty", ["RIVER FISHER TY"], True, "a laid-back angler in a bucket hat and vest, a fishing rod with a speech-balloon float"),
+    ("cb_mo", "Mail Carrier Mo", ["MAIL CARRIER MO"], True, "a brisk mail carrier in a blue uniform and shorts, a bulging mail bag and a rain hat"),
+    ("ga_kwan", "Chef Kwan", ["CHEF KWAN"], False, "a stocky noodle chef in a white jacket and red headband, a ladle in one hand, steam around him"),
+    ("ga_sax, gr_sax", "Sax Sanchez", ["STREET MUSICIAN SAX SANCHEZ", "SAX SANCHEZ"], True, "a gloomy street musician in a purple suit and fedora, a battered gold saxophone, rain dripping off the hat brim"),
+    ("ga_pete, gr_pete", "Lil' Pete", ["NEWSIE LIL' PETE"], True, "a small loud newsie kid in a flat cap and suspenders, a stack of papers held over his head"),
+    ("ga_rosa", "Rosa", ["ROSA"], False, "a starry-eyed girl in a yellow raincoat clutching a homemade Nightjar mask"),
+    ("ga_gubbins", "Mrs. Gubbins", ["MRS. GUBBINS"], False, "a worried mum in a headscarf and apron holding a grey hoodie she's been knitting"),
+    ("ga_kat", "Pickpocket Kat", ["PICKPOCKET KAT"], True, "a sly girl in a purple hoodie and fingerless gloves, twirling someone's wallet"),
+    ("ga_bruno", "Bouncer Bruno", ["BOUNCER BRUNO"], True, "a huge bouncer in a black t-shirt and sunglasses at night, arms folded, a tiny clipboard"),
+    ("ga_inn_k", "Nurse Mona", ["NURSE MONA"], False, "a warm night-shift nurse with a cardigan over her uniform and a mug of cocoa"),
+    ("ga_shop_k", "Mr. Inkwell", ["MR. INKWELL"], False, "a droopy shopkeeper surrounded by unsold umbrellas, ink stains on his fingers"),
+    ("ga_fumbler", "Mr. Fumble", ["MR. FUMBLE"], False, "a jittery shopkeeper with round glasses and a sweater vest, clutching his till"),
+    ("ga_pruitt", "Mrs. Pruitt", ["MRS. PRUITT"], False, "a gossipy neighbour in hair curlers and a floral robe, leaning out with a teacup"),
+    ("rr_dex", "Rooftop Runner Dex", ["ROOFTOP RUNNER DEX"], True, "a parkour kid in a sky-blue hoodie and taped sneakers, mid-leap pose"),
+    ("rr_mort", "Wannabe Villain Mort", ["WANNABE VILLAIN MORT"], True, "a skinny teen in a too-big purple villain cape and a curly drawn-on mustache, practicing an evil laugh"),
+    ("rr_paige", "Parkour Paige", ["PARKOUR PAIGE"], True, "a sporty girl in a blue tracksuit with chalky hands and a ponytail, crouched on a ledge"),
+    ("rr_walt", "Window Washer Walt", ["WINDOW WASHER WALT"], True, "a window washer in blue overalls and a yellow hard hat, squeegee and bucket, a safety rope"),
+    ("sp_gen1", "Lab Assistant Newt", ["LAB ASSISTANT NEWT"], True, "a nervous lab assistant in a white coat and goggles, clutching a clipboard of safety rules"),
+    ("sp_gen2", "Lab Assistant Voltaire", ["LAB ASSISTANT VOLTAIRE"], True, "a dramatic lab assistant in a white coat with static-frizzed hair, rubber gloves"),
+    ("sp_gen3", "Lab Assistant Hertz", ["LAB ASSISTANT HERTZ"], True, "a tall lab assistant in a white coat with a hard hat and a big wrench"),
+    ("sp_quark", "Dr. Quark", ["DR. QUARK"], False, "a small bespectacled scientist peering at a Pebblox through a magnifying glass"),
+    ("sp_bolte", "Bolt-E", ["BOLT-E"], False, "a friendly boxy grey robot with a screen face showing a smile, one antenna, wheels for feet"),
+    ("sp_ada", "Ada-Mae", ["ADA-MAE"], False, "a little girl in safety goggles holding a smoking model volcano"),
+    ("sp_fizz", "Professor Fizz", ["PROFESSOR FIZZ"], False, "an eccentric professor in a white coat holding a glass jar with a tiny lightning bolt inside"),
+    ("sp_inn_k", "Nurse Ampere", ["NURSE AMPERE"], False, "a peppy nurse with a lightning-bolt hair clip and a stethoscope"),
+    ("sp_shop_k", "Clerk Nils", ["CLERK NILS"], False, "a calm shop clerk wearing a volt-proof rubber cap and a blue apron"),
+    ("sp_thrust, sl_max", "Max Thrust", ["MAX THRUST", "TEST PILOT MAX THRUST"], True, "a cocky test pilot in a red flight suit and silver helmet, a glowing repulsor glove on one hand"),
+    ("sl_igor", "Lab Assistant Igor", ["LAB ASSISTANT IGOR-NOT-THAT-IGOR"], True, "a tall polite lab assistant in a crisp white coat (no hunch at all), neat hair, a tray of test tubes"),
+    ("sl_priya", "Intern Priya", ["INTERN PRIYA"], True, "a bright-eyed intern in an oversized lab coat with rolled sleeves and a lanyard, notebook in hand"),
+    ("hb_lou", "Big Lou", ["BIG LOU"], False, "a huge crane operator in an orange hi-vis vest and hard hat, a lunchbox in one hand"),
+    ("hb_benny", "Dock Worker Benny", ["DOCK WORKER BENNY"], False, "a stocky dockworker in a knit cap and suspenders, packing peanuts stuck to his sweater"),
+    ("hb_sal", "Old Salt Sal", ["OLD SALT SAL"], False, "a weathered old fisherman in a yellow sou'wester and a white beard, a bent fishing rod"),
+    ("hb_ruth", "Captain Ruth", ["CAPTAIN RUTH"], False, "a no-nonsense ferry captain in a navy coat and white captain's hat, a ticket punch on a cord"),
+    ("hb_milo", "Milo", ["MILO"], False, "a kid in rolled-up jeans proudly holding a grumpy shiny rock creature"),
+    ("hb_greta", "Sailor Greta", ["SAILOR GRETA"], True, "a burly sailor woman in a striped shirt and navy cap, an anchor tattoo, a coil of rope"),
+    ("hb_hank", "Scientist Hank", ["SCIENTIST HANK"], True, "a cheerful scientist in a lab coat over a Hawaiian shirt, holding a beaker"),
+    ("hb_inn_k", "Nurse Marina", ["NURSE MARINA"], False, "a seaside nurse with a sailor collar and a towel over one arm"),
+    ("hb_ines", "Harbor Master Ines", ["HARBOR MASTER INES"], False, "a sharp harbor master with binoculars, a navy jacket and a clipboard of shipping lists"),
+    ("mi_whisper", "Madame Whisper", ["MADAME WHISPER"], False, "a dramatic gossip in a feathered hat and long gloves, hand cupped to whisper"),
+    ("mi_lulu", "Academy Student Lulu", ["ACADEMY STUDENT LULU"], False, "a mischievous student in a purple academy blazer, hiding a whoopee cushion behind her back"),
+    ("mi_vex", "Academy Student Vex", ["ACADEMY STUDENT VEX"], False, "a former villain teen in a purple academy blazer holding a bunch of purple flowers"),
+    ("mi_pemberton", "Pemberton", ["PEMBERTON"], False, "a nervous, skinny student in a purple academy blazer with ink-stained fingers and a sketchbook"),
+    ("mi_brick, mi_brick2", "Academy Student Brick", ["ACADEMY STUDENT BRICK", "ACADEMY STUDENT"], True, "a very big, gentle student in a stretched purple academy blazer, practicing a polite bow"),
+    ("mi_clarice", "Academy Student Clarice", ["ACADEMY STUDENT CLARICE"], True, "a theatrical student in a purple academy blazer and a little cape, one finger raised mid-speech"),
+    ("mm_jax", "Reformed Jester Jax", ["REFORMED JESTER JAX"], True, "a lanky ex-villain jester in a red and purple motley suit and bell hat, juggling, an academy badge pinned on"),
+    ("mm_lola", "Reformed Safecracker Lola", ["REFORMED SAFECRACKER LOLA"], True, "a cool ex-safecracker in a black turtleneck and purple academy blazer, a stethoscope around her neck, a stack of books"),
+    ("mm_gemma", "Head Prefect Gemma", ["HEAD PREFECT GEMMA"], True, "a strict head prefect with a gold badge, purple academy blazer and cap, a hall-pass clipboard"),
+    ("mi_inn_k", "Nurse Villainelle", ["NURSE VILLAINELLE"], False, "a reformed-villain nurse in a purple uniform with a pointy collar and a kind smile"),
+    ("mi_shop_k", "Snidely Jr.", ["SNIDELY JR."], False, "a thin shopkeeper with a curly mustache he's trying to make look friendly, a purple waistcoat"),
+    ("sn_mop", "Mr. Mopsworth", ["MR. MOPSWORTH"], False, "a space custodian in a silver jumpsuit with a mop and a bucket that floats slightly"),
+]
+CAP_MOMENTS = [
+    ("SP-CAP-01", "A new hero arrives", "CAP-M01 (arrival)", "night over a comic-book city of tall art-deco towers and glowing billboards: a parking-garage rooftop with a giant searchlight whose red shield symbol is flickering to blank white, a yellow caption box hanging in the sky (blank), the young hero seen from behind"),
+    ("SP-CAP-02", "The cape comes back", "CAP-C1 (Captain Valor)", "a broad grey-haired hero in a red suit holding up a white cape that floods back into bright red from the hem up, a kid with a glittery card cheering, Ben-Day dots and action lines"),
+    ("SP-CAP-03", "The Valor Seal", "after beating Captain Valor", "close-up of a big gloved hand presenting a round bronze seal medallion with a shield emblem, a dome of spotlights and confetti behind"),
+    ("SP-CAP-04", "The capes go blank", "CAP-M02 (start)", "a sunny city plaza where every hero statue's cape is blank white paper, citizens pointing and whispering, a kid reporter with a too-big camera running toward the viewer"),
+    ("SP-CAP-05", "The Nightpip in the pipe", "CAP-M02 (the rescue)", "a rainy neon alley at night: a tiny bat Echo peeking out of a gutter pipe with half its little cape erased white, a kid reporter gasping, puddles reflecting comic panels"),
+    ("SP-CAP-06", "A wild rival appears", "CAP-M07 (Sage on the bridge)", "a bridge made of floating white speech balloons over a river, a grinning kid rival leaping into a fighting pose with a comic 'WHAM' burst behind them (no letters, just the burst shape)"),
+    ("SP-CAP-07", "A figure on the gargoyle", "CAP-M08 (Lexa)", "midnight rain on a city rooftop: a tall woman in a long dark coat stands on a stone gargoyle with her back to us, coat whipping in the wind, lightning splitting the sky"),
+    ("SP-CAP-08", "Pip the babysitter", "the Nightjar's quest", "deep in dark storm drains: a grumpy old bat Echo sitting on a pipe with its wings wrapped around three tiny shivering bat babies, a flashlight beam finding them"),
+    ("SP-CAP-09", "The Roost Seal", "after beating the Nightjar", "close-up of a gloved hand in a dark cowl's shadow presenting a round bronze seal medallion with a bat-wing emblem, clock gears turning behind, rain on the glass"),
+    ("SP-CAP-10", "Lights out in Sparkton", "CAP-M03", "a science district at night as every streetlight goes dark, sparks fly from a lab with a glass dome and a Tesla coil, grunts in grey hoodies carrying off a giant glowing coil"),
+    ("SP-CAP-11", "The Spark Seal", "after beating Dr. Volta", "a frizzy-haired inventor in a lab coat and rocket skates holding out a round bronze seal medallion with a lightning-bolt emblem, crackling electricity everywhere"),
+    ("SP-CAP-12", "The Hero Day Parade", "CAP-M04", "a huge parade in a city plaza: balloons, a marching band with tubas, a float shaped like a giant sandwich, and every giant screen showing a man's monocle"),
+    ("SP-CAP-13", "Tea with the Queen", "CAP-C4 (Mayhem Manor)", "a purple gothic parlour: a tall woman in a crown and black-and-red diamond gown pouring tea with a sly smile, a forged playing card with a grinning crown on the table"),
+    ("SP-CAP-14", "The Mayhem Seal", "after beating Queen Mayhem", "a gloved hand with long nails presenting a round bronze seal medallion with a three-toothed grin emblem, purple curtains and playing cards fluttering"),
+    ("SP-CAP-15", "11:59 at the harbor", "CAP-M05 (start)", "midnight docks with cargo cranes, an abandoned printing plant oozing black ink from under its door, a queen in a crown and a kid rival dropping from a crane"),
+    ("SP-CAP-16", "The newspaper throne", "CAP-M05 (Admin Null)", "a dim office with a throne made of stacked newspapers; a thin man in a grey suit with a monocle and cape slowly turns his swivel chair toward the viewer"),
+    ("SP-CAP-17", "The Sentinel", "CAP-M06 (arrival)", "a silver orbiting watchtower high above a comic-book planet, stars all around, a small figure appearing in a beam of teleporter light"),
+    ("SP-CAP-18", "The stone guardians", "CAP-M06 (Sovereigns' Hall)", "a hall among the stars: two giant cracked white statues, a golden lion-knight with a cape of light and an iron-masked overlord in a hooded cloak, flanking an empty pedestal"),
+    ("SP-CAP-19", "The Blackout Beam", "CAP-M06 (the deck)", "a huge cannon on an observation deck aimed down at a city on a planet, a red crystal glowing inside it, dawn breaking over the planet's edge, a monocled villain with his arms raised"),
+    ("SP-CAP-20", "Capeworth breathes again", "CAP-M06 (the shard returns)", "the red Taleshard glowing on its pedestal as a golden lion-knight and an iron-masked overlord step out of cracked statues, whole and shining; far below, a city's searchlight blazes red"),
+    ("SP-CAP-21", "The Falling City", "CAP-T1 (Aegisor's Trial)", "a golden winged lion-knight with a cape of light rising over a model city whose towers are falling like debris, a shield emblem blazing on its chest"),
+    ("SP-CAP-22", "The Offer", "CAP-T2 (Malefax's Trial)", "an iron-masked overlord in a green hooded cloak holding out a gauntlet full of crackling green power toward the viewer, as if offering a gift"),
+]
+
+# ---------------------------------------------------------------------------
+# Capeworth (built 2026-11-30): buildings from BLD-CAP-60 so Section 5's own Capeworth list keeps most of its numbers,
+# new people from NPC-CAP-100 (Section 3 stops at NPC-CAP-085)
+# ---------------------------------------------------------------------------
+BUILDINGS += [(f"BLD-CAP-{60 + i}", mp, label, w, h, w // 2 + 1, look, roof, wall) for i, (mp, label, w, h, look, roof, wall) in enumerate(CAP_BUILDINGS)]
+NEW_NPCS += [(ids, f"NPC-CAP-{100 + i}", name, battles, look) for i, (ids, name, _sp, battles, look) in enumerate(CAP_NEW)]
+MOMENTS += CAP_MOMENTS
+EXISTING_NPCS += [(ids, _EXIST[k], who[0].title()) for ids, k, who in CAP_EXISTING]
+
 def build(G):
     add, f1, slug = G["add"], G["f1"], G["slug"]
     BASE, BASE_SCENE, WALK_1, PORTRAIT_1, BATTLE_1, ORIGINAL_NPC = (G[k] for k in ("BASE", "BASE_SCENE", "WALK_1", "PORTRAIT_1", "BATTLE_1", "ORIGINAL_NPC"))
@@ -340,10 +502,10 @@ def build(G):
 
     # buildings and objects
     for bid, mp, label, w, h, door, look, roof, wall in BUILDINGS:
-        code = "PRO" if bid.startswith("BLD-PRO") else "SAK"
+        code = bid.split("-")[1]
         dtxt = (f"The front door is in the BOTTOM row of the building, in tile column {door} of {w} counting from the left, and opens straight toward the viewer."
                 if door else "It has no door on this side.")
-        shape = "a sweeping curved Japanese-style tiled roof" if code == "SAK" else "a storybook pitched roof"
+        shape = {"SAK": "a sweeping curved Japanese-style tiled roof", "CAP": "a bold comic-book city roofline (flat roofs, cornices, water tanks or a spire, thick ink outlines and Ben-Day dot shading)"}.get(code, "a storybook pitched roof")
         add(S, bid, f"{label} (building, {w} x {h} tiles)",
             f"{BASE} One single building, alone, seen from the classic high top-down 3/4 RPG town camera (you see the roof from above and the front wall). "
             f"The picture's shape is exactly {w} wide by {h} tall (one map tile = one square; imagine a {w} x {h} grid of squares). The building fills the picture edge to edge "
@@ -361,17 +523,18 @@ def build(G):
     # people
     for ids, nid, name, battles, look in NEW_NPCS:
         body = f"Character: {name}. Look: {look}."
-        base_dir = "assets/npcs/sakuraden"
-        add(S, nid + "-W", f"{name}: walking sheet", f"{BASE} {WALK_1} {body} {style('SAK')} {ORIGINAL_NPC}",
-            [f1(nid + "-W", "npc_walk", "SAK", name, f"{FRAME_W*3} x {FRAME_H*3} (9 frames of {FRAME_W} x {FRAME_H})", f"{base_dir}/{nid}-W_{slug(name)}.png")],
-            realm="SAK", group="C. People in the game who had no prompt yet", note=f"Game NPC id: {ids}.")
-        add(S, nid + "-P", f"{name}: portrait", f"{BASE} {PORTRAIT_1} {body} Match the walking sheet {nid}-W. {style('SAK')}",
-            [f1(nid + "-P", "npc_portrait", "SAK", name, f"{PORTRAIT} x {PORTRAIT}", f"{base_dir}/{nid}-P_{slug(name)}.png")],
-            realm="SAK", group="C. People in the game who had no prompt yet")
+        code = nid.split("-")[1]
+        base_dir = {"SAK": "assets/npcs/sakuraden", "CAP": "assets/npcs/capeworth"}.get(code, "assets/npcs/prologue")
+        add(S, nid + "-W", f"{name}: walking sheet", f"{BASE} {WALK_1} {body} {style(code)} {ORIGINAL_NPC}",
+            [f1(nid + "-W", "npc_walk", code, name, f"{FRAME_W*3} x {FRAME_H*3} (9 frames of {FRAME_W} x {FRAME_H})", f"{base_dir}/{nid}-W_{slug(name)}.png")],
+            realm=code, group="C. People in the game who had no prompt yet", note=f"Game NPC id: {ids}.")
+        add(S, nid + "-P", f"{name}: portrait", f"{BASE} {PORTRAIT_1} {body} Match the walking sheet {nid}-W. {style(code)}",
+            [f1(nid + "-P", "npc_portrait", code, name, f"{PORTRAIT} x {PORTRAIT}", f"{base_dir}/{nid}-P_{slug(name)}.png")],
+            realm=code, group="C. People in the game who had no prompt yet")
         if battles:
-            add(S, nid + "-B", f"{name}: battle sprite", f"{BASE} {BATTLE_1} {body} Match the walking sheet {nid}-W. {style('SAK')}",
-                [f1(nid + "-B", "npc_battle", "SAK", name, f"{BATTLE_W} x {BATTLE_H}", f"{base_dir}/{nid}-B_{slug(name)}.png")],
-                realm="SAK", group="C. People in the game who had no prompt yet")
+            add(S, nid + "-B", f"{name}: battle sprite", f"{BASE} {BATTLE_1} {body} Match the walking sheet {nid}-W. {style(code)}",
+                [f1(nid + "-B", "npc_battle", code, name, f"{BATTLE_W} x {BATTLE_H}", f"{base_dir}/{nid}-B_{slug(name)}.png")],
+                realm=code, group="C. People in the game who had no prompt yet")
 
     # story moments
     for sid, title, when, pic in MOMENTS:
@@ -383,7 +546,7 @@ def build(G):
 
 
 def intro_lines(G):
-    L = ["Everything below is what the game draws **today** (Prologue Village and Sakuraden), in shapes the game can cut up and use the moment the file lands "
+    L = ["Everything below is what the game draws **today** (Prologue Village, Sakuraden and Capeworth), in shapes the game can cut up and use the moment the file lands "
          "(the game keeps its drawn stand-ins until then). Make this section first, top to bottom.", "",
          "**People already in Section 3 that the game uses now** (make these from Section 3; the game picks them up by these IDs):", "",
          "| In the game | Art ID | Who |", "|---|---|---|"]

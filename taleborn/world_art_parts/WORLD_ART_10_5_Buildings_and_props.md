@@ -485,344 +485,288 @@ Detailed high-resolution pixel art game asset in the style of a Game Boy Advance
 
 ### Capeworth
 
-**BLD-CAP-01: Healing Inn**  
-Final size: 640 x 896 (5 x 4 tile footprint + 3 tiles of roof/height). File: `assets/buildings/capeworth/BLD-CAP-01_healing_inn.png`  
-_Door: bottom row, column 3 of 5._
-
-```
-Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 5 tiles wide x 4 tiles deep, the roof and upper parts may rise up to 3 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 3 counted from the left (draw it clearly, it is where the player walks in). Building: Healing Inn (Capeworth, at every town). What it is: the realm's Healing Inn: free healing, warm windows, a heart-and-quill sign shape (no letters). Realm style: a comic-book city: bold ink outlines, halftone dot shading, skyscrapers, rooftops with water towers, rainy crime alleys, a science district, harbor docks. Realm colors: comic-book primaries (red, blue, yellow), halftone dots, bold ink outlines. Signs are blank shapes (no letters).
-```
-
-**BLD-CAP-02: Ink Shop**  
-Final size: 640 x 896 (5 x 4 tile footprint + 3 tiles of roof/height). File: `assets/buildings/capeworth/BLD-CAP-02_ink_shop.png`  
-_Door: bottom row, column 3 of 5._
-
-```
-Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 5 tiles wide x 4 tiles deep, the roof and upper parts may rise up to 3 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 3 counted from the left (draw it clearly, it is where the player walks in). Building: Ink Shop (Capeworth, at every town). What it is: the realm's Ink Shop: ink bottles in the window, an ink-drop sign shape (no letters). Realm style: a comic-book city: bold ink outlines, halftone dot shading, skyscrapers, rooftops with water towers, rainy crime alleys, a science district, harbor docks. Realm colors: comic-book primaries (red, blue, yellow), halftone dots, bold ink outlines. Signs are blank shapes (no letters).
-```
-
-**BLD-CAP-03: Small house A**  
-Final size: 1152 x 1280 (9 x 6 tile footprint + 4 tiles of roof/height). File: `assets/buildings/capeworth/BLD-CAP-03_small_house_a.png`  
+**BLD-CAP-01: Small house A**  
+Final size: 1152 x 1280 (9 x 6 tile footprint + 4 tiles of roof/height). File: `assets/buildings/capeworth/BLD-CAP-01_small_house_a.png`  
 _Door: bottom row, column 5 of 9._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 9 tiles wide x 6 tiles deep, the roof and upper parts may rise up to 4 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 5 counted from the left (draw it clearly, it is where the player walks in). Building: Small house A (Capeworth, at towns). What it is: a typical small home of this realm. Realm style: a comic-book city: bold ink outlines, halftone dot shading, skyscrapers, rooftops with water towers, rainy crime alleys, a science district, harbor docks. Realm colors: comic-book primaries (red, blue, yellow), halftone dots, bold ink outlines. Signs are blank shapes (no letters).
 ```
 
-**BLD-CAP-04: Small house B**  
-Final size: 1152 x 1280 (9 x 6 tile footprint + 4 tiles of roof/height). File: `assets/buildings/capeworth/BLD-CAP-04_small_house_b.png`  
+**BLD-CAP-02: Small house B**  
+Final size: 1152 x 1280 (9 x 6 tile footprint + 4 tiles of roof/height). File: `assets/buildings/capeworth/BLD-CAP-02_small_house_b.png`  
 _Door: bottom row, column 5 of 9._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 9 tiles wide x 6 tiles deep, the roof and upper parts may rise up to 4 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 5 counted from the left (draw it clearly, it is where the player walks in). Building: Small house B (Capeworth, at towns). What it is: a second typical home, different roof and color. Realm style: a comic-book city: bold ink outlines, halftone dot shading, skyscrapers, rooftops with water towers, rainy crime alleys, a science district, harbor docks. Realm colors: comic-book primaries (red, blue, yellow), halftone dots, bold ink outlines. Signs are blank shapes (no letters).
 ```
 
-**BLD-CAP-05: Large house**  
-Final size: 640 x 896 (5 x 4 tile footprint + 3 tiles of roof/height). File: `assets/buildings/capeworth/BLD-CAP-05_large_house.png`  
+**BLD-CAP-03: Large house**  
+Final size: 640 x 896 (5 x 4 tile footprint + 3 tiles of roof/height). File: `assets/buildings/capeworth/BLD-CAP-03_large_house.png`  
 _Door: bottom row, column 3 of 5._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 5 tiles wide x 4 tiles deep, the roof and upper parts may rise up to 3 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 3 counted from the left (draw it clearly, it is where the player walks in). Building: Large house (Capeworth, at towns). What it is: a bigger two-story home of this realm. Realm style: a comic-book city: bold ink outlines, halftone dot shading, skyscrapers, rooftops with water towers, rainy crime alleys, a science district, harbor docks. Realm colors: comic-book primaries (red, blue, yellow), halftone dots, bold ink outlines. Signs are blank shapes (no letters).
 ```
 
-**BLD-CAP-06: Rift Gate arrival point**  
-Final size: 512 x 640 (4 x 2 tile footprint + 3 tiles of roof/height). File: `assets/buildings/capeworth/BLD-CAP-06_rift_gate_arrival_point.png`  
+**BLD-CAP-04: Rift Gate arrival point**  
+Final size: 512 x 640 (4 x 2 tile footprint + 3 tiles of roof/height). File: `assets/buildings/capeworth/BLD-CAP-04_rift_gate_arrival_point.png`  
 _Door: bottom row, column 2 of 4._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 4 tiles wide x 2 tiles deep, the roof and upper parts may rise up to 3 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 2 counted from the left (draw it clearly, it is where the player walks in). Building: Rift Gate arrival point (Capeworth, at where the Margin opens). What it is: the realm's Rift Gate arrival structure in this realm's style, with a glowing portal space. Realm style: a comic-book city: bold ink outlines, halftone dot shading, skyscrapers, rooftops with water towers, rainy crime alleys, a science district, harbor docks. Realm colors: comic-book primaries (red, blue, yellow), halftone dots, bold ink outlines. Signs are blank shapes (no letters).
 ```
 
-**BLD-CAP-07: Valor Dome**  
-Final size: 768 x 896 (6 x 4 tile footprint + 3 tiles of roof/height). File: `assets/buildings/capeworth/BLD-CAP-07_valor_dome.png`  
-_Door: bottom row, column 3 of 6._
-
-```
-Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 6 tiles wide x 4 tiles deep, the roof and upper parts may rise up to 3 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 3 counted from the left (draw it clearly, it is where the player walks in). Building: Valor Dome (Capeworth, at Splash Page Plaza). From the story: Town (downtown hub). Healing Inn, Ink Shop, the Valor Dome (Captain Valor), Hero Hotline booth, Back Issues comic shop, Steele Tower. Realm style: a comic-book city: bold ink outlines, halftone dot shading, skyscrapers, rooftops with water towers, rainy crime alleys, a science district, harbor docks. Realm colors: comic-book primaries (red, blue, yellow), halftone dots, bold ink outlines. Signs are blank shapes (no letters).
-```
-
-**BLD-CAP-08: Hero Hotline booth**  
-Final size: 256 x 512 (2 x 2 tile footprint + 2 tiles of roof/height). File: `assets/buildings/capeworth/BLD-CAP-08_hero_hotline_booth.png`  
+**BLD-CAP-05: Hero Hotline booth**  
+Final size: 256 x 512 (2 x 2 tile footprint + 2 tiles of roof/height). File: `assets/buildings/capeworth/BLD-CAP-05_hero_hotline_booth.png`  
 _Door: bottom row, column 1 of 2._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 2 tiles wide x 2 tiles deep, the roof and upper parts may rise up to 2 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 1 counted from the left (draw it clearly, it is where the player walks in). Building: Hero Hotline booth (Capeworth, at Splash Page Plaza). From the story: Town (downtown hub). Healing Inn, Ink Shop, the Valor Dome (Captain Valor), Hero Hotline booth, Back Issues comic shop, Steele Tower. Realm style: a comic-book city: bold ink outlines, halftone dot shading, skyscrapers, rooftops with water towers, rainy crime alleys, a science district, harbor docks. Realm colors: comic-book primaries (red, blue, yellow), halftone dots, bold ink outlines. Signs are blank shapes (no letters).
 ```
 
-**BLD-CAP-09: Back Issues comic shop**  
-Final size: 640 x 896 (5 x 4 tile footprint + 3 tiles of roof/height). File: `assets/buildings/capeworth/BLD-CAP-09_back_issues_comic_shop.png`  
+**BLD-CAP-06: Back Issues comic shop**  
+Final size: 640 x 896 (5 x 4 tile footprint + 3 tiles of roof/height). File: `assets/buildings/capeworth/BLD-CAP-06_back_issues_comic_shop.png`  
 _Door: bottom row, column 3 of 5._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 5 tiles wide x 4 tiles deep, the roof and upper parts may rise up to 3 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 3 counted from the left (draw it clearly, it is where the player walks in). Building: Back Issues comic shop (Capeworth, at Splash Page Plaza). From the story: Town (downtown hub). Healing Inn, Ink Shop, the Valor Dome (Captain Valor), Hero Hotline booth, Back Issues comic shop, Steele Tower. Realm style: a comic-book city: bold ink outlines, halftone dot shading, skyscrapers, rooftops with water towers, rainy crime alleys, a science district, harbor docks. Realm colors: comic-book primaries (red, blue, yellow), halftone dots, bold ink outlines. Signs are blank shapes (no letters).
 ```
 
-**BLD-CAP-10: Steele Tower**  
-Final size: 512 x 1152 (4 x 3 tile footprint + 6 tiles of roof/height). File: `assets/buildings/capeworth/BLD-CAP-10_steele_tower.png`  
-_Door: bottom row, column 2 of 4._
-
-```
-Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 4 tiles wide x 3 tiles deep, the roof and upper parts may rise up to 6 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 2 counted from the left (draw it clearly, it is where the player walks in). Building: Steele Tower (Capeworth, at Splash Page Plaza). From the story: Town (downtown hub). Healing Inn, Ink Shop, the Valor Dome (Captain Valor), Hero Hotline booth, Back Issues comic shop, Steele Tower. Realm style: a comic-book city: bold ink outlines, halftone dot shading, skyscrapers, rooftops with water towers, rainy crime alleys, a science district, harbor docks. Realm colors: comic-book primaries (red, blue, yellow), halftone dots, bold ink outlines. Signs are blank shapes (no letters).
-```
-
-**BLD-CAP-11: Speech Bubble Bridge**  
-Final size: 512 x 640 (4 x 2 tile footprint + 3 tiles of roof/height). File: `assets/buildings/capeworth/BLD-CAP-11_speech_bubble_bridge.png`  
+**BLD-CAP-07: Speech Bubble Bridge**  
+Final size: 512 x 640 (4 x 2 tile footprint + 3 tiles of roof/height). File: `assets/buildings/capeworth/BLD-CAP-07_speech_bubble_bridge.png`  
 _Door: bottom row, column 2 of 4._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 4 tiles wide x 2 tiles deep, the roof and upper parts may rise up to 3 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 2 counted from the left (draw it clearly, it is where the player walks in). Building: Speech Bubble Bridge (Capeworth, at Speech Bubble Bridge). From the story: Then Lucius looks up at the city skyline, and the Speech Bubble Bridge in the distance. Far off, the Speech Bubble Bridge rises three feet, wobbles, and settles back. Around it: Route C1. Big bridge of floating speech bubbles over the river. Wild Echoes, rookie trainers. Realm style: a comic-book city: bold ink outlines, halftone dot shading, skyscrapers, rooftops with water towers, rainy crime alleys, a science district, harbor docks. Realm colors: comic-book primaries (red, blue, yellow), halftone dots, bold ink outlines. Signs are blank shapes (no letters).
 ```
 
-**BLD-CAP-12: Volta Labs**  
-Final size: 768 x 896 (6 x 4 tile footprint + 3 tiles of roof/height). File: `assets/buildings/capeworth/BLD-CAP-12_volta_labs.png`  
-_Door: bottom row, column 3 of 6._
-
-```
-Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 6 tiles wide x 4 tiles deep, the roof and upper parts may rise up to 3 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 3 counted from the left (draw it clearly, it is where the player walks in). Building: Volta Labs (Capeworth, at Sparkton). From the story: Town (science district). Volta Labs (the secret lab, Dr. Volta), Max Thrust's Test Range (Repulse Beam tutor), Swap-Shop Sally's trade counter. Realm style: a comic-book city: bold ink outlines, halftone dot shading, skyscrapers, rooftops with water towers, rainy crime alleys, a science district, harbor docks. Realm colors: comic-book primaries (red, blue, yellow), halftone dots, bold ink outlines. Signs are blank shapes (no letters).
-```
-
-**BLD-CAP-13: Glint Museum**  
-Final size: 1152 x 1280 (9 x 6 tile footprint + 4 tiles of roof/height). File: `assets/buildings/capeworth/BLD-CAP-13_glint_museum.png`  
-_Door: bottom row, column 5 of 9._
-
-```
-Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 9 tiles wide x 6 tiles deep, the roof and upper parts may rise up to 4 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 5 counted from the left (draw it clearly, it is where the player walks in). Building: Glint Museum (Capeworth, at Halftone Harbor). From the story: Route C3. Docks, cargo cranes, the Glint Museum (Curator Opal), the ferry to Mayhem Isle. Realm style: a comic-book city: bold ink outlines, halftone dot shading, skyscrapers, rooftops with water towers, rainy crime alleys, a science district, harbor docks. Realm colors: comic-book primaries (red, blue, yellow), halftone dots, bold ink outlines. Signs are blank shapes (no letters).
-```
-
-**BLD-CAP-14: Mayhem Manor**  
-Final size: 1152 x 1280 (9 x 6 tile footprint + 4 tiles of roof/height). File: `assets/buildings/capeworth/BLD-CAP-14_mayhem_manor.png`  
-_Door: bottom row, column 5 of 9._
-
-```
-Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 9 tiles wide x 6 tiles deep, the roof and upper parts may rise up to 4 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 5 counted from the left (draw it clearly, it is where the player walks in). Building: Mayhem Manor (Capeworth, at Mayhem Isle). From the story: Town (the old villain's lair). Mayhem Manor, now Queen Mayhem's Reform Academy (Chapter Master). The Boardwalk of Bad Ideas, Phoenix Point lighthouse. Realm style: a comic-book city: bold ink outlines, halftone dot shading, skyscrapers, rooftops with water towers, rainy crime alleys, a science district, harbor docks. Realm colors: comic-book primaries (red, blue, yellow), halftone dots, bold ink outlines. Signs are blank shapes (no letters).
-```
-
-**BLD-CAP-15: Phoenix Point lighthouse**  
-Final size: 512 x 1152 (4 x 3 tile footprint + 6 tiles of roof/height). File: `assets/buildings/capeworth/BLD-CAP-15_phoenix_point_lighthouse.png`  
+**BLD-CAP-08: Phoenix Point lighthouse**  
+Final size: 512 x 1152 (4 x 3 tile footprint + 6 tiles of roof/height). File: `assets/buildings/capeworth/BLD-CAP-08_phoenix_point_lighthouse.png`  
 _Door: bottom row, column 2 of 4._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 4 tiles wide x 3 tiles deep, the roof and upper parts may rise up to 6 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 2 counted from the left (draw it clearly, it is where the player walks in). Building: Phoenix Point lighthouse (Capeworth, at Mayhem Isle). From the story: Town (the old villain's lair). Mayhem Manor, now Queen Mayhem's Reform Academy (Chapter Master). The Boardwalk of Bad Ideas, Phoenix Point lighthouse. Realm style: a comic-book city: bold ink outlines, halftone dot shading, skyscrapers, rooftops with water towers, rainy crime alleys, a science district, harbor docks. Realm colors: comic-book primaries (red, blue, yellow), halftone dots, bold ink outlines. Signs are blank shapes (no letters).
 ```
 
-**BLD-CAP-16: Valor Vault**  
-Final size: 768 x 896 (6 x 4 tile footprint + 3 tiles of roof/height). File: `assets/buildings/capeworth/BLD-CAP-16_valor_vault.png`  
+**BLD-CAP-09: Valor Vault**  
+Final size: 768 x 896 (6 x 4 tile footprint + 3 tiles of roof/height). File: `assets/buildings/capeworth/BLD-CAP-09_valor_vault.png`  
 _Door: bottom row, column 3 of 6._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 6 tiles wide x 4 tiles deep, the roof and upper parts may rise up to 3 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 3 counted from the left (draw it clearly, it is where the player walks in). Building: Valor Vault (Capeworth, at The Sentinel). From the story: The city's heart story is the Valor Taleshard (red), kept in the Valor Vault aboard the Sentinel, a watchtower that orbits high above the skyline. Around it: Dungeon / landmark. The orbiting watchtower. Reached by the Steele Tower teleporter. The Valor Vault, the Sovereigns' Hall. Realm style: a comic-book city: bold ink outlines, halftone dot shading, skyscrapers, rooftops with water towers, rainy crime alleys, a science district, harbor docks. Realm colors: comic-book primaries (red, blue, yellow), halftone dots, bold ink outlines. Signs are blank shapes (no letters).
 ```
 
-**BLD-CAP-17: Sovereigns' Hall**  
-Final size: 1152 x 1280 (9 x 6 tile footprint + 4 tiles of roof/height). File: `assets/buildings/capeworth/BLD-CAP-17_sovereigns_hall.png`  
+**BLD-CAP-10: Sovereigns' Hall**  
+Final size: 1152 x 1280 (9 x 6 tile footprint + 4 tiles of roof/height). File: `assets/buildings/capeworth/BLD-CAP-10_sovereigns_hall.png`  
 _Door: bottom row, column 5 of 9._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 9 tiles wide x 6 tiles deep, the roof and upper parts may rise up to 4 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 5 counted from the left (draw it clearly, it is where the player walks in). Building: Sovereigns' Hall (Capeworth, at The Sentinel). From the story: Dungeon / landmark. The orbiting watchtower. Reached by the Steele Tower teleporter. The Valor Vault, the Sovereigns' Hall. Realm style: a comic-book city: bold ink outlines, halftone dot shading, skyscrapers, rooftops with water towers, rainy crime alleys, a science district, harbor docks. Realm colors: comic-book primaries (red, blue, yellow), halftone dots, bold ink outlines. Signs are blank shapes (no letters).
 ```
 
-**BLD-CAP-18: Hemline's Costume Works**  
-Final size: 1152 x 1280 (9 x 6 tile footprint + 4 tiles of roof/height). File: `assets/buildings/capeworth/BLD-CAP-18_hemlines_costume_works.png`  
+**BLD-CAP-11: Hemline's Costume Works**  
+Final size: 1152 x 1280 (9 x 6 tile footprint + 4 tiles of roof/height). File: `assets/buildings/capeworth/BLD-CAP-11_hemlines_costume_works.png`  
 _Door: bottom row, column 5 of 9._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 9 tiles wide x 6 tiles deep, the roof and upper parts may rise up to 4 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 5 counted from the left (draw it clearly, it is where the player walks in). Building: Hemline's Costume Works (Capeworth, at Seam Street). From the story: Shopping street. Hemline's Costume Works (Madame Hemline, gear and dyes), Dialo's Phone Repair (Old Ruben Dialo), the Capeworth Courthouse (Judge Verity Gavelle), Firehouse No. 9 (Fire Chief Hettie Hydrant). Realm style: a comic-book city: bold ink outlines, halftone dot shading, skyscrapers, rooftops with water towers, rainy crime alleys, a science district, harbor docks. Realm colors: comic-book primaries (red, blue, yellow), halftone dots, bold ink outlines. Signs are blank shapes (no letters).
 ```
 
-**BLD-CAP-19: Capeworth Courthouse**  
-Final size: 1152 x 1280 (9 x 6 tile footprint + 4 tiles of roof/height). File: `assets/buildings/capeworth/BLD-CAP-19_capeworth_courthouse.png`  
+**BLD-CAP-12: Capeworth Courthouse**  
+Final size: 1152 x 1280 (9 x 6 tile footprint + 4 tiles of roof/height). File: `assets/buildings/capeworth/BLD-CAP-12_capeworth_courthouse.png`  
 _Door: bottom row, column 5 of 9._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 9 tiles wide x 6 tiles deep, the roof and upper parts may rise up to 4 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 5 counted from the left (draw it clearly, it is where the player walks in). Building: Capeworth Courthouse (Capeworth, at Seam Street). From the story: Shopping street. Hemline's Costume Works (Madame Hemline, gear and dyes), Dialo's Phone Repair (Old Ruben Dialo), the Capeworth Courthouse (Judge Verity Gavelle), Firehouse No. 9 (Fire Chief Hettie Hydrant). Realm style: a comic-book city: bold ink outlines, halftone dot shading, skyscrapers, rooftops with water towers, rainy crime alleys, a science district, harbor docks. Realm colors: comic-book primaries (red, blue, yellow), halftone dots, bold ink outlines. Signs are blank shapes (no letters).
 ```
 
-**BLD-CAP-20: Firehouse No. 9**  
-Final size: 640 x 896 (5 x 4 tile footprint + 3 tiles of roof/height). File: `assets/buildings/capeworth/BLD-CAP-20_firehouse_no_9.png`  
+**BLD-CAP-13: Firehouse No. 9**  
+Final size: 640 x 896 (5 x 4 tile footprint + 3 tiles of roof/height). File: `assets/buildings/capeworth/BLD-CAP-13_firehouse_no_9.png`  
 _Door: bottom row, column 3 of 5._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 5 tiles wide x 4 tiles deep, the roof and upper parts may rise up to 3 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 3 counted from the left (draw it clearly, it is where the player walks in). Building: Firehouse No. 9 (Capeworth, at Seam Street). From the story: Shopping street. Hemline's Costume Works (Madame Hemline, gear and dyes), Dialo's Phone Repair (Old Ruben Dialo), the Capeworth Courthouse (Judge Verity Gavelle), Firehouse No. 9 (Fire Chief Hettie Hydrant). Realm style: a comic-book city: bold ink outlines, halftone dot shading, skyscrapers, rooftops with water towers, rainy crime alleys, a science district, harbor docks. Realm colors: comic-book primaries (red, blue, yellow), halftone dots, bold ink outlines. Signs are blank shapes (no letters).
 ```
 
-**BLD-CAP-21: Nimbus Fairweather's climate lab**  
-Final size: 768 x 896 (6 x 4 tile footprint + 3 tiles of roof/height). File: `assets/buildings/capeworth/BLD-CAP-21_nimbus_fairweathers_climate_lab.png`  
+**BLD-CAP-14: Nimbus Fairweather's climate lab**  
+Final size: 768 x 896 (6 x 4 tile footprint + 3 tiles of roof/height). File: `assets/buildings/capeworth/BLD-CAP-14_nimbus_fairweathers_climate_lab.png`  
 _Door: bottom row, column 3 of 6._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 6 tiles wide x 4 tiles deep, the roof and upper parts may rise up to 3 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 3 counted from the left (draw it clearly, it is where the player walks in). Building: Nimbus Fairweather's climate lab (Capeworth, at The Weather Dome). From the story: Indoor landmark. Dr. Nimbus Fairweather's climate lab. Four weather rooms (Rain, Storm, Snow, Blizzard) and a sunny lobby. Realm style: a comic-book city: bold ink outlines, halftone dot shading, skyscrapers, rooftops with water towers, rainy crime alleys, a science district, harbor docks. Realm colors: comic-book primaries (red, blue, yellow), halftone dots, bold ink outlines. Signs are blank shapes (no letters).
 ```
 
-**BLD-CAP-22: The Weather Dome**  
-Final size: 768 x 896 (6 x 4 tile footprint + 3 tiles of roof/height). File: `assets/buildings/capeworth/BLD-CAP-22_the_weather_dome.png`  
+**BLD-CAP-15: The Weather Dome**  
+Final size: 768 x 896 (6 x 4 tile footprint + 3 tiles of roof/height). File: `assets/buildings/capeworth/BLD-CAP-15_the_weather_dome.png`  
 _Door: bottom row, column 3 of 6._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 6 tiles wide x 4 tiles deep, the roof and upper parts may rise up to 3 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 3 counted from the left (draw it clearly, it is where the player walks in). Building: The Weather Dome (Capeworth, at The Weather Dome). From the story: Indoor landmark. Dr. Nimbus Fairweather's climate lab. Four weather rooms (Rain, Storm, Snow, Blizzard) and a sunny lobby. Realm style: a comic-book city: bold ink outlines, halftone dot shading, skyscrapers, rooftops with water towers, rainy crime alleys, a science district, harbor docks. Realm colors: comic-book primaries (red, blue, yellow), halftone dots, bold ink outlines. Signs are blank shapes (no letters).
 ```
 
-**BLD-CAP-23: Professor Sprig's stilt house**  
-Final size: 640 x 896 (5 x 4 tile footprint + 3 tiles of roof/height). File: `assets/buildings/capeworth/BLD-CAP-23_professor_sprigs_stilt_house.png`  
+**BLD-CAP-16: Professor Sprig's stilt house**  
+Final size: 640 x 896 (5 x 4 tile footprint + 3 tiles of roof/height). File: `assets/buildings/capeworth/BLD-CAP-16_professor_sprigs_stilt_house.png`  
 _Door: bottom row, column 3 of 5._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 5 tiles wide x 4 tiles deep, the roof and upper parts may rise up to 3 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 3 counted from the left (draw it clearly, it is where the player walks in). Building: Professor Sprig's stilt house (Capeworth, at Bramblemire Bayou). From the story: Route-style swamp. Boardwalk paths over green water, cypress trees, fireflies, Professor Sprig's stilt house, Mama Lucine's porch, the Old Guardian's Tree. Realm style: a comic-book city: bold ink outlines, halftone dot shading, skyscrapers, rooftops with water towers, rainy crime alleys, a science district, harbor docks. Realm colors: comic-book primaries (red, blue, yellow), halftone dots, bold ink outlines. Signs are blank shapes (no letters).
 ```
 
-**BLD-CAP-24: Old Guardian's Tree**  
-Final size: 768 x 896 (6 x 4 tile footprint + 3 tiles of roof/height). File: `assets/buildings/capeworth/BLD-CAP-24_old_guardians_tree.png`  
+**BLD-CAP-17: Old Guardian's Tree**  
+Final size: 768 x 896 (6 x 4 tile footprint + 3 tiles of roof/height). File: `assets/buildings/capeworth/BLD-CAP-17_old_guardians_tree.png`  
 _Door: bottom row, column 3 of 6._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 6 tiles wide x 4 tiles deep, the roof and upper parts may rise up to 3 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 3 counted from the left (draw it clearly, it is where the player walks in). Building: Old Guardian's Tree (Capeworth, at Bramblemire Bayou). From the story: Route-style swamp. Boardwalk paths over green water, cypress trees, fireflies, Professor Sprig's stilt house, Mama Lucine's porch, the Old Guardian's Tree. Realm style: a comic-book city: bold ink outlines, halftone dot shading, skyscrapers, rooftops with water towers, rainy crime alleys, a science district, harbor docks. Realm colors: comic-book primaries (red, blue, yellow), halftone dots, bold ink outlines. Signs are blank shapes (no letters).
 ```
 
-**BLD-CAP-25: Mags McCoy's camp**  
-Final size: 768 x 896 (6 x 4 tile footprint + 3 tiles of roof/height). File: `assets/buildings/capeworth/BLD-CAP-25_mags_mccoys_camp.png`  
+**BLD-CAP-18: Mags McCoy's camp**  
+Final size: 768 x 896 (6 x 4 tile footprint + 3 tiles of roof/height). File: `assets/buildings/capeworth/BLD-CAP-18_mags_mccoys_camp.png`  
 _Door: bottom row, column 3 of 6._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 6 tiles wide x 4 tiles deep, the roof and upper parts may rise up to 3 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 3 counted from the left (draw it clearly, it is where the player walks in). Building: Mags McCoy's camp (Capeworth, at The Reject Pile). From the story: Dungeon floor. A huge cave of crumpled, unprinted pages. Rejected-draft Echoes (sketch-colored Dread types) roam here. Mags McCoy's camp. The arc's Proof Press (CAP-S44). Realm style: a comic-book city: bold ink outlines, halftone dot shading, skyscrapers, rooftops with water towers, rainy crime alleys, a science district, harbor docks. Realm colors: comic-book primaries (red, blue, yellow), halftone dots, bold ink outlines. Signs are blank shapes (no letters).
 ```
 
-**BLD-CAP-26: Statue of the First Hero**  
-Final size: 512 x 1536 (4 x 4 tile footprint + 8 tiles of roof/height). File: `assets/buildings/capeworth/BLD-CAP-26_statue_of_the_first_hero.png`  
+**BLD-CAP-19: Statue of the First Hero**  
+Final size: 512 x 1536 (4 x 4 tile footprint + 8 tiles of roof/height). File: `assets/buildings/capeworth/BLD-CAP-19_statue_of_the_first_hero.png`  
 _Door: bottom row, column 2 of 4._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 4 tiles wide x 4 tiles deep, the roof and upper parts may rise up to 8 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 2 counted from the left (draw it clearly, it is where the player walks in). Building: Statue of the First Hero (Capeworth, at Liberty Plaza). From the story: a huge bronze statue of an original caped hero holding a torch-like star, on a tall granite base. Realm style: a comic-book city: bold ink outlines, halftone dot shading, skyscrapers, rooftops with water towers, rainy crime alleys, a science district, harbor docks. Realm colors: comic-book primaries (red, blue, yellow), halftone dots, bold ink outlines. Signs are blank shapes (no letters).
 ```
 
-**BLD-CAP-27: City Hall**  
-Final size: 1280 x 1536 (10 x 6 tile footprint + 6 tiles of roof/height). File: `assets/buildings/capeworth/BLD-CAP-27_city_hall.png`  
+**BLD-CAP-20: City Hall**  
+Final size: 1280 x 1536 (10 x 6 tile footprint + 6 tiles of roof/height). File: `assets/buildings/capeworth/BLD-CAP-20_city_hall.png`  
 _Door: bottom row, column 5 of 10._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 10 tiles wide x 6 tiles deep, the roof and upper parts may rise up to 6 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 5 counted from the left (draw it clearly, it is where the player walks in). Building: City Hall (Capeworth, at downtown). From the story: a grand domed city hall with columns and wide steps. Realm style: a comic-book city: bold ink outlines, halftone dot shading, skyscrapers, rooftops with water towers, rainy crime alleys, a science district, harbor docks. Realm colors: comic-book primaries (red, blue, yellow), halftone dots, bold ink outlines. Signs are blank shapes (no letters).
 ```
 
-**BLD-CAP-28: Skyscraper with water tower**  
-Final size: 640 x 1792 (5 x 4 tile footprint + 10 tiles of roof/height). File: `assets/buildings/capeworth/BLD-CAP-28_skyscraper_with_water_tower.png`  
+**BLD-CAP-21: Skyscraper with water tower**  
+Final size: 640 x 1792 (5 x 4 tile footprint + 10 tiles of roof/height). File: `assets/buildings/capeworth/BLD-CAP-21_skyscraper_with_water_tower.png`  
 _Door: bottom row, column 3 of 5._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 5 tiles wide x 4 tiles deep, the roof and upper parts may rise up to 10 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 3 counted from the left (draw it clearly, it is where the player walks in). Building: Skyscraper with water tower (Capeworth, at downtown). From the story: a tall brick skyscraper with a water tower and a blinking antenna on its roof. Realm style: a comic-book city: bold ink outlines, halftone dot shading, skyscrapers, rooftops with water towers, rainy crime alleys, a science district, harbor docks. Realm colors: comic-book primaries (red, blue, yellow), halftone dots, bold ink outlines. Signs are blank shapes (no letters).
 ```
 
-**BLD-CAP-29: Glass office tower**  
-Final size: 640 x 1792 (5 x 4 tile footprint + 10 tiles of roof/height). File: `assets/buildings/capeworth/BLD-CAP-29_glass_office_tower.png`  
+**BLD-CAP-22: Glass office tower**  
+Final size: 640 x 1792 (5 x 4 tile footprint + 10 tiles of roof/height). File: `assets/buildings/capeworth/BLD-CAP-22_glass_office_tower.png`  
 _Door: bottom row, column 3 of 5._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 5 tiles wide x 4 tiles deep, the roof and upper parts may rise up to 10 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 3 counted from the left (draw it clearly, it is where the player walks in). Building: Glass office tower (Capeworth, at downtown). From the story: a sleek blue glass tower reflecting halftone clouds. Realm style: a comic-book city: bold ink outlines, halftone dot shading, skyscrapers, rooftops with water towers, rainy crime alleys, a science district, harbor docks. Realm colors: comic-book primaries (red, blue, yellow), halftone dots, bold ink outlines. Signs are blank shapes (no letters).
 ```
 
-**BLD-CAP-30: Villain's fortress**  
-Final size: 1280 x 1920 (10 x 7 tile footprint + 8 tiles of roof/height). File: `assets/buildings/capeworth/BLD-CAP-30_villains_fortress.png`  
+**BLD-CAP-23: Villain's fortress**  
+Final size: 1280 x 1920 (10 x 7 tile footprint + 8 tiles of roof/height). File: `assets/buildings/capeworth/BLD-CAP-23_villains_fortress.png`  
 _Door: bottom row, column 5 of 10._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 10 tiles wide x 7 tiles deep, the roof and upper parts may rise up to 8 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 5 counted from the left (draw it clearly, it is where the player walks in). Building: Villain's fortress (Capeworth, at Mayhem Manor hills). From the story: a spiky dark fortress with a giant skull-free villain emblem (an original lightning-eye symbol), lightning rods. Realm style: a comic-book city: bold ink outlines, halftone dot shading, skyscrapers, rooftops with water towers, rainy crime alleys, a science district, harbor docks. Realm colors: comic-book primaries (red, blue, yellow), halftone dots, bold ink outlines. Signs are blank shapes (no letters).
 ```
 
-**BLD-CAP-31: Hero headquarters**  
-Final size: 1280 x 1792 (10 x 7 tile footprint + 7 tiles of roof/height). File: `assets/buildings/capeworth/BLD-CAP-31_hero_headquarters.png`  
+**BLD-CAP-24: Hero headquarters**  
+Final size: 1280 x 1792 (10 x 7 tile footprint + 7 tiles of roof/height). File: `assets/buildings/capeworth/BLD-CAP-24_hero_headquarters.png`  
 _Door: bottom row, column 5 of 10._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 10 tiles wide x 7 tiles deep, the roof and upper parts may rise up to 7 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 5 counted from the left (draw it clearly, it is where the player walks in). Building: Hero headquarters (Capeworth, at downtown). From the story: a futuristic hero base with a round dish, a big star emblem and a landing pad. Realm style: a comic-book city: bold ink outlines, halftone dot shading, skyscrapers, rooftops with water towers, rainy crime alleys, a science district, harbor docks. Realm colors: comic-book primaries (red, blue, yellow), halftone dots, bold ink outlines. Signs are blank shapes (no letters).
 ```
 
-**BLD-CAP-32: Newspaper building**  
-Final size: 768 x 1536 (6 x 5 tile footprint + 7 tiles of roof/height). File: `assets/buildings/capeworth/BLD-CAP-32_newspaper_building.png`  
+**BLD-CAP-25: Newspaper building**  
+Final size: 768 x 1536 (6 x 5 tile footprint + 7 tiles of roof/height). File: `assets/buildings/capeworth/BLD-CAP-25_newspaper_building.png`  
 _Door: bottom row, column 3 of 6._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 6 tiles wide x 5 tiles deep, the roof and upper parts may rise up to 7 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 3 counted from the left (draw it clearly, it is where the player walks in). Building: Newspaper building (Capeworth, at downtown). From the story: a tall old newspaper office with a big blank sign globe on top. Realm style: a comic-book city: bold ink outlines, halftone dot shading, skyscrapers, rooftops with water towers, rainy crime alleys, a science district, harbor docks. Realm colors: comic-book primaries (red, blue, yellow), halftone dots, bold ink outlines. Signs are blank shapes (no letters).
 ```
 
-**BLD-CAP-33: Bank with vault**  
-Final size: 768 x 1024 (6 x 4 tile footprint + 4 tiles of roof/height). File: `assets/buildings/capeworth/BLD-CAP-33_bank_with_vault.png`  
+**BLD-CAP-26: Bank with vault**  
+Final size: 768 x 1024 (6 x 4 tile footprint + 4 tiles of roof/height). File: `assets/buildings/capeworth/BLD-CAP-26_bank_with_vault.png`  
 _Door: bottom row, column 3 of 6._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 6 tiles wide x 4 tiles deep, the roof and upper parts may rise up to 4 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 3 counted from the left (draw it clearly, it is where the player walks in). Building: Bank with vault (Capeworth, at downtown). From the story: a stone bank with columns and a huge round vault door visible through the front. Realm style: a comic-book city: bold ink outlines, halftone dot shading, skyscrapers, rooftops with water towers, rainy crime alleys, a science district, harbor docks. Realm colors: comic-book primaries (red, blue, yellow), halftone dots, bold ink outlines. Signs are blank shapes (no letters).
 ```
 
-**BLD-CAP-34: Harbor crane**  
-Final size: 512 x 1408 (4 x 3 tile footprint + 8 tiles of roof/height). File: `assets/buildings/capeworth/BLD-CAP-34_harbor_crane.png`  
+**BLD-CAP-27: Harbor crane**  
+Final size: 512 x 1408 (4 x 3 tile footprint + 8 tiles of roof/height). File: `assets/buildings/capeworth/BLD-CAP-27_harbor_crane.png`  
 _Door: bottom row, column 2 of 4._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 4 tiles wide x 3 tiles deep, the roof and upper parts may rise up to 8 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 2 counted from the left (draw it clearly, it is where the player walks in). Building: Harbor crane (Capeworth, at harbor docks). From the story: a tall red shipping crane above stacked containers. Realm style: a comic-book city: bold ink outlines, halftone dot shading, skyscrapers, rooftops with water towers, rainy crime alleys, a science district, harbor docks. Realm colors: comic-book primaries (red, blue, yellow), halftone dots, bold ink outlines. Signs are blank shapes (no letters).
 ```
 
-**BLD-CAP-35: Clock tower plaza**  
-Final size: 384 x 1408 (3 x 3 tile footprint + 8 tiles of roof/height). File: `assets/buildings/capeworth/BLD-CAP-35_clock_tower_plaza.png`  
+**BLD-CAP-28: Clock tower plaza**  
+Final size: 384 x 1408 (3 x 3 tile footprint + 8 tiles of roof/height). File: `assets/buildings/capeworth/BLD-CAP-28_clock_tower_plaza.png`  
 _Door: bottom row, column 2 of 3._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 3 tiles wide x 3 tiles deep, the roof and upper parts may rise up to 8 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 2 counted from the left (draw it clearly, it is where the player walks in). Building: Clock tower plaza (Capeworth, at Old Town). From the story: a tall clock tower with a glowing face, pigeons on its ledges. Realm style: a comic-book city: bold ink outlines, halftone dot shading, skyscrapers, rooftops with water towers, rainy crime alleys, a science district, harbor docks. Realm colors: comic-book primaries (red, blue, yellow), halftone dots, bold ink outlines. Signs are blank shapes (no letters).
 ```
 
-**BLD-CAP-36: Subway entrance**  
-Final size: 384 x 512 (3 x 2 tile footprint + 2 tiles of roof/height). File: `assets/buildings/capeworth/BLD-CAP-36_subway_entrance.png`  
+**BLD-CAP-29: Subway entrance**  
+Final size: 384 x 512 (3 x 2 tile footprint + 2 tiles of roof/height). File: `assets/buildings/capeworth/BLD-CAP-29_subway_entrance.png`  
 _Door: bottom row, column 2 of 3._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 3 tiles wide x 2 tiles deep, the roof and upper parts may rise up to 2 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 2 counted from the left (draw it clearly, it is where the player walks in). Building: Subway entrance (Capeworth, at downtown). From the story: a city subway stair entrance with green railings and a globe lamp. Realm style: a comic-book city: bold ink outlines, halftone dot shading, skyscrapers, rooftops with water towers, rainy crime alleys, a science district, harbor docks. Realm colors: comic-book primaries (red, blue, yellow), halftone dots, bold ink outlines. Signs are blank shapes (no letters).
 ```
 
-**BLD-CAP-37: Rooftop hideout**  
-Final size: 640 x 896 (5 x 4 tile footprint + 3 tiles of roof/height). File: `assets/buildings/capeworth/BLD-CAP-37_rooftop_hideout.png`  
+**BLD-CAP-30: Rooftop hideout**  
+Final size: 640 x 896 (5 x 4 tile footprint + 3 tiles of roof/height). File: `assets/buildings/capeworth/BLD-CAP-30_rooftop_hideout.png`  
 _Door: bottom row, column 3 of 5._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 5 tiles wide x 4 tiles deep, the roof and upper parts may rise up to 3 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 3 counted from the left (draw it clearly, it is where the player walks in). Building: Rooftop hideout (Capeworth, at rooftops). From the story: a rooftop with a shack, a searchlight and a satellite dish. Realm style: a comic-book city: bold ink outlines, halftone dot shading, skyscrapers, rooftops with water towers, rainy crime alleys, a science district, harbor docks. Realm colors: comic-book primaries (red, blue, yellow), halftone dots, bold ink outlines. Signs are blank shapes (no letters).
 ```
 
-**BLD-CAP-38: Science district reactor**  
-Final size: 1024 x 1536 (8 x 6 tile footprint + 6 tiles of roof/height). File: `assets/buildings/capeworth/BLD-CAP-38_science_district_reactor.png`  
+**BLD-CAP-31: Science district reactor**  
+Final size: 1024 x 1536 (8 x 6 tile footprint + 6 tiles of roof/height). File: `assets/buildings/capeworth/BLD-CAP-31_science_district_reactor.png`  
 _Door: bottom row, column 4 of 8._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 8 tiles wide x 6 tiles deep, the roof and upper parts may rise up to 6 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 4 counted from the left (draw it clearly, it is where the player walks in). Building: Science district reactor (Capeworth, at science district). From the story: a round glowing reactor building with pipes and blue light. Realm style: a comic-book city: bold ink outlines, halftone dot shading, skyscrapers, rooftops with water towers, rainy crime alleys, a science district, harbor docks. Realm colors: comic-book primaries (red, blue, yellow), halftone dots, bold ink outlines. Signs are blank shapes (no letters).
 ```
 
-**BLD-CAP-39: Memorial fountain**  
-Final size: 512 x 896 (4 x 4 tile footprint + 3 tiles of roof/height). File: `assets/buildings/capeworth/BLD-CAP-39_memorial_fountain.png`  
+**BLD-CAP-32: Memorial fountain**  
+Final size: 512 x 896 (4 x 4 tile footprint + 3 tiles of roof/height). File: `assets/buildings/capeworth/BLD-CAP-32_memorial_fountain.png`  
 _Door: bottom row, column 2 of 4._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 4 tiles wide x 4 tiles deep, the roof and upper parts may rise up to 3 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 2 counted from the left (draw it clearly, it is where the player walks in). Building: Memorial fountain (Capeworth, at Liberty Plaza). From the story: a fountain with a ring of small statues of everyday heroes: firefighter, nurse, teacher. Realm style: a comic-book city: bold ink outlines, halftone dot shading, skyscrapers, rooftops with water towers, rainy crime alleys, a science district, harbor docks. Realm colors: comic-book primaries (red, blue, yellow), halftone dots, bold ink outlines. Signs are blank shapes (no letters).
 ```
 
-**BLD-CAP-40: Diner on the corner**  
-Final size: 768 x 896 (6 x 4 tile footprint + 3 tiles of roof/height). File: `assets/buildings/capeworth/BLD-CAP-40_diner_on_the_corner.png`  
+**BLD-CAP-33: Diner on the corner**  
+Final size: 768 x 896 (6 x 4 tile footprint + 3 tiles of roof/height). File: `assets/buildings/capeworth/BLD-CAP-33_diner_on_the_corner.png`  
 _Door: bottom row, column 3 of 6._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 6 tiles wide x 4 tiles deep, the roof and upper parts may rise up to 3 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 3 counted from the left (draw it clearly, it is where the player walks in). Building: Diner on the corner (Capeworth, at Old Town). From the story: a shiny chrome diner with neon stripes (blank sign). Realm style: a comic-book city: bold ink outlines, halftone dot shading, skyscrapers, rooftops with water towers, rainy crime alleys, a science district, harbor docks. Realm colors: comic-book primaries (red, blue, yellow), halftone dots, bold ink outlines. Signs are blank shapes (no letters).
 ```
 
-**BLD-CAP-41: Abandoned warehouse**  
-Final size: 1024 x 1152 (8 x 5 tile footprint + 4 tiles of roof/height). File: `assets/buildings/capeworth/BLD-CAP-41_abandoned_warehouse.png`  
+**BLD-CAP-34: Abandoned warehouse**  
+Final size: 1024 x 1152 (8 x 5 tile footprint + 4 tiles of roof/height). File: `assets/buildings/capeworth/BLD-CAP-34_abandoned_warehouse.png`  
 _Door: bottom row, column 4 of 8._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 8 tiles wide x 5 tiles deep, the roof and upper parts may rise up to 4 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 4 counted from the left (draw it clearly, it is where the player walks in). Building: Abandoned warehouse (Capeworth, at rainy crime alleys). From the story: a big brick warehouse with broken windows and a rolling metal door. Realm style: a comic-book city: bold ink outlines, halftone dot shading, skyscrapers, rooftops with water towers, rainy crime alleys, a science district, harbor docks. Realm colors: comic-book primaries (red, blue, yellow), halftone dots, bold ink outlines. Signs are blank shapes (no letters).
 ```
 
-**BLD-CAP-42: Hero Walk of Fame**  
-Final size: 768 x 384 (6 x 2 tile footprint + 1 tiles of roof/height). File: `assets/buildings/capeworth/BLD-CAP-42_hero_walk_of_fame.png`  
+**BLD-CAP-35: Hero Walk of Fame**  
+Final size: 768 x 384 (6 x 2 tile footprint + 1 tiles of roof/height). File: `assets/buildings/capeworth/BLD-CAP-35_hero_walk_of_fame.png`  
 _Door: bottom row, column 3 of 6._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 6 tiles wide x 2 tiles deep, the roof and upper parts may rise up to 1 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 3 counted from the left (draw it clearly, it is where the player walks in). Building: Hero Walk of Fame (Capeworth, at Liberty Plaza). From the story: a row of stone pedestals with handprints and star plaques. Realm style: a comic-book city: bold ink outlines, halftone dot shading, skyscrapers, rooftops with water towers, rainy crime alleys, a science district, harbor docks. Realm colors: comic-book primaries (red, blue, yellow), halftone dots, bold ink outlines. Signs are blank shapes (no letters).
 ```
 
-**BLD-CAP-43: Prison island tower**  
-Final size: 768 x 1536 (6 x 5 tile footprint + 7 tiles of roof/height). File: `assets/buildings/capeworth/BLD-CAP-43_prison_island_tower.png`  
+**BLD-CAP-36: Prison island tower**  
+Final size: 768 x 1536 (6 x 5 tile footprint + 7 tiles of roof/height). File: `assets/buildings/capeworth/BLD-CAP-36_prison_island_tower.png`  
 _Door: bottom row, column 3 of 6._
 
 ```

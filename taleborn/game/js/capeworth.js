@@ -56,7 +56,7 @@ window.TB = window.TB || {};
   TB.STORY.riftGate = async function () {
     if (!TB.flag("PROLOGUE_DONE")) { await say("The Rift Gate hums quietly. Quillion's carved feathers glow, one by one. Seven of them."); return; }
     const here = TB.world.map.realm || (TB.world.map === TB.MAPS.village ? "Prologue Village" : "");
-    const list = DEST.filter((d) => d.ok() && d.name !== (here === "Sakuraden" || here === "Capeworth" ? here : TB.world.map === TB.MAPS.village ? "Prologue Village" : ""));
+    const list = DEST.filter((d) => d.ok() && d.name !== here);
     const p = await choose(list.map((d) => "Go to " + d.name).concat(["Stay here"]), "The Rift Gate hums. Where to?");
     if (p < 0 || p >= list.length) return;
     const d = list[p];

@@ -292,6 +292,7 @@ window.TB = window.TB || {};
           const ink = TB.ITEMS[inkId];
           let zone = 0.34 + 0.9 * (1 - hpFrac);
           if (ink.realmInk && ink.realmInk === c.region) zone *= 1.35;
+          if (ink.boost) zone *= ink.boost;
           if (S.caught[foe.species]) zone *= 1.2;
           zone *= TB.gearFx("ink", { realm: c.region });
           zone *= (1.15 - Math.min(c.stage, 5) * 0.08);
