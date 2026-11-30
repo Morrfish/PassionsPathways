@@ -344,4 +344,3 @@ Final size: 1920 x 1080. File: `assets/credits/CRD-12_true_ending_quillion.png`
 ```
 Detailed high-resolution pixel art scene in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design. Rich but limited palette, crisp dark outlines, 3-4 step shading, clean pixel clusters, no blur. No characters or creatures unless asked, no text, no letters, no numbers, no UI, no border, no watermark. Credits illustration, 1920 x 1080, warm storybook mood: a great feathered serpent-bird of pages and ink unfolding its wings over all seven realms, the player writing on the last page. Characters may appear here. No text.
 ```
-

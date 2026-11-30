@@ -669,6 +669,205 @@ MOMENTS += TOO_MOMENTS
 EXISTING_NPCS += [(ids, _TEX[k], who[0].title()) for ids, k, who in TOO_EXISTING]
 
 
+# ---------------------------------------------------------------------------
+# Pantheos (built 2026-11-30): kits, buildings from BLD-PAN-60, new people from NPC-PAN-100 (Section 3 stops at NPC-PAN-073)
+# ---------------------------------------------------------------------------
+KITS += [
+    ("TILE-PAN-01", "Pantheos outdoor tile kit (sky districts and the Sky Bridge)", "PAN", "warm white marble paving", [
+        "short sunny grass with a few tiny white flowers", "the same grass with a small olive-leaf sprig", "tall golden grass where wild Echoes hide",
+        "the same tall grass leaning right (2nd animation frame)", "warm white marble paving with thin gold seams", "the same paving with a faint carved meander border",
+        "clear blue-green water with a gold glint", "the same water, glint shifted (2nd animation frame)", "a round cypress or olive tree (blocks the way)",
+        "a low carved stone railing or wall with blank carved panels (blocks the way)", "a bronze brazier lamp on a short pillar", "a small signpost with a blank board",
+        "a round marble fountain basin", "a woven reed mat (a shrine floor tile)", "a smooth river stone (blocks the way)",
+        "soft white cloud tops seen from above: the open sky beyond the bridge railing"],
+     [".", ".2", '"', '"2', "=", "=2", "~", "~2", "#", "|", "L", "n", "q", "m", "s", "x"]),
+    ("TILE-PAN-INT-01", "Pantheos interior tile kit (halls, temples, inns, shops)", "PAN", "polished pale stone floor", [
+        "polished pale stone floor in big square slabs", "the same floor with a small mosaic star", "a plastered wall seen from the front with a painted border band",
+        "plain wall top (the thick top edge of a wall seen from above)", "a long woven runner rug in red and gold (tiles into a runner)", "a wooden counter or table, top seen from above",
+        "a tall shelf of scrolls, tablets and clay jars", "a simple bed with a striped wool blanket", "a round woven mat",
+        "a stone hearth or fire pit with a low fire", "clear spring water in a stone channel", "the same water, ripple shifted (2nd animation frame)",
+        "a big painted clay amphora", "a tall window with a sky view", "a bronze hanging oil lamp", "a little side table with a bowl of fruit"],
+     ["F", "F2", "W", "|", "c", "T", "K", "B", "m", "O", "~", "~2", "pot", "win", "lamp", "side"]),
+]
+PAN_BUILDINGS = [
+    ("pan_concordia", "Shrine of First Offerings", 5, 4, "a small round marble shrine with slim columns, an offering table out front and garlands of olive and flowers", "gold", "warm white marble"),
+    ("pan_concordia", "Ink Shop", 5, 4, "a tidy marble-and-plaster shop with a blue awning and ink pots on a shelf by the door", "blue", "pale lavender white"),
+    ("pan_concordia", "Hall of Many Voices", 10, 6, "a grand round council hall with a shallow gold dome, a ring of columns and six different district banners hanging between them", "gold", "warm white marble"),
+    ("pan_concordia", "Healing Inn", 5, 4, "a friendly marble healing inn with a red tiled roof and a laurel wreath over the door", "terracotta red", "warm white"),
+    ("pan_concordia", "Pilgrims' Hostel", 5, 4, "a plain cosy stone hostel with walking staffs leaning by the door and travel bags on hooks", "brown wood", "sand-colored plaster"),
+    ("pan_concordia", "Bakery of Many Breads", 5, 4, "a warm bakery with a bread oven chimney and baskets of six different breads in the window", "orange", "cream plaster"),
+    ("pan_concordia", "Scribes' Library", 6, 4, "a quiet library with tall narrow windows, scroll cases visible inside and a reading bench out front", "slate blue", "pale stone"),
+    ("pan_concordia", "Lamp-Lighters' Tower", 4, 4, "a slim tower with a lantern room on top and a ladder of brass hooks for lamps", "dark indigo", "sand-colored stone"),
+    ("pan_delphos", "Healing Inn", 5, 4, "a Greek-inspired whitewashed inn with a blue door, a blue roof and potted olive trees", "blue", "whitewash"),
+    ("pan_delphos", "Agora Ink Shop", 5, 4, "a market-stall shop under a green striped awning with amphorae of ink by the door", "green", "pale stone"),
+    ("pan_delphos", "Potters' Row", 6, 4, "a potters' workshop with a kiln chimney, painted pots drying on shelves out front and a potter's wheel by the door", "terracotta", "sand plaster"),
+    ("pan_delphos", "Open-Air Theater", 6, 5, "a small half-round stone theater seen from behind its stage wall, columns on the stage front and theater masks carved (blank-eyed, smiling and sad)", "pale stone", "warm white"),
+    ("pan_delphos", "Oracle's Spring", 8, 9, "a misty spring sanctuary on a hill: white columns in a ring around steaming water, laurel trees, wide stone steps up to the entrance", "white marble", "pale blue-grey stone"),
+    ("pan_sunreed", "Healing Inn", 5, 4, "an Egyptian-inspired mud-brick inn with a flat roof, blue painted door frame and potted palms", "lapis blue", "sand"),
+    ("pan_sunreed", "Ink Shop", 5, 4, "a flat-roofed shop with a striped linen awning and reed pens in jars by the door", "gold", "pale sand"),
+    ("pan_sunreed", "Hall of Scales", 6, 9, "a tall Egyptian-inspired hall with painted lotus columns, a great bronze balance scale above the doorway and lapis-and-gold bands", "gold", "warm sandstone"),
+    ("pan_sunreed", "Senet House", 5, 4, "a little game house with a big painted board-game grid on the wall and benches out front", "brown", "pale sand"),
+    ("pan_sunreed", "Henu's Bakery", 5, 4, "a mud-brick bakery with a round bread oven on the roof and flatbreads cooling on a rack", "orange", "cream"),
+    ("pan_sunreed", "The Great Pyramid", 7, 7, "a stepped stone pyramid with a small square doorway at the base, gold capstone at the top, carvings blank", "gold capstone", "golden sandstone"),
+    ("pan_jade", "Healing Inn", 5, 4, "a Chinese-inspired inn with a red tiled roof with upturned eaves and red lanterns by the door", "red", "warm white"),
+    ("pan_jade", "Ink Shop", 5, 4, "a small shop with a green tiled roof, ink sticks and brushes displayed by the door", "jade green", "pale cream"),
+    ("pan_jade", "Osmanthus Tea House", 5, 4, "a tea house with a golden roof, round moon window, tea kettles steaming and little osmanthus flowers by the door", "gold", "cream"),
+    ("pan_jade", "Moon Pavilion Observatory", 8, 7, "a tall round pavilion with a dark blue tiled roof, a brass star-globe on top and a balcony ringed with lanterns", "midnight blue", "pale grey-white"),
+    ("pan_jade", "Auntie Fang's Mooncakes", 5, 4, "a cosy bakery with an orange roof, a big round mooncake sign (blank) and steaming bamboo baskets", "orange", "cream"),
+    ("pan_jade", "Calligraphy Hall", 5, 4, "a quiet hall with a black tiled roof, long blank paper scrolls hanging by the door and an inkstone table", "black", "pale paper white"),
+    ("pan_skald", "The Longhall", 10, 7, "a Norse-inspired wooden longhall with a turf-and-shingle roof, gable ends carved with simple knotwork, shields along the walls and a big double door", "dark brown shingles", "honey-colored timber"),
+    ("pan_skald", "Healing Inn", 5, 4, "a snowy timber cottage inn with a steep roof, smoke from the chimney and a warm lit window", "brown", "pale timber"),
+    ("pan_skald", "Ink Shop", 5, 4, "a little timber shop with a blue steep roof, snow on top and runes (blank) on the door frame", "blue", "pale timber"),
+    ("pan_skald", "Rune Forge", 6, 5, "a stone forge with a glowing furnace mouth, anvil out front and a chimney puffing sparks", "dark slate", "grey stone"),
+    ("pan_skald", "Winter Shrine", 5, 4, "a small snowy shrine of pale stone with icicles on the eaves and a little bell", "icy white", "pale blue-white stone"),
+    ("pan_glen", "Healing Inn", 5, 4, "a Celtic-inspired thatched stone cottage inn with a green door and a knotwork sign (blank)", "green thatch", "grey stone"),
+    ("pan_glen", "Harper's Cottage", 5, 4, "a little thatched cottage with a harp-shaped weather vane and flower boxes", "brown thatch", "cream stone"),
+    ("pan_glen", "General Store", 5, 4, "a stone shop with a mossy roof, sacks of oats and baskets of apples by the door", "moss green", "grey stone"),
+    ("pan_feather", "Healing Inn", 5, 4, "a Mesoamerican-inspired inn with a flat roof, turquoise painted bands and potted maize plants", "turquoise", "cream plaster"),
+    ("pan_feather", "Ink Shop", 5, 4, "a flat-roofed shop with a red striped awning and woven baskets of ink pots", "red", "warm cream"),
+    ("pan_feather", "The Wind Temple", 8, 7, "a stepped stone temple open to the sky at the top, wide stairs up the front, feather banners and wind chimes on the upper arches (no idols, no sacred carvings)", "sandstone", "pale sandstone"),
+    ("pan_feather", "Feather Market", 6, 4, "a lively market hall with a green awning and racks of bright feathers and woven cloth", "green", "warm cream"),
+    ("pan_feather", "The Ballcourt", 7, 5, "a long stone ballcourt seen from the end, two sloped side walls with a stone ring high on each, spectator steps", "tan stone", "pale sandstone"),
+    ("pan_feather", "The Sun Pyramid", 7, 7, "a broad stepped stone pyramid with a stair up the front and a small flat-roofed room at the top (no idols, no sacred carvings)", "golden stone", "warm sandstone"),
+]
+_PEX = {"selene": "NPC-PAN-001", "oblivia": "NPC-PAN-002", "bjorn": "NPC-PAN-003", "delphine": "NPC-PAN-004", "sefu": "NPC-PAN-005", "itzel": "NPC-PAN-006",
+        "thea": "NPC-PAN-007", "meri": "NPC-PAN-011", "aoife": "NPC-PAN-014", "xochitl": "NPC-PAN-015", "hector": "NPC-PAN-016", "ingrid": "NPC-PAN-017",
+        "yaretzi": "NPC-PAN-018", "kallias": "NPC-PAN-020", "chen": "NPC-PAN-027", "meilin": "NPC-PAN-034", "kostas": "NPC-PAN-035", "wei": "NPC-PAN-040",
+        "ione": "NPC-PAN-042", "rowan": "NPC-PAN-047", "ulf": "NPC-PAN-048", "sigrun": "NPC-PAN-051", "amun": "NPC-PAN-058", "tiye": "NPC-PAN-059",
+        "henu": "NPC-PAN-060", "tawy": "NPC-PAN-061", "paneb": "NPC-PAN-062", "citlali": "NPC-PAN-066", "kleon": "NPC-PAN-068", "torvald": "NPC-PAN-069",
+        "toon": "NPC-PAN-070", "theo": "NPC-PAN-071", "lysander": "NPC-PAN-072", "ptolemy": "NPC-PAN-073"}
+PAN_EXISTING = [
+    ("pc_selene", "selene", ["HIGH ARCHON SELENE", "SELENE"]), ("pc_oblivia, ks_oblivia, lr_oblivia", "oblivia", ["ADMIN OBLIVIA", "OBLIVIA"]),
+    ("lh_bjorn", "bjorn", ["SKALD BJORN", "BJORN"]), ("os_delphine", "delphine", ["ORACLE DELPHINE", "DELPHINE"]), ("hs_sefu, pp_sefu", "sefu", ["PHARAOH SEFU", "SEFU"]),
+    ("wt_itzel", "itzel", ["PRIESTESS ITZEL", "ITZEL"]), ("pc_thea", "thea", ["SHRINE KEEPER THEA", "THEA"]), ("su_meri", "meri", ["SCRIBE MERI"]),
+    ("gl_aoife", "aoife", ["HARPER AOIFE"]), ("fs_xochitl", "xochitl", ["ABUELA XOCHITL"]), ("sl_warden", "hector", ["BRIDGEWARDEN HECTOR"]),
+    ("sk_ingrid", "ingrid", ["SMITH INGRID"]), ("fs_yaretzi", "yaretzi", ["COACH YARETZI"]), ("pc_kallias", "kallias", ["OLD KALLIAS"]),
+    ("jm_chen", "chen", ["GRANNY CHEN"]), ("jm_meilin", "meilin", ["ASTRONOMER MEI LIN"]), ("pd_kostas", "kostas", ["POTTER KOSTAS"]),
+    ("sn_wei", "wei", ["LANTERN-MAKER WEI"]), ("pd_ione", "ione", ["POTTER IONE"]), ("gl_rowan", "rowan", ["OAK-KEEPER ROWAN"]),
+    ("sk_ulf", "ulf", ["RUNE-CARVER ULF"]), ("sk_sigrun_w", "sigrun", ["WEATHERWIFE SIGRUN"]), ("su_amun", "amun", ["OLD FISHERMAN AMUN"]),
+    ("su_tiye", "tiye", ["GUARD TIYE"]), ("su_henu", "henu", ["BAKER HENU"]), ("su_tawy", "tawy", ["GOATHERD TAWY"]), ("su_paneb", "paneb", ["LITTLE PANEB"]),
+    ("pc_citlali", "citlali", ["VISITOR CITLALI OF FEATHERSTEP"]), ("pc_kleon", "kleon", ["VISITOR KLEON OF DELPHOS"]), ("sk_torvald", "torvald", ["FISHERMAN TORVALD"]),
+    ("pc_toon", "toon", ["TRAVELER FROM TOONVALE"]), ("pc_kidtheo", "theo", ["KID THEO"]), ("pc_lysander", "lysander", ["ACOLYTE LYSANDER"]), ("pc_ptolemy", "ptolemy", ["ELDER PTOLEMY"]),
+]
+GR = "Greek-inspired, white and blue linen with olive-green trim"
+EG = "Egyptian-inspired, white linen with gold and lapis-blue trim"
+NO = "Norse-inspired, warm wool and fur in brown, cream and red"
+CN = "Chinese-folklore-inspired, red, gold and black cloth"
+CE = "Celtic-inspired, green and saffron wool with knotwork trim"
+ME = "Mesoamerican-inspired, woven cotton in turquoise, red and cream, drawn respectfully with no sacred regalia"
+PAN_NEW = [
+    ("pt_ianus", "Gatekeeper Ianus", ["GATEKEEPER IANUS"], False, f"a kindly old gatekeeper with a short grey beard, a big ring of bronze keys and a lantern, {GR}"),
+    ("ps_theo", "Pilgrim Theo", ["PILGRIM THEO"], True, "a young pilgrim with a wide sun hat, a walking staff and a travel satchel, simple tan clothes"),
+    ("ps_daphne", "Olive-Picker Daphne", ["OLIVE-PICKER DAPHNE"], True, f"a sunny girl with a basket of olives on her hip and a green headscarf, {GR}"),
+    ("ps_arne", "Young Skald Arne", ["YOUNG SKALD ARNE"], True, f"a lanky teen poet with a scruffy blond beard starting, a small lyre on his back, {NO}"),
+    ("ps_wen", "Lantern-Seller Wen", ["LANTERN-SELLER WEN"], True, f"a cheerful lantern seller with a pole of paper lanterns over her shoulder, a yellow apron, {CN}"),
+    ("pc_phoebe", "Gossip Phoebe", ["GOSSIP PHOEBE"], False, f"a chatty woman with a water jug and a big knowing smile, {GR}"),
+    ("pc_ama", "Kid Ama", ["KID AMA"], False, f"a small curious kid with a blue headband and a toy reed boat, {EG}"),
+    ("pc_hermia", "Tip-Giver Hermia", ["TIP-GIVER HERMIA"], False, "a bookish woman with round glasses, a wax writing tablet and a lilac shawl"),
+    ("pc_selim", "Redactor-Watcher Selim", ["REDACTOR-WATCHER SELIM"], False, "a jumpy lookout in a travel cloak and sun hat holding a spyglass, always glancing over his shoulder"),
+    ("pc_meret", "Visitor Meret of Sunreed", ["VISITOR MERET OF SUNREED"], True, f"a confident young traveler with a blue-striped headcloth and a reed fan, {EG}"),
+    ("pc_ulf", "Visitor Ulf of Skaldhall", ["VISITOR ULF OF SKALDHALL"], True, f"a broad young traveler with a short blond beard, a round wooden shield on his back, {NO}"),
+    ("pc_mei", "Visitor Xiao Mei of Jade Moon", ["VISITOR XIAO MEI OF JADE MOON"], True, f"a lively girl with twin buns, a paper fan and a yellow sash, {CN}"),
+    ("pc_aoife", "Visitor Aoife of Glenmorrow", ["VISITOR AOIFE OF GLENMORROW"], True, f"a freckled red-haired girl with a walking stick and a bag of apples, {CE}"),
+    ("pc_inn_k, pd_inn_k, su_inn_k, jm_inn_k, sk_inn_k, gl_inn_k, fs_inn_k", "Healer of the Span", ["HEALER"], False,
+     "a kind healer of the Sky Bridge order in a white robe with a gold sash and a pink sun-and-moon badge, hair in a neat bun, holding a little salve jar"),
+    ("pc_shop_k, pd_shop_k, su_shop_k, jm_shop_k, sk_shop_k, gl_shop_k, fs_shop_k", "Ink Clerk of the Span", ["CLERK"], False,
+     "a friendly shop clerk of the Sky Bridge guild in a blue tunic and white apron with a quill behind one ear"),
+    ("pc_hostkeep", "Hostel-Keeper Myron", ["HOSTEL-KEEPER MYRON"], False, "a plump smiling hostel keeper with a broom and a ring of room keys"),
+    ("pc_pilgrim", "Pilgrim Pelagia", ["PILGRIM PELAGIA"], True, "a tough old pilgrim woman in a sun hat with a walking staff covered in charms from every district"),
+    ("pc_baker", "Baker Anthousa", ["BAKER ANTHOUSA"], False, "a flour-dusted baker in a white cap and red apron carrying a tray of six different breads"),
+    ("pc_menna", "Scribe Menna", ["SCRIBE MENNA"], False, "a careful library scribe with round glasses, ink-stained fingers and an armful of scrolls"),
+    ("pc_lamplighter", "Lamp-Lighter Orestes", ["LAMP-LIGHTER ORESTES"], False, "a tall quiet lamp-lighter in a white tunic carrying a long brass lighting pole with a tiny flame"),
+    ("sl_petra", "Scholar Petra", ["SCHOLAR PETRA"], True, f"a brisk scholar with spectacles, a stack of scrolls and a stylus, {GR}"),
+    ("sl_nikos", "Runner Nikos", ["RUNNER NIKOS"], True, f"a fast young runner with a laurel headband and sandals, mid-stride, {GR}"),
+    ("pd_damon", "Owl-Keeper Damon", ["OWL-KEEPER DAMON"], False, f"a calm young man with a leather glove and a little owl perched on it, {GR}"),
+    ("pd_chloe", "Olive Farmer Chloe", ["OLIVE FARMER CHLOE"], False, f"a sturdy farmer in a straw hat with an olive-picking rake, {GR}"),
+    ("pd_zeno", "Philosopher Zeno", ["PHILOSOPHER ZENO"], False, f"a thoughtful old man with a long white beard, a walking stick and one finger raised mid-question, {GR}"),
+    ("pd_iris", "Kid Iris", ["KID IRIS"], False, f"a small girl with a flower crown and a toy wooden horse, {GR}"),
+    ("pd_thalia", "Gossip Thalia", ["GOSSIP THALIA"], False, f"a dramatic woman with a theater mask on a stick held up to her face, {GR}"),
+    ("pd_kyros", "Discus Thrower Kyros", ["DISCUS THROWER KYROS"], True, f"a strong athlete with a bronze discus and a gold headband, {GR}"),
+    ("pd_xanthe", "Theater-Girl Xanthe", ["THEATER-GIRL XANTHE"], False, f"a bouncy girl in a costume cape holding a comedy mask, {GR}"),
+    ("pd_chorus", "Chorus Leader Melpo", ["CHORUS LEADER MELPO"], True, f"a theatrical chorus leader with arms raised mid-song and a long draped mantle, {GR}"),
+    ("os_usher, hs_herald, lh_herald, wt_herald", "Hall Herald", ["HALL HERALD", "TEMPLE GREETER"], False, "a polite herald in a plain white tunic with a gold cord and a short bronze trumpet"),
+    ("os_irene, os_niko", "Spring Acolyte", ["ACOLYTE IRENE", "ACOLYTE NIKO"], True, f"a young acolyte in a white robe with a laurel sprig behind one ear and a water bowl, {GR}"),
+    ("os_aphra", "Sibyl Aphra", ["SIBYL APHRA"], True, f"a mysterious young seer with spectacles, a hooded lilac mantle and a scroll of riddles, {GR}"),
+    ("sr_khafre", "Boatman Khafre", ["BOATMAN KHAFRE"], True, f"a strong boatman with a long pole and a linen headcloth, {EG}"),
+    ("sr_nebet", "Scribe Apprentice Nebet", ["SCRIBE APPRENTICE NEBET"], True, f"a girl with a reed pen behind her ear and a palette of ink cakes, {EG}"),
+    ("su_djedi, su_djedi2", "Ferryman Djedi", ["FERRYMAN DJEDI"], False, f"an old ferryman with a long pole, a wide straw hat and a gentle grin, {EG}"),
+    ("su_wab", "Gossip Wab", ["GOSSIP WAB"], False, f"a chatty man carrying a basket of figs on his head, {EG}"),
+    ("su_ahmose", "Senet Player Ahmose", ["SENET PLAYER AHMOSE"], True, f"a smug young board-game champion holding a little wooden game box, {EG}"),
+    ("su_hapi", "Reed-Cutter Hapi", ["REED-CUTTER HAPI"], True, f"a reed-cutter with a bundle of tall reeds on his back, {EG}"),
+    ("hs_khay", "Scribe Khay", ["SCRIBE KHAY"], True, f"a serious scribe with glasses, a writing board and a reed pen, {EG}"),
+    ("hs_neb", "Tomb Guard Neb", ["TOMB GUARD NEB"], True, f"a stiff guard with a tall staff and a blue-striped headcloth, very serious, {EG}"),
+    ("hs_tiye", "Vizier Tiye", ["VIZIER TIYE"], True, f"a stern grown-up royal advisor with a long white robe, a gold collar and a scroll of laws, {EG}"),
+    ("os_grunt, pp_grunt, lc_dave, lc_relax, lc_door", "Redactor Grunt of Pantheos", ["REDACTOR GRUNT"], True,
+     "a Redactor grunt in a long grey priest-like hooded robe with black redaction bars sewn across the sleeves, holding a big rubber-tipped eraser"),
+    ("sn_lan", "Kite-Flyer Lan", ["KITE-FLYER LAN"], True, f"a boy holding the string of a fish-shaped kite, {CN}"),
+    ("jm_xiu", "Kid Xiu", ["KID XIU"], False, f"a little kid holding a rabbit-shaped paper lantern, {CN}"),
+    ("jm_meimei", "Gossip Mei-Mei", ["GOSSIP MEI-MEI"], False, f"a chatty auntie with a fan and a basket of peaches, {CN}"),
+    ("jm_jun", "Kid Jun", ["KID JUN"], True, f"a cheeky boy with a wooden toy sword and a topknot, {CN}"),
+    ("jm_ying", "Terrace Farmer Ying", ["TERRACE FARMER YING"], True, f"a farmer in a wide conical straw hat carrying a hoe, {CN}"),
+    ("jm_liang", "Tea Seller Grandpa Liang", ["TEA SELLER GRANDPA LIANG"], False, f"a smiling grandpa with a long thin beard and a steaming teapot, {CN}"),
+    ("jm_fang", "Auntie Fang", ["AUNTIE FANG"], False, f"a round jolly baker in a white cap and red apron holding a tray of mooncakes, {CN}"),
+    ("jm_bo", "Calligrapher Bo", ["CALLIGRAPHER BO"], False, f"a calm calligrapher holding a huge brush, ink on his sleeve, {CN}"),
+    ("jm_inkstone", "Student Lihua", ["STUDENT LIHUA"], True, f"a studious girl with glasses holding an inkstone and practice paper, {CN}"),
+    ("ks_calla", "Bridgewarden Calla", ["BRIDGEWARDEN CALLA"], True, "a tough bridgewarden in a white tunic with a bronze breastplate and a long warden's staff topped with a small bell"),
+    ("su_leif", "Snowball Kid Leif", ["SNOWBALL KID LEIF"], True, f"a small kid in a fur hat with a snowball in each mitten, {NO}"),
+    ("su_halvard", "Ski-Runner Halvard", ["SKI-RUNNER HALVARD"], True, f"a lean skier with wooden skis over one shoulder and a blond beard, {NO}"),
+    ("sk_freya, sk_erik", "Skaldhall Kids", ["KID FREYA", "KID ERIK"], False, f"a rosy-cheeked kid in a fur-trimmed cap with a wooden toy shield, {NO}"),
+    ("sk_halla", "Gossip Halla", ["GOSSIP HALLA"], False, f"a big-voiced woman with braids and a pail of milk, {NO}"),
+    ("sk_gudrun", "Shield-Bearer Gudrun", ["SHIELD-BEARER GUDRUN"], True, f"a tall strong woman with blond braids and a big round painted shield, {NO}"),
+    ("sk_bragi", "Wandering Skald Bragi", ["WANDERING SKALD BRAGI"], True, f"a roaming poet with a travel-worn cloak, a lyre and a long blond beard, {NO}"),
+    ("lh_astrid", "Shield-Maiden Astrid", ["SHIELD-MAIDEN ASTRID"], True, f"a confident young warrior with a braid, a round shield and a wooden practice sword, {NO}"),
+    ("lh_olaf", "Runesmith Olaf", ["RUNESMITH OLAF"], True, f"a burly smith with a leather apron, a hammer and a rune stone, {NO}"),
+    ("lh_sigrun", "Saga-Keeper Sigrun", ["SAGA-KEEPER SIGRUN"], True, f"a wise silver-haired woman holding a carved story staff, {NO}"),
+    ("so_fergus", "Bard Fergus", ["BARD FERGUS"], True, f"a jolly bard with a small harp and a feathered cap, {CE}"),
+    ("so_niamh", "Beekeeper Niamh", ["BEEKEEPER NIAMH"], True, f"a beekeeper in a straw hat with a woven skep beehive, {CE}"),
+    ("gl_dougal", "Shepherd Dougal", ["SHEPHERD DOUGAL"], False, f"a shepherd in a flat cap with a crook and a bundle of wool, {CE}"),
+    ("gl_ciara, gl_rory", "Glenmorrow Kids", ["KID CIARA", "KID RORY"], False, f"a freckled kid with a daisy chain and muddy boots, {CE}"),
+    ("gl_maeve", "Gossip Maeve", ["GOSSIP MAEVE"], False, f"a red-haired woman with a shawl and a basket of wool, {CE}"),
+    ("gl_cormac", "Stone-Walker Cormac", ["STONE-WALKER CORMAC"], True, f"a red-haired young hiker with a walking staff and a map of standing stones, {CE}"),
+    ("sp_tlaloc", "Feather-Merchant Tlaloc", ["FEATHER-MERCHANT TLALOC"], True, f"a trader with a backpack frame full of bright feathers, {ME}"),
+    ("sp_yaotl", "Night-Runner Yaotl", ["NIGHT-RUNNER YAOTL"], True, f"a swift runner with a dark cloak and a woven headband, {ME}"),
+    ("fs_mateo", "Cacao Seller Don Mateo", ["CACAO SELLER DON MATEO"], False, f"a cheerful older man with a cup of frothy hot cacao and a white cap, {ME}"),
+    ("fs_tonatiuh, fs_nayeli", "Featherstep Kids", ["KID TONATIUH", "KID NAYELI"], False, f"a laughing kid flying a little feather kite, {ME}"),
+    ("fs_paloma", "Gossip Paloma", ["GOSSIP PALOMA"], False, f"a chatty woman with a rebozo shawl and a basket of maize, {ME}"),
+    ("fs_cuauh", "Terrace Farmer Cuauh", ["TERRACE FARMER CUAUH"], False, f"a farmer in a straw hat with a digging stick and a bag of seed corn, {ME}"),
+    ("fs_itza", "Mosaic Apprentice Ixchel", ["MOSAIC APPRENTICE IXCHEL"], True, f"a girl with a tray of turquoise and shell mosaic tiles, {ME}"),
+    ("fs_tecuani", "Feather-Seller Tecuani", ["FEATHER-SELLER TECUANI"], False, f"a stall keeper with a fan of green and red feathers, {ME}"),
+    ("wt_tochtli", "Ballplayer Tochtli", ["BALLPLAYER TOCHTLI"], True, f"a sporty ballplayer with hip pads and a rubber ball, {ME}"),
+    ("wt_xochi", "Feather-Weaver Xochi", ["FEATHER-WEAVER XOCHI"], True, f"a weaver with a small loom strapped to her back and feathers in her hair, {ME}"),
+    ("wt_ehecatl", "Wind-Keeper Ehecatl", ["WIND-KEEPER EHECATL"], True, f"a calm young man holding a string of clay wind chimes, {ME}"),
+]
+PAN_MOMENTS = [
+    ("SP-PAN-01", "Arrival in Pantheos", "PAN-M01 (through the Rift Gate)", "the hero stepping through a glowing Rift Gate onto warm white marble terraces, a switchback stair climbing through the clouds, golden temples floating in the sky like lanterns"),
+    ("SP-PAN-02", "The names fade", "PAN-M01 (the Sky Bridge railing)", "the start of a great Sky Bridge of white stone and gold arching off a plaza into the clouds, carved names on its railing fading to blank white one by one, a worried shrine keeper pointing"),
+    ("SP-PAN-03", "The Hall of Many Voices", "PAN-M02 (meeting Selene)", "a round council hall with six different district banners hanging from the dome, sunlight slanting in, a tall silver-haired woman in white and deep blue robes with a sun-and-moon staff turning from a window"),
+    ("SP-PAN-04", "The Oracle's Spring", "Delphos (meeting Delphine)", "a misty spring among white columns and laurel trees, a young oracle in a laurel crown staring into the steam, comically holding a glowing book upside down"),
+    ("SP-PAN-05", "The Laurel Seal", "after beating Oracle Delphine", "a hand presenting a round bronze seal medallion with a laurel wreath emblem, steam from the spring glowing gold behind"),
+    ("SP-PAN-06", "Erasing the river stones", "PAN-M03 (Sunreed)", "two grey-hooded grunts with big rubber-tipped erasers rubbing carvings off a row of stone markers beside a glittering river, the carvings turning blank white"),
+    ("SP-PAN-07", "The Hall of Scales", "Sunreed (meeting Sefu)", "a hall of painted lotus pillars beside a starry river, a twelve-year-old boy-king in a blue-and-gold striped headcloth sitting bravely on a high chair, a small jackal-pup Echo peeking out from behind it"),
+    ("SP-PAN-08", "The last lamp", "the Great Pyramid (lamp nine)", "pitch dark inside a pyramid chamber, a boy-king's face lit by one tiny match-flare as he reaches toward the last oil lamp, the hero and a jackal-pup close beside him"),
+    ("SP-PAN-09", "The Scarab Seal", "after beating Pharaoh Sefu", "a small hand presenting a round bronze seal medallion with a scarab emblem, lamplight glowing on gold columns"),
+    ("SP-PAN-10", "The Keystone Arch", "PAN-M04 (Oblivia appears)", "the tallest arch of the Sky Bridge in howling wind, half its railing blank white, a figure in long grey robes with black bars sewn across her sleeves standing at the top with a lantern-staff"),
+    ("SP-PAN-11", "The Longhall", "Skaldhall (meeting Bjorn)", "a long wooden hall with a glowing fire pit and shields on the walls, a huge red-bearded poet-warrior sitting with a harp he isn't playing, a small wolf-pup Echo asleep on his boot"),
+    ("SP-PAN-12", "The Rune Seal", "after beating Skald Bjorn", "a huge hand presenting a round bronze seal medallion with a single rune emblem, firelight and sparks flying in the longhall"),
+    ("SP-PAN-13", "The silent temple", "Featherstep (meeting Itzel)", "a stepped stone temple top open to a still sky at the cliff edge, kites lying limp on the stones, a young woman in a green feather cape sitting very still with her eyes closed, listening"),
+    ("SP-PAN-14", "The wind returns", "Featherstep (the chimes)", "clay wind chimes swinging in temple arches, a gust sweeping over a sky town, dozens of bright kites lifting at once while children cheer"),
+    ("SP-PAN-15", "The Plume Seal", "after beating Priestess Itzel", "a hand presenting a round bronze seal medallion with a feather emblem, kites and feathers swirling up into blue sky"),
+    ("SP-PAN-16", "A watcher at dusk", "the Span of Plumes (Lexa)", "a sunset over a sky bridge, the sky going gold then rose, a tall figure in a long dark coat leaning on the railing, a large Echo shape resting beside her in shadow"),
+    ("SP-PAN-17", "Sun and stars at once", "PAN-M06 (the shard is taken)", "a high altar on a sky arch under a broken sky showing the sun and stars at the same time, two great Echoes (a falcon-lion of light with a mirror face, and a night-cloaked figure full of galaxies) bound in grey ink and fading to sketches, a grey-robed woman holding a glowing golden crystal shard"),
+    ("SP-PAN-18", "The Lamp Room", "the Lethe Cistern (Oblivia)", "a dark round underground hall ringed with a hundred unlit lamps, fog on the floor, a grey-robed woman standing alone in the center holding a golden crystal shard and an unlit taper"),
+    ("SP-PAN-19", "The Legend Taleshard returns", "PAN-M07 (the shard comes home)", "the hero setting a glowing golden crystal shard on a high sky altar, gold light flooding the sky, the falcon-lion of light and the night-cloaked Echo shaking off grey ink, stars falling like snow over a marble city"),
+    ("SP-PAN-20", "Noon on the Dais", "Solarchon's Trial", "a round gold platform at noon under a white-gold sky, a great falcon-lion Echo of light with a blazing mirror face landing on it, the hero raising a sun-shaped crest"),
+    ("SP-PAN-21", "Midnight at the Starwell", "Nyxarion's Trial", "a round shaft of night sky opening beneath a stone arch, a tall graceful night Echo rising from it with a cloak full of galaxies, the hero holding up a moon-shaped crest"),
+]
+BUILDINGS += [(f"BLD-PAN-{60 + i}", mp, label, w, h, w // 2 + 1, look, roof, wall) for i, (mp, label, w, h, look, roof, wall) in enumerate(PAN_BUILDINGS)]
+NEW_NPCS += [(ids, f"NPC-PAN-{100 + i}", name, battles, look) for i, (ids, name, _sp, battles, look) in enumerate(PAN_NEW)]
+MOMENTS += PAN_MOMENTS
+EXISTING_NPCS += [(ids, _PEX[k], who[0].title()) for ids, k, who in PAN_EXISTING]
+
+
 def build(G):
     add, f1, slug = G["add"], G["f1"], G["slug"]
     BASE, BASE_SCENE, WALK_1, PORTRAIT_1, BATTLE_1, ORIGINAL_NPC = (G[k] for k in ("BASE", "BASE_SCENE", "WALK_1", "PORTRAIT_1", "BATTLE_1", "ORIGINAL_NPC"))
@@ -692,7 +891,7 @@ def build(G):
         code = bid.split("-")[1]
         dtxt = (f"The front door is in the BOTTOM row of the building, in tile column {door} of {w} counting from the left, and opens straight toward the viewer."
                 if door else "It has no door on this side.")
-        shape = {"SAK": "a sweeping curved Japanese-style tiled roof", "CAP": "a bold comic-book city roofline (flat roofs, cornices, water tanks or a spire, thick ink outlines and Ben-Day dot shading)", "TOO": "a bouncy cartoon roofline with thick ink outlines (walls and roofs bend a little, like rubber-hose animation; black-and-white towns stay in greys)"}.get(code, "a storybook pitched roof")
+        shape = {"SAK": "a sweeping curved Japanese-style tiled roof", "CAP": "a bold comic-book city roofline (flat roofs, cornices, water tanks or a spire, thick ink outlines and Ben-Day dot shading)", "TOO": "a bouncy cartoon roofline with thick ink outlines (walls and roofs bend a little, like rubber-hose animation; black-and-white towns stay in greys)", "PAN": "a roof in the style of its own district (marble and terracotta, flat mud-brick, steep timber with snow, upturned tiled eaves, thatch, or flat stone), always respectful and with no idols or sacred symbols"}.get(code, "a storybook pitched roof")
         add(S, bid, f"{label} (building, {w} x {h} tiles)",
             f"{BASE} One single building, alone, seen from the classic high top-down 3/4 RPG town camera (you see the roof from above and the front wall). "
             f"The picture's shape is exactly {w} wide by {h} tall (one map tile = one square; imagine a {w} x {h} grid of squares). The building fills the picture edge to edge "
@@ -711,7 +910,7 @@ def build(G):
     for ids, nid, name, battles, look in NEW_NPCS:
         body = f"Character: {name}. Look: {look}."
         code = nid.split("-")[1]
-        base_dir = {"SAK": "assets/npcs/sakuraden", "CAP": "assets/npcs/capeworth", "TOO": "assets/npcs/toonvale"}.get(code, "assets/npcs/prologue")
+        base_dir = {"SAK": "assets/npcs/sakuraden", "CAP": "assets/npcs/capeworth", "TOO": "assets/npcs/toonvale", "PAN": "assets/npcs/pantheos"}.get(code, "assets/npcs/prologue")
         add(S, nid + "-W", f"{name}: walking sheet", f"{BASE} {WALK_1} {body} {style(code)} {ORIGINAL_NPC}",
             [f1(nid + "-W", "npc_walk", code, name, f"{FRAME_W*3} x {FRAME_H*3} (9 frames of {FRAME_W} x {FRAME_H})", f"{base_dir}/{nid}-W_{slug(name)}.png")],
             realm=code, group="C. People in the game who had no prompt yet", note=f"Game NPC id: {ids}.")
@@ -733,7 +932,7 @@ def build(G):
 
 
 def intro_lines(G):
-    L = ["Everything below is what the game draws **today** (Prologue Village, Sakuraden, Capeworth and Toonvale), in shapes the game can cut up and use the moment the file lands "
+    L = ["Everything below is what the game draws **today** (Prologue Village, Sakuraden, Capeworth, Toonvale and Pantheos), in shapes the game can cut up and use the moment the file lands "
          "(the game keeps its drawn stand-ins until then). Make this section first, top to bottom.", "",
          "**People already in Section 3 that the game uses now** (make these from Section 3; the game picks them up by these IDs):", "",
          "| In the game | Art ID | Who |", "|---|---|---|"]

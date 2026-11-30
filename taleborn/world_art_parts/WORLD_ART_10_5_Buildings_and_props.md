@@ -1115,400 +1115,320 @@ Detailed high-resolution pixel art game asset in the style of a Game Boy Advance
 
 ### Pantheos
 
-**BLD-PAN-01: Healing Inn**  
-Final size: 640 x 896 (5 x 4 tile footprint + 3 tiles of roof/height). File: `assets/buildings/pantheos/BLD-PAN-01_healing_inn.png`  
-_Door: bottom row, column 3 of 5._
-
-```
-Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 5 tiles wide x 4 tiles deep, the roof and upper parts may rise up to 3 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 3 counted from the left (draw it clearly, it is where the player walks in). Building: Healing Inn (Pantheos, at every town). What it is: the realm's Healing Inn: free healing, warm windows, a heart-and-quill sign shape (no letters). Realm style: a realm of myths: marble temples, gold leaf, a ring of sky bridges between districts of many cultures (Greek, Egyptian, Norse, Chinese folklore, Celtic, Mesoamerican and the Wayfarer Isles), always drawn respectfully. Realm colors: marble white, gold leaf, lapis blue, jade green and sunset red. Signs are blank shapes (no letters).
-```
-
-**BLD-PAN-02: Ink Shop**  
-Final size: 640 x 896 (5 x 4 tile footprint + 3 tiles of roof/height). File: `assets/buildings/pantheos/BLD-PAN-02_ink_shop.png`  
-_Door: bottom row, column 3 of 5._
-
-```
-Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 5 tiles wide x 4 tiles deep, the roof and upper parts may rise up to 3 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 3 counted from the left (draw it clearly, it is where the player walks in). Building: Ink Shop (Pantheos, at every town). What it is: the realm's Ink Shop: ink bottles in the window, an ink-drop sign shape (no letters). Realm style: a realm of myths: marble temples, gold leaf, a ring of sky bridges between districts of many cultures (Greek, Egyptian, Norse, Chinese folklore, Celtic, Mesoamerican and the Wayfarer Isles), always drawn respectfully. Realm colors: marble white, gold leaf, lapis blue, jade green and sunset red. Signs are blank shapes (no letters).
-```
-
-**BLD-PAN-03: Small house A**  
-Final size: 1152 x 1280 (9 x 6 tile footprint + 4 tiles of roof/height). File: `assets/buildings/pantheos/BLD-PAN-03_small_house_a.png`  
+**BLD-PAN-01: Small house A**  
+Final size: 1152 x 1280 (9 x 6 tile footprint + 4 tiles of roof/height). File: `assets/buildings/pantheos/BLD-PAN-01_small_house_a.png`  
 _Door: bottom row, column 5 of 9._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 9 tiles wide x 6 tiles deep, the roof and upper parts may rise up to 4 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 5 counted from the left (draw it clearly, it is where the player walks in). Building: Small house A (Pantheos, at towns). What it is: a typical small home of this realm. Realm style: a realm of myths: marble temples, gold leaf, a ring of sky bridges between districts of many cultures (Greek, Egyptian, Norse, Chinese folklore, Celtic, Mesoamerican and the Wayfarer Isles), always drawn respectfully. Realm colors: marble white, gold leaf, lapis blue, jade green and sunset red. Signs are blank shapes (no letters).
 ```
 
-**BLD-PAN-04: Small house B**  
-Final size: 1152 x 1280 (9 x 6 tile footprint + 4 tiles of roof/height). File: `assets/buildings/pantheos/BLD-PAN-04_small_house_b.png`  
+**BLD-PAN-02: Small house B**  
+Final size: 1152 x 1280 (9 x 6 tile footprint + 4 tiles of roof/height). File: `assets/buildings/pantheos/BLD-PAN-02_small_house_b.png`  
 _Door: bottom row, column 5 of 9._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 9 tiles wide x 6 tiles deep, the roof and upper parts may rise up to 4 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 5 counted from the left (draw it clearly, it is where the player walks in). Building: Small house B (Pantheos, at towns). What it is: a second typical home, different roof and color. Realm style: a realm of myths: marble temples, gold leaf, a ring of sky bridges between districts of many cultures (Greek, Egyptian, Norse, Chinese folklore, Celtic, Mesoamerican and the Wayfarer Isles), always drawn respectfully. Realm colors: marble white, gold leaf, lapis blue, jade green and sunset red. Signs are blank shapes (no letters).
 ```
 
-**BLD-PAN-05: Large house**  
-Final size: 640 x 896 (5 x 4 tile footprint + 3 tiles of roof/height). File: `assets/buildings/pantheos/BLD-PAN-05_large_house.png`  
+**BLD-PAN-03: Large house**  
+Final size: 640 x 896 (5 x 4 tile footprint + 3 tiles of roof/height). File: `assets/buildings/pantheos/BLD-PAN-03_large_house.png`  
 _Door: bottom row, column 3 of 5._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 5 tiles wide x 4 tiles deep, the roof and upper parts may rise up to 3 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 3 counted from the left (draw it clearly, it is where the player walks in). Building: Large house (Pantheos, at towns). What it is: a bigger two-story home of this realm. Realm style: a realm of myths: marble temples, gold leaf, a ring of sky bridges between districts of many cultures (Greek, Egyptian, Norse, Chinese folklore, Celtic, Mesoamerican and the Wayfarer Isles), always drawn respectfully. Realm colors: marble white, gold leaf, lapis blue, jade green and sunset red. Signs are blank shapes (no letters).
 ```
 
-**BLD-PAN-06: Rift Gate arrival point**  
-Final size: 512 x 640 (4 x 2 tile footprint + 3 tiles of roof/height). File: `assets/buildings/pantheos/BLD-PAN-06_rift_gate_arrival_point.png`  
+**BLD-PAN-04: Rift Gate arrival point**  
+Final size: 512 x 640 (4 x 2 tile footprint + 3 tiles of roof/height). File: `assets/buildings/pantheos/BLD-PAN-04_rift_gate_arrival_point.png`  
 _Door: bottom row, column 2 of 4._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 4 tiles wide x 2 tiles deep, the roof and upper parts may rise up to 3 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 2 counted from the left (draw it clearly, it is where the player walks in). Building: Rift Gate arrival point (Pantheos, at where the Margin opens). What it is: the realm's Rift Gate arrival structure in this realm's style, with a glowing portal space. Realm style: a realm of myths: marble temples, gold leaf, a ring of sky bridges between districts of many cultures (Greek, Egyptian, Norse, Chinese folklore, Celtic, Mesoamerican and the Wayfarer Isles), always drawn respectfully. Realm colors: marble white, gold leaf, lapis blue, jade green and sunset red. Signs are blank shapes (no letters).
 ```
 
-**BLD-PAN-07: Noon Dais**  
-Final size: 256 x 512 (2 x 2 tile footprint + 2 tiles of roof/height). File: `assets/buildings/pantheos/BLD-PAN-07_noon_dais.png`  
+**BLD-PAN-05: Noon Dais**  
+Final size: 256 x 512 (2 x 2 tile footprint + 2 tiles of roof/height). File: `assets/buildings/pantheos/BLD-PAN-05_noon_dais.png`  
 _Door: bottom row, column 1 of 2._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 2 tiles wide x 2 tiles deep, the roof and upper parts may rise up to 2 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 1 counted from the left (draw it clearly, it is where the player walks in). Building: Noon Dais (Pantheos, at The Sky Bridge). From the story: Route ring. Six Spans linking the districts. The Keystone Arch at the top holds the Horizon Altar and the Noon Dais. Raikram's Ascension landmark. Realm style: a realm of myths: marble temples, gold leaf, a ring of sky bridges between districts of many cultures (Greek, Egyptian, Norse, Chinese folklore, Celtic, Mesoamerican and the Wayfarer Isles), always drawn respectfully. Realm colors: marble white, gold leaf, lapis blue, jade green and sunset red. Signs are blank shapes (no letters).
 ```
 
-**BLD-PAN-08: The Sky Bridge**  
-Final size: 512 x 640 (4 x 2 tile footprint + 3 tiles of roof/height). File: `assets/buildings/pantheos/BLD-PAN-08_the_sky_bridge.png`  
+**BLD-PAN-06: The Sky Bridge**  
+Final size: 512 x 640 (4 x 2 tile footprint + 3 tiles of roof/height). File: `assets/buildings/pantheos/BLD-PAN-06_the_sky_bridge.png`  
 _Door: bottom row, column 2 of 4._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 4 tiles wide x 2 tiles deep, the roof and upper parts may rise up to 3 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 2 counted from the left (draw it clearly, it is where the player walks in). Building: The Sky Bridge (Pantheos, at The Sky Bridge). From the story: Six districts circle a central plaza, all linked by the Sky Bridge, a great ring of white stone arches that hums when the wind passes through it. The plan of Admin Oblivia: erase the carved names on the Sky Bridge and in the temples so that Pantheos forgets its old stories. Around it: Route ring. Six Spans linking the districts. The Keystone Arch at the top holds the Horizon Altar and the Noon Dais. Raikram's Ascension landmark. Realm style: a realm of myths: marble temples, gold leaf, a ring of sky bridges between districts of many cultures (Greek, Egyptian, Norse, Chinese folklore, Celtic, Mesoamerican and the Wayfarer Isles), always drawn respectfully. Realm colors: marble white, gold leaf, lapis blue, jade green and sunset red. Signs are blank shapes (no letters).
 ```
 
-**BLD-PAN-09: the Great Pyramid**  
-Final size: 1536 x 1664 (12 x 7 tile footprint + 6 tiles of roof/height). File: `assets/buildings/pantheos/BLD-PAN-09_the_great_pyramid.png`  
-_Door: bottom row, column 6 of 12._
-
-```
-Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 12 tiles wide x 7 tiles deep, the roof and upper parts may rise up to 6 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 6 counted from the left (draw it clearly, it is where the player walks in). Building: the Great Pyramid (Pantheos, at Sunreed). From the story: Town. Riverside town on the River of Stars, Hall of Scales (Chapter Master 2: Pharaoh Sefu), the Great Pyramid (dungeon, Sandjackal landmark). Realm style: a realm of myths: marble temples, gold leaf, a ring of sky bridges between districts of many cultures (Greek, Egyptian, Norse, Chinese folklore, Celtic, Mesoamerican and the Wayfarer Isles), always drawn respectfully. Realm colors: marble white, gold leaf, lapis blue, jade green and sunset red. Signs are blank shapes (no letters).
-```
-
-**BLD-PAN-10: Rune Forge**  
-Final size: 640 x 896 (5 x 4 tile footprint + 3 tiles of roof/height). File: `assets/buildings/pantheos/BLD-PAN-10_rune_forge.png`  
-_Door: bottom row, column 3 of 5._
-
-```
-Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 5 tiles wide x 4 tiles deep, the roof and upper parts may rise up to 3 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 3 counted from the left (draw it clearly, it is where the player walks in). Building: Rune Forge (Pantheos, at Skaldhall). From the story: Cast-down path: lose a battle on the Keystone Arch with it in the party, then level it up at the Rune Forge → Castforge (the loss is remembered until its next level-up). Around it: Town. The Longhall (Chapter Master 3: Skald Bjorn), the Saga Wall, the Rune Forge, the Winter Shrine. Realm style: a realm of myths: marble temples, gold leaf, a ring of sky bridges between districts of many cultures (Greek, Egyptian, Norse, Chinese folklore, Celtic, Mesoamerican and the Wayfarer Isles), always drawn respectfully. Realm colors: marble white, gold leaf, lapis blue, jade green and sunset red. Signs are blank shapes (no letters).
-```
-
-**BLD-PAN-11: Winter Shrine**  
-Final size: 640 x 896 (5 x 4 tile footprint + 3 tiles of roof/height). File: `assets/buildings/pantheos/BLD-PAN-11_winter_shrine.png`  
-_Door: bottom row, column 3 of 5._
-
-```
-Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 5 tiles wide x 4 tiles deep, the roof and upper parts may rise up to 3 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 3 counted from the left (draw it clearly, it is where the player walks in). Building: Winter Shrine (Pantheos, at Skaldhall). From the story: Town. The Longhall (Chapter Master 3: Skald Bjorn), the Saga Wall, the Rune Forge, the Winter Shrine. Realm style: a realm of myths: marble temples, gold leaf, a ring of sky bridges between districts of many cultures (Greek, Egyptian, Norse, Chinese folklore, Celtic, Mesoamerican and the Wayfarer Isles), always drawn respectfully. Realm colors: marble white, gold leaf, lapis blue, jade green and sunset red. Signs are blank shapes (no letters).
-```
-
-**BLD-PAN-12: Moon Pavilion Observatory**  
-Final size: 1152 x 1280 (9 x 6 tile footprint + 4 tiles of roof/height). File: `assets/buildings/pantheos/BLD-PAN-12_moon_pavilion_observatory.png`  
-_Door: bottom row, column 5 of 9._
-
-```
-Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 9 tiles wide x 6 tiles deep, the roof and upper parts may rise up to 4 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 5 counted from the left (draw it clearly, it is where the player walks in). Building: Moon Pavilion Observatory (Pantheos, at Jade Moon Terraces). From the story: Town. Moon Pavilion Observatory (Astronomer Mei Lin), the Peach Orchard, the Osmanthus Tree. Realm style: a realm of myths: marble temples, gold leaf, a ring of sky bridges between districts of many cultures (Greek, Egyptian, Norse, Chinese folklore, Celtic, Mesoamerican and the Wayfarer Isles), always drawn respectfully. Realm colors: marble white, gold leaf, lapis blue, jade green and sunset red. Signs are blank shapes (no letters).
-```
-
-**BLD-PAN-13: Osmanthus Tree**  
-Final size: 768 x 896 (6 x 4 tile footprint + 3 tiles of roof/height). File: `assets/buildings/pantheos/BLD-PAN-13_osmanthus_tree.png`  
+**BLD-PAN-07: Osmanthus Tree**  
+Final size: 768 x 896 (6 x 4 tile footprint + 3 tiles of roof/height). File: `assets/buildings/pantheos/BLD-PAN-07_osmanthus_tree.png`  
 _Door: bottom row, column 3 of 6._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 6 tiles wide x 4 tiles deep, the roof and upper parts may rise up to 3 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 3 counted from the left (draw it clearly, it is where the player walks in). Building: Osmanthus Tree (Pantheos, at Jade Moon Terraces). From the story: Town. Moon Pavilion Observatory (Astronomer Mei Lin), the Peach Orchard, the Osmanthus Tree. Realm style: a realm of myths: marble temples, gold leaf, a ring of sky bridges between districts of many cultures (Greek, Egyptian, Norse, Chinese folklore, Celtic, Mesoamerican and the Wayfarer Isles), always drawn respectfully. Realm colors: marble white, gold leaf, lapis blue, jade green and sunset red. Signs are blank shapes (no letters).
 ```
 
-**BLD-PAN-14: The Sacred Oak**  
-Final size: 768 x 896 (6 x 4 tile footprint + 3 tiles of roof/height). File: `assets/buildings/pantheos/BLD-PAN-14_the_sacred_oak.png`  
+**BLD-PAN-08: The Sacred Oak**  
+Final size: 768 x 896 (6 x 4 tile footprint + 3 tiles of roof/height). File: `assets/buildings/pantheos/BLD-PAN-08_the_sacred_oak.png`  
 _Door: bottom row, column 3 of 6._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 6 tiles wide x 4 tiles deep, the roof and upper parts may rise up to 3 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 3 counted from the left (draw it clearly, it is where the player walks in). Building: The Sacred Oak (Pantheos, at Glenmorrow). From the story: Ask three villagers: Shepherd Dougal saw it near the Sacred Oak; Oak-Keeper Rowan says a bear cub carried it into the hollow; in the hollow, a wild Cauldrursa is stirring an empty puddle with it. Around it: Village. The Sacred Oak (Grovestag landmark), the Standing Stones, the Harper's Cottage. Realm style: a realm of myths: marble temples, gold leaf, a ring of sky bridges between districts of many cultures (Greek, Egyptian, Norse, Chinese folklore, Celtic, Mesoamerican and the Wayfarer Isles), always drawn respectfully. Realm colors: marble white, gold leaf, lapis blue, jade green and sunset red. Signs are blank shapes (no letters).
 ```
 
-**BLD-PAN-15: Standing Stones**  
-Final size: 512 x 640 (4 x 2 tile footprint + 3 tiles of roof/height). File: `assets/buildings/pantheos/BLD-PAN-15_standing_stones.png`  
+**BLD-PAN-09: Standing Stones**  
+Final size: 512 x 640 (4 x 2 tile footprint + 3 tiles of roof/height). File: `assets/buildings/pantheos/BLD-PAN-09_standing_stones.png`  
 _Door: bottom row, column 2 of 4._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 4 tiles wide x 2 tiles deep, the roof and upper parts may rise up to 3 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 2 counted from the left (draw it clearly, it is where the player walks in). Building: Standing Stones (Pantheos, at Glenmorrow). From the story: Village. The Sacred Oak (Grovestag landmark), the Standing Stones, the Harper's Cottage. Realm style: a realm of myths: marble temples, gold leaf, a ring of sky bridges between districts of many cultures (Greek, Egyptian, Norse, Chinese folklore, Celtic, Mesoamerican and the Wayfarer Isles), always drawn respectfully. Realm colors: marble white, gold leaf, lapis blue, jade green and sunset red. Signs are blank shapes (no letters).
 ```
 
-**BLD-PAN-16: Harper's Cottage**  
-Final size: 640 x 896 (5 x 4 tile footprint + 3 tiles of roof/height). File: `assets/buildings/pantheos/BLD-PAN-16_harpers_cottage.png`  
-_Door: bottom row, column 3 of 5._
-
-```
-Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 5 tiles wide x 4 tiles deep, the roof and upper parts may rise up to 3 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 3 counted from the left (draw it clearly, it is where the player walks in). Building: Harper's Cottage (Pantheos, at Glenmorrow). From the story: Village. The Sacred Oak (Grovestag landmark), the Standing Stones, the Harper's Cottage. Realm style: a realm of myths: marble temples, gold leaf, a ring of sky bridges between districts of many cultures (Greek, Egyptian, Norse, Chinese folklore, Celtic, Mesoamerican and the Wayfarer Isles), always drawn respectfully. Realm colors: marble white, gold leaf, lapis blue, jade green and sunset red. Signs are blank shapes (no letters).
-```
-
-**BLD-PAN-17: the Sun Pyramid**  
-Final size: 1536 x 1664 (12 x 7 tile footprint + 6 tiles of roof/height). File: `assets/buildings/pantheos/BLD-PAN-17_the_sun_pyramid.png`  
-_Door: bottom row, column 6 of 12._
-
-```
-Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 12 tiles wide x 7 tiles deep, the roof and upper parts may rise up to 6 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 6 counted from the left (draw it clearly, it is where the player walks in). Building: the Sun Pyramid (Pantheos, at Featherstep). From the story: Sage sits on the bottom step of the Sun Pyramid, tossing a pebble. At the foot of the Sun Pyramid, an old woman sits by a huge mosaic wall made of feathers and green stone. Around it: Town. The Wind Temple (Chapter Master 4: Priestess Itzel), the Ballcourt, the Feather Market, the Sun Pyramid (Paragon landmark). Realm style: a realm of myths: marble temples, gold leaf, a ring of sky bridges between districts of many cultures (Greek, Egyptian, Norse, Chinese folklore, Celtic, Mesoamerican and the Wayfarer Isles), always drawn respectfully. Realm colors: marble white, gold leaf, lapis blue, jade green and sunset red. Signs are blank shapes (no letters).
-```
-
-**BLD-PAN-18: Wind Temple**  
-Final size: 1152 x 1280 (9 x 6 tile footprint + 4 tiles of roof/height). File: `assets/buildings/pantheos/BLD-PAN-18_wind_temple.png`  
-_Door: bottom row, column 5 of 9._
-
-```
-Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 9 tiles wide x 6 tiles deep, the roof and upper parts may rise up to 4 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 5 counted from the left (draw it clearly, it is where the player walks in). Building: Wind Temple (Pantheos, at Featherstep). From the story: Town. The Wind Temple (Chapter Master 4: Priestess Itzel), the Ballcourt, the Feather Market, the Sun Pyramid (Paragon landmark). Realm style: a realm of myths: marble temples, gold leaf, a ring of sky bridges between districts of many cultures (Greek, Egyptian, Norse, Chinese folklore, Celtic, Mesoamerican and the Wayfarer Isles), always drawn respectfully. Realm colors: marble white, gold leaf, lapis blue, jade green and sunset red. Signs are blank shapes (no letters).
-```
-
-**BLD-PAN-19: Feather Market**  
-Final size: 768 x 896 (6 x 4 tile footprint + 3 tiles of roof/height). File: `assets/buildings/pantheos/BLD-PAN-19_feather_market.png`  
-_Door: bottom row, column 3 of 6._
-
-```
-Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 6 tiles wide x 4 tiles deep, the roof and upper parts may rise up to 3 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 3 counted from the left (draw it clearly, it is where the player walks in). Building: Feather Market (Pantheos, at Featherstep). From the story: Town. The Wind Temple (Chapter Master 4: Priestess Itzel), the Ballcourt, the Feather Market, the Sun Pyramid (Paragon landmark). Realm style: a realm of myths: marble temples, gold leaf, a ring of sky bridges between districts of many cultures (Greek, Egyptian, Norse, Chinese folklore, Celtic, Mesoamerican and the Wayfarer Isles), always drawn respectfully. Realm colors: marble white, gold leaf, lapis blue, jade green and sunset red. Signs are blank shapes (no letters).
-```
-
-**BLD-PAN-20: The Lethe Cistern**  
-Final size: 768 x 896 (6 x 4 tile footprint + 3 tiles of roof/height). File: `assets/buildings/pantheos/BLD-PAN-20_the_lethe_cistern.png`  
+**BLD-PAN-10: The Lethe Cistern**  
+Final size: 768 x 896 (6 x 4 tile footprint + 3 tiles of roof/height). File: `assets/buildings/pantheos/BLD-PAN-10_the_lethe_cistern.png`  
 _Door: bottom row, column 3 of 6._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 6 tiles wide x 4 tiles deep, the roof and upper parts may rise up to 3 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 3 counted from the left (draw it clearly, it is where the player walks in). Building: The Lethe Cistern (Pantheos, at The Lethe Cistern). From the story: Dungeon. Redactor hideout in the dark water-halls under Concordia. Realm style: a realm of myths: marble temples, gold leaf, a ring of sky bridges between districts of many cultures (Greek, Egyptian, Norse, Chinese folklore, Celtic, Mesoamerican and the Wayfarer Isles), always drawn respectfully. Realm colors: marble white, gold leaf, lapis blue, jade green and sunset red. Signs are blank shapes (no letters).
 ```
 
-**BLD-PAN-21: Twofold Arch**  
-Final size: 512 x 640 (4 x 2 tile footprint + 3 tiles of roof/height). File: `assets/buildings/pantheos/BLD-PAN-21_twofold_arch.png`  
+**BLD-PAN-11: Twofold Arch**  
+Final size: 512 x 640 (4 x 2 tile footprint + 3 tiles of roof/height). File: `assets/buildings/pantheos/BLD-PAN-11_twofold_arch.png`  
 _Door: bottom row, column 2 of 4._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 4 tiles wide x 2 tiles deep, the roof and upper parts may rise up to 3 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 2 counted from the left (draw it clearly, it is where the player walks in). Building: Twofold Arch (Pantheos, at Pilgrim Pier). From the story: Dock (Concordia). Cloud Skiff (Captain Junia), the Twofold Arch (Roman nod), the Robing Room (Wardrobe-keeper Calliope). Realm style: a realm of myths: marble temples, gold leaf, a ring of sky bridges between districts of many cultures (Greek, Egyptian, Norse, Chinese folklore, Celtic, Mesoamerican and the Wayfarer Isles), always drawn respectfully. Realm colors: marble white, gold leaf, lapis blue, jade green and sunset red. Signs are blank shapes (no letters).
 ```
 
-**BLD-PAN-22: Bell Spire**  
-Final size: 512 x 1152 (4 x 3 tile footprint + 6 tiles of roof/height). File: `assets/buildings/pantheos/BLD-PAN-22_bell_spire.png`  
+**BLD-PAN-12: Bell Spire**  
+Final size: 512 x 1152 (4 x 3 tile footprint + 6 tiles of roof/height). File: `assets/buildings/pantheos/BLD-PAN-12_bell_spire.png`  
 _Door: bottom row, column 2 of 4._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 4 tiles wide x 3 tiles deep, the roof and upper parts may rise up to 6 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 2 counted from the left (draw it clearly, it is where the player walks in). Building: Bell Spire (Pantheos, at The Lotus Steps). From the story: Isle. A white riverside stair-temple, the Banyan Grove, the Library of Many Leaves, the Bell Spire. Realm style: a realm of myths: marble temples, gold leaf, a ring of sky bridges between districts of many cultures (Greek, Egyptian, Norse, Chinese folklore, Celtic, Mesoamerican and the Wayfarer Isles), always drawn respectfully. Realm colors: marble white, gold leaf, lapis blue, jade green and sunset red. Signs are blank shapes (no letters).
 ```
 
-**BLD-PAN-23: River Shrine**  
-Final size: 640 x 896 (5 x 4 tile footprint + 3 tiles of roof/height). File: `assets/buildings/pantheos/BLD-PAN-23_river_shrine.png`  
+**BLD-PAN-13: River Shrine**  
+Final size: 640 x 896 (5 x 4 tile footprint + 3 tiles of roof/height). File: `assets/buildings/pantheos/BLD-PAN-13_river_shrine.png`  
 _Door: bottom row, column 3 of 5._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 5 tiles wide x 4 tiles deep, the roof and upper parts may rise up to 3 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 3 counted from the left (draw it clearly, it is where the player walks in). Building: River Shrine (Pantheos, at Sweetwater Bend). From the story: Isle. A golden sweet river through green forest, the River Shrine, the Ironpath Forest and its smithy, the Blue Lagoon where the river meets the sea. Realm style: a realm of myths: marble temples, gold leaf, a ring of sky bridges between districts of many cultures (Greek, Egyptian, Norse, Chinese folklore, Celtic, Mesoamerican and the Wayfarer Isles), always drawn respectfully. Realm colors: marble white, gold leaf, lapis blue, jade green and sunset red. Signs are blank shapes (no letters).
 ```
 
-**BLD-PAN-24: Canoe House**  
-Final size: 640 x 896 (5 x 4 tile footprint + 3 tiles of roof/height). File: `assets/buildings/pantheos/BLD-PAN-24_canoe_house.png`  
+**BLD-PAN-14: Canoe House**  
+Final size: 640 x 896 (5 x 4 tile footprint + 3 tiles of roof/height). File: `assets/buildings/pantheos/BLD-PAN-14_canoe_house.png`  
 _Door: bottom row, column 3 of 5._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 5 tiles wide x 4 tiles deep, the roof and upper parts may rise up to 3 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 3 counted from the left (draw it clearly, it is where the player walks in). Building: Canoe House (Pantheos, at Hookstone Atoll and Ember Crown). From the story: Isle. A ring-shaped island and lagoon, the Canoe House, and Ember Crown, a young volcano with fern forests. Realm style: a realm of myths: marble temples, gold leaf, a ring of sky bridges between districts of many cultures (Greek, Egyptian, Norse, Chinese folklore, Celtic, Mesoamerican and the Wayfarer Isles), always drawn respectfully. Realm colors: marble white, gold leaf, lapis blue, jade green and sunset red. Signs are blank shapes (no letters).
 ```
 
-**BLD-PAN-25: Tablet House**  
-Final size: 640 x 896 (5 x 4 tile footprint + 3 tiles of roof/height). File: `assets/buildings/pantheos/BLD-PAN-25_tablet_house.png`  
+**BLD-PAN-15: Tablet House**  
+Final size: 640 x 896 (5 x 4 tile footprint + 3 tiles of roof/height). File: `assets/buildings/pantheos/BLD-PAN-15_tablet_house.png`  
 _Door: bottom row, column 3 of 5._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 5 tiles wide x 4 tiles deep, the roof and upper parts may rise up to 3 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 3 counted from the left (draw it clearly, it is where the player walks in). Building: Tablet House (Pantheos, at The Lapis Ziggurat). From the story: Isle. A stepped tower of blue-glazed brick with seven gates, winged-bull guardian statues, the Tablet House. Realm style: a realm of myths: marble temples, gold leaf, a ring of sky bridges between districts of many cultures (Greek, Egyptian, Norse, Chinese folklore, Celtic, Mesoamerican and the Wayfarer Isles), always drawn respectfully. Realm colors: marble white, gold leaf, lapis blue, jade green and sunset red. Signs are blank shapes (no letters).
 ```
 
-**BLD-PAN-26: The Lapis Ziggurat**  
-Final size: 1536 x 1664 (12 x 7 tile footprint + 6 tiles of roof/height). File: `assets/buildings/pantheos/BLD-PAN-26_the_lapis_ziggurat.png`  
+**BLD-PAN-16: The Lapis Ziggurat**  
+Final size: 1536 x 1664 (12 x 7 tile footprint + 6 tiles of roof/height). File: `assets/buildings/pantheos/BLD-PAN-16_the_lapis_ziggurat.png`  
 _Door: bottom row, column 6 of 12._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 12 tiles wide x 7 tiles deep, the roof and upper parts may rise up to 6 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 6 counted from the left (draw it clearly, it is where the player walks in). Building: The Lapis Ziggurat (Pantheos, at The Lapis Ziggurat). From the story: Isle. A stepped tower of blue-glazed brick with seven gates, winged-bull guardian statues, the Tablet House. Realm style: a realm of myths: marble temples, gold leaf, a ring of sky bridges between districts of many cultures (Greek, Egyptian, Norse, Chinese folklore, Celtic, Mesoamerican and the Wayfarer Isles), always drawn respectfully. Realm colors: marble white, gold leaf, lapis blue, jade green and sunset red. Signs are blank shapes (no letters).
 ```
 
-**BLD-PAN-27: The Winter Barn**  
-Final size: 640 x 896 (5 x 4 tile footprint + 3 tiles of roof/height). File: `assets/buildings/pantheos/BLD-PAN-27_the_winter_barn.png`  
+**BLD-PAN-17: The Winter Barn**  
+Final size: 640 x 896 (5 x 4 tile footprint + 3 tiles of roof/height). File: `assets/buildings/pantheos/BLD-PAN-17_the_winter_barn.png`  
 _Door: bottom row, column 3 of 5._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 5 tiles wide x 4 tiles deep, the roof and upper parts may rise up to 3 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 3 counted from the left (draw it clearly, it is where the player walks in). Building: The Winter Barn (Pantheos, at The Winter Barn). From the story: Skaldhall, under the Winter Shrine. Where the forest cats sleep. PAN-S15, PAN-S16. Realm style: a realm of myths: marble temples, gold leaf, a ring of sky bridges between districts of many cultures (Greek, Egyptian, Norse, Chinese folklore, Celtic, Mesoamerican and the Wayfarer Isles), always drawn respectfully. Realm colors: marble white, gold leaf, lapis blue, jade green and sunset red. Signs are blank shapes (no letters).
 ```
 
-**BLD-PAN-28: Dragon Gate Falls**  
-Final size: 512 x 640 (4 x 2 tile footprint + 3 tiles of roof/height). File: `assets/buildings/pantheos/BLD-PAN-28_dragon_gate_falls.png`  
+**BLD-PAN-18: Dragon Gate Falls**  
+Final size: 512 x 640 (4 x 2 tile footprint + 3 tiles of roof/height). File: `assets/buildings/pantheos/BLD-PAN-18_dragon_gate_falls.png`  
 _Door: bottom row, column 2 of 4._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 4 tiles wide x 2 tiles deep, the roof and upper parts may rise up to 3 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 2 counted from the left (draw it clearly, it is where the player walks in). Building: Dragon Gate Falls (Pantheos, at Dragon Gate Falls). From the story: Span of Lanterns, halfway along. A waterfall pouring off the Span into the clouds. Gatecarp line. PAN-S35. Realm style: a realm of myths: marble temples, gold leaf, a ring of sky bridges between districts of many cultures (Greek, Egyptian, Norse, Chinese folklore, Celtic, Mesoamerican and the Wayfarer Isles), always drawn respectfully. Realm colors: marble white, gold leaf, lapis blue, jade green and sunset red. Signs are blank shapes (no letters).
 ```
 
-**BLD-PAN-29: The Bright Well**  
-Final size: 256 x 512 (2 x 2 tile footprint + 2 tiles of roof/height). File: `assets/buildings/pantheos/BLD-PAN-29_the_bright_well.png`  
+**BLD-PAN-19: The Bright Well**  
+Final size: 256 x 512 (2 x 2 tile footprint + 2 tiles of roof/height). File: `assets/buildings/pantheos/BLD-PAN-19_the_bright_well.png`  
 _Door: bottom row, column 1 of 2._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 2 tiles wide x 2 tiles deep, the roof and upper parts may rise up to 2 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 1 counted from the left (draw it clearly, it is where the player walks in). Building: The Bright Well (Pantheos, at The Bright Well). From the story: Glenmorrow, behind the Harper's Cottage. A holy well with a fire bowl. Imbolamb line. Realm style: a realm of myths: marble temples, gold leaf, a ring of sky bridges between districts of many cultures (Greek, Egyptian, Norse, Chinese folklore, Celtic, Mesoamerican and the Wayfarer Isles), always drawn respectfully. Realm colors: marble white, gold leaf, lapis blue, jade green and sunset red. Signs are blank shapes (no letters).
 ```
 
-**BLD-PAN-30: The Rain Jar Shrine**  
-Final size: 640 x 896 (5 x 4 tile footprint + 3 tiles of roof/height). File: `assets/buildings/pantheos/BLD-PAN-30_the_rain_jar_shrine.png`  
+**BLD-PAN-20: The Rain Jar Shrine**  
+Final size: 640 x 896 (5 x 4 tile footprint + 3 tiles of roof/height). File: `assets/buildings/pantheos/BLD-PAN-20_the_rain_jar_shrine.png`  
 _Door: bottom row, column 3 of 5._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 5 tiles wide x 4 tiles deep, the roof and upper parts may rise up to 3 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 3 counted from the left (draw it clearly, it is where the player walks in). Building: The Rain Jar Shrine (Pantheos, at The Rain Jar Shrine). From the story: Featherstep, terraces above the Feather Market. Four jade jars. Rain-Keeper Atl calls rain, PAN-S34. Realm style: a realm of myths: marble temples, gold leaf, a ring of sky bridges between districts of many cultures (Greek, Egyptian, Norse, Chinese folklore, Celtic, Mesoamerican and the Wayfarer Isles), always drawn respectfully. Realm colors: marble white, gold leaf, lapis blue, jade green and sunset red. Signs are blank shapes (no letters).
 ```
 
-**BLD-PAN-31: The Voices Shrine**  
-Final size: 640 x 896 (5 x 4 tile footprint + 3 tiles of roof/height). File: `assets/buildings/pantheos/BLD-PAN-31_the_voices_shrine.png`  
+**BLD-PAN-21: The Voices Shrine**  
+Final size: 640 x 896 (5 x 4 tile footprint + 3 tiles of roof/height). File: `assets/buildings/pantheos/BLD-PAN-21_the_voices_shrine.png`  
 _Door: bottom row, column 3 of 5._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 5 tiles wide x 4 tiles deep, the roof and upper parts may rise up to 3 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 3 counted from the left (draw it clearly, it is where the player walks in). Building: The Voices Shrine (Pantheos, at The Voices Shrine). From the story: A Pathtusk that is offered a Honeycomb at the Voices Shrine and then levels up becomes Vighnaward (see the checklist, 17.16). Around it: Hall of Many Voices, Concordia. A new offering bowl under the banners. Opened in PAN-S21. Realm style: a realm of myths: marble temples, gold leaf, a ring of sky bridges between districts of many cultures (Greek, Egyptian, Norse, Chinese folklore, Celtic, Mesoamerican and the Wayfarer Isles), always drawn respectfully. Realm colors: marble white, gold leaf, lapis blue, jade green and sunset red. Signs are blank shapes (no letters).
 ```
 
-**BLD-PAN-32: Auntie Efua's story circle**  
-Final size: 512 x 640 (4 x 2 tile footprint + 3 tiles of roof/height). File: `assets/buildings/pantheos/BLD-PAN-32_auntie_efuas_story_circle.png`  
+**BLD-PAN-22: Auntie Efua's story circle**  
+Final size: 512 x 640 (4 x 2 tile footprint + 3 tiles of roof/height). File: `assets/buildings/pantheos/BLD-PAN-22_auntie_efuas_story_circle.png`  
 _Door: bottom row, column 2 of 4._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 4 tiles wide x 2 tiles deep, the roof and upper parts may rise up to 3 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 2 counted from the left (draw it clearly, it is where the player walks in). Building: Auntie Efua's story circle (Pantheos, at The Spider's Corner). From the story: Storyteller's Steps, Concordia. Auntie Efua's story circle. PAN-S32. Realm style: a realm of myths: marble temples, gold leaf, a ring of sky bridges between districts of many cultures (Greek, Egyptian, Norse, Chinese folklore, Celtic, Mesoamerican and the Wayfarer Isles), always drawn respectfully. Realm colors: marble white, gold leaf, lapis blue, jade green and sunset red. Signs are blank shapes (no letters).
 ```
 
-**BLD-PAN-33: Colossus of the Harbor**  
-Final size: 1024 x 1664 (8 x 3 tile footprint + 10 tiles of roof/height). File: `assets/buildings/pantheos/BLD-PAN-33_colossus_of_the_harbor.png`  
+**BLD-PAN-23: Colossus of the Harbor**  
+Final size: 1024 x 1664 (8 x 3 tile footprint + 10 tiles of roof/height). File: `assets/buildings/pantheos/BLD-PAN-23_colossus_of_the_harbor.png`  
 _Door: bottom row, column 4 of 8._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 8 tiles wide x 3 tiles deep, the roof and upper parts may rise up to 10 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 4 counted from the left (draw it clearly, it is where the player walks in). Building: Colossus of the Harbor (Pantheos, at Greek district harbor). From the story: an enormous bronze colossus of an original sea guardian straddling the harbor entrance. Realm style: a realm of myths: marble temples, gold leaf, a ring of sky bridges between districts of many cultures (Greek, Egyptian, Norse, Chinese folklore, Celtic, Mesoamerican and the Wayfarer Isles), always drawn respectfully. Realm colors: marble white, gold leaf, lapis blue, jade green and sunset red. Signs are blank shapes (no letters).
 ```
 
-**BLD-PAN-34: Marble Parthenon-style temple**  
-Final size: 1536 x 1664 (12 x 7 tile footprint + 6 tiles of roof/height). File: `assets/buildings/pantheos/BLD-PAN-34_marble_parthenon_style_temple.png`  
+**BLD-PAN-24: Marble Parthenon-style temple**  
+Final size: 1536 x 1664 (12 x 7 tile footprint + 6 tiles of roof/height). File: `assets/buildings/pantheos/BLD-PAN-24_marble_parthenon_style_temple.png`  
 _Door: bottom row, column 6 of 12._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 12 tiles wide x 7 tiles deep, the roof and upper parts may rise up to 6 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 6 counted from the left (draw it clearly, it is where the player walks in). Building: Marble Parthenon-style temple (Pantheos, at Greek district). From the story: a white marble temple with many columns and a carved pediment. Realm style: a realm of myths: marble temples, gold leaf, a ring of sky bridges between districts of many cultures (Greek, Egyptian, Norse, Chinese folklore, Celtic, Mesoamerican and the Wayfarer Isles), always drawn respectfully. Realm colors: marble white, gold leaf, lapis blue, jade green and sunset red. Signs are blank shapes (no letters).
 ```
 
-**BLD-PAN-35: Olympian amphitheater**  
-Final size: 1536 x 1408 (12 x 8 tile footprint + 3 tiles of roof/height). File: `assets/buildings/pantheos/BLD-PAN-35_olympian_amphitheater.png`  
+**BLD-PAN-25: Olympian amphitheater**  
+Final size: 1536 x 1408 (12 x 8 tile footprint + 3 tiles of roof/height). File: `assets/buildings/pantheos/BLD-PAN-25_olympian_amphitheater.png`  
 _Door: bottom row, column 6 of 12._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 12 tiles wide x 8 tiles deep, the roof and upper parts may rise up to 3 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 6 counted from the left (draw it clearly, it is where the player walks in). Building: Olympian amphitheater (Pantheos, at Greek district). From the story: a half-circle stone amphitheater with a stage. Realm style: a realm of myths: marble temples, gold leaf, a ring of sky bridges between districts of many cultures (Greek, Egyptian, Norse, Chinese folklore, Celtic, Mesoamerican and the Wayfarer Isles), always drawn respectfully. Realm colors: marble white, gold leaf, lapis blue, jade green and sunset red. Signs are blank shapes (no letters).
 ```
 
-**BLD-PAN-36: Sphinx guardian**  
-Final size: 1024 x 1280 (8 x 5 tile footprint + 5 tiles of roof/height). File: `assets/buildings/pantheos/BLD-PAN-36_sphinx_guardian.png`  
+**BLD-PAN-26: Sphinx guardian**  
+Final size: 1024 x 1280 (8 x 5 tile footprint + 5 tiles of roof/height). File: `assets/buildings/pantheos/BLD-PAN-26_sphinx_guardian.png`  
 _Door: bottom row, column 4 of 8._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 8 tiles wide x 5 tiles deep, the roof and upper parts may rise up to 5 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 4 counted from the left (draw it clearly, it is where the player walks in). Building: Sphinx guardian (Pantheos, at Egyptian district). From the story: a great stone sphinx of an original lion-bodied guardian with a falcon face. Realm style: a realm of myths: marble temples, gold leaf, a ring of sky bridges between districts of many cultures (Greek, Egyptian, Norse, Chinese folklore, Celtic, Mesoamerican and the Wayfarer Isles), always drawn respectfully. Realm colors: marble white, gold leaf, lapis blue, jade green and sunset red. Signs are blank shapes (no letters).
 ```
 
-**BLD-PAN-37: Obelisk pair**  
-Final size: 512 x 1152 (4 x 2 tile footprint + 7 tiles of roof/height). File: `assets/buildings/pantheos/BLD-PAN-37_obelisk_pair.png`  
+**BLD-PAN-27: Obelisk pair**  
+Final size: 512 x 1152 (4 x 2 tile footprint + 7 tiles of roof/height). File: `assets/buildings/pantheos/BLD-PAN-27_obelisk_pair.png`  
 _Door: bottom row, column 2 of 4._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 4 tiles wide x 2 tiles deep, the roof and upper parts may rise up to 7 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 2 counted from the left (draw it clearly, it is where the player walks in). Building: Obelisk pair (Pantheos, at Egyptian district). From the story: two tall carved obelisks with gold tips. Realm style: a realm of myths: marble temples, gold leaf, a ring of sky bridges between districts of many cultures (Greek, Egyptian, Norse, Chinese folklore, Celtic, Mesoamerican and the Wayfarer Isles), always drawn respectfully. Realm colors: marble white, gold leaf, lapis blue, jade green and sunset red. Signs are blank shapes (no letters).
 ```
 
-**BLD-PAN-38: Valley tomb entrance**  
-Final size: 1024 x 1280 (8 x 4 tile footprint + 6 tiles of roof/height). File: `assets/buildings/pantheos/BLD-PAN-38_valley_tomb_entrance.png`  
+**BLD-PAN-28: Valley tomb entrance**  
+Final size: 1024 x 1280 (8 x 4 tile footprint + 6 tiles of roof/height). File: `assets/buildings/pantheos/BLD-PAN-28_valley_tomb_entrance.png`  
 _Door: bottom row, column 4 of 8._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 8 tiles wide x 4 tiles deep, the roof and upper parts may rise up to 6 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 4 counted from the left (draw it clearly, it is where the player walks in). Building: Valley tomb entrance (Pantheos, at Egyptian district). From the story: a carved cliff tomb with tall standing statues on both sides. Realm style: a realm of myths: marble temples, gold leaf, a ring of sky bridges between districts of many cultures (Greek, Egyptian, Norse, Chinese folklore, Celtic, Mesoamerican and the Wayfarer Isles), always drawn respectfully. Realm colors: marble white, gold leaf, lapis blue, jade green and sunset red. Signs are blank shapes (no letters).
 ```
 
-**BLD-PAN-39: Norse longhall**  
-Final size: 1280 x 1280 (10 x 5 tile footprint + 5 tiles of roof/height). File: `assets/buildings/pantheos/BLD-PAN-39_norse_longhall.png`  
+**BLD-PAN-29: Norse longhall**  
+Final size: 1280 x 1280 (10 x 5 tile footprint + 5 tiles of roof/height). File: `assets/buildings/pantheos/BLD-PAN-29_norse_longhall.png`  
 _Door: bottom row, column 5 of 10._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 10 tiles wide x 5 tiles deep, the roof and upper parts may rise up to 5 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 5 counted from the left (draw it clearly, it is where the player walks in). Building: Norse longhall (Pantheos, at Norse district). From the story: a long timber hall with dragon-head roof beams and shields on the walls. Realm style: a realm of myths: marble temples, gold leaf, a ring of sky bridges between districts of many cultures (Greek, Egyptian, Norse, Chinese folklore, Celtic, Mesoamerican and the Wayfarer Isles), always drawn respectfully. Realm colors: marble white, gold leaf, lapis blue, jade green and sunset red. Signs are blank shapes (no letters).
 ```
 
-**BLD-PAN-40: Rune stone circle**  
-Final size: 768 x 1152 (6 x 6 tile footprint + 3 tiles of roof/height). File: `assets/buildings/pantheos/BLD-PAN-40_rune_stone_circle.png`  
+**BLD-PAN-30: Rune stone circle**  
+Final size: 768 x 1152 (6 x 6 tile footprint + 3 tiles of roof/height). File: `assets/buildings/pantheos/BLD-PAN-30_rune_stone_circle.png`  
 _Door: bottom row, column 3 of 6._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 6 tiles wide x 6 tiles deep, the roof and upper parts may rise up to 3 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 3 counted from the left (draw it clearly, it is where the player walks in). Building: Rune stone circle (Pantheos, at Norse district). From the story: tall carved rune stones in a ring around a fire pit. Realm style: a realm of myths: marble temples, gold leaf, a ring of sky bridges between districts of many cultures (Greek, Egyptian, Norse, Chinese folklore, Celtic, Mesoamerican and the Wayfarer Isles), always drawn respectfully. Realm colors: marble white, gold leaf, lapis blue, jade green and sunset red. Signs are blank shapes (no letters).
 ```
 
-**BLD-PAN-41: World tree**  
-Final size: 1280 x 2304 (10 x 8 tile footprint + 10 tiles of roof/height). File: `assets/buildings/pantheos/BLD-PAN-41_world_tree.png`  
+**BLD-PAN-31: World tree**  
+Final size: 1280 x 2304 (10 x 8 tile footprint + 10 tiles of roof/height). File: `assets/buildings/pantheos/BLD-PAN-31_world_tree.png`  
 _Door: bottom row, column 5 of 10._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 10 tiles wide x 8 tiles deep, the roof and upper parts may rise up to 10 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 5 counted from the left (draw it clearly, it is where the player walks in). Building: World tree (Pantheos, at Norse district). From the story: a colossal ancient ash tree whose roots wrap around the cliffs, glowing runes in the bark. Realm style: a realm of myths: marble temples, gold leaf, a ring of sky bridges between districts of many cultures (Greek, Egyptian, Norse, Chinese folklore, Celtic, Mesoamerican and the Wayfarer Isles), always drawn respectfully. Realm colors: marble white, gold leaf, lapis blue, jade green and sunset red. Signs are blank shapes (no letters).
 ```
 
-**BLD-PAN-42: Jade palace**  
-Final size: 1536 x 1920 (12 x 8 tile footprint + 7 tiles of roof/height). File: `assets/buildings/pantheos/BLD-PAN-42_jade_palace.png`  
+**BLD-PAN-32: Jade palace**  
+Final size: 1536 x 1920 (12 x 8 tile footprint + 7 tiles of roof/height). File: `assets/buildings/pantheos/BLD-PAN-32_jade_palace.png`  
 _Door: bottom row, column 6 of 12._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 12 tiles wide x 8 tiles deep, the roof and upper parts may rise up to 7 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 6 counted from the left (draw it clearly, it is where the player walks in). Building: Jade palace (Pantheos, at Chinese folklore district). From the story: a red and gold palace with tiered jade-green roofs and lion statues. Realm style: a realm of myths: marble temples, gold leaf, a ring of sky bridges between districts of many cultures (Greek, Egyptian, Norse, Chinese folklore, Celtic, Mesoamerican and the Wayfarer Isles), always drawn respectfully. Realm colors: marble white, gold leaf, lapis blue, jade green and sunset red. Signs are blank shapes (no letters).
 ```
 
-**BLD-PAN-43: Dragon pillar gate**  
-Final size: 768 x 1024 (6 x 2 tile footprint + 6 tiles of roof/height). File: `assets/buildings/pantheos/BLD-PAN-43_dragon_pillar_gate.png`  
+**BLD-PAN-33: Dragon pillar gate**  
+Final size: 768 x 1024 (6 x 2 tile footprint + 6 tiles of roof/height). File: `assets/buildings/pantheos/BLD-PAN-33_dragon_pillar_gate.png`  
 _Door: bottom row, column 3 of 6._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 6 tiles wide x 2 tiles deep, the roof and upper parts may rise up to 6 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 3 counted from the left (draw it clearly, it is where the player walks in). Building: Dragon pillar gate (Pantheos, at Chinese folklore district). From the story: a grand gate with two pillars wrapped by carved dragons. Realm style: a realm of myths: marble temples, gold leaf, a ring of sky bridges between districts of many cultures (Greek, Egyptian, Norse, Chinese folklore, Celtic, Mesoamerican and the Wayfarer Isles), always drawn respectfully. Realm colors: marble white, gold leaf, lapis blue, jade green and sunset red. Signs are blank shapes (no letters).
 ```
 
-**BLD-PAN-44: Celtic hill fort**  
-Final size: 1280 x 1536 (10 x 8 tile footprint + 4 tiles of roof/height). File: `assets/buildings/pantheos/BLD-PAN-44_celtic_hill_fort.png`  
+**BLD-PAN-34: Celtic hill fort**  
+Final size: 1280 x 1536 (10 x 8 tile footprint + 4 tiles of roof/height). File: `assets/buildings/pantheos/BLD-PAN-34_celtic_hill_fort.png`  
 _Door: bottom row, column 5 of 10._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 10 tiles wide x 8 tiles deep, the roof and upper parts may rise up to 4 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 5 counted from the left (draw it clearly, it is where the player walks in). Building: Celtic hill fort (Pantheos, at Celtic district). From the story: a round stone hill fort with a thatched roundhouse inside. Realm style: a realm of myths: marble temples, gold leaf, a ring of sky bridges between districts of many cultures (Greek, Egyptian, Norse, Chinese folklore, Celtic, Mesoamerican and the Wayfarer Isles), always drawn respectfully. Realm colors: marble white, gold leaf, lapis blue, jade green and sunset red. Signs are blank shapes (no letters).
 ```
 
-**BLD-PAN-45: Dolmen**  
-Final size: 384 x 640 (3 x 2 tile footprint + 3 tiles of roof/height). File: `assets/buildings/pantheos/BLD-PAN-45_dolmen.png`  
+**BLD-PAN-35: Dolmen**  
+Final size: 384 x 640 (3 x 2 tile footprint + 3 tiles of roof/height). File: `assets/buildings/pantheos/BLD-PAN-35_dolmen.png`  
 _Door: bottom row, column 2 of 3._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 3 tiles wide x 2 tiles deep, the roof and upper parts may rise up to 3 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 2 counted from the left (draw it clearly, it is where the player walks in). Building: Dolmen (Pantheos, at Celtic district). From the story: a stone table monument of three standing stones and a capstone. Realm style: a realm of myths: marble temples, gold leaf, a ring of sky bridges between districts of many cultures (Greek, Egyptian, Norse, Chinese folklore, Celtic, Mesoamerican and the Wayfarer Isles), always drawn respectfully. Realm colors: marble white, gold leaf, lapis blue, jade green and sunset red. Signs are blank shapes (no letters).
 ```
 
-**BLD-PAN-46: Step pyramid temple**  
-Final size: 1536 x 2304 (12 x 10 tile footprint + 8 tiles of roof/height). File: `assets/buildings/pantheos/BLD-PAN-46_step_pyramid_temple.png`  
+**BLD-PAN-36: Step pyramid temple**  
+Final size: 1536 x 2304 (12 x 10 tile footprint + 8 tiles of roof/height). File: `assets/buildings/pantheos/BLD-PAN-36_step_pyramid_temple.png`  
 _Door: bottom row, column 6 of 12._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 12 tiles wide x 10 tiles deep, the roof and upper parts may rise up to 8 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 6 counted from the left (draw it clearly, it is where the player walks in). Building: Step pyramid temple (Pantheos, at Mesoamerican district). From the story: a stepped stone pyramid with a temple on top and carved serpent heads on the stairs. Realm style: a realm of myths: marble temples, gold leaf, a ring of sky bridges between districts of many cultures (Greek, Egyptian, Norse, Chinese folklore, Celtic, Mesoamerican and the Wayfarer Isles), always drawn respectfully. Realm colors: marble white, gold leaf, lapis blue, jade green and sunset red. Signs are blank shapes (no letters).
 ```
 
-**BLD-PAN-47: Feathered serpent statue**  
-Final size: 512 x 768 (4 x 3 tile footprint + 3 tiles of roof/height). File: `assets/buildings/pantheos/BLD-PAN-47_feathered_serpent_statue.png`  
+**BLD-PAN-37: Feathered serpent statue**  
+Final size: 512 x 768 (4 x 3 tile footprint + 3 tiles of roof/height). File: `assets/buildings/pantheos/BLD-PAN-37_feathered_serpent_statue.png`  
 _Door: bottom row, column 2 of 4._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 4 tiles wide x 3 tiles deep, the roof and upper parts may rise up to 3 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 2 counted from the left (draw it clearly, it is where the player walks in). Building: Feathered serpent statue (Pantheos, at Mesoamerican district). From the story: a big carved stone serpent head with feathers, painted turquoise and red. Realm style: a realm of myths: marble temples, gold leaf, a ring of sky bridges between districts of many cultures (Greek, Egyptian, Norse, Chinese folklore, Celtic, Mesoamerican and the Wayfarer Isles), always drawn respectfully. Realm colors: marble white, gold leaf, lapis blue, jade green and sunset red. Signs are blank shapes (no letters).
 ```
 
-**BLD-PAN-48: Wayfarer canoe house**  
-Final size: 1280 x 1280 (10 x 5 tile footprint + 5 tiles of roof/height). File: `assets/buildings/pantheos/BLD-PAN-48_wayfarer_canoe_house.png`  
+**BLD-PAN-38: Wayfarer canoe house**  
+Final size: 1280 x 1280 (10 x 5 tile footprint + 5 tiles of roof/height). File: `assets/buildings/pantheos/BLD-PAN-38_wayfarer_canoe_house.png`  
 _Door: bottom row, column 5 of 10._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 10 tiles wide x 5 tiles deep, the roof and upper parts may rise up to 5 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 5 counted from the left (draw it clearly, it is where the player walks in). Building: Wayfarer canoe house (Pantheos, at Wayfarer Isles). From the story: a huge carved canoe house with a sweeping roof. Realm style: a realm of myths: marble temples, gold leaf, a ring of sky bridges between districts of many cultures (Greek, Egyptian, Norse, Chinese folklore, Celtic, Mesoamerican and the Wayfarer Isles), always drawn respectfully. Realm colors: marble white, gold leaf, lapis blue, jade green and sunset red. Signs are blank shapes (no letters).
 ```
 
-**BLD-PAN-49: Navigator's star stones**  
-Final size: 768 x 1152 (6 x 6 tile footprint + 3 tiles of roof/height). File: `assets/buildings/pantheos/BLD-PAN-49_navigators_star_stones.png`  
+**BLD-PAN-39: Navigator's star stones**  
+Final size: 768 x 1152 (6 x 6 tile footprint + 3 tiles of roof/height). File: `assets/buildings/pantheos/BLD-PAN-39_navigators_star_stones.png`  
 _Door: bottom row, column 3 of 6._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 6 tiles wide x 6 tiles deep, the roof and upper parts may rise up to 3 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 3 counted from the left (draw it clearly, it is where the player walks in). Building: Navigator's star stones (Pantheos, at Wayfarer Isles). From the story: a ring of stones aligned to the stars, a carved wooden figure at the centre. Realm style: a realm of myths: marble temples, gold leaf, a ring of sky bridges between districts of many cultures (Greek, Egyptian, Norse, Chinese folklore, Celtic, Mesoamerican and the Wayfarer Isles), always drawn respectfully. Realm colors: marble white, gold leaf, lapis blue, jade green and sunset red. Signs are blank shapes (no letters).
 ```
 
-**BLD-PAN-50: Hall of Gods**  
-Final size: 1792 x 2432 (14 x 9 tile footprint + 10 tiles of roof/height). File: `assets/buildings/pantheos/BLD-PAN-50_hall_of_gods.png`  
+**BLD-PAN-40: Hall of Gods**  
+Final size: 1792 x 2432 (14 x 9 tile footprint + 10 tiles of roof/height). File: `assets/buildings/pantheos/BLD-PAN-40_hall_of_gods.png`  
 _Door: bottom row, column 7 of 14._
 
 ```
