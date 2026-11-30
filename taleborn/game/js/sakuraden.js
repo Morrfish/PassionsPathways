@@ -676,8 +676,8 @@ window.TB = window.TB || {};
       TB.give("chaptercandy", 2); await notice("Got 2 Chapter Candy!");
       await say("HAYATE", "Take the Fist Seal. With it, your Echoes can Cut the bamboo thickets. Kagemori Forest is past the bamboo. Hm! I hear the ninjas there are in trouble.");
       TB.save();
-      await say("★ You've finished the Phase 1 demo of TALEBORN! ★");
-      await say("Thanks for playing! Kagemori Forest, Kizuna City and the other Realms are coming in the next updates. Your game has been saved, and you can keep exploring and training.");
+      await say("★ Sakuraden Chapter 1 complete! ★");
+      await say("The bamboo at the end of Blossom Road can be Cut now. Kagemori Forest and Kizuna City are waiting!");
     },
   });
 

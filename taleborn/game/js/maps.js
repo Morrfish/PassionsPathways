@@ -151,6 +151,7 @@ window.TB = window.TB || {};
       } }],
     };
   }
+  TB.innMap = innMap;
   innMap("pv_inn", "Healing Inn", TB.LOOKS.nurse, "NURSE COMFORT", ["Rough day? There, there. The chapter's not over."], { map: "village", x: 25, y: 17 }, "inn");
   innMap("pv_shop", "Ink Shop", TB.LOOKS.shop, "DOT", ["Welcome to the Ink Shop. Plain Ink, best price in town. Full stop."], { map: "village", x: 6, y: 17 }, "shop", ["plainink", "honeybun", "tonic", "cargo_shorts"]);
   innMap("sak_inn", "Petalfall Healing Inn", TB.LOOKS.nurse, "INNKEEPER HANA", ["Welcome, traveler! A warm futon and a cup of tea fix everything."], { map: "petalfall", x: 27, y: 7 }, "inn");

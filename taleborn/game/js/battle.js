@@ -12,6 +12,9 @@ window.TB = window.TB || {};
       lab: ["#e8dcff", "#f8f2ff", "#d9b88a", "#c09a68"],
       dojo: ["#f6e2b8", "#fff6e2", "#e6d79a", "#c8b878"],
       night: ["#2a2050", "#4a3a78", "#4a6a50", "#3a5a40"],
+      forest: ["#9fd0a0", "#d8f0d0", "#5a9a48", "#3f7a36"],
+      city: ["#2a2a5a", "#6a4a9a", "#8a8a9a", "#6a6a7a"],
+      hangar: ["#5a6a7a", "#9aa8b8", "#7a7a84", "#5a5a64"],
     };
     const c = sets[kind] || sets.grass;
     let g = ctx.createLinearGradient(0, 0, 0, 560); g.addColorStop(0, c[0]); g.addColorStop(1, c[1]);

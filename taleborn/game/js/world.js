@@ -18,6 +18,8 @@ window.TB = window.TB || {};
     const h = hash(tx, ty);
     const g1 = m.grass || "#8fd16a", g2 = m.grass2 || "#7cc35b";
     const grass = () => {
+      if (m.indoor) { ctx.fillStyle = m.floor || "#d9a86a"; ctx.fillRect(px, py, T, T); return; }
+      if (m.paved && !".,\"#".includes(ch)) { ctx.fillStyle = m.path || "#e8d2a0"; ctx.fillRect(px, py, T, T); return; }
       ctx.fillStyle = (h % 7 === 0) ? g2 : g1; ctx.fillRect(px, py, T, T);
       if (h % 5 === 0) { ctx.fillStyle = "rgba(255,255,255,0.18)"; ctx.fillRect(px + (h % 40) + 6, py + ((h >> 3) % 40) + 6, 6, 4); }
     };

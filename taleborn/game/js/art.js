@@ -56,6 +56,10 @@ window.TB = window.TB || {};
     "petalfall|Healing Inn": "BLD-SAK-01_healing_inn", "petalfall|Ink Shop": "BLD-SAK-02_ink_shop", "petalfall|Ramen Daisuke": "BLD-SAK-29_ramen_daisuke",
     "petalfall|Tailors": "BLD-SAK-30_tailors", "petalfall|Twelve Stones": "BLD-SAK-11_twelve_stones", "petalfall|Genji": "BLD-SAK-12_genji",
     "petalfall|Haru & Natsu": "BLD-SAK-13_haru_natsu", "petalfall|Farmhouse": "BLD-SAK-14_farmhouse",
+    "kizuna|Neon Hangar": "BLD-SAK-61_neon_hangar", "kizuna|Healing Inn": "BLD-SAK-62_healing_inn", "kizuna|Ink Shop": "BLD-SAK-63_ink_shop",
+    "kizuna|Hero Office": "BLD-SAK-64_hero_office", "kizuna|Monorail Station": "BLD-SAK-65_monorail_station", "kizuna|Pipi's Garage": "BLD-SAK-66_pipis_garage",
+    "kizuna|Noodles": "BLD-SAK-67_noodles", "kizuna|Arcade": "BLD-SAK-68_arcade", "kizuna|Café Kumo": "BLD-SAK-69_caf_kumo", "kizuna|Court Gym": "BLD-SAK-70_court_gym",
+    "kizuna|Broadcast Tower": "BLD-SAK-71_broadcast_tower", "kizuna|Apartments": "BLD-SAK-72_apartments", "kizuna|Starfall Academy": "BLD-SAK-73_starfall_academy",
   };
   TB.artBuilding = function (b, x, y) {
     const im = b.art && img("buildings/" + b.art + ".png"); if (!im) return false;
@@ -93,6 +97,7 @@ window.TB = window.TB || {};
     br_ayame: "SAK/NPC-SAK-114", tp_yuna: "SAK/NPC-SAK-115", tp_kota: "SAK/NPC-SAK-116", tp_hina: "SAK/NPC-SAK-117", tp_renji: "SAK/NPC-SAK-118",
     keiko: "SAK/NPC-SAK-119", daigo: "SAK/NPC-SAK-120", yumi: "SAK/NPC-SAK-121", villager1: "SAK/NPC-SAK-122", villager2: "SAK/NPC-SAK-123",
     ramen_kid: "SAK/NPC-SAK-124",
+    rin: "SAK/NPC-SAK-003", rin_reactor: "SAK/NPC-SAK-003", oboro: "SAK/NPC-SAK-010", gantetsu: "SAK/NPC-SAK-015", pipi: "SAK/NPC-SAK-016", kumo_owner: "SAK/NPC-SAK-020", shiden: "SAK/NPC-SAK-035", suzu: "SAK/NPC-SAK-040", suzu_c: "SAK/NPC-SAK-040", dull: "SAK/NPC-SAK-041", apt_grandpa: "SAK/NPC-SAK-050", kenta: "SAK/NPC-SAK-064", kenta_c: "SAK/NPC-SAK-064", principal: "SAK/NPC-SAK-065", mika: "SAK/NPC-SAK-067", hiroshi: "SAK/NPC-SAK-069", rie: "SAK/NPC-SAK-073", kz_yuto: "SAK/NPC-SAK-082", takashi: "SAK/NPC-SAK-084", ayako: "SAK/NPC-SAK-086", kz_inn_k: "SAK/NPC-SAK-087", momo_n: "SAK/NPC-SAK-125", momo_c: "SAK/NPC-SAK-125", kf_hayato: "SAK/NPC-SAK-126", hiker: "SAK/NPC-SAK-127", tobi: "SAK/NPC-SAK-128", riko: "SAK/NPC-SAK-129", daiki: "SAK/NPC-SAK-130", nori: "SAK/NPC-SAK-131", kz_noriko: "SAK/NPC-SAK-132", kz_shop_k: "SAK/NPC-SAK-133", kz_noodle_cook: "SAK/NPC-SAK-134", kumo_poet: "SAK/NPC-SAK-135", kz_announcer: "SAK/NPC-SAK-136", kz_tower_cam: "SAK/NPC-SAK-137", apt_mom: "SAK/NPC-SAK-138", kz_apt_kid: "SAK/NPC-SAK-139", kz_shiro: "SAK/NPC-SAK-140", kz_prize: "SAK/NPC-SAK-141", kz_junpei: "SAK/NPC-SAK-142", kz_gym_kid: "SAK/NPC-SAK-143", kz_plat1: "SAK/NPC-SAK-144", kz_plat2: "SAK/NPC-SAK-145", kz_plat3: "SAK/NPC-SAK-146", gonta: "SAK/NPC-SAK-147", saya: "SAK/NPC-SAK-148",
   };
   const LOOK_ART = { grunt: "PRO/NPC-PRO-008", kage: "SAK/NPC-SAK-001", professor: "PRO/NPC-PRO-003", grandpa: "PRO/NPC-PRO-002",
     sage: "PRO/NPC-PRO-001", hayate: "SAK/NPC-SAK-002", taro: "SAK/NPC-SAK-007" };
@@ -104,7 +109,8 @@ window.TB = window.TB || {};
     NUIKO: "SAK/NPC-SAK-056", "GATE KEEPER RYO": "SAK/NPC-SAK-057", "STONEKEEPER MOCHIZUKI": "SAK/NPC-SAK-060", "INNKEEPER HANA": "SAK/NPC-SAK-066",
     "CLERK KENJI": "SAK/NPC-SAK-101", "TRADE KID MIO": "SAK/NPC-SAK-102", "TIP-GIVER EMI": "SAK/NPC-SAK-103", "OLD MAN GENJI": "SAK/NPC-SAK-104",
     "FARMER ISAMU": "SAK/NPC-SAK-105", "MRS. ISAMU": "SAK/NPC-SAK-106", "VILLAGER SORA": "SAK/NPC-SAK-122", "VILLAGER TOMO": "SAK/NPC-SAK-123",
-    "NOODLE FAN": "SAK/NPC-SAK-124", MOMO: "SAK/NPC-SAK-112" };
+    "NOODLE FAN": "SAK/NPC-SAK-124", MOMO: "SAK/NPC-SAK-112",
+    "RIN": "SAK/NPC-SAK-003", "CAPTAIN RIN": "SAK/NPC-SAK-003", "MASTER OBORO": "SAK/NPC-SAK-010", "EXAMINER GANTETSU": "SAK/NPC-SAK-015", "PIPI KUROGANE": "SAK/NPC-SAK-016", "CAFÉ OWNER KUMO": "SAK/NPC-SAK-020", "ACE PILOT SHIDEN": "SAK/NPC-SAK-035", "SUZU": "SAK/NPC-SAK-040", "FOREMAN DULL": "SAK/NPC-SAK-041", "OLD TETSU": "SAK/NPC-SAK-050", "KENTA": "SAK/NPC-SAK-064", "PRINCIPAL HOSHI": "SAK/NPC-SAK-065", "MECHANIC MIKA": "SAK/NPC-SAK-067", "NOODLE STALL HIROSHI": "SAK/NPC-SAK-069", "GOSSIP AUNTIE RIE": "SAK/NPC-SAK-073", "ARCADE KID YUTO": "SAK/NPC-SAK-082", "SALARYMAN TAKASHI": "SAK/NPC-SAK-084", "MONORAIL CONDUCTOR AYAKO": "SAK/NPC-SAK-086", "INN NURSE MAYU": "SAK/NPC-SAK-087", "NINJA HAYATO": "SAK/NPC-SAK-126", "LOST HIKER": "SAK/NPC-SAK-127", "NINJA GRANDPA TOBI": "SAK/NPC-SAK-128", "NINJA RIKO": "SAK/NPC-SAK-129", "TIP-GIVER DAIKI": "SAK/NPC-SAK-130", "MECHA CADET NORI": "SAK/NPC-SAK-131", "MECHA CADET NORIKO": "SAK/NPC-SAK-132", "INK SHOP OWNER JUN": "SAK/NPC-SAK-133", "NOODLE COOK HANAE": "SAK/NPC-SAK-134", "NIGHT-OWL POET": "SAK/NPC-SAK-135", "ANNOUNCER SUMI": "SAK/NPC-SAK-136", "CAMERA OPERATOR KEN": "SAK/NPC-SAK-137", "MRS. AOKI": "SAK/NPC-SAK-138", "KID REN": "SAK/NPC-SAK-139", "GAMER SHIRO-KUN": "SAK/NPC-SAK-140", "PRIZE CLERK": "SAK/NPC-SAK-141", "BALLER JUNPEI": "SAK/NPC-SAK-142", "BENCH KID": "SAK/NPC-SAK-143", "COMMUTER HIDEO": "SAK/NPC-SAK-144", "STUDENT MEGU": "SAK/NPC-SAK-145", "OFF-DUTY PILOT KAI": "SAK/NPC-SAK-146", "MECHANIC GONTA": "SAK/NPC-SAK-147", "ENGINEER SAYA": "SAK/NPC-SAK-148" };
   const DIRS = { PRO: "npcs/prologue/", SAK: "npcs/sakuraden/" };
   function files(ref) {
     if (!ref) return null;

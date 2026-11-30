@@ -89,6 +89,20 @@ BUILDINGS = [
     ("BLD-SAK-12", "petalfall", "Genji", 5, 4, 3, "Old Man Genji's tidy house, a bonsai on the step, a hanging wind chime", "brown thatch-like tiles", "white plaster and timber"),
     ("BLD-SAK-13", "petalfall", "Haru & Natsu", 5, 4, 3, "the twins' family house, two kites and two small bikes by the door, a trading-card box on the step", "sunny orange tiles", "white plaster and timber"),
     ("BLD-SAK-14", "petalfall", "Farmhouse", 5, 4, 3, "Farmer Isamu's farmhouse with sacks of rice, a hand cart and hanging onions", "moss-green tiles", "white plaster and timber"),
+    # Kizuna City (Sakuraden chapter 2, built 2026-11-30): a neon city of tower blocks and monorails
+    ("BLD-SAK-61", "kizuna", "Neon Hangar", 10, 7, 6, "a huge mecha hangar: a curved steel roof, a giant rolling hangar door half open with a sleeping robot's glowing eyes inside, warning stripes, a launch ramp on the roof", "gunmetal grey", "pale steel with yellow-and-black stripes"),
+    ("BLD-SAK-62", "kizuna", "Healing Inn", 5, 5, 3, "a modern city clinic-inn with a glowing heart-shaped neon sign (blank) and sliding glass doors", "rose-pink", "white tile"),
+    ("BLD-SAK-63", "kizuna", "Ink Shop", 5, 5, 3, "a city shop with a blue neon ink-drop sign (blank), shelves of ink bottles behind a glass front", "electric blue", "white tile"),
+    ("BLD-SAK-64", "kizuna", "Hero Office", 7, 6, 4, "a smart little government office with a star emblem over the door (blank), flags, a stack of paperwork visible in the window", "navy", "light grey stone"),
+    ("BLD-SAK-65", "kizuna", "Monorail Station", 8, 6, 5, "an elevated monorail station with a glass canopy, a sleek white monorail track on pillars running along the roof, stairs up to the platform", "dark slate", "pale grey concrete and glass"),
+    ("BLD-SAK-66", "kizuna", "Pipi's Garage", 6, 5, 3, "a cluttered mechanic's garage under a monorail track: a rolled-up shutter, tyres, tool boards, a half-built robot arm outside", "sunny yellow", "cream with grease stains"),
+    ("BLD-SAK-67", "kizuna", "Noodles", 5, 4, 3, "a narrow noodle stall shop with red paper lanterns, a steaming counter and a blank flickering neon sign", "red", "warm cream"),
+    ("BLD-SAK-68", "kizuna", "Arcade", 7, 5, 4, "a loud game arcade: a purple neon front, a blank glowing marquee, rows of cabinets visible through the doors, a claw machine by the entrance", "violet", "lavender with neon trim"),
+    ("BLD-SAK-69", "kizuna", "Café Kumo", 5, 4, 3, "a tiny cosy night café with a cloud-shaped sign (blank), warm lamplight, two little outdoor tables", "coffee brown", "cream"),
+    ("BLD-SAK-70", "kizuna", "Court Gym", 7, 5, 4, "a city basketball gym with a big arched roof, a hoop painted on the wall, sneakers hanging from a wire", "orange-red", "sand-colored brick"),
+    ("BLD-SAK-71", "kizuna", "Broadcast Tower", 5, 6, 3, "the base of a tall broadcast tower: a glass lobby, satellite dishes, a red blinking antenna going up out of frame", "dark indigo", "silver-grey"),
+    ("BLD-SAK-72", "kizuna", "Apartments", 7, 5, 4, "a friendly apartment block: balconies with laundry and potted plants, air-conditioner units, a lit stairwell", "blue-grey", "pale cream"),
+    ("BLD-SAK-73", "kizuna", "Starfall Academy", 4, 5, 2, "the side gate of a big high school: a gate pillar with a blank school crest, cherry trees behind the wall, a clock on a tower peeking over", "vermilion", "cream plaster"),
 ]
 
 # Map objects drawn on top of the tiles: (id, title, w tiles, h tiles, desc, file)
@@ -148,6 +162,31 @@ NEW_NPCS = [
     ("villager1", "NPC-SAK-122", "Villager Sora", False, "a cheerful young woman in an orange kimono-style top and dark trousers, shoulder-length red-brown hair"),
     ("villager2", "NPC-SAK-123", "Villager Tomo", False, "a gloomy young man in a cream work shirt and dark trousers, messy brown hair, a broom in hand"),
     ("ramen_kid", "NPC-SAK-124", "Noodle Fan", False, "a little kid in a navy school uniform with a bib on, holding chopsticks up proudly"),
+    # Kagemori Forest and Kizuna City (Sakuraden chapter 2, built 2026-11-30)
+    ("momo_n, momo_c", "NPC-SAK-125", "Ninja Momo", False, "a tiny 7-year-old ninja girl in a purple ninja outfit and a blue headband, trying to hide behind a thin bamboo stalk"),
+    ("kf_hayato", "NPC-SAK-126", "Ninja Hayato", True, "a teen ninja in a dark navy outfit with a red headband, striking a 'hidden' pose in plain sight"),
+    ("hiker", "NPC-SAK-127", "Lost Hiker", False, "a happy lost hiker with a huge backpack, a green bucket hat, a crumpled map held upside down"),
+    ("tobi", "NPC-SAK-128", "Ninja Grandpa Tobi", False, "a tiny old ninja grandpa in a faded brown ninja outfit, a long white beard tucked into his belt, a rice cracker in hand"),
+    ("riko", "NPC-SAK-129", "Ninja Riko", False, "a cheeky teen ninja girl in a plum outfit with a whoopee cushion tucked in her belt"),
+    ("daiki", "NPC-SAK-130", "Tip-Giver Daiki", False, "a 10-year-old boy in a yellow t-shirt and baseball cap, a notebook of mech facts under his arm"),
+    ("nori", "NPC-SAK-131", "Mecha Cadet Nori", False, "a small kid in an orange pilot jumpsuit two sizes too big and a white cadet helmet"),
+    ("kz_noriko", "NPC-SAK-132", "Mecha Cadet Noriko", True, "a determined teen girl in an orange cadet flight suit, white helmet under her arm, black hair in a bun"),
+    ("kz_shop_k", "NPC-SAK-133", "Ink Shop Owner Jun", False, "a friendly city shopkeeper in a blue apron over a white shirt, glasses on his forehead"),
+    ("kz_noodle_cook", "NPC-SAK-134", "Noodle Cook Hanae", False, "a cheerful cook in a white headscarf and red apron, a ladle in hand"),
+    ("kumo_poet", "NPC-SAK-135", "Night-Owl Poet", False, "a sleepy young poet in a purple coat with a notebook and a cup of coffee"),
+    ("kz_announcer", "NPC-SAK-136", "Announcer Sumi", False, "a polished TV announcer in a white suit jacket with a microphone"),
+    ("kz_tower_cam", "NPC-SAK-137", "Camera Operator Ken", True, "a camera operator in an orange jacket, a big shoulder camera, headphones around his neck"),
+    ("apt_mom", "NPC-SAK-138", "Mrs. Aoki", False, "a practical mum in a green cardigan, a laundry basket on her hip"),
+    ("kz_apt_kid", "NPC-SAK-139", "Kid Ren", True, "a boy in a navy school uniform holding a tiny homemade cleaning robot"),
+    ("kz_shiro", "NPC-SAK-140", "Gamer Shiro-kun", True, "a teen gamer in a purple hoodie and teal headset cap, a handheld game in one hand, very serious"),
+    ("kz_prize", "NPC-SAK-141", "Prize Clerk", False, "an arcade prize-counter clerk in a striped vest and visor, holding a single bolt like a trophy"),
+    ("kz_junpei", "NPC-SAK-142", "Baller Junpei", True, "a tall teen basketball player in a red jersey and white shorts, spinning a ball on one finger"),
+    ("kz_gym_kid", "NPC-SAK-143", "Bench Kid", False, "a small kid in a too-big red jersey sitting on a bench, swinging his legs"),
+    ("kz_plat1", "NPC-SAK-144", "Commuter Hideo", True, "a tired office worker in a white shirt and loose tie, briefcase, checking his watch"),
+    ("kz_plat2", "NPC-SAK-145", "Student Megu", True, "a schoolgirl in a navy blazer uniform (original design) with a star keychain on her bag"),
+    ("kz_plat3", "NPC-SAK-146", "Off-Duty Pilot Kai", True, "a young pilot in an orange flight jacket over a t-shirt, goggles pushed up on his head"),
+    ("gonta", "NPC-SAK-147", "Mechanic Gonta", True, "a big friendly mechanic in blue overalls, a giant wrench on his shoulder, oil on his cheek"),
+    ("saya", "NPC-SAK-148", "Engineer Saya", True, "a sharp engineer in a blue work suit with a tool belt, safety goggles, blueprints rolled under her arm"),
 ]
 
 # ---------------------------------------------------------------------------
@@ -156,6 +195,10 @@ NEW_NPCS = [
 # SP-PRO-01, -03 and -06 reuse the opening panels OPN-09, OPN-10 and OPN-11 (already drawn), so they have no prompt here.
 # ---------------------------------------------------------------------------
 MOMENTS = [
+    ("SP-SAK-08", "Master Oboro returns", "SAK-M03 (Kagemori Forest)", "a misty bamboo clearing: a white pencil-sketch old ninja woman on a log, holding a teacup, floods back into color from her feet up as a drop of glowing ink touches her; three tiny ninja kids leap toward her for a hug"),
+    ("SP-SAK-09", "Kizuna City goes dark", "SAK-M04 (Lights Out)", "a neon city of tower blocks at night: neon signs dying one by one, black ink creeping along glowing power lines, a girl in a white mecha plugsuit with red hair running toward the viewer with a helmet under her arm"),
+    ("SP-SAK-10", "Bolt flies again", "SAK-C2 (Captain Rin's flight)", "a big friendly white mecha with a glowing heart-shaped reactor soaring through a ring of fireworks above a neon city, a red-haired girl pilot whooping in the open cockpit, the player in the back seat"),
+    ("SP-SAK-11", "The Gear Seal", "after beating Captain Rin", "close-up of a gloved pilot's hand holding out a round bronze seal medallion with a gear emblem, a hangar full of sleeping robots behind, sparks and neon reflections"),
     ("SP-PRO-02", "The Editor lands", "PRO-M03", "low angle: a tall thin figure in an immaculate white suit and long white gloves lands silently in the broken library, a smooth mask like a blank sheet of paper with one folded corner and two thin eye slits, holding a giant red fountain pen like a spear; grey-hooded grunts kneel around him"),
     ("SP-PRO-04", "The classic partners turn to sketches", "PRO-M03", "three small starter creatures (a little fire one, a little water one, a little grass one) flicker into flat white pencil sketches with no colour and bolt out of an open library door, scared; a fourth small yellow static fluffball dives into a child's bag"),
     ("SP-PRO-05", "The Index Page is taken", "PRO-M03", "close-up: a white-gloved hand tucks a single glowing golden map page into a white suit coat; behind, ropes lead up through the broken glass dome into a bright sky"),

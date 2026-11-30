@@ -1356,9 +1356,18 @@ def build_buildings(areas, npc_names):
         for name, where, desc, fp in LANDMARKS.get(code, []):
             push(name, where, desc, fp)
     total = 0
+    import ingame_art
+    reserved = ingame_art.section0_ids()  # Section 0 owns these IDs; Section 5 numbers around them
+    norm = lambda t: re.sub(r"^the ", "", t.lower().strip())
+    in_game = {(b[0].split("-")[1], norm(b[2])) for b in ingame_art.BUILDINGS} | {(o[0].split("-")[1], norm(o[1])) for o in ingame_art.OBJECTS}
     for code, blist in out.items():
         R = REALM[code]
-        for n, b in enumerate(blist, 1):
+        blist[:] = [b for b in blist if (code, norm(b["name"])) not in in_game]  # already in Section 0
+        n = 0
+        for b in blist:
+            n += 1
+            while f"BLD-{code}-{n:02d}" in reserved:
+                n += 1
             bid = f"BLD-{code}-{n:02d}"
             w, h, up = b.get("fp") or footprint(b["name"])
             door = (w + 1) // 2
