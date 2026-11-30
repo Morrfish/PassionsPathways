@@ -784,360 +784,320 @@ Detailed high-resolution pixel art game asset in the style of a Game Boy Advance
 
 ### Toonvale
 
-**BLD-TOO-01: Healing Inn**  
-Final size: 640 x 896 (5 x 4 tile footprint + 3 tiles of roof/height). File: `assets/buildings/toonvale/BLD-TOO-01_healing_inn.png`  
-_Door: bottom row, column 3 of 5._
-
-```
-Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 5 tiles wide x 4 tiles deep, the roof and upper parts may rise up to 3 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 3 counted from the left (draw it clearly, it is where the player walks in). Building: Healing Inn (Toonvale, at every town). What it is: the realm's Healing Inn: free healing, warm windows, a heart-and-quill sign shape (no letters). Realm style: a cartoon world laid out by animation era: 1910s-1930s black-and-white rubber-hose towns first, then 1940s color splashes, 1950s desert roads, 1990s seafloor towns and finally a shiny modern animated-movie studio. Squash-and-stretch shapes, wobbly lines. Realm colors: bright saturated cartoon colors with thick black outlines. Signs are blank shapes (no letters).
-```
-
-**BLD-TOO-02: Ink Shop**  
-Final size: 640 x 896 (5 x 4 tile footprint + 3 tiles of roof/height). File: `assets/buildings/toonvale/BLD-TOO-02_ink_shop.png`  
-_Door: bottom row, column 3 of 5._
-
-```
-Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 5 tiles wide x 4 tiles deep, the roof and upper parts may rise up to 3 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 3 counted from the left (draw it clearly, it is where the player walks in). Building: Ink Shop (Toonvale, at every town). What it is: the realm's Ink Shop: ink bottles in the window, an ink-drop sign shape (no letters). Realm style: a cartoon world laid out by animation era: 1910s-1930s black-and-white rubber-hose towns first, then 1940s color splashes, 1950s desert roads, 1990s seafloor towns and finally a shiny modern animated-movie studio. Squash-and-stretch shapes, wobbly lines. Realm colors: bright saturated cartoon colors with thick black outlines. Signs are blank shapes (no letters).
-```
-
-**BLD-TOO-03: Small house A**  
-Final size: 1152 x 1280 (9 x 6 tile footprint + 4 tiles of roof/height). File: `assets/buildings/toonvale/BLD-TOO-03_small_house_a.png`  
+**BLD-TOO-01: Small house A**  
+Final size: 1152 x 1280 (9 x 6 tile footprint + 4 tiles of roof/height). File: `assets/buildings/toonvale/BLD-TOO-01_small_house_a.png`  
 _Door: bottom row, column 5 of 9._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 9 tiles wide x 6 tiles deep, the roof and upper parts may rise up to 4 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 5 counted from the left (draw it clearly, it is where the player walks in). Building: Small house A (Toonvale, at towns). What it is: a typical small home of this realm. Realm style: a cartoon world laid out by animation era: 1910s-1930s black-and-white rubber-hose towns first, then 1940s color splashes, 1950s desert roads, 1990s seafloor towns and finally a shiny modern animated-movie studio. Squash-and-stretch shapes, wobbly lines. Realm colors: bright saturated cartoon colors with thick black outlines. Signs are blank shapes (no letters).
 ```
 
-**BLD-TOO-04: Small house B**  
-Final size: 1152 x 1280 (9 x 6 tile footprint + 4 tiles of roof/height). File: `assets/buildings/toonvale/BLD-TOO-04_small_house_b.png`  
+**BLD-TOO-02: Small house B**  
+Final size: 1152 x 1280 (9 x 6 tile footprint + 4 tiles of roof/height). File: `assets/buildings/toonvale/BLD-TOO-02_small_house_b.png`  
 _Door: bottom row, column 5 of 9._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 9 tiles wide x 6 tiles deep, the roof and upper parts may rise up to 4 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 5 counted from the left (draw it clearly, it is where the player walks in). Building: Small house B (Toonvale, at towns). What it is: a second typical home, different roof and color. Realm style: a cartoon world laid out by animation era: 1910s-1930s black-and-white rubber-hose towns first, then 1940s color splashes, 1950s desert roads, 1990s seafloor towns and finally a shiny modern animated-movie studio. Squash-and-stretch shapes, wobbly lines. Realm colors: bright saturated cartoon colors with thick black outlines. Signs are blank shapes (no letters).
 ```
 
-**BLD-TOO-05: Large house**  
-Final size: 640 x 896 (5 x 4 tile footprint + 3 tiles of roof/height). File: `assets/buildings/toonvale/BLD-TOO-05_large_house.png`  
+**BLD-TOO-03: Large house**  
+Final size: 640 x 896 (5 x 4 tile footprint + 3 tiles of roof/height). File: `assets/buildings/toonvale/BLD-TOO-03_large_house.png`  
 _Door: bottom row, column 3 of 5._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 5 tiles wide x 4 tiles deep, the roof and upper parts may rise up to 3 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 3 counted from the left (draw it clearly, it is where the player walks in). Building: Large house (Toonvale, at towns). What it is: a bigger two-story home of this realm. Realm style: a cartoon world laid out by animation era: 1910s-1930s black-and-white rubber-hose towns first, then 1940s color splashes, 1950s desert roads, 1990s seafloor towns and finally a shiny modern animated-movie studio. Squash-and-stretch shapes, wobbly lines. Realm colors: bright saturated cartoon colors with thick black outlines. Signs are blank shapes (no letters).
 ```
 
-**BLD-TOO-06: Rift Gate arrival point**  
-Final size: 512 x 640 (4 x 2 tile footprint + 3 tiles of roof/height). File: `assets/buildings/toonvale/BLD-TOO-06_rift_gate_arrival_point.png`  
+**BLD-TOO-04: Rift Gate arrival point**  
+Final size: 512 x 640 (4 x 2 tile footprint + 3 tiles of roof/height). File: `assets/buildings/toonvale/BLD-TOO-04_rift_gate_arrival_point.png`  
 _Door: bottom row, column 2 of 4._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 4 tiles wide x 2 tiles deep, the roof and upper parts may rise up to 3 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 2 counted from the left (draw it clearly, it is where the player walks in). Building: Rift Gate arrival point (Toonvale, at where the Margin opens). What it is: the realm's Rift Gate arrival structure in this realm's style, with a glowing portal space. Realm style: a cartoon world laid out by animation era: 1910s-1930s black-and-white rubber-hose towns first, then 1940s color splashes, 1950s desert roads, 1990s seafloor towns and finally a shiny modern animated-movie studio. Squash-and-stretch shapes, wobbly lines. Realm colors: bright saturated cartoon colors with thick black outlines. Signs are blank shapes (no letters).
 ```
 
-**BLD-TOO-07: Gag Shop**  
-Final size: 640 x 896 (5 x 4 tile footprint + 3 tiles of roof/height). File: `assets/buildings/toonvale/BLD-TOO-07_gag_shop.png`  
-_Door: bottom row, column 3 of 5._
-
-```
-Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 5 tiles wide x 4 tiles deep, the roof and upper parts may rise up to 3 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 3 counted from the left (draw it clearly, it is where the player walks in). Building: Gag Shop (Toonvale, at Gigglesburg). From the story: The Gag Shop is marked on the map. Around it: Town. Mayor Gigglesworth (C1), Gag Shop, Healing Inn, Ink Shop, the Laugh Track gramophone. Realm style: a cartoon world laid out by animation era: 1910s-1930s black-and-white rubber-hose towns first, then 1940s color splashes, 1950s desert roads, 1990s seafloor towns and finally a shiny modern animated-movie studio. Squash-and-stretch shapes, wobbly lines. Realm colors: bright saturated cartoon colors with thick black outlines. Signs are blank shapes (no letters). Draw it in greys only, like a 1920s-30s black-and-white cartoon.
-```
-
-**BLD-TOO-08: Bijou Cinema**  
-Final size: 768 x 896 (6 x 4 tile footprint + 3 tiles of roof/height). File: `assets/buildings/toonvale/BLD-TOO-08_bijou_cinema.png`  
+**BLD-TOO-05: Bijou Cinema**  
+Final size: 768 x 896 (6 x 4 tile footprint + 3 tiles of roof/height). File: `assets/buildings/toonvale/BLD-TOO-05_bijou_cinema.png`  
 _Door: bottom row, column 3 of 6._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 6 tiles wide x 4 tiles deep, the roof and upper parts may rise up to 3 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 3 counted from the left (draw it clearly, it is where the player walks in). Building: Bijou Cinema (Toonvale, at Technicolor Crossing). From the story: 1940s: color splashes in mid-road. Small town. The Bijou Cinema (Remaster Reel quest). Realm style: a cartoon world laid out by animation era: 1910s-1930s black-and-white rubber-hose towns first, then 1940s color splashes, 1950s desert roads, 1990s seafloor towns and finally a shiny modern animated-movie studio. Squash-and-stretch shapes, wobbly lines. Realm colors: bright saturated cartoon colors with thick black outlines. Signs are blank shapes (no letters).
 ```
 
-**BLD-TOO-09: WACKO Factory**  
-Final size: 1152 x 1280 (9 x 6 tile footprint + 4 tiles of roof/height). File: `assets/buildings/toonvale/BLD-TOO-09_wacko_factory.png`  
-_Door: bottom row, column 5 of 9._
-
-```
-Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 9 tiles wide x 6 tiles deep, the roof and upper parts may rise up to 4 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 5 counted from the left (draw it clearly, it is where the player walks in). Building: WACKO Factory (Toonvale, at Cliffhanger Gulch). From the story: A canyon town that hangs off a cliff edge. Town. The WACKO Factory: Professor Wackoff (C2). Post office. Realm style: a cartoon world laid out by animation era: 1910s-1930s black-and-white rubber-hose towns first, then 1940s color splashes, 1950s desert roads, 1990s seafloor towns and finally a shiny modern animated-movie studio. Squash-and-stretch shapes, wobbly lines. Realm colors: bright saturated cartoon colors with thick black outlines. Signs are blank shapes (no letters).
-```
-
-**BLD-TOO-10: Post office**  
-Final size: 640 x 896 (5 x 4 tile footprint + 3 tiles of roof/height). File: `assets/buildings/toonvale/BLD-TOO-10_post_office.png`  
-_Door: bottom row, column 3 of 5._
-
-```
-Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 5 tiles wide x 4 tiles deep, the roof and upper parts may rise up to 3 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 3 counted from the left (draw it clearly, it is where the player walks in). Building: Post office (Toonvale, at Cliffhanger Gulch). From the story: A canyon town that hangs off a cliff edge. Town. The WACKO Factory: Professor Wackoff (C2). Post office. Realm style: a cartoon world laid out by animation era: 1910s-1930s black-and-white rubber-hose towns first, then 1940s color splashes, 1950s desert roads, 1990s seafloor towns and finally a shiny modern animated-movie studio. Squash-and-stretch shapes, wobbly lines. Realm colors: bright saturated cartoon colors with thick black outlines. Signs are blank shapes (no letters).
-```
-
-**BLD-TOO-11: Pineapple Reef**  
-Final size: 768 x 896 (6 x 4 tile footprint + 3 tiles of roof/height). File: `assets/buildings/toonvale/BLD-TOO-11_pineapple_reef.png`  
+**BLD-TOO-06: Pineapple Reef**  
+Final size: 768 x 896 (6 x 4 tile footprint + 3 tiles of roof/height). File: `assets/buildings/toonvale/BLD-TOO-06_pineapple_reef.png`  
 _Door: bottom row, column 3 of 6._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 6 tiles wide x 4 tiles deep, the roof and upper parts may rise up to 3 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 3 counted from the left (draw it clearly, it is where the player walks in). Building: Pineapple Reef (Toonvale, at Bubbleton). From the story: Find a new stone at Pineapple Reef. Around it: Seafloor town, 1990s-2000s cartoon colors. Town. Captain Barnacle (C3), Pineapple Reef landmark, Coach Suds (Bubble Blow tutor). Realm style: a cartoon world laid out by animation era: 1910s-1930s black-and-white rubber-hose towns first, then 1940s color splashes, 1950s desert roads, 1990s seafloor towns and finally a shiny modern animated-movie studio. Squash-and-stretch shapes, wobbly lines. Realm colors: bright saturated cartoon colors with thick black outlines. Signs are blank shapes (no letters).
 ```
 
-**BLD-TOO-12: Mystery Snack Club clubhouse**  
-Final size: 640 x 896 (5 x 4 tile footprint + 3 tiles of roof/height). File: `assets/buildings/toonvale/BLD-TOO-12_mystery_snack_club_clubhouse.png`  
+**BLD-TOO-07: Mystery Snack Club clubhouse**  
+Final size: 640 x 896 (5 x 4 tile footprint + 3 tiles of roof/height). File: `assets/buildings/toonvale/BLD-TOO-07_mystery_snack_club_clubhouse.png`  
 _Door: bottom row, column 3 of 5._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 5 tiles wide x 4 tiles deep, the roof and upper parts may rise up to 3 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 3 counted from the left (draw it clearly, it is where the player walks in). Building: Mystery Snack Club clubhouse (Toonvale, at Mistwood Lane). From the story: 1970s mystery-cartoon fog, a van-shaped bus stop. Trainers, the Mystery Snack Club clubhouse. Realm style: a cartoon world laid out by animation era: 1910s-1930s black-and-white rubber-hose towns first, then 1940s color splashes, 1950s desert roads, 1990s seafloor towns and finally a shiny modern animated-movie studio. Squash-and-stretch shapes, wobbly lines. Realm colors: bright saturated cartoon colors with thick black outlines. Signs are blank shapes (no letters).
 ```
 
-**BLD-TOO-13: Animation Studio**  
-Final size: 1152 x 1280 (9 x 6 tile footprint + 4 tiles of roof/height). File: `assets/buildings/toonvale/BLD-TOO-13_animation_studio.png`  
+**BLD-TOO-08: Animation Studio**  
+Final size: 1152 x 1280 (9 x 6 tile footprint + 4 tiles of roof/height). File: `assets/buildings/toonvale/BLD-TOO-08_animation_studio.png`  
 _Door: bottom row, column 5 of 9._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 9 tiles wide x 6 tiles deep, the roof and upper parts may rise up to 4 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 5 counted from the left (draw it clearly, it is where the player walks in). Building: Animation Studio (Toonvale, at Lightbox Studios). From the story: The newest era: smooth 3D-movie shine. The Animation Studio. Director Reel (Realm Champion). Miss Pencilworth (Paragon quest). Under it: The Grey Room (Admin Smudge's hideout). Realm style: a cartoon world laid out by animation era: 1910s-1930s black-and-white rubber-hose towns first, then 1940s color splashes, 1950s desert roads, 1990s seafloor towns and finally a shiny modern animated-movie studio. Squash-and-stretch shapes, wobbly lines. Realm colors: bright saturated cartoon colors with thick black outlines. Signs are blank shapes (no letters).
 ```
 
-**BLD-TOO-14: Lightbox Studios**  
-Final size: 1152 x 1280 (9 x 6 tile footprint + 4 tiles of roof/height). File: `assets/buildings/toonvale/BLD-TOO-14_lightbox_studios.png`  
+**BLD-TOO-09: Lightbox Studios**  
+Final size: 1152 x 1280 (9 x 6 tile footprint + 4 tiles of roof/height). File: `assets/buildings/toonvale/BLD-TOO-09_lightbox_studios.png`  
 _Door: bottom row, column 5 of 9._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 9 tiles wide x 6 tiles deep, the roof and upper parts may rise up to 4 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 5 counted from the left (draw it clearly, it is where the player walks in). Building: Lightbox Studios (Toonvale, at Lightbox Studios). From the story: The newest era: smooth 3D-movie shine. The Animation Studio. Director Reel (Realm Champion). Miss Pencilworth (Paragon quest). Under it: The Grey Room (Admin Smudge's hideout). Realm style: a cartoon world laid out by animation era: 1910s-1930s black-and-white rubber-hose towns first, then 1940s color splashes, 1950s desert roads, 1990s seafloor towns and finally a shiny modern animated-movie studio. Squash-and-stretch shapes, wobbly lines. Realm colors: bright saturated cartoon colors with thick black outlines. Signs are blank shapes (no letters).
 ```
 
-**BLD-TOO-15: Laughter Taleshard shrine**  
-Final size: 640 x 896 (5 x 4 tile footprint + 3 tiles of roof/height). File: `assets/buildings/toonvale/BLD-TOO-15_laughter_taleshard_shrine.png`  
+**BLD-TOO-10: Laughter Taleshard shrine**  
+Final size: 640 x 896 (5 x 4 tile footprint + 3 tiles of roof/height). File: `assets/buildings/toonvale/BLD-TOO-10_laughter_taleshard_shrine.png`  
 _Door: bottom row, column 3 of 5._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 5 tiles wide x 4 tiles deep, the roof and upper parts may rise up to 3 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 3 counted from the left (draw it clearly, it is where the player walks in). Building: Laughter Taleshard shrine (Toonvale, at Inkwell Spire). From the story: A tower shaped like a fountain pen, high above Gigglesburg. Inkara's home and the Laughter Taleshard shrine. Beside it: the Erasure Crater, a perfectly blank white circle where Erazor used to sleep. Realm style: a cartoon world laid out by animation era: 1910s-1930s black-and-white rubber-hose towns first, then 1940s color splashes, 1950s desert roads, 1990s seafloor towns and finally a shiny modern animated-movie studio. Squash-and-stretch shapes, wobbly lines. Realm colors: bright saturated cartoon colors with thick black outlines. Signs are blank shapes (no letters).
 ```
 
-**BLD-TOO-16: Inkwell Spire**  
-Final size: 512 x 1152 (4 x 3 tile footprint + 6 tiles of roof/height). File: `assets/buildings/toonvale/BLD-TOO-16_inkwell_spire.png`  
+**BLD-TOO-11: Inkwell Spire**  
+Final size: 512 x 1152 (4 x 3 tile footprint + 6 tiles of roof/height). File: `assets/buildings/toonvale/BLD-TOO-11_inkwell_spire.png`  
 _Door: bottom row, column 2 of 4._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 4 tiles wide x 3 tiles deep, the roof and upper parts may rise up to 6 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 2 counted from the left (draw it clearly, it is where the player walks in). Building: Inkwell Spire (Toonvale, at Inkwell Spire). From the story: The Inkwell Spire: a tower shaped like a fountain pen. Around it: A tower shaped like a fountain pen, high above Gigglesburg. Inkara's home and the Laughter Taleshard shrine. Beside it: the Erasure Crater, a perfectly blank white circle where Erazor used to sleep. Realm style: a cartoon world laid out by animation era: 1910s-1930s black-and-white rubber-hose towns first, then 1940s color splashes, 1950s desert roads, 1990s seafloor towns and finally a shiny modern animated-movie studio. Squash-and-stretch shapes, wobbly lines. Realm colors: bright saturated cartoon colors with thick black outlines. Signs are blank shapes (no letters).
 ```
 
-**BLD-TOO-17: Props Barn**  
-Final size: 640 x 896 (5 x 4 tile footprint + 3 tiles of roof/height). File: `assets/buildings/toonvale/BLD-TOO-17_props_barn.png`  
+**BLD-TOO-12: Props Barn**  
+Final size: 640 x 896 (5 x 4 tile footprint + 3 tiles of roof/height). File: `assets/buildings/toonvale/BLD-TOO-12_props_barn.png`  
 _Door: bottom row, column 3 of 5._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 5 tiles wide x 4 tiles deep, the roof and upper parts may rise up to 3 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 3 counted from the left (draw it clearly, it is where the player walks in). Building: Props Barn (Toonvale, at Flickerlot). From the story: Stage One (a tiny vaudeville stage), the Props Barn, the Film Vault, Continuity Clara's desk. Wild Shysaur, Satchkit, Luckleveret. Realm style: a cartoon world laid out by animation era: 1910s-1930s black-and-white rubber-hose towns first, then 1940s color splashes, 1950s desert roads, 1990s seafloor towns and finally a shiny modern animated-movie studio. Squash-and-stretch shapes, wobbly lines. Realm colors: bright saturated cartoon colors with thick black outlines. Signs are blank shapes (no letters). Draw it in greys only, like a 1920s-30s black-and-white cartoon.
 ```
 
-**BLD-TOO-18: Film Vault**  
-Final size: 768 x 896 (6 x 4 tile footprint + 3 tiles of roof/height). File: `assets/buildings/toonvale/BLD-TOO-18_film_vault.png`  
+**BLD-TOO-13: Film Vault**  
+Final size: 768 x 896 (6 x 4 tile footprint + 3 tiles of roof/height). File: `assets/buildings/toonvale/BLD-TOO-13_film_vault.png`  
 _Door: bottom row, column 3 of 6._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 6 tiles wide x 4 tiles deep, the roof and upper parts may rise up to 3 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 3 counted from the left (draw it clearly, it is where the player walks in). Building: Film Vault (Toonvale, at Flickerlot). From the story: Stage One (a tiny vaudeville stage), the Props Barn, the Film Vault, Continuity Clara's desk. Wild Shysaur, Satchkit, Luckleveret. Realm style: a cartoon world laid out by animation era: 1910s-1930s black-and-white rubber-hose towns first, then 1940s color splashes, 1950s desert roads, 1990s seafloor towns and finally a shiny modern animated-movie studio. Squash-and-stretch shapes, wobbly lines. Realm colors: bright saturated cartoon colors with thick black outlines. Signs are blank shapes (no letters). Draw it in greys only, like a 1920s-30s black-and-white cartoon.
 ```
 
-**BLD-TOO-19: Old Whittlewick's toy workshop**  
-Final size: 1152 x 1280 (9 x 6 tile footprint + 4 tiles of roof/height). File: `assets/buildings/toonvale/BLD-TOO-19_old_whittlewicks_toy_workshop.png`  
+**BLD-TOO-14: Old Whittlewick's toy workshop**  
+Final size: 1152 x 1280 (9 x 6 tile footprint + 4 tiles of roof/height). File: `assets/buildings/toonvale/BLD-TOO-14_old_whittlewicks_toy_workshop.png`  
 _Door: bottom row, column 5 of 9._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 9 tiles wide x 6 tiles deep, the roof and upper parts may rise up to 4 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 5 counted from the left (draw it clearly, it is where the player walks in). Building: Old Whittlewick's toy workshop (Toonvale, at Pastel Hollow). From the story: Three Little Cottages, Big Top Bluff (a circus), Old Whittlewick's toy workshop, Dawdle Fair (a carnival). Wild Huffcub, Earpotto, Stringecko. Realm style: a cartoon world laid out by animation era: 1910s-1930s black-and-white rubber-hose towns first, then 1940s color splashes, 1950s desert roads, 1990s seafloor towns and finally a shiny modern animated-movie studio. Squash-and-stretch shapes, wobbly lines. Realm colors: bright saturated cartoon colors with thick black outlines. Signs are blank shapes (no letters).
 ```
 
-**BLD-TOO-20: Bubble Fountain**  
-Final size: 256 x 512 (2 x 2 tile footprint + 2 tiles of roof/height). File: `assets/buildings/toonvale/BLD-TOO-20_bubble_fountain.png`  
+**BLD-TOO-15: Bubble Fountain**  
+Final size: 256 x 512 (2 x 2 tile footprint + 2 tiles of roof/height). File: `assets/buildings/toonvale/BLD-TOO-15_bubble_fountain.png`  
 _Door: bottom row, column 1 of 2._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 2 tiles wide x 2 tiles deep, the roof and upper parts may rise up to 2 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 1 counted from the left (draw it clearly, it is where the player walks in). Building: Bubble Fountain (Toonvale, at Rerun Row). From the story: Basketwood Park, Playpen Park, the Bubble Fountain, the Toybox Emporium, the Closet Works, the Morphwell house, Game-Night Gwen's rec room, Hutch Field. Many new Echoes. Realm style: a cartoon world laid out by animation era: 1910s-1930s black-and-white rubber-hose towns first, then 1940s color splashes, 1950s desert roads, 1990s seafloor towns and finally a shiny modern animated-movie studio. Squash-and-stretch shapes, wobbly lines. Realm colors: bright saturated cartoon colors with thick black outlines. Signs are blank shapes (no letters).
 ```
 
-**BLD-TOO-21: Closet Works**  
-Final size: 1152 x 1280 (9 x 6 tile footprint + 4 tiles of roof/height). File: `assets/buildings/toonvale/BLD-TOO-21_closet_works.png`  
+**BLD-TOO-16: Closet Works**  
+Final size: 1152 x 1280 (9 x 6 tile footprint + 4 tiles of roof/height). File: `assets/buildings/toonvale/BLD-TOO-16_closet_works.png`  
 _Door: bottom row, column 5 of 9._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 9 tiles wide x 6 tiles deep, the roof and upper parts may rise up to 4 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 5 counted from the left (draw it clearly, it is where the player walks in). Building: Closet Works (Toonvale, at Rerun Row). From the story: The Closet Works: a huge warehouse of doors on a conveyor belt. Around it: Basketwood Park, Playpen Park, the Bubble Fountain, the Toybox Emporium, the Closet Works, the Morphwell house, Game-Night Gwen's rec room, Hutch Field. Many new Echoes. Realm style: a cartoon world laid out by animation era: 1910s-1930s black-and-white rubber-hose towns first, then 1940s color splashes, 1950s desert roads, 1990s seafloor towns and finally a shiny modern animated-movie studio. Squash-and-stretch shapes, wobbly lines. Realm colors: bright saturated cartoon colors with thick black outlines. Signs are blank shapes (no letters).
 ```
 
-**BLD-TOO-22: Morphwell house**  
-Final size: 256 x 512 (2 x 2 tile footprint + 2 tiles of roof/height). File: `assets/buildings/toonvale/BLD-TOO-22_morphwell_house.png`  
+**BLD-TOO-17: Morphwell house**  
+Final size: 256 x 512 (2 x 2 tile footprint + 2 tiles of roof/height). File: `assets/buildings/toonvale/BLD-TOO-17_morphwell_house.png`  
 _Door: bottom row, column 1 of 2._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 2 tiles wide x 2 tiles deep, the roof and upper parts may rise up to 2 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 1 counted from the left (draw it clearly, it is where the player walks in). Building: Morphwell house (Toonvale, at Rerun Row). From the story: Basketwood Park, Playpen Park, the Bubble Fountain, the Toybox Emporium, the Closet Works, the Morphwell house, Game-Night Gwen's rec room, Hutch Field. Many new Echoes. Realm style: a cartoon world laid out by animation era: 1910s-1930s black-and-white rubber-hose towns first, then 1940s color splashes, 1950s desert roads, 1990s seafloor towns and finally a shiny modern animated-movie studio. Squash-and-stretch shapes, wobbly lines. Realm colors: bright saturated cartoon colors with thick black outlines. Signs are blank shapes (no letters).
 ```
 
-**BLD-TOO-23: Clayhand Workshop**  
-Final size: 1152 x 1280 (9 x 6 tile footprint + 4 tiles of roof/height). File: `assets/buildings/toonvale/BLD-TOO-23_clayhand_workshop.png`  
+**BLD-TOO-18: Clayhand Workshop**  
+Final size: 1152 x 1280 (9 x 6 tile footprint + 4 tiles of roof/height). File: `assets/buildings/toonvale/BLD-TOO-18_clayhand_workshop.png`  
 _Door: bottom row, column 5 of 9._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 9 tiles wide x 6 tiles deep, the roof and upper parts may rise up to 4 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 5 counted from the left (draw it clearly, it is where the player walks in). Building: Clayhand Workshop (Toonvale, at Clayhand Workshop). From the story: Inventor Ogden Crumpet, clay bins, a toy train track. Wild Lumpnewt, Browkit. Realm style: a cartoon world laid out by animation era: 1910s-1930s black-and-white rubber-hose towns first, then 1940s color splashes, 1950s desert roads, 1990s seafloor towns and finally a shiny modern animated-movie studio. Squash-and-stretch shapes, wobbly lines. Realm colors: bright saturated cartoon colors with thick black outlines. Signs are blank shapes (no letters).
 ```
 
-**BLD-TOO-24: Glimmering Hall**  
-Final size: 1152 x 1280 (9 x 6 tile footprint + 4 tiles of roof/height). File: `assets/buildings/toonvale/BLD-TOO-24_glimmering_hall.png`  
+**BLD-TOO-19: Glimmering Hall**  
+Final size: 1152 x 1280 (9 x 6 tile footprint + 4 tiles of roof/height). File: `assets/buildings/toonvale/BLD-TOO-19_glimmering_hall.png`  
 _Door: bottom row, column 5 of 9._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 9 tiles wide x 6 tiles deep, the roof and upper parts may rise up to 4 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 5 counted from the left (draw it clearly, it is where the player walks in). Building: Glimmering Hall (Toonvale, at Jinglemoor). From the story: In the library of Glimmering Hall, an old scholar in a tweed scarf sits by a fire, surrounded by books. Around it: The sleigh paddock, Glimmering Hall (an ice palace), Grumble Crag, Frostfeather Peak (blizzards), the Pinecone Glacier. Realm style: a cartoon world laid out by animation era: 1910s-1930s black-and-white rubber-hose towns first, then 1940s color splashes, 1950s desert roads, 1990s seafloor towns and finally a shiny modern animated-movie studio. Squash-and-stretch shapes, wobbly lines. Realm colors: bright saturated cartoon colors with thick black outlines. Signs are blank shapes (no letters).
 ```
 
-**BLD-TOO-25: Old Bogsworth's cottage**  
-Final size: 640 x 896 (5 x 4 tile footprint + 3 tiles of roof/height). File: `assets/buildings/toonvale/BLD-TOO-25_old_bogsworths_cottage.png`  
+**BLD-TOO-20: Old Bogsworth's cottage**  
+Final size: 640 x 896 (5 x 4 tile footprint + 3 tiles of roof/height). File: `assets/buildings/toonvale/BLD-TOO-20_old_bogsworths_cottage.png`  
 _Door: bottom row, column 3 of 5._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 5 tiles wide x 4 tiles deep, the roof and upper parts may rise up to 3 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 3 counted from the left (draw it clearly, it is where the player walks in). Building: Old Bogsworth's cottage (Toonvale, at Mudgrumble Bog). From the story: Old Bogsworth's cottage, the Oddpine Shack (a mystery-summer shack). Wild Bogling, Deltray. Realm style: a cartoon world laid out by animation era: 1910s-1930s black-and-white rubber-hose towns first, then 1940s color splashes, 1950s desert roads, 1990s seafloor towns and finally a shiny modern animated-movie studio. Squash-and-stretch shapes, wobbly lines. Realm colors: bright saturated cartoon colors with thick black outlines. Signs are blank shapes (no letters).
 ```
 
-**BLD-TOO-26: Oddpine Shack**  
-Final size: 640 x 896 (5 x 4 tile footprint + 3 tiles of roof/height). File: `assets/buildings/toonvale/BLD-TOO-26_oddpine_shack.png`  
+**BLD-TOO-21: Oddpine Shack**  
+Final size: 640 x 896 (5 x 4 tile footprint + 3 tiles of roof/height). File: `assets/buildings/toonvale/BLD-TOO-21_oddpine_shack.png`  
 _Door: bottom row, column 3 of 5._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 5 tiles wide x 4 tiles deep, the roof and upper parts may rise up to 3 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 3 counted from the left (draw it clearly, it is where the player walks in). Building: Oddpine Shack (Toonvale, at Mudgrumble Bog). From the story: Old Bogsworth's cottage, the Oddpine Shack (a mystery-summer shack). Wild Bogling, Deltray. Realm style: a cartoon world laid out by animation era: 1910s-1930s black-and-white rubber-hose towns first, then 1940s color splashes, 1950s desert roads, 1990s seafloor towns and finally a shiny modern animated-movie studio. Squash-and-stretch shapes, wobbly lines. Realm colors: bright saturated cartoon colors with thick black outlines. Signs are blank shapes (no letters).
 ```
 
-**BLD-TOO-27: Beachcomber Bo's hut**  
-Final size: 640 x 896 (5 x 4 tile footprint + 3 tiles of roof/height). File: `assets/buildings/toonvale/BLD-TOO-27_beachcomber_bos_hut.png`  
+**BLD-TOO-22: Beachcomber Bo's hut**  
+Final size: 640 x 896 (5 x 4 tile footprint + 3 tiles of roof/height). File: `assets/buildings/toonvale/BLD-TOO-22_beachcomber_bos_hut.png`  
 _Door: bottom row, column 3 of 5._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 5 tiles wide x 4 tiles deep, the roof and upper parts may rise up to 3 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 3 counted from the left (draw it clearly, it is where the player walks in). Building: Beachcomber Bo's hut (Toonvale, at Sunpatch Isle). From the story: The Crash Crater, Copperkettle Cove (a sea cave full of old teakettles), Beachcomber Bo's hut. Wild Experibat, Lampkit, Swimwhim. Realm style: a cartoon world laid out by animation era: 1910s-1930s black-and-white rubber-hose towns first, then 1940s color splashes, 1950s desert roads, 1990s seafloor towns and finally a shiny modern animated-movie studio. Squash-and-stretch shapes, wobbly lines. Realm colors: bright saturated cartoon colors with thick black outlines. Signs are blank shapes (no letters).
 ```
 
-**BLD-TOO-28: The Anvil Tower**  
-Final size: 512 x 1152 (4 x 3 tile footprint + 6 tiles of roof/height). File: `assets/buildings/toonvale/BLD-TOO-28_the_anvil_tower.png`  
+**BLD-TOO-23: The Anvil Tower**  
+Final size: 512 x 1152 (4 x 3 tile footprint + 6 tiles of roof/height). File: `assets/buildings/toonvale/BLD-TOO-23_the_anvil_tower.png`  
 _Door: bottom row, column 2 of 4._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 4 tiles wide x 3 tiles deep, the roof and upper parts may rise up to 6 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 2 counted from the left (draw it clearly, it is where the player walks in). Building: The Anvil Tower (Toonvale, at The Anvil Tower). From the story: The Anvil Tower roof is a landmark (Glidebeetle → Cosmobeetle on level-up). Around it: A tower of stacked anvils behind the Gag Shop, Gigglesburg. A tower of stacked anvils behind the Gag Shop, Gigglesburg; Climbed in TOO-S23. Wingpop's evolution spot (top floor). Realm style: a cartoon world laid out by animation era: 1910s-1930s black-and-white rubber-hose towns first, then 1940s color splashes, 1950s desert roads, 1990s seafloor towns and finally a shiny modern animated-movie studio. Squash-and-stretch shapes, wobbly lines. Realm colors: bright saturated cartoon colors with thick black outlines. Signs are blank shapes (no letters).
 ```
 
-**BLD-TOO-29: Lightbox Gift Shop**  
-Final size: 640 x 896 (5 x 4 tile footprint + 3 tiles of roof/height). File: `assets/buildings/toonvale/BLD-TOO-29_lightbox_gift_shop.png`  
+**BLD-TOO-24: Lightbox Gift Shop**  
+Final size: 640 x 896 (5 x 4 tile footprint + 3 tiles of roof/height). File: `assets/buildings/toonvale/BLD-TOO-24_lightbox_gift_shop.png`  
 _Door: bottom row, column 3 of 5._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 5 tiles wide x 4 tiles deep, the roof and upper parts may rise up to 3 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 3 counted from the left (draw it clearly, it is where the player walks in). Building: Lightbox Gift Shop (Toonvale, at Lightbox Gift Shop). From the story: Front lot of Lightbox Studios. Needs TOO_SEAL_3. Front lot of Lightbox Studios. Needs TOO_SEAL_3; Merch Marla sells the School Yearbook. Realm style: a cartoon world laid out by animation era: 1910s-1930s black-and-white rubber-hose towns first, then 1940s color splashes, 1950s desert roads, 1990s seafloor towns and finally a shiny modern animated-movie studio. Squash-and-stretch shapes, wobbly lines. Realm colors: bright saturated cartoon colors with thick black outlines. Signs are blank shapes (no letters).
 ```
 
-**BLD-TOO-30: Giant cartoon mascot statue**  
-Final size: 512 x 1280 (4 x 4 tile footprint + 6 tiles of roof/height). File: `assets/buildings/toonvale/BLD-TOO-30_giant_cartoon_mascot_statue.png`  
+**BLD-TOO-25: Giant cartoon mascot statue**  
+Final size: 512 x 1280 (4 x 4 tile footprint + 6 tiles of roof/height). File: `assets/buildings/toonvale/BLD-TOO-25_giant_cartoon_mascot_statue.png`  
 _Door: bottom row, column 2 of 4._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 4 tiles wide x 4 tiles deep, the roof and upper parts may rise up to 6 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 2 counted from the left (draw it clearly, it is where the player walks in). Building: Giant cartoon mascot statue (Toonvale, at Gigglesburg town square). From the story: a huge rubber-hose cartoon mascot statue (an original big-eyed cat-like character) waving, in black-and-white. Realm style: a cartoon world laid out by animation era: 1910s-1930s black-and-white rubber-hose towns first, then 1940s color splashes, 1950s desert roads, 1990s seafloor towns and finally a shiny modern animated-movie studio. Squash-and-stretch shapes, wobbly lines. Realm colors: bright saturated cartoon colors with thick black outlines. Signs are blank shapes (no letters). Draw it in greys only, like a 1920s-30s black-and-white cartoon.
 ```
 
-**BLD-TOO-31: Wobbly town hall**  
-Final size: 1024 x 1408 (8 x 5 tile footprint + 6 tiles of roof/height). File: `assets/buildings/toonvale/BLD-TOO-31_wobbly_town_hall.png`  
+**BLD-TOO-26: Wobbly town hall**  
+Final size: 1024 x 1408 (8 x 5 tile footprint + 6 tiles of roof/height). File: `assets/buildings/toonvale/BLD-TOO-26_wobbly_town_hall.png`  
 _Door: bottom row, column 4 of 8._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 8 tiles wide x 5 tiles deep, the roof and upper parts may rise up to 6 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 4 counted from the left (draw it clearly, it is where the player walks in). Building: Wobbly town hall (Toonvale, at Gigglesburg). From the story: a squash-and-stretch town hall that leans and bounces, black-and-white. Realm style: a cartoon world laid out by animation era: 1910s-1930s black-and-white rubber-hose towns first, then 1940s color splashes, 1950s desert roads, 1990s seafloor towns and finally a shiny modern animated-movie studio. Squash-and-stretch shapes, wobbly lines. Realm colors: bright saturated cartoon colors with thick black outlines. Signs are blank shapes (no letters). Draw it in greys only, like a 1920s-30s black-and-white cartoon.
 ```
 
-**BLD-TOO-32: Steamboat dock**  
-Final size: 1024 x 1024 (8 x 4 tile footprint + 4 tiles of roof/height). File: `assets/buildings/toonvale/BLD-TOO-32_steamboat_dock.png`  
+**BLD-TOO-27: Steamboat dock**  
+Final size: 1024 x 1024 (8 x 4 tile footprint + 4 tiles of roof/height). File: `assets/buildings/toonvale/BLD-TOO-27_steamboat_dock.png`  
 _Door: bottom row, column 4 of 8._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 8 tiles wide x 4 tiles deep, the roof and upper parts may rise up to 4 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 4 counted from the left (draw it clearly, it is where the player walks in). Building: Steamboat dock (Toonvale, at Whistle River). From the story: a riverboat with two smokestacks tied to a wooden dock, black-and-white era. Realm style: a cartoon world laid out by animation era: 1910s-1930s black-and-white rubber-hose towns first, then 1940s color splashes, 1950s desert roads, 1990s seafloor towns and finally a shiny modern animated-movie studio. Squash-and-stretch shapes, wobbly lines. Realm colors: bright saturated cartoon colors with thick black outlines. Signs are blank shapes (no letters). Draw it in greys only, like a 1920s-30s black-and-white cartoon.
 ```
 
-**BLD-TOO-33: Hollywood-style hill sign**  
-Final size: 1280 x 768 (10 x 3 tile footprint + 3 tiles of roof/height). File: `assets/buildings/toonvale/BLD-TOO-33_hollywood_style_hill_sign.png`  
+**BLD-TOO-28: Hollywood-style hill sign**  
+Final size: 1280 x 768 (10 x 3 tile footprint + 3 tiles of roof/height). File: `assets/buildings/toonvale/BLD-TOO-28_hollywood_style_hill_sign.png`  
 _Door: bottom row, column 5 of 10._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 10 tiles wide x 3 tiles deep, the roof and upper parts may rise up to 3 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 5 counted from the left (draw it clearly, it is where the player walks in). Building: Hollywood-style hill sign (Toonvale, at Lightbox Hills). From the story: giant letters on a hillside (blank, abstract shapes only, no real letters). Realm style: a cartoon world laid out by animation era: 1910s-1930s black-and-white rubber-hose towns first, then 1940s color splashes, 1950s desert roads, 1990s seafloor towns and finally a shiny modern animated-movie studio. Squash-and-stretch shapes, wobbly lines. Realm colors: bright saturated cartoon colors with thick black outlines. Signs are blank shapes (no letters).
 ```
 
-**BLD-TOO-34: Studio water tower**  
-Final size: 512 x 1408 (4 x 4 tile footprint + 7 tiles of roof/height). File: `assets/buildings/toonvale/BLD-TOO-34_studio_water_tower.png`  
+**BLD-TOO-29: Studio water tower**  
+Final size: 512 x 1408 (4 x 4 tile footprint + 7 tiles of roof/height). File: `assets/buildings/toonvale/BLD-TOO-29_studio_water_tower.png`  
 _Door: bottom row, column 2 of 4._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 4 tiles wide x 4 tiles deep, the roof and upper parts may rise up to 7 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 2 counted from the left (draw it clearly, it is where the player walks in). Building: Studio water tower (Toonvale, at Lightbox Studios). From the story: a big studio water tower with a blank star logo. Realm style: a cartoon world laid out by animation era: 1910s-1930s black-and-white rubber-hose towns first, then 1940s color splashes, 1950s desert roads, 1990s seafloor towns and finally a shiny modern animated-movie studio. Squash-and-stretch shapes, wobbly lines. Realm colors: bright saturated cartoon colors with thick black outlines. Signs are blank shapes (no letters).
 ```
 
-**BLD-TOO-35: Sound stage**  
-Final size: 1280 x 1408 (10 x 6 tile footprint + 5 tiles of roof/height). File: `assets/buildings/toonvale/BLD-TOO-35_sound_stage.png`  
+**BLD-TOO-30: Sound stage**  
+Final size: 1280 x 1408 (10 x 6 tile footprint + 5 tiles of roof/height). File: `assets/buildings/toonvale/BLD-TOO-30_sound_stage.png`  
 _Door: bottom row, column 5 of 10._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 10 tiles wide x 6 tiles deep, the roof and upper parts may rise up to 5 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 5 counted from the left (draw it clearly, it is where the player walks in). Building: Sound stage (Toonvale, at Lightbox Studios). From the story: a huge hangar-like sound stage with a big rolling door and a red light. Realm style: a cartoon world laid out by animation era: 1910s-1930s black-and-white rubber-hose towns first, then 1940s color splashes, 1950s desert roads, 1990s seafloor towns and finally a shiny modern animated-movie studio. Squash-and-stretch shapes, wobbly lines. Realm colors: bright saturated cartoon colors with thick black outlines. Signs are blank shapes (no letters).
 ```
 
-**BLD-TOO-36: Desert canyon arch**  
-Final size: 768 x 896 (6 x 2 tile footprint + 5 tiles of roof/height). File: `assets/buildings/toonvale/BLD-TOO-36_desert_canyon_arch.png`  
+**BLD-TOO-31: Desert canyon arch**  
+Final size: 768 x 896 (6 x 2 tile footprint + 5 tiles of roof/height). File: `assets/buildings/toonvale/BLD-TOO-31_desert_canyon_arch.png`  
 _Door: bottom row, column 3 of 6._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 6 tiles wide x 2 tiles deep, the roof and upper parts may rise up to 5 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 3 counted from the left (draw it clearly, it is where the player walks in). Building: Desert canyon arch (Toonvale, at 1950s desert road). From the story: a red rock arch over the road with painted-on tunnel (a classic cartoon joke). Realm style: a cartoon world laid out by animation era: 1910s-1930s black-and-white rubber-hose towns first, then 1940s color splashes, 1950s desert roads, 1990s seafloor towns and finally a shiny modern animated-movie studio. Squash-and-stretch shapes, wobbly lines. Realm colors: bright saturated cartoon colors with thick black outlines. Signs are blank shapes (no letters).
 ```
 
-**BLD-TOO-37: Roadside diner rocket**  
-Final size: 768 x 1280 (6 x 4 tile footprint + 6 tiles of roof/height). File: `assets/buildings/toonvale/BLD-TOO-37_roadside_diner_rocket.png`  
+**BLD-TOO-32: Roadside diner rocket**  
+Final size: 768 x 1280 (6 x 4 tile footprint + 6 tiles of roof/height). File: `assets/buildings/toonvale/BLD-TOO-32_roadside_diner_rocket.png`  
 _Door: bottom row, column 3 of 6._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 6 tiles wide x 4 tiles deep, the roof and upper parts may rise up to 6 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 3 counted from the left (draw it clearly, it is where the player walks in). Building: Roadside diner rocket (Toonvale, at 1950s desert road). From the story: a diner with a giant retro rocket on its roof. Realm style: a cartoon world laid out by animation era: 1910s-1930s black-and-white rubber-hose towns first, then 1940s color splashes, 1950s desert roads, 1990s seafloor towns and finally a shiny modern animated-movie studio. Squash-and-stretch shapes, wobbly lines. Realm colors: bright saturated cartoon colors with thick black outlines. Signs are blank shapes (no letters).
 ```
 
-**BLD-TOO-38: Undersea castle**  
-Final size: 1280 x 1792 (10 x 7 tile footprint + 7 tiles of roof/height). File: `assets/buildings/toonvale/BLD-TOO-38_undersea_castle.png`  
+**BLD-TOO-33: Undersea castle**  
+Final size: 1280 x 1792 (10 x 7 tile footprint + 7 tiles of roof/height). File: `assets/buildings/toonvale/BLD-TOO-33_undersea_castle.png`  
 _Door: bottom row, column 5 of 10._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 10 tiles wide x 7 tiles deep, the roof and upper parts may rise up to 7 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 5 counted from the left (draw it clearly, it is where the player walks in). Building: Undersea castle (Toonvale, at seafloor town). From the story: a coral and shell castle with bubble windows and kelp banners. Realm style: a cartoon world laid out by animation era: 1910s-1930s black-and-white rubber-hose towns first, then 1940s color splashes, 1950s desert roads, 1990s seafloor towns and finally a shiny modern animated-movie studio. Squash-and-stretch shapes, wobbly lines. Realm colors: bright saturated cartoon colors with thick black outlines. Signs are blank shapes (no letters).
 ```
 
-**BLD-TOO-39: Seafloor shell houses**  
-Final size: 1024 x 768 (8 x 3 tile footprint + 3 tiles of roof/height). File: `assets/buildings/toonvale/BLD-TOO-39_seafloor_shell_houses.png`  
+**BLD-TOO-34: Seafloor shell houses**  
+Final size: 1024 x 768 (8 x 3 tile footprint + 3 tiles of roof/height). File: `assets/buildings/toonvale/BLD-TOO-34_seafloor_shell_houses.png`  
 _Door: bottom row, column 4 of 8._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 8 tiles wide x 3 tiles deep, the roof and upper parts may rise up to 3 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 4 counted from the left (draw it clearly, it is where the player walks in). Building: Seafloor shell houses (Toonvale, at seafloor town). From the story: a row of houses made from a giant shell, a coconut and a coral rock. Realm style: a cartoon world laid out by animation era: 1910s-1930s black-and-white rubber-hose towns first, then 1940s color splashes, 1950s desert roads, 1990s seafloor towns and finally a shiny modern animated-movie studio. Squash-and-stretch shapes, wobbly lines. Realm colors: bright saturated cartoon colors with thick black outlines. Signs are blank shapes (no letters).
 ```
 
-**BLD-TOO-40: Haunted mystery mansion**  
-Final size: 1280 x 1792 (10 x 7 tile footprint + 7 tiles of roof/height). File: `assets/buildings/toonvale/BLD-TOO-40_haunted_mystery_mansion.png`  
+**BLD-TOO-35: Haunted mystery mansion**  
+Final size: 1280 x 1792 (10 x 7 tile footprint + 7 tiles of roof/height). File: `assets/buildings/toonvale/BLD-TOO-35_haunted_mystery_mansion.png`  
 _Door: bottom row, column 5 of 10._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 10 tiles wide x 7 tiles deep, the roof and upper parts may rise up to 7 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 5 counted from the left (draw it clearly, it is where the player walks in). Building: Haunted mystery mansion (Toonvale, at mystery fog woods). From the story: a creaky cartoon mansion with a crooked tower, foggy, friendly-spooky. Realm style: a cartoon world laid out by animation era: 1910s-1930s black-and-white rubber-hose towns first, then 1940s color splashes, 1950s desert roads, 1990s seafloor towns and finally a shiny modern animated-movie studio. Squash-and-stretch shapes, wobbly lines. Realm colors: bright saturated cartoon colors with thick black outlines. Signs are blank shapes (no letters).
 ```
 
-**BLD-TOO-41: Animator's monument**  
-Final size: 384 x 896 (3 x 3 tile footprint + 4 tiles of roof/height). File: `assets/buildings/toonvale/BLD-TOO-41_animators_monument.png`  
+**BLD-TOO-36: Animator's monument**  
+Final size: 384 x 896 (3 x 3 tile footprint + 4 tiles of roof/height). File: `assets/buildings/toonvale/BLD-TOO-36_animators_monument.png`  
 _Door: bottom row, column 2 of 3._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 3 tiles wide x 3 tiles deep, the roof and upper parts may rise up to 4 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 2 counted from the left (draw it clearly, it is where the player walks in). Building: Animator's monument (Toonvale, at Lightbox Studios). From the story: a bronze statue of an artist at a drawing desk with a pencil raised. Realm style: a cartoon world laid out by animation era: 1910s-1930s black-and-white rubber-hose towns first, then 1940s color splashes, 1950s desert roads, 1990s seafloor towns and finally a shiny modern animated-movie studio. Squash-and-stretch shapes, wobbly lines. Realm colors: bright saturated cartoon colors with thick black outlines. Signs are blank shapes (no letters).
 ```
 
-**BLD-TOO-42: Paint factory**  
-Final size: 1024 x 1280 (8 x 5 tile footprint + 5 tiles of roof/height). File: `assets/buildings/toonvale/BLD-TOO-42_paint_factory.png`  
+**BLD-TOO-37: Paint factory**  
+Final size: 1024 x 1280 (8 x 5 tile footprint + 5 tiles of roof/height). File: `assets/buildings/toonvale/BLD-TOO-37_paint_factory.png`  
 _Door: bottom row, column 4 of 8._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 8 tiles wide x 5 tiles deep, the roof and upper parts may rise up to 5 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 4 counted from the left (draw it clearly, it is where the player walks in). Building: Paint factory (Toonvale, at Inkspill). From the story: a factory with paint pipes and dripping color buckets on the roof. Realm style: a cartoon world laid out by animation era: 1910s-1930s black-and-white rubber-hose towns first, then 1940s color splashes, 1950s desert roads, 1990s seafloor towns and finally a shiny modern animated-movie studio. Squash-and-stretch shapes, wobbly lines. Realm colors: bright saturated cartoon colors with thick black outlines. Signs are blank shapes (no letters). Draw it in greys only, like a 1920s-30s black-and-white cartoon.
 ```
 
-**BLD-TOO-43: Funhouse**  
-Final size: 896 x 1280 (7 x 5 tile footprint + 5 tiles of roof/height). File: `assets/buildings/toonvale/BLD-TOO-43_funhouse.png`  
+**BLD-TOO-38: Funhouse**  
+Final size: 896 x 1280 (7 x 5 tile footprint + 5 tiles of roof/height). File: `assets/buildings/toonvale/BLD-TOO-38_funhouse.png`  
 _Door: bottom row, column 4 of 7._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 7 tiles wide x 5 tiles deep, the roof and upper parts may rise up to 5 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 4 counted from the left (draw it clearly, it is where the player walks in). Building: Funhouse (Toonvale, at Gigglesburg fair). From the story: a funhouse with a giant laughing face door (original design). Realm style: a cartoon world laid out by animation era: 1910s-1930s black-and-white rubber-hose towns first, then 1940s color splashes, 1950s desert roads, 1990s seafloor towns and finally a shiny modern animated-movie studio. Squash-and-stretch shapes, wobbly lines. Realm colors: bright saturated cartoon colors with thick black outlines. Signs are blank shapes (no letters). Draw it in greys only, like a 1920s-30s black-and-white cartoon.
 ```
 
-**BLD-TOO-44: Ferris wheel**  
-Final size: 768 x 1408 (6 x 3 tile footprint + 8 tiles of roof/height). File: `assets/buildings/toonvale/BLD-TOO-44_ferris_wheel.png`  
+**BLD-TOO-39: Ferris wheel**  
+Final size: 768 x 1408 (6 x 3 tile footprint + 8 tiles of roof/height). File: `assets/buildings/toonvale/BLD-TOO-39_ferris_wheel.png`  
 _Door: bottom row, column 3 of 6._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Building exterior for the overworld map, seen from the classic high top-down 3/4 overhead camera (you see the roof and the whole front wall). It sits on a grid of square tiles: footprint 6 tiles wide x 3 tiles deep, the roof and upper parts may rise up to 8 more tiles above. The bottom edge of the drawing is the ground line, perfectly straight and level, with no ground, grass or shadow around the building. DOOR: one door, 1 tile wide, on the front (bottom) wall in tile column 3 counted from the left (draw it clearly, it is where the player walks in). Building: Ferris wheel (Toonvale, at Gigglesburg fair). From the story: a big bouncy cartoon Ferris wheel. Realm style: a cartoon world laid out by animation era: 1910s-1930s black-and-white rubber-hose towns first, then 1940s color splashes, 1950s desert roads, 1990s seafloor towns and finally a shiny modern animated-movie studio. Squash-and-stretch shapes, wobbly lines. Realm colors: bright saturated cartoon colors with thick black outlines. Signs are blank shapes (no letters). Draw it in greys only, like a 1920s-30s black-and-white cartoon.
 ```
 
-**BLD-TOO-45: Movie palace**  
-Final size: 1280 x 1536 (10 x 6 tile footprint + 6 tiles of roof/height). File: `assets/buildings/toonvale/BLD-TOO-45_movie_palace.png`  
+**BLD-TOO-40: Movie palace**  
+Final size: 1280 x 1536 (10 x 6 tile footprint + 6 tiles of roof/height). File: `assets/buildings/toonvale/BLD-TOO-40_movie_palace.png`  
 _Door: bottom row, column 5 of 10._
 
 ```

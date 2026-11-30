@@ -457,13 +457,6 @@ Detailed high-resolution pixel art TILESET sheet for a top-down monster-collecti
 
 ### Toonvale
 
-**TILE-TOO-01: Toonvale: Ground, paths and grass**  
-Final size: grid of 128 x 128 tiles. File: `assets/tiles/toonvale/TILE-TOO-01_ground_paths_and_grass.png`
-
-```
-Detailed high-resolution pixel art TILESET sheet for a top-down monster-collecting RPG in the style of the Game Boy Advance / DS era, matching the Taleborn creature sprites. Seen from the classic high top-down 3/4 overhead camera (you see the tops of things and a little of their front). Rich but limited palette, crisp dark outlines on objects (ground tiles have no outlines), 3-4 step shading, no text, no letters, no characters. Lay everything out on an even square grid on a plain white background: every tile the same square size, a thin white gap between tiles, ground tiles must tile seamlessly with their neighbours. Toonvale Ground, paths and grass: plain ground grass in 4 subtle variants, a flower tile in 2 variants with realm flowers, TALL GRASS where wild Echoes hide (2 frames: still and swaying), a dirt/stone PATH as a full autotile set (centre, 4 edges, 4 outer corners, 4 inner corners), a second ground type (sand, snow, paving or moss, whatever fits the realm) with its own edge set, small pebbles and leaf litter decals. Realm look: a cartoon world laid out by animation era: 1910s-1930s black-and-white rubber-hose towns first, then 1940s color splashes, 1950s desert roads, 1990s seafloor towns and finally a shiny modern animated-movie studio. Squash-and-stretch shapes, wobbly lines. Realm specials to include where they fit: bouncy cartoon trees with faces (friendly), rubber-hose flowers, desert road with painted cliffs, seafloor sand with coral and kelp, mystery-cartoon fog trees, film-strip bridge pieces. Realm colors: bright saturated cartoon colors with thick black outlines. Each tile is one square cell; big objects use 2x2 cells.
-```
-
 **TILE-TOO-02: Toonvale: Water (animated)**  
 Final size: grid of 128 x 128 tiles. File: `assets/tiles/toonvale/TILE-TOO-02_water_animated.png`
 
@@ -497,13 +490,6 @@ Final size: grid of 128 x 128 tiles. File: `assets/tiles/toonvale/TILE-TOO-06_to
 
 ```
 Detailed high-resolution pixel art TILESET sheet for a top-down monster-collecting RPG in the style of the Game Boy Advance / DS era, matching the Taleborn creature sprites. Seen from the classic high top-down 3/4 overhead camera (you see the tops of things and a little of their front). Rich but limited palette, crisp dark outlines on objects (ground tiles have no outlines), 3-4 step shading, no text, no letters, no characters. Lay everything out on an even square grid on a plain white background: every tile the same square size, a thin white gap between tiles, ground tiles must tile seamlessly with their neighbours. Toonvale Town paving, walls and bridges: town plaza paving in an autotile set, low stone wall pieces, hedge pieces, a wooden bridge (horizontal and vertical), a stone bridge, a road with a curb, a market awning tile, and doorstep and window-box decals. Realm look: a cartoon world laid out by animation era: 1910s-1930s black-and-white rubber-hose towns first, then 1940s color splashes, 1950s desert roads, 1990s seafloor towns and finally a shiny modern animated-movie studio. Squash-and-stretch shapes, wobbly lines. Realm specials to include where they fit: bouncy cartoon trees with faces (friendly), rubber-hose flowers, desert road with painted cliffs, seafloor sand with coral and kelp, mystery-cartoon fog trees, film-strip bridge pieces. Realm colors: bright saturated cartoon colors with thick black outlines. Each tile is one square cell; big objects use 2x2 cells.
-```
-
-**TILE-TOO-INT-01: Toonvale: Interior floors, walls, doors and windows**  
-Final size: grid of 128 x 128 tiles. File: `assets/tiles/toonvale/TILE-TOO-INT-01_interior_floors_walls_doors_and_windows.png`
-
-```
-Detailed high-resolution pixel art TILESET sheet for a top-down monster-collecting RPG in the style of the Game Boy Advance / DS era, matching the Taleborn creature sprites. Seen from the classic high top-down 3/4 overhead camera (you see the tops of things and a little of their front). Rich but limited palette, crisp dark outlines on objects (ground tiles have no outlines), 3-4 step shading, no text, no letters, no characters. Lay everything out on an even square grid on a plain white background: every tile the same square size, a thin white gap between tiles, ground tiles must tile seamlessly with their neighbours. Toonvale Interior floors, walls, doors and windows: wooden floor in 2 variants, stone or tile floor, carpet with edges (autotile), a mat or tatami tile, inside wall (top, middle, bottom trim), wall corners, a wall pillar, a door in the back wall, an exit doormat at the bottom, windows with daylight and night versions, wallpaper in the realm style, stairs going up and down. Realm look: a cartoon world laid out by animation era: 1910s-1930s black-and-white rubber-hose towns first, then 1940s color splashes, 1950s desert roads, 1990s seafloor towns and finally a shiny modern animated-movie studio. Squash-and-stretch shapes, wobbly lines. Realm colors: bright saturated cartoon colors with thick black outlines. Each tile is one square cell.
 ```
 
 **TILE-TOO-INT-02: Toonvale: Interior furniture**  

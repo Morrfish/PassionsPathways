@@ -482,6 +482,193 @@ NEW_NPCS += [(ids, f"NPC-CAP-{100 + i}", name, battles, look) for i, (ids, name,
 MOMENTS += CAP_MOMENTS
 EXISTING_NPCS += [(ids, _EXIST[k], who[0].title()) for ids, k, who in CAP_EXISTING]
 
+
+# ---------------------------------------------------------------------------
+# Toonvale (built 2026-11-30): kits, buildings from BLD-TOO-60, new people from NPC-TOO-100 (Section 3 stops at NPC-TOO-061)
+# ---------------------------------------------------------------------------
+KITS += [
+    ("TILE-TOO-01", "Toonvale outdoor tile kit (cartoon world, every animation era)", "TOO", "a bouncy cartoon dirt road", [
+        "a patch of bright cartoon grass with a thick ink outline", "the same grass with a little smiling daisy", "pale sand with a few tiny shells (beaches, the seafloor, the canyon)",
+        "tall cartoon grass where wild Echoes hide, tufts with rubber-hose wiggles", "the same tall grass leaning right (2nd animation frame)", "a bouncy cartoon dirt road with ink-line edges",
+        "the same road with a pothole shaped like a cartoon splat", "cartoon water with a white wavy highlight", "the same water, highlight shifted (2nd animation frame)",
+        "a round cartoon tree with a face-like knot and springy trunk (blocks the way)", "a solid block of painted wooden fence or wall (blocks the way)", "a curly cartoon street lamp",
+        "a small signpost with a blank board", "a round town fountain with a spouting fish statue", "a woven welcome mat or shrine floor tile",
+        "blank white paper with faint pencil guide lines: the unfinished edge of the world"],
+     [".", ".2", ",", '"', '"2', "=", "=2", "~", "~2", "#", "|", "L", "n", "q", "m", "x"]),
+    ("TILE-TOO-INT-01", "Toonvale interior tile kit (shops, the factory, the Manor, the studios)", "TOO", "springy cartoon floorboards", [
+        "springy cartoon floorboards with thick ink outlines", "the same floor with a banana peel on it", "a cartoon wall seen from the front, with wobbly wainscoting",
+        "plain wall top (the thick top edge of a wall seen from above)", "a red carpet runner (tiles into a long runner)", "a shop counter or desk, top seen from above",
+        "a tall bookshelf or prop shelf stuffed with film cans and gag props", "a cosy single bed with a polka-dot blanket", "a round woven rug",
+        "a cartoon fireplace with a smiling fire", "a film projector on a stand", "a potted cactus with a cartoon face",
+        "a big round wall clock with bendy hands", "a window with checked curtains", "a three-legged stool", "a little side table with a gramophone"],
+     ["F", "F2", "W", "|", "c", "T", "K", "B", "m", "O", "proj", "pot", "clock", "win", "stool", "side"]),
+]
+TOO_BUILDINGS = [
+    ("too_giggles", "Healing Inn", 5, 4, "a rubber-hose cartoon clinic drawn in black-and-white greys, a big round door, bouncy windows and a blank sign", "charcoal grey", "white"),
+    ("too_giggles", "Ink Shop", 5, 4, "a little 1930s corner shop in greys, a giant ink bottle on the roof and a striped awning", "dark grey", "light grey"),
+    ("too_giggles", "Gag Shop", 4, 4, "a tiny joke shop in greys with a whoopee cushion on the roof, a rubber chicken in the window and a boxing-glove-on-a-spring door knocker", "dark grey", "pale grey"),
+    ("too_giggles", "Town Hall", 7, 7, "a grand black-and-white rubber-hose town hall with a clock tower whose clock has a face, columns that bend a little, and a giant gramophone horn on the roof", "charcoal", "light grey stone"),
+    ("too_giggles", "The Bandstand", 6, 6, "a round black-and-white bandstand with a striped canopy, music notes painted on its rails and big brass horns poking out", "light grey stripes", "mid grey"),
+    ("too_giggles", "Nana Nib's", 5, 4, "a crooked little cottage in greys made of sketch lines, a pencil-shaped chimney and an old animation desk on the porch", "grey", "off-white"),
+    ("too_giggles", "Milk Depot", 5, 4, "a black-and-white dairy with a giant milk bottle on the roof and a cow-spotted door", "white", "light grey"),
+    ("too_giggles", "Newsreel", 4, 3, "a narrow black-and-white newspaper office with a film camera on the roof and stacks of papers by the door", "near black", "pale grey"),
+    ("too_giggles", "Crank's Porch", 5, 4, "a grumpy old black-and-white house with a big rocking chair on the porch and a hand-cranked gramophone", "dark grey", "grey-beige"),
+    ("too_giggles", "Firehouse", 7, 5, "a black-and-white cartoon firehouse with a tall bell tower, a big arched garage door and a coiled hose", "dark grey", "pale grey"),
+    ("too_tech", "Healing Inn", 5, 4, "a candy-colored 1940s clinic with a pink scalloped awning and round porthole windows", "bubblegum pink", "white"),
+    ("too_tech", "Ink Shop", 5, 4, "a bright 1940s corner shop with a giant blue ink-drop sign (blank) and paint-splash windows", "bright blue", "pale blue"),
+    ("too_tech", "The Bijou", 8, 6, "a cozy old movie palace with a marquee of round bulbs (blank), red velvet ropes, gold trim and a ticket booth", "red", "golden yellow"),
+    ("too_tech", "Foley Shed", 5, 4, "a sound-effects workshop shed with a megaphone on the roof, coconut halves, slide whistles and a thunder sheet hanging outside", "purple", "lavender white"),
+    ("too_tech", "Pigment & Paint", 5, 4, "a paint shop with giant paint cans stacked on the roof, rainbow drips running down the walls", "green", "mint white"),
+    ("too_tech", "Crossing Flats", 6, 4, "a cheerful two-storey 1940s apartment block with window boxes and laundry lines", "orange", "cream"),
+    ("too_gulch", "Healing Inn", 5, 4, "a desert frontier clinic with a pink roof, a hitching post and a cactus in a pot", "pink", "sandy white"),
+    ("too_gulch", "Ink Shop", 5, 4, "a frontier general store with a blue roof, barrels on the porch and a blank hanging sign", "blue", "pale sand"),
+    ("too_gulch", "Post Office", 6, 4, "a desert post office with a mail-sorting tower, a mailbag chute and a weather vane shaped like an envelope", "blue", "pale blue"),
+    ("too_gulch", "Gale's House", 5, 4, "a tiny house tied down with ropes against the wind, a windsock on top and shutters flapping", "sky blue", "white"),
+    ("too_gulch", "One-Nail House", 4, 3, "a shack held together by one single giant nail, leaning dangerously", "brown", "tan planks"),
+    ("too_gulch", "WACKO Factory", 11, 7, "a huge cartoon gadget factory with smokestacks puffing shaped smoke, giant gears, springs, a rocket strapped to the side and a blank logo sign", "red", "steel grey"),
+    ("too_gulch", "Testing Range", 5, 5, "a sandbagged test bunker with scorch marks, a red warning light and a target board", "yellow", "sandbag tan"),
+    ("too_bubble", "Healing Inn", 5, 4, "an undersea clinic made of a pink coral shell with bubble windows", "coral pink", "pearl white"),
+    ("too_bubble", "Ink Shop", 5, 4, "an undersea shop made from a giant blue clam, a squid-ink bottle sign (blank)", "blue", "pale blue"),
+    ("too_bubble", "Bubble Bar", 5, 4, "an undersea juice bar shaped like a soap bubble with straws poking out of the roof", "pink", "aqua white"),
+    ("too_bubble", "Bubbleton Bank", 6, 5, "a tiny undersea bank with gold columns, a vault door and coins stacked like towers", "gold", "sandstone"),
+    ("too_bubble", "Conch House", 5, 4, "a cottage built inside a big spiral conch shell with a round door", "pale pink", "cream"),
+    ("too_bubble", "Old Shipwreck Arena", 10, 6, "a sunken pirate ship turned into a battle arena, mast snapped, portholes glowing with lantern-fish, barnacles everywhere", "dark wood brown", "weathered planks"),
+    ("too_mistwood", "Snack Club", 6, 4, "a clubhouse shaped like a groovy painted van with flowers, a snack box on the roof and a magnifying-glass sign (blank)", "green", "sky blue"),
+    ("too_village", "Healing Inn", 5, 4, "a spooky-cute clinic with a purple roof, candle windows and a friendly jack-o'-lantern by the door", "purple", "lavender white"),
+    ("too_village", "Moss's Shop", 5, 4, "a mossy little shop with ghost-repellent spray cans in the window", "moss green", "pale green"),
+    ("too_village", "Gift Shop", 5, 3, "a spooky souvenir shop with ghost-shaped mugs in the window and a bat-shaped sign (blank)", "violet", "pink-white"),
+    ("too_village", "FOR SALE", 5, 4, "an empty little house with a big FOR SALE board out front (blank board) and dusty windows", "slate grey", "lilac grey"),
+    ("too_village", "Spookington Manor", 12, 8, "a huge crooked haunted mansion with towers, a widow's walk, a creaky front door, glowing round windows and bats circling one turret", "dark purple", "dusty mauve"),
+    ("too_studios", "Healing Inn", 5, 4, "a shiny modern 3D-cartoon clinic with soft rounded edges and a glowing sign (blank)", "hot pink", "white"),
+    ("too_studios", "Gift Shop", 5, 4, "a studio souvenir shop with giant plush toys in the window and a star-shaped sign (blank)", "sunny yellow", "cream"),
+    ("too_studios", "Sound Stage One", 8, 6, "a big modern sound stage with a huge sliding door, a red 'recording' light and the number 1 painted in a circle", "bright blue", "pale blue"),
+    ("too_studios", "Cutting Room", 6, 4, "a little editing building with film strips hanging from the eaves and a giant pair of scissors on the roof", "violet", "lavender white"),
+    ("too_studios", "Sound Stage Zero", 10, 6, "a grey locked-up sound stage with chains on the big door, a dark 'recording' light and a 0 painted in a circle", "grey", "pale grey"),
+]
+_TEX = {"smudge": "NPC-TOO-001", "wackoff": "NPC-TOO-002", "mayor": "NPC-TOO-003", "mystery": "NPC-TOO-004", "barnacle": "NPC-TOO-005", "reel": "NPC-TOO-006",
+        "gertie": "NPC-TOO-007", "nana": "NPC-TOO-009", "pip": "NPC-TOO-010", "shelby": "NPC-TOO-016", "flicker": "NPC-TOO-017", "parcel": "NPC-TOO-028",
+        "marla": "NPC-TOO-034", "sheets": "NPC-TOO-035", "coins": "NPC-TOO-040"}
+TOO_EXISTING = [
+    ("sp_smudge, ls_smudge, gr_smudge, gr_smudge2", "smudge", ["ADMIN SMUDGE", "SMUDGE"]), ("wackoff, wf_wackoff_tied", "wackoff", ["PROFESSOR WACKOFF"]),
+    ("tg_mayor_out, mayor", "mayor", ["MAYOR GIGGLESWORTH"]), ("sm_mystery, mystery", "mystery", ["MADAME MYSTERY"]), ("bb_barnacle, barnacle", "barnacle", ["CAPTAIN BARNACLE"]),
+    ("reel", "reel", ["DIRECTOR REEL"]), ("gertie", "gertie", ["GAGSMITH GERTIE"]), ("nana", "nana", ["NANA NIB"]), ("tg_pip, bb_pip", "pip", ["PIP NEWSREEL", "PIP NEWSREEL (in a tiny submarine)"]),
+    ("shelby", "shelby", ["SHELBY CLUE"]), ("flicker", "flicker", ["FLICKER"]), ("parcelpete, cg_pete_out", "parcel", ["POSTMASTER PARCEL PETE"]), ("marla", "marla", ["MERCH MARLA"]),
+    ("sheetsworth (drawn ghost)", "sheets", ["SHEETSWORTH"]), ("coinsworth", "coins", ["CORNELIUS COINSWORTH"]),
+]
+BW = "drawn in black-and-white greys like a 1930s cartoon"
+TOO_NEW = [
+    ("too_pete", "Projectionist Pete", ["PROJECTIONIST PETE"], False, f"a little old projectionist in a cardigan and flat cap with a film reel under one arm, {BW}"),
+    ("id_vera", "Vaudeville Kid Vera", ["VAUDEVILLE KID VERA"], True, f"a peppy kid in a straw boater hat and striped vest mid soft-shoe dance, {BW}"),
+    ("id_hops", "Hobo Hops", ["HOBO HOPS"], True, f"a cheerful rubber-hose tramp in a patched coat with a bindle on a stick and a squashed hat, {BW}"),
+    ("id_percy", "Pie-Thrower Percy", ["PIE-THROWER PERCY"], True, f"a grinning prankster in a baker's cap holding a cream pie ready to throw, {BW}"),
+    ("id_sam", "Silent Sam", ["SILENT SAM"], True, f"a silent-film mime in a striped shirt and white gloves with a painted face, {BW}"),
+    ("tg_timmy", "Tiny Timmy Toot", ["TINY TIMMY TOOT"], True, f"a small boy in a sailor cap tooting a toy trumpet, {BW}"),
+    ("tg_greta", "Gossip Greta", ["GOSSIP GRETA"], True, f"a nosy lady in a feathered hat holding an old candlestick telephone, {BW}"),
+    ("tg_tess", "Tip-Giver Tess", ["TIP-GIVER TESS"], True, f"a smart girl in a newsboy cap with a notepad and a pencil behind her ear, {BW}"),
+    ("tg_folk1, tg_folk2", "Gigglesburg Townsfolk", ["TOWNSFOLK"], False, f"a rubber-hose townsperson with pie-cut eyes, a bowler hat and white gloves, {BW}"),
+    ("tg_inn_k", "Nurse Belle", ["NURSE BELLE"], False, f"a cheerful cartoon nurse with a big bow in her hair and a heart-shaped hat, {BW}"),
+    ("tg_shop_k", "Hank the Shopkeeper", ["HANK"], False, f"a round shopkeeper in an apron and sleeve garters with a handlebar moustache, {BW}"),
+    ("tg_spindle", "Clerk Spindle", ["CLERK SPINDLE"], False, f"a tall thin town clerk in a visor and waistcoat holding a giant ledger, {BW}"),
+    ("milkman", "The Whistling Milkman", ["THE WHISTLING MILKMAN"], False, f"a milkman in a white uniform and cap carrying a crate of bottles, always whistling, {BW}"),
+    ("tg_editor", "Editor Flicker", ["EDITOR FLICKER"], False, f"a newspaper editor with a green visor, rolled-up sleeves and a cigar-shaped pencil, {BW}"),
+    ("tg_crank", "Old Man Crank", ["OLD MAN CRANK"], True, f"a grumpy old man with bushy eyebrows, a cane and a hand-cranked gramophone, {BW}"),
+    ("tg_smokey", "Firefighter Smokey", ["FIREFIGHTER SMOKEY"], False, f"a soot-faced cartoon firefighter in a helmet and long coat holding a dripping hose, {BW}"),
+    ("bs_usher", "Band Usher", ["BAND USHER"], False, f"a stiff band usher in a marching-band jacket and plumed shako hat, {BW}"),
+    ("bs_toots", "Tuba Player Toots", ["TUBA PLAYER TOOTS"], True, f"a puffy-cheeked bandsman nearly swallowed by a giant tuba, {BW}"),
+    ("bs_bellows", "Fire Chief Bellows", ["FIRE CHIEF BELLOWS"], True, f"a big-bellied fire chief with a walrus moustache and a brass horn, {BW}"),
+    ("bs_bob", "Bandleader Bob", ["BANDLEADER BOB"], True, f"a strutting bandleader with a baton, a tall plumed hat and gold braid, {BW}"),
+    ("wl_trudy", "Tree Hugger Trudy", ["TREE HUGGER TRUDY"], True, f"a kind girl in a flowery dress hugging a smiling cartoon tree trunk, {BW}"),
+    ("wl_benny", "Bugle Boy Benny", ["BUGLE BOY BENNY"], True, f"a boy scout in shorts and a campaign hat blowing a bugle, {BW}"),
+    ("wl_uma", "Unicyclist Uma", ["UNICYCLIST UMA"], True, f"a circus girl balancing on a unicycle while juggling, {BW}"),
+    ("wl_lefty", "Lumberjack Lefty", ["LUMBERJACK LEFTY"], True, f"a burly lumberjack in a checked shirt with a big bushy beard and a toy axe, {BW}"),
+    ("tc_felix", "Film Buff Felix", ["FILM BUFF FELIX"], True, "a skinny teen movie fan in a purple sweater with 3D glasses and a bucket of popcorn, bright 1940s cartoon colors"),
+    ("tc_pia", "Painter's Apprentice Pia", ["PAINTER'S APPRENTICE PIA"], True, "a girl in paint-splattered overalls and a red beret holding a dripping brush, bright 1940s cartoon colors"),
+    ("tc_kid", "Technicolor Kid", ["KID"], False, "a small kid in a pink shirt and propeller beanie, bright 1940s cartoon colors"),
+    ("tc_inn_k", "Nurse Prism", ["NURSE PRISM"], False, "a cheerful nurse whose uniform shimmers in rainbow stripes, 1940s cartoon colors"),
+    ("tc_shop_k", "Kelly the Shopkeeper", ["KELLY"], False, "a perky shopkeeper in a candy-striped apron and paper hat, 1940s cartoon colors"),
+    ("tc_moviegoer", "Moviegoer", ["MOVIEGOER"], False, "a lady in a purple hat and coat clutching a ticket stub, 1940s cartoon colors"),
+    ("fran", "Foley Fran", ["FOLEY FRAN"], False, "a sound-effects artist in big headphones, coconut halves in one hand and a slide whistle in the other, 1940s cartoon colors"),
+    ("tc_hue", "Mr. Hue", ["MR. HUE"], False, "a dapper paint seller with a rainbow-striped bow tie and paint-swatch fan, 1940s cartoon colors"),
+    ("tc_tenant", "Granny Tint", ["GRANNY TINT"], False, "a sweet granny in a straw hat and green cardigan knitting a rainbow scarf, 1940s cartoon colors"),
+    ("grit", "Grit McGuffin", ["GRIT McGUFFIN"], False, "a dusty old desert prospector with a scraggly beard, a battered hat and a pickaxe, 1950s cartoon western colors"),
+    ("dc_cody", "Cowpoke Cody", ["COWPOKE CODY"], True, "a young cowboy in a too-big hat and chaps riding a toy hobby horse, 1950s cartoon western colors"),
+    ("dc_rosa", "Stunt Rider Rosa", ["STUNT RIDER ROSA"], True, "a daring stunt rider in a fringed jacket and goggles, 1950s cartoon western colors"),
+    ("dc_hattie", "Prospector Hattie", ["PROSPECTOR HATTIE"], True, "an old lady prospector with a gold pan and a mule-ear hat, 1950s cartoon western colors"),
+    ("dc_pam", "Painter Pam", ["PAINTER PAM"], True, "a sly road painter in overalls with a roller painting a fake road onto a cliff, 1950s cartoon western colors"),
+    ("cg_miner", "Gulch Miner", ["MINER"], False, "a miner with a lamp helmet and a coal-dusted face, 1950s cartoon western colors"),
+    ("cg_dot", "WACKO Intern Dot", ["WACKO INTERN DOT"], False, "a nervous intern in a lab coat three sizes too big with safety goggles, 1950s cartoon colors"),
+    ("cg_inn_k", "Nurse Clifford", ["NURSE CLIFFORD"], False, "a calm male nurse in a cowboy-style nurse hat, 1950s cartoon western colors"),
+    ("cg_shop_k", "Slim the Shopkeeper", ["SLIM"], False, "a lanky general-store keeper chewing a piece of straw, 1950s cartoon western colors"),
+    ("gale", "Old Lady Gale", ["OLD LADY GALE"], False, "a tiny old lady with her hair and shawl blown sideways by a permanent wind, 1950s cartoon colors"),
+    ("cg_nailman", "Hank Hangwell", ["HANK HANGWELL"], False, "a carpenter with one huge hammer and one single giant nail, 1950s cartoon colors"),
+    ("wf_springman, wf_tester2, wf_tester3, tr_usher", "WACKO Tester", ["WACKO TESTER"], False, "a factory tester in a scorched lab coat, crash helmet and singed eyebrows, 1950s cartoon colors"),
+    ("tr_springs", "Safety Inspector Springs", ["SAFETY INSPECTOR SPRINGS"], True, "a fussy safety inspector in a hard hat with a clipboard, standing on springs, 1950s cartoon colors"),
+    ("tr_rita", "Rocket Rider Rita", ["ROCKET RIDER RITA"], True, "a daredevil girl in a leather flying cap riding a strapped-on rocket, 1950s cartoon colors"),
+    ("tr_dud", "Head Tester Dud", ["HEAD TESTER DUD"], True, "a soot-covered head tester with frazzled hair and a fizzling bomb, 1950s cartoon colors"),
+    ("wf_brenda, gr_brenda", "Redactor Grunt Brenda", ["REDACTOR GRUNT BRENDA"], True, "a Redactor grunt in the grey hooded uniform with a ponytail, secretly holding a tiny coiled spring"),
+    ("wf_chuck", "Redactor Grunt Chuck", ["REDACTOR GRUNT CHUCK"], True, "a big Redactor grunt in the grey hooded uniform, chewing gum, arms folded"),
+    ("kh_sid", "Snorkeler Sid", ["SNORKELER SID"], True, "a kid in a snorkel, mask and flippers, 1990s cartoon seafloor colors"),
+    ("kh_pearl", "Pearl Diver Pearl", ["PEARL DIVER PEARL"], True, "a diver girl with a pearl necklace and a shell bag, 1990s cartoon seafloor colors"),
+    ("kh_jo", "Jellyfish Jockey Jo", ["JELLYFISH JOCKEY JO"], True, "a rider in a sailor outfit perched on a saddle made for jellyfish, 1990s cartoon seafloor colors"),
+    ("kh_kip", "Kelp Farmer Kip", ["KELP FARMER KIP"], True, "a seafloor farmer in a yellow slicker and straw hat holding a bundle of kelp, 1990s cartoon colors"),
+    ("bb_coralkid", "Coral Kid", ["CORAL KID"], False, "a little kid with coral-pink shirt and a fish-bowl helmet, 1990s cartoon seafloor colors"),
+    ("bb_mabel", "Sailor Mabel", ["SAILOR MABEL"], True, "a sailor in a white cap and navy bell-bottoms, 1990s cartoon seafloor colors"),
+    ("bb_inn_k", "Nurse Coraline", ["NURSE CORALINE"], False, "an undersea nurse with a coral hairband and a bubble stethoscope, 1990s cartoon colors"),
+    ("bb_shop_k", "Mr. Krill", ["MR. KRILL"], False, "a twitchy little shopkeeper in a red apron with antenna-like eyebrows, 1990s cartoon colors"),
+    ("suds", "Coach Suds", ["COACH SUDS"], False, "a bouncy coach made of pink soap bubbles with a whistle and a headband, 1990s cartoon colors"),
+    ("conch", "Mrs. Conch", ["MRS. CONCH"], False, "a sweet old lady in a shell-print dress and a sun hat, 1990s cartoon colors"),
+    ("sa_usher", "Deckhand", ["DECKHAND"], False, "a scruffy deckhand in a striped shirt with a mop, 1990s cartoon colors"),
+    ("sa_dory", "Deckhand Dory-Not-That-One", ["DECKHAND DORY-NOT-THAT-ONE"], True, "a forgetful-looking deckhand in a sailor cap with a notepad of reminders, 1990s cartoon colors"),
+    ("sa_lulu", "Lifeguard Lulu", ["LIFEGUARD LULU"], True, "a lifeguard in a red swimsuit with a whistle and a flotation ring, 1990s cartoon colors"),
+    ("sa_finn", "First Mate Finnegan", ["FIRST MATE FINNEGAN"], True, "a salty first mate with a peg leg made of driftwood and a captain's spyglass, 1990s cartoon colors"),
+    ("pr_percy", "Pineapple Percy", ["PINEAPPLE PERCY"], False, "an excitable reef kid in karate headgear and a pineapple-print shirt, 1990s cartoon colors"),
+    ("mw_olive", "Owl Watcher Olive", ["OWL WATCHER OLIVE"], True, "a quiet girl in a green coat with binoculars and an owl feather in her hat, spooky cartoon colors"),
+    ("mw_gwen", "Ghost Tour Guide Gwen", ["GHOST TOUR GUIDE GWEN"], True, "a tour guide in a purple cape holding a lantern and a little flag, spooky cartoon colors"),
+    ("mw_fred", "Foggy Fred", ["FOGGY FRED"], True, "a sleepy man in a trench coat with fog curling off his hat, spooky cartoon colors"),
+    ("mw_lanky", "Lanky", ["LANKY"], False, "a tall lanky teen in a green shirt with a scruffy goatee, a sandwich in each hand, spooky cartoon colors"),
+    ("mv_kid", "Jumpy Kid", ["JUMPY KID"], False, "a nervous kid mid-jump with hair standing on end, spooky cartoon colors"),
+    ("mv_inn_k", "Nurse Holloway", ["NURSE HOLLOWAY"], False, "a pale calm nurse in a lavender uniform with a candle-shaped badge, spooky cartoon colors"),
+    ("moss", "Shopkeeper Moss", ["SHOPKEEPER MOSS"], False, "an elderly shopkeeper with a mossy green cardigan and a can of ghost repellent, spooky cartoon colors"),
+    ("mv_giftk", "Gift Shop Lady", ["GIFT SHOP LADY"], False, "a chatty shop lady in a ghost-print sweater holding a ghost-shaped mug, spooky cartoon colors"),
+    ("mv_agent", "Real Estate Agent", ["REAL ESTATE AGENT"], False, "a slick real estate agent in a green blazer with a FOR SALE sign under one arm, spooky cartoon colors"),
+    ("sm_cook, sp_butler, sp_usher", "The Butler", ["THE BUTLER"], True, "a tall gloomy butler in a black tailcoat with grey hair and a silver tray, spooky cartoon colors"),
+    ("sp_grumble", "Groundskeeper Grumble", ["GROUNDSKEEPER GRUMBLE"], True, "a hunched groundskeeper with a rake and a lantern, muttering, spooky cartoon colors"),
+    ("sp_gigi", "Ghost-Hunter Gigi", ["GHOST-HUNTER GIGI"], True, "a ghost hunter in a green jumpsuit with a beeping ghost meter and a vacuum backpack, spooky cartoon colors"),
+    ("ls_pencil", "Pencil in a Golf Cart", ["PENCIL IN A GOLF CART"], False, "a living yellow pencil with a face, little arms and an eraser hat, sitting in a tiny golf cart, shiny modern 3D-cartoon look"),
+    ("ls_stunt", "Stunt Double Dex", ["STUNT DOUBLE DEX"], True, "a stunt double in a red jumpsuit and white crash helmet covered in bandages, shiny modern 3D-cartoon look"),
+    ("ls_voice", "Voice Actor Viv", ["VOICE ACTOR VIV"], True, "a voice actor with big headphones around her neck and a microphone, teal top, shiny modern 3D-cartoon look"),
+    ("ls_paulie", "Prop Master Paulie", ["PROP MASTER PAULIE"], True, "a prop master in a tool vest stuffed with rubber chickens and fake anvils, shiny modern 3D-cartoon look"),
+    ("ls_inn_k", "Nurse Storyboard", ["NURSE STORYBOARD"], False, "a nurse with a clipboard of storyboard sketches and a pencil behind her ear, shiny modern 3D-cartoon look"),
+    ("ls_editor", "Film Editor", ["FILM EDITOR"], False, "a film editor with film strips draped over the shoulders and a pair of big scissors, shiny modern 3D-cartoon look"),
+]
+TOO_MOMENTS = [
+    ("SP-TOO-01", "Welcome to Toonvale", "TOO-M01 (arrival)", "an old film countdown circle 3-2-1 fading into a black-and-white rubber-hose cartoon world: a giant tipped-over inkwell spilling a road of ink, bouncy trees swaying, the young hero seen from behind"),
+    ("SP-TOO-02", "The Laugh Track heist", "TOO-M01 (the Town Hall roof)", "a black-and-white cartoon town square at noon, two grunts in grey hoodies on the Town Hall roof wrestling a big film reel while townsfolk point up"),
+    ("SP-TOO-03", "Catch that laugh!", "TOO-M02 (the Chase)", "a black-and-white country lane with zoom lines: a scrawny coyote pup with a bandaged nose running flat out, a film reel tied to its back, dust cloud behind"),
+    ("SP-TOO-04", "The town laughs again", "TOO-M02 (the Laugh Track returns)", "a black-and-white cartoon mayor in a top hat threading a reel into a giant gramophone, a huge wave of musical notes and laughter bursting from its horn over the whole town"),
+    ("SP-TOO-05", "The Giggle Seal", "after beating Mayor Gigglesworth", "a white-gloved cartoon hand presenting a round bronze seal medallion with a grinning-mouth emblem, confetti and a brass band behind, all in black-and-white"),
+    ("SP-TOO-06", "Color pours in", "Technicolor Crossing (first visit)", "a cartoon crossroads where the black-and-white world bursts into color like paint spilled from a bucket: red roofs, blue sky, yellow road, green grass"),
+    ("SP-TOO-07", "Eureka-ka-BOOM!", "TOO-M03 (the factory saved)", "a wild-haired cartoon inventor with smoking goggles leaping for joy as a giant gadget machine fires off fireworks shaped like springs and stars"),
+    ("SP-TOO-08", "The Backfire Seal", "after beating Professor Wackoff", "a scorched gloved hand presenting a round bronze seal medallion with an exploding-bolt emblem, smoke rings and springs flying"),
+    ("SP-TOO-09", "The reef blooms", "TOO-M04 (Pineapple Reef saved)", "an underwater cartoon reef bursting from sketch-white back into vivid color around a giant pineapple house whose leaves wave, fish doing happy flips"),
+    ("SP-TOO-10", "The Barnacle Seal", "after beating Captain Barnacle", "a weathered sea captain's hand presenting a round bronze seal medallion with a barnacle emblem, a sunken ship deck lit by lantern-fish"),
+    ("SP-TOO-11", "The drop-off", "after the Barnacle Seal", "an old sea captain in a brass diving helmet and the young hero stepping off an undersea cliff into the deep, glowing jellyfish lighting the dark like a night sky"),
+    ("SP-TOO-12", "Spookington Manor", "TOO-M05 (the front door)", "a crooked haunted mansion at night in purple fog, the front door creaking open by itself, a lady in a purple shawl with a crystal-ball necklace waiting in the doorway"),
+    ("SP-TOO-13", "The Inkwell Spire", "TOO-M05 (the climb)", "a spiral stair of ink-drawn steps rising into clouds to a tower shaped like a fountain pen, a great pale inkwell serpent with a pen-nib head coiled around a nib-shaped shrine, a blank white circle crater beside the tower"),
+    ("SP-TOO-14", "The Séance Seal", "after beating Madame Mystery", "a ringed hand presenting a round bronze seal medallion with a crystal-ball emblem, question-mark candles flickering, a tiny bedsheet ghost peeking from a curtain"),
+    ("SP-TOO-15", "The projector flips on", "TOO-M06 (the Grey Room)", "a silent grey film vault: a projector flips on and floods a blank screen with light, frozen grey cartoon sketches on the shelves starting to wobble, a half-drawn rabbit's ears flying off"),
+    ("SP-TOO-16", "Smudge laughs", "TOO-M06 (the laugh)", "a gloomy ink-smudged villain in a grey hood doubled over laughing, his flat mouth bent into a curve, a crystal shard bursting into full rainbow color, color spilling over the grey shelves"),
+    ("SP-TOO-17", "The Pen rises", "TOO-M06 (the shard returns)", "atop a fountain-pen tower in the clouds, a great inkwell serpent with a pen-nib head rises bright and full of color, drawing a crooked smiling sun in the air"),
+    ("SP-TOO-18", "The first title card", "TOO-T1 (the Nib Crest)", "a hand-drawn old cartoon title card with big curly blank lettering shapes, a silver pen nib floating where the dot of an 'i' would be, film crackle and a vignette"),
+    ("SP-TOO-19", "Hold the Line", "TOO-T1 (Inkara's Trial)", "the inkwell serpent with a pen-nib head drawing a circle of rainbow light around the hero's team, their outlines glowing and flickering like sketches"),
+    ("SP-TOO-20", "The Eraser comes home", "TOO-T2 (Erazor)", "a giant pink-and-grey rubber eraser beast curled in a blank white crater, crumbs drifting, the inkwell serpent swooping down to curl around it"),
+]
+BUILDINGS += [(f"BLD-TOO-{60 + i}", mp, label, w, h, w // 2 + 1, look, roof, wall) for i, (mp, label, w, h, look, roof, wall) in enumerate(TOO_BUILDINGS)]
+NEW_NPCS += [(ids, f"NPC-TOO-{100 + i}", name, battles, look) for i, (ids, name, _sp, battles, look) in enumerate(TOO_NEW)]
+MOMENTS += TOO_MOMENTS
+EXISTING_NPCS += [(ids, _TEX[k], who[0].title()) for ids, k, who in TOO_EXISTING]
+
+
 def build(G):
     add, f1, slug = G["add"], G["f1"], G["slug"]
     BASE, BASE_SCENE, WALK_1, PORTRAIT_1, BATTLE_1, ORIGINAL_NPC = (G[k] for k in ("BASE", "BASE_SCENE", "WALK_1", "PORTRAIT_1", "BATTLE_1", "ORIGINAL_NPC"))
@@ -505,7 +692,7 @@ def build(G):
         code = bid.split("-")[1]
         dtxt = (f"The front door is in the BOTTOM row of the building, in tile column {door} of {w} counting from the left, and opens straight toward the viewer."
                 if door else "It has no door on this side.")
-        shape = {"SAK": "a sweeping curved Japanese-style tiled roof", "CAP": "a bold comic-book city roofline (flat roofs, cornices, water tanks or a spire, thick ink outlines and Ben-Day dot shading)"}.get(code, "a storybook pitched roof")
+        shape = {"SAK": "a sweeping curved Japanese-style tiled roof", "CAP": "a bold comic-book city roofline (flat roofs, cornices, water tanks or a spire, thick ink outlines and Ben-Day dot shading)", "TOO": "a bouncy cartoon roofline with thick ink outlines (walls and roofs bend a little, like rubber-hose animation; black-and-white towns stay in greys)"}.get(code, "a storybook pitched roof")
         add(S, bid, f"{label} (building, {w} x {h} tiles)",
             f"{BASE} One single building, alone, seen from the classic high top-down 3/4 RPG town camera (you see the roof from above and the front wall). "
             f"The picture's shape is exactly {w} wide by {h} tall (one map tile = one square; imagine a {w} x {h} grid of squares). The building fills the picture edge to edge "
@@ -524,7 +711,7 @@ def build(G):
     for ids, nid, name, battles, look in NEW_NPCS:
         body = f"Character: {name}. Look: {look}."
         code = nid.split("-")[1]
-        base_dir = {"SAK": "assets/npcs/sakuraden", "CAP": "assets/npcs/capeworth"}.get(code, "assets/npcs/prologue")
+        base_dir = {"SAK": "assets/npcs/sakuraden", "CAP": "assets/npcs/capeworth", "TOO": "assets/npcs/toonvale"}.get(code, "assets/npcs/prologue")
         add(S, nid + "-W", f"{name}: walking sheet", f"{BASE} {WALK_1} {body} {style(code)} {ORIGINAL_NPC}",
             [f1(nid + "-W", "npc_walk", code, name, f"{FRAME_W*3} x {FRAME_H*3} (9 frames of {FRAME_W} x {FRAME_H})", f"{base_dir}/{nid}-W_{slug(name)}.png")],
             realm=code, group="C. People in the game who had no prompt yet", note=f"Game NPC id: {ids}.")
@@ -546,7 +733,7 @@ def build(G):
 
 
 def intro_lines(G):
-    L = ["Everything below is what the game draws **today** (Prologue Village, Sakuraden and Capeworth), in shapes the game can cut up and use the moment the file lands "
+    L = ["Everything below is what the game draws **today** (Prologue Village, Sakuraden, Capeworth and Toonvale), in shapes the game can cut up and use the moment the file lands "
          "(the game keeps its drawn stand-ins until then). Make this section first, top to bottom.", "",
          "**People already in Section 3 that the game uses now** (make these from Section 3; the game picks them up by these IDs):", "",
          "| In the game | Art ID | Who |", "|---|---|---|"]
