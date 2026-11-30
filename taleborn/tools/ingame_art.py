@@ -1238,6 +1238,50 @@ MAR_MOMENTS = [
 ]
 MOMENTS += MAR_MOMENTS
 
+# Paragon Eggs and hatching (eggs.js, eggs2.js, eggs3.js)
+EGG_ART = [
+    # (id, egg name, realm, look) -> assets/eggs/<id>_<slug>.png ; the game draws the egg procedurally until the file lands
+    ("EGG-SAK-01", "Starbead Egg", "SAK", "a warm orange egg that glows softly from inside, with one small red five-point star shining through the shell near the top and faint cherry-blossom petal shapes in the shell"),
+    ("EGG-CAP-01", "Cindrel Egg", "CAP", "a red-gold egg with a curling flame pattern in bright gold lines, the top warmer and brighter, like an ember that never goes out, a few tiny sparks floating around it"),
+    ("EGG-CAP-02", "Calmlet Egg", "CAP", "a soft mint-green egg with gentle wavy calm lines around it like ripples on a pond, sleeping peacefully, one tiny hairline dent where something inside once bumped it"),
+    ("EGG-TOO-01", "Doodlet Egg", "TOO", "a cream paper-white egg covered in loose black pencil scribbles and sketch lines, one little stick-wing doodle on the side, drawn in the thick bouncy ink outline of an old cartoon"),
+    ("EGG-PAN-01", "Quetzlet Egg", "PAN", "a jade-green egg with a gold mosaic band of tiny tiles around its middle and six small coloured feather shapes (grey, white, black, red-crowned white, gold, violet) set into the band"),
+    ("EGG-RES-01", "Bitling Egg", "RES", "a chunky pixel-art egg made of big visible square pixels, teal and magenta with a little blinking 8-bit cursor on the shell, like a sprite from an old game cartridge"),
+    ("EGG-HOL-01", "Kaijuvi Egg", "HOL", "a big heavy grey-and-blue speckled egg with three tiny spiky ridges along its back, a faint blue glow from the speckles, and a small scuff on the bottom from rolling about"),
+    ("EGG-MAR-01", "Finlet Egg", "MAR", "a storm-grey speckled egg with a small fin-shaped ridge on top, faint white-blue lightning glow inside the shell, a few wisps of cloud curling around its base"),
+]
+EGG_FX = [
+    ("EGG-FX-01", "Hatching: crack frames", "4 frames side by side, each 512 x 512 (sheet 2048 x 512), of ONE plain neutral pale egg shape (no pattern, the game tints and overlays it): 1 a single thin crack, 2 three cracks spreading, 3 a big zigzag crack with light shining through, 4 the top of the shell lifting off with bright light pouring out. Only the cracks and light, on a transparent background", "2048 x 512"),
+    ("EGG-FX-02", "Hatching: light burst", "one bright soft white-gold burst of light with long thin rays and a few floating sparkles and tiny shell pieces flying outward, centered, on a transparent background", "1024 x 1024"),
+    ("EGG-UI-01", "Egg icon (bag and Paragon Notes)", "one small generic pale egg with a soft shine and a tiny gold star sticker on it, centered, on a transparent background, readable at 48 x 48", "256 x 256"),
+]
+EGG_NEW = [
+    ("eg_fumiko", "NPC-SAK-200", "Grandma Fumiko", False, "a tiny, sprightly old woman with white hair in a bun held by a cherry-blossom pin, a pink-and-plum kimono with a short apron, a wooden cane and a little notebook of clues; she does heroic poses and her back cracks"),
+    ("eg_ember", "NPC-CAP-169", "Ember Okafor", False, "a retired hero in her forties with short natural hair, a faded red-gold flight jacket with a phoenix patch, a scarf, warm sad eyes; she holds a big egg wrapped in a blanket"),
+    ("eg_serene", "NPC-CAP-170", "Dr. Mira Serene", False, "a soft-spoken scientist with a long white lab coat over a mint-green sweater, round glasses, hair in a calm low bun, a clipboard held against her chest, a finger always near her lips (shh)"),
+    ("eg_gangs", "NPC-CAP-171", "Street Tough", False, "a loud teenage street tough in a sleeveless denim jacket covered in patches, spiky hair, arms crossed, standing in a parking spot like he owns it"),
+    ("eg_bully", "NPC-CAP-172", "Rooftop Bully Brad", True, "a big smirking teenage bully in a backwards cap and an oversized sports jersey, chewing gum, cracking his knuckles"),
+    ("eg_gavelle", "NPC-CAP-173", "Judge Verity Gavelle", False, "a strict but fair older judge in a black robe with a white lace collar, silver hair in a tight bun, holding a wooden gavel she taps on everything"),
+    ("eg_pencilworth", "NPC-TOO-183", "Miss Pencilworth", False, "a tiny old animator lady in a black beret and a paint-smudged smock over a striped shirt, a pencil worn down to a stub behind one ear, drawn in thick bouncy cartoon ink lines"),
+    ("eg_shoreham", "NPC-MAR-100", "Mayor Shoreham", False, "a cheerful beach-town mayor in a loud yellow Hawaiian shirt, a white sun hat, blue shorts, a mayor's sash, a huge forced smile, pointing AWAY from the sea"),
+    ("eg_marlo", "NPC-MAR-101", "Lifeguard Marlo Pike", False, "a no-nonsense lifeguard in a red lifeguard swimsuit-top and white shorts, mirrored sunglasses, a whistle on a cord, a red rescue float under one arm"),
+    ("eg_mullins", "NPC-MAR-102", "Gaffer Mullins", False, "a weathered old fisherman with a white beard, a yellow rain hat and slicker over a navy sweater, rubber boots, a coil of rope and a small barrel on his shoulder"),
+    ("th_kai", "NPC-MAR-103", "Cloud Surfer Kai", True, "a laid-back surfer with sun-bleached blond hair, a teal rash guard and orange board shorts, carrying a surfboard with a cloud painted on it"),
+    ("th_vera", "NPC-MAR-104", "Beach Volley Vera", True, "a sporty beach volleyball player in a white tank top, red visor and blue shorts, auburn ponytail, a volleyball under her arm"),
+]
+NEW_NPCS += [(ids, nid, name, battles, look) for ids, nid, name, battles, look in EGG_NEW]
+EGG_MOMENTS = [
+    ("SP-EGG-01", "The wish", "SAK-P", "night over a small village of cherry trees and wind chimes; seven glowing orange beads spin in a ring above an old stone wishing well; high above, a huge long green sky dragon coils through gathering clouds, too big to see all of it; a tiny old woman with a cane and a young hero look up, one small light drifting down toward them"),
+    ("SP-EGG-02", "Five beacons", "CAP-P", "night over a comic-book city by the sea; five old hero towers each burning with a bright beacon fire, their ribbons of flame drawing one giant firebird across the sky; on a rocky lighthouse point a woman in a faded flight jacket holds up a glowing red-gold egg"),
+    ("SP-EGG-03", "The quietest room", "CAP-P2", "a dim, perfectly quiet laboratory with padded walls and soft green light; a scientist in a lab coat with a finger to her lips kneels beside a cracked-open containment pod; inside, a mint-green egg glows gently; a young hero standing very still"),
+    ("SP-EGG-04", "The finished sketch", "TOO-P", "a tiny cottage full of yellowed animation drawings; an old lady in a beret draws furiously with a pencil stub; the lines on her page lift off as a little cartoon dragon that curls up into a round scribble-covered egg floating above the paper"),
+    ("SP-EGG-05", "The feathered mosaic", "PAN-P", "dawn on top of a stepped stone sun pyramid; an old woman in an embroidered shawl sets six coloured feathers into a gold-and-jade mosaic of a feathered serpent; the mosaic shines and the serpent's coils fold into a jade egg with a gold band"),
+    ("SP-EGG-06", "Press start", "RES-P", "a cluttered retro game workshop full of old arcade cabinets and cartridges; a woman with headphones slots a glowing cartridge into a chunky old console; pixels pour out of the screen and stack themselves into a big pixel-art egg on the workbench"),
+    ("SP-EGG-07", "The stomper", "HOL-P", "night in a round crater whose rocks glow faintly blue; in the middle, a nest of warm stones holds a big grey-and-blue speckled egg with tiny teacup-sized three-toed tracks going round and round it; a small hoofed cryptid creature bolts away; a young hero with a camera peeks over the rim"),
+    ("SP-EGG-08", "Eye of the storm", "MAR-P", "inside a huge thunderstorm over a sea of grey clouds; a small white cloud-boat with a lifeguard at the wheel and an old fisherman with barrels; a colossal ancient sky shark with glowing red eyes, crackling with lightning, circles a tiny cloud island where a driftwood nest holds one egg; a young hero holds up a lantern as lightning strikes it white-blue"),
+]
+MOMENTS += EGG_MOMENTS
+
 
 def build(G):
     add, f1, slug = G["add"], G["f1"], G["slug"]
@@ -1281,7 +1325,7 @@ def build(G):
     for ids, nid, name, battles, look in NEW_NPCS:
         body = f"Character: {name}. Look: {look}."
         code = nid.split("-")[1]
-        base_dir = {"SAK": "assets/npcs/sakuraden", "CAP": "assets/npcs/capeworth", "TOO": "assets/npcs/toonvale", "PAN": "assets/npcs/pantheos", "RES": "assets/npcs/respawn", "HOL": "assets/npcs/hollowmere"}.get(code, "assets/npcs/prologue")
+        base_dir = {"SAK": "assets/npcs/sakuraden", "CAP": "assets/npcs/capeworth", "TOO": "assets/npcs/toonvale", "PAN": "assets/npcs/pantheos", "RES": "assets/npcs/respawn", "HOL": "assets/npcs/hollowmere", "MAR": "assets/npcs/marquee"}.get(code, "assets/npcs/prologue")
         add(S, nid + "-W", f"{name}: walking sheet", f"{BASE} {WALK_1} {body} {style(code)} {ORIGINAL_NPC}",
             [f1(nid + "-W", "npc_walk", code, name, f"{FRAME_W*3} x {FRAME_H*3} (9 frames of {FRAME_W} x {FRAME_H})", f"{base_dir}/{nid}-W_{slug(name)}.png")],
             realm=code, group="C. People in the game who had no prompt yet", note=f"Game NPC id: {ids}.")
@@ -1300,6 +1344,18 @@ def build(G):
             f"opening but in the game's pixel art. Characters and creatures may appear. Keep the bottom quarter of the picture calmer (the dialogue box covers it). {pic}.",
             [f1(sid, "story_moment", sid.split("-")[1], title, SCREEN, f"assets/story/{sid}_{slug(title)}.png")],
             realm=sid.split("-")[1], group="D. Big story moments", note=f"Shown during: {when}.")
+
+    # Paragon Eggs and hatching
+    for eid, name, code, look in EGG_ART:
+        add(S, eid, name,
+            f"{BASE} One single egg, alone, centered, standing upright, on a transparent background (no ground, no shadow, nothing else). The egg fills about 80% of the picture's height. "
+            f"It is {look}. A Paragon Egg: a little magical, clearly special, cute rather than scary. {style(code)}",
+            [f1(eid, "egg", code, name, "512 x 512", f"assets/eggs/{eid}_{slug(name)}.png")],
+            realm=code, group="E. Paragon Eggs and hatching", note="Shown in the hatching scene and the Paragon Notes. The game draws a stand-in egg until this lands.")
+    for fid, title, desc, size in EGG_FX:
+        add(S, fid, title, f"{BASE} {desc}. Soft, glowing, readable on both a dark night scene and a bright day scene.",
+            [f1(fid, "fx", "ALL", title, size, f"assets/eggs/{fid}_{slug(title)}.png")], realm="ALL", group="E. Paragon Eggs and hatching",
+            note="Used by the hatching scene for every Paragon Egg (wobble, crack, flash, reveal).")
 
 
 def intro_lines(G):

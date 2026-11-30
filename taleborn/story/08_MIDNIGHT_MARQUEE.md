@@ -812,6 +812,9 @@ Each Night Master's island had a scene **cut** by the Projectionist's beam (it's
 
 **Result:** Paragon Egg (hatches into **Finlet** after 6,000 steps). Sets `MAR_PARAGON`. One per save file. Cloudjaw evolves by leveling up "during a thunderstorm in the sky": Thunderhead Bay has a storm on most nights (Miss Matinee's calendar shows the forecast).
 
+
+*Built in the game 2026-11-30 (`game/js/eggs3.js`): Thunderhead Bay is a new Night Ferry stop (beach, dunes with wild Echoes, Cloud Surfer Kai and Beach Volley Vera, the lifeguard tower), Mayor Shoreham, Marlo Pike, Gaffer Mullins, the cloud-boat into the storm and the Finlet Egg (6,000 steps); Lexa's cameo waits at the end of the Red Carpet Pier. Cloudjaw ascends after a win at Thunderhead Bay during a storm: every evening and night (6 PM to 6 AM real clock) and all day on odd-numbered dates. The egg system is in `game/js/eggs.js`: eggs ride in the bag, every step on the map warms them, and the hatching scene (wobble, crack, flash) gives a Lv 1 Paragon. Bag > Paragon Notes lists every egg quest and how far each egg has to go.*
+
 ---
 
 ## 7. Side quests

@@ -139,6 +139,7 @@ window.TB = window.TB || {};
     { name: "The Grand Anthology (home)", map: "ant_top", x: 6, y: 3, ok: () => true },
   ];
   TB.MAR = TB.MAR || {};
+  TB.MAR_FERRY = FERRY_STOPS;
   TB.MAR.board = async function () {
     if (!TB.flag("MAR_ARRIVED")) return TB.MAR.m01();
     const here = TB.world.map.name;

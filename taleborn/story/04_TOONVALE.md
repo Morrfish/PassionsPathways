@@ -840,6 +840,9 @@ With both Inkara and Erazor in the party, they Awaken in battle: Inkara (Final C
 
 **Result:** gets the Doodlet Egg (one per save file). Sets `TOO_PARAGON_EGG`. It hatches into Doodlet Lv 1 after 5,000 steps.
 
+
+*Built in the game 2026-11-30 (`game/js/eggs2.js`): Miss Pencilworth's cottage on the Lightbox back lot, the four pieces (Nana Nib, a runner beaten or caught in Dustdevil Canyon, the Pineapple, Mayor Gigglesworth's jar) and the Doodlet Egg (5,000 steps). The egg system is in `game/js/eggs.js`: eggs ride in the bag, every step on the map warms them, and the hatching scene (wobble, crack, flash) gives a Lv 1 Paragon. Bag > Paragon Notes lists every egg quest and how far each egg has to go.*
+
 ---
 
 ## 7. Side quests

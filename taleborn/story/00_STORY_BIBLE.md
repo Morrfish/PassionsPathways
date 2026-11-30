@@ -72,7 +72,7 @@ It is treated as a campfire tale until the post-game.
 | **Taleshards** | Each Realm's "heart story," a glowing crystal guarded by its two Sovereigns. If a Realm's Taleshard is erased, the Realm slowly fades to blank paper. **The Redactors are stealing them.** Recovering a Realm's Taleshard is the climax of that Realm's story. Pebblox's line also uses them to evolve | 6 (+1 secret Midnight Taleshard) |
 | **Ticket Stubs** | Post-game badges from the 4 Night Masters | 4 + the Final Reel |
 | **Sovereign Crests** | Medallions that let you attempt a Sovereign Trial | 14 |
-| **Paragon Eggs** | One per Realm, from a side quest | 7 |
+| **Paragon Eggs** | One per Realm from a side quest (two in Capeworth) | 8 |
 | **Ink** | Catching items (Plain, Fine, Gilded, Master, plus 7 Realm Inks) | n/a |
 | **Coins** | Money | n/a |
 | **The Pageturner** | The player's phone: a little page-shaped device. NPCs call the player with tips, rematches and gossip. (Ringeye needs 10 calls to evolve!) | 1 |
@@ -357,7 +357,7 @@ See `GAME_DESIGN.md` for details. The most important ones:
 - Catching is **Inscribing** with Ink and the Rune Ring.
 - Each Realm's catching twist: Sakuraden **Rival's Respect**, Capeworth **Rescue or Reform**, Toonvale **The Chase**, Pantheos **Offerings**, Respawn Reach **High Score**, Hollowmere **Evidence** (photograph 3 times), Marquee **Survive the Night** (Lantern, Final Girl rule).
 - Sovereign Trials need that Realm's 4 Seals and its Crest.
-- Paragon Eggs: one per save file, from a side quest.
+- Paragon Eggs: each of the eight can be earned once per save file, from its Realm's Paragon side quest. Eggs hatch by walking (a set number of steps) into a Lv 1 Paragon.
 - The Genre Cycle: Cape > Dread > Divine > Pixel > Toon > Ki > Cape.
 - Every creature named in a script must exist in `ROSTER.md`, with its correct type.
 
