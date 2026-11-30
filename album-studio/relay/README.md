@@ -41,7 +41,7 @@ Opening the worker's address in a browser should show
   call the relay from a browser. If Album Studio is served from somewhere else,
   add a plain-text variable `ALLOWED_ORIGIN` with that site's address.
 - **Cost.** Every "Finish my song" and "Make my cover" press spends a little of
-  your API credit. The page allows 5 covers per album, but that limit lives in
+  your API credit. The page allows 10 covers per album, but that limit lives in
   the student's browser, so also set a monthly spending limit in your Anthropic
   and OpenAI accounts.
 - **If covers stop working.** OpenAI renames its image models from time to
