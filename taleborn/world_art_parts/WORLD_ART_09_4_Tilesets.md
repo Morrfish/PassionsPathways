@@ -1,15 +1,6 @@
-# Taleborn world art prompts (part 9)
-
 ## 4. Tilesets
 
 ### Prologue Village
-
-**TILE-PRO-01: Prologue Village: Ground, paths and grass**  
-Final size: grid of 128 x 128 tiles. File: `assets/tiles/prologue/TILE-PRO-01_ground_paths_and_grass.png`
-
-```
-Detailed high-resolution pixel art TILESET sheet for a top-down monster-collecting RPG in the style of the Game Boy Advance / DS era, matching the Taleborn creature sprites. Seen from the classic high top-down 3/4 overhead camera (you see the tops of things and a little of their front). Rich but limited palette, crisp dark outlines on objects (ground tiles have no outlines), 3-4 step shading, no text, no letters, no characters. Lay everything out on an even square grid on a plain white background: every tile the same square size, a thin white gap between tiles, ground tiles must tile seamlessly with their neighbours. Prologue Village Ground, paths and grass: plain ground grass in 4 subtle variants, a flower tile in 2 variants with realm flowers, TALL GRASS where wild Echoes hide (2 frames: still and swaying), a dirt/stone PATH as a full autotile set (centre, 4 edges, 4 outer corners, 4 inner corners), a second ground type (sand, snow, paving or moss, whatever fits the realm) with its own edge set, small pebbles and leaf litter decals. Realm look: a cozy storybook village: thatched and shingled cottages, cobbled paths, a fountain, ink-blue flowers, paper and quill motifs everywhere. Realm specials to include where they fit: ink-blue flowers, quill-feather grass tufts, toadstools, apple trees, paper-lantern lamps, a crayon-drawn hopscotch decal. Realm colors: cozy storybook colors: cream paper, ink blue, wheat gold, soft meadow green and rose pink. Each tile is one square cell; big objects use 2x2 cells.
-```
 
 **TILE-PRO-02: Prologue Village: Water (animated)**  
 Final size: grid of 128 x 128 tiles. File: `assets/tiles/prologue/TILE-PRO-02_water_animated.png`
@@ -46,13 +37,6 @@ Final size: grid of 128 x 128 tiles. File: `assets/tiles/prologue/TILE-PRO-06_to
 Detailed high-resolution pixel art TILESET sheet for a top-down monster-collecting RPG in the style of the Game Boy Advance / DS era, matching the Taleborn creature sprites. Seen from the classic high top-down 3/4 overhead camera (you see the tops of things and a little of their front). Rich but limited palette, crisp dark outlines on objects (ground tiles have no outlines), 3-4 step shading, no text, no letters, no characters. Lay everything out on an even square grid on a plain white background: every tile the same square size, a thin white gap between tiles, ground tiles must tile seamlessly with their neighbours. Prologue Village Town paving, walls and bridges: town plaza paving in an autotile set, low stone wall pieces, hedge pieces, a wooden bridge (horizontal and vertical), a stone bridge, a road with a curb, a market awning tile, and doorstep and window-box decals. Realm look: a cozy storybook village: thatched and shingled cottages, cobbled paths, a fountain, ink-blue flowers, paper and quill motifs everywhere. Realm specials to include where they fit: ink-blue flowers, quill-feather grass tufts, toadstools, apple trees, paper-lantern lamps, a crayon-drawn hopscotch decal. Realm colors: cozy storybook colors: cream paper, ink blue, wheat gold, soft meadow green and rose pink. Each tile is one square cell; big objects use 2x2 cells.
 ```
 
-**TILE-PRO-INT-01: Prologue Village: Interior floors, walls, doors and windows**  
-Final size: grid of 128 x 128 tiles. File: `assets/tiles/prologue/TILE-PRO-INT-01_interior_floors_walls_doors_and_windows.png`
-
-```
-Detailed high-resolution pixel art TILESET sheet for a top-down monster-collecting RPG in the style of the Game Boy Advance / DS era, matching the Taleborn creature sprites. Seen from the classic high top-down 3/4 overhead camera (you see the tops of things and a little of their front). Rich but limited palette, crisp dark outlines on objects (ground tiles have no outlines), 3-4 step shading, no text, no letters, no characters. Lay everything out on an even square grid on a plain white background: every tile the same square size, a thin white gap between tiles, ground tiles must tile seamlessly with their neighbours. Prologue Village Interior floors, walls, doors and windows: wooden floor in 2 variants, stone or tile floor, carpet with edges (autotile), a mat or tatami tile, inside wall (top, middle, bottom trim), wall corners, a wall pillar, a door in the back wall, an exit doormat at the bottom, windows with daylight and night versions, wallpaper in the realm style, stairs going up and down. Realm look: a cozy storybook village: thatched and shingled cottages, cobbled paths, a fountain, ink-blue flowers, paper and quill motifs everywhere. Realm colors: cozy storybook colors: cream paper, ink blue, wheat gold, soft meadow green and rose pink. Each tile is one square cell.
-```
-
 **TILE-PRO-INT-02: Prologue Village: Interior furniture**  
 Final size: grid of 128 x 128 tiles. File: `assets/tiles/prologue/TILE-PRO-INT-02_interior_furniture.png`
 
@@ -66,7 +50,7 @@ Detailed high-resolution pixel art TILESET sheet for a top-down monster-collecti
 Final size: grid of 128 x 128 tiles. File: `assets/tiles/prologue/TILE-PRO-A01_rise_and_shine_bakery.png`
 
 ```
-Detailed high-resolution pixel art TILESET sheet for a top-down monster-collecting RPG in the style of the Game Boy Advance / DS era, matching the Taleborn creature sprites. Seen from the classic high top-down 3/4 overhead camera (you see the tops of things and a little of their front). Rich but limited palette, crisp dark outlines on objects (ground tiles have no outlines), 3-4 step shading, no text, no letters, no characters. Lay everything out on an even square grid on a plain white background: every tile the same square size, a thin white gap between tiles, ground tiles must tile seamlessly with their neighbours. Area accent tiles for Rise & Shine Bakery in Prologue Village (area): the ground, path, wall, plant and decor tiles that make this place look different from the rest of the realm (it reuses the realm's core tiles TILE-PRO-01 to -06 for everything else). From the story: Grandpa Wren's bakery. The player's room is upstairs. Grandpa gives the starter here (PRO-M01), his picture book on the shelf replays the opening, and his Bond check happens at the counter (PRO-E03). Include about 24 tiles: 2 ground variants with edges, its special path or floor, its walls or borders, 6 to 10 decor objects (1x1 or 2x2) that only this place has. Realm colors: cozy storybook colors: cream paper, ink blue, wheat gold, soft meadow green and rose pink.
+Detailed high-resolution pixel art TILESET sheet for a top-down monster-collecting RPG in the style of the Game Boy Advance / DS era, matching the Taleborn creature sprites. Seen from the classic high top-down 3/4 overhead camera (you see the tops of things and a little of their front). Rich but limited palette, crisp dark outlines on objects (ground tiles have no outlines), 3-4 step shading, no text, no letters, no characters. Lay everything out on an even square grid on a plain white background: every tile the same square size, a thin white gap between tiles, ground tiles must tile seamlessly with their neighbours. Area accent tiles for Rise & Shine Bakery in Prologue Village (area): the ground, path, wall, plant and decor tiles that make this place look different from the rest of the realm (it reuses the realm's core tiles TILE-PRO-01 to -06 for everything else). From the story: Grandpa Wren's bakery. The player's room is upstairs. Grandpa tells the Everbook story and gives the starter here after the attack (PRO-M04), his picture book on the shelf replays it, and his Bond check happens at the counter (PRO-E03). Include about 24 tiles: 2 ground variants with edges, its special path or floor, its walls or borders, 6 to 10 decor objects (1x1 or 2x2) that only this place has. Realm colors: cozy storybook colors: cream paper, ink blue, wheat gold, soft meadow green and rose pink.
 ```
 
 **TILE-PRO-A02: Prologue Village: Library-Lab accent tiles**  
@@ -129,13 +113,6 @@ Detailed high-resolution pixel art TILESET sheet for a top-down monster-collecti
 
 ### Sakuraden
 
-**TILE-SAK-01: Sakuraden: Ground, paths and grass**  
-Final size: grid of 128 x 128 tiles. File: `assets/tiles/sakuraden/TILE-SAK-01_ground_paths_and_grass.png`
-
-```
-Detailed high-resolution pixel art TILESET sheet for a top-down monster-collecting RPG in the style of the Game Boy Advance / DS era, matching the Taleborn creature sprites. Seen from the classic high top-down 3/4 overhead camera (you see the tops of things and a little of their front). Rich but limited palette, crisp dark outlines on objects (ground tiles have no outlines), 3-4 step shading, no text, no letters, no characters. Lay everything out on an even square grid on a plain white background: every tile the same square size, a thin white gap between tiles, ground tiles must tile seamlessly with their neighbours. Sakuraden Ground, paths and grass: plain ground grass in 4 subtle variants, a flower tile in 2 variants with realm flowers, TALL GRASS where wild Echoes hide (2 frames: still and swaying), a dirt/stone PATH as a full autotile set (centre, 4 edges, 4 outer corners, 4 inner corners), a second ground type (sand, snow, paving or moss, whatever fits the realm) with its own edge set, small pebbles and leaf litter decals. Realm look: an anime-inspired land: cherry blossoms that never stop falling, pagodas, dojos, torii gates, stone lanterns, bamboo, rice paddies, and a neon city of tower blocks and monorails. Realm specials to include where they fit: cherry-blossom trees (pink, petals falling), bamboo thicket (needs Cut), stone toro lanterns, rice-paddy water tiles, torii-red fences, paper lanterns, maple trees, neon city paving. Realm colors: cherry-blossom pink, neon cyan, ink black and gold. Each tile is one square cell; big objects use 2x2 cells.
-```
-
 **TILE-SAK-02: Sakuraden: Water (animated)**  
 Final size: grid of 128 x 128 tiles. File: `assets/tiles/sakuraden/TILE-SAK-02_water_animated.png`
 
@@ -169,13 +146,6 @@ Final size: grid of 128 x 128 tiles. File: `assets/tiles/sakuraden/TILE-SAK-06_t
 
 ```
 Detailed high-resolution pixel art TILESET sheet for a top-down monster-collecting RPG in the style of the Game Boy Advance / DS era, matching the Taleborn creature sprites. Seen from the classic high top-down 3/4 overhead camera (you see the tops of things and a little of their front). Rich but limited palette, crisp dark outlines on objects (ground tiles have no outlines), 3-4 step shading, no text, no letters, no characters. Lay everything out on an even square grid on a plain white background: every tile the same square size, a thin white gap between tiles, ground tiles must tile seamlessly with their neighbours. Sakuraden Town paving, walls and bridges: town plaza paving in an autotile set, low stone wall pieces, hedge pieces, a wooden bridge (horizontal and vertical), a stone bridge, a road with a curb, a market awning tile, and doorstep and window-box decals. Realm look: an anime-inspired land: cherry blossoms that never stop falling, pagodas, dojos, torii gates, stone lanterns, bamboo, rice paddies, and a neon city of tower blocks and monorails. Realm specials to include where they fit: cherry-blossom trees (pink, petals falling), bamboo thicket (needs Cut), stone toro lanterns, rice-paddy water tiles, torii-red fences, paper lanterns, maple trees, neon city paving. Realm colors: cherry-blossom pink, neon cyan, ink black and gold. Each tile is one square cell; big objects use 2x2 cells.
-```
-
-**TILE-SAK-INT-01: Sakuraden: Interior floors, walls, doors and windows**  
-Final size: grid of 128 x 128 tiles. File: `assets/tiles/sakuraden/TILE-SAK-INT-01_interior_floors_walls_doors_and_windows.png`
-
-```
-Detailed high-resolution pixel art TILESET sheet for a top-down monster-collecting RPG in the style of the Game Boy Advance / DS era, matching the Taleborn creature sprites. Seen from the classic high top-down 3/4 overhead camera (you see the tops of things and a little of their front). Rich but limited palette, crisp dark outlines on objects (ground tiles have no outlines), 3-4 step shading, no text, no letters, no characters. Lay everything out on an even square grid on a plain white background: every tile the same square size, a thin white gap between tiles, ground tiles must tile seamlessly with their neighbours. Sakuraden Interior floors, walls, doors and windows: wooden floor in 2 variants, stone or tile floor, carpet with edges (autotile), a mat or tatami tile, inside wall (top, middle, bottom trim), wall corners, a wall pillar, a door in the back wall, an exit doormat at the bottom, windows with daylight and night versions, wallpaper in the realm style, stairs going up and down. Realm look: an anime-inspired land: cherry blossoms that never stop falling, pagodas, dojos, torii gates, stone lanterns, bamboo, rice paddies, and a neon city of tower blocks and monorails. Realm colors: cherry-blossom pink, neon cyan, ink black and gold. Each tile is one square cell.
 ```
 
 **TILE-SAK-INT-02: Sakuraden: Interior furniture**  
@@ -329,13 +299,6 @@ Detailed high-resolution pixel art TILESET sheet for a top-down monster-collecti
 
 ### Capeworth
 
-**TILE-CAP-01: Capeworth: Ground, paths and grass**  
-Final size: grid of 128 x 128 tiles. File: `assets/tiles/capeworth/TILE-CAP-01_ground_paths_and_grass.png`
-
-```
-Detailed high-resolution pixel art TILESET sheet for a top-down monster-collecting RPG in the style of the Game Boy Advance / DS era, matching the Taleborn creature sprites. Seen from the classic high top-down 3/4 overhead camera (you see the tops of things and a little of their front). Rich but limited palette, crisp dark outlines on objects (ground tiles have no outlines), 3-4 step shading, no text, no letters, no characters. Lay everything out on an even square grid on a plain white background: every tile the same square size, a thin white gap between tiles, ground tiles must tile seamlessly with their neighbours. Capeworth Ground, paths and grass: plain ground grass in 4 subtle variants, a flower tile in 2 variants with realm flowers, TALL GRASS where wild Echoes hide (2 frames: still and swaying), a dirt/stone PATH as a full autotile set (centre, 4 edges, 4 outer corners, 4 inner corners), a second ground type (sand, snow, paving or moss, whatever fits the realm) with its own edge set, small pebbles and leaf litter decals. Realm look: a comic-book city: bold ink outlines, halftone dot shading, skyscrapers, rooftops with water towers, rainy crime alleys, a science district, harbor docks. Realm specials to include where they fit: city sidewalk and asphalt with crosswalk stripes, fire hydrants, newspaper boxes (blank), rooftop gravel and water towers, fire escapes, alley puddles, park trees with halftone shading. Realm colors: comic-book primaries (red, blue, yellow), halftone dots, bold ink outlines. Each tile is one square cell; big objects use 2x2 cells.
-```
-
 **TILE-CAP-02: Capeworth: Water (animated)**  
 Final size: grid of 128 x 128 tiles. File: `assets/tiles/capeworth/TILE-CAP-02_water_animated.png`
 
@@ -369,13 +332,6 @@ Final size: grid of 128 x 128 tiles. File: `assets/tiles/capeworth/TILE-CAP-06_t
 
 ```
 Detailed high-resolution pixel art TILESET sheet for a top-down monster-collecting RPG in the style of the Game Boy Advance / DS era, matching the Taleborn creature sprites. Seen from the classic high top-down 3/4 overhead camera (you see the tops of things and a little of their front). Rich but limited palette, crisp dark outlines on objects (ground tiles have no outlines), 3-4 step shading, no text, no letters, no characters. Lay everything out on an even square grid on a plain white background: every tile the same square size, a thin white gap between tiles, ground tiles must tile seamlessly with their neighbours. Capeworth Town paving, walls and bridges: town plaza paving in an autotile set, low stone wall pieces, hedge pieces, a wooden bridge (horizontal and vertical), a stone bridge, a road with a curb, a market awning tile, and doorstep and window-box decals. Realm look: a comic-book city: bold ink outlines, halftone dot shading, skyscrapers, rooftops with water towers, rainy crime alleys, a science district, harbor docks. Realm specials to include where they fit: city sidewalk and asphalt with crosswalk stripes, fire hydrants, newspaper boxes (blank), rooftop gravel and water towers, fire escapes, alley puddles, park trees with halftone shading. Realm colors: comic-book primaries (red, blue, yellow), halftone dots, bold ink outlines. Each tile is one square cell; big objects use 2x2 cells.
-```
-
-**TILE-CAP-INT-01: Capeworth: Interior floors, walls, doors and windows**  
-Final size: grid of 128 x 128 tiles. File: `assets/tiles/capeworth/TILE-CAP-INT-01_interior_floors_walls_doors_and_windows.png`
-
-```
-Detailed high-resolution pixel art TILESET sheet for a top-down monster-collecting RPG in the style of the Game Boy Advance / DS era, matching the Taleborn creature sprites. Seen from the classic high top-down 3/4 overhead camera (you see the tops of things and a little of their front). Rich but limited palette, crisp dark outlines on objects (ground tiles have no outlines), 3-4 step shading, no text, no letters, no characters. Lay everything out on an even square grid on a plain white background: every tile the same square size, a thin white gap between tiles, ground tiles must tile seamlessly with their neighbours. Capeworth Interior floors, walls, doors and windows: wooden floor in 2 variants, stone or tile floor, carpet with edges (autotile), a mat or tatami tile, inside wall (top, middle, bottom trim), wall corners, a wall pillar, a door in the back wall, an exit doormat at the bottom, windows with daylight and night versions, wallpaper in the realm style, stairs going up and down. Realm look: a comic-book city: bold ink outlines, halftone dot shading, skyscrapers, rooftops with water towers, rainy crime alleys, a science district, harbor docks. Realm colors: comic-book primaries (red, blue, yellow), halftone dots, bold ink outlines. Each tile is one square cell.
 ```
 
 **TILE-CAP-INT-02: Capeworth: Interior furniture**  
@@ -501,13 +457,6 @@ Detailed high-resolution pixel art TILESET sheet for a top-down monster-collecti
 
 ### Toonvale
 
-**TILE-TOO-01: Toonvale: Ground, paths and grass**  
-Final size: grid of 128 x 128 tiles. File: `assets/tiles/toonvale/TILE-TOO-01_ground_paths_and_grass.png`
-
-```
-Detailed high-resolution pixel art TILESET sheet for a top-down monster-collecting RPG in the style of the Game Boy Advance / DS era, matching the Taleborn creature sprites. Seen from the classic high top-down 3/4 overhead camera (you see the tops of things and a little of their front). Rich but limited palette, crisp dark outlines on objects (ground tiles have no outlines), 3-4 step shading, no text, no letters, no characters. Lay everything out on an even square grid on a plain white background: every tile the same square size, a thin white gap between tiles, ground tiles must tile seamlessly with their neighbours. Toonvale Ground, paths and grass: plain ground grass in 4 subtle variants, a flower tile in 2 variants with realm flowers, TALL GRASS where wild Echoes hide (2 frames: still and swaying), a dirt/stone PATH as a full autotile set (centre, 4 edges, 4 outer corners, 4 inner corners), a second ground type (sand, snow, paving or moss, whatever fits the realm) with its own edge set, small pebbles and leaf litter decals. Realm look: a cartoon world laid out by animation era: 1910s-1930s black-and-white rubber-hose towns first, then 1940s color splashes, 1950s desert roads, 1990s seafloor towns and finally a shiny modern animated-movie studio. Squash-and-stretch shapes, wobbly lines. Realm specials to include where they fit: bouncy cartoon trees with faces (friendly), rubber-hose flowers, desert road with painted cliffs, seafloor sand with coral and kelp, mystery-cartoon fog trees, film-strip bridge pieces. Realm colors: bright saturated cartoon colors with thick black outlines. Each tile is one square cell; big objects use 2x2 cells.
-```
-
 **TILE-TOO-02: Toonvale: Water (animated)**  
 Final size: grid of 128 x 128 tiles. File: `assets/tiles/toonvale/TILE-TOO-02_water_animated.png`
 
@@ -541,13 +490,6 @@ Final size: grid of 128 x 128 tiles. File: `assets/tiles/toonvale/TILE-TOO-06_to
 
 ```
 Detailed high-resolution pixel art TILESET sheet for a top-down monster-collecting RPG in the style of the Game Boy Advance / DS era, matching the Taleborn creature sprites. Seen from the classic high top-down 3/4 overhead camera (you see the tops of things and a little of their front). Rich but limited palette, crisp dark outlines on objects (ground tiles have no outlines), 3-4 step shading, no text, no letters, no characters. Lay everything out on an even square grid on a plain white background: every tile the same square size, a thin white gap between tiles, ground tiles must tile seamlessly with their neighbours. Toonvale Town paving, walls and bridges: town plaza paving in an autotile set, low stone wall pieces, hedge pieces, a wooden bridge (horizontal and vertical), a stone bridge, a road with a curb, a market awning tile, and doorstep and window-box decals. Realm look: a cartoon world laid out by animation era: 1910s-1930s black-and-white rubber-hose towns first, then 1940s color splashes, 1950s desert roads, 1990s seafloor towns and finally a shiny modern animated-movie studio. Squash-and-stretch shapes, wobbly lines. Realm specials to include where they fit: bouncy cartoon trees with faces (friendly), rubber-hose flowers, desert road with painted cliffs, seafloor sand with coral and kelp, mystery-cartoon fog trees, film-strip bridge pieces. Realm colors: bright saturated cartoon colors with thick black outlines. Each tile is one square cell; big objects use 2x2 cells.
-```
-
-**TILE-TOO-INT-01: Toonvale: Interior floors, walls, doors and windows**  
-Final size: grid of 128 x 128 tiles. File: `assets/tiles/toonvale/TILE-TOO-INT-01_interior_floors_walls_doors_and_windows.png`
-
-```
-Detailed high-resolution pixel art TILESET sheet for a top-down monster-collecting RPG in the style of the Game Boy Advance / DS era, matching the Taleborn creature sprites. Seen from the classic high top-down 3/4 overhead camera (you see the tops of things and a little of their front). Rich but limited palette, crisp dark outlines on objects (ground tiles have no outlines), 3-4 step shading, no text, no letters, no characters. Lay everything out on an even square grid on a plain white background: every tile the same square size, a thin white gap between tiles, ground tiles must tile seamlessly with their neighbours. Toonvale Interior floors, walls, doors and windows: wooden floor in 2 variants, stone or tile floor, carpet with edges (autotile), a mat or tatami tile, inside wall (top, middle, bottom trim), wall corners, a wall pillar, a door in the back wall, an exit doormat at the bottom, windows with daylight and night versions, wallpaper in the realm style, stairs going up and down. Realm look: a cartoon world laid out by animation era: 1910s-1930s black-and-white rubber-hose towns first, then 1940s color splashes, 1950s desert roads, 1990s seafloor towns and finally a shiny modern animated-movie studio. Squash-and-stretch shapes, wobbly lines. Realm colors: bright saturated cartoon colors with thick black outlines. Each tile is one square cell.
 ```
 
 **TILE-TOO-INT-02: Toonvale: Interior furniture**  
@@ -773,13 +715,6 @@ Detailed high-resolution pixel art TILESET sheet for a top-down monster-collecti
 
 ### Pantheos
 
-**TILE-PAN-01: Pantheos: Ground, paths and grass**  
-Final size: grid of 128 x 128 tiles. File: `assets/tiles/pantheos/TILE-PAN-01_ground_paths_and_grass.png`
-
-```
-Detailed high-resolution pixel art TILESET sheet for a top-down monster-collecting RPG in the style of the Game Boy Advance / DS era, matching the Taleborn creature sprites. Seen from the classic high top-down 3/4 overhead camera (you see the tops of things and a little of their front). Rich but limited palette, crisp dark outlines on objects (ground tiles have no outlines), 3-4 step shading, no text, no letters, no characters. Lay everything out on an even square grid on a plain white background: every tile the same square size, a thin white gap between tiles, ground tiles must tile seamlessly with their neighbours. Pantheos Ground, paths and grass: plain ground grass in 4 subtle variants, a flower tile in 2 variants with realm flowers, TALL GRASS where wild Echoes hide (2 frames: still and swaying), a dirt/stone PATH as a full autotile set (centre, 4 edges, 4 outer corners, 4 inner corners), a second ground type (sand, snow, paving or moss, whatever fits the realm) with its own edge set, small pebbles and leaf litter decals. Realm look: a realm of myths: marble temples, gold leaf, a ring of sky bridges between districts of many cultures (Greek, Egyptian, Norse, Chinese folklore, Celtic, Mesoamerican and the Wayfarer Isles), always drawn respectfully. Realm specials to include where they fit: marble paving, olive trees, cypress, desert sand and reeds, snowy fjord pines, peach trees, oak and standing stones, jungle palms, cloud-edge tiles for the sky bridge. Realm colors: marble white, gold leaf, lapis blue, jade green and sunset red. Each tile is one square cell; big objects use 2x2 cells.
-```
-
 **TILE-PAN-02: Pantheos: Water (animated)**  
 Final size: grid of 128 x 128 tiles. File: `assets/tiles/pantheos/TILE-PAN-02_water_animated.png`
 
@@ -813,13 +748,6 @@ Final size: grid of 128 x 128 tiles. File: `assets/tiles/pantheos/TILE-PAN-06_to
 
 ```
 Detailed high-resolution pixel art TILESET sheet for a top-down monster-collecting RPG in the style of the Game Boy Advance / DS era, matching the Taleborn creature sprites. Seen from the classic high top-down 3/4 overhead camera (you see the tops of things and a little of their front). Rich but limited palette, crisp dark outlines on objects (ground tiles have no outlines), 3-4 step shading, no text, no letters, no characters. Lay everything out on an even square grid on a plain white background: every tile the same square size, a thin white gap between tiles, ground tiles must tile seamlessly with their neighbours. Pantheos Town paving, walls and bridges: town plaza paving in an autotile set, low stone wall pieces, hedge pieces, a wooden bridge (horizontal and vertical), a stone bridge, a road with a curb, a market awning tile, and doorstep and window-box decals. Realm look: a realm of myths: marble temples, gold leaf, a ring of sky bridges between districts of many cultures (Greek, Egyptian, Norse, Chinese folklore, Celtic, Mesoamerican and the Wayfarer Isles), always drawn respectfully. Realm specials to include where they fit: marble paving, olive trees, cypress, desert sand and reeds, snowy fjord pines, peach trees, oak and standing stones, jungle palms, cloud-edge tiles for the sky bridge. Realm colors: marble white, gold leaf, lapis blue, jade green and sunset red. Each tile is one square cell; big objects use 2x2 cells.
-```
-
-**TILE-PAN-INT-01: Pantheos: Interior floors, walls, doors and windows**  
-Final size: grid of 128 x 128 tiles. File: `assets/tiles/pantheos/TILE-PAN-INT-01_interior_floors_walls_doors_and_windows.png`
-
-```
-Detailed high-resolution pixel art TILESET sheet for a top-down monster-collecting RPG in the style of the Game Boy Advance / DS era, matching the Taleborn creature sprites. Seen from the classic high top-down 3/4 overhead camera (you see the tops of things and a little of their front). Rich but limited palette, crisp dark outlines on objects (ground tiles have no outlines), 3-4 step shading, no text, no letters, no characters. Lay everything out on an even square grid on a plain white background: every tile the same square size, a thin white gap between tiles, ground tiles must tile seamlessly with their neighbours. Pantheos Interior floors, walls, doors and windows: wooden floor in 2 variants, stone or tile floor, carpet with edges (autotile), a mat or tatami tile, inside wall (top, middle, bottom trim), wall corners, a wall pillar, a door in the back wall, an exit doormat at the bottom, windows with daylight and night versions, wallpaper in the realm style, stairs going up and down. Realm look: a realm of myths: marble temples, gold leaf, a ring of sky bridges between districts of many cultures (Greek, Egyptian, Norse, Chinese folklore, Celtic, Mesoamerican and the Wayfarer Isles), always drawn respectfully. Realm colors: marble white, gold leaf, lapis blue, jade green and sunset red. Each tile is one square cell.
 ```
 
 **TILE-PAN-INT-02: Pantheos: Interior furniture**  
@@ -1120,13 +1048,6 @@ Detailed high-resolution pixel art TILESET sheet for a top-down monster-collecti
 
 ### Respawn Reach
 
-**TILE-RES-01: Respawn Reach: Ground, paths and grass**  
-Final size: grid of 128 x 128 tiles. File: `assets/tiles/respawn/TILE-RES-01_ground_paths_and_grass.png`
-
-```
-Detailed high-resolution pixel art TILESET sheet for a top-down monster-collecting RPG in the style of the Game Boy Advance / DS era, matching the Taleborn creature sprites. Seen from the classic high top-down 3/4 overhead camera (you see the tops of things and a little of their front). Rich but limited palette, crisp dark outlines on objects (ground tiles have no outlines), 3-4 step shading, no text, no letters, no characters. Lay everything out on an even square grid on a plain white background: every tile the same square size, a thin white gap between tiles, ground tiles must tile seamlessly with their neighbours. Respawn Reach Ground, paths and grass: plain ground grass in 4 subtle variants, a flower tile in 2 variants with realm flowers, TALL GRASS where wild Echoes hide (2 frames: still and swaying), a dirt/stone PATH as a full autotile set (centre, 4 edges, 4 outer corners, 4 inner corners), a second ground type (sand, snow, paving or moss, whatever fits the realm) with its own edge set, small pebbles and leaf litter decals. Realm look: a video-game world: chunky 8-bit plains with floating blocks and pipes, a mushroom forest, a racetrack town, a block-built mining town, a neon arcade city, a castle town with checkpoint flags and a glitchy broken zone. Realm specials to include where they fit: chunky 8-bit grass, ? blocks, green pipes, gold ring pickups, giant mushrooms, block-built dirt and ore, racetrack asphalt with boost pads, neon arcade floor, checkpoint flags, glitch tiles that flicker (3 frames). Realm colors: 8-bit primaries, neon arcade glow, CRT scanline feel. Each tile is one square cell; big objects use 2x2 cells.
-```
-
 **TILE-RES-02: Respawn Reach: Water (animated)**  
 Final size: grid of 128 x 128 tiles. File: `assets/tiles/respawn/TILE-RES-02_water_animated.png`
 
@@ -1160,13 +1081,6 @@ Final size: grid of 128 x 128 tiles. File: `assets/tiles/respawn/TILE-RES-06_tow
 
 ```
 Detailed high-resolution pixel art TILESET sheet for a top-down monster-collecting RPG in the style of the Game Boy Advance / DS era, matching the Taleborn creature sprites. Seen from the classic high top-down 3/4 overhead camera (you see the tops of things and a little of their front). Rich but limited palette, crisp dark outlines on objects (ground tiles have no outlines), 3-4 step shading, no text, no letters, no characters. Lay everything out on an even square grid on a plain white background: every tile the same square size, a thin white gap between tiles, ground tiles must tile seamlessly with their neighbours. Respawn Reach Town paving, walls and bridges: town plaza paving in an autotile set, low stone wall pieces, hedge pieces, a wooden bridge (horizontal and vertical), a stone bridge, a road with a curb, a market awning tile, and doorstep and window-box decals. Realm look: a video-game world: chunky 8-bit plains with floating blocks and pipes, a mushroom forest, a racetrack town, a block-built mining town, a neon arcade city, a castle town with checkpoint flags and a glitchy broken zone. Realm specials to include where they fit: chunky 8-bit grass, ? blocks, green pipes, gold ring pickups, giant mushrooms, block-built dirt and ore, racetrack asphalt with boost pads, neon arcade floor, checkpoint flags, glitch tiles that flicker (3 frames). Realm colors: 8-bit primaries, neon arcade glow, CRT scanline feel. Each tile is one square cell; big objects use 2x2 cells.
-```
-
-**TILE-RES-INT-01: Respawn Reach: Interior floors, walls, doors and windows**  
-Final size: grid of 128 x 128 tiles. File: `assets/tiles/respawn/TILE-RES-INT-01_interior_floors_walls_doors_and_windows.png`
-
-```
-Detailed high-resolution pixel art TILESET sheet for a top-down monster-collecting RPG in the style of the Game Boy Advance / DS era, matching the Taleborn creature sprites. Seen from the classic high top-down 3/4 overhead camera (you see the tops of things and a little of their front). Rich but limited palette, crisp dark outlines on objects (ground tiles have no outlines), 3-4 step shading, no text, no letters, no characters. Lay everything out on an even square grid on a plain white background: every tile the same square size, a thin white gap between tiles, ground tiles must tile seamlessly with their neighbours. Respawn Reach Interior floors, walls, doors and windows: wooden floor in 2 variants, stone or tile floor, carpet with edges (autotile), a mat or tatami tile, inside wall (top, middle, bottom trim), wall corners, a wall pillar, a door in the back wall, an exit doormat at the bottom, windows with daylight and night versions, wallpaper in the realm style, stairs going up and down. Realm look: a video-game world: chunky 8-bit plains with floating blocks and pipes, a mushroom forest, a racetrack town, a block-built mining town, a neon arcade city, a castle town with checkpoint flags and a glitchy broken zone. Realm colors: 8-bit primaries, neon arcade glow, CRT scanline feel. Each tile is one square cell.
 ```
 
 **TILE-RES-INT-02: Respawn Reach: Interior furniture**  
@@ -1948,3 +1862,4 @@ Final size: grid of 128 x 128 tiles. File: `assets/tiles/marquee/TILE-MAR-A30_th
 ```
 Detailed high-resolution pixel art TILESET sheet for a top-down monster-collecting RPG in the style of the Game Boy Advance / DS era, matching the Taleborn creature sprites. Seen from the classic high top-down 3/4 overhead camera (you see the tops of things and a little of their front). Rich but limited palette, crisp dark outlines on objects (ground tiles have no outlines), 3-4 step shading, no text, no letters, no characters. Lay everything out on an even square grid on a plain white background: every tile the same square size, a thin white gap between tiles, ground tiles must tile seamlessly with their neighbours. Area accent tiles for The Funhouse Beehive in The Midnight Marquee (A mirror booth behind the mirror maze, buzzing softly): the ground, path, wall, plant and decor tiles that make this place look different from the rest of the realm (it reuses the realm's core tiles TILE-MAR-01 to -06 for everything else). From the story: A mirror booth behind the mirror maze, buzzing softly. A mirror booth behind the mirror maze, buzzing softly. Include about 24 tiles: 2 ground variants with edges, its special path or floor, its walls or borders, 6 to 10 decor objects (1x1 or 2x2) that only this place has. Realm colors: blood-moon red, midnight purple, old-film sepia and flickering projector white.
 ```
+

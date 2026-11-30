@@ -158,12 +158,25 @@ window.TB = window.TB || {};
     TB.rr(x + 8, y + 10, w, h, 28, "rgba(30,20,40,0.35)");
     TB.rr(x, y, w, h, 28, "#fffaf2", "#3a2a48", 8);
     TB.rr(x + 14, y + 14, w - 28, h - 28, 20, null, "#f3c7d8", 3);
-    let left = chars;
+    let left = chars, strike = false;
     lines.forEach((ln, i) => {
       if (left <= 0) return;
-      TB.text(ln.slice(0, left), x + 60, y + 52 + i * 58, 44, "#2a2030", "left", 700);
+      const vis = ln.slice(0, left), ty = y + 52 + i * 58;
+      if (vis.indexOf("~~") < 0 && !strike) TB.text(vis, x + 60, ty, 44, "#2a2030", "left", 700);
+      else { // ~~crossed-out words~~ (the Editor corrects himself)
+        let tx = x + 60;
+        vis.split("~~").forEach((seg, k) => {
+          if (k > 0) strike = !strike;
+          if (!seg) return;
+          ctx.font = "700 44px " + TB.FONT; const sw = ctx.measureText(seg).width;
+          TB.text(seg, tx, ty, 44, strike ? "#9a8a9a" : "#2a2030", "left", 700);
+          if (strike) { ctx.strokeStyle = "#d8343a"; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(tx - 2, ty + 26); ctx.lineTo(tx + sw + 2, ty + 22); ctx.stroke(); }
+          tx += sw;
+        });
+      }
       left -= ln.length + 1;
     });
+    if (speaker && TB.drawPortrait) TB.drawPortrait(speaker, x + w - 300, y - 290, 260);
     if (speaker) {
       ctx.font = "800 34px " + TB.FONT;
       const tw = ctx.measureText(speaker).width + 60;
@@ -284,6 +297,29 @@ window.TB = window.TB || {};
   TB.load = function () {
     try { const s = localStorage.getItem("taleborn_save_v1"); if (s) { TB.S = JSON.parse(s); if (TB.ensureStyle) TB.ensureStyle(); return true; } } catch (e) { /* none */ }
     return false;
+  };
+  // Save backup (owner 2026-11-30: progress was lost when the phone made her reinstall). The code is the
+  // whole save as text; it is copied to the clipboard and can be pasted back on the title screen.
+  TB.exportSave = async function () {
+    TB.save();
+    const code = "TALEBORN1:" + btoa(unescape(encodeURIComponent(JSON.stringify(TB.S))));
+    try { await navigator.clipboard.writeText(code); return true; } catch (e) { /* try the old way */ }
+    try {
+      const ta = document.createElement("textarea"); ta.value = code; document.body.appendChild(ta); ta.select();
+      const ok = document.execCommand("copy"); ta.remove(); return ok;
+    } catch (e) { return false; }
+  };
+  TB.importSave = async function () {
+    let code = null;
+    try { code = await navigator.clipboard.readText(); } catch (e) { /* ask instead */ }
+    if (!code || code.indexOf("TALEBORN1:") < 0) code = window.prompt("Paste your Taleborn save code here:", "");
+    if (!code) return false;
+    try {
+      const S = JSON.parse(decodeURIComponent(escape(atob(code.trim().replace(/^.*TALEBORN1:/, "")))));
+      if (!S || !Array.isArray(S.party)) return false;
+      localStorage.setItem("taleborn_save_v1", JSON.stringify(S));
+      return true;
+    } catch (e) { return false; }
   };
   TB.hasSave = () => { try { return !!localStorage.getItem("taleborn_save_v1"); } catch (e) { return false; } };
   TB.healParty = () => TB.S.party.forEach((m) => { m.hp = m.maxhp; m.moves.forEach((mv) => { mv.pp = TB.MOVES[mv.id].pp; }); m.status = null; });

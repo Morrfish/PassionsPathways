@@ -36,6 +36,8 @@ ROOT = os.path.dirname(HERE)
 STORY = os.path.join(ROOT, "story")
 sys.path.insert(0, HERE)
 import build_roster as BR  # noqa: E402  (REGIONS, CODES, SOVEREIGNS, LINES, ORIGIN)
+import landmarks  # noqa: E402
+LANDMARKS = landmarks.LANDMARKS
 
 OUT_MD = os.path.join(ROOT, "WORLD_ART_PROMPTS.md")
 OUT_CSV = os.path.join(ROOT, "world_art.csv")
@@ -247,7 +249,7 @@ with open(os.path.join(ROOT, "creatures.csv"), encoding="utf-8") as _f:
 # ---------------------------------------------------------------------------
 PROMPTS = []   # dicts: sec, id, title, text, files [(id, category, realm, name, size, path)], note
 SECTIONS = OrderedDict([
-    ("1", "UI kit"), ("2", "Player (layered paper-doll)"), ("3", "NPCs and trainers"), ("4", "Tilesets"),
+    ("0", "In the game now (make these first)"), ("1", "UI kit"), ("2", "Player (layered paper-doll)"), ("3", "NPCs and trainers"), ("4", "Tilesets"),
     ("5", "Buildings and props"), ("6", "Battle backgrounds"), ("7", "Items, badges and gear icons"),
     ("8", "Effects"), ("9", "World map, realm maps, Lorebook covers and credits"),
 ])
@@ -1314,7 +1316,7 @@ def build_buildings(areas, npc_names):
     for code, alist in areas.items():
         seen = set()
 
-        def push(name, where, desc):
+        def push(name, where, desc, fp=None):
             k = name.lower().strip()
             k = re.sub(r"^the ", "", k)
             k = re.sub(r"^[a-z]+'s ", "", k)
@@ -1325,7 +1327,7 @@ def build_buildings(areas, npc_names):
             if re.search(r"chapter master|realm champion|\bseal\b|\bLv\b|SEAL_|_DONE|\bM\d\d\b|\(|\)", name):
                 return
             seen.add(k)
-            out[code].append(dict(name=name, where=where, desc=desc))
+            out[code].append(dict(name=name, where=where, desc=desc, fp=fp))
         std = STD_BUILDINGS(code)
         for name, where, desc in std:
             push(name, where, desc)
@@ -1350,12 +1352,24 @@ def build_buildings(areas, npc_names):
                     r"\b(route|span|road|lane|woods|forest|pines|bog|fields|plains|steps|pass|moor|highlands|bay|harbor|harbour|flats|mesa|canyon|gorge|caves?|isle|isles|village|town|city|district|suburbs?|hill|cove|point|landing|crossing)\b",
                     a["name"], re.I):
                 push(a["name"], a["name"], a["desc"])
+    for code in out:
+        for name, where, desc, fp in LANDMARKS.get(code, []):
+            push(name, where, desc, fp)
     total = 0
+    import ingame_art
+    reserved = ingame_art.section0_ids()  # Section 0 owns these IDs; Section 5 numbers around them
+    norm = lambda t: re.sub(r"^the ", "", t.lower().strip())
+    in_game = {(b[0].split("-")[1], norm(b[2])) for b in ingame_art.BUILDINGS} | {(o[0].split("-")[1], norm(o[1])) for o in ingame_art.OBJECTS}
     for code, blist in out.items():
         R = REALM[code]
-        for n, b in enumerate(blist, 1):
+        blist[:] = [b for b in blist if (code, norm(b["name"])) not in in_game]  # already in Section 0
+        n = 0
+        for b in blist:
+            n += 1
+            while f"BLD-{code}-{n:02d}" in reserved:
+                n += 1
             bid = f"BLD-{code}-{n:02d}"
-            w, h, up = footprint(b["name"])
+            w, h, up = b.get("fp") or footprint(b["name"])
             door = (w + 1) // 2
             size = f"{w * TILE_ART} x {(h + up) * TILE_ART} ({w} x {h} tile footprint + {up} tiles of roof/height)"
             bw = code == "TOO" and re.search(r"gigglesburg|flickerlot|whistle|velvet|inkspill", (b["where"] + b["name"]).lower())
@@ -2079,7 +2093,7 @@ def write(npc_stats, by_realm, areas, gear, items, notes):
     L.append(f"| **Total** | **{total_prompts}** | **{total_files}** |")
     L += ["", "## How to work through this", "",
           "1. **Start every new ChatGPT chat with the Style Lock below**, then paste prompts one at a time. You can say *\"Make prompt UI-01\"*, but pasting the text is more reliable.",
-          "2. **Order:** (a) **UI kit** (Section 1) so every screen has its frames; (b) **player layers** (Section 2): body first, then the guides Claude makes, then eyes, hair, base clothes and gear; "
+          "2. **Order:** start with **Section 0** (everything the game draws today, in shapes it can use at once), then (a) **UI kit** (Section 1) so every screen has its frames; (b) **player layers** (Section 2): body first, then the guides Claude makes, then eyes, hair, base clothes and gear; "
           "(c) **Prologue Village**: its tiles (TILE-PRO and TILE-MGN), buildings (BLD-PRO) and NPCs (NPC-PRO), then its battle backgrounds; "
           "(d) then **realm by realm in story order**: Sakuraden, Capeworth, Toonvale, Pantheos, Respawn Reach, Hollowmere, then the Midnight Marquee. "
           "Inside each realm: tiles, buildings, the main cast and Chapter Masters, the rest of the NPCs, battle backgrounds, items and gear icons. Effects (Section 8) and maps, covers and credits (Section 9) can be done any time.",
@@ -2114,6 +2128,9 @@ def write(npc_stats, by_realm, areas, gear, items, notes):
         L += [f"## {s}. {title}", ""]
         if s == "2":
             L += [PLAYER_RULES, ""]
+        if s == "0":
+            import ingame_art
+            L += ingame_art.intro_lines(globals())
         group = None
         for p in mine:
             if p["group"] != group:
@@ -2163,6 +2180,14 @@ def main():
     build_items(items, gear)
     build_fx()
     build_maps(areas)
+    # Section 0: what the game draws today, in game-ready shapes; its IDs replace the older entries
+    import ingame_art
+    ingame_art.build(globals())
+    own = ingame_art.section0_ids()
+    for p in PROMPTS:
+        if p["sec"] != "0":
+            p["files"] = [f for f in p["files"] if f[0] not in own]
+    PROMPTS[:] = [p for p in PROMPTS if p["files"]]
     # sort prompts by section, keeping the build order inside each section
     order = {s: i for i, s in enumerate(SECTIONS)}
     PROMPTS.sort(key=lambda p: order[p["sec"]])

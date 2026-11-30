@@ -1547,11 +1547,11 @@ The one-time choices add up to **+90 or -90**. The daily activities let any play
 |---|---|---|
 | Steelhound → Skyguardian | Level up in daytime holding a **Sun Crystal** | Solara Sunday's side quest, Rooftop Run (**CAP-S01**). Hint from Captain Valor (**CAP-E03**) |
 | Skyguardian → Omnihound | Level 55 with **Hero** alignment (`ALIGN` ≥ +30) | Alignment choices (Section 14), Hero Hotline (**CAP-S09**). Hint (**CAP-E03**) |
-| Harlequeen → Chaosjest | Level 54 with **Villain** alignment (`ALIGN` ≤ -30) | Alignment choices (Section 14), Mischief Board (**CAP-S10**). Hint (**CAP-E04**) |
-| Arachnero → Amazarach / Symbiax | Level 42: Hero → Amazarach, Villain → Symbiax | Alignment choices (Section 14), **CAP-S09** / **CAP-S10**. Hints (**CAP-E03**, **CAP-E04**) |
+| Harlequeen → Chaosjest | Level 51 with **Villain** alignment (`ALIGN` ≤ -30) | Alignment choices (Section 14), Mischief Board (**CAP-S10**). Hint (**CAP-E04**) |
+| Arachnero → Amazarach / Symbiax | Level 44: Hero → Amazarach, Villain → Symbiax | Alignment choices (Section 14), **CAP-S09** / **CAP-S10**. Hints (**CAP-E03**, **CAP-E04**) |
 | Gadgebat → Vigilbat | Use a **Utility Belt** | Robbie Rook's gadget hunt, Gutter Alley (**CAP-S02**) |
 | Vigilbat → Cowlord | Win 10 battles at night | The Nightjar's Night Tally (**CAP-E05**, tip in **CAP-C2**) |
-| Nightpip → Gadgebat | Level 18 at night | Tip from the Nightjar (**CAP-C2**) |
+| Nightpip → Gadgebat | Level 14 at night | Tip from the Nightjar (**CAP-C2**) |
 | Cackleyena → Jestrix | Inflict 25 status conditions | Pemberton's Fuss Counter (**CAP-E06**, tip in **CAP-C4**) |
 | Jestrix → Harlequeen | Use a **Wild Card** | The Great Fanfare's card game, Mayhem Isle (**CAP-S03**) |
 | Rivetle → Armorantle | Use an **Arc Core** | Intern Ohmar's project, Volta Labs (**CAP-S04**); extra Arc Cores sold by Ohmar |
@@ -3161,14 +3161,14 @@ The arc uses the `ALIGN` meter but works for any alignment. Every part has a her
 
 | Echo | Needs |
 |---|---|
-| Squallet → Tempestra | Lv 22 during rain |
-| Tempestra → Monsoonne | Lv 40 during a thunderstorm |
-| Blurrcat → Velocheet | Lv 38 during a thunderstorm |
-| Zapglider → Shocksurge | Lv 38 during a thunderstorm |
-| Chillpup → Cryoseal | Lv 24 during snow |
-| Slidequin → Glacierking | Lv 36 during a blizzard |
-| Ironpaw → Frostasset | Lv 38 with Villain alignment during a blizzard |
-| Mossgator → Bogroot | Lv 24 during rain |
+| Squallet → Tempestra | Lv 23 during rain |
+| Tempestra → Monsoonne | Lv 42 during a thunderstorm |
+| Blurrcat → Velocheet | Lv 41 during a thunderstorm |
+| Zapglider → Shocksurge | Lv 44 during a thunderstorm |
+| Chillpup → Cryoseal | Lv 25 during snow |
+| Slidequin → Glacierking | Lv 42 during a blizzard |
+| Ironpaw → Frostasset | Lv 32 with Villain alignment during a blizzard |
+| Mossgator → Bogroot | Lv 26 during rain |
 | Radarmole → Alleyward | Level up in Gutter Alley during rain (use the Remote **in Gutter Alley**) |
 | Dialchin → Stormchin | Level up at Phoenix Point during a thunderstorm (use the Remote **at Phoenix Point**) |
 
@@ -3437,43 +3437,43 @@ The arc uses the `ALIGN` meter but works for any alignment. Every part has a her
 
 | Echo | Needs | Who explains it | Their line |
 |---|---|---|---|
-| Foalwarden → Bracemare → Lassonne | Lv 16, Lv 30 | Judge Gavelle | "Little warrior foals. Sixteen, thirty. Then my Cord, then a hero's heart and all your love." |
+| Foalwarden → Bracemare → Lassonne | Lv 12, Lv 30 | Judge Gavelle | "Little warrior foals. Sixteen, thirty. Then my Cord, then a hero's heart and all your love." |
 | Amazonyx → Truthmare | Max Bond with Hero alignment | Judge Gavelle | "Truth and kindness, held at once. That's how a queen becomes a legend." |
-| Glimmet → Oathfly | Lv 18 | Juno Ray | "Eighteen, and it'll put on a flight suit. Roger that." |
-| Finling → Tridentide | Lv 20 | Marisol Reef | "Twenty, and it grabs a little spear. Minnow becomes a guard." |
-| Clawgrit → Ferrobadger → Ragebadger | Lv 16, Lv 30 | Dr. Forgeworth | "Sixteen. Thirty. Then the Alloy. Here. Hotter." |
-| Adamaul → Healfang | Lv 55 with max Bond | Dr. Forgeworth | "An unbreakable thing that also loves you? Rarest metal there is." |
-| Pangolord → Vibrascale → Kinglet | Lv 18, Lv 32 | Curator Opal | "Eighteen, thirty-two, then the herb before the crowns. Regal!" |
+| Glimmet → Oathfly | Lv 19 | Juno Ray | "Eighteen, and it'll put on a flight suit. Roger that." |
+| Finling → Tridentide | Lv 22 | Marisol Reef | "Twenty, and it grabs a little spear. Minnow becomes a guard." |
+| Clawgrit → Ferrobadger → Ragebadger | Lv 17, Lv 30 | Dr. Forgeworth | "Sixteen. Thirty. Then the Alloy. Here. Hotter." |
+| Adamaul → Healfang | Lv 57 with max Bond | Dr. Forgeworth | "An unbreakable thing that also loves you? Rarest metal there is." |
+| Pangolord → Vibrascale → Kinglet | Lv 14, Lv 32 | Curator Opal | "Eighteen, thirty-two, then the herb before the crowns. Regal!" |
 | Herbking → Throneclad | Max Bond | Gardener Oolong | "A king who's loved. Not feared. Loved. Then it takes the throne." |
 | Kidbolt → Wordgoat | Use a Thunder Word | Wendell Wordwell | "One word, whispered bravely. Which is to say: stand back." |
-| Lemyst → Runelemur → Cloaklemur | Lv 18, Lv 30 at night | Madame Orla Vey | "Eighteen. Then thirty, in the dark. The cards foresee... robes." |
-| Arcanemur → Sorcerine | Lv 56 at Phoenix Point under a full moon | Madame Orla Vey; moon date in Sol's Moon Almanac (CAP-S31) | "The lighthouse, the full moon, and a very old lemur. Sorcery supreme." |
-| Siphunk → Drainskunk | Lv 22 | Copycat Cora | "Twenty-two! Then the four types. Copycat says!" |
-| Visorsier → Beamsier | Lv 20 | Sgt. Steady | "Twenty, and its visor clicks on. Eyes front, recruit!" |
-| Cinderdingo → Chaindingo | Lv 24 at night | Grandma Revva | "Twenty-four, after dark. The flame comes out to say sorry." |
-| Wrenlet → Sidewren | Lv 16 | Robbie Rook | "Sixteen. Little cape. Short. Yellow. Don't laugh. I had one too." |
-| Possumlaw → Verdictpos | Lv 22 | Judge Gavelle | "Twenty-two, and it argues its first case. *(bang)*" |
-| Puffbrella → Mobsterpuff | Lv 32 at Halftone Harbor at night | Baron Brolly (19.10) | "The harbor, at night, at thirty-two. Where every boss gets his start. Heh." |
-| Ringburgle → Prowltail → Heistress | Lv 20 at night; level up at the Glint Museum at night | Velvet Vane (19.10) / Curator Opal | **VANE:** "Twenty, after dark. Then a midnight stroll through the Glint, darling. Don't touch the sandwich." |
-| Vinegecko → Thornlizard | Lv 22 | Professor Sprig | "Twenty-two. Then the Bloom. The fern says hello." |
-| Burlacrow → Dreadcrow → Panicrow | Lv 24 at night; 25 status conditions | Pemberton (Fuss Counter, CAP-E06) | "Your Dreadcrow counts too! Twenty-five fusses! I'm counting! Honestly!" |
-| Blinkaye → Poofaye | Lv 30 at night | Stargazer Sol | "Thirty, at night. It teleports to the moon and back. Well. To the chimney." |
-| Frostbill → Slidequin | Lv 18 | Dr. Nimbus | "Eighteen! Then a blizzard at thirty-six. Blizzard Room's always open!" |
-| Rubbledillo → Bricklo | Lv 20 | Uncle Otto Kettleby | "Twenty. Then forty-two with a hothead on the team." |
-| Ferretch → Elastoret; Clearfrog → Glassprite | Lv 22 each | Dr. Sigrid Kettleby | "Twenty-two, both of them! I measured!" |
-| Calfdoom → Stonehoof | Lv 22 | Mags McCoy | "Twenty-two. Big hoof, bigger heart. Or bigger horns." |
-| Hoodlynx → Empalynx | Lv 22 | Rae Duskwood | "Twenty-two. It starts to feel everything. It's a lot." |
-| Crackleglide → Zapglider | Lv 20 **in Sparkton** | Dr. Hana Halflife | "Twenty, inside Sparkton's limits. Half the voltage is in our streets!" |
-| Lunamoth → Crescentmoth | Lv 22 at night | Stargazer Sol | "Twenty-two at night. Then the full moon on these roofs." |
-| Tycoonmole → Powermole | Lv 38 at Steele Tower | Mr. Moneybags (19.10) | "At thirty-eight, take it to Steele Tower. The tallest building! It'll feel rich!" |
+| Lemyst → Runelemur → Cloaklemur | Lv 21, Lv 30 at night | Madame Orla Vey | "Eighteen. Then thirty, in the dark. The cards foresee... robes." |
+| Arcanemur → Sorcerine | Lv 61 at Phoenix Point under a full moon | Madame Orla Vey; moon date in Sol's Moon Almanac (CAP-S31) | "The lighthouse, the full moon, and a very old lemur. Sorcery supreme." |
+| Siphunk → Drainskunk | Lv 26 | Copycat Cora | "Twenty-two! Then the four types. Copycat says!" |
+| Visorsier → Beamsier | Lv 21 | Sgt. Steady | "Twenty, and its visor clicks on. Eyes front, recruit!" |
+| Cinderdingo → Chaindingo | Lv 23 at night | Grandma Revva | "Twenty-four, after dark. The flame comes out to say sorry." |
+| Wrenlet → Sidewren | Lv 18 | Robbie Rook | "Sixteen. Little cape. Short. Yellow. Don't laugh. I had one too." |
+| Possumlaw → Verdictpos | Lv 26 | Judge Gavelle | "Twenty-two, and it argues its first case. *(bang)*" |
+| Puffbrella → Mobsterpuff | Lv 33 at Halftone Harbor at night | Baron Brolly (19.10) | "The harbor, at night, at thirty-two. Where every boss gets his start. Heh." |
+| Ringburgle → Prowltail → Heistress | Lv 16 at night; level up at the Glint Museum at night | Velvet Vane (19.10) / Curator Opal | **VANE:** "Twenty, after dark. Then a midnight stroll through the Glint, darling. Don't touch the sandwich." |
+| Vinegecko → Thornlizard | Lv 19 | Professor Sprig | "Twenty-two. Then the Bloom. The fern says hello." |
+| Burlacrow → Dreadcrow → Panicrow | Lv 23 at night; 25 status conditions | Pemberton (Fuss Counter, CAP-E06) | "Your Dreadcrow counts too! Twenty-five fusses! I'm counting! Honestly!" |
+| Blinkaye → Poofaye | Lv 33 at night | Stargazer Sol | "Thirty, at night. It teleports to the moon and back. Well. To the chimney." |
+| Frostbill → Slidequin | Lv 22 | Dr. Nimbus | "Eighteen! Then a blizzard at thirty-six. Blizzard Room's always open!" |
+| Rubbledillo → Bricklo | Lv 16 | Uncle Otto Kettleby | "Twenty. Then forty-two with a hothead on the team." |
+| Ferretch → Elastoret; Clearfrog → Glassprite | Lv 26 each | Dr. Sigrid Kettleby | "Twenty-two, both of them! I measured!" |
+| Calfdoom → Stonehoof | Lv 24 | Mags McCoy | "Twenty-two. Big hoof, bigger heart. Or bigger horns." |
+| Hoodlynx → Empalynx | Lv 20 | Rae Duskwood | "Twenty-two. It starts to feel everything. It's a lot." |
+| Crackleglide → Zapglider | Lv 24 **in Sparkton** | Dr. Hana Halflife | "Twenty, inside Sparkton's limits. Half the voltage is in our streets!" |
+| Lunamoth → Crescentmoth | Lv 25 at night | Stargazer Sol | "Twenty-two at night. Then the full moon on these roofs." |
+| Tycoonmole → Powermole | Lv 36 at Steele Tower | Mr. Moneybags (19.10) | "At thirty-eight, take it to Steele Tower. The tallest building! It'll feel rich!" |
 | Powermole → Megacorp | Use an Arc Core with Villain alignment | Mr. Moneybags | "An Arc Core and a crooked cape. That's how empires start. I'm told." |
-| Cardcraw → Chargecraw → Kineticraw | Lv 24; level up on the Boardwalk of Bad Ideas | The Great Fanfare | "Twenty-four. Then a hand dealt on my Boardwalk. Ta-DAAA!" |
-| Mossgator → Bogroot | Lv 24 during rain | Professor Sprig | "Rain at twenty-four. Then the Bloom and all your love." |
-| Pupsoldier → Ironpaw | Lv 20 | Corporal Clem | "Twenty. The leg brace. Steady on." |
-| Hexkit → Chaosvix | Lv 22 | Tamsin Marlowe | "Twenty-two. Then it's got to decide what to change. And what not to." |
-| Glidefin → Starskim | Lv 24 | Lt. Nova Quinn (Pageturner, after CAP-S39) | "T-minus twenty-four levels. Then it surfs to space." |
-| Minkspy → Stingmink | Lv 20 | Agent Ash Avery | "Twenty. Stingers on. Quietly." |
-| Quillode → Magnechid | Lv 24 | Lodestar Lucius | "Twenty-four. Attract, repel." |
+| Cardcraw → Chargecraw → Kineticraw | Lv 21; level up on the Boardwalk of Bad Ideas | The Great Fanfare | "Twenty-four. Then a hand dealt on my Boardwalk. Ta-DAAA!" |
+| Mossgator → Bogroot | Lv 26 during rain | Professor Sprig | "Rain at twenty-four. Then the Bloom and all your love." |
+| Pupsoldier → Ironpaw | Lv 16 | Corporal Clem | "Twenty. The leg brace. Steady on." |
+| Hexkit → Chaosvix | Lv 18 | Tamsin Marlowe | "Twenty-two. Then it's got to decide what to change. And what not to." |
+| Glidefin → Starskim | Lv 22 | Lt. Nova Quinn (Pageturner, after CAP-S39) | "T-minus twenty-four levels. Then it surfs to space." |
+| Minkspy → Stingmink | Lv 19 | Agent Ash Avery | "Twenty. Stingers on. Quietly." |
+| Quillode → Magnechid | Lv 27 | Lodestar Lucius | "Twenty-four. Attract, repel." |
 | Mentorquill → Magnetutor, Ledgermink → Shroudmink, Soarwing → Skystride, Doomhorn → Endbringer, Hexlynx → Demonlynx, Frostasset → Coldwolf, Unravix → Ruinvixen | "Level up" (the roster gives no level; see 19.15) | The NPC from that family's split quest | e.g. **ROBBIE:** "Once it's gone solo, it just keeps growing. One more level and it's a legend." |
 
 ---
@@ -3889,3 +3889,5 @@ The Valor Dome, the Healing Inn (Nurse Patch), the Ink Shop (Penny), Holy Rolls 
 - **Roost Seal (The Nightjar, the Roost).** Required: CAP-M02; **The Clue Board**: collect 4 clues around Gutter Alley for Inspector Grey (the puddle, the Gigglet's mask, Robbie Rook's receipt, the sad saxophone's sheet music); beat the 4 Rooftop Run Challengers. Gauntlet up the Clocktower stairs: **ROBBIE ROOK**, **STREET MUSICIAN SAX SANCHEZ**, **NEWSIE LIL' PETE**. Then the Nightjar.
 - **Spark Seal (Dr. Volta, Volta Labs).** Required: CAP-M03; restart the 3 Sparkton generators (each guarded by a Lab Assistant battle); Swap-Shop Sally's trade errand; Max Thrust's Test Range target run. Gauntlet in the lab corridors: **LAB ASSISTANT IGOR-NOT-THAT-IGOR**, **INTERN PRIYA**, **TEST PILOT MAX THRUST**. Then Volta.
 - **Mayhem Seal (Queen Mayhem, Mayhem Manor).** Required: CAP-M04; earn the Ferry Pass by helping 3 Halftone Harbor dockworkers; Curator Opal's Glint Museum night patrol. Gauntlet of Reform Academy students: **REFORMED JESTER JAX**, **REFORMED SAFECRACKER LOLA**, **HEAD PREFECT GEMMA**. Then Queen Mayhem.
+
+*Built in the game 2026-11-30 (`game/js/capeworth.js` to `capeworth4.js`, with shared helpers in `game/js/realmkit.js`): the arrival route, the Grand Plaza and every district above, all four Seals with their required tasks and gauntlets, CAP-M01 to CAP-M08, the Clue Board, the Mischief Board, the Nightjar and Pip quests, Steele's five rescues (CAP-S11), Mayhem's riddles and the VOLUME ONE press (CAP-S12), both Crests and both Sovereign Trials. Changes for the game: levels run a little lower than Section 2 so the realm follows Sakuraden (Nightjar's ace Vigilbat 42, Sage 42, Volta's ace Armorantle 45, Mayhem's ace Jestrix 48, Null 46 to 50); the game has no clock, so night-only things happen on maps that are always night (Rooftop Run, the Storm Drains); there are no double battles yet, so paired grunts are one battle each; CAP-M04's parade sends you to the dockworkers Lou, Benny and Sal for the Ferry Pass; Aegisor's and Malefax's Trials are Lv 50 (the City Meter and the Hero Gauge with an Offer every two turns), and their Pacts are Lv 52. Aegisor and Malefax have no creature art yet, so the game shows placeholders.*

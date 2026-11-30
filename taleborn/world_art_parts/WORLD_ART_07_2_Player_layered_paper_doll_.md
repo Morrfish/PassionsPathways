@@ -1,5 +1,3 @@
-# Taleborn world art prompts (part 7)
-
 ## 2. Player (layered paper-doll)
 
 **How the player layers work (read once before making any PLY prompt).**
@@ -249,425 +247,243 @@ _Tinted to the 5 shoe colors. Worn when the Shoes slot is empty._
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. EDIT of the uploaded guide image PLY-GUIDE-P (one flat green body in the battle/menu pose). Keep the image size and the green body exactly where it is. Draw ONLY the following on top of it: simple sneakers with a light sole stripe (the sole may stay light grey). Draw it ONLY in neutral greys (#d8d8d8, #b4b4b4, #8c8c8c, #646464) with a dark plum outline, no other colors, so the game can tint it. Leave everything else untouched.
 ```
 
-### Gear Prologue Village
-
-**PLY-GEAR-PRO-01-W: Gear: Echoweaver Cap (Head), overworld layer**  
-Final size: 384 x 576. File: `assets/player/PLY-GEAR-PRO-01-W.png`  
-_Gear piece GEAR-PRO-01 (Prologue Village). Icon: GEAR-PRO-01 in Section 7._
-
-```
-Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. EDIT of the uploaded guide image PLY-GUIDE-W (3 x 3 cells, a flat green body in every cell). Keep the image size, the cells and the green body exactly where they are. Draw ONLY the following on top of the green body in every one of the 9 frames, matching each frame's direction and step: ONLY the Echoweaver Cap, worn on the head (over the hair; hats hide the hair top): a echoweaver cap in Prologue Village style (design it from its name; in the game it gives: Your first cap. It's seen a lot of maps already.). Realm style: Prologue Village (cozy storybook colors: cream paper, ink blue, wheat gold, soft meadow green and rose pink). An original design, no famous character's costume or emblem. Draw it in full color. Leave everything else untouched.
-```
-
-**PLY-GEAR-PRO-01-P: Gear: Echoweaver Cap (Head), pose layer**  
-Final size: 512 x 768. File: `assets/player/PLY-GEAR-PRO-01-W_pose.png`  
-_Gear piece GEAR-PRO-01 (Prologue Village). Icon: GEAR-PRO-01 in Section 7._
-
-```
-Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. EDIT of the uploaded guide image PLY-GUIDE-P (one flat green body in the battle/menu pose). Keep the image size and the green body exactly where it is. Draw ONLY the following on top of it: ONLY the Echoweaver Cap, worn on the head (over the hair; hats hide the hair top): a echoweaver cap in Prologue Village style (design it from its name; in the game it gives: Your first cap. It's seen a lot of maps already.). Realm style: Prologue Village (cozy storybook colors: cream paper, ink blue, wheat gold, soft meadow green and rose pink). An original design, no famous character's costume or emblem. Draw it in full color. Leave everything else untouched.
-```
-
-**PLY-GEAR-PRO-02-W: Gear: Echoweaver Jacket (Top), overworld layer**  
-Final size: 384 x 576. File: `assets/player/PLY-GEAR-PRO-02-W.png`  
-_Gear piece GEAR-PRO-02 (Prologue Village). Icon: GEAR-PRO-02 in Section 7._
-
-```
-Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. EDIT of the uploaded guide image PLY-GUIDE-W (3 x 3 cells, a flat green body in every cell). Keep the image size, the cells and the green body exactly where they are. Draw ONLY the following on top of the green body in every one of the 9 frames, matching each frame's direction and step: ONLY the Echoweaver Jacket, worn on the torso and arms (over the shirt): a echoweaver jacket in Prologue Village style (design it from its name; in the game it gives: Lots of pockets for Ink bottles.). Realm style: Prologue Village (cozy storybook colors: cream paper, ink blue, wheat gold, soft meadow green and rose pink). An original design, no famous character's costume or emblem. Draw it in full color. Leave everything else untouched.
-```
-
-**PLY-GEAR-PRO-02-P: Gear: Echoweaver Jacket (Top), pose layer**  
-Final size: 512 x 768. File: `assets/player/PLY-GEAR-PRO-02-W_pose.png`  
-_Gear piece GEAR-PRO-02 (Prologue Village). Icon: GEAR-PRO-02 in Section 7._
-
-```
-Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. EDIT of the uploaded guide image PLY-GUIDE-P (one flat green body in the battle/menu pose). Keep the image size and the green body exactly where it is. Draw ONLY the following on top of it: ONLY the Echoweaver Jacket, worn on the torso and arms (over the shirt): a echoweaver jacket in Prologue Village style (design it from its name; in the game it gives: Lots of pockets for Ink bottles.). Realm style: Prologue Village (cozy storybook colors: cream paper, ink blue, wheat gold, soft meadow green and rose pink). An original design, no famous character's costume or emblem. Draw it in full color. Leave everything else untouched.
-```
-
-**PLY-GEAR-PRO-03-W: Gear: Baker's Scarf (Accessory), overworld layer**  
-Final size: 384 x 576. File: `assets/player/PLY-GEAR-PRO-03-W.png`  
-_Gear piece GEAR-PRO-03 (Prologue Village). Icon: GEAR-PRO-03 in Section 7._
-
-```
-Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. EDIT of the uploaded guide image PLY-GUIDE-W (3 x 3 cells, a flat green body in every cell). Keep the image size, the cells and the green body exactly where they are. Draw ONLY the following on top of the green body in every one of the 9 frames, matching each frame's direction and step: ONLY the Baker's Scarf, worn as a small accessory (neck, wrist, belt or chest): a baker's scarf in Prologue Village style (design it from its name; in the game it gives: Grandpa's flour-dusted scarf. Healing items restore 10 more HP.). Realm style: Prologue Village (cozy storybook colors: cream paper, ink blue, wheat gold, soft meadow green and rose pink). An original design, no famous character's costume or emblem. Draw it in full color. Leave everything else untouched.
-```
-
-**PLY-GEAR-PRO-03-P: Gear: Baker's Scarf (Accessory), pose layer**  
-Final size: 512 x 768. File: `assets/player/PLY-GEAR-PRO-03-W_pose.png`  
-_Gear piece GEAR-PRO-03 (Prologue Village). Icon: GEAR-PRO-03 in Section 7._
-
-```
-Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. EDIT of the uploaded guide image PLY-GUIDE-P (one flat green body in the battle/menu pose). Keep the image size and the green body exactly where it is. Draw ONLY the following on top of it: ONLY the Baker's Scarf, worn as a small accessory (neck, wrist, belt or chest): a baker's scarf in Prologue Village style (design it from its name; in the game it gives: Grandpa's flour-dusted scarf. Healing items restore 10 more HP.). Realm style: Prologue Village (cozy storybook colors: cream paper, ink blue, wheat gold, soft meadow green and rose pink). An original design, no famous character's costume or emblem. Draw it in full color. Leave everything else untouched.
-```
-
 ### Gear Sakuraden
 
-**PLY-GEAR-SAK-01-W: Gear: Rival's Headband (Head), overworld layer**  
+**PLY-GEAR-SAK-01-W: Gear: Sakura Kimono Set (Full Outfit), overworld layer**  
 Final size: 384 x 576. File: `assets/player/PLY-GEAR-SAK-01-W.png`  
 _Gear piece GEAR-SAK-01 (Sakuraden). Icon: GEAR-SAK-01 in Section 7._
-
-```
-Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. EDIT of the uploaded guide image PLY-GUIDE-W (3 x 3 cells, a flat green body in every cell). Keep the image size, the cells and the green body exactly where they are. Draw ONLY the following on top of the green body in every one of the 9 frames, matching each frame's direction and step: ONLY the Rival's Headband, worn on the head (over the hair; hats hide the hair top): a rival's headband in Sakuraden style (design it from its name; in the game it gives: Taro's spare headband. Ki-type Echoes earn 15% more EXP.). Realm style: Sakuraden (cherry-blossom pink, neon cyan, ink black and gold). An original design, no famous character's costume or emblem. Draw it in full color. Leave everything else untouched.
-```
-
-**PLY-GEAR-SAK-01-P: Gear: Rival's Headband (Head), pose layer**  
-Final size: 512 x 768. File: `assets/player/PLY-GEAR-SAK-01-W_pose.png`  
-_Gear piece GEAR-SAK-01 (Sakuraden). Icon: GEAR-SAK-01 in Section 7._
-
-```
-Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. EDIT of the uploaded guide image PLY-GUIDE-P (one flat green body in the battle/menu pose). Keep the image size and the green body exactly where it is. Draw ONLY the following on top of it: ONLY the Rival's Headband, worn on the head (over the hair; hats hide the hair top): a rival's headband in Sakuraden style (design it from its name; in the game it gives: Taro's spare headband. Ki-type Echoes earn 15% more EXP.). Realm style: Sakuraden (cherry-blossom pink, neon cyan, ink black and gold). An original design, no famous character's costume or emblem. Draw it in full color. Leave everything else untouched.
-```
-
-**PLY-GEAR-SAK-02-W: Gear: Sakura Sandals (Shoes), overworld layer**  
-Final size: 384 x 576. File: `assets/player/PLY-GEAR-SAK-02-W.png`  
-_Gear piece GEAR-SAK-02 (Sakuraden). Icon: GEAR-SAK-02 in Section 7._
-
-```
-Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. EDIT of the uploaded guide image PLY-GUIDE-W (3 x 3 cells, a flat green body in every cell). Keep the image size, the cells and the green body exactly where they are. Draw ONLY the following on top of the green body in every one of the 9 frames, matching each frame's direction and step: ONLY the Sakura Sandals, worn on the feet: a sakura sandals in Sakuraden style (design it from its name; in the game it gives: Light wooden sandals. You run 15% faster.). Realm style: Sakuraden (cherry-blossom pink, neon cyan, ink black and gold). An original design, no famous character's costume or emblem. Draw it in full color. Leave everything else untouched.
-```
-
-**PLY-GEAR-SAK-02-P: Gear: Sakura Sandals (Shoes), pose layer**  
-Final size: 512 x 768. File: `assets/player/PLY-GEAR-SAK-02-W_pose.png`  
-_Gear piece GEAR-SAK-02 (Sakuraden). Icon: GEAR-SAK-02 in Section 7._
-
-```
-Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. EDIT of the uploaded guide image PLY-GUIDE-P (one flat green body in the battle/menu pose). Keep the image size and the green body exactly where it is. Draw ONLY the following on top of it: ONLY the Sakura Sandals, worn on the feet: a sakura sandals in Sakuraden style (design it from its name; in the game it gives: Light wooden sandals. You run 15% faster.). Realm style: Sakuraden (cherry-blossom pink, neon cyan, ink black and gold). An original design, no famous character's costume or emblem. Draw it in full color. Leave everything else untouched.
-```
-
-**PLY-GEAR-SAK-03-W: Gear: Blossom Scarf (Accessory), overworld layer**  
-Final size: 384 x 576. File: `assets/player/PLY-GEAR-SAK-03-W.png`  
-_Gear piece GEAR-SAK-03 (Sakuraden). Icon: GEAR-SAK-03 in Section 7._
-
-```
-Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. EDIT of the uploaded guide image PLY-GUIDE-W (3 x 3 cells, a flat green body in every cell). Keep the image size, the cells and the green body exactly where they are. Draw ONLY the following on top of the green body in every one of the 9 frames, matching each frame's direction and step: ONLY the Blossom Scarf, worn as a small accessory (neck, wrist, belt or chest): a blossom scarf in Sakuraden style (design it from its name; in the game it gives: Woven by Grandma Fumiko. Ink works 15% better in Sakuraden.). Realm style: Sakuraden (cherry-blossom pink, neon cyan, ink black and gold). An original design, no famous character's costume or emblem. Draw it in full color. Leave everything else untouched.
-```
-
-**PLY-GEAR-SAK-03-P: Gear: Blossom Scarf (Accessory), pose layer**  
-Final size: 512 x 768. File: `assets/player/PLY-GEAR-SAK-03-W_pose.png`  
-_Gear piece GEAR-SAK-03 (Sakuraden). Icon: GEAR-SAK-03 in Section 7._
-
-```
-Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. EDIT of the uploaded guide image PLY-GUIDE-P (one flat green body in the battle/menu pose). Keep the image size and the green body exactly where it is. Draw ONLY the following on top of it: ONLY the Blossom Scarf, worn as a small accessory (neck, wrist, belt or chest): a blossom scarf in Sakuraden style (design it from its name; in the game it gives: Woven by Grandma Fumiko. Ink works 15% better in Sakuraden.). Realm style: Sakuraden (cherry-blossom pink, neon cyan, ink black and gold). An original design, no famous character's costume or emblem. Draw it in full color. Leave everything else untouched.
-```
-
-**PLY-GEAR-SAK-04-W: Gear: Petal Hairpin (Head), overworld layer**  
-Final size: 384 x 576. File: `assets/player/PLY-GEAR-SAK-04-W.png`  
-_Gear piece GEAR-SAK-04 (Sakuraden). Icon: GEAR-SAK-04 in Section 7._
-
-```
-Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. EDIT of the uploaded guide image PLY-GUIDE-W (3 x 3 cells, a flat green body in every cell). Keep the image size, the cells and the green body exactly where they are. Draw ONLY the following on top of the green body in every one of the 9 frames, matching each frame's direction and step: ONLY the Petal Hairpin, worn on the head (over the hair; hats hide the hair top): a petal hairpin in Sakuraden style (design it from its name; in the game it gives: Momo's lucky hairpin. Rare wild Echoes appear a little more often.). Realm style: Sakuraden (cherry-blossom pink, neon cyan, ink black and gold). An original design, no famous character's costume or emblem. Draw it in full color. Leave everything else untouched.
-```
-
-**PLY-GEAR-SAK-04-P: Gear: Petal Hairpin (Head), pose layer**  
-Final size: 512 x 768. File: `assets/player/PLY-GEAR-SAK-04-W_pose.png`  
-_Gear piece GEAR-SAK-04 (Sakuraden). Icon: GEAR-SAK-04 in Section 7._
-
-```
-Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. EDIT of the uploaded guide image PLY-GUIDE-P (one flat green body in the battle/menu pose). Keep the image size and the green body exactly where it is. Draw ONLY the following on top of it: ONLY the Petal Hairpin, worn on the head (over the hair; hats hide the hair top): a petal hairpin in Sakuraden style (design it from its name; in the game it gives: Momo's lucky hairpin. Rare wild Echoes appear a little more often.). Realm style: Sakuraden (cherry-blossom pink, neon cyan, ink black and gold). An original design, no famous character's costume or emblem. Draw it in full color. Leave everything else untouched.
-```
-
-**PLY-GEAR-SAK-05-W: Gear: Dojo Gi (Top), overworld layer**  
-Final size: 384 x 576. File: `assets/player/PLY-GEAR-SAK-05-W.png`  
-_Gear piece GEAR-SAK-05 (Sakuraden). Icon: GEAR-SAK-05 in Section 7._
-
-```
-Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. EDIT of the uploaded guide image PLY-GUIDE-W (3 x 3 cells, a flat green body in every cell). Keep the image size, the cells and the green body exactly where they are. Draw ONLY the following on top of the green body in every one of the 9 frames, matching each frame's direction and step: ONLY the Dojo Gi, worn on the torso and arms (over the shirt): a dojo gi in Sakuraden style (design it from its name; in the game it gives: A real training gi from Sensei Hayate. All your Echoes earn 10% more EXP.). Realm style: Sakuraden (cherry-blossom pink, neon cyan, ink black and gold). An original design, no famous character's costume or emblem. Draw it in full color. Leave everything else untouched.
-```
-
-**PLY-GEAR-SAK-05-P: Gear: Dojo Gi (Top), pose layer**  
-Final size: 512 x 768. File: `assets/player/PLY-GEAR-SAK-05-W_pose.png`  
-_Gear piece GEAR-SAK-05 (Sakuraden). Icon: GEAR-SAK-05 in Section 7._
-
-```
-Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. EDIT of the uploaded guide image PLY-GUIDE-P (one flat green body in the battle/menu pose). Keep the image size and the green body exactly where it is. Draw ONLY the following on top of it: ONLY the Dojo Gi, worn on the torso and arms (over the shirt): a dojo gi in Sakuraden style (design it from its name; in the game it gives: A real training gi from Sensei Hayate. All your Echoes earn 10% more EXP.). Realm style: Sakuraden (cherry-blossom pink, neon cyan, ink black and gold). An original design, no famous character's costume or emblem. Draw it in full color. Leave everything else untouched.
-```
-
-### Gear Prologue Village
-
-**PLY-GEAR-PRO-04-W: Gear: Ink Satchel (Back), overworld layer**  
-Final size: 384 x 576. File: `assets/player/PLY-GEAR-PRO-04-W.png`  
-_Gear piece GEAR-PRO-04 (Prologue Village). Icon: GEAR-PRO-04 in Section 7._
-
-```
-Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. EDIT of the uploaded guide image PLY-GUIDE-W (3 x 3 cells, a flat green body in every cell). Keep the image size, the cells and the green body exactly where they are. Draw ONLY the following on top of the green body in every one of the 9 frames, matching each frame's direction and step: ONLY the Ink Satchel, worn on the back (it shows behind the body facing down and left, and covers the back facing up): a ink satchel in Prologue Village style (design it from its name; in the game it gives: A sturdy satchel. Ink works 5% better everywhere.). Realm style: Prologue Village (cozy storybook colors: cream paper, ink blue, wheat gold, soft meadow green and rose pink). An original design, no famous character's costume or emblem. Draw it in full color. Leave everything else untouched.
-```
-
-**PLY-GEAR-PRO-04-P: Gear: Ink Satchel (Back), pose layer**  
-Final size: 512 x 768. File: `assets/player/PLY-GEAR-PRO-04-W_pose.png`  
-_Gear piece GEAR-PRO-04 (Prologue Village). Icon: GEAR-PRO-04 in Section 7._
-
-```
-Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. EDIT of the uploaded guide image PLY-GUIDE-P (one flat green body in the battle/menu pose). Keep the image size and the green body exactly where it is. Draw ONLY the following on top of it: ONLY the Ink Satchel, worn on the back (it shows behind the body facing down and left, and covers the back facing up): a ink satchel in Prologue Village style (design it from its name; in the game it gives: A sturdy satchel. Ink works 5% better everywhere.). Realm style: Prologue Village (cozy storybook colors: cream paper, ink blue, wheat gold, soft meadow green and rose pink). An original design, no famous character's costume or emblem. Draw it in full color. Leave everything else untouched.
-```
-
-**PLY-GEAR-PRO-05-W: Gear: Merchant's Badge (Accessory), overworld layer**  
-Final size: 384 x 576. File: `assets/player/PLY-GEAR-PRO-05-W.png`  
-_Gear piece GEAR-PRO-05 (Prologue Village). Icon: GEAR-PRO-05 in Section 7._
-
-```
-Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. EDIT of the uploaded guide image PLY-GUIDE-W (3 x 3 cells, a flat green body in every cell). Keep the image size, the cells and the green body exactly where they are. Draw ONLY the following on top of the green body in every one of the 9 frames, matching each frame's direction and step: ONLY the Merchant's Badge, worn as a small accessory (neck, wrist, belt or chest): a merchant's badge in Prologue Village style (design it from its name; in the game it gives: Shopkeepers like you. Shop prices are 10% lower.). Realm style: Prologue Village (cozy storybook colors: cream paper, ink blue, wheat gold, soft meadow green and rose pink). An original design, no famous character's costume or emblem. Draw it in full color. Leave everything else untouched.
-```
-
-**PLY-GEAR-PRO-05-P: Gear: Merchant's Badge (Accessory), pose layer**  
-Final size: 512 x 768. File: `assets/player/PLY-GEAR-PRO-05-W_pose.png`  
-_Gear piece GEAR-PRO-05 (Prologue Village). Icon: GEAR-PRO-05 in Section 7._
-
-```
-Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. EDIT of the uploaded guide image PLY-GUIDE-P (one flat green body in the battle/menu pose). Keep the image size and the green body exactly where it is. Draw ONLY the following on top of it: ONLY the Merchant's Badge, worn as a small accessory (neck, wrist, belt or chest): a merchant's badge in Prologue Village style (design it from its name; in the game it gives: Shopkeepers like you. Shop prices are 10% lower.). Realm style: Prologue Village (cozy storybook colors: cream paper, ink blue, wheat gold, soft meadow green and rose pink). An original design, no famous character's costume or emblem. Draw it in full color. Leave everything else untouched.
-```
-
-**PLY-GEAR-PRO-06-W: Gear: Explorer Shorts (Bottom), overworld layer**  
-Final size: 384 x 576. File: `assets/player/PLY-GEAR-PRO-06-W.png`  
-_Gear piece GEAR-PRO-06 (Prologue Village). Icon: GEAR-PRO-06 in Section 7._
-
-```
-Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. EDIT of the uploaded guide image PLY-GUIDE-W (3 x 3 cells, a flat green body in every cell). Keep the image size, the cells and the green body exactly where they are. Draw ONLY the following on top of the green body in every one of the 9 frames, matching each frame's direction and step: ONLY the Explorer Shorts, worn on the hips and legs: a explorer shorts in Prologue Village style (design it from its name; in the game it gives: Comfy shorts. You run 5% faster.). Realm style: Prologue Village (cozy storybook colors: cream paper, ink blue, wheat gold, soft meadow green and rose pink). An original design, no famous character's costume or emblem. Draw it in full color. Leave everything else untouched.
-```
-
-**PLY-GEAR-PRO-06-P: Gear: Explorer Shorts (Bottom), pose layer**  
-Final size: 512 x 768. File: `assets/player/PLY-GEAR-PRO-06-W_pose.png`  
-_Gear piece GEAR-PRO-06 (Prologue Village). Icon: GEAR-PRO-06 in Section 7._
-
-```
-Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. EDIT of the uploaded guide image PLY-GUIDE-P (one flat green body in the battle/menu pose). Keep the image size and the green body exactly where it is. Draw ONLY the following on top of it: ONLY the Explorer Shorts, worn on the hips and legs: a explorer shorts in Prologue Village style (design it from its name; in the game it gives: Comfy shorts. You run 5% faster.). Realm style: Prologue Village (cozy storybook colors: cream paper, ink blue, wheat gold, soft meadow green and rose pink). An original design, no famous character's costume or emblem. Draw it in full color. Leave everything else untouched.
-```
-
-### Gear Sakuraden
-
-**PLY-GEAR-SAK-06-W: Gear: Sakura Kimono Set (Full Outfit), overworld layer**  
-Final size: 384 x 576. File: `assets/player/PLY-GEAR-SAK-06-W.png`  
-_Gear piece GEAR-SAK-06 (Sakuraden). Icon: GEAR-SAK-06 in Section 7._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. EDIT of the uploaded guide image PLY-GUIDE-W (3 x 3 cells, a flat green body in every cell). Keep the image size, the cells and the green body exactly where they are. Draw ONLY the following on top of the green body in every one of the 9 frames, matching each frame's direction and step: ONLY the Sakura Kimono Set, worn as a full outfit covering the torso, arms, hips and legs: a sakura kimono set in Sakuraden style (design it from its name; in the game it gives: +10% Ink success in Sakuraden). Realm style: Sakuraden (cherry-blossom pink, neon cyan, ink black and gold). An original design, no famous character's costume or emblem. Draw it in full color. Leave everything else untouched.
 ```
 
-**PLY-GEAR-SAK-06-P: Gear: Sakura Kimono Set (Full Outfit), pose layer**  
-Final size: 512 x 768. File: `assets/player/PLY-GEAR-SAK-06-W_pose.png`  
-_Gear piece GEAR-SAK-06 (Sakuraden). Icon: GEAR-SAK-06 in Section 7._
+**PLY-GEAR-SAK-01-P: Gear: Sakura Kimono Set (Full Outfit), pose layer**  
+Final size: 512 x 768. File: `assets/player/PLY-GEAR-SAK-01-W_pose.png`  
+_Gear piece GEAR-SAK-01 (Sakuraden). Icon: GEAR-SAK-01 in Section 7._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. EDIT of the uploaded guide image PLY-GUIDE-P (one flat green body in the battle/menu pose). Keep the image size and the green body exactly where it is. Draw ONLY the following on top of it: ONLY the Sakura Kimono Set, worn as a full outfit covering the torso, arms, hips and legs: a sakura kimono set in Sakuraden style (design it from its name; in the game it gives: +10% Ink success in Sakuraden). Realm style: Sakuraden (cherry-blossom pink, neon cyan, ink black and gold). An original design, no famous character's costume or emblem. Draw it in full color. Leave everything else untouched.
 ```
 
-**PLY-GEAR-SAK-07-W: Gear: Dojo Hachimaki (Head), overworld layer**  
-Final size: 384 x 576. File: `assets/player/PLY-GEAR-SAK-07-W.png`  
-_Gear piece GEAR-SAK-07 (Sakuraden). Icon: GEAR-SAK-07 in Section 7._
+**PLY-GEAR-SAK-02-W: Gear: Dojo Hachimaki (Head), overworld layer**  
+Final size: 384 x 576. File: `assets/player/PLY-GEAR-SAK-02-W.png`  
+_Gear piece GEAR-SAK-02 (Sakuraden). Icon: GEAR-SAK-02 in Section 7._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. EDIT of the uploaded guide image PLY-GUIDE-W (3 x 3 cells, a flat green body in every cell). Keep the image size, the cells and the green body exactly where they are. Draw ONLY the following on top of the green body in every one of the 9 frames, matching each frame's direction and step: ONLY the Dojo Hachimaki, worn on the head (over the hair; hats hide the hair top): a dojo hachimaki in Sakuraden style (design it from its name; in the game it gives: Ki-type Echoes earn +10% EXP in Sakuraden). Realm style: Sakuraden (cherry-blossom pink, neon cyan, ink black and gold). An original design, no famous character's costume or emblem. Draw it in full color. Leave everything else untouched.
 ```
 
-**PLY-GEAR-SAK-07-P: Gear: Dojo Hachimaki (Head), pose layer**  
-Final size: 512 x 768. File: `assets/player/PLY-GEAR-SAK-07-W_pose.png`  
-_Gear piece GEAR-SAK-07 (Sakuraden). Icon: GEAR-SAK-07 in Section 7._
+**PLY-GEAR-SAK-02-P: Gear: Dojo Hachimaki (Head), pose layer**  
+Final size: 512 x 768. File: `assets/player/PLY-GEAR-SAK-02-W_pose.png`  
+_Gear piece GEAR-SAK-02 (Sakuraden). Icon: GEAR-SAK-02 in Section 7._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. EDIT of the uploaded guide image PLY-GUIDE-P (one flat green body in the battle/menu pose). Keep the image size and the green body exactly where it is. Draw ONLY the following on top of it: ONLY the Dojo Hachimaki, worn on the head (over the hair; hats hide the hair top): a dojo hachimaki in Sakuraden style (design it from its name; in the game it gives: Ki-type Echoes earn +10% EXP in Sakuraden). Realm style: Sakuraden (cherry-blossom pink, neon cyan, ink black and gold). An original design, no famous character's costume or emblem. Draw it in full color. Leave everything else untouched.
 ```
 
-**PLY-GEAR-SAK-08-W: Gear: Wave-Pattern Haori (Back), overworld layer**  
-Final size: 384 x 576. File: `assets/player/PLY-GEAR-SAK-08-W.png`  
-_Gear piece GEAR-SAK-08 (Sakuraden). Icon: GEAR-SAK-08 in Section 7._
+**PLY-GEAR-SAK-03-W: Gear: Wave-Pattern Haori (Back), overworld layer**  
+Final size: 384 x 576. File: `assets/player/PLY-GEAR-SAK-03-W.png`  
+_Gear piece GEAR-SAK-03 (Sakuraden). Icon: GEAR-SAK-03 in Section 7._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. EDIT of the uploaded guide image PLY-GUIDE-W (3 x 3 cells, a flat green body in every cell). Keep the image size, the cells and the green body exactly where they are. Draw ONLY the following on top of the green body in every one of the 9 frames, matching each frame's direction and step: ONLY the Wave-Pattern Haori, worn on the back (it shows behind the body facing down and left, and covers the back facing up): a wave-pattern haori in Sakuraden style (design it from its name; in the game it gives: Wild Ki-type Echoes appear more often in Sakuraden). Realm style: Sakuraden (cherry-blossom pink, neon cyan, ink black and gold). An original design, no famous character's costume or emblem. Draw it in full color. Leave everything else untouched.
 ```
 
-**PLY-GEAR-SAK-08-P: Gear: Wave-Pattern Haori (Back), pose layer**  
-Final size: 512 x 768. File: `assets/player/PLY-GEAR-SAK-08-W_pose.png`  
-_Gear piece GEAR-SAK-08 (Sakuraden). Icon: GEAR-SAK-08 in Section 7._
+**PLY-GEAR-SAK-03-P: Gear: Wave-Pattern Haori (Back), pose layer**  
+Final size: 512 x 768. File: `assets/player/PLY-GEAR-SAK-03-W_pose.png`  
+_Gear piece GEAR-SAK-03 (Sakuraden). Icon: GEAR-SAK-03 in Section 7._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. EDIT of the uploaded guide image PLY-GUIDE-P (one flat green body in the battle/menu pose). Keep the image size and the green body exactly where it is. Draw ONLY the following on top of it: ONLY the Wave-Pattern Haori, worn on the back (it shows behind the body facing down and left, and covers the back facing up): a wave-pattern haori in Sakuraden style (design it from its name; in the game it gives: Wild Ki-type Echoes appear more often in Sakuraden). Realm style: Sakuraden (cherry-blossom pink, neon cyan, ink black and gold). An original design, no famous character's costume or emblem. Draw it in full color. Leave everything else untouched.
 ```
 
-**PLY-GEAR-SAK-09-W: Gear: Kagemori Shadow Wrap (Top), overworld layer**  
-Final size: 384 x 576. File: `assets/player/PLY-GEAR-SAK-09-W.png`  
-_Gear piece GEAR-SAK-09 (Sakuraden). Icon: GEAR-SAK-09 in Section 7._
+**PLY-GEAR-SAK-04-W: Gear: Kagemori Shadow Wrap (Top), overworld layer**  
+Final size: 384 x 576. File: `assets/player/PLY-GEAR-SAK-04-W.png`  
+_Gear piece GEAR-SAK-04 (Sakuraden). Icon: GEAR-SAK-04 in Section 7._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. EDIT of the uploaded guide image PLY-GUIDE-W (3 x 3 cells, a flat green body in every cell). Keep the image size, the cells and the green body exactly where they are. Draw ONLY the following on top of the green body in every one of the 9 frames, matching each frame's direction and step: ONLY the Kagemori Shadow Wrap, worn on the torso and arms (over the shirt): a kagemori shadow wrap in Sakuraden style (design it from its name; in the game it gives: Patrols and wild Echoes notice you from shorter distances (stealth sections are easier; fewer random encounters while walking)). Realm style: Sakuraden (cherry-blossom pink, neon cyan, ink black and gold). An original design, no famous character's costume or emblem. Draw it in full color. Leave everything else untouched.
 ```
 
-**PLY-GEAR-SAK-09-P: Gear: Kagemori Shadow Wrap (Top), pose layer**  
-Final size: 512 x 768. File: `assets/player/PLY-GEAR-SAK-09-W_pose.png`  
-_Gear piece GEAR-SAK-09 (Sakuraden). Icon: GEAR-SAK-09 in Section 7._
+**PLY-GEAR-SAK-04-P: Gear: Kagemori Shadow Wrap (Top), pose layer**  
+Final size: 512 x 768. File: `assets/player/PLY-GEAR-SAK-04-W_pose.png`  
+_Gear piece GEAR-SAK-04 (Sakuraden). Icon: GEAR-SAK-04 in Section 7._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. EDIT of the uploaded guide image PLY-GUIDE-P (one flat green body in the battle/menu pose). Keep the image size and the green body exactly where it is. Draw ONLY the following on top of it: ONLY the Kagemori Shadow Wrap, worn on the torso and arms (over the shirt): a kagemori shadow wrap in Sakuraden style (design it from its name; in the game it gives: Patrols and wild Echoes notice you from shorter distances (stealth sections are easier; fewer random encounters while walking)). Realm style: Sakuraden (cherry-blossom pink, neon cyan, ink black and gold). An original design, no famous character's costume or emblem. Draw it in full color. Leave everything else untouched.
 ```
 
-**PLY-GEAR-SAK-10-W: Gear: Ward Watch Cloak (Back), overworld layer**  
-Final size: 384 x 576. File: `assets/player/PLY-GEAR-SAK-10-W.png`  
-_Gear piece GEAR-SAK-10 (Sakuraden). Icon: GEAR-SAK-10 in Section 7._
+**PLY-GEAR-SAK-05-W: Gear: Ward Watch Cloak (Back), overworld layer**  
+Final size: 384 x 576. File: `assets/player/PLY-GEAR-SAK-05-W.png`  
+_Gear piece GEAR-SAK-05 (Sakuraden). Icon: GEAR-SAK-05 in Section 7._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. EDIT of the uploaded guide image PLY-GUIDE-W (3 x 3 cells, a flat green body in every cell). Keep the image size, the cells and the green body exactly where they are. Draw ONLY the following on top of the green body in every one of the 9 frames, matching each frame's direction and step: ONLY the Ward Watch Cloak, worn on the back (it shows behind the body facing down and left, and covers the back facing up): a ward watch cloak in Sakuraden style (design it from its name; in the game it gives: Field ability Grapple Line: zip across the marked gaps in Kabegaki Ward and the Rerun Archive). Realm style: Sakuraden (cherry-blossom pink, neon cyan, ink black and gold). An original design, no famous character's costume or emblem. Draw it in full color. Leave everything else untouched.
 ```
 
-**PLY-GEAR-SAK-10-P: Gear: Ward Watch Cloak (Back), pose layer**  
-Final size: 512 x 768. File: `assets/player/PLY-GEAR-SAK-10-W_pose.png`  
-_Gear piece GEAR-SAK-10 (Sakuraden). Icon: GEAR-SAK-10 in Section 7._
+**PLY-GEAR-SAK-05-P: Gear: Ward Watch Cloak (Back), pose layer**  
+Final size: 512 x 768. File: `assets/player/PLY-GEAR-SAK-05-W_pose.png`  
+_Gear piece GEAR-SAK-05 (Sakuraden). Icon: GEAR-SAK-05 in Section 7._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. EDIT of the uploaded guide image PLY-GUIDE-P (one flat green body in the battle/menu pose). Keep the image size and the green body exactly where it is. Draw ONLY the following on top of it: ONLY the Ward Watch Cloak, worn on the back (it shows behind the body facing down and left, and covers the back facing up): a ward watch cloak in Sakuraden style (design it from its name; in the game it gives: Field ability Grapple Line: zip across the marked gaps in Kabegaki Ward and the Rerun Archive). Realm style: Sakuraden (cherry-blossom pink, neon cyan, ink black and gold). An original design, no famous character's costume or emblem. Draw it in full color. Leave everything else untouched.
 ```
 
-**PLY-GEAR-SAK-11-W: Gear: Rooftop Runners (Shoes), overworld layer**  
-Final size: 384 x 576. File: `assets/player/PLY-GEAR-SAK-11-W.png`  
-_Gear piece GEAR-SAK-11 (Sakuraden). Icon: GEAR-SAK-11 in Section 7._
+**PLY-GEAR-SAK-06-W: Gear: Rooftop Runners (Shoes), overworld layer**  
+Final size: 384 x 576. File: `assets/player/PLY-GEAR-SAK-06-W.png`  
+_Gear piece GEAR-SAK-06 (Sakuraden). Icon: GEAR-SAK-06 in Section 7._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. EDIT of the uploaded guide image PLY-GUIDE-W (3 x 3 cells, a flat green body in every cell). Keep the image size, the cells and the green body exactly where they are. Draw ONLY the following on top of the green body in every one of the 9 frames, matching each frame's direction and step: ONLY the Rooftop Runners, worn on the feet: a rooftop runners in Sakuraden style (design it from its name; in the game it gives: Run 25% faster everywhere. Field ability Rooftop Dash: cross marked rooftop gaps in Kizuna City (5 hidden chests, 2 shortcuts)). Realm style: Sakuraden (cherry-blossom pink, neon cyan, ink black and gold). An original design, no famous character's costume or emblem. Draw it in full color. Leave everything else untouched.
 ```
 
-**PLY-GEAR-SAK-11-P: Gear: Rooftop Runners (Shoes), pose layer**  
-Final size: 512 x 768. File: `assets/player/PLY-GEAR-SAK-11-W_pose.png`  
-_Gear piece GEAR-SAK-11 (Sakuraden). Icon: GEAR-SAK-11 in Section 7._
+**PLY-GEAR-SAK-06-P: Gear: Rooftop Runners (Shoes), pose layer**  
+Final size: 512 x 768. File: `assets/player/PLY-GEAR-SAK-06-W_pose.png`  
+_Gear piece GEAR-SAK-06 (Sakuraden). Icon: GEAR-SAK-06 in Section 7._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. EDIT of the uploaded guide image PLY-GUIDE-P (one flat green body in the battle/menu pose). Keep the image size and the green body exactly where it is. Draw ONLY the following on top of it: ONLY the Rooftop Runners, worn on the feet: a rooftop runners in Sakuraden style (design it from its name; in the game it gives: Run 25% faster everywhere. Field ability Rooftop Dash: cross marked rooftop gaps in Kizuna City (5 hidden chests, 2 shortcuts)). Realm style: Sakuraden (cherry-blossom pink, neon cyan, ink black and gold). An original design, no famous character's costume or emblem. Draw it in full color. Leave everything else untouched.
 ```
 
-**PLY-GEAR-SAK-12-W: Gear: Courier Broom Charm (Back), overworld layer**  
-Final size: 384 x 576. File: `assets/player/PLY-GEAR-SAK-12-W.png`  
-_Gear piece GEAR-SAK-12 (Sakuraden). Icon: GEAR-SAK-12 in Section 7._
+**PLY-GEAR-SAK-07-W: Gear: Courier Broom Charm (Back), overworld layer**  
+Final size: 384 x 576. File: `assets/player/PLY-GEAR-SAK-07-W.png`  
+_Gear piece GEAR-SAK-07 (Sakuraden). Icon: GEAR-SAK-07 in Section 7._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. EDIT of the uploaded guide image PLY-GUIDE-W (3 x 3 cells, a flat green body in every cell). Keep the image size, the cells and the green body exactly where they are. Draw ONLY the following on top of the green body in every one of the 9 frames, matching each frame's direction and step: ONLY the Courier Broom Charm, worn on the back (it shows behind the body facing down and left, and covers the back facing up): a courier broom charm in Sakuraden style (design it from its name; in the game it gives: Field ability Broom Hop: glide off ledges and piers and hop short water gaps in Shiokaze Harbor without Surf). Realm style: Sakuraden (cherry-blossom pink, neon cyan, ink black and gold). An original design, no famous character's costume or emblem. Draw it in full color. Leave everything else untouched.
 ```
 
-**PLY-GEAR-SAK-12-P: Gear: Courier Broom Charm (Back), pose layer**  
-Final size: 512 x 768. File: `assets/player/PLY-GEAR-SAK-12-W_pose.png`  
-_Gear piece GEAR-SAK-12 (Sakuraden). Icon: GEAR-SAK-12 in Section 7._
+**PLY-GEAR-SAK-07-P: Gear: Courier Broom Charm (Back), pose layer**  
+Final size: 512 x 768. File: `assets/player/PLY-GEAR-SAK-07-W_pose.png`  
+_Gear piece GEAR-SAK-07 (Sakuraden). Icon: GEAR-SAK-07 in Section 7._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. EDIT of the uploaded guide image PLY-GUIDE-P (one flat green body in the battle/menu pose). Keep the image size and the green body exactly where it is. Draw ONLY the following on top of it: ONLY the Courier Broom Charm, worn on the back (it shows behind the body facing down and left, and covers the back facing up): a courier broom charm in Sakuraden style (design it from its name; in the game it gives: Field ability Broom Hop: glide off ledges and piers and hop short water gaps in Shiokaze Harbor without Surf). Realm style: Sakuraden (cherry-blossom pink, neon cyan, ink black and gold). An original design, no famous character's costume or emblem. Draw it in full color. Leave everything else untouched.
 ```
 
-**PLY-GEAR-SAK-13-W: Gear: Starfall School Blazer (Top), overworld layer**  
-Final size: 384 x 576. File: `assets/player/PLY-GEAR-SAK-13-W.png`  
-_Gear piece GEAR-SAK-13 (Sakuraden). Icon: GEAR-SAK-13 in Section 7._
+**PLY-GEAR-SAK-08-W: Gear: Starfall School Blazer (Top), overworld layer**  
+Final size: 384 x 576. File: `assets/player/PLY-GEAR-SAK-08-W.png`  
+_Gear piece GEAR-SAK-08 (Sakuraden). Icon: GEAR-SAK-08 in Section 7._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. EDIT of the uploaded guide image PLY-GUIDE-W (3 x 3 cells, a flat green body in every cell). Keep the image size, the cells and the green body exactly where they are. Draw ONLY the following on top of the green body in every one of the 9 frames, matching each frame's direction and step: ONLY the Starfall School Blazer, worn on the torso and arms (over the shirt): a starfall school blazer in Sakuraden style (design it from its name; in the game it gives: 10% off at every shop in Sakuraden). Realm style: Sakuraden (cherry-blossom pink, neon cyan, ink black and gold). An original design, no famous character's costume or emblem. Draw it in full color. Leave everything else untouched.
 ```
 
-**PLY-GEAR-SAK-13-P: Gear: Starfall School Blazer (Top), pose layer**  
-Final size: 512 x 768. File: `assets/player/PLY-GEAR-SAK-13-W_pose.png`  
-_Gear piece GEAR-SAK-13 (Sakuraden). Icon: GEAR-SAK-13 in Section 7._
+**PLY-GEAR-SAK-08-P: Gear: Starfall School Blazer (Top), pose layer**  
+Final size: 512 x 768. File: `assets/player/PLY-GEAR-SAK-08-W_pose.png`  
+_Gear piece GEAR-SAK-08 (Sakuraden). Icon: GEAR-SAK-08 in Section 7._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. EDIT of the uploaded guide image PLY-GUIDE-P (one flat green body in the battle/menu pose). Keep the image size and the green body exactly where it is. Draw ONLY the following on top of it: ONLY the Starfall School Blazer, worn on the torso and arms (over the shirt): a starfall school blazer in Sakuraden style (design it from its name; in the game it gives: 10% off at every shop in Sakuraden). Realm style: Sakuraden (cherry-blossom pink, neon cyan, ink black and gold). An original design, no famous character's costume or emblem. Draw it in full color. Leave everything else untouched.
 ```
 
-**PLY-GEAR-SAK-14-W: Gear: Idol Stage Ribbon (Accessory), overworld layer**  
-Final size: 384 x 576. File: `assets/player/PLY-GEAR-SAK-14-W.png`  
-_Gear piece GEAR-SAK-14 (Sakuraden). Icon: GEAR-SAK-14 in Section 7._
+**PLY-GEAR-SAK-09-W: Gear: Idol Stage Ribbon (Accessory), overworld layer**  
+Final size: 384 x 576. File: `assets/player/PLY-GEAR-SAK-09-W.png`  
+_Gear piece GEAR-SAK-09 (Sakuraden). Icon: GEAR-SAK-09 in Section 7._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. EDIT of the uploaded guide image PLY-GUIDE-W (3 x 3 cells, a flat green body in every cell). Keep the image size, the cells and the green body exactly where they are. Draw ONLY the following on top of the green body in every one of the 9 frames, matching each frame's direction and step: ONLY the Idol Stage Ribbon, worn as a small accessory (neck, wrist, belt or chest): a idol stage ribbon in Sakuraden style (design it from its name; in the game it gives: Wild Radiant-type Echoes appear more often in Sakuraden). Realm style: Sakuraden (cherry-blossom pink, neon cyan, ink black and gold). An original design, no famous character's costume or emblem. Draw it in full color. Leave everything else untouched.
 ```
 
-**PLY-GEAR-SAK-14-P: Gear: Idol Stage Ribbon (Accessory), pose layer**  
-Final size: 512 x 768. File: `assets/player/PLY-GEAR-SAK-14-W_pose.png`  
-_Gear piece GEAR-SAK-14 (Sakuraden). Icon: GEAR-SAK-14 in Section 7._
+**PLY-GEAR-SAK-09-P: Gear: Idol Stage Ribbon (Accessory), pose layer**  
+Final size: 512 x 768. File: `assets/player/PLY-GEAR-SAK-09-W_pose.png`  
+_Gear piece GEAR-SAK-09 (Sakuraden). Icon: GEAR-SAK-09 in Section 7._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. EDIT of the uploaded guide image PLY-GUIDE-P (one flat green body in the battle/menu pose). Keep the image size and the green body exactly where it is. Draw ONLY the following on top of it: ONLY the Idol Stage Ribbon, worn as a small accessory (neck, wrist, belt or chest): a idol stage ribbon in Sakuraden style (design it from its name; in the game it gives: Wild Radiant-type Echoes appear more often in Sakuraden). Realm style: Sakuraden (cherry-blossom pink, neon cyan, ink black and gold). An original design, no famous character's costume or emblem. Draw it in full color. Leave everything else untouched.
 ```
 
-**PLY-GEAR-SAK-15-W: Gear: Pilot Goggles (Head), overworld layer**  
-Final size: 384 x 576. File: `assets/player/PLY-GEAR-SAK-15-W.png`  
-_Gear piece GEAR-SAK-15 (Sakuraden). Icon: GEAR-SAK-15 in Section 7._
+**PLY-GEAR-SAK-10-W: Gear: Pilot Goggles (Head), overworld layer**  
+Final size: 384 x 576. File: `assets/player/PLY-GEAR-SAK-10-W.png`  
+_Gear piece GEAR-SAK-10 (Sakuraden). Icon: GEAR-SAK-10 in Section 7._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. EDIT of the uploaded guide image PLY-GUIDE-W (3 x 3 cells, a flat green body in every cell). Keep the image size, the cells and the green body exactly where they are. Draw ONLY the following on top of the green body in every one of the 9 frames, matching each frame's direction and step: ONLY the Pilot Goggles, worn on the head (over the hair; hats hide the hair top): a pilot goggles in Sakuraden style (design it from its name; in the game it gives: Wild Metal-type Echoes appear more often in Sakuraden; hidden items glint inside the Neon Hangar). Realm style: Sakuraden (cherry-blossom pink, neon cyan, ink black and gold). An original design, no famous character's costume or emblem. Draw it in full color. Leave everything else untouched.
 ```
 
-**PLY-GEAR-SAK-15-P: Gear: Pilot Goggles (Head), pose layer**  
-Final size: 512 x 768. File: `assets/player/PLY-GEAR-SAK-15-W_pose.png`  
-_Gear piece GEAR-SAK-15 (Sakuraden). Icon: GEAR-SAK-15 in Section 7._
+**PLY-GEAR-SAK-10-P: Gear: Pilot Goggles (Head), pose layer**  
+Final size: 512 x 768. File: `assets/player/PLY-GEAR-SAK-10-W_pose.png`  
+_Gear piece GEAR-SAK-10 (Sakuraden). Icon: GEAR-SAK-10 in Section 7._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. EDIT of the uploaded guide image PLY-GUIDE-P (one flat green body in the battle/menu pose). Keep the image size and the green body exactly where it is. Draw ONLY the following on top of it: ONLY the Pilot Goggles, worn on the head (over the hair; hats hide the hair top): a pilot goggles in Sakuraden style (design it from its name; in the game it gives: Wild Metal-type Echoes appear more often in Sakuraden; hidden items glint inside the Neon Hangar). Realm style: Sakuraden (cherry-blossom pink, neon cyan, ink black and gold). An original design, no famous character's costume or emblem. Draw it in full color. Leave everything else untouched.
 ```
 
-**PLY-GEAR-SAK-16-W: Gear: Ronin Straw Hat (Head), overworld layer**  
-Final size: 384 x 576. File: `assets/player/PLY-GEAR-SAK-16-W.png`  
-_Gear piece GEAR-SAK-16 (Sakuraden). Icon: GEAR-SAK-16 in Section 7._
+**PLY-GEAR-SAK-11-W: Gear: Ronin Straw Hat (Head), overworld layer**  
+Final size: 384 x 576. File: `assets/player/PLY-GEAR-SAK-11-W.png`  
+_Gear piece GEAR-SAK-11 (Sakuraden). Icon: GEAR-SAK-11 in Section 7._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. EDIT of the uploaded guide image PLY-GUIDE-W (3 x 3 cells, a flat green body in every cell). Keep the image size, the cells and the green body exactly where they are. Draw ONLY the following on top of the green body in every one of the 9 frames, matching each frame's direction and step: ONLY the Ronin Straw Hat, worn on the head (over the hair; hats hide the hair top): a ronin straw hat in Sakuraden style (design it from its name; in the game it gives: Brawl-type Echoes earn +10% EXP in Sakuraden). Realm style: Sakuraden (cherry-blossom pink, neon cyan, ink black and gold). An original design, no famous character's costume or emblem. Draw it in full color. Leave everything else untouched.
 ```
 
-**PLY-GEAR-SAK-16-P: Gear: Ronin Straw Hat (Head), pose layer**  
-Final size: 512 x 768. File: `assets/player/PLY-GEAR-SAK-16-W_pose.png`  
-_Gear piece GEAR-SAK-16 (Sakuraden). Icon: GEAR-SAK-16 in Section 7._
+**PLY-GEAR-SAK-11-P: Gear: Ronin Straw Hat (Head), pose layer**  
+Final size: 512 x 768. File: `assets/player/PLY-GEAR-SAK-11-W_pose.png`  
+_Gear piece GEAR-SAK-11 (Sakuraden). Icon: GEAR-SAK-11 in Section 7._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. EDIT of the uploaded guide image PLY-GUIDE-P (one flat green body in the battle/menu pose). Keep the image size and the green body exactly where it is. Draw ONLY the following on top of it: ONLY the Ronin Straw Hat, worn on the head (over the hair; hats hide the hair top): a ronin straw hat in Sakuraden style (design it from its name; in the game it gives: Brawl-type Echoes earn +10% EXP in Sakuraden). Realm style: Sakuraden (cherry-blossom pink, neon cyan, ink black and gold). An original design, no famous character's costume or emblem. Draw it in full color. Leave everything else untouched.
 ```
 
-**PLY-GEAR-SAK-17-W: Gear: Winter Camp Beanie (Head), overworld layer**  
-Final size: 384 x 576. File: `assets/player/PLY-GEAR-SAK-17-W.png`  
-_Gear piece GEAR-SAK-17 (Sakuraden). Icon: GEAR-SAK-17 in Section 7._
+**PLY-GEAR-SAK-12-W: Gear: Winter Camp Beanie (Head), overworld layer**  
+Final size: 384 x 576. File: `assets/player/PLY-GEAR-SAK-12-W.png`  
+_Gear piece GEAR-SAK-12 (Sakuraden). Icon: GEAR-SAK-12 in Section 7._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. EDIT of the uploaded guide image PLY-GUIDE-W (3 x 3 cells, a flat green body in every cell). Keep the image size, the cells and the green body exactly where they are. Draw ONLY the following on top of the green body in every one of the 9 frames, matching each frame's direction and step: ONLY the Winter Camp Beanie, worn on the head (over the hair; hats hide the hair top): a winter camp beanie in Sakuraden style (design it from its name; in the game it gives: No slowdown in deep snow; Blaze-type Echoes earn +10% EXP in Sakuraden). Realm style: Sakuraden (cherry-blossom pink, neon cyan, ink black and gold). An original design, no famous character's costume or emblem. Draw it in full color. Leave everything else untouched.
 ```
 
-**PLY-GEAR-SAK-17-P: Gear: Winter Camp Beanie (Head), pose layer**  
-Final size: 512 x 768. File: `assets/player/PLY-GEAR-SAK-17-W_pose.png`  
-_Gear piece GEAR-SAK-17 (Sakuraden). Icon: GEAR-SAK-17 in Section 7._
+**PLY-GEAR-SAK-12-P: Gear: Winter Camp Beanie (Head), pose layer**  
+Final size: 512 x 768. File: `assets/player/PLY-GEAR-SAK-12-W_pose.png`  
+_Gear piece GEAR-SAK-12 (Sakuraden). Icon: GEAR-SAK-12 in Section 7._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. EDIT of the uploaded guide image PLY-GUIDE-P (one flat green body in the battle/menu pose). Keep the image size and the green body exactly where it is. Draw ONLY the following on top of it: ONLY the Winter Camp Beanie, worn on the head (over the hair; hats hide the hair top): a winter camp beanie in Sakuraden style (design it from its name; in the game it gives: No slowdown in deep snow; Blaze-type Echoes earn +10% EXP in Sakuraden). Realm style: Sakuraden (cherry-blossom pink, neon cyan, ink black and gold). An original design, no famous character's costume or emblem. Draw it in full color. Leave everything else untouched.
 ```
 
-**PLY-GEAR-SAK-18-W: Gear: Many-Pocket Cargo Shorts (Bottom), overworld layer**  
-Final size: 384 x 576. File: `assets/player/PLY-GEAR-SAK-18-W.png`  
-_Gear piece GEAR-SAK-18 (Sakuraden). Icon: GEAR-SAK-18 in Section 7._
+**PLY-GEAR-SAK-13-W: Gear: Many-Pocket Cargo Shorts (Bottom), overworld layer**  
+Final size: 384 x 576. File: `assets/player/PLY-GEAR-SAK-13-W.png`  
+_Gear piece GEAR-SAK-13 (Sakuraden). Icon: GEAR-SAK-13 in Section 7._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. EDIT of the uploaded guide image PLY-GUIDE-W (3 x 3 cells, a flat green body in every cell). Keep the image size, the cells and the green body exactly where they are. Draw ONLY the following on top of the green body in every one of the 9 frames, matching each frame's direction and step: ONLY the Many-Pocket Cargo Shorts, worn on the hips and legs: a many-pocket cargo shorts in Sakuraden style (design it from its name; in the game it gives: After a battle, 10% chance to find a bonus item (Rice Ball, Fine Ink, Power Cell, Moon Mochi)). Realm style: Sakuraden (cherry-blossom pink, neon cyan, ink black and gold). An original design, no famous character's costume or emblem. Draw it in full color. Leave everything else untouched.
 ```
 
-**PLY-GEAR-SAK-18-P: Gear: Many-Pocket Cargo Shorts (Bottom), pose layer**  
-Final size: 512 x 768. File: `assets/player/PLY-GEAR-SAK-18-W_pose.png`  
-_Gear piece GEAR-SAK-18 (Sakuraden). Icon: GEAR-SAK-18 in Section 7._
+**PLY-GEAR-SAK-13-P: Gear: Many-Pocket Cargo Shorts (Bottom), pose layer**  
+Final size: 512 x 768. File: `assets/player/PLY-GEAR-SAK-13-W_pose.png`  
+_Gear piece GEAR-SAK-13 (Sakuraden). Icon: GEAR-SAK-13 in Section 7._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. EDIT of the uploaded guide image PLY-GUIDE-P (one flat green body in the battle/menu pose). Keep the image size and the green body exactly where it is. Draw ONLY the following on top of it: ONLY the Many-Pocket Cargo Shorts, worn on the hips and legs: a many-pocket cargo shorts in Sakuraden style (design it from its name; in the game it gives: After a battle, 10% chance to find a bonus item (Rice Ball, Fine Ink, Power Cell, Moon Mochi)). Realm style: Sakuraden (cherry-blossom pink, neon cyan, ink black and gold). An original design, no famous character's costume or emblem. Draw it in full color. Leave everything else untouched.
 ```
 
-**PLY-GEAR-SAK-19-W: Gear: Rerun Remote (Accessory), overworld layer**  
-Final size: 384 x 576. File: `assets/player/PLY-GEAR-SAK-19-W.png`  
-_Gear piece GEAR-SAK-19 (Sakuraden). Icon: GEAR-SAK-19 in Section 7._
+**PLY-GEAR-SAK-14-W: Gear: Rerun Remote (Accessory), overworld layer**  
+Final size: 384 x 576. File: `assets/player/PLY-GEAR-SAK-14-W.png`  
+_Gear piece GEAR-SAK-14 (Sakuraden). Icon: GEAR-SAK-14 in Section 7._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. EDIT of the uploaded guide image PLY-GUIDE-W (3 x 3 cells, a flat green body in every cell). Keep the image size, the cells and the green body exactly where they are. Draw ONLY the following on top of the green body in every one of the 9 frames, matching each frame's direction and step: ONLY the Rerun Remote, worn as a small accessory (neck, wrist, belt or chest): a rerun remote in Sakuraden style (design it from its name; in the game it gives: Rematch any Sakuraden trainer you've beaten, once per in-game day (their team uses your current tier)). Realm style: Sakuraden (cherry-blossom pink, neon cyan, ink black and gold). An original design, no famous character's costume or emblem. Draw it in full color. Leave everything else untouched.
 ```
 
-**PLY-GEAR-SAK-19-P: Gear: Rerun Remote (Accessory), pose layer**  
-Final size: 512 x 768. File: `assets/player/PLY-GEAR-SAK-19-W_pose.png`  
-_Gear piece GEAR-SAK-19 (Sakuraden). Icon: GEAR-SAK-19 in Section 7._
+**PLY-GEAR-SAK-14-P: Gear: Rerun Remote (Accessory), pose layer**  
+Final size: 512 x 768. File: `assets/player/PLY-GEAR-SAK-14-W_pose.png`  
+_Gear piece GEAR-SAK-14 (Sakuraden). Icon: GEAR-SAK-14 in Section 7._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. EDIT of the uploaded guide image PLY-GUIDE-P (one flat green body in the battle/menu pose). Keep the image size and the green body exactly where it is. Draw ONLY the following on top of it: ONLY the Rerun Remote, worn as a small accessory (neck, wrist, belt or chest): a rerun remote in Sakuraden style (design it from its name; in the game it gives: Rematch any Sakuraden trainer you've beaten, once per in-game day (their team uses your current tier)). Realm style: Sakuraden (cherry-blossom pink, neon cyan, ink black and gold). An original design, no famous character's costume or emblem. Draw it in full color. Leave everything else untouched.
 ```
 
-**PLY-GEAR-SAK-20-W: Gear: Drift Geta (Shoes), overworld layer**  
-Final size: 384 x 576. File: `assets/player/PLY-GEAR-SAK-20-W.png`  
-_Gear piece GEAR-SAK-20 (Sakuraden). Icon: GEAR-SAK-20 in Section 7._
+**PLY-GEAR-SAK-15-W: Gear: Drift Geta (Shoes), overworld layer**  
+Final size: 384 x 576. File: `assets/player/PLY-GEAR-SAK-15-W.png`  
+_Gear piece GEAR-SAK-15 (Sakuraden). Icon: GEAR-SAK-15 in Section 7._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. EDIT of the uploaded guide image PLY-GUIDE-W (3 x 3 cells, a flat green body in every cell). Keep the image size, the cells and the green body exactly where they are. Draw ONLY the following on top of the green body in every one of the 9 frames, matching each frame's direction and step: ONLY the Drift Geta, worn on the feet: a drift geta in Sakuraden style (design it from its name; in the game it gives: Field ability Step Slide: slide straight down the Ichiban Steps and Final Arc Peak's marked slopes). Realm style: Sakuraden (cherry-blossom pink, neon cyan, ink black and gold). An original design, no famous character's costume or emblem. Draw it in full color. Leave everything else untouched.
 ```
 
-**PLY-GEAR-SAK-20-P: Gear: Drift Geta (Shoes), pose layer**  
-Final size: 512 x 768. File: `assets/player/PLY-GEAR-SAK-20-W_pose.png`  
-_Gear piece GEAR-SAK-20 (Sakuraden). Icon: GEAR-SAK-20 in Section 7._
+**PLY-GEAR-SAK-15-P: Gear: Drift Geta (Shoes), pose layer**  
+Final size: 512 x 768. File: `assets/player/PLY-GEAR-SAK-15-W_pose.png`  
+_Gear piece GEAR-SAK-15 (Sakuraden). Icon: GEAR-SAK-15 in Section 7._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. EDIT of the uploaded guide image PLY-GUIDE-P (one flat green body in the battle/menu pose). Keep the image size and the green body exactly where it is. Draw ONLY the following on top of it: ONLY the Drift Geta, worn on the feet: a drift geta in Sakuraden style (design it from its name; in the game it gives: Field ability Step Slide: slide straight down the Ichiban Steps and Final Arc Peak's marked slopes). Realm style: Sakuraden (cherry-blossom pink, neon cyan, ink black and gold). An original design, no famous character's costume or emblem. Draw it in full color. Leave everything else untouched.
@@ -2125,6 +1941,186 @@ _Gear piece GEAR-MAR-15 (The Midnight Marquee). Icon: GEAR-MAR-15 in Section 7._
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. EDIT of the uploaded guide image PLY-GUIDE-P (one flat green body in the battle/menu pose). Keep the image size and the green body exactly where it is. Draw ONLY the following on top of it: ONLY the Duskmoth Opera Cape, worn on the back (it shows behind the body facing down and left, and covers the back facing up): A long cape shaped like folded moth wings, dusk-purple outside, lined with a starry gold movie-palace ceiling pattern. A moth-shaped clasp, no collar. Realm style: The Midnight Marquee (blood-moon red, midnight purple, old-film sepia and flickering projector white). An original design, no famous character's costume or emblem. Draw it in full color. Leave everything else untouched.
 ```
 
+### Gear Prologue Village
+
+**PLY-GEAR-PRO-01-W: Gear: Echoweaver Cap (Head), overworld layer**  
+Final size: 384 x 576. File: `assets/player/PLY-GEAR-PRO-01-W.png`  
+_Gear piece GEAR-PRO-01 (Prologue Village). Icon: GEAR-PRO-01 in Section 7._
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. EDIT of the uploaded guide image PLY-GUIDE-W (3 x 3 cells, a flat green body in every cell). Keep the image size, the cells and the green body exactly where they are. Draw ONLY the following on top of the green body in every one of the 9 frames, matching each frame's direction and step: ONLY the Echoweaver Cap, worn on the head (over the hair; hats hide the hair top): a echoweaver cap in Prologue Village style (design it from its name; in the game it gives: None). Realm style: Prologue Village (cozy storybook colors: cream paper, ink blue, wheat gold, soft meadow green and rose pink). An original design, no famous character's costume or emblem. Draw it in full color. Leave everything else untouched.
+```
+
+**PLY-GEAR-PRO-01-P: Gear: Echoweaver Cap (Head), pose layer**  
+Final size: 512 x 768. File: `assets/player/PLY-GEAR-PRO-01-W_pose.png`  
+_Gear piece GEAR-PRO-01 (Prologue Village). Icon: GEAR-PRO-01 in Section 7._
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. EDIT of the uploaded guide image PLY-GUIDE-P (one flat green body in the battle/menu pose). Keep the image size and the green body exactly where it is. Draw ONLY the following on top of it: ONLY the Echoweaver Cap, worn on the head (over the hair; hats hide the hair top): a echoweaver cap in Prologue Village style (design it from its name; in the game it gives: None). Realm style: Prologue Village (cozy storybook colors: cream paper, ink blue, wheat gold, soft meadow green and rose pink). An original design, no famous character's costume or emblem. Draw it in full color. Leave everything else untouched.
+```
+
+**PLY-GEAR-PRO-02-W: Gear: Echoweaver Jacket (Top), overworld layer**  
+Final size: 384 x 576. File: `assets/player/PLY-GEAR-PRO-02-W.png`  
+_Gear piece GEAR-PRO-02 (Prologue Village). Icon: GEAR-PRO-02 in Section 7._
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. EDIT of the uploaded guide image PLY-GUIDE-W (3 x 3 cells, a flat green body in every cell). Keep the image size, the cells and the green body exactly where they are. Draw ONLY the following on top of the green body in every one of the 9 frames, matching each frame's direction and step: ONLY the Echoweaver Jacket, worn on the torso and arms (over the shirt): a echoweaver jacket in Prologue Village style (design it from its name; in the game it gives: None). Realm style: Prologue Village (cozy storybook colors: cream paper, ink blue, wheat gold, soft meadow green and rose pink). An original design, no famous character's costume or emblem. Draw it in full color. Leave everything else untouched.
+```
+
+**PLY-GEAR-PRO-02-P: Gear: Echoweaver Jacket (Top), pose layer**  
+Final size: 512 x 768. File: `assets/player/PLY-GEAR-PRO-02-W_pose.png`  
+_Gear piece GEAR-PRO-02 (Prologue Village). Icon: GEAR-PRO-02 in Section 7._
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. EDIT of the uploaded guide image PLY-GUIDE-P (one flat green body in the battle/menu pose). Keep the image size and the green body exactly where it is. Draw ONLY the following on top of it: ONLY the Echoweaver Jacket, worn on the torso and arms (over the shirt): a echoweaver jacket in Prologue Village style (design it from its name; in the game it gives: None). Realm style: Prologue Village (cozy storybook colors: cream paper, ink blue, wheat gold, soft meadow green and rose pink). An original design, no famous character's costume or emblem. Draw it in full color. Leave everything else untouched.
+```
+
+**PLY-GEAR-PRO-03-W: Gear: Baker's Scarf (Accessory), overworld layer**  
+Final size: 384 x 576. File: `assets/player/PLY-GEAR-PRO-03-W.png`  
+_Gear piece GEAR-PRO-03 (Prologue Village). Icon: GEAR-PRO-03 in Section 7._
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. EDIT of the uploaded guide image PLY-GUIDE-W (3 x 3 cells, a flat green body in every cell). Keep the image size, the cells and the green body exactly where they are. Draw ONLY the following on top of the green body in every one of the 9 frames, matching each frame's direction and step: ONLY the Baker's Scarf, worn as a small accessory (neck, wrist, belt or chest): a baker's scarf in Prologue Village style (design it from its name; in the game it gives: Healing items +10 HP [heal]). Realm style: Prologue Village (cozy storybook colors: cream paper, ink blue, wheat gold, soft meadow green and rose pink). An original design, no famous character's costume or emblem. Draw it in full color. Leave everything else untouched.
+```
+
+**PLY-GEAR-PRO-03-P: Gear: Baker's Scarf (Accessory), pose layer**  
+Final size: 512 x 768. File: `assets/player/PLY-GEAR-PRO-03-W_pose.png`  
+_Gear piece GEAR-PRO-03 (Prologue Village). Icon: GEAR-PRO-03 in Section 7._
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. EDIT of the uploaded guide image PLY-GUIDE-P (one flat green body in the battle/menu pose). Keep the image size and the green body exactly where it is. Draw ONLY the following on top of it: ONLY the Baker's Scarf, worn as a small accessory (neck, wrist, belt or chest): a baker's scarf in Prologue Village style (design it from its name; in the game it gives: Healing items +10 HP [heal]). Realm style: Prologue Village (cozy storybook colors: cream paper, ink blue, wheat gold, soft meadow green and rose pink). An original design, no famous character's costume or emblem. Draw it in full color. Leave everything else untouched.
+```
+
+**PLY-GEAR-PRO-04-W: Gear: Rival's Headband (Head), overworld layer**  
+Final size: 384 x 576. File: `assets/player/PLY-GEAR-PRO-04-W.png`  
+_Gear piece GEAR-PRO-04 (Prologue Village). Icon: GEAR-PRO-04 in Section 7._
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. EDIT of the uploaded guide image PLY-GUIDE-W (3 x 3 cells, a flat green body in every cell). Keep the image size, the cells and the green body exactly where they are. Draw ONLY the following on top of the green body in every one of the 9 frames, matching each frame's direction and step: ONLY the Rival's Headband, worn on the head (over the hair; hats hide the hair top): a rival's headband in Prologue Village style (design it from its name; in the game it gives: Ki +15% EXP [exp]). Realm style: Prologue Village (cozy storybook colors: cream paper, ink blue, wheat gold, soft meadow green and rose pink). An original design, no famous character's costume or emblem. Draw it in full color. Leave everything else untouched.
+```
+
+**PLY-GEAR-PRO-04-P: Gear: Rival's Headband (Head), pose layer**  
+Final size: 512 x 768. File: `assets/player/PLY-GEAR-PRO-04-W_pose.png`  
+_Gear piece GEAR-PRO-04 (Prologue Village). Icon: GEAR-PRO-04 in Section 7._
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. EDIT of the uploaded guide image PLY-GUIDE-P (one flat green body in the battle/menu pose). Keep the image size and the green body exactly where it is. Draw ONLY the following on top of it: ONLY the Rival's Headband, worn on the head (over the hair; hats hide the hair top): a rival's headband in Prologue Village style (design it from its name; in the game it gives: Ki +15% EXP [exp]). Realm style: Prologue Village (cozy storybook colors: cream paper, ink blue, wheat gold, soft meadow green and rose pink). An original design, no famous character's costume or emblem. Draw it in full color. Leave everything else untouched.
+```
+
+**PLY-GEAR-PRO-05-W: Gear: Sakura Sandals (Shoes), overworld layer**  
+Final size: 384 x 576. File: `assets/player/PLY-GEAR-PRO-05-W.png`  
+_Gear piece GEAR-PRO-05 (Prologue Village). Icon: GEAR-PRO-05 in Section 7._
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. EDIT of the uploaded guide image PLY-GUIDE-W (3 x 3 cells, a flat green body in every cell). Keep the image size, the cells and the green body exactly where they are. Draw ONLY the following on top of the green body in every one of the 9 frames, matching each frame's direction and step: ONLY the Sakura Sandals, worn on the feet: a sakura sandals in Prologue Village style (design it from its name; in the game it gives: Run ×1.15 [run]). Realm style: Prologue Village (cozy storybook colors: cream paper, ink blue, wheat gold, soft meadow green and rose pink). An original design, no famous character's costume or emblem. Draw it in full color. Leave everything else untouched.
+```
+
+**PLY-GEAR-PRO-05-P: Gear: Sakura Sandals (Shoes), pose layer**  
+Final size: 512 x 768. File: `assets/player/PLY-GEAR-PRO-05-W_pose.png`  
+_Gear piece GEAR-PRO-05 (Prologue Village). Icon: GEAR-PRO-05 in Section 7._
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. EDIT of the uploaded guide image PLY-GUIDE-P (one flat green body in the battle/menu pose). Keep the image size and the green body exactly where it is. Draw ONLY the following on top of it: ONLY the Sakura Sandals, worn on the feet: a sakura sandals in Prologue Village style (design it from its name; in the game it gives: Run ×1.15 [run]). Realm style: Prologue Village (cozy storybook colors: cream paper, ink blue, wheat gold, soft meadow green and rose pink). An original design, no famous character's costume or emblem. Draw it in full color. Leave everything else untouched.
+```
+
+**PLY-GEAR-PRO-06-W: Gear: Blossom Scarf (Accessory), overworld layer**  
+Final size: 384 x 576. File: `assets/player/PLY-GEAR-PRO-06-W.png`  
+_Gear piece GEAR-PRO-06 (Prologue Village). Icon: GEAR-PRO-06 in Section 7._
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. EDIT of the uploaded guide image PLY-GUIDE-W (3 x 3 cells, a flat green body in every cell). Keep the image size, the cells and the green body exactly where they are. Draw ONLY the following on top of the green body in every one of the 9 frames, matching each frame's direction and step: ONLY the Blossom Scarf, worn as a small accessory (neck, wrist, belt or chest): a blossom scarf in Prologue Village style (design it from its name; in the game it gives: Ink ×1.15 [ink]). Realm style: Prologue Village (cozy storybook colors: cream paper, ink blue, wheat gold, soft meadow green and rose pink). An original design, no famous character's costume or emblem. Draw it in full color. Leave everything else untouched.
+```
+
+**PLY-GEAR-PRO-06-P: Gear: Blossom Scarf (Accessory), pose layer**  
+Final size: 512 x 768. File: `assets/player/PLY-GEAR-PRO-06-W_pose.png`  
+_Gear piece GEAR-PRO-06 (Prologue Village). Icon: GEAR-PRO-06 in Section 7._
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. EDIT of the uploaded guide image PLY-GUIDE-P (one flat green body in the battle/menu pose). Keep the image size and the green body exactly where it is. Draw ONLY the following on top of it: ONLY the Blossom Scarf, worn as a small accessory (neck, wrist, belt or chest): a blossom scarf in Prologue Village style (design it from its name; in the game it gives: Ink ×1.15 [ink]). Realm style: Prologue Village (cozy storybook colors: cream paper, ink blue, wheat gold, soft meadow green and rose pink). An original design, no famous character's costume or emblem. Draw it in full color. Leave everything else untouched.
+```
+
+**PLY-GEAR-PRO-07-W: Gear: Petal Hairpin (Head), overworld layer**  
+Final size: 384 x 576. File: `assets/player/PLY-GEAR-PRO-07-W.png`  
+_Gear piece GEAR-PRO-07 (Prologue Village). Icon: GEAR-PRO-07 in Section 7._
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. EDIT of the uploaded guide image PLY-GUIDE-W (3 x 3 cells, a flat green body in every cell). Keep the image size, the cells and the green body exactly where they are. Draw ONLY the following on top of the green body in every one of the 9 frames, matching each frame's direction and step: ONLY the Petal Hairpin, worn on the head (over the hair; hats hide the hair top): a petal hairpin in Prologue Village style (design it from its name; in the game it gives: Rare wild Echoes more often [luck ×1.5]). Realm style: Prologue Village (cozy storybook colors: cream paper, ink blue, wheat gold, soft meadow green and rose pink). An original design, no famous character's costume or emblem. Draw it in full color. Leave everything else untouched.
+```
+
+**PLY-GEAR-PRO-07-P: Gear: Petal Hairpin (Head), pose layer**  
+Final size: 512 x 768. File: `assets/player/PLY-GEAR-PRO-07-W_pose.png`  
+_Gear piece GEAR-PRO-07 (Prologue Village). Icon: GEAR-PRO-07 in Section 7._
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. EDIT of the uploaded guide image PLY-GUIDE-P (one flat green body in the battle/menu pose). Keep the image size and the green body exactly where it is. Draw ONLY the following on top of it: ONLY the Petal Hairpin, worn on the head (over the hair; hats hide the hair top): a petal hairpin in Prologue Village style (design it from its name; in the game it gives: Rare wild Echoes more often [luck ×1.5]). Realm style: Prologue Village (cozy storybook colors: cream paper, ink blue, wheat gold, soft meadow green and rose pink). An original design, no famous character's costume or emblem. Draw it in full color. Leave everything else untouched.
+```
+
+**PLY-GEAR-PRO-08-W: Gear: Dojo Gi (Top), overworld layer**  
+Final size: 384 x 576. File: `assets/player/PLY-GEAR-PRO-08-W.png`  
+_Gear piece GEAR-PRO-08 (Prologue Village). Icon: GEAR-PRO-08 in Section 7._
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. EDIT of the uploaded guide image PLY-GUIDE-W (3 x 3 cells, a flat green body in every cell). Keep the image size, the cells and the green body exactly where they are. Draw ONLY the following on top of the green body in every one of the 9 frames, matching each frame's direction and step: ONLY the Dojo Gi, worn on the torso and arms (over the shirt): a dojo gi in Prologue Village style (design it from its name; in the game it gives: All Echoes +10% EXP [exp]). Realm style: Prologue Village (cozy storybook colors: cream paper, ink blue, wheat gold, soft meadow green and rose pink). An original design, no famous character's costume or emblem. Draw it in full color. Leave everything else untouched.
+```
+
+**PLY-GEAR-PRO-08-P: Gear: Dojo Gi (Top), pose layer**  
+Final size: 512 x 768. File: `assets/player/PLY-GEAR-PRO-08-W_pose.png`  
+_Gear piece GEAR-PRO-08 (Prologue Village). Icon: GEAR-PRO-08 in Section 7._
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. EDIT of the uploaded guide image PLY-GUIDE-P (one flat green body in the battle/menu pose). Keep the image size and the green body exactly where it is. Draw ONLY the following on top of it: ONLY the Dojo Gi, worn on the torso and arms (over the shirt): a dojo gi in Prologue Village style (design it from its name; in the game it gives: All Echoes +10% EXP [exp]). Realm style: Prologue Village (cozy storybook colors: cream paper, ink blue, wheat gold, soft meadow green and rose pink). An original design, no famous character's costume or emblem. Draw it in full color. Leave everything else untouched.
+```
+
+**PLY-GEAR-PRO-09-W: Gear: Ink Satchel (Back), overworld layer**  
+Final size: 384 x 576. File: `assets/player/PLY-GEAR-PRO-09-W.png`  
+_Gear piece GEAR-PRO-09 (Prologue Village). Icon: GEAR-PRO-09 in Section 7._
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. EDIT of the uploaded guide image PLY-GUIDE-W (3 x 3 cells, a flat green body in every cell). Keep the image size, the cells and the green body exactly where they are. Draw ONLY the following on top of the green body in every one of the 9 frames, matching each frame's direction and step: ONLY the Ink Satchel, worn on the back (it shows behind the body facing down and left, and covers the back facing up): a ink satchel in Prologue Village style (design it from its name; in the game it gives: Ink ×1.05 [ink]). Realm style: Prologue Village (cozy storybook colors: cream paper, ink blue, wheat gold, soft meadow green and rose pink). An original design, no famous character's costume or emblem. Draw it in full color. Leave everything else untouched.
+```
+
+**PLY-GEAR-PRO-09-P: Gear: Ink Satchel (Back), pose layer**  
+Final size: 512 x 768. File: `assets/player/PLY-GEAR-PRO-09-W_pose.png`  
+_Gear piece GEAR-PRO-09 (Prologue Village). Icon: GEAR-PRO-09 in Section 7._
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. EDIT of the uploaded guide image PLY-GUIDE-P (one flat green body in the battle/menu pose). Keep the image size and the green body exactly where it is. Draw ONLY the following on top of it: ONLY the Ink Satchel, worn on the back (it shows behind the body facing down and left, and covers the back facing up): a ink satchel in Prologue Village style (design it from its name; in the game it gives: Ink ×1.05 [ink]). Realm style: Prologue Village (cozy storybook colors: cream paper, ink blue, wheat gold, soft meadow green and rose pink). An original design, no famous character's costume or emblem. Draw it in full color. Leave everything else untouched.
+```
+
+**PLY-GEAR-PRO-10-W: Gear: Merchant's Badge (Accessory), overworld layer**  
+Final size: 384 x 576. File: `assets/player/PLY-GEAR-PRO-10-W.png`  
+_Gear piece GEAR-PRO-10 (Prologue Village). Icon: GEAR-PRO-10 in Section 7._
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. EDIT of the uploaded guide image PLY-GUIDE-W (3 x 3 cells, a flat green body in every cell). Keep the image size, the cells and the green body exactly where they are. Draw ONLY the following on top of the green body in every one of the 9 frames, matching each frame's direction and step: ONLY the Merchant's Badge, worn as a small accessory (neck, wrist, belt or chest): a merchant's badge in Prologue Village style (design it from its name; in the game it gives: Shop ×0.9 [shop]). Realm style: Prologue Village (cozy storybook colors: cream paper, ink blue, wheat gold, soft meadow green and rose pink). An original design, no famous character's costume or emblem. Draw it in full color. Leave everything else untouched.
+```
+
+**PLY-GEAR-PRO-10-P: Gear: Merchant's Badge (Accessory), pose layer**  
+Final size: 512 x 768. File: `assets/player/PLY-GEAR-PRO-10-W_pose.png`  
+_Gear piece GEAR-PRO-10 (Prologue Village). Icon: GEAR-PRO-10 in Section 7._
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. EDIT of the uploaded guide image PLY-GUIDE-P (one flat green body in the battle/menu pose). Keep the image size and the green body exactly where it is. Draw ONLY the following on top of it: ONLY the Merchant's Badge, worn as a small accessory (neck, wrist, belt or chest): a merchant's badge in Prologue Village style (design it from its name; in the game it gives: Shop ×0.9 [shop]). Realm style: Prologue Village (cozy storybook colors: cream paper, ink blue, wheat gold, soft meadow green and rose pink). An original design, no famous character's costume or emblem. Draw it in full color. Leave everything else untouched.
+```
+
+**PLY-GEAR-PRO-11-W: Gear: Explorer Shorts (Bottom), overworld layer**  
+Final size: 384 x 576. File: `assets/player/PLY-GEAR-PRO-11-W.png`  
+_Gear piece GEAR-PRO-11 (Prologue Village). Icon: GEAR-PRO-11 in Section 7._
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. EDIT of the uploaded guide image PLY-GUIDE-W (3 x 3 cells, a flat green body in every cell). Keep the image size, the cells and the green body exactly where they are. Draw ONLY the following on top of the green body in every one of the 9 frames, matching each frame's direction and step: ONLY the Explorer Shorts, worn on the hips and legs: a explorer shorts in Prologue Village style (design it from its name; in the game it gives: Run ×1.05 [run]). Realm style: Prologue Village (cozy storybook colors: cream paper, ink blue, wheat gold, soft meadow green and rose pink). An original design, no famous character's costume or emblem. Draw it in full color. Leave everything else untouched.
+```
+
+**PLY-GEAR-PRO-11-P: Gear: Explorer Shorts (Bottom), pose layer**  
+Final size: 512 x 768. File: `assets/player/PLY-GEAR-PRO-11-W_pose.png`  
+_Gear piece GEAR-PRO-11 (Prologue Village). Icon: GEAR-PRO-11 in Section 7._
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. EDIT of the uploaded guide image PLY-GUIDE-P (one flat green body in the battle/menu pose). Keep the image size and the green body exactly where it is. Draw ONLY the following on top of it: ONLY the Explorer Shorts, worn on the hips and legs: a explorer shorts in Prologue Village style (design it from its name; in the game it gives: Run ×1.05 [run]). Realm style: Prologue Village (cozy storybook colors: cream paper, ink blue, wheat gold, soft meadow green and rose pink). An original design, no famous character's costume or emblem. Draw it in full color. Leave everything else untouched.
+```
+
+### Gear The Midnight Marquee
+
 **PLY-GEAR-MAR-16-W: Gear: Marquee Tee (Top), overworld layer**  
 Final size: 384 x 576. File: `assets/player/PLY-GEAR-MAR-16-W.png`  
 _Gear piece GEAR-MAR-16 (The Midnight Marquee). Icon: GEAR-MAR-16 in Section 7._
@@ -2140,3 +2136,4 @@ _Gear piece GEAR-MAR-16 (The Midnight Marquee). Icon: GEAR-MAR-16 in Section 7._
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. EDIT of the uploaded guide image PLY-GUIDE-P (one flat green body in the battle/menu pose). Keep the image size and the green body exactly where it is. Draw ONLY the following on top of it: ONLY the Marquee Tee, worn on the torso and arms (over the shirt): a marquee tee in The Midnight Marquee style (design it from its name; in the game it gives: Cosmetic, no power-up). Realm style: The Midnight Marquee (blood-moon red, midnight purple, old-film sepia and flickering projector white). An original design, no famous character's costume or emblem. Draw it in full color. Leave everything else untouched.
 ```
+

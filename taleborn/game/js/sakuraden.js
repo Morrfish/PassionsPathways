@@ -24,6 +24,7 @@ window.TB = window.TB || {};
 
   // ---------- small drawings ----------
   function drawTorii(px, py, t) {
+    if (TB.artObject && TB.artObject("torii", px, py, 2, 3)) return;
     TB.rr(px - 4, py - 80, 26, 150, 4, "#d8343a", "#3a2a48", 5); TB.rr(px + 2 * T - 22, py - 80, 26, 150, 4, "#d8343a", "#3a2a48", 5);
     TB.rr(px - 40, py - 108, 2 * T + 80, 26, 8, "#2a2030"); TB.rr(px - 30, py - 86, 2 * T + 60, 18, 4, "#d8343a", "#3a2a48", 4);
     TB.rr(px - 14, py - 50, 2 * T + 28, 14, 4, "#d8343a", "#3a2a48", 4);
@@ -36,11 +37,16 @@ window.TB = window.TB || {};
     }
   }
   function drawWell(px, py) {
+    if (TB.artObject && TB.artObject("well", px, py, 1, 1)) return;
     ctx.fillStyle = "#9a9aa8"; ctx.beginPath(); ctx.ellipse(px + 32, py + 40, 28, 16, 0, 0, 7); ctx.fill(); ctx.strokeStyle = "#3a2a48"; ctx.lineWidth = 4; ctx.stroke();
     ctx.fillStyle = "#3c6ea0"; ctx.beginPath(); ctx.ellipse(px + 32, py + 38, 18, 9, 0, 0, 7); ctx.fill();
     ctx.fillStyle = "#d8343a"; ctx.fillRect(px + 4, py - 6, 56, 10); ctx.fillStyle = "#7a5236"; ctx.fillRect(px + 6, py, 6, 36); ctx.fillRect(px + 52, py, 6, 36);
   }
   function drawStatue(px, py, i) {
+    if (TB.artSheetCell && TB.artSheetCell(i, px, py)) {
+      if ((S().flags.stonesTouched || {})[i]) { ctx.fillStyle = "rgba(255,210,120,0.45)"; ctx.beginPath(); ctx.arc(px + 32, py + 28, 26, 0, 7); ctx.fill(); }
+      return;
+    }
     TB.rr(px + 14, py + 30, 36, 26, 6, "#a8a8b4", "#3a2a48", 3);
     ctx.fillStyle = "#c8c8d4"; ctx.beginPath(); ctx.arc(px + 32, py + 22, 16, 0, 7); ctx.fill(); ctx.strokeStyle = "#3a2a48"; ctx.lineWidth = 3; ctx.stroke();
     TB.text(["鼠", "牛", "虎", "兎", "竜", "蛇", "馬", "羊", "猿", "鶏", "犬", "猪"][i], px + 32, py + 8, 20, "#3a2a48", "center", 800);
@@ -48,12 +54,14 @@ window.TB = window.TB || {};
     if (touched) { ctx.fillStyle = "rgba(255,210,120,0.55)"; ctx.beginPath(); ctx.arc(px + 32, py + 22, 22, 0, 7); ctx.fill(); }
   }
   function drawSparkle(px, py, t) {
+    if (TB.artSheetCell && TB.artSheetCell(12 + (Math.floor(t * 4) % 2), px, py)) return;
     const a = 0.6 + Math.sin(t * 5) * 0.4;
     ctx.fillStyle = "rgba(255,255,255," + a + ")";
     ctx.beginPath(); ctx.moveTo(px + 32, py + 16); ctx.lineTo(px + 37, py + 30); ctx.lineTo(px + 50, py + 34); ctx.lineTo(px + 37, py + 38); ctx.lineTo(px + 32, py + 52); ctx.lineTo(px + 27, py + 38); ctx.lineTo(px + 14, py + 34); ctx.lineTo(px + 27, py + 30); ctx.closePath(); ctx.fill();
     ctx.strokeStyle = "rgba(180,180,220," + a + ")"; ctx.lineWidth = 2; ctx.stroke();
   }
   function drawScarecrow(px, py) {
+    if (TB.artObject && TB.artObject("scarecrow", px, py, 1, 2)) return;
     ctx.fillStyle = "#7a5236"; ctx.fillRect(px + 29, py - 10, 6, 70); ctx.fillRect(px + 6, py + 10, 52, 6);
     TB.rr(px + 16, py + 12, 32, 30, 6, "#c84a3a", "#3a2a48", 3);
     ctx.fillStyle = "#e8c870"; ctx.beginPath(); ctx.arc(px + 32, py - 4, 14, 0, 7); ctx.fill(); ctx.stroke();
@@ -394,7 +402,7 @@ window.TB = window.TB || {};
     TB.MAPS.dojo = {
       name: "Ippo Dojo", indoor: true, tiles: strs(g), wall: "#f6e6c8", battleBg: "dojo",
       warps: [{ x: 7, y: H - 1, to: "petalfall", tx: 8, ty: 8, dir: "down" }],
-      objects: sandbags.map(([x, y]) => ({ x, y, draw: (px, py) => { TB.rr(px + 18, py - 10, 28, 66, 12, "#c8a070", "#3a2a48", 4); ctx.fillStyle = "#7a5236"; ctx.fillRect(px + 30, py - 30, 4, 22); },
+      objects: sandbags.map(([x, y]) => ({ x, y, draw: (px, py) => { if (TB.artSheetCell && TB.artSheetCell(14, px, py, 1, 1)) return; TB.rr(px + 18, py - 10, 28, 66, 12, "#c8a070", "#3a2a48", 4); ctx.fillStyle = "#7a5236"; ctx.fillRect(px + 30, py - 30, 4, 22); },
         use: async () => { await say(x === 2 && y === 4 ? "A battered sandbag. Someone has written 'NEVER GIVE UP' on it. Forty times." : "A sandbag. It has seen things."); } })),
       overlay: (cx, cy) => { TB.text("一歩", 7.5 * T - cx, 0.3 * T - cy, 64, "#3a2a48", "center", 800); },
       npcs: [
@@ -429,11 +437,13 @@ window.TB = window.TB || {};
     // SAK-M01 part 1: arriving on the Torii Path
     async arrival() {
       await TB.wait(300);
+      await TB.moment("SP-SAK-01", "flash");
       await say("(Pink light. Petals swirl. You tumble out under a giant red torii gate. Somewhere, a gong rings by itself.)");
       await say("★ SAKURADEN — EPISODE 1: THE JOURNEY BEGINS! ★");
       const c = await choose(["Did... a title card just appear?", "Cool!"]);
       await say(c === 0 ? "(A second card appears: 'YES.')" : "(The title card sparkles, pleased.)");
       if (S().flags.FIRST_REALM === "Sakuraden") await say("({STARTER} jumps out of the Lorebook and sniffs the air. Its eyes go wide. It knows this place. It's home.)");
+      TB.moment(null);
       await say("???", "Ohhh? A new face, arriving with the petals?");
       await say("(An old man in a white gi lands from a tree. He does not use the stairs. He never uses the stairs.)");
       await say("HAYATE", "I am Hayate, sensei of the Ippo Dojo. Hm! You have the eyes of a beginner. Good. Beginners grow the fastest!");
@@ -648,7 +658,9 @@ window.TB = window.TB || {};
       await say("HAYATE", "Now. The Fist Seal. My challenge is simple. Show me your spirit! Hold nothing back! And if you fall... get up!");
       const c = await choose(["I'm ready!", "Not yet."]);
       if (c !== 0) { await say("HAYATE", "A wise warrior knows when to wait. Eat something first."); return; }
+      await TB.moment("SP-SAK-06", "shake");
       await say("HAYATE", "Then show me your spirit!");
+      TB.moment(null);
       const hayTeam = [mon("Shinobix", 18), mon("Kizutachi", 18), mon("Spinoose", 18), mon("Kiyaru", 20)];
       const r = await TB.battle({ bg: "dojo", trainer: { name: "SENSEI HAYATE", look: L.hayate, team: hayTeam.map((m) => Object.assign({}, m, { moves: m.moves.map((x) => Object.assign({}, x)) })),
         lastLine: "This is where the music changes! GO, KIYARU!",
@@ -656,14 +668,16 @@ window.TB = window.TB || {};
         loseLines: ["Down, but not out! Get up, eat a rice ball, and come again!"], prize: 1200 } });
       if (r !== "win") { if (!(S().bag.riceball > 0)) TB.give("riceball", 1); await TB.whiteout(); if (TB.HELP) await TB.HELP.onLoss("hayate", hayTeam, "Sensei Hayate"); return; }
       TB.setFlag("SAK_SEAL_1"); S().seals = (S().seals || 0) + 1;
+      await TB.moment("SP-SAK-07", "flash");
       await notice("Got the Fist Seal!");
+      TB.moment(null);
       await say("HAYATE", "And this gi! Every student of my dojo wears one. Train hard in it, and your Echoes will grow fast!");
       await TB.giveGear("dojo_gi");
       TB.give("chaptercandy", 2); await notice("Got 2 Chapter Candy!");
       await say("HAYATE", "Take the Fist Seal. With it, your Echoes can Cut the bamboo thickets. Kagemori Forest is past the bamboo. Hm! I hear the ninjas there are in trouble.");
       TB.save();
-      await say("★ You've finished the Phase 1 demo of TALEBORN! ★");
-      await say("Thanks for playing! Kagemori Forest, Kizuna City and the other Realms are coming in the next updates. Your game has been saved, and you can keep exploring and training.");
+      await say("★ Sakuraden Chapter 1 complete! ★");
+      await say("The bamboo at the end of Blossom Road can be Cut now. Kagemori Forest and Kizuna City are waiting!");
     },
   });
 

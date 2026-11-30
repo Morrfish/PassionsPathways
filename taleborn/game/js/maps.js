@@ -16,6 +16,7 @@ window.TB = window.TB || {};
 
   // ---------- special object drawings ----------
   function drawRiftGate(px, py, t) {
+    if (TB.artObject && TB.artObject("gate", px, py, 2, 3)) return;
     ctx.fillStyle = "#b8b0c8"; ctx.strokeStyle = "#3a2a48"; ctx.lineWidth = 5;
     TB.rr(px - 10, py - 70, 30, 140, 6, "#c8c0d8", "#3a2a48", 5);
     TB.rr(px + 2 * T - 20, py - 70, 30, 140, 6, "#c8c0d8", "#3a2a48", 5);
@@ -32,6 +33,7 @@ window.TB = window.TB || {};
     ctx.fillStyle = g; ctx.beginPath(); ctx.arc(px + T, py - 10, 80 + Math.sin(t * 3) * 6, 0, 7); ctx.fill();
   }
   function drawCase(px, py) {
+    if (TB.artObject && TB.artObject("case", px, py, 1, 1)) { if (!TB.flag("INDEX_STOLEN")) { ctx.fillStyle = "#ffd36a"; ctx.fillRect(px + 20, py + 14 + Math.sin(performance.now() / 300) * 3, 24, 30); } return; }
     TB.rr(px + 8, py + 6, T - 16, T - 8, 8, "rgba(200,230,255,0.6)", "#3a2a48", 4);
     if (!TB.flag("INDEX_STOLEN")) { ctx.fillStyle = "#ffd36a"; ctx.fillRect(px + 20, py + 14 + Math.sin(performance.now() / 300) * 3, 24, 30); }
   }
@@ -74,7 +76,7 @@ window.TB = window.TB || {};
         { id: "elder", x: 10, y: 19, look: TB.LOOKS.elder, dir: "right", talk: async () => { await TB.say("MRS. BRAMBLE", "Echoweaver Day! In my day we walked to the Rift Gate uphill. Both ways."); await TB.say("MRS. BRAMBLE", "Your grandpa was the best Echoweaver this village ever saw. Don't tell him I said so."); } },
         { id: "grandpa_gate", x: 16, y: 6, look: TB.LOOKS.grandpa, dir: "up", cond: () => TB.flag("LAB_DONE") && !TB.flag("PROLOGUE_DONE"), talk: () => STORY().gateScene() },
         { id: "prof_gate", x: 19, y: 5, look: TB.LOOKS.professor, dir: "up", cond: () => TB.flag("LAB_DONE") && !TB.flag("PROLOGUE_DONE"), talk: () => STORY().gateScene() },
-        { id: "rory", x: 21, y: 7, look: TB.LOOKS.rory, dir: "down", cond: () => TB.flag("LAB_DONE") && !TB.flag("PRO_S04_DONE"), talk: () => STORY().roryTalk() },
+        { id: "rory", x: 21, y: 7, look: TB.LOOKS.rory, dir: "down", cond: () => TB.flag("PROLOGUE_DONE") && TB.flag("SAK_ARRIVED") && !TB.flag("PRO_S04_DONE"), talk: () => STORY().roryTalk() },
         { id: "sage_gate", x: 18, y: 5, look: TB.LOOKS.sage, dir: "up", cond: () => TB.flag("LAB_DONE") && !TB.flag("PROLOGUE_DONE"), talk: () => STORY().gateScene() },
       ],
       triggers: [
@@ -149,6 +151,7 @@ window.TB = window.TB || {};
       } }],
     };
   }
+  TB.innMap = innMap;
   innMap("pv_inn", "Healing Inn", TB.LOOKS.nurse, "NURSE COMFORT", ["Rough day? There, there. The chapter's not over."], { map: "village", x: 25, y: 17 }, "inn");
   innMap("pv_shop", "Ink Shop", TB.LOOKS.shop, "DOT", ["Welcome to the Ink Shop. Plain Ink, best price in town. Full stop."], { map: "village", x: 6, y: 17 }, "shop", ["plainink", "honeybun", "tonic", "cargo_shorts"]);
   innMap("sak_inn", "Petalfall Healing Inn", TB.LOOKS.nurse, "INNKEEPER HANA", ["Welcome, traveler! A warm futon and a cup of tea fix everything."], { map: "petalfall", x: 27, y: 7 }, "inn");

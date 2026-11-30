@@ -46,12 +46,20 @@ jobs:
           sed -i 's|android:name=".MainActivity"|android:name=".MainActivity"\n            android:screenOrientation="fullUser"\n            android:windowSoftInputMode="adjustResize"|' android/app/src/main/AndroidManifest.xml
           npx cap sync android
           mkdir -p ~/.android && cp debug.keystore ~/.android/debug.keystore
+          # Always sign with the same committed key, and make every build's version higher than the last,
+          # so the phone installs each new APK as an update and keeps the save (owner 2026-11-30).
+          G=android/app/build.gradle
+          sed -i "s/versionCode [0-9]*/versionCode $((1000 + ${{ github.run_number }}))/; s/versionName \"[^\"]*\"/versionName \"1.0.${{ github.run_number }}\"/" $G
+          sed -i '0,/^android {/s//android {\n    signingConfigs {\n        debug {\n            storeFile file("..\/..\/debug.keystore")\n            storePassword "android"\n            keyAlias "androiddebugkey"\n            keyPassword "android"\n        }\n    }/' $G
+          grep -n "versionCode\|versionName\|storeFile" $G
       - name: Build the APK
         working-directory: taleborn/mobile/android
         run: |
           chmod +x gradlew
           ./gradlew assembleDebug --no-daemon
           mv app/build/outputs/apk/debug/app-debug.apk ../Taleborn.apk
+          # the SHA-256 must always be 9E:A9:9F:6E... (the committed debug.keystore)
+          "$(ls -d $ANDROID_HOME/build-tools/* | tail -1)/apksigner" verify --print-certs ../Taleborn.apk
       - uses: actions/upload-artifact@v4
         with:
           name: Taleborn-Android

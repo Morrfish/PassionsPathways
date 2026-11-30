@@ -1268,29 +1268,29 @@ T1 = `SEALS` 0-5, T2 = 6-11, T3 = 12-17, T4 = 18-24 (the bible's standard tiers)
 | Thundram → Stormhorn | Level 32 during a thunderstorm | Weatherwife Sigrun calls a thunderstorm on the Span of Runes for a Honeycomb (PAN-E04) |
 | **Stormhorn → Raikram** | **Storm Hammer** | Smith Ingrid's forge quest (PAN-S01) |
 | **Raikram → Allthunder** | **Level 55 on the Sky Bridge** | Bridgewarden Hector, any Span or the Keystone (PAN-E01) |
-| Duatpup → Sandjackal | Level 17 at dusk | Guard Tiye's hint (PAN-E02) |
+| Duatpup → Sandjackal | Level 16 at dusk | Guard Tiye's hint (PAN-E02) |
 | **Sandjackal → Embalmor** | **Level up inside the Great Pyramid** | Great Pyramid dungeon, lit in PAN-C2; Guard Tiye (PAN-E02) |
 | **Embalmor → Anubix** | **Feather of Truth** | Scribe Meri's honest-jar quest (PAN-S02) |
-| Anubix → Scalesoul | Level 50 | Normal leveling (Old Kallias hint) |
-| Hootlet → Strateowl | Level 16 | Owl-keeper Damon hint |
+| Anubix → Scalesoul | Level 47 | Normal leveling (Old Kallias hint) |
+| Hootlet → Strateowl | Level 20 | Owl-keeper Damon hint |
 | Strateowl → Aegowl | Win 20 battles | Owl-keeper Damon hint |
 | **Aegowl → Wisdomhelm** | **Olive Branch** | Two Potters, One Kiln (PAN-S03) |
-| Wisdomhelm → Palladion | Max Bond + Level 52 | Oracle Delphine hint |
+| Wisdomhelm → Palladion | Max Bond + Level 59 | Oracle Delphine hint |
 | Mochibun → Mortarabbit | Max Bond | Granny Chen hint |
-| Mortarabbit → Jadehare | Level 30 at night | Astronomer Mei Lin (PAN-E03) |
+| Mortarabbit → Jadehare | Level 36 at night | Astronomer Mei Lin (PAN-E03) |
 | **Jadehare → Lunarch** | **Elixir Peach** | The Peach That Ripens Once (PAN-S04) |
-| **Lunarch → Moonelixa** | **Level 52 under a full moon** | Astronomer Mei Lin's Moon-Calendar and full-moon calls (PAN-E03, PAN-PT-MEI1/2) |
-| Gleipup → Chainfang | Level 18 | Normal leveling |
+| **Lunarch → Moonelixa** | **Level 57 under a full moon** | Astronomer Mei Lin's Moon-Calendar and full-moon calls (PAN-E03, PAN-PT-MEI1/2) |
+| Gleipup → Chainfang | Level 14 | Normal leveling |
 | **Chainfang → Fenrisk** | **Level up in a blizzard** | Weatherwife Sigrun calls a blizzard for a Bright Feather (PAN-E04) |
 | **Fenrisk → Ragnarow** | **Faint 3 times, then win** | Skald Bjorn's saga and fall-counter (PAN-E05; saga set up in PAN-C3) |
-| Ragnarow → Worldmaw | Level 54 | Normal leveling |
-| Fawnling → Antlerkin | Level 15 | Oak-Keeper Rowan hint (PAN-E06) |
+| Ragnarow → Worldmaw | Level 48 | Normal leveling |
+| Fawnling → Antlerkin | Level 18 | Oak-Keeper Rowan hint (PAN-E06) |
 | Antlerkin → Grovestag | Walk 8,000 steps leading | Oak-Keeper Rowan hint (PAN-E06) |
 | **Grovestag → Wildking** | **Level up at the Sacred Oak at dawn** | Sacred Oak landmark (PAN-E06); Dawn Bell from PAN-S08 helps |
-| Wildking → Cernunnox | Level 50 | Normal leveling |
-| Quetzlet → Plumeserp → Featherwyrm | Level 30, Level 45 | Hatched from the Paragon Egg (PAN-P) |
+| Wildking → Cernunnox | Level 53 | Normal leveling |
+| Quetzlet → Plumeserp → Featherwyrm | Level 32, Level 45 | Hatched from the Paragon Egg (PAN-P) |
 | **Featherwyrm → Sunserpent** | **Level up at dawn atop the Sun Pyramid** | Paragon quest landmark (PAN-P, PAN-E07) |
-| Sunserpent → Quetzalcoron | Level 70 | Normal leveling |
+| Sunserpent → Quetzalcoron | Level 74 | Normal leveling |
 | Solarchon / Nyxarion | Pacts; Eclipse Forms with both in party | PAN-T1, PAN-T2 |
 | Pebblox line (Capeworth) | Taleshard Echo (Legend) | Given in PAN-M07 |
 
@@ -3226,126 +3226,126 @@ Every evolution of every new family, with its requirement exactly as in the rost
 | **Hearthling → Plumeflare** | **Offer Honeycomb at the Featherstep Market shrine** | Thea, PAN-E19; Featherstep Market shrine |
 | **Hearthling → Vigilflame** | **Level up at the Starwell at midnight** | Thea, PAN-E19; the Starwell Ledge (opens after `PAN_M04_DONE`) |
 | **Hearthling → Concordflame** | **Max Bond, then level up at the Shrine of First Offerings in Concordia** | Thea, PAN-E19; Shrine of First Offerings; Bond check PRO-E03 (`01`); Date Cakes, PAN-S20 |
-| Lyrtle → Wingtoe | Level 18 | Normal leveling; hint from Courier Phaedra, PAN-S13 |
+| Lyrtle → Wingtoe | Level 14 | Normal leveling; hint from Courier Phaedra, PAN-S13 |
 | **Wingtoe → Caducell** | **Use a Winged Sandal** | Winged Sandal, Messenger Relay, PAN-S13 |
-| **Caducell → Heraldon** | **Level 48 on any Span of the Sky Bridge** | Any Span or the Keystone; Bridgewarden Hector, PAN-E20 |
-| Foamfoal → Surgallop | Level 20 | Normal leveling; hint from Fisher Nerissa, PAN-S14 |
+| **Caducell → Heraldon** | **Level 41 on any Span of the Sky Bridge** | Any Span or the Keystone; Bridgewarden Hector, PAN-E20 |
+| Foamfoal → Surgallop | Level 24 | Normal leveling; hint from Fisher Nerissa, PAN-S14 |
 | **Surgallop → Hippotrid** | **Use a Trident Shell** | Trident Shell, PAN-S14 |
-| **Hippotrid → Quakemane** | **Level 52 while it rains** | Rain: Floodwatcher Nakht (PAN-S19) or Rain-Keeper Atl (PAN-S34); natural rain |
-| Tripup → Gatehound | Level 19 | Normal leveling; hint from Lampkeeper Ismene (17.10) |
-| **Gatehound → Kerberax** | **Level 40 inside the Lethe Cistern** | The Lethe Cistern, open after PAN-M07 (17.2); Lampkeeper Ismene |
-| Dormkin → Blossmouse | Level 16 | Normal leveling; Gardener Anthea, PAN-E08 |
-| **Blossmouse → Springreign** | **Level 34 in the daytime at the Olive Terraces** | Olive Terraces by day; Anthea, PAN-E08 |
-| **Springreign → Evergrain** | **Max Bond + Level 52** | Bond check PRO-E03 (`01`); Harper's Woolen Cap and Date Cakes help (PAN-E16, PAN-S20) |
+| **Hippotrid → Quakemane** | **Level 58 while it rains** | Rain: Floodwatcher Nakht (PAN-S19) or Rain-Keeper Atl (PAN-S34); natural rain |
+| Tripup → Gatehound | Level 15 | Normal leveling; hint from Lampkeeper Ismene (17.10) |
+| **Gatehound → Kerberax** | **Level 34 inside the Lethe Cistern** | The Lethe Cistern, open after PAN-M07 (17.2); Lampkeeper Ismene |
+| Dormkin → Blossmouse | Level 15 | Normal leveling; Gardener Anthea, PAN-E08 |
+| **Blossmouse → Springreign** | **Level 32 in the daytime at the Olive Terraces** | Olive Terraces by day; Anthea, PAN-E08 |
+| **Springreign → Evergrain** | **Max Bond + Level 51** | Bond check PRO-E03 (`01`); Harper's Woolen Cap and Date Cakes help (PAN-E16, PAN-S20) |
 | **Blossmouse → Pomgloom** | **Use a Pomegranate Seed, then level up inside the Lethe Cistern (it chooses the underworld)** | Pomegranate Seed from Anthea, PAN-E08; Lethe Cistern (after `PAN_M06_DONE`) |
 | **Pomgloom → Underqueen** | **Level up (see note)** | **Proposed Lv 52** (roster says "Level up"); PAN-E08 |
-| Lyraven → Sunquill | Level 18 | Normal leveling; Oracle Delphine, PAN-E09 |
-| **Sunquill → Augurine** | **Level 34 in the daytime** | Daytime; Delphine, PAN-E09 |
-| **Sunquill → Gossicrow** | **Level 34 at night after losing a battle (it brings bad news and its feathers darken)** | Night, after a lost battle (Delphine's optional night battle), PAN-E09 |
+| Lyraven → Sunquill | Level 19 | Normal leveling; Oracle Delphine, PAN-E09 |
+| **Sunquill → Augurine** | **Level 36 in the daytime** | Daytime; Delphine, PAN-E09 |
+| **Sunquill → Gossicrow** | **Level 36 at night after losing a battle (it brings bad news and its feathers darken)** | Night, after a lost battle (Delphine's optional night battle), PAN-E09 |
 | **Gossicrow → Blackaugur** | **Level up (see note)** | **Proposed Lv 48** (roster says "Level up"); PAN-E09 |
-| Forgewt → Bellowmander | Level 17 | Normal leveling; Kostas and Ingrid, PAN-E10 |
-| **Bellowmander → Olympyre** | **Level 34 on the Keystone Arch** | Keystone Arch; Kostas, PAN-E10 |
+| Forgewt → Bellowmander | Level 18 | Normal leveling; Kostas and Ingrid, PAN-E10 |
+| **Bellowmander → Olympyre** | **Level 36 on the Keystone Arch** | Keystone Arch; Kostas, PAN-E10 |
 | **Bellowmander → Castforge** | **Lose a battle on the Keystone Arch, then level up at the Rune Forge (it is cast down and builds anew)** | Ingrid's optional Keystone battle, then the Rune Forge, PAN-E10 |
 | **Castforge → Volcanvil** | **Level up (see note)** | **Proposed Lv 48** (roster says "Level up"); PAN-E10 |
-| Gorgling → Snakelock | Level 18 | Normal leveling; Shield-keeper Medon, PAN-E11 |
+| Gorgling → Snakelock | Level 20 | Normal leveling; Shield-keeper Medon, PAN-E11 |
 | **Snakelock → Aegisaur** | **Use a Mirror Shield** | Mirror Shield, PAN-E11 |
-| **Aegisaur → Wardgorga** | **Level 50 at the Oracle's Spring** | Oracle's Spring, Delphos Rise; Medon, PAN-E11 |
-| **Snakelock → Petrisk** | **Level 38 at night inside the Lethe Cistern (the curse takes hold)** | Lethe Cistern at night; Medon, PAN-E11 |
+| **Aegisaur → Wardgorga** | **Level 52 at the Oracle's Spring** | Oracle's Spring, Delphos Rise; Medon, PAN-E11 |
+| **Snakelock → Petrisk** | **Level 41 at night inside the Lethe Cistern (the curse takes hold)** | Lethe Cistern at night; Medon, PAN-E11 |
 | **Petrisk → Stonestare** | **Level up (see note)** | **Proposed Lv 50** (roster says "Level up"); PAN-E11 |
-| **Cloudcolt → Springwing** | **Level 22 at the Oracle's Spring** | Oracle's Spring; hint from Augur Cassia (17.10) and Delphine (17.16 tips) |
+| **Cloudcolt → Springwing** | **Level 26 at the Oracle's Spring** | Oracle's Spring; hint from Augur Cassia (17.10) and Delphine (17.16 tips) |
 | **Springwing → Starsteed** | **Max Bond, then level up at night** | Bond check PRO-E03 (`01`); any night |
-| Nemeling → Laborlion | Level 18 | Normal leveling; Leonidas, PAN-S12 |
+| Nemeling → Laborlion | Level 14 | Normal leveling; Leonidas, PAN-S12 |
 | **Laborlion → Twelvemane** | **Win 12 battles in a row (its twelve labors)** | Labor Cord, PAN-S12; Ten Lions Gauntlet also counts, PAN-E14 |
 | **Twelvemane → Apotheon** | **Use an Ambrosia Cup on the Keystone Arch** | Ambrosia Cup from Leonidas, PAN-E12 |
-| **Twelvemane → Earthmane** | **Level 55 at max Bond without ever using an Ambrosia Cup (it chooses to stay mortal with you)** | Never use the Ambrosia Cup; Bond check PRO-E03 (`01`); Leonidas, PAN-E12 |
+| **Twelvemane → Earthmane** | **Level 48 at max Bond without ever using an Ambrosia Cup (it chooses to stay mortal with you)** | Never use the Ambrosia Cup; Bond check PRO-E03 (`01`); Leonidas, PAN-E12 |
 | Doormarm | Single stage (no evolution) | Twofold Arch shrine, PAN-S38 |
-| Fibfin → Shiftsalm | Level 18 | Normal leveling; Rune-carver Ulf, PAN-E13 |
-| **Shiftsalm → Giftrick** | **Max Bond + Level 36** | Bond check PRO-E03 (`01`); Ulf, PAN-E13 (returning the comb gives +1 heart) |
-| **Shiftsalm → Chaosalm** | **Level 36 at night after using 30 status moves (its chaotic side wins)** | Mischief Notches, PAN-E13 (letting the prank go adds 5) |
+| Fibfin → Shiftsalm | Level 14 | Normal leveling; Rune-carver Ulf, PAN-E13 |
+| **Shiftsalm → Giftrick** | **Max Bond + Level 30** | Bond check PRO-E03 (`01`); Ulf, PAN-E13 (returning the comb gives +1 heart) |
+| **Shiftsalm → Chaosalm** | **Level 30 at night after using 30 status moves (its chaotic side wins)** | Mischief Notches, PAN-E13 (letting the prank go adds 5) |
 | **Chaosalm → Ruinfin** | **Level up (see note)** | **Proposed Lv 50** (roster says "Level up"); PAN-E13 |
-| Ambkit → Amberlynx | Level 18 | Normal leveling; Cat-keeper Ylva, PAN-S15 |
-| **Amberlynx → Folkvara** | **Level 44 while holding an Amber Necklace** | Amber Necklace, PAN-S15 |
-| Gjallamb → Watchram | Level 16 | Normal leveling; Hector, PAN-E20 |
-| **Watchram → Prismhorn** | **Level 33 on the Span of Runes** | Span of Runes; Hector, PAN-E20 |
+| Ambkit → Amberlynx | Level 14 | Normal leveling; Cat-keeper Ylva, PAN-S15 |
+| **Amberlynx → Folkvara** | **Level 38 while holding an Amber Necklace** | Amber Necklace, PAN-S15 |
+| Gjallamb → Watchram | Level 19 | Normal leveling; Hector, PAN-E20 |
+| **Watchram → Prismhorn** | **Level 37 on the Span of Runes** | Span of Runes; Hector, PAN-E20 |
 | **Prismhorn → Dawnwarden** | **Win 30 battles on the Sky Bridge** | Span Tally from Hector, PAN-E20 |
-| Ringeel → Tidecoil | Level 20 | Normal leveling; hint from Sea-skald Brynja (17.10) |
-| **Tidecoil → Brinewyrm** | **Level 38 while it rains** | Rain: Nakht (PAN-S19), Atl (PAN-S34), or natural rain |
-| **Brinewyrm → Abyssring** | **Level 52 at night** | Any night |
-| Abyssring → Oceanouros | Level 64 | Normal leveling |
+| Ringeel → Tidecoil | Level 16 | Normal leveling; hint from Sea-skald Brynja (17.10) |
+| **Tidecoil → Brinewyrm** | **Level 32 while it rains** | Rain: Nakht (PAN-S19), Atl (PAN-S34), or natural rain |
+| **Brinewyrm → Abyssring** | **Level 47 at night** | Any night |
+| Abyssring → Oceanouros | Level 59 | Normal leveling |
 | **Eightrot → Runestrider** | **Walk 10,000 steps with it leading** | Steps; Hector, PAN-E20 |
-| **Runestrider → Yggstride** | **Level 46 on the Span of Runes** | Span of Runes; Hector, PAN-E20 |
-| Kittari → Sistrapaw | Level 18 | Normal leveling; Temple-cat Keeper Nofret, PAN-E14 |
+| **Runestrider → Yggstride** | **Level 52 on the Span of Runes** | Span of Runes; Hector, PAN-E20 |
+| Kittari → Sistrapaw | Level 14 | Normal leveling; Temple-cat Keeper Nofret, PAN-E14 |
 | **Sistrapaw → Gildpurr** | **Max Bond, then level up in Sunreed** | Bond check PRO-E03 (`01`); Nofret, PAN-E14 |
-| **Sistrapaw → Ragemane** | **Level 34 at noon after winning 10 battles in a row (its fierce face awakens)** | Ten Lions Gauntlet at noon, Nofret, PAN-E14; Labor Cord, PAN-S12 |
+| **Sistrapaw → Ragemane** | **Level 28 at noon after winning 10 battles in a row (its fierce face awakens)** | Ten Lions Gauntlet at noon, Nofret, PAN-E14; Labor Cord, PAN-S12 |
 | **Ragemane → Sunfury** | **Level up (see note)** | **Proposed Lv 48** (roster says "Level up"); PAN-E14 |
-| Inkibis → Scribis | Level 18 | Normal leveling; Scribe Meri, PAN-S17 |
+| Inkibis → Scribis | Level 22 | Normal leveling; Scribe Meri, PAN-S17 |
 | **Scribis → Moonscribe** | **Use a Reed Pen in the Hall of Scales** | Reed Pen, PAN-S17 (Meri sells more) |
-| Wedjling → Eyehawk | Level 17 | Normal leveling; Falconer Hori, PAN-S18 |
+| Wedjling → Eyehawk | Level 13 | Normal leveling; Falconer Hori, PAN-S18 |
 | **Eyehawk → Wedjafal** | **Use an Eye Amulet at dawn** | Eye Amulet, PAN-S18 (Hori sells more); Dawn Bell, PAN-S08 |
-| Reedsnap → Riverjaw | Level 20 | Normal leveling; Floodwatcher Nakht, PAN-S19 |
-| **Riverjaw → Floodlord** | **Level 44 on the Sunreed riverbank while it rains** | Nakht's Rain Gong, PAN-S19 |
+| Reedsnap → Riverjaw | Level 22 | Normal leveling; Floodwatcher Nakht, PAN-S19 |
+| **Riverjaw → Floodlord** | **Level 47 on the Sunreed riverbank while it rains** | Nakht's Rain Gong, PAN-S19 |
 | **Snugpo → Guardpota** | **Max Bond** | Auntie Tiaa, PAN-S20; Date Cakes; Bond check PRO-E03 (`01`) |
-| Tuskbloom → Pathtusk | Level 18 | Normal leveling; Acharya Devika, PAN-S21 |
+| Tuskbloom → Pathtusk | Level 15 | Normal leveling; Acharya Devika, PAN-S21 |
 | **Pathtusk → Vighnaward** | **Offer Honeycomb at the Hall of Many Voices, then level up** | Voices Shrine opened in PAN-S21 (Pathtusk leading) |
-| Pawanlet → Skyleaper | Level 18 | Normal leveling; Pilgrim Kamala, PAN-S22 |
-| **Skyleaper → Mountbearer** | **Max Bond + Level 40** | Kamala, PAN-S22 (gift starts at 3 hearts); Bond check PRO-E03 (`01`) |
-| Vahakit → Sunpinion | Level 20 | Normal leveling; Kite-runner Priya (17.10) |
-| **Sunpinion → Skymount** | **Level 50 at the Wind Temple** | The Wind Temple, Featherstep; hint from Priestess Itzel (17.16 tips) |
-| Pebblape → Staffape | Level 17 | Normal leveling; Pilgrim Wen, PAN-E15 |
-| **Staffape → Cloudsage** | **Level 36 while holding a Golden Headband** | Golden Headband, PAN-E15 |
-| **Staffape → Havocape** | **Level 36 after eating an Elixir Peach from the Peach Orchard without asking (it makes havoc in heaven)** | The Peach Orchard scene, PAN-E15 ("Go on, then") |
+| Pawanlet → Skyleaper | Level 19 | Normal leveling; Pilgrim Kamala, PAN-S22 |
+| **Skyleaper → Mountbearer** | **Max Bond + Level 42** | Kamala, PAN-S22 (gift starts at 3 hearts); Bond check PRO-E03 (`01`) |
+| Vahakit → Sunpinion | Level 19 | Normal leveling; Kite-runner Priya (17.10) |
+| **Sunpinion → Skymount** | **Level 48 at the Wind Temple** | The Wind Temple, Featherstep; hint from Priestess Itzel (17.16 tips) |
+| Pebblape → Staffape | Level 21 | Normal leveling; Pilgrim Wen, PAN-E15 |
+| **Staffape → Cloudsage** | **Level 42 while holding a Golden Headband** | Golden Headband, PAN-E15 |
+| **Staffape → Havocape** | **Level 42 after eating an Elixir Peach from the Peach Orchard without asking (it makes havoc in heaven)** | The Peach Orchard scene, PAN-E15 ("Go on, then") |
 | **Havocape → Uproarcus** | **Level up (see note)** | **Proposed Lv 50** (roster says "Level up"); PAN-E15 |
-| Lotalotl → Wheelotl | Level 17 | Normal leveling; Lantern-Maker Wei, PAN-S36 |
-| **Wheelotl → Pyrolotus** | **Level 38 at the Jade Moon Terraces lotus pond** | Lotus Moon Pond (17.2); Wei, PAN-S36 |
-| Gatecarp → Leapkoi | Level 20 | Normal leveling; Falls-keeper Lian, PAN-S35 |
-| **Leapkoi → Gatefin** | **Level 32 at a waterfall on the Span of Lanterns** | Dragon Gate Falls (17.2); Lian, PAN-S35 |
-| **Gatefin → Rainwyrm** | **Level 44 while it rains** | Rain: Nakht (PAN-S19), Atl (PAN-S34), or natural rain |
+| Lotalotl → Wheelotl | Level 21 | Normal leveling; Lantern-Maker Wei, PAN-S36 |
+| **Wheelotl → Pyrolotus** | **Level 44 at the Jade Moon Terraces lotus pond** | Lotus Moon Pond (17.2); Wei, PAN-S36 |
+| Gatecarp → Leapkoi | Level 23 | Normal leveling; Falls-keeper Lian, PAN-S35 |
+| **Leapkoi → Gatefin** | **Level 36 at a waterfall on the Span of Lanterns** | Dragon Gate Falls (17.2); Lian, PAN-S35 |
+| **Gatefin → Rainwyrm** | **Level 48 while it rains** | Rain: Nakht (PAN-S19), Atl (PAN-S34), or natural rain |
 | **Rainwyrm → Seathrone** | **Use a Dragon Pearl** | Dragon Pearl, PAN-S35 |
-| **Pebbleshell → Pillartort** | **Level 40 after you give it all five kinds of Offering** | Give from the Offering Pouch; Offering Ledger, PAN-S25; hint from Granny Chen (17.16 tips) |
-| Ricekit → Ricegard | Level 18 | Normal leveling; Mr. Inoue, PAN-S25 |
-| **Ricegard → Harvestvix** | **Level 40 after making 9 Offerings with it in your party** | Offering Ledger, PAN-S25; any shrine counts |
+| **Pebbleshell → Pillartort** | **Level 42 after you give it all five kinds of Offering** | Give from the Offering Pouch; Offering Ledger, PAN-S25; hint from Granny Chen (17.16 tips) |
+| Ricekit → Ricegard | Level 19 | Normal leveling; Mr. Inoue, PAN-S25 |
+| **Ricegard → Harvestvix** | **Level 42 after making 9 Offerings with it in your party** | Offering Ledger, PAN-S25; any shrine counts |
 | **Breamlet → Luckbream** | **Catch 30 Echoes with it in your party** | Lucky Tally Float, Uncle Tsune, PAN-S26 |
-| Imbolamb → Wellewe | Level 16 | Normal leveling; Healing Inn keeper Brigid (17.16 tips) |
-| **Wellewe → Brightfleece** | **Level 36 at dawn in Glenmorrow** | Glenmorrow at dawn; Dawn Bell, PAN-S08; Brigid (17.16 tips) |
-| Fatecaw → Fordcrow | Level 18 | Normal leveling; Ford-watcher Siobhan (17.10) |
-| **Fordcrow → Trimorrow** | **Level 40 at night at the Standing Stones** | Standing Stones at night; Oak-Keeper Rowan (17.16 tips) |
-| Hushcyg → Songswan | Level 18 | Normal leveling; Harper Aoife, PAN-E16 |
-| **Songswan → Mistswan** | **Level 36 in a blizzard** | Sigrun's blizzard, PAN-E04; Aoife, PAN-E16 |
-| **Songswan → Lirsong** | **Level 36 after hearing the Harper's Dawn Song at the Harper's Cottage (the curse breaks)** | Aoife plays it after PAN-S08, PAN-E16 |
-| Cauldcub → Cauldrursa | Level 20 | Normal leveling; Cook Dermot, PAN-S33 |
+| Imbolamb → Wellewe | Level 18 | Normal leveling; Healing Inn keeper Brigid (17.16 tips) |
+| **Wellewe → Brightfleece** | **Level 39 at dawn in Glenmorrow** | Glenmorrow at dawn; Dawn Bell, PAN-S08; Brigid (17.16 tips) |
+| Fatecaw → Fordcrow | Level 22 | Normal leveling; Ford-watcher Siobhan (17.10) |
+| **Fordcrow → Trimorrow** | **Level 46 at night at the Standing Stones** | Standing Stones at night; Oak-Keeper Rowan (17.16 tips) |
+| Hushcyg → Songswan | Level 20 | Normal leveling; Harper Aoife, PAN-E16 |
+| **Songswan → Mistswan** | **Level 39 in a blizzard** | Sigrun's blizzard, PAN-E04; Aoife, PAN-E16 |
+| **Songswan → Lirsong** | **Level 39 after hearing the Harper's Dawn Song at the Harper's Cottage (the curse breaks)** | Aoife plays it after PAN-S08, PAN-E16 |
+| Cauldcub → Cauldrursa | Level 19 | Normal leveling; Cook Dermot, PAN-S33 |
 | **Cauldrursa → Goodbruin** | **Use a Bottomless Ladle** | Bottomless Ladle, PAN-S33 |
-| **Obsicub → Smokejag** | **Level 18 at night** | Any night; Night-runner Yaotl (17.16 tips) |
-| **Smokejag → Obsidjag** | **Level 42 at the Sun Pyramid at midnight** | Sun Pyramid, Featherstep, 00:00-00:59; Yaotl (17.16 tips) |
-| **Vesperpup → Starguide** | **Level 34 at dusk** | Dusk (17:00-19:59); Yaotl (17.16 tips) |
-| Gogglet → Stormtoad | Level 18 | Normal leveling; Rain-Keeper Atl, PAN-S34 |
-| **Stormtoad → Jadedeluge** | **Level 38 during a thunderstorm in Featherstep** | Atl's storm jar (Bright Feather), PAN-S34 |
-| Twindillo → Courtroll | Level 18 | Normal leveling; Coach Yaretzi, PAN-E17 |
-| **Courtroll → Sunarmadil** | **Level 38 at the Ballcourt in the daytime** | The Ballcourt by day; Yaretzi, PAN-E17 |
-| **Courtroll → Moonarmadil** | **Level 38 at the Ballcourt at night** | The Ballcourt at night; Yaretzi, PAN-E17 |
-| Cowricalf → Tidemana | Level 20 | Normal leveling; Mother Yetunde, PAN-S24 |
+| **Obsicub → Smokejag** | **Level 22 at night** | Any night; Night-runner Yaotl (17.16 tips) |
+| **Smokejag → Obsidjag** | **Level 48 at the Sun Pyramid at midnight** | Sun Pyramid, Featherstep, 00:00-00:59; Yaotl (17.16 tips) |
+| **Vesperpup → Starguide** | **Level 31 at dusk** | Dusk (17:00-19:59); Yaotl (17.16 tips) |
+| Gogglet → Stormtoad | Level 16 | Normal leveling; Rain-Keeper Atl, PAN-S34 |
+| **Stormtoad → Jadedeluge** | **Level 35 during a thunderstorm in Featherstep** | Atl's storm jar (Bright Feather), PAN-S34 |
+| Twindillo → Courtroll | Level 15 | Normal leveling; Coach Yaretzi, PAN-E17 |
+| **Courtroll → Sunarmadil** | **Level 34 at the Ballcourt in the daytime** | The Ballcourt by day; Yaretzi, PAN-E17 |
+| **Courtroll → Moonarmadil** | **Level 34 at the Ballcourt at night** | The Ballcourt at night; Yaretzi, PAN-E17 |
+| Cowricalf → Tidemana | Level 19 | Normal leveling; Mother Yetunde, PAN-S24 |
 | **Tidemana → Deepmatron** | **Max Bond, then level up on the River of Stars** | Surf the River of Stars (Scarab Seal); Yetunde, PAN-S24 |
-| Machetail → Trailhound | Level 18 | Normal leveling; Smith Kunle, PAN-S23 |
+| Machetail → Trailhound | Level 19 | Normal leveling; Smith Kunle, PAN-S23 |
 | **Trailhound → Pathforger** | **Walk 12,000 steps with it leading** | Steps; Kunle, PAN-S23 |
 | **Mellotter → Brassotter** | **Offer Honeycomb at the Sunreed Riverbank shrine** | Mellotter leading; Yetunde, PAN-S24 |
 | **Brassotter → Goldstream** | **Max Bond** | Bond check PRO-E03 (`01`); Date Cakes, PAN-S20 |
-| Hookpip → Sunsnarer | Level 18 | Normal leveling; Navigator Kaimana, PAN-S27 |
-| **Sunsnarer → Islandhook** | **Level 44 at dawn** | Dawn (05:00-06:59); Dawn Bell, PAN-S08; Kaimana, PAN-S27 |
-| Nenember → Magmagoose | Level 18 | Normal leveling; Auntie Leilani, PAN-S28 |
+| Hookpip → Sunsnarer | Level 14 | Normal leveling; Navigator Kaimana, PAN-S27 |
+| **Sunsnarer → Islandhook** | **Level 38 at dawn** | Dawn (05:00-06:59); Dawn Bell, PAN-S08; Kaimana, PAN-S27 |
+| Nenember → Magmagoose | Level 17 | Normal leveling; Auntie Leilani, PAN-S28 |
 | **Magmagoose → Calderose** | **Use a Lava Pearl** | Lava Pearl, PAN-S28 |
-| Starcub → Lapislion | Level 18 | Normal leveling; Star-reader Ennu, PAN-E18 |
-| **Lapislion → Queenstar** | **Level 42 in the daytime** | Daytime; Belit, PAN-E18 |
-| **Lapislion → Underlion** | **Level 42 after descending into the Starwell (it leaves its seven jewels at seven gates)** | The Seven Gates, PAN-E18 (needs `PAN_SHARD`, PAN-S37) |
+| Starcub → Lapislion | Level 21 | Normal leveling; Star-reader Ennu, PAN-E18 |
+| **Lapislion → Queenstar** | **Level 46 in the daytime** | Daytime; Belit, PAN-E18 |
+| **Lapislion → Underlion** | **Level 46 after descending into the Starwell (it leaves its seven jewels at seven gates)** | The Seven Gates, PAN-E18 (needs `PAN_SHARD`, PAN-S37) |
 | **Underlion → Netherqueen** | **Level up (see note)** | **Proposed Lv 52** (roster says "Level up"); PAN-E18 |
 | Primordrake | Single stage (no evolution) | The Saltdeep, PAN-M14 |
 | Cuneibull | Single stage (no evolution) | The Lapis Ziggurat, PAN-S37 |
-| Cluckhut → Mortarhen | Level 20 | Normal leveling; Woodcarver Bogdan, PAN-S30 |
-| **Mortarhen → Witchroost** | **Level 42 at midnight at the Standing Stones** | Standing Stones, Glenmorrow, 00:00-00:59; Bogdan, PAN-S30 |
-| Glowpheas → Plumeblaze | Level 18 | Normal leveling; Babushka Zoya, PAN-S29 |
+| Cluckhut → Mortarhen | Level 17 | Normal leveling; Woodcarver Bogdan, PAN-S30 |
+| **Mortarhen → Witchroost** | **Level 38 at midnight at the Standing Stones** | Standing Stones, Glenmorrow, 00:00-00:59; Bogdan, PAN-S30 |
+| Glowpheas → Plumeblaze | Level 22 | Normal leveling; Babushka Zoya, PAN-S29 |
 | **Plumeblaze → Zharplume** | **Offer a Bright Feather at night** | Any shrine at night (Plumeblaze leading); Zoya (17.16 tips) |
-| Woolsprout → Terrapaca | Level 18 | Normal leveling; Mama Rosa, PAN-S31 |
+| Woolsprout → Terrapaca | Level 22 | Normal leveling; Mama Rosa, PAN-S31 |
 | **Terrapaca → Earthfleece** | **Offer Gold Leaf at the Keystone Arch shrine, then level up** | Keystone Arch shrine (Terrapaca leading); Rosa, PAN-S31 |
-| Webtale → Riddlespin | Level 17 | Normal leveling; Auntie Efua, PAN-S32 |
-| **Riddlespin → Skeinsage** | **Level 40 after hearing every tale on the Storyteller's Steps** | Tale Tally, PAN-S32 |
+| Webtale → Riddlespin | Level 15 | Normal leveling; Auntie Efua, PAN-S32 |
+| **Riddlespin → Skeinsage** | **Level 37 after hearing every tale on the Storyteller's Steps** | Tale Tally, PAN-S32 |
 
 #### Other Ascension tips (NPC hints for the new families)
 | Echo | Hint given by | Line |
@@ -3418,6 +3418,9 @@ Every evolution of every new family, with its requirement exactly as in the rost
 
 
 ---
+
+
+*Built in the game 2026-11-30 (`game/js/pantheos.js` to `pantheos4.js`): the Pilgrim's Stair, Concordia, the six Spans, Delphos Rise and the Oracle's Spring, Sunreed and the Great Pyramid, Jade Moon Terraces, Skaldhall, Glenmorrow, Featherstep, the Keystone Arch and the Lethe Cistern; all four Seals with their required tasks and gauntlets; PAN-M01 to PAN-M09 with Sage, Oblivia and Lexa; Offerings and riddle shrines; Kallias's legend and both Sovereign Trials. Changes for the game: levels follow the Realm ladder after Toonvale (Seal aces 68, 71, 74 and 76; Oblivia's ace 78; Solarchon and Nyxarion are Lv 78 and join at 80); the Sovereign Trials use a 12-turn limit instead of a clock; there is no Paragon Egg quest yet (no egg system exists); the Expansion districts in Section 17 are not built.*
 
 ## Realm layout: arrival route, busy towns and Seals that take real work (owner rule, 2026-11-29)
 

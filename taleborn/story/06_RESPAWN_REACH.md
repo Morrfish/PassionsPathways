@@ -1201,7 +1201,7 @@ Lines marked *(after X)* replace the normal line once that flag is set.
 | Boostgolin → Hyperolin | Level up holding 50 Gold Rings | Ring Counter Rory and ring list (RES-E01); rings also from RES-M02, M04, S05, S07 |
 | Wanderko → Bladesong | Open 20 treasure chests | Lockett and the 24 chests (RES-E02); chests in RES-S06, S07, E03 |
 | Bladesong → Keeperko | Clear the Lag Temple dungeon | The Lag Temple (RES-E03), sets `RES_LAG_CLEAR` |
-| Keeperko → Courageko | Ancient Blade (Lv 50+) | Sir Buffering's reward, Lag Temple (RES-E03) |
+| Keeperko → Courageko | Ancient Blade (Lv 51+) | Sir Buffering's reward, Lag Temple (RES-E03) |
 | Blockbuddy → Cubolem | Level up in the Deep Mine | Deep Mine landmark, explained by Miner Moxie (RES-E04) |
 | Cubolem → Craftitan | Level up holding 64 Ore Blocks | Mining in the Deep Mine; 8 from Bex (RES-C2, RES-E04) |
 | Pelletron → Ghostgobbler | Power Pellet | The Pellet Maze arcade quest (RES-E05) |
@@ -1210,8 +1210,8 @@ Lines marked *(after X)* replace the normal line once that flag is set.
 | Polydrake → Raytrake | Render Core | Retro Rhoda, part 2 of the Paragon quest (RES-P) |
 | Bitling (Paragon Egg) | Hatch the egg | "The Unfinished Boss" (RES-P) |
 | Rollpip → Dashadillo | Walk 3,000 steps leading | Hint from Zip (RES-C1, RES-N) |
-| Dashadillo → Spindash | Level 30 | Normal level-up |
-| Mazemaw → Pelletron | Level 30 at night | Hint from Night Owl Noah (RES-E07 hints, RES-N) |
+| Dashadillo → Spindash | Level 33 | Normal level-up |
+| Mazemaw → Pelletron | Level 27 at night | Hint from Night Owl Noah (RES-E07 hints, RES-N) |
 | Lineclear → Combotron | Trade | Hint from Trader Trixie; hub trade NPC at the Rift Gate (`01`) |
 | Respawnix / Nullcrash | Pact (Sovereign Trial) | RES-T1 (Extra Life Crest), RES-T2 (Error Crest) |
 
@@ -3546,6 +3546,8 @@ New items: **Spin Disc** (Retro Collector Rex, the Bonus Basement) and **Gold Mi
 
 
 ---
+
+*Built in the game 2026-11-30 (`game/js/respawn.js` to `respawn4.js`): Spawn Point and the Tutorial School, Turbo Loop and the Pit, Blockton and the three Mines, Coin-Op City with the Claw Hall maze and the Palace, Checkpoint Keep and Rhoda's three dungeons, the Glitch Fields, the Debug Room and the Continue Spire; all four Seals with their checklists and gauntlets; RES-M01 to RES-M07 with Sage and Undo; the Continue Taleshard, the Error and Life Crests, the 1-Up Hearts and both Sovereign Trials. Changes for the game: levels follow the Realm ladder after Pantheos (Seal aces 83 to 86, Undo's ace 87, Respawnix and Nullcrash Lv 86 joining at 88); the race is a timing minigame; the RES-M06 double battle is a tag battle with Sage's Echo; the Lag Temple and Undo's after-Realm scene are not built yet.*
 
 ## Realm layout: arrival route, busy towns and Seals that take real work (owner rule, 2026-11-29)
 

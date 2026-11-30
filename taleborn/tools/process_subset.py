@@ -1,7 +1,7 @@
 # usage: python3 -I subset.py DEX1,DEX2 SHEET_PREFIX SRC OUT [process_sprites options]
 # Runs process_sprites.py on sheets named <SHEET_PREFIX>-F.png etc. holding only the listed dex numbers.
 import sys
-sys.path.insert(0, "/home/user/PassionsPathways/taleborn/tools")
+import os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import process_sprites as p
 dex = sys.argv[1].split(",")
 orig = p.line_rows

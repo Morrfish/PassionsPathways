@@ -1,5 +1,3 @@
-# Taleborn world art prompts (part 14)
-
 ## 9. World map, realm maps, Lorebook covers and credits
 
 ### Maps

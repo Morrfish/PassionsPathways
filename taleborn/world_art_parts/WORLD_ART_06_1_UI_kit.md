@@ -1,5 +1,3 @@
-# Taleborn world art prompts (part 6)
-
 ## 1. UI kit
 
 ### UI
@@ -332,3 +330,4 @@ Final size: frame 1920 x 1080 overlay; pins 64 x 64 (you are here, town, route, 
 ```
 Detailed high-resolution pixel art user-interface piece for a Game Boy Advance / DS era style monster-collecting RPG shown on a 1920x1080 screen, matching the Taleborn creature sprites. Theme: a magic storybook (cream paper, ink, gold trim, a little ribbon). Crisp dark plum outline, 3-4 step shading, flat clean shapes that stay readable. Plain solid white background around the piece, NO text, NO letters, NO numbers, NO icons unless asked (the game prints all words). Straight edges must be perfectly straight and the piece perfectly symmetrical unless told otherwise. A parchment map border overlay (edges only, middle pure white) with torn edges and a compass rose in one corner, plus five separate map pins: a glowing quill 'you are here' marker, a house pin, a path dot, a cave pin, a padlocked pin.
 ```
+
