@@ -800,6 +800,8 @@ Interludes trigger when `SHARDS` reaches 2, 4 and 6. The next time the player us
 
 **Result:** gets 3 Gilded Inks. Sets `INTERLUDE_2_DONE`, `EDMUND_KNOWN`. Gertrude is restored. Grandpa keeps a loaf of rye on the shelf from now on. Hub side quest PRO-S01 unlocks.
 
+*Built in the game 2026-11-30 (`game/js/interludes.js`): runs from the Rift Gate at 4 shards. Changes for the game: the double battle is a tag battle (Sage's Echo attacks after each of your turns and can be knocked out), levels follow the Realm ladder (the Editor's team is Lv 79 to 81, Sage's Lv 77 to 78), and PRO-S01 is not built yet.*
+
 ---
 
 ### PRO-M08: Interlude III, "Six Lights in the Margin"

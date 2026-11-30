@@ -158,10 +158,22 @@ window.TB = window.TB || {};
     TB.rr(x + 8, y + 10, w, h, 28, "rgba(30,20,40,0.35)");
     TB.rr(x, y, w, h, 28, "#fffaf2", "#3a2a48", 8);
     TB.rr(x + 14, y + 14, w - 28, h - 28, 20, null, "#f3c7d8", 3);
-    let left = chars;
+    let left = chars, strike = false;
     lines.forEach((ln, i) => {
       if (left <= 0) return;
-      TB.text(ln.slice(0, left), x + 60, y + 52 + i * 58, 44, "#2a2030", "left", 700);
+      const vis = ln.slice(0, left), ty = y + 52 + i * 58;
+      if (vis.indexOf("~~") < 0 && !strike) TB.text(vis, x + 60, ty, 44, "#2a2030", "left", 700);
+      else { // ~~crossed-out words~~ (the Editor corrects himself)
+        let tx = x + 60;
+        vis.split("~~").forEach((seg, k) => {
+          if (k > 0) strike = !strike;
+          if (!seg) return;
+          ctx.font = "700 44px " + TB.FONT; const sw = ctx.measureText(seg).width;
+          TB.text(seg, tx, ty, 44, strike ? "#9a8a9a" : "#2a2030", "left", 700);
+          if (strike) { ctx.strokeStyle = "#d8343a"; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(tx - 2, ty + 26); ctx.lineTo(tx + sw + 2, ty + 22); ctx.stroke(); }
+          tx += sw;
+        });
+      }
       left -= ln.length + 1;
     });
     if (speaker && TB.drawPortrait) TB.drawPortrait(speaker, x + w - 300, y - 290, 260);
