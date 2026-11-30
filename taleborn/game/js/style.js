@@ -435,29 +435,57 @@ window.TB = window.TB || {};
   };
 
   // ---------- wardrobe menu ----------
+  // The wardrobe shows you wearing your gear the whole time, and previews each piece as you scroll
+  // through it before you put it on (owner 2026-11-30).
   TB.wardrobe = async function () {
     TB.ensureStyle();
     const S = TB.S;
-    while (true) {
-      const opts = TB.SLOTS.map((sl) => sl + ": " + (S.gear[sl] ? TB.GEAR[S.gear[sl]].name : "(nothing)"));
-      opts.push("Change my look", "Done");
-      const p = await TB.choose(opts, "Wardrobe: pick a slot", { cancel: opts.length - 1 });
-      if (p === opts.length - 1 || p < 0) return;
-      if (p === opts.length - 2) { await TB.characterCreator(S.name); continue; }
-      const slot = TB.SLOTS[p];
-      // a Full Outfit is worn in the Top slot and covers the Bottom too
-      const fits = (g) => g.slot === slot || (slot === "Top" && g.slot === "Full Outfit");
-      const own = S.wardrobe.filter((id) => TB.GEAR[id] && fits(TB.GEAR[id]));
-      if (!own.length) { await TB.say("You don't have anything to wear there yet. Look for gear on your journey!"); continue; }
-      const rows = own.map((id) => { const g = TB.GEAR[id]; return { label: g.name + (S.gear[slot] === id ? "  (wearing)" : "") + (g.slot === "Full Outfit" ? "  [full outfit]" : ""), sub: g.desc.length > 66 ? g.desc.slice(0, 64) + "…" : g.desc }; });
-      rows.push({ label: "Take it off", sub: S.gear[slot] ? "Take off the " + TB.GEAR[S.gear[slot]].name : "Nothing on" });
-      const q = await TB.listScene(slot + "  (" + own.length + ")", rows, { per: 6, rh: 120, footer: "OK: wear it    X: back" });
-      if (q < 0) continue;
-      if (q === rows.length - 1) { S.gear[slot] = null; continue; }
-      S.gear[slot] = own[q];
-      if (TB.GEAR[own[q]].slot === "Full Outfit") S.gear.Bottom = null;
-      if (slot === "Bottom" && TB.GEAR[S.gear.Top] && TB.GEAR[S.gear.Top].slot === "Full Outfit") S.gear.Top = null;
-      await TB.say(TB.GEAR[own[q]].name + ": " + TB.GEAR[own[q]].desc);
-    }
+    let previewGear = null, t = 0;
+    const pv = {
+      update(dt) { t += dt; },
+      draw() {
+        ctx.fillStyle = "rgba(20,10,30,0.55)"; ctx.fillRect(0, 0, W, H);
+        TB.rr(60, 60, 640, 820, 40, "#fffaf2", "#3a2a48", 6);
+        TB.text(previewGear ? "Trying it on" : "You", 380, 84, 40, "#3a2a48", "center", 800);
+        const gear = previewGear || S.gear, look = S.look, d = ["down", "left", "up", "right"][Math.floor(t / 1.6) % 4];
+        if (TB.playerArtReady()) {
+          TB.drawPlayerPose(look, 330, 800, 640, gear);
+          TB.drawPlayer(look, 540, 640, d, (t * 1.2) % 1, 2.2, gear);
+        } else TB.drawPerson(look, 380 - 32 * 5, 400, d, 0, 5);
+        TB.text(S.name || "", 380, 820, 36, "#3a2a48", "center", 800);
+      },
+    };
+    TB.push(pv);
+    try {
+      while (true) {
+        previewGear = null;
+        const opts = TB.SLOTS.map((sl) => sl + ": " + (S.gear[sl] ? TB.GEAR[S.gear[sl]].name : "(nothing)"));
+        opts.push("Change my look", "Done");
+        const p = await TB.choose(opts, "Wardrobe: pick a slot", { cancel: opts.length - 1 });
+        if (p === opts.length - 1 || p < 0) return;
+        if (p === opts.length - 2) { await TB.characterCreator(S.name); continue; }
+        const slot = TB.SLOTS[p];
+        // a Full Outfit is worn in the Top slot and covers the Bottom too
+        const fits = (g) => g.slot === slot || (slot === "Top" && g.slot === "Full Outfit");
+        const own = S.wardrobe.filter((id) => TB.GEAR[id] && fits(TB.GEAR[id]));
+        if (!own.length) { await TB.say("You don't have anything to wear there yet. Look for gear on your journey!"); continue; }
+        const rows = own.map((id) => { const g = TB.GEAR[id]; return { label: g.name + (S.gear[slot] === id ? "  (wearing)" : "") + (g.slot === "Full Outfit" ? "  [full outfit]" : ""), sub: g.desc.length > 50 ? g.desc.slice(0, 48) + "…" : g.desc }; });
+        rows.push({ label: "Take it off", sub: S.gear[slot] ? "Take off the " + TB.GEAR[S.gear[slot]].name : "Nothing on" });
+        const tryOn = (i) => {
+          const g = Object.assign({}, S.gear), id = own[i];
+          if (i >= own.length) g[slot] = null;
+          else { g[slot] = id; if (TB.GEAR[id].slot === "Full Outfit") g.Bottom = null; if (slot === "Bottom" && TB.GEAR[g.Top] && TB.GEAR[g.Top].slot === "Full Outfit") g.Top = null; }
+          previewGear = g;
+        };
+        const q = await TB.listScene(slot + "  (" + own.length + ")", rows, { per: 6, rh: 120, x: 760, w: 1100, noDim: true, onSel: tryOn, footer: "OK: wear it    X: back" });
+        previewGear = null;
+        if (q < 0) continue;
+        if (q === rows.length - 1) { S.gear[slot] = null; continue; }
+        S.gear[slot] = own[q];
+        if (TB.GEAR[own[q]].slot === "Full Outfit") S.gear.Bottom = null;
+        if (slot === "Bottom" && TB.GEAR[S.gear.Top] && TB.GEAR[S.gear.Top].slot === "Full Outfit") S.gear.Top = null;
+        await TB.say(TB.GEAR[own[q]].name + ": " + TB.GEAR[own[q]].desc);
+      }
+    } finally { TB.pop(pv); }
   };
 })(window.TB);

@@ -136,10 +136,12 @@ Every Echo and Paragon has **5 Ascension stages**:
 | Stage | Name | Usual timing |
 |---|---|---|
 | I | **Seedling** | Caught or hatched |
-| II | **Rookie** | around Lv 15 to 20 |
-| III | **Veteran** | around Lv 28 to 36 |
+| II | **Rookie** | around Lv 12 to 24 |
+| III | **Veteran** | around Lv 24 to 42 |
 | IV | **Elite** | around Lv 42 to 50 |
 | V | **Ascended** | around Lv 50 to 55 (Paragons: Lv 70) |
+
+**Every line has its own levels** (owner 2026-11-30): no two families are meant to Ascend in lockstep. Each line's levels are nudged a few levels up or down from the round numbers above (about 3 either way at stage I, about 6 later), so one Echo might Ascend at 13 and another at 22. Starters keep their hand-picked levels. `tools/build_roster.py` (`vary_levels`) sets them; `creatures.csv`, `ROSTER.md` and the evolution tables in the story files all use the same numbers.
 
 When an Echo Ascends, a page-turning animation plays and its art changes. Players can cancel it with a button, like the old games.
 

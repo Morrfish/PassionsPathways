@@ -36,6 +36,8 @@ ROOT = os.path.dirname(HERE)
 STORY = os.path.join(ROOT, "story")
 sys.path.insert(0, HERE)
 import build_roster as BR  # noqa: E402  (REGIONS, CODES, SOVEREIGNS, LINES, ORIGIN)
+import landmarks  # noqa: E402
+LANDMARKS = landmarks.LANDMARKS
 
 OUT_MD = os.path.join(ROOT, "WORLD_ART_PROMPTS.md")
 OUT_CSV = os.path.join(ROOT, "world_art.csv")
@@ -1314,7 +1316,7 @@ def build_buildings(areas, npc_names):
     for code, alist in areas.items():
         seen = set()
 
-        def push(name, where, desc):
+        def push(name, where, desc, fp=None):
             k = name.lower().strip()
             k = re.sub(r"^the ", "", k)
             k = re.sub(r"^[a-z]+'s ", "", k)
@@ -1325,7 +1327,7 @@ def build_buildings(areas, npc_names):
             if re.search(r"chapter master|realm champion|\bseal\b|\bLv\b|SEAL_|_DONE|\bM\d\d\b|\(|\)", name):
                 return
             seen.add(k)
-            out[code].append(dict(name=name, where=where, desc=desc))
+            out[code].append(dict(name=name, where=where, desc=desc, fp=fp))
         std = STD_BUILDINGS(code)
         for name, where, desc in std:
             push(name, where, desc)
@@ -1350,12 +1352,15 @@ def build_buildings(areas, npc_names):
                     r"\b(route|span|road|lane|woods|forest|pines|bog|fields|plains|steps|pass|moor|highlands|bay|harbor|harbour|flats|mesa|canyon|gorge|caves?|isle|isles|village|town|city|district|suburbs?|hill|cove|point|landing|crossing)\b",
                     a["name"], re.I):
                 push(a["name"], a["name"], a["desc"])
+    for code in out:
+        for name, where, desc, fp in LANDMARKS.get(code, []):
+            push(name, where, desc, fp)
     total = 0
     for code, blist in out.items():
         R = REALM[code]
         for n, b in enumerate(blist, 1):
             bid = f"BLD-{code}-{n:02d}"
-            w, h, up = footprint(b["name"])
+            w, h, up = b.get("fp") or footprint(b["name"])
             door = (w + 1) // 2
             size = f"{w * TILE_ART} x {(h + up) * TILE_ART} ({w} x {h} tile footprint + {up} tiles of roof/height)"
             bw = code == "TOO" and re.search(r"gigglesburg|flickerlot|whistle|velvet|inkspill", (b["where"] + b["name"]).lower())

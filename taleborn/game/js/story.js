@@ -8,9 +8,9 @@ window.TB = window.TB || {};
   const sp = (n) => TB.findSpecies(n);
 
   const STARTERS = {
-    Kipkip: { type: "Ki", realm: "Sakuraden", sage: "Squeakit", desc: "From Sakuraden. It trains every day and never, ever gives up.", act: "(It punches the air three times, then bows.)", sageLine: "A cartoon beats a karate monkey! Watch out for anvils, Wrenny!" },
+    Kipkip: { type: "Ki", realm: "Sakuraden", sage: "Squeakit", desc: "From Sakuraden. It trains every day and never, ever gives up.", act: "(It punches the air three times, then bows.)", sageLine: "A cartoon beats a karate monkey! Watch out for anvils, {PLAYER}!" },
     Capup: { type: "Cape", realm: "Capeworth", sage: "Kipkip", desc: "From Capeworth. It wants to save someone. Anyone. Desperately.", act: "(It strikes a pose. Its little cape flaps with no wind.)", sageLine: "Training beats capes! Me and this little guy are gonna do SO many push-ups." },
-    Squeakit: { type: "Toon", realm: "Toonvale", sage: "Shroomy", desc: "From Toonvale. A troublemaker. The good kind. Mostly.", act: "(It's black-and-white and full of bounce. It tips its tiny bow tie. Squeak!)", sageLine: "Game over for your toon, Wrenny! Get it? GAME over?" },
+    Squeakit: { type: "Toon", realm: "Toonvale", sage: "Shroomy", desc: "From Toonvale. A troublemaker. The good kind. Mostly.", act: "(It's black-and-white and full of bounce. It tips its tiny bow tie. Squeak!)", sageLine: "Game over for your toon, {PLAYER}! Get it? GAME over?" },
     Bleatbolt: { type: "Divine", realm: "Pantheos", sage: "Footling", desc: "From Pantheos. Thunder in a very small goat.", act: "(A tiny storm cloud over its head rumbles. Baa.)", sageLine: "Spooky beats godly! I'll call it a cuddly nightmare. It's cuddly. Look at it!" },
     Shroomy: { type: "Pixel", realm: "Respawn Reach", sage: "Bleatbolt", desc: "From Respawn Reach. It grows from power-ups. Mostly it jumps.", act: "(It jumps. A little *boing!* plays. It jumps again.)", sageLine: "Lightning beats glitches! Order! Rules! I hate rules! But this goat's cute." },
     Footling: { type: "Dread", realm: "Hollowmere", sage: "Capup", desc: "From Hollowmere. Shy, sweet, and VERY hard to photograph.", act: "(It hides behind the page. Only its huge feet stick out.)", sageLine: "A HERO beats a monster! Every story! It's the rules! I love those rules!" },
@@ -38,12 +38,7 @@ window.TB = window.TB || {};
         [P("OPN-05", "opening_5_the_journey"), "The journey", "We walked all six Realms. Every Echo we befriended, we wrote into our Lorebooks, and the Everbook grew brighter. Best years of my life, sprout."],
         [P("OPN-06", "opening_6_the_sky_opens"), "The sky opens", "Then one stormy night, the sky opened. A seventh Realm, sealed away up above. My friend's little owl flew up into the light... and the sky closed behind it."],
         [P("OPN-07", "opening_7_the_friend_walks_away"), "The friend walks away", "He searched for years. Then one day he just... walked away. Into the Margin. I came home and learned to bake. I kept the bread warm, in case he ever came back."],
-        [P("OPN-08", "opening_8_six_saved_pages"), "Six saved pages", "Before I hung up my Lorebook, I saved six special pages. Six young Echoes, one from every Realm, sleeping until someone was ready. And tomorrow, sprout... tomorrow one of them is yours."],
-      ];
-      const night = [
-        [P("OPN-09", "opening_9_the_attack"), "The attack", "(The Lab's glass dome shatters. Grey hoodies drop down on ropes. A tall figure in a white suit, with a face like a blank page, raises a giant red pen over the Everbook.)"],
-        [P("OPN-10", "opening_10_the_everbook_is_torn"), "The Everbook is torn", "(The red pen slashes. The Everbook tears. Thousands of pages burst up through the dome like a flock of white birds and stream away north, toward the glowing Rift Gate.)"],
-        [P("OPN-11", "opening_11_the_town_goes_blank"), "The town goes blank", "(All over the village, the pet Echoes in the windows turn into white pencil sketches, blank and confused. The edges of the island fade to unfinished paper.)"],
+        [P("OPN-08", "opening_8_six_saved_pages"), "Six saved pages", "Before I hung up my Lorebook, I saved six special pages. Six young Echoes, one from every Realm, sleeping until someone was ready. I was saving them for you, sprout."],
       ];
       const book = { full: true, modal: false, img: null, caption: "",
         draw() {
@@ -63,7 +58,7 @@ window.TB = window.TB || {};
         },
         key() {},
       };
-      TB.preload(pages.concat(night).map((p) => p[0]));
+      TB.preload(pages.map((p) => p[0]));
       TB.push(book);
       if (!replay) {
         await say("(Grandpa pulls his huge, worn picture book off the shelf. His floury hands are shaking.)");
@@ -71,8 +66,6 @@ window.TB = window.TB || {};
       }
       for (const [img, title, text] of pages) { book.img = img; book.caption = title; await say("GRANDPA", text); }
       if (replay) { TB.pop(book); return; }
-      await say("GRANDPA", "And today... well. You were there. You saw the rest.");
-      for (const [img, title, text] of night) { book.img = img; book.caption = title; await say(text); }
       TB.pop(book);
       TB.setFlag("OPENING_SEEN");
     },
@@ -100,7 +93,7 @@ window.TB = window.TB || {};
     // ---------------- PRO-M02: meet the rival ----------------
     async sageSquare() {
       TB.setFlag("PRO_SAGE_SQUARE");
-      await say("SAGE", "Wrenny! WRENNY! It's TODAY! Echoweaver Day! I've been standing here since sunrise!");
+      await say("SAGE", "{PLAYER}! WRENNY! It's TODAY! Echoweaver Day! I've been standing here since sunrise!");
       await say("SAGE", "I've been studying. I know every type. I drew a CHART. Lexa got her first partner here, and she's Grand Champion now. My big sister. You might have heard. Everyone has.");
       const c = await choose(["You'll be great, Sage.", "I'm going to beat you."]);
       await say("SAGE", c === 0 ? "I KNOW. But thank you. You're a good best friend. And a future rival. Best-friend rivals! The best kind!" : "HA! Plot twist: you're not. But I love the confidence. Rivals! Best-friend rivals! The best kind!");
@@ -200,7 +193,7 @@ window.TB = window.TB || {};
       await TB.STORY.pickStarter();
       const st = STARTERS[TB.CREATURES[S().starter].name] || STARTERS.Kipkip, rivalName = TB.CREATURES[S().rivalStarter].name;
       await say("(The door bangs open. Sage, out of breath, a scrape on one knee.)");
-      await say("SAGE", "Wrenny! My mom's okay! Is your grandpa... wait. Is that a PARTNER? From your GRANDPA?");
+      await say("SAGE", "{PLAYER}! My mom's okay! Is your grandpa... wait. Is that a PARTNER? From your GRANDPA?");
       await say("GRANDPA", "Sage. One for you too. Pick quick, they're still out there.");
       await say("SAGE", "Hmm. Hmmmm. HMMMMM. You picked " + TB.monName(S().party[0]) + ". A " + st.type + " type. Which means...");
       await say("SAGE", "Cape beats Dread. Dread beats Divine. Divine beats Pixel. Pixel beats Toon. Toon beats Ki. Ki beats Cape. The Genre Cycle! And THIS one beats yours. I'll take " + rivalName + "!");
@@ -215,7 +208,7 @@ window.TB = window.TB || {};
       await say("(The square is chaos. Grey hoodies are stuffing loose pages into sacks. The fountain has gone pencil-grey.)");
       await say("GRUNT", "Hey! Kids! With ECHOES? The boss said there'd be no Echoes left in this town!");
       TB.moment(null);
-      await say("SAGE", "Plot twist! Left one's yours, Wrenny!");
+      await say("SAGE", "Plot twist! Left one's yours, {PLAYER}!");
       await say("(Tip: pick 'Fight' and choose a move.)");
       await TB.battle({ bg: "grass", noWhiteout: true, trainer: trainer("REDACTOR GRUNT", TB.LOOKS.grunt, [TB.makeMon(sp("Gleipup"), 4)], {
         intro: ["A kid with a brand-new Echo? Pfft. I'll erase you so fast you'll be a footnote!"], winLines: ["Wha... Okay, okay! This never happened. Redacted!"], loseLines: ["Ha! Go cry to your... wait, the boss needs me. Bye!"], prize: 100,
@@ -347,13 +340,13 @@ window.TB = window.TB || {};
     // ---------------- PRO-S04: "The Classic Comeback" (owner 2026-11-29) ----------------
     // Rory, a traveler who walked through a rift from another world, found the Professor's four sketched partners
     // after the attack, inked them back and trained them. Beat each one and he gifts it to you.
-    // For now (owner 2026-11-29) he waits in the village right after the prologue, and levels match your team.
+    // He only shows up in the village once you have gone through the Rift Gate and come back home (owner 2026-11-30). Levels match your team.
     async roryTalk() {
       const four = ["Wickit", "Kettlet", "Sproutpaw", "Zapfluff"], f = S().flags;
       f.RORY_WON = f.RORY_WON || [];
       if (!f.RORY_MET) {
         f.RORY_MET = true;
-        await say("RORY", "Whoa, hey! You're the new Echoweaver everyone's talking about!");
+        await say("RORY", "Whoa, hey! You're the Echoweaver who went through the Rift Gate! Everyone's talking about you!");
         await say("RORY", "I'm Rory. Not from around here. Like, REALLY not from around here.");
         await say("RORY", "I was walking home through the tall grass in my world, and there was this shimmery crack in the air. I stepped through and... boom. Here. Everybody calls the little guys 'Echoes.' Back home we called 'em something else.");
         await say("RORY", "The day I landed, the sky was full of flying pages. And under your grandpa's porch I found some little sketches. Scared stiff.");

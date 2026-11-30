@@ -1417,7 +1417,7 @@ It grew from the stories of trainees who never give up, ninjas in moonlit forest
 | Frameheart → Titanframe | Level up at the Neon Hangar | Launch Bay 7 and its battle sim, Kizuna City (**SAK-E03**) |
 | Titanframe → Gattaigon | Level up with another Metal-type in the party | Tip from Rin (**SAK-E03**) and Daiki (**SAK-N**) |
 | Lunastra → Prismheart | Use a Moon Locket | Grandma Tsuki's locket at Tsukimi Pond (**SAK-S02**) |
-| Prismheart → Seraphine | Level 52 while holding a Star Brooch | First prize, Starfall Talent Show (**SAK-S03**) |
+| Prismheart → Seraphine | Level 51 while holding a Star Brooch | First prize, Starfall Talent Show (**SAK-S03**) |
 | Ravenin → Kurozan | Land 30 critical hits | Swordmaster Itto's Crit Dojo and Crit Counter, Yuugure (**SAK-E05**) |
 | Hakuretsu → Kyubirai | Walk 10,000 steps with it leading | Master Oboro's tip (**SAK-E02**) |
 | Kurozan → Tsukikage | Level up at the Spirit Gate at dusk | The Spirit Gate, Yuugure; Spirit Bell from Kuro calls dusk (**SAK-E04**, **SAK-C4**) |
@@ -3215,117 +3215,117 @@ These cover every new evolution that needs no item: time, weather, place, Bond o
 #### Evolution checklist: the 50 new families
 | Echo | Requirement | Where/how in this file |
 |---|---|---|
-| Kabebit → Kabeguard | Level 18 | n/a |
+| Kabebit → Kabeguard | Level 20 | n/a |
 | Kabeguard → Kyojinx | Win a battle while under 25% HP | Toride's tip (**SAK-S11**); Training Diary (**SAK-E15**) |
-| Kyojinx → Liberadger / Rumbadger | Lv 50 with Hero (`ALIGN` ≥ +30) / Villain (`ALIGN` ≤ -30) alignment | Sakuraden `ALIGN` choices (**SAK-S11**, **S13**, **E09**, **E12**; list in 13.7); Capeworth's choices also count |
-| Kizutachi → Nagaretachi | Lv 20 in daytime | Sakaki (**SAK-E06**) |
+| Kyojinx → Liberadger / Rumbadger | Lv 52 with Hero (`ALIGN` ≥ +30) / Villain (`ALIGN` ≤ -30) alignment | Sakuraden `ALIGN` choices (**SAK-S11**, **S13**, **E09**, **E12**; list in 13.7); Capeworth's choices also count |
+| Kizutachi → Nagaretachi | Lv 22 in daytime | Sakaki (**SAK-E06**) |
 | Nagaretachi → Hinotachi | Use a Sun Hanafuda | Grandma Kiku (**SAK-E06** Part 2) |
-| Hinotachi → Taiyotachi | Lv 54 at dawn | Kiku's hint (**SAK-E06**) |
-| Kizutachi → Onitachi (split) | Lv 20 at night after sheltering the wounded demon in Kagemori (`SAK_SHELTERED_ONI`) | **SAK-E06** Part 1 |
+| Hinotachi → Taiyotachi | Lv 57 at dawn | Kiku's hint (**SAK-E06**) |
+| Kizutachi → Onitachi (split) | Lv 22 at night after sheltering the wounded demon in Kagemori (`SAK_SHELTERED_ONI`) | **SAK-E06** Part 1 |
 | Onitachi → Asahitachi | Max Bond, then level up at dawn | **SAK-E06** |
-| Tsugibun → Inheribit | Level 16 | n/a |
+| Tsugibun → Inheribit | Level 18 | n/a |
 | Inheribit → Sparkhare | Land 20 super-effective hits | Training Diary (**SAK-E15**); Old Sensei Goro's tip (SAK-N) |
-| Sparkhare → Symbolhare | Lv 40 holding a Hero License | **SAK-S16** |
-| Symbolhare → Heirleap | Lv 60 with max Bond | Gantetsu's tip (**SAK-S16**) |
-| Mugenko → Mugenhyo | Level 25 | n/a |
+| Sparkhare → Symbolhare | Lv 43 holding a Hero License | **SAK-S16** |
+| Symbolhare → Heirleap | Lv 63 with max Bond | Gantetsu's tip (**SAK-S16**) |
+| Mugenko → Mugenhyo | Level 21 | n/a |
 | Mugenhyo → Mugentei | Win 5 battles without it taking damage | Training Diary (**SAK-E15**); Iori's tip (SAK-N) |
-| Tsurikko → Janpanda | Level 18 | n/a |
-| Janpanda → Hikaripanda | Lv 40 with max Bond | Grandpa Tsuri (**SAK-E13**) |
-| Janpanda → Nagekipanda (split) | Lv 40 in a battle where another of your Echoes fainted | Grandpa Tsuri (**SAK-E13**) |
-| Rengolin → Transgolin | Level 20 | n/a |
+| Tsurikko → Janpanda | Level 19 | n/a |
+| Janpanda → Hikaripanda | Lv 42 with max Bond | Grandpa Tsuri (**SAK-E13**) |
+| Janpanda → Nagekipanda (split) | Lv 42 in a battle where another of your Echoes fainted | Grandpa Tsuri (**SAK-E13**) |
+| Rengolin → Transgolin | Level 23 | n/a |
 | Transgolin → Armogolin | Trade while holding an Equivalence Scale | **SAK-S17**; Barter Bea (PRO-E02, `01`), Swap-Shop Sally (CAP-S06, `03`) |
-| Kakkingo → Gogomingo | Level 22 | n/a |
+| Kakkingo → Gogomingo | Level 18 | n/a |
 | Gogomingo → Standingo | Level up holding a Spirit Arrowhead | **SAK-S18** |
 | Ippanmo | Single stage | Special encounter (**SAK-S29**) |
-| Shizupuff → Kanjopuff | Level 26 | n/a |
+| Shizupuff → Kanjopuff | Level 22 | n/a |
 | Kanjopuff → Hyakupuff | Level up after taking 100 attacks | Training Diary (**SAK-E15**); Nanami's tip (SAK-N) |
 | Yankatoo → Reikatoo | Faint once, then win a battle | Shrine Keeper Yuko (SAK-N); Training Diary (**SAK-E15**) |
-| Reikatoo → Makaitoo | Lv 45 at the Spirit Gate | Shrine Keeper Yuko (SAK-N) |
-| Kibamaru → Kibanyou | Level 16 | n/a |
-| Kibanyou → Kibagami | Lv 38 holding a Fang Cleaver | **SAK-E08** |
-| Kibanyou → Kibaryoma (split) | Lv 38 holding no item | **SAK-E08** |
-| Kuwabot → Kuwasuit | Lv 22 at the Neon Hangar | Shiden (**SAK-E18**) |
+| Reikatoo → Makaitoo | Lv 41 at the Spirit Gate | Shrine Keeper Yuko (SAK-N) |
+| Kibamaru → Kibanyou | Level 13 | n/a |
+| Kibanyou → Kibagami | Lv 34 holding a Fang Cleaver | **SAK-E08** |
+| Kibanyou → Kibaryoma (split) | Lv 34 holding no item | **SAK-E08** |
+| Kuwabot → Kuwasuit | Lv 23 at the Neon Hangar | Shiden (**SAK-E18**) |
 | Kuwasuit → Kuwarex | Defeat 5 trainers whose lead Echo is a Metal-type | Shiden's Rival List (**SAK-E18**); Training Diary |
-| Kuwarex → Kuwazenith | Lv 55 with max Bond | Shiden (**SAK-E18**) |
-| Syncotl → Kidotl | Lv 30 with max Bond | Sync Tester Mamoru (**SAK-E18**) |
+| Kuwarex → Kuwazenith | Lv 58 with max Bond | Shiden (**SAK-E18**) |
+| Syncotl → Kidotl | Lv 31 with max Bond | Sync Tester Mamoru (**SAK-E18**) |
 | Kidotl → Bousotl | Use up all PP of one move in a battle, then win | Mamoru (**SAK-E18**); Training Diary |
-| Dougukoa → Miraikoa | Level 20 | Gift from Pipi (**SAK-S19**) |
+| Dougukoa → Miraikoa | Level 24 | Gift from Pipi (**SAK-S19**) |
 | Miraikoa → Jikukoa | Level up holding a Time Gear | **SAK-S19** |
-| Tsubajet → Swiftroid → Hanegaroid | Level 24, then Level 38 | n/a |
+| Tsubajet → Swiftroid → Hanegaroid | Level 26, then Level 38 | n/a |
 | Hanegaroid → Utawing | Level up with a Radiant-type that knows a sound move in the party | Starlit Song tutor, Voice Coach Hibiki (**SAK-E14**) |
-| Spinoose → Scratchoose | Level 20 | n/a |
+| Spinoose → Scratchoose | Level 19 | n/a |
 | Scratchoose → Himawoose | Level up in Yuugure Shrine Town holding a Sunflower Seed | **SAK-S20** |
-| Mahoram → Kiboram | Lv 22 after accepting the wish contract at the Wishing Well | **SAK-E07** Part 1 (`SAK_WISH_CONTRACT`) |
-| Kiboram → Hikariram | Lv 42 holding a Bright Wishgem | **SAK-E07** Part 2 |
-| Kiboram → Zetsuboram (split) | Lv 42 holding a Clouded Wishgem | **SAK-E07** Part 2 |
+| Mahoram → Kiboram | Lv 18 after accepting the wish contract at the Wishing Well | **SAK-E07** Part 1 (`SAK_WISH_CONTRACT`) |
+| Kiboram → Hikariram | Lv 36 holding a Bright Wishgem | **SAK-E07** Part 2 |
+| Kiboram → Zetsuboram (split) | Lv 36 holding a Clouded Wishgem | **SAK-E07** Part 2 |
 | Futapen → Kyuapen | Max Bond | Twin fans Nana and Nina (SAK-N); Bond check (PRO-E03) |
-| Kyuapen → Kirapen | Lv 40 with another Radiant-type in the party | Nana and Nina (SAK-N) |
+| Kyuapen → Kirapen | Lv 36 with another Radiant-type in the party | Nana and Nina (SAK-N) |
 | Fudalet → Fudakaze / Fudamizu / Fudahomura / Fudaiwa / Fudarai | Use a Wind / Wave / Flame / Earth / Thunder Card | **SAK-S14** |
 | Fudalet → Fudakage | Level up at night holding a Shadow Card | **SAK-S15** |
 | Fudalet → Fudayuki | Level up while it snows holding a Snow Card | **SAK-S15** (snow: Yukimi Highlands) |
 | Fudalet → Fudahikari | Max Bond, level up in daytime | Kotone (**SAK-S15**) |
-| Tobikko → Tobiace | Level 18 | n/a |
+| Tobikko → Tobiace | Level 17 | n/a |
 | Tobiace → Tobisora | Win 10 Double Battles | Double Court (**SAK-S31**); Training Diary |
-| Dankuroo → Rebakuroo | Level 22 | n/a |
+| Dankuroo → Rebakuroo | Level 25 | n/a |
 | Rebakuroo → Tensaikuroo | Win 10 battles as the last Echo you sent out | Coach Marumaru (SAK-N); Training Diary |
-| Ringobat → Shinikomori | Lv 26 at night | Kage's hint (**SAK-S10**) |
+| Ringobat → Shinikomori | Lv 25 at night | Kage's hint (**SAK-S10**) |
 | Shinikomori → Shinikabat | Level up at midnight holding a Black Ledger | **SAK-S10** |
-| Koorine → Swanspin | Lv 24 with max Bond | Skater Yuzuki (SAK-N) |
+| Koorine → Swanspin | Lv 23 with max Bond | Skater Yuzuki (SAK-N) |
 | Swanspin → Kinswan | Level up while it snows | Yuzuki (SAK-N); Yukimi Highlands snows every night |
-| Togeko → Togedrift | Lv 20 at dawn | Tofu Maker Bunji (SAK-N) |
+| Togeko → Togedrift | Lv 18 at dawn | Tofu Maker Bunji (SAK-N) |
 | Togedrift → Togekami | Level up on the Ichiban Steps at night | Bunji (SAK-N) |
 | Kekihamu → Gitahamu | Feed it 10 Moon Mochi | Drummer Taku, Tea Club (SAK-N); Grandma Tsuki (SAK-S02) |
 | Gitahamu → Rokkuhamu | Level up on Mira's stage at Starfall Academy | Taku (SAK-N) |
 | Campmot → Yamamot | Walk 5,000 steps leading, then level up at night by Blossom Road | Camper Fuyumi (**SAK-S26**); Training Diary |
-| Kokorisu → Supairisu | Level 20 | n/a |
+| Kokorisu → Supairisu | Level 22 | n/a |
 | Supairisu → Kazokurisu | Use a Stellar Badge | **SAK-S21** |
 | Yuujinuki → Ookinuki | Level up at the Spirit Gate holding a Book of Names | **SAK-S22** |
-| Nitoret → Nitoblade | Level 25 | n/a |
+| Nitoret → Nitoblade | Level 22 | n/a |
 | Nitoblade → Nitolord | Win 30 battles, then level up at the Kizuna City arcade | Arcade Owner Bitsu (SAK-N); Training Diary |
 | Kaerimu → Modorimu | Faint 5 times | Tunnel Delver Riku (SAK-N); Training Diary |
-| Modorimu → Jikanmu | Level 45 | n/a |
-| Purumu → Kuipuru | Level 15 | n/a |
+| Modorimu → Jikanmu | Level 47 | n/a |
+| Purumu → Kuipuru | Level 12 | n/a |
 | Kuipuru → Kunipuru | Learn 8 different moves | Farmer Isamu (SAK-N); Training Diary |
 | Kunipuru → Maopuru | Level up at Hinode Castle with a full party of six | **SAK-E17** |
-| Maopuru → Tenpuru | Lv 60 at night | Akari's hint (**SAK-E17**) |
+| Maopuru → Tenpuru | Lv 55 at night | Akari's hint (**SAK-E17**) |
 | Bakuzura → Daibakuzura | Knock itself out with its own move 10 times | Grand Kaboom tutor (**SAK-E16**); Training Diary |
-| Tatekame → Gokame | Level 18 | n/a |
-| Gokame → Jihikame | Lv 40 with max Bond | Kamejii (**SAK-E09**) |
-| Gokame → Ikarikame (split) | Lv 40 holding a Wrath Shard | **SAK-E09** |
-| Kiseikani → Kiseiclaw → Kyoseikani | Level 22, then Lv 40 at night | Fisherwoman Kimi (SAK-N) |
-| Mukaru → Kakumuka | Lv 25 at night | Kumo (**SAK-S23**) |
+| Tatekame → Gokame | Level 17 | n/a |
+| Gokame → Jihikame | Lv 38 with max Bond | Kamejii (**SAK-E09**) |
+| Gokame → Ikarikame (split) | Lv 38 holding a Wrath Shard | **SAK-E09** |
+| Kiseikani → Kiseiclaw → Kyoseikani | Level 18, then Lv 40 at night | Fisherwoman Kimi (SAK-N) |
+| Mukaru → Kakumuka | Lv 23 at night | Kumo (**SAK-S23**) |
 | Kakumuka → Shiromuka | Level up in Kizuna City holding a Dark Roast Bean | **SAK-S23** |
 | Tenotora → Koitora | Max Bond on a snowy night | Kohei (SAK-N); snow at Yukimi Highlands |
-| Hagureko → Juunineko | Level 24 | n/a |
+| Hagureko → Juunineko | Level 28 | n/a |
 | Juunineko → Tomoneko | Max Bond in Petalfall Village | Stonekeeper Mochizuki (SAK-N) |
-| Tabijika → Eienjika | Level 20 | n/a |
-| Eienjika → Kiokujika | Lv 34 after 100 in-game days in your party | Old Traveler Towa (SAK-N); Training Diary |
-| Kiokujika → Sennenjika | Max Bond + Level 60 | Towa (SAK-N) |
-| Hochoret → Shefuret | Level 20 | n/a |
+| Tabijika → Eienjika | Level 22 | n/a |
+| Eienjika → Kiokujika | Lv 37 after 100 in-game days in your party | Old Traveler Towa (SAK-N); Training Diary |
+| Kiokujika → Sennenjika | Max Bond + Level 63 | Towa (SAK-N) |
+| Hochoret → Shefuret | Level 24 | n/a |
 | Shefuret → Gokuret | Win the cook-off at Ramen Daisuke's stall after Ramen Rush | **SAK-S24** (needs SAK-S05) |
 | Nabezumi → Nabeyoroi | Defeat 30 wild Echoes in the Moonless Tunnel | Dungeon Chef Mogu (SAK-N); Training Diary |
-| Nabeyoroi → Nabeou | Level 44 | n/a |
-| Mejiru → Mejistar | Lv 20 at Starfall Academy | Utako (**SAK-S32**) |
+| Nabeyoroi → Nabeou | Level 46 | n/a |
+| Mejiru → Mejistar | Lv 18 at Starfall Academy | Utako (**SAK-S32**) |
 | Mejistar → Mejidiva | Level up with a full party of six | Utako (**SAK-S32**) |
-| Hoshizara → Butaizara | Lv 30 with max Bond | Mimi (**SAK-E10**) |
-| Butaizara → Ichibanzara | Lv 50 after winning the Starfall Talent Show | **SAK-S03** (existing) |
-| Hoshizara → Fukushuzara (split) | Lv 30 at night holding a Black Star Pin | **SAK-E10** |
-| Fukushuzara → Kurozara | Lv 50 at night | Mimi (**SAK-E10**) |
-| Sakasagi → Rurosagi | Level 18 | n/a |
-| Rurosagi → Mamorisagi | Lv 42 holding a Reverse-Edge Blade | **SAK-E11** |
-| Rurosagi → Hitokirisagi (split) | Lv 42 at night after knocking out 100 foes | Sakon (**SAK-E11**); Training Diary |
-| Ikusapuff → Senpuff | Level 18 | n/a |
+| Hoshizara → Butaizara | Lv 29 with max Bond | Mimi (**SAK-E10**) |
+| Butaizara → Ichibanzara | Lv 48 after winning the Starfall Talent Show | **SAK-S03** (existing) |
+| Hoshizara → Fukushuzara (split) | Lv 29 at night holding a Black Star Pin | **SAK-E10** |
+| Fukushuzara → Kurozara | Lv 48 at night | Mimi (**SAK-E10**) |
+| Sakasagi → Rurosagi | Level 17 | n/a |
+| Rurosagi → Mamorisagi | Lv 40 holding a Reverse-Edge Blade | **SAK-E11** |
+| Rurosagi → Hitokirisagi (split) | Lv 40 at night after knocking out 100 foes | Sakon (**SAK-E11**); Training Diary |
+| Ikusapuff → Senpuff | Level 14 | n/a |
 | Senpuff → Nouenpuff | Lose 5 battles, then level up in the Petalfall rice paddies | Granny Ine (**SAK-E12**); Training Diary |
-| Nouenpuff → Yasurapuff | Max Bond + Level 55 | Granny Ine (**SAK-E12**) |
-| Senpuff → Fukushupuff (split) | Lv 38 holding a Vengeance Dagger | **SAK-E12** |
-| Tabirou → Karirou | Level 25 | n/a |
+| Nouenpuff → Yasurapuff | Max Bond + Level 50 | Granny Ine (**SAK-E12**) |
+| Senpuff → Fukushupuff (split) | Lv 32 holding a Vengeance Dagger | **SAK-E12** |
+| Tabirou → Karirou | Level 29 | n/a |
 | Karirou → Ginkarou | Level up at Shiokaze Harbor holding a Bounty Poster | **SAK-S25** |
 | Kujirakko → Kujirakan | Surf 10,000 steps | Harbor Master Jo (SAK-N); Training Diary |
-| Kujirakan → Ginkujira | Lv 50 on Final Arc Peak | Jo (SAK-N) |
+| Kujirakan → Ginkujira | Lv 54 on Final Arc Peak | Jo (SAK-N) |
 | Moriwom → Amawom | Level up in rainy weather | Hill Watcher Sorao (SAK-N); rain forecast on the Noticeboard (PRO-E04) |
 | Amawom → Kamiwom | Level up on Blossom Road under a full moon | Sorao (SAK-N); moon calendar (PRO-E04) |
 | Omotekura | Single stage | Special encounter (**SAK-S28**) |
-| Yadoshiro → Yadojo | Level 26 | n/a |
+| Yadoshiro → Yadojo | Level 25 | n/a |
 | Yadojo → Yadotenshu | Level up holding a Falling Star Ember | **SAK-S27** |
 | Hokihari → Takuhari | Max Bond, then level up at Shiokaze Harbor | Postmistress Kaede (**SAK-S30**) |
 

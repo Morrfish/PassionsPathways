@@ -157,7 +157,7 @@ Lines change with flags. Use the first line block whose condition is true, worki
 ---
 
 #### SAGE (around the village, between visits)
-*Habit: cocky, fast-talking, nicknames everyone ("Slowcoach," "Champ," "Wrenny"), says "Plot twist!"*
+*Habit: cocky, fast-talking, nicknames everyone ("Slowcoach," "Champ"), says "Plot twist!"*
 
 **Before PRO-M02:** *(Sage is waiting in Quill Square on Echoweaver Day morning; see PRO-M02)*
 
@@ -349,7 +349,7 @@ Courtnee's outline: wake up and talk to Grandpa, meet the rival, then go to the 
 
 **The Everbook** is the giant book in which every Echo's story is written. The Redactors tear it during the attack. Its pages scatter across the six Realms and go blank: the Echoes on them forget who they are and run wild, and the edges of every Realm start fading to white paper. Every Echo the player Inscribes writes its page back into the Everbook. **Filling the Lorebook is how you save the world**, and that is why an Echoweaver tries to meet every Echo. The Redactors also keep the Everbook's **Index Page** (the map of the Taleshards), which drives the Realm stories as before.
 
-Grandpa Wren gives the starter. Professor Inkwell gives the Lorebook and teaches Inscribing. Her four "classic" partners (Wickit, Kettlet, Sproutpaw and Zapfluff) turn into sketches and run off in the attack. They are real Echoes (dex 1697 to 1708, three stages each). Right after the Lab (no Seal needed), Rory, a traveler who walked through a rift from another world, turns up in Prologue Village with all four: he found them as sketches, inked them back and trained them. Beat each one and he gives it to you (PRO-S04, "The Classic Comeback", owner 2026-11-29).
+Grandpa Wren gives the starter. Professor Inkwell gives the Lorebook and teaches Inscribing. Her four "classic" partners (Wickit, Kettlet, Sproutpaw and Zapfluff) turn into sketches and run off in the attack. They are real Echoes (dex 1697 to 1708, three stages each). Once the player has gone through the Rift Gate to Sakuraden and comes back home (no Seal needed), Rory, a traveler who walked through a rift from another world, turns up in Prologue Village with all four: he found them as sketches, inked them back and trained them. Beat each one and he gives it to you (PRO-S04, "The Classic Comeback", owner 2026-11-29, timing changed 2026-11-30).
 
 | Flag | Set by | Meaning |
 |---|---|---|
@@ -394,7 +394,7 @@ Grandpa Wren gives the starter. Professor Inkwell gives the Lorebook and teaches
 **Type:** Main
 **Where:** Quill Square   **Trigger:** walk into the square, or enter the Lab first (Sage runs in after you)   **Needs:** `PRO_M01_DONE`
 
-> **SAGE:** Wrenny! WRENNY! It's TODAY! Echoweaver Day! I've been standing here since sunrise!
+> **SAGE:** {PLAYER}! WRENNY! It's TODAY! Echoweaver Day! I've been standing here since sunrise!
 > **SAGE:** I've been studying. I know every type. I drew a CHART. Lexa got her first partner here, and she's Grand Champion now. My big sister. You might have heard. Everyone has.
 > **{PLAYER} chooses:**
 > - "You'll be great, Sage." → **SAGE:** "I KNOW. But thank you. You're a good best friend. And a future rival."
@@ -464,15 +464,7 @@ Grandpa Wren gives the starter. Professor Inkwell gives the Lorebook and teaches
 | 5 | `OPN-05` | The two friends in a montage of the six Realms: cherry blossoms, a comic-book city, a black-and-white cartoon town, golden temples, pixel hills, a foggy pine forest. Echoes of every kind around them | "We walked all six Realms. Every Echo we befriended, we wrote into our Lorebooks, and the Everbook grew brighter. Best years of my life, sprout." |
 | 6 | `OPN-06` | A stormy night above Prologue Village. A crack of red light opens in the clouds: a seventh, hidden Realm. The little owl flies up into it. The thin friend reaches after it from a hilltop. The red crack is closing | "Then one stormy night, the sky opened. A seventh Realm, sealed away up above. My friend's little owl flew up into the light... and the sky closed behind it." |
 | 7 | `OPN-07` | The thin friend, older now, walking away into the blank white Margin with his back turned, his shadow long. Young Wren stands at the Gate holding a loaf of bread, watching him go | "He searched for years. Then one day he just... walked away. Into the Margin. I came home and learned to bake. I kept the bread warm, in case he ever came back." |
-| 8 | `OPN-08` | Grandpa's big floury hands holding six small glowing book-pages, each with a sleeping baby Echo curled on it: a little monkey, a caped puppy, a black-and-white cartoon mouse, a goat with a storm cloud, a mushroom, and a pair of huge furry feet | "Before I hung up my Lorebook, I saved six special pages. Six young Echoes, one from every Realm, sleeping until someone was ready." |
-
-> **GRANDPA:** And today... well. You were there. You saw the rest.
-
-| Panel | Art ID | What happens |
-|---|---|---|
-| 9 | `OPN-09` | The attack: the Lab's dome shatters, grey hoodies drop on ropes, and the figure in the white suit raises the red pen over the Everbook. |
-| 10 | `OPN-10` | The red pen slashes. The Everbook tears. Thousands of pages burst out of the dome and stream away north, toward the Rift Gate. |
-| 11 | `OPN-11` | The town goes blank: pet Echoes in the windows turn into white pencil sketches, and the edges of the island fade to unfinished paper. |
+| 8 | `OPN-08` | Grandpa's big floury hands holding six small glowing book-pages, each with a sleeping baby Echo curled on it: a little monkey, a caped puppy, a black-and-white cartoon mouse, a goat with a storm cloud, a mushroom, and a pair of huge furry feet | "Before I hung up my Lorebook, I saved six special pages. Six young Echoes, one from every Realm, sleeping until someone was ready. I was saving them for you, sprout." |
 
 > **GRANDPA:** Six saved pages. I kept them in my apron pocket all these years. That's why they're still whole.
 > *(Grandpa opens his floury hand. Six small glowing pages, the only things in the room still in full color.)*
@@ -506,15 +498,15 @@ Grandpa Wren gives the starter. Professor Inkwell gives the Lorebook and teaches
 **Got {STARTER}!**
 
 > *(The door bangs open. Sage, out of breath, a scrape on one knee.)*
-> **SAGE:** Wrenny! My mom's okay! Is your grandpa... wait. Is that a PARTNER? From your GRANDPA?
+> **SAGE:** {PLAYER}! My mom's okay! Is your grandpa... wait. Is that a PARTNER? From your GRANDPA?
 > **GRANDPA:** Sage. One for you too. Pick quick, they're still out there.
 > **SAGE:** You picked {STARTER}. A [PLAYER TYPE] type. Which means... Cape beats Dread. Dread beats Divine. Divine beats Pixel. Pixel beats Toon. Toon beats Ki. Ki beats Cape. The Genre Cycle! And THIS one beats yours. I'll take [RIVAL STARTER]!
 
 | Sage's pick | Sage's line |
 |---|---|
-| Squeakit | "A cartoon beats a karate monkey! Watch out for anvils, Wrenny!" |
+| Squeakit | "A cartoon beats a karate monkey! Watch out for anvils, {PLAYER}!" |
 | Kipkip | "Training beats capes! Me and this little guy are gonna do SO many push-ups." |
-| Shroomy | "Game over for your toon, Wrenny! Get it? GAME over?" |
+| Shroomy | "Game over for your toon, {PLAYER}! Get it? GAME over?" |
 | Footling | "Spooky beats godly! I'll call it a cuddly nightmare. It's cuddly. Look at it!" |
 | Bleatbolt | "Lightning beats glitches! Order! Rules! I hate rules! But this goat's cute." |
 | Capup | "A HERO beats a monster! Every story! It's the rules! I love those rules!" |
@@ -523,7 +515,7 @@ Grandpa Wren gives the starter. Professor Inkwell gives the Lorebook and teaches
 
 **Result:** sets `GRANDPA_STORY`, `OPENING_SEEN`, `STARTER`, `STARTER_CHOSEN`, `FIRST_REALM`, `RIVAL_STARTER`. The picture book stays on the bakery shelf; examine it any time to replay panels 1 to 8.
 
-**Art note:** the eleven panels are full-screen storybook illustrations (prompts `OPN-01` to `OPN-11` in `WORLD_ART_PROMPTS.md`, Section 9). Until the art exists, the game shows each panel as a cream page with its title.
+**Art note:** panels 1 to 8 are full-screen storybook illustrations (prompts `OPN-01` to `OPN-08` in `WORLD_ART_PROMPTS.md`, Section 9). The book only tells the old story. Panels `OPN-09` (the dome shatters), `OPN-10` (the Everbook tears) and `OPN-11` (the town goes blank) are shown full screen during the attack itself (PRO-M03 and PRO-M05), not in the book (owner 2026-11-30: the book mixed the old story with today's). Until the art exists, the game shows each panel as a cream page with its title.
 
 ---
 
@@ -535,7 +527,7 @@ Grandpa Wren gives the starter. Professor Inkwell gives the Lorebook and teaches
 *(The square is chaos. Grey hoodies are stuffing loose pages into sacks. The fountain has gone pencil-grey.)*
 
 > **GRUNT:** Hey! Kids! With ECHOES? The boss said there'd be no Echoes left in this town!
-> **SAGE:** Plot twist! Left one's yours, Wrenny!
+> **SAGE:** Plot twist! Left one's yours, {PLAYER}!
 > **BATTLE:** Redactor Grunt (Gleipup Lv 4)
 > *(Sage's Echo sends the other grunt tumbling into the fountain. SPLASH!)*
 > **BATTLE:** Redactor Grunt (Gleipup Lv 5)
@@ -613,7 +605,7 @@ Interludes trigger when `SHARDS` reaches 2, 4 and 6. The next time the player us
 
 *(Library-Lab. Sage sits on the floor by the sketched bookshelf, hood up. On a cushion beside them lies {RIVAL_STARTER}: half of it is in full color, and half is a flat white pencil sketch.)*
 > **PROFESSOR:** Thank goodness. Come in. Quietly.
-> **SAGE:** Hey, Wrenny. Plot twist. I lost.
+> **SAGE:** Hey, {PLAYER}. Plot twist. I lost.
 > **SAGE:** Redactor Admin. I thought I could take them by myself. I couldn't.
 > **SAGE:** They hit {RIVAL_STARTER} with an Eraser. Half of it just... went white.
 > **{PLAYER} chooses:**
@@ -689,7 +681,7 @@ Interludes trigger when `SHARDS` reaches 2, 4 and 6. The next time the player us
 > **SAGE:** ...That was a bread metaphor.
 > **GRANDPA:** They're all bread metaphors, kid.
 > *(Sage almost laughs. It's a start.)*
-> **SAGE:** Wrenny. Thanks. I'm gonna go train. The careful way. Probably.
+> **SAGE:** {PLAYER}. Thanks. I'm gonna go train. The careful way. Probably.
 
 **Result:** gets 2 Fine Inks from the Professor ("For emergencies. Footnote: everything is an emergency."). Sets `INTERLUDE_1_DONE`. Sage's Pageturner calls change (see Section 9).
 
@@ -717,7 +709,7 @@ Interludes trigger when `SHARDS` reaches 2, 4 and 6. The next time the player us
 > **GRANDPA:** I was in the walk-in freezer. Doing inventory. Saved by frozen dough.
 > **GRANDPA:** The Professor ran to the Lab to protect it. She hasn't come out.
 > *(A purple hoodie sprints around the corner. Sage skids to a halt, {RIVAL_STARTER} on their head.)*
-> **SAGE:** Wrenny! I saw the light from the Margin. Is everyone... are they...?
+> **SAGE:** {PLAYER}! I saw the light from the Margin. Is everyone... are they...?
 > **GRANDPA:** Sketched. Not gone. Remember that. Not gone.
 > **SAGE:** The Lab. Come on!
 
@@ -733,7 +725,7 @@ Interludes trigger when `SHARDS` reaches 2, 4 and 6. The next time the player us
 > **{PLAYER} chooses:**
 > - "Give the Professor back!" → **THE EDITOR:** "Take her back yourself. If you can."
 > - "Why are you doing this?" → **THE EDITOR:** "Because someone I loved is on the other side of a ~~door~~ ...a page."
-> **SAGE:** Wrenny. Last time I went in alone, I lost.
+> **SAGE:** {PLAYER}. Last time I went in alone, I lost.
 > **SAGE:** So. Plot twist. I'm not going in alone. You and me. Together.
 > **{PLAYER} chooses:**
 > - "Together." → **SAGE:** "Team Prologue. For real this time."
@@ -744,7 +736,7 @@ Interludes trigger when `SHARDS` reaches 2, 4 and 6. The next time the player us
 > **BATTLE (double, with Sage as partner):** The Editor (Fenrisk Lv 24+SEALS, Vigilbat Lv 24+SEALS, Kurozan Lv 25+SEALS, Chupacabrix Lv 26+SEALS) *(cap 50)*
 > **Sage's team (AI partner):** {RIVAL_STARTER} Lv 22+SEALS, Dashadillo Lv 21+SEALS, Mysterhound Lv 21+SEALS
 > *(Special rule: on the Editor's third turn, he uses "Strike Through." It blanks one of the player's moves for 2 turns. Sage shouts: "He crossed out your move! Use a different one!")*
-> **SAGE (mid-battle):** Wrenny, I'll cover you! GO!
+> **SAGE (mid-battle):** {PLAYER}, I'll cover you! GO!
 > **SAGE (mid-battle, if Sage's Echo faints):** I'm still here! I'm STILL HERE!
 > **THE EDITOR (at half HP):** You fight like... ~~like him~~ ...Enough.
 > **THE EDITOR (if you win):** ...Impossible. Two children. Two ~~little~~ stubborn children.
@@ -794,7 +786,7 @@ Interludes trigger when `SHARDS` reaches 2, 4 and 6. The next time the player us
 > **GRANDPA:** Something's been whispering to him. I heard it in his voice. That's not my Ed.
 
 *(Sage stands up suddenly, chair scraping.)*
-> **SAGE:** Wrenny. I gotta say something. And you can't interrupt. Or make a face.
+> **SAGE:** {PLAYER}. I gotta say something. And you can't interrupt. Or make a face.
 > **SAGE:** I've been a jerk. The whole time. Since the Lab.
 > **SAGE:** Every time you won, I acted like you stole something from me.
 > **SAGE:** You didn't. I was just scared. That I'm the boring one. That my story's just the sidekick part.
@@ -969,7 +961,7 @@ Interludes trigger when `SHARDS` reaches 2, 4 and 6. The next time the player us
 > **THE EDITOR (first Echo down):** You fight like Wren. Stubborn. ~~Kind~~ Stubborn.
 > **THE EDITOR (third Echo down):** Why won't you just ~~stop~~ let me finish?
 > **THE EDITOR (sends out Erazor, chains glowing):** Erazor. Everything. ~~Now~~ Now!
-> **SAGE (from the doorway, if outside, or beside the player):** Wrenny! Its chains! The red ink! Hit the CHAINS!
+> **SAGE (from the doorway, if outside, or beside the player):** {PLAYER}! Its chains! The red ink! Hit the CHAINS!
 > *(When Erazor's HP falls under half, the red ink chains crack. Erazor's eyes clear. It turns its head and looks at the Editor.)*
 > **THE EDITOR (if you win):** No. No, no, no. I was so ~~close~~ ...
 > **THE EDITOR (if you lose):** *(The player wakes at Sage's Rest Stop with the Final Cut door still open. "He's still in there. Go again. You've got this.")*
@@ -1021,7 +1013,7 @@ Interludes trigger when `SHARDS` reaches 2, 4 and 6. The next time the player us
 **Reward:** 5,000 coins, flag `RIVAL_FINAL`
 
 *(The gate: two giant stone bookends. Sage sits on the steps, pen behind one ear, scribbling in a small notebook. {RIVAL_STARTER} sits next to them, in its final form.)*
-> **SAGE:** Hey, Wrenny. Took you long enough. Plot twist: I got here first. For once.
+> **SAGE:** Hey, {PLAYER}. Took you long enough. Plot twist: I got here first. For once.
 > **SAGE:** Twenty-four Seals. Both of us. Can you believe that?
 > **SAGE:** You know what I've been writing? My story. The whole thing. Since the Lab.
 > **SAGE:** I kept waiting for the part where it stops being boring. Where I become Lexa.
@@ -1046,7 +1038,7 @@ Interludes trigger when `SHARDS` reaches 2, 4 and 6. The next time the player us
 
 *(After winning:)*
 > **SAGE:** Go in there and win. Then come out and tell me everything.
-> **SAGE:** And Wrenny? When you get to the top... Lexa's going to be there.
+> **SAGE:** And {PLAYER}? When you get to the top... Lexa's going to be there.
 > **SAGE:** Beat her for me. No. Wait. Beat her for YOU. That's the whole point.
 > *(Sage stands aside. The giant bookends slide open.)*
 
@@ -1269,7 +1261,7 @@ Interludes trigger when `SHARDS` reaches 2, 4 and 6. The next time the player us
 > **THE EDITOR:** You did exactly what I needed. Again. Every eye in the Realms. On this tower.
 > **THE EDITOR:** One beam of story. Pointed ~~down~~ up.
 > *(He stabs the red pen into the floor. A pillar of red light bursts up through the Top Page, into the storm, straight through the clouds.)*
-> **SAGE:** Wrenny! The clouds! They're... OPENING!
+> **SAGE:** {PLAYER}! The clouds! They're... OPENING!
 > **THE EDITOR:** Six lands below... and ONE ABOVE.
 > **THE EDITOR:** I'm coming, Hush. I'm ~~sorry~~ coming.
 > *(He steps into the beam. It lifts him up and up, a white shape shrinking into the red, until he's gone.)*
@@ -1528,12 +1520,12 @@ Interludes trigger when `SHARDS` reaches 2, 4 and 6. The next time the player us
 
 ### PRO-S04: "The Classic Comeback"
 **Type:** Side (special)
-**Where:** Prologue Village, near the Clocktower   **Trigger:** walk past the Clocktower after the Lab   **Needs:** `LAB_DONE` (no Seal needed; owner 2026-11-29)
+**Where:** Prologue Village, near the Clocktower   **Trigger:** walk past the Clocktower after coming home from Sakuraden for the first time   **Needs:** `PROLOGUE_DONE` and `SAK_ARRIVED` (no Seal needed; owner 2026-11-30: he does not show up until the player has left home and come back)
 **Reward:** Wickit, Kettlet, Sproutpaw and Zapfluff (level matched to your team, 5 to 18, one per win; the one you picked in the Lab joins for free), 400 coins per win
 
 **Rory** is a cheerful teenage traveler with a teal cap, a green vest and an enormous backpack. He is a playful nod to the classic anime kid trainer, but an original character. He walked through a shimmering crack in the air in his own world and ended up here on the day of the attack.
 
-> **RORY:** Whoa, hey! You're the new Echoweaver everyone's talking about!
+> **RORY:** Whoa, hey! You're the Echoweaver who went through the Rift Gate! Everyone's talking about you!
 > **RORY:** I'm Rory. Not from around here. Like, REALLY not from around here.
 > **RORY:** I was walking home through the tall grass in my world, and there was this shimmery crack in the air. I stepped through and... boom. Here. Everybody calls the little guys "Echoes." Back home we called 'em something else.
 > **RORY:** The day I landed, the sky was full of flying pages. And under your grandpa's porch I found four little sketches. Scared stiff.
@@ -1605,7 +1597,7 @@ The Pageturner rings at random while the player walks (not in battles or cutscen
 
 ### Sage
 **Call S1 (after PROLOGUE_DONE, before INTERLUDE_1_DONE):**
-> **SAGE:** Wrenny! Guess who just got a Seal? Me! Plot twist: it was easy. Don't check.
+> **SAGE:** {PLAYER}! Guess who just got a Seal? Me! Plot twist: it was easy. Don't check.
 > **SAGE:** How many have YOU got? Don't answer. I'll assume less. Bye!
 
 **Call S2 (SEALS ≥ 3, before INTERLUDE_1_DONE):**

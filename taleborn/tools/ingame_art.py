@@ -153,14 +153,12 @@ NEW_NPCS = [
 # ---------------------------------------------------------------------------
 # Big story moments (full-screen keyframes shown behind the dialogue; the game adds shake, flashes, zooms and particles)
 # (id, title, where in the story, picture)
+# SP-PRO-01, -03 and -06 reuse the opening panels OPN-09, OPN-10 and OPN-11 (already drawn), so they have no prompt here.
 # ---------------------------------------------------------------------------
 MOMENTS = [
-    ("SP-PRO-01", "The dome shatters", "PRO-M03, the attack", "inside a round sunlit library with a glass dome: the dome bursts inward in glittering shards; figures in grey hoodies with a thick black bar across the chest and grey face masks drop down on ropes; two children and a scholar in a white lab coat with purple hair and round glasses throw up their arms; a giant open book glows on its stand in the middle"),
     ("SP-PRO-02", "The Editor lands", "PRO-M03", "low angle: a tall thin figure in an immaculate white suit and long white gloves lands silently in the broken library, a smooth mask like a blank sheet of paper with one folded corner and two thin eye slits, holding a giant red fountain pen like a spear; grey-hooded grunts kneel around him"),
-    ("SP-PRO-03", "The Everbook tears", "PRO-M03", "the giant red pen slashes down across the huge glowing open book; the book tears down the middle in a burst of light; thousands of white pages explode up through the broken dome like a flock of white birds"),
     ("SP-PRO-04", "The classic partners turn to sketches", "PRO-M03", "three small starter creatures (a little fire one, a little water one, a little grass one) flicker into flat white pencil sketches with no colour and bolt out of an open library door, scared; a fourth small yellow static fluffball dives into a child's bag"),
     ("SP-PRO-05", "The Index Page is taken", "PRO-M03", "close-up: a white-gloved hand tucks a single glowing golden map page into a white suit coat; behind, ropes lead up through the broken glass dome into a bright sky"),
-    ("SP-PRO-06", "The village under attack", "PRO-M05", "a cozy storybook village square with a fountain: grey-hooded grunts run between the cottages waving huge eraser staffs; the pet creatures in the windows are turning into white sketches; villagers hide behind barrels"),
     ("SP-PRO-07", "The first page restored", "PRO-M05, first Inscription", "a small round owl creature drawn only in white pencil lines floods with colour from the feet up as golden ink swirls around it; a glowing book page floats above, words of light writing themselves onto it"),
     ("SP-PRO-08", "The Rift Gate wakes", "PRO-M05 end", "a tall stone arch carved with seven tail feathers at the north edge of a village: six feathers light up gold one by one, a swirl of golden light and turning pages opens inside the arch; a grandfather baker, a scholar and two kids stand in front, hair blown back"),
     ("SP-PRO-09", "Sage jumps through", "PRO-M05 end", "a cocky kid in an oversized purple hoodie takes a running leap into the swirling golden portal inside the stone arch, whooping, one arm thrown up; pages whirl around"),

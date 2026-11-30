@@ -754,28 +754,12 @@ Detailed high-resolution pixel art game asset in the style of a Game Boy Advance
 
 ### D. Big story moments
 
-**SP-PRO-01: The dome shatters**  
-Final size: 1920 x 1080. File: `assets/story/SP-PRO-01_the_dome_shatters.png`  
-_Shown during: PRO-M03, the attack._
-
-```
-Detailed high-resolution pixel art scene in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design. Rich but limited palette, crisp dark outlines, 3-4 step shading, clean pixel clusters, no blur. No characters or creatures unless asked, no text, no letters, no numbers, no UI, no border, no watermark. Full-screen story moment for a cutscene, 1920 x 1080 (16:9 wide), dramatic camera angle and strong lighting, like a key frame from an anime opening but in the game's pixel art. Characters and creatures may appear. Keep the bottom quarter of the picture calmer (the dialogue box covers it). inside a round sunlit library with a glass dome: the dome bursts inward in glittering shards; figures in grey hoodies with a thick black bar across the chest and grey face masks drop down on ropes; two children and a scholar in a white lab coat with purple hair and round glasses throw up their arms; a giant open book glows on its stand in the middle.
-```
-
 **SP-PRO-02: The Editor lands**  
 Final size: 1920 x 1080. File: `assets/story/SP-PRO-02_the_editor_lands.png`  
 _Shown during: PRO-M03._
 
 ```
 Detailed high-resolution pixel art scene in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design. Rich but limited palette, crisp dark outlines, 3-4 step shading, clean pixel clusters, no blur. No characters or creatures unless asked, no text, no letters, no numbers, no UI, no border, no watermark. Full-screen story moment for a cutscene, 1920 x 1080 (16:9 wide), dramatic camera angle and strong lighting, like a key frame from an anime opening but in the game's pixel art. Characters and creatures may appear. Keep the bottom quarter of the picture calmer (the dialogue box covers it). low angle: a tall thin figure in an immaculate white suit and long white gloves lands silently in the broken library, a smooth mask like a blank sheet of paper with one folded corner and two thin eye slits, holding a giant red fountain pen like a spear; grey-hooded grunts kneel around him.
-```
-
-**SP-PRO-03: The Everbook tears**  
-Final size: 1920 x 1080. File: `assets/story/SP-PRO-03_the_everbook_tears.png`  
-_Shown during: PRO-M03._
-
-```
-Detailed high-resolution pixel art scene in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design. Rich but limited palette, crisp dark outlines, 3-4 step shading, clean pixel clusters, no blur. No characters or creatures unless asked, no text, no letters, no numbers, no UI, no border, no watermark. Full-screen story moment for a cutscene, 1920 x 1080 (16:9 wide), dramatic camera angle and strong lighting, like a key frame from an anime opening but in the game's pixel art. Characters and creatures may appear. Keep the bottom quarter of the picture calmer (the dialogue box covers it). the giant red pen slashes down across the huge glowing open book; the book tears down the middle in a burst of light; thousands of white pages explode up through the broken dome like a flock of white birds.
 ```
 
 **SP-PRO-04: The classic partners turn to sketches**  
@@ -792,14 +776,6 @@ _Shown during: PRO-M03._
 
 ```
 Detailed high-resolution pixel art scene in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design. Rich but limited palette, crisp dark outlines, 3-4 step shading, clean pixel clusters, no blur. No characters or creatures unless asked, no text, no letters, no numbers, no UI, no border, no watermark. Full-screen story moment for a cutscene, 1920 x 1080 (16:9 wide), dramatic camera angle and strong lighting, like a key frame from an anime opening but in the game's pixel art. Characters and creatures may appear. Keep the bottom quarter of the picture calmer (the dialogue box covers it). close-up: a white-gloved hand tucks a single glowing golden map page into a white suit coat; behind, ropes lead up through the broken glass dome into a bright sky.
-```
-
-**SP-PRO-06: The village under attack**  
-Final size: 1920 x 1080. File: `assets/story/SP-PRO-06_the_village_under_attack.png`  
-_Shown during: PRO-M05._
-
-```
-Detailed high-resolution pixel art scene in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design. Rich but limited palette, crisp dark outlines, 3-4 step shading, clean pixel clusters, no blur. No characters or creatures unless asked, no text, no letters, no numbers, no UI, no border, no watermark. Full-screen story moment for a cutscene, 1920 x 1080 (16:9 wide), dramatic camera angle and strong lighting, like a key frame from an anime opening but in the game's pixel art. Characters and creatures may appear. Keep the bottom quarter of the picture calmer (the dialogue box covers it). a cozy storybook village square with a fountain: grey-hooded grunts run between the cottages waving huge eraser staffs; the pet creatures in the windows are turning into white sketches; villagers hide behind barrels.
 ```
 
 **SP-PRO-07: The first page restored**  

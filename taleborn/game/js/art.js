@@ -156,6 +156,10 @@ window.TB = window.TB || {};
   // ---------- big story moments: a full-screen picture behind the dialogue ----------
   const MOMENTS = {};
   for (const f of HAVE) { const m = /^story\/(SP-[A-Z]+-\d+)_/.exec(f); if (m) MOMENTS[m[1]] = f; }
+  // the opening panels already drawn for the attack double as its story moments (owner 2026-11-30)
+  const REUSE = { "SP-PRO-01": "opening/OPN-09_opening_9_the_attack.png", "SP-PRO-03": "opening/OPN-10_opening_10_the_everbook_is_torn.png",
+    "SP-PRO-06": "opening/OPN-11_opening_11_the_town_goes_blank.png" };
+  for (const [id, f] of Object.entries(REUSE)) if (!MOMENTS[id] && has(f)) MOMENTS[id] = f;
   let current = null;
   TB.moment = function (id, fx) {
     if (current) { TB.pop(current); current = null; }

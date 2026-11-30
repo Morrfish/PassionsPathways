@@ -1245,14 +1245,14 @@ Footling-line Echoes are not common in the wild. Shagfoot sightings on Frostpeak
 | Nessaur → Plesiosovran | Level up on Loch Morrow at night | Loch Morrow landmark; Old Seamus tip (HOL-N Morrowby); Fogg's tip (HOL-C2) |
 | Glowmoth → Pleasantwing | Level up at night near a street lamp | Lamplight Lane landmark; **HOL-S03** |
 | Pleasantwing → Mothmaw | Level up on the Silver Bridge | Silver Bridge landmark; **HOL-S08** |
-| Boltneck → Patchlem | Lv 30 | Normal level-up |
+| Boltneck → Patchlem | Lv 32 | Normal level-up |
 | Patchlem → Reanimator | Lightning Rod | **HOL-S02** "Bolts From the Blue" |
-| Reanimator → Prometheon | Lv 52 at the Castle Lab | Castle Lab landmark; **HOL-E03** "Lab Hours" |
+| Reanimator → Prometheon | Lv 53 at the Castle Lab | Castle Lab landmark; **HOL-E03** "Lab Hours" |
 | Stitchit → Boltneck | Level up in a thunderstorm | Gravenhollow storms; barometer forecast (HOL-C4); Ignatius tip (HOL-N) |
 | Pinewing → Leedsfiend | Level up in the Pine Barrens at night | Pine Barrens landmark; **HOL-S05** |
 | Leedsfiend → Barrenshade | Win 13 battles in a row | Streak Bell from **HOL-S05** |
 | Spinechupa → Chupacabrix | Drain 1,000 HP total | Drain Tally and Leech Bite from **HOL-S06** |
-| Chupacabrix → Barbfiend | Lv 34 at night | Normal level-up at night |
+| Chupacabrix → Barbfiend | Lv 31 at night | Normal level-up at night |
 | Megasaur → Atomaw | Atomic Core | **HOL-P** part 2 (spare in Ember Crater) |
 | Kaijuvi line | Paragon Egg | **HOL-P** part 1 (`HOL_PARAGON_EGG`) |
 | Sleuthane → Unmaskane (Toonvale) | Level up in Hollowmere | **HOL-E02** with Constable Mudge |
@@ -3029,83 +3029,83 @@ Plain "Level N" steps are left out unless they need a time, place or weather. Sp
 
 | Echo | Requirement | Where / how in this file |
 |---|---|---|
-| Hungerhorn → Famishade | Lv 36 in a blizzard on Frostpeak | Alpenhorn, **HOL-S12**; **HOL-E04** |
-| Hungerhorn → Hearthstag | Lv 36 at max Bond after "Share a meal" at Barrow's Rest | **HOL-E04** |
-| Hearthstag → Kindlehorn | Lv 54 | Normal level-up (split rule) |
+| Hungerhorn → Famishade | Lv 32 in a blizzard on Frostpeak | Alpenhorn, **HOL-S12**; **HOL-E04** |
+| Hungerhorn → Hearthstag | Lv 32 at max Bond after "Share a meal" at Barrow's Rest | **HOL-E04** |
+| Hearthstag → Kindlehorn | Lv 51 | Normal level-up (split rule) |
 | Sumoshell → Brookbeak | Level up at Gloomwater Bog holding a Fresh Cucumber | **HOL-E05** |
-| Brookbeak → Torrentkap | Lv 48 after using Bow 30 times | Bow tutor and Bow Count, **HOL-E05** |
+| Brookbeak → Torrentkap | Lv 49 after using Bow 30 times | Bow tutor and Bow Count, **HOL-E05** |
 | Fibnuki → Drumbelly | Shifting Leaf | **HOL-S15** |
-| Drumbelly → Grandnuki | Lv 50 under a full moon | Almanac, **HOL-S10**; Hachi's tip, **HOL-S15** |
+| Drumbelly → Grandnuki | Lv 48 under a full moon | Almanac, **HOL-S10**; Hachi's tip, **HOL-S15** |
 | Reedbellow → Boomwallow | Level up in Gloomwater Bog at night | Kirra's tip, **HOL-S26** |
-| Damneck → Basinsaur | Lv 46 after using Surf 50 times | Surf tutor and Surf Tally, **HOL-S28** |
-| Skinseal → Tidemantle | Lv 38 on the Morrowby shore under a full moon | **HOL-E06**; Almanac, **HOL-S10** |
+| Damneck → Basinsaur | Lv 49 after using Surf 50 times | Surf tutor and Surf Tally, **HOL-S28** |
+| Skinseal → Tidemantle | Lv 35 on the Morrowby shore under a full moon | **HOL-E06**; Almanac, **HOL-S10** |
 | Skinseal → Hearthseal | Sealskin Coat at the Morrowby Lighthouse | **HOL-E06** |
-| Hearthseal → Harborkeep | Lv 55 | Normal level-up (split rule) |
-| Wailette → Keenwisp | Lv 22 at night | Nuala, **HOL-E10** |
-| Keenwisp → Dirgeveil | Lv 40 in Gravenhollow at night (Keening Moor counts) | **HOL-E10** |
-| Keenwisp → Wardkeen | Lv 40 at max Bond (checked first) | **HOL-E10**; Bond check PRO-E03 |
+| Hearthseal → Harborkeep | Lv 52 | Normal level-up (split rule) |
+| Wailette → Keenwisp | Lv 25 at night | Nuala, **HOL-E10** |
+| Keenwisp → Dirgeveil | Lv 44 in Gravenhollow at night (Keening Moor counts) | **HOL-E10** |
+| Keenwisp → Wardkeen | Lv 44 at max Bond (checked first) | **HOL-E10**; Bond check PRO-E03 |
 | Kilnguard → Runebrow | Word Scroll | **HOL-S16** |
-| Clayward → Templem | Lv 58 at max Bond | Novák, **HOL-S16** and HOL-N |
-| Heraldrake → Bannerwyrm | Lv 56 at Castle Nocturne | Petra's tip, **HOL-S19** |
-| Kelpfoal → Lochmare | Lv 24 in fog | Fog Horn, **HOL-S04**; **HOL-E07** |
-| Lochmare → Mistcharger | Lv 44 at Loch Morrow at night | **HOL-E07** |
+| Clayward → Templem | Lv 63 at max Bond | Novák, **HOL-S16** and HOL-N |
+| Heraldrake → Bannerwyrm | Lv 55 at Castle Nocturne | Petra's tip, **HOL-S19** |
+| Kelpfoal → Lochmare | Lv 20 in fog | Fog Horn, **HOL-S04**; **HOL-E07** |
+| Lochmare → Mistcharger | Lv 38 at Loch Morrow at night | **HOL-E07** |
 | Lochmare → Bridlemere | Silver Bridle | **HOL-E07** |
-| Bridlemere → Brookcourser | Lv 58 | Normal level-up (split rule) |
+| Bridlemere → Brookcourser | Lv 51 | Normal level-up (split rule) |
 | Antlerhop → Jackhorn | Level up at dusk in Whispering Pines | Cowboy Dusty (HOL-N, 13.9) |
 | Stormbeak → Skyclap | Level up in a thunderstorm in Gravenhollow | Ignatius (13.9); Galvani's barometer (HOL-C4) |
-| Coilhump → Lakewinder | Lv 46 in the fog called by the Fog Horn | **HOL-S04**; Gizzard's tip, **HOL-S13** |
-| Strollet → Nightstrider | Lv 30 at night on Lamplight Lane | **HOL-S24** |
-| Tearlet → Rivermourn | Lv 24 near water at night | **HOL-E08** |
-| Rivermourn → Wailwillow | Lv 42 at night in the rain | Frog Whistle, **HOL-S11**; **HOL-E08** |
+| Coilhump → Lakewinder | Lv 52 in the fog called by the Fog Horn | **HOL-S04**; Gizzard's tip, **HOL-S13** |
+| Strollet → Nightstrider | Lv 32 at night on Lamplight Lane | **HOL-S24** |
+| Tearlet → Rivermourn | Lv 21 near water at night | **HOL-E08** |
+| Rivermourn → Wailwillow | Lv 38 at night in the rain | Frog Whistle, **HOL-S11**; **HOL-E08** |
 | Rivermourn → Dawnveil | Found Locket after the lost ducklings are home | **HOL-E08** |
-| Lupling → Moonruff | Lv 20 at night | **HOL-E09** |
-| Moonruff → Garoulf | Lv 38 under a full moon | **HOL-E09**; Almanac, **HOL-S10** |
-| Moonruff → Hearthwolf | Lv 38 under a new moon holding a Moonsilver Collar | **HOL-E09** |
-| Hearthwolf → Lanternwolf | Lv 55 | Normal level-up (split rule) |
-| Bogglim → Marshflick | Lv 18 in fog | Nell's tip (13.9) |
-| Marshflick → Lurelight | Lv 34 in Gloomwater Bog at night | Nell's tip (13.9) |
-| Cadepup → Paleguard | Lv 30 during the day | **HOL-E11** |
-| Cadepup → Duskcadejo | Lv 30 at night | **HOL-E11** |
-| Duskcadejo → Gloamhound | Lv 52 | Normal level-up (split rule) |
+| Lupling → Moonruff | Lv 16 at night | **HOL-E09** |
+| Moonruff → Garoulf | Lv 32 under a full moon | **HOL-E09**; Almanac, **HOL-S10** |
+| Moonruff → Hearthwolf | Lv 32 under a new moon holding a Moonsilver Collar | **HOL-E09** |
+| Hearthwolf → Lanternwolf | Lv 48 | Normal level-up (split rule) |
+| Bogglim → Marshflick | Lv 20 in fog | Nell's tip (13.9) |
+| Marshflick → Lurelight | Lv 37 in Gloomwater Bog at night | Nell's tip (13.9) |
+| Cadepup → Paleguard | Lv 32 during the day | **HOL-E11** |
+| Cadepup → Duskcadejo | Lv 32 at night | **HOL-E11** |
+| Duskcadejo → Gloamhound | Lv 55 | Normal level-up (split rule) |
 | Hoodhiss → Spadecowl | Level up in Ember Crater at night | Oswald's tip, **HOL-S24** |
-| Dunesquirm → Gobicoil | Lv 44 in Ember Crater | Bataar's tip (13.9) |
+| Dunesquirm → Gobicoil | Lv 50 in Ember Crater | Bataar's tip (13.9) |
 | Shipgrip → Deepcoil | Level up in Old Morrow | Astrid's tip (13.9) |
-| Spikegrin → Timberhorn | Lv 42 in Whispering Pines | Gus's tip, **HOL-S25** |
-| Hexbeak → Gasterwing | Lv 40 at Thirteen Pines | **HOL-S22** |
-| Hollerpaw → Ridgeprowl | Lv 40 at night in Whispering Pines | Granny Mae (13.9) |
-| Scapeling → Mirescale | Lv 22 in the rain | Frog Whistle, **HOL-S11**; Captain Duke (13.9) |
+| Spikegrin → Timberhorn | Lv 38 in Whispering Pines | Gus's tip, **HOL-S25** |
+| Hexbeak → Gasterwing | Lv 42 at Thirteen Pines | **HOL-S22** |
+| Hollerpaw → Ridgeprowl | Lv 34 at night in Whispering Pines | Granny Mae (13.9) |
+| Scapeling → Mirescale | Lv 25 in the rain | Frog Whistle, **HOL-S11**; Captain Duke (13.9) |
 | Sparkcroak → Riverwand | Level up in a thunderstorm while Surfing | Nell's tip, **HOL-S11**; storms at Loch Morrow's north end (13.4) |
 | Gemcoil → Cavetusk | Cave Diamond | **HOL-S18** |
 | Tsuchibun → Rollsnake | Roll Out down the Frostpeak trail | **HOL-S12** |
-| Bellymaw → Jungloth | Lv 46 in the rain | The Steamwood's afternoon rain; Luiza, **HOL-S28** |
+| Bellymaw → Jungloth | Lv 42 in the rain | The Steamwood's afternoon rain; Luiza, **HOL-S28** |
 | Glintchick → Silverlure | Level up in Ember Crater after eating a Silver Nugget | **HOL-S17** |
-| Quillfur → Shagdrake | Lv 40 near water at night | Angler Margot (13.9) |
-| Shellsnap → Rampashell | Lv 44 in Ember Crater | **HOL-E14** |
-| Shellsnap → Ribbonrask | Lv 44 at max Bond after the lullaby at Barrow's Rest | **HOL-E14** |
-| Ribbonrask → Songshell | Lv 60 | Normal level-up (split rule) |
+| Quillfur → Shagdrake | Lv 34 near water at night | Angler Margot (13.9) |
+| Shellsnap → Rampashell | Lv 46 in Ember Crater | **HOL-E14** |
+| Shellsnap → Ribbonrask | Lv 46 at max Bond after the lullaby at Barrow's Rest | **HOL-E14** |
+| Ribbonrask → Songshell | Lv 63 | Normal level-up (split rule) |
 | Gazecoil → Petrifowl | Level up holding a Hand Mirror | **HOL-S19** |
-| Spoutling → Gutterwing | Lv 20 in the rain | Petra's tip, **HOL-S19**; Frog Whistle, **HOL-S11** |
+| Spoutling → Gutterwing | Lv 21 in the rain | Petra's tip, **HOL-S19**; Frog Whistle, **HOL-S11** |
 | Gutterwing → Cornicegard | Level up at Castle Nocturne at night | Petra's tip, **HOL-S19** |
-| Mossnose → Tollhulk | Lv 24 under the Silver Bridge | **HOL-S23** |
-| Tollhulk → Dawnrock | Lv 50 at dawn | **HOL-S23** |
+| Mossnose → Tollhulk | Lv 20 under the Silver Bridge | **HOL-S23** |
+| Tollhulk → Dawnrock | Lv 44 at dawn | **HOL-S23** |
 | Crumbkin → Tidybrow | Max Bond, then a Bowl of Cream at the Snug Bear Inn | **HOL-E12** |
-| Crumbkin → Bogglart | Lv 25 with low Bond (it was teased) | **HOL-E12** (Pip) |
-| Bogglart → Rattleshade | Lv 40 | Normal level-up (split rule) |
+| Crumbkin → Bogglart | Lv 22 with low Bond (it was teased) | **HOL-E12** (Pip) |
+| Bogglart → Rattleshade | Lv 36 | Normal level-up (split rule) |
 | Broomgrind → Yagavault | Level up in Whispering Pines on a moonless (new-moon) night | Babushka Zoya (13.9); Almanac, **HOL-S10** |
 | Phialbrock → Serenbrock | Calm Draught | **HOL-E13** |
 | Phialbrock → Fogbrute | Wild Draught at midnight | **HOL-E13** |
 | Fogbrute → Gaslurk | Lv 40 | Normal level-up (split rule) |
-| Moorgrumble → Fenhulk | Lv 46 in Gloomwater Bog at night | Marge's tip, **HOL-S27** |
+| Moorgrumble → Fenhulk | Lv 43 in Gloomwater Bog at night | Marge's tip, **HOL-S27** |
 | Burblet → Whifflewyrm | Level up in Whispering Pines at dusk | Barnaby (13.9) |
-| Tiltkid → Lopsidram | Lv 28 on Frostpeak (the Crooked Pass counts) | **HOL-S12** |
-| Sobling → Weepwart | Lv 22 in the rain | Ellery (13.9); Frog Whistle, **HOL-S11** |
+| Tiltkid → Lopsidram | Lv 27 on Frostpeak (the Crooked Pass counts) | **HOL-S12** |
+| Sobling → Weepwart | Lv 19 in the rain | Ellery (13.9); Frog Whistle, **HOL-S11** |
 | Weepwart → Puddlemourn | Max Bond (it stops hiding) | Ellery (13.9); Bond check PRO-E03 |
-| Gumdropper → Canopounce | Lv 42 in Whispering Pines | Kirra's tip, **HOL-S26** |
-| Fizzgrem → Wrenchgrem | Lv 24 at the Castle Lab | **HOL-S21** |
-| Floeling → Palefloe | Lv 26 in snow | Annika (13.9); Floe Point |
-| Palefloe → Rimewalker | Lv 48 at night | Annika (13.9) |
-| Bannerhorn → Crackleox | Lv 42 holding a Red Banner during a new moon | **HOL-S20**; Almanac, **HOL-S10** |
-| Mistbald → Loomhead | Lv 30 at Loch Morrow at night | Astrid (13.9) |
+| Gumdropper → Canopounce | Lv 48 in Whispering Pines | Kirra's tip, **HOL-S26** |
+| Fizzgrem → Wrenchgrem | Lv 27 at the Castle Lab | **HOL-S21** |
+| Floeling → Palefloe | Lv 22 in snow | Annika (13.9); Floe Point |
+| Palefloe → Rimewalker | Lv 42 at night | Annika (13.9) |
+| Bannerhorn → Crackleox | Lv 40 holding a Red Banner during a new moon | **HOL-S20**; Almanac, **HOL-S10** |
+| Mistbald → Loomhead | Lv 32 at Loch Morrow at night | Astrid (13.9) |
 | Kindlekin → Hushfoot / Mistneck / Lampwing / Emberhoof / Sparkstitch / Quillhop / Foglore | Hear that story at the Barrow's Rest campfire (Foglore: the Mystery Taleshard story, after HOL-M06) | **HOL-E15** |
 | Doverling, Lurktrunk | Single stage | Doverling: **HOL-S24**. Lurktrunk: Back Snap, **HOL-S25** |
 

@@ -1504,58 +1504,58 @@ Every Marquee contact calls about **once per in-game day** (the classics' "phone
 
 | Echo | Requirement | Where/how in this file (mission ID) |
 |---|---|---|
-| Campcub → Lakelurk | Level 18 | Wild at Camp Blackwater; tutorial catch (MAR-M02) |
+| Campcub → Lakelurk | Level 17 | Wild at Camp Blackwater; tutorial catch (MAR-M02) |
 | Lakelurk → Grizzlemask | Level up at Camp Blackwater lake | Landmark: the lake and dock (MAR-C1, explained in MAR-E03) |
 | Grizzlemask → Unstoppabear | Faint 5 times | Scout's Sequel Counter (MAR-E03) |
-| Unstoppabear → Sequelbear | Lv 55 on a Friday night | Calendar: Miss Matinee (MAR-E01), Scout (MAR-E03) |
-| Napcoon → Dozeclaw | Level 16 | Wild in Dreamlane |
+| Unstoppabear → Sequelbear | Lv 52 on a Friday night | Calendar: Miss Matinee (MAR-E01), Scout (MAR-E03) |
+| Napcoon → Dozeclaw | Level 18 | Wild in Dreamlane |
 | Dozeclaw → Nightmaroon | Level up while another party member is Asleep | Mrs. Pillowby's tip (MAR-S01) |
-| Nightmaroon → Dreamslash | Lv 34 at midnight | Calendar: midnight (MAR-E01), Mrs. Pillowby (MAR-S01) |
+| Nightmaroon → Dreamslash | Lv 36 at midnight | Calendar: midnight (MAR-E01), Mrs. Pillowby (MAR-S01) |
 | Dreamslash → Slumberfiend | **Broken Music Box** | Side quest "Lullaby Lane" (MAR-S01) |
-| Dollypop → Cracklette | Level 15 | Wild in Dollhouse Manor |
+| Dollypop → Cracklette | Level 12 | Wild in Dollhouse Manor |
 | Cracklette → Porcelurk | Low Bond (unhappy) | Madame Marionette explains (MAR-C2) |
-| Porcelurk → Marionix | Lv 32 at midnight | Calendar (MAR-E01), Madame (MAR-C2) |
-| Marionix → Dollmother | Lv 52 inside Dollhouse Manor | Landmark: the Manor (MAR-C2) |
-| Croakle → Balloonatic | Level 15 | Wild at the Carnival |
+| Porcelurk → Marionix | Lv 27 at midnight | Calendar (MAR-E01), Madame (MAR-C2) |
+| Marionix → Dollmother | Lv 47 inside Dollhouse Manor | Landmark: the Manor (MAR-C2) |
+| Croakle → Balloonatic | Level 11 | Wild at the Carnival |
 | Balloonatic → Grinmire | Level up holding **3 Red Balloons** | Side quest "Three Red Balloons" (MAR-S02) |
 | Grinmire → Carnivoad | Level up at the Carnival of Grins at night | Landmark; Zinnia's tip (MAR-S02) |
-| Carnivoad → Bigtopor | Lv 54, 27 in-game days after its last Ascension | 27-day timer: Miss Matinee (MAR-E01), Zinnia (MAR-S02) |
-| Fuzzlet → Wellwisp | Level 16 | Wild near Static Video |
+| Carnivoad → Bigtopor | Lv 49, 27 in-game days after its last Ascension | 27-day timer: Miss Matinee (MAR-E01), Zinnia (MAR-S02) |
+| Fuzzlet → Wellwisp | Level 15 | Wild near Static Video |
 | Wellwisp → Tapehaunt | Level up next to the Old Well | Landmark: the Old Well (MAR-C3, MAR-S03) |
 | Tapehaunt → Screencrawl | Use a **Cursed Tape**, then wait 7 in-game days | Side quest "Late Fees" (MAR-S03); 7-day timer (MAR-E01) |
-| Screencrawl → Broadcurse | Level 52 | Level |
-| Sawlet → Revhog | Level 17 | Wild at the Farmhouse |
+| Screencrawl → Broadcurse | Level 49 | Level |
+| Sawlet → Revhog | Level 14 | Wild at the Farmhouse |
 | Revhog → Chainsnout | Level up at the Old Farmhouse | Landmark; Farmhand Otis (MAR-E04) |
 | Chainsnout → Leatherhide | Use **Rev Up** 30 times | Move tutor and counter: Farmhand Otis (MAR-E04) |
-| Leatherhide → Sawtusk | Level 50 | Level |
+| Leatherhide → Sawtusk | Level 45 | Level |
 | Tickit → Gearsqueak | Solve 5 trap puzzles in The Puzzle Works | "Puzzle Time!" (MAR-S07), `MAR_PUZZLES`; gift Tickit there |
-| Gearsqueak → Trapwheel | Level 30 | Level |
+| Gearsqueak → Trapwheel | Level 26 | Level |
 | Trapwheel → Puzzlecage | **Rusty Key** | Reward from The Puzzle Works (MAR-S07) |
-| Puzzlecage → Gamewright | Level 52 | Level |
-| Dialhoot → Ringeye | Level 15 | Wild on Ring Road; Operator Dot (MAR-E02) |
+| Puzzlecage → Gamewright | Level 48 | Level |
+| Dialhoot → Ringeye | Level 11 | Wild on Ring Road; Operator Dot (MAR-E02) |
 | Ringeye → Shriekmask | **10 phone calls** with it in the party | Party Line: Operator Dot (MAR-E02); Marquee contacts call daily (Section 9) |
 | Shriekmask → Phantomcaller | Win on the very first turn 10 times | Jumpy Jen's counter (MAR-E05) |
-| Phantomcaller → Lastcall | Level 50 | Level |
-| Creaklet → Spookshack | Level 16 | Wild at the Hilltop Haunted House |
+| Phantomcaller → Lastcall | Level 44 | Level |
+| Creaklet → Spookshack | Level 14 | Wild at the Hilltop Haunted House |
 | Spookshack → Hauntstead | Level up with 3 Spirit types in the party | Spooky Squad tip (MAR-S06); Haunt Bell helps find Spirit types |
-| Hauntstead → Poltermanor | Lv 34 at midnight | Calendar (MAR-E01), Miles (MAR-S06) |
-| Poltermanor → Mansionmaw | Level 52 | Level |
-| Shamblebun → Hordelings | Level 15 | Gift Shamblebun (MAR-S08) or wild at Deadmart |
+| Hauntstead → Poltermanor | Lv 32 at midnight | Calendar (MAR-E01), Miles (MAR-S06) |
+| Poltermanor → Mansionmaw | Level 50 | Level |
+| Shamblebun → Hordelings | Level 17 | Gift Shamblebun (MAR-S08) or wild at Deadmart |
 | Hordelings → Swarmbun | Level up with another Shamblebun-line in the party | Bonnie explains, gift Shamblebun (MAR-S08) |
 | Swarmbun → Mallhorde | Level up in Deadmart Mall | Landmark: the Mall (MAR-C4, MAR-S08) |
-| Mallhorde → Apocalypsebun | Level 52 | Level |
-| Huskling → Mimicur | Lv 18 in snow | Arctic Outpost Set (always snowing; MAR-S04, MAR-E01 forecast) |
+| Mallhorde → Apocalypsebun | Level 56 | Level |
+| Huskling → Mimicur | Lv 16 in snow | Arctic Outpost Set (always snowing; MAR-S04, MAR-E01 forecast) |
 | Mimicur → Splitwolf | Level up holding a **Mimic Seed** | Side quest "Something in the Greenhouse" (MAR-S04) |
 | Splitwolf → Thingamajig | Level up at the Arctic Outpost set | Landmark; Dr. Kestrel (MAR-S04) |
-| Thingamajig → Assimilatrix | Level 50 | Level |
-| Jackolette → Gourdghast | Level 15 | Wild in the Cornfield |
+| Thingamajig → Assimilatrix | Level 46 | Level |
+| Jackolette → Gourdghast | Level 13 | Wild in the Cornfield |
 | Gourdghast → Cornstalker | Level up in the Cornfield at dusk | Landmark; Grandma Mabel (MAR-S05) |
 | Cornstalker → Hollowhead | **Jack-o'-Lantern Candle** | Side quest "Light the Harvest" (MAR-S05) |
-| Hollowhead → Harvest King | Lv 50 on Halloween night (Oct 31) | Calendar: Miss Matinee (MAR-E01), Grandma Mabel (MAR-S05) |
-| Finlet → Stormfin | Level 30 | Paragon Egg (MAR-P) |
-| Stormfin → Cloudjaw | Level 45 | Level |
+| Hollowhead → Harvest King | Lv 48 on Halloween night (Oct 31) | Calendar: Miss Matinee (MAR-E01), Grandma Mabel (MAR-S05) |
+| Finlet → Stormfin | Level 26 | Paragon Egg (MAR-P) |
+| Stormfin → Cloudjaw | Level 39 | Level |
 | Cloudjaw → Voltjaw | Level up during a thunderstorm in the sky | Thunderhead Bay storms (MAR-P); forecast (MAR-E01); Ms. Cirrus |
-| Voltjaw → Skymegalodon | Level 70 | Level |
+| Voltjaw → Skymegalodon | Level 65 | Level |
 | Lastlight | Pact: 4 Stubs + Sunrise Crest, "Until Sunrise" | MAR-T1 |
 | Bogeyreign | Pact: 4 Stubs + Every-Mask Crest, "Every Mask" | MAR-T2 |
 | Lastlight / Bogeyreign Awakened forms | Both Pacts made, both in the party | MAR-T2 result |
@@ -3835,125 +3835,125 @@ Lines marked **Tip** explain an Ascension that isn't taught in a quest above.
 
 | Echo | Requirement | Where/how (mission ID) |
 |---|---|---|
-| Gauntmole → Staircreep | Lv 30 at night | Ada Flicker (MAR-S11) |
+| Gauntmole → Staircreep | Lv 26 at night | Ada Flicker (MAR-S11) |
 | Staircreep → Nocturat | **Silent Reel** at midnight | MAR-S10, MAR-S11; Ada's shop |
-| Squidcount → Capelagic | Lv 16 | Wild at Coffin Cove |
-| Capelagic → Countacle | Lv 30 after a coffin rest | Nurse Velvet's Coffin Bed (MAR-E06); Countess Tidewater (14.9) |
-| Countacle → Duskcastle | Lv 42 at midnight | Calendar (MAR-E06) |
+| Squidcount → Capelagic | Lv 20 | Wild at Coffin Cove |
+| Capelagic → Countacle | Lv 36 after a coffin rest | Nurse Velvet's Coffin Bed (MAR-E06); Countess Tidewater (14.9) |
+| Countacle → Duskcastle | Lv 48 at midnight | Calendar (MAR-E06) |
 | Duskcastle → Bloodmoorn | Level up on a blood moon | Calendar (MAR-E06) |
-| Wrapkit → Tombpaw | Lv 22 | Dr. Dustbury (MAR-S13) |
+| Wrapkit → Tombpaw | Lv 20 | Dr. Dustbury (MAR-S13) |
 | Tombpaw → Sarcophex | **Ancient Scroll** in a dark place | MAR-S13 |
-| Glassprig → Unseenewt | Lv 25 | Clarence Vane (MAR-E11) |
+| Glassprig → Unseenewt | Lv 21 | Clarence Vane (MAR-E11) |
 | Unseenewt → Vanishire | Level up with evasion raised in a dark place | Vanishing Act tutor (MAR-E11) |
-| Moonpup → Howlhide | Lv 20 | Gideon Hale (MAR-S15) |
-| Howlhide → Lunarage | Lv 36 under a full moon | MAR-S15; calendar (MAR-E06) |
-| Howlhide → Dawnhowl (split) | Lv 36 at dawn with max Bond | MAR-S15; dawn (MAR-E06) |
-| Gillotl → Lagoonhand | Lv 22 | Dr. Vance (MAR-S17) |
+| Moonpup → Howlhide | Lv 18 | Gideon Hale (MAR-S15) |
+| Howlhide → Lunarage | Lv 33 under a full moon | MAR-S15; calendar (MAR-E06) |
+| Howlhide → Dawnhowl (split) | Lv 33 at dawn with max Bond | MAR-S15; dawn (MAR-E06) |
+| Gillotl → Lagoonhand | Lv 24 | Dr. Vance (MAR-S17) |
 | Lagoonhand → Murkregal | Level up in Thunderhead Bay with max Bond | MAR-S17 |
 | Lagoonhand → Tankrage (split) | Trade | Aquarium Loan (MAR-S17); Barter Bea (PRO-E02) |
 | Tankrage → Landgill | Its next level-up | MAR-S17 |
-| Maskwhit → Arianight | Lv 24 | Marguerite (MAR-S16) |
-| Arianight → Crescendusk | Lv 40 knowing **Organ Dirge** | MAR-S16; Ophelia (MAR-E11) |
+| Maskwhit → Arianight | Lv 21 | Marguerite (MAR-S16) |
+| Arianight → Crescendusk | Lv 36 knowing **Organ Dirge** | MAR-S16; Ophelia (MAR-E11) |
 | Arianight → Encorelle (split) | Level up in the Lobby with max Bond after the duet | Duet (MAR-S16); Lobby (MAR-E06) |
 | Tonicub → Dapperret | **Calm Tonic** | MAR-S14 |
-| Dapperret → Physicorn | Lv 38 during the day | MAR-S14 |
+| Dapperret → Physicorn | Lv 44 during the day | MAR-S14 |
 | Tonicub → Snarlret (split) | **Wild Tonic** | MAR-S14 |
 | Snarlret → Foggrime | Its next level-up | MAR-S14 |
 | Napsloth → Somnamble | Level up while it is Asleep | Lullaby Tea (MAR-S34); Barnaby (MAR-S10) |
 | Somnamble → Zigzaggard | **Silent Reel** | MAR-S10, MAR-S11 |
 | Mudwarden | Single stage | One-time encounter (MAR-S12) |
-| Antomic → Formigant | Lv 18 | Colonel Sandoval (MAR-E08) |
-| Formigant → Mandimesa | Lv 32 in a sandy place | The Mesa (MAR-E08) |
-| Mandimesa → Queenucle | Lv 48 after 30 wins | Tally board (MAR-E08) |
-| Gloopling → Oozeplop | Lv 15 | Dolly Swift (MAR-S22) |
+| Antomic → Formigant | Lv 20 | Colonel Sandoval (MAR-E08) |
+| Formigant → Mandimesa | Lv 35 in a sandy place | The Mesa (MAR-E08) |
+| Mandimesa → Queenucle | Lv 52 after 30 wins | Tally board (MAR-E08) |
+| Gloopling → Oozeplop | Lv 14 | Dolly Swift (MAR-S22) |
 | Oozeplop → Gelatonne | Level up after 20 treats | Treat tally (MAR-E12) |
-| Gelatonne → Absorbath | Lv 50 | Level |
-| Buzzlet → Telepod | Lv 20 | Buck Starling (MAR-S19) |
+| Gelatonne → Absorbath | Lv 48 | Level |
+| Buzzlet → Telepod | Lv 18 | Buck Starling (MAR-S19) |
 | Telepod → Swapwing | **Classic Reel** | MAR-S19 |
 | Telepod → Slowmorph (split) | **Remake Reel** | MAR-S19 |
 | Slowmorph → Fusionfly | Its next level-up | MAR-S19 |
-| Pearlmouse → Towermouse | Lv 28 at night under a clear sky | Professor Crater (MAR-S20); forecast (MAR-E06) |
+| Pearlmouse → Towermouse | Lv 31 at night under a clear sky | Professor Crater (MAR-S20); forecast (MAR-E06) |
 | Towermouse → Colossmouse | Level up holding a **Giant Pearl** | MAR-S20 |
 | Podling → Duplipod | Level up with another party member Asleep | Mrs. Pillowby, Lullaby Tea (MAR-S34) |
-| Webbadune → Mesaweb | Lv 20 | Colonel Sandoval (MAR-E08) |
-| Mesaweb → Canyonarach | Lv 44 in a sandy place at night | MAR-E08 |
+| Webbadune → Mesaweb | Lv 16 | Colonel Sandoval (MAR-E08) |
+| Mesaweb → Canyonarach | Lv 38 in a sandy place at night | MAR-E08 |
 | Tinglepede → Shivermaw | Level up after 20 Fear moves hit its side | Shiver Screening (MAR-E07) |
 | Peeperier → Spectacler | **Ghost Glasses** | MAR-E16 |
 | Spectacler → Dozenghast | Level up with 12 Spirit-types inscribed | MAR-E16; Haunt Bell (MAR-S06) |
-| Waxolotl → Tallowisp | Lv 26 | Sir Lionel Tallow (14.9) |
+| Waxolotl → Tallowisp | Lv 24 | Sir Lionel Tallow (14.9) |
 | Tallowisp → Museumolt | Level up in the Lobby at midnight | Sir Lionel (14.9); Miss Matinee (MAR-E06) |
 | Pantherin → Stalkitten | Level up with high Bond (4+ hearts) at night | Odile Noir (14.9); Nurse Velvet's Bond check (MAR-E06) |
-| Stalkitten → Noirpanther | Lv 40 in a dark place | Odile Noir (14.9) |
-| Perchcrow → Flockrow | Lv 15 | Miss Perch (14.9) |
-| Flockrow → Gatherave | Lv 28 with 2 Gale types in the party | Miss Perch (14.9) |
-| Gatherave → Murderwing | Lv 42 | Level |
+| Stalkitten → Noirpanther | Lv 43 in a dark place | Odile Noir (14.9) |
+| Perchcrow → Flockrow | Lv 17 | Miss Perch (14.9) |
+| Flockrow → Gatherave | Lv 31 with 2 Gale types in the party | Miss Perch (14.9) |
+| Gatherave → Murderwing | Lv 45 | Level |
 | Murderwing → Skyflockor | Level up in a Thunderhead Bay thunderstorm | Miss Perch (14.9); forecast (MAR-E06) |
-| Lambsight → Flockmind | Lv 25 with 2 Mind types in the party | Mr. Quinn (14.9) |
-| Flockmind → Hivewool | Lv 45 | Level |
-| Cygnelle → Promswan | Lv 18 | Daisy Swale (MAR-S26) |
-| Promswan → Tiaragale | Lv 36 in the Lobby on a blood moon night | MAR-S26; calendar (MAR-E06) |
-| Promswan → Crowncygne (split) | Lv 36 with max Bond | MAR-S26 |
+| Lambsight → Flockmind | Lv 24 with 2 Mind types in the party | Mr. Quinn (14.9) |
+| Flockmind → Hivewool | Lv 43 | Level |
+| Cygnelle → Promswan | Lv 21 | Daisy Swale (MAR-S26) |
+| Promswan → Tiaragale | Lv 40 in the Lobby on a blood moon night | MAR-S26; calendar (MAR-E06) |
+| Promswan → Crowncygne (split) | Lv 40 with max Bond | MAR-S26 |
 | Crowncygne → Promregent | Its next level-up | MAR-S26 |
-| Twinhog → Hedgemaze | Lv 20 in snow | Bellhops (MAR-S23) |
+| Twinhog → Hedgemaze | Lv 16 in snow | Bellhops (MAR-S23) |
 | Hedgemaze → Typewrath | Level up holding the **Snowbound Room Key** | MAR-S23 |
-| Typewrath → Overlodge | Lv 50 at the Arctic Outpost set | Hester Inkley (MAR-S23, 14.9) |
-| Fogcrab → Mistclaw | Lv 24 in fog or rain | Abner Wick (MAR-S18) |
+| Typewrath → Overlodge | Lv 45 at the Arctic Outpost set | Hester Inkley (MAR-S23, 14.9) |
+| Fogcrab → Mistclaw | Lv 26 in fog or rain | Abner Wick (MAR-S18) |
 | Mistclaw → Wreckhaze | Level up at Thunderhead Bay at midnight | MAR-S18; Elspeth Marsh (14.9) |
-| Chromadil → Spherollo | Lv 22 | Ottoline Ash (14.9) |
-| Spherollo → Undertaller | Lv 44 in a graveyard or dark place | Hilltop Graveyard; Ottoline Ash (14.9) |
-| Fenderbug → Tailfinor | Lv 30 after 10 restores from 1 HP | Demolition Derby (MAR-E10) |
-| Minemole → Shaftmask | Lv 22 in a cave | Old Mesa Mine (MAR-S32) |
+| Chromadil → Spherollo | Lv 25 | Ottoline Ash (14.9) |
+| Spherollo → Undertaller | Lv 48 in a graveyard or dark place | Hilltop Graveyard; Ottoline Ash (14.9) |
+| Fenderbug → Tailfinor | Lv 27 after 10 restores from 1 HP | Demolition Derby (MAR-E10) |
+| Minemole → Shaftmask | Lv 20 in a cave | Old Mesa Mine (MAR-S32) |
 | Shaftmask → Valentunnel | Level up holding a **Candy Heart** on Feb 14 | MAR-S32; calendar (MAR-E06) |
-| Mirrorbee → Hivegleam | Lv 22 | Honoria Glass (MAR-E11) |
+| Mirrorbee → Hivegleam | Lv 18 | Honoria Glass (MAR-E11) |
 | Hivegleam → Swarmglass | Use **Mirror Call** 5 times in one battle | MAR-E11 |
-| Glidget → Snugglider | Lv 30 with max Bond in the daytime, not in bright sunlight | Mrs. Thimble (MAR-S30) |
+| Glidget → Snugglider | Lv 33 with max Bond in the daytime, not in bright sunlight | Mrs. Thimble (MAR-S30) |
 | Glidget → Mischglide (split) | Level up after midnight holding a **Midnight Snack** | MAR-S30 |
 | Mischglide → Prankmaw | Its next level-up | MAR-S30 |
-| Burrowl → Quakeworm | Lv 18 in a sandy place | Earlene Dunn (MAR-E08) |
-| Quakeworm → Rumblemaw | Lv 34 | Level |
+| Burrowl → Quakeworm | Lv 20 in a sandy place | Earlene Dunn (MAR-E08) |
+| Quakeworm → Rumblemaw | Lv 37 | Level |
 | Rumblemaw → Dunebellow | Level up after 10 wins without moving first | Sand Weights (MAR-E08) |
-| Mallowpup → Puffsquish | Lv 20 | Marshall Puffington (MAR-E11) |
+| Mallowpup → Puffsquish | Lv 22 | Marshall Puffington (MAR-E11) |
 | Puffsquish → Stompuff | Level up in a battle where it used **Happy Thought** | MAR-E11 |
-| Afterbug → Bioscarab | Lv 22 | Delphine Waite (MAR-E11) |
+| Afterbug → Bioscarab | Lv 18 | Delphine Waite (MAR-E11) |
 | Bioscarab → Waitroomor | Use **Name Call** 3 times in a row | MAR-E11 |
-| Snapsprout → Feedleaf | Lv 16 | Petunia Vine (MAR-E11) |
+| Snapsprout → Feedleaf | Lv 15 | Petunia Vine (MAR-E11) |
 | Feedleaf → Chompetal | Level up after 20 treats | MAR-E12 |
-| Chompetal → Floracroon | Lv 50 knowing **Showstopper** | MAR-E11 |
-| Tomatumble → Saucerush | Lv 25 with 2 other Tomatumble-line Echoes in the party | Rusty Furrow (14.9) |
-| Croakchild → Stairsulk | Lv 26 in a house | Bernadette Pruitt (MAR-E13) |
-| Stairsulk → Clingcurse | Lv 46 after visiting 10 Marquee houses | House Card (MAR-E13) |
+| Chompetal → Floracroon | Lv 48 knowing **Showstopper** | MAR-E11 |
+| Tomatumble → Saucerush | Lv 22 with 2 other Tomatumble-line Echoes in the party | Rusty Furrow (14.9) |
+| Croakchild → Stairsulk | Lv 27 in a house | Bernadette Pruitt (MAR-E13) |
+| Stairsulk → Clingcurse | Lv 48 after visiting 10 Marquee houses | House Card (MAR-E13) |
 | Screenmoth → Dialupwing | Level up at Static Video | Juno Kessler (MAR-S31) |
-| Dialupwing → Tapesealed | Lv 44 holding a **Roll of Red Tape** | MAR-S31 |
-| Snowvixen → Blizzarine | Lv 24 in snow | Grandmother Setsu (MAR-S24) |
+| Dialupwing → Tapesealed | Lv 46 holding a **Roll of Red Tape** | MAR-S31 |
+| Snowvixen → Blizzarine | Lv 23 in snow | Grandmother Setsu (MAR-S24) |
 | Blizzarine → Yukimantle | **Moon Charm** at midnight | MAR-S24 |
 | Portrapuss | Single stage | One-time encounter (after MAR-S27) |
-| Twigfawn → Stickstag | Lv 22 in a forest at night | Reggie Lens (MAR-E14) |
+| Twigfawn → Stickstag | Lv 20 in a forest at night | Reggie Lens (MAR-E14) |
 | Stickstag → Corneroot | Level up with the Lantern out after 3 nights | Lost Pines Tent (MAR-E14) |
-| Nightlens → Tripodeer | Lv 20 at night | Gordon Haskell (14.9) |
+| Nightlens → Tripodeer | Lv 18 at night | Gordon Haskell (14.9) |
 | Tripodeer → Footagaunt | Level up at 3 AM | Gordon Haskell (14.9); calendar (MAR-E06) |
-| Seelemur → Glimpsur | Lv 22 in a cold place | Mr. Lark (MAR-S27) |
-| Glimpsur → Sightmentor | Lv 42 with max Bond | MAR-S27 |
+| Seelemur → Glimpsur | Lv 20 in a cold place | Mr. Lark (MAR-S27) |
+| Glimpsur → Sightmentor | Lv 39 with max Bond | MAR-S27 |
 | Glimpsur → Twistghast (split) | Level up after the Twist Ending event | MAR-S27 (`MAR_TWIST`) |
 | Twistghast → Revealemur | Its next level-up | MAR-S27 |
-| Trailsnail → Pursuell | Lv 15 | Ranger Holloway (14.9) |
+| Trailsnail → Pursuell | Lv 11 | Ranger Holloway (14.9) |
 | Pursuell → Stillstride | Walk 5,000 steps with it in the party | 14.9 |
-| Stillstride → Endlesshell | Lv 40 | Level |
+| Stillstride → Endlesshell | Lv 34 | Level |
 | Endlesshell → Neverslow | Walk 20,000 steps with it in the party | 14.9 |
-| Hushear → Silencale | Lv 22 | The Stillwaters (MAR-E09) |
+| Hushear → Silencale | Lv 26 | The Stillwaters (MAR-E09) |
 | Silencale → Quietfold | Level up after 10 wins without sound moves | MAR-E09 |
-| Loopossum → Partymask | Lv 20 on your birthday | Tess (MAR-S28); birthday (MAR-E06) |
-| Partymask → Repeatdusk | Lv 40 | MAR-S28 |
+| Loopossum → Partymask | Lv 17 on your birthday | Tess (MAR-S28); birthday (MAR-E06) |
+| Partymask → Repeatdusk | Lv 36 | MAR-S28 |
 | Partymask → Loopbreaker (split) | Faint and be revived 9 times in one in-game day | MAR-S28 |
 | Loopbreaker → Sunrisossum | Its next level-up | MAR-S28 |
-| Woodchum → Cabinchuck | Lv 20 | Burl Mossgrove (MAR-S29) |
-| Cabinchuck → Neighborbuck | Lv 38 with max Bond | MAR-S29 |
+| Woodchum → Cabinchuck | Lv 17 | Burl Mossgrove (MAR-S29) |
+| Cabinchuck → Neighborbuck | Lv 34 with max Bond | MAR-S29 |
 | Cabinchuck → Rumorchuck (split) | Level up with low Bond after hearing the Campfire Rumor | MAR-S29 (`MAR_RUMOR`) |
 | Rumorchuck → Myththicket | Its next level-up | MAR-S29 |
 | Stubbit → 8 forms | Watch the matching Genre Reel | Vault Video (MAR-E15) |
 | Popagloom → Foldwhisper | **Pop-Up Book** at night | MAR-S33 |
 | Foldwhisper → Cellarfold | Level up with max Bond | MAR-S33 |
 | Saucermanta | Single stage | One-time encounter (MAR-S21) |
-| Belljingle → Naughtyhorn | Lv 25 in snow | Nils (MAR-S25) |
+| Belljingle → Naughtyhorn | Lv 29 in snow | Nils (MAR-S25) |
 | Naughtyhorn → Yuletower | Level up on Dec 24 after losing a battle | Holly Wreath snowball battle (MAR-S25); calendar (MAR-E06) |
 
 **New landmarks on the Marquee map:** the Grand Staircase, the Tomb, the Opera Organ (Silent Backlot); the Big Screen, the Mesa, the Mine (Starlite Drive-In); the Lighthouse and Lantern Lagoon (Graylight Point); the Hedge Maze and the Writing Room (Snowdrift Grand Hotel); the Monitor Wall (Vault Video); the Ranger Tower and the Stickwood (Camp Lost Pines); the Hilltop Graveyard.

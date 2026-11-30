@@ -2,5 +2,16 @@
 window.TB = window.TB || {};
 TB.ART_FILES = [
 "npcs/PRO/RORY-01_rory.png",
-"npcs/PRO/RORY-03-P_rory.png"
+"npcs/PRO/RORY-03-P_rory.png",
+"opening/OPN-01_opening_1_quillion_writes_the_realms.png",
+"opening/OPN-02_opening_2_the_first_echoes.png",
+"opening/OPN-03_opening_3_the_everbook.png",
+"opening/OPN-04_opening_4_two_young_echoweavers.png",
+"opening/OPN-05_opening_5_the_journey.png",
+"opening/OPN-06_opening_6_the_sky_opens.png",
+"opening/OPN-07_opening_7_the_friend_walks_away.png",
+"opening/OPN-08_opening_8_six_saved_pages.png",
+"opening/OPN-09_opening_9_the_attack.png",
+"opening/OPN-10_opening_10_the_everbook_is_torn.png",
+"opening/OPN-11_opening_11_the_town_goes_blank.png"
 ];

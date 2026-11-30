@@ -7,6 +7,7 @@ real franchise or character name into a prompt.
 """
 import csv
 import os
+import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -585,6 +586,29 @@ def build():
     return rows
 
 
+# Every line evolves at its own levels (owner 2026-11-30: "every Echo should not evolve at the same level
+# number"). The design tables above use round numbers (16, 18, 20, 34, 50...); here each line gets its own
+# fixed nudge, a bit bigger at later stages (starters keep their hand-picked levels), so two lines rarely share a level. Order inside a line is kept.
+LEVEL_RE = re.compile(r"(Level |Lv )(\d+)")
+
+
+def vary_levels(rows):
+    import hashlib
+    for r in rows:
+        if r["kind"] in ("starter", "sovereign", "origin") or r["region"] == "Elsewhere":
+            continue
+        h = int(hashlib.md5(r["line"].encode()).hexdigest(), 16)
+        st = int(str(r["stage"]).split()[0])
+        base = [-3, -2, -1, 1, 2, 3, 4, -4][h % 8]
+        off = base if st <= 1 else round(base * 1.5) + ((h >> 8) % 3 - 1) * (st >= 3)
+
+        def nudge(m):
+            n = int(m.group(2))
+            return m.group(1) + str(max(5, min(95, n + off))) if n >= 10 else m.group(0)
+        r["evolves_next"] = LEVEL_RE.sub(nudge, r["evolves_next"])
+    return rows
+
+
 def write_csv(rows):
     path = os.path.join(OUT, "creatures.csv")
     cols = ["dex", "region", "line", "kind", "stage", "name", "types", "evolves_next", "look",
@@ -803,7 +827,7 @@ def write_prompts(rows):
 
 
 if __name__ == "__main__":
-    rows = build()
+    rows = vary_levels(build())
     write_csv(rows)
     write_roster(rows)
     write_prompts(rows)
