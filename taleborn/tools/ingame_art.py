@@ -1194,6 +1194,26 @@ EXISTING_NPCS += [(ids, _HEX[k], who[0].title()) for ids, k, who in HOL_EXISTING
 EXISTING_NPCS += [(ids, aid, {"NPC-PRO-001": "Sage", "NPC-PRO-005": "Lexa", "NPC-PRO-008": "Redactor Grunt"}[aid]) for ids, aid in HOL_PRO.items()]
 
 
+# Interlude III and the Grand Anthology finale (game/js/interludes3.js, game/js/anthology.js)
+FIN_MOMENTS = [
+    ("SP-PRO-21", "Six lights at the Rift Gate", "PRO-M08", "night at a tall stone arch carved with seven tail feathers at the edge of a cosy village: six small glowing creatures (pink, red, black-and-white, gold, green, dark blue) rise out of a child's bag into the air; an old baker, a scatterbrained professor and a kid in a purple hoodie stare up"),
+    ("SP-PRO-22", "The Editor takes the Taleshards", "PRO-M08", "a tall thin figure in an immaculate white suit and a blank paper mask raises a giant glowing red fountain pen; six coloured beams of light bend toward its nib out of a white void, six glowing crystal shards flying into his gloved hand"),
+    ("SP-PRO-23", "The Cutting Room", "PRO-M08", "a vast dim room whose floor is giant white pages, film strips and paper ribbons hanging from a dark ceiling, six doorways branching off a central reel of film, a kid in a purple hoodie and a young hero standing small in the middle"),
+    ("SP-PRO-24", "Erazor in chains", "PRO-M10", "a huge pink-and-grey eraser beast crouched in ribbons of red ink chains, everything behind it erased to blank white, crumbs swirling around it like snow, a white-suited masked man beside it holding a red pen"),
+    ("SP-PRO-25", "The chains break", "PRO-M10", "the red ink chains on a huge pink-and-grey eraser beast snap apart in a burst of red droplets; the beast rises to full height with its eyes clear and calm, rubbing out the broken chains as they fall"),
+    ("SP-PRO-26", "Dawn at the bakery", "PRO-M10 end", "dawn over a cosy village bakery, warm orange light, an old baker, a professor hugging a big living book, a kid in a purple hoodie and a shy figure in a grey hood sitting on the step together, six glowing shards safe in a case"),
+    ("SP-PRO-27", "The bookends open", "PRO-M11", "two giant stone bookends sliding apart at the top of a white road in a blank white void; beyond them a tower shaped like a giant standing book with seven coloured bands on its spine; a kid in a purple hoodie steps aside grinning"),
+    ("SP-PRO-28", "Lexa on the Top Page", "PRO-M19", "a round room at the top of a tower whose walls are huge open book pages, the sky above; a tall calm young woman in a long grey coat turns from looking down at six coloured floating islands far below"),
+    ("SP-PRO-29", "The grey coat", "PRO-M19", "the tall young woman takes off her long grey coat and drapes it over the shoulders of a teary kid in a purple hoodie; both trying very hard not to cry; open book-page walls and evening sky behind"),
+    ("SP-PRO-30", "Into the Hall of Stories", "PRO-M19 end", "a giant glowing book opens in a golden hall; a young hero and a team of creatures are being drawn onto its page in ink lines, then filling with colour, the page starting to turn"),
+    ("SP-PRO-31", "The Editor returns", "PRO-M21", "a stormy night at the top of a book-shaped tower, every light red; white paper strips swirling in; a man in a torn white suit steps out, his blank paper mask cracked down the middle, his red pen glowing brighter than ever"),
+    ("SP-PRO-32", "The beam", "PRO-M21", "a man in a torn white suit stabs a giant red pen into the floor of a tower top; a pillar of red light bursts straight up through the storm clouds; a kid in a purple hoodie and a woman in grey shield their eyes"),
+    ("SP-PRO-33", "The Midnight Marquee rises", "PRO-M21", "storm clouds tearing open like paper; behind them under a huge red moon, a cluster of floating islands with swaying rope bridges and, on the highest, a tall old movie palace whose marquee sign is lighting up bulb by bulb: NOW SHOWING"),
+    ("SP-PRO-34", "The Night Ferry", "PRO-M21", "a ghostly airship with tattered sails and glowing green lanterns sailing out of the clouds and docking against the open wall of a tower top at night, a worn red-edged paper ticket held up in the foreground"),
+]
+MOMENTS += FIN_MOMENTS
+
+
 def build(G):
     add, f1, slug = G["add"], G["f1"], G["slug"]
     BASE, BASE_SCENE, WALK_1, PORTRAIT_1, BATTLE_1, ORIGINAL_NPC = (G[k] for k in ("BASE", "BASE_SCENE", "WALK_1", "PORTRAIT_1", "BATTLE_1", "ORIGINAL_NPC"))

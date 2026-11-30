@@ -1005,7 +1005,11 @@ Interludes trigger when `SHARDS` reaches 2, 4 and 6. The next time the player us
 
 ---
 
+> **Built in the game (2026-11-30, `game/js/interludes3.js`):** PRO-M08 to PRO-M10 as written, scaled to the Realm ladder (Admins Lv 92 to 95, the Editor 94 to 96, Erazor 97). Kage's rematch is a one-Echo duel against Kagetsune. Erazor's Outline Timer never rubs out your last benched Echo and holds at most two.
+
 ## 5. Act 3: The Grand Anthology
+
+> **Built in the game (2026-11-30, `game/js/anthology.js`):** PRO-M11 to PRO-M21 as written, with levels moved up the ladder: Sage Lv 95 to 97, Akari 95 to 97, Steele 95 to 97, Reel 96 to 98, Selene 96 to 98, Player Zero 97 to 99, Barrow 97 to 99, Lexa 98 to 100, the post-credits Editor 96 to 98. Losing to a Champion sends you to the Lobby but keeps your place in the book. The credits are a page-turning Lorebook scene; the title screen gets a red SEVEN REALMS stamp after them.
 
 **Getting there:** with `SEALS` = 24 and `INTERLUDE_3_DONE`, the Rift Gate shows a new path: a white road straight up through the Margin to **the Grand Anthology**, a tower shaped like a giant standing book, its pages forming six halls and a seventh at the top. Healing and an Ink Shop are at the base (the Anthology Lobby). Once the player enters the Champion halls, they can't leave until they win or lose (classic league rules).
 

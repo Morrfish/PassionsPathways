@@ -31,6 +31,15 @@ window.TB = window.TB || {};
             TB.text("TALEBORN", W / 2, 165, 150, "#3a2a48", "center", 900);
             TB.text("The Six Realms", W / 2, 330, 64, "#e0507a", "center", 800);
           }
+          // after the credits the subtitle changes for good: ~~Six~~ Seven Realms
+          let seven = false; try { seven = localStorage.getItem("taleborn_seven_realms") === "1"; } catch (e) { /* none */ }
+          if (seven) {
+            ctx.save(); ctx.translate(W - 330, 110); ctx.rotate(-0.12);
+            TB.rr(-250, -60, 500, 120, 20, "rgba(40,10,20,0.85)", "#c8202e", 6);
+            TB.text("Six", -150, -42, 48, "#c8b8c0", "center", 800); ctx.fillStyle = "#e0202e"; ctx.fillRect(-200, -16, 100, 8);
+            TB.text("SEVEN REALMS", 60, -36, 56, "#ff4a5a", "center", 900);
+            ctx.restore();
+          }
           parade.forEach((s, i) => TB.drawCreature(s, "front", 60 + i * 300, 560 + Math.sin(t * 3 + i) * 10, 260));
           TB.hits = [];
           // buttons in one row so every option (incl. Debug Mode) is always on screen
