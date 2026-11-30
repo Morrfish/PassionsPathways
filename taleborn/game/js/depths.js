@@ -583,7 +583,10 @@ window.TB = window.TB || {};
     TB.ITEMS[id] = Object.assign({ name, desc, price: 0 }, o, { fieldUse: async () => {
       const list = S().party.filter((m) => { const c = TB.CREATURES[m.species]; return c.next && (c.evoText || "").includes(name); });
       if (!list.length) { await say("(Nobody in your party reacts to the " + name + ". " + (o.hint || "") + ")"); return; }
-      const m = list[0], nx = TB.CREATURES[m.species].next;
+      const m = list[0], nx = TB.CREATURES[m.species].next, et = TB.CREATURES[m.species].evoText || "";
+      const need = +((/Lv (\d+)\+/.exec(et) || /Level (\d+)/.exec(et) || [0, 0])[1]);
+      if (m.level < need) { await say(TB.monName(m) + " isn't ready for the " + name + " yet. It needs to be Lv " + need + "."); return; }
+      if (o.where && !o.where()) { await say("(" + TB.monName(m) + " sniffs the " + name + ". " + (o.whereText || "Not here.") + ")"); return; }
       const c = await choose(["Yes", "Not yet"], "Give the " + name + " to " + TB.monName(m) + "?");
       if (c !== 0) return;
       if (await ascendTo(m, TB.CREATURES[nx].name) && !o.keep) { S().bag[id]--; if (!S().bag[id]) delete S().bag[id]; }
