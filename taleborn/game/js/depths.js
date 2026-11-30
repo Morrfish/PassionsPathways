@@ -86,7 +86,8 @@ window.TB = window.TB || {};
     return function (cx, cy, t) {
       if (!isFinite(t)) t = performance.now() / 1000;
       const W = TB.W / (TB.ZOOM || 1), H = TB.H / (TB.ZOOM || 1);
-      const r = (typeof m.light === "function" ? m.light() : m.light) || 120;
+      let r = (typeof m.light === "function" ? m.light() : m.light) || 120;
+      if (TB.S && TB.S.gear && Object.values(TB.S.gear).includes("miners_headlamp")) r += 70;
       const x = TB.world.px - cx + 32, y = TB.world.py - cy + 20;
       const g = ctx.createRadialGradient(x, y, r * 0.35, x, y, r + Math.sin(t * 3) * 4);
       g.addColorStop(0, "rgba(8,6,16,0)"); g.addColorStop(1, "rgba(8,6,16,0.94)");
