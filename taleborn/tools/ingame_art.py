@@ -1213,6 +1213,31 @@ FIN_MOMENTS = [
 ]
 MOMENTS += FIN_MOMENTS
 
+# the Midnight Marquee and the true ending (marquee.js .. marquee4.js)
+MAR_MOMENTS = [
+    ("SP-MAR-01", "The Night Ferry arrives", "MAR-M01", "midnight fog on a long wooden dock; an old airship with a patched red velvet balloon and glowing red lamps slides out of storm clouds; a gangplank drops toward a young hero holding up a paper ticket"),
+    ("SP-MAR-02", "The Marquee islands", "MAR-M01", "view from an airship deck breaking through clouds: a huge low red moon over floating islands, each a different spooky movie set (a lakeside camp, a suburb, a carnival, a mall, a cornfield), a grand movie-palace lobby glowing in the middle; a kid in a purple hoodie gripping the rail in awe"),
+    ("SP-MAR-03", "Coming soon: THE END", "MAR-M03", "a giant cinema screen in a red-and-gold lobby showing a figure in a long coat inside a projection booth, lit from behind by a blinding beam, his mask made of a film reel with one empty frame for a face"),
+    ("SP-MAR-04", "Lights out at camp", "MAR-M02", "a dark summer camp by an ink-black lake, cabins with dark windows; a huge bear-like shape in a cracked goalie mask between the pine trees; a flashlight beam hits a young hero holding a small lantern"),
+    ("SP-MAR-05", "A marshmallow for the bear", "MAR-C1", "a campfire bursting from pencil-sketch lines into warm orange colour; a huge bear in a cracked goalie mask sitting gently on a log holding a marshmallow stick; a tough camp counselor in a ranger hat and a young hero beside it, dawn turning the sky pink"),
+    ("SP-MAR-06", "The tea party", "MAR-C2", "a blank white pencil-sketch nursery; a tiny rag doll creature holds up a sketched teacup; a stiff elegant lady in lace with a fan kneels to take it while dozens of porcelain dolls peek around the doorframe"),
+    ("SP-MAR-07", "The hair clip", "MAR-C3", "an old stone well in a misty field at night; a gentle ghostly creature with long wet hair over its face holds out a tangle of videotape ribbon; a skinny man in big glasses and a patched cardigan hides behind a young hero"),
+    ("SP-MAR-08", "The checkout", "MAR-C4", "a dim shopping mall; a blank white sketched checkout counter fills with colour under a lantern's light; a kid in a purple hoodie stands on the counter surrounded by shuffling zombie-bunny creatures holding coupons; a woman in a hard hat and a pocket vest"),
+    ("SP-MAR-09", "The Booth", "MAR-M06", "a round dark projection booth, a giant clattering projector shooting a beam out of a window down through clouds; film reels spinning on the walls; a man in a long coat and a film-reel mask splicing film with a giant red pen"),
+    ("SP-MAR-10", "The mask falls", "MAR-M06", "a cracked film-reel mask falling in two pieces to the floor of a projection booth; a long-armed faceless shadow letting go of a kneeling man's shoulder; underneath the mask a tired old man with grey stubble staring at his own hands"),
+    ("SP-MAR-11", "Two old friends", "MAR-M07", "a grand red-carpet lobby by an airship dock; a short round old baker in a flour-dusted apron hugs a tall thin old man in a long coat; flour everywhere; a lady at a ticket booth dabbing her eyes"),
+    ("SP-MAR-12", "Hush", "MAR-M07", "a pitch-dark empty room lit only by a lantern held by an old man, a baker and a young hero together; in the middle an old rotary phone, and beside it a small owl chick with a long drooping white ghost face and a curly phone-cord tail, holding the receiver in one claw"),
+    ("SP-MAR-13", "The Tower roof", "MAR-M08", "the windy roof of a tall projection tower under an enormous red moon; a blood-red crystal floating above a pedestal, wrapped in a long-armed shadow wearing many masks; at the far edge a brave doe-like creature in a torn jacket with a glowing lantern hanging from its antlers"),
+    ("SP-MAR-14", "Sunrise", "MAR-M08", "the first sunrise over floating cloud islands, pink and gold light spilling across them; a long-armed shadow creature sitting down at the edge of a tower roof letting go of a red crystal that floats toward a young hero"),
+    ("SP-MAR-15", "The Final Girl's Pact", "MAR-T1", "a red-carpet lobby at dawn; a brave doe-like creature with a lantern on its antlers bows its head to a young hero holding up a small lantern; the two flames glow as one, gold writing appearing on an open book between them"),
+    ("SP-MAR-16", "Roll credits", "MAR-T2", "a projection booth filled with warm soft light; a tall long-armed shadow creature whose many masks have stopped changing, showing a plain tired shadowy face that is almost smiling; an old man and a small ghost-faced owl chick watching from the projector"),
+    ("SP-MAR-17", "The hill above the village", "MAR-M09", "night on a grassy hill above a cosy village; a picnic blanket and a basket of bread rolls; an old baker, a tall old man with a small owl chick on his shoulder, a scatterbrained professor, a kid in a purple hoodie and a calm young woman in a grey coat, all looking at a glowing book floating open"),
+    ("SP-MAR-18", "Quillion", "MAR-M09", "ink rising off the last page of a glowing open book into a vast gentle feathered serpent-bird made of book pages and ink, a giant quill for a crest and seven coloured tail feathers, coiling above a hill under the stars; small figures looking up"),
+    ("SP-MAR-19", "Every story gets its ending", "MAR-M09", "a sunrise montage of floating spooky islands made happy: a masked bear roasting a perfect marshmallow, a lace-dressed lady playing tea party on the floor with dolls, a mall's grand opening with bunny creatures, a doe-like creature's lantern catching the sun on a tower roof while a shadow creature rests"),
+    ("SP-MAR-20", "Plot twist!", "MAR-M09", "a group photo on a hill at night, flash going off: an old baker, an old man in a long coat, a small ghost-faced owl chick on a young hero's head, a small round starter creature leaping up, a kid in a purple hoodie holding up a phone, a calm young woman in grey almost smiling, a page-and-ink serpent-bird curled around them all"),
+]
+MOMENTS += MAR_MOMENTS
+
 
 def build(G):
     add, f1, slug = G["add"], G["f1"], G["slug"]

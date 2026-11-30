@@ -4005,6 +4005,10 @@ Lines marked **Tip** explain an Ascension that isn't taught in a quest above.
 
 ---
 
+---
+
+*Built in the game 2026-11-30 (`game/js/marquee.js` to `marquee4.js`): the Night Ferry and MAR-M01, the Red Carpet Pier (4 Challengers, Usher Velvet), the Lobby and its 10 rooms (Miss Matinee, the Green Room, Concessions, the Projection Hall, the screens, four Lobby errands), Camp Blackwater (MAR-M02, the cabins, the mess hall, the campfire and Scout Calloway), Dreamlane Suburbs, the Dream (MAR-S01) and Dollhouse Manor (Madame Marionette), the Carnival of Grins (MAR-S02), Static Video, TV Repair and the Old Well (Professor Static, MAR-S03), Deadmart Mall (Bonnie Graves), the Old Farmhouse, MAR-M03, the Ring Road Cul-de-sac and House 13 (MAR-M04, MAR-M07), the Ticket Gate and Sage (MAR-M05), the four-floor Projection Tower (MAR-M06), the roof (MAR-M08) and the Midnight Taleshard, both Crests and Sovereign Trials (MAR-T1 Lastlight, MAR-T2 Bogeyreign) and the true ending (Section 11, MAR-M09). The Lantern, jump scares and the Final Girl rule are in the battle code. Changes for the game: levels follow the Realm ladder after the Anthology (wild Echoes 92 to 94, Night Master aces 97 to 100, the Projectionist's ace 100, both Sovereigns and Quillion Lv 100); the Paragon Egg quest and most of the Expanded Marquee side quests are not built.*
+
 ## Realm layout: arrival route, busy towns and Ticket Stubs that take real work (owner rule, 2026-11-29)
 
 *Same pattern as Sakuraden (`02_SAKURADEN.md` Section 14, built and playable there): the Rift Gate leaves the player OUTSIDE the first town, on a route with wild Echoes and Challenger Echoweavers; every town is full of buildings to enter, NPCs with Echoes to battle, errands and side quests; and every Ticket Stub needs required tasks plus a gauntlet of the Master's people before the Master. This section is the design for when the Midnight Marquee is built. Challenger teams use this Realm's wild Echoes for the current tier, about 2 levels above the wild ones. Gauntlet teams are about 3 to 4 levels below the Master's ace, and the Master's ace is about 4 levels above the gauntlet.*

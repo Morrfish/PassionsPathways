@@ -143,6 +143,7 @@ window.TB = window.TB || {};
       const i = await listScene("Bag   (Coins: " + S.coins + ")", rows);
       if (i < 0) return;
       const id = ids[i], it = TB.ITEMS[id];
+      if (it.fieldUse) { await it.fieldUse(); continue; }
       if (it.heal) {
         const rows2 = S.party.map((m) => ({ icon: m.species, label: TB.monName(m), sub: "HP " + m.hp + "/" + m.maxhp, hp: m.hp / m.maxhp }));
         const j = await listScene("Use " + it.name + " on...", rows2);

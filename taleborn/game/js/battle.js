@@ -400,6 +400,7 @@ window.TB = window.TB || {};
           if (opts.sovereign) await say(opts.sovereignIntro || (TB.monName(B.foe()) + " descends!")); else await say((opts.respect ? "A wild " + TB.monName(B.foe()) + " wearing a red headband challenges you to a duel!" : "A wild " + TB.monName(B.foe()) + " appeared!"));
         }
         await say("Go, " + TB.monName(B.me) + "!");
+        if (opts.onStart) await opts.onStart(B);
 
         battleLoop: while (true) {
           // ---- player action ----
@@ -527,6 +528,7 @@ window.TB = window.TB || {};
         if (i < 0) return null;
         const id = usable[i];
         if (TB.ITEMS[id].ink) {
+          if (opts.inkGate) { const why = opts.inkGate(B); if (why) { await say(why); return null; } }
           if (opts.redeem && B.redeem < 3) { await say("The Ink won't stick! Fill its Redemption bar first (Cape or Radiant hits, or a Hero Snack)."); return null; }
           S.bag[id]--; return { type: "ink", ink: id };
         }
