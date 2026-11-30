@@ -233,7 +233,7 @@ window.TB = window.TB || {};
           "WWWWWWWWWWWWWWWWWWWW",
         ],
         order: false,
-        pullText: (n) => ["(You switch off a floodlight. In the pen under it, a Glowmoth blinks... and flutters up into the dark, free.)", "(Another light off. A Spinechupa sniffs, sneezes, and scurries out of its pen.)", "(Off. A whole family of Strollets tiptoes out of the pen, holding hands.)", "(The last floodlight clicks off. A Boltneck stretches its long neck and sighs, like it's been holding its breath for years.)"][(n || 1) - 1] || "(A floodlight clicks off.)",
+        pullText: (n) => ["(You switch off a floodlight. In the pen under it, a Glowmoth blinks... and flutters up into the dark, free.)", "(Another light off. A Spinechupa sniffs, sneezes, and scurries out of its pen.)", "(Off. A whole family of Strollets tiptoes out of the pen, holding hands.)", "(The last floodlight clicks off. A Boltneck stretches its long neck and sighs, like it's been holding its breath for years.)"][n] || "(A floodlight clicks off.)",
         gateText: "(A steel shutter: HOLDING. RELEASE REQUIRES ALL LIGHTS OFF. Nobody ever planned on that.)",
         openText: "(Every floodlight is off. The shutter rolls up. Beyond it, stairs go down into a room with no lights at all.)",
         onEnter: async () => {
