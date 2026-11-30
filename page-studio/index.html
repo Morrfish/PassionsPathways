@@ -413,9 +413,9 @@ dialog::backdrop{background:rgba(30,25,20,.45)}
             <button data-turn="-90" title="Turn left a quarter">↺ 90°</button>
             <button data-turn="90" title="Turn right a quarter">↻ 90°</button>
             <button data-turn="0" title="Back to straight">Straighten</button>
-            <button data-turn="flip" title="Mirror left to right">⇋ Flip</button>
+            <button data-turn="flip" id="bFlip" title="Mirror left to right">⇋ Flip</button>
           </div>
-          <p class="note">Or drag the round handle above the picture. Hold Shift to snap to 15°.</p>
+          <p class="note" id="turnNote">Or drag the round handle above the picture. Hold Shift to snap to 15°.</p>
         </div>
         <div class="sec">
           <div class="sech">Arrange</div>
@@ -563,6 +563,7 @@ dialog::backdrop{background:rgba(30,25,20,.45)}
       <li><b>Panels</b> adds comic panel grids or picture + text layouts. Double-click a panel to put a picture in it, then zoom and slide it in the Style tab.</li>
       <li><b>✨ Magic</b> (toolbar, or the top of the Style tab): click a box or picture, then make it a <b>lift-the-flap or door</b> (opens from the top, bottom, left or right), a <b>pull tab</b> that slides out, a <b>pop-up</b> that springs off the page, a <b>spin wheel</b>, a <b>tap-to-move</b> piece (bounce, wiggle, spin, grow, jump, shake), a <b>surprise</b>, or a <b>find-it</b> hunt.</li>
       <li><b>Layers</b> tab: every box and picture on the page, front to back. Drag to change which is in front, 👁 to hide one, 🔒 to lock it so it can't be moved by accident, and double-click a name to rename it.</li>
+      <li><b>Turn</b> anything: select a picture, bubble, text box or panel and drag the round handle above it, or use <b>Turn &amp; flip</b> in the Style tab (↺ 90°, ↻ 90°, Straighten). Hold Shift to snap to 15°. Pictures can also be flipped like a mirror.</li>
       <li><b>Crop</b> a picture right on the page: double-click it (or press <b>✂ Crop</b> in the Style tab, or the Page tab for a page's own picture), drag the corners and edges, then press <b>Done</b> or Enter. Double-click a panel's picture to slide and zoom it inside the frame.</li>
       <li><b>▶ Preview</b> (top bar, or press <b>P</b>) shows your book exactly as readers will see it, starting on the page you're on. Turn pages and tap flaps, pull tabs and other magic to make sure they work, then press <b>Esc</b> to go back to editing.</li>
       <li><b>Hidden pictures:</b> flaps and pull tabs can hide a picture underneath — choose it under <b>Hidden underneath</b> and tick <b>Peek</b> to see it while you work. Flaps can also have a picture on their back.</li>
@@ -1157,12 +1158,13 @@ function drawText(ctx, o){
 function drawObject(ctx, o){
   ctx.save();
   ctx.globalAlpha = o.opacity ?? 1; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  const flip = o.type === 'image' && o.flipX;
+  if (o.rot || flip){
+    const mx = o.x + o.w/2, my = o.y + o.h/2;
+    ctx.translate(mx, my); if (o.rot) ctx.rotate(o.rot*Math.PI/180); if (flip) ctx.scale(-1, 1); ctx.translate(-mx, -my);
+  }
   if (o.type === 'image'){
     const im = IMG.get(o.imageId), sw = o.strokeW || 0;
-    if (o.rot || o.flipX){
-      const mx = o.x + o.w/2, my = o.y + o.h/2;
-      ctx.translate(mx, my); if (o.rot) ctx.rotate(o.rot*Math.PI/180); if (o.flipX) ctx.scale(-1, 1); ctx.translate(-mx, -my);
-    }
     if (im) drawCropped(ctx, im, o.crop, o.x, o.y, o.w, o.h);
     else { ctx.fillStyle = '#ddd'; ctx.fillRect(o.x, o.y, o.w, o.h); }
     const rect = () => { ctx.beginPath(); ctx.rect(o.x + sw/2, o.y + sw/2, o.w - sw, o.h - sw); };
@@ -1256,7 +1258,7 @@ function layoutCanvas(){
   draw();
 }
 const normDeg = d => { d = ((d + 180) % 360 + 360) % 360 - 180; return Math.round(d === -180 ? 180 : d); };
-const turned = o => o.type === 'image' && !!o.rot;
+const turned = o => !!o.rot;
 // a point in the box's own (unturned) frame, moved to where it really is on the page
 function rotPt(o, x, y){
   if (!turned(o)) return {x, y};
@@ -1311,7 +1313,7 @@ function draw(){
     cx.fillStyle = '#fff'; cx.fillText(lab, o.x*s + 6, o.y*s - 11.5);
     return;
   }
-  if (o.type === 'image'){
+  {
     // the turn handle: a round knob on a stalk above the top edge
     const top = rotPt(o, o.x + o.w/2, o.y), k = rotHandle(o);
     cx.beginPath(); cx.moveTo(top.x*s, top.y*s); cx.lineTo(k.x*s, k.y*s); cx.strokeStyle = '#7c3aed'; cx.lineWidth = 1.5; cx.stroke();
@@ -1328,7 +1330,7 @@ function draw(){
   cx.fillStyle = '#fff';
   for (const [, hx0, hy0] of handles(o)){ const {x:hx, y:hy} = rotPt(o, hx0, hy0); cx.fillRect(hx*s - 5, hy*s - 5, 10, 10); cx.strokeRect(hx*s - 5, hy*s - 5, 10, 10); }
   if (hasTail(o)){
-    const t = tailPt(o);
+    const t0 = tailPt(o), t = rotPt(o, t0.x, t0.y);
     cx.beginPath(); cx.arc(t.x*s, t.y*s, 7, 0, Math.PI*2);
     cx.fillStyle = '#ff9f1c'; cx.fill(); cx.strokeStyle = '#0f1230'; cx.lineWidth = 2; cx.stroke();
   }
@@ -1337,7 +1339,7 @@ function evPt(e){ const r = cv.getBoundingClientRect(); return {x:(e.clientX - r
 function hitHandle(o, pt){
   const r = 8 / view.scale;
   if (o.locked || o.hidden) return null;
-  if (o.type === 'image'){ const k = rotHandle(o); if (Math.hypot(pt.x - k.x, pt.y - k.y) < r*1.3) return 'rot'; }
+  { const k = rotHandle(o); if (Math.hypot(pt.x - k.x, pt.y - k.y) < r*1.3) return 'rot'; }
   if (turned(o)) pt = unrotPt(o, pt);
   if (hasTail(o)){ const t = tailPt(o); if (Math.hypot(pt.x - t.x, pt.y - t.y) < r*1.4) return 'tail'; }
   for (const [n, hx, hy] of handles(o)) if (Math.abs(pt.x - hx) < r && Math.abs(pt.y - hy) < r) return n;
@@ -1388,7 +1390,7 @@ cv.addEventListener('pointermove', e => {
     else { const q = Math.round(a/90)*90; if (Math.abs(a - q) < 4) a = q; }
     o.rot = normDeg(a); syncStyleForm();
   } else if (drag.mode === 'tail'){
-    o.tx = Math.round(pt.x - o.x); o.ty = Math.round(pt.y - o.y);
+    const q = unrotPt(o, pt); o.tx = Math.round(q.x - o.x); o.ty = Math.round(q.y - o.y);
   } else {
     const hd = drag.hd, min = Math.max(8, 16 / view.scale);
     // a turned picture resizes along its own sides
@@ -1653,7 +1655,8 @@ function syncStyleForm(){
   $('#patOpts').hidden = getK(o, 'pattern') === 'none';
   $('#secPanelPic').hidden = o.type !== 'panel';
   $('#ppKnobs').hidden = $('#ppRemove').hidden = $('#ppAdjust').hidden = !o.imageId;
-  $('#bCrop').hidden = !isImg; $('#secTurn').hidden = !isImg;
+  $('#bCrop').hidden = !isImg; $('#secTurn').hidden = false; $('#bFlip').hidden = !isImg;
+  $('#turnNote').textContent = `Or drag the round handle above the ${isImg ? 'picture' : 'box'}. Hold Shift to snap to 15°.`;
   const role = getK(o, 'role');
   $('#roleNote').textContent = ROLE_NOTE[role] || '';
   $('#rowHinge').hidden = role !== 'flap'; $('#rowBack').hidden = role !== 'flap';
@@ -2464,11 +2467,11 @@ $('#exVid').onclick = () => runExport(async () => {
 // area an object covers, including its tail and border, for flipbook overlays
 function objBounds(o, pad = true){
   let x0 = o.x, y0 = o.y, x1 = o.x + o.w, y1 = o.y + o.h;
+  if (hasTail(o)){ const t = tailPt(o); x0 = Math.min(x0, t.x); y0 = Math.min(y0, t.y); x1 = Math.max(x1, t.x); y1 = Math.max(y1, t.y); }
   if (turned(o)){
     const cs = [rotPt(o, x0, y0), rotPt(o, x1, y0), rotPt(o, x1, y1), rotPt(o, x0, y1)];
     x0 = Math.min(...cs.map(p => p.x)); x1 = Math.max(...cs.map(p => p.x)); y0 = Math.min(...cs.map(p => p.y)); y1 = Math.max(...cs.map(p => p.y));
   }
-  if (hasTail(o)){ const t = tailPt(o); x0 = Math.min(x0, t.x); y0 = Math.min(y0, t.y); x1 = Math.max(x1, t.x); y1 = Math.max(y1, t.y); }
   const p = pad ? Math.max(4, (o.strokeW || 0)*(o.dash === 'double' ? 3 : 1.5) + (o.tStrokeW || 0)) : 0;
   return {x0:x0 - p, y0:y0 - p, x1:x1 + p, y1:y1 + p};
 }
@@ -3084,7 +3087,8 @@ function startCrop(kind){
       c = {kind, o, p, im, F, r:{x:o.x, y:o.y, w:o.w, h:o.h}, aspect:null, orig:{x:o.x, y:o.y, w:o.w, h:o.h, crop:o.crop ? {...o.crop} : null}, turn:{rot:o.rot || 0, flipX:!!o.flipX}};
       if (o.rot || o.flipX){ o.rot = 0; o.flipX = false; toast('Cropping it straight — it turns back when you press Done'); }
     } else {
-      c = {kind:'panel', o, p, im, F:panelFull(o, im), r:{x:o.x, y:o.y, w:o.w, h:o.h}, orig:{imgZoom:o.imgZoom, imgOX:o.imgOX, imgOY:o.imgOY}};
+      c = {kind:'panel', o, p, im, F:panelFull(o, im), r:{x:o.x, y:o.y, w:o.w, h:o.h}, orig:{imgZoom:o.imgZoom, imgOX:o.imgOX, imgOY:o.imgOY}, turn:{rot:o.rot || 0}};
+      if (o.rot){ o.rot = 0; toast('Fitting it straight — it turns back when you press Done'); }
     }
   }
   CROP = c;
