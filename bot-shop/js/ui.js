@@ -121,7 +121,7 @@ function showHome() {
     return `<div class="card${c.boss ? ' boss' : ''}" data-id="${c.id}" tabindex="0" role="button" aria-label="Play ${esc(c.name)}">
       <canvas width="250" height="84"></canvas><div class="cb"><b>${esc(c.name)}${c.stars ? `<span class="stars" title="Difficulty ${c.stars} of 5">${'★'.repeat(c.stars)}<i>${'★'.repeat(5 - c.stars)}</i></span>` : ''}</b><p>${esc(c.desc || (custom ? 'A custom course.' : ''))}</p>
       <div class="meta"><span>💰 $${c.budget}</span><span>${b ? MEDAL_ICON[b.medal] + ' ' + fmtT(b.time) + 's' : custom && c.par ? (c.vsig && c.vsig !== courseSig(c) ? 'Changed: test it again' : 'Builder: ' + fmtT(c.par) + 's') : 'Not beaten yet'}</span></div>
-      ${custom ? `<div class="row"><span class="tag ${c.kind}">${c.kind}</span><span style="flex:1"></span><button class="small" data-c="edit">✏️ Edit</button><button class="small" data-c="share">🔗 Share</button><button class="small danger" data-c="del" aria-label="Delete">🗑</button></div>` : ''}</div></div>`;
+      ${custom ? `<div class="row"><span class="tag ${c.kind}">${c.kind}</span><span style="flex:1"></span><button class="small" data-c="edit">✏️ Edit</button><button class="small" data-c="share">🔗 Share</button><button class="small" data-c="file" title="Save this course as a file you can hand in or keep">💾 Save file</button>${c.par || b ? '<button class="small" data-c="retime" title="Wipe the recorded time so you can set a new one">⏱ Reset time</button>' : ''}<button class="small danger" data-c="del" aria-label="Delete">🗑</button></div>` : ''}</div></div>`;
   };
   const beaten = BUILTIN.filter(c => bestOf(c.id)).length;
   const sect = (kind, title, sub, group) => { const list = BUILTIN.filter(c => group ? c.group === group : c.kind === kind && !c.group && !c.boss).sort((a, b) => (a.stars || 1) - (b.stars || 1)); const sec = SECTIONS.find(x => x.id === (group || kind)), got = Wallet.get().sec[sec.id]; return `<div class="sect"><h2><span class="tag ${kind}">${group === 'gizmo' ? 'contraption' : kind}</span>${title}<small>${sub} ${list.filter(c => bestOf(c.id)).length} of ${list.length} beaten. ${got ? '✔ Bonus earned.' : `Finish them all for a <b style="color:var(--y)">$${sec.bonus}</b> bonus.`}</small></h2><div class="cards">${list.map(c => card(c)).join('')}</div></div>`; };
@@ -181,7 +181,7 @@ function settings() {
 }
 $('#home').addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('card')) { e.preventDefault(); e.target.click(); } });
 $('#home').addEventListener('click', e => {
-  const tk = e.target.closest('[data-task]'), ts = e.target.closest('[data-tsave]'); if (tk) return startTask(tk.dataset.task); if (ts) return saveTaskFile(ts.dataset.tsave);
+  const tk = e.target.closest('[data-task]'), ts = e.target.closest('[data-tsave]'), tr = e.target.closest('[data-treset]'); if (tk) return startTask(tk.dataset.task); if (ts) return saveTaskFile(ts.dataset.tsave); if (tr) return resetCourseTime(taskCourse(tr.dataset.treset));
   const h = e.target.closest('[data-h]'), cardEl = e.target.closest('.card[data-id]'), cb = e.target.closest('[data-c]');
   if (h) {
     const a = h.dataset.h;
@@ -196,6 +196,8 @@ $('#home').addEventListener('click', e => {
   if (cb) {
     if (cb.dataset.c === 'edit') openEditor(c);
     else if (cb.dataset.c === 'share') shareDialog(c);
+    else if (cb.dataset.c === 'retime') resetCourseTime(c);
+    else if (cb.dataset.c === 'file') { if (taskOf(c)) saveTaskFile(c.task); else saveCourseFile(c); }
     else if (cb.dataset.c === 'del') { if (confirm(`Delete "${c.name}"? This cannot be undone.`)) { deleteMyCourse(id); showHome(); } }
     return;
   }
@@ -255,8 +257,9 @@ function shareDialog(c) {
   const code = courseToCode(c), link = location.href.split('#')[0] + '#c=' + code;
   modal(`<h2>Share “${esc(c.name)}”</h2><p>Send a friend this link, or have them paste the code into <b>Load a course code</b>.${c.par ? ` Your time to beat: <b>${fmtT(c.par)}s</b>.` : ' Tip: beat your own course first so friends have a time to chase.'}</p>
   <textarea readonly id="shareTxt" aria-label="Course code">${code}</textarea>
-  <div class="acts"><button class="primary" id="cpLink" data-focus>Copy link</button><button id="cpCode">Copy code</button><button data-m="x">Close</button></div>`);
+  <div class="acts"><button class="primary" id="cpLink" data-focus>Copy link</button><button id="cpCode">Copy code</button><button id="cpFile">💾 Save file</button><button data-m="x">Close</button></div>`);
   const copy = (txt, what) => { (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(() => toast(what + ' copied!'), () => { $('#shareTxt').value = txt; $('#shareTxt').select(); toast('Press Ctrl+C to copy'); }); };
+  $('#cpFile').onclick = () => { if (taskOf(c)) saveTaskFile(c.task); else saveCourseFile(c); };
   $('#cpLink').onclick = () => copy(link, 'Link'); $('#cpCode').onclick = () => copy(code, 'Code');
 }
 function importCourse(code) {
@@ -302,6 +305,20 @@ function taskDialog(c) {
     <div class="acts"><button class="primary" data-m="x" data-focus>${done ? 'All done!' : 'Keep building'}</button></div>`);
 }
 /* the file a student hands in: named after the course and their sign-in name */
+/* wipe a built course's recorded time (and the player's own best on it) so a new one can be set */
+function resetCourseTime(c) {
+  if (!c) return; const t = taskOf(c);
+  if (!confirm(`Reset the time on "${c.name}"?${t ? ' You will need to beat it again before you can save the file.' : ' The next time you beat it sets the new time.'}`)) return;
+  c.par = null; c.vsig = ''; saveMyCourse(c); const best = Store.get('best', {}); delete best[c.id]; Store.set('best', best);
+  showHome(); toast('Time reset. Press ✏️ Edit, then ▶ Test it, to set a new one.');
+}
+/* any course a player built can be saved as a file, named after the course and their sign-in name */
+function saveCourseFile(c) {
+  const who = myName(), safe = s => s.replace(/[\\/:*?"<>|]+/g, ' ').trim() || 'Course', file = `${safe(c.name)} - ${safe(who)}.txt`, tested = !!c.par && (!c.vsig || c.vsig === courseSig(c));
+  const txt = `Bot Assembly Shop course\r\nCourse: ${c.name}\r\nBuilt by: ${c.author || who}\r\nSaved by: ${who}\r\n${tested ? `Builder's time: ${fmtT(c.par)}s` : 'Not test-driven yet'}\r\n\r\nTo play it: open Bot Assembly Shop, choose "Load a course code", then pick this file or paste the line below.\r\n\r\n${courseToCode(c)}\r\n`;
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], { type: 'text/plain' })); a.download = file; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
+  modal(`<h2>💾 Saved!</h2><p>Your file is called</p><p style="font-size:18px;color:var(--ink)"><b>${esc(file)}</b></p><p>Look in this computer's <b>Downloads</b> folder. You can add it to the class <b>Google Drive</b> folder, or keep it as a spare copy.</p>${tested ? '' : '<p style="color:var(--o)">Heads up: you have not beaten this course since you last changed it. The file says so.</p>'}<div class="acts"><button class="primary" data-m="x" data-focus>OK</button></div>`);
+}
 function saveTaskFile(id) {
   const c = taskCourse(id), t = TASKS.find(k => k.id === id); if (!c || !taskDone(c)) return toast('Tick every box on the list first.');
   const who = myName(), safe = s => s.replace(/[\\/:*?"<>|]+/g, ' ').trim(), file = `${safe(t.name)} - ${safe(who)}.txt`;
@@ -318,7 +335,7 @@ function tasksHTML() {
     return `<div class="card task${done ? ' done' : ''}"><div class="body"><h3>${i + 1}. ${esc(t.name)}</h3><p>${t.text}</p>
       <ul class="tl"><li>At least ${t.len} m long</li>${t.need.map(n => `<li>${n.tile ? `${n.label}: ${n.n}+ squares` : n.any ? `${n.label} (any)` : `${OBJ[n.t].icon} ${OBJ[n.t].name}${n.n > 1 ? ' × ' + n.n : ''}`}</li>`).join('')}<li>Beat it yourself</li></ul>
       <div class="meta"><span>${!c ? 'Not started' : done ? '✅ Ready to save' : `${ok} of ${list.length} done`}</span><span>${turned[t.id] ? '💾 File saved' : ''}</span></div>
-      <div class="row"><button class="small${done ? '' : ' primary'}" data-task="${t.id}">${c ? '✏️ Keep building' : '▶ Start building'}</button><button class="small${done ? ' primary' : ''}" data-tsave="${t.id}" ${done ? '' : 'disabled title="Tick every box first"'}>💾 Save file</button></div></div></div>`; }).join('')}</div></div>`;
+      <div class="row"><button class="small${done ? '' : ' primary'}" data-task="${t.id}">${c ? '✏️ Keep building' : '▶ Start building'}</button><button class="small${done ? ' primary' : ''}" data-tsave="${t.id}" ${done ? '' : 'disabled title="Tick every box first"'}>💾 Save file</button>${c && (c.par || bestOf(c.id)) ? `<button class="small" data-treset="${t.id}" title="Wipe the recorded time so you can set a new one">⏱ Reset time</button>` : ''}</div></div></div>`; }).join('')}</div></div>`;
 }
 
 /* ================= Shop (garage) ================= */
