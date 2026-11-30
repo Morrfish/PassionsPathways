@@ -122,7 +122,7 @@ window.TB = window.TB || {};
         warps: [], npcs: [], objects: [], signs: [], encounters: f.enc === undefined ? def.enc : f.enc, triggers: [],
       };
       const marks = { up: [], down: [], exit: [] };
-      let sw = 0, chest = 0, riddle = 0, gate = 0;
+      let sw = 0, chest = 0, riddle = 0, gate = 0, chGroup = 0;
       for (let y = 0; y < rows.length; y++) for (let x = 0; x < rows[y].length; x++) {
         const ch = rows[y][x];
         if (ch === ">") { marks.down.push([x, y]); rows[y][x] = "F"; }
@@ -157,6 +157,29 @@ window.TB = window.TB || {};
               const c = await choose(rd.options, rd.prompt || "Your answer?");
               if (c === rd.answer) { TB.setFlag(fl); await say(rd.right || "(The door grinds aside. Right answer.)"); if (rd.after) await rd.after(); }
               else { await say(rd.wrong || "(Nothing happens. The door waits for a better answer.)"); if (rd.punish) await rd.punish(); }
+            } });
+        } else if (ch === "C") {
+          // choose-doors: a row of C tiles side by side is one group; pick any of them and the whole group opens
+          const left = x > 0 && f.map[y][x - 1] === "C";
+          if (!left) chGroup++;
+          const g = chGroup - 1, fl = "DCH_" + f.id + "_" + g, cd = (f.choices || [])[g] || {}; rows[y][x] = "F";
+          M.npcs.push({ id: f.id + "_choose" + x + "_" + y, x, y, look: {}, cond: () => !TB.flag(fl), drawFn: (px, py) => drawDoor(M, px, py + 20),
+            talk: async () => {
+              const labels = cd.labels || ["Door A", "Door B", "Door C"].slice(0, Math.max(2, (f.map[y].slice(x).match(/^C+/) || [""])[0].length + (left ? 1 : 0)));
+              for (const l of [].concat(cd.q || ["(A sign over the doors: CHOOSE.)"])) await say(cd.who || null, l);
+              const c = await choose(labels.concat(["Not yet"]));
+              if (c >= labels.length) return;
+              TB.setFlag(fl); S().deepChoices = S().deepChoices || {}; S().deepChoices[fl] = c;
+              await say(cd.after ? cd.after(c) : "(You pick " + labels[c] + ". Every door in the row swings open at once. They all went to the same place anyway.)");
+            } });
+        } else if (ch === "I") {
+          // item doors: need floor.itemDoor = { item, need: "text", open: "text", keep: true }
+          const fl = "DI_" + f.id + "_" + x + "_" + y, idr = f.itemDoor || def.itemDoor || {}; rows[y][x] = "F";
+          M.npcs.push({ id: f.id + "_itemdoor" + x + "_" + y, x, y, look: {}, cond: () => !TB.flag(fl), drawFn: (px, py) => drawRiddle(M, px, py + 20),
+            talk: async () => {
+              if (!S().bag[idr.item]) { await say(idr.need || "(Sealed tight. Something must open it.)"); return; }
+              TB.setFlag(fl); await say(idr.open || "(It opens.)");
+              if (!idr.keep) { S().bag[idr.item]--; if (!S().bag[idr.item]) delete S().bag[idr.item]; }
             } });
         } else if (ch === "X") {
           const fl = "DX_" + f.id + "_" + x + "_" + y; rows[y][x] = "F";
