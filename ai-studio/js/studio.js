@@ -6,10 +6,12 @@ import { makeFrame, show } from './preview.js';
 const S = requireSession();
 const $ = id => document.getElementById(id);
 const COST_HINT = { haiku: 'about 1 credit', sonnet: 'about 8 credits', opus: 'about 17 credits' };
+const CHANGE_HINT = { haiku: 'less than 1 credit', sonnet: 'about 2 to 5 credits', opus: 'about 4 to 10 credits' };
 
 const st = {
   me: null, projects: [], cur: null, // cur: { project, versions, requests, viewId, html, cache }
   busy: false, tab: 'preview', explain: '', coach: '', model: null,
+  pics: [], // reference pictures for the next build: { media_type, data, url }
 };
 
 if (S) init();
@@ -107,7 +109,7 @@ function openHome() {
         ${TEMPLATES.map(t => `<button class="tcard" data-t="${t.id}"><span class="lvl">${esc(t.level)}</span><b>${esc(t.name)}</b><p>${esc(t.blurb)}</p></button>`).join('')}
         ${free ? `<button class="tcard free" data-t="free"><span class="lvl">${esc(FREE.level)}</span><b>${esc(FREE.name)}</b><p>${esc(FREE.blurb)}</p></button>` : ''}
       </div>
-      <p class="small muted" style="margin-top:18px">Credits: 1 credit is 1 cent of AI cost. Fast models use less than 1 credit per build; stronger models use more. Asking for changes to a big app costs more than a first build because Claude reads your whole app again.</p>
+      <p class="small muted" style="margin-top:18px">Credits: 1 credit is 1 cent of AI cost. Fast models use less than 1 credit per build; stronger models use more. Changes are cheaper than first builds: Claude only rewrites the parts that change.</p>
     </div>`;
   $('stage').querySelectorAll('.tcard').forEach(b => b.onclick = () => newProject(b.dataset.t));
 }
@@ -127,7 +129,7 @@ async function openProject(pid) {
     const last = d.versions[d.versions.length - 1];
     st.cur = { project: d.project, versions: d.versions, requests: d.requests, viewId: last ? last.id : null, html: d.html, cache: {} };
     if (last) st.cur.cache[last.id] = d.html;
-    st.explain = ''; st.coach = '';
+    st.explain = ''; st.coach = ''; st.pics = [];
     st.tab = 'preview';
     paintList();
     paintWork();
@@ -174,6 +176,15 @@ function paintWork() {
             <span class="hint" id="pcount"></span>
           </div>
           <div class="field">
+            <label>Reference pictures <span class="hint">(optional, up to 3)</span></label>
+            <span class="hint">A sketch of your layout, a screenshot of a style you like, or colors to match. You can also paste a picture into the box above.</span>
+            <div class="pics" id="pics">
+              ${st.pics.map((p, i) => `<div class="pic"><img src="${p.url}" alt="Reference picture ${i + 1}"><button type="button" class="picx" data-rm="${i}" aria-label="Remove picture ${i + 1}">×</button></div>`).join('')}
+              ${st.pics.length < 3 ? '<button type="button" class="picadd" id="picAdd">+ Add</button>' : ''}
+            </div>
+            <input type="file" id="picInput" accept="image/*" multiple hidden>
+          </div>
+          <div class="field">
             <label for="model">Model</label>
             <select id="model">${models.map(m => `<option value="${m.id}" ${m.id === st.model ? 'selected' : ''}>${esc(m.label)}</option>`).join('')}</select>
             <span class="cost" id="costHint"></span>
@@ -215,6 +226,13 @@ function paintWork() {
   const pr = $('prompt');
   pr.oninput = () => { $('pcount').textContent = pr.value.length > cap * 0.8 ? `${pr.value.length} of ${cap} characters` : ''; };
   $('model').onchange = e => { st.model = e.target.value; paintCost(); };
+  $('picInput').onchange = e => { addPics([...e.target.files]); e.target.value = ''; };
+  if ($('picAdd')) $('picAdd').onclick = () => $('picInput').click();
+  pr.addEventListener('paste', e => {
+    const files = [...(e.clipboardData && e.clipboardData.files || [])].filter(f => f.type.startsWith('image/'));
+    if (files.length) { e.preventDefault(); addPics(files); }
+  });
+  document.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { st.pics.splice(Number(b.dataset.rm), 1); repaintKeepingInput(); });
   paintCost();
   $('buildBtn').onclick = build;
   $('coachBtn').onclick = coach;
@@ -230,7 +248,9 @@ function paintWork() {
 
 function paintCost() {
   const first = !st.cur.versions.length;
-  $('costHint').textContent = `Each build uses ${COST_HINT[st.model] || 'some credits'}${first ? '' : ' or more, since Claude rereads your app'}.`;
+  $('costHint').textContent = first
+    ? `A first build uses ${COST_HINT[st.model] || 'some credits'}.`
+    : `A small change usually uses ${CHANGE_HINT[st.model] || 'a few credits'}. Big changes cost more.`;
 }
 
 function paintHistory() {
@@ -320,14 +340,17 @@ async function build() {
   pane.appendChild(over);
   let text = '';
   let shown = false;
+  const busyMsg = t => { const m = document.getElementById('busyMsg'); if (m) m.textContent = t; };
 
-  const body = { project_id: c.project.id, model: st.model, prompt, base_version_id: c.viewId || undefined };
+  const body = { project_id: c.project.id, model: st.model, prompt, base_version_id: c.viewId || undefined,
+    images: st.pics.map(p => ({ media_type: p.media_type, data: p.data })) };
   if (first && t.id !== 'free') { body.template_id = t.id; body.fields = gatherFields(); }
 
   try {
     await stream('/api/generate', body, {
-      start: () => { $('busyMsg').textContent = 'Claude is reading your request…'; },
-      thinking: () => { $('busyMsg').textContent = 'Claude is planning your app…'; },
+      start: () => busyMsg('Claude is reading your request…'),
+      thinking: () => busyMsg('Claude is planning your app…'),
+      retry: d => { text = ''; ta.value = ''; toast(d.message); },
       text: d => {
         text += d.t;
         if (!shown && text.length > 40) { shown = true; over.remove(); }
@@ -343,6 +366,7 @@ async function build() {
         toast(`Built with ${fmtCredits(d.version.credits)} credits`);
         if (d.truncated) toast('Claude ran out of room and the app may be cut off. Ask it to make the app shorter.', true);
         $('prompt').value = '';
+        st.pics = [];
       },
       fail: d => { throw new ApiError(400, { error: d.error }); },
     });
@@ -532,4 +556,47 @@ async function downloadExport(jobId, name) {
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 10000);
   } catch (e) { $('exportErr').textContent = e.message; }
+}
+
+// ---------- reference pictures ----------
+// Shrinks each picture in the browser (longest side 1024 px, JPEG) so uploads stay small and cheap.
+function shrink(file) {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      const scale = Math.min(1, 1024 / Math.max(img.naturalWidth, img.naturalHeight));
+      const c = document.createElement('canvas');
+      c.width = Math.max(1, Math.round(img.naturalWidth * scale));
+      c.height = Math.max(1, Math.round(img.naturalHeight * scale));
+      const g = c.getContext('2d');
+      g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height);
+      g.drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url);
+      const dataUrl = c.toDataURL('image/jpeg', 0.82);
+      resolve({ media_type: 'image/jpeg', data: dataUrl.split(',')[1], url: dataUrl });
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("That file isn't a picture this browser can open.")); };
+    img.src = url;
+  });
+}
+
+async function addPics(files) {
+  const room = 3 - st.pics.length;
+  if (!room) { toast('You can attach up to 3 pictures.', true); return; }
+  const pick = files.filter(f => f.type.startsWith('image/')).slice(0, room);
+  if (files.length > room) toast('Only the first ' + room + ' picture' + (room === 1 ? '' : 's') + ' were added (3 max).', true);
+  for (const f of pick) {
+    if (f.size > 20 * 1024 * 1024) { toast(f.name + ' is too large (20 MB max).', true); continue; }
+    try { st.pics.push(await shrink(f)); } catch (e) { toast(e.message, true); }
+  }
+  repaintKeepingInput();
+}
+
+// Redraws the workspace without losing what the student typed.
+function repaintKeepingInput() {
+  const keep = { prompt: $('prompt') ? $('prompt').value : '', fields: gatherFields() };
+  paintWork();
+  $('prompt').value = keep.prompt;
+  for (const [k, v] of Object.entries(keep.fields)) { const i = document.querySelector(`[data-field="${k}"]`); if (i) i.value = v; }
 }

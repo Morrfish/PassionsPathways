@@ -189,7 +189,7 @@ async function activity() {
         <td class="small">${when(r.created_at)}</td>
         <td>${esc(r.name || r.email)}</td>
         <td>${kindName[r.kind] || r.kind}${r.title ? `<br><span class="small muted">${esc(r.title)}</span>` : ''}</td>
-        <td class="prompt small">${esc(r.prompt.length > 400 ? r.prompt.slice(0, 400) + '…' : r.prompt)}</td>
+        <td class="prompt small">${esc(r.prompt.length > 400 ? r.prompt.slice(0, 400) + '…' : r.prompt)}${r.images ? `<br><button class="btn alt sm" style="margin-top:4px" data-pics="${r.id}" data-n="${r.images}" data-who="${esc(r.name || r.email)}">${r.images} picture${r.images === 1 ? '' : 's'}</button>` : ''}</td>
         <td class="small">${esc(r.model.replace('claude-', ''))}</td>
         <td class="n">${fmtCredits(r.credits)}</td>
         <td>${r.version_id ? `<button class="btn alt sm" data-v="${r.version_id}">View app</button>` : `<span class="chip ${r.status === 'done' ? 'ok' : r.status === 'running' ? 'wait' : 'bad'}">${r.status}</span>`}</td>
@@ -197,6 +197,7 @@ async function activity() {
     </table></div>`;
   $('who2').onchange = e => { actFilter = e.target.value; activity(); };
   document.querySelectorAll('[data-v]').forEach(b => b.onclick = () => openVersion(b.dataset.v));
+  document.querySelectorAll('[data-pics]').forEach(b => b.onclick = () => openPics(b.dataset.pics, Number(b.dataset.n), b.dataset.who));
 }
 
 async function openVersion(vid) {
@@ -289,4 +290,27 @@ async function settings() {
     };
     try { await api('/api/admin/settings', { method: 'PUT', json: next }); toast('Settings saved'); settings(); } catch (er) { toast(er.message, true); }
   };
+}
+
+// Reference pictures a student attached to a build.
+async function openPics(usageId, n, who) {
+  $('vtitle').textContent = 'Reference pictures';
+  $('vmeta').textContent = `Sent by ${who}. Pictures are kept for 90 days.`;
+  $('vcode').hidden = true;
+  const box = $('vframe');
+  box.innerHTML = '<div class="row" style="padding:10px;gap:10px;align-items:flex-start;overflow:auto;height:100%" id="picrow"></div>';
+  $('vdlg').showModal();
+  $('vdlg').addEventListener('close', () => { $('vcode').hidden = false; }, { once: true });
+  for (let i = 0; i < n; i++) {
+    try {
+      const res = await api(`/api/admin/usage/${usageId}/images/${i}`, { raw: true });
+      const img = document.createElement('img');
+      img.src = URL.createObjectURL(await res.blob());
+      img.alt = `Reference picture ${i + 1}`;
+      img.style.cssText = 'max-width:min(100%,480px);max-height:100%;border-radius:8px;border:1px solid var(--line)';
+      $('picrow').appendChild(img);
+    } catch (e) {
+      const p = document.createElement('p'); p.className = 'muted'; p.textContent = e.message; $('picrow').appendChild(p);
+    }
+  }
 }

@@ -5,7 +5,7 @@ import {
   makeToken, readToken, verifyGoogle, teacherEmails, domainAllowed,
   randomSalt, hashPin, sameText, cleanName, studentKey, makeJoinCode, checkLock, noteFailure, clearFailures,
 } from './lib.js';
-import { MODELS, creditsFor, buildSystem, buildUserMessage, splitReply, streamBuild, quickAsk, COACH_SYSTEM, EXPLAIN_SYSTEM, useMock } from './ai.js';
+import { MODELS, creditsFor, buildSystem, buildUserMessage, splitReply, applyEdits, streamBuild, quickAsk, COACH_SYSTEM, EXPLAIN_SYSTEM, useMock } from './ai.js';
 import { renderTemplate, findTemplate } from '../../js/templates.js';
 
 const MAX_HTML = 150_000;
@@ -433,6 +433,20 @@ async function finishUsage(env, uid, status, result, versionId) {
     .bind(status, result.model, result.usage.input_tokens || 0, result.usage.output_tokens || 0, result.credits || 0, versionId || null, uid).run();
 }
 
+// Reference pictures from the student: up to 3, already shrunk by the browser.
+const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
+function cleanImages(list) {
+  if (!Array.isArray(list) || !list.length) return [];
+  if (list.length > 3) throw new HttpError(400, 'Attach up to 3 pictures.');
+  return list.map(im => {
+    const media_type = String(im && im.media_type || '');
+    const data = String(im && im.data || '');
+    if (!IMAGE_TYPES.includes(media_type)) throw new HttpError(400, 'Pictures must be JPG, PNG, WebP or GIF.');
+    if (!/^[A-Za-z0-9+/]+={0,2}$/.test(data) || data.length > 2_000_000) throw new HttpError(400, 'One of the pictures is too large. Try a smaller one.');
+    return { media_type, data };
+  });
+}
+
 // ---------- build an app (streamed as server-sent events) ----------
 async function generate(req, env, ctx, me, s) {
   const b = await body(req);
@@ -447,6 +461,7 @@ async function generate(req, env, ctx, me, s) {
     base = await env.DB.prepare('SELECT id, html FROM versions WHERE project_id = ? ORDER BY created_at DESC LIMIT 1').bind(proj.id).first();
   }
   const ask = String(b.prompt || '').trim();
+  const images = cleanImages(b.images);
   const cap = me.role === 'teacher' ? 6000 : s.max_prompt_chars;
   if (ask.length > cap) throw new HttpError(400, `Keep your request under ${cap} characters.`);
 
@@ -464,6 +479,12 @@ async function generate(req, env, ctx, me, s) {
 
   const modelId = MODELS[nick].id;
   const uid = await startUsage(env, me, s, 'build', modelId, prompt, proj.id);
+  if (images.length) {
+    // Keep the pictures so the teacher can see them (90 days).
+    await Promise.all(images.map((im, i) => env.EXPORTS.put(`img:${uid}:${i}`, Uint8Array.from(atob(im.data), c => c.charCodeAt(0)),
+      { expirationTtl: 90 * 86400, metadata: { type: im.media_type } })));
+    await env.DB.prepare('UPDATE usage SET images = ? WHERE id = ?').bind(images.length, uid).run();
+  }
   const { readable, writable } = new TransformStream();
   const writer = writable.getWriter();
   const encoder = new TextEncoder();
@@ -475,20 +496,37 @@ async function generate(req, env, ctx, me, s) {
 
   const run = async () => {
     let result = { model: modelId, usage: {}, credits: 0 };
+    let usageId = uid;
     try {
       send('start', { model: nick, prompt, mock: useMock(env) });
-      result = await streamBuild(env, nick, buildSystem(s), buildUserMessage(prompt, base && base.html),
-        Math.min(Number(s.max_output_tokens) || 32000, 64000), await anonId(me.email),
-        text => send('text', { t: text }), () => send('thinking', {}));
-      result.credits = creditsFor(result.model === 'mock' ? modelId : result.model, result.usage);
-      if (result.stop_reason === 'refusal') {
-        await finishUsage(env, uid, 'refused', result);
-        send('fail', { error: 'Claude declined this request. Try describing a school-friendly version of your idea.', credits: result.credits });
-        return;
+      // Changes are asked for as small edits (cheaper). If the edits don't fit the code,
+      // try once more as a full rewrite; the failed try isn't counted against the student.
+      let mode = base ? 'edit' : 'full';
+      let html = '', note = '';
+      for (let attempt = 1; attempt <= 2; attempt++) {
+        result = await streamBuild(env, nick, buildSystem(s, mode), buildUserMessage(prompt, base && base.html, images.length),
+          Math.min(Number(s.max_output_tokens) || 32000, 64000), await anonId(me.email),
+          text => send('text', { t: text }), () => send('thinking', {}), images);
+        result.credits = creditsFor(result.model === 'mock' ? modelId : result.model, result.usage);
+        if (result.stop_reason === 'refusal') {
+          await finishUsage(env, usageId, 'refused', result);
+          send('fail', { error: 'Claude declined this request. Try describing a school-friendly version of your idea.', credits: result.credits });
+          return;
+        }
+        if (mode === 'edit') {
+          const ed = applyEdits(base.html, result.text);
+          if (ed.ok) { html = ed.html; note = ed.note; break; }
+        }
+        ({ note, html } = splitReply(result.text));
+        if (html || mode === 'full' || attempt === 2) break;
+        // The edits didn't fit: record this try as an error (not charged to the student) and rewrite in full.
+        await finishUsage(env, usageId, 'error', result);
+        usageId = await startUsage(env, me, s, 'build', modelId, prompt, proj.id);
+        mode = 'full';
+        send('retry', { message: "Claude's changes didn't fit your code, so it's rewriting the whole app instead." });
       }
-      const { note, html } = splitReply(result.text);
       if (!html) {
-        await finishUsage(env, uid, 'error', result);
+        await finishUsage(env, usageId, 'error', result);
         const tooBig = result.stop_reason === 'max_tokens';
         send('fail', {
           error: tooBig
@@ -504,14 +542,14 @@ async function generate(req, env, ctx, me, s) {
           .bind(vid, proj.id, me.email, 'ai', prompt, note, html, result.model, result.credits, now),
         env.DB.prepare('UPDATE projects SET updated_at = ? WHERE id = ?').bind(now, proj.id),
       ]);
-      await finishUsage(env, uid, 'done', result, vid);
+      await finishUsage(env, usageId, 'done', result, vid);
       send('done', {
         version: { id: vid, kind: 'ai', prompt, note, model: result.model, credits: result.credits, created_at: now },
         html, truncated: result.stop_reason === 'max_tokens', spent: await spent(env, me.email, s),
       });
     } catch (e) {
       console.error(e);
-      await finishUsage(env, uid, 'error', result).catch(() => {});
+      await finishUsage(env, usageId, 'error', result).catch(() => {});
       const msg = e && e.status === 429 ? 'Lots of people are building right now. Wait a minute and try again.'
         : e && e.status === 529 ? 'Claude is busy right now. Try again in a minute.'
         : 'Something went wrong while building. Try again.';
@@ -611,11 +649,16 @@ async function admin(p, m, req, url, env, s) {
   if (p === '/api/admin/activity' && m === 'GET') {
     const email = url.searchParams.get('email') || '';
     const rows = (await env.DB.prepare(
-      `SELECT g.id, g.email, u.name, g.kind, g.model, g.prompt, g.status, g.credits, g.input_tokens, g.output_tokens, g.created_at,
+      `SELECT g.id, g.email, u.name, g.kind, g.model, g.prompt, g.status, g.credits, g.input_tokens, g.output_tokens, g.created_at, g.images,
               g.project_id, g.version_id, p.title
        FROM usage g LEFT JOIN users u ON u.email = g.email LEFT JOIN projects p ON p.id = g.project_id
        WHERE (? = '' OR g.email = ?) ORDER BY g.created_at DESC LIMIT 300`).bind(email, email).all()).results;
     return json({ activity: rows });
+  }
+  if ((mt = p.match(/^\/api\/admin\/usage\/([\w-]+)\/images\/([0-2])$/)) && m === 'GET') {
+    const { value, metadata } = await env.EXPORTS.getWithMetadata(`img:${mt[1]}:${mt[2]}`, 'stream');
+    if (!value) throw new HttpError(404, 'That picture has expired or was not found.');
+    return new Response(value, { headers: { 'Content-Type': (metadata && metadata.type) || 'image/jpeg', 'Cache-Control': 'private, max-age=3600' } });
   }
   if ((mt = p.match(/^\/api\/admin\/versions\/([\w-]+)$/)) && m === 'GET') {
     const v = await env.DB.prepare('SELECT v.*, p.title FROM versions v JOIN projects p ON p.id = v.project_id WHERE v.id = ?').bind(mt[1]).first();
