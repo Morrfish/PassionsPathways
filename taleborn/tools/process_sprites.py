@@ -69,7 +69,7 @@ def remove_background(img, light=228, chroma=22):
 def ringed_by_outline(comp, rgb, width=3, dark=110, need=0.6):
     """True if most of the pixels just outside this white area are the dark outline.
     A gap inside a curled tail is ringed by outline; white fur, masks and highlights are ringed by
-    light shading, so they are kept."""
+    light shading, so they are kept. Eye whites touch a coloured iris, so they are kept too."""
     ys, xs = np.nonzero(comp)
     y0, y1 = max(0, ys.min() - width), min(comp.shape[0], ys.max() + width + 1)
     x0, x1 = max(0, xs.min() - width), min(comp.shape[1], xs.max() + width + 1)
@@ -83,14 +83,32 @@ def ringed_by_outline(comp, rgb, width=3, dark=110, need=0.6):
     ring = grown & ~c
     if not ring.any():
         return False
-    lum = rgb[y0:y1, x0:x1].astype(np.float32).mean(2)[ring]
+    px = rgb[y0:y1, x0:x1].astype(np.int16)[ring]
+    lum = px.mean(1)
+    if float(((px.max(1) - px.min(1)) > 60).mean()) > 0.15:
+        return False  # eye white next to a coloured iris
+    if float((lum < 60).mean()) > 0.85:
+        return False  # catch-light inside a black pupil
     return float((lum < dark).mean()) >= need
+
+
+def has_hole(comp):
+    """A white area with something inside it (an eye white around its pupil) is part of the drawing."""
+    ys, xs = np.nonzero(comp)
+    c = comp[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
+    pad = np.pad(~c, 1, constant_values=True).astype(np.uint8) * 255
+    m = Image.fromarray(pad).copy()
+    ImageDraw.floodfill(m, (0, 0), 128)
+    inside = (np.asarray(m) == 255).sum()
+    return inside > 0.03 * c.sum() + 2
 
 
 def enclosed_white(rgb, bg, min_area=150):
     """Background trapped inside shapes (e.g. inside a curled tail): a fairly large PURE white area
     that is ringed by the dark outline. White fur, masks, wraps and highlights are kept."""
-    pure = (rgb.min(2) >= 246) & ((rgb.max(2) - rgb.min(2)) <= 8) & ~bg
+    # near-white, not just pure white: ChatGPT sheets carry faint noise, so many trapped pockets
+    # sit at 236-250 and were missed before (fixed 2026-12-01)
+    pure = (rgb.min(2) >= 236) & ((rgb.max(2) - rgb.min(2)) <= 14) & ~bg
     m = Image.fromarray(np.where(pure, 255, 0).astype(np.uint8)).copy()
     out = np.zeros_like(bg)
     arr = np.asarray(m)
@@ -102,7 +120,7 @@ def enclosed_white(rgb, bg, min_area=150):
         ImageDraw.floodfill(m, (int(x), int(y)), 77)
         comp = np.asarray(m) == 77
         seen |= comp
-        if comp.sum() >= min_area and (ringed_by_outline(comp, rgb) or (HOLES and comp.sum() >= HOLES)):
+        if comp.sum() >= min_area and not has_hole(comp) and (ringed_by_outline(comp, rgb) or (HOLES and comp.sum() >= HOLES)):
             out |= comp
         m.paste(0, mask=Image.fromarray((comp * 255).astype(np.uint8)))
     return out

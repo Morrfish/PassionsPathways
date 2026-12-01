@@ -174,9 +174,9 @@ dex,region,line,kind,stage,name,types,evolves_next,look,front_sprite,back_sprite
 165,Respawn Reach,Questlet,standard,5 Ascended,Courageko,Metal/Radiant,-,"legendary gecko champion riding a lizard steed, glowing sword raised, golden relic above",,,,
 166,Respawn Reach,Pixcube,standard,1 Seedling,Pixcube,Stone,Level 16,tiny cube creature made of a grass-topped dirt block with square eyes,,,,
 167,Respawn Reach,Pixcube,standard,2 Rookie,Blockbuddy,Stone/Pixel,Level up in the Deep Mine,cube creature with a pickaxe arm and stone texture,,,,
-168,Respawn Reach,Pixcube,standard,3 Veteran,Cubolem,Stone/Pixel,Level up holding 64 Ore Blocks,blocky iron golem holding a single flower,,,,
-169,Respawn Reach,Pixcube,standard,4 Elite,Craftitan,Stone/Metal,Level 52,huge blocky titan of blue diamond-ore blocks with a crafting-table chest,,,,
-170,Respawn Reach,Pixcube,standard,5 Ascended,Bedrockon,Stone/Pixel,-,colossal world-cube of bedrock and glowing ore with lava cracks and pixel trees on its shoulders,,,,
+168,Respawn Reach,Pixcube,standard,3 Veteran,Cubolem,Stone/Pixel,Level up holding 64 Ore Blocks,blocky iron golem holding a single flower,x,x,x,x
+169,Respawn Reach,Pixcube,standard,4 Elite,Craftitan,Stone/Metal,Level 52,huge blocky titan of blue diamond-ore blocks with a crafting-table chest,x,x,x,x
+170,Respawn Reach,Pixcube,standard,5 Ascended,Bedrockon,Stone/Pixel,-,colossal world-cube of bedrock and glowing ore with lava cracks and pixel trees on its shoulders,x,x,x,x
 171,Respawn Reach,Chompip,standard,1 Seedling,Chompip,Pixel,Feed it 100 berries,round yellow pixel creature with a big wedge-shaped chomping mouth,,,,
 172,Respawn Reach,Chompip,standard,2 Rookie,Mazemaw,Pixel/Shadow,Level 27 at night,yellow chomper with a little ghost following it and a maze pattern on its belly,,,,
 173,Respawn Reach,Chompip,standard,3 Veteran,Pelletron,Pixel/Spirit,Use a Power Pellet,chomper glowing blue with power while scared pixel ghosts orbit it,,,,
@@ -930,32 +930,32 @@ dex,region,line,kind,stage,name,types,evolves_next,look,front_sprite,back_sprite
 914,Pantheos,Dormkin,standard,2 Rookie,Blossmouse,Verdant/Radiant,"Level 32 in the daytime at the Olive Terraces (or Use a Pomegranate Seed, then level up inside the Lethe Cistern (it chooses the underworld) -> Pomgloom)",dormouse in a wreath of spring flowers carrying a little basket of wheat and poppies,x,x,x,x
 915,Pantheos,Dormkin,standard,3 Veteran,Springreign,Verdant/Divine,Max Bond + Level 51,"graceful dormouse queen in petal robes, flowers blooming where she steps, a gold-leaf crown",x,x,x,x
 916,Pantheos,Dormkin,standard,4 Elite,Evergrain,Verdant/Divine,-,"towering dormouse goddess of spring in a mantle of wheat and blossoms, the four seasons turning in her eyes",x,x,x,x
-917,Pantheos,Dormkin,standard,3 Veteran (branch),Pomgloom,Shadow/Verdant,Level 51,"SPLIT PATH: dormouse in a dark pomegranate cloak with glowing red seeds, pale flowers sprouting in shadow",,,,
-918,Pantheos,Dormkin,standard,4 Elite (branch),Underqueen,Shadow/Divine,-,"SPLIT PATH: regal dormouse queen of the underworld on a throne of roots and pomegranates, a starlit crown",,,,
-919,Pantheos,Lyraven,standard,1 Seedling,Lyraven,Radiant,Level 19,snow-white raven chick with gold-tipped feathers and a tiny laurel sprig in its beak,,,,
-920,Pantheos,Lyraven,standard,2 Rookie,Sunquill,Radiant/Mind,Level 36 in the daytime (or Level 36 at night after losing a battle (it brings bad news and its feathers darken) -> Gossicrow),"white raven with a lyre-shaped tail and gold-leaf wing edges, carrying a rolled message",,,,
-921,Pantheos,Lyraven,standard,3 Veteran,Augurine,Radiant/Divine,-,"majestic white raven with a sunburst halo, laurel crown and a lyre tail glowing gold",,,,
-922,Pantheos,Lyraven,standard,3 Veteran (branch),Gossicrow,Shadow/Mind,Level 50,"SPLIT PATH: raven scorched from white to black, sharp gold eyes, whispering into a bundle of rumor scrolls",,,,
-923,Pantheos,Lyraven,standard,4 Elite (branch),Blackaugur,Shadow/Divine,-,"SPLIT PATH: great black raven seer with a dark sun halo, feathers shimmering lapis, a cracked golden lyre tail",,,,
-924,Pantheos,Forgewt,standard,1 Seedling,Forgewt,Blaze,Level 18,"little orange newt with a tiny hammer-shaped tail, ember spots and soot on its nose",,,,
-925,Pantheos,Forgewt,standard,2 Rookie,Bellowmander,Blaze/Metal,"Level 36 on the Keystone Arch (or Lose a battle on the Keystone Arch, then level up at the Rune Forge (it is cast down and builds anew) -> Castforge)",salamander with bellows-like lungs puffing sparks and riveted bronze plates on its back,,,,
-926,Pantheos,Forgewt,standard,3 Veteran,Olympyre,Blaze/Divine,-,"gold-plated salamander smith on a marble anvil high in the clouds, wearing a crown of sparks",,,,
-927,Pantheos,Forgewt,standard,3 Veteran (branch),Castforge,Metal/Blaze,Level 50,"SPLIT PATH: sturdy salamander with a bronze leg brace it forged itself, sparks flying from its hammer tail",,,,
-928,Pantheos,Forgewt,standard,4 Elite (branch),Volcanvil,Metal/Stone,-,"SPLIT PATH: massive salamander smith inside a volcano, little bronze automaton helpers beside its magma anvil",,,,
-929,Pantheos,Gorgling,standard,1 Seedling,Gorgling,Venom,Level 20,small green lizard with a mane of tiny wriggling snakes and big shy golden eyes,,,,
-930,Pantheos,Gorgling,standard,2 Rookie,Snakelock,Venom/Stone,Use a Mirror Shield (or Level 41 at night inside the Lethe Cistern (the curse takes hold) -> Petrisk),"lizard with a full mane of hissing snakes, its stare leaving little pebbles of stone",,,,
-931,Pantheos,Gorgling,standard,3 Veteran,Aegisaur,Stone/Divine,Level 52 at the Oracle's Spring,"guardian lizard with gold-shielded scales, its snake mane forming a protective halo, kind eyes",,,,
-932,Pantheos,Gorgling,standard,4 Elite,Wardgorga,Stone/Divine,-,towering temple-guardian lizard whose snake mane fans like a golden shield over marble steps,,,,
-933,Pantheos,Gorgling,standard,3 Veteran (branch),Petrisk,Stone/Dread,Level 52,"SPLIT PATH: lizard with blazing green eyes and a crown of hissing snakes, little stone statues frozen around it",,,,
-934,Pantheos,Gorgling,standard,4 Elite (branch),Stonestare,Stone/Dread,-,"SPLIT PATH: huge snake-maned lizard in a cave of statues, its glowing gaze turning the air itself to grey stone",,,,
-935,Pantheos,Cloudcolt,standard,1 Seedling,Cloudcolt,Gale,Level 26 at the Oracle's Spring,white foal with stubby feathered wings and a mane like a fluffy puff of cloud,,,,
-936,Pantheos,Cloudcolt,standard,2 Rookie,Springwing,Gale/Divine,"Max Bond, then level up at night","winged white horse with gold-leaf feathers, a spring of water bursting where its hoof lands",,,,
-937,Pantheos,Cloudcolt,standard,3 Veteran,Starsteed,Gale/Radiant,-,"great winged stallion soaring among constellations, wings of marble white edged in gold",,,,
-938,Pantheos,Nemeling,standard,1 Seedling,Nemeling,Brawl,Level 14,stout lion cub wearing an oversized lion-pelt hood and dragging a tiny wooden club,,,,
-939,Pantheos,Nemeling,standard,2 Rookie,Laborlion,Brawl,Win 12 battles in a row (its twelve labors),"muscular young lion with a club, a lion-pelt cloak and twelve knotted cords on its belt",,,,
-940,Pantheos,Nemeling,standard,3 Veteran,Twelvemane,Brawl/Radiant,Use an Ambrosia Cup on the Keystone Arch (or Level 48 at max Bond without ever using an Ambrosia Cup (it chooses to stay mortal with you) -> Earthmane),"towering lion hero glowing gold, twelve trophies on its belt, mane like a laurel crown",,,,
-941,Pantheos,Nemeling,standard,4 Elite,Apotheon,Brawl/Divine,-,"starry demigod lion standing among constellations, a club of light and a marble-and-gold pelt cape",,,,
-942,Pantheos,Nemeling,standard,4 Elite (branch),Earthmane,Brawl/Stone,-,"SPLIT PATH: grey-maned old lion hero resting on its worn club, scarred and laurel-crowned, proud and fully mortal",,,,
+917,Pantheos,Dormkin,standard,3 Veteran (branch),Pomgloom,Shadow/Verdant,Level 51,"SPLIT PATH: dormouse in a dark pomegranate cloak with glowing red seeds, pale flowers sprouting in shadow",x,x,x,x
+918,Pantheos,Dormkin,standard,4 Elite (branch),Underqueen,Shadow/Divine,-,"SPLIT PATH: regal dormouse queen of the underworld on a throne of roots and pomegranates, a starlit crown",x,x,x,x
+919,Pantheos,Lyraven,standard,1 Seedling,Lyraven,Radiant,Level 19,snow-white raven chick with gold-tipped feathers and a tiny laurel sprig in its beak,x,x,x,x
+920,Pantheos,Lyraven,standard,2 Rookie,Sunquill,Radiant/Mind,Level 36 in the daytime (or Level 36 at night after losing a battle (it brings bad news and its feathers darken) -> Gossicrow),"white raven with a lyre-shaped tail and gold-leaf wing edges, carrying a rolled message",x,x,x,x
+921,Pantheos,Lyraven,standard,3 Veteran,Augurine,Radiant/Divine,-,"majestic white raven with a sunburst halo, laurel crown and a lyre tail glowing gold",x,x,x,x
+922,Pantheos,Lyraven,standard,3 Veteran (branch),Gossicrow,Shadow/Mind,Level 50,"SPLIT PATH: raven scorched from white to black, sharp gold eyes, whispering into a bundle of rumor scrolls",x,x,x,x
+923,Pantheos,Lyraven,standard,4 Elite (branch),Blackaugur,Shadow/Divine,-,"SPLIT PATH: great black raven seer with a dark sun halo, feathers shimmering lapis, a cracked golden lyre tail",x,x,x,x
+924,Pantheos,Forgewt,standard,1 Seedling,Forgewt,Blaze,Level 18,"little orange newt with a tiny hammer-shaped tail, ember spots and soot on its nose",x,x,x,x
+925,Pantheos,Forgewt,standard,2 Rookie,Bellowmander,Blaze/Metal,"Level 36 on the Keystone Arch (or Lose a battle on the Keystone Arch, then level up at the Rune Forge (it is cast down and builds anew) -> Castforge)",salamander with bellows-like lungs puffing sparks and riveted bronze plates on its back,x,x,x,x
+926,Pantheos,Forgewt,standard,3 Veteran,Olympyre,Blaze/Divine,-,"gold-plated salamander smith on a marble anvil high in the clouds, wearing a crown of sparks",x,x,x,x
+927,Pantheos,Forgewt,standard,3 Veteran (branch),Castforge,Metal/Blaze,Level 50,"SPLIT PATH: sturdy salamander with a bronze leg brace it forged itself, sparks flying from its hammer tail",x,x,x,x
+928,Pantheos,Forgewt,standard,4 Elite (branch),Volcanvil,Metal/Stone,-,"SPLIT PATH: massive salamander smith inside a volcano, little bronze automaton helpers beside its magma anvil",x,x,x,x
+929,Pantheos,Gorgling,standard,1 Seedling,Gorgling,Venom,Level 20,small green lizard with a mane of tiny wriggling snakes and big shy golden eyes,x,x,x,x
+930,Pantheos,Gorgling,standard,2 Rookie,Snakelock,Venom/Stone,Use a Mirror Shield (or Level 41 at night inside the Lethe Cistern (the curse takes hold) -> Petrisk),"lizard with a full mane of hissing snakes, its stare leaving little pebbles of stone",x,x,x,x
+931,Pantheos,Gorgling,standard,3 Veteran,Aegisaur,Stone/Divine,Level 52 at the Oracle's Spring,"guardian lizard with gold-shielded scales, its snake mane forming a protective halo, kind eyes",x,x,x,x
+932,Pantheos,Gorgling,standard,4 Elite,Wardgorga,Stone/Divine,-,towering temple-guardian lizard whose snake mane fans like a golden shield over marble steps,x,x,x,x
+933,Pantheos,Gorgling,standard,3 Veteran (branch),Petrisk,Stone/Dread,Level 52,"SPLIT PATH: lizard with blazing green eyes and a crown of hissing snakes, little stone statues frozen around it",x,x,x,x
+934,Pantheos,Gorgling,standard,4 Elite (branch),Stonestare,Stone/Dread,-,"SPLIT PATH: huge snake-maned lizard in a cave of statues, its glowing gaze turning the air itself to grey stone",x,x,x,x
+935,Pantheos,Cloudcolt,standard,1 Seedling,Cloudcolt,Gale,Level 26 at the Oracle's Spring,white foal with stubby feathered wings and a mane like a fluffy puff of cloud,x,x,x,x
+936,Pantheos,Cloudcolt,standard,2 Rookie,Springwing,Gale/Divine,"Max Bond, then level up at night","winged white horse with gold-leaf feathers, a spring of water bursting where its hoof lands",x,x,x,x
+937,Pantheos,Cloudcolt,standard,3 Veteran,Starsteed,Gale/Radiant,-,"great winged stallion soaring among constellations, wings of marble white edged in gold",x,x,x,x
+938,Pantheos,Nemeling,standard,1 Seedling,Nemeling,Brawl,Level 14,stout lion cub wearing an oversized lion-pelt hood and dragging a tiny wooden club,x,x,x,x
+939,Pantheos,Nemeling,standard,2 Rookie,Laborlion,Brawl,Win 12 battles in a row (its twelve labors),"muscular young lion with a club, a lion-pelt cloak and twelve knotted cords on its belt",x,x,x,x
+940,Pantheos,Nemeling,standard,3 Veteran,Twelvemane,Brawl/Radiant,Use an Ambrosia Cup on the Keystone Arch (or Level 48 at max Bond without ever using an Ambrosia Cup (it chooses to stay mortal with you) -> Earthmane),"towering lion hero glowing gold, twelve trophies on its belt, mane like a laurel crown",x,x,x,x
+941,Pantheos,Nemeling,standard,4 Elite,Apotheon,Brawl/Divine,-,"starry demigod lion standing among constellations, a club of light and a marble-and-gold pelt cape",x,x,x,x
+942,Pantheos,Nemeling,standard,4 Elite (branch),Earthmane,Brawl/Stone,-,"SPLIT PATH: grey-maned old lion hero resting on its worn club, scarred and laurel-crowned, proud and fully mortal",x,x,x,x
 943,Pantheos,Doormarm,standard,1 Seedling,Doormarm,Mind/Spirit,Level 18,"two-faced marmot, one face young and one old, curled around a marble doorway arch holding a gold key",,,,
 944,Pantheos,Doormarm,standard,2 Rookie,Lintelmarm,Mind/Spirit,Level up at the Twofold Arch at dawn (05:00-06:59),"sturdier two-faced marmot perched on a carved door lintel, one face watching sunrise and one sunset, a ring of gold keys on its tail",,,,
 945,Pantheos,Doormarm,standard,3 Veteran,Archmarm,Mind/Spirit,Level up on the first day of a new in-game month,"tall two-faced marmot standing inside its own marble archway, laurel growing up the pillars and a bronze key in each forepaw",,,,
