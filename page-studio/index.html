@@ -162,6 +162,10 @@ main{display:grid;grid-template-columns:190px 1fr 310px;min-height:0}
 #inlineEd{position:absolute;margin:0;padding:0;border:0;outline:2px dashed var(--accent);outline-offset:4px;background:transparent;resize:none;overflow:hidden;
   white-space:pre-wrap;overflow-wrap:break-word;z-index:4;caret-color:var(--accent)}
 #canvasWrap{position:relative}
+#edBar{position:absolute;z-index:6;display:flex;align-items:center;gap:4px;background:var(--panel);border:2px solid var(--ink);border-radius:999px;padding:4px 8px;box-shadow:0 2px 0 var(--ink);font-size:12px;white-space:nowrap;transform:translateX(-50%)}
+#edBar[hidden]{display:none}
+#edBar button{padding:3px 8px;font-size:12px;border-radius:999px}
+#edBar input{width:52px;padding:2px 4px;font-size:12px}
 #cropBar b{color:var(--ink)}
 /* preview */
 #bPreview{font-weight:600}
@@ -305,7 +309,14 @@ dialog::backdrop{background:rgba(30,25,20,.45)}
         <button id="penDone" class="primary">Done</button>
       </div>
       <div id="cropBar" hidden><span id="cropMsg"></span><button id="cropReset">Reset</button><button id="cropCancel">Cancel</button><button id="cropDone" class="primary">Done</button></div>
-      <div id="canvasWrap"><canvas id="cv"></canvas><textarea id="inlineEd" hidden spellcheck="true" aria-label="Type the words for this box"></textarea></div>
+      <div id="canvasWrap"><canvas id="cv"></canvas><div id="edBar" hidden role="toolbar" aria-label="Turn this box">
+        <button data-et="-15" title="Turn left a little">↺ 15°</button>
+        <button data-et="15" title="Turn right a little">↻ 15°</button>
+        <button data-et="-90" title="Turn left a quarter">↺ 90°</button>
+        <button data-et="90" title="Turn right a quarter">↻ 90°</button>
+        <input type="number" id="edDeg" min="-180" max="180" step="1" title="Degrees" aria-label="Degrees">°
+        <button data-et="0" title="Back to straight">Straighten</button>
+      </div><textarea id="inlineEd" hidden spellcheck="true" aria-label="Type the words for this box"></textarea></div>
       <div id="empty" hidden>
         <div class="emptycard">
           <img class="biglogo" alt="Page Studio">
@@ -630,7 +641,7 @@ dialog::backdrop{background:rgba(30,25,20,.45)}
       <li><b>Erase or cut out part of a picture:</b> select it and press <b>🧽 Erase or cut out part of this picture</b> (for a page's own picture, <b>🧽 Erase part</b> in the Page tab). Rub with the <b>Eraser</b>, draw a loop around an area to <b>delete</b> it, or draw a loop around what you want to <b>keep</b>. Press <b>Done</b>; Undo brings the old picture back.</li>
       <li><b>Crop</b> a picture right on the page: double-click it (or press <b>✂ Crop</b> in the Style tab, or the Page tab for a page's own picture), drag the corners and edges, then press <b>Done</b> or Enter. Double-click a panel's picture to slide and zoom it inside the frame.</li>
       <li><b>Sound:</b> in the <b>Page</b> tab, upload a sound or press <b>● Record</b> to read the page aloud. In the flipbook a 🔊 button plays it, and it can start by itself when readers turn to that page. Pages with a sound show 🔊 in the page list.</li>
-      <li><b>Type right on the page:</b> double-click any box, bubble or shape and type. New boxes start ready to type in. Click away or press <b>Esc</b> when you're done. With a box selected, you can also just start typing or press <b>Enter</b>.</li>
+      <li><b>Type right on the page:</b> double-click any box, bubble or shape and type. While you type, a small bar under the box turns it (↺ ↻ 15° or 90°, any number of degrees, or Straighten), and you can also drag the round handle, all without leaving the words. New boxes start ready to type in. Click away or press <b>Esc</b> when you're done. With a box selected, you can also just start typing or press <b>Enter</b>.</li>
       <li><b>Shapes</b> opens stars, hearts, clouds, arrows, banners, a stop sign and more. Every shape can hold words, and you can change a box's shape in the Style tab.</li>
       <li><b>Draw</b> (or press <b>D</b>): pick a pen, marker or highlighter, a color and a size, and draw on the page. The eraser removes lines you drag over. Everything you draw before pressing <b>Done</b> becomes one drawing: move it, resize it, turn it with the round handle, change its color and thickness in Style, or give it magic. Press <b>Draw</b> again to start a new, separate drawing.</li>
       <li><b>▶ Preview</b> (top bar, or press <b>P</b>) shows your book exactly as readers will see it, starting on the page you're on. Turn pages and tap flaps, pull tabs and other magic to make sure they work, then press <b>Esc</b> to go back to editing.</li>
@@ -851,7 +862,7 @@ function commit(){
 }
 const commitSoon = debounce(commit, 450);
 function restoreSnap(s){
-  if (EDIT){ EDIT = null; $('#inlineEd').hidden = true; }
+  if (EDIT){ EDIT = null; $('#inlineEd').hidden = true; $('#edBar').hidden = true; }
   CROP = null; $('#cropBar').hidden = true;
   S = JSON.parse(s);
   cur = clamp(cur, 0, Math.max(0, S.pages.length - 1));
@@ -1588,7 +1599,7 @@ cv.addEventListener('pointermove', e => {
     let a = Math.atan2(pt.y - (o.y + o.h/2), pt.x - (o.x + o.w/2))*180/Math.PI + 90;
     if (e.shiftKey) a = Math.round(a/15)*15;
     else { const q = Math.round(a/90)*90; if (Math.abs(a - q) < 4) a = q; }
-    o.rot = normDeg(a); syncStyleForm();
+    o.rot = normDeg(a); syncStyleForm(); if (EDIT && EDIT.id === o.id) placeTextEditor();
   } else if (drag.mode === 'tail'){
     const q = unrotPt(o, pt); o.tx = Math.round(q.x - o.x); o.ty = Math.round(q.y - o.y);
   } else {
@@ -1619,9 +1630,13 @@ cv.addEventListener('pointermove', e => {
     }
     if (r.tx != null){ o.tx = Math.round(r.tx * w / r.w); o.ty = Math.round(r.ty * h / r.h); }
   }
-  draw();
+  draw(); if (EDIT && EDIT.id === o.id) placeTextEditor();
 });
-function endDragTyping(){ if (EDIT) placeTextEditor(); }
+function endDragTyping(){
+  if (!EDIT) return;
+  placeTextEditor();
+  if (EDIT.refocus){ EDIT.refocus = false; const ta = $('#inlineEd'); ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); }
+}
 function endDrag(){ endDragTyping(); if (PE){ peUp(); return; } if (DRAWING){ drawUp(); return; } if (CROP){ if (CROP.drag){ CROP.drag = null; } draw(); return; } if (drag && drag.moved) commit(); drag = null; guides = null; draw(); }
 cv.addEventListener('pointerup', endDrag);
 cv.addEventListener('pointercancel', endDrag);
@@ -3836,8 +3851,17 @@ $('#peDone').onclick = () => finishPicErase(true);
 // ---------- typing right in the box ----------
 let EDIT = null;
 const canType = o => o && !['image', 'draw'].includes(o.type) && !o.locked && !o.hidden;
+function placeEdBar(o){
+  const bar = $('#edBar'); if (!o){ bar.hidden = true; return; }
+  const s = view.scale, b = objBounds(o, false);
+  bar.hidden = false;
+  bar.style.left = (cv.offsetLeft + (b.x0 + b.x1)/2*s) + 'px';
+  bar.style.top = (cv.offsetTop + Math.min(b.y1*s + 12, cv.offsetHeight - 6)) + 'px';
+  if (document.activeElement !== $('#edDeg')) $('#edDeg').value = o.rot || 0;
+}
 function placeTextEditor(){
   const o = EDIT && page()?.objects.find(x => x.id === EDIT.id), ta = $('#inlineEd');
+  placeEdBar(o);
   if (!o){ ta.hidden = true; return; }
   const s = view.scale, b = innerBox(o);
   cx.save(); cx.font = fontStr(o);
@@ -3872,12 +3896,31 @@ function onTextEditInput(){
 function endTextEdit(cancel = false){
   if (!EDIT) return;
   const o = page()?.objects.find(x => x.id === EDIT.id), ed = EDIT; EDIT = null;
-  const ta = $('#inlineEd'); ta.hidden = true; ta.blur();
+  const ta = $('#inlineEd'); ta.hidden = true; ta.blur(); $('#edBar').hidden = true;
   if (o && cancel) o.text = ed.before;
   commitSoon.flush?.(); commit(); syncStyleForm(); draw();
 }
+
+// turning from the typing bar keeps the words open for typing
+function edTurn(deg, absolute){
+  const o = EDIT && page()?.objects.find(x => x.id === EDIT.id); if (!o) return;
+  o.rot = normDeg(absolute ? deg : (deg === 0 ? 0 : Math.round(((o.rot || 0) + deg) / Math.abs(deg)) * Math.abs(deg)));
+  placeTextEditor(); draw(); syncStyleForm(); commitSoon();
+}
+$('#edBar').addEventListener('mousedown', e => { if (!e.target.closest('input')) e.preventDefault(); });
+$('#edBar').addEventListener('click', e => {
+  const b = e.target.closest('[data-et]'); if (!b) return;
+  edTurn(+b.dataset.et, b.dataset.et === '0'); $('#inlineEd').focus();
+});
+$('#edDeg').addEventListener('input', e => { const v = parseFloat(e.target.value); if (!isNaN(v)) edTurn(v, true); });
+$('#edDeg').addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter' || e.key === 'Escape'){ e.preventDefault(); $('#inlineEd').focus(); } });
+$('#edDeg').addEventListener('blur', () => setTimeout(() => { if (EDIT && !$('#edBar').contains(document.activeElement) && document.activeElement !== $('#inlineEd')) endTextEdit(); }, 0));
 $('#inlineEd').addEventListener('input', onTextEditInput);
-$('#inlineEd').addEventListener('blur', () => setTimeout(() => { if (EDIT && document.activeElement !== $('#inlineEd')) endTextEdit(); }, 0));
+$('#inlineEd').addEventListener('blur', () => setTimeout(() => {
+  if (!EDIT || document.activeElement === $('#inlineEd') || $('#edBar').contains(document.activeElement)) return;
+  if (drag && drag.o && drag.o.id === EDIT.id){ EDIT.refocus = true; return; }   // turning, moving or resizing the box being typed in
+  endTextEdit();
+}, 0));
 $('#inlineEd').addEventListener('keydown', e => {
   e.stopPropagation();
   if (e.key === 'Escape'){ e.preventDefault(); endTextEdit(); cv.focus?.(); }
