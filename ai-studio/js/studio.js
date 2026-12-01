@@ -59,11 +59,37 @@ function paintMeter(spent) {
   const leftDay = Math.max(0, limits.daily - sp.today);
   const leftWeek = Math.max(0, limits.weekly - sp.week);
   const left = Math.min(leftDay, leftWeek);
+  const b = st.me.bonus;
+  const bonusLeft = b ? b.left : 0;
   const pct = limits.daily ? Math.max(0, Math.min(100, (leftDay / limits.daily) * 100)) : 0;
-  $('meterText').textContent = st.me.user.role === 'teacher' ? `${fmtCredits(sp.today)} credits used today` : `${fmtCredits(left)} credits left`;
+  $('meterText').textContent = st.me.user.role === 'teacher' ? `${fmtCredits(sp.today)} credits used today`
+    : `${fmtCredits(left)} credits left` + (bonusLeft > 0 ? ` + ${fmtCredits(bonusLeft)} bonus` : '');
   $('meterBar').style.width = pct + '%';
-  $('meter').className = 'meter' + (left <= 0 ? ' out' : pct < 25 ? ' low' : '');
-  $('meter').title = `Today: ${fmtCredits(sp.today)} of ${limits.daily} used. This week: ${fmtCredits(sp.week)} of ${limits.weekly} used. 1 credit = 1 cent of AI cost.`;
+  $('meter').className = 'meter' + (left <= 0 && bonusLeft <= 0 ? ' out' : pct < 25 ? ' low' : '');
+  $('meter').title = `Today: ${fmtCredits(sp.today)} of ${limits.daily} used. This week: ${fmtCredits(sp.week)} of ${limits.weekly} used. 1 credit = 1 cent of AI cost.`
+    + (b ? ` Bonus this month: ${fmtCredits(b.left)} left, ${b.requests_left} request${b.requests_left === 1 ? '' : 's'} left.` : '');
+  // Offer bonus credits when a student is running low.
+  $('bonusWait').hidden = !(b && b.pending);
+  $('bonusBtn').hidden = !(b && !b.pending && b.requests_left > 0 && left + bonusLeft < 10);
+  $('bonusBtn').onclick = askBonus;
+}
+
+function askBonus() {
+  const b = st.me.bonus;
+  const d = $('bonusDlg');
+  $('bonusInfo').innerHTML = `Your teacher can give you <b>${b.amount} more credits</b>. You can ask ${b.requests_left === 1 ? '<b>1 more time</b>' : `<b>${b.requests_left} times</b>`} this month.`;
+  $('bonusErr').textContent = '';
+  $('bonusReason').value = '';
+  d.showModal();
+  d.onclose = async () => {
+    if (d.returnValue !== 'send') return;
+    try {
+      const r = await api('/api/bonus', { json: { reason: $('bonusReason').value } });
+      st.me.bonus = r.bonus;
+      paintMeter();
+      toast('Sent to your teacher');
+    } catch (e) { $('bonusErr').textContent = e.message; d.showModal(); }
+  };
 }
 
 // ---------- project list ----------
@@ -281,7 +307,7 @@ function paintCost() {
   if (!el) return;
   const e = estimate();
   const left = st.me.user.role === 'teacher' ? Infinity
-    : Math.min(st.me.limits.daily - st.me.spent.today, st.me.limits.weekly - st.me.spent.week);
+    : Math.min(st.me.limits.daily - st.me.spent.today, st.me.limits.weekly - st.me.spent.week) + (st.me.bonus ? st.me.bonus.left : 0);
   el.innerHTML = `Estimate: <b>${creditText(e.credits)}</b>, based on ${e.basis}. The real cost depends on how much code Claude writes.`
     + (e.credits > left ? ` <span class="err">That may be more than you have left today (${fmtCredits(Math.max(0, left))}).</span>` : '');
 }
