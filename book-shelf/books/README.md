@@ -7,3 +7,5 @@ Every flipbook in this folder shows up on the [Book Shelf](../) for anyone to re
 3. For a cover picture and a short description, add an entry to `books.json` (copy an existing one) and upload a cover picture next to it.
 
 Delete a book's file to take it off the shelf.
+
+To change a book that is already here, see [../projects/](../projects/): the editable Page Studio files are kept there, with steps.

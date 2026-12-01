@@ -93,6 +93,7 @@ main{max-width:1100px;margin:0 auto;padding:10px 16px 60px}
     </ol>
     <p>For a picture on the cover and a short description, also add the book to <code>books.json</code> in the same folder (copy one of the entries that are already there).</p>
     <p>To take a book off the shelf, delete its file from the <a id="folderLink" href="#" target="_blank" rel="noopener">books folder</a>.</p>
+    <p>To change a book, open its Page Studio file from the <a id="projLink" href="#" target="_blank" rel="noopener">projects folder</a>, make your changes, then export the flipbook again and upload it over the old one. The steps are in that folder.</p>
   </details>
 </main>
 
@@ -119,6 +120,7 @@ let books = [];
 
 $('#upLink').href = `https://github.com/${RI.owner}/${RI.repo}/upload/main/${RI.path}`;
 $('#folderLink').href = `https://github.com/${RI.owner}/${RI.repo}/tree/main/${RI.path}`;
+$('#projLink').href = `https://github.com/${RI.owner}/${RI.repo}/tree/main/book-shelf/projects`;
 
 async function loadBooks(){
   let list = [];
