@@ -118,6 +118,10 @@ main{display:grid;grid-template-columns:190px 1fr 310px;min-height:0}
 .chunk.used{opacity:.55}
 .chunk.used::after{content:"✓ used";position:absolute;right:8px;top:6px;font-size:11px;color:#2e8b57;font-weight:700}
 /* layers */
+.lyhead{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.lyhead .sech{margin:0}
+.lyundo{display:flex;gap:4px}
+.lyundo button{padding:4px 8px;font-size:12px}
 .lyhint{font-size:12px;color:var(--muted);margin:8px 0 6px}
 .lylist{display:grid;gap:4px}
 .lyr{display:flex;align-items:center;gap:6px;padding:4px 6px;border-radius:9px;border:2px solid transparent;cursor:pointer;background:#fff;min-width:0}
@@ -156,6 +160,10 @@ main{display:grid;grid-template-columns:190px 1fr 310px;min-height:0}
 #viewport.dropping::after{content:attr(data-drop);position:absolute;left:50%;bottom:22px;transform:translateX(-50%);background:var(--accent);color:#fff;
   font:600 14px "Fredoka",system-ui,sans-serif;padding:8px 16px;border-radius:999px;pointer-events:none;white-space:nowrap;z-index:6}
 #pageList.dropping{outline:3px dashed var(--accent);outline-offset:-4px;border-radius:10px}
+.sndb{font-size:12px;flex:none;margin-left:auto}
+.sndbox{display:grid;gap:6px}
+.sndbox audio{width:100%;height:36px}
+#pRec.recording{background:#d63a3a;color:#fff;border-color:#d63a3a}
 details.tipbox{margin-top:14px;font-size:12px;color:var(--muted)}
 details.tipbox summary{cursor:pointer;font-weight:600}
 details.tipbox pre{background:#f6f2ea;padding:8px;border-radius:8px;white-space:pre-wrap;color:var(--ink)}
@@ -447,6 +455,7 @@ dialog::backdrop{background:rgba(30,25,20,.45)}
 <input type="file" id="inReplace" accept="image/*" hidden>
 <input type="file" id="inObjImg" accept="image/*" hidden>
 <input type="file" id="inMagicImg" accept="image/*" hidden>
+<input type="file" id="inAudio" accept="audio/*,.mp3,.wav,.m4a,.ogg,.webm,.aac,.flac" hidden>
 <input type="file" id="inText" accept=".txt,.md,text/plain" multiple hidden>
 <input type="file" id="inProj" accept=".zip,.pagestudio" hidden>
 
@@ -565,6 +574,7 @@ dialog::backdrop{background:rgba(30,25,20,.45)}
       <li><b>Layers</b> tab: every box and picture on the page, front to back. Drag to change which is in front, 👁 to hide one, 🔒 to lock it so it can't be moved by accident, and double-click a name to rename it.</li>
       <li><b>Turn</b> anything: select a picture, bubble, text box or panel and drag the round handle above it, or use <b>Turn &amp; flip</b> in the Style tab (↺ 90°, ↻ 90°, Straighten). Hold Shift to snap to 15°. Pictures can also be flipped like a mirror.</li>
       <li><b>Crop</b> a picture right on the page: double-click it (or press <b>✂ Crop</b> in the Style tab, or the Page tab for a page's own picture), drag the corners and edges, then press <b>Done</b> or Enter. Double-click a panel's picture to slide and zoom it inside the frame.</li>
+      <li><b>Sound:</b> in the <b>Page</b> tab, upload a sound or press <b>● Record</b> to read the page aloud. In the flipbook a 🔊 button plays it, and it can start by itself when readers turn to that page. Pages with a sound show 🔊 in the page list.</li>
       <li><b>▶ Preview</b> (top bar, or press <b>P</b>) shows your book exactly as readers will see it, starting on the page you're on. Turn pages and tap flaps, pull tabs and other magic to make sure they work, then press <b>Esc</b> to go back to editing.</li>
       <li><b>Hidden pictures:</b> flaps and pull tabs can hide a picture underneath — choose it under <b>Hidden underneath</b> and tick <b>Peek</b> to see it while you work. Flaps can also have a picture on their back.</li>
       <li><b>Text file:</b> open a .txt file in the <b>Text file</b> tab, then click a passage to put it on the page. Start lines with <b>Page 3:</b> and use <b>Place all</b> to fill the whole book at once.</li>
@@ -722,6 +732,12 @@ const TEXT_LAYOUTS = [
 // ---------- state ----------
 let S = blankState();
 const IMG = new Map();          // imageId -> {blob, url, el, w, h}
+const AUD = new Map();          // audioId -> {blob, url}
+function addAudioBlob(blob, id = uid()){
+  const old = AUD.get(id); if (old) URL.revokeObjectURL(old.url);
+  AUD.set(id, {blob, url:URL.createObjectURL(blob)}); return id;
+}
+const usedAudioIds = () => new Set(S.pages.map(p => p.audioId).filter(Boolean));
 let cur = 0, selId = null, zoom = 1, addAs = 'caption', clipboard = null;
 const view = {scale: 1, dpr: 1};
 function blankState(){ return {name:'My Book', defaultW:2550, defaultH:3300, pages:[], script:[], styles:{}, format:'picture', readMode:'ltr', bw:false}; }
@@ -766,7 +782,10 @@ function restoreSnap(s){
 function undo(){ if (CROP) finishCrop(false); commitSoon.flush?.(); if (hi > 0){ hi--; restoreSnap(hist[hi]); } }
 function redo(){ if (hi < hist.length - 1){ hi++; restoreSnap(hist[hi]); } }
 function afterChange(){ updateThumbs(); updateUndo(); autosaveSoon(); if (!$('#tab-book').hidden) renderBookTab(); renderLayers(); }
-function updateUndo(){ $('#bUndo').disabled = hi <= 0; $('#bRedo').disabled = hi >= hist.length - 1; }
+function updateUndo(){
+  $('#bUndo').disabled = hi <= 0; $('#bRedo').disabled = hi >= hist.length - 1;
+  if ($('#lyUndo')){ $('#lyUndo').disabled = hi <= 0; $('#lyRedo').disabled = hi >= hist.length - 1; }
+}
 
 // the Book Shelf (shelf/) loads this page hidden with ?reader and asks it to draw saved books; it never touches the autosave
 const READER = new URLSearchParams(location.search).has('reader');
@@ -799,6 +818,7 @@ const autosaveSoon = debounce(async () => {
   if (READER) return;
   try {
     for (const id of usedImageIds()) if (!savedImgs.has(id) && IMG.has(id)){ await DB.put('img:' + id, IMG.get(id).blob); savedImgs.add(id); }
+    for (const id of usedAudioIds()) if (!savedImgs.has('a' + id) && AUD.has(id)){ await DB.put('aud:' + id, AUD.get(id).blob); savedImgs.add('a' + id); }
     await DB.put('state', snapshot());
   } catch(e){ /* storage may be unavailable; project files still work */ }
 }, 1200);
@@ -809,6 +829,7 @@ async function restoreAutosave(){
     S = Object.assign(blankState(), st);
     const ids = usedImageIds();
     for (const id of ids){ const b = await DB.get('img:' + id); if (b){ try { await addImageBlob(b, id); savedImgs.add(id); } catch(e){} } }
+    for (const id of usedAudioIds()){ const b = await DB.get('aud:' + id); if (b){ addAudioBlob(b, id); savedImgs.add('a' + id); } }
     return true;
   } catch(e){ return false; }
 }
@@ -1758,7 +1779,7 @@ function renderPageList(){
   $('#pageList').innerHTML = S.pages.map((p, i) => `
     <div class="pg${i === cur ? ' active' : ''}" draggable="true" data-i="${i}" title="${esc(labs[i])}">
       <div class="pgimg"><img alt="" data-pid="${p.id}"></div>
-      <div class="pglab"><span class="num">${i + 1}</span><span class="nm">${esc(labs[i])}</span></div>
+      <div class="pglab"><span class="num">${i + 1}</span><span class="nm">${esc(labs[i])}</span>${p.audioId ? '<span class="sndb" title="This page has a sound">🔊</span>' : ''}</div>
       <button class="pgdel" data-del="${i}" title="Delete page" aria-label="Delete page ${i + 1}">×</button>
     </div>`).join('');
   $('#pgCount').textContent = S.pages.length ? S.pages.length : '';
@@ -1769,6 +1790,7 @@ function setPage(i){
   if (!S.pages.length) return;
   if (CROP) finishCrop(true);
   commitSoon.flush?.();
+  if (REC && i !== cur){ REC.mr.stop(); }
   cur = clamp(i, 0, S.pages.length - 1); selId = null;
   $$('#pageList .pg').forEach((el, j) => el.classList.toggle('active', j === cur));
   const a = $('#pageList .pg.active'); if (a) a.scrollIntoView({block:'nearest'});
@@ -1927,6 +1949,17 @@ function renderPageTab(){
         <p class="note">Sizes are in pixels at 300 DPI. New blank pages use this size too.</p>`}
     </div>
     <div class="sec">
+      <div class="sech">Sound</div>
+      <div class="sndbox">
+        ${p.audioId && AUD.get(p.audioId) ? `<audio controls src="${AUD.get(p.audioId).url}" id="pAudio"></audio>
+          <label class="chk"><input type="checkbox" id="pAuto"${p.audioAuto !== false ? ' checked' : ''}> Play by itself when readers turn to this page</label>
+          <div class="btns"><button id="pAudUp">Replace…</button><button id="pRec">● Record again</button><button id="pAudX" class="danger">Remove</button></div>`
+        : `<p class="note">Read the page aloud, or add music or a sound effect. Readers tap 🔊 to hear it in the flipbook.</p>
+          <div class="btns"><button id="pAudUp">♪ Upload a sound…</button><button id="pRec">● Record</button></div>`}
+        <p class="note" id="recNote" hidden></p>
+      </div>
+    </div>
+    <div class="sec">
       <div class="sech">Arrange</div>
       <div class="btns">
         <button id="pUp" ${cur === 0 ? 'disabled' : ''}>↑ Move earlier</button>
@@ -1956,6 +1989,42 @@ function renderPageTab(){
     S.pages.splice(cur + 1, 0, c); cur++; selId = null; commit(); renderAll();
   };
   $('#pDel').onclick = () => deletePage(cur);
+  $('#pAudUp').onclick = () => $('#inAudio').click();
+  $('#pRec').onclick = toggleRecording;
+  if ($('#pAudX')) $('#pAudX').onclick = () => { p.audioId = null; commit(); renderPageTab(); renderPageList(); };
+  if ($('#pAuto')) $('#pAuto').onchange = e => { p.audioAuto = e.target.checked; commit(); };
+  if (REC){ $('#pRec').classList.add('recording'); $('#pRec').textContent = '■ Stop recording'; showRecTime(); }
+}
+// ---------- sound for a page: upload or record ----------
+let REC = null;
+function setPageAudio(blob){
+  const p = page(); if (!p) return;
+  p.audioId = addAudioBlob(blob); if (p.audioAuto == null) p.audioAuto = true;
+  commit(); renderPageTab(); renderPageList();
+}
+function showRecTime(){
+  const n = $('#recNote'); if (!n || !REC) return;
+  const t = Math.floor((Date.now() - REC.t0)/1000);
+  n.hidden = false; n.textContent = `Recording… ${Math.floor(t/60)}:${String(t % 60).padStart(2, '0')} — press Stop when you're done`;
+}
+async function toggleRecording(){
+  if (REC){ REC.mr.stop(); return; }
+  if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) return toast("This browser can't record sound. Try Chrome or Edge, or upload a sound file instead.");
+  let stream;
+  try { stream = await navigator.mediaDevices.getUserMedia({audio:true}); }
+  catch(e){ return toast('Page Studio needs permission to use the microphone. Allow it in the address bar, then try again.'); }
+  const type = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg'].find(t => MediaRecorder.isTypeSupported?.(t)) || '';
+  const mr = new MediaRecorder(stream, type ? {mimeType:type} : undefined), chunks = [], forPage = cur;
+  REC = {mr, stream, t0:Date.now(), timer:setInterval(showRecTime, 250)};
+  mr.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
+  mr.onstop = () => {
+    clearInterval(REC.timer); stream.getTracks().forEach(t => t.stop()); REC = null;
+    const blob = new Blob(chunks, {type:(mr.mimeType || 'audio/webm').split(';')[0]});
+    if (!blob.size){ renderPageTab(); return toast("Nothing was recorded — check your microphone"); }
+    if (cur !== forPage) setPage(forPage);
+    setPageAudio(blob); toast('Recording added to this page');
+  };
+  mr.start(250); renderPageTab();
 }
 
 // ---------- book format ----------
@@ -2105,6 +2174,8 @@ $('#pasteGo').onclick = () => { const t = $('#pasteText').value; if (t.trim()) a
 // ---------- save / open project ----------
 const extFor = t => ({'image/png':'png','image/jpeg':'jpg','image/webp':'webp','image/gif':'gif','image/bmp':'bmp','image/avif':'avif'}[t] || 'png');
 const mimeFor = n => ({png:'image/png', jpg:'image/jpeg', jpeg:'image/jpeg', webp:'image/webp', gif:'image/gif', bmp:'image/bmp', avif:'image/avif'}[n.split('.').pop().toLowerCase()] || 'image/png');
+const audioExt = t => ({'audio/mpeg':'mp3', 'audio/mp3':'mp3', 'audio/wav':'wav', 'audio/x-wav':'wav', 'audio/wave':'wav', 'audio/ogg':'ogg', 'audio/webm':'webm', 'audio/mp4':'m4a', 'audio/x-m4a':'m4a', 'audio/aac':'aac', 'audio/flac':'flac'}[(t || '').split(';')[0]] || 'webm');
+const audioMime = n => ({mp3:'audio/mpeg', wav:'audio/wav', ogg:'audio/ogg', webm:'audio/webm', m4a:'audio/mp4', aac:'audio/aac', flac:'audio/flac'}[n.split('.').pop().toLowerCase()] || 'audio/webm');
 async function saveProject(){
   if (!window.JSZip) return toast('Saving needs the internet once to load its helper — check your connection');
   commitSoon.flush?.();
@@ -2112,6 +2183,7 @@ async function saveProject(){
   const zip = new JSZip();
   zip.file('project.json', JSON.stringify({app:'page-studio', version:1, state:S}));
   for (const id of usedImageIds()){ const im = IMG.get(id); if (im) zip.file(`images/${id}.${extFor(im.blob.type)}`, im.blob, {compression:'STORE'}); }
+  for (const id of usedAudioIds()){ const a = AUD.get(id); if (a) zip.file(`audio/${id}.${audioExt(a.blob.type)}`, a.blob, {compression:'STORE'}); }
   const blob = await zip.generateAsync({type:'blob'});
   download(blob, slug(S.name) + '.pagestudio.zip');
   toast('Project saved to your Downloads');
@@ -2124,6 +2196,7 @@ async function openProject(file){
     const data = JSON.parse(await pj.async('string'));
     const imgs = zip.folder('images'), jobs = [];
     imgs.forEach((path, f) => jobs.push((async () => { const b = await f.async('blob'); const id = path.replace(/\.[^.]+$/, ''); await addImageBlob(new Blob([b], {type:mimeFor(path)}), id); })()));
+    zip.folder('audio').forEach((path, f) => jobs.push((async () => { const b = await f.async('blob'); addAudioBlob(new Blob([b], {type:audioMime(path)}), path.replace(/\.[^.]+$/, '')); })()));
     await Promise.all(jobs);
     S = Object.assign(blankState(), data.state); cur = 0; selId = null; zoom = 1;
     thumbCache.clear(); hist = []; hi = -1; commit(); renderAll(); loadUsedFonts().then(draw);
@@ -2503,7 +2576,10 @@ async function flipPageData(p, max, label){
     if (o.role === 'anim') e.anim = o.anim || 'bounce';
     ov.push(e);
   }
-  return {src:base.toDataURL('image/jpeg', .88), ar:p.w/p.h, ov, ch:p.kind === 'chapter' ? label : null};
+  const out = {src:base.toDataURL('image/jpeg', .88), ar:p.w/p.h, ov, ch:p.kind === 'chapter' ? label : null};
+  const a = p.audioId && AUD.get(p.audioId);
+  if (a){ out.au = await new Promise(r => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.onerror = () => r(null); fr.readAsDataURL(a.blob); }); out.auto = p.audioAuto !== false; }
+  return out;
 }
 $('#exFlip').onclick = () => runExport(async () => {
   const max = +$('#exFlipQ').value, n = S.pages.length, labs = labels(), pages = [];
@@ -2605,6 +2681,10 @@ h1{font-size:16px;font-weight:600;margin:0;opacity:.9}
 #bar button:hover{background:rgba(255,255,255,.28)}
 #bar button:disabled{opacity:.3;cursor:default}
 #info{min-width:150px;text-align:center}
+.snd{position:absolute;right:2.5%;bottom:2.5%;width:52px;height:52px;border-radius:50%;border:3px solid #fff;background:rgba(20,12,40,.72);color:#fff;font-size:24px;line-height:1;cursor:pointer;z-index:6;box-shadow:0 3px 10px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;padding:0}
+.snd.on{background:#ffd23f;color:#3b2a00;animation:sndp 1s ease-in-out infinite}
+@keyframes sndp{50%{transform:scale(1.1)}}
+@media (prefers-reduced-motion:reduce){.snd.on{animation:none}}
 #scroll{display:none}
 .scrollmode #stage,.scrollmode #bar{display:none}
 .scrollmode #scroll{display:block;flex:1;overflow-y:auto;padding:12px 0 30px}
@@ -2622,6 +2702,9 @@ h1{font-size:16px;font-weight:600;margin:0;opacity:.9}
 <script>
 var D=${JSON.stringify(data).replace(/</g, '\\u003c')};
 var P=D.pages,N=P.length,RTL=D.mode==='rtl',found=0,totalFind=0,jump;
+var SND={},sndA=null,sndI=-1,sndT=null;
+function stopSnd(){if(sndA){try{sndA.pause();}catch(e){}}if(SND[sndI])SND[sndI].classList.remove('on');sndA=null;sndI=-1;}
+function playSnd(i){stopSnd();var p=P[i];if(!p||!p.au)return;var a=new Audio(p.au);sndA=a;sndI=i;if(SND[i])SND[i].classList.add('on');a.onended=function(){if(sndA===a)stopSnd();};var pr=a.play();if(pr&&pr.catch)pr.catch(function(){if(sndA===a)stopSnd();});}
 P.forEach(function(p){p.ov.forEach(function(o){if(o.k==='find')totalFind++;});});
 function $(id){return document.getElementById(id);}
 function tap(el,o){
@@ -2637,6 +2720,10 @@ var POPS=[];
 function makePB(p,lazy,idx){
   var pb=document.createElement('div');pb.className='pb';pb._ar=p.ar;
   var im=new Image();if(lazy)im.loading='lazy';im.src=p.src;im.alt='';pb.appendChild(im);
+  if(p.au){var sb=document.createElement('button');sb.className='snd';sb.textContent='\ud83d\udd0a';sb.setAttribute('aria-label','Play the sound for this page');
+    sb.addEventListener('click',function(e){e.stopPropagation();if(sndI===idx)stopSnd();else playSnd(idx);});
+    sb.addEventListener('touchstart',function(e){e.stopPropagation();},{passive:true});sb.addEventListener('touchend',function(e){e.stopPropagation();});
+    SND[idx]=sb;setTimeout(function(){pb.appendChild(sb);},0);}
   p.ov.forEach(function(o){
     var el=document.createElement('div');el.className='ov '+o.k;
     el.style.left=o.x+'%';el.style.top=o.y+'%';el.style.width=o.w+'%';el.style.height=o.h+'%';
@@ -2682,7 +2769,10 @@ function spinnable(el){
 // pop-ups stand up when their page comes into view
 var popT;
 function showPops(vis){
-  clearTimeout(popT);
+  clearTimeout(popT);clearTimeout(sndT);
+  if(sndI>=0&&vis.indexOf(sndI)<0)stopSnd();
+  var ap=vis.filter(function(i){return P[i]&&P[i].au&&P[i].auto;})[0];
+  if(ap!=null&&sndI!==ap)sndT=setTimeout(function(){playSnd(ap);},750);
   POPS.forEach(function(q){if(vis.indexOf(q.i)<0)q.el.classList.remove('up');});
   popT=setTimeout(function(){POPS.forEach(function(q){if(vis.indexOf(q.i)>=0)q.el.classList.add('up');});},550);
 }
@@ -2874,6 +2964,10 @@ onFile('#inMagicImg', async f => {
   catch(e){ toast("Couldn't read that picture"); }
 });
 onFile('#inText', f => importTextFiles(f));
+onFile('#inAudio', f => {
+  const a = f[0]; if (!/^audio\//.test(a.type) && !/\.(mp3|wav|m4a|ogg|webm|aac|flac)$/i.test(a.name)) return toast('Pick a sound file, like an .mp3, .m4a or .wav');
+  setPageAudio(a.type ? a : new Blob([a], {type:audioMime(a.name)})); toast(`Sound added to ${labels()[cur]}`);
+});
 onFile('#inProj', f => openProject(f[0]));
 
 // dropping pictures: onto the page list they become new pages; anywhere else they go onto the page you're on
@@ -2978,7 +3072,8 @@ function renderLayers(){
   const n = p.objects.length;
   el.innerHTML = `
     <div class="sec">
-      <div class="sech">Layers on this page</div>
+      <div class="lyhead"><div class="sech">Layers on this page</div>
+        <div class="lyundo"><button data-ly="undo" id="lyUndo" title="Undo (Ctrl+Z)"${hi <= 0 ? ' disabled' : ''}>↶ Undo</button><button data-ly="redo" id="lyRedo" title="Redo (Ctrl+Y)"${hi >= hist.length - 1 ? ' disabled' : ''}>↷ Redo</button></div></div>
       <p class="lyhint">${n ? 'The top of the list is in front. Drag to reorder. Double-click a name to rename it.' : 'Nothing on this page yet. Add words, bubbles or pictures with the toolbar.'}</p>
       <div class="lylist" id="lyList">
         ${p.objects.map((o, i) => ({o, i})).reverse().map(({o, i}) => `
@@ -3026,6 +3121,8 @@ function renderLayers(){
       else if (a === 'showall') p.objects.forEach(x => x.hidden = false);
       else if (a === 'unlockall') p.objects.forEach(x => x.locked = false);
       else if (a === 'cropbg'){ startCrop('page'); return; }
+      else if (a === 'undo'){ undo(); return; }
+      else if (a === 'redo'){ redo(); return; }
       commit(); draw(); syncStyleForm(); return;
     }
     if (r && !e.target.closest('input')){ const o = objAt(r); if (o){ select(o.id); draw(); } }
