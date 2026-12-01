@@ -158,6 +158,8 @@ main{display:grid;grid-template-columns:190px 1fr 310px;min-height:0}
 .swatches button.on{box-shadow:0 0 0 2px var(--accent)}
 .psize{display:flex;align-items:center;gap:4px;font-size:12px;color:var(--muted)}
 .psize input{width:90px}
+.pendot{width:64px;height:64px;flex:none;display:flex;align-items:center;justify-content:center;border-radius:10px;background:repeating-conic-gradient(#f1ece4 0 25%,#fff 0 50%) 0 0/12px 12px;border:1px solid var(--line)}
+.pendot i{display:block;border-radius:50%;max-width:60px;max-height:60px}
 .tool.on{background:var(--accent-soft);color:var(--accent)}
 #inlineEd{position:absolute;margin:0;padding:0;border:0;outline:2px dashed var(--accent);outline-offset:4px;background:transparent;resize:none;overflow:hidden;
   white-space:pre-wrap;overflow-wrap:break-word;z-index:4;caret-color:var(--accent)}
@@ -305,6 +307,7 @@ dialog::backdrop{background:rgba(30,25,20,.45)}
         <div class="swatches" id="penSw"></div>
         <input type="color" id="penColor" title="Any color" aria-label="Pen color">
         <label class="psize" title="How thick">Size <input type="range" id="penSize" min="1" max="60" step="1"></label>
+        <span class="pendot" aria-hidden="true"><i id="penDot"></i></span>
         <button id="penUndo" title="Undo (Ctrl+Z)">↶</button>
         <button id="penDone" class="primary">Done</button>
       </div>
@@ -3711,7 +3714,8 @@ function syncDrawBar(){
   $$('#penSw [data-c]').forEach(b => b.classList.toggle('on', b.dataset.c === col));
   $('#penColor').value = col; $('#penSize').value = PEN.size[PEN.kind];
   $('#penSw').hidden = $('#penColor').hidden = PEN.kind === 'erase';
-  cv.style.cursor = PEN.kind === 'erase' ? 'cell' : 'crosshair';
+  cv.style.cursor = 'none';
+  showPenDot();
 }
 function startDrawing(){
   if (!page()) return toast('Add a page first');
@@ -3720,13 +3724,21 @@ function startDrawing(){
   DRAWING = true; curDraw = null; select(null); $('#drawBar').hidden = false; $('[data-tool="draw"]')?.classList.add('on'); syncDrawBar(); draw();
 }
 function stopDrawing(){
-  const made = curDraw; DRAWING = false; stroke = null; curDraw = null;
+  const made = curDraw; DRAWING = false; stroke = null; curDraw = null; penAt = null;
   if (made && page()?.objects.some(o => o.id === made)){ select(made); toast('Your drawing is one piece now — drag the round handle above it to turn it'); } $('#drawBar').hidden = true; $('[data-tool="draw"]')?.classList.remove('on'); cv.style.cursor = 'default'; draw();
 }
 $('#penKind').onclick = e => { const b = e.target.closest('[data-pen]'); if (b){ PEN.kind = b.dataset.pen; syncDrawBar(); } };
 $('#penSw').onclick = e => { const b = e.target.closest('[data-c]'); if (!b) return; if (PEN.kind === 'hl') PEN.hlColor = b.dataset.c; else { PEN.color = b.dataset.c; if (PEN.kind === 'erase') PEN.kind = 'pen'; } syncDrawBar(); };
 $('#penColor').oninput = e => { if (PEN.kind === 'hl') PEN.hlColor = e.target.value; else PEN.color = e.target.value; syncDrawBar(); };
-$('#penSize').oninput = e => { PEN.size[PEN.kind] = +e.target.value; };
+$('#penSize').oninput = e => { PEN.size[PEN.kind] = +e.target.value; showPenDot(); draw(); };
+function showPenDot(){
+  const d = $('#penDot'), sz = Math.min(60, PEN.size[PEN.kind]), er = PEN.kind === 'erase';
+  Object.assign(d.style, {width:sz + 'px', height:sz + 'px', background:er ? 'transparent' : (PEN.kind === 'hl' ? PEN.hlColor : PEN.color),
+    opacity:PEN.kind === 'hl' ? .45 : 1, border:er ? '2px dashed #0f1230' : '1px solid rgba(0,0,0,.25)'});
+}
+// where the pen is, so the page can show the dot it will draw
+let penAt = null;
+cv.addEventListener('pointerleave', () => { if (DRAWING && !stroke){ penAt = null; draw(); } });
 $('#penDone').onclick = stopDrawing;
 $('#penUndo').onclick = () => undo();
 // sizes are on-screen sizes, so a pen feels the same at any zoom
@@ -3761,8 +3773,8 @@ function drawDown(e){
   draw();
 }
 function drawMove(e){
-  if (!stroke) return;
-  const pt = evPt(e);
+  const pt = evPt(e); penAt = pt;
+  if (!stroke){ draw(); return; }
   if (stroke.erase){ if (eraseAt(pt)){ stroke.hit = true; draw(); } return; }
   const L = stroke.pts[stroke.pts.length - 1];
   if (Math.hypot(pt.x - L.x, pt.y - L.y) * view.scale < 1.5) return;
@@ -3782,11 +3794,26 @@ function drawUp(){
   commit(); draw();
 }
 function drawLiveStroke(){
-  if (!stroke || stroke.erase) return;
   const s = view.scale;
-  cx.save(); cx.setTransform(view.dpr*s, 0, 0, view.dpr*s, 0, 0);
-  cx.globalAlpha = stroke.opacity; strokePath(cx, stroke.pts);
-  cx.lineWidth = stroke.w; cx.strokeStyle = stroke.color; cx.lineCap = 'round'; cx.lineJoin = 'round'; cx.stroke();
+  if (stroke && !stroke.erase){
+    cx.save(); cx.setTransform(view.dpr*s, 0, 0, view.dpr*s, 0, 0);
+    cx.globalAlpha = stroke.opacity; strokePath(cx, stroke.pts);
+    cx.lineWidth = stroke.w; cx.strokeStyle = stroke.color; cx.lineCap = 'round'; cx.lineJoin = 'round'; cx.stroke();
+    cx.restore();
+  }
+  // the pen tip: exactly the size and color it draws (the eraser shows a dashed ring)
+  if (!penAt) return;
+  const r = Math.max(1, PEN.size[PEN.kind]/2), x = penAt.x*s, y = penAt.y*s;
+  cx.save(); cx.setTransform(view.dpr, 0, 0, view.dpr, 0, 0);
+  cx.beginPath(); cx.arc(x, y, r, 0, TAU);
+  if (PEN.kind === 'erase'){
+    cx.fillStyle = 'rgba(255,255,255,.35)'; cx.fill();
+    cx.setLineDash([4, 3]); cx.lineWidth = 1.5; cx.strokeStyle = '#0f1230'; cx.stroke();
+  } else {
+    cx.globalAlpha = PEN.kind === 'hl' ? .45 : .85; cx.fillStyle = PEN.kind === 'hl' ? PEN.hlColor : PEN.color; cx.fill(); cx.globalAlpha = 1;
+    cx.lineWidth = 1; cx.strokeStyle = 'rgba(255,255,255,.9)'; cx.stroke();
+    cx.beginPath(); cx.arc(x, y, r + 1, 0, TAU); cx.strokeStyle = 'rgba(15,18,48,.55)'; cx.stroke();
+  }
   cx.restore();
 }
 
