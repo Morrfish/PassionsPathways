@@ -24,15 +24,17 @@ if (S) {
 
 function route() {
   const h = location.hash.slice(1);
-  tab = ['overview', 'approvals', 'activity', 'settings'].includes(h) ? h : 'overview';
+  tab = ['overview', 'approvals', 'bonus', 'activity', 'settings'].includes(h) ? h : 'overview';
   document.querySelectorAll('.ttabs button').forEach(b => { b.classList.toggle('on', b.dataset.tab === tab); b.setAttribute('aria-selected', b.dataset.tab === tab); });
-  ({ overview, approvals, activity, settings })[tab]().catch(e => { $('view').innerHTML = `<p class="err">${esc(e.message)}</p>`; });
+  ({ overview, approvals, bonus, activity, settings })[tab]().catch(e => { $('view').innerHTML = `<p class="err">${esc(e.message)}</p>`; });
 }
 
 async function loadOverview() {
   ov = await api('/api/admin/overview');
   const n = $('pendingN');
   n.hidden = !ov.pending; n.textContent = ov.pending;
+  const bn = $('bonusN');
+  bn.hidden = !ov.bonus_pending; bn.textContent = ov.bonus_pending;
   $('pauseBtn').textContent = ov.settings.paused ? 'Resume students' : 'Pause students';
   $('pauseBtn').className = 'btn sm ' + (ov.settings.paused ? 'go' : 'warn');
   const b = $('banner');
@@ -69,7 +71,7 @@ async function overview() {
       <div class="tile"><div class="k">Spent this week</div><div class="v num">${money(t.week)}</div><div class="s">${fmtCredits(t.week)} credits</div></div>
       <div class="tile"><div class="k">Last 30 days</div><div class="v num">${money(t.month)}</div><div class="s">Set a hard cap in the Claude Console too</div></div>
       <div class="tile"><div class="k">Students</div><div class="v num">${students.length}</div><div class="s">${students.filter(s => s.today > 0).length} active today</div></div>
-      <div class="tile"><div class="k">Waiting for you</div><div class="v num">${d.pending}</div><div class="s"><a href="#approvals">Download requests</a></div></div>
+      <div class="tile"><div class="k">Waiting for you</div><div class="v num">${d.pending + (d.bonus_pending || 0)}</div><div class="s"><a href="#approvals">${d.pending} download</a> · <a href="#bonus">${d.bonus_pending || 0} credit</a></div></div>
     </div>
     <div class="card" style="margin-bottom:16px">
       <h3>Daily spending, last 14 days</h3>
@@ -236,6 +238,10 @@ async function settings() {
         <h3>Credits</h3>
         <div class="field"><label for="daily">Credits per student per day</label><input type="number" id="daily" min="0" value="${s.daily_credits}"><span class="hint">1 credit = $0.01. A Haiku build is about 1 credit; Sonnet about 8.</span></div>
         <div class="field"><label for="weekly">Credits per student per week</label><input type="number" id="weekly" min="0" value="${s.weekly_credits}"></div>
+        <div class="row" style="gap:12px;align-items:flex-end">
+          <div class="field" style="flex:1;min-width:120px"><label for="bonusAmt">Bonus credits per request</label><input type="number" id="bonusAmt" min="0" value="${s.bonus_amount ?? 20}"></div>
+          <div class="field" style="flex:1;min-width:120px"><label for="bonusPer">Bonus requests per month</label><input type="number" id="bonusPer" min="0" max="20" value="${s.bonus_per_month ?? 2}"></div>
+        </div>
         <div class="field"><label for="classcap">Whole-class cap per day</label><input type="number" id="classcap" min="0" value="${s.class_daily_credits || 0}"><span class="hint">Builds stop for everyone once the class uses this many credits in a day. 0 = no cap.</span></div>
         <p class="small muted" id="estimate"></p>
       </div>
@@ -287,6 +293,7 @@ async function settings() {
       timezone: $('tz').value.trim(), join_code: $('join').value.trim(), paused: $('paused').checked,
       require_approval: $('approve').checked, class_daily_credits: Number($('classcap').value),
       exports_enabled: $('exportsOn').checked,
+      bonus_amount: Number($('bonusAmt').value), bonus_per_month: Number($('bonusPer').value),
     };
     try { await api('/api/admin/settings', { method: 'PUT', json: next }); toast('Settings saved'); settings(); } catch (er) { toast(er.message, true); }
   };
@@ -312,5 +319,50 @@ async function openPics(usageId, n, who) {
     } catch (e) {
       const p = document.createElement('p'); p.className = 'muted'; p.textContent = e.message; $('picrow').appendChild(p);
     }
+  }
+}
+
+// ---------- bonus credit requests ----------
+let bonusFilter = 'pending';
+async function bonus() {
+  await loadOverview();
+  const { requests } = await api('/api/admin/bonus?status=' + bonusFilter);
+  $('view').innerHTML = `
+    <p class="small muted">Students can ask for ${ov.settings.bonus_amount} bonus credits up to ${ov.settings.bonus_per_month} times a month. Bonus credits are used after their regular credits run out and expire at the end of the month. Change these numbers in <a href="#settings">Limits and settings</a>.</p>
+    <div class="row" style="margin-bottom:12px">
+      ${['pending', 'approved', 'denied', 'all'].map(f => `<button class="btn sm ${f === bonusFilter ? '' : 'alt'}" data-bf="${f}">${f[0].toUpperCase() + f.slice(1)}</button>`).join('')}
+    </div>
+    <div id="bonusList">${requests.length ? '' : `<p class="muted">No ${bonusFilter === 'all' ? '' : bonusFilter + ' '}credit requests.</p>`}</div>`;
+  document.querySelectorAll('[data-bf]').forEach(b => b.onclick = () => { bonusFilter = b.dataset.bf; bonus(); });
+  const box = $('bonusList');
+  for (const r of requests) {
+    const el = document.createElement('div');
+    el.className = 'card';
+    el.style.marginBottom = '12px';
+    const lim = r.limits || { daily: ov.settings.daily_credits };
+    el.innerHTML = `
+      <div class="row" style="justify-content:space-between">
+        <h3 style="margin:0">${esc(r.name || r.email)} asks for ${fmtCredits(r.amount)} credits</h3>
+        <span class="small muted">${when(r.created_at)}${r.status !== 'pending' ? ` · <span class="chip ${r.status === 'approved' ? 'ok' : 'bad'}">${r.status}</span>` : ''}</span>
+      </div>
+      <blockquote style="margin:8px 0;padding:8px 12px;background:var(--paper);border-left:4px solid var(--amber);border-radius:0 8px 8px 0;white-space:pre-wrap">${esc(r.reason)}</blockquote>
+      <p class="small muted" style="margin:0 0 8px">Today: ${fmtCredits(r.spent.today)} of ${lim.daily} used · Bonus left this month: ${fmtCredits(r.bonus.left)} · Requests left this month: ${r.bonus.requests_left}</p>
+      ${r.status === 'pending' ? `
+      <div class="field"><label for="bn_${r.id}">Note to the student (optional)</label><input type="text" id="bn_${r.id}" placeholder="Use these to finish your scoring."></div>
+      <div class="row">
+        <button class="btn go sm" data-bd="approved">Approve ${fmtCredits(r.amount)} credits</button>
+        <button class="btn bad sm" data-bd="denied">Deny</button>
+        <button class="btn ghost sm" data-ba>See their activity</button>
+      </div>` : (r.teacher_note ? `<p class="small" style="margin:0"><b>Your note:</b> ${esc(r.teacher_note)}</p>` : '')}`;
+    box.appendChild(el);
+    el.querySelectorAll('[data-bd]').forEach(b => b.onclick = async () => {
+      try {
+        await api('/api/admin/bonus/' + r.id, { json: { status: b.dataset.bd, note: $('bn_' + r.id).value } });
+        toast(b.dataset.bd === 'approved' ? `Approved ${fmtCredits(r.amount)} credits` : 'Request denied');
+        bonus();
+      } catch (e) { toast(e.message, true); }
+    });
+    const ba = el.querySelector('[data-ba]');
+    if (ba) ba.onclick = () => { actFilter = r.email; location.hash = 'activity'; };
   }
 }

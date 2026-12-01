@@ -82,6 +82,12 @@ try {
   await page.click('.tcard[data-t="quiz"]');
   await page.waitForSelector('#f_topic');
   await page.fill('#f_topic', 'how neural networks learn');
+  const est1 = await page.textContent('#costHint');
+  await page.selectOption('#model', 'sonnet');
+  const est2 = await page.textContent('#costHint');
+  if (!/Estimate: (less than 1|about \d+) credit/.test(est1) || est1 === est2) fail(`estimate should show and change with the model: "${est1}" / "${est2}"`);
+  await page.selectOption('#model', 'haiku');
+  ok('live cost estimate: ' + est2.split(',')[0]);
   await page.click('#coachBtn');
   await page.waitForSelector('.coach');
   ok('prompt check returns tips');
