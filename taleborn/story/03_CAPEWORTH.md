@@ -3897,3 +3897,11 @@ The Valor Dome, the Healing Inn (Nurse Patch), the Ink Shop (Penny), Holy Rolls 
 - **Mayhem Seal (Queen Mayhem, Mayhem Manor).** Required: CAP-M04; earn the Ferry Pass by helping 3 Halftone Harbor dockworkers; Curator Opal's Glint Museum night patrol. Gauntlet of Reform Academy students: **REFORMED JESTER JAX**, **REFORMED SAFECRACKER LOLA**, **HEAD PREFECT GEMMA**. Then Queen Mayhem.
 
 *Built in the game 2026-11-30 (`game/js/capeworth.js` to `capeworth4.js`, with shared helpers in `game/js/realmkit.js`): the arrival route, Splash Page Plaza and every district above, all four Seals with their required tasks and gauntlets, CAP-M01 to CAP-M08, the Clue Board, the Mischief Board, the Nightjar and Pip quests, Steele's five rescues (CAP-S11), Mayhem's riddles and the VOLUME ONE press (CAP-S12), both Crests and both Sovereign Trials. Changes for the game: levels run a little lower than Section 2 so the realm follows Sakuraden (Nightjar's ace Vigilbat 42, Sage 42, Volta's ace Armorantle 45, Mayhem's ace Jestrix 48, Null 46 to 50); the game has no clock, so night-only things happen on maps that are always night (Rooftop Run, the Storm Drains); there are no double battles yet, so paired grunts are one battle each; CAP-M04's parade sends you to the dockworkers Lou, Benny and Sal for the Ferry Pass; Aegisor's and Malefax's Trials are Lv 50 (the City Meter and the Hero Gauge with an Offer every two turns), and their Pacts are Lv 52. Aegisor and Malefax have no creature art yet, so the game shows placeholders.*
+
+## Depths, long side quests and Myths (added 2026-11-30)
+
+The full write-up is in [11_DEPTHS_AND_MYTHS.md](11_DEPTHS_AND_MYTHS.md), Section 3 (this Realm) and Section 9 (the Myths). In short:
+
+- **Places below (multi-floor):** The Reject Pile, The Forge, The Freezer Docks.
+- **Long side quests:** CAP-D1 "The Proof Copy", CAP-D2 "The Forge That Never Cools", CAP-D3 "Cold Storage". They grow out of the side quests above and are built in the game in `game/js/depths_cap.js`.
+- **Myths:** Cindrel (Paragon, "The Spark That Read Minds"); Calmlet (Paragon, "The Gentle Giant of Gutter Alley"); Aegisor (Sovereign, "The First Cape"); Malefax (Sovereign, "The Villain Who Kept the Score"). Each is five chapters told at story-stones across this Realm, opening as the Seals are earned.

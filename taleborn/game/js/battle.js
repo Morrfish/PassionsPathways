@@ -233,6 +233,8 @@ window.TB = window.TB || {};
         const user = userIsMe ? B.me : B.foe(), target = userIsMe ? B.foe() : B.me;
         if (user.hp <= 0 || target.hp <= 0) return;
         if (!userIsMe && B.skipFoe) { B.skipFoe = false; await say(TB.monName(user) + " lets the turn pass."); return; }
+        // special rules: opts.myMove(B, mvSlot) can stop your move with a message (Verity's Fact-Check)
+        if (userIsMe && opts.myMove) { const blk = await opts.myMove(B, mvSlot); if (blk) { await say(blk); return; } }
         const M = TB.MOVES[mvSlot.id];
         await say((userIsMe || opts.sovereign ? "" : (opts.wild ? "The wild " : "The foe's ")) + TB.monName(user) + " used " + M.name + "!");
         const r = doMove(user, target, mvSlot, userIsMe);

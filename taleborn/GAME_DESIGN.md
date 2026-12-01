@@ -415,3 +415,10 @@ Planned effect kinds for later realms (written into each realm's story): field a
 - Earning a Chapter Seal takes real work: several required tasks around town and the routes, more trainers, and a gauntlet of the Master's students before the Master, with tougher teams.
 - The player is an **Echoweaver** (this replaced "Pathfinder").
 - **Built for Sakuraden (2026-11-29):** the Torii Path arrival route (4 Challengers, rest point), Petalfall with 10 buildings to enter, 5 NPC battles, 4 errands, the Rice Paddies, 6 Blossom Road Challengers, Hayate's Training Scroll (Menu > Journal) and a 4-student Seal gauntlet. Full details: `story/02_SAKURADEN.md` Section 14; rules: `story/10_GAME_SYSTEMS.md` 15.5. Every other Realm file ends with a "Realm layout" section in the same pattern.
+
+## Depths and Myths (added 2026-11-30)
+
+- **Depths:** every Realm has two to four places below the map: caves, mines, towers, factories, vaults and temples, each two to five floors deep. Floors use switches and gates, keys and locked doors, riddle doors, smashable rubble, branching doors, quest-item doors, dark floors (a lamp or the Miner's Headlamp widens the light) and heal stones.
+- **Long side quests:** three per Realm (21 in all), six to nine steps each, tracked in the Journal under Side Quests. Each ends in a boss with its own battle rule and a lasting change in the Realm.
+- **Myths:** every Paragon, every Sovereign and Quillion has a five-chapter Myth woven into the main story. Chapters open with the Seals; chapter 3 is always in a Depth. Knowing four chapters of a Sovereign's Myth gives +15% damage in its Trial. A whole Myth makes the Echo Myth-told and teaches its Myth move.
+- Full details: `story/11_DEPTHS_AND_MYTHS.md`.

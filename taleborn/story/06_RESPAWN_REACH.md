@@ -3572,3 +3572,11 @@ The Save Point Inn, the Ink Shop, the Item Shop with infinite stock, the Mayor's
 - **Block Seal (Builder Bex, Blockton build site).** Required: deliver 3 ore types from the Deep Mine (each floor has a Miner battle); help 3 Blockton builders finish a house. Gauntlet across the scaffolding: **FOREWOMAN BRICKS**, **CRANE OPERATOR STACK**, **APPRENTICE CUBE**. Then Bex.
 - **Token Seal (Arcade King Pix, Joystick Palace).** Required: RES-M05; high scores on Stack Attack and Pellet Maze; win 5 prize-counter tickets in battles in Coin-Op City. Gauntlet, one per Palace floor: **CHAMP OF FLOOR 1 COINSLOT**, **CLAW MACHINE QUEEN GRABBY**, **HIGH-SCORE HOLDER ACE**. Then Pix.
 - **Boss Key Seal (Dungeon Master Lyle, the Den).** Required: clear 3 Checkpoint Keep side dungeons (puzzle rooms with a mini-boss); Retro Rhoda's "fair play" errand. Gauntlet of the Keep's party: **ROGUE STEALTHA**, **CLERIC HEALIA**, **PALADIN SIR CHECKSUM**. Then Lyle.
+
+## Depths, long side quests and Myths (added 2026-11-30)
+
+The full write-up is in [11_DEPTHS_AND_MYTHS.md](11_DEPTHS_AND_MYTHS.md), Section 6 (this Realm) and Section 9 (the Myths). In short:
+
+- **Places below (multi-floor):** The Lag Temple, The Underdeep.
+- **Long side quests:** RES-D1 "The Lag Temple", RES-D2 "The Underdeep", RES-D3 "Try Two Hundred and One". They grow out of the side quests above and are built in the game in `game/js/depths_res.js`.
+- **Myths:** Bitling (Paragon, "Eight Bits to Infinity"); Respawnix (Sovereign, "The Bird That Always Comes Back"); Nullcrash (Sovereign, "The Blue Screen"). Each is five chapters told at story-stones across this Realm, opening as the Seals are earned.

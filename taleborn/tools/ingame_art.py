@@ -1282,6 +1282,192 @@ EGG_MOMENTS = [
 ]
 MOMENTS += EGG_MOMENTS
 
+# ---------------------------------------------------------------------------------------------
+# The Depths and the Myths (game/js/depths*.js, myths.js; story/11_DEPTHS_AND_MYTHS.md)
+# Every Depths place has its own 4x4 kit: floor, wall and water tiles plus that place's stairs, switches, gates and chests.
+# ---------------------------------------------------------------------------------------------
+DEEP_CHARS = ["F", "F2", "W", "~", "~2", "K", "c", "down", "up", "switch_off", "switch_on", "gate", "door", "riddle", "rubble", "chest"]
+
+
+def deep_cells(floor, wall, water, deco, carpet, stairs, switch, gate, door, riddle, rubble, chest):
+    return [f"{floor}, plain", f"the same {floor} with a small variation (a crack, a scuff, a few specks)",
+            f"a solid {wall}, seen from above so it reads as a wall block",
+            f"{water}", f"the same {water.split(',')[0]}, shifted a little (2nd animation frame)",
+            f"{deco} (a solid decoration block nobody can walk through)", f"{carpet}",
+            f"{stairs} going DOWN (dark steps sinking toward the bottom of the cell)", f"{stairs} going UP (steps rising toward the top of the cell)",
+            f"{switch}, OFF", f"the same {switch.split(',')[0]}, ON and glowing",
+            f"{gate}, shut", f"{door} with a big keyhole, shut", f"{riddle}", f"{rubble} blocking the way (a strong Echo can smash it)", f"{chest}, shut"]
+
+
+DEEP_KITS = [
+    ("TILE-DEEP-SAK-01", "Depths: Kizuna Broadcast Tower kit", "SAK", "grey office carpet tiles", deep_cells(
+        "grey office carpet tile", "concrete wall with a strip of neon light", "a puddle of spilled coffee with a wobbling reflection", "a rack of old TV monitors showing static",
+        "a red cable-run strip on the floor", "a metal service stair", "a big studio lever with a red handle", "a steel blast shutter", "a door marked STAFF ONLY",
+        "a TV screen on a stand showing a quiz question mark", "a heap of fallen studio lights and cables", "a silver equipment flight case")),
+    ("TILE-DEEP-SAK-02", "Depths: the Rerun Archive kit", "SAK", "dusty film-vault floor", deep_cells(
+        "dusty dark-red vault floorboard", "shelf of stacked film canisters", "a pool of glowing TV static", "a tall cabinet of video tapes",
+        "a worn red cinema carpet strip", "a narrow archive stair", "a big channel dial on a pedestal", "a curtain of tangled tape ribbon", "an archive door with a numbered plate",
+        "an old television on a stand showing a test card", "a fallen stack of tape boxes", "a battered steel film can trunk")),
+    ("TILE-DEEP-SAK-03", "Depths: Skull Cove Grotto kit", "SAK", "wet sea-cave sand", deep_cells(
+        "wet sea-cave sand with shells", "dark sea-cave rock wall with barnacles", "sea water in a cave pool, foam lines", "a big coral and rock pillar",
+        "a strip of old ship planks laid as a path", "rough rock steps", "a rusty ship's wheel set into the rock", "a rusted iron portcullis", "a pirate door studded with nails",
+        "a carved skull-shaped stone plaque", "a fallen pile of rocks and driftwood", "a pirate treasure chest with iron bands")),
+    ("TILE-DEEP-CAP-01", "Depths: the Reject Pile kit", "CAP", "grey print-works concrete floor", deep_cells(
+        "grey concrete floor with ink spatters", "a wall of stacked rejected comic pages in bales", "a spreading puddle of red correction ink", "a huge printing press roller",
+        "a paper conveyor belt strip", "an iron print-works stair", "a big rubber stamp lever", "a wire cage gate stamped REJECTED", "a steel door with a red APPROVED slot",
+        "a speech-bubble sign with a blank question", "a heap of crumpled rejected pages", "a filing crate stamped PROOF")),
+    ("TILE-DEEP-CAP-02", "Depths: the Forge kit", "CAP", "black iron foundry floor plates", deep_cells(
+        "black iron floor plate with rivets", "a soot-black brick furnace wall", "a channel of glowing orange molten metal", "an anvil on a stone block",
+        "a metal grate walkway over embers", "an iron foundry stair", "a big brass burner valve wheel", "red-hot iron bars", "a heavy riveted forge door",
+        "a cast-iron plaque with a temperature dial", "a heap of cooled slag", "a soot-covered tool chest")),
+    ("TILE-DEEP-CAP-03", "Depths: the Freezer Docks kit", "CAP", "frosted warehouse concrete", deep_cells(
+        "frosted concrete floor", "a wall of frozen shipping crates", "slushy icy water with floating ice chunks", "a frozen block of ice with a fish inside",
+        "a yellow-striped forklift lane", "a frosty metal stair", "a big red freezer lever", "a frozen roller shutter", "a walk-in freezer door",
+        "a frosted control panel with a question on its screen", "a pile of icy crates", "an insulated cold-box crate")),
+    ("TILE-DEEP-TOO-01", "Depths: the Rerun Vault kit", "TOO", "a springy film-strip floor", deep_cells(
+        "black-and-white film-strip floor tile", "a wall of cartoon reel cans", "a puddle of runny cartoon paint", "a giant cartoon film projector",
+        "a red velvet carpet strip with gold edges", "a bouncy cartoon staircase", "a cartoon plunger switch", "a cartoon iron gate with googly-eyed bars", "a round cartoon vault door",
+        "a cartoon signboard with a big question mark", "a heap of cartoon junk (anvils, pies, bent springs)", "a cartoon treasure chest")),
+    ("TILE-DEEP-TOO-02", "Depths: Base Bucket kit", "TOO", "a polished secret-agent floor", deep_cells(
+        "polished secret-agent base floor tile", "a wall of hidden gadget panels", "a puddle of soapy mop water", "a gadget display case",
+        "a red spy-carpet runner", "a mop-closet elevator stair", "a big red button on a pedestal", "laser bars (red lines)", "a door with a bucket logo",
+        "a spy terminal with a password question", "a heap of broken training-robot parts", "a spy briefcase on the floor")),
+    ("TILE-DEEP-TOO-03", "Depths: Fiddlesnoot's Face kit", "TOO", "purple mad-scientist lab floor", deep_cells(
+        "purple lab floor tile", "a wall shaped like part of a giant frowning face", "bubbling green lab goo", "a tesla coil",
+        "a checkered lab walkway", "a spiral lab stair", "a lab lever with a skull handle", "a gate shaped like gritted teeth", "a door shaped like a nostril",
+        "a monitor showing the doctor's frowning face asking a question", "a pile of broken henchbots", "a lab supply crate")),
+    ("TILE-DEEP-TOO-04", "Depths: the Scrap Lot kit", "TOO", "cracked studio backlot asphalt", deep_cells(
+        "cracked backlot asphalt", "a wall of stacked old cartoon set flats", "an oily rain puddle", "a broken giant cartoon prop",
+        "a painted backlot road line", "a scaffold stair", "an old studio light switch box", "a chain-link fence gate", "a prop warehouse door",
+        "a director's chair with a script on it", "a heap of old props", "a prop trunk")),
+    ("TILE-DEEP-PAN-01", "Depths: the Seven Gates kit", "PAN", "lapis-blue starlit stone floor", deep_cells(
+        "lapis-blue stone floor flecked with tiny stars", "a wall of carved blue-and-gold brick", "still black water reflecting stars", "a carved winged guardian statue",
+        "a gold mosaic path", "a spiral stone stair", "a bronze star-lamp lever", "a bronze gate with seven rays", "a heavy stone door with a gold star",
+        "a clay tablet on a stand with old wedge marks", "a heap of fallen blue bricks", "a gold-banded offering chest")),
+    ("TILE-DEEP-PAN-02", "Depths: the Saltdeep kit", "PAN", "white salt-crusted cave floor", deep_cells(
+        "white salt-crusted cave floor", "a wall of glittering salt crystal", "salty blue water with white foam", "a pillar of salt",
+        "a reed mat path", "salt-cut stone steps", "a brass water-sluice wheel", "a gate of salt crystal", "a reed door bound with rope",
+        "a stone tablet with a riddle in wedge marks", "a heap of salt rocks", "a reed basket chest")),
+    ("TILE-DEEP-PAN-03", "Depths: Ironpath Forest kit", "PAN", "mossy forest path", deep_cells(
+        "mossy forest path", "a wall of huge iron-bark tree trunks", "a forest stream", "a carved wooden totem",
+        "a log-plank path", "root steps going down a bank", "a carved stone route-marker you can turn", "a tangle of iron vines", "a wooden gate with a lock",
+        "a carved signpost with a riddle", "a fallen log jam", "a woodcarver's chest")),
+    ("TILE-DEEP-RES-01", "Depths: the Lag Temple kit", "RES", "chunky 8-bit temple stone", deep_cells(
+        "chunky grey 8-bit temple stone", "a 8-bit temple brick wall", "8-bit blue water", "a pixel stone knight statue",
+        "a pixel blue carpet runner", "pixel temple stairs", "a pixel lever", "pixel iron bars", "a pixel boss door",
+        "a pixel tablet with a question mark", "pixel rubble blocks", "a pixel treasure chest")),
+    ("TILE-DEEP-RES-02", "Depths: the Underdeep kit", "RES", "dark blue-grey cave stone", deep_cells(
+        "dark blue-grey cave stone with tiny glowing specks", "a cave wall of dark rock", "still dark underground water with pale ripples", "a tall glowing crystal growth",
+        "a path of pale flagstones", "a cave stair", "an old bug-kingdom lantern post, unlit", "a sunken stone gate", "a door carved like a bug's shell",
+        "a carved mask plaque", "a humming crystal growth", "a moss-covered chest")),
+    ("TILE-DEEP-HOL-01", "Depths: the Glint Mine kit", "HOL", "packed brown mine floor with tracks", deep_cells(
+        "packed brown mine floor with a strip of mine-cart track", "a mine wall with timber props and silver specks", "an underground puddle", "a mine cart full of silver ore",
+        "a neat grey office carpet (the Redactors' Fact-Check Station)", "a timber mine stair", "an old mine signal lever", "a mine gate of wooden bars", "a steel office door with a nameplate",
+        "a grey filing cabinet with a form clipped to the lock", "a cave-in of rocks and timbers", "a miner's tin box")),
+    ("TILE-DEEP-HOL-02", "Depths: the Loch Below kit", "HOL", "wet dark-green cellar stone", deep_cells(
+        "wet dark-green cellar stone", "a damp stone wall with old rope coils", "black loch water with silver ripples", "an old herring barrel",
+        "an old wet harbour street cobble", "slick stone steps", "an old iron sluice wheel", "a rusted sluice gate", "an old harbour door with a rusty lock",
+        "a weathered stone with old carved letters", "a heap of fallen cellar stones", "a lighthouse keeper's sea chest")),
+    ("TILE-DEEP-HOL-03", "Depths: Sublevel Thirteen kit", "HOL", "grey government-office floor tiles", deep_cells(
+        "grey government-office floor tile", "a wall of grey filing cabinets marked EXPLAINED", "a puddle under a leaky pipe", "a glass holding pen under a floodlight",
+        "a blue corridor carpet strip", "a concrete stair with a yellow handrail", "a floodlight switch box", "a steel roller shutter marked HOLDING", "a steel door with a badge reader",
+        "a computer terminal with a question on the screen", "a heap of fallen files and boxes", "a grey lockbox")),
+    ("TILE-DEEP-MAR-01", "Depths: the Puzzle Works kit", "MAR", "brass-and-wood clockwork factory floor", deep_cells(
+        "brass-and-wood factory floor", "a wall of turning brass gears", "a vat of bright lime-green slime", "a giant wind-up clock",
+        "a red-and-white striped carnival walkway", "a clockwork spiral stair", "a big clock to wind (hands pointing anywhere)", "a gear gate", "a door with a giant keyhole and a jester face",
+        "a mirror door or a speaker box with a question", "a heap of confetti-covered junk", "a jack-in-the-box chest")),
+    ("TILE-DEEP-MAR-02", "Depths: the Old Mesa Mine kit", "MAR", "red-rock mine floor", deep_cells(
+        "red-rock mine floor with a mine-cart track", "a red-rock mine wall with pink sugar crystals", "a pool of pink glittery water", "a pink sugar crystal cluster",
+        "a mine-cart track", "a timber mine stair", "an old mine bell lever", "a wooden mine gate", "a mine door with a heart painted on it",
+        "a sign with a sorting question", "a cave-in of pink sugar rock", "a sack of candy hearts in a crate")),
+    ("TILE-DEEP-MAR-03", "Depths: the Cutting Room Floor kit", "MAR", "floor carpeted with old cut film", deep_cells(
+        "floor carpeted with tangled strips of old cut film", "a wall of stacked film cans and hanging film strips", "a pool of dark spilled developer liquid", "an old film-editing table",
+        "a red carpet strip, frayed", "a narrow stair in the dark", "a film frame on a stand that lights up when played", "a curtain of film strips stitched shut", "a projection-room door",
+        "a clapperboard with a question chalked on it", "a hedge-thick tangle of old film", "a film-can chest")),
+]
+KITS += [k if len(k) == 6 else k + (DEEP_CHARS,) for k in DEEP_KITS]
+
+DEEP_SHEETS = [
+    ("OBJ-DEEP-01", "Depths: shared objects", "Cell by cell: 1 an open treasure chest with a soft glow inside; 2 a smooth round healing stone glowing soft green; 3 a small old brass key, glinting; "
+     "4 a dark cave mouth in rock, two cells tall (cells 4 and 8 together make one 1 x 2 picture, the cave opening at the bottom); 5 a stone stairway going down into the ground with a little rail, two cells tall (5 and 9); "
+     "6 a heavy wooden door in a stone frame with a lamp over it, two cells tall (6 and 10); cells 7, 8 (bottom of the cave), 9 (bottom of the stairs), 10 (bottom of the door), 11, 12, 13, 14, 15, 16: leave 7 and 11 to 16 plain transparent. "
+     "All seen from the high top-down 3/4 RPG camera, on transparent backgrounds, no ground."),
+    ("OBJ-MYTH-01", "Myth story-stones", "Each cell (1 to 8) is ONE standing story-stone, about as tall as a child, seen from the high top-down 3/4 RPG camera, carved with a glowing round sigil: "
+     "1 Sakuraden (pale stone with a cherry-blossom sigil), 2 Capeworth (a stone like a comic panel with a star burst), 3 Toonvale (a bouncy cartoon stone with an ink splash), "
+     "4 Pantheos (white marble with a gold laurel), 5 Respawn Reach (a chunky pixel stone with a heart), 6 Hollowmere (a mossy rune stone with a crescent moon), "
+     "7 the Midnight Marquee (a dark stone like a film reel with a red star), 8 Quillion (a pale cream stone with a single feather quill). "
+     "9 a soft round golden glow, transparent in the middle, the size of a stone (drawn over a stone when its chapter is ready to read); "
+     "10 a small bright rune mark (drawn over a stone whose chapter is already told); cells 11 to 16 plain transparent. Transparent backgrounds, no ground."),
+]
+
+D3 = "Look: "
+DEEP_NEW = [
+    # Sakuraden
+    ("dp_oto, dp_oto_arc", "NPC-SAK-300", "Oto", False, "the night-shift station manager of the Kizuna Broadcast Tower: a young woman in a mustard-yellow cardigan over a dark top, short black hair under a dark cap, a headset round her neck and a clipboard of programme schedules"),
+    ("dp_hiatus_roof, dp_hiatus_host", "NPC-SAK-301", "Hiatus", True, "a soft-spoken Redactor TV host in a grey hooded jacket and a pale grey cap, a test-card badge on the chest, holding an old microphone, tired kind eyes, a little grey and washed-out like a paused screen"),
+    ("dp_laughtrack", "NPC-SAK-302", "Grunt Laugh-Track", True, "a Redactor grunt in a grey hoodie and a yellow cap carrying a small tape player that plays canned laughter, grinning too wide"),
+    ("dp_mika", "NPC-SAK-303", "Mechanic Mika", False, "a cheerful young mechanic in orange coveralls with the sleeves tied round her waist, dark hair under a navy cap, a big wrench and an oil smudge on her nose"),
+    ("dp_kamejii", "NPC-SAK-304", "Old Shieldbearer Kamejii", False, "a very old castle guard with a long white beard, olive lacquered armour worn over a robe, and a round shield shaped like a turtle shell"),
+    ("dp_kenta", "NPC-SAK-305", "Kenta", False, "a quiet teenage boy in all black, a black jacket and trousers, messy black hair, hands in his pockets, looking at the floor"),
+    ("dp_bilge1, dp_bilge2, dp_bilge3", "NPC-SAK-306", "Bilge Boss Barnaby", True, "a loud cartoon pirate in a blue-and-white striped shirt, a red bandana, ginger hair and beard, a wooden spoon for a sword"),
+    # Capeworth
+    ("dp_prim_top, dp_prim_plaza", "NPC-CAP-300", "Proofreader Prim", True, "a prim Redactor proofreader in a neat grey suit and a red beret, dark hair in a tight bun, red pencils behind both ears, glasses on a chain"),
+    ("dp_sp_dock1, dp_sp_dock2", "NPC-CAP-301", "Sub-Proofer", True, "a Redactor sub-proofer in a grey hoodie with a red cap and a big red pencil, nervous, clutching a style guide"),
+    ("dp_dimmer_press", "NPC-CAP-302", "Agent Dimmer", True, "a whispering Redactor agent in a black suit and a dark hat, a dimmer switch on his belt, always half in shadow"),
+    ("dp_forgeworth", "NPC-CAP-303", "Dr. Ingot Forgeworth", False, "a huge quiet metallurgist with a dark beard, a brown shirt under a thick leather apron, welding goggles pushed up on his head, a thermometer in his breast pocket"),
+    ("dp_clem", "NPC-CAP-304", "Corporal Clem Hartley", False, "a kind old soldier with a white moustache and beard, a navy coat with brass buttons, a red beret and a long knitted scarf he never takes off"),
+    ("dp_frosty", "NPC-CAP-305", "Redactor Grunt (Frosty)", True, "a Redactor grunt in a grey hoodie with an icy-blue hood and frost on his eyebrows, shivering"),
+    # Toonvale
+    ("dp_stet_chair, dp_stet_register, dp_stet_grey, dp_stet_archivist", "NPC-TOO-300", "Supervisor Stet", True, "a stiff Redactor supervisor in a grey suit with a ruler-straight grey tie and a grey hat, grey hair, holding a memo, drawn in thick bouncy cartoon ink lines but with all the colour drained out"),
+    ("dp_mop_base, dp_mop", "NPC-TOO-301", "Mister Mop", False, "a cartoon janitor who is secretly a spy: blue overalls, a grey cap, a big brown moustache, a mop he holds like a sword, sunglasses peeking out of a pocket"),
+    ("dp_fiddlesnoot", "NPC-TOO-302", "Doctor Fiddlesnoot", True, "a cartoon mad scientist in a white lab coat and a purple top hat, wild green hair, a permanent frown, huge goggles"),
+    ("dp_beep", "NPC-TOO-303", "Beep Bolton", False, "an old studio prop robot: a boxy cream-coloured metal body, a little antenna, two round light-bulb eyes, wheels for feet, in old cartoon style"),
+    ("dp_marla", "NPC-TOO-304", "Merch Marla", False, "a bubbly studio gift-shop seller with a pink shirt covered in cartoon pins, yellow pigtails and a tray of toys"),
+    ("dp_tobias", "NPC-TOO-305", "Toymaker Tobias", False, "a jolly old toymaker with a white beard, a red shirt, navy trousers and a navy cap, little tools in every pocket"),
+    ("dp_sid", "NPC-TOO-306", "Silent Sid", False, "a silent-film comic in black-and-white: a black suit, a bowler hat and a tiny moustache, drawn in 1920s cartoon greys"),
+    ("dp_ff_hench1, dp_ff_hench2, dp_ff_hench3, dp_ff_hench4", "NPC-TOO-307", "Henchbot", True, "a clunky grey cartoon henchman robot with a dome head, claw hands and a tiny evil-lab logo on its chest"),
+    # Pantheos
+    ("dp_belit", "NPC-PAN-300", "Tablet-Keeper Belit", False, "a precise old scribe in a lapis-blue wrapped robe with gold trim and a blue headcloth, a clay tablet and a reed stylus in her hands, Mesopotamian-inspired"),
+    ("dp_ennu", "NPC-PAN-301", "Star-Reader Ennu", False, "a dreamy young star-reader in a periwinkle-blue robe with little stars sewn on it, dark hair, holding a star chart, looking up"),
+    ("dp_vell", "NPC-PAN-302", "Censor Vell", True, "a tidy, lonely Redactor censor in a dark-grey high-collared coat and a dark cap, very straight posture, a black-bar censor stamp in one hand"),
+    ("dp_kunle, dp_ip_kunle", "NPC-PAN-303", "Smith Kunle", False, "a big friendly blacksmith with dark skin and a short black beard, a green tunic under a leather apron, an iron hammer over his shoulder, West-African-inspired forest smith"),
+    # Respawn Reach
+    ("dp_buffering", "NPC-RES-300", "Sir Buffering", True, "a giant stone knight sitting on a throne, frozen mid-yawn, grey armour, a spinning loading-wheel icon floating over its head, chunky 8-bit style"),
+    ("dp_lt_dex, dp_ud_miner", "NPC-RES-301", "Knight Dex", True, "a pixel-art temple knight in blue-grey armour and a silver helmet, moving a little late like a laggy sprite"),
+    ("dp_wick", "NPC-RES-302", "Lamplighter Wick", False, "a glowing firefly creature-person with a yellow-glowing tail, a dark coat, a pencil behind its ear and a huge roll of map paper, humming"),
+    ("dp_tock", "NPC-RES-303", "Chronicler Tock", False, "a clockwork historian in a brass-gold coat with a little clock face on the chest, a quill, ticking between words, 8-bit style"),
+    # Hollowmere
+    ("dp_verity, dp_verity_office", "NPC-HOL-300", "Agent Verity", True, "a tidy Redactor agent in an ironed grey hoodie, neat grey bun, reading glasses on a chain, a red pen behind her ear and a clipboard she never puts down"),
+    ("dp_dash", "NPC-HOL-301", "Dash Huxley", False, "a cryptid-hunting TV host in a giant safari hat, a khaki shirt with many pockets, a big grin, pointing at an invisible camera"),
+    ("dp_priya", "NPC-HOL-302", "Priya Natarajan", False, "a calm young camera operator with long black hair, a teal jacket, a big old video camera on her shoulder, dry expression"),
+    ("dp_gm_miner, dp_lb_diver", "NPC-HOL-303", "Old Miner Percy", True, "a weathered old miner in a brown flannel shirt, grey trousers and a yellow hard hat with a lamp, a pick over his shoulder"),
+    # the Midnight Marquee
+    ("dp_hap", "NPC-MAR-300", "Hap Hollister", False, "the last miner of the Old Mesa Mine: a cheerful man in a red shirt and blue overalls, a yellow hard hat with a little heart drawn on it, humming"),
+    ("dp_pw_clown, dp_pw_testpilot", "NPC-MAR-301", "Confetti Clown Pip", True, "a sad-happy carnival clown in a white suit with big blue pompoms, a red wig, a yellow cone hat, holding a broom full of confetti"),
+    ("dp_cr_usher, dp_cr_projector", "NPC-MAR-302", "Lost Usher Ned Jr.", True, "a young cinema usher in a dark-red uniform with gold buttons and a pillbox cap, holding a dim flashlight"),
+]
+NEW_NPCS += DEEP_NEW
+DEEP_SPEAKERS = {"OTO": "NPC-SAK-300", "HIATUS": "NPC-SAK-301", "GRUNT LAUGH-TRACK": "NPC-SAK-302", "MECHANIC MIKA": "NPC-SAK-303", "OLD SHIELDBEARER KAMEJII": "NPC-SAK-304",
+                 "KENTA": "NPC-SAK-305", "BILGE BOSS BARNABY": "NPC-SAK-306", "PRIM": "NPC-CAP-300", "PROOFREADER PRIM": "NPC-CAP-300", "SUB-PROOFER": "NPC-CAP-301",
+                 "AGENT DIMMER": "NPC-CAP-302", "FORGEWORTH": "NPC-CAP-303", "DR. INGOT FORGEWORTH": "NPC-CAP-303", "CLEM": "NPC-CAP-304", "CORPORAL CLEM HARTLEY": "NPC-CAP-304",
+                 "SUPERVISOR STET": "NPC-TOO-300", "MISTER MOP": "NPC-TOO-301", "AGENT MOP": "NPC-TOO-301", "DOCTOR FIDDLESNOOT": "NPC-TOO-302", "BEEP BOLTON": "NPC-TOO-303",
+                 "MERCH MARLA": "NPC-TOO-304", "TOYMAKER TOBIAS": "NPC-TOO-305", "SILENT SID": "NPC-TOO-306", "BELIT": "NPC-PAN-300", "TABLET-KEEPER BELIT": "NPC-PAN-300",
+                 "ENNU": "NPC-PAN-301", "VELL": "NPC-PAN-302", "CENSOR VELL": "NPC-PAN-302", "KUNLE": "NPC-PAN-303", "SMITH KUNLE": "NPC-PAN-303", "SIR BUFFERING": "NPC-RES-300",
+                 "LAMPLIGHTER WICK": "NPC-RES-302", "CHRONICLER TOCK": "NPC-RES-303", "VERITY": "NPC-HOL-300", "AGENT VERITY": "NPC-HOL-300", "DASH HUXLEY": "NPC-HOL-301",
+                 "PRIYA": "NPC-HOL-302", "HAP HOLLISTER": "NPC-MAR-300"}
+
+DEEP_MOMENTS = [
+    ("SP-RES-50", "Sir Buffering", "RES-D1", "the bottom of a dark 8-bit temple lit by flickering frames of light; a giant stone knight on a throne, frozen mid-yawn, a spinning loading wheel above its head; a young hero and their creature standing very still, waiting"),
+    ("SP-HOL-50", "The Consensus Press", "HOL-D1", "a campfire in a forest clearing burning a flat dull grey; a huge iron rubber stamp hanging over it from a crane; hikers on log benches staring blankly; a tidy woman in a grey hoodie with a clipboard steps into the firelight"),
+    ("SP-HOL-51", "Every teller tells it different", "HOL-D1 end", "the same campfire bursting into every colour at once; a cracked iron stamp above it; a tidy woman in a grey hoodie telling a story with her hands, an old storyteller, a man in a safari hat and a calm camerawoman all laughing; a child clapping"),
+    ("SP-HOL-52", "The Loch Lady sings", "HOL-D2", "a vast dark sea cave half full of still black water; a gentle long-necked loch creature with three humps rises out of the fog, colour flooding back into her from the nose down; a small figure on the shore holding a brass fog horn"),
+    ("SP-HOL-53", "The thing in the dark", "HOL-D3", "a pitch-dark basement room; a nervous man in a trench coat covered in flashlights switches off the last one; two soft gold eyes and huge furry moth wings unfold gently out of the dark around him like a blanket"),
+    ("SP-MAR-50", "The Gamewright", "MAR-D1", "a clockwork factory stage with a red curtain opening; on a throne of gears and timers sits a giant puppet creature in a red cloak, clapping slowly; confetti falling; a young hero covered in whipped cream holding a tiny wind-up hamster creature"),
+    ("SP-MAR-51", "The Valentine Dance", "MAR-D2", "night by a cornfield fence strung with lights; little masked mole creatures with headlamps hand out candy hearts; a masked mole dances with a scarecrow; a happy miner in a hard hat with a heart on it; an old record player"),
+    ("SP-MAR-52", "Snip learns to join", "MAR-D3", "a long low room carpeted with cut film; a tall tired old man in a rumpled white suit kneels and draws a red line joining two film strips; a small dark creature with scissor-shaped ears watches, holding a bundle of film endings; a ghost-faced owl chick on the old man's shoulder"),
+]
+MOMENTS += DEEP_MOMENTS
+
 
 def build(G):
     add, f1, slug = G["add"], G["f1"], G["slug"]
@@ -1352,6 +1538,10 @@ def build(G):
             f"It is {look}. A Paragon Egg: a little magical, clearly special, cute rather than scary. {style(code)}",
             [f1(eid, "egg", code, name, "512 x 512", f"assets/eggs/{eid}_{slug(name)}.png")],
             realm=code, group="E. Paragon Eggs and hatching", note="Shown in the hatching scene and the Paragon Notes. The game draws a stand-in egg until this lands.")
+    for did, title, desc in DEEP_SHEETS:
+        add(S, did, title, f"{BASE} {GRID_NOTE} {desc} {MAGENTA_OK}",
+            [f1(did, "props", "ALL", title, "4 x 4 cells of 128 x 128 (sheet 512 x 512)", f"assets/objects/{did}.png")],
+            realm="ALL", group="F. The Depths and the Myths", note="Used by every Depths place (chests, heal stones, keys, entrances) and by the Myth story-stones.")
     for fid, title, desc, size in EGG_FX:
         add(S, fid, title, f"{BASE} {desc}. Soft, glowing, readable on both a dark night scene and a bright day scene.",
             [f1(fid, "fx", "ALL", title, size, f"assets/eggs/{fid}_{slug(title)}.png")], realm="ALL", group="E. Paragon Eggs and hatching",
@@ -1373,5 +1563,5 @@ def intro_lines(G):
 
 
 def section0_ids():
-    ids = {k[0] for k in KITS} | {b[0] for b in BUILDINGS} | {o[0] for o in OBJECTS} | {STATUES[0]}
+    ids = {k[0] for k in KITS} | {b[0] for b in BUILDINGS} | {o[0] for o in OBJECTS} | {STATUES[0]} | {d[0] for d in DEEP_SHEETS}
     return ids
