@@ -38,7 +38,13 @@ window.TB = window.TB || {};
       }, o.extra || {});
       return TB.MAPS[id];
     }
-    const door = (b, to, ex) => Object.assign(b, { door: { x: b.x + Math.floor(b.w / 2), y: b.y + b.h - 1, to, tx: ex ? ex.x : 5, ty: ex ? ex.y : 6, dir: "up" } });
+    // with no ex, you come in one step above the room's own exit door (its middle bottom tile), whatever size the room is.
+    // (It used to be a fixed 5,6, which is inside the wall or a table in small or wide rooms.)
+    const inside = (to) => { const m = TB.MAPS[to]; if (!m || !m.tiles) return [5, 6]; const ex = (m.warps || []).find((w) => w.y === m.tiles.length - 1); return [ex ? ex.x : Math.floor(m.tiles[0].length / 2), m.tiles.length - 2]; };
+    const door = (b, to, ex) => Object.assign(b, { door: ex ? { x: b.x + Math.floor(b.w / 2), y: b.y + b.h - 1, to, tx: ex.x, ty: ex.y, dir: "up" }
+      : { x: b.x + Math.floor(b.w / 2), y: b.y + b.h - 1, to, dir: "up",
+          get tx() { return this._tx != null ? this._tx : inside(to)[0]; }, set tx(v) { this._tx = v; },
+          get ty() { return this._ty != null ? this._ty : inside(to)[1]; }, set ty(v) { this._ty = v; } } });
     const out = (b, map) => ({ x: b.x + Math.floor(b.w / 2), y: b.y + b.h, map });
     function inn(id, name, look, speaker, lines, exit, kind, stock) { TB.innMap(id, name, look, speaker, lines, exit, kind, stock); TB.MAPS[id].realm = realm; if (defaults.battleBg) TB.MAPS[id].battleBg = defaults.battleBg; return TB.MAPS[id]; }
     async function fadeTo(map, x, y, dir) { await TB.fade(300, true); TB.world.load(map, x, y, dir || "down"); await TB.fade(300, false); }

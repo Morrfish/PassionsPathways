@@ -225,13 +225,34 @@ window.TB = window.TB || {};
       TB.MAPS[f.id] = M;
       return { f, M, marks };
     });
-    // free tile next to (x, y) so you step off the stairs, not back on them
-    function beside(M, x, y) {
+    // free tile next to (x, y) so you step off the stairs, not back on them. When the stairs sit in a corridor, pick the
+    // side that opens onto the rest of the floor (the biggest walkable area), not a one-tile pocket behind the stairs:
+    // landing in the pocket meant the only way out was the stairs you just came up (owner bug report 2026-12-01).
+    // back: you are going back up to stairs you already used, so any rubble, gate or door beside them is already open.
+    const OBSTACLE = /_(rubble|gate\d+|door|riddle\d+|choose|itemdoor)/;
+    function beside(fl, x, y, back) {
+      const M = fl.M, mk = fl.marks;
+      const stair = (nx, ny) => [...mk.up, ...mk.down, ...mk.exit].some(([sx, sy]) => sx === nx && sy === ny) || M.warps.some((w) => w.x === nx && w.y === ny);
+      const open = (nx, ny) => { const ch = (M.tiles[ny] || "")[nx]; return !!ch && !TB.isSolidTile(ch) && !stair(nx, ny); };
+      const area = (sx, sy) => {
+        const seen = new Set([sx + "," + sy]), q = [[sx, sy]];
+        while (q.length) {
+          const [cx, cy] = q.pop();
+          for (const [dx, dy] of [[0, 1], [1, 0], [-1, 0], [0, -1]]) {
+            const k = (cx + dx) + "," + (cy + dy);
+            if (!seen.has(k) && open(cx + dx, cy + dy)) { seen.add(k); q.push([cx + dx, cy + dy]); }
+          }
+        }
+        return seen.size;
+      };
+      let best = null, bestArea = -1;
       for (const [dx, dy] of [[0, 1], [1, 0], [-1, 0], [0, -1]]) {
-        const nx = x + dx, ny = y + dy, ch = (M.tiles[ny] || "")[nx];
-        if (ch && !TB.isSolidTile(ch) && !M.warps.some((w) => w.x === nx && w.y === ny) && !M.npcs.some((n) => n.x === nx && n.y === ny)) return [nx, ny];
+        const nx = x + dx, ny = y + dy;
+        if (!open(nx, ny) || M.npcs.some((n) => n.x === nx && n.y === ny && !(back && OBSTACLE.test(n.id)))) continue;
+        const a = area(nx, ny);
+        if (a > bestArea) { best = [nx, ny]; bestArea = a; }
       }
-      return [x, y + 1];
+      return best || [x, y + 1];
     }
     // stairs: each > goes to the matching < on the next floor (by order), each < back up
     floors.forEach((fl, i) => {
@@ -239,13 +260,13 @@ window.TB = window.TB || {};
       fl.marks.down.forEach(([x, y], j) => {
         if (!next) return;
         const [ux, uy] = next.marks.up[Math.min(j, next.marks.up.length - 1)] || [1, 1];
-        const [ax, ay] = beside(next.M, ux, uy);
+        const [ax, ay] = beside(next, ux, uy);
         fl.M.warps.push({ x, y, to: next.f.id, tx: ax, ty: ay, dir: "down", cond: fl.f.downCond, blockedText: fl.f.downText });
       });
       fl.marks.up.forEach(([x, y], j) => {
         if (!prev) return;
         const [dx, dy] = prev.marks.down[Math.min(j, prev.marks.down.length - 1)] || [1, 1];
-        const [ax, ay] = beside(prev.M, dx, dy);
+        const [ax, ay] = beside(prev, dx, dy, true);
         fl.M.warps.push({ x, y, to: prev.f.id, tx: ax, ty: ay, dir: "down" });
       });
     });
@@ -253,7 +274,7 @@ window.TB = window.TB || {};
     const ent = def.entrance;
     def.enter = { map: floors[0].f.id, x: 0, y: 0 };
     const e0 = floors[0].marks.exit[0] || floors[0].marks.up[0];
-    if (e0) { const [ax, ay] = beside(floors[0].M, e0[0], e0[1]); def.enter = { map: floors[0].f.id, x: ax, y: ay }; }
+    if (e0) { const [ax, ay] = beside(floors[0], e0[0], e0[1]); def.enter = { map: floors[0].f.id, x: ax, y: ay }; }
     if (ent) {
       const go = () => ({ map: ent.map, x: def.entrancePos[0], y: def.entrancePos[1] + 1 });
       const install = () => {
