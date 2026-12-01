@@ -185,7 +185,7 @@ main{display:grid;grid-template-columns:190px 1fr 310px;min-height:0}
 .sndb{font-size:12px;flex:none;margin-left:auto}
 .sndbox{display:grid;gap:6px}
 .sndbox audio{width:100%;height:36px}
-#pRec.recording{background:#d63a3a;color:#fff;border-color:#d63a3a}
+#oRec.recording,#pRec.recording{background:#d63a3a;color:#fff;border-color:#d63a3a}
 details.tipbox{margin-top:14px;font-size:12px;color:var(--muted)}
 details.tipbox summary{cursor:pointer;font-weight:600}
 details.tipbox pre{background:#f6f2ea;padding:8px;border-radius:8px;white-space:pre-wrap;color:var(--ink)}
@@ -384,6 +384,11 @@ dialog::backdrop{background:rgba(30,25,20,.45)}
           <div id="rowBack"><label class="fl">Back of the flap <span class="muted">(optional)</span></label>
             <div class="btns"><button id="mgBack">Choose picture…</button><button id="mgBackX">Remove</button></div></div>
         </div>
+        <div class="sec" id="secSnd">
+          <label class="fl">🔊 Sound when tapped <span class="muted">(plays when readers tap it in the flipbook)</span></label>
+          <div class="sndbox" id="oSnd"></div>
+          <p class="note" id="oRecNote" hidden></p>
+        </div>
         <div class="sec" id="secText">
           <label class="fl" for="fText">Words</label>
           <textarea id="fText" data-k="text" rows="4" placeholder="Type here…"></textarea>
@@ -519,6 +524,7 @@ dialog::backdrop{background:rgba(30,25,20,.45)}
 <input type="file" id="inReplace" accept="image/*" hidden>
 <input type="file" id="inObjImg" accept="image/*" hidden>
 <input type="file" id="inMagicImg" accept="image/*" hidden>
+<input type="file" id="inAudioObj" accept="audio/*,.mp3,.wav,.m4a,.ogg,.webm,.aac,.flac" hidden>
 <input type="file" id="inAudio" accept="audio/*,.mp3,.wav,.m4a,.ogg,.webm,.aac,.flac" hidden>
 <input type="file" id="inText" accept=".txt,.md,text/plain" multiple hidden>
 <input type="file" id="inProj" accept=".zip,.pagestudio" hidden>
@@ -640,6 +646,7 @@ dialog::backdrop{background:rgba(30,25,20,.45)}
       <li><b>Flip</b> pictures, drawings and shapes sideways or upside down with the buttons under <b>Turn &amp; flip</b> in the Style tab.</li>
       <li><b>Erase or cut out part of a picture:</b> select it and press <b>🧽 Erase or cut out part of this picture</b> (for a page's own picture, <b>🧽 Erase part</b> in the Page tab). Rub with the <b>Eraser</b>, draw a loop around an area to <b>delete</b> it, or draw a loop around what you want to <b>keep</b>. Press <b>Done</b>; Undo brings the old picture back.</li>
       <li><b>Crop</b> a picture right on the page: double-click it (or press <b>✂ Crop</b> in the Style tab, or the Page tab for a page's own picture), drag the corners and edges, then press <b>Done</b> or Enter. Double-click a panel's picture to slide and zoom it inside the frame.</li>
+      <li><b>Sound when tapped:</b> click any picture, box or drawing and, in the Style tab, upload a sound or press <b>● Record</b>. Readers hear it when they tap that thing in the flipbook. It works with magic too: a flap can creak as it opens, a Vanish piece can go “poof!”.</li>
       <li><b>Sound:</b> in the <b>Page</b> tab, upload a sound or press <b>● Record</b> to read the page aloud. In the flipbook a 🔊 button plays it, and it can start by itself when readers turn to that page. Pages with a sound show 🔊 in the page list.</li>
       <li><b>Type right on the page:</b> double-click any box, bubble or shape and type. While you type, a small bar under the box turns it (↺ ↻ 15° or 90°, any number of degrees, or Straighten), and you can also drag the round handle, all without leaving the words. New boxes start ready to type in. Click away or press <b>Esc</b> when you're done. With a box selected, you can also just start typing or press <b>Enter</b>.</li>
       <li><b>Shapes</b> opens stars, hearts, clouds, arrows, banners, a stop sign and more. Every shape can hold words, and you can change a box's shape in the Style tab.</li>
@@ -826,7 +833,7 @@ function addAudioBlob(blob, id = uid()){
   const old = AUD.get(id); if (old) URL.revokeObjectURL(old.url);
   AUD.set(id, {blob, url:URL.createObjectURL(blob)}); return id;
 }
-const usedAudioIds = () => new Set(S.pages.map(p => p.audioId).filter(Boolean));
+const usedAudioIds = () => new Set(S.pages.flatMap(p => [p.audioId, ...p.objects.map(o => o.audioId)]).filter(Boolean));
 let cur = 0, selId = null, zoom = 1, addAs = 'caption', clipboard = null;
 const view = {scale: 1, dpr: 1};
 function blankState(){ return {name:'My Book', defaultW:2550, defaultH:3300, pages:[], script:[], styles:{}, format:'picture', readMode:'ltr', bw:false}; }
@@ -1489,9 +1496,10 @@ function draw(){
   // badges for flipbook-only interactive pieces
   cx.font = '600 10px system-ui, sans-serif'; cx.textBaseline = 'middle'; cx.textAlign = 'left';
   for (const ob of p.objects){
-    let lab = ROLE_BADGE[ob.role]; if (!lab || ob.hidden) continue;
-    if (ob.role === 'pull') lab += ' ' + (PULL_ARROW[ob.pullDir] || '→');
-    if (ob.role === 'flap' && ob.hinge && ob.hinge !== 'top') lab = ob.hinge === 'bottom' ? 'FLAP ↓' : 'DOOR';
+    let lab = ROLE_BADGE[ob.role] || (ob.audioId ? 'SOUND' : ''); if (!lab || ob.hidden) continue;
+    if (ob.audioId && ROLE_BADGE[ob.role]) lab += ' 🔊';
+    if (ob.role === 'pull') lab = lab.replace('PULL', 'PULL ' + (PULL_ARROW[ob.pullDir] || '→'));
+    if (ob.role === 'flap' && ob.hinge && ob.hinge !== 'top') lab = (ob.hinge === 'bottom' ? 'FLAP ↓' : 'DOOR') + (ob.audioId ? ' 🔊' : '');
     const w = cx.measureText(lab).width + 12, bx = ob.x*s + 2, by = ob.y*s + 2;
     cx.fillStyle = '#7a3fd1'; cx.beginPath(); cx.roundRect ? cx.roundRect(bx, by, w, 16, 8) : cx.rect(bx, by, w, 16); cx.fill();
     cx.fillStyle = '#fff'; cx.fillText(lab, bx + 6, by + 8);
@@ -1840,10 +1848,20 @@ function getK(o, k){
     default: return o[k];
   }
 }
+function renderObjSound(o){
+  const box = $('#oSnd'), a = o.audioId && AUD.get(o.audioId), key = (a ? o.audioId : 'none') + (REC && REC.objId === o.id ? ':rec' : '') + ':' + o.id;
+  if (box.dataset.key === key) return;   // don't restart the player on every change
+  box.dataset.key = key;
+  const recBtn = REC && REC.objId === o.id ? '<button id="oRec" class="recording">■ Stop recording</button>' : `<button id="oRec">● ${a ? 'Record again' : 'Record'}</button>`;
+  box.innerHTML = a ? `<audio controls src="${a.url}"></audio><div class="btns"><button id="oSndUp">Replace…</button>${recBtn}<button id="oSndX" class="danger">Remove</button></div>`
+    : `<div class="btns"><button id="oSndUp">♪ Upload a sound…</button>${recBtn}</div>`;
+  if (!(REC && REC.objId === o.id)) $('#oRecNote').hidden = true;
+}
 function syncStyleForm(){
   const o = selObj();
   $('#styleEmpty').hidden = !!o; $('#styleForm').hidden = !o;
   if (!o) return;
+  renderObjSound(o);
   const isImg = o.type === 'image', tailed = TAILED.includes(o.type);
   const isDraw = o.type === 'draw';
   $('#secText').hidden = isImg || isDraw;
@@ -1916,6 +1934,9 @@ $('#styleForm').addEventListener('click', e => {
   else if (sg){ o[sg.parentElement.dataset.seg] = sg.dataset.v; }
   else if (e.target.closest('#fFit')){ fitToText(o); }
   else if (e.target.closest('#fShuffle')){ o.seed = Math.floor(Math.random()*1e9); }
+  else if (e.target.closest('#oSndUp')){ $('#inAudioObj').click(); return; }
+  else if (e.target.closest('#oRec')){ toggleRecording(o.id); return; }
+  else if (e.target.closest('#oSndX')){ o.audioId = null; }
   else if (e.target.closest('#ppChoose')){ $('#inPanelImg').click(); return; }
   else if (e.target.closest('#ppAdjust')){ startCrop('panel'); return; }
   else if (e.target.closest('[data-turn]')){
@@ -2212,29 +2233,35 @@ function setPageAudio(blob){
   p.audioId = addAudioBlob(blob); if (p.audioAuto == null) p.audioAuto = true;
   commit(); renderPageTab(); renderPageList();
 }
+function setObjAudio(id, blob){
+  for (const p of S.pages){ const o = p.objects.find(x => x.id === id); if (o){ o.audioId = addAudioBlob(blob); break; } }
+  commit(); syncStyleForm(); draw();
+}
 function showRecTime(){
-  const n = $('#recNote'); if (!n || !REC) return;
+  const n = REC && REC.objId ? $('#oRecNote') : $('#recNote'); if (!n || !REC) return;
   const t = Math.floor((Date.now() - REC.t0)/1000);
   n.hidden = false; n.textContent = `Recording… ${Math.floor(t/60)}:${String(t % 60).padStart(2, '0')} — press Stop when you're done`;
 }
-async function toggleRecording(){
+async function toggleRecording(objId){
   if (REC){ REC.mr.stop(); return; }
+  objId = typeof objId === 'string' ? objId : null;
   if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) return toast("This browser can't record sound. Try Chrome or Edge, or upload a sound file instead.");
   let stream;
   try { stream = await navigator.mediaDevices.getUserMedia({audio:true}); }
   catch(e){ return toast('Page Studio needs permission to use the microphone. Allow it in the address bar, then try again.'); }
   const type = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg'].find(t => MediaRecorder.isTypeSupported?.(t)) || '';
   const mr = new MediaRecorder(stream, type ? {mimeType:type} : undefined), chunks = [], forPage = cur;
-  REC = {mr, stream, t0:Date.now(), timer:setInterval(showRecTime, 250)};
+  REC = {mr, stream, objId, t0:Date.now(), timer:setInterval(showRecTime, 250)};
   mr.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
   mr.onstop = () => {
     clearInterval(REC.timer); stream.getTracks().forEach(t => t.stop()); REC = null;
     const blob = new Blob(chunks, {type:(mr.mimeType || 'audio/webm').split(';')[0]});
-    if (!blob.size){ renderPageTab(); return toast("Nothing was recorded — check your microphone"); }
+    if (!blob.size){ renderPageTab(); syncStyleForm(); return toast("Nothing was recorded — check your microphone"); }
+    if (objId){ setObjAudio(objId, blob); return toast('Recording added — readers hear it when they tap it'); }
     if (cur !== forPage) setPage(forPage);
     setPageAudio(blob); toast('Recording added to this page');
   };
-  mr.start(250); renderPageTab();
+  mr.start(250); renderPageTab(); syncStyleForm();
 }
 
 // ---------- book format ----------
@@ -2773,10 +2800,14 @@ async function flipPageData(p, max, label){
     if (S.bw) g.filter = 'grayscale(1)';
     paint(g); return c.toDataURL('image/png');
   };
+  const toData = blob => new Promise(r => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.onerror = () => r(null); fr.readAsDataURL(blob); });
   for (const o of p.objects){
-    if (!ROLE_BADGE[o.role] || o.hidden) continue;
-    const b = objBounds(o, o.role !== 'find');
-    const e = {k:o.role, x:b.x0/p.w*100, y:b.y0/p.h*100, w:(b.x1 - b.x0)/p.w*100, h:(b.y1 - b.y0)/p.h*100};
+    const snd = o.audioId && AUD.get(o.audioId);
+    if (o.hidden || (!ROLE_BADGE[o.role] && !snd)) continue;
+    // a box with only a sound becomes a tap spot over the flat page
+    const b = objBounds(o, !!ROLE_BADGE[o.role] && o.role !== 'find');
+    const e = {k:ROLE_BADGE[o.role] ? o.role : 'sound', x:b.x0/p.w*100, y:b.y0/p.h*100, w:(b.x1 - b.x0)/p.w*100, h:(b.y1 - b.y0)/p.h*100};
+    if (snd) e.au = await toData(snd.blob);
     if (lifted(o)) e.src = layer(b, g => drawObject(g, o));
     if (o.role === 'flap'){
       e.hinge = o.hinge || 'top';
@@ -2891,6 +2922,10 @@ h1{font-size:16px;font-weight:600;margin:0;opacity:.9}
 @keyframes v-right{to{transform:translateX(140%)}}
 @keyframes v-spin{to{transform:rotate(540deg) scale(.6)}}
 @keyframes v-grow{to{transform:scale(1.5)}}
+.ov.sound{border-radius:12px}
+.ov.sound.ring{animation:ring .6s ease}
+@keyframes ring{0%{box-shadow:0 0 0 0 rgba(255,210,63,.8)}100%{box-shadow:0 0 0 22px rgba(255,210,63,0)}}
+.sndhint{position:absolute;left:-6px;top:-6px;width:24px;height:24px;border-radius:50%;background:rgba(20,12,40,.72);color:#fff;font-size:12px;display:flex;align-items:center;justify-content:center;pointer-events:none;box-shadow:0 1px 4px rgba(0,0,0,.35)}
 @keyframes a-shake{0%,100%{transform:translateX(0)}10%,50%,90%{transform:translateX(-6%)}30%,70%{transform:translateX(6%)}}
 .surprise img{opacity:0;transform:scale(.4);transition:opacity .35s,transform .45s cubic-bezier(.3,1.6,.5,1)}
 .surprise.shown img{opacity:1;transform:scale(1)}
@@ -2932,11 +2967,15 @@ function stopSnd(){if(sndA){try{sndA.pause();}catch(e){}}if(SND[sndI])SND[sndI].
 function playSnd(i){stopSnd();var p=P[i];if(!p||!p.au)return;var a=new Audio(p.au);sndA=a;sndI=i;if(SND[i])SND[i].classList.add('on');a.onended=function(){if(sndA===a)stopSnd();};var pr=a.play();if(pr&&pr.catch)pr.catch(function(){if(sndA===a)stopSnd();});}
 P.forEach(function(p){p.ov.forEach(function(o){if(o.k==='find')totalFind++;});});
 function $(id){return document.getElementById(id);}
+var tapA=null;
+function tapSound(o){if(!o.au)return;try{if(tapA){tapA.pause();}tapA=new Audio(o.au);var pr=tapA.play();if(pr&&pr.catch)pr.catch(function(){});}catch(e){}}
 function tap(el,o){
+  tapSound(o);
   if(o.k==='flap')el.classList.toggle('open');
   else if(o.k==='popup'){el.classList.remove('up');setTimeout(function(){el.classList.add('up');},120);}
   else if(o.k==='anim'){el.classList.add('used');el.style.animation='none';void el.offsetWidth;el.style.animation='a-'+(o.anim||'bounce')+' .9s ease';}
   else if(o.k==='vanish')vanish(el,o);
+  else if(o.k==='sound'){el.classList.remove('ring');void el.offsetWidth;el.classList.add('ring');}
   else if(o.k==='surprise')el.classList.toggle('shown');
   else if(o.k==='find'&&!el.classList.contains('found')){el.classList.add('found');found++;showFound();if(found===totalFind)cheer();}
 }
@@ -2979,6 +3018,7 @@ function makePB(p,lazy,idx){
     if(o.k==='surprise')el.appendChild(add('hint','','?'));
     if(o.k==='anim')el.appendChild(add('spark','','\u2728'));
     if(o.k==='vanish'){el.appendChild(add('spark','','\u2728'));VAN.push({i:idx,el:el,o:o});}
+    if(o.au)el.appendChild(add('sndhint','','\ud83d\udd0a'));
     if(o.k==='pull'){el.className+=' d-'+(o.dir||'right');el.appendChild(add('tab','','PULL '+({left:'\u2190',right:'\u2192',up:'\u2191',down:'\u2193'})[o.dir||'right']));pullable(el,o);}
     if(o.k==='wheel'){el.appendChild(add('tab','','\u21bb SPIN'));spinnable(el);}
     if(o.k==='popup')POPS.push({i:idx,el:el});
@@ -3224,6 +3264,11 @@ onFile('#inText', f => importTextFiles(f));
 onFile('#inAudio', f => {
   const a = f[0]; if (!/^audio\//.test(a.type) && !/\.(mp3|wav|m4a|ogg|webm|aac|flac)$/i.test(a.name)) return toast('Pick a sound file, like an .mp3, .m4a or .wav');
   setPageAudio(a.type ? a : new Blob([a], {type:audioMime(a.name)})); toast(`Sound added to ${labels()[cur]}`);
+});
+onFile('#inAudioObj', f => {
+  const a = f[0], o = selObj(); if (!o) return;
+  if (!/^audio\//.test(a.type) && !/\.(mp3|wav|m4a|ogg|webm|aac|flac)$/i.test(a.name)) return toast('Pick a sound file, like an .mp3, .m4a or .wav');
+  setObjAudio(o.id, a.type ? a : new Blob([a], {type:audioMime(a.name)})); toast('Sound added — readers hear it when they tap it');
 });
 onFile('#inProj', f => openProject(f[0]));
 
