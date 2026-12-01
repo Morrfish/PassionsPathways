@@ -2977,8 +2977,10 @@ The player can now dress their character. Rhoda Birch introduces it in HOL-S09.
 | **Hip Waders** | Bottom | Field ability: wade across shallow fords (marked on the map; never needed for the story) and fish from them | Ranger Kirra, Billabong Flats: **HOL-S26** |
 | **Straw Rain Hat** | Head | Evidence shadows don't flee in the rain; Tide-type wild Echoes appear more in rain | Granny Suzu, Mizuhashi: **HOL-E05** |
 | **Monster-Hunter Coat** | Top | **Hunter's Instinct:** the first photo of a species you've never photographed counts as two (in Hollowmere) | Dash Huxley, Barrow's Rest: **HOL-S33** (end of the expansion arc) |
+| **Tinfoil Hat** | Head | +10% EXP for Mind-type Echoes. Also blocks mind rays. Probably. | Stargazer Lorna, Ember Crater: **HOL-D4** (end of The Visitor, Site Zero) |
+| **Hunter's Trophy Cord** | Accessory | +10% EXP for Shadow-type Echoes | The Hunter, Site Zero Containment: **HOL-D4** |
 
-**15 pieces:** 4 Head, 2 Top, 2 Bottom, 2 Shoes, 3 Accessory, 2 Back.
+**17 pieces:** 5 Head, 2 Top, 2 Bottom, 2 Shoes, 4 Accessory, 2 Back. (The last two come from Site Zero, added 2026-12-01.)
 
 > **Note for other Realms:** the Wardrobe is shared. Other Realm files can add their own gear to the same six slots. "In Hollowmere" power-ups should become "in [Realm]" for theirs.
 
@@ -3189,3 +3191,4 @@ The full write-up is in [11_DEPTHS_AND_MYTHS.md](11_DEPTHS_AND_MYTHS.md), Sectio
 - **Long side quests:** HOL-D1 "Operation Footnote", HOL-D2 "The Singing Lady", HOL-D3 "Sublevel Thirteen". They grow out of the side quests above and are built in the game in `game/js/depths_hol.js`.
 - **Myths:** Kaijuvi (Paragon, "The Footprint in the Barrens"); Sanguinar (Sovereign, "The Count Who Kept the Night"); Cthaloth (Sovereign, "The Dreamer in the Deep"). Each is five chapters told at story-stones across this Realm, opening as the Seals are earned.
 - Some places moved to fit the game's maps. Section 7 of chapter 11 lists each change.
+- **Site Zero (added 2026-12-01):** an Area 51-style secret base through the east pines of the Pine Barrens, five floors deep, home of the six alien Echo families. Quests HOL-D4 "The Visitor", HOL-D5 "Pie in the Sky" and HOL-D6 "Abduction Night" (`game/js/sitezero.js`). See chapter 11, Section 7.

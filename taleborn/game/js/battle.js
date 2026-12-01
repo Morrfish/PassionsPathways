@@ -311,6 +311,7 @@ window.TB = window.TB || {};
           const ink = TB.ITEMS[inkId];
           let zone = 0.34 + 0.9 * (1 - hpFrac);
           if (ink.realmInk && ink.realmInk === c.region) zone *= 1.35;
+          if (ink.lines && ink.lines.includes(c.line)) zone *= 1.5; // Star Ink and other one-kind Inks
           if (ink.boost) zone *= ink.boost;
           if (S.caught[foe.species]) zone *= 1.2;
           zone *= TB.gearFx("ink", { realm: c.region });

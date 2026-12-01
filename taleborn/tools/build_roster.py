@@ -617,7 +617,8 @@ def write_csv(rows):
     done = {}
     keep = []  # hand-added rows (region "Elsewhere": the Professor's joke trio, owner 2026-11-29) survive a rebuild
     if os.path.exists(path):
-        keep = [r for r in csv.DictReader(open(path)) if r["region"] == "Elsewhere"]
+        import aliens  # the Site Zero visitors (owner 2026-12-01), dex 1709+, also hand-kept
+        keep = [r for r in csv.DictReader(open(path)) if r["region"] == "Elsewhere" or aliens.is_alien(r)]
         for old in csv.DictReader(open(path)):
             done[old["dex"]] = {c: old.get(c, "") for c in cols[9:]}
     with open(path, "w", newline="") as f:
@@ -821,6 +822,10 @@ def write_prompts(rows):
           f"**ORI-1-I: {o[0]['name']}: party icons**\n\n```\nTurn both forms from ORI-1-F into detailed party icons (shown fairly small in the game menu), with a two-frame idle bounce (frame 2 slightly lower), same design in both frames, white background.\n```\n",
           f"**ORI-1-W: {o[0]['name']}: follower walking sheet (normal form, 1 row)**\n\n```\n{WALK} Match {o[0]['name']} from ORI-1-F exactly (normal form only). Row 1: {o[0]['name']}: {o[0]['look']}.\n```\n"]
     count += 4
+    import aliens
+    al = aliens.prompt_lines(STYLE, FRONT, BACK, WALK)
+    count += 4 * len(aliens.FAMILIES)
+    L += al
     L.insert(4, f"**{count} prompts in all.**\n")
     with open(os.path.join(OUT, "CREATURE_PROMPTS.md"), "w") as f:
         f.write("\n".join(L) + "\n")

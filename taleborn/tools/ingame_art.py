@@ -1468,6 +1468,32 @@ DEEP_MOMENTS = [
 ]
 MOMENTS += DEEP_MOMENTS
 
+# ---------- Site Zero, the secret base past the Pine Barrens (owner 2026-12-01; game/js/sitezero.js) ----------
+SZ_KITS = [
+    ("TILE-DEEP-HOL-04", "Depths: Site Zero kit", "HOL", "pale grey concrete base floor", deep_cells(
+        "pale grey concrete floor with painted yellow hazard lines", "a wall of grey steel panels with rivets and a blinking red light", "a pool of glowing green coolant", "a tall glass specimen tube full of green light",
+        "a yellow-and-black hazard stripe walkway", "a steel stair going down with a yellow rail", "a big wall power panel with a lever", "a heavy steel blast door", "a steel security door with a card reader",
+        "a security terminal screen showing a question", "a heap of crumpled steel crates", "a grey government footlocker")),
+]
+KITS += [k + (DEEP_CHARS,) for k in SZ_KITS]
+SZ_NEW = [
+    ("dp_sz_lorna", "NPC-HOL-304", "Stargazer Lorna", False, "a kind old woman in a blue quilted coat and wool trousers, short white hair, round glasses, a thermos in one hand and a small brass telescope under her arm"),
+    ("dp_sz_guard1, dp_sz_guard2, dp_sz_agent", "NPC-HOL-305", "Agent in Grey", True, "a government agent in a plain grey suit and narrow grey tie, black sunglasses even at night, a tiny earpiece, standing very straight"),
+    ("dp_sz_pike", "NPC-HOL-306", "Director Halden Pike", True, "a stern older man in a perfect dark charcoal suit, grey hair cut perfectly flat, rimless glasses, holding a big red rubber stamp that says EXPLAINED"),
+    ("dp_sz_sci, dp_sz_mech", "NPC-HOL-307", "Site Zero Scientist", True, "a nervous lab scientist in a long white coat over a grey shirt, safety goggles pushed up into messy brown hair, a clipboard covered in redacted lines"),
+]
+NEW_NPCS += SZ_NEW
+SZ_SPEAKERS = {"STARGAZER LORNA": "NPC-HOL-304", "AGENT IN GREY": "NPC-HOL-305", "AGENTS IN GREY": "NPC-HOL-305", "SEARCHLIGHT GUARD GUS": "NPC-HOL-305",
+               "SEARCHLIGHT GUARD GWEN": "NPC-HOL-305", "AGENT IN GREY NUMBER 9": "NPC-HOL-305", "DIRECTOR PIKE": "NPC-HOL-306", "LAB SCIENTIST DR. PRIM": "NPC-HOL-307", "HANGAR MECHANIC MOE": "NPC-HOL-307"}
+SZ_MOMENTS = [
+    ("SP-HOL-54", "Finger to finger", "HOL-D4", "night in a shallow crater of faintly glowing blue rocks in a pine forest; a small wrinkly sand-brown alien with a long neck and huge kind eyes reaches out one glowing pink-orange fingertip; a child reaches back; their fingertips almost touch; a thin green trail in the sky where it fell"),
+    ("SP-HOL-55", "Hangar Zero", "HOL-D4", "a vast dim aircraft hangar at night; a silver flying saucer the size of a bus half under a canvas tarp, little green lights blinking around its rim; searchlights crossing through the high windows; a small figure with their Echoes stepping in"),
+    ("SP-HOL-56", "The Hunter's fight", "HOL-D4", "a red-lit containment hall with claw marks on the walls; a huge glossy black alien stalker with a long smooth head rears up dripping green; beside a child and their Echoes, a tall half-invisible alien hunter shimmers into view, three red aiming dots on its shoulder"),
+    ("SP-HOL-57", "Going home", "HOL-D4 end", "night over the crater in the pine barrens; a seed-pod shaped ship glowing soft orange hovers silently above; long-necked aliens with glowing fingertips wave from its open door; a little beacon made of a radio dial, a music box and a shiny pie tin shines a beam up; an old woman with a thermos waves both arms; a child waves goodbye"),
+    ("SP-HOL-58", "Abduction Night", "HOL-D6", "night over a log farmhouse in the pine barrens; a huge silver saucer with colored lights hovers over the yard and a green tractor beam lifts a small horse-headed bat-winged creature off the ground; a child and their Echoes stand in the beam's edge; faces of many kids pressed to the farmhouse windows; red eyes watching from a distant bridge"),
+]
+MOMENTS += SZ_MOMENTS
+
 
 def build(G):
     add, f1, slug = G["add"], G["f1"], G["slug"]
