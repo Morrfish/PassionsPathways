@@ -491,6 +491,11 @@ PLAYER_RULES = f"""**How the player layers work (read once before making any PLY
   layer on top of the green body and leaves the green and the cell lines untouched. Claude's script finds the green body in
   each cell, shifts the drawing so the green lines up with the master body pixel-for-pixel, then deletes the green, leaving a
   perfectly aligned transparent layer. If a layer drifts, ask: *"Redo it on the guide, keep the green body exactly where it is."*
+* **Clean lines (owner 2026-12-01):** every player layer needs clean, smooth, even outlines with no stair-step jaggies, no stray
+  pixels and no green left from the guide; the pose is shown big in the character creator. After installing a layer Claude runs
+  `python3 tools/clean_player_art.py`, which removes guide green, anti-aliases the edges and adds the small nose to the body.
+* **No hat to start (owner 2026-12-01):** a new Echoweaver starts bareheaded. The Echoweaver Cap is in the Wardrobe from the start
+  but is not worn until the player puts it on.
 * Files: `assets/player/<ID>.png` (overworld sheet) and `assets/player/<ID>_pose.png` (battle/menu pose); Claude adds
   `_slim` / `_sturdy` versions."""
 
@@ -508,18 +513,21 @@ def build_player(gear_all):
     S = "2"
     add(S, "PLY-BODY-01-W", "Classic body base, overworld walking sheet",
         f"{WALK_1} Character: a neutral-grey base kid body for a character creator (no hair, no clothes worn on top yet): a round head "
-        "with simple ears, a small friendly mouth, NO eyes (the eyes are a separate layer; leave smooth skin where they go), short "
+        "with simple ears, a small simple nose (a short soft curve just below eye level in the front views, a gentle bump in the side "
+        "view, none from the back), a small friendly mouth, NO eyes (the eyes are a separate layer; leave smooth skin where they go), short "
         "neck, simple arms and hands, legs, and a plain fitted sleeveless top and shorts in the SAME grey as the skin so the "
         "silhouette stays clean. Bare feet. Colors: ONLY neutral greys (#d8d8d8 light, #b4b4b4 mid, #8c8c8c shade) with a dark "
-        "plum outline, so the game can tint it to any skin tone. Friendly, gender-neutral proportions, about 10 to 12 years old.",
+        "plum outline, so the game can tint it to any skin tone. Friendly, gender-neutral proportions, about 10 to 12 years old. "
+        "Clean, smooth, even outlines with no stair-step jaggies or stray pixels, and NO hat (the player starts bareheaded).",
         [f1("PLY-BODY-01-W", "player_layer", "ALL", "Classic body (tinted to 7 skin tones; slim and sturdy derived)",
             f"{FRAME_W*3} x {FRAME_H*3} (9 frames of {FRAME_W} x {FRAME_H})", "assets/player/PLY-BODY-01-W.png")],
         note="Make this first and get it approved. Claude builds PLY-GUIDE-W from it.", group="Body")
     add(S, "PLY-BODY-01-P", "Classic body base, battle/menu pose",
-        f"{BASE} Full-body character-creator base pose: the same neutral-grey kid body as PLY-BODY-01-W (round head, ears, small "
-        "mouth, NO eyes, plain fitted sleeveless top and shorts in the same grey, bare feet), standing in a relaxed 3/4 front view "
+        f"{BASE} Full-body character-creator base pose: the same neutral-grey kid body as PLY-BODY-01-W (round head, ears, a small "
+        "simple nose, small mouth, NO eyes, plain fitted sleeveless top and shorts in the same grey, bare feet), standing in a relaxed 3/4 front view "
         "turned toward the RIGHT, arms slightly away from the body so sleeves can be drawn over them, feet slightly apart. Only "
-        "neutral greys and a dark plum outline. Tall image, about 2 : 3, the figure filling the height.",
+        "neutral greys and a dark plum outline. Clean, smooth, even outlines with no stair-step jaggies (this pose is shown big in "
+        "the character creator), no hat. Tall image, about 2 : 3, the figure filling the height.",
         [f1("PLY-BODY-01-P", "player_layer", "ALL", "Classic body pose", f"{BATTLE_W} x {BATTLE_H}", "assets/player/PLY-BODY-01-W_pose.png")],
         note="Upload PLY-BODY-01-W first so ChatGPT matches it. Claude builds PLY-GUIDE-P from it.", group="Body")
     guide_w = "EDIT of the uploaded guide image PLY-GUIDE-W (3 x 3 cells, a flat green body in every cell). Keep the image size, the cells and the green body exactly where they are. Draw ONLY the following on top of the green body in every one of the 9 frames, matching each frame's direction and step:"

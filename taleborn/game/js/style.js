@@ -149,7 +149,7 @@ window.TB = window.TB || {};
   TB.ensureStyle = function () {
     const S = TB.S;
     S.look = Object.assign(TB.defaultLook(), S.look && S.look.body ? S.look : {});
-    S.gear = S.gear || { Head: "pf_cap", Top: null, Bottom: null, Shoes: null, Accessory: null, Back: null };
+    S.gear = S.gear || { Head: null, Top: null, Bottom: null, Shoes: null, Accessory: null, Back: null };
     S.wardrobe = S.wardrobe || ["pf_cap", "pf_jacket"];
     for (const id in TB.GEAR) if (TB.GEAR[id].wardrobe && !S.wardrobe.includes(id)) S.wardrobe.push(id);
   };
