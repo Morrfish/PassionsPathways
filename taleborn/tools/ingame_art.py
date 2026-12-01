@@ -1026,7 +1026,7 @@ RES_MOMENTS = [
     ("SP-RES-12", "The Arcade King", "RES-C3 (the Joystick Palace)", "a throne built from old arcade cabinets, a teen in a paper crown and sunglasses slumped on it, not playing anything"),
     ("SP-RES-13", "The Token Seal", "after beating Arcade King Pix", "a hand presenting a round bronze seal medallion with a coin emblem, neon lights and confetti behind"),
     ("SP-RES-14", "The hardest dungeon", "RES-C4 (the Den)", "a stone dungeon hall with foam spike traps and swinging foam axes, a robed game master with a dice-patterned robe spreading his arms proudly"),
-    ("SP-RES-15", "The Key Seal", "after beating Dungeon Master Lyle", "a hand presenting a round bronze seal medallion with a key emblem, torchlight and a little hint sign behind"),
+    ("SP-RES-15", "The Boss Key Seal", "after beating Dungeon Master Lyle", "a hand presenting a round bronze seal medallion with a key emblem, torchlight and a little hint sign behind"),
     ("SP-RES-16", "Stuck in a tree", "RES-M06 (the Glitch Fields)", "a broken glitchy field with upside-down trees and a grey checkerboard sky, a purple hoodie stuck halfway inside a tree with only the legs kicking"),
     ("SP-RES-17", "The Debug Room", "RES-M07 (Admin Undo)", "a grey void with floating menu boxes (blank), a sulky teen in a grey hoodie and gamer headset on a floating chair, a green crystal above him blinking dimly"),
     ("SP-RES-18", "The Continue Taleshard returns", "RES-M07 (the shard comes home)", "the hero at the top of a tall spire setting a green crystal on a pedestal, green light bursting out, save crystals lighting up green across a pixel world far below"),

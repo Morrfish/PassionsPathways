@@ -109,7 +109,7 @@ Each needs a portrait and a walk sheet. **35 characters.** Also a badge icon for
 | | Shogun Akari (Champion) | warrior in red-and-gold armor with a fan | |
 | Capeworth | Captain Valor | caped superhero with a big chest emblem | Shield Seal |
 | | The Nightjar | cowled detective vigilante in dark grey | Night Seal |
-| | Dr. Volta | inventor in a lab coat with an electric gauntlet | Bolt Seal |
+| | Dr. Volta | inventor in a lab coat with an electric gauntlet | Spark Seal |
 | | Queen Mayhem | reformed villain with a jester crown and playing cards | Card Seal |
 | | Commissioner Steele (Champion) | police chief in a trench coat with a signal lamp | |
 | Toonvale | Mayor Gigglesworth | black-and-white rubber-hose mayor with a top hat | Grin Seal |
@@ -130,7 +130,7 @@ Each needs a portrait and a walk sheet. **35 characters.** Also a badge icon for
 | Hollowmere | Ranger Hollis | forest ranger with a hat and binoculars | Track Seal |
 | | Professor Fogg | cryptozoologist in a rain slicker with a sonar device | Ripple Seal |
 | | Countess Vesper | gothic noble in a high-collared cape | Fang Seal |
-| | Dr. Ada Galvani | scientist with goggles and lightning rods | Spark Seal |
+| | Dr. Ada Galvani | scientist with goggles and lightning rods | Storm Seal |
 | | Old Man Barrow (Champion) | grizzled monster hunter with a lantern and camera | |
 | Midnight Marquee | Scout Calloway | camp counselor in a torn camp shirt with a flashlight and whistle | Campfire Stub |
 | | Madame Marionette | elegant doll collector in a Victorian dress with puppet strings on her fingers | Puppet Stub |

@@ -1,7 +1,7 @@
 // Taleborn: Respawn Reach part 3 (owner 2026-11-30: "Can we go ahead and just build the remainder of the game?").
 // Coin-Op City (RES-M05 "Insert Coin to Continue" with Granny Joy, the Lexa cameo and the Pellet Maze; RES-C3
 // Arcade King Pix and the Token Seal in the Joystick Palace) and Checkpoint Keep (three side dungeons, Retro Rhoda's
-// fair-play errand, RES-C4 Dungeon Master Lyle and the Key Seal in the Den).
+// fair-play errand, RES-C4 Dungeon Master Lyle and the Boss Key Seal in the Den).
 // Story source: story/06_RESPAWN_REACH.md (RES-M05, RES-C3, RES-C4, RES-N lines, "Realm layout" at the end).
 window.TB = window.TB || {};
 (function (TB) {
@@ -601,7 +601,7 @@ window.TB = window.TB || {};
         await lyle("A hint sign! People can still lose, but now they can learn!");
         TB.setFlag("RES_LYLE_FAIR");
       }
-      const q = await choose(["Battle!", "Not yet."], "Battle Dungeon Master Lyle for the Key Seal?");
+      const q = await choose(["Battle!", "Not yet."], "Battle Dungeon Master Lyle for the Boss Key Seal?");
       if (q !== 0) { await lyle("The boss waits! Patiently! That's new for me too."); return; }
       await lyle("Every dungeon ends with a boss. I'm the boss. EN GARDE!");
       const team = [mon("Wanderko", 84), raw("Armorantle", 85), mon("Bladesong", 85), raw("Craftitan", 85), mon("Keeperko", 86)];
@@ -610,9 +610,9 @@ window.TB = window.TB || {};
       if (r !== "win") { if (r === "lose") await K.lose("res_lyle", team, "Dungeon Master Lyle"); return; }
       TB.setFlag("RES_SEAL_4"); S().seals = (S().seals || 0) + 1;
       await TB.moment("SP-RES-15", "flash");
-      await notice("Got the Key Seal!");
+      await notice("Got the Boss Key Seal!");
       TB.moment(null);
-      await lyle("The Key Seal. Light up dark places now.");
+      await lyle("The Boss Key Seal. Light up dark places now.");
       await lyle("And the Boss Key. It opens the bottom of the Lag Temple. Ancient place. Not mine.");
       await lyle("Whoever built it was MEAN. Even meaner than me. Before today.");
       S().coins += 2500; TB.give("bosskey", 1); await notice("Got 2,500 coins and the Boss Key!");
@@ -628,7 +628,7 @@ window.TB = window.TB || {};
         if (TB.flag("RES_M05_START")) rows.push(...K.rows(this.pixList()));
       }
       if (TB.flag("RES_SEAL_3") && !TB.flag("RES_SEAL_4")) {
-        rows.push({ label: "Key Seal (Dungeon Master Lyle)", sub: "The Den, Checkpoint Keep (north-east of Coin-Op City)", dim: true });
+        rows.push({ label: "Boss Key Seal (Dungeon Master Lyle)", sub: "The Den, Checkpoint Keep (north-east of Coin-Op City)", dim: true });
         rows.push(...K.rows(this.lyleList()));
       }
       if (TB.flag("RES_M05_START") && !TB.flag("RES_M05") && !TB.flag("RES_SEAL_2")) rows.push({ label: "○ Find the Continue Tokens", sub: "The Pellet Maze, under the Claw Parlor in Coin-Op City" });
