@@ -31,11 +31,11 @@ Test mode needs no API key (`MOCK_AI`, `DEV_LOGIN`; teacher password `test-teach
 ```
 cd worker && npm install && npm run db:init:local && npm run dev   # terminal 1
 python3 -m http.server 8080                                         # terminal 2, from ai-studio/
-node tests/e2e.mjs                                                  # 26 checks, needs Playwright
+node tests/e2e.mjs                                                  # 27 checks, needs Playwright
 ```
 
 ## Good next tasks
-- Not yet tested against the real Claude API.
+- The build panel shows a live cost estimate (`estimate()` in `js/studio.js`); its prices must match `worker/src/ai.js`.
 - Assignments: tie a template to a due date and see submissions in one place.
 - Class gallery of approved apps that students can remix.
 - Side-by-side model comparison on the same prompt.
