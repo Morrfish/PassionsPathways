@@ -38,7 +38,7 @@ Now the seal is broken. The Marquee is a cluster of floating islands, each one a
 
 **Connection to the Margin:** the Night Ferry docks at the Grand Anthology. After `MAR_REEL` is set, a red **Rift Door** opens in the Lobby, so the player can fast-travel with Rift like any other Realm.
 
-**Wild Echoes:** Lv 55 to 75. Every Marquee Echo line plus a few visitors (Sleuthane fans, stray Mothlets from Hollowmere).
+**Wild Echoes:** Lv 55 to 75 in this design; the game uses Lv 92 to 94 (see the build note in the Realm layout section). Every Marquee Echo line plus a few visitors (Sleuthane fans, stray Mothlets from Hollowmere).
 
 ### Survive the Night (quick reference; tutorial is MAR-M02)
 - **Lights Out:** the islands are dark. The **Lantern** runs on **Lantern Oil** (a bar on the HUD). Oil drains slowly while you walk on dark islands.
@@ -65,7 +65,7 @@ Now the seal is broken. The Marquee is a cluster of floating islands, each one a
 | `TAPE_DAY`, `CARNI_DAY` | The in-game day a Cursed Tape was used on a Tapehaunt / the day an Echo Ascended into Carnivoad (the 7-day and 27-day timers) |
 
 ### Team scaling
-Night Masters scale with Ticket Stubs: use the levels shown, then **add +2 to every Echo for each Ticket Stub already held** (so the 4th Night Master you fight is +6). Route trainers use Lv 58 to 66.
+Night Masters scale with Ticket Stubs: use the levels shown, then **add +2 to every Echo for each Ticket Stub already held** (so the 4th Night Master you fight is +6). Route trainers use Lv 58 to 66. *In the game the ladder is higher: route Challengers are Lv 95 to 97, and each Ticket Stub held adds +1 (capped at Lv 100), so the last Night Master's ace is Lv 100.*
 
 ---
 
@@ -4016,7 +4016,7 @@ Lines marked **Tip** explain an Ascension that isn't taught in a quest above.
 
 *Same pattern as Sakuraden (`02_SAKURADEN.md` Section 14, built and playable there): the Rift Gate leaves the player OUTSIDE the first town, on a route with wild Echoes and Challenger Echoweavers; every town is full of buildings to enter, NPCs with Echoes to battle, errands and side quests; and every Ticket Stub needs required tasks plus a gauntlet of the Master's people before the Master. This section is the design for when the Midnight Marquee is built. Challenger teams use this Realm's wild Echoes for the current tier, about 2 levels above the wild ones. Gauntlet teams are about 3 to 4 levels below the Master's ace, and the Master's ace is about 4 levels above the gauntlet.*
 
-*(In the Marquee, the four Night Masters give Ticket Stubs instead of Seals. Wild levels are Lv 55 to 75, so Challengers and gauntlets are set in that range.)*
+*(In the Marquee, the four Night Masters give Ticket Stubs instead of Seals. In the game, wild levels are Lv 92 to 94 (the build note above), so Challengers are Lv 95 to 97 and the gauntlets sit just under each Night Master.)*
 
 ### Arrival route: the Red Carpet Pier
 The Night Ferry no longer docks at the Lobby's doors. It docks at the far end of the **Red Carpet Pier**: a long boardwalk of red carpet, velvet ropes and spotlights over the clouds, with "tall grass" of popcorn drifts and coming-attraction posters that whisper.

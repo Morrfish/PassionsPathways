@@ -468,7 +468,7 @@ window.TB = window.TB || {};
       const rows = [];
       if (TB.flag("HOL_M05_DONE") && !TB.flag("HOL_SHARD")) rows.push({ label: "○ Take back the Mystery Taleshard", sub: !TB.flag("HOL_OM_IN") ? "Professor Fogg's Dive Bell, on the Morrowby dock" : !TB.flag("HOL_OM_GRUNTS") ? "Old Morrow: the Drowned Market" : "Old Morrow: the Dream Hall, east" });
       if (TB.flag("HOL_SHARD") && (!TB.flag("HOL_PACT_SANGUINAR") || !TB.flag("HOL_PACT_CTHALOTH"))) {
-        rows.push({ label: "Sovereign Trials", sub: "Old Man Barrow tells the legend at Barrow's Rest (north of Lamplight Lane, needs the Spark Seal)", dim: true });
+        rows.push({ label: "Sovereign Trials", sub: "Old Man Barrow tells the legend at Barrow's Rest (north of Lamplight Lane, needs the Storm Seal)", dim: true });
         rows.push({ label: (TB.flag("HOL_CREST_COUNT") ? "✓ " : "○ ") + "Crest of the Count", sub: "Greaves, in Castle Nocturne, has an invitation", dim: TB.flag("HOL_CREST_COUNT") });
         rows.push({ label: (TB.flag("HOL_CREST_DEEP") ? "✓ " : "○ ") + "Crest of the Deep", sub: "Ring the five bells in Old Morrow's Bell Tower", right: Object.keys(S().holBells || {}).length + " / 5", dim: TB.flag("HOL_CREST_DEEP") });
         rows.push({ label: (TB.flag("HOL_PACT_SANGUINAR") ? "✓ " : "○ ") + "Sanguinar's Trial", sub: "The Moonlit Ballroom, Castle Nocturne. Win before dawn.", dim: TB.flag("HOL_PACT_SANGUINAR") });
