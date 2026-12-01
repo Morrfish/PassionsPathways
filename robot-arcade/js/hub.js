@@ -6,7 +6,7 @@
   const $ = s => document.querySelector(s);
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const box = $('#acct'), modal = $('#modal'), mbox = $('#modal .box'), fileIn = $('#fileIn');
-  const TOTAL_PRIZES = (window.PRIZES || []).length || 40, CRANE_MISSIONS = 10, ROVER_MISSIONS = 12;
+  const TOTAL_PRIZES = (window.PRIZES || []).length || 40, CRANE_MISSIONS = 9, ROVER_MISSIONS = 12;
   let view = 'pick', picked = null, teacherOpen = false;
   const next = new URLSearchParams(location.search).get('next');
 
@@ -84,7 +84,7 @@
   function renderMe(me) {
     const p = Accounts.get(me), s = Accounts.summary(me);
     box.innerHTML = `<h2>👋 Hi, ${esc(p.name)}!</h2><p>Pick a game below. Your progress saves on this computer as you play.</p>
-      <div class="stats"><span>🏆 ${s.prizes} / ${TOTAL_PRIZES} prizes</span><span>🏗️ ${s.craneStars} crane stars (${s.craneDone} / ${CRANE_MISSIONS} levels)</span><span>🚀 ${s.roverStars} rover stars (${s.roverDone} / ${ROVER_MISSIONS} missions)</span></div>
+      <div class="stats"><span>🏆 ${s.prizes} / ${TOTAL_PRIZES} prizes</span><span>🏗️ ${s.craneStars} crane stars (${s.craneDone} / ${CRANE_MISSIONS} jobs)</span><span>🚀 ${s.roverStars} rover stars (${s.roverDone} / ${ROVER_MISSIONS} missions)</span></div>
       <div class="row"><button class="run" type="button" id="saveF">💾 Save my progress</button><button type="button" id="loadF">📂 Load a progress file</button><button type="button" id="chPw">🔑 Change password</button><button type="button" id="out">Sign out</button></div>
       ${certBox(me)}
       <p class="save">💡 <b>Save your progress at the end of every class.</b> It downloads a small file. Keep it in your Google Drive or school folder. Next time, if anything is missing (or you're on a different computer), choose <b>Load a progress file</b> and pick it.</p>`;
@@ -107,7 +107,7 @@
       <h3>🎓 Robot Arcade certificate <small>${st.count} / 3 games finished</small></h3>
       <ul>
         ${row(st.claw.done, '🕹️', 'Code Claw', `collect all ${st.claw.need} prizes (${Math.min(st.claw.have, st.claw.need)} / ${st.claw.need})`)}
-        ${row(st.crane.done, '🏗️', 'Crane Crew', `finish all ${st.crane.need} levels, Free Build too (${st.crane.have} / ${st.crane.need})`)}
+        ${row(st.crane.done, '🏗️', 'Crane Crew', `finish all ${st.crane.need} jobs (${st.crane.have} / ${st.crane.need})`)}
         ${row(st.rover.done, '🚀', 'Rover Run', `finish all ${st.rover.need} missions (${st.rover.have} / ${st.rover.need})`)}
       </ul>
       <button type="button" id="certB" class="${st.all ? 'run' : ''}" ${st.all ? '' : 'disabled'}>${st.all ? '🎓 Get my certificate' : '🔒 Finish all three games to unlock'}</button>

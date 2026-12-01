@@ -118,12 +118,11 @@
     },
     {
       title: 'Free Build', par: 0, sandbox: true,
-      story: 'No boss, no set spots. Build anything you like, but to finish this level, build TWO towers that are different heights, like one 2 loads tall and one 3 loads tall.',
-      tip: 'Every load is 1 level tall, so a load set on another load sits at level 1, and the next one at level 2. Lower until the bottom touches, then unhook. Raise higher than a tower before you swing past it.',
-      loads: [['c1', 'crate', 0, 3], ['c2', 'crate', 270, 3], ['b1', 'block', 45, 5], ['b2', 'block', 90, 3], ['b3', 'block', 135, 5], ['p1', 'pipes', 180, 4], ['t1', 'toolbox', 225, 3], ['br', 'bricks', 270, 5], ['be', 'beam', 315, 4], ['ac', 'ac', 315, 6]],
+      story: 'No rules, no boss. Stack, sort and build whatever you want. Can you make a tower 5 tall?',
+      tip: 'Every load is 1 level tall. Loads have to be set down gently: lower until the bottom touches, then unhook.',
+      loads: [['c1', 'crate', 0, 3], ['c2', 'crate', 0, 3], ['b1', 'block', 45, 5], ['b2', 'block', 90, 3], ['b3', 'block', 135, 5], ['p1', 'pipes', 180, 4], ['t1', 'toolbox', 225, 3], ['br', 'bricks', 270, 5], ['be', 'beam', 315, 4], ['ac', 'ac', 315, 6]],
       structs: [{ type: 'pad', at: [90, 6] }, { type: 'pad', at: [180, 6] }, { type: 'building', at: [225, 6], top: 3 }],
-      goals: [{ towers: [2, 3], text: 'Two towers of different heights (each at least 2 tall)' }],
-      solution: 'trolley out 1\nlower 9\nhook\nraise 2\nrotate left 90\nlower 1\nunhook\nrotate left 135\nlower 1\nhook\nraise 2\nrotate left 45\nlower 1\nunhook\nrotate left 45\ntrolley out 1\nlower 1\nhook\nraise 3\ntrolley in 1\nrotate right 45\nlower 1\nunhook'
+      goals: []
     }
   ];
 
@@ -376,7 +375,6 @@ hook
     });
     goalMarks = [];
     mission.goals.forEach(g => {
-      if (!g.at) return; // a free goal (Free Build towers) has no spot to mark
       const p = posOf(g.at[0], g.at[1]);
       const lvl = g.level != null ? g.level : surfAt(p.x, p.z).top;
       const ring = new THREE.Mesh(new THREE.RingGeometry(0.62, 0.78, 4, 1), new THREE.MeshBasicMaterial({ color: 0x3dff7a, transparent: true, opacity: .9, side: THREE.DoubleSide, depthWrite: false }));
@@ -413,15 +411,7 @@ hook
   }
 
   /* ---------------- goals ---------------- */
-  // towers: each top load counts the loads stacked under it
-  function towerHeights() {
-    const live = loads.filter(L => L !== carried && !L.broken);
-    const below = L => live.filter(o => o !== L && o.level < L.level && Math.hypot(o.x - L.x, o.z - L.z) < 0.5).length;
-    const tops = live.filter(L => !live.some(o => o !== L && o.level > L.level && Math.hypot(o.x - L.x, o.z - L.z) < 0.5));
-    return tops.map(L => below(L) + 1).filter(h => h >= 2);
-  }
   function goalDone(g) {
-    if (g.towers) { const hs = new Set(towerHeights()); return hs.size >= 2; }
     const p = posOf(g.at[0], g.at[1]);
     const near = L => L !== carried && !L.broken && Math.hypot(L.x - p.x, L.z - p.z) < 0.4;
     if (g.load) { const L = loads.find(l => l.id === g.load); return !!L && near(L) && L.level === g.level; }
@@ -565,7 +555,7 @@ hook
       if (!res.ok || !mission.goals.length) { if (res.ok) sh.log('✔ Program finished.', 'info'); return; }
       const done = mission.goals.filter(goalDone).length;
       if (done < mission.goals.length) { sh.log('Program finished, but ' + (mission.goals.length - done) + ' job' + (mission.goals.length - done > 1 ? 's are' : ' is') + ' not done yet.', 'warn'); return; }
-      const stars = !mission.par || res.lines <= mission.par ? 3 : res.lines <= mission.par + 4 ? 2 : 1;
+      const stars = res.lines <= mission.par ? 3 : res.lines <= mission.par + 4 ? 2 : 1;
       if (!progress[mission.title] || stars > progress[mission.title]) { progress[mission.title] = stars; RA.store.set('crane.progress', progress); }
       RA.sfx.win();
       sh.log('🎉 Mission complete in ' + res.lines + ' lines!', 'ok');

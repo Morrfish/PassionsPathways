@@ -1,9 +1,9 @@
 /* Robot Code Arcade completion certificate: what counts as "finished", and drawing the certificate.
-   Code Claw: every prize in js/prizes.js. Crane Crew: all 10 levels, Free Build included.
+   Code Claw: every prize in js/prizes.js. Crane Crew: all 9 jobs (Free Build has no goal, so it is not counted).
    Rover Run: all 12 missions. Change the numbers in NEED if missions are added. */
 (function () {
   'use strict';
-  const NEED = { prizes: (window.PRIZES || []).length || 40, crane: 10, rover: 12 };
+  const NEED = { prizes: (window.PRIZES || []).length || 40, crane: 9, rover: 12 };
 
   function status(summary) {
     const claw = { have: summary.prizes, need: NEED.prizes }, crane = { have: summary.craneDone, need: NEED.crane }, rover = { have: summary.roverDone, need: NEED.rover };
@@ -59,7 +59,7 @@
     // three game badges
     const games = [
       ['🕹️', 'Code Claw', 'all ' + stats.prizes + ' prizes collected'],
-      ['🏗️', 'Crane Crew', stats.craneDone + ' levels · ' + stats.craneStars + ' ★'],
+      ['🏗️', 'Crane Crew', stats.craneDone + ' jobs · ' + stats.craneStars + ' ★'],
       ['🚀', 'Rover Run', stats.roverDone + ' missions · ' + stats.roverStars + ' ★']
     ];
     const bw = 380, gap = 44, bx0 = (W - (3 * bw + 2 * gap)) / 2, by = 730, bh = 200;
