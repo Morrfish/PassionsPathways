@@ -10402,6 +10402,207 @@ Final size: 512 x 768. File: `assets/npcs/hollowmere/NPC-HOL-154-B_yeti_spotter_
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Full-body trainer battle sprite: the whole character from head to feet, 3/4 front view turned toward the LEFT (they stand on the enemy side of the battle screen and face the player), a confident signature pose, chunky RPG proportions matching the overworld sprite, plain white background, no shadow. Character: Yeti Spotter Yvonne. Look: a mountain spotter in a furry parka with snow goggles and a camera with a giant lens. Match the walking sheet NPC-HOL-154-W. Realm: Hollowmere (a foggy cryptid country: pine woods, a misty loch, swamps, log-cabin towns, a crooked gothic village with a castle and storm tower, a snowy mountain, campfire light). Realm colors: misty green, swamp brown, moonlight blue and campfire orange.
 ```
 
+**NPC-SAK-200-W: Grandma Fumiko: walking sheet**  
+Final size: 384 x 576 (9 frames of 128 x 192). File: `assets/npcs/sakuraden/NPC-SAK-200-W_grandma_fumiko.png`  
+_Game NPC id: eg_fumiko._
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Overworld walking sprite sheet for a top-down monster-collecting RPG, seen from a high top-down 3/4 overhead camera like the classic handheld monster RPGs. Chunky proportions: big head (about one third of the body height), short body, readable at small size. GRID: 3 ROWS x 3 COLUMNS, every cell the same size and 2 wide by 3 tall, the character centered in each cell with the feet on the same baseline near the bottom of the cell. Row 1: facing DOWN (toward the viewer). Row 2: facing UP (back to the viewer). Row 3: facing LEFT (the game mirrors it to make RIGHT). Columns: (1) standing still, (2) walking, left foot forward, (3) walking, right foot forward. Same outfit, colors and size in every frame. No shadow under the feet (the game adds one). Character: Grandma Fumiko. Look: a tiny, sprightly old woman with white hair in a bun held by a cherry-blossom pin, a pink-and-plum kimono with a short apron, a wooden cane and a little notebook of clues; she does heroic poses and her back cracks. Realm: Sakuraden (an anime-inspired land: cherry blossoms that never stop falling, pagodas, dojos, torii gates, stone lanterns, bamboo, rice paddies, and a neon city of tower blocks and monorails). Realm colors: cherry-blossom pink, neon cyan, ink black and gold. If this character is a nod to a famous character type, keep only the general idea and invent everything else: a new outfit, new colors, a new hairstyle and new props, with no signature costume, emblem, logo or color combination of any existing character.
+```
+
+**NPC-SAK-200-P: Grandma Fumiko: portrait**  
+Final size: 512 x 512. File: `assets/npcs/sakuraden/NPC-SAK-200-P_grandma_fumiko.png`
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Dialogue portrait for the text box: head-and-shoulders bust, body turned 3/4 toward the RIGHT of the image (the portrait sits at the left end of the dialogue box and looks into it), eyes toward the viewer, clear readable face, chunky RPG proportions that match the overworld sprite. Fill most of a square, top of the head near the top edge, shoulders cut off by the bottom edge. Plain white background, no frame. Character: Grandma Fumiko. Look: a tiny, sprightly old woman with white hair in a bun held by a cherry-blossom pin, a pink-and-plum kimono with a short apron, a wooden cane and a little notebook of clues; she does heroic poses and her back cracks. Match the walking sheet NPC-SAK-200-W. Realm: Sakuraden (an anime-inspired land: cherry blossoms that never stop falling, pagodas, dojos, torii gates, stone lanterns, bamboo, rice paddies, and a neon city of tower blocks and monorails). Realm colors: cherry-blossom pink, neon cyan, ink black and gold.
+```
+
+**NPC-CAP-169-W: Ember Okafor: walking sheet**  
+Final size: 384 x 576 (9 frames of 128 x 192). File: `assets/npcs/capeworth/NPC-CAP-169-W_ember_okafor.png`  
+_Game NPC id: eg_ember._
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Overworld walking sprite sheet for a top-down monster-collecting RPG, seen from a high top-down 3/4 overhead camera like the classic handheld monster RPGs. Chunky proportions: big head (about one third of the body height), short body, readable at small size. GRID: 3 ROWS x 3 COLUMNS, every cell the same size and 2 wide by 3 tall, the character centered in each cell with the feet on the same baseline near the bottom of the cell. Row 1: facing DOWN (toward the viewer). Row 2: facing UP (back to the viewer). Row 3: facing LEFT (the game mirrors it to make RIGHT). Columns: (1) standing still, (2) walking, left foot forward, (3) walking, right foot forward. Same outfit, colors and size in every frame. No shadow under the feet (the game adds one). Character: Ember Okafor. Look: a retired hero in her forties with short natural hair, a faded red-gold flight jacket with a phoenix patch, a scarf, warm sad eyes; she holds a big egg wrapped in a blanket. Realm: Capeworth (a comic-book city: bold ink outlines, halftone dot shading, skyscrapers, rooftops with water towers, rainy crime alleys, a science district, harbor docks). Realm colors: comic-book primaries (red, blue, yellow), halftone dots, bold ink outlines. If this character is a nod to a famous character type, keep only the general idea and invent everything else: a new outfit, new colors, a new hairstyle and new props, with no signature costume, emblem, logo or color combination of any existing character.
+```
+
+**NPC-CAP-169-P: Ember Okafor: portrait**  
+Final size: 512 x 512. File: `assets/npcs/capeworth/NPC-CAP-169-P_ember_okafor.png`
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Dialogue portrait for the text box: head-and-shoulders bust, body turned 3/4 toward the RIGHT of the image (the portrait sits at the left end of the dialogue box and looks into it), eyes toward the viewer, clear readable face, chunky RPG proportions that match the overworld sprite. Fill most of a square, top of the head near the top edge, shoulders cut off by the bottom edge. Plain white background, no frame. Character: Ember Okafor. Look: a retired hero in her forties with short natural hair, a faded red-gold flight jacket with a phoenix patch, a scarf, warm sad eyes; she holds a big egg wrapped in a blanket. Match the walking sheet NPC-CAP-169-W. Realm: Capeworth (a comic-book city: bold ink outlines, halftone dot shading, skyscrapers, rooftops with water towers, rainy crime alleys, a science district, harbor docks). Realm colors: comic-book primaries (red, blue, yellow), halftone dots, bold ink outlines.
+```
+
+**NPC-CAP-170-W: Dr. Mira Serene: walking sheet**  
+Final size: 384 x 576 (9 frames of 128 x 192). File: `assets/npcs/capeworth/NPC-CAP-170-W_dr_mira_serene.png`  
+_Game NPC id: eg_serene._
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Overworld walking sprite sheet for a top-down monster-collecting RPG, seen from a high top-down 3/4 overhead camera like the classic handheld monster RPGs. Chunky proportions: big head (about one third of the body height), short body, readable at small size. GRID: 3 ROWS x 3 COLUMNS, every cell the same size and 2 wide by 3 tall, the character centered in each cell with the feet on the same baseline near the bottom of the cell. Row 1: facing DOWN (toward the viewer). Row 2: facing UP (back to the viewer). Row 3: facing LEFT (the game mirrors it to make RIGHT). Columns: (1) standing still, (2) walking, left foot forward, (3) walking, right foot forward. Same outfit, colors and size in every frame. No shadow under the feet (the game adds one). Character: Dr. Mira Serene. Look: a soft-spoken scientist with a long white lab coat over a mint-green sweater, round glasses, hair in a calm low bun, a clipboard held against her chest, a finger always near her lips (shh). Realm: Capeworth (a comic-book city: bold ink outlines, halftone dot shading, skyscrapers, rooftops with water towers, rainy crime alleys, a science district, harbor docks). Realm colors: comic-book primaries (red, blue, yellow), halftone dots, bold ink outlines. If this character is a nod to a famous character type, keep only the general idea and invent everything else: a new outfit, new colors, a new hairstyle and new props, with no signature costume, emblem, logo or color combination of any existing character.
+```
+
+**NPC-CAP-170-P: Dr. Mira Serene: portrait**  
+Final size: 512 x 512. File: `assets/npcs/capeworth/NPC-CAP-170-P_dr_mira_serene.png`
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Dialogue portrait for the text box: head-and-shoulders bust, body turned 3/4 toward the RIGHT of the image (the portrait sits at the left end of the dialogue box and looks into it), eyes toward the viewer, clear readable face, chunky RPG proportions that match the overworld sprite. Fill most of a square, top of the head near the top edge, shoulders cut off by the bottom edge. Plain white background, no frame. Character: Dr. Mira Serene. Look: a soft-spoken scientist with a long white lab coat over a mint-green sweater, round glasses, hair in a calm low bun, a clipboard held against her chest, a finger always near her lips (shh). Match the walking sheet NPC-CAP-170-W. Realm: Capeworth (a comic-book city: bold ink outlines, halftone dot shading, skyscrapers, rooftops with water towers, rainy crime alleys, a science district, harbor docks). Realm colors: comic-book primaries (red, blue, yellow), halftone dots, bold ink outlines.
+```
+
+**NPC-CAP-171-W: Street Tough: walking sheet**  
+Final size: 384 x 576 (9 frames of 128 x 192). File: `assets/npcs/capeworth/NPC-CAP-171-W_street_tough.png`  
+_Game NPC id: eg_gangs._
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Overworld walking sprite sheet for a top-down monster-collecting RPG, seen from a high top-down 3/4 overhead camera like the classic handheld monster RPGs. Chunky proportions: big head (about one third of the body height), short body, readable at small size. GRID: 3 ROWS x 3 COLUMNS, every cell the same size and 2 wide by 3 tall, the character centered in each cell with the feet on the same baseline near the bottom of the cell. Row 1: facing DOWN (toward the viewer). Row 2: facing UP (back to the viewer). Row 3: facing LEFT (the game mirrors it to make RIGHT). Columns: (1) standing still, (2) walking, left foot forward, (3) walking, right foot forward. Same outfit, colors and size in every frame. No shadow under the feet (the game adds one). Character: Street Tough. Look: a loud teenage street tough in a sleeveless denim jacket covered in patches, spiky hair, arms crossed, standing in a parking spot like he owns it. Realm: Capeworth (a comic-book city: bold ink outlines, halftone dot shading, skyscrapers, rooftops with water towers, rainy crime alleys, a science district, harbor docks). Realm colors: comic-book primaries (red, blue, yellow), halftone dots, bold ink outlines. If this character is a nod to a famous character type, keep only the general idea and invent everything else: a new outfit, new colors, a new hairstyle and new props, with no signature costume, emblem, logo or color combination of any existing character.
+```
+
+**NPC-CAP-171-P: Street Tough: portrait**  
+Final size: 512 x 512. File: `assets/npcs/capeworth/NPC-CAP-171-P_street_tough.png`
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Dialogue portrait for the text box: head-and-shoulders bust, body turned 3/4 toward the RIGHT of the image (the portrait sits at the left end of the dialogue box and looks into it), eyes toward the viewer, clear readable face, chunky RPG proportions that match the overworld sprite. Fill most of a square, top of the head near the top edge, shoulders cut off by the bottom edge. Plain white background, no frame. Character: Street Tough. Look: a loud teenage street tough in a sleeveless denim jacket covered in patches, spiky hair, arms crossed, standing in a parking spot like he owns it. Match the walking sheet NPC-CAP-171-W. Realm: Capeworth (a comic-book city: bold ink outlines, halftone dot shading, skyscrapers, rooftops with water towers, rainy crime alleys, a science district, harbor docks). Realm colors: comic-book primaries (red, blue, yellow), halftone dots, bold ink outlines.
+```
+
+**NPC-CAP-172-W: Rooftop Bully Brad: walking sheet**  
+Final size: 384 x 576 (9 frames of 128 x 192). File: `assets/npcs/capeworth/NPC-CAP-172-W_rooftop_bully_brad.png`  
+_Game NPC id: eg_bully._
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Overworld walking sprite sheet for a top-down monster-collecting RPG, seen from a high top-down 3/4 overhead camera like the classic handheld monster RPGs. Chunky proportions: big head (about one third of the body height), short body, readable at small size. GRID: 3 ROWS x 3 COLUMNS, every cell the same size and 2 wide by 3 tall, the character centered in each cell with the feet on the same baseline near the bottom of the cell. Row 1: facing DOWN (toward the viewer). Row 2: facing UP (back to the viewer). Row 3: facing LEFT (the game mirrors it to make RIGHT). Columns: (1) standing still, (2) walking, left foot forward, (3) walking, right foot forward. Same outfit, colors and size in every frame. No shadow under the feet (the game adds one). Character: Rooftop Bully Brad. Look: a big smirking teenage bully in a backwards cap and an oversized sports jersey, chewing gum, cracking his knuckles. Realm: Capeworth (a comic-book city: bold ink outlines, halftone dot shading, skyscrapers, rooftops with water towers, rainy crime alleys, a science district, harbor docks). Realm colors: comic-book primaries (red, blue, yellow), halftone dots, bold ink outlines. If this character is a nod to a famous character type, keep only the general idea and invent everything else: a new outfit, new colors, a new hairstyle and new props, with no signature costume, emblem, logo or color combination of any existing character.
+```
+
+**NPC-CAP-172-P: Rooftop Bully Brad: portrait**  
+Final size: 512 x 512. File: `assets/npcs/capeworth/NPC-CAP-172-P_rooftop_bully_brad.png`
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Dialogue portrait for the text box: head-and-shoulders bust, body turned 3/4 toward the RIGHT of the image (the portrait sits at the left end of the dialogue box and looks into it), eyes toward the viewer, clear readable face, chunky RPG proportions that match the overworld sprite. Fill most of a square, top of the head near the top edge, shoulders cut off by the bottom edge. Plain white background, no frame. Character: Rooftop Bully Brad. Look: a big smirking teenage bully in a backwards cap and an oversized sports jersey, chewing gum, cracking his knuckles. Match the walking sheet NPC-CAP-172-W. Realm: Capeworth (a comic-book city: bold ink outlines, halftone dot shading, skyscrapers, rooftops with water towers, rainy crime alleys, a science district, harbor docks). Realm colors: comic-book primaries (red, blue, yellow), halftone dots, bold ink outlines.
+```
+
+**NPC-CAP-172-B: Rooftop Bully Brad: battle sprite**  
+Final size: 512 x 768. File: `assets/npcs/capeworth/NPC-CAP-172-B_rooftop_bully_brad.png`
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Full-body trainer battle sprite: the whole character from head to feet, 3/4 front view turned toward the LEFT (they stand on the enemy side of the battle screen and face the player), a confident signature pose, chunky RPG proportions matching the overworld sprite, plain white background, no shadow. Character: Rooftop Bully Brad. Look: a big smirking teenage bully in a backwards cap and an oversized sports jersey, chewing gum, cracking his knuckles. Match the walking sheet NPC-CAP-172-W. Realm: Capeworth (a comic-book city: bold ink outlines, halftone dot shading, skyscrapers, rooftops with water towers, rainy crime alleys, a science district, harbor docks). Realm colors: comic-book primaries (red, blue, yellow), halftone dots, bold ink outlines.
+```
+
+**NPC-CAP-173-W: Judge Verity Gavelle: walking sheet**  
+Final size: 384 x 576 (9 frames of 128 x 192). File: `assets/npcs/capeworth/NPC-CAP-173-W_judge_verity_gavelle.png`  
+_Game NPC id: eg_gavelle._
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Overworld walking sprite sheet for a top-down monster-collecting RPG, seen from a high top-down 3/4 overhead camera like the classic handheld monster RPGs. Chunky proportions: big head (about one third of the body height), short body, readable at small size. GRID: 3 ROWS x 3 COLUMNS, every cell the same size and 2 wide by 3 tall, the character centered in each cell with the feet on the same baseline near the bottom of the cell. Row 1: facing DOWN (toward the viewer). Row 2: facing UP (back to the viewer). Row 3: facing LEFT (the game mirrors it to make RIGHT). Columns: (1) standing still, (2) walking, left foot forward, (3) walking, right foot forward. Same outfit, colors and size in every frame. No shadow under the feet (the game adds one). Character: Judge Verity Gavelle. Look: a strict but fair older judge in a black robe with a white lace collar, silver hair in a tight bun, holding a wooden gavel she taps on everything. Realm: Capeworth (a comic-book city: bold ink outlines, halftone dot shading, skyscrapers, rooftops with water towers, rainy crime alleys, a science district, harbor docks). Realm colors: comic-book primaries (red, blue, yellow), halftone dots, bold ink outlines. If this character is a nod to a famous character type, keep only the general idea and invent everything else: a new outfit, new colors, a new hairstyle and new props, with no signature costume, emblem, logo or color combination of any existing character.
+```
+
+**NPC-CAP-173-P: Judge Verity Gavelle: portrait**  
+Final size: 512 x 512. File: `assets/npcs/capeworth/NPC-CAP-173-P_judge_verity_gavelle.png`
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Dialogue portrait for the text box: head-and-shoulders bust, body turned 3/4 toward the RIGHT of the image (the portrait sits at the left end of the dialogue box and looks into it), eyes toward the viewer, clear readable face, chunky RPG proportions that match the overworld sprite. Fill most of a square, top of the head near the top edge, shoulders cut off by the bottom edge. Plain white background, no frame. Character: Judge Verity Gavelle. Look: a strict but fair older judge in a black robe with a white lace collar, silver hair in a tight bun, holding a wooden gavel she taps on everything. Match the walking sheet NPC-CAP-173-W. Realm: Capeworth (a comic-book city: bold ink outlines, halftone dot shading, skyscrapers, rooftops with water towers, rainy crime alleys, a science district, harbor docks). Realm colors: comic-book primaries (red, blue, yellow), halftone dots, bold ink outlines.
+```
+
+**NPC-TOO-183-W: Miss Pencilworth: walking sheet**  
+Final size: 384 x 576 (9 frames of 128 x 192). File: `assets/npcs/toonvale/NPC-TOO-183-W_miss_pencilworth.png`  
+_Game NPC id: eg_pencilworth._
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Overworld walking sprite sheet for a top-down monster-collecting RPG, seen from a high top-down 3/4 overhead camera like the classic handheld monster RPGs. Chunky proportions: big head (about one third of the body height), short body, readable at small size. GRID: 3 ROWS x 3 COLUMNS, every cell the same size and 2 wide by 3 tall, the character centered in each cell with the feet on the same baseline near the bottom of the cell. Row 1: facing DOWN (toward the viewer). Row 2: facing UP (back to the viewer). Row 3: facing LEFT (the game mirrors it to make RIGHT). Columns: (1) standing still, (2) walking, left foot forward, (3) walking, right foot forward. Same outfit, colors and size in every frame. No shadow under the feet (the game adds one). Character: Miss Pencilworth. Look: a tiny old animator lady in a black beret and a paint-smudged smock over a striped shirt, a pencil worn down to a stub behind one ear, drawn in thick bouncy cartoon ink lines. Realm: Toonvale (a cartoon world laid out by animation era: 1910s-1930s black-and-white rubber-hose towns first, then 1940s color splashes, 1950s desert roads, 1990s seafloor towns and finally a shiny modern animated-movie studio. Squash-and-stretch shapes, wobbly lines). Realm colors: bright saturated cartoon colors with thick black outlines. If this character is a nod to a famous character type, keep only the general idea and invent everything else: a new outfit, new colors, a new hairstyle and new props, with no signature costume, emblem, logo or color combination of any existing character.
+```
+
+**NPC-TOO-183-P: Miss Pencilworth: portrait**  
+Final size: 512 x 512. File: `assets/npcs/toonvale/NPC-TOO-183-P_miss_pencilworth.png`
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Dialogue portrait for the text box: head-and-shoulders bust, body turned 3/4 toward the RIGHT of the image (the portrait sits at the left end of the dialogue box and looks into it), eyes toward the viewer, clear readable face, chunky RPG proportions that match the overworld sprite. Fill most of a square, top of the head near the top edge, shoulders cut off by the bottom edge. Plain white background, no frame. Character: Miss Pencilworth. Look: a tiny old animator lady in a black beret and a paint-smudged smock over a striped shirt, a pencil worn down to a stub behind one ear, drawn in thick bouncy cartoon ink lines. Match the walking sheet NPC-TOO-183-W. Realm: Toonvale (a cartoon world laid out by animation era: 1910s-1930s black-and-white rubber-hose towns first, then 1940s color splashes, 1950s desert roads, 1990s seafloor towns and finally a shiny modern animated-movie studio. Squash-and-stretch shapes, wobbly lines). Realm colors: bright saturated cartoon colors with thick black outlines.
+```
+
+**NPC-MAR-100-W: Mayor Shoreham: walking sheet**  
+Final size: 384 x 576 (9 frames of 128 x 192). File: `assets/npcs/marquee/NPC-MAR-100-W_mayor_shoreham.png`  
+_Game NPC id: eg_shoreham._
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Overworld walking sprite sheet for a top-down monster-collecting RPG, seen from a high top-down 3/4 overhead camera like the classic handheld monster RPGs. Chunky proportions: big head (about one third of the body height), short body, readable at small size. GRID: 3 ROWS x 3 COLUMNS, every cell the same size and 2 wide by 3 tall, the character centered in each cell with the feet on the same baseline near the bottom of the cell. Row 1: facing DOWN (toward the viewer). Row 2: facing UP (back to the viewer). Row 3: facing LEFT (the game mirrors it to make RIGHT). Columns: (1) standing still, (2) walking, left foot forward, (3) walking, right foot forward. Same outfit, colors and size in every frame. No shadow under the feet (the game adds one). Character: Mayor Shoreham. Look: a cheerful beach-town mayor in a loud yellow Hawaiian shirt, a white sun hat, blue shorts, a mayor's sash, a huge forced smile, pointing AWAY from the sea. Realm: The Midnight Marquee (a horror-movie realm of floating cloud islands under a blood-red moon, each island a movie set (summer camp, suburb, dollhouse, carnival, video store, farmhouse and cornfield, mall, arctic outpost, beach town), joined by rope bridges and cable cars. Spooky-fun, never gory). Realm colors: blood-moon red, midnight purple, old-film sepia and flickering projector white. If this character is a nod to a famous character type, keep only the general idea and invent everything else: a new outfit, new colors, a new hairstyle and new props, with no signature costume, emblem, logo or color combination of any existing character.
+```
+
+**NPC-MAR-100-P: Mayor Shoreham: portrait**  
+Final size: 512 x 512. File: `assets/npcs/marquee/NPC-MAR-100-P_mayor_shoreham.png`
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Dialogue portrait for the text box: head-and-shoulders bust, body turned 3/4 toward the RIGHT of the image (the portrait sits at the left end of the dialogue box and looks into it), eyes toward the viewer, clear readable face, chunky RPG proportions that match the overworld sprite. Fill most of a square, top of the head near the top edge, shoulders cut off by the bottom edge. Plain white background, no frame. Character: Mayor Shoreham. Look: a cheerful beach-town mayor in a loud yellow Hawaiian shirt, a white sun hat, blue shorts, a mayor's sash, a huge forced smile, pointing AWAY from the sea. Match the walking sheet NPC-MAR-100-W. Realm: The Midnight Marquee (a horror-movie realm of floating cloud islands under a blood-red moon, each island a movie set (summer camp, suburb, dollhouse, carnival, video store, farmhouse and cornfield, mall, arctic outpost, beach town), joined by rope bridges and cable cars. Spooky-fun, never gory). Realm colors: blood-moon red, midnight purple, old-film sepia and flickering projector white.
+```
+
+**NPC-MAR-101-W: Lifeguard Marlo Pike: walking sheet**  
+Final size: 384 x 576 (9 frames of 128 x 192). File: `assets/npcs/marquee/NPC-MAR-101-W_lifeguard_marlo_pike.png`  
+_Game NPC id: eg_marlo._
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Overworld walking sprite sheet for a top-down monster-collecting RPG, seen from a high top-down 3/4 overhead camera like the classic handheld monster RPGs. Chunky proportions: big head (about one third of the body height), short body, readable at small size. GRID: 3 ROWS x 3 COLUMNS, every cell the same size and 2 wide by 3 tall, the character centered in each cell with the feet on the same baseline near the bottom of the cell. Row 1: facing DOWN (toward the viewer). Row 2: facing UP (back to the viewer). Row 3: facing LEFT (the game mirrors it to make RIGHT). Columns: (1) standing still, (2) walking, left foot forward, (3) walking, right foot forward. Same outfit, colors and size in every frame. No shadow under the feet (the game adds one). Character: Lifeguard Marlo Pike. Look: a no-nonsense lifeguard in a red lifeguard swimsuit-top and white shorts, mirrored sunglasses, a whistle on a cord, a red rescue float under one arm. Realm: The Midnight Marquee (a horror-movie realm of floating cloud islands under a blood-red moon, each island a movie set (summer camp, suburb, dollhouse, carnival, video store, farmhouse and cornfield, mall, arctic outpost, beach town), joined by rope bridges and cable cars. Spooky-fun, never gory). Realm colors: blood-moon red, midnight purple, old-film sepia and flickering projector white. If this character is a nod to a famous character type, keep only the general idea and invent everything else: a new outfit, new colors, a new hairstyle and new props, with no signature costume, emblem, logo or color combination of any existing character.
+```
+
+**NPC-MAR-101-P: Lifeguard Marlo Pike: portrait**  
+Final size: 512 x 512. File: `assets/npcs/marquee/NPC-MAR-101-P_lifeguard_marlo_pike.png`
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Dialogue portrait for the text box: head-and-shoulders bust, body turned 3/4 toward the RIGHT of the image (the portrait sits at the left end of the dialogue box and looks into it), eyes toward the viewer, clear readable face, chunky RPG proportions that match the overworld sprite. Fill most of a square, top of the head near the top edge, shoulders cut off by the bottom edge. Plain white background, no frame. Character: Lifeguard Marlo Pike. Look: a no-nonsense lifeguard in a red lifeguard swimsuit-top and white shorts, mirrored sunglasses, a whistle on a cord, a red rescue float under one arm. Match the walking sheet NPC-MAR-101-W. Realm: The Midnight Marquee (a horror-movie realm of floating cloud islands under a blood-red moon, each island a movie set (summer camp, suburb, dollhouse, carnival, video store, farmhouse and cornfield, mall, arctic outpost, beach town), joined by rope bridges and cable cars. Spooky-fun, never gory). Realm colors: blood-moon red, midnight purple, old-film sepia and flickering projector white.
+```
+
+**NPC-MAR-102-W: Gaffer Mullins: walking sheet**  
+Final size: 384 x 576 (9 frames of 128 x 192). File: `assets/npcs/marquee/NPC-MAR-102-W_gaffer_mullins.png`  
+_Game NPC id: eg_mullins._
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Overworld walking sprite sheet for a top-down monster-collecting RPG, seen from a high top-down 3/4 overhead camera like the classic handheld monster RPGs. Chunky proportions: big head (about one third of the body height), short body, readable at small size. GRID: 3 ROWS x 3 COLUMNS, every cell the same size and 2 wide by 3 tall, the character centered in each cell with the feet on the same baseline near the bottom of the cell. Row 1: facing DOWN (toward the viewer). Row 2: facing UP (back to the viewer). Row 3: facing LEFT (the game mirrors it to make RIGHT). Columns: (1) standing still, (2) walking, left foot forward, (3) walking, right foot forward. Same outfit, colors and size in every frame. No shadow under the feet (the game adds one). Character: Gaffer Mullins. Look: a weathered old fisherman with a white beard, a yellow rain hat and slicker over a navy sweater, rubber boots, a coil of rope and a small barrel on his shoulder. Realm: The Midnight Marquee (a horror-movie realm of floating cloud islands under a blood-red moon, each island a movie set (summer camp, suburb, dollhouse, carnival, video store, farmhouse and cornfield, mall, arctic outpost, beach town), joined by rope bridges and cable cars. Spooky-fun, never gory). Realm colors: blood-moon red, midnight purple, old-film sepia and flickering projector white. If this character is a nod to a famous character type, keep only the general idea and invent everything else: a new outfit, new colors, a new hairstyle and new props, with no signature costume, emblem, logo or color combination of any existing character.
+```
+
+**NPC-MAR-102-P: Gaffer Mullins: portrait**  
+Final size: 512 x 512. File: `assets/npcs/marquee/NPC-MAR-102-P_gaffer_mullins.png`
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Dialogue portrait for the text box: head-and-shoulders bust, body turned 3/4 toward the RIGHT of the image (the portrait sits at the left end of the dialogue box and looks into it), eyes toward the viewer, clear readable face, chunky RPG proportions that match the overworld sprite. Fill most of a square, top of the head near the top edge, shoulders cut off by the bottom edge. Plain white background, no frame. Character: Gaffer Mullins. Look: a weathered old fisherman with a white beard, a yellow rain hat and slicker over a navy sweater, rubber boots, a coil of rope and a small barrel on his shoulder. Match the walking sheet NPC-MAR-102-W. Realm: The Midnight Marquee (a horror-movie realm of floating cloud islands under a blood-red moon, each island a movie set (summer camp, suburb, dollhouse, carnival, video store, farmhouse and cornfield, mall, arctic outpost, beach town), joined by rope bridges and cable cars. Spooky-fun, never gory). Realm colors: blood-moon red, midnight purple, old-film sepia and flickering projector white.
+```
+
+**NPC-MAR-103-W: Cloud Surfer Kai: walking sheet**  
+Final size: 384 x 576 (9 frames of 128 x 192). File: `assets/npcs/marquee/NPC-MAR-103-W_cloud_surfer_kai.png`  
+_Game NPC id: th_kai._
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Overworld walking sprite sheet for a top-down monster-collecting RPG, seen from a high top-down 3/4 overhead camera like the classic handheld monster RPGs. Chunky proportions: big head (about one third of the body height), short body, readable at small size. GRID: 3 ROWS x 3 COLUMNS, every cell the same size and 2 wide by 3 tall, the character centered in each cell with the feet on the same baseline near the bottom of the cell. Row 1: facing DOWN (toward the viewer). Row 2: facing UP (back to the viewer). Row 3: facing LEFT (the game mirrors it to make RIGHT). Columns: (1) standing still, (2) walking, left foot forward, (3) walking, right foot forward. Same outfit, colors and size in every frame. No shadow under the feet (the game adds one). Character: Cloud Surfer Kai. Look: a laid-back surfer with sun-bleached blond hair, a teal rash guard and orange board shorts, carrying a surfboard with a cloud painted on it. Realm: The Midnight Marquee (a horror-movie realm of floating cloud islands under a blood-red moon, each island a movie set (summer camp, suburb, dollhouse, carnival, video store, farmhouse and cornfield, mall, arctic outpost, beach town), joined by rope bridges and cable cars. Spooky-fun, never gory). Realm colors: blood-moon red, midnight purple, old-film sepia and flickering projector white. If this character is a nod to a famous character type, keep only the general idea and invent everything else: a new outfit, new colors, a new hairstyle and new props, with no signature costume, emblem, logo or color combination of any existing character.
+```
+
+**NPC-MAR-103-P: Cloud Surfer Kai: portrait**  
+Final size: 512 x 512. File: `assets/npcs/marquee/NPC-MAR-103-P_cloud_surfer_kai.png`
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Dialogue portrait for the text box: head-and-shoulders bust, body turned 3/4 toward the RIGHT of the image (the portrait sits at the left end of the dialogue box and looks into it), eyes toward the viewer, clear readable face, chunky RPG proportions that match the overworld sprite. Fill most of a square, top of the head near the top edge, shoulders cut off by the bottom edge. Plain white background, no frame. Character: Cloud Surfer Kai. Look: a laid-back surfer with sun-bleached blond hair, a teal rash guard and orange board shorts, carrying a surfboard with a cloud painted on it. Match the walking sheet NPC-MAR-103-W. Realm: The Midnight Marquee (a horror-movie realm of floating cloud islands under a blood-red moon, each island a movie set (summer camp, suburb, dollhouse, carnival, video store, farmhouse and cornfield, mall, arctic outpost, beach town), joined by rope bridges and cable cars. Spooky-fun, never gory). Realm colors: blood-moon red, midnight purple, old-film sepia and flickering projector white.
+```
+
+**NPC-MAR-103-B: Cloud Surfer Kai: battle sprite**  
+Final size: 512 x 768. File: `assets/npcs/marquee/NPC-MAR-103-B_cloud_surfer_kai.png`
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Full-body trainer battle sprite: the whole character from head to feet, 3/4 front view turned toward the LEFT (they stand on the enemy side of the battle screen and face the player), a confident signature pose, chunky RPG proportions matching the overworld sprite, plain white background, no shadow. Character: Cloud Surfer Kai. Look: a laid-back surfer with sun-bleached blond hair, a teal rash guard and orange board shorts, carrying a surfboard with a cloud painted on it. Match the walking sheet NPC-MAR-103-W. Realm: The Midnight Marquee (a horror-movie realm of floating cloud islands under a blood-red moon, each island a movie set (summer camp, suburb, dollhouse, carnival, video store, farmhouse and cornfield, mall, arctic outpost, beach town), joined by rope bridges and cable cars. Spooky-fun, never gory). Realm colors: blood-moon red, midnight purple, old-film sepia and flickering projector white.
+```
+
+**NPC-MAR-104-W: Beach Volley Vera: walking sheet**  
+Final size: 384 x 576 (9 frames of 128 x 192). File: `assets/npcs/marquee/NPC-MAR-104-W_beach_volley_vera.png`  
+_Game NPC id: th_vera._
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Overworld walking sprite sheet for a top-down monster-collecting RPG, seen from a high top-down 3/4 overhead camera like the classic handheld monster RPGs. Chunky proportions: big head (about one third of the body height), short body, readable at small size. GRID: 3 ROWS x 3 COLUMNS, every cell the same size and 2 wide by 3 tall, the character centered in each cell with the feet on the same baseline near the bottom of the cell. Row 1: facing DOWN (toward the viewer). Row 2: facing UP (back to the viewer). Row 3: facing LEFT (the game mirrors it to make RIGHT). Columns: (1) standing still, (2) walking, left foot forward, (3) walking, right foot forward. Same outfit, colors and size in every frame. No shadow under the feet (the game adds one). Character: Beach Volley Vera. Look: a sporty beach volleyball player in a white tank top, red visor and blue shorts, auburn ponytail, a volleyball under her arm. Realm: The Midnight Marquee (a horror-movie realm of floating cloud islands under a blood-red moon, each island a movie set (summer camp, suburb, dollhouse, carnival, video store, farmhouse and cornfield, mall, arctic outpost, beach town), joined by rope bridges and cable cars. Spooky-fun, never gory). Realm colors: blood-moon red, midnight purple, old-film sepia and flickering projector white. If this character is a nod to a famous character type, keep only the general idea and invent everything else: a new outfit, new colors, a new hairstyle and new props, with no signature costume, emblem, logo or color combination of any existing character.
+```
+
+**NPC-MAR-104-P: Beach Volley Vera: portrait**  
+Final size: 512 x 512. File: `assets/npcs/marquee/NPC-MAR-104-P_beach_volley_vera.png`
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Dialogue portrait for the text box: head-and-shoulders bust, body turned 3/4 toward the RIGHT of the image (the portrait sits at the left end of the dialogue box and looks into it), eyes toward the viewer, clear readable face, chunky RPG proportions that match the overworld sprite. Fill most of a square, top of the head near the top edge, shoulders cut off by the bottom edge. Plain white background, no frame. Character: Beach Volley Vera. Look: a sporty beach volleyball player in a white tank top, red visor and blue shorts, auburn ponytail, a volleyball under her arm. Match the walking sheet NPC-MAR-104-W. Realm: The Midnight Marquee (a horror-movie realm of floating cloud islands under a blood-red moon, each island a movie set (summer camp, suburb, dollhouse, carnival, video store, farmhouse and cornfield, mall, arctic outpost, beach town), joined by rope bridges and cable cars. Spooky-fun, never gory). Realm colors: blood-moon red, midnight purple, old-film sepia and flickering projector white.
+```
+
+**NPC-MAR-104-B: Beach Volley Vera: battle sprite**  
+Final size: 512 x 768. File: `assets/npcs/marquee/NPC-MAR-104-B_beach_volley_vera.png`
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Full-body trainer battle sprite: the whole character from head to feet, 3/4 front view turned toward the LEFT (they stand on the enemy side of the battle screen and face the player), a confident signature pose, chunky RPG proportions matching the overworld sprite, plain white background, no shadow. Character: Beach Volley Vera. Look: a sporty beach volleyball player in a white tank top, red visor and blue shorts, auburn ponytail, a volleyball under her arm. Match the walking sheet NPC-MAR-104-W. Realm: The Midnight Marquee (a horror-movie realm of floating cloud islands under a blood-red moon, each island a movie set (summer camp, suburb, dollhouse, carnival, video store, farmhouse and cornfield, mall, arctic outpost, beach town), joined by rope bridges and cable cars. Spooky-fun, never gory). Realm colors: blood-moon red, midnight purple, old-film sepia and flickering projector white.
+```
+
 ### D. Big story moments
 
 **SP-SAK-08: Master Oboro returns**  
@@ -11308,8 +11509,8 @@ _Shown during: RES-C4 (the Den)._
 Detailed high-resolution pixel art scene in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design. Rich but limited palette, crisp dark outlines, 3-4 step shading, clean pixel clusters, no blur. No characters or creatures unless asked, no text, no letters, no numbers, no UI, no border, no watermark. Full-screen story moment for a cutscene, 1920 x 1080 (16:9 wide), dramatic camera angle and strong lighting, like a key frame from an anime opening but in the game's pixel art. Characters and creatures may appear. Keep the bottom quarter of the picture calmer (the dialogue box covers it). a stone dungeon hall with foam spike traps and swinging foam axes, a robed game master with a dice-patterned robe spreading his arms proudly.
 ```
 
-**SP-RES-15: The Key Seal**  
-Final size: 1920 x 1080. File: `assets/story/SP-RES-15_the_key_seal.png`  
+**SP-RES-15: The Boss Key Seal**  
+Final size: 1920 x 1080. File: `assets/story/SP-RES-15_the_boss_key_seal.png`  
 _Shown during: after beating Dungeon Master Lyle._
 
 ```
@@ -11722,5 +11923,319 @@ _Shown during: PRO-M21._
 
 ```
 Detailed high-resolution pixel art scene in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design. Rich but limited palette, crisp dark outlines, 3-4 step shading, clean pixel clusters, no blur. No characters or creatures unless asked, no text, no letters, no numbers, no UI, no border, no watermark. Full-screen story moment for a cutscene, 1920 x 1080 (16:9 wide), dramatic camera angle and strong lighting, like a key frame from an anime opening but in the game's pixel art. Characters and creatures may appear. Keep the bottom quarter of the picture calmer (the dialogue box covers it). a ghostly airship with tattered sails and glowing green lanterns sailing out of the clouds and docking against the open wall of a tower top at night, a worn red-edged paper ticket held up in the foreground.
+```
+
+**SP-MAR-01: The Night Ferry arrives**  
+Final size: 1920 x 1080. File: `assets/story/SP-MAR-01_the_night_ferry_arrives.png`  
+_Shown during: MAR-M01._
+
+```
+Detailed high-resolution pixel art scene in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design. Rich but limited palette, crisp dark outlines, 3-4 step shading, clean pixel clusters, no blur. No characters or creatures unless asked, no text, no letters, no numbers, no UI, no border, no watermark. Full-screen story moment for a cutscene, 1920 x 1080 (16:9 wide), dramatic camera angle and strong lighting, like a key frame from an anime opening but in the game's pixel art. Characters and creatures may appear. Keep the bottom quarter of the picture calmer (the dialogue box covers it). midnight fog on a long wooden dock; an old airship with a patched red velvet balloon and glowing red lamps slides out of storm clouds; a gangplank drops toward a young hero holding up a paper ticket.
+```
+
+**SP-MAR-02: The Marquee islands**  
+Final size: 1920 x 1080. File: `assets/story/SP-MAR-02_the_marquee_islands.png`  
+_Shown during: MAR-M01._
+
+```
+Detailed high-resolution pixel art scene in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design. Rich but limited palette, crisp dark outlines, 3-4 step shading, clean pixel clusters, no blur. No characters or creatures unless asked, no text, no letters, no numbers, no UI, no border, no watermark. Full-screen story moment for a cutscene, 1920 x 1080 (16:9 wide), dramatic camera angle and strong lighting, like a key frame from an anime opening but in the game's pixel art. Characters and creatures may appear. Keep the bottom quarter of the picture calmer (the dialogue box covers it). view from an airship deck breaking through clouds: a huge low red moon over floating islands, each a different spooky movie set (a lakeside camp, a suburb, a carnival, a mall, a cornfield), a grand movie-palace lobby glowing in the middle; a kid in a purple hoodie gripping the rail in awe.
+```
+
+**SP-MAR-03: Coming soon: THE END**  
+Final size: 1920 x 1080. File: `assets/story/SP-MAR-03_coming_soon_the_end.png`  
+_Shown during: MAR-M03._
+
+```
+Detailed high-resolution pixel art scene in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design. Rich but limited palette, crisp dark outlines, 3-4 step shading, clean pixel clusters, no blur. No characters or creatures unless asked, no text, no letters, no numbers, no UI, no border, no watermark. Full-screen story moment for a cutscene, 1920 x 1080 (16:9 wide), dramatic camera angle and strong lighting, like a key frame from an anime opening but in the game's pixel art. Characters and creatures may appear. Keep the bottom quarter of the picture calmer (the dialogue box covers it). a giant cinema screen in a red-and-gold lobby showing a figure in a long coat inside a projection booth, lit from behind by a blinding beam, his mask made of a film reel with one empty frame for a face.
+```
+
+**SP-MAR-04: Lights out at camp**  
+Final size: 1920 x 1080. File: `assets/story/SP-MAR-04_lights_out_at_camp.png`  
+_Shown during: MAR-M02._
+
+```
+Detailed high-resolution pixel art scene in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design. Rich but limited palette, crisp dark outlines, 3-4 step shading, clean pixel clusters, no blur. No characters or creatures unless asked, no text, no letters, no numbers, no UI, no border, no watermark. Full-screen story moment for a cutscene, 1920 x 1080 (16:9 wide), dramatic camera angle and strong lighting, like a key frame from an anime opening but in the game's pixel art. Characters and creatures may appear. Keep the bottom quarter of the picture calmer (the dialogue box covers it). a dark summer camp by an ink-black lake, cabins with dark windows; a huge bear-like shape in a cracked goalie mask between the pine trees; a flashlight beam hits a young hero holding a small lantern.
+```
+
+**SP-MAR-05: A marshmallow for the bear**  
+Final size: 1920 x 1080. File: `assets/story/SP-MAR-05_a_marshmallow_for_the_bear.png`  
+_Shown during: MAR-C1._
+
+```
+Detailed high-resolution pixel art scene in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design. Rich but limited palette, crisp dark outlines, 3-4 step shading, clean pixel clusters, no blur. No characters or creatures unless asked, no text, no letters, no numbers, no UI, no border, no watermark. Full-screen story moment for a cutscene, 1920 x 1080 (16:9 wide), dramatic camera angle and strong lighting, like a key frame from an anime opening but in the game's pixel art. Characters and creatures may appear. Keep the bottom quarter of the picture calmer (the dialogue box covers it). a campfire bursting from pencil-sketch lines into warm orange colour; a huge bear in a cracked goalie mask sitting gently on a log holding a marshmallow stick; a tough camp counselor in a ranger hat and a young hero beside it, dawn turning the sky pink.
+```
+
+**SP-MAR-06: The tea party**  
+Final size: 1920 x 1080. File: `assets/story/SP-MAR-06_the_tea_party.png`  
+_Shown during: MAR-C2._
+
+```
+Detailed high-resolution pixel art scene in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design. Rich but limited palette, crisp dark outlines, 3-4 step shading, clean pixel clusters, no blur. No characters or creatures unless asked, no text, no letters, no numbers, no UI, no border, no watermark. Full-screen story moment for a cutscene, 1920 x 1080 (16:9 wide), dramatic camera angle and strong lighting, like a key frame from an anime opening but in the game's pixel art. Characters and creatures may appear. Keep the bottom quarter of the picture calmer (the dialogue box covers it). a blank white pencil-sketch nursery; a tiny rag doll creature holds up a sketched teacup; a stiff elegant lady in lace with a fan kneels to take it while dozens of porcelain dolls peek around the doorframe.
+```
+
+**SP-MAR-07: The hair clip**  
+Final size: 1920 x 1080. File: `assets/story/SP-MAR-07_the_hair_clip.png`  
+_Shown during: MAR-C3._
+
+```
+Detailed high-resolution pixel art scene in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design. Rich but limited palette, crisp dark outlines, 3-4 step shading, clean pixel clusters, no blur. No characters or creatures unless asked, no text, no letters, no numbers, no UI, no border, no watermark. Full-screen story moment for a cutscene, 1920 x 1080 (16:9 wide), dramatic camera angle and strong lighting, like a key frame from an anime opening but in the game's pixel art. Characters and creatures may appear. Keep the bottom quarter of the picture calmer (the dialogue box covers it). an old stone well in a misty field at night; a gentle ghostly creature with long wet hair over its face holds out a tangle of videotape ribbon; a skinny man in big glasses and a patched cardigan hides behind a young hero.
+```
+
+**SP-MAR-08: The checkout**  
+Final size: 1920 x 1080. File: `assets/story/SP-MAR-08_the_checkout.png`  
+_Shown during: MAR-C4._
+
+```
+Detailed high-resolution pixel art scene in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design. Rich but limited palette, crisp dark outlines, 3-4 step shading, clean pixel clusters, no blur. No characters or creatures unless asked, no text, no letters, no numbers, no UI, no border, no watermark. Full-screen story moment for a cutscene, 1920 x 1080 (16:9 wide), dramatic camera angle and strong lighting, like a key frame from an anime opening but in the game's pixel art. Characters and creatures may appear. Keep the bottom quarter of the picture calmer (the dialogue box covers it). a dim shopping mall; a blank white sketched checkout counter fills with colour under a lantern's light; a kid in a purple hoodie stands on the counter surrounded by shuffling zombie-bunny creatures holding coupons; a woman in a hard hat and a pocket vest.
+```
+
+**SP-MAR-09: The Booth**  
+Final size: 1920 x 1080. File: `assets/story/SP-MAR-09_the_booth.png`  
+_Shown during: MAR-M06._
+
+```
+Detailed high-resolution pixel art scene in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design. Rich but limited palette, crisp dark outlines, 3-4 step shading, clean pixel clusters, no blur. No characters or creatures unless asked, no text, no letters, no numbers, no UI, no border, no watermark. Full-screen story moment for a cutscene, 1920 x 1080 (16:9 wide), dramatic camera angle and strong lighting, like a key frame from an anime opening but in the game's pixel art. Characters and creatures may appear. Keep the bottom quarter of the picture calmer (the dialogue box covers it). a round dark projection booth, a giant clattering projector shooting a beam out of a window down through clouds; film reels spinning on the walls; a man in a long coat and a film-reel mask splicing film with a giant red pen.
+```
+
+**SP-MAR-10: The mask falls**  
+Final size: 1920 x 1080. File: `assets/story/SP-MAR-10_the_mask_falls.png`  
+_Shown during: MAR-M06._
+
+```
+Detailed high-resolution pixel art scene in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design. Rich but limited palette, crisp dark outlines, 3-4 step shading, clean pixel clusters, no blur. No characters or creatures unless asked, no text, no letters, no numbers, no UI, no border, no watermark. Full-screen story moment for a cutscene, 1920 x 1080 (16:9 wide), dramatic camera angle and strong lighting, like a key frame from an anime opening but in the game's pixel art. Characters and creatures may appear. Keep the bottom quarter of the picture calmer (the dialogue box covers it). a cracked film-reel mask falling in two pieces to the floor of a projection booth; a long-armed faceless shadow letting go of a kneeling man's shoulder; underneath the mask a tired old man with grey stubble staring at his own hands.
+```
+
+**SP-MAR-11: Two old friends**  
+Final size: 1920 x 1080. File: `assets/story/SP-MAR-11_two_old_friends.png`  
+_Shown during: MAR-M07._
+
+```
+Detailed high-resolution pixel art scene in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design. Rich but limited palette, crisp dark outlines, 3-4 step shading, clean pixel clusters, no blur. No characters or creatures unless asked, no text, no letters, no numbers, no UI, no border, no watermark. Full-screen story moment for a cutscene, 1920 x 1080 (16:9 wide), dramatic camera angle and strong lighting, like a key frame from an anime opening but in the game's pixel art. Characters and creatures may appear. Keep the bottom quarter of the picture calmer (the dialogue box covers it). a grand red-carpet lobby by an airship dock; a short round old baker in a flour-dusted apron hugs a tall thin old man in a long coat; flour everywhere; a lady at a ticket booth dabbing her eyes.
+```
+
+**SP-MAR-12: Hush**  
+Final size: 1920 x 1080. File: `assets/story/SP-MAR-12_hush.png`  
+_Shown during: MAR-M07._
+
+```
+Detailed high-resolution pixel art scene in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design. Rich but limited palette, crisp dark outlines, 3-4 step shading, clean pixel clusters, no blur. No characters or creatures unless asked, no text, no letters, no numbers, no UI, no border, no watermark. Full-screen story moment for a cutscene, 1920 x 1080 (16:9 wide), dramatic camera angle and strong lighting, like a key frame from an anime opening but in the game's pixel art. Characters and creatures may appear. Keep the bottom quarter of the picture calmer (the dialogue box covers it). a pitch-dark empty room lit only by a lantern held by an old man, a baker and a young hero together; in the middle an old rotary phone, and beside it a small owl chick with a long drooping white ghost face and a curly phone-cord tail, holding the receiver in one claw.
+```
+
+**SP-MAR-13: The Tower roof**  
+Final size: 1920 x 1080. File: `assets/story/SP-MAR-13_the_tower_roof.png`  
+_Shown during: MAR-M08._
+
+```
+Detailed high-resolution pixel art scene in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design. Rich but limited palette, crisp dark outlines, 3-4 step shading, clean pixel clusters, no blur. No characters or creatures unless asked, no text, no letters, no numbers, no UI, no border, no watermark. Full-screen story moment for a cutscene, 1920 x 1080 (16:9 wide), dramatic camera angle and strong lighting, like a key frame from an anime opening but in the game's pixel art. Characters and creatures may appear. Keep the bottom quarter of the picture calmer (the dialogue box covers it). the windy roof of a tall projection tower under an enormous red moon; a blood-red crystal floating above a pedestal, wrapped in a long-armed shadow wearing many masks; at the far edge a brave doe-like creature in a torn jacket with a glowing lantern hanging from its antlers.
+```
+
+**SP-MAR-14: Sunrise**  
+Final size: 1920 x 1080. File: `assets/story/SP-MAR-14_sunrise.png`  
+_Shown during: MAR-M08._
+
+```
+Detailed high-resolution pixel art scene in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design. Rich but limited palette, crisp dark outlines, 3-4 step shading, clean pixel clusters, no blur. No characters or creatures unless asked, no text, no letters, no numbers, no UI, no border, no watermark. Full-screen story moment for a cutscene, 1920 x 1080 (16:9 wide), dramatic camera angle and strong lighting, like a key frame from an anime opening but in the game's pixel art. Characters and creatures may appear. Keep the bottom quarter of the picture calmer (the dialogue box covers it). the first sunrise over floating cloud islands, pink and gold light spilling across them; a long-armed shadow creature sitting down at the edge of a tower roof letting go of a red crystal that floats toward a young hero.
+```
+
+**SP-MAR-15: The Final Girl's Pact**  
+Final size: 1920 x 1080. File: `assets/story/SP-MAR-15_the_final_girls_pact.png`  
+_Shown during: MAR-T1._
+
+```
+Detailed high-resolution pixel art scene in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design. Rich but limited palette, crisp dark outlines, 3-4 step shading, clean pixel clusters, no blur. No characters or creatures unless asked, no text, no letters, no numbers, no UI, no border, no watermark. Full-screen story moment for a cutscene, 1920 x 1080 (16:9 wide), dramatic camera angle and strong lighting, like a key frame from an anime opening but in the game's pixel art. Characters and creatures may appear. Keep the bottom quarter of the picture calmer (the dialogue box covers it). a red-carpet lobby at dawn; a brave doe-like creature with a lantern on its antlers bows its head to a young hero holding up a small lantern; the two flames glow as one, gold writing appearing on an open book between them.
+```
+
+**SP-MAR-16: Roll credits**  
+Final size: 1920 x 1080. File: `assets/story/SP-MAR-16_roll_credits.png`  
+_Shown during: MAR-T2._
+
+```
+Detailed high-resolution pixel art scene in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design. Rich but limited palette, crisp dark outlines, 3-4 step shading, clean pixel clusters, no blur. No characters or creatures unless asked, no text, no letters, no numbers, no UI, no border, no watermark. Full-screen story moment for a cutscene, 1920 x 1080 (16:9 wide), dramatic camera angle and strong lighting, like a key frame from an anime opening but in the game's pixel art. Characters and creatures may appear. Keep the bottom quarter of the picture calmer (the dialogue box covers it). a projection booth filled with warm soft light; a tall long-armed shadow creature whose many masks have stopped changing, showing a plain tired shadowy face that is almost smiling; an old man and a small ghost-faced owl chick watching from the projector.
+```
+
+**SP-MAR-17: The hill above the village**  
+Final size: 1920 x 1080. File: `assets/story/SP-MAR-17_the_hill_above_the_village.png`  
+_Shown during: MAR-M09._
+
+```
+Detailed high-resolution pixel art scene in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design. Rich but limited palette, crisp dark outlines, 3-4 step shading, clean pixel clusters, no blur. No characters or creatures unless asked, no text, no letters, no numbers, no UI, no border, no watermark. Full-screen story moment for a cutscene, 1920 x 1080 (16:9 wide), dramatic camera angle and strong lighting, like a key frame from an anime opening but in the game's pixel art. Characters and creatures may appear. Keep the bottom quarter of the picture calmer (the dialogue box covers it). night on a grassy hill above a cosy village; a picnic blanket and a basket of bread rolls; an old baker, a tall old man with a small owl chick on his shoulder, a scatterbrained professor, a kid in a purple hoodie and a calm young woman in a grey coat, all looking at a glowing book floating open.
+```
+
+**SP-MAR-18: Quillion**  
+Final size: 1920 x 1080. File: `assets/story/SP-MAR-18_quillion.png`  
+_Shown during: MAR-M09._
+
+```
+Detailed high-resolution pixel art scene in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design. Rich but limited palette, crisp dark outlines, 3-4 step shading, clean pixel clusters, no blur. No characters or creatures unless asked, no text, no letters, no numbers, no UI, no border, no watermark. Full-screen story moment for a cutscene, 1920 x 1080 (16:9 wide), dramatic camera angle and strong lighting, like a key frame from an anime opening but in the game's pixel art. Characters and creatures may appear. Keep the bottom quarter of the picture calmer (the dialogue box covers it). ink rising off the last page of a glowing open book into a vast gentle feathered serpent-bird made of book pages and ink, a giant quill for a crest and seven coloured tail feathers, coiling above a hill under the stars; small figures looking up.
+```
+
+**SP-MAR-19: Every story gets its ending**  
+Final size: 1920 x 1080. File: `assets/story/SP-MAR-19_every_story_gets_its_ending.png`  
+_Shown during: MAR-M09._
+
+```
+Detailed high-resolution pixel art scene in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design. Rich but limited palette, crisp dark outlines, 3-4 step shading, clean pixel clusters, no blur. No characters or creatures unless asked, no text, no letters, no numbers, no UI, no border, no watermark. Full-screen story moment for a cutscene, 1920 x 1080 (16:9 wide), dramatic camera angle and strong lighting, like a key frame from an anime opening but in the game's pixel art. Characters and creatures may appear. Keep the bottom quarter of the picture calmer (the dialogue box covers it). a sunrise montage of floating spooky islands made happy: a masked bear roasting a perfect marshmallow, a lace-dressed lady playing tea party on the floor with dolls, a mall's grand opening with bunny creatures, a doe-like creature's lantern catching the sun on a tower roof while a shadow creature rests.
+```
+
+**SP-MAR-20: Plot twist!**  
+Final size: 1920 x 1080. File: `assets/story/SP-MAR-20_plot_twist.png`  
+_Shown during: MAR-M09._
+
+```
+Detailed high-resolution pixel art scene in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design. Rich but limited palette, crisp dark outlines, 3-4 step shading, clean pixel clusters, no blur. No characters or creatures unless asked, no text, no letters, no numbers, no UI, no border, no watermark. Full-screen story moment for a cutscene, 1920 x 1080 (16:9 wide), dramatic camera angle and strong lighting, like a key frame from an anime opening but in the game's pixel art. Characters and creatures may appear. Keep the bottom quarter of the picture calmer (the dialogue box covers it). a group photo on a hill at night, flash going off: an old baker, an old man in a long coat, a small ghost-faced owl chick on a young hero's head, a small round starter creature leaping up, a kid in a purple hoodie holding up a phone, a calm young woman in grey almost smiling, a page-and-ink serpent-bird curled around them all.
+```
+
+**SP-EGG-01: The wish**  
+Final size: 1920 x 1080. File: `assets/story/SP-EGG-01_the_wish.png`  
+_Shown during: SAK-P._
+
+```
+Detailed high-resolution pixel art scene in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design. Rich but limited palette, crisp dark outlines, 3-4 step shading, clean pixel clusters, no blur. No characters or creatures unless asked, no text, no letters, no numbers, no UI, no border, no watermark. Full-screen story moment for a cutscene, 1920 x 1080 (16:9 wide), dramatic camera angle and strong lighting, like a key frame from an anime opening but in the game's pixel art. Characters and creatures may appear. Keep the bottom quarter of the picture calmer (the dialogue box covers it). night over a small village of cherry trees and wind chimes; seven glowing orange beads spin in a ring above an old stone wishing well; high above, a huge long green sky dragon coils through gathering clouds, too big to see all of it; a tiny old woman with a cane and a young hero look up, one small light drifting down toward them.
+```
+
+**SP-EGG-02: Five beacons**  
+Final size: 1920 x 1080. File: `assets/story/SP-EGG-02_five_beacons.png`  
+_Shown during: CAP-P._
+
+```
+Detailed high-resolution pixel art scene in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design. Rich but limited palette, crisp dark outlines, 3-4 step shading, clean pixel clusters, no blur. No characters or creatures unless asked, no text, no letters, no numbers, no UI, no border, no watermark. Full-screen story moment for a cutscene, 1920 x 1080 (16:9 wide), dramatic camera angle and strong lighting, like a key frame from an anime opening but in the game's pixel art. Characters and creatures may appear. Keep the bottom quarter of the picture calmer (the dialogue box covers it). night over a comic-book city by the sea; five old hero towers each burning with a bright beacon fire, their ribbons of flame drawing one giant firebird across the sky; on a rocky lighthouse point a woman in a faded flight jacket holds up a glowing red-gold egg.
+```
+
+**SP-EGG-03: The quietest room**  
+Final size: 1920 x 1080. File: `assets/story/SP-EGG-03_the_quietest_room.png`  
+_Shown during: CAP-P2._
+
+```
+Detailed high-resolution pixel art scene in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design. Rich but limited palette, crisp dark outlines, 3-4 step shading, clean pixel clusters, no blur. No characters or creatures unless asked, no text, no letters, no numbers, no UI, no border, no watermark. Full-screen story moment for a cutscene, 1920 x 1080 (16:9 wide), dramatic camera angle and strong lighting, like a key frame from an anime opening but in the game's pixel art. Characters and creatures may appear. Keep the bottom quarter of the picture calmer (the dialogue box covers it). a dim, perfectly quiet laboratory with padded walls and soft green light; a scientist in a lab coat with a finger to her lips kneels beside a cracked-open containment pod; inside, a mint-green egg glows gently; a young hero standing very still.
+```
+
+**SP-EGG-04: The finished sketch**  
+Final size: 1920 x 1080. File: `assets/story/SP-EGG-04_the_finished_sketch.png`  
+_Shown during: TOO-P._
+
+```
+Detailed high-resolution pixel art scene in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design. Rich but limited palette, crisp dark outlines, 3-4 step shading, clean pixel clusters, no blur. No characters or creatures unless asked, no text, no letters, no numbers, no UI, no border, no watermark. Full-screen story moment for a cutscene, 1920 x 1080 (16:9 wide), dramatic camera angle and strong lighting, like a key frame from an anime opening but in the game's pixel art. Characters and creatures may appear. Keep the bottom quarter of the picture calmer (the dialogue box covers it). a tiny cottage full of yellowed animation drawings; an old lady in a beret draws furiously with a pencil stub; the lines on her page lift off as a little cartoon dragon that curls up into a round scribble-covered egg floating above the paper.
+```
+
+**SP-EGG-05: The feathered mosaic**  
+Final size: 1920 x 1080. File: `assets/story/SP-EGG-05_the_feathered_mosaic.png`  
+_Shown during: PAN-P._
+
+```
+Detailed high-resolution pixel art scene in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design. Rich but limited palette, crisp dark outlines, 3-4 step shading, clean pixel clusters, no blur. No characters or creatures unless asked, no text, no letters, no numbers, no UI, no border, no watermark. Full-screen story moment for a cutscene, 1920 x 1080 (16:9 wide), dramatic camera angle and strong lighting, like a key frame from an anime opening but in the game's pixel art. Characters and creatures may appear. Keep the bottom quarter of the picture calmer (the dialogue box covers it). dawn on top of a stepped stone sun pyramid; an old woman in an embroidered shawl sets six coloured feathers into a gold-and-jade mosaic of a feathered serpent; the mosaic shines and the serpent's coils fold into a jade egg with a gold band.
+```
+
+**SP-EGG-06: Press start**  
+Final size: 1920 x 1080. File: `assets/story/SP-EGG-06_press_start.png`  
+_Shown during: RES-P._
+
+```
+Detailed high-resolution pixel art scene in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design. Rich but limited palette, crisp dark outlines, 3-4 step shading, clean pixel clusters, no blur. No characters or creatures unless asked, no text, no letters, no numbers, no UI, no border, no watermark. Full-screen story moment for a cutscene, 1920 x 1080 (16:9 wide), dramatic camera angle and strong lighting, like a key frame from an anime opening but in the game's pixel art. Characters and creatures may appear. Keep the bottom quarter of the picture calmer (the dialogue box covers it). a cluttered retro game workshop full of old arcade cabinets and cartridges; a woman with headphones slots a glowing cartridge into a chunky old console; pixels pour out of the screen and stack themselves into a big pixel-art egg on the workbench.
+```
+
+**SP-EGG-07: The stomper**  
+Final size: 1920 x 1080. File: `assets/story/SP-EGG-07_the_stomper.png`  
+_Shown during: HOL-P._
+
+```
+Detailed high-resolution pixel art scene in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design. Rich but limited palette, crisp dark outlines, 3-4 step shading, clean pixel clusters, no blur. No characters or creatures unless asked, no text, no letters, no numbers, no UI, no border, no watermark. Full-screen story moment for a cutscene, 1920 x 1080 (16:9 wide), dramatic camera angle and strong lighting, like a key frame from an anime opening but in the game's pixel art. Characters and creatures may appear. Keep the bottom quarter of the picture calmer (the dialogue box covers it). night in a round crater whose rocks glow faintly blue; in the middle, a nest of warm stones holds a big grey-and-blue speckled egg with tiny teacup-sized three-toed tracks going round and round it; a small hoofed cryptid creature bolts away; a young hero with a camera peeks over the rim.
+```
+
+**SP-EGG-08: Eye of the storm**  
+Final size: 1920 x 1080. File: `assets/story/SP-EGG-08_eye_of_the_storm.png`  
+_Shown during: MAR-P._
+
+```
+Detailed high-resolution pixel art scene in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design. Rich but limited palette, crisp dark outlines, 3-4 step shading, clean pixel clusters, no blur. No characters or creatures unless asked, no text, no letters, no numbers, no UI, no border, no watermark. Full-screen story moment for a cutscene, 1920 x 1080 (16:9 wide), dramatic camera angle and strong lighting, like a key frame from an anime opening but in the game's pixel art. Characters and creatures may appear. Keep the bottom quarter of the picture calmer (the dialogue box covers it). inside a huge thunderstorm over a sea of grey clouds; a small white cloud-boat with a lifeguard at the wheel and an old fisherman with barrels; a colossal ancient sky shark with glowing red eyes, crackling with lightning, circles a tiny cloud island where a driftwood nest holds one egg; a young hero holds up a lantern as lightning strikes it white-blue.
+```
+
+### E. Paragon Eggs and hatching
+
+**EGG-SAK-01: Starbead Egg**  
+Final size: 512 x 512. File: `assets/eggs/EGG-SAK-01_starbead_egg.png`  
+_Shown in the hatching scene and the Paragon Notes. The game draws a stand-in egg until this lands._
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. One single egg, alone, centered, standing upright, on a transparent background (no ground, no shadow, nothing else). The egg fills about 80% of the picture's height. It is a warm orange egg that glows softly from inside, with one small red five-point star shining through the shell near the top and faint cherry-blossom petal shapes in the shell. A Paragon Egg: a little magical, clearly special, cute rather than scary. Realm: Sakuraden (an anime-inspired land: cherry blossoms that never stop falling, pagodas, dojos, torii gates, stone lanterns, bamboo, rice paddies, and a neon city of tower blocks and monorails). Realm colors: cherry-blossom pink, neon cyan, ink black and gold.
+```
+
+**EGG-CAP-01: Cindrel Egg**  
+Final size: 512 x 512. File: `assets/eggs/EGG-CAP-01_cindrel_egg.png`  
+_Shown in the hatching scene and the Paragon Notes. The game draws a stand-in egg until this lands._
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. One single egg, alone, centered, standing upright, on a transparent background (no ground, no shadow, nothing else). The egg fills about 80% of the picture's height. It is a red-gold egg with a curling flame pattern in bright gold lines, the top warmer and brighter, like an ember that never goes out, a few tiny sparks floating around it. A Paragon Egg: a little magical, clearly special, cute rather than scary. Realm: Capeworth (a comic-book city: bold ink outlines, halftone dot shading, skyscrapers, rooftops with water towers, rainy crime alleys, a science district, harbor docks). Realm colors: comic-book primaries (red, blue, yellow), halftone dots, bold ink outlines.
+```
+
+**EGG-CAP-02: Calmlet Egg**  
+Final size: 512 x 512. File: `assets/eggs/EGG-CAP-02_calmlet_egg.png`  
+_Shown in the hatching scene and the Paragon Notes. The game draws a stand-in egg until this lands._
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. One single egg, alone, centered, standing upright, on a transparent background (no ground, no shadow, nothing else). The egg fills about 80% of the picture's height. It is a soft mint-green egg with gentle wavy calm lines around it like ripples on a pond, sleeping peacefully, one tiny hairline dent where something inside once bumped it. A Paragon Egg: a little magical, clearly special, cute rather than scary. Realm: Capeworth (a comic-book city: bold ink outlines, halftone dot shading, skyscrapers, rooftops with water towers, rainy crime alleys, a science district, harbor docks). Realm colors: comic-book primaries (red, blue, yellow), halftone dots, bold ink outlines.
+```
+
+**EGG-TOO-01: Doodlet Egg**  
+Final size: 512 x 512. File: `assets/eggs/EGG-TOO-01_doodlet_egg.png`  
+_Shown in the hatching scene and the Paragon Notes. The game draws a stand-in egg until this lands._
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. One single egg, alone, centered, standing upright, on a transparent background (no ground, no shadow, nothing else). The egg fills about 80% of the picture's height. It is a cream paper-white egg covered in loose black pencil scribbles and sketch lines, one little stick-wing doodle on the side, drawn in the thick bouncy ink outline of an old cartoon. A Paragon Egg: a little magical, clearly special, cute rather than scary. Realm: Toonvale (a cartoon world laid out by animation era: 1910s-1930s black-and-white rubber-hose towns first, then 1940s color splashes, 1950s desert roads, 1990s seafloor towns and finally a shiny modern animated-movie studio. Squash-and-stretch shapes, wobbly lines). Realm colors: bright saturated cartoon colors with thick black outlines.
+```
+
+**EGG-PAN-01: Quetzlet Egg**  
+Final size: 512 x 512. File: `assets/eggs/EGG-PAN-01_quetzlet_egg.png`  
+_Shown in the hatching scene and the Paragon Notes. The game draws a stand-in egg until this lands._
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. One single egg, alone, centered, standing upright, on a transparent background (no ground, no shadow, nothing else). The egg fills about 80% of the picture's height. It is a jade-green egg with a gold mosaic band of tiny tiles around its middle and six small coloured feather shapes (grey, white, black, red-crowned white, gold, violet) set into the band. A Paragon Egg: a little magical, clearly special, cute rather than scary. Realm: Pantheos (a realm of myths: marble temples, gold leaf, a ring of sky bridges between districts of many cultures (Greek, Egyptian, Norse, Chinese folklore, Celtic, Mesoamerican and the Wayfarer Isles), always drawn respectfully). Realm colors: marble white, gold leaf, lapis blue, jade green and sunset red.
+```
+
+**EGG-RES-01: Bitling Egg**  
+Final size: 512 x 512. File: `assets/eggs/EGG-RES-01_bitling_egg.png`  
+_Shown in the hatching scene and the Paragon Notes. The game draws a stand-in egg until this lands._
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. One single egg, alone, centered, standing upright, on a transparent background (no ground, no shadow, nothing else). The egg fills about 80% of the picture's height. It is a chunky pixel-art egg made of big visible square pixels, teal and magenta with a little blinking 8-bit cursor on the shell, like a sprite from an old game cartridge. A Paragon Egg: a little magical, clearly special, cute rather than scary. Realm: Respawn Reach (a video-game world: chunky 8-bit plains with floating blocks and pipes, a mushroom forest, a racetrack town, a block-built mining town, a neon arcade city, a castle town with checkpoint flags and a glitchy broken zone). Realm colors: 8-bit primaries, neon arcade glow, CRT scanline feel.
+```
+
+**EGG-HOL-01: Kaijuvi Egg**  
+Final size: 512 x 512. File: `assets/eggs/EGG-HOL-01_kaijuvi_egg.png`  
+_Shown in the hatching scene and the Paragon Notes. The game draws a stand-in egg until this lands._
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. One single egg, alone, centered, standing upright, on a transparent background (no ground, no shadow, nothing else). The egg fills about 80% of the picture's height. It is a big heavy grey-and-blue speckled egg with three tiny spiky ridges along its back, a faint blue glow from the speckles, and a small scuff on the bottom from rolling about. A Paragon Egg: a little magical, clearly special, cute rather than scary. Realm: Hollowmere (a foggy cryptid country: pine woods, a misty loch, swamps, log-cabin towns, a crooked gothic village with a castle and storm tower, a snowy mountain, campfire light). Realm colors: misty green, swamp brown, moonlight blue and campfire orange.
+```
+
+**EGG-MAR-01: Finlet Egg**  
+Final size: 512 x 512. File: `assets/eggs/EGG-MAR-01_finlet_egg.png`  
+_Shown in the hatching scene and the Paragon Notes. The game draws a stand-in egg until this lands._
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. One single egg, alone, centered, standing upright, on a transparent background (no ground, no shadow, nothing else). The egg fills about 80% of the picture's height. It is a storm-grey speckled egg with a small fin-shaped ridge on top, faint white-blue lightning glow inside the shell, a few wisps of cloud curling around its base. A Paragon Egg: a little magical, clearly special, cute rather than scary. Realm: The Midnight Marquee (a horror-movie realm of floating cloud islands under a blood-red moon, each island a movie set (summer camp, suburb, dollhouse, carnival, video store, farmhouse and cornfield, mall, arctic outpost, beach town), joined by rope bridges and cable cars. Spooky-fun, never gory). Realm colors: blood-moon red, midnight purple, old-film sepia and flickering projector white.
+```
+
+**EGG-FX-01: Hatching: crack frames**  
+Final size: 2048 x 512. File: `assets/eggs/EGG-FX-01_hatching_crack_frames.png`  
+_Used by the hatching scene for every Paragon Egg (wobble, crack, flash, reveal)._
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. 4 frames side by side, each 512 x 512 (sheet 2048 x 512), of ONE plain neutral pale egg shape (no pattern, the game tints and overlays it): 1 a single thin crack, 2 three cracks spreading, 3 a big zigzag crack with light shining through, 4 the top of the shell lifting off with bright light pouring out. Only the cracks and light, on a transparent background. Soft, glowing, readable on both a dark night scene and a bright day scene.
+```
+
+**EGG-FX-02: Hatching: light burst**  
+Final size: 1024 x 1024. File: `assets/eggs/EGG-FX-02_hatching_light_burst.png`  
+_Used by the hatching scene for every Paragon Egg (wobble, crack, flash, reveal)._
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. one bright soft white-gold burst of light with long thin rays and a few floating sparkles and tiny shell pieces flying outward, centered, on a transparent background. Soft, glowing, readable on both a dark night scene and a bright day scene.
+```
+
+**EGG-UI-01: Egg icon (bag and Paragon Notes)**  
+Final size: 256 x 256. File: `assets/eggs/EGG-UI-01_egg_icon_bag_and_paragon_notes.png`  
+_Used by the hatching scene for every Paragon Egg (wobble, crack, flash, reveal)._
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. one small generic pale egg with a soft shine and a tiny gold star sticker on it, centered, on a transparent background, readable at 48 x 48. Soft, glowing, readable on both a dark night scene and a bright day scene.
 ```
 

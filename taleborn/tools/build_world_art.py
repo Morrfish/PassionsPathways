@@ -177,9 +177,15 @@ BATTLE_N = ("Full-body trainer battle sprite sheet: {n} DIFFERENT characters sid
 # ---------------------------------------------------------------------------
 # Small helpers
 # ---------------------------------------------------------------------------
+# Build notes ("*Built in the game ...*") describe code, not people or places. Keep them out of the prompts.
+BUILD_NOTE = re.compile(r"^[>\s]*\**\s*Built in the game\b")
+# Split text into sentences without breaking after a title such as "Dr." or "Mrs.".
+SENT_SPLIT = re.compile(r"(?<!\bDr)(?<!\bMr)(?<!\bMs)(?<!\bMrs)(?<!\bSt)(?<!\bLt)(?<!\bSgt)(?<!\bJr)(?<!\bProf)(?<!\bCapt)(?<=[.!?])\s+")
+
+
 def read(fname):
     with open(os.path.join(STORY, fname), encoding="utf-8") as f:
-        return f.read().splitlines()
+        return ["" if BUILD_NOTE.match(ln) else ln for ln in f.read().splitlines()]
 
 
 def slug(s):
@@ -907,7 +913,7 @@ def harvest(lines, reg, code=""):
         if (" is " in s or ", a" in s or " was " in s) and not s.startswith("|") and not re.match(r"^>\s*\*\*[^*]+\*\*", s):
             if True:
                 txt = plain(s.lstrip("> -"))
-                for sent in re.split(r"(?<=[.!?])\s+", txt):
+                for sent in SENT_SPLIT.split(txt):
                     if '"' in sent or len(sent) > 260:
                         continue
                     for n, p in pats.items():
@@ -1015,7 +1021,7 @@ def harvest(lines, reg, code=""):
             txt = plain(s.lstrip("> "))
             for n, p in pats.items():
                 if p.search(txt):
-                    for sent in re.split(r"(?<=[.!?])\s+", txt.strip("()")):
+                    for sent in SENT_SPLIT.split(txt.strip("()")):
                         m = p.search(sent)
                         if m and LOOK_WORDS.search(sent) and len(reg[n].desc) < 4 and '"' not in sent and ":" not in sent[:m.start()]:
                             reg[n].add_desc(sent.strip("() "))
@@ -1253,7 +1259,7 @@ def describe(name, lines, limit=2):
         if not s or s.startswith(("#", "|")) or re.match(r"^>\s*\*\*[^*]+\*\*", s) or s.startswith("**Where") or s.startswith("**Reward"):
             continue
         txt = plain(s.lstrip("> -"))
-        for sent in re.split(r"(?<=[.!?])\s+", txt.strip("()")):
+        for sent in SENT_SPLIT.split(txt.strip("()")):
             if pat.search(sent) and 30 <= len(sent) <= 260 and '"' not in sent and not re.search(r"`|_DONE|SEAL_|\b[A-Z]{3}-[A-Z]?\d|\b(open|opens|closed|Needs|Trigger)\b|[A-Z]{3,} [A-Z]{3,}", sent) \
                     and re.search(r"\b(is|stands|sits|built|shaped|looks|made of|tower|towers|rises|full of|covered|painted|glows|glowing|floats|hangs|old|tall|tiny|huge|giant|round|wooden|stone|glass|neon)\b", sent):
                 if sent not in out:
@@ -1868,7 +1874,7 @@ SEALS = {
     "TOO": [("Giggle Seal", "a laughing mouth"), ("Backfire Seal", "a puff of smoke"), ("Barnacle Seal", "an anchor"), ("Séance Seal", "a crystal ball")],
     "PAN": [("Laurel Seal", "a laurel wreath"), ("Scarab Seal", "a scarab"), ("Rune Seal", "a rune stone (abstract, not a real letter)"), ("Plume Seal", "a feather")],
     "RES": [("Split Seal", "a split stopwatch"), ("Block Seal", "a block"), ("Token Seal", "an arcade token"), ("Boss Key Seal", "a key")],
-    "HOL": [("Trail Seal", "a footprint"), ("Ripple Seal", "a water ripple"), ("Fang Seal", "a fang"), ("Spark Seal (Hollowmere)", "a lightning rod")],
+    "HOL": [("Trail Seal", "a footprint"), ("Ripple Seal", "a water ripple"), ("Fang Seal", "a fang"), ("Storm Seal", "a lightning rod")],
     "MAR": [("Campfire Stub", "a campfire"), ("Puppet Stub", "puppet strings"), ("Rewind Stub", "a rewind arrow"), ("Survivor Stub", "a hockey stick"), ("The Final Reel", "a golden film reel")],
 }
 

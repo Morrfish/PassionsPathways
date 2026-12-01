@@ -11608,8 +11608,8 @@ _Shown during: RES-C4 (the Den)._
 Detailed high-resolution pixel art scene in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design. Rich but limited palette, crisp dark outlines, 3-4 step shading, clean pixel clusters, no blur. No characters or creatures unless asked, no text, no letters, no numbers, no UI, no border, no watermark. Full-screen story moment for a cutscene, 1920 x 1080 (16:9 wide), dramatic camera angle and strong lighting, like a key frame from an anime opening but in the game's pixel art. Characters and creatures may appear. Keep the bottom quarter of the picture calmer (the dialogue box covers it). a stone dungeon hall with foam spike traps and swinging foam axes, a robed game master with a dice-patterned robe spreading his arms proudly.
 ```
 
-**SP-RES-15: The Key Seal**  
-Final size: 1920 x 1080. File: `assets/story/SP-RES-15_the_key_seal.png`  
+**SP-RES-15: The Boss Key Seal**  
+Final size: 1920 x 1080. File: `assets/story/SP-RES-15_the_boss_key_seal.png`  
 _Shown during: after beating Dungeon Master Lyle._
 
 ```
@@ -29814,10 +29814,10 @@ Detailed high-resolution pixel art game asset in the style of a Game Boy Advance
 ```
 
 **ITEM-BADGE-HOL: Hollowmere Chapter Seals**  
-Makes 4 files: `ITEM-BADGE-HOL-1` Trail Seal (128 x 128) -> `assets/items/badges/ITEM-BADGE-HOL-1_trail_seal.png`; `ITEM-BADGE-HOL-2` Ripple Seal (128 x 128) -> `assets/items/badges/ITEM-BADGE-HOL-2_ripple_seal.png`; `ITEM-BADGE-HOL-3` Fang Seal (128 x 128) -> `assets/items/badges/ITEM-BADGE-HOL-3_fang_seal.png`; `ITEM-BADGE-HOL-4` Spark Seal (Hollowmere) (128 x 128) -> `assets/items/badges/ITEM-BADGE-HOL-4_spark_seal_hollowmere.png`
+Makes 4 files: `ITEM-BADGE-HOL-1` Trail Seal (128 x 128) -> `assets/items/badges/ITEM-BADGE-HOL-1_trail_seal.png`; `ITEM-BADGE-HOL-2` Ripple Seal (128 x 128) -> `assets/items/badges/ITEM-BADGE-HOL-2_ripple_seal.png`; `ITEM-BADGE-HOL-3` Fang Seal (128 x 128) -> `assets/items/badges/ITEM-BADGE-HOL-3_fang_seal.png`; `ITEM-BADGE-HOL-4` Storm Seal (128 x 128) -> `assets/items/badges/ITEM-BADGE-HOL-4_storm_seal.png`
 
 ```
-Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. 4 round enamel badges with a gold rim, side by side in equal square cells, each a different symbol, realm colors misty green, swamp brown, moonlight blue and campfire orange: (1) Trail Seal: a footprint; (2) Ripple Seal: a water ripple; (3) Fang Seal: a fang; (4) Spark Seal (Hollowmere): a lightning rod. Shiny, like a collectible pin.
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. 4 round enamel badges with a gold rim, side by side in equal square cells, each a different symbol, realm colors misty green, swamp brown, moonlight blue and campfire orange: (1) Trail Seal: a footprint; (2) Ripple Seal: a water ripple; (3) Fang Seal: a fang; (4) Storm Seal: a lightning rod. Shiny, like a collectible pin.
 ```
 
 **ITEM-BADGE-MAR: The Midnight Marquee Ticket Stubs**  

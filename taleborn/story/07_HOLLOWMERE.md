@@ -63,7 +63,7 @@ Footling-line Echoes are not common in the wild. Shagfoot sightings on Frostpeak
 |---|---|
 | `HOL_LENS` | Has the Evidence Lens |
 | `HOL_M01_DONE` ... `HOL_M06_DONE` | Main missions |
-| `HOL_SEAL_1` ... `HOL_SEAL_4` | Trail, Ripple, Fang and Spark Seals |
+| `HOL_SEAL_1` ... `HOL_SEAL_4` | Trail, Ripple, Fang and Storm Seals |
 | `HOL_SHARD_STOLEN` | Between HOL-M05 and HOL-M06: the fog thins and some cryptids are sketches |
 | `HOL_SHARD` | Mystery Taleshard recovered (also adds 1 to `SHARDS`) |
 | `SHUSH_REFORMED` | Shush joins the good guys (set in HOL-M06) |
@@ -314,7 +314,7 @@ Footling-line Echoes are not common in the wild. Shagfoot sightings on Frostpeak
 ### HOL-C4: "Sparks, People!" — Dr. Ada Galvani
 **Type:** Chapter Master
 **Where:** The Castle Lab, top of the Stormtower, Castle Nocturne   **Trigger:** climb the Stormtower   **Needs:** `HOL_M05_DONE` (her lab is dark until then)
-**Reward:** Spark Seal (**Climb**; raises the obey cap), 1,200 coins (x tier), Galvani's barometer reading (thunderstorm forecast unlocked on the Lorebook map). Sets `HOL_SEAL_4`
+**Reward:** Storm Seal (**Climb**; raises the obey cap), 1,200 coins (x tier), Galvani's barometer reading (thunderstorm forecast unlocked on the Lorebook map). Sets `HOL_SEAL_4`
 
 **Dr. Ada Galvani** rents the Stormtower from the Countess ("worst landlord, best lightning"). Goggles, a lab coat with scorch marks, hair like she touched a doorknob. She builds and patches Echoes back together when they're hurt, and apologizes to her machines. Habit: "Sparks, people! Sparks!" and starts thoughts with "Hypothesis:".
 
@@ -336,7 +336,7 @@ Footling-line Echoes are not common in the wild. Shagfoot sightings on Frostpeak
 
 > **BATTLE:** Dr. Ada Galvani (Volt) — see team table
 > **GALVANI (if you win):** Hypothesis: you are a lightning rod for talent. Result: CONFIRMED.
-> **GALVANI (if you win):** The Spark Seal. Your Echoes can scale cliffs now. Like a lab assistant up a tower.
+> **GALVANI (if you win):** The Storm Seal. Your Echoes can scale cliffs now. Like a lab assistant up a tower.
 > **GALVANI (if you lose):** Don't worry! Failure is just data with a bad haircut. Try again!
 
 | Tier | Team |
@@ -351,7 +351,7 @@ Footling-line Echoes are not common in the wild. Shagfoot sightings on Frostpeak
 > **GALVANI:** Patchlem needs a Lightning Rod. My assistant Tobias lost all of mine. Ask him. Kindly.
 > **GALVANI:** And a Reanimator that levels up *right here*, in my Castle Lab? Big things. Big, sparky things.
 
-**Result:** gets the Spark Seal. Sets `HOL_SEAL_4`. Unlocks Climb (Frostpeak summit), the thunderstorm forecast, and HOL-E03.
+**Result:** gets the Storm Seal. Sets `HOL_SEAL_4`. Unlocks Climb (Frostpeak summit), the thunderstorm forecast, and HOL-E03.
 
 ---
 
@@ -3179,4 +3179,4 @@ The Ranger Station, the Sighting Diner (the Wall of Fame), the Snug Bear Inn, Gi
 - **Trail Seal (Ranger Hollis, Ranger Station).** Required: HOL-M01; beat the Old Logging Road Challengers and the Whispering Pines trainers; the Lost Hikers errand (find 3 hikers in the pines). Gauntlet of junior rangers: **JUNIOR RANGER PIP**, **JUNIOR RANGER OAKLEY**, **TRAIL CAPTAIN MAE**. Then Hollis.
 - **Ripple Seal (Professor Fogg, the Fogg Institute).** Required: HOL-M03; take 3 loch readings from the Dive Bell Dock, the Lighthouse and the Kettleby barn; beat the Morrowby shore trainers. Gauntlet of Fogg's lab: **GRAD STUDENT LEN**, **DIVER MARINA**, **LIGHTHOUSE KEEPER ABE**. Then Fogg.
 - **Fang Seal (Countess Vesper, Castle Nocturne).** Required: HOL-M04; gather 3 soup ingredients from Gravenhollow, the Pine Barrens and the Silver Bridge so the Countess has guests; beat the Gloaming Gorge trainers. Gauntlet through the castle at night: **BUTLER HOBBES**, **COOK MARGUERITE**, **GHOSTLY GUEST LORD ASHBY**. Then Vesper.
-- **Spark Seal (Dr. Ada Galvani, the Castle Lab).** Required: HOL-M05; restore power to 3 Stormtower floors (each a Boltneck battle and a switch puzzle); Gravenhollow's lantern errand. Gauntlet up the Stormtower: **LAB ASSISTANT FRITZ**, **ELECTRICIAN VOLTAIRE**, **ASSISTANT IGOR (yes, that one)**. Then Galvani.
+- **Storm Seal (Dr. Ada Galvani, the Castle Lab).** Required: HOL-M05; restore power to 3 Stormtower floors (each a Boltneck battle and a switch puzzle); Gravenhollow's lantern errand. Gauntlet up the Stormtower: **LAB ASSISTANT FRITZ**, **ELECTRICIAN VOLTAIRE**, **ASSISTANT IGOR (yes, that one)**. Then Galvani.

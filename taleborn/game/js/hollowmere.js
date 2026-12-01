@@ -358,8 +358,8 @@ window.TB = window.TB || {};
       encounters: null, buildings: [], signs: [],
       warps: [
         { x: 14, y: H - 1, to: "hol_pinecrook", tx: 18, ty: 1, dir: "down" }, { x: 15, y: H - 1, to: "hol_pinecrook", tx: 19, ty: 1, dir: "down" },
-        { x: 14, y: 0, to: "hol_barrows", tx: 10, ty: 16, dir: "up", cond: () => TB.flag("HOL_SEAL_4"), blockedText: ["(The north trail climbs toward Barrow's Rest and Frostpeak. It's a cliff of wet rock. With the Spark Seal you could Climb it.)"] },
-        { x: 15, y: 0, to: "hol_barrows", tx: 11, ty: 16, dir: "up", cond: () => TB.flag("HOL_SEAL_4"), blockedText: ["(The north trail climbs toward Barrow's Rest and Frostpeak. It's a cliff of wet rock. With the Spark Seal you could Climb it.)"] },
+        { x: 14, y: 0, to: "hol_barrows", tx: 10, ty: 16, dir: "up", cond: () => TB.flag("HOL_SEAL_4"), blockedText: ["(The north trail climbs toward Barrow's Rest and Frostpeak. It's a cliff of wet rock. With the Storm Seal you could Climb it.)"] },
+        { x: 15, y: 0, to: "hol_barrows", tx: 11, ty: 16, dir: "up", cond: () => TB.flag("HOL_SEAL_4"), blockedText: ["(The north trail climbs toward Barrow's Rest and Frostpeak. It's a cliff of wet rock. With the Storm Seal you could Climb it.)"] },
       ],
       objects: LAMPS.map(([x, y], i) => ({ x, y, draw: (px, py, t) => drawLamp(px, py, t, (S().holLamps || {})[i] || TB.flag("HOL_S03_DONE")), use: () => TB.HOL.lamp(i) })),
       npcs: [

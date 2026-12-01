@@ -705,7 +705,7 @@ Each move in the move data can carry these tags. Counters and Ascensions check t
 | Just a Punch | Brawl | Ippanmo's own move | Ippanmo knows it (SAK-S29) | |
 | Fourth Wall | Toon | Mercalotl → Quipster | Stan Quipley, CAP-E12 (1,500) | Bindery |
 | Shrink Down | Metal | Pipshrew → Shrinkshrew | Professor Teeny, CAP-E13 | Bindery |
-| Ember Rise | Blaze | Flareamander → Pyromander | Chief Hydrant, CAP-E14 | Bindery (rename pending, Section 16) |
+| Ember Rise | Blaze | Flareamander → Pyromander | Chief Hydrant, CAP-E14 | Bindery |
 | Chain Lash | Shadow | Hellglide → Necrosquirrel | Mags McCoy, CAP-E15 | Bindery |
 | Sonic Cry (`sound`) | Gale | Shriekgale → Sonicrest | Dee-Dee Decibel, CAP-E16 | Bindery |
 | Torch Song (`sound`) | | Morphlet → Tuneblob (or Ka-Boom) | Ivory Ike, TOO-S10 (a Ballpark Peanut per lesson) | Bindery |
@@ -855,7 +855,9 @@ Offering Ascensions need the evolving Echo to **lead the party** when the Offeri
 | **Hand Mirror** (HOL, Gazecoil) and **Brass Hand Mirror** (PAN, key item) | Different items. Keep "Brass" in the PAN name |
 | **Calm Tonic / Wild Tonic** (MAR), **Calm Draught / Wild Draught** (HOL) | Different evolution items for different lines. Keep the names as they are |
 | **Keen Lens** (SAK) and **Keen Feather** (CAP) | Both held, both raise the critical-hit rate. They don't stack (held items are one per Echo anyway) |
-| **Ember Rise** (CAP move) | CAP 19.15 flags it as too close to a famous hero catchphrase. Rename it **Ember Rise** in `capeworth.py`, `ROSTER.md` and `03` together |
+| **Spark Seal** (CAP, Dr. Volta) and **Spark Seal** (HOL, Dr. Galvani) | Two Seals had one name. Capeworth keeps the **Spark Seal**; Hollowmere's is now the **Storm Seal** (Galvani's Stormtower and thunderstorm forecast). Changed in `07`, the bible, the game and the art prompts on 2026-12-01 |
+| **Key Seal** and **Boss Key Seal** (RES, Dungeon Master Lyle) | One Seal with two names. It is the **Boss Key Seal** everywhere (it also gives the Boss Key) |
+| **Ember Rise** (CAP move) | DONE: the move that was too close to a famous hero catchphrase is now **Ember Rise** in `capeworth.py`, `ROSTER.md` and `03` |
 | **Training Diary / Blooper Book / Stat Tracker** | Kept as items; all open the same Diary (Section 6) |
 | **Streak Board / Labor Cord / Streak Bell** | Kept as items; all read the same win-streak counter |
 
@@ -900,7 +902,7 @@ Offering Ascensions need the evolving Echo to **lead the party** when the Offeri
 
 ## 18. To build in the engine (priority order)
 
-The top of the list unblocks the most story. Gear code already exists in `game/js/style.js`; nothing else here exists yet.
+The top of the list unblocks the most story. Built so far (2026-12-01): gear in `game/js/style.js`, #22 (every Realm's layout), and parts of #8 (`ALIGN` in Capeworth), #12 ("Use a X" item Ascensions) and #18 (per-battle rule hooks such as `duel`, `sovereign`, `onTurn` and `inkGate`). The rest is not built yet.
 
 1. **Game clock and calendar.** Device date and time plus a forward-only story offset; the time windows (2.2); weekdays and dates; daily (05:00), weekly (Monday) and monthly resets; never-backward protection; Grandpa Wren's oven clock.
 2. **Ascension checker.** One function that reads every condition at the moment of a level-up, an item use or a trade (time, weather, place tags, moon, Bond tier, held item, party, `ALIGN`, counters, Marks); "right away" triggers; the **"which way?" prompt** with "Not now" when two paths qualify; parity levels for bare "Level up" stages.

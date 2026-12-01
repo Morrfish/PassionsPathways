@@ -4,7 +4,7 @@
 // Gravenhollow on the north crag (six buildings), Castle Nocturne (HOL-C3 Countess Vesper: forty chairs, three
 // invitations, three soup ingredients, the castle gauntlet, the Fang Seal), HOL-M05 "Lights On at Castle
 // Nocturne" (floodlights, the crypts, the Lantern Vault, the Mystery Taleshard stolen), the Stormtower (three
-// floors to power up) and HOL-C4 Dr. Ada Galvani and the Spark Seal.
+// floors to power up) and HOL-C4 Dr. Ada Galvani and the Storm Seal.
 // Story source: story/07_HOLLOWMERE.md (HOL-M04, HOL-M05, HOL-C3, HOL-C4, HOL-S05, HOL-S08, "Realm layout").
 window.TB = window.TB || {};
 (function (TB) {
@@ -675,15 +675,15 @@ window.TB = window.TB || {};
         await galvani("People think stitched-up Echoes are scary. They're not. They're just held together with love.");
         await galvani("Same as the rest of us, really. Okay! Enough feelings! Science battle!");
       }
-      const p = await choose(["Battle!", "Not yet."], "Battle Dr. Galvani for the Spark Seal?");
+      const p = await choose(["Battle!", "Not yet."], "Battle Dr. Galvani for the Storm Seal?");
       if (p !== 0) { await galvani("Failure to start is just data with a bad haircut. Come back!"); return; }
       const team = [raw("Armorantle", 90), raw("Spindash", 90), raw("Stormhorn", 91), raw("Patchlem", 91), raw("Prometheon", 92)];
       const r = await TB.battle({ bg: "night", trainer: { name: "DR. ADA GALVANI", look: L.galvani, team, lastLine: "Prometheon! Sparks, people! SPARKS!",
         winLines: ["Hypothesis: you are a lightning rod for talent. Result: CONFIRMED."], loseLines: ["Don't worry! Failure is just data with a bad haircut. Try again!"], prize: 8400 } });
       if (r !== "win") { if (r === "lose") await K.lose("hol_galvani", team, "Dr. Ada Galvani"); return; }
       TB.setFlag("HOL_SEAL_4"); S().seals = (S().seals || 0) + 1;
-      await notice("Got the Spark Seal!");
-      await galvani("The Spark Seal. Your Echoes can scale cliffs now. Like a lab assistant up a tower.");
+      await notice("Got the Storm Seal!");
+      await galvani("The Storm Seal. Your Echoes can scale cliffs now. Like a lab assistant up a tower.");
       await say("(Your Echoes already know Climb from another Realm. The Seal still counts! The north trail past Lamplight Lane is open now.)");
       S().coins += 2000; await notice("Got 2,000 coins!");
       await galvani("Stitchit Ascends in a thunderstorm. Check my barometer. And a Reanimator that levels up here, in my lab? Big, sparky things.");
@@ -699,7 +699,7 @@ window.TB = window.TB || {};
         rows.push({ label: (["cn_hobbes", "cn_marguerite", "cn_ashby"].every(beat) ? "✓ " : "○ ") + "The Countess's household", sub: "Hobbes, Marguerite and Lord Ashby, in the great hall", right: ["cn_hobbes", "cn_marguerite", "cn_ashby"].filter(beat).length + " / 3" });
       }
       if (TB.flag("HOL_SEAL_3") && !TB.flag("HOL_M05_DONE")) rows.push({ label: "○ Lights on at Castle Nocturne", sub: "Gravenhollow: the crypts, then the Lantern Vault" });
-      if (TB.flag("HOL_M05_DONE") && !TB.flag("HOL_SEAL_4")) { rows.push({ label: "Dr. Ada Galvani (Spark Seal)", sub: "The Castle Lab, top of the Stormtower", dim: true }); rows.push(...K.rows(this.sparkList())); }
+      if (TB.flag("HOL_M05_DONE") && !TB.flag("HOL_SEAL_4")) { rows.push({ label: "Dr. Ada Galvani (Storm Seal)", sub: "The Castle Lab, top of the Stormtower", dim: true }); rows.push(...K.rows(this.sparkList())); }
       if (TB.flag("HOL_LARKIN_ON") && !TB.flag("HOL_S05_DONE")) rows.push({ label: "○ The Thirteenth Kid", sub: "Ma Larkin's Hoofkit, hiding in the scrub west of Thirteen Pines" });
       if (S().bag.knitscarf && !TB.flag("HOL_SCARF_GIVEN")) rows.push({ label: "○ Ghost on the Silver Bridge", sub: "Mabel's scarf, for the tall fellow on the middle span" });
       return rows;
