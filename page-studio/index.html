@@ -148,8 +148,8 @@ main{display:grid;grid-template-columns:190px 1fr 310px;min-height:0}
   background:var(--panel);border:2px solid var(--ink);border-radius:12px;padding:6px 8px;box-shadow:0 3px 0 var(--ink)}
 #drawBar[hidden]{display:none}
 #drawBar .seg button{padding:5px 8px;font-size:12px}
-.swatches{display:flex;gap:3px}
-.swatches button{width:22px;height:22px;padding:0;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px var(--line)}
+.swatches{display:grid;grid-template-columns:repeat(15,18px);gap:3px}
+.swatches button{width:18px;height:18px;padding:0;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px var(--line)}
 .swatches button.on{box-shadow:0 0 0 2px var(--accent)}
 .psize{display:flex;align-items:center;gap:4px;font-size:12px;color:var(--muted)}
 .psize input{width:90px}
@@ -328,6 +328,7 @@ dialog::backdrop{background:rgba(30,25,20,.45)}
             <option value="wheel">Spin wheel — readers turn it around</option>
             <option value="anim">Tap to move — bounces, wiggles, spins…</option>
             <option value="surprise">Surprise — appears when tapped</option>
+            <option value="vanish">Vanish — disappears when tapped (it can move first)</option>
             <option value="find">Find it — readers hunt for it (find the elf!)</option>
           </select>
           <p class="note" id="roleNote"></p>
@@ -338,6 +339,19 @@ dialog::backdrop{background:rgba(30,25,20,.45)}
             <label class="fl">How far it slides</label><input type="range" data-k="pullDist" min="0.3" max="2" step="0.05"></div>
           <div id="rowAnim"><label class="fl" for="fAnim">Movement</label>
             <select id="fAnim" data-k="anim"><option value="bounce">Bounce</option><option value="wiggle">Wiggle</option><option value="spin">Spin around</option><option value="grow">Grow big</option><option value="jump">Jump for joy</option><option value="shake">Shake (jingle!)</option></select></div>
+          <div id="rowVanish"><label class="fl" for="fVMove">Before it vanishes, it…</label>
+            <select id="fVMove" data-k="vmove">
+              <option value="none">Stays still</option><option value="up">Floats up</option><option value="down">Falls down</option>
+              <option value="left">Zooms off to the left</option><option value="right">Zooms off to the right</option><option value="spin">Spins away</option>
+              <option value="bounce">Bounces</option><option value="wiggle">Wiggles</option><option value="jump">Jumps for joy</option>
+              <option value="shake">Shakes</option><option value="grow">Grows big</option>
+            </select>
+            <label class="fl" for="fVStyle">Then it…</label>
+            <select id="fVStyle" data-k="vstyle">
+              <option value="poof">Goes POOF in a puff of sparkles</option><option value="fade">Fades away</option><option value="shrink">Shrinks to nothing</option>
+            </select>
+            <label class="chk" style="margin-top:6px"><input type="checkbox" data-k="vback"> Comes back when readers turn back to this page</label>
+          </div>
           <div id="rowUnder"><label class="fl">Hidden underneath <span class="muted">(shows when it opens)</span></label>
             <div class="btns"><button id="mgUnder">Choose picture…</button><button id="mgUnderX">Remove</button></div>
             <label class="chk" id="lblPeek" style="margin-top:6px"><input type="checkbox" data-k="peek"> Peek underneath while I edit</label></div>
@@ -592,14 +606,14 @@ dialog::backdrop{background:rgba(30,25,20,.45)}
       <li><b>Bubble tails:</b> drag the orange dot to point at the speaker.</li>
       <li><b>Book format</b> (Book tab): picture book, comic, graphic novel, manga, storybook, pop-up / interactive or webtoon. It sets the page size, black and white for manga, and how the flipbook reads: left to right, right to left, or scrolling.</li>
       <li><b>Panels</b> adds comic panel grids or picture + text layouts. Double-click a panel to put a picture in it, then zoom and slide it in the Style tab.</li>
-      <li><b>✨ Magic</b> (toolbar, or the top of the Style tab): click a box or picture, then make it a <b>lift-the-flap or door</b> (opens from the top, bottom, left or right), a <b>pull tab</b> that slides out, a <b>pop-up</b> that springs off the page, a <b>spin wheel</b>, a <b>tap-to-move</b> piece (bounce, wiggle, spin, grow, jump, shake), a <b>surprise</b>, or a <b>find-it</b> hunt.</li>
+      <li><b>✨ Magic</b> (toolbar, or the top of the Style tab): click a box or picture, then make it a <b>lift-the-flap or door</b> (opens from the top, bottom, left or right), a <b>pull tab</b> that slides out, a <b>pop-up</b> that springs off the page, a <b>spin wheel</b>, a <b>tap-to-move</b> piece (bounce, wiggle, spin, grow, jump, shake), a <b>surprise</b>, a <b>vanish</b> piece that disappears when tapped (it can float, zoom, spin or bounce first, then go POOF, fade or shrink), or a <b>find-it</b> hunt.</li>
       <li><b>Layers</b> tab: every box and picture on the page, front to back. Drag to change which is in front, 👁 to hide one, 🔒 to lock it so it can't be moved by accident, and double-click a name to rename it.</li>
       <li><b>Turn</b> anything: select a picture, bubble, text box or panel and drag the round handle above it, or use <b>Turn &amp; flip</b> in the Style tab (↺ 90°, ↻ 90°, Straighten). Hold Shift to snap to 15°. Pictures can also be flipped like a mirror.</li>
       <li><b>Crop</b> a picture right on the page: double-click it (or press <b>✂ Crop</b> in the Style tab, or the Page tab for a page's own picture), drag the corners and edges, then press <b>Done</b> or Enter. Double-click a panel's picture to slide and zoom it inside the frame.</li>
       <li><b>Sound:</b> in the <b>Page</b> tab, upload a sound or press <b>● Record</b> to read the page aloud. In the flipbook a 🔊 button plays it, and it can start by itself when readers turn to that page. Pages with a sound show 🔊 in the page list.</li>
       <li><b>Type right on the page:</b> double-click any box, bubble or shape and type. New boxes start ready to type in. Click away or press <b>Esc</b> when you're done. With a box selected, you can also just start typing or press <b>Enter</b>.</li>
       <li><b>Shapes</b> opens stars, hearts, clouds, arrows, banners, a stop sign and more. Every shape can hold words, and you can change a box's shape in the Style tab.</li>
-      <li><b>Draw</b> (or press <b>D</b>): pick a pen, marker or highlighter, a color and a size, and draw on the page. The eraser removes lines you drag over. Each line is its own layer you can move, resize, turn, recolor or give magic to. Press <b>Done</b> or <b>Esc</b> to stop drawing.</li>
+      <li><b>Draw</b> (or press <b>D</b>): pick a pen, marker or highlighter, a color and a size, and draw on the page. The eraser removes lines you drag over. Everything you draw before pressing <b>Done</b> becomes one drawing: move it, resize it, turn it with the round handle, change its color and thickness in Style, or give it magic. Press <b>Draw</b> again to start a new, separate drawing.</li>
       <li><b>▶ Preview</b> (top bar, or press <b>P</b>) shows your book exactly as readers will see it, starting on the page you're on. Turn pages and tap flaps, pull tabs and other magic to make sure they work, then press <b>Esc</b> to go back to editing.</li>
       <li><b>Hidden pictures:</b> flaps and pull tabs can hide a picture underneath — choose it under <b>Hidden underneath</b> and tick <b>Peek</b> to see it while you work. Flaps can also have a picture on their back.</li>
       <li><b>Text file:</b> open a .txt file in the <b>Text file</b> tab, then click a passage to put it on the page. Start lines with <b>Page 3:</b> and use <b>Place all</b> to fill the whole book at once.</li>
@@ -730,10 +744,10 @@ const FORMATS = {
               tip:'The flipbook becomes one long strip readers scroll down, like on a phone. Stack tall panels with space between them.'},
 };
 const READ_MODES = [['ltr','Turn pages left to right'],['rtl','Turn pages right to left (manga)'],['scroll','Scroll down (webtoon)']];
-const ROLE_BADGE = {flap:'FLAP', pull:'PULL', popup:'POP-UP', wheel:'SPIN', anim:'TAP', surprise:'SURPRISE', find:'FIND IT'};
+const ROLE_BADGE = {flap:'FLAP', pull:'PULL', popup:'POP-UP', wheel:'SPIN', anim:'TAP', vanish:'VANISH', surprise:'SURPRISE', find:'FIND IT'};
 const PULL_ARROW = {left:'←', right:'→', up:'↑', down:'↓'};
 // roles drawn as their own layer in the flipbook instead of on the flat page
-const LIFTED = ['flap', 'pull', 'popup', 'wheel', 'anim', 'surprise'];
+const LIFTED = ['flap', 'pull', 'popup', 'wheel', 'anim', 'vanish', 'surprise'];
 const ROLE_NOTE = {
   none:'',
   flap:'Readers tap it and it opens like a paper flap or a door. Pick which side it opens from, and add a hidden picture to show underneath.',
@@ -741,6 +755,7 @@ const ROLE_NOTE = {
   popup:'Lies flat, then springs up off the page when the page opens. Tap to make it pop again. Works best on pictures with see-through backgrounds.',
   wheel:'Readers drag it around in a circle (or tap to turn it). Use a round picture, like a wreath or a clock.',
   anim:'Readers tap it and it moves. Pick how it moves below.',
+  vanish:'Readers tap it and it disappears. It can float, zoom, spin or bounce first, then go POOF, fade or shrink away.',
   surprise:'Hidden at first — a glowing “?” shows where it is. Readers tap to make it pop out.',
   find:'Stays visible. Readers search for it and tap it; the flipbook counts how many they found.',
 };
@@ -1280,15 +1295,37 @@ function strokePath(ctx, pts){
   for (let i = 1; i < pts.length - 1; i++){ const m = {x:(pts[i].x + pts[i + 1].x)/2, y:(pts[i].y + pts[i + 1].y)/2}; ctx.quadraticCurveTo(pts[i].x, pts[i].y, m.x, m.y); }
   const L = pts[pts.length - 1]; ctx.lineTo(L.x, L.y);
 }
-function strokePts(o){
+// a drawing holds one or more lines; each keeps its own color, thickness and see-through
+const linesOf = o => o.lines || (o.pts ? [{p:o.pts, c:o.stroke || '#222222', w:o.strokeW || 1, a:1}] : []);
+// the lines in page coordinates (in the drawing's own, unturned frame)
+function worldLines(o){
   const pad = (o.strokeW || 1)/2, iw = Math.max(1, o.w - 2*pad), ih = Math.max(1, o.h - 2*pad);
-  return (o.pts || []).map(([u, v]) => ({x:o.x + pad + u*iw, y:o.y + pad + v*ih}));
+  return linesOf(o).map(l => ({pts:l.p.map(([u, v]) => ({x:o.x + pad + u*iw, y:o.y + pad + v*ih})), c:l.c, w:l.w, a:l.a ?? 1}));
+}
+// fit the drawing's box around its lines; a turned drawing stays exactly where it is on the page
+function packLines(o, wl){
+  const old = {...o}, maxW = Math.max(1, ...wl.map(l => l.w)), pad = maxW/2;
+  const xs = wl.flatMap(l => l.pts.map(q => q.x)), ys = wl.flatMap(l => l.pts.map(q => q.y));
+  const x0 = Math.min(...xs) - pad, y0 = Math.min(...ys) - pad;
+  const w = Math.max(1, Math.max(...xs) - Math.min(...xs) + 2*pad), h = Math.max(1, Math.max(...ys) - Math.min(...ys) + 2*pad);
+  const iw = Math.max(1, w - 2*pad), ih = Math.max(1, h - 2*pad);
+  o.lines = wl.map(l => ({p:l.pts.map(q => [+((q.x - x0 - pad)/iw).toFixed(4), +((q.y - y0 - pad)/ih).toFixed(4)]), c:l.c, w:Math.round(l.w*10)/10, a:l.a}));
+  delete o.pts;
+  o.strokeW = Math.round(maxW*10)/10; o.stroke = wl[0].c;
+  let cxw = x0 + w/2, cyw = y0 + h/2;
+  if (turned(old)){ const q = rotPt(old, cxw, cyw); cxw = q.x; cyw = q.y; }
+  o.w = Math.round(w); o.h = Math.round(h); o.x = Math.round(cxw - o.w/2); o.y = Math.round(cyw - o.h/2);
 }
 function drawStroke(ctx, o){
-  strokePath(ctx, strokePts(o));
-  ctx.lineWidth = Math.max(1, o.strokeW || 1); ctx.strokeStyle = o.stroke || '#222'; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-  ctx.setLineDash(o.dash && DASHES[o.dash] ? DASHES[o.dash].map(d => d*ctx.lineWidth) : []);
-  ctx.stroke();
+  const base = ctx.globalAlpha;
+  for (const l of worldLines(o)){
+    strokePath(ctx, l.pts);
+    ctx.globalAlpha = base*(l.a ?? 1);
+    ctx.lineWidth = Math.max(1, l.w); ctx.strokeStyle = l.c; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    ctx.setLineDash(o.dash && DASHES[o.dash] ? DASHES[o.dash].map(d => d*ctx.lineWidth) : []);
+    ctx.stroke();
+  }
+  ctx.globalAlpha = base;
 }
 function drawObject(ctx, o){
   ctx.save();
@@ -1752,6 +1789,9 @@ function getK(o, k){
     case 'role': return o.role || 'none';
     case 'pullDist': return o.pullDist ?? 1;
     case 'anim': return o.anim || 'bounce';
+    case 'vmove': return o.vmove || 'none';
+    case 'vstyle': return o.vstyle || 'poof';
+    case 'vback': return o.vback !== false;
     case 'peek': return !!o.peek;
     case 'rot': return o.rot || 0;
     case 'imgZoom': return o.imgZoom ?? 1;
@@ -1803,7 +1843,7 @@ function syncStyleForm(){
   const role = getK(o, 'role');
   $('#roleNote').textContent = ROLE_NOTE[role] || '';
   $('#rowHinge').hidden = role !== 'flap'; $('#rowBack').hidden = role !== 'flap';
-  $('#rowPull').hidden = role !== 'pull'; $('#rowAnim').hidden = role !== 'anim';
+  $('#rowPull').hidden = role !== 'pull'; $('#rowAnim').hidden = role !== 'anim'; $('#rowVanish').hidden = role !== 'vanish';
   $('#rowUnder').hidden = !['flap', 'pull'].includes(role);
   $('#mgUnder').textContent = o.underImageId ? 'Change picture…' : 'Choose picture…'; $('#mgUnderX').hidden = !o.underImageId; $('#lblPeek').hidden = !o.underImageId;
   $('#mgBack').textContent = o.backImageId ? 'Change picture…' : 'Choose picture…'; $('#mgBackX').hidden = !o.backImageId;
@@ -1814,10 +1854,16 @@ $('#styleForm').addEventListener('input', e => {
   if (typeof v === 'number' && isNaN(v)) return;
   if (k === 'size') v = Math.max(1, v);
   if (k === 'rot') v = normDeg(v);
+  if (o.type === 'draw' && (k === 'stroke' || k === 'strokeW')){
+    const wl = worldLines(o);
+    if (k === 'stroke') wl.forEach(l => l.c = v);
+    else { if (!(v > 0)) return; const r = v / Math.max(...wl.map(l => l.w)); wl.forEach(l => l.w = Math.max(1, l.w*r)); }
+    packLines(o, wl); draw(); commitSoon(); return;
+  }
   o[k] = v;
   if (k === 'type') o.variant = null;
   if (k === 'type' || k === 'variant') o.points = o.depth = o.rough = null;
-  if (k === 'role'){ if (v === 'flap' && !o.hinge) o.hinge = 'top'; if (v === 'pull' && !o.pullDir) o.pullDir = 'right'; if (v === 'anim' && !o.anim) o.anim = 'bounce'; }
+  if (k === 'role'){ if (v === 'flap' && !o.hinge) o.hinge = 'top'; if (v === 'pull' && !o.pullDir) o.pullDir = 'right'; if (v === 'anim' && !o.anim) o.anim = 'bounce'; if (v === 'vanish'){ if (!o.vmove) o.vmove = 'up'; if (!o.vstyle) o.vstyle = 'poof'; } }
   if (['type','variant','tail','tailStyle','pattern','role'].includes(k) || el.type === 'range') syncStyleForm();
   if (k === 'font' || k === 'size') document.fonts.load(fontStr({...o, size:20})).then(draw).catch(() => {});
   draw(); commitSoon();
@@ -1910,7 +1956,7 @@ function setPage(i){
   if (CROP) finishCrop(true);
   commitSoon.flush?.();
   if (REC && i !== cur){ REC.mr.stop(); }
-  endTextEdit();
+  endTextEdit(); curDraw = null;
   cur = clamp(i, 0, S.pages.length - 1); selId = null;
   $$('#pageList .pg').forEach((el, j) => el.classList.toggle('active', j === cur));
   const a = $('#pageList .pg.active'); if (a) a.scrollIntoView({block:'nearest'});
@@ -2694,6 +2740,7 @@ async function flipPageData(p, max, label){
     }
     if (o.role === 'pull'){ e.dir = o.pullDir || 'right'; e.dist = o.pullDist ?? 1; }
     if (o.role === 'anim') e.anim = o.anim || 'bounce';
+    if (o.role === 'vanish'){ e.vmove = o.vmove || 'none'; e.vstyle = o.vstyle || 'poof'; e.vback = o.vback !== false; }
     ov.push(e);
   }
   const out = {src:base.toDataURL('image/jpeg', .88), ar:p.w/p.h, ov, ch:p.kind === 'chapter' ? label : null};
@@ -2786,6 +2833,20 @@ h1{font-size:16px;font-weight:600;margin:0;opacity:.9}
 @keyframes a-spin{to{transform:rotate(360deg)}}
 @keyframes a-grow{0%,100%{transform:scale(1)}45%{transform:scale(1.35)}}
 @keyframes a-jump{0%,100%{transform:translateY(0) scale(1,1)}15%{transform:translateY(0) scale(1.15,.85)}45%{transform:translateY(-35%) scale(.92,1.1)}75%{transform:translateY(0) scale(1.1,.9)}}
+.vanish .spark{position:absolute;right:-6px;top:-6px;width:22px;height:22px;border-radius:50%;background:#c8a2ff;color:#2b0a5a;font-size:13px;display:flex;align-items:center;justify-content:center;animation:pulse 1.4s infinite;pointer-events:none}
+.vanish.going .spark,.vanish.gone .spark{display:none}
+.vanish.gone{visibility:hidden;pointer-events:none}
+.vanish.v-fade{transition:opacity .6s ease;opacity:0}
+.vanish.v-shrink img{transition:transform .5s cubic-bezier(.5,-0.4,.8,.6),opacity .5s;transform:scale(0);opacity:0}
+.vanish.v-poof img{transition:transform .45s ease-out,opacity .45s ease-out,filter .45s;transform:scale(1.35);opacity:0;filter:blur(3px) brightness(1.6)}
+.puff{position:absolute;left:50%;top:50%;width:10px;height:10px;margin:-5px;border-radius:50%;background:radial-gradient(#fff,#ffe58a 55%,rgba(255,229,138,0));pointer-events:none;animation:puff .7s ease-out forwards}
+@keyframes puff{from{transform:translate(0,0) scale(.6);opacity:1}to{transform:translate(var(--dx),var(--dy)) scale(1.8);opacity:0}}
+@keyframes v-up{to{transform:translateY(-80%)}}
+@keyframes v-down{to{transform:translateY(90%) rotate(18deg)}}
+@keyframes v-left{to{transform:translateX(-140%)}}
+@keyframes v-right{to{transform:translateX(140%)}}
+@keyframes v-spin{to{transform:rotate(540deg) scale(.6)}}
+@keyframes v-grow{to{transform:scale(1.5)}}
 @keyframes a-shake{0%,100%{transform:translateX(0)}10%,50%,90%{transform:translateX(-6%)}30%,70%{transform:translateX(6%)}}
 .surprise img{opacity:0;transform:scale(.4);transition:opacity .35s,transform .45s cubic-bezier(.3,1.6,.5,1)}
 .surprise.shown img{opacity:1;transform:scale(1)}
@@ -2822,7 +2883,7 @@ h1{font-size:16px;font-weight:600;margin:0;opacity:.9}
 <script>
 var D=${JSON.stringify(data).replace(/</g, '\\u003c')};
 var P=D.pages,N=P.length,RTL=D.mode==='rtl',found=0,totalFind=0,jump;
-var SND={},sndA=null,sndI=-1,sndT=null;
+var SND={},sndA=null,sndI=-1,sndT=null,VAN=[];
 function stopSnd(){if(sndA){try{sndA.pause();}catch(e){}}if(SND[sndI])SND[sndI].classList.remove('on');sndA=null;sndI=-1;}
 function playSnd(i){stopSnd();var p=P[i];if(!p||!p.au)return;var a=new Audio(p.au);sndA=a;sndI=i;if(SND[i])SND[i].classList.add('on');a.onended=function(){if(sndA===a)stopSnd();};var pr=a.play();if(pr&&pr.catch)pr.catch(function(){if(sndA===a)stopSnd();});}
 P.forEach(function(p){p.ov.forEach(function(o){if(o.k==='find')totalFind++;});});
@@ -2831,9 +2892,26 @@ function tap(el,o){
   if(o.k==='flap')el.classList.toggle('open');
   else if(o.k==='popup'){el.classList.remove('up');setTimeout(function(){el.classList.add('up');},120);}
   else if(o.k==='anim'){el.classList.add('used');el.style.animation='none';void el.offsetWidth;el.style.animation='a-'+(o.anim||'bounce')+' .9s ease';}
+  else if(o.k==='vanish')vanish(el,o);
   else if(o.k==='surprise')el.classList.toggle('shown');
   else if(o.k==='find'&&!el.classList.contains('found')){el.classList.add('found');found++;showFound();if(found===totalFind)cheer();}
 }
+// tap: move first (if chosen), then poof, fade or shrink away
+function vanish(el,o){
+  if(el.classList.contains('going')||el.classList.contains('gone'))return;
+  el.classList.add('going');
+  var mv=o.vmove||'none',dir={up:1,down:1,left:1,right:1,spin:1,grow:1}[mv];
+  var gone=function(){
+    var st=o.vstyle||'poof';
+    if(st==='poof'){for(var k=0;k<10;k++){var p=document.createElement('span');p.className='puff';var a=k/10*6.283,r=45+Math.random()*35;p.style.setProperty('--dx',Math.cos(a)*r+'%');p.style.setProperty('--dy',Math.sin(a)*r+'%');el.appendChild(p);}}
+    el.classList.add('v-'+st);
+    el._t=setTimeout(function(){el.classList.add('gone');},st==='fade'?650:600);
+  };
+  if(mv==='none'){gone();return;}
+  el.style.animation=(dir?'v-':'a-')+mv+' .9s ease'+(dir?' forwards':'');
+  el._t=setTimeout(gone,dir?700:900);
+}
+function unvanish(q){clearTimeout(q.el._t);q.el.classList.remove('going','gone','v-poof','v-fade','v-shrink');q.el.style.animation='';q.el.querySelectorAll('.puff').forEach(function(p){p.remove();});}
 function showFound(){if(!totalFind)return;$('found').hidden=false;$('found').textContent='\\u2605 Found '+found+' of '+totalFind;}
 function cheer(){var c=$('cheer');c.hidden=false;c.classList.remove('go');void c.offsetWidth;c.classList.add('go');setTimeout(function(){c.hidden=true;},2600);}
 var POPS=[];
@@ -2856,6 +2934,7 @@ function makePB(p,lazy,idx){
     }else if(o.src){el.appendChild(add('',o.src));}
     if(o.k==='surprise')el.appendChild(add('hint','','?'));
     if(o.k==='anim')el.appendChild(add('spark','','\u2728'));
+    if(o.k==='vanish'){el.appendChild(add('spark','','\u2728'));VAN.push({i:idx,el:el,o:o});}
     if(o.k==='pull'){el.className+=' d-'+(o.dir||'right');el.appendChild(add('tab','','PULL '+({left:'\u2190',right:'\u2192',up:'\u2191',down:'\u2193'})[o.dir||'right']));pullable(el,o);}
     if(o.k==='wheel'){el.appendChild(add('tab','','\u21bb SPIN'));spinnable(el);}
     if(o.k==='popup')POPS.push({i:idx,el:el});
@@ -2890,6 +2969,7 @@ function spinnable(el){
 var popT;
 function showPops(vis){
   clearTimeout(popT);clearTimeout(sndT);
+  VAN.forEach(function(q){if(vis.indexOf(q.i)<0&&q.o.vback!==false)unvanish(q);});
   if(sndI>=0&&vis.indexOf(sndI)<0)stopSnd();
   var ap=vis.filter(function(i){return P[i]&&P[i].au&&P[i].auto;})[0];
   if(ap!=null&&sndI!==ap)sndT=setTimeout(function(){playSnd(ap);},750);
@@ -3528,9 +3608,12 @@ $('#pvFrame').addEventListener('load', () => {
 });
 
 // ---------- drawing on the page ----------
-const PEN_COLORS = ['#1b1b1b', '#ffffff', '#e63946', '#f77f00', '#ffd60a', '#2a9d8f', '#1d4ed8', '#7c3aed', '#ff70a6', '#8d5524'];
+const PEN_COLORS = [
+  '#1b1b1b', '#5f6368', '#a7adb5', '#ffffff', '#8b1e1e', '#e63946', '#ff8fa3', '#ff70a6', '#c2185b', '#f77f00', '#ffb347', '#ffd60a',
+  '#fff3a0', '#9acd32', '#2e9e44', '#1b5e20', '#2a9d8f', '#7fdbff', '#3a86ff', '#1d4ed8', '#0b1f5c', '#7c3aed', '#c8a2ff', '#8d5524',
+  '#c68642', '#e0ac69', '#f1c27d', '#ffdbac', '#5c3a21', '#d4af37'];
 const PEN = {kind:'pen', color:'#1b1b1b', size:{pen:6, marker:18, hl:34, erase:30}, hlColor:'#ffe14d'};
-let DRAWING = false, stroke = null;
+let DRAWING = false, stroke = null, curDraw = null;
 $('#penSw').innerHTML = PEN_COLORS.map(c => `<button data-c="${c}" style="background:${c}" title="${c}" aria-label="Color ${c}"></button>`).join('');
 function syncDrawBar(){
   $$('#penKind [data-pen]').forEach(b => b.classList.toggle('on', b.dataset.pen === PEN.kind));
@@ -3543,10 +3626,11 @@ function syncDrawBar(){
 function startDrawing(){
   if (!page()) return toast('Add a page first');
   if (CROP) finishCrop(true); endTextEdit();
-  DRAWING = true; select(null); $('#drawBar').hidden = false; $('[data-tool="draw"]')?.classList.add('on'); syncDrawBar(); draw();
+  DRAWING = true; curDraw = null; select(null); $('#drawBar').hidden = false; $('[data-tool="draw"]')?.classList.add('on'); syncDrawBar(); draw();
 }
 function stopDrawing(){
-  DRAWING = false; stroke = null; $('#drawBar').hidden = true; $('[data-tool="draw"]')?.classList.remove('on'); cv.style.cursor = 'default'; draw();
+  const made = curDraw; DRAWING = false; stroke = null; curDraw = null;
+  if (made && page()?.objects.some(o => o.id === made)){ select(made); toast('Your drawing is one piece now — drag the round handle above it to turn it'); } $('#drawBar').hidden = true; $('[data-tool="draw"]')?.classList.remove('on'); cv.style.cursor = 'default'; draw();
 }
 $('#penKind').onclick = e => { const b = e.target.closest('[data-pen]'); if (b){ PEN.kind = b.dataset.pen; syncDrawBar(); } };
 $('#penSw').onclick = e => { const b = e.target.closest('[data-c]'); if (!b) return; if (PEN.kind === 'hl') PEN.hlColor = b.dataset.c; else { PEN.color = b.dataset.c; if (PEN.kind === 'erase') PEN.kind = 'pen'; } syncDrawBar(); };
@@ -3556,17 +3640,25 @@ $('#penDone').onclick = stopDrawing;
 $('#penUndo').onclick = () => undo();
 // sizes are on-screen sizes, so a pen feels the same at any zoom
 const penW = () => Math.max(1, PEN.size[PEN.kind] / view.scale);
+function lineHit(l, q, lim){
+  const pts = l.pts;
+  for (let i = 0; i < pts.length; i++){
+    const a = pts[i], b = pts[i + 1] || a, dx = b.x - a.x, dy = b.y - a.y, L = dx*dx + dy*dy;
+    const t = L ? clamp(((q.x - a.x)*dx + (q.y - a.y)*dy)/L, 0, 1) : 0;
+    if (Math.hypot(q.x - a.x - t*dx, q.y - a.y - t*dy) <= lim + l.w/2) return true;
+  }
+  return false;
+}
+// the eraser takes away whole lines; a drawing with no lines left is removed
 function eraseAt(pt){
   const p = page(), r = penW()/2; let hit = false;
   p.objects = p.objects.filter(o => {
     if (o.type !== 'draw' || o.locked || o.hidden) return true;
-    const q = unrotPt(o, pt), pts = strokePts(o), lim = r + (o.strokeW || 1)/2;
-    for (let i = 0; i < pts.length; i++){
-      const a = pts[i], b = pts[i + 1] || a, dx = b.x - a.x, dy = b.y - a.y, L = dx*dx + dy*dy;
-      const t = L ? clamp(((q.x - a.x)*dx + (q.y - a.y)*dy)/L, 0, 1) : 0;
-      if (Math.hypot(q.x - a.x - t*dx, q.y - a.y - t*dy) <= lim){ hit = true; return false; }
-    }
-    return true;
+    const q = unrotPt(o, pt), wl = worldLines(o), keep = wl.filter(l => !lineHit(l, q, r));
+    if (keep.length === wl.length) return true;
+    hit = true;
+    if (!keep.length){ if (curDraw === o.id) curDraw = null; return false; }
+    packLines(o, keep); return true;
   });
   return hit;
 }
@@ -3588,13 +3680,15 @@ function drawMove(e){
 function drawUp(){
   const st = stroke; stroke = null; if (!st) return;
   if (st.erase){ if (st.hit){ commit(); updateThumbs(); } draw(); return; }
-  const xs = st.pts.map(q => q.x), ys = st.pts.map(q => q.y), pad = st.w/2;
-  const x0 = Math.min(...xs) - pad, y0 = Math.min(...ys) - pad, w = Math.max(...xs) - Math.min(...xs) + 2*pad, h = Math.max(...ys) - Math.min(...ys) + 2*pad;
-  const iw = Math.max(1, w - 2*pad), ih = Math.max(1, h - 2*pad);
-  const o = {id:uid(), type:'draw', x:Math.round(x0), y:Math.round(y0), w:Math.max(1, Math.round(w)), h:Math.max(1, Math.round(h)),
-    pts:st.pts.map(q => [+((q.x - x0 - pad)/iw).toFixed(4), +((q.y - y0 - pad)/ih).toFixed(4)]),
-    stroke:st.color, strokeW:Math.round(st.w*10)/10, opacity:st.opacity, dash:'solid', text:'', fillOn:false, name:{pen:'Pen line', marker:'Marker line', hl:'Highlight'}[PEN.kind]};
-  page().objects.push(o); commit(); draw();
+  const line = {pts:st.pts, c:st.color, w:st.w, a:st.opacity};
+  // every line drawn before you press Done joins the same drawing, so it moves and turns as one
+  let o = curDraw && page().objects.find(x => x.id === curDraw && x.type === 'draw');
+  if (o && !turned(o)) packLines(o, [...worldLines(o), line]);
+  else {
+    o = {id:uid(), type:'draw', x:0, y:0, w:1, h:1, opacity:1, dash:'solid', text:'', fillOn:false, name:'Drawing'};
+    packLines(o, [line]); page().objects.push(o); curDraw = o.id;
+  }
+  commit(); draw();
 }
 function drawLiveStroke(){
   if (!stroke || stroke.erase) return;
