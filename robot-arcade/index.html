@@ -47,6 +47,14 @@
   .ttable td.acts{text-align:right;white-space:nowrap}
   .ttable button{font-size:12px;padding:5px 9px}
   button.danger{background:#5a2620}
+  .cert{margin-top:14px;background:#10132a;border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+  .cert.done{border-color:var(--y);box-shadow:0 0 0 2px rgba(255,210,63,.25)}
+  .cert h3{margin:0 0 6px;font-size:17px}
+  .cert h3 small{font-size:13px;color:var(--dim);font-weight:600;margin-left:6px}
+  .cert ul{list-style:none;padding:0;margin:0 0 10px}
+  .cert li{display:flex;gap:8px;align-items:baseline;padding:3px 0;font-size:14px;color:#d5daf5;flex-wrap:wrap}
+  .cert li b{color:var(--ink)}
+  .cert li.ok{color:var(--g)}
 </style>
 </head>
 <body>
@@ -117,6 +125,7 @@ end</code>
 <div class="modal" id="modal"><div class="box"></div></div>
 <div class="toast" id="toast"></div>
 <script src="js/accounts.js"></script>
+<script src="js/certificate.js"></script>
 <script src="js/hub.js"></script>
 </body>
 </html>
