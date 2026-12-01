@@ -15,6 +15,8 @@ The camera starts in front and, in **Auto**, swings to a top view while the mach
 
 Movement numbers can be decimals (up to 2 places, e.g. `right 1.5`, `lower 0.5`, `forward 2.25`); `repeat` takes whole numbers.
 
+**Players and progress files.** On the arcade page each student makes a player (name + password) and signs in; the games need a signed-in player, and each player's prizes, stars and code are kept separately. Everything stays in that browser on that computer. **Save my progress** downloads a small `.txt` progress file; **Load a progress file** (with the player's password) brings progress back on any computer, keeping the best of what is already there and what is in the file. A file that was edited is refused. The **Teacher sign-in** at the bottom of the page lists the players on that computer and can reset a password, download or delete a player, and load a student's file without their password. The teacher password is stored only in scrambled form (`TEACHER_HASH` in `js/accounts.js`); the teacher has it. Code: `js/accounts.js` (players, files), `js/hub.js` (the sign-in panel and teacher area).
+
 All games: Step mode, speed control, plain-English error messages with the line highlighted, sound toggle,
 Front/Top camera buttons (plus Cab view on the crane and Chase view on the rover), scroll to zoom.
 
