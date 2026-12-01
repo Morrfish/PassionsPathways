@@ -57,7 +57,8 @@
       const d = this.data(id);
       const sum = o => Object.values(o || {}).reduce((s, v) => s + (Number(v) || 0), 0);
       return {
-        prizes: Object.keys(d['claw.shelf'] || {}).length,
+        // only prizes still in the prize list count
+        prizes: Object.keys(d['claw.shelf'] || {}).filter(n => !window.PRIZES || window.PRIZES.some(p => p.name === n)).length,
         craneStars: sum(d['crane.progress']), craneDone: Object.keys(d['crane.progress'] || {}).length,
         roverStars: sum(d['rover.progress']), roverDone: Object.keys(d['rover.progress'] || {}).length
       };

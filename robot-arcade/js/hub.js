@@ -2,10 +2,11 @@
 (function () {
   'use strict';
   const { Accounts, Session, readSave, mergeIn, download, isTeacher } = window.RAAccounts;
+  const RACert = window.RACert;
   const $ = s => document.querySelector(s);
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const box = $('#acct'), modal = $('#modal'), mbox = $('#modal .box'), fileIn = $('#fileIn');
-  const TOTAL_PRIZES = 40, CRANE_MISSIONS = 9, ROVER_MISSIONS = 12;
+  const TOTAL_PRIZES = (window.PRIZES || []).length || 40, CRANE_MISSIONS = 9, ROVER_MISSIONS = 12;
   let view = 'pick', picked = null, teacherOpen = false;
   const next = new URLSearchParams(location.search).get('next');
 
@@ -19,7 +20,7 @@
   // ask for one line of text in a pop-up; cb(value) on OK
   function ask(o, cb) {
     const b = openModal(`<h2>${o.title}</h2><p style="color:var(--dim)">${o.text || ''}</p>
-      <form id="askF" style="display:flex;flex-direction:column;gap:10px;text-align:left"><input id="askV" type="${o.type || 'text'}" maxlength="30" autocomplete="off" aria-label="${esc(o.label || o.title)}" style="background:#0a0c18;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:16px">
+      <form id="askF" style="display:flex;flex-direction:column;gap:10px;text-align:left"><input id="askV" type="${o.type || 'text'}" maxlength="${o.max || 30}" value="${esc(o.value || '')}" autocomplete="off" aria-label="${esc(o.label || o.title)}" style="background:#0a0c18;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:16px">
       <div class="acts"><button class="acc" type="submit">${o.ok || 'OK'}</button><button type="button" id="askX">Cancel</button></div></form>`);
     b.querySelector('#askV').focus();
     b.querySelector('#askX').onclick = closeModal;
@@ -85,7 +86,9 @@
     box.innerHTML = `<h2>👋 Hi, ${esc(p.name)}!</h2><p>Pick a game below. Your progress saves on this computer as you play.</p>
       <div class="stats"><span>🏆 ${s.prizes} / ${TOTAL_PRIZES} prizes</span><span>🏗️ ${s.craneStars} crane stars (${s.craneDone} / ${CRANE_MISSIONS} jobs)</span><span>🚀 ${s.roverStars} rover stars (${s.roverDone} / ${ROVER_MISSIONS} missions)</span></div>
       <div class="row"><button class="run" type="button" id="saveF">💾 Save my progress</button><button type="button" id="loadF">📂 Load a progress file</button><button type="button" id="chPw">🔑 Change password</button><button type="button" id="out">Sign out</button></div>
+      ${certBox(me)}
       <p class="save">💡 <b>Save your progress at the end of every class.</b> It downloads a small file. Keep it in your Google Drive or school folder. Next time, if anything is missing (or you're on a different computer), choose <b>Load a progress file</b> and pick it.</p>`;
+    $('#certB').onclick = () => certificate(me);
     $('#saveF').onclick = () => { download(me); toast('💾 Saved! Look for <b>robot-arcade-' + esc(me) + '.txt</b> in your Downloads.'); };
     $('#loadF').onclick = () => pickFile('student');
     $('#out').onclick = () => { Session.clear(); view = 'pick'; render(); toast('Signed out. See you next time!'); };
@@ -96,6 +99,59 @@
       });
     });
   }
+  /* ---------- completion certificate ---------- */
+  function certBox(me) {
+    const st = RACert.status(Accounts.summary(me));
+    const row = (ok, emo, name, txt) => `<li class="${ok ? 'ok' : ''}"><span>${ok ? '✅' : '⬜'}</span><b>${emo} ${name}</b> ${txt}</li>`;
+    return `<div class="cert${st.all ? ' done' : ''}">
+      <h3>🎓 Robot Arcade certificate <small>${st.count} / 3 games finished</small></h3>
+      <ul>
+        ${row(st.claw.done, '🕹️', 'Code Claw', `collect all ${st.claw.need} prizes (${Math.min(st.claw.have, st.claw.need)} / ${st.claw.need})`)}
+        ${row(st.crane.done, '🏗️', 'Crane Crew', `finish all ${st.crane.need} jobs (${st.crane.have} / ${st.crane.need})`)}
+        ${row(st.rover.done, '🚀', 'Rover Run', `finish all ${st.rover.need} missions (${st.rover.have} / ${st.rover.need})`)}
+      </ul>
+      <button type="button" id="certB" class="${st.all ? 'run' : ''}" ${st.all ? '' : 'disabled'}>${st.all ? '🎓 Get my certificate' : '🔒 Finish all three games to unlock'}</button>
+    </div>`;
+  }
+  function certificate(id, fromTeacher) {
+    const s = Accounts.summary(id);
+    if (!RACert.status(s).all) return toast('Finish all three games first.');
+    const p = Accounts.get(id);
+    ask({ title: '🎓 Name on the certificate', text: 'Type the name to print on the certificate (your real first and last name is best).', value: p.name, max: 40, ok: 'Make my certificate' }, name => {
+      name = name.trim() || p.name;
+      const date = new Date().toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' });
+      const cv = RACert.draw(name, s, date);
+      const file = 'robot-arcade-certificate-' + id + '.png';
+      const b = openModal(`<h2>🎉 Congratulations, ${esc(name)}!</h2><p style="color:var(--dim)">You finished the Robot Code Arcade.</p>
+        <img src="${cv.toDataURL('image/png')}" alt="Robot Code Arcade certificate for ${esc(name)}" style="width:100%;border-radius:10px;margin-top:10px">
+        <div class="acts"><button class="run" id="cDl">⬇️ Download certificate</button><button id="cPr">🖨️ Print</button><button id="cX">${fromTeacher ? 'Back' : 'Close'}</button></div>`, true);
+      b.querySelector('#cDl').onclick = () => { RACert.download(cv, file); toast('🎓 Saved! Look for <b>' + esc(file) + '</b> in your Downloads.'); };
+      b.querySelector('#cPr').onclick = () => printImage(cv.toDataURL('image/png'));
+      b.querySelector('#cX').onclick = () => fromTeacher ? teacherPanel() : closeModal();
+      if (!fromTeacher) RA_confetti();
+    });
+  }
+  function printImage(src) {
+    const f = document.createElement('iframe');
+    f.style.cssText = 'position:fixed;width:0;height:0;border:0;right:0;bottom:0';
+    document.body.appendChild(f);
+    const d = f.contentDocument;
+    d.open(); d.write('<!doctype html><title>Certificate</title><style>@page{size:landscape;margin:0}html,body{margin:0}img{width:100%;display:block}</style><img src="' + src + '">'); d.close();
+    f.contentWindow.onafterprint = () => setTimeout(() => f.remove(), 500);
+    setTimeout(() => { f.contentWindow.focus(); f.contentWindow.print(); }, 300);
+  }
+  function RA_confetti() {
+    const em = ['🎉', '⭐', '🤖', '🎓', '✨'];
+    for (let i = 0; i < 40; i++) {
+      const e = document.createElement('div');
+      e.textContent = em[i % em.length];
+      e.style.cssText = `position:fixed;z-index:70;top:-40px;left:${Math.random() * 100}vw;font-size:${22 + Math.random() * 18}px;pointer-events:none;transition:transform ${1.8 + Math.random()}s ease-in, opacity 2.6s`;
+      document.body.appendChild(e);
+      requestAnimationFrame(() => requestAnimationFrame(() => { e.style.transform = `translateY(${105 + Math.random() * 10}vh) rotate(${Math.random() * 360}deg)`; e.style.opacity = '0'; }));
+      setTimeout(() => e.remove(), 3200);
+    }
+  }
+
   function signIn(id, isNew) {
     Session.set(id); view = 'pick';
     if (next && /^(claw|crane|rover)\.html$/.test(next)) { location.href = next; return; }
@@ -146,12 +202,13 @@
     const list = Accounts.list();
     const rows = list.map(p => {
       const s = Accounts.summary(p.id);
-      return `<tr><td><b>${esc(p.name)}</b></td><td>${s.prizes} prizes · ${s.craneStars + s.roverStars} stars</td><td>${new Date(p.last || p.created).toLocaleDateString()}</td>
+      const st = RACert.status(s);
+      return `<tr><td><b>${esc(p.name)}</b></td><td>${s.prizes} prizes · ${s.craneStars + s.roverStars} stars</td><td>${st.all ? `<button data-cert="${esc(p.id)}">🎓 Certificate</button>` : st.count + ' / 3 games'}</td><td>${new Date(p.last || p.created).toLocaleDateString()}</td>
         <td class="acts"><button data-reset="${esc(p.id)}">Reset password</button> <button data-save="${esc(p.id)}">💾 File</button> <button class="danger" data-del="${esc(p.id)}">Delete</button></td></tr>`;
     }).join('');
     const b = openModal(`<h2>🍎 Teacher area</h2>
       <p>Players on <b>this computer</b> (each computer keeps its own list).</p>
-      ${list.length ? `<table class="ttable"><tr><th>Player</th><th>Progress</th><th>Last played</th><th></th></tr>${rows}</table>` : '<p style="color:var(--dim)">No players on this computer yet.</p>'}
+      ${list.length ? `<table class="ttable"><tr><th>Player</th><th>Progress</th><th>Certificate</th><th>Last played</th><th></th></tr>${rows}</table>` : '<p style="color:var(--dim)">No players on this computer yet.</p>'}
       <p style="font-size:14px;color:var(--dim);margin-top:12px">Resetting a password keeps the player's prizes, stars and code. A student who forgot their password and only has their progress file: use <b>Load a student's file</b>. It needs no password, and you can give them a new one.</p>
       <div class="acts" style="justify-content:flex-start"><button id="tLoad">📂 Load a student's file</button><button id="tLock">🔒 Lock teacher area</button><button data-close id="tClose">Close</button></div>`, true);
     b.querySelector('#tClose').onclick = closeModal;
@@ -164,6 +221,7 @@
         teacherPanel();
       });
     });
+    b.querySelectorAll('[data-cert]').forEach(x => x.onclick = () => certificate(x.dataset.cert, true));
     b.querySelectorAll('[data-save]').forEach(x => x.onclick = () => { download(x.dataset.save); toast('Progress file downloaded.'); });
     b.querySelectorAll('[data-del]').forEach(x => x.onclick = () => {
       const p = Accounts.get(x.dataset.del);

@@ -527,7 +527,7 @@ hook
     placeLoad(L);
     RA.sfx.step();
     sh.log('Set the ' + NAMES[L.kind] + ' down on the ' + s.name + '.', 'ok');
-    renderMission();
+    hud(); renderMission();
   }
 
   /* ---------------- wire up ---------------- */
