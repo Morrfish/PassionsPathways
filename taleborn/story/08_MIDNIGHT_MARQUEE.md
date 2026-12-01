@@ -4034,3 +4034,12 @@ The Ticket Booth (Miss Matinee), Concessions (Ink Shop), the Green Room (Healing
 - **Puppet Stub (Madame Marionette, Dollhouse Manor).** Required: find the 3 missing dolls in Dreamlane Suburbs; the music-box quest. Gauntlet through the dollhouse rooms: **TIN SOLDIER TOBY**, **RAG DOLL ROSIE**, **JACK-IN-THE-BOX JACK**. Then Marionette.
 - **Rewind Stub (Professor Static, Static Video).** Required: rewind 5 overdue tapes; the Cursed Tape errand at the Old Well. Gauntlet between the shelves: **CLERK VHS VICKY**, **LATE-FEE LARRY**, **BETAMAX BETTY**. Then Static.
 - **Survivor Stub (Bonnie Graves, Deadmart Mall).** Required: clear 3 mall wings of the shopping zombie-bunnies (gentle battles); find the food court's lost recipe. Gauntlet across the food court: **MALL COP MILO**, **PRETZEL GIRL PIPER**, **JANITOR JUNE**. Then Bonnie.
+
+## Depths, long side quests and Myths (added 2026-11-30)
+
+The full write-up is in [11_DEPTHS_AND_MYTHS.md](11_DEPTHS_AND_MYTHS.md), Section 8 (this Realm) and Section 9 (the Myths). In short:
+
+- **Places below (multi-floor):** The Puzzle Works, The Old Mesa Mine, The Cutting Room Floor.
+- **Long side quests:** MAR-D1 "Puzzle Time!", MAR-D2 "Be Mine, Miner", MAR-D3 "The Cutting Room Floor". They grow out of the side quests above and are built in the game in `game/js/depths_mar.js`.
+- **Myths:** Finlet (Paragon, "The Shark in the Sky"); Lastlight (Sovereign, "The Final Survivor"); Bogeyreign (Sovereign, "Under the Bed"). Each is five chapters told at story-stones across this Realm, opening as the Seals are earned.
+- Some places moved to fit the game's maps. Section 8 of chapter 11 lists each change.

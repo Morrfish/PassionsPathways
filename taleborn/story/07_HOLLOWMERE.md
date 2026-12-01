@@ -3180,3 +3180,12 @@ The Ranger Station, the Sighting Diner (the Wall of Fame), the Snug Bear Inn, Gi
 - **Ripple Seal (Professor Fogg, the Fogg Institute).** Required: HOL-M03; take 3 loch readings from the Dive Bell Dock, the Lighthouse and the Kettleby barn; beat the Morrowby shore trainers. Gauntlet of Fogg's lab: **GRAD STUDENT LEN**, **DIVER MARINA**, **LIGHTHOUSE KEEPER ABE**. Then Fogg.
 - **Fang Seal (Countess Vesper, Castle Nocturne).** Required: HOL-M04; gather 3 soup ingredients from Gravenhollow, the Pine Barrens and the Silver Bridge so the Countess has guests; beat the Gloaming Gorge trainers. Gauntlet through the castle at night: **BUTLER HOBBES**, **COOK MARGUERITE**, **GHOSTLY GUEST LORD ASHBY**. Then Vesper.
 - **Spark Seal (Dr. Ada Galvani, the Castle Lab).** Required: HOL-M05; restore power to 3 Stormtower floors (each a Boltneck battle and a switch puzzle); Gravenhollow's lantern errand. Gauntlet up the Stormtower: **LAB ASSISTANT FRITZ**, **ELECTRICIAN VOLTAIRE**, **ASSISTANT IGOR (yes, that one)**. Then Galvani.
+
+## Depths, long side quests and Myths (added 2026-11-30)
+
+The full write-up is in [11_DEPTHS_AND_MYTHS.md](11_DEPTHS_AND_MYTHS.md), Section 7 (this Realm) and Section 9 (the Myths). In short:
+
+- **Places below (multi-floor):** The Glint Mine, The Loch Below, Sublevel Thirteen.
+- **Long side quests:** HOL-D1 "Operation Footnote", HOL-D2 "The Singing Lady", HOL-D3 "Sublevel Thirteen". They grow out of the side quests above and are built in the game in `game/js/depths_hol.js`.
+- **Myths:** Kaijuvi (Paragon, "The Footprint in the Barrens"); Sanguinar (Sovereign, "The Count Who Kept the Night"); Cthaloth (Sovereign, "The Dreamer in the Deep"). Each is five chapters told at story-stones across this Realm, opening as the Seals are earned.
+- Some places moved to fit the game's maps. Section 7 of chapter 11 lists each change.

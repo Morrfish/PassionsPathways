@@ -3445,3 +3445,12 @@ The Hall of Many Voices (High Archon Selene), the Shrine of First Offerings, the
 - **Scarab Seal (Pharaoh Sefu, Hall of Scales).** Required: the Great Pyramid's three lit chambers; the River of Stars ferry errand; beat the Span of Reeds trainers. Gauntlet: **SCRIBE KHAY**, **TOMB GUARD NEB**, **VIZIER TIYE**. Then Sefu.
 - **Rune Seal (Skald Bjorn, the Longhall).** Required: carve 3 missing verses onto the Saga Wall (one from each Skaldhall elder's story battle); the Rune Forge errand; beat the Span of Runes trainers in the snow. Gauntlet down the Longhall benches: **SHIELD-MAIDEN ASTRID**, **RUNESMITH OLAF**, **SAGA-KEEPER SIGRUN**. Then Bjorn.
 - **Plume Seal (Priestess Itzel, the Wind Temple).** Required: win a Ballcourt match; return 5 lost feathers to the Feather Market; beat the Span of Plumes trainers. Gauntlet up the temple steps: **BALLPLAYER TOCHTLI**, **FEATHER-WEAVER XOCHI**, **WIND-KEEPER EHECATL**. Then Itzel.
+
+## Depths, long side quests and Myths (added 2026-11-30)
+
+The full write-up is in [11_DEPTHS_AND_MYTHS.md](11_DEPTHS_AND_MYTHS.md), Section 5 (this Realm) and Section 9 (the Myths). In short:
+
+- **Places below (multi-floor):** The Seven Gates, The Saltdeep, Ironpath Forest.
+- **Long side quests:** PAN-D1 "Seven Gates Down", PAN-D2 "Many Voices, One Sky", PAN-D3 "The Path Through the Ironwood". They grow out of the side quests above and are built in the game in `game/js/depths_pan.js`.
+- **Myths:** Quetzlet (Paragon, "The Feathered Road"); Solarchon (Sovereign, "The Noon That Wouldn't End"); Nyxarion (Sovereign, "The Starwell"). Each is five chapters told at story-stones across this Realm, opening as the Seals are earned.
+- Some places moved to fit the game's maps. Section 5 of chapter 11 lists each change.
