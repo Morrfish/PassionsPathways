@@ -147,6 +147,11 @@ main{display:grid;grid-template-columns:190px 1fr 310px;min-height:0}
 #drawBar{position:absolute;top:10px;left:10px;right:10px;margin:0 auto;width:fit-content;max-width:calc(100% - 20px);z-index:5;display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center;
   background:var(--panel);border:2px solid var(--ink);border-radius:12px;padding:6px 8px;box-shadow:0 3px 0 var(--ink)}
 #drawBar[hidden]{display:none}
+#picBar{position:absolute;top:10px;left:10px;right:10px;margin:0 auto;width:fit-content;max-width:calc(100% - 20px);z-index:5;display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center;
+  background:var(--panel);border:2px solid var(--ink);border-radius:12px;padding:6px 8px;box-shadow:0 3px 0 var(--ink)}
+#picBar[hidden]{display:none}
+#picBar .seg button{padding:5px 8px;font-size:12px}
+.pehint{font-size:12px;color:var(--muted);max-width:220px}
 #drawBar .seg button{padding:5px 8px;font-size:12px}
 .swatches{display:grid;grid-template-columns:repeat(15,18px);gap:3px}
 .swatches button{width:18px;height:18px;padding:0;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px var(--line)}
@@ -279,6 +284,16 @@ dialog::backdrop{background:rgba(30,25,20,.45)}
       </div>
     </div>
     <div id="viewport">
+      <div id="picBar" hidden>
+        <div class="seg" id="peKind" role="group" aria-label="How to erase">
+          <button data-pe="brush" title="Rub out parts of the picture">🧽 Eraser</button><button data-pe="cut" title="Draw around an area to delete it">✂ Delete an area</button><button data-pe="keep" title="Draw around what you want to keep; the rest is deleted">✂ Keep only an area</button>
+        </div>
+        <label class="psize" id="peSizeL" title="Eraser size">Size <input type="range" id="peSize" min="4" max="120" step="1" value="36"></label>
+        <span class="pehint" id="peHint"></span>
+        <button id="peUndo" title="Undo the last erase">↶</button>
+        <button id="peCancel">Cancel</button>
+        <button id="peDone" class="primary">Done</button>
+      </div>
       <div id="drawBar" hidden>
         <div class="seg" id="penKind" role="group" aria-label="Pen">
           <button data-pen="pen" title="Pen">✏️ Pen</button><button data-pen="marker" title="Marker">🖍️ Marker</button><button data-pen="hl" title="Highlighter">🖊️ Highlight</button><button data-pen="erase" title="Eraser: drag over a line to remove it">🧽 Eraser</button>
@@ -457,7 +472,8 @@ dialog::backdrop{background:rgba(30,25,20,.45)}
             <button data-turn="-90" title="Turn left a quarter">↺ 90°</button>
             <button data-turn="90" title="Turn right a quarter">↻ 90°</button>
             <button data-turn="0" title="Back to straight">Straighten</button>
-            <button data-turn="flip" id="bFlip" title="Mirror left to right">⇋ Flip</button>
+            <button data-turn="flipx" id="bFlip" title="Mirror it left to right">⇋ Flip sideways</button>
+            <button data-turn="flipy" id="bFlipY" title="Turn it upside down like a mirror">⇅ Flip upside down</button>
           </div>
           <p class="note" id="turnNote">Or drag the round handle above the picture. Hold Shift to snap to 15°.</p>
         </div>
@@ -470,6 +486,7 @@ dialog::backdrop{background:rgba(30,25,20,.45)}
             <button data-act="bottom" title="Send to back">To back</button>
           </div>
           <button id="bCrop" class="wide" style="margin-top:6px">✂ Crop this picture</button>
+          <button id="bPicErase" class="wide" style="margin-top:6px">🧽 Erase or cut out part of this picture</button>
           <div class="btns">
             <button data-act="dup">Duplicate</button>
             <button data-act="del" class="danger">Delete</button>
@@ -609,6 +626,8 @@ dialog::backdrop{background:rgba(30,25,20,.45)}
       <li><b>✨ Magic</b> (toolbar, or the top of the Style tab): click a box or picture, then make it a <b>lift-the-flap or door</b> (opens from the top, bottom, left or right), a <b>pull tab</b> that slides out, a <b>pop-up</b> that springs off the page, a <b>spin wheel</b>, a <b>tap-to-move</b> piece (bounce, wiggle, spin, grow, jump, shake), a <b>surprise</b>, a <b>vanish</b> piece that disappears when tapped (it can float, zoom, spin or bounce first, then go POOF, fade or shrink), or a <b>find-it</b> hunt.</li>
       <li><b>Layers</b> tab: every box and picture on the page, front to back. Drag to change which is in front, 👁 to hide one, 🔒 to lock it so it can't be moved by accident, and double-click a name to rename it.</li>
       <li><b>Turn</b> anything: select a picture, bubble, text box or panel and drag the round handle above it, or use <b>Turn &amp; flip</b> in the Style tab (↺ 90°, ↻ 90°, Straighten). Hold Shift to snap to 15°. Pictures can also be flipped like a mirror.</li>
+      <li><b>Flip</b> pictures, drawings and shapes sideways or upside down with the buttons under <b>Turn &amp; flip</b> in the Style tab.</li>
+      <li><b>Erase or cut out part of a picture:</b> select it and press <b>🧽 Erase or cut out part of this picture</b> (for a page's own picture, <b>🧽 Erase part</b> in the Page tab). Rub with the <b>Eraser</b>, draw a loop around an area to <b>delete</b> it, or draw a loop around what you want to <b>keep</b>. Press <b>Done</b>; Undo brings the old picture back.</li>
       <li><b>Crop</b> a picture right on the page: double-click it (or press <b>✂ Crop</b> in the Style tab, or the Page tab for a page's own picture), drag the corners and edges, then press <b>Done</b> or Enter. Double-click a panel's picture to slide and zoom it inside the frame.</li>
       <li><b>Sound:</b> in the <b>Page</b> tab, upload a sound or press <b>● Record</b> to read the page aloud. In the flipbook a 🔊 button plays it, and it can start by itself when readers turn to that page. Pages with a sound show 🔊 in the page list.</li>
       <li><b>Type right on the page:</b> double-click any box, bubble or shape and type. New boxes start ready to type in. Click away or press <b>Esc</b> when you're done. With a box selected, you can also just start typing or press <b>Enter</b>.</li>
@@ -839,7 +858,7 @@ function restoreSnap(s){
   if (!selObj()) selId = null;
   renderAll(); afterChange(true);
 }
-function undo(){ if (CROP) finishCrop(false); commitSoon.flush?.(); if (hi > 0){ hi--; restoreSnap(hist[hi]); } }
+function undo(){ if (PE){ $('#peUndo').click(); return; } if (CROP) finishCrop(false); commitSoon.flush?.(); if (hi > 0){ hi--; restoreSnap(hist[hi]); } }
 function redo(){ if (hi < hist.length - 1){ hi++; restoreSnap(hist[hi]); } }
 function afterChange(){ updateThumbs(); updateUndo(); autosaveSoon(); if (!$('#tab-book').hidden) renderBookTab(); renderLayers(); }
 function updateUndo(){
@@ -874,7 +893,7 @@ const DB = {
 const savedImgs = new Set();
 const autosaveSoon = debounce(async () => {
   try {
-    for (const id of usedImageIds()) if (!savedImgs.has(id) && IMG.has(id)){ await DB.put('img:' + id, IMG.get(id).blob); savedImgs.add(id); }
+    for (const id of usedImageIds()) if (!savedImgs.has(id) && IMG.has(id) && IMG.get(id).blob){ await DB.put('img:' + id, IMG.get(id).blob); savedImgs.add(id); }
     for (const id of usedAudioIds()) if (!savedImgs.has('a' + id) && AUD.has(id)){ await DB.put('aud:' + id, AUD.get(id).blob); savedImgs.add('a' + id); }
     await DB.put('state', snapshot());
   } catch(e){ /* storage may be unavailable; project files still work */ }
@@ -1327,13 +1346,15 @@ function drawStroke(ctx, o){
   }
   ctx.globalAlpha = base;
 }
+const canFlip = o => !TAILED.includes(o.type) && o.type !== 'text';
 function drawObject(ctx, o){
   ctx.save();
   ctx.globalAlpha = o.opacity ?? 1; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
-  const flip = o.type === 'image' && o.flipX;
-  if (o.rot || flip){
-    const mx = o.x + o.w/2, my = o.y + o.h/2;
-    ctx.translate(mx, my); if (o.rot) ctx.rotate(o.rot*Math.PI/180); if (flip) ctx.scale(-1, 1); ctx.translate(-mx, -my);
+  // pictures and drawings flip whole; shapes flip their outline only, so the words still read the right way
+  const fx = canFlip(o) && !!o.flipX, fy = canFlip(o) && !!o.flipY, whole = o.type === 'image' || o.type === 'draw';
+  const mx = o.x + o.w/2, my = o.y + o.h/2;
+  if (o.rot || (whole && (fx || fy))){
+    ctx.translate(mx, my); if (o.rot) ctx.rotate(o.rot*Math.PI/180); if (whole && (fx || fy)) ctx.scale(fx ? -1 : 1, fy ? -1 : 1); ctx.translate(-mx, -my);
   }
   if (o.type === 'image'){
     const im = IMG.get(o.imageId), sw = o.strokeW || 0;
@@ -1344,7 +1365,7 @@ function drawObject(ctx, o){
     ctx.restore(); return;
   }
   if (o.type === 'draw'){ drawStroke(ctx, o); ctx.restore(); return; }
-  const rebuild = () => buildPath(ctx, o);
+  const rebuild = (fx || fy) ? () => { ctx.save(); ctx.translate(mx, my); ctx.scale(fx ? -1 : 1, fy ? -1 : 1); ctx.translate(-mx, -my); buildPath(ctx, o); ctx.restore(); } : () => buildPath(ctx, o);
   rebuild();
   if (o.fillOn){ ctx.fillStyle = o.fill; ctx.fill(); }
   if (o.type === 'panel') drawPanelPicture(ctx, o, rebuild);
@@ -1470,6 +1491,7 @@ function draw(){
     if (guides.h != null){ cx.beginPath(); cx.moveTo(0, guides.h*s); cx.lineTo(p.w*s, guides.h*s); cx.stroke(); }
     cx.setLineDash([]);
   }
+  if (PE){ drawPicEraseOverlay(); return; }
   if (DRAWING){ drawLiveStroke(); return; }
   if (CROP) return drawCropOverlay(p, s);
   if (!o) return;
@@ -1530,6 +1552,7 @@ function hitObj(pt){
 const CURSORS = {nw:'nwse-resize', se:'nwse-resize', ne:'nesw-resize', sw:'nesw-resize', n:'ns-resize', s:'ns-resize', e:'ew-resize', w:'ew-resize', tail:'crosshair', rot:'grab'};
 cv.addEventListener('pointerdown', e => {
   if (e.button !== 0 || !page()) return;
+  if (PE){ peDown(e); return; }
   if (DRAWING){ drawDown(e); return; }
   if (CROP){ cropDown(e); return; }
   const pt = evPt(e), o = selObj();
@@ -1545,6 +1568,7 @@ cv.addEventListener('pointerdown', e => {
 });
 cv.addEventListener('pointermove', e => {
   const pt = evPt(e), p = page(); if (!p) return;
+  if (PE){ peMove(e); return; }
   if (DRAWING){ drawMove(e); return; }
   if (CROP){ cropMove(e, pt); return; }
   if (!drag){
@@ -1598,11 +1622,11 @@ cv.addEventListener('pointermove', e => {
   draw();
 });
 function endDragTyping(){ if (EDIT) placeTextEditor(); }
-function endDrag(){ endDragTyping(); if (DRAWING){ drawUp(); return; } if (CROP){ if (CROP.drag){ CROP.drag = null; } draw(); return; } if (drag && drag.moved) commit(); drag = null; guides = null; draw(); }
+function endDrag(){ endDragTyping(); if (PE){ peUp(); return; } if (DRAWING){ drawUp(); return; } if (CROP){ if (CROP.drag){ CROP.drag = null; } draw(); return; } if (drag && drag.moved) commit(); drag = null; guides = null; draw(); }
 cv.addEventListener('pointerup', endDrag);
 cv.addEventListener('pointercancel', endDrag);
 cv.addEventListener('dblclick', e => {
-  if (CROP || DRAWING) return;
+  if (CROP || DRAWING || PE) return;
   const h = page() && hitObj(evPt(e));
   if (h && h.type === 'image' && IMG.get(h.imageId)){ select(h.id); startCrop('image'); return; }
   if (h && h.type === 'panel' && h.imageId && IMG.get(h.imageId) && !h.text){ select(h.id); startCrop('panel'); return; }
@@ -1621,6 +1645,7 @@ $('#zFit').onclick = () => setZoom(1);
 window.addEventListener('resize', debounce(layoutCanvas, 80));
 
 function select(id){
+  if (PE && (!PE.o || PE.o.id !== id)) finishPicErase(true);
   if (EDIT && EDIT.id !== id) endTextEdit();
   if (CROP && (!CROP.o || CROP.o.id !== id)) finishCrop(true);
   selId = id; syncStyleForm(); markLayerSel();
@@ -1838,7 +1863,8 @@ function syncStyleForm(){
   $('#patOpts').hidden = getK(o, 'pattern') === 'none';
   $('#secPanelPic').hidden = o.type !== 'panel';
   $('#ppKnobs').hidden = $('#ppRemove').hidden = $('#ppAdjust').hidden = !o.imageId;
-  $('#bCrop').hidden = !isImg; $('#secTurn').hidden = false; $('#bFlip').hidden = !isImg;
+  $('#bCrop').hidden = $('#bPicErase').hidden = !isImg; $('#secTurn').hidden = false; $('#bFlip').hidden = $('#bFlipY').hidden = !canFlip(o);
+  $('#bFlip').classList.toggle('on', !!o.flipX); $('#bFlipY').classList.toggle('on', !!o.flipY);
   $('#turnNote').textContent = `Or drag the round handle above the ${isImg ? 'picture' : 'box'}. Hold Shift to snap to 15°.`;
   const role = getK(o, 'role');
   $('#roleNote').textContent = ROLE_NOTE[role] || '';
@@ -1880,11 +1906,13 @@ $('#styleForm').addEventListener('click', e => {
   else if (e.target.closest('[data-turn]')){
     if (o.locked) return toast('This one is locked — unlock it in the Layers tab');
     const t = e.target.closest('[data-turn]').dataset.turn;
-    if (t === 'flip') o.flipX = !o.flipX;
+    if (t === 'flipx') o.flipX = !o.flipX;
+    else if (t === 'flipy') o.flipY = !o.flipY;
     else if (t === '0') o.rot = 0;
     else o.rot = normDeg(Math.round(((o.rot || 0) + +t) / 90) * 90);
   }
   else if (e.target.closest('#bCrop')){ startCrop('image'); return; }
+  else if (e.target.closest('#bPicErase')){ startPicErase('obj'); return; }
   else if (e.target.closest('#ppRemove')){ if (CROP) finishCrop(false); o.imageId = null; o.imgZoom = o.imgOX = o.imgOY = null; }
   else if (e.target.closest('#mgUnder')){ magicTarget = 'underImageId'; $('#inMagicImg').click(); return; }
   else if (e.target.closest('#mgBack')){ magicTarget = 'backImageId'; $('#inMagicImg').click(); return; }
@@ -1956,7 +1984,7 @@ function setPage(i){
   if (CROP) finishCrop(true);
   commitSoon.flush?.();
   if (REC && i !== cur){ REC.mr.stop(); }
-  endTextEdit(); curDraw = null;
+  endTextEdit(); curDraw = null; if (PE) finishPicErase(true);
   cur = clamp(i, 0, S.pages.length - 1); selId = null;
   $$('#pageList .pg').forEach((el, j) => el.classList.toggle('active', j === cur));
   const a = $('#pageList .pg.active'); if (a) a.scrollIntoView({block:'nearest'});
@@ -2106,7 +2134,7 @@ function renderPageTab(){
     <div class="sec">
       <div class="sech">Picture</div>
       ${p.imageId ? `<p class="note">${p.w} × ${p.h} pixels</p>
-        <div class="btns"><button id="pCrop">✂ Crop picture</button><button id="pReplace">Replace picture…</button><button id="pRemove">Remove picture</button></div>
+        <div class="btns"><button id="pCrop">✂ Crop picture</button><button id="pErase">🧽 Erase part</button><button id="pReplace">Replace picture…</button><button id="pRemove">Remove picture</button></div>
         <p class="note">Got an updated drawing? Replace it here and your text boxes stay where they are.</p>`
       : `<button id="pReplace" class="wide">Add a picture to this page…</button>
         <label class="fl" for="pPreset">Page size</label>
@@ -2141,6 +2169,7 @@ function renderPageTab(){
   $('#pReplace').onclick = () => $('#inReplace').click();
   if ($('#pRemove')) $('#pRemove').onclick = () => { p.imageId = null; p.crop = null; commit(); renderAll(); };
   if ($('#pCrop')) $('#pCrop').onclick = () => startCrop('page');
+  if ($('#pErase')) $('#pErase').onclick = () => startPicErase('page');
   const setSize = (w, h) => { if (!(w >= 50 && h >= 50)) return; p.w = Math.round(w); p.h = Math.round(h); S.defaultW = p.w; S.defaultH = p.h; layoutCanvas(); commit(); };
   if ($('#pPreset')){
     $('#pPreset').onchange = e => { if (!e.target.value) return; const [w, h] = e.target.value.split('x').map(Number); setSize(w, h); renderPageTab(); };
@@ -2348,7 +2377,7 @@ async function saveProject(){
   toast('Saving…');
   const zip = new JSZip();
   zip.file('project.json', JSON.stringify({app:'page-studio', version:1, state:S}));
-  for (const id of usedImageIds()){ const im = IMG.get(id); if (im) zip.file(`images/${id}.${extFor(im.blob.type)}`, im.blob, {compression:'STORE'}); }
+  for (const id of usedImageIds()){ const im = IMG.get(id); if (im && im.blob) zip.file(`images/${id}.${extFor(im.blob.type)}`, im.blob, {compression:'STORE'}); }
   for (const id of usedAudioIds()){ const a = AUD.get(id); if (a) zip.file(`audio/${id}.${audioExt(a.blob.type)}`, a.blob, {compression:'STORE'}); }
   const blob = await zip.generateAsync({type:'blob'});
   download(blob, slug(S.name) + '.pagestudio.zip');
@@ -3230,6 +3259,7 @@ window.addEventListener('keydown', e => {
   }
   if (!$('#preview').hidden){ if (e.key === 'Escape'){ e.preventDefault(); closePreview(); } return; }
   if (document.querySelector('dialog[open]') || typing) return;
+  if (PE){ if (e.key === 'Escape'){ e.preventDefault(); finishPicErase(false); } else if (e.key === 'Enter'){ e.preventDefault(); finishPicErase(true); } else if (mod && k === 'z'){ e.preventDefault(); $('#peUndo').click(); } return; }
   if (DRAWING && e.key === 'Escape'){ e.preventDefault(); stopDrawing(); return; }
   { const so = selObj();
     if (so && canType(so) && !mod && !e.altKey && !CROP && !DRAWING){
@@ -3405,8 +3435,8 @@ function startCrop(kind){
     if (o.locked) return toast('This one is locked — unlock it in the Layers tab');
     if (kind === 'image'){
       const k = o.crop || {x:0, y:0, w:1, h:1}, F = {w:o.w/k.w, h:o.h/k.h}; F.x = o.x - k.x*F.w; F.y = o.y - k.y*F.h;
-      c = {kind, o, p, im, F, r:{x:o.x, y:o.y, w:o.w, h:o.h}, aspect:null, orig:{x:o.x, y:o.y, w:o.w, h:o.h, crop:o.crop ? {...o.crop} : null}, turn:{rot:o.rot || 0, flipX:!!o.flipX}};
-      if (o.rot || o.flipX){ o.rot = 0; o.flipX = false; toast('Cropping it straight — it turns back when you press Done'); }
+      c = {kind, o, p, im, F, r:{x:o.x, y:o.y, w:o.w, h:o.h}, aspect:null, orig:{x:o.x, y:o.y, w:o.w, h:o.h, crop:o.crop ? {...o.crop} : null}, turn:{rot:o.rot || 0, flipX:!!o.flipX, flipY:!!o.flipY}};
+      if (o.rot || o.flipX || o.flipY){ o.rot = 0; o.flipX = o.flipY = false; toast('Cropping it straight — it turns back when you press Done'); }
     } else {
       c = {kind:'panel', o, p, im, F:panelFull(o, im), r:{x:o.x, y:o.y, w:o.w, h:o.h}, orig:{imgZoom:o.imgZoom, imgOX:o.imgOX, imgOY:o.imgOY}, turn:{rot:o.rot || 0}};
       if (o.rot){ o.rot = 0; toast('Fitting it straight — it turns back when you press Done'); }
@@ -3625,6 +3655,7 @@ function syncDrawBar(){
 }
 function startDrawing(){
   if (!page()) return toast('Add a page first');
+  if (PE) finishPicErase(true);
   if (CROP) finishCrop(true); endTextEdit();
   DRAWING = true; curDraw = null; select(null); $('#drawBar').hidden = false; $('[data-tool="draw"]')?.classList.add('on'); syncDrawBar(); draw();
 }
@@ -3698,6 +3729,109 @@ function drawLiveStroke(){
   cx.lineWidth = stroke.w; cx.strokeStyle = stroke.color; cx.lineCap = 'round'; cx.lineJoin = 'round'; cx.stroke();
   cx.restore();
 }
+
+// ---------- erase or cut out part of a picture ----------
+// works on a copy of the picture's pixels; Done saves it as a new picture (Undo brings the old one back)
+let PE = null;
+const PE_HINT = {brush:'Rub over the parts to erase', cut:'Draw a loop around the part to delete', keep:'Draw a loop around the part to keep'};
+function startPicErase(kind){
+  const p = page(); if (!p) return;
+  if (CROP) finishCrop(true); if (DRAWING) stopDrawing(); endTextEdit();
+  const o = kind === 'obj' ? selObj() : null, id = kind === 'obj' ? o?.imageId : p.imageId, im = id && IMG.get(id);
+  if (!im) return toast('Pick a picture first');
+  if (o && o.locked) return toast('This one is locked — unlock it in the Layers tab');
+  const c = document.createElement('canvas'); c.width = im.w; c.height = im.h;
+  c.getContext('2d').drawImage(im.el, 0, 0);
+  const tmp = 'pe_' + uid();
+  IMG.set(tmp, {blob:null, url:'', el:c, w:im.w, h:im.h});
+  PE = {kind, o, p, orig:id, tmp, c, g:c.getContext('2d'), mode:'brush', size:+$('#peSize').value, steps:[], path:null, at:null, changed:false};
+  if (o) o.imageId = tmp; else p.imageId = tmp;
+  $('#picBar').hidden = false; syncPicBar(); draw();
+}
+function syncPicBar(){
+  $$('#peKind [data-pe]').forEach(b => b.classList.toggle('on', b.dataset.pe === PE.mode));
+  $('#peSizeL').hidden = PE.mode !== 'brush'; $('#peHint').textContent = PE_HINT[PE.mode];
+  cv.style.cursor = 'crosshair';
+}
+// a point on the page -> a pixel in the picture (allowing for turning, flipping and cropping)
+function pePix(pt){
+  const {kind, o, p} = PE, im = IMG.get(PE.tmp);
+  let u, v, c;
+  if (kind === 'obj'){
+    const q = unrotPt(o, pt); u = (q.x - o.x)/o.w; v = (q.y - o.y)/o.h;
+    if (o.flipX) u = 1 - u; if (o.flipY) v = 1 - v; c = o.crop;
+  } else { u = pt.x/p.w; v = pt.y/p.h; c = p.crop; }
+  c = c || {x:0, y:0, w:1, h:1};
+  return {x:(c.x + u*c.w)*im.w, y:(c.y + v*c.h)*im.h};
+}
+// how many picture pixels one page unit covers (for the eraser size)
+function peScale(){
+  const {kind, o, p} = PE, im = IMG.get(PE.tmp), c = (kind === 'obj' ? o.crop : p.crop) || {w:1};
+  return im.w*c.w / (kind === 'obj' ? o.w : p.w);
+}
+function peSnap(){ PE.steps.push(PE.g.getImageData(0, 0, PE.c.width, PE.c.height)); if (PE.steps.length > 8) PE.steps.shift(); }
+function peDot(a, b){
+  const g = PE.g, r = PE.size/2/view.scale*peScale();
+  g.save(); g.globalCompositeOperation = 'destination-out'; g.lineCap = 'round'; g.lineJoin = 'round'; g.lineWidth = r*2;
+  g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x + .01, b.y); g.stroke(); g.restore();
+  PE.changed = true;
+}
+function peDown(e){
+  const pt = evPt(e); cv.setPointerCapture(e.pointerId); peSnap();
+  if (PE.mode === 'brush'){ const q = pePix(pt); PE.last = q; peDot(q, q); }
+  else PE.path = [pt];
+  PE.at = pt; draw();
+}
+function peMove(e){
+  const pt = evPt(e); PE.at = pt;
+  if (PE.mode === 'brush' && PE.last){ const q = pePix(pt); peDot(PE.last, q); PE.last = q; }
+  else if (PE.path){ const L = PE.path[PE.path.length - 1]; if (Math.hypot(pt.x - L.x, pt.y - L.y)*view.scale >= 2) PE.path.push(pt); }
+  draw();
+}
+function peUp(){
+  if (PE.mode === 'brush'){ PE.last = null; draw(); return; }
+  const path = PE.path; PE.path = null;
+  if (!path || path.length < 3){ PE.steps.pop(); draw(); return; }
+  const g = PE.g, pts = path.map(pePix);
+  g.save(); g.globalCompositeOperation = PE.mode === 'cut' ? 'destination-out' : 'destination-in';
+  g.beginPath(); pts.forEach((q, i) => i ? g.lineTo(q.x, q.y) : g.moveTo(q.x, q.y)); g.closePath(); g.fillStyle = '#000'; g.fill(); g.restore();
+  PE.changed = true; draw();
+}
+function drawPicEraseOverlay(){
+  if (!PE) return;
+  const s = view.scale;
+  cx.save(); cx.setTransform(view.dpr*s, 0, 0, view.dpr*s, 0, 0);
+  // outline the picture being changed
+  const o = PE.o, b = o ? [rotPt(o, o.x, o.y), rotPt(o, o.x + o.w, o.y), rotPt(o, o.x + o.w, o.y + o.h), rotPt(o, o.x, o.y + o.h)] : [{x:0, y:0}, {x:PE.p.w, y:0}, {x:PE.p.w, y:PE.p.h}, {x:0, y:PE.p.h}];
+  cx.beginPath(); b.forEach((q, i) => i ? cx.lineTo(q.x, q.y) : cx.moveTo(q.x, q.y)); cx.closePath();
+  cx.lineWidth = 2/s; cx.setLineDash([6/s, 4/s]); cx.strokeStyle = '#ff9f1c'; cx.stroke(); cx.setLineDash([]);
+  if (PE.path && PE.path.length > 1){
+    cx.beginPath(); PE.path.forEach((q, i) => i ? cx.lineTo(q.x, q.y) : cx.moveTo(q.x, q.y));
+    cx.lineWidth = 2.5/s; cx.strokeStyle = '#fff'; cx.stroke(); cx.lineWidth = 1.5/s; cx.setLineDash([5/s, 4/s]); cx.strokeStyle = PE.mode === 'cut' ? '#e63946' : '#2e9e44'; cx.stroke();
+  }
+  if (PE.mode === 'brush' && PE.at){
+    cx.beginPath(); cx.arc(PE.at.x, PE.at.y, PE.size/2/s, 0, TAU); cx.lineWidth = 1.5/s; cx.strokeStyle = '#0f1230'; cx.stroke();
+    cx.beginPath(); cx.arc(PE.at.x, PE.at.y, PE.size/2/s - 1.5/s, 0, TAU); cx.strokeStyle = '#fff'; cx.stroke();
+  }
+  cx.restore();
+}
+async function finishPicErase(keep){
+  const st = PE; if (!st) return; PE = null; $('#picBar').hidden = true; cv.style.cursor = 'default';
+  const put = id => { if (st.o) st.o.imageId = id; else st.p.imageId = id; };
+  if (keep && st.changed){
+    try {
+      const blob = await canvasBlob(st.c, 'image/png');
+      put(await addImageBlob(blob)); commit(); thumbCache.clear(); updateThumbs();
+      toast('Done — press Undo if you want the old picture back');
+    } catch(e){ put(st.orig); toast("Couldn't save that change"); }
+  } else put(st.orig);
+  IMG.delete(st.tmp); draw(); syncStyleForm(); renderLayers();
+}
+$('#peKind').onclick = e => { const b = e.target.closest('[data-pe]'); if (b && PE){ PE.mode = b.dataset.pe; syncPicBar(); draw(); } };
+$('#peSize').oninput = e => { if (PE){ PE.size = +e.target.value; draw(); } };
+$('#peUndo').onclick = () => { if (PE && PE.steps.length){ PE.g.putImageData(PE.steps.pop(), 0, 0); draw(); } };
+$('#peCancel').onclick = () => finishPicErase(false);
+$('#peDone').onclick = () => finishPicErase(true);
 
 // ---------- typing right in the box ----------
 let EDIT = null;
