@@ -11,4 +11,5 @@
 - [OTA 1050 Study Hub](ota-study/): kinesiology study site for occupational therapy assistant students, with a table of contents, search, flashcards, quizzes, timed practice exams and review games.
 - [Atelier Studio](atelier-studio/): a fashion design studio. Snapshot or upload a drawing, color it with fabrics, and see it on a 3D mannequin in different sizes. Works offline; also builds as a Windows app.
 - [Page Studio](page-studio/): make a picture book or comic. Bring in pictures or a PDF, add text, speech bubbles and panels, and interactive flipbook effects (flaps, pull tabs, pop-ups, spin wheels). Export pictures, a print-ready PDF, a digital flipbook, a comic file (.cbz), an eBook (.epub) or a webtoon strip.
+- [Book Shelf](page-studio/shelf/): read the books made in Page Studio. Add a saved project (`.pagestudio.zip`) or exported flipbook to `page-studio/books/` and it appears on the shelf with its cover.
 - [Taleborn: The Six Realms](taleborn/GAME_DESIGN.md): design plan for a creature-collecting RPG (six realms, plus a secret seventh), with the full creature roster and ChatGPT sprite prompts.

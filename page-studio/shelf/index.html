@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Book Shelf</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* colors match Page Studio */
+:root{
+  --bg:#fcf3e7; --panel:#fffaf3; --ink:#0f1230; --muted:#6b6385; --line:#ecdfcd;
+  --accent:#7c3aed; --accent-soft:#f1e8ff; --wood:#c98b55; --wood-dark:#8a5a32;
+  --swoosh:linear-gradient(90deg,#ff7f6e,#ff9f1c 35%,#a855f7 75%,#7c3aed);
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+h1,h2,.btn,.title{font-family:"Fredoka",system-ui,sans-serif}
+.top{position:relative;padding:28px 16px 18px;text-align:center}
+.top::after{content:"";position:absolute;left:0;right:0;bottom:0;height:6px;background:var(--swoosh)}
+.back{position:absolute;left:16px;top:16px;color:var(--muted);text-decoration:none;font-size:14px}
+.back:hover{color:var(--accent)}
+h1{margin:6px 0 4px;font-size:clamp(30px,6vw,46px);font-weight:700;letter-spacing:.01em}
+h1 span{background:var(--swoosh);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{margin:0;color:var(--muted)}
+.bar{max-width:1100px;margin:18px auto 0;padding:0 16px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:center}
+.search{flex:1 1 240px;max-width:420px;border:2px solid var(--line);border-radius:999px;padding:9px 16px;background:#fff}
+.search:focus{outline:none;border-color:var(--accent)}
+.btn{border:2px solid var(--ink);border-radius:999px;padding:8px 16px;background:#fff;font-weight:600;box-shadow:0 2px 0 var(--ink)}
+.btn:hover{background:var(--accent-soft)}
+.btn:active{transform:translateY(1px);box-shadow:0 1px 0 var(--ink)}
+.btn.primary{background:var(--accent);color:#fff}
+.btn.primary:hover{filter:brightness(1.08)}
+main{max-width:1100px;margin:0 auto;padding:10px 16px 60px}
+.msg{text-align:center;color:var(--muted);padding:40px 10px}
+.msg b{color:var(--ink)}
+/* shelves */
+.shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:34px 22px;padding:26px 6px 0}
+.book{position:relative;background:none;border:0;padding:0;text-align:left;display:flex;flex-direction:column;gap:8px}
+.stand{position:relative;padding:0 6px 14px}
+.stand::after{content:"";position:absolute;left:-17px;right:-17px;bottom:0;height:14px;background:linear-gradient(var(--wood),var(--wood-dark));box-shadow:0 6px 8px -4px rgba(60,30,0,.35)}
+.cover{position:relative;aspect-ratio:3/4;width:100%;border-radius:4px 10px 10px 4px;overflow:hidden;background:#ddd;
+  box-shadow:0 1px 0 rgba(0,0,0,.08),0 10px 18px -8px rgba(40,20,0,.45);transition:transform .18s ease, box-shadow .18s ease}
+.cover::before{content:"";position:absolute;inset:0 auto 0 0;width:9px;background:linear-gradient(90deg,rgba(0,0,0,.22),rgba(255,255,255,.12) 60%,transparent);z-index:1}
+.cover img{width:100%;height:100%;object-fit:cover;display:block}
+.book:hover .cover,.book:focus-visible .cover{transform:translateY(-6px) rotate(-1deg);box-shadow:0 18px 26px -10px rgba(40,20,0,.5)}
+.book:focus-visible{outline:none}
+.book:focus-visible .cover{outline:3px solid var(--accent);outline-offset:3px}
+.plain{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:14px;text-align:center;color:#fff;
+  font-family:"Fredoka",system-ui,sans-serif;font-weight:600;font-size:18px;line-height:1.2;text-shadow:0 1px 2px rgba(0,0,0,.25)}
+.plain.loading::after{content:"";position:absolute;bottom:14px;left:50%;width:22px;height:22px;margin-left:-11px;border:3px solid rgba(255,255,255,.5);border-top-color:#fff;border-radius:50%;animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.title{font-weight:600;font-size:16px;line-height:1.2}
+.meta{font-size:13px;color:var(--muted);margin-top:-6px}
+.help{max-width:760px;margin:40px auto 0;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:4px 18px}
+.help summary{cursor:pointer;font-family:"Fredoka",system-ui,sans-serif;font-weight:600;padding:12px 0}
+.help ol{padding-left:20px}
+.help li{margin:6px 0}
+.help code{background:#fff;border:1px solid var(--line);border-radius:6px;padding:1px 6px;font-size:13px}
+/* reader */
+#reader{position:fixed;inset:0;z-index:20;background:#2a1846;display:flex;flex-direction:column}
+#reader[hidden]{display:none}
+#reader iframe{flex:1;border:0;width:100%;background:#2a1846}
+#rbar{display:flex;align-items:center;gap:10px;padding:8px 12px;background:#1d1033;color:#fff}
+#rbar .t{flex:1;min-width:0;font-family:"Fredoka",system-ui,sans-serif;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#rbar button{background:rgba(255,255,255,.12);color:#fff;border:0;border-radius:999px;padding:7px 14px;font-weight:600}
+#rbar button:hover{background:rgba(255,255,255,.22)}
+#rwait{position:absolute;inset:52px 0 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:#fff;font-family:"Fredoka",system-ui,sans-serif;font-size:18px;text-align:center;padding:16px}
+#rwait[hidden]{display:none}
+#rwait .bar2{width:min(320px,80vw);height:10px;border-radius:999px;background:rgba(255,255,255,.15);overflow:hidden}
+#rwait .bar2 i{display:block;height:100%;width:0;background:var(--swoosh);transition:width .2s}
+#engine{position:absolute;width:1px;height:1px;left:-9999px;top:0;border:0;visibility:hidden}
+@media (max-width:520px){ .shelf{grid-template-columns:repeat(2,1fr);gap:26px 16px} .stand::after{left:-14px;right:-14px} .back{position:static;display:inline-block;margin-bottom:6px} }
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="back" href="../">← Page Studio</a>
+  <h1><span>Book Shelf</span></h1>
+  <p class="sub">Pick a book and start reading.</p>
+</header>
+<div class="bar">
+  <input class="search" id="q" type="search" placeholder="Find a book…" aria-label="Find a book">
+  <button class="btn" id="bOpen" title="Read a book file from this computer">Open a book file</button>
+  <input type="file" id="file" accept=".zip,.pagestudio,.html,.htm" hidden>
+</div>
+<main>
+  <div id="msg" class="msg">Getting the books…</div>
+  <div class="shelf" id="shelf"></div>
+  <details class="help" id="help">
+    <summary>Teachers: how to put a book on the shelf</summary>
+    <ol>
+      <li>In Page Studio, click <b>Save project</b>. You get a file that ends in <code>.pagestudio.zip</code>. A flipbook you exported (<code>_flipbook.html</code>) works too.</li>
+      <li>Open the <a id="upLink" href="#" target="_blank" rel="noopener">books folder upload page</a> on GitHub and drag the file in. Then click <b>Commit changes</b>.</li>
+      <li>The book shows up here a few minutes later. Reload this page to see it.</li>
+    </ol>
+    <p>To take a book off the shelf, delete its file from the <a id="folderLink" href="#" target="_blank" rel="noopener">books folder</a>.</p>
+    <p>Each book also has its own link: open the book and click <b>Copy link</b>.</p>
+  </details>
+</main>
+
+<div id="reader" hidden>
+  <div id="rbar">
+    <button id="rClose" aria-label="Back to the shelf">← Shelf</button>
+    <div class="t" id="rTitle"></div>
+    <button id="rLink" title="Copy a link straight to this book">Copy link</button>
+  </div>
+  <iframe id="rFrame" title="Book"></iframe>
+  <div id="rwait"><div id="rwaitText">Getting your book ready…</div><div class="bar2"><i id="rwaitBar"></i></div></div>
+</div>
+<!-- Page Studio itself, hidden, draws the books -->
+<iframe id="engine" src="../index.html?reader" title="" aria-hidden="true" tabindex="-1"></iframe>
+
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const BOOKS_DIR = '../books/';
+const isBook = n => /\.(zip|pagestudio|html?)$/i.test(n) && !/^index\.html?$/i.test(n);
+const isHTML = n => /\.html?$/i.test(n);
+const niceName = n => n.replace(/(\.pagestudio)?\.zip$|\.pagestudio$|\.html?$/i, '').replace(/_flipbook$/i, '').replace(/[_-]+/g, ' ').replace(/\s+/g, ' ').trim()
+  .replace(/\b\w/g, c => c.toUpperCase());
+const COLORS = ['#ff7f6e', '#ff9f1c', '#a855f7', '#7c3aed', '#15b7e2', '#2bb673', '#e0457b', '#3b6fd8'];
+const colorFor = n => COLORS[[...n].reduce((a, c) => a + c.charCodeAt(0), 0) % COLORS.length];
+
+// ---- where the books live: the page-studio/books folder of this GitHub Pages site ----
+function repoInfo(){
+  const h = location.hostname;
+  if (h.endsWith('.github.io')){
+    const owner = h.split('.')[0], first = location.pathname.split('/').filter(Boolean)[0];
+    const user = `${owner}.github.io`.toLowerCase();
+    // a project site lives under /<repo>/, a user site has no repo folder in the path
+    if (first && first.toLowerCase() !== 'page-studio') return {owner, repo:first, base:'page-studio/books'};
+    return {owner, repo:user, base:'page-studio/books'};
+  }
+  return {owner:'Morrfish', repo:'PassionsPathways', base:'page-studio/books'};
+}
+const RI = repoInfo();
+$('#upLink').href = `https://github.com/${RI.owner}/${RI.repo}/upload/main/${RI.base}`;
+$('#folderLink').href = `https://github.com/${RI.owner}/${RI.repo}/tree/main/${RI.base}`;
+
+const store = {
+  get(k){ try { return JSON.parse(localStorage.getItem(k)); } catch(e){ return null; } },
+  set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} },
+};
+
+// List the books: ask GitHub for the folder (saved for a while so a whole class doesn't use up GitHub's limit),
+// and fall back to books.json in the folder when GitHub can't be reached.
+async function listBooks(){
+  const KEY = 'shelf:list', cached = store.get(KEY);
+  if (cached && Date.now() - cached.t < 10*60*1000) return cached.books;
+  try {
+    const r = await fetch(`https://api.github.com/repos/${RI.owner}/${RI.repo}/contents/${RI.base}?ref=main`, {headers:{Accept:'application/vnd.github+json'}});
+    if (!r.ok) throw new Error(r.status);
+    const books = (await r.json()).filter(f => f.type === 'file' && isBook(f.name)).map(f => ({file:f.name, v:f.sha, size:f.size}));
+    store.set(KEY, {t:Date.now(), books});
+    return books;
+  } catch(e){
+    try {
+      const r = await fetch(BOOKS_DIR + 'books.json', {cache:'no-cache'});
+      if (r.ok){
+        const list = await r.json();
+        const books = (Array.isArray(list) ? list : list.books || []).map(b => typeof b === 'string' ? {file:b} : b).filter(b => b && b.file);
+        if (books.length) return books;
+      }
+    } catch(_){}
+    if (cached) return cached.books;
+    throw e;
+  }
+}
+
+// ---- the hidden Page Studio does the drawing, one book at a time ----
+const engine = $('#engine');
+let engineReady, engineOK = new Promise(r => engineReady = r);
+addEventListener('message', e => {
+  if (e.origin !== location.origin) return;
+  const m = e.data || {};
+  if (m.type === 'ps-reader-ready') engineReady();
+  if (m.type === 'ps-read' && jobs.has(m.id)){
+    const j = jobs.get(m.id);
+    if (m.progress){ j.onProgress?.(m.page, m.of); return; }
+    jobs.delete(m.id);
+    m.error ? j.reject(new Error(m.error)) : j.resolve(m);
+  }
+});
+const jobs = new Map(); let jobId = 0;
+const queue = []; let busy = false;
+function draw(data, opts = {}, urgent = false){
+  return new Promise((resolve, reject) => {
+    const task = {data, opts, resolve, reject};
+    urgent ? queue.unshift(task) : queue.push(task);
+    pump();
+  });
+}
+async function pump(){
+  if (busy || !queue.length) return;
+  busy = true;
+  const t = queue.shift();
+  try {
+    await engineOK;
+    const buf = typeof t.data === 'function' ? await t.data() : t.data;
+    const id = ++jobId;
+    const p = new Promise((resolve, reject) => jobs.set(id, {resolve, reject, onProgress:t.opts.onProgress}));
+    engine.contentWindow.postMessage({type:'ps-read', id, data:buf, cover:!!t.opts.cover, max:t.opts.max, bg:t.opts.bg}, location.origin, [buf]);
+    t.resolve(await p);
+  } catch(e){ t.reject(e); }
+  busy = false; pump();
+}
+const fetchBook = file => async () => {
+  const r = await fetch(BOOKS_DIR + encodeURIComponent(file));
+  if (!r.ok) throw new Error("Couldn't find that book");
+  return r.arrayBuffer();
+};
+
+// ---- covers are drawn once and kept in this browser ----
+const CoverDB = {
+  db:null,
+  open(){
+    if (this.db) return Promise.resolve(this.db);
+    return new Promise((res, rej) => {
+      const r = indexedDB.open('page-studio-shelf', 1);
+      r.onupgradeneeded = () => r.result.createObjectStore('covers');
+      r.onsuccess = () => { this.db = r.result; res(r.result); };
+      r.onerror = () => rej(r.error);
+    });
+  },
+  async get(k){ try { const db = await this.open(); return await new Promise(res => { const q = db.transaction('covers').objectStore('covers').get(k); q.onsuccess = () => res(q.result); q.onerror = () => res(null); }); } catch(e){ return null; } },
+  async put(k, v){ try { const db = await this.open(); db.transaction('covers', 'readwrite').objectStore('covers').put(v, k); } catch(e){} },
+};
+const coverKey = b => `${b.file}|${b.v || b.size || ''}`;
+
+// ---- shelf ----
+let BOOKS = [];
+function render(){
+  const q = $('#q').value.trim().toLowerCase();
+  const list = BOOKS.filter(b => !q || (b.title || niceName(b.file)).toLowerCase().includes(q));
+  $('#msg').hidden = !!list.length;
+  if (!list.length) $('#msg').innerHTML = BOOKS.length ? 'No book matches that search.' : '<b>The shelf is empty.</b><br>Open “Teachers: how to put a book on the shelf” below to add one.';
+  $('#shelf').innerHTML = list.map(b => {
+    const t = b.title || niceName(b.file);
+    const face = b.cover ? `<img src="${b.cover}" alt="">` : `<div class="plain${b.loading ? ' loading' : ''}" style="background:${colorFor(b.file)}">${esc(t)}</div>`;
+    const meta = b.pages ? `${b.pages} page${b.pages === 1 ? '' : 's'}` : (isHTML(b.file) ? 'Flipbook' : '');
+    return `<button class="book" data-file="${esc(b.file)}" aria-label="Read ${esc(t)}"><div class="stand"><div class="cover">${face}</div></div><div class="title">${esc(t)}</div><div class="meta">${meta}</div></button>`;
+  }).join('');
+}
+$('#q').oninput = render;
+$('#shelf').onclick = e => { const b = e.target.closest('.book'); if (b) openBook(BOOKS.find(x => x.file === b.dataset.file)); };
+
+async function loadCovers(){
+  for (const b of BOOKS){
+    if (isHTML(b.file)) continue;
+    const saved = await CoverDB.get(coverKey(b));
+    if (saved){ Object.assign(b, saved); continue; }
+    b.loading = true;
+  }
+  render();
+  for (const b of BOOKS){
+    if (!b.loading) continue;
+    try {
+      const r = await draw(fetchBook(b.file), {cover:true, max:520});
+      const info = {cover:r.cover, title:r.title, pages:r.pages};
+      Object.assign(b, info); CoverDB.put(coverKey(b), info);
+    } catch(e){ /* keep the plain cover */ }
+    b.loading = false; render();
+  }
+}
+
+// ---- reading ----
+let readURL = null, readRun = 0, current = null;
+function showReader(title){
+  $('#rTitle').textContent = title; $('#reader').hidden = false; document.body.style.overflow = 'hidden';
+  $('#rwait').hidden = false; $('#rwaitText').textContent = 'Getting your book ready…'; $('#rwaitBar').style.width = '0';
+  $('#rFrame').src = 'about:blank';
+}
+function setFrame(url){
+  const fr = $('#rFrame');
+  fr.onload = () => {
+    $('#rwait').hidden = true;
+    try { fr.contentWindow.focus(); fr.contentWindow.addEventListener('keydown', e => { if (e.key === 'Escape') closeReader(); }); } catch(_){}
+  };
+  fr.src = url;
+}
+const readMax = () => Math.round(Math.min(1800, Math.max(900, Math.max(innerWidth, innerHeight) * (devicePixelRatio || 1) * .75)));
+async function readData(title, data){
+  const run = ++readRun;
+  try {
+    const r = await draw(data, {max:readMax(), onProgress:(i, n) => {
+      if (run !== readRun) return;
+      $('#rwaitText').textContent = `Getting your book ready… page ${i} of ${n}`;
+      $('#rwaitBar').style.width = (i / n * 100) + '%';
+    }}, true);
+    if (run !== readRun) return;
+    $('#rTitle').textContent = r.title || title;
+    if (readURL) URL.revokeObjectURL(readURL);
+    readURL = URL.createObjectURL(new Blob([r.html], {type:'text/html'}));
+    setFrame(readURL);
+  } catch(e){
+    if (run !== readRun) return;
+    $('#rwaitText').textContent = e.message || "Couldn't open that book"; $('#rwaitBar').style.width = '0';
+  }
+}
+function openBook(b, fromHash){
+  if (!b) return;
+  current = b; $('#rLink').hidden = false;
+  if (!fromHash) history.pushState(null, '', '#' + encodeURIComponent(b.file));
+  showReader(b.title || niceName(b.file));
+  if (isHTML(b.file)){ readRun++; setFrame(BOOKS_DIR + encodeURIComponent(b.file)); return; }
+  readData(b.title || niceName(b.file), fetchBook(b.file));
+}
+function closeReader(){
+  readRun++; current = null;
+  $('#reader').hidden = true; document.body.style.overflow = '';
+  $('#rFrame').src = 'about:blank';
+  if (readURL){ URL.revokeObjectURL(readURL); readURL = null; }
+  if (location.hash) history.pushState(null, '', location.pathname + location.search);
+}
+$('#rClose').onclick = closeReader;
+addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#reader').hidden) closeReader(); });
+$('#rLink').onclick = async () => {
+  const url = location.href.split('#')[0] + '#' + encodeURIComponent(current?.file || '');
+  try { await navigator.clipboard.writeText(url); $('#rLink').textContent = 'Copied!'; }
+  catch(e){ prompt('Copy this link:', url); }
+  setTimeout(() => $('#rLink').textContent = 'Copy link', 1600);
+};
+function fromHash(){
+  const f = decodeURIComponent(location.hash.slice(1));
+  if (!f){ if (!$('#reader').hidden){ readRun++; $('#reader').hidden = true; document.body.style.overflow = ''; $('#rFrame').src = 'about:blank'; } return; }
+  openBook(BOOKS.find(b => b.file === f) || {file:f}, true);
+}
+addEventListener('popstate', fromHash);
+
+// a book file from this computer (not added to the shelf)
+$('#bOpen').onclick = () => $('#file').click();
+$('#file').onchange = async () => {
+  const f = $('#file').files[0]; $('#file').value = ''; if (!f) return;
+  current = null; $('#rLink').hidden = true;
+  showReader(niceName(f.name));
+  if (isHTML(f.name)){ readRun++; if (readURL) URL.revokeObjectURL(readURL); readURL = URL.createObjectURL(f); setFrame(readURL); return; }
+  readData(niceName(f.name), await f.arrayBuffer());
+};
+
+(async function start(){
+  try {
+    BOOKS = (await listBooks()).sort((a, b) => niceName(a.file).localeCompare(niceName(b.file)));
+  } catch(e){
+    $('#msg').innerHTML = "Couldn't reach the book list right now. Try reloading in a minute.";
+  }
+  render();
+  if (location.hash) fromHash();
+  if (!BOOKS.length) $('#help').open = true;
+  loadCovers();
+})();
+</script>
+</body>
+</html>
