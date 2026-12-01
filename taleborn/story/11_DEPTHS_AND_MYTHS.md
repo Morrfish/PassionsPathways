@@ -244,6 +244,7 @@ See also [07_HOLLOWMERE.md](07_HOLLOWMERE.md).
 | The Glint Mine | Gloaming Gorge | The Glint Mine: Upper Shafts (dark); The Glint Mine: The Fact-Check Station; The Glint Mine: The Acting Admin's Office |
 | The Loch Below | Morrowby Lighthouse | The Loch Below: The Keeper's Cellar (dark); The Loch Below: The Drowned Stair (dark); The Loch Below: The Singing Grotto (dark) |
 | Sublevel Thirteen | Totally a Weather Station | Sublevel Thirteen: Records; Sublevel Thirteen: Holding; Sublevel Thirteen: The Dark Room (dark) |
+| Site Zero | The Pine Barrens | Site Zero: The Perimeter; Site Zero: Hangar Zero; Site Zero: The Specimen Lab; Site Zero: Containment (dark); Site Zero: The Crash Room |
 
 ### HOL-D1 Operation Footnote
 
@@ -269,12 +270,60 @@ From Fergus, Morrowby Lighthouse. Starts after the Fog Horn: the lighthouse cell
 
 ### HOL-D3 Sublevel Thirteen
 
-From Shush, Totally a Weather Station. Starts after Shush turns Night Guide: under Totally a Weather Station, the floors he filed things on. Records, Holding, and the Dark Room, where an old Redactor file shows two boys at Camp Pinecrook, age twelve: Wren and Eddie.
+From Shush, Totally a Weather Station. Starts after Shush turns Night Guide: under Totally a Weather Station, the floors he filed things on. Records, Holding, and the Dark Room, where an old Redactor file shows two boys at Camp Pinecrook, age twelve: Wren and Eddie. Every alien Echo in the game lives here: Glimfinger, Snarfle, Shimmerkit, Hatchgrip, Greebit and Brainbub (tools/aliens.py).
 
 1. Get through Records
 2. Switch off every floodlight in Holding
 3. Open the oldest file in the Dark Room
 4. Meet what's in the dark, with Shush
+
+### HOL-D4 The Visitor
+
+From Stargazer Lorna, the Pine Barrens. Something falls into Ember Crater. A Glimfinger, lost, wants to go home. Build it a beacon from three Hollowmere bits, lose it to the men in grey, and break into Site Zero to get it back: the Perimeter, Hangar Zero, the Specimen Lab, Containment (team up with a cloaked Hunter against an Acidmaw) and the Crash Room (Director Pike).
+
+1. Look in Ember Crater
+2. Find a dial, a music box and something shiny
+3. Bring them to the visitor
+4. Get through the Perimeter and Hangar Zero
+5. Get through the Specimen Lab
+6. Clear Containment with the Hunter
+7. Beat Director Pike in the Crash Room
+8. Open the glass case
+9. Send the visitor home
+
+### HOL-D5 Pie in the Sky
+
+From Specimen 4's empty tube, Site Zero. Specimen 4 escaped and is hiding in the Sighting Diner, eating every pie. Hide him from the agents.
+
+1. Find out who's eating Marge's pies
+2. Hide Snarfle from the agents
+3. Win the pie-eating contest
+
+### HOL-D6 Abduction Night
+
+From a red-eyed moth on the Silver Bridge. It warns of a saucer coming for Thirteen, the Larkins' winged kid. Hold the yard at Thirteen Pines through three waves.
+
+1. Warn the Larkins at Thirteen Pines
+2. Hold the yard: the scouts
+3. Hold the yard: the raiders
+4. Bring Thirteen down from the beam
+
+### The Site Zero visitors (alien Echoes)
+
+Ideas borrowed from the best games of the genre: a base break-in floor by floor with keycards and security questions, the "free the specimens" switch room, a hunter rival who becomes an ally for one fight, a defend-the-farm night of waves, and an Ink that works best on one kind of Echo.
+
+Site Zero, the Area 51-style base past the Pine Barrens, is the only home of the game's six alien Echo families (dex 1709-1726, made by `tools/aliens.py`, prompts HOL-58 to HOL-63). Each is an original design that nods to a famous kind of movie alien:
+
+| Line | Stages | Types | Nod | Where |
+|---|---|---|---|---|
+| Glimfinger | Glimfinger, Farglimmer, Starwander | Mind, then Mind/Radiant | the gentle stranded visitor | gift at the end of HOL-D4; Farglimmer Ascends with the Homing Beacon |
+| Snarfle | Snarfle, Snarfalot, Snarfmaster | Brawl, then Brawl/Mind | the wisecracking furry sitcom alien | Hangar Zero (rare); gift at the end of HOL-D5 |
+| Shimmerkit | Shimmerkit, Cloakstalker, Apexstalker | Shadow, then Shadow/Brawl | the cloaked trophy hunter | the Specimen Lab and Containment; the Hunter's gift in HOL-D4 |
+| Hatchgrip | Hatchgrip, Skittermaw, Acidmaw | Venom, then Venom/Dread | the acid-blooded stalker from an egg | Containment; Acidmaw is the HOL-D4 boss |
+| Greebit | Greebit, Greyvoy, Saucerain | Mind, then Mind/Metal | the little grey in a flying saucer | every floor of Site Zero, the Pine Barrens at night once the base is open; gift in HOL-D6 |
+| Brainbub | Brainbub, Domezap, Cerebrax | Volt, then Mind/Volt | the big-brained invader in a glass helmet | the Perimeter, Hangar Zero and the Specimen Lab |
+
+**Star Ink** (from Site Zero's chests and the three quests) makes the Rune Ring 50% wider on these six lines. The Mothman (Mothlet line) and the New Jersey Devil (Hoofkit line, and Thirteen the Pinewing) both appear in the Site Zero quests too.
 
 ### Changes from the Realm chapter
 
@@ -1056,3 +1105,4 @@ Every new place, person and big moment has a ChatGPT prompt in WORLD_ART_PROMPTS
 - `OBJ-DEEP-01` shared Depths objects (open chest, heal stone, key, cave mouth, stairs down, door) and `OBJ-MYTH-01` (eight Realm story-stones, the glow, the rune), saved to `assets/objects/`.
 - New people: NPC-SAK-300..306, NPC-CAP-300..305, NPC-TOO-300..307, NPC-PAN-300..303, NPC-RES-300..303, NPC-HOL-300..303 and NPC-MAR-300..302.
 - New story moments: SP-RES-50, SP-HOL-50..53 and SP-MAR-50..52.
+- Site Zero (added 2026-12-01): kit `TILE-DEEP-HOL-04`, people NPC-HOL-304..307, moments SP-HOL-54..58, gear GEAR-HOL-16 (Tinfoil Hat) and GEAR-HOL-17 (Hunter's Trophy Cord), and the six alien Echo lines HOL-58..63 in CREATURE_PROMPTS.md.

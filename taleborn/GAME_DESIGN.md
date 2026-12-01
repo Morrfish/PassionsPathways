@@ -422,3 +422,4 @@ Planned effect kinds for later realms (written into each realm's story): field a
 - **Long side quests:** three per Realm (21 in all), six to nine steps each, tracked in the Journal under Side Quests. Each ends in a boss with its own battle rule and a lasting change in the Realm.
 - **Myths:** every Paragon, every Sovereign and Quillion has a five-chapter Myth woven into the main story. Chapters open with the Seals; chapter 3 is always in a Depth. Knowing four chapters of a Sovereign's Myth gives +15% damage in its Trial. A whole Myth makes the Echo Myth-told and teaches its Myth move.
 - Full details: `story/11_DEPTHS_AND_MYTHS.md`.
+- **Site Zero (added 2026-12-01):** Hollowmere's secret base is the only home of six alien Echo families that nod to famous movie aliens (the stranded visitor, the sitcom alien, the cloaked hunter, the acid stalker, the little grey, the big-brained invader). Star Ink widens the Rune Ring 50% on them.
