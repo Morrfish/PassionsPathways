@@ -3404,6 +3404,8 @@ async function readerJob(m, reply){
   if (!window.JSZip) throw new Error('Reading books needs the internet once to load its helper');
   for (const im of IMG.values()) URL.revokeObjectURL(im.url);
   IMG.clear(); thumbCache.clear();
+  for (const au of AUD.values()) URL.revokeObjectURL(au.url);
+  AUD.clear();
   const zip = await JSZip.loadAsync(m.data);
   const pj = zip.file('project.json'); if (!pj) throw new Error("That file isn't a Page Studio book");
   const data = JSON.parse(await pj.async('string'));
@@ -3416,6 +3418,12 @@ async function readerJob(m, reply){
     const hit = files.get(id); if (!hit) return;
     try { await addImageBlob(new Blob([await hit[1].async('blob')], {type:mimeFor(hit[0])}), id); } catch(e){}
   }));
+  if (!m.cover){
+    const want = usedAudioIds();
+    const sounds = [];
+    zip.folder('audio').forEach((path, f) => { const id = path.replace(/\.[^.]+$/, ''); if (want.has(id)) sounds.push([path, id, f]); });
+    await Promise.all(sounds.map(async ([path, id, f]) => addAudioBlob(new Blob([await f.async('blob')], {type:audioMime(path)}), id)));
+  }
   await loadUsedFonts();
   const info = {title:S.name, pages:S.pages.length, format:S.format};
   if (m.cover){
