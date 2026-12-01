@@ -309,7 +309,7 @@ function paintCost() {
   const left = st.me.user.role === 'teacher' ? Infinity
     : Math.min(st.me.limits.daily - st.me.spent.today, st.me.limits.weekly - st.me.spent.week) + (st.me.bonus ? st.me.bonus.left : 0);
   el.innerHTML = `Estimate: <b>${creditText(e.credits)}</b>, based on ${e.basis}. The real cost depends on how much code Claude writes.`
-    + (e.credits > left ? ` <span class="err">That may be more than you have left today (${fmtCredits(Math.max(0, left))}).</span>` : '');
+    + (e.credits > left && left > 0 ? ` <span class="err">That's more than you have left (${fmtCredits(left)}), but your build will still finish and be saved.</span>` : '');
 }
 
 function paintHistory() {
