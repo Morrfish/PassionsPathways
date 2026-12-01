@@ -57,7 +57,7 @@ window.TB = window.TB || {};
             TB.hits.push({ x, y, w: bw, h: 84, fn: () => { sel = i; scene.key("ok"); } });
           });
           if (appVersion) TB.text(appVersion, W - 30, 20, 26, "#7a6a88", "right", 700);
-          TB.text(TB.handheld ? "D-pad to move  ·  A to pick and talk  ·  B to go back  ·  Start for the menu  ·  Select turns running on or off" : "Arrows / WASD to move  ·  Z, Space or Enter to pick and talk  ·  Esc for the menu  ·  Shift to run  ·  F9: Debug page", W / 2, H - 50, 26, "#7a6a88", "center", 700);
+          TB.text(TB.padActive && !TB.handheld ? "Controller: D-pad / stick to move  ·  A to pick and talk  ·  B to go back  ·  Start for the menu  ·  Hold X to run  ·  Select keeps running on" : TB.handheld ? "D-pad to move  ·  A to pick and talk  ·  B to go back  ·  Start for the menu  ·  Select turns running on or off" : "Arrows / WASD to move  ·  Z, Space or Enter to pick and talk  ·  Esc for the menu  ·  Shift to run  ·  F9: Debug page", W / 2, H - 50, 26, "#7a6a88", "center", 700);
         },
         key(k) {
           if (k === "up" || k === "left") sel = (sel + opts.length - 1) % opts.length;
