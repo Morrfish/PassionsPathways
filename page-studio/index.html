@@ -188,6 +188,12 @@ main{display:grid;grid-template-columns:190px 1fr 310px;min-height:0}
 .sndbox{display:grid;gap:6px}
 .sndbox audio{width:100%;height:36px}
 #oRec.recording,#pRec.recording{background:#d63a3a;color:#fff;border-color:#d63a3a}
+.morelist{display:grid;gap:6px;margin-top:4px}
+.mstep{display:flex;flex-wrap:wrap;align-items:center;gap:5px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:6px 8px}
+.mstep b{font-size:12px;min-width:44px;color:var(--accent)}
+.mstep select{width:auto;flex:1 1 110px;padding:4px 6px;font-size:12px}
+.mstep .x{padding:2px 8px;margin-left:auto}
+.mstep.first{background:var(--accent-soft);font-size:12px}
 details.tipbox{margin-top:14px;font-size:12px;color:var(--muted)}
 details.tipbox summary{cursor:pointer;font-weight:600}
 details.tipbox pre{background:#f6f2ea;padding:8px;border-radius:8px;white-space:pre-wrap;color:var(--ink)}
@@ -380,6 +386,12 @@ dialog::backdrop{background:rgba(30,25,20,.45)}
               <option value="poof">Goes POOF in a puff of sparkles</option><option value="fade">Fades away</option><option value="shrink">Shrinks to nothing</option>
             </select>
             <label class="chk" style="margin-top:6px"><input type="checkbox" data-k="vback"> Comes back when readers turn back to this page</label>
+          </div>
+          <div id="rowMore">
+            <div class="sech" style="margin-top:10px">More magic</div>
+            <div id="moreList" class="morelist"></div>
+            <button id="moreAdd" class="wide" style="margin-top:6px">＋ Add more magic for the next tap</button>
+            <p class="note" id="moreNote">Each tap does the next magic in the list, then it starts over.</p>
           </div>
           <div id="rowTab">
             <label class="chk" style="margin-top:8px"><input type="checkbox" data-k="tabShow"> Show the hint (<span id="tabWordL"></span>) in the flipbook</label>
@@ -660,6 +672,7 @@ dialog::backdrop{background:rgba(30,25,20,.45)}
       <li><b>Shapes</b> opens stars, hearts, clouds, arrows, banners, a stop sign and more. Every shape can hold words, and you can change a box's shape in the Style tab.</li>
       <li><b>Draw</b> (or press <b>D</b>): pick a pen, marker or highlighter, a color and a size, and draw on the page. The eraser removes lines you drag over. Everything you draw before pressing <b>Done</b> becomes one drawing: move it, resize it, turn it with the round handle, change its color and thickness in Style, or give it magic. Press <b>Draw</b> again to start a new, separate drawing.</li>
       <li><b>▶ Preview</b> (top bar, or press <b>P</b>) shows your book exactly as readers will see it, starting on the page you're on. Turn pages and tap flaps, pull tabs and other magic to make sure they work, then press <b>Esc</b> to go back to editing.</li>
+      <li><b>More than one magic:</b> after choosing a magic, press <b>＋ Add more magic for the next tap</b> to add up to three more: move, vanish, pop up or count as found. Each tap does the next one (for example: tap 1 lifts the flap, tap 2 wiggles, tap 3 goes POOF). Add a <b>Sound when tapped</b> too.</li>
       <li><b>Hint tabs</b> (LIFT, OPEN, PULL, SPIN, ✨ and ?) show readers what to do. If one is in the way, drag its purple label on the page to move it, or untick <b>Show the hint</b> in the Style tab.</li>
       <li><b>Moving a hidden picture:</b> press <b>↔ Move or resize the hidden picture</b> to drag it anywhere and make it any size; it no longer has to fill the flap.</li>
       <li><b>Hidden pictures:</b> flaps and pull tabs can hide a picture underneath — choose it under <b>Hidden underneath</b> and tick <b>Peek</b> to see it while you work. Flaps can also have a picture on their back.</li>
@@ -814,6 +827,14 @@ function tabWord(o){
 let BADGES = [];
 // roles drawn as their own layer in the flipbook instead of on the flat page
 const LIFTED = ['flap', 'pull', 'popup', 'wheel', 'anim', 'vanish', 'surprise'];
+// more magic for later taps: each tap does the next one in the list
+const MORE_KINDS = [['anim', 'Moves'], ['vanish', 'Vanishes'], ['popup', 'Pops up'], ['find', 'Counts as found']];
+const ANIM_LIST = [['bounce', 'Bounce'], ['wiggle', 'Wiggle'], ['spin', 'Spin around'], ['grow', 'Grow big'], ['jump', 'Jump for joy'], ['shake', 'Shake (jingle!)']];
+const VMOVE_LIST = [['none', 'stays still'], ['up', 'floats up'], ['down', 'falls down'], ['left', 'zooms off left'], ['right', 'zooms off right'], ['spin', 'spins away'], ['bounce', 'bounces'], ['wiggle', 'wiggles'], ['jump', 'jumps'], ['shake', 'shakes'], ['grow', 'grows big']];
+const VSTYLE_LIST = [['poof', 'then POOF'], ['fade', 'then fades'], ['shrink', 'then shrinks away']];
+const canChain = o => o.role && !['none', 'pull', 'wheel'].includes(o.role);
+const moreOf = o => canChain(o) ? (o.more || []).filter(m => MORE_KINDS.some(([k]) => k === m.k)) : [];
+const isLifted = o => LIFTED.includes(o.role) || moreOf(o).some(m => m.k !== 'find');
 const ROLE_NOTE = {
   none:'',
   flap:'Readers tap it and it opens like a paper flap or a door. Pick which side it opens from, and add a hidden picture to show underneath.',
@@ -1543,6 +1564,7 @@ function draw(){
     let lab = ROLE_BADGE[ob.role] || (ob.audioId ? 'SOUND' : ''); if (!lab || ob.hidden) continue;
     const word = tabWord(ob);
     if (word && !ob.tabOff) lab += ' · ' + word;
+    if (moreOf(ob).length) lab += ' +' + moreOf(ob).length;
     if (ob.audioId && ROLE_BADGE[ob.role]) lab += ' 🔊';
     const t = tabSpot(ob), q = rotPt(ob, ob.x + t.u*ob.w, ob.y + t.v*ob.h);
     const w = cx.measureText(lab).width + 14, bx = clamp(q.x*s - w/2, 0, p.w*s - w), by = clamp(q.y*s - 9, 0, p.h*s - 18);
@@ -1911,6 +1933,33 @@ function getK(o, k){
     default: return o[k];
   }
 }
+const FIRST_WORD = {flap:'opens or closes', popup:'pops up when the page opens', anim:'moves', vanish:'vanishes', surprise:'appears', find:'counts as found'};
+function renderMore(o){
+  const row = $('#rowMore'); row.hidden = !o.role || o.role === 'none';
+  if (row.hidden) return;
+  if (!canChain(o)){
+    $('#moreList').innerHTML = ''; $('#moreAdd').hidden = true;
+    $('#moreNote').textContent = 'Pull tabs and spin wheels are dragged by readers, so they keep just one magic. A sound when tapped still works.';
+    return;
+  }
+  const more = o.more || [], opts = (list, v) => list.map(([k, l]) => `<option value="${k}"${k === v ? ' selected' : ''}>${l}</option>`).join('');
+  const first = o.role === 'popup' ? '<b>Page opens</b> it pops up' : `<b>Tap 1</b> it ${FIRST_WORD[o.role] || 'does its magic'}`;
+  $('#moreList').innerHTML = `<div class="mstep first">${first}</div>` + more.map((m, i) => `
+    <div class="mstep" data-i="${i}"><b>Tap ${i + (o.role === 'popup' ? 1 : 2)}</b>
+      <select data-m="k" aria-label="What happens">${opts(MORE_KINDS, m.k)}</select>
+      ${m.k === 'anim' ? `<select data-m="anim" aria-label="How it moves">${opts(ANIM_LIST, m.anim || 'bounce')}</select>` : ''}
+      ${m.k === 'vanish' ? `<select data-m="vmove" aria-label="Before it vanishes">${opts(VMOVE_LIST, m.vmove || 'up')}</select><select data-m="vstyle" aria-label="How it vanishes">${opts(VSTYLE_LIST, m.vstyle || 'poof')}</select>` : ''}
+      <button class="x ghost" data-mx="${i}" title="Take this one out" aria-label="Take out tap ${i + 2}">✕</button>
+    </div>`).join('');
+  $('#moreAdd').hidden = more.length >= 3;
+  $('#moreNote').textContent = more.length ? 'Each tap does the next magic in the list, then it starts over. Something that vanishes stays gone.' : 'Add a second or third thing that happens on the next taps, like wiggle, then vanish.';
+}
+$('#moreList').addEventListener('change', e => {
+  const o = selObj(), sel = e.target.closest('[data-m]'), row = e.target.closest('[data-i]'); if (!o || !sel || !row) return;
+  const m = o.more[+row.dataset.i]; m[sel.dataset.m] = sel.value;
+  if (sel.dataset.m === 'k'){ if (m.k === 'anim' && !m.anim) m.anim = 'bounce'; if (m.k === 'vanish'){ m.vmove = m.vmove || 'up'; m.vstyle = m.vstyle || 'poof'; } }
+  commit(); renderMore(o); draw();
+});
 function renderObjSound(o){
   const box = $('#oSnd'), a = o.audioId && AUD.get(o.audioId), key = (a ? o.audioId : 'none') + (REC && REC.objId === o.id ? ':rec' : '') + ':' + o.id;
   if (box.dataset.key === key) return;   // don't restart the player on every change
@@ -1965,6 +2014,7 @@ function syncStyleForm(){
   const role = getK(o, 'role');
   $('#roleNote').textContent = ROLE_NOTE[role] || '';
   $('#rowHinge').hidden = role !== 'flap'; $('#rowBack').hidden = role !== 'flap';
+  renderMore(o);
   $('#rowTab').hidden = !tabWord(o); $('#tabWordL').textContent = tabWord(o);
   $('#rowPull').hidden = role !== 'pull'; $('#rowAnim').hidden = role !== 'anim'; $('#rowVanish').hidden = role !== 'vanish';
   $('#rowUnder').hidden = !['flap', 'pull'].includes(role);
@@ -1973,7 +2023,7 @@ function syncStyleForm(){
   $('#mgBack').textContent = o.backImageId ? 'Change picture…' : 'Choose picture…'; $('#mgBackX').hidden = !o.backImageId;
 }
 $('#styleForm').addEventListener('input', e => {
-  const el = e.target, k = el.dataset.k, o = selObj(); if (!k || !o) return;
+  const el = e.target, k = el.dataset.k, o = selObj(); if (!k || !o || el.closest('#moreList')) return;
   let v = el.type === 'checkbox' ? el.checked : (el.type === 'number' || el.type === 'range') ? parseFloat(el.value) : el.value;
   if (typeof v === 'number' && isNaN(v)) return;
   if (k === 'size') v = Math.max(1, v);
@@ -2001,6 +2051,8 @@ $('#styleForm').addEventListener('click', e => {
   else if (e.target.closest('#fFit')){ fitToText(o); }
   else if (e.target.closest('#fShuffle')){ o.seed = Math.floor(Math.random()*1e9); }
   else if (e.target.closest('#tabReset')){ o.tab = null; o.tabOff = false; }
+  else if (e.target.closest('#moreAdd')){ o.more = [...(o.more || []), (o.more || []).length ? {k:'vanish', vmove:'up', vstyle:'poof'} : {k:'anim', anim:'wiggle'}]; }
+  else if (e.target.closest('[data-mx]')){ o.more.splice(+e.target.closest('[data-mx]').dataset.mx, 1); if (!o.more.length) delete o.more; }
   else if (e.target.closest('#oSndUp')){ $('#inAudioObj').click(); return; }
   else if (e.target.closest('#oRec')){ toggleRecording(o.id); return; }
   else if (e.target.closest('#oSndX')){ o.audioId = null; }
@@ -2857,7 +2909,7 @@ function objBounds(o, pad = true){
   return {x0:x0 - p, y0:y0 - p, x1:x1 + p, y1:y1 + p};
 }
 async function flipPageData(p, max, label){
-  const s = Math.min(1, max / Math.max(p.w, p.h)), lifted = o => LIFTED.includes(o.role);
+  const s = Math.min(1, max / Math.max(p.w, p.h)), lifted = isLifted;
   // the flat page keeps hidden-underneath pictures; lifted pieces become their own layers
   const base = await renderFull({...p, objects:p.objects.map(o => lifted(o) ? {...o, underOnly:true} : o)}, max);
   const ov = [];
@@ -2886,6 +2938,7 @@ async function flipPageData(p, max, label){
     if (o.role === 'pull'){ e.dir = o.pullDir || 'right'; e.dist = o.pullDist ?? 1; }
     if (o.role === 'anim') e.anim = o.anim || 'bounce';
     if (o.role === 'vanish'){ e.vmove = o.vmove || 'none'; e.vstyle = o.vstyle || 'poof'; e.vback = o.vback !== false; }
+    const more = moreOf(o); if (more.length) e.more = more.map(m => ({...m}));
     ov.push(e);
   }
   const out = {src:base.toDataURL('image/jpeg', .88), ar:p.w/p.h, ov, ch:p.kind === 'chapter' ? label : null};
@@ -3038,12 +3091,38 @@ var P=D.pages,N=P.length,RTL=D.mode==='rtl',found=0,totalFind=0,jump;
 var SND={},sndA=null,sndI=-1,sndT=null,VAN=[];
 function stopSnd(){if(sndA){try{sndA.pause();}catch(e){}}if(SND[sndI])SND[sndI].classList.remove('on');sndA=null;sndI=-1;}
 function playSnd(i){stopSnd();var p=P[i];if(!p||!p.au)return;var a=new Audio(p.au);sndA=a;sndI=i;if(SND[i])SND[i].classList.add('on');a.onended=function(){if(sndA===a)stopSnd();};var pr=a.play();if(pr&&pr.catch)pr.catch(function(){if(sndA===a)stopSnd();});}
-P.forEach(function(p){p.ov.forEach(function(o){if(o.k==='find')totalFind++;});});
+P.forEach(function(p){p.ov.forEach(function(o){if(o.k==='find')totalFind++;(o.more||[]).forEach(function(m){if(m.k==='find'&&o.k!=='find')totalFind++;});});});
 function $(id){return document.getElementById(id);}
 var tapA=null;
 function tapSound(o){if(!o.au)return;try{if(tapA){tapA.pause();}tapA=new Audio(o.au);var pr=tapA.play();if(pr&&pr.catch)pr.catch(function(){});}catch(e){}}
+// a piece with more magic does the next one on each tap, then starts over
 function tap(el,o){
-  tapSound(o);
+  if(o.more&&o.more.length){
+    tapSound(o);
+    // a pop-up already did its magic when the page opened, so taps start with the next one
+    var steps=o.k==='popup'?o.more.slice():[o].concat(o.more),n=steps.length,i=el._step||0,tries=0;
+    while(tries++<n&&!canStep(el,steps[i%n],i%n))i++;
+    if(tries>n)return;
+    var st=steps[i%n];el._step=(i+1)%n;
+    if(st===o)tapOne(el,o,true);else stepMore(el,st);
+    return;
+  }
+  tapOne(el,o);
+}
+function canStep(el,st,i){
+  if(el.classList.contains('gone')||el.classList.contains('going'))return false;
+  if(st.k==='surprise')return !el.classList.contains('shown');
+  if(st.k==='find')return !el.classList.contains('found');
+  return true;
+}
+function stepMore(el,st){
+  if(st.k==='anim'){el.style.animation='none';void el.offsetWidth;el.style.animation='a-'+(st.anim||'bounce')+' .9s ease';}
+  else if(st.k==='popup'){el.style.animation='none';void el.offsetWidth;el.style.animation='pop .6s cubic-bezier(.3,1.6,.5,1)';}
+  else if(st.k==='vanish')vanish(el,st);
+  else if(st.k==='find'){el.classList.add('find','found');found++;showFound();if(found===totalFind)cheer();}
+}
+function tapOne(el,o,quiet){
+  if(!quiet)tapSound(o);
   if(o.k==='flap')el.classList.toggle('open');
   else if(o.k==='popup'){el.classList.remove('up');setTimeout(function(){el.classList.add('up');},120);}
   else if(o.k==='anim'){el.classList.add('used');el.style.animation='none';void el.offsetWidth;el.style.animation='a-'+(o.anim||'bounce')+' .9s ease';}
@@ -3067,7 +3146,7 @@ function vanish(el,o){
   el.style.animation=(dir?'v-':'a-')+mv+' .9s ease'+(dir?' forwards':'');
   el._t=setTimeout(gone,dir?700:900);
 }
-function unvanish(q){clearTimeout(q.el._t);q.el.classList.remove('going','gone','v-poof','v-fade','v-shrink');q.el.style.animation='';q.el.querySelectorAll('.puff').forEach(function(p){p.remove();});}
+function unvanish(q){q.el._step=0;clearTimeout(q.el._t);q.el.classList.remove('going','gone','v-poof','v-fade','v-shrink','open');q.el.style.animation='';q.el.querySelectorAll('.puff').forEach(function(p){p.remove();});}
 function showFound(){if(!totalFind)return;$('found').hidden=false;$('found').textContent='\\u2605 Found '+found+' of '+totalFind;}
 function cheer(){var c=$('cheer');c.hidden=false;c.classList.remove('go');void c.offsetWidth;c.classList.add('go');setTimeout(function(){c.hidden=true;},2600);}
 var POPS=[];
@@ -3091,6 +3170,11 @@ function makePB(p,lazy,idx){
     if(o.k==='surprise')el.appendChild(add('hint','','?'));
     if(o.k==='anim')el.appendChild(add('spark','','\u2728'));
     if(o.k==='vanish'){el.appendChild(add('spark','','\u2728'));VAN.push({i:idx,el:el,o:o});}
+    if(o.more&&o.more.length){
+      if(o.k!=='anim'&&o.k!=='vanish'&&o.k!=='flap'&&o.k!=='surprise')el.appendChild(add('spark','','\u2728'));
+      o.more.forEach(function(m){if(m.k==='vanish'&&o.k!=='vanish')VAN.push({i:idx,el:el,o:m});});
+      if(!VAN.some(function(q){return q.el===el;}))VAN.push({i:idx,el:el,o:{vback:true},only:true});
+    }
     if(o.au)el.appendChild(add('sndhint','','\ud83d\udd0a'));
     if(o.k==='pull'){el.className+=' d-'+(o.dir||'right');el.appendChild(add('tab','','PULL '+({left:'\u2190',right:'\u2192',up:'\u2191',down:'\u2193'})[o.dir||'right']));pullable(el,o);}
     if(o.k==='wheel'){el.appendChild(add('tab','','\u21bb SPIN'));spinnable(el);}
