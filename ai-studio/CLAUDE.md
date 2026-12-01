@@ -13,6 +13,7 @@ Students: class code + first name/last initial + PIN (`/api/join`, `/api/signin`
 
 ## Builds, changes and pictures
 - First builds ask Claude for the whole file. Changes ask for small FIND/REPLACE edit blocks (`applyEdits` in `src/ai.js`), which cuts output tokens; if the edits don't apply, the server retries once as a full rewrite and the failed try is logged as `error` (not charged to the student).
+- The build panel shows a live cost estimate (`estimate()` in `js/studio.js`); its prices must match `worker/src/ai.js`.
 - Students can attach up to 3 reference pictures (shrunk to 1024 px JPEG in the browser). They're sent to Claude before the text and kept 90 days in the `EXPORTS` KV store (`img:<usage id>:<n>`) so the teacher can see them.
 
 ## Exports
@@ -35,7 +36,6 @@ node tests/e2e.mjs                                                  # 27 checks,
 ```
 
 ## Good next tasks
-- The build panel shows a live cost estimate (`estimate()` in `js/studio.js`); its prices must match `worker/src/ai.js`.
 - Assignments: tie a template to a due date and see submissions in one place.
 - Class gallery of approved apps that students can remix.
 - Side-by-side model comparison on the same prompt.
