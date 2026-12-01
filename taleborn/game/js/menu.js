@@ -273,7 +273,7 @@ window.TB = window.TB || {};
   TB.openMenu = async function () {
     if (!TB.S.party.length) {
       const items = TB.debugOn() ? ["Wardrobe", "Save", "Debug", "Title Screen", "Close"] : ["Wardrobe", "Save", "Title Screen", "Close"];
-      const p = await TB.choose(items, "Menu");
+      const p = await TB.choose(items, "Menu", { cancel: items.length - 1 });
       if (p === 0) await TB.wardrobe();
       if (p === 1) await TB.say(TB.save() ? "Game saved!" : "Saving isn't available in this browser.");
       if (items[p] === "Debug") await TB.debugMenu();
