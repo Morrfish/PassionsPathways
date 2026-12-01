@@ -88,7 +88,7 @@ It is treated as a campfire tale until the post-game.
 | Toonvale | Giggle: Cut | Backfire: Climb | Barnacle: Surf | Séance: Light |
 | Pantheos | Laurel: Cut | Scarab: Surf | Rune: Climb | Plume: Glide |
 | Respawn Reach | Split: Cut | Block: Climb | Token: Glide | Boss Key: Light |
-| Hollowmere | Trail: Cut | Ripple: Surf | Fang: Light | Spark: Climb |
+| Hollowmere | Trail: Cut | Ripple: Surf | Fang: Light | Storm: Climb |
 
 ### The six (+1) Taleshards
 | Realm | Taleshard | Guarded by |
