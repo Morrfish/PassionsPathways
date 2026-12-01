@@ -174,9 +174,9 @@ dex,region,line,kind,stage,name,types,evolves_next,look,front_sprite,back_sprite
 165,Respawn Reach,Questlet,standard,5 Ascended,Courageko,Metal/Radiant,-,"legendary gecko champion riding a lizard steed, glowing sword raised, golden relic above",,,,
 166,Respawn Reach,Pixcube,standard,1 Seedling,Pixcube,Stone,Level 16,tiny cube creature made of a grass-topped dirt block with square eyes,,,,
 167,Respawn Reach,Pixcube,standard,2 Rookie,Blockbuddy,Stone/Pixel,Level up in the Deep Mine,cube creature with a pickaxe arm and stone texture,,,,
-168,Respawn Reach,Pixcube,standard,3 Veteran,Cubolem,Stone/Pixel,Level up holding 64 Ore Blocks,blocky iron golem holding a single flower,x,x,x,x
-169,Respawn Reach,Pixcube,standard,4 Elite,Craftitan,Stone/Metal,Level 52,huge blocky titan of blue diamond-ore blocks with a crafting-table chest,x,x,x,x
-170,Respawn Reach,Pixcube,standard,5 Ascended,Bedrockon,Stone/Pixel,-,colossal world-cube of bedrock and glowing ore with lava cracks and pixel trees on its shoulders,x,x,x,x
+168,Respawn Reach,Pixcube,standard,3 Veteran,Cubolem,Stone/Pixel,Level up holding 64 Ore Blocks,blocky iron golem holding a single flower,,,,
+169,Respawn Reach,Pixcube,standard,4 Elite,Craftitan,Stone/Metal,Level 52,huge blocky titan of blue diamond-ore blocks with a crafting-table chest,,,,
+170,Respawn Reach,Pixcube,standard,5 Ascended,Bedrockon,Stone/Pixel,-,colossal world-cube of bedrock and glowing ore with lava cracks and pixel trees on its shoulders,,,,
 171,Respawn Reach,Chompip,standard,1 Seedling,Chompip,Pixel,Feed it 100 berries,round yellow pixel creature with a big wedge-shaped chomping mouth,,,,
 172,Respawn Reach,Chompip,standard,2 Rookie,Mazemaw,Pixel/Shadow,Level 27 at night,yellow chomper with a little ghost following it and a maze pattern on its belly,,,,
 173,Respawn Reach,Chompip,standard,3 Veteran,Pelletron,Pixel/Spirit,Use a Power Pellet,chomper glowing blue with power while scared pixel ghosts orbit it,,,,
@@ -995,26 +995,26 @@ dex,region,line,kind,stage,name,types,evolves_next,look,front_sprite,back_sprite
 979,Pantheos,Reedsnap,standard,1 Seedling,Reedsnap,Tide,Level 22,"baby crocodile with bright green scales and a tiny gold armband, snapping at river reeds",x,x,x,x
 980,Pantheos,Reedsnap,standard,2 Rookie,Riverjaw,Tide/Stone,Level 47 on the Sunreed riverbank while it rains,strong crocodile with lapis-blue back plates and a gold sun-disk headdress,x,x,x,x
 981,Pantheos,Reedsnap,standard,3 Veteran,Floodlord,Tide/Divine,-,"massive crocodile river guardian in a tall feathered crown, a flooding starry river greening fields behind it",x,x,x,x
-982,Pantheos,Snugpo,standard,1 Seedling,Snugpo,Tide,Max Bond,chubby baby hippo wearing a little protective amulet and a lion-pelt bib,,,,
-983,Pantheos,Snugpo,standard,2 Rookie,Guardpota,Tide/Divine,Level 42 while it rains,"upright hippo guardian with lioness paws, a crocodile-scale cape and a protection knot held high",,,,
-984,Pantheos,Snugpo,standard,3 Veteran,Cradlequeen,Tide/Divine,-,"towering hippo matron with lioness paws and a crocodile-scale mantle, a ring of glowing protection knots circling sleeping baby Echoes at her feet",,,,
-985,Pantheos,Tuskbloom,standard,1 Seedling,Tuskbloom,Mind,Level 15,"gentle elephant calf with a lotus on its forehead, one tusk shaped like a quill and a mouse friend",,,,
-986,Pantheos,Tuskbloom,standard,2 Rookie,Pathtusk,Mind/Stone,"Offer Honeycomb at the Hall of Many Voices, then level up","young elephant clearing fallen rocks from a path with its trunk, red and gold saddlecloth, mouse riding on top",,,,
-987,Pantheos,Tuskbloom,standard,3 Veteran,Vighnaward,Mind/Divine,-,"wise, serene elephant guardian seated on a lotus, writing a great book with its quill tusk, mouse at its feet",,,,
-988,Pantheos,Pawanlet,standard,1 Seedling,Pawanlet,Ki,Level 19,small golden langur monkey with a long curling tail and a little red-and-gold mace,,,,
-989,Pantheos,Pawanlet,standard,2 Rookie,Skyleaper,Ki/Gale,Max Bond + Level 42,"golden monkey leaping across the sea, mace over its shoulder, tail streaming like a banner",,,,
-990,Pantheos,Pawanlet,standard,3 Veteran,Mountbearer,Ki/Divine,-,"mighty golden monkey guardian flying with a mountain of glowing herbs in one hand, calm devoted eyes",,,,
-991,Pantheos,Vahakit,standard,1 Seedling,Vahakit,Gale,Level 19,golden eaglet with red-tipped wings and a tiny jeweled crown perched on its head,,,,
-992,Pantheos,Vahakit,standard,2 Rookie,Sunpinion,Gale/Radiant,Level 48 at the Wind Temple,"great eagle with gold and crimson plumage, wings that roar like a rising wind",,,,
-993,Pantheos,Vahakit,standard,3 Veteran,Skymount,Gale/Divine,-,"immense golden eagle guardian with outspread crimson wings, a jeweled crown, carrying a lotus throne",,,,
-994,Pantheos,Pebblape,standard,1 Seedling,Pebblape,Stone,Level 21,"tiny macaque hatching from a round stone egg, crumbs of rock still on its head",,,,
-995,Pantheos,Pebblape,standard,2 Rookie,Staffape,Ki/Stone,Level 42 while holding a Golden Headband (or Level 42 after eating an Elixir Peach from the Peach Orchard without asking (it makes havoc in heaven) -> Havocape),"monkey spinning a red-and-gold staff that grows and shrinks, riding a small curly cloud",,,,
-996,Pantheos,Pebblape,standard,3 Veteran,Cloudsage,Ki/Divine,-,"golden monkey in pilgrim robes on a somersault cloud, golden headband glowing, staff calmly planted",,,,
-997,Pantheos,Pebblape,standard,3 Veteran (branch),Havocape,Ki/Toon,Level 57,"SPLIT PATH: wild monkey king in a plumed golden helmet, staff smashing clouds, peach pits scattered everywhere",,,,
-998,Pantheos,Pebblape,standard,4 Elite (branch),Uproarcus,Ki/Brawl,-,"SPLIT PATH: giant monkey king leading a heavenly uproar, dozens of its own shapes flickering around a pillar-tall staff",,,,
-999,Pantheos,Lotalotl,standard,1 Seedling,Lotalotl,Tide,Level 21,"pink axolotl with lotus-petal gills, a red silk sash and a tiny gold ring on one arm",,,,
-1000,Pantheos,Lotalotl,standard,2 Rookie,Wheelotl,Blaze/Tide,Level 44 at the Jade Moon Terraces lotus pond,"axolotl rolling on two flaming wind-fire wheels, red sash fluttering and gold ring spinning",,,,
-1001,Pantheos,Lotalotl,standard,3 Veteran,Pyrolotus,Blaze/Divine,-,"fierce lotus-bodied axolotl guardian on blazing wheels, a fire-tipped spear and streaming red silk",,,,
+982,Pantheos,Snugpo,standard,1 Seedling,Snugpo,Tide,Max Bond,chubby baby hippo wearing a little protective amulet and a lion-pelt bib,x,x,x,x
+983,Pantheos,Snugpo,standard,2 Rookie,Guardpota,Tide/Divine,Level 42 while it rains,"upright hippo guardian with lioness paws, a crocodile-scale cape and a protection knot held high",x,x,x,x
+984,Pantheos,Snugpo,standard,3 Veteran,Cradlequeen,Tide/Divine,-,"towering hippo matron with lioness paws and a crocodile-scale mantle, a ring of glowing protection knots circling sleeping baby Echoes at her feet",x,x,x,x
+985,Pantheos,Tuskbloom,standard,1 Seedling,Tuskbloom,Mind,Level 15,"gentle elephant calf with a lotus on its forehead, one tusk shaped like a quill and a mouse friend",x,x,x,x
+986,Pantheos,Tuskbloom,standard,2 Rookie,Pathtusk,Mind/Stone,"Offer Honeycomb at the Hall of Many Voices, then level up","young elephant clearing fallen rocks from a path with its trunk, red and gold saddlecloth, mouse riding on top",x,x,x,x
+987,Pantheos,Tuskbloom,standard,3 Veteran,Vighnaward,Mind/Divine,-,"wise, serene elephant guardian seated on a lotus, writing a great book with its quill tusk, mouse at its feet",x,x,x,x
+988,Pantheos,Pawanlet,standard,1 Seedling,Pawanlet,Ki,Level 19,small golden langur monkey with a long curling tail and a little red-and-gold mace,x,x,x,x
+989,Pantheos,Pawanlet,standard,2 Rookie,Skyleaper,Ki/Gale,Max Bond + Level 42,"golden monkey leaping across the sea, mace over its shoulder, tail streaming like a banner",x,x,x,x
+990,Pantheos,Pawanlet,standard,3 Veteran,Mountbearer,Ki/Divine,-,"mighty golden monkey guardian flying with a mountain of glowing herbs in one hand, calm devoted eyes",x,x,x,x
+991,Pantheos,Vahakit,standard,1 Seedling,Vahakit,Gale,Level 19,golden eaglet with red-tipped wings and a tiny jeweled crown perched on its head,x,x,x,x
+992,Pantheos,Vahakit,standard,2 Rookie,Sunpinion,Gale/Radiant,Level 48 at the Wind Temple,"great eagle with gold and crimson plumage, wings that roar like a rising wind",x,x,x,x
+993,Pantheos,Vahakit,standard,3 Veteran,Skymount,Gale/Divine,-,"immense golden eagle guardian with outspread crimson wings, a jeweled crown, carrying a lotus throne",x,x,x,x
+994,Pantheos,Pebblape,standard,1 Seedling,Pebblape,Stone,Level 21,"tiny macaque hatching from a round stone egg, crumbs of rock still on its head",x,x,x,x
+995,Pantheos,Pebblape,standard,2 Rookie,Staffape,Ki/Stone,Level 42 while holding a Golden Headband (or Level 42 after eating an Elixir Peach from the Peach Orchard without asking (it makes havoc in heaven) -> Havocape),"monkey spinning a red-and-gold staff that grows and shrinks, riding a small curly cloud",x,x,x,x
+996,Pantheos,Pebblape,standard,3 Veteran,Cloudsage,Ki/Divine,-,"golden monkey in pilgrim robes on a somersault cloud, golden headband glowing, staff calmly planted",x,x,x,x
+997,Pantheos,Pebblape,standard,3 Veteran (branch),Havocape,Ki/Toon,Level 57,"SPLIT PATH: wild monkey king in a plumed golden helmet, staff smashing clouds, peach pits scattered everywhere",x,x,x,x
+998,Pantheos,Pebblape,standard,4 Elite (branch),Uproarcus,Ki/Brawl,-,"SPLIT PATH: giant monkey king leading a heavenly uproar, dozens of its own shapes flickering around a pillar-tall staff",x,x,x,x
+999,Pantheos,Lotalotl,standard,1 Seedling,Lotalotl,Tide,Level 21,"pink axolotl with lotus-petal gills, a red silk sash and a tiny gold ring on one arm",x,x,x,x
+1000,Pantheos,Lotalotl,standard,2 Rookie,Wheelotl,Blaze/Tide,Level 44 at the Jade Moon Terraces lotus pond,"axolotl rolling on two flaming wind-fire wheels, red sash fluttering and gold ring spinning",x,x,x,x
+1001,Pantheos,Lotalotl,standard,3 Veteran,Pyrolotus,Blaze/Divine,-,"fierce lotus-bodied axolotl guardian on blazing wheels, a fire-tipped spear and streaming red silk",x,x,x,x
 1002,Pantheos,Gatecarp,standard,1 Seedling,Gatecarp,Tide,Level 23,little gold koi with long whisker barbels and a tiny pearl on its forehead,,,,
 1003,Pantheos,Gatecarp,standard,2 Rookie,Leapkoi,Tide/Gale,Level 36 at a waterfall on the Span of Lanterns,"koi leaping up a waterfall, fins stretching into wing-like fans and small horns budding",,,,
 1004,Pantheos,Gatecarp,standard,3 Veteran,Gatefin,Tide/Gale,Level 48 while it rains,"young carp-dragon with a koi body, a short whiskered snout and new horns glittering at the Dragon Gate",,,,
