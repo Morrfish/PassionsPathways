@@ -144,6 +144,19 @@ main{display:grid;grid-template-columns:190px 1fr 310px;min-height:0}
 #cropBar{position:absolute;top:10px;left:10px;right:10px;margin:0 auto;width:fit-content;z-index:5;display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:center;
   background:var(--panel);border:2px solid var(--ink);border-radius:12px;padding:6px 8px 6px 12px;box-shadow:0 3px 0 var(--ink);}
 #cropBar span{font-size:13px;color:var(--muted)}
+#drawBar{position:absolute;top:10px;left:10px;right:10px;margin:0 auto;width:fit-content;max-width:calc(100% - 20px);z-index:5;display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center;
+  background:var(--panel);border:2px solid var(--ink);border-radius:12px;padding:6px 8px;box-shadow:0 3px 0 var(--ink)}
+#drawBar[hidden]{display:none}
+#drawBar .seg button{padding:5px 8px;font-size:12px}
+.swatches{display:flex;gap:3px}
+.swatches button{width:22px;height:22px;padding:0;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px var(--line)}
+.swatches button.on{box-shadow:0 0 0 2px var(--accent)}
+.psize{display:flex;align-items:center;gap:4px;font-size:12px;color:var(--muted)}
+.psize input{width:90px}
+.tool.on{background:var(--accent-soft);color:var(--accent)}
+#inlineEd{position:absolute;margin:0;padding:0;border:0;outline:2px dashed var(--accent);outline-offset:4px;background:transparent;resize:none;overflow:hidden;
+  white-space:pre-wrap;overflow-wrap:break-word;z-index:4;caret-color:var(--accent)}
+#canvasWrap{position:relative}
 #cropBar b{color:var(--ink)}
 /* preview */
 #bPreview{font-weight:600}
@@ -253,9 +266,8 @@ dialog::backdrop{background:rgba(30,25,20,.45)}
       <button class="tool" data-tool="shout" data-gallery title="Shouts and sound effects — pick a style"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="miter"><path d="M10 1.5l1.8 4.6 4.9-1.7-2.6 4.4 4.4 2.5-5 .9.8 5-3.4-3.7-3.6 3.7.9-5-5-.9 4.4-2.5L4.1 4.4 9 6.1z"/></svg>Shout</button>
       <span class="sep"></span>
       <button class="tool" data-tool="layouts" data-gallery title="Comic panels and picture + text page layouts"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2" y="2" width="16" height="16" rx="1"/><path d="M2 9h16M10 9v9"/></svg>Panels</button>
-      <button class="tool" data-tool="rect" title="Box shape"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="14" height="12"/></svg>Box</button>
-      <button class="tool" data-tool="round" title="Rounded box shape"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="14" height="12" rx="4"/></svg>Rounded</button>
-      <button class="tool" data-tool="ellipse" title="Oval shape"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><ellipse cx="10" cy="10" rx="8" ry="6"/></svg>Oval</button>
+      <button class="tool" data-tool="shapes" data-gallery title="Shapes: boxes, stars, hearts, arrows and more — every shape can hold words"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><rect x="2" y="10" width="7" height="7"/><circle cx="14" cy="13.5" r="3.6"/><path d="M10 2.2l1.4 2.9 3.2.4-2.3 2.2.6 3.1L10 9.3l-2.9 1.5.6-3.1-2.3-2.2 3.2-.4z"/></svg>Shapes</button>
+      <button class="tool" data-tool="draw" title="Draw on the page with a pen, marker or highlighter (D)"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l1-4L13.5 3.5a2.1 2.1 0 0 1 3 3L7 16z"/><path d="M12 5l3 3"/></svg>Draw</button>
       <button class="tool" data-tool="image" title="Put a picture onto this page (e.g. a manga panel or sticker)"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><rect x="2" y="3" width="16" height="14" rx="2"/><circle cx="7" cy="8" r="1.5"/><path d="M2.5 15l4.5-4.5 4 4 2-2 4.5 4.5"/></svg>Picture</button>
       <button class="tool" data-tool="magic" title="Flipbook magic: flaps, pull tabs, pop-ups, spin wheels and more"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17L13 7M11.5 5.5l3 3"/><path d="M15 2v3M13.5 3.5h3M17 9v2M16 10h2M7 3v2M6 4h2"/></svg>Magic</button>
       <div class="sp"></div>
@@ -267,8 +279,18 @@ dialog::backdrop{background:rgba(30,25,20,.45)}
       </div>
     </div>
     <div id="viewport">
+      <div id="drawBar" hidden>
+        <div class="seg" id="penKind" role="group" aria-label="Pen">
+          <button data-pen="pen" title="Pen">✏️ Pen</button><button data-pen="marker" title="Marker">🖍️ Marker</button><button data-pen="hl" title="Highlighter">🖊️ Highlight</button><button data-pen="erase" title="Eraser: drag over a line to remove it">🧽 Eraser</button>
+        </div>
+        <div class="swatches" id="penSw"></div>
+        <input type="color" id="penColor" title="Any color" aria-label="Pen color">
+        <label class="psize" title="How thick">Size <input type="range" id="penSize" min="1" max="60" step="1"></label>
+        <button id="penUndo" title="Undo (Ctrl+Z)">↶</button>
+        <button id="penDone" class="primary">Done</button>
+      </div>
       <div id="cropBar" hidden><span id="cropMsg"></span><button id="cropReset">Reset</button><button id="cropCancel">Cancel</button><button id="cropDone" class="primary">Done</button></div>
-      <div id="canvasWrap"><canvas id="cv"></canvas></div>
+      <div id="canvasWrap"><canvas id="cv"></canvas><textarea id="inlineEd" hidden spellcheck="true" aria-label="Type the words for this box"></textarea></div>
       <div id="empty" hidden>
         <div class="emptycard">
           <img class="biglogo" alt="Page Studio">
@@ -385,7 +407,7 @@ dialog::backdrop{background:rgba(30,25,20,.45)}
             <div id="knobTailW"><label class="fl">Tail width</label><input type="range" data-k="tailW" min="0.04" max="0.7" step="0.01"></div>
             <div id="knobDots"><label class="fl">Number of dots</label><input type="range" data-k="dots" min="1" max="8" step="1"></div>
           </div>
-          <label class="fl">Border</label>
+          <label class="fl" id="lblBorder">Border</label>
           <div class="row">
             <input type="color" data-k="stroke" id="fStroke" title="Border color">
             <input type="number" data-k="strokeW" id="fStrokeW" min="0" step="1" title="Border thickness (0 = none)">
@@ -575,6 +597,9 @@ dialog::backdrop{background:rgba(30,25,20,.45)}
       <li><b>Turn</b> anything: select a picture, bubble, text box or panel and drag the round handle above it, or use <b>Turn &amp; flip</b> in the Style tab (↺ 90°, ↻ 90°, Straighten). Hold Shift to snap to 15°. Pictures can also be flipped like a mirror.</li>
       <li><b>Crop</b> a picture right on the page: double-click it (or press <b>✂ Crop</b> in the Style tab, or the Page tab for a page's own picture), drag the corners and edges, then press <b>Done</b> or Enter. Double-click a panel's picture to slide and zoom it inside the frame.</li>
       <li><b>Sound:</b> in the <b>Page</b> tab, upload a sound or press <b>● Record</b> to read the page aloud. In the flipbook a 🔊 button plays it, and it can start by itself when readers turn to that page. Pages with a sound show 🔊 in the page list.</li>
+      <li><b>Type right on the page:</b> double-click any box, bubble or shape and type. New boxes start ready to type in. Click away or press <b>Esc</b> when you're done. With a box selected, you can also just start typing or press <b>Enter</b>.</li>
+      <li><b>Shapes</b> opens stars, hearts, clouds, arrows, banners, a stop sign and more. Every shape can hold words, and you can change a box's shape in the Style tab.</li>
+      <li><b>Draw</b> (or press <b>D</b>): pick a pen, marker or highlighter, a color and a size, and draw on the page. The eraser removes lines you drag over. Each line is its own layer you can move, resize, turn, recolor or give magic to. Press <b>Done</b> or <b>Esc</b> to stop drawing.</li>
       <li><b>▶ Preview</b> (top bar, or press <b>P</b>) shows your book exactly as readers will see it, starting on the page you're on. Turn pages and tap flaps, pull tabs and other magic to make sure they work, then press <b>Esc</b> to go back to editing.</li>
       <li><b>Hidden pictures:</b> flaps and pull tabs can hide a picture underneath — choose it under <b>Hidden underneath</b> and tick <b>Peek</b> to see it while you work. Flaps can also have a picture on their back.</li>
       <li><b>Text file:</b> open a .txt file in the <b>Text file</b> tab, then click a passage to put it on the page. Start lines with <b>Page 3:</b> and use <b>Place all</b> to fill the whole book at once.</li>
@@ -639,7 +664,9 @@ const canvasBlob = (c, type, q) => new Promise(r => c.toBlob(r, type, q));
 
 // ---------- constants ----------
 const FONTS = ['Andika','Comic Neue','Patrick Hand','Fredoka','Baloo 2','Kalam','Bangers','Permanent Marker','Atkinson Hyperlegible','Georgia','Arial','Times New Roman','Courier New'];
-const SHAPES = [['text','No shape (just words)'],['rect','Box'],['round','Rounded box'],['ellipse','Oval'],['panel','Comic panel (holds a picture)'],['speech','Speech bubble'],['thought','Thought bubble'],['shout','Shout burst']];
+const SHAPES = [['text','No shape (just words)'],['rect','Box'],['round','Rounded box'],['ellipse','Oval'],
+  ['triangle','Triangle'],['diamond','Diamond'],['pentagon','Pentagon'],['hexagon','Hexagon'],['octagon','Octagon (stop sign)'],
+  ['star','Star'],['burst','Starburst'],['heart','Heart'],['cloud','Cloud'],['arrow','Arrow'],['banner','Banner'],['moon','Moon'],['tag','Label tag'],['panel','Comic panel (holds a picture)'],['speech','Speech bubble'],['thought','Thought bubble'],['shout','Shout burst']];
 const TAILED = ['speech','thought','shout'];
 const STYLE_KEYS = ['font','size','color','bold','italic','align','valign','lineH','tStrokeW','tStroke','fillOn','fill','opacity','stroke','strokeW','dash','pattern','patColor','patSize','patAlpha'];
 const TOOLS = {
@@ -651,8 +678,25 @@ const TOOLS = {
   rect:    {type:'rect',    w:.30, h:.20, text:'', st:{fillOn:true, fill:'#ffffff'}},
   round:   {type:'round',   w:.30, h:.20, text:'', st:{fillOn:true, fill:'#ffffff'}},
   ellipse: {type:'ellipse', w:.30, h:.22, text:'', st:{fillOn:true, fill:'#ffffff'}},
+  triangle:{type:'triangle',w:.30, h:.26, text:'', st:{fillOn:true, fill:'#ffd166'}},
+  diamond: {type:'diamond', w:.30, h:.30, text:'', st:{fillOn:true, fill:'#8fd3ff'}},
+  pentagon:{type:'pentagon',w:.28, h:.27, text:'', st:{fillOn:true, fill:'#c3f0ca'}},
+  hexagon: {type:'hexagon', w:.30, h:.26, text:'', st:{fillOn:true, fill:'#ffc6a8'}},
+  octagon: {type:'octagon', w:.28, h:.28, text:'STOP', st:{fillOn:true, fill:'#ff6b6b', color:'#ffffff', bold:true}},
+  star:    {type:'star',    w:.30, h:.29, text:'', st:{fillOn:true, fill:'#ffe066'}},
+  burst:   {type:'burst',   w:.32, h:.32, text:'', st:{fillOn:true, fill:'#ffb3c6'}},
+  heart:   {type:'heart',   w:.30, h:.27, text:'', st:{fillOn:true, fill:'#ff8fab'}},
+  cloud:   {type:'cloud',   w:.38, h:.24, text:'', st:{fillOn:true, fill:'#ffffff'}},
+  arrow:   {type:'arrow',   w:.34, h:.18, text:'', st:{fillOn:true, fill:'#a0e7a0'}},
+  banner:  {type:'banner',  w:.56, h:.14, text:'', st:{fillOn:true, fill:'#ffd6a5'}},
+  moon:    {type:'moon',    w:.24, h:.28, text:'', st:{fillOn:true, fill:'#fff3b0'}},
+  tag:     {type:'tag',     w:.34, h:.16, text:'', st:{fillOn:true, fill:'#e2d4ff'}},
   panel:   {type:'panel',   w:.60, h:.40, text:'', st:{fillOn:true, fill:'#ffffff', strokeMul:2.4}},
 };
+const MORE_SHAPES = [['rect','Box','#ffffff'],['round','Rounded box','#ffffff'],['ellipse','Oval','#ffffff'],['triangle','Triangle','#ffd166'],
+  ['diamond','Diamond','#8fd3ff'],['pentagon','Pentagon','#c3f0ca'],['hexagon','Hexagon','#ffc6a8'],['octagon','Stop sign','#ff6b6b'],
+  ['star','Star','#ffe066'],['burst','Starburst','#ffb3c6'],['heart','Heart','#ff8fab'],['cloud','Cloud','#ffffff'],
+  ['arrow','Arrow','#a0e7a0'],['banner','Banner','#ffd6a5'],['moon','Moon','#fff3b0'],['tag','Label tag','#e2d4ff']];
 const PRESETS = [
   ['', 'Choose a size…'],
   ['2550x3300', '8.5 × 11 in (Letter)'],
@@ -773,6 +817,7 @@ function commit(){
 }
 const commitSoon = debounce(commit, 450);
 function restoreSnap(s){
+  if (EDIT){ EDIT = null; $('#inlineEd').hidden = true; }
   CROP = null; $('#cropBar').hidden = true;
   S = JSON.parse(s);
   cur = clamp(cur, 0, Math.max(0, S.pages.length - 1));
@@ -835,7 +880,7 @@ async function restoreAutosave(){
 const fontStr = o => `${o.italic ? 'italic ' : ''}${o.bold ? 'bold ' : ''}${Math.max(1, o.size)}px "${o.font}", sans-serif`;
 async function loadUsedFonts(){
   const want = new Set();
-  for (const p of S.pages) for (const o of p.objects) if (o.type !== 'image') want.add(fontStr({...o, size:20}));
+  for (const p of S.pages) for (const o of p.objects) if (o.type !== 'image' && o.type !== 'draw') want.add(fontStr({...o, size:20}));
   try { await Promise.all([...want].map(f => document.fonts.load(f))); } catch(e){}
 }
 document.fonts && document.fonts.addEventListener('loadingdone', () => { thumbCache.clear(); updateThumbs(); draw(); });
@@ -1049,11 +1094,57 @@ function nearestByAngle(pts, ta, B){
   for (const p of pts){ const x = Math.abs(angDiff(Math.atan2((p.y - B.cy)/B.ry, (p.x - B.cx)/B.rx), ta)); if (x < best){ best = x; out = p; } }
   return out;
 }
+// extra shapes, each drawn to fill its box
+const regular = (n, rot = -Math.PI/2) => (ctx, o, B) => { const pts = []; for (let i = 0; i < n; i++){ const a = rot + i*TAU/n; pts.push({x:B.cx + Math.cos(a)*B.rx, y:B.cy + Math.sin(a)*B.ry}); } poly(ctx, pts); };
+const starPts = (B, n, inner, rot = -Math.PI/2) => { const pts = []; for (let i = 0; i < n*2; i++){ const a = rot + i*Math.PI/n, k = i % 2 ? inner : 1; pts.push({x:B.cx + Math.cos(a)*B.rx*k, y:B.cy + Math.sin(a)*B.ry*k}); } return pts; };
+const SHAPE_PATH = {
+  triangle: (ctx, o) => poly(ctx, [{x:o.x + o.w/2, y:o.y}, {x:o.x + o.w, y:o.y + o.h}, {x:o.x, y:o.y + o.h}]),
+  diamond: (ctx, o) => poly(ctx, [{x:o.x + o.w/2, y:o.y}, {x:o.x + o.w, y:o.y + o.h/2}, {x:o.x + o.w/2, y:o.y + o.h}, {x:o.x, y:o.y + o.h/2}]),
+  pentagon: regular(5),
+  hexagon: regular(6, 0),
+  octagon: regular(8, Math.PI/8),
+  star: (ctx, o, B) => poly(ctx, starPts({...B, cy:B.cy + B.ry*.06}, 5, .45)),
+  burst: (ctx, o, B) => poly(ctx, starPts(B, 14, .74)),
+  heart: (ctx, o) => {
+    const {x, y, w, h} = o;
+    ctx.moveTo(x + w/2, y + h*.98);
+    ctx.bezierCurveTo(x + w*.42, y + h*.84, x, y + h*.62, x, y + h*.32);
+    ctx.bezierCurveTo(x, y + h*.08, x + w*.22, y, x + w*.27, y);
+    ctx.bezierCurveTo(x + w*.4, y, x + w*.48, y + h*.1, x + w/2, y + h*.22);
+    ctx.bezierCurveTo(x + w*.52, y + h*.1, x + w*.6, y, x + w*.73, y);
+    ctx.bezierCurveTo(x + w*.78, y, x + w, y + h*.08, x + w, y + h*.32);
+    ctx.bezierCurveTo(x + w, y + h*.62, x + w*.58, y + h*.84, x + w/2, y + h*.98);
+    ctx.closePath();
+  },
+  cloud: (ctx, o, B) => {
+    // bumps around an oval: each bump bulges out between two points on the edge
+    const n = 9, rx = B.rx*.82, ry = B.ry*.74, P = i => { const a = -Math.PI/2 + i*TAU/n; return {x:B.cx + Math.cos(a)*rx, y:B.cy + Math.sin(a)*ry}; };
+    ctx.moveTo(P(0).x, P(0).y);
+    for (let i = 0; i < n; i++){
+      const a = -Math.PI/2 + (i + .5)*TAU/n, q = P(i + 1);
+      ctx.quadraticCurveTo(B.cx + Math.cos(a)*B.rx*1.22, B.cy + Math.sin(a)*B.ry*1.3, q.x, q.y);
+    }
+    ctx.closePath();
+  },
+  arrow: (ctx, o) => { const {x, y, w, h} = o, hw = Math.min(w*.4, h*.9); poly(ctx, [{x, y:y + h*.27}, {x:x + w - hw, y:y + h*.27}, {x:x + w - hw, y}, {x:x + w, y:y + h/2}, {x:x + w - hw, y:y + h}, {x:x + w - hw, y:y + h*.73}, {x, y:y + h*.73}]); },
+  banner: (ctx, o) => { const {x, y, w, h} = o, n = Math.min(w*.08, h*.5); poly(ctx, [{x, y}, {x:x + w, y}, {x:x + w - n, y:y + h/2}, {x:x + w, y:y + h}, {x, y:y + h}, {x:x + n, y:y + h/2}]); },
+  moon: (ctx, o, B) => {
+    ctx.ellipse(B.cx, B.cy, B.rx, B.ry, 0, -Math.PI/2, Math.PI/2, true);
+    ctx.ellipse(B.cx + B.rx*.35, B.cy, B.rx*.62, B.ry, 0, Math.PI/2, -Math.PI/2, false);
+    ctx.closePath();
+  },
+  tag: (ctx, o) => { const {x, y, w, h} = o, n = Math.min(w*.22, h*.6); poly(ctx, [{x:x + n, y}, {x:x + w, y}, {x:x + w, y:y + h}, {x:x + n, y:y + h}, {x, y:y + h/2}]); },
+};
+// where words sit inside each shape: [left, top, right, bottom] as parts of the box
+const TEXT_INSET = {triangle:[.24, .42, .24, .06], diamond:[.24, .24, .24, .24], pentagon:[.16, .22, .16, .1], hexagon:[.18, .12, .18, .12],
+  octagon:[.12, .12, .12, .12], star:[.3, .34, .3, .22], burst:[.2, .2, .2, .2], heart:[.18, .18, .18, .3], cloud:[.16, .2, .16, .18],
+  arrow:[.03, .27, .3, .27], banner:[.1, .06, .1, .06], moon:[.06, .2, .5, .2], tag:[.24, .08, .04, .08]};
 function buildPath(ctx, o){
   ctx.beginPath();
   const B = {cx:o.x + o.w/2, cy:o.y + o.h/2, rx:Math.max(1, o.w/2), ry:Math.max(1, o.h/2)};
   if (o.type === 'round') return roundRectPath(ctx, o.x, o.y, o.w, o.h, Math.min(o.w, o.h)*.2);
   if (o.type === 'ellipse') return ctx.ellipse(B.cx, B.cy, B.rx, B.ry, 0, 0, TAU);
+  if (SHAPE_PATH[o.type]) return SHAPE_PATH[o.type](ctx, o, B);
   if (!TAILED.includes(o.type)) return ctx.rect(o.x, o.y, o.w, o.h);
   const t = tailPt(o);
   if (isCloudy(o)){
@@ -1139,8 +1230,13 @@ function drawPattern(ctx, o){
   }
 }
 function innerBox(o){
-  const f = TAILED.includes(o.type) ? vdef(o).inset ?? .15 : {ellipse:.15}[o.type] || 0;
   const pad = o.type === 'text' ? o.size*.15 : o.size*.5;
+  const ti = TEXT_INSET[o.type];
+  if (ti){
+    const [l, t, r, b] = ti;
+    return {x:o.x + o.w*l + pad, y:o.y + o.h*t + pad, w:Math.max(1, o.w*(1 - l - r) - 2*pad), h:Math.max(1, o.h*(1 - t - b) - 2*pad), f:(t + b)/2, pad};
+  }
+  const f = TAILED.includes(o.type) ? vdef(o).inset ?? .15 : {ellipse:.15}[o.type] || 0;
   return {x:o.x + o.w*f + pad, y:o.y + o.h*f + pad, w:Math.max(1, o.w*(1 - 2*f) - 2*pad), h:Math.max(1, o.h*(1 - 2*f) - 2*pad), f, pad};
 }
 function wrapLines(ctx, text, maxW){
@@ -1162,7 +1258,7 @@ function wrapLines(ctx, text, maxW){
   return out;
 }
 function drawText(ctx, o){
-  if (!o.text) return;
+  if (!o.text || (EDITOR_DRAW && EDIT && EDIT.id === o.id)) return;
   const b = innerBox(o);
   ctx.font = fontStr(o);
   const lines = wrapLines(ctx, o.text, b.w), lh = o.size * (o.lineH || 1.2), total = lines.length * lh;
@@ -1175,6 +1271,24 @@ function drawText(ctx, o){
     ctx.fillStyle = o.color; ctx.fillText(ln, x, yy);
     y += lh;
   }
+}
+// a pen stroke: points are kept as parts of its box, so it moves, stretches and turns like any box
+function strokePath(ctx, pts){
+  ctx.beginPath();
+  if (pts.length === 1){ ctx.moveTo(pts[0].x, pts[0].y); ctx.lineTo(pts[0].x + .01, pts[0].y); return; }
+  ctx.moveTo(pts[0].x, pts[0].y);
+  for (let i = 1; i < pts.length - 1; i++){ const m = {x:(pts[i].x + pts[i + 1].x)/2, y:(pts[i].y + pts[i + 1].y)/2}; ctx.quadraticCurveTo(pts[i].x, pts[i].y, m.x, m.y); }
+  const L = pts[pts.length - 1]; ctx.lineTo(L.x, L.y);
+}
+function strokePts(o){
+  const pad = (o.strokeW || 1)/2, iw = Math.max(1, o.w - 2*pad), ih = Math.max(1, o.h - 2*pad);
+  return (o.pts || []).map(([u, v]) => ({x:o.x + pad + u*iw, y:o.y + pad + v*ih}));
+}
+function drawStroke(ctx, o){
+  strokePath(ctx, strokePts(o));
+  ctx.lineWidth = Math.max(1, o.strokeW || 1); ctx.strokeStyle = o.stroke || '#222'; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  ctx.setLineDash(o.dash && DASHES[o.dash] ? DASHES[o.dash].map(d => d*ctx.lineWidth) : []);
+  ctx.stroke();
 }
 function drawObject(ctx, o){
   ctx.save();
@@ -1192,6 +1306,7 @@ function drawObject(ctx, o){
     rect(); strokeBorder(ctx, o, rect);
     ctx.restore(); return;
   }
+  if (o.type === 'draw'){ drawStroke(ctx, o); ctx.restore(); return; }
   const rebuild = () => buildPath(ctx, o);
   rebuild();
   if (o.fillOn){ ctx.fillStyle = o.fill; ctx.fill(); }
@@ -1276,7 +1391,7 @@ function layoutCanvas(){
   cv.style.width = w + 'px'; cv.style.height = h + 'px';
   cv.width = Math.round(w * view.dpr); cv.height = Math.round(h * view.dpr);
   $('#zLabel').textContent = zoom === 1 ? 'Fit' : Math.round(zoom*100) + '%';
-  draw();
+  draw(); if (EDIT) placeTextEditor();
 }
 const normDeg = d => { d = ((d + 180) % 360 + 360) % 360 - 180; return Math.round(d === -180 ? 180 : d); };
 const turned = o => !!o.rot;
@@ -1318,6 +1433,7 @@ function draw(){
     if (guides.h != null){ cx.beginPath(); cx.moveTo(0, guides.h*s); cx.lineTo(p.w*s, guides.h*s); cx.stroke(); }
     cx.setLineDash([]);
   }
+  if (DRAWING){ drawLiveStroke(); return; }
   if (CROP) return drawCropOverlay(p, s);
   if (!o) return;
   cx.strokeStyle = o.locked || o.hidden ? '#9a90b0' : '#7c3aed'; cx.lineWidth = 1.5; cx.setLineDash([5, 4]);
@@ -1377,6 +1493,7 @@ function hitObj(pt){
 const CURSORS = {nw:'nwse-resize', se:'nwse-resize', ne:'nesw-resize', sw:'nesw-resize', n:'ns-resize', s:'ns-resize', e:'ew-resize', w:'ew-resize', tail:'crosshair', rot:'grab'};
 cv.addEventListener('pointerdown', e => {
   if (e.button !== 0 || !page()) return;
+  if (DRAWING){ drawDown(e); return; }
   if (CROP){ cropDown(e); return; }
   const pt = evPt(e), o = selObj();
   const hd = o ? hitHandle(o, pt) : null;
@@ -1391,6 +1508,7 @@ cv.addEventListener('pointerdown', e => {
 });
 cv.addEventListener('pointermove', e => {
   const pt = evPt(e), p = page(); if (!p) return;
+  if (DRAWING){ drawMove(e); return; }
   if (CROP){ cropMove(e, pt); return; }
   if (!drag){
     const o = selObj(), hd = o && hitHandle(o, pt);
@@ -1442,16 +1560,17 @@ cv.addEventListener('pointermove', e => {
   }
   draw();
 });
-function endDrag(){ if (CROP){ if (CROP.drag){ CROP.drag = null; } draw(); return; } if (drag && drag.moved) commit(); drag = null; guides = null; draw(); }
+function endDragTyping(){ if (EDIT) placeTextEditor(); }
+function endDrag(){ endDragTyping(); if (DRAWING){ drawUp(); return; } if (CROP){ if (CROP.drag){ CROP.drag = null; } draw(); return; } if (drag && drag.moved) commit(); drag = null; guides = null; draw(); }
 cv.addEventListener('pointerup', endDrag);
 cv.addEventListener('pointercancel', endDrag);
 cv.addEventListener('dblclick', e => {
-  if (CROP) return;
+  if (CROP || DRAWING) return;
   const h = page() && hitObj(evPt(e));
   if (h && h.type === 'image' && IMG.get(h.imageId)){ select(h.id); startCrop('image'); return; }
   if (h && h.type === 'panel' && h.imageId && IMG.get(h.imageId) && !h.text){ select(h.id); startCrop('panel'); return; }
   if (h && h.type === 'panel' && !h.text){ select(h.id); $('#inPanelImg').click(); return; }
-  if (h && h.type !== 'image'){ select(h.id); showTab('style'); $('#fText').focus(); $('#fText').select(); }
+  if (h && canType(h)){ startTextEdit(h); return; }
 });
 $('#viewport').addEventListener('pointerdown', e => { if (e.target.id === 'viewport' || e.target.id === 'canvasWrap'){ select(null); draw(); } });
 $('#viewport').addEventListener('wheel', e => {
@@ -1465,6 +1584,7 @@ $('#zFit').onclick = () => setZoom(1);
 window.addEventListener('resize', debounce(layoutCanvas, 80));
 
 function select(id){
+  if (EDIT && EDIT.id !== id) endTextEdit();
   if (CROP && (!CROP.o || CROP.o.id !== id)) finishCrop(true);
   selId = id; syncStyleForm(); markLayerSel();
   if (id && !$('#tab-page').hidden) showTab('style');
@@ -1560,7 +1680,7 @@ function addObject(key, text, preset){
   const p = page(); if (!p) return toast('Add a page first');
   const o = makeObject(key, p, text, preset);
   p.objects.push(o); select(o.id); showTab('style'); commit(); draw();
-  if (text == null && o.text){ $('#fText').focus(); $('#fText').select(); }
+  if (text == null && o.text) setTimeout(() => startTextEdit(o, true), 0);
   return o;
 }
 // at = page point to center the picture on (e.g. where it was dropped); n staggers several at once
@@ -1645,9 +1765,11 @@ function syncStyleForm(){
   $('#styleEmpty').hidden = !!o; $('#styleForm').hidden = !o;
   if (!o) return;
   const isImg = o.type === 'image', tailed = TAILED.includes(o.type);
-  $('#secText').hidden = isImg;
-  $('#rowType').hidden = isImg; $('#rowFill').hidden = isImg; $('#secPattern').hidden = isImg;
-  $('#bSaveStyle').hidden = isImg;
+  const isDraw = o.type === 'draw';
+  $('#secText').hidden = isImg || isDraw;
+  $('#rowType').hidden = isImg || isDraw; $('#rowFill').hidden = isImg || isDraw; $('#secPattern').hidden = isImg || isDraw;
+  $('#bSaveStyle').hidden = isImg || isDraw;
+  $('#lblBorder').textContent = isDraw ? 'Pen color and thickness' : 'Border';
   $('#rowVariant').hidden = !tailed;
   if (tailed && $('#fVariant').dataset.for !== o.type){
     $('#fVariant').innerHTML = Object.entries(VARIANTS[o.type]).map(([k, v]) => `<option value="${k}">${v.label}</option>`).join('');
@@ -1788,6 +1910,7 @@ function setPage(i){
   if (CROP) finishCrop(true);
   commitSoon.flush?.();
   if (REC && i !== cur){ REC.mr.stop(); }
+  endTextEdit();
   cur = clamp(i, 0, S.pages.length - 1); selId = null;
   $$('#pageList .pg').forEach((el, j) => el.classList.toggle('active', j === cur));
   const a = $('#pageList .pg.active'); if (a) a.scrollIntoView({block:'nearest'});
@@ -2852,6 +2975,8 @@ $$('[data-tool]').forEach(b => b.onclick = () => {
     if (!selObj()) return toast('Click a picture or box on the page first, then give it some magic ✨');
     showTab('style'); $('#secMagic').scrollIntoView({block:'start', behavior:'smooth'}); $('#fRole').focus(); return;
   }
+  if (k === 'draw') return DRAWING ? stopDrawing() : startDrawing();
+  if (k === 'shapes') return openShapes(b);
   if (BUBBLES[k]) return openGallery(k, b);
   addObject(k);
 });
@@ -2869,6 +2994,17 @@ function previewObj(key, preset){
   o.tStrokeW = preset.tStrokeMul ? o.size*preset.tStrokeMul : 0;
   o.patSize = 7; o.seed = 4242;
   return o;
+}
+function openShapes(btn){
+  showGallery('shapes', 'Shapes — every one can hold words', btn, MORE_SHAPES.map(([key, label, fill]) => ({
+    label, w:96, h:76, paint:ctx => {
+      const o = makeObject(key, {w:300, h:300, objects:[]}, '', {});
+      const ar = TOOLS[key].w / TOOLS[key].h, bw = Math.min(70, 54*ar), bh = bw/ar;
+      Object.assign(o, {x:(96 - bw)/2, y:(76 - bh)/2, w:bw, h:bh, strokeW:1.6, fill, fillOn:true, text:''});
+      drawObject(ctx, o);
+    },
+    pick:() => { const o = addObject(key, undefined, {fill}); if (o) startTextEdit(o, true); },
+  })));
 }
 // items: {heading} or {label, w, h, paint(ctx), pick()}
 function showGallery(key, title, btn, items){
@@ -3014,6 +3150,14 @@ window.addEventListener('keydown', e => {
   }
   if (!$('#preview').hidden){ if (e.key === 'Escape'){ e.preventDefault(); closePreview(); } return; }
   if (document.querySelector('dialog[open]') || typing) return;
+  if (DRAWING && e.key === 'Escape'){ e.preventDefault(); stopDrawing(); return; }
+  { const so = selObj();
+    if (so && canType(so) && !mod && !e.altKey && !CROP && !DRAWING){
+      if (e.key === 'Enter' || e.key === 'F2'){ e.preventDefault(); startTextEdit(so); return; }
+      if (e.key.length === 1 && e.key !== ' ' || (e.key === ' ' && so.text)){ e.preventDefault(); startTextEdit(so, false, e.key); return; }
+    }
+  }
+  if (k === 'd' && !mod && !e.altKey && !CROP){ e.preventDefault(); DRAWING ? stopDrawing() : startDrawing(); return; }
   if (k === 'p' && !mod && !e.altKey && !CROP){ e.preventDefault(); openPreview(); return; }
   if (mod && k === 'z'){ e.preventDefault(); e.shiftKey ? redo() : undo(); return; }
   if (mod && k === 'y'){ e.preventDefault(); redo(); return; }
@@ -3045,7 +3189,7 @@ window.addEventListener('keydown', e => {
 window.addEventListener('beforeunload', () => { commitSoon.flush?.(); });
 
 // ---------- layers ----------
-const TYPE_NAME = {text:'Words', caption:'Caption', speech:'Speech bubble', thought:'Thought bubble', shout:'Shout', rect:'Box', round:'Rounded box', ellipse:'Oval', panel:'Panel', image:'Picture'};
+const TYPE_NAME = {draw:'Drawing', triangle:'Triangle', diamond:'Diamond', pentagon:'Pentagon', hexagon:'Hexagon', octagon:'Stop sign', star:'Star', burst:'Starburst', heart:'Heart', cloud:'Cloud', arrow:'Arrow', banner:'Banner', moon:'Moon', tag:'Label tag', text:'Words', caption:'Caption', speech:'Speech bubble', thought:'Thought bubble', shout:'Shout', rect:'Box', round:'Rounded box', ellipse:'Oval', panel:'Panel', image:'Picture'};
 function layerName(o){
   if (o.name) return o.name;
   const t = (o.text || '').replace(/\s+/g, ' ').trim();
@@ -3381,6 +3525,136 @@ $('#pvMode').onchange = () => {
 // Esc inside the book closes the preview too
 $('#pvFrame').addEventListener('load', () => {
   try { $('#pvFrame').contentWindow.addEventListener('keydown', e => { if (e.key === 'Escape') closePreview(); }); } catch(_) {}
+});
+
+// ---------- drawing on the page ----------
+const PEN_COLORS = ['#1b1b1b', '#ffffff', '#e63946', '#f77f00', '#ffd60a', '#2a9d8f', '#1d4ed8', '#7c3aed', '#ff70a6', '#8d5524'];
+const PEN = {kind:'pen', color:'#1b1b1b', size:{pen:6, marker:18, hl:34, erase:30}, hlColor:'#ffe14d'};
+let DRAWING = false, stroke = null;
+$('#penSw').innerHTML = PEN_COLORS.map(c => `<button data-c="${c}" style="background:${c}" title="${c}" aria-label="Color ${c}"></button>`).join('');
+function syncDrawBar(){
+  $$('#penKind [data-pen]').forEach(b => b.classList.toggle('on', b.dataset.pen === PEN.kind));
+  const col = PEN.kind === 'hl' ? PEN.hlColor : PEN.color;
+  $$('#penSw [data-c]').forEach(b => b.classList.toggle('on', b.dataset.c === col));
+  $('#penColor').value = col; $('#penSize').value = PEN.size[PEN.kind];
+  $('#penSw').hidden = $('#penColor').hidden = PEN.kind === 'erase';
+  cv.style.cursor = PEN.kind === 'erase' ? 'cell' : 'crosshair';
+}
+function startDrawing(){
+  if (!page()) return toast('Add a page first');
+  if (CROP) finishCrop(true); endTextEdit();
+  DRAWING = true; select(null); $('#drawBar').hidden = false; $('[data-tool="draw"]')?.classList.add('on'); syncDrawBar(); draw();
+}
+function stopDrawing(){
+  DRAWING = false; stroke = null; $('#drawBar').hidden = true; $('[data-tool="draw"]')?.classList.remove('on'); cv.style.cursor = 'default'; draw();
+}
+$('#penKind').onclick = e => { const b = e.target.closest('[data-pen]'); if (b){ PEN.kind = b.dataset.pen; syncDrawBar(); } };
+$('#penSw').onclick = e => { const b = e.target.closest('[data-c]'); if (!b) return; if (PEN.kind === 'hl') PEN.hlColor = b.dataset.c; else { PEN.color = b.dataset.c; if (PEN.kind === 'erase') PEN.kind = 'pen'; } syncDrawBar(); };
+$('#penColor').oninput = e => { if (PEN.kind === 'hl') PEN.hlColor = e.target.value; else PEN.color = e.target.value; syncDrawBar(); };
+$('#penSize').oninput = e => { PEN.size[PEN.kind] = +e.target.value; };
+$('#penDone').onclick = stopDrawing;
+$('#penUndo').onclick = () => undo();
+// sizes are on-screen sizes, so a pen feels the same at any zoom
+const penW = () => Math.max(1, PEN.size[PEN.kind] / view.scale);
+function eraseAt(pt){
+  const p = page(), r = penW()/2; let hit = false;
+  p.objects = p.objects.filter(o => {
+    if (o.type !== 'draw' || o.locked || o.hidden) return true;
+    const q = unrotPt(o, pt), pts = strokePts(o), lim = r + (o.strokeW || 1)/2;
+    for (let i = 0; i < pts.length; i++){
+      const a = pts[i], b = pts[i + 1] || a, dx = b.x - a.x, dy = b.y - a.y, L = dx*dx + dy*dy;
+      const t = L ? clamp(((q.x - a.x)*dx + (q.y - a.y)*dy)/L, 0, 1) : 0;
+      if (Math.hypot(q.x - a.x - t*dx, q.y - a.y - t*dy) <= lim){ hit = true; return false; }
+    }
+    return true;
+  });
+  return hit;
+}
+function drawDown(e){
+  const pt = evPt(e); cv.setPointerCapture(e.pointerId);
+  if (PEN.kind === 'erase'){ stroke = {erase:true, hit:eraseAt(pt)}; draw(); return; }
+  const hl = PEN.kind === 'hl';
+  stroke = {pts:[pt], w:penW(), color:hl ? PEN.hlColor : PEN.color, opacity:hl ? .38 : PEN.kind === 'marker' ? .9 : 1};
+  draw();
+}
+function drawMove(e){
+  if (!stroke) return;
+  const pt = evPt(e);
+  if (stroke.erase){ if (eraseAt(pt)){ stroke.hit = true; draw(); } return; }
+  const L = stroke.pts[stroke.pts.length - 1];
+  if (Math.hypot(pt.x - L.x, pt.y - L.y) * view.scale < 1.5) return;
+  stroke.pts.push(pt); draw();
+}
+function drawUp(){
+  const st = stroke; stroke = null; if (!st) return;
+  if (st.erase){ if (st.hit){ commit(); updateThumbs(); } draw(); return; }
+  const xs = st.pts.map(q => q.x), ys = st.pts.map(q => q.y), pad = st.w/2;
+  const x0 = Math.min(...xs) - pad, y0 = Math.min(...ys) - pad, w = Math.max(...xs) - Math.min(...xs) + 2*pad, h = Math.max(...ys) - Math.min(...ys) + 2*pad;
+  const iw = Math.max(1, w - 2*pad), ih = Math.max(1, h - 2*pad);
+  const o = {id:uid(), type:'draw', x:Math.round(x0), y:Math.round(y0), w:Math.max(1, Math.round(w)), h:Math.max(1, Math.round(h)),
+    pts:st.pts.map(q => [+((q.x - x0 - pad)/iw).toFixed(4), +((q.y - y0 - pad)/ih).toFixed(4)]),
+    stroke:st.color, strokeW:Math.round(st.w*10)/10, opacity:st.opacity, dash:'solid', text:'', fillOn:false, name:{pen:'Pen line', marker:'Marker line', hl:'Highlight'}[PEN.kind]};
+  page().objects.push(o); commit(); draw();
+}
+function drawLiveStroke(){
+  if (!stroke || stroke.erase) return;
+  const s = view.scale;
+  cx.save(); cx.setTransform(view.dpr*s, 0, 0, view.dpr*s, 0, 0);
+  cx.globalAlpha = stroke.opacity; strokePath(cx, stroke.pts);
+  cx.lineWidth = stroke.w; cx.strokeStyle = stroke.color; cx.lineCap = 'round'; cx.lineJoin = 'round'; cx.stroke();
+  cx.restore();
+}
+
+// ---------- typing right in the box ----------
+let EDIT = null;
+const canType = o => o && !['image', 'draw'].includes(o.type) && !o.locked && !o.hidden;
+function placeTextEditor(){
+  const o = EDIT && page()?.objects.find(x => x.id === EDIT.id), ta = $('#inlineEd');
+  if (!o){ ta.hidden = true; return; }
+  const s = view.scale, b = innerBox(o);
+  cx.save(); cx.font = fontStr(o);
+  const lines = wrapLines(cx, ta.value || ' ', b.w), lh = o.size*(o.lineH || 1.2), total = lines.length*lh; cx.restore();
+  const top = o.valign === 'top' ? b.y : o.valign === 'bottom' ? b.y + b.h - total : b.y + (b.h - total)/2;
+  Object.assign(ta.style, {left:(cv.offsetLeft + b.x*s) + 'px', top:(cv.offsetTop + top*s) + 'px', width:(b.w*s + 2) + 'px', height:(Math.max(total, lh)*s + 2) + 'px',
+    font:fontStr({...o, size:o.size*s}), lineHeight:(lh*s) + 'px', color:o.color, textAlign:o.align || 'center',
+    transformOrigin:`${(o.x + o.w/2 - b.x)*s}px ${(o.y + o.h/2 - top)*s}px`, transform:o.rot ? `rotate(${o.rot}deg)` : 'none',
+    webkitTextStroke:'0', textShadow:o.tStrokeW > 0 ? `0 0 ${Math.max(1, o.tStrokeW*s)}px ${o.tStroke}` : 'none'});
+}
+function startTextEdit(o, selectAll = false, insert = ''){
+  if (!canType(o)) return;
+  if (DRAWING) stopDrawing(); if (CROP) finishCrop(true);
+  if (EDIT && EDIT.id !== o.id) endTextEdit();
+  if (selId !== o.id) select(o.id);
+  EDIT = {id:o.id, before:o.text || ''};
+  const ta = $('#inlineEd'); ta.value = (o.text || '') + insert; ta.hidden = false;
+  placeTextEditor(); draw();
+  ta.focus();
+  if (selectAll) ta.select(); else ta.setSelectionRange(ta.value.length, ta.value.length);
+  if (insert) onTextEditInput();
+}
+function onTextEditInput(){
+  const o = EDIT && page()?.objects.find(x => x.id === EDIT.id); if (!o) return;
+  o.text = $('#inlineEd').value;
+  // grow the box when the words need more room (never shrink it while typing)
+  const need = textHeightFor(o), b = innerBox(o);
+  if (need > b.h + 1 && o.type !== 'panel'){ const h0 = o.h; fitToText(o); if (o.h < h0) o.h = h0; }
+  if ($('#fText') && document.activeElement !== $('#fText')) $('#fText').value = o.text;
+  placeTextEditor(); draw(); commitSoon();
+}
+function endTextEdit(cancel = false){
+  if (!EDIT) return;
+  const o = page()?.objects.find(x => x.id === EDIT.id), ed = EDIT; EDIT = null;
+  const ta = $('#inlineEd'); ta.hidden = true; ta.blur();
+  if (o && cancel) o.text = ed.before;
+  commitSoon.flush?.(); commit(); syncStyleForm(); draw();
+}
+$('#inlineEd').addEventListener('input', onTextEditInput);
+$('#inlineEd').addEventListener('blur', () => setTimeout(() => { if (EDIT && document.activeElement !== $('#inlineEd')) endTextEdit(); }, 0));
+$('#inlineEd').addEventListener('keydown', e => {
+  e.stopPropagation();
+  if (e.key === 'Escape'){ e.preventDefault(); endTextEdit(); cv.focus?.(); }
+  // Ctrl+Enter finishes; plain Enter makes a new line
+  if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)){ e.preventDefault(); endTextEdit(); }
 });
 
 // ---------- render all ----------
