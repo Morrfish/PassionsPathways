@@ -201,6 +201,11 @@ details.tipbox pre{background:#f6f2ea;padding:8px;border-radius:8px;white-space:
 dialog{border:0;border-radius:16px;padding:0;box-shadow:0 20px 60px rgba(0,0,0,.3);max-width:min(860px,calc(100vw - 32px));width:100%;color:var(--ink);background:var(--panel)}
 dialog::backdrop{background:rgba(30,25,20,.45)}
 .dlg{padding:18px 22px 22px}
+#dlgBg{max-width:520px}
+.bgopts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.bgopts button{padding:14px 10px;font-size:15px;line-height:1.3;text-align:center}
+.bgopts small{font-weight:400;opacity:.85;font-size:12px}
+@media (max-width:480px){.bgopts{grid-template-columns:1fr}}
 .dlgh{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
 .dlgh h2{margin:0;font-size:19px}
 .x{border:0;background:transparent;font-size:22px;padding:2px 8px}
@@ -300,6 +305,10 @@ dialog::backdrop{background:rgba(30,25,20,.45)}
         <div class="seg" id="peKind" role="group" aria-label="How to erase">
           <button data-pe="brush" title="Rub out parts of the picture">🧽 Eraser</button><button data-pe="cut" title="Draw around an area to delete it">✂ Delete an area</button><button data-pe="keep" title="Draw around what you want to keep; the rest is deleted">✂ Keep only an area</button>
         </div>
+        <div class="seg" id="peHow" role="group" aria-label="How to mark the area">
+          <button data-how="free" title="Draw around it freely">〰 Draw</button><button data-how="dots" title="Click points; lines join them. Click the first point (or press Enter) to close it">⟋ Connect dots</button><button data-how="box" title="Drag a box">▭ Box</button><button data-how="oval" title="Drag an oval">◯ Oval</button>
+        </div>
+        <button id="peClose" hidden title="Join the last point to the first and use the shape">Close shape</button>
         <label class="psize" id="peSizeL" title="Eraser size">Size <input type="range" id="peSize" min="4" max="120" step="1" value="36"></label>
         <span class="pehint" id="peHint"></span>
         <button id="peUndo" title="Undo the last erase">↶</button>
@@ -549,6 +558,17 @@ dialog::backdrop{background:rgba(30,25,20,.45)}
 <input type="file" id="inText" accept=".txt,.md,text/plain" multiple hidden>
 <input type="file" id="inProj" accept=".zip,.pagestudio" hidden>
 
+<dialog id="dlgBg">
+  <form method="dialog" class="dlg bgask">
+    <div class="dlgh"><h2>Where should this picture go?</h2><button value="close" class="x" aria-label="Close">×</button></div>
+    <p class="note">This page doesn't have a background yet.</p>
+    <div class="bgopts">
+      <button value="bg" class="primary">🖼️ Make it the background<br><small>It fills the whole page</small></button>
+      <button value="pic">➕ Put it on the page<br><small>A picture you can move and resize</small></button>
+    </div>
+    <label class="chk"><input type="checkbox" id="bgRemember"> Do the same for blank pages from now on</label>
+  </form>
+</dialog>
 <dialog id="dlgExport">
   <form method="dialog" class="dlg">
     <div class="dlgh"><h2>Export your book</h2><button value="close" class="x" aria-label="Close">×</button></div>
@@ -674,6 +694,8 @@ dialog::backdrop{background:rgba(30,25,20,.45)}
       <li><b>▶ Preview</b> (top bar, or press <b>P</b>) shows your book exactly as readers will see it, starting on the page you're on. Turn pages and tap flaps, pull tabs and other magic to make sure they work, then press <b>Esc</b> to go back to editing.</li>
       <li><b>More than one magic:</b> after choosing a magic, press <b>＋ Add more magic for the next tap</b> to add up to three more: move, vanish, pop up or count as found. Each tap does the next one (for example: tap 1 lifts the flap, tap 2 wiggles, tap 3 goes POOF). Add a <b>Sound when tapped</b> too.</li>
       <li><b>Hint tabs</b> (LIFT, OPEN, PULL, SPIN, ✨ and ?) show readers what to do. If one is in the way, drag its purple label on the page to move it, or untick <b>Show the hint</b> in the Style tab.</li>
+      <li><b>Pictures on a blank page:</b> drop, paste or add a picture to a page with no background and Page Studio asks whether to make it the <b>background</b> (it fills the page) or <b>put it on the page</b>. Tick “Do the same from now on” to skip the question; <button type="button" id="bgForget" class="ghost" style="padding:0;text-decoration:underline">ask me again</button>.</li>
+      <li><b>Erasing an area:</b> with <b>Delete an area</b> or <b>Keep only an area</b>, mark it by drawing around it, <b>connecting dots</b> (click points, then click the first one or press Enter), or dragging a <b>box</b> or <b>oval</b>.</li>
       <li><b>Moving a hidden picture:</b> press <b>↔ Move or resize the hidden picture</b> to drag it anywhere and make it any size; it no longer has to fill the flap.</li>
       <li><b>Hidden pictures:</b> flaps and pull tabs can hide a picture underneath — choose it under <b>Hidden underneath</b> and tick <b>Peek</b> to see it while you work. Flaps can also have a picture on their back.</li>
       <li><b>Text file:</b> open a .txt file in the <b>Text file</b> tab, then click a passage to put it on the page. Start lines with <b>Page 3:</b> and use <b>Place all</b> to fill the whole book at once.</li>
@@ -1865,6 +1887,43 @@ async function addImageObject(file, at = null, n = 0, save = true){
     if (save){ commit(); draw(); }
     return o;
   } catch(e){ toast(`Couldn't read ${file.name ? '“' + file.name + '”' : 'that picture'}`); }
+}
+
+// ---------- a picture on a page with no background: make it the background? ----------
+// the picture fills the page without stretching: the extra is trimmed off the sides or the top and bottom
+async function setPageBackground(file){
+  const p = page(); if (!p) return;
+  try {
+    const id = await addImageBlob(file), im = IMG.get(id), ia = im.w/im.h, pa = p.w/p.h;
+    p.imageId = id;
+    p.crop = Math.abs(ia - pa) < .002 ? null : ia > pa ? {x:(1 - pa/ia)/2, y:0, w:pa/ia, h:1} : {x:0, y:(1 - ia/pa)/2, w:1, h:ia/pa};
+    commit(); thumbCache.clear(); renderAll();
+    toast('Background added — use ✂ Crop picture in the Page tab to choose which part shows');
+  } catch(e){ toast("Couldn't read that picture"); }
+}
+let bgPref = null;
+try { bgPref = localStorage.getItem('ps-bg-pref'); } catch(e){}
+function askBackground(){
+  return new Promise(res => {
+    if (bgPref === 'bg' || bgPref === 'pic') return res(bgPref);
+    const d = $('#dlgBg'); $('#bgRemember').checked = false;
+    d.onclose = () => {
+      const v = d.returnValue;
+      if ((v === 'bg' || v === 'pic') && $('#bgRemember').checked){ bgPref = v; try { localStorage.setItem('ps-bg-pref', v); } catch(e){} }
+      res(v === 'bg' || v === 'pic' ? v : null);
+    };
+    d.returnValue = ''; d.showModal();
+  });
+}
+// one picture onto a page with no background asks first; anything else goes on the page as before
+async function placePictures(files, at){
+  const p = page(); if (!p) return;
+  if (!p.imageId && files.length === 1){
+    const v = await askBackground();
+    if (!v) return;
+    if (v === 'bg') return setPageBackground(files[0]);
+  }
+  return files.length === 1 && !at ? addImageObject(files[0]) : addPicturesToPage(files, at);
 }
 async function addPicturesToPage(files, at){
   const p = page(); if (!p) return;
@@ -3408,7 +3467,7 @@ document.addEventListener('pointerdown', e => { const g = $('#gallery'); if (!g.
 const onFile = (id, fn) => $(id).addEventListener('change', async e => { const f = [...e.target.files]; e.target.value = ''; if (f.length) await fn(f); });
 onFile('#inImgs', f => importImagesAsPages(f));
 onFile('#inReplace', f => replacePicture(f[0]));
-onFile('#inObjImg', f => addImageObject(f[0]));
+onFile('#inObjImg', f => placePictures([f[0]]));
 onFile('#inPanelImg', async f => {
   const o = selObj(); if (!o || o.type !== 'panel') return;
   try { o.imageId = await addImageBlob(f[0]); o.imgZoom = o.imgOX = o.imgOY = null; commit(); draw(); syncStyleForm(); }
@@ -3431,6 +3490,7 @@ onFile('#inAudioObj', f => {
   setObjAudio(o.id, a.type ? a : new Blob([a], {type:audioMime(a.name)})); toast('Sound added — readers hear it when they tap it');
 });
 onFile('#inProj', f => openProject(f[0]));
+$('#bgForget').onclick = () => { bgPref = null; try { localStorage.removeItem('ps-bg-pref'); } catch(e){} toast('Page Studio will ask again'); };
 
 // dropping pictures: onto the page list they become new pages; anywhere else they go onto the page you're on
 const hasFiles = e => [...(e.dataTransfer?.types || [])].includes('Files');
@@ -3459,14 +3519,14 @@ window.addEventListener('drop', async e => {
   if (pics.length){
     const r = cv.getBoundingClientRect(), p = page();
     const over = e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
-    await addPicturesToPage(pics, over ? evPt(e) : null);
+    await placePictures(pics, over ? evPt(e) : null);
   }
   if (pdfs.length) await importImagesAsPages(pdfs, cur + 1);
 });
 window.addEventListener('paste', e => {
   if (/INPUT|TEXTAREA/.test(document.activeElement?.tagName)) return;
   const f = [...(e.clipboardData?.files || [])].find(x => x.type.startsWith('image/'));
-  if (f){ e.preventDefault(); addImageObject(f); }
+  if (f){ e.preventDefault(); placePictures([f]); }
 });
 window.addEventListener('keydown', e => {
   const tag = document.activeElement?.tagName, typing = /INPUT|TEXTAREA|SELECT/.test(tag), mod = e.ctrlKey || e.metaKey, k = e.key.toLowerCase();
@@ -3479,7 +3539,8 @@ window.addEventListener('keydown', e => {
   }
   if (!$('#preview').hidden){ if (e.key === 'Escape'){ e.preventDefault(); closePreview(); } return; }
   if (document.querySelector('dialog[open]') || typing) return;
-  if (PE){ if (e.key === 'Escape'){ e.preventDefault(); finishPicErase(false); } else if (e.key === 'Enter'){ e.preventDefault(); finishPicErase(true); } else if (mod && k === 'z'){ e.preventDefault(); $('#peUndo').click(); } return; }
+  if (PE){ if (e.key === 'Escape'){ e.preventDefault(); if (PE.dots){ PE.dots = null; syncPicBar(); draw(); } else finishPicErase(false); } else if (e.key === 'Enter'){ e.preventDefault(); if (!peCloseDots()) finishPicErase(true); }
+    else if ((e.key === 'Backspace' || e.key === 'Delete') && PE.dots){ e.preventDefault(); PE.dots.pop(); if (!PE.dots.length) PE.dots = null; syncPicBar(); draw(); } else if (mod && k === 'z'){ e.preventDefault(); $('#peUndo').click(); } return; }
   if (DRAWING && e.key === 'Escape'){ e.preventDefault(); stopDrawing(); return; }
   { const so = selObj();
     if (so && canType(so) && !mod && !e.altKey && !CROP && !DRAWING){
@@ -4008,7 +4069,8 @@ function drawLiveStroke(){
 // ---------- erase or cut out part of a picture ----------
 // works on a copy of the picture's pixels; Done saves it as a new picture (Undo brings the old one back)
 let PE = null;
-const PE_HINT = {brush:'Rub over the parts to erase', cut:'Draw a loop around the part to delete', keep:'Draw a loop around the part to keep'};
+const PE_HINT = {brush:'Rub over the parts to erase', cut:'Mark the part to delete', keep:'Mark the part to keep'};
+const HOW_HINT = {free:'draw a loop around it', dots:'click points around it, then click the first point (or press Enter)', box:'drag a box over it', oval:'drag an oval over it'};
 function startPicErase(kind){
   const p = page(); if (!p) return;
   if (CROP) finishCrop(true); if (DRAWING) stopDrawing(); endTextEdit();
@@ -4019,13 +4081,16 @@ function startPicErase(kind){
   c.getContext('2d').drawImage(im.el, 0, 0);
   const tmp = 'pe_' + uid();
   IMG.set(tmp, {blob:null, url:'', el:c, w:im.w, h:im.h});
-  PE = {kind, o, p, orig:id, tmp, c, g:c.getContext('2d'), mode:'brush', size:+$('#peSize').value, steps:[], path:null, at:null, changed:false};
+  PE = {kind, o, p, orig:id, tmp, c, g:c.getContext('2d'), mode:'brush', how:'free', dots:null, shape:null, size:+$('#peSize').value, steps:[], path:null, at:null, changed:false};
   if (o) o.imageId = tmp; else p.imageId = tmp;
   $('#picBar').hidden = false; syncPicBar(); draw();
 }
 function syncPicBar(){
   $$('#peKind [data-pe]').forEach(b => b.classList.toggle('on', b.dataset.pe === PE.mode));
-  $('#peSizeL').hidden = PE.mode !== 'brush'; $('#peHint').textContent = PE_HINT[PE.mode];
+  $$('#peHow [data-how]').forEach(b => b.classList.toggle('on', b.dataset.how === PE.how));
+  const area = PE.mode !== 'brush';
+  $('#peHow').hidden = !area; $('#peClose').hidden = !(area && PE.how === 'dots' && PE.dots && PE.dots.length >= 3);
+  $('#peSizeL').hidden = area; $('#peHint').textContent = area ? PE_HINT[PE.mode] + ': ' + HOW_HINT[PE.how] : PE_HINT.brush;
   cv.style.cursor = 'crosshair';
 }
 // a point on the page -> a pixel in the picture (allowing for turning, flipping and cropping)
@@ -4051,26 +4116,57 @@ function peDot(a, b){
   g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x + .01, b.y); g.stroke(); g.restore();
   PE.changed = true;
 }
+// delete (or keep only) the area inside these page points
+function peApply(pagePts){
+  if (!pagePts || pagePts.length < 3) return;
+  peSnap();
+  const g = PE.g, pts = pagePts.map(pePix);
+  g.save(); g.globalCompositeOperation = PE.mode === 'cut' ? 'destination-out' : 'destination-in';
+  g.beginPath(); pts.forEach((q, i) => i ? g.lineTo(q.x, q.y) : g.moveTo(q.x, q.y)); g.closePath(); g.fillStyle = '#000'; g.fill(); g.restore();
+  PE.changed = true;
+}
+// a box or oval dragged on the page, as points (so turned pictures work too)
+function shapePts(a, b, oval){
+  const x0 = Math.min(a.x, b.x), y0 = Math.min(a.y, b.y), x1 = Math.max(a.x, b.x), y1 = Math.max(a.y, b.y);
+  if (!oval) return [{x:x0, y:y0}, {x:x1, y:y0}, {x:x1, y:y1}, {x:x0, y:y1}];
+  const cx0 = (x0 + x1)/2, cy0 = (y0 + y1)/2, rx = (x1 - x0)/2, ry = (y1 - y0)/2, out = [];
+  for (let i = 0; i < 72; i++){ const t = i/72*TAU; out.push({x:cx0 + Math.cos(t)*rx, y:cy0 + Math.sin(t)*ry}); }
+  return out;
+}
+function peCloseDots(){
+  if (!PE || !PE.dots || PE.dots.length < 3) return false;
+  peApply(PE.dots); PE.dots = null; syncPicBar(); draw(); return true;
+}
 function peDown(e){
-  const pt = evPt(e); cv.setPointerCapture(e.pointerId); peSnap();
-  if (PE.mode === 'brush'){ const q = pePix(pt); PE.last = q; peDot(q, q); }
+  const pt = evPt(e); cv.setPointerCapture(e.pointerId); PE.at = pt;
+  if (PE.mode === 'brush'){ peSnap(); const q = pePix(pt); PE.last = q; peDot(q, q); }
+  else if (PE.how === 'dots'){
+    const d = PE.dots || (PE.dots = []);
+    // clicking near the first point closes the shape
+    if (d.length >= 3 && Math.hypot(pt.x - d[0].x, pt.y - d[0].y)*view.scale < 12){ peCloseDots(); return; }
+    d.push(pt); syncPicBar();
+  }
+  else if (PE.how === 'box' || PE.how === 'oval') PE.shape = {a:pt, b:pt};
   else PE.path = [pt];
-  PE.at = pt; draw();
+  draw();
 }
 function peMove(e){
   const pt = evPt(e); PE.at = pt;
   if (PE.mode === 'brush' && PE.last){ const q = pePix(pt); peDot(PE.last, q); PE.last = q; }
+  else if (PE.shape) PE.shape.b = pt;
   else if (PE.path){ const L = PE.path[PE.path.length - 1]; if (Math.hypot(pt.x - L.x, pt.y - L.y)*view.scale >= 2) PE.path.push(pt); }
   draw();
 }
 function peUp(){
   if (PE.mode === 'brush'){ PE.last = null; draw(); return; }
+  if (PE.shape){
+    const {a, b} = PE.shape; PE.shape = null;
+    if (Math.abs(a.x - b.x)*view.scale > 4 && Math.abs(a.y - b.y)*view.scale > 4) peApply(shapePts(a, b, PE.how === 'oval'));
+    draw(); return;
+  }
   const path = PE.path; PE.path = null;
-  if (!path || path.length < 3){ PE.steps.pop(); draw(); return; }
-  const g = PE.g, pts = path.map(pePix);
-  g.save(); g.globalCompositeOperation = PE.mode === 'cut' ? 'destination-out' : 'destination-in';
-  g.beginPath(); pts.forEach((q, i) => i ? g.lineTo(q.x, q.y) : g.moveTo(q.x, q.y)); g.closePath(); g.fillStyle = '#000'; g.fill(); g.restore();
-  PE.changed = true; draw();
+  if (path && path.length >= 3) peApply(path);
+  draw();
 }
 function drawPicEraseOverlay(){
   if (!PE) return;
@@ -4080,9 +4176,17 @@ function drawPicEraseOverlay(){
   const o = PE.o, b = o ? [rotPt(o, o.x, o.y), rotPt(o, o.x + o.w, o.y), rotPt(o, o.x + o.w, o.y + o.h), rotPt(o, o.x, o.y + o.h)] : [{x:0, y:0}, {x:PE.p.w, y:0}, {x:PE.p.w, y:PE.p.h}, {x:0, y:PE.p.h}];
   cx.beginPath(); b.forEach((q, i) => i ? cx.lineTo(q.x, q.y) : cx.moveTo(q.x, q.y)); cx.closePath();
   cx.lineWidth = 2/s; cx.setLineDash([6/s, 4/s]); cx.strokeStyle = '#ff9f1c'; cx.stroke(); cx.setLineDash([]);
-  if (PE.path && PE.path.length > 1){
-    cx.beginPath(); PE.path.forEach((q, i) => i ? cx.lineTo(q.x, q.y) : cx.moveTo(q.x, q.y));
-    cx.lineWidth = 2.5/s; cx.strokeStyle = '#fff'; cx.stroke(); cx.lineWidth = 1.5/s; cx.setLineDash([5/s, 4/s]); cx.strokeStyle = PE.mode === 'cut' ? '#e63946' : '#2e9e44'; cx.stroke();
+  const col = PE.mode === 'cut' ? '#e63946' : '#2e9e44';
+  const outline = (pts, close) => {
+    cx.beginPath(); pts.forEach((q, i) => i ? cx.lineTo(q.x, q.y) : cx.moveTo(q.x, q.y)); if (close) cx.closePath();
+    cx.setLineDash([]); cx.lineWidth = 2.5/s; cx.strokeStyle = '#fff'; cx.stroke(); cx.lineWidth = 1.5/s; cx.setLineDash([5/s, 4/s]); cx.strokeStyle = col; cx.stroke(); cx.setLineDash([]);
+  };
+  if (PE.path && PE.path.length > 1) outline(PE.path);
+  if (PE.shape) outline(shapePts(PE.shape.a, PE.shape.b, PE.how === 'oval'), true);
+  if (PE.dots && PE.dots.length){
+    // the points so far, with a stretchy line to the pointer; the first point is big so it's easy to click to close
+    outline(PE.at ? [...PE.dots, PE.at] : PE.dots);
+    PE.dots.forEach((q, i) => { cx.beginPath(); cx.arc(q.x, q.y, (i ? 4 : 7)/s, 0, TAU); cx.fillStyle = i ? '#fff' : col; cx.fill(); cx.lineWidth = 1.5/s; cx.strokeStyle = i ? col : '#fff'; cx.stroke(); });
   }
   if (PE.mode === 'brush' && PE.at){
     cx.beginPath(); cx.arc(PE.at.x, PE.at.y, PE.size/2/s, 0, TAU); cx.lineWidth = 1.5/s; cx.strokeStyle = '#0f1230'; cx.stroke();
@@ -4102,11 +4206,13 @@ async function finishPicErase(keep){
   } else put(st.orig);
   IMG.delete(st.tmp); draw(); syncStyleForm(); renderLayers();
 }
-$('#peKind').onclick = e => { const b = e.target.closest('[data-pe]'); if (b && PE){ PE.mode = b.dataset.pe; syncPicBar(); draw(); } };
+$('#peKind').onclick = e => { const b = e.target.closest('[data-pe]'); if (b && PE){ PE.mode = b.dataset.pe; PE.dots = null; syncPicBar(); draw(); } };
+$('#peHow').onclick = e => { const b = e.target.closest('[data-how]'); if (b && PE){ PE.how = b.dataset.how; PE.dots = null; syncPicBar(); draw(); } };
+$('#peClose').onclick = () => peCloseDots();
 $('#peSize').oninput = e => { if (PE){ PE.size = +e.target.value; draw(); } };
-$('#peUndo').onclick = () => { if (PE && PE.steps.length){ PE.g.putImageData(PE.steps.pop(), 0, 0); draw(); } };
+$('#peUndo').onclick = () => { if (PE && PE.dots){ PE.dots.pop(); if (!PE.dots.length) PE.dots = null; syncPicBar(); draw(); return; } if (PE && PE.steps.length){ PE.g.putImageData(PE.steps.pop(), 0, 0); draw(); } };
 $('#peCancel').onclick = () => finishPicErase(false);
-$('#peDone').onclick = () => finishPicErase(true);
+$('#peDone').onclick = () => { if (PE && PE.dots && PE.dots.length >= 3) peCloseDots(); finishPicErase(true); };
 
 // ---------- typing right in the box ----------
 let EDIT = null;
