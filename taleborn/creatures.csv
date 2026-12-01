@@ -956,45 +956,45 @@ dex,region,line,kind,stage,name,types,evolves_next,look,front_sprite,back_sprite
 940,Pantheos,Nemeling,standard,3 Veteran,Twelvemane,Brawl/Radiant,Use an Ambrosia Cup on the Keystone Arch (or Level 48 at max Bond without ever using an Ambrosia Cup (it chooses to stay mortal with you) -> Earthmane),"towering lion hero glowing gold, twelve trophies on its belt, mane like a laurel crown",x,x,x,x
 941,Pantheos,Nemeling,standard,4 Elite,Apotheon,Brawl/Divine,-,"starry demigod lion standing among constellations, a club of light and a marble-and-gold pelt cape",x,x,x,x
 942,Pantheos,Nemeling,standard,4 Elite (branch),Earthmane,Brawl/Stone,-,"SPLIT PATH: grey-maned old lion hero resting on its worn club, scarred and laurel-crowned, proud and fully mortal",x,x,x,x
-943,Pantheos,Doormarm,standard,1 Seedling,Doormarm,Mind/Spirit,Level 18,"two-faced marmot, one face young and one old, curled around a marble doorway arch holding a gold key",,,,
-944,Pantheos,Doormarm,standard,2 Rookie,Lintelmarm,Mind/Spirit,Level up at the Twofold Arch at dawn (05:00-06:59),"sturdier two-faced marmot perched on a carved door lintel, one face watching sunrise and one sunset, a ring of gold keys on its tail",,,,
-945,Pantheos,Doormarm,standard,3 Veteran,Archmarm,Mind/Spirit,Level up on the first day of a new in-game month,"tall two-faced marmot standing inside its own marble archway, laurel growing up the pillars and a bronze key in each forepaw",,,,
-946,Pantheos,Doormarm,standard,4 Elite,Yearturner,Mind/Divine,Level 59,"noble two-faced marmot robed in a calendar of twelve carved stones, one face young and one wise, swinging a great gold key",,,,
-947,Pantheos,Doormarm,standard,5 Ascended,Aeonarch,Mind/Divine,-,"majestic two-faced guardian marmot within a towering arch of white marble and gold, one doorway showing dawn and the other dusk",,,,
-948,Pantheos,Fibfin,standard,1 Seedling,Fibfin,Tide/Toon,Level 14,"silvery salmon fry with a sly grin, mismatched eyes and a tail that keeps changing color",,,,
-949,Pantheos,Fibfin,standard,2 Rookie,Shiftsalm,Tide/Mind,Max Bond + Level 30 (or Level 30 at night after using 30 status moves (its chaotic side wins) -> Chaosalm),"salmon half-shapeshifting into a mare, a fly and a seal all at once, giggling bubbles",,,,
-950,Pantheos,Fibfin,standard,3 Veteran,Giftrick,Mind/Divine,-,"salmon trickster in a green-and-gold cloak, carrying the gifts it tricked from smiths: a ring, a spear, a golden wig",,,,
-951,Pantheos,Fibfin,standard,3 Veteran (branch),Chaosalm,Shadow/Toon,Level 44,"SPLIT PATH: dark salmon trickster with flame-red fins, a cracked grin and wriggling net-shaped shadows",,,,
-952,Pantheos,Fibfin,standard,4 Elite (branch),Ruinfin,Shadow/Dread,-,"SPLIT PATH: huge storm-dark salmon leaping through a burning net, wild grin, sparks of chaos raining down",,,,
-953,Pantheos,Ambkit,standard,1 Seedling,Ambkit,Radiant,Level 14,fluffy grey kitten with sparkling amber-gold tears on its cheeks and a flower behind one ear,,,,
-954,Pantheos,Ambkit,standard,2 Rookie,Amberlynx,Radiant/Divine,Level 38 while holding an Amber Necklace,lynx-like forest cat with a glowing amber necklace and a cloak of falcon feathers,,,,
-955,Pantheos,Ambkit,standard,3 Veteran,Folkvara,Radiant/Divine,-,"majestic gold-and-grey forest cat pulling a twin-cat chariot, falcon-feather cloak, shining amber necklace",,,,
-956,Pantheos,Gjallamb,standard,1 Seedling,Gjallamb,Radiant,Level 19,white lamb with rainbow-striped wool and a little curled horn it toots proudly,,,,
-957,Pantheos,Gjallamb,standard,2 Rookie,Watchram,Radiant/Gale,Level 37 on the Span of Runes,"ram standing sentry with keen gold eyes and a rainbow scarf, a carved horn at its side",,,,
-958,Pantheos,Gjallamb,standard,3 Veteran,Prismhorn,Radiant/Divine,Win 30 battles on the Sky Bridge,"tall guardian ram in rune-etched gold armor on a rainbow bridge, its great horn raised",,,,
-959,Pantheos,Gjallamb,standard,4 Elite,Dawnwarden,Radiant/Divine,-,"colossal shining ram guarding a rainbow bridge, its horn call shaking the clouds, eyes seeing a hundred leagues",,,,
-960,Pantheos,Ringeel,standard,1 Seedling,Ringeel,Tide,Level 16,"little sea serpent biting its own tail to make a ring, sea-green scales and round curious eyes",,,,
-961,Pantheos,Ringeel,standard,2 Rookie,Tidecoil,Tide/Venom,Level 32 while it rains,"long sea serpent coiled in loops, frothy waves along its spines, venom-green fangs",,,,
-962,Pantheos,Ringeel,standard,3 Veteran,Brinewyrm,Tide/Venom,Level 47 at night,"giant sea serpent rising from a stormy sea, barnacled scales and a crest of whitecaps",,,,
-963,Pantheos,Ringeel,standard,4 Elite,Abyssring,Tide/Shadow,Level 59,"titanic sea serpent sinking into the dark deep, ring-shaped scars glowing lapis along its length",,,,
-964,Pantheos,Ringeel,standard,5 Ascended,Oceanouros,Tide/Divine,-,"endless serpent circling the whole sea, tail in its jaws, waves cresting over its gold-tipped spines",,,,
-965,Pantheos,Eightrot,standard,1 Seedling,Eightrot,Gale,"Walk 10,000 steps with it leading",grey foal with eight little legs tripping over each other and rune marks on its flanks,,,,
-966,Pantheos,Eightrot,standard,2 Rookie,Runestrider,Gale/Spirit,Level 52 on the Span of Runes,"swift grey horse on eight legs with glowing runes, galloping through a gap between worlds",,,,
-967,Pantheos,Eightrot,standard,3 Veteran,Yggstride,Gale/Divine,-,"huge silver-grey eight-legged stallion leaping between world-tree branches, mane like northern lights",,,,
-968,Pantheos,Kittari,standard,1 Seedling,Kittari,Radiant,Level 14,"slim black kitten with a gold earring, lapis eye lines and a tiny rattling sistrum",,,,
-969,Pantheos,Kittari,standard,2 Rookie,Sistrapaw,Radiant,"Max Bond, then level up in Sunreed (or Level 28 at noon after winning 10 battles in a row (its fierce face awakens) -> Ragemane)","elegant cat shaking a gold sistrum, wearing a broad collar of lapis and gold beads",,,,
-970,Pantheos,Kittari,standard,3 Veteran,Gildpurr,Radiant/Divine,-,"graceful temple cat guardian in a gold collar and lapis earrings, sheltering a basket of kittens",,,,
-971,Pantheos,Kittari,standard,3 Veteran (branch),Ragemane,Blaze/Brawl,Level 43,"SPLIT PATH: lioness with a blazing red mane and a sun disk on her brow, breathing desert heat",,,,
-972,Pantheos,Kittari,standard,4 Elite (branch),Sunfury,Blaze/Divine,-,"SPLIT PATH: mighty lioness warrior with a flaring sun-disk crown and red linen sash, a desert wind of fire around her",,,,
-973,Pantheos,Inkibis,standard,1 Seedling,Inkibis,Mind,Level 22,little white ibis chick with a curved reed-pen beak dripping a single drop of ink,,,,
-974,Pantheos,Inkibis,standard,2 Rookie,Scribis,Mind,Use a Reed Pen in the Hall of Scales,"ibis scribe holding a palette and papyrus scroll, crescent-moon marks on its black wingtips",,,,
-975,Pantheos,Inkibis,standard,3 Veteran,Moonscribe,Mind/Divine,-,"tall ibis sage in lapis and white linen, writing on a glowing scroll beneath a crescent moon",,,,
-976,Pantheos,Wedjling,standard,1 Seedling,Wedjling,Gale,Level 13,falcon chick with a painted eye marking on one cheek and a tiny red-and-white crown,,,,
-977,Pantheos,Wedjling,standard,2 Rookie,Eyehawk,Gale/Radiant,Use an Eye Amulet at dawn,"sleek falcon with lapis-blue wings, a glowing eye marking and a red-and-white double crown",,,,
-978,Pantheos,Wedjling,standard,3 Veteran,Wedjafal,Gale/Divine,-,"great sky falcon whose wings span the horizon, one eye shining like the sun and one like the moon",,,,
-979,Pantheos,Reedsnap,standard,1 Seedling,Reedsnap,Tide,Level 22,"baby crocodile with bright green scales and a tiny gold armband, snapping at river reeds",,,,
-980,Pantheos,Reedsnap,standard,2 Rookie,Riverjaw,Tide/Stone,Level 47 on the Sunreed riverbank while it rains,strong crocodile with lapis-blue back plates and a gold sun-disk headdress,,,,
-981,Pantheos,Reedsnap,standard,3 Veteran,Floodlord,Tide/Divine,-,"massive crocodile river guardian in a tall feathered crown, a flooding starry river greening fields behind it",,,,
+943,Pantheos,Doormarm,standard,1 Seedling,Doormarm,Mind/Spirit,Level 18,"two-faced marmot, one face young and one old, curled around a marble doorway arch holding a gold key",x,x,x,x
+944,Pantheos,Doormarm,standard,2 Rookie,Lintelmarm,Mind/Spirit,Level up at the Twofold Arch at dawn (05:00-06:59),"sturdier two-faced marmot perched on a carved door lintel, one face watching sunrise and one sunset, a ring of gold keys on its tail",x,x,x,x
+945,Pantheos,Doormarm,standard,3 Veteran,Archmarm,Mind/Spirit,Level up on the first day of a new in-game month,"tall two-faced marmot standing inside its own marble archway, laurel growing up the pillars and a bronze key in each forepaw",x,x,x,x
+946,Pantheos,Doormarm,standard,4 Elite,Yearturner,Mind/Divine,Level 59,"noble two-faced marmot robed in a calendar of twelve carved stones, one face young and one wise, swinging a great gold key",x,x,x,x
+947,Pantheos,Doormarm,standard,5 Ascended,Aeonarch,Mind/Divine,-,"majestic two-faced guardian marmot within a towering arch of white marble and gold, one doorway showing dawn and the other dusk",x,x,x,x
+948,Pantheos,Fibfin,standard,1 Seedling,Fibfin,Tide/Toon,Level 14,"silvery salmon fry with a sly grin, mismatched eyes and a tail that keeps changing color",x,x,x,x
+949,Pantheos,Fibfin,standard,2 Rookie,Shiftsalm,Tide/Mind,Max Bond + Level 30 (or Level 30 at night after using 30 status moves (its chaotic side wins) -> Chaosalm),"salmon half-shapeshifting into a mare, a fly and a seal all at once, giggling bubbles",x,x,x,x
+950,Pantheos,Fibfin,standard,3 Veteran,Giftrick,Mind/Divine,-,"salmon trickster in a green-and-gold cloak, carrying the gifts it tricked from smiths: a ring, a spear, a golden wig",x,x,x,x
+951,Pantheos,Fibfin,standard,3 Veteran (branch),Chaosalm,Shadow/Toon,Level 44,"SPLIT PATH: dark salmon trickster with flame-red fins, a cracked grin and wriggling net-shaped shadows",x,x,x,x
+952,Pantheos,Fibfin,standard,4 Elite (branch),Ruinfin,Shadow/Dread,-,"SPLIT PATH: huge storm-dark salmon leaping through a burning net, wild grin, sparks of chaos raining down",x,x,x,x
+953,Pantheos,Ambkit,standard,1 Seedling,Ambkit,Radiant,Level 14,fluffy grey kitten with sparkling amber-gold tears on its cheeks and a flower behind one ear,x,x,x,x
+954,Pantheos,Ambkit,standard,2 Rookie,Amberlynx,Radiant/Divine,Level 38 while holding an Amber Necklace,lynx-like forest cat with a glowing amber necklace and a cloak of falcon feathers,x,x,x,x
+955,Pantheos,Ambkit,standard,3 Veteran,Folkvara,Radiant/Divine,-,"majestic gold-and-grey forest cat pulling a twin-cat chariot, falcon-feather cloak, shining amber necklace",x,x,x,x
+956,Pantheos,Gjallamb,standard,1 Seedling,Gjallamb,Radiant,Level 19,white lamb with rainbow-striped wool and a little curled horn it toots proudly,x,x,x,x
+957,Pantheos,Gjallamb,standard,2 Rookie,Watchram,Radiant/Gale,Level 37 on the Span of Runes,"ram standing sentry with keen gold eyes and a rainbow scarf, a carved horn at its side",x,x,x,x
+958,Pantheos,Gjallamb,standard,3 Veteran,Prismhorn,Radiant/Divine,Win 30 battles on the Sky Bridge,"tall guardian ram in rune-etched gold armor on a rainbow bridge, its great horn raised",x,x,x,x
+959,Pantheos,Gjallamb,standard,4 Elite,Dawnwarden,Radiant/Divine,-,"colossal shining ram guarding a rainbow bridge, its horn call shaking the clouds, eyes seeing a hundred leagues",x,x,x,x
+960,Pantheos,Ringeel,standard,1 Seedling,Ringeel,Tide,Level 16,"little sea serpent biting its own tail to make a ring, sea-green scales and round curious eyes",x,x,x,x
+961,Pantheos,Ringeel,standard,2 Rookie,Tidecoil,Tide/Venom,Level 32 while it rains,"long sea serpent coiled in loops, frothy waves along its spines, venom-green fangs",x,x,x,x
+962,Pantheos,Ringeel,standard,3 Veteran,Brinewyrm,Tide/Venom,Level 47 at night,"giant sea serpent rising from a stormy sea, barnacled scales and a crest of whitecaps",x,x,x,x
+963,Pantheos,Ringeel,standard,4 Elite,Abyssring,Tide/Shadow,Level 59,"titanic sea serpent sinking into the dark deep, ring-shaped scars glowing lapis along its length",x,x,x,x
+964,Pantheos,Ringeel,standard,5 Ascended,Oceanouros,Tide/Divine,-,"endless serpent circling the whole sea, tail in its jaws, waves cresting over its gold-tipped spines",x,x,x,x
+965,Pantheos,Eightrot,standard,1 Seedling,Eightrot,Gale,"Walk 10,000 steps with it leading",grey foal with eight little legs tripping over each other and rune marks on its flanks,x,x,x,x
+966,Pantheos,Eightrot,standard,2 Rookie,Runestrider,Gale/Spirit,Level 52 on the Span of Runes,"swift grey horse on eight legs with glowing runes, galloping through a gap between worlds",x,x,x,x
+967,Pantheos,Eightrot,standard,3 Veteran,Yggstride,Gale/Divine,-,"huge silver-grey eight-legged stallion leaping between world-tree branches, mane like northern lights",x,x,x,x
+968,Pantheos,Kittari,standard,1 Seedling,Kittari,Radiant,Level 14,"slim black kitten with a gold earring, lapis eye lines and a tiny rattling sistrum",x,x,x,x
+969,Pantheos,Kittari,standard,2 Rookie,Sistrapaw,Radiant,"Max Bond, then level up in Sunreed (or Level 28 at noon after winning 10 battles in a row (its fierce face awakens) -> Ragemane)","elegant cat shaking a gold sistrum, wearing a broad collar of lapis and gold beads",x,x,x,x
+970,Pantheos,Kittari,standard,3 Veteran,Gildpurr,Radiant/Divine,-,"graceful temple cat guardian in a gold collar and lapis earrings, sheltering a basket of kittens",x,x,x,x
+971,Pantheos,Kittari,standard,3 Veteran (branch),Ragemane,Blaze/Brawl,Level 43,"SPLIT PATH: lioness with a blazing red mane and a sun disk on her brow, breathing desert heat",x,x,x,x
+972,Pantheos,Kittari,standard,4 Elite (branch),Sunfury,Blaze/Divine,-,"SPLIT PATH: mighty lioness warrior with a flaring sun-disk crown and red linen sash, a desert wind of fire around her",x,x,x,x
+973,Pantheos,Inkibis,standard,1 Seedling,Inkibis,Mind,Level 22,little white ibis chick with a curved reed-pen beak dripping a single drop of ink,x,x,x,x
+974,Pantheos,Inkibis,standard,2 Rookie,Scribis,Mind,Use a Reed Pen in the Hall of Scales,"ibis scribe holding a palette and papyrus scroll, crescent-moon marks on its black wingtips",x,x,x,x
+975,Pantheos,Inkibis,standard,3 Veteran,Moonscribe,Mind/Divine,-,"tall ibis sage in lapis and white linen, writing on a glowing scroll beneath a crescent moon",x,x,x,x
+976,Pantheos,Wedjling,standard,1 Seedling,Wedjling,Gale,Level 13,falcon chick with a painted eye marking on one cheek and a tiny red-and-white crown,x,x,x,x
+977,Pantheos,Wedjling,standard,2 Rookie,Eyehawk,Gale/Radiant,Use an Eye Amulet at dawn,"sleek falcon with lapis-blue wings, a glowing eye marking and a red-and-white double crown",x,x,x,x
+978,Pantheos,Wedjling,standard,3 Veteran,Wedjafal,Gale/Divine,-,"great sky falcon whose wings span the horizon, one eye shining like the sun and one like the moon",x,x,x,x
+979,Pantheos,Reedsnap,standard,1 Seedling,Reedsnap,Tide,Level 22,"baby crocodile with bright green scales and a tiny gold armband, snapping at river reeds",x,x,x,x
+980,Pantheos,Reedsnap,standard,2 Rookie,Riverjaw,Tide/Stone,Level 47 on the Sunreed riverbank while it rains,strong crocodile with lapis-blue back plates and a gold sun-disk headdress,x,x,x,x
+981,Pantheos,Reedsnap,standard,3 Veteran,Floodlord,Tide/Divine,-,"massive crocodile river guardian in a tall feathered crown, a flooding starry river greening fields behind it",x,x,x,x
 982,Pantheos,Snugpo,standard,1 Seedling,Snugpo,Tide,Max Bond,chubby baby hippo wearing a little protective amulet and a lion-pelt bib,,,,
 983,Pantheos,Snugpo,standard,2 Rookie,Guardpota,Tide/Divine,Level 42 while it rains,"upright hippo guardian with lioness paws, a crocodile-scale cape and a protection knot held high",,,,
 984,Pantheos,Snugpo,standard,3 Veteran,Cradlequeen,Tide/Divine,-,"towering hippo matron with lioness paws and a crocodile-scale mantle, a ring of glowing protection knots circling sleeping baby Echoes at her feet",,,,
