@@ -20,9 +20,14 @@
     return e;
   };
   RA.esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  // a signed-in player's progress is kept under their own name (accounts.js)
+  const storeKey = k => {
+    const A = window.RAAccounts, id = A && A.KEYS.includes(k) ? A.Session.get() : null;
+    return id ? A.dataKey(id, k) : 'ra.' + k;
+  };
   RA.store = {
-    get(k, d) { try { const v = localStorage.getItem('ra.' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
-    set(k, v) { try { localStorage.setItem('ra.' + k, JSON.stringify(v)); } catch (e) { /* private mode */ } }
+    get(k, d) { try { const v = localStorage.getItem(storeKey(k)); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+    set(k, v) { try { localStorage.setItem(storeKey(k), JSON.stringify(v)); } catch (e) { /* private mode */ } }
   };
   RA.lerp = (a, b, t) => a + (b - a) * t;
 
@@ -307,6 +312,10 @@
 
   /* ---------------- page shell: top bar, 3D view, side panel with editor ---------------- */
   RA.buildShell = function (cfg) {
+    // games need a signed-in player; without one, go back to the arcade to sign in
+    const who = window.RAAccounts ? RAAccounts.requireUser() : null;
+    if (window.RAAccounts && !who) throw new Error('not signed in');
+    const whoName = who ? RAAccounts.Accounts.get(who).name : '';
     document.body.classList.add('game');
     if (cfg.accent) document.documentElement.style.setProperty('--accent', cfg.accent);
     const root = RA.el('div', { class: 'shell' });
@@ -322,6 +331,7 @@
           ${cfg.extraView ? `<button data-v="${cfg.extraView[0]}">${cfg.extraView[1]}</button>` : ''}
         </div>
         ${cfg.topButtons || ''}
+        ${whoName ? `<a class="back who" href="./" title="Signed in. Save your progress on the arcade page.">👤 ${RA.esc(whoName)}</a>` : ''}
         <button class="snd" title="Sound on/off" aria-label="Sound">${RA.sound ? '🔊' : '🔇'}</button>
       </div>
       <div class="main">

@@ -24,6 +24,29 @@
   .learn span{font-size:12px;font-weight:700;background:#10132a;border:1px solid var(--line);border-radius:99px;padding:3px 9px}
   .card code{font-family:var(--mono);font-size:13px;color:var(--y);background:#0a0c18;border-radius:8px;padding:8px 10px;display:block;white-space:pre;line-height:1.5;margin-bottom:14px}
   .play{margin-top:auto;display:block;text-align:center;font-weight:800;font-size:17px;padding:11px;border-radius:12px;background:var(--c);color:#14080f}
+  .acct{max-width:760px;margin:22px auto 0;background:var(--panel);border:2px solid var(--line);border-radius:20px;padding:20px 22px}
+  .acct h2{margin:0 0 6px;font-size:24px}
+  .acct p{margin:4px 0;color:#d5daf5}
+  .acct form{display:flex;flex-direction:column;gap:10px;margin-top:10px}
+  .acct label{display:flex;flex-direction:column;gap:4px;font-weight:700;font-size:14px}
+  .acct input{background:#0a0c18;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:16px}
+  .acct .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  .acct .players{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .acct .players button{font-size:16px;padding:10px 16px}
+  .acct .msg{color:#ff8a8a;font-weight:700;min-height:20px}
+  .acct .note{font-size:13px;color:var(--dim)}
+  .acct .stats{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+  .acct .stats span{background:#10132a;border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-weight:700;font-size:14px}
+  .acct .save{background:#2a2550;border-radius:12px;padding:10px 12px;margin-top:12px;font-size:14px;color:#e6e2ff}
+  .locked .card{opacity:.55}
+  .foot{text-align:center;margin-top:28px}
+  .foot button{background:transparent;color:var(--dim);font-size:13px}
+  .foot button:hover{color:var(--ink);background:var(--panel2)}
+  .ttable{width:100%;border-collapse:collapse;margin-top:10px;font-size:14px}
+  .ttable td,.ttable th{padding:7px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+  .ttable td.acts{text-align:right;white-space:nowrap}
+  .ttable button{font-size:12px;padding:5px 9px}
+  button.danger{background:#5a2620}
 </style>
 </head>
 <body>
@@ -33,7 +56,9 @@
     <p>Robots only do exactly what you tell them. Write the steps, press Run, and watch your code move real machines.</p>
   </div>
 
-  <div class="grid">
+  <section class="acct" id="acct" aria-live="polite"></section>
+
+  <div class="grid" id="games">
     <a class="card" href="claw.html" style="--c:#ff4fa3;--bgc:linear-gradient(135deg,#3a1c6e,#ff4fa3)">
       <div class="art"><small>LEVEL 1</small>🕹️🧸</div>
       <div class="body">
@@ -86,6 +111,12 @@ end</code>
       </div>
     </a>
   </div>
+  <div class="foot"><button id="teacherBtn" type="button">🍎 Teacher sign-in</button></div>
 </div>
+<input type="file" id="fileIn" accept=".txt,text/plain" hidden>
+<div class="modal" id="modal"><div class="box"></div></div>
+<div class="toast" id="toast"></div>
+<script src="js/accounts.js"></script>
+<script src="js/hub.js"></script>
 </body>
 </html>
