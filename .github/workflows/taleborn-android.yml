@@ -59,7 +59,9 @@ jobs:
           ./gradlew assembleDebug --no-daemon
           mv app/build/outputs/apk/debug/app-debug.apk ../Taleborn.apk
           # the SHA-256 must always be 9E:A9:9F:6E... (the committed debug.keystore)
-          "$(ls -d $ANDROID_HOME/build-tools/* | tail -1)/apksigner" verify --print-certs ../Taleborn.apk
+          "$(ls -d $ANDROID_HOME/build-tools/* | tail -1)/apksigner" verify --print-certs ../Taleborn.apk | tee certs.txt
+          # stop the build if the key ever changes, because a phone refuses an update signed with a different key
+          grep -q "9ea99f6e3977a354bbef95ef229958c247166d48e6e2f47a2c914474cdcba050" certs.txt || { echo "::error::APK is not signed with the committed debug.keystore"; exit 1; }
       - uses: actions/upload-artifact@v4
         with:
           name: Taleborn-Android

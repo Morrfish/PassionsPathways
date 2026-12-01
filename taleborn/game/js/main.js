@@ -6,6 +6,12 @@ window.TB = window.TB || {};
 
   const LOGO = "../assets/logo/taleborn_logo.png";
   TB.preload([LOGO]);
+  // app version on the title screen, so we can tell which APK is on the phone (owner 2026-12-01: updates wouldn't install)
+  let appVersion = "";
+  try {
+    const A = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App;
+    if (A && A.getInfo) A.getInfo().then((i) => { appVersion = "Version " + i.version + " (" + i.build + ")"; }).catch(() => {});
+  } catch (e) { /* not the Android app */ }
   function titleScreen() {
     return new Promise((resolve) => {
       const opts = TB.hasSave() ? ["Continue", "New Game", "Restore Save", "Debug Mode"] : ["New Game", "Restore Save", "Debug Mode"];
@@ -50,6 +56,7 @@ window.TB = window.TB || {};
             TB.text(o === "Debug Mode" ? dbgLabel() : o, x + bw / 2, y + 18, 42, on ? "#fff" : "#3a2a48", "center", 800);
             TB.hits.push({ x, y, w: bw, h: 84, fn: () => { sel = i; scene.key("ok"); } });
           });
+          if (appVersion) TB.text(appVersion, W - 30, 20, 26, "#7a6a88", "right", 700);
           TB.text(TB.handheld ? "D-pad to move  ·  A to pick and talk  ·  B to go back  ·  Start for the menu  ·  Select turns running on or off" : "Arrows / WASD to move  ·  Z, Space or Enter to pick and talk  ·  Esc for the menu  ·  Shift to run  ·  F9: Debug page", W / 2, H - 50, 26, "#7a6a88", "center", 700);
         },
         key(k) {
