@@ -141,3 +141,16 @@ Your Google Drive has a folder called **Taleborn Art**:
 - Image generation has daily limits on most ChatGPT plans. The creatures alone are 212 prompts, so plan on doing a realm or two a week.
 - ChatGPT won't draw copyrighted characters. The prompts already avoid character names, so don't add any.
 - Start with **Phase 1** (`GAME_DESIGN.md`, Section 9): the Sakuraden creatures, the player, the Professor, the rival, the Sakuraden tileset and the battle UI. You'll be able to test the first playable piece of the game sooner.
+
+---
+
+## Faster option: two sheets per family
+
+Instead of the separate -F, -B, -I and -W images, you can draw a whole evolution line in two images:
+
+- **LINE-BATTLE** (for example `PAN-34-BATTLE.png`): one ROW per form, in dex order. Each row has FOUR evenly spaced cells: FRONT, BACK, IDLE 1, IDLE 2.
+- **LINE-WALK** (for example `PAN-34-WALK.png`): one ROW per form, in dex order. Each row has SIX evenly spaced cells: DOWN 1, DOWN 2, UP 1, UP 2, LEFT 1, LEFT 2.
+- The split path or extra forms of a line go in `LINE-XBATTLE.png` and `LINE-XWALK.png`.
+
+Rules: plain white background, clear white space between every drawing (no touching), forms at a similar size, no text or labels, and white inside closed loops (rope, handles, rings) left pure white. Use the same descriptions from CREATURE_PROMPTS.md for each form.
+
