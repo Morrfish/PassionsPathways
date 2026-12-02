@@ -1084,8 +1084,16 @@ def build_npcs(by_realm, generic_roles, trainers):
             else:
                 minor.append(npc)
         num = 0
+        import ingame_art
+        taken = {n[1] for n in ingame_art.NEW_NPCS}  # Section 0 owns these IDs; skip them so nobody loses a prompt
+
+        def next_num(n):
+            n += 1
+            while f"NPC-{code}-{n:03d}" in taken:
+                n += 1
+            return n
         for npc in major:
-            num += 1
+            num = next_num(num)
             nid = f"NPC-{code}-{num:03d}"
             who, desc = npc_text(npc, rname)
             desc = npc_designs.design_text(npc.display, code) or desc
@@ -1126,7 +1134,7 @@ def build_npcs(by_realm, generic_roles, trainers):
         designed = [npc for npc in minor if npc_designs.design_text(npc.display, code)]
         minor = [npc for npc in minor if not npc_designs.design_text(npc.display, code)]
         for npc in designed:
-            num += 1
+            num = next_num(num)
             nid = f"NPC-{code}-{num:03d}"
             who, _ = npc_text(npc, rname)
             label = npc.display
@@ -1151,7 +1159,7 @@ def build_npcs(by_realm, generic_roles, trainers):
             ids = []
             rows = []
             for k, npc in enumerate(grp, 1):
-                num += 1
+                num = next_num(num)
                 nid = f"NPC-{code}-{num:03d}"
                 ids.append((nid, npc))
                 who, desc = npc_text(npc, rname)
@@ -1172,8 +1180,8 @@ def build_npcs(by_realm, generic_roles, trainers):
                     [f1(nid + "-B", "npc_battle", code, npc.display, f"{BATTLE_W} x {BATTLE_H}", f"{base_dir}/{nid}-B_{slug(npc.display)}.png") for nid, npc in bat],
                     realm=code, group=rname)
             stats[code] += n
-        # shared trainer classes and townsfolk. Not in Prologue Village: every person there is one of a kind (owner, 2026-12-01),
-        # so a new villager gets a hand-written design in tools/npc_designs.py instead of a generic class look.
+        # shared trainer classes and townsfolk: no longer made in any realm. Every person is one of a kind (owner, 2026-12-01/02),
+        # so a new person gets a hand-written design in tools/npc_designs*.py instead of a generic class look.
         if code in npc_designs.NO_SHARED_CLASSES:
             continue
         classes = []
@@ -2139,7 +2147,7 @@ def write(npc_stats, by_realm, areas, gear, items, notes):
           "(d) then **realm by realm in story order**: Sakuraden, Capeworth, Toonvale, Pantheos, Respawn Reach, Hollowmere, then the Midnight Marquee. "
           "Inside each realm: tiles, buildings, the main cast and Chapter Masters, the rest of the NPCs, battle backgrounds, items and gear icons. Effects (Section 8) and maps, covers and credits (Section 9) can be done any time.",
           "3. **Prompt IDs:** `UI-01` user interface; `PLY-...` player layers; `NPC-SAK-012-W / -P / -B` = an NPC's walking sheet, portrait and battle sprite "
-          "(`NPC-SAK-G03-...` = a sheet shared by 4 minor NPCs, one row or cell each; `NPC-SAK-C02-...` = shared trainer classes and townsfolk); "
+          "(every person has a sheet of their own, drawn from a hand-written design: no two people share a look); "
           "`TILE-SAK-01` core tiles, `TILE-SAK-A07` area accent tiles, `TILE-SAK-INT-01` interiors; `BLD-CAP-03` building, `BLD-CAP-PROP-01` interior props; "
           "`BG-HOL-02` battle background (`-N` night version, `BG-ARN-...` Chapter Master, Champion and story arenas, `BG-SOV-...` Sovereign Trial arenas); "
           "`ITEM-0123` item icon (made on sheets `ITEM-SAK-S01`), `ITEM-BADGE-...` Chapter Seals and Ticket Stubs, `GEAR-TOO-07` gear icon (sheets `GEAR-TOO-S01`); "
