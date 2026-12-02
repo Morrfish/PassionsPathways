@@ -5,7 +5,7 @@ import { TransformControls } from '../vendor/TransformControls.js';
 import * as CM from './claymesh.js';
 import * as DB from './db.js';
 import { FaceRig, defaultFace, EYE_STYLE_LABELS, MOUTH_STYLE_LABELS, BROW_STYLES, MOODS, LOOKS } from './face.js';
-import { textTimeline, alignedTimeline, voicedFrames, VISEMES, VISEME_SHORT } from './visemes.js';
+import { textTimeline, alignedTimeline, voicedFrames, vocalFrames, VISEMES, VISEME_SHORT } from './visemes.js';
 import { partsOf, openPartsEditor, getDecoded } from './parts.js';
 import { Timeline } from './timeline.js';
 import { saveProject, openBundle } from './project.js';
@@ -41,7 +41,7 @@ export class Studio {
     this.app = app;
     this.instances = []; this.selected = null; this.cache = new Map();
     this.t = 0; this.playing = false; this.place = null; this.liveWho = '';
-    this.buffers = new Map(); this.nodes = []; this.tlCache = new Map(); this.vfCache = new Map();
+    this.buffers = new Map(); this.nodes = []; this.tlCache = new Map(); this.vfCache = new Map(); this.vocalCache = new Map();
     this.parts = { eyes: [], mouth: [] };
     this.initView();
     this.initUI();
@@ -496,6 +496,9 @@ export class Studio {
       let v = live && live.level > 0.02 ? { viseme: live.viseme, amt: live.open, level: live.level } : null;
       const tv = this.textVoice(inst, this.t, this.playing ? live : null);
       if (tv && (this.playing || !v)) v = tv;
+      // songs: only move the mouth where there is singing (not on the beat)
+      const sing = this.singingNow(inst, this.t);
+      if (sing === false) v = null;
       if (inst.preview) {
         const p = inst.preview, lt = (performance.now() - p.t0) / 1000;
         if (lt > p.len) inst.preview = null;
@@ -814,12 +817,44 @@ export class Studio {
     else {
       const buf = this.buffers.get(c.audioId);
       if (!buf) { this.getBuffer(c.audioId).catch(() => {}); return null; }
-      let vf = this.vfCache.get(c.audioId); if (!vf) { vf = voicedFrames(buf); this.vfCache.set(c.audioId, vf); }
+      let vf;
+      if (c.mouth === 'sing') { vf = this.vocalMask(c); if (!vf) return null; }
+      else { vf = this.vfCache.get(c.audioId); if (!vf) { vf = voicedFrames(buf); this.vfCache.set(c.audioId, vf); } }
       tl = alignedTimeline(words, vf);
     }
     this.tlCache.set(c.id, { key, tl });
     return tl;
   }
+  // 🎤 Sings along: find where the singing is in the song (once per recording)
+  vocalMask(c) {
+    const hit = this.vocalCache.get(c.audioId);
+    if (hit && hit.done) return hit.vf;
+    if (!hit) {
+      const job = { done: false, vf: null };
+      this.vocalCache.set(c.audioId, job);
+      this.getBuffer(c.audioId).then(buf => {
+        if (!buf) return;
+        toast('Listening for the singing in “' + (c.name || 'the song') + '”…', 2500);
+        return vocalFrames(buf).then(vf => { job.vf = vf; job.done = true; for (const k of this.data.clips) if (k.audioId === c.audioId) this.tlCache.delete(k.id); });
+      }).catch(e => { console.error(e); job.done = true; });
+    }
+    return null;
+  }
+  // true/false while a sung clip plays for this character; null when no sung clip is playing
+  singingNow(inst, t) {
+    let anySing = false;
+    for (const c of this.data.clips) {
+      if (c.who !== inst.d.uid || c.kind === 'text') continue;
+      const rate = this.clipRate(c), off = c.offset || 0, local = (t - c.start) * rate + off;
+      if (local < off || local > off + this.clipBufLen(c)) continue;
+      if (c.mouth !== 'sing') return null; // a talking clip is playing: no gate
+      anySing = true;
+      const vf = this.vocalMask(c);
+      if (vf && vf.on[Math.floor(local / vf.hop)]) return true;
+    }
+    return anySing ? false : null;
+  }
+
   // mouth shape from typed words / text lines at time t (or null)
   textVoice(inst, t, live) {
     for (const c of this.data.clips) {
@@ -870,7 +905,7 @@ export class Studio {
     if (ac.state !== 'running') await ac.resume();
     this.stopAudio();
     if (!this.playing) this.camRest = { pos: this.camera.position.clone(), tgt: this.orbit.target.clone() };
-    for (const c of this.data.clips) if (c.audioId) { await this.getBuffer(c.audioId).catch(() => null); this.clipTimeline(c); }
+    for (const c of this.data.clips) if (c.audioId) { await this.getBuffer(c.audioId).catch(() => null); if (c.mouth === 'sing') this.vocalMask(c); this.clipTimeline(c); }
     const now = ac.currentTime + 0.06;
     this.playT0 = from; this.playC0 = now; this.t = from;
     for (const c of this.data.clips) {

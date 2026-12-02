@@ -445,7 +445,7 @@ export class Timeline {
       item('↺ Reverse', async () => { for (const c of audio) await s.reverseClip(c); this.peaks.clear(); }, !audio.length),
       item('⟷ Untrim (use the whole recording)', () => audio.forEach(c => { c.offset = 0; c.length = null; }), !audio.length),
       el('hr'),
-      ...Object.entries(MOUTH_MODES).map(([k, v]) => item(v, () => sel.forEach(c => { c.mouth = k; s.tlCache.delete(c.id); }))),
+      ...Object.entries(MOUTH_MODES).map(([k, v]) => item(v, () => sel.forEach(c => { c.mouth = k; s.tlCache.delete(c.id); if (k === 'sing' && c.audioId) s.vocalMask(c); }))),
       el('hr'),
       ...rows.map(r => item('→ Move to ' + r.name, () => sel.forEach(c => { c.who = r.who; s.tlCache.delete(c.id); }))),
       el('hr'),
@@ -473,7 +473,7 @@ export class Timeline {
     const who = el('select', { onchange: e => { c.who = e.target.value; s.dirty(); this.render(); } },
       el('option', { value: '' }, '(sound / music — no one)'), ...s.instances.map(i => el('option', { value: i.d.uid }, i.d.name)));
     who.value = c.who || '';
-    const mouth = el('select', { title: 'Should this clip move the mouth?', onchange: e => { c.mouth = e.target.value; s.tlCache.delete(c.id); s.dirty(); this.render(); } },
+    const mouth = el('select', { title: 'Should this clip move the mouth?', onchange: e => { c.mouth = e.target.value; s.tlCache.delete(c.id); if (c.mouth === 'sing') s.vocalMask(c); s.dirty(); this.render(); } },
       ...Object.entries(MOUTH_MODES).map(([k, v]) => el('option', { value: k }, v)));
     mouth.value = c.mouth || 'talk';
     const num = (label, val, step, on, title) => el('label.row', { title }, label, el('input', { type: 'number', step, min: '0', value: (+val).toFixed(2), style: 'width:4.6em', onchange: e => { on(Math.max(0, +e.target.value || 0)); s.dirty(); this.render(); } }));
