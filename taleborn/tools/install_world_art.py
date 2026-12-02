@@ -19,6 +19,8 @@ What it does per kind:
   npc_portrait 1 or 3 busts side by side -> each fitted into 512 x 512 (expression sheets become 1536 x 512).
   npc_battle   one full-body sprite -> fitted into 512 x 768, feet on the bottom edge.
   tileset / 4x4 props sheets  cut along the magenta grid lines (or 16 equal cells when there are none) -> 512 x 512.
+  extra kits ("grid of 128 x 128 tiles": water, cliffs, plants, decor, paving, furniture, accent tiles) -> square cells,
+               6 columns (5 for decor) found from the sheet's shape, each 128 x 128 (stored for later map hooks).
   building / single props     white margins trimmed, stretched to the exact tile footprint (w*128 x h*128).
   story_moment cover-cropped to 1920 x 1080.
 """
@@ -184,6 +186,25 @@ def cells_4x4(img):
     return sheet, warn
 
 
+def cells_grid(img):
+    """Extra kits ("grid of 128 x 128 tiles"): ChatGPT draws them as square cells with thin white gutters, usually 6 columns
+    (5 for the decor sheet). The column count is the one that makes the cells square; each cell -> 128 x 128."""
+    w, h = img.size
+    best = min((abs(h / (w / c) - round(h / (w / c))), k, c) for k, c in enumerate((6, 5, 4, 8)))
+    cols = best[2]
+    rows = max(1, round(h / (w / cols)))
+    cw, ch = w / cols, h / rows
+    src = img.convert("RGBA")
+    sheet = Image.new("RGBA", (TILE * cols, TILE * rows), (0, 0, 0, 0))
+    ins = max(1, round(min(cw, ch) * 0.012))  # step inside the white gutter
+    for r in range(rows):
+        for c in range(cols):
+            box = (round(c * cw) + ins, round(r * ch) + ins, round((c + 1) * cw) - ins, round((r + 1) * ch) - ins)
+            sheet.paste(src.crop(box).resize((TILE, TILE), Image.LANCZOS), (c * TILE, r * TILE))
+    warn = [] if best[0] < 0.08 else [f"cells are not square ({w}x{h} as {cols} x {rows}): check the cut"]
+    return sheet, [f"{cols} x {rows} cells"] + warn
+
+
 def footprint(row):
     m = re.match(r"(\d+) x (\d+)", row["size"])
     return int(m.group(1)), int(m.group(2))
@@ -237,6 +258,8 @@ def install(src, art_id, rows, dry=False, keep_bg=False):
         out, warn = busts(img, n, keep_bg)
     elif cat == "npc_battle":
         out, warn = battle(img, keep_bg)
+    elif cat == "tileset" and row["size"].startswith("grid of"):
+        out, warn = cells_grid(img)
     elif cat == "tileset" or (cat == "props" and "4 x 4 cells" in row["size"]):
         out, warn = cells_4x4(img)
     elif cat in ("building", "props"):
