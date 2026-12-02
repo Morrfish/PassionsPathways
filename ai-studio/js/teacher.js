@@ -1,6 +1,7 @@
 // Teacher dashboard: spending, students, download approvals, activity, and limits.
 import { api, requireSession, signOut, esc, fmtCredits, when, toast, footer } from './api.js';
 import { makeFrame, show } from './preview.js';
+import { makeZip } from './zip.js';
 
 const S = requireSession('teacher');
 const $ = id => document.getElementById(id);
@@ -24,9 +25,9 @@ if (S) {
 
 function route() {
   const h = location.hash.slice(1);
-  tab = ['overview', 'approvals', 'bonus', 'activity', 'settings'].includes(h) ? h : 'overview';
+  tab = ['overview', 'approvals', 'bonus', 'apps', 'activity', 'settings'].includes(h) ? h : 'overview';
   document.querySelectorAll('.ttabs button').forEach(b => { b.classList.toggle('on', b.dataset.tab === tab); b.setAttribute('aria-selected', b.dataset.tab === tab); });
-  ({ overview, approvals, bonus, activity, settings })[tab]().catch(e => { $('view').innerHTML = `<p class="err">${esc(e.message)}</p>`; });
+  ({ overview, approvals, bonus, apps, activity, settings })[tab]().catch(e => { $('view').innerHTML = `<p class="err">${esc(e.message)}</p>`; });
 }
 
 async function loadOverview() {
@@ -206,7 +207,7 @@ async function openVersion(vid) {
   try {
     const { version: v } = await api('/api/admin/versions/' + vid);
     $('vtitle').textContent = v.title;
-    $('vmeta').textContent = `${v.email} · ${when(v.created_at)} · ${v.kind === 'ai' ? 'Asked: ' + v.prompt : 'Hand edit'}`;
+    $('vmeta').textContent = `${v.name || v.email} · ${when(v.created_at)} · ${v.kind === 'ai' ? 'Asked: ' + v.prompt : 'Hand edit'}`;
     const box = $('vframe');
     let code = false;
     const paint = () => {
@@ -222,6 +223,8 @@ async function openVersion(vid) {
       $('vcode').textContent = code ? 'Show app' : 'Show code';
     };
     $('vcode').onclick = () => { code = !code; paint(); };
+    $('vdl').hidden = false;
+    $('vdl').onclick = () => saveFile(fileName(v.name || v.email, v.title, v.created_at) + '.html', new Blob([v.html], { type: 'text/html' }));
     paint();
     $('vdlg').showModal();
   } catch (e) { toast(e.message, true); }
@@ -304,6 +307,7 @@ async function openPics(usageId, n, who) {
   $('vtitle').textContent = 'Reference pictures';
   $('vmeta').textContent = `Sent by ${who}. Pictures are kept for 90 days.`;
   $('vcode').hidden = true;
+  $('vdl').hidden = true;
   const box = $('vframe');
   box.innerHTML = '<div class="row" style="padding:10px;gap:10px;align-items:flex-start;overflow:auto;height:100%" id="picrow"></div>';
   $('vdlg').showModal();
@@ -365,4 +369,116 @@ async function bonus() {
     const ba = el.querySelector('[data-ba]');
     if (ba) ba.onclick = () => { actFilter = r.email; location.hash = 'activity'; };
   }
+}
+
+// ---------- student apps: browse and download ----------
+let appsCache = [];
+let appsFilter = '';
+let showDeleted = false;
+
+function saveFile(name, blob) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+}
+const clean = t => String(t || '').replace(/[^\p{L}\p{N} ._-]+/gu, '').trim().replace(/\s+/g, '-').slice(0, 50) || 'app';
+function fileName(student, title, ts) {
+  const d = ts ? new Date(ts).toISOString().slice(0, 10) : '';
+  return [clean(student), clean(title), d].filter(Boolean).join('_');
+}
+
+async function apps() {
+  await loadOverview();
+  appsCache = (await api('/api/admin/apps')).apps;
+  paintApps();
+}
+
+function paintApps() {
+  const q = appsFilter.toLowerCase();
+  const list = appsCache.filter(a => (showDeleted || !a.deleted) && a.versions > 0 &&
+    (!q || (a.name || '').toLowerCase().includes(q) || a.title.toLowerCase().includes(q)));
+  $('view').innerHTML = `
+    <div class="row" style="margin-bottom:12px;justify-content:space-between">
+      <div class="row">
+        <input type="text" id="appq" placeholder="Search by student or app name" value="${esc(appsFilter)}" style="width:280px" aria-label="Search student apps">
+        <label class="check" style="margin:0"><input type="checkbox" id="appdel" ${showDeleted ? 'checked' : ''}> Include apps students deleted</label>
+      </div>
+      <button class="btn go sm" id="zipAll" ${list.length ? '' : 'disabled'}>Download all ${list.length} (.zip)</button>
+    </div>
+    <p class="small muted" id="zipMsg">The .zip has one folder per student with the latest version of each app. Each app is a single .html file that opens in any browser.</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Student</th><th>App</th><th class="n">Versions</th><th>Last changed</th><th></th></tr></thead>
+      <tbody>${list.map(a => `<tr>
+        <td>${esc(a.name || a.email)}</td>
+        <td><b>${esc(a.title)}</b>${a.approved ? ' <span class="chip ok">approved</span>' : ''}${a.deleted ? ' <span class="chip bad">deleted</span>' : ''}</td>
+        <td class="n">${a.versions}</td>
+        <td class="small">${when(a.updated_at)}</td>
+        <td><div class="row" style="flex-wrap:nowrap">
+          <button class="btn alt sm" data-view="${a.latest_id}">View</button>
+          <button class="btn go sm" data-dl="${a.id}">Download</button>
+          <button class="btn ghost sm" data-hist="${a.id}">All versions</button>
+        </div></td>
+      </tr><tr id="hist_${a.id}" hidden><td colspan="5"></td></tr>`).join('') || '<tr><td colspan="5" class="muted">No student apps yet.</td></tr>'}</tbody>
+    </table></div>`;
+  const qi = $('appq');
+  qi.oninput = () => { appsFilter = qi.value; const pos = qi.selectionStart; paintApps(); $('appq').focus(); $('appq').setSelectionRange(pos, pos); };
+  $('appdel').onchange = e => { showDeleted = e.target.checked; paintApps(); };
+  document.querySelectorAll('[data-view]').forEach(b => b.onclick = () => openVersion(b.dataset.view));
+  document.querySelectorAll('[data-dl]').forEach(b => b.onclick = async () => {
+    const a = appsCache.find(x => x.id === b.dataset.dl);
+    try {
+      const { version: v } = await api('/api/admin/versions/' + a.latest_id);
+      saveFile(fileName(a.name || a.email, a.title, v.created_at) + '.html', new Blob([v.html], { type: 'text/html' }));
+    } catch (e) { toast(e.message, true); }
+  });
+  document.querySelectorAll('[data-hist]').forEach(b => b.onclick = () => toggleHistory(b.dataset.hist));
+  $('zipAll').onclick = () => zipAll(list);
+}
+
+async function toggleHistory(pid) {
+  const row = $('hist_' + pid);
+  if (!row.hidden) { row.hidden = true; return; }
+  row.hidden = false;
+  const cell = row.firstElementChild;
+  cell.innerHTML = '<span class="muted small">Loading…</span>';
+  try {
+    const { versions } = await api('/api/admin/projects/' + pid);
+    const a = appsCache.find(x => x.id === pid);
+    cell.innerHTML = '<div style="display:grid;gap:4px">' + versions.slice().reverse().map((v, i) => `
+      <div class="row small" style="justify-content:space-between;border-bottom:1px solid var(--line);padding:4px 0">
+        <span><b>Version ${versions.length - i}</b> · ${when(v.created_at)} · ${v.kind === 'ai' ? esc(v.prompt.slice(0, 120)) : '<i>hand edit</i>'}</span>
+        <span class="row" style="flex-wrap:nowrap"><button class="btn alt sm" data-vv="${v.id}">View</button><button class="btn go sm" data-vd="${v.id}" data-n="${versions.length - i}">Download</button></span>
+      </div>`).join('') + '</div>';
+    cell.querySelectorAll('[data-vv]').forEach(b => b.onclick = () => openVersion(b.dataset.vv));
+    cell.querySelectorAll('[data-vd]').forEach(b => b.onclick = async () => {
+      try {
+        const { version: v } = await api('/api/admin/versions/' + b.dataset.vd);
+        saveFile(fileName(a.name || a.email, a.title + '-v' + b.dataset.n, v.created_at) + '.html', new Blob([v.html], { type: 'text/html' }));
+      } catch (e) { toast(e.message, true); }
+    });
+  } catch (e) { cell.innerHTML = `<span class="err">${esc(e.message)}</span>`; }
+}
+
+async function zipAll(list) {
+  const btn = $('zipAll');
+  btn.disabled = true;
+  const files = [];
+  const used = new Set();
+  try {
+    for (let i = 0; i < list.length; i++) {
+      const a = list[i];
+      btn.textContent = `Gathering ${i + 1} of ${list.length}…`;
+      const { version: v } = await api('/api/admin/versions/' + a.latest_id);
+      let name = `${clean(a.name || a.email)}/${clean(a.title)}.html`;
+      for (let n = 2; used.has(name); n++) name = `${clean(a.name || a.email)}/${clean(a.title)}-${n}.html`;
+      used.add(name);
+      files.push({ name, text: v.html });
+    }
+    saveFile(`student-apps_${new Date().toISOString().slice(0, 10)}.zip`, makeZip(files));
+    toast(`Downloaded ${files.length} apps`);
+  } catch (e) { toast(e.message, true); }
+  btn.disabled = false;
+  btn.textContent = `Download all ${list.length} (.zip)`;
 }
