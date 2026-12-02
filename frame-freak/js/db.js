@@ -1,5 +1,5 @@
 // Tiny IndexedDB wrapper. Everything stays in this browser.
-const DB = 'clay-studio', VER = 1;
+const DB = 'clay-studio', VER = 2;
 let dbp = null;
 function open() {
   if (dbp) return dbp;
@@ -7,7 +7,7 @@ function open() {
     const r = indexedDB.open(DB, VER);
     r.onupgradeneeded = () => {
       const d = r.result;
-      for (const s of ['objects', 'scenes', 'audio']) if (!d.objectStoreNames.contains(s)) d.createObjectStore(s, { keyPath: 'id' });
+      for (const s of ['objects', 'scenes', 'audio', 'parts']) if (!d.objectStoreNames.contains(s)) d.createObjectStore(s, { keyPath: 'id' });
     };
     r.onsuccess = () => res(r.result);
     r.onerror = () => rej(r.error);

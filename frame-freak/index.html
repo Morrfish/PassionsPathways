@@ -153,6 +153,8 @@
     <div class="spacer"></div>
     <button class="ghost" id="exportLib">Export library</button>
     <label class="btn ghost">Import library<input type="file" id="importLib" accept=".json,application/json" hidden></label>
+    <button id="backupAll" title="One file with your whole library, every scene and all recordings">💾 Back up everything</button>
+    <label class="btn" title="Open a backup or project file">📂 Restore backup<input type="file" id="restoreAll" accept=".framefreak,.json,application/json" hidden></label>
   </div>
   <div id="libGrid" class="lib-grid"></div>
   <p id="libEmpty" class="empty hidden">Your library is empty. Go to <b>① Make</b> and upload a picture!</p>
@@ -167,11 +169,25 @@
       <button class="small" id="delScene" title="Delete this scene">Delete</button>
     </div>
     <label>Scene name <input id="sceneName"></label>
+    <div class="row" style="margin-top:6px">
+      <button class="small" id="saveProject" title="Save this scene and everything it uses to a file">💾 Save project</button>
+      <label class="btn small" title="Open a .framefreak project or backup file">📂 Open project<input type="file" id="openProject" accept=".framefreak,.json,application/json" hidden></label>
+    </div>
+    <p class="hint">Everything also saves automatically in this browser/app.</p>
 
     <details open>
       <summary>Add from library</summary>
       <select id="pickCat"></select>
       <div id="pickGrid" class="pick-grid"></div>
+    </details>
+    <details open>
+      <summary>Text &amp; shapes</summary>
+      <p class="hint">Added at the playhead. Drag, resize and type right in the picture.</p>
+      <div class="chips" id="ovPresets"></div>
+      <div class="row" style="margin-top:6px">
+        <button class="small" id="addClayText">🧱 3D clay text</button>
+        <select id="addClayShape" style="width:auto"></select>
+      </div>
     </details>
     <details open>
       <summary>In this scene</summary>
@@ -196,9 +212,17 @@
     </details>
     <details open>
       <summary>Video export</summary>
+      <label>Video size <select id="exportSize">
+        <option value="yt1080">YouTube HD 1080p (wide 16:9)</option>
+        <option value="yt720">YouTube 720p (wide, smaller file)</option>
+        <option value="shorts">YouTube Shorts / TikTok (tall 9:16)</option>
+        <option value="square">Square 1:1</option>
+        <option value="view">Same as my screen</option>
+      </select></label>
       <label class="row"><input type="checkbox" id="vLogo" checked> Frame Freak logo in the corner</label>
       <label class="row"><input type="checkbox" id="vTitle" checked> Title card at the start (scene name)</label>
       <label class="row"><input type="checkbox" id="vEnd" checked> “Made with Frame Freak” at the end</label>
+      <label class="row"><input type="checkbox" id="vSubs"> Subtitles (from typed words)</label>
       <p class="hint">Press <b>● Record video</b> below — you get an MP4 (or WebM) to download.</p>
     </details>
     <details open>
@@ -214,6 +238,8 @@
       <div id="countdown" class="countdown hidden"></div>
       <div id="recBadge" class="rec-badge hidden">● REC</div>
       <div id="placeHint" class="place-hint hidden"></div>
+      <div id="subs" class="subs hidden"></div>
+      <canvas id="ovl" class="ovl"></canvas>
     </div>
     <div class="transport">
       <button id="undoBtn" title="Undo (Ctrl+Z)" disabled>↶</button>
@@ -232,13 +258,14 @@
       <div class="meter"><div id="micMeter"></div></div>
       <label class="row small" title="Hear your voice effect through headphones"><input type="checkbox" id="hearMe"> 🎧 Hear me</label>
       <div class="spacer"></div>
-      <button id="voiceOver" title="Plays the scene from the start and records your voice for the chosen character">🎙 Record a voice line</button>
+      <button id="voiceOver" title="Plays the scene from the playhead and records your voice for the chosen character">🎙 Record voice at playhead</button>
       <label class="btn">＋ Add audio file<input type="file" id="audioIn" accept="audio/*" hidden></label>
       <select id="sfxSel" title="Add a cartoon sound effect at the current time"></select>
       <button id="snapBtn" title="Save a picture of the scene">📷 Photo</button>
       <button id="recBtn" class="rec" title="Record the scene as a video (with all sound)">● Record video</button>
     </div>
-    <div id="clipList" class="clips"></div>
+    <div id="timeline" class="timeline"></div>
+    <div id="clipEdit" class="clip-edit"></div>
   </main>
 
   <aside class="panel right" id="inspector">

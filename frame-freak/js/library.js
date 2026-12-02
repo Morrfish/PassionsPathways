@@ -1,10 +1,12 @@
 // ② Library: sorted, searchable collection of saved clay objects.
 import * as DB from './db.js';
+import { exportParts, importParts } from './parts.js';
+import { backupAll } from './project.js';
 import { $, el, toast, modal, closeModal, download, blobToDataURL, dataURLToBlob } from './ui.js';
 
 function b64(u8) { let s = ''; for (let i = 0; i < u8.length; i += 8192) s += String.fromCharCode.apply(null, u8.subarray(i, i + 8192)); return btoa(s); }
 
-const KIND = { clay: '3D clay', flat: '2D', shape: 'shape' };
+const KIND = { clay: '3D clay', flat: '2D', shape: 'shape', text3d: 'clay text' };
 
 export class Library {
   constructor(app) {
@@ -13,6 +15,8 @@ export class Library {
     $('#libSearch').oninput = () => this.render();
     $('#libSort').onchange = () => this.render();
     $('#exportLib').onclick = () => this.exportAll();
+    $('#backupAll').onclick = () => backupAll();
+    $('#restoreAll').onchange = (e) => { const f = e.target.files[0]; e.target.value = ''; if (f) this.app.studio.openProjectFile(f); };
     $('#importLib').onchange = (e) => { if (e.target.files[0]) this.importFile(e.target.files[0]); e.target.value = ''; };
   }
 
@@ -60,7 +64,10 @@ export class Library {
   }
 
   addToScene(o) { this.app.showTab('scene'); this.app.studio.addInstance(o.id); }
-  async edit(o) { this.app.showTab('create'); await this.app.maker.loadRecord(o); }
+  async edit(o) {
+    if (o.kind === 'text3d') { toast('Clay text is edited in the Scene: add it, click it, and change the words in its panel.'); return; }
+    this.app.showTab('create'); await this.app.maker.loadRecord(o);
+  }
 
   rename(o) {
     const name = el('input', { value: o.name });
@@ -94,7 +101,8 @@ export class Library {
     for (const o of this.app.objects) {
       out.push({ ...o, srcBlob: o.srcBlob ? await blobToDataURL(o.srcBlob) : null, edits: o.edits ? b64(new Uint8Array(o.edits.buffer, o.edits.byteOffset, o.edits.byteLength)) : null });
     }
-    download(new Blob([JSON.stringify({ app: 'clay-studio', version: 1, objects: out })], { type: 'application/json' }), 'frame-freak-library.json');
+    const parts = await exportParts(blobToDataURL);
+    download(new Blob([JSON.stringify({ app: 'clay-studio', version: 2, objects: out, parts })], { type: 'application/json' }), 'frame-freak-library.json');
   }
 
   async importFile(f) {
@@ -107,8 +115,10 @@ export class Library {
         if (o.edits) { const s = atob(o.edits); const a = new Int8Array(s.length); for (let i = 0; i < s.length; i++) a[i] = (s.charCodeAt(i) << 24) >> 24; rec.edits = a; }
         await DB.put('objects', rec); n++;
       }
+      await importParts(data.parts, dataURLToBlob);
       await this.app.objectsChanged();
-      toast(`Imported ${n} object${n === 1 ? '' : 's'}.`);
+      this.app.studio.loadParts();
+      toast(`Imported ${n} object${n === 1 ? '' : 's'}` + (data.parts?.length ? ` and ${data.parts.length} face part set(s).` : '.'));
     } catch (e) { console.error(e); toast('That file is not a Frame Freak library.'); }
   }
 }

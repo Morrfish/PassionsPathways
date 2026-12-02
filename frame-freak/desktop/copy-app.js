@@ -4,12 +4,13 @@ const src = path.join(__dirname, '..'), out = path.join(__dirname, 'app');
 fs.rmSync(out, { recursive: true, force: true });
 fs.mkdirSync(out, { recursive: true });
 for (const f of ['index.html', 'style.css', 'logo.png', 'icon-256.png']) fs.copyFileSync(path.join(src, f), path.join(out, f));
-for (const d of ['js', 'vendor', 'fonts']) fs.cpSync(path.join(src, d), path.join(out, d), { recursive: true });
+for (const d of ['js', 'vendor', 'fonts', 'fonts3d']) fs.cpSync(path.join(src, d), path.join(out, d), { recursive: true });
 
 fs.mkdirSync(path.join(__dirname, 'licenses'), { recursive: true });
 fs.copyFileSync(path.join(src, 'vendor', 'THREE-LICENSE'), path.join(__dirname, 'licenses', 'three.js-LICENSE.txt'));
 fs.copyFileSync(path.join(src, 'fonts', 'OFL-Bangers.txt'), path.join(__dirname, 'licenses', 'Bangers-OFL.txt'));
 fs.copyFileSync(path.join(src, 'fonts', 'OFL-Nunito.txt'), path.join(__dirname, 'licenses', 'Nunito-OFL.txt'));
+fs.copyFileSync(path.join(src, 'fonts3d', 'LICENSE.txt'), path.join(__dirname, 'licenses', '3D-fonts-LICENSE.txt'));
 
 fs.mkdirSync(path.join(__dirname, 'build'), { recursive: true });
 fs.copyFileSync(path.join(src, 'icon.ico'), path.join(__dirname, 'build', 'icon.ico'));

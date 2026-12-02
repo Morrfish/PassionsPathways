@@ -1,55 +1,78 @@
-// Real-time lip sync: turns any audio signal into mouth shapes
-// (open / wide "ee" / round "oo" / teeth "ss-ff") by looking at loudness
-// and where the energy sits in the frequency spectrum.
+// Real-time lip sync: listens to any audio and picks the letter-sound mouth shape.
+// Vowels are told apart by their two main resonances (formants F1/F2),
+// hissy sounds become S or F shapes, and sudden stops become M/B/P (lips closing).
 
 export class LipSync {
   constructor(ctx) {
     this.ctx = ctx;
     this.an = ctx.createAnalyser();
-    this.an.fftSize = 1024;
-    this.an.smoothingTimeConstant = 0.25;
-    // keep the analyser "pulled" by the graph without making any sound
+    this.an.fftSize = 2048;
+    this.an.smoothingTimeConstant = 0.2;
     this.sink = ctx.createGain(); this.sink.gain.value = 0;
     this.an.connect(this.sink); this.sink.connect(ctx.destination);
     this.freq = new Float32Array(this.an.frequencyBinCount);
+    this.mag = new Float32Array(this.an.frequencyBinCount);
     this.time = new Float32Array(this.an.fftSize);
-    this.state = { open: 0, wide: 0, round: 0, teeth: 0, level: 0 };
+    this.state = { open: 0, level: 0, viseme: 'rest' };
     this.sensitivity = 1;
+    this.cand = 'rest'; this.candN = 0; this.closeT = 0; this.prevLevel = 0;
   }
   get input() { return this.an; }
 
   band(lo, hi) {
     const hz = this.ctx.sampleRate / this.an.fftSize;
     let s = 0;
-    for (let i = Math.max(1, Math.floor(lo / hz)); i <= Math.min(this.freq.length - 1, Math.ceil(hi / hz)); i++) {
-      s += Math.pow(10, this.freq[i] / 20);
-    }
+    for (let i = Math.max(1, Math.floor(lo / hz)); i <= Math.min(this.mag.length - 1, Math.ceil(hi / hz)); i++) s += this.mag[i];
     return s;
   }
+  peak(lo, hi) {
+    const hz = this.ctx.sampleRate / this.an.fftSize;
+    let best = lo, bv = -1;
+    for (let i = Math.max(2, Math.floor(lo / hz)); i <= Math.min(this.mag.length - 3, Math.ceil(hi / hz)); i++) {
+      const v = this.mag[i - 2] + this.mag[i - 1] * 2 + this.mag[i] * 3 + this.mag[i + 1] * 2 + this.mag[i + 2];
+      if (v > bv) { bv = v; best = i * hz; }
+    }
+    return best;
+  }
 
-  update() {
+  classify(level) {
+    const low = this.band(80, 1000), hiss = this.band(2500, 5000), sib = this.band(5000, 10000);
+    const tot = low + this.band(1000, 2500) + hiss + sib + 1e-9;
+    if ((hiss + sib) / tot > 0.42 && low / tot < 0.35) return sib > hiss * 0.9 ? 'etc' : 'fv';
+    const f1 = this.peak(250, 950);
+    const f2 = this.peak(Math.max(f1 + 300, 850), 2900);
+    if (f1 >= 680) return 'ai';
+    if (f2 >= 1850) return f1 < 380 && level < 0.45 ? 'etc' : 'e';
+    if (f2 <= 1050) return f1 < 420 ? (level < 0.35 ? 'wq' : 'u') : 'o';
+    if (f1 < 420) return f2 < 1400 ? 'l' : 'e';
+    if (f2 < 1300) return 'o';
+    return f1 > 540 ? 'ai' : 'e';
+  }
+
+  update(dt = 1 / 60) {
     this.an.getFloatTimeDomainData(this.time);
     let sum = 0;
     for (let i = 0; i < this.time.length; i++) sum += this.time[i] * this.time[i];
     const rms = Math.sqrt(sum / this.time.length);
     const db = 20 * Math.log10(rms + 1e-9);
     const level = Math.max(0, Math.min(1, (db + 52 - (this.sensitivity - 1) * 14) / 30));
-    const t = { open: 0, wide: 0, round: 0, teeth: 0, level };
-    if (level > 0.06) {
-      this.an.getFloatFrequencyData(this.freq);
-      const low = this.band(90, 350), m1 = this.band(350, 1000), m2 = this.band(1000, 2600), hi = this.band(2600, 5000), sib = this.band(5000, 10000);
-      const tot = low + m1 + m2 + hi + sib + 1e-9;
-      t.open = Math.min(1, 0.15 + level * 1.05);
-      t.wide = Math.min(1, Math.max(0, (m2 + hi * 0.5) / tot * 2.8 - 0.25));
-      t.round = Math.min(1, Math.max(0, ((low + m1) / tot - 0.62) * 3.2)) * (1 - t.wide * 0.8);
-      const sr = (sib + hi * 0.4) / tot;
-      if (sr > 0.28) { t.teeth = Math.min(1, (sr - 0.28) * 5); t.open *= 1 - t.teeth * 0.65; t.wide = Math.max(t.wide, 0.6); t.round = 0; }
-    }
     const st = this.state;
-    for (const k of ['open', 'wide', 'round', 'teeth', 'level']) {
-      const a = t[k] > st[k] ? 0.6 : 0.28;
-      st[k] += (t[k] - st[k]) * a;
+    let v = 'rest';
+    if (level > 0.07) {
+      this.an.getFloatFrequencyData(this.freq);
+      for (let i = 0; i < this.freq.length; i++) this.mag[i] = Math.pow(10, this.freq[i] / 20);
+      v = this.classify(level);
     }
+    // a quick drop from loud to quiet looks like the lips closing (M, B, P)
+    if (this.prevLevel > 0.3 && level < this.prevLevel * 0.45) this.closeT = 0.07;
+    this.prevLevel = level;
+    if (this.closeT > 0) { this.closeT -= dt; v = 'mbp'; }
+    // don't flicker: a new shape has to show up twice in a row
+    if (v === this.cand) this.candN++; else { this.cand = v; this.candN = 1; }
+    if (this.candN >= 2 || v === 'mbp' || v === 'rest') st.viseme = v;
+    const target = st.viseme === 'rest' || st.viseme === 'mbp' ? 0 : Math.min(1, 0.25 + level);
+    st.open += (target - st.open) * (target > st.open ? 0.6 : 0.3);
+    st.level += (level - st.level) * (level > st.level ? 0.6 : 0.28);
     return st;
   }
 }
