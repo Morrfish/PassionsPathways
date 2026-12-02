@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Frame Freak</title>
+<meta name="description" content="Turn pictures into claymation characters, build scenes, animate them and make them talk.">
+<link rel="icon" href="logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bangers&family=Nunito:wght@600;800;900&display=swap">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">
+{ "imports": { "three": "./vendor/three.module.js" } }
+</script>
+</head>
+<body>
+<div id="splash" class="splash">
+  <div class="splash-film top"></div>
+  <div class="splash-inner">
+    <img src="logo.png" alt="Frame Freak" class="splash-logo" onerror="this.remove(); document.getElementById('splashWord').classList.remove('hidden')">
+    <div id="splashWord" class="splash-word hidden"><span class="w1">FRAME</span><span class="w2">FREAK</span></div>
+    <p class="splash-tag">Turn any picture into a claymation star — then make it move, talk and roll film!</p>
+    <div class="splash-btns">
+      <button class="primary big" id="splashGo">Let's make something freaky!</button>
+      <button class="ghost" id="splashHelp">How it works</button>
+    </div>
+  </div>
+  <div class="splash-film bottom"></div>
+</div>
+<header class="topbar">
+  <a class="brand" href="../index.html" title="Back to Passion Pathways"><img src="logo.png" alt="Frame Freak" class="logo" onload="this.parentNode.classList.add('has-logo')" onerror="this.remove()"><span class="word"><span class="w1">Frame</span> <span class="w2">Freak</span></span></a>
+  <nav class="tabs" role="tablist">
+    <button data-tab="create" class="active">① Make</button>
+    <button data-tab="library">② Library</button>
+    <button data-tab="scene">③ Scene</button>
+  </nav>
+  <div class="spacer"></div>
+  <button class="ghost" id="helpBtn">How it works</button>
+</header>
+
+<!-- ============ MAKE ============ -->
+<section id="tab-create" class="tab active">
+  <aside class="panel left">
+    <div class="kind-switch">
+      <button data-kind="clay" class="active" title="Puff the picture up into a 3D clay figure">3D Clay</button>
+      <button data-kind="flat" title="Keep it flat, like a paper cutout or sticker">2D Cutout</button>
+      <button data-kind="shape" title="A plain clay shape: ball, block, coil…">Clay Shape</button>
+    </div>
+
+    <div id="uploadBox" class="drop">
+      <input type="file" id="fileIn" accept="image/*" hidden>
+      <p><b>Drop a picture here</b><br>or <button class="link" id="pickFile">choose a file</button> · or paste (Ctrl+V)</p>
+      <p class="hint">Works best with one character on a plain background, or a PNG with no background.</p>
+    </div>
+
+    <div id="shapeBox" class="hidden">
+      <label>Shape</label>
+      <div class="chips" id="shapeChips"></div>
+      <label>Clay color <input type="color" id="shapeColor" value="#e4572e"></label>
+      <label>Lumpy (hand-made look) <input type="range" id="lumpy" min="0" max="1.5" step="0.05" value="0.5"></label>
+    </div>
+
+    <details open id="bgGroup">
+      <summary>Background</summary>
+      <label class="row"><input type="checkbox" id="removeBg" checked> Remove background</label>
+      <label>How much to remove <input type="range" id="tolerance" min="4" max="120" value="34"></label>
+      <label class="row"><input type="checkbox" id="trapped"> Also remove background caught inside (e.g. between arms)</label>
+      <label class="row"><input type="checkbox" id="keepLargest" checked> Keep only the main shape</label>
+      <p class="hint">Busy picture? Use a cut-out tool on the small picture (it gets bigger while a tool is on):</p>
+      <div class="row tools">
+        <button data-brush="off" class="active small" title="Clicking the picture picks a color to change">Off</button>
+        <button data-brush="trace" class="small" title="Draw a loop around the character; everything outside is cut away">&#9986; Trace around</button>
+        <button data-brush="magic" class="small" title="Click each part you want to keep (hair, face, shirt...)">&#10024; Magic pick</button>
+        <button data-brush="erase" class="small">Erase</button>
+        <button data-brush="restore" class="small">Restore</button>
+      </div>
+      <label>Brush size / magic strength <input type="range" id="brushSize" min="2" max="40" value="10"></label>
+      <button class="small ghost" id="clearBrush">Undo all cut-out edits</button>
+    </details>
+
+    <details open id="colorGroup">
+      <summary>Clay colors</summary>
+      <div class="seg" id="colorMode">
+        <button data-v="clay" class="active">Smooth clay colors</button>
+        <button data-v="photo">Keep photo detail</button>
+      </div>
+      <label>Number of clay colors <output id="colorsOut">10</output><input type="range" id="colors" min="2" max="24" value="10"></label>
+      <label>Smoothness <input type="range" id="smooth" min="0" max="6" value="2"></label>
+      <div id="palette" class="palette"></div>
+      <p class="hint">Click a swatch to change that color — or click on the picture below to pick the part you want to recolor.</p>
+      <button class="small ghost" id="resetColors">Reset colors</button>
+      <label>Hue shift <input type="range" id="hue" min="-180" max="180" value="0"></label>
+      <label>Color strength <input type="range" id="sat" min="0" max="2" step="0.05" value="1"></label>
+      <label>Brightness <input type="range" id="bright" min="-0.4" max="0.4" step="0.02" value="0"></label>
+    </details>
+
+    <details open id="shapeGroup">
+      <summary>Sculpt</summary>
+      <label>Thickness <input type="range" id="thickness" min="0.1" max="1.4" step="0.05" value="0.55"></label>
+      <label>Roundness <input type="range" id="roundness" min="0" max="1" step="0.05" value="0.7"></label>
+      <label>Back depth <input type="range" id="backDepth" min="0.1" max="1.2" step="0.05" value="0.75"></label>
+      <label>Sculpted detail <input type="range" id="detail" min="0" max="1.5" step="0.05" value="0.35"></label>
+      <div id="flatOpts" class="hidden">
+        <label class="row"><input type="checkbox" id="outline" checked> Sticker outline <input type="color" id="outlineColor" value="#ffffff"></label>
+      </div>
+    </details>
+
+    <details open>
+      <summary>Clay finish</summary>
+      <label>Fingerprints &amp; dents <input type="range" id="prints" min="0" max="1.5" step="0.05" value="0.55"></label>
+      <label>Shine <input type="range" id="shine" min="0" max="1" step="0.05" value="0.2"></label>
+      <label class="row"><input type="checkbox" id="seams" checked> Pressed-together seams between colors</label>
+    </details>
+  </aside>
+
+  <main class="stage-wrap">
+    <div id="previewView" class="view"></div>
+    <div class="view-tools">
+      <label class="row"><input type="checkbox" id="turntable" checked> Turntable</label>
+      <span id="busy" class="busy hidden">Sculpting…</span>
+    </div>
+    <div class="mask-wrap" id="maskWrap">
+      <canvas id="maskCanvas"></canvas>
+      <div class="mask-label">Cut-out (checkers = removed)</div>
+    </div>
+  </main>
+
+  <aside class="panel right">
+    <h3>Save to your library</h3>
+    <label>Name <input id="objName" placeholder="e.g. Ruby the fox"></label>
+    <label>Category <input id="objCat" list="catList" placeholder="e.g. Characters, Props, Animals"></label>
+    <datalist id="catList"></datalist>
+    <button class="primary" id="saveObj">Save to Library</button>
+    <button id="saveAdd">Save &amp; put in Scene</button>
+    <button class="ghost hidden" id="saveNew">Save as a new copy</button>
+    <button class="ghost" id="newObj">Start a new object</button>
+    <p id="editing" class="hint"></p>
+    <hr>
+    <h4>Tips</h4>
+    <ul class="tips">
+      <li><b>Thickness</b> &amp; <b>Roundness</b> decide how puffy the clay is.</li>
+      <li>Fewer <b>clay colors</b> = more like real clay.</li>
+      <li>Use the <b>Erase</b> brush on the cut-out if bits of background were left.</li>
+      <li>Drawings and cartoons work great — so do photos of toys.</li>
+    </ul>
+  </aside>
+</section>
+
+<!-- ============ LIBRARY ============ -->
+<section id="tab-library" class="tab">
+  <div class="lib-bar">
+    <input id="libSearch" placeholder="Search…">
+    <div class="chips" id="libCats"></div>
+    <select id="libSort"><option value="new">Newest</option><option value="old">Oldest</option><option value="name">A–Z</option><option value="cat">Category</option></select>
+    <div class="spacer"></div>
+    <button class="ghost" id="exportLib">Export library</button>
+    <label class="btn ghost">Import library<input type="file" id="importLib" accept=".json,application/json" hidden></label>
+  </div>
+  <div id="libGrid" class="lib-grid"></div>
+  <p id="libEmpty" class="empty hidden">Your library is empty. Go to <b>① Make</b> and upload a picture!</p>
+</section>
+
+<!-- ============ SCENE ============ -->
+<section id="tab-scene" class="tab">
+  <aside class="panel left">
+    <div class="row">
+      <select id="sceneSelect" title="Your scenes"></select>
+      <button class="small" id="newScene" title="New scene">New</button>
+      <button class="small" id="delScene" title="Delete this scene">Delete</button>
+    </div>
+    <label>Scene name <input id="sceneName"></label>
+
+    <details open>
+      <summary>Add from library</summary>
+      <select id="pickCat"></select>
+      <div id="pickGrid" class="pick-grid"></div>
+    </details>
+    <details open>
+      <summary>In this scene</summary>
+      <ul id="castList" class="cast"></ul>
+    </details>
+    <details>
+      <summary>Set &amp; lights</summary>
+      <label>Set <select id="backdrop"></select></label>
+      <label class="row">Wall <input type="color" id="wallColor"> Floor <input type="color" id="floorColor"></label>
+      <label class="btn small ghost">Use my own picture as the background<input type="file" id="bgImage" accept="image/*" hidden></label>
+      <label>Lighting <select id="lighting"></select></label>
+      <label>Light direction <input type="range" id="lightDir" min="-1" max="1" step="0.05" value="0.3"></label>
+    </details>
+    <details open>
+      <summary>Camera</summary>
+      <div class="chips" id="camPresets">
+        <button data-cam="front">Front</button><button data-cam="wide">Wide</button><button data-cam="close">Close-up</button><button data-cam="low">Low angle</button><button data-cam="top">High angle</button>
+      </div>
+      <label>During playback <select id="camMove">
+        <option value="none">Camera stays still</option><option value="push">Slow push in</option><option value="pull">Slow pull out</option><option value="pan">Pan left → right</option><option value="orbit">Circle around</option><option value="hand">Handheld wobble</option>
+      </select></label>
+    </details>
+    <details open>
+      <summary>Stop-motion look</summary>
+      <label class="row"><input type="checkbox" id="stopMotion" checked> Move in stop-motion steps</label>
+      <label>Frames per second <select id="smFps"><option>8</option><option selected>12</option><option>15</option><option>24</option></select></label>
+      <label class="row"><input type="checkbox" id="boil" checked> Clay "boil" (tiny hand-made jitter)</label>
+    </details>
+  </aside>
+
+  <main class="stage-wrap">
+    <div id="sceneView" class="view">
+      <div id="countdown" class="countdown hidden"></div>
+      <div id="recBadge" class="rec-badge hidden">● REC</div>
+      <div id="placeHint" class="place-hint hidden"></div>
+    </div>
+    <div class="transport">
+      <button id="toStart" title="Back to start (Home)">⏮</button>
+      <button id="playBtn" class="primary" title="Play / Stop (Space)">▶ Play</button>
+      <span id="timeOut" class="time">0.0s</span>
+      <input type="range" id="scrub" min="0" max="10" step="0.01" value="0">
+      <label class="row small">Length <input type="number" id="duration" min="1" max="600" step="1" value="10" style="width:4.2em">s</label>
+      <label class="row small"><input type="checkbox" id="loop" checked> Loop</label>
+    </div>
+    <div class="voicebar">
+      <button id="micBtn" title="Turn your microphone on">🎤 Mic off</button>
+      <label class="row small">Live voice → <select id="liveWho"></select></label>
+      <span class="hint">Keys 1–9 switch who's talking</span>
+      <div class="meter"><div id="micMeter"></div></div>
+      <div class="spacer"></div>
+      <button id="voiceOver" title="Plays the scene from the start and records your voice for the chosen character">🎙 Record a voice line</button>
+      <label class="btn">＋ Add audio file<input type="file" id="audioIn" accept="audio/*" hidden></label>
+      <button id="snapBtn" title="Save a picture of the scene">📷 Photo</button>
+      <button id="recBtn" class="rec" title="Record the scene as a video (with all sound)">● Record video</button>
+    </div>
+    <div id="clipList" class="clips"></div>
+  </main>
+
+  <aside class="panel right" id="inspector">
+    <p class="empty">Click a character in the scene (or in the list) to change it.</p>
+  </aside>
+</section>
+
+<div id="modal" class="modal hidden"><div class="modal-card"><button class="close" id="modalClose">✕</button><div id="modalBody"></div></div></div>
+<div id="toast" class="toast hidden"></div>
+
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
