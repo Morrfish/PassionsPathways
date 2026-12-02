@@ -19,12 +19,24 @@ window.TB = window.TB || {};
   };
 
   // ---------- battle backgrounds (BG-<REALM>-NN, -N at night) ----------
-  // Prologue Village battles use BG-PRO-01 (day) or BG-PRO-01-N (night); the drawn gradient stays everywhere else.
+  // Prologue Village: BG-PRO-01 field (BG-PRO-01-N at night), BG-PRO-03 in Quill Square, BG-PRO-04 by the Mill Pond,
+  // BG-PRO-02 inside the village's buildings. The drawn gradient stays everywhere else.
+  const PRO_BG_MAPS = new Set(["village", "bakery", "lab", "pv_inn", "pv_shop"]);
   TB.artBattleBg = (kind) => {
-    const m = TB.world && TB.world.map;
-    if (!m || !TB.MAPS || m !== TB.MAPS.village || (kind !== "grass" && kind !== "night")) return null;
+    const w = TB.world, m = w && w.map;
+    if (!m || !TB.MAPS) return null;
+    const id = Object.keys(TB.MAPS).find((k) => TB.MAPS[k] === m);
+    if (!PRO_BG_MAPS.has(id)) return null;
+    const dir = "battle_bg/prologue/";
+    if (m.indoor || kind === "lab") return img(byId(dir, "BG-PRO-02_indoor"));
+    if (kind !== "grass" && kind !== "night") return null;
     const night = kind === "night" || (TB.isNight ? TB.isNight() : false);
-    return img(byId("battle_bg/prologue/", night ? "BG-PRO-01-N_field_night" : "BG-PRO-01_field"));
+    if (night) return img(byId(dir, "BG-PRO-01-N_field_night"));
+    const tx = Math.round(w.px / 64), ty = Math.round(w.py / 64);
+    const by = (name) => img(byId(dir, name)) || img(byId(dir, "BG-PRO-01_field"));
+    if (tx >= 14 && tx <= 21 && ty >= 9 && ty <= 15) return by("BG-PRO-03_town");   // Quill Square
+    if (tx >= 2 && tx <= 10 && ty >= 18 && ty <= 26) return by("BG-PRO-04_water");  // Mill Pond
+    return img(byId(dir, "BG-PRO-01_field"));
   };
 
   // ---------- tiles ----------
