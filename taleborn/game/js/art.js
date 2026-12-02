@@ -26,6 +26,7 @@ window.TB = window.TB || {};
     const w = TB.world, m = w && w.map;
     if (!m || !TB.MAPS) return null;
     const id = Object.keys(TB.MAPS).find((k) => TB.MAPS[k] === m);
+    if (m.realm === "Sakuraden" && /^TILE-SAK-(INT-)?01$/.test(m.artKit || "")) return sakBattleBg(id, m, kind);
     if (!PRO_BG_MAPS.has(id)) return null;
     const dir = "battle_bg/prologue/";
     if (m.indoor || kind === "lab") return img(byId(dir, "BG-PRO-02_indoor"));
@@ -38,6 +39,20 @@ window.TB = window.TB || {};
     if (tx >= 2 && tx <= 10 && ty >= 18 && ty <= 26) return by("BG-PRO-04_water");  // Mill Pond
     return img(byId(dir, "BG-PRO-01_field"));
   };
+
+  // Sakuraden: BG-SAK-01 routes, 02 towns, 03 Kagemori Forest, 04 indoors, 05 Shiokaze Harbor, 06 Moonless Tunnel,
+  // 07 Ichiban Steps and Final Arc Peak (08 Yukimi snow is stored for later); -N versions at night where drawn.
+  const SAK_BG = { kagemori: "BG-SAK-03_forest", moonless: "BG-SAK-06_cave", shiokaze: "BG-SAK-05_water",
+    ichiban: "BG-SAK-07_mountain", finalarc: "BG-SAK-07_mountain", petalfall: "BG-SAK-02_town", kizuna: "BG-SAK-02_town",
+    yuugure: "BG-SAK-02_town", hinode: "BG-SAK-02_town", sf_roof: "BG-SAK-02_town" };
+  function sakBattleBg(id, m, kind) {
+    const dir = "battle_bg/sakuraden/";
+    if (m.indoor) return img(byId(dir, "BG-SAK-04_indoor"));
+    const day = SAK_BG[id] || "BG-SAK-01_field";
+    const night = kind === "night" || (TB.isNight ? TB.isNight() : false);
+    if (night) { const n = byId(dir, day.replace(/^(BG-SAK-\d+)/, "$1-N")); if (n) return img(n); }
+    return img(byId(dir, day));
+  }
 
   // ---------- tiles ----------
   const KITS = {
