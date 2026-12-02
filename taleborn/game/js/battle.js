@@ -119,7 +119,7 @@ window.TB = window.TB || {};
           }
           if (opts.trainer && B.showTrainer) {
             const tim = opts.trainer.look && TB.img(opts.trainer.look.battle);
-            if (tim) ctx.drawImage(tim, 1632 - 150, 40, 300, 400); else TB.drawPerson(opts.trainer.look, 1530, 150, "down", 0, 3.2);
+            if (tim) { const tw = tim.naturalWidth ? 400 * tim.naturalWidth / tim.naturalHeight : 300; ctx.drawImage(tim, 1632 - tw / 2, 40, tw, 400); } else TB.drawPerson(opts.trainer.look, 1530, 150, "down", 0, 3.2);
           }
           // me
           if (B.me && !B.hideMe) {
