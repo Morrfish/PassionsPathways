@@ -397,7 +397,7 @@ Your players include kids, so keep this Realm at "scary sleepover movie" level: 
 
 Planned effect kinds for later realms (written into each realm's story): field abilities (gliding, double-jumping gaps, seeing hidden Echoes in fog or the dark), alignment bonuses, a once-a-day revive, and type-encounter boosts. Each realm has 12-15 gear pieces found in quests, hidden chests, shops, trainer prizes and mini-games; see the "gear" table at the end of each realm's story file.
 
-**Gear in the Phase 1 demo:** Echoweaver Cap and Jacket (start), Baker's Scarf (Grandpa, prologue), Rival's Headband (Taro, Blossom Road), Petal Hairpin (beat Momo), Hanagasa Hat (Tailor Nuiko's pins errand), Blossom Scarf (restore all 8 blossom trees), Dojo Gi (win the Fist Seal), and Sakura Sandals, Ink Satchel, Merchant's Badge and Explorer Shorts in shops.
+**Gear in the Phase 1 demo:** Echoweaver Cap and Jacket (start; the player starts with no hat on, the Cap waits in the Wardrobe), Baker's Scarf (Grandpa, prologue), Rival's Headband (Taro, Blossom Road), Petal Hairpin (beat Momo), Hanagasa Hat (Tailor Nuiko's pins errand), Blossom Scarf (restore all 8 blossom trees), Dojo Gi (win the Fist Seal), and Sakura Sandals, Ink Satchel, Merchant's Badge and Explorer Shorts in shops.
 
 ## Debug Mode and Chapter Candy (added 2026-11-28)
 
