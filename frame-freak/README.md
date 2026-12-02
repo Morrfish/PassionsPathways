@@ -21,7 +21,7 @@ Download both from the run's **Artifacts** section (kept 90 days). The exe is no
 - **Music vs. talking** – per-clip mouth mode: Talks, Sings along (vocal-band filtered lip sync) or No mouth; imported audio that looks like music (long, without speech pauses) defaults to No mouth.
 - **Text & shapes** – titles, text boxes, speech/thought/shout bubbles, captions, banners, bursts, stars, hearts, arrows: drag, resize, rotate, double-click to type; appear/disappear times and animations; recorded into the video. Plus 3D clay text and quick clay shapes.
 - **Saving** – autosaves in the browser/app; 💾 Save project / 📂 Open project files (`.framefreak`) and "Back up everything" in the Library.
-- **YouTube** – export at YouTube HD, 720p, Shorts (vertical) or square; after recording, ▶ Upload to YouTube opens the upload page with a ready-to-copy title and description (Android: share straight to the YouTube app).
+- **YouTube** – export at YouTube HD, 720p, Shorts (vertical) or square. After recording, **📤 Post to YouTube** signs in with Google and uploads straight to the channel (title, description, tags, privacy, made-for-kids, progress bar, link) — this needs a one-time Google Client ID, see [YOUTUBE_SETUP.md](YOUTUBE_SETUP.md) and `js/config.js`. In the Windows/Android apps it saves the video and opens YouTube's upload page / share sheet instead.
 - **Extras** – per-character voice effects (robot, monster, chipmunk, deep, echo, cave, radio), 11 generated cartoon sound effects, undo/redo, and branded video export (logo in the corner, title card, "Made with Frame Freak" end card).
 - **③ Scene** – sets and lighting presets, camera presets and camera moves, 20+ stackable motions with start/end times, animated eyes/brows/mouths (moods, mouth styles, "cover drawn mouth"), real-time lip sync from the mic or audio clips (keys 1–9 switch who you're voicing), voice-over recording per character, stop-motion stepping and clay "boil", photo snapshot, and **video export** (MP4 where the browser supports it, otherwise WebM) with all the sound.
 
@@ -38,5 +38,6 @@ The microphone needs the page to be served over https (or localhost).
 - `js/audiofx.js` – voice effects and sound effects
 - `js/visemes.js`, `js/mouths.js`, `js/parts.js` – letter-sound shapes, mouth styles, PNG face parts
 - `js/timeline.js`, `js/overlays.js`, `js/project.js` – timeline, text & shapes, project files
+- `js/youtube.js`, `js/config.js` – direct YouTube upload (YouTube Data API v3 + Google sign-in)
 - `fonts3d/` – typeface fonts for 3D clay text (see `fonts3d/LICENSE.txt`)
 - `vendor/` – three.js r165 (MIT, see `vendor/THREE-LICENSE`); `fonts/` – Bangers and Nunito (SIL OFL)

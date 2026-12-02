@@ -9,6 +9,7 @@ import { textTimeline, alignedTimeline, voicedFrames, VISEMES, VISEME_SHORT } fr
 import { partsOf, openPartsEditor, getDecoded } from './parts.js';
 import { Timeline } from './timeline.js';
 import { saveProject, openBundle } from './project.js';
+import * as YT from './youtube.js';
 import { resetPartsCache } from './parts.js';
 import { OVERLAY_PRESETS, OVERLAY_SHAPES, OVERLAY_FONTS, OVERLAY_ANIMS, newOverlay, drawOverlays, hitOverlay, OverlayEditor } from './overlays.js';
 import { LipSync, mergeVoices } from './lipsync.js';
@@ -164,6 +165,7 @@ export class Studio {
     $('#saveProject').onclick = async () => { await this.saveNow(); saveProject(this.serialize()); };
     $('#openProject').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (f) this.openProjectFile(f); };
     $('#exportSize').onchange = e => { this.data.exportSize = e.target.value; this.dirty(); };
+    $('#ytSetup').onclick = () => { this.lastTake = null; this.youtubeSetup(); };
     const shp = $('#addClayShape');
     shp.innerHTML = '<option value="">＋ 3D clay shape…</option>' + Object.entries(CM.SHAPES).map(([k, v]) => `<option value="${k}">${v}</option>`).join('');
     shp.onchange = () => { const k = shp.value; shp.value = ''; if (k) this.addClayShape(k); };
@@ -1030,26 +1032,97 @@ export class Studio {
     const url = URL.createObjectURL(blob);
     const native = window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform();
     const shorts = this.data.exportSize === 'shorts';
-    const title = el('input', { value: this.data.name || 'My Frame Freak movie' });
-    const desc = el('textarea', { rows: 3 }, `${this.data.name || 'My clay movie'} — a claymation made with Frame Freak.\n\n#claymation #stopmotion #animation${shorts ? ' #shorts' : ''}`);
-    const copy = (node, what) => el('button.small', { onclick: async () => { try { await navigator.clipboard.writeText(node.value); toast(what + ' copied — paste it on YouTube.'); } catch (e) { node.select(); toast('Select it and copy (Ctrl+C).'); } } }, '📋 Copy');
+    this.lastTake = { blob, name };
+    const title = el('input', { value: ((this.data.name || 'My Frame Freak movie') + (shorts ? ' #Shorts' : '')).slice(0, 100), maxLength: 100 });
+    const desc = el('textarea', { rows: 4 }, `${this.data.name || 'My clay movie'} — a claymation made with Frame Freak.\n\n#claymation #stopmotion #animation${shorts ? ' #shorts' : ''}`);
+    const tags = el('input', { value: 'claymation, stop motion, animation, Frame Freak' });
+    const privacy = el('select', {}, el('option', { value: 'private' }, '🔒 Private (only you)'), el('option', { value: 'unlisted' }, '🔗 Unlisted (anyone with the link)'), el('option', { value: 'public' }, '🌍 Public'));
+    const kids = el('select', {}, el('option', { value: '' }, '— choose —'), el('option', { value: 'yes' }, 'Yes, it’s made for kids'), el('option', { value: 'no' }, 'No, it’s not made for kids'));
+    const status = el('div.yt-status');
+    const bar = el('div.yt-progress.hidden', {}, el('div'));
+    const copy = (node, what) => el('button.small', { onclick: async () => { try { await navigator.clipboard.writeText(node.value); toast(what + ' copied.'); } catch (e) { node.select(); toast('Select it and copy (Ctrl+C).'); } } }, '📋');
+    const postBtn = el('button.yt', {}, '📤 Post to YouTube');
+    const direct = YT.canUploadHere() && !native;
+    const setStatus = (html) => { status.innerHTML = ''; status.append(...[].concat(html)); };
+    const refreshAccount = async () => {
+      if (!direct) { setStatus(el('p.hint', {}, native || location.protocol !== 'https:' ? 'Direct posting works in the web version of Frame Freak (Google only allows sign-in there). Here, ▶ Open YouTube saves the video and opens YouTube’s upload page.' : '')); return; }
+      if (!YT.clientId()) { setStatus([el('p.hint', {}, 'To post straight to YouTube, connect Frame Freak to Google once. '), el('button.small', { onclick: () => this.youtubeSetup(() => refreshAccount()) }, '⚙ Set up YouTube')]); return; }
+      if (!YT.signedIn()) { setStatus(el('p.hint', {}, 'You’ll be asked to sign in with Google when you press Post.')); return; }
+      try {
+        const ch = await YT.myChannel();
+        setStatus([ch ? el('span.yt-ch', {}, ch.thumb ? el('img', { src: ch.thumb, alt: '' }) : null, 'Posting to ', el('b', {}, ch.title)) : el('span', {}, 'Signed in.'),
+          el('button.small.ghost', { onclick: async () => { await YT.signIn(true).catch(e => toast(e.message)); refreshAccount(); } }, 'Switch account'),
+          el('button.small.ghost', { onclick: () => { YT.signOut(); refreshAccount(); } }, 'Sign out')]);
+      } catch (e) { setStatus(el('p.hint', {}, e.message)); }
+    };
+    postBtn.onclick = async () => {
+      if (!direct) { download(blob, name); if (!native) window.open('https://www.youtube.com/upload', '_blank', 'noopener'); toast(native ? 'Pick YouTube in the share list to post it.' : 'Video saved — on the YouTube page, choose the file you just saved.', 6000); return; }
+      if (!YT.clientId()) { this.youtubeSetup(() => refreshAccount()); return; }
+      if (!title.value.trim()) return toast('Give the video a title.');
+      if (!kids.value) { kids.focus(); return toast('YouTube needs to know: is it made for kids?'); }
+      postBtn.disabled = true;
+      try {
+        await YT.signIn(false);
+        await refreshAccount();
+        bar.classList.remove('hidden'); bar.firstChild.style.width = '0%';
+        postBtn.textContent = 'Uploading…';
+        const res = await YT.uploadVideo(blob, {
+          title: title.value.trim(), description: desc.value, privacy: privacy.value, madeForKids: kids.value === 'yes',
+          tags: tags.value.split(',').map(t => t.trim()).filter(Boolean).slice(0, 30),
+        }, p => { bar.firstChild.style.width = Math.round(p * 100) + '%'; postBtn.textContent = `Uploading… ${Math.round(p * 100)}%`; });
+        bar.classList.add('hidden');
+        postBtn.textContent = '✅ Posted!';
+        setStatus([el('p', {}, '🎉 It’s on YouTube! ', el('a', { href: res.url, target: '_blank', rel: 'noopener' }, res.url)),
+          el('p.hint', {}, res.privacy === 'private' && privacy.value !== 'private'
+            ? 'YouTube kept it Private for now (new apps start that way). Open it in YouTube Studio and switch it to ' + (privacy.value === 'public' ? 'Public' : 'Unlisted') + '. YouTube may take a few minutes to finish processing.'
+            : 'YouTube may take a few minutes to finish processing it.'),
+          el('a.btn.small', { href: res.studio, target: '_blank', rel: 'noopener' }, 'Open in YouTube Studio')]);
+      } catch (e) {
+        bar.classList.add('hidden'); postBtn.disabled = false; postBtn.textContent = '📤 Try posting again';
+        setStatus(el('p.yt-err', {}, '⚠ ' + e.message));
+      }
+    };
     modal(el('div', {},
       el('h3', {}, '🎬 Your Frame Freak movie'),
       el('video', { src: url, controls: true, autoplay: true }),
+      el('div.btnrow', {}, el('button.primary', { onclick: () => download(blob, name) }, native ? '⬇ Save or share video' : '⬇ Download video')),
+      el('div.yt-box', {},
+        el('h4', {}, el('span.yt-logo', {}, '▶'), ' Post to YouTube'),
+        el('label', {}, 'Title', el('div.row', {}, title, copy(title, 'Title'))),
+        el('label', {}, 'Description', desc),
+        el('label', {}, 'Tags (separate with commas)', tags),
+        el('div.grid2', {}, el('label', {}, 'Who can watch', privacy), el('label', {}, 'Made for kids? (required)', kids)),
+        el('div.btnrow', {}, postBtn, direct ? null : el('button.small', { onclick: () => { download(blob, name); window.open('https://www.youtube.com/upload', '_blank', 'noopener'); } }, '▶ Open YouTube')),
+        bar, status,
+        el('p.hint', {}, (ext === 'webm' ? 'WebM file — YouTube accepts it. ' : 'MP4 file. ') +
+          (shorts ? 'Tall videos up to 3 minutes become YouTube Shorts.' : 'Pick “YouTube Shorts” under Video export to make a tall Short.') +
+          ' Only post with an account you’re allowed to use, and answer “Made for kids” honestly — it’s the law (COPPA).'))));
+    refreshAccount();
+  }
+
+  youtubeSetup(onDone) {
+    const inp = el('input', { value: YT.clientId(), placeholder: '1234567890-abc123.apps.googleusercontent.com' });
+    const origin = location.origin;
+    modal(el('div', {},
+      el('h3', {}, '⚙ Connect Frame Freak to YouTube'),
+      el('p', {}, 'YouTube only accepts uploads from apps registered with Google. You do this once (about 10 minutes, free):'),
+      el('ol', {},
+        el('li', {}, 'Go to ', el('a', { href: 'https://console.cloud.google.com/projectcreate', target: '_blank', rel: 'noopener' }, 'Google Cloud Console'), ' and make a project called “Frame Freak”.'),
+        el('li', {}, 'Turn on the ', el('a', { href: 'https://console.cloud.google.com/apis/library/youtube.googleapis.com', target: '_blank', rel: 'noopener' }, 'YouTube Data API v3'), '.'),
+        el('li', {}, 'Set up the ', el('b', {}, 'OAuth consent screen'), ': External, app name “Frame Freak”, and under ', el('b', {}, 'Test users'), ' add the Google account(s) that will post.'),
+        el('li', {}, 'In ', el('b', {}, 'Credentials'), ' → Create credentials → ', el('b', {}, 'OAuth client ID'), ' → ', el('b', {}, 'Web application'), '. Under ', el('b', {}, 'Authorized JavaScript origins'), ' add: ', el('code', {}, origin)),
+        el('li', {}, 'Copy the ', el('b', {}, 'Client ID'), ' and paste it here:')),
+      el('label', {}, 'Client ID', inp),
+      el('p.hint', {}, 'A Client ID isn’t a password — it just tells Google which app is asking. It’s saved in this browser. To set it for everyone, put it in frame-freak/js/config.js. New apps’ uploads start out Private until you make them public in YouTube Studio (or Google reviews the app). Full guide: frame-freak/YOUTUBE_SETUP.md.'),
       el('div.btnrow', {},
-        el('button.primary', { onclick: () => download(blob, name) }, native ? '⬇ Save or share video' : '⬇ Download video'),
-        el('button.yt', { onclick: () => {
-          if (native) { download(blob, name); toast('Pick YouTube in the share list to post it.'); return; }
-          download(blob, name);
-          window.open('https://www.youtube.com/upload', '_blank', 'noopener');
-          toast('Video downloaded — on the YouTube page, choose the file you just saved.', 6000);
-        } }, '▶ Upload to YouTube')),
-      el('h4', {}, 'For YouTube'),
-      el('label', {}, 'Title', el('div.row', {}, title, copy(title, 'Title'))),
-      el('label', {}, 'Description', desc, copy(desc, 'Description')),
-      el('p.hint', {}, (ext === 'webm' ? 'Saved as WebM — YouTube accepts it. ' : 'Saved as MP4. ') +
-        (shorts ? 'Vertical videos up to 3 minutes become YouTube Shorts automatically.' : 'Pick the “YouTube Shorts” size under Video export to make a vertical Short.') +
-        ' Remember: use a YouTube account you’re allowed to post from, and set it to “Made for kids” if it is.')));
+        el('button.primary', { onclick: () => {
+          const v = inp.value.trim();
+          if (v && !YT.looksLikeClientId(v)) return toast('That doesn’t look like a Client ID (it ends in .apps.googleusercontent.com).');
+          YT.setClientId(v); toast(v ? 'YouTube connected. Press Post to sign in.' : 'YouTube Client ID removed.');
+          if (this.lastTake) this.showTake(this.lastTake.blob); else closeModal();
+          onDone && onDone();
+        } }, 'Save'),
+        this.lastTake ? el('button', { onclick: () => this.showTake(this.lastTake.blob) }, 'Back to my video') : null)));
   }
 
   async voiceOver(whoUid, from = 0) {
