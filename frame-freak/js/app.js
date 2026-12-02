@@ -22,7 +22,10 @@ const HELP = `
   <li><b>Voices</b> — turn on the 🎤 mic and talk: the mouth moves in real time. Press <b>1–9</b> to switch which character you are voicing.
     <b>🎙 Record a voice line</b> plays the scene and saves your voice for that character, so you can record each character one at a time.
     You can also add audio files (songs, sound effects, recorded voices) and choose whose mouth they move.</li>
-  <li><b>● Record video</b> — counts down, plays the scene from the start and saves a movie with all the sound (live mic too).</li>
+  <li><b>Voice effects</b> — give each character a robot, monster, chipmunk, deep, echo, cave or radio voice (in its Voice panel). Tick <b>🎧 Hear me</b> to hear it while you talk (use headphones).</li>
+  <li><b>Sound effects</b> — pick boing, pop, whoosh, drum roll and more from the <b>＋ Sound effect</b> menu; they land at the current time.</li>
+  <li><b>● Record video</b> — counts down, shows a title card, plays the scene from the start and saves a movie (MP4 where supported) with all the sound, your logo in the corner and a “Made with Frame Freak” ending. Turn those on/off under <b>Video export</b>.</li>
+  <li><b>Undo / redo</b> — ↶ ↷ buttons or Ctrl+Z / Ctrl+Y in the scene.</li>
 </ol>
 <h3>Tips</h3>
 <ul>
@@ -51,6 +54,11 @@ class App {
     $('#splashGo').onclick = hideSplash;
     $('#splashHelp').onclick = () => { hideSplash(); modal(HELP); };
     window.addEventListener('beforeunload', () => this.studio.saveNow());
+    const desk = window.frameFreakDesktop;
+    if (desk) {
+      desk.onFlush(() => this.studio.saveNow().finally(() => desk.flushed()));
+      desk.ready();
+    }
   }
   async loadObjects() {
     this.objects = await DB.all('objects');

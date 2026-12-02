@@ -1,3 +1,7 @@
+@font-face { font-family: "Bangers"; src: url(fonts/bangers.woff2) format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Nunito"; src: url(fonts/nunito-600.woff2) format("woff2"); font-weight: 400 600; font-display: swap; }
+@font-face { font-family: "Nunito"; src: url(fonts/nunito-800.woff2) format("woff2"); font-weight: 700 800; font-display: swap; }
+@font-face { font-family: "Nunito"; src: url(fonts/nunito-900.woff2) format("woff2"); font-weight: 900; font-display: swap; }
 :root {
   --bg: #1a0f2b; --panel: #261540; --panel2: #34205a; --line: #4c3378;
   --ink: #fbf4ff; --mut: #c4b2e0; --accent: #ff7a1a; --accent2: #ffc21a; --good: #a6d82b; --rec: #ff3d7f;
@@ -120,6 +124,7 @@ summary { cursor: pointer; font-weight: 700; color: var(--ink); padding: 2px 0; 
 .transport input[type=range] { flex: 1; min-width: 120px; }
 .transport label, .voicebar label { margin: 0; }
 .voicebar select { width: auto; }
+button:disabled { opacity: .4; cursor: default; }
 .time { font-variant-numeric: tabular-nums; min-width: 52px; color: var(--accent2); font-weight: 700; }
 .meter { width: 70px; height: 8px; background: #2a1946; border-radius: 4px; overflow: hidden; }
 #micMeter { height: 100%; width: 0; background: linear-gradient(90deg, var(--good), var(--accent2), var(--rec)); transition: width .05s; }
@@ -193,7 +198,9 @@ button.active { background: var(--accent2); color: #2a1a00; border-color: var(--
 .cast li.sel { outline-color: var(--slime); }
 
 .brand.has-logo .word { display: none; }
-.brand.has-logo .logo { height: 56px; margin: -4px 0; }
+.brand.has-logo .logo { height: 72px; margin: 0; }
+.topbar:has(.brand.has-logo) { height: 80px; }
+body:has(.brand.has-logo) .tab { height: calc(100% - 80px); }
 
 /* splash */
 .splash { position: fixed; inset: 0; z-index: 100; display: flex; flex-direction: column; align-items: center; justify-content: center;

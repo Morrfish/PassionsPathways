@@ -10,6 +10,7 @@ import { MOTIONS, evalMotions } from './motions.js';
 import { BACKDROPS, LIGHTS, buildBackdrop, applyLighting } from './backdrops.js';
 import * as IP from './imageproc.js';
 import { $, $$, el, toast, modal, download } from './ui.js';
+import { VOICE_FX, FX_RATE, SFX, makeFx, renderSfx } from './audiofx.js';
 
 const CAMS = {
   front: { pos: [0, 1.7, 9], tgt: [0, 1.1, 0] },
@@ -24,6 +25,7 @@ function newSceneData(name = 'My scene') {
     backdrop: 'room', wall: '', floor: '', bgImage: null, lighting: 'sunny', lightDir: 0.3,
     camMove: 'none', stopMotion: true, fps: 12, boil: true, duration: 10, loop: true,
     camera: { pos: CAMS.front.pos, tgt: CAMS.front.tgt }, cast: [], clips: [],
+    brandLogo: true, titleCard: true, endCard: true,
   };
 }
 
@@ -89,6 +91,7 @@ export class Studio {
       this.update(dt);
       orbit.update();
       r.render(sc, cam);
+      if (this.compositing) this.drawComposite();
     };
     requestAnimationFrame(loop);
   }
@@ -120,6 +123,20 @@ export class Studio {
     $('#micBtn').onclick = () => this.toggleMic();
     $('#liveWho').onchange = e => { this.liveWho = e.target.value; this.renderCast(); };
     $('#voiceOver').onclick = () => this.voiceOver();
+    $('#vLogo').onchange = e => { this.data.brandLogo = e.target.checked; this.dirty(); };
+    $('#vTitle').onchange = e => { this.data.titleCard = e.target.checked; this.dirty(); };
+    $('#vEnd').onchange = e => { this.data.endCard = e.target.checked; this.dirty(); };
+    $('#hearMe').onchange = () => this.rebuildMicFx(true);
+    $('#undoBtn').onclick = () => this.undo();
+    $('#redoBtn').onclick = () => this.redo();
+    const sfx = $('#sfxSel');
+    sfx.innerHTML = '<option value="">＋ Sound effect…</option>' + Object.entries(SFX).map(([k, v]) => `<option value="${k}">${v}</option>`).join('');
+    sfx.onchange = async () => {
+      const k = sfx.value; sfx.value = ''; if (!k) return;
+      const blob = await renderSfx(k);
+      this.addAudio(blob, SFX[k], '', +this.t.toFixed(2));
+    };
+    this.logoImg = new Image(); this.logoImg.src = 'logo.png';
     $('#audioIn').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) this.addAudio(f, f.name.replace(/\.[^.]+$/, '')); };
     $('#snapBtn').onclick = () => this.snapshot();
     $('#recBtn').onclick = () => this.recordVideo();
@@ -180,7 +197,9 @@ export class Studio {
     this.loading = false;
     if (missing) toast(`${missing} object(s) in this scene were deleted from the library and were skipped.`);
     this.select(null);
+    $('#vLogo').checked = this.data.brandLogo !== false; $('#vTitle').checked = this.data.titleCard !== false; $('#vEnd').checked = this.data.endCard !== false;
     this.renderCast(); this.renderClips(); this.refreshSceneList();
+    this.history = [this.snapshotString()]; this.histIdx = 0; this.updateUndoButtons();
   }
 
   serialize() {
@@ -191,8 +210,47 @@ export class Studio {
     d.updated = Date.now();
     return d;
   }
+  snapshotString() {
+    this.readTransform();
+    return JSON.stringify({ cast: this.instances.map(i => i.d), clips: this.data.clips });
+  }
+  pushHistory() {
+    if (this.loading || this.restoring || !this.history) return;
+    const s = this.snapshotString();
+    if (s === this.history[this.histIdx]) return;
+    this.history = this.history.slice(0, this.histIdx + 1);
+    this.history.push(s);
+    if (this.history.length > 60) this.history.shift();
+    this.histIdx = this.history.length - 1;
+    this.updateUndoButtons();
+  }
+  updateUndoButtons() {
+    $('#undoBtn').disabled = !this.history || this.histIdx <= 0;
+    $('#redoBtn').disabled = !this.history || this.histIdx >= this.history.length - 1;
+  }
+  undo() { if (this.history && this.histIdx > 0) { this.histIdx--; this.restore(this.history[this.histIdx]); } }
+  redo() { if (this.history && this.histIdx < this.history.length - 1) { this.histIdx++; this.restore(this.history[this.histIdx]); } }
+  async restore(str) {
+    clearTimeout(this.histTimer);
+    this.restoring = true;
+    const snap = JSON.parse(str);
+    const selUid = this.selected?.d.uid;
+    this.stop();
+    for (const i of [...this.instances]) this.removeInstance(i, true);
+    this.loading = true;
+    for (const c of snap.cast) await this.addInstance(c.objId, c, true);
+    this.loading = false;
+    this.data.clips = snap.clips;
+    this.select(this.instances.find(i => i.d.uid === selUid) || null);
+    this.renderCast(); this.renderClips();
+    this.restoring = false;
+    this.updateUndoButtons();
+    clearTimeout(this.saveTimer); this.saveTimer = setTimeout(() => this.saveNow(), 600);
+  }
+
   dirty() {
     if (this.loading || !this.data) return;
+    if (!this.restoring) { clearTimeout(this.histTimer); this.histTimer = setTimeout(() => this.pushHistory(), 350); }
     clearTimeout(this.saveTimer);
     this.saveTimer = setTimeout(() => this.saveNow(), 1200);
   }
@@ -377,6 +435,7 @@ export class Studio {
       CM.clayNormalMap().offset.set(Math.random(), Math.random());
     }
     // voices
+    if (this.micSrc) this.rebuildMicFx(false);
     const micV = this.micSync ? this.micSync.update() : null;
     if (micV) $('#micMeter').style.width = (micV.level * 100) + '%';
     for (const inst of this.instances) {
@@ -447,13 +506,16 @@ export class Studio {
     this.playT0 = from; this.playC0 = now; this.t = from;
     for (const c of this.data.clips) {
       const buf = this.buffers.get(c.audioId); if (!buf) continue;
-      if (c.start + buf.duration <= from) continue;
-      const src = ac.createBufferSource(); src.buffer = buf;
-      const g = ac.createGain(); g.gain.value = c.vol ?? 1;
-      src.connect(g); g.connect(this.master);
       const inst = this.instances.find(i => i.d.uid === c.who);
-      if (inst) g.connect(this.syncFor(inst).input);
-      src.start(now + Math.max(0, c.start - from), Math.max(0, from - c.start));
+      const fx = inst?.d.voiceFx || 'none', rate = FX_RATE[fx] || 1;
+      if (c.start + buf.duration / rate <= from) continue;
+      const src = ac.createBufferSource(); src.buffer = buf; src.playbackRate.value = rate;
+      const g = ac.createGain(); g.gain.value = c.vol ?? 1;
+      const chain = makeFx(ac, fx);
+      src.connect(g); g.connect(chain.input); chain.output.connect(this.master);
+      if (inst) chain.output.connect(this.syncFor(inst).input);
+      src.start(now + Math.max(0, c.start - from), Math.max(0, from - c.start) * rate);
+      src.onended = () => chain.stop();
       this.nodes.push(src);
     }
     this.playing = true;
@@ -478,6 +540,7 @@ export class Studio {
     if (this.micStream) {
       this.micStream.getTracks().forEach(t => t.stop());
       this.micSrc.disconnect(); this.micStream = null; this.micSync = null;
+      if (this.micFx) { this.micFx.stop(); this.micFx = null; this.micFxKey = null; }
       $('#micBtn').textContent = '🎤 Mic off'; $('#micBtn').classList.remove('on'); $('#micMeter').style.width = '0';
       return false;
     }
@@ -488,13 +551,61 @@ export class Studio {
       this.micSrc = ac.createMediaStreamSource(this.micStream);
       this.micSync = new LipSync(ac);
       this.micSrc.connect(this.micSync.input);
-      this.micSrc.connect(this.recDest);
+      this.rebuildMicFx(true);
       if (!this.liveWho) this.liveWho = (this.selected || this.instances[0])?.d.uid || '';
       $('#micBtn').textContent = '🎤 Mic on'; $('#micBtn').classList.add('on');
       this.renderCast();
       toast('Mic is on — talk and watch the mouth move! Press 1–9 to switch characters.');
       return true;
     } catch (e) { console.error(e); toast('Could not use the microphone. Check your browser permission.'); return false; }
+  }
+
+  // live mic -> (voice effect of whoever is talking) -> recording (+ headphones if "Hear me" is on)
+  rebuildMicFx(force) {
+    if (!this.micSrc) return;
+    const inst = this.instances.find(i => i.d.uid === this.liveWho);
+    const fx = inst?.d.voiceFx || 'none';
+    const hear = $('#hearMe').checked;
+    const key = fx + '|' + hear;
+    if (!force && key === this.micFxKey) return;
+    if (this.micFx) { this.micFx.stop(); try { this.micFx.output.disconnect(); } catch (e) { /* */ } }
+    try { this.micSrc.disconnect(this.recDest); } catch (e) { /* not connected */ }
+    this.micFx = makeFx(this.ac, fx);
+    this.micSrc.connect(this.micFx.input);
+    this.micFx.output.connect(this.recDest);
+    if (hear) this.micFx.output.connect(this.ac.destination);
+    this.micFxKey = key;
+  }
+
+  // ---------- branded recording: logo bug, title card and end card ----------
+  drawComposite() {
+    const c = this.renderer.domElement, rc = this.rc, g = this.rcx;
+    if (rc.width !== c.width || rc.height !== c.height) { rc.width = c.width; rc.height = c.height; }
+    const W = rc.width, H = rc.height, logo = this.logoImg, hasLogo = logo && logo.complete && logo.naturalWidth;
+    if (this.card) {
+      const k = Math.min(1, (performance.now() - this.card.t0) / 700);
+      const bounce = 1 + Math.sin(k * Math.PI) * 0.08;
+      const gr = g.createRadialGradient(W / 2, H * 0.42, 10, W / 2, H / 2, Math.max(W, H) * 0.7);
+      gr.addColorStop(0, '#4a1d7a'); gr.addColorStop(0.6, '#1d0b36'); gr.addColorStop(1, '#0d0518');
+      g.fillStyle = gr; g.fillRect(0, 0, W, H);
+      const lh = H * 0.62 * k * bounce;
+      if (hasLogo) { const lw = lh * logo.naturalWidth / logo.naturalHeight; g.drawImage(logo, (W - lw) / 2, H * 0.06 + (H * 0.62 - lh) / 2, lw, lh); }
+      g.textAlign = 'center'; g.lineJoin = 'round';
+      const text = this.card.type === 'title' ? (this.data.name || '') : 'Made with Frame Freak';
+      const fs = Math.round(H * (hasLogo ? 0.085 : 0.13));
+      g.font = `${fs}px Bangers, Impact, sans-serif`;
+      g.globalAlpha = k;
+      const y = hasLogo ? H * 0.86 : H * 0.55;
+      g.lineWidth = fs * 0.14; g.strokeStyle = '#1a0726'; g.strokeText(text, W / 2, y);
+      g.fillStyle = this.card.type === 'title' ? '#ffc21a' : '#a6d82b'; g.fillText(text, W / 2, y);
+      g.globalAlpha = 1;
+      return;
+    }
+    g.drawImage(c, 0, 0);
+    if (this.data.brandLogo !== false && hasLogo) {
+      const lw = W * 0.13, lh = lw * logo.naturalHeight / logo.naturalWidth;
+      g.globalAlpha = 0.92; g.drawImage(logo, W - lw - W * 0.015, H - lh - W * 0.015, lw, lh); g.globalAlpha = 1;
+    }
   }
 
   countdown(n = 3) {
@@ -519,7 +630,9 @@ export class Studio {
     this.ensureAudio(); await this.ac.resume();
     this.wasSelected = this.selected; this.transform.detach(); this.setPlace(null);
     await this.countdown();
-    const stream = this.renderer.domElement.captureStream(30);
+    if (!this.rc) { this.rc = document.createElement('canvas'); this.rcx = this.rc.getContext('2d'); }
+    this.compositing = true; this.drawComposite();
+    const stream = this.rc.captureStream(30);
     this.recDest.stream.getAudioTracks().forEach(t => stream.addTrack(t));
     const mime = this.pickMime('video');
     const rec = new MediaRecorder(stream, mime ? { mimeType: mime, videoBitsPerSecond: 8_000_000 } : {});
@@ -529,16 +642,26 @@ export class Studio {
     rec.start(250);
     this.recorder = rec;
     $('#recBadge').classList.remove('hidden'); $('#recBtn').classList.add('on'); $('#recBtn').textContent = '■ Stop recording';
+    if (this.data.titleCard !== false) {
+      this.card = { type: 'title', t0: performance.now() };
+      await new Promise(r => setTimeout(r, 2200));
+      this.card = null;
+      if (this.recorder !== rec) return;
+    }
     await this.play(0);
   }
 
   finishTake() {
-    const rec = this.recorder; if (!rec) return;
-    this.recorder = null;
-    try { rec.stop(); } catch (e) { /* ignore */ }
+    const rec = this.recorder; if (!rec || this.ending) return;
+    this.ending = true;
     this.stop();
-    $('#recBadge').classList.add('hidden'); $('#recBtn').classList.remove('on'); $('#recBtn').textContent = '● Record video';
-    if (this.wasSelected) this.select(this.wasSelected);
+    const done = () => {
+      this.recorder = null; this.ending = false; this.card = null; this.compositing = false;
+      try { rec.stop(); } catch (e) { /* ignore */ }
+      $('#recBadge').classList.add('hidden'); $('#recBtn').classList.remove('on'); $('#recBtn').textContent = '● Record video';
+      if (this.wasSelected) this.select(this.wasSelected);
+    };
+    if (this.data.endCard !== false) { this.card = { type: 'end', t0: performance.now() }; setTimeout(done, 2200); } else done();
   }
 
   showTake(blob) {
@@ -611,6 +734,8 @@ export class Studio {
     if (this.app.tab !== 'scene') return;
     const tag = (e.target.tagName || '').toLowerCase();
     if (tag === 'input' || tag === 'select' || tag === 'textarea') return;
+    if ((e.ctrlKey || e.metaKey) && (e.key === 'z' || e.key === 'Z')) { e.preventDefault(); if (e.shiftKey) this.redo(); else this.undo(); return; }
+    if ((e.ctrlKey || e.metaKey) && (e.key === 'y' || e.key === 'Y')) { e.preventDefault(); this.redo(); return; }
     if (e.code === 'Space') { e.preventDefault(); $('#playBtn').click(); return; }
     if (e.key === 'Home') { $('#toStart').click(); return; }
     if (e.key === 'Escape') { if (this.place) this.setPlace(null); else this.select(null); return; }
@@ -774,6 +899,7 @@ export class Studio {
         el('label.btn.small', {}, '＋ Audio file', el('input', { type: 'file', accept: 'audio/*', hidden: true, onchange: e => { const fl = e.target.files[0]; if (fl) this.addAudio(fl, fl.name.replace(/\.[^.]+$/, ''), d.uid); } })),
       ),
       el('p.hint', {}, clipsFor ? `${clipsFor} voice clip(s) belong to this character.` : 'No voice clips yet.'),
+      select('Voice effect', VOICE_FX, d.voiceFx || 'none', v => { d.voiceFx = v; this.dirty(); toast(FX_RATE[v] ? 'Pitch changes apply to recorded lines and audio files; your live mic gets the tone.' : 'Voice effect set.'); }),
       range('Mouth sensitivity', d.sens ?? 1, 0.3, 2.5, 0.05, v => { d.sens = v; this.dirty(); }),
       el('p.hint', {}, 'Tip: the “Talk bounce” motion makes the whole body bob while it talks.'),
     ));

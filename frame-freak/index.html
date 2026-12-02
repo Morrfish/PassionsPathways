@@ -6,8 +6,6 @@
 <title>Frame Freak</title>
 <meta name="description" content="Turn pictures into claymation characters, build scenes, animate them and make them talk.">
 <link rel="icon" href="logo.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bangers&family=Nunito:wght@600;800;900&display=swap">
 <link rel="stylesheet" href="style.css">
 <script type="importmap">
 { "imports": { "three": "./vendor/three.module.js" } }
@@ -197,6 +195,13 @@
       </select></label>
     </details>
     <details open>
+      <summary>Video export</summary>
+      <label class="row"><input type="checkbox" id="vLogo" checked> Frame Freak logo in the corner</label>
+      <label class="row"><input type="checkbox" id="vTitle" checked> Title card at the start (scene name)</label>
+      <label class="row"><input type="checkbox" id="vEnd" checked> “Made with Frame Freak” at the end</label>
+      <p class="hint">Press <b>● Record video</b> below — you get an MP4 (or WebM) to download.</p>
+    </details>
+    <details open>
       <summary>Stop-motion look</summary>
       <label class="row"><input type="checkbox" id="stopMotion" checked> Move in stop-motion steps</label>
       <label>Frames per second <select id="smFps"><option>8</option><option selected>12</option><option>15</option><option>24</option></select></label>
@@ -211,6 +216,8 @@
       <div id="placeHint" class="place-hint hidden"></div>
     </div>
     <div class="transport">
+      <button id="undoBtn" title="Undo (Ctrl+Z)" disabled>↶</button>
+      <button id="redoBtn" title="Redo (Ctrl+Y)" disabled>↷</button>
       <button id="toStart" title="Back to start (Home)">⏮</button>
       <button id="playBtn" class="primary" title="Play / Stop (Space)">▶ Play</button>
       <span id="timeOut" class="time">0.0s</span>
@@ -223,9 +230,11 @@
       <label class="row small">Live voice → <select id="liveWho"></select></label>
       <span class="hint">Keys 1–9 switch who's talking</span>
       <div class="meter"><div id="micMeter"></div></div>
+      <label class="row small" title="Hear your voice effect through headphones"><input type="checkbox" id="hearMe"> 🎧 Hear me</label>
       <div class="spacer"></div>
       <button id="voiceOver" title="Plays the scene from the start and records your voice for the chosen character">🎙 Record a voice line</button>
       <label class="btn">＋ Add audio file<input type="file" id="audioIn" accept="audio/*" hidden></label>
+      <select id="sfxSel" title="Add a cartoon sound effect at the current time"></select>
       <button id="snapBtn" title="Save a picture of the scene">📷 Photo</button>
       <button id="recBtn" class="rec" title="Record the scene as a video (with all sound)">● Record video</button>
     </div>
