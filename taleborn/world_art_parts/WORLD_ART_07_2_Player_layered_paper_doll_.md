@@ -1699,6 +1699,38 @@ _Gear piece GEAR-HOL-15 (Hollowmere). Icon: GEAR-HOL-15 in Section 7._
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. EDIT of the uploaded guide image PLY-GUIDE-P (one flat green body in the battle/menu pose). Keep the image size and the green body exactly where it is. Draw ONLY the following on top of it: ONLY the Monster-Hunter Coat, worn on the torso and arms (over the shirt): a monster-hunter coat in Hollowmere style (design it from its name; in the game it gives: Hunter's Instinct: the first photo of a species you've never photographed counts as two (in Hollowmere)). Realm style: Hollowmere (misty green, swamp brown, moonlight blue and campfire orange). An original design, no famous character's costume or emblem. Draw it in full color. Leave everything else untouched.
 ```
 
+**PLY-GEAR-HOL-16-W: Gear: Tinfoil Hat (Head), overworld layer**  
+Final size: 384 x 576. File: `assets/player/PLY-GEAR-HOL-16-W.png`  
+_Gear piece GEAR-HOL-16 (Hollowmere). Icon: GEAR-HOL-16 in Section 7._
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. EDIT of the uploaded guide image PLY-GUIDE-W (3 x 3 cells, a flat green body in every cell). Keep the image size, the cells and the green body exactly where they are. Draw ONLY the following on top of the green body in every one of the 9 frames, matching each frame's direction and step: ONLY the Tinfoil Hat, worn on the head (over the hair; hats hide the hair top): a tinfoil hat in Hollowmere style (design it from its name; in the game it gives: +10% EXP for Mind-type Echoes. Also blocks mind rays. Probably.). Realm style: Hollowmere (misty green, swamp brown, moonlight blue and campfire orange). An original design, no famous character's costume or emblem. Draw it in full color. Leave everything else untouched.
+```
+
+**PLY-GEAR-HOL-16-P: Gear: Tinfoil Hat (Head), pose layer**  
+Final size: 512 x 768. File: `assets/player/PLY-GEAR-HOL-16-W_pose.png`  
+_Gear piece GEAR-HOL-16 (Hollowmere). Icon: GEAR-HOL-16 in Section 7._
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. EDIT of the uploaded guide image PLY-GUIDE-P (one flat green body in the battle/menu pose). Keep the image size and the green body exactly where it is. Draw ONLY the following on top of it: ONLY the Tinfoil Hat, worn on the head (over the hair; hats hide the hair top): a tinfoil hat in Hollowmere style (design it from its name; in the game it gives: +10% EXP for Mind-type Echoes. Also blocks mind rays. Probably.). Realm style: Hollowmere (misty green, swamp brown, moonlight blue and campfire orange). An original design, no famous character's costume or emblem. Draw it in full color. Leave everything else untouched.
+```
+
+**PLY-GEAR-HOL-17-W: Gear: Hunter's Trophy Cord (Accessory), overworld layer**  
+Final size: 384 x 576. File: `assets/player/PLY-GEAR-HOL-17-W.png`  
+_Gear piece GEAR-HOL-17 (Hollowmere). Icon: GEAR-HOL-17 in Section 7._
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. EDIT of the uploaded guide image PLY-GUIDE-W (3 x 3 cells, a flat green body in every cell). Keep the image size, the cells and the green body exactly where they are. Draw ONLY the following on top of the green body in every one of the 9 frames, matching each frame's direction and step: ONLY the Hunter's Trophy Cord, worn as a small accessory (neck, wrist, belt or chest): a hunter's trophy cord in Hollowmere style (design it from its name; in the game it gives: +10% EXP for Shadow-type Echoes). Realm style: Hollowmere (misty green, swamp brown, moonlight blue and campfire orange). An original design, no famous character's costume or emblem. Draw it in full color. Leave everything else untouched.
+```
+
+**PLY-GEAR-HOL-17-P: Gear: Hunter's Trophy Cord (Accessory), pose layer**  
+Final size: 512 x 768. File: `assets/player/PLY-GEAR-HOL-17-W_pose.png`  
+_Gear piece GEAR-HOL-17 (Hollowmere). Icon: GEAR-HOL-17 in Section 7._
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. EDIT of the uploaded guide image PLY-GUIDE-P (one flat green body in the battle/menu pose). Keep the image size and the green body exactly where it is. Draw ONLY the following on top of it: ONLY the Hunter's Trophy Cord, worn as a small accessory (neck, wrist, belt or chest): a hunter's trophy cord in Hollowmere style (design it from its name; in the game it gives: +10% EXP for Shadow-type Echoes). Realm style: Hollowmere (misty green, swamp brown, moonlight blue and campfire orange). An original design, no famous character's costume or emblem. Draw it in full color. Leave everything else untouched.
+```
+
 ### Gear The Midnight Marquee
 
 **PLY-GEAR-MAR-01-W: Gear: Double-Feature 3D Glasses (Head), overworld layer**  

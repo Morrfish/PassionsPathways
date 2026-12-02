@@ -37,6 +37,7 @@ STORY = os.path.join(ROOT, "story")
 sys.path.insert(0, HERE)
 import build_roster as BR  # noqa: E402  (REGIONS, CODES, SOVEREIGNS, LINES, ORIGIN)
 import landmarks  # noqa: E402
+import npc_designs  # noqa: E402  (hand-written unique NPC looks)
 LANDMARKS = landmarks.LANDMARKS
 
 OUT_MD = os.path.join(ROOT, "WORLD_ART_PROMPTS.md")
@@ -1064,7 +1065,8 @@ def build_npcs(by_realm, generic_roles, trainers):
         style = f"Realm: {rname} ({REALM_STYLE[code]}). Realm colors: {pal}."
         if code == "TOO":
             style += " Characters from the black-and-white areas (Flickerlot, Gigglesburg, Whistle Lane, the Velvet Crackle) are drawn in greys only, like an old cartoon."
-        npcs = list(reg.values())
+        # people with a Section 0 art ID of their own (tools/npc_designs.py OPENING_NEW) are not numbered again here
+        npcs = [x for x in reg.values() if (code, x.display) not in npc_designs.SECTION0_PEOPLE]
         order = {"main": 0, "named": 1, "class": 2}
         npcs.sort(key=lambda x: (order.get(x.cast[3], 1) if x.cast else 3, -x.lines))
         major, minor = [], []
@@ -1078,6 +1080,7 @@ def build_npcs(by_realm, generic_roles, trainers):
             num += 1
             nid = f"NPC-{code}-{num:03d}"
             who, desc = npc_text(npc, rname)
+            desc = npc_designs.design_text(npc.display, code) or desc
             tier = npc.cast[3] if npc.cast else "named"
             label = npc.display
             body = f"Character: {label}" + (f", {who}" if who else "") + f". Look and personality (from the story): {desc}."
@@ -1111,6 +1114,27 @@ def build_npcs(by_realm, generic_roles, trainers):
                     [f1(nid + "-B", "npc_battle", code, label, f"{BATTLE_W} x {BATTLE_H}", f"{base_dir}/{nid}-B_{slug(label)}.png")],
                     realm=code, group=rname)
             stats[code] += 1
+        # minor named NPCs with a hand-written design (tools/npc_designs.py) get their own sheets, like everyone else
+        designed = [npc for npc in minor if npc_designs.design_text(npc.display, code)]
+        minor = [npc for npc in minor if not npc_designs.design_text(npc.display, code)]
+        for npc in designed:
+            num += 1
+            nid = f"NPC-{code}-{num:03d}"
+            who, _ = npc_text(npc, rname)
+            label = npc.display
+            body = f"Character: {label}" + (f", {who}" if who else "") + f". Look and personality: {npc_designs.design_text(label, code)}."
+            base_dir = f"assets/npcs/{R['key']}"
+            add(S, nid + "-W", f"{label}: walking sheet", f"{WALK_1} {body} {style} {ORIGINAL_NPC}",
+                [f1(nid + "-W", "npc_walk", code, label, f"{FRAME_W*3} x {FRAME_H*3} (9 frames of {FRAME_W} x {FRAME_H})", f"{base_dir}/{nid}-W_{slug(label)}.png")],
+                realm=code, group=rname)
+            add(S, nid + "-P", f"{label}: portrait", f"{BASE} {PORTRAIT_1} {body} Match the walking sheet {nid}-W. {style} {ORIGINAL_NPC}",
+                [f1(nid + "-P", "npc_portrait", code, label, f"{PORTRAIT} x {PORTRAIT}", f"{base_dir}/{nid}-P_{slug(label)}.png")],
+                realm=code, group=rname, note="Make -W first, then -P in the same chat so the faces match.")
+            if npc.battles:
+                add(S, nid + "-B", f"{label}: battle sprite", f"{BASE} {BATTLE_1} {body} Match the walking sheet {nid}-W. {style} {ORIGINAL_NPC}",
+                    [f1(nid + "-B", "npc_battle", code, label, f"{BATTLE_W} x {BATTLE_H}", f"{base_dir}/{nid}-B_{slug(label)}.png")],
+                    realm=code, group=rname)
+            stats[code] += 1
         # minor named NPCs: 4 per shared sheet, each still has its own ID and file
         for gi in range(0, len(minor), 4):
             grp = minor[gi:gi + 4]
@@ -1140,7 +1164,10 @@ def build_npcs(by_realm, generic_roles, trainers):
                     [f1(nid + "-B", "npc_battle", code, npc.display, f"{BATTLE_W} x {BATTLE_H}", f"{base_dir}/{nid}-B_{slug(npc.display)}.png") for nid, npc in bat],
                     realm=code, group=rname)
             stats[code] += n
-        # shared trainer classes and townsfolk
+        # shared trainer classes and townsfolk. Not in Prologue Village: every person there is one of a kind (owner, 2026-12-01),
+        # so a new villager gets a hand-written design in tools/npc_designs.py instead of a generic class look.
+        if code in npc_designs.NO_SHARED_CLASSES:
+            continue
         classes = []
         for cls, members in trainers.get(code, {}).items():
             where = sorted({clip(re.sub(r"^[A-Z .'\-]+,?\s*", "", " ".join(m.desc)).split("(")[0].strip(" ,;"), 60) for m in members if m.desc} - {""})

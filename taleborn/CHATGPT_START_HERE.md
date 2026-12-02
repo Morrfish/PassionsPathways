@@ -137,6 +137,13 @@ Your Google Drive has a folder called **Taleborn Art**:
 
 **Your Synology NAS:** Claude runs in the cloud and can't reach your NAS directly. Use the free Synology app **Cloud Sync** to mirror the `Taleborn Art` Drive folder to the NAS. You get a backup there automatically, and Drive stays the place Claude and ChatGPT share.
 
+## People and places (NPCs and landscape)
+
+- Every NPC is **one of a kind**. Each prompt describes one specific person (role, personality, body, hair, outfit, props, silhouette, colors, pose). Never reuse another character's body, face, hairstyle or outfit, and never recolor a generic villager.
+- One person per walking sheet: 3 rows (down, up, left) x 3 columns (stand, step, step), plain white background.
+- Put the art ID in the file name (`NPC-PRO-012-W Mrs Bramble.png`, `TILE-PRO-01.png`, `BLD-PRO-01.png`). Claude cuts and installs each file from its ID.
+- Start with the opening: `art/opening_npcs_and_landscape_prompts.md` lists Prologue Village's tiles, buildings and people in the order to make them.
+
 ## Good to know
 - Image generation has daily limits on most ChatGPT plans. The creatures alone are 212 prompts, so plan on doing a realm or two a week.
 - ChatGPT won't draw copyrighted characters. The prompts already avoid character names, so don't add any.
