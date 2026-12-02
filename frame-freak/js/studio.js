@@ -16,7 +16,7 @@ import { MOTIONS, evalMotions, motionEnd } from './motions.js';
 import { BACKDROPS, LIGHTS, buildBackdrop, applyLighting } from './backdrops.js';
 import * as IP from './imageproc.js';
 import { $, $$, el, toast, modal, closeModal, download } from './ui.js';
-import { VOICE_FX, FX_RATE, SFX, makeFx, renderSfx } from './audiofx.js';
+import { VOICE_FX, FX_RATE, SFX, makeFx, renderSfx, wavBlob } from './audiofx.js';
 
 const CAMS = {
   front: { pos: [0, 1.7, 9], tgt: [0, 1.1, 0] },
@@ -31,7 +31,7 @@ function newSceneData(name = 'My scene') {
     backdrop: 'room', wall: '', floor: '', bgImage: null, lighting: 'sunny', lightDir: 0.3,
     camMove: 'none', stopMotion: true, fps: 12, boil: true, duration: 10, loop: true, exportSize: 'yt1080',
     camera: { pos: CAMS.front.pos, tgt: CAMS.front.tgt }, cast: [], clips: [],
-    brandLogo: true, titleCard: true, endCard: true, overlays: [],
+    brandLogo: true, titleCard: true, endCard: true, overlays: [], tracks: {}, loopIn: null, loopOut: null,
   };
 }
 
@@ -123,7 +123,12 @@ export class Studio {
     $('#duration').onchange = e => { this.data.duration = Math.max(1, +e.target.value || 10); $('#scrub').max = this.data.duration; this.dirty(); this.renderClips(); };
     $('#loop').onchange = e => { this.data.loop = e.target.checked; this.dirty(); };
     $('#scrub').oninput = e => this.seek(+e.target.value);
-    $('#playBtn').onclick = () => this.playing ? this.stop() : this.play(this.t >= this.data.duration - 0.05 ? 0 : this.t);
+    $('#playBtn').onclick = () => {
+      if (this.playing) return this.stop();
+      const d = this.data, loop = d.loop && d.loopIn != null && d.loopOut > d.loopIn;
+      if (loop && (this.t < d.loopIn || this.t >= d.loopOut)) return this.play(d.loopIn);
+      this.play(this.t >= d.duration - 0.05 ? 0 : this.t);
+    };
     $('#toStart').onclick = () => { const p = this.playing; this.stop(); this.t = 0; if (p) this.play(0); };
     $('#sceneName').onchange = e => { this.data.name = e.target.value || 'My scene'; this.dirty(); this.refreshSceneList(); };
     $('#newScene').onclick = () => this.newScene();
@@ -205,6 +210,7 @@ export class Studio {
     if (!d) return;
     this.data = { ...newSceneData(), ...d };
     if (!Array.isArray(this.data.overlays)) this.data.overlays = [];
+    if (!this.data.tracks) this.data.tracks = {};
     this.selOverlay = null; this.ovEditor && this.ovEditor.select(null);
     localStorage.setItem('clay-scene', id);
     for (const i of [...this.instances]) this.removeInstance(i, true);
@@ -239,7 +245,7 @@ export class Studio {
   }
   snapshotString() {
     this.readTransform();
-    return JSON.stringify({ cast: this.instances.map(i => i.d), clips: this.data.clips, overlays: this.data.overlays });
+    return JSON.stringify({ cast: this.instances.map(i => i.d), clips: this.data.clips, overlays: this.data.overlays, tracks: this.data.tracks });
   }
   pushHistory() {
     if (this.loading || this.restoring || !this.history) return;
@@ -269,6 +275,7 @@ export class Studio {
     this.loading = false;
     this.data.clips = snap.clips;
     this.data.overlays = snap.overlays || [];
+    this.data.tracks = snap.tracks || this.data.tracks;
     if (this.selOverlay) { this.selOverlay = this.data.overlays.find(o => o.id === this.selOverlay.id) || null; this.ovEditor.select(this.selOverlay); }
     this.select(this.instances.find(i => i.d.uid === selUid) || null);
     this.renderCast(); this.renderClips();
@@ -454,9 +461,10 @@ export class Studio {
       if (this.t >= d.duration) {
         if (this.recorder) { this.t = d.duration; this.finishTake(); }
         else if (this.voRec) { this.t = d.duration; this.finishVoiceOver(); }
-        else if (d.loop) { this.play(0); }
+        else if (d.loop) { this.play(d.loopIn != null && d.loopOut > d.loopIn ? d.loopIn : 0); }
         else { this.t = d.duration; this.stop(); }
       }
+      if (d.loop && d.loopIn != null && d.loopOut > d.loopIn && this.t >= d.loopOut && !this.recorder && !this.voRec) this.play(d.loopIn);
       $('#scrub').value = this.t;
     }
     $('#timeOut').textContent = this.t.toFixed(1) + 's';
@@ -656,8 +664,92 @@ export class Studio {
   clipRate(c) { const inst = this.instances.find(i => i.d.uid === c.who); return FX_RATE[inst?.d.voiceFx] || 1; }
   clipLength(c) {
     if (c.kind === 'text') return textTimeline(c.text, c.speed ?? 1).length;
+    return this.clipBufLen(c) / this.clipRate(c);
+  }
+  // seconds of the recording this clip uses (after trimming)
+  clipBufLen(c) {
     const b = this.buffers.get(c.audioId);
-    return b ? b.duration / this.clipRate(c) : 2;
+    const full = b ? b.duration : (c.length ?? 2);
+    return Math.max(0.02, Math.min(c.length ?? full, full - (c.offset || 0)));
+  }
+  track(who) { return this.data.tracks[who || ''] || { mute: false, solo: false, vol: 1 }; }
+  setTrack(who, patch) { this.data.tracks[who || ''] = { ...this.track(who), ...patch }; this.dirty(); }
+  trackAudible(who) {
+    const anySolo = Object.values(this.data.tracks).some(t => t.solo);
+    const tr = this.track(who);
+    return !tr.mute && (!anySolo || tr.solo);
+  }
+  // schedule one clip into an audio graph (live playback or the WAV mixdown)
+  scheduleClip(ac, c, from, now, dest, syncInput) {
+    const buf = this.buffers.get(c.audioId); if (!buf) return null;
+    const inst = this.instances.find(i => i.d.uid === c.who);
+    const fx = inst?.d.voiceFx || 'none', rate = FX_RATE[fx] || 1;
+    const off = c.offset || 0, len = this.clipBufLen(c), tl = len / rate;
+    if (c.start + tl <= from || !this.trackAudible(c.who)) return null;
+    const skip = Math.max(0, from - c.start);
+    const src = ac.createBufferSource(); src.buffer = buf; src.playbackRate.value = rate;
+    const g = ac.createGain();
+    const vol = (c.vol ?? 1) * (this.track(c.who).vol ?? 1);
+    const t0 = now + (c.start - from), when = now + Math.max(0, c.start - from);
+    const fi = Math.min(c.fadeIn || 0, tl / 2), fo = Math.min(c.fadeOut || 0, tl / 2);
+    const at = (lt) => vol * Math.min(1, fi > 0 ? lt / fi : 1, fo > 0 ? (tl - lt) / fo : 1);
+    g.gain.setValueAtTime(Math.max(0, at(skip)), when);
+    if (fi > skip) g.gain.linearRampToValueAtTime(vol, t0 + fi);
+    if (fo > 0) { const fs = t0 + tl - fo; if (fs > when) g.gain.setValueAtTime(vol, fs); g.gain.linearRampToValueAtTime(0, t0 + tl); }
+    const chain = makeFx(ac, fx);
+    src.connect(g); g.connect(chain.input); chain.output.connect(dest);
+    const mouth = c.mouth || 'talk';
+    if (syncInput && mouth !== 'none') {
+      if (mouth === 'sing') {
+        // follow only the singing voice: cut drums/bass and cymbals before the lip sync listens
+        const hp = ac.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 220; hp.Q.value = 0.8;
+        const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 3800; lp.Q.value = 0.8;
+        const pk = ac.createBiquadFilter(); pk.type = 'peaking'; pk.frequency.value = 1200; pk.gain.value = 6; pk.Q.value = 0.7;
+        chain.output.connect(hp); hp.connect(lp); lp.connect(pk); pk.connect(syncInput);
+      } else chain.output.connect(syncInput);
+    }
+    src.start(when, off + skip * rate, Math.max(0.01, len - skip * rate));
+    src.onended = () => chain.stop();
+    return src;
+  }
+  // ---- clip editing (used by the timeline) ----
+  splitClip(c, t) {
+    if (c.kind === 'text') { toast('Typed lines can’t be split — make two lines instead.'); return null; }
+    const rate = this.clipRate(c), local = (t - c.start) * rate, len = this.clipBufLen(c);
+    if (local <= 0.03 || local >= len - 0.03) return null;
+    const right = { ...structuredClone(c), id: DB.uid(), start: +t.toFixed(3), offset: (c.offset || 0) + local, length: len - local, fadeIn: 0, name: c.name };
+    c.length = local; c.fadeOut = 0;
+    if (c.words) { right.words = ''; }
+    this.data.clips.push(right);
+    this.tlCache.delete(c.id);
+    return right;
+  }
+  async reverseClip(c) {
+    const buf = await this.getBuffer(c.audioId); if (!buf) return;
+    const ac = this.ensureAudio(), out = ac.createBuffer(1, buf.length, buf.sampleRate), src = buf.getChannelData(0), dst = out.getChannelData(0);
+    for (let i = 0; i < src.length; i++) dst[i] = src[src.length - 1 - i];
+    const id = DB.uid();
+    await DB.put('audio', { id, blob: wavBlob(out), name: (c.name || 'clip') + ' (reversed)' });
+    this.buffers.set(id, out);
+    const len = this.clipBufLen(c);
+    c.offset = buf.duration - ((c.offset || 0) + len); c.length = len; c.audioId = id; c.name = (c.name || 'clip') + ' ↺';
+    this.tlCache.delete(c.id);
+  }
+  async normalizeClip(c) {
+    const buf = await this.getBuffer(c.audioId); if (!buf) return;
+    const d = buf.getChannelData(0), a = Math.floor((c.offset || 0) * buf.sampleRate), b = Math.min(d.length, a + Math.floor(this.clipBufLen(c) * buf.sampleRate));
+    let peak = 0; for (let i = a; i < b; i++) peak = Math.max(peak, Math.abs(d[i]));
+    c.vol = peak > 0 ? Math.min(4, 0.95 / peak) : 1;
+  }
+  async exportMix() {
+    if (!this.data.clips.some(c => c.audioId)) { toast('There is no audio on the timeline yet.'); return; }
+    toast('Mixing the soundtrack…');
+    for (const c of this.data.clips) if (c.audioId) await this.getBuffer(c.audioId).catch(() => null);
+    const end = Math.max(this.data.duration, ...this.data.clips.map(c => c.start + this.clipLength(c)));
+    const sr = 44100, oc = new OfflineAudioContext(1, Math.ceil(sr * (end + 0.2)), sr);
+    for (const c of this.data.clips) if (c.kind !== 'text') this.scheduleClip(oc, c, 0, 0, oc.destination, null);
+    const out = await oc.startRendering();
+    download(wavBlob(out), (this.data.name || 'frame-freak').replace(/[^\w-]+/g, '-') + '-soundtrack.wav');
   }
   fitDuration(c) {
     const end = c.start + this.clipLength(c);
@@ -683,7 +775,7 @@ export class Studio {
       el('div.btnrow', {}, el('button.primary', { onclick: () => {
         if (!text.value.trim()) return toast('Type some words first.');
         const c = { id: DB.uid(), kind: 'text', text: text.value.trim(), who: who.value, start: +this.t.toFixed(2), speed: +speed.value, name: 'line' };
-        this.data.clips.push(c); this.fitDuration(c); closeModal(); this.timeline.sel = c; this.renderClips(); this.dirty();
+        this.data.clips.push(c); this.fitDuration(c); closeModal(); this.timeline.selectOnly(c); this.renderClips(); this.dirty();
       } }, 'Add line'))));
     setTimeout(() => text.focus(), 50);
   }
@@ -708,11 +800,12 @@ export class Studio {
   // mouth shape from typed words / text lines at time t (or null)
   textVoice(inst, t, live) {
     for (const c of this.data.clips) {
-      if (c.who !== inst.d.uid) continue;
+      if (c.who !== inst.d.uid || c.mouth === 'none') continue;
       const tl = this.clipTimeline(c); if (!tl) continue;
       const rate = c.kind === 'text' ? 1 : this.clipRate(c);
-      const local = (t - c.start) * rate;
-      if (local < 0 || local > tl.length) continue;
+      const off = c.kind === 'text' ? 0 : (c.offset || 0);
+      const local = (t - c.start) * rate + off;
+      if (local < off || local > (c.kind === 'text' ? tl.length : off + this.clipBufLen(c))) continue;
       const v = tl.at(local);
       if (c.kind === 'text') return { viseme: v, amt: v === 'rest' ? 0 : 0.8, level: v === 'rest' ? 0 : 0.45 };
       const open = live ? live.open : tl.openAt(local);
@@ -759,18 +852,9 @@ export class Studio {
     this.playT0 = from; this.playC0 = now; this.t = from;
     for (const c of this.data.clips) {
       if (c.kind === 'text') continue;
-      const buf = this.buffers.get(c.audioId); if (!buf) continue;
       const inst = this.instances.find(i => i.d.uid === c.who);
-      const fx = inst?.d.voiceFx || 'none', rate = FX_RATE[fx] || 1;
-      if (c.start + buf.duration / rate <= from) continue;
-      const src = ac.createBufferSource(); src.buffer = buf; src.playbackRate.value = rate;
-      const g = ac.createGain(); g.gain.value = c.vol ?? 1;
-      const chain = makeFx(ac, fx);
-      src.connect(g); g.connect(chain.input); chain.output.connect(this.master);
-      if (inst) chain.output.connect(this.syncFor(inst).input);
-      src.start(now + Math.max(0, c.start - from), Math.max(0, from - c.start) * rate);
-      src.onended = () => chain.stop();
-      this.nodes.push(src);
+      const src = this.scheduleClip(ac, c, from, now, this.master, inst ? this.syncFor(inst).input : null);
+      if (src) this.nodes.push(src);
     }
     this.playing = true;
     if (this.data.camMove !== 'none') this.orbit.enabled = false;
@@ -988,7 +1072,7 @@ export class Studio {
     rec.onstop = async () => {
       const blob = new Blob(chunks, { type: rec.mimeType || 'audio/webm' });
       const n = this.data.clips.filter(c => c.who === who.d.uid).length + 1;
-      await this.addAudio(blob, `${who.d.name} line ${n}`, who.d.uid, +recFrom.toFixed(2));
+      await this.addAudio(blob, `${who.d.name} line ${n}`, who.d.uid, +recFrom.toFixed(2), { detect: false });
     };
     const recFrom = from;
     rec.start();
@@ -1006,18 +1090,28 @@ export class Studio {
     $('#recBadge').classList.add('hidden');
   }
 
-  async addAudio(blob, name, who, start) {
+  async addAudio(blob, name, who, start, opts = {}) {
     const id = DB.uid();
     await DB.put('audio', { id, blob, name });
     const tgt = who ?? (this.selected || this.instances[0])?.d.uid ?? '';
     this.data.clips.push({ id: DB.uid(), audioId: id, name, who: tgt, start: start ?? +this.t.toFixed(2), vol: 1 });
     try {
       const buf = await this.getBuffer(id);
+      const clip = this.data.clips[this.data.clips.length - 1];
+      if (opts.detect !== false && tgt) {
+        const vf = voicedFrames(buf); let on = 0; for (const x of vf.on) on += x;
+        let longest = 0, run = 0; for (const x of vf.on) { run = x ? run + 1 : 0; longest = Math.max(longest, run); }
+        // speech has pauses; music keeps going
+        if (buf.duration > 6 && on / vf.on.length > 0.85 && longest * vf.hop > 5) {
+          clip.mouth = 'none';
+          setTimeout(() => toast('That sounds like music, so it won’t move the mouth. Click the clip and pick “🎤 Sings along” if the character is singing.', 6000), 400);
+        }
+      }
       const end = (start ?? this.t) + buf.duration;
       if (end > this.data.duration) { this.data.duration = Math.ceil(end + 0.5); $('#duration').value = this.data.duration; $('#scrub').max = this.data.duration; }
     } catch (e) { toast('That audio file could not be read.'); }
     const added = this.data.clips[this.data.clips.length - 1];
-    this.timeline.sel = added;
+    this.timeline.selectOnly(added);
     this.renderClips(); this.dirty();
     toast(`Added “${name}”.${tgt ? ' Type its words in the bar under the timeline for perfect mouth shapes.' : ''}`, 4000);
   }
@@ -1048,6 +1142,7 @@ export class Studio {
       return;
     }
     if (e.key === '0') { this.liveWho = ''; this.renderCast(); return; }
+    if (this.timeline.onKey(e)) return;
     if (this.selOverlay && (e.key === 'Delete' || e.key === 'Backspace')) { e.preventDefault(); this.removeOverlay(this.selOverlay); return; }
     if (this.selOverlay && e.key === 'Enter') { e.preventDefault(); this.ovEditor.startTyping(); return; }
     if (!this.selected) return;
