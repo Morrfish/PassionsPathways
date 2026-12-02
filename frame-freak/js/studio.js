@@ -166,6 +166,13 @@ export class Studio {
     $('#openProject').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (f) this.openProjectFile(f); };
     $('#exportSize').onchange = e => { this.data.exportSize = e.target.value; this.dirty(); };
     $('#ytSetup').onclick = () => { this.lastTake = null; this.youtubeSetup(); };
+    // big view / full screen
+    $('#vbPlay').onclick = () => $('#playBtn').click();
+    $('#vbBig').onclick = () => this.setBigView(!this.bigView);
+    $('#vbFull').onclick = () => this.toggleFullscreen();
+    try { $('#vbAuto').checked = localStorage.getItem('ff-bigplay') === '1'; } catch (e) { /* ignore */ }
+    $('#vbAuto').onchange = e => { try { localStorage.setItem('ff-bigplay', e.target.checked ? '1' : '0'); } catch (er) { /* ignore */ } };
+    document.addEventListener('fullscreenchange', () => { $('#vbFull').textContent = document.fullscreenElement ? '✕ Exit full screen' : '⤢ Full screen'; this.fitView(); });
     const shp = $('#addClayShape');
     shp.innerHTML = '<option value="">＋ 3D clay shape…</option>' + Object.entries(CM.SHAPES).map(([k, v]) => `<option value="${k}">${v}</option>`).join('');
     shp.onchange = () => { const k = shp.value; shp.value = ''; if (k) this.addClayShape(k); };
@@ -470,6 +477,7 @@ export class Studio {
       $('#scrub').value = this.t;
     }
     $('#timeOut').textContent = this.t.toFixed(1) + 's';
+    $('#vbTime').textContent = this.t.toFixed(1) + 's';
     const fps = d.fps || 12;
     const step = Math.floor(this.t * fps);
     const tm = d.stopMotion ? step / fps : this.t;
@@ -654,6 +662,19 @@ export class Studio {
     await DB.put('objects', rec);
     await this.app.objectsChanged(rec.id);
     this.renderCast();
+  }
+
+  setBigView(on, auto) {
+    this.bigView = !!on; this.autoBig = on && auto;
+    $('#tab-scene').classList.toggle('big-view', this.bigView);
+    $('#vbBig').textContent = this.bigView ? '⊟ Show panels' : '⛶ Big view';
+    $('#vbBig').classList.toggle('active', this.bigView);
+    requestAnimationFrame(() => this.fitView());
+  }
+  toggleFullscreen() {
+    if (document.fullscreenElement) { document.exitFullscreen(); return; }
+    const v = this.view;
+    (v.requestFullscreen || v.webkitRequestFullscreen || (() => Promise.reject())).call(v).catch(() => this.setBigView(true));
   }
 
   // ================= timeline helpers =================
@@ -859,6 +880,8 @@ export class Studio {
       if (src) this.nodes.push(src);
     }
     this.playing = true;
+    if ($('#vbAuto').checked && !this.bigView && !document.fullscreenElement) this.setBigView(true, true);
+    $('#vbPlay').textContent = '■';
     if (this.data.camMove !== 'none') this.orbit.enabled = false;
     $('#playBtn').textContent = '■ Stop';
   }
@@ -871,6 +894,8 @@ export class Studio {
     if (this.camRest) { this.camera.position.copy(this.camRest.pos); this.orbit.target.copy(this.camRest.tgt); this.camRest = null; }
     for (const i of this.instances) i.jit = null;
     $('#playBtn').textContent = '▶ Play';
+    $('#vbPlay').textContent = '▶';
+    if (this.autoBig) this.setBigView(false);
     if (this.recorder) this.finishTake();
     if (this.voRec) this.finishVoiceOver();
   }
@@ -1208,6 +1233,8 @@ export class Studio {
     if ((e.ctrlKey || e.metaKey) && (e.key === 'y' || e.key === 'Y')) { e.preventDefault(); this.redo(); return; }
     if (e.code === 'Space') { e.preventDefault(); $('#playBtn').click(); return; }
     if (e.key === 'Home') { $('#toStart').click(); return; }
+    if ((e.key === 'f' || e.key === 'F') && !e.ctrlKey && !e.metaKey) { e.preventDefault(); if (e.shiftKey) this.toggleFullscreen(); else this.setBigView(!this.bigView); return; }
+    if (e.key === 'Escape' && this.bigView && !this.place && !this.selected && !this.selOverlay) { this.setBigView(false); return; }
     if (e.key === 'Escape') { if (this.place) this.setPlace(null); else this.select(null); return; }
     if (/^[1-9]$/.test(e.key)) {
       const inst = this.instances[+e.key - 1];

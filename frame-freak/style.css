@@ -358,3 +358,18 @@ button.yt:hover { background: #ff3355; }
 .yt-err { color: #ff8a9b; font-weight: 700; }
 .modal-card code { background: var(--deep); padding: 1px 6px; border-radius: 5px; }
 .modal-card a { color: var(--cyan); }
+
+/* big view, full screen, folding the timeline */
+.view-bar { position: absolute; top: 10px; right: 10px; z-index: 7; display: flex; align-items: center; gap: 6px; background: rgba(18,10,32,.72); padding: 5px 8px; border-radius: 12px; opacity: .55; transition: opacity .2s; flex-wrap: wrap; justify-content: flex-end; max-width: calc(100% - 20px); }
+.view-bar:hover, .big-view .view-bar, .view:fullscreen .view-bar { opacity: 1; }
+.view-bar button { padding: 4px 10px; font-size: 13px; }
+.view-bar label { margin: 0; color: var(--ink); font-size: 12px; }
+.view:fullscreen .view-bar { opacity: 0; }
+.view:fullscreen:hover .view-bar { opacity: 1; }
+.view:fullscreen { background: #000; }
+#tab-scene.big-view { grid-template-columns: 1fr; }
+#tab-scene.big-view > .panel, #tab-scene.big-view .voicebar, #tab-scene.big-view .timeline, #tab-scene.big-view .clip-edit { display: none !important; }
+.timeline.folded .tl-scroll, .timeline.folded .tl-hint { display: none; }
+.timeline.folded .tl-bar > :not(.tl-fold):not(strong) { display: none; }
+.tl-fold { min-width: 28px; justify-content: center; }
+@media (max-width: 860px) { .view-bar label { display: none; } }

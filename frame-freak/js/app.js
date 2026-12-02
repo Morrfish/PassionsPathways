@@ -38,7 +38,8 @@ const HELP = `
   <li>Wear headphones when recording with the mic so the speakers don't leak into your voice.</li>
   <li>“Stop-motion steps” at 12 fps plus clay “boil” makes it feel hand-animated.</li>
   <li>Everything is saved in this browser automatically. Export your library to back it up or move it to another computer.</li>
-  <li>Keys in the scene: Space play/stop · Home back to start · Delete remove · D copy · Esc deselect · 0 = nobody talking.</li>
+  <li><b>See the whole picture</b> — ⛶ Big view (F) hides the panels and timeline, ⤢ Full screen (Shift+F) fills the monitor (Esc leaves), ▾ folds just the timeline, and “Big view when I press Play” does it for you.</li>
+  <li>Keys in the scene: Space play/stop · F big view · Home back to start · Delete remove · D copy · Esc deselect · 0 = nobody talking.</li>
 </ul>`;
 
 class App {

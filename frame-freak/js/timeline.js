@@ -17,6 +17,7 @@ export class Timeline {
     snapSel.value = '0.1';
     const b = (label, title, fn) => el('button.small', { title, onclick: fn }, label);
     this.bar = el('div.tl-bar', {},
+      el('button.small.tl-fold', { title: 'Hide or show the timeline', onclick: () => this.fold(!this.folded) }, '▾'),
       el('strong', {}, '🎞 Timeline'),
       b('－', 'Zoom out (Ctrl + mouse wheel)', () => this.zoom(1 / 1.4)), b('＋', 'Zoom in', () => this.zoom(1.4)),
       el('span.tl-sep'),
@@ -40,6 +41,7 @@ export class Timeline {
     this.playhead = el('div.tl-playhead');
     this.scroll.appendChild(this.content);
     root.append(this.bar, this.hint, this.scroll);
+    try { if (localStorage.getItem('ff-tl-folded') === '1') this.fold(true); } catch (e) { /* ignore */ }
     this.scroll.addEventListener('wheel', e => { if (e.ctrlKey) { e.preventDefault(); this.zoom(e.deltaY < 0 ? 1.15 : 1 / 1.15); } }, { passive: false });
     // drag audio files from the computer onto a row
     this.scroll.addEventListener('dragover', e => { if ([...e.dataTransfer.items].some(i => i.kind === 'file')) { e.preventDefault(); this.scroll.classList.add('drop'); } });
@@ -56,6 +58,15 @@ export class Timeline {
       }
     });
     document.addEventListener('pointerdown', e => { if (this.menu && !this.menu.contains(e.target)) this.closeMenu(); });
+  }
+
+  fold(on) {
+    this.folded = on;
+    this.root.classList.toggle('folded', on);
+    this.editor.classList.toggle('hidden', on);
+    const b = this.bar.querySelector('.tl-fold'); if (b) { b.textContent = on ? '▸' : '▾'; b.title = on ? 'Show the timeline' : 'Hide the timeline'; }
+    try { localStorage.setItem('ff-tl-folded', on ? '1' : '0'); } catch (e) { /* ignore */ }
+    requestAnimationFrame(() => this.s.fitView && this.s.fitView());
   }
 
   zoom(k) { this.pxs = Math.max(12, Math.min(400, this.pxs * k)); this.render(); }
