@@ -17,6 +17,7 @@ export class Timeline {
     snapSel.value = '0.1';
     const b = (label, title, fn) => el('button.small', { title, onclick: fn }, label);
     this.bar = el('div.tl-bar', {},
+      el('button.small.tl-fold', { title: 'Hide or show the timeline', onclick: () => this.fold(!this.folded) }, '▾'),
       el('strong', {}, '🎞 Timeline'),
       b('－', 'Zoom out (Ctrl + mouse wheel)', () => this.zoom(1 / 1.4)), b('＋', 'Zoom in', () => this.zoom(1.4)),
       el('span.tl-sep'),
@@ -40,6 +41,7 @@ export class Timeline {
     this.playhead = el('div.tl-playhead');
     this.scroll.appendChild(this.content);
     root.append(this.bar, this.hint, this.scroll);
+    try { if (localStorage.getItem('ff-tl-folded') === '1') this.fold(true); } catch (e) { /* ignore */ }
     this.scroll.addEventListener('wheel', e => { if (e.ctrlKey) { e.preventDefault(); this.zoom(e.deltaY < 0 ? 1.15 : 1 / 1.15); } }, { passive: false });
     // drag audio files from the computer onto a row
     this.scroll.addEventListener('dragover', e => { if ([...e.dataTransfer.items].some(i => i.kind === 'file')) { e.preventDefault(); this.scroll.classList.add('drop'); } });
@@ -56,6 +58,15 @@ export class Timeline {
       }
     });
     document.addEventListener('pointerdown', e => { if (this.menu && !this.menu.contains(e.target)) this.closeMenu(); });
+  }
+
+  fold(on) {
+    this.folded = on;
+    this.root.classList.toggle('folded', on);
+    this.editor.classList.toggle('hidden', on);
+    const b = this.bar.querySelector('.tl-fold'); if (b) { b.textContent = on ? '▸' : '▾'; b.title = on ? 'Show the timeline' : 'Hide the timeline'; }
+    try { localStorage.setItem('ff-tl-folded', on ? '1' : '0'); } catch (e) { /* ignore */ }
+    requestAnimationFrame(() => this.s.fitView && this.s.fitView());
   }
 
   zoom(k) { this.pxs = Math.max(12, Math.min(400, this.pxs * k)); this.render(); }
@@ -434,7 +445,7 @@ export class Timeline {
       item('↺ Reverse', async () => { for (const c of audio) await s.reverseClip(c); this.peaks.clear(); }, !audio.length),
       item('⟷ Untrim (use the whole recording)', () => audio.forEach(c => { c.offset = 0; c.length = null; }), !audio.length),
       el('hr'),
-      ...Object.entries(MOUTH_MODES).map(([k, v]) => item(v, () => sel.forEach(c => { c.mouth = k; s.tlCache.delete(c.id); }))),
+      ...Object.entries(MOUTH_MODES).map(([k, v]) => item(v, () => sel.forEach(c => { c.mouth = k; s.tlCache.delete(c.id); if (k === 'sing' && c.audioId) s.vocalMask(c); }))),
       el('hr'),
       ...rows.map(r => item('→ Move to ' + r.name, () => sel.forEach(c => { c.who = r.who; s.tlCache.delete(c.id); }))),
       el('hr'),
@@ -462,7 +473,7 @@ export class Timeline {
     const who = el('select', { onchange: e => { c.who = e.target.value; s.dirty(); this.render(); } },
       el('option', { value: '' }, '(sound / music — no one)'), ...s.instances.map(i => el('option', { value: i.d.uid }, i.d.name)));
     who.value = c.who || '';
-    const mouth = el('select', { title: 'Should this clip move the mouth?', onchange: e => { c.mouth = e.target.value; s.tlCache.delete(c.id); s.dirty(); this.render(); } },
+    const mouth = el('select', { title: 'Should this clip move the mouth?', onchange: e => { c.mouth = e.target.value; s.tlCache.delete(c.id); if (c.mouth === 'sing') s.vocalMask(c); s.dirty(); this.render(); } },
       ...Object.entries(MOUTH_MODES).map(([k, v]) => el('option', { value: k }, v)));
     mouth.value = c.mouth || 'talk';
     const num = (label, val, step, on, title) => el('label.row', { title }, label, el('input', { type: 'number', step, min: '0', value: (+val).toFixed(2), style: 'width:4.6em', onchange: e => { on(Math.max(0, +e.target.value || 0)); s.dirty(); this.render(); } }));

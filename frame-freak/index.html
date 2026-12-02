@@ -223,7 +223,8 @@
       <label class="row"><input type="checkbox" id="vTitle" checked> Title card at the start (scene name)</label>
       <label class="row"><input type="checkbox" id="vEnd" checked> “Made with Frame Freak” at the end</label>
       <label class="row"><input type="checkbox" id="vSubs"> Subtitles (from typed words)</label>
-      <p class="hint">Press <b>● Record video</b> below — you get an MP4 (or WebM) to download.</p>
+      <p class="hint">Press <b>● Record video</b> below — then download it or post it straight to YouTube.</p>
+      <button class="small" id="ytSetup">⚙ Set up YouTube posting</button>
     </details>
     <details open>
       <summary>Stop-motion look</summary>
@@ -235,6 +236,13 @@
 
   <main class="stage-wrap">
     <div id="sceneView" class="view">
+      <div id="viewBar" class="view-bar">
+        <button id="vbPlay" title="Play / Stop (Space)">▶</button>
+        <span id="vbTime" class="time">0.0s</span>
+        <button id="vbBig" title="Big view: hide the panels and timeline (F)">⛶ Big view</button>
+        <button id="vbFull" title="Full screen (Shift+F) — Esc to leave">⤢ Full screen</button>
+        <label class="row small" title="Switch to big view every time you press Play"><input type="checkbox" id="vbAuto"> Big view when I press Play</label>
+      </div>
       <div id="countdown" class="countdown hidden"></div>
       <div id="recBadge" class="rec-badge hidden">● REC</div>
       <div id="placeHint" class="place-hint hidden"></div>

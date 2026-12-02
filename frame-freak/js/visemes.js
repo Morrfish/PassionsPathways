@@ -134,3 +134,68 @@ export function alignedTimeline(text, vf) {
     openAt(time) { const f = Math.floor(time / vf.hop); return f >= 0 && f < vf.on.length ? Math.min(1, vf.rms[f] / (vf.max * 0.6)) : 0; },
   };
 }
+
+// ---------- finding the singing inside a song ----------
+// Drums and beats are short noise bursts; singing is pitched (a clear repeating
+// waveform) and lasts. Vocals are usually mixed in the center, many instruments to the sides.
+function biquad(data, sr, type, f, q = 0.707) {
+  const w = 2 * Math.PI * f / sr, cs = Math.cos(w), al = Math.sin(w) / (2 * q);
+  let b0, b1, b2;
+  if (type === 'lp') { b0 = (1 - cs) / 2; b1 = 1 - cs; b2 = (1 - cs) / 2; } else { b0 = (1 + cs) / 2; b1 = -(1 + cs); b2 = (1 + cs) / 2; }
+  const a0 = 1 + al, a1 = -2 * cs, a2 = 1 - al;
+  const out = new Float32Array(data.length);
+  let x1 = 0, x2 = 0, y1 = 0, y2 = 0;
+  for (let i = 0; i < data.length; i++) {
+    const x = data[i], y = (b0 * x + b1 * x1 + b2 * x2 - a1 * y1 - a2 * y2) / a0;
+    out[i] = y; x2 = x1; x1 = x; y2 = y1; y1 = y;
+  }
+  return out;
+}
+const band = (d, sr) => biquad(biquad(biquad(biquad(d, sr, 'hp', 160), sr, 'hp', 160), sr, 'lp', 3400), sr, 'lp', 3400);
+
+export async function vocalFrames(buffer) {
+  const sr = buffer.sampleRate, ch = buffer.numberOfChannels;
+  const L = buffer.getChannelData(0), R = ch > 1 ? buffer.getChannelData(1) : L;
+  const mid = new Float32Array(L.length), side = ch > 1 ? new Float32Array(L.length) : null;
+  for (let i = 0; i < L.length; i++) { mid[i] = (L[i] + R[i]) / 2; if (side) side[i] = (L[i] - R[i]) / 2; }
+  const fm = band(mid, sr), fs = side ? band(side, sr) : null;
+  // work at ~12 kHz for the pitch check
+  const dec = Math.max(1, Math.round(sr / 12000)), dsr = sr / dec;
+  const ds = new Float32Array(Math.floor(fm.length / dec));
+  for (let i = 0; i < ds.length; i++) ds[i] = fm[i * dec];
+  const hop = 0.02, hopS = Math.round(sr * hop), n = Math.floor(fm.length / hopS);
+  const win = 512, minLag = Math.floor(dsr / 1000), maxLag = Math.ceil(dsr / 110);
+  const rms = new Float32Array(n), conf = new Float32Array(n), sideRatio = new Float32Array(n);
+  let max = 0;
+  for (let f = 0; f < n; f++) {
+    let s = 0, ss = 0;
+    for (let i = f * hopS; i < Math.min(fm.length, (f + 1) * hopS); i++) { s += fm[i] * fm[i]; if (fs) ss += fs[i] * fs[i]; }
+    rms[f] = Math.sqrt(s / hopS); if (rms[f] > max) max = rms[f];
+    sideRatio[f] = fs ? Math.sqrt(ss / hopS) / (rms[f] + 1e-9) : 0;
+    // normalised autocorrelation: how strongly the waveform repeats at a singing pitch
+    const st = Math.floor(f * hopS / dec);
+    if (st + win + maxLag < ds.length) {
+      let e0 = 0; for (let i = 0; i < win; i++) e0 += ds[st + i] * ds[st + i];
+      if (e0 > 1e-8) {
+        let best = 0;
+        for (let lag = minLag; lag <= maxLag; lag++) {
+          let c = 0, e1 = 0;
+          for (let i = 0; i < win; i += 2) { const b = ds[st + i + lag]; c += ds[st + i] * b; e1 += b * b; }
+          const r = c / Math.sqrt((e0 / 2) * e1 + 1e-12);
+          if (r > best) best = r;
+        }
+        conf[f] = best;
+      }
+    }
+    if (f % 400 === 0) await new Promise(r => setTimeout(r, 0));
+  }
+  // adaptive loudness floor, then pitched + loud enough + (centered if stereo)
+  const sorted = Array.from(rms).sort((a, b) => a - b), floor = sorted[Math.floor(sorted.length * 0.3)] || 0;
+  const on = new Uint8Array(n);
+  for (let f = 0; f < n; f++) on[f] = conf[f] > 0.62 && rms[f] > Math.max(floor * 1.4, max * 0.06) && (!fs || sideRatio[f] < 0.7) ? 1 : 0;
+  // a sung note lasts; drop blips shorter than ~100 ms, then fill tiny gaps inside phrases
+  for (let f = 0; f < n; f++) if (on[f]) { let g = f; while (g < n && on[g]) g++; if (g - f < 5) for (let k = f; k < g; k++) on[k] = 0; f = g; }
+  for (let f = 0; f < n; f++) if (!on[f]) { let g = f; while (g < n && !on[g]) g++; if (f > 0 && g < n && g - f < 4) for (let k = f; k < g; k++) on[k] = 1; f = g; }
+  let vmax = 0; for (let f = 0; f < n; f++) if (on[f] && rms[f] > vmax) vmax = rms[f];
+  return { on, rms, max: vmax || max, hop, conf };
+}

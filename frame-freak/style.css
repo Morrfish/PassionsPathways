@@ -344,3 +344,32 @@ button.yt:hover { background: #ff3355; }
 .tl-track { flex-wrap: wrap; align-content: center; gap: 2px 4px; padding: 3px 6px; }
 .tl-title { display: flex; align-items: center; gap: 6px; width: 100%; min-width: 0; }
 .tl-track .tl-rec { padding: 1px 7px; }
+
+/* YouTube posting */
+.yt-box { border: 2px solid #ff0033; border-radius: 14px; padding: 10px 14px; margin-top: 10px; background: rgba(255,0,51,.06); }
+.yt-box h4 { display: flex; align-items: center; gap: 8px; margin: 4px 0; color: #fff; }
+.yt-logo { background: #ff0033; color: #fff; border-radius: 8px; padding: 0 8px; font-size: 13px; }
+.yt-progress { height: 10px; background: var(--deep); border-radius: 6px; overflow: hidden; margin: 6px 0; }
+.yt-progress div { height: 100%; width: 0; background: linear-gradient(90deg, #ff0033, #ff7a1a); transition: width .2s; }
+.yt-status { margin: 6px 0; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.yt-status p { margin: 2px 0; width: 100%; }
+.yt-ch { display: inline-flex; align-items: center; gap: 6px; }
+.yt-ch img { width: 26px; height: 26px; border-radius: 50%; }
+.yt-err { color: #ff8a9b; font-weight: 700; }
+.modal-card code { background: var(--deep); padding: 1px 6px; border-radius: 5px; }
+.modal-card a { color: var(--cyan); }
+
+/* big view, full screen, folding the timeline */
+.view-bar { position: absolute; top: 10px; right: 10px; z-index: 7; display: flex; align-items: center; gap: 6px; background: rgba(18,10,32,.72); padding: 5px 8px; border-radius: 12px; opacity: .55; transition: opacity .2s; flex-wrap: wrap; justify-content: flex-end; max-width: calc(100% - 20px); }
+.view-bar:hover, .big-view .view-bar, .view:fullscreen .view-bar { opacity: 1; }
+.view-bar button { padding: 4px 10px; font-size: 13px; }
+.view-bar label { margin: 0; color: var(--ink); font-size: 12px; }
+.view:fullscreen .view-bar { opacity: 0; }
+.view:fullscreen:hover .view-bar { opacity: 1; }
+.view:fullscreen { background: #000; }
+#tab-scene.big-view { grid-template-columns: 1fr; }
+#tab-scene.big-view > .panel, #tab-scene.big-view .voicebar, #tab-scene.big-view .timeline, #tab-scene.big-view .clip-edit { display: none !important; }
+.timeline.folded .tl-scroll, .timeline.folded .tl-hint { display: none; }
+.timeline.folded .tl-bar > :not(.tl-fold):not(strong) { display: none; }
+.tl-fold { min-width: 28px; justify-content: center; }
+@media (max-width: 860px) { .view-bar label { display: none; } }

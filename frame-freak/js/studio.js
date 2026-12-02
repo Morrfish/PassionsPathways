@@ -5,10 +5,11 @@ import { TransformControls } from '../vendor/TransformControls.js';
 import * as CM from './claymesh.js';
 import * as DB from './db.js';
 import { FaceRig, defaultFace, EYE_STYLE_LABELS, MOUTH_STYLE_LABELS, BROW_STYLES, MOODS, LOOKS } from './face.js';
-import { textTimeline, alignedTimeline, voicedFrames, VISEMES, VISEME_SHORT } from './visemes.js';
+import { textTimeline, alignedTimeline, voicedFrames, vocalFrames, VISEMES, VISEME_SHORT } from './visemes.js';
 import { partsOf, openPartsEditor, getDecoded } from './parts.js';
 import { Timeline } from './timeline.js';
 import { saveProject, openBundle } from './project.js';
+import * as YT from './youtube.js';
 import { resetPartsCache } from './parts.js';
 import { OVERLAY_PRESETS, OVERLAY_SHAPES, OVERLAY_FONTS, OVERLAY_ANIMS, newOverlay, drawOverlays, hitOverlay, OverlayEditor } from './overlays.js';
 import { LipSync, mergeVoices } from './lipsync.js';
@@ -40,7 +41,7 @@ export class Studio {
     this.app = app;
     this.instances = []; this.selected = null; this.cache = new Map();
     this.t = 0; this.playing = false; this.place = null; this.liveWho = '';
-    this.buffers = new Map(); this.nodes = []; this.tlCache = new Map(); this.vfCache = new Map();
+    this.buffers = new Map(); this.nodes = []; this.tlCache = new Map(); this.vfCache = new Map(); this.vocalCache = new Map();
     this.parts = { eyes: [], mouth: [] };
     this.initView();
     this.initUI();
@@ -164,6 +165,14 @@ export class Studio {
     $('#saveProject').onclick = async () => { await this.saveNow(); saveProject(this.serialize()); };
     $('#openProject').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (f) this.openProjectFile(f); };
     $('#exportSize').onchange = e => { this.data.exportSize = e.target.value; this.dirty(); };
+    $('#ytSetup').onclick = () => { this.lastTake = null; this.youtubeSetup(); };
+    // big view / full screen
+    $('#vbPlay').onclick = () => $('#playBtn').click();
+    $('#vbBig').onclick = () => this.setBigView(!this.bigView);
+    $('#vbFull').onclick = () => this.toggleFullscreen();
+    try { $('#vbAuto').checked = localStorage.getItem('ff-bigplay') === '1'; } catch (e) { /* ignore */ }
+    $('#vbAuto').onchange = e => { try { localStorage.setItem('ff-bigplay', e.target.checked ? '1' : '0'); } catch (er) { /* ignore */ } };
+    document.addEventListener('fullscreenchange', () => { $('#vbFull').textContent = document.fullscreenElement ? '✕ Exit full screen' : '⤢ Full screen'; this.fitView(); });
     const shp = $('#addClayShape');
     shp.innerHTML = '<option value="">＋ 3D clay shape…</option>' + Object.entries(CM.SHAPES).map(([k, v]) => `<option value="${k}">${v}</option>`).join('');
     shp.onchange = () => { const k = shp.value; shp.value = ''; if (k) this.addClayShape(k); };
@@ -468,6 +477,7 @@ export class Studio {
       $('#scrub').value = this.t;
     }
     $('#timeOut').textContent = this.t.toFixed(1) + 's';
+    $('#vbTime').textContent = this.t.toFixed(1) + 's';
     const fps = d.fps || 12;
     const step = Math.floor(this.t * fps);
     const tm = d.stopMotion ? step / fps : this.t;
@@ -486,6 +496,9 @@ export class Studio {
       let v = live && live.level > 0.02 ? { viseme: live.viseme, amt: live.open, level: live.level } : null;
       const tv = this.textVoice(inst, this.t, this.playing ? live : null);
       if (tv && (this.playing || !v)) v = tv;
+      // songs: only move the mouth where there is singing (not on the beat)
+      const sing = this.singingNow(inst, this.t);
+      if (sing === false) v = null;
       if (inst.preview) {
         const p = inst.preview, lt = (performance.now() - p.t0) / 1000;
         if (lt > p.len) inst.preview = null;
@@ -654,6 +667,19 @@ export class Studio {
     this.renderCast();
   }
 
+  setBigView(on, auto) {
+    this.bigView = !!on; this.autoBig = on && auto;
+    $('#tab-scene').classList.toggle('big-view', this.bigView);
+    $('#vbBig').textContent = this.bigView ? '⊟ Show panels' : '⛶ Big view';
+    $('#vbBig').classList.toggle('active', this.bigView);
+    requestAnimationFrame(() => this.fitView());
+  }
+  toggleFullscreen() {
+    if (document.fullscreenElement) { document.exitFullscreen(); return; }
+    const v = this.view;
+    (v.requestFullscreen || v.webkitRequestFullscreen || (() => Promise.reject())).call(v).catch(() => this.setBigView(true));
+  }
+
   // ================= timeline helpers =================
   async loadParts() { this.parts.eyes = await partsOf('eyes'); this.parts.mouth = await partsOf('mouth'); if (this.selected) this.renderInspector(); }
   seek(t) {
@@ -791,12 +817,44 @@ export class Studio {
     else {
       const buf = this.buffers.get(c.audioId);
       if (!buf) { this.getBuffer(c.audioId).catch(() => {}); return null; }
-      let vf = this.vfCache.get(c.audioId); if (!vf) { vf = voicedFrames(buf); this.vfCache.set(c.audioId, vf); }
+      let vf;
+      if (c.mouth === 'sing') { vf = this.vocalMask(c); if (!vf) return null; }
+      else { vf = this.vfCache.get(c.audioId); if (!vf) { vf = voicedFrames(buf); this.vfCache.set(c.audioId, vf); } }
       tl = alignedTimeline(words, vf);
     }
     this.tlCache.set(c.id, { key, tl });
     return tl;
   }
+  // 🎤 Sings along: find where the singing is in the song (once per recording)
+  vocalMask(c) {
+    const hit = this.vocalCache.get(c.audioId);
+    if (hit && hit.done) return hit.vf;
+    if (!hit) {
+      const job = { done: false, vf: null };
+      this.vocalCache.set(c.audioId, job);
+      this.getBuffer(c.audioId).then(buf => {
+        if (!buf) return;
+        toast('Listening for the singing in “' + (c.name || 'the song') + '”…', 2500);
+        return vocalFrames(buf).then(vf => { job.vf = vf; job.done = true; for (const k of this.data.clips) if (k.audioId === c.audioId) this.tlCache.delete(k.id); });
+      }).catch(e => { console.error(e); job.done = true; });
+    }
+    return null;
+  }
+  // true/false while a sung clip plays for this character; null when no sung clip is playing
+  singingNow(inst, t) {
+    let anySing = false;
+    for (const c of this.data.clips) {
+      if (c.who !== inst.d.uid || c.kind === 'text') continue;
+      const rate = this.clipRate(c), off = c.offset || 0, local = (t - c.start) * rate + off;
+      if (local < off || local > off + this.clipBufLen(c)) continue;
+      if (c.mouth !== 'sing') return null; // a talking clip is playing: no gate
+      anySing = true;
+      const vf = this.vocalMask(c);
+      if (vf && vf.on[Math.floor(local / vf.hop)]) return true;
+    }
+    return anySing ? false : null;
+  }
+
   // mouth shape from typed words / text lines at time t (or null)
   textVoice(inst, t, live) {
     for (const c of this.data.clips) {
@@ -847,7 +905,7 @@ export class Studio {
     if (ac.state !== 'running') await ac.resume();
     this.stopAudio();
     if (!this.playing) this.camRest = { pos: this.camera.position.clone(), tgt: this.orbit.target.clone() };
-    for (const c of this.data.clips) if (c.audioId) { await this.getBuffer(c.audioId).catch(() => null); this.clipTimeline(c); }
+    for (const c of this.data.clips) if (c.audioId) { await this.getBuffer(c.audioId).catch(() => null); if (c.mouth === 'sing') this.vocalMask(c); this.clipTimeline(c); }
     const now = ac.currentTime + 0.06;
     this.playT0 = from; this.playC0 = now; this.t = from;
     for (const c of this.data.clips) {
@@ -857,6 +915,8 @@ export class Studio {
       if (src) this.nodes.push(src);
     }
     this.playing = true;
+    if ($('#vbAuto').checked && !this.bigView && !document.fullscreenElement) this.setBigView(true, true);
+    $('#vbPlay').textContent = '■';
     if (this.data.camMove !== 'none') this.orbit.enabled = false;
     $('#playBtn').textContent = '■ Stop';
   }
@@ -869,6 +929,8 @@ export class Studio {
     if (this.camRest) { this.camera.position.copy(this.camRest.pos); this.orbit.target.copy(this.camRest.tgt); this.camRest = null; }
     for (const i of this.instances) i.jit = null;
     $('#playBtn').textContent = '▶ Play';
+    $('#vbPlay').textContent = '▶';
+    if (this.autoBig) this.setBigView(false);
     if (this.recorder) this.finishTake();
     if (this.voRec) this.finishVoiceOver();
   }
@@ -1030,26 +1092,97 @@ export class Studio {
     const url = URL.createObjectURL(blob);
     const native = window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform();
     const shorts = this.data.exportSize === 'shorts';
-    const title = el('input', { value: this.data.name || 'My Frame Freak movie' });
-    const desc = el('textarea', { rows: 3 }, `${this.data.name || 'My clay movie'} — a claymation made with Frame Freak.\n\n#claymation #stopmotion #animation${shorts ? ' #shorts' : ''}`);
-    const copy = (node, what) => el('button.small', { onclick: async () => { try { await navigator.clipboard.writeText(node.value); toast(what + ' copied — paste it on YouTube.'); } catch (e) { node.select(); toast('Select it and copy (Ctrl+C).'); } } }, '📋 Copy');
+    this.lastTake = { blob, name };
+    const title = el('input', { value: ((this.data.name || 'My Frame Freak movie') + (shorts ? ' #Shorts' : '')).slice(0, 100), maxLength: 100 });
+    const desc = el('textarea', { rows: 4 }, `${this.data.name || 'My clay movie'} — a claymation made with Frame Freak.\n\n#claymation #stopmotion #animation${shorts ? ' #shorts' : ''}`);
+    const tags = el('input', { value: 'claymation, stop motion, animation, Frame Freak' });
+    const privacy = el('select', {}, el('option', { value: 'private' }, '🔒 Private (only you)'), el('option', { value: 'unlisted' }, '🔗 Unlisted (anyone with the link)'), el('option', { value: 'public' }, '🌍 Public'));
+    const kids = el('select', {}, el('option', { value: '' }, '— choose —'), el('option', { value: 'yes' }, 'Yes, it’s made for kids'), el('option', { value: 'no' }, 'No, it’s not made for kids'));
+    const status = el('div.yt-status');
+    const bar = el('div.yt-progress.hidden', {}, el('div'));
+    const copy = (node, what) => el('button.small', { onclick: async () => { try { await navigator.clipboard.writeText(node.value); toast(what + ' copied.'); } catch (e) { node.select(); toast('Select it and copy (Ctrl+C).'); } } }, '📋');
+    const postBtn = el('button.yt', {}, '📤 Post to YouTube');
+    const direct = YT.canUploadHere() && !native;
+    const setStatus = (html) => { status.innerHTML = ''; status.append(...[].concat(html)); };
+    const refreshAccount = async () => {
+      if (!direct) { setStatus(el('p.hint', {}, native || location.protocol !== 'https:' ? 'Direct posting works in the web version of Frame Freak (Google only allows sign-in there). Here, ▶ Open YouTube saves the video and opens YouTube’s upload page.' : '')); return; }
+      if (!YT.clientId()) { setStatus([el('p.hint', {}, 'To post straight to YouTube, connect Frame Freak to Google once. '), el('button.small', { onclick: () => this.youtubeSetup(() => refreshAccount()) }, '⚙ Set up YouTube')]); return; }
+      if (!YT.signedIn()) { setStatus(el('p.hint', {}, 'You’ll be asked to sign in with Google when you press Post.')); return; }
+      try {
+        const ch = await YT.myChannel();
+        setStatus([ch ? el('span.yt-ch', {}, ch.thumb ? el('img', { src: ch.thumb, alt: '' }) : null, 'Posting to ', el('b', {}, ch.title)) : el('span', {}, 'Signed in.'),
+          el('button.small.ghost', { onclick: async () => { await YT.signIn(true).catch(e => toast(e.message)); refreshAccount(); } }, 'Switch account'),
+          el('button.small.ghost', { onclick: () => { YT.signOut(); refreshAccount(); } }, 'Sign out')]);
+      } catch (e) { setStatus(el('p.hint', {}, e.message)); }
+    };
+    postBtn.onclick = async () => {
+      if (!direct) { download(blob, name); if (!native) window.open('https://www.youtube.com/upload', '_blank', 'noopener'); toast(native ? 'Pick YouTube in the share list to post it.' : 'Video saved — on the YouTube page, choose the file you just saved.', 6000); return; }
+      if (!YT.clientId()) { this.youtubeSetup(() => refreshAccount()); return; }
+      if (!title.value.trim()) return toast('Give the video a title.');
+      if (!kids.value) { kids.focus(); return toast('YouTube needs to know: is it made for kids?'); }
+      postBtn.disabled = true;
+      try {
+        await YT.signIn(false);
+        await refreshAccount();
+        bar.classList.remove('hidden'); bar.firstChild.style.width = '0%';
+        postBtn.textContent = 'Uploading…';
+        const res = await YT.uploadVideo(blob, {
+          title: title.value.trim(), description: desc.value, privacy: privacy.value, madeForKids: kids.value === 'yes',
+          tags: tags.value.split(',').map(t => t.trim()).filter(Boolean).slice(0, 30),
+        }, p => { bar.firstChild.style.width = Math.round(p * 100) + '%'; postBtn.textContent = `Uploading… ${Math.round(p * 100)}%`; });
+        bar.classList.add('hidden');
+        postBtn.textContent = '✅ Posted!';
+        setStatus([el('p', {}, '🎉 It’s on YouTube! ', el('a', { href: res.url, target: '_blank', rel: 'noopener' }, res.url)),
+          el('p.hint', {}, res.privacy === 'private' && privacy.value !== 'private'
+            ? 'YouTube kept it Private for now (new apps start that way). Open it in YouTube Studio and switch it to ' + (privacy.value === 'public' ? 'Public' : 'Unlisted') + '. YouTube may take a few minutes to finish processing.'
+            : 'YouTube may take a few minutes to finish processing it.'),
+          el('a.btn.small', { href: res.studio, target: '_blank', rel: 'noopener' }, 'Open in YouTube Studio')]);
+      } catch (e) {
+        bar.classList.add('hidden'); postBtn.disabled = false; postBtn.textContent = '📤 Try posting again';
+        setStatus(el('p.yt-err', {}, '⚠ ' + e.message));
+      }
+    };
     modal(el('div', {},
       el('h3', {}, '🎬 Your Frame Freak movie'),
       el('video', { src: url, controls: true, autoplay: true }),
+      el('div.btnrow', {}, el('button.primary', { onclick: () => download(blob, name) }, native ? '⬇ Save or share video' : '⬇ Download video')),
+      el('div.yt-box', {},
+        el('h4', {}, el('span.yt-logo', {}, '▶'), ' Post to YouTube'),
+        el('label', {}, 'Title', el('div.row', {}, title, copy(title, 'Title'))),
+        el('label', {}, 'Description', desc),
+        el('label', {}, 'Tags (separate with commas)', tags),
+        el('div.grid2', {}, el('label', {}, 'Who can watch', privacy), el('label', {}, 'Made for kids? (required)', kids)),
+        el('div.btnrow', {}, postBtn, direct ? null : el('button.small', { onclick: () => { download(blob, name); window.open('https://www.youtube.com/upload', '_blank', 'noopener'); } }, '▶ Open YouTube')),
+        bar, status,
+        el('p.hint', {}, (ext === 'webm' ? 'WebM file — YouTube accepts it. ' : 'MP4 file. ') +
+          (shorts ? 'Tall videos up to 3 minutes become YouTube Shorts.' : 'Pick “YouTube Shorts” under Video export to make a tall Short.') +
+          ' Only post with an account you’re allowed to use, and answer “Made for kids” honestly — it’s the law (COPPA).'))));
+    refreshAccount();
+  }
+
+  youtubeSetup(onDone) {
+    const inp = el('input', { value: YT.clientId(), placeholder: '1234567890-abc123.apps.googleusercontent.com' });
+    const origin = location.origin;
+    modal(el('div', {},
+      el('h3', {}, '⚙ Connect Frame Freak to YouTube'),
+      el('p', {}, 'YouTube only accepts uploads from apps registered with Google. You do this once (about 10 minutes, free):'),
+      el('ol', {},
+        el('li', {}, 'Go to ', el('a', { href: 'https://console.cloud.google.com/projectcreate', target: '_blank', rel: 'noopener' }, 'Google Cloud Console'), ' and make a project called “Frame Freak”.'),
+        el('li', {}, 'Turn on the ', el('a', { href: 'https://console.cloud.google.com/apis/library/youtube.googleapis.com', target: '_blank', rel: 'noopener' }, 'YouTube Data API v3'), '.'),
+        el('li', {}, 'Set up the ', el('b', {}, 'OAuth consent screen'), ': External, app name “Frame Freak”, and under ', el('b', {}, 'Test users'), ' add the Google account(s) that will post.'),
+        el('li', {}, 'In ', el('b', {}, 'Credentials'), ' → Create credentials → ', el('b', {}, 'OAuth client ID'), ' → ', el('b', {}, 'Web application'), '. Under ', el('b', {}, 'Authorized JavaScript origins'), ' add: ', el('code', {}, origin)),
+        el('li', {}, 'Copy the ', el('b', {}, 'Client ID'), ' and paste it here:')),
+      el('label', {}, 'Client ID', inp),
+      el('p.hint', {}, 'A Client ID isn’t a password — it just tells Google which app is asking. It’s saved in this browser. To set it for everyone, put it in frame-freak/js/config.js. New apps’ uploads start out Private until you make them public in YouTube Studio (or Google reviews the app). Full guide: frame-freak/YOUTUBE_SETUP.md.'),
       el('div.btnrow', {},
-        el('button.primary', { onclick: () => download(blob, name) }, native ? '⬇ Save or share video' : '⬇ Download video'),
-        el('button.yt', { onclick: () => {
-          if (native) { download(blob, name); toast('Pick YouTube in the share list to post it.'); return; }
-          download(blob, name);
-          window.open('https://www.youtube.com/upload', '_blank', 'noopener');
-          toast('Video downloaded — on the YouTube page, choose the file you just saved.', 6000);
-        } }, '▶ Upload to YouTube')),
-      el('h4', {}, 'For YouTube'),
-      el('label', {}, 'Title', el('div.row', {}, title, copy(title, 'Title'))),
-      el('label', {}, 'Description', desc, copy(desc, 'Description')),
-      el('p.hint', {}, (ext === 'webm' ? 'Saved as WebM — YouTube accepts it. ' : 'Saved as MP4. ') +
-        (shorts ? 'Vertical videos up to 3 minutes become YouTube Shorts automatically.' : 'Pick the “YouTube Shorts” size under Video export to make a vertical Short.') +
-        ' Remember: use a YouTube account you’re allowed to post from, and set it to “Made for kids” if it is.')));
+        el('button.primary', { onclick: () => {
+          const v = inp.value.trim();
+          if (v && !YT.looksLikeClientId(v)) return toast('That doesn’t look like a Client ID (it ends in .apps.googleusercontent.com).');
+          YT.setClientId(v); toast(v ? 'YouTube connected. Press Post to sign in.' : 'YouTube Client ID removed.');
+          if (this.lastTake) this.showTake(this.lastTake.blob); else closeModal();
+          onDone && onDone();
+        } }, 'Save'),
+        this.lastTake ? el('button', { onclick: () => this.showTake(this.lastTake.blob) }, 'Back to my video') : null)));
   }
 
   async voiceOver(whoUid, from = 0) {
@@ -1135,6 +1268,8 @@ export class Studio {
     if ((e.ctrlKey || e.metaKey) && (e.key === 'y' || e.key === 'Y')) { e.preventDefault(); this.redo(); return; }
     if (e.code === 'Space') { e.preventDefault(); $('#playBtn').click(); return; }
     if (e.key === 'Home') { $('#toStart').click(); return; }
+    if ((e.key === 'f' || e.key === 'F') && !e.ctrlKey && !e.metaKey) { e.preventDefault(); if (e.shiftKey) this.toggleFullscreen(); else this.setBigView(!this.bigView); return; }
+    if (e.key === 'Escape' && this.bigView && !this.place && !this.selected && !this.selOverlay) { this.setBigView(false); return; }
     if (e.key === 'Escape') { if (this.place) this.setPlace(null); else this.select(null); return; }
     if (/^[1-9]$/.test(e.key)) {
       const inst = this.instances[+e.key - 1];
