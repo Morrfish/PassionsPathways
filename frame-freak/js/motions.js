@@ -49,13 +49,45 @@ export const MOTIONS = {
   excited: { label: 'Excited wiggle', fn(t, a, o) { o.rz += 0.15 * a * Math.sin(t * 14); o.y += Math.abs(Math.sin(t * 7)) * 0.12 * a; squash(o, 0.04 * a * Math.sin(t * 14)); } },
 };
 
-export function blankPose() { return { x: 0, y: 0, z: 0, rx: 0, ry: 0, rz: 0, sx: 1, sy: 1, sz: 1 }; }
+// Face actions: they change the eyes / mouth for a moment (default length in seconds).
+const F = (label, dur, fn) => ({ label, dur, face: true, fn: (t, a, o) => fn(o.face, t, a) });
+Object.assign(MOTIONS, {
+  f_wink: F('👁 Wink', 0.5, f => { f.wink = 'left'; }),
+  f_winkr: F('👁 Wink (other eye)', 0.5, f => { f.wink = 'right'; }),
+  f_blink: F('👁 Fast blinking', 2, f => { f.blinkFast = true; }),
+  f_shut: F('👁 Eyes closed', 2, f => { f.shut = true; }),
+  f_squint: F('👁 Squint', 2, f => { f.squint = true; }),
+  f_wide: F('👁 Eyes pop wide', 1.5, f => { f.wide = true; }),
+  f_cross: F('👁 Cross-eyed', 2, f => { f.cross = true; }),
+  f_roll: F('👁 Eye roll', 1.2, (f, t) => { f.roll = Math.min(1, t / 1.2) * Math.PI; }),
+  f_left: F('👁 Look left', 2, f => { f.lookX = -0.6; f.lookY = 0; }),
+  f_right: F('👁 Look right', 2, f => { f.lookX = 0.6; f.lookY = 0; }),
+  f_up: F('👁 Look up', 2, f => { f.lookX = 0; f.lookY = 0.45; }),
+  f_down: F('👁 Look down', 2, f => { f.lookX = 0; f.lookY = -0.45; }),
+  f_side: F('👁 Side-eye', 2, f => { f.sideEye = true; f.lookX = 0.6; }),
+  f_brow: F('👁 Raise an eyebrow', 1.5, f => { f.browRaise = true; }),
+  f_grin: F('👄 Big grin', 2, f => { f.mouth = 'grin'; }),
+  f_frown: F('👄 Frown', 2, f => { f.mouth = 'frown'; }),
+  f_o: F('👄 "Ooh!" mouth', 1.5, f => { f.mouth = 'o'; f.wide = true; }),
+  f_tongue: F('👄 Stick tongue out', 1.5, f => { f.mouth = 'tongue'; }),
+  f_grit: F('👄 Grit teeth', 1.5, f => { f.mouth = 'grit'; f.squint = true; }),
+  f_scream: F('👄 Scream', 1.5, f => { f.mouth = 'scream'; f.wide = true; }),
+  f_smirk: F('👄 Smirk', 2, f => { f.mouth = 'smirk'; f.browRaise = true; }),
+});
+
+export function blankPose() { return { x: 0, y: 0, z: 0, rx: 0, ry: 0, rz: 0, sx: 1, sy: 1, sz: 1, face: {} }; }
+export function motionEnd(m) {
+  const def = MOTIONS[m.type];
+  if (m.end !== '' && m.end != null) return +m.end;
+  return def && def.face ? (+m.start || 0) + def.dur : Infinity;
+}
 
 export function evalMotions(list, t, ctx) {
   const o = blankPose();
   for (const m of list || []) {
     const def = MOTIONS[m.type]; if (!def) continue;
-    const start = +m.start || 0, end = m.end === '' || m.end == null ? Infinity : +m.end;
+    const start = +m.start || 0, end = motionEnd(m);
+    if (def.face) { if (t >= start && t <= end) def.fn((t - start) * (m.speed ?? 1), m.amp ?? 1, o, ctx); continue; }
     if (t < start) { if (m.type === 'popin') { o.sx *= 0.0001; o.sy *= 0.0001; o.sz *= 0.0001; } continue; }
     let lt = (Math.min(t, end) - start) * (m.speed ?? 1);
     if (t > end && m.type !== 'popout' && m.type !== 'fall' && m.type !== 'slidein' && m.type !== 'popin') continue;

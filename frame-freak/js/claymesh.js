@@ -2,6 +2,25 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from '../vendor/RoundedBoxGeometry.js';
 import * as IP from './imageproc.js';
+import { FontLoader } from '../vendor/FontLoader.js';
+import { TextGeometry } from '../vendor/TextGeometry.js';
+
+// ---------- 3D clay text ----------
+export const FONTS3D = { helvetiker_bold: 'Chunky', optimer_bold: 'Fancy' };
+const fontCache = {};
+export function loadFont(name) { return fontCache[name] || (fontCache[name] = new FontLoader().loadAsync(`fonts3d/${name in FONTS3D ? name : 'helvetiker_bold'}.typeface.json`)); }
+export async function textGeometry(st) {
+  const font = await loadFont(st.font3d || 'helvetiker_bold');
+  const g = new TextGeometry(String(st.text || 'Hello').slice(0, 200) || ' ', {
+    font, size: 0.5, depth: st.depth3d ?? 0.28, curveSegments: 10,
+    bevelEnabled: true, bevelThickness: 0.07, bevelSize: 0.04, bevelOffset: 0, bevelSegments: 5,
+  });
+  g.computeBoundingBox();
+  const b = g.boundingBox;
+  g.translate(-(b.min.x + b.max.x) / 2, -b.min.y, -(b.min.z + b.max.z) / 2);
+  g.computeVertexNormals(); g.computeBoundingBox(); g.computeBoundingSphere();
+  return g;
+}
 
 export const DEFAULT_SETTINGS = {
   kind: 'clay', removeBg: true, tolerance: 34, trapped: false, keepLargest: true,
@@ -287,9 +306,34 @@ export function buildMesh(kind, proc, st) {
 // Load a library record into a mesh (async because the source image must be decoded).
 export async function buildFromRecord(rec) {
   const st = { ...DEFAULT_SETTINGS, ...rec.settings };
+  if (rec.kind === 'text3d') {
+    const geo = await textGeometry(st);
+    const { tex } = solidTexture(st.shapeColor);
+    const mesh = new THREE.Mesh(geo, clayMaterial(tex, st));
+    mesh.castShadow = mesh.receiveShadow = true;
+    const bb = geo.boundingBox;
+    return { mesh, info: { width: bb.max.x - bb.min.x, height: bb.max.y - bb.min.y, depth: bb.max.z - bb.min.z, colorAt: () => IP.hexToRgb(st.shapeColor) } };
+  }
   if (rec.kind === 'shape') return buildMesh('shape', null, st);
   const img = await IP.blobToImage(rec.srcBlob);
   const src = IP.rasterize(img, rec.srcSize || 512);
   const proc = process(src, st, rec.edits || null);
   return buildMesh(rec.kind, proc, st);
+}
+
+// Simple flat icon for objects made straight in the scene (clay text / quick shapes).
+export function quickThumb(kind, st) {
+  const c = document.createElement('canvas'); c.width = c.height = 200; const g = c.getContext('2d');
+  const col = st.shapeColor || '#ff7a1a';
+  if (kind === 'text3d') {
+    const t = String(st.text || '').split('\n')[0].slice(0, 12) || 'Aa';
+    let fs = 90; g.font = `${fs}px Bangers, Impact, sans-serif`;
+    while (g.measureText(t).width > 180 && fs > 20) { fs -= 6; g.font = `${fs}px Bangers, Impact, sans-serif`; }
+    g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
+    g.lineWidth = fs * 0.18; g.strokeStyle = '#1a0726'; g.strokeText(t, 100, 104); g.fillStyle = col; g.fillText(t, 100, 100);
+  } else {
+    const gr = g.createRadialGradient(80, 70, 10, 100, 100, 80); gr.addColorStop(0, '#ffffff'); gr.addColorStop(0.25, col); gr.addColorStop(1, '#000000');
+    g.fillStyle = gr; g.beginPath(); g.ellipse(100, 104, 70, 66, 0, 0, Math.PI * 2); g.fill();
+  }
+  return c.toDataURL('image/png');
 }

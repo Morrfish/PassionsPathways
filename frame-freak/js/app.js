@@ -26,6 +26,11 @@ const HELP = `
   <li><b>Sound effects</b> — pick boing, pop, whoosh, drum roll and more from the <b>＋ Sound effect</b> menu; they land at the current time.</li>
   <li><b>● Record video</b> — counts down, shows a title card, plays the scene from the start and saves a movie (MP4 where supported) with all the sound, your logo in the corner and a “Made with Frame Freak” ending. Turn those on/off under <b>Video export</b>.</li>
   <li><b>Undo / redo</b> — ↶ ↷ buttons or Ctrl+Z / Ctrl+Y in the scene.</li>
+  <li><b>Timeline</b> — under the scene. Drag voice clips to line them up (or onto another character's row), drag motion and text bars, and press a row's <b>●</b> to record that character's voice at the playhead. Click a clip and type its words so the mouth makes the exact letter shapes.</li>
+  <li><b>Faces</b> — 20 eye styles, 19 mouth styles that make all 12 letter-sound shapes, or upload your own PNG/SVG eyes and mouths. Face actions (wink, eye roll, grin, scream…) live in the Motions list.</li>
+  <li><b>Text &amp; shapes</b> — titles, speech bubbles, captions, stars, arrows… drag, resize, rotate and double-click to type. Also 3D clay text and clay shapes.</li>
+  <li><b>Saving</b> — everything saves automatically. <b>💾 Save project</b> makes a file of a scene (with its characters and voices); <b>Back up everything</b> in the Library saves it all.</li>
+  <li><b>YouTube</b> — choose a size under <b>Video export</b> (HD or Shorts), record, then press <b>▶ Upload to YouTube</b>.</li>
 </ol>
 <h3>Tips</h3>
 <ul>

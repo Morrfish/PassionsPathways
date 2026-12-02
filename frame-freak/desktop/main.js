@@ -1,7 +1,7 @@
 // Desktop shell for Frame Freak: opens the app in its own window.
 // Files are served from a private framefreak:// address so the app works offline,
 // keeps its library between runs, and can use the microphone.
-const { app, BrowserWindow, Menu, protocol, net, dialog, ipcMain, session } = require('electron');
+const { app, BrowserWindow, Menu, protocol, net, dialog, ipcMain, session, shell } = require('electron');
 const path = require('path');
 const { pathToFileURL } = require('url');
 
@@ -27,7 +27,11 @@ function createWindow() {
     webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true, preload: path.join(__dirname, 'preload.js') },
   });
   Menu.setApplicationMenu(null);
-  win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
+  // web links (like YouTube's upload page) open in the normal browser
+  win.webContents.setWindowOpenHandler(({ url }) => {
+    if (/^https:\/\//.test(url)) shell.openExternal(url);
+    return { action: 'deny' };
+  });
   win.webContents.on('will-navigate', (e) => e.preventDefault());
   win.webContents.on('before-input-event', (e, input) => {
     if (input.type !== 'keyDown') return;

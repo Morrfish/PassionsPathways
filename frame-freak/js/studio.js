@@ -4,12 +4,18 @@ import { OrbitControls } from '../vendor/OrbitControls.js';
 import { TransformControls } from '../vendor/TransformControls.js';
 import * as CM from './claymesh.js';
 import * as DB from './db.js';
-import { FaceRig, defaultFace, EYE_STYLES, MOUTH_STYLES, MOODS } from './face.js';
+import { FaceRig, defaultFace, EYE_STYLE_LABELS, MOUTH_STYLE_LABELS, BROW_STYLES, MOODS, LOOKS } from './face.js';
+import { textTimeline, alignedTimeline, voicedFrames, VISEMES, VISEME_SHORT } from './visemes.js';
+import { partsOf, openPartsEditor, getDecoded } from './parts.js';
+import { Timeline } from './timeline.js';
+import { saveProject, openBundle } from './project.js';
+import { resetPartsCache } from './parts.js';
+import { OVERLAY_PRESETS, OVERLAY_SHAPES, OVERLAY_FONTS, OVERLAY_ANIMS, newOverlay, drawOverlays, hitOverlay, OverlayEditor } from './overlays.js';
 import { LipSync, mergeVoices } from './lipsync.js';
-import { MOTIONS, evalMotions } from './motions.js';
+import { MOTIONS, evalMotions, motionEnd } from './motions.js';
 import { BACKDROPS, LIGHTS, buildBackdrop, applyLighting } from './backdrops.js';
 import * as IP from './imageproc.js';
-import { $, $$, el, toast, modal, download } from './ui.js';
+import { $, $$, el, toast, modal, closeModal, download } from './ui.js';
 import { VOICE_FX, FX_RATE, SFX, makeFx, renderSfx } from './audiofx.js';
 
 const CAMS = {
@@ -23,9 +29,9 @@ function newSceneData(name = 'My scene') {
   return {
     id: DB.uid(), name, created: Date.now(), updated: Date.now(),
     backdrop: 'room', wall: '', floor: '', bgImage: null, lighting: 'sunny', lightDir: 0.3,
-    camMove: 'none', stopMotion: true, fps: 12, boil: true, duration: 10, loop: true,
+    camMove: 'none', stopMotion: true, fps: 12, boil: true, duration: 10, loop: true, exportSize: 'yt1080',
     camera: { pos: CAMS.front.pos, tgt: CAMS.front.tgt }, cast: [], clips: [],
-    brandLogo: true, titleCard: true, endCard: true,
+    brandLogo: true, titleCard: true, endCard: true, overlays: [],
   };
 }
 
@@ -34,7 +40,8 @@ export class Studio {
     this.app = app;
     this.instances = []; this.selected = null; this.cache = new Map();
     this.t = 0; this.playing = false; this.place = null; this.liveWho = '';
-    this.buffers = new Map(); this.nodes = [];
+    this.buffers = new Map(); this.nodes = []; this.tlCache = new Map(); this.vfCache = new Map();
+    this.parts = { eyes: [], mouth: [] };
     this.initView();
     this.initUI();
   }
@@ -70,10 +77,13 @@ export class Studio {
     sc.add(L.hemi, L.key, L.key.target, L.rim);
     this.backdrop = new THREE.Group(); sc.add(this.backdrop);
 
-    new ResizeObserver(() => {
+    this.fitView = () => {
+      if (this.fixedSize) return;
       const w = view.clientWidth, h = view.clientHeight; if (!w || !h) return;
+      r.setPixelRatio(Math.min(2, devicePixelRatio));
       r.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix();
-    }).observe(view);
+    };
+    new ResizeObserver(this.fitView).observe(view);
 
     // picking & face placement
     let down = null;
@@ -110,9 +120,9 @@ export class Studio {
     $('#stopMotion').onchange = e => { this.data.stopMotion = e.target.checked; this.dirty(); };
     $('#smFps').onchange = e => { this.data.fps = +e.target.value; this.dirty(); };
     $('#boil').onchange = e => { this.data.boil = e.target.checked; this.dirty(); };
-    $('#duration').onchange = e => { this.data.duration = Math.max(1, +e.target.value || 10); $('#scrub').max = this.data.duration; this.dirty(); };
+    $('#duration').onchange = e => { this.data.duration = Math.max(1, +e.target.value || 10); $('#scrub').max = this.data.duration; this.dirty(); this.renderClips(); };
     $('#loop').onchange = e => { this.data.loop = e.target.checked; this.dirty(); };
-    $('#scrub').oninput = e => { if (this.playing) this.stop(); this.t = +e.target.value; };
+    $('#scrub').oninput = e => this.seek(+e.target.value);
     $('#playBtn').onclick = () => this.playing ? this.stop() : this.play(this.t >= this.data.duration - 0.05 ? 0 : this.t);
     $('#toStart').onclick = () => { const p = this.playing; this.stop(); this.t = 0; if (p) this.play(0); };
     $('#sceneName').onchange = e => { this.data.name = e.target.value || 'My scene'; this.dirty(); this.refreshSceneList(); };
@@ -122,7 +132,7 @@ export class Studio {
     $('#pickCat').onchange = () => this.renderPicker();
     $('#micBtn').onclick = () => this.toggleMic();
     $('#liveWho').onchange = e => { this.liveWho = e.target.value; this.renderCast(); };
-    $('#voiceOver').onclick = () => this.voiceOver();
+    $('#voiceOver').onclick = () => this.voiceOver(null, this.t);
     $('#vLogo').onchange = e => { this.data.brandLogo = e.target.checked; this.dirty(); };
     $('#vTitle').onchange = e => { this.data.titleCard = e.target.checked; this.dirty(); };
     $('#vEnd').onchange = e => { this.data.endCard = e.target.checked; this.dirty(); };
@@ -141,6 +151,19 @@ export class Studio {
     $('#snapBtn').onclick = () => this.snapshot();
     $('#recBtn').onclick = () => this.recordVideo();
     document.addEventListener('keydown', e => this.onKey(e));
+    this.timeline = new Timeline(this, $('#timeline'), $('#clipEdit'));
+    this.ovCanvas = $('#ovl'); this.ovEditor = new OverlayEditor(this.view, this);
+    const ovGrid = $('#ovPresets');
+    for (const [k, p] of Object.entries(OVERLAY_PRESETS)) ovGrid.appendChild(el('button.small', { onclick: () => this.addOverlay(k) }, p.label));
+    $('#addClayText').onclick = () => this.addClayText();
+    $('#saveProject').onclick = async () => { await this.saveNow(); saveProject(this.serialize()); };
+    $('#openProject').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (f) this.openProjectFile(f); };
+    $('#exportSize').onchange = e => { this.data.exportSize = e.target.value; this.dirty(); };
+    const shp = $('#addClayShape');
+    shp.innerHTML = '<option value="">＋ 3D clay shape…</option>' + Object.entries(CM.SHAPES).map(([k, v]) => `<option value="${k}">${v}</option>`).join('');
+    shp.onchange = () => { const k = shp.value; shp.value = ''; if (k) this.addClayShape(k); };
+    $('#vSubs').onchange = e => { this.data.subtitles = e.target.checked; this.dirty(); };
+    this.loadParts();
   }
 
   // ================= scenes =================
@@ -181,6 +204,8 @@ export class Studio {
     const d = await DB.get('scenes', id);
     if (!d) return;
     this.data = { ...newSceneData(), ...d };
+    if (!Array.isArray(this.data.overlays)) this.data.overlays = [];
+    this.selOverlay = null; this.ovEditor && this.ovEditor.select(null);
     localStorage.setItem('clay-scene', id);
     for (const i of [...this.instances]) this.removeInstance(i, true);
     this.select(null);
@@ -197,6 +222,8 @@ export class Studio {
     this.loading = false;
     if (missing) toast(`${missing} object(s) in this scene were deleted from the library and were skipped.`);
     this.select(null);
+    $('#vSubs').checked = !!this.data.subtitles;
+    $('#exportSize').value = this.data.exportSize || 'yt1080';
     $('#vLogo').checked = this.data.brandLogo !== false; $('#vTitle').checked = this.data.titleCard !== false; $('#vEnd').checked = this.data.endCard !== false;
     this.renderCast(); this.renderClips(); this.refreshSceneList();
     this.history = [this.snapshotString()]; this.histIdx = 0; this.updateUndoButtons();
@@ -212,7 +239,7 @@ export class Studio {
   }
   snapshotString() {
     this.readTransform();
-    return JSON.stringify({ cast: this.instances.map(i => i.d), clips: this.data.clips });
+    return JSON.stringify({ cast: this.instances.map(i => i.d), clips: this.data.clips, overlays: this.data.overlays });
   }
   pushHistory() {
     if (this.loading || this.restoring || !this.history) return;
@@ -241,6 +268,8 @@ export class Studio {
     for (const c of snap.cast) await this.addInstance(c.objId, c, true);
     this.loading = false;
     this.data.clips = snap.clips;
+    this.data.overlays = snap.overlays || [];
+    if (this.selOverlay) { this.selOverlay = this.data.overlays.find(o => o.id === this.selOverlay.id) || null; this.ovEditor.select(this.selOverlay); }
     this.select(this.instances.find(i => i.d.uid === selUid) || null);
     this.renderCast(); this.renderClips();
     this.restoring = false;
@@ -344,7 +373,7 @@ export class Studio {
     this.applyTransform(inst);
     this.scene.add(root);
     this.instances.push(inst);
-    if (!this.loading) { this.select(inst); this.renderCast(); this.dirty(); if (!data) toast(`Added ${d.name}. Drag the arrows to move it.`); }
+    if (!this.loading) { this.select(inst); this.renderCast(); this.renderClips(); this.dirty(); if (!data) toast(`Added ${d.name}. Drag the arrows to move it.`); }
     return inst;
   }
 
@@ -379,6 +408,8 @@ export class Studio {
   }
 
   select(inst) {
+    if (inst && this.selOverlay) { this.selOverlay = null; this.ovEditor.select(null); }
+    if (!inst && this.selOverlay) { this.selOverlay = null; this.ovEditor.select(null); }
     this.selected = inst;
     if (inst && !this.recorder) this.transform.attach(inst.root); else this.transform.detach();
     this.setPlace(null);
@@ -401,6 +432,8 @@ export class Studio {
       this.setPlace(null); this.renderInspector(); this.dirty();
       return;
     }
+    const ov = hitOverlay(this.data.overlays, this.t, e.clientX - r.left, e.clientY - r.top, r.width, r.height);
+    if (ov) { this.selectOverlay(ov); return; }
     const hits = ray.intersectObjects(this.instances.map(i => i.body), false);
     this.select(hits[0] ? hits[0].object.userData.inst : null);
   }
@@ -439,9 +472,17 @@ export class Studio {
     const micV = this.micSync ? this.micSync.update() : null;
     if (micV) $('#micMeter').style.width = (micV.level * 100) + '%';
     for (const inst of this.instances) {
-      let v = inst.sync ? inst.sync.update() : null;
-      if (micV && this.liveWho === inst.d.uid) { this.micSync.sensitivity = inst.d.sens ?? 1; v = mergeVoices(v, micV); }
+      let live = inst.sync ? inst.sync.update(dt) : null;
+      if (micV && this.liveWho === inst.d.uid) { this.micSync.sensitivity = inst.d.sens ?? 1; live = mergeVoices(live, micV); }
       if (inst.sync) inst.sync.sensitivity = inst.d.sens ?? 1;
+      let v = live && live.level > 0.02 ? { viseme: live.viseme, amt: live.open, level: live.level } : null;
+      const tv = this.textVoice(inst, this.t, this.playing ? live : null);
+      if (tv && (this.playing || !v)) v = tv;
+      if (inst.preview) {
+        const p = inst.preview, lt = (performance.now() - p.t0) / 1000;
+        if (lt > p.len) inst.preview = null;
+        else v = p.tl ? { viseme: p.tl.at(lt), amt: 0.85, level: 0.45 } : { viseme: p.viseme, amt: 0.85, level: 0.3 };
+      }
       inst.voice = v;
       const o = evalMotions(inst.d.motions, tm, { level: v ? v.level : 0 });
       const mg = inst.motion;
@@ -450,8 +491,19 @@ export class Studio {
         if (newStep) inst.jit = [(Math.random() - 0.5) * 0.008, (Math.random() - 0.5) * 0.008, 1 + (Math.random() - 0.5) * 0.008];
         if (inst.jit) { mg.rotation.z += inst.jit[0]; mg.rotation.x += inst.jit[1]; mg.scale.multiplyScalar(inst.jit[2]); }
       }
-      inst.face.update(dt, v);
+      const look = inst.d.face.look;
+      let lookAt = null;
+      if (look === 'camera') lookAt = this.camera.position;
+      else if (look && !LOOKS[look]) {
+        const other = this.instances.find(i => i.d.uid === look);
+        if (other) { lookAt = new THREE.Vector3(); other.root.getWorldPosition(lookAt); lookAt.y += other.info.height * other.root.scale.y * 0.75; }
+      }
+      inst.face.update(dt, v, { actions: o.face, lookAt });
     }
+    this.timeline.tick();
+    this.drawLiveOverlays();
+    const sub = d.subtitles ? this.subtitleAt(this.t) : '';
+    if (sub !== this.subText) { this.subText = sub; const sb = $('#subs'); sb.textContent = sub; sb.classList.toggle('hidden', !sub); }
     // talking indicator in the cast list
     for (const li of $$('#castList li')) {
       const inst = this.instances.find(i => i.d.uid === li.dataset.uid);
@@ -473,6 +525,207 @@ export class Studio {
       if (d.camMove === 'hand') { pos.x += Math.sin(t * 1.3) * 0.06 + Math.sin(t * 3.1) * 0.02; pos.y += Math.sin(t * 1.7) * 0.05; tgt.x += Math.sin(t * 0.9) * 0.04; }
       this.camera.position.copy(pos); this.orbit.target.copy(tgt);
     }
+  }
+
+  async openProjectFile(f) {
+    try {
+      await this.saveNow();
+      const r = await openBundle(f);
+      resetPartsCache(); this.cache.clear(); this.buffers.clear();
+      await this.app.loadObjects(); await this.loadParts();
+      if (r.first) { this.data = null; await this.loadScene(r.first); }
+      toast(r.kind === 'backup' ? `Backup restored: ${r.scenes} scene(s), ${r.objects} object(s).` : `Opened “${this.data.name}”.`);
+    } catch (e) { console.error(e); toast('That file could not be opened (is it a .framefreak file?).'); }
+  }
+
+  // ================= text & shapes (2D, on top of the picture) =================
+  drawLiveOverlays() {
+    const cv = this.ovCanvas, v = this.view, dpr = Math.min(2, devicePixelRatio);
+    const W = Math.round(v.clientWidth * dpr), H = Math.round(v.clientHeight * dpr);
+    if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+    const g = cv.getContext('2d'); g.clearRect(0, 0, W, H);
+    if (!this.recorder) drawOverlays(g, W, H, this.data.overlays, this.t, this.ovEditor.typing ? this.selOverlay?.id : null, !this.playing);
+    if (this.selOverlay) this.ovEditor.place();
+  }
+  addOverlay(key) {
+    const o = newOverlay(key, this.t);
+    this.data.overlays.push(o);
+    this.selectOverlay(o); this.renderClips(); this.dirty();
+    if (o.text) setTimeout(() => this.ovEditor.startTyping(), 60);
+    toast('Drag to move · pull the corners to resize · top circle rotates · double-click to type', 4000);
+  }
+  selectOverlay(o) {
+    if (this.selected) { this.selected = null; this.transform.detach(); this.renderCast(); }
+    this.selOverlay = o; this.ovEditor.select(o); this.renderInspector(); this.timeline.render();
+  }
+  removeOverlay(o) {
+    this.data.overlays = this.data.overlays.filter(x => x !== o);
+    if (this.selOverlay === o) { this.selOverlay = null; this.ovEditor.select(null); }
+    this.renderInspector(); this.renderClips(); this.dirty();
+  }
+  syncOverlayInspector() {
+    const o = this.selOverlay; if (!o) return;
+    const ta = document.getElementById('ovText'); if (ta && document.activeElement !== ta) ta.value = o.text;
+    const r = document.getElementById('ovRot'); if (r && document.activeElement !== r) r.value = Math.round(o.rot || 0);
+  }
+  renderOverlayInspector(box) {
+    const o = this.selOverlay, set = (k, rerender) => v => { o[k] = v; this.dirty(); if (rerender) this.renderInspector(); };
+    const sel = (label, opts, val, on) => { const se = el('select', { onchange: e => on(e.target.value) }, ...Object.entries(opts).map(([k, v]) => el('option', { value: k }, v))); se.value = val; return el('label', {}, label, se); };
+    const rng = (label, val, min, max, step, on) => el('label', {}, label, el('input', { type: 'range', min, max, step, value: val, oninput: e => on(+e.target.value) }));
+    const col = (label, val, on, clear) => el('label.row', {}, label, el('input', { type: 'color', value: val || '#ffffff', oninput: e => on(e.target.value) }), clear ? el('button.small.ghost', { onclick: () => { on(''); this.renderInspector(); } }, 'none') : null);
+    const bubble = ['speech', 'thought', 'shout'].includes(o.shape);
+    box.append(
+      el('h3', {}, '📝 ', (OVERLAY_PRESETS[o.type] || {}).label || 'Text & shape'),
+      el('p.hint', {}, 'Drag it in the picture · pull the corner handles to resize (Shift keeps the shape) · top circle rotates · double-click (or Enter) to type right in it.'),
+      el('label', {}, 'Text', el('textarea', { id: 'ovText', rows: 3, value: o.text, placeholder: 'Type here…', oninput: e => { o.text = e.target.value; this.dirty(); } })),
+      el('div.grid2', {},
+        sel('Font', OVERLAY_FONTS, o.font, set('font')),
+        rng('Text size', o.size, 0.02, 0.22, 0.005, set('size')),
+        col('Text color', o.color, set('color')),
+        el('label', {}, 'Align', (() => { const s = el('select', { onchange: e => set('align')(e.target.value) }, el('option', { value: 'left' }, 'Left'), el('option', { value: 'center' }, 'Center'), el('option', { value: 'right' }, 'Right')); s.value = o.align || 'center'; return s; })()),
+      ),
+      el('label.row', {}, el('input', { type: 'checkbox', checked: !!o.bold, onchange: e => set('bold')(e.target.checked) }), 'Bold'),
+      el('label.row', {}, el('input', { type: 'checkbox', checked: !!o.textStroke, onchange: e => set('textStroke')(e.target.checked) }), 'Outline around the letters'),
+      el('h4', {}, 'Shape'),
+      sel('Background shape', OVERLAY_SHAPES, o.shape || 'none', set('shape', true)),
+      el('div.grid2', {},
+        col('Fill', o.fill, set('fill'), true),
+        col('Outline', o.stroke, set('stroke'), true),
+        rng('Outline thickness', o.strokeW ?? 4, 0, 16, 0.5, set('strokeW')),
+        rng('See-through', 1 - (o.opacity ?? 1), 0, 0.9, 0.05, v => { o.opacity = 1 - v; this.dirty(); }),
+      ),
+      bubble ? rng('Bubble tail position', o.tail ?? 0.2, 0, 1, 0.01, set('tail')) : null,
+      el('label', {}, 'Turn (°)', el('input', { id: 'ovRot', type: 'number', step: '5', value: Math.round(o.rot || 0), onchange: e => set('rot')(+e.target.value || 0) })),
+      el('h4', {}, 'When'),
+      el('div.grid2', {},
+        el('label', {}, 'Appears at (s)', el('input', { type: 'number', min: '0', step: '0.1', value: o.start, onchange: e => { o.start = Math.max(0, +e.target.value || 0); this.dirty(); this.renderClips(); } })),
+        el('label', {}, 'Disappears at (s)', el('input', { type: 'number', min: '0', step: '0.1', value: o.end, placeholder: 'never', onchange: e => { o.end = e.target.value === '' ? '' : +e.target.value; this.dirty(); this.renderClips(); } })),
+      ),
+      sel('Animation', OVERLAY_ANIMS, o.anim || 'none', set('anim')),
+      el('div.btnrow', {},
+        el('button.small', { onclick: () => { const i = this.data.overlays.indexOf(o); if (i < this.data.overlays.length - 1) { this.data.overlays.splice(i, 1); this.data.overlays.splice(i + 1, 0, o); this.dirty(); } } }, '⬆ Bring forward'),
+        el('button.small', { onclick: () => { const i = this.data.overlays.indexOf(o); if (i > 0) { this.data.overlays.splice(i, 1); this.data.overlays.splice(i - 1, 0, o); this.dirty(); } } }, '⬇ Send back'),
+        el('button.small', { onclick: () => { const c = { ...structuredClone(o), id: 'ov' + Date.now().toString(36), x: o.x + 0.03, y: o.y + 0.03 }; this.data.overlays.push(c); this.selectOverlay(c); this.dirty(); this.renderClips(); } }, '⧉ Copy'),
+        el('button.small', { onclick: () => this.removeOverlay(o) }, '🗑 Delete'),
+      ),
+    );
+  }
+
+  // ================= 3D clay text & quick clay shapes =================
+  async addClayText() {
+    const text = el('textarea', { rows: 2, placeholder: 'e.g. WOW!' });
+    const color = el('input', { type: 'color', value: '#ff7a1a' });
+    const font = el('select', {}, ...Object.entries(CM.FONTS3D).map(([k, v]) => el('option', { value: k }, v)));
+    modal(el('div', {}, el('h3', {}, '🧱 3D clay text'),
+      el('p.hint', {}, 'Puffy clay letters that stand in the scene. Move, turn and resize them like any character; change the words later in its panel.'),
+      el('label', {}, 'Words', text), el('div.grid2', {}, el('label', {}, 'Clay color', color), el('label', {}, 'Letter style', font)),
+      el('div.btnrow', {}, el('button.primary', { onclick: async () => {
+        const t = text.value.trim(); if (!t) return toast('Type some words first.');
+        closeModal(); await this.makeQuickObject('text3d', { text: t, shapeColor: color.value, font3d: font.value, depth3d: 0.28 }, t.split('\n')[0].slice(0, 24), 'Clay text');
+      } }, 'Add to scene'))));
+    setTimeout(() => text.focus(), 50);
+  }
+  async addClayShape(shape) {
+    const colors = ['#ff7a1a', '#a6d82b', '#34d3dd', '#ff5fb4', '#ffc21a', '#b28dff'];
+    await this.makeQuickObject('shape', { shape, shapeColor: colors[Math.floor(Math.random() * colors.length)], lumpy: 0.5 }, 'Clay ' + CM.SHAPES[shape].toLowerCase(), 'Shapes');
+  }
+  async makeQuickObject(kind, settings, name, category) {
+    const st = { ...CM.DEFAULT_SETTINGS, ...settings };
+    if (kind === 'text3d') await CM.loadFont(st.font3d);
+    const rec = { id: DB.uid(), name, category, kind, settings: st, srcBlob: null, srcSize: 0, edits: null, created: Date.now(), updated: Date.now(), thumb: CM.quickThumb(kind, st) };
+    await DB.put('objects', rec);
+    await this.app.objectsChanged();
+    await this.addInstance(rec.id);
+  }
+  async updateQuickObject(inst, changes) {
+    const rec = { ...inst.rec, settings: { ...inst.rec.settings, ...changes }, updated: Date.now() };
+    if (rec.kind === 'text3d' && changes.text != null) rec.name = String(changes.text).split('\n')[0].slice(0, 24) || rec.name;
+    rec.thumb = CM.quickThumb(rec.kind, { ...CM.DEFAULT_SETTINGS, ...rec.settings });
+    await DB.put('objects', rec);
+    await this.app.objectsChanged(rec.id);
+    this.renderCast();
+  }
+
+  // ================= timeline helpers =================
+  async loadParts() { this.parts.eyes = await partsOf('eyes'); this.parts.mouth = await partsOf('mouth'); if (this.selected) this.renderInspector(); }
+  seek(t) {
+    if (this.playing) this.stop();
+    this.t = Math.max(0, Math.min(t, Math.max(this.data.duration, 600)));
+    $('#scrub').value = this.t;
+  }
+  clipRate(c) { const inst = this.instances.find(i => i.d.uid === c.who); return FX_RATE[inst?.d.voiceFx] || 1; }
+  clipLength(c) {
+    if (c.kind === 'text') return textTimeline(c.text, c.speed ?? 1).length;
+    const b = this.buffers.get(c.audioId);
+    return b ? b.duration / this.clipRate(c) : 2;
+  }
+  fitDuration(c) {
+    const end = c.start + this.clipLength(c);
+    if (end > this.data.duration) { this.data.duration = Math.ceil(end + 0.5); $('#duration').value = this.data.duration; $('#scrub').max = this.data.duration; }
+  }
+  removeClip(c) {
+    this.data.clips = this.data.clips.filter(x => x !== c);
+    if (c.audioId && !this.data.clips.some(x => x.audioId === c.audioId)) DB.del('audio', c.audioId);
+    this.renderClips(); this.dirty();
+  }
+  pickAudioFile(who) {
+    const inp = el('input', { type: 'file', accept: 'audio/*', onchange: e => { const f = e.target.files[0]; if (f) this.addAudio(f, f.name.replace(/\.[^.]+$/, ''), who, +this.t.toFixed(2)); } });
+    inp.click();
+  }
+  addTextLine() {
+    const who = el('select', {}, ...this.instances.map(i => el('option', { value: i.d.uid }, i.d.name)));
+    if (this.selected) who.value = this.selected.d.uid;
+    const text = el('input', { placeholder: 'e.g. Hello! Want to see a magic trick?' });
+    const speed = el('input', { type: 'range', min: '0.4', max: '2', step: '0.05', value: '1' });
+    modal(el('div', {}, el('h3', {}, '💬 Typed line'),
+      el('p.hint', {}, 'The mouth acts out these words letter by letter at the playhead — no recording needed. Turn on Subtitles under Video export to show them in your movie.'),
+      el('label', {}, 'Who says it', who), el('label', {}, 'Words', text), el('label', {}, 'Talking speed', speed),
+      el('div.btnrow', {}, el('button.primary', { onclick: () => {
+        if (!text.value.trim()) return toast('Type some words first.');
+        const c = { id: DB.uid(), kind: 'text', text: text.value.trim(), who: who.value, start: +this.t.toFixed(2), speed: +speed.value, name: 'line' };
+        this.data.clips.push(c); this.fitDuration(c); closeModal(); this.timeline.sel = c; this.renderClips(); this.dirty();
+      } }, 'Add line'))));
+    setTimeout(() => text.focus(), 50);
+  }
+  // timeline of mouth shapes for a clip that has typed words
+  clipTimeline(c) {
+    const words = c.kind === 'text' ? c.text : c.words;
+    if (!words) return null;
+    const key = (c.kind || 'a') + '|' + words + '|' + (c.speed ?? 1) + '|' + c.audioId;
+    const hit = this.tlCache.get(c.id);
+    if (hit && hit.key === key) return hit.tl;
+    let tl = null;
+    if (c.kind === 'text') tl = textTimeline(words, c.speed ?? 1);
+    else {
+      const buf = this.buffers.get(c.audioId);
+      if (!buf) { this.getBuffer(c.audioId).catch(() => {}); return null; }
+      let vf = this.vfCache.get(c.audioId); if (!vf) { vf = voicedFrames(buf); this.vfCache.set(c.audioId, vf); }
+      tl = alignedTimeline(words, vf);
+    }
+    this.tlCache.set(c.id, { key, tl });
+    return tl;
+  }
+  // mouth shape from typed words / text lines at time t (or null)
+  textVoice(inst, t, live) {
+    for (const c of this.data.clips) {
+      if (c.who !== inst.d.uid) continue;
+      const tl = this.clipTimeline(c); if (!tl) continue;
+      const rate = c.kind === 'text' ? 1 : this.clipRate(c);
+      const local = (t - c.start) * rate;
+      if (local < 0 || local > tl.length) continue;
+      const v = tl.at(local);
+      if (c.kind === 'text') return { viseme: v, amt: v === 'rest' ? 0 : 0.8, level: v === 'rest' ? 0 : 0.45 };
+      const open = live ? live.open : tl.openAt(local);
+      return { viseme: v, amt: Math.max(open, v === 'rest' || v === 'mbp' ? 0 : 0.35), level: live ? live.level : open * 0.6 };
+    }
+    return null;
+  }
+  subtitleAt(t) {
+    for (const c of this.data.clips) {
+      const words = c.kind === 'text' ? c.text : c.words; if (!words) continue;
+      if (t >= c.start && t <= c.start + this.clipLength(c) + 0.3) return words;
+    }
+    return '';
   }
 
   // ================= playback & audio =================
@@ -501,10 +754,11 @@ export class Studio {
     if (ac.state !== 'running') await ac.resume();
     this.stopAudio();
     if (!this.playing) this.camRest = { pos: this.camera.position.clone(), tgt: this.orbit.target.clone() };
-    for (const c of this.data.clips) await this.getBuffer(c.audioId);
+    for (const c of this.data.clips) if (c.audioId) { await this.getBuffer(c.audioId).catch(() => null); this.clipTimeline(c); }
     const now = ac.currentTime + 0.06;
     this.playT0 = from; this.playC0 = now; this.t = from;
     for (const c of this.data.clips) {
+      if (c.kind === 'text') continue;
       const buf = this.buffers.get(c.audioId); if (!buf) continue;
       const inst = this.instances.find(i => i.d.uid === c.who);
       const fx = inst?.d.voiceFx || 'none', rate = FX_RATE[fx] || 1;
@@ -602,6 +856,18 @@ export class Studio {
       return;
     }
     g.drawImage(c, 0, 0);
+    drawOverlays(g, W, H, this.data.overlays, this.t);
+    if (this.data.subtitles && this.subText) {
+      const fs = Math.round(H * 0.055); g.font = `800 ${fs}px Nunito, sans-serif`; g.textAlign = 'center';
+      const lines = []; let cur = '';
+      for (const w of this.subText.split(/\s+/)) { const t = cur ? cur + ' ' + w : w; if (g.measureText(t).width > W * 0.8 && cur) { lines.push(cur); cur = w; } else cur = t; }
+      if (cur) lines.push(cur);
+      lines.forEach((ln, i) => {
+        const y = H - H * 0.07 - (lines.length - 1 - i) * fs * 1.25;
+        g.lineWidth = fs * 0.22; g.lineJoin = 'round'; g.strokeStyle = 'rgba(0,0,0,.85)'; g.strokeText(ln, W / 2, y);
+        g.fillStyle = '#fff'; g.fillText(ln, W / 2, y);
+      });
+    }
     if (this.data.brandLogo !== false && hasLogo) {
       const lw = W * 0.13, lh = lw * logo.naturalHeight / logo.naturalWidth;
       g.globalAlpha = 0.92; g.drawImage(logo, W - lw - W * 0.015, H - lh - W * 0.015, lw, lh); g.globalAlpha = 1;
@@ -630,12 +896,21 @@ export class Studio {
     this.ensureAudio(); await this.ac.resume();
     this.wasSelected = this.selected; this.transform.detach(); this.setPlace(null);
     await this.countdown();
+    const SIZES = { yt1080: [1920, 1080], yt720: [1280, 720], shorts: [1080, 1920], square: [1080, 1080] };
+    const size = SIZES[this.data.exportSize];
+    if (size) {
+      this.fixedSize = size;
+      this.renderer.setPixelRatio(1); this.renderer.setSize(size[0], size[1], false);
+      this.camera.aspect = size[0] / size[1]; this.camera.updateProjectionMatrix();
+      this.renderer.domElement.classList.add('fixed-size');
+    }
     if (!this.rc) { this.rc = document.createElement('canvas'); this.rcx = this.rc.getContext('2d'); }
     this.compositing = true; this.drawComposite();
     const stream = this.rc.captureStream(30);
     this.recDest.stream.getAudioTracks().forEach(t => stream.addTrack(t));
     const mime = this.pickMime('video');
-    const rec = new MediaRecorder(stream, mime ? { mimeType: mime, videoBitsPerSecond: 8_000_000 } : {});
+    const px = this.rc.width * this.rc.height;
+    const rec = new MediaRecorder(stream, mime ? { mimeType: mime, videoBitsPerSecond: px > 1.5e6 ? 12_000_000 : 8_000_000 } : {});
     const chunks = [];
     rec.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
     rec.onstop = () => this.showTake(new Blob(chunks, { type: rec.mimeType || 'video/webm' }));
@@ -658,6 +933,7 @@ export class Studio {
     const done = () => {
       this.recorder = null; this.ending = false; this.card = null; this.compositing = false;
       try { rec.stop(); } catch (e) { /* ignore */ }
+      if (this.fixedSize) { this.fixedSize = null; this.renderer.domElement.classList.remove('fixed-size'); this.fitView(); }
       $('#recBadge').classList.add('hidden'); $('#recBtn').classList.remove('on'); $('#recBtn').textContent = '● Record video';
       if (this.wasSelected) this.select(this.wasSelected);
     };
@@ -666,24 +942,44 @@ export class Studio {
 
   showTake(blob) {
     const ext = blob.type.includes('mp4') ? 'mp4' : 'webm';
-    const name = (this.data.name || 'clay-scene').replace(/[^\w-]+/g, '-') + '.' + ext;
+    const name = (this.data.name || 'frame-freak').replace(/[^\w-]+/g, '-') + '.' + ext;
     const url = URL.createObjectURL(blob);
+    const native = window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform();
+    const shorts = this.data.exportSize === 'shorts';
+    const title = el('input', { value: this.data.name || 'My Frame Freak movie' });
+    const desc = el('textarea', { rows: 3 }, `${this.data.name || 'My clay movie'} — a claymation made with Frame Freak.\n\n#claymation #stopmotion #animation${shorts ? ' #shorts' : ''}`);
+    const copy = (node, what) => el('button.small', { onclick: async () => { try { await navigator.clipboard.writeText(node.value); toast(what + ' copied — paste it on YouTube.'); } catch (e) { node.select(); toast('Select it and copy (Ctrl+C).'); } } }, '📋 Copy');
     modal(el('div', {},
       el('h3', {}, '🎬 Your Frame Freak movie'),
       el('video', { src: url, controls: true, autoplay: true }),
-      el('div.btnrow', {}, el('button.primary', { onclick: () => download(blob, name) }, '⬇ Download video')),
-      el('p.hint', {}, ext === 'webm' ? 'This browser saves .webm — it plays in Chrome, Edge, Firefox and VLC, and uploads to YouTube. (Chrome/Edge 126+ save MP4.)' : 'Saved as MP4 — plays on phones, in video editors and on YouTube.')));
+      el('div.btnrow', {},
+        el('button.primary', { onclick: () => download(blob, name) }, native ? '⬇ Save or share video' : '⬇ Download video'),
+        el('button.yt', { onclick: () => {
+          if (native) { download(blob, name); toast('Pick YouTube in the share list to post it.'); return; }
+          download(blob, name);
+          window.open('https://www.youtube.com/upload', '_blank', 'noopener');
+          toast('Video downloaded — on the YouTube page, choose the file you just saved.', 6000);
+        } }, '▶ Upload to YouTube')),
+      el('h4', {}, 'For YouTube'),
+      el('label', {}, 'Title', el('div.row', {}, title, copy(title, 'Title'))),
+      el('label', {}, 'Description', desc, copy(desc, 'Description')),
+      el('p.hint', {}, (ext === 'webm' ? 'Saved as WebM — YouTube accepts it. ' : 'Saved as MP4. ') +
+        (shorts ? 'Vertical videos up to 3 minutes become YouTube Shorts automatically.' : 'Pick the “YouTube Shorts” size under Video export to make a vertical Short.') +
+        ' Remember: use a YouTube account you’re allowed to post from, and set it to “Made for kids” if it is.')));
   }
 
-  async voiceOver() {
+  async voiceOver(whoUid, from = 0) {
     if (this.voRec) { this.stop(); return; }
     if (this.recorder) return;
     if (!this.instances.length) { toast('Add a character first.'); return; }
     if (!this.micStream && !(await this.toggleMic())) return;
-    if (!this.liveWho) { this.liveWho = (this.selected || this.instances[0]).d.uid; this.renderCast(); }
+    if (whoUid) this.liveWho = whoUid;
+    if (!this.liveWho) this.liveWho = (this.selected || this.instances[0]).d.uid;
+    this.renderCast();
     const who = this.instances.find(i => i.d.uid === this.liveWho);
+    from = Math.max(0, Math.min(from || 0, this.data.duration - 0.5));
     this.stop();
-    toast(`Recording a line for ${who.d.name}. The scene plays from the start — speak when ready!`, 3500);
+    toast(`Recording ${who.d.name} from ${from.toFixed(1)}s. Speak when the countdown ends — press ■ to stop.`, 3500);
     await this.countdown();
     const mime = this.pickMime('audio');
     const rec = new MediaRecorder(this.micStream, mime ? { mimeType: mime } : {});
@@ -692,20 +988,21 @@ export class Studio {
     rec.onstop = async () => {
       const blob = new Blob(chunks, { type: rec.mimeType || 'audio/webm' });
       const n = this.data.clips.filter(c => c.who === who.d.uid).length + 1;
-      await this.addAudio(blob, `${who.d.name} line ${n}`, who.d.uid, 0);
+      await this.addAudio(blob, `${who.d.name} line ${n}`, who.d.uid, +recFrom.toFixed(2));
     };
+    const recFrom = from;
     rec.start();
     this.voRec = rec;
     $('#voiceOver').textContent = '■ Stop voice line'; $('#voiceOver').classList.add('on', 'rec');
     $('#recBadge').classList.remove('hidden');
-    await this.play(0);
+    await this.play(from);
   }
   finishVoiceOver() {
     const rec = this.voRec; if (!rec) return;
     this.voRec = null;
     try { rec.stop(); } catch (e) { /* ignore */ }
     this.stop();
-    $('#voiceOver').textContent = '🎙 Record a voice line'; $('#voiceOver').classList.remove('on', 'rec');
+    $('#voiceOver').textContent = '🎙 Record voice at playhead'; $('#voiceOver').classList.remove('on', 'rec');
     $('#recBadge').classList.add('hidden');
   }
 
@@ -719,14 +1016,20 @@ export class Studio {
       const end = (start ?? this.t) + buf.duration;
       if (end > this.data.duration) { this.data.duration = Math.ceil(end + 0.5); $('#duration').value = this.data.duration; $('#scrub').max = this.data.duration; }
     } catch (e) { toast('That audio file could not be read.'); }
+    const added = this.data.clips[this.data.clips.length - 1];
+    this.timeline.sel = added;
     this.renderClips(); this.dirty();
-    toast(`Added “${name}”. Press Play to hear it${tgt ? ' and watch the mouth move' : ''}.`);
+    toast(`Added “${name}”.${tgt ? ' Type its words in the bar under the timeline for perfect mouth shapes.' : ''}`, 4000);
   }
 
   snapshot() {
     this.transform.visible = false;
     this.renderer.render(this.scene, this.camera);
-    this.renderer.domElement.toBlob(b => download(b, (this.data.name || 'clay-scene').replace(/[^\w-]+/g, '-') + '.png'));
+    const src = this.renderer.domElement, c = document.createElement('canvas');
+    c.width = src.width; c.height = src.height;
+    const g = c.getContext('2d'); g.drawImage(src, 0, 0);
+    drawOverlays(g, c.width, c.height, this.data.overlays, this.t);
+    c.toBlob(b => download(b, (this.data.name || 'clay-scene').replace(/[^\w-]+/g, '-') + '.png'));
     this.transform.visible = true;
   }
 
@@ -745,6 +1048,8 @@ export class Studio {
       return;
     }
     if (e.key === '0') { this.liveWho = ''; this.renderCast(); return; }
+    if (this.selOverlay && (e.key === 'Delete' || e.key === 'Backspace')) { e.preventDefault(); this.removeOverlay(this.selOverlay); return; }
+    if (this.selOverlay && e.key === 'Enter') { e.preventDefault(); this.ovEditor.startTyping(); return; }
     if (!this.selected) return;
     if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); this.removeInstance(this.selected); }
     else if (e.key === 'w' || e.key === 'W') this.transform.setMode('translate');
@@ -780,22 +1085,7 @@ export class Studio {
     lw.value = this.liveWho;
   }
 
-  renderClips() {
-    const box = $('#clipList'); box.innerHTML = '';
-    for (const c of this.data.clips) {
-      const who = el('select', { onchange: e => { c.who = e.target.value; this.dirty(); } },
-        el('option', { value: '' }, '(no one)'), ...this.instances.map(i => el('option', { value: i.d.uid }, i.d.name)));
-      who.value = c.who || '';
-      box.appendChild(el('div.clip', {},
-        el('span', {}, '🔊'),
-        el('input.nm', { value: c.name, style: 'width:11em', onchange: e => { c.name = e.target.value; this.dirty(); } }),
-        el('span.hint', {}, 'voice of'), who,
-        el('span.hint', {}, 'starts at'), el('input', { type: 'number', step: '0.1', min: '0', value: c.start, onchange: e => { c.start = Math.max(0, +e.target.value || 0); this.dirty(); } }), el('span.hint', {}, 's'),
-        el('span.hint', {}, 'volume'), el('input', { type: 'range', min: '0', max: '2', step: '0.05', value: c.vol ?? 1, oninput: e => { c.vol = +e.target.value; this.dirty(); } }),
-        el('button.small', { title: 'Play from this clip', onclick: () => { this.stop(); this.play(c.start); } }, '▶'),
-        el('button.small', { title: 'Remove clip', onclick: () => { this.data.clips = this.data.clips.filter(x => x !== c); DB.del('audio', c.audioId); this.renderClips(); this.dirty(); } }, '✕')));
-    }
-  }
+  renderClips() { this.timeline.render(); }
 
   updateTransformFields() {
     const s = this.selected; if (!s) return;
@@ -806,8 +1096,9 @@ export class Studio {
 
   renderInspector() {
     const box = $('#inspector'); box.innerHTML = '';
+    if (this.selOverlay) { this.renderOverlayInspector(box); return; }
     const s = this.selected;
-    if (!s) { box.appendChild(el('p.empty', {}, 'Click a character in the scene (or in the list) to change it.')); return; }
+    if (!s) { box.appendChild(el('p.empty', {}, 'Click a character, a text box or a shape in the scene to change it.')); return; }
     const d = s.d, f = d.face;
     const num = (id, label, val, step, on) => el('label', {}, label, el('input', { id, type: 'number', step, value: (+val).toFixed(2), onchange: e => on(+e.target.value) }));
     const range = (label, val, min, max, step, on) => el('label', {}, label, el('input', { type: 'range', min, max, step, value: val, oninput: e => on(+e.target.value) }));
@@ -835,56 +1126,109 @@ export class Studio {
       ),
     );
 
+    if (s.rec.kind === 'text3d' || s.rec.kind === 'shape') {
+      const st = s.rec.settings;
+      let tmr;
+      box.append(el('details', { open: true }, el('summary', {}, s.rec.kind === 'text3d' ? '🧱 Clay text' : '🟠 Clay shape'),
+        s.rec.kind === 'text3d' ? el('label', {}, 'Words', el('textarea', { rows: 2, value: st.text, oninput: e => { clearTimeout(tmr); const v = e.target.value; tmr = setTimeout(() => this.updateQuickObject(s, { text: v }), 500); } })) : null,
+        s.rec.kind === 'text3d' ? (() => { const se = el('select', { onchange: e => this.updateQuickObject(s, { font3d: e.target.value }) }, ...Object.entries(CM.FONTS3D).map(([k, v]) => el('option', { value: k }, v))); se.value = st.font3d || 'helvetiker_bold'; return el('label', {}, 'Letter style', se); })() : null,
+        s.rec.kind === 'shape' ? (() => { const se = el('select', { onchange: e => this.updateQuickObject(s, { shape: e.target.value }) }, ...Object.entries(CM.SHAPES).map(([k, v]) => el('option', { value: k }, v))); se.value = st.shape; return el('label', {}, 'Shape', se); })() : null,
+        el('label.row', {}, 'Clay color', el('input', { type: 'color', value: st.shapeColor || '#ff7a1a', onchange: e => this.updateQuickObject(s, { shapeColor: e.target.value }) })),
+        s.rec.kind === 'text3d' ? range('Thickness', st.depth3d ?? 0.28, 0.05, 0.8, 0.01, v => { clearTimeout(tmr); tmr = setTimeout(() => this.updateQuickObject(s, { depth3d: v }), 300); }) : null,
+        el('p.hint', {}, 'Use ⤢ Size (or the R key) and drag the handles to resize it.')));
+    }
+
     // motions
     const mbox = el('div');
     const renderMotions = () => {
       mbox.innerHTML = '';
       d.motions.forEach((m, k) => {
-        const typeSel = el('select', { onchange: e => { m.type = e.target.value; this.dirty(); } }, ...Object.entries(MOTIONS).map(([key, v]) => el('option', { value: key }, v.label)));
+        const grp = (label, keys) => el('optgroup', { label }, ...keys.map(key => el('option', { value: key }, MOTIONS[key].label)));
+        const keys = Object.keys(MOTIONS);
+        const typeSel = el('select', { onchange: e => { m.type = e.target.value; this.dirty(); this.renderClips(); } },
+          grp('Body moves', keys.filter(k => !MOTIONS[k].face)),
+          grp('Eye actions', keys.filter(k => MOTIONS[k].face && MOTIONS[k].label.startsWith('👁'))),
+          grp('Mouth actions', keys.filter(k => MOTIONS[k].face && MOTIONS[k].label.startsWith('👄'))));
         typeSel.value = m.type;
         mbox.appendChild(el('div.motion', {},
           el('div.top', {}, typeSel, el('button.small', { title: 'Remove', onclick: () => { d.motions.splice(k, 1); renderMotions(); this.dirty(); } }, '✕')),
           el('div.grid4', {},
             el('label', {}, 'Amount', el('input', { type: 'range', min: '0', max: '2.5', step: '0.05', value: m.amp, oninput: e => { m.amp = +e.target.value; this.dirty(); } })),
             el('label', {}, 'Speed', el('input', { type: 'range', min: '0.1', max: '3', step: '0.05', value: m.speed, oninput: e => { m.speed = +e.target.value; this.dirty(); } })),
-            el('label', {}, 'Starts at (s)', el('input', { type: 'number', min: '0', step: '0.1', value: m.start, onchange: e => { m.start = Math.max(0, +e.target.value || 0); this.dirty(); } })),
-            el('label', {}, 'Ends at (s)', el('input', { type: 'number', min: '0', step: '0.1', value: m.end, placeholder: 'never', onchange: e => { m.end = e.target.value === '' ? '' : +e.target.value; this.dirty(); } })),
+            el('label', {}, 'Starts at (s)', el('input', { type: 'number', min: '0', step: '0.1', value: m.start, onchange: e => { m.start = Math.max(0, +e.target.value || 0); this.dirty(); this.renderClips(); } })),
+            el('label', {}, 'Ends at (s)', el('input', { type: 'number', min: '0', step: '0.1', value: m.end, placeholder: MOTIONS[m.type]?.face ? 'auto' : 'never', onchange: e => { m.end = e.target.value === '' ? '' : +e.target.value; this.dirty(); this.renderClips(); } })),
           )));
       });
-      mbox.appendChild(el('button.small', { onclick: () => { d.motions.push({ type: 'bounce', amp: 1, speed: 1, start: 0, end: '' }); renderMotions(); this.dirty(); } }, '＋ Add a motion'));
+      mbox.appendChild(el('div.btnrow', {},
+        el('button.small', { onclick: () => { d.motions.push({ type: 'bounce', amp: 1, speed: 1, start: +this.t.toFixed(2), end: '' }); renderMotions(); this.dirty(); this.renderClips(); } }, '＋ Add a motion'),
+        el('button.small', { onclick: () => { d.motions.push({ type: 'f_wink', amp: 1, speed: 1, start: +this.t.toFixed(2), end: '' }); renderMotions(); this.dirty(); this.renderClips(); } }, '＋ Face action')));
     };
     renderMotions();
-    box.append(el('details', { open: true }, el('summary', {}, 'Motions'), el('p.hint', {}, 'Motions stack together. Set start/end times to make them happen at a certain moment.'), mbox));
+    box.append(el('details', { open: true }, el('summary', {}, 'Motions'), el('p.hint', {}, 'Motions stack together. New ones start at the playhead — drag their bars on the timeline to line them up. Face actions (wink, eye roll, grin, scream…) are in the same list.'), mbox));
 
     // face
     const faceBox = el('div');
+    const grouped = (label, builtIn, pngKind, val, on) => {
+      const se = el('select', { onchange: e => on(e.target.value) },
+        el('optgroup', { label: 'Built in' }, ...Object.entries(builtIn).map(([k, v]) => el('option', { value: k }, v))),
+        this.parts[pngKind].length ? el('optgroup', { label: pngKind === 'eyes' ? 'My PNG eyes' : 'My PNG mouths' }, ...this.parts[pngKind].map(p => el('option', { value: 'png:' + p.id }, '🖼 ' + p.name))) : null);
+      se.value = val; if (se.value !== val) se.value = Object.keys(builtIn)[0];
+      return el('label', {}, label, se);
+    };
+    const color = (label, val, def, on, auto) => el('label.row', {}, label, el('input', { type: 'color', value: val || def, oninput: e => on(e.target.value) }), auto ? el('button.small.ghost', { onclick: () => on('') }, 'auto') : null);
+    const pngBtns = (kind, cur, set) => el('div.btnrow', {},
+      el('button.small', { onclick: () => openPartsEditor(kind, null, async id => { await this.loadParts(); if (id) { set('png:' + id); } }) }, kind === 'eyes' ? '＋ Upload PNG eyes' : '＋ Upload PNG mouth set'),
+      String(cur).startsWith('png:') ? el('button.small', { onclick: () => openPartsEditor(kind, cur.slice(4), async id => { await this.loadParts(); getDecoded; set(id ? 'png:' + id : (kind === 'eyes' ? 'round' : 'cartoon')); }) }, '✎ Edit pictures') : null);
+    const lookOpts = { ...LOOKS, ...Object.fromEntries(this.instances.filter(i => i !== s).map(i => [i.d.uid, 'Looks at ' + i.d.name])) };
     const renderFace = () => {
       faceBox.innerHTML = '';
       faceBox.append(
         check('Give it an animated face', f.enabled, v => { f.enabled = v; refaceRebuild(); renderFace(); }),
         el('div.btnrow', {},
-          el('button.small', { onclick: () => { f.enabled = true; f.eyeStyle = 'round'; f.mouthStyle = 'cartoon'; refaceRebuild(); renderFace(); } }, 'Eyes + mouth'),
-          el('button.small', { onclick: () => { f.enabled = true; f.eyeStyle = 'none'; f.brows = false; if (f.mouthStyle === 'none') f.mouthStyle = 'cartoon'; f.patch = true; refaceRebuild(); renderFace(); }, title: 'For pictures that already have eyes' }, 'Mouth only'),
+          el('button.small', { onclick: () => { f.enabled = true; if (f.eyeStyle === 'none') f.eyeStyle = 'round'; if (f.mouthStyle === 'none') f.mouthStyle = 'cartoon'; refaceRebuild(); renderFace(); } }, 'Eyes + mouth'),
+          el('button.small', { onclick: () => { f.enabled = true; f.eyeStyle = 'none'; if (f.mouthStyle === 'none') f.mouthStyle = 'cartoon'; f.patch = true; refaceRebuild(); renderFace(); }, title: 'For pictures that already have eyes' }, 'Mouth only'),
+          el('button.small', { onclick: () => { f.enabled = true; f.mouthStyle = 'none'; if (f.eyeStyle === 'none') f.eyeStyle = 'round'; refaceRebuild(); renderFace(); } }, 'Eyes only'),
         ),
       );
       if (!f.enabled) return;
+      const reb = (k) => (v) => { f[k] = v; refaceRebuild(); renderFace(); };
       faceBox.append(
         el('div.btnrow', {},
           el('button.small', { onclick: () => this.setPlace('eyes') }, '👀 Place eyes'),
           el('button.small', { onclick: () => this.setPlace('mouth') }, '👄 Place mouth'),
         ),
-        select('Eyes', EYE_STYLES, f.eyeStyle, v => { f.eyeStyle = v; refaceRebuild(); }),
+        el('h4', {}, '👀 Eyes'),
+        grouped('Eye style', EYE_STYLE_LABELS, 'eyes', f.eyeStyle, reb('eyeStyle')),
+        pngBtns('eyes', f.eyeStyle, reb('eyeStyle')),
         range('Eye size', f.eyeSize, 0.02, 0.4, 0.005, v => { f.eyeSize = v; refaceRebuild(); }),
         range('Eye spacing', f.eyeSpacing, 0, 1.2, 0.01, v => { f.eyeSpacing = v; refaceRebuild(); }),
-        el('label.row', {}, 'Pupil color', el('input', { type: 'color', value: f.pupilColor, oninput: e => { f.pupilColor = e.target.value; refaceRebuild(); } })),
-        check('Eyebrows', f.brows, v => { f.brows = v; refaceRebuild(); }),
+        el('div.colors', {},
+          color('Iris', f.irisColor, '#6b4423', reb('irisColor'), true),
+          color('Pupil', f.pupilColor, '#1b1410', reb('pupilColor')),
+          color('Whites', f.whiteColor, '#fbfaf6', reb('whiteColor')),
+          color('Eyelids', f.lidColor, '#d9a070', reb('lidColor'), true)),
+        select('Eyebrows', BROW_STYLES, f.browStyle || 'thick', reb('browStyle')),
+        f.browStyle !== 'none' ? color('Eyebrow color', f.browColor, '#4a2c1a', reb('browColor'), true) : null,
+        select('Where it looks', lookOpts, f.look || 'wander', v => { f.look = v; this.dirty(); }),
         check('Blinks', f.blink, v => { f.blink = v; this.dirty(); }),
-        check('Looks around', f.look, v => { f.look = v; this.dirty(); }),
-        select('Mouth', MOUTH_STYLES, f.mouthStyle, v => { f.mouthStyle = v; refaceRebuild(); }),
+        el('h4', {}, '👄 Mouth'),
+        grouped('Mouth style', MOUTH_STYLE_LABELS, 'mouth', f.mouthStyle, reb('mouthStyle')),
+        pngBtns('mouth', f.mouthStyle, reb('mouthStyle')),
         range('Mouth size', f.mouthSize, 0.05, 1.2, 0.01, v => { f.mouthSize = v; refaceRebuild(); }),
-        el('label.row', {}, 'Lip color', el('input', { type: 'color', value: f.lipColor || '#8a3b3b', oninput: e => { f.lipColor = e.target.value; refaceRebuild(); } }), el('button.small.ghost', { onclick: () => { f.lipColor = ''; refaceRebuild(); } }, 'auto')),
-        check('Cover the drawn mouth with skin color', f.patch, v => { f.patch = v; refaceRebuild(); }),
-        select('Mood', MOODS, f.mood, v => { f.mood = v; refaceRebuild(); }),
+        el('div.colors', {},
+          color('Lips', f.lipColor, '#8a3b3b', reb('lipColor'), true),
+          color('Tongue', f.tongueColor, '#e46a7e', reb('tongueColor')),
+          color('Teeth', f.teethColor, '#fbf7ee', reb('teethColor'))),
+        check('Cover the drawn mouth with skin color', f.patch, reb('patch')),
+        select('Mood', MOODS, f.mood, reb('mood')),
+        el('h4', {}, '🔤 Try the letter shapes'),
+        el('div.viseme-row', {}, ...Object.keys(VISEMES).map(k => el('button.small', { title: VISEMES[k], onclick: () => { s.preview = { viseme: k, t0: performance.now(), len: 1.2 }; } }, VISEME_SHORT[k]))),
+        (() => {
+          const inp = el('input', { placeholder: 'Type words to test the mouth…', value: this.testWords || '' });
+          const go = () => { this.testWords = inp.value; const tl = textTimeline(inp.value); s.preview = { tl, t0: performance.now(), len: tl.length + 0.2 }; };
+          inp.addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
+          return el('div.row', {}, inp, el('button.small', { onclick: go }, '▶ Say it'));
+        })(),
       );
     };
     renderFace();
@@ -895,13 +1239,14 @@ export class Studio {
     box.append(el('details', { open: true }, el('summary', {}, 'Voice'),
       el('div.btnrow', {},
         el('button.small' + (this.liveWho === d.uid ? '.active' : ''), { onclick: () => { this.liveWho = d.uid; $('#liveWho').value = d.uid; this.renderCast(); this.renderInspector(); if (!this.micStream) this.toggleMic(); } }, '🎤 Talk as this character'),
-        el('button.small', { onclick: () => { this.liveWho = d.uid; this.voiceOver(); } }, '🎙 Record a line'),
+        el('button.small', { onclick: () => this.voiceOver(d.uid, this.t) }, '🎙 Record a line here'),
+        el('button.small', { onclick: () => { this.selected = s; this.addTextLine(); } }, '💬 Typed line'),
         el('label.btn.small', {}, '＋ Audio file', el('input', { type: 'file', accept: 'audio/*', hidden: true, onchange: e => { const fl = e.target.files[0]; if (fl) this.addAudio(fl, fl.name.replace(/\.[^.]+$/, ''), d.uid); } })),
       ),
       el('p.hint', {}, clipsFor ? `${clipsFor} voice clip(s) belong to this character.` : 'No voice clips yet.'),
       select('Voice effect', VOICE_FX, d.voiceFx || 'none', v => { d.voiceFx = v; this.dirty(); toast(FX_RATE[v] ? 'Pitch changes apply to recorded lines and audio files; your live mic gets the tone.' : 'Voice effect set.'); }),
       range('Mouth sensitivity', d.sens ?? 1, 0.3, 2.5, 0.05, v => { d.sens = v; this.dirty(); }),
-      el('p.hint', {}, 'Tip: the “Talk bounce” motion makes the whole body bob while it talks.'),
+      el('p.hint', {}, 'Tip: type the words of each voice clip (click it on the timeline) and the mouth makes the exact letter shapes. “Talk bounce” makes the body bob while it talks.'),
     ));
   }
 }
