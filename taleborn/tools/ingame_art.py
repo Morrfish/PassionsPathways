@@ -1540,6 +1540,8 @@ def build(G):
     # people
     for ids, nid, name, battles, look in NEW_NPCS:
         body = f"Character: {name}. Look: {look}."
+        if npc_designs.UNIQUE_RULE[:40] not in body:
+            body += " " + npc_designs.UNIQUE_RULE  # every person is one of a kind (tools/npc_designs.py)
         code = nid.split("-")[1]
         base_dir = {"SAK": "assets/npcs/sakuraden", "CAP": "assets/npcs/capeworth", "TOO": "assets/npcs/toonvale", "PAN": "assets/npcs/pantheos", "RES": "assets/npcs/respawn", "HOL": "assets/npcs/hollowmere", "MAR": "assets/npcs/marquee"}.get(code, "assets/npcs/prologue")
         add(S, nid + "-W", f"{name}: walking sheet", f"{BASE} {WALK_1} {body} {style(code)} {ORIGINAL_NPC}",

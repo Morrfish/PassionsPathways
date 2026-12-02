@@ -357,4 +357,4 @@ def look_line(name, realm="PRO"):
     return f"{d['body']}{hair}; {d['outfit']}; {d['props']}. Silhouette: {d['silhouette']}. Colors: {d['colors']}."
 
 # Realms where no NPC uses a shared generic "class" look (no Townsperson/Shopper/Worker sheets are made for them).
-NO_SHARED_CLASSES = {"PRO"}
+NO_SHARED_CLASSES = {"PRO", "SAK", "CAP", "TOO", "PAN", "RES", "HOL", "MAR"}  # every realm: no shared "class" sheets, everyone is one of a kind

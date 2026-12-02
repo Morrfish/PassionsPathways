@@ -1180,8 +1180,8 @@ def build_npcs(by_realm, generic_roles, trainers):
                     [f1(nid + "-B", "npc_battle", code, npc.display, f"{BATTLE_W} x {BATTLE_H}", f"{base_dir}/{nid}-B_{slug(npc.display)}.png") for nid, npc in bat],
                     realm=code, group=rname)
             stats[code] += n
-        # shared trainer classes and townsfolk. Not in Prologue Village: every person there is one of a kind (owner, 2026-12-01),
-        # so a new villager gets a hand-written design in tools/npc_designs.py instead of a generic class look.
+        # shared trainer classes and townsfolk: no longer made in any realm. Every person is one of a kind (owner, 2026-12-01/02),
+        # so a new person gets a hand-written design in tools/npc_designs*.py instead of a generic class look.
         if code in npc_designs.NO_SHARED_CLASSES:
             continue
         classes = []
@@ -2147,7 +2147,7 @@ def write(npc_stats, by_realm, areas, gear, items, notes):
           "(d) then **realm by realm in story order**: Sakuraden, Capeworth, Toonvale, Pantheos, Respawn Reach, Hollowmere, then the Midnight Marquee. "
           "Inside each realm: tiles, buildings, the main cast and Chapter Masters, the rest of the NPCs, battle backgrounds, items and gear icons. Effects (Section 8) and maps, covers and credits (Section 9) can be done any time.",
           "3. **Prompt IDs:** `UI-01` user interface; `PLY-...` player layers; `NPC-SAK-012-W / -P / -B` = an NPC's walking sheet, portrait and battle sprite "
-          "(`NPC-SAK-G03-...` = a sheet shared by 4 minor NPCs, one row or cell each; `NPC-SAK-C02-...` = shared trainer classes and townsfolk); "
+          "(every person has a sheet of their own, drawn from a hand-written design: no two people share a look); "
           "`TILE-SAK-01` core tiles, `TILE-SAK-A07` area accent tiles, `TILE-SAK-INT-01` interiors; `BLD-CAP-03` building, `BLD-CAP-PROP-01` interior props; "
           "`BG-HOL-02` battle background (`-N` night version, `BG-ARN-...` Chapter Master, Champion and story arenas, `BG-SOV-...` Sovereign Trial arenas); "
           "`ITEM-0123` item icon (made on sheets `ITEM-SAK-S01`), `ITEM-BADGE-...` Chapter Seals and Ticket Stubs, `GEAR-TOO-07` gear icon (sheets `GEAR-TOO-S01`); "
