@@ -10,7 +10,7 @@ in step with the text below (story/01_PROLOGUE_HUB_AND_FINALE.md has a Look line
 # The rule every NPC prompt carries.
 UNIQUE_RULE = ("This is ONE specific person with their OWN design: do not reuse a body, face, hairstyle, outfit or color scheme from any other "
                "Taleborn character, and do not make them a recolor of a generic villager. Their silhouette alone should tell them apart from "
-               "everyone else in the village.")
+               "everyone else in their realm.")
 
 # name as the generator knows it -> design. Keys: role, personality, body, outfit, props, silhouette, colors, pose.
 DESIGNS = {
@@ -306,16 +306,40 @@ OPENING_NEW = [
 ]
 
 
+FIELDS = ("role", "personality", "body", "hair", "outfit", "props", "silhouette", "colors", "pose")
+
+
+def _load(table):
+    """Turn "role | personality | body | hair | outfit | props | silhouette | colors | pose" strings into design dicts."""
+    out = {}
+    for name, line in table.items():
+        parts = [p.strip() for p in line.split(" | ")]
+        if len(parts) != len(FIELDS):
+            raise ValueError(f"{name}: expected {len(FIELDS)} fields, got {len(parts)}")
+        out[name] = dict(zip(FIELDS, parts))
+    return out
+
+
+import importlib  # noqa: E402
+
+REALM_DESIGNS = {"PRO": DESIGNS}
+for _code in ("SAK", "CAP", "TOO", "PAN", "RES", "HOL", "MAR"):
+    try:
+        _mod = importlib.import_module("npc_designs_" + _code.lower())
+    except ImportError:
+        continue
+    REALM_DESIGNS[_code] = _load(getattr(_mod, _code))
+
 # realm code -> the names designed for that realm (the same name can be a different person in another realm,
 # like Pip the Story Stones kid here and Grunt Pip in Sakuraden)
-BY_REALM = {"PRO": set(DESIGNS)}
+BY_REALM = {code: set(d) for code, d in REALM_DESIGNS.items()}
 
 SECTION0_PEOPLE = {("PRO", name) for _, _, name, _ in OPENING_NEW}
 
 
 def design_text(name, realm="PRO"):
     """The 'Look and personality' text for a prompt, or None when this person has no hand-written design yet."""
-    d = DESIGNS.get(name) if name in BY_REALM.get(realm, ()) else None
+    d = REALM_DESIGNS.get(realm, {}).get(name)
     if not d:
         return None
     parts = [f"{d['role']}. Personality: {d['personality']}", f"Body and face: {d['body']}"]
@@ -326,9 +350,9 @@ def design_text(name, realm="PRO"):
     return ". ".join(p.rstrip(".") for p in parts) + ". " + UNIQUE_RULE.rstrip(".")  # callers add the final full stop
 
 
-def look_line(name):
+def look_line(name, realm="PRO"):
     """One short line for the story chapters' 'Look:' notes."""
-    d = DESIGNS[name]
+    d = REALM_DESIGNS[realm][name]
     hair = f"; {d['hair']}" if d.get("hair") and d["hair"] not in ("hidden", "none, just the eyebrows") else ""
     return f"{d['body']}{hair}; {d['outfit']}; {d['props']}. Silhouette: {d['silhouette']}. Colors: {d['colors']}."
 
