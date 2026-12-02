@@ -1,0 +1,43 @@
+# Builds Frame Freak for Windows on a Windows machine:
+#   FrameFreak-Setup.exe     installer (Start menu + desktop shortcuts, uninstaller)
+#   FrameFreak-Portable.exe  single file that runs without installing
+# Both are kept as a build artifact on the run page: only people signed in to
+# GitHub with access to this repo can download them. Nothing is published.
+name: Frame Freak exe
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, 'claude/clever-einstein-333rx4']
+    paths:
+      - 'frame-freak/**'
+      - '.github/workflows/frame-freak-exe.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: frame-freak-exe-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Build the installer and the portable exe
+        working-directory: frame-freak/desktop
+        run: |
+          npm ci --no-audit --no-fund
+          npm run build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FrameFreak-Windows
+          path: |
+            frame-freak/desktop/dist/FrameFreak-Setup.exe
+            frame-freak/desktop/dist/FrameFreak-Portable.exe
+          retention-days: 90
+          compression-level: 0
