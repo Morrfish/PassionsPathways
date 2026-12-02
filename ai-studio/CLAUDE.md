@@ -36,7 +36,7 @@ Test mode needs no API key (`MOCK_AI`, `DEV_LOGIN`; teacher password `test-teach
 ```
 cd worker && npm install && npm run db:init:local && npm run dev   # terminal 1
 python3 -m http.server 8080                                         # terminal 2, from ai-studio/
-node tests/e2e.mjs                                                  # 27 checks, needs Playwright
+node tests/e2e.mjs                                                  # 28 checks, needs Playwright
 ```
 
 ## Good next tasks

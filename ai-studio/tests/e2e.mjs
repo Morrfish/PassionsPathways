@@ -180,6 +180,18 @@ try {
   await page.frameLocator('#vframe iframe').locator('body').waitFor();
   await page.click('#vclose');
   ok('teacher can open any build from the activity log');
+  await page.click('.ttabs button[data-tab="apps"]');
+  await page.waitForSelector('[data-dl]');
+  const [one] = await Promise.all([page.waitForEvent('download'), page.locator('[data-dl]').first().click()]);
+  if (!one.suggestedFilename().endsWith('.html')) fail('app download name: ' + one.suggestedFilename());
+  await page.locator('[data-hist]').first().click();
+  await page.waitForSelector('[data-vd]');
+  const [zip] = await Promise.all([page.waitForEvent('download'), page.click('#zipAll')]);
+  const zpath = await zip.path();
+  const head = (await import('node:fs')).readFileSync(zpath).subarray(0, 4).toString('hex');
+  if (head !== '504b0304') fail('zip file is not a zip: ' + head);
+  if (shots) await page.screenshot({ path: `${shots}/7-apps.png` });
+  ok('teacher downloads one app, sees all versions, and downloads all as .zip');
   await page.click('.ttabs button[data-tab="settings"]');
   await page.waitForSelector('#sform');
   if (shots) await page.screenshot({ path: `${shots}/6-settings.png`, fullPage: true });

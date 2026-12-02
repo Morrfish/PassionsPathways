@@ -735,9 +735,20 @@ async function admin(p, m, req, url, env, s) {
     return new Response(value, { headers: { 'Content-Type': (metadata && metadata.type) || 'image/jpeg', 'Cache-Control': 'private, max-age=3600' } });
   }
   if ((mt = p.match(/^\/api\/admin\/versions\/([\w-]+)$/)) && m === 'GET') {
-    const v = await env.DB.prepare('SELECT v.*, p.title FROM versions v JOIN projects p ON p.id = v.project_id WHERE v.id = ?').bind(mt[1]).first();
+    const v = await env.DB.prepare('SELECT v.*, p.title, u.name FROM versions v JOIN projects p ON p.id = v.project_id LEFT JOIN users u ON u.email = v.email WHERE v.id = ?').bind(mt[1]).first();
     if (!v) throw new HttpError(404, 'That version was not found.');
     return json({ version: v });
+  }
+  // Every student app with its latest version, for the teacher's Student apps tab.
+  if (p === '/api/admin/apps' && m === 'GET') {
+    const rows = (await env.DB.prepare(
+      `SELECT p.id, p.title, p.template_id, p.email, u.name, p.created_at, p.updated_at, p.deleted,
+        (SELECT COUNT(*) FROM versions v WHERE v.project_id = p.id) AS versions,
+        (SELECT v.id FROM versions v WHERE v.project_id = p.id ORDER BY v.created_at DESC LIMIT 1) AS latest_id,
+        (SELECT COUNT(*) FROM requests r WHERE r.project_id = p.id AND r.status = 'approved') AS approved
+       FROM projects p LEFT JOIN users u ON u.email = p.email
+       ORDER BY p.updated_at DESC LIMIT 2000`).all()).results;
+    return json({ apps: rows });
   }
   if ((mt = p.match(/^\/api\/admin\/projects\/([\w-]+)$/)) && m === 'GET') {
     const proj = await env.DB.prepare('SELECT * FROM projects WHERE id = ?').bind(mt[1]).first();
