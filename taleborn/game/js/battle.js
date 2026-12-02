@@ -6,6 +6,8 @@ window.TB = window.TB || {};
   const STAGE_MULT = (s) => (s >= 0 ? (2 + s) / 2 : 2 / (2 - s));
 
   function bgDraw(kind, time) {
+    const art = TB.artBattleBg && TB.artBattleBg(kind);
+    if (art) { ctx.drawImage(art, 0, 0, W, H); return; } // ChatGPT battle background (has its own pads)
     const sets = {
       grass: ["#bfe8ff", "#e9f8ff", "#8fd16a", "#6fb84e"],
       sakura: ["#ffd6e6", "#fff2f7", "#a6dc80", "#86c460"],
