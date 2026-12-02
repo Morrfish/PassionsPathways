@@ -1084,8 +1084,16 @@ def build_npcs(by_realm, generic_roles, trainers):
             else:
                 minor.append(npc)
         num = 0
+        import ingame_art
+        taken = {n[1] for n in ingame_art.NEW_NPCS}  # Section 0 owns these IDs; skip them so nobody loses a prompt
+
+        def next_num(n):
+            n += 1
+            while f"NPC-{code}-{n:03d}" in taken:
+                n += 1
+            return n
         for npc in major:
-            num += 1
+            num = next_num(num)
             nid = f"NPC-{code}-{num:03d}"
             who, desc = npc_text(npc, rname)
             desc = npc_designs.design_text(npc.display, code) or desc
@@ -1126,7 +1134,7 @@ def build_npcs(by_realm, generic_roles, trainers):
         designed = [npc for npc in minor if npc_designs.design_text(npc.display, code)]
         minor = [npc for npc in minor if not npc_designs.design_text(npc.display, code)]
         for npc in designed:
-            num += 1
+            num = next_num(num)
             nid = f"NPC-{code}-{num:03d}"
             who, _ = npc_text(npc, rname)
             label = npc.display
@@ -1151,7 +1159,7 @@ def build_npcs(by_realm, generic_roles, trainers):
             ids = []
             rows = []
             for k, npc in enumerate(grp, 1):
-                num += 1
+                num = next_num(num)
                 nid = f"NPC-{code}-{num:03d}"
                 ids.append((nid, npc))
                 who, desc = npc_text(npc, rname)
