@@ -11,6 +11,7 @@ on:
     branches: [main, 'claude/clever-einstein-333rx4']
     paths:
       - 'frame-freak/**'
+      - '!frame-freak/mobile/**'
       - '.github/workflows/frame-freak-exe.yml'
 
 permissions:

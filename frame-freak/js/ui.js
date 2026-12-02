@@ -38,10 +38,28 @@ export function el(spec, props = {}, ...kids) {
 }
 
 export function download(blob, name) {
+  const cap = window.Capacitor;
+  if (cap && cap.isNativePlatform && cap.isNativePlatform()) return nativeSave(blob, name, cap.Plugins);
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob); a.download = name;
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+}
+
+// Android app: browser downloads don't work inside the app, so write the file and open the share sheet
+// (Save to Files / Photos / Drive, or send it to YouTube, email, etc.).
+async function nativeSave(blob, name, P) {
+  try {
+    const data = (await blobToDataURL(blob)).split(',')[1];
+    const res = await P.Filesystem.writeFile({ path: name, data, directory: 'CACHE' });
+    try {
+      await P.Share.share({ title: name, files: [res.uri], dialogTitle: 'Save or share ' + name });
+    } catch (e) {
+      // share cancelled or unavailable: keep a copy in the app's Documents folder
+      await P.Filesystem.writeFile({ path: 'Frame Freak/' + name, data, directory: 'DOCUMENTS', recursive: true });
+      toast('Saved to Documents/Frame Freak/' + name);
+    }
+  } catch (e) { console.error(e); toast('Could not save the file: ' + (e.message || e)); }
 }
 
 export const blobToDataURL = (b) => new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(b); });

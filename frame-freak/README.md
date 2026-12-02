@@ -20,6 +20,9 @@ Download both from the run's **Artifacts** section (kept 90 days). The exe is no
 
 The microphone needs the page to be served over https (or localhost).
 
+## Android app
+`mobile/` wraps the app with Capacitor. The **Frame Freak Android** GitHub Action (`.github/workflows/frame-freak-android.yml`) builds `FrameFreak.apk` on every change (or by hand from the Actions tab); download it from the run's **Artifacts**. To install, copy the APK to the phone and open it (allow "install unknown apps" for your file manager or browser when asked). It is signed with the test key `mobile/debug.keystore`, so each new build installs as an update and keeps the library. On the phone, saving a video, photo or library file opens the share sheet (Save to Files/Photos/Drive, YouTube, email…); the microphone is asked for the first time you turn it on.
+
 ## Files
 - `js/imageproc.js` – background removal, color clustering, height field
 - `js/claymesh.js` – clay meshes, materials, shapes
