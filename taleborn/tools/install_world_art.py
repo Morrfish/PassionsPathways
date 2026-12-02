@@ -241,7 +241,7 @@ def install(src, art_id, rows, dry=False, keep_bg=False):
         out, warn = cells_4x4(img)
     elif cat in ("building", "props"):
         out, warn = building(img, row)
-    elif cat == "story_moment":
+    elif cat in ("story_moment", "battle_bg", "map"):  # full-screen art: cover-crop to 1920 x 1080
         out, warn = moment(img)
     else:
         raise SystemExit(f"{art_id}: category '{cat}' is not handled here (creatures use process_sprites.py)")

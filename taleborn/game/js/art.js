@@ -18,6 +18,15 @@ window.TB = window.TB || {};
     return null;
   };
 
+  // ---------- battle backgrounds (BG-<REALM>-NN, -N at night) ----------
+  // Prologue Village battles use BG-PRO-01 (day) or BG-PRO-01-N (night); the drawn gradient stays everywhere else.
+  TB.artBattleBg = (kind) => {
+    const m = TB.world && TB.world.map;
+    if (!m || !TB.MAPS || m !== TB.MAPS.village || (kind !== "grass" && kind !== "night")) return null;
+    const night = kind === "night" || (TB.isNight ? TB.isNight() : false);
+    return img(byId("battle_bg/prologue/", night ? "BG-PRO-01-N_field_night" : "BG-PRO-01_field"));
+  };
+
   // ---------- tiles ----------
   const KITS = {
     "TILE-PRO-01": [".", ".2", ",", '"', '"2', "=", "=2", "~", "~2", "#", "f", "L", "n", "q", "q2", "x"],
