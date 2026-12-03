@@ -8,12 +8,13 @@ window.TB = window.TB || {};
   TB.MAPS = TB.MAPS || {};
 
   // tile legend: walkable or not, and how to draw it
-  const SOLID = new Set(["#", "s", "~", "f", "b", "T", "K", "G", "P", "O", "B", "x", "L", "q", "Y", "R", "n", "h", "W", "|"]);
+  const SOLID = new Set(["#", "s", "~", "f", "b", "T", "K", "G", "P", "O", "B", "x", "L", "q", "Y", "R", "n", "h", "W", "|", "d", "Q"]);
   TB.isSolidTile = (ch) => SOLID.has(ch);
 
   function hash(x, y) { return ((x * 73856093) ^ (y * 19349663)) >>> 0; }
 
   function drawTile(ch, px, py, tx, ty, m, time) {
+    if (m.decorCover && (ch === "d" || m.decorCover.has(tx + "," + ty))) ch = "F"; // a prop from the art sheets stands here (art.js)
     if (TB.artTile && TB.artTile(ch, px, py, tx, ty, m, time)) return;
     const h = hash(tx, ty);
     const g1 = m.grass || "#8fd16a", g2 = m.grass2 || "#7cc35b";
@@ -87,6 +88,7 @@ window.TB = window.TB || {};
       case "O": ctx.fillStyle = m.wall || "#f4e2c8"; ctx.fillRect(px, py, T, T); ctx.fillStyle = "#b06040"; ctx.fillRect(px + 4, py + 6, T - 8, T - 6);
         ctx.fillStyle = "#ffb050"; ctx.fillRect(px + 16, py + 30, 32, 18); ctx.fillStyle = "#ffe080"; ctx.fillRect(px + 20, py + 34, 24, 10); break;
       case "B": floor(m.floor || "#d9a86a", m.floor2 || "#c08e52"); ctx.fillStyle = "#fff"; ctx.fillRect(px + 6, py + 6, T - 12, T - 12); ctx.fillStyle = "#e0507a"; ctx.fillRect(px + 6, py + 28, T - 12, T - 34); break;
+      case "Q": ctx.fillStyle = m.path || "#e8d2a0"; ctx.fillRect(px, py, T, T); break; // under the big fountain (maps.js)
       case "q": { // fountain
         ctx.fillStyle = m.path || "#e8d2a0"; ctx.fillRect(px, py, T, T);
         ctx.fillStyle = "#b8b8c8"; ctx.beginPath(); ctx.arc(px + 32, py + 32, 30, 0, 7); ctx.fill();
@@ -342,6 +344,8 @@ window.TB = window.TB || {};
       }
       // buildings
       for (const b of m.buildings || []) drawBuilding(b, b.x * T - cx, b.y * T - cy);
+      // furniture and plaza pieces from the art sheets (art.js TB.artDecor)
+      if (m.decor && TB.artDecor) TB.artDecor(m, cx, cy);
       // objects with custom draw
       for (const o of m.objects || []) if (o.draw && (!o.cond || o.cond())) {
         if (isEcho(o.draw)) drawEcho(o.draw, o.x * T - cx, o.y * T - cy, echoHop(this.time, o.x + "," + o.y, 0)); else o.draw(o.x * T - cx, o.y * T - cy, this.time);
