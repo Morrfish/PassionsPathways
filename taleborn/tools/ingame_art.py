@@ -332,7 +332,7 @@ UI_MAP = [
     ("Battle screen", "UI-09, UI-10, UI-11, UI-21, UI-22, UI-41, battle backgrounds BG-PRO / BG-SAK / BG-ARN"),
     ("Inscribing (Rune Ring)", "UI-20, FX-INK-SWIRL, FX-INK-SPLASH, FX-INK-MISS"), ("Area name banner", "UI-35"),
     ("Item get / notices", "UI-36"), ("Title screen", "UI-37, UI-38, UI-39"), ("Save slots and options", "UI-33, UI-34"),
-    ("Journal / Training Scroll", "UI-06, UI-31"), ("Grandpa's six-page starter picker and the lab trio picker", "UI-14 (pages), UI-42"),
+    ("Journal / Training Scroll", "UI-06, UI-31"), ("Grandpa's six-page starter picker and the lab trio picker", "UI-46 to UI-55 (one themed card per element)"),
     ("Battle hits, faint, level-up, heal, stat changes", "FX-HIT, FX-FAINT, FX-LEVELUP, FX-HEAL, FX-STAT, FX-<TYPE>"),
     ("Evolution", "FX-ASCEND + SP-ALL-02"), ("Rift travel", "FX-RIFT"), ("Tall grass, water, footsteps", "FX-GRASS, FX-WATER, FX-DUST"),
     ("Emotes over heads (Challenger spots you)", "UI-43"),

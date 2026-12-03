@@ -459,6 +459,88 @@ def build_ui():
     u("UI-45", "Map screen frame and pins", "frame 1920 x 1080 overlay; pins 64 x 64 (you are here, town, route, dungeon, locked)", "map_pins",
       "A parchment map border overlay (edges only, middle pure white) with torn edges and a compass rose in one corner, plus five "
       "separate map pins: a glowing quill 'you are here' marker, a house pin, a path dot, a cave pin, a padlocked pin.")
+    # Starter picker cards (owner 2026-12-03: the card backgrounds should be more than plain rectangles).
+    # One card per element; the game (game/js/cards.js) draws the pedestal, glow, name plate and words on top.
+    u("UI-46", "Starter picker card: Fire", "480 x 720", "card_fire",
+      "A tall trading-card style background for choosing a partner Echo (portrait, 2 : 3). Shape: a card with small scooped "
+      "(inward-curved) corners, a thick dark plum outer border, a thin glowing inner trim line set in from the border, and a small "
+      "diamond gem in each corner and one at the top middle. Inside the frame, a full painted scene: deep ember red at the top fading to bright orange at the bottom, glowing embers and sparks drifting up, soft flame tongues licking along the bottom edge, warm sun-ray burst behind the middle. Keep the middle "
+      "of the card open and a bit brighter, with a round stone pedestal top (an oval, seen from slightly above) about one third "
+      "of the way up from the bottom where the creature will stand. Leave the bottom quarter calmer and darker for a name plate. "
+      "No creature, no name plate, no text. Clean smooth lines, not pixelated.",
+      cat="ui_card", note="Drawn by game/js/cards.js in both starter pickers (the Professor's trio and Grandpa's six pages).")
+    u("UI-47", "Starter picker card: Water", "480 x 720", "card_water",
+      "A tall trading-card style background for choosing a partner Echo (portrait, 2 : 3). Shape: a card with small scooped "
+      "(inward-curved) corners, a thick dark plum outer border, a thin glowing inner trim line set in from the border, and a small "
+      "diamond gem in each corner and one at the top middle. Inside the frame, a full painted scene: deep ocean blue at the top fading to bright aqua, slanted light rays from the top, round bubbles rising, layered rolling waves along the bottom edge. Keep the middle "
+      "of the card open and a bit brighter, with a round stone pedestal top (an oval, seen from slightly above) about one third "
+      "of the way up from the bottom where the creature will stand. Leave the bottom quarter calmer and darker for a name plate. "
+      "No creature, no name plate, no text. Clean smooth lines, not pixelated.",
+      cat="ui_card", note="Drawn by game/js/cards.js in both starter pickers (the Professor's trio and Grandpa's six pages).")
+    u("UI-48", "Starter picker card: Grass", "480 x 720", "card_grass",
+      "A tall trading-card style background for choosing a partner Echo (portrait, 2 : 3). Shape: a card with small scooped "
+      "(inward-curved) corners, a thick dark plum outer border, a thin glowing inner trim line set in from the border, and a small "
+      "diamond gem in each corner and one at the top middle. Inside the frame, a full painted scene: deep forest green fading to fresh leaf green, little leaves drifting down, soft rolling hills and a fringe of grass blades along the bottom edge. Keep the middle "
+      "of the card open and a bit brighter, with a round stone pedestal top (an oval, seen from slightly above) about one third "
+      "of the way up from the bottom where the creature will stand. Leave the bottom quarter calmer and darker for a name plate. "
+      "No creature, no name plate, no text. Clean smooth lines, not pixelated.",
+      cat="ui_card", note="Drawn by game/js/cards.js in both starter pickers (the Professor's trio and Grandpa's six pages).")
+    u("UI-49", "Starter picker card: Mystery (???)", "480 x 720", "card_mystery",
+      "A tall trading-card style background for choosing a partner Echo (portrait, 2 : 3). Shape: a card with small scooped "
+      "(inward-curved) corners, a thick dark plum outer border, a thin glowing inner trim line set in from the border, and a small "
+      "diamond gem in each corner and one at the top middle. Inside the frame, a full painted scene: deep purple night fading to violet, a swirl of tiny pale-yellow stars, two small zigzag lightning crackles, a few faint lavender question-mark-shaped curls (shapes only, no real letters). Keep the middle "
+      "of the card open and a bit brighter, with a round stone pedestal top (an oval, seen from slightly above) about one third "
+      "of the way up from the bottom where the creature will stand. Leave the bottom quarter calmer and darker for a name plate. "
+      "No creature, no name plate, no text. Clean smooth lines, not pixelated.",
+      cat="ui_card", note="Drawn by game/js/cards.js in both starter pickers (the Professor's trio and Grandpa's six pages).")
+    u("UI-50", "Starter picker card: Ki (Sakuraden)", "480 x 720", "card_ki",
+      "A tall trading-card style background for choosing a partner Echo (portrait, 2 : 3). Shape: a card with small scooped "
+      "(inward-curved) corners, a thick dark plum outer border, a thin glowing inner trim line set in from the border, and a small "
+      "diamond gem in each corner and one at the top middle. Inside the frame, a full painted scene: plum to rose pink, a big soft rising sun glow behind the middle, cherry-blossom petals drifting, dark mountain silhouettes along the bottom. Keep the middle "
+      "of the card open and a bit brighter, with a round stone pedestal top (an oval, seen from slightly above) about one third "
+      "of the way up from the bottom where the creature will stand. Leave the bottom quarter calmer and darker for a name plate. "
+      "No creature, no name plate, no text. Clean smooth lines, not pixelated.",
+      cat="ui_card", note="Drawn by game/js/cards.js in both starter pickers (the Professor's trio and Grandpa's six pages).")
+    u("UI-51", "Starter picker card: Cape (Capeworth)", "480 x 720", "card_cape",
+      "A tall trading-card style background for choosing a partner Echo (portrait, 2 : 3). Shape: a card with small scooped "
+      "(inward-curved) corners, a thick dark plum outer border, a thin glowing inner trim line set in from the border, and a small "
+      "diamond gem in each corner and one at the top middle. Inside the frame, a full painted scene: comic-book navy to hero red, a yellow comic burst of rays behind the middle, halftone dots getting bigger toward the bottom, a few white speed lines. Keep the middle "
+      "of the card open and a bit brighter, with a round stone pedestal top (an oval, seen from slightly above) about one third "
+      "of the way up from the bottom where the creature will stand. Leave the bottom quarter calmer and darker for a name plate. "
+      "No creature, no name plate, no text. Clean smooth lines, not pixelated.",
+      cat="ui_card", note="Drawn by game/js/cards.js in both starter pickers (the Professor's trio and Grandpa's six pages).")
+    u("UI-52", "Starter picker card: Toon (Toonvale)", "480 x 720", "card_toon",
+      "A tall trading-card style background for choosing a partner Echo (portrait, 2 : 3). Shape: a card with small scooped "
+      "(inward-curved) corners, a thick dark plum outer border, a thin glowing inner trim line set in from the border, and a small "
+      "diamond gem in each corner and one at the top middle. Inside the frame, a full painted scene: old black-and-white cartoon film: dark grey with a bright spotlight glow in the middle, film-strip sprocket holes running down the left and right edges, faint film scratches. Keep the middle "
+      "of the card open and a bit brighter, with a round stone pedestal top (an oval, seen from slightly above) about one third "
+      "of the way up from the bottom where the creature will stand. Leave the bottom quarter calmer and darker for a name plate. "
+      "No creature, no name plate, no text. Clean smooth lines, not pixelated.",
+      cat="ui_card", note="Drawn by game/js/cards.js in both starter pickers (the Professor's trio and Grandpa's six pages).")
+    u("UI-53", "Starter picker card: Divine (Pantheos)", "480 x 720", "card_divine",
+      "A tall trading-card style background for choosing a partner Echo (portrait, 2 : 3). Shape: a card with small scooped "
+      "(inward-curved) corners, a thick dark plum outer border, a thin glowing inner trim line set in from the border, and a small "
+      "diamond gem in each corner and one at the top middle. Inside the frame, a full painted scene: sky blue fading to warm gold, holy light rays from the top, small golden motes, fluffy white clouds along the bottom. Keep the middle "
+      "of the card open and a bit brighter, with a round stone pedestal top (an oval, seen from slightly above) about one third "
+      "of the way up from the bottom where the creature will stand. Leave the bottom quarter calmer and darker for a name plate. "
+      "No creature, no name plate, no text. Clean smooth lines, not pixelated.",
+      cat="ui_card", note="Drawn by game/js/cards.js in both starter pickers (the Professor's trio and Grandpa's six pages).")
+    u("UI-54", "Starter picker card: Pixel (Respawn Reach)", "480 x 720", "card_pixel",
+      "A tall trading-card style background for choosing a partner Echo (portrait, 2 : 3). Shape: a card with small scooped "
+      "(inward-curved) corners, a thick dark plum outer border, a thin glowing inner trim line set in from the border, and a small "
+      "diamond gem in each corner and one at the top middle. Inside the frame, a full painted scene: dark navy fading to teal green, a faint square grid, stepped blocky green hills along the bottom, a few floating green and yellow square pixels. Keep the middle "
+      "of the card open and a bit brighter, with a round stone pedestal top (an oval, seen from slightly above) about one third "
+      "of the way up from the bottom where the creature will stand. Leave the bottom quarter calmer and darker for a name plate. "
+      "No creature, no name plate, no text. Clean smooth lines, not pixelated.",
+      cat="ui_card", note="Drawn by game/js/cards.js in both starter pickers (the Professor's trio and Grandpa's six pages).")
+    u("UI-55", "Starter picker card: Dread (Hollowmere)", "480 x 720", "card_dread",
+      "A tall trading-card style background for choosing a partner Echo (portrait, 2 : 3). Shape: a card with small scooped "
+      "(inward-curved) corners, a thick dark plum outer border, a thin glowing inner trim line set in from the border, and a small "
+      "diamond gem in each corner and one at the top middle. Inside the frame, a full painted scene: near-black green fading to misty grey-green, dark pine tree silhouettes along the bottom, soft drifting fog, a few glowing yellow-green fireflies. Keep the middle "
+      "of the card open and a bit brighter, with a round stone pedestal top (an oval, seen from slightly above) about one third "
+      "of the way up from the bottom where the creature will stand. Leave the bottom quarter calmer and darker for a name plate. "
+      "No creature, no name plate, no text. Clean smooth lines, not pixelated.",
+      cat="ui_card", note="Drawn by game/js/cards.js in both starter pickers (the Professor's trio and Grandpa's six pages).")
 
 
 # ===========================================================================
