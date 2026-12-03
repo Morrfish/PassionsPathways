@@ -20,6 +20,8 @@ Download both from the run's **Artifacts** section (kept 90 days). The exe is no
 - **Timeline (mini DAW)** – a row per character (Mute / Solo / volume / ● record at playhead) plus Sounds & music and Text & shapes rows. Multi-select, snap, drag, trim, fades, split (S), copy / cut / paste / duplicate, nudge, reverse, normalize, loop region, drag-and-drop audio files, overlapping clips stack in layers, export the soundtrack as WAV. Edits are non-destructive (clips keep an offset/length into the original recording).
 - **Music vs. talking** – per-clip mouth mode: Talks, Sings along (the song is analysed once — pitched, sustained, centred sound counts as singing, so drums and beats don't move the mouth; typed lyrics align to the sung parts) or No mouth; imported audio that looks like music (long, without speech pauses) defaults to No mouth.
 - **Text & shapes** – titles, text boxes, speech/thought/shout bubbles, captions, banners, bursts, stars, hearts, arrows: drag, resize, rotate, double-click to type; appear/disappear times and animations; recorded into the video. Plus 3D clay text and quick clay shapes.
+- **Your own set** – background picture (once / repeat sideways / stretch, size, height) and floor picture (tiled or stretched) on any set, and an option to hide the set's decorations.
+- **Camera shots** – drag camera moves (still, push in, pull out, pan, orbit, crane, zoom, handheld, close-up, follow, wide) onto camera lines on the timeline; drag to move, pull edges to set the length, higher lines win (a wide shot on Camera 1 with close-ups cutting in on Camera 2); per-shot view, strength, character and cut/blend.
 - **Saving** – autosaves in the browser/app; 💾 Save project / 📂 Open project files (`.framefreak`) and "Back up everything" in the Library.
 - **YouTube** – export at YouTube HD, 720p, Shorts (vertical) or square. After recording, **📤 Post to YouTube** signs in with Google and uploads straight to the channel (title, description, tags, privacy, made-for-kids, progress bar, link) — this needs a one-time Google Client ID, see [YOUTUBE_SETUP.md](YOUTUBE_SETUP.md) and `js/config.js`. In the Windows/Android apps it saves the video and opens YouTube's upload page / share sheet instead.
 - **Extras** – per-character voice effects (robot, monster, chipmunk, deep, echo, cave, radio), 11 generated cartoon sound effects, undo/redo, and branded video export (logo in the corner, title card, "Made with Frame Freak" end card).
@@ -38,6 +40,7 @@ The microphone needs the page to be served over https (or localhost).
 - `js/audiofx.js` – voice effects and sound effects
 - `js/visemes.js`, `js/mouths.js`, `js/parts.js` – letter-sound shapes, mouth styles, PNG face parts
 - `js/timeline.js`, `js/overlays.js`, `js/project.js` – timeline, text & shapes, project files
+- `js/camshots.js` – camera shots and camera lines
 - `js/youtube.js`, `js/config.js` – direct YouTube upload (YouTube Data API v3 + Google sign-in)
 - `fonts3d/` – typeface fonts for 3D clay text (see `fonts3d/LICENSE.txt`)
 - `vendor/` – three.js r165 (MIT, see `vendor/THREE-LICENSE`); `fonts/` – Bangers and Nunito (SIL OFL)
