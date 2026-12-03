@@ -75,6 +75,16 @@ table{border-collapse:collapse;width:100%;font-size:1.5cqw}
 td{padding:.8cqw .6cqw;border-bottom:.2cqw solid #3d2a70}
 td:last-child{text-align:right;white-space:nowrap}
 tr.me td{color:var(--gold)}
+#talk{position:absolute;left:3cqw;right:3cqw;bottom:3cqw;display:grid;grid-template-columns:17cqw minmax(0,1fr);gap:2.4cqw;align-items:start;background:linear-gradient(#24104df2,#0d0522f7);border:.5cqw solid #fff;box-shadow:0 0 0 .5cqw var(--tc,#ff2e88);padding:2.2cqw;cursor:pointer;min-height:25cqw}
+#talk[hidden]{display:none}
+#face{width:17cqw;height:17cqw;image-rendering:pixelated;border:.4cqw solid var(--tc,#ff2e88);background:#000}
+#tName{display:block;font-weight:400;font-size:1.8cqw;color:var(--tc,#ff2e88);margin-bottom:1.2cqw}
+#tText{font-size:2cqw;line-height:1.75;min-height:10cqw}
+#tNext{position:absolute;right:2.4cqw;bottom:1.6cqw;font-size:1.6cqw;color:var(--gold);animation:blink .8s steps(2) infinite}
+#tSkip{position:absolute;right:-.5cqw;top:-7cqw;font:inherit;font-size:1.4cqw;background:#000a;color:#fff;border:.3cqw solid #fff;padding:1cqw 1.6cqw;min-height:44px;cursor:pointer}
+#tSkip:hover,#tSkip:focus-visible{background:var(--pink)}
+.bars::before,.bars::after{content:'';position:absolute;left:0;right:0;height:6cqh;background:#000;z-index:0;pointer-events:none}
+.bars::before{top:0}.bars::after{bottom:0}
 kbd{font:inherit;background:#fff;color:#12062a;padding:.2cqw .7cqw}
 </style>
 </head>
@@ -116,6 +126,7 @@ kbd{font:inherit;background:#fff;color:#12062a;padding:.2cqw .7cqw}
     <p><kbd>&larr;</kbd><kbd>&rarr;</kbd>/<kbd>A</kbd><kbd>D</kbd> steer</p>
     <p><kbd>SPACE</kbd> handbrake drift &nbsp; <kbd>SHIFT</kbd>/<kbd>N</kbd> nitrous</p>
     <p><b class="cash">Controller:</b> left stick or d-pad steer &middot; <kbd>RT</kbd>/<kbd>A</kbd> gas &middot; <kbd>LT</kbd>/<kbd>X</kbd> brake &middot; <kbd>B</kbd> drift &middot; <kbd>Y</kbd>/<kbd>RB</kbd> nitrous &middot; <kbd>START</kbd> pause. In menus: d-pad to move, <kbd>A</kbd> to pick, <kbd>B</kbd> to go back. (PlayStation: &times; gas, &#9634; brake, &#9675; drift, &#9651; nitrous.)</p>
+    <p>In story scenes: <kbd>ENTER</kbd>/<kbd>SPACE</kbd>/click/<kbd>A</kbd> next line, <kbd>ESC</kbd>/<kbd>B</kbd> skip</p>
     <p><kbd>P</kbd>/<kbd>ESC</kbd> pause &nbsp; <kbd>M</kbd> sound on/off</p>
     <p class="dim">Like the real thing, you can't take corners flat out. Brake before the turn, then get back on the gas. Win first place to unlock the next race. Spend prize money in the garage on engine, tires and nitrous, or buy a new ride.</p>
     <p class="dim">On a phone or tablet, on-screen buttons appear during races.</p>
@@ -155,6 +166,13 @@ kbd{font:inherit;background:#fff;color:#12062a;padding:.2cqw .7cqw}
       <button data-k="gas" style="right:3cqw">GAS</button>
     </div>
   </div>
+  <div id="cine" class="bars hide" style="position:absolute;inset:0;pointer-events:none"></div>
+  <div id="talk" hidden>
+    <canvas id="face" width="24" height="24"></canvas>
+    <div><b id="tName"></b><p id="tText"></p></div>
+    <span id="tNext">&#9660;</span>
+    <button id="tSkip">SKIP &#9654;&#9654;</button>
+  </div>
   <div id="padNote"></div>
   <div id="crt"></div>
 </div>
@@ -189,6 +207,46 @@ const EVENTS=[
  {name:'Strip Night Run',laps:3,prize:6000,track:1,k:.93,rivals:[['tasha',1.02],['benny',.98],['rico',.97]],line:['tasha',"Four miles of neon and no cops in sight. Nobody catches me out here."]},
  {name:'Tropicana Showdown',laps:3,prize:12000,track:2,k:1,rivals:[['vince',1.04],['tasha',1],['benny',.97]],line:['vince',"You want my crown? Come and take it, kid. Bring your wallet."]}
 ];
+const CHAR={
+ neil:{n:'NEIL TRAN',c:'#ff2e88',skin:'#e2b48a',hair:'#141018',hs:'spiky',top:'#f4f4f4',bg:'#3a1460'},
+ kim:{n:'KIM',c:'#36f1e0',skin:'#ecc39a',hair:'#3a2216',hs:'long',top:'#36f1e0',bg:'#10374a',acc:'clip'},
+ minh:{n:'UNCLE MINH',c:'#ffd23f',skin:'#c9986c',hair:'#a2a2aa',hs:'receding',top:'#3a5a8a',bg:'#3a2a14',acc:'glasses'},
+ benny:{n:'BENNY "DICE" OCHOA',c:'#ffd23f',skin:'#a8724a',hair:'#1a1a1a',hs:'flat',top:'#ffd23f',bg:'#3a3010',acc:'chain'},
+ tasha:{n:'TASHA "JACKPOT" REYES',c:'#23d18b',skin:'#7a4a2c',hair:'#24120a',hs:'curly',top:'#23d18b',bg:'#0f3a2a',acc:'hoops'},
+ rico:{n:"LIL' RICO",c:'#ff7a1a',skin:'#c08a5c',hair:'#1a1a1a',hs:'cap',top:'#ff7a1a',bg:'#3a1e10'},
+ vince:{n:'VINCE "SNAKE EYES" MORENO',c:'#ff3030',skin:'#e8c0a0',hair:'#0c0c0c',hs:'slick',top:'#151515',bg:'#2a0a0a',acc:'shades'}
+};
+const TIPS=["Brake before the corner, then get back on the gas as you turn.","Save your nitrous for the long straights.","Sliding into walls? Upgrade your tires at the garage.","Watch the minimap so the next turn never surprises you.","Tap the handbrake to swing the back end around tight turns."];
+const STORY={
+ pre:[
+  [['kim',"Neil! Fremont Street, midnight. Benny's already on the line, revving that yellow hatch like he owns downtown."],
+   ['neil',"He's been talking trash at the shop all week. Time to settle it."],
+   ['minh',"Bring my car back in one piece. That engine is half my savings."],
+   ['benny',"Downtown's my turf, Tran. Two laps under the lights. Try to keep up."],
+   ['neil',"Save the speech, Benny. Just watch my taillights."],
+   ['kim',"Pit crew tip: brake BEFORE the chicane, not in it. Good luck!"]],
+  [['kim',"Word travels fast. Half the Strip is talking about the kid who smoked Benny."],
+   ['tasha',"So you're Neil Tran. Cute car."],
+   ['neil',"Cute is the last thing you'll see in your mirror."],
+   ['rico',"Yo! I'm in this race too! Why does nobody ever remember Rico?"],
+   ['tasha',"Four miles of neon and no cops in sight. Nobody catches me out here."],
+   ['minh',"Neil... Vince Moreno's crew is watching tonight. Drive smart."]],
+  [['vince',"So this is the kid everybody's been paging me about."],
+   ['vince',"Here's the deal. You win, the Strip is yours. You lose, I keep that pretty little car."],
+   ['kim',"Neil, no way! We built that car together, piece by piece!"],
+   ['neil',"Exactly. That's why I'm not losing it."],
+   ['tasha',"For the record, Tran... I'm rooting for you. Don't tell anybody."],
+   ['minh',"Your father raced these same streets. Drive with your head, not your pride."],
+   ['vince',"You want my crown? Come and take it, kid."]]
+ ],
+ win:[
+  [['benny',"No way. NO WAY! ...Beginner's luck, Tran."],['benny',"Tasha runs the Strip. She'll eat you alive."],['kim',"Neil! Tasha Reyes just paged the shop. She wants a race on the Strip!"]],
+  [['tasha',"Okay, Tran. You're the real deal."],['tasha',"Heads up. Vince wants to meet you. Tropicana, Saturday night."],['neil',"Tell him I'll be there."]],
+  [['vince',"Six years. Nobody has beaten me in six years."],['vince',"Here. My lucky dice. The Strip is yours, kid."],['tasha',"King of the Strip. Guess now I'm the one chasing you."],['minh',"Your father would be proud of you, Neil. I know I am."],['kim',"NEIL TRAN, KING OF THE STRIP! Pizza's on me tonight!"],['neil',"Same time tomorrow night?"]]
+ ],
+ win2:[[['benny',"Again?! Man, I need a new car."]],[['tasha',"Fine, you're faster. Don't let it go to your head."]],[['vince',"Enjoy that crown while it lasts, kid."]]],
+ lose:[[['benny',"Ha! Downtown belongs to Benny Ochoa! Go home, Tran."]],[['tasha',"Come back when that thing has some real power, kid."]],[['vince',"Lucky for you, I'm feeling generous. Keep your car. Come back when you can actually drive."]]]
+};
 const SIGNS=['LUCKY 7','STARLITE','ROYAL FLUSH','GOLDEN CACTUS','NEON PALMS','DESERT CROWN','24HR CHAPEL','$4.99 BUFFET','MOTEL VACANCY','SLOTS','HIGH ROLLER','BLACKJACK','KENO','DOUBLE DOWN','SILVER SPUR','WEDDINGS','PAWN','LOOSE SLOTS'];
 const NEON=['#ff2e88','#36f1e0','#ffd23f','#7cff4f','#ff6a2a','#b06bff'];
 
@@ -366,16 +424,65 @@ function startRace(ei){
  const {L}=trk;racers=[];
  const grid=[[L-10,-4.5],[L-10,4.5],[L-24,-6],[L-24,0]];
  ev.rivals.forEach(([rid,sk],k)=>{const rv=RIVALS[rid],base=carById(rv.car),kk=ev.k*sk,m=makeCar(rv.car,rv.color,rv.glow,null);scene.add(m.g);
-  racers.push({ai:true,name:rv.name,m,s:grid[k][0],lap:-1,lane:grid[k][1],laneT:grid[k][1],v:0,acc:base.acc*kk*.92,prof:profile(13.5*kk,base.top*kk,17),done:false,ft:0,wheel:0})});
+  racers.push({ai:true,id:rid,name:rv.name,m,s:grid[k][0],lap:-1,lane:grid[k][1],laneT:grid[k][1],v:0,acc:base.acc*kk*.92,prof:profile(13.5*kk,base.top*kk,17),done:false,ft:0,wheel:0})});
  const st=stats(save.car),c=carById(save.car),m=makeCar(c.id,c.color,c.glow,c.stripe);scene.add(m.g);
  const p0=placeAt(null,grid[3][0],grid[3][1]);
  pl={ai:false,name:'Neil Tran',m,x:p0.x,z:p0.z,h:p0.h,vx:0,vz:0,fwd:0,steer:0,idx:nearest(p0.x,p0.z),lap:-1,st,nos:st.nos,done:false,ft:0,wheel:0,lat:0};
  racers.push(pl);
  raceT=0;countT=3.99;finishT=0;bestLap=null;lapStart=0;paused=false;wrongT=0;
- mode='race';camera.clearViewOffset();showPanel(null);$('hud').hidden=false;$('hPosOf').textContent='/'+racers.length;
+ mode='race';camera.clearViewOffset();showPanel(null);$('hPosOf').textContent='/'+racers.length;
  document.activeElement&&document.activeElement.blur();
  camH=pl.h;camera.position.set(pl.x-Math.sin(pl.h)*9,3.5,pl.z-Math.cos(pl.h)*9);
+ racers.forEach(a=>{if(a.ai){stepAI(a,0,false);poseCar(a,a.px,a.pz,a.ph,0,0,0,0,0,false,false)}});poseCar(pl,pl.x,pl.z,pl.h,0,0,0,0,0,false,false);
  audioOn();
+ save.seen=save.seen||{};
+ const lines=save.seen['pre'+ei]?[[ev.line[0],ev.line[1]],['kim',TIPS[(Math.random()*TIPS.length)|0]]]:STORY.pre[ei];
+ save.seen['pre'+ei]=1;persist();
+ $('hud').hidden=true;
+ playTalk(lines,()=>{$('hud').hidden=false;camera.clearViewOffset();camera.position.set(pl.x-Math.sin(pl.h)*9,3.5,pl.z-Math.cos(pl.h)*9)});
+}
+/* ---------- story scenes ---------- */
+let talk=null;
+const faceG=$('face').getContext('2d');
+function drawFace(id){const c=CHAR[id],g=faceG,f=(col,x,y,w,h)=>{g.fillStyle=col;g.fillRect(x,y,w,h)};
+ f(c.bg,0,0,24,24);for(let y=0;y<24;y+=2)f('rgba(0,0,0,.18)',0,y,24,1);
+ f(c.top,3,19,18,5);f(c.top,5,18,14,1);f(c.skin,10,16,4,3);
+ f(c.skin,7,6,10,11);f(c.skin,6,9,1,4);f(c.skin,17,9,1,4);f('rgba(0,0,0,.18)',7,15,10,2);
+ f('#120a10',9,10,2,2);f('#120a10',13,10,2,2);f('#fff',9,10,1,1);f('#fff',13,10,1,1);f('rgba(80,20,30,.7)',10,14,4,1);
+ const h=c.hair;
+ if(c.hs==='spiky'){f(h,7,4,10,3);f(h,7,2,2,2);f(h,10,1,2,3);f(h,13,2,2,2);f(h,16,3,2,2);f(h,6,5,1,4);f(h,17,5,1,4);f(h,8,7,3,1)}
+ if(c.hs==='long'){f(h,6,4,12,3);f(h,5,6,2,13);f(h,17,6,2,13);f(h,7,7,5,1)}
+ if(c.hs==='receding'){f(h,6,7,1,4);f(h,17,7,1,4);f(h,8,5,8,1)}
+ if(c.hs==='flat'){f(h,7,3,10,4);f(h,6,6,1,3);f(h,17,6,1,3)}
+ if(c.hs==='curly'){f(h,4,2,16,6);f(h,3,5,4,11);f(h,17,5,4,11);f(h,5,1,4,1);f(h,11,1,4,1)}
+ if(c.hs==='cap'){f(c.top,6,3,12,4);f('#fff',11,4,2,2);f(c.top,5,6,14,1);f(h,6,7,1,2);f(h,17,7,1,2)}
+ if(c.hs==='slick'){f(h,7,4,10,3);f(h,6,5,1,5);f(h,17,5,1,5);f('#4a4a4a',9,4,4,1)}
+ if(c.acc==='glasses'){f('#e8e8f0',8,9,3,1);f('#e8e8f0',13,9,3,1);f('#e8e8f0',8,12,3,1);f('#e8e8f0',13,12,3,1);f('#e8e8f0',11,10,2,1)}
+ if(c.acc==='shades'){f('#050505',8,9,8,3);f('#ff3030',9,9,2,1);f('#ff3030',13,9,2,1);f('#ff3030',8,18,2,2);f('#ff3030',14,18,2,2)}
+ if(c.acc==='chain'){f('#ffd23f',8,19,8,1);f('#ffd23f',11,20,2,2)}
+ if(c.acc==='hoops'){f('#ffd23f',5,13,1,3);f('#ffd23f',18,13,1,3)}
+ if(c.acc==='clip'){f('#ff2e88',16,5,2,2)}
+}
+function setLine(){const [who]=talk.lines[talk.i],c=CHAR[who];$('stage').style.setProperty('--tc',c.c);$('tName').textContent=c.n;$('tText').textContent='';drawFace(who);talk.shown=0;
+ if(talk.who!==who){talk.cut=true;talk.who=who;talk.side=-talk.side}}
+function playTalk(lines,onDone){talk={lines,i:0,shown:0,t:0,cut:true,who:null,side:1,onDone,look:new V3()};$('talk').hidden=false;$('cine').classList.remove('hide');setLine()}
+function advance(){if(!talk)return;const full=talk.lines[talk.i][1];if(talk.shown<full.length){talk.shown=full.length;$('tText').textContent=full;return}
+ talk.i++;if(talk.i>=talk.lines.length)endTalk();else{setLine();beep(520,.04,'square',.06)}}
+function endTalk(){if(!talk)return;const d=talk.onDone;talk=null;$('talk').hidden=true;$('cine').classList.add('hide');d&&d()}
+$('talk').addEventListener('click',e=>{e.stopPropagation();audioOn();if(e.target.id==='tSkip')endTalk();else advance()});
+function cutscene(dt){
+ talk.t+=dt;const [who,full]=talk.lines[talk.i];
+ if(talk.shown<full.length){const b=talk.shown|0;talk.shown=Math.min(full.length,talk.shown+dt*48);const a=talk.shown|0;if(a!==b){$('tText').textContent=full.slice(0,a);if(a%3===0&&full[a-1]!==' ')beep(620+Math.random()*240,.025,'square',.035)}}
+ $('tNext').style.visibility=talk.shown>=full.length?'visible':'hidden';
+ const car=who==='neil'?pl:racers.find(r=>r.id===who)||(mode==='results'?pl:null);
+ let tx,ty,tz,lx,ly,lz;
+ if(car&&car.m){const p=car.m.g.position,h=car.m.g.rotation.y+talk.side*(.75+Math.sin(talk.t*.25)*.12);tx=p.x+Math.sin(h)*7.6;tz=p.z+Math.cos(h)*7.6;ty=2.1;lx=p.x;ly=1.05;lz=p.z}
+ else{const a=trk.P[0],T=trk.T[0],Rr=trk.R[0],o=Math.sin(talk.t*.2)*8;tx=a.x-T.x*50+Rr.x*o;tz=a.z-T.z*50+Rr.z*o;ty=8;lx=a.x-T.x*14;ly=1;lz=a.z-T.z*14}
+ const k=talk.cut?1:1-Math.exp(-dt*3);talk.cut=false;
+ camera.position.x+=(tx-camera.position.x)*k;camera.position.y+=(ty-camera.position.y)*k;camera.position.z+=(tz-camera.position.z)*k;
+ talk.look.x+=(lx-talk.look.x)*k;talk.look.y+=(ly-talk.look.y)*k;talk.look.z+=(lz-talk.look.z)*k;camera.lookAt(talk.look);
+ camera.fov=54;camera.setViewOffset(W,H,0,H*.2,W,H);camera.updateProjectionMatrix();
+ if(eng){eng.g.gain.setTargetAtTime(muted?0:.035,ac.currentTime,.2);eng.o1.frequency.setTargetAtTime(45,ac.currentTime,.1);eng.o2.frequency.setTargetAtTime(22,ac.currentTime,.1);eng.sg.gain.setTargetAtTime(0,ac.currentTime,.1)}
 }
 const prog=r=>r.ai?r.lap*trk.L+r.s:r.lap*trk.L+pSpos();
 function pSpos(){const {P,T,sp}=trk,i=pl.idx;return i*sp+((pl.x-P[i].x)*T[i].x+(pl.z-P[i].z)*T[i].z)}
@@ -476,7 +583,7 @@ function audioOn(){
  }catch(e){ac=null}
 }
 function setEngine(rpm,load,skid){if(!eng)return;const t=ac.currentTime,f=28+rpm/62;eng.o1.frequency.setTargetAtTime(f,t,.03);eng.o2.frequency.setTargetAtTime(f*.5,t,.03);eng.lp.frequency.setTargetAtTime(400+rpm*.18,t,.05);eng.g.gain.setTargetAtTime(muted?0:.05+load*.07,t,.05);eng.sg.gain.setTargetAtTime(muted?0:Math.min(.25,skid),t,.05)}
-function beep(f,d,type){if(!ac||muted)return;const o=ac.createOscillator(),g=ac.createGain();o.type=type||'square';o.frequency.value=f;g.gain.setValueAtTime(.18,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g);g.connect(eng?eng.master:ac.destination);o.start();o.stop(ac.currentTime+d)}
+function beep(f,d,type,vol){if(!ac||muted)return;const o=ac.createOscillator(),g=ac.createGain();o.type=type||'square';o.frequency.value=f;g.gain.setValueAtTime(vol||.18,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g);g.connect(eng?eng.master:ac.destination);o.start();o.stop(ac.currentTime+d)}
 let lastThud=0;function thud(v){if(performance.now()-lastThud<200)return;lastThud=performance.now();beep(70+v*2,.18,'triangle')}
 
 /* ---------- menus ---------- */
@@ -512,6 +619,7 @@ function setPreview(id){if(preview)scene.remove(preview.g);const c=carById(id);p
 function results(){
  mode='results';preview=pl.m;$('hud').hidden=true;
  const order=[...racers].sort((a,b)=>(a.done&&b.done)?a.ft-b.ft:(b.done-a.done)||prog(b)-prog(a));
+const wasChamp=save.best[ev.i]===1;
  const place=order.indexOf(pl)+1,pay=Math.round(ev.prize*[1,.45,.2,.08][place-1]/100)*100;
  save.cash+=pay;if(!save.best[ev.i]||place<save.best[ev.i])save.best[ev.i]=place;
  let extra='';
@@ -525,7 +633,8 @@ function results(){
  <p>Best lap ${fmt(bestLap)} &middot; Prize <span class="cash">$${pay.toLocaleString()}</span> &middot; Cash <span class="cash">$${save.cash.toLocaleString()}</span></p>${extra}
  <div class="row"><button class="btn" id="again">RACE AGAIN</button><button class="btn" data-go="garage">GARAGE</button><button class="btn" data-go="events">RACES</button></div>`;
  $('again').onclick=()=>startRace(ev.i);
- showPanel('results');
+ const post=place===1?(wasChamp?STORY.win2[ev.i]:STORY.win[ev.i]):STORY.lose[ev.i].concat([['kim',TIPS[(Math.random()*TIPS.length)|0]]]);
+ playTalk(post,()=>showPanel('results'));
 }
 $('stage').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;audioOn();const d=b.dataset;
  if(d.go){if(mode!=='menu'){goMenu()}if(d.go==='story'){showPanel('story')}else showPanel(d.go);beep(520,.06)}
@@ -537,10 +646,12 @@ $('stage').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
 });
 $('startBtn').onclick=()=>{audioOn();beep(660,.1);goMenu();if(!save.seenStory){save.seenStory=true;persist();showPanel('story')}};
 $('storyGo').onclick=()=>showPanel('menu');
-function togglePause(){if(mode!=='race')return;paused=!paused;showPanel(paused?'pause':null);if(!paused)document.activeElement&&document.activeElement.blur()}
+function togglePause(){if(mode!=='race'||talk)return;paused=!paused;showPanel(paused?'pause':null);if(!paused)document.activeElement&&document.activeElement.blur()}
 $('pauseBtn').onclick=togglePause;$('resumeBtn').onclick=togglePause;
 $('restartBtn').onclick=()=>startRace(ev.i);$('quitBtn').onclick=()=>{paused=false;goMenu()};
-addEventListener('keydown',e=>{K[e.code]=true;if(mode==='race'&&!paused&&/Arrow|Space/.test(e.code))e.preventDefault();if(e.code==='Escape'||e.code==='KeyP')togglePause();if(e.code==='KeyM')muted=!muted});
+addEventListener('keydown',e=>{K[e.code]=true;
+ if(talk){if(/^(Enter|NumpadEnter|Space|KeyZ|ArrowRight)$/.test(e.code)){e.preventDefault();if(!e.repeat)advance()}else if(e.code==='Escape'){e.preventDefault();endTalk()}return}
+ if(mode==='race'&&!paused&&/Arrow|Space/.test(e.code))e.preventDefault();if(e.code==='Escape'||e.code==='KeyP')togglePause();if(e.code==='KeyM')muted=!muted});
 addEventListener('keyup',e=>{K[e.code]=false});
 addEventListener('blur',()=>{for(const k in K)K[k]=false});
 if(matchMedia('(pointer:coarse)').matches)$('touch').classList.remove('hide');
@@ -558,6 +669,7 @@ function pollPad(dt){
  let ax=gp.axes[0]||0;ax=Math.abs(ax)<.15?0:Math.sign(ax)*(Math.abs(ax)-.15)/.85;
  GP.steer=Math.max(-1,Math.min(1,ax+(on(15)?1:0)-(on(14)?1:0)));
  GP.gas=Math.max(v(7),v(0));GP.brk=Math.max(v(6),v(2));GP.hb=on(1);GP.nos=on(3)||on(5);
+ if(talk){if(edge(0)||edge(2)||edge(15))advance();else if(edge(1)||edge(9))endTalk();gpPrev=gp.buttons.map((b,i)=>on(i));return}
  if(edge(9)||edge(8)){if(mode==='race')togglePause();else if(mode==='title')$('startBtn').click()}
  if(mode!=='race'||paused){
   const ay=gp.axes[1]||0,d=(on(13)||on(15)||ay>.5||ax>.5)?1:(on(12)||on(14)||ay<-.5||ax<-.5)?-1:0;
@@ -577,8 +689,9 @@ function frame(now){
  const dt=Math.max(0,Math.min(.05,(now-last)/1000));last=now;tAcc+=dt;
  pollPad(dt);
  if(world)world.flick.forEach((s,i)=>s.visible=Math.sin(tAcc*(7+i)+i*3)>-.85||Math.random()<.5);
- if(mode==='race'&&!paused)race(dt);
- else if(mode!=='race'){
+ if(talk)cutscene(dt);
+ if(mode==='race'&&!paused&&!talk)race(dt);
+ else if(mode!=='race'&&!talk){
   orbit+=dt*.25;
   if(eng){eng.g.gain.setTargetAtTime(0,ac.currentTime,.1);eng.sg.gain.setTargetAtTime(0,ac.currentTime,.1)}
   if(mode==='title'){const {P,N}=trk,k=Math.floor(tAcc*14)%N|0,a=P[k],b=P[(k+25)%N];camera.position.set(a.x,16,a.z);camera.lookAt(b.x,4,b.z);camera.fov=66}
