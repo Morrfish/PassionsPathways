@@ -70,13 +70,31 @@ window.TB = window.TB || {};
     });
   }
 
+  // Restore Save on the title screen: from a save file, or from an old save code
+  async function restoreSave() {
+    const p = await TB.choose(["From a save file", "From a save code", "Back"], "Restore a save? It replaces the save on this device.", { cancel: 2 });
+    if (p === 0) {
+      const r = await TB.importSaveFile();
+      if (r === "cancel") return false;
+      await TB.say(r === "ok" ? "Save restored! Welcome back, Echoweaver." : "That file isn't a Taleborn save. Make one with Menu > Back Up Save > Save file, then try again.");
+      return r === "ok";
+    }
+    if (p === 1) {
+      const ok = await TB.importSave();
+      await TB.say(ok ? "Save restored! Welcome back, Echoweaver." : "That didn't look like a Taleborn save code. Copy the code from Menu > Back Up Save first, then try again.");
+      return ok;
+    }
+    return false;
+  }
+
   async function start() {
     TB.preload(Object.keys(TB.CREATURES).flatMap((k) => ["front", "back", "icon", "follow"].map((kind) => TB.spriteUrl(k, kind))));
     TB.startLoop();
+    // the save file on the device and browser storage: the newer one wins, old saves move into a file
+    try { await TB.syncSaveFile(); } catch (e) { console.warn("Taleborn: save file check failed", e); }
     let pick = await titleScreen();
     while (pick === "Restore Save") {
-      const ok = await TB.importSave();
-      await TB.say(ok ? "Save restored! Welcome back, Echoweaver." : "That didn't look like a Taleborn save code. Copy the code from Menu > Back Up Save first, then try again.");
+      const ok = await restoreSave();
       pick = ok ? "Continue" : await titleScreen();
     }
     TB.push(TB.world);
