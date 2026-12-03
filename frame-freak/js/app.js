@@ -3,6 +3,7 @@ import { $, $$, modal, closeModal } from './ui.js';
 import { Maker } from './maker.js';
 import { Library } from './library.js';
 import { Studio } from './studio.js';
+import { initLayout } from './layout.js';
 
 const HELP = `
 <h2>How Frame Freak works</h2>
@@ -38,6 +39,9 @@ const HELP = `
   <li>Wear headphones when recording with the mic so the speakers don't leak into your voice.</li>
   <li>“Stop-motion steps” at 12 fps plus clay “boil” makes it feel hand-animated.</li>
   <li>Everything is saved in this browser automatically. Export your library to back it up or move it to another computer.</li>
+  <li><b>Camera shots</b> — set up a view, then drag a move from the timeline's camera bar (📷 Still, 🔍 Push in, 🔙 Pull out, ↔ Pan, ⟲ Orbit, ⬆ Crane, 🔭 Zoom, 🤳 Handheld, 🎯 Close-up, 👣 Follow, 🏞 Wide) onto a <b>Camera</b> line. Drag shots to move them, pull their edges to set how long they run. Higher camera lines win: a wide shot on Camera 1 the whole time plus a close-up on Camera 2 cuts to the close-up and back. Click a shot to change it (its view, strength, character, Cut or Blend).</li>
+  <li><b>Your own set</b> — under Set &amp; lights add a <b>background picture</b> and a <b>floor picture</b> (tile or stretch), and hide the set's decorations if you like.</li>
+  <li><b>Arrange the screen</b> — drag the bars between the panels and the picture to resize them, or click a bar's arrow (or double-click the bar) to hide that panel. The bar under the picture makes it taller or hides the bottom area. Your layout is remembered.</li>
   <li><b>See the whole picture</b> — ⛶ Big view (F) hides the panels and timeline, ⤢ Full screen (Shift+F) fills the monitor (Esc leaves), ▾ folds just the timeline, and “Big view when I press Play” does it for you.</li>
   <li>Keys in the scene: Space play/stop · F big view · Home back to start · Delete remove · D copy · Esc deselect · 0 = nobody talking.</li>
 </ul>`;
@@ -52,6 +56,7 @@ class App {
     $('#helpBtn').onclick = () => modal(HELP);
     $('#modalClose').onclick = closeModal;
     $('#modal').addEventListener('click', e => { if (e.target.id === 'modal') closeModal(); });
+    initLayout();
     this.maker = new Maker(this);
     this.library = new Library(this);
     this.studio = new Studio(this);
