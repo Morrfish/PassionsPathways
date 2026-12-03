@@ -344,11 +344,10 @@ window.TB = window.TB || {};
     return out;
   }
   TB.playerArtReady = () => !!TB.img(PLY + "BODY-01-W.png");
-  TB.preload([PLY + "BODY-01-W.png", PLY + "BODY-01-W_pose.png"]);
   // overworld: same anchor as drawPerson (feet at py + 60*scale, centered on px + 32*scale)
   TB.drawPlayer = function (look, px, py, dir, step, scale, gear) {
     scale = scale || 1;
-    if (!TB.playerArtReady()) return TB.drawPerson(look, px, py, dir, step, scale);
+    if (!TB.playerArtReady()) { if (TB.imgLoading(PLY + "BODY-01-W.png")) return; return TB.drawPerson(look, px, py, dir, step, scale); }
     gear = gear || (TB.S && TB.S.gear);
     const row = dir === "up" ? 1 : dir === "left" || dir === "right" ? 2 : 0;
     const col = step ? (step < 0.5 ? 1 : 2) : 0;
@@ -373,9 +372,17 @@ window.TB = window.TB || {};
     }
     ctx.restore();
   };
-  // load every layer up front so the first frames are not missing pieces
-  TB.preload([].concat(["BODY-01", "EYES-01", "CLOTH-01", "CLOTH-02", "CLOTH-03"], Object.values(HAIR_ART).map((n) => "HAIR-" + n),
-    Object.values(TB.GEAR).filter((g) => g.art).map((g) => g.art)).flatMap((n) => [PLY + n + "-W.png", PLY + n + "-W_pose.png"]));
+  // the layers this look and gear draw (walk sheet, and the big pose too when pose is true)
+  TB.playerArtUrls = function (look, gear, pose) {
+    look = look || TB.defaultLook();
+    const out = playerLayers(look, gear || (TB.S && TB.S.gear), "-W.png", false).map((l) => l[0]);
+    return pose ? out.concat(playerLayers(look, gear || (TB.S && TB.S.gear), "-W_pose.png", false).map((l) => l[0])) : out;
+  };
+  // every base layer (all hair styles), so the character creator never waits
+  TB.playerBaseUrls = () => ["BODY-01", "EYES-01", "CLOTH-01", "CLOTH-02", "CLOTH-03"].concat(Object.values(HAIR_ART).map((n) => "HAIR-" + n))
+    .flatMap((n) => [PLY + n + "-W.png", PLY + n + "-W_pose.png"]);
+  // every gear layer, loaded quietly after start-up (main.js) so the wardrobe never shows missing pieces
+  TB.playerGearUrls = () => Object.values(TB.GEAR).filter((g) => g.art).flatMap((g) => [PLY + g.art + "-W.png", PLY + g.art + "-W_pose.png"]);
 
   // ---------- character creator ----------
   TB.characterCreator = function (startName) {

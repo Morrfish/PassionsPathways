@@ -193,6 +193,14 @@ window.TB = window.TB || {};
       this.px = x * T; this.py = y * T; this.moving = null;
       this.trail = [{ x, y }];
       m.h = m.tiles.length; m.w = m.tiles[0].length;
+      // hold the map until its art (and the player's and follower's) has loaded, so no stand-ins flash first
+      const lead = TB.S.party && TB.S.party[0];
+      const urls = (TB.mapArtUrls ? TB.mapArtUrls(m) : [])
+        .concat(TB.playerArtUrls ? TB.playerArtUrls(TB.playerLook ? TB.playerLook() : TB.S.look) : [])
+        .concat(lead ? [TB.spriteUrl(lead.species, "follow"), TB.spriteUrl(lead.species, "icon")] : []);
+      const tok = this.loadTok = (this.loadTok || 0) + 1;
+      this.artReady = TB.artLoaded(urls);
+      this.artWait = this.artReady ? Promise.resolve() : TB.waitArt(urls, 10000).then(() => { if (this.loadTok === tok) this.artReady = true; });
       if (TB.npcWalk) TB.npcWalk.enter(m);
       if (m.onEnter) this.run(() => m.onEnter());
     },
@@ -223,7 +231,7 @@ window.TB = window.TB || {};
       return [TB.S.x + d[0], TB.S.y + d[1]];
     },
     key(k) {
-      if (this.busy || this.moving) return;
+      if (this.busy || this.moving || !this.artReady) return;
       if (k === "ok") this.interact();
       if (k === "menu" || k === "back") this.run(() => TB.openMenu());
     },
@@ -243,8 +251,8 @@ window.TB = window.TB || {};
     },
     update(dt) {
       this.time += dt;
-      if (TB.npcWalk && this.map) TB.npcWalk.update(dt);
-      if (!this.map || TB.top() !== this) return;
+      if (TB.npcWalk && this.map && this.artReady) TB.npcWalk.update(dt);
+      if (!this.map || TB.top() !== this || !this.artReady) return;
       if (this.moving) {
         const mv = this.moving;
         mv.t += dt * (TB.held.run ? 7.5 : 4.2) * TB.gearFx("run");
@@ -299,6 +307,7 @@ window.TB = window.TB || {};
         await TB.fade(220, true);
         TB.pop(TB.scenes.find((s) => s.overlay));
         this.load(w.to, w.tx, w.ty, w.dir || TB.S.dir);
+        await this.artWait; // stay dark until the new place's art is in
         await TB.fade(220, false);
       });
     },
@@ -319,6 +328,7 @@ window.TB = window.TB || {};
     draw() {
       const m = this.map; const Z = TB.ZOOM, W = TB.W / Z, H = TB.H / Z;
       if (!m) { ctx.fillStyle = "#1e1626"; ctx.fillRect(0, 0, TB.W, TB.H); return; }
+      if (!this.artReady) { TB.drawLoading(this.time); return; }
       ctx.fillStyle = m.indoor ? "#1e1626" : "#fbfaf6"; ctx.fillRect(0, 0, TB.W, TB.H);
       ctx.save(); ctx.scale(Z, Z);
       // camera
