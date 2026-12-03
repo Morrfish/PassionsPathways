@@ -277,12 +277,20 @@
       rect(g, 38, 8, 24, 18, a, 5); rect(g, 41, 13, 18, 7, '#d7263d', 2);
       line(g, [[56, 8], [60, 2]], b, 3);
     },
-    rollyChair(g) { // Golden Rolly Chair
-      rect(g, 28, 4, 44, 40, '#5a5f6b', 10); rect(g, 33, 9, 34, 30, '#757b88', 7);
-      rect(g, 20, 46, 60, 14, '#5a5f6b', 6);
-      rect(g, 14, 40, 6, 16, '#4a4f5a', 2); rect(g, 80, 40, 6, 16, '#4a4f5a', 2);
-      rect(g, 46, 58, 8, 18, '#3a3d44', 2);
-      [[14, 86], [86, 86], [32, 92], [68, 92]].forEach(([x, y]) => { line(g, [[50, 76], [x, y]], '#3a3d44', 5); circle(g, x, y + 3, 5, '#2a2d33'); });
+    rollyChair(g) { // Golden Rolly Chair: a regular 4-legged chair with a wheel on each leg
+      const frame = '#3a3d44', wheel = '#24262b';
+      // back legs (behind the seat)
+      line(g, [[32, 50], [32, 78]], frame, 6); line(g, [[68, 50], [68, 78]], frame, 6);
+      circle(g, 32, 84, 7.5, wheel); circle(g, 68, 84, 7.5, wheel);
+      // backrest on two posts
+      line(g, [[34, 46], [34, 30]], frame, 4); line(g, [[66, 46], [66, 30]], frame, 4);
+      rect(g, 26, 6, 48, 28, '#5a5f6b', 6); rect(g, 30, 10, 40, 20, '#757b88', 4);
+      // seat, seen from a little above
+      poly(g, [[30, 46], [70, 46], [84, 60], [16, 60]], '#5a5f6b');
+      poly(g, [[16, 60], [84, 60], [84, 66], [16, 66]], '#4a4f5a');
+      // front legs from the seat's front corners, each with a wheel
+      line(g, [[19, 64], [19, 86]], frame, 6); line(g, [[81, 64], [81, 86]], frame, 6);
+      circle(g, 19, 91, 8, wheel); circle(g, 81, 91, 8, wheel);
     }
   };
 
