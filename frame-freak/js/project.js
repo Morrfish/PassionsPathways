@@ -10,7 +10,7 @@ async function packObject(o) {
 }
 async function packAudio(a) { return { id: a.id, name: a.name, data: await blobToDataURL(a.blob) }; }
 async function packPart(p) { const images = {}; for (const [k, b] of Object.entries(p.images || {})) images[k] = await blobToDataURL(b); return { ...p, images }; }
-async function packScene(s) { return { ...s, bgImage: s.bgImage ? await blobToDataURL(s.bgImage) : null }; }
+async function packScene(s) { return { ...s, bgImage: s.bgImage ? await blobToDataURL(s.bgImage) : null, floorImage: s.floorImage ? await blobToDataURL(s.floorImage) : null }; }
 
 const safe = (n) => (n || 'frame-freak').replace(/[^\w-]+/g, '-').replace(/^-+|-+$/g, '') || 'frame-freak';
 
@@ -54,7 +54,7 @@ export async function openBundle(file) {
   let first = null;
   const existing = new Set((await DB.all('scenes')).map(s => s.id));
   for (const s of data.scenes || []) {
-    const sc = { ...s, bgImage: s.bgImage ? await dataURLToBlob(s.bgImage) : null };
+    const sc = { ...s, bgImage: s.bgImage ? await dataURLToBlob(s.bgImage) : null, floorImage: s.floorImage ? await dataURLToBlob(s.floorImage) : null };
     if (data.kind === 'project' && existing.has(sc.id)) { sc.id = DB.uid(); sc.name = sc.name + ' (opened copy)'; }
     sc.updated = Date.now();
     await DB.put('scenes', sc);

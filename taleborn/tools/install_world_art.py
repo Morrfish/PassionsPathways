@@ -262,6 +262,11 @@ def install(src, art_id, rows, dry=False, keep_bg=False):
         out, warn = cells_grid(img)
     elif cat == "tileset" or (cat == "props" and "4 x 4 cells" in row["size"]):
         out, warn = cells_4x4(img)
+    elif cat == "ui_card":  # starter picker card: cut off the white, fit to 480 x 720
+        rgba = flood_bg(img)
+        if opaque(rgba).any():
+            rgba = trim(rgba)
+        out, warn = Image.fromarray(rgba, "RGBA").resize((480, 720), Image.LANCZOS), []
     elif cat in ("building", "props"):
         out, warn = building(img, row)
     elif cat in ("story_moment", "battle_bg", "map"):  # full-screen art: cover-crop to 1920 x 1080

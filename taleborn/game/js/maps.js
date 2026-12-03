@@ -44,9 +44,18 @@ window.TB = window.TB || {};
     ctx.fillStyle = g; ctx.beginPath(); ctx.arc(px + T, py - 10, 80 + Math.sin(t * 3) * 6, 0, 7); ctx.fill();
   }
   function drawCase(px, py) {
-    if (TB.artObject && TB.artObject("case", px, py, 1, 1)) { if (!TB.flag("INDEX_STOLEN")) { ctx.fillStyle = "#ffd36a"; ctx.fillRect(px + 20, py + 14 + Math.sin(performance.now() / 300) * 3, 24, 30); } return; }
+    // the Index Page rests on the blue cushion inside the glass (owner 2026-12-03: no floating, it starts in the case)
+    if (TB.artObject && TB.artObject("case", px, py, 1, 1)) {
+      if (!TB.flag("INDEX_STOLEN")) {
+        ctx.fillStyle = "#ffd36a"; ctx.fillRect(px + 24, py + 13, 16, 17);
+        ctx.strokeStyle = "rgba(160,110,30,0.8)"; ctx.lineWidth = 1.5; ctx.strokeRect(px + 24, py + 13, 16, 17);
+        ctx.fillStyle = "rgba(160,110,30,0.55)"; for (let i = 0; i < 3; i++) ctx.fillRect(px + 27, py + 17 + i * 4, 10, 1.5);
+        ctx.fillStyle = "rgba(220,240,255,0.28)"; ctx.fillRect(px + 9, py + 6, 46, 25); // glass in front of it
+      }
+      return;
+    }
     TB.rr(px + 8, py + 6, T - 16, T - 8, 8, "rgba(200,230,255,0.6)", "#3a2a48", 4);
-    if (!TB.flag("INDEX_STOLEN")) { ctx.fillStyle = "#ffd36a"; ctx.fillRect(px + 20, py + 14 + Math.sin(performance.now() / 300) * 3, 24, 30); }
+    if (!TB.flag("INDEX_STOLEN")) { ctx.fillStyle = "#ffd36a"; ctx.fillRect(px + 20, py + 18, 24, 26); }
   }
 
   // ---------- Prologue Village ----------
