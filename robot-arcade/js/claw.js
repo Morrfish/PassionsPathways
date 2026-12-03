@@ -144,15 +144,16 @@ up
   /* ---------------- prizes: 3D toys made from each emoji, piled up ---------------- */
   const PR = 0.34;          // how big a toy is when packing the pile
   const PILE_MAX = 1.85;    // the pile never gets taller than this
-  const VG = 20, VS = 4;    // voxel grid size, canvas pixels per voxel
+  const VS = 4;             // canvas pixels per voxel (the grid is 20 for emoji, 28 for drawn prizes)
   const voxGeo = new THREE.BoxGeometry(1, 1, 1);
   const voxCache = {};
-  function voxelData(emoji) {
-    if (voxCache[emoji]) return voxCache[emoji];
+  // drawn prizes (class and golden) get a finer grid so their details show
+  function voxelData(p) {
+    if (voxCache[p.name]) return voxCache[p.name];
+    const VG = p.art ? 28 : 20;
     const n = VG * VS, c = document.createElement('canvas'); c.width = c.height = n;
     const g = c.getContext('2d', { willReadFrequently: true });
-    g.font = (n * 0.86) + 'px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
-    g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(emoji, n / 2, n / 2 + n * 0.06);
+    window.PRIZE_ART.drawPrize(g, p, n);
     const px = g.getImageData(0, 0, n, n).data;
     const cells = [];
     const solid = [];
@@ -174,13 +175,15 @@ up
       dist[k] = Math.min(dist[k], nb(x - 1, y) + 1, nb(x + 1, y) + 1, nb(x, y - 1) + 1, nb(x, y + 1) + 1);
     }
     cells.forEach(cl => { cl.d = Math.min(4, dist[cl.y * VG + cl.x]); });
-    return (voxCache[emoji] = cells);
+    cells.grid = VG;
+    return (voxCache[p.name] = cells);
   }
   function makeToy(p) {
-    const vox = 0.04, cells = voxelData(p.emoji);
-    const big = p.rarity === 'legendary' || p.rarity === 'epic';
+    const cells = voxelData(p), VG = cells.grid || 20, vox = 0.8 / VG;
+    const golden = p.rarity === 'golden';
+    const big = p.rarity === 'legendary' || p.rarity === 'epic' || golden || p.rarity === 'class';
     const rc = new THREE.Color(RI[p.rarity].color);
-    const mat = new THREE.MeshStandardMaterial({ roughness: 0.75, metalness: big ? 0.25 : 0.05, emissive: big ? rc : 0x000000, emissiveIntensity: 0.15 });
+    const mat = new THREE.MeshStandardMaterial({ roughness: golden ? 0.35 : 0.75, metalness: golden ? 0.6 : big ? 0.25 : 0.05, emissive: big ? rc : 0x000000, emissiveIntensity: 0.15 });
     let mesh;
     if (cells.length < 25) { // no emoji font on this computer: make a plain plush ball
       mesh = new THREE.Mesh(new THREE.SphereGeometry(0.32, 18, 14), RA.mat(rc));
@@ -188,7 +191,7 @@ up
       mesh = new THREE.InstancedMesh(voxGeo, mat, cells.length);
       const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), pos = new THREE.Vector3(), sc = new THREE.Vector3();
       cells.forEach((cl, i) => {
-        const depth = vox * (1.6 + 1.5 * cl.d);
+        const depth = 0.04 * (1.6 + 1.5 * cl.d);
         pos.set((cl.x - VG / 2 + 0.5) * vox, (VG / 2 - cl.y - 0.5) * vox, 0);
         sc.set(vox * 1.02, vox * 1.02, depth);
         m4.compose(pos, q, sc); mesh.setMatrixAt(i, m4); mesh.setColorAt(i, cl.col);
@@ -235,7 +238,7 @@ up
     return best;
   }
   function weightedPick(counts) {
-    const cap = { legendary: 2, epic: 4 };
+    const cap = window.PRIZE_CAPS || { legendary: 2, epic: 4 };
     const list = PRIZES.filter(p => !cap[p.rarity] || (counts[p.rarity] || 0) < cap[p.rarity]);
     const tot = list.reduce((s, p) => s + (window.PRIZE_WEIGHTS[p.rarity] || 1), 0);
     let x = Math.random() * tot;
@@ -247,7 +250,7 @@ up
     const counts = {}, picks = [];
     for (let i = 0; i < 125; i++) { const p = weightedPick(counts); counts[p.rarity] = (counts[p.rarity] || 0) + 1; picks.push(p); }
     // ordinary stuff goes in first; the rare stuff lands on top, far from the chute
-    const order = { legendary: 0, epic: 1, rare: 2, uncommon: 3, common: 4 };
+    const order = { golden: 0, legendary: 0, epic: 1, class: 2, rare: 2, uncommon: 3, common: 4 };
     picks.sort((a, b) => order[b.rarity] - order[a.rarity] + (Math.random() - .5) * 1.5);
     let tries = 0;
     for (const p of picks) {
@@ -502,27 +505,36 @@ up
   /* ---------------- shelf (collection) ---------------- */
   const shelf = RA.store.get('claw.shelf', {}); // name -> count
   let wonThisRun = 0;
+  const GOLDEN = PRIZES.filter(p => p.rarity === 'golden').map(p => p.name);
+  const goldCount = () => GOLDEN.filter(n => shelf[n]).length;
+  const pirateStatus = () => RA.store.get('pirate.used', null) ? 'used' : goldCount() >= GOLDEN.length ? 'ready' : 'locked';
   function shelfCount() { return PRIZES.filter(p => shelf[p.name]).length; }
   async function win(p) {
     const isNew = !shelf[p.name];
+    const goldBefore = goldCount();
     shelf[p.name] = (shelf[p.name] || 0) + 1; RA.store.set('claw.shelf', shelf);
+    const tokenNow = p.rarity === 'golden' && goldBefore < GOLDEN.length && goldCount() === GOLDEN.length;
     wonThisRun++;
-    (p.rarity === 'legendary' || p.rarity === 'epic') ? RA.sfx.big() : RA.sfx.win();
+    (p.rarity === 'legendary' || p.rarity === 'epic' || p.rarity === 'golden' || p.rarity === 'class') ? RA.sfx.big() : RA.sfx.win();
     sh.log('🎉 You won ' + p.emoji + ' ' + p.name + ' (' + RI[p.rarity].label + ')!', 'ok');
     renderMission();
     const c = RI[p.rarity].color;
     sh.modal(`
       <div style="font-size:15px;font-weight:800;letter-spacing:2px;color:${c}">${RI[p.rarity].label.toUpperCase()}${isNew ? ' &middot; NEW!' : ''}</div>
-      <div style="font-size:110px;line-height:1.1;margin:8px 0;filter:drop-shadow(0 0 22px ${c})">${p.emoji}</div>
+      <div style="line-height:1.1;margin:8px 0;filter:drop-shadow(0 0 22px ${c})">${window.PRIZE_ART.iconHTML(p, 110)}</div>
       <h2>${RA.esc(p.name)}</h2>
       <p style="color:var(--dim);margin:0">${RA.esc(p.note || '')}</p>
+      ${p.rarity === 'golden' ? `<p style="margin-top:10px;color:#ffd700"><b>Golden prizes: ${goldCount()} / ${GOLDEN.length}</b>${tokenNow ? '' : ' · collect all ' + GOLDEN.length + ' for the 🏴‍☠️ Pirate Token'}</p>` : ''}
+      ${tokenNow ? `<div style="margin-top:12px;background:#2a1a08;border:2px solid #ffd700;border-radius:14px;padding:12px"><div style="font-size:54px">🏴‍☠️</div><h2 style="margin:4px 0">You earned the Pirate Token!</h2><p style="margin:0;color:#ffe9a8">Use it to skip one level of Crane Crew or Rover Run. Open the level, then press <b>Use Pirate Token</b>.</p></div>` : ''}
       <p style="margin-top:10px">Your shelf: <b>${shelfCount()} / ${PRIZES.length}</b> prizes</p>
       <div class="acts"><button class="acc" data-close>Play again</button><button class="seeShelf">🏆 See my shelf</button></div>`)
       .querySelector('.seeShelf').onclick = showShelf;
   }
   function showShelf() {
-    const order = ['legendary', 'epic', 'rare', 'uncommon', 'common'];
+    const order = ['golden', 'class', 'legendary', 'epic', 'rare', 'uncommon', 'common'];
     let html = `<h2>🏆 Prize Shelf <small style="font-size:16px;color:var(--dim)">${shelfCount()} / ${PRIZES.length} found</small></h2>`;
+    const tok = pirateStatus();
+    html += `<p style="margin:6px 0 0;padding:8px 12px;border-radius:10px;background:#2a1a08;border:1px solid #6b4a10;color:#ffe9a8">🏴‍☠️ <b>Pirate Token:</b> ${tok === 'used' ? 'used' : tok === 'ready' ? 'earned! Use it to skip one Crane Crew or Rover Run level.' : 'collect all ' + GOLDEN.length + ' golden prizes to earn it (' + goldCount() + ' / ' + GOLDEN.length + ').'}</p>`;
     order.forEach(r => {
       const list = PRIZES.filter(p => p.rarity === r);
       if (!list.length) return;
@@ -530,7 +542,7 @@ up
       list.forEach(p => {
         const have = shelf[p.name];
         html += `<div style="background:#10132a;border:2px solid ${have ? RI[r].color : 'var(--line)'};border-radius:12px;padding:8px;text-align:center">
-          <div style="font-size:38px;${have ? '' : 'filter:brightness(0) opacity(.35)'}">${p.emoji}</div>
+          <div style="height:46px;display:flex;align-items:center;justify-content:center">${window.PRIZE_ART.iconHTML(p, 38, have ? '' : 'filter:brightness(0) opacity(.35)')}</div>
           <div style="font-size:12px;font-weight:700">${have ? RA.esc(p.name) : '???'}</div>
           ${have > 1 ? `<div style="font-size:11px;color:var(--dim)">x${have}</div>` : ''}</div>`;
       });
@@ -567,7 +579,7 @@ up
     if (!p) return;
     const it = items.find(i => i.g === g);
     const where = it ? `<br><span style="font-family:var(--mono);color:var(--y)">right ${(it.x - wx(0)).toFixed(1)}, back ${(wz(0) - it.z).toFixed(1)}</span>` : '';
-    sh.toast(`${p.emoji} <b>${RA.esc(p.name)}</b> <span style="color:${RI[p.rarity].color}">&middot; ${RI[p.rarity].label}</span>${where}`, 3500);
+    sh.toast(`${window.PRIZE_ART.iconHTML(p, 22)} <b>${RA.esc(p.name)}</b> <span style="color:${RI[p.rarity].color}">&middot; ${RI[p.rarity].label}</span>${where}`, 3500);
   });
 
   /* ---------------- wire up ---------------- */
@@ -595,5 +607,5 @@ up
   }, { noRepeat: false });
 
   fill(); takeSnapshot(); resetClaw(); renderMission();
-  RA.debug = { items: () => items.map(i => ({ name: i.prize.name, c: Math.round(i.x - wx(0)), r: Math.round(wz(0) - i.z), y: i.y, rx: i.x - wx(0), rz: wz(0) - i.z })) };
+  RA.debug = { win: n => win(PRIZES.find(p => p.name === n)), shelf: () => showShelf(), items: () => items.map(i => ({ name: i.prize.name, c: Math.round(i.x - wx(0)), r: Math.round(wz(0) - i.z), y: i.y, rx: i.x - wx(0), rz: wz(0) - i.z })) };
 })();

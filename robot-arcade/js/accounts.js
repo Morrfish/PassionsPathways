@@ -19,7 +19,7 @@
   }
   const TEACHER_HASH = '4af40c36b01d7aaf';
   // the game keys that belong to a player
-  const KEYS = ['code.claw', 'code.crane', 'code.rover', 'claw.shelf', 'crane.progress', 'crane.mission', 'rover.progress', 'rover.mission'];
+  const KEYS = ['code.claw', 'code.crane', 'code.rover', 'claw.shelf', 'crane.progress', 'crane.mission', 'rover.progress', 'rover.mission', 'pirate.used'];
   const idOf = name => String(name).trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
   const newSalt = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
 
@@ -56,7 +56,12 @@
     summary(id) {
       const d = this.data(id);
       const sum = o => Object.values(o || {}).reduce((s, v) => s + (Number(v) || 0), 0);
+      const golden = (window.PRIZES || []).filter(p => p.rarity === 'golden').map(p => p.name);
+      const goldHave = golden.filter(n => (d['claw.shelf'] || {})[n]).length;
       return {
+        goldHave, goldNeed: golden.length,
+        pirate: d['pirate.used'] ? 'used' : golden.length && goldHave >= golden.length ? 'ready' : 'locked',
+        pirateUsed: d['pirate.used'] || null,
         // only prizes still in the prize list count
         prizes: Object.keys(d['claw.shelf'] || {}).filter(n => !window.PRIZES || window.PRIZES.some(p => p.name === n)).length,
         craneStars: sum(d['crane.progress']), craneDone: Object.keys(d['crane.progress'] || {}).length,
@@ -119,6 +124,8 @@
       const here = LS.get(dataKey(id, k), null);
       LS.set(dataKey(id, k), here == null ? d[k] : Math.max(here, d[k]));
     });
+    // a Pirate Token that was used stays used
+    if (d['pirate.used'] && !LS.get(dataKey(id, 'pirate.used'), null)) LS.set(dataKey(id, 'pirate.used'), d['pirate.used']);
     ['code.claw', 'code.crane', 'code.rover'].forEach(k => {
       if (d[k] == null) return;
       const here = LS.get(dataKey(id, k), null);
