@@ -230,7 +230,7 @@ window.TB = window.TB || {};
   // overworld sheet: 3 rows (down, up, left; right = mirrored left) x 3 columns (stand, step L, step R)
   TB.artPerson = function (look, px, py, dir, step, scale) {
     if (!look || !look.sheet) return false;
-    const im = TB.img(look.sheet); if (!im) return false;
+    const im = TB.img(look.sheet); if (!im) return TB.imgLoading(look.sheet); // loading: draw nothing, not the stand-in
     scale = scale || 1;
     const fw = im.naturalWidth / 3, fh = im.naturalHeight / 3;
     const row = dir === "up" ? 1 : (dir === "left" || dir === "right") ? 2 : 0;
@@ -311,4 +311,17 @@ window.TB = window.TB || {};
     for (const [k, ref] of Object.entries(LOOK_ART)) if (TB.LOOKS[k]) Object.assign(TB.LOOKS[k], dress({}, ref));
   };
   TB.artInit();
+
+  // every art file a map draws: its tile kit, buildings, people and the small object sheets.
+  // world.js waits for these before showing the map, so the drawn stand-ins never flash first (owner 2026-12-03).
+  const OBJECT_FILES = [...HAVE].filter((f) => f.startsWith("objects/")).map((f) => A + f);
+  TB.mapArtUrls = function (m) {
+    if (!m) return [];
+    const out = OBJECT_FILES.slice();
+    if (m.artKit && has("tiles/" + m.artKit + ".png")) out.push(A + "tiles/" + m.artKit + ".png");
+    for (const b of m.buildings || []) { const f = b.art && byId("buildings/", b.art); if (f) out.push(A + f); }
+    const people = (Array.isArray(m.npcs) ? m.npcs : []).concat(m.extra && Array.isArray(m.extra.npcs) ? m.extra.npcs : []);
+    for (const n of people) if (n.look && n.look.sheet) out.push(n.look.sheet);
+    return out;
+  };
 })(window.TB);
