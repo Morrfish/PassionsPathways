@@ -373,3 +373,28 @@ button.yt:hover { background: #ff3355; }
 .timeline.folded .tl-bar > :not(.tl-fold):not(strong) { display: none; }
 .tl-fold { min-width: 28px; justify-content: center; }
 @media (max-width: 860px) { .view-bar label { display: none; } }
+
+/* set pictures */
+.pic-row { display: flex; gap: 6px; align-items: center; margin: 6px 0; }
+.pic-row #bgClear, .pic-row #floorClear { display: none; }
+.pic-row.has #bgClear, .pic-row.has #floorClear { display: inline-flex; }
+.pic-row.has .btn { border-color: var(--slime); }
+/* camera shots on the timeline */
+.tl-palette { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; padding: 0 10px 5px; }
+.tl-pal-label { font-size: 12px; color: var(--cyan); font-weight: 800; margin-right: 4px; }
+.tl-shotchip { cursor: grab; border-color: var(--cyan); font-size: 12px; padding: 3px 8px; }
+.tl-shotchip:active { cursor: grabbing; }
+.tl-row.tl-crow { height: 34px; background: rgba(52,211,221,.06); }
+.tl-camlane.drop, .dragging-shot .tl-camlane { outline: 2px dashed var(--cyan); outline-offset: -3px; }
+.tl-tag { font-size: 10px; background: var(--cyan); color: #04282b; border-radius: 4px; padding: 0 4px; margin-left: 4px; }
+.tl-empty { position: absolute; left: 180px; top: 8px; font-size: 11px; color: var(--mut); pointer-events: none; white-space: nowrap; }
+.tl-shot { position: absolute; top: 3px; height: 27px; border-radius: 7px; background: linear-gradient(180deg, #1f6f78, #134a50); border: 2px solid var(--cyan); cursor: grab; touch-action: none; z-index: 2; overflow: hidden; }
+.tl-shot.blend { border-left-width: 10px; border-left-color: rgba(52,211,221,.45); }
+.tl-shot.sel { box-shadow: 0 0 0 3px #fff; }
+.tl-shot .tl-label { line-height: 23px; }
+.timeline.folded .tl-palette { display: none; }
+/* keep the scene big: the timeline scrolls underneath instead of squashing the view */
+#tab-scene .stage-wrap { overflow-y: auto; overflow-x: hidden; }
+#tab-scene .stage-wrap > .view { flex: 1 0 auto; min-height: max(300px, 52vh); }
+#tab-scene.big-view .stage-wrap > .view { min-height: 0; flex: 1 1 auto; }
+.tl-scroll { max-height: 260px; }

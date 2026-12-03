@@ -2,6 +2,7 @@
 // loop region, drag-in audio files, motion bars and text & shape bars.
 import { el, toast } from './ui.js';
 import { MOTIONS, motionEnd } from './motions.js';
+import { SHOT_TYPES } from './camshots.js';
 
 const HEAD = 170;
 const COLORS = ['#ff7a1a', '#a6d82b', '#34d3dd', '#ff5fb4', '#ffc21a', '#b28dff', '#4fd18b', '#ff8f6b'];
@@ -35,12 +36,19 @@ export class Timeline {
       b('💬 Text line', 'A typed line the mouth says without a recording', () => this.s.addTextLine()),
       b('💾 Export audio', 'Mix all the sound into one WAV file', () => this.s.exportMix()),
     );
+    this.palette = el('div.tl-palette', {}, el('span.tl-pal-label', {}, '🎥 Drag a camera move onto a Camera line:'),
+      ...Object.entries(SHOT_TYPES).map(([k, v]) => {
+        const chip = el('button.small.tl-shotchip', { draggable: true, title: v.tip + ' — drag onto a Camera line (or click to add at the playhead)', onclick: () => this.s.addShot(k) }, v.icon + ' ' + v.label);
+        chip.addEventListener('dragstart', e => { e.dataTransfer.setData('text/x-shot', k); e.dataTransfer.effectAllowed = 'copy'; this.root.classList.add('dragging-shot'); });
+        chip.addEventListener('dragend', () => this.root.classList.remove('dragging-shot'));
+        return chip;
+      }));
     this.hint = el('div.tl-hint', {}, 'Click to select (Shift/Ctrl adds) · drag to move · drag clip edges to trim · top corners fade · right-click for more · drop audio files on a row · S splits at the playhead');
     this.scroll = el('div.tl-scroll');
     this.content = el('div.tl-content');
     this.playhead = el('div.tl-playhead');
     this.scroll.appendChild(this.content);
-    root.append(this.bar, this.hint, this.scroll);
+    root.append(this.bar, this.palette, this.hint, this.scroll);
     try { if (localStorage.getItem('ff-tl-folded') === '1') this.fold(true); } catch (e) { /* ignore */ }
     this.scroll.addEventListener('wheel', e => { if (e.ctrlKey) { e.preventDefault(); this.zoom(e.deltaY < 0 ? 1.15 : 1 / 1.15); } }, { passive: false });
     // drag audio files from the computer onto a row
@@ -111,6 +119,28 @@ export class Timeline {
     ruler.appendChild(el('div.tl-end', { style: `left:${this.x(d.duration)}px`, title: 'End of the scene' }));
     this.seekable(ruler, true);
     this.content.appendChild(ruler);
+    // camera lines (higher line wins)
+    for (let line = d.camLines - 1; line >= 0; line--) {
+      const cl = el('div.tl-lane.tl-camlane', { 'data-line': line });
+      const empty = !d.shots.some(x => x.line === line);
+      const head = el('div.tl-head.tl-track', {},
+        el('div.tl-title', {}, el('span', {}, '🎥'), el('span.tl-name', {}, `Camera ${line + 1}`), line === d.camLines - 1 && d.camLines > 1 ? el('span.tl-tag', { title: 'Shots on higher lines win' }, 'top') : null),
+        line === d.camLines - 1 ? el('button.small', { title: 'Add another camera line on top', onclick: () => { d.camLines++; s.dirty(); this.render(); } }, '＋ line') : null,
+        empty && d.camLines > 1 && line === d.camLines - 1 ? el('button.small.ghost', { title: 'Remove this empty line', onclick: () => { d.camLines--; s.dirty(); this.render(); } }, '－') : null);
+      const crow = el('div.tl-row.tl-crow', { 'data-line': line, style: `width:${W}px` }, head, cl);
+      this.seekable(cl);
+      cl.addEventListener('dragover', e => { if ([...e.dataTransfer.types].includes('text/x-shot')) { e.preventDefault(); cl.classList.add('drop'); } });
+      cl.addEventListener('dragleave', () => cl.classList.remove('drop'));
+      cl.addEventListener('drop', e => {
+        const k = e.dataTransfer.getData('text/x-shot'); cl.classList.remove('drop');
+        if (!k) return;
+        e.preventDefault(); e.stopPropagation();
+        s.addShot(k, line, this.snapT(this.timeAt(e.clientX)));
+      });
+      if (empty) cl.appendChild(el('span.tl-empty', {}, line === 0 ? 'Drop a camera move here (e.g. 🏞 Wide or 📷 Still for the whole scene)' : 'Drop cutaway shots here — they show instead of the line below'));
+      for (const sh of d.shots.filter(x => x.line === line)) cl.appendChild(this.shotBar(sh));
+      this.content.appendChild(crow);
+    }
     const known = new Set(s.instances.map(i => i.d.uid));
     for (const row of this.rows()) {
       const tr = s.track(row.who);
@@ -247,6 +277,73 @@ export class Timeline {
     });
     bar._clip = c;
     return bar;
+  }
+
+  shotBar(sh) {
+    const s = this.s, def = SHOT_TYPES[sh.kind] || SHOT_TYPES.still;
+    const who = sh.target ? s.instances.find(i => i.d.uid === sh.target)?.d.name : '';
+    const bar = el('div.tl-shot' + (s.selShot === sh ? '.sel' : '') + (sh.trans === 'blend' ? '.blend' : ''), {
+      style: `left:${this.x(sh.start)}px;width:${Math.max(16, sh.len * this.pxs)}px`,
+      title: `${def.label}${who ? ' on ' + who : ''} · ${sh.start.toFixed(1)}–${(sh.start + sh.len).toFixed(1)}s · drag to move, pull the edges to resize, right-click to delete`,
+    }, el('span.tl-label', {}, `${def.icon} ${def.label}${who ? ' · ' + who : ''}`),
+      el('div.tl-trim.tl-trim-l', { 'data-act': 'l' }), el('div.tl-trim.tl-trim-r', { 'data-act': 'r' }));
+    bar.addEventListener('contextmenu', e => { e.preventDefault(); s.removeShot(sh); });
+    bar.addEventListener('pointerdown', e => {
+      if (e.button === 2) return;
+      e.stopPropagation(); this.sel.clear(); this.closeMenu();
+      const act = e.target.dataset.act || 'move';
+      const x0 = e.clientX, y0 = e.clientY, s0 = sh.start, l0 = sh.len; let moved = false;
+      bar.setPointerCapture(e.pointerId);
+      const mv = ev => {
+        const dx = ev.clientX - x0; if (Math.abs(dx) > 3 || Math.abs(ev.clientY - y0) > 3) moved = true; if (!moved) return;
+        const dt = dx / this.pxs;
+        if (act === 'move') { sh.start = +Math.max(0, this.snapT(s0 + dt)).toFixed(3); bar.style.transform = `translateY(${ev.clientY - y0}px)`; }
+        else if (act === 'l') { const end = s0 + l0; const ns = Math.min(end - 0.2, Math.max(0, this.snapT(s0 + dt))); sh.start = +ns.toFixed(3); sh.len = +(end - ns).toFixed(3); }
+        else sh.len = +Math.max(0.2, this.snapT(s0 + l0 + dt) - s0).toFixed(3);
+        bar.style.left = this.x(sh.start) + 'px'; bar.style.width = Math.max(16, sh.len * this.pxs) + 'px';
+        s.camUser = false;
+      };
+      const up = ev => {
+        bar.removeEventListener('pointermove', mv); bar.removeEventListener('pointerup', up);
+        bar.style.transform = '';
+        s.selShot = sh;
+        if (!moved) { if (s.t < sh.start || s.t > sh.start + sh.len) s.seek(sh.start + Math.min(0.5, sh.len / 2)); else s.camUser = false; this.render(); return; }
+        if (act === 'move') {
+          bar.style.pointerEvents = 'none';
+          const row = document.elementFromPoint(ev.clientX, ev.clientY)?.closest('.tl-crow');
+          if (row) sh.line = +row.dataset.line;
+        }
+        const end = sh.start + sh.len; if (end > s.data.duration) { s.data.duration = Math.ceil(end); }
+        s.dirty(); this.render();
+      };
+      bar.addEventListener('pointermove', mv); bar.addEventListener('pointerup', up);
+    });
+    return bar;
+  }
+
+  renderShotEditor() {
+    const s = this.s, sh = s.selShot, box = this.editor, def = SHOT_TYPES[sh.kind];
+    const kind = el('select', { onchange: e => { sh.kind = e.target.value; if ((sh.kind === 'closeup' || sh.kind === 'follow') && !sh.target) sh.target = (s.selected || s.instances[0])?.d.uid || ''; s.dirty(); s.camUser = false; this.render(); } },
+      ...Object.entries(SHOT_TYPES).map(([k, v]) => el('option', { value: k }, v.icon + ' ' + v.label)));
+    kind.value = sh.kind;
+    const who = el('select', { onchange: e => { sh.target = e.target.value; s.dirty(); s.camUser = false; this.render(); } }, ...s.instances.map(i => el('option', { value: i.d.uid }, i.d.name)));
+    who.value = sh.target || '';
+    const trans = el('select', { onchange: e => { sh.trans = e.target.value; s.dirty(); this.render(); } }, el('option', { value: 'cut' }, 'Cut in'), el('option', { value: 'blend' }, 'Blend in smoothly'));
+    trans.value = sh.trans || 'cut';
+    const num = (label, val, on) => el('label.row', {}, label, el('input', { type: 'number', min: '0', step: '0.1', value: (+val).toFixed(2), style: 'width:4.6em', onchange: e => { on(Math.max(0, +e.target.value || 0)); s.dirty(); s.camUser = false; this.render(); } }), 's');
+    box.append(
+      el('strong', {}, `🎥 Camera ${sh.line + 1}:`), kind,
+      (sh.kind === 'closeup' || sh.kind === 'follow') ? el('label.row', {}, 'on', who) : null,
+      num('starts', sh.start, v => { sh.start = v; }),
+      num('lasts', sh.len, v => { sh.len = Math.max(0.2, v); }),
+      sh.kind !== 'still' ? el('label.row', { title: 'How strong the move is' }, 'strength', el('input', { type: 'range', min: '0.2', max: '2.5', step: '0.05', value: sh.amount ?? 1, oninput: e => { sh.amount = +e.target.value; s.dirty(); s.camUser = false; } })) : null,
+      el('label.row', {}, trans),
+      el('button.small', { title: 'Use the camera view you have now as this shot’s starting view', onclick: () => { sh.view = { pos: s.camera.position.toArray(), tgt: s.orbit.target.toArray(), fov: s.camera.fov }; s.dirty(); s.camUser = false; toast('This shot now starts from your current view.'); } }, '📷 Use my current view'),
+      el('button.small', { title: 'Look through this shot', onclick: () => { s.seek(sh.start + sh.len / 2); } }, '👁 Preview'),
+      el('button.small', { title: 'Delete this shot (Delete)', onclick: () => s.removeShot(sh) }, '🗑'),
+      el('button.small.ghost', { onclick: () => { s.selShot = null; this.render(); } }, '✕'),
+      el('span.hint', {}, def.tip),
+    );
   }
 
   // cheap update of clip positions/sizes while dragging
@@ -410,6 +507,7 @@ export class Timeline {
     const mod = e.ctrlKey || e.metaKey, k = e.key.toLowerCase();
     if (mod && k === 'a' && this.s.data.clips.length) { e.preventDefault(); this.sel = new Set(this.s.data.clips); this.render(); return true; }
     if (mod && k === 'v' && clipboard.length) { e.preventDefault(); this.paste(); return true; }
+    if (!this.sel.size && this.s.selShot && (e.key === 'Delete' || e.key === 'Backspace')) { e.preventDefault(); this.s.removeShot(this.s.selShot); return true; }
     if (!this.sel.size) {
       if (k === 's' && !mod && this.s.data.clips.some(c => c.kind !== 'text' && c.start < this.s.t && c.start + this.s.clipLength(c) > this.s.t) && !this.s.selected) { e.preventDefault(); this.splitAtPlayhead(); return true; }
       return false;
@@ -462,6 +560,7 @@ export class Timeline {
   renderEditor() {
     const box = this.editor; box.innerHTML = '';
     const sel = this.selected, s = this.s;
+    if (!sel.length && s.selShot && (s.data.shots || []).includes(s.selShot)) { this.renderShotEditor(); return; }
     if (!sel.length) return;
     if (sel.length > 1) {
       box.append(el('strong', {}, `${sel.length} clips selected`),
