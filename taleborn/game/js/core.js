@@ -176,7 +176,7 @@ window.TB = window.TB || {};
       }
       left -= ln.length + 1;
     });
-    if (speaker && TB.drawPortrait) TB.drawPortrait(speaker, x + w - 300, y - 290, 260);
+    if (speaker && TB.drawPortrait) TB.drawPortrait(speaker, x + w - 300, y - 290, 260, "left"); // box sits on the right, so the speaker looks left, into the screen
     if (speaker) {
       ctx.font = "800 34px " + TB.FONT;
       const tw = ctx.measureText(speaker).width + 60;
