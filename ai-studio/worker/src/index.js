@@ -5,7 +5,7 @@ import {
   makeToken, readToken, verifyGoogle, teacherEmails, domainAllowed,
   randomSalt, hashPin, sameText, cleanName, studentKey, makeJoinCode, checkLock, noteFailure, clearFailures,
 } from './lib.js';
-import { MODELS, creditsFor, buildSystem, buildUserMessage, splitReply, applyEdits, streamBuild, quickAsk, COACH_SYSTEM, EXPLAIN_SYSTEM, useMock } from './ai.js';
+import { MODELS, creditsFor, imageCredits, buildSystem, buildUserMessage, splitReply, applyEdits, streamBuild, quickAsk, COACH_SYSTEM, EXPLAIN_SYSTEM, useMock } from './ai.js';
 import { renderTemplate, findTemplate } from '../../js/templates.js';
 
 const MAX_HTML = 150_000;
@@ -113,6 +113,22 @@ async function route(req, env, ctx) {
       env.DB.prepare('UPDATE projects SET updated_at = ? WHERE id = ?').bind(now, proj.id),
     ]);
     return json({ version: { id: vid, kind: 'edit', prompt: '', note: 'Edited the code by hand', model: '', credits: 0, created_at: now } });
+  }
+  // Make a copy: a new app that starts from one version of an old one.
+  if ((mt = p.match(/^\/api\/projects\/([\w-]+)\/copy$/)) && m === 'POST') {
+    const proj = await ownProject(env, me, mt[1]);
+    const b = await body(req);
+    const v = await env.DB.prepare('SELECT html, (SELECT COUNT(*) FROM versions x WHERE x.project_id = versions.project_id AND x.created_at <= versions.created_at) AS n FROM versions WHERE id = ? AND project_id = ?')
+      .bind(b.version_id, proj.id).first();
+    if (!v) throw new HttpError(400, 'Pick a saved version to copy.');
+    const pid = id('p'), vid = id('v'), now = Date.now();
+    const title = ('Copy of ' + proj.title).slice(0, 80);
+    const note = `Copied from "${proj.title}" version ${v.n}`.slice(0, 200);
+    await env.DB.batch([
+      env.DB.prepare('INSERT INTO projects (id, email, title, template_id, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?)').bind(pid, me.email, title, proj.template_id, now, now),
+      env.DB.prepare('INSERT INTO versions (id, project_id, email, kind, prompt, note, html, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)').bind(vid, pid, me.email, 'edit', '', note, v.html, now),
+    ]);
+    return json({ project: { id: pid, title, template_id: proj.template_id, created_at: now, updated_at: now, versions: 1 } });
   }
   if (p === '/api/generate' && m === 'POST') return generate(req, env, ctx, me, settings);
   if (p === '/api/coach' && m === 'POST') return coach(req, env, me, settings);
@@ -378,7 +394,7 @@ async function spent(env, email, s) {
   const r = await env.DB.prepare(
     // Builds that failed on our side (status 'error') don't count against the student; they still show in the teacher's totals.
     // The part of a build paid from bonus credits doesn't count against the daily and weekly limits.
-    "SELECT COALESCE(SUM(CASE WHEN day = ? THEN credits - bonus_credits END), 0) AS today, COALESCE(SUM(credits - bonus_credits), 0) AS week FROM usage WHERE email = ? AND week = ? AND status != 'error'")
+    "SELECT COALESCE(SUM(CASE WHEN day = ? THEN credits - bonus_credits - covered_credits END), 0) AS today, COALESCE(SUM(credits - bonus_credits - covered_credits), 0) AS week FROM usage WHERE email = ? AND week = ? AND status != 'error'")
     .bind(day, email, week).first();
   return { today: round(r.today), week: round(r.week) };
 }
@@ -417,6 +433,7 @@ async function meInfo(env, me, s) {
       models: Object.entries(MODELS).filter(([k]) => s.models[k]).map(([k, v]) => ({ id: k, label: v.label })),
       default_model: s.models[s.default_model] ? s.default_model : Object.keys(MODELS).find(k => s.models[k]),
       free_prompt: s.free_prompt, max_prompt_chars: s.max_prompt_chars, require_reflection: s.require_reflection,
+      announcement: s.announcement || '',
       exports: !!(s.exports_enabled && env.GITHUB_TOKEN),
     },
   };
@@ -473,24 +490,25 @@ async function finishUsage(env, uid, status, result, versionId) {
   // Whatever this costs beyond the student's normal daily/weekly room is paid from their bonus credits.
   let fromBonus = 0;
   const credits = result.credits || 0;
+  const covered = status === 'error' ? 0 : round(Math.min(credits, result.covered || 0));
   if (status !== 'error' && credits > 0) {
     const row = await env.DB.prepare('SELECT u.email, u.role, u.daily_override, u.weekly_override FROM usage g JOIN users u ON u.email = g.email WHERE g.id = ?').bind(uid).first();
     if (row && row.role !== 'teacher') {
       const s = await getSettings(env);
       const room = Math.max(0, normalLeft(row, s, await spent(env, row.email, s)));
       const b = await bonusInfo(env, row.email, s);
-      fromBonus = round(Math.min(Math.max(0, credits - room), b.left));
+      fromBonus = round(Math.min(Math.max(0, credits - covered - room), b.left));
     }
   }
-  await env.DB.prepare('UPDATE usage SET status = ?, model = ?, input_tokens = ?, output_tokens = ?, credits = ?, bonus_credits = ?, version_id = ? WHERE id = ?')
-    .bind(status, result.model, result.usage.input_tokens || 0, result.usage.output_tokens || 0, credits, fromBonus, versionId || null, uid).run();
+  await env.DB.prepare('UPDATE usage SET status = ?, model = ?, input_tokens = ?, output_tokens = ?, credits = ?, bonus_credits = ?, covered_credits = ?, version_id = ? WHERE id = ?')
+    .bind(status, result.model, result.usage.input_tokens || 0, result.usage.output_tokens || 0, credits, fromBonus, covered, versionId || null, uid).run();
 }
 
-// Reference pictures from the student: up to 3, already shrunk by the browser.
+// Reference pictures from the student: up to 4, already shrunk by the browser.
 const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
 function cleanImages(list) {
   if (!Array.isArray(list) || !list.length) return [];
-  if (list.length > 3) throw new HttpError(400, 'Attach up to 3 pictures.');
+  if (list.length > 4) throw new HttpError(400, 'Attach up to 4 pictures.');
   return list.map(im => {
     const media_type = String(im && im.media_type || '');
     const data = String(im && im.data || '');
@@ -561,6 +579,8 @@ async function generate(req, env, ctx, me, s) {
           Math.min(Number(s.max_output_tokens) || 32000, 64000), await anonId(me.email),
           text => send('text', { t: text }), () => send('thinking', {}), images);
         result.credits = creditsFor(result.model === 'mock' ? modelId : result.model, result.usage);
+        // Reading the reference pictures is on the teacher, not the student.
+        result.covered = Math.min(result.credits, imageCredits(result.model === 'mock' ? modelId : result.model, images));
         if (result.stop_reason === 'refusal') {
           await finishUsage(env, usageId, 'refused', result);
           send('fail', { error: 'Claude declined this request. Try describing a school-friendly version of your idea.', credits: result.credits });
@@ -590,15 +610,20 @@ async function generate(req, env, ctx, me, s) {
         return;
       }
       const vid = id('v'), now = Date.now();
+      // A new app still named after its template takes the name Claude gave it (its <title>).
+      let title = proj.title;
+      const tpl = findTemplate(proj.template_id);
+      const named = (html.match(/<title[^>]*>([^<]{2,80})<\/title>/i) || [])[1];
+      if (!base && named && tpl && proj.title === tpl.name) title = named.replace(/\s+/g, ' ').trim().slice(0, 80);
       await env.DB.batch([
         env.DB.prepare('INSERT INTO versions (id, project_id, email, kind, prompt, note, html, model, credits, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
-          .bind(vid, proj.id, me.email, 'ai', prompt, note, html, result.model, result.credits, now),
-        env.DB.prepare('UPDATE projects SET updated_at = ? WHERE id = ?').bind(now, proj.id),
+          .bind(vid, proj.id, me.email, 'ai', prompt, note, html, result.model, round(result.credits - (result.covered || 0)), now),
+        env.DB.prepare('UPDATE projects SET updated_at = ?, title = ? WHERE id = ?').bind(now, title, proj.id),
       ]);
       await finishUsage(env, usageId, 'done', result, vid);
       send('done', {
-        version: { id: vid, kind: 'ai', prompt, note, model: result.model, credits: result.credits, created_at: now },
-        html, truncated: result.stop_reason === 'max_tokens', spent: await spent(env, me.email, s),
+        version: { id: vid, kind: 'ai', prompt, note, model: result.model, credits: round(result.credits - (result.covered || 0)), created_at: now },
+        html, truncated: result.stop_reason === 'max_tokens', spent: await spent(env, me.email, s), project_title: title,
       });
     } catch (e) {
       console.error(e);
@@ -729,7 +754,7 @@ async function admin(p, m, req, url, env, s) {
        WHERE (? = '' OR g.email = ?) ORDER BY g.created_at DESC LIMIT 300`).bind(email, email).all()).results;
     return json({ activity: rows });
   }
-  if ((mt = p.match(/^\/api\/admin\/usage\/([\w-]+)\/images\/([0-2])$/)) && m === 'GET') {
+  if ((mt = p.match(/^\/api\/admin\/usage\/([\w-]+)\/images\/([0-3])$/)) && m === 'GET') {
     const { value, metadata } = await env.EXPORTS.getWithMetadata(`img:${mt[1]}:${mt[2]}`, 'stream');
     if (!value) throw new HttpError(404, 'That picture has expired or was not found.');
     return new Response(value, { headers: { 'Content-Type': (metadata && metadata.type) || 'image/jpeg', 'Cache-Control': 'private, max-age=3600' } });
@@ -805,6 +830,7 @@ function cleanSettings(x) {
     },
     timezone: (() => { try { new Intl.DateTimeFormat('en', { timeZone: x.timezone }); return x.timezone; } catch { return D.timezone; } })(),
     join_code: String(x.join_code || '').trim().toUpperCase().slice(0, 20) || makeJoinCode(),
+    announcement: String(x.announcement || '').trim().slice(0, 500),
     require_approval: !!x.require_approval,
     exports_enabled: x.exports_enabled !== false,
     bonus_amount: n(x.bonus_amount, 0, 1000, 20),

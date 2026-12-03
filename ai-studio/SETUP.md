@@ -101,6 +101,7 @@ Notes for students: Windows may show "Windows protected your PC" (choose **More 
 
 ## Everyday use
 
+- **Message for students:** type it at the top of the Overview tab and click **Post**. It shows at the top of every student's studio until you change or clear it, which is handy for the day's challenge.
 - **Student apps:** every student's apps, newest first, with **View**, **Download** (.html) and **All versions** (each version downloadable). **Download all (.zip)** saves the latest version of every app, one folder per student.
 - **Credit requests:** a student who is running low can ask for bonus credits (20 per request, 2 requests a month, set in **Limits and settings**). Approve or deny them in the **Credit requests** tab. Bonus credits are used only after the student's regular credits run out and expire at the end of the month. Running out never deletes anything: students can still open, edit and export their apps.
 

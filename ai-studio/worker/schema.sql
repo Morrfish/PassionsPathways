@@ -58,7 +58,8 @@ CREATE TABLE IF NOT EXISTS usage (
   credits REAL NOT NULL DEFAULT 0,
   day TEXT NOT NULL,               -- local date, YYYY-MM-DD
   week TEXT NOT NULL,              -- local date of that week's Monday
-  bonus_credits REAL NOT NULL DEFAULT 0, -- part of `credits` paid from approved bonus credits
+  bonus_credits REAL NOT NULL DEFAULT 0,
+  covered_credits REAL NOT NULL DEFAULT 0, -- part of `credits` the teacher covers (reading reference pictures) -- part of `credits` paid from approved bonus credits
   images INTEGER NOT NULL DEFAULT 0,  -- reference pictures sent (kept in the EXPORTS store as img:<id>:<n>)
   created_at INTEGER NOT NULL
 );
