@@ -51,7 +51,13 @@ p{margin:0}
 @keyframes blink{50%{border-color:var(--pink);color:var(--gold)}}
 /* hud */
 #huds{position:absolute;inset:0;pointer-events:none}
-.hud{position:absolute;inset:0;font-size:2cqw;text-shadow:.25cqw .25cqw 0 #000;overflow:hidden}
+.hud{position:absolute;inset:0;font-size:2cqw;text-shadow:.25cqw .25cqw 0 #000;overflow:hidden;container-type:size}
+.quad .hud{font-size:1.15cqw}.quad .q0{right:50%;bottom:50%}.quad .q1{left:50%;bottom:50%}.quad .q2{right:50%;top:50%}.quad .q3{left:50%;top:50%}
+.hud,#huds.quad::before,#huds.quad::after{pointer-events:none}
+#huds.quad::before{content:'';position:absolute;top:0;bottom:0;left:calc(50% - .25cqw);width:.5cqw;background:#fff;z-index:1}#huds.quad::after{content:'';position:absolute;left:0;right:0;top:calc(50% - .25cqw);height:.5cqw;background:#fff;z-index:1}
+.quad .nosl{display:none}.quad .ptag{font-size:7cqw}
+.tv{padding:4cqw;font-size:1.3cqw}.tv b{display:inline-block;font-weight:400;font-size:5cqw;background:#e8202a;color:#fff;padding:1cqw 2cqw;text-shadow:none}.tv ol{margin:3cqw 0 0;padding-left:9cqw;font-size:5cqw;line-height:1.5}
+.prow{align-items:center;flex-wrap:nowrap}.prow .btn{flex:1 1 0}.pf{width:5.5cqw;height:5.5cqw;min-width:30px;min-height:30px;image-rendering:pixelated;border:.3cqw solid #fff;flex:0 0 auto}
 .split .hud.p1{bottom:50%}.split .hud.p2{top:50%}
 .split::after{content:'';position:absolute;left:0;right:0;top:calc(50% - .3cqw);height:.6cqw;background:#fff;box-shadow:0 0 1cqw var(--pink)}
 .ptag{position:absolute;left:3cqw;bottom:2.4cqw;font-size:3cqw;color:var(--gold)}
@@ -81,6 +87,7 @@ p{margin:0}
 #raceUI[hidden],#huds[hidden],#radio[hidden]{display:none}
 #pauseBtn{position:absolute;right:25cqw;top:3cqw;pointer-events:auto;font:inherit;font-size:1.4cqw;background:#0008;color:#fff;border:.25cqw solid #fff;padding:1cqw;min-height:44px;cursor:pointer}
 .split2 #pauseBtn{right:17cqw;top:2cqw}
+.quad #pauseBtn{right:auto;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2}
 #radio{position:absolute;left:50%;top:11cqw;transform:translateX(-50%);width:min(58cqw,92%);display:grid;grid-template-columns:9cqw minmax(0,1fr);gap:1.6cqw;align-items:center;background:#120628e8;border:.35cqw solid var(--rc,#fff);padding:1.2cqw;pointer-events:none;animation:radioIn .25s steps(4)}
 #radio canvas{width:9cqw;height:9cqw;image-rendering:pixelated;border:.3cqw solid var(--rc,#fff)}
 #radio b{display:block;font-weight:400;font-size:1.3cqw;color:var(--rc,#fff);margin-bottom:.6cqw}
@@ -122,19 +129,20 @@ kbd{font:inherit;background:#fff;color:#12062a;padding:.2cqw .7cqw}
     <p>The Strip never sleeps, and neither does Neil Tran.</p>
     <p>By day he wrenches on imports at his uncle's shop off Spring Mountain Road. By night he races for cash and respect under a billion watts of neon.</p>
     <p class="say">Vince "Snake Eyes" Moreno runs the street scene. He says no kid in a tuned-up hatchback will ever take his crown.</p>
-    <p>Win races. Earn cash. Build the car. Take the Strip.</p>
+    <p>Twenty chapters. Nine roads, from Fremont Street to Red Rock Canyon. One mystery white car. And at the end, the biggest street race in Nevada: the Neon Crown Grand Prix.</p>
+    <p>Win races. Earn cash. Build the car. Take the crown.</p>
     <button class="btn" id="storyGo">LET'S RIDE &raquo;</button>
   </div>
 
   <div class="panel" id="menu" hidden>
     <h2>Neil's Garage</h2>
     <p class="dim" id="menuInfo"></p>
-    <button class="btn" data-go="events">RACE <span>&raquo;</span></button>
+    <button class="btn" data-go="events">STORY RACES &middot; 20 CHAPTERS <span>&raquo;</span></button>
     <button class="btn" data-mode="tt">TIME TRIAL &middot; GHOST <span>&raquo;</span></button>
-    <button class="btn" data-mode="vs">2 PLAYER VERSUS <span>&raquo;</span></button>
+    <button class="btn" data-mode="local">LOCAL RACE &middot; 1-4 PLAYERS <span>&raquo;</span></button>
     <button class="btn" data-go="garage">GARAGE, TUNING &amp; PAINT <span>&raquo;</span></button>
     <button class="btn" data-go="help">HOW TO PLAY <span>&raquo;</span></button>
-    <button class="btn" data-go="story">STORY <span>&raquo;</span></button>
+    <button class="btn" data-go="story">THE STORY SO FAR <span>&raquo;</span></button>
   </div>
 
   <div class="panel" id="events" hidden></div>
@@ -147,11 +155,11 @@ kbd{font:inherit;background:#fff;color:#12062a;padding:.2cqw .7cqw}
     <p><kbd>&larr;</kbd><kbd>&rarr;</kbd>/<kbd>A</kbd><kbd>D</kbd> steer</p>
     <p><kbd>SPACE</kbd> handbrake drift &nbsp; <kbd>SHIFT</kbd>/<kbd>N</kbd> nitrous</p>
     <p><b class="cash">Controller:</b> left stick or d-pad steer &middot; <kbd>RT</kbd>/<kbd>A</kbd> gas &middot; <kbd>LT</kbd>/<kbd>X</kbd> brake &middot; <kbd>B</kbd> drift &middot; <kbd>Y</kbd>/<kbd>RB</kbd> nitrous &middot; <kbd>START</kbd> pause. In menus: d-pad to move, <kbd>A</kbd> to pick, <kbd>B</kbd> to go back. (PlayStation: &times; gas, &#9634; brake, &#9675; drift, &#9651; nitrous.)</p>
-    <p><b class="cash">2 players, one keyboard:</b> P1 <kbd>WASD</kbd>, <kbd>Q</kbd> drift, <kbd>E</kbd> nitrous &middot; P2 <kbd>&uarr;&darr;&larr;&rarr;</kbd>, <kbd>/</kbd> drift, <kbd>R-SHIFT</kbd> nitrous. Two controllers work too.</p>
-    <p class="dim">Pick Night, Sunrise, Day or Rain before a race. Rain is slippery for everyone, but story races pay 25% more.</p>
+    <p><b class="cash">Local race, up to 4 players:</b> P1 <kbd>WASD</kbd>, <kbd>Q</kbd> drift, <kbd>E</kbd> nitrous &middot; P2 <kbd>&uarr;&darr;&larr;&rarr;</kbd>, <kbd>/</kbd> drift, <kbd>R-SHIFT</kbd> nitrous &middot; P3 and P4 use controllers. Controller 1 always drives P1, controller 2 drives P2, and so on. Pick your racer, car, track, laps and CPU rivals.</p>
+    <p class="dim">Each story chapter has its own weather. In Time Trial and Local races you pick Night, Sunrise, Day or Rain. Rain is slippery for everyone.</p>
     <p>In story scenes: <kbd>ENTER</kbd>/<kbd>SPACE</kbd>/click/<kbd>A</kbd> next line, <kbd>ESC</kbd>/<kbd>B</kbd> skip</p>
     <p><kbd>P</kbd>/<kbd>ESC</kbd> pause &nbsp; <kbd>M</kbd> sound on/off</p>
-    <p class="dim">Like the real thing, you can't take corners flat out. Brake before the turn, then get back on the gas. Win first place to unlock the next race. Spend prize money in the garage on engine, tires and nitrous, or buy a new ride.</p>
+    <p class="dim">Like the real thing, you can't take corners flat out. Brake before the turn, then get back on the gas. Win first place to unlock the next chapter. Spend prize money in the garage on engine, tires and nitrous, or buy a new ride.</p>
     <p class="dim">On a phone or tablet, on-screen buttons appear during races.</p>
     <button class="btn" data-go="menu">&laquo; BACK</button>
   </div>
@@ -207,15 +215,17 @@ $('loadNote').textContent='Keyboard, touch or controller';
 const CARS=[
  {id:'kaz',name:"'94 Kazuki Sprint GT",price:0,color:0xf4f4f4,stripe:0xff2e88,glow:0xff2e88,acc:11,top:62,grip:15,spoiler:1,blurb:"Neil's own build. Light, balanced and forgiving."},
  {id:'ron',name:"'93 Ronin RX Turbo",price:9000,color:0xe8202a,stripe:0x111111,glow:0x36f1e0,acc:13.5,top:68,grip:13.5,spoiler:1,blurb:"Rotary screamer. Huge power, twitchy tail."},
- {id:'mesa',name:"'96 Mesa Stallion V8",price:14000,color:0x2a49ff,stripe:0xffffff,glow:0x9a5cff,acc:12.5,top:76,grip:14.5,spoiler:0,blurb:"Detroit muscle. Top-speed king, heavy in the turns."}
+ {id:'mesa',name:"'96 Mesa Stallion V8",price:14000,color:0x2a49ff,stripe:0xffffff,glow:0x9a5cff,acc:12.5,top:76,grip:14.5,spoiler:0,blurb:"Detroit muscle. Big top speed, heavy in the turns."},
+ {id:'hay',name:"'97 Hayate GT-R",price:32000,color:0xc8ccd8,stripe:0x36f1e0,glow:0x36f1e0,acc:14,top:80,grip:17,spoiler:1,blurb:"All-wheel-drive import legend. Grips like glue."},
+ {id:'cor',name:"'95 Corsair XR",price:60000,color:0xc81830,stripe:0xffd23f,glow:0xffd23f,acc:15.5,top:88,grip:16,spoiler:1,blurb:"Hand-built supercar. The fastest thing in Nevada."}
 ];
 const UPS=[{n:'Engine',cost:[2000,4000,7000]},{n:'Tires',cost:[1500,3000,5000]},{n:'Nitrous',cost:[1000,2500,4000]}];
-const TNAMES=['Fremont Street','The Strip','Tropicana Ave'];
+const TNAMES=['Fremont Street','The Strip','Tropicana Ave','Spring Mountain Rd','Airport Run','Boulder Highway','Red Rock Canyon','Lake Mead Loop','Grand Loop'];
 const WX={
- night:{n:'Night',fog:null,near:70,far:520,sky:[null,0x07021a],amb:[0x7b68b8,.95],sun:[0xc8b8ff,.7],win:[0xcfc4e0,0xffffff],ground:0x1d1424,mtn:0x2a1640,stars:1,disc:0xfff2d0,discY:700,discS:1,beam:.16,pool:.2,neon:1},
- sunrise:{n:'Sunrise',fog:0xc8708a,near:90,far:560,sky:[0xffa062,0x2a2a6e],amb:[0xffc0a0,.9],sun:[0xffb080,.9],win:[0x9c8aa8,0xb8a0b8],ground:0x5a4048,mtn:0x5a2c58,stars:0,disc:0xffe08a,discY:70,discS:1.8,beam:.08,pool:.06,neon:.8},
- day:{n:'Day',fog:0xbcd8f0,near:140,far:800,sky:[0xcfeaff,0x3d7fd8],amb:[0xffffff,1.05],sun:[0xfff4e0,.9],win:[0x7a8090,0x8a90a0],ground:0xb89c78,mtn:0x9a7c88,stars:0,disc:0xfffbe0,discY:900,discS:1.3,beam:0,pool:0,neon:.6},
- rain:{n:'Rain',fog:0x3c3a4c,near:25,far:240,sky:[0x55526a,0x1c1a28],amb:[0x8a88a8,.85],sun:[0xa0a0c0,.4],win:[0xbfb8d0,0xe8e0f0],ground:0x1a1820,mtn:0x2a2838,stars:0,disc:null,beam:.22,pool:.25,neon:1,rain:1,grip:.82}
+ night:{n:'Night',fog:null,near:70,far:520,sky:[null,0x07021a],amb:[0x7b68b8,.95],sun:[0xc8b8ff,.7],win:[0xcfc4e0,0xffffff],ground:0x1d1424,mtn:0x2a1640,stars:1,disc:0xfff2d0,discY:700,discS:1,beam:.16,pool:.2,neon:1,dground:0x2a1a1e,water:0x0e1a40},
+ sunrise:{n:'Sunrise',fog:0xc8708a,near:90,far:560,sky:[0xffa062,0x2a2a6e],amb:[0xffc0a0,.9],sun:[0xffb080,.9],win:[0x9c8aa8,0xb8a0b8],ground:0x5a4048,mtn:0x5a2c58,stars:0,disc:0xffe08a,discY:70,discS:1.8,beam:.08,pool:.06,neon:.8,dground:0x8a5444,water:0x5a5aa0},
+ day:{n:'Day',fog:0xbcd8f0,near:140,far:800,sky:[0xcfeaff,0x3d7fd8],amb:[0xffffff,1.05],sun:[0xfff4e0,.9],win:[0x7a8090,0x8a90a0],ground:0xb89c78,mtn:0x9a7c88,stars:0,disc:0xfffbe0,discY:900,discS:1.3,beam:0,pool:0,neon:.6,dground:0xcc9c6a,water:0x2a6aaa},
+ rain:{n:'Rain',fog:0x3c3a4c,near:25,far:240,sky:[0x55526a,0x1c1a28],amb:[0x8a88a8,.85],sun:[0xa0a0c0,.4],win:[0xbfb8d0,0xe8e0f0],ground:0x1a1820,mtn:0x2a2838,stars:0,disc:null,beam:.22,pool:.25,neon:1,rain:1,grip:.82,dground:0x2a2224,water:0x262c40}
 };
 const PAINTS=[0xf4f4f4,0x8a8a96,0x151515,0xe8202a,0xff2e88,0xff7a1a,0xffd23f,0x23d18b,0x36f1e0,0x2a49ff,0x9a5cff,0x5a2a14];
 const GLOWS=[0xff2e88,0x36f1e0,0x9a5cff,0x7cff4f,0xff2020,0xffd23f,null];
@@ -224,24 +234,126 @@ const CHAT={
  tasha:{passed:["Hm. Not bad, kid.","Okay. Now it's a race.","Enjoy the view while it lasts."],pass:["Too slow, Tran!","Catch me if you can.","Jackpot!"],bump:["Hands off my bumper!","Really? REALLY?!"]},
  rico:{passed:["Aw, come ON!","Hey, wait for me!","Nobody ever remembers Rico..."],pass:["Rico's in front! Remember that!","Woo! Look at me go!"],bump:["Ow! My mom's gonna kill me!","Rico got bumped!"]},
  vince:{passed:["Enjoy it, kid. It won't last.","Cute move.","You're making me angry, Tran."],pass:["Back of the line, kid.","Snake eyes. You lose.","That's how it's done."],bump:["Touch my car again. I dare you.","Big mistake, kid."]},
+ kenji:{passed:["A clean pass. Respect.","Hm. You have improved.","The race is not over."],pass:["Patience wins races.","Watch and learn.","Too eager, Neil."],bump:["Control yourself!","That was not honorable."]},
+ jet:{passed:["Jade! He got past me!","That wasn't in the plan!","Mayday, mayday!"],pass:["Jet stream, baby!","Cleared for takeoff!"],bump:["Hey! Watch the wing!","Turbulence!"]},
+ jade:{passed:["Not cool, Neil.","Jet, where are you?!","Okay, new plan."],pass:["Bye-bye, Neil!","Twins win again!"],bump:["Rude!","Do you even have brakes?"]},
+ duke:{passed:["Well, I'll be.","Kid's got guts.","Dang city car!"],pass:["Yeehaw!","Out of the way, city boy!","V8 power, baby!"],bump:["Easy on the chrome!","That's a classic, kid!"]},
+ marisol:{passed:["Lucky line, Tran.","The snake's still coiled.","Hmph."],pass:["Ssssee you later.","The Sidewinder strikes!","Too slow for the desert."],bump:["Back off!","You want to dance? Fine."]},
+ phantom:{passed:["Interesting.","...","Hm."],pass:["Too slow.","...","Catch me if you can."],bump:["...","Careful."]},
+ minh:{passed:["That's my boy!","Your father taught you that move!","Ha! Good line, Neil!"],pass:["Can't let my nephew win too easy!","The Phantom's still got it!"],bump:["Careful! That's your dad's car!","Easy, easy!"]},
  kim:{final:["Final lap, Neil! Bring it home!","Last lap! Everything you've got!"],lead:["You're in first! Keep it clean!","Leading the pack! Don't look back!"],record:["New lap record! Uncle Minh is gonna flip!","Record lap! Your ghost just got faster!"]}
 };
 const RIVALS={
+ neil:{name:'Neil Tran',car:'kaz',color:0xf4f4f4,glow:0xff2e88},
+ kim:{name:'Kim',car:'kaz',color:0x36f1e0,glow:0xff2e88},
  benny:{name:"Benny \"Dice\" Ochoa",car:'kaz',color:0xffd23f,glow:0xffd23f},
  tasha:{name:"Tasha \"Jackpot\" Reyes",car:'ron',color:0x23d18b,glow:0xff2e88},
  rico:{name:"Lil' Rico",car:'kaz',color:0xff7a1a,glow:0x36f1e0},
- vince:{name:"Vince \"Snake Eyes\" Moreno",car:'mesa',color:0x151515,glow:0xff2020}
+ vince:{name:"Vince \"Snake Eyes\" Moreno",car:'mesa',color:0x151515,glow:0xff2020},
+ kenji:{name:'Kenji Sato',car:'ron',color:0x7a2cff,glow:0x36f1e0},
+ jet:{name:'Jet Park',car:'hay',color:0xc8ccd8,glow:0x36f1e0},
+ jade:{name:'Jade Park',car:'hay',color:0xc8ccd8,glow:0xff2e88},
+ duke:{name:'Duke Callahan',car:'mesa',color:0x8a4a1a,glow:0xffa020},
+ marisol:{name:"Marisol \"Sidewinder\" Vega",car:'cor',color:0xc81830,glow:0xffd23f},
+ phantom:{name:'The Phantom',car:'cor',color:0xf0f0f0,glow:0x9ad8ff},
+ minh:{name:'Uncle Minh',car:'cor',color:0xf0f0f0,glow:0x9ad8ff}
 };
+const ROSTER=['neil','kim','benny','tasha','rico','vince','kenji','jet','jade','duke','marisol','minh','phantom'];
 const TRACKS=[
- {sc:1.5,seed:7,fog:0x2a1450,pts:[[0,0],[0,220],[15,250],[45,260],[200,260],[230,250],[240,220],[240,140],[200,110],[240,80],[240,30],[225,0],[195,-15],[40,-15],[10,-10]]},
- {sc:1.35,seed:21,fog:0x3a1446,pts:[[0,0],[0,420],[20,455],[60,470],[300,470],[340,455],[360,420],[360,240],[345,205],[310,190],[210,190],[175,175],[160,140],[160,40],[145,5],[110,-10],[40,-10],[10,-5]]},
- {sc:1.3,seed:99,fog:0x201040,pts:[[0,0],[0,300],[-30,360],[-20,420],[30,450],[120,440],[160,400],[150,340],[200,300],[320,300],[360,330],[400,320],[420,270],[420,60],[400,10],[350,-20],[250,-20],[210,20],[170,40],[120,20],[80,-30],[30,-30],[5,-15]]}
+ {theme:'city',sc:1.5,seed:7,fog:0x2a1450,pts:[[0,0],[0,220],[15,250],[45,260],[200,260],[230,250],[240,220],[240,140],[200,110],[240,80],[240,30],[225,0],[195,-15],[40,-15],[10,-10]]},
+ {theme:'city',sc:1.35,seed:21,fog:0x3a1446,pts:[[0,0],[0,420],[20,455],[60,470],[300,470],[340,455],[360,420],[360,240],[345,205],[310,190],[210,190],[175,175],[160,140],[160,40],[145,5],[110,-10],[40,-10],[10,-5]]},
+ {theme:'city',sc:1.3,seed:99,fog:0x201040,pts:[[0,0],[0,300],[-30,360],[-20,420],[30,450],[120,440],[160,400],[150,340],[200,300],[320,300],[360,330],[400,320],[420,270],[420,60],[400,10],[350,-20],[250,-20],[210,20],[170,40],[120,20],[80,-30],[30,-30],[5,-15]]},
+ {theme:'city',sc:1.3,seed:33,fog:0x3a1030,pts:[[0,0],[0,200],[20,230],[60,235],[90,215],[120,210],[160,230],[200,225],[215,195],[200,160],[150,140],[140,100],[170,70],[180,30],[160,0],[120,-15],[60,-15],[15,-10]]},
+ {theme:'industrial',sc:1.5,seed:44,fog:0x1a1838,pts:[[0,0],[0,500],[20,540],[60,550],[140,545],[170,520],[175,480],[150,440],[150,300],[170,260],[200,240],[220,200],[220,40],[200,5],[160,-10],[40,-10],[10,-5]]},
+ {theme:'desert',sc:1.6,seed:55,fog:0x2a1430,pts:[[0,0],[0,450],[30,520],[100,560],[220,570],[340,540],[420,470],[450,380],[430,280],[380,220],[360,140],[380,60],[350,0],[270,-40],[150,-50],[60,-35],[15,-15]]},
+ {theme:'canyon',sc:1.3,seed:66,fog:0x301420,pts:[[0,0],[0,180],[-25,230],[-20,280],[20,310],[70,300],[100,330],[150,340],[190,310],[180,260],[220,230],[260,240],[290,200],[270,150],[220,130],[210,80],[240,40],[220,0],[170,-20],[110,-5],[60,-25],[20,-15]]},
+ {theme:'lake',sc:1.5,seed:77,fog:0x1a1a40,pts:[[0,0],[0,300],[25,360],[80,400],[160,410],[230,380],[260,320],[250,250],[290,200],[300,120],[270,50],[210,10],[130,-10],[50,-15],[12,-10]]},
+ {theme:'city',sc:1.45,seed:88,fog:0x2a1450,pts:[[0,0],[0,520],[25,570],[80,590],[250,590],[300,560],[310,500],[270,450],[270,380],[320,340],[420,340],[470,300],[480,200],[440,150],[440,60],[400,0],[330,-30],[250,-10],[200,40],[140,40],[100,0],[60,-25],[15,-15]]}
 ];
-const EVENTS=[
- {name:'Fremont Street Sprint',laps:2,prize:3000,track:0,k:.84,rivals:[['benny',1],['rico',.96],['tasha',.93]],line:['benny',"Downtown's my turf, Tran. Two laps under the lights. Try to keep up."]},
- {name:'Strip Night Run',laps:3,prize:6000,track:1,k:.93,rivals:[['tasha',1.02],['benny',.98],['rico',.97]],line:['tasha',"Four miles of neon and no cops in sight. Nobody catches me out here."]},
- {name:'Tropicana Showdown',laps:3,prize:12000,track:2,k:1,rivals:[['vince',1.04],['tasha',1],['benny',.97]],line:['vince',"You want my crown? Come and take it, kid. Bring your wallet."]}
+const L_=(w,t)=>[w,t];
+const CHAPTERS=[
+ {n:'Fremont Street Sprint',t:0,laps:2,wx:'night',k:0.84,prize:3000,r:[['benny',1],['rico',.96],['tasha',.93]],
+  pre:[['kim',"Neil! Fremont Street, midnight. Benny's already on the line, revving that yellow hatch like he owns downtown."],['neil',"He's been talking trash at the shop all week. Time to settle it."],['minh',"Bring my car back in one piece. That engine is half my savings."],['benny',"Downtown's my turf, Tran. Two laps under the lights. Try to keep up."],['neil',"Save the speech, Benny. Just watch my taillights."],['kim',"Pit crew tip: brake BEFORE the chicane, not in it. Good luck!"]],
+  win:[['benny',"No way. NO WAY! ...Beginner's luck, Tran."],['benny',"Tasha runs the Strip. She'll eat you alive."],['kim',"Neil! Tasha Reyes just paged the shop. She wants a race on the Strip!"]],
+  lose:[['benny',"Ha! Downtown belongs to Benny Ochoa! Go home, Tran."]]},
+ {n:'Strip Night Run',t:1,laps:3,wx:'night',k:0.93,prize:6000,r:[['tasha',1.02],['benny',.98],['rico',.97]],
+  pre:[['kim',"Word travels fast. Half the Strip is talking about the kid who smoked Benny."],['tasha',"So you're Neil Tran. Cute car."],['neil',"Cute is the last thing you'll see in your mirror."],['rico',"Yo! I'm in this race too! Why does nobody ever remember Rico?"],['tasha',"Four miles of neon and no cops in sight. Nobody catches me out here."],['minh',"Neil... Vince Moreno's crew is watching tonight. Drive smart."]],
+  win:[['tasha',"Okay, Tran. You're the real deal."],['tasha',"Heads up. Vince wants to meet you. Tropicana, Saturday night."],['neil',"Tell him I'll be there."]],
+  lose:[['tasha',"Come back when that thing has some real power, kid."]]},
+ {n:'Tropicana Showdown',t:2,laps:3,wx:'night',k:1,prize:12000,r:[['vince',1.04],['tasha',1],['benny',.97]],
+  pre:[['vince',"So this is the kid everybody's been paging me about."],['vince',"Here's the deal. You win, the Strip is yours. You lose, I keep that pretty little car."],['kim',"Neil, no way! We built that car together, piece by piece!"],['neil',"Exactly. That's why I'm not losing it."],['tasha',"For the record, Tran... I'm rooting for you. Don't tell anybody."],['minh',"Your father raced these same streets. Drive with your head, not your pride."],['vince',"You want my crown? Come and take it, kid."]],
+  win:[['vince',"Six years. Nobody has beaten me in six years."],['vince',"Here. My lucky dice. The Strip is yours, kid."],['kim',"Uh, Neil? Somebody stuck a note on our windshield during the race."],['neil',"\"Nice driving, kid. The real race hasn't started.\" Signed... the Phantom?"],['vince',"The Phantom? Nobody's seen that car in twenty years."]],
+  lose:[['vince',"Lucky for you, I'm feeling generous. Keep your car. Come back when you can actually drive."]]},
+ {n:'Spring Mountain Drift',t:3,laps:3,wx:'night',k:0.95,prize:8000,r:[['kenji',1.02],['tasha',.97],['rico',.94]],
+  pre:[['minh',"Spring Mountain Road. Chinatown just opened, and the street racers came right behind it."],['kenji',"I am Kenji Sato. In Chinatown, we do not race for money. We race for respect."],['neil',"Then let's race for respect."],['kenji',"These corners are tight. Use your handbrake, or use the wall."],['kim',"Kenji once drifted the whole loop without touching the gas. Or so he says."]],
+  win:[['kenji',"You have earned my respect, Neil Tran."],['kenji',"A warning. A white car has been watching our races from the parking lot. No plates."],['neil',"The Phantom..."]],
+  lose:[['kenji',"Respect is not given. Come back stronger."]]},
+ {n:"Rico's Big Comeback",t:0,laps:3,wx:'sunrise',k:0.93,prize:7000,r:[['rico',1.12],['benny',1],['kenji',.9]],
+  pre:[['rico',"Remember me? Lil' Rico? Nobody ever does. Well, TODAY they will!"],['kim',"He spent his whole paycheck on a new turbo."],['benny',"And his mom's minivan money."],['rico',"THAT WAS A LOAN!"],['neil',"Okay, Rico. Show me what you've got."]],
+  win:[['rico',"...I'm gonna need another loan."],['benny',"Don't feel bad, Rico. Tran beats everybody."],['kim',"Neil, a pilot from the airport called. Something about twins who race the cargo road?"]],
+  lose:[['rico',"WHO'S REMEMBERING RICO NOW?! Everybody! That's who!"]]},
+ {n:'Runway Rumble',t:4,laps:3,wx:'night',k:0.96,prize:10000,r:[['jet',1.02],['jade',1.02],['tasha',.95]],
+  pre:[['jet',"I'm Jet."],['jade',"I'm Jade. We're the Park twins."],['jet',"We race the cargo road by the airport every night."],['jade',"Jets take off at 180 miles an hour. We're almost that fast."],['neil',"Almost isn't fast enough."],['minh',"Long straights out there, Neil. Save your nitrous for the runway."]],
+  win:[['jade',"He beat both of us. At the same time."],['jet',"That's... actually impressive."],['jade',"Hey Neil, the trucker crowd on Boulder Highway wants you. Duke Callahan's been bragging."]],
+  lose:[['jet',"Cleared for takeoff. You're cleared for... home."]]},
+ {n:'Boulder Highway Run',t:5,laps:2,wx:'night',k:0.97,prize:12000,r:[['duke',1.02],['marisol',.9],['benny',.95]],
+  pre:[['duke',"Well, well. The city kid came out to the desert."],['duke',"Out here it ain't about corners. It's about guts and horsepower."],['kim',"Duke's V8 is older than you, Neil."],['duke',"And it's never lost on this highway. Not once."],['neil',"First time for everything."]],
+  win:[['duke',"Now I've seen everything. Beaten by a kid in a city car."],['duke',"Watch yourself out in Red Rock. Marisol Vega owns that canyon."],['marisol',"I heard that, Duke."]],
+  lose:[['duke',"Go on home, city kid. The desert's no place for you."]]},
+ {n:'Red Rock Canyon',t:6,laps:3,wx:'sunrise',k:0.98,prize:14000,r:[['marisol',1.04],['duke',.95],['kenji',.95]],
+  pre:[['marisol',"They call me Sidewinder. You know why?"],['neil',"Because you're fast?"],['marisol',"Because this canyon road twists like a snake, and I've never once crashed on it."],['minh',"Red Rock is beautiful, Neil. Don't look at the view. Look at the road."],['kim',"And don't hit the rocks. We can't afford new paint!"]],
+  win:[['marisol',"You're quick, city boy. Quicker than me."],['marisol',"There's someone quicker. A white car passed me here last week like I was parked."],['neil',"The Phantom again. Who IS this?"]],
+  lose:[['marisol',"The canyon bites, Tran. Respect it."]]},
+ {n:'The Phantom Appears',t:1,laps:3,wx:'night',k:1,prize:16000,r:[['phantom',1.03],['vince',1],['tasha',1]],
+  pre:[['kim',"Neil! The white car! It's on the Strip right now!"],['vince',"Twenty years ago, the Phantom beat every racer in Vegas. Then it vanished. Same car. Same silence."],['tasha',"Doesn't talk. Doesn't stop. Doesn't lose."],['neil',"Then tonight it loses."],['phantom',"Show me what you've learned, kid."]],
+  win:[['phantom',"...Not bad."],['kim',"It TALKED! The Phantom talked!"],['vince',"Kid, you just beat a legend. Don't let it go to your head."],['phantom',"This was only a test. Win the Neon Crown."]],
+  lose:[['phantom',"Not yet, kid. Not yet."]]},
+ {n:'Lake Mead Loop',t:7,laps:3,wx:'day',k:0.99,prize:15000,r:[['marisol',1.02],['duke',1.02],['kenji',1]],
+  pre:[['minh',"The Neon Crown. The biggest street race in Nevada. Only the best get invited."],['kim',"And we can qualify! We just need to keep winning."],['marisol',"Duke and I figured we'd team up on you, Tran."],['duke',"Nothing personal. Just business."],['neil',"Two against one? Sounds fair."],['kenji',"Three against one. I am here too."]],
+  win:[['kim',"Qualifying win number one!"],['marisol',"Fine, Tran. You earned it."],['minh',"Neil... come home after this. We need to talk about the shop."]],
+  lose:[['duke',"Teamwork, kid. Look it up."]]},
+ {n:'The Money Run',t:2,laps:3,wx:'night',k:1,prize:20000,r:[['vince',1.05],['benny',1],['rico',1]],
+  pre:[['minh',"The landlord raised the rent. If we can't pay $20,000 by Friday, we lose the shop."],['kim',"The shop? Where we built the car? Where your dad worked?"],['vince',"I heard. Tropicana, tonight. Winner takes twenty grand."],['neil',"Why would you help us, Vince?"],['vince',"Who said I'm helping? I still want to beat you."]],
+  win:[['minh',"You did it, Neil. You saved the shop."],['vince',"Rent's paid. Now we're even, kid. Next time I'm not losing."],['kim',"Neil, your dad's old photos are in the back room. You should look."]],
+  lose:[['vince',"Clock's ticking, kid. Try again."]]},
+ {n:'Chinatown in the Rain',t:3,laps:3,wx:'rain',k:1,prize:16000,r:[['kenji',1.04],['tasha',1.02],['jade',1]],
+  pre:[['kim',"I found this photo in the back room. Your dad... next to a white race car."],['neil',"That's the Phantom's car! Why would Dad have a picture of it?"],['kenji',"Rain on Spring Mountain Road. The street becomes ice."],['tasha',"Great night for a race. Terrible night for a crash."],['jade',"Jet's home sick. I'm racing for both of us!"]],
+  win:[['kenji',"Racing in the rain. You are becoming a master."],['neil',"Uncle Minh, who's in this photo with Dad?"],['minh',"...Not tonight, Neil."]],
+  lose:[['tasha',"Rain's slippery, kid. So am I."]]},
+ {n:'Double Dare',t:4,laps:3,wx:'sunrise',k:1.01,prize:18000,r:[['jet',1.05],['jade',1.05],['duke',1]],
+  pre:[['jet',"I'm feeling better. MUCH better."],['jade',"Rematch, Neil. And this time we have a plan."],['jet',"I block."],['jade',"I pass."],['neil',"You just told me your whole plan."],['jet',"...Okay, we're still working on the plan part."]],
+  win:[['jade',"The plan did not work."],['jet',"We need a better plan."],['kim',"One more qualifier and we're in the Neon Crown!"]],
+  lose:[['jet',"THE PLAN WORKED!"],['jade',"Don't get used to it, Neil."]]},
+ {n:'Desert Dawn',t:5,laps:3,wx:'sunrise',k:1.02,prize:20000,r:[['duke',1.06],['marisol',1.04],['vince',1]],
+  pre:[['duke',"Sunrise on Boulder Highway. Prettiest race in the world."],['marisol',"Last qualifier spot. Only one of us gets the Neon Crown invite."],['vince',"And it's gonna be me."],['neil',"Not if I get there first."],['minh',"Your father loved this road at sunrise, Neil. Drive it for him."]],
+  win:[['kim',"That's it! We're in the Neon Crown!"],['duke',"Go get 'em, kid. Make the desert proud."],['phantom',"Congratulations, Neil. Meet me at Red Rock. Midnight."]],
+  lose:[['marisol',"Sunrise belongs to the Sidewinder."]]},
+ {n:'Midnight at Red Rock',t:6,laps:3,wx:'night',k:1.02,prize:22000,r:[['phantom',1.06],['marisol',1],['kenji',1]],
+  pre:[['neil',"I'm here. Now tell me who you are."],['phantom',"Beat me through the canyon. Then maybe I'll tell you."],['marisol',"We followed you, Tran. Wouldn't miss this."],['kenji',"Nobody races the Phantom alone."],['kim',"Neil, be careful. It's pitch black out there."]],
+  win:[['phantom',"Your father drove exactly like that."],['neil',"You knew my dad?!"],['phantom',"Better than anyone. Win one more race, and you'll know everything."]],
+  lose:[['phantom',"The canyon is no place for doubts, kid."]]},
+ {n:'Storm Over Lake Mead',t:7,laps:3,wx:'rain',k:1.02,prize:22000,r:[['duke',1.05],['jet',1.04],['tasha',1.04]],
+  pre:[['kim',"A Neon Crown warm-up race. Everybody's here, and it's pouring."],['tasha',"Tasha Reyes doesn't do warm-ups. I do winning."],['duke',"Hold onto your wheel, folks. The lake road floods."],['jet',"Jade said I'd lose. I'm here to prove her wrong."],['neil',"Let's go!"]],
+  win:[['tasha',"Okay. You're the favorite now. Happy?"],['neil',"I'll be happy when I know who the Phantom is."],['kim',"Uncle Minh hasn't been home all week. Weird, right?"]],
+  lose:[['duke',"Rain or shine, kid. Rain or shine."]]},
+ {n:'Sunrise on the Strip',t:1,laps:3,wx:'sunrise',k:1.03,prize:25000,r:[['tasha',1.06],['vince',1.05],['kenji',1.04]],
+  pre:[['vince',"Before the Neon Crown, we settle something. The Strip. One more time."],['tasha',"Winner gets pole position at the Grand Prix."],['kenji',"And respect. A lot of respect."],['kim',"Neil, I can't find Uncle Minh anywhere."],['neil',"Focus, Kim. One race at a time."]],
+  win:[['vince',"Pole position, kid. You earned it."],['tasha',"See you at the Grand Prix, King."],['kim',"Neil... the white car is parked outside the shop."]],
+  lose:[['vince',"Back of the grid, kid."]]},
+ {n:'The Phantom Unmasked',t:0,laps:3,wx:'night',k:1.04,prize:30000,r:[['phantom',1.08]],
+  pre:[['phantom',"Fremont Street. Where it all began. For you, and for me."],['neil',"No more games. Race me, then take off the helmet."],['phantom',"Deal."],['kim',"The whole street is empty. Just you two. Everybody's watching from the sidewalk."]],
+  win:[['phantom',"You're ready."],['phantom',"(The Phantom slowly takes off the helmet...)"],['minh',"Hello, Neil."],['neil',"UNCLE MINH?!"],['minh',"Your father and I raced together as the Phantom. One car, two drivers. After he passed, I parked it for twenty years."],['minh',"Then I watched you race, and I knew. It was time to bring the Phantom back, and see if you were ready."],['kim',"I KNEW he wasn't buying groceries all those nights!"]],
+  lose:[['phantom',"Again, Neil. You're close."]]},
+ {n:'The Night Before',t:2,laps:3,wx:'rain',k:1.03,prize:28000,r:[['vince',1.06],['jet',1.05],['jade',1.05],['benny',1.02]],
+  pre:[['minh',"The Neon Crown is tomorrow. One last warm-up, in the rain."],['benny',"Hey Tran! Remember me? Benny! From way back on Fremont! I got WAY faster!"],['neil',"Good to see you, Benny."],['jade',"Jet and I finally have a real plan."],['jet',"It's a good one this time. Probably."]],
+  win:[['benny',"Still can't beat you. Some things never change."],['vince',"Tomorrow the whole city's watching. Don't choke, kid."],['minh',"Get some sleep, Neil. Tomorrow, we drive for your father."]],
+  lose:[['benny',"Benny's back, baby!"]]},
+ {n:'THE NEON CROWN GRAND PRIX',t:8,laps:5,wx:'night',k:1.04,prize:75000,final:1,r:[['minh',1.06],['vince',1.08],['tasha',1.06],['kenji',1.06],['marisol',1.06],['duke',1.04],['jet',1.04]],
+  pre:[['kim',"This is it. The Neon Crown Grand Prix. Five laps. Eight of the best drivers in Nevada."],['minh',"Tonight I race too. Your father's car deserves one more race."],['vince',"Every racer in Vegas on one grid. Just how I like it."],['tasha',"May the best driver win. Which is me."],['kenji',"Respect to all. Mercy to none."],['marisol',"The Sidewinder is ready."],['duke',"Let's light this candle!"],['jet',"Our plan: drive really fast."],['neil',"For Dad. Let's go."]],
+  win:[['kim',"NEIL TRAN WINS THE NEON CROWN!!!"],['minh',"Your father would be so proud. I'm so proud."],['vince',"King of the Strip. King of the Crown. Kid, you're a legend."],['tasha',"Okay, okay. You're the best. For now."],['kenji',"Total respect."],['duke',"Yeehaw! The desert salutes you, kid!"],['minh',"The Phantom's car is yours now, Neil. Take good care of it."],['neil',"Thanks, everybody. Same time next year?"]],
+  lose:[['minh',"Not tonight. But the Crown will wait for you, Neil."]]}
 ];
+CHAPTERS.forEach(c=>{const r=c.r[0][0];c.line=c.pre.find(l=>l[0]===r)||[r,'...']});
 const CHAR={
  neil:{n:'NEIL TRAN',c:'#ff2e88',skin:'#e2b48a',hair:'#141018',hs:'spiky',top:'#f4f4f4',bg:'#3a1460'},
  kim:{n:'KIM',c:'#36f1e0',skin:'#ecc39a',hair:'#3a2216',hs:'long',top:'#36f1e0',bg:'#10374a',acc:'clip'},
@@ -249,53 +361,32 @@ const CHAR={
  benny:{n:'BENNY "DICE" OCHOA',c:'#ffd23f',skin:'#a8724a',hair:'#1a1a1a',hs:'flat',top:'#ffd23f',bg:'#3a3010',acc:'chain'},
  tasha:{n:'TASHA "JACKPOT" REYES',c:'#23d18b',skin:'#7a4a2c',hair:'#24120a',hs:'curly',top:'#23d18b',bg:'#0f3a2a',acc:'hoops'},
  rico:{n:"LIL' RICO",c:'#ff7a1a',skin:'#c08a5c',hair:'#1a1a1a',hs:'cap',top:'#ff7a1a',bg:'#3a1e10'},
- vince:{n:'VINCE "SNAKE EYES" MORENO',c:'#ff3030',skin:'#e8c0a0',hair:'#0c0c0c',hs:'slick',top:'#151515',bg:'#2a0a0a',acc:'shades'}
+ vince:{n:'VINCE "SNAKE EYES" MORENO',c:'#ff3030',skin:'#e8c0a0',hair:'#0c0c0c',hs:'slick',top:'#151515',bg:'#2a0a0a',acc:'shades'},
+ kenji:{n:'KENJI SATO',c:'#b06bff',skin:'#e8c09a',hair:'#101018',hs:'slick',top:'#7a2cff',bg:'#22103a',acc:'headband'},
+ jet:{n:'JET PARK',c:'#36f1e0',skin:'#ecc8a0',hair:'#1a1a1a',hs:'flat',top:'#c8ccd8',bg:'#123040',acc:'aviators'},
+ jade:{n:'JADE PARK',c:'#ff2e88',skin:'#ecc8a0',hair:'#1a1a1a',hs:'long',top:'#c8ccd8',bg:'#401230',acc:'aviators'},
+ duke:{n:'DUKE CALLAHAN',c:'#ffa020',skin:'#e0a888',hair:'#8a6a4a',hs:'cap',top:'#8a4a1a',bg:'#3a2410',acc:'beard'},
+ marisol:{n:'MARISOL "SIDEWINDER" VEGA',c:'#ff4040',skin:'#b07850',hair:'#1a0a08',hs:'long',top:'#c81830',bg:'#3a1010',acc:'bandana'},
+ phantom:{n:'THE PHANTOM',c:'#9ad8ff',skin:'#f0f0f0',hair:'#f0f0f0',hs:'helmet',top:'#f0f0f0',bg:'#101826'}
 };
-const TIPS=["Brake before the corner, then get back on the gas as you turn.","Save your nitrous for the long straights.","Sliding into walls? Upgrade your tires at the garage.","Watch the minimap so the next turn never surprises you.","Tap the handbrake to swing the back end around tight turns."];
-const STORY={
- pre:[
-  [['kim',"Neil! Fremont Street, midnight. Benny's already on the line, revving that yellow hatch like he owns downtown."],
-   ['neil',"He's been talking trash at the shop all week. Time to settle it."],
-   ['minh',"Bring my car back in one piece. That engine is half my savings."],
-   ['benny',"Downtown's my turf, Tran. Two laps under the lights. Try to keep up."],
-   ['neil',"Save the speech, Benny. Just watch my taillights."],
-   ['kim',"Pit crew tip: brake BEFORE the chicane, not in it. Good luck!"]],
-  [['kim',"Word travels fast. Half the Strip is talking about the kid who smoked Benny."],
-   ['tasha',"So you're Neil Tran. Cute car."],
-   ['neil',"Cute is the last thing you'll see in your mirror."],
-   ['rico',"Yo! I'm in this race too! Why does nobody ever remember Rico?"],
-   ['tasha',"Four miles of neon and no cops in sight. Nobody catches me out here."],
-   ['minh',"Neil... Vince Moreno's crew is watching tonight. Drive smart."]],
-  [['vince',"So this is the kid everybody's been paging me about."],
-   ['vince',"Here's the deal. You win, the Strip is yours. You lose, I keep that pretty little car."],
-   ['kim',"Neil, no way! We built that car together, piece by piece!"],
-   ['neil',"Exactly. That's why I'm not losing it."],
-   ['tasha',"For the record, Tran... I'm rooting for you. Don't tell anybody."],
-   ['minh',"Your father raced these same streets. Drive with your head, not your pride."],
-   ['vince',"You want my crown? Come and take it, kid."]]
- ],
- win:[
-  [['benny',"No way. NO WAY! ...Beginner's luck, Tran."],['benny',"Tasha runs the Strip. She'll eat you alive."],['kim',"Neil! Tasha Reyes just paged the shop. She wants a race on the Strip!"]],
-  [['tasha',"Okay, Tran. You're the real deal."],['tasha',"Heads up. Vince wants to meet you. Tropicana, Saturday night."],['neil',"Tell him I'll be there."]],
-  [['vince',"Six years. Nobody has beaten me in six years."],['vince',"Here. My lucky dice. The Strip is yours, kid."],['tasha',"King of the Strip. Guess now I'm the one chasing you."],['minh',"Your father would be proud of you, Neil. I know I am."],['kim',"NEIL TRAN, KING OF THE STRIP! Pizza's on me tonight!"],['neil',"Same time tomorrow night?"]]
- ],
- win2:[[['benny',"Again?! Man, I need a new car."]],[['tasha',"Fine, you're faster. Don't let it go to your head."]],[['vince',"Enjoy that crown while it lasts, kid."]]],
- lose:[[['benny',"Ha! Downtown belongs to Benny Ochoa! Go home, Tran."]],[['tasha',"Come back when that thing has some real power, kid."]],[['vince',"Lucky for you, I'm feeling generous. Keep your car. Come back when you can actually drive."]]]
-};
+const TIPS=["Brake before the corner, then get back on the gas as you turn.","Save your nitrous for the long straights.","Sliding into walls? Upgrade your tires at the garage.","Watch the minimap so the next turn never surprises you.","Tap the handbrake to swing the back end around tight turns.","Prize money buys faster cars. The Hayate and Corsair are in the garage."];
 const SIGNS=['LUCKY 7','STARLITE','ROYAL FLUSH','GOLDEN CACTUS','NEON PALMS','DESERT CROWN','24HR CHAPEL','$4.99 BUFFET','MOTEL VACANCY','SLOTS','HIGH ROLLER','BLACKJACK','KENO','DOUBLE DOWN','SILVER SPUR','WEDDINGS','PAWN','LOOSE SLOTS'];
+const INDS=['CARGO','GATE 7','HANGAR 3','FREIGHT','AIR MAIL','TERMINAL C','JET FUEL','NO PARKING','CUSTOMS'];
+const BILLS=['NEXT EXIT LAS VEGAS','GAS 99¢','FIREWORKS','ALIEN JERKY','HOOVER DAM 25 MI','LAST CHANCE SLOTS','DATE SHAKES','ROCK SHOP','MOTEL 6 MI'];
 const NEON=['#ff2e88','#36f1e0','#ffd23f','#7cff4f','#ff6a2a','#b06bff'];
 
 /* ---------- save ---------- */
 const SKEY='neiltran96';
-let save={paint:{},tt:{},wx:'night',cash:1500,owned:['kaz'],car:'kaz',up:{kaz:[0,0,0],ron:[0,0,0],mesa:[0,0,0]},unlocked:1,best:{},seenStory:false};
+let save={paint:{},tt:{},wx:'night',cash:1500,owned:['kaz'],car:'kaz',up:{},unlocked:1,best:{},seenStory:false,loc:{n:2,p:[{r:'neil',car:'kaz'},{r:'kim',car:'ron'},{r:'tasha',car:'mesa'},{r:'kenji',car:'hay'}],track:0,laps:3,cpu:2,skill:1}};
 try{const s=JSON.parse(localStorage.getItem(SKEY));if(s&&typeof s==='object')save=Object.assign(save,s)}catch(e){}
+CARS.forEach(c=>{save.up[c.id]=save.up[c.id]||[0,0,0]});
 const persist=()=>{try{localStorage.setItem(SKEY,JSON.stringify(save))}catch(e){}};
 const carById=id=>CARS.find(c=>c.id===id);
 function paintOf(id){const c=carById(id),p=(save.paint||{})[id]||{};return{c:p.c!=null?p.c:c.color,g:p.g===undefined?c.glow:p.g,s:c.stripe}}
 function stats(id,stock){const c=carById(id),u=stock?[0,0,0]:(save.up[id]||[0,0,0]);return{acc:c.acc*(1+.12*u[0]),top:c.top+3.5*u[0],grip:c.grip+1.3*u[1],nos:2.5+1.4*u[2]}}
 
 /* ---------- renderer & PS1 look ---------- */
-const W=320,H=240;
+let W=320,H=240;
 const renderer=new THREE.WebGLRenderer({canvas:$('gl'),antialias:false});
 renderer.setPixelRatio(1);renderer.setSize(W,H,false);
 const camera=new THREE.PerspectiveCamera(66,W/H,.5,2000);
@@ -330,24 +421,25 @@ const wheelGeo=new THREE.CylinderGeometry(.38,.38,.32,6).rotateZ(Math.PI/2);
 const blackMat=lam({color:0x111114}),glassMat=lam({color:0x1b2340}),headMat=bas({color:0xfff3c4});
 const beamMat=bas({color:0xffe9a8,transparent:true,opacity:.16,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide});
 const beamGeo=new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-.9,0,2.2),new THREE.Vector3(.9,0,2.2),new THREE.Vector3(-4,0,16),new THREE.Vector3(.9,0,2.2),new THREE.Vector3(4,0,16),new THREE.Vector3(-4,0,16)]);
+const SHAPES={kaz:{l:4.2,h:.6,cz:-.3,cs:1.65,wing:1,w:2},ron:{l:4.3,h:.56,cz:-.25,cs:1.6,wing:1,w:2},mesa:{l:4.7,h:.6,cz:-.5,cs:1.5,wing:0,w:2.05},hay:{l:4.5,h:.64,cz:-.35,cs:1.55,wing:2,w:2.05},cor:{l:4.6,h:.48,cz:-.1,cs:1.3,wing:1,w:2.2}};
 function makeCar(type,color,glow,stripe){
+ const S=SHAPES[type]||SHAPES.kaz,hl=S.l/2,top=.3+S.h;
  const g=new THREE.Group(),body=new THREE.Group();g.add(body);
  const paint=lam({color});
  const add=(geo,m,x,y,z,p)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);(p||body).add(o);return o};
- const muscle=type==='mesa';
- add(new THREE.BoxGeometry(2,.6,muscle?4.7:4.2),paint,0,.6,0);
- add(new THREE.BoxGeometry(1.96,.18,1.3),paint,0,.95,muscle?1.5:1.3);
+ add(new THREE.BoxGeometry(S.w,S.h,S.l),paint,0,.3+S.h/2,0);
+ add(new THREE.BoxGeometry(S.w-.04,.18,1.3),paint,0,top+.05,hl-.8);
  const cab=new THREE.CylinderGeometry(.72,1.02,.55,4).rotateY(Math.PI/4);
- const c=add(cab,glassMat,0,1.17,muscle?-.5:-.3);c.scale.set(1,1,muscle?1.5:1.65);
- if(stripe!=null)add(new THREE.BoxGeometry(.45,.02,4.21),lam({color:stripe}),0,.91,0);
- if(type!=='mesa'){add(new THREE.BoxGeometry(2,.08,.5),paint,0,1.4,-2);add(new THREE.BoxGeometry(.1,.45,.3),blackMat,-.8,1.15,-2);add(new THREE.BoxGeometry(.1,.45,.3),blackMat,.8,1.15,-2)}
- add(new THREE.BoxGeometry(.5,.18,.05),headMat,-.6,.68,muscle?2.36:2.11);add(new THREE.BoxGeometry(.5,.18,.05),headMat,.6,.68,muscle?2.36:2.11);
+ const c=add(cab,glassMat,0,top+.27,S.cz);c.scale.set(S.w/2,1,S.cs);
+ if(stripe!=null)add(new THREE.BoxGeometry(.45,.02,S.l+.01),lam({color:stripe}),0,top+.01,0);
+ if(S.wing){const wy=top+(S.wing>1?.75:.5),sh=wy-top;add(new THREE.BoxGeometry(S.w,.08,S.wing>1?.6:.5),paint,0,wy,-hl+.1);for(const s of[-1,1])add(new THREE.BoxGeometry(.1,sh,.3),blackMat,s*(S.w/2-.2),top+sh/2,-hl+.1)}
+ add(new THREE.BoxGeometry(.5,.18,.05),headMat,-.6,.3+S.h*.63,hl+.01);add(new THREE.BoxGeometry(.5,.18,.05),headMat,.6,.3+S.h*.63,hl+.01);
  const tail=bas({color:0x991020});
- add(new THREE.BoxGeometry(1.7,.16,.05),tail,0,.72,muscle?-2.36:-2.11);
- const wheels=[[-1,1.35],[1,1.35],[-1,-1.35],[1,-1.35]].map(([x,z])=>{const w=add(wheelGeo,blackMat,x,.38,z*(muscle?1.1:1),g);w.rotation.order='YXZ';return w});
- if(glow!=null){const gl=new THREE.Mesh(new THREE.PlaneGeometry(2.6,5).rotateX(-Math.PI/2),bas({color:glow,transparent:true,opacity:.55,blending:THREE.AdditiveBlending,depthWrite:false}));gl.position.y=.06;g.add(gl)}
+ add(new THREE.BoxGeometry(S.w-.3,.16,.05),tail,0,.3+S.h*.7,-hl-.01);
+ const wb=1.35*S.l/4.2,wheels=[[-1,wb],[1,wb],[-1,-wb],[1,-wb]].map(([x,z])=>{const w=add(wheelGeo,blackMat,x*S.w/2,.38,z,g);w.rotation.order='YXZ';return w});
+ if(glow!=null){const gl=new THREE.Mesh(new THREE.PlaneGeometry(S.w+.6,S.l+.8).rotateX(-Math.PI/2),bas({color:glow,transparent:true,opacity:.55,blending:THREE.AdditiveBlending,depthWrite:false}));gl.position.y=.06;g.add(gl)}
  const beam=new THREE.Mesh(beamGeo,beamMat);beam.position.y=.07;g.add(beam);
- const flame=new THREE.Mesh(new THREE.ConeGeometry(.28,1.6,5).rotateX(-Math.PI/2),bas({color:0x59b8ff,transparent:true,opacity:.85,blending:THREE.AdditiveBlending}));flame.position.set(.5,.45,muscle?-3.2:-2.95);flame.visible=false;g.add(flame);
+ const flame=new THREE.Mesh(new THREE.ConeGeometry(.28,1.6,5).rotateX(-Math.PI/2),bas({color:0x59b8ff,transparent:true,opacity:.85,blending:THREE.AdditiveBlending}));flame.position.set(.5,.45,-hl-.85);flame.visible=false;g.add(flame);
  return{g,body,wheels,tail,flame};
 }
 
@@ -383,7 +475,8 @@ function buildWorld(ti,wxId){
  const walk=lam({map:walkTex});
  ribbon(HW,HW+4,.15,.15,walk,4);ribbon(-HW-4,-HW,.15,.15,walk,4);
  ribbon(HW,HW,0,.15,walk,4);ribbon(-HW,-HW,.15,0,walk,4);
- const ground=new THREE.Mesh(new THREE.PlaneGeometry(5000,5000,20,20).rotateX(-Math.PI/2),lam({color:wx.ground}));ground.position.y=-.06;scene.add(ground);
+ const theme=def.theme||'city',wild=theme==='desert'||theme==='lake'||theme==='canyon';
+ const ground=new THREE.Mesh(new THREE.PlaneGeometry(5000,5000,20,20).rotateX(-Math.PI/2),lam({color:wild?wx.dground:wx.ground}));ground.position.y=-.06;scene.add(ground);
  // start arch
  const ang=i=>Math.atan2(T[i].x,T[i].z);
  const arch=new THREE.Group();arch.position.copy(P[0]);arch.rotation.y=ang(0);scene.add(arch);
@@ -408,7 +501,34 @@ function buildWorld(ti,wxId){
  const clear=(x,z,r)=>{for(let i=0;i<N;i+=2){const dx=P[i].x-x,dz=P[i].z-z;if(dx*dx+dz*dz<r*r)return false}return true};
  const flick=[];
  const step=Math.max(1,Math.round(17/sp));
- for(let i=0;i<N;i+=step)for(const side of[-1,1]){
+ if(theme==='industrial'){
+  const walls=[lam({color:0x5a5868}),lam({color:0x6a5a4a}),lam({color:0x3a4a5a})];
+  for(let i=0;i<N;i+=Math.max(1,Math.round(30/sp)))for(const side of[-1,1]){
+   if(rnd()<.25)continue;const w=22+rnd()*22,d=14+rnd()*12,h=7+rnd()*9,off=HW+10+d/2+rnd()*8;
+   const x=P[i].x+R[i].x*side*off,z=P[i].z+R[i].z*side*off;if(!clear(x,z,HW+5+Math.max(w,d)*.72))continue;
+   const wm=pick(walls),geo=new THREE.BoxGeometry(w,h,d);geo.translate(0,h/2,0);const b=new THREE.Mesh(geo,[wm,wm,roofMat,roofMat,wm,wm]);b.position.set(x,0,z);b.rotation.y=ang(i);scene.add(b);
+   if(rnd()<.6){const s=new THREE.Mesh(new THREE.PlaneGeometry(14,3.5),signMat(pick(INDS),pick(NEON)));s.position.set(side*(w/2+.3),h-2.5,0);s.rotation.y=side*Math.PI/2;b.add(s)}
+  }
+  const lg=new THREE.BoxGeometry(.5,.3,.5),lm=bas({color:0x4a8aff}),cnt=Math.ceil(N/3)*2,im=new THREE.InstancedMesh(lg,lm,cnt),o=new THREE.Object3D();let n=0;
+  for(let i=0;i<N;i+=3)for(const s of[-1,1]){o.position.set(P[i].x+R[i].x*s*(HW+.6),.15,P[i].z+R[i].z*s*(HW+.6));o.updateMatrix();im.setMatrixAt(n++,o.matrix)}
+  im.count=n;scene.add(im);
+ }else if(wild){
+  const rockMs=[lam({color:0x9a4a2c}),lam({color:0x7a3420}),lam({color:0xa8603a})],cacM=lam({color:0x2f6a3a}),postM2=lam({color:0x4a3a30});
+  const cacT=new THREE.CylinderGeometry(.4,.45,1,6).translate(0,.5,0),cacA=new THREE.CylinderGeometry(.28,.28,1,5).translate(0,.5,0);
+  for(let i=0;i<N;i+=Math.max(1,Math.round(9/sp)))for(const side of[-1,1]){
+   const q=rnd();
+   if(theme==='canyon'){if(q<.15)continue;const w=8+rnd()*14,h=8+rnd()**1.5*40,off=HW+4+w*.55+rnd()*6,x=P[i].x+R[i].x*side*off,z=P[i].z+R[i].z*side*off;
+    if(!clear(x,z,HW+2+w*.55))continue;const r=new THREE.Mesh(new THREE.CylinderGeometry(w*.38,w*.55,h,6),pick(rockMs));r.position.set(x,h/2-.5,z);r.rotation.y=rnd()*3;scene.add(r);continue}
+   if(q<.05){const off=HW+11,x=P[i].x+R[i].x*side*off,z=P[i].z+R[i].z*side*off;if(!clear(x,z,HW+8))continue;const bb=new THREE.Group();bb.position.set(x,0,z);bb.rotation.y=ang(i);scene.add(bb);
+    for(const s of[-1,1]){const p=new THREE.Mesh(new THREE.BoxGeometry(.4,6,.4),postM2);p.position.set(0,3,s*5);bb.add(p)}
+    const pl2=new THREE.Mesh(new THREE.PlaneGeometry(14,4.2),signMat(pick(BILLS),pick(NEON)));pl2.position.y=7.5;pl2.rotation.y=side*Math.PI/2;bb.add(pl2)}
+   else if(q<.4){const off=HW+5+rnd()*28,x=P[i].x+R[i].x*side*off,z=P[i].z+R[i].z*side*off;if(!clear(x,z,HW+3))continue;const hh=3+rnd()*4,c=new THREE.Group();c.position.set(x,0,z);c.rotation.y=rnd()*6;scene.add(c);
+    const t=new THREE.Mesh(cacT,cacM);t.scale.y=hh;c.add(t);for(const s of[-1,1]){if(rnd()<.3)continue;const a=new THREE.Mesh(cacA,cacM);a.scale.y=1.2+rnd();a.position.set(s*.75,hh*(.4+rnd()*.3),0);c.add(a);const j=new THREE.Mesh(new THREE.BoxGeometry(.8,.4,.4),cacM);j.position.set(s*.4,a.position.y,0);c.add(j)}}
+   else if(q<.55){const off=HW+6+rnd()*30,x=P[i].x+R[i].x*side*off,z=P[i].z+R[i].z*side*off;if(!clear(x,z,HW+4))continue;const s=1.5+rnd()*4,r=new THREE.Mesh(new THREE.DodecahedronGeometry(s,0),pick(rockMs));r.position.set(x,s*.4,z);r.rotation.set(rnd()*3,rnd()*3,0);scene.add(r)}
+  }
+  for(let i=0;i<14;i++){const a=rnd()*Math.PI*2,d=500+rnd()*400,h=40+rnd()*90,w=60+rnd()*120;const m=new THREE.Mesh(new THREE.CylinderGeometry(w*.7,w,h,6),pick(rockMs));m.position.set(Math.cos(a)*d+P[0].x,h/2,Math.sin(a)*d+P[0].z);scene.add(m)}
+ }
+ if(theme==='city')for(let i=0;i<N;i+=step)for(const side of[-1,1]){
   if(rnd()<.12)continue;
   const w=10+rnd()*16,d=10+rnd()*14,h=8+rnd()**2*75,off=HW+8+d/2+rnd()*5;
   const x=P[i].x+R[i].x*side*off,z=P[i].z+R[i].z*side*off;
@@ -427,12 +547,12 @@ function buildWorld(ti,wxId){
  const leafGeo=new THREE.PlaneGeometry(1.2,5).translate(0,2.5,0);
  for(let i=0,k=0;i<N;i+=Math.max(1,Math.round(18/sp)),k++){
   const side=k%2?1:-1,p=P[i],r=R[i];
-  if(k%2===0||rnd()<.5){// lamp
+  if(theme==='city'?(k%2===0||rnd()<.5):theme==='industrial'?k%2===0:k%6===0){// lamp
    const x=p.x+r.x*side*(HW+2.5),z=p.z+r.z*side*(HW+2.5);
    const pole=new THREE.Mesh(new THREE.CylinderGeometry(.15,.2,8,4),poleM);pole.position.set(x,4,z);scene.add(pole);
    const lamp=new THREE.Mesh(new THREE.BoxGeometry(1.4,.3,.7),lampM);lamp.position.set(p.x+r.x*side*(HW+.8),8,p.z+r.z*side*(HW+.8));lamp.rotation.y=ang(i);scene.add(lamp);
    const pool=new THREE.Mesh(new THREE.CircleGeometry(6,8).rotateX(-Math.PI/2),poolM);pool.position.set(p.x+r.x*side*(HW-2.5),.05,p.z+r.z*side*(HW-2.5));scene.add(pool);
-  }else{// palm
+  }else if(theme==='city'||theme==='lake'&&rnd()<.3){// palm
    const o=HW+4.5+rnd()*2,x=p.x+r.x*-side*o,z=p.z+r.z*-side*o,hh=7+rnd()*5,palm=new THREE.Group();palm.position.set(x,0,z);scene.add(palm);
    const tr=new THREE.Mesh(new THREE.CylinderGeometry(.22,.4,hh,5),trunkM);tr.position.y=hh/2;palm.add(tr);palm.rotation.z=(rnd()-.5)*.25;
    for(let j=0;j<7;j++){const l=new THREE.Mesh(leafGeo,leafM);l.position.y=hh;l.rotation.set(0,0,0);l.rotation.order='YXZ';l.rotation.y=j/7*Math.PI*2;l.rotation.x=1.15;palm.add(l)}
@@ -440,7 +560,12 @@ function buildWorld(ti,wxId){
  }
  // landmarks inside the loop
  let cx=0,cz=0;P.forEach(p=>{cx+=p.x;cz+=p.z});cx/=N;cz/=N;
- if(clear(cx,cz,HW+55)){
+ if(theme==='lake'){let dm=1e9;P.forEach(p=>dm=Math.min(dm,Math.hypot(p.x-cx,p.z-cz)));const r=dm-HW-8;
+  if(r>25){const wat=new THREE.Mesh(new THREE.CircleGeometry(r,24).rotateX(-Math.PI/2),lam({color:wx.water}));wat.position.set(cx,.02,cz);scene.add(wat);
+   for(let i=0;i<6;i++){const a=i/6*Math.PI*2,b=new THREE.Mesh(new THREE.BoxGeometry(2.5,1.4,6),lam({color:0xf0f0f0}));b.position.set(cx+Math.cos(a)*r*.55,.5,cz+Math.sin(a)*r*.55);b.rotation.y=a;scene.add(b)}}}
+ else if(theme==='industrial'&&clear(cx,cz,HW+20)){const tw=new THREE.Mesh(new THREE.CylinderGeometry(3,4,42,6),lam({color:0x6a6a78}));tw.position.set(cx,21,cz);scene.add(tw);
+  const cab=new THREE.Mesh(new THREE.CylinderGeometry(7,5,6,8),bas({color:0x7af0ff}));cab.position.set(cx,45,cz);scene.add(cab);const bc=new THREE.Mesh(new THREE.BoxGeometry(1,1,1),bas({color:0xff2020}));bc.position.set(cx,49,cz);scene.add(bc);flick.push(bc)}
+ else if(theme==='city'&&clear(cx,cz,HW+55)){
   const pyr=new THREE.Mesh(new THREE.ConeGeometry(48,58,4).rotateY(Math.PI/4),lam({color:0x16121e}));pyr.position.set(cx,29,cz);scene.add(pyr);
   const beam=new THREE.Mesh(new THREE.CylinderGeometry(1.2,3,900,6),new THREE.MeshBasicMaterial({color:0xcfe8ff,transparent:true,opacity:.35,blending:THREE.AdditiveBlending,fog:false,depthWrite:false}));beam.position.set(cx,58+450,cz);scene.add(beam);
  }
@@ -456,10 +581,12 @@ function buildWorld(ti,wxId){
 
 /* ---------- race state ---------- */
 const V3=THREE.Vector3;
-let mode='title',ev=null,sess=null,racers=[],hums=[],pl=null,ghost=null,raceT=0,countT=0,finishT=0,vsT=0,paused=false,orbit=0,preview=null,radioT=0;
+let mode='title',ev=null,sess=null,racers=[],hums=[],pl=null,ghost=null,raceT=0,countT=0,finishT=0,vsT=0,paused=false,orbit=0,preview=null,radioT=0,tv=null;
 const K={},TK={};
-const cam2=new THREE.PerspectiveCamera(50,W/(H/2),.5,2000);
-const ORD=['1st','2nd','3rd','4th'];
+const cams=[camera,...[1,2,3].map(()=>new THREE.PerspectiveCamera(64,W/H,.5,2000))],tvCam=new THREE.PerspectiveCamera(50,W/H,.5,2000);
+const ORD=['1st','2nd','3rd','4th','5th','6th','7th','8th'];
+const PCOL=['#ff2e88','#36f1e0','#ffd23f','#7cff4f'];
+function setRes(w,h){if(W===w&&H===h)return;W=w;H=h;renderer.setSize(W,H,false)}
 function nearest(x,z,from,win){const {P,N}=trk;let bi=0,bd=1e18;const s=from==null?0:from-win,e=from==null?N:from+win;for(let j=s;j<e;j++){const i=(j%N+N)%N,dx=P[i].x-x,dz=P[i].z-z,d=dx*dx+dz*dz;if(d<bd){bd=d;bi=i}}return bi}
 function profile(aLat,vmax,brake){const {N,curv}=trk,v=new Float32Array(N);for(let i=0;i<N;i++)v[i]=Math.min(vmax,Math.sqrt(aLat/curv[i]));for(let p=0;p<2;p++)for(let i=N-1;i>=0;i--){const n=v[(i+1)%N];v[i]=Math.min(v[i],Math.sqrt(n*n+2*brake*trk.sp))}return v}
 function placeAt(c,s,lane){const {P,T,R,N,sp}=trk,i=Math.floor(s/sp)%N,f=s/sp-Math.floor(s/sp),j=(i+1)%N;
@@ -468,46 +595,59 @@ function clearRacers(){racers.forEach(r=>scene.remove(r.m.g));racers=[];hums=[];
 const KEYMAP={
  all:{gas:['ArrowUp','KeyW'],brk:['ArrowDown','KeyS'],l:['ArrowLeft','KeyA'],r:['ArrowRight','KeyD'],hb:['Space'],nos:['ShiftLeft','ShiftRight','KeyN']},
  p1:{gas:['KeyW'],brk:['KeyS'],l:['KeyA'],r:['KeyD'],hb:['KeyQ','Space'],nos:['KeyE','ShiftLeft']},
- p2:{gas:['ArrowUp'],brk:['ArrowDown'],l:['ArrowLeft'],r:['ArrowRight'],hb:['Slash','Period','Numpad0'],nos:['ShiftRight','Enter','NumpadEnter']}};
-function readInput(c){const m=KEYMAP[c.keys],k=a=>m[a].some(x=>K[x]),g=GPS[c.pad],t=c.touch?TK:{};
+ p2:{gas:['ArrowUp'],brk:['ArrowDown'],l:['ArrowLeft'],r:['ArrowRight'],hb:['Slash','Period','Numpad0'],nos:['ShiftRight','Enter','NumpadEnter']},
+ none:{gas:[],brk:[],l:[],r:[],hb:[],nos:[]}};
+function padFor(i){if(i>=0)return GPS[i];const m=mkGP();GPS.forEach(g=>{m.gas=Math.max(m.gas,g.gas);m.brk=Math.max(m.brk,g.brk);m.steer+=g.steer;m.hb=m.hb||g.hb;m.nos=m.nos||g.nos});m.steer=Math.max(-1,Math.min(1,m.steer));return m}
+function readInput(c){const m=KEYMAP[c.keys],k=a=>m[a].some(x=>K[x]),g=padFor(c.pad),t=c.touch?TK:{};
  return{gas:Math.max(k('gas')||t.gas?1:0,g.gas),brk:Math.max(k('brk')||t.brk?1:0,g.brk),steer:Math.max(-1,Math.min(1,(k('r')||t.r?1:0)-(k('l')||t.l?1:0)+g.steer)),hb:k('hb')||t.hb||g.hb,nos:k('nos')||t.nos||g.nos}}
 function makeHuman(o){const p0=placeAt(null,o.s,o.lane),m=makeCar(o.car,o.paint.c,o.paint.g,o.paint.s);scene.add(m.g);
- return{ai:false,id:o.id,name:o.name,mcol:o.mcol,m,x:p0.x,z:p0.z,h:p0.h,vx:0,vz:0,fwd:0,steer:0,lat:0,accel:0,thrA:0,idx:nearest(p0.x,p0.z),lap:-1,st:o.st,nos:o.st.nos,done:false,ft:0,wheel:0,lapStart:0,bestLap:null,wrongT:0,msgT:0,camH:p0.h,cam:o.cam,keys:o.keys,pad:o.pad,touch:o.touch,samples:[],recT:0,offL:o.lane}}
-function startStory(i){sess={type:'story',ev:i,track:EVENTS[i].track,laps:EVENTS[i].laps,wx:save.wx};startSession()}
+ return{ai:false,id:o.id,name:o.name,mcol:o.mcol,m,x:p0.x,z:p0.z,h:p0.h,vx:0,vz:0,fwd:0,steer:0,lat:0,accel:0,thrA:0,idx:nearest(p0.x,p0.z),lap:-1,st:o.st,nos:o.st.nos,done:false,ft:0,wheel:0,lapStart:0,bestLap:null,wrongT:0,msgT:0,camH:p0.h,cam:o.cam,keys:o.keys,pad:o.pad,touch:o.touch,samples:[],recT:0,offL:o.lane,pn:o.pn}}
+function startStory(i){const c=CHAPTERS[i];sess={type:'story',ch:i,track:c.t,laps:c.laps,wx:c.wx};startSession()}
+function startLocal(){const l=save.loc;sess={type:'local',track:l.track,laps:l.laps,wx:save.wx,players:l.p.slice(0,l.n).map(p=>({...p})),cpu:l.cpu,skill:l.skill};startSession()}
 function raceUI(on){$('huds').hidden=!on;$('raceUI').hidden=!on}
 function startSession(){
+ const nh=sess.type==='local'?sess.players.length:1;
+ setRes(nh>=3?480:320,nh>=3?360:240);
  clearRacers();buildWorld(sess.track,sess.wx);
- ev=sess.type==='story'?EVENTS[sess.ev]:null;if(ev)ev.i=sess.ev;
+ ev=sess.type==='story'?CHAPTERS[sess.ch]:null;if(ev)ev.i=sess.ch;
  const L=trk.L,gk=WX[sess.wx].grip||1;sess.newRec=false;sess.led=false;
- const grid=[[L-10,-4.5],[L-10,4.5],[L-24,-6],[L-24,0]];
- if(ev)ev.rivals.forEach(([rid,sk],k)=>{const rv=RIVALS[rid],base=carById(rv.car),kk=ev.k*sk,m=makeCar(rv.car,rv.color,rv.glow,null);scene.add(m.g);
-  racers.push({ai:true,id:rid,name:rv.name,mcol:'#'+new THREE.Color(rv.glow).getHexString(),m,s:grid[k][0],lap:-1,lane:grid[k][1],laneT:grid[k][1],v:0,acc:base.acc*kk*.92,prof:profile(13.5*kk*gk,base.top*kk,17*gk),done:false,ft:0,wheel:0})});
+ const slot=i=>[L-10-Math.floor(i/2)*13,i%2?4.5:-4.5];
+ let ai=[];
+ if(ev)ai=ev.r.map(([id,sk])=>({id,k:ev.k*sk}));
+ else if(sess.type==='local'){if(!sess.cpuIds){const taken=sess.players.map(p=>p.r),pool=ROSTER.filter(r=>!taken.includes(r)&&!(r==='minh'&&taken.includes('phantom'))&&!(r==='phantom'&&taken.includes('minh')));for(let i=pool.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[pool[i],pool[j]]=[pool[j],pool[i]]}sess.cpuIds=pool.slice(0,sess.cpu)}
+  ai=sess.cpuIds.map((id,i)=>({id,k:sess.skill*(1-.015*i)}))}
+ ai.forEach(({id,k:kk},n)=>{const rv=RIVALS[id],base=carById(rv.car),[s,lane]=slot(n),m=makeCar(rv.car,rv.color,rv.glow,null);scene.add(m.g);
+  racers.push({ai:true,id,name:rv.name,mcol:'#'+new THREE.Color(rv.glow).getHexString(),m,s,lap:-1,lane,laneT:lane,v:0,acc:base.acc*kk*.92,prof:profile(13.5*kk*gk,base.top*Math.sqrt(kk),17*gk),done:false,ft:0,wheel:0})});
  const mk=o=>{const h=makeHuman(o);h.st.grip*=gk;hums.push(h);racers.push(h);return h};
- if(sess.type==='vs')[0,1].forEach(p=>{const id=sess.cars[p],c=carById(id);mk({id:'p'+(p+1),name:'Player '+(p+1),mcol:p?'#36f1e0':'#ff2e88',car:id,paint:p?{c:c.color,g:c.glow,s:c.stripe}:paintOf(id),st:stats(id,true),s:L-14,lane:p?4.5:-4.5,cam:p?cam2:camera,keys:'p'+(p+1),pad:p,touch:false})});
- else{const id=save.car,tt=sess.type==='tt';mk({id:'neil',name:'Neil Tran',mcol:'#ff2e88',car:id,paint:paintOf(id),st:stats(id),s:tt?L-16:grid[3][0],lane:tt?0:grid[3][1],cam:camera,keys:'all',pad:0,touch:true})}
+ if(sess.type==='local')sess.players.forEach((p,i)=>{const rv=RIVALS[p.r],c=carById(p.car),[s,lane]=slot(ai.length+i);
+  mk({id:p.r,pn:i,name:rv.name,mcol:nh>1?PCOL[i]:'#ff2e88',car:p.car,paint:{c:rv.color,g:rv.glow,s:c.stripe},st:stats(p.car,true),s,lane,cam:cams[i],keys:nh===1?'all':['p1','p2','none','none'][i],pad:nh===1?-1:i,touch:nh===1})});
+ else{const id=save.car,tt=sess.type==='tt',[s,lane]=tt?[L-16,0]:slot(ai.length);mk({id:'neil',pn:0,name:'Neil Tran',mcol:'#ff2e88',car:id,paint:paintOf(id),st:stats(id),s,lane,cam:camera,keys:'all',pad:-1,touch:true})}
  pl=hums[0];
  if(sess.type==='tt'){const rec=save.tt[sess.track];ghost={m:makeGhost(save.car),rec:rec&&rec.g?rec.g:null,t0:null};ghost.m.g.visible=false;scene.add(ghost.m.g)}
  const hs=buildHuds(hums.length);
- hums.forEach((c,i)=>{c.hud=hs[i];c.hud.tag.textContent=hums.length>1?'P'+(i+1):'';c.hud.posOf.textContent='/'+racers.length;c.hud.posBox.style.visibility=sess.type==='tt'?'hidden':'visible'});
+ hums.forEach((c,i)=>{c.hud=hs[i];c.hud.tag.textContent=hums.length>1?'P'+(i+1):'';c.hud.tag.style.color=PCOL[i];c.hud.posOf.textContent='/'+racers.length;c.hud.posBox.style.visibility=sess.type==='tt'?'hidden':'visible'});
+ tv=hums.length===3?{el:hs.tv,idx:-999,t:0}:null;
  raceT=0;countT=3.99;finishT=0;vsT=0;paused=false;radioT=0;$('radio').hidden=true;
  mode='race';camera.clearViewOffset();showPanel(null);
  document.activeElement&&document.activeElement.blur();
  racers.forEach(a=>{if(a.ai){stepAI(a,0,false);poseCar(a,a.px,a.pz,a.ph,0,0,0,0,0,false,false)}else poseCar(a,a.x,a.z,a.h,0,0,0,0,0,false,false)});
  const camReset=()=>hums.forEach(c=>{c.camH=c.h;c.cam.position.set(c.x-Math.sin(c.h)*9,3.5,c.z-Math.cos(c.h)*9)});camReset();
- $('stage').classList.toggle('split2',hums.length>1);
+ $('stage').classList.toggle('split2',hums.length===2);$('stage').classList.toggle('quad',hums.length>=3);
  $('touch').classList.toggle('hide',!(hums.length===1&&matchMedia('(pointer:coarse)').matches));
  audioOn();
  if(ev){
   save.seen=save.seen||{};
-  const lines=save.seen['pre'+sess.ev]?[[ev.line[0],ev.line[1]],['kim',TIPS[(Math.random()*TIPS.length)|0]]]:STORY.pre[sess.ev];
-  save.seen['pre'+sess.ev]=1;persist();
+  const lines=save.seen['pre'+sess.ch]?[ev.line,['kim',TIPS[(Math.random()*TIPS.length)|0]]]:ev.pre;
+  save.seen['pre'+sess.ch]=1;persist();
   raceUI(false);
   playTalk(lines,()=>{raceUI(true);camera.clearViewOffset();camReset()});
  }else raceUI(true);
 }
-function buildHuds(n){const box=$('huds');box.innerHTML='';box.className=n===2?'split':'';
- return Array.from({length:n},(_,i)=>{const d=$('hudT').content.firstElementChild.cloneNode(true);if(n===2)d.classList.add(i?'p2':'p1');box.appendChild(d);const q=x=>d.querySelector(x);
-  return{pos:q('.hPos'),posOf:q('.hPosOf'),posBox:q('.posbox'),lap:q('.hLap'),time:q('.hTime span'),best:q('.hBest'),spd:q('.hSpd span'),gear:q('.hGear'),tach:q('.tach i'),nos:q('.nos i'),mini:q('.mini').getContext('2d'),msg:q('.msg'),tag:q('.ptag')}})}
+function buildHuds(n){const box=$('huds');box.innerHTML='';box.className=n===2?'split':n>=3?'quad':'';
+ const out=Array.from({length:n},(_,i)=>{const d=$('hudT').content.firstElementChild.cloneNode(true);if(n===2)d.classList.add(i?'p2':'p1');if(n>=3)d.classList.add('q'+i);box.appendChild(d);const q=x=>d.querySelector(x);
+  return{pos:q('.hPos'),posOf:q('.hPosOf'),posBox:q('.posbox'),lap:q('.hLap'),time:q('.hTime span'),best:q('.hBest'),spd:q('.hSpd span'),gear:q('.hGear'),tach:q('.tach i'),nos:q('.nos i'),mini:q('.mini').getContext('2d'),msg:q('.msg'),tag:q('.ptag')}});
+ if(n===3){const d=document.createElement('div');d.className='hud q3 tv';box.appendChild(d);out.tv=d}
+ return out}
 
 /* ---------- story scenes ---------- */
 let talk=null;
@@ -530,6 +670,11 @@ function drawFace(id,g){const c=CHAR[id],f=(col,x,y,w,h)=>{g.fillStyle=col;g.fil
  if(c.acc==='chain'){f('#ffd23f',8,19,8,1);f('#ffd23f',11,20,2,2)}
  if(c.acc==='hoops'){f('#ffd23f',5,13,1,3);f('#ffd23f',18,13,1,3)}
  if(c.acc==='clip'){f('#ff2e88',16,5,2,2)}
+ if(c.acc==='headband'){f('#f4f4f4',6,6,12,2);f('#ff2030',11,6,2,2);f('#f4f4f4',4,7,2,3)}
+ if(c.acc==='aviators'){f('#c8a040',8,9,8,1);f('#203048',8,10,3,2);f('#203048',13,10,3,2);f('#7ad0ff',8,10,1,1);f('#7ad0ff',13,10,1,1)}
+ if(c.acc==='beard'){f(h,7,13,10,4);f(h,8,17,8,1);f('rgba(80,20,30,.7)',10,14,4,1)}
+ if(c.acc==='bandana'){f('#c81830',6,3,12,4);f('#fff',8,4,1,1);f('#fff',12,5,1,1);f('#fff',15,4,1,1);f('#c81830',17,6,3,2)}
+ if(c.hs==='helmet'){f('#e8e8f0',5,3,14,14);f('#c8c8d4',5,14,14,3);f('#0a0e18',7,8,10,4);f('#9ad8ff',8,9,3,1);f('#fff',4,6,1,8);f(c.top,10,17,4,2)}
 }
 function setLine(){const [who]=talk.lines[talk.i],c=CHAR[who];$('stage').style.setProperty('--tc',c.c);$('tName').textContent=c.n;$('tText').textContent='';drawFace(who,faceG);talk.shown=0;
  if(talk.who!==who){talk.cut=true;talk.who=who;talk.side=-talk.side}}
@@ -542,7 +687,7 @@ function cutscene(dt){
  talk.t+=dt;const [who,full]=talk.lines[talk.i];
  if(talk.shown<full.length){const b=talk.shown|0;talk.shown=Math.min(full.length,talk.shown+dt*48);const a=talk.shown|0;if(a!==b){$('tText').textContent=full.slice(0,a);if(a%3===0&&full[a-1]!==' ')beep(620+Math.random()*240,.025,'square',.035)}}
  $('tNext').style.visibility=talk.shown>=full.length?'visible':'hidden';
- const car=who==='neil'?pl:racers.find(r=>r.id===who)||(mode==='results'?pl:null);
+ const car=who==='neil'?pl:racers.find(r=>r.id===who)||(who==='minh'&&racers.find(r=>r.id==='phantom'))||(mode==='results'?pl:null);
  let tx,ty,tz,lx,ly,lz;
  if(car&&car.m){const p=car.m.g.position,h=car.m.g.rotation.y+talk.side*(.75+Math.sin(talk.t*.25)*.12);tx=p.x+Math.sin(h)*7.6;tz=p.z+Math.cos(h)*7.6;ty=2.1;lx=p.x;ly=1.05;lz=p.z}
  else{const a=trk.P[0],T=trk.T[0],Rr=trk.R[0],o=Math.sin(talk.t*.2)*8;tx=a.x-T.x*50+Rr.x*o;tz=a.z-T.z*50+Rr.z*o;ty=8;lx=a.x-T.x*14;ly=1;lz=a.z-T.z*14}
@@ -607,12 +752,13 @@ function lapCross(c){
  else if(c.lap===sess.laps-1&&c.lap>0){flash(c,'FINAL LAP',1.8);beep(660,.25);if(ev)chatter('kim','final',true)}
  else if(c.lap>0)flash(c,'LAP '+(c.lap+1),1.2);
 }
+let hBest=0,hAllDone=false;
 function stepAI(a,dt,go){
  const {N,sp,L}=trk;
  if(go){
   const i=Math.floor(a.s/sp)%N;let tgt=a.prof[(i+4)%N];
-  const gap=prog(a)-prog(pl);
-  if(!pl.done){if(gap>110)tgt*=.93;else if(gap<-110)tgt*=1.07}
+  const gap=prog(a)-hBest;
+  if(!hAllDone){if(gap>110)tgt*=.93;else if(gap<-110)tgt*=1.07}
   if(a.done)tgt=Math.min(tgt,14);
   for(const o of racers){if(o===a)continue;const ds=prog(o)-prog(a),ol=o.ai?o.lane:o.offL||0,ov=o.ai?o.v:o.fwd;
    if(ds>0&&ds<16&&Math.abs(ol-a.lane)<2.8&&ov<a.v+1){const cand=[-6.5,-2.2,2.2,6.5].filter(l=>Math.abs(l-ol)>3.2).sort((p,q)=>Math.abs(p-a.lane)-Math.abs(q-a.lane));if(cand.length)a.laneT=cand[0];if(ds<8)tgt=Math.min(tgt,ov)}}
@@ -631,10 +777,17 @@ function poseCar(c,x,z,h,v,dt,steer,lat,acc,brake,nos){
 }
 function chaseCam(c,dt){
  let dh=c.h-c.camH;dh=Math.atan2(Math.sin(dh),Math.cos(dh));c.camH+=dh*Math.min(1,dt*5);
- const cam=c.cam,tx=c.x-Math.sin(c.camH)*8.6,tz=c.z-Math.cos(c.camH)*8.6,k=1-Math.exp(-dt*10),two=hums.length>1;
+ const cam=c.cam,tx=c.x-Math.sin(c.camH)*8.6,tz=c.z-Math.cos(c.camH)*8.6,k=1-Math.exp(-dt*10),two=hums.length===2;
  cam.position.x+=(tx-cam.position.x)*k;cam.position.z+=(tz-cam.position.z)*k;cam.position.y+=(3.2-cam.position.y)*k;
  cam.lookAt(c.x+Math.sin(c.h)*5,1.3,c.z+Math.cos(c.h)*5);
  cam.fov=(two?44:64)+Math.abs(c.fwd)*(two?.14:.2)+(c.nosOn?6:0);
+}
+function tvStep(order,dt){
+ const {P,R,N,sp}=trk,ld=order[0],li=ld.ai?Math.floor(ld.s/sp)%N:ld.idx,lx=ld.ai?ld.px:ld.x,lz=ld.ai?ld.pz:ld.z;
+ const ahead=((tv.idx-li)%N+N)%N;
+ if(tv.idx<0||ahead>N/2||ahead<2){tv.idx=(li+Math.round(70/sp))%N;tv.side=Math.random()<.5?-1:1}
+ const p=P[tv.idx],r=R[tv.idx];tvCam.position.set(p.x+r.x*tv.side*(HW+5),5.5,p.z+r.z*tv.side*(HW+5));tvCam.lookAt(lx,1,lz);tvCam.fov=Math.max(18,Math.min(60,1600/Math.max(10,Math.hypot(tvCam.position.x-lx,tvCam.position.z-lz))));
+ tv.t-=dt;if(tv.t<=0){tv.t=.3;tv.el.innerHTML=`<b>TV &middot; LIVE</b><ol>${order.slice(0,8).map(r=>`<li style="color:${r.ai?'#fff':r.mcol}">${r.ai?CHAR[r.id].n.split(' ')[0].replace(/"/g,''):'P'+(r.pn+1)}</li>`).join('')}</ol>`}
 }
 
 /* ---------- HUD ---------- */
@@ -675,29 +828,45 @@ let lastThud=0;function thud(v){if(performance.now()-lastThud<200)return;lastThu
 /* ---------- menus ---------- */
 const panels=['story','menu','events','garage','setup','help','results','pause'];
 function showPanel(id){panels.forEach(p=>$(p).hidden=p!==id);$('title').style.display=id==='title'?'flex':'none';
- if(id==='menu')$('menuInfo').innerHTML=`Cash <span class="cash">$${save.cash.toLocaleString()}</span><br>Driving the ${carById(save.car).name}`;
+ if(id==='menu')$('menuInfo').innerHTML=`Cash <span class="cash">$${save.cash.toLocaleString()}</span> &middot; Story: chapter ${Math.min(20,save.unlocked)} of 20${save.best[19]===1?' &#9733;':''}<br>Driving the ${carById(save.car).name}`;
  if(id==='events')renderEvents();if(id==='garage'){gsel=save.car;renderGarage()}if(id==='setup')renderSetup();
- const f=id&&($(id).querySelector('[data-race]:not(:disabled),[data-tt],[data-vs]')||$(id).querySelector('.btn:not(:disabled)'));if(f)setTimeout(()=>f.focus({preventScroll:true}),30);
+ const f=id&&(id==='events'?$(id).querySelector(`[data-race="${Math.min(save.unlocked,20)-1}"]`):$(id).querySelector('[data-race]:not(:disabled),[data-tt],[data-lgo]')||$(id).querySelector('.btn:not(:disabled)'));if(f)setTimeout(()=>{f.focus({preventScroll:true});if(id==='events')f.scrollIntoView({block:'center'})},30);
 }
 function keepFocus(fn){const a=document.activeElement,ds=a&&a.dataset?JSON.stringify(a.dataset):'{}';fn();if(ds!=='{}'){const b=[...document.querySelectorAll('#stage .btn')].find(x=>JSON.stringify(x.dataset)===ds);b&&b.focus({preventScroll:true})}}
-function goMenu(){mode='menu';raceUI(false);$('radio').hidden=true;$('stage').classList.remove('split2');clearRacers();if(!world||world.ti!==1||world.wx!=='night')buildWorld(1,'night');setPreview(save.car);showPanel('menu')}
+function goMenu(){mode='menu';raceUI(false);$('radio').hidden=true;$('stage').classList.remove('split2','quad');setRes(320,240);clearRacers();if(!world||world.ti!==1||world.wx!=='night')buildWorld(1,'night');setPreview(save.car);showPanel('menu')}
 const wxRow=()=>`<p class="lbl">CONDITIONS</p><div class="row">${Object.keys(WX).map(k=>`<button class="btn ${save.wx===k?'sel':''}" data-wx="${k}">${WX[k].n.toUpperCase()}</button>`).join('')}</div>`;
 function renderEvents(){
- const e=$('events'),rain=save.wx==='rain';
- e.innerHTML=`<h2>Pick a race</h2><p class="dim">Cash <span class="cash">$${save.cash.toLocaleString()}</span> &middot; win 1st place to unlock the next race</p>${wxRow()}${rain?'<p class="dim">Rain: slippery for everyone, prize +25%</p>':''}`+
- EVENTS.map((v,i)=>{const lock=i>=save.unlocked,rv=RIVALS[v.line[0]],b=save.best[i],prize=Math.round(v.prize*(rain?1.25:1));
-  return `<button class="btn" data-race="${i}" ${lock?'disabled':''}><span>${lock?'LOCKED &middot; ':''}${v.name}<br><small class="dim">${v.laps} laps &middot; 1st pays $${prize.toLocaleString()}${b?' &middot; best finish: '+ORD[b-1]:''}</small></span><span>&raquo;</span></button>${lock?'':`<p class="say"><b>${rv.name}:</b> &ldquo;${v.line[1]}&rdquo;</p>`}`}).join('')+
+ const e=$('events'),next=Math.min(save.unlocked,20)-1;
+ e.innerHTML=`<h2>Story &middot; 20 chapters</h2><p class="dim">Cash <span class="cash">$${save.cash.toLocaleString()}</span> &middot; win 1st place to unlock the next chapter</p>`+
+ CHAPTERS.map((v,i)=>{const lock=i>=save.unlocked,rv=CHAR[v.line[0]],b=save.best[i];
+  if(lock)return `<button class="btn" data-race="${i}" disabled><span>LOCKED &middot; Chapter ${i+1}${v.final?' &middot; THE FINAL RACE':''}</span></button>`;
+  return `<button class="btn" data-race="${i}"><span>CH ${i+1} &middot; ${v.n}<br><small class="dim">${TNAMES[v.t]} &middot; ${v.laps} laps &middot; ${WX[v.wx].n} &middot; ${v.r.length+1} cars &middot; 1st pays $${v.prize.toLocaleString()}${b?' &middot; best: '+ORD[b-1]:''}</small></span><span>&raquo;</span></button>${i===next?`<p class="say"><b>${rv.n}:</b> &ldquo;${v.line[1]}&rdquo;</p>`:''}`}).join('')+
  `<button class="btn" data-go="menu">&laquo; BACK</button>`;
 }
-let setupType='tt';const vsCars=['kaz','ron'];
-function renderSetup(){const tt=setupType==='tt';
- $('setup').innerHTML=`<h2>${tt?'Time trial':'2 player versus'}</h2>
- <p class="dim">${tt?'Race the clock in Neil\'s car. Your best lap on each track is saved, and next time its ghost races you.':'Split screen, 3 laps, both cars stock with no upgrades. P1: WASD, Q drift, E nitrous. P2: arrow keys, / drift, Right Shift nitrous. Or use two controllers.'}</p>
+let setupType='tt';
+const TTHEME={city:'City',industrial:'Airport',desert:'Desert',canyon:'Canyon',lake:'Lake'};
+function renderSetup(){
+ const s=$('setup');
+ if(setupType==='tt'){
+  s.innerHTML=`<h2>Time trial</h2><p class="dim">Race the clock in Neil's car. Your best lap on each track is saved, and next time its ghost races you.</p>${wxRow()}
+  <p class="lbl">PICK A TRACK TO START</p>
+  ${TRACKS.map((t,i)=>{const r=save.tt[i];return `<button class="btn" data-tt="${i}"><span>${TNAMES[i]} <small class="dim">&middot; ${TTHEME[t.theme]}</small>${r?'<br><small class="dim">Record '+fmt(r.t)+' &middot; ghost saved</small>':''}</span><span>&raquo;</span></button>`}).join('')}
+  <button class="btn" data-go="menu">&laquo; BACK</button>`;return}
+ const l=save.loc,sk={.9:'EASY',1:'MEDIUM',1.08:'HARD'};
+ s.innerHTML=`<h2>Local race</h2>
+ <p class="dim">1 to 4 players, split screen, every car stock. P1 <kbd>WASD</kbd> <kbd>Q</kbd> drift <kbd>E</kbd> nitrous &middot; P2 arrows <kbd>/</kbd> drift <kbd>R-SHIFT</kbd> nitrous &middot; P3 and P4 need controllers. Controller 1 drives P1, controller 2 drives P2, and so on.</p>
+ <p class="lbl">PLAYERS</p><div class="row">${[1,2,3,4].map(n=>`<button class="btn ${l.n===n?'sel':''}" data-ln="${n}">${n}P</button>`).join('')}</div>
+ ${l.p.slice(0,l.n).map((p,i)=>`<p class="lbl" style="color:${PCOL[i]}">PLAYER ${i+1}</p><div class="row prow"><canvas class="pf" width="24" height="24" data-pf="${i}" style="border-color:${PCOL[i]}"></canvas><button class="btn" data-lr="${i}"><span>${CHAR[p.r].n}</span><span>&rsaquo;</span></button><button class="btn" data-lc="${i}"><span>${carById(p.car).name}</span><span>&rsaquo;</span></button></div>`).join('')}
+ <p class="lbl">TRACK</p><button class="btn" data-lt="1"><span>${TNAMES[l.track]} <small class="dim">&middot; ${TTHEME[TRACKS[l.track].theme]}</small></span><span>&rsaquo;</span></button>
+ <p class="lbl">LAPS</p><div class="row">${[2,3,5].map(n=>`<button class="btn ${l.laps===n?'sel':''}" data-ll="${n}">${n}</button>`).join('')}</div>
+ <p class="lbl">CPU RIVALS</p><div class="row">${[0,1,2,3,4].map(n=>`<button class="btn ${l.cpu===n?'sel':''}" data-lcpu="${n}">${n}</button>`).join('')}</div>
+ <p class="lbl">CPU SKILL</p><div class="row">${Object.keys(sk).map(k=>`<button class="btn ${l.skill===+k?'sel':''}" data-lsk="${k}">${sk[k]}</button>`).join('')}</div>
  ${wxRow()}
- ${tt?'':[0,1].map(p=>`<p class="lbl">PLAYER ${p+1} CAR</p><div class="row">${CARS.map(c=>`<button class="btn ${vsCars[p]===c.id?'sel':''}" data-vscar="${p}:${c.id}">${c.id.toUpperCase()}</button>`).join('')}</div>`).join('')}
- <p class="lbl">PICK A TRACK TO START</p>
- ${TRACKS.map((t,i)=>{const r=tt&&save.tt[i];return `<button class="btn" data-${tt?'tt':'vs'}="${i}"><span>${TNAMES[i]}${r?'<br><small class="dim">Record '+fmt(r.t)+' &middot; ghost saved</small>':''}</span><span>&raquo;</span></button>`}).join('')}
- <button class="btn" data-go="menu">&laquo; BACK</button>`}
+ <button class="btn" data-lgo="1"><span>START RACE</span><span>&raquo;</span></button>
+ <button class="btn" data-go="menu">&laquo; BACK</button>`;
+ s.querySelectorAll('[data-pf]').forEach(c=>drawFace(l.p[+c.dataset.pf].r,c.getContext('2d')));
+}
+function nextRacer(i){const l=save.loc,used=l.p.slice(0,l.n).filter((_,j)=>j!==i).map(p=>p.r);let k=ROSTER.indexOf(l.p[i].r);for(let n=0;n<ROSTER.length;n++){k=(k+1)%ROSTER.length;if(!used.includes(ROSTER[k]))break}l.p[i].r=ROSTER[k];l.p[i].car=RIVALS[ROSTER[k]].car}
 let gsel='kaz';
 const hex=n=>'#'+n.toString(16).padStart(6,'0');
 function renderGarage(){
@@ -706,7 +875,7 @@ function renderGarage(){
  $('garage').innerHTML=`<h2>Garage</h2><p>Cash <span class="cash">$${save.cash.toLocaleString()}</span></p>
  <div class="row">${CARS.map(k=>`<button class="btn ${k.id===gsel?'sel':''}" data-car="${k.id}">${k.id.toUpperCase()}</button>`).join('')}</div>
  <p><b>${c.name}</b><br><span class="dim">${c.blurb}</span></p>
- ${bar('POWER',st.acc,20)}${bar('TOP SPD',st.top,90)}${bar('GRIP',st.grip,20)}${bar('NITROUS',st.nos,7)}
+ ${bar('POWER',st.acc,22)}${bar('TOP SPD',st.top,100)}${bar('GRIP',st.grip,22)}${bar('NITROUS',st.nos,7)}
  <p class="dim">Top speed about ${Math.round(st.top*2.237)} mph</p>
  ${own?(save.car===gsel?'<p class="cash">&#9733; Neil is driving this one</p>':`<button class="btn" data-use="${gsel}">DRIVE THIS CAR</button>`):`<button class="btn" data-buy="${gsel}" ${save.cash<c.price?'disabled':''}>BUY &middot; $${c.price.toLocaleString()}</button>`}
  ${own?UPS.map((up,k)=>{const lv=u[k],max=lv>=3,cost=up.cost[lv];return `<button class="btn" data-up="${k}" ${max||save.cash<cost?'disabled':''}><span>${up.n} Lv ${lv}/3</span><span>${max?'MAX':'$'+cost.toLocaleString()}</span></button>`}).join(''):''}
@@ -718,42 +887,51 @@ function renderGarage(){
 function setPreview(id){if(preview&&preview.g.parent===scene)scene.remove(preview.g);const pt=paintOf(id);preview=makeCar(id,pt.c,pt.g,pt.s);preview.g.position.copy(trk.P[6]);preview.g.rotation.y=Math.atan2(trk.T[6].x,trk.T[6].z);scene.add(preview.g)}
 function results(){
  mode='results';preview=pl.m;raceUI(false);$('radio').hidden=true;
- const again='<button class="btn" data-again="1">'+(sess.type==='vs'?'REMATCH':'RACE AGAIN')+'</button>';
+ const again='<button class="btn" data-again="1">'+(sess.type==='local'?'REMATCH':'RACE AGAIN')+'</button>';
  if(sess.type==='tt'){const rec=save.tt[sess.track];
   $('results').innerHTML=`<h2>${sess.newRec?'New record!':'Time trial'}</h2><p>${TNAMES[sess.track]} &middot; ${WX[sess.wx].n}</p>
   <p>Best lap this run <span class="cash">${fmt(pl.bestLap)}</span><br>Track record <span class="cash">${fmt(rec&&rec.t)}</span></p>
   <p class="dim">Your record lap is saved as a ghost car. Next time, it races you.</p>
   <div class="row">${again}<button class="btn" data-mode="tt">TRACKS</button><button class="btn" data-go="menu">MENU</button></div>`;
   return showPanel('results')}
- if(sess.type==='vs'){const order=sortOrder(hums),w=order[0];
-  $('results').innerHTML=`<h2>${w.done?w.name+' wins!':'Nobody finished'}</h2><p>${TNAMES[sess.track]} &middot; ${WX[sess.wx].n}</p>
-  <table>${order.map((r,i)=>`<tr class="${i===0&&r.done?'me':''}"><td>${ORD[i]}</td><td>${r.name}</td><td>${r.bestLap!=null?'best lap '+fmt(r.bestLap):''}</td><td>${r.done?fmt(r.ft):'DNF'}</td></tr>`).join('')}</table>
-  <div class="row">${again}<button class="btn" data-mode="vs">SETUP</button><button class="btn" data-go="menu">MENU</button></div>`;
+ if(sess.type==='local'){const order=sortOrder(racers),w=order[0],multi=hums.length>1,tag=r=>r.ai?'CPU':multi?'P'+(r.pn+1):'YOU';
+  const wn=w.done?(w.ai?w.name:(multi?'P'+(w.pn+1)+' ':'')+w.name)+' wins!':'Nobody finished';
+  $('results').innerHTML=`<h2>${wn}</h2><p>${TNAMES[sess.track]} &middot; ${sess.laps} laps &middot; ${WX[sess.wx].n}</p>
+  <table>${order.map((r,i)=>`<tr class="${r.ai?'':'me'}"${r.ai?'':` style="--pc:${r.mcol}"`}><td>${ORD[i]}</td><td>${tag(r)}</td><td>${r.name}</td><td>${r.done?fmt(r.ft):'DNF'}</td></tr>`).join('')}</table>
+  <div class="row">${again}<button class="btn" data-mode="local">SETUP</button><button class="btn" data-go="menu">MENU</button></div>`;
   return showPanel('results')}
  const order=sortOrder(racers),wasChamp=save.best[ev.i]===1;
- const place=order.indexOf(pl)+1,pay=Math.round(ev.prize*(sess.wx==='rain'?1.25:1)*[1,.45,.2,.08][place-1]/100)*100;
+ const place=order.indexOf(pl)+1,pay=Math.round(ev.prize*([1,.45,.25,.15,.1,.07,.05,.03][place-1]||0)/100)*100;
  save.cash+=pay;if(!save.best[ev.i]||place<save.best[ev.i])save.best[ev.i]=place;
  let extra='';
- if(place===1&&ev.i+1>=save.unlocked&&ev.i+1<EVENTS.length){save.unlocked=ev.i+2;extra=`<p class="cash">New race unlocked: ${EVENTS[ev.i+1].name}</p>`}
- if(place===1&&ev.i===2)extra=`<p class="say">Vince tosses Neil his lucky dice. &ldquo;Strip's yours, kid.&rdquo; Neil Tran is the new King of the Strip.</p>`;
+ if(place===1&&ev.i+1>=save.unlocked&&ev.i+1<CHAPTERS.length){save.unlocked=ev.i+2;extra=`<p class="cash">Chapter ${ev.i+2} unlocked: ${CHAPTERS[ev.i+1].n}</p>`}
+ if(place===1&&ev.final){const gift=!save.owned.includes('cor');if(gift)save.owned.push('cor');
+  extra=`<p class="say">NEIL TRAN WINS THE NEON CROWN. Uncle Minh hands him the keys to the Phantom's white Corsair.${gift?' (The Corsair XR is in your garage.)':''}</p><p class="cash">THE END &middot; Thanks for playing!</p>`;
+  if(gift){save.paint=save.paint||{};save.paint.cor={c:0xf0f0f0,g:0x9ad8ff}}}
  else if(place>1)extra+=`<p class="dim">Tip: upgrade in the garage, brake earlier, and save nitrous for the long straights.</p>`;
  persist();
- $('results').innerHTML=`<h2>${place===1?'You win!':ORD[place-1]+' place'}</h2>
+ $('results').innerHTML=`<h2>${place===1?(ev.final?'Champion!':'You win!'):ORD[place-1]+' place'}</h2><p class="dim">Chapter ${ev.i+1} &middot; ${ev.n}</p>
  <table>${order.map((r,i)=>`<tr class="${r===pl?'me':''}"><td>${ORD[i]}</td><td>${r.name}</td><td>${r.done?fmt(r.ft):'--'}</td></tr>`).join('')}</table>
  <p>Best lap ${fmt(pl.bestLap)} &middot; Prize <span class="cash">$${pay.toLocaleString()}</span> &middot; Cash <span class="cash">$${save.cash.toLocaleString()}</span></p>${extra}
- <div class="row">${again}<button class="btn" data-go="garage">GARAGE</button><button class="btn" data-go="events">RACES</button></div>`;
- const post=place===1?(wasChamp?STORY.win2[ev.i]:STORY.win[ev.i]):STORY.lose[ev.i].concat([['kim',TIPS[(Math.random()*TIPS.length)|0]]]);
+ <div class="row">${again}<button class="btn" data-go="garage">GARAGE</button><button class="btn" data-go="events">CHAPTERS</button></div>`;
+ const r0=ev.r[0][0],post=place===1?(wasChamp?[[r0,CHAT[r0].passed[(Math.random()*3)|0]]]:ev.win):ev.lose.concat([['kim',TIPS[(Math.random()*TIPS.length)|0]]]);
  playTalk(post,()=>showPanel('results'));
 }
-$('stage').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;audioOn();const d=b.dataset;
+$('stage').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;audioOn();const d=b.dataset,l=save.loc,re=()=>{persist();keepFocus(renderSetup);beep(440,.05)};
  if(d.go){if(mode!=='menu')goMenu();if(d.go==='story')showPanel('story');else showPanel(d.go);beep(520,.06)}
  else if(d.mode){if(mode!=='menu')goMenu();setupType=d.mode;showPanel('setup');beep(520,.06)}
  else if(d.race)startStory(+d.race);
  else if(d.tt){sess={type:'tt',track:+d.tt,laps:3,wx:save.wx};startSession()}
- else if(d.vs){sess={type:'vs',track:+d.vs,laps:3,wx:save.wx,cars:vsCars.slice()};startSession()}
- else if(d.again)startSession();
- else if(d.wx){save.wx=d.wx;persist();keepFocus(()=>$('events').hidden?renderSetup():renderEvents());beep(440,.05)}
- else if(d.vscar){const [p,id]=d.vscar.split(':');vsCars[+p]=id;keepFocus(renderSetup);beep(440,.05)}
+ else if(d.lgo)startLocal();
+ else if(d.again){if(sess.type==='local')sess.cpuIds=null;startSession()}
+ else if(d.wx){save.wx=d.wx;persist();keepFocus(renderSetup);beep(440,.05)}
+ else if(d.ln){l.n=+d.ln;for(let i=1;i<l.n;i++)if(l.p.slice(0,i).some(p=>p.r===l.p[i].r))nextRacer(i);re()}
+ else if(d.lr){nextRacer(+d.lr);re()}
+ else if(d.lc){const p=l.p[+d.lc];p.car=CARS[(CARS.findIndex(c=>c.id===p.car)+1)%CARS.length].id;re()}
+ else if(d.lt){l.track=(l.track+1)%TRACKS.length;re()}
+ else if(d.ll){l.laps=+d.ll;re()}
+ else if(d.lcpu){l.cpu=+d.lcpu;re()}
+ else if(d.lsk){l.skill=+d.lsk;re()}
  else if(d.car){gsel=d.car;keepFocus(renderGarage);beep(440,.05)}
  else if(d.buy){const c=carById(d.buy);if(save.cash>=c.price){save.cash-=c.price;save.owned.push(c.id);save.car=c.id;persist();keepFocus(renderGarage);beep(990,.15)}}
  else if(d.use){save.car=d.use;persist();keepFocus(renderGarage);beep(660,.08)}
@@ -774,7 +952,7 @@ document.querySelectorAll('#touch button').forEach(b=>{const k=b.dataset.k;b.add
 
 /* ---------- gamepads ---------- */
 const mkGP=()=>({gas:0,brk:0,steer:0,hb:false,nos:false});
-const GPS=[mkGP(),mkGP()];let gpPrev={},gpNavT=0,gpHeld=false;
+const GPS=[mkGP(),mkGP(),mkGP(),mkGP()];let gpPrev={},gpNavT=0,gpHeld=false;
 function navButtons(){return[...document.querySelectorAll('#stage .btn')].filter(b=>b.offsetParent&&!b.disabled&&b.getClientRects().length)}
 function moveFocus(d){const l=navButtons();if(!l.length)return;let i=l.indexOf(document.activeElement);i=i<0?0:(i+d+l.length)%l.length;l[i].focus({preventScroll:true});l[i].scrollIntoView({block:'nearest'});beep(330,.03)}
 function padBack(){if(paused)return togglePause();const vis=panels.find(p=>!$(p).hidden);if(!vis)return;if(vis==='story')return $('storyGo').click();const b=$(vis).querySelector('[data-go=menu]');if(b)b.click();else if(vis==='results'){const e=$('results').querySelector('[data-go=events],[data-mode]');e&&e.click()}}
@@ -785,7 +963,7 @@ function pollPad(dt){
  pads.forEach((gp,pi)=>{
   const v=i=>{const b=gp.buttons[i];return b?(b.value||(b.pressed?1:0)):0},on=i=>v(i)>.4,prev=gpPrev[gp.index]||[];
   let ax=gp.axes[0]||0;ax=Math.abs(ax)<.15?0:Math.sign(ax)*(Math.abs(ax)-.15)/.85;const ay=gp.axes[1]||0;
-  if(pi<2){const g=GPS[pi];g.steer=Math.max(-1,Math.min(1,ax+(on(15)?1:0)-(on(14)?1:0)));g.gas=Math.max(v(7),v(0));g.brk=Math.max(v(6),v(2));g.hb=on(1);g.nos=on(3)||on(5)}
+  if(pi<4){const g=GPS[pi];g.steer=Math.max(-1,Math.min(1,ax+(on(15)?1:0)-(on(14)?1:0)));g.gas=Math.max(v(7),v(0));g.brk=Math.max(v(6),v(2));g.hb=on(1);g.nos=on(3)||on(5)}
   [0,1,2,8,9,15].forEach(b=>{if(on(b)&&!prev[b])E[b]=1});
   const d=(on(13)||on(15)||ay>.5||ax>.5)?1:(on(12)||on(14)||ay<-.5||ax<-.5)?-1:0;if(d)nav=d;
   gpPrev[gp.index]=gp.buttons.map((b,i)=>on(i));
@@ -804,12 +982,15 @@ addEventListener('gamepadconnected',()=>{$('padNote').textContent='CONTROLLER RE
 /* ---------- main loop ---------- */
 buildWorld(1,'night');
 let last=performance.now(),tAcc=0;
+function view(cam,x,y,w,h){renderer.setViewport(x,y,w,h);renderer.setScissor(x,y,w,h);cam.aspect=w/h;cam.updateProjectionMatrix();world.sky.position.copy(cam.position);if(world.rain)world.rain.position.set(cam.position.x,0,cam.position.z);renderer.render(scene,cam)}
 function render(){
- if(mode==='race'&&hums.length===2&&!talk){
+ const n=hums.length;
+ if(mode==='race'&&n>1&&!talk){
   renderer.setScissorTest(true);
-  hums.forEach((c,i)=>{const y=i?0:H/2;renderer.setViewport(0,y,W,H/2);renderer.setScissor(0,y,W,H/2);c.cam.aspect=W/(H/2);c.cam.updateProjectionMatrix();world.sky.position.copy(c.cam.position);renderer.render(scene,c.cam)});
+  if(n===2)hums.forEach((c,i)=>view(c.cam,0,i?0:H/2,W,H/2));
+  else for(let i=0;i<4;i++){const c=hums[i],x=i%2?W/2:0,y=i<2?H/2:0;if(c)view(c.cam,x,y,W/2,H/2);else if(tv)view(tvCam,x,y,W/2,H/2)}
   renderer.setScissorTest(false);renderer.setViewport(0,0,W,H);
- }else{camera.aspect=W/H;camera.updateProjectionMatrix();world.sky.position.copy(camera.position);renderer.render(scene,camera)}
+ }else{renderer.setViewport(0,0,W,H);view(camera,0,0,W,H)}
 }
 function frame(now){
  requestAnimationFrame(frame);
@@ -825,7 +1006,7 @@ function frame(now){
   else if(preview){const p=preview.g.position,gar=!$('garage').hidden,rad=gar?7.5:10;camera.position.set(p.x+Math.sin(orbit)*rad,gar?2.6:3.5,p.z+Math.cos(orbit)*rad);camera.lookAt(p.x,gar?.9:1.2,p.z)}
   camera.fov=66;if(mode==='menu'&&!$('garage').hidden)camera.setViewOffset(W,H,W*.24,0,W,H);else camera.clearViewOffset();
  }
- if(world.rain&&!paused){const c=hums.length===2&&mode==='race'?{x:(hums[0].x+hums[1].x)/2,z:(hums[0].z+hums[1].z)/2}:camera.position,r=world.rain,a=r.geometry.attributes.position,p=a.array;r.position.set(c.x,0,c.z);for(let i=0;i<p.length;i+=6){p[i+1]-=dt*40;p[i+4]-=dt*40;if(p[i+1]<0){p[i+1]+=45;p[i+4]+=45}}a.needsUpdate=true}
+ if(world.rain&&!paused){const a=world.rain.geometry.attributes.position,p=a.array;for(let i=0;i<p.length;i+=6){p[i+1]-=dt*40;p[i+4]-=dt*40;if(p[i+1]<0){p[i+1]+=45;p[i+4]+=45}}a.needsUpdate=true}
  if(eng)eng.rg.gain.setTargetAtTime(world.rain&&!muted&&mode!=='title'?.05:0,ac.currentTime,.3);
  render();
 }
@@ -834,7 +1015,8 @@ function race(dt){
  if(!go){const before=Math.ceil(countT);countT-=dt;const after=Math.ceil(countT);if(after!==before){hums.forEach(c=>flash(c,after>0?String(after):'GO!',1));beep(after>0?440:880,after>0?.18:.4)}}
  else raceT+=dt;
  hums.forEach(c=>stepHuman(c,dt,go));
- if(hums.length===2){const [a,b]=hums,dx=a.x-b.x,dz=a.z-b.z,d=Math.hypot(dx,dz);if(d<3.4&&d>.01){const nx=dx/d,nz=dz/d,push=(3.4-d)/2;a.x+=nx*push;a.z+=nz*push;b.x-=nx*push;b.z-=nz*push;const rel=(a.vx-b.vx)*nx+(a.vz-b.vz)*nz;if(rel<0){const j=rel*.5;a.vx-=nx*j;a.vz-=nz*j;b.vx+=nx*j;b.vz+=nz*j;if(rel<-3)thud(-rel)}}}
+ for(let i=0;i<hums.length;i++)for(let j=i+1;j<hums.length;j++){const a=hums[i],b=hums[j],dx=a.x-b.x,dz=a.z-b.z,d=Math.hypot(dx,dz);if(d<3.4&&d>.01){const nx=dx/d,nz=dz/d,push=(3.4-d)/2;a.x+=nx*push;a.z+=nz*push;b.x-=nx*push;b.z-=nz*push;const rel=(a.vx-b.vx)*nx+(a.vz-b.vz)*nz;if(rel<0){const k=rel*.5;a.vx-=nx*k;a.vz-=nz*k;b.vx+=nx*k;b.vz+=nz*k;if(rel<-3)thud(-rel)}}}
+ hAllDone=hums.every(c=>c.done);hBest=Math.max(...hums.filter(c=>!c.done).map(prog),-1e9);
  racers.forEach(a=>{if(a.ai){stepAI(a,dt,go);poseCar(a,a.px,a.pz,a.ph,a.v,dt,(a.laneT-a.lane)*-.1,0,0,false,false)}});
  hums.forEach(c=>poseCar(c,c.x,c.z,c.h,c.fwd,dt,c.steer,c.lat,c.accel,c.braking,c.nosOn));
  if(ghost){const g=ghost.rec,gm=ghost.m.g;gm.visible=false;if(g&&ghost.t0!=null&&!pl.done){const t=(raceT-ghost.t0)/.1,k=Math.floor(t),n=g.length/3;if(k+1<n){const f=t-k,a=k*3,b=a+3,dh=Math.atan2(Math.sin(g[b+2]-g[a+2]),Math.cos(g[b+2]-g[a+2]));gm.position.set(g[a]+(g[b]-g[a])*f,0,g[a+1]+(g[b+1]-g[a+1])*f);gm.rotation.y=g[a+2]+dh*f;gm.visible=true}}}
@@ -845,12 +1027,13 @@ function race(dt){
   c.msgT-=dt;if(c.msgT<=0)c.hud.msg.textContent='';
   chaseCam(c,dt);hudFor(c,order);
  });
+ if(tv)tvStep(order,dt);
  if(ev&&!sess.led&&raceT>8&&pl.pos===1){sess.led=true;chatter('kim','lead')}
  radioT-=dt;if(radioT<=0)$('radio').hidden=true;
  const g=gearOf(pl);scrape=Math.max(0,scrape-dt*3);
  setEngine(g.rpm,.3+.7*(pl.thrA||0),Math.max(scrape,(Math.abs(pl.lat)-2.5)*.03));
  const allDone=hums.every(c=>c.done);
- if(sess.type==='vs'&&!allDone&&hums.some(c=>c.done)){vsT+=dt;if(vsT>15)finishT=99}
+ if(hums.length>1&&!allDone&&hums.some(c=>c.done)){vsT+=dt;if(vsT>15)finishT=99}
  if(allDone||finishT>=99){finishT+=dt;if(finishT>3.2)results()}
 }
 requestAnimationFrame(frame);
