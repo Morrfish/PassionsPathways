@@ -284,7 +284,8 @@ NEW_NPCS += [(ids, nid, name, battles, npc_designs.design_text(name)) for ids, n
 # ---------------------------------------------------------------------------
 # Big story moments (full-screen keyframes shown behind the dialogue; the game adds shake, flashes, zooms and particles)
 # (id, title, where in the story, picture)
-# SP-PRO-01, -03 and -06 reuse the opening panels OPN-09, OPN-10 and OPN-11 (already drawn), so they have no prompt here.
+# SP-PRO-01, -03 and -06 reuse the opening panels OPN-09, OPN-10 and OPN-11, so they have no prompt here.
+# OPN-09 and OPN-10 are being redrawn (owner 2026-12-03): female Professor, wrecked room, correct pen grip.
 # ---------------------------------------------------------------------------
 MOMENTS = [
     ("SP-SAK-08", "Master Oboro returns", "SAK-M03 (Kagemori Forest)", "a misty bamboo clearing: a white pencil-sketch old ninja woman on a log, holding a teacup, floods back into color from her feet up as a drop of glowing ink touches her; three tiny ninja kids leap toward her for a hug"),
@@ -307,9 +308,9 @@ MOMENTS = [
     ("SP-SAK-25", "Shoukai's Crest", "the Training Montage (Ichiban Steps summit)", "sunrise at the top of a thousand stone steps: a red scarf tied to the last stone lantern flutters in the wind, holding a glowing golden crest; golden light floods over the mountains and clouds"),
     ("SP-SAK-26", "Shoukai lands", "SAK-T1 (Shoukai's Trial)", "a huge white winged lion with a flowing red scarf and a glowing emblem on its chest lands on a mountain summit at sunrise, petals and wind swirling, the sun behind it like a halo, roaring"),
     ("SP-SAK-27", "Maouryn's tower", "SAK-T2 (Maouryn's Trial)", "night on a pagoda roof opened to the sky: a floating dark violet crown and a pair of crimson eyes in the storm clouds, a horned shadow beast in a royal cape rising behind, purple lightning"),
-    ("SP-PRO-02", "The Editor lands", "PRO-M03", "low angle: a tall thin figure in an immaculate white suit and long white gloves lands silently in the broken library, a smooth mask like a blank sheet of paper with one folded corner and two thin eye slits, holding a giant red fountain pen like a spear; grey-hooded grunts kneel around him"),
-    ("SP-PRO-04", "The classic partners turn to sketches", "PRO-M03", "three small starter creatures (a little fire one, a little water one, a little grass one) flicker into flat white pencil sketches with no colour and bolt out of an open library door, scared; a fourth small yellow static fluffball dives into a child's bag"),
-    ("SP-PRO-05", "The Index Page is taken", "PRO-M03", "close-up: a white-gloved hand tucks a single glowing golden map page into a white suit coat; behind, ropes lead up through the broken glass dome into a bright sky"),
+    ("SP-PRO-02", "The Editor lands", "PRO-M03", "low angle: a tall thin figure in an immaculate white suit and long white gloves lands silently in the broken library, a smooth mask like a blank sheet of paper with one folded corner and two thin eye slits, {EDITOR_PEN_STAFF_LOOK}; grey-hooded grunts kneel around him; {LAB_DEBRIS_LOOK}"),
+    ("SP-PRO-04", "The classic partners turn to sketches", "PRO-M03", "three small starter creatures (a little fire one, a little water one, a little grass one) flicker into flat white pencil sketches with no colour and bolt out of an open library door, scared, skittering over broken glass; a fourth small yellow static fluffball dives into a child's bag; {LAB_DEBRIS_LOOK}; {PROF_INKWELL_LOOK} reaches after them"),
+    ("SP-PRO-05", "The Index Page is taken", "PRO-M03", "close-up: a white-gloved hand tucks a single glowing golden map page into a white suit coat; behind, ropes lead up through the broken glass dome into a bright sky; below, {LAB_DEBRIS_LOOK}"),
     ("SP-PRO-07", "The first page restored", "PRO-M05, first Inscription", "a small round owl creature drawn only in white pencil lines floods with colour from the feet up as golden ink swirls around it; a glowing book page floats above, words of light writing themselves onto it"),
     ("SP-PRO-08", "The Rift Gate wakes", "PRO-M05 end", "a tall stone arch carved with seven tail feathers at the north edge of a village: six feathers light up gold one by one, a swirl of golden light and turning pages opens inside the arch; a grandfather baker, a scholar and two kids stand in front, hair blown back"),
     ("SP-PRO-09", "Sage jumps through", "PRO-M05 end", "a cocky kid in an oversized purple hoodie takes a running leap into the swirling golden portal inside the stone arch, whooping, one arm thrown up; pages whirl around"),
@@ -1557,6 +1558,8 @@ def build(G):
 
     # story moments
     for sid, title, when, pic in MOMENTS:
+        if "_LOOK}" in pic:  # the Library-Lab attack shares its looks with the opening panels (build_world_art.py)
+            pic = pic.format(**{k: G[k] for k in ("PROF_INKWELL_LOOK", "LAB_DEBRIS_LOOK", "EDITOR_PEN_STAFF_LOOK", "EDITOR_PEN_SLASH_LOOK")})
         add(S, sid, title,
             f"{BASE_SCENE} Full-screen story moment for a cutscene, 1920 x 1080 (16:9 wide), dramatic camera angle and strong lighting, like a key frame from an anime "
             f"opening but in the game's pixel art. Characters and creatures may appear. Keep the bottom quarter of the picture calmer (the dialogue box covers it). {pic}.",
