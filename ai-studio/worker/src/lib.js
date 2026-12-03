@@ -15,6 +15,7 @@ export const DEFAULT_SETTINGS = {
   join_code: '',                 // students type this to make an account (made automatically if empty)
   require_approval: false,       // new students wait for the teacher before they can build
   exports_enabled: true,
+  announcement: '',              // message shown at the top of every student's studio
   bonus_amount: 20,              // credits per approved bonus request
   bonus_per_month: 2,            // bonus requests a student can make each month         // approved apps can be built as Windows and Android apps
   class_daily_credits: 0,        // whole-class cap per day; 0 = no cap

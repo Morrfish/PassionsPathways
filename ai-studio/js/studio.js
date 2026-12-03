@@ -1,4 +1,5 @@
 // Student studio: pick a template, build with Claude, preview, edit, ask to download.
+import { CONFIG } from './config.js';
 import { api, stream, requireSession, signOut, esc, fmtCredits, when, toast, ApiError } from './api.js';
 import { TEMPLATES, FREE, findTemplate } from './templates.js';
 import { makeFrame, show } from './preview.js';
@@ -13,6 +14,8 @@ const st = {
   me: null, projects: [], cur: null, // cur: { project, versions, requests, viewId, html, cache }
   busy: false, tab: 'preview', explain: '', coach: '', model: null,
   pics: [], // reference pictures for the next build: { media_type, data, url }
+  device: 'computer', // preview size: computer | tablet | phone
+  appError: null,     // last error the app hit in the preview: { msg, line }
 };
 
 if (S) init();
@@ -41,6 +44,9 @@ async function refreshMe() {
   if (!st.model || !settings.models.some(m => m.id === st.model)) st.model = settings.default_model;
   paintMeter(spent);
   const msgs = [];
+  const ann = $('announce');
+  ann.hidden = !settings.announcement;
+  ann.innerHTML = settings.announcement ? `<b>Message from ${esc(CONFIG.TEACHER_NAME)}:</b> ${esc(settings.announcement)}` : '';
   if (st.me.mock) msgs.push(['info', 'Test mode: builds use a sample app, not the real Claude. No real cost.']);
   if (user.status === 'blocked') msgs.push(['', 'Your access to AI Studio is paused. Talk to your teacher.']);
   else if (user.status === 'pending') msgs.push(['', 'Welcome! Your teacher needs to let you in before you can build. You can look at the templates until then.']);
@@ -183,10 +189,11 @@ function paintWork() {
   $('stage').innerHTML = `
   <div class="work">
     <div class="whead">
-      <input class="title" id="title" value="${esc(c.project.title)}" aria-label="App name" maxlength="80">
+      <label class="titlewrap" title="Click to rename your app"><input class="title" id="title" value="${esc(c.project.title)}" aria-label="App name (click to rename)" maxlength="80"><span aria-hidden="true">✎</span></label>
       <span class="chip">${esc(t.name)}</span>
       <span class="spacer"></span>
       <span id="dlArea" class="row"></span>
+      <button class="btn ghost sm" id="copyBtn" title="Start a new app from this version">Make a copy</button>
       <button class="btn ghost sm" id="delBtn" title="Delete this app">Delete</button>
     </div>
     <div class="wbody">
@@ -203,11 +210,11 @@ function paintWork() {
             <span class="hint" id="pcount"></span>
           </div>
           <div class="field">
-            <label>Reference pictures <span class="hint">(optional, up to 3)</span></label>
+            <label>Reference pictures <span class="hint">(optional, up to 4)</span></label>
             <span class="hint">A sketch of your layout, a screenshot of a style you like, or colors to match. You can also paste a picture into the box above.</span>
             <div class="pics" id="pics">
               ${st.pics.map((p, i) => `<div class="pic"><img src="${p.url}" alt="Reference picture ${i + 1}"><button type="button" class="picx" data-rm="${i}" aria-label="Remove picture ${i + 1}">×</button></div>`).join('')}
-              ${st.pics.length < 3 ? '<button type="button" class="picadd" id="picAdd">+ Add</button>' : ''}
+              ${st.pics.length < 4 ? '<button type="button" class="picadd" id="picAdd">+ Add</button>' : ''}
             </div>
             <input type="file" id="picInput" accept="image/*" multiple hidden>
           </div>
@@ -234,10 +241,12 @@ function paintWork() {
           <button class="tab" role="tab" data-tab="preview">Preview</button>
           <button class="tab" role="tab" data-tab="code">Code</button>
           <span class="spacer"></span>
+          <span class="sizes" role="group" aria-label="Preview size">${['computer', 'tablet', 'phone'].map(d => `<button class="${st.device === d ? 'on' : ''}" data-dev="${d}">${d[0].toUpperCase() + d.slice(1)}</button>`).join('')}</span>
           <button class="btn ghost sm" id="reloadBtn">Restart app</button>
           <button class="btn ghost sm" id="fullBtn">Full screen</button>
           <button class="btn alt sm" id="explainBtn">Explain this code</button>
         </div>
+        <div class="apperr" id="appErr" hidden role="alert"></div>
         <div class="pane" id="pane"></div>
       </section>
     </div>
@@ -250,8 +259,13 @@ function paintWork() {
     try { await api('/api/projects/' + c.project.id, { method: 'PATCH', json: { title } }); c.project.title = title; loadProjects(); } catch (er) { toast(er.message, true); }
   };
   $('delBtn').onclick = () => confirmDelete();
+  $('copyBtn').onclick = makeCopy;
+  $('copyBtn').hidden = !c.viewId;
+  document.querySelectorAll('[data-dev]').forEach(b => b.onclick = () => { st.device = b.dataset.dev; paintWork(); });
   const pr = $('prompt');
-  pr.oninput = () => { $('pcount').textContent = pr.value.length > cap * 0.8 ? `${pr.value.length} of ${cap} characters` : ''; paintCost(); };
+  pr.oninput = () => { $('pcount').textContent = pr.value.length > cap * 0.8 ? `${pr.value.length} of ${cap} characters` : ''; paintCost(); saveDraft(); };
+  if (!pr.value) pr.value = loadDraft();
+  pr.addEventListener('keydown', e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); $('buildBtn').click(); } });
   document.querySelectorAll('[data-field]').forEach(i => i.addEventListener('input', paintCost));
   $('model').onchange = e => { st.model = e.target.value; paintCost(); };
   $('picInput').onchange = e => { addPics([...e.target.files]); e.target.value = ''; };
@@ -349,7 +363,15 @@ function paintPane() {
       return;
     }
     const f = makeFrame(c.project.title + ' preview');
-    pane.appendChild(f);
+    st.appError = null; paintAppError();
+    if (st.device === 'computer') pane.appendChild(f);
+    else {
+      const box = document.createElement('div');
+      box.className = 'device ' + st.device;
+      box.appendChild(f);
+      pane.appendChild(box);
+    }
+    st.frame = f;
     show(f, c.html);
   } else {
     pane.innerHTML = `<textarea class="code" id="code" spellcheck="false" aria-label="App code"></textarea>
@@ -419,6 +441,8 @@ async function build() {
       done: d => {
         c.versions.push(d.version);
         c.cache[d.version.id] = d.html;
+        if (d.project_title) c.project.title = d.project_title;
+        clearDraft();
         c.viewId = d.version.id; c.html = d.html;
         paintMeter(d.spent);
         st.tab = 'preview'; st.explain = '';
@@ -641,10 +665,10 @@ function shrink(file) {
 }
 
 async function addPics(files) {
-  const room = 3 - st.pics.length;
-  if (!room) { toast('You can attach up to 3 pictures.', true); return; }
+  const room = 4 - st.pics.length;
+  if (!room) { toast('You can attach up to 4 pictures.', true); return; }
   const pick = files.filter(f => f.type.startsWith('image/')).slice(0, room);
-  if (files.length > room) toast('Only the first ' + room + ' picture' + (room === 1 ? '' : 's') + ' were added (3 max).', true);
+  if (files.length > room) toast('Only the first ' + room + ' picture' + (room === 1 ? '' : 's') + ' were added (4 max).', true);
   for (const f of pick) {
     if (f.size > 20 * 1024 * 1024) { toast(f.name + ' is too large (20 MB max).', true); continue; }
     try { st.pics.push(await shrink(f)); } catch (e) { toast(e.message, true); }
@@ -659,3 +683,44 @@ function repaintKeepingInput() {
   $('prompt').value = keep.prompt;
   for (const [k, v] of Object.entries(keep.fields)) { const i = document.querySelector(`[data-field="${k}"]`); if (i) i.value = v; }
 }
+
+// ---------- app errors: show them and offer a fix ----------
+window.addEventListener('message', e => {
+  if (!st.frame || e.source !== st.frame.contentWindow || !e.data || !e.data.aiStudioError) return;
+  if (st.appError) return; // show the first error only
+  st.appError = { msg: e.data.aiStudioError, line: e.data.line };
+  paintAppError();
+});
+
+function paintAppError() {
+  const el = $('appErr');
+  if (!el) return;
+  const er = st.appError;
+  el.hidden = !er;
+  if (!er) return;
+  el.innerHTML = `<span><b>Your app hit an error:</b> ${esc(er.msg)}${er.line ? ` (line ${er.line})` : ''}</span>
+    <span class="row" style="flex-wrap:nowrap"><button class="btn warn sm" id="fixBtn">Fix it</button><button class="btn ghost sm" id="errX">Dismiss</button></span>`;
+  $('fixBtn').onclick = () => {
+    $('prompt').value = `Fix this error in my app: "${er.msg}"${er.line ? ` on line ${er.line}` : ''}. Keep everything else the same.`;
+    $('prompt').focus();
+    paintCost();
+    toast('Check the request, then press the build button.');
+  };
+  $('errX').onclick = () => { el.hidden = true; };
+}
+
+// ---------- make a copy ----------
+async function makeCopy() {
+  try {
+    const { project } = await api(`/api/projects/${st.cur.project.id}/copy`, { json: { version_id: st.cur.viewId } });
+    await loadProjects();
+    location.hash = project.id;
+    toast('Copy made. Changes here won\'t touch the original.');
+  } catch (e) { toast(e.message, true); }
+}
+
+// ---------- prompt drafts (kept in this browser only) ----------
+const draftKey = () => 'aistudio.draft.' + (st.cur ? st.cur.project.id : '');
+function saveDraft() { try { const v = $('prompt').value; if (v) localStorage.setItem(draftKey(), v); else localStorage.removeItem(draftKey()); } catch {} }
+function loadDraft() { try { return localStorage.getItem(draftKey()) || ''; } catch { return ''; } }
+function clearDraft() { try { localStorage.removeItem(draftKey()); } catch {} }

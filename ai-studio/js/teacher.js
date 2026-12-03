@@ -62,6 +62,13 @@ async function overview() {
   const maxDay = Math.max(1, ...d.days.map(x => x.credits));
   const waiting = d.students.filter(s => s.status === 'pending').length;
   $('view').innerHTML = `
+    <div class="card" style="margin-bottom:16px">
+      <label for="annText">Message for students <span class="hint">(shows at the top of every student's studio; leave empty to hide it)</span></label>
+      <div class="row" style="flex-wrap:nowrap;align-items:flex-start">
+        <textarea id="annText" rows="2" maxlength="500" style="flex:1;min-height:44px" placeholder="Today's challenge: …">${esc(d.settings.announcement || '')}</textarea>
+        <button class="btn go sm" id="annSave">Post</button>
+      </div>
+    </div>
     <div class="card" style="margin-bottom:16px;display:flex;gap:18px;align-items:center;flex-wrap:wrap">
       <div><div class="small muted"><b>Class code</b> (students type this the first time)</div>
       <div id="classCode" style="font-family:var(--font-head);font-size:2rem;font-weight:700;letter-spacing:.06em;color:var(--navy-800)">${esc(d.settings.join_code || 'Not set')}</div></div>
@@ -108,6 +115,13 @@ async function overview() {
     <p class="small muted">Credits: 1 credit = $0.01 of Claude API cost. Leave a daily limit blank to use the class limit (${d.settings.daily_credits}); type a number to give one student more or less.</p>`;
 
   $('csv').onclick = downloadCsv;
+  $('annSave').onclick = async () => {
+    try {
+      await api('/api/admin/settings', { method: 'PUT', json: { ...d.settings, announcement: $('annText').value } });
+      d.settings.announcement = $('annText').value.trim();
+      toast(d.settings.announcement ? 'Posted for students' : 'Message removed');
+    } catch (e) { toast(e.message, true); }
+  };
   document.querySelectorAll('[data-limit]').forEach(i => i.onchange = async () => {
     try { await api('/api/admin/students', { json: { email: i.dataset.limit, daily_override: i.value } }); toast('Limit saved'); } catch (e) { toast(e.message, true); }
   });
