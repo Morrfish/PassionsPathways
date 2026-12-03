@@ -5,7 +5,7 @@ import {
   makeToken, readToken, verifyGoogle, teacherEmails, domainAllowed,
   randomSalt, hashPin, sameText, cleanName, studentKey, makeJoinCode, checkLock, noteFailure, clearFailures,
 } from './lib.js';
-import { MODELS, creditsFor, buildSystem, buildUserMessage, splitReply, applyEdits, streamBuild, quickAsk, COACH_SYSTEM, EXPLAIN_SYSTEM, useMock } from './ai.js';
+import { MODELS, creditsFor, imageCredits, buildSystem, buildUserMessage, splitReply, applyEdits, streamBuild, quickAsk, COACH_SYSTEM, EXPLAIN_SYSTEM, useMock } from './ai.js';
 import { renderTemplate, findTemplate } from '../../js/templates.js';
 
 const MAX_HTML = 150_000;
@@ -394,7 +394,7 @@ async function spent(env, email, s) {
   const r = await env.DB.prepare(
     // Builds that failed on our side (status 'error') don't count against the student; they still show in the teacher's totals.
     // The part of a build paid from bonus credits doesn't count against the daily and weekly limits.
-    "SELECT COALESCE(SUM(CASE WHEN day = ? THEN credits - bonus_credits END), 0) AS today, COALESCE(SUM(credits - bonus_credits), 0) AS week FROM usage WHERE email = ? AND week = ? AND status != 'error'")
+    "SELECT COALESCE(SUM(CASE WHEN day = ? THEN credits - bonus_credits - covered_credits END), 0) AS today, COALESCE(SUM(credits - bonus_credits - covered_credits), 0) AS week FROM usage WHERE email = ? AND week = ? AND status != 'error'")
     .bind(day, email, week).first();
   return { today: round(r.today), week: round(r.week) };
 }
@@ -490,17 +490,18 @@ async function finishUsage(env, uid, status, result, versionId) {
   // Whatever this costs beyond the student's normal daily/weekly room is paid from their bonus credits.
   let fromBonus = 0;
   const credits = result.credits || 0;
+  const covered = status === 'error' ? 0 : round(Math.min(credits, result.covered || 0));
   if (status !== 'error' && credits > 0) {
     const row = await env.DB.prepare('SELECT u.email, u.role, u.daily_override, u.weekly_override FROM usage g JOIN users u ON u.email = g.email WHERE g.id = ?').bind(uid).first();
     if (row && row.role !== 'teacher') {
       const s = await getSettings(env);
       const room = Math.max(0, normalLeft(row, s, await spent(env, row.email, s)));
       const b = await bonusInfo(env, row.email, s);
-      fromBonus = round(Math.min(Math.max(0, credits - room), b.left));
+      fromBonus = round(Math.min(Math.max(0, credits - covered - room), b.left));
     }
   }
-  await env.DB.prepare('UPDATE usage SET status = ?, model = ?, input_tokens = ?, output_tokens = ?, credits = ?, bonus_credits = ?, version_id = ? WHERE id = ?')
-    .bind(status, result.model, result.usage.input_tokens || 0, result.usage.output_tokens || 0, credits, fromBonus, versionId || null, uid).run();
+  await env.DB.prepare('UPDATE usage SET status = ?, model = ?, input_tokens = ?, output_tokens = ?, credits = ?, bonus_credits = ?, covered_credits = ?, version_id = ? WHERE id = ?')
+    .bind(status, result.model, result.usage.input_tokens || 0, result.usage.output_tokens || 0, credits, fromBonus, covered, versionId || null, uid).run();
 }
 
 // Reference pictures from the student: up to 4, already shrunk by the browser.
@@ -578,6 +579,8 @@ async function generate(req, env, ctx, me, s) {
           Math.min(Number(s.max_output_tokens) || 32000, 64000), await anonId(me.email),
           text => send('text', { t: text }), () => send('thinking', {}), images);
         result.credits = creditsFor(result.model === 'mock' ? modelId : result.model, result.usage);
+        // Reading the reference pictures is on the teacher, not the student.
+        result.covered = Math.min(result.credits, imageCredits(result.model === 'mock' ? modelId : result.model, images));
         if (result.stop_reason === 'refusal') {
           await finishUsage(env, usageId, 'refused', result);
           send('fail', { error: 'Claude declined this request. Try describing a school-friendly version of your idea.', credits: result.credits });
@@ -614,12 +617,12 @@ async function generate(req, env, ctx, me, s) {
       if (!base && named && tpl && proj.title === tpl.name) title = named.replace(/\s+/g, ' ').trim().slice(0, 80);
       await env.DB.batch([
         env.DB.prepare('INSERT INTO versions (id, project_id, email, kind, prompt, note, html, model, credits, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
-          .bind(vid, proj.id, me.email, 'ai', prompt, note, html, result.model, result.credits, now),
+          .bind(vid, proj.id, me.email, 'ai', prompt, note, html, result.model, round(result.credits - (result.covered || 0)), now),
         env.DB.prepare('UPDATE projects SET updated_at = ?, title = ? WHERE id = ?').bind(now, title, proj.id),
       ]);
       await finishUsage(env, usageId, 'done', result, vid);
       send('done', {
-        version: { id: vid, kind: 'ai', prompt, note, model: result.model, credits: result.credits, created_at: now },
+        version: { id: vid, kind: 'ai', prompt, note, model: result.model, credits: round(result.credits - (result.covered || 0)), created_at: now },
         html, truncated: result.stop_reason === 'max_tokens', spent: await spent(env, me.email, s), project_title: title,
       });
     } catch (e) {

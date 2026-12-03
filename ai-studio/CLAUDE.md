@@ -23,7 +23,7 @@ Students: class code + first name/last initial + PIN (`/api/join`, `/api/signin`
 - The teacher's **Message for students** (`settings.announcement`) shows at the top of every studio.
 
 ## Credits and bonus credits
-- `usage.credits` is the real cost of each call. `usage.bonus_credits` is the part of it paid from bonus credits (set in `finishUsage`: whatever goes beyond the student's normal daily/weekly room). Daily and weekly limits count `credits - bonus_credits`; `error` rows count for nothing.
+- `usage.credits` is the real cost of each call. `usage.bonus_credits` is the part of it paid from bonus credits (set in `finishUsage`: whatever goes beyond the student's normal daily/weekly room). `usage.covered_credits` is the part the teacher covers: reading reference pictures (`imageCredits` in `src/ai.js`, about width x height / 750 tokens each). Daily and weekly limits count `credits - bonus_credits - covered_credits`; `error` rows count for nothing. `versions.credits` is what the student was charged. Test: `node tests/pictures.mjs`.
 - Bonus requests (`bonus_requests`): `bonus_amount` credits each, `bonus_per_month` per calendar month in the school time zone; denied requests don't count toward the monthly number. Test: `node tests/bonus.mjs`.
 
 ## Exports

@@ -21,6 +21,38 @@ const PRICES = {
 };
 
 // 1 credit = $0.01
+// About how many tokens Claude uses to read a picture: width x height / 750
+// (pictures are shrunk to at most 1024 px in the browser). Reads the size from the JPEG/PNG header.
+export function imageTokens(im) {
+  try {
+    const b = Uint8Array.from(atob(im.data.slice(0, 40000)), c => c.charCodeAt(0));
+    let w = 0, h = 0;
+    if (b[0] === 0x89 && b[1] === 0x50) { // PNG
+      w = (b[16] << 24 | b[17] << 16 | b[18] << 8 | b[19]) >>> 0; h = (b[20] << 24 | b[21] << 16 | b[22] << 8 | b[23]) >>> 0;
+    } else if (b[0] === 0xFF && b[1] === 0xD8) { // JPEG: find the frame header
+      for (let i = 2; i + 9 < b.length;) {
+        if (b[i] !== 0xFF) { i++; continue; }
+        const m = b[i + 1], len = b[i + 2] << 8 | b[i + 3];
+        if (m >= 0xC0 && m <= 0xCF && m !== 0xC4 && m !== 0xC8 && m !== 0xCC) { h = b[i + 5] << 8 | b[i + 6]; w = b[i + 7] << 8 | b[i + 8]; break; }
+        i += 2 + len;
+      }
+    }
+    if (w && h) {
+      const scale = Math.min(1, 1568 / Math.max(w, h)); // the API shrinks very large pictures
+      return Math.ceil((w * scale) * (h * scale) / 750);
+    }
+  } catch { /* fall through */ }
+  return 1600; // the most a picture can use
+}
+
+// Credits for reading the pictures; the teacher covers this part of a build.
+export function imageCredits(model, images) {
+  if (!images || !images.length) return 0;
+  const [pin] = PRICES[model] || [5, 25];
+  const tokens = images.reduce((n, im) => n + imageTokens(im), 0);
+  return Math.round(tokens * pin / 1e6 * 100 * 1000) / 1000;
+}
+
 export function creditsFor(model, usage) {
   const [pin, pout] = PRICES[model] || [5, 25];
   const input = (usage.input_tokens || 0) + (usage.cache_creation_input_tokens || 0) * 1.25 + (usage.cache_read_input_tokens || 0) * 0.1;

@@ -211,7 +211,7 @@ function paintWork() {
           </div>
           <div class="field">
             <label>Reference pictures <span class="hint">(optional, up to 4)</span></label>
-            <span class="hint">A sketch of your layout, a screenshot of a style you like, or colors to match. You can also paste a picture into the box above.</span>
+            <span class="hint">A sketch of your layout, a screenshot of a style you like, or colors to match. You can also paste a picture into the box above. <b>Pictures are free:</b> your teacher covers them.</span>
             <div class="pics" id="pics">
               ${st.pics.map((p, i) => `<div class="pic"><img src="${p.url}" alt="Reference picture ${i + 1}"><button type="button" class="picx" data-rm="${i}" aria-label="Remove picture ${i + 1}">×</button></div>`).join('')}
               ${st.pics.length < 4 ? '<button type="button" class="picadd" id="picAdd">+ Add</button>' : ''}
@@ -298,14 +298,13 @@ function estimate() {
   const same = (first ? ai.slice(0, 1) : ai.slice(1)).slice(-3).map(v => v.credits).filter(n => n > 0);
   const promptLen = ($('prompt') ? $('prompt').value.length : 0) + Object.values(gatherFields()).join(' ').length;
   const appTokens = first ? 0 : (c.html || '').length / 3.5;
-  const inTokens = 1500 + promptLen / 4 + appTokens + st.pics.length * 1500;
+  const inTokens = 1500 + promptLen / 4 + appTokens; // pictures are free for students (the teacher covers them)
   // Writing: a first build is a whole app; a change is usually a few edit blocks, more for big apps.
   const outTokens = first ? 7000 : Math.min(appTokens + 2000, 2500 + appTokens * 0.25);
   const fromSize = (inTokens * pin + outTokens * pout) / 1e6;
   if (same.length) {
     const avg = same.reduce((a, b) => a + b, 0) / same.length;
-    // Add the cost of attaching pictures, which past builds may not have had.
-    return { credits: avg + (st.pics.length * 1500 * pin) / 1e6, basis: `your last ${same.length === 1 ? (first ? 'build' : 'change') : same.length + ' changes'} on this model` };
+    return { credits: avg, basis: `your last ${same.length === 1 ? (first ? 'build' : 'change') : same.length + ' changes'} on this model` };
   }
   return { credits: fromSize, basis: first ? 'a typical first build' : 'the size of your app' };
 }
