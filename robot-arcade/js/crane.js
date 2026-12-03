@@ -476,6 +476,14 @@ hook
     return loads.filter(L => L.kind === g.kind && near(L)).length >= g.count;
   }
   const progress = RA.store.get('crane.progress', {}); // title -> stars
+  // the Pirate Token (earned in Code Claw) can skip this level once
+  function pirateOpts() {
+    const m = mission;
+    return {
+      game: 'crane', title: m.title, done: !!progress[m.title], show: !m.sandbox,
+      onSkip() { progress[m.title] = 1; RA.store.set('crane.progress', progress); renderMission(); sh.log('🏴‍☠️ ' + m.title + ' skipped with the Pirate Token. It counts as finished.', 'ok'); }
+    };
+  }
   function renderMission() {
     const m = mission;
     const opts = MISSIONS.map((x, i) => `<option value="${i}" ${i === missionIdx ? 'selected' : ''}>${i + 1}. ${RA.esc(x.title)} ${progress[x.title] ? '⭐'.repeat(progress[x.title]) : ''}</option>`).join('');
@@ -485,12 +493,13 @@ hook
       <p>${RA.esc(m.story)}</p>
       ${m.goals.length ? '<ul class="goals">' + m.goals.map(g => `<li class="${goalDone(g) ? 'done' : ''}"><span class="ck">${goalDone(g) ? '✅' : '⬜'}</span>${RA.esc(g.text)}</li>`).join('') + '</ul>' : ''}
       ${m.par ? `<p style="color:var(--dim);font-size:13px;margin-top:6px">⭐⭐⭐ if your program is ${m.par} lines or less.</p>` : ''}
-      <div class="mrow"><button class="showhint">💡 Hint</button>${missionIdx < MISSIONS.length - 1 ? '<button class="nextm">Next mission &rarr;</button>' : ''}</div>
+      <div class="mrow"><button class="showhint">💡 Hint</button>${missionIdx < MISSIONS.length - 1 ? '<button class="nextm">Next mission &rarr;</button>' : ''}${pirateOpts().show ? RA.pirate.button(sh, pirateOpts()) : ''}</div>
       <div class="hint">${RA.esc(m.tip)}</div>`;
     const q = s => sh.mission.querySelector(s);
     q('.msel').onchange = e => { if (sh.running) { e.target.value = missionIdx; return; } sh.clearLog(); sh.mark(0); loadMission(Number(e.target.value)); };
     q('.showhint').onclick = () => q('.hint').classList.toggle('on');
     if (q('.nextm')) q('.nextm').onclick = () => { if (!sh.running) { sh.clearLog(); loadMission(missionIdx + 1); } };
+    RA.pirate.wire(sh, pirateOpts());
   }
 
   /* ---------------- commands ---------------- */
