@@ -465,6 +465,43 @@
     return sh;
   };
 
+  /* ---------------- Pirate Token ----------------
+     Earned by collecting every golden prize in Code Claw. It skips ONE Crane Crew or
+     Rover Run level, once. A skipped level counts as finished (1 star). */
+  RA.pirate = {
+    golden() { return (window.PRIZES || []).filter(p => p.rarity === 'golden').map(p => p.name); },
+    used() { return RA.store.get('pirate.used', null); },
+    status() {
+      if (this.used()) return 'used';
+      const g = this.golden(), shelf = RA.store.get('claw.shelf', {}) || {};
+      return g.length && g.every(n => shelf[n]) ? 'ready' : 'locked';
+    },
+    // the skip button for a level panel; opts: { game, title, done, onSkip }
+    button(sh, opts) {
+      const used = this.used();
+      if (used && used.game === opts.game && used.title === opts.title)
+        return '<p style="margin-top:8px;color:#ffd700;font-weight:700">🏴‍☠️ Skipped with your Pirate Token</p>';
+      if (opts.done || this.status() !== 'ready') return '';
+      return '<button type="button" class="pirateBtn" style="background:#3a2608;color:#ffe9a8;border:1px solid #ffd700">🏴‍☠️ Use Pirate Token</button>';
+    },
+    wire(sh, opts) {
+      const b = sh.mission.querySelector('.pirateBtn');
+      if (!b) return;
+      b.onclick = () => {
+        if (sh.running) return;
+        const box = sh.modal(`<div style="font-size:60px">🏴‍☠️</div><h2>Use your Pirate Token?</h2>
+          <p>Skip <b>${RA.esc(opts.title)}</b>? It will count as finished (1 star).</p>
+          <p style="color:var(--dim)">You only get <b>one</b> Pirate Token, for one level in Crane Crew or Rover Run. You can't take it back.</p>
+          <div class="acts"><button class="acc pirYes">Yes, skip it</button><button data-close>Keep my token</button></div>`);
+        box.querySelector('.pirYes').onclick = () => {
+          RA.store.set('pirate.used', { game: opts.game, title: opts.title, at: Date.now() });
+          sh.closeModal(); RA.sfx.win(); sh.toast('🏴‍☠️ Arrr! <b>' + RA.esc(opts.title) + '</b> is skipped.');
+          opts.onSkip();
+        };
+      };
+    }
+  };
+
   /* ---------------- runner: connects the editor to a game ----------------
      game = { commands, exec(step) -> Promise, beforeRun(), afterRun(result), reset(), canRun() }       */
   RA.attachRunner = function (sh, game, opts) {

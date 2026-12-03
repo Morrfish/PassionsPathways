@@ -4,10 +4,16 @@
    Each prize is one line:
      { name: 'Rubber Chicken', emoji: '🐔', rarity: 'common', kind: 'funny', note: 'Squeaks when sad.' },
 
-   rarity:  common | uncommon | rare | epic | legendary
+   rarity:  common | uncommon | rare | epic | legendary | class | golden
             (rarer prizes show up less often and hide in harder spots)
-   kind:    funny | brainrot | cool | food | gross  (just a label on the card)
+            class  = one prize for each person in class
+            golden = the 10 golden prizes; collecting all 10 earns the Pirate Token
+   kind:    funny | brainrot | cool | food | gross | class | golden  (just a label on the card)
    note:    a short joke shown when a student wins it (optional)
+   art:     the name of a hand-drawn picture in prize-art.js, used instead of the emoji (optional)
+   goldTint: true turns the picture to gold (optional)
+
+   Never rename or delete a prize students may already have: their shelf remembers prizes by name.
    ===================================================================== */
 window.PRIZES = [
   // ---------- COMMON ----------
@@ -59,14 +65,53 @@ window.PRIZES = [
   { name: 'Diamond Duck', emoji: '💎', rarity: 'legendary', kind: 'cool', note: 'Worth more than the whole arcade.' },
   { name: 'Unicorn Taco', emoji: '🦄', rarity: 'legendary', kind: 'food', note: 'Sparkly. Crunchy. Legendary.' },
   { name: 'Lirili Larila', emoji: '🐘', rarity: 'legendary', kind: 'brainrot', note: 'An elephant cactus in sandals. The final form.' },
+
+  // ---------- CLASS PRIZES (one for everyone in class) ----------
+  { name: "Abel's Happy Jeff", emoji: '🙂', art: 'happyJeff', rarity: 'class', kind: 'class', note: 'Jeff is always happy. Always.' },
+  { name: "Alijah's Tardy Slip", emoji: '🧾', art: 'tardySlip', rarity: 'class', kind: 'class', note: 'Signed, stamped, and late as usual.' },
+  { name: "Amity's Horse Saddle", emoji: '🐎', art: 'horseSaddle', rarity: 'class', kind: 'class', note: 'Giddy up!' },
+  { name: "Avery's Peanut Butter Sandwich", emoji: '🥪', art: 'pbSandwich', rarity: 'class', kind: 'class', note: 'Extra crunchy. Do not share with anyone allergic.' },
+  { name: "Calder's Smash Bros. Trophy", emoji: '🏆', art: 'smashTrophy', rarity: 'class', kind: 'class', note: 'Undefeated. Final destination, no items.' },
+  { name: "Chris's Missing Homework", emoji: '📄', art: 'missingHomework', rarity: 'class', kind: 'class', note: 'Found it! It was in the claw machine the whole time.' },
+  { name: "Colton's Rare Baseball Card", emoji: '⚾', art: 'baseballCard', rarity: 'class', kind: 'class', note: 'Mint condition. Worth a fortune. Probably.' },
+  { name: "Holden's Chef Hat", emoji: '👨‍🍳', art: 'chefHat', rarity: 'class', kind: 'class', note: 'Let him cook.' },
+  { name: "Isaiah's Amazing Fred", emoji: '🪨', art: 'amazingFred', rarity: 'class', kind: 'class', note: 'A rock with a top hat and a sword. Truly amazing.' },
+  { name: "Izzy's Can of Monster", emoji: '🥤', art: 'monsterCan', rarity: 'class', kind: 'class', note: 'Zero sleep. Maximum energy.' },
+  { name: "Jason's Broken Chromebook", emoji: '💻', art: 'brokenChromebook', rarity: 'class', kind: 'class', note: 'It was like that when he got it. Supposedly.' },
+  { name: "Liam's Blue Marker", emoji: '🖊️', art: 'blueMarker', rarity: 'class', kind: 'class', note: 'Do not borrow without asking.' },
+  { name: "Lucy's Missing Cheerleading Shoes", emoji: '👟', art: 'cheerShoes', rarity: 'class', kind: 'class', note: 'Red and white and finally found. Go team!' },
+  { name: "Ryker's Dirty Glasses", emoji: '👓', art: 'dirtyGlasses', rarity: 'class', kind: 'class', note: 'Has he ever cleaned them? Scientists are still studying.' },
+  { name: "Teegan's 6-7", emoji: '🤷', art: 'sixSeven', rarity: 'class', kind: 'class', note: '6… 7…' },
+  { name: "Tommy's Tough Knuckles", emoji: '👊', art: 'toughKnuckles', rarity: 'class', kind: 'class', note: 'Taped up and ready for anything.' },
+  { name: "Tyler's Big Boy", emoji: '🐘', art: 'bigBoy', rarity: 'class', kind: 'class', note: 'Just a baby elephant, sitting there. Big boy.' },
+  { name: "Tysen's Winning Chess Piece", emoji: '♟️', art: 'chessKing', rarity: 'class', kind: 'class', note: 'Checkmate.' },
+  { name: "Squibbs' Demon Cat", emoji: '🐈‍⬛', art: 'demonCat', rarity: 'class', kind: 'class', note: 'Do not pet. It bites. Hard.' },
+  { name: "Jay's AI Cheat Sheet", emoji: '📝', art: 'aiCheatSheet', rarity: 'class', kind: 'class', note: 'The student helper has all the answers.' },
+  { name: "Mr. Morris's Incredible Hulk Figure", emoji: '💪', art: 'hulkFigure', rarity: 'class', kind: 'class', note: 'Don\'t make Mr. Morris angry. You wouldn\'t like him when he\'s angry.' },
+
+  // ---------- GOLDEN PRIZES (collect all 10 to earn the Pirate Token) ----------
+  { name: "Liam's Gold Edition Blue Marker", emoji: '🖊️', art: 'goldMarker', rarity: 'golden', kind: 'golden', note: 'Limited edition. Liam will want this back.' },
+  { name: "Mr. Morris's Laptop", emoji: '💻', art: 'laptop', goldTint: true, rarity: 'golden', kind: 'golden', note: 'All the answers are on here. Do NOT open it.' },
+  { name: "Mr. Westrick's Truck", emoji: '🛻', art: 'truck', goldTint: true, rarity: 'golden', kind: 'golden', note: 'Solid gold and still gets better gas mileage.' },
+  { name: "Pirate Pete's Peg Leg", emoji: '🦵', art: 'pegLeg', goldTint: true, rarity: 'golden', kind: 'golden', note: 'Arrr, he\'s been hopping around looking for this.' },
+  { name: "The Cafeteria's Mystery Meat", emoji: '🍖', art: 'mysteryMeat', goldTint: true, rarity: 'golden', kind: 'golden', note: 'Nobody knows what it is. Not even the cafeteria.' },
+  { name: 'The C.R.E.W. House Belt', emoji: '🏆', art: 'crewBelt', rarity: 'golden', kind: 'golden', note: 'And NEW house champion!' },
+  { name: 'Golden Game Controller', emoji: '🎮', art: 'controller', goldTint: true, rarity: 'golden', kind: 'golden', note: 'Plus ten to every game you play.' },
+  { name: 'Golden 3D Printer', emoji: '🖨️', art: 'printer3d', goldTint: true, rarity: 'golden', kind: 'golden', note: 'It prints more gold. Probably.' },
+  { name: 'Golden Mech', emoji: '🤖', art: 'goldenMech', rarity: 'golden', kind: 'golden', note: 'A giant battle robot. You are the pilot now.' },
+  { name: 'Golden Rolly Chair', emoji: '🪑', art: 'rollyChair', goldTint: true, rarity: 'golden', kind: 'golden', note: 'The chair everyone fights over. It\'s yours now.' },
 ];
 
 /* How often each rarity shows up when the machine is filled (bigger = more often). */
-window.PRIZE_WEIGHTS = { common: 50, uncommon: 27, rare: 14, epic: 7, legendary: 2.5 };
+window.PRIZE_WEIGHTS = { common: 50, uncommon: 27, rare: 14, epic: 7, legendary: 2.5, class: 12, golden: 4 };
+/* The most of each rarity that can be in the machine at once. */
+window.PRIZE_CAPS = { legendary: 2, epic: 4, golden: 3 };
 window.RARITY_INFO = {
   common: { label: 'Common', color: '#b8c0cc' },
   uncommon: { label: 'Uncommon', color: '#3ddc84' },
   rare: { label: 'Rare', color: '#5b8cff' },
   epic: { label: 'Epic', color: '#c45bff' },
-  legendary: { label: 'Legendary', color: '#ffc21a' }
+  legendary: { label: 'Legendary', color: '#ffc21a' },
+  class: { label: 'Class', color: '#2ee6d0' },
+  golden: { label: 'Golden', color: '#ffd700' }
 };

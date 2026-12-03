@@ -6,7 +6,7 @@
   const $ = s => document.querySelector(s);
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const box = $('#acct'), modal = $('#modal'), mbox = $('#modal .box'), fileIn = $('#fileIn');
-  const TOTAL_PRIZES = (window.PRIZES || []).length || 40, CRANE_MISSIONS = 9, ROVER_MISSIONS = 12;
+  const TOTAL_PRIZES = (window.PRIZES || []).length || 40, CRANE_MISSIONS = 15, ROVER_MISSIONS = 22;
   let view = 'pick', picked = null, teacherOpen = false;
   const next = new URLSearchParams(location.search).get('next');
 
@@ -84,7 +84,7 @@
   function renderMe(me) {
     const p = Accounts.get(me), s = Accounts.summary(me);
     box.innerHTML = `<h2>👋 Hi, ${esc(p.name)}!</h2><p>Pick a game below. Your progress saves on this computer as you play.</p>
-      <div class="stats"><span>🏆 ${s.prizes} / ${TOTAL_PRIZES} prizes</span><span>🏗️ ${s.craneStars} crane stars (${s.craneDone} / ${CRANE_MISSIONS} jobs)</span><span>🚀 ${s.roverStars} rover stars (${s.roverDone} / ${ROVER_MISSIONS} missions)</span></div>
+      <div class="stats"><span>🏆 ${s.prizes} / ${TOTAL_PRIZES} prizes</span><span>🏗️ ${s.craneStars} crane stars (${s.craneDone} / ${CRANE_MISSIONS} jobs)</span><span>🚀 ${s.roverStars} rover stars (${s.roverDone} / ${ROVER_MISSIONS} missions)</span><span title="Collect all golden prizes in Code Claw to earn it. It skips one Crane Crew or Rover Run level.">🏴‍☠️ Pirate Token: ${s.pirate === 'used' ? 'used on ' + esc(s.pirateUsed.title) : s.pirate === 'ready' ? 'ready to use!' : s.goldHave + ' / ' + s.goldNeed + ' golden prizes'}</span></div>
       <div class="row"><button class="run" type="button" id="saveF">💾 Save my progress</button><button type="button" id="loadF">📂 Load a progress file</button><button type="button" id="chPw">🔑 Change password</button><button type="button" id="out">Sign out</button></div>
       ${certBox(me)}
       <p class="save">💡 <b>Save your progress at the end of every class.</b> It downloads a small file. Keep it in your Google Drive or school folder. Next time, if anything is missing (or you're on a different computer), choose <b>Load a progress file</b> and pick it.</p>`;
