@@ -95,6 +95,17 @@ p{margin:0}
 @keyframes radioIn{from{transform:translate(-50%,-4cqh);opacity:0}}
 .sw{flex:0 0 auto!important;width:8.53cqh;min-width:44px;padding:0!important;justify-content:center!important;border-color:#fff!important;font-size:1.47cqh!important}
 .sw.sel{outline:0.67cqh solid var(--gold);outline-offset:0.27cqh}
+#setup.loc{inset:4% 5%;padding:2.4cqh 3cqh;gap:1.2cqh;overflow:hidden;font-size:1.73cqh;line-height:1.5}
+#setup.loc .btn{font-size:2.07cqh;padding:1.6cqh 1.6cqh;min-height:0;gap:1cqh}
+#setup.loc .btn>span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+#setup.loc .row{gap:1.1cqh;flex-wrap:nowrap}
+#setup.loc .lbl{margin-top:1cqh;line-height:1.2}
+#setup.loc .pf{width:6.4cqh;height:6.4cqh;min-width:0;min-height:0}
+.lgrid{display:grid;grid-template-columns:1.35fr 1fr;gap:3.5cqh;min-height:0}
+.lcol{display:flex;flex-direction:column;gap:1.1cqh;min-width:0}
+.ltag{font-weight:400;width:4cqh;flex:0 0 auto;font-size:2.13cqh}
+.prow .btn{min-width:0}
+.lfoot{margin-top:auto}.lfoot .go{flex:2 1 0;border-color:var(--gold)}
 .lbl{font-size:1.73cqh;color:var(--teal);margin-top:0.8cqh}
 table{border-collapse:collapse;width:100%;font-size:2cqh}
 td{padding:1.07cqh 0.8cqh;border-bottom:0.27cqh solid #3d2a70}
@@ -847,23 +858,27 @@ let setupType='tt';
 const TTHEME={city:'City',industrial:'Airport',desert:'Desert',canyon:'Canyon',lake:'Lake'};
 function renderSetup(){
  const s=$('setup');
+ s.classList.remove('loc');
  if(setupType==='tt'){
   s.innerHTML=`<h2>Time trial</h2><p class="dim">Race the clock in Neil's car. Your best lap on each track is saved, and next time its ghost races you.</p>${wxRow()}
   <p class="lbl">PICK A TRACK TO START</p>
   ${TRACKS.map((t,i)=>{const r=save.tt[i];return `<button class="btn" data-tt="${i}"><span>${TNAMES[i]} <small class="dim">&middot; ${TTHEME[t.theme]}</small>${r?'<br><small class="dim">Record '+fmt(r.t)+' &middot; ghost saved</small>':''}</span><span>&raquo;</span></button>`}).join('')}
   <button class="btn" data-go="menu">&laquo; BACK</button>`;return}
  const l=save.loc,sk={.9:'EASY',1:'MEDIUM',1.08:'HARD'};
+ s.classList.add('loc');
  s.innerHTML=`<h2>Local race</h2>
- <p class="dim">1 to 4 players, split screen, every car stock. P1 <kbd>WASD</kbd> <kbd>Q</kbd> drift <kbd>E</kbd> nitrous &middot; P2 arrows <kbd>/</kbd> drift <kbd>R-SHIFT</kbd> nitrous &middot; P3 and P4 need controllers. Controller 1 drives P1, controller 2 drives P2, and so on.</p>
+ <p class="dim">Split screen, every car stock. P1 <kbd>WASD</kbd> <kbd>Q</kbd> drift <kbd>E</kbd> nitrous &middot; P2 arrows <kbd>/</kbd> drift <kbd>R-SHIFT</kbd> nitrous &middot; P3 and P4 use controllers.</p>
+ <div class="lgrid"><div class="lcol">
  <p class="lbl">PLAYERS</p><div class="row">${[1,2,3,4].map(n=>`<button class="btn ${l.n===n?'sel':''}" data-ln="${n}">${n}P</button>`).join('')}</div>
- ${l.p.slice(0,l.n).map((p,i)=>`<p class="lbl" style="color:${PCOL[i]}">PLAYER ${i+1}</p><div class="row prow"><canvas class="pf" width="24" height="24" data-pf="${i}" style="border-color:${PCOL[i]}"></canvas><button class="btn" data-lr="${i}"><span>${CHAR[p.r].n}</span><span>&rsaquo;</span></button><button class="btn" data-lc="${i}"><span>${carById(p.car).name}</span><span>&rsaquo;</span></button></div>`).join('')}
+ ${l.p.slice(0,l.n).map((p,i)=>`<div class="row prow"><b class="ltag" style="color:${PCOL[i]}">P${i+1}</b><canvas class="pf" width="24" height="24" data-pf="${i}" style="border-color:${PCOL[i]}"></canvas><button class="btn" data-lr="${i}" aria-label="Player ${i+1} racer"><span>${CHAR[p.r].n}</span><span>&rsaquo;</span></button><button class="btn" data-lc="${i}" aria-label="Player ${i+1} car"><span>${carById(p.car).name}</span><span>&rsaquo;</span></button></div>`).join('')}
+ ${wxRow()}
+ </div><div class="lcol">
  <p class="lbl">TRACK</p><button class="btn" data-lt="1"><span>${TNAMES[l.track]} <small class="dim">&middot; ${TTHEME[TRACKS[l.track].theme]}</small></span><span>&rsaquo;</span></button>
  <p class="lbl">LAPS</p><div class="row">${[2,3,5].map(n=>`<button class="btn ${l.laps===n?'sel':''}" data-ll="${n}">${n}</button>`).join('')}</div>
  <p class="lbl">CPU RIVALS</p><div class="row">${[0,1,2,3,4].map(n=>`<button class="btn ${l.cpu===n?'sel':''}" data-lcpu="${n}">${n}</button>`).join('')}</div>
  <p class="lbl">CPU SKILL</p><div class="row">${Object.keys(sk).map(k=>`<button class="btn ${l.skill===+k?'sel':''}" data-lsk="${k}">${sk[k]}</button>`).join('')}</div>
- ${wxRow()}
- <button class="btn" data-lgo="1"><span>START RACE</span><span>&raquo;</span></button>
- <button class="btn" data-go="menu">&laquo; BACK</button>`;
+ </div></div>
+ <div class="row lfoot"><button class="btn" data-go="menu">&laquo; BACK</button><button class="btn go" data-lgo="1"><span>START RACE</span><span>&raquo;</span></button></div>`;
  s.querySelectorAll('[data-pf]').forEach(c=>drawFace(l.p[+c.dataset.pf].r,c.getContext('2d')));
 }
 function nextRacer(i){const l=save.loc,used=l.p.slice(0,l.n).filter((_,j)=>j!==i).map(p=>p.r);let k=ROSTER.indexOf(l.p[i].r);for(let n=0;n<ROSTER.length;n++){k=(k+1)%ROSTER.length;if(!used.includes(ROSTER[k]))break}l.p[i].r=ROSTER[k];l.p[i].car=RIVALS[ROSTER[k]].car}
