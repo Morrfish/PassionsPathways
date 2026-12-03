@@ -42,6 +42,10 @@ jobs:
           node copy-app.js
           npx cap add android
           npx --yes @capacitor/assets@4.0.0 generate --android --iconBackgroundColor '#ffdeec' --splashBackgroundColor '#1e1626'
+          # save files: a copy of the save goes to Documents/Taleborn; phones on Android 10 or older need this to write there
+          sed -i 's|<uses-permission android:name="android.permission.INTERNET" />|<uses-permission android:name="android.permission.INTERNET" />\n    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="29" />\n    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="29" />|' android/app/src/main/AndroidManifest.xml
+          sed -i 's|<application|<application android:requestLegacyExternalStorage="true"|' android/app/src/main/AndroidManifest.xml
+          grep -n "EXTERNAL_STORAGE\|requestLegacy" android/app/src/main/AndroidManifest.xml || echo "::warning::storage permission lines not added; Documents copy may not work on Android 10 or older"
           # any rotation (sideways gives a bigger screen), and let the phone keyboard push the page up
           sed -i 's|android:name=".MainActivity"|android:name=".MainActivity"\n            android:screenOrientation="fullUser"\n            android:windowSoftInputMode="adjustResize"|' android/app/src/main/AndroidManifest.xml
           npx cap sync android
