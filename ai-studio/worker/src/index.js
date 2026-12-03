@@ -9,6 +9,15 @@ import { MODELS, creditsFor, imageCredits, buildSystem, buildUserMessage, splitR
 import { renderTemplate, findTemplate } from '../../js/templates.js';
 
 const MAX_HTML = 150_000;
+const MAX_ASSETS = 8;
+
+// Swaps asset:photo1 ... for the real pictures, for downloads, exports and the teacher's views.
+async function inlineAssets(env, projectId, html) {
+  if (!html || !html.includes('asset:')) return html;
+  const rows = (await env.DB.prepare('SELECT name, media_type, data FROM assets WHERE project_id = ?').bind(projectId).all()).results;
+  const map = Object.fromEntries(rows.map(r => [r.name, `data:${r.media_type};base64,${r.data}`]));
+  return html.replace(/asset:(photo\d+)/g, (m, n) => map[n] || m);
+}
 
 export default {
   async fetch(req, env, ctx) {
@@ -114,6 +123,11 @@ async function route(req, env, ctx) {
     ]);
     return json({ version: { id: vid, kind: 'edit', prompt: '', note: 'Edited the code by hand', model: '', credits: 0, created_at: now } });
   }
+  if ((mt = p.match(/^\/api\/projects\/([\w-]+)\/assets$/)) && m === 'GET') {
+    const proj = await ownProject(env, me, mt[1]);
+    const rows = (await env.DB.prepare('SELECT name, media_type, data FROM assets WHERE project_id = ? ORDER BY created_at').bind(proj.id).all()).results;
+    return json({ assets: rows });
+  }
   // Make a copy: a new app that starts from one version of an old one.
   if ((mt = p.match(/^\/api\/projects\/([\w-]+)\/copy$/)) && m === 'POST') {
     const proj = await ownProject(env, me, mt[1]);
@@ -127,6 +141,7 @@ async function route(req, env, ctx) {
     await env.DB.batch([
       env.DB.prepare('INSERT INTO projects (id, email, title, template_id, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?)').bind(pid, me.email, title, proj.template_id, now, now),
       env.DB.prepare('INSERT INTO versions (id, project_id, email, kind, prompt, note, html, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)').bind(vid, pid, me.email, 'edit', '', note, v.html, now),
+      env.DB.prepare("INSERT INTO assets (id, project_id, email, name, media_type, data, created_at) SELECT 'a_' || lower(hex(randomblob(7))), ?, email, name, media_type, data, created_at FROM assets WHERE project_id = ?").bind(pid, proj.id),
     ]);
     return json({ project: { id: pid, title, template_id: proj.template_id, created_at: now, updated_at: now, versions: 1 } });
   }
@@ -156,7 +171,7 @@ async function route(req, env, ctx) {
     const v = await env.DB.prepare('SELECT html FROM versions WHERE id = ? AND project_id = ?').bind(vid, proj.id).first();
     if (!v) throw new HttpError(404, 'That version was not found.');
     const name = proj.title.replace(/[^\w -]+/g, '').trim().replace(/\s+/g, '-').toLowerCase() || 'my-app';
-    return new Response(v.html, { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Content-Disposition': `attachment; filename="${name}.html"` } });
+    return new Response(await inlineAssets(env, proj.id, v.html), { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Content-Disposition': `attachment; filename="${name}.html"` } });
   }
 
   if (p === '/api/bonus' && m === 'POST') {
@@ -253,9 +268,9 @@ async function builder(p, m, req, url, env) {
   if (!job || !job.token_hash || !token || await sha256(token) !== job.token_hash) throw new HttpError(403, 'Not allowed.');
   const now = Date.now();
   if (mt[2] === 'source' && m === 'GET') {
-    const v = await env.DB.prepare('SELECT html FROM versions WHERE id = ?').bind(job.version_id).first();
+    const v = await env.DB.prepare('SELECT html, project_id FROM versions WHERE id = ?').bind(job.version_id).first();
     await env.DB.prepare("UPDATE export_jobs SET status = 'building', updated_at = ? WHERE id = ?").bind(now, job.id).run();
-    return new Response(v ? v.html : '', { headers: { 'Content-Type': 'text/html; charset=utf-8' } });
+    return new Response(v ? await inlineAssets(env, v.project_id, v.html) : '', { headers: { 'Content-Type': 'text/html; charset=utf-8' } });
   }
   if (mt[2] === 'file' && m === 'PUT') {
     const data = await req.arrayBuffer();
@@ -513,8 +528,8 @@ function cleanImages(list) {
     const media_type = String(im && im.media_type || '');
     const data = String(im && im.data || '');
     if (!IMAGE_TYPES.includes(media_type)) throw new HttpError(400, 'Pictures must be JPG, PNG, WebP or GIF.');
-    if (!/^[A-Za-z0-9+/]+={0,2}$/.test(data) || data.length > 2_000_000) throw new HttpError(400, 'One of the pictures is too large. Try a smaller one.');
-    return { media_type, data };
+    if (!/^[A-Za-z0-9+/]+={0,2}$/.test(data) || data.length > 2_800_000) throw new HttpError(400, 'One of the pictures is too large. Try a smaller one.');
+    return { media_type, data, use: !!(im && im.use) };
   });
 }
 
@@ -547,6 +562,17 @@ async function generate(req, env, ctx, me, s) {
     prompt = ask;
   }
   if (base && base.html.length > MAX_HTML) throw new HttpError(400, 'This app has gotten too large to change with AI. Start a new project.');
+  // Pictures the student wants inside the app are saved with it as photo1, photo2, ...
+  const existing = (await env.DB.prepare('SELECT name FROM assets WHERE project_id = ? ORDER BY created_at').bind(proj.id).all()).results.map(r => r.name);
+  const adding = images.filter(im => im.use);
+  if (existing.length + adding.length > MAX_ASSETS) throw new HttpError(400, `An app can hold up to ${MAX_ASSETS} of your own pictures. This one has ${existing.length}.`);
+  let next = existing.reduce((n, a) => Math.max(n, Number(a.replace('photo', '')) || 0), 0);
+  for (const im of adding) {
+    im.asset = 'photo' + (++next);
+    await env.DB.prepare('INSERT INTO assets (id, project_id, email, name, media_type, data, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)')
+      .bind(id('a'), proj.id, me.email, im.asset, im.media_type, im.data, Date.now()).run();
+  }
+  const assetNames = [...existing, ...adding.map(im => im.asset)];
 
   const modelId = MODELS[nick].id;
   const uid = await startUsage(env, me, s, 'build', modelId, prompt, proj.id);
@@ -575,7 +601,7 @@ async function generate(req, env, ctx, me, s) {
       let mode = base ? 'edit' : 'full';
       let html = '', note = '';
       for (let attempt = 1; attempt <= 2; attempt++) {
-        result = await streamBuild(env, nick, buildSystem(s, mode), buildUserMessage(prompt, base && base.html, images.length),
+        result = await streamBuild(env, nick, buildSystem(s, mode), buildUserMessage(prompt, base && base.html, images, assetNames),
           Math.min(Number(s.max_output_tokens) || 32000, 64000), await anonId(me.email),
           text => send('text', { t: text }), () => send('thinking', {}), images);
         result.credits = creditsFor(result.model === 'mock' ? modelId : result.model, result.usage);
@@ -762,6 +788,7 @@ async function admin(p, m, req, url, env, s) {
   if ((mt = p.match(/^\/api\/admin\/versions\/([\w-]+)$/)) && m === 'GET') {
     const v = await env.DB.prepare('SELECT v.*, p.title, u.name FROM versions v JOIN projects p ON p.id = v.project_id LEFT JOIN users u ON u.email = v.email WHERE v.id = ?').bind(mt[1]).first();
     if (!v) throw new HttpError(404, 'That version was not found.');
+    v.html = await inlineAssets(env, v.project_id, v.html);
     return json({ version: v });
   }
   // Every student app with its latest version, for the teacher's Student apps tab.

@@ -138,6 +138,8 @@ try {
   await page.setInputFiles('#picInput', [1, 2, 3, 4].map(n => ({ name: `sketch${n}.png`, mimeType: 'image/png', buffer: png })));
   await page.waitForFunction(() => document.querySelectorAll('.pic img').length === 4);
   if (await page.isVisible('#picAdd')) fail('the Add button should hide at 4 pictures');
+  await page.click('[data-use="0"]');
+  if ((await page.textContent('[data-use="0"]')).trim() !== 'In my app') fail('picture 1 should switch to In my app');
   await page.waitForSelector('.pic img');
   if (shots) await page.screenshot({ path: `${shots}/2b-picture.png` });
   ok('a reference picture attaches');
@@ -146,8 +148,12 @@ try {
   await page.waitForFunction(() => document.querySelectorAll('.vitem').length === 2, null, { timeout: 20000 });
   const color = await page.frameLocator('#pane iframe').locator('#add').evaluate(b => getComputedStyle(b).backgroundColor);
   if (color !== 'rgb(107, 63, 160)') fail('the edit was not applied, button is ' + color);
-  if (await page.isVisible('.pic img')) fail('pictures should clear after a build');
+  if (await page.isVisible('#pics .pic img')) fail('pictures should clear after a build');
   ok('a change is applied as a small edit (version 2)');
+  const picW = await page.frameLocator('#pane iframe').locator('#pic').evaluate(i => i.complete ? i.naturalWidth : -1);
+  if (picW !== 4) fail('the student picture should show inside the app, got width ' + picW);
+  await page.waitForSelector('.mypics .picname:text("photo1")');
+  ok('a picture marked In my app shows inside the app (photo1)');
 
   // edits that don't fit fall back to a full rewrite
   await page.fill('#prompt', 'MOCKFAIL make it bigger');
@@ -222,6 +228,7 @@ try {
   await page.waitForSelector('[data-dl]');
   const [one] = await Promise.all([page.waitForEvent('download'), page.locator('[data-dl]').first().click()]);
   if (!one.suggestedFilename().endsWith('.html')) fail('app download name: ' + one.suggestedFilename());
+  if (!(await import('node:fs')).readFileSync(await one.path(), 'utf8').includes('data:image/png;base64,')) fail('the downloaded app should carry the student picture inside it');
   await page.locator('[data-hist]').first().click();
   await page.waitForSelector('[data-vd]');
   const [zip] = await Promise.all([page.waitForEvent('download'), page.click('#zipAll')]);

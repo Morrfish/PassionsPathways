@@ -162,6 +162,7 @@ async function openProject(pid) {
     const last = d.versions[d.versions.length - 1];
     st.cur = { project: d.project, versions: d.versions, requests: d.requests, viewId: last ? last.id : null, html: d.html, cache: {} };
     if (last) st.cur.cache[last.id] = d.html;
+    st.cur.assets = await loadAssets(pid);
     st.explain = ''; st.coach = ''; st.pics = [];
     st.tab = 'preview';
     paintList();
@@ -208,15 +209,18 @@ function paintWork() {
             ${!first ? `<span class="hint">Changes start from the version you're looking at${c.viewId !== c.versions[c.versions.length - 1].id ? ' (an older version)' : ''}.</span>` : ''}
             <textarea id="prompt" rows="${first && t.id === 'free' ? 6 : 4}" maxlength="${cap}" placeholder="${first ? (t.id === 'free' ? 'A study timer for 10th graders with a 25-minute work mode, a 5-minute break mode, and a big start button...' : 'Make the buttons bigger and use a space theme') : 'Add a timer for each question, and make the correct answer flash green'}"></textarea>
             <span class="hint" id="pcount"></span>
+            <span class="hint">Tip: describe the look too: art style (cartoon, pixel, cozy), colors, and what characters wear or hold.</span>
           </div>
           <div class="field">
-            <label>Reference pictures <span class="hint">(optional, up to 4)</span></label>
-            <span class="hint">A sketch of your layout, a screenshot of a style you like, or colors to match. You can also paste a picture into the box above. <b>Pictures are free:</b> your teacher covers them.</span>
+            <label>Pictures <span class="hint">(optional, up to 4)</span></label>
+            <span class="hint"><b>Guide</b>: Claude looks at it for layout, colors or style. <b>In my app</b>: the picture itself goes into your app (a character, logo or background). Click the label under a picture to switch. You can also paste a picture into the box above. <b>Pictures are free:</b> your teacher covers them.</span>
             <div class="pics" id="pics">
-              ${st.pics.map((p, i) => `<div class="pic"><img src="${p.url}" alt="Reference picture ${i + 1}"><button type="button" class="picx" data-rm="${i}" aria-label="Remove picture ${i + 1}">×</button></div>`).join('')}
+              ${st.pics.map((p, i) => `<div class="picbox"><div class="pic"><img src="${p.url}" alt="Picture ${i + 1}"><button type="button" class="picx" data-rm="${i}" aria-label="Remove picture ${i + 1}">×</button></div><button type="button" class="picuse ${p.use ? 'on' : ''}" data-use="${i}" aria-pressed="${!!p.use}">${p.use ? 'In my app' : 'Guide'}</button></div>`).join('')}
               ${st.pics.length < 4 ? '<button type="button" class="picadd" id="picAdd">+ Add</button>' : ''}
             </div>
             <input type="file" id="picInput" accept="image/*" multiple hidden>
+            ${(c.assets || []).length ? `<div class="mypics"><span class="hint">Your pictures in this app. Ask for changes like "make ${c.assets[0].name} the background":</span>
+              <div class="pics">${c.assets.map(a => `<div class="picbox"><div class="pic"><img src="data:${a.media_type};base64,${a.data}" alt="${a.name}"></div><span class="picname">${a.name}</span></div>`).join('')}</div></div>` : ''}
           </div>
           <div class="field">
             <label for="model">Model</label>
@@ -275,6 +279,7 @@ function paintWork() {
     if (files.length) { e.preventDefault(); addPics(files); }
   });
   document.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { st.pics.splice(Number(b.dataset.rm), 1); repaintKeepingInput(); });
+  document.querySelectorAll('[data-use]').forEach(b => b.onclick = () => { const p = st.pics[Number(b.dataset.use)]; p.use = !p.use; repaintKeepingInput(); });
   paintCost();
   $('buildBtn').onclick = build;
   $('coachBtn').onclick = coach;
@@ -371,7 +376,7 @@ function paintPane() {
       pane.appendChild(box);
     }
     st.frame = f;
-    show(f, c.html);
+    show(f, withAssets(c.html));
   } else {
     pane.innerHTML = `<textarea class="code" id="code" spellcheck="false" aria-label="App code"></textarea>
       <div class="codebar"><button class="btn alt sm" id="runEdit">Run my edit</button><button class="btn go sm" id="saveEdit">Save as new version</button></div>`;
@@ -423,7 +428,7 @@ async function build() {
   const busyMsg = t => { const m = document.getElementById('busyMsg'); if (m) m.textContent = t; };
 
   const body = { project_id: c.project.id, model: st.model, prompt, base_version_id: c.viewId || undefined,
-    images: st.pics.map(p => ({ media_type: p.media_type, data: p.data })) };
+    images: st.pics.map(p => ({ media_type: p.media_type, data: p.data, use: !!p.use })) };
   if (first && t.id !== 'free') { body.template_id = t.id; body.fields = gatherFields(); }
 
   try {
@@ -448,6 +453,7 @@ async function build() {
         toast(`Built with ${fmtCredits(d.version.credits)} credits`);
         if (d.truncated) toast('Claude ran out of room and the app may be cut off. Ask it to make the app shorter.', true);
         $('prompt').value = '';
+        if (st.pics.some(p => p.use)) c.reloadAssets = true;
         st.pics = [];
       },
       fail: d => { throw new ApiError(400, { error: d.error }); },
@@ -457,6 +463,7 @@ async function build() {
     st.tab = 'preview';
   } finally {
     st.busy = false;
+    if (c.reloadAssets) { c.reloadAssets = false; c.assets = await loadAssets(c.project.id); }
     await refreshMe().catch(() => {});
     loadProjects();
     paintWork();
@@ -647,16 +654,19 @@ function shrink(file) {
     const url = URL.createObjectURL(file);
     const img = new Image();
     img.onload = () => {
-      const scale = Math.min(1, 1024 / Math.max(img.naturalWidth, img.naturalHeight));
+      // PNG, WebP and GIF keep their see-through parts (as PNG, up to 768 px); photos become JPEG (up to 1024 px).
+      const keepAlpha = /png|webp|gif/.test(file.type);
+      const scale = Math.min(1, (keepAlpha ? 768 : 1024) / Math.max(img.naturalWidth, img.naturalHeight));
       const c = document.createElement('canvas');
       c.width = Math.max(1, Math.round(img.naturalWidth * scale));
       c.height = Math.max(1, Math.round(img.naturalHeight * scale));
       const g = c.getContext('2d');
-      g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height);
+      if (!keepAlpha) { g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); }
       g.drawImage(img, 0, 0, c.width, c.height);
       URL.revokeObjectURL(url);
-      const dataUrl = c.toDataURL('image/jpeg', 0.82);
-      resolve({ media_type: 'image/jpeg', data: dataUrl.split(',')[1], url: dataUrl });
+      const type = keepAlpha ? 'image/png' : 'image/jpeg';
+      const dataUrl = c.toDataURL(type, 0.82);
+      resolve({ media_type: type, data: dataUrl.split(',')[1], url: dataUrl, use: false });
     };
     img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("That file isn't a picture this browser can open.")); };
     img.src = url;
@@ -723,3 +733,15 @@ const draftKey = () => 'aistudio.draft.' + (st.cur ? st.cur.project.id : '');
 function saveDraft() { try { const v = $('prompt').value; if (v) localStorage.setItem(draftKey(), v); else localStorage.removeItem(draftKey()); } catch {} }
 function loadDraft() { try { return localStorage.getItem(draftKey()) || ''; } catch { return ''; } }
 function clearDraft() { try { localStorage.removeItem(draftKey()); } catch {} }
+
+// ---------- the student's own pictures inside the app ----------
+async function loadAssets(pid) {
+  try { return (await api(`/api/projects/${pid}/assets`)).assets; } catch { return []; }
+}
+// The app refers to its pictures as asset:photo1; swap in the real picture for the preview.
+function withAssets(html) {
+  const list = (st.cur && st.cur.assets) || [];
+  if (!list.length || !html.includes('asset:')) return html;
+  const map = Object.fromEntries(list.map(a => [a.name, `data:${a.media_type};base64,${a.data}`]));
+  return html.replace(/asset:(photo\d+)/g, (m, n) => map[n] || m);
+}
