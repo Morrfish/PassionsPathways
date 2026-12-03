@@ -28,6 +28,11 @@
   layer on top of the green body and leaves the green and the cell lines untouched. Claude's script finds the green body in
   each cell, shifts the drawing so the green lines up with the master body pixel-for-pixel, then deletes the green, leaving a
   perfectly aligned transparent layer. If a layer drifts, ask: *"Redo it on the guide, keep the green body exactly where it is."*
+* **Clean lines (owner 2026-12-01):** every player layer needs clean, smooth, even outlines with no stair-step jaggies, no stray
+  pixels and no green left from the guide; the pose is shown big in the character creator. After installing a layer Claude runs
+  `python3 tools/clean_player_art.py`, which removes guide green, anti-aliases the edges and adds the small nose to the body.
+* **No hat to start (owner 2026-12-01):** a new Echoweaver starts bareheaded. The Echoweaver Cap is in the Wardrobe from the start
+  but is not worn until the player puts it on.
 * Files: `assets/player/<ID>.png` (overworld sheet) and `assets/player/<ID>_pose.png` (battle/menu pose); Claude adds
   `_slim` / `_sturdy` versions.
 
@@ -38,7 +43,7 @@ Final size: 384 x 576 (9 frames of 128 x 192). File: `assets/player/PLY-BODY-01-
 _Make this first and get it approved. Claude builds PLY-GUIDE-W from it._
 
 ```
-Overworld walking sprite sheet for a top-down monster-collecting RPG, seen from a high top-down 3/4 overhead camera like the classic handheld monster RPGs. Chunky proportions: big head (about one third of the body height), short body, readable at small size. GRID: 3 ROWS x 3 COLUMNS, every cell the same size and 2 wide by 3 tall, the character centered in each cell with the feet on the same baseline near the bottom of the cell. Row 1: facing DOWN (toward the viewer). Row 2: facing UP (back to the viewer). Row 3: facing LEFT (the game mirrors it to make RIGHT). Columns: (1) standing still, (2) walking, left foot forward, (3) walking, right foot forward. Same outfit, colors and size in every frame. No shadow under the feet (the game adds one). Character: a neutral-grey base kid body for a character creator (no hair, no clothes worn on top yet): a round head with simple ears, a small friendly mouth, NO eyes (the eyes are a separate layer; leave smooth skin where they go), short neck, simple arms and hands, legs, and a plain fitted sleeveless top and shorts in the SAME grey as the skin so the silhouette stays clean. Bare feet. Colors: ONLY neutral greys (#d8d8d8 light, #b4b4b4 mid, #8c8c8c shade) with a dark plum outline, so the game can tint it to any skin tone. Friendly, gender-neutral proportions, about 10 to 12 years old.
+Overworld walking sprite sheet for a top-down monster-collecting RPG, seen from a high top-down 3/4 overhead camera like the classic handheld monster RPGs. Chunky proportions: big head (about one third of the body height), short body, readable at small size. GRID: 3 ROWS x 3 COLUMNS, every cell the same size and 2 wide by 3 tall, the character centered in each cell with the feet on the same baseline near the bottom of the cell. Row 1: facing DOWN (toward the viewer). Row 2: facing UP (back to the viewer). Row 3: facing LEFT (the game mirrors it to make RIGHT). Columns: (1) standing still, (2) walking, left foot forward, (3) walking, right foot forward. Same outfit, colors and size in every frame. No shadow under the feet (the game adds one). Character: a neutral-grey base kid body for a character creator (no hair, no clothes worn on top yet): a round head with simple ears, a small simple nose (a short soft curve just below eye level in the front views, a gentle bump in the side view, none from the back), a small friendly mouth, NO eyes (the eyes are a separate layer; leave smooth skin where they go), short neck, simple arms and hands, legs, and a plain fitted sleeveless top and shorts in the SAME grey as the skin so the silhouette stays clean. Bare feet. Colors: ONLY neutral greys (#d8d8d8 light, #b4b4b4 mid, #8c8c8c shade) with a dark plum outline, so the game can tint it to any skin tone. Friendly, gender-neutral proportions, about 10 to 12 years old. Clean, smooth, even outlines with no stair-step jaggies or stray pixels, and NO hat (the player starts bareheaded).
 ```
 
 **PLY-BODY-01-P: Classic body base, battle/menu pose**  
@@ -46,7 +51,7 @@ Final size: 512 x 768. File: `assets/player/PLY-BODY-01-W_pose.png`
 _Upload PLY-BODY-01-W first so ChatGPT matches it. Claude builds PLY-GUIDE-P from it._
 
 ```
-Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Full-body character-creator base pose: the same neutral-grey kid body as PLY-BODY-01-W (round head, ears, small mouth, NO eyes, plain fitted sleeveless top and shorts in the same grey, bare feet), standing in a relaxed 3/4 front view turned toward the RIGHT, arms slightly away from the body so sleeves can be drawn over them, feet slightly apart. Only neutral greys and a dark plum outline. Tall image, about 2 : 3, the figure filling the height.
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. Full-body character-creator base pose: the same neutral-grey kid body as PLY-BODY-01-W (round head, ears, a small simple nose, small mouth, NO eyes, plain fitted sleeveless top and shorts in the same grey, bare feet), standing in a relaxed 3/4 front view turned toward the RIGHT, arms slightly away from the body so sleeves can be drawn over them, feet slightly apart. Only neutral greys and a dark plum outline. Clean, smooth, even outlines with no stair-step jaggies (this pose is shown big in the character creator), no hat. Tall image, about 2 : 3, the figure filling the height.
 ```
 
 ### Face
@@ -1697,6 +1702,38 @@ _Gear piece GEAR-HOL-15 (Hollowmere). Icon: GEAR-HOL-15 in Section 7._
 
 ```
 Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. EDIT of the uploaded guide image PLY-GUIDE-P (one flat green body in the battle/menu pose). Keep the image size and the green body exactly where it is. Draw ONLY the following on top of it: ONLY the Monster-Hunter Coat, worn on the torso and arms (over the shirt): a monster-hunter coat in Hollowmere style (design it from its name; in the game it gives: Hunter's Instinct: the first photo of a species you've never photographed counts as two (in Hollowmere)). Realm style: Hollowmere (misty green, swamp brown, moonlight blue and campfire orange). An original design, no famous character's costume or emblem. Draw it in full color. Leave everything else untouched.
+```
+
+**PLY-GEAR-HOL-16-W: Gear: Tinfoil Hat (Head), overworld layer**  
+Final size: 384 x 576. File: `assets/player/PLY-GEAR-HOL-16-W.png`  
+_Gear piece GEAR-HOL-16 (Hollowmere). Icon: GEAR-HOL-16 in Section 7._
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. EDIT of the uploaded guide image PLY-GUIDE-W (3 x 3 cells, a flat green body in every cell). Keep the image size, the cells and the green body exactly where they are. Draw ONLY the following on top of the green body in every one of the 9 frames, matching each frame's direction and step: ONLY the Tinfoil Hat, worn on the head (over the hair; hats hide the hair top): a tinfoil hat in Hollowmere style (design it from its name; in the game it gives: +10% EXP for Mind-type Echoes. Also blocks mind rays. Probably.). Realm style: Hollowmere (misty green, swamp brown, moonlight blue and campfire orange). An original design, no famous character's costume or emblem. Draw it in full color. Leave everything else untouched.
+```
+
+**PLY-GEAR-HOL-16-P: Gear: Tinfoil Hat (Head), pose layer**  
+Final size: 512 x 768. File: `assets/player/PLY-GEAR-HOL-16-W_pose.png`  
+_Gear piece GEAR-HOL-16 (Hollowmere). Icon: GEAR-HOL-16 in Section 7._
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. EDIT of the uploaded guide image PLY-GUIDE-P (one flat green body in the battle/menu pose). Keep the image size and the green body exactly where it is. Draw ONLY the following on top of it: ONLY the Tinfoil Hat, worn on the head (over the hair; hats hide the hair top): a tinfoil hat in Hollowmere style (design it from its name; in the game it gives: +10% EXP for Mind-type Echoes. Also blocks mind rays. Probably.). Realm style: Hollowmere (misty green, swamp brown, moonlight blue and campfire orange). An original design, no famous character's costume or emblem. Draw it in full color. Leave everything else untouched.
+```
+
+**PLY-GEAR-HOL-17-W: Gear: Hunter's Trophy Cord (Accessory), overworld layer**  
+Final size: 384 x 576. File: `assets/player/PLY-GEAR-HOL-17-W.png`  
+_Gear piece GEAR-HOL-17 (Hollowmere). Icon: GEAR-HOL-17 in Section 7._
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. EDIT of the uploaded guide image PLY-GUIDE-W (3 x 3 cells, a flat green body in every cell). Keep the image size, the cells and the green body exactly where they are. Draw ONLY the following on top of the green body in every one of the 9 frames, matching each frame's direction and step: ONLY the Hunter's Trophy Cord, worn as a small accessory (neck, wrist, belt or chest): a hunter's trophy cord in Hollowmere style (design it from its name; in the game it gives: +10% EXP for Shadow-type Echoes). Realm style: Hollowmere (misty green, swamp brown, moonlight blue and campfire orange). An original design, no famous character's costume or emblem. Draw it in full color. Leave everything else untouched.
+```
+
+**PLY-GEAR-HOL-17-P: Gear: Hunter's Trophy Cord (Accessory), pose layer**  
+Final size: 512 x 768. File: `assets/player/PLY-GEAR-HOL-17-W_pose.png`  
+_Gear piece GEAR-HOL-17 (Hollowmere). Icon: GEAR-HOL-17 in Section 7._
+
+```
+Detailed high-resolution pixel art game asset in the style of a Game Boy Advance / DS era monster-collecting RPG, matching the Taleborn creature sprites. ORIGINAL design, not a copy of any existing character, game or logo. Rich but limited palette (up to about 30 colors), crisp dark plum outline, 3-4 step shading, plain solid white background, no text, no letters, no numbers, no border, no watermark. EDIT of the uploaded guide image PLY-GUIDE-P (one flat green body in the battle/menu pose). Keep the image size and the green body exactly where it is. Draw ONLY the following on top of it: ONLY the Hunter's Trophy Cord, worn as a small accessory (neck, wrist, belt or chest): a hunter's trophy cord in Hollowmere style (design it from its name; in the game it gives: +10% EXP for Shadow-type Echoes). Realm style: Hollowmere (misty green, swamp brown, moonlight blue and campfire orange). An original design, no famous character's costume or emblem. Draw it in full color. Leave everything else untouched.
 ```
 
 ### Gear The Midnight Marquee

@@ -37,6 +37,7 @@ STORY = os.path.join(ROOT, "story")
 sys.path.insert(0, HERE)
 import build_roster as BR  # noqa: E402  (REGIONS, CODES, SOVEREIGNS, LINES, ORIGIN)
 import landmarks  # noqa: E402
+import npc_designs  # noqa: E402  (hand-written unique NPC looks)
 LANDMARKS = landmarks.LANDMARKS
 
 OUT_MD = os.path.join(ROOT, "WORLD_ART_PROMPTS.md")
@@ -491,6 +492,11 @@ PLAYER_RULES = f"""**How the player layers work (read once before making any PLY
   layer on top of the green body and leaves the green and the cell lines untouched. Claude's script finds the green body in
   each cell, shifts the drawing so the green lines up with the master body pixel-for-pixel, then deletes the green, leaving a
   perfectly aligned transparent layer. If a layer drifts, ask: *"Redo it on the guide, keep the green body exactly where it is."*
+* **Clean lines (owner 2026-12-01):** every player layer needs clean, smooth, even outlines with no stair-step jaggies, no stray
+  pixels and no green left from the guide; the pose is shown big in the character creator. After installing a layer Claude runs
+  `python3 tools/clean_player_art.py`, which removes guide green, anti-aliases the edges and adds the small nose to the body.
+* **No hat to start (owner 2026-12-01):** a new Echoweaver starts bareheaded. The Echoweaver Cap is in the Wardrobe from the start
+  but is not worn until the player puts it on.
 * Files: `assets/player/<ID>.png` (overworld sheet) and `assets/player/<ID>_pose.png` (battle/menu pose); Claude adds
   `_slim` / `_sturdy` versions."""
 
@@ -508,18 +514,21 @@ def build_player(gear_all):
     S = "2"
     add(S, "PLY-BODY-01-W", "Classic body base, overworld walking sheet",
         f"{WALK_1} Character: a neutral-grey base kid body for a character creator (no hair, no clothes worn on top yet): a round head "
-        "with simple ears, a small friendly mouth, NO eyes (the eyes are a separate layer; leave smooth skin where they go), short "
+        "with simple ears, a small simple nose (a short soft curve just below eye level in the front views, a gentle bump in the side "
+        "view, none from the back), a small friendly mouth, NO eyes (the eyes are a separate layer; leave smooth skin where they go), short "
         "neck, simple arms and hands, legs, and a plain fitted sleeveless top and shorts in the SAME grey as the skin so the "
         "silhouette stays clean. Bare feet. Colors: ONLY neutral greys (#d8d8d8 light, #b4b4b4 mid, #8c8c8c shade) with a dark "
-        "plum outline, so the game can tint it to any skin tone. Friendly, gender-neutral proportions, about 10 to 12 years old.",
+        "plum outline, so the game can tint it to any skin tone. Friendly, gender-neutral proportions, about 10 to 12 years old. "
+        "Clean, smooth, even outlines with no stair-step jaggies or stray pixels, and NO hat (the player starts bareheaded).",
         [f1("PLY-BODY-01-W", "player_layer", "ALL", "Classic body (tinted to 7 skin tones; slim and sturdy derived)",
             f"{FRAME_W*3} x {FRAME_H*3} (9 frames of {FRAME_W} x {FRAME_H})", "assets/player/PLY-BODY-01-W.png")],
         note="Make this first and get it approved. Claude builds PLY-GUIDE-W from it.", group="Body")
     add(S, "PLY-BODY-01-P", "Classic body base, battle/menu pose",
-        f"{BASE} Full-body character-creator base pose: the same neutral-grey kid body as PLY-BODY-01-W (round head, ears, small "
-        "mouth, NO eyes, plain fitted sleeveless top and shorts in the same grey, bare feet), standing in a relaxed 3/4 front view "
+        f"{BASE} Full-body character-creator base pose: the same neutral-grey kid body as PLY-BODY-01-W (round head, ears, a small "
+        "simple nose, small mouth, NO eyes, plain fitted sleeveless top and shorts in the same grey, bare feet), standing in a relaxed 3/4 front view "
         "turned toward the RIGHT, arms slightly away from the body so sleeves can be drawn over them, feet slightly apart. Only "
-        "neutral greys and a dark plum outline. Tall image, about 2 : 3, the figure filling the height.",
+        "neutral greys and a dark plum outline. Clean, smooth, even outlines with no stair-step jaggies (this pose is shown big in "
+        "the character creator), no hat. Tall image, about 2 : 3, the figure filling the height.",
         [f1("PLY-BODY-01-P", "player_layer", "ALL", "Classic body pose", f"{BATTLE_W} x {BATTLE_H}", "assets/player/PLY-BODY-01-W_pose.png")],
         note="Upload PLY-BODY-01-W first so ChatGPT matches it. Claude builds PLY-GUIDE-P from it.", group="Body")
     guide_w = "EDIT of the uploaded guide image PLY-GUIDE-W (3 x 3 cells, a flat green body in every cell). Keep the image size, the cells and the green body exactly where they are. Draw ONLY the following on top of the green body in every one of the 9 frames, matching each frame's direction and step:"
@@ -1064,7 +1073,8 @@ def build_npcs(by_realm, generic_roles, trainers):
         style = f"Realm: {rname} ({REALM_STYLE[code]}). Realm colors: {pal}."
         if code == "TOO":
             style += " Characters from the black-and-white areas (Flickerlot, Gigglesburg, Whistle Lane, the Velvet Crackle) are drawn in greys only, like an old cartoon."
-        npcs = list(reg.values())
+        # people with a Section 0 art ID of their own (tools/npc_designs.py OPENING_NEW) are not numbered again here
+        npcs = [x for x in reg.values() if (code, x.display) not in npc_designs.SECTION0_PEOPLE]
         order = {"main": 0, "named": 1, "class": 2}
         npcs.sort(key=lambda x: (order.get(x.cast[3], 1) if x.cast else 3, -x.lines))
         major, minor = [], []
@@ -1074,10 +1084,19 @@ def build_npcs(by_realm, generic_roles, trainers):
             else:
                 minor.append(npc)
         num = 0
+        import ingame_art
+        taken = {n[1] for n in ingame_art.NEW_NPCS}  # Section 0 owns these IDs; skip them so nobody loses a prompt
+
+        def next_num(n):
+            n += 1
+            while f"NPC-{code}-{n:03d}" in taken:
+                n += 1
+            return n
         for npc in major:
-            num += 1
+            num = next_num(num)
             nid = f"NPC-{code}-{num:03d}"
             who, desc = npc_text(npc, rname)
+            desc = npc_designs.design_text(npc.display, code) or desc
             tier = npc.cast[3] if npc.cast else "named"
             label = npc.display
             body = f"Character: {label}" + (f", {who}" if who else "") + f". Look and personality (from the story): {desc}."
@@ -1111,6 +1130,27 @@ def build_npcs(by_realm, generic_roles, trainers):
                     [f1(nid + "-B", "npc_battle", code, label, f"{BATTLE_W} x {BATTLE_H}", f"{base_dir}/{nid}-B_{slug(label)}.png")],
                     realm=code, group=rname)
             stats[code] += 1
+        # minor named NPCs with a hand-written design (tools/npc_designs.py) get their own sheets, like everyone else
+        designed = [npc for npc in minor if npc_designs.design_text(npc.display, code)]
+        minor = [npc for npc in minor if not npc_designs.design_text(npc.display, code)]
+        for npc in designed:
+            num = next_num(num)
+            nid = f"NPC-{code}-{num:03d}"
+            who, _ = npc_text(npc, rname)
+            label = npc.display
+            body = f"Character: {label}" + (f", {who}" if who else "") + f". Look and personality: {npc_designs.design_text(label, code)}."
+            base_dir = f"assets/npcs/{R['key']}"
+            add(S, nid + "-W", f"{label}: walking sheet", f"{WALK_1} {body} {style} {ORIGINAL_NPC}",
+                [f1(nid + "-W", "npc_walk", code, label, f"{FRAME_W*3} x {FRAME_H*3} (9 frames of {FRAME_W} x {FRAME_H})", f"{base_dir}/{nid}-W_{slug(label)}.png")],
+                realm=code, group=rname)
+            add(S, nid + "-P", f"{label}: portrait", f"{BASE} {PORTRAIT_1} {body} Match the walking sheet {nid}-W. {style} {ORIGINAL_NPC}",
+                [f1(nid + "-P", "npc_portrait", code, label, f"{PORTRAIT} x {PORTRAIT}", f"{base_dir}/{nid}-P_{slug(label)}.png")],
+                realm=code, group=rname, note="Make -W first, then -P in the same chat so the faces match.")
+            if npc.battles:
+                add(S, nid + "-B", f"{label}: battle sprite", f"{BASE} {BATTLE_1} {body} Match the walking sheet {nid}-W. {style} {ORIGINAL_NPC}",
+                    [f1(nid + "-B", "npc_battle", code, label, f"{BATTLE_W} x {BATTLE_H}", f"{base_dir}/{nid}-B_{slug(label)}.png")],
+                    realm=code, group=rname)
+            stats[code] += 1
         # minor named NPCs: 4 per shared sheet, each still has its own ID and file
         for gi in range(0, len(minor), 4):
             grp = minor[gi:gi + 4]
@@ -1119,7 +1159,7 @@ def build_npcs(by_realm, generic_roles, trainers):
             ids = []
             rows = []
             for k, npc in enumerate(grp, 1):
-                num += 1
+                num = next_num(num)
                 nid = f"NPC-{code}-{num:03d}"
                 ids.append((nid, npc))
                 who, desc = npc_text(npc, rname)
@@ -1140,7 +1180,10 @@ def build_npcs(by_realm, generic_roles, trainers):
                     [f1(nid + "-B", "npc_battle", code, npc.display, f"{BATTLE_W} x {BATTLE_H}", f"{base_dir}/{nid}-B_{slug(npc.display)}.png") for nid, npc in bat],
                     realm=code, group=rname)
             stats[code] += n
-        # shared trainer classes and townsfolk
+        # shared trainer classes and townsfolk: no longer made in any realm. Every person is one of a kind (owner, 2026-12-01/02),
+        # so a new person gets a hand-written design in tools/npc_designs*.py instead of a generic class look.
+        if code in npc_designs.NO_SHARED_CLASSES:
+            continue
         classes = []
         for cls, members in trainers.get(code, {}).items():
             where = sorted({clip(re.sub(r"^[A-Z .'\-]+,?\s*", "", " ".join(m.desc)).split("(")[0].strip(" ,;"), 60) for m in members if m.desc} - {""})
@@ -2104,7 +2147,7 @@ def write(npc_stats, by_realm, areas, gear, items, notes):
           "(d) then **realm by realm in story order**: Sakuraden, Capeworth, Toonvale, Pantheos, Respawn Reach, Hollowmere, then the Midnight Marquee. "
           "Inside each realm: tiles, buildings, the main cast and Chapter Masters, the rest of the NPCs, battle backgrounds, items and gear icons. Effects (Section 8) and maps, covers and credits (Section 9) can be done any time.",
           "3. **Prompt IDs:** `UI-01` user interface; `PLY-...` player layers; `NPC-SAK-012-W / -P / -B` = an NPC's walking sheet, portrait and battle sprite "
-          "(`NPC-SAK-G03-...` = a sheet shared by 4 minor NPCs, one row or cell each; `NPC-SAK-C02-...` = shared trainer classes and townsfolk); "
+          "(every person has a sheet of their own, drawn from a hand-written design: no two people share a look); "
           "`TILE-SAK-01` core tiles, `TILE-SAK-A07` area accent tiles, `TILE-SAK-INT-01` interiors; `BLD-CAP-03` building, `BLD-CAP-PROP-01` interior props; "
           "`BG-HOL-02` battle background (`-N` night version, `BG-ARN-...` Chapter Master, Champion and story arenas, `BG-SOV-...` Sovereign Trial arenas); "
           "`ITEM-0123` item icon (made on sheets `ITEM-SAK-S01`), `ITEM-BADGE-...` Chapter Seals and Ticket Stubs, `GEAR-TOO-07` gear icon (sheets `GEAR-TOO-S01`); "

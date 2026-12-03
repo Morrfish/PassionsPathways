@@ -206,17 +206,17 @@ window.TB = window.TB || {};
       await TB.wait(200);
       await TB.moment("SP-PRO-06");
       await say("(The square is chaos. Grey hoodies are stuffing loose pages into sacks. The fountain has gone pencil-grey.)");
-      await say("GRUNT", "Hey! Kids! With ECHOES? The boss said there'd be no Echoes left in this town!");
+      await say("GRUNT STRIKE", "Hey! Kids! With ECHOES? The boss said there'd be no Echoes left in this town!");
       TB.moment(null);
       await say("SAGE", "Plot twist! Left one's yours, {PLAYER}!");
       await say("(Tip: pick 'Fight' and choose a move.)");
-      await TB.battle({ bg: "grass", noWhiteout: true, trainer: trainer("REDACTOR GRUNT", TB.LOOKS.grunt, [TB.makeMon(sp("Gleipup"), 4)], {
+      await TB.battle({ bg: "grass", noWhiteout: true, trainer: trainer("GRUNT STRIKE", TB.LOOKS.gruntStrike, [TB.makeMon(sp("Gleipup"), 4)], {
         intro: ["A kid with a brand-new Echo? Pfft. I'll erase you so fast you'll be a footnote!"], winLines: ["Wha... Okay, okay! This never happened. Redacted!"], loseLines: ["Ha! Go cry to your... wait, the boss needs me. Bye!"], prize: 100,
       }) });
       TB.healParty();
       await say("(Sage's Echo sends the other grunt tumbling into the fountain. SPLASH!)");
-      await say("GRUNT 3", "You two are SO annoying. Fine. Me next!");
-      await TB.battle({ bg: "grass", noWhiteout: true, trainer: trainer("REDACTOR GRUNT", TB.LOOKS.grunt, [TB.makeMon(sp("Gleipup"), 5)], {
+      await say("GRUNT TALLY", "You two are SO annoying. Fine. Me next!");
+      await TB.battle({ bg: "grass", noWhiteout: true, trainer: trainer("GRUNT TALLY", TB.LOOKS.gruntTally, [TB.makeMon(sp("Gleipup"), 5)], {
         intro: ["I've got a sack full of pages and I'm not giving any back!"], winLines: ["Ugh! RETREAT! Everybody, to the ropes!"], loseLines: ["Ha! ...Wait, the boss is leaving without us. GO GO GO!"], prize: 120,
       }) });
       TB.healParty();

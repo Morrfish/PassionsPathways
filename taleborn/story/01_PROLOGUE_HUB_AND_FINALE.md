@@ -77,6 +77,7 @@ Lines change with flags. Use the first line block whose condition is true, worki
 ---
 
 #### GRANDPA WREN (Rise & Shine Bakery)
+*Look:* tall, broad and barrel-chested with big floury hands, pale rosy skin, red cheeks, a huge bushy white walrus mustache that hides his mouth; bald on top with fluffy white tufts over the ears; a flour-dusted cream baker's apron over a mustard-yellow cable-knit sweater with rolled sleeves, brown work trousers, sturdy brown boots, a little enamel bread-loaf pin on the apron strap; a wooden rolling pin. Silhouette: the widest person in the village: a round barrel body, the mustache and the apron. Colors: mustard yellow, flour cream, bread-crust brown.
 *Habit: bread puns. Calls the player "sprout."*
 
 **Before PRO-M03:**
@@ -108,6 +109,7 @@ Lines change with flags. Use the first line block whose condition is true, worki
 ---
 
 #### PROFESSOR ODESSA INKWELL (Library-Lab)
+*Look:* tall and lanky with long arms, deep brown skin, a wide excited smile, ink smudges on her fingers and one on her cheek; a huge cloud of black curls piled into a lopsided bun stabbed through with three pencils and a quill; a long ink-blue scholar's coat to the shins, splattered with ink and covered in yellow sticky notes, a cream turtleneck, mustard-and-cream striped stockings, mismatched shoes (one brown, one green); round gold-rimmed glasses slipping down her nose, a giant feather quill and an armful of leather books. Silhouette: tall and thin with a flaring coat, the big bun on top, books hugged to the chest. Colors: ink blue, sticky-note yellow, cream.
 *Habit: scatterbrained, talks to her bookshelves, says "Footnote!"*
 
 **Before PRO-M03:** *(she's waiting in the Lab with four "classic" partners; see PRO-M03)*
@@ -157,6 +159,7 @@ Lines change with flags. Use the first line block whose condition is true, worki
 ---
 
 #### SAGE (around the village, between visits)
+*Look:* wiry and small, always leaning forward mid-motion, warm light-brown skin, a few freckles across the nose, a big lopsided grin; messy dark plum-black hair that sticks straight up at the front in one big cowlick; an OVERSIZED royal-purple hoodie with the sleeves shoved up to the elbows and the hood down, ripped-knee faded jeans, scuffed white high-top sneakers with purple laces, a cross-body canvas satchel with the corner of a glowing book peeking out; a ballpoint pen tucked behind one ear. Silhouette: a big baggy hoodie on top of skinny legs, the cowlick, the satchel strap across the chest. Colors: royal purple, faded denim blue, white.
 *Habit: cocky, fast-talking, nicknames everyone ("Slowcoach," "Champ"), says "Plot twist!"*
 
 **Before PRO-M02:** *(Sage is waiting in Quill Square on Echoweaver Day morning; see PRO-M02)*
@@ -174,6 +177,7 @@ Lines change with flags. Use the first line block whose condition is true, worki
 ---
 
 #### DOT (Ink Shop clerk)
+*Look:* slim and neat, twenties, light skin, a small serious mouth; a glossy black blunt bob with perfectly straight bangs, round like a full stop; a crisp white shirt with round black buttons like dots, a navy shop apron with a small ink-bottle pocket, black slacks, polished black shoes, big round black stud earrings; a receipt pad and a rubber stamp. Silhouette: a neat rectangle topped by a perfectly round bob. Colors: black, white, navy.
 *Habit: ends sentences with "Full stop."*
 
 > **DOT:** Welcome to the Ink Shop. Plain Ink, best price in town. Full stop.
@@ -188,6 +192,7 @@ Lines change with flags. Use the first line block whose condition is true, worki
 ---
 
 #### NURSE COMFORT (Healing Inn)
+*Look:* big, soft and pillowy, sixties, dark brown skin, a gentle wide smile, half-closed kind eyes; a round grey-streaked puff under a small rose-pink cap folded like a paper page; a pastel-pink nurse's smock (no cross symbol), a cream quilted cardigan over it, fluffy slippers; a plump white pillow tucked under one arm and a little cup of warm tea. Silhouette: a big soft cloud shape, the folded-page cap on top. Colors: pastel pink, cream, warm brown.
 *Habit: "There, there. The chapter's not over."*
 
 > **NURSE COMFORT:** Rough day? There, there. The chapter's not over.
@@ -199,18 +204,21 @@ Lines change with flags. Use the first line block whose condition is true, worki
 ---
 
 #### OLD SPINE (the Bindery)
+*Look:* very old, very thin and ruler-straight, pale papery skin, a long white goatee; bald and shiny; half-moon reading glasses on a chain, a dark green waistcoat with sleeve garters over a white shirt, a stiff brown leather bookbinder's apron with an awl, needles and spools of red thread in its pockets; a small brass glue pot with a brush. Silhouette: a perfectly vertical stick of a man, the longest goatee in the village. Colors: bottle green, leather brown, thread red.
 See **PRO-E01** for the full move-tutor script.
 > **OLD SPINE:** Stitch it, glue it, press it, done. That's bookbinding. That's life.
 
 ---
 
 #### BARTER BEA (trade cart at the Rift Gate)
+*Look:* sturdy and broad-shouldered, thirties, deep brown skin, a gap-toothed grin; tucked under a tall wrapped headscarf in teal and orange; a patchwork vest with a dozen bulging pockets full of trinkets, rolled-up sleeves, wide orange trousers, walking boots, a stack of jangly bangles on both wrists; a little brass balance scale held up in one hand. Silhouette: a tall headwrap above a wide pocket-covered vest. Colors: teal, sunset orange, brass gold.
 See **PRO-E02** for the trade script.
 > **BARTER BEA:** Swapsies! Fair and square, there and back, Bea's the name!
 
 ---
 
 #### MRS. BRAMBLE (the village gossip, Quill Square)
+*Look:* plump and middle-aged, pale pink skin, a pointed nose, eyebrows raised high; a towering ginger beehive with a sprig of blackberry bramble (leaves and two berries) tucked into it; a rose-pink floral dress, a lavender cardigan, pearl-button earrings, small heeled shoes; pruning shears she forgets she's holding. Silhouette: a tall beehive on a round body, one hand always cupped to her mouth. Colors: rose pink, lavender, ginger orange.
 *Habit: "You didn't hear it from me, but..."*
 
 > **MRS. BRAMBLE:** You didn't hear it from me, but Sage practiced their battle face all week.
@@ -225,6 +233,7 @@ See **PRO-E02** for the trade script.
 ---
 
 #### MAYOR TUCK (by the Fountain)
+*Look:* short and egg-shaped with tiny legs, pale skin, enormous rosy cheeks, clean-shaven, a double chin; a few combed-over grey strands under the hat; a very tall black top hat that is far too big for him, an ink-blue tailcoat, a wheat-gold mayoral sash (blank, no words), striped trousers, shiny shoes; a rolled-up speech scroll and a pocket watch on a chain. Silhouette: an egg with a tower of a top hat. Colors: ink blue, wheat gold, black.
 *Habit: gives tiny speeches to no one.*
 
 > **MAYOR TUCK:** Citizens! ...Citizen. Hello, {PLAYER}. Happy Echoweaver Day!
@@ -235,6 +244,7 @@ See **PRO-E02** for the trade script.
 ---
 
 #### POSTIE PELL (mail carrier, walks Bakery Lane)
+*Look:* tall and gangly with very long legs, forties, medium-brown skin, bushy sideburns; short and black under the cap; an ink-blue mail carrier's jacket with brass buttons, matching shorts, long blue socks, a peaked cap with a little quill feather in the band; an ENORMOUS overstuffed leather mail satchel bursting with letters, nearly dragging on the ground. Silhouette: a beanpole leaning sideways under a giant satchel. Colors: mail blue, brass, satchel tan.
 *Habit: rhymes by accident, then apologizes.*
 
 > **POSTIE PELL:** Letters to deliver, rain or shine! Oh, sorry. It rhymed again.
@@ -244,6 +254,7 @@ See **PRO-E02** for the trade script.
 ---
 
 #### FISHER JUNO (Mill Pond)
+*Look:* lanky young man in his twenties, sun-tanned light skin, freckled shoulders, a lazy smile; shaggy sandy-blond hair poking out under the hat; a floppy olive bucket hat stuck full of bright fishing lures, a yellow rain slicker over denim overalls, green rubber waders; a very long bendy fishing rod. Silhouette: a long thin figure with an even longer rod. Colors: slicker yellow, olive green, denim.
 *Habit: tells you about "the one that got away."*
 
 > **FISHER JUNO:** You should've seen the Ripplet that got away. Neck THIS long.
@@ -255,6 +266,9 @@ See **PRO-E02** for the trade script.
 
 #### THE STORY STONES KIDS: PIP, TANSY AND WICK
 *Pip is bossy, Tansy is shy, Wick knows "facts" that are wrong.*
+*Look (Pip):* short and sturdy, rosy pale skin, a gap-toothed grin, scraped knees; short bouncy auburn curls under a paper crown she made herself; a teal tea-towel tied on as a cape, a wheat-gold short-sleeved dungaree dress over a white tee, mismatched knee socks, muddy boots; a long stick she uses as a royal pointer. Silhouette: paper crown, cape and hands on hips. Colors: teal, wheat gold, white.
+*Look (Tansy):* tiny, pale skin with pink cheeks, big worried eyes; long pale-blond hair that falls over one eye; a huge floppy straw sunhat with a white daisy, a pale-yellow dress, a mint-green cardigan with sleeves too long for her hands, red-strap sandals; a worn plush owl hugged to her chest. Silhouette: a giant sunhat on a very small body. Colors: pale yellow, mint green, straw.
+*Look (Wick):* small and skinny, light-brown skin, a big confident smile with a missing front tooth; tall springy black curls; thick square black glasses that are too big, a tan explorer's vest with far too many pockets and pencils, a striped green tee, shorts, knee socks; a cardboard tube 'telescope' and a little notebook of 'facts'. Silhouette: tall curly hair above giant square glasses. Colors: explorer tan, stripe green, black.
 
 **Any time (they hold hands and walk in a circle):**
 > **KIDS (singing):** *Six lands below and one above,*
@@ -281,6 +295,7 @@ See **PRO-E02** for the trade script.
 ---
 
 #### GRANNY TALLOW (rocking chair outside the Healing Inn)
+*Look:* tiny and hunched, very old, dark brown wrinkled skin, bright clever eyes; a silver braid so long it reaches her knees; a patchwork quilt shawl in faded rose, cream and blue wrapped around her whole body, thick woolly socks, soft slippers; a small brass lantern with a stubby candle, and knitting needles. Silhouette: a little triangle of quilt with the long braid and the lantern. Colors: faded quilt rose and blue, candle-wax yellow, silver.
 *Habit: an old storyteller. Starts every line with "Back in my day..."*
 
 > **GRANNY TALLOW:** Back in my day, we sang that rhyme too. My granny sang it.
@@ -290,6 +305,7 @@ See **PRO-E02** for the trade script.
 ---
 
 #### HAZEL (Sage and Lexa's mother, at Sage's house)
+*Look:* short and round, warm light-brown skin, laugh lines, rosy cheeks; a curly dark plum-black bob held back with a big purple hair clip (Sage's hoodie color); a sage-green knitted cardigan over a flowery gardening apron with dirt on the knees, rolled jeans, green rubber garden clogs; a garden trowel and a pair of gloves sticking out of the apron pocket. Silhouette: short and round with a curly bob and a big apron pocket. Colors: sage green, flower-print pink, family purple.
 *Habit: worries out loud, then laughs at herself.*
 
 > **HAZEL:** Sage left their socks on the stairs again. Some things never change.
@@ -304,7 +320,11 @@ See **PRO-E02** for the trade script.
 
 ---
 
-#### GENERIC VILLAGERS
+#### OTHER VILLAGERS
+*Nobody in Prologue Village shares a generic look: each person below has a design of their own (owner, 2026-12-01). A villager added later gets their own Look line here and in tools/npc_designs.py.*
+*Look (Farmer Brisket):* huge and muscular, older, ruddy pale skin, a big bushy ginger beard going grey; bald under a frayed straw hat; a red-and-cream plaid shirt with rolled sleeves, faded denim overalls, muddy boots; a full bushel basket of red apples on one shoulder. Silhouette: a giant square farmer with a basket on his shoulder. Colors: plaid red, denim, straw.
+*Look (Elias):* thin and slightly hunched, older, olive skin, a neat grey moustache; long grey hair in a low ponytail; a brass jeweller's eye loupe over one eye, a dark brown waistcoat hung with three pocket watches on chains, a cream shirt, brown trousers, a tool belt of tiny screwdrivers; a giant brass clock key on a ring. Silhouette: a hunched figure with the big clock key and dangling watch chains. Colors: brass, chocolate brown, cream.
+*Look (Rowan):* small and bouncy, light-brown skin, a huge gap-toothed grin; a spiky black ponytail on top of the head; a bright orange windbreaker covered in six homemade cardboard badges, green shorts, scuffed sneakers; a toy butterfly net and a homemade cardboard Lorebook. Silhouette: a little figure waving a butterfly net. Colors: bright orange, grass green, cardboard brown.
 
 > **BAKER'S CUSTOMER:** I came for one roll. I'm leaving with nine. It's a weekly problem.
 > **FARMER BRISKET (Orchard Path):** Echoes love fresh apples. Bond goes up, belly goes round.
@@ -526,11 +546,16 @@ Grandpa Wren gives the starter. Professor Inkwell gives the Lorebook and teaches
 
 *(The square is chaos. Grey hoodies are stuffing loose pages into sacks. The fountain has gone pencil-grey.)*
 
-> **GRUNT:** Hey! Kids! With ECHOES? The boss said there'd be no Echoes left in this town!
+*The two grunts you fight are their own people under the Redactor uniform.*
+*Look (Grunt Strike):* tall and gangly teen, pale skin with a sharp grin, long arms; spiky bleached hair with black tips (his hood is pushed back so everyone can see it); the Redactor uniform worn his own way: grey hoodie with the black chest bar and the sleeves rolled up, the grey mask pulled down under his chin, grey cargo pants, bright white sneakers; a long Eraser staff with a pink rubber tip that he twirls like a baton. Silhouette: tall and lanky, spiky hair, the staff resting across his shoulders. Colors: pencil grey, black, eraser pink, bleach blond.
+*Look (Grunt Tally):* short and round young woman, light-brown skin, big gleeful eyes, a greedy grin; two short dark puffs poking out of the hood; the Redactor uniform worn her own way: grey hoodie with the hood UP and round goggles pushed up on it, every pocket stuffed with stolen pages poking out, grey mask, baggy cargo pants tucked into boots, mismatched mittens (one pink, one grey); a giant lumpy burlap sack of pages bigger than she is, and a short stubby eraser tucked in her belt. Silhouette: a tiny round figure dragging a sack twice her size. Colors: pencil grey, burlap tan, eraser pink.
+
+> **GRUNT STRIKE:** Hey! Kids! With ECHOES? The boss said there'd be no Echoes left in this town!
 > **SAGE:** Plot twist! Left one's yours, {PLAYER}!
-> **BATTLE:** Redactor Grunt (Gleipup Lv 4)
+> **BATTLE:** Grunt Strike (Gleipup Lv 4)
 > *(Sage's Echo sends the other grunt tumbling into the fountain. SPLASH!)*
-> **BATTLE:** Redactor Grunt (Gleipup Lv 5)
+> **GRUNT TALLY:** You two are SO annoying. Fine. Me next!
+> **BATTLE:** Grunt Tally (Gleipup Lv 5)
 > *(The grunts retreat. One sack snags on the fountain and rips, and a single blank page flutters into the player's hands. It has a faint outline: a little owl.)*
 > *(Professor Inkwell hurries up, hair full of glass glitter, hugging a stack of leather books.)*
 > **PROFESSOR:** You chased them off! And you've got partners! Wren kept his promise. Of course he did.

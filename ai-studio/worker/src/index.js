@@ -143,6 +143,19 @@ async function route(req, env, ctx) {
     return new Response(v.html, { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Content-Disposition': `attachment; filename="${name}.html"` } });
   }
 
+  if (p === '/api/bonus' && m === 'POST') {
+    if (me.role === 'teacher') throw new HttpError(400, 'Teachers have no credit limit.');
+    const b = await body(req);
+    const reason = String(b.reason || '').trim().slice(0, 500);
+    if (reason.length < 10) throw new HttpError(400, 'Tell your teacher in a sentence what you need the credits for.');
+    const info = await bonusInfo(env, me.email, settings);
+    if (info.pending) throw new HttpError(409, 'You already have a bonus request waiting for your teacher.');
+    if (info.requests_left <= 0) throw new HttpError(429, `You've used your ${settings.bonus_per_month} bonus requests this month. They reset on the 1st.`);
+    const rid = id('b');
+    await env.DB.prepare('INSERT INTO bonus_requests (id, email, amount, reason, month, created_at) VALUES (?, ?, ?, ?, ?, ?)')
+      .bind(rid, me.email, settings.bonus_amount, reason, info.month, Date.now()).run();
+    return json({ bonus: await bonusInfo(env, me.email, settings) });
+  }
   if ((mt = p.match(/^\/api\/projects\/([\w-]+)\/exports$/))) {
     const proj = await ownProject(env, me, mt[1]);
     if (m === 'GET') return json({ exports: await listExports(env, proj.id), enabled: !!(settings.exports_enabled && env.GITHUB_TOKEN) });
@@ -364,12 +377,32 @@ async function spent(env, email, s) {
   const { day, week } = dayAndWeek(Date.now(), s.timezone);
   const r = await env.DB.prepare(
     // Builds that failed on our side (status 'error') don't count against the student; they still show in the teacher's totals.
-    "SELECT COALESCE(SUM(CASE WHEN day = ? THEN credits END), 0) AS today, COALESCE(SUM(credits), 0) AS week FROM usage WHERE email = ? AND week = ? AND status != 'error'")
+    // The part of a build paid from bonus credits doesn't count against the daily and weekly limits.
+    "SELECT COALESCE(SUM(CASE WHEN day = ? THEN credits - bonus_credits END), 0) AS today, COALESCE(SUM(credits - bonus_credits), 0) AS week FROM usage WHERE email = ? AND week = ? AND status != 'error'")
     .bind(day, email, week).first();
   return { today: round(r.today), week: round(r.week) };
 }
 
 const round = n => Math.round((n || 0) * 100) / 100;
+
+// Bonus credits: approved requests this month, minus what's been spent from them.
+async function bonusInfo(env, email, s) {
+  const month = dayAndWeek(Date.now(), s.timezone).day.slice(0, 7);
+  const g = await env.DB.prepare(
+    "SELECT COALESCE(SUM(CASE WHEN status = 'approved' THEN amount END), 0) AS granted, COUNT(CASE WHEN status != 'denied' THEN 1 END) AS asked, COUNT(CASE WHEN status = 'pending' THEN 1 END) AS pending FROM bonus_requests WHERE email = ? AND month = ?")
+    .bind(email, month).first();
+  const u = await env.DB.prepare("SELECT COALESCE(SUM(bonus_credits), 0) AS used FROM usage WHERE email = ? AND substr(day, 1, 7) = ? AND status != 'error'").bind(email, month).first();
+  const last = await env.DB.prepare('SELECT status, teacher_note, decided_at FROM bonus_requests WHERE email = ? ORDER BY created_at DESC LIMIT 1').bind(email).first();
+  return {
+    month, amount: s.bonus_amount, granted: round(g.granted), used: round(u.used), left: round(Math.max(0, g.granted - u.used)),
+    requests_left: Math.max(0, s.bonus_per_month - g.asked), pending: g.pending > 0, last: last || null,
+  };
+}
+
+function normalLeft(me, s, sp) {
+  const lim = limitsFor(me, s);
+  return Math.min(lim.daily - sp.today, lim.weekly - sp.week);
+}
 
 async function meInfo(env, me, s) {
   const lim = limitsFor(me, s);
@@ -377,6 +410,7 @@ async function meInfo(env, me, s) {
     user: { email: me.email, name: me.name, role: me.role, status: me.status },
     limits: lim,
     spent: await spent(env, me.email, s),
+    bonus: me.role === 'teacher' ? null : await bonusInfo(env, me.email, s),
     mock: useMock(env),
     settings: {
       paused: s.paused, open: withinHours(s), hours: s.hours,
@@ -396,8 +430,15 @@ async function gate(env, me, s, nick) {
     if (!withinHours(s)) throw new HttpError(423, `AI Studio is open ${s.hours.start} to ${s.hours.end} on school days.`);
     const lim = limitsFor(me, s);
     const sp = await spent(env, me.email, s);
-    if (sp.today >= lim.daily) throw new HttpError(402, `You've used today's ${lim.daily} credits. They refill tomorrow.`);
-    if (sp.week >= lim.weekly) throw new HttpError(402, `You've used this week's ${lim.weekly} credits. They refill on Monday.`);
+    if (normalLeft(me, s, sp) <= 0) {
+      const b = await bonusInfo(env, me.email, s);
+      if (b.left <= 0) {
+        const when = sp.today >= lim.daily ? `today's ${lim.daily} credits. They refill tomorrow` : `this week's ${lim.weekly} credits. They refill on Monday`;
+        const more = b.pending ? ' Your bonus request is waiting for your teacher.'
+          : b.requests_left > 0 ? ` You can ask your teacher for ${b.amount} bonus credits (${b.requests_left} request${b.requests_left === 1 ? '' : 's'} left this month).` : '';
+        throw new HttpError(402, `You've used ${when}.${more} Your apps are safe; you can still view, edit and export them.`, { can_request_bonus: !b.pending && b.requests_left > 0 });
+      }
+    }
     if (s.class_daily_credits > 0) {
       const { day } = dayAndWeek(Date.now(), s.timezone);
       const all = await env.DB.prepare('SELECT COALESCE(SUM(credits), 0) AS c FROM usage WHERE day = ?').bind(day).first();
@@ -429,8 +470,20 @@ async function startUsage(env, me, s, kind, model, prompt, projectId) {
 }
 
 async function finishUsage(env, uid, status, result, versionId) {
-  await env.DB.prepare('UPDATE usage SET status = ?, model = ?, input_tokens = ?, output_tokens = ?, credits = ?, version_id = ? WHERE id = ?')
-    .bind(status, result.model, result.usage.input_tokens || 0, result.usage.output_tokens || 0, result.credits || 0, versionId || null, uid).run();
+  // Whatever this costs beyond the student's normal daily/weekly room is paid from their bonus credits.
+  let fromBonus = 0;
+  const credits = result.credits || 0;
+  if (status !== 'error' && credits > 0) {
+    const row = await env.DB.prepare('SELECT u.email, u.role, u.daily_override, u.weekly_override FROM usage g JOIN users u ON u.email = g.email WHERE g.id = ?').bind(uid).first();
+    if (row && row.role !== 'teacher') {
+      const s = await getSettings(env);
+      const room = Math.max(0, normalLeft(row, s, await spent(env, row.email, s)));
+      const b = await bonusInfo(env, row.email, s);
+      fromBonus = round(Math.min(Math.max(0, credits - room), b.left));
+    }
+  }
+  await env.DB.prepare('UPDATE usage SET status = ?, model = ?, input_tokens = ?, output_tokens = ?, credits = ?, bonus_credits = ?, version_id = ? WHERE id = ?')
+    .bind(status, result.model, result.usage.input_tokens || 0, result.usage.output_tokens || 0, credits, fromBonus, versionId || null, uid).run();
 }
 
 // Reference pictures from the student: up to 3, already shrunk by the browser.
@@ -618,7 +671,8 @@ async function admin(p, m, req, url, env, s) {
       'SELECT day, SUM(credits) AS credits, COUNT(CASE WHEN kind = \'build\' THEN 1 END) AS builds FROM usage WHERE created_at > ? GROUP BY day ORDER BY day')
       .bind(Date.now() - 14 * 86400_000).all()).results;
     const pending = await env.DB.prepare("SELECT COUNT(*) AS n FROM requests WHERE status = 'pending'").first();
-    return json({ totals, students, days, pending: pending.n, settings: s, mock: useMock(env) });
+    const bonusPending = await env.DB.prepare("SELECT COUNT(*) AS n FROM bonus_requests WHERE status = 'pending'").first();
+    return json({ totals, students, days, pending: pending.n, bonus_pending: bonusPending.n, settings: s, mock: useMock(env) });
   }
 
   if (p === '/api/admin/settings') {
@@ -631,6 +685,26 @@ async function admin(p, m, req, url, env, s) {
     }
   }
 
+  if (p === '/api/admin/bonus' && m === 'GET') {
+    const status = url.searchParams.get('status') || 'pending';
+    const rows = (await env.DB.prepare(
+      `SELECT b.*, u.name FROM bonus_requests b LEFT JOIN users u ON u.email = b.email
+       WHERE (? = 'all' OR b.status = ?) ORDER BY b.created_at DESC LIMIT 200`).bind(status, status).all()).results;
+    for (const r of rows) {
+      const u = await env.DB.prepare('SELECT * FROM users WHERE email = ?').bind(r.email).first();
+      r.spent = await spent(env, r.email, s);
+      r.limits = u ? limitsFor(u, s) : null;
+      r.bonus = await bonusInfo(env, r.email, s);
+    }
+    return json({ requests: rows });
+  }
+  if ((mt = p.match(/^\/api\/admin\/bonus\/([\w-]+)$/)) && m === 'POST') {
+    const b = await body(req);
+    if (!['approved', 'denied'].includes(b.status)) throw new HttpError(400, 'Choose approve or deny.');
+    await env.DB.prepare('UPDATE bonus_requests SET status = ?, teacher_note = ?, decided_at = ? WHERE id = ?')
+      .bind(b.status, String(b.note || '').slice(0, 500), Date.now(), mt[1]).run();
+    return json({ ok: true });
+  }
   if (p === '/api/admin/requests' && m === 'GET') {
     const status = url.searchParams.get('status') || 'pending';
     const rows = (await env.DB.prepare(
@@ -661,9 +735,20 @@ async function admin(p, m, req, url, env, s) {
     return new Response(value, { headers: { 'Content-Type': (metadata && metadata.type) || 'image/jpeg', 'Cache-Control': 'private, max-age=3600' } });
   }
   if ((mt = p.match(/^\/api\/admin\/versions\/([\w-]+)$/)) && m === 'GET') {
-    const v = await env.DB.prepare('SELECT v.*, p.title FROM versions v JOIN projects p ON p.id = v.project_id WHERE v.id = ?').bind(mt[1]).first();
+    const v = await env.DB.prepare('SELECT v.*, p.title, u.name FROM versions v JOIN projects p ON p.id = v.project_id LEFT JOIN users u ON u.email = v.email WHERE v.id = ?').bind(mt[1]).first();
     if (!v) throw new HttpError(404, 'That version was not found.');
     return json({ version: v });
+  }
+  // Every student app with its latest version, for the teacher's Student apps tab.
+  if (p === '/api/admin/apps' && m === 'GET') {
+    const rows = (await env.DB.prepare(
+      `SELECT p.id, p.title, p.template_id, p.email, u.name, p.created_at, p.updated_at, p.deleted,
+        (SELECT COUNT(*) FROM versions v WHERE v.project_id = p.id) AS versions,
+        (SELECT v.id FROM versions v WHERE v.project_id = p.id ORDER BY v.created_at DESC LIMIT 1) AS latest_id,
+        (SELECT COUNT(*) FROM requests r WHERE r.project_id = p.id AND r.status = 'approved') AS approved
+       FROM projects p LEFT JOIN users u ON u.email = p.email
+       ORDER BY p.updated_at DESC LIMIT 2000`).all()).results;
+    return json({ apps: rows });
   }
   if ((mt = p.match(/^\/api\/admin\/projects\/([\w-]+)$/)) && m === 'GET') {
     const proj = await env.DB.prepare('SELECT * FROM projects WHERE id = ?').bind(mt[1]).first();
@@ -722,6 +807,8 @@ function cleanSettings(x) {
     join_code: String(x.join_code || '').trim().toUpperCase().slice(0, 20) || makeJoinCode(),
     require_approval: !!x.require_approval,
     exports_enabled: x.exports_enabled !== false,
+    bonus_amount: n(x.bonus_amount, 0, 1000, 20),
+    bonus_per_month: n(x.bonus_per_month, 0, 20, 2),
     class_daily_credits: n(x.class_daily_credits, 0, 100000, 0),
     extra_rules: String(x.extra_rules || '').slice(0, 2000),
   };

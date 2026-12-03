@@ -147,6 +147,13 @@ window.TB = window.TB || {};
     professor: { shirt: "#f2f2fa", hair: "#7a3a7a", glasses: true, pants: "#5a4a6a" },
     sage: { shirt: "#8a4ad0", hood: "#7a3ac0", hair: "#3a2a5a", pants: "#2a2a3a" },
     grunt: { shirt: "#8a8a92", hood: "#6a6a72", pants: "#3a3a42", skin: "#e0c0a0" },
+    // the opening's two grunts and village folk each have their own look (owner 2026-12-01: every NPC is unique; art in tools/npc_designs.py)
+    gruntStrike: { shirt: "#8a8a92", hair: "#f2e6a0", pants: "#3a3a42", skin: "#f0d0b0" },
+    gruntTally: { shirt: "#7a7a84", hood: "#5a5a64", pants: "#4a4a52", skin: "#c89a70", apron: "#b89a6a" },
+    bramble: { shirt: "#f08cb0", hair: "#e0782a", skin: "#f4c8b0" },
+    pip: { shirt: "#e8c060", hair: "#a8502a", hat: "#f4e6a0", skin: "#f4c8b0" },
+    comfort: { shirt: "#ffc6da", hair: "#9a9a9a", hat: "#ff9cbf", skin: "#8a5a3a", apron: "#fff4e0" },
+    dot: { shirt: "#ffffff", hair: "#141418", apron: "#2a3a6a", pants: "#1a1a22", skin: "#f4d8c0" },
     kage: { shirt: "#5a5a66", hood: "#2a2a36", pants: "#2a2a30" },
     hayate: { shirt: "#ffffff", hair: "#e8e8e8", beard: "#ffffff", pants: "#2a2a2a" },
     taro: { shirt: "#ffffff", hair: "#2a1a1a", pants: "#2a2a2a", hat: null },

@@ -1,0 +1,8 @@
+{
+  "appId": "org.passionspathways.framefreak",
+  "appName": "Frame Freak",
+  "webDir": "www",
+  "android": {
+    "backgroundColor": "#1a0f2b"
+  }
+}

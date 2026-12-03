@@ -18,6 +18,8 @@
     <span id="meterText" class="num">…</span>
     <span class="bar" aria-hidden="true"><i id="meterBar" style="width:0"></i></span>
   </div>
+  <button class="btn warn sm" id="bonusBtn" hidden>Get bonus credits</button>
+  <span class="chip wait" id="bonusWait" hidden>Bonus request waiting</span>
   <a class="btn alt sm" id="teacherLink" href="teacher.html" hidden>Teacher dashboard</a>
   <span class="who" id="who"></span>
   <button class="btn alt sm" id="signout">Sign out</button>
@@ -50,6 +52,26 @@
     <div class="dfoot">
       <button class="btn alt" value="cancel" formnovalidate>Cancel</button>
       <button class="btn go" id="dlgSend" value="send">Send to teacher</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Bonus credits -->
+<dialog id="bonusDlg">
+  <form method="dialog">
+    <div class="dbody">
+      <h2>Ask for bonus credits</h2>
+      <p class="small" style="margin:0" id="bonusInfo"></p>
+      <div class="field">
+        <label for="bonusReason">What do you need them for?</label>
+        <textarea id="bonusReason" rows="3" maxlength="500" placeholder="I'm almost done with my quiz game and need to fix the scoring."></textarea>
+      </div>
+      <p class="small muted" style="margin:0">Bonus credits are used only after your regular credits run out, and they expire at the end of the month.</p>
+      <p class="err" id="bonusErr" role="alert"></p>
+    </div>
+    <div class="dfoot">
+      <button class="btn alt" value="cancel" formnovalidate>Cancel</button>
+      <button class="btn go" value="send">Send to teacher</button>
     </div>
   </form>
 </dialog>

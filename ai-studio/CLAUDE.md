@@ -13,7 +13,12 @@ Students: class code + first name/last initial + PIN (`/api/join`, `/api/signin`
 
 ## Builds, changes and pictures
 - First builds ask Claude for the whole file. Changes ask for small FIND/REPLACE edit blocks (`applyEdits` in `src/ai.js`), which cuts output tokens; if the edits don't apply, the server retries once as a full rewrite and the failed try is logged as `error` (not charged to the student).
+- The build panel shows a live cost estimate (`estimate()` in `js/studio.js`); its prices must match `worker/src/ai.js`.
 - Students can attach up to 3 reference pictures (shrunk to 1024 px JPEG in the browser). They're sent to Claude before the text and kept 90 days in the `EXPORTS` KV store (`img:<usage id>:<n>`) so the teacher can see them.
+
+## Credits and bonus credits
+- `usage.credits` is the real cost of each call. `usage.bonus_credits` is the part of it paid from bonus credits (set in `finishUsage`: whatever goes beyond the student's normal daily/weekly room). Daily and weekly limits count `credits - bonus_credits`; `error` rows count for nothing.
+- Bonus requests (`bonus_requests`): `bonus_amount` credits each, `bonus_per_month` per calendar month in the school time zone; denied requests don't count toward the monthly number. Test: `node tests/bonus.mjs`.
 
 ## Exports
 Approved versions export as .html instantly, or as Windows (Neutralino) / Android (Capacitor) apps built by `.github/workflows/ai-studio-export.yml` (`ai-studio/export/build.mjs`). The Worker dispatches the workflow with a one-time token (needs the `GITHUB_TOKEN` secret); the build fetches the HTML and PUTs the file back; files live 14 days in KV (25 MB max each). Pushes that touch `ai-studio/export/` build a sample app as a test.
@@ -31,11 +36,10 @@ Test mode needs no API key (`MOCK_AI`, `DEV_LOGIN`; teacher password `test-teach
 ```
 cd worker && npm install && npm run db:init:local && npm run dev   # terminal 1
 python3 -m http.server 8080                                         # terminal 2, from ai-studio/
-node tests/e2e.mjs                                                  # 26 checks, needs Playwright
+node tests/e2e.mjs                                                  # 28 checks, needs Playwright
 ```
 
 ## Good next tasks
-- Not yet tested against the real Claude API.
 - Assignments: tie a template to a due date and see submissions in one place.
 - Class gallery of approved apps that students can remix.
 - Side-by-side model comparison on the same prompt.

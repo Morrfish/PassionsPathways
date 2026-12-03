@@ -5,8 +5,9 @@ import { makeFrame, show } from './preview.js';
 
 const S = requireSession();
 const $ = id => document.getElementById(id);
-const COST_HINT = { haiku: 'about 1 credit', sonnet: 'about 8 credits', opus: 'about 17 credits' };
-const CHANGE_HINT = { haiku: 'less than 1 credit', sonnet: 'about 2 to 5 credits', opus: 'about 4 to 10 credits' };
+// Prices in credits per million tokens [reading, writing] (1 credit = $0.01). Keep in step with worker/src/ai.js.
+const PRICE = { haiku: [10, 50], sonnet: [200, 1000], opus: [400, 2000] };
+const FAMILY = { haiku: 'claude-haiku', sonnet: 'claude-sonnet', opus: 'claude-opus' };
 
 const st = {
   me: null, projects: [], cur: null, // cur: { project, versions, requests, viewId, html, cache }
@@ -58,11 +59,37 @@ function paintMeter(spent) {
   const leftDay = Math.max(0, limits.daily - sp.today);
   const leftWeek = Math.max(0, limits.weekly - sp.week);
   const left = Math.min(leftDay, leftWeek);
+  const b = st.me.bonus;
+  const bonusLeft = b ? b.left : 0;
   const pct = limits.daily ? Math.max(0, Math.min(100, (leftDay / limits.daily) * 100)) : 0;
-  $('meterText').textContent = st.me.user.role === 'teacher' ? `${fmtCredits(sp.today)} credits used today` : `${fmtCredits(left)} credits left`;
+  $('meterText').textContent = st.me.user.role === 'teacher' ? `${fmtCredits(sp.today)} credits used today`
+    : `${fmtCredits(left)} credits left` + (bonusLeft > 0 ? ` + ${fmtCredits(bonusLeft)} bonus` : '');
   $('meterBar').style.width = pct + '%';
-  $('meter').className = 'meter' + (left <= 0 ? ' out' : pct < 25 ? ' low' : '');
-  $('meter').title = `Today: ${fmtCredits(sp.today)} of ${limits.daily} used. This week: ${fmtCredits(sp.week)} of ${limits.weekly} used. 1 credit = 1 cent of AI cost.`;
+  $('meter').className = 'meter' + (left <= 0 && bonusLeft <= 0 ? ' out' : pct < 25 ? ' low' : '');
+  $('meter').title = `Today: ${fmtCredits(sp.today)} of ${limits.daily} used. This week: ${fmtCredits(sp.week)} of ${limits.weekly} used. 1 credit = 1 cent of AI cost.`
+    + (b ? ` Bonus this month: ${fmtCredits(b.left)} left, ${b.requests_left} request${b.requests_left === 1 ? '' : 's'} left.` : '');
+  // Offer bonus credits when a student is running low.
+  $('bonusWait').hidden = !(b && b.pending);
+  $('bonusBtn').hidden = !(b && !b.pending && b.requests_left > 0 && left + bonusLeft < 10);
+  $('bonusBtn').onclick = askBonus;
+}
+
+function askBonus() {
+  const b = st.me.bonus;
+  const d = $('bonusDlg');
+  $('bonusInfo').innerHTML = `Your teacher can give you <b>${b.amount} more credits</b>. You can ask ${b.requests_left === 1 ? '<b>1 more time</b>' : `<b>${b.requests_left} times</b>`} this month.`;
+  $('bonusErr').textContent = '';
+  $('bonusReason').value = '';
+  d.showModal();
+  d.onclose = async () => {
+    if (d.returnValue !== 'send') return;
+    try {
+      const r = await api('/api/bonus', { json: { reason: $('bonusReason').value } });
+      st.me.bonus = r.bonus;
+      paintMeter();
+      toast('Sent to your teacher');
+    } catch (e) { $('bonusErr').textContent = e.message; d.showModal(); }
+  };
 }
 
 // ---------- project list ----------
@@ -224,7 +251,8 @@ function paintWork() {
   };
   $('delBtn').onclick = () => confirmDelete();
   const pr = $('prompt');
-  pr.oninput = () => { $('pcount').textContent = pr.value.length > cap * 0.8 ? `${pr.value.length} of ${cap} characters` : ''; };
+  pr.oninput = () => { $('pcount').textContent = pr.value.length > cap * 0.8 ? `${pr.value.length} of ${cap} characters` : ''; paintCost(); };
+  document.querySelectorAll('[data-field]').forEach(i => i.addEventListener('input', paintCost));
   $('model').onchange = e => { st.model = e.target.value; paintCost(); };
   $('picInput').onchange = e => { addPics([...e.target.files]); e.target.value = ''; };
   if ($('picAdd')) $('picAdd').onclick = () => $('picInput').click();
@@ -246,11 +274,42 @@ function paintWork() {
   lockControls();
 }
 
+// Live estimate of the next build's cost. Uses what this project's recent builds on the same
+// model really cost when there are some; otherwise works it out from the size of the app.
+function estimate() {
+  const c = st.cur;
+  const first = !c.versions.length;
+  const [pin, pout] = PRICE[st.model] || PRICE.sonnet;
+  const ai = c.versions.filter(v => v.kind === 'ai' && v.model && v.model.startsWith(FAMILY[st.model]));
+  const same = (first ? ai.slice(0, 1) : ai.slice(1)).slice(-3).map(v => v.credits).filter(n => n > 0);
+  const promptLen = ($('prompt') ? $('prompt').value.length : 0) + Object.values(gatherFields()).join(' ').length;
+  const appTokens = first ? 0 : (c.html || '').length / 3.5;
+  const inTokens = 1500 + promptLen / 4 + appTokens + st.pics.length * 1500;
+  // Writing: a first build is a whole app; a change is usually a few edit blocks, more for big apps.
+  const outTokens = first ? 7000 : Math.min(appTokens + 2000, 2500 + appTokens * 0.25);
+  const fromSize = (inTokens * pin + outTokens * pout) / 1e6;
+  if (same.length) {
+    const avg = same.reduce((a, b) => a + b, 0) / same.length;
+    // Add the cost of attaching pictures, which past builds may not have had.
+    return { credits: avg + (st.pics.length * 1500 * pin) / 1e6, basis: `your last ${same.length === 1 ? (first ? 'build' : 'change') : same.length + ' changes'} on this model` };
+  }
+  return { credits: fromSize, basis: first ? 'a typical first build' : 'the size of your app' };
+}
+
+function creditText(n) {
+  if (n < 1) return 'less than 1 credit';
+  if (n < 10) return `about ${Math.round(n)} credit${Math.round(n) === 1 ? '' : 's'}`;
+  return `about ${Math.round(n / 5) * 5} credits`;
+}
+
 function paintCost() {
-  const first = !st.cur.versions.length;
-  $('costHint').textContent = first
-    ? `A first build uses ${COST_HINT[st.model] || 'some credits'}.`
-    : `A small change usually uses ${CHANGE_HINT[st.model] || 'a few credits'}. Big changes cost more.`;
+  const el = $('costHint');
+  if (!el) return;
+  const e = estimate();
+  const left = st.me.user.role === 'teacher' ? Infinity
+    : Math.min(st.me.limits.daily - st.me.spent.today, st.me.limits.weekly - st.me.spent.week) + (st.me.bonus ? st.me.bonus.left : 0);
+  el.innerHTML = `Estimate: <b>${creditText(e.credits)}</b>, based on ${e.basis}. The real cost depends on how much code Claude writes.`
+    + (e.credits > left && left > 0 ? ` <span class="err">That's more than you have left (${fmtCredits(left)}), but your build will still finish and be saved.</span>` : '');
 }
 
 function paintHistory() {

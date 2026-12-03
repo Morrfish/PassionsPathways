@@ -1,6 +1,7 @@
 // Teacher dashboard: spending, students, download approvals, activity, and limits.
 import { api, requireSession, signOut, esc, fmtCredits, when, toast, footer } from './api.js';
 import { makeFrame, show } from './preview.js';
+import { makeZip } from './zip.js';
 
 const S = requireSession('teacher');
 const $ = id => document.getElementById(id);
@@ -24,15 +25,17 @@ if (S) {
 
 function route() {
   const h = location.hash.slice(1);
-  tab = ['overview', 'approvals', 'activity', 'settings'].includes(h) ? h : 'overview';
+  tab = ['overview', 'approvals', 'bonus', 'apps', 'activity', 'settings'].includes(h) ? h : 'overview';
   document.querySelectorAll('.ttabs button').forEach(b => { b.classList.toggle('on', b.dataset.tab === tab); b.setAttribute('aria-selected', b.dataset.tab === tab); });
-  ({ overview, approvals, activity, settings })[tab]().catch(e => { $('view').innerHTML = `<p class="err">${esc(e.message)}</p>`; });
+  ({ overview, approvals, bonus, apps, activity, settings })[tab]().catch(e => { $('view').innerHTML = `<p class="err">${esc(e.message)}</p>`; });
 }
 
 async function loadOverview() {
   ov = await api('/api/admin/overview');
   const n = $('pendingN');
   n.hidden = !ov.pending; n.textContent = ov.pending;
+  const bn = $('bonusN');
+  bn.hidden = !ov.bonus_pending; bn.textContent = ov.bonus_pending;
   $('pauseBtn').textContent = ov.settings.paused ? 'Resume students' : 'Pause students';
   $('pauseBtn').className = 'btn sm ' + (ov.settings.paused ? 'go' : 'warn');
   const b = $('banner');
@@ -69,7 +72,7 @@ async function overview() {
       <div class="tile"><div class="k">Spent this week</div><div class="v num">${money(t.week)}</div><div class="s">${fmtCredits(t.week)} credits</div></div>
       <div class="tile"><div class="k">Last 30 days</div><div class="v num">${money(t.month)}</div><div class="s">Set a hard cap in the Claude Console too</div></div>
       <div class="tile"><div class="k">Students</div><div class="v num">${students.length}</div><div class="s">${students.filter(s => s.today > 0).length} active today</div></div>
-      <div class="tile"><div class="k">Waiting for you</div><div class="v num">${d.pending}</div><div class="s"><a href="#approvals">Download requests</a></div></div>
+      <div class="tile"><div class="k">Waiting for you</div><div class="v num">${d.pending + (d.bonus_pending || 0)}</div><div class="s"><a href="#approvals">${d.pending} download</a> · <a href="#bonus">${d.bonus_pending || 0} credit</a></div></div>
     </div>
     <div class="card" style="margin-bottom:16px">
       <h3>Daily spending, last 14 days</h3>
@@ -204,7 +207,7 @@ async function openVersion(vid) {
   try {
     const { version: v } = await api('/api/admin/versions/' + vid);
     $('vtitle').textContent = v.title;
-    $('vmeta').textContent = `${v.email} · ${when(v.created_at)} · ${v.kind === 'ai' ? 'Asked: ' + v.prompt : 'Hand edit'}`;
+    $('vmeta').textContent = `${v.name || v.email} · ${when(v.created_at)} · ${v.kind === 'ai' ? 'Asked: ' + v.prompt : 'Hand edit'}`;
     const box = $('vframe');
     let code = false;
     const paint = () => {
@@ -220,6 +223,8 @@ async function openVersion(vid) {
       $('vcode').textContent = code ? 'Show app' : 'Show code';
     };
     $('vcode').onclick = () => { code = !code; paint(); };
+    $('vdl').hidden = false;
+    $('vdl').onclick = () => saveFile(fileName(v.name || v.email, v.title, v.created_at) + '.html', new Blob([v.html], { type: 'text/html' }));
     paint();
     $('vdlg').showModal();
   } catch (e) { toast(e.message, true); }
@@ -236,6 +241,10 @@ async function settings() {
         <h3>Credits</h3>
         <div class="field"><label for="daily">Credits per student per day</label><input type="number" id="daily" min="0" value="${s.daily_credits}"><span class="hint">1 credit = $0.01. A Haiku build is about 1 credit; Sonnet about 8.</span></div>
         <div class="field"><label for="weekly">Credits per student per week</label><input type="number" id="weekly" min="0" value="${s.weekly_credits}"></div>
+        <div class="row" style="gap:12px;align-items:flex-end">
+          <div class="field" style="flex:1;min-width:120px"><label for="bonusAmt">Bonus credits per request</label><input type="number" id="bonusAmt" min="0" value="${s.bonus_amount ?? 20}"></div>
+          <div class="field" style="flex:1;min-width:120px"><label for="bonusPer">Bonus requests per month</label><input type="number" id="bonusPer" min="0" max="20" value="${s.bonus_per_month ?? 2}"></div>
+        </div>
         <div class="field"><label for="classcap">Whole-class cap per day</label><input type="number" id="classcap" min="0" value="${s.class_daily_credits || 0}"><span class="hint">Builds stop for everyone once the class uses this many credits in a day. 0 = no cap.</span></div>
         <p class="small muted" id="estimate"></p>
       </div>
@@ -287,6 +296,7 @@ async function settings() {
       timezone: $('tz').value.trim(), join_code: $('join').value.trim(), paused: $('paused').checked,
       require_approval: $('approve').checked, class_daily_credits: Number($('classcap').value),
       exports_enabled: $('exportsOn').checked,
+      bonus_amount: Number($('bonusAmt').value), bonus_per_month: Number($('bonusPer').value),
     };
     try { await api('/api/admin/settings', { method: 'PUT', json: next }); toast('Settings saved'); settings(); } catch (er) { toast(er.message, true); }
   };
@@ -297,6 +307,7 @@ async function openPics(usageId, n, who) {
   $('vtitle').textContent = 'Reference pictures';
   $('vmeta').textContent = `Sent by ${who}. Pictures are kept for 90 days.`;
   $('vcode').hidden = true;
+  $('vdl').hidden = true;
   const box = $('vframe');
   box.innerHTML = '<div class="row" style="padding:10px;gap:10px;align-items:flex-start;overflow:auto;height:100%" id="picrow"></div>';
   $('vdlg').showModal();
@@ -313,4 +324,161 @@ async function openPics(usageId, n, who) {
       const p = document.createElement('p'); p.className = 'muted'; p.textContent = e.message; $('picrow').appendChild(p);
     }
   }
+}
+
+// ---------- bonus credit requests ----------
+let bonusFilter = 'pending';
+async function bonus() {
+  await loadOverview();
+  const { requests } = await api('/api/admin/bonus?status=' + bonusFilter);
+  $('view').innerHTML = `
+    <p class="small muted">Students can ask for ${ov.settings.bonus_amount} bonus credits up to ${ov.settings.bonus_per_month} times a month. Bonus credits are used after their regular credits run out and expire at the end of the month. Change these numbers in <a href="#settings">Limits and settings</a>.</p>
+    <div class="row" style="margin-bottom:12px">
+      ${['pending', 'approved', 'denied', 'all'].map(f => `<button class="btn sm ${f === bonusFilter ? '' : 'alt'}" data-bf="${f}">${f[0].toUpperCase() + f.slice(1)}</button>`).join('')}
+    </div>
+    <div id="bonusList">${requests.length ? '' : `<p class="muted">No ${bonusFilter === 'all' ? '' : bonusFilter + ' '}credit requests.</p>`}</div>`;
+  document.querySelectorAll('[data-bf]').forEach(b => b.onclick = () => { bonusFilter = b.dataset.bf; bonus(); });
+  const box = $('bonusList');
+  for (const r of requests) {
+    const el = document.createElement('div');
+    el.className = 'card';
+    el.style.marginBottom = '12px';
+    const lim = r.limits || { daily: ov.settings.daily_credits };
+    el.innerHTML = `
+      <div class="row" style="justify-content:space-between">
+        <h3 style="margin:0">${esc(r.name || r.email)} asks for ${fmtCredits(r.amount)} credits</h3>
+        <span class="small muted">${when(r.created_at)}${r.status !== 'pending' ? ` · <span class="chip ${r.status === 'approved' ? 'ok' : 'bad'}">${r.status}</span>` : ''}</span>
+      </div>
+      <blockquote style="margin:8px 0;padding:8px 12px;background:var(--paper);border-left:4px solid var(--amber);border-radius:0 8px 8px 0;white-space:pre-wrap">${esc(r.reason)}</blockquote>
+      <p class="small muted" style="margin:0 0 8px">Today: ${fmtCredits(r.spent.today)} of ${lim.daily} used · Bonus left this month: ${fmtCredits(r.bonus.left)} · Requests left this month: ${r.bonus.requests_left}</p>
+      ${r.status === 'pending' ? `
+      <div class="field"><label for="bn_${r.id}">Note to the student (optional)</label><input type="text" id="bn_${r.id}" placeholder="Use these to finish your scoring."></div>
+      <div class="row">
+        <button class="btn go sm" data-bd="approved">Approve ${fmtCredits(r.amount)} credits</button>
+        <button class="btn bad sm" data-bd="denied">Deny</button>
+        <button class="btn ghost sm" data-ba>See their activity</button>
+      </div>` : (r.teacher_note ? `<p class="small" style="margin:0"><b>Your note:</b> ${esc(r.teacher_note)}</p>` : '')}`;
+    box.appendChild(el);
+    el.querySelectorAll('[data-bd]').forEach(b => b.onclick = async () => {
+      try {
+        await api('/api/admin/bonus/' + r.id, { json: { status: b.dataset.bd, note: $('bn_' + r.id).value } });
+        toast(b.dataset.bd === 'approved' ? `Approved ${fmtCredits(r.amount)} credits` : 'Request denied');
+        bonus();
+      } catch (e) { toast(e.message, true); }
+    });
+    const ba = el.querySelector('[data-ba]');
+    if (ba) ba.onclick = () => { actFilter = r.email; location.hash = 'activity'; };
+  }
+}
+
+// ---------- student apps: browse and download ----------
+let appsCache = [];
+let appsFilter = '';
+let showDeleted = false;
+
+function saveFile(name, blob) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+}
+const clean = t => String(t || '').replace(/[^\p{L}\p{N} ._-]+/gu, '').trim().replace(/\s+/g, '-').slice(0, 50) || 'app';
+function fileName(student, title, ts) {
+  const d = ts ? new Date(ts).toISOString().slice(0, 10) : '';
+  return [clean(student), clean(title), d].filter(Boolean).join('_');
+}
+
+async function apps() {
+  await loadOverview();
+  appsCache = (await api('/api/admin/apps')).apps;
+  paintApps();
+}
+
+function paintApps() {
+  const q = appsFilter.toLowerCase();
+  const list = appsCache.filter(a => (showDeleted || !a.deleted) && a.versions > 0 &&
+    (!q || (a.name || '').toLowerCase().includes(q) || a.title.toLowerCase().includes(q)));
+  $('view').innerHTML = `
+    <div class="row" style="margin-bottom:12px;justify-content:space-between">
+      <div class="row">
+        <input type="text" id="appq" placeholder="Search by student or app name" value="${esc(appsFilter)}" style="width:280px" aria-label="Search student apps">
+        <label class="check" style="margin:0"><input type="checkbox" id="appdel" ${showDeleted ? 'checked' : ''}> Include apps students deleted</label>
+      </div>
+      <button class="btn go sm" id="zipAll" ${list.length ? '' : 'disabled'}>Download all ${list.length} (.zip)</button>
+    </div>
+    <p class="small muted" id="zipMsg">The .zip has one folder per student with the latest version of each app. Each app is a single .html file that opens in any browser.</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Student</th><th>App</th><th class="n">Versions</th><th>Last changed</th><th></th></tr></thead>
+      <tbody>${list.map(a => `<tr>
+        <td>${esc(a.name || a.email)}</td>
+        <td><b>${esc(a.title)}</b>${a.approved ? ' <span class="chip ok">approved</span>' : ''}${a.deleted ? ' <span class="chip bad">deleted</span>' : ''}</td>
+        <td class="n">${a.versions}</td>
+        <td class="small">${when(a.updated_at)}</td>
+        <td><div class="row" style="flex-wrap:nowrap">
+          <button class="btn alt sm" data-view="${a.latest_id}">View</button>
+          <button class="btn go sm" data-dl="${a.id}">Download</button>
+          <button class="btn ghost sm" data-hist="${a.id}">All versions</button>
+        </div></td>
+      </tr><tr id="hist_${a.id}" hidden><td colspan="5"></td></tr>`).join('') || '<tr><td colspan="5" class="muted">No student apps yet.</td></tr>'}</tbody>
+    </table></div>`;
+  const qi = $('appq');
+  qi.oninput = () => { appsFilter = qi.value; const pos = qi.selectionStart; paintApps(); $('appq').focus(); $('appq').setSelectionRange(pos, pos); };
+  $('appdel').onchange = e => { showDeleted = e.target.checked; paintApps(); };
+  document.querySelectorAll('[data-view]').forEach(b => b.onclick = () => openVersion(b.dataset.view));
+  document.querySelectorAll('[data-dl]').forEach(b => b.onclick = async () => {
+    const a = appsCache.find(x => x.id === b.dataset.dl);
+    try {
+      const { version: v } = await api('/api/admin/versions/' + a.latest_id);
+      saveFile(fileName(a.name || a.email, a.title, v.created_at) + '.html', new Blob([v.html], { type: 'text/html' }));
+    } catch (e) { toast(e.message, true); }
+  });
+  document.querySelectorAll('[data-hist]').forEach(b => b.onclick = () => toggleHistory(b.dataset.hist));
+  $('zipAll').onclick = () => zipAll(list);
+}
+
+async function toggleHistory(pid) {
+  const row = $('hist_' + pid);
+  if (!row.hidden) { row.hidden = true; return; }
+  row.hidden = false;
+  const cell = row.firstElementChild;
+  cell.innerHTML = '<span class="muted small">Loading…</span>';
+  try {
+    const { versions } = await api('/api/admin/projects/' + pid);
+    const a = appsCache.find(x => x.id === pid);
+    cell.innerHTML = '<div style="display:grid;gap:4px">' + versions.slice().reverse().map((v, i) => `
+      <div class="row small" style="justify-content:space-between;border-bottom:1px solid var(--line);padding:4px 0">
+        <span><b>Version ${versions.length - i}</b> · ${when(v.created_at)} · ${v.kind === 'ai' ? esc(v.prompt.slice(0, 120)) : '<i>hand edit</i>'}</span>
+        <span class="row" style="flex-wrap:nowrap"><button class="btn alt sm" data-vv="${v.id}">View</button><button class="btn go sm" data-vd="${v.id}" data-n="${versions.length - i}">Download</button></span>
+      </div>`).join('') + '</div>';
+    cell.querySelectorAll('[data-vv]').forEach(b => b.onclick = () => openVersion(b.dataset.vv));
+    cell.querySelectorAll('[data-vd]').forEach(b => b.onclick = async () => {
+      try {
+        const { version: v } = await api('/api/admin/versions/' + b.dataset.vd);
+        saveFile(fileName(a.name || a.email, a.title + '-v' + b.dataset.n, v.created_at) + '.html', new Blob([v.html], { type: 'text/html' }));
+      } catch (e) { toast(e.message, true); }
+    });
+  } catch (e) { cell.innerHTML = `<span class="err">${esc(e.message)}</span>`; }
+}
+
+async function zipAll(list) {
+  const btn = $('zipAll');
+  btn.disabled = true;
+  const files = [];
+  const used = new Set();
+  try {
+    for (let i = 0; i < list.length; i++) {
+      const a = list[i];
+      btn.textContent = `Gathering ${i + 1} of ${list.length}…`;
+      const { version: v } = await api('/api/admin/versions/' + a.latest_id);
+      let name = `${clean(a.name || a.email)}/${clean(a.title)}.html`;
+      for (let n = 2; used.has(name); n++) name = `${clean(a.name || a.email)}/${clean(a.title)}-${n}.html`;
+      used.add(name);
+      files.push({ name, text: v.html });
+    }
+    saveFile(`student-apps_${new Date().toISOString().slice(0, 10)}.zip`, makeZip(files));
+    toast(`Downloaded ${files.length} apps`);
+  } catch (e) { toast(e.message, true); }
+  btn.disabled = false;
+  btn.textContent = `Download all ${list.length} (.zip)`;
 }

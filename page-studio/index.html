@@ -118,6 +118,10 @@ main{display:grid;grid-template-columns:190px 1fr 310px;min-height:0}
 .chunk.used{opacity:.55}
 .chunk.used::after{content:"✓ used";position:absolute;right:8px;top:6px;font-size:11px;color:#2e8b57;font-weight:700}
 /* layers */
+.lyhead{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.lyhead .sech{margin:0}
+.lyundo{display:flex;gap:4px}
+.lyundo button{padding:4px 8px;font-size:12px}
 .lyhint{font-size:12px;color:var(--muted);margin:8px 0 6px}
 .lylist{display:grid;gap:4px}
 .lyr{display:flex;align-items:center;gap:6px;padding:4px 6px;border-radius:9px;border:2px solid transparent;cursor:pointer;background:#fff;min-width:0}
@@ -140,6 +144,30 @@ main{display:grid;grid-template-columns:190px 1fr 310px;min-height:0}
 #cropBar{position:absolute;top:10px;left:10px;right:10px;margin:0 auto;width:fit-content;z-index:5;display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:center;
   background:var(--panel);border:2px solid var(--ink);border-radius:12px;padding:6px 8px 6px 12px;box-shadow:0 3px 0 var(--ink);}
 #cropBar span{font-size:13px;color:var(--muted)}
+#drawBar{position:absolute;top:10px;left:10px;right:10px;margin:0 auto;width:fit-content;max-width:calc(100% - 20px);z-index:5;display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center;
+  background:var(--panel);border:2px solid var(--ink);border-radius:12px;padding:6px 8px;box-shadow:0 3px 0 var(--ink)}
+#drawBar[hidden]{display:none}
+#picBar{position:absolute;top:10px;left:10px;right:10px;margin:0 auto;width:fit-content;max-width:calc(100% - 20px);z-index:5;display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center;
+  background:var(--panel);border:2px solid var(--ink);border-radius:12px;padding:6px 8px;box-shadow:0 3px 0 var(--ink)}
+#picBar[hidden]{display:none}
+#picBar .seg button{padding:5px 8px;font-size:12px}
+.pehint{font-size:12px;color:var(--muted);max-width:220px}
+#drawBar .seg button{padding:5px 8px;font-size:12px}
+.swatches{display:grid;grid-template-columns:repeat(15,18px);gap:3px}
+.swatches button{width:18px;height:18px;padding:0;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px var(--line)}
+.swatches button.on{box-shadow:0 0 0 2px var(--accent)}
+.psize{display:flex;align-items:center;gap:4px;font-size:12px;color:var(--muted)}
+.psize input{width:90px}
+.pendot{width:64px;height:64px;flex:none;display:flex;align-items:center;justify-content:center;border-radius:10px;background:repeating-conic-gradient(#f1ece4 0 25%,#fff 0 50%) 0 0/12px 12px;border:1px solid var(--line)}
+.pendot i{display:block;border-radius:50%;max-width:60px;max-height:60px}
+.tool.on{background:var(--accent-soft);color:var(--accent)}
+#inlineEd{position:absolute;margin:0;padding:0;border:0;outline:2px dashed var(--accent);outline-offset:4px;background:transparent;resize:none;overflow:hidden;
+  white-space:pre-wrap;overflow-wrap:break-word;z-index:4;caret-color:var(--accent)}
+#canvasWrap{position:relative}
+#edBar{position:absolute;z-index:6;display:flex;align-items:center;gap:4px;background:var(--panel);border:2px solid var(--ink);border-radius:999px;padding:4px 8px;box-shadow:0 2px 0 var(--ink);font-size:12px;white-space:nowrap;transform:translateX(-50%)}
+#edBar[hidden]{display:none}
+#edBar button{padding:3px 8px;font-size:12px;border-radius:999px}
+#edBar input{width:52px;padding:2px 4px;font-size:12px}
 #cropBar b{color:var(--ink)}
 /* preview */
 #bPreview{font-weight:600}
@@ -156,6 +184,16 @@ main{display:grid;grid-template-columns:190px 1fr 310px;min-height:0}
 #viewport.dropping::after{content:attr(data-drop);position:absolute;left:50%;bottom:22px;transform:translateX(-50%);background:var(--accent);color:#fff;
   font:600 14px "Fredoka",system-ui,sans-serif;padding:8px 16px;border-radius:999px;pointer-events:none;white-space:nowrap;z-index:6}
 #pageList.dropping{outline:3px dashed var(--accent);outline-offset:-4px;border-radius:10px}
+.sndb{font-size:12px;flex:none;margin-left:auto}
+.sndbox{display:grid;gap:6px}
+.sndbox audio{width:100%;height:36px}
+#oRec.recording,#pRec.recording{background:#d63a3a;color:#fff;border-color:#d63a3a}
+.morelist{display:grid;gap:6px;margin-top:4px}
+.mstep{display:flex;flex-wrap:wrap;align-items:center;gap:5px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:6px 8px}
+.mstep b{font-size:12px;min-width:44px;color:var(--accent)}
+.mstep select{width:auto;flex:1 1 110px;padding:4px 6px;font-size:12px}
+.mstep .x{padding:2px 8px;margin-left:auto}
+.mstep.first{background:var(--accent-soft);font-size:12px}
 details.tipbox{margin-top:14px;font-size:12px;color:var(--muted)}
 details.tipbox summary{cursor:pointer;font-weight:600}
 details.tipbox pre{background:#f6f2ea;padding:8px;border-radius:8px;white-space:pre-wrap;color:var(--ink)}
@@ -163,6 +201,11 @@ details.tipbox pre{background:#f6f2ea;padding:8px;border-radius:8px;white-space:
 dialog{border:0;border-radius:16px;padding:0;box-shadow:0 20px 60px rgba(0,0,0,.3);max-width:min(860px,calc(100vw - 32px));width:100%;color:var(--ink);background:var(--panel)}
 dialog::backdrop{background:rgba(30,25,20,.45)}
 .dlg{padding:18px 22px 22px}
+#dlgBg{max-width:520px}
+.bgopts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.bgopts button{padding:14px 10px;font-size:15px;line-height:1.3;text-align:center}
+.bgopts small{font-weight:400;opacity:.85;font-size:12px}
+@media (max-width:480px){.bgopts{grid-template-columns:1fr}}
 .dlgh{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
 .dlgh h2{margin:0;font-size:19px}
 .x{border:0;background:transparent;font-size:22px;padding:2px 8px}
@@ -245,9 +288,8 @@ dialog::backdrop{background:rgba(30,25,20,.45)}
       <button class="tool" data-tool="shout" data-gallery title="Shouts and sound effects — pick a style"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="miter"><path d="M10 1.5l1.8 4.6 4.9-1.7-2.6 4.4 4.4 2.5-5 .9.8 5-3.4-3.7-3.6 3.7.9-5-5-.9 4.4-2.5L4.1 4.4 9 6.1z"/></svg>Shout</button>
       <span class="sep"></span>
       <button class="tool" data-tool="layouts" data-gallery title="Comic panels and picture + text page layouts"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2" y="2" width="16" height="16" rx="1"/><path d="M2 9h16M10 9v9"/></svg>Panels</button>
-      <button class="tool" data-tool="rect" title="Box shape"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="14" height="12"/></svg>Box</button>
-      <button class="tool" data-tool="round" title="Rounded box shape"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="14" height="12" rx="4"/></svg>Rounded</button>
-      <button class="tool" data-tool="ellipse" title="Oval shape"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><ellipse cx="10" cy="10" rx="8" ry="6"/></svg>Oval</button>
+      <button class="tool" data-tool="shapes" data-gallery title="Shapes: boxes, stars, hearts, arrows and more — every shape can hold words"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><rect x="2" y="10" width="7" height="7"/><circle cx="14" cy="13.5" r="3.6"/><path d="M10 2.2l1.4 2.9 3.2.4-2.3 2.2.6 3.1L10 9.3l-2.9 1.5.6-3.1-2.3-2.2 3.2-.4z"/></svg>Shapes</button>
+      <button class="tool" data-tool="draw" title="Draw on the page with a pen, marker or highlighter (D)"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l1-4L13.5 3.5a2.1 2.1 0 0 1 3 3L7 16z"/><path d="M12 5l3 3"/></svg>Draw</button>
       <button class="tool" data-tool="image" title="Put a picture onto this page (e.g. a manga panel or sticker)"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><rect x="2" y="3" width="16" height="14" rx="2"/><circle cx="7" cy="8" r="1.5"/><path d="M2.5 15l4.5-4.5 4 4 2-2 4.5 4.5"/></svg>Picture</button>
       <button class="tool" data-tool="magic" title="Flipbook magic: flaps, pull tabs, pop-ups, spin wheels and more"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17L13 7M11.5 5.5l3 3"/><path d="M15 2v3M13.5 3.5h3M17 9v2M16 10h2M7 3v2M6 4h2"/></svg>Magic</button>
       <div class="sp"></div>
@@ -259,8 +301,40 @@ dialog::backdrop{background:rgba(30,25,20,.45)}
       </div>
     </div>
     <div id="viewport">
+      <div id="picBar" hidden>
+        <div class="seg" id="peKind" role="group" aria-label="How to erase">
+          <button data-pe="brush" title="Rub out parts of the picture">🧽 Eraser</button><button data-pe="cut" title="Draw around an area to delete it">✂ Delete an area</button><button data-pe="keep" title="Draw around what you want to keep; the rest is deleted">✂ Keep only an area</button>
+        </div>
+        <div class="seg" id="peHow" role="group" aria-label="How to mark the area">
+          <button data-how="free" title="Draw around it freely">〰 Draw</button><button data-how="dots" title="Click points; lines join them. Click the first point (or press Enter) to close it">⟋ Connect dots</button><button data-how="box" title="Drag a box">▭ Box</button><button data-how="oval" title="Drag an oval">◯ Oval</button>
+        </div>
+        <button id="peClose" hidden title="Join the last point to the first and use the shape">Close shape</button>
+        <label class="psize" id="peSizeL" title="Eraser size">Size <input type="range" id="peSize" min="4" max="120" step="1" value="36"></label>
+        <span class="pehint" id="peHint"></span>
+        <button id="peUndo" title="Undo the last erase">↶</button>
+        <button id="peCancel">Cancel</button>
+        <button id="peDone" class="primary">Done</button>
+      </div>
+      <div id="drawBar" hidden>
+        <div class="seg" id="penKind" role="group" aria-label="Pen">
+          <button data-pen="pen" title="Pen">✏️ Pen</button><button data-pen="marker" title="Marker">🖍️ Marker</button><button data-pen="hl" title="Highlighter">🖊️ Highlight</button><button data-pen="erase" title="Eraser: drag over a line to remove it">🧽 Eraser</button>
+        </div>
+        <div class="swatches" id="penSw"></div>
+        <input type="color" id="penColor" title="Any color" aria-label="Pen color">
+        <label class="psize" title="How thick">Size <input type="range" id="penSize" min="1" max="60" step="1"></label>
+        <span class="pendot" aria-hidden="true"><i id="penDot"></i></span>
+        <button id="penUndo" title="Undo (Ctrl+Z)">↶</button>
+        <button id="penDone" class="primary">Done</button>
+      </div>
       <div id="cropBar" hidden><span id="cropMsg"></span><button id="cropReset">Reset</button><button id="cropCancel">Cancel</button><button id="cropDone" class="primary">Done</button></div>
-      <div id="canvasWrap"><canvas id="cv"></canvas></div>
+      <div id="canvasWrap"><canvas id="cv"></canvas><div id="edBar" hidden role="toolbar" aria-label="Turn this box">
+        <button data-et="-15" title="Turn left a little">↺ 15°</button>
+        <button data-et="15" title="Turn right a little">↻ 15°</button>
+        <button data-et="-90" title="Turn left a quarter">↺ 90°</button>
+        <button data-et="90" title="Turn right a quarter">↻ 90°</button>
+        <input type="number" id="edDeg" min="-180" max="180" step="1" title="Degrees" aria-label="Degrees">°
+        <button data-et="0" title="Back to straight">Straighten</button>
+      </div><textarea id="inlineEd" hidden spellcheck="true" aria-label="Type the words for this box"></textarea></div>
       <div id="empty" hidden>
         <div class="emptycard">
           <img class="biglogo" alt="Page Studio">
@@ -298,6 +372,7 @@ dialog::backdrop{background:rgba(30,25,20,.45)}
             <option value="wheel">Spin wheel — readers turn it around</option>
             <option value="anim">Tap to move — bounces, wiggles, spins…</option>
             <option value="surprise">Surprise — appears when tapped</option>
+            <option value="vanish">Vanish — disappears when tapped (it can move first)</option>
             <option value="find">Find it — readers hunt for it (find the elf!)</option>
           </select>
           <p class="note" id="roleNote"></p>
@@ -308,11 +383,40 @@ dialog::backdrop{background:rgba(30,25,20,.45)}
             <label class="fl">How far it slides</label><input type="range" data-k="pullDist" min="0.3" max="2" step="0.05"></div>
           <div id="rowAnim"><label class="fl" for="fAnim">Movement</label>
             <select id="fAnim" data-k="anim"><option value="bounce">Bounce</option><option value="wiggle">Wiggle</option><option value="spin">Spin around</option><option value="grow">Grow big</option><option value="jump">Jump for joy</option><option value="shake">Shake (jingle!)</option></select></div>
+          <div id="rowVanish"><label class="fl" for="fVMove">Before it vanishes, it…</label>
+            <select id="fVMove" data-k="vmove">
+              <option value="none">Stays still</option><option value="up">Floats up</option><option value="down">Falls down</option>
+              <option value="left">Zooms off to the left</option><option value="right">Zooms off to the right</option><option value="spin">Spins away</option>
+              <option value="bounce">Bounces</option><option value="wiggle">Wiggles</option><option value="jump">Jumps for joy</option>
+              <option value="shake">Shakes</option><option value="grow">Grows big</option>
+            </select>
+            <label class="fl" for="fVStyle">Then it…</label>
+            <select id="fVStyle" data-k="vstyle">
+              <option value="poof">Goes POOF in a puff of sparkles</option><option value="fade">Fades away</option><option value="shrink">Shrinks to nothing</option>
+            </select>
+            <label class="chk" style="margin-top:6px"><input type="checkbox" data-k="vback"> Comes back when readers turn back to this page</label>
+          </div>
+          <div id="rowMore">
+            <div class="sech" style="margin-top:10px">More magic</div>
+            <div id="moreList" class="morelist"></div>
+            <button id="moreAdd" class="wide" style="margin-top:6px">＋ Add more magic for the next tap</button>
+            <p class="note" id="moreNote">Each tap does the next magic in the list, then it starts over.</p>
+          </div>
+          <div id="rowTab">
+            <label class="chk" style="margin-top:8px"><input type="checkbox" data-k="tabShow"> Show the hint (<span id="tabWordL"></span>) in the flipbook</label>
+            <p class="note">Drag its label on the page to move the hint where you want it. <button id="tabReset" class="ghost" style="padding:0;text-decoration:underline">Put it back</button></p>
+          </div>
           <div id="rowUnder"><label class="fl">Hidden underneath <span class="muted">(shows when it opens)</span></label>
             <div class="btns"><button id="mgUnder">Choose picture…</button><button id="mgUnderX">Remove</button></div>
+            <button id="mgUnderFit" class="wide" style="margin-top:6px">↔ Move or resize the hidden picture</button>
             <label class="chk" id="lblPeek" style="margin-top:6px"><input type="checkbox" data-k="peek"> Peek underneath while I edit</label></div>
           <div id="rowBack"><label class="fl">Back of the flap <span class="muted">(optional)</span></label>
             <div class="btns"><button id="mgBack">Choose picture…</button><button id="mgBackX">Remove</button></div></div>
+        </div>
+        <div class="sec" id="secSnd">
+          <label class="fl">🔊 Sound when tapped <span class="muted">(plays when readers tap it in the flipbook)</span></label>
+          <div class="sndbox" id="oSnd"></div>
+          <p class="note" id="oRecNote" hidden></p>
         </div>
         <div class="sec" id="secText">
           <label class="fl" for="fText">Words</label>
@@ -377,7 +481,7 @@ dialog::backdrop{background:rgba(30,25,20,.45)}
             <div id="knobTailW"><label class="fl">Tail width</label><input type="range" data-k="tailW" min="0.04" max="0.7" step="0.01"></div>
             <div id="knobDots"><label class="fl">Number of dots</label><input type="range" data-k="dots" min="1" max="8" step="1"></div>
           </div>
-          <label class="fl">Border</label>
+          <label class="fl" id="lblBorder">Border</label>
           <div class="row">
             <input type="color" data-k="stroke" id="fStroke" title="Border color">
             <input type="number" data-k="strokeW" id="fStrokeW" min="0" step="1" title="Border thickness (0 = none)">
@@ -413,7 +517,8 @@ dialog::backdrop{background:rgba(30,25,20,.45)}
             <button data-turn="-90" title="Turn left a quarter">↺ 90°</button>
             <button data-turn="90" title="Turn right a quarter">↻ 90°</button>
             <button data-turn="0" title="Back to straight">Straighten</button>
-            <button data-turn="flip" id="bFlip" title="Mirror left to right">⇋ Flip</button>
+            <button data-turn="flipx" id="bFlip" title="Mirror it left to right">⇋ Flip sideways</button>
+            <button data-turn="flipy" id="bFlipY" title="Turn it upside down like a mirror">⇅ Flip upside down</button>
           </div>
           <p class="note" id="turnNote">Or drag the round handle above the picture. Hold Shift to snap to 15°.</p>
         </div>
@@ -426,6 +531,7 @@ dialog::backdrop{background:rgba(30,25,20,.45)}
             <button data-act="bottom" title="Send to back">To back</button>
           </div>
           <button id="bCrop" class="wide" style="margin-top:6px">✂ Crop this picture</button>
+          <button id="bPicErase" class="wide" style="margin-top:6px">🧽 Erase or cut out part of this picture</button>
           <div class="btns">
             <button data-act="dup">Duplicate</button>
             <button data-act="del" class="danger">Delete</button>
@@ -447,9 +553,22 @@ dialog::backdrop{background:rgba(30,25,20,.45)}
 <input type="file" id="inReplace" accept="image/*" hidden>
 <input type="file" id="inObjImg" accept="image/*" hidden>
 <input type="file" id="inMagicImg" accept="image/*" hidden>
+<input type="file" id="inAudioObj" accept="audio/*,.mp3,.wav,.m4a,.ogg,.webm,.aac,.flac" hidden>
+<input type="file" id="inAudio" accept="audio/*,.mp3,.wav,.m4a,.ogg,.webm,.aac,.flac" hidden>
 <input type="file" id="inText" accept=".txt,.md,text/plain" multiple hidden>
 <input type="file" id="inProj" accept=".zip,.pagestudio" hidden>
 
+<dialog id="dlgBg">
+  <form method="dialog" class="dlg bgask">
+    <div class="dlgh"><h2>Where should this picture go?</h2><button value="close" class="x" aria-label="Close">×</button></div>
+    <p class="note">This page doesn't have a background yet.</p>
+    <div class="bgopts">
+      <button value="bg" class="primary">🖼️ Make it the background<br><small>It fills the whole page</small></button>
+      <button value="pic">➕ Put it on the page<br><small>A picture you can move and resize</small></button>
+    </div>
+    <label class="chk"><input type="checkbox" id="bgRemember"> Do the same for blank pages from now on</label>
+  </form>
+</dialog>
 <dialog id="dlgExport">
   <form method="dialog" class="dlg">
     <div class="dlgh"><h2>Export your book</h2><button value="close" class="x" aria-label="Close">×</button></div>
@@ -561,11 +680,23 @@ dialog::backdrop{background:rgba(30,25,20,.45)}
       <li><b>Bubble tails:</b> drag the orange dot to point at the speaker.</li>
       <li><b>Book format</b> (Book tab): picture book, comic, graphic novel, manga, storybook, pop-up / interactive or webtoon. It sets the page size, black and white for manga, and how the flipbook reads: left to right, right to left, or scrolling.</li>
       <li><b>Panels</b> adds comic panel grids or picture + text layouts. Double-click a panel to put a picture in it, then zoom and slide it in the Style tab.</li>
-      <li><b>✨ Magic</b> (toolbar, or the top of the Style tab): click a box or picture, then make it a <b>lift-the-flap or door</b> (opens from the top, bottom, left or right), a <b>pull tab</b> that slides out, a <b>pop-up</b> that springs off the page, a <b>spin wheel</b>, a <b>tap-to-move</b> piece (bounce, wiggle, spin, grow, jump, shake), a <b>surprise</b>, or a <b>find-it</b> hunt.</li>
+      <li><b>✨ Magic</b> (toolbar, or the top of the Style tab): click a box or picture, then make it a <b>lift-the-flap or door</b> (opens from the top, bottom, left or right), a <b>pull tab</b> that slides out, a <b>pop-up</b> that springs off the page, a <b>spin wheel</b>, a <b>tap-to-move</b> piece (bounce, wiggle, spin, grow, jump, shake), a <b>surprise</b>, a <b>vanish</b> piece that disappears when tapped (it can float, zoom, spin or bounce first, then go POOF, fade or shrink), or a <b>find-it</b> hunt.</li>
       <li><b>Layers</b> tab: every box and picture on the page, front to back. Drag to change which is in front, 👁 to hide one, 🔒 to lock it so it can't be moved by accident, and double-click a name to rename it.</li>
       <li><b>Turn</b> anything: select a picture, bubble, text box or panel and drag the round handle above it, or use <b>Turn &amp; flip</b> in the Style tab (↺ 90°, ↻ 90°, Straighten). Hold Shift to snap to 15°. Pictures can also be flipped like a mirror.</li>
+      <li><b>Flip</b> pictures, drawings and shapes sideways or upside down with the buttons under <b>Turn &amp; flip</b> in the Style tab.</li>
+      <li><b>Erase or cut out part of a picture:</b> select it and press <b>🧽 Erase or cut out part of this picture</b> (for a page's own picture, <b>🧽 Erase part</b> in the Page tab). Rub with the <b>Eraser</b>, draw a loop around an area to <b>delete</b> it, or draw a loop around what you want to <b>keep</b>. Press <b>Done</b>; Undo brings the old picture back.</li>
       <li><b>Crop</b> a picture right on the page: double-click it (or press <b>✂ Crop</b> in the Style tab, or the Page tab for a page's own picture), drag the corners and edges, then press <b>Done</b> or Enter. Double-click a panel's picture to slide and zoom it inside the frame.</li>
+      <li><b>Sound when tapped:</b> click any picture, box or drawing and, in the Style tab, upload a sound or press <b>● Record</b>. Readers hear it when they tap that thing in the flipbook. It works with magic too: a flap can creak as it opens, a Vanish piece can go “poof!”.</li>
+      <li><b>Sound:</b> in the <b>Page</b> tab, upload a sound or press <b>● Record</b> to read the page aloud. In the flipbook a 🔊 button plays it, and it can start by itself when readers turn to that page. Pages with a sound show 🔊 in the page list.</li>
+      <li><b>Type right on the page:</b> double-click any box, bubble or shape and type. While you type, a small bar under the box turns it (↺ ↻ 15° or 90°, any number of degrees, or Straighten), and you can also drag the round handle, all without leaving the words. New boxes start ready to type in. Click away or press <b>Esc</b> when you're done. With a box selected, you can also just start typing or press <b>Enter</b>.</li>
+      <li><b>Shapes</b> opens stars, hearts, clouds, arrows, banners, a stop sign and more. Every shape can hold words, and you can change a box's shape in the Style tab.</li>
+      <li><b>Draw</b> (or press <b>D</b>): pick a pen, marker or highlighter, a color and a size, and draw on the page. The eraser removes lines you drag over. Everything you draw before pressing <b>Done</b> becomes one drawing: move it, resize it, turn it with the round handle, change its color and thickness in Style, or give it magic. Press <b>Draw</b> again to start a new, separate drawing.</li>
       <li><b>▶ Preview</b> (top bar, or press <b>P</b>) shows your book exactly as readers will see it, starting on the page you're on. Turn pages and tap flaps, pull tabs and other magic to make sure they work, then press <b>Esc</b> to go back to editing.</li>
+      <li><b>More than one magic:</b> after choosing a magic, press <b>＋ Add more magic for the next tap</b> to add up to three more: move, vanish, pop up or count as found. Each tap does the next one (for example: tap 1 lifts the flap, tap 2 wiggles, tap 3 goes POOF). Add a <b>Sound when tapped</b> too.</li>
+      <li><b>Hint tabs</b> (LIFT, OPEN, PULL, SPIN, ✨ and ?) show readers what to do. If one is in the way, drag its purple label on the page to move it, or untick <b>Show the hint</b> in the Style tab.</li>
+      <li><b>Pictures on a blank page:</b> drop, paste or add a picture to a page with no background and Page Studio asks whether to make it the <b>background</b> (it fills the page) or <b>put it on the page</b>. Tick “Do the same from now on” to skip the question; <button type="button" id="bgForget" class="ghost" style="padding:0;text-decoration:underline">ask me again</button>.</li>
+      <li><b>Erasing an area:</b> with <b>Delete an area</b> or <b>Keep only an area</b>, mark it by drawing around it, <b>connecting dots</b> (click points, then click the first one or press Enter), or dragging a <b>box</b> or <b>oval</b>.</li>
+      <li><b>Moving a hidden picture:</b> press <b>↔ Move or resize the hidden picture</b> to drag it anywhere and make it any size; it no longer has to fill the flap.</li>
       <li><b>Hidden pictures:</b> flaps and pull tabs can hide a picture underneath — choose it under <b>Hidden underneath</b> and tick <b>Peek</b> to see it while you work. Flaps can also have a picture on their back.</li>
       <li><b>Text file:</b> open a .txt file in the <b>Text file</b> tab, then click a passage to put it on the page. Start lines with <b>Page 3:</b> and use <b>Place all</b> to fill the whole book at once.</li>
       <li><b>Export</b> works for every book format: flipbook, PDF (single pages or two-page spreads), pictures, comic file (.cbz), eBook (.epub), webtoon strip and video. The cards marked <b>Best</b> fit the format you picked in the Book tab. Lift-the-flap, surprise and find-it pages only move in the flipbook.</li>
@@ -629,7 +760,9 @@ const canvasBlob = (c, type, q) => new Promise(r => c.toBlob(r, type, q));
 
 // ---------- constants ----------
 const FONTS = ['Andika','Comic Neue','Patrick Hand','Fredoka','Baloo 2','Kalam','Bangers','Permanent Marker','Atkinson Hyperlegible','Georgia','Arial','Times New Roman','Courier New'];
-const SHAPES = [['text','No shape (just words)'],['rect','Box'],['round','Rounded box'],['ellipse','Oval'],['panel','Comic panel (holds a picture)'],['speech','Speech bubble'],['thought','Thought bubble'],['shout','Shout burst']];
+const SHAPES = [['text','No shape (just words)'],['rect','Box'],['round','Rounded box'],['ellipse','Oval'],
+  ['triangle','Triangle'],['diamond','Diamond'],['pentagon','Pentagon'],['hexagon','Hexagon'],['octagon','Octagon (stop sign)'],
+  ['star','Star'],['burst','Starburst'],['heart','Heart'],['cloud','Cloud'],['arrow','Arrow'],['banner','Banner'],['moon','Moon'],['tag','Label tag'],['panel','Comic panel (holds a picture)'],['speech','Speech bubble'],['thought','Thought bubble'],['shout','Shout burst']];
 const TAILED = ['speech','thought','shout'];
 const STYLE_KEYS = ['font','size','color','bold','italic','align','valign','lineH','tStrokeW','tStroke','fillOn','fill','opacity','stroke','strokeW','dash','pattern','patColor','patSize','patAlpha'];
 const TOOLS = {
@@ -641,8 +774,25 @@ const TOOLS = {
   rect:    {type:'rect',    w:.30, h:.20, text:'', st:{fillOn:true, fill:'#ffffff'}},
   round:   {type:'round',   w:.30, h:.20, text:'', st:{fillOn:true, fill:'#ffffff'}},
   ellipse: {type:'ellipse', w:.30, h:.22, text:'', st:{fillOn:true, fill:'#ffffff'}},
+  triangle:{type:'triangle',w:.30, h:.26, text:'', st:{fillOn:true, fill:'#ffd166'}},
+  diamond: {type:'diamond', w:.30, h:.30, text:'', st:{fillOn:true, fill:'#8fd3ff'}},
+  pentagon:{type:'pentagon',w:.28, h:.27, text:'', st:{fillOn:true, fill:'#c3f0ca'}},
+  hexagon: {type:'hexagon', w:.30, h:.26, text:'', st:{fillOn:true, fill:'#ffc6a8'}},
+  octagon: {type:'octagon', w:.28, h:.28, text:'STOP', st:{fillOn:true, fill:'#ff6b6b', color:'#ffffff', bold:true}},
+  star:    {type:'star',    w:.30, h:.29, text:'', st:{fillOn:true, fill:'#ffe066'}},
+  burst:   {type:'burst',   w:.32, h:.32, text:'', st:{fillOn:true, fill:'#ffb3c6'}},
+  heart:   {type:'heart',   w:.30, h:.27, text:'', st:{fillOn:true, fill:'#ff8fab'}},
+  cloud:   {type:'cloud',   w:.38, h:.24, text:'', st:{fillOn:true, fill:'#ffffff'}},
+  arrow:   {type:'arrow',   w:.34, h:.18, text:'', st:{fillOn:true, fill:'#a0e7a0'}},
+  banner:  {type:'banner',  w:.56, h:.14, text:'', st:{fillOn:true, fill:'#ffd6a5'}},
+  moon:    {type:'moon',    w:.24, h:.28, text:'', st:{fillOn:true, fill:'#fff3b0'}},
+  tag:     {type:'tag',     w:.34, h:.16, text:'', st:{fillOn:true, fill:'#e2d4ff'}},
   panel:   {type:'panel',   w:.60, h:.40, text:'', st:{fillOn:true, fill:'#ffffff', strokeMul:2.4}},
 };
+const MORE_SHAPES = [['rect','Box','#ffffff'],['round','Rounded box','#ffffff'],['ellipse','Oval','#ffffff'],['triangle','Triangle','#ffd166'],
+  ['diamond','Diamond','#8fd3ff'],['pentagon','Pentagon','#c3f0ca'],['hexagon','Hexagon','#ffc6a8'],['octagon','Stop sign','#ff6b6b'],
+  ['star','Star','#ffe066'],['burst','Starburst','#ffb3c6'],['heart','Heart','#ff8fab'],['cloud','Cloud','#ffffff'],
+  ['arrow','Arrow','#a0e7a0'],['banner','Banner','#ffd6a5'],['moon','Moon','#fff3b0'],['tag','Label tag','#e2d4ff']];
 const PRESETS = [
   ['', 'Choose a size…'],
   ['2550x3300', '8.5 × 11 in (Letter)'],
@@ -676,10 +826,37 @@ const FORMATS = {
               tip:'The flipbook becomes one long strip readers scroll down, like on a phone. Stack tall panels with space between them.'},
 };
 const READ_MODES = [['ltr','Turn pages left to right'],['rtl','Turn pages right to left (manga)'],['scroll','Scroll down (webtoon)']];
-const ROLE_BADGE = {flap:'FLAP', pull:'PULL', popup:'POP-UP', wheel:'SPIN', anim:'TAP', surprise:'SURPRISE', find:'FIND IT'};
+const ROLE_BADGE = {flap:'FLAP', pull:'PULL', popup:'POP-UP', wheel:'SPIN', anim:'TAP', vanish:'VANISH', surprise:'SURPRISE', find:'FIND IT'};
 const PULL_ARROW = {left:'←', right:'→', up:'↑', down:'↓'};
+function tabSpot(o){
+  if (o.tab) return o.tab;
+  if (o.role === 'flap') return {top:{u:.85, v:1}, bottom:{u:.85, v:0}, left:{u:1, v:.45}, right:{u:0, v:.45}}[o.hinge || 'top'];
+  if (o.role === 'pull') return {right:{u:1, v:.5}, left:{u:0, v:.5}, up:{u:.5, v:0}, down:{u:.5, v:1}}[o.pullDir || 'right'];
+  if (o.role === 'wheel') return {u:.5, v:1};
+  if (o.role === 'anim' || o.role === 'vanish') return {u:1, v:0};
+  if (o.role === 'surprise') return {u:.5, v:.5};
+  return {u:0, v:0};
+}
+// what the hint says in the flipbook
+function tabWord(o){
+  if (o.role === 'flap') return (o.hinge === 'left' || o.hinge === 'right') ? 'OPEN' : 'LIFT';
+  if (o.role === 'pull') return 'PULL ' + (PULL_ARROW[o.pullDir] || '→');
+  if (o.role === 'wheel') return '↻ SPIN';
+  if (o.role === 'surprise') return '?';
+  if (o.role === 'anim' || o.role === 'vanish') return '✨';
+  return '';
+}
+let BADGES = [];
 // roles drawn as their own layer in the flipbook instead of on the flat page
-const LIFTED = ['flap', 'pull', 'popup', 'wheel', 'anim', 'surprise'];
+const LIFTED = ['flap', 'pull', 'popup', 'wheel', 'anim', 'vanish', 'surprise'];
+// more magic for later taps: each tap does the next one in the list
+const MORE_KINDS = [['anim', 'Moves'], ['vanish', 'Vanishes'], ['popup', 'Pops up'], ['find', 'Counts as found']];
+const ANIM_LIST = [['bounce', 'Bounce'], ['wiggle', 'Wiggle'], ['spin', 'Spin around'], ['grow', 'Grow big'], ['jump', 'Jump for joy'], ['shake', 'Shake (jingle!)']];
+const VMOVE_LIST = [['none', 'stays still'], ['up', 'floats up'], ['down', 'falls down'], ['left', 'zooms off left'], ['right', 'zooms off right'], ['spin', 'spins away'], ['bounce', 'bounces'], ['wiggle', 'wiggles'], ['jump', 'jumps'], ['shake', 'shakes'], ['grow', 'grows big']];
+const VSTYLE_LIST = [['poof', 'then POOF'], ['fade', 'then fades'], ['shrink', 'then shrinks away']];
+const canChain = o => o.role && !['none', 'pull', 'wheel'].includes(o.role);
+const moreOf = o => canChain(o) ? (o.more || []).filter(m => MORE_KINDS.some(([k]) => k === m.k)) : [];
+const isLifted = o => LIFTED.includes(o.role) || moreOf(o).some(m => m.k !== 'find');
 const ROLE_NOTE = {
   none:'',
   flap:'Readers tap it and it opens like a paper flap or a door. Pick which side it opens from, and add a hidden picture to show underneath.',
@@ -687,6 +864,7 @@ const ROLE_NOTE = {
   popup:'Lies flat, then springs up off the page when the page opens. Tap to make it pop again. Works best on pictures with see-through backgrounds.',
   wheel:'Readers drag it around in a circle (or tap to turn it). Use a round picture, like a wreath or a clock.',
   anim:'Readers tap it and it moves. Pick how it moves below.',
+  vanish:'Readers tap it and it disappears. It can float, zoom, spin or bounce first, then go POOF, fade or shrink away.',
   surprise:'Hidden at first — a glowing “?” shows where it is. Readers tap to make it pop out.',
   find:'Stays visible. Readers search for it and tap it; the flipbook counts how many they found.',
 };
@@ -722,6 +900,12 @@ const TEXT_LAYOUTS = [
 // ---------- state ----------
 let S = blankState();
 const IMG = new Map();          // imageId -> {blob, url, el, w, h}
+const AUD = new Map();          // audioId -> {blob, url}
+function addAudioBlob(blob, id = uid()){
+  const old = AUD.get(id); if (old) URL.revokeObjectURL(old.url);
+  AUD.set(id, {blob, url:URL.createObjectURL(blob)}); return id;
+}
+const usedAudioIds = () => new Set(S.pages.flatMap(p => [p.audioId, ...p.objects.map(o => o.audioId)]).filter(Boolean));
 let cur = 0, selId = null, zoom = 1, addAs = 'caption', clipboard = null;
 const view = {scale: 1, dpr: 1};
 function blankState(){ return {name:'My Book', defaultW:2550, defaultH:3300, pages:[], script:[], styles:{}, format:'picture', readMode:'ltr', bw:false}; }
@@ -757,16 +941,20 @@ function commit(){
 }
 const commitSoon = debounce(commit, 450);
 function restoreSnap(s){
+  if (EDIT){ EDIT = null; $('#inlineEd').hidden = true; $('#edBar').hidden = true; }
   CROP = null; $('#cropBar').hidden = true;
   S = JSON.parse(s);
   cur = clamp(cur, 0, Math.max(0, S.pages.length - 1));
   if (!selObj()) selId = null;
   renderAll(); afterChange(true);
 }
-function undo(){ if (CROP) finishCrop(false); commitSoon.flush?.(); if (hi > 0){ hi--; restoreSnap(hist[hi]); } }
+function undo(){ if (PE){ $('#peUndo').click(); return; } if (CROP) finishCrop(false); commitSoon.flush?.(); if (hi > 0){ hi--; restoreSnap(hist[hi]); } }
 function redo(){ if (hi < hist.length - 1){ hi++; restoreSnap(hist[hi]); } }
 function afterChange(){ updateThumbs(); updateUndo(); autosaveSoon(); if (!$('#tab-book').hidden) renderBookTab(); renderLayers(); }
-function updateUndo(){ $('#bUndo').disabled = hi <= 0; $('#bRedo').disabled = hi >= hist.length - 1; }
+function updateUndo(){
+  $('#bUndo').disabled = hi <= 0; $('#bRedo').disabled = hi >= hist.length - 1;
+  if ($('#lyUndo')){ $('#lyUndo').disabled = hi <= 0; $('#lyRedo').disabled = hi >= hist.length - 1; }
+}
 
 // ---------- autosave (IndexedDB, this browser only) ----------
 const DB = {
@@ -795,7 +983,8 @@ const DB = {
 const savedImgs = new Set();
 const autosaveSoon = debounce(async () => {
   try {
-    for (const id of usedImageIds()) if (!savedImgs.has(id) && IMG.has(id)){ await DB.put('img:' + id, IMG.get(id).blob); savedImgs.add(id); }
+    for (const id of usedImageIds()) if (!savedImgs.has(id) && IMG.has(id) && IMG.get(id).blob){ await DB.put('img:' + id, IMG.get(id).blob); savedImgs.add(id); }
+    for (const id of usedAudioIds()) if (!savedImgs.has('a' + id) && AUD.has(id)){ await DB.put('aud:' + id, AUD.get(id).blob); savedImgs.add('a' + id); }
     await DB.put('state', snapshot());
   } catch(e){ /* storage may be unavailable; project files still work */ }
 }, 1200);
@@ -806,6 +995,7 @@ async function restoreAutosave(){
     S = Object.assign(blankState(), st);
     const ids = usedImageIds();
     for (const id of ids){ const b = await DB.get('img:' + id); if (b){ try { await addImageBlob(b, id); savedImgs.add(id); } catch(e){} } }
+    for (const id of usedAudioIds()){ const b = await DB.get('aud:' + id); if (b){ addAudioBlob(b, id); savedImgs.add('a' + id); } }
     return true;
   } catch(e){ return false; }
 }
@@ -814,7 +1004,7 @@ async function restoreAutosave(){
 const fontStr = o => `${o.italic ? 'italic ' : ''}${o.bold ? 'bold ' : ''}${Math.max(1, o.size)}px "${o.font}", sans-serif`;
 async function loadUsedFonts(){
   const want = new Set();
-  for (const p of S.pages) for (const o of p.objects) if (o.type !== 'image') want.add(fontStr({...o, size:20}));
+  for (const p of S.pages) for (const o of p.objects) if (o.type !== 'image' && o.type !== 'draw') want.add(fontStr({...o, size:20}));
   try { await Promise.all([...want].map(f => document.fonts.load(f))); } catch(e){}
 }
 document.fonts && document.fonts.addEventListener('loadingdone', () => { thumbCache.clear(); updateThumbs(); draw(); });
@@ -1028,11 +1218,57 @@ function nearestByAngle(pts, ta, B){
   for (const p of pts){ const x = Math.abs(angDiff(Math.atan2((p.y - B.cy)/B.ry, (p.x - B.cx)/B.rx), ta)); if (x < best){ best = x; out = p; } }
   return out;
 }
+// extra shapes, each drawn to fill its box
+const regular = (n, rot = -Math.PI/2) => (ctx, o, B) => { const pts = []; for (let i = 0; i < n; i++){ const a = rot + i*TAU/n; pts.push({x:B.cx + Math.cos(a)*B.rx, y:B.cy + Math.sin(a)*B.ry}); } poly(ctx, pts); };
+const starPts = (B, n, inner, rot = -Math.PI/2) => { const pts = []; for (let i = 0; i < n*2; i++){ const a = rot + i*Math.PI/n, k = i % 2 ? inner : 1; pts.push({x:B.cx + Math.cos(a)*B.rx*k, y:B.cy + Math.sin(a)*B.ry*k}); } return pts; };
+const SHAPE_PATH = {
+  triangle: (ctx, o) => poly(ctx, [{x:o.x + o.w/2, y:o.y}, {x:o.x + o.w, y:o.y + o.h}, {x:o.x, y:o.y + o.h}]),
+  diamond: (ctx, o) => poly(ctx, [{x:o.x + o.w/2, y:o.y}, {x:o.x + o.w, y:o.y + o.h/2}, {x:o.x + o.w/2, y:o.y + o.h}, {x:o.x, y:o.y + o.h/2}]),
+  pentagon: regular(5),
+  hexagon: regular(6, 0),
+  octagon: regular(8, Math.PI/8),
+  star: (ctx, o, B) => poly(ctx, starPts({...B, cy:B.cy + B.ry*.06}, 5, .45)),
+  burst: (ctx, o, B) => poly(ctx, starPts(B, 14, .74)),
+  heart: (ctx, o) => {
+    const {x, y, w, h} = o;
+    ctx.moveTo(x + w/2, y + h*.98);
+    ctx.bezierCurveTo(x + w*.42, y + h*.84, x, y + h*.62, x, y + h*.32);
+    ctx.bezierCurveTo(x, y + h*.08, x + w*.22, y, x + w*.27, y);
+    ctx.bezierCurveTo(x + w*.4, y, x + w*.48, y + h*.1, x + w/2, y + h*.22);
+    ctx.bezierCurveTo(x + w*.52, y + h*.1, x + w*.6, y, x + w*.73, y);
+    ctx.bezierCurveTo(x + w*.78, y, x + w, y + h*.08, x + w, y + h*.32);
+    ctx.bezierCurveTo(x + w, y + h*.62, x + w*.58, y + h*.84, x + w/2, y + h*.98);
+    ctx.closePath();
+  },
+  cloud: (ctx, o, B) => {
+    // bumps around an oval: each bump bulges out between two points on the edge
+    const n = 9, rx = B.rx*.82, ry = B.ry*.74, P = i => { const a = -Math.PI/2 + i*TAU/n; return {x:B.cx + Math.cos(a)*rx, y:B.cy + Math.sin(a)*ry}; };
+    ctx.moveTo(P(0).x, P(0).y);
+    for (let i = 0; i < n; i++){
+      const a = -Math.PI/2 + (i + .5)*TAU/n, q = P(i + 1);
+      ctx.quadraticCurveTo(B.cx + Math.cos(a)*B.rx*1.22, B.cy + Math.sin(a)*B.ry*1.3, q.x, q.y);
+    }
+    ctx.closePath();
+  },
+  arrow: (ctx, o) => { const {x, y, w, h} = o, hw = Math.min(w*.4, h*.9); poly(ctx, [{x, y:y + h*.27}, {x:x + w - hw, y:y + h*.27}, {x:x + w - hw, y}, {x:x + w, y:y + h/2}, {x:x + w - hw, y:y + h}, {x:x + w - hw, y:y + h*.73}, {x, y:y + h*.73}]); },
+  banner: (ctx, o) => { const {x, y, w, h} = o, n = Math.min(w*.08, h*.5); poly(ctx, [{x, y}, {x:x + w, y}, {x:x + w - n, y:y + h/2}, {x:x + w, y:y + h}, {x, y:y + h}, {x:x + n, y:y + h/2}]); },
+  moon: (ctx, o, B) => {
+    ctx.ellipse(B.cx, B.cy, B.rx, B.ry, 0, -Math.PI/2, Math.PI/2, true);
+    ctx.ellipse(B.cx + B.rx*.35, B.cy, B.rx*.62, B.ry, 0, Math.PI/2, -Math.PI/2, false);
+    ctx.closePath();
+  },
+  tag: (ctx, o) => { const {x, y, w, h} = o, n = Math.min(w*.22, h*.6); poly(ctx, [{x:x + n, y}, {x:x + w, y}, {x:x + w, y:y + h}, {x:x + n, y:y + h}, {x, y:y + h/2}]); },
+};
+// where words sit inside each shape: [left, top, right, bottom] as parts of the box
+const TEXT_INSET = {triangle:[.24, .42, .24, .06], diamond:[.24, .24, .24, .24], pentagon:[.16, .22, .16, .1], hexagon:[.18, .12, .18, .12],
+  octagon:[.12, .12, .12, .12], star:[.3, .34, .3, .22], burst:[.2, .2, .2, .2], heart:[.18, .18, .18, .3], cloud:[.16, .2, .16, .18],
+  arrow:[.03, .27, .3, .27], banner:[.1, .06, .1, .06], moon:[.06, .2, .5, .2], tag:[.24, .08, .04, .08]};
 function buildPath(ctx, o){
   ctx.beginPath();
   const B = {cx:o.x + o.w/2, cy:o.y + o.h/2, rx:Math.max(1, o.w/2), ry:Math.max(1, o.h/2)};
   if (o.type === 'round') return roundRectPath(ctx, o.x, o.y, o.w, o.h, Math.min(o.w, o.h)*.2);
   if (o.type === 'ellipse') return ctx.ellipse(B.cx, B.cy, B.rx, B.ry, 0, 0, TAU);
+  if (SHAPE_PATH[o.type]) return SHAPE_PATH[o.type](ctx, o, B);
   if (!TAILED.includes(o.type)) return ctx.rect(o.x, o.y, o.w, o.h);
   const t = tailPt(o);
   if (isCloudy(o)){
@@ -1118,8 +1354,13 @@ function drawPattern(ctx, o){
   }
 }
 function innerBox(o){
-  const f = TAILED.includes(o.type) ? vdef(o).inset ?? .15 : {ellipse:.15}[o.type] || 0;
   const pad = o.type === 'text' ? o.size*.15 : o.size*.5;
+  const ti = TEXT_INSET[o.type];
+  if (ti){
+    const [l, t, r, b] = ti;
+    return {x:o.x + o.w*l + pad, y:o.y + o.h*t + pad, w:Math.max(1, o.w*(1 - l - r) - 2*pad), h:Math.max(1, o.h*(1 - t - b) - 2*pad), f:(t + b)/2, pad};
+  }
+  const f = TAILED.includes(o.type) ? vdef(o).inset ?? .15 : {ellipse:.15}[o.type] || 0;
   return {x:o.x + o.w*f + pad, y:o.y + o.h*f + pad, w:Math.max(1, o.w*(1 - 2*f) - 2*pad), h:Math.max(1, o.h*(1 - 2*f) - 2*pad), f, pad};
 }
 function wrapLines(ctx, text, maxW){
@@ -1141,7 +1382,7 @@ function wrapLines(ctx, text, maxW){
   return out;
 }
 function drawText(ctx, o){
-  if (!o.text) return;
+  if (!o.text || (EDITOR_DRAW && EDIT && EDIT.id === o.id)) return;
   const b = innerBox(o);
   ctx.font = fontStr(o);
   const lines = wrapLines(ctx, o.text, b.w), lh = o.size * (o.lineH || 1.2), total = lines.length * lh;
@@ -1155,13 +1396,55 @@ function drawText(ctx, o){
     y += lh;
   }
 }
+// a pen stroke: points are kept as parts of its box, so it moves, stretches and turns like any box
+function strokePath(ctx, pts){
+  ctx.beginPath();
+  if (pts.length === 1){ ctx.moveTo(pts[0].x, pts[0].y); ctx.lineTo(pts[0].x + .01, pts[0].y); return; }
+  ctx.moveTo(pts[0].x, pts[0].y);
+  for (let i = 1; i < pts.length - 1; i++){ const m = {x:(pts[i].x + pts[i + 1].x)/2, y:(pts[i].y + pts[i + 1].y)/2}; ctx.quadraticCurveTo(pts[i].x, pts[i].y, m.x, m.y); }
+  const L = pts[pts.length - 1]; ctx.lineTo(L.x, L.y);
+}
+// a drawing holds one or more lines; each keeps its own color, thickness and see-through
+const linesOf = o => o.lines || (o.pts ? [{p:o.pts, c:o.stroke || '#222222', w:o.strokeW || 1, a:1}] : []);
+// the lines in page coordinates (in the drawing's own, unturned frame)
+function worldLines(o){
+  const pad = (o.strokeW || 1)/2, iw = Math.max(1, o.w - 2*pad), ih = Math.max(1, o.h - 2*pad);
+  return linesOf(o).map(l => ({pts:l.p.map(([u, v]) => ({x:o.x + pad + u*iw, y:o.y + pad + v*ih})), c:l.c, w:l.w, a:l.a ?? 1}));
+}
+// fit the drawing's box around its lines; a turned drawing stays exactly where it is on the page
+function packLines(o, wl){
+  const old = {...o}, maxW = Math.max(1, ...wl.map(l => l.w)), pad = maxW/2;
+  const xs = wl.flatMap(l => l.pts.map(q => q.x)), ys = wl.flatMap(l => l.pts.map(q => q.y));
+  const x0 = Math.min(...xs) - pad, y0 = Math.min(...ys) - pad;
+  const w = Math.max(1, Math.max(...xs) - Math.min(...xs) + 2*pad), h = Math.max(1, Math.max(...ys) - Math.min(...ys) + 2*pad);
+  const iw = Math.max(1, w - 2*pad), ih = Math.max(1, h - 2*pad);
+  o.lines = wl.map(l => ({p:l.pts.map(q => [+((q.x - x0 - pad)/iw).toFixed(4), +((q.y - y0 - pad)/ih).toFixed(4)]), c:l.c, w:Math.round(l.w*10)/10, a:l.a}));
+  delete o.pts;
+  o.strokeW = Math.round(maxW*10)/10; o.stroke = wl[0].c;
+  let cxw = x0 + w/2, cyw = y0 + h/2;
+  if (turned(old)){ const q = rotPt(old, cxw, cyw); cxw = q.x; cyw = q.y; }
+  o.w = Math.round(w); o.h = Math.round(h); o.x = Math.round(cxw - o.w/2); o.y = Math.round(cyw - o.h/2);
+}
+function drawStroke(ctx, o){
+  const base = ctx.globalAlpha;
+  for (const l of worldLines(o)){
+    strokePath(ctx, l.pts);
+    ctx.globalAlpha = base*(l.a ?? 1);
+    ctx.lineWidth = Math.max(1, l.w); ctx.strokeStyle = l.c; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    ctx.setLineDash(o.dash && DASHES[o.dash] ? DASHES[o.dash].map(d => d*ctx.lineWidth) : []);
+    ctx.stroke();
+  }
+  ctx.globalAlpha = base;
+}
+const canFlip = o => !TAILED.includes(o.type) && o.type !== 'text';
 function drawObject(ctx, o){
   ctx.save();
   ctx.globalAlpha = o.opacity ?? 1; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
-  const flip = o.type === 'image' && o.flipX;
-  if (o.rot || flip){
-    const mx = o.x + o.w/2, my = o.y + o.h/2;
-    ctx.translate(mx, my); if (o.rot) ctx.rotate(o.rot*Math.PI/180); if (flip) ctx.scale(-1, 1); ctx.translate(-mx, -my);
+  // pictures and drawings flip whole; shapes flip their outline only, so the words still read the right way
+  const fx = canFlip(o) && !!o.flipX, fy = canFlip(o) && !!o.flipY, whole = o.type === 'image' || o.type === 'draw';
+  const mx = o.x + o.w/2, my = o.y + o.h/2;
+  if (o.rot || (whole && (fx || fy))){
+    ctx.translate(mx, my); if (o.rot) ctx.rotate(o.rot*Math.PI/180); if (whole && (fx || fy)) ctx.scale(fx ? -1 : 1, fy ? -1 : 1); ctx.translate(-mx, -my);
   }
   if (o.type === 'image'){
     const im = IMG.get(o.imageId), sw = o.strokeW || 0;
@@ -1171,7 +1454,8 @@ function drawObject(ctx, o){
     rect(); strokeBorder(ctx, o, rect);
     ctx.restore(); return;
   }
-  const rebuild = () => buildPath(ctx, o);
+  if (o.type === 'draw'){ drawStroke(ctx, o); ctx.restore(); return; }
+  const rebuild = (fx || fy) ? () => { ctx.save(); ctx.translate(mx, my); ctx.scale(fx ? -1 : 1, fy ? -1 : 1); ctx.translate(-mx, -my); buildPath(ctx, o); ctx.restore(); } : () => buildPath(ctx, o);
   rebuild();
   if (o.fillOn){ ctx.fillStyle = o.fill; ctx.fill(); }
   if (o.type === 'panel') drawPanelPicture(ctx, o, rebuild);
@@ -1226,11 +1510,24 @@ function drawCropped(ctx, im, c, x, y, w, h){
   if (!c) return ctx.drawImage(im.el, x, y, w, h);
   ctx.drawImage(im.el, c.x*im.w, c.y*im.h, Math.max(1e-3, c.w)*im.w, Math.max(1e-3, c.h)*im.h, x, y, w, h);
 }
+// the hidden picture fills the piece, or sits where it was moved and sized to (underBox, as parts of the piece)
+function underRect(o, im){
+  const u = o.underBox;
+  if (u) return {x:o.x + u.x*o.w, y:o.y + u.y*o.h, w:u.w*o.w, h:u.h*o.h};
+  const sc = Math.min(o.w/im.w, o.h/im.h), w = im.w*sc, h = im.h*sc;
+  return {x:o.x + (o.w - w)/2, y:o.y + (o.h - h)/2, w, h};
+}
 function drawUnder(ctx, o){
   const im = IMG.get(o.underImageId); if (!im) return;
-  const sc = Math.max(o.w/im.w, o.h/im.h), dw = im.w*sc, dh = im.h*sc;
-  ctx.save(); ctx.beginPath(); ctx.rect(o.x, o.y, o.w, o.h); ctx.clip();
-  ctx.drawImage(im.el, o.x + (o.w - dw)/2, o.y + (o.h - dh)/2, dw, dh); ctx.restore();
+  ctx.save();
+  if (o.rot){ const mx = o.x + o.w/2, my = o.y + o.h/2; ctx.translate(mx, my); ctx.rotate(o.rot*Math.PI/180); ctx.translate(-mx, -my); }
+  if (o.underBox){ const r = underRect(o, im); ctx.drawImage(im.el, r.x, r.y, r.w, r.h); }
+  else {
+    const sc = Math.max(o.w/im.w, o.h/im.h), dw = im.w*sc, dh = im.h*sc;
+    ctx.beginPath(); ctx.rect(o.x, o.y, o.w, o.h); ctx.clip();
+    ctx.drawImage(im.el, o.x + (o.w - dw)/2, o.y + (o.h - dh)/2, dw, dh);
+  }
+  ctx.restore();
 }
 async function renderFull(p, maxDim){
   const s = maxDim ? Math.min(1, maxDim / Math.max(p.w, p.h)) : 1;
@@ -1255,7 +1552,7 @@ function layoutCanvas(){
   cv.style.width = w + 'px'; cv.style.height = h + 'px';
   cv.width = Math.round(w * view.dpr); cv.height = Math.round(h * view.dpr);
   $('#zLabel').textContent = zoom === 1 ? 'Fit' : Math.round(zoom*100) + '%';
-  draw();
+  draw(); if (EDIT) placeTextEditor();
 }
 const normDeg = d => { d = ((d + 180) % 360 + 360) % 360 - 180; return Math.round(d === -180 ? 180 : d); };
 const turned = o => !!o.rot;
@@ -1283,13 +1580,22 @@ function draw(){
   cx.setTransform(view.dpr, 0, 0, view.dpr, 0, 0);
   // badges for flipbook-only interactive pieces
   cx.font = '600 10px system-ui, sans-serif'; cx.textBaseline = 'middle'; cx.textAlign = 'left';
+  // each label sits where its hint tab will be in the flipbook; drag a label to move the tab
+  BADGES = [];
   for (const ob of p.objects){
-    let lab = ROLE_BADGE[ob.role]; if (!lab || ob.hidden) continue;
-    if (ob.role === 'pull') lab += ' ' + (PULL_ARROW[ob.pullDir] || '→');
-    if (ob.role === 'flap' && ob.hinge && ob.hinge !== 'top') lab = ob.hinge === 'bottom' ? 'FLAP ↓' : 'DOOR';
-    const w = cx.measureText(lab).width + 12, bx = ob.x*s + 2, by = ob.y*s + 2;
-    cx.fillStyle = '#7a3fd1'; cx.beginPath(); cx.roundRect ? cx.roundRect(bx, by, w, 16, 8) : cx.rect(bx, by, w, 16); cx.fill();
-    cx.fillStyle = '#fff'; cx.fillText(lab, bx + 6, by + 8);
+    let lab = ROLE_BADGE[ob.role] || (ob.audioId ? 'SOUND' : ''); if (!lab || ob.hidden) continue;
+    const word = tabWord(ob);
+    if (word && !ob.tabOff) lab += ' · ' + word;
+    if (moreOf(ob).length) lab += ' +' + moreOf(ob).length;
+    if (ob.audioId && ROLE_BADGE[ob.role]) lab += ' 🔊';
+    const t = tabSpot(ob), q = rotPt(ob, ob.x + t.u*ob.w, ob.y + t.v*ob.h);
+    const w = cx.measureText(lab).width + 14, bx = clamp(q.x*s - w/2, 0, p.w*s - w), by = clamp(q.y*s - 9, 0, p.h*s - 18);
+    const on = ob.id === selId;
+    cx.fillStyle = ob.tabOff ? '#9a90b0' : on ? '#ff9f1c' : '#7a3fd1';
+    cx.beginPath(); cx.roundRect ? cx.roundRect(bx, by, w, 18, 9) : cx.rect(bx, by, w, 18); cx.fill();
+    if (on){ cx.strokeStyle = '#0f1230'; cx.lineWidth = 1.5; cx.stroke(); }
+    cx.fillStyle = on ? '#0f1230' : '#fff'; cx.fillText(lab, bx + 7, by + 9);
+    BADGES.push({id:ob.id, x0:bx/s, y0:by/s, x1:(bx + w)/s, y1:(by + 18)/s});
   }
   if (guides){
     cx.strokeStyle = '#ff9f1c'; cx.lineWidth = 1; cx.setLineDash([4, 4]);
@@ -1297,6 +1603,8 @@ function draw(){
     if (guides.h != null){ cx.beginPath(); cx.moveTo(0, guides.h*s); cx.lineTo(p.w*s, guides.h*s); cx.stroke(); }
     cx.setLineDash([]);
   }
+  if (PE){ drawPicEraseOverlay(); return; }
+  if (DRAWING){ drawLiveStroke(); return; }
   if (CROP) return drawCropOverlay(p, s);
   if (!o) return;
   cx.strokeStyle = o.locked || o.hidden ? '#9a90b0' : '#7c3aed'; cx.lineWidth = 1.5; cx.setLineDash([5, 4]);
@@ -1356,8 +1664,19 @@ function hitObj(pt){
 const CURSORS = {nw:'nwse-resize', se:'nwse-resize', ne:'nesw-resize', sw:'nesw-resize', n:'ns-resize', s:'ns-resize', e:'ew-resize', w:'ew-resize', tail:'crosshair', rot:'grab'};
 cv.addEventListener('pointerdown', e => {
   if (e.button !== 0 || !page()) return;
+  if (PE){ peDown(e); return; }
+  if (DRAWING){ drawDown(e); return; }
   if (CROP){ cropDown(e); return; }
   const pt = evPt(e), o = selObj();
+  // grabbing a magic label moves where its hint tab sits
+  const bd = [...BADGES].reverse().find(b => pt.x >= b.x0 && pt.x <= b.x1 && pt.y >= b.y0 && pt.y <= b.y1);
+  if (bd){
+    const ob = page().objects.find(x => x.id === bd.id);
+    if (ob && !ob.locked){
+      if (selId !== ob.id) select(ob.id);
+      drag = {mode:'tab', start:pt, orig:{...ob}, o:ob, moved:false}; cv.setPointerCapture(e.pointerId); draw(); return;
+    }
+  }
   const hd = o ? hitHandle(o, pt) : null;
   if (hd) drag = {mode: hd === 'tail' ? 'tail' : hd === 'rot' ? 'rotate' : 'resize', hd, start:pt, orig:{...o}, o, moved:false};
   else {
@@ -1370,8 +1689,11 @@ cv.addEventListener('pointerdown', e => {
 });
 cv.addEventListener('pointermove', e => {
   const pt = evPt(e), p = page(); if (!p) return;
+  if (PE){ peMove(e); return; }
+  if (DRAWING){ drawMove(e); return; }
   if (CROP){ cropMove(e, pt); return; }
   if (!drag){
+    if (BADGES.some(b => pt.x >= b.x0 && pt.x <= b.x1 && pt.y >= b.y0 && pt.y <= b.y1)){ cv.style.cursor = 'grab'; return; }
     const o = selObj(), hd = o && hitHandle(o, pt);
     cv.style.cursor = hd ? CURSORS[hd] : hitObj(pt) ? 'move' : 'default';
     return;
@@ -1384,11 +1706,14 @@ cv.addEventListener('pointermove', e => {
     if (Math.abs(nx + o.w/2 - p.w/2) < tol){ nx = p.w/2 - o.w/2; guides.v = p.w/2; }
     if (Math.abs(ny + o.h/2 - p.h/2) < tol){ ny = p.h/2 - o.h/2; guides.h = p.h/2; }
     o.x = Math.round(nx); o.y = Math.round(ny);
+  } else if (drag.mode === 'tab'){
+    const q = unrotPt(o, pt);
+    o.tab = {u:+clamp((q.x - o.x)/o.w, -.15, 1.15).toFixed(3), v:+clamp((q.y - o.y)/o.h, -.15, 1.15).toFixed(3)};
   } else if (drag.mode === 'rotate'){
     let a = Math.atan2(pt.y - (o.y + o.h/2), pt.x - (o.x + o.w/2))*180/Math.PI + 90;
     if (e.shiftKey) a = Math.round(a/15)*15;
     else { const q = Math.round(a/90)*90; if (Math.abs(a - q) < 4) a = q; }
-    o.rot = normDeg(a); syncStyleForm();
+    o.rot = normDeg(a); syncStyleForm(); if (EDIT && EDIT.id === o.id) placeTextEditor();
   } else if (drag.mode === 'tail'){
     const q = unrotPt(o, pt); o.tx = Math.round(q.x - o.x); o.ty = Math.round(q.y - o.y);
   } else {
@@ -1419,18 +1744,23 @@ cv.addEventListener('pointermove', e => {
     }
     if (r.tx != null){ o.tx = Math.round(r.tx * w / r.w); o.ty = Math.round(r.ty * h / r.h); }
   }
-  draw();
+  draw(); if (EDIT && EDIT.id === o.id) placeTextEditor();
 });
-function endDrag(){ if (CROP){ if (CROP.drag){ CROP.drag = null; } draw(); return; } if (drag && drag.moved) commit(); drag = null; guides = null; draw(); }
+function endDragTyping(){
+  if (!EDIT) return;
+  placeTextEditor();
+  if (EDIT.refocus){ EDIT.refocus = false; const ta = $('#inlineEd'); ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); }
+}
+function endDrag(){ endDragTyping(); if (PE){ peUp(); return; } if (DRAWING){ drawUp(); return; } if (CROP){ if (CROP.drag){ CROP.drag = null; } draw(); return; } if (drag && drag.moved) commit(); drag = null; guides = null; draw(); }
 cv.addEventListener('pointerup', endDrag);
 cv.addEventListener('pointercancel', endDrag);
 cv.addEventListener('dblclick', e => {
-  if (CROP) return;
+  if (CROP || DRAWING || PE) return;
   const h = page() && hitObj(evPt(e));
   if (h && h.type === 'image' && IMG.get(h.imageId)){ select(h.id); startCrop('image'); return; }
   if (h && h.type === 'panel' && h.imageId && IMG.get(h.imageId) && !h.text){ select(h.id); startCrop('panel'); return; }
   if (h && h.type === 'panel' && !h.text){ select(h.id); $('#inPanelImg').click(); return; }
-  if (h && h.type !== 'image'){ select(h.id); showTab('style'); $('#fText').focus(); $('#fText').select(); }
+  if (h && canType(h)){ startTextEdit(h); return; }
 });
 $('#viewport').addEventListener('pointerdown', e => { if (e.target.id === 'viewport' || e.target.id === 'canvasWrap'){ select(null); draw(); } });
 $('#viewport').addEventListener('wheel', e => {
@@ -1444,6 +1774,8 @@ $('#zFit').onclick = () => setZoom(1);
 window.addEventListener('resize', debounce(layoutCanvas, 80));
 
 function select(id){
+  if (PE && (!PE.o || PE.o.id !== id)) finishPicErase(true);
+  if (EDIT && EDIT.id !== id) endTextEdit();
   if (CROP && (!CROP.o || CROP.o.id !== id)) finishCrop(true);
   selId = id; syncStyleForm(); markLayerSel();
   if (id && !$('#tab-page').hidden) showTab('style');
@@ -1539,7 +1871,7 @@ function addObject(key, text, preset){
   const p = page(); if (!p) return toast('Add a page first');
   const o = makeObject(key, p, text, preset);
   p.objects.push(o); select(o.id); showTab('style'); commit(); draw();
-  if (text == null && o.text){ $('#fText').focus(); $('#fText').select(); }
+  if (text == null && o.text) setTimeout(() => startTextEdit(o, true), 0);
   return o;
 }
 // at = page point to center the picture on (e.g. where it was dropped); n staggers several at once
@@ -1555,6 +1887,43 @@ async function addImageObject(file, at = null, n = 0, save = true){
     if (save){ commit(); draw(); }
     return o;
   } catch(e){ toast(`Couldn't read ${file.name ? '“' + file.name + '”' : 'that picture'}`); }
+}
+
+// ---------- a picture on a page with no background: make it the background? ----------
+// the picture fills the page without stretching: the extra is trimmed off the sides or the top and bottom
+async function setPageBackground(file){
+  const p = page(); if (!p) return;
+  try {
+    const id = await addImageBlob(file), im = IMG.get(id), ia = im.w/im.h, pa = p.w/p.h;
+    p.imageId = id;
+    p.crop = Math.abs(ia - pa) < .002 ? null : ia > pa ? {x:(1 - pa/ia)/2, y:0, w:pa/ia, h:1} : {x:0, y:(1 - ia/pa)/2, w:1, h:ia/pa};
+    commit(); thumbCache.clear(); renderAll();
+    toast('Background added — use ✂ Crop picture in the Page tab to choose which part shows');
+  } catch(e){ toast("Couldn't read that picture"); }
+}
+let bgPref = null;
+try { bgPref = localStorage.getItem('ps-bg-pref'); } catch(e){}
+function askBackground(){
+  return new Promise(res => {
+    if (bgPref === 'bg' || bgPref === 'pic') return res(bgPref);
+    const d = $('#dlgBg'); $('#bgRemember').checked = false;
+    d.onclose = () => {
+      const v = d.returnValue;
+      if ((v === 'bg' || v === 'pic') && $('#bgRemember').checked){ bgPref = v; try { localStorage.setItem('ps-bg-pref', v); } catch(e){} }
+      res(v === 'bg' || v === 'pic' ? v : null);
+    };
+    d.returnValue = ''; d.showModal();
+  });
+}
+// one picture onto a page with no background asks first; anything else goes on the page as before
+async function placePictures(files, at){
+  const p = page(); if (!p) return;
+  if (!p.imageId && files.length === 1){
+    const v = await askBackground();
+    if (!v) return;
+    if (v === 'bg') return setPageBackground(files[0]);
+  }
+  return files.length === 1 && !at ? addImageObject(files[0]) : addPicturesToPage(files, at);
 }
 async function addPicturesToPage(files, at){
   const p = page(); if (!p) return;
@@ -1611,6 +1980,10 @@ function getK(o, k){
     case 'role': return o.role || 'none';
     case 'pullDist': return o.pullDist ?? 1;
     case 'anim': return o.anim || 'bounce';
+    case 'tabShow': return !o.tabOff;
+    case 'vmove': return o.vmove || 'none';
+    case 'vstyle': return o.vstyle || 'poof';
+    case 'vback': return o.vback !== false;
     case 'peek': return !!o.peek;
     case 'rot': return o.rot || 0;
     case 'imgZoom': return o.imgZoom ?? 1;
@@ -1619,14 +1992,53 @@ function getK(o, k){
     default: return o[k];
   }
 }
+const FIRST_WORD = {flap:'opens or closes', popup:'pops up when the page opens', anim:'moves', vanish:'vanishes', surprise:'appears', find:'counts as found'};
+function renderMore(o){
+  const row = $('#rowMore'); row.hidden = !o.role || o.role === 'none';
+  if (row.hidden) return;
+  if (!canChain(o)){
+    $('#moreList').innerHTML = ''; $('#moreAdd').hidden = true;
+    $('#moreNote').textContent = 'Pull tabs and spin wheels are dragged by readers, so they keep just one magic. A sound when tapped still works.';
+    return;
+  }
+  const more = o.more || [], opts = (list, v) => list.map(([k, l]) => `<option value="${k}"${k === v ? ' selected' : ''}>${l}</option>`).join('');
+  const first = o.role === 'popup' ? '<b>Page opens</b> it pops up' : `<b>Tap 1</b> it ${FIRST_WORD[o.role] || 'does its magic'}`;
+  $('#moreList').innerHTML = `<div class="mstep first">${first}</div>` + more.map((m, i) => `
+    <div class="mstep" data-i="${i}"><b>Tap ${i + (o.role === 'popup' ? 1 : 2)}</b>
+      <select data-m="k" aria-label="What happens">${opts(MORE_KINDS, m.k)}</select>
+      ${m.k === 'anim' ? `<select data-m="anim" aria-label="How it moves">${opts(ANIM_LIST, m.anim || 'bounce')}</select>` : ''}
+      ${m.k === 'vanish' ? `<select data-m="vmove" aria-label="Before it vanishes">${opts(VMOVE_LIST, m.vmove || 'up')}</select><select data-m="vstyle" aria-label="How it vanishes">${opts(VSTYLE_LIST, m.vstyle || 'poof')}</select>` : ''}
+      <button class="x ghost" data-mx="${i}" title="Take this one out" aria-label="Take out tap ${i + 2}">✕</button>
+    </div>`).join('');
+  $('#moreAdd').hidden = more.length >= 3;
+  $('#moreNote').textContent = more.length ? 'Each tap does the next magic in the list, then it starts over. Something that vanishes stays gone.' : 'Add a second or third thing that happens on the next taps, like wiggle, then vanish.';
+}
+$('#moreList').addEventListener('change', e => {
+  const o = selObj(), sel = e.target.closest('[data-m]'), row = e.target.closest('[data-i]'); if (!o || !sel || !row) return;
+  const m = o.more[+row.dataset.i]; m[sel.dataset.m] = sel.value;
+  if (sel.dataset.m === 'k'){ if (m.k === 'anim' && !m.anim) m.anim = 'bounce'; if (m.k === 'vanish'){ m.vmove = m.vmove || 'up'; m.vstyle = m.vstyle || 'poof'; } }
+  commit(); renderMore(o); draw();
+});
+function renderObjSound(o){
+  const box = $('#oSnd'), a = o.audioId && AUD.get(o.audioId), key = (a ? o.audioId : 'none') + (REC && REC.objId === o.id ? ':rec' : '') + ':' + o.id;
+  if (box.dataset.key === key) return;   // don't restart the player on every change
+  box.dataset.key = key;
+  const recBtn = REC && REC.objId === o.id ? '<button id="oRec" class="recording">■ Stop recording</button>' : `<button id="oRec">● ${a ? 'Record again' : 'Record'}</button>`;
+  box.innerHTML = a ? `<audio controls src="${a.url}"></audio><div class="btns"><button id="oSndUp">Replace…</button>${recBtn}<button id="oSndX" class="danger">Remove</button></div>`
+    : `<div class="btns"><button id="oSndUp">♪ Upload a sound…</button>${recBtn}</div>`;
+  if (!(REC && REC.objId === o.id)) $('#oRecNote').hidden = true;
+}
 function syncStyleForm(){
   const o = selObj();
   $('#styleEmpty').hidden = !!o; $('#styleForm').hidden = !o;
   if (!o) return;
+  renderObjSound(o);
   const isImg = o.type === 'image', tailed = TAILED.includes(o.type);
-  $('#secText').hidden = isImg;
-  $('#rowType').hidden = isImg; $('#rowFill').hidden = isImg; $('#secPattern').hidden = isImg;
-  $('#bSaveStyle').hidden = isImg;
+  const isDraw = o.type === 'draw';
+  $('#secText').hidden = isImg || isDraw;
+  $('#rowType').hidden = isImg || isDraw; $('#rowFill').hidden = isImg || isDraw; $('#secPattern').hidden = isImg || isDraw;
+  $('#bSaveStyle').hidden = isImg || isDraw;
+  $('#lblBorder').textContent = isDraw ? 'Pen color and thickness' : 'Border';
   $('#rowVariant').hidden = !tailed;
   if (tailed && $('#fVariant').dataset.for !== o.type){
     $('#fVariant').innerHTML = Object.entries(VARIANTS[o.type]).map(([k, v]) => `<option value="${k}">${v.label}</option>`).join('');
@@ -1655,26 +2067,37 @@ function syncStyleForm(){
   $('#patOpts').hidden = getK(o, 'pattern') === 'none';
   $('#secPanelPic').hidden = o.type !== 'panel';
   $('#ppKnobs').hidden = $('#ppRemove').hidden = $('#ppAdjust').hidden = !o.imageId;
-  $('#bCrop').hidden = !isImg; $('#secTurn').hidden = false; $('#bFlip').hidden = !isImg;
+  $('#bCrop').hidden = $('#bPicErase').hidden = !isImg; $('#secTurn').hidden = false; $('#bFlip').hidden = $('#bFlipY').hidden = !canFlip(o);
+  $('#bFlip').classList.toggle('on', !!o.flipX); $('#bFlipY').classList.toggle('on', !!o.flipY);
   $('#turnNote').textContent = `Or drag the round handle above the ${isImg ? 'picture' : 'box'}. Hold Shift to snap to 15°.`;
   const role = getK(o, 'role');
   $('#roleNote').textContent = ROLE_NOTE[role] || '';
   $('#rowHinge').hidden = role !== 'flap'; $('#rowBack').hidden = role !== 'flap';
-  $('#rowPull').hidden = role !== 'pull'; $('#rowAnim').hidden = role !== 'anim';
+  renderMore(o);
+  $('#rowTab').hidden = !tabWord(o); $('#tabWordL').textContent = tabWord(o);
+  $('#rowPull').hidden = role !== 'pull'; $('#rowAnim').hidden = role !== 'anim'; $('#rowVanish').hidden = role !== 'vanish';
   $('#rowUnder').hidden = !['flap', 'pull'].includes(role);
+  $('#mgUnderFit').hidden = !o.underImageId;
   $('#mgUnder').textContent = o.underImageId ? 'Change picture…' : 'Choose picture…'; $('#mgUnderX').hidden = !o.underImageId; $('#lblPeek').hidden = !o.underImageId;
   $('#mgBack').textContent = o.backImageId ? 'Change picture…' : 'Choose picture…'; $('#mgBackX').hidden = !o.backImageId;
 }
 $('#styleForm').addEventListener('input', e => {
-  const el = e.target, k = el.dataset.k, o = selObj(); if (!k || !o) return;
+  const el = e.target, k = el.dataset.k, o = selObj(); if (!k || !o || el.closest('#moreList')) return;
   let v = el.type === 'checkbox' ? el.checked : (el.type === 'number' || el.type === 'range') ? parseFloat(el.value) : el.value;
   if (typeof v === 'number' && isNaN(v)) return;
   if (k === 'size') v = Math.max(1, v);
   if (k === 'rot') v = normDeg(v);
+  if (k === 'tabShow'){ o.tabOff = !v; draw(); commitSoon(); return; }
+  if (o.type === 'draw' && (k === 'stroke' || k === 'strokeW')){
+    const wl = worldLines(o);
+    if (k === 'stroke') wl.forEach(l => l.c = v);
+    else { if (!(v > 0)) return; const r = v / Math.max(...wl.map(l => l.w)); wl.forEach(l => l.w = Math.max(1, l.w*r)); }
+    packLines(o, wl); draw(); commitSoon(); return;
+  }
   o[k] = v;
   if (k === 'type') o.variant = null;
   if (k === 'type' || k === 'variant') o.points = o.depth = o.rough = null;
-  if (k === 'role'){ if (v === 'flap' && !o.hinge) o.hinge = 'top'; if (v === 'pull' && !o.pullDir) o.pullDir = 'right'; if (v === 'anim' && !o.anim) o.anim = 'bounce'; }
+  if (k === 'role'){ if (v === 'flap' && !o.hinge) o.hinge = 'top'; if (v === 'pull' && !o.pullDir) o.pullDir = 'right'; if (v === 'anim' && !o.anim) o.anim = 'bounce'; if (v === 'vanish'){ if (!o.vmove) o.vmove = 'up'; if (!o.vstyle) o.vstyle = 'poof'; } }
   if (['type','variant','tail','tailStyle','pattern','role'].includes(k) || el.type === 'range') syncStyleForm();
   if (k === 'font' || k === 'size') document.fonts.load(fontStr({...o, size:20})).then(draw).catch(() => {});
   draw(); commitSoon();
@@ -1686,20 +2109,29 @@ $('#styleForm').addEventListener('click', e => {
   else if (sg){ o[sg.parentElement.dataset.seg] = sg.dataset.v; }
   else if (e.target.closest('#fFit')){ fitToText(o); }
   else if (e.target.closest('#fShuffle')){ o.seed = Math.floor(Math.random()*1e9); }
+  else if (e.target.closest('#tabReset')){ o.tab = null; o.tabOff = false; }
+  else if (e.target.closest('#moreAdd')){ o.more = [...(o.more || []), (o.more || []).length ? {k:'vanish', vmove:'up', vstyle:'poof'} : {k:'anim', anim:'wiggle'}]; }
+  else if (e.target.closest('[data-mx]')){ o.more.splice(+e.target.closest('[data-mx]').dataset.mx, 1); if (!o.more.length) delete o.more; }
+  else if (e.target.closest('#oSndUp')){ $('#inAudioObj').click(); return; }
+  else if (e.target.closest('#oRec')){ toggleRecording(o.id); return; }
+  else if (e.target.closest('#oSndX')){ o.audioId = null; }
   else if (e.target.closest('#ppChoose')){ $('#inPanelImg').click(); return; }
   else if (e.target.closest('#ppAdjust')){ startCrop('panel'); return; }
   else if (e.target.closest('[data-turn]')){
     if (o.locked) return toast('This one is locked — unlock it in the Layers tab');
     const t = e.target.closest('[data-turn]').dataset.turn;
-    if (t === 'flip') o.flipX = !o.flipX;
+    if (t === 'flipx') o.flipX = !o.flipX;
+    else if (t === 'flipy') o.flipY = !o.flipY;
     else if (t === '0') o.rot = 0;
     else o.rot = normDeg(Math.round(((o.rot || 0) + +t) / 90) * 90);
   }
   else if (e.target.closest('#bCrop')){ startCrop('image'); return; }
+  else if (e.target.closest('#bPicErase')){ startPicErase('obj'); return; }
   else if (e.target.closest('#ppRemove')){ if (CROP) finishCrop(false); o.imageId = null; o.imgZoom = o.imgOX = o.imgOY = null; }
   else if (e.target.closest('#mgUnder')){ magicTarget = 'underImageId'; $('#inMagicImg').click(); return; }
   else if (e.target.closest('#mgBack')){ magicTarget = 'backImageId'; $('#inMagicImg').click(); return; }
-  else if (e.target.closest('#mgUnderX')){ o.underImageId = null; o.peek = false; }
+  else if (e.target.closest('#mgUnderX')){ o.underImageId = null; o.peek = false; o.underBox = null; }
+  else if (e.target.closest('#mgUnderFit')){ startCrop('under'); return; }
   else if (e.target.closest('#mgBackX')){ o.backImageId = null; }
   else if (act){
     const a = act.dataset.act;
@@ -1755,7 +2187,7 @@ function renderPageList(){
   $('#pageList').innerHTML = S.pages.map((p, i) => `
     <div class="pg${i === cur ? ' active' : ''}" draggable="true" data-i="${i}" title="${esc(labs[i])}">
       <div class="pgimg"><img alt="" data-pid="${p.id}"></div>
-      <div class="pglab"><span class="num">${i + 1}</span><span class="nm">${esc(labs[i])}</span></div>
+      <div class="pglab"><span class="num">${i + 1}</span><span class="nm">${esc(labs[i])}</span>${p.audioId ? '<span class="sndb" title="This page has a sound">🔊</span>' : ''}</div>
       <button class="pgdel" data-del="${i}" title="Delete page" aria-label="Delete page ${i + 1}">×</button>
     </div>`).join('');
   $('#pgCount').textContent = S.pages.length ? S.pages.length : '';
@@ -1766,6 +2198,8 @@ function setPage(i){
   if (!S.pages.length) return;
   if (CROP) finishCrop(true);
   commitSoon.flush?.();
+  if (REC && i !== cur){ REC.mr.stop(); }
+  endTextEdit(); curDraw = null; if (PE) finishPicErase(true);
   cur = clamp(i, 0, S.pages.length - 1); selId = null;
   $$('#pageList .pg').forEach((el, j) => el.classList.toggle('active', j === cur));
   const a = $('#pageList .pg.active'); if (a) a.scrollIntoView({block:'nearest'});
@@ -1915,13 +2349,24 @@ function renderPageTab(){
     <div class="sec">
       <div class="sech">Picture</div>
       ${p.imageId ? `<p class="note">${p.w} × ${p.h} pixels</p>
-        <div class="btns"><button id="pCrop">✂ Crop picture</button><button id="pReplace">Replace picture…</button><button id="pRemove">Remove picture</button></div>
+        <div class="btns"><button id="pCrop">✂ Crop picture</button><button id="pErase">🧽 Erase part</button><button id="pReplace">Replace picture…</button><button id="pRemove">Remove picture</button></div>
         <p class="note">Got an updated drawing? Replace it here and your text boxes stay where they are.</p>`
       : `<button id="pReplace" class="wide">Add a picture to this page…</button>
         <label class="fl" for="pPreset">Page size</label>
         <select id="pPreset">${PRESETS.map(([v, l]) => `<option value="${v}"${v === sizeVal ? ' selected' : ''}>${l}</option>`).join('')}</select>
         <div class="row"><input type="number" id="pW" value="${p.w}" min="50" title="Width in pixels" style="width:auto;flex:1"> × <input type="number" id="pH" value="${p.h}" min="50" title="Height in pixels" style="width:auto;flex:1"></div>
         <p class="note">Sizes are in pixels at 300 DPI. New blank pages use this size too.</p>`}
+    </div>
+    <div class="sec">
+      <div class="sech">Sound</div>
+      <div class="sndbox">
+        ${p.audioId && AUD.get(p.audioId) ? `<audio controls src="${AUD.get(p.audioId).url}" id="pAudio"></audio>
+          <label class="chk"><input type="checkbox" id="pAuto"${p.audioAuto !== false ? ' checked' : ''}> Play by itself when readers turn to this page</label>
+          <div class="btns"><button id="pAudUp">Replace…</button><button id="pRec">● Record again</button><button id="pAudX" class="danger">Remove</button></div>`
+        : `<p class="note">Read the page aloud, or add music or a sound effect. Readers tap 🔊 to hear it in the flipbook.</p>
+          <div class="btns"><button id="pAudUp">♪ Upload a sound…</button><button id="pRec">● Record</button></div>`}
+        <p class="note" id="recNote" hidden></p>
+      </div>
     </div>
     <div class="sec">
       <div class="sech">Arrange</div>
@@ -1939,6 +2384,7 @@ function renderPageTab(){
   $('#pReplace').onclick = () => $('#inReplace').click();
   if ($('#pRemove')) $('#pRemove').onclick = () => { p.imageId = null; p.crop = null; commit(); renderAll(); };
   if ($('#pCrop')) $('#pCrop').onclick = () => startCrop('page');
+  if ($('#pErase')) $('#pErase').onclick = () => startPicErase('page');
   const setSize = (w, h) => { if (!(w >= 50 && h >= 50)) return; p.w = Math.round(w); p.h = Math.round(h); S.defaultW = p.w; S.defaultH = p.h; layoutCanvas(); commit(); };
   if ($('#pPreset')){
     $('#pPreset').onchange = e => { if (!e.target.value) return; const [w, h] = e.target.value.split('x').map(Number); setSize(w, h); renderPageTab(); };
@@ -1953,6 +2399,48 @@ function renderPageTab(){
     S.pages.splice(cur + 1, 0, c); cur++; selId = null; commit(); renderAll();
   };
   $('#pDel').onclick = () => deletePage(cur);
+  $('#pAudUp').onclick = () => $('#inAudio').click();
+  $('#pRec').onclick = toggleRecording;
+  if ($('#pAudX')) $('#pAudX').onclick = () => { p.audioId = null; commit(); renderPageTab(); renderPageList(); };
+  if ($('#pAuto')) $('#pAuto').onchange = e => { p.audioAuto = e.target.checked; commit(); };
+  if (REC){ $('#pRec').classList.add('recording'); $('#pRec').textContent = '■ Stop recording'; showRecTime(); }
+}
+// ---------- sound for a page: upload or record ----------
+let REC = null;
+function setPageAudio(blob){
+  const p = page(); if (!p) return;
+  p.audioId = addAudioBlob(blob); if (p.audioAuto == null) p.audioAuto = true;
+  commit(); renderPageTab(); renderPageList();
+}
+function setObjAudio(id, blob){
+  for (const p of S.pages){ const o = p.objects.find(x => x.id === id); if (o){ o.audioId = addAudioBlob(blob); break; } }
+  commit(); syncStyleForm(); draw();
+}
+function showRecTime(){
+  const n = REC && REC.objId ? $('#oRecNote') : $('#recNote'); if (!n || !REC) return;
+  const t = Math.floor((Date.now() - REC.t0)/1000);
+  n.hidden = false; n.textContent = `Recording… ${Math.floor(t/60)}:${String(t % 60).padStart(2, '0')} — press Stop when you're done`;
+}
+async function toggleRecording(objId){
+  if (REC){ REC.mr.stop(); return; }
+  objId = typeof objId === 'string' ? objId : null;
+  if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) return toast("This browser can't record sound. Try Chrome or Edge, or upload a sound file instead.");
+  let stream;
+  try { stream = await navigator.mediaDevices.getUserMedia({audio:true}); }
+  catch(e){ return toast('Page Studio needs permission to use the microphone. Allow it in the address bar, then try again.'); }
+  const type = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg'].find(t => MediaRecorder.isTypeSupported?.(t)) || '';
+  const mr = new MediaRecorder(stream, type ? {mimeType:type} : undefined), chunks = [], forPage = cur;
+  REC = {mr, stream, objId, t0:Date.now(), timer:setInterval(showRecTime, 250)};
+  mr.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
+  mr.onstop = () => {
+    clearInterval(REC.timer); stream.getTracks().forEach(t => t.stop()); REC = null;
+    const blob = new Blob(chunks, {type:(mr.mimeType || 'audio/webm').split(';')[0]});
+    if (!blob.size){ renderPageTab(); syncStyleForm(); return toast("Nothing was recorded — check your microphone"); }
+    if (objId){ setObjAudio(objId, blob); return toast('Recording added — readers hear it when they tap it'); }
+    if (cur !== forPage) setPage(forPage);
+    setPageAudio(blob); toast('Recording added to this page');
+  };
+  mr.start(250); renderPageTab(); syncStyleForm();
 }
 
 // ---------- book format ----------
@@ -2102,13 +2590,16 @@ $('#pasteGo').onclick = () => { const t = $('#pasteText').value; if (t.trim()) a
 // ---------- save / open project ----------
 const extFor = t => ({'image/png':'png','image/jpeg':'jpg','image/webp':'webp','image/gif':'gif','image/bmp':'bmp','image/avif':'avif'}[t] || 'png');
 const mimeFor = n => ({png:'image/png', jpg:'image/jpeg', jpeg:'image/jpeg', webp:'image/webp', gif:'image/gif', bmp:'image/bmp', avif:'image/avif'}[n.split('.').pop().toLowerCase()] || 'image/png');
+const audioExt = t => ({'audio/mpeg':'mp3', 'audio/mp3':'mp3', 'audio/wav':'wav', 'audio/x-wav':'wav', 'audio/wave':'wav', 'audio/ogg':'ogg', 'audio/webm':'webm', 'audio/mp4':'m4a', 'audio/x-m4a':'m4a', 'audio/aac':'aac', 'audio/flac':'flac'}[(t || '').split(';')[0]] || 'webm');
+const audioMime = n => ({mp3:'audio/mpeg', wav:'audio/wav', ogg:'audio/ogg', webm:'audio/webm', m4a:'audio/mp4', aac:'audio/aac', flac:'audio/flac'}[n.split('.').pop().toLowerCase()] || 'audio/webm');
 async function saveProject(){
   if (!window.JSZip) return toast('Saving needs the internet once to load its helper — check your connection');
   commitSoon.flush?.();
   toast('Saving…');
   const zip = new JSZip();
   zip.file('project.json', JSON.stringify({app:'page-studio', version:1, state:S}));
-  for (const id of usedImageIds()){ const im = IMG.get(id); if (im) zip.file(`images/${id}.${extFor(im.blob.type)}`, im.blob, {compression:'STORE'}); }
+  for (const id of usedImageIds()){ const im = IMG.get(id); if (im && im.blob) zip.file(`images/${id}.${extFor(im.blob.type)}`, im.blob, {compression:'STORE'}); }
+  for (const id of usedAudioIds()){ const a = AUD.get(id); if (a) zip.file(`audio/${id}.${audioExt(a.blob.type)}`, a.blob, {compression:'STORE'}); }
   const blob = await zip.generateAsync({type:'blob'});
   download(blob, slug(S.name) + '.pagestudio.zip');
   toast('Project saved to your Downloads');
@@ -2121,6 +2612,7 @@ async function openProject(file){
     const data = JSON.parse(await pj.async('string'));
     const imgs = zip.folder('images'), jobs = [];
     imgs.forEach((path, f) => jobs.push((async () => { const b = await f.async('blob'); const id = path.replace(/\.[^.]+$/, ''); await addImageBlob(new Blob([b], {type:mimeFor(path)}), id); })()));
+    zip.folder('audio').forEach((path, f) => jobs.push((async () => { const b = await f.async('blob'); addAudioBlob(new Blob([b], {type:audioMime(path)}), path.replace(/\.[^.]+$/, '')); })()));
     await Promise.all(jobs);
     S = Object.assign(blankState(), data.state); cur = 0; selId = null; zoom = 1;
     thumbCache.clear(); hist = []; hi = -1; commit(); renderAll(); loadUsedFonts().then(draw);
@@ -2476,7 +2968,7 @@ function objBounds(o, pad = true){
   return {x0:x0 - p, y0:y0 - p, x1:x1 + p, y1:y1 + p};
 }
 async function flipPageData(p, max, label){
-  const s = Math.min(1, max / Math.max(p.w, p.h)), lifted = o => LIFTED.includes(o.role);
+  const s = Math.min(1, max / Math.max(p.w, p.h)), lifted = isLifted;
   // the flat page keeps hidden-underneath pictures; lifted pieces become their own layers
   const base = await renderFull({...p, objects:p.objects.map(o => lifted(o) ? {...o, underOnly:true} : o)}, max);
   const ov = [];
@@ -2487,20 +2979,31 @@ async function flipPageData(p, max, label){
     if (S.bw) g.filter = 'grayscale(1)';
     paint(g); return c.toDataURL('image/png');
   };
+  const toData = blob => new Promise(r => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.onerror = () => r(null); fr.readAsDataURL(blob); });
   for (const o of p.objects){
-    if (!ROLE_BADGE[o.role] || o.hidden) continue;
-    const b = objBounds(o, o.role !== 'find');
-    const e = {k:o.role, x:b.x0/p.w*100, y:b.y0/p.h*100, w:(b.x1 - b.x0)/p.w*100, h:(b.y1 - b.y0)/p.h*100};
+    const snd = o.audioId && AUD.get(o.audioId);
+    if (o.hidden || (!ROLE_BADGE[o.role] && !snd)) continue;
+    // a box with only a sound becomes a tap spot over the flat page
+    const b = objBounds(o, !!ROLE_BADGE[o.role] && o.role !== 'find');
+    const e = {k:ROLE_BADGE[o.role] ? o.role : 'sound', x:b.x0/p.w*100, y:b.y0/p.h*100, w:(b.x1 - b.x0)/p.w*100, h:(b.y1 - b.y0)/p.h*100};
+    if (snd) e.au = await toData(snd.blob);
     if (lifted(o)) e.src = layer(b, g => drawObject(g, o));
+    if (o.tabOff) e.notab = true;
+    else if (o.tab){ const t = rotPt(o, o.x + o.tab.u*o.w, o.y + o.tab.v*o.h); e.tab = {x:(t.x - b.x0)/(b.x1 - b.x0)*100, y:(t.y - b.y0)/(b.y1 - b.y0)*100}; }
     if (o.role === 'flap'){
       e.hinge = o.hinge || 'top';
-      if (o.backImageId && IMG.get(o.backImageId)) e.back = layer(b, g => drawUnder(g, {...o, underImageId:o.backImageId}));
+      if (o.backImageId && IMG.get(o.backImageId)) e.back = layer(b, g => drawUnder(g, {...o, underImageId:o.backImageId, underBox:null, rot:0}));
     }
     if (o.role === 'pull'){ e.dir = o.pullDir || 'right'; e.dist = o.pullDist ?? 1; }
     if (o.role === 'anim') e.anim = o.anim || 'bounce';
+    if (o.role === 'vanish'){ e.vmove = o.vmove || 'none'; e.vstyle = o.vstyle || 'poof'; e.vback = o.vback !== false; }
+    const more = moreOf(o); if (more.length) e.more = more.map(m => ({...m}));
     ov.push(e);
   }
-  return {src:base.toDataURL('image/jpeg', .88), ar:p.w/p.h, ov, ch:p.kind === 'chapter' ? label : null};
+  const out = {src:base.toDataURL('image/jpeg', .88), ar:p.w/p.h, ov, ch:p.kind === 'chapter' ? label : null};
+  const a = p.audioId && AUD.get(p.audioId);
+  if (a){ out.au = await new Promise(r => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.onerror = () => r(null); fr.readAsDataURL(a.blob); }); out.auto = p.audioAuto !== false; }
+  return out;
 }
 $('#exFlip').onclick = () => runExport(async () => {
   const max = +$('#exFlipQ').value, n = S.pages.length, labs = labels(), pages = [];
@@ -2587,6 +3090,27 @@ h1{font-size:16px;font-weight:600;margin:0;opacity:.9}
 @keyframes a-spin{to{transform:rotate(360deg)}}
 @keyframes a-grow{0%,100%{transform:scale(1)}45%{transform:scale(1.35)}}
 @keyframes a-jump{0%,100%{transform:translateY(0) scale(1,1)}15%{transform:translateY(0) scale(1.15,.85)}45%{transform:translateY(-35%) scale(.92,1.1)}75%{transform:translateY(0) scale(1.1,.9)}}
+.vanish .spark{position:absolute;right:-6px;top:-6px;width:22px;height:22px;border-radius:50%;background:#c8a2ff;color:#2b0a5a;font-size:13px;display:flex;align-items:center;justify-content:center;animation:pulse 1.4s infinite;pointer-events:none}
+.vanish.going .spark,.vanish.gone .spark{display:none}
+.vanish.gone{visibility:hidden;pointer-events:none}
+.vanish.v-fade{transition:opacity .6s ease;opacity:0}
+.vanish.v-shrink img{transition:transform .5s cubic-bezier(.5,-0.4,.8,.6),opacity .5s;transform:scale(0);opacity:0}
+.vanish.v-poof img{transition:transform .45s ease-out,opacity .45s ease-out,filter .45s;transform:scale(1.35);opacity:0;filter:blur(3px) brightness(1.6)}
+.puff{position:absolute;left:50%;top:50%;width:10px;height:10px;margin:-5px;border-radius:50%;background:radial-gradient(#fff,#ffe58a 55%,rgba(255,229,138,0));pointer-events:none;animation:puff .7s ease-out forwards}
+@keyframes puff{from{transform:translate(0,0) scale(.6);opacity:1}to{transform:translate(var(--dx),var(--dy)) scale(1.8);opacity:0}}
+@keyframes v-up{to{transform:translateY(-80%)}}
+@keyframes v-down{to{transform:translateY(90%) rotate(18deg)}}
+@keyframes v-left{to{transform:translateX(-140%)}}
+@keyframes v-right{to{transform:translateX(140%)}}
+@keyframes v-spin{to{transform:rotate(540deg) scale(.6)}}
+@keyframes v-grow{to{transform:scale(1.5)}}
+.ov.sound{border-radius:12px}
+.ov.sound.ring{animation:ring .6s ease}
+@keyframes ring{0%{box-shadow:0 0 0 0 rgba(255,210,63,.8)}100%{box-shadow:0 0 0 22px rgba(255,210,63,0)}}
+.sndhint{position:absolute;left:-6px;top:-6px;width:24px;height:24px;border-radius:50%;background:rgba(20,12,40,.72);color:#fff;font-size:12px;display:flex;align-items:center;justify-content:center;pointer-events:none;box-shadow:0 1px 4px rgba(0,0,0,.35)}
+.tabxy{transform:translate(-50%,-50%)!important}
+.tab.tabxy{writing-mode:horizontal-tb!important;border-radius:999px!important;padding:2px 9px!important;box-shadow:0 2px 6px rgba(0,0,0,.3)}
+.ff .tab.tabxy{z-index:2}
 @keyframes a-shake{0%,100%{transform:translateX(0)}10%,50%,90%{transform:translateX(-6%)}30%,70%{transform:translateX(6%)}}
 .surprise img{opacity:0;transform:scale(.4);transition:opacity .35s,transform .45s cubic-bezier(.3,1.6,.5,1)}
 .surprise.shown img{opacity:1;transform:scale(1)}
@@ -2602,6 +3126,10 @@ h1{font-size:16px;font-weight:600;margin:0;opacity:.9}
 #bar button:hover{background:rgba(255,255,255,.28)}
 #bar button:disabled{opacity:.3;cursor:default}
 #info{min-width:150px;text-align:center}
+.snd{position:absolute;right:2.5%;bottom:2.5%;width:52px;height:52px;border-radius:50%;border:3px solid #fff;background:rgba(20,12,40,.72);color:#fff;font-size:24px;line-height:1;cursor:pointer;z-index:6;box-shadow:0 3px 10px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;padding:0}
+.snd.on{background:#ffd23f;color:#3b2a00;animation:sndp 1s ease-in-out infinite}
+@keyframes sndp{50%{transform:scale(1.1)}}
+@media (prefers-reduced-motion:reduce){.snd.on{animation:none}}
 #scroll{display:none}
 .scrollmode #stage,.scrollmode #bar{display:none}
 .scrollmode #scroll{display:block;flex:1;overflow-y:auto;padding:12px 0 30px}
@@ -2619,21 +3147,75 @@ h1{font-size:16px;font-weight:600;margin:0;opacity:.9}
 <script>
 var D=${JSON.stringify(data).replace(/</g, '\\u003c')};
 var P=D.pages,N=P.length,RTL=D.mode==='rtl',found=0,totalFind=0,jump;
-P.forEach(function(p){p.ov.forEach(function(o){if(o.k==='find')totalFind++;});});
+var SND={},sndA=null,sndI=-1,sndT=null,VAN=[];
+function stopSnd(){if(sndA){try{sndA.pause();}catch(e){}}if(SND[sndI])SND[sndI].classList.remove('on');sndA=null;sndI=-1;}
+function playSnd(i){stopSnd();var p=P[i];if(!p||!p.au)return;var a=new Audio(p.au);sndA=a;sndI=i;if(SND[i])SND[i].classList.add('on');a.onended=function(){if(sndA===a)stopSnd();};var pr=a.play();if(pr&&pr.catch)pr.catch(function(){if(sndA===a)stopSnd();});}
+P.forEach(function(p){p.ov.forEach(function(o){if(o.k==='find')totalFind++;(o.more||[]).forEach(function(m){if(m.k==='find'&&o.k!=='find')totalFind++;});});});
 function $(id){return document.getElementById(id);}
+var tapA=null;
+function tapSound(o){if(!o.au)return;try{if(tapA){tapA.pause();}tapA=new Audio(o.au);var pr=tapA.play();if(pr&&pr.catch)pr.catch(function(){});}catch(e){}}
+// a piece with more magic does the next one on each tap, then starts over
 function tap(el,o){
+  if(o.more&&o.more.length){
+    tapSound(o);
+    // a pop-up already did its magic when the page opened, so taps start with the next one
+    var steps=o.k==='popup'?o.more.slice():[o].concat(o.more),n=steps.length,i=el._step||0,tries=0;
+    while(tries++<n&&!canStep(el,steps[i%n],i%n))i++;
+    if(tries>n)return;
+    var st=steps[i%n];el._step=(i+1)%n;
+    if(st===o)tapOne(el,o,true);else stepMore(el,st);
+    return;
+  }
+  tapOne(el,o);
+}
+function canStep(el,st,i){
+  if(el.classList.contains('gone')||el.classList.contains('going'))return false;
+  if(st.k==='surprise')return !el.classList.contains('shown');
+  if(st.k==='find')return !el.classList.contains('found');
+  return true;
+}
+function stepMore(el,st){
+  if(st.k==='anim'){el.style.animation='none';void el.offsetWidth;el.style.animation='a-'+(st.anim||'bounce')+' .9s ease';}
+  else if(st.k==='popup'){el.style.animation='none';void el.offsetWidth;el.style.animation='pop .6s cubic-bezier(.3,1.6,.5,1)';}
+  else if(st.k==='vanish')vanish(el,st);
+  else if(st.k==='find'){el.classList.add('find','found');found++;showFound();if(found===totalFind)cheer();}
+}
+function tapOne(el,o,quiet){
+  if(!quiet)tapSound(o);
   if(o.k==='flap')el.classList.toggle('open');
   else if(o.k==='popup'){el.classList.remove('up');setTimeout(function(){el.classList.add('up');},120);}
   else if(o.k==='anim'){el.classList.add('used');el.style.animation='none';void el.offsetWidth;el.style.animation='a-'+(o.anim||'bounce')+' .9s ease';}
+  else if(o.k==='vanish')vanish(el,o);
+  else if(o.k==='sound'){el.classList.remove('ring');void el.offsetWidth;el.classList.add('ring');}
   else if(o.k==='surprise')el.classList.toggle('shown');
   else if(o.k==='find'&&!el.classList.contains('found')){el.classList.add('found');found++;showFound();if(found===totalFind)cheer();}
 }
+// tap: move first (if chosen), then poof, fade or shrink away
+function vanish(el,o){
+  if(el.classList.contains('going')||el.classList.contains('gone'))return;
+  el.classList.add('going');
+  var mv=o.vmove||'none',dir={up:1,down:1,left:1,right:1,spin:1,grow:1}[mv];
+  var gone=function(){
+    var st=o.vstyle||'poof';
+    if(st==='poof'){for(var k=0;k<10;k++){var p=document.createElement('span');p.className='puff';var a=k/10*6.283,r=45+Math.random()*35;p.style.setProperty('--dx',Math.cos(a)*r+'%');p.style.setProperty('--dy',Math.sin(a)*r+'%');el.appendChild(p);}}
+    el.classList.add('v-'+st);
+    el._t=setTimeout(function(){el.classList.add('gone');},st==='fade'?650:600);
+  };
+  if(mv==='none'){gone();return;}
+  el.style.animation=(dir?'v-':'a-')+mv+' .9s ease'+(dir?' forwards':'');
+  el._t=setTimeout(gone,dir?700:900);
+}
+function unvanish(q){q.el._step=0;clearTimeout(q.el._t);q.el.classList.remove('going','gone','v-poof','v-fade','v-shrink','open');q.el.style.animation='';q.el.querySelectorAll('.puff').forEach(function(p){p.remove();});}
 function showFound(){if(!totalFind)return;$('found').hidden=false;$('found').textContent='\\u2605 Found '+found+' of '+totalFind;}
 function cheer(){var c=$('cheer');c.hidden=false;c.classList.remove('go');void c.offsetWidth;c.classList.add('go');setTimeout(function(){c.hidden=true;},2600);}
 var POPS=[];
 function makePB(p,lazy,idx){
   var pb=document.createElement('div');pb.className='pb';pb._ar=p.ar;
   var im=new Image();if(lazy)im.loading='lazy';im.src=p.src;im.alt='';pb.appendChild(im);
+  if(p.au){var sb=document.createElement('button');sb.className='snd';sb.textContent='\ud83d\udd0a';sb.setAttribute('aria-label','Play the sound for this page');
+    sb.addEventListener('click',function(e){e.stopPropagation();if(sndI===idx)stopSnd();else playSnd(idx);});
+    sb.addEventListener('touchstart',function(e){e.stopPropagation();},{passive:true});sb.addEventListener('touchend',function(e){e.stopPropagation();});
+    SND[idx]=sb;setTimeout(function(){pb.appendChild(sb);},0);}
   p.ov.forEach(function(o){
     var el=document.createElement('div');el.className='ov '+o.k;
     el.style.left=o.x+'%';el.style.top=o.y+'%';el.style.width=o.w+'%';el.style.height=o.h+'%';
@@ -2646,9 +3228,19 @@ function makePB(p,lazy,idx){
     }else if(o.src){el.appendChild(add('',o.src));}
     if(o.k==='surprise')el.appendChild(add('hint','','?'));
     if(o.k==='anim')el.appendChild(add('spark','','\u2728'));
+    if(o.k==='vanish'){el.appendChild(add('spark','','\u2728'));VAN.push({i:idx,el:el,o:o});}
+    if(o.more&&o.more.length){
+      if(o.k!=='anim'&&o.k!=='vanish'&&o.k!=='flap'&&o.k!=='surprise')el.appendChild(add('spark','','\u2728'));
+      o.more.forEach(function(m){if(m.k==='vanish'&&o.k!=='vanish')VAN.push({i:idx,el:el,o:m});});
+      if(!VAN.some(function(q){return q.el===el;}))VAN.push({i:idx,el:el,o:{vback:true},only:true});
+    }
+    if(o.au)el.appendChild(add('sndhint','','\ud83d\udd0a'));
     if(o.k==='pull'){el.className+=' d-'+(o.dir||'right');el.appendChild(add('tab','','PULL '+({left:'\u2190',right:'\u2192',up:'\u2191',down:'\u2193'})[o.dir||'right']));pullable(el,o);}
     if(o.k==='wheel'){el.appendChild(add('tab','','\u21bb SPIN'));spinnable(el);}
     if(o.k==='popup')POPS.push({i:idx,el:el});
+    var hints=el.querySelectorAll('.tab,.spark,.hint');
+    if(o.notab)hints.forEach(function(h){h.remove();});
+    else if(o.tab)hints.forEach(function(h){h.classList.add('tabxy');h.style.left=o.tab.x+'%';h.style.top=o.tab.y+'%';h.style.right='auto';h.style.bottom='auto';});
     el.addEventListener('click',function(e){e.stopPropagation();tap(el,o);});
     el.addEventListener('touchstart',function(e){e.stopPropagation();},{passive:true});
     el.addEventListener('touchend',function(e){e.stopPropagation();});
@@ -2679,7 +3271,11 @@ function spinnable(el){
 // pop-ups stand up when their page comes into view
 var popT;
 function showPops(vis){
-  clearTimeout(popT);
+  clearTimeout(popT);clearTimeout(sndT);
+  VAN.forEach(function(q){if(vis.indexOf(q.i)<0&&q.o.vback!==false)unvanish(q);});
+  if(sndI>=0&&vis.indexOf(sndI)<0)stopSnd();
+  var ap=vis.filter(function(i){return P[i]&&P[i].au&&P[i].auto;})[0];
+  if(ap!=null&&sndI!==ap)sndT=setTimeout(function(){playSnd(ap);},750);
   POPS.forEach(function(q){if(vis.indexOf(q.i)<0)q.el.classList.remove('up');});
   popT=setTimeout(function(){POPS.forEach(function(q){if(vis.indexOf(q.i)>=0)q.el.classList.add('up');});},550);
 }
@@ -2762,6 +3358,8 @@ $$('[data-tool]').forEach(b => b.onclick = () => {
     if (!selObj()) return toast('Click a picture or box on the page first, then give it some magic ✨');
     showTab('style'); $('#secMagic').scrollIntoView({block:'start', behavior:'smooth'}); $('#fRole').focus(); return;
   }
+  if (k === 'draw') return DRAWING ? stopDrawing() : startDrawing();
+  if (k === 'shapes') return openShapes(b);
   if (BUBBLES[k]) return openGallery(k, b);
   addObject(k);
 });
@@ -2779,6 +3377,17 @@ function previewObj(key, preset){
   o.tStrokeW = preset.tStrokeMul ? o.size*preset.tStrokeMul : 0;
   o.patSize = 7; o.seed = 4242;
   return o;
+}
+function openShapes(btn){
+  showGallery('shapes', 'Shapes — every one can hold words', btn, MORE_SHAPES.map(([key, label, fill]) => ({
+    label, w:96, h:76, paint:ctx => {
+      const o = makeObject(key, {w:300, h:300, objects:[]}, '', {});
+      const ar = TOOLS[key].w / TOOLS[key].h, bw = Math.min(70, 54*ar), bh = bw/ar;
+      Object.assign(o, {x:(96 - bw)/2, y:(76 - bh)/2, w:bw, h:bh, strokeW:1.6, fill, fillOn:true, text:''});
+      drawObject(ctx, o);
+    },
+    pick:() => { const o = addObject(key, undefined, {fill}); if (o) startTextEdit(o, true); },
+  })));
 }
 // items: {heading} or {label, w, h, paint(ctx), pick()}
 function showGallery(key, title, btn, items){
@@ -2858,7 +3467,7 @@ document.addEventListener('pointerdown', e => { const g = $('#gallery'); if (!g.
 const onFile = (id, fn) => $(id).addEventListener('change', async e => { const f = [...e.target.files]; e.target.value = ''; if (f.length) await fn(f); });
 onFile('#inImgs', f => importImagesAsPages(f));
 onFile('#inReplace', f => replacePicture(f[0]));
-onFile('#inObjImg', f => addImageObject(f[0]));
+onFile('#inObjImg', f => placePictures([f[0]]));
 onFile('#inPanelImg', async f => {
   const o = selObj(); if (!o || o.type !== 'panel') return;
   try { o.imageId = await addImageBlob(f[0]); o.imgZoom = o.imgOX = o.imgOY = null; commit(); draw(); syncStyleForm(); }
@@ -2867,11 +3476,21 @@ onFile('#inPanelImg', async f => {
 let magicTarget = 'underImageId';
 onFile('#inMagicImg', async f => {
   const o = selObj(); if (!o) return;
-  try { o[magicTarget] = await addImageBlob(f[0]); if (magicTarget === 'underImageId') o.peek = true; commit(); draw(); syncStyleForm(); toast(magicTarget === 'underImageId' ? 'Peeking underneath — untick “Peek” to see the flap again' : 'Back of the flap added'); }
+  try { o[magicTarget] = await addImageBlob(f[0]); if (magicTarget === 'underImageId'){ o.peek = true; o.underBox = null; } commit(); draw(); syncStyleForm(); toast(magicTarget === 'underImageId' ? 'Peeking underneath — untick “Peek” to see the flap again' : 'Back of the flap added'); }
   catch(e){ toast("Couldn't read that picture"); }
 });
 onFile('#inText', f => importTextFiles(f));
+onFile('#inAudio', f => {
+  const a = f[0]; if (!/^audio\//.test(a.type) && !/\.(mp3|wav|m4a|ogg|webm|aac|flac)$/i.test(a.name)) return toast('Pick a sound file, like an .mp3, .m4a or .wav');
+  setPageAudio(a.type ? a : new Blob([a], {type:audioMime(a.name)})); toast(`Sound added to ${labels()[cur]}`);
+});
+onFile('#inAudioObj', f => {
+  const a = f[0], o = selObj(); if (!o) return;
+  if (!/^audio\//.test(a.type) && !/\.(mp3|wav|m4a|ogg|webm|aac|flac)$/i.test(a.name)) return toast('Pick a sound file, like an .mp3, .m4a or .wav');
+  setObjAudio(o.id, a.type ? a : new Blob([a], {type:audioMime(a.name)})); toast('Sound added — readers hear it when they tap it');
+});
 onFile('#inProj', f => openProject(f[0]));
+$('#bgForget').onclick = () => { bgPref = null; try { localStorage.removeItem('ps-bg-pref'); } catch(e){} toast('Page Studio will ask again'); };
 
 // dropping pictures: onto the page list they become new pages; anywhere else they go onto the page you're on
 const hasFiles = e => [...(e.dataTransfer?.types || [])].includes('Files');
@@ -2900,14 +3519,14 @@ window.addEventListener('drop', async e => {
   if (pics.length){
     const r = cv.getBoundingClientRect(), p = page();
     const over = e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
-    await addPicturesToPage(pics, over ? evPt(e) : null);
+    await placePictures(pics, over ? evPt(e) : null);
   }
   if (pdfs.length) await importImagesAsPages(pdfs, cur + 1);
 });
 window.addEventListener('paste', e => {
   if (/INPUT|TEXTAREA/.test(document.activeElement?.tagName)) return;
   const f = [...(e.clipboardData?.files || [])].find(x => x.type.startsWith('image/'));
-  if (f){ e.preventDefault(); addImageObject(f); }
+  if (f){ e.preventDefault(); placePictures([f]); }
 });
 window.addEventListener('keydown', e => {
   const tag = document.activeElement?.tagName, typing = /INPUT|TEXTAREA|SELECT/.test(tag), mod = e.ctrlKey || e.metaKey, k = e.key.toLowerCase();
@@ -2920,6 +3539,16 @@ window.addEventListener('keydown', e => {
   }
   if (!$('#preview').hidden){ if (e.key === 'Escape'){ e.preventDefault(); closePreview(); } return; }
   if (document.querySelector('dialog[open]') || typing) return;
+  if (PE){ if (e.key === 'Escape'){ e.preventDefault(); if (PE.dots){ PE.dots = null; syncPicBar(); draw(); } else finishPicErase(false); } else if (e.key === 'Enter'){ e.preventDefault(); if (!peCloseDots()) finishPicErase(true); }
+    else if ((e.key === 'Backspace' || e.key === 'Delete') && PE.dots){ e.preventDefault(); PE.dots.pop(); if (!PE.dots.length) PE.dots = null; syncPicBar(); draw(); } else if (mod && k === 'z'){ e.preventDefault(); $('#peUndo').click(); } return; }
+  if (DRAWING && e.key === 'Escape'){ e.preventDefault(); stopDrawing(); return; }
+  { const so = selObj();
+    if (so && canType(so) && !mod && !e.altKey && !CROP && !DRAWING){
+      if (e.key === 'Enter' || e.key === 'F2'){ e.preventDefault(); startTextEdit(so); return; }
+      if (e.key.length === 1 && e.key !== ' ' || (e.key === ' ' && so.text)){ e.preventDefault(); startTextEdit(so, false, e.key); return; }
+    }
+  }
+  if (k === 'd' && !mod && !e.altKey && !CROP){ e.preventDefault(); DRAWING ? stopDrawing() : startDrawing(); return; }
   if (k === 'p' && !mod && !e.altKey && !CROP){ e.preventDefault(); openPreview(); return; }
   if (mod && k === 'z'){ e.preventDefault(); e.shiftKey ? redo() : undo(); return; }
   if (mod && k === 'y'){ e.preventDefault(); redo(); return; }
@@ -2951,7 +3580,7 @@ window.addEventListener('keydown', e => {
 window.addEventListener('beforeunload', () => { commitSoon.flush?.(); });
 
 // ---------- layers ----------
-const TYPE_NAME = {text:'Words', caption:'Caption', speech:'Speech bubble', thought:'Thought bubble', shout:'Shout', rect:'Box', round:'Rounded box', ellipse:'Oval', panel:'Panel', image:'Picture'};
+const TYPE_NAME = {draw:'Drawing', triangle:'Triangle', diamond:'Diamond', pentagon:'Pentagon', hexagon:'Hexagon', octagon:'Stop sign', star:'Star', burst:'Starburst', heart:'Heart', cloud:'Cloud', arrow:'Arrow', banner:'Banner', moon:'Moon', tag:'Label tag', text:'Words', caption:'Caption', speech:'Speech bubble', thought:'Thought bubble', shout:'Shout', rect:'Box', round:'Rounded box', ellipse:'Oval', panel:'Panel', image:'Picture'};
 function layerName(o){
   if (o.name) return o.name;
   const t = (o.text || '').replace(/\s+/g, ' ').trim();
@@ -2975,7 +3604,8 @@ function renderLayers(){
   const n = p.objects.length;
   el.innerHTML = `
     <div class="sec">
-      <div class="sech">Layers on this page</div>
+      <div class="lyhead"><div class="sech">Layers on this page</div>
+        <div class="lyundo"><button data-ly="undo" id="lyUndo" title="Undo (Ctrl+Z)"${hi <= 0 ? ' disabled' : ''}>↶ Undo</button><button data-ly="redo" id="lyRedo" title="Redo (Ctrl+Y)"${hi >= hist.length - 1 ? ' disabled' : ''}>↷ Redo</button></div></div>
       <p class="lyhint">${n ? 'The top of the list is in front. Drag to reorder. Double-click a name to rename it.' : 'Nothing on this page yet. Add words, bubbles or pictures with the toolbar.'}</p>
       <div class="lylist" id="lyList">
         ${p.objects.map((o, i) => ({o, i})).reverse().map(({o, i}) => `
@@ -3023,6 +3653,8 @@ function renderLayers(){
       else if (a === 'showall') p.objects.forEach(x => x.hidden = false);
       else if (a === 'unlockall') p.objects.forEach(x => x.locked = false);
       else if (a === 'cropbg'){ startCrop('page'); return; }
+      else if (a === 'undo'){ undo(); return; }
+      else if (a === 'redo'){ redo(); return; }
       commit(); draw(); syncStyleForm(); return;
     }
     if (r && !e.target.closest('input')){ const o = objAt(r); if (o){ select(o.id); draw(); } }
@@ -3068,6 +3700,7 @@ const CROP_MSG = {
   image:'<b>Crop:</b> drag the corners and edges · drag inside to move',
   page:'<b>Crop the page picture:</b> drag a corner · drag inside to move',
   panel:'<b>Fit the picture:</b> drag it to slide · drag a corner to zoom',
+  under:'<b>Hidden picture:</b> drag it to move · drag a corner to make it bigger or smaller',
 };
 function startCrop(kind){
   const p = page(); if (!p) return;
@@ -3080,12 +3713,18 @@ function startCrop(kind){
     c = {kind, o:null, p, im, F, r, aspect:p.w/p.h, orig:p.crop ? {...p.crop} : null};
   } else {
     const o = selObj(); if (!o) return;
-    const im = o.imageId && IMG.get(o.imageId); if (!im) return toast('Add a picture first');
+    const im = o.imageId ? IMG.get(o.imageId) : kind === 'under' ? IMG.get(o.underImageId) : null;
+    if (!im) return toast('Add a picture first');
     if (o.locked) return toast('This one is locked — unlock it in the Layers tab');
     if (kind === 'image'){
       const k = o.crop || {x:0, y:0, w:1, h:1}, F = {w:o.w/k.w, h:o.h/k.h}; F.x = o.x - k.x*F.w; F.y = o.y - k.y*F.h;
-      c = {kind, o, p, im, F, r:{x:o.x, y:o.y, w:o.w, h:o.h}, aspect:null, orig:{x:o.x, y:o.y, w:o.w, h:o.h, crop:o.crop ? {...o.crop} : null}, turn:{rot:o.rot || 0, flipX:!!o.flipX}};
-      if (o.rot || o.flipX){ o.rot = 0; o.flipX = false; toast('Cropping it straight — it turns back when you press Done'); }
+      c = {kind, o, p, im, F, r:{x:o.x, y:o.y, w:o.w, h:o.h}, aspect:null, orig:{x:o.x, y:o.y, w:o.w, h:o.h, crop:o.crop ? {...o.crop} : null}, turn:{rot:o.rot || 0, flipX:!!o.flipX, flipY:!!o.flipY}};
+      if (o.rot || o.flipX || o.flipY){ o.rot = 0; o.flipX = o.flipY = false; toast('Cropping it straight — it turns back when you press Done'); }
+    } else if (kind === 'under'){
+      const ui = o.underImageId && IMG.get(o.underImageId); if (!ui) return toast('Choose a hidden picture first');
+      c = {kind:'under', o, p, im:ui, F:underRect(o, ui), r:{x:o.x, y:o.y, w:o.w, h:o.h}, orig:{underBox:o.underBox ? {...o.underBox} : null, peek:o.peek}, turn:{rot:o.rot || 0}, peek:o.peek};
+      o.peek = true;
+      if (o.rot){ o.rot = 0; toast('Placing it straight — it turns back when you press Done'); }
     } else {
       c = {kind:'panel', o, p, im, F:panelFull(o, im), r:{x:o.x, y:o.y, w:o.w, h:o.h}, orig:{imgZoom:o.imgZoom, imgOX:o.imgOX, imgOY:o.imgOY}, turn:{rot:o.rot || 0}};
       if (o.rot){ o.rot = 0; toast('Fitting it straight — it turns back when you press Done'); }
@@ -3112,6 +3751,8 @@ function applyCrop(){
     o.crop = full ? null : frac();
   } else if (c.kind === 'page'){
     c.p.crop = full && Math.abs(c.aspect - F.w/F.h) < .002 ? null : frac();
+  } else if (c.kind === 'under'){
+    const o = c.o; o.underBox = {x:+((F.x - o.x)/o.w).toFixed(4), y:+((F.y - o.y)/o.h).toFixed(4), w:+(F.w/o.w).toFixed(4), h:+(F.h/o.h).toFixed(4)};
   } else {
     const o = c.o, base = Math.max(o.w/c.im.w, o.h/c.im.h);
     o.imgZoom = clamp(F.w/(c.im.w*base), 1, 8);
@@ -3125,6 +3766,7 @@ function finishCrop(keep){
   else if (c.kind === 'page') c.p.crop = c.orig;
   else Object.assign(c.o, c.orig);
   if (c.turn) Object.assign(c.o, c.turn);
+  if (c.kind === 'under') c.o.peek = c.peek;
   CROP = null; $('#cropBar').hidden = true;
   if (keep) commit();
   draw(); syncStyleForm(); renderLayers();
@@ -3134,18 +3776,19 @@ function resetCrop(){
   const c = CROP; if (!c) return;
   if (c.kind === 'image') c.r = {...c.F};
   else if (c.kind === 'page') c.r = fitAspect(c.F, c.aspect);
+  else if (c.kind === 'under'){ const o = c.o, keep = o.underBox; o.underBox = null; c.F = underRect(o, c.im); o.underBox = keep; }
   else { const o = c.o, sc = Math.max(o.w/c.im.w, o.h/c.im.h), w = c.im.w*sc, h = c.im.h*sc; c.F = {x:o.x + (o.w - w)/2, y:o.y + (o.h - h)/2, w, h}; }
   applyCrop(); draw();
 }
 $('#cropDone').onclick = () => finishCrop(true);
 $('#cropCancel').onclick = () => finishCrop(false);
 $('#cropReset').onclick = resetCrop;
-const cropBox = c => c.kind === 'panel' ? c.F : c.r;   // the box that has handles
+const cropBox = c => c.kind === 'panel' || c.kind === 'under' ? c.F : c.r;   // the box that has handles
 function cropHit(pt){
   const c = CROP, b = cropBox(c), r = 9 / view.scale;
   const hs = c.kind === 'image' ? handles(b) : handles(b).filter(([n]) => n.length === 2);
   for (const [n, hx, hy] of hs) if (Math.abs(pt.x - hx) < r && Math.abs(pt.y - hy) < r) return n;
-  const m = c.kind === 'panel' ? c.F : c.r;
+  const m = cropBox(c);
   if (pt.x >= m.x && pt.x <= m.x + m.w && pt.y >= m.y && pt.y <= m.y + m.h) return 'move';
   return null;
 }
@@ -3159,6 +3802,17 @@ function cropMove(e, pt){
   const c = CROP;
   if (!c.drag){ const hd = cropHit(pt); cv.style.cursor = !hd ? 'default' : hd === 'move' ? 'move' : CURSORS[hd]; return; }
   const {hd, start, F:F0, r:r0} = c.drag, dx = pt.x - start.x, dy = pt.y - start.y, min = Math.max(8, 20 / view.scale);
+  if (c.kind === 'under'){
+    let F = {...F0};
+    if (hd === 'move'){ F.x = F0.x + dx; F.y = F0.y + dy; }
+    else {
+      const ar = F0.w/F0.h, ax = hd.includes('w') ? F0.x + F0.w : F0.x, ay = hd.includes('n') ? F0.y + F0.h : F0.y;
+      let w = hd.includes('e') ? F0.w + dx : F0.w - dx; const h0 = hd.includes('s') ? F0.h + dy : F0.h - dy;
+      w = Math.max(min, w, h0*ar); const h = w/ar;
+      F = {w, h, x:hd.includes('w') ? ax - w : ax, y:hd.includes('n') ? ay - h : ay};
+    }
+    c.F = F; applyCrop(); draw(); return;
+  }
   if (c.kind === 'panel'){
     const r = c.r; let F = {...F0};
     if (hd === 'move'){ F.x = F0.x + dx; F.y = F0.y + dy; }
@@ -3196,6 +3850,15 @@ function cropMove(e, pt){
 }
 function drawCropOverlay(p, s){
   const c = CROP, g = cx, {F, r, im} = c;
+  if (c.kind === 'under'){
+    // the hidden picture at full strength, the piece's outline dashed, handles on the picture's corners
+    g.save(); g.fillStyle = 'rgba(20,16,40,.35)'; g.fillRect(0, 0, p.w*s, p.h*s);
+    g.drawImage(im.el, F.x*s, F.y*s, F.w*s, F.h*s);
+    g.setLineDash([6, 4]); g.strokeStyle = '#ff9f1c'; g.lineWidth = 2; g.strokeRect(r.x*s, r.y*s, r.w*s, r.h*s);
+    g.setLineDash([]); g.strokeStyle = '#fff'; g.lineWidth = 2; g.strokeRect(F.x*s, F.y*s, F.w*s, F.h*s);
+    for (const [, hx, hy] of handles(F).filter(([n]) => n.length === 2)){ g.fillStyle = '#ff9f1c'; g.strokeStyle = '#0f1230'; g.fillRect(hx*s - 7, hy*s - 7, 14, 14); g.strokeRect(hx*s - 7, hy*s - 7, 14, 14); }
+    g.restore(); return;
+  }
   g.save();
   if (c.kind === 'page'){ g.fillStyle = '#2b2840'; g.fillRect(0, 0, p.w*s, p.h*s); }
   else { g.fillStyle = 'rgba(20,16,40,.45)'; g.fillRect(0, 0, p.w*s, p.h*s); }
@@ -3284,6 +3947,351 @@ $('#pvMode').onchange = () => {
 // Esc inside the book closes the preview too
 $('#pvFrame').addEventListener('load', () => {
   try { $('#pvFrame').contentWindow.addEventListener('keydown', e => { if (e.key === 'Escape') closePreview(); }); } catch(_) {}
+});
+
+// ---------- drawing on the page ----------
+const PEN_COLORS = [
+  '#1b1b1b', '#5f6368', '#a7adb5', '#ffffff', '#8b1e1e', '#e63946', '#ff8fa3', '#ff70a6', '#c2185b', '#f77f00', '#ffb347', '#ffd60a',
+  '#fff3a0', '#9acd32', '#2e9e44', '#1b5e20', '#2a9d8f', '#7fdbff', '#3a86ff', '#1d4ed8', '#0b1f5c', '#7c3aed', '#c8a2ff', '#8d5524',
+  '#c68642', '#e0ac69', '#f1c27d', '#ffdbac', '#5c3a21', '#d4af37'];
+const PEN = {kind:'pen', color:'#1b1b1b', size:{pen:6, marker:18, hl:34, erase:30}, hlColor:'#ffe14d'};
+let DRAWING = false, stroke = null, curDraw = null;
+$('#penSw').innerHTML = PEN_COLORS.map(c => `<button data-c="${c}" style="background:${c}" title="${c}" aria-label="Color ${c}"></button>`).join('');
+function syncDrawBar(){
+  $$('#penKind [data-pen]').forEach(b => b.classList.toggle('on', b.dataset.pen === PEN.kind));
+  const col = PEN.kind === 'hl' ? PEN.hlColor : PEN.color;
+  $$('#penSw [data-c]').forEach(b => b.classList.toggle('on', b.dataset.c === col));
+  $('#penColor').value = col; $('#penSize').value = PEN.size[PEN.kind];
+  $('#penSw').hidden = $('#penColor').hidden = PEN.kind === 'erase';
+  cv.style.cursor = 'none';
+  showPenDot();
+}
+function startDrawing(){
+  if (!page()) return toast('Add a page first');
+  if (PE) finishPicErase(true);
+  if (CROP) finishCrop(true); endTextEdit();
+  DRAWING = true; curDraw = null; select(null); $('#drawBar').hidden = false; $('[data-tool="draw"]')?.classList.add('on'); syncDrawBar(); draw();
+}
+function stopDrawing(){
+  const made = curDraw; DRAWING = false; stroke = null; curDraw = null; penAt = null;
+  if (made && page()?.objects.some(o => o.id === made)){ select(made); toast('Your drawing is one piece now — drag the round handle above it to turn it'); } $('#drawBar').hidden = true; $('[data-tool="draw"]')?.classList.remove('on'); cv.style.cursor = 'default'; draw();
+}
+$('#penKind').onclick = e => { const b = e.target.closest('[data-pen]'); if (b){ PEN.kind = b.dataset.pen; syncDrawBar(); } };
+$('#penSw').onclick = e => { const b = e.target.closest('[data-c]'); if (!b) return; if (PEN.kind === 'hl') PEN.hlColor = b.dataset.c; else { PEN.color = b.dataset.c; if (PEN.kind === 'erase') PEN.kind = 'pen'; } syncDrawBar(); };
+$('#penColor').oninput = e => { if (PEN.kind === 'hl') PEN.hlColor = e.target.value; else PEN.color = e.target.value; syncDrawBar(); };
+$('#penSize').oninput = e => { PEN.size[PEN.kind] = +e.target.value; showPenDot(); draw(); };
+function showPenDot(){
+  const d = $('#penDot'), sz = Math.min(60, PEN.size[PEN.kind]), er = PEN.kind === 'erase';
+  Object.assign(d.style, {width:sz + 'px', height:sz + 'px', background:er ? 'transparent' : (PEN.kind === 'hl' ? PEN.hlColor : PEN.color),
+    opacity:PEN.kind === 'hl' ? .45 : 1, border:er ? '2px dashed #0f1230' : '1px solid rgba(0,0,0,.25)'});
+}
+// where the pen is, so the page can show the dot it will draw
+let penAt = null;
+cv.addEventListener('pointerleave', () => { if (DRAWING && !stroke){ penAt = null; draw(); } });
+$('#penDone').onclick = stopDrawing;
+$('#penUndo').onclick = () => undo();
+// sizes are on-screen sizes, so a pen feels the same at any zoom
+const penW = () => Math.max(1, PEN.size[PEN.kind] / view.scale);
+function lineHit(l, q, lim){
+  const pts = l.pts;
+  for (let i = 0; i < pts.length; i++){
+    const a = pts[i], b = pts[i + 1] || a, dx = b.x - a.x, dy = b.y - a.y, L = dx*dx + dy*dy;
+    const t = L ? clamp(((q.x - a.x)*dx + (q.y - a.y)*dy)/L, 0, 1) : 0;
+    if (Math.hypot(q.x - a.x - t*dx, q.y - a.y - t*dy) <= lim + l.w/2) return true;
+  }
+  return false;
+}
+// the eraser takes away whole lines; a drawing with no lines left is removed
+function eraseAt(pt){
+  const p = page(), r = penW()/2; let hit = false;
+  p.objects = p.objects.filter(o => {
+    if (o.type !== 'draw' || o.locked || o.hidden) return true;
+    const q = unrotPt(o, pt), wl = worldLines(o), keep = wl.filter(l => !lineHit(l, q, r));
+    if (keep.length === wl.length) return true;
+    hit = true;
+    if (!keep.length){ if (curDraw === o.id) curDraw = null; return false; }
+    packLines(o, keep); return true;
+  });
+  return hit;
+}
+function drawDown(e){
+  const pt = evPt(e); cv.setPointerCapture(e.pointerId);
+  if (PEN.kind === 'erase'){ stroke = {erase:true, hit:eraseAt(pt)}; draw(); return; }
+  const hl = PEN.kind === 'hl';
+  stroke = {pts:[pt], w:penW(), color:hl ? PEN.hlColor : PEN.color, opacity:hl ? .38 : PEN.kind === 'marker' ? .9 : 1};
+  draw();
+}
+function drawMove(e){
+  const pt = evPt(e); penAt = pt;
+  if (!stroke){ draw(); return; }
+  if (stroke.erase){ if (eraseAt(pt)){ stroke.hit = true; draw(); } return; }
+  const L = stroke.pts[stroke.pts.length - 1];
+  if (Math.hypot(pt.x - L.x, pt.y - L.y) * view.scale < 1.5) return;
+  stroke.pts.push(pt); draw();
+}
+function drawUp(){
+  const st = stroke; stroke = null; if (!st) return;
+  if (st.erase){ if (st.hit){ commit(); updateThumbs(); } draw(); return; }
+  const line = {pts:st.pts, c:st.color, w:st.w, a:st.opacity};
+  // every line drawn before you press Done joins the same drawing, so it moves and turns as one
+  let o = curDraw && page().objects.find(x => x.id === curDraw && x.type === 'draw');
+  if (o && !turned(o)) packLines(o, [...worldLines(o), line]);
+  else {
+    o = {id:uid(), type:'draw', x:0, y:0, w:1, h:1, opacity:1, dash:'solid', text:'', fillOn:false, name:'Drawing'};
+    packLines(o, [line]); page().objects.push(o); curDraw = o.id;
+  }
+  commit(); draw();
+}
+function drawLiveStroke(){
+  const s = view.scale;
+  if (stroke && !stroke.erase){
+    cx.save(); cx.setTransform(view.dpr*s, 0, 0, view.dpr*s, 0, 0);
+    cx.globalAlpha = stroke.opacity; strokePath(cx, stroke.pts);
+    cx.lineWidth = stroke.w; cx.strokeStyle = stroke.color; cx.lineCap = 'round'; cx.lineJoin = 'round'; cx.stroke();
+    cx.restore();
+  }
+  // the pen tip: exactly the size and color it draws (the eraser shows a dashed ring)
+  if (!penAt) return;
+  const r = Math.max(1, PEN.size[PEN.kind]/2), x = penAt.x*s, y = penAt.y*s;
+  cx.save(); cx.setTransform(view.dpr, 0, 0, view.dpr, 0, 0);
+  cx.beginPath(); cx.arc(x, y, r, 0, TAU);
+  if (PEN.kind === 'erase'){
+    cx.fillStyle = 'rgba(255,255,255,.35)'; cx.fill();
+    cx.setLineDash([4, 3]); cx.lineWidth = 1.5; cx.strokeStyle = '#0f1230'; cx.stroke();
+  } else {
+    cx.globalAlpha = PEN.kind === 'hl' ? .45 : .85; cx.fillStyle = PEN.kind === 'hl' ? PEN.hlColor : PEN.color; cx.fill(); cx.globalAlpha = 1;
+    cx.lineWidth = 1; cx.strokeStyle = 'rgba(255,255,255,.9)'; cx.stroke();
+    cx.beginPath(); cx.arc(x, y, r + 1, 0, TAU); cx.strokeStyle = 'rgba(15,18,48,.55)'; cx.stroke();
+  }
+  cx.restore();
+}
+
+// ---------- erase or cut out part of a picture ----------
+// works on a copy of the picture's pixels; Done saves it as a new picture (Undo brings the old one back)
+let PE = null;
+const PE_HINT = {brush:'Rub over the parts to erase', cut:'Mark the part to delete', keep:'Mark the part to keep'};
+const HOW_HINT = {free:'draw a loop around it', dots:'click points around it, then click the first point (or press Enter)', box:'drag a box over it', oval:'drag an oval over it'};
+function startPicErase(kind){
+  const p = page(); if (!p) return;
+  if (CROP) finishCrop(true); if (DRAWING) stopDrawing(); endTextEdit();
+  const o = kind === 'obj' ? selObj() : null, id = kind === 'obj' ? o?.imageId : p.imageId, im = id && IMG.get(id);
+  if (!im) return toast('Pick a picture first');
+  if (o && o.locked) return toast('This one is locked — unlock it in the Layers tab');
+  const c = document.createElement('canvas'); c.width = im.w; c.height = im.h;
+  c.getContext('2d').drawImage(im.el, 0, 0);
+  const tmp = 'pe_' + uid();
+  IMG.set(tmp, {blob:null, url:'', el:c, w:im.w, h:im.h});
+  PE = {kind, o, p, orig:id, tmp, c, g:c.getContext('2d'), mode:'brush', how:'free', dots:null, shape:null, size:+$('#peSize').value, steps:[], path:null, at:null, changed:false};
+  if (o) o.imageId = tmp; else p.imageId = tmp;
+  $('#picBar').hidden = false; syncPicBar(); draw();
+}
+function syncPicBar(){
+  $$('#peKind [data-pe]').forEach(b => b.classList.toggle('on', b.dataset.pe === PE.mode));
+  $$('#peHow [data-how]').forEach(b => b.classList.toggle('on', b.dataset.how === PE.how));
+  const area = PE.mode !== 'brush';
+  $('#peHow').hidden = !area; $('#peClose').hidden = !(area && PE.how === 'dots' && PE.dots && PE.dots.length >= 3);
+  $('#peSizeL').hidden = area; $('#peHint').textContent = area ? PE_HINT[PE.mode] + ': ' + HOW_HINT[PE.how] : PE_HINT.brush;
+  cv.style.cursor = 'crosshair';
+}
+// a point on the page -> a pixel in the picture (allowing for turning, flipping and cropping)
+function pePix(pt){
+  const {kind, o, p} = PE, im = IMG.get(PE.tmp);
+  let u, v, c;
+  if (kind === 'obj'){
+    const q = unrotPt(o, pt); u = (q.x - o.x)/o.w; v = (q.y - o.y)/o.h;
+    if (o.flipX) u = 1 - u; if (o.flipY) v = 1 - v; c = o.crop;
+  } else { u = pt.x/p.w; v = pt.y/p.h; c = p.crop; }
+  c = c || {x:0, y:0, w:1, h:1};
+  return {x:(c.x + u*c.w)*im.w, y:(c.y + v*c.h)*im.h};
+}
+// how many picture pixels one page unit covers (for the eraser size)
+function peScale(){
+  const {kind, o, p} = PE, im = IMG.get(PE.tmp), c = (kind === 'obj' ? o.crop : p.crop) || {w:1};
+  return im.w*c.w / (kind === 'obj' ? o.w : p.w);
+}
+function peSnap(){ PE.steps.push(PE.g.getImageData(0, 0, PE.c.width, PE.c.height)); if (PE.steps.length > 8) PE.steps.shift(); }
+function peDot(a, b){
+  const g = PE.g, r = PE.size/2/view.scale*peScale();
+  g.save(); g.globalCompositeOperation = 'destination-out'; g.lineCap = 'round'; g.lineJoin = 'round'; g.lineWidth = r*2;
+  g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x + .01, b.y); g.stroke(); g.restore();
+  PE.changed = true;
+}
+// delete (or keep only) the area inside these page points
+function peApply(pagePts){
+  if (!pagePts || pagePts.length < 3) return;
+  peSnap();
+  const g = PE.g, pts = pagePts.map(pePix);
+  g.save(); g.globalCompositeOperation = PE.mode === 'cut' ? 'destination-out' : 'destination-in';
+  g.beginPath(); pts.forEach((q, i) => i ? g.lineTo(q.x, q.y) : g.moveTo(q.x, q.y)); g.closePath(); g.fillStyle = '#000'; g.fill(); g.restore();
+  PE.changed = true;
+}
+// a box or oval dragged on the page, as points (so turned pictures work too)
+function shapePts(a, b, oval){
+  const x0 = Math.min(a.x, b.x), y0 = Math.min(a.y, b.y), x1 = Math.max(a.x, b.x), y1 = Math.max(a.y, b.y);
+  if (!oval) return [{x:x0, y:y0}, {x:x1, y:y0}, {x:x1, y:y1}, {x:x0, y:y1}];
+  const cx0 = (x0 + x1)/2, cy0 = (y0 + y1)/2, rx = (x1 - x0)/2, ry = (y1 - y0)/2, out = [];
+  for (let i = 0; i < 72; i++){ const t = i/72*TAU; out.push({x:cx0 + Math.cos(t)*rx, y:cy0 + Math.sin(t)*ry}); }
+  return out;
+}
+function peCloseDots(){
+  if (!PE || !PE.dots || PE.dots.length < 3) return false;
+  peApply(PE.dots); PE.dots = null; syncPicBar(); draw(); return true;
+}
+function peDown(e){
+  const pt = evPt(e); cv.setPointerCapture(e.pointerId); PE.at = pt;
+  if (PE.mode === 'brush'){ peSnap(); const q = pePix(pt); PE.last = q; peDot(q, q); }
+  else if (PE.how === 'dots'){
+    const d = PE.dots || (PE.dots = []);
+    // clicking near the first point closes the shape
+    if (d.length >= 3 && Math.hypot(pt.x - d[0].x, pt.y - d[0].y)*view.scale < 12){ peCloseDots(); return; }
+    d.push(pt); syncPicBar();
+  }
+  else if (PE.how === 'box' || PE.how === 'oval') PE.shape = {a:pt, b:pt};
+  else PE.path = [pt];
+  draw();
+}
+function peMove(e){
+  const pt = evPt(e); PE.at = pt;
+  if (PE.mode === 'brush' && PE.last){ const q = pePix(pt); peDot(PE.last, q); PE.last = q; }
+  else if (PE.shape) PE.shape.b = pt;
+  else if (PE.path){ const L = PE.path[PE.path.length - 1]; if (Math.hypot(pt.x - L.x, pt.y - L.y)*view.scale >= 2) PE.path.push(pt); }
+  draw();
+}
+function peUp(){
+  if (PE.mode === 'brush'){ PE.last = null; draw(); return; }
+  if (PE.shape){
+    const {a, b} = PE.shape; PE.shape = null;
+    if (Math.abs(a.x - b.x)*view.scale > 4 && Math.abs(a.y - b.y)*view.scale > 4) peApply(shapePts(a, b, PE.how === 'oval'));
+    draw(); return;
+  }
+  const path = PE.path; PE.path = null;
+  if (path && path.length >= 3) peApply(path);
+  draw();
+}
+function drawPicEraseOverlay(){
+  if (!PE) return;
+  const s = view.scale;
+  cx.save(); cx.setTransform(view.dpr*s, 0, 0, view.dpr*s, 0, 0);
+  // outline the picture being changed
+  const o = PE.o, b = o ? [rotPt(o, o.x, o.y), rotPt(o, o.x + o.w, o.y), rotPt(o, o.x + o.w, o.y + o.h), rotPt(o, o.x, o.y + o.h)] : [{x:0, y:0}, {x:PE.p.w, y:0}, {x:PE.p.w, y:PE.p.h}, {x:0, y:PE.p.h}];
+  cx.beginPath(); b.forEach((q, i) => i ? cx.lineTo(q.x, q.y) : cx.moveTo(q.x, q.y)); cx.closePath();
+  cx.lineWidth = 2/s; cx.setLineDash([6/s, 4/s]); cx.strokeStyle = '#ff9f1c'; cx.stroke(); cx.setLineDash([]);
+  const col = PE.mode === 'cut' ? '#e63946' : '#2e9e44';
+  const outline = (pts, close) => {
+    cx.beginPath(); pts.forEach((q, i) => i ? cx.lineTo(q.x, q.y) : cx.moveTo(q.x, q.y)); if (close) cx.closePath();
+    cx.setLineDash([]); cx.lineWidth = 2.5/s; cx.strokeStyle = '#fff'; cx.stroke(); cx.lineWidth = 1.5/s; cx.setLineDash([5/s, 4/s]); cx.strokeStyle = col; cx.stroke(); cx.setLineDash([]);
+  };
+  if (PE.path && PE.path.length > 1) outline(PE.path);
+  if (PE.shape) outline(shapePts(PE.shape.a, PE.shape.b, PE.how === 'oval'), true);
+  if (PE.dots && PE.dots.length){
+    // the points so far, with a stretchy line to the pointer; the first point is big so it's easy to click to close
+    outline(PE.at ? [...PE.dots, PE.at] : PE.dots);
+    PE.dots.forEach((q, i) => { cx.beginPath(); cx.arc(q.x, q.y, (i ? 4 : 7)/s, 0, TAU); cx.fillStyle = i ? '#fff' : col; cx.fill(); cx.lineWidth = 1.5/s; cx.strokeStyle = i ? col : '#fff'; cx.stroke(); });
+  }
+  if (PE.mode === 'brush' && PE.at){
+    cx.beginPath(); cx.arc(PE.at.x, PE.at.y, PE.size/2/s, 0, TAU); cx.lineWidth = 1.5/s; cx.strokeStyle = '#0f1230'; cx.stroke();
+    cx.beginPath(); cx.arc(PE.at.x, PE.at.y, PE.size/2/s - 1.5/s, 0, TAU); cx.strokeStyle = '#fff'; cx.stroke();
+  }
+  cx.restore();
+}
+async function finishPicErase(keep){
+  const st = PE; if (!st) return; PE = null; $('#picBar').hidden = true; cv.style.cursor = 'default';
+  const put = id => { if (st.o) st.o.imageId = id; else st.p.imageId = id; };
+  if (keep && st.changed){
+    try {
+      const blob = await canvasBlob(st.c, 'image/png');
+      put(await addImageBlob(blob)); commit(); thumbCache.clear(); updateThumbs();
+      toast('Done — press Undo if you want the old picture back');
+    } catch(e){ put(st.orig); toast("Couldn't save that change"); }
+  } else put(st.orig);
+  IMG.delete(st.tmp); draw(); syncStyleForm(); renderLayers();
+}
+$('#peKind').onclick = e => { const b = e.target.closest('[data-pe]'); if (b && PE){ PE.mode = b.dataset.pe; PE.dots = null; syncPicBar(); draw(); } };
+$('#peHow').onclick = e => { const b = e.target.closest('[data-how]'); if (b && PE){ PE.how = b.dataset.how; PE.dots = null; syncPicBar(); draw(); } };
+$('#peClose').onclick = () => peCloseDots();
+$('#peSize').oninput = e => { if (PE){ PE.size = +e.target.value; draw(); } };
+$('#peUndo').onclick = () => { if (PE && PE.dots){ PE.dots.pop(); if (!PE.dots.length) PE.dots = null; syncPicBar(); draw(); return; } if (PE && PE.steps.length){ PE.g.putImageData(PE.steps.pop(), 0, 0); draw(); } };
+$('#peCancel').onclick = () => finishPicErase(false);
+$('#peDone').onclick = () => { if (PE && PE.dots && PE.dots.length >= 3) peCloseDots(); finishPicErase(true); };
+
+// ---------- typing right in the box ----------
+let EDIT = null;
+const canType = o => o && !['image', 'draw'].includes(o.type) && !o.locked && !o.hidden;
+function placeEdBar(o){
+  const bar = $('#edBar'); if (!o){ bar.hidden = true; return; }
+  const s = view.scale, b = objBounds(o, false);
+  bar.hidden = false;
+  bar.style.left = (cv.offsetLeft + (b.x0 + b.x1)/2*s) + 'px';
+  bar.style.top = (cv.offsetTop + Math.min(b.y1*s + 12, cv.offsetHeight - 6)) + 'px';
+  if (document.activeElement !== $('#edDeg')) $('#edDeg').value = o.rot || 0;
+}
+function placeTextEditor(){
+  const o = EDIT && page()?.objects.find(x => x.id === EDIT.id), ta = $('#inlineEd');
+  placeEdBar(o);
+  if (!o){ ta.hidden = true; return; }
+  const s = view.scale, b = innerBox(o);
+  cx.save(); cx.font = fontStr(o);
+  const lines = wrapLines(cx, ta.value || ' ', b.w), lh = o.size*(o.lineH || 1.2), total = lines.length*lh; cx.restore();
+  const top = o.valign === 'top' ? b.y : o.valign === 'bottom' ? b.y + b.h - total : b.y + (b.h - total)/2;
+  Object.assign(ta.style, {left:(cv.offsetLeft + b.x*s) + 'px', top:(cv.offsetTop + top*s) + 'px', width:(b.w*s + 2) + 'px', height:(Math.max(total, lh)*s + 2) + 'px',
+    font:fontStr({...o, size:o.size*s}), lineHeight:(lh*s) + 'px', color:o.color, textAlign:o.align || 'center',
+    transformOrigin:`${(o.x + o.w/2 - b.x)*s}px ${(o.y + o.h/2 - top)*s}px`, transform:o.rot ? `rotate(${o.rot}deg)` : 'none',
+    webkitTextStroke:'0', textShadow:o.tStrokeW > 0 ? `0 0 ${Math.max(1, o.tStrokeW*s)}px ${o.tStroke}` : 'none'});
+}
+function startTextEdit(o, selectAll = false, insert = ''){
+  if (!canType(o)) return;
+  if (DRAWING) stopDrawing(); if (CROP) finishCrop(true);
+  if (EDIT && EDIT.id !== o.id) endTextEdit();
+  if (selId !== o.id) select(o.id);
+  EDIT = {id:o.id, before:o.text || ''};
+  const ta = $('#inlineEd'); ta.value = (o.text || '') + insert; ta.hidden = false;
+  placeTextEditor(); draw();
+  ta.focus();
+  if (selectAll) ta.select(); else ta.setSelectionRange(ta.value.length, ta.value.length);
+  if (insert) onTextEditInput();
+}
+function onTextEditInput(){
+  const o = EDIT && page()?.objects.find(x => x.id === EDIT.id); if (!o) return;
+  o.text = $('#inlineEd').value;
+  // grow the box when the words need more room (never shrink it while typing)
+  const need = textHeightFor(o), b = innerBox(o);
+  if (need > b.h + 1 && o.type !== 'panel'){ const h0 = o.h; fitToText(o); if (o.h < h0) o.h = h0; }
+  if ($('#fText') && document.activeElement !== $('#fText')) $('#fText').value = o.text;
+  placeTextEditor(); draw(); commitSoon();
+}
+function endTextEdit(cancel = false){
+  if (!EDIT) return;
+  const o = page()?.objects.find(x => x.id === EDIT.id), ed = EDIT; EDIT = null;
+  const ta = $('#inlineEd'); ta.hidden = true; ta.blur(); $('#edBar').hidden = true;
+  if (o && cancel) o.text = ed.before;
+  commitSoon.flush?.(); commit(); syncStyleForm(); draw();
+}
+
+// turning from the typing bar keeps the words open for typing
+function edTurn(deg, absolute){
+  const o = EDIT && page()?.objects.find(x => x.id === EDIT.id); if (!o) return;
+  o.rot = normDeg(absolute ? deg : (deg === 0 ? 0 : Math.round(((o.rot || 0) + deg) / Math.abs(deg)) * Math.abs(deg)));
+  placeTextEditor(); draw(); syncStyleForm(); commitSoon();
+}
+$('#edBar').addEventListener('mousedown', e => { if (!e.target.closest('input')) e.preventDefault(); });
+$('#edBar').addEventListener('click', e => {
+  const b = e.target.closest('[data-et]'); if (!b) return;
+  edTurn(+b.dataset.et, b.dataset.et === '0'); $('#inlineEd').focus();
+});
+$('#edDeg').addEventListener('input', e => { const v = parseFloat(e.target.value); if (!isNaN(v)) edTurn(v, true); });
+$('#edDeg').addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter' || e.key === 'Escape'){ e.preventDefault(); $('#inlineEd').focus(); } });
+$('#edDeg').addEventListener('blur', () => setTimeout(() => { if (EDIT && !$('#edBar').contains(document.activeElement) && document.activeElement !== $('#inlineEd')) endTextEdit(); }, 0));
+$('#inlineEd').addEventListener('input', onTextEditInput);
+$('#inlineEd').addEventListener('blur', () => setTimeout(() => {
+  if (!EDIT || document.activeElement === $('#inlineEd') || $('#edBar').contains(document.activeElement)) return;
+  if (drag && drag.o && drag.o.id === EDIT.id){ EDIT.refocus = true; return; }   // turning, moving or resizing the box being typed in
+  endTextEdit();
+}, 0));
+$('#inlineEd').addEventListener('keydown', e => {
+  e.stopPropagation();
+  if (e.key === 'Escape'){ e.preventDefault(); endTextEdit(); cv.focus?.(); }
+  // Ctrl+Enter finishes; plain Enter makes a new line
+  if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)){ e.preventDefault(); endTextEdit(); }
 });
 
 // ---------- render all ----------

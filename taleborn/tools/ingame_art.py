@@ -8,6 +8,7 @@ everything in the game should be created by ChatGPT."
 Called from build_world_art.main() with that module's globals, so it shares the style blocks and the registry.
 Section 0 wins: any ID defined here is removed from the later sections, so the CSV keeps one row per ID.
 """
+import npc_designs  # hand-written unique NPC looks (tools/npc_designs.py)
 
 GRID_NOTE = ("LAYOUT: one square image split into a 4 x 4 grid of 16 equal square cells by thin straight solid MAGENTA (#ff00ff) "
              "lines (the game cuts along them). Nothing touches or crosses a magenta line. Cells are read left to right, top to bottom.")
@@ -163,7 +164,7 @@ STATUES = ("OBJ-SAK-03", "Twelve zodiac stones",
 EXISTING_NPCS = [
     ("sage_square, sage_gate", "NPC-PRO-001", "Sage (rival)"), ("grandpa, grandpa_gate", "NPC-PRO-002", "Grandpa Wren"),
     ("prof, prof_gate", "NPC-PRO-003", "Professor Odessa Inkwell"), ("(story: the attack)", "NPC-PRO-004", "The Editor"),
-    ("(story battles)", "NPC-PRO-008", "Redactor Grunt"), ("rory", "RORY-01..03", "Rory (already made)"),
+    ("(later story battles; the opening's two grunts have their own art below)", "NPC-PRO-008", "Redactor Grunt"), ("rory", "RORY-01..03", "Rory (already made)"),
     ("elder", "NPC-PRO-012", "Mrs. Bramble"), ("kid1", "NPC-PRO-021", "Pip"),
     ("pv_inn_k", "NPC-PRO-016", "Nurse Comfort"), ("pv_shop_k", "NPC-PRO-015", "Dot"),
     ("(story: Blossom Road)", "NPC-SAK-001", "Admin Kage"), ("hayate", "NPC-SAK-002", "Sensei Hayate"),
@@ -275,6 +276,9 @@ NEW_NPCS = [
     ("maru", "NPC-SAK-197", "Climbing Guard Maru", False, "a stout mountain guard in a red padded winter coat and fur hat, a lantern pole in one hand, snow on his shoulders"),
     ("fa_seiji", "NPC-SAK-198", "Mountain Monk Seiji", True, "a calm mountain monk in orange robes with a straw rain cape and prayer beads, snowflakes on his shaved head"),
     ("fa_nao", "NPC-SAK-199", "Climber Nao", True, "an energetic rock climber in an orange jacket and red helmet, coils of rope over one shoulder, chalky hands"),
+]
+# the opening's two Redactor grunts are their own people (owner 2026-12-01: every NPC has a unique design); text in npc_designs.py
+NEW_NPCS += [(ids, nid, name, battles, npc_designs.design_text(name)) for ids, nid, name, battles in npc_designs.OPENING_NEW
 ]
 
 # ---------------------------------------------------------------------------
@@ -1536,6 +1540,8 @@ def build(G):
     # people
     for ids, nid, name, battles, look in NEW_NPCS:
         body = f"Character: {name}. Look: {look}."
+        if npc_designs.UNIQUE_RULE[:40] not in body:
+            body += " " + npc_designs.UNIQUE_RULE  # every person is one of a kind (tools/npc_designs.py)
         code = nid.split("-")[1]
         base_dir = {"SAK": "assets/npcs/sakuraden", "CAP": "assets/npcs/capeworth", "TOO": "assets/npcs/toonvale", "PAN": "assets/npcs/pantheos", "RES": "assets/npcs/respawn", "HOL": "assets/npcs/hollowmere", "MAR": "assets/npcs/marquee"}.get(code, "assets/npcs/prologue")
         add(S, nid + "-W", f"{name}: walking sheet", f"{BASE} {WALK_1} {body} {style(code)} {ORIGINAL_NPC}",
