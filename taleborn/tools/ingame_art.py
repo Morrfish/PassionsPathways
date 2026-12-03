@@ -149,7 +149,7 @@ OBJECTS = [
     ("BLD-SAK-07", "Rift Gate torii", 2, 3, "the Sakuraden end of the Rift Gate: a bright vermilion torii gate, 2 tiles wide, black top beam, a faint pink glow and petals drifting inside the opening"),
     ("OBJ-SAK-01", "Village well", 1, 1, "a round stone well with a little red wooden roof and a rope bucket"),
     ("OBJ-SAK-02", "Scarecrow", 1, 2, "a scarecrow in a tiny red martial-arts gi with a straw hat, arms on a cross pole, tall and thin"),
-    ("OBJ-PRO-01", "Lab display case", 1, 1, "a small glass display case on a wooden stand, empty inside (the game draws the golden page)"),
+    ("OBJ-PRO-01", "Lab display case", 1, 1, "a small glass display case on a wooden stand, empty inside, a blue cushion on its floor (the game draws the golden page resting on the cushion, not floating)"),
 ]
 
 STATUES = ("OBJ-SAK-03", "Twelve zodiac stones",
