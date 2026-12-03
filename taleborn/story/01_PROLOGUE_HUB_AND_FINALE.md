@@ -52,7 +52,7 @@ On stormy nights, a faint red light sometimes flickers in the clouds above the v
 | **Ink Shop** | Sells Plain Ink and, later, Fine and Gilded Ink. Run by Dot |
 | **Healing Inn** | Free healing. Run by Nurse Comfort |
 | **The Bindery** | Old Spine's bookbinding workshop. General move tutor (PRO-E01) |
-| **Quill Square** | The town square with the Fountain of First Words |
+| **Quill Square** | The town square with the Fountain of First Words, a big round fountain filling the middle of the square |
 | **Clocktower and Noticeboard** | The village noticeboard: date, moon phase, weather, time hints (PRO-E04) |
 | **Rift Gate** | Opens into the Margin. Barter Bea's trade cart is parked beside it (PRO-E02) |
 | **Sage's house** | Sage and Lexa's family home. Lexa's old trophies line the hallway |
