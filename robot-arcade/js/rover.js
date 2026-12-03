@@ -103,6 +103,76 @@
       map: ['........*', '..R..R...', '...R.RRR.', '..C..RR..', '.........', '.R....C..', '.RRR...C.', '.RR...R..', 'H........'],
       solution: "forward 4\nturn right\nforward 4\nturn left\nforward 4\nturn right\nforward 4\ndrill\nturn right\nforward 8\nturn right\nforward 8"
     },
+    {
+      title: "Backup Plan", par: 6, start: [4, 2, 0],
+      story: "A narrow canyon! Grab the sample ahead, then back all the way out and find the one hiding around the corner.",
+      tip: "Drive forward to the first sample and drill. Then use backward to reverse out of the canyon before you turn.",
+      map: [".........", ".........", "...RRR...", "...R*R...", "...R.R...", "...R.R...", "...R.R...", "...R.R...", "...R...*."],
+      solution: "forward 3\ndrill\nbackward 5\nturn right\nforward 3\ndrill"
+    },
+    {
+      title: "Backwards Day", par: 4, start: [4, 0, 2], loops: true,
+      story: "The rover is parked facing the wrong way, and the tunnel is too tight to turn around. Collect all 3 samples driving backward!",
+      tip: "backward 2 moves the rover 2 squares behind it. The samples are every 2 squares. That sounds like a loop.",
+      map: [".........", "...R.R...", "...R*R...", "...R.R...", "...R*R...", "...R.R...", "...R*R...", "...R.R...", "...R.R..."],
+      solution: "repeat 3\n  backward 2\n  drill\nend"
+    },
+    {
+      title: "Big Square", par: 5, start: [0, 0, 0], loops: true,
+      story: "Samples sit in all 4 corners of the map, and you are parked on one. Drive the whole edge of the map in as few lines as you can.",
+      tip: "Each side of the map is 8 squares long. One side is: forward 8, drill, turn right.",
+      map: ["*.......*", ".........", "..R......", "...R.R...", "....R....", "...R.R...", "......R..", ".........", "*.......*"],
+      solution: "repeat 4\n  forward 8\n  drill\n  turn right\nend"
+    },
+    {
+      title: "Star Base", par: 6, start: [4, 4, 0], loops: true, home: true,
+      story: "Your base is in the middle. Samples sit 3 squares away in every direction. Grab each one and come back to base every time.",
+      tip: "One trip: forward 3, drill, backward 3, turn right. Do it 4 times and you end up home.",
+      map: [".........", ".R..*..R.", "..C...C..", ".........", ".*..H..*.", ".........", "..C...C..", ".R..*..R.", "........."],
+      solution: "repeat 4\n  forward 3\n  drill\n  backward 3\n  turn right\nend"
+    },
+    {
+      title: "Grand Tour", par: 6, start: [0, 0, 1], loops: true, home: true,
+      story: "Drive all the way around the map, drill the sample in the middle of each side, and park back on your pad.",
+      tip: "One side: forward 4, drill, forward 4, turn left. Repeat it for all 4 sides.",
+      map: ["....*....", ".........", "......R..", "...RRR...", "*...C...*", "...RRR...", "..R......", ".........", "H...*...."],
+      solution: "repeat 4\n  forward 4\n  drill\n  forward 4\n  turn left\nend"
+    },
+    {
+      title: "Long Stairs", par: 7, start: [0, 0, 0], loops: true,
+      story: "Seven samples climb a giant staircase across Mars. Writing every step would take forever. Make the loop do the work!",
+      tip: "One stair: forward 1, turn right, forward 1, drill, turn left. Count the samples to know how many times to repeat.",
+      map: ["......R..", ".....R.*.", "....R.*R.", "...R.*R..", "..R.*R...", ".R.*R....", "R.*R.....", ".*R......", ".R......."],
+      solution: "repeat 7\n  forward 1\n  turn right\n  forward 1\n  drill\n  turn left\nend"
+    },
+    {
+      title: "Comb Sweep", par: 8, start: [0, 0, 0], loops: true,
+      story: "The samples are at the ends of 4 long, skinny tunnels, like the teeth of a comb. Drive in, drill, back out, and slide over to the next one.",
+      tip: "One tooth: forward 4, drill, backward 4, turn right, forward 2, turn left. Then repeat.",
+      map: [".........", ".........", ".........", ".........", "*R*R*R*R.", ".R.R.R.R.", ".R.R.R.R.", ".R.R.R.R.", "........."],
+      solution: "repeat 4\n  forward 4\n  drill\n  backward 4\n  turn right\n  forward 2\n  turn left\nend"
+    },
+    {
+      title: "Gem Grid", par: 10, start: [0, 2, 1], loops: true,
+      story: "Nine gems in three rows of three! Drill a whole row, back up to the start, move up a row, and do it again. A loop inside a loop!",
+      tip: "Inside loop: repeat 3 (forward 2, drill). After it: backward 6, turn left, forward 2, turn right. Repeat all of that 3 times.",
+      map: [".........", ".........", "..*.*.*..", ".RRRRRRR.", "..*.*.*..", ".RRRRRRR.", "..*.*.*..", ".........", "........."],
+      solution: "repeat 3\n  repeat 3\n    forward 2\n    drill\n  end\n  backward 6\n  turn left\n  forward 2\n  turn right\nend"
+    },
+    {
+      title: "Crater Maze", par: 14, start: [4, 0, 0],
+      story: "Two long lines of craters stand between you and the sample. Find the gap in each line and weave through.",
+      tip: "The first crater line has a gap on the far right. The second has a gap on the far left. Plan the whole path before you code.",
+      map: ["....*..R.", ".........", ".CCCCCCCC", ".........", "CCCCCCCC.", ".........", ".RR......", "......R..", "........."],
+      solution: "forward 3\nturn right\nforward 4\nturn left\nforward 2\nturn left\nforward 8\nturn right\nforward 2\nturn right\nforward 4\nturn left\nforward 1\ndrill"
+    },
+    {
+      title: "Spiral Galaxy", par: 19, start: [0, 0, 0],
+      story: "The final challenge: a giant spiral of rocks. Follow the path all the way around and drill the sample in the very center.",
+      tip: "Each turn is a turn right. The straight parts get shorter as you go in: 8, 8, 8, 6, 6, 4, 4, 2, 2.",
+      map: ["........*", ".RRRRRRR.", ".R.....R.", ".R.RRR.R.", ".R.R*R.R.", ".R.R.R.R.", ".R.R...R.", ".R.RRRRR.", ".R......."],
+      solution: "forward 8\nturn right\nforward 8\ndrill\nturn right\nforward 8\nturn right\nforward 6\nturn right\nforward 6\nturn right\nforward 4\nturn right\nforward 4\nturn right\nforward 2\nturn right\nforward 2\ndrill"
+    },
   ];
   /* note on map rows: the LAST string is the front row (r = 0). */
 

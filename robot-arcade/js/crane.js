@@ -117,6 +117,64 @@
       solution: 'trolley out 2\nrotate left 45\nlower 9\nhook\nraise 1\nrotate left 45\nlower 1\nunhook\nrotate left 45\nhook\nraise 2\nrotate right 90\nlower 2\nunhook\nrotate left 45\nhook\nraise 1\nrotate left 45\nlower 1\nunhook'
     },
     {
+      title: 'Half Step', par: 7,
+      story: 'This crate landed between two trolley spots! Pick it up and carry it over the tree to the green pad.',
+      tip: 'Trolley numbers can be decimals: "trolley out 1.5" moves one and a half steps. The crate is at 3.5. The tree is 3 levels tall.',
+      loads: [['crate', 'crate', 0, 3.5]],
+      structs: [{ type: 'tree', at: [45, 3.5] }, { type: 'pad', at: [90, 3.5] }],
+      goals: [{ load: 'crate', at: [90, 3.5], level: 0, text: 'Crate on the green pad' }],
+      solution: 'trolley out 1.5\nlower 9\nhook\nraise 4\nrotate left 90\nlower 4\nunhook'
+    },
+    {
+      title: 'Angle Ace', par: 8,
+      story: 'The concrete block is sitting at a funny angle, 22.5°. Grab it, swing it over the scaffold, and set it on the pad.',
+      tip: 'Angles can be decimals too: "rotate left 22.5". The pad is at 157.5°. The scaffold in the way is 2 levels tall.',
+      loads: [['block', 'block', 22.5, 4]],
+      structs: [{ type: 'scaffold', at: [90, 4] }, { type: 'pad', at: [157.5, 4] }],
+      goals: [{ load: 'block', at: [157.5, 4], level: 0, text: 'Block on the green pad' }],
+      solution: 'trolley out 2\nrotate left 22.5\nlower 9\nhook\nraise 3\nrotate left 135\nlower 3\nunhook'
+    },
+    {
+      title: 'The Long Way Around', par: 8,
+      story: 'The new AC unit is on the truck, and it goes on the 6-level roof. A 9-level skyscraper blocks the short way. Which way will you swing?',
+      tip: 'Swinging left from the truck passes the giant skyscraper. Swinging right only passes a tree. The AC sits on the truck bed, so its top is at level 2.',
+      loads: [['ac', 'ac', 270, 4]],
+      structs: [{ type: 'truck', at: [270, 4] }, { type: 'building', at: [0, 4], top: 9 }, { type: 'tree', at: [180, 4] }, { type: 'building', at: [90, 4], top: 6 }],
+      goals: [{ load: 'ac', at: [90, 4], level: 6, text: 'AC unit on the 6-level roof' }],
+      solution: 'rotate right 90\ntrolley out 2\nlower 8\nhook\nraise 6\nrotate right 180\nlower 1\nunhook'
+    },
+    {
+      title: 'Pipe Dream', par: 14,
+      story: 'The plumbers need their pipes on the scaffold, with the toolbox right on top of the pipes.',
+      tip: 'The scaffold is 2 levels tall, so the pipes sit at level 2 and the toolbox goes on top at level 3. Keep the toolbox high enough to clear the pipes.',
+      loads: [['pipes', 'pipes', 0, 4], ['toolbox', 'toolbox', 180, 4]],
+      structs: [{ type: 'scaffold', at: [90, 4] }],
+      goals: [{ load: 'pipes', at: [90, 4], level: 2, text: 'Pipes on the scaffold' }, { load: 'toolbox', at: [90, 4], level: 3, text: 'Toolbox on top of the pipes' }],
+      solution: 'trolley out 2\nlower 9\nhook\nraise 3\nrotate left 90\nlower 1\nunhook\nrotate left 90\nlower 2\nhook\nraise 4\nrotate right 90\nlower 1\nunhook'
+    },
+    {
+      title: 'Tower on Top', par: 14,
+      story: 'Build a 2-block tower on top of a 4-level building. Workers are watching, so no dropping!',
+      tip: 'The first block sits on the roof at level 4. The second sits on top of it at level 5. Lift each block above the roof before you swing over.',
+      loads: [['b1', 'block', 0, 4], ['b2', 'block', 180, 4]],
+      structs: [{ type: 'building', at: [90, 4], top: 4 }, { type: 'potty', at: [45, 6] }],
+      goals: [{ kind: 'block', count: 2, at: [90, 4], text: '2 blocks stacked on the roof' }],
+      solution: 'trolley out 2\nlower 9\nhook\nraise 5\nrotate left 90\nlower 1\nunhook\nrotate left 90\nlower 4\nhook\nraise 6\nrotate right 90\nlower 1\nunhook'
+    },
+    {
+      title: 'Three Little Jobs', par: 23,
+      story: 'Last job of the day, and it\'s a big one: beam to the truck, crate to the pad, bricks to the scaffold. The crate is sitting at a half step!',
+      tip: 'Do one job at a time. Truck bed: 1 level. Scaffold: 2 levels. The crate is at 90°, distance 2.5, so you will need a decimal trolley move.',
+      loads: [['beam', 'beam', 0, 5], ['crate', 'crate', 90, 2.5], ['bricks', 'bricks', 180, 5]],
+      structs: [{ type: 'truck', at: [270, 5] }, { type: 'pad', at: [45, 5] }, { type: 'scaffold', at: [135, 3] }],
+      goals: [
+        { load: 'beam', at: [270, 5], level: 1, text: 'Beam on the truck bed' },
+        { load: 'crate', at: [45, 5], level: 0, text: 'Crate on the green pad' },
+        { load: 'bricks', at: [135, 3], level: 2, text: 'Bricks on the scaffold' }
+      ],
+      solution: 'trolley out 3\nlower 9\nhook\nraise 2\nrotate right 90\nlower 1\nunhook\nrotate left 180\ntrolley in 2.5\nlower 1\nhook\nraise 1\nrotate right 45\ntrolley out 2.5\nlower 1\nunhook\nrotate left 135\nhook\nraise 3\nrotate right 45\ntrolley in 2\nlower 1\nunhook'
+    },
+    {
       title: 'Free Build', par: 0, sandbox: true,
       story: 'No rules, no boss. Stack, sort and build whatever you want. Can you make a tower 5 tall?',
       tip: 'Every load is 1 level tall. Loads have to be set down gently: lower until the bottom touches, then unhook.',
