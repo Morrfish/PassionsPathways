@@ -5,7 +5,7 @@ import Anthropic from '@anthropic-ai/sdk';
 export const MODELS = {
 // effort: how much Claude plans before writing. Planning uses output tokens, so too much can
 // leave no room for the app itself. 'low' keeps most of each build for the code.
-  haiku: { id: 'claude-haiku-5-5', label: 'Haiku (fast, cheapest)', fallback: false, effort: 'medium' },
+  haiku: { id: 'claude-haiku-5-5', label: 'Haiku (fast, cheapest)', fallback: false, effort: 'low' },
   sonnet: { id: 'claude-sonnet-5-5', label: 'Sonnet (better apps)', fallback: true, effort: 'low' },
   opus: { id: 'claude-opus-5-5', label: 'Opus (best, most credits)', fallback: true, effort: 'low' },
 };

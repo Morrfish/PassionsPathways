@@ -663,6 +663,8 @@ async function generate(req, env, ctx, me, s, opts = {}) {
           if (ed.ok) { html = ed.html; note = ed.note; break; }
         }
         ({ note, html } = splitReply(result.text));
+        // A whole-file answer that ran out of room is cut off mid-code: never save it.
+        if (html && result.stop_reason === 'max_tokens' && !/<\/html>\s*$/i.test(html)) html = '';
         if (html || mode === 'full' || attempt === 2) break;
         // The edits didn't fit: record this try as an error (not charged to the student) and rewrite in full.
         await finishUsage(env, usageId, 'error', result);
