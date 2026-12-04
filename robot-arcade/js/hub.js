@@ -6,6 +6,7 @@
   const $ = s => document.querySelector(s);
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const box = $('#acct'), modal = $('#modal'), mbox = $('#modal .box'), fileIn = $('#fileIn');
+  const CHEAT_HASH = 'b0f5c85c6966fa70'; // the teacher's code, scrambled
   const TOTAL_PRIZES = (window.PRIZES || []).length || 40, CRANE_MISSIONS = 15, ROVER_MISSIONS = 22;
   let view = 'pick', picked = null, teacherOpen = false;
   const next = new URLSearchParams(location.search).get('next');
@@ -220,7 +221,16 @@
       <p>Players on <b>this computer</b> (each computer keeps its own list).</p>
       ${list.length ? `<table class="ttable"><tr><th>Player</th><th>Progress</th><th>Certificate</th><th>Last played</th><th></th></tr>${rows}</table>` : '<p style="color:var(--dim)">No players on this computer yet.</p>'}
       <p style="font-size:14px;color:var(--dim);margin-top:12px">Resetting a password keeps the player's prizes, stars and code. A student who forgot their password and only has their progress file: use <b>Load a student's file</b>. It needs no password, and you can give them a new one.</p>
-      <div class="acts" style="justify-content:flex-start"><button id="tLoad">📂 Load a student's file</button><button id="tLock">🔒 Lock teacher area</button><button data-close id="tClose">Close</button></div>`, true);
+      <div class="acts" style="justify-content:flex-start"><button id="tLoad">📂 Load a student's file</button><button id="tLock">🔒 Lock teacher area</button><button data-close id="tClose">Close</button></div>
+      <form id="tCode" style="display:flex;gap:8px;margin-top:14px;align-items:center"><label for="tCodeV" style="font-size:14px;color:var(--dim)">🔑 Code</label><input id="tCodeV" type="password" maxlength="30" autocomplete="off" style="background:#0a0c18;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:15px;width:180px"><button type="submit">Enter</button></form>`, true);
+    b.querySelector('#tCode').onsubmit = e => {
+      e.preventDefault();
+      const v = b.querySelector('#tCodeV').value.trim().toUpperCase().replace(/\s+/g, '');
+      if (window.RAAccounts.scramble('code|' + v) !== CHEAT_HASH) { toast('That code does nothing.'); b.querySelector('#tCodeV').value = ''; return; }
+      if (!Session.get()) { toast('Sign in as a player first (make one for yourself), then open the teacher area and enter the code again.'); return; }
+      try { sessionStorage.setItem('ra.teacherOK', '1'); } catch (err) { /* blocked */ }
+      location.href = 'impossible.html';
+    };
     b.querySelector('#tClose').onclick = closeModal;
     b.querySelector('#tLock').onclick = () => { teacherOpen = false; try { sessionStorage.removeItem('ra.teacherOK'); } catch (e) { /* blocked */ } closeModal(); toast('Teacher area locked.'); };
     b.querySelector('#tLoad').onclick = () => pickFile('teacher');
