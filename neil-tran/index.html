@@ -106,6 +106,18 @@ p{margin:0}
 .ltag{font-weight:400;width:4cqh;flex:0 0 auto;font-size:2.13cqh}
 .prow .btn{min-width:0}
 .lfoot{margin-top:auto}.lfoot .go{flex:2 1 0;border-color:var(--gold)}
+.panel>*{flex-shrink:0}
+#events{inset:5% 12%}
+#events .ch{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:2.4cqh;line-height:1.45;padding:1.8cqh 2.4cqh}
+#events .chn{font-weight:400;font-size:3.2cqh;color:var(--gold);min-width:6cqh}
+#events .cht{font-size:2.4cqh}
+#events .cht small{display:block;font-size:1.73cqh;color:#b9a8e8;margin-top:.8cqh}
+#events .ch:not(:disabled):hover,#events .ch:focus-visible{background:#4b1a8c;outline:0.47cqh solid var(--pink)}
+#events .ch:hover .cht small,#events .ch:focus-visible .cht small{color:#e8dcff}
+#events .ch.cur{border-color:var(--gold)}
+#events .ch.lock{grid-template-columns:auto 1fr;padding:1.2cqh 2.4cqh}
+#events .ch.lock .chn{color:#6a5a90;font-size:2.4cqh}
+#events .ch.lock .cht{font-size:1.87cqh;color:#8a7ab0}
 .lbl{font-size:1.73cqh;color:var(--teal);margin-top:0.8cqh}
 table{border-collapse:collapse;width:100%;font-size:2cqh}
 td{padding:1.07cqh 0.8cqh;border-bottom:0.27cqh solid #3d2a70}
@@ -849,7 +861,7 @@ const panels=['story','menu','events','garage','setup','help','results','pause']
 function showPanel(id){panels.forEach(p=>$(p).hidden=p!==id);$('title').style.display=id==='title'?'flex':'none';
  if(id==='menu')$('menuInfo').innerHTML=`Cash <span class="cash">$${save.cash.toLocaleString()}</span> &middot; Story: chapter ${Math.min(20,save.unlocked)} of 20${save.best[19]===1?' &#9733;':''}<br>Driving the ${carById(save.car).name}`;
  if(id==='events')renderEvents();if(id==='garage'){gsel=save.car;renderGarage()}if(id==='setup')renderSetup();
- const f=id&&(id==='events'?$(id).querySelector(`[data-race="${Math.min(save.unlocked,20)-1}"]`):$(id).querySelector('[data-race]:not(:disabled),[data-tt],[data-lgo]')||$(id).querySelector('.btn:not(:disabled)'));if(f)setTimeout(()=>{f.focus({preventScroll:true});if(id==='events')f.scrollIntoView({block:'center'})},30);
+ const f=id&&(id==='events'?$(id).querySelector(`[data-race="${Math.min(save.unlocked,20)-1}"]`):$(id).querySelector('[data-race]:not(:disabled),[data-tt],[data-lgo]')||$(id).querySelector('.btn:not(:disabled)'));if(f)setTimeout(()=>{f.focus({preventScroll:true});if(id==='events'){const e=$(id);if(f.offsetTop+f.offsetHeight*2>e.clientHeight)e.scrollTop=f.offsetTop-e.clientHeight*.35}},30);
 }
 function keepFocus(fn){const a=document.activeElement,ds=a&&a.dataset?JSON.stringify(a.dataset):'{}';fn();if(ds!=='{}'){const b=[...document.querySelectorAll('#stage .btn')].find(x=>JSON.stringify(x.dataset)===ds);b&&b.focus({preventScroll:true})}}
 function goMenu(){mode='menu';raceUI(false);$('radio').hidden=true;$('stage').classList.remove('split2','quad');setRes(426,240);clearRacers();if(!world||world.ti!==1||world.wx!=='night')buildWorld(1,'night');setPreview(save.car);showPanel('menu')}
@@ -858,8 +870,9 @@ function renderEvents(){
  const e=$('events'),next=Math.min(save.unlocked,20)-1;
  e.innerHTML=`<h2>Story &middot; 20 chapters</h2><p class="dim">Cash <span class="cash">$${save.cash.toLocaleString()}</span> &middot; win 1st place to unlock the next chapter</p>`+
  CHAPTERS.map((v,i)=>{const lock=i>=save.unlocked,rv=CHAR[v.line[0]],b=save.best[i];
-  if(lock)return `<button class="btn" data-race="${i}" disabled><span>LOCKED &middot; Chapter ${i+1}${v.final?' &middot; THE FINAL RACE':''}</span></button>`;
-  return `<button class="btn" data-race="${i}"><span>CH ${i+1} &middot; ${v.n}<br><small class="dim">${TNAMES[v.t]} &middot; ${v.laps} laps &middot; ${WX[v.wx].n} &middot; ${v.r.length+1} cars &middot; 1st pays $${v.prize.toLocaleString()}${b?' &middot; best: '+ORD[b-1]:''}</small></span><span>&raquo;</span></button>${i===next?`<p class="say"><b>${rv.n}:</b> &ldquo;${v.line[1]}&rdquo;</p>`:''}`}).join('')+
+  const num=String(i+1).padStart(2,'0');
+  if(lock)return `<button class="btn ch lock" data-race="${i}" disabled><b class="chn">${num}</b><span class="cht">LOCKED${v.final?' &middot; THE FINAL RACE':''}</span></button>`;
+  return `<button class="btn ch ${i===next?'cur':''}" data-race="${i}"><b class="chn">${num}</b><span class="cht">${v.n}<small>${TNAMES[v.t]} &middot; ${v.laps} laps &middot; ${WX[v.wx].n} &middot; ${v.r.length+1} cars</small><small>1st pays <span class="cash">$${v.prize.toLocaleString()}</span>${b?' &middot; your best: '+ORD[b-1]:''}</small></span><span>&raquo;</span></button>${i===next?`<p class="say"><b>${rv.n}:</b> &ldquo;${v.line[1]}&rdquo;</p>`:''}`}).join('')+
  `<button class="btn" data-go="menu">&laquo; BACK</button>`;
 }
 let setupType='tt';
