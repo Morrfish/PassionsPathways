@@ -371,8 +371,15 @@ window.TB = window.TB || {};
     const [realm, id] = ref.split("/"), dir = DIRS[realm];
     const find = (suffix) => { const pre = dir + id + suffix; for (const f of HAVE) if (f.startsWith(pre)) return f; return null; };
     const out = { sheetArt: find("-W_"), portraitArt: find("-P_"), battleArt: find("-B_") };
-    return out.sheetArt || out.portraitArt || out.battleArt ? out : null;
+    if (out.sheetArt || out.portraitArt || out.battleArt) return out;
+    return SAME_AS[ref] ? files(SAME_AS[ref]) : null;
   }
+  // Characters the game gave a second ID (depths, eggs, side areas) who were drawn under their guide ID: until art for
+  // the second ID arrives, use the guide drawing (2026-12-04, batches 27-34).
+  const SAME_AS = { "CAP/NPC-CAP-300": "CAP/NPC-CAP-007", "CAP/NPC-CAP-302": "CAP/NPC-CAP-022", "CAP/NPC-CAP-303": "CAP/NPC-CAP-032",
+    "CAP/NPC-CAP-304": "CAP/NPC-CAP-028", "CAP/NPC-CAP-169": "CAP/NPC-CAP-017", "CAP/NPC-CAP-170": "CAP/NPC-CAP-027",
+    "CAP/NPC-CAP-145": "CAP/NPC-CAP-061", "CAP/NPC-CAP-160": "CAP/NPC-CAP-064", "CAP/NPC-CAP-148": "CAP/NPC-CAP-065",
+    "CAP/NPC-CAP-173": "CAP/NPC-CAP-013" };
   function dress(look, ref) {
     const f = files(ref); if (!f) return look;
     const o = Object.assign({}, look);
