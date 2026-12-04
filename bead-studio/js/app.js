@@ -456,7 +456,26 @@ function flashTab(t) { const b = $(`.tab[data-tab=${t}]`); b.animate([{ transfor
 // ---------- helpers ----------
 function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
 function slug(s) { return (s || 'bead-art').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'bead-art'; }
-function download(url, name) { const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); }
+function download(url, name) {
+  const cap = window.Capacitor;
+  if (cap && cap.isNativePlatform && cap.isNativePlatform()) return nativeSave(url, name, cap.Plugins);
+  const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+}
+// Android app: browser downloads don't work inside the app, so write the file
+// and open the share sheet (save to Photos / Files / Drive, or send it).
+async function nativeSave(dataUrl, name, P) {
+  try {
+    const data = dataUrl.split(',')[1];
+    const res = await P.Filesystem.writeFile({ path: name, data, directory: 'CACHE' });
+    try {
+      await P.Share.share({ title: name, files: [res.uri], dialogTitle: 'Save or share ' + name });
+    } catch {
+      // share sheet closed or unavailable: keep a copy in Documents
+      await P.Filesystem.writeFile({ path: 'Bead Buddy/' + name, data, directory: 'DOCUMENTS', recursive: true });
+      toast('Saved to Documents/Bead Buddy/' + name, 2600);
+    }
+  } catch (e) { console.error(e); toast('Could not save the picture'); }
+}
 function confetti() {
   const cols = ['#f25aa6', '#f7d23a', '#33c3d9', '#8bd06a', '#f2792b', '#7b44b8'];
   for (let i = 0; i < 40; i++) {
