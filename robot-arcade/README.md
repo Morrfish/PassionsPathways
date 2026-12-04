@@ -27,3 +27,5 @@ Front/Top camera buttons (plus Cab view on the crane and Chase view on the rover
 
 Files: `js/shared.js` (parser, runner, editor, 3D stage), `js/claw.js`, `js/crane.js`, `js/rover.js`, `js/prizes.js`, `shared.css`.
 3D by [three.js](https://threejs.org) r149 (MIT, see `js/three.LICENSE.txt`).
+
+After changing a file in `js/` or `shared.css`, change the `?v=` number on its links in the `.html` pages, so browsers load the new copy instead of a saved old one.
