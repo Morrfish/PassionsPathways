@@ -17,6 +17,8 @@ Students: class code + first name/last initial + PIN (`/api/join`, `/api/signin`
 - Students can attach up to 4 reference pictures (shrunk to 1024 px JPEG in the browser). They're sent to Claude before the text and kept 90 days in the `EXPORTS` KV store (`img:<usage id>:<n>`) so the teacher can see them.
 
 ## Student helpers
+- Pictures are **Guide** (Claude only looks) or **In my app**. In-app pictures are saved per app in the `assets` table as photo1, photo2, … (max 8); the app's code refers to them as `asset:photoN`, which keeps the code small and changes cheap. `inlineAssets` (server) swaps in the real pictures for downloads, exports and the teacher's views; `withAssets` (`js/studio.js`) does it for the student preview. Copies carry their pictures.
+- The build rules ask Claude for detailed SVG art (shading, outlines, details) instead of plain shapes.
 - The preview reports JavaScript errors to the studio with `postMessage` (one-line script added by `lockDown` in `js/preview.js`); the studio shows them with a **Fix it** button that fills in a request. Preview sizes: computer, tablet (820 px), phone (390 px).
 - New apps take Claude's `<title>` as their name on the first build, only while still named after the template. Students rename by clicking the name.
 - **Make a copy** (`/api/projects/:id/copy`) starts a new app from one version. Prompt drafts are saved per app in `localStorage`; Ctrl+Enter builds.
@@ -42,7 +44,7 @@ Test mode needs no API key (`MOCK_AI`, `DEV_LOGIN`; teacher password `test-teach
 ```
 cd worker && npm install && npm run db:init:local && npm run dev   # terminal 1
 python3 -m http.server 8080                                         # terminal 2, from ai-studio/
-node tests/e2e.mjs                                                  # 36 checks, needs Playwright
+node tests/e2e.mjs                                                  # 37 checks, needs Playwright
 ```
 
 ## Good next tasks

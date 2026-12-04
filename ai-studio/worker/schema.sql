@@ -116,3 +116,12 @@ CREATE TABLE IF NOT EXISTS bonus_requests (
 );
 CREATE INDEX IF NOT EXISTS bonus_email_month ON bonus_requests(email, month);
 CREATE INDEX IF NOT EXISTS bonus_status ON bonus_requests(status, created_at);
+  id TEXT PRIMARY KEY,
+  project_id TEXT NOT NULL,
+  email TEXT NOT NULL,
+  name TEXT NOT NULL,            -- photo1, photo2, ... used in the app as asset:photo1
+  media_type TEXT NOT NULL,
+  data TEXT NOT NULL,            -- base64
+  created_at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS assets_project ON assets(project_id, name);
