@@ -1,0 +1,8 @@
+node_modules/
+desktop/app/
+desktop/build/
+desktop/licenses/
+desktop/dist/
+mobile/www/
+mobile/android/
+mobile/*.apk

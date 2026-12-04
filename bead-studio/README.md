@@ -12,3 +12,10 @@ A fuse-bead (pegboard bead) game for computers and phones.
 Progress, your patterns and your collection are saved in the browser on that device. It works offline after the first visit.
 
 Files: `js/patterns.js` holds the built-in patterns (rows of letters plus a color key), `js/palette.js` the bead colors, `js/board.js` the pegboard, `js/convert.js` the picture converter and `js/viewer3d.js` the 3D view (three.js, MIT, in `vendor/`).
+
+## Getting the apps
+Every push that changes `bead-studio/` runs two GitHub Actions. Open the run page in the repo's **Actions** tab and download:
+- **Bead Buddy Android → BeadBuddy-Android**: unzip it to get `BeadBuddy.apk`. Copy it to the phone, open it and allow "install unknown apps" when Android asks. New builds install over the old one and keep the collection.
+- **Bead Buddy exe → BeadBuddy-Windows**: `BeadBuddy-Setup.exe` installs it with Start menu and desktop shortcuts; `BeadBuddy-Portable.exe` runs without installing. Windows may say it's from an unknown publisher; click **More info → Run anyway**.
+
+The logo is `logo.png`; the app icons are `icon.ico`, `icon-256.png`, `icon-512.png` and the Android pieces in `mobile/assets/`. `desktop/` is the Electron shell and `mobile/` the Capacitor (Android) shell.

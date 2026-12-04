@@ -17,11 +17,14 @@ button{font:inherit;color:inherit;cursor:pointer}
   radial-gradient(circle at 12% 8%, #ffe1ee 0 120px, transparent 121px),
   radial-gradient(circle at 92% 4%, #d9f0f7 0 150px, transparent 151px), var(--bg)}
 .home-head{padding:22px 20px 6px;text-align:center}
-.logo{display:inline-flex;align-items:center;gap:10px;font-size:34px;font-weight:900;letter-spacing:.5px}
-.logo-beads{display:inline-grid;grid-template-columns:repeat(2,16px);gap:3px}
-.logo-beads i{width:16px;height:16px;border-radius:50%;box-shadow:inset 0 0 0 5px currentColor;display:block}
-.logo-beads i:nth-child(1){color:#f25aa6}.logo-beads i:nth-child(2){color:#f7d23a}
-.logo-beads i:nth-child(3){color:#33c3d9}.logo-beads i:nth-child(4){color:#8bd06a}
+.logo{margin:0;line-height:0}
+.logo img{width:min(440px,82vw);height:auto;filter:drop-shadow(0 6px 10px #9a4f7426)}
+.bar-logo{height:52px;width:auto;flex:none;margin:-4px 0}
+@media (max-width:620px){.bar-logo{height:32px;margin:0}
+  .topbar{gap:5px;padding-left:6px;padding-right:6px}
+  .lcd{gap:5px;padding:6px 8px}.lcd-code{font-size:15px}.lcd-left{font-size:12px}.lcd-word{display:none}.lcd{flex:none}
+  .icon-btn{width:36px}}
+@media (max-width:360px){.bar-logo{display:none}}
 .tag{margin:4px 0 0;color:var(--muted)}
 .tabs{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;padding:12px 12px 4px;position:sticky;top:0;z-index:5;background:linear-gradient(var(--bg) 70%,transparent)}
 .tab{border:0;background:#fff;padding:10px 16px;border-radius:999px;font-weight:800;box-shadow:0 1px 0 var(--line),0 2px 8px #0000000d}

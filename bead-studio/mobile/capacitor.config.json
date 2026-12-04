@@ -1,0 +1,8 @@
+{
+  "appId": "org.passionspathways.beadbuddy",
+  "appName": "Bead Buddy",
+  "webDir": "www",
+  "android": {
+    "backgroundColor": "#fbeff4"
+  }
+}

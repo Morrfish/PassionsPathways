@@ -213,7 +213,7 @@ function updateBoardUI() {
     $('#progBar').style.width = '0'; $('#progTxt').textContent = session.pat.name;
   } else {
     const left = board.remaining(cur);
-    $('#lcdLeft').textContent = board.total(cur) ? (left ? `${left} left` : '✓ done') : 'not in pattern';
+    $('#lcdLeft').innerHTML = board.total(cur) ? (left ? `${left}<span class="lcd-word"> left</span>` : '✓<span class="lcd-word"> done</span>') : '<span class="lcd-word">not in pattern</span>';
     const pct = Math.floor(s.correct / s.total * 100);
     $('#progBar').style.width = pct + '%';
     $('#progTxt').textContent = pct + '%' + (s.wrong ? ` · ${s.wrong} to fix` : '');

@@ -6,7 +6,8 @@
 <meta name="theme-color" content="#f3dbe6">
 <title>Bead Buddy — Fuse Bead Studio</title>
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="icon-256.png">
 <link rel="stylesheet" href="style.css">
 <script type="importmap">
 { "imports": { "three": "./vendor/three.module.js", "three/OrbitControls": "./vendor/OrbitControls.js" } }
@@ -17,7 +18,7 @@
 <!-- ============ HOME ============ -->
 <section id="home" class="screen active">
   <header class="home-head">
-    <div class="logo"><span class="logo-beads"><i></i><i></i><i></i><i></i></span>Bead Buddy</div>
+    <h1 class="logo"><img src="logo.png" alt="Bead Buddy"></h1>
     <p class="tag">Light up the board, place your beads, iron it, keep it.</p>
   </header>
   <nav class="tabs" role="tablist">
@@ -84,6 +85,7 @@
 <section id="board" class="screen">
   <div class="topbar">
     <button class="icon-btn" id="bBack" title="Back">&#8592;</button>
+    <img class="bar-logo" src="logo.png" alt="Bead Buddy">
     <div class="lcd" id="lcd">
       <span class="lcd-sw" id="lcdSw"></span>
       <span class="lcd-code" id="lcdCode">H7</span>
@@ -129,6 +131,7 @@
 <section id="viewer" class="screen">
   <div class="topbar">
     <button class="icon-btn" id="vBack" title="Back">&#8592;</button>
+    <img class="bar-logo" src="logo.png" alt="Bead Buddy">
     <div class="v-title" id="vTitle">My bead art</div>
     <div class="tb-right">
       <button class="icon-btn" id="vShot" title="Save picture">&#128247;</button>

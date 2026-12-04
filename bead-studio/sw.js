@@ -1,6 +1,6 @@
 // Offline cache: serve from the network when online, from cache when not.
-const CACHE = 'bead-buddy-v1';
-const FILES = ['./', 'index.html', 'style.css', 'icon.svg', 'manifest.webmanifest',
+const CACHE = 'bead-buddy-v2';
+const FILES = ['./', 'index.html', 'style.css', 'logo.png', 'favicon.png', 'icon-256.png', 'manifest.webmanifest',
   'js/app.js', 'js/board.js', 'js/render.js', 'js/palette.js', 'js/patterns.js', 'js/convert.js', 'js/sound.js', 'js/viewer3d.js',
   'vendor/three.module.js', 'vendor/OrbitControls.js'];
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())));
