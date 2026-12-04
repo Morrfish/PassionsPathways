@@ -170,5 +170,106 @@
     return { y: yMax - 0.025, z: zMax - 0.03, w: Math.min(d.x * 0.17, 0.07) };
   }
 
-  window.SYMBIOTE = { create, strandPool, webOver, eyeSpot };
+
+  // ---- reaching tentacles: they grab the ground ahead, hold on while the body is pulled
+  // forward past the grip, then let go and reach again. While idle they curl and feel around.
+  // cfg: { anchors: [{x,y,z,a}] in the parent's local frame, ground (local y), reach, r0, len }
+  const _w = new THREE.Vector3(), _l = new THREE.Vector3();
+  function tentacles(mat, cfg) {
+    const group = new THREE.Group();
+    const list = cfg.anchors.map((an, i) => {
+      const t = tube(mat, 6, 16); group.add(t.m);
+      return { t, an, i, ph: i * 2.39, grip: null, tip: new THREE.Vector3(an.x, an.y, an.z), from: new THREE.Vector3(), reachT: 1, cd: i * 0.07 };
+    });
+    let busy = 0;
+    function update(t, dt, s) {
+      // s: { parent (Object3D whose frame anchors live in), mx, mz (local move dir, 0..1), climbing, eat }
+      const par = s.parent, mv = Math.hypot(s.mx, s.mz), fa = Math.atan2(s.mx, s.mz);
+      const R = cfg.reach, gy = cfg.ground, lead = Math.min((s.spd || 0) * 0.12, R * 1.4);
+      busy = Math.max(0, busy - dt);
+      for (const T of list) {
+        const an = T.an; T.cd -= dt;
+        let want = null;
+        if (mv > 0.15 || s.climbing) {
+          // current grip in local frame
+          if (T.grip) { _l.copy(T.grip); par.worldToLocal(_l); }
+          const far = T.grip && (Math.hypot(_l.x - an.x, _l.z - an.z) > R * 1.25 + lead * 1.6 || Math.abs(_l.y - an.y) > R * 1.4);
+          const behind = T.grip && ((_l.x - an.x) * s.mx + (_l.z - an.z) * s.mz) / (mv || 1) < -R * 0.35 - lead * 0.4;
+          if ((!T.grip || far || behind) && T.cd <= 0 && busy <= 0) {
+            // reach ahead, fanned around the direction of travel
+            const spread = (((T.i * 0.618) % 1 - 0.5) * 1.9 + Math.sin(an.a - fa) * 0.4) * R / (R + lead * 1.5);
+            const a = fa + spread, d = R * (0.75 + ((T.i * 0.37) % 1) * 0.35) + lead * 1.5;
+            _l.set(an.x + Math.sin(a) * d, s.climbing ? an.y + R * 0.9 : gy, an.z + Math.cos(a) * d);
+            if (s.climbing) _l.z = an.z + R * 0.55;
+            par.localToWorld(_l); T.grip = (T.grip || new THREE.Vector3()).copy(_l);
+            T.from.copy(T.tip); T.reachT = 0; T.cd = lead > R ? 0.1 : 0.2; busy = lead > R ? 0.02 : 0.045;
+          }
+          if (T.grip) { want = _l.copy(T.grip); par.worldToLocal(want); }
+        } else if (T.grip) { T.grip = null; T.from.copy(T.tip); T.reachT = 0; }
+        if (!want) {
+          // idle: curl, wave and feel around
+          const w = t * (1.1 + (T.i % 3) * 0.3) + T.ph;
+          const out = R * (0.45 + 0.2 * Math.sin(w * 0.7));
+          want = _l.set(an.x + Math.sin(an.a + Math.sin(w) * 0.6) * out, an.y + R * (0.25 + 0.3 * Math.sin(w * 1.3)) + (s.eat ? R * 0.3 : 0), an.z + Math.cos(an.a + Math.sin(w) * 0.6) * out);
+        }
+        // reaching animation: arc up and out to the new grip
+        if (T.reachT < 1) {
+          T.reachT = Math.min(1, T.reachT + dt * (lead > R ? 11 : 6));
+          const e = T.reachT, arc = Math.sin(e * PI) * R * 0.45;
+          T.tip.set(T.from.x + (want.x - T.from.x) * e, T.from.y + (want.y - T.from.y) * e + arc, T.from.z + (want.z - T.from.z) * e);
+        } else if (T.grip) T.tip.copy(want);
+        else T.tip.lerp(want, Math.min(1, dt * 5));
+        // bend: control point bulges up and sideways so it reads as a muscle pulling
+        const tx = T.tip.x, ty = T.tip.y, tz = T.tip.z;
+        const len = Math.hypot(tx - an.x, ty - an.y, tz - an.z);
+        const taut = T.grip && T.reachT >= 1 ? 0.55 : 1;
+        const wig = Math.sin(t * 4 + T.ph) * len * 0.12;
+        const c1x = (an.x + tx) / 2 + Math.cos(an.a) * wig, c1y = Math.max(an.y, ty) + Math.min(len, R * 1.3) * 0.35 * taut, c1z = (an.z + tz) / 2 - Math.sin(an.a) * wig;
+        const arr = T.t.m.geometry.attributes.position.array, b = T.t.base;
+        const r0 = cfg.r0 * (T.grip && T.reachT >= 1 ? 1 + 0.25 * Math.sin(t * 9 + T.ph) : 1);
+        for (let i = 0; i < arr.length; i += 3) {
+          const u = b[i + 1];
+          // thick at the root, thin at the tip, with a little bulb where it grips
+          const r = r0 * (1.15 - u * 0.85) + (u > 0.9 ? (u - 0.9) * r0 * 4 : 0) + r0 * 0.15 * Math.sin(u * 14 - t * 6 + T.ph);
+          arr[i] = bez(an.x, c1x, tx, u) + b[i] * r;
+          arr[i + 1] = bez(an.y, c1y, ty, u);
+          arr[i + 2] = bez(an.z, c1z, tz, u) + b[i + 2] * r;
+        }
+        T.t.m.geometry.attributes.position.needsUpdate = true;
+      }
+    }
+    function reset() { for (const T of list) { T.grip = null; T.reachT = 1; T.tip.set(T.an.x, T.an.y, T.an.z); } }
+    return { group, update, reset };
+  }
+
+  // anchors around a creature's body, on its sides/back, for a symbiote form's tentacles
+  function formAnchors(spec, n) {
+    const pos = spec.body.attributes.position, d = spec.dims, v = new THREE.Vector3(), out = [];
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * PI * 2 + 0.4;
+      // furthest body point in this direction, in the lower-middle band
+      let best = null, bd = -1e9;
+      for (let k = 0; k < pos.count; k += 2) {
+        v.fromBufferAttribute(pos, k);
+        if (v.y < d.y * 0.2 || v.y > d.y * 0.75) continue;
+        const sc = v.x * Math.sin(a) + v.z * Math.cos(a);
+        if (sc > bd) { bd = sc; best = v.clone(); }
+      }
+      if (best) out.push({ x: best.x, y: best.y, z: best.z, a });
+    }
+    return out;
+  }
+
+  // jiggly goo surface for symbiote forms: ripples the mesh along its normals
+  function gooify(mat) {
+    const u = { value: 0 };
+    mat.onBeforeCompile = sh => {
+      sh.uniforms.gooT = u;
+      sh.vertexShader = 'uniform float gooT;\n' + sh.vertexShader.replace('#include <begin_vertex>',
+        '#include <begin_vertex>\n float gw = sin(gooT*3.1 + position.y*17.0 + position.x*11.0) * 0.6 + sin(gooT*4.7 - position.z*19.0 + position.y*7.0) * 0.4;\n transformed += vec3(sin(gooT*2.3 + position.y*13.0), gw, sin(gooT*2.9 + position.y*15.0 + position.x*9.0)) * 0.014;\n transformed.y -= max(0.0, 0.25 - position.y) * 0.03 * (1.0 + sin(gooT*2.0 + position.x*23.0));');
+    };
+    return u;
+  }
+
+  window.SYMBIOTE = { create, strandPool, webOver, eyeSpot, tentacles, formAnchors, gooify };
 })();
