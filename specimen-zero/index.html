@@ -121,6 +121,7 @@ kbd{display:inline-block;min-width:1.6em;padding:1px 6px;margin:0 2px;border-rad
 #ending .card{text-align:center}
 #endStats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0 18px}
 @media (max-width:900px){#board{display:none}#keysHint{display:none}}
+#lockHint{position:absolute;left:50%;bottom:120px;transform:translateX(-50%);background:rgba(12,16,32,.82);border:2px solid var(--goo2);border-radius:99px;padding:6px 16px;font-size:14px;pointer-events:none}
 </style>
 </head>
 <body>
@@ -138,7 +139,8 @@ kbd{display:inline-block;min-width:1.6em;padding:1px 6px;margin:0 2px;border-rad
   <div id="board" class="panel"><h4>Creatures here <span>green = absorb!</span></h4><div id="boardList"></div></div>
   <div id="formBar" class="panel"><div id="formNow"></div><div id="abilSlots"></div><div id="dnaCount"></div></div>
   <canvas id="radar" width="150" height="150"></canvas>
-  <div id="keysHint"><kbd>WASD</kbd> move · <kbd>Space</kbd> jump · walk into walls to climb<br><kbd>Q</kbd> form · <kbd>Tab</kbd> journal · <kbd>Esc</kbd> pause</div>
+  <div id="lockHint" class="hide">🖱️ Click to steer with the mouse · or use <kbd>←</kbd><kbd>→</kbd> to turn</div>
+  <div id="keysHint"><kbd>WASD</kbd> move · <kbd>←→</kbd> turn · <kbd>Space</kbd> jump<br>walk into walls to climb · <kbd>Q</kbd> form · <kbd>Tab</kbd> journal · <kbd>Esc</kbd> pause</div>
   <div id="prompt" class="panel hide"></div>
   <div id="toasts"></div>
 </div>

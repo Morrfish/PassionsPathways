@@ -563,7 +563,7 @@
     audio();
     if (G.state !== 'play') return;
     dragging = true;
-    if (!pointerLocked && cv.requestPointerLock) { try { const p = cv.requestPointerLock(); if (p && p.catch) p.catch(() => { }); } catch (e) { } }
+    lockPointer();
   });
   addEventListener('mouseup', () => { dragging = false; });
   addEventListener('mousemove', e => {
@@ -575,6 +575,11 @@
     const was = pointerLocked; pointerLocked = document.pointerLockElement === cv;
     if (was && !pointerLocked && G.state === 'play') pause();
   });
+  const lockHintEl = $('lockHint');
+  function lockPointer() {
+    if (pointerLocked || !cv.requestPointerLock) return;
+    try { const p = cv.requestPointerLock(); if (p && p.catch) p.catch(() => { }); } catch (e) { }
+  }
   function releasePointer() { if (document.pointerLockElement && document.exitPointerLock) document.exitPointerLock(); }
 
   function interact() {
@@ -706,8 +711,8 @@
     const s = blob.size, r = s / 2, ab = ability(), locked = !!blob.lock;
     let ix = 0, iz = 0;
     if (blob.stun <= 0 && !locked) {
-      if (keys.KeyW || keys.ArrowUp) iz -= 1; if (keys.KeyS || keys.ArrowDown) iz += 1;
-      if (keys.KeyA || keys.ArrowLeft) ix -= 1; if (keys.KeyD || keys.ArrowRight) ix += 1;
+      if (keys.KeyW) iz -= 1; if (keys.KeyS) iz += 1;
+      if (keys.KeyA) ix -= 1; if (keys.KeyD) ix += 1;
     }
     const il = Math.hypot(ix, iz); if (il > 0) { ix /= il; iz /= il; }
     // camera-relative
@@ -745,8 +750,13 @@
     else if (blob.wallN && il > 0 && blob.onGround && (dx * -blob.wallN.x + dz * -blob.wallN.z) > 0.3) blob.climbing = true;
     if (blob.climbing) { blob.vel.x -= blob.wallN.x * speed * 0.3; blob.vel.z -= blob.wallN.z * speed * 0.3; }
     }
+    // arrow keys: turn the camera and face that way (for playing without a mouse)
+    const turn = (keys.ArrowLeft ? 1 : 0) - (keys.ArrowRight ? 1 : 0), tilt = (keys.ArrowDown ? 1 : 0) - (keys.ArrowUp ? 1 : 0);
+    if (turn) cam.yaw += turn * 2.3 * dt;
+    if (tilt) cam.pitch = clamp(cam.pitch + tilt * 1.2 * dt, -0.25, 1.3);
     // facing
     const hs = Math.hypot(blob.vel.x, blob.vel.z);
+    if (turn && !blob.climbing && hs < speedBase() * 0.15) blob.facing = angLerp(blob.facing, cam.yaw + Math.PI, Math.min(1, dt * 12));
     if (hs > speedBase() * 0.15 && !blob.climbing) blob.facing = angLerp(blob.facing, Math.atan2(blob.vel.x, blob.vel.z), Math.min(1, dt * 10));
     else if (blob.climbing) blob.facing = angLerp(blob.facing, Math.atan2(-blob.wallN.x, -blob.wallN.z), Math.min(1, dt * 10));
     blob.inv -= dt; blob.stun -= dt; blob.eatT -= dt;
@@ -1079,11 +1089,11 @@
     show('card');
   }
   function controlsHTML() {
-    return `<div class="ctrls"><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> move</span><span><kbd>Mouse</kbd> look (click to lock)</span><span><kbd>Space</kbd> jump · walk into walls to climb</span><span><kbd>Shift</kbd> sprint</span><span><kbd>Q</kbd>/<kbd>Z</kbd> change form · <kbd>1</kbd>–<kbd>5</kbd> ability forms · <kbd>R</kbd> blob</span><span><kbd>Tab</kbd> DNA journal · <kbd>G</kbd> guide arrow · <kbd>Esc</kbd> pause</span></div>`;
+    return `<div class="ctrls"><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> move</span><span><kbd>Mouse</kbd> turn &amp; look (locks when you play)</span><span><kbd>←</kbd><kbd>→</kbd> turn &amp; face · <kbd>↑</kbd><kbd>↓</kbd> tilt camera</span><span><kbd>Space</kbd> jump · walk into walls to climb</span><span><kbd>Shift</kbd> sprint</span><span><kbd>Q</kbd>/<kbd>Z</kbd> change form · <kbd>1</kbd>–<kbd>5</kbd> ability forms · <kbd>R</kbd> blob</span><span><kbd>Tab</kbd> DNA journal · <kbd>G</kbd> guide arrow · <kbd>Esc</kbd> pause</span></div>`;
   }
-  function startPlay() { audio(); G.state = 'play'; show(null); last = performance.now(); }
-  function pause() { if (G.state !== 'play') return; G.state = 'pause'; releasePointer(); $('pauseCtrls').innerHTML = controlsHTML(); show('pause'); }
-  function resume() { G.state = 'play'; show(null); last = performance.now(); }
+  function startPlay() { audio(); G.state = 'play'; show(null); last = performance.now(); lockPointer(); }
+  function pause() { if (G.state !== 'play') return; G.state = 'pause'; releasePointer(); lockHintEl.classList.add('hide'); $('pauseCtrls').innerHTML = controlsHTML(); show('pause'); }
+  function resume() { G.state = 'play'; show(null); last = performance.now(); lockPointer(); }
   function completeLevel() {
     if (G.state !== 'play') return;
     G.state = 'card'; releasePointer(); SFX.goal();
@@ -1176,6 +1186,8 @@
       updateRespawns(dt);
       if (G.vr) updateVR(dt);
       updateParts(dt);
+      lockHintEl.classList.toggle('hide', pointerLocked || dragging);
+      if (G.W && G.W.water) { G.W.water.offset.x += dt * 0.04; G.W.water.offset.y += dt * 0.11; }
       updateCamera(dt);
       updateGuide(dt);
       updateHUD();

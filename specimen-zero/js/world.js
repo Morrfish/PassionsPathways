@@ -1,7 +1,7 @@
 // Specimen Zero — level geometry. Each level fills a "W" builder with scenery,
 // colliders (axis-aligned boxes the blob can climb), spawn zones and creatures.
 (function () {
-  const { Parts, merge, TEX, boxUV } = MODELS;
+  const { Parts, merge, TEX, boxUV, addDetail } = MODELS;
   const PI = Math.PI;
   function rng(seed) { let s = seed >>> 0 || 1; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); }
 
@@ -32,9 +32,9 @@
       const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: color || 0xffffff, map: tex || null, roughness: 0.9 }));
       m.receiveShadow = true; this.group.add(m);
     }
-    flat(x0, z0, x1, z1, y, color, tex, tile) {
+    flat(x0, z0, x1, z1, y, color, tex, tile, swap) {
       const g = new THREE.PlaneGeometry(x1 - x0, z1 - z0); g.rotateX(-PI / 2);
-      if (tex) { const uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * (x1 - x0) / tile, uv.getY(i) * (z1 - z0) / tile); }
+      if (tex) { const uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) { const u = uv.getX(i) * (x1 - x0) / tile, v = uv.getY(i) * (z1 - z0) / tile; if (swap) uv.setXY(i, v, u); else uv.setXY(i, u, v); } }
       const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color, map: tex || null, roughness: 0.95 }));
       m.position.set((x0 + x1) / 2, y, (z0 + z1) / 2); m.receiveShadow = true; this.group.add(m);
     }
@@ -50,7 +50,9 @@
     label(text, pos, h, color) { this.labels.push({ text, pos, h, color }); }
     finish() {
       if (this.parts.list.length) {
-        const m = new THREE.Mesh(merge(this.parts.list), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.8, flatShading: true }));
+        const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.8, flatShading: true });
+        if (this.detail) addDetail(mat, TEX.detail(this.detail[0]), this.detail[1], this.detail[2]);
+        const m = new THREE.Mesh(merge(this.parts.list), mat);
         m.castShadow = true; m.receiveShadow = true; this.group.add(m);
       }
     }
@@ -62,6 +64,7 @@
     w.half = 5.9; w.cell = 0.5;
     w.env = { bg: 0xb8c4d0, fog: [8, 22], hemi: [0xf4f8ff, 0x6a6a60, 0.6], sun: [0xffffff, 0.75], sunDir: [0.4, 1, 0.3] };
     w.ground(H, TEX.tiles('#dfe3e6', '#c9cfd4'), 24, 0xb8bcc0);
+    w.detail = ['fine', 0.12, 0.6];
     // walls
     const wc = 0xb9c8d4;
     w.box(-H, 0, -H - 0.3, H, 4, -H, wc); w.box(-H, 0, H, H, 4, H + 0.3, wc);
@@ -71,7 +74,8 @@
     w.prim('box', 0xeaf6ff, [H - 0.01, 2.2, 0], [0.02, 1.4, 3]);
     // main bench
     const top = 0.9;
-    w.box(-1.6, 0.86, -0.65, 1.6, top, 0.65, 0xe8e4dc);
+    w.box(-1.6, 0.86, -0.65, 1.6, top, 0.65, 0x9aa2a8);
+    w.flat(-1.6, -0.65, 1.6, 0.65, top + 0.0005, 0xffffff, TEX.concrete('#9fa7ab'), 0.35); // speckled epoxy lab-bench surface
     for (const x of [-1.56, 1.56]) for (const z of [-0.61, 0.61]) w.box(x - 0.04, 0, z - 0.04, x + 0.04, 0.86, z + 0.04, 0x707880);
     w.box(-1.5, 0.25, -0.57, 1.5, 0.29, -0.53, 0x707880); // foot rail
     // petri dish (start)
@@ -144,11 +148,13 @@
     w.half = 52; w.cell = 4;
     w.env = { bg: 0xc8d8e8, fog: [30, 110], hemi: [0xf0f0ff, 0x505060, 0.65], sun: [0xffe8c8, 0.85], sunDir: [-0.6, 0.7, 0.4] };
     w.ground(H, TEX.road(), 30);
+    w.detail = ['concrete', 3, 0.6];
+    { const ct = TEX.concrete(); for (const [x0, z0, x1, z1] of [[-50, 7, -7, 50], [-50, -50, -7, -7], [7, 7, 50, 10], [7, 10, 10, 50], [47, 10, 50, 50], [10, 47, 47, 50], [7, -50, 50, -48], [7, -48, 9, -7], [48, -48, 50, -7], [9, -9, 48, -7]]) w.flat(x0, z0, x1, z1, 0.151, 0xffffff, ct, 3); }
     // raised quadrants (sidewalk curbs 15cm)
     const Q = [[7, 7, 50, 50], [-50, 7, -7, 50], [7, -50, 50, -7], [-50, -50, -7, -7]];
     for (const [x0, z0, x1, z1] of Q) w.box(x0, 0, z0, x1, 0.15, z1, 0xa8a49c);
     // NE park
-    w.flat(10, 10, 47, 47, 0.151, 0x6aa84a, TEX.noise('#6aa84a', [40, 90, 30], 5), 4);
+    w.flat(10, 10, 47, 47, 0.152, 0xffffff, TEX.grass('#6aa84a'), 4);
     for (let i = 0; i < 9; i++) { const x = 12 + r() * 33, z = 12 + r() * 33; w.post(x, z, 0.3, 0.15, 3, 0x6a4426); w.prim('ico1', 0x3e8a3a, [x, 4.2, z], [4, 3.2, 4]); w.prim('ico1', 0x5aa848, [x + 0.6, 5, z], [2.6, 2.2, 2.6]); }
     w.post(28, 28, 3, 0.15, 0.7, 0xb8b8b0); w.post(28, 28, 2.6, 0.15, 0.72, 0x6ab8e8, false); w.post(28, 28, 0.4, 0.7, 2.2, 0xb8b8b0);
     for (const [x, z, a] of [[18, 40, 0], [38, 18, 1], [40, 40, 0]]) { if (a) w.box(x - 0.3, 0.15, z - 1, x + 0.3, 0.6, z + 1, 0x8a5a3a); else w.box(x - 1, 0.15, z - 0.3, x + 1, 0.6, z + 0.3, 0x8a5a3a); }
@@ -158,7 +164,7 @@
     for (let i = 0; i < 6; i++) w.post(-40 + r() * 28, 15 + r() * 28, 0.3, 0.15, 1.0, 0x5a6a7a);
     w.box(-28, 0.15, 25, -20, 4, 34, 0x9a6a5a); // little brick shed
     // SE parking lot
-    w.flat(9, -48, 48, -9, 0.152, 0x4a4d52);
+    w.flat(9, -48, 48, -9, 0.153, 0xffffff, TEX.asphalt(), 6);
     const carC = [0xd83a3a, 0x3a6ad8, 0xe8e8e8, 0x2a2a2a, 0xe8c83a];
     for (let i = 0; i < 4; i++) for (let j = 0; j < 3; j++) { if (r() < 0.25) continue; const x = 14 + i * 9, z = -42 + j * 12; w.box(x - 0.9, 0.15, z - 2.2, x + 0.9, 1.0, z + 2.2, carC[(i + j) % 5]); w.box(x - 0.8, 1.0, z - 1.2, x + 0.8, 1.5, z + 0.8, 0x2a3a4a); }
     // SW market stalls
@@ -203,9 +209,10 @@
     const H = 95; const r = rng(7);
     w.half = 88; w.cell = 6;
     w.env = { bg: 0x9ac8a0, fog: [15, 75], hemi: [0xe0ffd8, 0x3a5a2a, 0.7], sun: [0xfff0c0, 0.75], sunDir: [0.3, 1, -0.4] };
-    w.ground(H, TEX.noise('#4a7a30', [90, 140, 50], 9), 40);
+    w.ground(H, TEX.dirt('#4a6a2a'), 40);
+    w.detail = ['bark', 2.5, 0.7];
     // river
-    w.flat(20, -H, 34, H, 0.04, 0x3a8ab8);
+    w.flat(20, -H, 34, H, 0.04, 0xffffff, TEX.water(), 8); w.water = w.group.children[w.group.children.length - 1].material.map;
     for (let z = -80; z < 80; z += 18) w.prim('ico', 0x8a8a80, [20 + (r() < 0.5 ? 0 : 14), 0.2, z + r() * 8], [2, 0.6, 1.6]);
     // temple
     const tx = -55, tz = -55;
@@ -254,6 +261,7 @@
     w.half = 59; w.cell = 6;
     w.env = { bg: 0x2a3050, fog: [40, 140], hemi: [0xfff0d8, 0x5a5040, 0.6], sun: [0xfff0d0, 0.6], sunDir: [0.3, 1, 0.5] };
     w.ground(X + 20, TEX.marble(), 30, 0xc0b8aa);
+    w.detail = ['stone', 4, 0.5];
     const wc = 0xd8cdb8, tr = 0x8a6a4a;
     // outer walls
     w.box(-X - 1, 0, -Z - 1, X + 1, WH, -Z, wc);
@@ -311,11 +319,12 @@
     const H = 600; const r = rng(2024);
     w.half = 590; w.cell = 40;
     w.env = { bg: 0xa8c8e8, fog: [150, 420], fogScale: 18, hemi: [0xeaf4ff, 0x6a6a60, 0.7], sun: [0xfff4e0, 0.85], sunDir: [0.5, 1, 0.3] };
-    w.ground(H + 200, TEX.noise('#8a9a7a', [60, 80, 50], 3), 140);
+    w.ground(H + 200, TEX.grass('#7a9a5a'), 140);
+    w.detail = ['concrete', 12, 0.55];
     const roads = [-540, -420, -300, -180, -60, 60, 180, 300, 420, 540];
     w.roads = roads;
-    const roadTex = TEX.road();
-    for (const c of roads) { w.flat(c - 10, -H, c + 10, H, 0.05, 0x4a4d52); w.flat(-H, c - 10, H, c + 10, 0.06, 0x4a4d52); }
+    const roadTex = TEX.road(), plazaTex = TEX.pavers('#cfc6b4', '#b8ae9a'), parkTex = TEX.grass('#5aa040');
+    for (const c of roads) { w.flat(c - 10, -H, c + 10, H, 0.05, 0xffffff, roadTex, 20); w.flat(-H, c - 10, H, c + 10, 0.06, 0xffffff, roadTex, 20, true); }
     for (const c of roads) for (let k = -H; k < H; k += 20) { w.prim('box', 0xe8d35a, [c, 0.08, k], [0.4, 0.02, 8]); w.prim('box', 0xe8d35a, [k, 0.08, c], [8, 0.02, 0.4]); }
     const wallTex = [TEX.windows('#8a9aaa', '#fff0b0'), TEX.windows('#b8b0a0', '#ffe8a0'), TEX.windows('#5a6a7a', '#c0e8ff'), TEX.windows('#a86a5a', '#ffe8a0'), TEX.windows('#d8d8d0', '#a0d0ff')];
     const mats = wallTex.map(t => new THREE.MeshStandardMaterial({ map: t, roughness: 0.7 }));
@@ -326,7 +335,7 @@
       w.box(x0, 0, z0, x1, 0.3, z1, 0x8a8780, false); w.collider(x0, 0, z0, x1, 0.3, z1);
       const d = Math.hypot(bx, bz);
       if (bx === 0 && bz === 0) { // Sky Tower plaza
-        w.flat(x0 + 4, z0 + 4, x1 - 4, z1 - 4, 0.32, 0xd8d0c0);
+        w.flat(x0 + 4, z0 + 4, x1 - 4, z1 - 4, 0.32, 0xffffff, plazaTex, 6);
         w.place('skytower', 0, 0.3, 0, 0, { collide: true, boxScale: 0.13 });
         for (const [x, z] of [[-35, -35], [35, -35], [-35, 35], [35, 35]]) w.place('tree', x, 0.3, z, r() * 6);
         continue;
@@ -334,7 +343,7 @@
       const startBlock = bx <= -360 && bz <= -360;
       let type = startBlock ? (bx === -480 && bz === -480 ? 'park' : 'houses') : (r() < 0.16 ? 'park' : (d > 420 && r() < 0.5 ? 'houses' : 'city'));
       if (type === 'park') {
-        w.flat(x0 + 3, z0 + 3, x1 - 3, z1 - 3, 0.32, 0x5aa040, null);
+        w.flat(x0 + 3, z0 + 3, x1 - 3, z1 - 3, 0.32, 0xffffff, parkTex, 8);
         for (let i = 0; i < 10; i++) w.place('tree', x0 + 8 + r() * 80, 0.3, z0 + 8 + r() * 80, r() * 6);
         w.post(bx, bz, 6, 0.3, 1.2, 0xb8b8b0); w.post(bx, bz, 5.4, 0.3, 1.25, 0x6ab8e8, false);
       } else if (type === 'houses') {

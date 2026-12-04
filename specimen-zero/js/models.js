@@ -404,6 +404,22 @@
     t.anisotropy = 4;
     return t;
   }
+  function speck(g, r, w, h, n, cols, s0, s1) { for (let i = 0; i < n; i++) { const c = cols[i % cols.length]; g.fillStyle = `rgba(${c[0]},${c[1]},${c[2]},${c[3] * (0.4 + r())})`; const s = s0 + r() * (s1 - s0); g.fillRect(r() * w, r() * h, s, s); } }
+  function stains(g, r, w, h, n, col) { for (let i = 0; i < n; i++) { const x = r() * w, y = r() * h, rad = 15 + r() * 45; const gr = g.createRadialGradient(x, y, 0, x, y, rad); gr.addColorStop(0, col); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; for (const ox of [-w, 0, w]) for (const oy of [-h, 0, h]) { g.save(); g.translate(ox, oy); g.fillRect(x - rad, y - rad, rad * 2, rad * 2); g.restore(); } } }
+  function cracks(g, r, w, h, n, col) { g.strokeStyle = col; g.lineWidth = 1; for (let i = 0; i < n; i++) { let x = r() * w, y = r() * h; g.beginPath(); g.moveTo(x, y); for (let k = 0; k < 7; k++) { x += (r() - 0.5) * 30; y += (r() - 0.3) * 22; g.lineTo(x, y); } g.stroke(); } }
+  // world-space (triplanar) grime/grain over vertex-coloured scenery, so every box gets a surface
+  function addDetail(mat, tex, scale, strength) {
+    mat.onBeforeCompile = sh => {
+      sh.uniforms.dTex = { value: tex }; sh.uniforms.dScale = { value: 1 / scale }; sh.uniforms.dAmt = { value: strength };
+      sh.vertexShader = 'varying vec3 vWP; varying vec3 vWN;\n' + sh.vertexShader.replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\n vWP = (modelMatrix * vec4(transformed, 1.0)).xyz; vWN = normalize(mat3(modelMatrix) * objectNormal);');
+      sh.fragmentShader = 'uniform sampler2D dTex; uniform float dScale; uniform float dAmt; varying vec3 vWP; varying vec3 vWN;\n' + sh.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+ vec3 bw = pow(abs(vWN), vec3(4.0)); bw /= (bw.x + bw.y + bw.z + 1e-4);
+ float dt = texture2D(dTex, vWP.zy * dScale).r * bw.x + texture2D(dTex, vWP.xz * dScale).r * bw.y + texture2D(dTex, vWP.xy * dScale).r * bw.z;
+ diffuseColor.rgb *= mix(1.0, dt * 1.28, dAmt);`);
+    };
+    mat.customProgramCacheKey = () => 'detail' + scale + strength;
+    return mat;
+  }
   function rnd(seed) { let s = seed; return () => (s = (s * 16807) % 2147483647) / 2147483647; }
   const TEX = {
     tiles: (a, b) => canvasTex(128, 128, (g, w, h) => { g.fillStyle = a; g.fillRect(0, 0, w, h); g.fillStyle = b; g.fillRect(0, 0, 64, 64); g.fillRect(64, 64, 64, 64); g.strokeStyle = 'rgba(0,0,0,.15)'; g.lineWidth = 2; g.strokeRect(0, 0, 64, 64); g.strokeRect(64, 64, 64, 64); }),
@@ -411,6 +427,16 @@
     marble: () => canvasTex(256, 256, (g, w, h) => { g.fillStyle = '#e8e2d6'; g.fillRect(0, 0, w, h); const r = rnd(3); g.strokeStyle = 'rgba(120,110,100,.25)'; for (let i = 0; i < 14; i++) { g.beginPath(); let x = r() * w, y = 0; g.moveTo(x, y); while (y < h) { x += (r() - 0.5) * 30; y += 20; g.lineTo(x, y); } g.lineWidth = 1 + r() * 2; g.stroke(); } g.strokeStyle = 'rgba(0,0,0,.12)'; g.lineWidth = 3; g.strokeRect(0, 0, w, h); }),
     windows: (wall, lit) => canvasTex(64, 64, (g, w, h) => { g.fillStyle = wall; g.fillRect(0, 0, w, h); const r = rnd(11); for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) { g.fillStyle = r() < 0.3 ? lit : '#25344a'; g.fillRect(x * 16 + 3, y * 16 + 4, 10, 9); } }),
     road: () => canvasTex(128, 128, (g, w, h) => { g.fillStyle = '#3a3d42'; g.fillRect(0, 0, w, h); g.fillStyle = '#e8d35a'; g.fillRect(62, 0, 4, 60); }),
+    // --- richer surfaces
+    asphalt: (base) => canvasTex(256, 256, (g, w, h) => { const r = rnd(21); g.fillStyle = base || '#44474c'; g.fillRect(0, 0, w, h); speck(g, r, w, h, 2600, [[255, 255, 255, 0.07], [0, 0, 0, 0.18]], 1, 2.5); cracks(g, r, w, h, 3, 'rgba(20,20,22,.5)'); stains(g, r, w, h, 4, 'rgba(10,10,12,.12)'); }),
+    concrete: (base) => canvasTex(256, 256, (g, w, h) => { const r = rnd(33); g.fillStyle = base || '#b4b0a6'; g.fillRect(0, 0, w, h); speck(g, r, w, h, 2200, [[255, 255, 255, 0.08], [60, 55, 50, 0.12]], 1, 3); stains(g, r, w, h, 5, 'rgba(70,65,55,.10)'); g.strokeStyle = 'rgba(60,58,52,.55)'; g.lineWidth = 2; g.strokeRect(1, 1, w - 2, h - 2); g.beginPath(); g.moveTo(w / 2, 0); g.lineTo(w / 2, h); g.moveTo(0, h / 2); g.lineTo(w, h / 2); g.stroke(); cracks(g, r, w, h, 2, 'rgba(60,58,52,.35)'); }),
+    pavers: (a, b) => canvasTex(256, 256, (g, w, h) => { const r = rnd(5); g.fillStyle = '#6a645a'; g.fillRect(0, 0, w, h); for (let y = 0; y < 8; y++) for (let x = -1; x < 5; x++) { const ox = (y % 2) * 32; const c = r() < 0.5 ? a : b; g.fillStyle = c; g.fillRect(x * 64 + ox + 2, y * 32 + 2, 60, 28); g.fillStyle = `rgba(0,0,0,${r() * 0.12})`; g.fillRect(x * 64 + ox + 2, y * 32 + 2, 60, 28); } speck(g, r, w, h, 900, [[255, 255, 255, 0.06], [0, 0, 0, 0.1]], 1, 2); }),
+    grass: (base) => canvasTex(256, 256, (g, w, h) => { const r = rnd(8); g.fillStyle = base || '#5a9a40'; g.fillRect(0, 0, w, h); stains(g, r, w, h, 8, 'rgba(30,70,20,.18)'); stains(g, r, w, h, 6, 'rgba(160,200,90,.14)'); for (let i = 0; i < 2600; i++) { const x = r() * w, y = r() * h, l = 3 + r() * 6; g.strokeStyle = r() < 0.5 ? `rgba(40,90,25,${0.3 + r() * 0.4})` : `rgba(150,210,90,${0.2 + r() * 0.35})`; g.lineWidth = 1; g.beginPath(); g.moveTo(x, y); g.lineTo(x + (r() - 0.5) * 3, y - l); g.stroke(); } }),
+    dirt: (base) => canvasTex(256, 256, (g, w, h) => { const r = rnd(14); g.fillStyle = base || '#4a5a2a'; g.fillRect(0, 0, w, h); stains(g, r, w, h, 10, 'rgba(90,60,30,.25)'); for (let i = 0; i < 260; i++) { const x = r() * w, y = r() * h, s = 3 + r() * 7; g.fillStyle = ['rgba(120,90,40,.55)', 'rgba(70,110,40,.6)', 'rgba(150,120,50,.45)', 'rgba(40,70,25,.6)'][i % 4]; g.beginPath(); g.ellipse(x, y, s, s * 0.45, r() * 3.14, 0, 6.3); g.fill(); } speck(g, r, w, h, 1500, [[0, 0, 0, 0.15], [255, 240, 200, 0.06]], 1, 2); }),
+    water: () => canvasTex(256, 256, (g, w, h) => { const r = rnd(19); g.fillStyle = '#2a7aa8'; g.fillRect(0, 0, w, h); for (let i = 0; i < 90; i++) { const x = r() * w, y = r() * h, l = 14 + r() * 30; g.strokeStyle = `rgba(200,240,255,${0.12 + r() * 0.25})`; g.lineWidth = 1.5; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + l / 2, y - 4, x + l, y); g.stroke(); } stains(g, r, w, h, 6, 'rgba(10,50,80,.2)'); }),
+    wood: (base) => canvasTex(256, 256, (g, w, h) => { const r = rnd(27); g.fillStyle = base || '#8a5a32'; g.fillRect(0, 0, w, h); for (let p = 0; p < 8; p++) { g.fillStyle = `rgba(${r() < 0.5 ? '255,220,170' : '40,20,5'},${r() * 0.12})`; g.fillRect(0, p * 32, w, 32); g.fillStyle = 'rgba(30,15,5,.45)'; g.fillRect(0, p * 32, w, 2); g.fillRect(((p * 97) % 200) + 20, p * 32, 2, 32); } for (let i = 0; i < 160; i++) { const y = r() * h; g.strokeStyle = `rgba(50,25,10,${r() * 0.25})`; g.lineWidth = 1; g.beginPath(); g.moveTo(0, y); g.bezierCurveTo(w / 3, y + (r() - 0.5) * 6, w * 2 / 3, y + (r() - 0.5) * 6, w, y); g.stroke(); } }),
+    // grayscale detail for the triplanar scenery shader
+    detail: (kind) => canvasTex(256, 256, (g, w, h) => { const r = rnd(kind === 'stone' ? 41 : kind === 'bark' ? 43 : 47); g.fillStyle = '#c8c8c8'; g.fillRect(0, 0, w, h); stains(g, r, w, h, 14, 'rgba(0,0,0,.10)'); stains(g, r, w, h, 10, 'rgba(255,255,255,.12)'); speck(g, r, w, h, kind === 'fine' ? 3000 : 1800, [[255, 255, 255, 0.12], [0, 0, 0, 0.16]], 1, kind === 'fine' ? 1.6 : 3); if (kind === 'stone' || kind === 'concrete') cracks(g, r, w, h, 4, 'rgba(0,0,0,.25)'); if (kind === 'bark') for (let i = 0; i < 70; i++) { const x = r() * w; g.strokeStyle = `rgba(0,0,0,${0.1 + r() * 0.2})`; g.lineWidth = 1 + r() * 2; g.beginPath(); g.moveTo(x, 0); g.bezierCurveTo(x + (r() - 0.5) * 20, h / 3, x + (r() - 0.5) * 20, h * 2 / 3, x, h); g.stroke(); } }),
   };
 
   function boxUV(geo, w, h, d, tile) {
@@ -424,5 +450,5 @@
     uv.needsUpdate = true;
   }
 
-  window.MODELS = { Parts, merge, makeSpec, instantiate, BLD, TEX, BASE, boxUV, canvasTex };
+  window.MODELS = { Parts, merge, makeSpec, instantiate, BLD, TEX, BASE, boxUV, canvasTex, addDetail };
 })();
