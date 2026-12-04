@@ -8,6 +8,7 @@
 - [Pathway CAD](cad-studio/): a student 3D part modeler (sketch, extrude, revolve, holes, fillets, patterns) that exports STL for 3D printing. Also builds as a Windows app.
 - [Anime Squad](anime-squad/): make anime-character bots, give them jobs and talk to them. Builds as an Android app and a Windows app.
 - [Elephantman Destroys the World](elephantman/): a 3D smash-'em-up. Play as Elephantman, a green giant on an elephant's body: smash buildings, throw cars, make Car Fists and fight police, the army and four bosses across six levels, with a story, an upgrade shop and Xbox controller support.
+- [Bead Buddy](bead-studio/): a fuse-bead game for computer and phone. The pegboard lights up where each color goes; place the beads, iron the piece and keep it in a 3D collection. Upload any picture to turn it into a bead pattern.
 - [Wild Tag](animal-tag/): a third-person animal tag game. 22 animals and 10 mythical creatures, each with its own ability; gems to buy patterns, wearables and bonus abilities; play solo against bots or online with friends.
 - [OTA 1050 Study Hub](ota-study/): kinesiology study site for occupational therapy assistant students, with a table of contents, search, flashcards, quizzes, timed practice exams and review games.
 - [Atelier Studio](atelier-studio/): a fashion design studio. Snapshot or upload a drawing, color it with fabrics, and see it on a 3D mannequin in different sizes. Works offline; also builds as a Windows app.

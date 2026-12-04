@@ -1,0 +1,9 @@
+{
+  "name": "Bead Buddy — Fuse Bead Studio",
+  "short_name": "Bead Buddy",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#fbeff4",
+  "theme_color": "#f3dbe6",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}
