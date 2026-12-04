@@ -76,7 +76,15 @@ Every absorbed species is a form you can turn into. Some forms give an ability:
 
 The **DNA Journal** collects a fun fact for every creature you absorb. Progress saves in the browser.
 
+## Windows app
+`desktop/` wraps the game in Electron, so it runs offline in its own window. **F11** toggles fullscreen, and photos open a save dialog.
+- **GitHub:** the **Specimen Zero exe** workflow builds `SpecimenZero-Setup.exe` (the installer) and `SpecimenZero-Portable.exe`. They are kept as a build artifact on the run page.
+- **Local build:** run `cd desktop && npm ci && npm run build` on Windows.
+
 ## Files
+- `logo.png`, `icon.ico`, `icon-256.png`, `favicon.png` — title logo and app icons
+- `fonts/` — Fredoka (SIL OFL), bundled so the game works offline
+- `desktop/` — Windows app (Electron)
 - `index.html` — page, HUD and menus
 - `js/models.js` — procedural low-poly creature builder
 - `js/data.js` — species, abilities, level story text

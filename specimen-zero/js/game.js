@@ -1322,6 +1322,7 @@
 
   function loadLevel(i) {
     clearLevel();
+    blob.group.visible = true;
     G.li = i; G.L = LEVELS[i]; G.step = G.L.obj0 ? 0 : 1;
     const W = new WORLD.W(scene); G.W = W;
     WORLD.builders[G.L.id](W);
@@ -2099,6 +2100,50 @@
     renderer.setScissorTest(false);
   }
 
+
+  // ------------------------------------------------------------------ title: glowing DNA strands drifting sideways
+  (function dnaBackdrop() {
+    const c = $('dnaBg'), g = c.getContext('2d'), title = $('title');
+    // y = height (0..1 of screen), a = amplitude, k = wavelength px, v = speed px/s (negative = leftward), z = depth (dim/thin when far)
+    const strands = [
+      { y: 0.14, a: 34, k: 300, v: 38, z: 0.55, ph: 0.0 },
+      { y: 0.33, a: 20, k: 200, v: -24, z: 0.35, ph: 1.7 },
+      { y: 0.52, a: 52, k: 420, v: 55, z: 1.0, ph: 3.1 },
+      { y: 0.71, a: 26, k: 250, v: -32, z: 0.5, ph: 0.9 },
+      { y: 0.88, a: 40, k: 340, v: 46, z: 0.75, ph: 2.4 },
+    ];
+    let t0 = performance.now(), W = 0, H = 0, dpr = 1;
+    function size() { dpr = Math.min(2, devicePixelRatio || 1); W = c.clientWidth; H = c.clientHeight; c.width = W * dpr; c.height = H * dpr; }
+    function strand(S, t) {
+      const cy = S.y * H, A = S.a * (H / 800 + 0.4) * 0.8, K = S.k, w = 2 * Math.PI / K, off = S.v * t + S.ph * K;
+      const al = 0.07 + S.z * 0.17, lw = 1.2 + S.z * 2.6;
+      // rungs between the two backbones
+      const step = K / 10, start = -((off % step) + step) % step;
+      for (let x = start - step; x < W + step; x += step) {
+        const p = (x + off) * w, y1 = cy + Math.sin(p) * A, y2 = cy + Math.sin(p + Math.PI) * A, front = Math.cos(p);
+        g.strokeStyle = `rgba(120,255,200,${al * (0.45 + 0.35 * Math.abs(front))})`; g.lineWidth = lw * 0.6;
+        g.beginPath(); g.moveTo(x, y1); g.lineTo(x, y2); g.stroke();
+        g.fillStyle = `rgba(170,255,220,${al * 1.4})`;
+        for (const yy of [y1, y2]) { g.beginPath(); g.arc(x, yy, lw * 0.9, 0, 6.283); g.fill(); }
+      }
+      // two glowing backbones
+      for (const sh of [0, Math.PI]) {
+        g.beginPath();
+        for (let x = -10; x <= W + 10; x += 6) { const y = cy + Math.sin((x + off) * w + sh) * A; x < -5 ? g.moveTo(x, y) : g.lineTo(x, y); }
+        g.strokeStyle = `rgba(110,255,190,${al * 1.6})`; g.lineWidth = lw; g.shadowColor = 'rgba(90,255,180,.9)'; g.shadowBlur = 10 * S.z; g.stroke(); g.shadowBlur = 0;
+      }
+    }
+    function draw(now) {
+      requestAnimationFrame(draw);
+      if (title.classList.contains('hide')) return;
+      if (c.clientWidth !== W || c.clientHeight !== H) size();
+      const t = (now - t0) / 1000;
+      g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
+      for (const S of strands) strand(S, t);
+    }
+    addEventListener('resize', size); size(); requestAnimationFrame(draw);
+  })();
+
   // ------------------------------------------------------------------ loop
   let last = performance.now(), boardT = 0;
   function frame(now) {
@@ -2130,7 +2175,7 @@
       if (G.state === 'card' || G.state === 'title' || G.state === 'ending') { G.time += dt; cam.yaw += dt * 0.08; wobbleBlob(G.time, dt); blob.group.position.copy(blob.pos); updateCamera(dt); }
       arrow.visible = false;
     } else { // title backdrop: slowly spinning blob
-      G.time += dt; wobbleBlob(G.time, dt);
+      G.time += dt; blob.group.visible = false;
       blob.group.position.set(0, 0, 0); blob.group.scale.setScalar(1); blob.group.rotation.y = Math.sin(G.time * 0.5) * 0.6;
       camera.position.set(0, 0.0, 2.7); camera.lookAt(0, -0.72, 0); arrow.visible = false; camera.near = 0.01; camera.far = 50; camera.updateProjectionMatrix();
       scene.background = new THREE.Color(0x140a22);
