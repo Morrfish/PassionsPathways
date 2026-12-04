@@ -1,0 +1,19 @@
+{
+  "name": "bead-buddy-mobile",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Bead Buddy Android app.",
+  "scripts": {
+    "copy": "node copy-app.js"
+  },
+  "dependencies": {
+    "@capacitor/app": "^8.1.2",
+    "@capacitor/core": "^8.6.2",
+    "@capacitor/filesystem": "^8.1.6",
+    "@capacitor/share": "^8.0.3"
+  },
+  "devDependencies": {
+    "@capacitor/android": "^8.6.2",
+    "@capacitor/cli": "^8.6.2"
+  }
+}
