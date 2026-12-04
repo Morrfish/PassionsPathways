@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Elephantman Destroys the World</title>
+<meta name="description" content="A 3D smash-'em-up: you are Elephantman, a green giant with an elephant's body. Smash buildings, throw cars, turn them into Car Fists and take on the army across six levels.">
+<link rel="icon" type="image/png" href="img/favicon.png">
+<link rel="apple-touch-icon" href="img/icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Rubik:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: loud action-movie poster, comic-book impact
+IDEA: a console game's own front end: title, HUD, story cards, upgrade shop
+PICTURE: the live 3D city itself, Elephantman in the middle of it
+COLOUR and TYPE: storm navy, Jumbo-Gamma green, sunset gold; Bangers for impact, Rubik for text
+LAYOUT: full-bleed 3D canvas, HUD in the corners, centered menu cards
+*/
+:root{--ink:#0b0e1a;--panel:rgba(10,14,28,.88);--green:#5adf3a;--green2:#2f8a1e;--gold:#ffc83a;--red:#ff4a3a;--blue:#4ab8ff;--pink:#ff6ab4;--txt:#f4f6ff;--font:'Rubik',system-ui,sans-serif;--title:'Bangers','Impact',sans-serif}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--ink);color:var(--txt);font:16px/1.45 var(--font);user-select:none;-webkit-user-select:none}
+#game{position:fixed;inset:0}
+#game canvas{display:block;width:100%;height:100%}
+#bars{position:fixed;inset:0;pointer-events:none}
+.hide{display:none!important}
+button{font:inherit;color:inherit;border:0;cursor:pointer}
+kbd{display:inline-block;min-width:1.7em;padding:1px 6px;margin:0 1px;border-radius:6px;background:#fff;color:var(--ink);font:700 .8em var(--font);text-align:center;box-shadow:0 2px 0 #7a8aa8}
+.pad{display:inline-block;width:1.6em;height:1.6em;line-height:1.6em;border-radius:50%;font:800 .78em var(--font);text-align:center;color:#fff}
+.pa{background:#3aa83a}.pb{background:#d83a3a}.px{background:#2a6ad8}.py{background:#d8a82a}.pl{background:#555;border-radius:6px;width:auto;padding:0 5px}
+
+/* ---------- HUD ---------- */
+#hud{position:fixed;inset:0;pointer-events:none}
+#stat{position:absolute;top:14px;left:14px;width:min(340px,44vw)}
+#name{font:28px/1 var(--title);letter-spacing:1.5px;color:var(--green);text-shadow:0 2px 0 #000,0 0 14px rgba(90,223,58,.5)}
+.meter{position:relative;height:16px;margin-top:6px;border-radius:4px;background:rgba(0,0,0,.6);border:2px solid rgba(255,255,255,.25);overflow:hidden;transform:skewX(-12deg)}
+.meter>i{position:absolute;inset:0 auto 0 0;width:100%;transition:width .12s}
+#hpFill{background:linear-gradient(90deg,#c81e1e,#ff5a3a 60%,#ffa03a)}
+#rageFill{background:linear-gradient(90deg,#1e8a1e,#5adf3a,#c8ff5a)}
+#rageFill.full{animation:pulse .6s infinite alternate}
+#stamFill{background:linear-gradient(90deg,#2a7ad8,#6ad0ff)}
+.meter.thin{height:9px}
+.mlabel{position:absolute;left:8px;top:-1px;font:700 11px/16px var(--font);letter-spacing:.5px;transform:skewX(12deg);text-shadow:0 1px 2px #000}
+@keyframes pulse{from{filter:brightness(1)}to{filter:brightness(1.6)}}
+#wanted{margin-top:8px;font-size:22px;letter-spacing:2px;color:#555;text-shadow:0 2px 0 #000}
+#wanted b{color:var(--gold)}
+#cashBox{position:absolute;top:14px;right:190px;text-align:right}
+#cash{font:34px/1 var(--title);color:var(--gold);letter-spacing:1px;text-shadow:0 3px 0 #000}
+#combo{font:22px/1 var(--title);color:var(--pink);text-shadow:0 2px 0 #000;opacity:0;transition:opacity .2s}
+#combo.on{opacity:1}
+#mini{position:absolute;top:14px;right:14px;width:160px;height:160px;border-radius:50%;border:3px solid rgba(255,255,255,.35);background:rgba(0,0,0,.55);box-shadow:0 4px 18px rgba(0,0,0,.5)}
+#objective{position:absolute;top:184px;right:14px;width:230px;padding:8px 12px;border-radius:10px;background:var(--panel);border-left:4px solid var(--gold);font-size:14px}
+#bonusList{margin-top:7px;padding-top:6px;border-top:1px solid rgba(255,255,255,.15);font-size:12.5px;line-height:1.5;color:#cfd6ea}
+#bonusList .done{color:var(--green)}
+#resBonus{margin-top:16px}#resBonus h3{margin-bottom:6px}#resBonus .bl{font-size:16px;opacity:.65}#resBonus .bl.done{opacity:1;color:var(--green);font-weight:600}
+#objective b{display:block;font:20px/1.1 var(--title);letter-spacing:1px;color:var(--gold)}
+#moves{position:absolute;left:14px;bottom:14px;display:flex;gap:8px;flex-wrap:wrap;max-width:60vw}
+.mv{position:relative;width:74px;padding:6px 4px 5px;border-radius:10px;background:var(--panel);border:2px solid rgba(255,255,255,.18);text-align:center;font-size:11px;line-height:1.2;overflow:hidden}
+.mv .k{display:block;margin-bottom:3px;font-weight:800;color:var(--gold);font-size:12px}
+.mv .cd{position:absolute;inset:auto 0 0 0;height:0;background:rgba(0,0,0,.65)}
+.mv.lock{opacity:.35}
+.mv.ready{border-color:var(--green)}
+#held{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);padding:6px 16px;border-radius:99px;background:var(--panel);font-weight:600;font-size:14px}
+#cross{position:absolute;left:50%;top:50%;width:18px;height:18px;margin:-9px 0 0 -9px;border:2px solid rgba(255,255,255,.55);border-radius:50%}
+#bossBar{position:absolute;top:14px;left:50%;transform:translateX(-50%);width:min(520px,40vw);text-align:center}
+#bossName{font:24px/1 var(--title);letter-spacing:1.5px;color:#ff6a5a;text-shadow:0 2px 0 #000}
+#bossFill{background:linear-gradient(90deg,#8a0a0a,#ff3a2a)}
+#toast{position:absolute;left:50%;top:26%;transform:translateX(-50%);font:clamp(36px,6vw,72px)/1 var(--title);letter-spacing:2px;color:#fff;text-align:center;text-shadow:0 4px 0 #000,0 0 30px rgba(255,200,58,.6);opacity:0;transition:opacity .25s;white-space:nowrap}
+#toast.on{opacity:1}
+#toast small{display:block;font:600 18px/1.3 var(--font);letter-spacing:0;color:var(--gold);margin-top:6px}
+#vignette{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.45) 100%)}
+#hurt{position:fixed;inset:0;pointer-events:none;box-shadow:inset 0 0 160px rgba(255,0,0,.85);opacity:0;transition:opacity .15s}
+#rageGlow{position:fixed;inset:0;pointer-events:none;box-shadow:inset 0 0 140px rgba(90,255,60,.6);opacity:0;transition:opacity .4s}
+
+/* ---------- screens ---------- */
+.screen{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:20px;background:radial-gradient(ellipse at center,rgba(5,8,18,.35),rgba(5,8,18,.85))}
+.card{width:min(760px,100%);max-height:100%;overflow:auto;padding:clamp(20px,3vw,34px);border-radius:18px;background:var(--panel);border:2px solid rgba(255,255,255,.14);box-shadow:0 20px 60px rgba(0,0,0,.6)}
+h1,h2,h3{font-family:var(--title);font-weight:400;letter-spacing:1.5px;margin:0;line-height:1.02;text-wrap:balance}
+h2{font-size:clamp(34px,5vw,48px);color:var(--gold);text-shadow:0 3px 0 #000}
+h3{font-size:24px;color:var(--green)}
+.btns{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px}
+.btn{min-height:48px;padding:10px 22px;border-radius:12px;background:#283048;font-weight:800;font-size:17px;box-shadow:0 4px 0 #11162a;transition:transform .08s}
+.btn:hover,.btn:focus-visible{background:#38426a;outline:3px solid var(--gold);outline-offset:2px}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #11162a}
+.btn.go{background:linear-gradient(180deg,#5adf3a,#2f9a1e);color:#071a04;box-shadow:0 4px 0 #165a0a}
+.btn.go:hover,.btn.go:focus-visible{background:linear-gradient(180deg,#7aff5a,#3aba2a)}
+#title{background:#000 url(img/title.jpg) center/cover no-repeat}
+#title::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 55%,rgba(5,8,18,.85));pointer-events:none}
+#title #titleBox{z-index:1}
+.sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+#titleBox{position:absolute;left:max(5vw,20px);bottom:max(7vh,20px);right:20px;max-width:640px}
+#logo{font-size:clamp(54px,10vw,120px);line-height:.88;color:var(--green);text-shadow:0 5px 0 #0a3a04,0 9px 0 #000,0 0 50px rgba(90,223,58,.45);transform:rotate(-3deg);transform-origin:left}
+#logo span{display:block;font-size:.52em;color:#fff;text-shadow:0 4px 0 #000}
+#tag{margin:0;text-shadow:0 2px 6px #000;font:600 clamp(16px,2.2vw,21px)/1.3 var(--font);letter-spacing:3px;color:var(--gold);text-transform:uppercase}
+#storyArt{height:150px;margin:-6px 0 14px;border-radius:12px;background:linear-gradient(90deg,rgba(10,14,28,.2),rgba(10,14,28,.85)),url(img/title.jpg) 70% 30%/cover;position:relative;overflow:hidden}
+#storyArt b{position:absolute;right:16px;bottom:6px;font:64px/1 var(--title);color:rgba(255,255,255,.14)}
+#storyArt i{position:absolute;left:18px;bottom:14px;font:700 13px var(--font);font-style:normal;letter-spacing:2px;text-transform:uppercase;color:var(--gold)}
+#storyText{font-size:19px;line-height:1.55;margin:12px 0 0;max-width:62ch}
+#storyDots{display:flex;gap:6px;margin-top:16px}
+#storyDots i{width:26px;height:6px;border-radius:3px;background:rgba(255,255,255,.2)}
+#storyDots i.on{background:var(--gold)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;margin-top:18px}
+.up{padding:14px;border-radius:12px;background:rgba(255,255,255,.06);border:2px solid rgba(255,255,255,.1);text-align:left;display:flex;flex-direction:column;gap:6px;min-height:150px}
+.up:hover,.up:focus-visible{border-color:var(--gold);outline:none}
+.up b{font:22px/1 var(--title);letter-spacing:1px;color:#fff}
+.up small{opacity:.8;font-size:13px;line-height:1.35}
+.pips{display:flex;gap:4px}.pips i{flex:1;height:7px;border-radius:3px;background:rgba(255,255,255,.15)}.pips i.on{background:var(--green)}
+.up .price{margin-top:auto;font-weight:800;color:var(--gold)}
+.up.max .price{color:var(--green)}.up.poor .price{color:#ff8a7a}.up.locked{opacity:.45}
+.lvl{padding:14px;border-radius:12px;background:rgba(255,255,255,.06);border:2px solid rgba(255,255,255,.1);text-align:left;min-height:96px}
+.lvl:hover,.lvl:focus-visible{border-color:var(--gold);outline:none}
+.lvl b{display:block;font:22px/1.05 var(--title);letter-spacing:1px}.lvl small{opacity:.75}
+.lvl.locked{opacity:.4;cursor:not-allowed}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:16px}
+.stats div{padding:12px;border-radius:10px;background:rgba(255,255,255,.06)}
+.stats b{display:block;font:30px/1 var(--title);color:var(--gold);letter-spacing:1px}
+.ctl{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px 14px;margin-top:14px;font-size:15px;align-items:center}
+.ctl div:nth-child(3n+1){opacity:.9}
+#bucks{float:right;font:30px/1 var(--title);color:var(--gold)}
+#loading{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;font:34px var(--title);letter-spacing:2px;color:var(--green);background:var(--ink)}
+@media(max-width:700px){#cashBox{right:14px;top:184px}#objective{display:none}#mini{width:110px;height:110px}#moves{max-width:calc(100vw - 28px)}.mv{width:62px}}
+@media(prefers-reduced-motion:reduce){#rageFill.full{animation:none}}
+</style>
+</head>
+<body>
+<div id="loading"><div style="text-align:center"><img src="img/icon-180.png" alt="" width="140" height="140" style="border-radius:28px;box-shadow:0 0 40px rgba(255,140,40,.5)"><div>Loading Elephantman...</div></div></div>
+<div id="game"></div>
+<canvas id="bars"></canvas>
+
+<div id="hud" class="hide">
+  <div id="stat">
+    <div id="name">ELEPHANTMAN</div>
+    <div class="meter"><i id="hpFill"></i><span class="mlabel" id="hpTxt">HEALTH</span></div>
+    <div class="meter"><i id="rageFill"></i><span class="mlabel" id="rageTxt">RAGE</span></div>
+    <div class="meter thin"><i id="stamFill"></i></div>
+    <div id="wanted"></div>
+  </div>
+  <div id="bossBar" class="hide"><div id="bossName"></div><div class="meter"><i id="bossFill"></i></div></div>
+  <div id="cashBox"><div id="cash">$0</div><div id="combo"></div></div>
+  <canvas id="mini" width="160" height="160"></canvas>
+  <div id="objective"><b id="objTitle"></b><span id="objText"></span><div id="bonusList"></div></div>
+  <div id="moves"></div>
+  <div id="held" class="hide"></div>
+  <div id="cross"></div>
+  <div id="toast"></div>
+</div>
+<div id="vignette"></div>
+<div id="hurt"></div>
+<div id="rageGlow"></div>
+
+<div id="title" class="screen hide">
+  <div id="titleBox">
+    <h1 id="logo" class="sr">Elephantman Destroys the World</h1>
+    <p id="tag">Bigger games. Higher stakes. Same guy.</p>
+    <div class="btns">
+      <button class="btn go" id="bPlay">Play</button>
+      <button class="btn" id="bLevels">Level Select</button>
+      <button class="btn" id="bShop">Upgrades</button>
+      <button class="btn" id="bHow">How to Play</button>
+      <button class="btn" id="bNew">New Game</button>
+    </div>
+  </div>
+</div>
+
+<div id="story" class="screen hide">
+  <div class="card">
+    <div id="storyArt"><i id="storyPlace"></i><b id="storyNum"></b></div>
+    <h2 id="storyTitle"></h2>
+    <p id="storyText"></p>
+    <div id="storyDots"></div>
+    <div class="btns"><button class="btn go" id="bNext">Next</button><button class="btn" id="bSkip">Skip</button></div>
+  </div>
+</div>
+
+<div id="levels" class="screen hide">
+  <div class="card"><h2>World Tour</h2><div class="grid" id="lvlGrid"></div>
+  <div class="btns"><button class="btn" data-back>Back</button></div></div>
+</div>
+
+<div id="shop" class="screen hide">
+  <div class="card"><span id="bucks"></span><h2>Upgrade Shop</h2>
+  <p style="margin:8px 0 0;opacity:.8">Spend Smash Bucks to power up Elephantman. Upgrades carry into every level.</p>
+  <div class="grid" id="upGrid"></div>
+  <div class="btns"><button class="btn go" id="bShopGo">Next Level</button><button class="btn" data-back>Main Menu</button></div></div>
+</div>
+
+<div id="how" class="screen hide">
+  <div class="card"><h2>How to Play</h2>
+  <p style="margin:8px 0 0">Smash buildings until their health bars run out and they come crashing down. Grab peanuts for health, green Jumbo-Gamma crystals for Rage, and poker chips for Smash Bucks. The more you smash, the more police and army come after you. Every level also has 3 bonus challenges for extra Smash Bucks, listed under the objective. People in the streets run away when you come stomping by, and they always get away safely.</p>
+  <div class="ctl">
+    <div><b>Move</b></div><div><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></div><div><span class="pad pl">L-stick</span></div>
+    <div><b>Look around</b> (click the game to lock the mouse)</div><div>Mouse / <kbd>←</kbd><kbd>→</kbd></div><div><span class="pad pl">R-stick</span></div>
+    <div><b>Smash Punch</b> (hold for combos)</div><div>Click / <kbd>J</kbd></div><div><span class="pad px">X</span></div>
+    <div><b>Leap</b>, press again in the air to <b>Ground Pound</b>, hold to <b>Ear Glide</b></div><div><kbd>Space</kbd></div><div><span class="pad pa">A</span></div>
+    <div><b>Trunk Grab / Throw</b> (aims at the nearest enemy)</div><div><kbd>E</kbd></div><div><span class="pad pb">B</span></div>
+    <div><b>Stampede Charge</b> (hold)</div><div><kbd>Shift</kbd></div><div><span class="pad pl">RB</span></div>
+    <div><b>Car Fists</b> (hold a car, or stand next to one)</div><div><kbd>F</kbd></div><div><span class="pad py">Y</span></div>
+    <div><b>Trumpet Roar</b></div><div><kbd>R</kbd></div><div><span class="pad pl">LB</span></div>
+    <div><b>JUMBO RAGE</b> (when the Rage meter is full)</div><div><kbd>Q</kbd></div><div><span class="pad pl">RT</span></div>
+    <div><b>Pause</b> / <b>Mute</b></div><div><kbd>P</kbd> <kbd>M</kbd></div><div><span class="pad pl">Start</span></div>
+  </div>
+  <p style="opacity:.75;font-size:14px">Plug in an Xbox controller (or any gamepad) and press a button to use it. New moves unlock as the story goes on.</p>
+  <div class="btns"><button class="btn" data-back>Back</button></div></div>
+</div>
+
+<div id="pause" class="screen hide">
+  <div class="card" style="width:min(420px,100%)"><h2>Paused</h2>
+  <div class="btns"><button class="btn go" id="bResume">Resume</button><button class="btn" id="bRestart">Restart Level</button><button class="btn" id="bHow2">Controls</button><button class="btn" id="bQuit">Main Menu</button></div></div>
+</div>
+
+<div id="results" class="screen hide">
+  <div class="card"><h2 id="resTitle">Level Smashed!</h2><p id="resSub" style="margin:8px 0 0"></p>
+  <div class="stats" id="resStats"></div>
+  <div id="resBonus"></div>
+  <div class="btns"><button class="btn go" id="bResGo">Upgrade Shop</button><button class="btn" id="bResRetry">Play Again</button><button class="btn" id="bResMenu">Main Menu</button></div></div>
+</div>
+
+<div id="confirm" class="screen hide">
+  <div class="card" style="width:min(440px,100%)"><h2>Start over?</h2><p>This erases your Smash Bucks, upgrades and unlocked levels.</p>
+  <div class="btns"><button class="btn go" id="bYes">Yes, start over</button><button class="btn" data-back>Cancel</button></div></div>
+</div>
+
+<script src="js/three.min.js"></script>
+<script src="js/data.js"></script>
+<script src="js/models.js"></script>
+<script src="js/world.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>

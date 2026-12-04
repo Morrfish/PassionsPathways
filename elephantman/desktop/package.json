@@ -1,0 +1,36 @@
+{
+  "name": "elephantman-desktop",
+  "productName": "Elephantman Destroys the World",
+  "version": "1.0.0",
+  "description": "Elephantman Destroys the World: a 3D smash-'em-up.",
+  "author": "Passions Pathways",
+  "main": "main.js",
+  "scripts": {
+    "start": "node copy-game.js && electron .",
+    "prebuild": "node copy-game.js",
+    "build": "electron-builder --win nsis portable --x64"
+  },
+  "build": {
+    "appId": "org.passionspathways.elephantman",
+    "files": ["main.js", "icon.png", "game/**"],
+    "directories": { "output": "dist" },
+    "win": { "target": ["nsis", "portable"], "signAndEditExecutable": false, "icon": "icon.png" },
+    "portable": { "artifactName": "Elephantman-Portable.exe" },
+    "nsis": {
+      "artifactName": "Elephantman-Setup.exe",
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Elephantman Destroys the World",
+      "uninstallDisplayName": "Elephantman Destroys the World",
+      "runAfterFinish": true,
+      "deleteAppDataOnUninstall": false
+    }
+  },
+  "devDependencies": {
+    "electron": "^33.0.0",
+    "electron-builder": "^25.1.8"
+  }
+}
