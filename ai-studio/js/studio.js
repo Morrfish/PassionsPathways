@@ -25,6 +25,7 @@ async function init() {
   $('newBtn').onclick = () => openHome();
   try {
     await refreshMe();
+    loadMessages();
     await loadProjects();
   } catch (e) { toast(e.message, true); }
   const want = location.hash.slice(1);
@@ -765,4 +766,16 @@ async function keepAwake(on) {
     if (on && navigator.wakeLock && !wakeLock) { wakeLock = await navigator.wakeLock.request('screen'); wakeLock.addEventListener('release', () => { wakeLock = null; }); }
     if (!on && wakeLock) { await wakeLock.release(); wakeLock = null; }
   } catch { /* not allowed here; the warning still works */ }
+}
+
+// ---------- personal messages from the teacher ----------
+async function loadMessages() {
+  let list = [];
+  try { list = (await api('/api/messages')).messages; } catch { return; }
+  const box = $('msgs');
+  box.innerHTML = list.map(m => `<div class="dm" data-m="${m.id}"><span><b>Message from ${esc(CONFIG.TEACHER_NAME)} (just for you):</b> ${esc(m.text)}</span><button class="btn go sm" data-got="${m.id}">Got it</button></div>`).join('');
+  box.querySelectorAll('[data-got]').forEach(b => b.onclick = async () => {
+    try { await api(`/api/messages/${b.dataset.got}/read`, { json: {} }); } catch { /* try again next time */ }
+    b.closest('.dm').remove();
+  });
 }

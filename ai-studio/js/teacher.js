@@ -25,9 +25,9 @@ if (S) {
 
 function route() {
   const h = location.hash.slice(1);
-  tab = ['overview', 'approvals', 'bonus', 'apps', 'activity', 'settings'].includes(h) ? h : 'overview';
+  tab = ['overview', 'approvals', 'bonus', 'apps', 'showcase', 'activity', 'settings'].includes(h) ? h : 'overview';
   document.querySelectorAll('.ttabs button').forEach(b => { b.classList.toggle('on', b.dataset.tab === tab); b.setAttribute('aria-selected', b.dataset.tab === tab); });
-  ({ overview, approvals, bonus, apps, activity, settings })[tab]().catch(e => { $('view').innerHTML = `<p class="err">${esc(e.message)}</p>`; });
+  ({ overview, approvals, bonus, apps, showcase, activity, settings })[tab]().catch(e => { $('view').innerHTML = `<p class="err">${esc(e.message)}</p>`; });
 }
 
 async function loadOverview() {
@@ -108,7 +108,7 @@ async function overview() {
             ? `<button class="btn sm go" data-block="${esc(s.email)}" data-to="active">Let in</button>`
             : `<button class="btn sm ${s.status === 'blocked' ? 'go' : 'bad'}" data-block="${esc(s.email)}" data-to="${s.status === 'blocked' ? 'active' : 'blocked'}">${s.status === 'blocked' ? 'Unpause' : 'Pause'}</button>`}
             ${s.role === 'teacher' ? '' : `<button class="btn ghost sm" data-reset="${esc(s.email)}" data-name="${esc(s.name)}">Reset PIN</button>`}</div></td>
-          <td><button class="btn ghost sm" data-act="${esc(s.email)}">Activity</button></td>
+          <td><div class="row" style="flex-wrap:nowrap">${s.role === 'teacher' ? '' : `<button class="btn alt sm" data-msg="${esc(s.email)}" data-name="${esc(s.name)}">Message</button>`}<button class="btn ghost sm" data-act="${esc(s.email)}">Activity</button></div></td>
         </tr>`;
       }).join('') || '<tr><td colspan="10" class="muted">No one has signed in yet. Post the studio link in Google Classroom and put the class code on the board.</td></tr>'}</tbody>
     </table></div>
@@ -133,6 +133,7 @@ async function overview() {
     try { await api('/api/admin/students', { json: { email: b.dataset.reset, reset_pin: true } }); toast(`${b.dataset.name} can now choose "I'm new" to pick a new PIN`); overview(); } catch (e) { toast(e.message, true); }
   });
   document.querySelectorAll('[data-act]').forEach(b => b.onclick = () => { actFilter = b.dataset.act; location.hash = 'activity'; });
+  document.querySelectorAll('[data-msg]').forEach(b => b.onclick = () => messageStudent(b.dataset.msg, b.dataset.name));
 }
 
 async function downloadCsv() {
@@ -438,6 +439,7 @@ function paintApps() {
           <button class="btn alt sm" data-view="${a.latest_id}">View</button>
           <button class="btn go sm" data-dl="${a.id}">Download</button>
           <button class="btn ghost sm" data-hist="${a.id}">All versions</button>
+          <button class="btn ghost sm" data-addto="${a.id}">Add to a prompt</button>
         </div></td>
       </tr><tr id="hist_${a.id}" hidden><td colspan="5"></td></tr>`).join('') || '<tr><td colspan="5" class="muted">No student apps yet.</td></tr>'}</tbody>
     </table></div>`;
@@ -453,6 +455,7 @@ function paintApps() {
     } catch (e) { toast(e.message, true); }
   });
   document.querySelectorAll('[data-hist]').forEach(b => b.onclick = () => toggleHistory(b.dataset.hist));
+  document.querySelectorAll('[data-addto]').forEach(b => b.onclick = () => addToPrompt(b.dataset.addto));
   $('zipAll').onclick = () => zipAll(list);
 }
 
@@ -528,4 +531,181 @@ async function rerunBuild(usageId, who) {
     $('vmeta').textContent = 'It did not finish: ' + e.message;
     box.innerHTML = '';
   }
+}
+
+// ---------- message one student ----------
+async function messageStudent(email, nm) {
+  const box = $('pickBody');
+  box.innerHTML = `<div class="row"><h2 style="margin:0">Message ${esc(nm)}</h2><span style="flex:1"></span><button class="btn alt sm" id="pkClose">Close</button></div>
+    <p class="small muted" style="margin:0">Only ${esc(nm)} sees this, at the top of their studio, until they click Got it.</p>
+    <div class="field"><label for="msgText">Message</label><textarea id="msgText" rows="3" maxlength="1000" placeholder="Great job on your game! Try adding a high score next."></textarea></div>
+    <div class="row"><button class="btn go" id="msgSend">Send</button></div>
+    <h3 style="margin-top:8px">Earlier messages</h3><div id="msgList" class="small muted">Loading…</div>`;
+  $('pkClose').onclick = () => $('pickDlg').close();
+  $('pickDlg').showModal();
+  const load = async () => {
+    const { messages } = await api('/api/admin/messages?email=' + encodeURIComponent(email));
+    $('msgList').innerHTML = messages.length ? messages.map(m => `<div style="border-bottom:1px solid var(--line);padding:6px 0"><span style="color:var(--ink)">${esc(m.text)}</span><br>${when(m.created_at)} · ${m.read_at ? 'read ' + when(m.read_at) : '<b style="color:var(--amber-d)">not read yet</b>'}</div>`).join('') : 'None yet.';
+  };
+  load().catch(() => {});
+  $('msgSend').onclick = async () => {
+    try {
+      await api('/api/admin/messages', { json: { email, text: $('msgText').value } });
+      $('msgText').value = '';
+      toast(`Sent to ${nm}`);
+      load();
+    } catch (e) { toast(e.message, true); }
+  };
+}
+
+// ---------- showcase: prompts, the apps in each, and votes ----------
+const GALLERY_URL = () => new URL('gallery.html', location.href).href;
+const statusName = { draft: 'Getting ready', voting: 'Voting', closed: 'Closed' };
+
+async function showcase() {
+  await loadOverview();
+  const { challenges, gallery_code } = await api('/api/admin/showcase');
+  const link = `${GALLERY_URL()}?code=${encodeURIComponent(gallery_code)}`;
+  const next = Math.max(0, ...challenges.map(c => c.number)) + 1;
+  $('view').innerHTML = `
+    <div class="card" style="margin-bottom:16px">
+      <h3>Gallery for testers</h3>
+      <p class="small" style="margin:0 0 8px">Anyone with this link (or the code) can try the apps in prompts set to <b>Voting</b> or <b>Closed</b> and vote, one vote per prompt. No account needed.</p>
+      <div class="row"><input type="text" readonly value="${esc(link)}" id="glink" style="flex:1;min-width:260px" aria-label="Gallery link">
+        <button class="btn go sm" id="gcopy">Copy link</button><a class="btn alt sm" href="${esc(link)}" target="_blank" rel="noopener">Open it</a></div>
+      <p class="small muted" style="margin:6px 0 0">Code: <b>${esc(gallery_code)}</b> · <button class="btn ghost sm" id="gnew">Make a new code</button> (the old link stops working)</p>
+    </div>
+    <div class="card" style="margin-bottom:16px">
+      <h3>Add a prompt</h3>
+      <form id="cform" class="row" style="align-items:flex-end;gap:10px">
+        <div class="field" style="width:90px;margin:0"><label for="cnum">Number</label><input type="number" id="cnum" min="0" value="${next}"></div>
+        <div class="field" style="width:180px;margin:0"><label for="ccat">Category</label><input type="text" id="ccat" maxlength="60" placeholder="Games" list="cats"></div>
+        <div class="field" style="flex:1;min-width:240px;margin:0"><label for="cprompt">Prompt</label><input type="text" id="cprompt" maxlength="2000" placeholder="The prompt you gave the class"></div>
+        <button class="btn go" type="submit">Add prompt</button>
+      </form>
+      <datalist id="cats">${[...new Set(challenges.map(c => c.category).filter(Boolean))].map(c => `<option value="${esc(c)}">`).join('')}</datalist>
+    </div>
+    <div class="tablewrap"><table>
+      <thead><tr><th>#</th><th>Category</th><th>Prompt</th><th>Status</th><th class="n">Apps</th><th class="n">Votes</th><th></th></tr></thead>
+      <tbody>${challenges.map(c => `<tr>
+        <td class="num"><b>${c.number || ''}</b></td><td>${esc(c.category)}</td><td class="prompt small">${esc(c.prompt.length > 160 ? c.prompt.slice(0, 160) + '…' : c.prompt)}</td>
+        <td><span class="chip ${c.status === 'voting' ? 'ok' : c.status === 'closed' ? '' : 'wait'}">${statusName[c.status]}</span>${c.winner_entry_id ? ' 🏆' : ''}</td>
+        <td class="n">${c.apps}</td><td class="n">${c.votes}</td>
+        <td><button class="btn go sm" data-open="${c.id}">Open</button></td></tr>`).join('') || '<tr><td colspan="7" class="muted">No prompts yet. Add your first one above.</td></tr>'}</tbody>
+    </table></div>`;
+  $('gcopy').onclick = () => { navigator.clipboard.writeText(link).then(() => toast('Link copied'), () => { $('glink').select(); toast('Press Ctrl+C to copy'); }); };
+  $('gnew').onclick = async () => { await api('/api/admin/showcase/new-code', { json: {} }); toast('New code made'); showcase(); };
+  $('cform').onsubmit = async e => {
+    e.preventDefault();
+    try {
+      const { id: cid } = await api('/api/admin/challenges', { json: { number: $('cnum').value, category: $('ccat').value, prompt: $('cprompt').value } });
+      toast('Prompt added. Now add the apps.');
+      openChallenge(cid);
+    } catch (er) { toast(er.message, true); }
+  };
+  document.querySelectorAll('[data-open]').forEach(b => b.onclick = () => openChallenge(b.dataset.open));
+}
+
+async function openChallenge(cid) {
+  const { challenge: c, entries, voters } = await api('/api/admin/challenges/' + cid);
+  const top = Math.max(0, ...entries.map(e => e.votes));
+  $('view').innerHTML = `
+    <p><button class="btn alt sm" id="cback">← All prompts</button></p>
+    <div class="card" style="margin-bottom:16px">
+      <form id="cedit" class="row" style="align-items:flex-end;gap:10px">
+        <div class="field" style="width:90px;margin:0"><label for="enum">Number</label><input type="number" id="enum" min="0" value="${c.number}"></div>
+        <div class="field" style="width:180px;margin:0"><label for="ecat">Category</label><input type="text" id="ecat" maxlength="60" value="${esc(c.category)}"></div>
+        <div class="field" style="flex:1;min-width:240px;margin:0"><label for="eprompt">Prompt</label><input type="text" id="eprompt" maxlength="2000" value="${esc(c.prompt)}"></div>
+        <button class="btn alt" type="submit">Save</button>
+      </form>
+      <div class="row" style="margin-top:12px;gap:14px">
+        <span class="small"><b>Status:</b></span>
+        ${['draft', 'voting', 'closed'].map(st => `<button class="btn sm ${c.status === st ? '' : 'alt'}" data-st="${st}">${statusName[st]}</button>`).join('')}
+        <label class="check" style="margin:0"><input type="checkbox" id="anon" ${c.anonymous ? 'checked' : ''}> Hide student names from testers (show "App 1, App 2…")</label>
+      </div>
+      <p class="small muted" style="margin:8px 0 0">Getting ready: hidden from testers. Voting: testers can try the apps and vote. Closed: voting stops and the winner shows with a trophy.</p>
+    </div>
+    <div class="row" style="justify-content:space-between;margin-bottom:8px">
+      <h2 style="margin:0">Apps in this prompt (${entries.length})</h2>
+      <div class="row"><button class="btn go sm" id="addApps">+ Add apps</button><button class="btn ghost sm" id="cdel">Delete prompt</button></div>
+    </div>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Student</th><th>App</th><th>Testers see</th><th class="n">Votes</th><th></th></tr></thead>
+      <tbody>${entries.map((e, i) => `<tr>
+        <td>${esc(e.name || e.email)}</td><td><b>${esc(e.title || '')}</b>${e.latest_id !== e.version_id ? ' <span class="chip wait" title="The student has a newer version">newer version</span>' : ''}</td>
+        <td class="small">${c.anonymous ? 'App ' + (i + 1) : esc((e.name || '') + ': ' + (e.title || ''))}</td>
+        <td class="n">${e.votes}${e.votes && e.votes === top ? ' ⭐' : ''}</td>
+        <td><div class="row" style="flex-wrap:nowrap">
+          <button class="btn alt sm" data-v="${e.version_id}">View</button>
+          ${e.latest_id !== e.version_id ? `<button class="btn ghost sm" data-latest="${e.project_id}">Use newest</button>` : ''}
+          <button class="btn sm ${c.winner_entry_id === e.id ? 'warn' : 'alt'}" data-win="${e.id}">${c.winner_entry_id === e.id ? '🏆 Winner' : 'Pick as winner'}</button>
+          <button class="btn ghost sm" data-rm="${e.id}">Remove</button>
+        </div></td></tr>`).join('') || '<tr><td colspan="5" class="muted">No apps yet. Click + Add apps.</td></tr>'}</tbody>
+    </table></div>
+    ${voters.length ? `<h3 style="margin-top:16px">Who voted (${voters.length})</h3><p class="small">${voters.map(v => esc(v.judge_name)).join(', ')}</p>` : ''}`;
+  const patch = async (b, msg) => { try { await api('/api/admin/challenges/' + c.id, { method: 'PATCH', json: b }); if (msg) toast(msg); openChallenge(c.id); } catch (e) { toast(e.message, true); } };
+  $('cback').onclick = showcase;
+  $('cedit').onsubmit = e => { e.preventDefault(); patch({ number: $('enum').value, category: $('ecat').value, prompt: $('eprompt').value }, 'Saved'); };
+  document.querySelectorAll('[data-st]').forEach(b => b.onclick = () => patch({ status: b.dataset.st }, statusName[b.dataset.st]));
+  $('anon').onchange = e => patch({ anonymous: e.target.checked });
+  document.querySelectorAll('[data-v]').forEach(b => b.onclick = () => openVersion(b.dataset.v));
+  document.querySelectorAll('[data-win]').forEach(b => b.onclick = () => patch({ winner_entry_id: c.winner_entry_id === b.dataset.win ? null : b.dataset.win }, c.winner_entry_id === b.dataset.win ? 'Winner removed' : 'Winner picked'));
+  document.querySelectorAll('[data-latest]').forEach(b => b.onclick = async () => { await api(`/api/admin/challenges/${c.id}/apps`, { json: { project_ids: [b.dataset.latest] } }); toast('Now showing the newest version'); openChallenge(c.id); });
+  document.querySelectorAll('[data-rm]').forEach(b => b.onclick = async () => {
+    if (b.dataset.armed !== '1') { b.dataset.armed = '1'; b.textContent = 'Click again to remove'; return; }
+    await api('/api/admin/entries/' + b.dataset.rm, { method: 'DELETE' }); toast('Removed'); openChallenge(c.id);
+  });
+  $('cdel').onclick = async () => {
+    if ($('cdel').dataset.armed !== '1') { $('cdel').dataset.armed = '1'; $('cdel').textContent = 'Click again to delete the prompt and its votes'; return; }
+    await api('/api/admin/challenges/' + c.id, { method: 'DELETE' }); toast('Prompt deleted'); showcase();
+  };
+  $('addApps').onclick = () => pickApps(c, entries);
+}
+
+// Choose student apps to put in a prompt.
+async function pickApps(c, entries) {
+  const all = (await api('/api/admin/apps')).apps.filter(a => !a.deleted && a.versions > 0);
+  const inIt = new Set(entries.map(e => e.project_id));
+  const box = $('pickBody');
+  box.innerHTML = `<div class="row"><h2 style="margin:0">Add apps to ${c.number ? 'Prompt ' + c.number : 'this prompt'}</h2><span style="flex:1"></span><button class="btn alt sm" id="pkClose">Close</button></div>
+    <div class="row"><input type="text" id="pkq" placeholder="Search by student or app name" style="width:280px" aria-label="Search apps"><span class="small muted">Each app is added at its newest version.</span></div>
+    <div class="tablewrap" style="max-height:55vh;overflow:auto"><table><thead><tr><th></th><th>Student</th><th>App</th><th>Last changed</th><th></th></tr></thead><tbody id="pkRows"></tbody></table></div>
+    <div class="row"><button class="btn go" id="pkAdd">Add selected</button><span class="small muted" id="pkCount"></span></div>`;
+  const chosen = new Set();
+  const paint = () => {
+    const q = $('pkq').value.toLowerCase();
+    $('pkRows').innerHTML = all.filter(a => !q || (a.name || '').toLowerCase().includes(q) || a.title.toLowerCase().includes(q)).map(a => `<tr>
+      <td>${inIt.has(a.id) ? '<span class="chip ok">added</span>' : `<input type="checkbox" data-pick="${a.id}" ${chosen.has(a.id) ? 'checked' : ''} aria-label="Add ${esc(a.title)}">`}</td>
+      <td>${esc(a.name || a.email)}</td><td><b>${esc(a.title)}</b></td><td class="small">${when(a.updated_at)}</td>
+      <td><button class="btn ghost sm" data-pv="${a.latest_id}">View</button></td></tr>`).join('');
+    document.querySelectorAll('[data-pick]').forEach(cb => cb.onchange = () => { cb.checked ? chosen.add(cb.dataset.pick) : chosen.delete(cb.dataset.pick); $('pkCount').textContent = chosen.size ? `${chosen.size} selected` : ''; });
+    document.querySelectorAll('[data-pv]').forEach(b => b.onclick = () => { $('pickDlg').close(); openVersion(b.dataset.pv); $('vdlg').addEventListener('close', () => $('pickDlg').showModal(), { once: true }); });
+  };
+  $('pkq').oninput = paint;
+  $('pkClose').onclick = () => $('pickDlg').close();
+  $('pkAdd').onclick = async () => {
+    if (!chosen.size) { toast('Tick the apps to add first.', true); return; }
+    const { added } = await api(`/api/admin/challenges/${c.id}/apps`, { json: { project_ids: [...chosen] } });
+    $('pickDlg').close();
+    toast(`Added ${added} app${added === 1 ? '' : 's'}`);
+    openChallenge(c.id);
+  };
+  paint();
+  $('pickDlg').showModal();
+}
+
+// From the Student apps tab: put one app into a prompt.
+async function addToPrompt(pid) {
+  const { challenges } = await api('/api/admin/showcase');
+  const box = $('pickBody');
+  box.innerHTML = `<div class="row"><h2 style="margin:0">Add to a prompt</h2><span style="flex:1"></span><button class="btn alt sm" id="pkClose">Close</button></div>
+    ${challenges.length ? `<div style="display:grid;gap:6px">${challenges.map(c => `<button class="btn alt" style="justify-content:flex-start;white-space:normal;text-align:left" data-into="${c.id}"><b>${c.number ? 'Prompt ' + c.number : 'Prompt'}</b>&nbsp;${c.category ? '· ' + esc(c.category) + ' ·' : '·'}&nbsp;<span style="font-weight:400">${esc(c.prompt.slice(0, 90))}</span></button>`).join('')}</div>`
+      : '<p>No prompts yet. Make one in the <a href="#showcase">Showcase</a> tab first.</p>'}`;
+  $('pkClose').onclick = () => $('pickDlg').close();
+  document.querySelectorAll('[data-into]').forEach(b => b.onclick = async () => {
+    await api(`/api/admin/challenges/${b.dataset.into}/apps`, { json: { project_ids: [pid] } });
+    $('pickDlg').close();
+    toast('Added to the prompt');
+  });
+  $('pickDlg').showModal();
 }

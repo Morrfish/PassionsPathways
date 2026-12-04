@@ -7,6 +7,7 @@ import {
 } from './lib.js';
 import { MODELS, creditsFor, imageCredits, buildSystem, buildUserMessage, splitReply, applyEdits, streamBuild, quickAsk, COACH_SYSTEM, EXPLAIN_SYSTEM, useMock } from './ai.js';
 import { renderTemplate, findTemplate } from '../../js/templates.js';
+import { showcaseAdmin, studentMessages, gallery } from './showcase.js';
 
 const MAX_HTML = 150_000;
 const MAX_ASSETS = 8;
@@ -44,6 +45,7 @@ async function route(req, env, ctx) {
 
   if (p === '/api/health') return json({ ok: true, mock: useMock(env) });
   if (p.startsWith('/api/export-jobs/')) return builder(p, m, req, url, env);
+  if (p === '/api/gallery' || p.startsWith('/api/gallery/')) return gallery(p, m, req, url, env, inlineAssets);
   if (p === '/api/join' && m === 'POST') return join(req, env);
   if (p === '/api/signin' && m === 'POST') return signin(req, env);
   if (p === '/api/teacher-login' && m === 'POST') return teacherLogin(req, env);
@@ -58,12 +60,16 @@ async function route(req, env, ctx) {
   // ---------- teacher ----------
   if (p.startsWith('/api/admin/')) {
     if (me.role !== 'teacher') throw new HttpError(403, 'Only the teacher can open this page.');
+    const shown = await showcaseAdmin(p, m, req, url, env);
+    if (shown) return shown;
     return admin(p, m, req, url, env, settings, ctx);
   }
 
   // ---------- students (and the teacher trying things out) ----------
   if (me.status === 'blocked') throw new HttpError(403, 'Your access to AI Studio is paused. Talk to your teacher.');
 
+  const msg = await studentMessages(p, m, env, me);
+  if (msg) return msg;
   if (p === '/api/projects' && m === 'GET') {
     const rows = await env.DB.prepare(
       `SELECT p.id, p.title, p.template_id, p.created_at, p.updated_at,
@@ -909,6 +915,7 @@ function cleanSettings(x) {
     timezone: (() => { try { new Intl.DateTimeFormat('en', { timeZone: x.timezone }); return x.timezone; } catch { return D.timezone; } })(),
     join_code: String(x.join_code || '').trim().toUpperCase().slice(0, 20) || makeJoinCode(),
     announcement: String(x.announcement || '').trim().slice(0, 500),
+    gallery_code: String(x.gallery_code || '').trim().toUpperCase().slice(0, 20),
     require_approval: !!x.require_approval,
     exports_enabled: x.exports_enabled !== false,
     bonus_amount: n(x.bonus_amount, 0, 1000, 20),
