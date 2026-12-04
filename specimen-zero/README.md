@@ -12,9 +12,9 @@ absorb any creature smaller than you to grow — from a fly all the way up to a 
 6. **VR Arena** — endless, always unlocked. Creatures spawn forever. Grow to 4× your size and the room **expands**: everything gets bigger, you shrink back down by comparison, and you eat your way up again. Red **viruses** are bigger than you and attack. Your best size is saved.
 
 ## The symbiote
-You're a dark navy goo: a puddle with droplets, strands of tendril rising to a head with teeth and red eyes. It oozes and drips as it moves.
+You're a dark navy goo: a puddle with droplets, strands of tendril rising to a head with teeth and red eyes. It oozes and drips as it moves, and **tentacles reach out, grab the ground ahead and pull it along**. When it's still, they curl and feel around.
 - **Snack:** anything under half your size gets swallowed whole.
-- **Takeover:** anything at least half your size gets wrapped in web strands. You pour into it and become a **symbiote version** of that creature, with its markings darkened, red eyes and goo strands. You also get its powers:
+- **Takeover:** anything at least half your size gets wrapped in web strands. You pour into it and become a **symbiote version** of that creature, with its markings darkened, a rippling glossy goo surface, red eyes, goo strands, a puddle and drips underneath, and its own tentacles that keep reaching and pulling. You also get its powers:
   speed (from how fast it is), strength (predators +15%, brutes +30% bigger prey), and tough skin (take less damage).
 
 ## Danger

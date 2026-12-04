@@ -55,11 +55,33 @@
   const rig = SYMBIOTE.create(gooMat); blob.rig = rig.group; blob.group.add(rig.group);
   blob.eatT = 0; blob.lock = null; blob.dripT = 0;
   blob.formHolder = new THREE.Group(); blob.formHolder.position.y = -0.5; blob.group.add(blob.formHolder);
-  function wobbleBlob(t, dt) {
+  const gooTime = SYMBIOTE.gooify(formMat);
+  // reaching tentacles that grab the ground ahead and pull the blob along
+  const blobTent = SYMBIOTE.tentacles(gooMat, {
+    anchors: Array.from({ length: 6 }, (_, i) => { const a = i / 6 * Math.PI * 2 + 0.5; return { x: Math.sin(a) * 0.34, y: -0.36, z: Math.cos(a) * 0.34, a }; }),
+    ground: -0.5, reach: 0.95, r0: 0.04,
+  });
+  rig.group.add(blobTent.group);
+  blob.formTent = null;
+  const _lm = { mx: 0, mz: 0 };
+  function localMove() {
     const sb = speedBase() + 1e-9, c = Math.cos(blob.facing), sn = Math.sin(blob.facing);
     const vx = blob.vel.x / sb, vz = blob.vel.z / sb;
-    const lx = vx * c - vz * sn, lz = vx * sn + vz * c;
-    rig.update(t, dt || 0.016, { mx: clamp(lx, -1, 1), mz: clamp(lz, -1, 1), eat: blob.eatT > 0 || blob.lock ? 1 : 0, speed01: clamp(Math.hypot(vx, vz), 0, 1), climbing: blob.climbing });
+    _lm.mx = clamp(vx * c - vz * sn, -1, 1); _lm.mz = clamp(vx * sn + vz * c, -1, 1);
+    return _lm;
+  }
+  function wobbleBlob(t, dt) {
+    const m = localMove();
+    rig.update(t, dt || 0.016, { mx: m.mx, mz: m.mz, eat: blob.eatT > 0 || blob.lock ? 1 : 0, speed01: clamp(Math.hypot(m.mx, m.mz), 0, 1), climbing: blob.climbing });
+    tentacleTick(t, dt || 0.016);
+  }
+  function tentacleTick(t, dt) {
+    const m = localMove(), eat = blob.eatT > 0 || blob.lock ? 1 : 0;
+    const spd = Math.hypot(blob.vel.x, blob.vel.z) / Math.max(blob.size, 1e-6);
+    blob.group.updateMatrixWorld(true);
+    gooTime.value = t;
+    if (!blob.form) blobTent.update(t, dt, { parent: blob.group, mx: m.mx, mz: m.mz, climbing: blob.climbing, eat, spd });
+    else if (blob.formTent) blob.formTent.update(t, dt, { parent: blob.formHolder, mx: m.mx, mz: m.mz, climbing: blob.climbing, eat, spd });
   }
 
   // ------------------------------------------------------------------ particles
@@ -471,7 +493,7 @@
   // ------------------------------------------------------------------ forms
   function setForm(id, quiet) {
     if (id === blob.form) return;
-    if (blob.formObj) { blob.formHolder.remove(blob.formObj); blob.formObj = null; blob.formLimbs = []; }
+    if (blob.formObj) { blob.formHolder.remove(blob.formObj); blob.formObj = null; blob.formLimbs = []; blob.formTent = null; }
     blob.form = id;
     if (id) {
       const sp = spec(id), inst = instantiate(sp, formMat, true);
@@ -479,13 +501,23 @@
       const es = SYMBIOTE.eyeSpot(sp);
       for (const k of [-1, 1]) { const ey = new THREE.Mesh(eyeGeo, redEyeMat); ey.scale.setScalar(Math.max(0.035, es.w * 0.55)); ey.position.set(k * es.w, es.y, es.z); inst.g.add(ey); }
       inst.g.add(SYMBIOTE.webOver(sp, webMat, 14));
+      // goo still oozing out of it: a puddle underneath, hanging drips and living tentacles
+      const d = sp.dims, pud = new THREE.Mesh(pudGeo, gooMat);
+      pud.scale.set(d.x * 1.25 + 0.15, 0.04, d.z * 1.15 + 0.15); pud.position.y = 0.01; pud.receiveShadow = true; inst.g.add(pud);
+      for (let k = 0; k < 6; k++) {
+        const dr = new THREE.Mesh(eyeGeo, gooMat), a = k * 2.4;
+        dr.scale.set(0.05, 0.09 + (k % 3) * 0.03, 0.05); dr.position.set(Math.sin(a) * d.x * 0.35, d.y * (0.15 + (k % 2) * 0.12), Math.cos(a) * d.z * 0.35); inst.g.add(dr);
+      }
+      const big = Math.max(d.x, d.z);
+      blob.formTent = SYMBIOTE.tentacles(gooMat, { anchors: SYMBIOTE.formAnchors(sp, 5), ground: 0, reach: 0.35 + big * 0.45, r0: 0.022 + d.y * 0.012 });
+      inst.g.add(blob.formTent.group);
       blob.formObj = inst.g; blob.formLimbs = inst.limbs; blob.formHolder.add(inst.g);
     }
     blob.rig.visible = !id;
     if (!quiet) { SFX.morph(); burst(blob.pos, blob.size, 12); }
     updateFormBar();
   }
-  const eyeGeo = new THREE.SphereGeometry(0.5, 10, 8);
+  const eyeGeo = new THREE.SphereGeometry(0.5, 10, 8), pudGeo = new THREE.SphereGeometry(0.5, 28, 10);
   function cycleForm(dir) {
     const list = [null, ...save.dna];
     let i = list.indexOf(blob.form); i = (i + dir + list.length) % list.length;
@@ -732,7 +764,7 @@
     blob.group.visible = locked || !(blob.inv > 0 && Math.floor(G.time * 14) % 2 === 0);
     blob.animT += dt;
     if (!blob.form) wobbleBlob(G.time, dt);
-    else animLimbs(blob.formLimbs, blob, dt, clamp(hs / speedBase(), 0, 1.4), flying || (!blob.onGround && ab === 'flight'));
+    else { animLimbs(blob.formLimbs, blob, dt, clamp(hs / speedBase(), 0, 1.4), flying || (!blob.onGround && ab === 'flight')); tentacleTick(G.time, dt); }
   }
 
   function collideBlob(r) {
