@@ -1322,6 +1322,7 @@
 
   function loadLevel(i) {
     clearLevel();
+    blob.group.visible = true;
     G.li = i; G.L = LEVELS[i]; G.step = G.L.obj0 ? 0 : 1;
     const W = new WORLD.W(scene); G.W = W;
     WORLD.builders[G.L.id](W);
@@ -2130,7 +2131,7 @@
       if (G.state === 'card' || G.state === 'title' || G.state === 'ending') { G.time += dt; cam.yaw += dt * 0.08; wobbleBlob(G.time, dt); blob.group.position.copy(blob.pos); updateCamera(dt); }
       arrow.visible = false;
     } else { // title backdrop: slowly spinning blob
-      G.time += dt; wobbleBlob(G.time, dt);
+      G.time += dt; blob.group.visible = false;
       blob.group.position.set(0, 0, 0); blob.group.scale.setScalar(1); blob.group.rotation.y = Math.sin(G.time * 0.5) * 0.6;
       camera.position.set(0, 0.0, 2.7); camera.lookAt(0, -0.72, 0); arrow.visible = false; camera.near = 0.01; camera.far = 50; camera.updateProjectionMatrix();
       scene.background = new THREE.Color(0x140a22);
