@@ -134,7 +134,7 @@
     w.spawn('gnat', 6, 'bench'); w.spawn('fly', 5, 'bench'); w.spawn('ant', 8, 'bench'); w.spawn('ladybug', 3, 'bench'); w.spawn('spider', 1, 'bench');
     w.spawn('ant', 4, 'counter'); w.spawn('ladybug', 2, 'counter'); w.spawn('fly', 2, 'counter'); w.spawn('cricket', 2, 'counter'); w.spawn('spider', 1, 'counter');
     w.spawn('ant', 4, 'floor'); w.spawn('spider', 2, 'floor'); w.spawn('cricket', 4, 'floor'); w.spawn('roach', 6, 'floor'); w.spawn('beetle', 3, 'floor');
-    w.spawn('moth', 3, 'floor'); w.spawn('mouse', 4, 'floor'); w.spawn('hamster', 2, 'floor'); w.spawn('labrat', 1, 'floor');
+    w.spawn('moth', 3, 'floor'); w.spawn('mouse', 4, 'floor'); w.spawn('hamster', 2, 'floor'); w.spawn('labrat', 1, 'floor'); w.spawn('roomba', 1, 'floor');
     w.label('HELIX LABS', [0, 3.2, -5.9], 0.5, '#2a4a6a');
   }
 
@@ -193,6 +193,9 @@
     w.spawn('mouse', 3, 'parking'); w.spawn('pigeon', 3, 'parking'); w.spawn('cat', 1, 'parking'); w.spawn('rat', 1, 'parking');
     w.spawn('roach', 4, 'market'); w.spawn('mouse', 3, 'market'); w.spawn('sparrow', 3, 'market'); w.spawn('chihuahua', 1, 'market'); w.spawn('raccoon', 2, 'market');
     w.spawn('pigeon', 3, 'street'); w.spawn('rat', 1, 'street'); w.spawn('squirrel', 1, 'street');
+    // traffic on the cross street — don't get run over!
+    w.roads = [0]; w.laneOff = 3; w.roadAxis = 'z';
+    w.spawn('car', 3, 'street'); w.spawn('taxi', 2, 'street'); w.spawn('police', 1, 'street');
   }
 
   // ================================================================== JUNGLE
@@ -349,7 +352,7 @@
         }
       }
     }
-    w.start = [-420, 2, -420];
+    w.start = [-462, 1, -462];
     w.zone('all', -585, -585, 585, 585, 0.3, 90);
     w.zone('start', -585, -585, -300, -300, 0.3, 60);
     w.spawn('person', 25, 'start'); w.spawn('cop', 4, 'start'); w.spawn('car', 8, 'start'); w.spawn('taxi', 4, 'start');
@@ -357,5 +360,30 @@
     w.spawn('truck', 10, 'all'); w.spawn('bus', 9, 'all'); w.spawn('tank', 5, 'all'); w.spawn('heli', 4, 'all');
   }
 
-  window.WORLD = { W, builders: { lab, city, jungle, museum, metro }, rng };
+  // ================================================================== VR ARENA
+  function vr(w) {
+    const H = 32; const r = rng(77);
+    w.half = 31; w.cell = 4;
+    w.env = { bg: 0x05060f, fog: [25, 90], hemi: [0x8af0ff, 0x201040, 0.7], sun: [0xc8f0ff, 0.7], sunDir: [0.3, 1, 0.4] };
+    const grid = MODELS.canvasTex(128, 128, (g, W, Hh) => { g.fillStyle = '#080a1a'; g.fillRect(0, 0, W, Hh); g.strokeStyle = '#18d8ff'; g.lineWidth = 3; g.strokeRect(0, 0, W, Hh); g.strokeStyle = 'rgba(24,216,255,.25)'; g.lineWidth = 1; g.strokeRect(32, 32, 64, 64); });
+    w.ground(H + 10, grid, 42);
+    const wall = 0x141a3a, edge = 0x18d8ff, pink = 0xff3ad8;
+    w.box(-H - 1, 0, -H - 1, H + 1, 8, -H, wall); w.box(-H - 1, 0, H, H + 1, 8, H + 1, wall);
+    w.box(-H - 1, 0, -H, -H, 8, H, wall); w.box(H, 0, -H, H + 1, 8, H, wall);
+    for (const z of [-H + 0.01, H - 0.01]) w.prim('box', edge, [0, 7.9, z], [H * 2, 0.15, 0.05]);
+    for (const x of [-H + 0.01, H - 0.01]) w.prim('box', edge, [x, 7.9, 0], [0.05, 0.15, H * 2]);
+    // climbable platforms and steps
+    for (let i = 0; i < 14; i++) {
+      const x = (r() * 2 - 1) * 24, z = (r() * 2 - 1) * 24; if (Math.hypot(x, z) < 7) continue;
+      const wd = 2 + r() * 5, dp = 2 + r() * 5, h = 0.6 + r() * 4;
+      w.box(x - wd / 2, 0, z - dp / 2, x + wd / 2, h, z + dp / 2, 0x1a2050);
+      w.prim('box', i % 3 ? edge : pink, [x, h + 0.01, z], [wd + 0.04, 0.05, dp + 0.04]);
+    }
+    for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2; const x = Math.cos(a) * 18, z = Math.sin(a) * 18; w.post(x, z, 0.8, 0, 7, 0x1a2050); w.prim('cyl', pink, [x, 7, z], [1.8, 0.1, 1.8]); }
+    w.label('VR ARENA', [0, 6.5, -H + 0.5], 2.2, '#7ae8ff');
+    w.start = [0, 1, 0];
+    w.zone('arena', -29, -29, 29, 29, 0, 9);
+  }
+
+  window.WORLD = { W, builders: { lab, city, jungle, museum, metro, vr }, rng };
 })();

@@ -32,7 +32,13 @@
   function resize() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h); camera.aspect = w / h; camera.updateProjectionMatrix(); }
   addEventListener('resize', resize); resize();
 
-  const gooMat = new THREE.MeshPhysicalMaterial({ color: 0x120c1c, roughness: 0.16, metalness: 0.1, clearcoat: 1, clearcoatRoughness: 0.08, emissive: 0x2c0a50, emissiveIntensity: 0.55 });
+  const gooMat = new THREE.MeshPhysicalMaterial({ color: 0x1c2438, roughness: 0.13, metalness: 0.15, clearcoat: 1, clearcoatRoughness: 0.05, emissive: 0x060a16, emissiveIntensity: 1 });
+  // symbiote version of a creature: its own markings, darkened to glossy navy-black
+  const formMat = new THREE.MeshPhysicalMaterial({ vertexColors: true, color: 0x3a4460, roughness: 0.14, metalness: 0.15, clearcoat: 1, clearcoatRoughness: 0.06, emissive: 0x04060c });
+  const webMat = new THREE.MeshStandardMaterial({ color: 0x0b0f1a, roughness: 0.18, metalness: 0.35 });
+  const redEyeMat = new THREE.MeshBasicMaterial({ color: 0xff2a2a });
+  const vrMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.5, emissive: 0x0a3040, emissiveIntensity: 1, flatShading: true });
+  const virusMat = new THREE.MeshStandardMaterial({ vertexColors: true, color: 0xff9090, emissive: 0x900018, emissiveIntensity: 1, flatShading: true });
   const creatureMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.75, flatShading: true });
   const allyMat = new THREE.MeshPhysicalMaterial({ color: 0x2a1040, emissive: 0x7a2ad8, emissiveIntensity: 0.4, roughness: 0.2, clearcoat: 1 });
   const eyeMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
@@ -46,27 +52,14 @@
     form: null, formObj: null, formLimbs: [], stamina: 3, inv: 0, stun: 0, facing: 0, squash: 0, jumpBuf: 0, coyote: 0, animT: 0,
   };
   blob.group = new THREE.Group(); scene.add(blob.group);
-  const blobGeo = new THREE.SphereGeometry(0.5, 36, 26);
-  const blobBase = blobGeo.attributes.position.array.slice();
-  blob.mesh = new THREE.Mesh(blobGeo, gooMat); blob.mesh.castShadow = true; blob.group.add(blob.mesh);
-  blob.eyes = new THREE.Group(); blob.group.add(blob.eyes);
-  for (const s of [-1, 1]) {
-    const eye = new THREE.Mesh(new THREE.SphereGeometry(0.5, 16, 10), eyeMat);
-    eye.scale.set(0.2, 0.12, 0.06); eye.position.set(s * 0.15, 0.13, 0.45); eye.rotation.set(-0.25, s * 0.35, s * -0.45);
-    blob.eyes.add(eye);
-  }
+  const rig = SYMBIOTE.create(gooMat); blob.rig = rig.group; blob.group.add(rig.group);
+  blob.eatT = 0; blob.lock = null; blob.dripT = 0;
   blob.formHolder = new THREE.Group(); blob.formHolder.position.y = -0.5; blob.group.add(blob.formHolder);
-
-  function wobbleBlob(t) {
-    const p = blobGeo.attributes.position.array, mv = Math.min(1, Math.hypot(blob.vel.x, blob.vel.z) / (speedBase() + 1e-9));
-    const amp = 0.045 + mv * 0.03;
-    for (let i = 0; i < p.length; i += 3) {
-      const x = blobBase[i], y = blobBase[i + 1], z = blobBase[i + 2];
-      let d = 1 + amp * Math.sin(t * 3.1 + x * 9 + y * 4) * Math.cos(t * 2.3 + z * 8 - y * 3);
-      if (y < -0.25) d *= 1 + (-0.25 - y) * 0.6; // puddle-ish base
-      p[i] = x * d; p[i + 1] = y * d; p[i + 2] = z * d;
-    }
-    blobGeo.attributes.position.needsUpdate = true;
+  function wobbleBlob(t, dt) {
+    const sb = speedBase() + 1e-9, c = Math.cos(blob.facing), sn = Math.sin(blob.facing);
+    const vx = blob.vel.x / sb, vz = blob.vel.z / sb;
+    const lx = vx * c - vz * sn, lz = vx * sn + vz * c;
+    rig.update(t, dt || 0.016, { mx: clamp(lx, -1, 1), mz: clamp(lz, -1, 1), eat: blob.eatT > 0 || blob.lock ? 1 : 0, speed01: clamp(Math.hypot(vx, vz), 0, 1), climbing: blob.climbing });
   }
 
   // ------------------------------------------------------------------ particles
@@ -81,6 +74,11 @@
       p.v.set(rand(-1, 1), rand(0.5, 1.5) * up, rand(-1, 1)).multiplyScalar(s * 6);
       p.g = s * 30;
     }
+  }
+  function drip(pos, s) {
+    const p = parts[partIdx++ % parts.length];
+    p.m.visible = true; p.m.position.set(pos.x + rand(-0.3, 0.3) * s, pos.y - s * 0.48, pos.z + rand(-0.3, 0.3) * s);
+    p.life = 1.4; p.s = s * rand(0.06, 0.12); p.v.set(0, 0, 0); p.g = 0;
   }
   function updateParts(dt) {
     for (const p of parts) {
@@ -99,6 +97,7 @@
   }
   scene.add(arrow);
   let guideOn = true;
+  const strands = SYMBIOTE.strandPool(scene, webMat, 40); let strandIdx = 0;
 
   const exitRingMat = new THREE.MeshBasicMaterial({ color: 0xff4a4a });
   const beamMat = new THREE.MeshBasicMaterial({ color: 0x7affa0, transparent: true, opacity: 0.25, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending });
@@ -176,12 +175,22 @@
 
   // ---- helpers
   const ability = () => (blob.form ? SPECIES[blob.form].ability || null : null);
-  const eatMul = () => (ability() === 'brute' ? 1.3 : 1);
+  // every creature you take over lends you its speed, strength and toughness
+  function formStats(id) {
+    if (!id) return { spd: 1, str: 1, tough: 1 };
+    const sp = SPECIES[id];
+    let spd = sp.static ? 0.8 : clamp(sp.spd || 1, 0.6, 1.5), str = sp.aggr ? 1.15 : 1, tough = sp.aggr ? 0.6 : 1;
+    if (sp.ability === 'brute') { str = 1.3; tough = 0.5; }
+    if (sp.ability === 'dash') spd *= 1.5;
+    return { spd, str, tough };
+  }
+  const eatMul = () => formStats(blob.form).str;
   const canEat = sz => sz <= blob.size * eatMul();
   const speedBase = () => 6 * Math.pow(blob.size, 0.75);
   function fmt(m) {
     if (m < 0.01) return (m * 1000).toFixed(1) + ' mm';
     if (m < 1) return (m * 100).toFixed(m < 0.1 ? 1 : 0) + ' cm';
+    if (m >= 1000) return (m / 1000).toFixed(m < 10000 ? 2 : 0) + ' km';
     return m.toFixed(m < 10 ? 2 : 0) + ' m';
   }
   const tier = s => { for (const [lim, n] of TIERS) if (s < lim) return n; return 'World-Eater'; };
@@ -200,13 +209,14 @@
       const rm = new THREE.Mesh(rg, creatureRoof); rm.userData.own = true; gr.add(rm);
       e.obj = gr; e.limbs = []; e.hw = o.w / 2; e.hd = o.d / 2; e.h = o.h; e.baseScale = 1; e.heading = 0;
     } else {
-      const s = spec(id), inst = instantiate(s, o.ally ? allyMat : creatureMat, true);
+      const s = spec(id), inst = instantiate(s, o.ally ? allyMat : (o.mat || creatureMat), true);
       e.obj = inst.g; e.limbs = inst.limbs;
       e.size = o.size || sp.size * (sp.static ? 1 : rand(0.9, 1.1));
       e.baseScale = e.size; e.obj.scale.setScalar(e.size);
       e.hw = s.dims.x * e.size / 2; e.hd = s.dims.z * e.size / 2; e.h = s.dims.y * e.size;
     }
     e.rad = Math.max(e.hw, e.hd);
+    e.aggr = !!(sp.aggr || o.aggr);
     if ((sp.static && o.collide && !e.ally) || sp.building) {
       const sw = Math.abs(Math.sin(e.heading)) > 0.7, hw = sw ? e.hd : e.hw, hd = sw ? e.hw : e.hd;
       e.box = { min: [x - hw, y, z - hd], max: [x + hw, y + e.h, z + hd], dead: false, ent: e };
@@ -227,9 +237,9 @@
     for (let k = 0; k < 25; k++) {
       let x = rand(z.x0, z.x1), zz = rand(z.z0, z.z1), y = z.y, road = null;
       if (sp.road && G.W.roads) {
-        const R = G.W.roads, c = R[Math.floor(Math.random() * R.length)], dir = Math.random() < 0.5 ? 1 : -1;
-        if (Math.random() < 0.5) { zz = c - dir * 5; road = { h: dir > 0 ? Math.PI / 2 : -Math.PI / 2, c, axis: 'z' }; }
-        else { x = c + dir * 5; road = { h: dir > 0 ? 0 : Math.PI, c, axis: 'x' }; }
+        const R = G.W.roads, c = R[Math.floor(Math.random() * R.length)], dir = Math.random() < 0.5 ? 1 : -1, lane = G.W.laneOff || 5;
+        if (G.W.roadAxis === 'z' || (!G.W.roadAxis && Math.random() < 0.5)) { zz = c - dir * lane; road = { h: dir > 0 ? Math.PI / 2 : -Math.PI / 2, c, axis: 'z' }; }
+        else { x = c + dir * lane; road = { h: dir > 0 ? 0 : Math.PI, c, axis: 'x' }; }
         y = 0;
       }
       if (far && Math.hypot(x - blob.pos.x, zz - blob.pos.z) < far) continue;
@@ -261,15 +271,15 @@
         e.alt = lerp(e.alt, 0, Math.min(1, dt * 3));
         if (d > 4 * s + e.size) { th = Math.atan2(dx, dz); mv = base * 1.25; }
       }
-    } else if (sp.aggr && !edible && d < 8 * e.size + 4 * s && e.aggrCD <= 0) {
-      e.state = 'chase'; th = Math.atan2(dx, dz); mv = base * 0.95; e.chaseT += dt;
+    } else if (e.aggr && !edible && d < 8 * e.size + 4 * s && e.aggrCD <= 0 && !blob.lock) {
+      e.state = 'chase'; th = Math.atan2(dx, dz); mv = Math.min(base * 0.95, speedBase() * 1.15); // a sprinting symbiote can escape e.chaseT += dt;
       if (e.chaseT > 7) { e.aggrCD = 4; e.chaseT = 0; }
     } else if (edible && !e.tutorial && d < 5 * e.size + 5 * s && spooked(e, d, s, dt)) {
       e.state = 'flee'; th = Math.atan2(-dx, -dz) + Math.sin(G.time * 2 + e.animT) * 0.6; mv = base * 1.15; e.chaseT = 0;
     } else {
       e.state = 'wander'; e.chaseT = 0;
       if (e.road) {
-        th = e.road.h; mv = base;
+        th = e.road.h; mv = base * 0.6;
         if (Math.abs((e.road.axis === 'z' ? e.pos.z : e.pos.x) - e.road.c) > 9) e.road = null; // chased off the road
       } else {
         e.t -= dt;
@@ -352,28 +362,70 @@
     return best;
   }
 
+  // Taking things over: web strands shoot out, wrap the target and turn it black.
+  // Something at least half your size gets fully taken over — you become its symbiote form.
   function startAbsorb(e, by) {
     if (e.absorb || e.dead) return;
-    e.absorb = { t: 0, by, from: e.obj.position.clone(), dur: by === blob ? 0.45 : 0.6 };
-    e.obj.traverse(o => { if (o.isMesh) o.material = gooMat; });
+    const take = by === blob && !blob.lock && !e.sp.noForm && !e.sp.building && !e.sp.final && e.size >= blob.size * 0.5;
+    const a = e.absorb = { t: 0, by, from: e.obj.position.clone(), dur: take ? 1.1 : by === blob ? 0.5 : 0.6, take, st: [] };
+    e.mats = [];
+    e.obj.traverse(o => { if (o.isMesh) { const m = o.material.clone(); o.material = m; e.mats.push(m); } });
     if (e.box) e.box.dead = true;
-    if (by === blob) { SFX.eat(); burst(blob.pos, blob.size, 8); }
+    if (by === blob) {
+      SFX.eat(); blob.eatT = 0.6;
+      if (take) { blob.lock = e; blob.inv = Math.max(blob.inv, 1.3); }
+      const n = take ? 10 : 3;
+      for (let i = 0; i < n; i++) {
+        a.st.push({ m: strands.list[strandIdx++ % strands.list.length], o: new V3(rand(-0.3, 0.3), rand(-0.2, 0.35), rand(-0.3, 0.3)), p: new V3(rand(-1, 1) * e.hw, rand(0.15, 1) * e.h, rand(-1, 1) * e.hd), d: rand(0, 0.25) });
+      }
+    }
   }
-  const _tv = new V3();
+  const _tv = new V3(), _sa = new V3(), _sb = new V3();
   function updateAbsorb(e, dt) {
     const a = e.absorb; a.t += dt / a.dur; const k = Math.min(1, a.t);
-    if (a.by === blob) _tv.copy(blob.pos); else _tv.copy(a.by.obj.position).y += a.by.h * 0.5;
-    e.obj.position.lerpVectors(a.from, _tv, k * k);
-    e.obj.scale.setScalar(e.baseScale * (1 - k * 0.93));
-    e.obj.rotation.y += dt * 5;
+    const dark = Math.min(1, k * 1.5);
+    for (const m of e.mats) m.color.setRGB(lerp(1, 0.13, dark), lerp(1, 0.16, dark), lerp(1, 0.24, dark));
+    const s = blob.size;
+    if (a.take) {
+      const tp = e.obj.position;
+      _tv.set(tp.x, tp.y + Math.max(s * 0.5, e.h * 0.4), tp.z);
+      blob.pos.lerp(_tv, Math.min(1, dt * (k > 0.5 ? 8 : 2))); blob.vel.set(0, 0, 0);
+      e.obj.rotation.z = Math.sin(G.time * 45) * 0.07 * (1 - k);
+      e.obj.position.y = a.from.y + Math.abs(Math.sin(G.time * 30)) * e.size * 0.03 * (1 - k);
+    } else {
+      if (a.by === blob) _tv.copy(blob.pos); else _tv.copy(a.by.obj.position).y += a.by.h * 0.5;
+      e.obj.position.lerpVectors(a.from, _tv, k * k);
+      e.obj.scale.setScalar(e.baseScale * (1 - k * 0.93));
+      e.obj.rotation.y += dt * 5;
+    }
+    for (const st of a.st) {
+      const reach = clamp((k - st.d) * (a.take ? 3 : 4), 0, 1);
+      _sa.copy(blob.pos).addScaledVector(st.o, s);
+      const c = Math.cos(e.obj.rotation.y), sn = Math.sin(e.obj.rotation.y), sc = e.obj.scale.x / e.baseScale;
+      _sb.set(e.obj.position.x + (st.p.x * c + st.p.z * sn) * sc, e.obj.position.y + st.p.y * sc, e.obj.position.z + (-st.p.x * sn + st.p.z * c) * sc);
+      _sb.lerpVectors(_sa, _sb, reach);
+      strands.set(st.m, _sa, _sb, s * (a.take ? 0.035 : 0.025) * (1 - Math.max(0, k - 0.85) * 4));
+    }
     if (a.t >= 1) finishAbsorb(e);
   }
   function finishAbsorb(e) {
-    const by = e.absorb.by;
+    const a = e.absorb, by = a.by;
+    for (const st of a.st) st.m.visible = false;
     e.dead = true; entGroup.remove(e.obj);
     e.obj.traverse(o => { if (o.isMesh && o.userData.own) o.geometry.dispose(); });
+    for (const m of e.mats || []) m.dispose();
     if (e.respawn) G.respawnQ.push({ ...e.respawn, t: rand(6, 12) });
-    if (by === blob) { growBlob(e.size, 1); onAbsorbed(e); }
+    if (by === blob) {
+      growBlob(e.size, 1);
+      if (a.take) {
+        blob.lock = null; blob.pos.set(e.pos.x, Math.max(blob.pos.y, e.y + blob.size * 0.5), e.pos.z);
+        setForm(e.id, true); burst(blob.pos, blob.size, 16);
+        const st = formStats(e.id), ab = e.sp.ability ? ABILITIES[e.sp.ability] : null;
+        const bits = [ab ? `${ab.icon} ${ab.name}` : null, st.spd !== 1 ? `speed ×${st.spd.toFixed(1)}` : null, st.str > 1 ? `strength +${Math.round((st.str - 1) * 100)}%` : null, st.tough < 1 ? `tough skin` : null].filter(Boolean);
+        toast(`🖤 You took over the <b>${e.sp.name}</b>!${bits.length ? ' You got its ' + bits.join(', ') + '.' : ''}`, 'good', 3.5);
+      }
+      onAbsorbed(e);
+    }
     else if (!by.dead) {
       by.size = Math.min(blob.size * 0.8, Math.cbrt(by.size ** 3 + 0.5 * e.size ** 3)); by.baseScale = by.size; by.obj.scale.setScalar(by.size);
       const s = spec(by.id); by.hw = s.dims.x * by.size / 2; by.hd = s.dims.z * by.size / 2; by.h = s.dims.y * by.size; by.rad = Math.max(by.hw, by.hd);
@@ -398,31 +450,42 @@
   }
 
   // ------------------------------------------------------------------ hurt
-  function hurt(e) {
-    if (blob.inv > 0) return;
-    const brute = ability() === 'brute';
-    blob.target = Math.max(G.L.start * 0.85, blob.target * (brute ? 0.96 : 0.92));
-    blob.size = Math.min(blob.size, blob.target);
+  function hurt(e, runOver) {
+    if (blob.inv > 0 || blob.lock) return;
+    const loss = (runOver ? 0.2 : 0.1) * formStats(blob.form).tough;
+    const minS = G.L.endless ? 0.35 : G.L.start * 0.6;
+    blob.target = Math.max(minS, blob.target * (1 - loss));
+    blob.size = Math.min(blob.size, lerp(blob.size, blob.target, 0.6));
     const dx = blob.pos.x - e.pos.x, dz = blob.pos.z - e.pos.z, d = Math.hypot(dx, dz) || 1, sp = speedBase();
-    blob.vel.set(dx / d * sp * 1.4, 7 * blob.size, dz / d * sp * 1.4);
+    blob.vel.set(dx / d * sp * (runOver ? 0.8 : 1.4), (runOver ? 3 : 7) * blob.size, dz / d * sp * (runOver ? 0.8 : 1.4));
     blob.inv = 1.4; if (e.sp.stun) blob.stun = 0.8;
+    if (runOver) { blob.squash = 0.75; blob.stun = Math.max(blob.stun, 0.5); }
     const fl = $('flash'); fl.classList.remove('on'); void fl.offsetWidth; fl.classList.add('on');
-    if (!G.msgT.hurt || G.time - G.msgT.hurt > 3) { G.msgT.hurt = G.time; toast(`${e.sp.emoji} The ${e.sp.name} ${e.sp.stun ? 'zapped' : 'attacked'} you! You lost some goo.`, 'bad'); }
-    SFX.hurt(); burst(blob.pos, blob.size, 10);
+    if (!G.msgT.hurt || G.time - G.msgT.hurt > 2.5) {
+      G.msgT.hurt = G.time;
+      toast(runOver ? `${e.sp.emoji} SPLAT! You got run over by the ${e.sp.name} and lost goo!` : `${e.sp.emoji} The ${e.sp.name} ${e.sp.stun ? 'zapped' : 'attacked'} you! You got smaller.`, 'bad');
+    }
+    SFX.hurt(); burst(blob.pos, blob.size, runOver ? 18 : 10);
   }
 
   // ------------------------------------------------------------------ forms
-  function setForm(id) {
+  function setForm(id, quiet) {
     if (id === blob.form) return;
     if (blob.formObj) { blob.formHolder.remove(blob.formObj); blob.formObj = null; blob.formLimbs = []; }
     blob.form = id;
     if (id) {
-      const inst = instantiate(spec(id), gooMat, true);
+      const sp = spec(id), inst = instantiate(sp, formMat, true);
+      // glowing red eyes and webbing strands make it the symbiote version of the creature
+      const es = SYMBIOTE.eyeSpot(sp);
+      for (const k of [-1, 1]) { const ey = new THREE.Mesh(eyeGeo, redEyeMat); ey.scale.setScalar(Math.max(0.035, es.w * 0.55)); ey.position.set(k * es.w, es.y, es.z); inst.g.add(ey); }
+      inst.g.add(SYMBIOTE.webOver(sp, webMat, 14));
       blob.formObj = inst.g; blob.formLimbs = inst.limbs; blob.formHolder.add(inst.g);
     }
-    blob.mesh.visible = !id; blob.eyes.visible = !id;
-    SFX.morph(); burst(blob.pos, blob.size, 12); updateFormBar();
+    blob.rig.visible = !id;
+    if (!quiet) { SFX.morph(); burst(blob.pos, blob.size, 12); }
+    updateFormBar();
   }
+  const eyeGeo = new THREE.SphereGeometry(0.5, 10, 8);
   function cycleForm(dir) {
     const list = [null, ...save.dna];
     let i = list.indexOf(blob.form); i = (i + dir + list.length) % list.length;
@@ -535,7 +598,7 @@
       G.W.group.traverse(o => { if (o.isMesh && o.geometry) o.geometry.dispose(); if (o.isSprite) { o.material.map.dispose(); o.material.dispose(); } });
     }
     for (const e of G.ents) { entGroup.remove(e.obj); e.obj.traverse(o => { if (o.isMesh && o.userData.own) o.geometry.dispose(); }); }
-    G.ents = []; G.boxes = []; G.respawnQ = []; G.exhibits = 0; G.exit = null; G.exitOpen = false; G.ended = false;
+    G.ents = []; G.boxes = []; G.respawnQ = []; blob.lock = null; for (const m of strands.list) m.visible = false; G.exhibits = 0; G.exit = null; G.exitOpen = false; G.ended = false;
   }
 
   function loadLevel(i) {
@@ -563,7 +626,10 @@
       else makeEnt(p.sp, p.x, p.y, p.z, { heading: p.heading, collide: p.collide, zone: SPECIES[p.sp].static ? null : nearestZone(p), tutorial: p.tutorial });
     }
     buildGrid();
-    for (const r of W.spawns) for (let k = 0; k < r.n; k++) spawnIn(r.sp, r.zone, SPECIES[r.sp].aggr ? blob.size * 30 : 0, true);
+    G.vr = G.L.endless ? { stage: 0, exp: 0, spawnT: 0 } : null;
+    if (G.vr) for (let k = 0; k < 40; k++) vrSpawn(true);
+    else for (const r of W.spawns) for (let k = 0; k < r.n; k++) spawnIn(r.sp, r.zone, SPECIES[r.sp].aggr || SPECIES[r.sp].road ? blob.size * 30 : 0, true);
+    $('board').classList.toggle('hide', !!G.L.endless);
     // allies carried over from the museum
     if (G.L.id === 'metro') for (const id of save.allies || []) { const a = makeEnt(id, blob.pos.x + rand(-8, 8), W.zones.all.y, blob.pos.z + rand(-8, 8), { ally: true, size: blob.size * 0.6, zone: W.zones.all }); a.alt = 0; }
     // labels
@@ -605,9 +671,9 @@
   // ------------------------------------------------------------------ main update
   const _d = new V3(), _t = new V3(), _c = new V3();
   function updateBlob(dt) {
-    const s = blob.size, r = s / 2, ab = ability();
+    const s = blob.size, r = s / 2, ab = ability(), locked = !!blob.lock;
     let ix = 0, iz = 0;
-    if (blob.stun <= 0) {
+    if (blob.stun <= 0 && !locked) {
       if (keys.KeyW || keys.ArrowUp) iz -= 1; if (keys.KeyS || keys.ArrowDown) iz += 1;
       if (keys.KeyA || keys.ArrowLeft) ix -= 1; if (keys.KeyD || keys.ArrowRight) ix += 1;
     }
@@ -616,7 +682,9 @@
     const fx = -Math.sin(cam.yaw), fz = -Math.cos(cam.yaw), rx = Math.cos(cam.yaw), rz = -Math.sin(cam.yaw);
     const dx = rx * ix + fx * -iz, dz = rz * ix + fz * -iz;
     const sprint = keys.ShiftLeft || keys.ShiftRight;
-    const speed = speedBase() * (sprint ? 1.5 : 1) * (ab === 'dash' ? 1.6 : 1);
+    const speed = speedBase() * (sprint ? 1.5 : 1) * formStats(blob.form).spd;
+    let flying = false;
+    if (!locked) {
     const acc = blob.onGround || blob.climbing ? 12 : 3.5;
     blob.vel.x += (dx * speed - blob.vel.x) * Math.min(1, acc * dt);
     blob.vel.z += (dz * speed - blob.vel.z) * Math.min(1, acc * dt);
@@ -628,7 +696,7 @@
       if (blob.climbing && blob.wallN) { blob.vel.x += blob.wallN.x * speed * 0.8; blob.vel.z += blob.wallN.z * speed * 0.8; }
       blob.climbing = false; SFX.jump(); blob.squash = -0.25;
     }
-    const flying = ab === 'flight' && keys.Space && !blob.onGround && blob.stamina > 0 && !blob.climbing;
+    flying = ab === 'flight' && keys.Space && !blob.onGround && blob.stamina > 0 && !blob.climbing;
     if (flying) { blob.vel.y = lerp(blob.vel.y, speed * 0.55, Math.min(1, dt * 4)); blob.stamina -= dt; }
     else if (blob.climbing) { blob.vel.y = speed * (ab === 'cling' ? 1.1 : 0.55); }
     else blob.vel.y -= g * dt;
@@ -644,28 +712,27 @@
     if (blob.wallN && il > 0 && !blob.onGround) blob.climbing = (dx * -blob.wallN.x + dz * -blob.wallN.z) > 0.3;
     else if (blob.wallN && il > 0 && blob.onGround && (dx * -blob.wallN.x + dz * -blob.wallN.z) > 0.3) blob.climbing = true;
     if (blob.climbing) { blob.vel.x -= blob.wallN.x * speed * 0.3; blob.vel.z -= blob.wallN.z * speed * 0.3; }
+    }
     // facing
     const hs = Math.hypot(blob.vel.x, blob.vel.z);
     if (hs > speedBase() * 0.15 && !blob.climbing) blob.facing = angLerp(blob.facing, Math.atan2(blob.vel.x, blob.vel.z), Math.min(1, dt * 10));
     else if (blob.climbing) blob.facing = angLerp(blob.facing, Math.atan2(-blob.wallN.x, -blob.wallN.z), Math.min(1, dt * 10));
-    blob.inv -= dt; blob.stun -= dt;
+    blob.inv -= dt; blob.stun -= dt; blob.eatT -= dt;
+    blob.dripT -= dt;
+    if (blob.dripT < 0 && hs > speedBase() * 0.3 && blob.onGround) { blob.dripT = 0.14; drip(blob.pos, s); }
     // size smoothing
     blob.size = lerp(blob.size, blob.target, Math.min(1, dt * 2.5));
     // visuals
     blob.squash = lerp(blob.squash, 0, Math.min(1, dt * 8));
     const sq = blob.squash, ss = blob.size;
     blob.group.position.copy(blob.pos);
-    if (blob.form) { blob.group.scale.set(ss, ss, ss); }
-    else blob.group.scale.set(ss * (1 + sq * 0.6), ss * (1 - sq), ss * (1 + sq * 0.6));
+    blob.group.scale.set(ss * (1 + sq * 0.6), ss * Math.max(0.2, 1 - sq), ss * (1 + sq * 0.6));
     blob.group.rotation.y = blob.facing;
     blob.group.rotation.x = blob.climbing ? -0.5 : 0;
-    blob.group.visible = !(blob.inv > 0 && Math.floor(G.time * 14) % 2 === 0);
+    blob.group.visible = locked || !(blob.inv > 0 && Math.floor(G.time * 14) % 2 === 0);
     blob.animT += dt;
-    if (!blob.form) {
-      wobbleBlob(G.time);
-      const blink = (G.time % 4.2) < 0.12 ? 0.15 : 1;
-      blob.eyes.children.forEach(e => (e.scale.y = 0.12 * blink));
-    } else animLimbs(blob.formLimbs, blob, dt, clamp(hs / speedBase(), 0, 1.4), flying || (!blob.onGround && ab === 'flight'));
+    if (!blob.form) wobbleBlob(G.time, dt);
+    else animLimbs(blob.formLimbs, blob, dt, clamp(hs / speedBase(), 0, 1.4), flying || (!blob.onGround && ab === 'flight'));
   }
 
   function collideBlob(r) {
@@ -698,6 +765,7 @@
   }
 
   function interactions() {
+    if (blob.lock || (G.vr && G.vr.exp > 0)) return;
     const s = blob.size, r = s / 2, p = blob.pos;
     for (const e of G.ents) {
       if (e.dead || e.absorb || e.ally) continue;
@@ -710,7 +778,8 @@
         if (canEat(e.size)) startAbsorb(e, blob);
         else {
           const push = reach - hd; p.x += dx / hd * push; p.z += dz / hd * push;
-          if (e.sp.aggr) hurt(e);
+          if (e.aggr) hurt(e, !!e.sp.road || e.id === 'tank');
+          else if (e.sp.road && e.mv > 0) hurt(e, true);
         }
       }
     }
@@ -746,6 +815,49 @@
     }
   }
 
+  // ------------------------------------------------------------------ VR arena (endless)
+  const VR_POOL = Object.keys(SPECIES).filter(id => !SPECIES[id].static && !SPECIES[id].building && !SPECIES[id].final);
+  function vrSpawn(initial) {
+    const z = G.W.zones.arena, S = blob.target, id = VR_POOL[Math.floor(Math.random() * VR_POOL.length)];
+    const r = Math.random(), size = r < 0.62 ? S * rand(0.2, 0.85) : r < 0.86 ? S * rand(1.1, 1.8) : S * rand(1.8, 3.2);
+    const virus = size > S && Math.random() < 0.5;
+    for (let k = 0; k < 20; k++) {
+      const x = rand(z.x0, z.x1), zz = rand(z.z0, z.z1);
+      if (Math.hypot(x - blob.pos.x, zz - blob.pos.z) < 5 * S + size) continue;
+      if (blockedAt(x, zz, 0, size * 0.35, size * 0.5)) continue;
+      const e = makeEnt(id, x, 0, zz, { zone: z, size, aggr: virus, mat: virus ? virusMat : vrMat });
+      e.spawnT = initial ? 1 : 0; if (!initial) e.obj.scale.setScalar(0.001);
+      return e;
+    }
+    return null;
+  }
+  function updateVR(dt) {
+    const V = G.vr;
+    for (const e of G.ents) if (!e.dead && !e.absorb && e.spawnT != null && e.spawnT < 0.6) { e.spawnT += dt; e.obj.scale.setScalar(e.baseScale * Math.min(1, e.spawnT / 0.6)); }
+    if (V.exp > 0) {
+      V.exp -= dt;
+      for (const e of G.ents) if (!e.dead && !e.absorb) e.obj.scale.multiplyScalar(Math.max(0, 1 - dt * 2.5));
+      if (V.exp <= 0) {
+        for (const e of G.ents) if (!e.dead && !e.absorb) { e.dead = true; entGroup.remove(e.obj); }
+        G.ents = G.ents.filter(e => !e.dead);
+        for (let k = 0; k < 40; k++) vrSpawn(true);
+      }
+      return;
+    }
+    let alive = 0; for (const e of G.ents) if (!e.dead) alive++;
+    V.spawnT -= dt;
+    if (alive < 42 && V.spawnT <= 0) { vrSpawn(false); V.spawnT = 0.2; }
+    for (const e of G.ents) if (!e.dead && !e.absorb && e.size < blob.size * 0.06) { e.dead = true; entGroup.remove(e.obj); }
+    if (blob.size >= 3.98 && !blob.lock) {
+      V.stage++; V.exp = 1.6; blob.target /= 4;
+      const real = blob.target * Math.pow(4, V.stage);
+      if (real > (save.vrBest || 0)) { save.vrBest = real; store(); }
+      SFX.goal();
+      const fl = $('flash'); fl.classList.remove('on', 'vr'); void fl.offsetWidth; fl.classList.add('on', 'vr');
+      toast(`⚡ <b>THE ROOM IS EXPANDING!</b> ⚡<br>Stage ${V.stage + 1}: everything just got 4× bigger. Eat to grow again!`, 'dna', 4);
+      updateObjective();
+    }
+  }
   function updateRespawns(dt) {
     for (let i = G.respawnQ.length - 1; i >= 0; i--) {
       const q = G.respawnQ[i]; q.t -= dt;
@@ -825,13 +937,22 @@
   // ------------------------------------------------------------------ HUD
   function updateHUD() {
     const s = blob.size, L = G.L;
+    let k;
+    if (L.endless) {
+      const mult = Math.pow(4, G.vr.stage), real = blob.target * mult;
+      $('sizeVal').textContent = fmt(real); $('tierVal').textContent = tier(real);
+      $('lvlName').textContent = `${L.num}. ${L.name} · Stage ${G.vr.stage + 1}`;
+      k = clamp(Math.log(Math.max(1, blob.size)) / Math.log(4), 0, 1);
+      $('progFill').style.width = (k * 100).toFixed(1) + '%';
+      $('progGoal').textContent = 'Room expands at ' + fmt(4 * mult);
+    } else {
     $('sizeVal').textContent = fmt(s);
     $('tierVal').textContent = tier(s);
-    let k;
     if (L.final) { const tower = G.ents.find(e => e.sp.final && !e.dead); k = tower ? clamp(Math.log(s / L.start) / Math.log(tower.size / eatMul() / L.start), 0, 1) : 1; }
     else k = clamp(Math.log(s / L.start) / Math.log(L.goal / L.start), 0, 1);
     $('progFill').style.width = (k * 100).toFixed(1) + '%';
     $('progGoal').textContent = L.final ? 'Sky Tower 125 m' : 'Goal ' + fmt(L.goal);
+    }
     // stamina
     const showSt = ability() === 'flight';
     $('stamina').classList.toggle('hide', !showSt);
@@ -847,6 +968,7 @@
   function updateObjective() {
     const L = G.L; let h = G.step === 0 && L.obj0 ? L.obj0 : L.obj;
     if (L.needExhibits) h += `<div class="sub">Exhibits: <b>${G.exhibits}/${L.needExhibits}</b></div>`;
+    if (L.endless) h += `<div class="sub">Best size ever: <b>${fmt(save.vrBest || 1)}</b></div>`;
     if (G.exitOpen) h = `<b>Exit open!</b> Get to the ${L.exitLabel.toLowerCase()}.`;
     $('objective').innerHTML = h;
   }
@@ -860,7 +982,7 @@
       if (sp.building) { const bs = G.ents.filter(e => e.id === 'building' && !e.dead).map(e => e.size); sz = bs.length ? Math.min(...bs) : 40; }
       const got = save.dna.includes(id), ok = canEat(sz);
       const ab = sp.ability ? ABILITIES[sp.ability].icon : '';
-      h += `<div class="row ${ok ? 'ok' : 'no'} ${got ? 'got' : ''}"><span class="em">${sp.emoji}</span><span class="nm">${sp.name}${sp.aggr ? ' <i title="bites back">⚠️</i>' : ''}</span><span class="ab">${ab}</span><span class="sz">${ok ? (got ? '✓' : 'EAT') : '🔒 ' + fmt(sz / eatMul())}</span></div>`;
+      h += `<div class="row ${ok ? 'ok' : 'no'} ${got ? 'got' : ''}"><span class="em">${sp.emoji}</span><span class="nm">${sp.name}${sp.aggr || sp.road ? ' <i title="can hurt you">⚠️</i>' : ''}</span><span class="ab">${ab}</span><span class="sz">${ok ? (got ? '✓' : 'EAT') : '🔒 ' + fmt(sz / eatMul())}</span></div>`;
     }
     $('boardList').innerHTML = h;
   }
@@ -868,7 +990,8 @@
   function updateFormBar() {
     const f = blob.form ? SPECIES[blob.form] : null;
     const ab = f && f.ability ? ABILITIES[f.ability] : null;
-    $('formNow').innerHTML = f ? `<span class="em">${f.emoji}</span><div><b>${f.name} form</b><small>${ab ? ab.icon + ' ' + ab.name + ': ' + ab.desc : 'No special ability — just looks cool'}</small></div>` : `<span class="em blobem"></span><div><b>Blob form</b><small>Climb any wall · cover anything smaller than you</small></div>`;
+    const fs = formStats(blob.form), stx = [fs.spd !== 1 ? `Speed ×${fs.spd.toFixed(1)}` : '', fs.str > 1 ? `Strength +${Math.round((fs.str - 1) * 100)}%` : '', fs.tough < 1 ? 'Tough skin' : ''].filter(Boolean).join(' · ');
+    $('formNow').innerHTML = f ? `<span class="em">${f.emoji}</span><div><b>Symbiote ${f.name}</b><small>${ab ? ab.icon + ' ' + ab.name + ': ' + ab.desc : 'No special ability'}${stx ? '<br>' + stx : ''}</small></div>` : `<span class="em blobem"></span><div><b>Blob form</b><small>Climb any wall · cover anything smaller than you</small></div>`;
     const order = ['flight', 'leap', 'dash', 'cling', 'brute'];
     $('abilSlots').innerHTML = order.map((a, i) => {
       const has = save.dna.some(d => SPECIES[d].ability === a), on = ab && f.ability === a;
@@ -896,7 +1019,7 @@
       const d = Math.hypot(e.pos.x - blob.pos.x, e.pos.z - blob.pos.z); if (d > range) continue;
       if (e.size < s * (s > 5 ? 0.12 : 0.05)) continue;
       const ok = canEat(e.size);
-      plot(e.pos.x, e.pos.z, e.ally ? '#c88aff' : ok ? '#6aff7a' : e.sp.aggr ? '#ff4a4a' : 'rgba(255,255,255,.45)', e.sp.final ? 6 : ok ? 3 : 3.5);
+      plot(e.pos.x, e.pos.z, e.ally ? '#c88aff' : ok ? '#6aff7a' : e.aggr ? '#ff4a4a' : 'rgba(255,255,255,.45)', e.sp.final ? 6 : ok ? 3 : 3.5);
     }
     if (G.exit) plot(G.exit.pos.x, G.exit.pos.z, G.exitOpen ? '#5aff8a' : '#ff8a4a', 5.5);
     rg.fillStyle = '#e8d0ff'; rg.beginPath(); rg.moveTo(R, R - 7); rg.lineTo(R - 5, R + 5); rg.lineTo(R + 5, R + 5); rg.fill();
@@ -945,7 +1068,7 @@
   }
   function showEnding() {
     G.state = 'ending'; releasePointer(); SFX.goal();
-    save.maxLevel = Math.max(save.maxLevel, LEVELS.length - 1); save.won = true; store();
+    save.maxLevel = Math.max(save.maxLevel, 4); save.won = true; store();
     $('endStats').innerHTML = `<div><b>${fmt(blob.size)}</b>final size</div><div><b>${save.dna.length}/${Object.keys(SPECIES).length}</b>species absorbed</div><div><b>${tier(blob.size)}</b>rank</div>`;
     show('ending');
   }
@@ -953,8 +1076,9 @@
     G.jFrom = from || G.state; G.state = 'journal'; releasePointer();
     let h = '';
     for (const L of LEVELS) {
+      if (!JOURNAL[L.id]) continue;
       h += `<h3>${L.num}. ${L.name}</h3><div class="jgrid">`;
-      for (const id of JOURNAL[L.id]) {
+      for (const id of JOURNAL[L.id] || []) {
         const sp = SPECIES[id], got = save.dna.includes(id), ab = sp.ability ? ABILITIES[sp.ability] : null;
         h += got ? `<div class="jc got"><div class="em">${sp.emoji}</div><b>${sp.name}</b><small>${sp.building ? 'varies' : fmt(sp.size)}${ab ? ' · ' + ab.icon + ' ' + ab.name : ''}</small><p>${sp.fact}</p></div>`
           : `<div class="jc"><div class="em q">❓</div><b>???</b><small>${sp.building ? 'big' : fmt(sp.size)}</small><p>Absorb it to learn more.</p></div>`;
@@ -970,7 +1094,7 @@
     G.state = 'play'; show(null); last = performance.now();
   }
   const JOURNAL = {
-    lab: ['gnat', 'ant', 'fly', 'ladybug', 'spider', 'cricket', 'roach', 'beetle', 'moth', 'mouse', 'hamster', 'labrat'],
+    lab: ['gnat', 'ant', 'fly', 'ladybug', 'spider', 'cricket', 'roach', 'beetle', 'moth', 'mouse', 'hamster', 'labrat', 'roomba'],
     city: ['sparrow', 'rat', 'pigeon', 'squirrel', 'chihuahua', 'cat', 'raccoon', 'dog'],
     jungle: ['frog', 'gecko', 'toucan', 'parrot', 'monkey', 'sloth', 'capybara', 'snake', 'jaguar', 'gorilla', 'croc'],
     museum: ['kid', 'visitor', 'scientist', 'janitor', 'guard', 'mammoth', 'trex'],
@@ -981,21 +1105,22 @@
     const lv = $('levelPick'); lv.innerHTML = '';
     LEVELS.forEach((L, i) => {
       const b = document.createElement('button'); b.className = 'lvl' + (i <= save.maxLevel ? '' : ' locked');
-      b.innerHTML = `<span>${L.num}</span>${L.name}`; b.disabled = i > save.maxLevel;
+      b.innerHTML = `<span>${L.num}</span>${L.name}`; b.disabled = i > save.maxLevel && !L.endless; if (L.endless) b.className = 'lvl vr';
       b.onclick = () => { audio(); loadLevel(i); };
       lv.appendChild(b);
     });
     $('btnContinue').classList.toggle('hide', save.maxLevel === 0 && save.dna.length === 0);
-    $('btnContinue').textContent = `Continue — ${LEVELS[Math.min(save.maxLevel, LEVELS.length - 1)].name}`;
+    $('btnContinue').textContent = `Continue — ${LEVELS[Math.min(save.maxLevel, 4)].name}`;
     $('titleDna').textContent = save.dna.length ? `${save.dna.length} species absorbed so far` : '';
   }
   $('btnNew').onclick = () => {
     const bn = $('btnNew');
     if (save.dna.length && !bn.dataset.armed) { bn.dataset.armed = '1'; bn.textContent = 'Click again to erase DNA'; setTimeout(() => { delete bn.dataset.armed; bn.textContent = 'New Game'; }, 3000); return; }
     delete bn.dataset.armed; bn.textContent = 'New Game';
-    save = { maxLevel: 0, dna: [], allies: [] }; store(); blob.form = null; if (blob.formObj) { blob.formHolder.remove(blob.formObj); blob.formObj = null; } blob.mesh.visible = blob.eyes.visible = true; audio(); loadLevel(0);
+    save = { maxLevel: 0, dna: [], allies: [] }; store(); blob.form = null; if (blob.formObj) { blob.formHolder.remove(blob.formObj); blob.formObj = null; } blob.rig.visible = true; audio(); loadLevel(0);
   };
-  $('btnContinue').onclick = () => { audio(); loadLevel(Math.min(save.maxLevel, LEVELS.length - 1)); };
+  $('btnContinue').onclick = () => { audio(); loadLevel(Math.min(save.maxLevel, 4)); };
+  $('btnEndVR').onclick = () => { audio(); loadLevel(LEVELS.findIndex(l => l.endless)); };
   $('btnResume').onclick = resume;
   $('btnJournal').onclick = () => { openJournal('pause'); };
   $('btnQuit').onclick = () => { G.state = 'title'; buildTitle(); show('title'); };
@@ -1017,6 +1142,7 @@
       interactions();
       updateExit(dt);
       updateRespawns(dt);
+      if (G.vr) updateVR(dt);
       updateParts(dt);
       updateCamera(dt);
       updateGuide(dt);
@@ -1024,12 +1150,12 @@
       boardT -= dt; if (boardT < 0) { boardT = 0.5; updateBoard(); }
       for (const p of G.W.pedestals) if (p.ring) p.ring.visible = !p.sp;
     } else if (G.W) {
-      if (G.state === 'card' || G.state === 'title' || G.state === 'ending') { G.time += dt; cam.yaw += dt * 0.08; wobbleBlob(G.time); blob.group.position.copy(blob.pos); updateCamera(dt); }
+      if (G.state === 'card' || G.state === 'title' || G.state === 'ending') { G.time += dt; cam.yaw += dt * 0.08; wobbleBlob(G.time, dt); blob.group.position.copy(blob.pos); updateCamera(dt); }
       arrow.visible = false;
     } else { // title backdrop: slowly spinning blob
-      G.time += dt; wobbleBlob(G.time);
+      G.time += dt; wobbleBlob(G.time, dt);
       blob.group.position.set(0, 0, 0); blob.group.scale.setScalar(1); blob.group.rotation.y = Math.sin(G.time * 0.5) * 0.6;
-      camera.position.set(0, 0.1, 2.6); camera.lookAt(0, -0.55, 0); arrow.visible = false; camera.near = 0.01; camera.far = 50; camera.updateProjectionMatrix();
+      camera.position.set(0, 0.0, 2.7); camera.lookAt(0, -0.72, 0); arrow.visible = false; camera.near = 0.01; camera.far = 50; camera.updateProjectionMatrix();
       scene.background = new THREE.Color(0x140a22);
       sun.position.set(2, 3, 2); sun.target.position.set(0, 0, 0);
     }

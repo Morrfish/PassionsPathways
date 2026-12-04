@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--ink:#140a22;--ink2:#22123a;--goo:#7a2ad8;--goo2:#b77aff;--glow:#d8b8ff;--ok:#6aff7a;--bad:#ff5a5a;--sun:#ffe14a;--font:'Fredoka','Trebuchet MS',system-ui,sans-serif}
+:root{--ink:#0c1020;--ink2:#1a2238;--goo:#3a4a8a;--goo2:#8aa8ff;--glow:#c8d4ff;--ok:#6aff7a;--bad:#ff5a5a;--sun:#ffe14a;--font:'Fredoka','Trebuchet MS',system-ui,sans-serif}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;overflow:hidden;background:var(--ink);font-family:var(--font);color:#fff;user-select:none;-webkit-user-select:none}
 #game canvas{display:block}
@@ -51,8 +51,8 @@ kbd{display:inline-block;min-width:1.6em;padding:1px 6px;margin:0 2px;border-rad
 #formBar{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);display:flex;align-items:center;gap:14px;padding:8px 14px}
 #formNow{display:flex;align-items:center;gap:10px;min-width:280px;max-width:360px}
 #formNow .em{font-size:32px;width:40px;text-align:center}
-#formNow .blobem{width:34px;height:30px;border-radius:50% 50% 46% 46%;background:radial-gradient(circle at 35% 30%,#5a3a8a,#120c1c 60%);box-shadow:0 0 12px #7a2ad8;position:relative}
-#formNow .blobem:before,#formNow .blobem:after{content:'';position:absolute;top:9px;width:9px;height:5px;background:#fff;border-radius:50%}
+#formNow .blobem{width:34px;height:30px;border-radius:50% 50% 46% 46%;background:radial-gradient(circle at 35% 30%,#4a5a80,#0c1020 60%);box-shadow:0 0 12px #3a4a8a;position:relative}
+#formNow .blobem:before,#formNow .blobem:after{content:'';position:absolute;top:10px;width:6px;height:6px;background:#ff2a2a;border-radius:50%;box-shadow:0 0 6px #ff2a2a}
 #formNow .blobem:before{left:7px;transform:rotate(25deg)}#formNow .blobem:after{right:7px;transform:rotate(-25deg)}
 #formNow b{display:block;font-size:15px}
 #formNow small{display:block;font-size:12px;opacity:.8;line-height:1.25}
@@ -75,6 +75,8 @@ kbd{display:inline-block;min-width:1.6em;padding:1px 6px;margin:0 2px;border-rad
 @keyframes tin{from{opacity:0;transform:translateY(-10px) scale(.95)}}
 #flash{position:fixed;inset:0;pointer-events:none;box-shadow:inset 0 0 120px 30px rgba(255,40,40,.0)}
 #flash.on{animation:fl .6s}
+#flash.on.vr{animation:flv 1.2s}
+@keyframes flv{0%{box-shadow:inset 0 0 160px 80px rgba(24,216,255,.85)}100%{box-shadow:inset 0 0 120px 30px rgba(24,216,255,0)}}
 @keyframes fl{0%{box-shadow:inset 0 0 120px 40px rgba(255,40,40,.75)}100%{box-shadow:inset 0 0 120px 30px rgba(255,40,40,0)}}
 
 /* ---------- screens ---------- */
@@ -91,6 +93,8 @@ kbd{display:inline-block;min-width:1.6em;padding:1px 6px;margin:0 2px;border-rad
 .lvl{padding:7px 12px;border-radius:11px;background:rgba(255,255,255,.1);font-size:15px;display:flex;align-items:center;gap:7px}
 .lvl span{width:22px;height:22px;border-radius:50%;background:var(--goo);display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:700}
 .lvl.locked{opacity:.35;cursor:not-allowed}
+.lvl.vr{background:linear-gradient(90deg,rgba(24,216,255,.25),rgba(255,58,216,.25));box-shadow:0 0 12px rgba(24,216,255,.35)}
+.lvl.vr span{background:#18b8e8}
 .lvl.locked span:after{content:''}
 #titleDna{font-size:14px;opacity:.75}
 .small{font-size:13px;opacity:.65}
@@ -196,6 +200,7 @@ kbd{display:inline-block;min-width:1.6em;padding:1px 6px;margin:0 2px;border-rad
     <div id="endStats"></div>
     <div class="btns">
       <button class="btn" id="btnRoam">Keep roaming the city</button>
+      <button class="btn" id="btnEndVR">Try the VR Arena ⚡</button>
       <button class="btn alt" id="btnEndTitle">Title screen</button>
     </div>
   </div>
@@ -204,6 +209,7 @@ kbd{display:inline-block;min-width:1.6em;padding:1px 6px;margin:0 2px;border-rad
 <script src="js/three.min.js"></script>
 <script src="js/models.js"></script>
 <script src="js/data.js"></script>
+<script src="js/symbiote.js"></script>
 <script src="js/world.js"></script>
 <script src="js/game.js"></script>
 </body>

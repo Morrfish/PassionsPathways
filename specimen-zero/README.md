@@ -9,6 +9,19 @@ absorb any creature smaller than you to grow — from a fly all the way up to a 
 3. **The Jungle** — river, temple ruins, frogs, macaws, monkeys, jaguars, gorillas and crocodiles. Sneak into the research crate.
 4. **The Museum** — the **Hall of Forms**: stand on a pedestal and press **E** to recreate a creature you absorbed. Each exhibit comes alive as a goo replica that hunts for you.
 5. **The Metropolis** — people, cars, buses, tanks, helicopters, houses and skyscrapers. Absorb the **Sky Tower** to win.
+6. **VR Arena** — endless, always unlocked. Creatures spawn forever. Grow to 4× your size and the room **expands**: everything gets bigger, you shrink back down by comparison, and you eat your way up again. Red **viruses** are bigger than you and attack. Your best size is saved.
+
+## The symbiote
+You're a dark navy goo: a puddle with droplets, strands of tendril rising to a head with teeth and red eyes. It oozes and drips as it moves.
+- **Snack:** anything under half your size gets swallowed whole.
+- **Takeover:** anything at least half your size gets wrapped in web strands. You pour into it and become a **symbiote version** of that creature, with its markings darkened, red eyes and goo strands. You also get its powers:
+  speed (from how fast it is), strength (predators +15%, brutes +30% bigger prey), and tough skin (take less damage).
+
+## Danger
+- **Predators** bigger than you (⚠️ on the creature list) chase and bite you, and you shrink.
+- **Traffic**: cars, taxis and buses on city roads run you over. *SPLAT.* You lose a big chunk of size and get stunned.
+- A **robot vacuum** patrols the lab floor.
+- After a hit you're invincible for a moment. Sprint (Shift) to escape a chaser.
 
 ## Controls
 - **WASD** move · **Mouse** look (click to lock the pointer, or drag) · **Wheel** zoom

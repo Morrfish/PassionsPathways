@@ -24,6 +24,7 @@
     moth: { name: 'Moth', emoji: '🦋', size: 0.06, fly: true, spd: 1.2, ability: 'flight', build: B.bug({ body: 0x8a7a60, wing: 0xb8a888, wings: true, ant: true }), fact: 'Moths use the moon to steer at night.' },
     mouse: { name: 'Lab Mouse', emoji: '🐁', size: 0.09, spd: 1.2, build: B.quad({ body: [0.3, 0.28, 0.6], leg: 0.08, col: 0xf2f0ec, head: 0.3, snout: 0.22, ears: 'round', earc: 0xf4b8c0, tail: 'thin', tailLen: 0.7, tailUp: -0.1, tailc: 0xf4b8c0 }), fact: 'Mice talk to each other in squeaks too high for us to hear.' },
     hamster: { name: 'Hamster', emoji: '🐹', size: 0.11, spd: 0.8, build: B.quad({ body: [0.55, 0.45, 0.65], leg: 0.06, col: 0xe0a55a, belly: 0xfff2dc, head: 0.42, snout: 0.15, ears: 'round', earc: 0xf0b0a0 }), fact: 'Hamsters stuff food in cheek pouches that reach their shoulders.' },
+    roomba: { name: 'Robot Vacuum', emoji: '🤖', size: 0.34, spd: 0.35, aggr: true, build: B.roomba({}), fact: 'Robot vacuums map a room with bump sensors and lasers.' },
     labrat: { name: 'Lab Rat', emoji: '🐀', size: 0.24, spd: 0.85, aggr: true, build: B.quad({ body: [0.3, 0.28, 0.65], leg: 0.08, col: 0x9a9a98, head: 0.3, snout: 0.25, ears: 'round', earc: 0xe0a0a8, tail: 'thin', tailLen: 0.8, tailUp: -0.1, tailc: 0xe0a0a8 }), fact: 'Rats laugh when they are tickled.' },
 
     // ---------------------------------------------------------------- CITY
@@ -64,12 +65,12 @@
     car: { name: 'Car', emoji: '🚗', size: 4.5, spd: 1.2, road: true, ability: 'dash', build: B.car({ col: 0x2a6ad8 }), fact: 'There are over 1.4 billion cars in the world.' },
     taxi: { name: 'Taxi', emoji: '🚕', size: 4.6, spd: 1.2, road: true, ability: 'dash', build: B.car({ col: 0xffcc1a, sign: true }), fact: 'New York has about 13,000 yellow cabs.' },
     police: { name: 'Police Car', emoji: '🚓', size: 4.8, spd: 1.3, road: true, aggr: true, build: B.car({ col: 0xf4f4f4, top: 0x1a1a2a, siren: true }), fact: 'Police cars are built to drive fast for a long time.' },
-    tree: { name: 'City Tree', emoji: '🌳', size: 7, static: true, build: B.tree({}), fact: 'One tree can make enough oxygen for two people.' },
+    tree: { name: 'City Tree', emoji: '🌳', size: 7, static: true, noForm: true, build: B.tree({}), fact: 'One tree can make enough oxygen for two people.' },
     truck: { name: 'Box Truck', emoji: '🚚', size: 9.5, spd: 0.9, road: true, build: B.truck({ col: 0xd84a2a }), fact: 'A big truck can carry the weight of 20 cars.' },
     tank: { name: 'Army Tank', emoji: '🪖', size: 8.5, spd: 0.75, aggr: true, ability: 'brute', build: B.tank({ col: 0x5a6a3a }), fact: 'Tanks can weigh as much as 60 tonnes.' },
     bus: { name: 'City Bus', emoji: '🚌', size: 12, spd: 0.9, road: true, build: B.bus({ col: 0x2a9a5a }), fact: 'A city bus can carry about 80 people.' },
     heli: { name: 'Helicopter', emoji: '🚁', size: 13, fly: true, spd: 0.8, aggr: true, ability: 'flight', build: B.heli({ col: 0x3a4a5a }), fact: 'Helicopters can fly straight up, backwards and sideways.' },
-    house: { name: 'House', emoji: '🏠', size: 9.5, static: true, build: B.house({ col: 0xe8d8b8 }), fact: 'The oldest houses ever found are about 10,000 years old.' },
+    house: { name: 'House', emoji: '🏠', size: 9.5, static: true, noForm: true, build: B.house({ col: 0xe8d8b8 }), fact: 'The oldest houses ever found are about 10,000 years old.' },
     building: { name: 'Office Building', emoji: '🏢', size: 40, static: true, building: true, fact: 'The tallest building on Earth is over 800 metres tall.' },
     skytower: { name: 'Sky Tower', emoji: '🗼', size: 125, static: true, final: true, build: B.tower({}), fact: 'Tall towers sway in the wind so they do not snap.' },
   };
@@ -105,6 +106,12 @@
       id: 'metro', name: 'The Metropolis', num: 5, start: 3.0, goal: 115, final: true,
       story: 'Nothing can stop you now. Cars, buses, trees, whole buildings… In the middle of the city stands the <b>Sky Tower</b>. Grow big enough to swallow it.',
       obj: 'Absorb cars, buses and buildings. Then absorb the <b>Sky Tower</b>!',
+      exitLabel: '', next: '',
+    },
+    {
+      id: 'vr', name: 'VR Arena', num: 6, start: 1.0, goal: 4, endless: true,
+      story: 'Welcome to the simulation. Data-creatures spawn <b>forever</b>. Absorb them to grow — when you reach <b>4× your size, the whole room expands</b> and everything is giant again. <b>Red glowing viruses</b>, bigger creatures and speeding vehicles will hurt you and make you smaller. How big can you get?',
+      obj: 'Endless! Grow to <b>4×</b> to make the room expand. Avoid red viruses.',
       exitLabel: '', next: '',
     },
   ];
