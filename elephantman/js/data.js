@@ -10,7 +10,8 @@ window.EM_DATA = (function () {
       landmark: 'watertower',
       goal: { type: 'smash', count: 12, text: 'Smash 12 buildings in Millbrook' },
       enemies: ['police'], heatMax: 2, boss: null,
-      intro: 'Learn to smash. Punch buildings until their health bars run out.'
+      intro: 'Learn to smash. Punch buildings until their health bars run out.',
+      bonus: [{ type: 'scared', n: 15, text: 'Send 15 people running' }, { type: 'topples', n: 10, text: 'Knock over 10 lamps or trees' }, { type: 'combo', n: 5, text: 'Reach a x5 combo' }]
     },
     {
       id: 'neon', name: 'Bigger Games, Higher Stakes', place: 'The Neon Strip',
@@ -21,7 +22,8 @@ window.EM_DATA = (function () {
       landmark: 'casino',
       goal: { type: 'targets', count: 5, text: 'Wreck all 5 of Ace Malone\'s casinos' },
       enemies: ['police', 'swat'], heatMax: 3, boss: null,
-      intro: 'Ace Malone\'s casinos are lit up in gold. Bring them down.'
+      intro: 'Ace Malone\'s casinos are lit up in gold. Bring them down.',
+      bonus: [{ type: 'fistHits', n: 15, text: 'Land 15 Car Fist punches' }, { type: 'throwHits', n: 8, text: 'Hit 8 things with thrown cars' }, { type: 'time', n: 240, text: 'Win in under 4:00' }]
     },
     {
       id: 'bigcity', name: 'Concrete Jungle', place: 'Metro City',
@@ -33,7 +35,8 @@ window.EM_DATA = (function () {
       goal: { type: 'boss', count: 1, text: 'Defeat the Bulldozer mega-tank' },
       enemies: ['police', 'swat', 'army', 'tank'], heatMax: 4,
       boss: { kind: 'tank', name: 'BULLDOZER Mega-Tank', hp: 1600, scale: 2.6 },
-      intro: 'General Grimes sends the army. Their mega-tank is rolling in.'
+      intro: 'General Grimes sends the army. Their mega-tank is rolling in.',
+      bonus: [{ type: 'roarBest', n: 5, text: 'Stun 5 enemies with one roar' }, { type: 'landmark', n: 1, text: 'Topple the Metro Spire' }, { type: 'kills', n: 25, text: 'Beat 25 enemies' }]
     },
     {
       id: 'neotokyo', name: 'Neon Thunder', place: 'Neo Harbor',
@@ -45,7 +48,8 @@ window.EM_DATA = (function () {
       goal: { type: 'boss', count: 1, text: 'Defeat the KAIJU-BUSTER mech' },
       enemies: ['swat', 'army', 'tank', 'heli'], heatMax: 5,
       boss: { kind: 'mech', name: 'KAIJU-BUSTER Mech', hp: 2400, scale: 3 },
-      intro: 'A giant robot built just for you. Time to show it who the real giant is.'
+      intro: 'A giant robot built just for you. Time to show it who the real giant is.',
+      bonus: [{ type: 'combo', n: 8, text: 'Reach a x8 combo' }, { type: 'poundHits', n: 10, text: 'Ground pound 10 things' }, { type: 'nohurt', n: 150, text: 'Take less than 150 damage' }]
     },
     {
       id: 'riviera', name: 'Sky Hornet', place: 'Port Lumière',
@@ -57,7 +61,8 @@ window.EM_DATA = (function () {
       goal: { type: 'boss', count: 1, text: 'Swat the SKY HORNET gunship' },
       enemies: ['army', 'tank', 'heli'], heatMax: 5,
       boss: { kind: 'gunship', name: 'SKY HORNET Gunship', hp: 2600, scale: 3 },
-      intro: 'The Sky Hornet hunts from above. Throw cars at it, or leap and punch.'
+      intro: 'The Sky Hornet hunts from above. Throw cars at it, or leap and punch.',
+      bonus: [{ type: 'throwHits', n: 12, text: 'Hit 12 things with thrown cars' }, { type: 'scared', n: 30, text: 'Send 30 people running' }, { type: 'smashed', n: 20, text: 'Smash 20 buildings' }]
     },
     {
       id: 'island', name: 'All In', place: 'Ace\'s Island',
@@ -69,7 +74,8 @@ window.EM_DATA = (function () {
       goal: { type: 'boss', count: 1, text: 'Beat Ace Malone in the TITAN mech' },
       enemies: ['swat', 'army', 'tank', 'heli'], heatMax: 5,
       boss: { kind: 'titan', name: 'ACE MALONE in the TITAN', hp: 4200, scale: 4 },
-      intro: 'Ace has bet everything on the Titan. Time to call his bluff.'
+      intro: 'Ace has bet everything on the Titan. Time to call his bluff.',
+      bonus: [{ type: 'time', n: 300, text: 'Win in under 5:00' }, { type: 'combo', n: 10, text: 'Reach a x10 combo' }, { type: 'topples', n: 25, text: 'Knock over 25 lamps or trees' }]
     }
   ];
 

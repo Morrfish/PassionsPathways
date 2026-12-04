@@ -9,9 +9,10 @@ const lerp = (a, b, t) => a + (b - a) * t;
 
 /* ================= save ================= */
 const SAVE_KEY = 'elephantman_dtw_v1';
-function freshSave() { return { cash: 0, unlocked: 0, upg: {}, total: 0 }; }
+function freshSave() { return { cash: 0, unlocked: 0, upg: {}, total: 0, bonus: {} }; }
 let save = freshSave();
 try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s && typeof s === 'object') save = Object.assign(freshSave(), s); } catch (e) { /* storage unavailable */ }
+if (!save.bonus || typeof save.bonus !== 'object') save.bonus = {};
 function persist() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) { /* ignore */ } }
 const up = id => save.upg[id] || 0;
 
@@ -82,7 +83,16 @@ const SFX = {
   },
   stomp() { tone(70, 25, 0.8, 0.8, 'sine'); noiseHit(0.6, 300, 0.6); },
   jump() { tone(140, 260, 0.2, 0.12, 'triangle'); },
-  rage() { tone(60, 400, 1.2, 0.4, 'sawtooth'); noiseHit(1.2, 800, 0.4); }
+  rage() { tone(60, 400, 1.2, 0.4, 'sawtooth'); noiseHit(1.2, 800, 0.4); },
+  scream() {
+    if (!AU.ctx || AU.muted || AU.ctx.currentTime - (SFX.lastScream || 0) < 0.5) return;
+    SFX.lastScream = AU.ctx.currentTime;
+    const c = AU.ctx, t = c.currentTime, o = c.createOscillator(), lfo = c.createOscillator(), lg = c.createGain(), g = c.createGain();
+    const f = rand(700, 1100); o.type = 'triangle'; o.frequency.setValueAtTime(f, t); o.frequency.linearRampToValueAtTime(f * 1.3, t + 0.15); o.frequency.linearRampToValueAtTime(f * 0.8, t + 0.5);
+    lfo.frequency.value = 14; lg.gain.value = 40; lfo.connect(lg); lg.connect(o.frequency);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.05, t + 0.04); g.gain.exponentialRampToValueAtTime(0.001, t + 0.55);
+    o.connect(g); g.connect(AU.master); o.start(t); lfo.start(t); o.stop(t + 0.6); lfo.stop(t + 0.6);
+  }
 };
 /* simple drum + bass loop */
 function startMusic() {
@@ -312,7 +322,7 @@ function buildLevel(idx) {
   clearLevel();
   const L = D.LEVELS[idx];
   const N = L.grid, B = L.block, S = (N * B) / 2;
-  LV = { idx, L, S, N, B, buildings: [], props: [], enemies: [], shots: [], pickups: [], time: 0, destroyed: 0, kills: 0, earned: 0, heat: 0, spawnT: 4, boss: null, bossSpawned: false, done: false, combo: 0, comboT: 0, smokeT: 0, hurtTaken: 0, targets: 0, targetsLeft: 0 };
+  LV = { idx, L, S, N, B, buildings: [], props: [], enemies: [], shots: [], pickups: [], time: 0, destroyed: 0, kills: 0, earned: 0, heat: 0, spawnT: 4, boss: null, bossSpawned: false, done: false, combo: 0, comboT: 0, smokeT: 0, hurtTaken: 0, targets: 0, targetsLeft: 0, civs: [], bonusDone: [false, false, false], stats: { scared: 0, topples: 0, maxCombo: 0, fistHits: 0, throwHits: 0, roarBest: 0, poundHits: 0, landmark: 0 } };
   scene.fog = new T.Fog(L.fog, 160, 720);
   LV.skyMat = W.skyMaterial(L.sky[0], L.sky[1], new T.Vector3(L.sun[0], L.sun[1], L.sun[2]), L.night, L.night ? new T.Color(L.fog).multiplyScalar(1.6) : new T.Color(0xfff4ea).lerp(new T.Color(L.sky[1]), 0.35));
   levelRoot.add(new T.Mesh(new T.SphereGeometry(1200, 32, 16), LV.skyMat));
@@ -381,7 +391,7 @@ function buildLevel(idx) {
   }
   LV.targetsLeft = LV.targets;
   LV.decor = W.decorate({ root: levelRoot, L, S, N, B, ROAD, treeSpots, soft: SOFT, skylineTex: styles[0].kinds.concrete,
-    onTopple(it, charging) { puff(new T.Vector3(it.x, 1, it.z), 0xa89a88, 3, 1); if (it.fall === 0 && Math.random() < 0.5) addRage(1); tone(charging ? 160 : 220, 60, 0.25, 0.12, 'triangle'); } });
+    onTopple(it, charging) { LV.stats.topples++; puff(new T.Vector3(it.x, 1, it.z), 0xa89a88, 3, 1); if (it.fall === 0 && Math.random() < 0.5) addRage(1); tone(charging ? 160 : 220, 60, 0.25, 0.12, 'triangle'); } });
   // parked + driving cars
   for (let n = 0; n < 46; n++) {
     const k = (Math.random() * (N + 1)) | 0, along = rand(-S + 6, S - 6), side = Math.random() < 0.5 ? -1 : 1, dir = Math.random() < 0.5;
@@ -390,6 +400,7 @@ function buildLevel(idx) {
     if (Math.hypot(x, z) < 14) continue;
     addProp(Math.random() < 0.1 ? 'bus' : 'car', x, z, dir ? 0 : Math.PI / 2, drive ? { axis: dir ? 'z' : 'x', sgn: side } : null);
   }
+  for (let i = 0; i < 46; i++) spawnCivilian(null);
   resetPlayer();
   updateObjectiveText();
 }
@@ -545,7 +556,7 @@ function toast(text, sub, time) {
 
 function addRage(v) { if (player.rageT > 0) return; player.rage = Math.min(100, player.rage + v); }
 function addCash(v) { const c = Math.round(v * (1 + Math.min(LV.combo, 10) * 0.1)); save.cash += c; LV.earned += c; }
-function bumpCombo() { LV.combo++; LV.comboT = 4; }
+function bumpCombo() { LV.combo++; LV.comboT = 4; LV.stats.maxCombo = Math.max(LV.stats.maxCombo, LV.combo); }
 
 function hitBuilding(b, dmg, point, byPlayer) {
   if (!b.alive || b.collapsing) return;
@@ -576,7 +587,8 @@ function addCrack(b, p, dmg) {
 function collapse(b) {
   b.collapsing = true; b.t = 0; b.hp = 0;
   b.tilt.set(rand(-0.25, 0.25), 0, rand(-0.25, 0.25));
-  SFX.crash(); cam.shake = Math.max(cam.shake, 1.2);
+  SFX.crash(); cam.shake = Math.max(cam.shake, 1.2); panicAt(b, 70);
+  if (b.landmark) LV.stats.landmark = 1;
   LV.destroyed++; LV.heat += b.landmark ? 4 : 1; bumpCombo();
   addCash((b.landmark ? 600 : 60 + b.h * 3) * (1 + LV.idx * 0.3));
   if (b.marker) { b.marker.visible = false; }
@@ -873,12 +885,109 @@ function collideBuildings(pos, r, isPlayer) {
   return null;
 }
 
+/* ================= civilians ================= */
+const BANG = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'); g.fillStyle = '#ffd83a'; g.strokeStyle = '#000'; g.lineWidth = 6; g.font = 'bold 56px Impact, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.strokeText('!', 32, 34); g.fillText('!', 32, 34); const t = new T.CanvasTexture(c); t.encoding = T.sRGBEncoding; return new T.SpriteMaterial({ map: t, depthTest: false }); })();
+function sidewalkSpot(near) {
+  for (let tries = 0; tries < 14; tries++) {
+    const i = (Math.random() * LV.N) | 0, j = (Math.random() * LV.N) | 0, inner = LV.B - ROAD;
+    const cx = -LV.S + LV.B * (i + 0.5), cz = -LV.S + LV.B * (j + 0.5), along = rand(-inner / 2, inner / 2), side = Math.random() < 0.5 ? -1 : 1;
+    const horiz = Math.random() < 0.5, e = inner / 2 + 0.2;
+    const x = horiz ? cx + along : cx + side * e, z = horiz ? cz + side * e : cz + along;
+    if (near && (Math.hypot(x - near.x, z - near.z) < 60 || Math.hypot(x - near.x, z - near.z) > 140)) continue;
+    if (!near && Math.hypot(x, z) < 20) continue;
+    return { x, z, heading: horiz ? (Math.random() < 0.5 ? Math.PI / 2 : -Math.PI / 2) : (Math.random() < 0.5 ? 0 : Math.PI) };
+  }
+  return null;
+}
+function spawnCivilian(near) {
+  const sp = sidewalkSpot(near); if (!sp) return;
+  const m = M.civilian(); m.g.position.set(sp.x, 0.35, sp.z); levelRoot.add(m.g);
+  const bang = new T.Sprite(BANG); bang.scale.set(1.6, 1.6, 1); bang.position.y = 3.6; bang.visible = false; m.g.add(bang);
+  LV.civs.push({ m, pos: m.g.position, heading: sp.heading, state: 'walk', t: rand(0, 6), turnT: rand(3, 7), calm: 0, scared: false, vy: 0, bang, bangT: 0 });
+}
+function panicAt(p, r) {
+  if (!LV) return;
+  for (const c of LV.civs) if (Math.hypot(c.pos.x - p.x, c.pos.z - p.z) < r) scare(c);
+}
+function scare(c) {
+  if (c.state !== 'panic') { c.bangT = 1.4; if (Math.random() < 0.6) SFX.scream(); }
+  c.state = 'panic'; c.calm = 0;
+  if (!c.scared) { c.scared = true; LV.stats.scared++; }
+}
+function updateCivilians(dt) {
+  const pp = player.pos, sc = player.scale;
+  LV.civT = (LV.civT || 0) - dt;
+  const relocate = LV.civT <= 0; if (relocate) LV.civT = 2;
+  for (const c of LV.civs) {
+    c.t += dt;
+    const dx = c.pos.x - pp.x, dz = c.pos.z - pp.z, d = Math.hypot(dx, dz) || 1;
+    if (d < 26 * sc || (player.charging && d < 45)) scare(c);
+    let speed;
+    if (c.state === 'panic') {
+      c.calm += dt; if (d < 40) c.calm = 0;
+      if (c.calm > 4) c.state = 'walk';
+      const want = Math.atan2(dx / d, dz / d) + Math.sin(c.t * 3) * 0.35;
+      c.heading = lerpAngle(c.heading, want, dt * 6); speed = 11;
+    } else {
+      speed = 2.6; c.turnT -= dt;
+      if (c.turnT <= 0) { c.turnT = rand(3, 8); c.heading += [Math.PI / 2, -Math.PI / 2, Math.PI][(Math.random() * 3) | 0]; }
+    }
+    c.pos.x += Math.sin(c.heading) * speed * dt; c.pos.z += Math.cos(c.heading) * speed * dt;
+    const before = c.pos.x + c.pos.z;
+    collideBuildings(c.pos, 0.7, false);
+    if (Math.abs(c.pos.x + c.pos.z - before) > 0.001 && c.state === 'walk') c.heading += Math.PI / 2;
+    if (Math.abs(c.pos.x) > LV.S || Math.abs(c.pos.z) > LV.S) { c.pos.x = clamp(c.pos.x, -LV.S, LV.S); c.pos.z = clamp(c.pos.z, -LV.S, LV.S); c.heading += Math.PI; }
+    // dive out of the way when Elephantman gets too close
+    if (d < 5.5 * sc && c.vy === 0 && c.pos.y <= 0.36) { c.vy = 10; c.pos.x += dx / d * 2; c.pos.z += dz / d * 2; }
+    if (c.vy !== 0 || c.pos.y > 0.35) { c.vy -= 30 * dt; c.pos.y += c.vy * dt; if (c.pos.y <= 0.35) { c.pos.y = 0.35; c.vy = 0; } }
+    // animate
+    const f = c.state === 'panic' ? 16 : 6, sw = Math.sin(c.t * f) * (c.state === 'panic' ? 0.9 : 0.5);
+    c.m.g.rotation.y = c.heading;
+    c.m.legs[0].rotation.x = sw; c.m.legs[1].rotation.x = -sw;
+    if (c.state === 'panic') { c.m.arms[0].rotation.x = Math.PI - 0.3 + Math.sin(c.t * 18) * 0.3; c.m.arms[1].rotation.x = Math.PI - 0.3 - Math.sin(c.t * 18) * 0.3; }
+    else { c.m.arms[0].rotation.x = -sw; c.m.arms[1].rotation.x = sw; }
+    c.bangT -= dt; c.bang.visible = c.bangT > 0;
+    if (relocate && c.state === 'walk' && d > 170) { const sp = sidewalkSpot(pp); if (sp) { c.pos.set(sp.x, 0.35, sp.z); c.heading = sp.heading; } }
+  }
+}
+
+/* ================= bonus challenges ================= */
+function bonusValue(b) {
+  const st = LV.stats;
+  return { scared: st.scared, topples: st.topples, combo: st.maxCombo, fistHits: st.fistHits, throwHits: st.throwHits, roarBest: st.roarBest, poundHits: st.poundHits, landmark: st.landmark, kills: LV.kills, smashed: LV.destroyed, time: LV.time, nohurt: LV.hurtTaken }[b.type] || 0;
+}
+const isEndBonus = b => b.type === 'time' || b.type === 'nohurt';
+function checkBonuses(final) {
+  const list = LV.L.bonus || [];
+  list.forEach((b, i) => {
+    if (LV.bonusDone[i]) return;
+    const v = bonusValue(b);
+    const ok = isEndBonus(b) ? final && v < b.n : v >= b.n;
+    if (!ok) return;
+    LV.bonusDone[i] = true;
+    const reward = 200 + 150 * LV.idx; save.cash += reward; LV.earned += reward;
+    const rec = save.bonus[LV.L.id] || [false, false, false]; rec[i] = true; save.bonus[LV.L.id] = rec; persist();
+    if (!final) { toast('BONUS!', b.text + '  +$' + reward, 2); SFX.pick(); }
+  });
+}
+function bonusLines(final) {
+  return (LV.L.bonus || []).map((b, i) => {
+    const done = LV.bonusDone[i], v = bonusValue(b);
+    let prog = '';
+    if (!done && !isEndBonus(b) && b.n > 1) prog = ' (' + Math.min(Math.floor(v), b.n) + '/' + b.n + ')';
+    if (!done && b.type === 'time') prog = final ? '' : ' (' + Math.floor(v / 60) + ':' + String(Math.floor(v % 60)).padStart(2, '0') + ')';
+    if (!done && b.type === 'nohurt') prog = ' (' + Math.round(v) + ' taken)';
+    return { done, text: b.text + prog };
+  });
+}
+
 /* ================= player actions ================= */
 function doPunch() {
   player.punchCd = player.carFists > 0 ? 0.34 : 0.28; player.punchT = 0.22; player.punchArm ^= 1; player.combo++;
   const f = fwd(), sc = player.scale, reach = 5.2 * sc;
   const pt = new T.Vector3(player.pos.x + f.x * reach, player.pos.y + 4.5 * sc, player.pos.z + f.z * reach);
   let dmg = 34 * dmgMult() * (player.combo % 3 === 0 ? 1.6 : 1);
+  const fisted = player.carFists > 0;
   if (player.carFists > 0) { dmg *= 3; player.carFists--; if (player.carFists <= 0) dropCarFists(); }
   let hitAny = false;
   for (const b of LV.buildings) {
@@ -894,6 +1003,7 @@ function doPunch() {
     if (p.state !== 'park' && p.state !== 'drive' && p.state !== 'wreck') continue;
     if (Math.hypot(p.pos.x - pt.x, p.pos.z - pt.z) < 4 * sc) { launchProp(p, f.clone().multiplyScalar(38).setY(16)); hitAny = true; }
   }
+  if (hitAny && fisted) LV.stats.fistHits++;
   if (hitAny) { SFX.punch(); cam.shake = Math.max(cam.shake, player.carFists > 0 ? 0.6 : 0.35); puff(pt, 0xffffff, 2.5, 0.2, new T.Vector3(), true); if (player.carFists > 0) debris(pt, 4, 0.5, 12, 0.5); }
   else tone(300, 120, 0.1, 0.06, 'triangle');
 }
@@ -970,7 +1080,9 @@ function doRoar() {
   player.roarCd = 10 - lvl * 2; player.roarT = 1.2;
   const R = (32 + lvl * 9) * player.scale;
   SFX.roar(); ring(player.pos, R, 0xc8ffa0, 0.8); ring(player.pos, R * 0.6, 0xffffff, 0.6); cam.shake = Math.max(cam.shake, 1);
-  for (const e of LV.enemies) { const d = e.pos.distanceTo(player.pos); if (d < R) { e.stun = e.boss ? 1 : 3 + lvl; hitEnemy(e, 30 * dmgMult(), player.pos, 40); } }
+  let stunned = 0;
+  for (const e of LV.enemies) { const d = e.pos.distanceTo(player.pos); if (d < R && e.alive) { stunned++; e.stun = e.boss ? 1 : 3 + lvl; hitEnemy(e, 30 * dmgMult(), player.pos, 40); } }
+  LV.stats.roarBest = Math.max(LV.stats.roarBest, stunned); panicAt(player.pos, R);
   for (const b of LV.buildings) if (b.alive && !b.collapsing && distToBox(player.pos.x, player.pos.z, b) < R) hitBuilding(b, 30 * dmgMult(), null, true);
   for (const p of LV.props) if ((p.state === 'park' || p.state === 'drive' || p.state === 'wreck') && p.pos.distanceTo(player.pos) < R * 0.7) { const v = p.pos.clone().sub(player.pos).setY(0).normalize().multiplyScalar(25).setY(14); launchProp(p, v); }
 }
@@ -986,9 +1098,9 @@ function groundPound() {
   SFX.stomp(); ring(player.pos, R, 0xffd8a0, 0.6); cam.shake = Math.max(cam.shake, player.pounding ? 1.4 : 0.5);
   for (let i = 0; i < 14; i++) puff(new T.Vector3(player.pos.x + rand(-R, R) * 0.5, 0.5, player.pos.z + rand(-R, R) * 0.5), 0xa89a88, rand(3, 6), 1.2, new T.Vector3(rand(-10, 10), 2, rand(-10, 10)));
   if (!player.pounding) return;
-  debris(player.pos, 12, 3, 14, 0.8);
-  for (const b of LV.buildings) if (b.alive && !b.collapsing && distToBox(player.pos.x, player.pos.z, b) < R) hitBuilding(b, dmg, new T.Vector3(player.pos.x, 2, player.pos.z), true);
-  for (const e of LV.enemies) if (!e.fly && e.pos.distanceTo(player.pos) < R) hitEnemy(e, dmg, player.pos, 35);
+  debris(player.pos, 12, 3, 14, 0.8); panicAt(player.pos, R * 2);
+  for (const b of LV.buildings) if (b.alive && !b.collapsing && distToBox(player.pos.x, player.pos.z, b) < R) { hitBuilding(b, dmg, new T.Vector3(player.pos.x, 2, player.pos.z), true); LV.stats.poundHits++; }
+  for (const e of LV.enemies) if (!e.fly && e.alive && e.pos.distanceTo(player.pos) < R) { hitEnemy(e, dmg, player.pos, 35); LV.stats.poundHits++; }
   for (const p of LV.props) if ((p.state === 'park' || p.state === 'drive' || p.state === 'wreck') && p.pos.distanceTo(player.pos) < R) launchProp(p, new T.Vector3(rand(-6, 6), 22, rand(-6, 6)));
 }
 
@@ -1095,6 +1207,7 @@ function animatePlayer(dt) {
   });
   PM.torso.rotation.y = P.punchT > 0 ? (P.punchArm ? -0.3 : 0.3) : 0;
   PM.held.rotation.y = Math.sin(t * 2) * 0.1;
+  PM.rim.power.value = lerp(PM.rim.power.value, P.rageT > 0 ? 1.3 + Math.sin(t * 8) * 0.35 : P.hurtT > 0 ? 0.9 : 0.2, Math.min(1, dt * 6));
 }
 
 /* ================= props update ================= */
@@ -1114,7 +1227,9 @@ function updateProps(dt) {
       let hit = false;
       for (const b of LV.buildings) if (b.alive && !b.collapsing && p.pos.y < b.h && distToBox(p.pos.x, p.pos.z, b) < 1.5) { hitBuilding(b, dmg, p.pos.clone(), true); hit = true; break; }
       if (!hit) for (const e of LV.enemies) { if (!e.alive) continue; const ey = e.fly ? e.pos.y : 1.5; if (Math.hypot(e.pos.x - p.pos.x, e.pos.z - p.pos.z) < e.r + 2 && Math.abs(ey - p.pos.y) < e.r + 3) { hitEnemy(e, dmg, p.pos, 30); hit = true; break; } }
+      if (hit && p.thrown) LV.stats.throwHits++;
       if (hit || (p.pos.y <= 0.4 && p.vel.y < 0 && p.t > 0.15)) {
+        panicAt(p.pos, 30);
         if (hit || p.vel.length() > 25) {
           explosionFX(p.pos, 1); SFX.boom(); cam.shake = Math.max(cam.shake, 0.4);
           for (const b of LV.buildings) if (b.alive && !b.collapsing && distToBox(p.pos.x, p.pos.z, b) < 6) hitBuilding(b, 25, null, true);
@@ -1218,6 +1333,11 @@ function updateObjectiveText() {
   if (g.type === 'targets') t += ' (' + (LV.targets - LV.targetsLeft) + '/' + LV.targets + ')';
   if (g.type === 'boss' && !LV.bossSpawned) t += '. Smash the city to draw it out.';
   $('objText').textContent = t;
+  const lines = bonusLines(false), key = lines.map(l => (l.done ? 1 : 0) + l.text).join('|');
+  if (key !== LV.bonusKey) {
+    LV.bonusKey = key; const box = $('bonusList'); box.innerHTML = '';
+    lines.forEach(l => { const d = document.createElement('div'); d.className = l.done ? 'done' : ''; d.textContent = (l.done ? '✓ ' : '☆ ') + l.text; box.append(d); });
+  }
 }
 const mini = $('mini').getContext('2d');
 function drawMinimap() {
@@ -1322,15 +1442,22 @@ function levelDone() {
     if (!last) save.unlocked = Math.max(save.unlocked, LV.idx + 1);
     save.total += LV.earned; persist();
     $('hud').classList.add('hide');
+    checkBonuses(true);
     const t = Math.round(LV.time), stars = LV.hurtTaken < player.maxHp * 0.5 ? 3 : LV.hurtTaken < player.maxHp * 1.5 ? 2 : 1;
     $('resTitle').textContent = last ? 'The World Is Smashed!' : 'Level Smashed!';
     $('resSub').textContent = D.LEVELS[LV.idx].place + ' · ' + '★'.repeat(stars) + '☆'.repeat(3 - stars);
     const stats = [['Buildings smashed', LV.destroyed], ['Enemies beaten', LV.kills], ['Smash Bucks earned', '$' + LV.earned.toLocaleString()], ['Time', Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0')]];
     $('resStats').innerHTML = stats.map(([a, b]) => '<div><b>' + b + '</b>' + a + '</div>').join('');
     $('bResGo').textContent = last ? 'See the ending' : 'Upgrade Shop';
+    showBonusResults();
     showScreen('results');
   };
   setTimeout(fin, 2200);
+}
+function showBonusResults() {
+  const box = $('resBonus'); box.innerHTML = '';
+  const h = document.createElement('h3'); h.textContent = 'Bonus challenges'; box.append(h);
+  bonusLines(true).forEach(l => { const d = document.createElement('div'); d.className = 'bl' + (l.done ? ' done' : ''); d.textContent = (l.done ? '✓ ' : '✗ ') + l.text; box.append(d); });
 }
 function checkGoal() {
   if (LV.done || player.dead) return;
@@ -1346,6 +1473,7 @@ function gameOver() {
   $('resSub').textContent = 'You keep the Smash Bucks you collected. Buy upgrades and try again.';
   $('resStats').innerHTML = [['Buildings smashed', LV.destroyed], ['Enemies beaten', LV.kills], ['Smash Bucks earned', '$' + LV.earned.toLocaleString()]].map(([a, b]) => '<div><b>' + b + '</b>' + a + '</div>').join('');
   $('bResGo').textContent = 'Upgrade Shop'; LV.failed = true;
+  showBonusResults();
   showScreen('results');
 }
 function exitLock() { try { if (document.pointerLockElement) document.exitPointerLock(); } catch (e) { /* ignore */ } }
@@ -1403,7 +1531,8 @@ $('bLevels').onclick = () => {
     const b = document.createElement('button'); const lock = i > save.unlocked;
     b.className = 'lvl' + (lock ? ' locked' : '');
     const t = document.createElement('b'); t.textContent = (i + 1) + '. ' + L.name;
-    const s = document.createElement('small'); s.textContent = lock ? 'Locked' : L.place + ' · ' + L.goal.text;
+    const got = (save.bonus[L.id] || []).filter(Boolean).length;
+    const s = document.createElement('small'); s.textContent = lock ? 'Locked' : L.place + ' · ' + L.goal.text + ' · Bonus ' + got + '/3';
     b.append(t, s); b.disabled = lock;
     b.onclick = () => { audioInit(); startLevel(i); };
     $('lvlGrid').append(b);
@@ -1429,7 +1558,8 @@ function frame() {
     else {
       LV.time += dt;
       LV.comboT -= dt; if (LV.comboT <= 0) LV.combo = 0;
-      updatePlayer(dt); updateProps(dt); updateEnemies(dt); updateShots(dt); updatePickups(dt); updateBuildings(dt);
+      updatePlayer(dt); updateProps(dt); updateEnemies(dt); updateShots(dt); updatePickups(dt); updateBuildings(dt); updateCivilians(dt);
+      if (!LV.done) checkBonuses(false);
       checkGoal(); updateHUD(); drawMinimap();
     }
     updateCamera(dt);

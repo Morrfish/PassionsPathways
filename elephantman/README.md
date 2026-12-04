@@ -32,11 +32,13 @@ the police, the army and casino billionaire Ace Malone across six levels.
 - Buildings have health bars; hits leave cracks, damage darkens them, turns their window lights off, and sets them smoking and on fire, then they collapse into rubble.
 - Wanted stars rise as you smash: police, then SWAT, army trucks, tanks and helicopters.
 - Pickups: peanuts (health), green crystals (Rage), poker chips (Smash Bucks), scrap crates (Car Fists).
+- Civilians walk the sidewalks and run screaming (and dive out of the way) when Elephantman comes near; they never get hurt.
+- 3 bonus challenges per level (combos, Car Fist hits, thrown-car hits, roar stuns, ground pounds, toppling lamps and trees, scaring people, time and damage goals) that pay Smash Bucks and are saved per level.
 - Combo multiplier for smashing quickly. Smash Bucks buy 8 upgrades between levels. Progress saves in the browser.
 
 ## Files
 - `js/data.js`: levels, story text, moves and upgrades (edit this to add levels or change the story).
-- `js/models.js`: all 3D models, built from shapes in code.
+- `js/models.js`: all 3D models, built from shapes in code, including Elephantman's sculpted muscles, face, tusks and painted skin textures with a rim glow that flares in JUMBO RAGE.
 - `js/world.js`: building facades (brick, concrete, glass), shops, roads, sidewalks, cloudy sky, far skyline, street lamps and trees you can knock over, floating embers.
 - `js/game.js`: the game engine.
 - `img/`: title screen art and the game icon.

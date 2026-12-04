@@ -51,6 +51,9 @@ kbd{display:inline-block;min-width:1.7em;padding:1px 6px;margin:0 1px;border-rad
 #combo.on{opacity:1}
 #mini{position:absolute;top:14px;right:14px;width:160px;height:160px;border-radius:50%;border:3px solid rgba(255,255,255,.35);background:rgba(0,0,0,.55);box-shadow:0 4px 18px rgba(0,0,0,.5)}
 #objective{position:absolute;top:184px;right:14px;width:230px;padding:8px 12px;border-radius:10px;background:var(--panel);border-left:4px solid var(--gold);font-size:14px}
+#bonusList{margin-top:7px;padding-top:6px;border-top:1px solid rgba(255,255,255,.15);font-size:12.5px;line-height:1.5;color:#cfd6ea}
+#bonusList .done{color:var(--green)}
+#resBonus{margin-top:16px}#resBonus h3{margin-bottom:6px}#resBonus .bl{font-size:16px;opacity:.65}#resBonus .bl.done{opacity:1;color:var(--green);font-weight:600}
 #objective b{display:block;font:20px/1.1 var(--title);letter-spacing:1px;color:var(--gold)}
 #moves{position:absolute;left:14px;bottom:14px;display:flex;gap:8px;flex-wrap:wrap;max-width:60vw}
 .mv{position:relative;width:74px;padding:6px 4px 5px;border-radius:10px;background:var(--panel);border:2px solid rgba(255,255,255,.18);text-align:center;font-size:11px;line-height:1.2;overflow:hidden}
@@ -136,7 +139,7 @@ h3{font-size:24px;color:var(--green)}
   <div id="bossBar" class="hide"><div id="bossName"></div><div class="meter"><i id="bossFill"></i></div></div>
   <div id="cashBox"><div id="cash">$0</div><div id="combo"></div></div>
   <canvas id="mini" width="160" height="160"></canvas>
-  <div id="objective"><b id="objTitle"></b><span id="objText"></span></div>
+  <div id="objective"><b id="objTitle"></b><span id="objText"></span><div id="bonusList"></div></div>
   <div id="moves"></div>
   <div id="held" class="hide"></div>
   <div id="cross"></div>
@@ -184,7 +187,7 @@ h3{font-size:24px;color:var(--green)}
 
 <div id="how" class="screen hide">
   <div class="card"><h2>How to Play</h2>
-  <p style="margin:8px 0 0">Smash buildings until their health bars run out and they come crashing down. Grab peanuts for health, green Jumbo-Gamma crystals for Rage, and poker chips for Smash Bucks. The more you smash, the more police and army come after you.</p>
+  <p style="margin:8px 0 0">Smash buildings until their health bars run out and they come crashing down. Grab peanuts for health, green Jumbo-Gamma crystals for Rage, and poker chips for Smash Bucks. The more you smash, the more police and army come after you. Every level also has 3 bonus challenges for extra Smash Bucks, listed under the objective. People in the streets run away when you come stomping by, and they always get away safely.</p>
   <div class="ctl">
     <div><b>Move</b></div><div><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></div><div><span class="pad pl">L-stick</span></div>
     <div><b>Look around</b> (click the game to lock the mouse)</div><div>Mouse / <kbd>←</kbd><kbd>→</kbd></div><div><span class="pad pl">R-stick</span></div>
@@ -209,6 +212,7 @@ h3{font-size:24px;color:var(--green)}
 <div id="results" class="screen hide">
   <div class="card"><h2 id="resTitle">Level Smashed!</h2><p id="resSub" style="margin:8px 0 0"></p>
   <div class="stats" id="resStats"></div>
+  <div id="resBonus"></div>
   <div class="btns"><button class="btn go" id="bResGo">Upgrade Shop</button><button class="btn" id="bResRetry">Play Again</button><button class="btn" id="bResMenu">Main Menu</button></div></div>
 </div>
 
