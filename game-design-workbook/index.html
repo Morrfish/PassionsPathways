@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Game Design Workbook</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Rubik:wght@500;700;800&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday classroom tool with an arcade accent; calm working parts
+   IDEA a game cartridge being "manufactured": every answer fills in the student's own cartridge label
+   PICTURE a large drawn cartridge in the header whose label shows the title, system, makers and their chosen palette, plus a fill gauge
+   COLOUR deep ink band, warm paper ground, white panels; pink leads, cyan supports, gold marks progress (same palette as the class deck)
+   TYPE Press Start 2P for the title and step numbers, Rubik for headings, Nunito Sans for text
+   LAYOUT laptop: header band with title + actions left, cartridge right; below, sticky step list left and the form right. phone: title, cartridge, actions, sliding step strip, form */
+:root{color-scheme:light;--ink:#121433;--ink2:#1E2150;--paper:#F4F1E8;--paper2:#E6E0CF;--card:#FFFFFF;--line:#CFC7B0;--mut:#55587A;--pink:#FF6B95;--pinkdk:#B3134C;--cyan:#4FD8E8;--cyandk:#0A6672;--gold:#FFC53D;--ok:#1C7C45}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{background:var(--paper);color:var(--ink);font:16px/1.55 'Nunito Sans',Arial,sans-serif;overflow-x:clip;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+.gut{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.top{background:var(--ink);color:#fff;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 36px);padding-bottom:36px}
+.topin{max-width:1240px;margin:0 auto;display:grid;gap:32px;align-items:center}
+@media(min-width:860px){.topin{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}}
+h1{font-family:'Press Start 2P',monospace;font-size:clamp(22px,3.4vw,36px);line-height:1.35;margin:0 0 16px;letter-spacing:0;color:var(--gold)}
+.sub{font-size:18px;max-width:34em;margin:0 0 20px;color:#E9E8F7}
+.how{display:grid;gap:8px;margin:0 0 24px;padding:0;list-style:none;color:#D6D6EE}
+.how li{display:flex;gap:10px;align-items:baseline}
+.how b{font-family:'Press Start 2P',monospace;font-size:11px;color:var(--cyan);flex:none;width:22px}
+.acts{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.btn{border:0;border-radius:10px;padding:12px 18px;min-height:46px;font-family:'Rubik',Arial,sans-serif;font-weight:700;font-size:16px;cursor:pointer;background:var(--pink);color:var(--ink);box-shadow:0 4px 0 var(--pinkdk)}
+.btn:hover{filter:brightness(1.06)}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--pinkdk)}
+.btn:focus-visible,.chip:focus-within,input:focus-visible,select:focus-visible,textarea:focus-visible,.ghost:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+.ghost{background:transparent;border:2px solid currentColor;border-radius:10px;padding:10px 16px;min-height:46px;font-family:'Rubik',Arial,sans-serif;font-weight:700;cursor:pointer}
+.top .ghost{color:#fff}
+.status{font-size:14px;color:#B9BAD8;width:100%}
+.cartwrap{display:flex;flex-direction:column;align-items:center;gap:14px}
+.cart{width:min(100%,400px);aspect-ratio:1/1.02;background:linear-gradient(#5B5E7E,#45486A);border-radius:14px 14px 8px 8px;position:relative;padding:12% 9% 0;box-shadow:inset -10px 0 0 rgba(0,0,0,.18),inset 6px 0 0 rgba(255,255,255,.08),0 14px 0 rgba(0,0,0,.25)}
+.cart::before{content:"";position:absolute;left:9%;right:9%;top:4%;height:4%;background:repeating-linear-gradient(90deg,#3A3C59 0 10px,transparent 10px 16px);border-radius:3px}
+.cart::after{content:"";position:absolute;left:22%;right:22%;bottom:-5%;height:7%;background:#2E3050;border-radius:0 0 8px 8px}
+.label{background:#fff;border-radius:6px;height:74%;display:flex;flex-direction:column;overflow:hidden;box-shadow:inset 0 0 0 3px rgba(0,0,0,.12)}
+.stripes{display:flex;height:22%;flex:none}
+.stripes i{flex:1}
+.lbody{padding:6% 7%;display:flex;flex-direction:column;gap:6px;flex:1;justify-content:center;color:var(--ink)}
+.lsys{font-family:'Press Start 2P',monospace;font-size:10px;line-height:1.6;color:var(--pinkdk)}
+.ltitle{font-family:'Rubik',Arial,sans-serif;font-weight:800;font-size:clamp(22px,3vw,32px);line-height:1.05;letter-spacing:-.02em;overflow-wrap:anywhere}
+.ltitle.empty{color:#A5A3B5}
+.lby{font-size:14px;color:var(--mut)}
+.gauge{width:min(100%,400px)}
+.gtext{display:flex;justify-content:space-between;font-family:'Rubik',Arial,sans-serif;font-weight:700;font-size:15px;margin-bottom:6px}
+.gbar{height:18px;background:#2B2E58;border-radius:4px;overflow:hidden;padding:3px}
+.gbar i{display:block;height:100%;width:0;background:repeating-linear-gradient(90deg,var(--gold) 0 12px,#E5A91E 12px 14px);border-radius:2px;transition:width .4s}
+.main{max-width:1240px;margin:0 auto;display:grid;gap:28px;padding-block:28px 80px}
+@media(min-width:960px){.main{grid-template-columns:230px minmax(0,1fr)}}
+.nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;align-self:start}
+.nav ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
+.nav a{display:flex;gap:10px;align-items:center;padding:8px 10px;border-radius:8px;text-decoration:none;color:var(--ink);font-family:'Rubik',Arial,sans-serif;font-weight:500;font-size:15px}
+.nav a:hover{background:var(--paper2)}
+.nav .n{font-family:'Press Start 2P',monospace;font-size:10px;width:30px;flex:none;color:var(--cyandk)}
+.nav .t{flex:1}
+.nav .p{width:34px;height:6px;border-radius:3px;background:var(--paper2);overflow:hidden;flex:none}
+.nav .p i{display:block;height:100%;background:var(--ok);width:0}
+@media(min-width:960px){.nav{top:20px;padding-top:4px}}
+@media(max-width:959px){.nav{margin-inline:calc(-1*max(5vw,16px));background:var(--paper);border-bottom:1px solid var(--line);padding:8px max(5vw,16px)}.nav ol{flex-direction:row;overflow-x:auto;scrollbar-width:none}.nav a{white-space:nowrap;background:var(--card);border:1px solid var(--line)}.nav .p{width:22px}}
+.sec{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:clamp(18px,3vw,32px);margin-bottom:22px}
+.sh{display:flex;gap:14px;align-items:flex-start;margin-bottom:6px}
+.sn{font-family:'Press Start 2P',monospace;font-size:12px;background:var(--ink);color:var(--gold);border-radius:6px;padding:8px 8px 7px;flex:none;margin-top:4px}
+h2{font-family:'Rubik',Arial,sans-serif;font-weight:800;font-size:clamp(24px,3vw,32px);line-height:1.1;letter-spacing:-.02em;margin:0}
+.intro{color:var(--mut);margin:6px 0 20px;max-width:46em}
+.grid{display:grid;gap:20px}
+@media(min-width:720px){.grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.f{grid-column:1/-1}.f.half{grid-column:auto}}
+.f>label,.f>.lab{display:block;font-family:'Rubik',Arial,sans-serif;font-weight:700;font-size:17px;margin-bottom:4px}
+.help{font-size:14px;color:var(--mut);margin:-2px 0 8px}
+input[type=text],select,textarea{width:100%;border:2px solid var(--line);border-radius:10px;padding:10px 12px;background:#FFFDF8;font-size:16px}
+textarea{min-height:92px;resize:vertical}
+input::placeholder,textarea::placeholder{color:#8C8A9C}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{position:relative;display:inline-flex;align-items:center;border:2px solid var(--line);border-radius:999px;padding:8px 14px;min-height:42px;cursor:pointer;font-weight:600;font-size:15px;background:#FFFDF8;user-select:none}
+.chip input{position:absolute;opacity:0;inset:0;cursor:pointer;margin:0}
+.chip:has(input:checked){background:var(--ink);border-color:var(--ink);color:#fff}
+.chip:has(input:checked)::before{content:"✓";margin-right:6px;color:var(--gold)}
+.tbl{border:2px solid var(--line);border-radius:10px;overflow:hidden}
+.thead,.trow{display:grid;gap:8px;padding:8px 10px;align-items:start}
+.thead{background:var(--paper2);font-family:'Rubik',Arial,sans-serif;font-weight:700;font-size:14px}
+.trow{border-top:1px solid var(--paper2)}
+.trow input{border-width:1px;padding:8px 10px}
+.cell span{display:none;font-size:13px;font-weight:700;color:var(--mut)}
+.x{border:0;background:transparent;cursor:pointer;width:40px;height:40px;border-radius:8px;font-size:20px;color:var(--mut)}
+.x:hover{background:var(--paper2);color:var(--pinkdk)}
+.add{margin-top:10px;border:2px dashed var(--line);background:transparent;border-radius:10px;padding:8px 14px;min-height:42px;cursor:pointer;font-weight:700;color:var(--cyandk)}
+.add:hover{border-color:var(--cyandk)}
+@media(max-width:600px){.thead{display:none}.trow{grid-template-columns:minmax(0,1fr) 40px!important}.trow .cell{grid-column:1}.trow .x{grid-column:2;grid-row:1}.cell span{display:block}}
+.pal{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.sw{display:flex;flex-direction:column;align-items:center;gap:2px;border:2px solid var(--line);border-radius:10px;padding:6px}
+.sw input{width:56px;height:44px;border:0;padding:0;background:none;cursor:pointer}
+.sw code{font-size:12px}
+.sw .x{width:30px;height:28px;font-size:16px}
+.hint{background:#E8FAFC;border:2px solid var(--cyan);border-radius:12px;padding:14px 16px;margin-top:12px}
+.hint h3{font-family:'Rubik',Arial,sans-serif;font-size:17px;margin:0 0 6px}
+.hint dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 14px;margin:0 0 10px;font-size:15px}
+.hint dt{font-weight:700}
+.hint dd{margin:0}
+.hint .ghost{color:var(--cyandk);min-height:40px;padding:6px 12px}
+.sk{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));margin-bottom:10px}
+.sk figure{margin:0;border:2px solid var(--line);border-radius:10px;padding:6px;position:relative;background:#FFFDF8}
+.sk img{width:100%;height:130px;object-fit:contain;display:block}
+.sk .x{position:absolute;top:4px;right:4px;background:#fff}
+.file{display:inline-flex;align-items:center;gap:8px;cursor:pointer}
+.file input{position:absolute;opacity:0;width:1px;height:1px}
+.p1{background:var(--ink);color:#E9E8F7;border-radius:12px;padding:16px;white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.6 ui-monospace,Menlo,Consolas,monospace;max-height:420px;overflow:auto;margin:0}
+.p1row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.p1row .ghost{color:var(--cyandk);min-height:40px;padding:6px 12px}
+.send{background:var(--ink);color:#fff;border-radius:14px;padding:clamp(20px,3vw,32px);display:grid;gap:16px}
+.send h2{color:var(--gold)}
+.send p{margin:0;color:#D6D6EE;max-width:44em}
+.send .ghost{color:#fff}
+.msg{font-weight:700;color:var(--gold);min-height:1.4em}
+.miss{font-size:15px;color:#D6D6EE}
+.miss a{color:var(--cyan)}
+.fallback textarea{min-height:160px;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;background:#0C0E26;color:#E9E8F7;border-color:#3A3D6E}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.gbar i{transition:none}}
+</style>
+</head>
+<body>
+
+
+<header class="top gut">
+<div class="topin">
+<div>
+<h1>Game Design Workbook</h1>
+<p class="sub">Plan your original game, step by step. When you finish, save the file and send it to your teacher. They will use it to build your game with Claude.</p>
+<ol class="how">
+<li><b>1</b><span>Fill in each step. Examples in grey show the kind of answer to give.</span></li>
+<li><b>2</b><span>Your answers save in this browser as you type, but the downloaded file is your real copy.</span></li>
+<li><b>3</b><span>Tap <strong>Save my design file</strong> and turn that file in. To keep working later, use <strong>Open a saved file</strong>.</span></li>
+</ol>
+<div class="acts">
+<button class="btn" type="button" data-act="save">Save my design file</button>
+<label class="ghost file">Open a saved file<input type="file" id="openfile" accept=".html,.json,text/html,application/json"></label>
+<p class="status" id="status">Nothing typed yet.</p>
+</div>
+</div>
+<div class="cartwrap" aria-label="Your game cartridge preview">
+<div class="cart"><div class="label"><div class="stripes" id="stripes"></div><div class="lbody"><p class="lsys" id="lsys" style="margin:0">PICK A SYSTEM</p><p class="ltitle empty" id="ltitle" style="margin:0">Your game title</p><p class="lby" id="lby" style="margin:0">by your name</p></div></div></div>
+<div class="gauge"><div class="gtext"><span>Design complete</span><span id="pct">0%</span></div><div class="gbar"><i id="gfill"></i></div></div>
+</div>
+</div>
+</header>
+
+<div class="main gut">
+<nav class="nav" aria-label="Steps"><ol id="nav"></ol></nav>
+<form id="form" autocomplete="off"></form>
+</div>
+
+<script>
+{
+const SYSTEMS=["Magnavox Odyssey (1972)","Atari 2600 (1977)","Intellivision (1979)","ColecoVision (1982)","NES / Famicom (1983)","Sega Master System (1986)","Game Boy (1989)","Sega Genesis / Mega Drive (1989)","TurboGrafx-16 (1989)","Super Nintendo (1991)","Neo Geo (1990)","Sega Saturn (1995)","PlayStation (1995)","Nintendo 64 (1996)","Sega Dreamcast (1999)","PlayStation 2 (2000)","Game Boy Advance (2001)","GameCube (2001)","Xbox (2001)","Nintendo DS (2004)","PlayStation Portable (2004)","Xbox 360 (2005)","Wii (2006)","PlayStation 3 (2006)","Nintendo 3DS (2011)","Wii U (2012)","PlayStation 4 (2013)","Xbox One (2013)","Nintendo Switch (2017)","PlayStation 5 (2020)","Xbox Series X|S (2020)","Steam Deck (2022)","Nintendo Switch 2 (2025)","Arcade cabinet","Other (write it in Step 2)"];
+const BTN=["Joystick","Dial / paddle","D-pad","Fire button","A","B","C","X","Y","Start","Select","L / R shoulder","Triggers","Analog stick","Two analog sticks","Motion","Touchscreen","Keypad"];
+const GENRES=["Platformer","Shooter","Maze","Sports","Racing","Puzzle","Fighting","RPG","Adventure","Beat 'em up","Party","Rhythm","Sim","Strategy","Survival"];
+const HINTS={
+"Atari 2600 (1977)":{res:"160 × 192 pixels",colors:"128-color palette, only a few colors on each line",buttons:["Joystick","Fire button"],sound:"Simple beeps and boops",gfx:"Simple blocks and lines",note:"Games used tiny chunky shapes and short loops of sound. Only 128 bytes of RAM!"},
+"NES / Famicom (1983)":{res:"256 × 240 pixels",colors:"About 25 on screen from 54; 3 colors + clear per sprite",buttons:["D-pad","A","B","Start","Select"],sound:"Chiptune (3–5 channels)",gfx:"8-bit pixel sprites",note:"Sprites are built from 8 × 8 tiles. About 8 sprites can share one line before they flicker."},
+"Sega Master System (1986)":{res:"256 × 192 pixels",colors:"32 on screen from 64",buttons:["D-pad","A","B"],sound:"Chiptune (3–5 channels)",gfx:"8-bit pixel sprites",note:"The two buttons were labeled 1 and 2. Pause was on the console itself."},
+"Game Boy (1989)":{res:"160 × 144 pixels",colors:"4 shades of green-grey",buttons:["D-pad","A","B","Start","Select"],sound:"Chiptune (3–5 channels)",gfx:"8-bit pixel sprites",note:"Small screen, so characters must be easy to read in 4 shades. 4 sound channels."},
+"Sega Genesis / Mega Drive (1989)":{res:"320 × 224 pixels",colors:"61 on screen from 512",buttons:["D-pad","A","B","C","Start"],sound:"FM synth (Genesis-style)",gfx:"16-bit detailed sprites",note:"Known for speed and a punchy FM-synth sound. A 6-button pad came later."},
+"TurboGrafx-16 (1989)":{res:"256 × 224 pixels (some games wider)",colors:"Up to 482 on screen from 512",buttons:["D-pad","A","B","Start","Select"],sound:"Chiptune (3–5 channels)",gfx:"16-bit detailed sprites",note:"Buttons were labeled I and II, with Run (Start) and Select. 6 sound channels."},
+"Super Nintendo (1991)":{res:"256 × 224 pixels",colors:"256 on screen from 32,768",buttons:["D-pad","A","B","X","Y","L / R shoulder","Start","Select"],sound:"Sampled instruments (SNES-style)",gfx:"16-bit detailed sprites",note:"Mode 7 could rotate and scale a background for fake-3D racing and flying."},
+"PlayStation (1995)":{res:"About 320 × 240 (up to 640 × 480)",colors:"Thousands (16-bit color)",buttons:["D-pad","A","B","X","Y","L / R shoulder","Start","Select"],sound:"CD-quality music",gfx:"Early 3D polygons",note:"Face buttons are ✕ ○ □ △. Textures wobble a little. Analog sticks were added in 1997."},
+"Nintendo 64 (1996)":{res:"About 320 × 240",colors:"Thousands (16-bit color)",buttons:["Analog stick","D-pad","A","B","Triggers","L / R shoulder","Start"],sound:"Sampled instruments (SNES-style)",gfx:"Early 3D polygons",note:"Four yellow C-buttons moved the camera. Z was a trigger under the controller. Foggy distance hid the draw limit."},
+"Game Boy Advance (2001)":{res:"240 × 160 pixels",colors:"Up to 32,768",buttons:["D-pad","A","B","L / R shoulder","Start","Select"],sound:"Sampled instruments (SNES-style)",gfx:"16-bit detailed sprites",note:"Basically a pocket Super Nintendo. Wide screen, no backlight at first."},
+"Nintendo DS (2004)":{res:"Two screens, each 256 × 192",colors:"Up to 262,144",buttons:["D-pad","A","B","X","Y","L / R shoulder","Start","Select","Touchscreen"],sound:"Sampled instruments (SNES-style)",gfx:"Early 3D polygons",note:"Bottom screen is touch with a stylus. A microphone too. Many games use both screens."},
+"Wii (2006)":{res:"640 × 480 (480p)",colors:"Millions",buttons:["Motion","D-pad","A","B","Analog stick","Start"],sound:"CD-quality music",gfx:"Detailed 3D",note:"Pointing and swinging the Wii Remote is the big idea. The Nunchuk added an analog stick."}
+};
+const S=[
+{id:"you",t:"You & your system",intro:"Start with the basics: who is making this game, and which system it is for.",f:[
+{id:"names",l:"Designer name(s)",ty:"text",ph:"e.g. Maya R. and Jordan T.",half:1},
+{id:"period",l:"Class / period",ty:"text",ph:"e.g. 3rd period",half:1},
+{id:"system",l:"Your gaming system",ty:"select",o:SYSTEMS,half:1},
+{id:"company",l:"Company that made it",ty:"text",ph:"e.g. Nintendo",half:1}]},
+{id:"limits",t:"Know your system's limits",intro:"Your game should look, sound and play like it could really have come out on your system. Use your research.",f:[
+{id:"res",l:"Screen size (resolution)",ty:"text",ph:"e.g. 256 × 240 pixels",half:1},
+{id:"colors",l:"Colors it could show at once",ty:"text",ph:"e.g. About 25 on screen from 54",half:1},
+{id:"buttons",l:"Controller inputs you are allowed to use",help:"Pick only what your system's controller really had.",ty:"chips",o:BTN},
+{id:"sound",l:"Sound style",ty:"select",o:["Simple beeps and boops","Chiptune (3–5 channels)","FM synth (Genesis-style)","Sampled instruments (SNES-style)","CD-quality music","Modern orchestral / anything"],half:1},
+{id:"gfx",l:"Graphics style",ty:"select",o:["Simple blocks and lines","8-bit pixel sprites","16-bit detailed sprites","Early 3D polygons","Detailed 3D","Modern HD 2D or 3D"],half:1},
+{id:"famous",l:"3 famous games on your system",ty:"area",ph:"e.g. Super Mario Bros., The Legend of Zelda, Tetris"},
+{id:"popgenres",l:"Game types that were popular on it",ty:"chips",o:GENRES},
+{id:"rules",l:"3 rules your game will follow to feel like this system",ty:"area",ph:"1. Only the d-pad, A and B.\n2. Every sprite uses 3 colors or fewer.\n3. Chiptune music, no voices."}]},
+{id:"idea",t:"The big idea",intro:"Your game must be original. Get inspired by games from your system, but invent your own characters, world and twist.",f:[
+{id:"title",l:"Game title",ty:"text",ph:"e.g. Dust Bunny Dash",half:1},
+{id:"genre",l:"Main genre",ty:"select",o:GENRES,half:1},
+{id:"pitch",l:"One-sentence pitch",help:"Fill in: It's a [genre] where you [do what] to [reach a goal], but [twist].",ty:"area",ph:"It's a platformer where you are a dust bunny racing through a house to reach the vacuum-free attic, but every room you clean makes the house cat angrier."},
+{id:"hook",l:"What makes it fun?",ty:"area",ph:"Speed! You get bigger as you collect dust, which makes you faster but easier for the cat to spot."},
+{id:"new",l:"What is new about it?",help:"How is it different from games that already exist?",ty:"area",ph:"Your size is your health and your speed at the same time. I have never seen a game where getting hit makes you smaller AND slower."},
+{id:"mood",l:"Mood and feel",ty:"chips",o:["Funny","Spooky","Cute","Fast","Calm","Tense","Heroic","Weird","Mysterious","Silly","Epic","Cozy"]},
+{id:"players",l:"Number of players",ty:"select",o:["1 player","2 players taking turns","2 players at the same time","1–4 players"],half:1},
+{id:"audience",l:"Who is it for?",ty:"text",ph:"e.g. Ages 8 and up who like quick challenges",half:1}]},
+{id:"player",t:"Your player character",intro:"Describe the hero (or thing) the player controls, and exactly what each button does.",f:[
+{id:"pname",l:"Character name",ty:"text",ph:"e.g. Fluff",half:1},
+{id:"feel",l:"Movement feel",ty:"select",o:["Slow and careful","Medium","Fast and slippery","Floaty, big jumps","Heavy, like a tank"],half:1},
+{id:"pwho",l:"Who or what are they?",ty:"area",ph:"A brave little dust bunny who lives under the couch."},
+{id:"plook",l:"What do they look like?",help:"Think in pixels: shape, main colors, one detail that makes them easy to spot.",ty:"area",ph:"Round grey fluffball, big white eyes, pink sneakers. 16 × 16 pixels, 3 colors."},
+{id:"pabil",l:"What can they do?",ty:"area",ph:"Run, jump, roll into a ball to dash under furniture, grow bigger by collecting dust."},
+{id:"controls",l:"Controls: what each button does",ty:"table",c:[["btn","Button"],["act","What it does"]],ex:[["D-pad left / right","Run"],["A","Jump (hold to jump higher)"],["B","Roll dash"],["Start","Pause"]]},
+{id:"lives",l:"Lives",ty:"select",o:["1 life","3 lives","5 lives","Unlimited, restart the level","Health bar instead"],half:1},
+{id:"hurt",l:"How does the player get hurt?",ty:"text",ph:"e.g. Touching the cat or a mouse trap",half:1}]},
+{id:"rules",t:"Goal, rules & scoring",intro:"Explain how the game works so clearly that someone who has never played could follow it.",f:[
+{id:"win",l:"How do you win?",help:"How do you finish a level, and how do you beat the whole game?",ty:"area",ph:"Reach the doorway at the end of each room. Beat all 5 rooms and the attic to win."},
+{id:"lose",l:"How do you lose?",ty:"area",ph:"Lose a life when the cat catches you. Game over at 0 lives."},
+{id:"loop",l:"Core game loop",help:"The 3–5 things the player does over and over.",ty:"table",c:[["step","Step"]],ex:[["Run into a new room"],["Collect dust to grow"],["Dodge the cat and traps"],["Reach the doorway"]]},
+{id:"score",l:"Points",ty:"table",c:[["what","Do this"],["pts","Get this many points"]],ex:[["Collect a dust clump","10"],["Find a lost sock","100"],["Clear a room","1,000"]]},
+{id:"timer",l:"Timer",ty:"select",o:["No timer","Countdown each level","Speedrun clock","Time bonus at the end of a level"],half:1},
+{id:"saving",l:"Saving progress",ty:"select",o:["No saving (arcade style)","Password codes","Battery save","Checkpoints","Autosave"],half:1},
+{id:"harder",l:"How does the game get harder?",ty:"area",ph:"The cat gets faster, rooms get bigger, and there are fewer hiding spots."}]},
+{id:"world",t:"World & levels",intro:"Plan the places the player goes and what is new in each one.",f:[
+{id:"setting",l:"Where does the game take place?",ty:"area",ph:"A messy old house, from the dark basement up to the dusty attic."},
+{id:"view",l:"Camera view",ty:"select",o:["Single screen","Side-scrolling","Top-down","Angled (isometric)","3D, behind the player","First-person"],half:1},
+{id:"nlevels",l:"How many levels?",ty:"text",ph:"e.g. 5 rooms + attic boss",half:1},
+{id:"levels",l:"Level plan",ty:"table",c:[["name","Level name"],["place","Where"],["new","What is new or harder"]],ex:[["1. Under the Couch","Living room","Learn to jump and roll"],["2. Kitchen Chaos","Kitchen","Slippery floors, falling crumbs"],["3. Laundry Mountain","Basement","Climbing piles, moving dryer"]]},
+{id:"secrets",l:"Secrets and extras",ty:"area",ph:"A hidden room behind the bookshelf with 1-ups. A bonus round after level 3."}]},
+{id:"cast",t:"Enemies & items",intro:"List everything that can hurt the player, and everything that helps.",f:[
+{id:"enemies",l:"Enemies",ty:"table",c:[["name","Name"],["look","Looks like"],["moves","How it moves or attacks"],["beat","How to beat or avoid it"]],ex:[["Whiskers","Orange cat","Walks back and forth, pounces when close","Hide under furniture"],["Snap Trap","Mouse trap","Snaps when you land on it","Jump over it"]]},
+{id:"boss",l:"Boss (if any)",help:"Name, attack pattern, and how the player wins.",ty:"area",ph:"The Robo-Vac: drives in circles, then charges. Lure it into the stairs 3 times."},
+{id:"items",l:"Items and power-ups",ty:"table",c:[["name","Name"],["look","Looks like"],["does","What it does"],["time","How long"]],ex:[["Lint Shield","Blue fuzz ball","Blocks one hit","Until hit"],["Static Zap","Yellow spark","Run twice as fast","10 seconds"]]}]},
+{id:"art",t:"Art plan",intro:"Decide how the game looks. Remember your system's color and size limits.",f:[
+{id:"palette",l:"Color palette",help:"Add the real colors you will use. Stay inside your system's limit.",ty:"colors"},
+{id:"spsize",l:"Main sprite size",ty:"select",o:["8 × 8 pixels","16 × 16 pixels","32 × 32 pixels","64 × 64 pixels","3D models"],half:1},
+{id:"hud",l:"On-screen info (HUD)",ty:"chips",o:["Score","Lives","Health bar","Timer","Level number","Items held","Mini-map","High score","Coins"]},
+{id:"sprites",l:"Sprite list",help:"Every character and object that needs to be drawn.",ty:"table",c:[["name","Sprite"],["size","Size"],["frames","Animation frames"]],ex:[["Fluff","16 × 16","Idle, run (3), jump, roll (2)"],["Whiskers","32 × 16","Walk (2), pounce"],["Dust clump","8 × 8","Wiggle (2)"]]},
+{id:"titlescr",l:"Title screen",ty:"area",ph:"Big bubbly logo, Fluff bouncing on the couch, PRESS START blinking."},
+{id:"bg",l:"Backgrounds and tiles",ty:"area",ph:"Wallpaper with stripes, wooden floor tiles, couch and shelf platforms."}]},
+{id:"sound",t:"Sound plan",intro:"Describe the music and sound effects with words. Name the mood, speed and instruments.",f:[
+{id:"music",l:"Music",ty:"table",c:[["where","Screen"],["mood","Mood and speed"],["like","Describe the sound"]],ex:[["Title","Happy, medium","Bouncy chiptune with a catchy 4-note tune"],["Levels","Fast, sneaky","Quick bass line with tiptoe notes"],["Game over","Sad, slow","3 falling notes"]]},
+{id:"sfx",l:"Sound effects",ty:"table",c:[["ev","When this happens"],["snd","Make this sound"]],ex:[["Jump","Quick rising boop"],["Collect dust","Tiny sparkle ding"],["Get hurt","Low buzz"],["Cat pounces","Short hiss noise"]]}]},
+{id:"screens",t:"Story & screens",intro:"Tell the story and list every screen the game needs. Add photos of your paper sketches.",f:[
+{id:"story",l:"The story in 2–4 sentences",ty:"area",ph:"The family got a robot vacuum and every dust bunny is in danger. Fluff must lead the others to the safe, dusty attic."},
+{id:"opening",l:"How does the game start?",ty:"area",ph:"Short comic scene of the robot vacuum arriving, then a one-screen How to Play."},
+{id:"ending",l:"What happens when you win?",ty:"area",ph:"The bunnies party in the attic. Show final score and PLAY AGAIN."},
+{id:"screens",l:"Screens your game needs",ty:"chips",o:["Title","How to play","Gameplay","Pause","Game over","You win / ending","High scores","Level select","Settings"]},
+{id:"sketches",l:"Sketches",help:"Upload photos of your drawn screens or characters (up to 4). They are saved inside your design file.",ty:"sketches"}]},
+{id:"prompts",t:"Build prompts",intro:"These are the messages your teacher will give Claude, in order. Prompt 1 is written for you from your answers. Read it, then write Prompts 2–5. Be specific and build one thing at a time.",f:[
+{id:"p1",l:"Prompt 1: the core game (auto-built)",ty:"p1"},
+{id:"p1x",l:"Anything to add or change in Prompt 1?",ty:"area",ph:"e.g. Make the jump a little floaty. Start the player on the left."},
+{id:"p2",l:"Prompt 2: enemies and challenge",ty:"area",ph:"Add Whiskers the cat: walks back and forth on the floor, pounces if Fluff is within 3 tiles. Add mouse traps that snap when landed on."},
+{id:"p3",l:"Prompt 3: levels",ty:"area",ph:"Add the 3 rooms from my level plan. Each room ends at a doorway. Show ROOM 2 between levels."},
+{id:"p4",l:"Prompt 4: sound and screens",ty:"area",ph:"Add chiptune music with the Web Audio API: title, level and game-over tunes from my sound plan, plus the sound effects."},
+{id:"p5",l:"Prompt 5: polish",ty:"area",ph:"Add the title screen, high score saving, a screen shake when hurt and a blinking PRESS START."},
+{id:"tests",l:"How will you test it?",help:"What should happen when the game works correctly?",ty:"area",ph:"I can beat level 1 in under a minute. The cat can catch me. Points go up when I collect dust."}]},
+{id:"check",t:"Final check & send",intro:"Tick each box when it is true, then save your file and send it to your teacher.",f:[
+{id:"final",l:"Before you send",ty:"chips",o:["Every step is filled in","My game is original, not a copy of a real game","Controls only use my system's buttons","Colors and sound fit my system","I read Prompt 1 and it says what I want","My sketches are added"]}]}
+];
+const F={};S.forEach(s=>s.f.forEach(f=>{F[f.id]=f;f.sec=s.id}));
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+const KEY='game-design-workbook-v1';
+let st={};
+const arr=k=>Array.isArray(st[k])?st[k]:(st[k]=[]);
+const rowsOf=f=>{const r=arr(f.id);if(!r.length)f.ex.slice(0,3).forEach(()=>r.push({}));return r};
+
+function fieldHTML(f){
+  const v=st[f.id];const lab=`<label for="i-${f.id}">${esc(f.l)}</label>`;const help=f.help?`<p class="help">${esc(f.help)}</p>`:'';
+  if(f.ty==='text')return lab+help+`<input type="text" id="i-${f.id}" data-k="${f.id}" value="${esc(v)}" placeholder="${esc(f.ph)}">`;
+  if(f.ty==='area')return lab+help+`<textarea id="i-${f.id}" data-k="${f.id}" placeholder="${esc(f.ph)}">${esc(v)}</textarea>`;
+  if(f.ty==='select')return lab+help+`<select id="i-${f.id}" data-k="${f.id}"><option value="">Choose one…</option>${f.o.map(o=>`<option${o===v?' selected':''}>${esc(o)}</option>`).join('')}</select>`+(f.id==='system'?'':'');
+  const lb=`<p class="lab">${esc(f.l)}</p>`;
+  if(f.ty==='chips'){const a=arr(f.id);return lb+help+`<div class="chips" role="group" aria-label="${esc(f.l)}">${f.o.map((o,i)=>`<label class="chip"><input type="checkbox" id="i-${f.id}-${i}" data-m="${f.id}" value="${esc(o)}"${a.includes(o)?' checked':''}>${esc(o)}</label>`).join('')}</div>`}
+  if(f.ty==='table'){const r=rowsOf(f),n=f.c.length,gt=`grid-template-columns:repeat(${n},minmax(0,1fr)) 40px`;
+    return lb+help+`<div class="tbl"><div class="thead" style="${gt}">${f.c.map(c=>`<span>${esc(c[1])}</span>`).join('')}<span></span></div>${r.map((row,ri)=>`<div class="trow" style="${gt}">${f.c.map((c,ci)=>`<label class="cell"><span>${esc(c[1])}</span><input type="text" id="i-${f.id}-${ri}-${c[0]}" data-t="${f.id}" data-r="${ri}" data-c="${c[0]}" value="${esc(row[c[0]])}" placeholder="${ri<f.ex.length?'e.g. '+esc(f.ex[ri][ci]):''}" aria-label="${esc(c[1])}, row ${ri+1}"></label>`).join('')}<button type="button" class="x" data-act="delrow" data-t="${f.id}" data-r="${ri}" aria-label="Remove row ${ri+1}">×</button></div>`).join('')}</div><button type="button" class="add" data-act="addrow" data-t="${f.id}">+ Add a row</button>`}
+  if(f.ty==='colors'){const a=arr(f.id);return lb+help+`<div class="pal">${a.map((c,i)=>`<div class="sw"><input type="color" id="i-pal-${i}" data-pal="${i}" value="${esc(c)}" aria-label="Color ${i+1}"><code>${esc(c.toUpperCase())}</code><button type="button" class="x" data-act="delcolor" data-i="${i}" aria-label="Remove color ${i+1}">×</button></div>`).join('')}${a.length<16?`<button type="button" class="add" data-act="addcolor" style="margin:0">+ Add a color</button>`:''}</div>${a.length?`<p class="help" style="margin-top:8px">${a.length} color${a.length===1?'':'s'} chosen. Click a swatch to change it.</p>`:''}`}
+  if(f.ty==='sketches'){const a=arr(f.id);return lb+help+`${a.length?`<div class="sk">${a.map((s,i)=>`<figure><img src="${esc(s.src)}" alt="Sketch ${i+1}"><button type="button" class="x" data-act="delsk" data-i="${i}" aria-label="Remove sketch ${i+1}">×</button></figure>`).join('')}</div>`:''}${a.length<4?`<label class="add file">+ Add a sketch photo<input type="file" id="i-sketchfile" accept="image/*" multiple></label>`:''}<p class="help" id="skmsg" style="margin-top:6px"></p>`}
+  if(f.ty==='p1')return `<div class="p1row"><p class="lab" style="margin:0">${esc(f.l)}</p><button type="button" class="ghost" data-act="copy">Copy Prompt 1</button></div><pre class="p1" id="p1"></pre>`;
+  return '';
+}
+function hintHTML(){const h=HINTS[st.system];if(!st.system)return '';
+  if(!h)return `<div class="hint"><h3>Research tip</h3><p style="margin:0">Look up the ${esc(st.system)}'s screen size, colors, controller and sound chip, then fill in Step 2.</p></div>`;
+  return `<div class="hint"><h3>Quick facts: ${esc(st.system)}</h3><dl><dt>Screen</dt><dd>${esc(h.res)}</dd><dt>Colors</dt><dd>${esc(h.colors)}</dd><dt>Controller</dt><dd>${esc(h.buttons.join(', '))}</dd><dt>Sound</dt><dd>${esc(h.sound)}</dd><dt>Good to know</dt><dd>${esc(h.note)}</dd></dl><button type="button" class="ghost" data-act="usehints">Fill Step 2 with these facts</button></div>`}
+function renderForm(){
+  $('form').innerHTML=S.map((s,si)=>`<section class="sec" id="${s.id}"><div class="sh"><span class="sn">${si+1}</span><h2>${esc(s.t)}</h2></div><p class="intro">${esc(s.intro)}</p><div class="grid">${s.f.map(f=>`<div class="f${f.half?' half':''}" id="w-${f.id}">${fieldHTML(f)}</div>`).join('')}${s.id==='you'?`<div class="f" id="w-hint">${hintHTML()}</div>`:''}</div>${s.id==='check'?sendHTML():''}</section>`).join('');
+  $('nav').innerHTML=S.map((s,si)=>`<li><a href="#${s.id}"><span class="n">${si+1}</span><span class="t">${esc(s.t)}</span><span class="p"><i id="np-${s.id}"></i></span></a></li>`).join('');
+}
+function sendHTML(){return `<div class="send" style="margin-top:22px"><h2>Save and send</h2><p>Saving makes one file with every answer, your sketches and your build prompts. Send that file to your teacher (attach it to an email or turn it in on your class page). Open it again here any time to keep working.</p><div class="acts"><button class="btn" type="button" data-act="save">Save my design file</button><button class="ghost" type="button" data-act="copyall">Copy all answers</button><button class="ghost" type="button" data-act="reset" id="resetbtn">Start over</button></div><p class="msg" id="sendmsg" aria-live="polite"></p><p class="miss" id="miss"></p><div class="fallback" id="fallback" hidden><p>Saving files is not available here. Copy everything below and paste it into an email or document for your teacher.</p><textarea readonly id="fbtext" aria-label="All answers as text"></textarea></div></div>`}
+function rerender(id){const w=$('w-'+id);if(w)w.innerHTML=fieldHTML(F[id])}
+
+const filled=f=>{const v=st[f.id];if(f.ty==='p1')return true;if(f.ty==='table')return Array.isArray(v)&&v.some(r=>Object.values(r).some(x=>String(x).trim()));if(Array.isArray(v))return v.length>0;return !!String(v??'').trim()};
+function progress(){let tot=0,done=0;S.forEach(s=>{const fs=s.f.filter(f=>f.ty!=='p1'&&f.id!=='sketches'&&f.id!=='final');const d=fs.filter(filled).length;tot+=fs.length;done+=d;const np=$('np-'+s.id);if(np)np.style.width=(s.id==='check'?Math.round(arr('final').length/F.final.o.length*100):fs.length?Math.round(d/fs.length*100):0)+'%'});
+  const p=Math.round(done/tot*100);$('pct').textContent=p+'%';$('gfill').style.width=p+'%';
+  const miss=S.filter(s=>s.id!=='check'&&s.id!=='prompts'&&s.f.some(f=>f.ty!=='p1'&&f.id!=='sketches'&&!filled(f)));
+  $('miss').innerHTML=miss.length?'Still has blanks: '+miss.map(s=>`<a href="#${s.id}">${esc(s.t)}</a>`).join(', '):'Every planning step has answers. Nice work.';}
+function cart(){const t=(st.title||'').trim();$('ltitle').textContent=t||'Your game title';$('ltitle').classList.toggle('empty',!t);
+  $('lsys').textContent=st.system?st.system.toUpperCase():'PICK A SYSTEM';$('lby').textContent=st.names?'by '+st.names:'by your name';
+  const p=arr('palette');const cs=p.length?p.slice(0,8):['#FF6B95','#FFC53D','#4FD8E8','#121433'];$('stripes').innerHTML=cs.map(c=>`<i style="background:${/^#[0-9a-f]{6}$/i.test(c)?c:'#ccc'}"></i>`).join('');}
+
+const line=(l,v)=>v&&String(v).trim()?`${l}: ${String(v).trim()}\n`:'';
+const tab=(id)=>{const f=F[id];return arr(id).filter(r=>Object.values(r).some(x=>String(x).trim())).map(r=>'- '+f.c.map(c=>(r[c[0]]||'').trim()).filter(Boolean).join(' | ')).join('\n')};
+const list=k=>arr(k).join(', ');
+function brief(){
+  const sys=st.system||'[system]';let o=`Build a complete, playable game as one single HTML file (HTML, CSS and JavaScript only, no outside files or images; draw all art in code). It must look, sound and play like a real game released on the ${sys}.\n\n`;
+  o+='SYSTEM LIMITS (follow these strictly)\n'+line('Screen size',st.res)+line('Colors',st.colors)+line('Graphics style',st.gfx)+line('Sound style',st.sound)+line('Only these controls',list('buttons'))+(st.rules?'Rules to feel like the system:\n'+st.rules.trim()+'\n':'');
+  o+='\nTHE GAME\n'+line('Title',st.title)+line('Genre',st.genre)+line('Pitch',st.pitch)+line('What makes it fun',st.hook)+line('Mood',list('mood'))+line('Players',st.players)+line('Camera view',st.view);
+  o+='\nPLAYER\n'+line('Name',st.pname)+line('Who they are',st.pwho)+line('Looks',st.plook)+line('Abilities',st.pabil)+line('Movement feel',st.feel)+line('Lives',st.lives)+line('Gets hurt by',st.hurt)+(tab('controls')?'Controls (keyboard: arrow keys = d-pad/stick, Z = A, X = B, Enter = Start; say which keys on the title screen):\n'+tab('controls')+'\n':'');
+  o+='\nRULES\n'+line('Win',st.win)+line('Lose',st.lose)+(tab('loop')?'Core loop:\n'+tab('loop')+'\n':'')+(tab('score')?'Points:\n'+tab('score')+'\n':'')+line('Timer',st.timer)+line('Gets harder by',st.harder);
+  o+='\nWORLD\n'+line('Setting',st.setting)+(tab('levels')?'Level 1 for now (more later):\n'+tab('levels').split('\n')[0]+'\n':'');
+  o+='\nART\n'+(arr('palette').length?'Use only these colors: '+arr('palette').join(', ')+'\n':'')+line('Sprite size',st.spsize)+line('HUD shows',list('hud'))+line('Backgrounds',st.bg);
+  o+='\nFOR THIS FIRST VERSION: build the title screen, the player with all controls, the first level, scoring and the HUD, and a game-over screen with restart. Keep the code organized so enemies, more levels and sound can be added next.';
+  if(st.p1x&&st.p1x.trim())o+='\n\nEXTRA NOTES FROM THE DESIGNER\n'+st.p1x.trim();
+  return o.replace(/\n{3,}/g,'\n\n');
+}
+function plain(){let o=`GAME DESIGN: ${st.title||'Untitled'}\nby ${st.names||'?'} · ${st.period||''}\n\n`;
+  S.forEach((s,si)=>{o+=`== ${si+1}. ${s.t.toUpperCase()} ==\n`;s.f.forEach(f=>{if(f.ty==='p1'){o+='Prompt 1:\n'+brief()+'\n\n';return}if(f.ty==='sketches'){o+=`Sketches: ${arr(f.id).length} attached in the design file\n`;return}
+    if(f.ty==='table'){const t=tab(f.id);o+=`${f.l} (${f.c.map(c=>c[1]).join(' | ')}):\n${t||'-'}\n`;return}const v=Array.isArray(st[f.id])?st[f.id].join(', '):st[f.id];o+=`${f.l}: ${v&&String(v).trim()?String(v).trim():'-'}\n`});o+='\n'});return o}
+function reportHTML(){
+  const ans=f=>{const v=st[f.id];if(f.ty==='p1')return `<pre>${esc(brief())}</pre>`;
+    if(f.ty==='table'){const r=arr(f.id).filter(x=>Object.values(x).some(y=>String(y).trim()));return r.length?`<table><tr>${f.c.map(c=>`<th>${esc(c[1])}</th>`).join('')}</tr>${r.map(x=>`<tr>${f.c.map(c=>`<td>${esc(x[c[0]])}</td>`).join('')}</tr>`).join('')}</table>`:'<p class="no">Not filled in</p>'}
+    if(f.ty==='colors')return arr(f.id).length?`<div class="pal">${arr(f.id).map(c=>`<span><i style="background:${/^#[0-9a-f]{6}$/i.test(c)?c:'#ccc'}"></i>${esc(c.toUpperCase())}</span>`).join('')}</div>`:'<p class="no">Not filled in</p>';
+    if(f.ty==='sketches')return arr(f.id).length?arr(f.id).map(s=>/^data:image\//.test(s.src)?`<img src="${esc(s.src)}" alt="Sketch">`:'').join(''):'<p class="no">None added</p>';
+    if(f.ty==='chips')return arr(f.id).length?`<p>${arr(f.id).map(esc).join(' · ')}</p>`:'<p class="no">None chosen</p>';
+    return v&&String(v).trim()?`<p>${esc(v).replace(/\n/g,'<br>')}</p>`:'<p class="no">Not filled in</p>'};
+  const data=JSON.stringify(st).replace(/</g,'\\u003c');const d=new Date();
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(st.title||'Game design')} – design file</title><style>body{font:16px/1.55 Arial,sans-serif;color:#121433;background:#F4F1E8;margin:0;padding:24px}main{max-width:860px;margin:0 auto}header{background:#121433;color:#fff;border-radius:12px;padding:24px;margin-bottom:20px}header h1{margin:0 0 6px;color:#FFC53D;font-size:32px}section{background:#fff;border:1px solid #CFC7B0;border-radius:12px;padding:20px 24px;margin-bottom:16px}h2{margin:0 0 12px;font-size:22px}h3{font-size:16px;margin:16px 0 4px;color:#0A6672}p{margin:0}.no{color:#999;font-style:italic}table{border-collapse:collapse;width:100%;font-size:15px}th,td{border:1px solid #CFC7B0;padding:6px 8px;text-align:left;vertical-align:top}th{background:#E6E0CF}pre{white-space:pre-wrap;background:#121433;color:#E9E8F7;padding:14px;border-radius:8px;font-size:13px}.pal{display:flex;flex-wrap:wrap;gap:10px}.pal span{display:flex;align-items:center;gap:6px;font-family:monospace}.pal i{width:28px;height:28px;border-radius:4px;border:1px solid #999;display:inline-block}img{max-width:100%;border:1px solid #CFC7B0;border-radius:8px;margin:6px 0;display:block}</style></head><body><main><header><h1>${esc(st.title||'Untitled game')}</h1><p>by ${esc(st.names||'—')} · ${esc(st.period||'')} · ${esc(st.system||'No system chosen')}</p><p>Saved ${esc(d.toLocaleDateString())} ${esc(d.toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}))}</p></header>${S.map((s,si)=>`<section><h2>${si+1}. ${esc(s.t)}</h2>${s.f.map(f=>`<h3>${esc(f.l)}</h3>${ans(f)}`).join('')}</section>`).join('')}</main><script type="application/json" id="gdw-data">${data}<\/script></body></html>`;
+}
+const slug=s=>String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40);
+
+let saveT;
+function persist(){clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(st));$('status').textContent='Saved in this browser at '+new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})+'. Download the file to keep it.'}catch(e){try{const s2={...st,sketches:[]};localStorage.setItem(KEY,JSON.stringify(s2));$('status').textContent='Saved in this browser (sketches only in your file). Download the file to keep it.'}catch(e2){$('status').textContent='This browser cannot keep your work. Save your file often.'}}},400)}
+function changed(){persist();progress();cart();const p=$('p1');if(p)p.textContent=brief()}
+
+const form=$('form');
+form.addEventListener('submit',e=>e.preventDefault());
+form.addEventListener('input',e=>{const el=e.target,d=el.dataset;
+  if(d.k){st[d.k]=el.value;if(d.k==='system'){$('w-hint').innerHTML=hintHTML()}}
+  else if(d.m){const a=arr(d.m);const i=a.indexOf(el.value);if(el.checked&&i<0)a.push(el.value);if(!el.checked&&i>=0)a.splice(i,1)}
+  else if(d.t){const r=rowsOf(F[d.t]);(r[+d.r]=r[+d.r]||{})[d.c]=el.value}
+  else if(d.pal!==undefined){arr('palette')[+d.pal]=el.value;const c=el.parentNode.querySelector('code');if(c)c.textContent=el.value.toUpperCase()}
+  else return;changed()});
+form.addEventListener('change',e=>{if(e.target.id==='i-sketchfile')addSketches(e.target.files)});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
+  if(a==='addrow'){rowsOf(F[b.dataset.t]).push({});rerender(b.dataset.t);const ins=$('w-'+b.dataset.t).querySelectorAll('.trow:last-child input');if(ins[0])ins[0].focus()}
+  else if(a==='delrow'){const r=rowsOf(F[b.dataset.t]);r.splice(+b.dataset.r,1);if(!r.length)r.push({});rerender(b.dataset.t)}
+  else if(a==='addcolor'){const defs=['#121433','#FFFFFF','#FF6B95','#FFC53D','#4FD8E8','#7A7A7A','#3C9A4E','#8B4A2B'];const p=arr('palette');p.push(defs[p.length%defs.length]);rerender('palette')}
+  else if(a==='delcolor'){arr('palette').splice(+b.dataset.i,1);rerender('palette')}
+  else if(a==='delsk'){arr('sketches').splice(+b.dataset.i,1);rerender('sketches')}
+  else if(a==='usehints'){const h=HINTS[st.system];if(!h)return;['res','colors','sound','gfx'].forEach(k=>{if(!st[k])st[k]=h[k]});if(!arr('buttons').length)st.buttons=h.buttons.slice();['res','colors','sound','gfx','buttons'].forEach(rerender);b.textContent='Added. Check Step 2 and fix anything.'}
+  else if(a==='copy'){copy(brief(),b,'Copied')}
+  else if(a==='copyall'){copy(plain(),b,'Copied all answers')}
+  else if(a==='save'){saveFile()}
+  else if(a==='reset'){if(b.dataset.armed){st={};try{localStorage.removeItem(KEY)}catch(x){}boot2();$('status').textContent='Started a new blank workbook.';location.hash='you'}else{b.dataset.armed=1;b.textContent='Tap again to erase everything';setTimeout(()=>{if(b.isConnected){delete b.dataset.armed;b.textContent='Start over'}},4000)}return}
+  else return;changed()});
+async function copy(t,b,ok){const old=b.textContent;try{await navigator.clipboard.writeText(t);b.textContent=ok}catch(x){b.textContent='Copy blocked: select the text instead'}setTimeout(()=>{b.textContent=old},2200)}
+function addSketches(files){const msg=$('skmsg');[...files].slice(0,4-arr('sketches').length).forEach(file=>{if(!/^image\//.test(file.type))return;const url=URL.createObjectURL(file);const img=new Image();
+  img.onload=()=>{const m=1000,k=Math.min(1,m/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);
+    if(arr('sketches').length<4)arr('sketches').push({name:file.name,src:c.toDataURL('image/jpeg',.8)});rerender('sketches');changed()};
+  img.onerror=()=>{URL.revokeObjectURL(url);if(msg)msg.textContent='That picture could not be opened. Try a JPG or PNG.'};img.src=url})}
+async function saveFile(){const m=$('sendmsg');const name=(slug(st.title)||'my-game')+'-design'+(st.names?'-'+slug(st.names.split(/[ ,&]/)[0]):'')+'.html';
+  let dl=null;try{dl=await window.claude?.use?.('downloads')}catch(x){}
+  if(!dl){try{const blob=new Blob([reportHTML()],{type:'text/html'});const u=URL.createObjectURL(blob);const a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);m.textContent='Downloaded '+name+'. Find it in your Downloads folder and send it to your teacher.'}catch(x){$('fallback').hidden=false;$('fbtext').value=plain();m.textContent='Use Copy all answers below.'}$('check').scrollIntoView();return}
+  try{await dl.save({filename:name,data:reportHTML()});m.textContent='Saved as '+name+'. Now send that file to your teacher.'}
+  catch(err){const c=err&&err.code;if(c==='declined')m.textContent='Not saved. Tap Save again when you are ready.';else if(c==='rate_limited')m.textContent='A save box is already open. Finish that one first.';else{$('fallback').hidden=false;$('fbtext').value=plain();m.textContent='Saving is not working here. Copy your answers below instead.'}}
+  if(!/#check$/.test(location.hash)&&m.textContent)$('check').scrollIntoView()}
+$('openfile').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{let t=String(r.result).trim();if(!t.startsWith('{')){const mm=t.match(/<script type="application\/json" id="gdw-data">([\s\S]*?)<\/script>/);if(!mm)throw 0;t=mm[1]}const d=JSON.parse(t);if(!d||typeof d!=='object')throw 0;st=d;boot2();persist();$('status').textContent='Opened '+f.name+'. Keep going!'}catch(x){$('status').textContent='That file is not a design file from this workbook.'}e.target.value=''};r.readAsText(f)});
+function boot2(){renderForm();changed()}
+function start(d){if(d&&typeof d==='object'&&Object.keys(d).length)st=d;else{try{const s=localStorage.getItem(KEY);if(s)st=JSON.parse(s)||{}}catch(x){}}
+  boot2();if(Object.keys(st).length)$('status').textContent='Welcome back. Your answers from this browser are loaded.';
+  try{window.claude?.hot?.snapshot?.(()=>st)}catch(x){}}
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+
+</body>
+</html>
