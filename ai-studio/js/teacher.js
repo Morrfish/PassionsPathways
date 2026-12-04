@@ -211,7 +211,8 @@ async function activity() {
         <td class="small">${esc(r.model.replace('claude-', ''))}</td>
         <td class="n">${fmtCredits(r.credits)}</td>
         <td>${r.version_id ? `<button class="btn alt sm" data-v="${r.version_id}">View app</button>` : `<span class="chip ${r.status === 'done' || r.status === 'rerun' ? 'ok' : r.status === 'running' ? 'wait' : 'bad'}">${r.status === 'rerun' ? 'ran again' : r.status}</span>`}
-          ${r.kind === 'build' && (r.status === 'stopped' || r.status === 'error') && r.project_id ? `<button class="btn warn sm" style="margin-top:4px" data-rerun="${r.id}" data-who="${esc(r.name || r.email)}">Run again</button>` : ''}</td>
+          ${r.too_big ? `<div class="small muted" style="margin-top:4px;max-width:180px">Too big for one build. Raise Longest answer, or ask for a smaller version.</div>` : ''}
+          ${r.kind === 'build' && (r.status === 'stopped' || r.status === 'error') && r.project_id && !r.too_big ? `<button class="btn warn sm" style="margin-top:4px" data-rerun="${r.id}" data-who="${esc(r.name || r.email)}">Run again</button>` : ''}</td>
       </tr>`).join('') || '<tr><td colspan="7" class="muted">Nothing yet.</td></tr>'}</tbody>
     </table></div>`;
   $('who2').onchange = e => { actFilter = e.target.value; activity(); };
@@ -272,7 +273,7 @@ async function settings() {
         <h3>Models students can use</h3>
         ${Object.entries(models).map(([k, m]) => `<label class="check"><input type="checkbox" data-model="${k}" ${s.models[k] ? 'checked' : ''}> ${esc(m.label)} <span class="hint">(${esc(m.id)})</span></label>`).join('')}
         <div class="field" style="margin-top:10px"><label for="defm">Starting choice</label><select id="defm">${Object.entries(models).map(([k, m]) => `<option value="${k}" ${k === s.default_model ? 'selected' : ''}>${esc(m.label)}</option>`).join('')}</select></div>
-        <div class="field"><label for="maxout">Longest answer (output tokens)</label><input type="number" id="maxout" min="2000" max="64000" step="1000" value="${s.max_output_tokens}"><span class="hint">Caps the cost of one build. Too low and big apps get cut off; 32,000 fits most apps.</span></div>
+        <div class="field"><label for="maxout">Longest answer (output tokens)</label><input type="number" id="maxout" min="2000" max="128000" step="1000" value="${s.max_output_tokens}"><span class="hint">Caps the cost of one build (on Sonnet, about 1 credit per 1,000). Too low and big apps get cut off. 32,000 fits most apps; up to 128,000.</span></div>
       </div>
       <div class="card">
         <h3>Prompting</h3>

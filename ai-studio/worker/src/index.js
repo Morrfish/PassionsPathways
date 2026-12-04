@@ -543,9 +543,15 @@ function cleanImages(list) {
   });
 }
 
-// Builds still marked running after 10 minutes were cut off (page closed, or the server stopped them).
+// Builds still marked running after 25 minutes were cut off (page closed, or the server stopped them).
+// (A build allowed 100,000+ tokens can legitimately take 10-15 minutes.)
 async function sweepStale(env) {
-  await env.DB.prepare("UPDATE usage SET status = 'stopped' WHERE status = 'running' AND created_at < ?").bind(Date.now() - 10 * 60_000).run();
+  await env.DB.prepare("UPDATE usage SET status = 'stopped' WHERE status = 'running' AND created_at < ?").bind(Date.now() - 25 * 60_000).run();
+}
+
+// A failed build that used (nearly) the whole writing allowance, and the allowance is no bigger now.
+export function tooBigNow(row, s) {
+  return row.status === 'error' && row.output_tokens >= 0.97 * Math.min(Number(s.max_output_tokens) || 32000, 128000);
 }
 
 // Teacher's "Run again" for a build that stopped: same prompt, same model, on the student's app, paid by the teacher.
@@ -553,6 +559,7 @@ async function rerun(usageId, env, ctx, s) {
   await sweepStale(env);
   const row = await env.DB.prepare('SELECT * FROM usage WHERE id = ?').bind(usageId).first();
   if (!row || row.kind !== 'build' || !['stopped', 'error'].includes(row.status)) throw new HttpError(400, 'Only builds that stopped or failed can be run again.');
+  if (tooBigNow(row, s)) throw new HttpError(400, 'This build ran out of room at the current Longest answer limit, so it would fail the same way. Raise the limit in Limits and settings, or have the student ask for a smaller version.');
   const student = await env.DB.prepare('SELECT * FROM users WHERE email = ?').bind(row.email).first();
   const proj = row.project_id && await env.DB.prepare('SELECT * FROM projects WHERE id = ? AND deleted = 0').bind(row.project_id).first();
   if (!student || !proj) throw new HttpError(404, "That student's app was not found (it may have been deleted).");
@@ -653,7 +660,7 @@ async function generate(req, env, ctx, me, s, opts = {}) {
       let html = '', note = '';
       for (let attempt = 1; attempt <= 2; attempt++) {
         result = await streamBuild(env, nick, buildSystem(s, mode), buildUserMessage(prompt, base && base.html, images, assetNames),
-          Math.min(Number(s.max_output_tokens) || 32000, 64000), await anonId(me.email),
+          Math.min(Number(s.max_output_tokens) || 32000, 128000), await anonId(me.email),
           text => send('text', { t: text }), () => send('thinking', {}), images);
         result.credits = creditsFor(result.model === 'mock' ? modelId : result.model, result.usage);
         // Reading the reference pictures is on the teacher, not the student.
@@ -835,6 +842,7 @@ async function admin(p, m, req, url, env, s, ctx) {
               g.project_id, g.version_id, p.title
        FROM usage g LEFT JOIN users u ON u.email = g.email LEFT JOIN projects p ON p.id = g.project_id
        WHERE (? = '' OR g.email = ?) ORDER BY g.created_at DESC LIMIT 300`).bind(email, email).all()).results;
+    for (const r of rows) r.too_big = r.kind === 'build' && tooBigNow(r, s);
     return json({ activity: rows });
   }
   if ((mt = p.match(/^\/api\/admin\/usage\/([\w-]+)\/images\/([0-3])$/)) && m === 'GET') {
@@ -902,7 +910,7 @@ function cleanSettings(x) {
     weekly_credits: n(x.weekly_credits, 0, 50000, D.weekly_credits),
     models: { haiku: !!x.models?.haiku, sonnet: !!x.models?.sonnet, opus: !!x.models?.opus },
     default_model: MODELS[x.default_model] ? x.default_model : 'haiku',
-    max_output_tokens: n(x.max_output_tokens, 2000, 64000, D.max_output_tokens),
+    max_output_tokens: n(x.max_output_tokens, 2000, 128000, D.max_output_tokens),
     free_prompt: !!x.free_prompt,
     max_prompt_chars: n(x.max_prompt_chars, 100, 6000, D.max_prompt_chars),
     require_reflection: !!x.require_reflection,
