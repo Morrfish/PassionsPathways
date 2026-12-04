@@ -66,6 +66,7 @@ kbd{display:inline-block;min-width:1.7em;padding:1px 6px;margin:0 1px;border-rad
 #toast{position:absolute;left:50%;top:26%;transform:translateX(-50%);font:clamp(36px,6vw,72px)/1 var(--title);letter-spacing:2px;color:#fff;text-align:center;text-shadow:0 4px 0 #000,0 0 30px rgba(255,200,58,.6);opacity:0;transition:opacity .25s;white-space:nowrap}
 #toast.on{opacity:1}
 #toast small{display:block;font:600 18px/1.3 var(--font);letter-spacing:0;color:var(--gold);margin-top:6px}
+#vignette{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.45) 100%)}
 #hurt{position:fixed;inset:0;pointer-events:none;box-shadow:inset 0 0 160px rgba(255,0,0,.85);opacity:0;transition:opacity .15s}
 #rageGlow{position:fixed;inset:0;pointer-events:none;box-shadow:inset 0 0 140px rgba(90,255,60,.6);opacity:0;transition:opacity .4s}
 
@@ -141,6 +142,7 @@ h3{font-size:24px;color:var(--green)}
   <div id="cross"></div>
   <div id="toast"></div>
 </div>
+<div id="vignette"></div>
 <div id="hurt"></div>
 <div id="rageGlow"></div>
 
@@ -218,6 +220,7 @@ h3{font-size:24px;color:var(--green)}
 <script src="js/three.min.js"></script>
 <script src="js/data.js"></script>
 <script src="js/models.js"></script>
+<script src="js/world.js"></script>
 <script src="js/game.js"></script>
 </body>
 </html>

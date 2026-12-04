@@ -1,7 +1,7 @@
 /* Elephantman Destroys the World: game engine. */
 (function () {
 'use strict';
-const T = THREE, M = EM_MODELS, D = EM_DATA;
+const T = THREE, M = EM_MODELS, D = EM_DATA, W = EM_WORLD;
 const $ = id => document.getElementById(id);
 const rand = (a, b) => a + Math.random() * (b - a);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -308,29 +308,19 @@ function clearLevel() {
   for (const p of FX.puffs) { p.life = 0; p.s.visible = false; }
 }
 
-function skyDome(top, bottom, night) {
-  const g = new T.SphereGeometry(1200, 32, 16);
-  const m = new T.ShaderMaterial({
-    side: T.BackSide, depthWrite: false, fog: false,
-    uniforms: { top: { value: new T.Color(top) }, bot: { value: new T.Color(bottom) } },
-    vertexShader: 'varying vec3 vP; void main(){ vP = normalize(position); gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.0); }',
-    fragmentShader: 'uniform vec3 top; uniform vec3 bot; varying vec3 vP; void main(){ float h = clamp(vP.y*1.6+0.15,0.0,1.0); gl_FragColor = vec4(mix(bot, top, pow(h,0.8)),1.0); }'
-  });
-  const s = new T.Mesh(g, m); levelRoot.add(s);
-  if (night) {
-    const pts = []; for (let i = 0; i < 900; i++) { const th = Math.random() * 6.283, ph = Math.random() * 1.3; pts.push(Math.cos(th) * Math.sin(ph) * 1100, Math.cos(ph) * 1100, Math.sin(th) * Math.sin(ph) * 1100); }
-    const sg = new T.BufferGeometry(); sg.setAttribute('position', new T.Float32BufferAttribute(pts, 3));
-    levelRoot.add(new T.Points(sg, new T.PointsMaterial({ color: 0xffffff, size: 2.2, sizeAttenuation: false, fog: false })));
-  }
-}
-
 function buildLevel(idx) {
   clearLevel();
   const L = D.LEVELS[idx];
   const N = L.grid, B = L.block, S = (N * B) / 2;
   LV = { idx, L, S, N, B, buildings: [], props: [], enemies: [], shots: [], pickups: [], time: 0, destroyed: 0, kills: 0, earned: 0, heat: 0, spawnT: 4, boss: null, bossSpawned: false, done: false, combo: 0, comboT: 0, smokeT: 0, hurtTaken: 0, targets: 0, targetsLeft: 0 };
-  scene.fog = new T.Fog(L.fog, 140, 560);
-  skyDome(L.sky[0], L.sky[1], L.night);
+  scene.fog = new T.Fog(L.fog, 160, 720);
+  LV.skyMat = W.skyMaterial(L.sky[0], L.sky[1], new T.Vector3(L.sun[0], L.sun[1], L.sun[2]), L.night, L.night ? new T.Color(L.fog).multiplyScalar(1.6) : new T.Color(0xfff4ea).lerp(new T.Color(L.sky[1]), 0.35));
+  levelRoot.add(new T.Mesh(new T.SphereGeometry(1200, 32, 16), LV.skyMat));
+  if (L.night) {
+    const pts = []; for (let i = 0; i < 900; i++) { const th = Math.random() * 6.283, ph = Math.random() * 1.3; pts.push(Math.cos(th) * Math.sin(ph) * 1100, Math.cos(ph) * 1100, Math.sin(th) * Math.sin(ph) * 1100); }
+    const sg = new T.BufferGeometry(); sg.setAttribute('position', new T.Float32BufferAttribute(pts, 3));
+    levelRoot.add(new T.Points(sg, new T.PointsMaterial({ color: 0xffffff, size: 2.2, sizeAttenuation: false, fog: false })));
+  }
   // lights
   const hemi = new T.HemisphereLight(L.sky[1], L.ground, L.night ? 0.55 : 0.75); levelRoot.add(hemi);
   const sun = new T.DirectionalLight(L.light, L.night ? 0.9 : 1.7);
@@ -338,19 +328,16 @@ function buildLevel(idx) {
   sun.shadow.mapSize.set(2048, 2048);
   const sc = sun.shadow.camera; sc.left = sc.bottom = -90; sc.right = sc.top = 90; sc.near = 1; sc.far = 400;
   sun.shadow.bias = -0.0008;
-  levelRoot.add(sun); levelRoot.add(sun.target); LV.sun = sun; LV.sunOff = new T.Vector3(L.sun[0], L.sun[1], L.sun[2]).normalize().multiplyScalar(160);
+  levelRoot.add(sun); levelRoot.add(sun.target);
+  LV.fill = new T.PointLight(L.night ? 0xc8d8ff : 0xfff0e0, L.night ? 0.9 : 0.3, 30, 2); levelRoot.add(LV.fill); LV.sun = sun; LV.sunOff = new T.Vector3(L.sun[0], L.sun[1], L.sun[2]).normalize().multiplyScalar(160);
   // ground and roads
-  const ground = new T.Mesh(new T.PlaneGeometry(S * 2 + 600, S * 2 + 600), new T.MeshStandardMaterial({ color: L.ground, roughness: 1 }));
+  const gTex = W.grass(L.ground); gTex.repeat.set((S * 2 + 600) / 10, (S * 2 + 600) / 10);
+  const ground = new T.Mesh(new T.PlaneGeometry(S * 2 + 600, S * 2 + 600), new T.MeshStandardMaterial({ map: gTex, roughness: 1 }));
   ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; levelRoot.add(ground);
   const roadMats = [0, 1].map(dir => {
-    const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d');
-    g.fillStyle = '#' + L.road.toString(16).padStart(6, '0'); g.fillRect(0, 0, 64, 64);
-    for (let i = 0; i < 300; i++) { g.fillStyle = 'rgba(255,255,255,' + Math.random() * 0.05 + ')'; g.fillRect(Math.random() * 64, Math.random() * 64, 2, 2); }
-    g.fillStyle = L.night ? '#ffd060' : '#f0e0a0';
-    if (dir) g.fillRect(30, 4, 4, 30); else g.fillRect(4, 30, 30, 4);
-    const t = new T.CanvasTexture(c); t.wrapS = t.wrapT = T.RepeatWrapping; t.encoding = T.sRGBEncoding;
-    t.repeat.set(dir ? 1 : (S * 2 + ROAD) / 8, dir ? (S * 2 + ROAD) / 8 : 1);
-    return new T.MeshStandardMaterial({ map: t, roughness: 0.85 });
+    const t = W.asphalt(L.road, L.night ? '#ffd060' : '#f0e0a0', dir);
+    t.repeat.set(dir ? 1 : (S * 2 + ROAD) / 12, dir ? (S * 2 + ROAD) / 12 : 1);
+    return new T.MeshStandardMaterial({ map: t, roughness: 0.8 });
   });
   for (let k = 0; k <= N; k++) {
     const c = -S + k * B;
@@ -360,22 +347,20 @@ function buildLevel(idx) {
     });
   }
   // materials per style
-  const styles = L.styles.map(([wall, lit]) => ({ wall, lit, tex: windowTex(wall, lit, L.night, false), emi: L.night ? windowTex(wall, lit, true, true) : null }));
+  const styles = L.styles.map(([wall, lit]) => ({ wall, lit, tex: windowTex(wall, lit, L.night, false), kinds: { brick: W.facade(wall, lit, L.night, 'brick'), concrete: W.facade(wall, lit, L.night, 'concrete'), glass: W.facade(wall, lit, L.night, 'glass') } }));
+  LV.shopTex = W.storefront(L.night);
+  const treeSpots = [];
   const roofMat = new T.MeshStandardMaterial({ color: 0x3a3a3e, roughness: 0.9 });
-  const parkMat = new T.MeshStandardMaterial({ color: L.night ? 0x1a3a1a : 0x4a8a3a, roughness: 1 });
-  const trunkMat = M.mat(0x5a3a20), leafMat = M.mat(L.night ? 0x1a4a2a : 0x3a7a2a, { roughness: 0.9 });
+  const parkTex = W.grass(L.night ? 0x1a3a1a : 0x4a8a3a); parkTex.repeat.set(4, 4);
+  const parkMat = new T.MeshStandardMaterial({ map: parkTex, roughness: 1 });
   const mid = Math.floor(N / 2);
   for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
     const cx = -S + B * (i + 0.5), cz = -S + B * (j + 0.5), inner = B - ROAD;
     if (i === mid && j === mid) continue; // player start plaza
     if (i === mid && j === mid - 2) { addLandmark(L.landmark, cx, cz, inner, styles); continue; }
     if (Math.random() > L.density) {
-      const p = new T.Mesh(new T.PlaneGeometry(inner, inner), parkMat); p.rotation.x = -Math.PI / 2; p.position.set(cx, 0.06, cz); p.receiveShadow = true; levelRoot.add(p);
-      for (let t = 0; t < 6; t++) {
-        const tx = cx + rand(-inner / 2 + 2, inner / 2 - 2), tz = cz + rand(-inner / 2 + 2, inner / 2 - 2);
-        const tr = new T.Mesh(new T.CylinderGeometry(0.4, 0.5, 3, 6), trunkMat); tr.position.set(tx, 1.5, tz); tr.castShadow = true; levelRoot.add(tr);
-        const lf = new T.Mesh(new T.ConeGeometry(2.4, 5, 7), leafMat); lf.position.set(tx, 5, tz); lf.castShadow = true; levelRoot.add(lf);
-      }
+      const p = new T.Mesh(new T.PlaneGeometry(inner - 1, inner - 1), parkMat); p.rotation.x = -Math.PI / 2; p.position.set(cx, 0.37, cz); p.receiveShadow = true; levelRoot.add(p);
+      for (let t = 0; t < 9; t++) treeSpots.push([cx + rand(-inner / 2 + 3, inner / 2 - 3), cz + rand(-inner / 2 + 3, inner / 2 - 3)]);
       continue;
     }
     const centerBoost = 1 - Math.hypot(i - mid, j - mid) / (N * 0.75);
@@ -395,6 +380,8 @@ function buildLevel(idx) {
     list.forEach(b => markTarget(b, "ACE'S"));
   }
   LV.targetsLeft = LV.targets;
+  LV.decor = W.decorate({ root: levelRoot, L, S, N, B, ROAD, treeSpots, soft: SOFT, skylineTex: styles[0].kinds.concrete,
+    onTopple(it, charging) { puff(new T.Vector3(it.x, 1, it.z), 0xa89a88, 3, 1); if (it.fall === 0 && Math.random() < 0.5) addRage(1); tone(charging ? 160 : 220, 60, 0.25, 0.12, 'triangle'); } });
   // parked + driving cars
   for (let n = 0; n < 46; n++) {
     const k = (Math.random() * (N + 1)) | 0, along = rand(-S + 6, S - 6), side = Math.random() < 0.5 ? -1 : 1, dir = Math.random() < 0.5;
@@ -408,20 +395,37 @@ function buildLevel(idx) {
 }
 
 function addBuilding(x, z, w, d, h, st, roofMat) {
-  const wallMat = new T.MeshStandardMaterial({ color: 0xffffff, map: st.tex.clone(), roughness: 0.75, metalness: 0.05, emissive: st.emi ? 0xffffff : 0x000000, emissiveMap: st.emi ? st.emi.clone() : null, emissiveIntensity: st.emi ? 0.9 : 0 });
-  wallMat.map.needsUpdate = true; wallMat.map.repeat.set(Math.max(1, Math.round(w / 6)), Math.max(1, Math.round(h / 6)));
-  if (wallMat.emissiveMap) { wallMat.emissiveMap.needsUpdate = true; wallMat.emissiveMap.repeat.copy(wallMat.map.repeat); }
+  const kind = h > 38 && Math.random() < 0.6 ? 'glass' : ['brick', 'concrete', 'brick', 'glass'][(Math.random() * 4) | 0];
+  const F = st.kinds[kind];
+  const rx = Math.max(1, Math.round(w / 8)), ry = Math.max(1, Math.round(h / 8));
+  const cl = t => { const c = t.clone(); c.needsUpdate = true; c.repeat.set(rx, ry); return c; };
+  const wallMat = new T.MeshStandardMaterial({ color: 0xffffff, map: cl(F.map), bumpMap: cl(F.bump), bumpScale: kind === 'glass' ? 0.02 : 0.06, roughness: kind === 'glass' ? 0.25 : 0.85, metalness: kind === 'glass' ? 0.45 : 0.02, emissive: F.emi ? 0xffffff : 0x000000, emissiveMap: F.emi ? cl(F.emi) : null, emissiveIntensity: F.emi ? 0.9 : 0 });
   const rm = roofMat.clone();
   const m = new T.Mesh(new T.BoxGeometry(w, h, d), [wallMat, wallMat, rm, rm, wallMat, wallMat]);
   m.position.set(0, h / 2, 0); m.castShadow = true; m.receiveShadow = true;
   const g = new T.Group(); g.position.set(x, 0, z); g.add(m);
+  const extra = [rm];
+  // ledge around the roof
+  const capMat = new T.MeshStandardMaterial({ color: new T.Color(st.wall).multiplyScalar(kind === 'glass' ? 0.4 : 0.7), roughness: 0.8 });
+  const cap = new T.Mesh(new T.BoxGeometry(w + 0.8, 0.9, d + 0.8), capMat); cap.position.y = h + 0.45; cap.castShadow = true; g.add(cap); extra.push(capMat);
+  // shops along the street
+  if (h > 14) {
+    const st2 = LV.shopTex.clone(); st2.needsUpdate = true; st2.repeat.set(Math.max(1, Math.round(w / 14)), 1);
+    const shopMat = new T.MeshStandardMaterial({ map: st2, roughness: 0.6, emissive: LV.L.night ? 0xffffff : 0x000000, emissiveMap: LV.L.night ? st2 : null, emissiveIntensity: 0.45 });
+    const shop = new T.Mesh(new T.BoxGeometry(w + 0.3, 5, d + 0.3), [shopMat, shopMat, rm, rm, shopMat, shopMat]); shop.position.y = 2.5; shop.receiveShadow = true; g.add(shop); extra.push(shopMat);
+  }
   // rooftop details
   if (Math.random() < 0.6) { const ac = new T.Mesh(new T.BoxGeometry(w * 0.3, 2, d * 0.3), roofMat); ac.position.set(rand(-w / 4, w / 4), h + 1, rand(-d / 4, d / 4)); ac.castShadow = true; g.add(ac); }
+  if (Math.random() < 0.35 && kind !== 'glass') { // wooden water tank on legs
+    const wood = M.mat(0x7a5a3a, { roughness: 0.9 });
+    const tk = new T.Mesh(new T.CylinderGeometry(1.8, 1.8, 3, 12), wood); tk.position.set(rand(-w / 4, w / 4), h + 4, rand(-d / 4, d / 4)); tk.castShadow = true; g.add(tk);
+    const top = new T.Mesh(new T.ConeGeometry(2, 1.2, 12), M.mat(0x3a3a3a)); top.position.set(tk.position.x, h + 6.1, tk.position.z); g.add(top);
+    for (let k = 0; k < 4; k++) { const lg = new T.Mesh(new T.CylinderGeometry(0.12, 0.12, 2.5, 4), M.mat(0x333333)); lg.position.set(tk.position.x + Math.cos(k * 1.57) * 1.3, h + 1.3, tk.position.z + Math.sin(k * 1.57) * 1.3); g.add(lg); }
+  }
   if (Math.random() < 0.25 && h > 25) { const ant = new T.Mesh(new T.CylinderGeometry(0.15, 0.3, 8, 6), M.mat(0x888888, { metalness: 0.8 })); ant.position.set(0, h + 4, 0); g.add(ant); }
   levelRoot.add(g);
   const hp = Math.round((w * d * 0.25 + h * 6) * (1 + LV.idx * 0.18));
-  const b = { g, x, z, w, d, h, hp, maxHp: hp, mats: [wallMat], base: 1, alive: true, collapsing: false, t: 0, shake: 0, target: false, landmark: false, tilt: new T.Vector3() };
-  b.mats.push(rm);
+  const b = { g, x, z, w, d, h, hp, maxHp: hp, mats: [wallMat].concat(extra), wall: wallMat, base: 1, alive: true, collapsing: false, t: 0, shake: 0, target: false, landmark: false, tilt: new T.Vector3(), decals: 0 };
   LV.buildings.push(b); return b;
 }
 
@@ -549,8 +553,25 @@ function hitBuilding(b, dmg, point, byPlayer) {
   if (byPlayer) addRage(dmg * 0.05);
   const k = clamp(b.hp / b.maxHp, 0, 1);
   b.mats.forEach(m => { if (!m.userData.base) m.userData.base = m.color.clone(); m.color.copy(m.userData.base).multiplyScalar(0.45 + 0.55 * k); });
-  if (point) { debris(point, Math.min(8, 2 + dmg / 25), 1, 10, 0.8); puff(point, 0x8a8a8a, 3, 1.2); }
+  if (b.wall && b.wall.emissiveMap) b.wall.emissiveIntensity = 0.9 * k * k;
+  if (point) { debris(point, Math.min(8, 2 + dmg / 25), 1, 10, 0.8); puff(point, 0x8a8a8a, 3, 1.2); if (!b.landmark && b.decals < 12 && b.hp > 0) addCrack(b, point, dmg); }
   if (b.hp <= 0) collapse(b);
+}
+const CRACK = W.crackTex();
+const DECAL_G = new T.PlaneGeometry(1, 1); DECAL_G.userData.shared = true;
+function addCrack(b, p, dmg) {
+  if (!b.crackMat) {
+    b.crackMat = new T.MeshStandardMaterial({ map: CRACK, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, roughness: 1 });
+    b.crackMat.userData.decal = true; b.mats.push(b.crackMat);
+  }
+  const s = clamp(rand(3, 5) * (0.6 + dmg / 80), 2.5, Math.min(9, b.w, b.d, b.h));
+  const lx = p.x - b.x, lz = p.z - b.z, ex = Math.abs(lx) - b.w / 2, ez = Math.abs(lz) - b.d / 2;
+  const dm = new T.Mesh(DECAL_G, b.crackMat); dm.scale.set(s, s, 1); dm.rotation.z = rand(0, 6.28);
+  const y = clamp(p.y + rand(0, 7), s / 2 + 0.5, b.h - s / 2);
+  if (ex > ez) { const sg = Math.sign(lx) || 1; dm.position.set(sg * (b.w / 2 + 0.22), y, clamp(lz, -b.d / 2 + s / 2, b.d / 2 - s / 2)); dm.rotation.y = sg * Math.PI / 2; }
+  else { const sg = Math.sign(lz) || 1; dm.position.set(clamp(lx, -b.w / 2 + s / 2, b.w / 2 - s / 2), y, sg * (b.d / 2 + 0.22)); dm.rotation.y = sg > 0 ? 0 : Math.PI; }
+  dm.rotation.order = 'YXZ';
+  b.g.add(dm); b.decals++;
 }
 function collapse(b) {
   b.collapsing = true; b.t = 0; b.hp = 0;
@@ -1127,7 +1148,10 @@ function updateCamera(dt) {
   camera.lookAt(tgt);
   camera.fov = lerp(camera.fov, player.charging ? 72 : 62, dt * 4); camera.updateProjectionMatrix();
   if (LV) { LV.sun.position.copy(player.pos).add(LV.sunOff); LV.sun.target.position.copy(player.pos); }
-  if (LV) fadeBlockers(tgt, camera.position);
+  if (LV) {
+    fadeBlockers(tgt, camera.position);
+    LV.fill.position.set(lerp(player.pos.x, camera.position.x, 0.4), player.pos.y + 9 * player.scale, lerp(player.pos.z, camera.position.z, 0.4));
+  }
 }
 /* buildings between the camera and Elephantman turn see-through */
 function segHitsBox(ax, az, bx, bz, b, pad) {
@@ -1141,7 +1165,7 @@ function fadeBlockers(tgt, cp) {
     const block = !b.collapsing && b.h > Math.min(tgt.y, cp.y) - 2 && segHitsBox(tgt.x, tgt.z, cp.x, cp.z, b, 1.5);
     if (block !== !!b.faded) {
       b.faded = block;
-      b.mats.forEach(m => { m.transparent = block; m.opacity = block ? 0.22 : 1; m.depthWrite = !block; m.needsUpdate = true; });
+      b.mats.forEach(m => { const dec = !!m.userData.decal; m.transparent = block || dec; m.opacity = block ? 0.22 : 1; m.depthWrite = !block && !dec; m.needsUpdate = true; });
     }
   }
 }
@@ -1420,6 +1444,10 @@ function frame() {
     camera.lookAt(0, 6, 0);
     updateBuildings(dt);
     if (LV.sun) { LV.sun.position.copy(LV.sunOff); LV.sun.target.position.set(0, 0, 0); }
+  }
+  if (LV) {
+    LV.skyMat.uniforms.time.value += dt;
+    if (LV.decor) LV.decor.update(dt, state === 'play' ? player.pos : new T.Vector3(0, 100, 0), 3.2 * player.scale, player.charging);
   }
   updateFX(dt);
   drawBars();
