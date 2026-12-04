@@ -1185,13 +1185,13 @@ function animatePlayer(dt) {
   PM.root.rotation.y = P.facing;
   PM.root.scale.setScalar(P.scale);
   const sw = Math.sin(P.walk), amp = (P.moving ? 1 : 0) * (P.onGround ? 1 : 0.2);
-  [1, -1, -1, 1].forEach((sg, i) => { PM.legs[i].rotation.x = lerp(PM.legs[i].rotation.x, sg * sw * 0.55 * amp, Math.min(1, dt * 12)); });
+  [1, -1, -1, 1].forEach((sg, i) => { PM.legs[i].rotation.x = lerp(PM.legs[i].rotation.x, sg * sw * 0.55 * amp * (PM.legSwing || 1), Math.min(1, dt * 12)); });
   PM.root.position.y += Math.abs(Math.cos(P.walk)) * 0.25 * amp;
   PM.root.rotation.x = P.charging ? 0.12 : P.pounding ? -0.2 : 0;
   PM.tail.rotation.z = Math.sin(t * 3) * 0.3;
   // trunk
   const curl = P.roarT > 0 ? -0.42 : P.holding ? -0.3 : P.grabT > 0 ? -0.38 : 0;
-  PM.trunk.forEach((s, k) => { s.rotation.x = lerp(s.rotation.x, curl + Math.sin(t * 2 + k * 0.6) * 0.08 + (k > 5 && !curl ? -0.35 : 0), dt * 8); });
+  PM.trunk.forEach((s, k) => { s.rotation.x = lerp(s.rotation.x, PM.skinned ? (curl + Math.sin(t * 2 + k * 0.6) * 0.1) * PM.trunkGain[k] : curl + Math.sin(t * 2 + k * 0.6) * 0.08 + (k > 5 && !curl ? -0.35 : 0), dt * 8); });
   // ears
   const flap = P.gliding || P.roarT > 0 ? Math.sin(t * 22) * 0.6 : Math.sin(t * 1.5) * 0.08;
   PM.ears[0].rotation.y = -flap; PM.ears[1].rotation.y = flap;
@@ -1203,7 +1203,7 @@ function animatePlayer(dt) {
     else if (P.roarT > 0) { sx = -2.2; ex = -1.2; sz = a.side * 0.8; }
     else if (P.charging) { sx = 0.5; ex = -1.3; }
     a.sh.rotation.x = lerp(a.sh.rotation.x, sx, dt * 18); a.elbow.rotation.x = lerp(a.elbow.rotation.x, ex, dt * 18);
-    a.sh.rotation.z = lerp(a.sh.rotation.z, sz, dt * 12);
+    a.sh.rotation.z = lerp(a.sh.rotation.z, sz * (PM.skinned ? 0.4 : 1), dt * 12);
   });
   PM.torso.rotation.y = P.punchT > 0 ? (P.punchArm ? -0.3 : 0.3) : 0;
   PM.held.rotation.y = Math.sin(t * 2) * 0.1;

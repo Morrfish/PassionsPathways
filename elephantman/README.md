@@ -38,6 +38,7 @@ the police, the army and casino billionaire Ace Malone across six levels.
 
 ## Files
 - `js/data.js`: levels, story text, moves and upgrades (edit this to add levels or change the story).
+- `js/hero.js`: the Elephantman 3D model, simplified to about 62,000 triangles with its textures, plus a skeleton and skin weights computed for it (legs, tail, 9-part trunk, waist, head and arms). If it is missing, the game uses the built-in model.
 - `js/models.js`: all 3D models, built from shapes in code, including Elephantman's sculpted muscles, face, tusks and painted skin textures with a rim glow that flares in JUMBO RAGE.
 - `js/world.js`: building facades (brick, concrete, glass), shops, roads, sidewalks, cloudy sky, far skyline, street lamps and trees you can knock over, floating embers.
 - `js/game.js`: the game engine.
