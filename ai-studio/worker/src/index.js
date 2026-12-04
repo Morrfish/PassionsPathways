@@ -53,12 +53,12 @@ async function route(req, env, ctx) {
   const me = await auth(req, env);
   const settings = await getSettings(env);
 
-  if (p === '/api/me' && m === 'GET') return json(await meInfo(env, me, settings));
+  if (p === '/api/me' && m === 'GET') { await sweepStale(env); return json(await meInfo(env, me, settings)); }
 
   // ---------- teacher ----------
   if (p.startsWith('/api/admin/')) {
     if (me.role !== 'teacher') throw new HttpError(403, 'Only the teacher can open this page.');
-    return admin(p, m, req, url, env, settings);
+    return admin(p, m, req, url, env, settings, ctx);
   }
 
   // ---------- students (and the teacher trying things out) ----------
@@ -89,7 +89,11 @@ async function route(req, env, ctx) {
       const versions = (await env.DB.prepare('SELECT id, kind, prompt, note, model, credits, created_at FROM versions WHERE project_id = ? ORDER BY created_at').bind(proj.id).all()).results;
       const requests = (await env.DB.prepare('SELECT id, version_id, status, teacher_note, created_at, decided_at FROM requests WHERE project_id = ? ORDER BY created_at').bind(proj.id).all()).results;
       const last = versions.length ? await env.DB.prepare('SELECT html FROM versions WHERE id = ?').bind(versions[versions.length - 1].id).first() : null;
-      return json({ project: proj, versions, requests, html: last ? last.html : '' });
+      // A build of this app that stopped before finishing (and nothing newer since), so the student can try again.
+      await sweepStale(env);
+      const stopped = await env.DB.prepare("SELECT prompt, created_at FROM usage WHERE project_id = ? AND email = ? AND kind = 'build' AND status = 'stopped' AND created_at > ? ORDER BY created_at DESC LIMIT 1")
+        .bind(proj.id, me.email, versions.length ? versions[versions.length - 1].created_at : 0).first();
+      return json({ project: proj, versions, requests, html: last ? last.html : '', stopped: stopped || null });
     }
     if (m === 'PATCH') {
       const b = await body(req);
@@ -533,12 +537,41 @@ function cleanImages(list) {
   });
 }
 
+// Builds still marked running after 10 minutes were cut off (page closed, or the server stopped them).
+async function sweepStale(env) {
+  await env.DB.prepare("UPDATE usage SET status = 'stopped' WHERE status = 'running' AND created_at < ?").bind(Date.now() - 10 * 60_000).run();
+}
+
+// Teacher's "Run again" for a build that stopped: same prompt, same model, on the student's app, paid by the teacher.
+async function rerun(usageId, env, ctx, s) {
+  await sweepStale(env);
+  const row = await env.DB.prepare('SELECT * FROM usage WHERE id = ?').bind(usageId).first();
+  if (!row || row.kind !== 'build' || !['stopped', 'error'].includes(row.status)) throw new HttpError(400, 'Only builds that stopped or failed can be run again.');
+  const student = await env.DB.prepare('SELECT * FROM users WHERE email = ?').bind(row.email).first();
+  const proj = row.project_id && await env.DB.prepare('SELECT * FROM projects WHERE id = ? AND deleted = 0').bind(row.project_id).first();
+  if (!student || !proj) throw new HttpError(404, "That student's app was not found (it may have been deleted).");
+  const nick = Object.keys(MODELS).find(k => MODELS[k].id === row.model) || 'haiku';
+  // Bring back the pictures from the first try, as guides.
+  const images = [];
+  for (let i = 0; i < (row.images || 0); i++) {
+    const { value, metadata } = await env.EXPORTS.getWithMetadata(`img:${row.id}:${i}`, 'arrayBuffer');
+    if (!value) continue;
+    let bin = '';
+    const bytes = new Uint8Array(value);
+    for (let j = 0; j < bytes.length; j += 0x8000) bin += String.fromCharCode(...bytes.subarray(j, j + 0x8000));
+    images.push({ media_type: (metadata && metadata.type) || 'image/jpeg', data: btoa(bin), use: false });
+  }
+  await env.DB.prepare("UPDATE usage SET status = 'rerun' WHERE id = ?").bind(row.id).run();
+  return generate(null, env, ctx, student, s, { rerun: true, body: { project_id: proj.id, prompt: row.prompt, model: nick, images } });
+}
+
 // ---------- build an app (streamed as server-sent events) ----------
-async function generate(req, env, ctx, me, s) {
-  const b = await body(req);
+// opts (teacher "Run again"): { body, rerun: true } runs as the student, skips their limits, and the teacher pays.
+async function generate(req, env, ctx, me, s, opts = {}) {
+  const b = opts.body || await body(req);
   const nick = b.model || s.default_model;
   const proj = await ownProject(env, me, b.project_id);
-  await gate(env, me, s, nick);
+  if (!opts.rerun) await gate(env, me, s, nick);
 
   let base = null;
   if (b.base_version_id) {
@@ -548,7 +581,7 @@ async function generate(req, env, ctx, me, s) {
   }
   const ask = String(b.prompt || '').trim();
   const images = cleanImages(b.images);
-  const cap = me.role === 'teacher' ? 6000 : s.max_prompt_chars;
+  const cap = me.role === 'teacher' || opts.rerun ? 6000 : s.max_prompt_chars;
   if (ask.length > cap) throw new HttpError(400, `Keep your request under ${cap} characters.`);
 
   let prompt;
@@ -557,7 +590,7 @@ async function generate(req, env, ctx, me, s) {
     if (!prompt) throw new HttpError(400, 'That template does not exist.');
     if (ask) prompt += `\nAlso: ${ask}`;
   } else {
-    if (!base && !s.free_prompt && me.role !== 'teacher') throw new HttpError(403, 'Start from a template, then ask for changes.');
+    if (!base && !s.free_prompt && me.role !== 'teacher' && !opts.rerun) throw new HttpError(403, 'Start from a template, then ask for changes.');
     if (ask.length < 5) throw new HttpError(400, 'Describe what you want Claude to build or change.');
     prompt = ask;
   }
@@ -586,9 +619,21 @@ async function generate(req, env, ctx, me, s) {
   const writer = writable.getWriter();
   const encoder = new TextEncoder();
   let open = true;
-  const send = (event, data) => {
+  const write = (event, data) => {
     if (!open) return;
     writer.write(encoder.encode(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`)).catch(() => { open = false; });
+  };
+  // Streamed text is sent in batches (about every 250 ms) instead of word by word, which uses much less computing time.
+  let pending = '', timer = null;
+  const flush = () => { if (timer) { clearTimeout(timer); timer = null; } if (pending) { write('text', { t: pending }); pending = ''; } };
+  const send = (event, data) => {
+    if (event === 'text') {
+      pending += data.t;
+      if (pending.length > 4000) flush(); else if (!timer) timer = setTimeout(flush, 250);
+      return;
+    }
+    flush();
+    write(event, data);
   };
 
   const run = async () => {
@@ -606,7 +651,8 @@ async function generate(req, env, ctx, me, s) {
           text => send('text', { t: text }), () => send('thinking', {}), images);
         result.credits = creditsFor(result.model === 'mock' ? modelId : result.model, result.usage);
         // Reading the reference pictures is on the teacher, not the student.
-        result.covered = Math.min(result.credits, imageCredits(result.model === 'mock' ? modelId : result.model, images));
+        result.covered = opts.rerun ? result.credits
+          : Math.min(result.credits, imageCredits(result.model === 'mock' ? modelId : result.model, images));
         if (result.stop_reason === 'refusal') {
           await finishUsage(env, usageId, 'refused', result);
           send('fail', { error: 'Claude declined this request. Try describing a school-friendly version of your idea.', credits: result.credits });
@@ -659,6 +705,7 @@ async function generate(req, env, ctx, me, s) {
         : 'Something went wrong while building. Try again.';
       send('fail', { error: msg });
     } finally {
+      flush();
       open = false;
       writer.close().catch(() => {});
     }
@@ -698,10 +745,11 @@ async function explain(req, env, me, s) {
 }
 
 // ---------- teacher ----------
-async function admin(p, m, req, url, env, s) {
+async function admin(p, m, req, url, env, s, ctx) {
   let mt;
   const { day, week } = dayAndWeek(Date.now(), s.timezone);
 
+  if ((mt = p.match(/^\/api\/admin\/rerun\/([\w-]+)$/)) && m === 'POST') return rerun(mt[1], env, ctx, s);
   if (p === '/api/admin/overview' && m === 'GET') {
     const totals = await env.DB.prepare(
       `SELECT COALESCE(SUM(CASE WHEN day = ? THEN credits END),0) AS today,
@@ -772,6 +820,7 @@ async function admin(p, m, req, url, env, s) {
   }
 
   if (p === '/api/admin/activity' && m === 'GET') {
+    await sweepStale(env);
     const email = url.searchParams.get('email') || '';
     const rows = (await env.DB.prepare(
       `SELECT g.id, g.email, u.name, g.kind, g.model, g.prompt, g.status, g.credits, g.input_tokens, g.output_tokens, g.created_at, g.images,

@@ -31,6 +31,7 @@ async function init() {
   if (want && st.projects.some(p => p.id === want)) openProject(want); else openHome();
   window.addEventListener('hashchange', () => {
     const h = location.hash.slice(1);
+    if (st.busy && st.cur && h !== st.cur.project.id) { history.replaceState(null, '', '#' + st.cur.project.id); busyBlock(); return; }
     if (!h) openHome(); else if (!st.cur || st.cur.project.id !== h) openProject(h);
   });
 }
@@ -119,7 +120,7 @@ function paintList() {
       <span class="t">${esc(p.title)}</span>
       <span class="s">${p.versions} version${p.versions === 1 ? '' : 's'}${p.request_status ? ' · ' + statusChip(p.request_status) : ''}</span>
     </button>`).join('');
-  el.querySelectorAll('button').forEach(b => b.onclick = () => { location.hash = b.dataset.id; });
+  el.querySelectorAll('button').forEach(b => b.onclick = () => { if (busyBlock()) return; location.hash = b.dataset.id; });
 }
 
 // ---------- home: template gallery ----------
@@ -144,7 +145,7 @@ function openHome() {
       </div>
       <p class="small muted" style="margin-top:18px">Credits: 1 credit is 1 cent of AI cost. Fast models use less than 1 credit per build; stronger models use more. Changes are cheaper than first builds: Claude only rewrites the parts that change.</p>
     </div>`;
-  $('stage').querySelectorAll('.tcard').forEach(b => b.onclick = () => newProject(b.dataset.t));
+  $('stage').querySelectorAll('.tcard').forEach(b => b.onclick = () => { if (!busyBlock()) newProject(b.dataset.t); });
 }
 
 async function newProject(templateId) {
@@ -160,7 +161,7 @@ async function openProject(pid) {
   try {
     const d = await api('/api/projects/' + pid);
     const last = d.versions[d.versions.length - 1];
-    st.cur = { project: d.project, versions: d.versions, requests: d.requests, viewId: last ? last.id : null, html: d.html, cache: {} };
+    st.cur = { project: d.project, versions: d.versions, requests: d.requests, viewId: last ? last.id : null, html: d.html, cache: {}, stopped: d.stopped };
     if (last) st.cur.cache[last.id] = d.html;
     st.cur.assets = await loadAssets(pid);
     st.explain = ''; st.coach = ''; st.pics = [];
@@ -232,6 +233,7 @@ function paintWork() {
             <button class="btn alt sm" id="coachBtn" title="Claude gives tips on your prompt (uses a little credit)">Check my prompt</button>
           </div>
           <p class="err" id="buildErr" role="alert"></p>
+          ${c.stopped ? `<div class="coach" style="margin-top:8px"><b>Your last build stopped before it finished.</b> This happens if the page is closed or the build runs too long. It didn't cost you anything. <button type="button" class="btn alt sm" id="restoreBtn" style="margin-top:6px">Put my request back</button></div>` : ''}
           ${st.coach ? `<div class="coach" style="margin-top:8px"><b>Prompt tips</b>\n${esc(st.coach)}</div>` : ''}
         </div>
         ${st.explain ? `<div class="explain"><b>About this code</b>\n${esc(st.explain)}</div>` : ''}
@@ -264,6 +266,7 @@ function paintWork() {
   };
   $('delBtn').onclick = () => confirmDelete();
   $('copyBtn').onclick = makeCopy;
+  if ($('restoreBtn')) $('restoreBtn').onclick = () => { $('prompt').value = c.stopped.prompt; c.stopped = null; repaintKeepingInput(); $('prompt').focus(); paintCost(); };
   $('copyBtn').hidden = !c.viewId;
   document.querySelectorAll('[data-dev]').forEach(b => b.onclick = () => { st.device = b.dataset.dev; paintWork(); });
   const pr = $('prompt');
@@ -414,6 +417,7 @@ async function build() {
   if ((!first || t.id === 'free') && prompt.length < 5) { $('buildErr').textContent = first ? 'Describe your app first.' : 'Say what you want to change.'; $('prompt').focus(); return; }
 
   st.busy = true; lockControls();
+  keepAwake(true);
   st.tab = 'code'; paintPane();
   const ta = $('code');
   ta.readOnly = true; ta.value = '';
@@ -463,6 +467,7 @@ async function build() {
     st.tab = 'preview';
   } finally {
     st.busy = false;
+    keepAwake(false);
     if (c.reloadAssets) { c.reloadAssets = false; c.assets = await loadAssets(c.project.id); }
     await refreshMe().catch(() => {});
     loadProjects();
@@ -744,4 +749,20 @@ function withAssets(html) {
   if (!list.length || !html.includes('asset:')) return html;
   const map = Object.fromEntries(list.map(a => [a.name, `data:${a.media_type};base64,${a.data}`]));
   return html.replace(/asset:(photo\d+)/g, (m, n) => map[n] || m);
+}
+
+// ---------- keep a build alive ----------
+// Leaving the page mid-build stops it, so warn before leaving, block switching apps, and keep the screen awake.
+function busyBlock() {
+  if (!st.busy) return false;
+  toast('Claude is still building. Wait for it to finish first.', true);
+  return true;
+}
+window.addEventListener('beforeunload', e => { if (st.busy) { e.preventDefault(); e.returnValue = ''; } });
+let wakeLock = null;
+async function keepAwake(on) {
+  try {
+    if (on && navigator.wakeLock && !wakeLock) { wakeLock = await navigator.wakeLock.request('screen'); wakeLock.addEventListener('release', () => { wakeLock = null; }); }
+    if (!on && wakeLock) { await wakeLock.release(); wakeLock = null; }
+  } catch { /* not allowed here; the warning still works */ }
 }
