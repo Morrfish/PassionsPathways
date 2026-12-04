@@ -64,7 +64,27 @@ kbd{display:inline-block;min-width:1.6em;padding:1px 6px;margin:0 2px;border-rad
 #dnaCount{font-size:12px;opacity:.8;white-space:nowrap}
 
 #radar{position:absolute;right:14px;bottom:14px;width:150px;height:150px}
-#keysHint{position:absolute;left:12px;bottom:14px;font-size:12px;opacity:.75;line-height:1.9}
+#wanted{position:absolute;left:12px;bottom:140px;background:rgba(40,8,12,.82);border:2px solid #ff4a5a;border-radius:10px;padding:6px 12px;font-size:14px;animation:wantedPulse 1s infinite}
+#wanted b{color:#ff8a8a;letter-spacing:2px;margin-right:6px}#wanted span{color:#ffd23a;font-size:18px;letter-spacing:2px}#wanted span i{color:#4a3a3a;font-style:normal}#wanted small{display:block;opacity:.8;font-size:11px}
+#wanted.hid{border-color:#5aa0ff;background:rgba(8,20,40,.82);animation:none}
+@keyframes wantedPulse{50%{box-shadow:0 0 18px #ff2a3a}}
+#bossBar{position:absolute;left:50%;transform:translateX(-50%);bottom:112px;width:min(460px,70vw);text-align:center;font-size:15px;text-shadow:0 2px 4px #000}
+#bossBar b{color:#ffb0b0;letter-spacing:1px}#bossBar .bb{height:14px;margin-top:4px;background:rgba(0,0,0,.6);border:2px solid #ff5a5a;border-radius:8px;overflow:hidden}#bossBar .bb i{display:block;height:100%;background:linear-gradient(90deg,#ff2a3a,#ffa03a);transition:width .25s}
+.pop.dmg{color:#ffd23a;font-size:26px;font-weight:900}
+#splitT{position:absolute;left:50%;transform:translateX(-50%);top:92px;background:rgba(10,14,30,.8);border:2px solid #7a9aff;border-radius:10px;padding:5px 12px;font-size:14px}
+#vs{position:absolute;left:0;right:0;top:8px;display:flex;justify-content:center;gap:16px;align-items:flex-start;pointer-events:none}
+#vs .p{background:rgba(10,14,30,.8);border-radius:10px;padding:6px 14px;font-size:18px;min-width:150px;text-align:center}#vs .p small{display:block;font-size:11px;opacity:.8}
+#vs .p1{border:2px solid #4a8aff}#vs .p2{border:2px solid #ff8a3a}#vs .clock{font-size:26px;font-weight:900;background:rgba(0,0,0,.6);border-radius:10px;padding:4px 12px}
+body.twoP #hud::after{content:'';position:absolute;left:50%;top:0;bottom:0;width:4px;margin-left:-2px;background:#000}
+body.twoP #objective,body.twoP #keysHint,body.twoP #board{display:none!important}
+#keys2P{display:none}body.twoP #keys2P{display:flex;position:absolute;left:0;right:0;bottom:84px;justify-content:space-around;font-size:12px;opacity:.85;pointer-events:none}
+#photo{position:fixed;inset:0;pointer-events:none;z-index:20}
+#photo .ptop{position:absolute;top:14px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.65);padding:8px 16px;border-radius:12px;font-size:16px;letter-spacing:1px}
+#photo .pkeys{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.6);padding:8px 14px;border-radius:12px;font-size:13px;white-space:nowrap}
+#photo img{position:absolute;right:16px;bottom:16px;width:220px;border:6px solid #fff;border-bottom-width:22px;box-shadow:0 6px 20px #000;transform:rotate(3deg)}
+#flash.on.snap{animation:snapf .4s}@keyframes snapf{0%{background:rgba(255,255,255,.95)}100%{background:rgba(255,255,255,0)}}
+body.twoP #radar{display:none}
+#keysHint{position:absolute;left:12px;bottom:84px;font-size:12px;opacity:.75;line-height:1.9}
 #prompt{position:absolute;left:50%;bottom:92px;transform:translateX(-50%);padding:8px 16px;font-size:16px}
 #toasts{position:absolute;top:14px;left:50%;transform:translateX(-50%);width:min(520px,90vw);display:flex;flex-direction:column;gap:6px;align-items:center}
 .toast{padding:8px 16px;border-radius:12px;background:rgba(20,8,36,.9);border:2px solid rgba(183,122,255,.5);font-size:15px;text-align:center;animation:tin .25s ease-out;transition:opacity .5s,transform .5s}
@@ -120,8 +140,44 @@ kbd{display:inline-block;min-width:1.6em;padding:1px 6px;margin:0 2px;border-rad
 .jc.got{background:rgba(183,122,255,.16);border:1px solid rgba(183,122,255,.4)}
 #ending .card{text-align:center}
 #endStats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0 18px}
-@media (max-width:900px){#board{display:none}#keysHint{display:none}}
+@media (max-width:900px){#board{display:none}#keysHint{display:none}#wanted{bottom:90px}}
 #lockHint{position:absolute;left:50%;bottom:120px;transform:translateX(-50%);background:rgba(12,16,32,.82);border:2px solid var(--goo2);border-radius:99px;padding:6px 16px;font-size:14px;pointer-events:none}
+#cross{position:absolute;left:50%;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border:2px solid rgba(255,255,255,.75);border-radius:50%;box-shadow:0 0 3px rgba(0,0,0,.6)}
+#cross::after{content:'';position:absolute;left:4px;top:4px;width:2px;height:2px;background:#fff;border-radius:50%}
+#cross.aim{border-color:#6aff7a;transform:scale(1.3)}
+#cross.big{border-color:#ffb04a}
+#pops{position:absolute;inset:0;overflow:hidden}
+.pop{position:absolute;transform:translate(-50%,-50%);font-size:26px;font-weight:700;color:#fff;text-shadow:0 2px 6px rgba(0,0,0,.7);animation:popup 1.05s ease-out forwards;white-space:nowrap}
+.pop.hot{color:#ffd24a;font-size:30px}
+.pop.dmg{color:#ff6a6a}
+@keyframes popup{0%{opacity:0;transform:translate(-50%,-30%) scale(.6)}15%{opacity:1;transform:translate(-50%,-60%) scale(1.15)}100%{opacity:0;transform:translate(-50%,-220%) scale(.9)}}
+#sizeVal.bump{animation:bump .35s}
+@keyframes bump{0%{transform:scale(1)}35%{transform:scale(1.22);color:#9aff9a}100%{transform:scale(1)}}
+#combo{position:absolute;right:300px;top:120px;text-align:center;font-size:20px;font-weight:700;color:#ffd24a;text-shadow:0 2px 8px rgba(0,0,0,.8)}
+#combo b{font-size:44px;display:block;line-height:1}
+#combo small{display:block;font-size:13px;color:#fff;font-weight:500}
+#combo .cbar{width:150px;height:6px;border-radius:9px;background:rgba(255,255,255,.2);margin:4px auto 0;overflow:hidden}
+#combo .cbar i{display:block;height:100%;background:linear-gradient(90deg,#ff7a2a,#ffd24a)}
+#combo.kick{animation:bump .3s}
+#actChip{display:flex;align-items:center;gap:6px;padding:4px 10px;border-radius:10px;background:rgba(255,255,255,.08);font-size:13px;position:relative;overflow:hidden;white-space:nowrap}
+#actChip .cd{position:absolute;left:0;bottom:0;height:3px;background:#8aa8ff}
+#actChip.ready{box-shadow:0 0 0 2px rgba(138,168,255,.6)}
+.chals{margin:10px 0;padding:8px 12px;border-radius:12px;background:rgba(255,255,255,.06);font-size:14px}
+.chals b{display:block;margin-bottom:2px;color:var(--goo2)}
+.chal{opacity:.75}.chal.ok{opacity:1;color:#ffd24a}.chal.sec{margin-top:4px;opacity:.9;color:#bfe8ff}
+.bigstars{text-align:center;font-size:54px;letter-spacing:8px;margin:6px 0}
+.bigstars span{color:rgba(255,255,255,.18);display:inline-block}
+.bigstars span.on{color:#ffd24a;text-shadow:0 0 18px rgba(255,210,74,.7);animation:starin .5s backwards}
+@keyframes starin{0%{transform:scale(2.4) rotate(-30deg);opacity:0}100%{transform:scale(1);opacity:1}}
+.lvl em{font-style:normal;font-size:12px;color:#ffd24a;margin-left:8px}
+.rowp{font-size:12px;font-weight:500;color:#bfc8ff;margin-left:8px}.rowp.done{color:#9aff9a}
+.sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.sty{display:flex;flex-direction:column;align-items:center;gap:3px;padding:10px;border-radius:12px;background:rgba(255,255,255,.07);border:2px solid transparent;color:#fff;font:inherit;cursor:pointer}
+.sty.on{border-color:#8aa8ff;background:rgba(138,168,255,.18)}.sty.locked{opacity:.45;cursor:default}
+.sty small{font-size:11px;opacity:.8;text-align:center}.sty .sw{width:34px;height:34px;border-radius:50%;box-shadow:inset 0 -6px 10px rgba(0,0,0,.4)}.sty .ic{font-style:normal;font-size:30px}
+#styleBody h3{margin:14px 0 8px;color:var(--goo2)}#styleBody h3 small{font-weight:400;opacity:.7;font-size:12px}
+.golds{font-size:30px;letter-spacing:6px}.gt{filter:grayscale(1);opacity:.3}.gt.on{filter:none;opacity:1}
+#endStats .st{color:#ffd24a}
 </style>
 </head>
 <body>
@@ -137,14 +193,29 @@ kbd{display:inline-block;min-width:1.6em;padding:1px 6px;margin:0 2px;border-rad
     <div id="stamina" class="hide">Flight stamina<div class="bar"><div id="stamFill"></div></div></div>
   </div>
   <div id="board" class="panel"><h4>Creatures here <span>green = absorb!</span></h4><div id="boardList"></div></div>
-  <div id="formBar" class="panel"><div id="formNow"></div><div id="abilSlots"></div><div id="dnaCount"></div></div>
+  <div id="formBar" class="panel"><div id="formNow"></div><div id="actChip" title="Form action"></div><div id="abilSlots"></div><div id="dnaCount"></div></div>
   <canvas id="radar" width="150" height="150"></canvas>
   <div id="lockHint" class="hide">🖱️ Click to steer with the mouse · or use <kbd>←</kbd><kbd>→</kbd> to turn</div>
-  <div id="keysHint"><kbd>WASD</kbd> move · <kbd>←→</kbd> turn · <kbd>Space</kbd> jump<br>walk into walls to climb · <kbd>Q</kbd> form · <kbd>Tab</kbd> journal · <kbd>Esc</kbd> pause</div>
+  <div id="wanted" class="hide"></div>
+  <div id="splitT" class="hide"></div>
+  <div id="vs" class="hide"></div>
+  <div id="keys2P"><span>🟦 P1: <kbd>WASD</kbd> move · <kbd>Mouse</kbd> look · <kbd>Space</kbd> jump · <kbd>LShift</kbd> sprint · <kbd>F</kbd> lash</span><span>🟧 P2: <kbd>↑↓</kbd> move · <kbd>←→</kbd> turn · <kbd>Enter</kbd> jump · <kbd>RShift</kbd> sprint · <kbd>/</kbd> lash</span></div>
+  <div id="bossBar" class="hide"></div>
+  <div id="keysHint"><kbd>WASD</kbd> move · <kbd>Space</kbd> jump · <kbd>F</kbd> action · <kbd>RMB</kbd>/<kbd>C</kbd> grab<br><kbd>Q</kbd> form · <kbd>V</kbd> view · <kbd>X</kbd> split · <kbd>O</kbd> photo · <kbd>Esc</kbd> pause</div>
   <div id="prompt" class="panel hide"></div>
   <div id="toasts"></div>
+  <div id="cross"></div>
+  <div id="pops"></div>
+  <div id="combo" class="hide"></div>
 </div>
 <div id="flash"></div>
+
+<div id="photo" class="hide">
+  <div class="ptop">📷 PHOTO MODE · Filter: <b id="photoFilter">Normal</b></div>
+  <div class="pkeys"><kbd>Mouse drag</kbd>/<kbd>←→↑↓</kbd> orbit · <kbd>W</kbd>/<kbd>S</kbd> zoom · <kbd>F</kbd>/<kbd>Q</kbd> filter · <kbd>Space</kbd> snap &amp; save · <kbd>O</kbd>/<kbd>Esc</kbd> exit</div>
+  <img id="photoShot" class="hide" alt="last photo">
+</div>
+<div id="vsEnd" class="screen hide"><div class="card panel"><div class="kick">VR ARENA · 2 PLAYERS</div><div id="vsEndBody"></div><div class="btns"><button class="btn" id="vsAgain">Rematch</button><button class="btn alt" id="vsTitle">Title</button></div></div></div>
 
 <div id="title" class="screen">
   <div class="spacer"></div>
@@ -154,6 +225,8 @@ kbd{display:inline-block;min-width:1.6em;padding:1px 6px;margin:0 2px;border-rad
     <button class="btn" id="btnContinue">Continue</button>
     <button class="btn" id="btnNew">New Game</button>
     <button class="btn alt" id="btnTitleJournal">DNA Journal</button>
+    <button class="btn alt" id="btnTitleStyle">Style 🎩</button>
+    <button class="btn alt" id="btn2P">2 Players ⚔️</button>
   </div>
   <div id="levelPick"></div>
   <div id="titleDna"></div>
@@ -177,6 +250,7 @@ kbd{display:inline-block;min-width:1.6em;padding:1px 6px;margin:0 2px;border-rad
     <div class="btns" style="justify-content:flex-start">
       <button class="btn" id="btnResume">Resume ▶</button>
       <button class="btn alt" id="btnJournal">DNA Journal</button>
+      <button class="btn alt" id="btnStyle">Style 🎩</button>
       <button class="btn alt" id="btnRestartLvl">Restart level</button>
       <button class="btn alt" id="btnQuit">Title screen</button>
     </div>
@@ -191,6 +265,16 @@ kbd{display:inline-block;min-width:1.6em;padding:1px 6px;margin:0 2px;border-rad
     </div>
     <div class="small" id="jCount" style="opacity:.8;margin-top:6px"></div>
     <div id="jList"></div>
+  </div>
+</div>
+
+<div id="style" class="screen hide">
+  <div class="card panel">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <div><div class="kick">Style</div><h2 style="margin:0">Dress up your symbiote</h2></div>
+      <button class="btn alt" id="styleClose">Close ✕</button>
+    </div>
+    <div id="styleBody"></div>
   </div>
 </div>
 

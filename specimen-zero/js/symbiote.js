@@ -122,7 +122,7 @@
       }
     }
     update(0, 0.016, { mx: 0, mz: 0, climbing: false, eat: 0, speed01: 0 });
-    return { group, update };
+    return { group, update, head, skull };
   }
 
   // --- webbing strands (pooled), drawn between two world points
@@ -271,5 +271,35 @@
     return u;
   }
 
-  window.SYMBIOTE = { create, strandPool, webOver, eyeSpot, tentacles, formAnchors, gooify };
+
+  // cosmetics that sit on the symbiote's head (skull-local units: skull is ~0.24 wide)
+  function makeHat(kind) {
+    const g = new THREE.Group();
+    const M = (c, o) => new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: 0.5 }, o || {}));
+    const add = (geo, mat, x, y, z, rx, ry, rz) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.rotation.set(rx || 0, ry || 0, rz || 0); m.castShadow = true; g.add(m); return m; };
+    if (kind === 'goggles') {
+      const strap = M(0x5a3a1a), glass = M(0x8ae8ff, { metalness: 0.2, roughness: 0.1, emissive: 0x1a6a8a, emissiveIntensity: 0.6 }), rim = M(0x404850, { metalness: 0.7 });
+      add(new THREE.TorusGeometry(0.128, 0.012, 6, 28), strap, 0, 0.05, 0, Math.PI / 2 - 0.1);
+      for (const x of [-0.055, 0.055]) { add(new THREE.CylinderGeometry(0.036, 0.036, 0.03, 14), rim, x, 0.075, 0.15, Math.PI / 2 - 0.3); add(new THREE.CircleGeometry(0.029, 14), glass, x, 0.08, 0.167, -0.3); }
+    } else if (kind === 'cap') {
+      const red = M(0xd8282e);
+      add(new THREE.SphereGeometry(0.115, 18, 10, 0, Math.PI * 2, 0, Math.PI / 2), red, 0, 0.085, -0.01);
+      const brim = add(new THREE.CylinderGeometry(0.09, 0.09, 0.012, 18, 1, false, 0, Math.PI), red, 0, 0.09, -0.08, 0, Math.PI / 2 + Math.PI / 2, 0); brim.scale.set(1, 1, 1.3);
+      add(new THREE.SphereGeometry(0.016, 8, 6), M(0xffffff), 0, 0.2, -0.01);
+    } else if (kind === 'flowers') {
+      const cols = [0xff6ab8, 0xffd84a, 0xff8a3a, 0xc88aff, 0xffffff, 0xff4a6a, 0x8affd8];
+      add(new THREE.TorusGeometry(0.1, 0.01, 6, 24), M(0x3a8a3a), 0, 0.1, 0, Math.PI / 2);
+      for (let i = 0; i < 7; i++) { const a = i / 7 * Math.PI * 2; add(new THREE.IcosahedronGeometry(0.028, 0), M(cols[i]), Math.cos(a) * 0.1, 0.11, Math.sin(a) * 0.1); }
+    } else if (kind === 'crown') {
+      const gold = M(0xffc83a, { metalness: 0.85, roughness: 0.25, emissive: 0x3a2400 });
+      add(new THREE.CylinderGeometry(0.08, 0.085, 0.05, 16, 1, true), gold, 0, 0.12, 0);
+      for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2; add(new THREE.ConeGeometry(0.018, 0.05, 6), gold, Math.cos(a) * 0.08, 0.165, Math.sin(a) * 0.08); }
+      for (const [c, a] of [[0xff2a4a, 0], [0x3a8aff, 2.1], [0x3aff8a, 4.2]]) add(new THREE.OctahedronGeometry(0.014), M(c, { metalness: 0.3, roughness: 0.1 }), Math.cos(a) * 0.086, 0.12, Math.sin(a) * 0.086);
+    } else if (kind === 'halo') {
+      add(new THREE.TorusGeometry(0.1, 0.012, 8, 32), new THREE.MeshBasicMaterial({ color: 0x5af0ff }), 0, 0.26, -0.02, Math.PI / 2);
+    }
+    return g;
+  }
+
+  window.SYMBIOTE = { create, strandPool, webOver, eyeSpot, tentacles, formAnchors, gooify, makeHat };
 })();
