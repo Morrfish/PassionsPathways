@@ -164,7 +164,7 @@ kbd{font:inherit;background:#fff;color:#12062a;padding:0.27cqh 0.93cqh}
     <h2>How to play</h2>
     <p><kbd>&uarr;</kbd>/<kbd>W</kbd> gas &nbsp; <kbd>&darr;</kbd>/<kbd>S</kbd> brake &amp; reverse</p>
     <p><kbd>&larr;</kbd><kbd>&rarr;</kbd>/<kbd>A</kbd><kbd>D</kbd> steer</p>
-    <p><kbd>SPACE</kbd> handbrake drift &nbsp; <kbd>SHIFT</kbd>/<kbd>N</kbd> nitrous</p>
+    <p><kbd>SPACE</kbd> drift (steer into a turn, tap drift, hold the turn, let go for a boost) &nbsp; <kbd>SHIFT</kbd>/<kbd>N</kbd> nitrous</p>
     <p><b class="cash">Controller:</b> left stick or d-pad steer &middot; <kbd>RT</kbd>/<kbd>A</kbd> gas &middot; <kbd>LT</kbd>/<kbd>X</kbd> brake &middot; <kbd>B</kbd> drift &middot; <kbd>Y</kbd>/<kbd>RB</kbd> nitrous &middot; <kbd>START</kbd> pause. In menus: d-pad to move, <kbd>A</kbd> to pick, <kbd>B</kbd> to go back. (PlayStation: &times; gas, &#9634; brake, &#9675; drift, &#9651; nitrous.)</p>
     <p><b class="cash">Local race, up to 4 players:</b> P1 <kbd>WASD</kbd>, <kbd>Q</kbd> drift, <kbd>E</kbd> nitrous &middot; P2 <kbd>&uarr;&darr;&larr;&rarr;</kbd>, <kbd>/</kbd> drift, <kbd>R-SHIFT</kbd> nitrous &middot; P3 and P4 use controllers. Controller 1 always drives P1, controller 2 drives P2, and so on. Pick your racer, car, track, laps and CPU rivals.</p>
     <p class="dim">Each story chapter has its own weather. In Time Trial and Local races you pick Night, Sunrise, Day or Rain. Rain is slippery for everyone.</p>
@@ -380,7 +380,7 @@ const CHAR={
  marisol:{n:'MARISOL "SIDEWINDER" VEGA',c:'#ff4040',skin:'#b07850',hair:'#1a0a08',hs:'long',top:'#c81830',bg:'#3a1010',acc:'bandana'},
  phantom:{n:'THE PHANTOM',c:'#9ad8ff',skin:'#f0f0f0',hair:'#f0f0f0',hs:'helmet',top:'#f0f0f0',bg:'#101826'}
 };
-const TIPS=["Brake before the corner, then get back on the gas as you turn.","Save your nitrous for the long straights.","Sliding into walls? Upgrade your tires at the garage.","Watch the minimap so the next turn never surprises you.","Tap the handbrake to swing the back end around tight turns.","Prize money buys faster cars. The Hayate and Corsair are in the garage."];
+const TIPS=["Brake before the corner, then get back on the gas as you turn.","Save your nitrous for the long straights.","Sliding into walls? Upgrade your tires at the garage.","Watch the minimap so the next turn never surprises you.","To drift, steer into a turn and tap drift. Keep holding the turn to stay sideways, then let go for a drift boost.","Prize money buys faster cars. The Hayate and Corsair are in the garage."];
 const SIGNS=['LUCKY 7','STARLITE','ROYAL FLUSH','GOLDEN CACTUS','NEON PALMS','DESERT CROWN','24HR CHAPEL','$4.99 BUFFET','MOTEL VACANCY','SLOTS','HIGH ROLLER','BLACKJACK','KENO','DOUBLE DOWN','SILVER SPUR','WEDDINGS','PAWN','LOOSE SLOTS'];
 const INDS=['CARGO','GATE 7','HANGAR 3','FREIGHT','AIR MAIL','TERMINAL C','JET FUEL','NO PARKING','CUSTOMS'];
 const BILLS=['NEXT EXIT LAS VEGAS','GAS 99¢','FIREWORKS','ALIEN JERKY','HOOVER DAM 25 MI','LAST CHANCE SLOTS','DATE SHAKES','ROCK SHOP','MOTEL 6 MI'];
@@ -612,7 +612,7 @@ function padFor(i){if(i>=0)return GPS[i];const m=mkGP();GPS.forEach(g=>{m.gas=Ma
 function readInput(c){const m=KEYMAP[c.keys],k=a=>m[a].some(x=>K[x]),g=padFor(c.pad),t=c.touch?TK:{};
  return{gas:Math.max(k('gas')||t.gas?1:0,g.gas),brk:Math.max(k('brk')||t.brk?1:0,g.brk),steer:Math.max(-1,Math.min(1,(k('r')||t.r?1:0)-(k('l')||t.l?1:0)+g.steer)),hb:k('hb')||t.hb||g.hb,nos:k('nos')||t.nos||g.nos}}
 function makeHuman(o){const p0=placeAt(null,o.s,o.lane),m=makeCar(o.car,o.paint.c,o.paint.g,o.paint.s);scene.add(m.g);
- return{ai:false,id:o.id,name:o.name,mcol:o.mcol,m,x:p0.x,z:p0.z,h:p0.h,vx:0,vz:0,fwd:0,steer:0,lat:0,accel:0,thrA:0,idx:nearest(p0.x,p0.z),lap:-1,st:o.st,nos:o.st.nos,done:false,ft:0,wheel:0,lapStart:0,bestLap:null,wrongT:0,msgT:0,camH:p0.h,cam:o.cam,keys:o.keys,pad:o.pad,touch:o.touch,samples:[],recT:0,offL:o.lane,pn:o.pn}}
+ return{ai:false,id:o.id,name:o.name,mcol:o.mcol,m,x:p0.x,z:p0.z,h:p0.h,vx:0,vz:0,fwd:0,steer:0,lat:0,drift:0,dT:0,accel:0,thrA:0,idx:nearest(p0.x,p0.z),lap:-1,st:o.st,nos:o.st.nos,done:false,ft:0,wheel:0,lapStart:0,bestLap:null,wrongT:0,msgT:0,camH:p0.h,cam:o.cam,keys:o.keys,pad:o.pad,touch:o.touch,samples:[],recT:0,offL:o.lane,pn:o.pn}}
 function startStory(i){const c=CHAPTERS[i];sess={type:'story',ch:i,track:c.t,laps:c.laps,wx:c.wx};startSession()}
 function startLocal(){const l=save.loc;sess={type:'local',track:l.track,laps:l.laps,wx:save.wx,players:l.p.slice(0,l.n).map(p=>({...p})),cpu:l.cpu,skill:l.skill};startSession()}
 function raceUI(on){$('huds').hidden=!on;$('raceUI').hidden=!on}
@@ -628,7 +628,7 @@ function startSession(){
  else if(sess.type==='local'){if(!sess.cpuIds){const taken=sess.players.map(p=>p.r),pool=ROSTER.filter(r=>!taken.includes(r)&&!(r==='minh'&&taken.includes('phantom'))&&!(r==='phantom'&&taken.includes('minh')));for(let i=pool.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[pool[i],pool[j]]=[pool[j],pool[i]]}sess.cpuIds=pool.slice(0,sess.cpu)}
   ai=sess.cpuIds.map((id,i)=>({id,k:sess.skill*(1-.015*i)}))}
  ai.forEach(({id,k:kk},n)=>{const rv=RIVALS[id],base=carById(rv.car),[s,lane]=slot(n),m=makeCar(rv.car,rv.color,rv.glow,null);scene.add(m.g);
-  racers.push({ai:true,id,name:rv.name,mcol:'#'+new THREE.Color(rv.glow).getHexString(),m,s,lap:-1,lane,laneT:lane,v:0,acc:base.acc*kk*.92,prof:profile(13.5*kk*gk,base.top*Math.sqrt(kk),17*gk),done:false,ft:0,wheel:0})});
+  racers.push({ai:true,id,name:rv.name,mcol:'#'+new THREE.Color(rv.glow).getHexString(),m,s,lap:-1,lane,laneT:lane,v:0,acc:base.acc*kk*.92,prof:profile(15*kk*gk,base.top*Math.sqrt(kk),17*gk),done:false,ft:0,wheel:0})});
  const mk=o=>{const h=makeHuman(o);h.st.grip*=gk;hums.push(h);racers.push(h);return h};
  if(sess.type==='local')sess.players.forEach((p,i)=>{const rv=RIVALS[p.r],c=carById(p.car),[s,lane]=slot(ai.length+i);
   mk({id:p.r,pn:i,name:rv.name,mcol:nh>1?PCOL[i]:'#ff2e88',car:p.car,paint:{c:rv.color,g:rv.glow,s:c.stripe},st:stats(p.car,true),s,lane,cam:cams[i],keys:nh===1?'all':['p1','p2','none','none'][i],pad:nh===1?-1:i,touch:nh===1})});
@@ -727,18 +727,26 @@ function stepHuman(c,dt,go){
  const sIn=auto?0:inp.steer;
  const nos=thr&&!auto&&inp.nos&&c.nos>0;
  if(nos)c.nos=Math.max(0,c.nos-dt);
- c.steer+=(sIn-c.steer)*Math.min(1,dt*7);
+ c.steer+=(sIn-c.steer)*Math.min(1,dt*(Math.abs(sIn)>Math.abs(c.steer)?9:12));
  let f=new V3(Math.sin(c.h),0,Math.cos(c.h)),r=new V3(-f.z,0,f.x);
- const spd=Math.abs(c.fwd),maxYaw=Math.min(2.3,st.grip*(hb?1.6:1)/Math.max(spd,6))*Math.min(1,spd/3);
- c.h-=c.steer*maxYaw*dt*(c.fwd<0?-1:1);
+ const spd=Math.abs(c.fwd);
+ /* drift: tap or hold the handbrake while steering at speed; keep holding the turn to stay sideways */
+ if(!c.drift&&hb&&spd>13&&Math.abs(c.steer)>.25){c.drift=Math.sign(c.steer);c.dT=0}
+ if(c.drift){c.dT+=dt;const into=c.steer*c.drift;
+  if(spd<9||(!hb&&into<.15)||into<-.6){if(c.dT>.8&&!auto&&spd>12){const b=Math.min(1,c.dT/2.5);c.vx+=f.x*b*5;c.vz+=f.z*b*5;c.nos=Math.min(st.nos,c.nos+b*.6);flash(c,b>.7?'SUPER DRIFT BOOST!':'DRIFT BOOST!',.9);beep(b>.7?990:770,.12)}c.drift=0;c.dT=0}}
+ let yaw;
+ if(c.drift){const into=c.steer*c.drift;yaw=c.drift*(.85+.5*into)*(.6+.4*Math.min(1,spd/30))}
+ else{const maxYaw=Math.min(2.4,Math.max(.5,st.grip*1.4/Math.max(spd,6)))*Math.min(1,spd/3);yaw=c.steer*maxYaw*(hb?1.35:1)}
+ c.h-=yaw*dt*(c.fwd<0?-1:1);
  f.set(Math.sin(c.h),0,Math.cos(c.h));r.set(-f.z,0,f.x);
  let fwd=c.vx*f.x+c.vz*f.z,lat=c.vx*r.x+c.vz*r.z;
  const top=st.top*(nos?1.2:1),acc=st.acc*(nos?1.7:1);
  if(thr&&fwd>-1){if(fwd<top)fwd+=acc*thrA*Math.max(.12,1-(fwd/top)**2)*dt;else fwd-=5*dt}
  if(brk){if(fwd>.5)fwd-=(auto?8:27*brkA)*dt;else fwd=Math.max(fwd-7*dt,-11)}
  if(!thr&&!brk)fwd-=Math.sign(fwd)*Math.min(Math.abs(fwd),2.8*dt);
- if(hb)fwd*=1-.35*dt;
- lat*=Math.exp(-(hb?1.4:9*(st.grip/15))*dt);
+ if(fwd>top)fwd-=(fwd-top)*1.2*dt;
+ if(c.drift){const nl=lat*Math.exp(-(2.6+st.grip*.06)*dt);fwd*=1-(.12+.012*Math.abs(lat))*dt;lat=nl}
+ else{if(hb)fwd*=1-.3*dt;lat*=Math.exp(-(hb?3:11*(st.grip/15))*dt)}
  c.lat=lat;c.accel=(fwd-c.fwd)/Math.max(dt,1e-3);c.fwd=fwd;c.nosOn=nos;c.braking=brk;
  c.vx=f.x*fwd+r.x*lat;c.vz=f.z*fwd+r.z*lat;
  c.x+=c.vx*dt;c.z+=c.vz*dt;
