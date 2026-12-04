@@ -123,13 +123,23 @@
       const cv = RACert.draw(name, s, date);
       const file = 'robot-arcade-certificate-' + id + '.png';
       const b = openModal(`<h2>🎉 Congratulations, ${esc(name)}!</h2><p style="color:var(--dim)">You finished the Robot Code Arcade.</p>
+        ${fromTeacher ? '' : '<p style="background:#13361f;border:1px solid #3ddc84;border-radius:10px;padding:10px 12px;margin-top:10px">📤 <b>Download your certificate</b>, then <b>upload it to the assignment in Google Classroom</b>.</p>'}
         <img src="${cv.toDataURL('image/png')}" alt="Robot Code Arcade certificate for ${esc(name)}" style="width:100%;border-radius:10px;margin-top:10px">
         <div class="acts"><button class="run" id="cDl">⬇️ Download certificate</button><button id="cPr">🖨️ Print</button><button id="cX">${fromTeacher ? 'Back' : 'Close'}</button></div>`, true);
       b.querySelector('#cDl').onclick = () => { RACert.download(cv, file); toast('🎓 Saved! Look for <b>' + esc(file) + '</b> in your Downloads.'); };
       b.querySelector('#cPr').onclick = () => printImage(cv.toDataURL('image/png'));
-      b.querySelector('#cX').onclick = () => fromTeacher ? teacherPanel() : closeModal();
+      b.querySelector('#cX').onclick = () => fromTeacher ? teacherPanel() : secretAsk();
       if (!fromTeacher) RA_confetti();
     });
+  }
+  // only shown to a student who has the certificate, after they close it
+  function secretAsk() {
+    const b = openModal(`<div style="font-size:72px;line-height:1.1">🔬</div>
+      <h2>Are you ready to take on Mr. Morris' Impossible Challenge?</h2>
+      <p style="color:var(--dim)">Only the best robot coders ever see this message.</p>
+      <div class="acts"><button class="run" id="sYes">Yes! Let's go</button><button id="sNo">Not yet</button></div>`);
+    b.querySelector('#sYes').onclick = () => { location.href = 'impossible.html'; };
+    b.querySelector('#sNo').onclick = closeModal;
   }
   function printImage(src) {
     const f = document.createElement('iframe');
@@ -195,7 +205,7 @@
     if (teacherOpen) return teacherPanel();
     ask({ title: '🍎 Teacher sign-in', text: 'Reset a forgotten password, load a student\'s file, or remove a player.', type: 'password', label: 'Teacher password', ok: 'Unlock' }, pw => {
       if (!isTeacher(pw)) return toast('That is not the teacher password.');
-      teacherOpen = true; teacherPanel();
+      teacherOpen = true; try { sessionStorage.setItem('ra.teacherOK', '1'); } catch (e) { /* blocked */ } teacherPanel();
     });
   };
   function teacherPanel() {
@@ -212,7 +222,7 @@
       <p style="font-size:14px;color:var(--dim);margin-top:12px">Resetting a password keeps the player's prizes, stars and code. A student who forgot their password and only has their progress file: use <b>Load a student's file</b>. It needs no password, and you can give them a new one.</p>
       <div class="acts" style="justify-content:flex-start"><button id="tLoad">📂 Load a student's file</button><button id="tLock">🔒 Lock teacher area</button><button data-close id="tClose">Close</button></div>`, true);
     b.querySelector('#tClose').onclick = closeModal;
-    b.querySelector('#tLock').onclick = () => { teacherOpen = false; closeModal(); toast('Teacher area locked.'); };
+    b.querySelector('#tLock').onclick = () => { teacherOpen = false; try { sessionStorage.removeItem('ra.teacherOK'); } catch (e) { /* blocked */ } closeModal(); toast('Teacher area locked.'); };
     b.querySelector('#tLoad').onclick = () => pickFile('teacher');
     b.querySelectorAll('[data-reset]').forEach(x => x.onclick = () => {
       const p = Accounts.get(x.dataset.reset);

@@ -19,7 +19,7 @@
   }
   const TEACHER_HASH = '4af40c36b01d7aaf';
   // the game keys that belong to a player
-  const KEYS = ['code.claw', 'code.crane', 'code.rover', 'claw.shelf', 'crane.progress', 'crane.mission', 'rover.progress', 'rover.mission', 'pirate.used'];
+  const KEYS = ['code.claw', 'code.crane', 'code.rover', 'claw.shelf', 'crane.progress', 'crane.mission', 'rover.progress', 'rover.mission', 'pirate.used', 'code.impossible', 'impossible.progress', 'impossible.mission'];
   const idOf = name => String(name).trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
   const newSalt = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
 
@@ -118,15 +118,15 @@
       Object.keys(there).forEach(n => { here[n] = Math.max(Number(here[n]) || 0, Number(there[n]) || 0); });
       LS.set(dataKey(id, k), here);
     };
-    ['claw.shelf', 'crane.progress', 'rover.progress'].forEach(k => { if (d[k]) maxMerge(k); });
-    ['crane.mission', 'rover.mission'].forEach(k => {
+    ['claw.shelf', 'crane.progress', 'rover.progress', 'impossible.progress'].forEach(k => { if (d[k]) maxMerge(k); });
+    ['crane.mission', 'rover.mission', 'impossible.mission'].forEach(k => {
       if (d[k] == null) return;
       const here = LS.get(dataKey(id, k), null);
       LS.set(dataKey(id, k), here == null ? d[k] : Math.max(here, d[k]));
     });
     // a Pirate Token that was used stays used
     if (d['pirate.used'] && !LS.get(dataKey(id, 'pirate.used'), null)) LS.set(dataKey(id, 'pirate.used'), d['pirate.used']);
-    ['code.claw', 'code.crane', 'code.rover'].forEach(k => {
+    ['code.claw', 'code.crane', 'code.rover', 'code.impossible'].forEach(k => {
       if (d[k] == null) return;
       const here = LS.get(dataKey(id, k), null);
       if (here == null || !String(here).trim()) LS.set(dataKey(id, k), d[k]);
