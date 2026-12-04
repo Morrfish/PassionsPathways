@@ -1,0 +1,43 @@
+# Builds Elephantman Destroys the World for Windows on a Windows machine:
+#   Elephantman-Setup.exe     installer (Start menu + desktop shortcuts, uninstaller)
+#   Elephantman-Portable.exe  single file that runs without installing
+# Both are kept as a build artifact on the run page: only people signed in to
+# GitHub with access to this repo can download them. Nothing is published.
+name: Elephantman exe
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, 'claude/gallant-mayer-rhsl9u']
+    paths:
+      - 'elephantman/**'
+      - '.github/workflows/elephantman-exe.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: elephantman-exe-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Build the installer and the portable exe
+        working-directory: elephantman/desktop
+        run: |
+          npm ci --no-audit --no-fund
+          npm run build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Elephantman-Windows
+          path: |
+            elephantman/desktop/dist/Elephantman-Setup.exe
+            elephantman/desktop/dist/Elephantman-Portable.exe
+          retention-days: 90
+          compression-level: 0

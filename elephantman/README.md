@@ -42,3 +42,9 @@ the police, the army and casino billionaire Ace Malone across six levels.
 - `js/world.js`: building facades (brick, concrete, glass), shops, roads, sidewalks, cloudy sky, far skyline, street lamps and trees you can knock over, floating embers.
 - `js/game.js`: the game engine.
 - `img/`: title screen art and the game icon.
+
+## Windows app
+`desktop/` wraps the game in Electron. The GitHub Actions workflow `Elephantman exe` builds
+`Elephantman-Setup.exe` (installer with Start menu and desktop shortcuts, and an uninstaller) and
+`Elephantman-Portable.exe` (runs without installing). Download them from the workflow run's
+artifacts. F11 toggles full screen.
