@@ -24,6 +24,10 @@ Students: class code + first name/last initial + PIN (`/api/join`, `/api/signin`
 - **Make a copy** (`/api/projects/:id/copy`) starts a new app from one version. Prompt drafts are saved per app in `localStorage`; Ctrl+Enter builds.
 - The teacher's **Message for students** (`settings.announcement`) shows at the top of every studio.
 
+## Interrupted builds
+- If the student's page closes mid-build, Cloudflare stops the server ~30 s later, so long builds die. The studio warns before leaving, blocks switching apps while building, and asks for a screen wake lock. Streamed text is batched (~250 ms) to use less CPU (the Free plan also stops builds that use too much).
+- `sweepStale` marks builds still `running` after 10 minutes as `stopped` (0 credits). The student gets "Put my request back"; the teacher gets **Run again** in Activity (`/api/admin/rerun/:usageId`): same prompt and model on the student's app, cost covered by the teacher, then the old row becomes `rerun`. Test: `node tests/rerun.mjs`.
+
 ## Credits and bonus credits
 - `usage.credits` is the real cost of each call. `usage.bonus_credits` is the part of it paid from bonus credits (set in `finishUsage`: whatever goes beyond the student's normal daily/weekly room). `usage.covered_credits` is the part the teacher covers: reading reference pictures (`imageCredits` in `src/ai.js`, about width x height / 750 tokens each). Daily and weekly limits count `credits - bonus_credits - covered_credits`; `error` rows count for nothing. `versions.credits` is what the student was charged. Test: `node tests/pictures.mjs`.
 - Bonus requests (`bonus_requests`): `bonus_amount` credits each, `bonus_per_month` per calendar month in the school time zone; denied requests don't count toward the monthly number. Test: `node tests/bonus.mjs`.

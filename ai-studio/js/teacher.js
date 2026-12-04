@@ -1,5 +1,5 @@
 // Teacher dashboard: spending, students, download approvals, activity, and limits.
-import { api, requireSession, signOut, esc, fmtCredits, when, toast, footer } from './api.js';
+import { api, stream, requireSession, signOut, esc, fmtCredits, when, toast, footer } from './api.js';
 import { makeFrame, show } from './preview.js';
 import { makeZip } from './zip.js';
 
@@ -209,11 +209,16 @@ async function activity() {
         <td class="prompt small">${esc(r.prompt.length > 400 ? r.prompt.slice(0, 400) + '…' : r.prompt)}${r.images ? `<br><button class="btn alt sm" style="margin-top:4px" data-pics="${r.id}" data-n="${r.images}" data-who="${esc(r.name || r.email)}">${r.images} picture${r.images === 1 ? '' : 's'}</button>` : ''}</td>
         <td class="small">${esc(r.model.replace('claude-', ''))}</td>
         <td class="n">${fmtCredits(r.credits)}</td>
-        <td>${r.version_id ? `<button class="btn alt sm" data-v="${r.version_id}">View app</button>` : `<span class="chip ${r.status === 'done' ? 'ok' : r.status === 'running' ? 'wait' : 'bad'}">${r.status}</span>`}</td>
+        <td>${r.version_id ? `<button class="btn alt sm" data-v="${r.version_id}">View app</button>` : `<span class="chip ${r.status === 'done' || r.status === 'rerun' ? 'ok' : r.status === 'running' ? 'wait' : 'bad'}">${r.status === 'rerun' ? 'ran again' : r.status}</span>`}
+          ${r.kind === 'build' && (r.status === 'stopped' || r.status === 'error') && r.project_id ? `<button class="btn warn sm" style="margin-top:4px" data-rerun="${r.id}" data-who="${esc(r.name || r.email)}">Run again</button>` : ''}</td>
       </tr>`).join('') || '<tr><td colspan="7" class="muted">Nothing yet.</td></tr>'}</tbody>
     </table></div>`;
   $('who2').onchange = e => { actFilter = e.target.value; activity(); };
   document.querySelectorAll('[data-v]').forEach(b => b.onclick = () => openVersion(b.dataset.v));
+  document.querySelectorAll('[data-rerun]').forEach(b => b.onclick = () => {
+    if (b.dataset.armed !== '1') { b.dataset.armed = '1'; b.textContent = 'Click again (charged to you)'; return; }
+    rerunBuild(b.dataset.rerun, b.dataset.who);
+  });
   document.querySelectorAll('[data-pics]').forEach(b => b.onclick = () => openPics(b.dataset.pics, Number(b.dataset.n), b.dataset.who));
 }
 
@@ -495,4 +500,32 @@ async function zipAll(list) {
   } catch (e) { toast(e.message, true); }
   btn.disabled = false;
   btn.textContent = `Download all ${list.length} (.zip)`;
+}
+
+// ---------- Run again: redo a student's build that stopped, charged to the teacher ----------
+async function rerunBuild(usageId, who) {
+  $('vtitle').textContent = `Running ${who}'s request again`;
+  $('vmeta').textContent = 'Keep this window open until it finishes (usually under 2 minutes). The cost is charged to you, not the student.';
+  $('vcode').hidden = true; $('vdl').hidden = true;
+  const box = $('vframe');
+  box.innerHTML = '<div class="blank"><div><div class="pulse" style="margin:0 auto 10px"></div><b id="rrMsg">Starting…</b></div></div>';
+  $('vdlg').showModal();
+  $('vdlg').addEventListener('close', () => { $('vcode').hidden = false; activity(); }, { once: true });
+  let chars = 0;
+  const msg = t => { const m = document.getElementById('rrMsg'); if (m) m.textContent = t; };
+  try {
+    await stream('/api/admin/rerun/' + usageId, {}, {
+      thinking: () => msg('Claude is planning…'),
+      text: d => { chars += d.t.length; msg(`Claude is writing… ${Math.round(chars / 1000)}k characters`); },
+      done: d => {
+        $('vmeta').textContent = `Done. Saved as a new version in ${who}'s app (${fmtCredits(d.version.credits)} credits, charged to you). They'll see it next time they open the app.`;
+        box.innerHTML = '';
+        const f = makeFrame('Result'); box.appendChild(f); show(f, d.html);
+      },
+      fail: d => { throw new Error(d.error); },
+    });
+  } catch (e) {
+    $('vmeta').textContent = 'It did not finish: ' + e.message;
+    box.innerHTML = '';
+  }
 }
