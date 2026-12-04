@@ -719,7 +719,8 @@
 
   /* ---------------- missions panel ---------------- */
   const progress = RA.store.get('impossible.progress', {});
-  const unlocked = i => i === 0 || !!progress[LEVELS[i - 1].title];
+  let teacherPeek = false; try { teacherPeek = sessionStorage.getItem('ra.teacherOK') === '1'; } catch (e) { /* blocked */ }
+  const unlocked = i => i === 0 || teacherPeek || !!progress[LEVELS[i - 1].title];
   function renderMission() {
     const opts = LEVELS.map((x, i) => `<option value="${i}" ${i === lvlIdx ? 'selected' : ''} ${unlocked(i) ? '' : 'disabled'}>${unlocked(i) ? '' : '🔒 '}${i + 1}. ${RA.esc(x.title)} ${progress[x.title] ? '⭐'.repeat(progress[x.title]) : ''}</option>`).join('');
     const got = S.bats.filter(b => b.got).length;
