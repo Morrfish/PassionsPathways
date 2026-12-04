@@ -990,7 +990,9 @@
     $('titleDna').textContent = save.dna.length ? `${save.dna.length} species absorbed so far` : '';
   }
   $('btnNew').onclick = () => {
-    if (save.dna.length && !confirm('Start over? This erases your absorbed DNA.')) return;
+    const bn = $('btnNew');
+    if (save.dna.length && !bn.dataset.armed) { bn.dataset.armed = '1'; bn.textContent = 'Click again to erase DNA'; setTimeout(() => { delete bn.dataset.armed; bn.textContent = 'New Game'; }, 3000); return; }
+    delete bn.dataset.armed; bn.textContent = 'New Game';
     save = { maxLevel: 0, dna: [], allies: [] }; store(); blob.form = null; if (blob.formObj) { blob.formHolder.remove(blob.formObj); blob.formObj = null; } blob.mesh.visible = blob.eyes.visible = true; audio(); loadLevel(0);
   };
   $('btnContinue').onclick = () => { audio(); loadLevel(Math.min(save.maxLevel, LEVELS.length - 1)); };
