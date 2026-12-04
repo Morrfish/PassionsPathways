@@ -79,6 +79,7 @@ export const when = ts => {
 };
 
 export function toast(msg, bad) {
+  document.querySelectorAll('.toast').forEach(x => x.remove()); // one at a time
   const t = document.createElement('div');
   t.className = 'toast' + (bad ? ' bad' : '');
   t.setAttribute('role', 'status');
