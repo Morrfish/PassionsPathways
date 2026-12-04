@@ -2175,11 +2175,11 @@
       if (G.state === 'card' || G.state === 'title' || G.state === 'ending') { G.time += dt; cam.yaw += dt * 0.08; wobbleBlob(G.time, dt); blob.group.position.copy(blob.pos); updateCamera(dt); }
       arrow.visible = false;
     } else { // title backdrop: slowly spinning blob
-      G.time += dt; blob.group.visible = false;
-      blob.group.position.set(0, 0, 0); blob.group.scale.setScalar(1); blob.group.rotation.y = Math.sin(G.time * 0.5) * 0.6;
-      camera.position.set(0, 0.0, 2.7); camera.lookAt(0, -0.72, 0); arrow.visible = false; camera.near = 0.01; camera.far = 50; camera.updateProjectionMatrix();
+      G.time += dt; blob.group.visible = true; wobbleBlob(G.time, dt);
+      blob.group.position.set(0, 1.0, 0); blob.group.scale.setScalar(1.05); blob.group.rotation.y = Math.sin(G.time * 0.5) * 0.6;
+      camera.position.set(0, 0.25, 2.4); camera.lookAt(0, 0.25, 0); if (camera.fov !== 62) { camera.fov = 62; } arrow.visible = false; camera.near = 0.01; camera.far = 50; camera.updateProjectionMatrix();
       scene.background = new THREE.Color(0x140a22);
-      sun.position.set(2, 3, 2); sun.target.position.set(0, 0, 0);
+      sun.position.set(1.5, 2.5, 3); sun.target.position.set(0, 0, 0); sun.intensity = 1.7; hemi.intensity = 1.1; hemi.color.set(0xc8a8ff); hemi.groundColor.set(0x3a1a6a);
     }
     if (G.twoP && G.W && P2()) render2P(); else renderer.render(scene, camera);
   }
