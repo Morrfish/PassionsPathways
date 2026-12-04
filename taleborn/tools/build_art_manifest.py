@@ -5,7 +5,7 @@ import os
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ASSETS = os.path.join(ROOT, "assets")
-DIRS = ["tiles", "buildings", "objects", "npcs", "story", "opening", "eggs", "battle_bg", "maps"]
+DIRS = ["tiles", "buildings", "objects", "props", "npcs", "story", "opening", "eggs", "battle_bg", "maps", "ui"]
 
 files = []
 for d in DIRS:

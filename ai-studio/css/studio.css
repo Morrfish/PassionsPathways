@@ -94,6 +94,9 @@ input:focus, select:focus, textarea:focus { border-color: var(--cyan-d); outline
 /* studio layout */
 .app { display: grid; grid-template-columns: 230px 1fr; height: calc(100% - 52px) }
 .app.with-banner { height: calc(100% - 52px - 38px) }
+/* Studio page: header and any banners on top, the workspace fills the rest. */
+body.studio { display: flex; flex-direction: column; height: 100% }
+body.studio .app, body.studio .app.with-banner { flex: 1; min-height: 0; height: auto }
 .rail { background: var(--navy-700); color: #DDE5FF; padding: 14px 10px; overflow: auto; display: flex; flex-direction: column; gap: 6px }
 .rail h4 { color: #8FA3E8; font-size: .76rem; letter-spacing: .06em; text-transform: uppercase; margin: 12px 8px 4px }
 .rail .btn { width: 100%; justify-content: center }
@@ -164,12 +167,32 @@ dialog .dfoot { padding: 12px 20px; background: var(--paper); display: flex; gap
 .toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); background: var(--navy-800); color: #fff; padding: 9px 18px; border-radius: 99px; z-index: 99; font-weight: 700; box-shadow: 0 6px 20px #0004; max-width: calc(100vw - 32px) }
 .toast.bad { background: var(--bad) }
 
+/* preview sizes, app errors, rename */
+.sizes { display: inline-flex; border: 1.5px solid var(--line); border-radius: 99px; overflow: hidden; margin-right: 6px }
+.sizes button { font: inherit; font-size: .82rem; font-weight: 700; border: 0; background: #fff; color: var(--muted); padding: 4px 10px; cursor: pointer }
+.sizes button.on { background: var(--navy-700); color: #fff }
+.device { height: 100%; display: grid; place-items: start center; padding: 14px; background: #E7EBF7; overflow: auto }
+.device iframe { border: 10px solid var(--navy-800); border-radius: 22px; background: #fff; box-shadow: 0 10px 30px #0E133040 }
+.device.tablet iframe { width: min(820px, 100%); height: min(1100px, calc(100% - 4px)) }
+.device.phone iframe { width: 390px; max-width: 100%; height: min(800px, calc(100% - 4px)) }
+.apperr { display: flex; gap: 10px; align-items: center; justify-content: space-between; flex-wrap: wrap; background: var(--amber-l); border-bottom: 1px solid #F6D79B; padding: 6px 12px; font-size: .88rem; color: var(--ink) }
+.apperr span:first-child { min-width: 0; overflow-wrap: anywhere }
+.whead .titlewrap .title { field-sizing: content; min-width: 6ch; max-width: min(420px, 60vw) }
+.titlewrap { display: inline-flex; align-items: center; gap: 2px; margin: 0; font-weight: 400; cursor: text }
+.titlewrap span { color: var(--muted); font-size: .95rem }
+.titlewrap:hover span { color: var(--cyan-d) }
+
 /* reference pictures */
+.picbox { display: grid; gap: 3px; justify-items: center }
+.picuse { font: inherit; font-size: .7rem; font-weight: 700; border: 1.5px solid var(--line); background: #fff; color: var(--muted); border-radius: 99px; padding: 1px 7px; cursor: pointer; white-space: nowrap }
+.picuse.on { background: var(--amber); border-color: var(--amber); color: var(--navy-900) }
+.picname { font-size: .72rem; font-weight: 700; color: var(--navy-700); font-family: var(--font-code) }
+.mypics { margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--line) }
 .pics { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 4px }
-.pic { position: relative; width: 72px; height: 72px; border-radius: 8px; overflow: hidden; border: 1px solid var(--line); background: #fff }
+.pic { position: relative; width: 62px; height: 62px; border-radius: 8px; overflow: hidden; border: 1px solid var(--line); background: #fff }
 .pic img { width: 100%; height: 100%; object-fit: cover; display: block }
 .picx { position: absolute; top: 2px; right: 2px; width: 22px; height: 22px; border-radius: 50%; border: 0; background: var(--navy-800); color: #fff; font-weight: 700; line-height: 1; cursor: pointer; padding: 0 }
-.picadd { width: 72px; height: 72px; border-radius: 8px; border: 2px dashed var(--line); display: grid; place-items: center; font-weight: 700; color: var(--cyan-d); cursor: pointer; margin: 0; font-size: .9rem; background: #fff }
+.picadd { width: 62px; height: 62px; border-radius: 8px; border: 2px dashed var(--line); display: grid; place-items: center; font-weight: 700; color: var(--cyan-d); cursor: pointer; margin: 0; font-size: .9rem; background: #fff }
 .picadd:hover { border-color: var(--cyan-d) }
 .picadd:focus-within, .picadd:focus-visible { outline: 3px solid var(--amber) }
 

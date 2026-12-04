@@ -15,6 +15,17 @@ window.TB = window.TB || {};
   function scatter(g, ch, on, n, seed) { const h = g.length, w = g[0].length; let s = seed; for (let i = 0; i < n; i++) { s = (s * 9301 + 49297) % 233280; const x = s % w; s = (s * 9301 + 49297) % 233280; const y = s % h; if (g[y][x] === on) g[y][x] = ch; } }
 
   // ---------- special object drawings ----------
+  // the Fountain of First Words: 4 x 3 tiles in the middle of Quill Square (owner 2026-12-03: bigger, centred).
+  // Drawn from the bottom-left fountain tile; ChatGPT's big fountain (TILE-PRO-A04) when it is in, else a drawn one.
+  function drawBigFountain(px, py, t) {
+    const x = px + T * 0.25, y = py - T * 2.05, s = T * 3.5;
+    if (TB.artProp && TB.artProp("TILE-PRO-A04__big_fountain", x, y + s - T, 3.5, 3.5)) return;
+    const cx = x + s / 2, cy = y + s * 0.6;
+    ctx.fillStyle = "#b8b8c8"; ctx.beginPath(); ctx.ellipse(cx, cy, s * 0.48, s * 0.36, 0, 0, 7); ctx.fill();
+    ctx.fillStyle = "#7cc8f8"; ctx.beginPath(); ctx.ellipse(cx, cy, s * 0.4, s * 0.28, 0, 0, 7); ctx.fill();
+    ctx.fillStyle = "#d8d8e4"; ctx.fillRect(cx - 10, cy - 50, 20, 50);
+    ctx.fillStyle = "rgba(255,255,255,0.85)"; ctx.beginPath(); ctx.arc(cx, cy - 56 + Math.sin(t * 4) * 4, 12, 0, 7); ctx.fill();
+  }
   function drawRiftGate(px, py, t) {
     if (TB.artObject && TB.artObject("gate", px, py, 2, 3)) return;
     ctx.fillStyle = "#b8b0c8"; ctx.strokeStyle = "#3a2a48"; ctx.lineWidth = 5;
@@ -33,9 +44,18 @@ window.TB = window.TB || {};
     ctx.fillStyle = g; ctx.beginPath(); ctx.arc(px + T, py - 10, 80 + Math.sin(t * 3) * 6, 0, 7); ctx.fill();
   }
   function drawCase(px, py) {
-    if (TB.artObject && TB.artObject("case", px, py, 1, 1)) { if (!TB.flag("INDEX_STOLEN")) { ctx.fillStyle = "#ffd36a"; ctx.fillRect(px + 20, py + 14 + Math.sin(performance.now() / 300) * 3, 24, 30); } return; }
+    // the Index Page rests on the blue cushion inside the glass (owner 2026-12-03: no floating, it starts in the case)
+    if (TB.artObject && TB.artObject("case", px, py, 1, 1)) {
+      if (!TB.flag("INDEX_STOLEN")) {
+        ctx.fillStyle = "#ffd36a"; ctx.fillRect(px + 24, py + 13, 16, 17);
+        ctx.strokeStyle = "rgba(160,110,30,0.8)"; ctx.lineWidth = 1.5; ctx.strokeRect(px + 24, py + 13, 16, 17);
+        ctx.fillStyle = "rgba(160,110,30,0.55)"; for (let i = 0; i < 3; i++) ctx.fillRect(px + 27, py + 17 + i * 4, 10, 1.5);
+        ctx.fillStyle = "rgba(220,240,255,0.28)"; ctx.fillRect(px + 9, py + 6, 46, 25); // glass in front of it
+      }
+      return;
+    }
     TB.rr(px + 8, py + 6, T - 16, T - 8, 8, "rgba(200,230,255,0.6)", "#3a2a48", 4);
-    if (!TB.flag("INDEX_STOLEN")) { ctx.fillStyle = "#ffd36a"; ctx.fillRect(px + 20, py + 14 + Math.sin(performance.now() / 300) * 3, 24, 30); }
+    if (!TB.flag("INDEX_STOLEN")) { ctx.fillStyle = "#ffd36a"; ctx.fillRect(px + 20, py + 18, 24, 26); }
   }
 
   // ---------- Prologue Village ----------
@@ -45,7 +65,7 @@ window.TB = window.TB || {};
     frame(g, "x", 0); frame(g, "x", 1);
     rect(g, 2, 2, 33, 2, "#"); rect(g, 2, 27, 33, 27, "#"); rect(g, 2, 2, 2, 27, "#"); rect(g, 33, 2, 33, 27, "#");
     rect(g, 16, 2, 19, 2, "="); put(g, 17, 3, "R"); put(g, 18, 3, "R"); put(g, 16, 3, "="); put(g, 19, 3, "=");
-    rect(g, 17, 4, 18, 17, "="); rect(g, 5, 12, 30, 12, "="); rect(g, 15, 10, 20, 14, "="); put(g, 17, 12, "q");
+    rect(g, 17, 4, 18, 17, "="); rect(g, 5, 12, 30, 12, "="); rect(g, 15, 10, 20, 14, "="); rect(g, 16, 11, 19, 13, "Q"); // the big fountain fills the middle of the square
     rect(g, 4, 17, 30, 17, "="); rect(g, 8, 11, 8, 12, "="); rect(g, 13, 17, 13, 22, "="); rect(g, 13, 22, 27, 22, "=");
     rect(g, 26, 22, 26, 22, "="); put(g, 22, 9, "n");
     rect(g, 3, 20, 8, 25, "~"); rect(g, 4, 19, 7, 19, "~");
@@ -67,11 +87,12 @@ window.TB = window.TB || {};
         { x: 18, y: 3, use: () => STORY().riftGate() },
         { x: 11, y: 16, use: async () => { await TB.say("OLD SPINE'S BINDERY. Closed for a nap. (The move tutor opens in a later update!)"); } },
         { x: 26, y: 21, use: async () => { await TB.say("Sage's house. Through the window you can see a hallway full of Lexa's trophies."); } },
-        { x: 17, y: 12, use: async () => { await TB.say("The Fountain of First Words. The water sparkles like ink."); } },
+        { x: 16, y: 13, draw: (px, py, t) => drawBigFountain(px, py, t) },
+        ...[16, 17, 18, 19].flatMap((x) => [11, 12, 13].filter((y) => y !== 12 || x === 16 || x === 19).map((y) => ({ x, y, use: async () => { await TB.say("The Fountain of First Words. The water sparkles like ink."); } }))),
       ],
       signs: [{ x: 22, y: 9, text: ["VILLAGE NOTICEBOARD: Today is Echoweaver Day! Fair weather. The moon is waxing.", "A crayon note at the bottom: 'Six lands below and one above...' Someone has scribbled it out."] }],
       npcs: [
-        { id: "sage_square", x: 18, y: 11, look: TB.LOOKS.sage, dir: "left", cond: () => TB.flag("PRO_M01_DONE") && !TB.flag("PRO_SAGE_SQUARE"), talk: () => STORY().sageSquare() },
+        { id: "sage_square", x: 19, y: 10, look: TB.LOOKS.sage, dir: "left", cond: () => TB.flag("PRO_M01_DONE") && !TB.flag("PRO_SAGE_SQUARE"), talk: () => STORY().sageSquare() },
         { id: "kid1", x: 21, y: 24, look: TB.LOOKS.pip, dir: "left", talk: async () => { await TB.say("PIP", "Six lands below and one above, where the stories go that no one loves!"); await TB.say("PIP", "Grown-ups say it's just a rhyme. But I've SEEN the red light. Twice!"); } },
         { id: "elder", x: 10, y: 19, look: TB.LOOKS.bramble, dir: "right", talk: async () => { await TB.say("MRS. BRAMBLE", "Echoweaver Day! In my day we walked to the Rift Gate uphill. Both ways."); await TB.say("MRS. BRAMBLE", "Your grandpa was the best Echoweaver this village ever saw. Don't tell him I said so."); } },
         { id: "grandpa_gate", x: 16, y: 6, look: TB.LOOKS.grandpa, dir: "up", cond: () => TB.flag("LAB_DONE") && !TB.flag("PROLOGUE_DONE"), talk: () => STORY().gateScene() },

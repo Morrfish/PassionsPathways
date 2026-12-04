@@ -79,7 +79,7 @@ window.TB = window.TB || {};
   for (const [k, list] of Object.entries(KITS)) { CELL[k] = {}; list.forEach((c, i) => { CELL[k][c] = i; }); }
   const PRO_MAPS = new Set(["village", "bakery", "lab", "pv_inn", "pv_shop"]);
   // chars with no cell of their own: draw this cell instead (objects are drawn on top by the map)
-  const UNDER = { R: ".", Y: ".", G: "K", q: "=", "#": "s", s: "#", m: "F", P: "F", O: "W", h: '"' };
+  const UNDER = { Q: "=", R: ".", Y: ".", G: "K", q: "=", "#": "s", s: "#", m: "F", P: "F", O: "W", h: '"' };
   function hash(x, y) { return ((x * 73856093) ^ (y * 19349663)) >>> 0; }
 
   TB.artTile = function (ch, px, py, tx, ty, m, time) {
@@ -87,6 +87,7 @@ window.TB = window.TB || {};
     const im = img("tiles/" + kit + ".png"); if (!im) return false;
     const cells = CELL[kit], h = hash(tx, ty);
     let key = ch;
+    if (ch === "d" || (m.decorCover && m.decorCover.has(tx + "," + ty))) key = "F";
     if (ch === "G" && cells.G !== undefined && !(TB.flag("INDEX_STOLEN") && !TB.flag("GERTRUDE_RESTORED"))) key = "K";
     if (ch === "Y") key = m.indoor ? "F" : ".";
     if (cells[key] === undefined) key = UNDER[key] && cells[UNDER[key]] !== undefined ? UNDER[key] : (m.indoor ? "F" : ".");
@@ -142,6 +143,159 @@ window.TB = window.TB || {};
     const cs = im.naturalWidth / 4;
     ctx.drawImage(im, (i % 4) * cs, Math.floor(i / 4) * cs, cs, cs, px, py + T - (h || 1) * T, (w || 1) * T, (h || 1) * T);
     return true;
+  };
+
+  // ---------- interior decor: no more rows of identical furniture (owner 2026-12-03) ----------
+  // Maps keep their layout and collision. Each shelf (K), table (T) and oven (O) tile is dressed with a prop that fits
+  // the building (bakery, library, shop, inn, workshop, home...), cut from ChatGPT's furniture and area sheets by
+  // tools/cut_props.py into assets/props/. Neighbours never repeat, and long rows get long desks and counters.
+  // Top corners of a room get a plant, lamp or globe. New prop sheets: add them to cut_props.py and the list below.
+  const PROPS = {}; // "TILE-PRO-A01__big_oven" -> file
+  for (const f of HAVE) { const mm = /^props\/(.+)\.png$/.exec(f); if (mm) PROPS[mm[1]] = f; }
+  TB.artProp = function (name, px, py, w, h) { // standing on the bottom of the tile at (px, py)
+    const im = PROPS[name] && img(PROPS[name]); if (!im) return false;
+    ctx.drawImage(im, px, py + T - h * T, w * T, h * T);
+    return true;
+  };
+  // [prop, slot, w, h, themes]  slot: K shelf-like, T table-like, O hearth, C corner piece
+  // themes: food study shop inn craft home play any
+  const P = (sheet, list) => list.map(([n, s, w, h, th]) => ({ id: sheet + "__" + n, s, w, h, th: th.split(" ") }));
+  const DECOR = {
+    PRO: [].concat(
+      P("TILE-PRO-INT-02", [["long_desk", "T", 3, 1, "study home"], ["shop_counter", "T", 3, 1, "shop inn food"], ["tall_bookshelf", "K", 1, 2, "study home inn"],
+        ["cabinet", "K", 1, 1, "any"], ["potted_plant", "C", 1, 1, "any"], ["table_lamp", "C", 1, 1, "home inn study"], ["fireplace", "O", 1, 1, "home inn"],
+        ["writing_desk", "T", 1, 1, "study home inn"], ["scroll_rack", "K", 1, 1, "study shop"], ["book_stool", "T", 1, 1, "study home"], ["page_press", "T", 1, 1, "craft"]]),
+      P("TILE-PRO-A01", [["big_oven", "O", 2, 2, "food"], ["croissant_basket", "T", 1, 1, "food"], ["flour_sack", "T", 1, 1, "food"], ["mixing_bowl", "T", 1, 1, "food"],
+        ["bread_rack", "K", 1, 1, "food"], ["bell_counter", "T", 1, 1, "shop food inn"], ["low_bookcase", "K", 1, 1, "home study"], ["rolling_board", "T", 1, 1, "food"],
+        ["pastry_case", "T", 1, 1, "food shop"]]),
+      P("TILE-PRO-A02", [["grand_bookcase", "K", 2, 2, "study"], ["lectern", "T", 1, 1, "study"], ["study_desk", "T", 1, 1, "study home"], ["armillary", "C", 1, 1, "study"],
+        ["telescope", "C", 1, 1, "study home"], ["book_cart", "K", 1, 1, "study shop"], ["quill_lamp", "C", 1, 1, "study"], ["glass_case", "T", 1, 1, "shop study"]]),
+      P("TILE-PRO-A03", [["binding_press", "K", 2, 2, "craft"], ["sewing_frame", "T", 1, 1, "craft"], ["leather_rolls", "T", 1, 1, "craft shop"], ["paper_stack", "T", 1, 1, "craft study shop"],
+        ["glue_pot", "T", 1, 1, "craft"], ["thread_spools", "T", 1, 1, "craft shop"], ["book_row", "K", 1, 1, "study shop home"], ["book_stand", "T", 1, 1, "study"],
+        ["hydrangea_pot", "C", 1, 1, "any"]])),
+    SAK: [].concat(
+      P("TILE-SAK-INT-02", [["low_table", "T", 3, 1, "home food inn study"], ["tansu_counter", "T", 3, 1, "shop food inn"], ["tall_bookshelf", "K", 1, 2, "study home"],
+        ["cabinet", "K", 1, 1, "any"], ["bonsai", "C", 1, 1, "any"], ["floor_lantern", "C", 1, 1, "home inn food"], ["irori_hearth", "O", 1, 1, "home food inn"],
+        ["tea_table", "T", 1, 1, "food home inn"], ["training_dummy", "C", 1, 1, "play"], ["bamboo_screen", "K", 1, 1, "home inn food"]]),
+      P("TILE-SAK-A18", [["espresso_bar", "K", 2, 2, "cafe"], ["round_table", "T", 1, 1, "cafe food"], ["coffee_jar", "T", 1, 1, "food shop"], ["record_player", "T", 1, 1, "home play cafe"],
+        ["chalkboard", "C", 1, 1, "food shop"]]),
+      P("TILE-SAK-A19", [["wash_bucket", "C", 1, 1, "inn"], ["towel_basket", "T", 1, 1, "inn"], ["bath_stool", "T", 1, 1, "inn home"]]),
+      P("TILE-SAK-A07", [["mic_stand", "C", 1, 1, "play"], ["speaker", "K", 1, 1, "play"], ["notice_board", "K", 1, 1, "study"], ["school_bench", "T", 1, 1, "play study"],
+        ["school_desk", "T", 1, 1, "study"], ["sakura_planter", "C", 1, 1, "any"]]),
+      P("TILE-SAK-A06", [["ramen_cart", "T", 1, 1, "noodle"], ["arcade_cabinet", "K", 1, 1, "play"], ["ticket_machine", "K", 1, 1, "shop play"], ["trash_bin", "C", 1, 1, "play shop"]])),
+  };
+  // ChatGPT's TILE-<REALM>-PROPS-0N sheets (tools/interior_props_pack.py, game/js/art_props.js): 24 pieces each, used once cut
+  for (const sh of TB.PROP_SHEETS || []) {
+    const fam = sh.realm;
+    DECOR[fam] = (DECOR[fam] || []).concat(sh.props.map(([n, s]) => ({ id: sh.id + "__" + n, s, w: 1, h: 1, th: sh.themes.concat(s === "C" ? ["any"] : []) })));
+  }
+  const THEMES = [
+    ["cafe", /caf|kumo|coffee|bubble bar|video|snack/i],
+    ["noodle", /noodle|ramen|tofu|mess/i],
+    ["food", /bak|bread|roll|dango|mochi|mooncake|tofu|noodle|ramen|caf|kumo|tea|diner|concession|mess|kitchen|snack|bar\b|milk/i],
+    ["craft", /bindery|forge|tailor|garage|workshop|foley|paint|potter|tune|pit|craft|lumber|press|hangar|repair|costume|prop/i],
+    ["study", /lab|librar|school|academy|office|post|gazette|news|comic|scribe|club|bug|architect|radio|institute|observ|calligraph|archive|hall|tower|station|museum/i],
+    ["inn", /inn|hostel|green room|bath/i],
+    ["shop", /shop|store|market|pawn|swap|gift|prize|item|chest|counter|booth|video|stall/i],
+    ["play", /dojo|gym|arcade|music|arena|stage|band/i],
+  ];
+  // a room can fit several themes (a café is food too); "home" when nothing else fits
+  function themesOf(id, m) {
+    const s = id + " " + (m.name || ""), out = THEMES.filter(([, re]) => re.test(s)).map(([t]) => t);
+    if (out.includes("cafe") || out.includes("noodle")) out.push("food");
+    return out.length ? out : ["home"];
+  }
+  const isWall = (ch) => ch === "W" || ch === "|" || ch === "x";
+  function dressRoom(id, m) {
+    const fm = /^TILE-([A-Z]+)(-KIT)?-INT-/.exec(m.artKit || ""), fam = fm && fm[1];
+    if (!fam || !DECOR[fam] || !DECOR[fam].some((p) => PROPS[p.id])) return; // nothing drawn for this realm yet
+    const themes = themesOf(id, m), fitsTheme = (p) => p.th.some((t) => t === "any" || themes.includes(t));
+    let pool = DECOR[fam].filter((p) => PROPS[p.id] && fitsTheme(p));
+    // a thin pool would repeat itself: lend it the home pieces too
+    if (pool.filter((p) => p.s !== "C").length < 6) pool = pool.concat(DECOR[fam].filter((p) => PROPS[p.id] && !pool.includes(p) && p.th.includes("home") && p.s !== "O"));
+    if (!pool.length) return;
+    const t = m.tiles, H = t.length, Wd = t[0].length, at = (x, y) => (y < 0 || x < 0 || y >= H || x >= Wd ? "x" : t[y][x]);
+    const taken = new Set();
+    for (const o of m.objects || []) if (o.draw) taken.add(o.x + "," + o.y);
+    let seed = 0; for (const c of id) seed = (seed * 31 + c.charCodeAt(0)) >>> 0;
+    const rnd = () => { seed = (seed * 1103515245 + 12345) >>> 0; return (seed >>> 8) / 16777216; };
+    const used = {}, decor = [], cover = new Set(), above = {};
+    const fits = (p, x, y, ch) => {
+      for (let i = 0; i < p.w; i++) {
+        if (at(x + i, y) !== ch || taken.has(x + i + "," + y) || cover.has(x + i + "," + y)) return false;
+        for (let j = 1; j < p.h; j++) if (!isWall(at(x + i, y - j))) return false; // tall pieces only stand against a wall
+      }
+      return true;
+    };
+    const pick = (cands, avoid) => {
+      // big pieces (an oven, a grand bookcase) stand once per room
+      cands = cands.filter((p) => !avoid.has(p.id) && !(p.w * p.h >= 3 && used[p.id]));
+      if (!cands.length) return null;
+      const least = Math.min(...cands.map((p) => used[p.id] || 0));
+      const best = cands.filter((p) => (used[p.id] || 0) === least);
+      // wide pieces first when they fit, so long rows read as one long desk or counter
+      const wide = best.filter((p) => p.w > 1);
+      const from = wide.length && rnd() < 0.7 ? wide : best;
+      return from[Math.floor(rnd() * from.length)];
+    };
+    for (let y = 0; y < H; y++) {
+      let prev = null;
+      for (let x = 0; x < Wd; x++) {
+        const ch = at(x, y);
+        if (!"KTO".includes(ch) || taken.has(x + "," + y) || cover.has(x + "," + y)) { prev = null; continue; }
+        const slots = ch === "O" ? ["O", "K"] : [ch];
+        const kit = { id: "kit", w: 1, h: 1 };
+        const cands = pool.filter((p) => slots.includes(p.s) && (ch !== "O" || p.s === "O" || fitsTheme(p)) && fits(p, x, y, ch));
+        const avoid = new Set([prev, above[x]].filter(Boolean));
+        // the kit's own shelf/table/oven stays in the mix, but only once in a while
+        const all = cands.concat((used.kit || 0) <= decor.length / 4 ? [kit] : []);
+        const p = pick(all, avoid) || kit;
+        used[p.id] = (used[p.id] || 0) + 1;
+        if (p.id !== "kit") {
+          decor.push({ id: p.id, x, y, w: p.w, h: p.h });
+          for (let i = 0; i < p.w; i++) cover.add(x + i + "," + y);
+        }
+        for (let i = 0; i < p.w; i++) above[x + i] = p.id;
+        prev = p.id;
+        x += p.w - 1;
+      }
+      for (let x = 0; x < Wd; x++) if (!"KTO".includes(at(x, y))) delete above[x];
+    }
+    // the top corners of the room: a plant, a lamp, a globe (only where nothing else stands or walks)
+    const corners = pool.filter((p) => p.s === "C");
+    const free = (x, y) => at(x, y) === "F" && !(m.objects || []).some((o) => o.x === x && o.y === y) && !(m.warps || []).some((w) => w.x === x && w.y === y) &&
+      !(m.npcs || []).some((n) => n.x === x && n.y === y) && !(m.triggers || []).some((g) => x >= g.x && x < g.x + (g.w || 1) && y >= g.y && y < g.y + (g.h || 1)) &&
+      !(m.spawn && m.spawn.x === x && m.spawn.y === y);
+    // a corner piece stands in a top corner of the room, with open floor in front of it
+    const spots = [];
+    for (const [x, side] of [[1, 0], [Wd - 2, Wd - 1]]) {
+      if (isWall(at(x, 0)) && isWall(at(side, 1)) && at(x, 1) === "F" && at(x, 2) === "F" && free(x, 1) && free(x, 2)) spots.push([x, 1]);
+    }
+    if (corners.length && Wd >= 9 && H >= 7) {
+      const rows = t.map((r) => r.split(""));
+      // never cut the room in two: the open tiles around the corner must still reach each other without it
+      const open = (x, y) => y >= 0 && x >= 0 && y < H && x < Wd && !(TB.isSolidTile ? TB.isSolidTile(rows[y][x]) : "KTOBWx|".includes(rows[y][x]));
+      const staysJoined = (x, y) => {
+        const nb = [[x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]].filter(([a, b]) => open(a, b));
+        if (nb.length < 2) return true;
+        const seen = new Set([x + "," + y, nb[0].join()]), q = [nb[0]];
+        while (q.length) {
+          const [a, b] = q.shift();
+          for (const [c, e] of [[a + 1, b], [a - 1, b], [a, b + 1], [a, b - 1]]) if (open(c, e) && !seen.has(c + "," + e)) { seen.add(c + "," + e); q.push([c, e]); }
+        }
+        return nb.every(([a, b]) => seen.has(a + "," + b));
+      };
+      for (const [x, y] of spots) {
+        if (!staysJoined(x, y)) continue;
+        const p = pick(corners, new Set()); used[p.id] = (used[p.id] || 0) + 1;
+        rows[y][x] = "d"; decor.push({ id: p.id, x, y, w: 1, h: 1 });
+      }
+      m.tiles = rows.map((r) => r.join(""));
+    }
+    m.decor = decor; m.decorCover = cover;
+  }
+  TB.artDecor = function (m, cx, cy) {
+    for (const d of m.decor || []) TB.artProp(d.id, d.x * T - cx, d.y * T - cy, d.w, d.h);
   };
 
   // ---------- the Depths and the Myths ----------
@@ -217,8 +371,15 @@ window.TB = window.TB || {};
     const [realm, id] = ref.split("/"), dir = DIRS[realm];
     const find = (suffix) => { const pre = dir + id + suffix; for (const f of HAVE) if (f.startsWith(pre)) return f; return null; };
     const out = { sheetArt: find("-W_"), portraitArt: find("-P_"), battleArt: find("-B_") };
-    return out.sheetArt || out.portraitArt || out.battleArt ? out : null;
+    if (out.sheetArt || out.portraitArt || out.battleArt) return out;
+    return SAME_AS[ref] ? files(SAME_AS[ref]) : null;
   }
+  // Characters the game gave a second ID (depths, eggs, side areas) who were drawn under their guide ID: until art for
+  // the second ID arrives, use the guide drawing (2026-12-04, batches 27-34).
+  const SAME_AS = { "CAP/NPC-CAP-300": "CAP/NPC-CAP-007", "CAP/NPC-CAP-302": "CAP/NPC-CAP-022", "CAP/NPC-CAP-303": "CAP/NPC-CAP-032",
+    "CAP/NPC-CAP-304": "CAP/NPC-CAP-028", "CAP/NPC-CAP-169": "CAP/NPC-CAP-017", "CAP/NPC-CAP-170": "CAP/NPC-CAP-027",
+    "CAP/NPC-CAP-145": "CAP/NPC-CAP-061", "CAP/NPC-CAP-160": "CAP/NPC-CAP-064", "CAP/NPC-CAP-148": "CAP/NPC-CAP-065",
+    "CAP/NPC-CAP-173": "CAP/NPC-CAP-013" };
   function dress(look, ref) {
     const f = files(ref); if (!f) return look;
     const o = Object.assign({}, look);
@@ -230,7 +391,7 @@ window.TB = window.TB || {};
   // overworld sheet: 3 rows (down, up, left; right = mirrored left) x 3 columns (stand, step L, step R)
   TB.artPerson = function (look, px, py, dir, step, scale) {
     if (!look || !look.sheet) return false;
-    const im = TB.img(look.sheet); if (!im) return false;
+    const im = TB.img(look.sheet); if (!im) return TB.imgLoading(look.sheet); // loading: draw nothing, not the stand-in
     scale = scale || 1;
     const fw = im.naturalWidth / 3, fh = im.naturalHeight / 3;
     const row = dir === "up" ? 1 : (dir === "left" || dir === "right") ? 2 : 0;
@@ -250,12 +411,19 @@ window.TB = window.TB || {};
     const ref = SPEAKER[key];
     const f = files(ref); return f && f.portraitArt ? TB.img(A + f.portraitArt) : null;
   };
-  TB.drawPortrait = function (speaker, x, y, size) {
+  // Portraits face in toward the middle of the screen (owner 2026-12-03). ChatGPT drew almost every portrait turned to
+  // the viewer's right, so a portrait on the right side of the screen is mirrored. These few already look left.
+  const PORTRAIT_LOOKS_LEFT = ["NPC-PRO-006", "NPC-PRO-021"];
+  TB.drawPortrait = function (speaker, x, y, size, face) {
     const im = TB.portraitFor(speaker); if (!im) return false;
     const n = Math.max(1, Math.round(im.naturalWidth / im.naturalHeight)); // expression sheets: use the first face
     const sw = im.naturalWidth / n;
+    const looksLeft = PORTRAIT_LOOKS_LEFT.some((k) => (im.src || "").indexOf(k) >= 0);
     TB.rr(x - 6, y - 6, size + 12, size + 12, 22, "#fffaf2", "#3a2a48", 6);
+    ctx.save();
+    if ((face || "left") === "left" ? !looksLeft : looksLeft) { ctx.translate(x + size / 2, 0); ctx.scale(-1, 1); ctx.translate(-(x + size / 2), 0); }
     ctx.drawImage(im, 0, 0, sw, im.naturalHeight, x, y, size, size);
+    ctx.restore();
     return true;
   };
 
@@ -303,6 +471,7 @@ window.TB = window.TB || {};
     for (const [id, m] of Object.entries(TB.MAPS || {})) {
       const realm = PRO_MAPS.has(id) ? "PRO" : ({ Capeworth: "CAP", Toonvale: "TOO", Pantheos: "PAN", "Respawn Reach": "RES", Hollowmere: "HOL" })[m.realm] || "SAK";
       m.artKit = m.deepKit || ("TILE-" + realm + (realm === "HOL" ? "-KIT" : "") + (m.indoor ? "-INT" : "") + "-01");
+      if (m.indoor && !m.noDecor) dressRoom(id, m);
       for (const b of m.buildings || []) { const a = BLD[id + "|" + b.label]; if (a) b.art = a; }
       const list = Array.isArray(m.npcs) ? m.npcs : [];
       for (const n of list) if (NPC[n.id]) n.look = dress(n.look, NPC[n.id]);
@@ -311,4 +480,17 @@ window.TB = window.TB || {};
     for (const [k, ref] of Object.entries(LOOK_ART)) if (TB.LOOKS[k]) Object.assign(TB.LOOKS[k], dress({}, ref));
   };
   TB.artInit();
+
+  // every art file a map draws: its tile kit, buildings, people and the small object sheets.
+  // world.js waits for these before showing the map, so the drawn stand-ins never flash first (owner 2026-12-03).
+  const OBJECT_FILES = [...HAVE].filter((f) => f.startsWith("objects/")).map((f) => A + f);
+  TB.mapArtUrls = function (m) {
+    if (!m) return [];
+    const out = OBJECT_FILES.slice();
+    if (m.artKit && has("tiles/" + m.artKit + ".png")) out.push(A + "tiles/" + m.artKit + ".png");
+    for (const b of m.buildings || []) { const f = b.art && byId("buildings/", b.art); if (f) out.push(A + f); }
+    const people = (Array.isArray(m.npcs) ? m.npcs : []).concat(m.extra && Array.isArray(m.extra.npcs) ? m.extra.npcs : []);
+    for (const n of people) if (n.look && n.look.sheet) out.push(n.look.sheet);
+    return out;
+  };
 })(window.TB);

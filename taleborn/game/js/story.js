@@ -151,16 +151,18 @@ window.TB = window.TB || {};
             ctx.fillStyle = "rgba(20,10,30,0.72)"; ctx.fillRect(0, 0, W, H);
             TB.text("The Professor's partners", W / 2, 60, 56, "#fff4d8", "center", 800);
             const gap = (W - 400) / trio.length; TB.hits = [];
-            trio.forEach(([n, type, col], i) => {
-              const cx = 200 + gap * i + gap / 2, big = i === sel, s = big ? 260 : 200, t = performance.now() / 300;
-              TB.rr(cx - gap / 2 + 14, 170, gap - 28, 420, 22, big ? "#fff7e2" : "#e9dcc4", big ? "#e0507a" : "#3a2a48", big ? 8 : 4);
-              const id = sp(n), y = 440 - s + (big ? Math.sin(t) * 6 : 0);
-              const pic = TB.img("../assets/lab/trio_" + n.toLowerCase() + ".png");
-              if (TB.CREATURES[id] && TB.CREATURES[id].art.front) TB.drawCreature(id, "front", cx - s / 2, y, s);
-              else if (pic) ctx.drawImage(pic, cx - s / 2, y, s, s);
-              else { ctx.fillStyle = col; ctx.beginPath(); ctx.ellipse(cx, y + s * 0.62, s * 0.3, s * 0.26, 0, 0, 7); ctx.fill(); ctx.fillStyle = "#3a2a48"; ctx.beginPath(); ctx.arc(cx - s * 0.09, y + s * 0.58, 7, 0, 7); ctx.arc(cx + s * 0.09, y + s * 0.58, 7, 0, 7); ctx.fill(); }
-              TB.text(n, cx, 500, big ? 40 : 32, "#3a2a48", "center", 800);
-              TB.text(type, cx, 546, 28, "#7a6a88", "center", 700);
+            // themed cards (cards.js); the chosen one is drawn last so its glow sits on top
+            const order = trio.map((_, i) => i).filter((i) => i !== sel).concat([sel]);
+            order.forEach((i) => {
+              const [n, type, col] = trio[i];
+              const cx = 200 + gap * i + gap / 2, big = i === sel, s = big ? 290 : 230, t = performance.now() / 300;
+              TB.pickCard({ x: cx - gap / 2 + 14, y: 170, w: gap - 28, h: 420, type, sel: big, name: n, label: type, drawMon: (mx, bottom) => {
+                const id = sp(n), y = bottom - s * 0.9 + (big ? Math.sin(t) * 6 : 0);
+                const pic = TB.img("../assets/lab/trio_" + n.toLowerCase() + ".png");
+                if (TB.CREATURES[id] && TB.CREATURES[id].art.front) TB.drawCreature(id, "front", mx - s / 2, y, s);
+                else if (pic) ctx.drawImage(pic, mx - s / 2, y, s, s);
+                else { ctx.fillStyle = col; ctx.beginPath(); ctx.ellipse(mx, y + s * 0.62, s * 0.3, s * 0.26, 0, 0, 7); ctx.fill(); ctx.fillStyle = "#3a2a48"; ctx.beginPath(); ctx.arc(mx - s * 0.09, y + s * 0.58, 7, 0, 7); ctx.arc(mx + s * 0.09, y + s * 0.58, 7, 0, 7); ctx.fill(); }
+              } });
               TB.hits.push({ x: cx - gap / 2 + 14, y: 170, w: gap - 28, h: 420, fn: () => { if (sel === i) scene.key("ok"); else sel = i; } });
             });
             TB.drawTextBox(trio[sel][0].toUpperCase() + " (" + trio[sel][1] + ")", TB.wrap(trio[sel][3], W - 360, 44), 1e7);
@@ -274,11 +276,13 @@ window.TB = window.TB || {};
             TB.text("Grandpa's six pages", W / 2, 60, 56, "#fff4d8", "center", 800);
             const gap = (W - 160) / names.length;
             TB.hits = [];
-            names.forEach((n, i) => {
-              const cx = 80 + gap * i + gap / 2, big = i === sel, s = big ? 260 : 190, t = performance.now() / 300;
-              TB.rr(cx - gap / 2 + 14, 170, gap - 28, 420, 22, big ? "#fff7e2" : "#e9dcc4", big ? "#e0507a" : "#3a2a48", big ? 8 : 4);
-              TB.drawCreature(sp(n), "front", cx - s / 2, 440 - s + (big ? Math.sin(t) * 6 : 0), s);
-              TB.text(n, cx, 520, big ? 40 : 32, "#3a2a48", "center", 800);
+            // themed cards (cards.js); the chosen one is drawn last so its glow sits on top
+            const order = names.map((_, i) => i).filter((i) => i !== sel).concat([sel]);
+            order.forEach((i) => {
+              const n = names[i], st = STARTERS[n];
+              const cx = 80 + gap * i + gap / 2, big = i === sel, s = big ? 250 : 200, t = performance.now() / 300;
+              TB.pickCard({ x: cx - gap / 2 + 14, y: 170, w: gap - 28, h: 420, type: st.type, sel: big, name: n, label: st.type,
+                drawMon: (mx, bottom) => TB.drawCreature(sp(n), "front", mx - s / 2, bottom - s * 0.9 + (big ? Math.sin(t) * 6 : 0), s) });
               TB.hits.push({ x: cx - gap / 2 + 14, y: 170, w: gap - 28, h: 420, fn: () => { if (sel === i) scene.key("ok"); else sel = i; } });
             });
             const st = STARTERS[names[sel]];

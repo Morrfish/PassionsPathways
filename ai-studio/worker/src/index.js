@@ -5,10 +5,19 @@ import {
   makeToken, readToken, verifyGoogle, teacherEmails, domainAllowed,
   randomSalt, hashPin, sameText, cleanName, studentKey, makeJoinCode, checkLock, noteFailure, clearFailures,
 } from './lib.js';
-import { MODELS, creditsFor, buildSystem, buildUserMessage, splitReply, applyEdits, streamBuild, quickAsk, COACH_SYSTEM, EXPLAIN_SYSTEM, useMock } from './ai.js';
+import { MODELS, creditsFor, imageCredits, buildSystem, buildUserMessage, splitReply, applyEdits, streamBuild, quickAsk, COACH_SYSTEM, EXPLAIN_SYSTEM, useMock } from './ai.js';
 import { renderTemplate, findTemplate } from '../../js/templates.js';
 
 const MAX_HTML = 150_000;
+const MAX_ASSETS = 8;
+
+// Swaps asset:photo1 ... for the real pictures, for downloads, exports and the teacher's views.
+async function inlineAssets(env, projectId, html) {
+  if (!html || !html.includes('asset:')) return html;
+  const rows = (await env.DB.prepare('SELECT name, media_type, data FROM assets WHERE project_id = ?').bind(projectId).all()).results;
+  const map = Object.fromEntries(rows.map(r => [r.name, `data:${r.media_type};base64,${r.data}`]));
+  return html.replace(/asset:(photo\d+)/g, (m, n) => map[n] || m);
+}
 
 export default {
   async fetch(req, env, ctx) {
@@ -44,12 +53,12 @@ async function route(req, env, ctx) {
   const me = await auth(req, env);
   const settings = await getSettings(env);
 
-  if (p === '/api/me' && m === 'GET') return json(await meInfo(env, me, settings));
+  if (p === '/api/me' && m === 'GET') { await sweepStale(env); return json(await meInfo(env, me, settings)); }
 
   // ---------- teacher ----------
   if (p.startsWith('/api/admin/')) {
     if (me.role !== 'teacher') throw new HttpError(403, 'Only the teacher can open this page.');
-    return admin(p, m, req, url, env, settings);
+    return admin(p, m, req, url, env, settings, ctx);
   }
 
   // ---------- students (and the teacher trying things out) ----------
@@ -80,7 +89,11 @@ async function route(req, env, ctx) {
       const versions = (await env.DB.prepare('SELECT id, kind, prompt, note, model, credits, created_at FROM versions WHERE project_id = ? ORDER BY created_at').bind(proj.id).all()).results;
       const requests = (await env.DB.prepare('SELECT id, version_id, status, teacher_note, created_at, decided_at FROM requests WHERE project_id = ? ORDER BY created_at').bind(proj.id).all()).results;
       const last = versions.length ? await env.DB.prepare('SELECT html FROM versions WHERE id = ?').bind(versions[versions.length - 1].id).first() : null;
-      return json({ project: proj, versions, requests, html: last ? last.html : '' });
+      // A build of this app that stopped before finishing (and nothing newer since), so the student can try again.
+      await sweepStale(env);
+      const stopped = await env.DB.prepare("SELECT prompt, created_at FROM usage WHERE project_id = ? AND email = ? AND kind = 'build' AND status = 'stopped' AND created_at > ? ORDER BY created_at DESC LIMIT 1")
+        .bind(proj.id, me.email, versions.length ? versions[versions.length - 1].created_at : 0).first();
+      return json({ project: proj, versions, requests, html: last ? last.html : '', stopped: stopped || null });
     }
     if (m === 'PATCH') {
       const b = await body(req);
@@ -114,6 +127,28 @@ async function route(req, env, ctx) {
     ]);
     return json({ version: { id: vid, kind: 'edit', prompt: '', note: 'Edited the code by hand', model: '', credits: 0, created_at: now } });
   }
+  if ((mt = p.match(/^\/api\/projects\/([\w-]+)\/assets$/)) && m === 'GET') {
+    const proj = await ownProject(env, me, mt[1]);
+    const rows = (await env.DB.prepare('SELECT name, media_type, data FROM assets WHERE project_id = ? ORDER BY created_at').bind(proj.id).all()).results;
+    return json({ assets: rows });
+  }
+  // Make a copy: a new app that starts from one version of an old one.
+  if ((mt = p.match(/^\/api\/projects\/([\w-]+)\/copy$/)) && m === 'POST') {
+    const proj = await ownProject(env, me, mt[1]);
+    const b = await body(req);
+    const v = await env.DB.prepare('SELECT html, (SELECT COUNT(*) FROM versions x WHERE x.project_id = versions.project_id AND x.created_at <= versions.created_at) AS n FROM versions WHERE id = ? AND project_id = ?')
+      .bind(b.version_id, proj.id).first();
+    if (!v) throw new HttpError(400, 'Pick a saved version to copy.');
+    const pid = id('p'), vid = id('v'), now = Date.now();
+    const title = ('Copy of ' + proj.title).slice(0, 80);
+    const note = `Copied from "${proj.title}" version ${v.n}`.slice(0, 200);
+    await env.DB.batch([
+      env.DB.prepare('INSERT INTO projects (id, email, title, template_id, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?)').bind(pid, me.email, title, proj.template_id, now, now),
+      env.DB.prepare('INSERT INTO versions (id, project_id, email, kind, prompt, note, html, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)').bind(vid, pid, me.email, 'edit', '', note, v.html, now),
+      env.DB.prepare("INSERT INTO assets (id, project_id, email, name, media_type, data, created_at) SELECT 'a_' || lower(hex(randomblob(7))), ?, email, name, media_type, data, created_at FROM assets WHERE project_id = ?").bind(pid, proj.id),
+    ]);
+    return json({ project: { id: pid, title, template_id: proj.template_id, created_at: now, updated_at: now, versions: 1 } });
+  }
   if (p === '/api/generate' && m === 'POST') return generate(req, env, ctx, me, settings);
   if (p === '/api/coach' && m === 'POST') return coach(req, env, me, settings);
   if (p === '/api/explain' && m === 'POST') return explain(req, env, me, settings);
@@ -140,7 +175,7 @@ async function route(req, env, ctx) {
     const v = await env.DB.prepare('SELECT html FROM versions WHERE id = ? AND project_id = ?').bind(vid, proj.id).first();
     if (!v) throw new HttpError(404, 'That version was not found.');
     const name = proj.title.replace(/[^\w -]+/g, '').trim().replace(/\s+/g, '-').toLowerCase() || 'my-app';
-    return new Response(v.html, { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Content-Disposition': `attachment; filename="${name}.html"` } });
+    return new Response(await inlineAssets(env, proj.id, v.html), { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Content-Disposition': `attachment; filename="${name}.html"` } });
   }
 
   if (p === '/api/bonus' && m === 'POST') {
@@ -237,9 +272,9 @@ async function builder(p, m, req, url, env) {
   if (!job || !job.token_hash || !token || await sha256(token) !== job.token_hash) throw new HttpError(403, 'Not allowed.');
   const now = Date.now();
   if (mt[2] === 'source' && m === 'GET') {
-    const v = await env.DB.prepare('SELECT html FROM versions WHERE id = ?').bind(job.version_id).first();
+    const v = await env.DB.prepare('SELECT html, project_id FROM versions WHERE id = ?').bind(job.version_id).first();
     await env.DB.prepare("UPDATE export_jobs SET status = 'building', updated_at = ? WHERE id = ?").bind(now, job.id).run();
-    return new Response(v ? v.html : '', { headers: { 'Content-Type': 'text/html; charset=utf-8' } });
+    return new Response(v ? await inlineAssets(env, v.project_id, v.html) : '', { headers: { 'Content-Type': 'text/html; charset=utf-8' } });
   }
   if (mt[2] === 'file' && m === 'PUT') {
     const data = await req.arrayBuffer();
@@ -378,7 +413,7 @@ async function spent(env, email, s) {
   const r = await env.DB.prepare(
     // Builds that failed on our side (status 'error') don't count against the student; they still show in the teacher's totals.
     // The part of a build paid from bonus credits doesn't count against the daily and weekly limits.
-    "SELECT COALESCE(SUM(CASE WHEN day = ? THEN credits - bonus_credits END), 0) AS today, COALESCE(SUM(credits - bonus_credits), 0) AS week FROM usage WHERE email = ? AND week = ? AND status != 'error'")
+    "SELECT COALESCE(SUM(CASE WHEN day = ? THEN credits - bonus_credits - covered_credits END), 0) AS today, COALESCE(SUM(credits - bonus_credits - covered_credits), 0) AS week FROM usage WHERE email = ? AND week = ? AND status != 'error'")
     .bind(day, email, week).first();
   return { today: round(r.today), week: round(r.week) };
 }
@@ -417,6 +452,7 @@ async function meInfo(env, me, s) {
       models: Object.entries(MODELS).filter(([k]) => s.models[k]).map(([k, v]) => ({ id: k, label: v.label })),
       default_model: s.models[s.default_model] ? s.default_model : Object.keys(MODELS).find(k => s.models[k]),
       free_prompt: s.free_prompt, max_prompt_chars: s.max_prompt_chars, require_reflection: s.require_reflection,
+      announcement: s.announcement || '',
       exports: !!(s.exports_enabled && env.GITHUB_TOKEN),
     },
   };
@@ -473,39 +509,69 @@ async function finishUsage(env, uid, status, result, versionId) {
   // Whatever this costs beyond the student's normal daily/weekly room is paid from their bonus credits.
   let fromBonus = 0;
   const credits = result.credits || 0;
+  const covered = status === 'error' ? 0 : round(Math.min(credits, result.covered || 0));
   if (status !== 'error' && credits > 0) {
     const row = await env.DB.prepare('SELECT u.email, u.role, u.daily_override, u.weekly_override FROM usage g JOIN users u ON u.email = g.email WHERE g.id = ?').bind(uid).first();
     if (row && row.role !== 'teacher') {
       const s = await getSettings(env);
       const room = Math.max(0, normalLeft(row, s, await spent(env, row.email, s)));
       const b = await bonusInfo(env, row.email, s);
-      fromBonus = round(Math.min(Math.max(0, credits - room), b.left));
+      fromBonus = round(Math.min(Math.max(0, credits - covered - room), b.left));
     }
   }
-  await env.DB.prepare('UPDATE usage SET status = ?, model = ?, input_tokens = ?, output_tokens = ?, credits = ?, bonus_credits = ?, version_id = ? WHERE id = ?')
-    .bind(status, result.model, result.usage.input_tokens || 0, result.usage.output_tokens || 0, credits, fromBonus, versionId || null, uid).run();
+  await env.DB.prepare('UPDATE usage SET status = ?, model = ?, input_tokens = ?, output_tokens = ?, credits = ?, bonus_credits = ?, covered_credits = ?, version_id = ? WHERE id = ?')
+    .bind(status, result.model, result.usage.input_tokens || 0, result.usage.output_tokens || 0, credits, fromBonus, covered, versionId || null, uid).run();
 }
 
-// Reference pictures from the student: up to 3, already shrunk by the browser.
+// Reference pictures from the student: up to 4, already shrunk by the browser.
 const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
 function cleanImages(list) {
   if (!Array.isArray(list) || !list.length) return [];
-  if (list.length > 3) throw new HttpError(400, 'Attach up to 3 pictures.');
+  if (list.length > 4) throw new HttpError(400, 'Attach up to 4 pictures.');
   return list.map(im => {
     const media_type = String(im && im.media_type || '');
     const data = String(im && im.data || '');
     if (!IMAGE_TYPES.includes(media_type)) throw new HttpError(400, 'Pictures must be JPG, PNG, WebP or GIF.');
-    if (!/^[A-Za-z0-9+/]+={0,2}$/.test(data) || data.length > 2_000_000) throw new HttpError(400, 'One of the pictures is too large. Try a smaller one.');
-    return { media_type, data };
+    if (!/^[A-Za-z0-9+/]+={0,2}$/.test(data) || data.length > 2_800_000) throw new HttpError(400, 'One of the pictures is too large. Try a smaller one.');
+    return { media_type, data, use: !!(im && im.use) };
   });
 }
 
+// Builds still marked running after 10 minutes were cut off (page closed, or the server stopped them).
+async function sweepStale(env) {
+  await env.DB.prepare("UPDATE usage SET status = 'stopped' WHERE status = 'running' AND created_at < ?").bind(Date.now() - 10 * 60_000).run();
+}
+
+// Teacher's "Run again" for a build that stopped: same prompt, same model, on the student's app, paid by the teacher.
+async function rerun(usageId, env, ctx, s) {
+  await sweepStale(env);
+  const row = await env.DB.prepare('SELECT * FROM usage WHERE id = ?').bind(usageId).first();
+  if (!row || row.kind !== 'build' || !['stopped', 'error'].includes(row.status)) throw new HttpError(400, 'Only builds that stopped or failed can be run again.');
+  const student = await env.DB.prepare('SELECT * FROM users WHERE email = ?').bind(row.email).first();
+  const proj = row.project_id && await env.DB.prepare('SELECT * FROM projects WHERE id = ? AND deleted = 0').bind(row.project_id).first();
+  if (!student || !proj) throw new HttpError(404, "That student's app was not found (it may have been deleted).");
+  const nick = Object.keys(MODELS).find(k => MODELS[k].id === row.model) || 'haiku';
+  // Bring back the pictures from the first try, as guides.
+  const images = [];
+  for (let i = 0; i < (row.images || 0); i++) {
+    const { value, metadata } = await env.EXPORTS.getWithMetadata(`img:${row.id}:${i}`, 'arrayBuffer');
+    if (!value) continue;
+    let bin = '';
+    const bytes = new Uint8Array(value);
+    for (let j = 0; j < bytes.length; j += 0x8000) bin += String.fromCharCode(...bytes.subarray(j, j + 0x8000));
+    images.push({ media_type: (metadata && metadata.type) || 'image/jpeg', data: btoa(bin), use: false });
+  }
+  await env.DB.prepare("UPDATE usage SET status = 'rerun' WHERE id = ?").bind(row.id).run();
+  return generate(null, env, ctx, student, s, { rerun: true, body: { project_id: proj.id, prompt: row.prompt, model: nick, images } });
+}
+
 // ---------- build an app (streamed as server-sent events) ----------
-async function generate(req, env, ctx, me, s) {
-  const b = await body(req);
+// opts (teacher "Run again"): { body, rerun: true } runs as the student, skips their limits, and the teacher pays.
+async function generate(req, env, ctx, me, s, opts = {}) {
+  const b = opts.body || await body(req);
   const nick = b.model || s.default_model;
   const proj = await ownProject(env, me, b.project_id);
-  await gate(env, me, s, nick);
+  if (!opts.rerun) await gate(env, me, s, nick);
 
   let base = null;
   if (b.base_version_id) {
@@ -515,7 +581,7 @@ async function generate(req, env, ctx, me, s) {
   }
   const ask = String(b.prompt || '').trim();
   const images = cleanImages(b.images);
-  const cap = me.role === 'teacher' ? 6000 : s.max_prompt_chars;
+  const cap = me.role === 'teacher' || opts.rerun ? 6000 : s.max_prompt_chars;
   if (ask.length > cap) throw new HttpError(400, `Keep your request under ${cap} characters.`);
 
   let prompt;
@@ -524,11 +590,22 @@ async function generate(req, env, ctx, me, s) {
     if (!prompt) throw new HttpError(400, 'That template does not exist.');
     if (ask) prompt += `\nAlso: ${ask}`;
   } else {
-    if (!base && !s.free_prompt && me.role !== 'teacher') throw new HttpError(403, 'Start from a template, then ask for changes.');
+    if (!base && !s.free_prompt && me.role !== 'teacher' && !opts.rerun) throw new HttpError(403, 'Start from a template, then ask for changes.');
     if (ask.length < 5) throw new HttpError(400, 'Describe what you want Claude to build or change.');
     prompt = ask;
   }
   if (base && base.html.length > MAX_HTML) throw new HttpError(400, 'This app has gotten too large to change with AI. Start a new project.');
+  // Pictures the student wants inside the app are saved with it as photo1, photo2, ...
+  const existing = (await env.DB.prepare('SELECT name FROM assets WHERE project_id = ? ORDER BY created_at').bind(proj.id).all()).results.map(r => r.name);
+  const adding = images.filter(im => im.use);
+  if (existing.length + adding.length > MAX_ASSETS) throw new HttpError(400, `An app can hold up to ${MAX_ASSETS} of your own pictures. This one has ${existing.length}.`);
+  let next = existing.reduce((n, a) => Math.max(n, Number(a.replace('photo', '')) || 0), 0);
+  for (const im of adding) {
+    im.asset = 'photo' + (++next);
+    await env.DB.prepare('INSERT INTO assets (id, project_id, email, name, media_type, data, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)')
+      .bind(id('a'), proj.id, me.email, im.asset, im.media_type, im.data, Date.now()).run();
+  }
+  const assetNames = [...existing, ...adding.map(im => im.asset)];
 
   const modelId = MODELS[nick].id;
   const uid = await startUsage(env, me, s, 'build', modelId, prompt, proj.id);
@@ -542,9 +619,21 @@ async function generate(req, env, ctx, me, s) {
   const writer = writable.getWriter();
   const encoder = new TextEncoder();
   let open = true;
-  const send = (event, data) => {
+  const write = (event, data) => {
     if (!open) return;
     writer.write(encoder.encode(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`)).catch(() => { open = false; });
+  };
+  // Streamed text is sent in batches (about every 250 ms) instead of word by word, which uses much less computing time.
+  let pending = '', timer = null;
+  const flush = () => { if (timer) { clearTimeout(timer); timer = null; } if (pending) { write('text', { t: pending }); pending = ''; } };
+  const send = (event, data) => {
+    if (event === 'text') {
+      pending += data.t;
+      if (pending.length > 4000) flush(); else if (!timer) timer = setTimeout(flush, 250);
+      return;
+    }
+    flush();
+    write(event, data);
   };
 
   const run = async () => {
@@ -557,10 +646,13 @@ async function generate(req, env, ctx, me, s) {
       let mode = base ? 'edit' : 'full';
       let html = '', note = '';
       for (let attempt = 1; attempt <= 2; attempt++) {
-        result = await streamBuild(env, nick, buildSystem(s, mode), buildUserMessage(prompt, base && base.html, images.length),
+        result = await streamBuild(env, nick, buildSystem(s, mode), buildUserMessage(prompt, base && base.html, images, assetNames),
           Math.min(Number(s.max_output_tokens) || 32000, 64000), await anonId(me.email),
           text => send('text', { t: text }), () => send('thinking', {}), images);
         result.credits = creditsFor(result.model === 'mock' ? modelId : result.model, result.usage);
+        // Reading the reference pictures is on the teacher, not the student.
+        result.covered = opts.rerun ? result.credits
+          : Math.min(result.credits, imageCredits(result.model === 'mock' ? modelId : result.model, images));
         if (result.stop_reason === 'refusal') {
           await finishUsage(env, usageId, 'refused', result);
           send('fail', { error: 'Claude declined this request. Try describing a school-friendly version of your idea.', credits: result.credits });
@@ -590,15 +682,20 @@ async function generate(req, env, ctx, me, s) {
         return;
       }
       const vid = id('v'), now = Date.now();
+      // A new app still named after its template takes the name Claude gave it (its <title>).
+      let title = proj.title;
+      const tpl = findTemplate(proj.template_id);
+      const named = (html.match(/<title[^>]*>([^<]{2,80})<\/title>/i) || [])[1];
+      if (!base && named && tpl && proj.title === tpl.name) title = named.replace(/\s+/g, ' ').trim().slice(0, 80);
       await env.DB.batch([
         env.DB.prepare('INSERT INTO versions (id, project_id, email, kind, prompt, note, html, model, credits, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
-          .bind(vid, proj.id, me.email, 'ai', prompt, note, html, result.model, result.credits, now),
-        env.DB.prepare('UPDATE projects SET updated_at = ? WHERE id = ?').bind(now, proj.id),
+          .bind(vid, proj.id, me.email, 'ai', prompt, note, html, result.model, round(result.credits - (result.covered || 0)), now),
+        env.DB.prepare('UPDATE projects SET updated_at = ?, title = ? WHERE id = ?').bind(now, title, proj.id),
       ]);
       await finishUsage(env, usageId, 'done', result, vid);
       send('done', {
-        version: { id: vid, kind: 'ai', prompt, note, model: result.model, credits: result.credits, created_at: now },
-        html, truncated: result.stop_reason === 'max_tokens', spent: await spent(env, me.email, s),
+        version: { id: vid, kind: 'ai', prompt, note, model: result.model, credits: round(result.credits - (result.covered || 0)), created_at: now },
+        html, truncated: result.stop_reason === 'max_tokens', spent: await spent(env, me.email, s), project_title: title,
       });
     } catch (e) {
       console.error(e);
@@ -608,6 +705,7 @@ async function generate(req, env, ctx, me, s) {
         : 'Something went wrong while building. Try again.';
       send('fail', { error: msg });
     } finally {
+      flush();
       open = false;
       writer.close().catch(() => {});
     }
@@ -647,10 +745,11 @@ async function explain(req, env, me, s) {
 }
 
 // ---------- teacher ----------
-async function admin(p, m, req, url, env, s) {
+async function admin(p, m, req, url, env, s, ctx) {
   let mt;
   const { day, week } = dayAndWeek(Date.now(), s.timezone);
 
+  if ((mt = p.match(/^\/api\/admin\/rerun\/([\w-]+)$/)) && m === 'POST') return rerun(mt[1], env, ctx, s);
   if (p === '/api/admin/overview' && m === 'GET') {
     const totals = await env.DB.prepare(
       `SELECT COALESCE(SUM(CASE WHEN day = ? THEN credits END),0) AS today,
@@ -721,6 +820,7 @@ async function admin(p, m, req, url, env, s) {
   }
 
   if (p === '/api/admin/activity' && m === 'GET') {
+    await sweepStale(env);
     const email = url.searchParams.get('email') || '';
     const rows = (await env.DB.prepare(
       `SELECT g.id, g.email, u.name, g.kind, g.model, g.prompt, g.status, g.credits, g.input_tokens, g.output_tokens, g.created_at, g.images,
@@ -729,7 +829,7 @@ async function admin(p, m, req, url, env, s) {
        WHERE (? = '' OR g.email = ?) ORDER BY g.created_at DESC LIMIT 300`).bind(email, email).all()).results;
     return json({ activity: rows });
   }
-  if ((mt = p.match(/^\/api\/admin\/usage\/([\w-]+)\/images\/([0-2])$/)) && m === 'GET') {
+  if ((mt = p.match(/^\/api\/admin\/usage\/([\w-]+)\/images\/([0-3])$/)) && m === 'GET') {
     const { value, metadata } = await env.EXPORTS.getWithMetadata(`img:${mt[1]}:${mt[2]}`, 'stream');
     if (!value) throw new HttpError(404, 'That picture has expired or was not found.');
     return new Response(value, { headers: { 'Content-Type': (metadata && metadata.type) || 'image/jpeg', 'Cache-Control': 'private, max-age=3600' } });
@@ -737,6 +837,7 @@ async function admin(p, m, req, url, env, s) {
   if ((mt = p.match(/^\/api\/admin\/versions\/([\w-]+)$/)) && m === 'GET') {
     const v = await env.DB.prepare('SELECT v.*, p.title, u.name FROM versions v JOIN projects p ON p.id = v.project_id LEFT JOIN users u ON u.email = v.email WHERE v.id = ?').bind(mt[1]).first();
     if (!v) throw new HttpError(404, 'That version was not found.');
+    v.html = await inlineAssets(env, v.project_id, v.html);
     return json({ version: v });
   }
   // Every student app with its latest version, for the teacher's Student apps tab.
@@ -805,6 +906,7 @@ function cleanSettings(x) {
     },
     timezone: (() => { try { new Intl.DateTimeFormat('en', { timeZone: x.timezone }); return x.timezone; } catch { return D.timezone; } })(),
     join_code: String(x.join_code || '').trim().toUpperCase().slice(0, 20) || makeJoinCode(),
+    announcement: String(x.announcement || '').trim().slice(0, 500),
     require_approval: !!x.require_approval,
     exports_enabled: x.exports_enabled !== false,
     bonus_amount: n(x.bonus_amount, 0, 1000, 20),

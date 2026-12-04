@@ -8,12 +8,13 @@ window.TB = window.TB || {};
   TB.MAPS = TB.MAPS || {};
 
   // tile legend: walkable or not, and how to draw it
-  const SOLID = new Set(["#", "s", "~", "f", "b", "T", "K", "G", "P", "O", "B", "x", "L", "q", "Y", "R", "n", "h", "W", "|"]);
+  const SOLID = new Set(["#", "s", "~", "f", "b", "T", "K", "G", "P", "O", "B", "x", "L", "q", "Y", "R", "n", "h", "W", "|", "d", "Q"]);
   TB.isSolidTile = (ch) => SOLID.has(ch);
 
   function hash(x, y) { return ((x * 73856093) ^ (y * 19349663)) >>> 0; }
 
   function drawTile(ch, px, py, tx, ty, m, time) {
+    if (m.decorCover && (ch === "d" || m.decorCover.has(tx + "," + ty))) ch = "F"; // a prop from the art sheets stands here (art.js)
     if (TB.artTile && TB.artTile(ch, px, py, tx, ty, m, time)) return;
     const h = hash(tx, ty);
     const g1 = m.grass || "#8fd16a", g2 = m.grass2 || "#7cc35b";
@@ -87,6 +88,7 @@ window.TB = window.TB || {};
       case "O": ctx.fillStyle = m.wall || "#f4e2c8"; ctx.fillRect(px, py, T, T); ctx.fillStyle = "#b06040"; ctx.fillRect(px + 4, py + 6, T - 8, T - 6);
         ctx.fillStyle = "#ffb050"; ctx.fillRect(px + 16, py + 30, 32, 18); ctx.fillStyle = "#ffe080"; ctx.fillRect(px + 20, py + 34, 24, 10); break;
       case "B": floor(m.floor || "#d9a86a", m.floor2 || "#c08e52"); ctx.fillStyle = "#fff"; ctx.fillRect(px + 6, py + 6, T - 12, T - 12); ctx.fillStyle = "#e0507a"; ctx.fillRect(px + 6, py + 28, T - 12, T - 34); break;
+      case "Q": ctx.fillStyle = m.path || "#e8d2a0"; ctx.fillRect(px, py, T, T); break; // under the big fountain (maps.js)
       case "q": { // fountain
         ctx.fillStyle = m.path || "#e8d2a0"; ctx.fillRect(px, py, T, T);
         ctx.fillStyle = "#b8b8c8"; ctx.beginPath(); ctx.arc(px + 32, py + 32, 30, 0, 7); ctx.fill();
@@ -191,6 +193,15 @@ window.TB = window.TB || {};
       this.px = x * T; this.py = y * T; this.moving = null;
       this.trail = [{ x, y }];
       m.h = m.tiles.length; m.w = m.tiles[0].length;
+      // hold the map until its art (and the player's and follower's) has loaded, so no stand-ins flash first
+      const lead = TB.S.party && TB.S.party[0];
+      const urls = (TB.mapArtUrls ? TB.mapArtUrls(m) : [])
+        .concat(TB.playerArtUrls ? TB.playerArtUrls(TB.playerLook ? TB.playerLook() : TB.S.look) : [])
+        .concat(lead ? [TB.spriteUrl(lead.species, "follow"), TB.spriteUrl(lead.species, "icon")] : []);
+      const tok = this.loadTok = (this.loadTok || 0) + 1;
+      this.artReady = TB.artLoaded(urls);
+      this.artWait = this.artReady ? Promise.resolve() : TB.waitArt(urls, 10000).then(() => { if (this.loadTok === tok) this.artReady = true; });
+      if (TB.npcWalk) TB.npcWalk.enter(m);
       if (m.onEnter) this.run(() => m.onEnter());
     },
     tileAt(x, y) { const m = this.map; if (y < 0 || x < 0 || y >= m.h || x >= m.w) return m.outside || "x"; return m.tiles[y][x]; },
@@ -208,7 +219,7 @@ window.TB = window.TB || {};
           return true;
         }
       }
-      return !!this.npcAt(x, y);
+      return !!this.npcAt(x, y) || !!(TB.npcWalk && TB.npcWalk.leaving(x, y));
     },
     async run(fn) {
       this.busy = true;
@@ -220,7 +231,7 @@ window.TB = window.TB || {};
       return [TB.S.x + d[0], TB.S.y + d[1]];
     },
     key(k) {
-      if (this.busy || this.moving) return;
+      if (this.busy || this.moving || !this.artReady) return;
       if (k === "ok") this.interact();
       if (k === "menu" || k === "back") this.run(() => TB.openMenu());
     },
@@ -229,6 +240,7 @@ window.TB = window.TB || {};
       const npc = this.npcAt(fx, fy);
       if (npc && npc.talk) {
         npc.dir = { up: "down", down: "up", left: "right", right: "left" }[TB.S.dir];
+        if (TB.npcWalk) TB.npcWalk.paused(npc);
         this.run(() => npc.talk(npc));
         return;
       }
@@ -239,7 +251,8 @@ window.TB = window.TB || {};
     },
     update(dt) {
       this.time += dt;
-      if (!this.map || TB.top() !== this) return;
+      if (TB.npcWalk && this.map && this.artReady) TB.npcWalk.update(dt);
+      if (!this.map || TB.top() !== this || !this.artReady) return;
       if (this.moving) {
         const mv = this.moving;
         mv.t += dt * (TB.held.run ? 7.5 : 4.2) * TB.gearFx("run");
@@ -271,17 +284,21 @@ window.TB = window.TB || {};
     spotter(x, y) {
       if (TB.DBG && TB.DBG.noEncounters) return null;
       if (!TB.S.party.some((m) => m.hp > 0)) return null;
-      for (const n of this.npcs()) {
-        if (!n.trainer || TB.trainerBeaten(n)) continue;
-        const v = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] }[n.dir || "down"];
-        const nx = typeof n.x === "function" ? n.x() : n.x, ny = typeof n.y === "function" ? n.y() : n.y;
-        for (let i = 1; i <= (n.trainer.sight === undefined ? 4 : n.trainer.sight); i++) {
-          const tx = nx + v[0] * i, ty = ny + v[1] * i;
-          if (tx === x && ty === y) return n;
-          if (TB.isSolidTile(this.tileAt(tx, ty)) || this.npcAt(tx, ty)) break;
-        }
-      }
+      for (const n of this.npcs()) if (this.sees(n, x, y)) return n;
       return null;
+    },
+    // does this unbeaten trainer see tile x,y? (straight line in the way it faces, nothing solid or standing between)
+    sees(n, x, y) {
+      if (!n.trainer || TB.trainerBeaten(n)) return false;
+      if (!TB.S.party.some((m) => m.hp > 0)) return false;
+      const v = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] }[n.dir || "down"];
+      const nx = typeof n.x === "function" ? n.x() : n.x, ny = typeof n.y === "function" ? n.y() : n.y;
+      for (let i = 1; i <= (n.trainer.sight === undefined ? 4 : n.trainer.sight); i++) {
+        const tx = nx + v[0] * i, ty = ny + v[1] * i;
+        if (tx === x && ty === y) return true;
+        if (TB.isSolidTile(this.tileAt(tx, ty)) || this.npcAt(tx, ty)) return false;
+      }
+      return false;
     },
     edgeWarp(x, y) { return (this.map.warps || []).find((w) => w.x === x && w.y === y && w.bump); },
     async doWarp(w) {
@@ -290,6 +307,7 @@ window.TB = window.TB || {};
         await TB.fade(220, true);
         TB.pop(TB.scenes.find((s) => s.overlay));
         this.load(w.to, w.tx, w.ty, w.dir || TB.S.dir);
+        await this.artWait; // stay dark until the new place's art is in
         await TB.fade(220, false);
       });
     },
@@ -310,6 +328,7 @@ window.TB = window.TB || {};
     draw() {
       const m = this.map; const Z = TB.ZOOM, W = TB.W / Z, H = TB.H / Z;
       if (!m) { ctx.fillStyle = "#1e1626"; ctx.fillRect(0, 0, TB.W, TB.H); return; }
+      if (!this.artReady) { TB.drawLoading(this.time); return; }
       ctx.fillStyle = m.indoor ? "#1e1626" : "#fbfaf6"; ctx.fillRect(0, 0, TB.W, TB.H);
       ctx.save(); ctx.scale(Z, Z);
       // camera
@@ -325,14 +344,19 @@ window.TB = window.TB || {};
       }
       // buildings
       for (const b of m.buildings || []) drawBuilding(b, b.x * T - cx, b.y * T - cy);
+      // furniture and plaza pieces from the art sheets (art.js TB.artDecor)
+      if (m.decor && TB.artDecor) TB.artDecor(m, cx, cy);
       // objects with custom draw
-      for (const o of m.objects || []) if (o.draw && (!o.cond || o.cond())) o.draw(o.x * T - cx, o.y * T - cy, this.time);
+      for (const o of m.objects || []) if (o.draw && (!o.cond || o.cond())) {
+        if (isEcho(o.draw)) drawEcho(o.draw, o.x * T - cx, o.y * T - cy, echoHop(this.time, o.x + "," + o.y, 0)); else o.draw(o.x * T - cx, o.y * T - cy, this.time);
+      }
       // sprites sorted by y
       const list = [];
       for (const n of this.npcs()) {
-        const nx = typeof n.x === "function" ? n.x() : n.x, ny = typeof n.y === "function" ? n.y() : n.y;
+        let nx = typeof n.x === "function" ? n.x() : n.x, ny = typeof n.y === "function" ? n.y() : n.y, nstep = 0;
+        if (TB.npcWalk) { const p = TB.npcWalk.pos(n); nx = p.x; ny = p.y; nstep = p.step; }
         list.push({ y: ny * T, draw: () => {
-          if (n.drawFn) n.drawFn(nx * T - cx, ny * T - cy, this.time); else TB.drawPerson(n.look, nx * T - cx, ny * T - cy - 20, n.dir || "down", 0);
+          if (n.drawFn && isEcho(n.drawFn)) drawEcho(n.drawFn, nx * T - cx, ny * T - cy, echoHop(this.time, n.id, nstep)); else if (n.drawFn) n.drawFn(nx * T - cx, ny * T - cy, this.time); else TB.drawPerson(n.look, nx * T - cx, ny * T - cy - 20, n.dir || "down", nstep);
           if (n.alert) { TB.rr(nx * T - cx + 18, ny * T - cy - 112, 28, 40, 8, "#fffaf2", "#3a2a48", 4); TB.text("!", nx * T - cx + 32, ny * T - cy - 110, 32, "#e0303a", "center", 800); }
           else if (n.trainer && !TB.trainerBeaten(n) && n.badge !== false) { ctx.fillStyle = "#e0303a"; ctx.beginPath(); ctx.arc(nx * T - cx + 52, ny * T - cy - 62, 7, 0, 7); ctx.fill(); }
         } });
@@ -379,6 +403,28 @@ window.TB = window.TB || {};
     return Object.assign({ look: TB.LOOKS.kid, dir: "down" }, o, { talk: (n) => TB.trainerChallenge(n, false) });
   };
   TB.banner = (t) => { world.banner = { text: t, t: 0 }; };
+
+  // ---------- Echoes standing in the world ----------
+  // Owner 2026-12-03: Echoes on the map don't float up and down. They stand on the ground, give a little hop now and then,
+  // and hop with every step when they walk (they wander like NPCs, see npcwalk.js).
+  // A draw function that paints a creature gets a frozen clock (so its old sine bob stops) and is lifted by the hop instead.
+  const echoFns = new WeakMap();
+  function isEcho(fn) {
+    if (!echoFns.has(fn)) echoFns.set(fn, /drawCreature/.test(String(fn)));
+    return echoFns.get(fn);
+  }
+  TB.isEchoDraw = isEcho;
+  function echoHop(time, seed, step) {
+    if (step) return -Math.abs(Math.sin(step * Math.PI)) * 12; // one hop per tile
+    let h = 0; const s = String(seed); for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
+    const period = 2.4 + (h % 13) / 10, u = (time + (h % 97) / 10) % period; // seconds into this cycle
+    if (u < 0.32) return -Math.sin(u / 0.32 * Math.PI) * 9;
+    if (u > 0.4 && u < 0.62 && h % 3 === 0) return -Math.sin((u - 0.4) / 0.22 * Math.PI) * 5; // some do a double hop
+    return 0;
+  }
+  function drawEcho(fn, px, py, hop) {
+    ctx.save(); ctx.translate(0, hop); fn(px, py, 0); ctx.restore();
+  }
 
   function drawFollower(species, x, y, dir, step) {
     const im = TB.img(TB.spriteUrl(species, "follow"));

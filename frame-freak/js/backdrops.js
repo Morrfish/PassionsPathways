@@ -23,7 +23,7 @@ function box(w, h, d, r, color) {
   m.castShadow = m.receiveShadow = true; return m;
 }
 
-export function buildBackdrop(type, opt = {}) {
+function buildSet(type, opt = {}) {
   const g = new THREE.Group();
   const wallC = opt.wall || { room: '#efe1bb', meadow: '#9fd3f0', stage: '#7a1424', studio: '#dfe7ef', night: '#1b2350', custom: '#ffffff' }[type];
   const floorC = opt.floor || { room: '#b98658', meadow: '#6db54a', stage: '#8a5a34', studio: '#dfe7ef', night: '#2a3d6b', custom: '#c7a27a' }[type];
@@ -36,9 +36,9 @@ export function buildBackdrop(type, opt = {}) {
   g.add(floor);
 
   if (type === 'studio') {
-    const wall = new THREE.Mesh(new THREE.PlaneGeometry(40, 20), clay(wallC)); wall.position.set(0, 10, -8); wall.receiveShadow = true; g.add(wall);
+    const wall = new THREE.Mesh(new THREE.PlaneGeometry(40, 20), clay(wallC)); wall.position.set(0, 10, -8); wall.receiveShadow = true; wall.name = 'wall'; g.add(wall);
     const cove = new THREE.Mesh(new THREE.CylinderGeometry(2, 2, 40, 24, 1, true, Math.PI, Math.PI / 2), clay(wallC, null, { side: THREE.DoubleSide }));
-    cove.rotation.z = Math.PI / 2; cove.position.set(0, 2, -6); cove.receiveShadow = true; g.add(cove);
+    cove.rotation.z = Math.PI / 2; cove.position.set(0, 2, -6); cove.receiveShadow = true; cove.name = 'cove'; g.add(cove);
     floor.material.color.set(wallC);
     return g;
   }
@@ -122,4 +122,46 @@ export function applyLighting(lights, preset) {
   lights.key.color.set(P.key[0]); lights.key.intensity = P.key[1];
   lights.rim.color.set(P.rim[0]); lights.rim.intensity = P.rim[1];
   return P;
+}
+
+function picTexture(img) {
+  const t = new THREE.Texture(img); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.needsUpdate = true;
+  return t;
+}
+
+// Builds a set, then lays the person's own pictures over it:
+//  opt.image      background picture (replaces the back wall / sky)
+//  opt.bgFit      'fit' (shown once) | 'repeat' (repeats sideways) | 'stretch' (fills the width)
+//  opt.bgSize     picture height in scene units, opt.bgY moves it up/down
+//  opt.floorImage floor picture, opt.floorTile size of one tile (0 = stretch over the whole floor)
+//  opt.hideProps  remove the set's decorations (door, window, plant, hills…)
+export function buildBackdrop(type, opt = {}) {
+  const g = buildSet(type, opt);
+  const floor = g.getObjectByName('floor'), wall = g.getObjectByName('wall');
+  if (opt.hideProps || type === 'custom') for (const c of [...g.children]) if (!['floor', 'wall', 'cove'].includes(c.name)) g.remove(c);
+  if (opt.floorImage && floor) {
+    const t = picTexture(opt.floorImage);
+    t.wrapS = t.wrapT = THREE.RepeatWrapping;
+    const tile = opt.floorTile ?? 4;
+    const asp = opt.floorImage.width / opt.floorImage.height;
+    if (tile > 0) t.repeat.set(40 / tile, 40 / (tile / asp)); else t.repeat.set(1, 1);
+    floor.material = clay('#ffffff', t);
+    floor.material.normalScale.set(0.15, 0.15);
+  }
+  if (opt.image) {
+    const z = wall ? wall.position.z : -6;
+    if (wall) g.remove(wall);
+    const img = opt.image, asp = img.width / img.height;
+    const H = opt.bgSize || 12, fit = opt.bgFit || 'fit';
+    const t = picTexture(img);
+    let W = H * asp;
+    if (fit === 'repeat') { const tw = W; W = 80; t.wrapS = THREE.RepeatWrapping; t.repeat.set(W / tw, 1); }
+    if (fit === 'stretch') W = 80;
+    const pic = new THREE.Mesh(new THREE.PlaneGeometry(W, H), new THREE.MeshBasicMaterial({ map: t }));
+    pic.position.set(0, H / 2 + (opt.bgY || 0) - 0.3, z + 0.01); pic.name = 'wall';
+    g.add(pic);
+    // plain colour behind it so the edges never show black
+    if (fit === 'fit') { const back = new THREE.Mesh(new THREE.PlaneGeometry(120, 60), new THREE.MeshBasicMaterial({ color: opt.wall || '#ffffff' })); back.position.set(0, 20, z - 0.05); back.name = 'wall-back'; g.add(back); }
+  }
+  return g;
 }

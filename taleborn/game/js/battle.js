@@ -93,10 +93,15 @@ window.TB = window.TB || {};
         endureUsed: false, hideFoe: false, hideMe: false, redeem: 0,
       };
       B.foe = () => B.foeTeam[B.foeIdx];
+      // the Echoes slide in only once their sprites have loaded (no circle stand-ins first, owner 2026-12-03)
+      const artUrls = B.foeTeam.filter(Boolean).map((m) => TB.spriteUrl(m.species, "front"))
+        .concat(S.party.map((m) => TB.spriteUrl(m.species, "back")), S.party.map((m) => TB.spriteUrl(m.species, "icon")));
+      B.artReady = TB.artLoaded(artUrls);
+      if (!B.artReady) TB.waitArt(artUrls, 6000).then(() => { B.artReady = true; });
       const scene = {
         full: true,
         update(dt) {
-          B.time += dt; B.slide = Math.min(1, B.slide + dt * 2.2);
+          B.time += dt; B.slide = B.artReady ? Math.min(1, B.slide + dt * 2.2) : 0;
           for (const k of ["foe", "me"]) { B.shake[k] = Math.max(0, B.shake[k] - dt); B.flash[k] = Math.max(0, B.flash[k] - dt); }
           for (const m of [B.me, B.foe()]) if (m) {
             if (m.disp === undefined) m.disp = m.hp;

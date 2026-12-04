@@ -184,6 +184,23 @@ BUILD_NOTE = re.compile(r"^[>\s]*\**\s*Built in the game\b")
 SENT_SPLIT = re.compile(r"(?<!\bDr)(?<!\bMr)(?<!\bMs)(?<!\bMrs)(?<!\bSt)(?<!\bLt)(?<!\bSgt)(?<!\bJr)(?<!\bProf)(?<!\bCapt)(?<=[.!?])\s+")
 
 
+# ---- the Redactor attack on the Library-Lab (owner 2026-12-03 fixes; shared with tools/ingame_art.py) ----
+PROF_INKWELL_LOOK = ("Professor Odessa Inkwell (a WOMAN in her forties, never a man, no beard, no grey hair: tall and lanky, deep brown "
+                     "skin, a huge cloud of black curls piled into a lopsided bun stabbed through with three pencils and a quill, round "
+                     "gold-rimmed glasses slipping down her nose, ink smudges on her fingers and cheek, a long ink-blue scholar's coat "
+                     "covered in yellow sticky notes over a cream turtleneck, hugging an armful of leather books)")
+LAB_DEBRIS_LOOK = ("the room is wrecked: shattered glass shards glinting all over the floor, the desk and the book stand, bent and "
+                   "snapped pieces of the brass dome frame lying on the tiles, toppled candle stands and lanterns, fallen books and "
+                   "spilled scrolls, loose torn pages, splintered wood, dangling rope ends and cracked floor tiles; glass dust still "
+                   "drifting in the sunbeams")
+EDITOR_PEN_STAFF_LOOK = ("holding the giant red pen upright like a walking staff in his right hand with a natural, correct grip: palm "
+                         "facing the pen, fingers wrapped around the front of the barrel and the thumb around the back, knuckles "
+                         "toward the viewer, wrist straight; the gold nib points DOWN to the floor with one drop of red ink and the "
+                         "gold cap end is at the top above his hand (never a backwards or twisted hand, never upside down)")
+EDITOR_PEN_SLASH_LOOK = ("both gloved hands wrapped around the barrel of the giant red pen the right way, like gripping a sword: "
+                         "thumbs on top, fingers curled underneath, the gold nib leading the slash and the gold cap end behind his "
+                         "hands (never a backwards or twisted grip)")
+
 def read(fname):
     with open(os.path.join(STORY, fname), encoding="utf-8") as f:
         return ["" if BUILD_NOTE.match(ln) else ln for ln in f.read().splitlines()]
@@ -459,6 +476,88 @@ def build_ui():
     u("UI-45", "Map screen frame and pins", "frame 1920 x 1080 overlay; pins 64 x 64 (you are here, town, route, dungeon, locked)", "map_pins",
       "A parchment map border overlay (edges only, middle pure white) with torn edges and a compass rose in one corner, plus five "
       "separate map pins: a glowing quill 'you are here' marker, a house pin, a path dot, a cave pin, a padlocked pin.")
+    # Starter picker cards (owner 2026-12-03: the card backgrounds should be more than plain rectangles).
+    # One card per element; the game (game/js/cards.js) draws the pedestal, glow, name plate and words on top.
+    u("UI-46", "Starter picker card: Fire", "480 x 720", "card_fire",
+      "A tall trading-card style background for choosing a partner Echo (portrait, 2 : 3). Shape: a card with small scooped "
+      "(inward-curved) corners, a thick dark plum outer border, a thin glowing inner trim line set in from the border, and a small "
+      "diamond gem in each corner and one at the top middle. Inside the frame, a full painted scene: deep ember red at the top fading to bright orange at the bottom, glowing embers and sparks drifting up, soft flame tongues licking along the bottom edge, warm sun-ray burst behind the middle. Keep the middle "
+      "of the card open and a bit brighter, with a round stone pedestal top (an oval, seen from slightly above) about one third "
+      "of the way up from the bottom where the creature will stand. Leave the bottom quarter calmer and darker for a name plate. "
+      "No creature, no name plate, no text. Clean smooth lines, not pixelated.",
+      cat="ui_card", note="Drawn by game/js/cards.js in both starter pickers (the Professor's trio and Grandpa's six pages).")
+    u("UI-47", "Starter picker card: Water", "480 x 720", "card_water",
+      "A tall trading-card style background for choosing a partner Echo (portrait, 2 : 3). Shape: a card with small scooped "
+      "(inward-curved) corners, a thick dark plum outer border, a thin glowing inner trim line set in from the border, and a small "
+      "diamond gem in each corner and one at the top middle. Inside the frame, a full painted scene: deep ocean blue at the top fading to bright aqua, slanted light rays from the top, round bubbles rising, layered rolling waves along the bottom edge. Keep the middle "
+      "of the card open and a bit brighter, with a round stone pedestal top (an oval, seen from slightly above) about one third "
+      "of the way up from the bottom where the creature will stand. Leave the bottom quarter calmer and darker for a name plate. "
+      "No creature, no name plate, no text. Clean smooth lines, not pixelated.",
+      cat="ui_card", note="Drawn by game/js/cards.js in both starter pickers (the Professor's trio and Grandpa's six pages).")
+    u("UI-48", "Starter picker card: Grass", "480 x 720", "card_grass",
+      "A tall trading-card style background for choosing a partner Echo (portrait, 2 : 3). Shape: a card with small scooped "
+      "(inward-curved) corners, a thick dark plum outer border, a thin glowing inner trim line set in from the border, and a small "
+      "diamond gem in each corner and one at the top middle. Inside the frame, a full painted scene: deep forest green fading to fresh leaf green, little leaves drifting down, soft rolling hills and a fringe of grass blades along the bottom edge. Keep the middle "
+      "of the card open and a bit brighter, with a round stone pedestal top (an oval, seen from slightly above) about one third "
+      "of the way up from the bottom where the creature will stand. Leave the bottom quarter calmer and darker for a name plate. "
+      "No creature, no name plate, no text. Clean smooth lines, not pixelated.",
+      cat="ui_card", note="Drawn by game/js/cards.js in both starter pickers (the Professor's trio and Grandpa's six pages).")
+    u("UI-49", "Starter picker card: Mystery (???)", "480 x 720", "card_mystery",
+      "A tall trading-card style background for choosing a partner Echo (portrait, 2 : 3). Shape: a card with small scooped "
+      "(inward-curved) corners, a thick dark plum outer border, a thin glowing inner trim line set in from the border, and a small "
+      "diamond gem in each corner and one at the top middle. Inside the frame, a full painted scene: deep purple night fading to violet, a swirl of tiny pale-yellow stars, two small zigzag lightning crackles, a few faint lavender question-mark-shaped curls (shapes only, no real letters). Keep the middle "
+      "of the card open and a bit brighter, with a round stone pedestal top (an oval, seen from slightly above) about one third "
+      "of the way up from the bottom where the creature will stand. Leave the bottom quarter calmer and darker for a name plate. "
+      "No creature, no name plate, no text. Clean smooth lines, not pixelated.",
+      cat="ui_card", note="Drawn by game/js/cards.js in both starter pickers (the Professor's trio and Grandpa's six pages).")
+    u("UI-50", "Starter picker card: Ki (Sakuraden)", "480 x 720", "card_ki",
+      "A tall trading-card style background for choosing a partner Echo (portrait, 2 : 3). Shape: a card with small scooped "
+      "(inward-curved) corners, a thick dark plum outer border, a thin glowing inner trim line set in from the border, and a small "
+      "diamond gem in each corner and one at the top middle. Inside the frame, a full painted scene: plum to rose pink, a big soft rising sun glow behind the middle, cherry-blossom petals drifting, dark mountain silhouettes along the bottom. Keep the middle "
+      "of the card open and a bit brighter, with a round stone pedestal top (an oval, seen from slightly above) about one third "
+      "of the way up from the bottom where the creature will stand. Leave the bottom quarter calmer and darker for a name plate. "
+      "No creature, no name plate, no text. Clean smooth lines, not pixelated.",
+      cat="ui_card", note="Drawn by game/js/cards.js in both starter pickers (the Professor's trio and Grandpa's six pages).")
+    u("UI-51", "Starter picker card: Cape (Capeworth)", "480 x 720", "card_cape",
+      "A tall trading-card style background for choosing a partner Echo (portrait, 2 : 3). Shape: a card with small scooped "
+      "(inward-curved) corners, a thick dark plum outer border, a thin glowing inner trim line set in from the border, and a small "
+      "diamond gem in each corner and one at the top middle. Inside the frame, a full painted scene: comic-book navy to hero red, a yellow comic burst of rays behind the middle, halftone dots getting bigger toward the bottom, a few white speed lines. Keep the middle "
+      "of the card open and a bit brighter, with a round stone pedestal top (an oval, seen from slightly above) about one third "
+      "of the way up from the bottom where the creature will stand. Leave the bottom quarter calmer and darker for a name plate. "
+      "No creature, no name plate, no text. Clean smooth lines, not pixelated.",
+      cat="ui_card", note="Drawn by game/js/cards.js in both starter pickers (the Professor's trio and Grandpa's six pages).")
+    u("UI-52", "Starter picker card: Toon (Toonvale)", "480 x 720", "card_toon",
+      "A tall trading-card style background for choosing a partner Echo (portrait, 2 : 3). Shape: a card with small scooped "
+      "(inward-curved) corners, a thick dark plum outer border, a thin glowing inner trim line set in from the border, and a small "
+      "diamond gem in each corner and one at the top middle. Inside the frame, a full painted scene: old black-and-white cartoon film: dark grey with a bright spotlight glow in the middle, film-strip sprocket holes running down the left and right edges, faint film scratches. Keep the middle "
+      "of the card open and a bit brighter, with a round stone pedestal top (an oval, seen from slightly above) about one third "
+      "of the way up from the bottom where the creature will stand. Leave the bottom quarter calmer and darker for a name plate. "
+      "No creature, no name plate, no text. Clean smooth lines, not pixelated.",
+      cat="ui_card", note="Drawn by game/js/cards.js in both starter pickers (the Professor's trio and Grandpa's six pages).")
+    u("UI-53", "Starter picker card: Divine (Pantheos)", "480 x 720", "card_divine",
+      "A tall trading-card style background for choosing a partner Echo (portrait, 2 : 3). Shape: a card with small scooped "
+      "(inward-curved) corners, a thick dark plum outer border, a thin glowing inner trim line set in from the border, and a small "
+      "diamond gem in each corner and one at the top middle. Inside the frame, a full painted scene: sky blue fading to warm gold, holy light rays from the top, small golden motes, fluffy white clouds along the bottom. Keep the middle "
+      "of the card open and a bit brighter, with a round stone pedestal top (an oval, seen from slightly above) about one third "
+      "of the way up from the bottom where the creature will stand. Leave the bottom quarter calmer and darker for a name plate. "
+      "No creature, no name plate, no text. Clean smooth lines, not pixelated.",
+      cat="ui_card", note="Drawn by game/js/cards.js in both starter pickers (the Professor's trio and Grandpa's six pages).")
+    u("UI-54", "Starter picker card: Pixel (Respawn Reach)", "480 x 720", "card_pixel",
+      "A tall trading-card style background for choosing a partner Echo (portrait, 2 : 3). Shape: a card with small scooped "
+      "(inward-curved) corners, a thick dark plum outer border, a thin glowing inner trim line set in from the border, and a small "
+      "diamond gem in each corner and one at the top middle. Inside the frame, a full painted scene: dark navy fading to teal green, a faint square grid, stepped blocky green hills along the bottom, a few floating green and yellow square pixels. Keep the middle "
+      "of the card open and a bit brighter, with a round stone pedestal top (an oval, seen from slightly above) about one third "
+      "of the way up from the bottom where the creature will stand. Leave the bottom quarter calmer and darker for a name plate. "
+      "No creature, no name plate, no text. Clean smooth lines, not pixelated.",
+      cat="ui_card", note="Drawn by game/js/cards.js in both starter pickers (the Professor's trio and Grandpa's six pages).")
+    u("UI-55", "Starter picker card: Dread (Hollowmere)", "480 x 720", "card_dread",
+      "A tall trading-card style background for choosing a partner Echo (portrait, 2 : 3). Shape: a card with small scooped "
+      "(inward-curved) corners, a thick dark plum outer border, a thin glowing inner trim line set in from the border, and a small "
+      "diamond gem in each corner and one at the top middle. Inside the frame, a full painted scene: near-black green fading to misty grey-green, dark pine tree silhouettes along the bottom, soft drifting fog, a few glowing yellow-green fireflies. Keep the middle "
+      "of the card open and a bit brighter, with a round stone pedestal top (an oval, seen from slightly above) about one third "
+      "of the way up from the bottom where the creature will stand. Leave the bottom quarter calmer and darker for a name plate. "
+      "No creature, no name plate, no text. Clean smooth lines, not pixelated.",
+      cat="ui_card", note="Drawn by game/js/cards.js in both starter pickers (the Professor's trio and Grandpa's six pages).")
 
 
 # ===========================================================================
@@ -2096,8 +2195,8 @@ def build_maps(areas):
         ("OPN-06", "Opening 6: the sky opens", "a stormy night above a small cozy village on a green island; a jagged crack of red light opens in the clouds, showing a dark floating island; the tiny owl flies up into the red light while the thin friend reaches after it from a hilltop; the crack is closing"),
         ("OPN-07", "Opening 7: the friend walks away", "the thin friend, now a young man in a pale coat, walking away into a blank white papery nothingness with his back turned and a long shadow; the big friend stands at the stone arch holding a loaf of bread, watching him go, sad"),
         ("OPN-08", "Opening 8: six saved pages", "close-up of an old man's big floury hands holding six small glowing book pages, each with a sleeping baby creature curled on it: a little monkey in a training gi, a puppy with a tiny cape, a black-and-white cartoon mouse with a bow tie, a baby goat with a tiny storm cloud over its head, a small red-capped mushroom creature, and a pair of huge furry feet poking out from under a page"),
-        ("OPN-09", "Opening 9: the attack", "bright morning over a cozy village: a library's glass dome shatters from above; figures in grey hoodies with a thick black bar across the chest drop down on ropes; a tall figure in a white suit with a smooth blank-paper mask and a giant red pen stands over a huge open book under the broken dome while two children and a scholar duck behind a desk"),
-        ("OPN-10", "Opening 10: the Everbook is torn", "inside the glass-domed library: the giant red pen slashes and the huge book tears; thousands of white pages burst up through the broken dome like a flock of birds and stream away across a daytime sky toward a glowing stone arch on the horizon"),
+        ("OPN-09", "Opening 9: the attack", "bright morning over a cozy village: a library's glass dome shatters from above and glass shards rain down, the first ones already smashing on the stone floor; figures in grey hoodies with a thick black bar across the chest drop down on ropes; a tall figure in a white suit with a smooth blank-paper mask stands over a huge open book under the broken dome, " + EDITOR_PEN_STAFF_LOOK + "; two children and " + PROF_INKWELL_LOOK + " duck behind a desk"),
+        ("OPN-10", "Opening 10: the Everbook is torn", "inside the glass-domed library a moment after the break-in: " + LAB_DEBRIS_LOOK + "; the masked figure in the white suit slashes the giant red pen across the huge book and it tears, " + EDITOR_PEN_SLASH_LOOK + "; thousands of white pages burst up through the broken dome like a flock of birds and stream away across a daytime sky toward a glowing stone arch on the horizon; two children and " + PROF_INKWELL_LOOK + " crouch behind the wreckage"),
         ("OPN-11", "Opening 11: the town goes blank", "a cozy village of bakeries and cottages in daylight; the pet creatures in the windows and on the rooftops have become flat white pencil sketches, blank and confused; grey-hooded figures run through the streets; the far edges of the island have faded to unfinished white paper like an unfinished drawing"),
     ]
     # Rory (owner 2026-11-29): a nod to the classic anime "kid trainer from another world" type, but an ORIGINAL character.

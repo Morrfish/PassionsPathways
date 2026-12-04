@@ -1,4 +1,5 @@
 // Student studio: pick a template, build with Claude, preview, edit, ask to download.
+import { CONFIG } from './config.js';
 import { api, stream, requireSession, signOut, esc, fmtCredits, when, toast, ApiError } from './api.js';
 import { TEMPLATES, FREE, findTemplate } from './templates.js';
 import { makeFrame, show } from './preview.js';
@@ -13,6 +14,8 @@ const st = {
   me: null, projects: [], cur: null, // cur: { project, versions, requests, viewId, html, cache }
   busy: false, tab: 'preview', explain: '', coach: '', model: null,
   pics: [], // reference pictures for the next build: { media_type, data, url }
+  device: 'computer', // preview size: computer | tablet | phone
+  appError: null,     // last error the app hit in the preview: { msg, line }
 };
 
 if (S) init();
@@ -28,6 +31,7 @@ async function init() {
   if (want && st.projects.some(p => p.id === want)) openProject(want); else openHome();
   window.addEventListener('hashchange', () => {
     const h = location.hash.slice(1);
+    if (st.busy && st.cur && h !== st.cur.project.id) { history.replaceState(null, '', '#' + st.cur.project.id); busyBlock(); return; }
     if (!h) openHome(); else if (!st.cur || st.cur.project.id !== h) openProject(h);
   });
 }
@@ -41,6 +45,9 @@ async function refreshMe() {
   if (!st.model || !settings.models.some(m => m.id === st.model)) st.model = settings.default_model;
   paintMeter(spent);
   const msgs = [];
+  const ann = $('announce');
+  ann.hidden = !settings.announcement;
+  ann.innerHTML = settings.announcement ? `<b>Message from ${esc(CONFIG.TEACHER_NAME)}:</b> ${esc(settings.announcement)}` : '';
   if (st.me.mock) msgs.push(['info', 'Test mode: builds use a sample app, not the real Claude. No real cost.']);
   if (user.status === 'blocked') msgs.push(['', 'Your access to AI Studio is paused. Talk to your teacher.']);
   else if (user.status === 'pending') msgs.push(['', 'Welcome! Your teacher needs to let you in before you can build. You can look at the templates until then.']);
@@ -113,7 +120,7 @@ function paintList() {
       <span class="t">${esc(p.title)}</span>
       <span class="s">${p.versions} version${p.versions === 1 ? '' : 's'}${p.request_status ? ' · ' + statusChip(p.request_status) : ''}</span>
     </button>`).join('');
-  el.querySelectorAll('button').forEach(b => b.onclick = () => { location.hash = b.dataset.id; });
+  el.querySelectorAll('button').forEach(b => b.onclick = () => { if (busyBlock()) return; location.hash = b.dataset.id; });
 }
 
 // ---------- home: template gallery ----------
@@ -138,7 +145,7 @@ function openHome() {
       </div>
       <p class="small muted" style="margin-top:18px">Credits: 1 credit is 1 cent of AI cost. Fast models use less than 1 credit per build; stronger models use more. Changes are cheaper than first builds: Claude only rewrites the parts that change.</p>
     </div>`;
-  $('stage').querySelectorAll('.tcard').forEach(b => b.onclick = () => newProject(b.dataset.t));
+  $('stage').querySelectorAll('.tcard').forEach(b => b.onclick = () => { if (!busyBlock()) newProject(b.dataset.t); });
 }
 
 async function newProject(templateId) {
@@ -154,8 +161,9 @@ async function openProject(pid) {
   try {
     const d = await api('/api/projects/' + pid);
     const last = d.versions[d.versions.length - 1];
-    st.cur = { project: d.project, versions: d.versions, requests: d.requests, viewId: last ? last.id : null, html: d.html, cache: {} };
+    st.cur = { project: d.project, versions: d.versions, requests: d.requests, viewId: last ? last.id : null, html: d.html, cache: {}, stopped: d.stopped };
     if (last) st.cur.cache[last.id] = d.html;
+    st.cur.assets = await loadAssets(pid);
     st.explain = ''; st.coach = ''; st.pics = [];
     st.tab = 'preview';
     paintList();
@@ -183,10 +191,11 @@ function paintWork() {
   $('stage').innerHTML = `
   <div class="work">
     <div class="whead">
-      <input class="title" id="title" value="${esc(c.project.title)}" aria-label="App name" maxlength="80">
+      <label class="titlewrap" title="Click to rename your app"><input class="title" id="title" value="${esc(c.project.title)}" aria-label="App name (click to rename)" maxlength="80"><span aria-hidden="true">✎</span></label>
       <span class="chip">${esc(t.name)}</span>
       <span class="spacer"></span>
       <span id="dlArea" class="row"></span>
+      <button class="btn ghost sm" id="copyBtn" title="Start a new app from this version">Make a copy</button>
       <button class="btn ghost sm" id="delBtn" title="Delete this app">Delete</button>
     </div>
     <div class="wbody">
@@ -201,15 +210,18 @@ function paintWork() {
             ${!first ? `<span class="hint">Changes start from the version you're looking at${c.viewId !== c.versions[c.versions.length - 1].id ? ' (an older version)' : ''}.</span>` : ''}
             <textarea id="prompt" rows="${first && t.id === 'free' ? 6 : 4}" maxlength="${cap}" placeholder="${first ? (t.id === 'free' ? 'A study timer for 10th graders with a 25-minute work mode, a 5-minute break mode, and a big start button...' : 'Make the buttons bigger and use a space theme') : 'Add a timer for each question, and make the correct answer flash green'}"></textarea>
             <span class="hint" id="pcount"></span>
+            <span class="hint">Tip: describe the look too: art style (cartoon, pixel, cozy), colors, and what characters wear or hold.</span>
           </div>
           <div class="field">
-            <label>Reference pictures <span class="hint">(optional, up to 3)</span></label>
-            <span class="hint">A sketch of your layout, a screenshot of a style you like, or colors to match. You can also paste a picture into the box above.</span>
+            <label>Pictures <span class="hint">(optional, up to 4)</span></label>
+            <span class="hint"><b>Guide</b>: Claude looks at it for layout, colors or style. <b>In my app</b>: the picture itself goes into your app (a character, logo or background). Click the label under a picture to switch. You can also paste a picture into the box above. <b>Pictures are free:</b> your teacher covers them.</span>
             <div class="pics" id="pics">
-              ${st.pics.map((p, i) => `<div class="pic"><img src="${p.url}" alt="Reference picture ${i + 1}"><button type="button" class="picx" data-rm="${i}" aria-label="Remove picture ${i + 1}">×</button></div>`).join('')}
-              ${st.pics.length < 3 ? '<button type="button" class="picadd" id="picAdd">+ Add</button>' : ''}
+              ${st.pics.map((p, i) => `<div class="picbox"><div class="pic"><img src="${p.url}" alt="Picture ${i + 1}"><button type="button" class="picx" data-rm="${i}" aria-label="Remove picture ${i + 1}">×</button></div><button type="button" class="picuse ${p.use ? 'on' : ''}" data-use="${i}" aria-pressed="${!!p.use}">${p.use ? 'In my app' : 'Guide'}</button></div>`).join('')}
+              ${st.pics.length < 4 ? '<button type="button" class="picadd" id="picAdd">+ Add</button>' : ''}
             </div>
             <input type="file" id="picInput" accept="image/*" multiple hidden>
+            ${(c.assets || []).length ? `<div class="mypics"><span class="hint">Your pictures in this app. Ask for changes like "make ${c.assets[0].name} the background":</span>
+              <div class="pics">${c.assets.map(a => `<div class="picbox"><div class="pic"><img src="data:${a.media_type};base64,${a.data}" alt="${a.name}"></div><span class="picname">${a.name}</span></div>`).join('')}</div></div>` : ''}
           </div>
           <div class="field">
             <label for="model">Model</label>
@@ -221,6 +233,7 @@ function paintWork() {
             <button class="btn alt sm" id="coachBtn" title="Claude gives tips on your prompt (uses a little credit)">Check my prompt</button>
           </div>
           <p class="err" id="buildErr" role="alert"></p>
+          ${c.stopped ? `<div class="coach" style="margin-top:8px"><b>Your last build stopped before it finished.</b> This happens if the page is closed or the build runs too long. It didn't cost you anything. <button type="button" class="btn alt sm" id="restoreBtn" style="margin-top:6px">Put my request back</button></div>` : ''}
           ${st.coach ? `<div class="coach" style="margin-top:8px"><b>Prompt tips</b>\n${esc(st.coach)}</div>` : ''}
         </div>
         ${st.explain ? `<div class="explain"><b>About this code</b>\n${esc(st.explain)}</div>` : ''}
@@ -234,10 +247,12 @@ function paintWork() {
           <button class="tab" role="tab" data-tab="preview">Preview</button>
           <button class="tab" role="tab" data-tab="code">Code</button>
           <span class="spacer"></span>
+          <span class="sizes" role="group" aria-label="Preview size">${['computer', 'tablet', 'phone'].map(d => `<button class="${st.device === d ? 'on' : ''}" data-dev="${d}">${d[0].toUpperCase() + d.slice(1)}</button>`).join('')}</span>
           <button class="btn ghost sm" id="reloadBtn">Restart app</button>
           <button class="btn ghost sm" id="fullBtn">Full screen</button>
           <button class="btn alt sm" id="explainBtn">Explain this code</button>
         </div>
+        <div class="apperr" id="appErr" hidden role="alert"></div>
         <div class="pane" id="pane"></div>
       </section>
     </div>
@@ -250,8 +265,14 @@ function paintWork() {
     try { await api('/api/projects/' + c.project.id, { method: 'PATCH', json: { title } }); c.project.title = title; loadProjects(); } catch (er) { toast(er.message, true); }
   };
   $('delBtn').onclick = () => confirmDelete();
+  $('copyBtn').onclick = makeCopy;
+  if ($('restoreBtn')) $('restoreBtn').onclick = () => { $('prompt').value = c.stopped.prompt; c.stopped = null; repaintKeepingInput(); $('prompt').focus(); paintCost(); };
+  $('copyBtn').hidden = !c.viewId;
+  document.querySelectorAll('[data-dev]').forEach(b => b.onclick = () => { st.device = b.dataset.dev; paintWork(); });
   const pr = $('prompt');
-  pr.oninput = () => { $('pcount').textContent = pr.value.length > cap * 0.8 ? `${pr.value.length} of ${cap} characters` : ''; paintCost(); };
+  pr.oninput = () => { $('pcount').textContent = pr.value.length > cap * 0.8 ? `${pr.value.length} of ${cap} characters` : ''; paintCost(); saveDraft(); };
+  if (!pr.value) pr.value = loadDraft();
+  pr.addEventListener('keydown', e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); $('buildBtn').click(); } });
   document.querySelectorAll('[data-field]').forEach(i => i.addEventListener('input', paintCost));
   $('model').onchange = e => { st.model = e.target.value; paintCost(); };
   $('picInput').onchange = e => { addPics([...e.target.files]); e.target.value = ''; };
@@ -261,6 +282,7 @@ function paintWork() {
     if (files.length) { e.preventDefault(); addPics(files); }
   });
   document.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { st.pics.splice(Number(b.dataset.rm), 1); repaintKeepingInput(); });
+  document.querySelectorAll('[data-use]').forEach(b => b.onclick = () => { const p = st.pics[Number(b.dataset.use)]; p.use = !p.use; repaintKeepingInput(); });
   paintCost();
   $('buildBtn').onclick = build;
   $('coachBtn').onclick = coach;
@@ -284,14 +306,13 @@ function estimate() {
   const same = (first ? ai.slice(0, 1) : ai.slice(1)).slice(-3).map(v => v.credits).filter(n => n > 0);
   const promptLen = ($('prompt') ? $('prompt').value.length : 0) + Object.values(gatherFields()).join(' ').length;
   const appTokens = first ? 0 : (c.html || '').length / 3.5;
-  const inTokens = 1500 + promptLen / 4 + appTokens + st.pics.length * 1500;
+  const inTokens = 1500 + promptLen / 4 + appTokens; // pictures are free for students (the teacher covers them)
   // Writing: a first build is a whole app; a change is usually a few edit blocks, more for big apps.
   const outTokens = first ? 7000 : Math.min(appTokens + 2000, 2500 + appTokens * 0.25);
   const fromSize = (inTokens * pin + outTokens * pout) / 1e6;
   if (same.length) {
     const avg = same.reduce((a, b) => a + b, 0) / same.length;
-    // Add the cost of attaching pictures, which past builds may not have had.
-    return { credits: avg + (st.pics.length * 1500 * pin) / 1e6, basis: `your last ${same.length === 1 ? (first ? 'build' : 'change') : same.length + ' changes'} on this model` };
+    return { credits: avg, basis: `your last ${same.length === 1 ? (first ? 'build' : 'change') : same.length + ' changes'} on this model` };
   }
   return { credits: fromSize, basis: first ? 'a typical first build' : 'the size of your app' };
 }
@@ -349,8 +370,16 @@ function paintPane() {
       return;
     }
     const f = makeFrame(c.project.title + ' preview');
-    pane.appendChild(f);
-    show(f, c.html);
+    st.appError = null; paintAppError();
+    if (st.device === 'computer') pane.appendChild(f);
+    else {
+      const box = document.createElement('div');
+      box.className = 'device ' + st.device;
+      box.appendChild(f);
+      pane.appendChild(box);
+    }
+    st.frame = f;
+    show(f, withAssets(c.html));
   } else {
     pane.innerHTML = `<textarea class="code" id="code" spellcheck="false" aria-label="App code"></textarea>
       <div class="codebar"><button class="btn alt sm" id="runEdit">Run my edit</button><button class="btn go sm" id="saveEdit">Save as new version</button></div>`;
@@ -388,6 +417,7 @@ async function build() {
   if ((!first || t.id === 'free') && prompt.length < 5) { $('buildErr').textContent = first ? 'Describe your app first.' : 'Say what you want to change.'; $('prompt').focus(); return; }
 
   st.busy = true; lockControls();
+  keepAwake(true);
   st.tab = 'code'; paintPane();
   const ta = $('code');
   ta.readOnly = true; ta.value = '';
@@ -402,7 +432,7 @@ async function build() {
   const busyMsg = t => { const m = document.getElementById('busyMsg'); if (m) m.textContent = t; };
 
   const body = { project_id: c.project.id, model: st.model, prompt, base_version_id: c.viewId || undefined,
-    images: st.pics.map(p => ({ media_type: p.media_type, data: p.data })) };
+    images: st.pics.map(p => ({ media_type: p.media_type, data: p.data, use: !!p.use })) };
   if (first && t.id !== 'free') { body.template_id = t.id; body.fields = gatherFields(); }
 
   try {
@@ -419,12 +449,15 @@ async function build() {
       done: d => {
         c.versions.push(d.version);
         c.cache[d.version.id] = d.html;
+        if (d.project_title) c.project.title = d.project_title;
+        clearDraft();
         c.viewId = d.version.id; c.html = d.html;
         paintMeter(d.spent);
         st.tab = 'preview'; st.explain = '';
         toast(`Built with ${fmtCredits(d.version.credits)} credits`);
         if (d.truncated) toast('Claude ran out of room and the app may be cut off. Ask it to make the app shorter.', true);
         $('prompt').value = '';
+        if (st.pics.some(p => p.use)) c.reloadAssets = true;
         st.pics = [];
       },
       fail: d => { throw new ApiError(400, { error: d.error }); },
@@ -434,6 +467,8 @@ async function build() {
     st.tab = 'preview';
   } finally {
     st.busy = false;
+    keepAwake(false);
+    if (c.reloadAssets) { c.reloadAssets = false; c.assets = await loadAssets(c.project.id); }
     await refreshMe().catch(() => {});
     loadProjects();
     paintWork();
@@ -624,16 +659,19 @@ function shrink(file) {
     const url = URL.createObjectURL(file);
     const img = new Image();
     img.onload = () => {
-      const scale = Math.min(1, 1024 / Math.max(img.naturalWidth, img.naturalHeight));
+      // PNG, WebP and GIF keep their see-through parts (as PNG, up to 768 px); photos become JPEG (up to 1024 px).
+      const keepAlpha = /png|webp|gif/.test(file.type);
+      const scale = Math.min(1, (keepAlpha ? 768 : 1024) / Math.max(img.naturalWidth, img.naturalHeight));
       const c = document.createElement('canvas');
       c.width = Math.max(1, Math.round(img.naturalWidth * scale));
       c.height = Math.max(1, Math.round(img.naturalHeight * scale));
       const g = c.getContext('2d');
-      g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height);
+      if (!keepAlpha) { g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); }
       g.drawImage(img, 0, 0, c.width, c.height);
       URL.revokeObjectURL(url);
-      const dataUrl = c.toDataURL('image/jpeg', 0.82);
-      resolve({ media_type: 'image/jpeg', data: dataUrl.split(',')[1], url: dataUrl });
+      const type = keepAlpha ? 'image/png' : 'image/jpeg';
+      const dataUrl = c.toDataURL(type, 0.82);
+      resolve({ media_type: type, data: dataUrl.split(',')[1], url: dataUrl, use: false });
     };
     img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("That file isn't a picture this browser can open.")); };
     img.src = url;
@@ -641,10 +679,10 @@ function shrink(file) {
 }
 
 async function addPics(files) {
-  const room = 3 - st.pics.length;
-  if (!room) { toast('You can attach up to 3 pictures.', true); return; }
+  const room = 4 - st.pics.length;
+  if (!room) { toast('You can attach up to 4 pictures.', true); return; }
   const pick = files.filter(f => f.type.startsWith('image/')).slice(0, room);
-  if (files.length > room) toast('Only the first ' + room + ' picture' + (room === 1 ? '' : 's') + ' were added (3 max).', true);
+  if (files.length > room) toast('Only the first ' + room + ' picture' + (room === 1 ? '' : 's') + ' were added (4 max).', true);
   for (const f of pick) {
     if (f.size > 20 * 1024 * 1024) { toast(f.name + ' is too large (20 MB max).', true); continue; }
     try { st.pics.push(await shrink(f)); } catch (e) { toast(e.message, true); }
@@ -658,4 +696,73 @@ function repaintKeepingInput() {
   paintWork();
   $('prompt').value = keep.prompt;
   for (const [k, v] of Object.entries(keep.fields)) { const i = document.querySelector(`[data-field="${k}"]`); if (i) i.value = v; }
+}
+
+// ---------- app errors: show them and offer a fix ----------
+window.addEventListener('message', e => {
+  if (!st.frame || e.source !== st.frame.contentWindow || !e.data || !e.data.aiStudioError) return;
+  if (st.appError) return; // show the first error only
+  st.appError = { msg: e.data.aiStudioError, line: e.data.line };
+  paintAppError();
+});
+
+function paintAppError() {
+  const el = $('appErr');
+  if (!el) return;
+  const er = st.appError;
+  el.hidden = !er;
+  if (!er) return;
+  el.innerHTML = `<span><b>Your app hit an error:</b> ${esc(er.msg)}${er.line ? ` (line ${er.line})` : ''}</span>
+    <span class="row" style="flex-wrap:nowrap"><button class="btn warn sm" id="fixBtn">Fix it</button><button class="btn ghost sm" id="errX">Dismiss</button></span>`;
+  $('fixBtn').onclick = () => {
+    $('prompt').value = `Fix this error in my app: "${er.msg}"${er.line ? ` on line ${er.line}` : ''}. Keep everything else the same.`;
+    $('prompt').focus();
+    paintCost();
+    toast('Check the request, then press the build button.');
+  };
+  $('errX').onclick = () => { el.hidden = true; };
+}
+
+// ---------- make a copy ----------
+async function makeCopy() {
+  try {
+    const { project } = await api(`/api/projects/${st.cur.project.id}/copy`, { json: { version_id: st.cur.viewId } });
+    await loadProjects();
+    location.hash = project.id;
+    toast('Copy made. Changes here won\'t touch the original.');
+  } catch (e) { toast(e.message, true); }
+}
+
+// ---------- prompt drafts (kept in this browser only) ----------
+const draftKey = () => 'aistudio.draft.' + (st.cur ? st.cur.project.id : '');
+function saveDraft() { try { const v = $('prompt').value; if (v) localStorage.setItem(draftKey(), v); else localStorage.removeItem(draftKey()); } catch {} }
+function loadDraft() { try { return localStorage.getItem(draftKey()) || ''; } catch { return ''; } }
+function clearDraft() { try { localStorage.removeItem(draftKey()); } catch {} }
+
+// ---------- the student's own pictures inside the app ----------
+async function loadAssets(pid) {
+  try { return (await api(`/api/projects/${pid}/assets`)).assets; } catch { return []; }
+}
+// The app refers to its pictures as asset:photo1; swap in the real picture for the preview.
+function withAssets(html) {
+  const list = (st.cur && st.cur.assets) || [];
+  if (!list.length || !html.includes('asset:')) return html;
+  const map = Object.fromEntries(list.map(a => [a.name, `data:${a.media_type};base64,${a.data}`]));
+  return html.replace(/asset:(photo\d+)/g, (m, n) => map[n] || m);
+}
+
+// ---------- keep a build alive ----------
+// Leaving the page mid-build stops it, so warn before leaving, block switching apps, and keep the screen awake.
+function busyBlock() {
+  if (!st.busy) return false;
+  toast('Claude is still building. Wait for it to finish first.', true);
+  return true;
+}
+window.addEventListener('beforeunload', e => { if (st.busy) { e.preventDefault(); e.returnValue = ''; } });
+let wakeLock = null;
+async function keepAwake(on) {
+  try {
+    if (on && navigator.wakeLock && !wakeLock) { wakeLock = await navigator.wakeLock.request('screen'); wakeLock.addEventListener('release', () => { wakeLock = null; }); }
+    if (!on && wakeLock) { await wakeLock.release(); wakeLock = null; }
+  } catch { /* not allowed here; the warning still works */ }
 }

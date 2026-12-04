@@ -275,7 +275,7 @@ window.TB = window.TB || {};
       const items = TB.debugOn() ? ["Wardrobe", "Save", "Debug", "Title Screen", "Close"] : ["Wardrobe", "Save", "Title Screen", "Close"];
       const p = await TB.choose(items, "Menu", { cancel: items.length - 1 });
       if (p === 0) await TB.wardrobe();
-      if (p === 1) await TB.say(TB.save() ? "Game saved!" : "Saving isn't available in this browser.");
+      if (p === 1) await TB.say(TB.save() ? "Game saved!" + savedWhere() : "Saving isn't available in this browser.");
       if (items[p] === "Debug") await TB.debugMenu();
       if (items[p] === "Title Screen") await returnToTitle();
       return;
@@ -292,12 +292,24 @@ window.TB = window.TB || {};
       if (pick === "Journal") await TB.SAK.journal();
       if (pick === "Wardrobe") await TB.wardrobe();
       if (pick === "Lorebook") await lorebook();
-      if (pick === "Save") { await TB.say(TB.save() ? "Game saved! Your story is safe." : "Saving isn't available in this browser."); }
-      if (pick === "Back Up Save") await TB.say((await TB.exportSave()) ? "Your save code is copied! Paste it somewhere safe, like a note or a text to yourself. To get it back, pick Restore Save on the title screen." : "Couldn't copy the save code on this device.");
+      if (pick === "Save") await TB.say(TB.save() ? "Game saved! Your story is safe." + savedWhere() : "Saving isn't available in this browser.");
+      if (pick === "Back Up Save") await backUpSave();
       if (pick === "Title Screen") await returnToTitle();
       if (pick === "Close") return;
     }
   };
+
+  const savedWhere = () => (TB.saveFileWhere && TB.saveFileWhere() ? " It's in a save file in " + TB.saveFileWhere() + "." : "");
+  // a copy of the save the player keeps: a save file, or the old save code on the clipboard
+  async function backUpSave() {
+    const p = await TB.choose(["Save file", "Save code (copy and paste)", "Cancel"], "How do you want to back up your save?", { cancel: 2 });
+    if (p === 0) {
+      const msg = await TB.exportSaveFile();
+      if (msg === "cancel") return;
+      await TB.say(msg ? msg + " To load it, pick Restore Save on the title screen." : "Couldn't write a save file on this device. Try a save code instead.");
+    }
+    if (p === 1) await TB.say((await TB.exportSave()) ? "Your save code is copied! Paste it somewhere safe, like a note or a text to yourself. To get it back, pick Restore Save on the title screen." : "Couldn't copy the save code on this device.");
+  }
 
   // back to the title screen: offer to save, then restart the game page fresh
   async function returnToTitle() {

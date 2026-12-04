@@ -17,7 +17,7 @@ window.TB = window.TB || {};
       const opts = TB.hasSave() ? ["Continue", "New Game", "Restore Save", "Debug Mode"] : ["New Game", "Restore Save", "Debug Mode"];
       const dbgLabel = () => "Debug Mode: " + (TB.debugOn() ? "ON" : "OFF");
       let sel = 0, t = 0;
-      const parade = ["001_kipkip", "038_capup", "006_kunikit", "055_gigglet", "021_fledgedge", "070_cindrel"];
+      const parade = PARADE;
       const scene = {
         full: true,
         update(dt) { t += dt; },
@@ -70,13 +70,44 @@ window.TB = window.TB || {};
     });
   }
 
-  async function start() {
-    TB.preload(Object.keys(TB.CREATURES).flatMap((k) => ["front", "back", "icon", "follow"].map((kind) => TB.spriteUrl(k, kind))));
-    TB.startLoop();
-    let pick = await titleScreen();
-    while (pick === "Restore Save") {
+  const PARADE = ["001_kipkip", "038_capup", "006_kunikit", "055_gigglet", "021_fledgedge", "070_cindrel"];
+  function bootLoad() {
+    const urls = [LOGO].concat(PARADE.map((k) => TB.spriteUrl(k, "front")), TB.playerBaseUrls ? TB.playerBaseUrls() : []);
+    if (TB.artLoaded(urls)) return Promise.resolve();
+    let p = 0, t = 0;
+    const scene = { full: true, update(dt) { t += dt; }, draw() { TB.drawLoading(t, p); }, key() {} };
+    TB.push(scene);
+    return TB.waitArt(urls, 15000, (d, n) => { p = d / n; }).then(() => TB.pop(scene));
+  }
+  // Restore Save on the title screen: from a save file, or from an old save code
+  async function restoreSave() {
+    const p = await TB.choose(["From a save file", "From a save code", "Back"], "Restore a save? It replaces the save on this device.", { cancel: 2 });
+    if (p === 0) {
+      const r = await TB.importSaveFile();
+      if (r === "cancel") return false;
+      await TB.say(r === "ok" ? "Save restored! Welcome back, Echoweaver." : "That file isn't a Taleborn save. Make one with Menu > Back Up Save > Save file, then try again.");
+      return r === "ok";
+    }
+    if (p === 1) {
       const ok = await TB.importSave();
       await TB.say(ok ? "Save restored! Welcome back, Echoweaver." : "That didn't look like a Taleborn save code. Copy the code from Menu > Back Up Save first, then try again.");
+      return ok;
+    }
+    return false;
+  }
+
+  async function start() {
+    TB.startLoop();
+    // load the title screen's art and the player's layers first, behind a loading bar, so the drawn
+    // circle stand-ins never show before the real sprites (owner 2026-12-03)
+    await bootLoad();
+    // everything else loads quietly in the background, a few files at a time
+    TB.backgroundLoad((TB.playerGearUrls ? TB.playerGearUrls() : []).concat(Object.keys(TB.CREATURES).flatMap((k) => ["front", "back", "icon", "follow"].map((kind) => TB.spriteUrl(k, kind)))));
+    // the save file on the device and browser storage: the newer one wins, old saves move into a file
+    try { await TB.syncSaveFile(); } catch (e) { console.warn("Taleborn: save file check failed", e); }
+    let pick = await titleScreen();
+    while (pick === "Restore Save") {
+      const ok = await restoreSave();
       pick = ok ? "Continue" : await titleScreen();
     }
     TB.push(TB.world);

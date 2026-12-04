@@ -21,6 +21,38 @@ const PRICES = {
 };
 
 // 1 credit = $0.01
+// About how many tokens Claude uses to read a picture: width x height / 750
+// (pictures are shrunk to at most 1024 px in the browser). Reads the size from the JPEG/PNG header.
+export function imageTokens(im) {
+  try {
+    const b = Uint8Array.from(atob(im.data.slice(0, 40000)), c => c.charCodeAt(0));
+    let w = 0, h = 0;
+    if (b[0] === 0x89 && b[1] === 0x50) { // PNG
+      w = (b[16] << 24 | b[17] << 16 | b[18] << 8 | b[19]) >>> 0; h = (b[20] << 24 | b[21] << 16 | b[22] << 8 | b[23]) >>> 0;
+    } else if (b[0] === 0xFF && b[1] === 0xD8) { // JPEG: find the frame header
+      for (let i = 2; i + 9 < b.length;) {
+        if (b[i] !== 0xFF) { i++; continue; }
+        const m = b[i + 1], len = b[i + 2] << 8 | b[i + 3];
+        if (m >= 0xC0 && m <= 0xCF && m !== 0xC4 && m !== 0xC8 && m !== 0xCC) { h = b[i + 5] << 8 | b[i + 6]; w = b[i + 7] << 8 | b[i + 8]; break; }
+        i += 2 + len;
+      }
+    }
+    if (w && h) {
+      const scale = Math.min(1, 1568 / Math.max(w, h)); // the API shrinks very large pictures
+      return Math.ceil((w * scale) * (h * scale) / 750);
+    }
+  } catch { /* fall through */ }
+  return 1600; // the most a picture can use
+}
+
+// Credits for reading the pictures; the teacher covers this part of a build.
+export function imageCredits(model, images) {
+  if (!images || !images.length) return 0;
+  const [pin] = PRICES[model] || [5, 25];
+  const tokens = images.reduce((n, im) => n + imageTokens(im), 0);
+  return Math.round(tokens * pin / 1e6 * 100 * 1000) / 1000;
+}
+
 export function creditsFor(model, usage) {
   const [pin, pout] = PRICES[model] || [5, 25];
   const input = (usage.input_tokens || 0) + (usage.cache_creation_input_tokens || 0) * 1.25 + (usage.cache_read_input_tokens || 0) * 0.1;
@@ -33,8 +65,9 @@ const BUILD_RULES = `You build small web apps for high school students in a Foun
 {{FORMAT}}
 
 Rules for the app:
-- Everything goes in that one file: inline <style> and <script>. No external files, CDNs, fonts, images by URL, fetch, XHR or WebSockets. The app runs in a locked-down preview with no network.
-- Draw graphics with CSS, SVG or canvas. Emoji are fine.
+- Everything goes in that one file: inline <style> and <script>. No external files, CDNs, fonts, images by URL, fetch, XHR or WebSockets. The app runs in a locked-down preview with no network. The only exception is the student's own pictures, written as asset:NAME (explained in the request when there are any); keep every asset: source exactly as it is.
+- Draw graphics with SVG, canvas or CSS. Emoji are fine.
+- Make the art look good. When the app has characters, creatures, objects or scenery, draw them as detailed inline SVG: layered shapes, gradients, soft shading and highlights, outlines, faces with expression, and a few details that match the request (clothing, accessories, texture). Avoid plain circles and boxes standing in for things. Reuse drawings with <symbol>/<use> or small JavaScript drawing functions so the file stays a reasonable size.
 - Do not use localStorage, sessionStorage, cookies or IndexedDB (they are blocked in the preview). Keep data in JavaScript variables.
 - Make it work with a mouse, a keyboard and a touch screen, and fit a Chromebook screen (1366x768) and a phone.
 - Add short comments in the code that explain the important parts, so a student can learn from it.
@@ -72,10 +105,19 @@ export function buildSystem(settings, mode = 'full') {
   return extra ? `${base}\n\nExtra rules from the teacher:\n${extra}` : base;
 }
 
-export function buildUserMessage(prompt, currentHtml, imageCount = 0) {
-  const pics = imageCount
-    ? `\n\nThe student attached ${imageCount === 1 ? 'a reference picture' : imageCount + ' reference pictures'} above. Use ${imageCount === 1 ? 'it' : 'them'} as a guide for the layout, colors, style or content. The app can't load the picture${imageCount === 1 ? '' : 's'}, so recreate what's needed with HTML, CSS, SVG or canvas.`
-    : '';
+// images: the pictures sent with this request, in order, each { use, asset } (asset = name when it goes in the app).
+// assets: names of every picture this app can use (including new ones).
+export function buildUserMessage(prompt, currentHtml, images = [], assets = []) {
+  let pics = '';
+  if (images.length) {
+    const lines = images.map((im, i) => im.use
+      ? `- Picture ${i + 1}: put it IN the app, using the source asset:${im.asset}`
+      : `- Picture ${i + 1}: a guide only, for layout, colors, style or content. Recreate what's needed with HTML, CSS, SVG or canvas.`);
+    pics = `\n\nThe student attached ${images.length === 1 ? 'a picture' : images.length + ' pictures'} above:\n${lines.join('\n')}`;
+  }
+  if (assets.length) {
+    pics += `\n\nThe student's own pictures this app can show: ${assets.map(a => 'asset:' + a).join(', ')}. Use them only through those exact sources, for example <img src="asset:${assets[0]}" alt="..."> or background-image: url('asset:${assets[0]}'), or new Image() with that src for canvas. The studio swaps in the real picture. Don't redraw them or invent other asset names. Size them to fit the design (object-fit: cover or contain).`;
+  }
   if (!currentHtml) return `Build this app:\n${prompt}${pics}`;
   return `Here is the student's current app:\n\`\`\`html\n${currentHtml}\n\`\`\`\n\nChange it like this:\n${prompt}${pics}`;
 }
@@ -208,16 +250,19 @@ async function mockBuild(userText, onText, onThinking, images, system = '') {
   if (system.includes('edit blocks in exactly this form')) {
     // Test mode change: a small edit, or a broken one if the request says MOCKFAIL.
     const find = ask.includes('MOCKFAIL') ? 'this text is not in the app' : 'background: #1e2761; color: #fff;';
-    const t = `Changed the button color (test mode).\n\n<<<<<<< FIND\n${find}\n=======\nbackground: #6b3fa0; color: #fff;\n>>>>>>> REPLACE`;
+    const pic = (userText.match(/put it IN the app, using the source asset:(photo\d+)/) || [])[1];
+    const t = `Changed the button color (test mode).\n\n<<<<<<< FIND\n${find}\n=======\nbackground: #6b3fa0; color: #fff;\n>>>>>>> REPLACE`
+      + (pic && !ask.includes('MOCKFAIL') ? `\n\n<<<<<<< FIND\n<h1 id="count">0</h1>\n=======\n<img id="pic" src="asset:${pic}" alt="Your picture" style="width:120px;height:120px;object-fit:cover">\n<h1 id="count">0</h1>\n>>>>>>> REPLACE` : '');
     for (let i = 0; i < t.length; i += 40) { onText(t.slice(i, i + 40)); await sleep(10); }
     return { text: t, model: 'mock', usage: { input_tokens: 1800, output_tokens: 120 }, stop_reason: 'end_turn' };
   }
+  const assetName = (userText.match(/asset:(photo\d+)/) || [])[1];
   const text = `This is a practice build from test mode (no real AI, no real cost; the credits shown are simulated). It shows a counter app with your request at the top.\n\n` +
     '```html\n<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<title>Mock app</title>\n<style>\n  /* Page colors and layout */\n' +
     '  body { font-family: system-ui, sans-serif; background: #eef4ff; color: #1b2140; display: grid; place-items: center; min-height: 100vh; margin: 0; }\n' +
     '  .card { background: #fff; padding: 24px 32px; border-radius: 14px; box-shadow: 0 6px 20px #0002; text-align: center; max-width: 420px; }\n' +
     '  button { font: inherit; font-size: 1.2rem; padding: 10px 22px; border-radius: 999px; border: 0; background: #1e2761; color: #fff; cursor: pointer; }\n' +
-    '</style>\n</head>\n<body>\n<div class="card">\n  <p><b>You asked for:</b> ' + safe + '</p>\n  <h1 id="count">0</h1>\n  <button id="add">Add one</button>\n</div>\n<script>\n' +
+    '</style>\n</head>\n<body>\n<div class="card">\n' + (assetName ? '  <img id="pic" src="asset:' + assetName + '" alt="Your picture" style="width:120px;height:120px;object-fit:cover;border-radius:12px">\n' : '') + '  <p><b>You asked for:</b> ' + safe + '</p>\n  <h1 id="count">0</h1>\n  <button id="add">Add one</button>\n</div>\n<script>\n' +
     '  // Keep the count in a variable and show it on the page\n  let count = 0;\n  document.getElementById("add").addEventListener("click", () => {\n    count += 1;\n    document.getElementById("count").textContent = count;\n  });\n</script>\n</body>\n</html>\n```';
   for (let i = 0; i < text.length; i += 60) { onText(text.slice(i, i + 60)); await sleep(15); }
   return { text, model: 'mock', usage: { input_tokens: 900 + (images ? images.length * 1500 : 0), output_tokens: 1200 }, stop_reason: 'end_turn' };

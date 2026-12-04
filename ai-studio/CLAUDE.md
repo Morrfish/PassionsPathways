@@ -14,10 +14,22 @@ Students: class code + first name/last initial + PIN (`/api/join`, `/api/signin`
 ## Builds, changes and pictures
 - First builds ask Claude for the whole file. Changes ask for small FIND/REPLACE edit blocks (`applyEdits` in `src/ai.js`), which cuts output tokens; if the edits don't apply, the server retries once as a full rewrite and the failed try is logged as `error` (not charged to the student).
 - The build panel shows a live cost estimate (`estimate()` in `js/studio.js`); its prices must match `worker/src/ai.js`.
-- Students can attach up to 3 reference pictures (shrunk to 1024 px JPEG in the browser). They're sent to Claude before the text and kept 90 days in the `EXPORTS` KV store (`img:<usage id>:<n>`) so the teacher can see them.
+- Students can attach up to 4 reference pictures (shrunk to 1024 px JPEG in the browser). They're sent to Claude before the text and kept 90 days in the `EXPORTS` KV store (`img:<usage id>:<n>`) so the teacher can see them.
+
+## Student helpers
+- Pictures are **Guide** (Claude only looks) or **In my app**. In-app pictures are saved per app in the `assets` table as photo1, photo2, … (max 8); the app's code refers to them as `asset:photoN`, which keeps the code small and changes cheap. `inlineAssets` (server) swaps in the real pictures for downloads, exports and the teacher's views; `withAssets` (`js/studio.js`) does it for the student preview. Copies carry their pictures.
+- The build rules ask Claude for detailed SVG art (shading, outlines, details) instead of plain shapes.
+- The preview reports JavaScript errors to the studio with `postMessage` (one-line script added by `lockDown` in `js/preview.js`); the studio shows them with a **Fix it** button that fills in a request. Preview sizes: computer, tablet (820 px), phone (390 px).
+- New apps take Claude's `<title>` as their name on the first build, only while still named after the template. Students rename by clicking the name.
+- **Make a copy** (`/api/projects/:id/copy`) starts a new app from one version. Prompt drafts are saved per app in `localStorage`; Ctrl+Enter builds.
+- The teacher's **Message for students** (`settings.announcement`) shows at the top of every studio.
+
+## Interrupted builds
+- If the student's page closes mid-build, Cloudflare stops the server ~30 s later, so long builds die. The studio warns before leaving, blocks switching apps while building, and asks for a screen wake lock. Streamed text is batched (~250 ms) to use less CPU (the Free plan also stops builds that use too much).
+- `sweepStale` marks builds still `running` after 10 minutes as `stopped` (0 credits). The student gets "Put my request back"; the teacher gets **Run again** in Activity (`/api/admin/rerun/:usageId`): same prompt and model on the student's app, cost covered by the teacher, then the old row becomes `rerun`. Test: `node tests/rerun.mjs`.
 
 ## Credits and bonus credits
-- `usage.credits` is the real cost of each call. `usage.bonus_credits` is the part of it paid from bonus credits (set in `finishUsage`: whatever goes beyond the student's normal daily/weekly room). Daily and weekly limits count `credits - bonus_credits`; `error` rows count for nothing.
+- `usage.credits` is the real cost of each call. `usage.bonus_credits` is the part of it paid from bonus credits (set in `finishUsage`: whatever goes beyond the student's normal daily/weekly room). `usage.covered_credits` is the part the teacher covers: reading reference pictures (`imageCredits` in `src/ai.js`, about width x height / 750 tokens each). Daily and weekly limits count `credits - bonus_credits - covered_credits`; `error` rows count for nothing. `versions.credits` is what the student was charged. Test: `node tests/pictures.mjs`.
 - Bonus requests (`bonus_requests`): `bonus_amount` credits each, `bonus_per_month` per calendar month in the school time zone; denied requests don't count toward the monthly number. Test: `node tests/bonus.mjs`.
 
 ## Exports
@@ -36,7 +48,7 @@ Test mode needs no API key (`MOCK_AI`, `DEV_LOGIN`; teacher password `test-teach
 ```
 cd worker && npm install && npm run db:init:local && npm run dev   # terminal 1
 python3 -m http.server 8080                                         # terminal 2, from ai-studio/
-node tests/e2e.mjs                                                  # 28 checks, needs Playwright
+node tests/e2e.mjs                                                  # 37 checks, needs Playwright
 ```
 
 ## Good next tasks

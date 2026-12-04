@@ -58,7 +58,8 @@ CREATE TABLE IF NOT EXISTS usage (
   credits REAL NOT NULL DEFAULT 0,
   day TEXT NOT NULL,               -- local date, YYYY-MM-DD
   week TEXT NOT NULL,              -- local date of that week's Monday
-  bonus_credits REAL NOT NULL DEFAULT 0, -- part of `credits` paid from approved bonus credits
+  bonus_credits REAL NOT NULL DEFAULT 0,
+  covered_credits REAL NOT NULL DEFAULT 0, -- part of `credits` the teacher covers (reading reference pictures) -- part of `credits` paid from approved bonus credits
   images INTEGER NOT NULL DEFAULT 0,  -- reference pictures sent (kept in the EXPORTS store as img:<id>:<n>)
   created_at INTEGER NOT NULL
 );
@@ -115,3 +116,12 @@ CREATE TABLE IF NOT EXISTS bonus_requests (
 );
 CREATE INDEX IF NOT EXISTS bonus_email_month ON bonus_requests(email, month);
 CREATE INDEX IF NOT EXISTS bonus_status ON bonus_requests(status, created_at);
+  id TEXT PRIMARY KEY,
+  project_id TEXT NOT NULL,
+  email TEXT NOT NULL,
+  name TEXT NOT NULL,            -- photo1, photo2, ... used in the app as asset:photo1
+  media_type TEXT NOT NULL,
+  data TEXT NOT NULL,            -- base64
+  created_at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS assets_project ON assets(project_id, name);

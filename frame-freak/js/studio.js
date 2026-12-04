@@ -8,6 +8,7 @@ import { FaceRig, defaultFace, EYE_STYLE_LABELS, MOUTH_STYLE_LABELS, BROW_STYLES
 import { textTimeline, alignedTimeline, voicedFrames, vocalFrames, VISEMES, VISEME_SHORT } from './visemes.js';
 import { partsOf, openPartsEditor, getDecoded } from './parts.js';
 import { Timeline } from './timeline.js';
+import { SHOT_TYPES, newShot, cameraAt } from './camshots.js';
 import { saveProject, openBundle } from './project.js';
 import * as YT from './youtube.js';
 import { resetPartsCache } from './parts.js';
@@ -30,6 +31,7 @@ function newSceneData(name = 'My scene') {
   return {
     id: DB.uid(), name, created: Date.now(), updated: Date.now(),
     backdrop: 'room', wall: '', floor: '', bgImage: null, lighting: 'sunny', lightDir: 0.3,
+    floorImage: null, floorTile: 4, bgFit: 'fit', bgSize: 12, bgY: 0, hideProps: false, shots: [], camLines: 2,
     camMove: 'none', stopMotion: true, fps: 12, boil: true, duration: 10, loop: true, exportSize: 'yt1080',
     camera: { pos: CAMS.front.pos, tgt: CAMS.front.tgt }, cast: [], clips: [],
     brandLogo: true, titleCard: true, endCard: true, overlays: [], tracks: {}, loopIn: null, loopOut: null,
@@ -60,6 +62,7 @@ export class Studio {
     const cam = this.camera = new THREE.PerspectiveCamera(35, 16 / 9, 0.1, 200);
     cam.position.set(...CAMS.front.pos);
     const orbit = this.orbit = new OrbitControls(cam, r.domElement);
+    orbit.addEventListener('start', () => { this.camUser = true; });
     orbit.target.set(...CAMS.front.tgt); orbit.enableDamping = true; orbit.maxPolarAngle = Math.PI * 0.495;
     const tc = this.transform = new TransformControls(cam, r.domElement);
     tc.setSize(0.8);
@@ -113,11 +116,24 @@ export class Studio {
     $('#backdrop').onchange = e => { this.data.backdrop = e.target.value; this.data.wall = ''; this.data.floor = ''; this.applySet(); this.dirty(); };
     $('#wallColor').oninput = e => { this.data.wall = e.target.value; this.applySet(); this.dirty(); };
     $('#floorColor').oninput = e => { this.data.floor = e.target.value; this.applySet(); this.dirty(); };
-    $('#bgImage').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; this.data.bgImage = f; this.data.backdrop = 'custom'; $('#backdrop').value = 'custom'; await this.applySet(); this.dirty(); };
+    $('#bgImage').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; this.data.bgImage = f; await this.applySet(); this.dirty(); toast('Background picture added. Use the size and fit options to adjust it.'); };
+    $('#floorImage').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; this.data.floorImage = f; await this.applySet(); this.dirty(); toast('Floor picture added. Change “Tile size” to make the pattern bigger or smaller.'); };
+    $('#bgClear').onclick = async () => { this.data.bgImage = null; await this.applySet(); this.dirty(); };
+    $('#floorClear').onclick = async () => { this.data.floorImage = null; await this.applySet(); this.dirty(); };
+    let setTimer;
+    const setLater = () => { clearTimeout(setTimer); setTimer = setTimeout(() => { this.applySet(); this.dirty(); }, 120); };
+    $('#bgFit').onchange = e => { this.data.bgFit = e.target.value; setLater(); };
+    $('#bgSize').oninput = e => { this.data.bgSize = +e.target.value; setLater(); };
+    $('#bgY').oninput = e => { this.data.bgY = +e.target.value; setLater(); };
+    $('#floorTile').oninput = e => { this.data.floorTile = +e.target.value; $('#floorStretch').checked = false; setLater(); };
+    $('#floorStretch').onchange = e => { this.data.floorTile = e.target.checked ? 0 : 4; setLater(); this.syncSetPanel(); };
+    $('#hideProps').onchange = e => { this.data.hideProps = e.target.checked; setLater(); };
     $('#lighting').onchange = e => { this.data.lighting = e.target.value; this.applyLights(); this.dirty(); };
     $('#lightDir').oninput = e => { this.data.lightDir = +e.target.value; this.applyLights(); this.dirty(); };
     $$('#camPresets button').forEach(b => b.onclick = () => this.camPreset(b.dataset.cam));
     $('#camMove').onchange = e => { this.data.camMove = e.target.value; this.dirty(); };
+    $('#addCamKey').onclick = () => this.addShot('still');
+    $('#camZoom').oninput = e => { this.camera.fov = +e.target.value; this.camera.updateProjectionMatrix(); this.camUser = true; };
     $('#stopMotion').onchange = e => { this.data.stopMotion = e.target.checked; this.dirty(); };
     $('#smFps').onchange = e => { this.data.fps = +e.target.value; this.dirty(); };
     $('#boil').onchange = e => { this.data.boil = e.target.checked; this.dirty(); };
@@ -220,6 +236,9 @@ export class Studio {
     this.data = { ...newSceneData(), ...d };
     if (!Array.isArray(this.data.overlays)) this.data.overlays = [];
     if (!this.data.tracks) this.data.tracks = {};
+    if (!Array.isArray(this.data.shots)) this.data.shots = [];
+    if (!this.data.camLines) this.data.camLines = 2;
+    this.selShot = null;
     this.selOverlay = null; this.ovEditor && this.ovEditor.select(null);
     localStorage.setItem('clay-scene', id);
     for (const i of [...this.instances]) this.removeInstance(i, true);
@@ -254,7 +273,7 @@ export class Studio {
   }
   snapshotString() {
     this.readTransform();
-    return JSON.stringify({ cast: this.instances.map(i => i.d), clips: this.data.clips, overlays: this.data.overlays, tracks: this.data.tracks });
+    return JSON.stringify({ cast: this.instances.map(i => i.d), clips: this.data.clips, overlays: this.data.overlays, tracks: this.data.tracks, shots: this.data.shots, camLines: this.data.camLines });
   }
   pushHistory() {
     if (this.loading || this.restoring || !this.history) return;
@@ -285,6 +304,9 @@ export class Studio {
     this.data.clips = snap.clips;
     this.data.overlays = snap.overlays || [];
     this.data.tracks = snap.tracks || this.data.tracks;
+    this.data.shots = snap.shots || [];
+    this.data.camLines = snap.camLines || 2;
+    this.selShot = null;
     if (this.selOverlay) { this.selOverlay = this.data.overlays.find(o => o.id === this.selOverlay.id) || null; this.ovEditor.select(this.selOverlay); }
     this.select(this.instances.find(i => i.d.uid === selUid) || null);
     this.renderCast(); this.renderClips();
@@ -309,11 +331,26 @@ export class Studio {
   async applySet() {
     const d = this.data;
     for (const c of [...this.backdrop.children]) this.backdrop.remove(c);
-    let image = null;
-    if (d.backdrop === 'custom' && d.bgImage) { try { image = await IP.blobToImage(d.bgImage); } catch (e) { /* ignore */ } }
-    this.backdrop.add(buildBackdrop(d.backdrop, { wall: d.wall, floor: d.floor, image }));
+    const load = async (blob) => {
+      if (!blob) return null;
+      if (this.picCache?.blob === blob) return this.picCache.img;
+      this.picCache2 = this.picCache2 || new Map();
+      if (this.picCache2.has(blob)) return this.picCache2.get(blob);
+      try { const img = await IP.blobToImage(blob); this.picCache2.set(blob, img); return img; } catch (e) { return null; }
+    };
+    const image = await load(d.bgImage), floorImage = await load(d.floorImage);
+    this.backdrop.add(buildBackdrop(d.backdrop, { wall: d.wall, floor: d.floor, image, floorImage, floorTile: d.floorTile, bgFit: d.bgFit, bgSize: d.bgSize, bgY: d.bgY, hideProps: d.hideProps }));
+    this.syncSetPanel();
     const defaults = { room: ['#efe1bb', '#b98658'], meadow: ['#9fd3f0', '#6db54a'], stage: ['#7a1424', '#8a5a34'], studio: ['#dfe7ef', '#dfe7ef'], night: ['#1b2350', '#2a3d6b'], custom: ['#ffffff', '#c7a27a'] }[d.backdrop];
     $('#wallColor').value = d.wall || defaults[0]; $('#floorColor').value = d.floor || defaults[1];
+  }
+  syncSetPanel() {
+    const d = this.data;
+    $('#bgPicRow').classList.toggle('has', !!d.bgImage); $('#floorPicRow').classList.toggle('has', !!d.floorImage);
+    $('#bgOpts').classList.toggle('hidden', !d.bgImage); $('#floorOpts').classList.toggle('hidden', !d.floorImage);
+    $('#bgFit').value = d.bgFit || 'fit'; $('#bgSize').value = d.bgSize ?? 12; $('#bgY').value = d.bgY ?? 0;
+    $('#floorTile').value = d.floorTile ?? 4; $('#floorStretch').checked = (d.floorTile ?? 4) === 0;
+    $('#hideProps').checked = !!d.hideProps;
   }
   applyLights() {
     const P = applyLighting(this.lights, this.data.lighting);
@@ -335,6 +372,7 @@ export class Studio {
     } else { pos = new THREE.Vector3(...CAMS[name].pos); tgt = new THREE.Vector3(...CAMS[name].tgt); }
     if (instant) { this.camera.position.copy(pos); this.orbit.target.copy(tgt); return; }
     this.camAnim = { from: this.camera.position.clone(), fromT: this.orbit.target.clone(), pos, tgt, k: 0 };
+    this.camUser = true;
     this.dirty();
   }
 
@@ -536,7 +574,9 @@ export class Studio {
       this.camera.position.lerpVectors(a.from, a.pos, k); this.orbit.target.lerpVectors(a.fromT, a.tgt, k);
       if (a.k >= 1) this.camAnim = null;
     }
-    if (this.playing && this.camRest && d.camMove !== 'none') {
+    const shotsOn = d.shots && d.shots.length;
+    if (shotsOn && (this.playing || (!this.camUser && !this.camAnim)) && this.applyShots(this.t)) { /* a camera shot is driving the view */ }
+    else if (this.playing && this.camRest && d.camMove !== 'none') {
       const p = this.camRest.pos, g = this.camRest.tgt, u = Math.min(1, this.t / d.duration), t = this.t;
       const pos = p.clone(), tgt = g.clone();
       if (d.camMove === 'push') pos.lerp(g, 0.35 * u);
@@ -680,11 +720,45 @@ export class Studio {
     (v.requestFullscreen || v.webkitRequestFullscreen || (() => Promise.reject())).call(v).catch(() => this.setBigView(true));
   }
 
+  // ================= camera shots (blocks on camera lines) =================
+  currentView() { return { pos: this.camera.position.toArray(), tgt: this.orbit.target.toArray(), fov: this.camera.fov }; }
+  headOf(uid) {
+    const i = this.instances.find(x => x.d.uid === uid); if (!i) return null;
+    const p = new THREE.Vector3(); i.motion.getWorldPosition(p);
+    p.y += i.info.height * i.root.scale.y * 0.75;
+    return p;
+  }
+  // kind: one of SHOT_TYPES. Goes on the given line (or the top line) at the given time (or the playhead).
+  addShot(kind, line, start) {
+    const d = this.data;
+    if (line == null) line = d.shots.some(s => s.line === 0) ? Math.min(d.camLines - 1, 1) : 0;
+    const target = (kind === 'closeup' || kind === 'follow') ? (this.selected || this.instances[0])?.d.uid : '';
+    if ((kind === 'closeup' || kind === 'follow') && !target) { toast('Add a character first — this shot follows one.'); return null; }
+    const sh = newShot(kind, line, start ?? this.t, this.currentView(), target);
+    // the first shot on Camera 1 runs to the end of the scene (it's usually the main view)
+    if (line === 0 && !d.shots.some(s => s.line === 0)) { if (start == null || sh.start < 1) sh.start = 0; sh.len = Math.max(2, d.duration - sh.start); }
+    d.shots.push(sh);
+    this.selShot = sh; this.camUser = false;
+    this.renderClips(); this.dirty();
+    toast(`${SHOT_TYPES[kind].icon} ${SHOT_TYPES[kind].label} added on Camera ${line + 1}. Drag it to move, pull its edges to change how long it runs.`, 4500);
+    return sh;
+  }
+  removeShot(sh) { this.data.shots = this.data.shots.filter(x => x !== sh); if (this.selShot === sh) this.selShot = null; this.renderClips(); this.dirty(); }
+  applyShots(t) {
+    const p = cameraAt(this.data.shots, t, uid => this.headOf(uid));
+    if (!p) return false;
+    this.camera.position.copy(p.pos); this.orbit.target.copy(p.tgt);
+    if (Math.abs(this.camera.fov - p.fov) > 0.01) { this.camera.fov = p.fov; this.camera.updateProjectionMatrix(); }
+    this.camera.lookAt(p.tgt);
+    return true;
+  }
+
   // ================= timeline helpers =================
   async loadParts() { this.parts.eyes = await partsOf('eyes'); this.parts.mouth = await partsOf('mouth'); if (this.selected) this.renderInspector(); }
   seek(t) {
     if (this.playing) this.stop();
     this.t = Math.max(0, Math.min(t, Math.max(this.data.duration, 600)));
+    this.camUser = false;
     $('#scrub').value = this.t;
   }
   clipRate(c) { const inst = this.instances.find(i => i.d.uid === c.who); return FX_RATE[inst?.d.voiceFx] || 1; }
@@ -917,7 +991,7 @@ export class Studio {
     this.playing = true;
     if ($('#vbAuto').checked && !this.bigView && !document.fullscreenElement) this.setBigView(true, true);
     $('#vbPlay').textContent = '■';
-    if (this.data.camMove !== 'none') this.orbit.enabled = false;
+    if (this.data.camMove !== 'none' || this.data.shots.length) this.orbit.enabled = false;
     $('#playBtn').textContent = '■ Stop';
   }
 
@@ -926,7 +1000,8 @@ export class Studio {
     if (!this.playing) return;
     this.playing = false;
     this.orbit.enabled = true;
-    if (this.camRest) { this.camera.position.copy(this.camRest.pos); this.orbit.target.copy(this.camRest.tgt); this.camRest = null; }
+    if (this.camRest && !this.data.shots.length) { this.camera.position.copy(this.camRest.pos); this.orbit.target.copy(this.camRest.tgt); }
+    this.camRest = null;
     for (const i of this.instances) i.jit = null;
     $('#playBtn').textContent = '▶ Play';
     $('#vbPlay').textContent = '▶';
@@ -1268,6 +1343,7 @@ export class Studio {
     if ((e.ctrlKey || e.metaKey) && (e.key === 'y' || e.key === 'Y')) { e.preventDefault(); this.redo(); return; }
     if (e.code === 'Space') { e.preventDefault(); $('#playBtn').click(); return; }
     if (e.key === 'Home') { $('#toStart').click(); return; }
+    if ((e.key === 'k' || e.key === 'K') && !e.ctrlKey && !e.metaKey) { e.preventDefault(); this.addShot('still'); return; }
     if ((e.key === 'f' || e.key === 'F') && !e.ctrlKey && !e.metaKey) { e.preventDefault(); if (e.shiftKey) this.toggleFullscreen(); else this.setBigView(!this.bigView); return; }
     if (e.key === 'Escape' && this.bigView && !this.place && !this.selected && !this.selOverlay) { this.setBigView(false); return; }
     if (e.key === 'Escape') { if (this.place) this.setPlace(null); else this.select(null); return; }

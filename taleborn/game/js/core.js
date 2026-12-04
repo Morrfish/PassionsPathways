@@ -57,16 +57,41 @@ window.TB = window.TB || {};
   TB.clearKeys = () => { queue.length = 0; };
 
   // ---------- assets ----------
+  // One Image per url, made once. (Preloading used to swap in a fresh Image for a url that was already
+  // loading or loaded, so for a moment the art looked missing and the drawn circle stand-ins showed.)
   const imgCache = {};
+  const getImg = (url) => {
+    let im = imgCache[url];
+    if (!im) { im = new Image(); im.onerror = () => { im.bad = true; }; im.src = url; imgCache[url] = im; }
+    return im;
+  };
   TB.img = function (url) {
     if (!url) return null;
-    if (!imgCache[url]) { const im = new Image(); im.src = url; imgCache[url] = im; }
-    const im = imgCache[url];
+    const im = getImg(url);
     return im.complete && im.naturalWidth ? im : null;
   };
-  TB.preload = (urls) => Promise.all(urls.filter(Boolean).map((u) => new Promise((res) => {
-    const im = new Image(); im.onload = im.onerror = () => res(); im.src = u; imgCache[u] = im;
-  })));
+  // still on its way (not loaded, not failed): draw nothing yet rather than a stand-in (owner 2026-12-03)
+  TB.imgLoading = (url) => { if (!url) return false; const im = getImg(url); return !im.bad && !(im.complete && im.naturalWidth); };
+  TB.preload = (urls, onProgress) => {
+    const list = urls.filter(Boolean);
+    let done = 0;
+    return Promise.all(list.map((u) => new Promise((res) => {
+      const im = getImg(u);
+      const fin = () => { done++; if (onProgress) onProgress(done, list.length); res(); };
+      if (im.complete || im.bad) fin();
+      else { im.addEventListener("load", fin, { once: true }); im.addEventListener("error", fin, { once: true }); }
+    })));
+  };
+  // load a big list quietly, a few at a time, so art the screen needs right now is never stuck behind it
+  TB.backgroundLoad = function (urls, lanes) {
+    const list = urls.filter((u) => u && !imgCache[u]);
+    let i = 0;
+    const next = () => { if (i < list.length) TB.preload([list[i++]]).then(next); };
+    for (let k = 0; k < (lanes || 3); k++) next();
+  };
+  // wait for art, but never longer than ms (a slow phone still gets into the game)
+  TB.waitArt = (urls, ms, onProgress) => Promise.race([TB.preload(urls, onProgress), new Promise((r) => setTimeout(r, ms || 8000))]);
+  TB.artLoaded = (urls) => urls.filter(Boolean).every((u) => !TB.imgLoading(u));
 
   // ---------- drawing helpers ----------
   TB.rr = function (x, y, w, h, r, fill, stroke, lw) {
@@ -93,6 +118,7 @@ window.TB = window.TB || {};
   TB.drawCreature = function (species, kind, x, y, size, flip, alpha) {
     const url = TB.spriteUrl(species, kind === "follow" ? "follow" : kind);
     const im = TB.img(url);
+    if (!im && TB.imgLoading(url)) return; // art on its way: no circle stand-in
     ctx.save(); ctx.globalAlpha = alpha === undefined ? 1 : alpha;
     if (im) {
       if (flip) { ctx.translate(x + size, y); ctx.scale(-1, 1); ctx.drawImage(im, 0, 0, size, size); }
@@ -116,7 +142,8 @@ window.TB = window.TB || {};
     ctx.restore();
   };
   TB.drawIcon = function (species, x, y, size, frame) {
-    const im = TB.img(TB.spriteUrl(species, "icon"));
+    const url = TB.spriteUrl(species, "icon"), im = TB.img(url);
+    if (!im && TB.imgLoading(url)) return;
     if (im) { const fw = im.naturalWidth / 2; ctx.drawImage(im, (frame || 0) * fw, 0, fw, im.naturalHeight, x, y, size, size); }
     else TB.drawCreature(species, "front", x, y, size);
   };
@@ -176,7 +203,7 @@ window.TB = window.TB || {};
       }
       left -= ln.length + 1;
     });
-    if (speaker && TB.drawPortrait) TB.drawPortrait(speaker, x + w - 300, y - 290, 260);
+    if (speaker && TB.drawPortrait) TB.drawPortrait(speaker, x + w - 300, y - 290, 260, "left"); // box sits on the right, so the speaker looks left, into the screen
     if (speaker) {
       ctx.font = "800 34px " + TB.FONT;
       const tw = ctx.measureText(speaker).width + 60;
@@ -291,37 +318,7 @@ window.TB = window.TB || {};
   };
   // the rival is "Sage" in every script line; the player can rename them at the start (owner 2026-11-29)
   TB.rivalName = () => (TB.S && TB.S.rivalName) || "Sage";
-  TB.save = function () {
-    try { localStorage.setItem("taleborn_save_v1", JSON.stringify(TB.S)); return true; } catch (e) { return false; }
-  };
-  TB.load = function () {
-    try { const s = localStorage.getItem("taleborn_save_v1"); if (s) { TB.S = JSON.parse(s); if (TB.ensureStyle) TB.ensureStyle(); return true; } } catch (e) { /* none */ }
-    return false;
-  };
-  // Save backup (owner 2026-11-30: progress was lost when the phone made her reinstall). The code is the
-  // whole save as text; it is copied to the clipboard and can be pasted back on the title screen.
-  TB.exportSave = async function () {
-    TB.save();
-    const code = "TALEBORN1:" + btoa(unescape(encodeURIComponent(JSON.stringify(TB.S))));
-    try { await navigator.clipboard.writeText(code); return true; } catch (e) { /* try the old way */ }
-    try {
-      const ta = document.createElement("textarea"); ta.value = code; document.body.appendChild(ta); ta.select();
-      const ok = document.execCommand("copy"); ta.remove(); return ok;
-    } catch (e) { return false; }
-  };
-  TB.importSave = async function () {
-    let code = null;
-    try { code = await navigator.clipboard.readText(); } catch (e) { /* ask instead */ }
-    if (!code || code.indexOf("TALEBORN1:") < 0) code = window.prompt("Paste your Taleborn save code here:", "");
-    if (!code) return false;
-    try {
-      const S = JSON.parse(decodeURIComponent(escape(atob(code.trim().replace(/^.*TALEBORN1:/, "")))));
-      if (!S || !Array.isArray(S.party)) return false;
-      localStorage.setItem("taleborn_save_v1", JSON.stringify(S));
-      return true;
-    } catch (e) { return false; }
-  };
-  TB.hasSave = () => { try { return !!localStorage.getItem("taleborn_save_v1"); } catch (e) { return false; } };
+  // TB.save / TB.load / TB.hasSave and save export/import live in savefile.js (real save files).
   TB.healParty = () => TB.S.party.forEach((m) => { m.hp = m.maxhp; m.moves.forEach((mv) => { mv.pp = TB.MOVES[mv.id].pp; }); m.status = null; });
 
   // ---------- main loop ----------
@@ -343,4 +340,15 @@ window.TB = window.TB || {};
     for (let i = start; i < TB.scenes.length; i++) TB.scenes[i].draw();
   }
   TB.startLoop = () => requestAnimationFrame(frame);
+  // a calm loading screen (used while art loads, instead of showing drawn stand-ins); p = 0..1 or null
+  TB.drawLoading = function (t, p) {
+    const g = ctx.createLinearGradient(0, 0, 0, TB.H); g.addColorStop(0, "#ffd6e6"); g.addColorStop(1, "#d6ecff");
+    ctx.fillStyle = g; ctx.fillRect(0, 0, TB.W, TB.H);
+    const dots = ".".repeat(1 + Math.floor((t || 0) * 2.5) % 3);
+    TB.text("Loading" + dots, TB.W / 2 - 110, TB.H / 2 - 60, 56, "#3a2a48", "left", 900);
+    if (p !== undefined && p !== null) {
+      TB.rr(TB.W / 2 - 320, TB.H / 2 + 30, 640, 36, 18, "#fffaf2", "#3a2a48", 5);
+      if (p > 0) TB.rr(TB.W / 2 - 314, TB.H / 2 + 36, Math.max(24, 628 * Math.min(1, p)), 24, 12, "#e0507a");
+    }
+  };
 })(window.TB);
