@@ -19,8 +19,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 .home-head{padding:22px 20px 6px;text-align:center}
 .logo{margin:0;line-height:0}
 .logo img{width:min(440px,82vw);height:auto;filter:drop-shadow(0 6px 10px #9a4f7426)}
-.bar-logo{height:52px;width:auto;flex:none;margin:-4px 0}
-@media (max-width:620px){.bar-logo{height:32px;margin:0}
+.bar-logo{height:44px;width:auto;flex:none;filter:drop-shadow(0 2px 2px #0002)}
+@media (max-width:620px){.bar-logo{height:34px}
   .topbar{gap:5px;padding-left:6px;padding-right:6px}
   .lcd{gap:5px;padding:6px 8px}.lcd-code{font-size:15px}.lcd-left{font-size:12px}.lcd-word{display:none}.lcd{flex:none}
   .icon-btn{width:36px}}
