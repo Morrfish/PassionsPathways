@@ -118,5 +118,38 @@
 
   const TIERS = [[0.015, 'Speck'], [0.06, 'Bug'], [0.3, 'Critter'], [1.2, 'Beast'], [2.5, 'Apex'], [10, 'Giant'], [40, 'Colossus'], [110, 'Titan'], [1e9, 'World-Eater']];
 
-  window.GAMEDATA = { ABILITIES, SPECIES, LEVELS, TIERS };
+  // stars, collectibles and the style collection
+  const EXTRAS = {
+    par: { lab: 240, city: 360, jungle: 360, museum: 420, metro: 600 },
+    hats: [
+      { id: 'goggles', level: 'lab', name: 'Lab Goggles', icon: '🥽', how: 'Find all 3 DNA vials in The Lab' },
+      { id: 'cap', level: 'city', name: 'Street Cap', icon: '🧢', how: 'Find all 3 DNA vials in The City' },
+      { id: 'flowers', level: 'jungle', name: 'Flower Crown', icon: '🌺', how: 'Find all 3 DNA vials in The Jungle' },
+      { id: 'crown', level: 'museum', name: 'Royal Crown', icon: '👑', how: 'Find all 3 DNA vials in The Museum' },
+      { id: 'veins', level: 'metro', name: 'Glowing Veins', icon: '⚡', how: 'Find all 3 DNA vials in The Metropolis' },
+      { id: 'halo', level: 'vr', name: 'Neon Halo', icon: '😇', how: 'Reach Stage 3 in the VR Arena' },
+    ],
+    skins: [
+      { id: 'navy', name: 'Classic Navy', color: 0x1c2438 },
+      { id: 'toxic', level: 'lab', name: 'Toxic Green', color: 0x1a4a12, how: 'Absorb every creature in The Lab' },
+      { id: 'crimson', level: 'city', name: 'Crimson', color: 0x4a0a12, how: 'Absorb every creature in The City' },
+      { id: 'emerald', level: 'jungle', name: 'Jungle Emerald', color: 0x0a3a2e, how: 'Absorb every creature in The Jungle' },
+      { id: 'royal', level: 'museum', name: 'Royal Purple', color: 0x2e0e50, how: 'Absorb every creature in The Museum' },
+      { id: 'gold', level: 'metro', name: 'Molten Gold', color: 0x6a4a08, how: 'Absorb every creature in The Metropolis' },
+    ],
+    bosses: {
+      lab: { id: 'scientist', name: 'Dr. Helix', size: 1.8, hp: 8, attack: 'freeze', intro: 'The head scientist is back with a freeze-spray. Dodge the ice blasts and hit Dr. Helix with your form action (F) or a tentacle grab!' },
+      city: { id: 'cop', name: 'Animal Control', size: 1.9, hp: 9, attack: 'net', tint: 0x6a7a3a, intro: 'Animal Control is here with a net gun! Don\'t get netted — hit back with F or a tentacle grab.' },
+      jungle: { id: 'croc', name: 'King Croc', size: 5.5, hp: 10, attack: 'charge', intro: 'The King Croc charges in a straight line. Dodge it and it slams into walls — hit it while it\'s dizzy for double damage!' },
+      museum: { id: 'guard', name: 'Guard-Bot 9000', size: 6, hp: 12, attack: 'laser', metal: true, intro: 'The museum\'s security robot fires laser bolts. Keep moving and strike back!' },
+      metro: { id: 'heli', name: 'Army Gunship', size: 36, hp: 14, attack: 'missile', at: 22, intro: 'An Army Gunship is shielding the Sky Tower! Missiles incoming — take it down before you can absorb the tower.' },
+    },
+    wanted: {
+      city: { witness: ['chihuahua', 'cat', 'dog', 'pigeon', 'squirrel'], heat: 0.55, hunters: [[1, 'cop'], [2, 'cop'], [3, 'police'], [4, 'cop', 'swat'], [5, 'cop', 'swat']] },
+      museum: { witness: ['kid', 'visitor', 'scientist', 'janitor', 'guard'], heat: 0.6, hunters: [[1, 'guard'], [2, 'cop'], [3, 'cop', 'swat'], [4, 'cop', 'swat'], [5, 'guard', 'swat']] },
+      metro: { witness: ['person', 'cop', 'car', 'taxi', 'police', 'bus', 'truck'], heat: 0.4, hunters: [[1, 'cop'], [1, 'police'], [2, 'police'], [3, 'cop', 'swat'], [3, 'tank'], [4, 'tank'], [5, 'heli']] },
+    },
+  };
+
+  window.GAMEDATA = { ABILITIES, SPECIES, LEVELS, TIERS, EXTRAS };
 })();

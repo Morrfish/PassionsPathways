@@ -23,8 +23,46 @@ You're a dark navy goo: a puddle with droplets, strands of tendril rising to a h
 - A **robot vacuum** patrols the lab floor.
 - After a hit you're invincible for a moment. Sprint (Shift) to escape a chaser.
 
+## Bosses
+Each story level ends with a boss once you reach the size goal. It must be beaten before the exit opens. Hit it with your form action (**F** / click) or a tentacle grab. When it reaches 0 HP you absorb it and take its form.
+- **Lab — Dr. Helix:** fires freeze-spray, which slows you.
+- **City — Animal Control:** fires a net gun, which stuns you.
+- **Jungle — King Croc:** charges in a straight line. Make it hit a wall and it gets dizzy, which means double damage.
+- **Museum — Guard-Bot 9000:** fires laser bolts.
+- **Metropolis — Army Gunship:** fires missiles. It shields the Sky Tower until it falls.
+
+Below half health, a boss attacks faster and fires three shots at once.
+
+## Wanted level
+In the City, Museum and Metropolis, eating where people (or pets) can see raises your **WANTED** stars. More stars bring more hunters: police, then police cars, then SWAT, then tanks, and finally a helicopter. To lose them, stay out of sight for a few seconds or sit on a floor vent ⬛.
+
+## Extras
+- **Feeding frenzy:** eat things quickly in a row for a combo. Each combo step adds bonus growth.
+- **Form actions (F / left-click):**
+  - 🌀 Tentacle lash
+  - ☄️ Dive bomb (flight)
+  - 👅 Sticky tongue (leap)
+  - 🐾 Pounce (dash)
+  - 🕸️ Web shot (cling)
+  - 💥 Ground smash (brute)
+- **Tentacle grab (right-click / C):** grapple onto a wall and swing to it, or yank a creature in.
+- **Split (X):** a quarter of your goo breaks off as a mini-blob that you control. Press X again, or wait 20 s, and the big body merges back.
+- **Photo mode (O):**
+  - orbit with drag or the arrows, zoom with W/S;
+  - change the filter with F/Q (Normal, Noir, Vintage, Comic, Neon, Dream);
+  - Space saves a PNG.
+- **1st / 3rd person (V).**
+- **Secrets:** each level hides 3 DNA vials 🧪 and a fast-running golden creature 🌟. These unlock hats, shown under Style in the pause menu or title screen.
+- **Stars:** each level awards up to 3 ★: finish it, beat the par time, and never get hurt.
+- **Hall of Forms:** absorbing every creature from a level unlocks a new goo color.
+- **2 Players ⚔️ (title screen):** split-screen in the VR Arena on one keyboard.
+  - P1: WASD, mouse, Space, left Shift, F.
+  - P2: ↑↓ to move, ←→ to turn, Enter, right Shift, and /.
+  - A blob 25 % bigger than the other can eat it. Whoever is biggest after 3:00 wins.
+
 ## Controls
 - **WASD** move · **Mouse** turn & look (the pointer locks when you start or resume; click the game to lock it again) · **Wheel** zoom
+- **F / left-click** form action · **Right-click / C** tentacle grab · **V** 1st/3rd person · **X** split · **O** photo mode
 - No mouse? **← →** turn and face · **↑ ↓** tilt the camera
 - **Space** jump · walk into any wall to **climb** it
 - **Shift** sprint
