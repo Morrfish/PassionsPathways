@@ -535,7 +535,7 @@ Grandpa Wren gives the starter. Professor Inkwell gives the Lorebook and teaches
 
 **Result:** sets `GRANDPA_STORY`, `OPENING_SEEN`, `STARTER`, `STARTER_CHOSEN`, `FIRST_REALM`, `RIVAL_STARTER`. The picture book stays on the bakery shelf; examine it any time to replay panels 1 to 8.
 
-**Art note:** panels 1 to 8 are full-screen storybook illustrations (prompts `OPN-01` to `OPN-08` in `WORLD_ART_PROMPTS.md`, Section 9). The book only tells the old story. Panels `OPN-09` (the dome shatters), `OPN-10` (the Everbook tears) and `OPN-11` (the town goes blank) are shown full screen during the attack itself (PRO-M03 and PRO-M05), not in the book (owner 2026-11-30: the book mixed the old story with today's). Until the art exists, the game shows each panel as a cream page with its title.
+**Art note:** panels 1 to 8 are full-screen storybook illustrations (prompts `OPN-01` to `OPN-08` in `WORLD_ART_PROMPTS.md`, Section 9). The book only tells the old story. Panels `OPN-09` (the dome shatters), `OPN-10` (the Everbook tears) and `OPN-11` (the town goes blank) are shown full screen during the attack itself (PRO-M03 and PRO-M05), not in the book (owner 2026-11-30: the book mixed the old story with today's). In both attack panels the scholar ducking with the kids is Professor Inkwell herself (a woman, see `tools/npc_designs.py`), the Editor grips his red pen the right way round (nib down when he stands, nib leading when he slashes), and from the tear onward the lab is wrecked: glass shards, fallen dome frame, toppled candles, books and torn pages all over the floor (owner 2026-12-03). Until the art exists, the game shows each panel as a cream page with its title.
 
 ---
 

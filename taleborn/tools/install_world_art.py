@@ -22,7 +22,7 @@ What it does per kind:
   extra kits ("grid of 128 x 128 tiles": water, cliffs, plants, decor, paving, furniture, accent tiles) -> square cells,
                6 columns (5 for decor) found from the sheet's shape, each 128 x 128 (stored for later map hooks).
   building / single props     white margins trimmed, stretched to the exact tile footprint (w*128 x h*128).
-  story_moment cover-cropped to 1920 x 1080.
+  story_moment / opening  cover-cropped to 1920 x 1080.
 """
 import argparse
 import csv
@@ -269,7 +269,7 @@ def install(src, art_id, rows, dry=False, keep_bg=False):
         out, warn = Image.fromarray(rgba, "RGBA").resize((480, 720), Image.LANCZOS), []
     elif cat in ("building", "props"):
         out, warn = building(img, row)
-    elif cat in ("story_moment", "battle_bg", "map"):  # full-screen art: cover-crop to 1920 x 1080
+    elif cat in ("story_moment", "opening", "battle_bg", "map"):  # full-screen art: cover-crop to 1920 x 1080
         out, warn = moment(img)
     else:
         raise SystemExit(f"{art_id}: category '{cat}' is not handled here (creatures use process_sprites.py)")
