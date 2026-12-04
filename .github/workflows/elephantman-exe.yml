@@ -30,6 +30,8 @@ jobs:
           node-version: 20
       - name: Build the installer and the portable exe
         working-directory: elephantman/desktop
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
         run: |
           npm ci --no-audit --no-fund
           npm run build

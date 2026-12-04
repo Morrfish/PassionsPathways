@@ -12,10 +12,25 @@
   },
   "build": {
     "appId": "org.passionspathways.elephantman",
-    "files": ["main.js", "icon.png", "game/**"],
-    "directories": { "output": "dist" },
-    "win": { "target": ["nsis", "portable"], "signAndEditExecutable": false, "icon": "icon.png" },
-    "portable": { "artifactName": "Elephantman-Portable.exe" },
+    "files": [
+      "main.js",
+      "icon.png",
+      "icon.ico",
+      "game/**"
+    ],
+    "directories": {
+      "output": "dist"
+    },
+    "win": {
+      "target": [
+        "nsis",
+        "portable"
+      ],
+      "icon": "icon.ico"
+    },
+    "portable": {
+      "artifactName": "Elephantman-Portable.exe"
+    },
     "nsis": {
       "artifactName": "Elephantman-Setup.exe",
       "oneClick": false,
@@ -26,7 +41,10 @@
       "shortcutName": "Elephantman Destroys the World",
       "uninstallDisplayName": "Elephantman Destroys the World",
       "runAfterFinish": true,
-      "deleteAppDataOnUninstall": false
+      "deleteAppDataOnUninstall": false,
+      "installerIcon": "icon.ico",
+      "uninstallerIcon": "icon.ico",
+      "installerHeaderIcon": "icon.ico"
     }
   },
   "devDependencies": {

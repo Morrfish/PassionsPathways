@@ -6,7 +6,7 @@ const path = require('path');
 function createWindow() {
   const win = new BrowserWindow({
     width: 1600, height: 900, minWidth: 960, minHeight: 540, backgroundColor: '#0b0e1a',
-    title: 'Elephantman Destroys the World', icon: path.join(__dirname, 'icon.png'),
+    title: 'Elephantman Destroys the World', icon: path.join(__dirname, process.platform === 'win32' ? 'icon.ico' : 'icon.png'),
     webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true },
   });
   Menu.setApplicationMenu(null);
