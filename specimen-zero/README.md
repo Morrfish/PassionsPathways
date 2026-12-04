@@ -24,7 +24,8 @@ You're a dark navy goo: a puddle with droplets, strands of tendril rising to a h
 - After a hit you're invincible for a moment. Sprint (Shift) to escape a chaser.
 
 ## Controls
-- **WASD** move · **Mouse** look (click to lock the pointer, or drag) · **Wheel** zoom
+- **WASD** move · **Mouse** turn & look (the pointer locks when you start or resume; click the game to lock it again) · **Wheel** zoom
+- No mouse? **← →** turn and face · **↑ ↓** tilt the camera
 - **Space** jump · walk into any wall to **climb** it
 - **Shift** sprint
 - **Q / Z** cycle through every form you've absorbed · **1–5** jump to an ability form · **R** back to blob
