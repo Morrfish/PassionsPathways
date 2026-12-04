@@ -82,7 +82,83 @@ window.EM_MODELS = (function () {
     m.customProgramCacheKey = () => 'rim' + (tint || 'g');
     return m;
   }
+  // Car Fists: a crumpled car wrapped round each hand.
+  function carFist(s) {
+    const cf = new T.Group(); cf.visible = false;
+    const black = mat(0x050505, { roughness: 0.3 });
+    const crumpled = mesh(new T.DodecahedronGeometry(0.95, 1), mat(0xc0202a, { metalness: 0.65, roughness: 0.3 }), 0, 0, 0, cf);
+    const cp = crumpled.geometry.attributes.position; for (let i = 0; i < cp.count; i++) cp.setXYZ(i, cp.getX(i) * rr(0.85, 1.1), cp.getY(i) * rr(0.85, 1.1), cp.getZ(i) * rr(0.85, 1.1));
+    crumpled.geometry.computeVertexNormals(); crumpled.scale.set(1, 0.85, 1.1);
+    mesh(box(0.55, 0.28, 1.0), mat(0x9ad8ff, { metalness: 0.3, roughness: 0.1 }), 0, 0.5, 0, cf);
+    mesh(cyl(0.32, 0.32, 0.22, 12), black, 0.65 * s, -0.2, 0, cf).rotation.z = Math.PI / 2;
+    mesh(cyl(0.12, 0.12, 0.24, 8), mat(0xcccccc, { metalness: 0.9, roughness: 0.2 }), 0.65 * s, -0.2, 0, cf).rotation.z = Math.PI / 2;
+    return cf;
+  }
+
+  /* The creator's own Elephantman model (js/hero.js): one skinned mesh with a skeleton built in code.
+     It keeps the same parts as the procedural model, so the game animates either one. */
+  function heroModel() {
+    const H = window.EM_HERO;
+    const dec = s => { const b = atob(s), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u.buffer; };
+    const g = new T.BufferGeometry();
+    g.setAttribute('position', new T.BufferAttribute(new Float32Array(dec(H.pos)), 3));
+    g.setAttribute('normal', new T.BufferAttribute(new Int8Array(dec(H.nrm)), 3, true));
+    g.setAttribute('uv', new T.BufferAttribute(new Float32Array(dec(H.uv)), 2));
+    g.setAttribute('skinIndex', new T.BufferAttribute(new Uint8Array(dec(H.si)), 4));
+    g.setAttribute('skinWeight', new T.BufferAttribute(new Uint8Array(dec(H.sw)), 4, true));
+    g.setIndex(new T.BufferAttribute(new Uint16Array(dec(H.idx)), 1));
+    const tl = (src, srgb) => { const t = new T.TextureLoader().load(src); t.flipY = false; if (srgb) t.encoding = T.sRGBEncoding; t.anisotropy = 4; return t; };
+    const mr = tl(H.mrMap);
+    const material = withRim(new T.MeshStandardMaterial({ map: tl(H.map, true), normalMap: tl(H.normalMap), roughnessMap: mr, metalnessMap: mr, metalness: 0.15 }));
+    const root = new T.Group();
+    const mesh = new T.SkinnedMesh(g, material);
+    mesh.castShadow = true; mesh.frustumCulled = false;
+    root.add(mesh);
+    const bones = [], by = {};
+    H.bones.forEach(([name, parent, x, y, z]) => {
+      const b = new T.Bone(); b.name = name;
+      if (parent < 0) { b.position.set(x, y, z); mesh.add(b); }
+      else { const p = H.bones[parent]; b.position.set(x - p[2], y - p[3], z - p[4]); bones[parent].add(b); }
+      bones.push(b); by[name] = b;
+    });
+    root.updateMatrixWorld(true);
+    mesh.bind(new T.Skeleton(bones));
+    // the model stands with its arms out; the anchors bring them in to the game's resting pose
+    by['anchor-1'].rotation.z = 0.42; by['anchor1'].rotation.z = -0.42;
+    const arms = [], fists = [], carFists = [];
+    [-1, 1].forEach(s => {
+      arms.push({ sh: by['sh' + s], elbow: by['elbow' + s], side: s });
+      const f = new T.Group(); fists.push(f); root.add(f);
+      const cf = carFist(s); cf.scale.setScalar(0.85); by['hand' + s].add(cf); carFists.push(cf);
+    });
+    // Lifting pose: aim each arm so the hands meet under the held object (the model's A-pose needs this).
+    const V = (n) => { const b = H.bones[H.bones.findIndex(q => q[0] === n)]; return new T.Vector3(b[2], b[3], b[4]); };
+    const lift = [-1, 1].map(s => {
+      const A = V('sh' + s), E = V('elbow' + s), Hd = V('hand' + s);
+      const U0 = E.clone().sub(A), F0 = Hd.clone().sub(E), lu = U0.length(), lf = F0.length();
+      U0.normalize(); F0.normalize();
+      const hand = new T.Vector3(s * 0.95, 8.75, 0.75);                      // just under the held object
+      const Ud = new T.Vector3(s * 0.5, 1, 0.12).normalize();                 // elbows out a little
+      const El = A.clone().addScaledVector(Ud, lu), Fd = hand.clone().sub(El).normalize();
+      const qu = new T.Quaternion().setFromUnitVectors(U0, Ud);
+      const qf = new T.Quaternion().setFromUnitVectors(F0.clone().applyQuaternion(qu), Fd).multiply(qu);
+      const qa = new T.Quaternion().setFromEuler(by['anchor' + s].rotation);
+      return { sh: qa.clone().invert().multiply(qu), elbow: qu.clone().invert().multiply(qf), lf };
+    });
+    function liftPose(k) {
+      arms.forEach((a, i) => { a.sh.quaternion.slerp(lift[i].sh, k); a.elbow.quaternion.slerp(lift[i].elbow, k); });
+    }
+    const ears = [new T.Group(), new T.Group()];
+    const trunk = []; for (let k = 0; k < 9; k++) trunk.push(by['trunk' + k]);
+    const held = new T.Group(); held.position.set(0, 9.5, 0.75); root.add(held);
+    return {
+      root, legs: [0, 1, 2, 3].map(i => by['leg' + i]), head: by.body, ears, trunk, trunkTip: trunk[8], torso: by.torso, hd: by.hd,
+      arms, fists, carFists, held, body: by.body, tail: by.tail, rim: RIM,
+      skinned: true, liftPose, legSwing: 0.55, trunkGain: [0.15, 0.3, 0.45, 0.6, 0.7, 0.8, 0.8, 0.8, 0.8]
+    };
+  }
   function elephantman() {
+    if (window.EM_HERO) return heroModel();
     const root = new T.Group();
     const G = greenSkin(), H = hideSkin(false), HR = hideSkin(true);
     HR.map.repeat.set(2, 3); HR.bump.repeat.set(2, 3);
@@ -249,13 +325,7 @@ window.EM_MODELS = (function () {
       blob(0.48, skinDark, 0, 0, 0, 1.05, 0.88, 1.05, fist);
       for (let k = 0; k < 4; k++) blob(0.13, skin, (k - 1.5) * 0.2, -0.3, 0.32, 1, 0.9, 1, fist);   // knuckles
       blob(0.16, skin, s * -0.38, -0.05, 0.25, 0.8, 1.2, 0.9, fist);                 // thumb
-      const cf = new T.Group(); cf.position.set(0, -1.28, 0); cf.visible = false; elbow.add(cf);
-      const crumpled = mesh(new T.DodecahedronGeometry(0.95, 1), mat(0xc0202a, { metalness: 0.65, roughness: 0.3 }), 0, 0, 0, cf);
-      const cp = crumpled.geometry.attributes.position; for (let i = 0; i < cp.count; i++) cp.setXYZ(i, cp.getX(i) * rr(0.85, 1.1), cp.getY(i) * rr(0.85, 1.1), cp.getZ(i) * rr(0.85, 1.1));
-      crumpled.geometry.computeVertexNormals(); crumpled.scale.set(1, 0.85, 1.1);
-      mesh(box(0.55, 0.28, 1.0), mat(0x9ad8ff, { metalness: 0.3, roughness: 0.1 }), 0, 0.5, 0, cf);
-      mesh(cyl(0.32, 0.32, 0.22, 12), black, 0.65 * s, -0.2, 0, cf).rotation.z = Math.PI / 2;
-      mesh(cyl(0.12, 0.12, 0.24, 8), mat(0xcccccc, { metalness: 0.9, roughness: 0.2 }), 0.65 * s, -0.2, 0, cf).rotation.z = Math.PI / 2;
+      const cf = carFist(s); cf.position.set(0, -1.28, 0); elbow.add(cf);
       arms.push({ sh, elbow, side: s }); fists.push(fist); carFists.push(cf);
     });
 
