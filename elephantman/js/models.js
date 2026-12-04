@@ -131,13 +131,30 @@ window.EM_MODELS = (function () {
       const f = new T.Group(); fists.push(f); root.add(f);
       const cf = carFist(s); cf.scale.setScalar(0.85); by['hand' + s].add(cf); carFists.push(cf);
     });
+    // Lifting pose: aim each arm so the hands meet under the held object (the model's A-pose needs this).
+    const V = (n) => { const b = H.bones[H.bones.findIndex(q => q[0] === n)]; return new T.Vector3(b[2], b[3], b[4]); };
+    const lift = [-1, 1].map(s => {
+      const A = V('sh' + s), E = V('elbow' + s), Hd = V('hand' + s);
+      const U0 = E.clone().sub(A), F0 = Hd.clone().sub(E), lu = U0.length(), lf = F0.length();
+      U0.normalize(); F0.normalize();
+      const hand = new T.Vector3(s * 0.95, 8.75, 0.75);                      // just under the held object
+      const Ud = new T.Vector3(s * 0.5, 1, 0.12).normalize();                 // elbows out a little
+      const El = A.clone().addScaledVector(Ud, lu), Fd = hand.clone().sub(El).normalize();
+      const qu = new T.Quaternion().setFromUnitVectors(U0, Ud);
+      const qf = new T.Quaternion().setFromUnitVectors(F0.clone().applyQuaternion(qu), Fd).multiply(qu);
+      const qa = new T.Quaternion().setFromEuler(by['anchor' + s].rotation);
+      return { sh: qa.clone().invert().multiply(qu), elbow: qu.clone().invert().multiply(qf), lf };
+    });
+    function liftPose(k) {
+      arms.forEach((a, i) => { a.sh.quaternion.slerp(lift[i].sh, k); a.elbow.quaternion.slerp(lift[i].elbow, k); });
+    }
     const ears = [new T.Group(), new T.Group()];
     const trunk = []; for (let k = 0; k < 9; k++) trunk.push(by['trunk' + k]);
-    const held = new T.Group(); held.position.set(0, 9.4, 0.6); root.add(held);
+    const held = new T.Group(); held.position.set(0, 9.5, 0.75); root.add(held);
     return {
       root, legs: [0, 1, 2, 3].map(i => by['leg' + i]), head: by.body, ears, trunk, trunkTip: trunk[8], torso: by.torso, hd: by.hd,
       arms, fists, carFists, held, body: by.body, tail: by.tail, rim: RIM,
-      skinned: true, legSwing: 0.55, trunkGain: [0.15, 0.3, 0.45, 0.6, 0.7, 0.8, 0.8, 0.8, 0.8]
+      skinned: true, liftPose, legSwing: 0.55, trunkGain: [0.15, 0.3, 0.45, 0.6, 0.7, 0.8, 0.8, 0.8, 0.8]
     };
   }
   function elephantman() {

@@ -1196,7 +1196,8 @@ function animatePlayer(dt) {
   const flap = P.gliding || P.roarT > 0 ? Math.sin(t * 22) * 0.6 : Math.sin(t * 1.5) * 0.08;
   PM.ears[0].rotation.y = -flap; PM.ears[1].rotation.y = flap;
   // arms
-  PM.arms.forEach((a, i) => {
+  if (PM.liftPose && P.holding) PM.liftPose(Math.min(1, dt * 14));
+  else PM.arms.forEach((a, i) => {
     let sx = -0.25 + Math.sin(t * 2 + i) * 0.05, ex = -0.9, sz = a.side * 0.25;
     if (P.holding) { sx = -2.9; ex = -0.3; sz = a.side * 0.35; }
     else if (P.punchT > 0 && P.punchArm === i) { sx = -1.6; ex = -0.05; sz = a.side * -0.1; }
