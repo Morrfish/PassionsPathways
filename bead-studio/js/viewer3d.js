@@ -3,7 +3,27 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/OrbitControls';
 import { BEAD } from './palette.js';
 
+function fusedGeometry() {
+  // Ironed beads flatten and spread until they touch: a soft square tile
+  // with a small hole left in the middle.
+  const r = 0.16, a = 0.5;
+  const sh = new THREE.Shape();
+  sh.moveTo(-a + r, -a);
+  sh.lineTo(a - r, -a); sh.quadraticCurveTo(a, -a, a, -a + r);
+  sh.lineTo(a, a - r); sh.quadraticCurveTo(a, a, a - r, a);
+  sh.lineTo(-a + r, a); sh.quadraticCurveTo(-a, a, -a, a - r);
+  sh.lineTo(-a, -a + r); sh.quadraticCurveTo(-a, -a, -a + r, -a);
+  const hole = new THREE.Path(); hole.absarc(0, 0, 0.13, 0, Math.PI * 2, true);
+  sh.holes.push(hole);
+  const g = new THREE.ExtrudeGeometry(sh, { depth: 0.46, bevelEnabled: true, bevelThickness: 0.08, bevelSize: 0.05, bevelSegments: 2, curveSegments: 6 });
+  g.translate(0, 0, -0.23);
+  g.rotateX(-Math.PI / 2); // lie flat, height along Y like the loose beads
+  g.computeVertexNormals();
+  return g;
+}
+
 function beadGeometry(fused, segs) {
+  if (fused) return fusedGeometry();
   // Cross-section of the bead wall (x = distance from axis, y = height),
   // spun around the axis.
   const H = fused ? 0.62 : 0.9, Ro = fused ? 0.555 : 0.46, Ri = fused ? 0.12 : 0.2, r = fused ? 0.2 : 0.13;
@@ -107,7 +127,7 @@ export class Viewer {
         const x = (i % p.w) - (p.w - 1) / 2, z = ((i / p.w) | 0) - (p.h - 1) / 2;
         m.makeTranslation(x, H / 2, z);
         mesh.setMatrixAt(k, m);
-        mesh.setColorAt(k, c.set(BEAD[p.cells[i]].hex).convertSRGBToLinear());
+        mesh.setColorAt(k, c.set(BEAD[p.cells[i]].hex));
       });
       mesh.castShadow = mesh.receiveShadow = true;
       this.group.add(mesh);
@@ -151,7 +171,9 @@ export class Viewer {
   frame() {
     const p = this.piece; if (!p) return;
     const size = Math.max(p.w, p.h);
-    const dist = size * 1.55 + 6;
+    // far enough back that the whole piece fits, on wide and narrow screens
+    const t = Math.tan(THREE.MathUtils.degToRad(this.camera.fov / 2));
+    const dist = Math.max(size / 2 / t, size / 2 / (t * Math.min(1, this.camera.aspect))) * 1.25 + 4;
     if (this.pose === 'stand') {
       this.controls.target.set(0, p.h / 2, 0);
       this.camera.position.set(0, p.h * 0.62, dist);

@@ -44,6 +44,7 @@ export function convertImage(img, opts) {
   const w = Math.max(4, Math.round(opts.width));
   const h = Math.max(4, Math.round(w * ih / iw));
   const data = downscale(img, w, h);
+  const S = 4, sub = downscale(img, w * S, h * S); // finer samples for color voting
   const n = w * h;
   const labs = new Array(n), empty = new Uint8Array(n);
   for (let i = 0; i < n; i++) {
@@ -92,12 +93,45 @@ export function convertImage(img, opts) {
     }
   }
 
-  // Map to nearest bead, then drop the least-used colors until we fit.
+  // Each bead takes the color most of its patch is (a vote), so lines stay
+  // crisp instead of blending into in-between colors.
+  const pop = c => { if (!opts.pop) return c; const m = (c[0] + c[1] + c[2]) / 3; return c.map(v => Math.max(0, Math.min(255, m + (v - m) * 1.3))); };
+  const subs = new Array(n);
+  const bgLab = opts.removeBg ? findBgLab() : null;
+  for (let i = 0; i < n; i++) {
+    if (empty[i]) continue;
+    const cx = i % w, cy = (i / w) | 0, list = [];
+    for (let sy = 0; sy < S; sy++) for (let sx = 0; sx < S; sx++) {
+      const k = ((cy * S + sy) * w * S + cx * S + sx) * 4;
+      if (sub[k + 3] < 110) continue;
+      const lab = toLab(...pop([sub[k], sub[k + 1], sub[k + 2]]));
+      if (bgLab && d2(lab, bgLab) < 380) continue;
+      list.push(lab);
+    }
+    subs[i] = list.length ? list : [labs[i]];
+  }
+  function findBgLab() {
+    const solid = [];
+    for (let x = 0; x < w; x++) solid.push(x, (h - 1) * w + x);
+    for (let y = 0; y < h; y++) solid.push(y * w, y * w + w - 1);
+    const ok = solid.filter(i => labs[i]);
+    let bg = null, best = -1;
+    for (const i of ok) { let c = 0; for (const j of ok) if (d2(labs[i], labs[j]) < 160) c++; if (c > best) { best = c; bg = labs[i]; } }
+    return best > ok.length * 0.3 ? bg : null;
+  }
+  const vote = (i, allowed) => {
+    const tally = new Map();
+    for (const lab of subs[i]) { const k = nearest(lab, allowed); tally.set(k, (tally.get(k) || 0) + 1); }
+    let best = -1, bc = -1;
+    for (const [k, c] of tally) if (c > bc) { bc = c; best = k; }
+    return best;
+  };
+
+  // Map to beads, then drop the least-used colors until we fit.
   let allowed = usable.map((_, k) => k);
-  if (opts.outline) allowed = allowed.filter(k => usable[k].code !== 'H7'); // keep black for the outline
   const idx = new Int16Array(n).fill(-1);
-  for (let i = 0; i < n; i++) if (!empty[i]) idx[i] = nearest(labs[i], allowed);
-  const maxC = Math.max(1, opts.colors - (opts.outline ? 1 : 0));
+  for (let i = 0; i < n; i++) if (!empty[i]) idx[i] = vote(i, allowed);
+  const maxC = Math.max(1, opts.colors);
   for (;;) {
     const count = new Map();
     for (let i = 0; i < n; i++) if (idx[i] >= 0) count.set(idx[i], (count.get(idx[i]) || 0) + 1);
@@ -105,7 +139,7 @@ export function convertImage(img, opts) {
     let drop = -1, low = Infinity;
     for (const [k, c] of count) if (c < low) { low = c; drop = k; }
     const keep = [...count.keys()].filter(k => k !== drop);
-    for (let i = 0; i < n; i++) if (idx[i] === drop) idx[i] = nearest(labs[i], keep);
+    for (let i = 0; i < n; i++) if (idx[i] === drop) idx[i] = vote(i, keep);
   }
 
   // Tidy up lone stray beads that differ from all four neighbours.

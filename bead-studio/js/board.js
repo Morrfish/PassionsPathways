@@ -312,8 +312,6 @@ export class Board {
       const bw = this.pat.w * s + s * 2;
       const ih = Math.max(30 * d, s * 2.2);
       x.save();
-      x.fillStyle = 'rgba(255,170,80,.18)';
-      x.fillRect(ox - s, oy - s * .6, bw, y - oy + s * .6);
       x.translate(ox - s, y - ih * 0.5);
       x.fillStyle = '#ffffffcc';
       for (let k = 0; k < 6; k++) {

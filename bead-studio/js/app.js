@@ -356,6 +356,7 @@ function trimPiece(w, h, cells) {
 
 function leaveToHome(fromPop) {
   if ($('#board').classList.contains('active')) saveWip();
+  $('#toast').classList.remove('show');
   closeModal(); delete $('#modal').dataset.lock;
   session = null;
   show('home');
