@@ -26,13 +26,13 @@ const proj = (await call('/projects', { token: kid.token, json: { template_id: '
 const first = await call('/generate', { token: kid.token, json: { project_id: proj, prompt: 'A counter app with a big button' } });
 if (!first.version) fail('first build');
 
-// The first version was made 30 minutes ago; a build started 20 minutes ago was cut off and is still marked running.
-const old = Date.now() - 20 * 60_000;
-sql(`UPDATE versions SET created_at = ${Date.now() - 30 * 60_000} WHERE project_id = '${proj}'`);
+// The first version was made 45 minutes ago; a build started 35 minutes ago was cut off and is still marked running.
+const old = Date.now() - 35 * 60_000;
+sql(`UPDATE versions SET created_at = ${Date.now() - 45 * 60_000} WHERE project_id = '${proj}'`);
 sql(`INSERT INTO usage (id, email, kind, project_id, model, prompt, status, day, week, created_at) VALUES ('u_stucktest${step}${Date.now()}', '${kid.email}', 'build', '${proj}', 'claude-sonnet-5-5', 'Make the button purple', 'running', '2026-01-01', '2026-01-01', ${old + 60_000})`);
 const p = await call('/projects/' + proj, { token: kid.token });
 if (!p.stopped || p.stopped.prompt !== 'Make the button purple') fail('student should get the stopped request back: ' + JSON.stringify(p.stopped));
-ok('a build stuck for 10+ minutes shows as stopped, with the request to put back');
+ok('a build stuck for 25+ minutes shows as stopped, with the request to put back');
 
 const act = (await call('/admin/activity?email=' + encodeURIComponent(kid.email), { token: teacher })).activity;
 const stuck = act.find(r => r.status === 'stopped');
