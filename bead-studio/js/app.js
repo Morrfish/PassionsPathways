@@ -66,17 +66,26 @@ function setTab(t) {
 }
 
 let cat = 'All';
+$('#patSearch').addEventListener('input', () => renderPatterns());
 function renderPatterns() {
   const pats = allPatterns();
-  const cats = ['All', ...new Set(pats.map(p => p.category))];
+  const ORDER = ['Mine', 'Holidays', 'Cute', 'Animals', 'Sea Life', 'Fantasy', 'Space', 'Food', 'Sweets', 'Nature', 'Sports', 'Vehicles', 'Things'];
+  const rank = c => { const i = ORDER.indexOf(c); return i < 0 ? 99 : i; };
+  const count = {};
+  pats.forEach(p => { count[p.category] = (count[p.category] || 0) + 1; });
+  const cats = ['All', ...Object.keys(count).sort((a, b) => rank(a) - rank(b))];
+  count.All = pats.length;
   if (!cats.includes(cat)) cat = 'All';
-  $('#catChips').innerHTML = cats.map(c => `<button class="chip ${c === cat ? 'active' : ''}" data-c="${c}">${c}</button>`).join('');
-  $$('#catChips .chip').forEach(b => b.onclick = () => { cat = b.dataset.c; renderPatterns(); });
+  $('#catChips').innerHTML = cats.map(c => `<button class="chip ${c === cat ? 'active' : ''}" data-c="${c}">${c} <small>${count[c]}</small></button>`).join('');
+  $$('#catChips .chip').forEach(b => b.onclick = () => { cat = b.dataset.c; $('#patSearch').value = ''; renderPatterns(); });
+  const q = $('#patSearch').value.trim().toLowerCase();
   const wip = store.get('wip', {});
   const made = new Set(collection().map(c => c.src));
   const grid = $('#patternGrid');
   grid.innerHTML = '';
-  for (const p of pats.filter(p => cat === 'All' || p.category === cat)) {
+  const shown = pats.filter(p => q ? (p.name + ' ' + p.category).toLowerCase().includes(q) : (cat === 'All' || p.category === cat));
+  if (!shown.length) grid.innerHTML = '<p class="empty">No patterns match that. Try another word.</p>';
+  for (const p of shown) {
     const beads = p.cells.filter(Boolean).length, colors = new Set(p.cells.filter(Boolean)).size;
     const card = document.createElement('button');
     card.className = 'pcard';
