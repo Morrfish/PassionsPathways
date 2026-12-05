@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Say It Back</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;800&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: friendly travel companion, quick and clear, never fussy.
+IDEA: a pocket phrasebook: red cover band, white pages, each reply a tear-off phrase card.
+PICTURE: the live interpreter itself: big mic, what they said, then the reply cards.
+COLOUR and TYPE: phrasebook red #d93a26, white pages, black ink, cobalt #2348d6 for every sound-it-out line; Archivo 800 + Atkinson Hyperlegible.
+LAYOUT: one calm column up to 760px; cover band, heard card, reply cards, own-words box, recent list.
+*/
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f2ee,#121214);--page:light-dark(#fff,#1c1c20);--ink:light-dark(#141414,#f1f0ec);--soft:light-dark(#5c5a56,#a9a7a2);
+--red:#d93a26;--redd:light-dark(#b42b1a,#ff6a52);--blue:light-dark(#2348d6,#8ea6ff);--line:light-dark(#e2dfd9,#2e2e34);--tint:light-dark(#eef1ff,#1e2340)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,system-ui,sans-serif;margin:0;line-height:1.05;text-wrap:balance}
+.cover{background:var(--red);color:#fff;padding:clamp(22px,4vw,40px) max(5vw,16px) 84px}
+.cover .in{max-width:760px;margin:auto;display:flex;gap:16px;align-items:end;justify-content:space-between;flex-wrap:wrap}
+.cover h1{font-size:clamp(32px,6vw,48px);font-weight:800}
+.cover p{margin:6px 0 0;max-width:34em;opacity:.92}
+.wrap{max-width:760px;margin:-64px auto 0;padding:0 max(3vw,12px) 60px}
+.card{background:var(--page);border-radius:18px;padding:clamp(18px,3vw,28px);box-shadow:0 1px 0 var(--line),0 10px 30px rgba(0,0,0,.08);margin-bottom:18px}
+label{font-size:14px;color:var(--soft);display:block;margin-bottom:6px}
+select,textarea,input{font:inherit;font-size:16px;color:var(--ink);background:var(--page);border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;width:100%}
+select:focus,textarea:focus,input:focus,button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+textarea{min-height:96px;resize:vertical}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:end}
+.row>*{flex:1 1 180px}
+button{font:700 16px "Atkinson Hyperlegible",sans-serif;min-height:44px;border-radius:12px;border:0;padding:0 18px;cursor:pointer;background:var(--ink);color:var(--page)}
+button.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+button:disabled{opacity:.45;cursor:default}
+.mic{width:100%;min-height:76px;font-size:20px;background:var(--red);color:#fff;display:flex;align-items:center;justify-content:center;gap:12px;border-radius:16px;margin:16px 0 12px}
+.mic svg{width:28px;height:28px}
+.mic.on{background:var(--ink);color:var(--page)}
+.mic.on .dot{animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.25}}
+@media(prefers-reduced-motion:reduce){.mic.on .dot{animation:none}}
+.hint{font-size:14px;color:var(--soft);margin:8px 0 0}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.tag{display:inline-block;font-size:14px;font-weight:700;color:var(--redd);margin-bottom:6px}
+.native{font-size:22px;font-weight:700;margin:2px 0}
+.rom{color:var(--soft);font-style:italic;margin:0}
+.ph{font:800 clamp(22px,4.4vw,30px)/1.15 Archivo,sans-serif;color:var(--blue);margin:8px 0 4px;overflow-wrap:anywhere}
+.eng{font-size:19px;margin:6px 0 0}
+.note{background:var(--tint);border-radius:12px;padding:10px 14px;margin-top:14px;font-size:15px}
+.replies{display:grid;gap:14px}
+.rc{border:1.5px dashed var(--line);border-radius:14px;padding:16px 16px 14px;position:relative}
+.rc .eng{font-size:16px;margin:0 0 8px;color:var(--soft)}
+.rc .eng b{color:var(--ink)}
+.say{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.say button{min-height:40px;padding:0 14px;font-size:15px}
+.say .play{background:var(--blue);color:var(--page)}
+.status{min-height:24px;font-size:15px;color:var(--soft);margin:10px 0 0}
+.status.err{color:var(--redd)}
+.empty{color:var(--soft);text-align:center;padding:26px 10px}
+.empty svg{width:120px;height:90px;display:block;margin:0 auto 10px}
+.hist{list-style:none;margin:0;padding:0}
+.hist li{border-top:1px solid var(--line)}
+.hist button{width:100%;text-align:left;background:none;color:var(--ink);padding:10px 0;font-weight:400;display:grid;gap:2px}
+.hist small{color:var(--soft)}
+.hidden{display:none!important}
+h2{font-size:22px;margin-bottom:12px}
+.legend{font-size:14px;color:var(--soft);margin:-4px 0 14px}
+.legend b{color:var(--blue)}
+</style>
+</head>
+<body>
+<header class="cover"><div class="in">
+  <div><h1>Say It Back</h1>
+  <p>Let it listen to someone speaking another language. You get what they said in English, plus replies spelled out so you can say them yourself.</p></div>
+</div></header>
+
+<main class="wrap">
+  <section class="card" aria-labelledby="listenH">
+    <h2 id="listenH" class="hidden">Listen</h2>
+    <div class="row">
+      <div><label for="lang">Language they're speaking</label>
+        <select id="lang"></select></div>
+      <div><label for="tone">Reply style</label>
+        <select id="tone"><option value="polite">Polite</option><option value="casual">Casual</option><option value="simple">As simple as possible</option></select></div>
+    </div>
+    <button id="mic" class="mic" type="button" aria-pressed="false">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0h-2a5 5 0 0 1-10 0zM11 18h2v4h-2z"/><circle class="dot" cx="20" cy="4" r="2.4" fill="#fff"/></svg>
+      <span id="micT">Tap to listen</span>
+    </button>
+    <label for="heard">What they said (heard, typed or pasted)</label>
+    <textarea id="heard" placeholder="Tap the mic, or type what you heard, even a rough guess like “kay ora es”"></textarea>
+    <p class="hint" id="micHint">The mic writes what it hears. If foreign words come out garbled, keep them: the interpreter works out what was meant from the sounds.</p>
+    <div class="acts">
+      <button id="go" type="button">Interpret</button>
+      <button id="clear" class="ghost" type="button">Clear</button>
+    </div>
+    <p class="status" id="status" role="status"></p>
+  </section>
+
+  <section class="card" id="result" aria-live="polite">
+    <div class="empty" id="empty">
+      <svg viewBox="0 0 120 90" aria-hidden="true"><rect x="6" y="10" width="64" height="44" rx="12" fill="#d93a26"/><path d="M22 54l-6 16 20-16z" fill="#d93a26"/><rect x="50" y="34" width="64" height="44" rx="12" fill="#2348d6"/><path d="M98 78l6 12-20-12z" fill="#2348d6"/><g fill="#fff"><circle cx="26" cy="32" r="4"/><circle cx="38" cy="32" r="4"/><circle cx="50" cy="32" r="4"/><rect x="62" y="50" width="40" height="5" rx="2.5"/><rect x="62" y="60" width="26" height="5" rx="2.5"/></g></svg>
+      Their words and your replies will show up here.
+    </div>
+    <div id="out" class="hidden">
+      <span class="tag" id="det"></span>
+      <p class="native" id="oNative"></p>
+      <p class="rom" id="oRom"></p>
+      <p class="ph" id="oPh"></p>
+      <p class="eng" id="oEng"></p>
+      <div class="say"><button class="play" id="oPlay" type="button">▶ Hear it</button><button class="ghost" id="oSlow" type="button">Slow</button></div>
+      <p class="note" id="oNote"></p>
+    </div>
+  </section>
+
+  <section class="card hidden" id="repBox">
+    <h2>Say this back</h2>
+    <p class="legend">Read the <b>blue line</b> out loud. Syllables in CAPITALS get the stress.</p>
+    <div class="replies" id="replies"></div>
+  </section>
+
+  <section class="card" id="ownBox">
+    <h2>Say my own words</h2>
+    <label for="own">Type in English what you want to say</label>
+    <div class="row"><input id="own" placeholder="Where is the train station?"><button id="ownGo" type="button" style="flex:0 0 auto">Translate</button></div>
+    <div id="ownOut" class="replies" style="margin-top:14px"></div>
+  </section>
+
+  <section class="card hidden" id="histBox">
+    <h2>Recent</h2>
+    <ul class="hist" id="hist"></ul>
+  </section>
+  <p class="hint" style="text-align:center">Translations come from Claude and can be wrong. Double-check anything that matters, like medical, legal or money questions.</p>
+</main>
+
+<script>
+{
+const LANGS=[["auto","Detect it for me"],["es","Spanish"],["fr","French"],["de","German"],["it","Italian"],["pt","Portuguese"],["ja","Japanese"],["zh","Chinese (Mandarin)"],["ko","Korean"],["ar","Arabic"],["hi","Hindi"],["ru","Russian"],["vi","Vietnamese"],["tl","Tagalog"],["ht","Haitian Creole"],["so","Somali"],["sw","Swahili"],["uk","Ukrainian"],["pl","Polish"],["tr","Turkish"],["nl","Dutch"],["el","Greek"],["he","Hebrew"],["th","Thai"]];
+const $=id=>document.getElementById(id);
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+$("lang").innerHTML=LANGS.map(([v,n])=>`<option value="${v}">${n}</option>`).join("");
+$("lang").value=store.get("sib-lang","auto");$("tone").value=store.get("sib-tone","polite");
+$("lang").onchange=()=>store.set("sib-lang",$("lang").value);$("tone").onchange=()=>store.set("sib-tone",$("tone").value);
+
+const use=n=>window.claude&&claude.use?claude.use(n).catch(()=>null):Promise.resolve(null);
+let sample=null,dict=null,tts=null,listening=false,base="",last=null,hist=store.get("sib-hist",[]);
+const status=(t,err)=>{$("status").textContent=t||"";$("status").classList.toggle("err",!!err)};
+const langName=()=>LANGS.find(l=>l[0]===$("lang").value)[1];
+
+use("sample").then(s=>{sample=s;if(!s){status("Interpreting isn't available in this view. Open the page on claude.ai to use it.",true);$("go").disabled=$("ownGo").disabled=true}});
+use("dictation").then(d=>{dict=d;if(!d){$("mic").classList.add("hidden");$("micHint").textContent="The mic works in Chrome, Edge or the Claude desktop app. Here, type what you heard, even a rough sound-alike guess.";return}
+  d.onPartial(({text})=>{$("heard").value=(base+" "+text).trim()});
+  d.onFinal(({text})=>{base=(base+" "+text).trim();$("heard").value=base});
+  d.onState(({state,reason})=>{listening=state==="listening";$("mic").classList.toggle("on",listening);$("mic").setAttribute("aria-pressed",listening);$("micT").textContent=listening?"Listening… tap to stop":"Tap to listen";
+    if(!listening&&reason==="stopped"&&$("heard").value.trim())interpret()})});
+use("tts").then(t=>{tts=t;if(!t)document.body.classList.add("notts")});
+
+$("mic").onclick=()=>{if(!dict)return;
+  if(listening){dict.stop().catch(()=>{});return}
+  base=$("heard").value.trim();
+  dict.start().catch(e=>{if(e&&e.code==="not_granted"){$("mic").classList.add("hidden");status("Mic permission was turned down. You can still type what you heard.",true)}else status("The mic didn't start. Try again.",true)})};
+
+$("clear").onclick=()=>{$("heard").value="";base="";status("")};
+
+const SOUND=`PHONETIC SPELLING RULES: write how an American English speaker should say it, using plain English letter sounds (no IPA), syllables joined by hyphens, words separated by spaces, the stressed syllable in CAPITALS. Examples: "¿Cómo estás?" -> "KOH-moh es-TAHS"; "Merci beaucoup" -> "mehr-SEE boh-KOO"; "ありがとう" -> "ah-ree-GAH-toh". For tonal languages add a short tone hint in brackets after the syllable, like "nee(↘) how(↗)".`;
+
+function speakBtns(native,code){
+  const w=document.createElement("div");w.className="say";
+  if(!tts)return w;
+  const p=document.createElement("button");p.className="play";p.type="button";p.textContent="▶ Hear it";
+  const s=document.createElement("button");s.className="ghost";s.type="button";s.textContent="Slow";
+  p.onclick=()=>say(native,code,1);s.onclick=()=>say(native,code,.72);
+  w.append(p,s);return w}
+function say(text,code,rate){if(!tts)return;tts.speak(text,{language:code||undefined,rate}).catch(e=>{if(e&&e.code==="busy")status("Stop the mic first, then press play.",true);else if(e&&e.code==="not_granted")document.querySelectorAll(".say").forEach(x=>x.classList.add("hidden"))})}
+
+function phraseCard(r,code){
+  const c=document.createElement("div");c.className="rc";
+  const e=document.createElement("p");e.className="eng";e.innerHTML="Means: <b></b>";e.querySelector("b").textContent=r.english||"";
+  const n=document.createElement("p");n.className="native";n.textContent=r.native||"";
+  const ro=document.createElement("p");ro.className="rom";ro.textContent=r.romanized||"";if(!r.romanized)ro.classList.add("hidden");
+  const ph=document.createElement("p");ph.className="ph";ph.textContent=r.phonetic||"";
+  c.append(e,n,ro,ph,speakBtns(r.native,code));return c}
+
+function render(d){
+  last=d;$("empty").classList.add("hidden");$("out").classList.remove("hidden");
+  $("det").textContent=d.language?`Heard in ${d.language}`:"Heard";
+  $("oNative").textContent=d.heard||"";$("oRom").textContent=d.romanized||"";$("oRom").classList.toggle("hidden",!d.romanized);
+  $("oPh").textContent=d.phonetic||"";$("oEng").textContent=d.english?`“${d.english}”`:"";
+  $("oNote").textContent=d.note||"";$("oNote").classList.toggle("hidden",!d.note);
+  $("oPlay").classList.toggle("hidden",!tts);$("oSlow").classList.toggle("hidden",!tts);
+  $("oPlay").onclick=()=>say(d.heard,d.code,1);$("oSlow").onclick=()=>say(d.heard,d.code,.72);
+  const box=$("replies");box.replaceChildren(...(d.replies||[]).map(r=>phraseCard(r,d.code)));
+  $("repBox").classList.toggle("hidden",!(d.replies||[]).length);
+  $("ownOut").replaceChildren();
+}
+
+let busy=false;
+async function interpret(){
+  const heard=$("heard").value.trim();
+  if(!heard){status("Listen or type something first.",true);return}
+  if(!sample||busy)return;busy=true;$("go").disabled=true;status("Interpreting…");
+  const hint=$("lang").value==="auto"?"Work out which language it is.":`It is most likely ${langName()}.`;
+  const prompt=`You are a live interpreter helping an English speaker talk with someone who speaks another language.
+Below is what the other person said. It may come from a speech recognizer set to English, so foreign words may appear as English sound-alike spellings (for example "kay ora es" for Spanish "¿Qué hora es?"). Reconstruct the most likely real sentence. ${hint}
+Then suggest 4 short, natural replies the English speaker could say back, in a ${$("tone").value} style: a mix of a direct answer, a clarifying question, "please speak slower / repeat" type help when useful, and a friendly closing. Keep each reply under 12 words.
+${SOUND}
+Return ONLY JSON, no other text:
+{"language":"English name of the language","code":"BCP-47 code like es-MX or ja-JP","heard":"the sentence in its own script","romanized":"Latin-letter version if the script is not Latin, else empty string","phonetic":"phonetic spelling of heard","english":"natural English meaning","note":"one short helpful note about tone, slang or culture, or empty string","replies":[{"english":"","native":"","romanized":"","phonetic":""}]}
+
+What they said: """${heard.replace(/"""/g,'"')}"""`;
+  try{
+    const d=await sample.json(prompt,{modelTier:"default"});
+    if(!d||!d.heard)throw{message:"no answer"};
+    render(d);status("");
+    hist=[{t:Date.now(),d},...hist.filter(h=>h.d.heard!==d.heard)].slice(0,12);store.set("sib-hist",hist);drawHist();
+    $("result").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"});
+  }catch(e){
+    if(e&&e.code==="not_granted"){status("Claude access was declined, so interpreting is off.",true)}
+    else if(e&&e.code==="rate_limited")status("Too many requests just now. Wait a moment and try again.",true);
+    else status("Couldn't interpret that. Try again, or type it a little differently.",true)}
+  finally{busy=false;$("go").disabled=false}
+}
+$("go").onclick=interpret;
+$("heard").addEventListener("keydown",e=>{if(e.key==="Enter"&&(e.metaKey||e.ctrlKey))interpret()});
+
+async function translateOwn(){
+  const txt=$("own").value.trim();if(!txt||!sample)return;
+  const target=last?last.language:($("lang").value==="auto"?null:langName());
+  if(!target){$("ownOut").textContent="Pick a language above, or interpret something first, so I know what to translate into.";return}
+  $("ownGo").disabled=true;$("ownOut").textContent="Translating…";
+  const prompt=`Translate what an English speaker wants to say into ${target}, in a ${$("tone").value} style, as a native speaker would naturally say it.
+${SOUND}
+Return ONLY JSON: {"code":"BCP-47 code","native":"","romanized":"Latin letters if the script is not Latin, else empty","phonetic":"","english":"natural back-translation into English"}
+
+English: """${txt.replace(/"""/g,'"')}"""`;
+  try{const r=await sample.json(prompt,{modelTier:"default"});$("ownOut").replaceChildren(phraseCard(r,r.code||last?.code))}
+  catch(e){$("ownOut").textContent=e&&e.code==="rate_limited"?"Too many requests just now. Try again in a moment.":"Couldn't translate that. Try again."}
+  finally{$("ownGo").disabled=false}
+}
+$("ownGo").onclick=translateOwn;
+$("own").addEventListener("keydown",e=>{if(e.key==="Enter")translateOwn()});
+
+function drawHist(){
+  $("histBox").classList.toggle("hidden",!hist.length);
+  $("hist").replaceChildren(...hist.map(h=>{const li=document.createElement("li"),b=document.createElement("button");b.type="button";
+    const a=document.createElement("span");a.textContent=h.d.english||"";
+    const s=document.createElement("small");s.textContent=`${h.d.language||""} · ${h.d.heard||""}`;
+    b.append(a,s);b.onclick=()=>{render(h.d);$("result").scrollIntoView({block:"start"})};li.append(b);return li}));
+}
+drawHist();
+}
+</script>
+</body>
+</html>
