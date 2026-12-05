@@ -1,0 +1,8 @@
+{
+  "appId": "org.passionspathways.sayitback",
+  "appName": "Say It Back",
+  "webDir": "www",
+  "android": {
+    "backgroundColor": "#d93a26"
+  }
+}

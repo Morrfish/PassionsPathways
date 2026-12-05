@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Say It Back</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;800&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
@@ -21,7 +21,8 @@ LAYOUT: one calm column up to 760px; cover band, heard card, reply cards, own-wo
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:Archivo,system-ui,sans-serif;margin:0;line-height:1.05;text-wrap:balance}
-.cover{background:var(--red);color:#fff;padding:clamp(22px,4vw,40px) max(5vw,16px) 84px}
+.cover{background:var(--red);color:#fff;padding:calc(clamp(22px,4vw,40px) + env(safe-area-inset-top)) max(5vw,16px,env(safe-area-inset-right)) 84px max(5vw,16px,env(safe-area-inset-left))}
+.wrap{padding-bottom:calc(60px + env(safe-area-inset-bottom))!important}
 .cover .in{max-width:760px;margin:auto;display:flex;gap:16px;align-items:end;justify-content:space-between;flex-wrap:wrap}
 .cover h1{font-size:clamp(32px,6vw,48px);font-weight:800}
 .cover p{margin:6px 0 0;max-width:34em;opacity:.92}
@@ -129,6 +130,19 @@ h2{font-size:22px;margin-bottom:12px}
     <div id="ownOut" class="replies" style="margin-top:14px"></div>
   </section>
 
+  <section class="card hidden" id="setBox">
+    <h2>Settings</h2>
+    <label for="key">Claude API key</label>
+    <input id="key" type="password" autocomplete="off" placeholder="sk-ant-…">
+    <p class="hint">Get one at console.anthropic.com → API keys. It's saved only on this phone and sent only to Anthropic, which bills the key for what you use.</p>
+    <div class="row" style="margin-top:12px">
+      <div><label for="model">Brain</label>
+        <select id="model"><option value="claude-sonnet-5-5">Claude Sonnet 5.5 (recommended)</option><option value="claude-haiku-5-5">Claude Haiku 5.5 (fastest, cheapest)</option><option value="claude-opus-5-5">Claude Opus 5.5 (most careful, slower)</option></select></div>
+      <button id="keySave" type="button" style="flex:0 0 auto">Save</button>
+    </div>
+    <p class="status" id="keyMsg" role="status"></p>
+  </section>
+
   <section class="card hidden" id="histBox">
     <h2>Recent</h2>
     <ul class="hist" id="hist"></ul>
@@ -145,13 +159,57 @@ $("lang").innerHTML=LANGS.map(([v,n])=>`<option value="${v}">${n}</option>`).joi
 $("lang").value=store.get("sib-lang","auto");$("tone").value=store.get("sib-tone","polite");
 $("lang").onchange=()=>store.set("sib-lang",$("lang").value);$("tone").onchange=()=>store.set("sib-tone",$("tone").value);
 
-const use=n=>window.claude&&claude.use?claude.use(n).catch(()=>null):Promise.resolve(null);
+const CAP=window.Capacitor,NATIVE=!!(CAP&&CAP.isNativePlatform&&CAP.isNativePlatform());
+const SPEECH={es:"es-MX",fr:"fr-FR",de:"de-DE",it:"it-IT",pt:"pt-BR",ja:"ja-JP",zh:"zh-CN",ko:"ko-KR",ar:"ar-SA",hi:"hi-IN",ru:"ru-RU",vi:"vi-VN",tl:"fil-PH",ht:"ht-HT",so:"so-SO",sw:"sw-KE",uk:"uk-UA",pl:"pl-PL",tr:"tr-TR",nl:"nl-NL",el:"el-GR",he:"he-IL",th:"th-TH"};
+// Android app: Claude through the user's own API key
+function apiSample(){
+  const call=async prompt=>{
+    const key=store.get("sib-key","");if(!key)throw{code:"no_key"};
+    let r;
+    try{r=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:{"content-type":"application/json","x-api-key":key,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},
+      body:JSON.stringify({model:store.get("sib-model","claude-sonnet-5-5"),max_tokens:2500,messages:[{role:"user",content:prompt}]})})}
+    catch{throw{code:"offline"}}
+    if(r.status===401||r.status===403)throw{code:"bad_key"};
+    if(r.status===429||r.status===529)throw{code:"rate_limited"};
+    if(!r.ok)throw{code:"http"};
+    const d=await r.json();return (d.content||[]).filter(b=>b.type==="text").map(b=>b.text).join("")};
+  const f=async p=>({text:await call(p),truncated:false});
+  f.json=async p=>{const t=await call(p),a=t.indexOf("{"),b=t.lastIndexOf("}");if(a<0)throw{code:"http"};return JSON.parse(t.slice(a,b+1))};
+  return f}
+// Android app: the phone's own speech recognizer, set to the chosen language
+function nativeDictation(SR){
+  // The plugin reports "stopped" before the last words arrive, and says nothing if no one speaks,
+  // so finish on a short timer that each new word pushes back.
+  let onP=()=>{},onF=()=>{},onS=()=>{},partial="",on=false,timer=0;
+  const end=()=>{clearTimeout(timer);if(!on)return;on=false;SR.stop().catch(()=>{});if(partial)onF({text:partial});partial="";onS({state:"idle",reason:"stopped"})};
+  const wait=ms=>{clearTimeout(timer);timer=setTimeout(end,ms)};
+  SR.addListener("partialResults",d=>{if(!on)return;partial=(d&&d.matches&&d.matches[0])||partial;onP({text:partial});wait(5000)});
+  SR.addListener("listeningState",d=>{if(on&&d&&d.status==="stopped")wait(900)});
+  return{onPartial:f=>onP=f,onFinal:f=>onF=f,onState:f=>onS=f,
+    async start(){
+      const p=await SR.checkPermissions();
+      if(p.speechRecognition!=="granted"){const q=await SR.requestPermissions();if(q.speechRecognition!=="granted")throw{code:"not_granted"}}
+      const lang=SPEECH[$("lang").value];partial="";on=true;onS({state:"listening"});wait(9000);
+      try{await SR.start({language:lang||undefined,partialResults:true,popup:false,maxResults:1})}catch(e){clearTimeout(timer);on=false;onS({state:"idle",reason:"error"});throw e}},
+    async stop(){SR.stop().catch(()=>{});wait(600)}}}
+// Android app: the phone's own voices
+function nativeTts(T){return{speak:(text,o={})=>T.speak({text,lang:o.language||"en-US",rate:o.rate||1,pitch:1,volume:1,category:"playback"}).catch(()=>{throw{code:"no_voice"}}),stop:()=>T.stop()}}
+const use=n=>{
+  if(NATIVE){const P=CAP.Plugins;
+    if(n==="sample")return Promise.resolve(apiSample());
+    if(n==="dictation")return Promise.resolve(P.SpeechRecognition?nativeDictation(P.SpeechRecognition):null);
+    if(n==="tts")return Promise.resolve(P.TextToSpeech?nativeTts(P.TextToSpeech):null)}
+  return window.claude&&claude.use?claude.use(n).catch(()=>null):Promise.resolve(null)};
 let sample=null,dict=null,tts=null,listening=false,base="",last=null,hist=store.get("sib-hist",[]);
 const status=(t,err)=>{$("status").textContent=t||"";$("status").classList.toggle("err",!!err)};
 const langName=()=>LANGS.find(l=>l[0]===$("lang").value)[1];
 
+if(NATIVE){$("setBox").classList.remove("hidden");$("key").value=store.get("sib-key","");$("model").value=store.get("sib-model","claude-sonnet-5-5");
+  $("keySave").onclick=()=>{store.set("sib-key",$("key").value.trim());store.set("sib-model",$("model").value);$("keyMsg").textContent=$("key").value.trim()?"Saved.":"Key removed."};
+  if(!store.get("sib-key",""))status("First, add your Claude API key in Settings at the bottom.",true)}
 use("sample").then(s=>{sample=s;if(!s){status("Interpreting isn't available in this view. Open the page on claude.ai to use it.",true);$("go").disabled=$("ownGo").disabled=true}});
 use("dictation").then(d=>{dict=d;if(!d){$("mic").classList.add("hidden");$("micHint").textContent="The mic works in Chrome, Edge or the Claude desktop app. Here, type what you heard, even a rough sound-alike guess.";return}
+  if(NATIVE)$("micHint").textContent="Pick their language above so the phone listens for it. On “Detect it for me” it listens in your phone's language and works out the rest from the sounds.";
   d.onPartial(({text})=>{$("heard").value=(base+" "+text).trim()});
   d.onFinal(({text})=>{base=(base+" "+text).trim();$("heard").value=base});
   d.onState(({state,reason})=>{listening=state==="listening";$("mic").classList.toggle("on",listening);$("mic").setAttribute("aria-pressed",listening);$("micT").textContent=listening?"Listening… tap to stop":"Tap to listen";
@@ -174,7 +232,7 @@ function speakBtns(native,code){
   const s=document.createElement("button");s.className="ghost";s.type="button";s.textContent="Slow";
   p.onclick=()=>say(native,code,1);s.onclick=()=>say(native,code,.72);
   w.append(p,s);return w}
-function say(text,code,rate){if(!tts)return;tts.speak(text,{language:code||undefined,rate}).catch(e=>{if(e&&e.code==="busy")status("Stop the mic first, then press play.",true);else if(e&&e.code==="not_granted")document.querySelectorAll(".say").forEach(x=>x.classList.add("hidden"))})}
+function say(text,code,rate){if(!tts)return;tts.speak(text,{language:code||undefined,rate}).catch(e=>{if(e&&e.code==="no_voice")status("Your phone has no voice for this language yet. Add one in Android Settings → Text-to-speech → Install voice data.",true);else if(e&&e.code==="busy")status("Stop the mic first, then press play.",true);else if(e&&e.code==="not_granted")document.querySelectorAll(".say").forEach(x=>x.classList.add("hidden"))})}
 
 function phraseCard(r,code){
   const c=document.createElement("div");c.className="rc";
@@ -219,6 +277,9 @@ What they said: """${heard.replace(/"""/g,'"')}"""`;
     $("result").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"});
   }catch(e){
     if(e&&e.code==="not_granted"){status("Claude access was declined, so interpreting is off.",true)}
+    else if(e&&e.code==="no_key")status("Add your Claude API key in Settings at the bottom first.",true);
+    else if(e&&e.code==="bad_key")status("That API key didn't work. Check it in Settings.",true);
+    else if(e&&e.code==="offline")status("No internet connection. Interpreting needs one.",true);
     else if(e&&e.code==="rate_limited")status("Too many requests just now. Wait a moment and try again.",true);
     else status("Couldn't interpret that. Try again, or type it a little differently.",true)}
   finally{busy=false;$("go").disabled=false}
@@ -237,7 +298,7 @@ Return ONLY JSON: {"code":"BCP-47 code","native":"","romanized":"Latin letters i
 
 English: """${txt.replace(/"""/g,'"')}"""`;
   try{const r=await sample.json(prompt,{modelTier:"default"});$("ownOut").replaceChildren(phraseCard(r,r.code||last?.code))}
-  catch(e){$("ownOut").textContent=e&&e.code==="rate_limited"?"Too many requests just now. Try again in a moment.":"Couldn't translate that. Try again."}
+  catch(e){$("ownOut").textContent=e&&e.code==="no_key"?"Add your Claude API key in Settings first.":e&&e.code==="bad_key"?"That API key didn't work. Check it in Settings.":e&&e.code==="rate_limited"?"Too many requests just now. Try again in a moment.":"Couldn't translate that. Try again."}
   finally{$("ownGo").disabled=false}
 }
 $("ownGo").onclick=translateOwn;

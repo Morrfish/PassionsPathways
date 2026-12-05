@@ -1,0 +1,18 @@
+{
+  "name": "say-it-back-mobile",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Say It Back Android app.",
+  "scripts": {
+    "copy": "node copy-app.js"
+  },
+  "dependencies": {
+    "@capacitor-community/speech-recognition": "^8.0.0",
+    "@capacitor-community/text-to-speech": "^8.0.2",
+    "@capacitor/core": "^8.6.2"
+  },
+  "devDependencies": {
+    "@capacitor/android": "^8.6.2",
+    "@capacitor/cli": "^8.6.2"
+  }
+}
