@@ -9,7 +9,7 @@ ENVNAME="${1:-mingw64}"
 
 if [ "$ENVNAME" = mingw64 ]; then
   P=mingw-w64-x86_64
-  pacman -S --noconfirm --needed git make autoconf automake libtool \
+  pacman -S --noconfirm --needed git make autoconf automake libtool flex bison \
     $P-gcc $P-pkgconf $P-libxml2 $P-libpng $P-freetype $P-fribidi $P-fontconfig $P-gettext
   PREFIX=/mingw64
 else
@@ -22,9 +22,21 @@ fi
 rm -rf /tmp/dvdauthor && git clone --depth 1 https://github.com/ldo/dvdauthor /tmp/dvdauthor
 cd /tmp/dvdauthor
 autoreconf -fi
+# Windows' mkdir() takes just the folder name (no Unix permissions).
+cat > /tmp/win_compat.h <<'H'
+#ifdef _WIN32
+#include <sys/types.h>
+#include <sys/stat.h>
+#include <io.h>
+#include <direct.h>
+#include <unistd.h>
+#define mkdir(path, mode) _mkdir(path)
+#endif
+H
+export CFLAGS="-O2 -include /tmp/win_compat.h"
 ./configure --prefix=/tmp/dvda-inst --disable-dvdunauthor || { cat config.log | tail -60; exit 1; }
 # Only the programs (src); the manual pages need docbook tools we don't have.
-make -C src -j4 || make -C src
+make -C src -j4 -k || { echo "=== remaining compile errors ==="; make -C src -k 2>&1 | grep -E "error|undefined" ; exit 1; }
 make -C src install
 ls -la /tmp/dvda-inst/bin
 
