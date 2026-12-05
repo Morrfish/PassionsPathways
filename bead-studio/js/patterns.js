@@ -2,7 +2,13 @@
 // '.' is an empty peg, any other character maps to a bead code via `key`
 // (codes come from palette.js).
 
-export const PATTERNS = [
+import HOLIDAYS from './patterns/holidays.js';
+import ANIMALS from './patterns/animals.js';
+import FANTASY from './patterns/fantasy.js';
+import FOOD from './patterns/food.js';
+import MORE from './patterns/more.js';
+
+const BASE = [
   {
     id: 'heart', name: 'Happy Heart', category: 'Cute',
     key: { K: 'H7', R: 'A2', D: 'A1', W: 'H2', P: 'E14' },
@@ -700,3 +706,5 @@ export const PATTERNS = [
     ],
   },
 ];
+
+export const PATTERNS = [...HOLIDAYS, ...BASE, ...ANIMALS, ...FANTASY, ...FOOD, ...MORE];

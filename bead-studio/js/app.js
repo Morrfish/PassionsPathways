@@ -83,7 +83,7 @@ function renderPatterns() {
   const made = new Set(collection().map(c => c.src));
   const grid = $('#patternGrid');
   grid.innerHTML = '';
-  const shown = pats.filter(p => q ? (p.name + ' ' + p.category).toLowerCase().includes(q) : (cat === 'All' || p.category === cat));
+  const shown = pats.filter(p => q ? (p.name + ' ' + p.category + ' ' + p.id.replace(/-/g, ' ')).toLowerCase().includes(q) : (cat === 'All' || p.category === cat));
   if (!shown.length) grid.innerHTML = '<p class="empty">No patterns match that. Try another word.</p>';
   for (const p of shown) {
     const beads = p.cells.filter(Boolean).length, colors = new Set(p.cells.filter(Boolean)).size;
