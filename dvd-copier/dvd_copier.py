@@ -1,0 +1,321 @@
+"""DVD Copier: make copies of home-recorded DVDs.
+
+Step 1  Put the DVD you want to copy in the drive and click "Read disc".
+        The whole disc is saved as an image file (.iso) on the computer.
+Step 2  Put a blank DVD in and click "Burn copy". Repeat for more copies.
+
+Copies unprotected discs only; store-bought movies are copy-protected and
+will not read.
+"""
+
+import os
+import queue
+import threading
+import tkinter as tk
+from tkinter import filedialog, messagebox, ttk
+
+import disc
+
+APP_NAME = "DVD Copier"
+IMAGES_DIR = os.path.join(os.path.expanduser("~"), "Documents", "DVD Copier")
+
+
+def human(n):
+    for unit in ("bytes", "KB", "MB", "GB"):
+        if n < 1024 or unit == "GB":
+            return f"{n:.1f} {unit}" if unit != "bytes" else f"{n} bytes"
+        n /= 1024
+
+
+class App:
+    def __init__(self, root):
+        self.root = root
+        self.events = queue.Queue()
+        self.busy = False
+        self.cancel_flag = threading.Event()
+        self.image_path = tk.StringVar()
+        self.copies = tk.IntVar(value=1)
+        self.verify = tk.BooleanVar(value=True)
+        self.drive_choice = tk.StringVar()
+        self.drives = []
+
+        root.title(APP_NAME)
+        root.geometry("620x560")
+        root.minsize(560, 520)
+        self._build()
+        self.refresh_drives()
+        self.root.after(100, self._pump)
+
+    # ---------------- layout ----------------
+    def _build(self):
+        pad = {"padx": 14, "pady": 6}
+        style = ttk.Style()
+        style.configure("Title.TLabel", font=("Segoe UI", 16, "bold"))
+        style.configure("Step.TLabelframe.Label", font=("Segoe UI", 11, "bold"))
+        style.configure("Big.TButton", font=("Segoe UI", 11), padding=8)
+
+        ttk.Label(self.root, text="DVD Copier", style="Title.TLabel").pack(anchor="w", **pad)
+        ttk.Label(self.root, wraplength=580, foreground="#555",
+                  text="Copies home-recorded and other unprotected DVDs. "
+                       "Store-bought movies are copy-protected and can't be copied.").pack(anchor="w", padx=14)
+
+        drive_row = ttk.Frame(self.root)
+        drive_row.pack(fill="x", **pad)
+        ttk.Label(drive_row, text="Disc drive:").pack(side="left")
+        self.drive_box = ttk.Combobox(drive_row, textvariable=self.drive_choice, state="readonly", width=40)
+        self.drive_box.pack(side="left", padx=8)
+        ttk.Button(drive_row, text="Refresh", command=self.refresh_drives).pack(side="left")
+        ttk.Button(drive_row, text="Eject", command=self.eject).pack(side="left", padx=6)
+
+        s1 = ttk.LabelFrame(self.root, text="Step 1 – Read the original disc", style="Step.TLabelframe")
+        s1.pack(fill="x", **pad)
+        ttk.Label(s1, text="Put the DVD you want to copy in the drive, then:").pack(anchor="w", padx=10, pady=(6, 2))
+        r = ttk.Frame(s1)
+        r.pack(fill="x", padx=10, pady=6)
+        ttk.Button(r, text="Read disc", style="Big.TButton", command=self.start_read).pack(side="left")
+        ttk.Label(r, text="  or  ").pack(side="left")
+        ttk.Button(r, text="Open a saved image…", command=self.choose_image).pack(side="left")
+
+        s2 = ttk.LabelFrame(self.root, text="Step 2 – Burn copies", style="Step.TLabelframe")
+        s2.pack(fill="x", **pad)
+        ttk.Label(s2, textvariable=self.image_path, wraplength=560, foreground="#225").pack(anchor="w", padx=10, pady=(6, 2))
+        r2 = ttk.Frame(s2)
+        r2.pack(fill="x", padx=10, pady=6)
+        ttk.Label(r2, text="Copies:").pack(side="left")
+        ttk.Spinbox(r2, from_=1, to=50, width=4, textvariable=self.copies).pack(side="left", padx=(4, 14))
+        if disc.SYSTEM != "Windows":   # Windows' burner has its own verify box
+            ttk.Checkbutton(r2, text="Check each copy after burning", variable=self.verify).pack(side="left")
+        self.burn_btn = ttk.Button(s2, text="Burn copy", style="Big.TButton", command=self.start_burn)
+        self.burn_btn.pack(anchor="w", padx=10, pady=(0, 8))
+
+        prog = ttk.Frame(self.root)
+        prog.pack(fill="x", **pad)
+        self.bar = ttk.Progressbar(prog, mode="determinate", maximum=1000)
+        self.bar.pack(fill="x")
+        st = ttk.Frame(prog)
+        st.pack(fill="x", pady=4)
+        self.status = ttk.Label(st, text="Ready.")
+        self.status.pack(side="left")
+        self.cancel_btn = ttk.Button(st, text="Cancel", command=self.cancel, state="disabled")
+        self.cancel_btn.pack(side="right")
+
+        self.log_box = tk.Text(self.root, height=7, wrap="word", state="disabled",
+                               font=("Consolas", 9), background="#f6f6f6")
+        self.log_box.pack(fill="both", expand=True, padx=14, pady=(0, 12))
+        self._update_image_label()
+
+    # ---------------- helpers ----------------
+    def device(self):
+        label = self.drive_choice.get()
+        for lab, dev in self.drives:
+            if lab == label:
+                return dev
+        return ""
+
+    def refresh_drives(self):
+        try:
+            self.drives = disc.list_drives()
+        except Exception as e:
+            self.drives = []
+            self.log(f"Could not list drives: {e}")
+        labels = [lab for lab, _ in self.drives]
+        self.drive_box["values"] = labels
+        if labels:
+            current = self.drive_choice.get()
+            self.drive_choice.set(current if current in labels else labels[0])
+        else:
+            self.drive_choice.set("")
+            self.log("No DVD drive found. Plug in a DVD drive, then click Refresh.")
+
+    def _update_image_label(self):
+        p = getattr(self, "_image", "")
+        if p and os.path.exists(p):
+            size = os.path.getsize(p)
+            need = disc.disc_needed(size)
+            text = f"Image ready: {os.path.basename(p)}  ({human(size)})"
+            text += f"\nNeeds {need}." if need else "\nToo big for any DVD."
+        else:
+            text = "No image yet – do Step 1 first."
+        self.image_path.set(text)
+
+    def log(self, line):
+        self.log_box.configure(state="normal")
+        self.log_box.insert("end", line + "\n")
+        self.log_box.see("end")
+        self.log_box.configure(state="disabled")
+
+    def set_busy(self, busy):
+        self.busy = busy
+        self.cancel_btn.configure(state="normal" if busy else "disabled")
+        if not busy:
+            self.cancel_flag.clear()
+
+    def cancel(self):
+        self.cancel_flag.set()
+        self.status.configure(text="Stopping…")
+
+    def eject(self):
+        if self.device():
+            threading.Thread(target=disc.eject, args=(self.device(),), daemon=True).start()
+
+    def choose_image(self):
+        p = filedialog.askopenfilename(title="Choose a disc image",
+                                       initialdir=IMAGES_DIR if os.path.isdir(IMAGES_DIR) else None,
+                                       filetypes=[("Disc images", "*.iso"), ("All files", "*.*")])
+        if p:
+            self._image = p
+            self._update_image_label()
+
+    # ---------------- thread -> window messages ----------------
+    def _post(self, kind, *args):
+        self.events.put((kind, args))
+
+    def _progress(self, done, total, msg):
+        self._post("progress", done, total, msg)
+
+    def _pump(self):
+        try:
+            while True:
+                kind, args = self.events.get_nowait()
+                if kind == "progress":
+                    done, total, msg = args
+                    if total:
+                        self.bar.configure(mode="determinate")
+                        self.bar["value"] = 1000 * done / total
+                        msg = f"{msg}   {human(done)} of {human(total)}"
+                    else:
+                        self.bar.configure(mode="indeterminate")
+                        self.bar.step(5)
+                        msg = f"{msg}   {human(done)}"
+                    self.status.configure(text=msg)
+                elif kind == "log":
+                    self.log(args[0])
+                elif kind == "status":
+                    self.status.configure(text=args[0])
+                elif kind == "done":
+                    self.set_busy(False)
+                    self.bar["value"] = 0
+                    self._update_image_label()
+                elif kind == "error":
+                    messagebox.showerror(APP_NAME, args[0])
+                elif kind == "info":
+                    messagebox.showinfo(APP_NAME, args[0])
+                elif kind == "ask":
+                    question, reply = args
+                    reply.put(messagebox.askokcancel(APP_NAME, question))
+        except queue.Empty:
+            pass
+        self.root.after(100, self._pump)
+
+    def _ask(self, question):
+        reply = queue.Queue()
+        self._post("ask", question, reply)
+        return reply.get()
+
+    # ---------------- Step 1: read ----------------
+    def start_read(self):
+        if self.busy:
+            return
+        dev = self.device()
+        if not dev:
+            messagebox.showwarning(APP_NAME, "Choose a disc drive first.")
+            return
+        os.makedirs(IMAGES_DIR, exist_ok=True)
+        default = self.drive_choice.get().split(":", 1)[-1].strip() or "My DVD"
+        default = "".join(c for c in default if c.isalnum() or c in " -_").strip() or "My DVD"
+        path = filedialog.asksaveasfilename(title="Save the disc image as", initialdir=IMAGES_DIR,
+                                            initialfile=default + ".iso", defaultextension=".iso",
+                                            filetypes=[("Disc images", "*.iso")])
+        if not path:
+            return
+        self.set_busy(True)
+        threading.Thread(target=self._read_worker, args=(dev, path), daemon=True).start()
+
+    def _read_worker(self, dev, path):
+        try:
+            self._post("log", f"Reading disc into {path}")
+            info = disc.read_disc(dev, path, self._progress, self.cancel_flag.is_set)
+            self._image = path
+            self._post("log", f"Done: {human(info['sectors'] * disc.SECTOR)} copied.")
+            if info["bad_sectors"]:
+                self._post("info", f"The disc was copied, but {info['bad_sectors']} small spots could "
+                                   "not be read (scratches?) and were filled in. The copy may skip "
+                                   "or freeze briefly at those spots.")
+            else:
+                self._post("info", "The disc was read perfectly.\n\nNow take it out, put in a "
+                                   "blank DVD, and click \"Burn copy\".")
+            disc.eject(dev)
+        except disc.CopyError as e:
+            self._post("log", str(e).splitlines()[0])
+            self._post("error", str(e))
+        except Exception as e:
+            self._post("error", f"Something went wrong while reading: {e}")
+        finally:
+            self._post("status", "Ready.")
+            self._post("done")
+
+    # ---------------- Step 2: burn ----------------
+    def start_burn(self):
+        if self.busy:
+            return
+        image = getattr(self, "_image", "")
+        if not image or not os.path.exists(image):
+            messagebox.showwarning(APP_NAME, "Read a disc (Step 1) or open a saved image first.")
+            return
+        if not disc.disc_needed(os.path.getsize(image)):
+            messagebox.showerror(APP_NAME, "This image is bigger than a dual-layer DVD and can't be burned.")
+            return
+        dev = self.device()
+        if not dev and disc.SYSTEM != "Darwin":
+            messagebox.showwarning(APP_NAME, "Choose a disc drive first.")
+            return
+        try:
+            copies = max(1, int(self.copies.get()))
+        except (tk.TclError, ValueError):
+            copies = 1
+        self.set_busy(True)
+        threading.Thread(target=self._burn_worker, args=(dev, image, copies), daemon=True).start()
+
+    def _burn_worker(self, dev, image, copies):
+        need = disc.disc_needed(os.path.getsize(image))
+        made = 0
+        try:
+            for n in range(1, copies + 1):
+                if self.cancel_flag.is_set():
+                    break
+                if not self._ask(f"Copy {n} of {copies}\n\nPut {need} in the drive, then click OK."):
+                    break
+                self._post("status", f"Burning copy {n} of {copies}…")
+                self._post("progress", 0, None, f"Burning copy {n} of {copies}…")
+                disc.burn_image(dev, image, log=lambda line: self._post("log", line))
+                if self.verify.get() and disc.SYSTEM != "Windows":
+                    ok = disc.verify_disc(dev, image, self._progress, self.cancel_flag.is_set)
+                    self._post("log", f"Copy {n}: " + ("checked – matches the original." if ok
+                                                        else "DOES NOT match the original!"))
+                    if not ok:
+                        self._post("error", f"Copy {n} didn't come out right. Try another blank disc.")
+                        disc.eject(dev)
+                        continue
+                made += 1
+                self._post("log", f"Copy {n} finished.")
+                disc.eject(dev)
+            if made:
+                self._post("info", f"Finished: {made} cop{'y' if made == 1 else 'ies'} made.")
+        except disc.CopyError as e:
+            self._post("log", str(e).splitlines()[0])
+            self._post("error", str(e))
+        except Exception as e:
+            self._post("error", f"Something went wrong while burning: {e}")
+        finally:
+            self._post("status", "Ready.")
+            self._post("done")
+
+
+def main():
+    root = tk.Tk()
+    App(root)
+    root.mainloop()
+
+
+if __name__ == "__main__":
+    main()

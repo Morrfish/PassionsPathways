@@ -1,0 +1,353 @@
+"""Disc reading, image handling and burning for DVD Copier.
+
+This module has no window code, so it can be tested on its own.
+
+It copies unprotected discs (home-recorded DVDs, camcorder discs, data discs).
+It does not decrypt or bypass copy protection: a protected disc fails to read
+and the copy stops with a message saying so.
+"""
+
+import hashlib
+import os
+import platform
+import shutil
+import string
+import subprocess
+import time
+
+SECTOR = 2048                 # bytes in one DVD/CD data sector
+CHUNK_SECTORS = 512           # read 1 MiB at a time
+MAX_BAD_SECTORS = 1024        # past this, give up (2 MB unreadable)
+
+SYSTEM = platform.system()    # "Windows", "Darwin" (Mac) or "Linux"
+
+
+class CopyError(Exception):
+    """A problem worth showing to the person in plain words."""
+
+
+# --------------------------------------------------------------------------
+# Finding drives
+# --------------------------------------------------------------------------
+
+def list_drives():
+    """Return a list of (label, device_path) for the computer's disc drives."""
+    if SYSTEM == "Windows":
+        return _windows_drives()
+    if SYSTEM == "Darwin":
+        return _mac_drives()
+    return _linux_drives()
+
+
+def _windows_drives():
+    import ctypes
+    drives = []
+    k32 = ctypes.windll.kernel32
+    for letter in string.ascii_uppercase:
+        root = f"{letter}:\\"
+        if k32.GetDriveTypeW(root) == 5:          # DRIVE_CDROM
+            name = ctypes.create_unicode_buffer(261)
+            ok = k32.GetVolumeInformationW(root, name, 261, None, None, None, None, 0)
+            label = f"{letter}:  {name.value}" if ok and name.value else f"{letter}:  (no disc / blank)"
+            drives.append((label, f"\\\\.\\{letter}:"))
+    return drives
+
+
+def _mac_drives():
+    try:
+        out = subprocess.run(["drutil", "status"], capture_output=True, text=True, timeout=15).stdout
+    except (OSError, subprocess.TimeoutExpired):
+        return []
+    drives = []
+    for line in out.splitlines():
+        if "Name:" in line and "/dev/" in line:
+            dev = line.split("Name:")[1].strip().split()[0]
+            drives.append((f"Disc drive ({dev})", dev.replace("/dev/disk", "/dev/rdisk")))
+    if not drives and "Type:" in out:
+        drives.append(("Disc drive (no disc)", ""))
+    return drives
+
+
+def _linux_drives():
+    drives = []
+    for i in range(8):
+        dev = f"/dev/sr{i}"
+        if os.path.exists(dev):
+            drives.append((f"Disc drive {dev}", dev))
+    return drives
+
+
+def windows_letter(device):
+    """'\\\\.\\D:' -> 'D:'"""
+    return device.rstrip("\\")[-2:] if device else ""
+
+
+# --------------------------------------------------------------------------
+# Reading a disc into an image file (.iso)
+# --------------------------------------------------------------------------
+
+def _open_raw(device):
+    flags = os.O_RDONLY | getattr(os, "O_BINARY", 0)
+    try:
+        return os.open(device, flags)
+    except PermissionError:
+        raise CopyError(
+            "The computer would not let DVD Copier read the drive.\n"
+            "On a Mac, open Disk Utility and eject other programs' hold on the "
+            "disc, or run DVD Copier from Terminal with sudo.\n"
+            "On Linux, add yourself to the 'cdrom' group.")
+    except OSError as e:
+        raise CopyError(f"Could not open the drive ({e}). Is a disc in it?")
+
+
+def _read_at(fd, sector, count):
+    os.lseek(fd, sector * SECTOR, os.SEEK_SET)
+    return os.read(fd, count * SECTOR)
+
+
+def disc_size_sectors(fd):
+    """Size of the disc's data in sectors, from its volume descriptor.
+
+    DVD-Video and data discs carry an ISO 9660 / UDF bridge whose Primary
+    Volume Descriptor (sector 16) holds the total sector count. Returns
+    None if it cannot be found; the copy then reads until the disc ends.
+    """
+    try:
+        pvd = _read_at(fd, 16, 1)
+    except OSError:
+        return None
+    if len(pvd) >= 88 and pvd[1:6] == b"CD001":
+        size = int.from_bytes(pvd[80:84], "little")
+        if size > 16:
+            return size
+    return None
+
+
+def read_disc(device, out_path, progress=None, cancelled=None):
+    """Copy every sector of the disc in `device` into the file `out_path`.
+
+    progress(done_bytes, total_bytes_or_None, message) is called as it goes.
+    cancelled() returning True stops the copy.
+    Unreadable sectors are retried, then filled with zeros; if too many fail
+    the copy stops (usually a copy-protected or badly damaged disc).
+    Returns a dict with sectors, bad_sectors and sha256.
+    """
+    progress = progress or (lambda *a: None)
+    cancelled = cancelled or (lambda: False)
+
+    fd = _open_raw(device)
+    total = disc_size_sectors(fd)
+    total_bytes = total * SECTOR if total else None
+    sha = hashlib.sha256()
+    bad = 0
+    sector = 0
+    start = time.time()
+    tmp_path = out_path + ".part"
+
+    try:
+        with open(tmp_path, "wb") as out:
+            while total is None or sector < total:
+                if cancelled():
+                    raise CopyError("Copy cancelled.")
+                count = CHUNK_SECTORS if total is None else min(CHUNK_SECTORS, total - sector)
+                try:
+                    data = _read_at(fd, sector, count)
+                except OSError:
+                    data = None
+                if data == b"" and total is None:
+                    break                                   # end of disc
+                if data is None or len(data) < count * SECTOR and total is not None:
+                    # Fall back to one sector at a time for this chunk.
+                    data, newly_bad = _read_slowly(fd, sector, count, total is None)
+                    bad += newly_bad
+                    if data == b"":
+                        break
+                    if bad > MAX_BAD_SECTORS:
+                        raise CopyError(
+                            "Too much of this disc could not be read.\n\n"
+                            "This usually means the disc is copy-protected (most "
+                            "store-bought movies are), or it is badly scratched. "
+                            "DVD Copier only copies unprotected discs, such as "
+                            "home-recorded DVDs.")
+                out.write(data)
+                sha.update(data)
+                sector += len(data) // SECTOR
+                elapsed = max(time.time() - start, 0.001)
+                speed = sector * SECTOR / elapsed / 1_048_576
+                msg = f"Reading disc… {speed:.1f} MB/s"
+                if bad:
+                    msg += f"  ({bad} unreadable sectors filled in)"
+                progress(sector * SECTOR, total_bytes, msg)
+    except BaseException:
+        os.close(fd)
+        try:
+            os.remove(tmp_path)
+        except OSError:
+            pass
+        raise
+    os.close(fd)
+
+    if sector == 0:
+        os.remove(tmp_path)
+        raise CopyError("Nothing could be read from the disc. Is it blank, or still spinning up?")
+    os.replace(tmp_path, out_path)
+    return {"sectors": sector, "bad_sectors": bad, "sha256": sha.hexdigest()}
+
+
+def _read_slowly(fd, sector, count, until_end):
+    """Read sector by sector with retries. Returns (data, bad_count)."""
+    parts, bad, in_a_row = [], 0, 0
+    for s in range(sector, sector + count):
+        got = None
+        # After a long run of failures, stop retrying: the rest of this
+        # stretch is very likely unreadable too (or protected).
+        for attempt in range(1 if in_a_row >= 16 else 3):
+            try:
+                got = _read_at(fd, s, 1)
+                if until_end and got == b"":
+                    return b"".join(parts), bad
+                if len(got) == SECTOR:
+                    break
+            except OSError:
+                time.sleep(0.02 * (attempt + 1))
+            got = None
+        if got is None:
+            bad += 1
+            in_a_row += 1
+            got = b"\0" * SECTOR
+        else:
+            in_a_row = 0
+        parts.append(got)
+    return b"".join(parts), bad
+
+
+def file_sha256(path, progress=None):
+    sha = hashlib.sha256()
+    total = os.path.getsize(path)
+    done = 0
+    with open(path, "rb") as f:
+        while True:
+            block = f.read(CHUNK_SECTORS * SECTOR)
+            if not block:
+                break
+            sha.update(block)
+            done += len(block)
+            if progress:
+                progress(done, total, "Checking image…")
+    return sha.hexdigest()
+
+
+def verify_disc(device, image_path, progress=None, cancelled=None):
+    """Read the burned disc back and compare it to the image. Returns True if identical."""
+    progress = progress or (lambda *a: None)
+    cancelled = cancelled or (lambda: False)
+    size = os.path.getsize(image_path)
+    fd = _open_raw(device)
+    done = 0
+    try:
+        with open(image_path, "rb") as img:
+            while done < size:
+                if cancelled():
+                    raise CopyError("Check cancelled.")
+                want = min(CHUNK_SECTORS * SECTOR, size - done)
+                a = img.read(want)
+                try:
+                    b = _read_at(fd, done // SECTOR, want // SECTOR)
+                except OSError:
+                    return False
+                if a != b:
+                    return False
+                done += want
+                progress(done, size, "Checking the new disc against the original…")
+    finally:
+        os.close(fd)
+    return True
+
+
+# --------------------------------------------------------------------------
+# Burning
+# --------------------------------------------------------------------------
+
+def burn_image(device, image_path, log=None):
+    """Burn `image_path` onto the blank disc in `device`.
+
+    Uses the burner built into the operating system:
+      Windows: Windows Disc Image Burner (isoburn.exe), which opens its own
+               window with a Burn button and progress bar.
+      Mac:     hdiutil burn
+      Linux:   growisofs (package 'growisofs' / 'dvd+rw-tools')
+    Raises CopyError on failure.
+    """
+    log = log or (lambda line: None)
+    image_path = os.path.abspath(image_path)
+
+    if SYSTEM == "Windows":
+        exe = os.path.join(os.environ.get("SystemRoot", r"C:\Windows"), "System32", "isoburn.exe")
+        if not os.path.exists(exe):
+            raise CopyError("Windows Disc Image Burner (isoburn.exe) was not found on this computer.")
+        log("Opening Windows Disc Image Burner. Tick 'Verify disc after burning' "
+            "if you like, then click Burn.")
+        # /Q starts with the chosen drive selected; it waits until the window closes.
+        result = subprocess.run([exe, "/Q", windows_letter(device), image_path])
+        if result.returncode not in (0, None):
+            raise CopyError(f"The burner closed with an error (code {result.returncode}).")
+        return
+
+    if SYSTEM == "Darwin":
+        cmd = ["hdiutil", "burn", "-noverifyburn", "-noeject", image_path]
+        if device:
+            cmd[2:2] = ["-device", device.replace("/dev/rdisk", "/dev/disk")]
+        _run_streaming(cmd, log)
+        return
+
+    tool = shutil.which("growisofs")
+    if not tool:
+        raise CopyError("growisofs is not installed. Install it with:\n"
+                        "  sudo apt install growisofs     (Ubuntu/Debian)\n"
+                        "  sudo dnf install dvd+rw-tools  (Fedora)")
+    _run_streaming([tool, "-dvd-compat", "-Z", f"{device}={image_path}"], log)
+
+
+def _run_streaming(cmd, log):
+    log("Running: " + " ".join(cmd))
+    try:
+        proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                                text=True, bufsize=1)
+    except OSError as e:
+        raise CopyError(f"Could not start the burner: {e}")
+    for line in proc.stdout:
+        line = line.strip()
+        if line:
+            log(line)
+    if proc.wait() != 0:
+        raise CopyError("Burning failed. Check that a blank, writable DVD is in the drive "
+                        "and that the image fits on it (single-layer DVDs hold 4.7 GB).")
+
+
+def eject(device):
+    try:
+        if SYSTEM == "Windows":
+            import ctypes
+            letter = windows_letter(device)
+            ctypes.windll.winmm.mciSendStringW(
+                f"open {letter} type cdaudio alias dvdcopier_drive", None, 0, None)
+            ctypes.windll.winmm.mciSendStringW("set dvdcopier_drive door open", None, 0, None)
+            ctypes.windll.winmm.mciSendStringW("close dvdcopier_drive", None, 0, None)
+        elif SYSTEM == "Darwin":
+            subprocess.run(["drutil", "eject"], timeout=30)
+        else:
+            subprocess.run(["eject", device], timeout=30)
+    except Exception:
+        pass
+
+
+SINGLE_LAYER = 4_700_372_992
+DUAL_LAYER = 8_543_666_176
+
+
+def disc_needed(image_bytes):
+    if image_bytes <= SINGLE_LAYER:
+        return "a blank single-layer DVD (DVD-R / DVD+R, 4.7 GB)"
+    if image_bytes <= DUAL_LAYER:
+        return "a blank DUAL-LAYER DVD (DVD+R DL / DVD-R DL, 8.5 GB)"
+    return None
