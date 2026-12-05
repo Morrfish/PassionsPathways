@@ -56,13 +56,17 @@ make -C src -k CFLAGS="$WCFLAGS" dvdauthor.exe spumux.exe || {
   echo "=== remaining compile errors ==="
   make -C src -k CFLAGS="$WCFLAGS" dvdauthor.exe spumux.exe 2>&1 | grep -E "error|undefined"; exit 1; }
 mkdir -p /tmp/dvda-inst/bin
-cp src/dvdauthor.exe src/spumux.exe /tmp/dvda-inst/bin/
+# libtool leaves the real programs in src/.libs (src/*.exe are small launchers)
+for exe in dvdauthor spumux; do
+  if [ -f "src/.libs/$exe.exe" ]; then cp "src/.libs/$exe.exe" /tmp/dvda-inst/bin/; else cp "src/$exe.exe" /tmp/dvda-inst/bin/; fi
+done
 ls -la /tmp/dvda-inst/bin
 
 cp /tmp/dvda-inst/bin/dvdauthor.exe /tmp/dvda-inst/bin/spumux.exe "$OUT/"
 # Copy every DLL from MSYS2 that they load (not Windows' own).
 for exe in /tmp/dvda-inst/bin/dvdauthor.exe /tmp/dvda-inst/bin/spumux.exe; do
-  ldd "$exe" | awk '{print $3}' | grep -iE "^/(mingw64|usr)/" | while read -r dll; do
+  { ldd "$exe" | awk '{print $3}' | grep -iE "^/(mingw64|usr)/" || true; } | while read -r dll; do
+    echo "  needs $dll"
     cp -n "$dll" "$OUT/" || true
   done
 done
