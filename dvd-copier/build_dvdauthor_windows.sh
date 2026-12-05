@@ -33,11 +33,10 @@ cat > /tmp/win_compat.h <<'H'
 #define mkdir(path, mode) _mkdir(path)
 #endif
 H
-export CFLAGS="-O2 -include /tmp/win_compat.h"
 ./configure --prefix=/tmp/dvda-inst --disable-dvdunauthor || { cat config.log | tail -60; exit 1; }
 # Only the programs (src); the manual pages need docbook tools we don't have.
-make -C src -j4 -k || { echo "=== remaining compile errors ==="; make -C src -k 2>&1 | grep -E "error|undefined" ; exit 1; }
-make -C src install
+make -C src -j4 -k CFLAGS="-O2 -include /tmp/win_compat.h" || { echo "=== remaining compile errors ==="; make -C src -k CFLAGS="-O2 -include /tmp/win_compat.h" 2>&1 | grep -E "error|undefined" ; exit 1; }
+make -C src install CFLAGS="-O2 -include /tmp/win_compat.h"
 ls -la /tmp/dvda-inst/bin
 
 cp /tmp/dvda-inst/bin/dvdauthor.exe /tmp/dvda-inst/bin/spumux.exe "$OUT/"
