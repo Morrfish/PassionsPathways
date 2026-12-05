@@ -1,11 +1,15 @@
-"""DVD Copier: make copies of home-recorded DVDs.
+"""DVD Copier: make copies of home-recorded DVDs, and make new DVDs
+(with your own menu) from home videos.
 
+Copy a disc tab:
 Step 1  Put the DVD you want to copy in the drive and click "Read disc".
         The whole disc is saved as an image file (.iso) on the computer.
 Step 2  Put a blank DVD in and click "Burn copy". Repeat for more copies.
 
 Copies unprotected discs only; store-bought movies are copy-protected and
 will not read.
+
+Make a DVD tab: add videos, design the menu, click Create DVD.
 """
 
 import os
@@ -15,6 +19,12 @@ import tkinter as tk
 from tkinter import filedialog, messagebox, ttk
 
 import disc
+
+try:
+    import make_tab
+except ImportError as _e:       # Pillow missing when run from source
+    make_tab = None
+    _MAKE_ERROR = str(_e)
 
 APP_NAME = "DVD Copier"
 IMAGES_DIR = os.path.join(os.path.expanduser("~"), "Documents", "DVD Copier")
@@ -39,9 +49,10 @@ class App:
         self.drive_choice = tk.StringVar()
         self.drives = []
 
-        root.title(APP_NAME)
-        root.geometry("620x560")
-        root.minsize(560, 520)
+        self.images_dir = IMAGES_DIR
+        root.title(APP_NAME + " & Maker")
+        root.geometry("1060x700")
+        root.minsize(900, 660)
         self._build()
         self.refresh_drives()
         self.root.after(100, self._pump)
@@ -54,11 +65,6 @@ class App:
         style.configure("Step.TLabelframe.Label", font=("Segoe UI", 11, "bold"))
         style.configure("Big.TButton", font=("Segoe UI", 11), padding=8)
 
-        ttk.Label(self.root, text="DVD Copier", style="Title.TLabel").pack(anchor="w", **pad)
-        ttk.Label(self.root, wraplength=580, foreground="#555",
-                  text="Copies home-recorded and other unprotected DVDs. "
-                       "Store-bought movies are copy-protected and can't be copied.").pack(anchor="w", padx=14)
-
         drive_row = ttk.Frame(self.root)
         drive_row.pack(fill="x", **pad)
         ttk.Label(drive_row, text="Disc drive:").pack(side="left")
@@ -67,7 +73,23 @@ class App:
         ttk.Button(drive_row, text="Refresh", command=self.refresh_drives).pack(side="left")
         ttk.Button(drive_row, text="Eject", command=self.eject).pack(side="left", padx=6)
 
-        s1 = ttk.LabelFrame(self.root, text="Step 1 – Read the original disc", style="Step.TLabelframe")
+        self.tabs = ttk.Notebook(self.root)
+        self.tabs.pack(fill="both", expand=True, padx=10)
+        copy_tab = ttk.Frame(self.tabs)
+        self.tabs.add(copy_tab, text="  Copy a disc  ")
+        if make_tab:
+            self.make = make_tab.MakeTab(self.tabs, self)
+            self.tabs.add(self.make.frame, text="  Make a DVD from my videos  ")
+        else:
+            missing = ttk.Frame(self.tabs)
+            ttk.Label(missing, text="Making DVDs needs the Pillow package: pip install pillow\n\n" + _MAKE_ERROR).pack(padx=20, pady=20)
+            self.tabs.add(missing, text="  Make a DVD from my videos  ")
+
+        ttk.Label(copy_tab, wraplength=900, foreground="#555",
+                  text="Copies home-recorded and other unprotected DVDs. "
+                       "Store-bought movies are copy-protected and can't be copied.").pack(anchor="w", padx=14, pady=(8, 0))
+
+        s1 = ttk.LabelFrame(copy_tab, text="Step 1 – Read the original disc", style="Step.TLabelframe")
         s1.pack(fill="x", **pad)
         ttk.Label(s1, text="Put the DVD you want to copy in the drive, then:").pack(anchor="w", padx=10, pady=(6, 2))
         r = ttk.Frame(s1)
@@ -76,7 +98,7 @@ class App:
         ttk.Label(r, text="  or  ").pack(side="left")
         ttk.Button(r, text="Open a saved image…", command=self.choose_image).pack(side="left")
 
-        s2 = ttk.LabelFrame(self.root, text="Step 2 – Burn copies", style="Step.TLabelframe")
+        s2 = ttk.LabelFrame(copy_tab, text="Step 2 – Burn copies", style="Step.TLabelframe")
         s2.pack(fill="x", **pad)
         ttk.Label(s2, textvariable=self.image_path, wraplength=560, foreground="#225").pack(anchor="w", padx=10, pady=(6, 2))
         r2 = ttk.Frame(s2)
@@ -88,20 +110,21 @@ class App:
         self.burn_btn = ttk.Button(s2, text="Burn copy", style="Big.TButton", command=self.start_burn)
         self.burn_btn.pack(anchor="w", padx=10, pady=(0, 8))
 
-        prog = ttk.Frame(self.root)
-        prog.pack(fill="x", **pad)
-        self.bar = ttk.Progressbar(prog, mode="determinate", maximum=1000)
-        self.bar.pack(fill="x")
-        st = ttk.Frame(prog)
-        st.pack(fill="x", pady=4)
-        self.status = ttk.Label(st, text="Ready.")
-        self.status.pack(side="left")
-        self.cancel_btn = ttk.Button(st, text="Cancel", command=self.cancel, state="disabled")
-        self.cancel_btn.pack(side="right")
-
-        self.log_box = tk.Text(self.root, height=7, wrap="word", state="disabled",
+        # Bottom area is packed before the tabs claim the rest of the window,
+        # so it stays visible on small (768-pixel-tall) laptop screens.
+        self.log_box = tk.Text(self.root, height=3, wrap="word", state="disabled",
                                font=("Consolas", 9), background="#f6f6f6")
-        self.log_box.pack(fill="both", expand=True, padx=14, pady=(0, 12))
+        self.log_box.pack(side="bottom", fill="x", padx=14, pady=(0, 10))
+        prog = ttk.Frame(self.root)
+        prog.pack(side="bottom", fill="x", padx=14, pady=4)
+        self.cancel_btn = ttk.Button(prog, text="Cancel", command=self.cancel, state="disabled")
+        self.cancel_btn.pack(side="right")
+        self.bar = ttk.Progressbar(prog, mode="determinate", maximum=1000, length=260)
+        self.bar.pack(side="right", padx=8)
+        self.status = ttk.Label(prog, text="Ready.")
+        self.status.pack(side="left", fill="x", expand=True)
+        self.tabs.pack_forget()
+        self.tabs.pack(fill="both", expand=True, padx=10)
         self._update_image_label()
 
     # ---------------- helpers ----------------

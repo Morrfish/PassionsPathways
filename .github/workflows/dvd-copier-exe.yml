@@ -1,6 +1,7 @@
-# Builds the DVD Copier Windows exe.
-# The exe is kept as a build artifact on the run page: only people signed in
-# to GitHub with access to this repo can download it. Nothing is published.
+# Builds DVD Copier & Maker for Windows: a folder with DVDCopier.exe and a
+# "tools" folder (ffmpeg, dvdauthor, spumux) that the Make a DVD tab uses.
+# It is kept as a build artifact on the run page: only people signed in to
+# GitHub with access to this repo can download it. Nothing is published.
 name: DVD Copier exe
 
 on:
@@ -21,19 +22,56 @@ concurrency:
 jobs:
   build:
     runs-on: windows-latest
+    defaults:
+      run:
+        shell: pwsh
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+
+      - name: Get ffmpeg
+        working-directory: dvd-copier
+        run: |
+          New-Item -ItemType Directory -Force tools | Out-Null
+          Invoke-WebRequest https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/ffmpeg-master-latest-win64-gpl.zip -OutFile ffmpeg.zip
+          Expand-Archive ffmpeg.zip -DestinationPath ffmpeg_x
+          Copy-Item ffmpeg_x/*/bin/ffmpeg.exe, ffmpeg_x/*/bin/ffprobe.exe tools/
+          Copy-Item ffmpeg_x/*/LICENSE.txt tools/FFMPEG-LICENSE.txt
+
+      - name: Get dvdauthor and spumux (MSYS2)
+        working-directory: dvd-copier
+        run: |
+          $bash = 'C:\msys64\usr\bin\bash.exe'
+          & $bash -lc "pacman -Ss dvdauthor || true"
+          & $bash -lc "MSYSTEM=MINGW64 pacman -S --noconfirm --needed mingw-w64-x86_64-dvdauthor"
+          if ($LASTEXITCODE -ne 0) { throw "dvdauthor package not available" }
+          Copy-Item C:\msys64\mingw64\bin\dvdauthor.exe, C:\msys64\mingw64\bin\spumux.exe tools/
+          # copy the DLLs they need
+          $dlls = & $bash -lc "ldd /mingw64/bin/dvdauthor.exe /mingw64/bin/spumux.exe | grep -i mingw64 | awk '{print `$3}' | sort -u"
+          foreach ($d in $dlls) { $w = & 'C:\msys64\usr\bin\cygpath.exe' -w $d.Trim(); Copy-Item $w tools/ }
+          Get-ChildItem tools | Format-Table Name, Length
+
+      - name: Install Python packages
+        run: python -m pip install pyinstaller==6.11.1 pillow==11.0.0
+
+      - name: Test - make a real DVD image on Windows
+        working-directory: dvd-copier
+        run: |
+          tools/ffmpeg.exe -loglevel error -y -f lavfi -i testsrc=size=1280x720:rate=30 -f lavfi -i sine=f=440 -t 6 -c:v libx264 -c:a aac test1.mp4
+          tools/ffmpeg.exe -loglevel error -y -f lavfi -i testsrc2=size=720x1280:rate=30 -t 4 -c:v libx264 test2.mp4
+          python ci_smoke_test.py test1.mp4 test2.mp4
+
       - name: Build the exe
         working-directory: dvd-copier
         run: |
-          python -m pip install pyinstaller==6.11.1
-          python -m PyInstaller --onefile --windowed --name DVDCopier dvd_copier.py
+          python -m PyInstaller --noconfirm --windowed --name DVDCopier dvd_copier.py
+          Copy-Item -Recurse tools dist/DVDCopier/tools
+          Copy-Item README.md dist/DVDCopier/README.txt
+
       - uses: actions/upload-artifact@v4
         with:
           name: DVDCopier
-          path: dvd-copier/dist/DVDCopier.exe
+          path: dvd-copier/dist/DVDCopier
           retention-days: 90
-          compression-level: 0

@@ -1,12 +1,16 @@
-# DVD Copier
+# DVD Copier & Maker
 
-A simple program for making copies of **home-recorded DVDs** (camcorder discs,
-discs you burned yourself, data DVDs).
+A click-through program with two tabs:
 
-> It does not copy store-bought movies. Those are copy-protected; DVD Copier
+- **Copy a disc** – make copies of home-recorded DVDs.
+- **Make a DVD from my videos** – put your home videos (phone, camcorder,
+  computer files) on a DVD that plays in a regular DVD player, with a menu
+  you design yourself.
+
+> It does not copy store-bought movies. Those are copy-protected; this program
 > does not break copy protection, and it stops with a message if it finds it.
 
-## How to use it
+## Copy a disc
 
 1. Put the DVD you want to copy in the drive and click **Read disc**.
    The whole disc is saved as an image file (`.iso`) in
@@ -14,29 +18,58 @@ discs you burned yourself, data DVDs).
 2. Put in a blank DVD and click **Burn copy**. Choose how many copies you
    want; it asks for a new blank disc before each one.
 
-You only need one DVD drive: read the original, swap discs, burn.
-Saved images stay in `Documents\DVD Copier`, so you can burn more copies
-later with **Open a saved image…**.
+One drive is enough: read the original, swap discs, burn. Saved images stay
+in `Documents\DVD Copier`; burn more later with **Open a saved image…**.
 
-Blank discs: a normal DVD needs a blank **DVD-R or DVD+R (4.7 GB)**. If the
-image is bigger than 4.7 GB the program tells you to use a **dual-layer**
-(8.5 GB) blank.
+## Make a DVD from my videos
 
-Scratched discs: unreadable spots are retried, then filled in so the copy can
-finish. You are told how many there were.
+1. **Your videos** – click **Add videos…** and pick your files (mp4, mov,
+   avi, mts, wmv and more). Use ▲ ▼ to set the order. Click a video and
+   type in **Button name** to change what its menu button says.
+2. **Disc settings** – disc name, TV system (NTSC for North America),
+   widescreen or standard, the kind of blank disc, a **Play All** button,
+   and whether each video goes back to the menu or straight on to the next.
+   The blue line tells you if everything fits and at what quality.
+3. **Design your menu** – the picture is exactly what the TV will show:
+   - type the **Menu title**
+   - pick a **Button layout**, **Lettering**, and sizes
+   - pick **Background**, **Text** and **Highlight** colors
+     (the highlight is the box that shows which button the remote is on)
+   - add a **Background picture** (a family photo works great)
+   - **drag** the title and buttons anywhere; keep them inside the dotted
+     line, since older TVs cut off the edges
+
+Then click **Create DVD**. Converting the video takes a while (roughly as
+long as the videos play). You can burn it right away, or save the image and
+burn copies from the **Copy a disc** tab.
+
+**Save** keeps the whole project (videos, settings, menu) to open later.
+**Save menu as a style…** keeps just the look of a menu, so you can use the
+same design on your next DVD with **Use a saved style…**.
+
+Blank discs: a single-layer **DVD-R or DVD+R (4.7 GB)** holds about 2 hours
+of home video at good quality. Use a **dual-layer** disc for more.
 
 ## Getting the program
 
-**Windows:** download `DVDCopier.exe` from the latest run of the
-"DVD Copier exe" action in this repo (Actions tab → DVD Copier exe → the
-newest run → Artifacts). Double-click to run. Burning uses Windows' own
-Disc Image Burner: a small Windows window opens; click **Burn** there.
+**Windows:** in this repo, open the Actions tab → **DVD Copier exe** → the
+newest run → download **DVDCopier** under Artifacts. Unzip the whole folder
+(keep the `tools` folder next to `DVDCopier.exe`) and double-click
+`DVDCopier.exe`. Burning uses Windows' own Disc Image Burner: a small Windows
+window opens; click **Burn** there.
 
-**Mac / Linux, or running from source:** install Python 3, then
-`python dvd_copier.py` in this folder. Mac burns with `hdiutil` (built in);
-Linux needs `growisofs` (`sudo apt install growisofs`).
+**Mac / Linux, or running from source:** install Python 3 and Pillow
+(`pip install pillow`), plus the helper programs:
+Mac `brew install ffmpeg dvdauthor`; Linux
+`sudo apt install ffmpeg dvdauthor genisoimage growisofs`.
+Then run `python dvd_copier.py` in this folder.
 
 ## Files
 
-- `dvd_copier.py` – the window
-- `disc.py` – reading, checking and burning discs (no window code)
+- `dvd_copier.py` – the main window and the Copy a disc tab
+- `make_tab.py` – the Make a DVD tab and menu designer
+- `menu_render.py` – draws menus (same drawing for preview and disc)
+- `author.py` – converts videos and builds the DVD with ffmpeg, spumux, dvdauthor
+- `disc.py` – reading, checking and burning discs
+- `tools.py` – finds the helper programs
+- `ci_smoke_test.py` – check run by the Windows build
