@@ -22,7 +22,8 @@ fi
 rm -rf /tmp/dvdauthor && git clone --depth 1 https://github.com/ldo/dvdauthor /tmp/dvdauthor
 cd /tmp/dvdauthor
 autoreconf -fi
-# Windows' mkdir() takes just the folder name (no Unix permissions).
+# Small stand-ins for Unix-only pieces dvdauthor uses, so it compiles for Windows.
+mkdir -p /tmp/wincompat/netinet
 cat > /tmp/win_compat.h <<'H'
 #ifdef _WIN32
 #include <sys/types.h>
@@ -30,13 +31,32 @@ cat > /tmp/win_compat.h <<'H'
 #include <io.h>
 #include <direct.h>
 #include <unistd.h>
+#include <string.h>
 #define mkdir(path, mode) _mkdir(path)
+#define fsync(fd) _commit(fd)
+#define bzero(p, n) memset((p), 0, (n))
 #endif
 H
+cat > /tmp/wincompat/langinfo.h <<'H'
+#define CODESET 0
+static inline char *nl_langinfo(int item) { (void)item; return (char *)"UTF-8"; }
+H
+cat > /tmp/wincompat/netinet/in.h <<'H'
+#include <stdint.h>
+#define htons(x) __builtin_bswap16((uint16_t)(x))
+#define ntohs(x) __builtin_bswap16((uint16_t)(x))
+#define htonl(x) __builtin_bswap32((uint32_t)(x))
+#define ntohl(x) __builtin_bswap32((uint32_t)(x))
+H
+WCFLAGS="-O2 -I/tmp/wincompat -include /tmp/win_compat.h"
 ./configure --prefix=/tmp/dvda-inst --disable-dvdunauthor || { cat config.log | tail -60; exit 1; }
-# Only the programs (src); the manual pages need docbook tools we don't have.
-make -C src -j4 -k CFLAGS="-O2 -include /tmp/win_compat.h" || { echo "=== remaining compile errors ==="; make -C src -k CFLAGS="-O2 -include /tmp/win_compat.h" 2>&1 | grep -E "error|undefined" ; exit 1; }
-make -C src install CFLAGS="-O2 -include /tmp/win_compat.h"
+# Only the two programs DVD Copier uses (the manual pages need docbook tools,
+# and the other programs need Unix networking/select).
+make -C src -k CFLAGS="$WCFLAGS" dvdauthor.exe spumux.exe || {
+  echo "=== remaining compile errors ==="
+  make -C src -k CFLAGS="$WCFLAGS" dvdauthor.exe spumux.exe 2>&1 | grep -E "error|undefined"; exit 1; }
+mkdir -p /tmp/dvda-inst/bin
+cp src/dvdauthor.exe src/spumux.exe /tmp/dvda-inst/bin/
 ls -la /tmp/dvda-inst/bin
 
 cp /tmp/dvda-inst/bin/dvdauthor.exe /tmp/dvda-inst/bin/spumux.exe "$OUT/"
