@@ -73,6 +73,17 @@ button:disabled{opacity:.45;cursor:default}
 .hist button{width:100%;text-align:left;background:none;color:var(--ink);padding:10px 0;font:400 16px Nunito,sans-serif;display:grid;gap:2px;box-shadow:none;border-radius:0}
 .hist small{color:var(--soft)}
 .hidden{display:none!important}
+.langs{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:end;margin-bottom:12px}
+.swap{min-height:46px;width:46px;padding:0;font-size:20px;background:var(--page2);color:var(--ink);border:2px solid var(--line);box-shadow:none}
+.said{font:600 14px Fredoka,sans-serif;color:var(--soft);margin:4px 0 6px}
+.meaning{font:700 clamp(24px,5.2vw,32px)/1.2 Fredoka,Nunito,sans-serif;margin:0 0 6px;padding:14px 16px;background:#170a2b;border-left:5px solid var(--teal);border-radius:16px;overflow-wrap:anywhere}
+.orig{margin-top:14px;padding-top:12px;border-top:2px dashed var(--line)}
+.own{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.own input{flex:1 1 200px}
+.mini{min-height:46px;width:52px;padding:0;background:var(--coral);color:#3a0a2e;box-shadow:0 4px 0 #c24a3a}
+.mini svg{width:22px;height:22px}
+.mini.on{background:var(--teal);box-shadow:0 4px 0 #0b7f70}
+@media(max-width:420px){.langs{grid-template-columns:minmax(0,1fr)}.swap{justify-self:center;transform:rotate(90deg)}}
 h2{font-size:24px;margin-bottom:12px}
 .legend{font-size:14px;color:var(--soft);margin:-4px 0 14px}
 .legend b{color:var(--tealhi)}
@@ -82,15 +93,18 @@ h2{font-size:24px;margin-bottom:12px}
 <header class="cover">
   <img src="logo.webp" alt="" width="1100" height="733">
   <h1>Say It Back</h1>
-  <p>Let it listen to someone speaking another language. You get what they said in English, plus replies spelled out so you can say them yourself.</p>
+  <p>Let it listen to someone speaking another language. You see what they said in your own language, plus replies spelled out so you can say them yourself.</p>
 </header>
 
 <main class="wrap">
   <section class="card" aria-labelledby="listenH">
     <h2 id="listenH" class="hidden">Listen</h2>
+    <div class="langs">
+      <div><label for="lang">They speak</label><select id="lang"></select></div>
+      <button id="swap" class="swap" type="button" aria-label="Swap languages" title="Swap languages">⇄</button>
+      <div><label for="me">I speak</label><select id="me"></select></div>
+    </div>
     <div class="row">
-      <div><label for="lang">Language they're speaking</label>
-        <select id="lang"></select></div>
       <div><label for="tone">Reply style</label>
         <select id="tone"><option value="polite">Polite</option><option value="casual">Casual</option><option value="simple">As simple as possible</option></select></div>
     </div>
@@ -111,16 +125,20 @@ h2{font-size:24px;margin-bottom:12px}
   <section class="card" id="result" aria-live="polite">
     <div class="empty" id="empty">
       <svg viewBox="0 0 120 90" aria-hidden="true"><rect x="6" y="10" width="64" height="44" rx="12" fill="#14c2aa"/><path d="M22 54l-6 16 20-16z" fill="#14c2aa"/><rect x="50" y="34" width="64" height="44" rx="12" fill="#fe7b65"/><path d="M98 78l6 12-20-12z" fill="#fe7b65"/><g fill="#fff"><circle cx="26" cy="32" r="4"/><circle cx="38" cy="32" r="4"/><circle cx="50" cy="32" r="4"/><rect x="62" y="50" width="40" height="5" rx="2.5"/><rect x="62" y="60" width="26" height="5" rx="2.5"/></g></svg>
-      Their words and your replies will show up here.
+      What they said, in your language, and replies you can say back will show up here.
     </div>
     <div id="out" class="hidden">
       <span class="tag" id="det"></span>
-      <p class="native" id="oNative"></p>
-      <p class="rom" id="oRom"></p>
-      <p class="ph" id="oPh"></p>
-      <p class="eng" id="oEng"></p>
-      <div class="say"><button class="play" id="oPlay" type="button">▶ Hear it</button><button class="ghost" id="oSlow" type="button">Slow</button></div>
+      <p class="said">They said (in <span id="meName">your language</span>):</p>
+      <p class="meaning" id="oEng"></p>
       <p class="note" id="oNote"></p>
+      <div class="orig">
+        <p class="said">Their exact words:</p>
+        <p class="native" id="oNative"></p>
+        <p class="rom" id="oRom"></p>
+        <p class="ph" id="oPh"></p>
+        <div class="say"><button class="play" id="oPlay" type="button">▶ Hear it</button><button class="ghost" id="oSlow" type="button">Slow</button></div>
+      </div>
     </div>
   </section>
 
@@ -132,8 +150,10 @@ h2{font-size:24px;margin-bottom:12px}
 
   <section class="card" id="ownBox">
     <h2>Say my own words</h2>
-    <label for="own">Type in English what you want to say</label>
-    <div class="row"><input id="own" placeholder="Where is the train station?"><button id="ownGo" type="button" style="flex:0 0 auto">Translate</button></div>
+    <label for="own" id="ownL">Type or say what you want to say</label>
+    <div class="own"><input id="own" placeholder="Where is the train station?">
+      <button id="ownMic" class="mini hidden" type="button" aria-pressed="false" aria-label="Say it in my language"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0h-2a5 5 0 0 1-10 0zM11 18h2v4h-2z"/></svg></button>
+      <button id="ownGo" type="button">Translate</button></div>
     <div id="ownOut" class="replies" style="margin-top:14px"></div>
   </section>
 
@@ -159,15 +179,22 @@ h2{font-size:24px;margin-bottom:12px}
 
 <script>
 {
-const LANGS=[["auto","Detect it for me"],["es","Spanish"],["fr","French"],["de","German"],["it","Italian"],["pt","Portuguese"],["ja","Japanese"],["zh","Chinese (Mandarin)"],["ko","Korean"],["ar","Arabic"],["hi","Hindi"],["ru","Russian"],["vi","Vietnamese"],["tl","Tagalog"],["ht","Haitian Creole"],["so","Somali"],["sw","Swahili"],["uk","Ukrainian"],["pl","Polish"],["tr","Turkish"],["nl","Dutch"],["el","Greek"],["he","Hebrew"],["th","Thai"]];
+const LANGS=[["en","English"],["es","Spanish"],["fr","French"],["de","German"],["it","Italian"],["pt","Portuguese"],["ja","Japanese"],["zh","Chinese (Mandarin)"],["ko","Korean"],["ar","Arabic"],["hi","Hindi"],["ru","Russian"],["vi","Vietnamese"],["tl","Tagalog"],["ht","Haitian Creole"],["so","Somali"],["sw","Swahili"],["uk","Ukrainian"],["pl","Polish"],["tr","Turkish"],["nl","Dutch"],["el","Greek"],["he","Hebrew"],["th","Thai"]];
 const $=id=>document.getElementById(id);
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
-$("lang").innerHTML=LANGS.map(([v,n])=>`<option value="${v}">${n}</option>`).join("");
-$("lang").value=store.get("sib-lang","auto");$("tone").value=store.get("sib-tone","polite");
+const opts=list=>list.map(([v,n])=>`<option value="${v}">${n}</option>`).join("");
+$("lang").innerHTML=opts([["auto","Detect it for me"],...LANGS]);$("me").innerHTML=opts(LANGS);
+const guess=(navigator.language||"en").slice(0,2).toLowerCase();
+$("lang").value=store.get("sib-lang","auto");$("me").value=store.get("sib-me",LANGS.some(l=>l[0]===guess)?guess:"en");$("tone").value=store.get("sib-tone","polite");
+const meName=()=>LANGS.find(l=>l[0]===$("me").value)[1];
+const ownLabel=()=>{$("ownL").textContent=`Type or say in ${meName()} what you want to say`};ownLabel();
 $("lang").onchange=()=>store.set("sib-lang",$("lang").value);$("tone").onchange=()=>store.set("sib-tone",$("tone").value);
+$("me").onchange=()=>{store.set("sib-me",$("me").value);ownLabel()};
+$("swap").onclick=()=>{const a=$("lang").value;if(a==="auto"){$("lang").value=$("me").value}else{$("lang").value=$("me").value;$("me").value=a}
+  store.set("sib-lang",$("lang").value);store.set("sib-me",$("me").value);ownLabel()};
 
 const CAP=window.Capacitor,NATIVE=!!(CAP&&CAP.isNativePlatform&&CAP.isNativePlatform());
-const SPEECH={es:"es-MX",fr:"fr-FR",de:"de-DE",it:"it-IT",pt:"pt-BR",ja:"ja-JP",zh:"zh-CN",ko:"ko-KR",ar:"ar-SA",hi:"hi-IN",ru:"ru-RU",vi:"vi-VN",tl:"fil-PH",ht:"ht-HT",so:"so-SO",sw:"sw-KE",uk:"uk-UA",pl:"pl-PL",tr:"tr-TR",nl:"nl-NL",el:"el-GR",he:"he-IL",th:"th-TH"};
+const SPEECH={en:"en-US",es:"es-MX",fr:"fr-FR",de:"de-DE",it:"it-IT",pt:"pt-BR",ja:"ja-JP",zh:"zh-CN",ko:"ko-KR",ar:"ar-SA",hi:"hi-IN",ru:"ru-RU",vi:"vi-VN",tl:"fil-PH",ht:"ht-HT",so:"so-SO",sw:"sw-KE",uk:"uk-UA",pl:"pl-PL",tr:"tr-TR",nl:"nl-NL",el:"el-GR",he:"he-IL",th:"th-TH"};
 // Android app: Claude through the user's own API key
 function apiSample(){
   const call=async prompt=>{
@@ -193,10 +220,10 @@ function nativeDictation(SR){
   SR.addListener("partialResults",d=>{if(!on)return;partial=(d&&d.matches&&d.matches[0])||partial;onP({text:partial});wait(5000)});
   SR.addListener("listeningState",d=>{if(on&&d&&d.status==="stopped")wait(900)});
   return{onPartial:f=>onP=f,onFinal:f=>onF=f,onState:f=>onS=f,
-    async start(){
+    async start(code){
       const p=await SR.checkPermissions();
       if(p.speechRecognition!=="granted"){const q=await SR.requestPermissions();if(q.speechRecognition!=="granted")throw{code:"not_granted"}}
-      const lang=SPEECH[$("lang").value];partial="";on=true;onS({state:"listening"});wait(9000);
+      const lang=code;partial="";on=true;onS({state:"listening"});wait(9000);
       try{await SR.start({language:lang||undefined,partialResults:true,popup:false,maxResults:1})}catch(e){clearTimeout(timer);on=false;onS({state:"idle",reason:"error"});throw e}},
     async stop(){SR.stop().catch(()=>{});wait(600)}}}
 // Android app: the phone's own voices
@@ -215,22 +242,31 @@ if(NATIVE){$("setBox").classList.remove("hidden");$("key").value=store.get("sib-
   $("keySave").onclick=()=>{store.set("sib-key",$("key").value.trim());store.set("sib-model",$("model").value);$("keyMsg").textContent=$("key").value.trim()?"Saved.":"Key removed."};
   if(!store.get("sib-key",""))status("First, add your Claude API key in Settings at the bottom.",true)}
 use("sample").then(s=>{sample=s;if(!s){status("Interpreting isn't available in this view. Open the page on claude.ai to use it.",true);$("go").disabled=$("ownGo").disabled=true}});
+let tgt="heard";
+const micUI=()=>{const a=listening&&tgt==="heard",b=listening&&tgt==="own";
+  $("mic").classList.toggle("on",a);$("mic").setAttribute("aria-pressed",a);$("micT").textContent=a?"Listening… tap to stop":"Tap to listen";
+  $("ownMic").classList.toggle("on",b);$("ownMic").setAttribute("aria-pressed",b)};
 use("dictation").then(d=>{dict=d;if(!d){$("mic").classList.add("hidden");$("micHint").textContent="The mic works in Chrome, Edge or the Claude desktop app. Here, type what you heard, even a rough sound-alike guess.";return}
   if(NATIVE)$("micHint").textContent="Pick their language above so the phone listens for it. On “Detect it for me” it listens in your phone's language and works out the rest from the sounds.";
-  d.onPartial(({text})=>{$("heard").value=(base+" "+text).trim()});
-  d.onFinal(({text})=>{base=(base+" "+text).trim();$("heard").value=base});
-  d.onState(({state,reason})=>{listening=state==="listening";$("mic").classList.toggle("on",listening);$("mic").setAttribute("aria-pressed",listening);$("micT").textContent=listening?"Listening… tap to stop":"Tap to listen";
-    if(!listening&&reason==="stopped"&&$("heard").value.trim())interpret()})});
+  $("ownMic").classList.remove("hidden");
+  d.onPartial(({text})=>{$(tgt).value=(base+" "+text).trim()});
+  d.onFinal(({text})=>{base=(base+" "+text).trim();$(tgt).value=base});
+  d.onState(({state,reason})=>{listening=state==="listening";micUI();
+    if(!listening&&reason==="stopped"&&$(tgt).value.trim())(tgt==="heard"?interpret:translateOwn)()})});
 use("tts").then(t=>{tts=t;if(!t)document.body.classList.add("notts")});
 
-$("mic").onclick=()=>{if(!dict)return;
+function listen(t,code){if(!dict)return;
   if(listening){dict.stop().catch(()=>{});return}
-  base=$("heard").value.trim();
-  dict.start().catch(e=>{if(e&&e.code==="not_granted"){$("mic").classList.add("hidden");status("Mic permission was turned down. You can still type what you heard.",true)}else status("The mic didn't start. Try again.",true)})};
+  tgt=t;base=$(t).value.trim();
+  (NATIVE?dict.start(code):dict.start()).catch(e=>{if(e&&e.code==="not_granted"){$("mic").classList.add("hidden");$("ownMic").classList.add("hidden");status("Mic permission was turned down. You can still type.",true)}else status("The mic didn't start. Try again.",true)})}
+$("mic").onclick=()=>listen("heard",SPEECH[$("lang").value]);
+$("ownMic").onclick=()=>listen("own",SPEECH[$("me").value]);
 
 $("clear").onclick=()=>{$("heard").value="";base="";status("")};
 
-const SOUND=`PHONETIC SPELLING RULES: write how an American English speaker should say it, using plain English letter sounds (no IPA), syllables joined by hyphens, words separated by spaces, the stressed syllable in CAPITALS. Examples: "¿Cómo estás?" -> "KOH-moh es-TAHS"; "Merci beaucoup" -> "mehr-SEE boh-KOO"; "ありがとう" -> "ah-ree-GAH-toh". For tonal languages add a short tone hint in brackets after the syllable, like "nee(↘) how(↗)".`;
+const SOUND=me=>me==="English"
+  ?`PHONETIC SPELLING RULES: write how an American English speaker should say it, using plain English letter sounds (no IPA), syllables joined by hyphens, words separated by spaces, the stressed syllable in CAPITALS. Examples: "¿Cómo estás?" -> "KOH-moh es-TAHS"; "Merci beaucoup" -> "mehr-SEE boh-KOO"; "ありがとう" -> "ah-ree-GAH-toh". For tonal languages add a short tone hint in brackets after the syllable, like "nee(↘) how(↗)".`
+  :`PHONETIC SPELLING RULES: write how a native ${me} speaker should pronounce it, spelled with ${me} spelling and letter sounds so they can read it aloud naturally (no IPA). If ${me} does not use the Latin alphabet, write it in ${me}'s own script (for example katakana for Japanese, Hangul for Korean, Cyrillic for Russian). Syllables joined by hyphens, words separated by spaces, the stressed syllable in CAPITALS (in scripts without capitals, put ˈ before it). For tonal languages add a short tone hint in brackets after the syllable.`;
 
 function speakBtns(native,code){
   const w=document.createElement("div");w.className="say";
@@ -243,7 +279,7 @@ function say(text,code,rate){if(!tts)return;tts.speak(text,{language:code||undef
 
 function phraseCard(r,code){
   const c=document.createElement("div");c.className="rc";
-  const e=document.createElement("p");e.className="eng";e.innerHTML="Means: <b></b>";e.querySelector("b").textContent=r.english||"";
+  const e=document.createElement("p");e.className="eng";e.innerHTML="Means: <b></b>";e.querySelector("b").textContent=r.meaning||r.english||"";
   const n=document.createElement("p");n.className="native";n.textContent=r.native||"";
   const ro=document.createElement("p");ro.className="rom";ro.textContent=r.romanized||"";if(!r.romanized)ro.classList.add("hidden");
   const ph=document.createElement("p");ph.className="ph";ph.textContent=r.phonetic||"";
@@ -253,7 +289,7 @@ function render(d){
   last=d;$("empty").classList.add("hidden");$("out").classList.remove("hidden");
   $("det").textContent=d.language?`Heard in ${d.language}`:"Heard";
   $("oNative").textContent=d.heard||"";$("oRom").textContent=d.romanized||"";$("oRom").classList.toggle("hidden",!d.romanized);
-  $("oPh").textContent=d.phonetic||"";$("oEng").textContent=d.english?`“${d.english}”`:"";
+  $("oPh").textContent=d.phonetic||"";const m=d.meaning||d.english||"";$("oEng").textContent=m?`“${m}”`:"";$("meName").textContent=d.me||"English";
   $("oNote").textContent=d.note||"";$("oNote").classList.toggle("hidden",!d.note);
   $("oPlay").classList.toggle("hidden",!tts);$("oSlow").classList.toggle("hidden",!tts);
   $("oPlay").onclick=()=>say(d.heard,d.code,1);$("oSlow").onclick=()=>say(d.heard,d.code,.72);
@@ -268,17 +304,20 @@ async function interpret(){
   if(!heard){status("Listen or type something first.",true);return}
   if(!sample||busy)return;busy=true;$("go").disabled=true;status("Interpreting…");
   const hint=$("lang").value==="auto"?"Work out which language it is.":`It is most likely ${langName()}.`;
-  const prompt=`You are a live interpreter helping an English speaker talk with someone who speaks another language.
-Below is what the other person said. It may come from a speech recognizer set to English, so foreign words may appear as English sound-alike spellings (for example "kay ora es" for Spanish "¿Qué hora es?"). Reconstruct the most likely real sentence. ${hint}
-Then suggest 4 short, natural replies the English speaker could say back, in a ${$("tone").value} style: a mix of a direct answer, a clarifying question, "please speak slower / repeat" type help when useful, and a friendly closing. Keep each reply under 12 words.
-${SOUND}
-Return ONLY JSON, no other text:
-{"language":"English name of the language","code":"BCP-47 code like es-MX or ja-JP","heard":"the sentence in its own script","romanized":"Latin-letter version if the script is not Latin, else empty string","phonetic":"phonetic spelling of heard","english":"natural English meaning","note":"one short helpful note about tone, slang or culture, or empty string","replies":[{"english":"","native":"","romanized":"","phonetic":""}]}
+  const me=meName();
+  const prompt=`You are a live interpreter helping a ${me} speaker talk with someone who speaks another language.
+Below is what the other person said. It may come from a speech recognizer set to a different language, so words may appear as sound-alike spellings (for example "kay ora es" for Spanish "¿Qué hora es?"). Reconstruct the most likely real sentence. ${hint}
+Translate it naturally into ${me} so the ${me} speaker understands exactly what was said, including the tone.
+Then suggest 4 short, natural replies the ${me} speaker could say back in the other person's language, in a ${$("tone").value} style: a mix of a direct answer, a clarifying question, "please speak slower / repeat" type help when useful, and a friendly closing. Keep each reply under 12 words.
+${SOUND(me)}
+Write "meaning", "note" and each reply's "meaning" in ${me}. Return ONLY JSON, no other text:
+{"language":"name of the other person's language, in English","code":"BCP-47 code like es-MX or ja-JP","heard":"the sentence in its own script","romanized":"Latin-letter version if the script is not Latin, else empty string","phonetic":"phonetic spelling of heard, following the rules above","meaning":"natural ${me} translation of what they said","note":"one short helpful note in ${me} about tone, slang or culture, or empty string","replies":[{"meaning":"what this reply means, in ${me}","native":"the reply in the other person's language","romanized":"","phonetic":""}]}
 
 What they said: """${heard.replace(/"""/g,'"')}"""`;
   try{
     const d=await sample.json(prompt,{modelTier:"default"});
     if(!d||!d.heard)throw{message:"no answer"};
+    d.me=me;
     render(d);status("");
     hist=[{t:Date.now(),d},...hist.filter(h=>h.d.heard!==d.heard)].slice(0,12);store.set("sib-hist",hist);drawHist();
     $("result").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"});
@@ -299,11 +338,12 @@ async function translateOwn(){
   const target=last?last.language:($("lang").value==="auto"?null:langName());
   if(!target){$("ownOut").textContent="Pick a language above, or interpret something first, so I know what to translate into.";return}
   $("ownGo").disabled=true;$("ownOut").textContent="Translating…";
-  const prompt=`Translate what an English speaker wants to say into ${target}, in a ${$("tone").value} style, as a native speaker would naturally say it.
-${SOUND}
-Return ONLY JSON: {"code":"BCP-47 code","native":"","romanized":"Latin letters if the script is not Latin, else empty","phonetic":"","english":"natural back-translation into English"}
+  const me=meName();
+  const prompt=`Translate what a ${me} speaker wants to say into ${target}, in a ${$("tone").value} style, as a native ${target} speaker would naturally say it. The text may come from a speech recognizer, so fix obvious recognition mistakes.
+${SOUND(me)}
+Return ONLY JSON: {"code":"BCP-47 code","native":"the sentence in ${target}","romanized":"Latin letters if the script is not Latin, else empty","phonetic":"","meaning":"natural back-translation into ${me}"}
 
-English: """${txt.replace(/"""/g,'"')}"""`;
+What they want to say: """${txt.replace(/"""/g,'"')}"""`;
   try{const r=await sample.json(prompt,{modelTier:"default"});$("ownOut").replaceChildren(phraseCard(r,r.code||last?.code))}
   catch(e){$("ownOut").textContent=e&&e.code==="no_key"?"Add your Claude API key in Settings first.":e&&e.code==="bad_key"?"That API key didn't work. Check it in Settings.":e&&e.code==="rate_limited"?"Too many requests just now. Try again in a moment.":"Couldn't translate that. Try again."}
   finally{$("ownGo").disabled=false}
@@ -314,7 +354,7 @@ $("own").addEventListener("keydown",e=>{if(e.key==="Enter")translateOwn()});
 function drawHist(){
   $("histBox").classList.toggle("hidden",!hist.length);
   $("hist").replaceChildren(...hist.map(h=>{const li=document.createElement("li"),b=document.createElement("button");b.type="button";
-    const a=document.createElement("span");a.textContent=h.d.english||"";
+    const a=document.createElement("span");a.textContent=h.d.meaning||h.d.english||"";
     const s=document.createElement("small");s.textContent=`${h.d.language||""} · ${h.d.heard||""}`;
     b.append(a,s);b.onclick=()=>{render(h.d);$("result").scrollIntoView({block:"start"})};li.append(b);return li}));
 }
