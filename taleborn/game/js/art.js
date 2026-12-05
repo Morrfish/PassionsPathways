@@ -27,6 +27,7 @@ window.TB = window.TB || {};
     if (!m || !TB.MAPS) return null;
     const id = Object.keys(TB.MAPS).find((k) => TB.MAPS[k] === m);
     if (m.realm === "Sakuraden" && /^TILE-SAK-(INT-)?01$/.test(m.artKit || "")) return sakBattleBg(id, m, kind);
+    if (m.realm === "Capeworth") return capBattleBg(id, m, kind);
     if (!PRO_BG_MAPS.has(id)) return null;
     const dir = "battle_bg/prologue/";
     if (m.indoor || kind === "lab") return img(byId(dir, "BG-PRO-02_indoor"));
@@ -51,6 +52,28 @@ window.TB = window.TB || {};
     const day = SAK_BG[id] || "BG-SAK-01_field";
     const night = kind === "night" || (TB.isNight ? TB.isNight() : false);
     if (night) { const n = byId(dir, day.replace(/^(BG-SAK-\d+)/, "$1-N")); if (n) return img(n); }
+    return img(byId(dir, day));
+  }
+
+  // Capeworth: BG-CAP-01 routes, 02 town streets, 03 bridge and rooftops, 04 harbor and Mayhem Isle, 05 indoors,
+  // 06 caves (Undertow Grotto, the Reject Pile, the Depths), 07 Bramblemire Bayou; -N versions at night where drawn.
+  const CAP_BG = { cap_plaza: "BG-CAP-02_town", cap_alley: "BG-CAP-02_town", cap_sparkton: "BG-CAP-02_town",
+    cap_bridge: "BG-CAP-03_sky", cap_rooftops: "BG-CAP-03_sky", cap_harbor: "BG-CAP-04_water", cap_isle: "BG-CAP-04_water",
+    cap_drain: "BG-CAP-06_cave" };
+  function capBattleBg(id, m, kind) {
+    const dir = "battle_bg/capeworth/", name = (m.name || "") + " " + (id || "");
+    if (kind === "space") return null;  // the Sentinel keeps its drawn starfield
+    if ((m.indoor && !m.deepKit) || kind === "lab") return img(byId(dir, "BG-CAP-05_indoor"));
+    let day = CAP_BG[id];
+    if (!day) {
+      if (m.deepKit || /grotto|undertow|reject|cave|tunnel|sewer|drain/i.test(name)) day = "BG-CAP-06_cave";
+      else if (/bayou|bramble|swamp|bog/i.test(name)) day = "BG-CAP-07_swamp";
+      else if (/harbor|isle|pier|dock|lighthouse|phoenix/i.test(name)) day = "BG-CAP-04_water";
+      else if (/roof|bridge|sentinel/i.test(name)) day = "BG-CAP-03_sky";
+      else day = "BG-CAP-01_field";
+    }
+    const night = kind === "night" || (TB.isNight ? TB.isNight() : false);
+    if (night) { const n = byId(dir, day.replace(/^(BG-CAP-\d+)/, "$1-N")); if (n) return img(n); }
     return img(byId(dir, day));
   }
 
