@@ -1,6 +1,6 @@
-"""Finding the helper programs DVD Copier uses to make DVDs.
+"""Finding the helper programs Disc-O-Matic uses to make DVDs.
 
-The Windows download ships them in a "tools" folder next to DVDCopier.exe.
+The Windows download ships them in a "tools" folder next to DiscOMatic.exe.
 On Mac/Linux they come from the system (Homebrew / apt).
 """
 

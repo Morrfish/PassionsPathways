@@ -1,4 +1,6 @@
-# DVD Copier & Maker
+# Disc-O-Matic
+
+![Disc-O-Matic](assets/logo.png)
 
 A click-through program with two tabs:
 
@@ -23,12 +25,12 @@ opens for each copy; click **Burn** there.)
 
 1. Put the DVD you want to copy in the drive and click **Read disc**.
    The whole disc is saved as an image file (`.iso`) in
-   `Documents\DVD Copier`. The disc ejects when it is done.
+   `Documents\Disc-O-Matic`. The disc ejects when it is done.
 2. Put in a blank DVD and click **Burn copy**. Choose how many copies you
    want; it asks for a new blank disc before each one.
 
 One drive is enough: read the original, swap discs, burn. Saved images stay
-in `Documents\DVD Copier`; burn more later with **Open a saved image…**.
+in `Documents\Disc-O-Matic`; burn more later with **Open a saved image…**.
 
 ## Make a DVD from my videos
 
@@ -61,10 +63,10 @@ of home video at good quality. Use a **dual-layer** disc for more.
 
 ## Getting the program
 
-**Windows:** in this repo, open the Actions tab → **DVD Copier exe** → the
-newest run → download **DVDCopier** under Artifacts. Unzip the whole folder
-(keep the `tools` folder next to `DVDCopier.exe`) and double-click
-`DVDCopier.exe`. Burning uses Windows' own Disc Image Burner: a small Windows
+**Windows:** in this repo, open the Actions tab → **Disc-O-Matic exe** → the
+newest run → download **Disc-O-Matic** under Artifacts. Unzip the whole folder
+(keep the `tools` folder next to `DiscOMatic.exe`) and double-click
+`DiscOMatic.exe`. Burning uses Windows' own Disc Image Burner: a small Windows
 window opens; click **Burn** there.
 
 **Mac / Linux, or running from source:** install Python 3 and Pillow
@@ -81,4 +83,6 @@ Then run `python dvd_copier.py` in this folder.
 - `author.py` – converts videos and builds the DVD with ffmpeg, spumux, dvdauthor
 - `disc.py` – reading, checking and burning discs
 - `tools.py` – finds the helper programs
+- `theme.py` – Disc-O-Matic colors, logo and icon
+- `assets/` – logo and icon
 - `ci_smoke_test.py` – check run by the Windows build

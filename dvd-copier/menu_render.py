@@ -34,10 +34,10 @@ def default_design():
     return {
         "title": "Our Home Movies",
         "title_x": 0.5, "title_y": 0.16,
-        "background_color": "#1d2b4a",
+        "background_color": "#140a52",
         "background_image": "",
         "text_color": "#ffffff",
-        "highlight_color": "#ffd23f",
+        "highlight_color": "#01f8fd",
         "font": "Sans Bold",
         "title_size": 48,
         "button_size": 26,

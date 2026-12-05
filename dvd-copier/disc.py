@@ -1,4 +1,4 @@
-"""Disc reading, image handling and burning for DVD Copier.
+"""Disc reading, image handling and burning for Disc-O-Matic.
 
 This module has no window code, so it can be tested on its own.
 
@@ -92,9 +92,9 @@ def _open_raw(device):
         return os.open(device, flags)
     except PermissionError:
         raise CopyError(
-            "The computer would not let DVD Copier read the drive.\n"
+            "The computer would not let Disc-O-Matic read the drive.\n"
             "On a Mac, open Disk Utility and eject other programs' hold on the "
-            "disc, or run DVD Copier from Terminal with sudo.\n"
+            "disc, or run Disc-O-Matic from Terminal with sudo.\n"
             "On Linux, add yourself to the 'cdrom' group.")
     except OSError as e:
         raise CopyError(f"Could not open the drive ({e}). Is a disc in it?")
@@ -198,7 +198,7 @@ def read_disc(device, out_path, progress=None, cancelled=None):
                             "Too much of this disc could not be read.\n\n"
                             "This usually means the disc is copy-protected (most "
                             "store-bought movies are), or it is badly scratched. "
-                            "DVD Copier only copies unprotected discs, such as "
+                            "Disc-O-Matic only copies unprotected discs, such as "
                             "home-recorded DVDs.")
                 out.write(data)
                 sha.update(data)

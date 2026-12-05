@@ -1,4 +1,4 @@
-"""DVD Copier: make copies of home-recorded DVDs, and make new DVDs
+"""Disc-O-Matic: make copies of home-recorded DVDs, and make new DVDs
 (with your own menu) from home videos.
 
 Copy a disc tab:
@@ -19,6 +19,7 @@ import tkinter as tk
 from tkinter import filedialog, messagebox, ttk
 
 import disc
+import theme
 
 try:
     import make_tab
@@ -26,8 +27,8 @@ except ImportError as _e:       # Pillow missing when run from source
     make_tab = None
     _MAKE_ERROR = str(_e)
 
-APP_NAME = "DVD Copier"
-IMAGES_DIR = os.path.join(os.path.expanduser("~"), "Documents", "DVD Copier")
+APP_NAME = theme.APP_NAME
+IMAGES_DIR = os.path.join(os.path.expanduser("~"), "Documents", "Disc-O-Matic")
 
 
 def human(n):
@@ -50,7 +51,8 @@ class App:
         self.drives = []
 
         self.images_dir = IMAGES_DIR
-        root.title(APP_NAME + " & Maker")
+        root.title(APP_NAME)
+        theme.apply(root)
         root.geometry("1060x700")
         root.minsize(900, 660)
         self._build()
@@ -60,21 +62,25 @@ class App:
     # ---------------- layout ----------------
     def _build(self):
         pad = {"padx": 14, "pady": 6}
-        style = ttk.Style()
-        style.configure("Title.TLabel", font=("Segoe UI", 16, "bold"))
-        style.configure("Step.TLabelframe.Label", font=("Segoe UI", 11, "bold"))
-        style.configure("Big.TButton", font=("Segoe UI", 11), padding=8)
-
-        drive_row = ttk.Frame(self.root)
-        drive_row.pack(fill="x", **pad)
-        ttk.Label(drive_row, text="Disc drive:").pack(side="left")
-        self.drive_box = ttk.Combobox(drive_row, textvariable=self.drive_choice, state="readonly", width=40)
+        # Navy header bar: logo on the left, disc drive on the right
+        header = ttk.Frame(self.root, style="Header.TFrame")
+        header.pack(fill="x")
+        self._logo = theme.logo(54)
+        if self._logo:
+            tk.Label(header, image=self._logo, background=theme.NAVY, borderwidth=0).pack(side="left", padx=(12, 6), pady=3)
+        else:
+            ttk.Label(header, text=APP_NAME, style="Header.TLabel", font=theme.font(20, True)).pack(side="left", padx=12, pady=10)
+        tk.Frame(self.root, height=4, background=theme.ORANGE).pack(fill="x")   # the swoosh under the logo
+        drive_row = ttk.Frame(header, style="Header.TFrame")
+        drive_row.pack(side="right", padx=14)
+        ttk.Label(drive_row, text="Disc drive:", style="Header.TLabel").pack(side="left")
+        self.drive_box = ttk.Combobox(drive_row, textvariable=self.drive_choice, state="readonly", width=32)
         self.drive_box.pack(side="left", padx=8)
-        ttk.Button(drive_row, text="Refresh", command=self.refresh_drives).pack(side="left")
-        ttk.Button(drive_row, text="Eject", command=self.eject).pack(side="left", padx=6)
+        ttk.Button(drive_row, text="Refresh", style="Header.TButton", command=self.refresh_drives).pack(side="left")
+        ttk.Button(drive_row, text="Eject", style="Header.TButton", command=self.eject).pack(side="left", padx=(6, 0))
 
         self.tabs = ttk.Notebook(self.root)
-        self.tabs.pack(fill="both", expand=True, padx=10)
+        self.tabs.pack(fill="both", expand=True, padx=10, pady=(6, 0))
         copy_tab = ttk.Frame(self.tabs)
         self.tabs.add(copy_tab, text="  Copy a disc  ")
         if make_tab:
@@ -93,8 +99,6 @@ class App:
         quick.pack(fill="x", **pad)
         qr = ttk.Frame(quick)
         qr.pack(fill="x", padx=10, pady=10)
-        style = ttk.Style()
-        style.configure("Huge.TButton", font=("Segoe UI", 14, "bold"), padding=(22, 12))
         ttk.Button(qr, text="Copy this DVD", style="Huge.TButton", command=self.start_quick_copy).pack(side="left")
         ttk.Label(qr, wraplength=620, justify="left",
                   text="Put the DVD in the drive and click. It reads the disc, pops it out, "
@@ -113,7 +117,7 @@ class App:
 
         s2 = ttk.LabelFrame(copy_tab, text="Step 2 – Burn copies", style="Step.TLabelframe")
         s2.pack(fill="x", **pad)
-        ttk.Label(s2, textvariable=self.image_path, wraplength=560, foreground="#225").pack(anchor="w", padx=10, pady=(6, 2))
+        ttk.Label(s2, textvariable=self.image_path, wraplength=560, foreground=theme.PURPLE).pack(anchor="w", padx=10, pady=(6, 2))
         r2 = ttk.Frame(s2)
         r2.pack(fill="x", padx=10, pady=6)
         ttk.Label(r2, text="Copies:").pack(side="left")
@@ -126,7 +130,8 @@ class App:
         # Bottom area is packed before the tabs claim the rest of the window,
         # so it stays visible on small (768-pixel-tall) laptop screens.
         self.log_box = tk.Text(self.root, height=3, wrap="word", state="disabled",
-                               font=("Consolas", 9), background="#f6f6f6")
+                               font=("Consolas", 9), background="white", foreground=theme.INK,
+                               relief="solid", borderwidth=1, highlightthickness=0)
         self.log_box.pack(side="bottom", fill="x", padx=14, pady=(0, 10))
         prog = ttk.Frame(self.root)
         prog.pack(side="bottom", fill="x", padx=14, pady=4)
@@ -137,7 +142,7 @@ class App:
         self.status = ttk.Label(prog, text="Ready.")
         self.status.pack(side="left", fill="x", expand=True)
         self.tabs.pack_forget()
-        self.tabs.pack(fill="both", expand=True, padx=10)
+        self.tabs.pack(fill="both", expand=True, padx=10, pady=(6, 0))
         self._update_image_label()
 
     # ---------------- helpers ----------------
@@ -264,7 +269,7 @@ class App:
         threading.Thread(target=self._quick_worker, args=(dev,), daemon=True).start()
 
     def _quick_image_path(self, dev):
-        """A new file name in Documents\\DVD Copier, named after the disc in the drive."""
+        """A new file name in Documents\\Disc-O-Matic, named after the disc in the drive."""
         name = ""
         try:
             for label, d in disc.list_drives():        # fresh look: the disc may have changed

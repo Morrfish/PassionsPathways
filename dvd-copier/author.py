@@ -324,7 +324,7 @@ class Builder:
             hint = tools.INSTALL_HINT.get(SYSTEM, "")
             raise CopyError("Some helper programs are missing: " + ", ".join(need) +
                             (f"\n\nInstall them with:\n  {hint}" if hint else
-                             "\n\nThey should be in the 'tools' folder next to DVDCopier.exe. "
+                             "\n\nThey should be in the 'tools' folder next to DiscOMatic.exe. "
                              "Unzip the whole download, not just the .exe."))
         ok_msg, ok = fit_report(self.p)
         if not ok:

@@ -12,6 +12,7 @@ from PIL import ImageTk
 import author
 import disc
 import menu_render
+import theme
 import tools
 
 VIDEO_TYPES = [("Videos", "*.mp4 *.mov *.m4v *.avi *.mkv *.wmv *.mpg *.mpeg *.mts *.m2ts *.3gp *.webm *.vob *.dv"),
@@ -46,7 +47,7 @@ class MakeTab:
 
         vids = ttk.LabelFrame(left, text="1. Your videos", style="Step.TLabelframe")
         vids.pack(fill="both", expand=True)
-        self.video_list = tk.Listbox(vids, height=6, width=34, activestyle="none", exportselection=False)
+        self.video_list = tk.Listbox(vids, height=5, width=34, activestyle="none", exportselection=False)
         self.video_list.pack(fill="both", expand=True, padx=8, pady=(8, 4))
         self.video_list.bind("<<ListboxSelect>>", self.on_select_video)
         row = ttk.Frame(vids)
@@ -92,7 +93,7 @@ class MakeTab:
         ar.grid(row=5, column=1, sticky="w", pady=(6, 0))
         ttk.Radiobutton(ar, text="Back to menu", value="menu", variable=self.after).pack(side="left")
         ttk.Radiobutton(ar, text="Play next", value="next", variable=self.after).pack(side="left", padx=6)
-        self.fit_label = ttk.Label(opts, wraplength=300, foreground="#225")
+        self.fit_label = ttk.Label(opts, wraplength=300, foreground=theme.PURPLE)
         self.fit_label.pack(anchor="w", padx=8, pady=(0, 8))
         for v in (self.disc_title, self.standard, self.shape, self.size, self.play_all, self.after):
             v.trace_add("write", self.on_settings_change)
@@ -103,7 +104,7 @@ class MakeTab:
         ttk.Label(right, foreground="#555", wraplength=560,
                   text="Drag the title and buttons to move them. Click a button to see its highlight.").pack(anchor="w", padx=8, pady=(6, 0))
         self.canvas = tk.Canvas(right, width=int(PREVIEW_H * 16 / 9), height=PREVIEW_H,
-                                background="#000", highlightthickness=1, highlightbackground="#888")
+                                background="#000", highlightthickness=2, highlightbackground=theme.NAVY)
         self.canvas.pack(padx=8, pady=6)
         self.canvas.bind("<ButtonPress-1>", self.on_press)
         self.canvas.bind("<B1-Motion>", self.on_drag)
@@ -160,7 +161,7 @@ class MakeTab:
         ttk.Button(bottom, text="Save", command=self.save_project).pack(side="left")
         ttk.Button(bottom, text="Save menu as a style…", command=self.save_style).pack(side="left", padx=(14, 4))
         ttk.Button(bottom, text="Use a saved style…", command=self.load_style).pack(side="left")
-        ttk.Button(bottom, text="Create DVD", style="Big.TButton", command=self.create).pack(side="right")
+        ttk.Button(bottom, text="Create DVD", style="Go.TButton", command=self.create).pack(side="right")
 
     # =================== project <-> controls ===================
     def load_into_controls(self):
@@ -238,7 +239,7 @@ class MakeTab:
         if not paths:
             return
         if not tools.find("ffprobe"):
-            messagebox.showerror("DVD Maker", "The video helper (ffprobe) is missing, so videos can't be read.\n\n"
+            messagebox.showerror(theme.APP_NAME, "The video helper (ffprobe) is missing, so videos can't be read.\n\n"
                                  + tools.INSTALL_HINT.get(disc.SYSTEM, "Unzip the whole download, including the tools folder."))
             return
         self.frame.configure(cursor="watch")
@@ -257,7 +258,7 @@ class MakeTab:
         self.refresh_list(select=len(self.project["videos"]) - 1)
         self.on_settings_change()
         if problems:
-            messagebox.showwarning("DVD Maker", "\n".join(problems))
+            messagebox.showwarning(theme.APP_NAME, "\n".join(problems))
 
     def current_index(self):
         sel = self.video_list.curselection()
@@ -402,7 +403,7 @@ class MakeTab:
 
     # =================== files ===================
     def new_project(self):
-        if self.project["videos"] and not messagebox.askyesno("DVD Maker", "Start a new DVD? Unsaved changes will be lost."):
+        if self.project["videos"] and not messagebox.askyesno(theme.APP_NAME, "Start a new DVD? Unsaved changes will be lost."):
             return
         self.project = author.new_project()
         self.project_path = ""
@@ -431,13 +432,13 @@ class MakeTab:
         try:
             self.project = author.load_project(path)
         except (OSError, ValueError) as e:
-            messagebox.showerror("DVD Maker", f"Couldn't open that project: {e}")
+            messagebox.showerror(theme.APP_NAME, f"Couldn't open that project: {e}")
             return
         self.project_path = path
         missing = [v["path"] for v in self.project["videos"] if not os.path.exists(v["path"])]
         self.load_into_controls()
         if missing:
-            messagebox.showwarning("DVD Maker", "These videos have moved or been deleted:\n\n" + "\n".join(missing))
+            messagebox.showwarning(theme.APP_NAME, "These videos have moved or been deleted:\n\n" + "\n".join(missing))
 
     def save_style(self):
         """Save just the look of the menu, to reuse on other DVDs."""
@@ -463,7 +464,7 @@ class MakeTab:
             with open(path, encoding="utf-8") as f:
                 style = json.load(f)
         except (OSError, ValueError) as e:
-            messagebox.showerror("DVD Maker", f"Couldn't open that style: {e}")
+            messagebox.showerror(theme.APP_NAME, f"Couldn't open that style: {e}")
             return
         title = self.project["menu"]["title"]
         self.project["menu"].update(style)
@@ -477,7 +478,7 @@ class MakeTab:
             return
         msg, ok = author.fit_report(self.project)
         if not ok:
-            messagebox.showwarning("DVD Maker", msg)
+            messagebox.showwarning(theme.APP_NAME, msg)
             return
         os.makedirs(self.app.images_dir, exist_ok=True)
         name = "".join(c for c in (self.project["disc_title"] or "My DVD") if c.isalnum() or c in " -_").strip() or "My DVD"
@@ -486,7 +487,7 @@ class MakeTab:
                                            defaultextension=".iso", filetypes=[("Disc images", "*.iso")])
         if not iso:
             return
-        burn = messagebox.askyesno("DVD Maker", "Burn it to a blank DVD as soon as it's ready?\n\n"
+        burn = messagebox.askyesno(theme.APP_NAME, "Burn it to a blank DVD as soon as it's ready?\n\n"
                                    "(Choose No to just save the image. You can burn it later "
                                    "from the \"Copy a disc\" tab, as many copies as you like.)")
         project = copy.deepcopy(self.project)

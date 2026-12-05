@@ -1,8 +1,8 @@
-# Builds DVD Copier & Maker for Windows: a folder with DVDCopier.exe and a
+# Builds Disc-O-Matic for Windows: a folder with DiscOMatic.exe and a
 # "tools" folder (ffmpeg, dvdauthor, spumux) that the Make a DVD tab uses.
 # It is kept as a build artifact on the run page: only people signed in to
 # GitHub with access to this repo can download it. Nothing is published.
-name: DVD Copier exe
+name: Disc-O-Matic exe
 
 on:
   workflow_dispatch:
@@ -16,7 +16,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: dvd-copier-exe
+  group: disc-o-matic-exe
   cancel-in-progress: true
 
 jobs:
@@ -63,12 +63,13 @@ jobs:
       - name: Build the exe
         working-directory: dvd-copier
         run: |
-          python -m PyInstaller --noconfirm --windowed --name DVDCopier dvd_copier.py
-          Copy-Item -Recurse tools dist/DVDCopier/tools
-          Copy-Item README.md dist/DVDCopier/README.txt
+          python -m PyInstaller --noconfirm --windowed --name DiscOMatic --icon assets/icon.ico --add-data "assets;assets" dvd_copier.py
+          Copy-Item -Recurse tools dist/DiscOMatic/tools
+          if (-not (Test-Path dist/DiscOMatic/_internal/assets/logo.png)) { throw "logo was not packed into the program" }
+          Copy-Item README.md dist/DiscOMatic/README.txt
 
       - uses: actions/upload-artifact@v4
         with:
-          name: DVDCopier
-          path: dvd-copier/dist/DVDCopier
+          name: Disc-O-Matic
+          path: dvd-copier/dist/DiscOMatic
           retention-days: 90
