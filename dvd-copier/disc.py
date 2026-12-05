@@ -105,6 +105,37 @@ def _read_at(fd, sector, count):
     return os.read(fd, count * SECTOR)
 
 
+def wait_for_disc(device, cancelled=None, timeout=45, need_data=True):
+    """Wait for a just-inserted disc to spin up (drives need a few seconds).
+
+    With need_data, waits until the first sectors can be read; otherwise
+    (a blank disc for burning) only waits a moment for the drive to settle.
+    Returns True when ready, False on timeout or cancel.
+    """
+    cancelled = cancelled or (lambda: False)
+    if not need_data:
+        for _ in range(6):
+            if cancelled():
+                return False
+            time.sleep(0.5)
+        return True
+    end = time.time() + timeout
+    while time.time() < end:
+        if cancelled():
+            return False
+        try:
+            fd = os.open(device, os.O_RDONLY | getattr(os, "O_BINARY", 0))
+            try:
+                if len(_read_at(fd, 16, 1)) == SECTOR:
+                    return True
+            finally:
+                os.close(fd)
+        except OSError:
+            pass
+        time.sleep(1.5)
+    return False
+
+
 def disc_size_sectors(fd):
     """Size of the disc's data in sectors, from its volume descriptor.
 

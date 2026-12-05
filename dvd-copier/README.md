@@ -14,8 +14,9 @@ A click-through program with two tabs:
 
 **Quick copy:** put the DVD in and click **Copy this DVD**. It reads the
 disc, pops it out, asks for a blank DVD and burns the copy, then asks if you
-want another. At the end it asks whether to keep the copy file on the
-computer for more copies later. (On Windows, a small Windows burning window
+want another copy of the same DVD. Then it asks whether to keep the copy file
+on the computer for more copies later, and whether you want to **copy a
+different DVD** right away. Just swap in the next disc and click OK. (On Windows, a small Windows burning window
 opens for each copy; click **Burn** there.)
 
 **Step by step**, if you'd rather:

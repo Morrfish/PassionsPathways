@@ -260,60 +260,53 @@ class App:
             messagebox.showwarning(APP_NAME, "No DVD drive found. Plug one in, then click Refresh.")
             return
         os.makedirs(IMAGES_DIR, exist_ok=True)
-        name = self.drive_choice.get().split(":", 1)[-1].strip()
+        self.set_busy(True)
+        threading.Thread(target=self._quick_worker, args=(dev,), daemon=True).start()
+
+    def _quick_image_path(self, dev):
+        """A new file name in Documents\\DVD Copier, named after the disc in the drive."""
+        name = ""
+        try:
+            for label, d in disc.list_drives():        # fresh look: the disc may have changed
+                if d == dev:
+                    name = label.split(":", 1)[-1].strip()
+        except Exception:
+            pass
         name = "".join(c for c in name if c.isalnum() or c in " -_").strip()
-        if not name or name.lower().startswith("no disc"):
+        if not name or name.lower().startswith("no disc") or name.startswith("Disc drive"):
             name = "DVD copy"
         path = os.path.join(IMAGES_DIR, name + ".iso")
         n = 2
         while os.path.exists(path):
             path = os.path.join(IMAGES_DIR, f"{name} ({n}).iso")
             n += 1
-        self.set_busy(True)
-        threading.Thread(target=self._quick_worker, args=(dev, path), daemon=True).start()
+        return path
 
-    def _quick_worker(self, dev, path):
-        made = 0
+    def _quick_worker(self, dev):
+        discs_done = 0
         try:
-            self._post("log", "Quick copy: reading the disc…")
-            info = disc.read_disc(dev, path, self._progress, self.cancel_flag.is_set)
-            self._image = path
-            self._post("done_image")
-            if info["bad_sectors"]:
-                self._post("log", f"{info['bad_sectors']} scratched spots couldn't be read and were filled in.")
-            disc.eject(dev)
-            size = os.path.getsize(path)
-            need = disc.disc_needed(size)
-            if not need:
-                raise disc.CopyError("This disc is too big to fit on any blank DVD.")
-            while not self.cancel_flag.is_set():
-                prompt = ("The original has been read and popped out.\n\n" if made == 0 else "")
-                if not self._ask(prompt + f"Put {need} in the drive, then click OK to burn copy {made + 1}."):
+            while True:
+                if self.cancel_flag.is_set():
                     break
-                self._post("status", f"Burning copy {made + 1}…")
-                self._post("progress", 0, None, f"Burning copy {made + 1}…")
-                disc.burn_image(dev, path, log=lambda line: self._post("log", line))
-                if disc.SYSTEM != "Windows" and self.verify.get():
-                    if not disc.verify_disc(dev, path, self._progress, self.cancel_flag.is_set):
-                        disc.eject(dev)
-                        self._post("error", "That copy didn't come out right. Try another blank disc.")
+                self._post("status", "Waiting for the disc to be ready…")
+                if not disc.wait_for_disc(dev, self.cancel_flag.is_set):
+                    if self.cancel_flag.is_set():
+                        break
+                    if self._ask("No disc found in the drive.\n\nPut the DVD you want to copy in, "
+                                 "then click OK."):
                         continue
-                made += 1
-                disc.eject(dev)
-                self._post("log", f"Copy {made} done.")
-                if not self._ask(f"Copy {made} is done!\n\nMake another copy? (Click Cancel if you're finished.)"):
                     break
-            if made:
-                keep = self._ask(f"Finished: {made} cop{'y' if made == 1 else 'ies'} made.\n\n"
-                                 "Keep the copy file on this computer so you can make more later "
-                                 f"without the original? (It uses {human(size)}.)\n\n"
-                                 "OK = keep it    Cancel = delete it")
-                if not keep:
-                    os.remove(path)
-                    self._image = ""
-                    self._post("log", "Copy file deleted.")
-                else:
-                    self._post("log", f"Copy file kept: {path}")
+                path = self._quick_image_path(dev)
+                made = self._quick_copy_one(dev, path)
+                if made:
+                    discs_done += 1
+                if self.cancel_flag.is_set():
+                    break
+                if not self._ask("Copy a different DVD now?\n\nPut the next DVD you want to copy "
+                                 "in the drive, then click OK.\n(Click Cancel if you're all done.)"):
+                    break
+            if discs_done > 1:
+                self._post("info", f"All done: you copied {discs_done} different DVDs.")
         except disc.CopyError as e:
             self._post("log", str(e).splitlines()[0])
             self._post("error", str(e))
@@ -322,6 +315,53 @@ class App:
         finally:
             self._post("status", "Ready.")
             self._post("done")
+
+    def _quick_copy_one(self, dev, path):
+        """Read the disc in the drive, then burn as many copies as wanted. Returns copies made."""
+        made = 0
+        self._post("log", f"Quick copy: reading the disc into {os.path.basename(path)}…")
+        info = disc.read_disc(dev, path, self._progress, self.cancel_flag.is_set)
+        self._image = path
+        self._post("done_image")
+        if info["bad_sectors"]:
+            self._post("log", f"{info['bad_sectors']} scratched spots couldn't be read and were filled in.")
+        disc.eject(dev)
+        size = os.path.getsize(path)
+        need = disc.disc_needed(size)
+        if not need:
+            raise disc.CopyError("This disc is too big to fit on any blank DVD.")
+        while not self.cancel_flag.is_set():
+            prompt = ("The original has been read and popped out.\n\n" if made == 0 else "")
+            if not self._ask(prompt + f"Put {need} in the drive, then click OK to burn copy {made + 1}."):
+                break
+            disc.wait_for_disc(dev, self.cancel_flag.is_set, need_data=False)
+            self._post("status", f"Burning copy {made + 1}…")
+            self._post("progress", 0, None, f"Burning copy {made + 1}…")
+            disc.burn_image(dev, path, log=lambda line: self._post("log", line))
+            if disc.SYSTEM != "Windows" and self.verify.get():
+                if not disc.verify_disc(dev, path, self._progress, self.cancel_flag.is_set):
+                    disc.eject(dev)
+                    self._post("error", "That copy didn't come out right. Try another blank disc.")
+                    continue
+            made += 1
+            disc.eject(dev)
+            self._post("log", f"Copy {made} done.")
+            if not self._ask(f"Copy {made} is done!\n\nMake another copy of this same DVD?\n"
+                             "(Click Cancel to stop copying this one.)"):
+                break
+        if made:
+            keep = self._ask(f"{made} cop{'y' if made == 1 else 'ies'} made of this DVD.\n\n"
+                             "Keep the copy file on this computer so you can make more later "
+                             f"without the original? (It uses {human(size)}.)\n\n"
+                             "OK = keep it    Cancel = delete it")
+            if not keep:
+                os.remove(path)
+                self._image = ""
+                self._post("done_image")
+                self._post("log", "Copy file deleted.")
+            else:
+                self._post("log", f"Copy file kept: {path}")
+        return made
 
     # ---------------- Step 1: read ----------------
     def start_read(self):
