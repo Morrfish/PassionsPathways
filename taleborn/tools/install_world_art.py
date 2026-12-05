@@ -258,7 +258,7 @@ def install(src, art_id, rows, dry=False, keep_bg=False):
         out, warn = busts(img, n, keep_bg)
     elif cat == "npc_battle":
         out, warn = battle(img, keep_bg)
-    elif cat == "tileset" and row["size"].startswith("grid of"):
+    elif cat in ("tileset", "props") and row["size"].startswith("grid of"):
         out, warn = cells_grid(img)
     elif cat == "tileset" or (cat == "props" and "4 x 4 cells" in row["size"]):
         out, warn = cells_4x4(img)
