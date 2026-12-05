@@ -23,8 +23,9 @@ rm -rf /tmp/dvdauthor && git clone --depth 1 https://github.com/ldo/dvdauthor /t
 cd /tmp/dvdauthor
 autoreconf -fi
 ./configure --prefix=/tmp/dvda-inst --disable-dvdunauthor || { cat config.log | tail -60; exit 1; }
-make -j4 || make
-make install
+# Only the programs (src); the manual pages need docbook tools we don't have.
+make -C src -j4 || make -C src
+make -C src install
 ls -la /tmp/dvda-inst/bin
 
 cp /tmp/dvda-inst/bin/dvdauthor.exe /tmp/dvda-inst/bin/spumux.exe "$OUT/"

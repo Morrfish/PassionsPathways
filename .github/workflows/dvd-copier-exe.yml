@@ -47,12 +47,7 @@ jobs:
           $env:CHERE_INVOKING = '1'
           $env:MSYSTEM = 'MINGW64'
           & $bash -lc "./build_dvdauthor_windows.sh mingw64"
-          if ($LASTEXITCODE -ne 0) {
-            Write-Host "MinGW build failed; trying the MSYS (POSIX) build"
-            $env:MSYSTEM = 'MSYS'
-            & $bash -lc "./build_dvdauthor_windows.sh msys"
-            if ($LASTEXITCODE -ne 0) { throw "could not build dvdauthor" }
-          }
+          if ($LASTEXITCODE -ne 0) { throw "could not build dvdauthor" }
           Get-ChildItem tools | Format-Table Name, Length
 
       - name: Install Python packages
