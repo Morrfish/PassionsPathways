@@ -40,17 +40,19 @@ jobs:
           Copy-Item ffmpeg_x/*/bin/ffmpeg.exe, ffmpeg_x/*/bin/ffprobe.exe tools/
           Copy-Item ffmpeg_x/*/LICENSE.txt tools/FFMPEG-LICENSE.txt
 
-      - name: Get dvdauthor and spumux (MSYS2)
+      - name: Build dvdauthor and spumux (MSYS2)
         working-directory: dvd-copier
         run: |
           $bash = 'C:\msys64\usr\bin\bash.exe'
-          & $bash -lc "pacman -Ss dvdauthor || true"
-          & $bash -lc "MSYSTEM=MINGW64 pacman -S --noconfirm --needed mingw-w64-x86_64-dvdauthor"
-          if ($LASTEXITCODE -ne 0) { throw "dvdauthor package not available" }
-          Copy-Item C:\msys64\mingw64\bin\dvdauthor.exe, C:\msys64\mingw64\bin\spumux.exe tools/
-          # copy the DLLs they need
-          $dlls = & $bash -lc "ldd /mingw64/bin/dvdauthor.exe /mingw64/bin/spumux.exe | grep -i mingw64 | awk '{print `$3}' | sort -u"
-          foreach ($d in $dlls) { $w = & 'C:\msys64\usr\bin\cygpath.exe' -w $d.Trim(); Copy-Item $w tools/ }
+          $env:CHERE_INVOKING = '1'
+          $env:MSYSTEM = 'MINGW64'
+          & $bash -lc "./build_dvdauthor_windows.sh mingw64"
+          if ($LASTEXITCODE -ne 0) {
+            Write-Host "MinGW build failed; trying the MSYS (POSIX) build"
+            $env:MSYSTEM = 'MSYS'
+            & $bash -lc "./build_dvdauthor_windows.sh msys"
+            if ($LASTEXITCODE -ne 0) { throw "could not build dvdauthor" }
+          }
           Get-ChildItem tools | Format-Table Name, Length
 
       - name: Install Python packages
