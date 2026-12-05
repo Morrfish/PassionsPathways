@@ -12,6 +12,14 @@ A click-through program with two tabs:
 
 ## Copy a disc
 
+**Quick copy:** put the DVD in and click **Copy this DVD**. It reads the
+disc, pops it out, asks for a blank DVD and burns the copy, then asks if you
+want another. At the end it asks whether to keep the copy file on the
+computer for more copies later. (On Windows, a small Windows burning window
+opens for each copy; click **Burn** there.)
+
+**Step by step**, if you'd rather:
+
 1. Put the DVD you want to copy in the drive and click **Read disc**.
    The whole disc is saved as an image file (`.iso`) in
    `Documents\DVD Copier`. The disc ejects when it is done.
