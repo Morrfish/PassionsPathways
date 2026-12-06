@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#1a0b33">
+<title>Xeno Swarm</title>
+<link rel="icon" href="icon.png">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{ "imports": { "three": "./vendor/three.module.js" } }</script>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="labels"></div>
+
+<!-- in-game HUD -->
+<div id="hud" class="hidden">
+  <div id="topbar">
+    <button id="pauseBtn" class="iconbtn" aria-label="Pause">II</button>
+    <div id="lvlPill">LEVEL 1</div>
+    <div id="coinPill"><span class="coin"></span><b id="hudCoins">0</b></div>
+  </div>
+  <div id="progress"><div id="progFill"></div><div id="progAlien"></div></div>
+  <div id="siegeBar" class="hidden">
+    <div id="hearts"></div>
+    <div id="bruteWrap"><span>BRUTE</span><div id="bruteMeter"><div id="bruteFill"></div></div></div>
+  </div>
+  <div id="powers"></div>
+  <div id="hint"></div>
+</div>
+
+<!-- main menu -->
+<div id="menu" class="screen">
+  <div class="menuTop">
+    <div id="menuCoins" class="coinPill big"><span class="coin"></span><b>0</b></div>
+  </div>
+  <h1 class="title"><span>XENO</span><span>SWARM</span></h1>
+  <div class="tag">Multiply your aliens. Conquer the Mech planets.</div>
+  <div class="spacer"></div>
+  <div id="modeBadge" class="modeBadge">SWARM RUN</div>
+  <button id="playBtn" class="bigbtn">PLAY <small id="playLvl">LEVEL 1</small></button>
+  <div class="row">
+    <button id="upBtn" class="midbtn">UPGRADES</button>
+    <button id="skinBtn" class="midbtn">SKINS</button>
+    <button id="sndBtn" class="midbtn sq" aria-label="Sound">SOUND</button>
+  </div>
+</div>
+
+<!-- upgrades -->
+<div id="upPanel" class="screen panel hidden">
+  <div class="card">
+    <h2>UPGRADES</h2>
+    <div class="coinPill"><span class="coin"></span><b class="cval">0</b></div>
+    <div id="upList"></div>
+    <button class="midbtn close">BACK</button>
+  </div>
+</div>
+
+<!-- skins -->
+<div id="skinPanel" class="screen panel hidden">
+  <div class="card">
+    <h2>ALIEN SKINS</h2>
+    <div class="coinPill"><span class="coin"></span><b class="cval">0</b></div>
+    <div id="skinList"></div>
+    <button class="midbtn close">BACK</button>
+  </div>
+</div>
+
+<!-- pause -->
+<div id="pausePanel" class="screen panel hidden">
+  <div class="card">
+    <h2>PAUSED</h2>
+    <button id="resumeBtn" class="bigbtn">RESUME</button>
+    <button id="quitBtn" class="midbtn">MENU</button>
+  </div>
+</div>
+
+<!-- win / lose -->
+<div id="endPanel" class="screen panel hidden">
+  <div class="card">
+    <h2 id="endTitle">PLANET CONQUERED!</h2>
+    <div id="endStats"></div>
+    <div id="endCoins" class="coinPill big"><span class="coin"></span><b>+0</b></div>
+    <button id="endBtn" class="bigbtn">NEXT</button>
+    <button id="endMenu" class="midbtn">MENU</button>
+  </div>
+</div>
+
+<div id="flash"></div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

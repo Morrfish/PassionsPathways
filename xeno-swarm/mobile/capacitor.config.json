@@ -1,0 +1,8 @@
+{
+  "appId": "org.passionspathways.xenoswarm",
+  "appName": "Xeno Swarm",
+  "webDir": "www",
+  "android": {
+    "backgroundColor": "#1a0b33"
+  }
+}

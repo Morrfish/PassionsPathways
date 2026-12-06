@@ -1,0 +1,65 @@
+# Builds the Xeno Swarm Android app (XenoSwarm.apk).
+# The APK is kept as a build artifact on the run page: only people signed in to
+# GitHub with access to this repo can download it. Nothing is published.
+# It is signed with xeno-swarm/mobile/debug.keystore (a test key, not a store key)
+# so each new build installs over the last one and keeps the save.
+name: Xeno Swarm Android
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, 'ccr-bb7a6a29-j5zdh4']
+    paths:
+      - 'xeno-swarm/game/**'
+      - 'xeno-swarm/mobile/**'
+      - '.github/workflows/xeno-swarm-android.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: xeno-swarm-android-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Make the Android project
+        working-directory: xeno-swarm/mobile
+        run: |
+          npm ci --no-audit --no-fund
+          node copy-app.js
+          npx cap add android
+          npx --yes @capacitor/assets@4.0.0 generate --android --iconBackgroundColor '#2a0f5e' --splashBackgroundColor '#1a0b33'
+          # portrait game, full screen, vibration for haptics
+          sed -i 's|android:name=".MainActivity"|android:name=".MainActivity"\n            android:screenOrientation="portrait"|' android/app/src/main/AndroidManifest.xml
+          sed -i 's|<uses-permission android:name="android.permission.INTERNET" />|<uses-permission android:name="android.permission.INTERNET" />\n    <uses-permission android:name="android.permission.VIBRATE" />|' android/app/src/main/AndroidManifest.xml
+          npx cap sync android
+          G=android/app/build.gradle
+          sed -i "s/versionCode [0-9]*/versionCode $((1000 + ${{ github.run_number }}))/; s/versionName \"[^\"]*\"/versionName \"1.0.${{ github.run_number }}\"/" $G
+          sed -i '0,/^android {/s//android {\n    signingConfigs {\n        debug {\n            storeFile file("..\/..\/debug.keystore")\n            storePassword "android"\n            keyAlias "androiddebugkey"\n            keyPassword "android"\n        }\n    }/' $G
+          grep -n "versionCode\|versionName\|storeFile\|screenOrientation" $G android/app/src/main/AndroidManifest.xml
+      - name: Build the APK
+        working-directory: xeno-swarm/mobile/android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+          mv app/build/outputs/apk/debug/app-debug.apk ../XenoSwarm.apk
+          "$(ls -d $ANDROID_HOME/build-tools/* | tail -1)/apksigner" verify --print-certs ../XenoSwarm.apk | tee certs.txt
+          # a phone refuses an update signed with a different key, so stop if the key ever changes
+          grep -qi "dbc1dc2cf3b5342bf08429cda3eda06bcf1036a989b30920e4a52acbeb701b2e" certs.txt || { echo "::error::APK is not signed with the committed debug.keystore"; exit 1; }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: XenoSwarm-Android
+          path: xeno-swarm/mobile/XenoSwarm.apk
+          retention-days: 90
+          compression-level: 0
