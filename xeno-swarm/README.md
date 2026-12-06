@@ -38,6 +38,16 @@ plays the way those ads look**: you get both the shooting runner *and* the canno
   * **Saucer Siege** (every 3rd level): slide your flying saucer and **hold** to drop aliens through
     moving gates. Every 18th drop is a big **Brute** alien. Mechs that get past you cost shield hearts.
   * **Boss Citadels** (every 5th level): the citadel lobs plasma bombs. Pink circles warn you where they'll land, so you can dodge.
+* **Music:** a synthesized soundtrack, made in code with no audio files. There are separate tracks for the menu, Swarm Run,
+  Saucer Siege and Boss levels, and every world plays them in its own key with its own melody. It has an on/off button (🎵) next to the sound button.
+* **Enemy roster** (a NEW ENEMY card explains each one the first time it shows up):
+  * **Mech Grunts** (level 2+): the basic silver robots.
+  * **Tank Mechs** (level 4+): huge; each counts as 6 Mechs.
+  * **Strike Drones** (level 7+): they hover, then dive into your swarm. Shoot them down.
+  * **Shield Troopers** (level 11+): an energy wall blocks your shots until you blast it down.
+  * **Bomber Bots** (level 16+): they walk up and explode, and one blast sets off the bombers next to it.
+  * **Laser Turrets** (level 22+): a red line shows where the beam will fire. Dodge it, or steer under the turret and shoot it.
+  * In Saucer Siege, drones, shield troopers and bombers join the robot waves.
 * **Crystal pods:** shoot them open for **+aliens, Rapid Fire, Triple Shot or Power ×2**. If you run into one,
   you lose aliens.
 * **Hazards:** spinning laser bars, sliding saw blades, acid pools, and laser walls that switch sides.

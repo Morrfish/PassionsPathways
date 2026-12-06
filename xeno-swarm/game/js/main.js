@@ -10,7 +10,7 @@ import * as THREE from 'three';
 //  SAVE DATA
 // ======================================================================
 const SAVE_KEY = 'xenoSwarm.v1';
-const save = Object.assign({ level: 1, coins: 0, up: {}, skin: 0, owned: [0], sound: true, best: 0, stars: {} },
+const save = Object.assign({ level: 1, coins: 0, up: {}, skin: 0, owned: [0], sound: true, music: true, best: 0, stars: {}, seen: [] },
   JSON.parse(localStorage.getItem(SAVE_KEY) || '{}'));
 save.up = Object.assign({ crowd: 0, rate: 0, power: 0, coin: 0 }, save.up);
 const persist = () => localStorage.setItem(SAVE_KEY, JSON.stringify(save));
@@ -45,6 +45,15 @@ const WORLDS = [
   { name: 'Mech Homeworld', sky: ['#120204', '#3a0a14', '#ff3030'], ground: '#3a2a30', road: '#7a7484', crystals: ['#ff3030', '#a8ff2e', '#c9ccd6'], haz: 'saw' },
 ];
 const MAX_LEVEL = WORLDS.length * 10;
+// Enemy roster: first level each one appears (that level always has it), and its tip card.
+const ENEMIES = {
+  tank:   { lvl: 4,  name: 'Tank Mech',      ico: '🦾', tip: 'Huge and tough: every Tank counts as 6 Mechs. Grow your swarm before you hit them!' },
+  drone:  { lvl: 7,  name: 'Strike Drones',  ico: '🛸', tip: 'Drones hover, then dive into your swarm. Shoot them out of the sky first!' },
+  shield: { lvl: 11, name: 'Shield Troopers', ico: '🛡️', tip: 'Their energy wall blocks your shots. Blast the wall down, then shoot the troopers.' },
+  bomber: { lvl: 16, name: 'Bomber Bots',    ico: '💣', tip: 'They walk up and EXPLODE. Pop them from far away. Blasts set off other bombers too!' },
+  turret: { lvl: 22, name: 'Laser Turret',   ico: '🎯', tip: 'Watch for the red aiming line and dodge the beam. Steer underneath and shoot to destroy it.' },
+};
+const hasEnemy = (k, n) => n >= ENEMIES[k].lvl;
 const worldOf = n => WORLDS[Math.floor((n - 1) / 10) % WORLDS.length];
 const upCost = k => Math.round(UPS[k].base * Math.pow(1.42, save.up[k]));
 const skinColor = () => new THREE.Color(SKINS[save.skin].body);
@@ -71,6 +80,7 @@ let actx = null, master = null;
 function ac() {
   if (!actx) {
     try { actx = new (window.AudioContext || window.webkitAudioContext)(); master = actx.createGain(); master.gain.value = .6; master.connect(actx.destination); } catch (e) { return null; }
+    setTimeout(() => Music.play(Music.want), 0);
   }
   if (actx.state === 'suspended') actx.resume();
   return actx;
@@ -83,9 +93,9 @@ function tone(f, dur, type = 'square', vol = .06, slide = 0, delay = 0) {
   o.connect(g); g.connect(master); o.start(t); o.stop(t + dur + .02);
 }
 let noiseBuf = null;
+function getNoise(a) { if (!noiseBuf) { noiseBuf = a.createBuffer(1, a.sampleRate, a.sampleRate); const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; } return noiseBuf; }
 function noise(dur, vol = .15, freq = 900) {
-  if (!save.sound) return; const a = ac(); if (!a) return;
-  if (!noiseBuf) { noiseBuf = a.createBuffer(1, a.sampleRate, a.sampleRate); const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+  if (!save.sound) return; const a = ac(); if (!a) return; getNoise(a);
   const s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain(), t = a.currentTime;
   s.buffer = noiseBuf; f.type = 'lowpass'; f.frequency.value = freq; g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
   s.connect(f); f.connect(g); g.connect(master); s.start(t); s.stop(t + dur);
@@ -106,6 +116,74 @@ const SFX = {
   click() { tone(660, .05, 'square', .04); },
   warn() { if (throttle('warn', 300)) tone(220, .25, 'sawtooth', .05, 120); },
 };
+
+// ======================================================================
+//  MUSIC: a tiny step sequencer that plays synthesized tracks (no files).
+//  Each world plays the tracks in its own key.
+// ======================================================================
+const TRACKS = {
+  // prog: chord roots in semitones from the key + 'm' minor / 'M' major, one chord per bar
+  menu:  { bpm: 92,  prog: [[0, 'm'], [-4, 'M'], [3, 'M'], [-2, 'M']], kick: '', snare: '', hat: '....x.......x...', bass: 'x.......x.......', arp: 'x.x.x.x.x.x.x.x.', arpWave: 'sine', pad: true, lead: false },
+  run:   { bpm: 128, prog: [[0, 'm'], [-4, 'M'], [3, 'M'], [-2, 'M']], kick: 'x...x...x...x...', snare: '....x.......x...', hat: '..x...x...x...x.', bass: '..x...x...x...x.', arp: 'xxxxxxxxxxxxxxxx', arpWave: 'square', pad: false, lead: true },
+  siege: { bpm: 116, prog: [[0, 'm'], [5, 'm'], [-4, 'M'], [-2, 'M']], kick: 'x.....x...x.....', snare: '....x.......x..x', hat: 'x.x.x.x.x.x.x.x.', bass: 'x..x..x...x..x..', arp: 'x..x..x..x..x.x.', arpWave: 'triangle', pad: true, lead: true },
+  boss:  { bpm: 140, prog: [[0, 'm'], [1, 'M'], [0, 'm'], [-2, 'M']], kick: 'x..x..x.x..x..x.', snare: '....x.......x...', hat: 'xxxxxxxxxxxxxxxx', bass: 'xxxxxxxxxxxxxxxx', arp: 'x.xxx.xxx.xxx.xx', arpWave: 'sawtooth', pad: false, lead: true },
+};
+const KEYS = [0, 2, -2, 3, 5, -3, 7, -5, 1, -1]; // key change per world
+const Music = (() => {
+  let gain = null, timer = null, cur = null, step = 0, nextT = 0, root = 45, lead = [];
+  const hz = m => 440 * Math.pow(2, (m - 69) / 12);
+  function out() { if (!gain) { gain = actx.createGain(); gain.gain.value = .3; gain.connect(actx.destination); } return gain; }
+  function osc(t, f, dur, type, vol, lp, att = .005) {
+    const o = actx.createOscillator(), g = actx.createGain(); o.type = type; o.frequency.setValueAtTime(f, t);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + att); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+    o.connect(g);
+    if (lp) { const f2 = actx.createBiquadFilter(); f2.type = 'lowpass'; f2.frequency.value = lp; f2.Q.value = 4; g.connect(f2); f2.connect(out()); } else g.connect(out());
+    o.start(t); o.stop(t + dur + .05);
+  }
+  function hit(t, kind) {
+    if (kind === 'kick') { const o = actx.createOscillator(), g = actx.createGain(); o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(42, t + .16); g.gain.setValueAtTime(.9, t); g.gain.exponentialRampToValueAtTime(.001, t + .22); o.connect(g); g.connect(out()); o.start(t); o.stop(t + .25); return; }
+    const s = actx.createBufferSource(), f = actx.createBiquadFilter(), g = actx.createGain(); s.buffer = getNoise(actx);
+    if (kind === 'snare') { f.type = 'bandpass'; f.frequency.value = 1900; g.gain.setValueAtTime(.45, t); g.gain.exponentialRampToValueAtTime(.001, t + .16); osc(t, 190, .1, 'triangle', .25); }
+    else { f.type = 'highpass'; f.frequency.value = 7500; g.gain.setValueAtTime(.12, t); g.gain.exponentialRampToValueAtTime(.001, t + .04); }
+    s.connect(f); f.connect(g); g.connect(out()); s.start(t, Math.random() * .5); s.stop(t + .2);
+  }
+  function makeLead(seed) { // a 2-bar hook from the minor pentatonic scale, different in every world
+    const r = rng(seed), pent = [0, 3, 5, 7, 10, 12, 15], m = [];
+    for (let i = 0; i < 32; i++) m.push(r() < (i % 4 === 0 ? .75 : i % 2 === 0 ? .35 : .12) ? pent[(r() * pent.length) | 0] : null);
+    return m;
+  }
+  function playStep(T, i, t) {
+    const sp = 60 / T.bpm / 4, s16 = i % 16, bar = Math.floor(i / 16), [cr, q] = T.prog[bar % T.prog.length];
+    const chord = [0, q === 'm' ? 3 : 4, 7].map(x => root + cr + x);
+    if (T.kick[s16] === 'x') hit(t, 'kick');
+    if (T.snare[s16] === 'x') hit(t, 'snare');
+    if (T.hat[s16] === 'x') hit(t, 'hat');
+    if (T.bass[s16] === 'x') osc(t, hz(chord[0] - 12 + (s16 % 8 === 6 ? 12 : 0)), sp * 1.8, 'sawtooth', .22, 520);
+    if (T.arp[s16] === 'x') osc(t, hz(chord[(s16 >> (T.bpm > 120 ? 0 : 1)) % 3] + 12 + (Math.floor(s16 / 4) % 2 ? 12 : 0)), sp * 1.1, T.arpWave, T.arpWave === 'sine' ? .09 : .045, T.arpWave === 'sawtooth' ? 2400 : 0);
+    if (T.pad && s16 === 0) chord.forEach(m => osc(t, hz(m + 12), sp * 16, 'triangle', .05, 0, .4));
+    if (T.lead && bar % 8 >= 4) { const n = lead[i % 32]; if (n !== null) osc(t, hz(root + 24 + n), sp * 1.6, T === TRACKS.boss ? 'sawtooth' : 'square', .05, 3000); }
+  }
+  function tick() {
+    if (!cur || !actx) return;
+    const T = TRACKS[cur];
+    while (nextT < actx.currentTime + .15) { playStep(T, step, nextT); nextT += 60 / T.bpm / 4; step++; }
+  }
+  return {
+    want: 'menu',
+    setWorld(n) { const w = Math.floor((n - 1) / 10) % 10; root = 45 + KEYS[w]; lead = makeLead(w * 77 + 5); },
+    play(name) {
+      this.want = name;
+      if (!actx || !save.music || !name) { this.stop(); return; }
+      if (cur === name && timer) return;
+      this.stop(); cur = name; step = 0; nextT = actx.currentTime + .06;
+      out().gain.cancelScheduledValues(actx.currentTime); out().gain.setValueAtTime(.3, actx.currentTime);
+      timer = setInterval(tick, 25); tick();
+    },
+    stop() { if (timer) clearInterval(timer); timer = null; cur = null; },
+    fadeOut() { if (gain && actx) { gain.gain.setTargetAtTime(0, actx.currentTime, .3); setTimeout(() => this.stop(), 900); } },
+  };
+})();
+
 let lastBuzz = 0;
 function buzz(strength = 'LIGHT') {
   const n = performance.now(); if (n - lastBuzz < 80) return; lastBuzz = n;
@@ -249,7 +327,24 @@ const robotGeo = merge([
   part(new THREE.CylinderGeometry(.015, .015, .18, 5), D, [.08, 1.02, 0]),
   part(new THREE.SphereGeometry(.04, 8, 6), RED, [.08, 1.12, 0]),
 ]);
-const MECH = '#d4d8e4', MECH_BIG = '#8a909e';
+const MECH = '#d4d8e4', MECH_BIG = '#8a909e', MECH_SHIELD = '#8fb8ff';
+const droneGeo = merge([
+  part(new THREE.CylinderGeometry(.28, .34, .14, 10), W, [0, 0, 0]),
+  part(new THREE.SphereGeometry(.17, 10, 8), W, [0, .08, 0], [0, 0, 0], [1, .7, 1]),
+  part(new THREE.SphereGeometry(.08, 8, 6), RED, [0, 0, .3]),
+  ...[0, 1, 2, 3].map(i => part(new THREE.BoxGeometry(.75, .04, .06), DK, [0, .04, 0], [0, i * Math.PI / 2 + Math.PI / 4, 0])),
+  ...[0, 1, 2, 3].map(i => { const a = i * Math.PI / 2 + Math.PI / 4; return part(new THREE.CylinderGeometry(.16, .16, .02, 12), '#3a3348', [Math.cos(a) * .37, .08, Math.sin(a) * .37]); }),
+  part(new THREE.ConeGeometry(.06, .22, 5), D, [0, -.15, .1], [Math.PI, 0, 0]),
+]);
+const bomberGeo = merge([
+  part(new THREE.SphereGeometry(.34, 12, 10), W, [0, .52, 0]),
+  part(new THREE.BoxGeometry(.3, .08, .05), RED, [0, .58, .32]),
+  part(new THREE.CylinderGeometry(.04, .04, .2, 6), D, [0, .92, 0]),
+  part(new THREE.SphereGeometry(.07, 8, 6), '#ffe066', [0, 1.04, 0]),
+  part(new THREE.TorusGeometry(.34, .04, 6, 16), D, [0, .52, 0], [Math.PI / 2, 0, 0]),
+  part(new THREE.BoxGeometry(.1, .24, .12), DK, [-.15, .12, 0]),
+  part(new THREE.BoxGeometry(.1, .24, .12), DK, [.15, .12, 0]),
+]);
 
 // ---- instanced pools ----
 const MAX_A = 560, MAX_E = 560, MAX_P = 600, MAX_B = 160;
@@ -267,6 +362,8 @@ function xenoModel(shellM = new THREE.MeshStandardMaterial({ color: skinColor(),
   const g = new THREE.Group(); g.add(new THREE.Mesh(shellGeo, shellM), new THREE.Mesh(boneGeo, boneMat), new THREE.Mesh(glowGeo, glowM)); return g;
 }
 const robotMesh = pool(robotGeo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .3, metalness: .7 }), MAX_E);
+const droneMesh = pool(droneGeo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .3, metalness: .7 }), 120);
+const bomberMesh = pool(bomberGeo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .35, metalness: .5 }), 80);
 const shadowMesh = pool(new THREE.CircleGeometry(.32, 12).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#000', transparent: true, opacity: .3, depthWrite: false }), MAX_A + MAX_E);
 const partMesh = pool(new THREE.IcosahedronGeometry(.1, 0), new THREE.MeshBasicMaterial({ toneMapped: false }), MAX_P);
 const boltMesh = pool(new THREE.CapsuleGeometry(.08, .6, 3, 6).rotateX(Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#c8ff4a', toneMapped: false }), MAX_B);
@@ -486,14 +583,17 @@ function genRun(n, boss) {
   const items = [];
   const tut = n === 1 ? ['gate', 'pod', 'gate', 'squad', 'gate', 'spinner', 'gate', 'squad'] : n === 2 ? ['gate', 'gate', 'saw', 'pod', 'squad', 'gate', 'mystery', 'squad', 'gate'] : null;
   let i = 0, last = '', nonGate = 0;
+  const intro = Object.keys(ENEMIES).find(k => ENEMIES[k].lvl === n);
   while (z > -len) {
     let type;
     if (tut) type = tut[i] || 'gate';
     else {
-      const w = [['gate', 34], ['squad', n >= 2 ? 18 : 0], ['pod', 14], ['spinner', n >= 3 ? 7 : 0], ['saw', n >= 3 ? 7 : 0], ['acid', n >= 4 ? 6 : 0], ['laser', n >= 6 ? 6 : 0], ['mystery', 7]];
+      const w = [['gate', 34], ['squad', n >= 2 ? 18 : 0], ['pod', 14], ['spinner', n >= 3 ? 7 : 0], ['saw', n >= 3 ? 7 : 0], ['acid', n >= 4 ? 6 : 0], ['laser', n >= 6 ? 6 : 0], ['mystery', 7],
+        ['drones', hasEnemy('drone', n) ? 8 : 0], ['bombers', hasEnemy('bomber', n) ? 7 : 0], ['turret', hasEnemy('turret', n) ? 6 : 0]];
       const wh = w.find(x => x[0] === worldOf(n).haz); if (wh && n >= 3) wh[1] += 8; // each world has a favourite trap
       do { let t = r() * w.reduce((a, b) => a + b[1], 0); type = w.find(x => (t -= x[1]) < 0)[0]; } while (type === last && type !== 'gate');
       if (i < 2 || (nonGate >= 2 && type !== 'mystery')) type = 'gate'; // open with gates, never 3 hazards in a row
+      if (i === 3 && intro) type = intro === 'tank' || intro === 'shield' ? 'squad' : intro === 'drone' ? 'drones' : intro === 'bomber' ? 'bombers' : 'turret'; // show the new enemy early
     }
     nonGate = type === 'gate' || type === 'mystery' ? 0 : nonGate + 1;
     last = type; i++;
@@ -516,6 +616,17 @@ function genRun(n, boss) {
       exp = Math.min(exp, 4000);
     } else if (type === 'squad') {
       it.n = Math.max(3, Math.round(exp * (.3 + r() * .25)) + Math.floor(n / 2)); exp = Math.max(2, exp - it.n * .9);
+      const kr = r();
+      it.kind = i === 4 && intro === 'tank' ? 'tank' : i === 4 && intro === 'shield' ? 'shield'
+        : hasEnemy('shield', n) && kr < .22 ? 'shield' : hasEnemy('tank', n) && kr < .45 ? 'tank' : 'grunt';
+      if (it.kind === 'tank') it.n = Math.max(6, Math.round(it.n / 6) * 6);
+      if (it.kind === 'shield') it.wall = Math.round(10 + n * 1.4);
+    } else if (type === 'drones') {
+      it.k = Math.min(16, 4 + Math.floor(n / 5)); it.hp = 1 + Math.floor(n / 25); exp *= .9;
+    } else if (type === 'bombers') {
+      it.k = Math.min(6, 2 + Math.floor(n / 12)); it.hp = 3 + Math.floor(n / 8); exp *= .88;
+    } else if (type === 'turret') {
+      it.side = r() < .5 ? -1 : 1; it.hp = Math.round(10 + n * 1.2); exp *= .9;
     } else if (type === 'pod') {
       it.side = r() < .5 ? -1 : 1; it.hp = Math.round((6 + n * 1.6) * (.8 + r() * .6));
       it.reward = ['units', 'rapid', 'triple', 'power', 'units'][(r() * 5) | 0];
@@ -538,7 +649,7 @@ function buildRun(n) {
   G = {
     mode: 'run', n, boss, speed: 8.5 + Math.min(3, n * .08), startZ: 0, endZ: d.citZ,
     swarm: { cx: 0, tcx: 0, z: 0, count: d.start, units: [], R: 1 },
-    gatePairs: [], pods: [], obstacles: [], squads: [], bolts: [], orbs: [], fireT: 0, powers: {},
+    gatePairs: [], pods: [], obstacles: [], squads: [], drones: [], bombers: [], turrets: [], bolts: [], orbs: [], fireT: 0, powers: {}, enemyTypes: new Set(),
     cit: null, battleAcc: 0, active: null, endCount: 0,
   };
   buildRoad(30, d.citZ - 22);
@@ -560,10 +671,28 @@ function buildRun(n) {
       const names = { units: '+' + it.amount + ' ALIENS', rapid: 'RAPID FIRE', triple: 'TRIPLE SHOT', power: 'POWER x2' };
       G.pods.push({ x, z: it.z, hp: it.hp, max: it.hp, reward: it.reward, amount: it.amount, name: names[it.reward], mesh, lab, dead: false });
     } else if (it.type === 'squad') {
-      const sq = { z: it.z, n: it.n, units: [], frontZ: it.z, dead: false, acc: 0, lab: new Label('enemy') };
-      const vis = Math.min(it.n, 140), cols = Math.min(13, Math.max(3, Math.ceil(Math.sqrt(vis * 2))));
-      for (let i = 0; i < vis; i++) { const c = i % cols, row = Math.floor(i / cols); sq.units.push({ x: (c - (cols - 1) / 2) * .78, z: it.z - row * .8, ph: Math.random() * 6 }); }
+      const per = it.kind === 'tank' ? 6 : 1, sp = it.kind === 'tank' ? 1.5 : .78;
+      const sq = { z: it.z, n: it.n, kind: it.kind, per, units: [], frontZ: it.z, dead: false, acc: 0, lab: new Label('enemy') };
+      const vis = visN(sq), cols = Math.min(Math.floor(11 / sp) + 1, Math.max(3, Math.ceil(Math.sqrt(vis * 2))));
+      for (let i = 0; i < vis; i++) { const c = i % cols, row = Math.floor(i / cols); sq.units.push({ x: (c - (cols - 1) / 2) * sp, z: it.z - row * sp, ph: Math.random() * 6 }); }
+      if (it.kind === 'shield') { // energy wall in front of the troopers
+        const m = new THREE.Mesh(new THREE.BoxGeometry(RW * 2 - .4, 1.7, .12), new THREE.MeshBasicMaterial({ color: '#4fb0ff', transparent: true, opacity: .6, toneMapped: false, depthWrite: false }));
+        m.position.set(0, .85, it.z + 1.2); level.add(m); levelDispose.push(m.material);
+        const edge = new THREE.Mesh(new THREE.BoxGeometry(RW * 2 - .4, .14, .16), new THREE.MeshBasicMaterial({ color: '#bfe6ff', toneMapped: false })); edge.position.y = .85; m.add(edge); levelDispose.push(edge.material);
+        sq.wall = { hp: it.wall, max: it.wall, mesh: m, z: it.z + 1.2 };
+      }
+      if (it.kind !== 'grunt') G.enemyTypes.add(it.kind);
       G.squads.push(sq);
+    } else if (it.type === 'drones') {
+      const grp = { z: it.z, list: [], active: false };
+      for (let i = 0; i < it.k; i++) grp.list.push({ x: (i % 6 - 2.5) * 1.6 + rand(-.3, .3), y: 2 + (i / 6 | 0) * .7, z: it.z - (i / 6 | 0) * 1.4, hp: it.hp, vx: 0, vz: 0, ph: Math.random() * 6, dead: false });
+      G.drones.push(grp); G.enemyTypes.add('drone');
+    } else if (it.type === 'bombers') {
+      const grp = { z: it.z, list: [] };
+      for (let i = 0; i < it.k; i++) grp.list.push({ x: (i - (it.k - 1) / 2) * 2, z: it.z - rand(0, 1.5), hp: it.hp, ph: Math.random() * 6, dead: false, active: false });
+      G.bombers.push(grp); G.enemyTypes.add('bomber');
+    } else if (it.type === 'turret') {
+      G.turrets.push(makeTurret(it.side * 4.6, it.z, it.hp)); G.enemyTypes.add('turret');
     } else if (['spinner', 'saw', 'acid', 'laser'].includes(it.type)) {
       G.obstacles.push(makeObstacle(it));
     }
@@ -604,6 +733,27 @@ function makeObstacle(it) {
   return o;
 }
 
+const visN = sq => Math.min(Math.ceil(sq.n / sq.per), 140);
+const turretMat = new THREE.MeshStandardMaterial({ color: '#9aa0b2', metalness: .85, roughness: .3 });
+const aimMat = new THREE.MeshBasicMaterial({ color: '#ff2a2a', transparent: true, opacity: .5, toneMapped: false, depthWrite: false });
+const beamMat = new THREE.MeshBasicMaterial({ color: '#ff6a6a', toneMapped: false });
+function makeTurret(x, z, hp) {
+  const g = new THREE.Group(); g.position.set(x, 0, z);
+  const base = new THREE.Mesh(new THREE.CylinderGeometry(.8, 1, .8, 8), turretMat); base.position.y = .4; g.add(base);
+  const head = new THREE.Group(); head.position.y = 1.2; g.add(head);
+  const hb = new THREE.Mesh(new THREE.BoxGeometry(.9, .6, .9), turretMat); head.add(hb);
+  const barrel = new THREE.Mesh(new THREE.CylinderGeometry(.12, .16, 1.2, 8), turretMat); barrel.rotation.x = Math.PI / 2; barrel.position.z = .7; head.add(barrel);
+  const lens = new THREE.Mesh(new THREE.SphereGeometry(.14, 10, 8), laserMat); lens.position.z = 1.3; head.add(lens);
+  level.add(g);
+  const aim = new THREE.Mesh(new THREE.BoxGeometry(.06, .06, 1), aimMat); aim.visible = false; level.add(aim);
+  const beam = new THREE.Mesh(new THREE.BoxGeometry(.32, .32, 1), beamMat); beam.visible = false; level.add(beam);
+  const lab = new Label('enemy'); lab.pos.set(x, 2.5, z);
+  return { x, z, hp, max: hp, g, head, aim, beam, lab, t: 1.2, state: 'cool', tx: 0, tz: 0, dead: false };
+}
+function beamBetween(m, x0, z0, x1, z1, y) { // stretch a 1-long box from point to point
+  const dx = x1 - x0, dz = z1 - z0, len = Math.hypot(dx, dz);
+  m.position.set((x0 + x1) / 2, y, (z0 + z1) / 2); m.rotation.set(0, Math.atan2(dx, dz), 0); m.scale.set(1, 1, len);
+}
 // ---- swarm units ----
 const VIS = 190, GA = 2.39996;
 function syncUnits(instant) {
@@ -626,10 +776,10 @@ function loseUnits(k, where = 'random', color = SKIN()) {
   }
   SFX.splat();
 }
-function killUnitsAt(test, color) { // kill visible units matching test(u); returns how many
+function killUnitsAt(test, color, maxFrac = 1) { // kill visible units matching test(u); maxFrac caps the loss for big swarms
   const S = G.swarm, ratio = S.count / Math.max(1, S.units.length); let k = 0;
   for (let i = S.units.length - 1; i >= 0; i--) { const u = S.units[i]; if (test(u)) { S.units.splice(i, 1); burst(u.x, .5, u.z, color || SKIN(), 6, 4.5, .5); k++; } }
-  if (k) { S.count = Math.max(0, S.count - Math.max(k, Math.round(k * ratio))); SFX.splat(); buzz(); }
+  if (k) { S.count = Math.max(0, S.count - Math.max(k, Math.min(Math.round(k * ratio), Math.ceil(S.count * maxFrac)))); SFX.splat(); buzz(); }
   return k;
 }
 
@@ -676,25 +826,28 @@ function updateRun(dt) {
   // squads
   for (const sq of G.squads) {
     if (sq.dead) continue;
-    sq.lab.set(fmt(sq.n)); sq.lab.pos.set(0, 1.9, sq.frontZ + .3);
-    const vis = Math.min(sq.n, 140); while (sq.units.length > vis) { const u = sq.units.shift(); burst(u.x, .5, u.z, '#c9ccd6', 5, 4, .5); }
-    if (phase === 'play' && S.z - S.R * .8 < sq.frontZ + 1.5 && S.z > sq.frontZ - 20) { phase = 'battle'; G.active = sq; G.battleAcc = 0; }
+    sq.lab.set((sq.wall && sq.wall.hp > 0 ? `🛡${Math.ceil(sq.wall.hp)} · ` : sq.kind === 'tank' ? '🦾 ' : '') + fmt(sq.n)); sq.lab.pos.set(0, sq.kind === 'tank' ? 2.6 : 1.9, sq.frontZ + .3);
+    if (sq.wall && sq.wall.hp > 0) sq.wall.mesh.material.opacity = .5 + .25 * Math.sin(time * 6) * Math.sin(time * 6);
+    const vis = visN(sq); while (sq.units.length > vis) { const u = sq.units.shift(); burst(u.x, .5, u.z, '#c9ccd6', 5, 4, .5); }
+    if (phase === 'play' && S.z - S.R * .8 < sq.frontZ + 1.5 && S.z > sq.frontZ - 20) { phase = 'battle'; G.active = sq; G.battleAcc = 0; breakWall(sq); }
   }
   if (phase === 'battle') {
     const sq = G.active;
     for (const u of sq.units) u.z += dt * 3; // mechs charge
     sq.frontZ = Math.max(...sq.units.map(u => u.z), sq.frontZ);
-    G.battleAcc += dt * (6 + Math.min(S.count, sq.n) * 1.3);
+    G.battleAcc += dt * (6 + Math.min(S.count, sq.n) * 1.3) * (sq.kind === 'tank' ? .6 : 1);
     let k = Math.min(Math.floor(G.battleAcc), S.count, sq.n); G.battleAcc -= Math.floor(G.battleAcc);
     if (k > 0) {
       loseUnits(k, 'front'); sq.n -= k;
-      for (let i = 0; i < k && sq.units.length > Math.min(sq.n, 140); i++) { sq.units.sort((a, b) => b.z - a.z); const u = sq.units.shift(); burst(u.x, .5, u.z, '#c9ccd6', 6, 5, .5); }
+      for (let i = 0; i < k && sq.units.length > visN(sq); i++) { sq.units.sort((a, b) => b.z - a.z); const u = sq.units.shift(); burst(u.x, .5, u.z, '#c9ccd6', 6, 5, .5); }
       buzz();
     }
     S.z = Math.max(S.z - dt * 2, sq.frontZ + S.R * .8 + .3);
     if (sq.n <= 0) { sq.dead = true; sq.lab.kill(); sq.units.length = 0; phase = 'play'; floatText('CRUSHED!', S.cx, 3, S.z - 2, 'gold'); SFX.good(); }
     else if (S.count <= 0) return lose('The Mech squad was too strong!');
   }
+  updateDrones(dt); updateBombers(dt); updateTurrets(dt);
+  if (S.count <= 0 && phase !== 'lose') return lose(G.loseWhy || 'Your swarm was wiped out!');
   // citadel
   const C = G.cit;
   if (!C.dead) {
@@ -751,8 +904,30 @@ function updateBolts(dt) {
       p.mesh.scale.setScalar(1.12);
       if (p.hp <= 0) { podReward(p); }
     }
+    if (!hit) for (const grp of G.drones) for (const d of grp.list) {
+      if (hit || d.dead || Math.abs(b.x - d.x) > .75 || Math.abs(b.z - d.z) > .9) continue;
+      d.hp -= b.dmg; hit = true; burst(d.x, d.y, d.z, '#ff6a6a', 3, 3, .3, .6);
+      if (d.hp <= 0) { d.dead = true; burst(d.x, d.y, d.z, '#c9ccd6', 12, 5, .6); SFX.pop(); }
+    }
+    if (!hit) for (const grp of G.bombers) for (const m of grp.list) {
+      if (hit || m.dead || Math.abs(b.x - m.x) > .7 || Math.abs(b.z - m.z) > .9) continue;
+      m.hp -= b.dmg; hit = true; burst(m.x, .6, m.z, '#ffb13b', 3, 3, .3, .6);
+      if (m.hp <= 0) explodeBomber(m, false);
+    }
+    if (!hit) for (const t of G.turrets) {
+      if (t.dead || Math.abs(b.x - t.x) > 1.1 || !(pz > t.z - .8 && b.z <= t.z + .8)) continue;
+      t.hp -= b.dmg; hit = true; burst(b.x, 1.2, t.z + .8, '#ff6a6a', 3, 3, .3, .7); SFX.hitGate();
+      if (t.hp <= 0) { t.dead = true; t.g.visible = false; t.aim.visible = t.beam.visible = false; t.lab.kill(); burst(t.x, 1, t.z, '#ffb13b', 30, 8, .8); SFX.boom(); floatText('TURRET DOWN!', t.x, 3, t.z, 'gold'); }
+    }
     if (!hit) for (const sq of G.squads) {
-      if (sq.dead || !(b.z <= sq.frontZ + .3 && b.z > sq.frontZ - 3)) continue;
+      if (sq.dead) continue;
+      if (sq.wall && sq.wall.hp > 0 && pz > sq.wall.z && b.z <= sq.wall.z) {
+        sq.wall.hp -= b.dmg; hit = true; burst(b.x, b.y, sq.wall.z, '#4fb0ff', 3, 3, .3, .7); SFX.hitGate();
+        if (sq.wall.hp <= 0) breakWall(sq);
+        continue;
+      }
+      if (!(b.z <= sq.frontZ + .3 && b.z > sq.frontZ - 3)) continue;
+      if (sq.wall && sq.wall.hp > 0) continue;
       sq.acc += b.dmg; const k = Math.floor(sq.acc); sq.acc -= k; sq.n = Math.max(0, sq.n - k); hit = true;
       burst(b.x, .8, sq.frontZ, '#c9ccd6', 2, 3, .3, .6);
       if (sq.n <= 0) { sq.dead = true; sq.lab.kill(); sq.units.length = 0; if (G.active === sq) phase = 'play'; floatText('CRUSHED!', S.cx, 3, S.z - 2, 'gold'); }
@@ -761,6 +936,68 @@ function updateBolts(dt) {
     if (hit || b.life <= 0) G.bolts.splice(i, 1);
   }
   for (const p of G.pods) if (!p.dead) p.mesh.scale.setScalar(lerp(p.mesh.scale.x, 1, dt * 10));
+}
+
+function breakWall(sq) {
+  if (!sq.wall || sq.wall.hp <= -999) return;
+  sq.wall.hp = -1000; sq.wall.mesh.visible = false;
+  for (let x = -5; x <= 5; x += 1.2) burst(x, .9, sq.wall.z, '#4fb0ff', 4, 5, .6);
+  noise(.3, .15, 3000); floatText('SHIELD DOWN!', 0, 2.6, sq.wall.z, 'gold');
+}
+function updateDrones(dt) {
+  const S = G.swarm;
+  for (const grp of G.drones) {
+    if (!grp.active && S.z - grp.z < 30 && (phase === 'play' || phase === 'battle')) { grp.active = true; SFX.warn(); }
+    for (const d of grp.list) {
+      if (d.dead) continue;
+      if (!grp.active) { d.y = 2 + Math.sin(time * 3 + d.ph) * .25; continue; }
+      const tx = S.cx + Math.cos(d.ph) * S.R * .4, tz = S.z, dx = tx - d.x, dz = tz - d.z, dist = Math.hypot(dx, dz) || 1;
+      const spd = 11 + G.n * .05; d.x += dx / dist * spd * dt; d.z += dz / dist * spd * dt; d.y = Math.max(.6, d.y - dt * 1.2);
+      if (dist < S.R * .7 + .6) { // dive hit
+        d.dead = true; burst(d.x, d.y, d.z, '#ff6a6a', 14, 6, .5); noise(.15, .12, 2000);
+        killUnitsAt(u => Math.hypot(u.x - d.x, u.z - d.z) < .8, '#ff6a6a', .025); G.loseWhy = 'Strike Drones took out your swarm!';
+      }
+    }
+  }
+}
+function explodeBomber(m, atSwarm) {
+  if (m.dead) return; m.dead = true;
+  burst(m.x, .7, m.z, '#ffb13b', 30, 9, .8); burst(m.x, .7, m.z, '#ff4a2a', 16, 7, .6); SFX.boom(); buzz(atSwarm ? 'HEAVY' : 'MEDIUM');
+  if (atSwarm) { killUnitsAt(u => Math.hypot(u.x - m.x, u.z - m.z) < 2.3, '#ffb13b', .12); flash(.2); G.loseWhy = 'Bomber Bots blew up your swarm!'; }
+  else floatText('BOOM!', m.x, 2, m.z, 'gold');
+  for (const grp of G.bombers) for (const o of grp.list) if (!o.dead && Math.hypot(o.x - m.x, o.z - m.z) < 2.6) setTimeout(() => explodeBomber(o, false), 120); // chain reaction
+}
+function updateBombers(dt) {
+  const S = G.swarm;
+  for (const grp of G.bombers) for (const m of grp.list) {
+    if (m.dead) continue;
+    if (!m.active && S.z - m.z < 34 && (phase === 'play' || phase === 'battle')) m.active = true;
+    if (!m.active) continue;
+    m.z += dt * (3 + G.n * .02); m.x = lerp(m.x, S.cx, dt * .5);
+    if (Math.hypot(m.x - S.cx, m.z - S.z) < S.R * .8 + .7) explodeBomber(m, true);
+    if (m.z > S.z + 6) m.dead = true;
+  }
+}
+function updateTurrets(dt) {
+  const S = G.swarm;
+  for (const t of G.turrets) {
+    if (t.dead) continue;
+    t.lab.set('🎯 ' + Math.ceil(t.hp));
+    const live = S.z - t.z < 42 && S.z > t.z - 1 && (phase === 'play' || phase === 'battle');
+    t.head.rotation.y = lerp(t.head.rotation.y, Math.atan2(S.cx - t.x, S.z - t.z), dt * 4);
+    if (!live) { t.aim.visible = t.beam.visible = false; continue; }
+    t.t -= dt;
+    if (t.state === 'cool' && t.t <= 0) { t.state = 'aim'; t.t = .85; SFX.warn(); }
+    if (t.state === 'aim') { // tracks you, then locks
+      if (t.t > .3) { t.tx = S.cx; t.tz = S.z; }
+      const ext = 1.6, ex = t.x + (t.tx - t.x) * ext, ez = t.z + (t.tz - t.z) * ext;
+      t.aim.visible = Math.sin(time * 40) > -.3; beamBetween(t.aim, t.x, t.z, ex, ez, .8);
+      if (t.t <= 0) { t.state = 'fire'; t.t = .22; t.aim.visible = false; t.beam.visible = true; beamBetween(t.beam, t.x, t.z, ex, ez, .8); tone(1200, .25, 'sawtooth', .06, -900);
+        const dx = ex - t.x, dz = ez - t.z, L2 = dx * dx + dz * dz;
+        killUnitsAt(u => { const k = clamp(((u.x - t.x) * dx + (u.z - t.z) * dz) / L2, 0, 1); return Math.hypot(u.x - t.x - k * dx, u.z - t.z - k * dz) < .6; }, '#ff6a6a', .1);
+        G.loseWhy = 'The Laser Turret fried your swarm!'; }
+    } else if (t.state === 'fire' && t.t <= 0) { t.state = 'cool'; t.t = Math.max(1.4, 2.6 - G.n * .01); t.beam.visible = false; }
+  }
 }
 function podReward(p) {
   const S = G.swarm;
@@ -839,7 +1076,7 @@ function updateSwarmUnits(dt) {
 function buildSiege(n) {
   const r = rng(n * 7717 + 3);
   G = {
-    mode: 'siege', n, sx: 0, tsx: 0, saucerZ: 2, baseZ: -40, hp: 100 + Math.min(n, 60) * 9, max: 0,
+    mode: 'siege', enemyTypes: new Set(['tank', 'drone', 'shield', 'bomber'].filter(k => hasEnemy(k, n))), n, sx: 0, tsx: 0, saucerZ: 2, baseZ: -40, hp: 300 + Math.min(n, 60) * 40, max: 0,
     aliens: [], robots: [], gates: [], fireT: 0, waveT: 3, wave: 0, shield: 5, fired: 0, bruteEvery: 18,
     rate: 5 + save.up.rate * .5, rspeed: 3.2 + Math.min(2, n * .05),
   };
@@ -918,12 +1155,16 @@ function updateSiege(dt) {
     if (G.waveT <= 0) {
       G.wave++; G.waveT = Math.max(1.9, 3.2 - G.n * .025);
       const cnt = 2 + Math.min(6, Math.floor(G.n / 6)) + ((Math.random() * 2) | 0);
-      for (let k = 0; k < cnt && G.robots.length < 220; k++) G.robots.push({ x: rand(-4, 4), z: G.baseZ + 5 + rand(0, 1), hp: 1, big: false, ph: Math.random() * 6 });
-      if (G.wave % 3 === 0 && G.n >= 3) G.robots.push({ x: rand(-3, 3), z: G.baseZ + 5, hp: 6 + G.n, big: true, ph: 0 });
+      for (let k = 0; k < cnt && G.robots.length < 220; k++) {
+        const r = Math.random(), n = G.n;
+        const kind = hasEnemy('drone', n) && r < .2 ? 'drone' : hasEnemy('shield', n) && r < .35 ? 'shield' : hasEnemy('bomber', n) && r < .45 ? 'bomber' : 'grunt';
+        G.robots.push({ x: rand(-4, 4), z: G.baseZ + 5 + rand(0, 1), hp: kind === 'shield' ? 4 : kind === 'bomber' ? 2 : 1, big: false, kind, ph: Math.random() * 6 });
+      }
+      if (G.wave % 3 === 0 && G.n >= 3) G.robots.push({ x: rand(-3, 3), z: G.baseZ + 5, hp: 6 + G.n, big: true, kind: 'tank', ph: 0 });
     }
   }
   for (let i = G.robots.length - 1; i >= 0; i--) {
-    const r = G.robots[i]; r.z += G.rspeed * dt * (r.big ? .6 : 1);
+    const r = G.robots[i]; r.z += G.rspeed * dt * (r.big ? .6 : r.kind === 'drone' ? 1.8 : r.kind === 'shield' ? .8 : 1);
     if (r.z > G.saucerZ - 1.2) { // got through!
       G.robots.splice(i, 1); G.shield--; burst(r.x, 1, r.z, '#c9ccd6', 20, 6, .6); SFX.bad(); buzz('HEAVY'); flash(.2);
       if (G.shield <= 0) return lose('Mechs broke through your saucer shield!');
@@ -938,7 +1179,10 @@ function updateSiege(dt) {
       const d = Math.min(a.hp, r.hp); a.hp -= d; r.hp -= d;
       if (a.hp <= 0) { G.aliens.splice(j, 1); burst(a.x, .5, a.z, SKIN(), 4, 4, .4); }
     }
-    if (r.hp <= 0) { G.robots.splice(i, 1); burst(r.x, .6, r.z, '#c9ccd6', r.big ? 24 : 6, 5, .5); SFX.splat(); }
+    if (r.hp <= 0) {
+      G.robots.splice(i, 1); burst(r.x, .6, r.z, r.kind === 'bomber' ? '#ffb13b' : '#c9ccd6', r.big || r.kind === 'bomber' ? 24 : 6, 5, .5); SFX.splat();
+      if (r.kind === 'bomber') { SFX.boom(); for (let j = G.aliens.length - 1; j >= 0; j--) { const a = G.aliens[j]; if (Math.hypot(a.x - r.x, a.z - r.z) < 1.8 && !a.big) { G.aliens.splice(j, 1); burst(a.x, .5, a.z, SKIN(), 3, 4, .4); } } }
+    }
   }
   G.lab.set(`${fmt(Math.max(0, G.hp))}<small>MECH CITADEL</small>`);
   G.cgrp.position.x = lerp(G.cgrp.position.x, 0, dt * 10);
@@ -954,7 +1198,7 @@ function siegeWin() {
 //  DRAW INSTANCES
 // ======================================================================
 function drawUnits() {
-  let a = 0, e = 0, s = 0; const col = skinColor(); glowMat.color.copy(skinGlow());
+  let a = 0, e = 0, s = 0, dr = 0, bm = 0; const col = skinColor(); glowMat.color.copy(skinGlow());
   const xenoExtra = i => { alienBone.setMatrixAt(i, dummy.matrix); alienGlow.setMatrixAt(i, dummy.matrix); };
   const put = (mesh, idx, x, y, z, ry, sc, tilt) => { dummy.position.set(x, y, z); dummy.rotation.set(tilt, ry, 0); dummy.scale.setScalar(sc); dummy.updateMatrix(); mesh.setMatrixAt(idx, dummy.matrix); };
   const shadow = (x, z, sc) => { if (s >= MAX_A + MAX_E) return; dummy.position.set(x, .02, z); dummy.rotation.set(0, 0, 0); dummy.scale.setScalar(sc); dummy.updateMatrix(); shadowMesh.setMatrixAt(s++, dummy.matrix); };
@@ -970,9 +1214,12 @@ function drawUnits() {
       for (const u of sq.units) {
         if (e >= MAX_E) break;
         const bob = phase === 'battle' && G.active === sq ? Math.abs(Math.sin(time * 12 + u.ph)) * .12 : Math.sin(time * 4 + u.ph) * .03;
-        put(robotMesh, e, u.x, Math.max(0, bob), u.z, 0, 1, 0); tmpC.set(MECH); robotMesh.setColorAt(e, tmpC); e++; shadow(u.x, u.z, 1);
+        const sc = sq.kind === 'tank' ? 1.9 : 1;
+        put(robotMesh, e, u.x, Math.max(0, bob), u.z, 0, sc, 0); tmpC.set(sq.kind === 'tank' ? MECH_BIG : sq.kind === 'shield' ? MECH_SHIELD : MECH); robotMesh.setColorAt(e, tmpC); e++; shadow(u.x, u.z, sc);
       }
     }
+    for (const grp of G.drones) for (const d of grp.list) if (!d.dead && dr < 120) { put(droneMesh, dr, d.x, d.y, d.z, time * 2 + d.ph, 1, grp.active ? .4 : 0); dr++; shadow(d.x, d.z, .8); }
+    for (const grp of G.bombers) for (const m of grp.list) if (!m.dead && bm < 80) { const near = m.active ? 1 + Math.max(0, Math.sin(time * 18)) * .12 : 1; put(bomberMesh, bm, m.x, Math.abs(Math.sin(time * 10 + m.ph)) * .1, m.z, 0, near, 0); tmpC.set(Math.sin(time * (m.active ? 16 : 4)) > 0 ? '#ff8a3d' : '#d4d8e4'); bomberMesh.setColorAt(bm, tmpC); bm++; shadow(m.x, m.z, 1.1); }
     // bolts
     let b = 0;
     for (const bl of G.bolts) { dummy.position.set(bl.x, bl.y, bl.z); dummy.rotation.set(0, Math.atan2(-bl.vx, -bl.vz), 0); dummy.scale.setScalar(1); dummy.updateMatrix(); boltMesh.setMatrixAt(b++, dummy.matrix); }
@@ -985,14 +1232,16 @@ function drawUnits() {
       alienMesh.setColorAt(a, u.big ? tmpC.copy(col).multiplyScalar(.75) : col); xenoExtra(a); a++; shadow(u.x, u.z, sc);
     }
     for (const r of G.robots) {
+      if (r.kind === 'drone') { if (dr < 120) { put(droneMesh, dr++, r.x, 1.4 + Math.sin(time * 5 + r.ph) * .15, r.z, time * 3, 1, .3); shadow(r.x, r.z, .8); } continue; }
+      if (r.kind === 'bomber') { if (bm < 80) { put(bomberMesh, bm, r.x, 0, r.z, 0, 1, 0); tmpC.set(Math.sin(time * 14) > 0 ? '#ff8a3d' : '#d4d8e4'); bomberMesh.setColorAt(bm, tmpC); bm++; shadow(r.x, r.z, 1.1); } continue; }
       if (e >= MAX_E) break;
       const sc = r.big ? 1.9 : 1; put(robotMesh, e, r.x, Math.abs(Math.sin(time * 11 + r.ph)) * .1, r.z, 0, sc, .12);
-      tmpC.set(r.big ? MECH_BIG : MECH); robotMesh.setColorAt(e, tmpC); e++; shadow(r.x, r.z, sc);
+      tmpC.set(r.big ? MECH_BIG : r.kind === 'shield' ? MECH_SHIELD : MECH); robotMesh.setColorAt(e, tmpC); e++; shadow(r.x, r.z, sc);
     }
     boltMesh.count = 0;
   } else boltMesh.count = 0;
-  alienMesh.count = alienBone.count = alienGlow.count = a; robotMesh.count = e; shadowMesh.count = s;
-  for (const m of [alienMesh, alienBone, alienGlow, robotMesh, shadowMesh]) { m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; }
+  alienMesh.count = alienBone.count = alienGlow.count = a; robotMesh.count = e; shadowMesh.count = s; droneMesh.count = dr; bomberMesh.count = bm;
+  for (const m of [alienMesh, alienBone, alienGlow, robotMesh, shadowMesh, droneMesh, bomberMesh]) { m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; }
   if (!G || G.mode !== 'run') orbMesh.count = 0;
 }
 
@@ -1045,7 +1294,7 @@ function refreshMenu() {
   $('playLvl').textContent = 'LEVEL ' + save.level + ' · ' + worldOf(save.level).name.toUpperCase();
   const b = $('modeBadge'); b.className = 'modeBadge ' + (m === 'run' ? '' : m);
   b.textContent = m === 'run' ? 'SWARM RUN' : m === 'siege' ? 'SAUCER SIEGE' : 'BOSS CITADEL';
-  $('sndBtn').textContent = save.sound ? '🔊' : '🔇';
+  $('sndBtn').textContent = save.sound ? '🔊' : '🔇'; $('musBtn').classList.toggle('off', !save.music);
 }
 function renderUpgrades() {
   const list = $('upList'); list.innerHTML = '';
@@ -1126,15 +1375,21 @@ function startLevel(n, toMenu) {
   $('lvlPill').innerHTML = `<small>${worldOf(n).name.toUpperCase()}</small>` + (m === 'boss' ? 'BOSS ' : '') + 'LEVEL ' + n;
   if (!toMenu) setHint(G.mode === 'siege' ? 'HOLD to drop aliens · DRAG to aim' : n <= 2 ? 'DRAG to steer · your swarm shoots automatically!' : 'DRAG to start');
   refreshMenu();
+  Music.setWorld(n); Music.play(toMenu ? 'menu' : m === 'boss' ? 'boss' : m === 'siege' ? 'siege' : 'run');
+  show($('newEnemy'), false);
+  if (!toMenu) { // first time an enemy type shows up: tip card
+    const k = [...G.enemyTypes].find(k => !save.seen.includes(k));
+    if (k) { const e = ENEMIES[k]; save.seen.push(k); persist(); $('neIco').textContent = e.ico; $('neName').textContent = e.name; $('neTip').textContent = e.tip; show($('newEnemy'), true); }
+  }
 }
 function beginPlay() {
   if (phase !== 'ready') return;
-  phase = 'play'; setHint('');
+  phase = 'play'; setHint(''); show($('newEnemy'), false);
   if (G.mode === 'run' && G.n === 1) setTimeout(() => { if (phase === 'play') { setHint('Shoot RED gates to turn them green!'); setTimeout(() => setHint(''), 2600); } }, 800);
 }
 function win() {
   if (phase === 'win') return;
-  phase = 'win'; SFX.win(); setHint('');
+  phase = 'win'; Music.fadeOut(); SFX.win(); setHint('');
   const n = G.n, boss = levelMode(n) === 'boss';
   let coins = G.mode === 'run' ? 20 + n * 6 + Math.floor(Math.min(G.endCount, 2000) * .4) : 30 + n * 8 + G.shield * 10 + Math.floor(G.endCount * .2);
   if (boss) coins *= 2;
@@ -1157,7 +1412,7 @@ function win() {
 const TIPS = ['Shoot red gates: every hit adds +1. Enough hits turn ÷ into ×!', 'Crack crystal pods from a distance for power-ups. Running into them costs aliens.', 'Upgrade Blaster Power so every shot counts for more.', 'Purple "?" gates are a gamble, but usually a good one.', 'Boss citadels drop plasma bombs: watch for the pink circles and dodge!', 'In Saucer Siege, aim your drop so aliens pass through the moving gates.', 'Bigger Swarm upgrades give you more aliens at the start of every level.'];
 function lose(why) {
   if (phase === 'lose' || phase === 'win') return;
-  phase = 'lose'; SFX.lose(); buzz('HEAVY'); setHint('');
+  phase = 'lose'; Music.fadeOut(); SFX.lose(); buzz('HEAVY'); setHint('');
   const tip = TIPS[(Math.random() * TIPS.length) | 0];
   const consolation = 5 + G.n * 2;
   save.coins += consolation; persist();
@@ -1165,7 +1420,7 @@ function lose(why) {
     $('endTitle').textContent = 'SWARM DEFEATED'; $('endStars').classList.add('hidden');
     $('endStats').innerHTML = `${why}<br><span class="tip">TIP: ${tip}</span>`;
     $('endCoins').querySelector('b').textContent = '+' + consolation;
-    $('endBtn').textContent = 'TRY AGAIN';
+    $('endBtn').textContent = 'TRY AGAIN'; G.loseWhy = null;
     $('endBtn').onclick = () => { SFX.click(); startLevel(G.n); };
     show(ui.end, true); refreshCoins();
   }, 900);
@@ -1223,12 +1478,16 @@ function renderMap() {
 $('upBtn').onclick = () => { SFX.click(); renderUpgrades(); refreshCoins(); show(ui.up, true); };
 $('skinBtn').onclick = () => { SFX.click(); renderSkins(); refreshCoins(); show(ui.skin, true); };
 $('sndBtn').onclick = () => { save.sound = !save.sound; persist(); refreshMenu(); SFX.click(); };
+$('musBtn').onclick = () => { ac(); save.music = !save.music; persist(); refreshMenu(); Music.play(Music.want); };
 document.querySelectorAll('.panel .close').forEach(b => b.onclick = () => { SFX.click(); show(b.closest('.panel'), false); });
-$('pauseBtn').onclick = () => { if (phase === 'win' || phase === 'lose') return; paused = true; show(ui.pause, true); };
-$('resumeBtn').onclick = () => { paused = false; show(ui.pause, false); };
+$('pauseBtn').onclick = () => { if (phase === 'win' || phase === 'lose') return; paused = true; show(ui.pause, true); Music.stop(); };
+$('resumeBtn').onclick = () => { paused = false; show(ui.pause, false); Music.play(Music.want); };
 $('quitBtn').onclick = () => { paused = false; show(ui.pause, false); startLevel(save.level, true); };
 $('endMenu').onclick = () => { SFX.click(); startLevel(save.level, true); };
-document.addEventListener('visibilitychange', () => { if (document.hidden && (phase === 'play' || phase === 'battle' || phase === 'assault')) { paused = true; show(ui.pause, true); } });
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { Music.stop(); if (phase === 'play' || phase === 'battle' || phase === 'assault') { paused = true; show(ui.pause, true); } }
+  else if (!paused && phase !== 'win' && phase !== 'lose') Music.play(Music.want);
+});
 try {
   const App = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App;
   if (App) App.addListener('backButton', () => {
@@ -1238,7 +1497,7 @@ try {
     else if (phase === 'menu') App.exitApp();
     else if (paused) { paused = false; show(ui.pause, false); startLevel(save.level, true); }
     else if (phase === 'win' || phase === 'lose') startLevel(save.level, true);
-    else { paused = true; show(ui.pause, true); }
+    else { paused = true; show(ui.pause, true); Music.stop(); }
   });
 } catch (e) { }
 
