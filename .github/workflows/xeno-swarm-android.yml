@@ -52,7 +52,8 @@ jobs:
         working-directory: xeno-swarm/mobile/android
         run: |
           chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon
+          # Maven Central sometimes answers 429 (too many requests): wait and try again
+          for i in 1 2 3 4; do ./gradlew assembleDebug --no-daemon && break; [ $i = 4 ] && exit 1; echo "retrying in $((i*45))s"; sleep $((i*45)); done
           mv app/build/outputs/apk/debug/app-debug.apk ../XenoSwarm.apk
           "$(ls -d $ANDROID_HOME/build-tools/* | tail -1)/apksigner" verify --print-certs ../XenoSwarm.apk | tee certs.txt
           # a phone refuses an update signed with a different key, so stop if the key ever changes
