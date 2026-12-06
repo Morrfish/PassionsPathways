@@ -113,6 +113,7 @@ TQ.images = {
   "Aqualad": "https://static.wikia.nocookie.net/marvel_dc/images/a/a8/Aquaman_The_Becoming_Vol_1_1_Textless.jpg/revision/latest/scale-to-width-down/400?cb=20210921214704",
   "Wonder Girl": "https://upload.wikimedia.org/wikipedia/en/0/08/Wonder_Woman_vol_6.jpg",
   "Bumblebee": "https://upload.wikimedia.org/wikipedia/en/8/8e/Bumblebee_%28Karen_Beecher-Duncan%29.png",
+  "Plastic Man": "https://upload.wikimedia.org/wikipedia/commons/3/38/PoliceComicNo15.jpg",
   "Booster Gold": "https://upload.wikimedia.org/wikipedia/en/8/86/Booster_Gold_%28circa_1988%29.png",
   "Firestorm": "https://upload.wikimedia.org/wikipedia/en/f/f0/Firestorm_%28DC_Comics%29.png",
   "Swamp Thing": "https://upload.wikimedia.org/wikipedia/en/5/57/Swamp_Thing_%28Alec_Holland%29.png",
@@ -120,6 +121,7 @@ TQ.images = {
   "Static": "https://upload.wikimedia.org/wikipedia/en/d/de/Static_%28Virgil_Hawkins%29.png",
   "Stargirl": "https://upload.wikimedia.org/wikipedia/en/7/72/Stargirl_%28Courtney_Elizabeth_Whitmore%29.png",
   "Mera": "https://upload.wikimedia.org/wikipedia/en/b/be/Mera_%28DC_Comics_character%29.jpg",
+  "Peacemaker": "https://upload.wikimedia.org/wikipedia/commons/e/ec/Cover_of_Peacemaker_no._1.jpg",
   "Black Lightning": "https://upload.wikimedia.org/wikipedia/en/c/c2/Black_Lightning_%28DC_Rebirth_version%29.png",
   "Vixen": "https://upload.wikimedia.org/wikipedia/en/f/f3/Vixen_%28DC_Comics_character%29.png",
   "Doctor Fate": "https://upload.wikimedia.org/wikipedia/en/f/f1/Doctor_Fate_%28Kent_Nelson%29.png",
@@ -131,8 +133,6 @@ TQ.images = {
   "Metamorpho": "https://upload.wikimedia.org/wikipedia/en/4/45/Metamorpho_%28DC_Comics_character%29.png",
   "Mister Terrific": "https://upload.wikimedia.org/wikipedia/en/8/82/Mister_Terrifics.jpg",
   "Starfire": "https://upload.wikimedia.org/wikipedia/en/7/7e/Modern_Starfire_Teen_Titans.jpg",
-  "Peacemaker": "https://upload.wikimedia.org/wikipedia/commons/e/ec/Cover_of_Peacemaker_no._1.jpg",
-  "Plastic Man": "https://upload.wikimedia.org/wikipedia/commons/3/38/PoliceComicNo15.jpg",
   "The Atom": "https://static.wikia.nocookie.net/marvel_dc/images/d/da/Justice_League_of_America_Vol_5_16_Textless_Variant.jpg/revision/latest/scale-to-width-down/400?cb=20200312183637"
  },
  "disney": {
@@ -266,7 +266,6 @@ TQ.images = {
   "Sandman": "https://upload.wikimedia.org/wikipedia/en/0/0b/Sandman_%28Marvel_Comics_character%29.png",
   "Electro": "https://upload.wikimedia.org/wikipedia/en/4/41/Electro_-_Alex_Ross.jpg",
   "Lizard": "https://upload.wikimedia.org/wikipedia/en/7/78/Lizard_%28Curt_Connors%29.png",
-  "Rhino": "https://static.wikia.nocookie.net/disney/images/4/4d/Profile_-_Rhino.jpg/revision/latest/scale-to-width-down/400?cb=20221112234428",
   "Kraven": "https://upload.wikimedia.org/wikipedia/en/2/21/Kraven_the_Hunter_%282017_Design%29.webp",
   "Kingpin": "https://static.wikia.nocookie.net/disney/images/1/15/Profile_-_Kingpin.jpg/revision/latest/scale-to-width-down/400?cb=20260324220003",
   "Scorpion": "https://static.wikia.nocookie.net/disney/images/c/c8/Scorpion_-_Profile.png/revision/latest/scale-to-width-down/400?cb=20260706093946",
@@ -306,7 +305,6 @@ TQ.images = {
   "Wenwu": "https://static.wikia.nocookie.net/disney/images/9/94/Wenwu_-_Profile.jpg/revision/latest/scale-to-width-down/400?cb=20220118151620",
   "Agatha Harkness": "https://static.wikia.nocookie.net/disney/images/c/c9/Profile_-_Agatha_Harkness.jpg/revision/latest/scale-to-width-down/400?cb=20260629132817",
   "High Evolutionary": "https://upload.wikimedia.org/wikipedia/en/a/a2/HighEvoAnniConquest.jpg",
-  "Bullseye": "https://static.wikia.nocookie.net/disney/images/d/d9/Profile_-_Bullseye.png/revision/latest/scale-to-width-down/400?cb=20260819135335",
   "Ghost": "https://static.wikia.nocookie.net/disney/images/a/ac/Profile_-_Ghost_%28Marvel%29.jpg/revision/latest/scale-to-width-down/400?cb=20250422212230",
   "Enchantress": "https://static.wikia.nocookie.net/disney/images/b/bc/Profile_-_Enchantress.jpg/revision/latest/scale-to-width-down/400?cb=20261010150158",
   "Namor": "https://static.wikia.nocookie.net/disney/images/4/44/Namor_-_Profile.jpg/revision/latest/scale-to-width-down/400?cb=20221110132657",
@@ -317,9 +315,11 @@ TQ.images = {
   "Collector": "https://upload.wikimedia.org/wikipedia/en/f/ff/Avengers_119.jpg",
   "Hobgoblin": "https://upload.wikimedia.org/wikipedia/en/8/89/Hobgoblin_%28Marvel_Comics%29.png",
   "Shocker": "https://upload.wikimedia.org/wikipedia/en/7/78/Shocker_%28Herman_Schultz%29.jpg",
+  "Rhino": "https://upload.wikimedia.org/wikipedia/en/d/d2/Rhino_%28Aleksei_Sytsevich%29.png",
   "Ego": "https://upload.wikimedia.org/wikipedia/en/8/8c/Egoplanet.PNG",
   "Gorr": "https://upload.wikimedia.org/wikipedia/en/7/79/Gorr_the_god_butcher.jpg",
-  "Whiplash": "https://static.wikia.nocookie.net/marveldatabase/images/9/98/Whiplash_%28Criminal_Program%29_%28Earth-616%29_Big_Hero_6_Vol_1_1.jpg/revision/latest/scale-to-width-down/400?cb=20160229142820"
+  "Whiplash": "https://static.wikia.nocookie.net/marveldatabase/images/9/98/Whiplash_%28Criminal_Program%29_%28Earth-616%29_Big_Hero_6_Vol_1_1.jpg/revision/latest/scale-to-width-down/400?cb=20160229142820",
+  "Bullseye": "https://static.wikia.nocookie.net/marveldatabase/images/a/a6/Bullseye_Vol_1_1_Textless.jpg/revision/latest/scale-to-width-down/400?cb=20161122175725"
  },
  "marvel": {
   "Iron Man": "https://static.wikia.nocookie.net/disney/images/2/21/Profile_-_Iron_Man.jpg/revision/latest/scale-to-width-down/400?cb=20260311200331",
@@ -355,7 +355,6 @@ TQ.images = {
   "Jean Grey": "https://upload.wikimedia.org/wikipedia/en/8/8c/Jean_Grey_%28Modern%29.webp",
   "Storm": "https://upload.wikimedia.org/wikipedia/en/3/34/Storm_%28Ororo_Munroe%29.png",
   "Rogue": "https://static.wikia.nocookie.net/disney/images/e/e7/Profile_-_Rogue.png/revision/latest/scale-to-width-down/400?cb=20240320111418",
-  "Beast": "https://static.wikia.nocookie.net/disney/images/8/84/Profile_-_Beast.jpeg/revision/latest/scale-to-width-down/400?cb=20260102043034",
   "Iceman": "https://upload.wikimedia.org/wikipedia/en/0/03/Iceman.png",
   "Gambit": "https://static.wikia.nocookie.net/disney/images/e/e0/Profile_-_Gambit.png/revision/latest/scale-to-width-down/400?cb=20240805192534",
   "Nightcrawler": "https://upload.wikimedia.org/wikipedia/en/f/f7/Nightcrawler_%28character%29.png",
@@ -396,6 +395,7 @@ TQ.images = {
   "Howard the Duck": "https://upload.wikimedia.org/wikipedia/en/4/4a/Howard_the_Duck.png",
   "Black Widow": "https://upload.wikimedia.org/wikipedia/en/3/37/Natasha_Romanova_incarnations.jpg",
   "Hawkeye": "https://upload.wikimedia.org/wikipedia/en/1/1b/Hawkeye_%28circa_2022%29.webp",
+  "Beast": "https://upload.wikimedia.org/wikipedia/en/0/0b/Beast_%28Hank_McCoy_-_circa_2019%29.png",
   "Daredevil": "https://upload.wikimedia.org/wikipedia/en/1/14/Daredevil_65.jpg",
   "Captain America": "https://static.wikia.nocookie.net/marveldatabase/images/b/b1/Captain_America_Vol_6_2_Textless.jpg/revision/latest/scale-to-width-down/400?cb=20110719042719",
   "Nova": "https://static.wikia.nocookie.net/marveldatabase/images/9/99/Imperial_Vol_1_3_Just_Spectacular_Collection_Virgin_Variant.jpg/revision/latest/scale-to-width-down/400?cb=20250825201846"

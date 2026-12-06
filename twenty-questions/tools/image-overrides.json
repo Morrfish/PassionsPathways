@@ -4,7 +4,8 @@
     "Hawkeye": "wp:Hawkeye (Clint Barton)",
     "Daredevil": "wp:Daredevil (Marvel Comics character)",
     "Captain America": "Steven Rogers (Earth-616)",
-    "Nova": "Richard Rider (Earth-616)"
+    "Nova": "Richard Rider (Earth-616)",
+    "Beast": "wp:Beast (Marvel Comics)"
   },
   "dc": {
     "Starfire": "wp:Starfire (Teen Titans)",
@@ -33,7 +34,9 @@
     "Ego": "wp:Ego the Living Planet",
     "Whiplash": "wp:Whiplash (Marvel Comics)",
     "Gorr": "wp:Gorr the God Butcher",
-    "Yellowjacket": "https://static.wikia.nocookie.net/disney/images/b/b7/Profile_-_Darren_Cross.jpg/revision/latest/scale-to-width-down/400?cb=20250902083541"
+    "Yellowjacket": "https://static.wikia.nocookie.net/disney/images/b/b7/Profile_-_Darren_Cross.jpg/revision/latest/scale-to-width-down/400?cb=20250902083541",
+    "Rhino": "wp:Rhino (Marvel Comics)",
+    "Bullseye": "wp:Bullseye (character)"
   },
   "dc-villains": {
     "The Ventriloquist": "Arnold Wesker (New Earth)"

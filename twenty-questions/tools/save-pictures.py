@@ -30,7 +30,9 @@ def fetch(url):
     wait = 2
     for attempt in range(4):
         try:
-            req = urllib.request.Request(url, headers={'User-Agent': UA})
+            # Every other try, ask for the full-size picture (some wiki thumbnails fail).
+            u = re.sub(r'/scale-to-width-down/\d+', '', url) if attempt % 2 else url
+            req = urllib.request.Request(u, headers={'User-Agent': UA, 'Accept': 'image/webp,image/png,image/jpeg,image/*;q=0.8'})
             with urllib.request.urlopen(req, timeout=40) as r:
                 data = r.read()
             Image.open(io.BytesIO(data)).verify()
