@@ -26,5 +26,10 @@
     "Joe Gardner": "https://static.wikia.nocookie.net/disney/images/3/31/Profile_-_Joe_Gardner.png/revision/latest/scale-to-width-down/400?cb=20210126230335",
     "Merida": "https://static.wikia.nocookie.net/disney/images/d/d2/Profile_-_Merida.jpeg/revision/latest/scale-to-width-down/400?cb=20230913063318",
     "Queen Elinor": "https://static.wikia.nocookie.net/disney/images/f/f5/Profile_-_Queen_Elinor.jpeg/revision/latest/scale-to-width-down/400?cb=20190315054332"
+  },
+  "marvel-villains": {
+    "Ego": "wp:Ego the Living Planet",
+    "Whiplash": "wp:Whiplash (Marvel Comics)",
+    "Gorr": "wp:Gorr the God Butcher"
   }
 }

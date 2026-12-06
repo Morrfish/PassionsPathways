@@ -51,14 +51,22 @@ It reports unknown question keys, characters too alike to tell apart, and plays 
 
 ## Pictures
 
-When the game guesses, it shows the character's picture; the home screen cards show a few faces too. The pictures are links, not copies: Pokémon art from the PokeAPI sprite collection, Marvel and DC mostly from Wikipedia, and the rest from the Skylanders, Disney, Pixar, Marvel and DC Fandom wikis. They need an internet connection; without one (or if a site is busy) the game shows the category icon instead.
+When the game guesses, it shows the character's picture; the home screen cards show a few faces too. Every picture is saved small (320 pixels) in `pics/`, so they work offline. They come from the PokeAPI sprite collection (Pokémon), the Disney wiki (Disney, Pixar and many Marvel characters), Wikipedia (most other Marvel and DC characters), and the Skylanders, Marvel and DC Fandom wikis. Characters you teach the game have no picture; it shows the category icon.
 
-The links are in `data/images.js`, made by `tools/find-images.js` (run it after adding characters; Node.js 22 or newer). To fix a wrong picture, add the character to `tools/image-overrides.json` with a direct picture link, a page title on that category's wiki, or `wp:` and a Wikipedia article title, then run the script again.
+After adding characters, run both steps (Node.js 22 or newer, and Python with Pillow):
+
+```
+node tools/find-images.js          # finds a picture link for each new character -> data/images.js
+python3 tools/save-pictures.py     # saves the new pictures into pics/ -> data/pictures.js
+```
+
+To fix a wrong picture, add the character to `tools/image-overrides.json` with a direct picture link, a page title on that category's wiki, or `wp:` and a Wikipedia article title, then run both steps again.
 
 ## Files
 
 - `index.html`, `css/style.css`, `js/app.js`: the screens.
 - `js/engine.js`: picks the most useful question, scores characters, decides when to guess.
 - `data/*.js`: one file per category.
-- `data/images.js`: picture links (made by `tools/find-images.js`; fixes go in `tools/image-overrides.json`).
+- `pics/`, `data/pictures.js`: saved pictures (made by `tools/save-pictures.py`).
+- `data/images.js`: where each picture came from (made by `tools/find-images.js`; fixes go in `tools/image-overrides.json`).
 - `tools/validate.js`: the checker.

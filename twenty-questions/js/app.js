@@ -41,9 +41,10 @@
   }
 
   // ---------- pictures ----------
+  // Saved copy in pics/ first (data/pictures.js), web link second (data/images.js).
   function picUrl(c, name) {
-    var m = (TQ.images || {})[c.id];
-    return m ? m[name] || null : null;
+    var saved = (TQ.pictures || {})[c.id], web = (TQ.images || {})[c.id];
+    return (saved && saved[name]) || (web && web[name]) || null;
   }
 
   // Loads a picture, trying once more if the site is busy. Calls back with the <img> or null.

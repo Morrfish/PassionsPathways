@@ -50,6 +50,7 @@ function fandomThumb(src) {
 }
 
 async function wikiLookup(wiki, titles) {
+  // found[t].profile is true when the page's picture is a "Profile" shot
   var api = 'https://' + wiki + '.fandom.com/api.php?format=json&action=query&prop=pageimages|pageprops&ppprop=disambiguation&pithumbsize=400&redirects=1&titles=';
   var found = {};
   for (var i = 0; i < titles.length; i += 40) {
@@ -64,7 +65,9 @@ async function wikiLookup(wiki, titles) {
     Object.values(q.pages || {}).forEach(function (p) { byTitle[p.title] = p; });
     batch.forEach(function (t) {
       var p = byTitle[map[t]];
-      if (p && p.thumbnail && !(p.pageprops && 'disambiguation' in p.pageprops)) found[t] = { url: fandomThumb(p.thumbnail.source), page: p.title };
+      if (p && p.thumbnail && !(p.pageprops && 'disambiguation' in p.pageprops)) {
+        found[t] = { url: fandomThumb(p.thumbnail.source), page: p.title, profile: /profile/i.test(p.pageimage || '') };
+      }
     });
     await sleep(300);
   }
@@ -156,6 +159,15 @@ async function fandom(cat) {
   if (pinned.length) {
     var pf = await wikipediaLookup(pinned.map(function (n) { return ov[n].slice(3); }));
     pinned.forEach(function (n) { var f = pf[ov[n].slice(3)]; if (f) { out[n] = f.url; pages[n] = 'Wikipedia: ' + f.page; } });
+  }
+  // 0a. Marvel: the Disney wiki has clean profile pictures from the movies and cartoons.
+  if (wiki === 'marvel') {
+    var dleft = todo.filter(function (n) { return !out[n] && !ov[n]; });
+    var dfound = await wikiLookup('disney', dleft, true);
+    dleft.forEach(function (n) {
+      var f = dfound[n];
+      if (f && f.profile && f.page.toLowerCase().indexOf(n.toLowerCase().replace(/^the /, '')) >= 0) { out[n] = f.url; pages[n] = 'Disney wiki: ' + f.page; }
+    });
   }
   // 0. Marvel and DC: Wikipedia first (clean, classic pictures)
   if (PUBLISHER[wiki]) {
