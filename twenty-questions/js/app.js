@@ -79,7 +79,7 @@
     game = new TQ.Game(cat, learned(cat));
     endGuesses = 0;
     ['ask-cat', 'guess-cat'].forEach(function (id) { $(id).textContent = cat.icon + ' ' + cat.name; });
-    $('ask-icon').textContent = '🔮';
+    $('ask-icon').textContent = cat.icon;
     $('guess-icon').textContent = cat.icon;
     renderProgress();
     step();
