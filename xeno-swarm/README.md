@@ -37,7 +37,7 @@ plays the way those ads look**: you get both the shooting runner *and* the canno
     adds +1; enough hits turn `÷2` into `×2`.
   * **Saucer Siege** (every 3rd level): slide your flying saucer and **hold** to drop aliens through
     moving gates. Every 18th drop is a big **Brute** alien. Mechs that get past you cost shield hearts.
-  * **Boss levels** (every 5th level) rotate through 5 bosses, and level 100 has a final boss. A BOSS card explains each one, and a boss health bar shows at the top:
+  * **Boss levels** (every 5th level) rotate through 5 bosses, and level 150 has a final boss. A BOSS card explains each one, and a boss health bar shows at the top:
     * **Plasma Citadel:** lobs plasma bombs. Pink circles warn you where they'll land.
     * **Titan Walker:** a giant robot that stomps toward you. Its shockwaves roll down the road, and you steer through the green gap in each one.
     * **Hive Carrier:** a mothership that keeps launching drone swarms.
