@@ -27,8 +27,8 @@ def slug(name):
     return s or 'x'
 
 def fetch(url):
-    wait = 3
-    for attempt in range(7):
+    wait = 2
+    for attempt in range(4):
         try:
             req = urllib.request.Request(url, headers={'User-Agent': UA})
             with urllib.request.urlopen(req, timeout=40) as r:
@@ -38,7 +38,7 @@ def fetch(url):
         except Exception as e:
             last = e
             time.sleep(wait)
-            wait = min(wait * 2, 60)
+            wait = min(wait * 2, 15)
     raise last
 
 def main():
@@ -64,6 +64,8 @@ def main():
                 out[cat][name] = rel
                 saved += 1
                 print('saved', rel, flush=True)
+                if saved % 10 == 0:
+                    json.dump(manifest, open(manifest_path, 'w'), indent=1, ensure_ascii=False)
             except Exception as e:
                 failed.append('%s / %s (%s)' % (cat, name, e))
                 print('FAILED', cat, name, e, flush=True)
