@@ -112,3 +112,12 @@ button { font-family: inherit; color: #fff; border: 0; cursor: pointer; }
 #newEnemy b { display: block; font-size: 24px; text-shadow: 0 2px 0 #000; }
 #newEnemy span { display: block; margin-top: 6px; font: 700 14px/1.35 system-ui, sans-serif; color: #ffdede; }
 @keyframes popIn { from { transform: translate(-50%, -50%) scale(.6); opacity: 0; } }
+
+/* boss HP bar */
+#bossBar { margin: 8px 14px 0; text-align: center; }
+#bossName { font-size: 12px; font-weight: 900; letter-spacing: 1px; color: #ffd0d0; text-shadow: 0 1px 3px #000; }
+#bossTrack { height: 10px; margin-top: 3px; background: rgba(20, 6, 40, .75); border: 2px solid #ff4a4a; border-radius: 6px; overflow: hidden; }
+#bossFill { height: 100%; width: 100%; background: linear-gradient(90deg, #ff2a2a, #ff9a3a); transition: width .15s; }
+/* freeze tint */
+body.frozen #c { filter: saturate(.75) brightness(1.1) contrast(.95); }
+body.frozen::after { content: ''; position: fixed; inset: 0; pointer-events: none; box-shadow: inset 0 0 80px rgba(125, 247, 255, .55); }

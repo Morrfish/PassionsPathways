@@ -54,6 +54,28 @@ const ENEMIES = {
   turret: { lvl: 22, name: 'Laser Turret',   ico: '🎯', tip: 'Watch for the red aiming line and dodge the beam. Steer underneath and shoot to destroy it.' },
 };
 const hasEnemy = (k, n) => n >= ENEMIES[k].lvl;
+// Power-ups from crystal pods. lvl = first level it can drop. dur 0 = instant / one-shot.
+const POWERS = {
+  rapid:  { lvl: 1,  ico: '⚡', name: 'RAPID FIRE',  dur: 8, tip: 'shoot twice as fast' },
+  triple: { lvl: 1,  ico: '🔱', name: 'TRIPLE SHOT', dur: 8, tip: '3 shots at once' },
+  power:  { lvl: 1,  ico: '💥', name: 'POWER x2',    dur: 8, tip: 'double damage' },
+  shield: { lvl: 3,  ico: '🫧', name: 'BUBBLE SHIELD', dur: 7, tip: 'traps and enemy attacks can\'t hurt you' },
+  freeze: { lvl: 6,  ico: '❄️', name: 'FREEZE',      dur: 6, tip: 'traps, enemies and bosses freeze' },
+  mega:   { lvl: 9,  ico: '🦖', name: 'MEGA SWARM',  dur: 8, tip: 'giant aliens: double damage in fights' },
+  homing: { lvl: 13, ico: '🎯', name: 'HOMING SHOTS', dur: 8, tip: 'shots chase enemies' },
+  clone:  { lvl: 17, ico: '🧬', name: 'CLONE RAY',   dur: 0, tip: 'your next good gate counts double' },
+  nuke:   { lvl: 25, ico: '☢️', name: 'NUKE',        dur: 0, tip: 'blasts every enemy nearby' },
+};
+// Boss levels (every 5th) rotate through these; level 100 is the Mech Emperor.
+const BOSSES = {
+  plasma:   { name: 'Plasma Citadel', ico: '🏰', tip: 'Lobs plasma bombs. Pink circles show where they land: dodge them!' },
+  titan:    { name: 'Titan Walker',   ico: '🦿', tip: 'It stomps toward you and sends shockwaves down the road. Steer through the GAP in each wave!' },
+  hive:     { name: 'Hive Carrier',   ico: '🛸', tip: 'A mothership that keeps launching drone swarms. Keep shooting to clear the sky!' },
+  overlord: { name: 'Laser Overlord', ico: '👁️', tip: 'A glowing red lane shows where its giant laser will hit. Move to the safe side!' },
+  fortress: { name: 'Dome Fortress',  ico: '🛡️', tip: 'A force dome makes it tough. Shoot BOTH side pylons to drop the dome first!' },
+  emperor:  { name: 'Mech Emperor',   ico: '👑', tip: 'The final boss uses every attack: stomps, drones and plasma. Good luck, commander!' },
+};
+const bossTypeOf = n => n === MAX_LEVEL ? 'emperor' : ['plasma', 'titan', 'hive', 'overlord', 'fortress'][(n / 5 - 1) % 5];
 const worldOf = n => WORLDS[Math.floor((n - 1) / 10) % WORLDS.length];
 const upCost = k => Math.round(UPS[k].base * Math.pow(1.42, save.up[k]));
 const skinColor = () => new THREE.Color(SKINS[save.skin].body);
@@ -567,6 +589,8 @@ const fireRate = () => 3.4 + save.up.rate * .45;
 const shotDmg = () => 1 + save.up.power * .35;
 
 function clearLevel() {
+  if (bubble) bubble.visible = false;
+  document.body.classList.remove('frozen');
   if (level) { scene.remove(level); level.traverse(o => { if (o.geometry && !o.geometry.userData.shared) o.geometry.dispose(); }); }
   levelDispose.forEach(d => d.dispose()); levelDispose.length = 0;
   for (const l of [...labels]) l.kill();
@@ -629,7 +653,8 @@ function genRun(n, boss) {
       it.side = r() < .5 ? -1 : 1; it.hp = Math.round(10 + n * 1.2); exp *= .9;
     } else if (type === 'pod') {
       it.side = r() < .5 ? -1 : 1; it.hp = Math.round((6 + n * 1.6) * (.8 + r() * .6));
-      it.reward = ['units', 'rapid', 'triple', 'power', 'units'][(r() * 5) | 0];
+      const pool = ['units', 'units', ...Object.keys(POWERS).filter(k => n >= POWERS[k].lvl)];
+      it.reward = pool[(r() * pool.length) | 0];
       it.amount = Math.round(6 + n * 2 + exp * .15);
       if (it.reward === 'units') exp += it.amount;
     } else { it.x = (r() - .5) * 4; it.side = r() < .5 ? -1 : 1; exp *= .9; }
@@ -639,7 +664,7 @@ function genRun(n, boss) {
   const citZ = z - 12;
   let hp = Math.max(15, Math.round(exp * (.5 + Math.min(.25, n * .008))));
   hp += Math.round(fireRate() * shotDmg() * 4); // the blasters chip at it on the way in
-  if (boss) hp = Math.round(hp * 1.2 + 20);
+  if (boss) hp = Math.round(hp * (bossTypeOf(n) === 'plasma' ? 1.2 : .85) + 20);
   return { items, citZ, hp, start: S };
 }
 
@@ -668,8 +693,8 @@ function buildRun(n) {
       const x = it.side * 3; mesh.position.set(x, .9, it.z); level.add(mesh);
       const ring = new THREE.Mesh(new THREE.TorusGeometry(1.05, .12, 6, 18), postMat); ring.rotation.x = Math.PI / 2; ring.position.y = -.7; mesh.add(ring);
       const lab = new Label('pod'); lab.pos.set(x, 2.6, it.z);
-      const names = { units: '+' + it.amount + ' ALIENS', rapid: 'RAPID FIRE', triple: 'TRIPLE SHOT', power: 'POWER x2' };
-      G.pods.push({ x, z: it.z, hp: it.hp, max: it.hp, reward: it.reward, amount: it.amount, name: names[it.reward], mesh, lab, dead: false });
+      const name = it.reward === 'units' ? '+' + it.amount + ' ALIENS' : POWERS[it.reward].ico + ' ' + POWERS[it.reward].name;
+      G.pods.push({ x, z: it.z, hp: it.hp, max: it.hp, reward: it.reward, amount: it.amount, name, mesh, lab, dead: false });
     } else if (it.type === 'squad') {
       const per = it.kind === 'tank' ? 6 : 1, sp = it.kind === 'tank' ? 1.5 : .78;
       const sq = { z: it.z, n: it.n, kind: it.kind, per, units: [], frontZ: it.z, dead: false, acc: 0, lab: new Label('enemy') };
@@ -698,9 +723,12 @@ function buildRun(n) {
     }
   }
   // citadel
-  const grp = makeCitadel(boss); grp.position.set(0, 0, d.citZ - 4); level.add(grp);
-  G.cit = { z: d.citZ - 4, front: d.citZ - 4 + (boss ? 6 : 5), hp: d.hp, max: d.hp, grp, lab: new Label('boss'), fireT: 2.5, dead: false };
+  const bt = boss ? bossTypeOf(n) : null;
+  const grp = makeBoss(bt); grp.position.set(0, 0, d.citZ - 4); level.add(grp);
+  const front = { titan: 3.5, emperor: 4.5, hive: 5, overlord: 3.5 }[bt] || (boss ? 6 : 5);
+  G.cit = { type: bt, z: d.citZ - 4, front: d.citZ - 4 + front, fo: front, hp: d.hp, max: d.hp, grp, lab: new Label('boss'), fireT: 2.5, t2: 3, t3: 4, dead: false, waves: [], dome: false, pylons: [] };
   G.cit.lab.pos.set(0, boss ? 4.2 : 3.4, G.cit.front + .5);
+  if (bt) setupBoss(G.cit);
   G.swarm.units = [];
   syncUnits(true);
 }
@@ -777,6 +805,7 @@ function loseUnits(k, where = 'random', color = SKIN()) {
   SFX.splat();
 }
 function killUnitsAt(test, color, maxFrac = 1) { // kill visible units matching test(u); maxFrac caps the loss for big swarms
+  if (G.powers && G.powers.shield > 0) { if (G.swarm.units.some(test) && throttle('blk', 150)) { const S = G.swarm; burst(S.cx, 1.2, S.z - S.R, '#7df7ff', 8, 5, .4); tone(1500, .08, 'sine', .04, -600); } return 0; }
   const S = G.swarm, ratio = S.count / Math.max(1, S.units.length); let k = 0;
   for (let i = S.units.length - 1; i >= 0; i--) { const u = S.units[i]; if (test(u)) { S.units.splice(i, 1); burst(u.x, .5, u.z, color || SKIN(), 6, 4.5, .5); k++; } }
   if (k) { S.count = Math.max(0, S.count - Math.max(k, Math.min(Math.round(k * ratio), Math.ceil(S.count * maxFrac)))); SFX.splat(); buzz(); }
@@ -803,7 +832,9 @@ function updateRun(dt) {
       }
       const before = S.count, after = Math.round(applyGate(gg, before));
       const txt = (g.kind === 'mystery' ? '? ' : '') + gateText(gg);
-      if (after >= before) { S.count = after; SFX.good(); buzz('MEDIUM'); floatText(txt, S.cx, 2.5, S.z - 1, 'good'); burst(S.cx, 1.5, S.z - 1, '#a8ff2e', 18, 6, .7); }
+      let gain = after - before;
+      if (gain > 0 && G.powers.clone > 0) { G.powers.clone = 0; gain *= 2; floatText('🧬 CLONED x2!', S.cx, 3.4, S.z - 1, 'gold'); }
+      if (after >= before) { S.count = before + gain; SFX.good(); buzz('MEDIUM'); floatText(txt, S.cx, 2.5, S.z - 1, 'good'); burst(S.cx, 1.5, S.z - 1, '#a8ff2e', 18, 6, .7); }
       else { loseUnits(before - after); SFX.bad(); buzz('HEAVY'); floatText(txt, S.cx, 2.5, S.z - 1, 'bad'); }
       if (after >= before * 3 && after > 20) flash(.25);
       if (S.count <= 0) return lose('Your swarm was divided into nothing!');
@@ -820,7 +851,8 @@ function updateRun(dt) {
     if (S.z < p.z - 3 && !p.dead) { p.dead = true; p.lab.kill(); }
   }
   // obstacles
-  for (const o of G.obstacles) updateObstacle(o, dt);
+  const hdt = G.powers.freeze > 0 ? 0 : dt; // FREEZE stops traps, enemies and boss attacks
+  for (const o of G.obstacles) updateObstacle(o, hdt);
   if (S.count <= 0) return lose('Your swarm was wiped out by a trap!');
 
   // squads
@@ -838,7 +870,7 @@ function updateRun(dt) {
     G.battleAcc += dt * (6 + Math.min(S.count, sq.n) * 1.3) * (sq.kind === 'tank' ? .6 : 1);
     let k = Math.min(Math.floor(G.battleAcc), S.count, sq.n); G.battleAcc -= Math.floor(G.battleAcc);
     if (k > 0) {
-      loseUnits(k, 'front'); sq.n -= k;
+      loseUnits(k, 'front'); sq.n = Math.max(0, sq.n - k * (G.powers.mega > 0 ? 2 : 1));
       for (let i = 0; i < k && sq.units.length > visN(sq); i++) { sq.units.sort((a, b) => b.z - a.z); const u = sq.units.shift(); burst(u.x, .5, u.z, '#c9ccd6', 6, 5, .5); }
       buzz();
     }
@@ -846,29 +878,26 @@ function updateRun(dt) {
     if (sq.n <= 0) { sq.dead = true; sq.lab.kill(); sq.units.length = 0; phase = 'play'; floatText('CRUSHED!', S.cx, 3, S.z - 2, 'gold'); SFX.good(); }
     else if (S.count <= 0) return lose('The Mech squad was too strong!');
   }
-  updateDrones(dt); updateBombers(dt); updateTurrets(dt);
+  updateDrones(hdt); updateBombers(hdt); updateTurrets(hdt);
   if (S.count <= 0 && phase !== 'lose') return lose(G.loseWhy || 'Your swarm was wiped out!');
   // citadel
   const C = G.cit;
   if (!C.dead) {
-    C.lab.set(`${fmt(C.hp)}<small>${G.boss ? 'BOSS CITADEL' : 'MECH CITADEL'}</small>`);
-    C.grp.userData.beacon.scale.setScalar(1 + Math.sin(time * 8) * .3);
+    C.lab.set(`${fmt(C.hp)}<small>${C.type ? BOSSES[C.type].name.toUpperCase() : 'MECH CITADEL'}${C.dome ? ' · DOMED' : ''}</small>`);
+    if (C.grp.userData.beacon) C.grp.userData.beacon.scale.setScalar(1 + Math.sin(time * 8) * .3);
     if (phase === 'play' && S.z - S.R * .8 < C.front + 1) { phase = 'assault'; G.battleAcc = 0; }
-    if (G.boss && (phase === 'play' || phase === 'assault' || phase === 'battle') && S.z - C.z < 55) {
-      C.fireT -= dt;
-      if (C.fireT <= 0) { C.fireT = Math.max(1.1, 2.2 - G.n * .02); fireOrb(); }
-    }
+    if (C.type) updateBoss(C, hdt);
   }
   if (phase === 'assault') {
     G.battleAcc += dt * (7 + Math.min(S.count, C.hp) * 1.1);
     const k = Math.min(Math.floor(G.battleAcc), S.count, Math.ceil(C.hp)); G.battleAcc -= Math.floor(G.battleAcc);
-    if (k > 0) { loseUnits(k, 'front', '#ffe066'); C.hp -= k; C.grp.position.x = Math.sin(time * 60) * .08; buzz(); }
+    if (k > 0) { G.loseWhy = 'The boss was too strong: grow a bigger swarm or buy upgrades!'; loseUnits(k, 'front', '#ffe066'); C.hp -= k * (G.powers.mega > 0 ? 2 : 1) * (C.dome ? .4 : 1); C.grp.position.x = Math.sin(time * 60) * .08; buzz(); }
     S.z = Math.max(S.z - dt * 3, C.front + S.R * .7);
     if (C.hp <= 0) return destroyCitadel();
     if (S.count <= 0) return lose('The citadel held out. Grow a bigger swarm!');
   }
   // boss orbs
-  updateOrbs(dt);
+  updateOrbs(hdt);
   // shooting
   if (phase === 'play' || phase === 'battle' || phase === 'assault') {
     const rate = fireRate() * (G.powers.rapid > 0 ? 2 : 1);
@@ -876,7 +905,8 @@ function updateRun(dt) {
     while (G.fireT <= 0) { G.fireT += 1 / rate; shoot(); }
   }
   updateBolts(dt);
-  for (const k in G.powers) G.powers[k] = Math.max(0, G.powers[k] - dt);
+  for (const k in G.powers) if (k !== 'clone') G.powers[k] = Math.max(0, G.powers[k] - dt);
+  updateBubble(); document.body.classList.toggle('frozen', G.powers.freeze > 0);
   syncUnits();
   updateSwarmUnits(dt);
 }
@@ -890,7 +920,9 @@ function shoot() {
 function updateBolts(dt) {
   const S = G.swarm;
   for (let i = G.bolts.length - 1; i >= 0; i--) {
-    const b = G.bolts[i], pz = b.z; b.x += b.vx * dt; b.z += b.vz * dt; b.life -= dt;
+    const b = G.bolts[i], pz = b.z;
+    if (G.powers.homing > 0) { const t = homingTarget(b); if (t) b.vx = clamp((t.x - b.x) * 6, -30, 30); }
+    b.x += b.vx * dt; b.z += b.vz * dt; b.life -= dt;
     let hit = false;
     if (Math.abs(b.x) > RW + .5) hit = true;
     for (const p of G.gatePairs) {
@@ -932,6 +964,12 @@ function updateBolts(dt) {
       burst(b.x, .8, sq.frontZ, '#c9ccd6', 2, 3, .3, .6);
       if (sq.n <= 0) { sq.dead = true; sq.lab.kill(); sq.units.length = 0; if (G.active === sq) phase = 'play'; floatText('CRUSHED!', S.cx, 3, S.z - 2, 'gold'); }
     }
+    if (!hit) for (const py of G.cit.pylons) {
+      if (py.dead || Math.abs(b.x - py.x) > 1.1 || !(pz > py.z - .8 && b.z <= py.z + .8)) continue;
+      py.hp -= b.dmg; hit = true; burst(b.x, 1.5, py.z + .6, '#4fb0ff', 3, 3, .3, .7); SFX.hitGate();
+      if (py.hp <= 0) killPylon(G.cit, py);
+    }
+    if (!hit && !G.cit.dead && b.z <= G.cit.front && G.cit.dome) { hit = true; burst(b.x, 1.5, G.cit.front, '#4fb0ff', 2, 3, .3, .6); }
     if (!hit && !G.cit.dead && b.z <= G.cit.front) { G.cit.hp -= b.dmg; hit = true; burst(b.x, 1.5, G.cit.front, '#ffe066', 3, 3, .3, .7); if (G.cit.hp <= 0 && phase !== 'win') { destroyCitadel(); return; } }
     if (hit || b.life <= 0) G.bolts.splice(i, 1);
   }
@@ -999,12 +1037,48 @@ function updateTurrets(dt) {
     } else if (t.state === 'fire' && t.t <= 0) { t.state = 'cool'; t.t = Math.max(1.4, 2.6 - G.n * .01); t.beam.visible = false; }
   }
 }
+
+function givePower(k, x, z) {
+  const P = POWERS[k], S = G.swarm;
+  floatText(P.ico + ' ' + P.name + '!', x, 2.5, z, 'gold'); setHint(P.tip.toUpperCase()); setTimeout(() => { if ($('hint').textContent === P.tip.toUpperCase()) setHint(''); }, 1800);
+  if (k === 'nuke') return nuke();
+  G.powers[k] = P.dur || 1;
+  if (k === 'freeze') { flash(.2); tone(1800, .5, 'sine', .05, -1200); }
+  if (k === 'shield') tone(600, .4, 'sine', .06, 600);
+}
+function nuke() {
+  const S = G.swarm, R2 = 50; flash(.8); SFX.boom(); setTimeout(SFX.boom, 150); buzz('HEAVY');
+  for (let i = 0; i < 40; i++) burst(rand(-RW, RW), rand(.5, 6), S.z - rand(4, R2), i % 2 ? '#a8ff2e' : '#ffe066', 4, 8, 1);
+  G.drones.forEach(g => g.list.forEach(d => { if (!d.dead && S.z - d.z < R2) { d.dead = true; burst(d.x, d.y, d.z, '#c9ccd6', 8, 5, .5); } }));
+  G.bombers.forEach(g => g.list.forEach(m => { if (!m.dead && S.z - m.z < R2) { m.dead = true; burst(m.x, .6, m.z, '#ffb13b', 10, 6, .5); } }));
+  G.turrets.forEach(t => { if (!t.dead && S.z - t.z < R2) { t.hp = 0; t.dead = true; t.g.visible = t.aim.visible = t.beam.visible = false; t.lab.kill(); } });
+  G.squads.forEach(sq => { if (!sq.dead && S.z - sq.frontZ < R2) { sq.n = Math.floor(sq.n / 2); breakWall(sq); if (sq.n <= 0) { sq.dead = true; sq.lab.kill(); sq.units.length = 0; if (G.active === sq) phase = 'play'; } } });
+  if (!G.cit.dead && S.z - G.cit.z < R2 + 20) { G.cit.hp -= Math.ceil(G.cit.max * .15); G.cit.pylons.forEach(p => { if (!p.dead) killPylon(G.cit, p); }); if (G.cit.hp <= 0) destroyCitadel(); }
+  G.orbs.forEach(o => { level.remove(o.ring); }); G.orbs.length = 0;
+}
+function homingTarget(b) { // nearest live enemy in front of the shot
+  let best = null, bd = 1e9;
+  const look = (x, z) => { const dz = b.z - z; if (dz < 0 || dz > 30) return; const d = dz + Math.abs(x - b.x) * 2; if (d < bd) { bd = d; best = { x }; } };
+  G.drones.forEach(g => g.list.forEach(d => !d.dead && look(d.x, d.z)));
+  G.bombers.forEach(g => g.list.forEach(m => !m.dead && look(m.x, m.z)));
+  G.turrets.forEach(t => !t.dead && look(t.x, t.z));
+  G.cit.pylons.forEach(p => !p.dead && look(p.x, p.z));
+  return best;
+}
+let bubble = null;
+function updateBubble() {
+  const S = G.swarm, on = G.powers.shield > 0;
+  if (!bubble) { bubble = new THREE.Mesh(new THREE.SphereGeometry(1, 24, 14), new THREE.MeshBasicMaterial({ color: '#7df7ff', transparent: true, opacity: .22, toneMapped: false, depthWrite: false })); scene.add(bubble); }
+  bubble.visible = on && G.mode === 'run'; if (!on) return;
+  const r = S.R * 1.05 + 1; bubble.position.set(S.cx, .4, S.z); bubble.scale.set(r, r * .7, r * .9);
+  bubble.material.opacity = G.powers.shield < 2 ? (Math.sin(time * 20) > 0 ? .3 : .05) : .22 + Math.sin(time * 5) * .05;
+}
 function podReward(p) {
   const S = G.swarm;
   p.dead = true; p.mesh.visible = false; p.lab.kill();
   burst(p.x, 1, p.z, '#7df7ff', 30, 7, .8); burst(p.x, 1, p.z, '#ffe066', 14, 6, .7); SFX.boom(); SFX.coin(); buzz('MEDIUM');
   if (p.reward === 'units') { S.count += p.amount; floatText('+' + p.amount, p.x, 2.5, p.z, 'good'); }
-  else { G.powers[p.reward] = 8; floatText(p.name + '!', p.x, 2.5, p.z, 'gold'); }
+  else givePower(p.reward, p.x, p.z);
 }
 function updateObstacle(o, dt) {
   const S = G.swarm; o.t += dt;
@@ -1034,7 +1108,7 @@ function fireOrb() {
   const tx = clamp(S.cx + rand(-1.5, 1.5), -RW + 1, RW - 1), tz = S.z - G.speed * 1.3 * (phase === 'play' ? 1 : 0);
   const ring = new THREE.Mesh(new THREE.RingGeometry(1.2, 1.55, 24), new THREE.MeshBasicMaterial({ color: '#ff3df2', transparent: true, opacity: .8, toneMapped: false, side: THREE.DoubleSide }));
   ring.rotation.x = -Math.PI / 2; ring.position.set(tx, .06, tz); level.add(ring); levelDispose.push(ring.material);
-  G.orbs.push({ sx: 0, sy: 9, sz: C.z + 2, tx, tz, t: 0, dur: 1.3, ring });
+  G.orbs.push({ sx: 0, sy: C.type === 'emperor' ? 9 : 9, sz: C.z + 2, tx, tz, t: 0, dur: 1.3, ring });
   SFX.warn();
 }
 function updateOrbs(dt) {
@@ -1046,7 +1120,7 @@ function updateOrbs(dt) {
     if (t >= 1) {
       level.remove(o.ring); o.ring.geometry.dispose(); G.orbs.splice(i, 1);
       burst(x, .5, z, '#ff3df2', 24, 7, .7); SFX.boom(); buzz('HEAVY');
-      killUnitsAt(u => Math.hypot(u.x - x, u.z - z) < 1.5, '#ff3df2');
+      killUnitsAt(u => Math.hypot(u.x - x, u.z - z) < 1.5, '#ff3df2', .15); G.loseWhy = 'The boss bombed your swarm!';
       if (G.swarm.count <= 0 && phase !== 'lose') lose('The boss bombed your swarm!');
       continue;
     }
@@ -1054,8 +1128,146 @@ function updateOrbs(dt) {
   }
   orbMesh.count = k; orbMesh.instanceMatrix.needsUpdate = true;
 }
+
+// ======================================================================
+//  BOSSES
+// ======================================================================
+const steelMat = new THREE.MeshStandardMaterial({ color: '#c9ccd6', roughness: .3, metalness: .85, flatShading: true });
+const gunMat = new THREE.MeshStandardMaterial({ color: '#3a3646', roughness: .4, metalness: .8, flatShading: true });
+const redGlow = new THREE.MeshBasicMaterial({ color: '#ff2a2a', toneMapped: false });
+const goldBoss = new THREE.MeshStandardMaterial({ color: '#ffc94a', roughness: .25, metalness: .95, flatShading: true });
+const domeMat = new THREE.MeshBasicMaterial({ color: '#4fb0ff', transparent: true, opacity: .28, toneMapped: false, depthWrite: false, side: THREE.DoubleSide });
+function box(w, h, d, mat, x, y, z, parent) { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat); m.position.set(x, y, z); parent.add(m); return m; }
+function makeTitan(emperor) {
+  const g = new THREE.Group(), body = emperor ? goldBoss : steelMat;
+  const legs = [-1, 1].map(s => { const l = new THREE.Group(); l.position.set(s * 1.1, 3.2, 0); box(1, 3.2, 1.2, gunMat, 0, -1.6, 0, l); box(1.4, .5, 1.8, body, 0, -3.1, .2, l); g.add(l); return l; });
+  box(3.4, 2.6, 2.2, body, 0, 4.6, 0, g);                      // torso
+  box(2.2, .5, .1, redGlow, 0, 4.9, 1.12, g);                  // chest light
+  box(1.6, 1.2, 1.5, body, 0, 6.5, .1, g);                     // head
+  box(1.2, .25, .1, redGlow, 0, 6.6, .87, g);                  // visor
+  for (const s of [-1, 1]) { box(1, 1, 1, gunMat, s * 2.3, 5.3, 0, g); const c = box(.5, .5, 2.2, gunMat, s * 2.3, 5.6, .9, g); box(.35, .35, .1, redGlow, s * 2.3, 5.6, 2.02, g); box(.7, 2.4, .7, body, s * 2.3, 3.6, 0, g); }
+  if (emperor) for (let i = -2; i <= 2; i++) { const c = new THREE.Mesh(new THREE.ConeGeometry(.22, .8, 4), goldBoss); c.position.set(i * .32, 7.4, .1); g.add(c); }
+  g.userData.legs = legs; g.scale.setScalar(emperor ? 1.25 : 1); return g;
+}
+function makeHive() {
+  const g = new THREE.Group(), hull = new THREE.Group(); hull.position.y = 6.5; g.add(hull);
+  const disc = new THREE.Mesh(new THREE.CylinderGeometry(6.5, 4, 1.4, 24), steelMat); hull.add(disc);
+  const dome = new THREE.Mesh(new THREE.SphereGeometry(2.6, 20, 10, 0, 6.283, 0, 1.5), gunMat); dome.position.y = .6; hull.add(dome);
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(4.6, .25, 6, 32), redGlow); ring.rotation.x = Math.PI / 2; ring.position.y = -.75; hull.add(ring);
+  for (let i = 0; i < 10; i++) { const a = i / 10 * 6.283; box(.5, .3, .3, redGlow, Math.cos(a) * 6.1, 0, Math.sin(a) * 6.1, hull); }
+  const bay = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 1.5, .2, 16), redGlow); bay.position.y = -.75; hull.add(bay);
+  g.userData.hull = hull; return g;
+}
+function makeOverlord() {
+  const g = new THREE.Group();
+  const tower = new THREE.Mesh(new THREE.CylinderGeometry(1.4, 2.6, 7, 8), gunMat); tower.position.y = 3.5; g.add(tower);
+  for (let i = 0; i < 4; i++) { const f = new THREE.Mesh(new THREE.ConeGeometry(.6, 3, 4), steelMat); const a = i / 4 * 6.283 + .4; f.position.set(Math.cos(a) * 2.4, 1.5, Math.sin(a) * 2.4); g.add(f); }
+  const eyeG = new THREE.Group(); eyeG.position.y = 8.6; g.add(eyeG);
+  eyeG.add(new THREE.Mesh(new THREE.SphereGeometry(2, 24, 16), new THREE.MeshStandardMaterial({ color: '#f4f0ff', roughness: .2 })));
+  const iris = new THREE.Mesh(new THREE.SphereGeometry(.95, 18, 12), redGlow); iris.position.z = 1.78; iris.scale.z = .45; eyeG.add(iris);
+  const pupil = new THREE.Mesh(new THREE.SphereGeometry(.45, 12, 10), new THREE.MeshBasicMaterial({ color: '#120006' })); pupil.position.z = 2.1; pupil.scale.z = .35; eyeG.add(pupil);
+  const lid = new THREE.Mesh(new THREE.TorusGeometry(2.05, .3, 8, 24), steelMat); eyeG.add(lid);
+  g.userData.eye = eyeG; return g;
+}
+function makeBoss(type) {
+  if (type === 'titan' || type === 'emperor') return makeTitan(type === 'emperor');
+  if (type === 'hive') return makeHive();
+  if (type === 'overlord') return makeOverlord();
+  const c = makeCitadel(!!type);
+  if (type === 'fortress') { const d = new THREE.Mesh(new THREE.SphereGeometry(7.5, 28, 14, 0, 6.283, 0, 1.6), domeMat); c.add(d); c.userData.dome = d; }
+  return c;
+}
+function setupBoss(C) {
+  const t = C.type;
+  if (t === 'fortress') {
+    C.dome = true;
+    for (const s of [-1, 1]) {
+      const g = new THREE.Group(); g.position.set(s * 4.4, 0, C.z + 13);
+      box(.9, 3.2, .9, gunMat, 0, 1.6, 0, g); const orb = new THREE.Mesh(new THREE.SphereGeometry(.6, 14, 10), new THREE.MeshBasicMaterial({ color: '#4fb0ff', toneMapped: false })); orb.position.y = 3.6; g.add(orb);
+      level.add(g); levelDispose.push(orb.material);
+      const beam = new THREE.Mesh(new THREE.BoxGeometry(.15, .15, 1), domeMat); level.add(beam); beamBetween(beam, s * 4.4, C.z + 13, 0, C.z, 3.6);
+      const hp = Math.round(C.max * .18 + 10), lab = new Label('enemy'); lab.pos.set(s * 4.4, 4.8, C.z + 13);
+      C.pylons.push({ x: s * 4.4, z: C.z + 13, hp, max: hp, g, beam, lab, dead: false });
+    }
+  }
+  if (t === 'overlord') {
+    C.lanes = [0, 1].map(() => { const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ color: '#ff2a2a', transparent: true, opacity: .3, toneMapped: false, depthWrite: false })); m.rotation.x = -Math.PI / 2; m.visible = false; level.add(m); levelDispose.push(m.material); return m; });
+    C.lstate = 'cool'; C.lt = 2.5;
+  }
+}
+function killPylon(C, py) {
+  py.dead = true; py.g.visible = false; py.beam.visible = false; py.lab.kill();
+  burst(py.x, 2, py.z, '#4fb0ff', 30, 8, .8); SFX.boom(); floatText('PYLON DOWN!', py.x, 3.5, py.z, 'gold');
+  if (C.pylons.every(p => p.dead)) { C.dome = false; if (C.grp.userData.dome) C.grp.userData.dome.visible = false; flash(.3); floatText('DOME DOWN!', 0, 6, C.z + 6, 'gold'); for (let i = 0; i < 6; i++) burst(rand(-6, 6), rand(2, 7), C.z + rand(-2, 5), '#4fb0ff', 15, 7, .8); }
+}
+function stompWave(C) { // shockwave wall with one gap, rolling toward the swarm
+  const S = G.swarm, gap = clamp(S.cx + rand(-3.5, 3.5), -RW + 2.4, RW - 2.4), gw = 4.6, z = C.front + 1;
+  const grp = new THREE.Group(); grp.position.z = z;
+  const mat = new THREE.MeshBasicMaterial({ color: '#ff5a2a', transparent: true, opacity: .85, toneMapped: false }); levelDispose.push(mat);
+  const segL = (gap - gw / 2) - (-RW), segR = RW - (gap + gw / 2);
+  if (segL > .1) { const m = new THREE.Mesh(new THREE.BoxGeometry(segL, .9, .5), mat); m.position.set(-RW + segL / 2, .45, 0); grp.add(m); }
+  if (segR > .1) { const m = new THREE.Mesh(new THREE.BoxGeometry(segR, .9, .5), mat); m.position.set(RW - segR / 2, .45, 0); grp.add(m); }
+  const gm = new THREE.Mesh(new THREE.BoxGeometry(gw, .05, .6), new THREE.MeshBasicMaterial({ color: '#a8ff2e', toneMapped: false })); gm.position.set(gap, .03, 0); grp.add(gm); levelDispose.push(gm.material);
+  level.add(grp); C.waves.push({ z, gap, gw, grp, done: false });
+  noise(.35, .25, 300); tone(70, .4, 'sine', .25, -30); buzz('HEAVY');
+  for (const l of C.grp.userData.legs || []) l.rotation.x = .25;
+}
+function updateBoss(C, dt) {
+  const S = G.swarm, t = C.type, near = S.z - C.z < 60, fighting = phase === 'play' || phase === 'battle' || phase === 'assault';
+  if (t === 'titan' || t === 'emperor') { // walk forward, stomp
+    const legs = C.grp.userData.legs;
+    if (near && fighting && phase !== 'assault' && dt > 0) { C.z += dt * 1.6; C.front = C.z + C.fo; C.grp.position.z = C.z; C.lab.pos.z = C.front + .5;
+      legs.forEach((l, i) => l.rotation.x = Math.sin(time * 4 + i * Math.PI) * .35); }
+    C.t2 -= dt;
+    if (near && fighting && C.t2 <= 0) { C.t2 = Math.max(2.2, 3.4 - G.n * .012); stompWave(C); }
+  }
+  for (let i = C.waves.length - 1; i >= 0; i--) {
+    const w = C.waves[i], pz = w.z; w.z += dt * 13; w.grp.position.z = w.z;
+    if (!w.done && pz < S.z && w.z >= S.z) { w.done = true; killUnitsAt(u => Math.abs(u.x - w.gap) > w.gw / 2, '#ff5a2a', .2); G.loseWhy = 'The Titan\'s shockwave flattened your swarm!'; }
+    if (w.z > S.z + 12) { level.remove(w.grp); C.waves.splice(i, 1); }
+  }
+  if (t === 'hive' || t === 'emperor') {
+    if (t === 'hive') { const h = C.grp.userData.hull; h.rotation.y += dt * .4; h.position.y = 6.5 + Math.sin(time * 1.5) * .4; }
+    C.t3 -= dt;
+    if (near && fighting && C.t3 <= 0 && G.drones.filter(g => g.list.some(d => !d.dead) && g.z < C.z + 10).length >= 2) C.t3 = 1;
+    if (near && fighting && C.t3 <= 0) { // launch a drone wave
+      C.t3 = t === 'hive' ? Math.max(3.4, 5 - G.n * .015) : 7;
+      const k = Math.min(8, 3 + Math.floor(G.n / 20)), grp = { z: C.z + 4, list: [], active: true };
+      for (let j = 0; j < k; j++) grp.list.push({ x: rand(-4, 4), y: 5.5, z: C.z + 3 + rand(0, 2), hp: 1 + Math.floor(G.n / 30), vx: 0, vz: 0, ph: Math.random() * 6, dead: false });
+      G.drones.push(grp); SFX.warn(); floatText('DRONES!', 0, 7, C.z + 4, 'bad');
+    }
+  }
+  if (t === 'plasma' || t === 'emperor' || t === 'fortress') {
+    C.fireT -= dt;
+    if (near && fighting && C.fireT <= 0) { C.fireT = t === 'emperor' ? 2.6 : t === 'fortress' ? 3 : Math.max(1.1, 2.2 - G.n * .02); fireOrb(); }
+  }
+  if (t === 'fortress') for (const py of C.pylons) if (!py.dead) py.lab.set('🛡 ' + Math.ceil(py.hp));
+  if (t === 'overlord') {
+    const eye = C.grp.userData.eye; eye.rotation.y = lerp(eye.rotation.y, Math.atan2(S.cx, S.z - C.z) * .6, dt * 3); eye.rotation.x = .35;
+    C.lt -= dt;
+    if (!near || !fighting) { C.lanes.forEach(l => l.visible = false); return; }
+    if (C.lstate === 'cool' && C.lt <= 0) { // pick a danger pattern and telegraph it
+      const pats = G.n >= 40 ? ['L', 'R', 'C', 'E'] : ['L', 'R'];
+      C.pat = pats[(Math.random() * pats.length) | 0]; C.lstate = 'warn'; C.lt = 1.1; SFX.warn();
+    }
+    if (C.lstate === 'warn' || C.lstate === 'fire') {
+      const zc = S.z - 2, len = 22, [a, b] = C.lanes, fire = C.lstate === 'fire';
+      const set = (m, x, w) => { m.visible = true; m.position.set(x, .06, zc); m.scale.set(w, len, 1); m.material.opacity = fire ? .9 : .2 + .25 * Math.abs(Math.sin(time * 10)); m.material.color.set(fire ? '#ffd0d0' : '#ff2a2a'); };
+      b.visible = false;
+      if (C.pat === 'L') set(a, -RW / 2, RW); else if (C.pat === 'R') set(a, RW / 2, RW);
+      else if (C.pat === 'C') set(a, 0, 5); else { set(a, -RW + 1.75, 3.5); set(b, RW - 1.75, 3.5); }
+      if (C.lstate === 'warn' && C.lt <= 0) {
+        C.lstate = 'fire'; C.lt = .3; tone(900, .35, 'sawtooth', .08, -700); flash(.15);
+        const hitX = x => C.pat === 'L' ? x < .3 : C.pat === 'R' ? x > -.3 : C.pat === 'C' ? Math.abs(x) < 2.8 : Math.abs(x) > 2.2;
+        killUnitsAt(u => hitX(u.x), '#ff6a6a', .18); G.loseWhy = 'The Laser Overlord burned your swarm!';
+      } else if (C.lstate === 'fire' && C.lt <= 0) { C.lstate = 'cool'; C.lt = Math.max(1.6, 3 - G.n * .012); C.lanes.forEach(l => l.visible = false); }
+    }
+  }
+}
 function destroyCitadel() {
   const C = G.cit; C.dead = true; C.hp = 0; C.lab.kill();
+  C.waves.forEach(w => level.remove(w.grp)); C.waves.length = 0; (C.lanes || []).forEach(l => l.visible = false);
+  G.drones.forEach(g => g.list.forEach(d => { if (!d.dead) { d.dead = true; burst(d.x, d.y, d.z, '#c9ccd6', 8, 5, .5); } }));
   for (let i = 0; i < 5; i++) setTimeout(() => { burst(rand(-4, 4), rand(2, 8), C.z + rand(-3, 3), i % 2 ? '#ffe066' : '#c9ccd6', 30, 9, 1); SFX.boom(); }, i * 140);
   C.grp.visible = false; flash(.5); buzz('HEAVY');
   G.endCount = G.swarm.count;
@@ -1077,7 +1289,7 @@ function buildSiege(n) {
   const r = rng(n * 7717 + 3);
   G = {
     mode: 'siege', enemyTypes: new Set(['tank', 'drone', 'shield', 'bomber'].filter(k => hasEnemy(k, n))), n, sx: 0, tsx: 0, saucerZ: 2, baseZ: -40, hp: 300 + Math.min(n, 60) * 40, max: 0,
-    aliens: [], robots: [], gates: [], fireT: 0, waveT: 3, wave: 0, shield: 5, fired: 0, bruteEvery: 18,
+    aliens: [], robots: [], gates: [], spow: {}, spod: null, spodT: 6, fireT: 0, waveT: 3, wave: 0, shield: 5, fired: 0, bruteEvery: 18,
     rate: 5 + save.up.rate * .5, rspeed: 3.2 + Math.min(2, n * .05),
   };
   G.max = G.hp;
@@ -1117,8 +1329,8 @@ function updateSiege(dt) {
   if (phase === 'play' && input.down) {
     G.fireT -= dt;
     while (G.fireT <= 0) {
-      G.fireT += 1 / G.rate; G.fired++;
-      const brute = G.fired % G.bruteEvery === 0;
+      G.fireT += 1 / (G.rate * (G.spow.rapid > 0 ? 2 : 1)); G.fired++;
+      const brute = G.fired % G.bruteEvery === 0 || (G.bruteQueue > 0 && G.bruteQueue--);
       if (G.aliens.length < 420) G.aliens.push({ x: G.sx + rand(-.3, .3), z: G.saucerZ - .6, used: 0, hp: brute ? 14 : 1, big: brute, s: 0, ph: Math.random() * 6 });
       if (brute) { floatText('BRUTE!', G.sx, 3, G.saucerZ - 2, 'gold'); tone(160, .3, 'sawtooth', .08, -60); } else SFX.pop();
     }
@@ -1149,8 +1361,10 @@ function updateSiege(dt) {
       if (G.hp <= 0) return siegeWin();
     }
   }
+  updateSiegePods(dt);
+  document.body.classList.toggle('frozen', G.spow.freeze > 0);
   // robot waves
-  if (phase === 'play') {
+  if (phase === 'play' && !(G.spow.freeze > 0)) {
     G.waveT -= dt;
     if (G.waveT <= 0) {
       G.wave++; G.waveT = Math.max(1.9, 3.2 - G.n * .025);
@@ -1164,7 +1378,7 @@ function updateSiege(dt) {
     }
   }
   for (let i = G.robots.length - 1; i >= 0; i--) {
-    const r = G.robots[i]; r.z += G.rspeed * dt * (r.big ? .6 : r.kind === 'drone' ? 1.8 : r.kind === 'shield' ? .8 : 1);
+    const r = G.robots[i]; r.z += (G.spow.freeze > 0 ? 0 : G.rspeed) * dt * (r.big ? .6 : r.kind === 'drone' ? 1.8 : r.kind === 'shield' ? .8 : 1);
     if (r.z > G.saucerZ - 1.2) { // got through!
       G.robots.splice(i, 1); G.shield--; burst(r.x, 1, r.z, '#c9ccd6', 20, 6, .6); SFX.bad(); buzz('HEAVY'); flash(.2);
       if (G.shield <= 0) return lose('Mechs broke through your saucer shield!');
@@ -1187,6 +1401,34 @@ function updateSiege(dt) {
   G.lab.set(`${fmt(Math.max(0, G.hp))}<small>MECH CITADEL</small>`);
   G.cgrp.position.x = lerp(G.cgrp.position.x, 0, dt * 10);
 }
+const SPOWERS = {
+  rapid:  { ico: '⚡', name: 'RAPID DROP',  dur: 8 },
+  brutes: { ico: '🦍', name: 'BRUTE SQUAD', dur: 0 },
+  freeze: { ico: '❄️', name: 'FREEZE',      dur: 5 },
+  heal:   { ico: '💚', name: '+1 SHIELD',   dur: 0 },
+  nuke:   { ico: '☢️', name: 'NUKE',        dur: 0 },
+};
+function spawnSiegePod() {
+  const keys = Object.keys(SPOWERS).filter(k => k !== 'nuke' || G.n >= 25), k = keys[(Math.random() * keys.length) | 0];
+  const x = rand(-5, 5), z = rand(-9, -6), hp = 6 + Math.floor(G.n / 4);
+  const mesh = new THREE.Mesh(new THREE.OctahedronGeometry(.9, 0), new THREE.MeshStandardMaterial({ color: '#7df7ff', emissive: '#2bd4ff', emissiveIntensity: .6, transparent: true, opacity: .9, flatShading: true }));
+  mesh.position.set(x, 1.2, z); level.add(mesh); levelDispose.push(mesh.material);
+  const lab = new Label('pod'); lab.pos.set(x, 2.7, z);
+  G.spod = { k, x, z, hp, mesh, lab };
+}
+function updateSiegePods(dt) {
+  for (const k in G.spow) G.spow[k] = Math.max(0, G.spow[k] - dt);
+  if (phase !== 'play') return;
+  if (!G.spod) { G.spodT -= dt; if (G.spodT <= 0) { G.spodT = rand(7, 11); spawnSiegePod(); } return; }
+  const p = G.spod, P = SPOWERS[p.k]; p.mesh.rotation.y += dt * 2; p.lab.set(`<small>${P.ico} ${P.name}</small>${Math.ceil(p.hp)}`);
+  for (let j = G.aliens.length - 1; j >= 0 && p.hp > 0; j--) { const a = G.aliens[j]; if (Math.abs(a.x - p.x) < 1 && Math.abs(a.z - p.z) < 1) { p.hp -= a.big ? 6 : 1; G.aliens.splice(j, 1); burst(a.x, 1, a.z, '#7df7ff', 3, 3, .3); } }
+  if (p.hp > 0) return;
+  level.remove(p.mesh); p.lab.kill(); G.spod = null; burst(p.x, 1.2, p.z, '#7df7ff', 30, 7, .8); SFX.boom(); SFX.coin(); floatText(P.ico + ' ' + P.name + '!', p.x, 3, p.z, 'gold');
+  if (p.k === 'heal') G.shield = Math.min(5, G.shield + 1);
+  else if (p.k === 'brutes') G.bruteQueue = (G.bruteQueue || 0) + 5;
+  else if (p.k === 'nuke') { flash(.7); G.robots.forEach(r => burst(r.x, .6, r.z, '#ffb13b', 8, 6, .6)); G.robots.length = 0; G.hp -= Math.ceil(G.max * .1); if (G.hp <= 0) siegeWin(); }
+  else { G.spow[p.k] = P.dur; if (p.k === 'freeze') flash(.2); }
+}
 function siegeWin() {
   G.hp = 0; G.lab.kill(); G.cgrp.visible = false; flash(.5); buzz('HEAVY');
   for (let i = 0; i < 5; i++) setTimeout(() => { burst(rand(-4, 4), rand(2, 8), G.baseZ + rand(-3, 3), i % 2 ? '#ffe066' : '#c9ccd6', 30, 9, 1); SFX.boom(); }, i * 140);
@@ -1207,7 +1449,7 @@ function drawUnits() {
     for (const u of S.units) {
       if (a >= MAX_A) break;
       const bob = running ? Math.abs(Math.sin(time * 13 + u.ph)) * .14 : cheer ? Math.abs(Math.sin(time * 7 + u.ph)) * .6 : Math.abs(Math.sin(time * 3 + u.ph)) * .05;
-      put(alienMesh, a, u.x, bob, u.z, u.ry, u.s * .95, running ? -.18 : 0); alienMesh.setColorAt(a, col); xenoExtra(a); a++; shadow(u.x, u.z, u.s);
+      put(alienMesh, a, u.x, bob, u.z, u.ry, u.s * .95 * (G.powers.mega > 0 ? 1.55 : 1), running ? -.18 : 0); alienMesh.setColorAt(a, col); xenoExtra(a); a++; shadow(u.x, u.z, u.s);
     }
     for (const sq of G.squads) {
       if (sq.dead) continue;
@@ -1331,13 +1573,20 @@ function updateHud() {
   if (G.mode === 'run') p = clamp((G.startZ - G.swarm.z) / (G.startZ - G.endZ), 0, 1);
   else p = clamp(1 - G.hp / G.max, 0, 1);
   $('progFill').style.width = (p * 100) + '%'; $('progAlien').style.left = (p * 100) + '%';
+  const bb = $('bossBar');
+  if (G.mode === 'run' && G.cit.type && !G.cit.dead && G.swarm.z - G.cit.z < 75 && phase !== 'menu') {
+    bb.classList.remove('hidden'); $('bossName').textContent = BOSSES[G.cit.type].ico + ' ' + BOSSES[G.cit.type].name.toUpperCase();
+    $('bossFill').style.width = clamp(G.cit.hp / G.cit.max, 0, 1) * 100 + '%';
+  } else bb.classList.add('hidden');
   if (G.mode === 'siege') {
+    const pw = $('powers'); let h = '';
+    for (const k in G.spow) if (G.spow[k] > 0) h += `<div class="pw">${SPOWERS[k].ico} ${SPOWERS[k].name}${SPOWERS[k].dur ? ' ' + Math.ceil(G.spow[k]) + 's' : ''}</div>`;
+    if (pw._h !== h) { pw.innerHTML = h; pw._h = h; }
     $('hearts').textContent = '♥'.repeat(Math.max(0, G.shield)) + '♡'.repeat(Math.max(0, 5 - G.shield));
     $('bruteFill').style.width = ((G.fired % G.bruteEvery) / G.bruteEvery * 100) + '%';
   } else {
     const pw = $('powers'); let h = '';
-    const names = { rapid: '⚡ RAPID', triple: '🔱 TRIPLE', power: '💥 POWER' };
-    for (const k in G.powers) if (G.powers[k] > 0) h += `<div class="pw">${names[k]} ${Math.ceil(G.powers[k])}s</div>`;
+    for (const k in G.powers) if (G.powers[k] > 0) h += `<div class="pw">${POWERS[k].ico} ${POWERS[k].name}${POWERS[k].dur ? ' ' + Math.ceil(G.powers[k]) + 's' : ': NEXT GATE'}</div>`;
     if (pw._h !== h) { pw.innerHTML = h; pw._h = h; }
   }
 }
@@ -1377,9 +1626,11 @@ function startLevel(n, toMenu) {
   refreshMenu();
   Music.setWorld(n); Music.play(toMenu ? 'menu' : m === 'boss' ? 'boss' : m === 'siege' ? 'siege' : 'run');
   show($('newEnemy'), false);
-  if (!toMenu) { // first time an enemy type shows up: tip card
+  if (!toMenu) { // boss card every boss level; tip card the first time an enemy type shows up
+    const card = (head, e) => { $('neHead').textContent = head; $('neIco').textContent = e.ico; $('neName').textContent = e.name; $('neTip').textContent = e.tip; show($('newEnemy'), true); };
     const k = [...G.enemyTypes].find(k => !save.seen.includes(k));
-    if (k) { const e = ENEMIES[k]; save.seen.push(k); persist(); $('neIco').textContent = e.ico; $('neName').textContent = e.name; $('neTip').textContent = e.tip; show($('newEnemy'), true); }
+    if (G.mode === 'run' && G.cit.type) card(save.seen.includes('boss:' + G.cit.type) ? 'BOSS FIGHT' : 'NEW BOSS', BOSSES[G.cit.type]), save.seen.includes('boss:' + G.cit.type) || (save.seen.push('boss:' + G.cit.type), persist());
+    else if (k) { save.seen.push(k); persist(); card('NEW ENEMY', ENEMIES[k]); }
   }
 }
 function beginPlay() {
@@ -1530,4 +1781,4 @@ function frame(now) {
 }
 startLevel(save.level, true);
 requestAnimationFrame(frame);
-window.__xeno = { get G() { return G; }, get phase() { return phase; }, save, startLevel, cam: (p, l) => { camOverride = p ? [new THREE.Vector3(...p), new THREE.Vector3(...l)] : null; } }; // for testing
+window.__xeno = { get G() { return G; }, get phase() { return phase; }, save, startLevel, givePower, cam: (p, l) => { camOverride = p ? [new THREE.Vector3(...p), new THREE.Vector3(...l)] : null; } }; // for testing
