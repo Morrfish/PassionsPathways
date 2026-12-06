@@ -28,6 +28,7 @@ window.TB = window.TB || {};
     const id = Object.keys(TB.MAPS).find((k) => TB.MAPS[k] === m);
     if (m.realm === "Sakuraden" && /^TILE-SAK-(INT-)?01$/.test(m.artKit || "")) return sakBattleBg(id, m, kind);
     if (m.realm === "Capeworth") return capBattleBg(id, m, kind);
+    if (m.realm === "Toonvale") return tooBattleBg(id, m, kind);
     if (!PRO_BG_MAPS.has(id)) return null;
     const dir = "battle_bg/prologue/";
     if (m.indoor || kind === "lab") return img(byId(dir, "BG-PRO-02_indoor"));
@@ -74,6 +75,30 @@ window.TB = window.TB || {};
     }
     const night = kind === "night" || (TB.isNight ? TB.isNight() : false);
     if (night) { const n = byId(dir, day.replace(/^(BG-CAP-\d+)/, "$1-N")); if (n) return img(n); }
+    return img(byId(dir, day));
+  }
+
+  // Toonvale: BG-TOO-01 towns, 02 Inkdrip Trail and other routes, 03 canyons and the Clayhand Workshop, 04 shore and sea,
+  // 05 forests, 06 indoors, 07 Jinglemoor snow, 08 Mudgrumble Bog; -N versions at night where drawn.
+  const TOO_BG = { too_landing: "BG-TOO-02_field", too_giggles: "BG-TOO-01_town", too_whistle: "BG-TOO-01_town",
+    too_tech: "BG-TOO-01_town", too_village: "BG-TOO-01_town", too_canyon: "BG-TOO-03_desert", too_gulch: "BG-TOO-03_desert",
+    too_kelp: "BG-TOO-04_water", too_bubble: "BG-TOO-04_water", too_reef: "BG-TOO-04_water", too_mistwood: "BG-TOO-05_forest" };
+  function tooBattleBg(id, m, kind) {
+    const dir = "battle_bg/toonvale/", name = (m.name || "") + " " + (id || "");
+    if (kind === "space") return null;
+    if (m.indoor || kind === "lab") return img(byId(dir, "BG-TOO-06_indoor"));
+    let day = TOO_BG[id];
+    if (!day) {
+      if (/jingle|snow|frost|ice/i.test(name)) day = "BG-TOO-07_snow";
+      else if (/mudgrumble|bog|swamp|marsh/i.test(name)) day = "BG-TOO-08_swamp";
+      else if (/canyon|gulch|clayhand|desert|mesa/i.test(name)) day = "BG-TOO-03_desert";
+      else if (/kelp|bubble|reef|pier|isle|harbor|shore|sea|beach/i.test(name)) day = "BG-TOO-04_water";
+      else if (/mistwood|pastel|wood|forest|grove/i.test(name)) day = "BG-TOO-05_forest";
+      else if (/burg|town|lane|landing|crossing|village|square|studio/i.test(name)) day = "BG-TOO-01_town";
+      else day = "BG-TOO-02_field";
+    }
+    const night = kind === "night" || (TB.isNight ? TB.isNight() : false);
+    if (night) { const n = byId(dir, day.replace(/^(BG-TOO-\d+)/, "$1-N")); if (n) return img(n); }
     return img(byId(dir, day));
   }
 
