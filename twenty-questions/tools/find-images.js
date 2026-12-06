@@ -90,7 +90,7 @@ async function wikiSearch(wiki, query) {
 // Wikipedia: the picture at the top of the character's article.
 var PUBLISHER = { marvel: 'Marvel Comics', dc: 'DC Comics' };
 async function wikipediaLookup(titles) {
-  var api = 'https://en.wikipedia.org/w/api.php?format=json&action=query&prop=pageimages|pageprops&ppprop=disambiguation&pithumbsize=400&pilicense=any&redirects=1&titles=';
+  var api = 'https://en.wikipedia.org/w/api.php?format=json&action=query&prop=pageimages|pageprops&ppprop=disambiguation|wikibase-shortdesc&pithumbsize=400&pilicense=any&redirects=1&titles=';
   var found = {};
   for (var i = 0; i < titles.length; i += 20) {
     var batch = titles.slice(i, i + 20);
@@ -107,7 +107,13 @@ async function wikipediaLookup(titles) {
     batch.forEach(function (t) {
       var p = byTitle[map[t]];
       if (p && p.thumbnail && !(p.pageprops && 'disambiguation' in p.pageprops)) {
-        found[t] = { url: p.thumbnail.source.replace(/\?utm_.*$/, ''), page: p.title };
+        // Only articles about a comics character (so "Rocket" isn't a space rocket).
+        var desc = (p.pageprops && p.pageprops['wikibase-shortdesc']) || '';
+        if (!/comic|fictional|character|superhero|supervillain|villain/i.test(desc)) return;
+        // thumb.wikimedia.org/.../commons/thumb/a/ab/File/500px-File -> upload.wikimedia.org/.../commons/a/ab/File
+        var src = p.thumbnail.source.replace(/\?utm_.*$/, '')
+          .replace(/^https:\/\/thumb\.wikimedia\.org\/wikipedia\/(\w+)\/thumb\/(\w\/\w\w\/[^/]+)\/.*$/, 'https://upload.wikimedia.org/wikipedia/$1/$2');
+        found[t] = { url: src, page: p.title };
       }
     });
     await sleep(2500);

@@ -3,10 +3,12 @@
     "Black Widow": "wp:Black Widow (Natasha Romanova)",
     "Hawkeye": "wp:Hawkeye (Clint Barton)",
     "Daredevil": "wp:Daredevil (Marvel Comics character)",
-    "Captain America": "Steven Rogers (Earth-616)"
+    "Captain America": "Steven Rogers (Earth-616)",
+    "Nova": "Richard Rider (Earth-616)"
   },
   "dc": {
-    "Starfire": "wp:Starfire (Teen Titans)"
+    "Starfire": "wp:Starfire (Teen Titans)",
+    "The Atom": "Ray Palmer (Prime Earth)"
   },
   "disney": {
     "Robin Hood": "https://static.wikia.nocookie.net/disney/images/4/42/Robin_Hood_Disney.jpg/revision/latest/scale-to-width-down/400?cb=20160706144649",
@@ -30,6 +32,10 @@
   "marvel-villains": {
     "Ego": "wp:Ego the Living Planet",
     "Whiplash": "wp:Whiplash (Marvel Comics)",
-    "Gorr": "wp:Gorr the God Butcher"
+    "Gorr": "wp:Gorr the God Butcher",
+    "Yellowjacket": "https://static.wikia.nocookie.net/disney/images/b/b7/Profile_-_Darren_Cross.jpg/revision/latest/scale-to-width-down/400?cb=20250902083541"
+  },
+  "dc-villains": {
+    "The Ventriloquist": "Arnold Wesker (New Earth)"
   }
 }

@@ -20,7 +20,6 @@ TQ.images = {
   "Black Mask": "https://upload.wikimedia.org/wikipedia/en/3/39/Black_Mask_%28Roman_Sionis%29.jpg",
   "Man-Bat": "https://upload.wikimedia.org/wikipedia/en/6/6c/Man-Bat.jpg",
   "Firefly": "https://upload.wikimedia.org/wikipedia/en/0/0b/Firefly_%28Garfield_Lynns%29.png",
-  "The Ventriloquist": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/48/Antique_male_ventriloquial_figure.jpg/500px-Antique_male_ventriloquial_figure.jpg",
   "Deadshot": "https://upload.wikimedia.org/wikipedia/en/2/2d/DC_Deadshot.png",
   "Lex Luthor": "https://upload.wikimedia.org/wikipedia/en/9/9b/Lex_Luthor_%28comic_book_supervillain%29_infobox_image.png",
   "Brainiac": "https://upload.wikimedia.org/wikipedia/en/0/02/Brainiac_%28DC_Comics%29.png",
@@ -67,7 +66,8 @@ TQ.images = {
   "Eclipso": "https://upload.wikimedia.org/wikipedia/en/1/1f/Eclipso_Gordon.jpg",
   "Starro": "https://upload.wikimedia.org/wikipedia/en/d/db/Starro.jpg",
   "Enchantress": "https://upload.wikimedia.org/wikipedia/en/3/3e/Enchantress_DC_Comics.png",
-  "Amazo": "https://upload.wikimedia.org/wikipedia/en/7/76/Amazo.png"
+  "Amazo": "https://upload.wikimedia.org/wikipedia/en/7/76/Amazo.png",
+  "The Ventriloquist": "https://static.wikia.nocookie.net/marvel_dc/images/7/7b/Ventriloquist_001.jpg/revision/latest/scale-to-width-down/400?cb=20130505132518"
  },
  "dc": {
   "Superman": "https://upload.wikimedia.org/wikipedia/en/3/35/Supermanflying.png",
@@ -104,7 +104,7 @@ TQ.images = {
   "Superboy (Conner Kent)": "https://upload.wikimedia.org/wikipedia/en/8/83/Conner_Kent.png",
   "Jon Kent": "https://upload.wikimedia.org/wikipedia/en/f/f0/Superman_Jon_Kent.jpg",
   "Power Girl": "https://upload.wikimedia.org/wikipedia/en/c/ce/Power_Girl.png",
-  "Steel": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5d/%D0%90%D1%80%D0%BC%D0%B0%D1%82%D1%83%D1%80%D0%BD%D1%8B%D0%B9_%D0%BF%D1%80%D0%BE%D0%BA%D0%B0%D1%82.jpg/500px-%D0%90%D1%80%D0%BC%D0%B0%D1%82%D1%83%D1%80%D0%BD%D1%8B%D0%B9_%D0%BF%D1%80%D0%BE%D0%BA%D0%B0%D1%82.jpg",
+  "Steel": "https://static.wikia.nocookie.net/marvel_dc/images/0/0f/Steel_007.jpg/revision/latest/scale-to-width-down/400?cb=20150821164348",
   "Lois Lane": "https://upload.wikimedia.org/wikipedia/en/a/a4/LoisLane-1.png",
   "Jimmy Olsen": "https://upload.wikimedia.org/wikipedia/en/b/b0/JimmyOlsen01.png",
   "Raven": "https://upload.wikimedia.org/wikipedia/en/6/6c/Raven_%28DC_Comics%29_Modern_001.png",
@@ -113,16 +113,13 @@ TQ.images = {
   "Aqualad": "https://static.wikia.nocookie.net/marvel_dc/images/a/a8/Aquaman_The_Becoming_Vol_1_1_Textless.jpg/revision/latest/scale-to-width-down/400?cb=20210921214704",
   "Wonder Girl": "https://upload.wikimedia.org/wikipedia/en/0/08/Wonder_Woman_vol_6.jpg",
   "Bumblebee": "https://upload.wikimedia.org/wikipedia/en/8/8e/Bumblebee_%28Karen_Beecher-Duncan%29.png",
-  "Plastic Man": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/38/PoliceComicNo15.jpg/500px-PoliceComicNo15.jpg",
   "Booster Gold": "https://upload.wikimedia.org/wikipedia/en/8/86/Booster_Gold_%28circa_1988%29.png",
   "Firestorm": "https://upload.wikimedia.org/wikipedia/en/f/f0/Firestorm_%28DC_Comics%29.png",
-  "The Atom": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/23/Helium_atom_QM.svg/500px-Helium_atom_QM.svg.png",
   "Swamp Thing": "https://upload.wikimedia.org/wikipedia/en/5/57/Swamp_Thing_%28Alec_Holland%29.png",
   "Constantine": "https://upload.wikimedia.org/wikipedia/en/c/c5/DC_Comics%27_Constantine_No._1_cover.jpg",
   "Static": "https://upload.wikimedia.org/wikipedia/en/d/de/Static_%28Virgil_Hawkins%29.png",
   "Stargirl": "https://upload.wikimedia.org/wikipedia/en/7/72/Stargirl_%28Courtney_Elizabeth_Whitmore%29.png",
   "Mera": "https://upload.wikimedia.org/wikipedia/en/b/be/Mera_%28DC_Comics_character%29.jpg",
-  "Peacemaker": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ec/Cover_of_Peacemaker_no._1.jpg/500px-Cover_of_Peacemaker_no._1.jpg",
   "Black Lightning": "https://upload.wikimedia.org/wikipedia/en/c/c2/Black_Lightning_%28DC_Rebirth_version%29.png",
   "Vixen": "https://upload.wikimedia.org/wikipedia/en/f/f3/Vixen_%28DC_Comics_character%29.png",
   "Doctor Fate": "https://upload.wikimedia.org/wikipedia/en/f/f1/Doctor_Fate_%28Kent_Nelson%29.png",
@@ -133,7 +130,10 @@ TQ.images = {
   "Steve Trevor": "https://upload.wikimedia.org/wikipedia/en/9/9a/Steve_Trevor_Wonder_Woman_Vol_5_14.png",
   "Metamorpho": "https://upload.wikimedia.org/wikipedia/en/4/45/Metamorpho_%28DC_Comics_character%29.png",
   "Mister Terrific": "https://upload.wikimedia.org/wikipedia/en/8/82/Mister_Terrifics.jpg",
-  "Starfire": "https://upload.wikimedia.org/wikipedia/en/7/7e/Modern_Starfire_Teen_Titans.jpg"
+  "Starfire": "https://upload.wikimedia.org/wikipedia/en/7/7e/Modern_Starfire_Teen_Titans.jpg",
+  "Peacemaker": "https://upload.wikimedia.org/wikipedia/commons/e/ec/Cover_of_Peacemaker_no._1.jpg",
+  "Plastic Man": "https://upload.wikimedia.org/wikipedia/commons/3/38/PoliceComicNo15.jpg",
+  "The Atom": "https://static.wikia.nocookie.net/marvel_dc/images/d/da/Justice_League_of_America_Vol_5_16_Textless_Variant.jpg/revision/latest/scale-to-width-down/400?cb=20200312183637"
  },
  "disney": {
   "Mickey Mouse": "https://static.wikia.nocookie.net/disney/images/2/2e/Disney_Mickey_Mouse.png/revision/latest/scale-to-width-down/400?cb=20250301192111",
@@ -300,7 +300,7 @@ TQ.images = {
   "Cull Obsidian": "https://static.wikia.nocookie.net/disney/images/f/fe/Profile_-_Cull_Obsidian.jpg/revision/latest/scale-to-width-down/400?cb=20260206163027",
   "Mephisto": "https://static.wikia.nocookie.net/disney/images/3/3f/Profile_-_Mephisto.png/revision/latest/scale-to-width-down/400?cb=20250702113430",
   "Crossbones": "https://static.wikia.nocookie.net/disney/images/9/9a/Crossbones_-_Profile.png/revision/latest/scale-to-width-down/400?cb=20210324131855",
-  "Yellowjacket": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/93/European_wasp_white_bg.jpg/500px-European_wasp_white_bg.jpg",
+  "Yellowjacket": "https://static.wikia.nocookie.net/disney/images/b/b7/Profile_-_Darren_Cross.jpg/revision/latest/scale-to-width-down/400?cb=20250902083541",
   "Malekith": "https://upload.wikimedia.org/wikipedia/en/8/84/Malekith_the_Accursed_Profile.jpg",
   "Kaecilius": "https://static.wikia.nocookie.net/disney/images/9/9d/Kaecilius_-_Profile.png/revision/latest/scale-to-width-down/400?cb=20220804170059",
   "Wenwu": "https://static.wikia.nocookie.net/disney/images/9/94/Wenwu_-_Profile.jpg/revision/latest/scale-to-width-down/400?cb=20220118151620",
@@ -371,7 +371,7 @@ TQ.images = {
   "Star-Lord": "https://static.wikia.nocookie.net/disney/images/a/a7/Profile_-_Star-Lord.jpg/revision/latest/scale-to-width-down/400?cb=20260807091424",
   "Gamora": "https://static.wikia.nocookie.net/disney/images/b/be/Profile_-_Gamora_%28Infinity_War%29.jpg/revision/latest/scale-to-width-down/400?cb=20210421223357",
   "Drax": "https://upload.wikimedia.org/wikipedia/en/0/02/Drax-cover.jpg",
-  "Rocket": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9a/Soyuz_TMA-9_launch.jpg/500px-Soyuz_TMA-9_launch.jpg",
+  "Rocket": "https://static.wikia.nocookie.net/marveldatabase/images/f/f3/Rocket_Raccoon_%28Earth-616%29_from_Guardians_of_the_Galaxy_Vol_7_14_cover_001.jpg/revision/latest/scale-to-width-down/400?cb=20210729022735",
   "Groot": "https://static.wikia.nocookie.net/disney/images/8/80/Profile_-_Groot_V1.jpg/revision/latest/scale-to-width-down/400?cb=20190801112115",
   "Mantis": "https://static.wikia.nocookie.net/disney/images/7/79/Profile_-_Mantis.jpg/revision/latest/scale-to-width-down/400?cb=20240514092935",
   "Nebula": "https://static.wikia.nocookie.net/disney/images/8/88/Profile_-_Nebula.jpg/revision/latest/scale-to-width-down/400?cb=20260807091310",
@@ -389,7 +389,6 @@ TQ.images = {
   "Doctor Strange": "https://static.wikia.nocookie.net/disney/images/d/dc/Doctor_Strange_-_Profile.png/revision/latest/scale-to-width-down/400?cb=20220804200852",
   "Wong": "https://static.wikia.nocookie.net/disney/images/a/a0/Profile_-_Wong.jpg/revision/latest/scale-to-width-down/400?cb=20221229203441",
   "Squirrel Girl": "https://upload.wikimedia.org/wikipedia/en/e/e2/Unbeatable_Squirrel_Girl.jpg",
-  "Nova": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/df/Artist%E2%80%99s_Illustration_of_Extragalactic_Recurrent_Nova_%28noirlab2509a%29.jpg/500px-Artist%E2%80%99s_Illustration_of_Extragalactic_Recurrent_Nova_%28noirlab2509a%29.jpg",
   "Ikaris": "https://static.wikia.nocookie.net/disney/images/e/e7/Ikaris_-_Profile.jpg/revision/latest/scale-to-width-down/400?cb=20220626100045",
   "Sersi": "https://static.wikia.nocookie.net/disney/images/2/27/Sersi_-_Profile.jpg/revision/latest/scale-to-width-down/400?cb=20220810095305",
   "Ironheart": "https://static.wikia.nocookie.net/disney/images/4/4f/Profile_-_Ironheart.png/revision/latest/scale-to-width-down/400?cb=20250702134449",
@@ -398,7 +397,8 @@ TQ.images = {
   "Black Widow": "https://upload.wikimedia.org/wikipedia/en/3/37/Natasha_Romanova_incarnations.jpg",
   "Hawkeye": "https://upload.wikimedia.org/wikipedia/en/1/1b/Hawkeye_%28circa_2022%29.webp",
   "Daredevil": "https://upload.wikimedia.org/wikipedia/en/1/14/Daredevil_65.jpg",
-  "Captain America": "https://static.wikia.nocookie.net/marveldatabase/images/b/b1/Captain_America_Vol_6_2_Textless.jpg/revision/latest/scale-to-width-down/400?cb=20110719042719"
+  "Captain America": "https://static.wikia.nocookie.net/marveldatabase/images/b/b1/Captain_America_Vol_6_2_Textless.jpg/revision/latest/scale-to-width-down/400?cb=20110719042719",
+  "Nova": "https://static.wikia.nocookie.net/marveldatabase/images/9/99/Imperial_Vol_1_3_Just_Spectacular_Collection_Virgin_Variant.jpg/revision/latest/scale-to-width-down/400?cb=20250825201846"
  },
  "pixar": {
   "22": "https://static.wikia.nocookie.net/disney/images/2/25/Profile_-_22.png/revision/latest/scale-to-width-down/400?cb=20210126230554",
