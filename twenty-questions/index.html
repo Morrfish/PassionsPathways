@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mind Reader: 20 Questions</title>
+<meta name="theme-color" content="#1a1240">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="stars" aria-hidden="true"></div>
+
+<main id="app">
+
+  <!-- Home: pick a category -->
+  <section id="screen-home" class="screen active">
+    <div class="hero">
+      <div class="orb small" aria-hidden="true"><span>🔮</span></div>
+      <h1>Mind Reader</h1>
+      <p class="tag">Think of a character. I'll figure it out in <b>20 questions</b> or less.</p>
+    </div>
+    <h2 class="pick">Pick a category</h2>
+    <div id="cat-grid" class="cat-grid"></div>
+    <div class="home-foot">
+      <button id="btn-taught" class="link-btn">📚 Characters you taught me</button>
+    </div>
+  </section>
+
+  <!-- Get ready -->
+  <section id="screen-ready" class="screen">
+    <button class="back-btn" data-go="home">← Categories</button>
+    <div class="center-stack">
+      <div class="orb" aria-hidden="true"><span id="ready-icon">🔮</span></div>
+      <h2 id="ready-title">Think of a character…</h2>
+      <p id="ready-blurb" class="muted"></p>
+      <ul class="how">
+        <li>Keep it a secret. Don't say it out loud!</li>
+        <li>Answer each question as best you can.</li>
+        <li>Not sure? <b>Don't know</b>, <b>Probably</b> and <b>Probably not</b> are fine.</li>
+      </ul>
+      <button id="btn-start" class="big-btn">I've got one!</button>
+    </div>
+  </section>
+
+  <!-- Asking questions -->
+  <section id="screen-ask" class="screen">
+    <div class="topbar">
+      <button class="back-btn" id="btn-quit">✕ Quit</button>
+      <span id="ask-cat" class="chip"></span>
+    </div>
+    <div class="progress" id="progress" aria-hidden="true"></div>
+    <div class="center-stack">
+      <div class="orb thinking" aria-hidden="true"><span id="ask-icon">🔮</span></div>
+      <div class="qnum" id="qnum">Question 1</div>
+      <h2 class="question" id="question" aria-live="polite"></h2>
+      <div class="answers" id="answers">
+        <button class="ans yes" data-a="yes"><b>Yes</b><kbd>1</kbd></button>
+        <button class="ans probably" data-a="probably"><b>Probably</b><kbd>2</kbd></button>
+        <button class="ans unknown" data-a="unknown"><b>Don't know</b><kbd>3</kbd></button>
+        <button class="ans probnot" data-a="probnot"><b>Probably not</b><kbd>4</kbd></button>
+        <button class="ans no" data-a="no"><b>No</b><kbd>5</kbd></button>
+      </div>
+      <button id="btn-undo" class="link-btn">↶ Change my last answer</button>
+    </div>
+  </section>
+
+  <!-- Making a guess -->
+  <section id="screen-guess" class="screen">
+    <div class="topbar">
+      <button class="back-btn" id="btn-quit2">✕ Quit</button>
+      <span id="guess-cat" class="chip"></span>
+    </div>
+    <div class="center-stack">
+      <div class="orb glow" aria-hidden="true"><span id="guess-icon">🔮</span></div>
+      <p class="muted" id="guess-lead">I think I know…</p>
+      <h2 class="guess-q">Are you thinking of</h2>
+      <div class="guess-name" id="guess-name"></div>
+      <div class="guess-btns">
+        <button id="btn-right" class="big-btn green">Yes! 🎉</button>
+        <button id="btn-wrong" class="big-btn red">Nope</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- I won -->
+  <section id="screen-win" class="screen">
+    <div class="center-stack">
+      <div class="orb glow" aria-hidden="true"><span>✨</span></div>
+      <h2 class="win-title">I read your mind!</h2>
+      <div class="guess-name" id="win-name"></div>
+      <p id="win-sub" class="muted"></p>
+      <div class="end-btns">
+        <button class="big-btn" id="btn-again">Play again</button>
+        <button class="big-btn ghost" data-go="home">New category</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- You won: teach me -->
+  <section id="screen-lose" class="screen">
+    <div class="center-stack">
+      <div class="orb" aria-hidden="true"><span>😵‍💫</span></div>
+      <h2>You stumped me!</h2>
+      <p class="muted" id="lose-sub">Who were you thinking of? Tell me and I'll remember for next time.</p>
+      <form id="teach-form" class="teach">
+        <input id="teach-input" list="teach-list" autocomplete="off" placeholder="Type the name…" maxlength="60" required>
+        <datalist id="teach-list"></datalist>
+        <button class="big-btn" type="submit">Teach me</button>
+      </form>
+      <p id="teach-msg" class="teach-msg" hidden></p>
+      <div id="closest" class="closest"></div>
+      <div class="end-btns">
+        <button class="big-btn" id="btn-again2">Play again</button>
+        <button class="big-btn ghost" data-go="home">New category</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Taught characters -->
+  <section id="screen-taught" class="screen">
+    <button class="back-btn" data-go="home">← Categories</button>
+    <h2>Characters you taught me</h2>
+    <p class="muted">These are saved on this device. To add one to the game for everyone, copy its line into that category's file in <code>twenty-questions/data/</code>.</p>
+    <div id="taught-list"></div>
+  </section>
+
+</main>
+
+<div id="confetti" aria-hidden="true"></div>
+
+<script src="js/engine.js"></script>
+<!-- Categories: add a new file in data/ and a line here. -->
+<script src="data/pokemon.js"></script>
+<script src="data/skylanders.js"></script>
+<script src="data/disney.js"></script>
+<script src="data/pixar.js"></script>
+<script src="data/marvel.js"></script>
+<script src="data/marvel-villains.js"></script>
+<script src="data/dc.js"></script>
+<script src="data/dc-villains.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
