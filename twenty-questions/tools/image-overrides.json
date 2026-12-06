@@ -1,0 +1,30 @@
+{
+  "marvel": {
+    "Black Widow": "wp:Black Widow (Natasha Romanova)",
+    "Hawkeye": "wp:Hawkeye (Clint Barton)",
+    "Daredevil": "wp:Daredevil (Marvel Comics character)",
+    "Captain America": "Steven Rogers (Earth-616)"
+  },
+  "dc": {
+    "Starfire": "wp:Starfire (Teen Titans)"
+  },
+  "disney": {
+    "Robin Hood": "https://static.wikia.nocookie.net/disney/images/4/42/Robin_Hood_Disney.jpg/revision/latest/scale-to-width-down/400?cb=20160706144649",
+    "Aladdin": "https://static.wikia.nocookie.net/disney/images/b/bb/Profile_-_Aladdin.png/revision/latest/scale-to-width-down/400?cb=20250208025416",
+    "Bruno": "https://static.wikia.nocookie.net/disney/images/3/33/Profile_-_Bruno_Madrigal.png/revision/latest/scale-to-width-down/400?cb=20230109053845",
+    "Cinderella": "https://static.wikia.nocookie.net/disney/images/e/e5/Profile_-_Cinderella.jpeg/revision/latest/scale-to-width-down/400?cb=20250921175011",
+    "Dumbo": "https://static.wikia.nocookie.net/disney/images/e/e2/Profile_-_Dumbo.jpg/revision/latest/scale-to-width-down/400?cb=20260727045510",
+    "Tarzan": "https://static.wikia.nocookie.net/disney/images/2/2e/Profile_-_Tarzan.png/revision/latest/scale-to-width-down/400?cb=20190821020257"
+  },
+  "pixar": {
+    "22": "https://static.wikia.nocookie.net/disney/images/2/25/Profile_-_22.png/revision/latest/scale-to-width-down/400?cb=20210126230554",
+    "Violet": "https://static.wikia.nocookie.net/disney/images/e/e0/Profile_-_Violet_Parr.jpeg/revision/latest/scale-to-width-down/400?cb=20251028193720",
+    "Mr. Incredible": "https://static.wikia.nocookie.net/disney/images/d/d2/Profile_-_Bob_Parr.jpeg/revision/latest/scale-to-width-down/400?cb=20260121180251",
+    "WALL-E": "https://static.wikia.nocookie.net/disney/images/2/2b/Wall-E.png/revision/latest/scale-to-width-down/400?cb=20180629212054",
+    "Luca": "https://static.wikia.nocookie.net/disney/images/8/89/Luca_Paguro.png/revision/latest/scale-to-width-down/400?cb=20240426023517",
+    "Elio": "https://static.wikia.nocookie.net/disney/images/f/f6/Profile_-_Elio_Solis.png/revision/latest/scale-to-width-down/400?cb=20260917041728",
+    "Joe Gardner": "https://static.wikia.nocookie.net/disney/images/3/31/Profile_-_Joe_Gardner.png/revision/latest/scale-to-width-down/400?cb=20210126230335",
+    "Merida": "https://static.wikia.nocookie.net/disney/images/d/d2/Profile_-_Merida.jpeg/revision/latest/scale-to-width-down/400?cb=20230913063318",
+    "Queen Elinor": "https://static.wikia.nocookie.net/disney/images/f/f5/Profile_-_Queen_Elinor.jpeg/revision/latest/scale-to-width-down/400?cb=20190315054332"
+  }
+}

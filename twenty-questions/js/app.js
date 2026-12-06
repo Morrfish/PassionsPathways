@@ -40,6 +40,56 @@
     document.documentElement.style.setProperty('--cat', c ? c.color : '#8b5cf6');
   }
 
+  // ---------- pictures ----------
+  function picUrl(c, name) {
+    var m = (TQ.images || {})[c.id];
+    return m ? m[name] || null : null;
+  }
+
+  // Loads a picture, trying once more if the site is busy. Calls back with the <img> or null.
+  var picCache = {};
+  function loadPic(url, done) {
+    if (!url) return done(null);
+    if (picCache[url] === 'bad') return done(null);
+    var tries = 0;
+    (function attempt() {
+      var img = new Image();
+      img.referrerPolicy = 'no-referrer';
+      img.decoding = 'async';
+      img.onload = function () { picCache[url] = 'ok'; done(img); };
+      img.onerror = function () {
+        if (++tries < 2) setTimeout(attempt, 900);
+        else { picCache[url] = 'bad'; done(null); }
+      };
+      img.src = tries ? url + (url.indexOf('?') < 0 ? '?' : '&') + 'r=' + tries : url;
+    })();
+  }
+
+  // Puts a character's picture in a .portrait box; keeps the crystal ball if there is none.
+  function showPortrait(box, name) {
+    var orb = box.querySelector('.orb');
+    var old = box.querySelector('img');
+    if (old) old.remove();
+    orb.hidden = false;
+    box.classList.remove('has-pic');
+    var url = picUrl(cat, name);
+    box.dataset.want = name;
+    loadPic(url, function (img) {
+      if (!img || box.dataset.want !== name) return;
+      img.alt = name;
+      img.className = 'pic' + (cat.id === 'pokemon' ? ' art' : '');
+      orb.hidden = true;
+      box.classList.add('has-pic');
+      box.appendChild(img);
+    });
+  }
+
+  function thumb(c, name) {
+    var url = picUrl(c, name);
+    return '<span class="thumb">' + (url ? '<img src="' + esc(url) + '" referrerpolicy="no-referrer" loading="lazy" alt="" onerror="this.remove()">' : '') +
+      '<span>' + esc(name) + '</span></span>';
+  }
+
   // ---------- home ----------
   function renderHome() {
     setTheme(null);
@@ -51,7 +101,14 @@
       var b = document.createElement('button');
       b.className = 'cat-card';
       b.style.setProperty('--c', c.color);
-      b.innerHTML = '<span class="cat-icon">' + c.icon + '</span>' +
+      var faces = c.list.filter(function (x) { return picUrl(c, x.name); })
+        .sort(function () { return Math.random() - 0.5; }).slice(0, 3)
+        .map(function (x) {
+          return '<img src="' + esc(picUrl(c, x.name)) + '" referrerpolicy="no-referrer" loading="lazy" alt="" onerror="this.remove()"' +
+            (c.id === 'pokemon' ? ' class="art"' : '') + '>';
+        }).join('');
+      b.innerHTML = '<span class="cat-faces">' + faces + '</span>' +
+        '<span class="cat-icon">' + c.icon + '</span>' +
         '<span class="cat-name">' + esc(c.name) + '</span>' +
         '<span class="cat-count">' + n + ' characters</span>' +
         (s.me || s.you ? '<span class="cat-score">Me ' + s.me + ' · You ' + s.you + '</span>' : '');
@@ -86,6 +143,8 @@
   }
 
   function step() {
+    var top = game.ranked()[0];
+    if (top && top.p > 0.4) loadPic(picUrl(cat, top.name), function () {});
     if (game.readyToGuess()) return guess();
     var q = game.nextQuestion();
     if (!q) return guess();
@@ -130,6 +189,7 @@
     var leads = ['I think I know…', 'Hmm, let me guess…', 'My crystal ball says…', 'Is this it?'];
     $('guess-lead').textContent = game.guesses ? 'Okay, how about…' : leads[Math.floor(Math.random() * leads.length)];
     $('guess-name').textContent = lastGuess.name;
+    showPortrait($('guess-pic'), lastGuess.name);
     show('guess');
   }
 
@@ -139,6 +199,7 @@
     // Fill in what we now know about a character the player taught us.
     if (!isBuiltin(cat, name)) rememberAnswers(L, name, game.answersMap(), false);
     $('win-name').textContent = name;
+    showPortrait($('win-pic'), name);
     var q = game.questionCount();
     $('win-sub').textContent = 'I got it in ' + q + ' question' + (q === 1 ? '' : 's') +
       (game.guesses ? ' and ' + (game.guesses + 1) + ' guesses.' : '!');
@@ -166,12 +227,12 @@
     $('teach-input').value = '';
     $('teach-msg').hidden = true;
     $('teach-form').hidden = false;
-    var close = game.ranked().slice(0, 4).map(function (r) { return esc(r.name); });
-    var rejected = Object.keys(game.rejected).map(esc);
+    var close = game.ranked().slice(0, 4).map(function (r) { return thumb(cat, r.name); });
+    var rejected = Object.keys(game.rejected).map(function (n) { return thumb(cat, n); });
     var bits = [];
-    if (rejected.length) bits.push('I guessed: <b>' + rejected.join('</b>, <b>') + '</b>');
-    if (close.length) bits.push('I was also wondering about: ' + close.join(', '));
-    $('closest').innerHTML = bits.map(function (b) { return '<p>' + b + '</p>'; }).join('');
+    if (rejected.length) bits.push('<p>I guessed:</p><div class="thumbs">' + rejected.join('') + '</div>');
+    if (close.length) bits.push('<p>I was also wondering about:</p><div class="thumbs">' + close.join('') + '</div>');
+    $('closest').innerHTML = bits.join('');
     show('lose');
     setTimeout(function () { $('teach-input').focus(); }, 50);
   }

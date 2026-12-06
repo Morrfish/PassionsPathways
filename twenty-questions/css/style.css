@@ -168,3 +168,29 @@ button { font: inherit; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* character pictures */
+.portrait { min-height: 150px; display: grid; place-items: center; margin: 6px auto 4px; }
+.portrait .pic {
+  display: block; height: clamp(180px, 34vh, 280px); width: auto; max-width: min(88vw, 360px); object-fit: contain;
+  border-radius: 18px; background: #fff;
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--cat) 80%, #fff), 0 0 50px color-mix(in srgb, var(--cat) 70%, transparent);
+  animation: reveal 0.6s cubic-bezier(.2,1.4,.4,1);
+}
+.portrait .pic.art {
+  background: radial-gradient(circle, rgba(255,255,255,0.35), rgba(255,255,255,0) 70%);
+  box-shadow: none; border-radius: 0; filter: drop-shadow(0 6px 14px rgba(0,0,0,0.45));
+}
+@keyframes reveal { from { opacity: 0; transform: scale(0.6) rotate(-6deg); } to { opacity: 1; transform: none; } }
+.cat-faces { display: flex; justify-content: center; height: 54px; margin-bottom: -6px; }
+.cat-faces img {
+  width: 54px; height: 54px; object-fit: cover; object-position: top; border-radius: 50%;
+  border: 2px solid var(--c); background: #fff; margin: 0 -7px; box-shadow: 0 2px 6px rgba(0,0,0,0.4);
+}
+.cat-faces img.art { object-fit: contain; background: rgba(255,255,255,0.85); }
+.cat-faces:not(:empty) + .cat-icon { font-size: 30px; }
+.thumbs { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 6px 0 10px; }
+.thumb { display: flex; flex-direction: column; align-items: center; width: 84px; font-size: 0.8rem; line-height: 1.2; }
+.thumb img { width: 64px; height: 64px; object-fit: cover; object-position: top; border-radius: 12px; background: #fff; margin-bottom: 4px; border: 2px solid var(--cat); }
+.credits { text-align: center; font-size: 0.75rem; color: var(--muted); opacity: 0.7; max-width: 640px; margin: 0 auto 20px; padding: 0 16px; }
+.orb[hidden], [hidden] { display: none !important; }

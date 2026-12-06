@@ -49,9 +49,16 @@ node tools/validate.js data/pixar.js   # one category
 
 It reports unknown question keys, characters too alike to tell apart, and plays every character as a perfect player and as a player who gets 8% of answers wrong, listing any it can't guess.
 
+## Pictures
+
+When the game guesses, it shows the character's picture; the home screen cards show a few faces too. The pictures are links, not copies: Pokémon art from the PokeAPI sprite collection, Marvel and DC mostly from Wikipedia, and the rest from the Skylanders, Disney, Pixar, Marvel and DC Fandom wikis. They need an internet connection; without one (or if a site is busy) the game shows the category icon instead.
+
+The links are in `data/images.js`, made by `tools/find-images.js` (run it after adding characters; Node.js 22 or newer). To fix a wrong picture, add the character to `tools/image-overrides.json` with a direct picture link, a page title on that category's wiki, or `wp:` and a Wikipedia article title, then run the script again.
+
 ## Files
 
 - `index.html`, `css/style.css`, `js/app.js`: the screens.
 - `js/engine.js`: picks the most useful question, scores characters, decides when to guess.
 - `data/*.js`: one file per category.
+- `data/images.js`: picture links (made by `tools/find-images.js`; fixes go in `tools/image-overrides.json`).
 - `tools/validate.js`: the checker.

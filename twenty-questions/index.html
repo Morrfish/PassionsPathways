@@ -24,6 +24,8 @@
     <div class="home-foot">
       <button id="btn-taught" class="link-btn">📚 Characters you taught me</button>
     </div>
+    <p class="credits">Character pictures load from the PokeAPI sprite collection, the Skylanders, Disney, Pixar, Marvel and DC Fandom wikis, and Wikipedia. All characters belong to their owners.</p>
+
   </section>
 
   <!-- Get ready -->
@@ -71,7 +73,7 @@
       <span id="guess-cat" class="chip"></span>
     </div>
     <div class="center-stack">
-      <div class="orb glow" aria-hidden="true"><span id="guess-icon">🔮</span></div>
+      <div class="portrait" id="guess-pic"><div class="orb glow" aria-hidden="true"><span id="guess-icon">🔮</span></div></div>
       <p class="muted" id="guess-lead">I think I know…</p>
       <h2 class="guess-q">Are you thinking of</h2>
       <div class="guess-name" id="guess-name"></div>
@@ -85,7 +87,7 @@
   <!-- I won -->
   <section id="screen-win" class="screen">
     <div class="center-stack">
-      <div class="orb glow" aria-hidden="true"><span>✨</span></div>
+      <div class="portrait" id="win-pic"><div class="orb glow" aria-hidden="true"><span>✨</span></div></div>
       <h2 class="win-title">I read your mind!</h2>
       <div class="guess-name" id="win-name"></div>
       <p id="win-sub" class="muted"></p>
@@ -138,6 +140,8 @@
 <script src="data/marvel-villains.js"></script>
 <script src="data/dc.js"></script>
 <script src="data/dc-villains.js"></script>
+<!-- Picture links for every character (made by tools/find-images.js) -->
+<script src="data/images.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

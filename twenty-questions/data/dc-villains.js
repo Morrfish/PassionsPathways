@@ -139,7 +139,7 @@ TQ.addCategory({
     'Giganta': 'female wonderwoman strong big shapeshift redhair ?genius',
     'Sinestro': 'alien greenlantern space ring fly ?beams redskin blackhair beard yellow wasgood army movie',
     'Atrocitus': 'alien monster greenlantern space ring fly ?beams ?strong redskin bald red army',
-    'Larfleuze': 'alien monster greenlantern space ring orange ?funny',
+    'Larfleeze': 'alien monster greenlantern space ring orange ?funny',
     'Black Adam': 'human ?god shazam magic lightning fly strong ?speed ?cape ?blackhair black ?yellow antihero rule king old movie',
     'Dr. Sivana': 'human nopowers shazam genius gadgets bald ?rich movie',
     'Trigon': 'god monster titans big strong magic redskin family rule king old ?fire tvshow',
