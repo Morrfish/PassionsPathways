@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#1a0b33">
+<meta name="theme-color" content="#12062b">
 <title>Xeno Swarm</title>
 <link rel="icon" href="icon.png">
 <link rel="stylesheet" href="style.css">
@@ -32,17 +32,18 @@
 <!-- main menu -->
 <div id="menu" class="screen">
   <div class="menuTop">
+    <button id="sndBtn" class="iconbtn" aria-label="Sound">🔊</button>
     <div id="menuCoins" class="coinPill big"><span class="coin"></span><b>0</b></div>
   </div>
-  <h1 class="title"><span>XENO</span><span>SWARM</span></h1>
-  <div class="tag">Multiply your aliens. Conquer the Mech planets.</div>
+  <img class="logo" src="logo.webp" alt="Xeno Swarm">
+  <div class="tag">Multiply the swarm. Conquer 10 Mech worlds.</div>
   <div class="spacer"></div>
   <div id="modeBadge" class="modeBadge">SWARM RUN</div>
   <button id="playBtn" class="bigbtn">PLAY <small id="playLvl">LEVEL 1</small></button>
   <div class="row">
+    <button id="mapBtn" class="midbtn">LEVELS</button>
     <button id="upBtn" class="midbtn">UPGRADES</button>
     <button id="skinBtn" class="midbtn">SKINS</button>
-    <button id="sndBtn" class="midbtn sq" aria-label="Sound">SOUND</button>
   </div>
 </div>
 
@@ -66,6 +67,17 @@
   </div>
 </div>
 
+<!-- level map -->
+<div id="mapPanel" class="screen panel hidden">
+  <div class="card mapcard">
+    <h2>GALAXY MAP</h2>
+    <div id="mapStars" class="starsTotal"></div>
+    <div class="legend"><span class="lg run"></span>Run <span class="lg siege"></span>Siege <span class="lg boss"></span>Boss</div>
+    <div id="mapList"></div>
+    <button class="midbtn close">BACK</button>
+  </div>
+</div>
+
 <!-- pause -->
 <div id="pausePanel" class="screen panel hidden">
   <div class="card">
@@ -79,6 +91,7 @@
 <div id="endPanel" class="screen panel hidden">
   <div class="card">
     <h2 id="endTitle">PLANET CONQUERED!</h2>
+    <div id="endStars" class="endStars"></div>
     <div id="endStats"></div>
     <div id="endCoins" class="coinPill big"><span class="coin"></span><b>+0</b></div>
     <button id="endBtn" class="bigbtn">NEXT</button>

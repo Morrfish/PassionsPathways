@@ -24,8 +24,14 @@ plays the way those ads look**: you get both the shooting runner *and* the canno
 
 ## What Xeno Swarm adds
 
-* **Alien theme:** a swarm of one-eyed green aliens invades the robot planets. The enemies are red Mechs,
-  and each level ends at a Mech Citadel. The highway floats in space, with golden alien statues, crystal islands and ringed planets.
+* **Look based on the logo** (`game/logo.webp`): the swarm is made of purple armoured insect aliens
+  with four glowing lime eyes, bone tusks, brow horns and segmented antennae. Enemies are silver Mechs
+  with red visors. Menus, gates and the HUD use the logo's purple, lime and silver colours.
+  Giant Xeno idols and glowing crystals line the space highway.
+* **100 levels in 10 worlds:** Nebula Gate, Toxic Moon, Crimson Dunes, Frost Rings, Crystal Abyss, Iron Foundry,
+  Solar Forge, Shadow Rift, Storm Giant and Mech Homeworld. Each world has its own sky and colours, plus a
+  favourite trap. Level 5 of every world is a mini-boss and level 10 is the world boss. A **Galaxy Map** lets you
+  replay any unlocked level and earn **1–3 stars**. After level 100, endless mode keeps going.
 * **Two modes in one campaign:**
   * **Swarm Run** (most levels): steer, pick gates, and your swarm **shoots automatically**. Every hit on a gate
     adds +1; enough hits turn `÷2` into `×2`.
@@ -36,7 +42,8 @@ plays the way those ads look**: you get both the shooting runner *and* the canno
   you lose aliens.
 * **Hazards:** spinning laser bars, sliding saw blades, acid pools, and laser walls that switch sides.
 * **Mystery `?` gates:** a gamble that usually pays off.
-* **Upgrades:** Bigger Swarm, Blaster Speed, Blaster Power and Space Loot. There are also **7 skins**.
+* **Upgrades:** Bigger Swarm, Blaster Speed, Blaster Power and Space Loot. There are also **7 Xeno skins**
+  (Void Xeno, Toxic Hive, Blood Moon, Frost Brood, Golden Queen, Shadow Stalker, Chrome Swarm).
 * Endless levels built from the level number, so the same level always has the same layout. Phone vibration, synth sound effects,
   and saves on the phone.
 
