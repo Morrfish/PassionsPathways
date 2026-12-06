@@ -23,6 +23,14 @@ const SKINS = [ // body = carapace colour, glow = eyes, antenna tips and back st
   { name: 'Golden Queen', body: '#d6a32e', glow: '#ff4fd8', cost: 1600 },
   { name: 'Shadow Stalker', body: '#2e2440', glow: '#ff3030', cost: 2500 },
   { name: 'Chrome Swarm', body: '#c9ccd6', glow: '#4ff0ff', cost: 4000 },
+  { name: 'Ember Wraith', body: '#e0521f', glow: '#fff26b', cost: 5500, fx: 'pulse' },
+  { name: 'Deep Leviathan', body: '#1d6f8a', glow: '#5dffd8', cost: 7500 },
+  { name: 'Spore Mother', body: '#7a8f2e', glow: '#ff8ad8', cost: 9500, fx: 'duo', alt: '#a8466e' },
+  { name: 'Neon Phantom', body: '#1a1a2e', glow: '#ff2bd6', cost: 12000, fx: 'duo', alt: '#00d4ff' },
+  { name: 'Ruby Empress', body: '#9e1240', glow: '#ffffff', cost: 15000, fx: 'pulse' },
+  { name: 'Mech Hunter', body: '#5e6878', glow: '#ff9a3d', world: 5, desc: 'Conquer 5 worlds to unlock' },
+  { name: 'Galaxy Swarm', body: '#2a1a6e', glow: '#ffe066', world: 10, fx: 'galaxy', desc: 'Conquer 10 worlds to unlock' },
+  { name: 'Rainbow Hive', body: '#ff4f4f', glow: '#ffffff', world: 15, fx: 'rainbow', desc: 'Conquer all 15 worlds to unlock' },
 ];
 const UPS = {
   crowd: { name: 'Bigger Swarm', desc: 'Start every level with +2 aliens', ico: '👽', base: 40 },
@@ -31,7 +39,7 @@ const UPS = {
   coin: { name: 'Space Loot', desc: '+15% coins from every level', ico: '💰', base: 65 },
 };
 const UP_MAX = 20;
-// 10 worlds x 10 levels. Level 5 of each world is a mini-boss, level 10 the world boss.
+// 15 worlds x 10 levels. Level 5 of each world is a mini-boss, level 10 the world boss.
 const WORLDS = [
   { name: 'Nebula Gate', sky: ['#0a0420', '#3a1d6e', '#b44dff'], ground: '#5b2d86', road: '#8a86b0', crystals: ['#a8ff2e', '#b07bff', '#7df7ff'], haz: 'spinner' },
   { name: 'Toxic Moon', sky: ['#06140a', '#1f4a1e', '#a8ff2e'], ground: '#3d5a1f', road: '#8aa07a', crystals: ['#a8ff2e', '#e45cff', '#5dff9a'], haz: 'acid' },
@@ -42,6 +50,11 @@ const WORLDS = [
   { name: 'Solar Forge', sky: ['#1a1004', '#6e4a1d', '#ffe066'], ground: '#a0742e', road: '#c8b48a', crystals: ['#ffe066', '#ff7a3d', '#a8ff2e'], haz: 'laser' },
   { name: 'Shadow Rift', sky: ['#020104', '#1a0f2a', '#6b2fe0'], ground: '#1e1430', road: '#5e5478', crystals: ['#6b2fe0', '#a8ff2e', '#ff3030'], haz: 'acid' },
   { name: 'Storm Giant', sky: ['#020e12', '#1d5a5e', '#4ff0ff'], ground: '#245a64', road: '#8ab4b8', crystals: ['#4ff0ff', '#a8ff2e', '#ffffff'], haz: 'laser' },
+  { name: 'Coral Tides', sky: ['#021018', '#0d4a6e', '#3dffd0'], ground: '#1d6e7a', road: '#88b8bc', crystals: ['#3dffd0', '#ff7aa8', '#7df7ff'], haz: 'acid' },
+  { name: 'Magma Core', sky: ['#140200', '#5a1004', '#ff5a1d'], ground: '#4a1a0e', road: '#8a6a60', crystals: ['#ff5a1d', '#ffd23f', '#ff3030'], haz: 'saw' },
+  { name: 'Spore Jungle', sky: ['#050f04', '#2a4a12', '#d6ff4f'], ground: '#2e5a1a', road: '#8a9e70', crystals: ['#d6ff4f', '#ff6bd8', '#a8ff2e'], haz: 'spinner' },
+  { name: 'Neon Grid', sky: ['#04020e', '#1a0a3a', '#ff2bd6'], ground: '#1a1440', road: '#6a62a0', crystals: ['#ff2bd6', '#00d4ff', '#a8ff2e'], haz: 'laser' },
+  { name: 'Quantum Void', sky: ['#000000', '#0e0a1e', '#8a7aff'], ground: '#14102a', road: '#4e4a6e', crystals: ['#8a7aff', '#ffffff', '#a8ff2e'], haz: 'spinner' },
   { name: 'Mech Homeworld', sky: ['#120204', '#3a0a14', '#ff3030'], ground: '#3a2a30', road: '#7a7484', crystals: ['#ff3030', '#a8ff2e', '#c9ccd6'], haz: 'saw' },
 ];
 const MAX_LEVEL = WORLDS.length * 10;
@@ -150,7 +163,7 @@ const TRACKS = {
   siege: { bpm: 116, prog: [[0, 'm'], [5, 'm'], [-4, 'M'], [-2, 'M']], kick: 'x.....x...x.....', snare: '....x.......x..x', hat: 'x.x.x.x.x.x.x.x.', bass: 'x..x..x...x..x..', arp: 'x..x..x..x..x.x.', arpWave: 'triangle', pad: true, lead: true },
   boss:  { bpm: 140, prog: [[0, 'm'], [1, 'M'], [0, 'm'], [-2, 'M']], kick: 'x..x..x.x..x..x.', snare: '....x.......x...', hat: 'xxxxxxxxxxxxxxxx', bass: 'xxxxxxxxxxxxxxxx', arp: 'x.xxx.xxx.xxx.xx', arpWave: 'sawtooth', pad: false, lead: true },
 };
-const KEYS = [0, 2, -2, 3, 5, -3, 7, -5, 1, -1]; // key change per world
+const KEYS = [0, 2, -2, 3, 5, -3, 7, -5, 1, 4, -4, 6, -6, 8, -1]; // key change per world
 const Music = (() => {
   let gain = null, timer = null, cur = null, step = 0, nextT = 0, root = 45, lead = [];
   const hz = m => 440 * Math.pow(2, (m - 69) / 12);
@@ -192,7 +205,7 @@ const Music = (() => {
   }
   return {
     want: 'menu',
-    setWorld(n) { const w = Math.floor((n - 1) / 10) % 10; root = 45 + KEYS[w]; lead = makeLead(w * 77 + 5); },
+    setWorld(n) { const w = Math.floor((n - 1) / 10) % WORLDS.length; root = 45 + KEYS[w]; lead = makeLead(w * 77 + 5); },
     play(name) {
       this.want = name;
       if (!actx || !save.music || !name) { this.stop(); return; }
@@ -1440,7 +1453,13 @@ function siegeWin() {
 //  DRAW INSTANCES
 // ======================================================================
 function drawUnits() {
-  let a = 0, e = 0, s = 0, dr = 0, bm = 0; const col = skinColor(); glowMat.color.copy(skinGlow());
+  let a = 0, e = 0, s = 0, dr = 0, bm = 0; const sk = SKINS[save.skin], col = skinColor(), alt = new THREE.Color(sk.alt || sk.glow), uc = new THREE.Color();
+  glowMat.color.copy(skinGlow()); if (sk.fx === 'pulse') glowMat.color.multiplyScalar(.55 + .45 * Math.abs(Math.sin(time * 3)));
+  if (sk.fx === 'rainbow') glowMat.color.setHSL((time * .15 + .5) % 1, 1, .7);
+  const ucol = ph => sk.fx === 'rainbow' ? uc.setHSL((time * .15 + ph * .16) % 1, .75, .52)
+    : sk.fx === 'duo' ? (ph % 2 < 1 ? alt : col)
+    : sk.fx === 'galaxy' ? uc.copy(col).lerp(alt.set('#ff4fd8'), .5 + .5 * Math.sin(time * 2 + ph * 3))
+    : sk.fx === 'pulse' ? uc.copy(col).multiplyScalar(.85 + .25 * Math.sin(time * 4 + ph)) : col;
   const xenoExtra = i => { alienBone.setMatrixAt(i, dummy.matrix); alienGlow.setMatrixAt(i, dummy.matrix); };
   const put = (mesh, idx, x, y, z, ry, sc, tilt) => { dummy.position.set(x, y, z); dummy.rotation.set(tilt, ry, 0); dummy.scale.setScalar(sc); dummy.updateMatrix(); mesh.setMatrixAt(idx, dummy.matrix); };
   const shadow = (x, z, sc) => { if (s >= MAX_A + MAX_E) return; dummy.position.set(x, .02, z); dummy.rotation.set(0, 0, 0); dummy.scale.setScalar(sc); dummy.updateMatrix(); shadowMesh.setMatrixAt(s++, dummy.matrix); };
@@ -1449,7 +1468,7 @@ function drawUnits() {
     for (const u of S.units) {
       if (a >= MAX_A) break;
       const bob = running ? Math.abs(Math.sin(time * 13 + u.ph)) * .14 : cheer ? Math.abs(Math.sin(time * 7 + u.ph)) * .6 : Math.abs(Math.sin(time * 3 + u.ph)) * .05;
-      put(alienMesh, a, u.x, bob, u.z, u.ry, u.s * .95 * (G.powers.mega > 0 ? 1.55 : 1), running ? -.18 : 0); alienMesh.setColorAt(a, col); xenoExtra(a); a++; shadow(u.x, u.z, u.s);
+      put(alienMesh, a, u.x, bob, u.z, u.ry, u.s * .95 * (G.powers.mega > 0 ? 1.55 : 1), running ? -.18 : 0); alienMesh.setColorAt(a, ucol(u.ph)); xenoExtra(a); a++; shadow(u.x, u.z, u.s);
     }
     for (const sq of G.squads) {
       if (sq.dead) continue;
@@ -1471,7 +1490,7 @@ function drawUnits() {
       if (a >= MAX_A) break;
       const sc = (u.big ? 2.1 : .9) * u.s;
       put(alienMesh, a, u.x, Math.abs(Math.sin(time * 13 + u.ph)) * .12, u.z, phase === 'win' ? Math.PI : 0, sc, -.15);
-      alienMesh.setColorAt(a, u.big ? tmpC.copy(col).multiplyScalar(.75) : col); xenoExtra(a); a++; shadow(u.x, u.z, sc);
+      alienMesh.setColorAt(a, u.big ? tmpC.copy(ucol(u.ph)).multiplyScalar(.75) : ucol(u.ph)); xenoExtra(a); a++; shadow(u.x, u.z, sc);
     }
     for (const r of G.robots) {
       if (r.kind === 'drone') { if (dr < 120) { put(droneMesh, dr++, r.x, 1.4 + Math.sin(time * 5 + r.ph) * .15, r.z, time * 3, 1, .3); shadow(r.x, r.z, .8); } continue; }
@@ -1553,14 +1572,18 @@ function renderUpgrades() {
 function renderSkins() {
   const list = $('skinList'); list.innerHTML = '';
   SKINS.forEach((s, i) => {
+    const earned = s.world && save.level > s.world * 10;
+    if (earned && !save.owned.includes(i)) { save.owned.push(i); persist(); }
     const owned = save.owned.includes(i), eq = save.skin === i;
+    const fxName = { pulse: 'Glowing', duo: 'Two-tone', galaxy: 'Shimmering', rainbow: 'Rainbow' }[s.fx];
+    const bg = s.fx === 'rainbow' ? 'linear-gradient(135deg,#ff4f4f,#ffd23f,#5dff9a,#4fb0ff,#b07bff)' : s.fx === 'duo' ? `linear-gradient(135deg, ${s.body} 50%, ${s.alt} 50%)` : s.fx === 'galaxy' ? `linear-gradient(135deg, ${s.body}, #ff4fd8)` : s.body;
     const d = document.createElement('div'); d.className = 'item';
-    d.innerHTML = `<div class="swatch" style="background:radial-gradient(circle at 35% 40%, ${s.glow} 0 12%, transparent 13%), radial-gradient(circle at 65% 40%, ${s.glow} 0 12%, transparent 13%), ${s.body}"></div><div class="txt"><b>${s.name}</b><span>${owned ? 'Owned' : 'Unlock this swarm colour'}</span></div>`;
+    d.innerHTML = `<div class="swatch" style="background:radial-gradient(circle at 35% 40%, ${s.glow} 0 12%, transparent 13%), radial-gradient(circle at 65% 40%, ${s.glow} 0 12%, transparent 13%), ${bg}"></div><div class="txt"><b>${s.name}</b><span>${owned ? 'Owned' : s.desc || 'Unlock this swarm colour'}${fxName ? ' · ✨ ' + fxName : ''}</span></div>`;
     const btn = document.createElement('button'); btn.className = 'buy' + (eq ? ' eq' : '');
-    btn.innerHTML = eq ? 'USING' : owned ? 'USE' : `<span class="coin" style="width:14px;height:14px;vertical-align:-2px"></span> ${fmt(s.cost)}`;
-    btn.disabled = !owned && save.coins < s.cost;
+    btn.innerHTML = eq ? 'USING' : owned ? 'USE' : s.world ? '🔒 WORLD ' + s.world : `<span class="coin" style="width:14px;height:14px;vertical-align:-2px"></span> ${fmt(s.cost)}`;
+    btn.disabled = !owned && (s.world || save.coins < s.cost);
     btn.onclick = () => {
-      if (!owned) { if (save.coins < s.cost) return; save.coins -= s.cost; save.owned.push(i); SFX.coin(); }
+      if (!owned) { if (s.world || save.coins < s.cost) return; save.coins -= s.cost; save.owned.push(i); SFX.coin(); }
       save.skin = i; persist(); SFX.click(); renderSkins(); refreshCoins(); if (phase === 'menu') startLevel(save.level, true);
     };
     d.append(btn); list.append(d);
@@ -1653,7 +1676,7 @@ function win() {
     $('endTitle').textContent = worldDone ? worldOf(n).name.toUpperCase() + ' CONQUERED!' : boss ? 'BOSS DEFEATED!' : 'PLANET CONQUERED!';
     $('endStars').innerHTML = [1, 2, 3].map(i => `<span class="${i <= stars ? 'on' : ''}">★</span>`).join('');
     $('endStars').classList.remove('hidden');
-    $('endStats').innerHTML = (worldDone && n < MAX_LEVEL ? `New world unlocked: <b>${worldOf(n + 1).name}</b><br>` : '') + (n === MAX_LEVEL ? '<b>ALL 10 WORLDS CONQUERED!</b><br>Endless mode unlocked.<br>' : '') + (G.mode === 'run' ? `Aliens left: <b>${fmt(G.endCount)}</b>` : `Shield left: <b>${'♥'.repeat(G.shield)}</b>`);
+    $('endStats').innerHTML = (worldDone && n < MAX_LEVEL ? `New world unlocked: <b>${worldOf(n + 1).name}</b><br>` : '') + (n === MAX_LEVEL ? '<b>ALL ' + WORLDS.length + ' WORLDS CONQUERED!</b><br>Endless mode unlocked.<br>' : '') + (G.mode === 'run' ? `Aliens left: <b>${fmt(G.endCount)}</b>` : `Shield left: <b>${'♥'.repeat(G.shield)}</b>`);
     $('endCoins').querySelector('b').textContent = '+' + fmt(coins);
     $('endBtn').textContent = 'NEXT LEVEL';
     $('endBtn').onclick = () => { SFX.click(); startLevel(n + 1); };
