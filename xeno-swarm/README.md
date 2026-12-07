@@ -28,22 +28,22 @@ plays the way those ads look**: you get both the shooting runner *and* the canno
   with four glowing lime eyes, bone tusks, brow horns and segmented antennae. Enemies are silver Mechs
   with red visors. Menus, gates and the HUD use the logo's purple, lime and silver colours.
   Giant Xeno idols and glowing crystals line the space highway.
-* **100 levels in 10 worlds:** Nebula Gate, Toxic Moon, Crimson Dunes, Frost Rings, Crystal Abyss, Iron Foundry,
-  Solar Forge, Shadow Rift, Storm Giant and Mech Homeworld. Each world has its own sky and colours, plus a
+* **150 levels in 15 worlds:** Nebula Gate, Toxic Moon, Crimson Dunes, Frost Rings, Crystal Abyss, Iron Foundry,
+  Solar Forge, Shadow Rift, Storm Giant, Coral Tides, Magma Core, Spore Jungle, Neon Grid, Quantum Void and Mech Homeworld. Each world has its own sky and colours, plus a
   favourite trap. Level 5 of every world is a mini-boss and level 10 is the world boss. A **Galaxy Map** lets you
-  replay any unlocked level and earn **1–3 stars**. After level 100, endless mode keeps going.
+  replay any unlocked level and earn **1–3 stars**. After level 150, endless mode keeps going.
 * **Two modes in one campaign:**
   * **Swarm Run** (most levels): steer, pick gates, and your swarm **shoots automatically**. Every hit on a gate
     adds +1; enough hits turn `÷2` into `×2`.
   * **Saucer Siege** (every 3rd level): slide your flying saucer and **hold** to drop aliens through
     moving gates. Every 18th drop is a big **Brute** alien. Mechs that get past you cost shield hearts.
-  * **Boss levels** (every 5th level) rotate through 5 bosses, and level 100 has a final boss. A BOSS card explains each one, and a boss health bar shows at the top:
+  * **Boss levels** (every 5th level) rotate through 5 bosses, and level 150 has a final boss. A BOSS card explains each one, and a boss health bar shows at the top:
     * **Plasma Citadel:** lobs plasma bombs. Pink circles warn you where they'll land.
     * **Titan Walker:** a giant robot that stomps toward you. Its shockwaves roll down the road, and you steer through the green gap in each one.
     * **Hive Carrier:** a mothership that keeps launching drone swarms.
     * **Laser Overlord:** a tower with a giant eye. A glowing red lane shows where the laser will hit, so you move to the safe side. From level 40 it also aims at the center or both edges.
     * **Dome Fortress:** a force dome blocks your shots and weakens your attack. Shoot both side pylons to drop it.
-    * **Mech Emperor** (level 100): a golden crowned Titan that uses stomps, drones and plasma bombs.
+    * **Mech Emperor** (level 150, the final level): a golden crowned Titan that uses stomps, drones and plasma bombs.
 * **Music:** a synthesized soundtrack, made in code with no audio files. There are separate tracks for the menu, Swarm Run,
   Saucer Siege and Boss levels, and every world plays them in its own key with its own melody. It has an on/off button (🎵) next to the sound button.
 * **Enemy roster** (a NEW ENEMY card explains each one the first time it shows up):
@@ -66,8 +66,10 @@ plays the way those ads look**: you get both the shooting runner *and* the canno
   ⚡ Rapid Drop, 🦍 Brute Squad (the next 5 drops are Brutes), ❄️ Freeze, 💚 +1 Shield heart, or ☢️ Nuke (level 25+).
 * **Hazards:** spinning laser bars, sliding saw blades, acid pools, and laser walls that switch sides.
 * **Mystery `?` gates:** a gamble that usually pays off.
-* **Upgrades:** Bigger Swarm, Blaster Speed, Blaster Power and Space Loot. There are also **7 Xeno skins**
-  (Void Xeno, Toxic Hive, Blood Moon, Frost Brood, Golden Queen, Shadow Stalker, Chrome Swarm).
+* **Upgrades:** Bigger Swarm, Blaster Speed, Blaster Power and Space Loot. There are also **15 Xeno skins**:
+  Void Xeno, Toxic Hive, Blood Moon, Frost Brood, Golden Queen, Shadow Stalker, Chrome Swarm, Ember Wraith (glowing),
+  Deep Leviathan, Spore Mother (two-tone), Neon Phantom (two-tone) and Ruby Empress (glowing) cost coins. Three more
+  are earned by conquering worlds: Mech Hunter (5 worlds), Galaxy Swarm (10 worlds, shimmering) and Rainbow Hive (all 15, rainbow).
 * Endless levels built from the level number, so the same level always has the same layout. Phone vibration, synth sound effects,
   and saves on the phone.
 

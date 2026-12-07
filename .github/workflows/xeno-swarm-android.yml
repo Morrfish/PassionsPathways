@@ -1,6 +1,8 @@
 # Builds the Xeno Swarm Android app (XenoSwarm.apk).
-# The APK is kept as a build artifact on the run page: only people signed in to
-# GitHub with access to this repo can download it. Nothing is published.
+# Every successful build is published to the GitHub Release "xeno-swarm-apk"
+# (the newest build replaces the APK there), so it downloads straight to a phone at
+# https://github.com/morrfish/passionspathways/releases/download/xeno-swarm-apk/XenoSwarm.apk
+# It is also kept as a build artifact on the run page.
 # It is signed with xeno-swarm/mobile/debug.keystore (a test key, not a store key)
 # so each new build installs over the last one and keeps the save.
 name: Xeno Swarm Android
@@ -15,7 +17,7 @@ on:
       - '.github/workflows/xeno-swarm-android.yml'
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: xeno-swarm-android-${{ github.ref }}
@@ -64,3 +66,14 @@ jobs:
           path: xeno-swarm/mobile/XenoSwarm.apk
           retention-days: 90
           compression-level: 0
+      - name: Publish to the xeno-swarm-apk release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          notes="Newest Xeno Swarm build (#${{ github.run_number }}) from ${GITHUB_REF_NAME} at ${GITHUB_SHA::7}. Download XenoSwarm.apk below and open it on your Android phone to install or update."
+          if gh release view xeno-swarm-apk >/dev/null 2>&1; then
+            gh release edit xeno-swarm-apk --title "Xeno Swarm (Android) build ${{ github.run_number }}" --notes "$notes" --latest=false
+          else
+            gh release create xeno-swarm-apk --target "$GITHUB_SHA" --title "Xeno Swarm (Android) build ${{ github.run_number }}" --notes "$notes" --latest=false
+          fi
+          gh release upload xeno-swarm-apk xeno-swarm/mobile/XenoSwarm.apk --clobber
