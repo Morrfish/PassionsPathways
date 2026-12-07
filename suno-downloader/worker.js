@@ -114,21 +114,66 @@ function safeName(name, fallback) {
   return n || fallback;
 }
 
+const HEADERS = {
+  'User-Agent': UA,
+  'Accept': '*/*',
+  'Referer': 'https://suno.com/',
+  'Origin': 'https://suno.com',
+};
+
+// Every place Suno might keep this song's file, most likely first.
+async function candidates(id, type) {
+  if (type === 'jpg') return [`https://cdn2.suno.ai/image_large_${id}.jpeg`, `https://cdn2.suno.ai/image_${id}.jpeg`, `https://cdn1.suno.ai/image_large_${id}.jpeg`];
+  const ext = type === 'mp4' ? 'mp4' : 'mp3';
+  const list = [`https://cdn1.suno.ai/${id}.${ext}`, `https://cdn2.suno.ai/${id}.${ext}`];
+  const key = ext === 'mp4' ? 'video_url' : 'audio_url';
+  // Ask Suno's own API where the file is
+  try {
+    const r = await fetch(`https://studio-api.prod.suno.com/api/clip/${id}`, { headers: HEADERS });
+    if (r.ok) { const d = await r.json(); if (d && d[key]) list.push(d[key]); }
+  } catch (e) {}
+  // Look for the file address in the song's page
+  try {
+    const r = await fetch(`https://suno.com/song/${id}`, { headers: HEADERS });
+    if (r.ok) {
+      const html = (await r.text()).replace(/\\u002F/gi, '/').replace(/\\\//g, '/');
+      const re = new RegExp('https://[a-z0-9.-]*suno\\.(?:ai|com)/[^"\'\\s<>\\\\]*' + id + '[^"\'\\s<>\\\\]*\\.' + ext, 'gi');
+      for (const m of html.match(re) || []) list.push(m);
+      const aud = meta(html, ext === 'mp4' ? 'og:video' : 'og:audio');
+      if (aud) list.push(aud);
+    }
+  } catch (e) {}
+  if (ext === 'mp3') list.push(`https://audiopipe.suno.ai/?item_id=${id}`);
+  return [...new Set(list)].filter((u) => /^https:\/\/[a-z0-9.-]*suno\.(ai|com)\//i.test(u));
+}
+
+async function fetchFile(id, type, log) {
+  for (const u of await candidates(id, type)) {
+    try {
+      const r = await fetch(u, { headers: HEADERS });
+      const ct = r.headers.get('Content-Type') || '';
+      if (log) log.push({ url: u, status: r.status, type: ct });
+      if (r.ok && !/text\/html|application\/json|xml/i.test(ct)) return r;
+      if (r.body) await r.body.cancel();
+    } catch (e) {
+      if (log) log.push({ url: u, error: String(e && e.message || e) });
+    }
+  }
+  return null;
+}
+
 async function file(params) {
   const id = (params.get('id') || '').toLowerCase();
   if (!UUID.test(id) || id.length !== 36) return json({ error: 'Bad song id.' }, 400);
   const type = params.get('type') || 'mp3';
-  const urls = fileUrls(id);
-  const src = { mp3: urls.audio, mp4: urls.video, jpg: urls.image }[type];
-  if (!src) return json({ error: 'Bad file type.' }, 400);
+  if (!['mp3', 'mp4', 'jpg'].includes(type)) return json({ error: 'Bad file type.' }, 400);
 
-  let r = await fetch(src, { headers: { 'User-Agent': UA } });
-  if (!r.ok && type === 'mp3') {
-    // Fresh songs can live on the other CDN host for a while
-    r = await fetch(`https://audiopipe.suno.ai/?item_id=${id}`, { headers: { 'User-Agent': UA } });
+  const log = [];
+  const r = await fetchFile(id, type, log);
+  if (!r) {
+    console.log(JSON.stringify({ id, type, tried: log }));
+    return json({ error: type === 'mp4' ? 'This song has no video.' : 'Suno did not send the file. Is the song public and finished?', tried: log }, 404);
   }
-  if (!r.ok && type === 'jpg') r = await fetch(`https://cdn2.suno.ai/image_${id}.jpeg`, { headers: { 'User-Agent': UA } });
-  if (!r.ok) return json({ error: type === 'mp4' ? 'This song has no video.' : 'Suno did not send the file. Is the song public and finished?' }, 404);
 
   const name = safeName(params.get('name'), 'suno-' + id.slice(0, 8)) + '.' + type;
   const ascii = name.replace(/[^\x20-\x7e]/g, '_').replace(/"/g, "'");
@@ -138,6 +183,21 @@ async function file(params) {
   const len = r.headers.get('Content-Length');
   if (len) h.set('Content-Length', len);
   return new Response(r.body, { status: 200, headers: h });
+}
+
+// Shows what Suno answered for each place the worker looked (for fixing problems).
+async function check(params) {
+  const id = (params.get('id') || '').toLowerCase();
+  if (!UUID.test(id)) return json({ error: 'Add ?id=<song id>' }, 400);
+  const log = [];
+  for (const u of await candidates(id, 'mp3')) {
+    try {
+      const r = await fetch(u, { headers: HEADERS, method: 'GET' });
+      log.push({ url: u, status: r.status, type: r.headers.get('Content-Type'), size: r.headers.get('Content-Length') });
+      if (r.body) await r.body.cancel();
+    } catch (e) { log.push({ url: u, error: String(e && e.message || e) }); }
+  }
+  return json({ id, tried: log });
 }
 
 export default {
@@ -154,6 +214,7 @@ export default {
         return json({ songs });
       }
       if (url.pathname === '/file') return await file(url.searchParams);
+      if (url.pathname === '/check') return await check(url.searchParams);
       return json({ ok: true, service: 'Suno Downloader' });
     } catch (e) {
       return json({ error: e.message || 'Something went wrong.' }, 400);
