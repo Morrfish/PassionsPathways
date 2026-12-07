@@ -9,29 +9,45 @@ const TEST = Q.has('test');
 /* ================================================================ data */
 const LEVELS = [
   { name: 'Cotton Candy Clouds', theme: 'dawn', rows: 26, speed: 1.0, lanes: { flight: 1 }, haz: ['sparrow', 'pigeon', 'seagull', 'paperPlane'], chunk: [1, 2] },
-  { name: 'Breezy Heights', theme: 'day', rows: 34, speed: 1.1, lanes: { flight: 3, drift: 2 }, haz: ['seagull', 'crow', 'goose', 'paperPlane', 'propPlane'], chunk: [1, 3] },
-  { name: 'Balloon Bay', theme: 'day2', rows: 40, speed: 1.18, lanes: { flight: 3, drift: 2 }, haz: ['weatherBalloon', 'hotAir', 'eagle', 'propPlane', 'seagull'], chunk: [2, 3] },
-  { name: 'Jet Stream Junction', theme: 'afternoon', rows: 46, speed: 1.26, lanes: { flight: 3, drift: 2, wind: 2 }, haz: ['jet', 'helicopter', 'drone', 'goose', 'propPlane'], chunk: [2, 3] },
-  { name: 'Thunderhead Heights', theme: 'storm', rows: 52, speed: 1.33, lanes: { flight: 3, drift: 2, wind: 1, storm: 2 }, haz: ['blimp', 'helicopter', 'eagle', 'crow', 'jet'], chunk: [2, 4] },
-  { name: 'Starlight Stratosphere', theme: 'night', rows: 56, speed: 1.4, lanes: { flight: 3, drift: 2, wind: 1, storm: 1 }, haz: ['ufo', 'owl', 'bat', 'satellite', 'drone'], chunk: [2, 4] },
-  { name: 'Myth Mist', theme: 'cosmic', rows: 62, speed: 1.47, lanes: { flight: 3, drift: 2, wind: 1, storm: 1 }, haz: ['dragon', 'griffin', 'phoenix', 'ufo', 'bat'], chunk: [2, 4] },
-  { name: "Macaroni's Heaven", theme: 'gold', rows: 70, speed: 1.55, lanes: { flight: 4, drift: 2, wind: 1, storm: 1 },
-    haz: ['rocket', 'jet', 'ufo', 'dragon', 'phoenix', 'goose', 'weatherBalloon', 'hotAir', 'helicopter', 'eagle', 'griffin', 'blimp'], chunk: [2, 5] },
+  { name: 'Breezy Heights', theme: 'day', rows: 32, speed: 1.05, lanes: { flight: 3, drift: 2 }, haz: ['seagull', 'crow', 'goose', 'paperPlane', 'propPlane'], chunk: [1, 3] },
+  { name: 'Balloon Bay', theme: 'day2', rows: 36, speed: 1.1, lanes: { flight: 3, drift: 2 }, haz: ['weatherBalloon', 'hotAir', 'eagle', 'propPlane', 'seagull'], chunk: [2, 3] },
+  { name: 'Flamingo Falls', theme: 'tropic', rows: 40, speed: 1.14, lanes: { flight: 3, drift: 2, poof: 1 }, haz: ['flamingo', 'pelican', 'kite', 'butterfly', 'paperPlane'], chunk: [2, 3] },
+  { name: 'Jet Stream Junction', theme: 'afternoon', rows: 44, speed: 1.19, lanes: { flight: 3, drift: 2, wind: 2 }, haz: ['jet', 'helicopter', 'drone', 'goose', 'hangGlider'], chunk: [2, 3] },
+  { name: 'Hummingbird Haven', theme: 'garden', rows: 48, speed: 1.24, lanes: { flight: 3, drift: 2, wind: 1, poof: 1 }, haz: ['hummingbird', 'parrot', 'beeSwarm', 'butterfly', 'drone'], chunk: [2, 3] },
+  { name: 'Thunderhead Heights', theme: 'storm', rows: 52, speed: 1.29, lanes: { flight: 3, drift: 2, wind: 1, storm: 2 }, haz: ['blimp', 'helicopter', 'eagle', 'crow', 'jet', 'parachutist'], chunk: [2, 4] },
+  { name: 'Lantern Sunset', theme: 'sunset', rows: 55, speed: 1.34, lanes: { flight: 3, drift: 2, poof: 1, wind: 1 }, haz: ['lantern', 'bat', 'owl', 'hotAir', 'parachutist', 'kite'], chunk: [2, 4] },
+  { name: 'Starlight Stratosphere', theme: 'night', rows: 58, speed: 1.39, lanes: { flight: 3, drift: 2, wind: 1, storm: 1 }, haz: ['ufo', 'owl', 'bat', 'satellite', 'drone'], chunk: [2, 4] },
+  { name: 'Sky Show Spectacular', theme: 'airshow', rows: 62, speed: 1.44, lanes: { flight: 4, drift: 2, wind: 1, poof: 1 }, haz: ['fighterSquad', 'biplane', 'helicopter', 'blimp', 'jet', 'parachutist'], chunk: [2, 4] },
+  { name: 'Myth Mist', theme: 'cosmic', rows: 65, speed: 1.49, lanes: { flight: 3, drift: 2, wind: 1, storm: 1, poof: 1 }, haz: ['dragon', 'griffin', 'phoenix', 'ufo', 'bat'], chunk: [2, 4] },
+  { name: 'Witching Winds', theme: 'witch', rows: 68, speed: 1.54, lanes: { flight: 3, drift: 2, wind: 2, poof: 1 }, haz: ['witch', 'carpet', 'pegasus', 'bat', 'owl', 'lantern'], chunk: [2, 4] },
+  { name: 'Orbit Outpost', theme: 'space', rows: 72, speed: 1.59, lanes: { flight: 4, drift: 2, poof: 1, storm: 1 }, haz: ['satellite', 'shuttle', 'comet', 'ufo', 'rocket'], chunk: [2, 5] },
+  { name: 'Thunderbird Peak', theme: 'thunder', rows: 76, speed: 1.64, lanes: { flight: 3, drift: 2, wind: 1, storm: 2, poof: 1 }, haz: ['thunderbird', 'dragon', 'pegasus', 'phoenix', 'griffin'], chunk: [2, 5] },
+  { name: "Macaroni's Heaven", theme: 'gold', rows: 84, speed: 1.7, lanes: { flight: 4, drift: 2, wind: 1, storm: 1, poof: 1 },
+    haz: ['rocket', 'jet', 'ufo', 'dragon', 'phoenix', 'goose', 'weatherBalloon', 'hotAir', 'helicopter', 'eagle', 'griffin', 'blimp', 'fighterSquad', 'witch', 'pegasus', 'comet', 'thunderbird', 'flamingo'], chunk: [2, 5] },
 ];
 const LANE_INFO = {
   drift: 'Drifting clouds: hop on and ride them. Miss and you fall!',
   wind: 'Wind lanes: the breeze pushes you sideways. Don\'t get blown off the edge!',
   storm: 'Storm clouds: lightning strikes where the cloud glows yellow!',
+  poof: 'Poof clouds: they blink, then vanish for a moment. Keep moving!',
 };
+// cloud: [colour, glow]; flight: runway colour; sea: the sky far below (darker so cloud gaps stand out)
 const THEMES = {
-  dawn: { top: 0x7fb2ff, bot: 0xffc9dc, fog: 0xffd9e6, hemi: [0xffffff, 0xffc0d0, 0.6], sun: [0xfff0e0, 1.0], cloud: [0xffffff, 0xffd6e6], flight: 0xc3b6f2, sea: '#ffe3ee' },
-  day: { top: 0x3f8cff, bot: 0xbfe6ff, fog: 0xd2ecff, hemi: [0xffffff, 0xbfd6ff, 0.8], sun: [0xffffff, 1.0], cloud: [0xffffff, 0xd8ecff], flight: 0xa9c9f5, sea: '#e4f4ff' },
-  day2: { top: 0x55a0ff, bot: 0xd9f3ff, fog: 0xdff3ff, hemi: [0xffffff, 0xd0f0e0, 0.8], sun: [0xfffbe8, 1.0], cloud: [0xffffff, 0xe0f4ff], flight: 0xa8d8e8, sea: '#eaf7ff' },
-  afternoon: { top: 0x4a7fe0, bot: 0xffd9a0, fog: 0xffe2b8, hemi: [0xffffff, 0xffd0a0, 0.75], sun: [0xffe2b0, 1.05], cloud: [0xfffaf2, 0xffe0bc], flight: 0xf0c39a, sea: '#fff0dc' },
-  storm: { top: 0x3a4255, bot: 0x8a93a6, fog: 0x8e97a8, hemi: [0xd8dde8, 0x6a7080, 0.8], sun: [0xc8d0e0, 0.75], cloud: [0xdfe3ea, 0x8a93a6], flight: 0x9aa3b8, sea: '#8e97a8' },
-  night: { top: 0x070b2a, bot: 0x2c3a78, fog: 0x1f2a5c, hemi: [0xaab8ff, 0x3a3060, 0.75], sun: [0xc8d4ff, 0.7], cloud: [0xd6dcff, 0x5a64a8], flight: 0x6f7ac0, sea: '#3a4888', stars: true },
-  cosmic: { top: 0x1c0a3a, bot: 0x8a3fa8, fog: 0x5a2a7a, hemi: [0xffd0ff, 0x402060, 0.8], sun: [0xffd8f8, 0.8], cloud: [0xf4e0ff, 0xa060c8], flight: 0xb98ad8, sea: '#8a50b0', stars: true },
-  gold: { top: 0xffb347, bot: 0xfff2c4, fog: 0xffeec0, hemi: [0xffffff, 0xffe0a0, 0.85], sun: [0xfff2d0, 1.05], cloud: [0xfffaf0, 0xffe6a8], flight: 0xf3c77a, sea: '#fff2cf' },
+  dawn: { top: 0x5f96f5, bot: 0xffb6cf, fog: 0xffcfe0, hemi: [0xffffff, 0xd89ab4, 0.55], sun: [0xfff0e0, 1.15], cloud: [0xffffff, 0xffd6e6], flight: 0x8f72e0, sea: '#c25a92' },
+  day: { top: 0x2f78f0, bot: 0xa8dbff, fog: 0xbfe2ff, hemi: [0xffffff, 0x9fb8e0, 0.6], sun: [0xffffff, 1.15], cloud: [0xffffff, 0xd8ecff], flight: 0x4f8fe6, sea: '#3f7fd0' },
+  day2: { top: 0x3d8ff5, bot: 0xc6ecff, fog: 0xcdeeff, hemi: [0xffffff, 0xa6d6c4, 0.6], sun: [0xfffbe8, 1.15], cloud: [0xffffff, 0xe0f4ff], flight: 0x3fb5c4, sea: '#2f8fb0' },
+  tropic: { top: 0x1fb5d9, bot: 0xffd6a8, fog: 0xffe0c0, hemi: [0xffffff, 0xf0b090, 0.6], sun: [0xfff2d8, 1.15], cloud: [0xffffff, 0xffe6d0], flight: 0x2fbf9f, sea: '#1f9fb0' },
+  afternoon: { top: 0x3a6fd8, bot: 0xffcf8a, fog: 0xffdcaa, hemi: [0xffffff, 0xd8a070, 0.6], sun: [0xffe2b0, 1.15], cloud: [0xfffaf2, 0xffe0bc], flight: 0xe58a4a, sea: '#c8743c' },
+  garden: { top: 0x46a8f0, bot: 0xd8ffc8, fog: 0xd8f5d0, hemi: [0xffffff, 0xa0d090, 0.6], sun: [0xfffbe0, 1.15], cloud: [0xffffff, 0xe6ffe0], flight: 0x5fbf4f, sea: '#4f9f5a' },
+  storm: { top: 0x2a3145, bot: 0x7a8398, fog: 0x7e8798, hemi: [0xd8dde8, 0x50566a, 0.7], sun: [0xc8d0e0, 0.85], cloud: [0xe6e9ef, 0x8a93a6], flight: 0x56607a, sea: '#3a4258' },
+  sunset: { top: 0x3a2a78, bot: 0xff8a5c, fog: 0xff9e78, hemi: [0xffe0d0, 0x704070, 0.6], sun: [0xffc090, 1.05], cloud: [0xfff0e8, 0xffb090], flight: 0xc84a6a, sea: '#7a3060' },
+  night: { top: 0x070b2a, bot: 0x2c3a78, fog: 0x1f2a5c, hemi: [0xaab8ff, 0x3a3060, 0.75], sun: [0xc8d4ff, 0.8], cloud: [0xe0e6ff, 0x5a64a8], flight: 0x4a54a8, sea: '#141c48', stars: true },
+  airshow: { top: 0x1f6ff0, bot: 0xb8e2ff, fog: 0xc6e8ff, hemi: [0xffffff, 0x9fb8e0, 0.6], sun: [0xffffff, 1.15], cloud: [0xffffff, 0xd8ecff], flight: 0xe8505a, sea: '#2a62b8' },
+  cosmic: { top: 0x1c0a3a, bot: 0x8a3fa8, fog: 0x5a2a7a, hemi: [0xffd0ff, 0x402060, 0.8], sun: [0xffd8f8, 0.85], cloud: [0xf8eaff, 0xa060c8], flight: 0x8a4ac0, sea: '#3a1660', stars: true },
+  witch: { top: 0x12082a, bot: 0x3f6a4a, fog: 0x2a3a3a, hemi: [0xd8ffd0, 0x302040, 0.8], sun: [0xd8ffd8, 0.85], cloud: [0xeaf6ea, 0x60a070], flight: 0x6a3a9a, sea: '#1a2a24', stars: true },
+  space: { top: 0x000000, bot: 0x101a40, fog: 0x0a1030, hemi: [0xd0e0ff, 0x202040, 0.8], sun: [0xffffff, 1.0], cloud: [0xe8eeff, 0x6070c0], flight: 0x3a4a8a, sea: '#1a3a8a', stars: true },
+  thunder: { top: 0x1a1030, bot: 0x5a4a8a, fog: 0x4a3f70, hemi: [0xe0d8ff, 0x302050, 0.75], sun: [0xd8d0ff, 0.9], cloud: [0xeee8ff, 0x8070c0], flight: 0x2c4bd1, sea: '#241a48', stars: true },
+  gold: { top: 0xff9f2f, bot: 0xffe9a8, fog: 0xffe6a8, hemi: [0xffffff, 0xd8a860, 0.65], sun: [0xfff2d0, 1.15], cloud: [0xfffaf0, 0xffe6a8], flight: 0xe8a32a, sea: '#d08a2a' },
 };
 const ITEMS = [
   { id: 'life', icon: '🥚', name: 'Extra Egg', desc: '+1 life. An egg-stra chance!', price: 25, max: 9 },
@@ -47,10 +63,17 @@ const DODO = {
     'Welcome, welcome! The Dodo Dollar Store, where every feather is a dollar and every dollar is a feather!',
     'Ah, Charlotte! Back again! They say dodos are extinct. Pfft. I\'m just very good at hiding.',
     'Step right up! Finest powerups this side of the stratosphere. Prices in feathers, of course.',
+    'Flamingos, eh? Show-offs. Standing on one leg, as if that\'s hard. I do it all the time. Watch. ...Okay, it\'s hard.',
     'Charlotte! You look windswept. Splendid. Windswept customers buy more shields.',
+    'Hummingbirds! Tiny, fast, and VERY rude. They never buy anything.',
+    'Back from the storm! Your feathers are standing straight up. Very fashionable.',
+    'Ah, sunset. The best time to shop. Also the best time for a nap. Mostly shopping, though.',
     'Hello again, long-legs! The Macaroni Penguin is getting closer. Can you feel the fishy glow?',
+    'An air show next! Loud planes, loud crowds. Dodo prefers a quiet shop. Like this one. With you in it. Buying things.',
     'Ooh, a returning customer! Dodo\'s favorite kind. Well, after the kind with lots of feathers.',
-    'Almost there, Charlotte! Even a mythical dodo gets goosebumps up this high.',
+    'Witches and flying carpets! I sold a carpet a shield once. It still owes me three feathers.',
+    'Space?! Charlotte, you are higher than any ostrich in history. Need a helmet? I don\'t sell helmets. Buy a shield.',
+    'Last stop before the Macaroni Penguin! Even a mythical dodo gets goosebumps up this high. Good luck, friend.',
   ],
   buy: ['Excellent choice!', 'Pleasure doing business!', 'Ka-ching! Er... ka-FEATHER!', 'A classic! Use it wisely.', 'Sold, to the ostrich in the bandana!'],
   poor: ['Hmm, you\'re a few feathers short, my friend.', 'No feathers, no deal! A dodo\'s gotta eat.', 'Collect more feathers out there and come back!'],
@@ -179,12 +202,12 @@ function seaTexture(col) {
   const t = new T.CanvasTexture(c); t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(10, 10); t.encoding = T.sRGBEncoding; return t;
 }
 const sea = new T.Mesh(new T.PlaneGeometry(800, 800), new T.MeshBasicMaterial({ color: 0xffffff }));
-sea.rotation.x = -Math.PI / 2; sea.position.y = -26; scene.add(sea);
+sea.rotation.x = -Math.PI / 2; sea.position.y = -34; scene.add(sea);
 // wind arrows texture
 const windTex = (() => {
   const c = document.createElement('canvas'); c.width = 128; c.height = 64; const x = c.getContext('2d');
-  x.fillStyle = '#d9f4ff'; x.fillRect(0, 0, 128, 64);
-  x.strokeStyle = '#7fd0f5'; x.lineWidth = 9; x.lineCap = 'round'; x.lineJoin = 'round';
+  x.fillStyle = '#c4ecff'; x.fillRect(0, 0, 128, 64);
+  x.strokeStyle = '#1f8fe0'; x.lineWidth = 9; x.lineCap = 'round'; x.lineJoin = 'round';
   [24, 84].forEach(px => { x.beginPath(); x.moveTo(px, 14); x.moveTo(px, 14); x.lineTo(px + 18, 32); x.lineTo(px, 50); x.stroke(); });
   const t = new T.CanvasTexture(c); t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(15, 1); t.encoding = T.sRGBEncoding; return t;
 })();
@@ -192,17 +215,17 @@ const windTex = (() => {
 const runwayTex = (() => {
   const c = document.createElement('canvas'); c.width = 128; c.height = 64; const x = c.getContext('2d');
   x.fillStyle = '#ffffff'; x.fillRect(0, 0, 128, 64);
-  x.fillStyle = 'rgba(255,255,255,1)';
-  x.fillStyle = '#e9eefc'; x.fillRect(0, 0, 128, 6); x.fillRect(0, 58, 128, 6);
-  x.fillStyle = '#ffffff'; x.fillRect(10, 28, 52, 8); x.fillRect(74, 28, 52, 8);
+  x.fillStyle = '#c9cde0'; x.fillRect(0, 0, 128, 7); x.fillRect(0, 57, 128, 7);
+  x.fillStyle = '#ffffff'; x.globalAlpha = 0.85; x.fillRect(10, 27, 50, 10); x.fillRect(74, 27, 50, 10); x.globalAlpha = 1;
   const t = new T.CanvasTexture(c); t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(15, 1); t.encoding = T.sRGBEncoding; return t;
-})();
+})()
 
 /* ================================================================ state */
 const rnd = (a, b) => a + Math.random() * (b - a);
 const rint = (a, b) => Math.floor(rnd(a, b + 1));
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const rowZ = r => -r * TILE;
+const diff = idx => idx / (LEVELS.length - 1) * 7; // 0..7 difficulty used for gaps and lengths
 const snapX = x => Math.max(-XMAX, Math.min(XMAX, Math.round(x / TILE) * TILE));
 
 let state = 'title';         // title | play | clear | store | ending | over
@@ -215,10 +238,10 @@ let levelIdx = 0, levelTime = 0, time = 0, hazScale = 1, slowT = 0, shake = 0;
 let run = null;
 let booth = null, dodoNpc = null, penguin = null, bootCloud = null;
 const P = { x: 0, z: 0, y: 0, row: 0, maxRow: 0, hop: null, queued: null, riding: null, ox: 0, dead: null, invuln: 0, face: 0, checkpoint: { row: 0, x: 0 }, flying: false };
-const charlotte = CM.charlotte(); scene.add(charlotte);
+const charlotte = CM.outline(CM.charlotte(), 0.035); scene.add(charlotte);
 const shieldBubble = new T.Mesh(new T.SphereGeometry(1.5, 24, 16), new T.MeshBasicMaterial({ color: 0x9fe3ff, transparent: true, opacity: 0.22, depthWrite: false }));
 shieldBubble.position.y = 1.5; charlotte.add(shieldBubble);
-const mats = { cloud: null, flight: null, storm: null, wind: null, goal: null };
+const mats = { cloud: null, flight: null, storm: null, wind: null, goal: null, poof: null };
 
 function newRun() {
   return { level: 0, lives: 3, feathers: TEST ? 500 : 0, score: 0, shield: 0, boots: 0, slowmo: 0, superhop: 0, magnet: 0, double: 0, visits: 0 };
@@ -233,15 +256,16 @@ function disposeWorld() {
 }
 function makeMats(th) {
   const cloudEm = new T.Color(th.cloud[1]);
-  mats.cloud = new T.MeshToonMaterial({ color: th.cloud[0], emissive: cloudEm, emissiveIntensity: 0.18, gradientMap: CM.mat(0xffffff).gradientMap });
-  mats.flight = new T.MeshToonMaterial({ color: th.flight, map: runwayTex, emissive: cloudEm, emissiveIntensity: 0.12, gradientMap: mats.cloud.gradientMap });
+  mats.cloud = new T.MeshToonMaterial({ color: th.cloud[0], emissive: cloudEm, emissiveIntensity: 0.1, gradientMap: CM.mat(0xffffff).gradientMap });
+  mats.flight = new T.MeshToonMaterial({ color: th.flight, map: runwayTex, emissive: th.flight, emissiveIntensity: 0.1, gradientMap: mats.cloud.gradientMap });
   mats.storm = new T.MeshToonMaterial({ color: 0x5c6274, emissive: 0x2a2f3c, emissiveIntensity: 0.3, gradientMap: mats.cloud.gradientMap });
   mats.wind = new T.MeshToonMaterial({ color: 0xffffff, map: windTex, emissive: 0x335566, emissiveIntensity: 0.15, gradientMap: mats.cloud.gradientMap });
+  mats.poof = new T.MeshToonMaterial({ color: 0xffd6f4, emissive: 0xff8fd0, emissiveIntensity: 0.15, gradientMap: mats.cloud.gradientMap });
   mats.goal = new T.MeshToonMaterial({ color: 0xfff3c4, emissive: 0xffd76a, emissiveIntensity: 0.3, gradientMap: mats.cloud.gradientMap });
 }
 function applyTheme(th) {
   skyMat.uniforms.top.value.set(th.top); skyMat.uniforms.bot.value.set(th.bot);
-  scene.fog = new T.Fog(th.fog, 55, 140);
+  scene.fog = new T.Fog(th.fog, 70, 170);
   hemi.color.set(th.hemi[0]); hemi.groundColor.set(th.hemi[1]); hemi.intensity = th.hemi[2];
   sun.color.set(th.sun[0]); sun.intensity = th.sun[1];
   stars.visible = !!th.stars;
@@ -253,7 +277,7 @@ function applyTheme(th) {
 function buildLevel(idx) {
   disposeWorld();
   levelIdx = idx;
-  const L = LEVELS[idx], th = THEMES[L.theme];
+  const L = LEVELS[idx], th = THEMES[L.theme], D = diff(idx);
   applyTheme(th); makeMats(th);
   world = new T.Group(); scene.add(world);
   rows = []; feathersAll = [];
@@ -268,17 +292,18 @@ function buildLevel(idx) {
     let roll = Math.random() * tot, type = types[0];
     for (const k of types) { roll -= L.lanes[k]; if (roll <= 0) { type = k; break; } }
     if (type === prevType && type !== 'flight' && Math.random() < 0.6) type = 'flight';
-    let n = type === 'flight' ? rint(L.chunk[0], L.chunk[1]) : type === 'drift' ? rint(1, idx >= 3 ? 3 : 2) : rint(1, 2);
+    let n = type === 'flight' ? rint(L.chunk[0], L.chunk[1]) : type === 'drift' ? rint(1, D >= 3 ? 3 : 2) : rint(1, 2);
     for (let k = 0; k < n && rows.length < L.rows; k++) { lastDir = -lastDir; add(type, { dir: lastDir }); }
     prevType = type;
-    if (!(idx >= 4 && Math.random() < 0.25)) add('safe');
+    if (!(D >= 4 && Math.random() < 0.25)) add('safe');
   }
   goalRow = rows.length;
   for (let i = 0; i < 6; i++) add('goal');
 
   rows.forEach(r => {
     const prog = Math.min(1, r.i / L.rows);
-    if (r.type === 'drift') return buildDrift(r, L, idx, prog);
+    if (r.type === 'drift') return buildDrift(r, L, D, prog);
+    if (r.type === 'poof') { posts.push(r.z); return buildPoof(r, L); }
     // solid floor
     const m = r.type === 'flight' ? mats.flight : r.type === 'storm' ? mats.storm : r.type === 'wind' ? mats.wind : r.type === 'goal' ? mats.goal : mats.cloud;
     const floor = new T.Mesh(new T.BoxGeometry(30, 0.6, 1.98), m);
@@ -288,8 +313,8 @@ function buildLevel(idx) {
       if (r.type !== 'goal') puffMats.push([x + 0.5, -0.22, r.z - 0.92, rnd(0.4, 0.55)]);
     }
     if (r.type !== 'goal') posts.push(r.z);
-    if (r.type === 'safe') buildSafe(r, idx);
-    else if (r.type === 'flight') buildFlight(r, L, idx, prog);
+    if (r.type === 'safe') buildSafe(r, D);
+    else if (r.type === 'flight') buildFlight(r, L, D, prog);
     else if (r.type === 'wind') { r.wind = r.opt.dir * rnd(2.0, 3.2) * L.speed; if (r.opt.dir < 0) floor.rotation.y = Math.PI; maybeFeather(r, 0.3); }
     else if (r.type === 'storm') buildStorm(r, L);
   });
@@ -312,10 +337,10 @@ function buildLevel(idx) {
   booth = dodoNpc = penguin = null;
   if (idx < LEVELS.length - 1) {
     booth = CM.storeBooth(); booth.position.set(0, 0, gz); booth.rotation.y = 0; world.add(booth);
-    dodoNpc = CM.dodo(); dodoNpc.position.set(0, 0, gz - 0.9); dodoNpc.rotation.y = Math.PI; world.add(dodoNpc);
+    dodoNpc = CM.outline(CM.dodo()); dodoNpc.position.set(0, 0, gz - 0.9); dodoNpc.rotation.y = Math.PI; world.add(dodoNpc);
   } else {
     const th2 = CM.throne(); th2.position.set(0, 0, gz - 1); world.add(th2);
-    penguin = CM.macaroniPenguin(); penguin.position.set(0, 1.4, gz - 1); penguin.rotation.y = Math.PI; penguin.scale.setScalar(1.25); world.add(penguin);
+    penguin = CM.outline(CM.macaroniPenguin(), 0.04); penguin.position.set(0, 1.4, gz - 1); penguin.rotation.y = Math.PI; penguin.scale.setScalar(1.25); world.add(penguin);
     const beam = new T.Mesh(new T.CylinderGeometry(3, 4, 60, 24, 1, true), new T.MeshBasicMaterial({ color: 0xfff3b0, transparent: true, opacity: 0.18, depthWrite: false, side: T.DoubleSide }));
     beam.position.set(0, 30, gz - 1); world.add(beam);
   }
@@ -328,7 +353,7 @@ function maybeFeather(r, chance, xs) {
   const c = pick(cols); addFeather(r, c * TILE, Math.random() < 0.1);
 }
 function addFeather(r, x, gold, parent) {
-  const m = CM.feather(gold);
+  const m = CM.outline(CM.feather(gold), 0.035);
   const f = { mesh: m, row: r.i, x, gold, parent: parent || null, taken: false, ph: Math.random() * 6 };
   if (parent) { m.position.set(x, 0.9, 0); parent.mesh.add(m); } else { m.position.set(x, 0.9, r.z); world.add(m); }
   feathersAll.push(f);
@@ -354,13 +379,13 @@ function buildFlight(r, L, idx, prog) {
   const off = rnd(0, 2 * W);
   r.dir = r.opt.dir; r.hazType = type;
   for (let i = 0; i < n; i++) {
-    const m = def.make();
+    const m = CM.outline(def.make());
     const x = ((off + i * (2 * W / n) + rnd(-1, 1)) % (2 * W)) - W;
     m.position.set(x, def.y, r.z);
     if (r.dir < 0) m.rotation.y = Math.PI;
-    m.traverse(o => { if (o.isMesh) o.castShadow = true; });
+    m.traverse(o => { if (o.isMesh && !o.userData.isOutline) o.castShadow = true; });
     world.add(m);
-    r.haz.push({ mesh: m, x, hw: def.hw, speed, def, ph: Math.random() * 6, ufo: !!m.userData.ufo, bob: m.userData.bob || 0 });
+    r.haz.push({ mesh: m, x, hw: def.hw, speed, def, ph: Math.random() * 6, ufo: !!(m.userData.ufo || m.userData.erratic), bob: m.userData.bob || 0 });
   }
   maybeFeather(r, 0.35);
 }
@@ -378,6 +403,31 @@ function buildDrift(r, L, idx, prog) {
     r.puffs.push(p);
     if (Math.random() < 0.3) addFeather(r, rnd(-hw + 0.6, hw - 0.6), Math.random() < 0.12, p);
     x += 2 * hw + rnd(2.2, 4.2 + idx * 0.25);
+  }
+}
+// Poof clouds: one cloud per column; neighbours take turns vanishing so there is always a way across.
+function buildPoof(r, L) {
+  r.poof = { T: 3.6 / Math.sqrt(L.speed), t: rnd(0, 3), tiles: [] };
+  for (let c = -5; c <= 5; c++) {
+    const m = CM.puffRaft(1, mats.poof); m.scale.set(0.95, 1, 1.1);
+    m.position.set(c * TILE, 0, r.z); world.add(m);
+    r.poof.tiles.push({ c, m, ph: ((c + 5) % 2) * 0.5, solid: true });
+  }
+  maybeFeather(r, 0.4);
+}
+function poofSolid(r, x) {
+  const t = r.poof.tiles.find(t => t.c === Math.round(x / TILE));
+  return !!t && t.solid;
+}
+function updatePoof(r, dt) {
+  const P0 = r.poof; P0.t += dt;
+  for (const t of P0.tiles) {
+    const u = ((P0.t / P0.T) + t.ph) % 1;
+    t.solid = u < 0.8;
+    if (u < 0.6) { t.m.visible = true; t.m.scale.set(0.95, 1, 1.1); }
+    else if (u < 0.8) { t.m.visible = Math.floor(u * 60) % 2 === 0 || u < 0.66; const k = 1 - (u - 0.6) * 2; t.m.scale.set(0.95 * k, 1, 1.1 * k); }
+    else { t.m.visible = false; }
+    if (u < 0.05) t.m.scale.setScalar(0.4 + u * 12);
   }
 }
 function buildStorm(r, L) {
@@ -502,6 +552,7 @@ function landed() {
     if (p) { P.riding = p; P.ox = Math.max(-p.hw + 0.3, Math.min(p.hw - 0.3, P.x - p.x)); p.squish = 0.25; }
     else { fall(); return; }
   }
+  if (row.type === 'poof' && !poofSolid(row, P.x)) { fall(); return; }
   if (row.type === 'safe') P.checkpoint = { row: P.row, x: P.x };
   if (row.type === 'goal' && P.row >= goalRow) { levelClear(); return; }
   collectAt();
@@ -593,6 +644,7 @@ function updateWorld(dt, real) {
       p.mesh.position.y = -Math.sin(p.squish * 12) * p.squish * 0.6 + Math.sin(time * 1.5 + p.x * 0.2) * 0.04;
     }
     if (r.storm) updateStorm(r, dt);
+    if (r.poof) updatePoof(r, dt);
   }
   for (const f of feathersAll) if (!f.taken) { f.mesh.rotation.y = time * 2.5 + f.ph; f.mesh.position.y = 0.95 + Math.sin(time * 3 + f.ph) * 0.15; }
   if (dodoNpc) dodoNpc.userData.anim(time);
@@ -656,6 +708,7 @@ function updatePlayer(dt) {
     if (Math.abs(P.x) > XMAX + 1.6) { leaveRide(); fall(); return; }
   } else {
     const row = rows[P.row];
+    if (row && row.type === 'poof' && !poofSolid(row, P.x)) { burst(P.x, 0.2, P.z, [0xffd6f4, 0xffffff], 10, 4, 0.2, 2); fall(); return; }
     if (row && row.type === 'wind') {
       P.x += row.wind * dt * hazScale;
       if (Math.abs(P.x) > XMAX + 1.0) { fall(); return; }
