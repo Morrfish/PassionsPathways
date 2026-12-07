@@ -383,6 +383,14 @@ function download(filename, text, type){
   return Promise.resolve();
 }
 
+// The cover is stored as a data: address; turn it into a real picture file.
+function coverBlob(){
+  var parts = S.cover.image.split(','), bin = atob(parts[1]), bytes = new Uint8Array(bin.length);
+  for (var i=0;i<bin.length;i++) bytes[i] = bin.charCodeAt(i);
+  return new Blob([bytes], {type:'image/jpeg'});
+}
+function downloadCover(){ if (S.cover.image) download(fileBase()+'-cover.jpg', coverBlob(), 'image/jpeg'); }
+
 // ---- small building blocks -------------------------------------------
 function field(label, hint, value, oninput, opts){
   opts = opts || {};
@@ -590,7 +598,9 @@ function stepCover(){
   var c = S.cover;
   var prompt = h('pre', {class:'prompt'});
   var pic = h('div');
+  var bDown = h('button', {class:'primary', text:'Download my cover', onclick:downloadCover});
   function drawPic(){
+    bDown.hidden = !c.image;
     pic.textContent = '';
     pic.append(c.image ? h('img', {class:'cover', src:c.image, alt:'Your album cover'}) : h('div', {class:'cover', text:'Your finished cover will show here'}));
   }
@@ -639,6 +649,7 @@ function stepCover(){
         h('div', {}, [
           pic, file,
           h('div', {class:'row', style:'margin-top:8px'}, [
+            bDown,
             h('button', {text:'Use my own picture', onclick:function(){ file.click(); }}),
             h('button', {class:'small danger', text:'Remove', onclick:function(){ c.image=''; save(); drawPic(); refresh(); }})
           ]),
@@ -713,6 +724,7 @@ function stepFinish(){
         IN_CLAUDE ? h('button', {class:'primary', text:'Download album page', onclick:function(){ download(fileBase()+'.html', sheetPage(sheet), 'text/html'); }})
                   : h('button', {class:'primary', text:'Print or save as PDF', onclick:function(){ window.print(); }}),
         h('button', {text:'Save to file', onclick:saveFile}),
+        S.cover.image ? h('button', {text:'Download my cover', onclick:downloadCover}) : null,
         h('span', {style:'flex:1'}),
         h('button', {class:'small danger', text:'Start a new album', onclick:function(){
           ask({title:'Start a new album?', text:'This erases the whole album on your screen. Save to file first if you want to keep it.', ok:'Erase and start over', danger:true}).then(function(yes){
