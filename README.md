@@ -4,7 +4,8 @@
 - [AI Studio](ai-studio/): students build web apps with Claude using the class's API credits, with teacher-set limits, a live preview and teacher-approved downloads. Setup: [SETUP.md](ai-studio/SETUP.md).
 - [Bot Assembly Shop](bot-shop/) — build a robot and drive it through obstacle courses.
 - [Robot Code Arcade](robot-arcade/) — program a claw machine, a construction crane and a Mars rover with simple code.
-- [Album Studio](album-studio/) — plan an album: theme, song lyrics and style tags for Suno, cover prompt and tracklist.
+- [Album Studio](album-studio/) — plan an album: theme, song lyrics and style tags for Suno, cover prompt and tracklist. Students download their Suno songs as MP3s in Step 5.
+- [Suno Downloader](suno-downloader/): paste a Suno song link and save it as an MP3, with no download limit. Also saves the video and cover art, and takes playlist links or many links at once.
 - [Pathway CAD](cad-studio/): a student 3D part modeler (sketch, extrude, revolve, holes, fillets, patterns) that exports STL for 3D printing. Also builds as a Windows app.
 - [Anime Squad](anime-squad/): make anime-character bots, give them jobs and talk to them. Builds as an Android app and a Windows app.
 - [Elephantman Destroys the World](elephantman/): a 3D smash-'em-up. Play as Elephantman, a green giant on an elephant's body: smash buildings, throw cars, make Car Fists and fight police, the army and four bosses across six levels, with a story, an upgrade shop and Xbox controller support.
