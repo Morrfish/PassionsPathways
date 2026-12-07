@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Charlotte the Ostrich</title>
+<meta name="description" content="Hop Charlotte the Ostrich across the clouds, dodge birds, planes, balloons and UFOs, shop at the Dodo Dollar Store, and reach the Macaroni Penguin who can teach her to fly.">
+<link rel="icon" href="ui/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1d1a3a;--pink:#ff5fa2;--coral:#f2735e;--sun:#ffc93c;--cream:#fff6e6;--sky:#5aa8ff;--mint:#3fd6a8;--purple:#7c4dff;--font:'Fredoka','Trebuchet MS',system-ui,sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#9cc8ff;font-family:var(--font);color:var(--ink);user-select:none;-webkit-user-select:none;touch-action:none}
+#game canvas{display:block}
+button{font:inherit;cursor:pointer;color:inherit;border:0}
+.hide{display:none!important}
+.btn{background:linear-gradient(#ffd75e,#ffb020);border:4px solid var(--ink);border-radius:18px;padding:10px 26px;font-size:22px;font-weight:700;box-shadow:0 5px 0 var(--ink);transition:transform .08s}
+.btn:hover{transform:translateY(-2px)}.btn:active{transform:translateY(3px);box-shadow:0 2px 0 var(--ink)}
+.btn.pink{background:linear-gradient(#ff8cc0,#ff4f9a);color:#fff}
+.btn.blue{background:linear-gradient(#8fd0ff,#3c9bff);color:#fff}
+.btn.small{font-size:17px;padding:7px 16px;border-width:3px;border-radius:14px}
+.screen{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:14px;padding:16px}
+.card{background:var(--cream);border:5px solid var(--ink);border-radius:28px;box-shadow:0 8px 0 rgba(29,26,58,.85);padding:22px 26px;max-width:640px;width:100%}
+h2{margin:0 0 8px;font-size:32px}
+
+/* title */
+#title{background:linear-gradient(rgba(255,255,255,0) 40%,rgba(255,230,240,.6))}
+#title .logo{width:min(560px,86vw);max-height:56vh;object-fit:contain;filter:drop-shadow(0 8px 0 rgba(29,26,58,.25));animation:bob 3s ease-in-out infinite}
+#title .tag{font-size:clamp(16px,2.6vw,22px);font-weight:600;background:rgba(255,255,255,.85);padding:6px 18px;border-radius:99px;border:3px solid var(--ink);text-align:center}
+#title .row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+#best{font-weight:600;background:rgba(255,255,255,.7);padding:3px 14px;border-radius:99px}
+#best:empty{display:none}
+@keyframes bob{50%{transform:translateY(-10px) rotate(-1deg)}}
+
+/* story */
+#story .card{text-align:center}
+.art{height:190px;margin:0 auto 10px;background:no-repeat center/contain}
+.art.charlotte{background-image:url(ui/favicon.png);height:170px}
+.art.penguin{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 220'%3E%3Cellipse cx='100' cy='120' rx='95' ry='95' fill='%23fff3b0' opacity='.6'/%3E%3Cellipse cx='100' cy='150' rx='58' ry='65' fill='%231b1e2b'/%3E%3Cellipse cx='100' cy='160' rx='42' ry='52' fill='%23fff'/%3E%3Ccircle cx='100' cy='80' r='40' fill='%231b1e2b'/%3E%3Cpath d='M78 62 Q60 30 30 36 Q58 46 70 70Z' fill='%23ffb020'/%3E%3Cpath d='M122 62 Q140 30 170 36 Q142 46 130 70Z' fill='%23ffb020'/%3E%3Cpath d='M84 58 Q72 22 46 18 Q70 34 78 64Z' fill='%23ffd23f'/%3E%3Cpath d='M116 58 Q128 22 154 18 Q130 34 122 64Z' fill='%23ffd23f'/%3E%3Ccircle cx='86' cy='80' r='7' fill='%23ff3b3b'/%3E%3Ccircle cx='114' cy='80' r='7' fill='%23ff3b3b'/%3E%3Cpath d='M88 94 Q100 120 112 94Z' fill='%23d8582b'/%3E%3Cellipse cx='100' cy='26' rx='26' ry='7' fill='none' stroke='%23ffd23f' stroke-width='5'/%3E%3Cellipse cx='78' cy='212' rx='16' ry='6' fill='%23f29db0'/%3E%3Cellipse cx='122' cy='212' rx='16' ry='6' fill='%23f29db0'/%3E%3C/svg%3E")}
+.art.dodo{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 220'%3E%3Cellipse cx='95' cy='145' rx='62' ry='55' fill='%238d9bb5'/%3E%3Cellipse cx='80' cy='155' rx='34' ry='36' fill='%23c4cfdf'/%3E%3Ccircle cx='160' cy='130' r='14' fill='%23fff'/%3E%3Ccircle cx='166' cy='116' r='12' fill='%23fff'/%3E%3Crect x='72' y='196' width='8' height='18' fill='%23f2c84b'/%3E%3Crect x='108' y='196' width='8' height='18' fill='%23f2c84b'/%3E%3Ccircle cx='80' cy='82' r='34' fill='%238d9bb5'/%3E%3Cpath d='M50 82 Q14 80 10 102 Q16 116 30 106 Q40 96 58 96Z' fill='%23d9c46a'/%3E%3Cpath d='M10 102 Q16 116 30 106 Q20 104 18 96Z' fill='%239aad55'/%3E%3Ccircle cx='68' cy='76' r='9' fill='%23fff'/%3E%3Ccircle cx='65' cy='77' r='5' fill='%23111'/%3E%3Crect x='60' y='24' width='44' height='30' rx='3' fill='%232b2340'/%3E%3Crect x='50' y='50' width='64' height='8' rx='4' fill='%232b2340'/%3E%3Crect x='60' y='44' width='44' height='6' fill='%23ffcc2e'/%3E%3Cpath d='M70 118 L56 110 L56 126Z M70 118 L84 110 L84 126Z' fill='%233fb68b'/%3E%3C/svg%3E")}
+.art.sky{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 200'%3E%3Ctext x='20' y='60' font-size='44'%3E%F0%9F%90%A6%3C/text%3E%3Ctext x='120' y='50' font-size='50'%3E%E2%9C%88%EF%B8%8F%3C/text%3E%3Ctext x='220' y='70' font-size='44'%3E%F0%9F%8E%88%3C/text%3E%3Ctext x='40' y='150' font-size='50'%3E%F0%9F%9B%B8%3C/text%3E%3Ctext x='140' y='140' font-size='44'%3E%F0%9F%90%89%3C/text%3E%3Ctext x='225' y='160' font-size='44'%3E%F0%9F%9A%81%3C/text%3E%3C/svg%3E")}
+#storyText{font-size:20px;line-height:1.45;min-height:90px}
+#storyDots{display:flex;gap:8px;justify-content:center;margin:12px 0}
+#storyDots i{width:12px;height:12px;border-radius:50%;background:#d9cfe0;border:2px solid var(--ink)}
+#storyDots i.on{background:var(--pink)}
+#story .row{display:flex;justify-content:space-between;align-items:center}
+.link{background:none;text-decoration:underline;font-size:16px;opacity:.7}
+
+/* how */
+#how ul{margin:0;padding-left:20px;font-size:17px;line-height:1.55}
+#how .keys{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:17px;margin:8px 0 12px}
+kbd{background:#fff;border:2px solid var(--ink);border-bottom-width:4px;border-radius:8px;padding:0 7px;font:inherit;font-weight:700;font-size:15px}
+
+/* HUD */
+#hud{position:fixed;inset:0;pointer-events:none;z-index:10}
+.pill{background:rgba(255,255,255,.92);border:3px solid var(--ink);border-radius:16px;box-shadow:0 4px 0 rgba(29,26,58,.6);font-weight:700}
+#stats{position:absolute;top:10px;left:10px;display:flex;flex-direction:column;gap:6px}
+#stats .pill{padding:3px 12px;font-size:20px;display:flex;gap:6px;align-items:center}
+#hPass{display:flex;gap:6px;font-size:18px;font-weight:700}
+#hPass span{background:rgba(255,255,255,.9);border:2px solid var(--ink);border-radius:10px;padding:0 6px}
+#top{position:absolute;top:10px;left:50%;transform:translateX(-50%);width:min(440px,50vw);text-align:center}
+#hLevel{font-weight:700;font-size:17px;color:#fff;text-shadow:0 2px 0 var(--ink),2px 0 0 var(--ink),-2px 0 0 var(--ink),0 -2px 0 var(--ink)}
+#pBar{position:relative;height:16px;border-radius:99px;background:rgba(255,255,255,.8);border:3px solid var(--ink);margin-top:4px}
+#pFill{height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#ff8cc0,#ffc93c)}
+#pChar{position:absolute;top:50%;left:0;width:30px;height:30px;transform:translate(-50%,-50%);background:url(ui/favicon.png) center/contain no-repeat}
+#pGoal{position:absolute;right:-14px;top:50%;transform:translateY(-50%);font-size:24px}
+#rightBtns{position:absolute;top:10px;right:10px;display:flex;gap:8px;pointer-events:auto}
+.ibtn{width:46px;height:46px;border-radius:14px;font-size:22px;background:rgba(255,255,255,.92);border:3px solid var(--ink);box-shadow:0 4px 0 rgba(29,26,58,.6)}
+#powers{position:absolute;left:10px;bottom:12px;display:flex;gap:10px;pointer-events:auto}
+.pw{position:relative;width:72px;height:72px;border-radius:20px;font-size:32px;background:linear-gradient(#fff,#ffe9f3);border:4px solid var(--ink);box-shadow:0 5px 0 var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
+.pw small{font-size:11px;font-weight:700;margin-top:3px}
+.pw b{position:absolute;top:-10px;right:-10px;background:var(--pink);color:#fff;border:3px solid var(--ink);border-radius:99px;min-width:28px;height:28px;font-size:15px;display:flex;align-items:center;justify-content:center}
+.pw kbd{position:absolute;top:-10px;left:-8px;font-size:12px;padding:0 5px}
+.pw.dim{opacity:.45}
+body.touch .pw kbd{display:none}
+#dpad{position:absolute;right:14px;bottom:14px;display:none;grid-template-columns:repeat(3,64px);grid-template-rows:repeat(2,60px);gap:6px;pointer-events:auto}
+body.touch #dpad{display:grid}
+#dpad button{border-radius:16px;font-size:26px;background:rgba(255,255,255,.85);border:3px solid var(--ink);box-shadow:0 4px 0 rgba(29,26,58,.6)}
+#dpad [data-hop=f]{grid-column:2;grid-row:1}#dpad [data-hop=l]{grid-column:1;grid-row:2}#dpad [data-hop=b]{grid-column:2;grid-row:2}#dpad [data-hop=r]{grid-column:3;grid-row:2}
+#banner{position:absolute;top:22%;left:50%;transform:translateX(-50%);text-align:center;animation:bannerIn 3.8s ease forwards;width:min(640px,92vw)}
+#banner .lv{display:inline-block;background:var(--ink);color:#fff;border-radius:99px;padding:2px 16px;font-weight:600;font-size:18px}
+#banner .nm{font-size:clamp(34px,6vw,58px);font-weight:700;color:#ffd23f;text-shadow:0 4px 0 var(--ink),3px 0 0 var(--ink),-3px 0 0 var(--ink),0 -3px 0 var(--ink),0 8px 0 rgba(0,0,0,.2)}
+#banner .new{margin-top:6px;display:inline-block;background:rgba(255,255,255,.92);border:3px solid var(--ink);border-radius:14px;padding:3px 14px;font-weight:600;font-size:17px}
+@keyframes bannerIn{0%{opacity:0;transform:translate(-50%,-30px) scale(.8)}10%{opacity:1;transform:translate(-50%,0) scale(1)}85%{opacity:1}100%{opacity:0}}
+#msg{position:absolute;top:40%;left:50%;transform:translate(-50%,-50%);font-size:clamp(30px,5vw,50px);font-weight:700;color:#fff;text-shadow:0 4px 0 var(--ink),3px 0 0 var(--ink),-3px 0 0 var(--ink),0 -3px 0 var(--ink);white-space:nowrap;animation:pop .4s ease}
+@keyframes pop{0%{transform:translate(-50%,-50%) scale(.3)}70%{transform:translate(-50%,-50%) scale(1.15)}}
+#toast{position:absolute;bottom:100px;left:50%;transform:translateX(-50%);font-weight:700;font-size:20px;padding:6px 18px}
+.pop{position:fixed;z-index:15;pointer-events:none;font-weight:700;font-size:24px;transform:translate(-50%,-50%);text-shadow:0 2px 0 var(--ink),2px 0 0 var(--ink),-2px 0 0 var(--ink),0 -2px 0 var(--ink);animation:rise .9s ease-out forwards}
+@keyframes rise{to{transform:translate(-50%,-160%);opacity:0}}
+#flash{position:fixed;inset:0;background:#fffbe0;opacity:0;pointer-events:none;z-index:9}
+#flash.on{animation:fl .35s ease-out}
+@keyframes fl{0%{opacity:.75}100%{opacity:0}}
+body.slowmo #game{filter:saturate(.6) hue-rotate(-15deg) brightness(1.05)}
+
+/* store */
+#store{background:rgba(40,20,80,.35)}
+#store .card{max-width:860px;display:grid;grid-template-columns:200px 1fr;gap:18px;max-height:96vh;overflow:auto;padding:18px}
+#store h2{grid-column:1/-1;margin:0;text-align:center;font-size:clamp(26px,4vw,38px);color:var(--purple)}
+.dodoBox{display:flex;flex-direction:column;align-items:center;gap:10px}
+.dodoBox .art{width:180px;height:190px;margin:0}
+#dodoSay{position:relative;background:#fff;border:3px solid var(--ink);border-radius:18px;padding:10px 12px;font-size:16px;font-weight:500;line-height:1.35;animation:pop2 .3s ease}
+#dodoSay:before{content:'';position:absolute;top:-14px;left:50%;border:12px solid transparent;border-bottom-color:var(--ink);border-top:0;transform:translateX(-50%)}
+@keyframes pop2{0%{transform:scale(.9)}}
+.wallet{font-size:24px;font-weight:700;background:var(--sun);border:3px solid var(--ink);border-radius:99px;padding:3px 16px}
+#storeGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.item{display:grid;grid-template-columns:46px 1fr;grid-template-rows:auto auto;gap:4px 10px;background:#fff;border:3px solid var(--ink);border-radius:16px;padding:9px}
+.item .ic{font-size:36px;grid-row:1/3;align-self:center;text-align:center}
+.item .nm{font-weight:700;font-size:17px}
+.item .own{font-size:13px;font-weight:600;background:#efe7ff;border-radius:99px;padding:1px 8px;margin-left:4px;white-space:nowrap}
+.item .ds{font-size:14px;line-height:1.3;opacity:.85}
+.item .buy{grid-column:2;justify-self:start;background:linear-gradient(#7cf2c8,#2fc28f);border:3px solid var(--ink);border-radius:12px;padding:3px 14px;font-weight:700;font-size:16px;box-shadow:0 3px 0 var(--ink)}
+.item .buy.dim{background:#ddd;opacity:.7}
+.item.full{opacity:.7}
+.storeFoot{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+#storeNext{font-weight:600;font-size:17px}
+@media (max-width:700px){#store .card{grid-template-columns:1fr;padding:12px;gap:10px}#store h2{font-size:24px}.dodoBox{flex-direction:row;align-items:flex-start}.dodoBox .art{width:80px;height:90px;flex:none}#dodoSay{font-size:14px;padding:7px 10px}#dodoSay:before{display:none}#storeGrid{grid-template-columns:1fr;gap:7px}.item .ds{font-size:13px}}
+@media (max-width:600px){#top{left:108px;right:116px;width:auto;transform:none}#hLevel{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#stats .pill{font-size:16px;padding:2px 9px}.ibtn{width:40px;height:40px;font-size:19px}}
+
+/* dialog (ending) */
+#dialog{justify-content:flex-end;padding-bottom:30px;cursor:pointer}
+#dialog .card{max-width:720px}
+#dlgName{font-weight:700;color:var(--purple);font-size:20px}
+#dlgText{font-size:22px;line-height:1.4;margin-top:4px}
+#dialog .hint{text-align:right;font-size:14px;opacity:.6;margin-top:6px}
+#win h2,#over h2{font-size:clamp(34px,6vw,54px);text-align:center}
+#win .card,#over .card,#pause .card{text-align:center}
+#win .art{height:150px}
+.info{font-size:20px;line-height:1.6;margin:8px 0 16px}
+</style>
+</head>
+<body>
+<div id="game"></div>
+<div id="flash"></div>
+
+<div id="hud" class="hide">
+  <div id="stats">
+    <div class="pill" title="Lives">🥚 <span id="hLives">3</span></div>
+    <div class="pill" title="Feathers">🪶 <span id="hFeathers">0</span></div>
+    <div class="pill" title="Score">⭐ <span id="hScore">0</span></div>
+    <div id="hPass"></div>
+  </div>
+  <div id="top"><div id="hLevel"></div><div id="pBar"><div id="pFill"></div><div id="pChar"></div><div id="pGoal">🦤</div></div></div>
+  <div id="rightBtns"><button class="ibtn" id="bMute" title="Sound (M)">🔊</button><button class="ibtn" id="bPause" title="Pause (P)">⏸</button></div>
+  <div id="powers">
+    <button class="pw" id="bSlow" title="Slow-Mo Sand (1)"><kbd>1</kbd>⏳<small>Slow-Mo</small><b>0</b></button>
+    <button class="pw" id="bHop" title="Rocket Hop (2)"><kbd>2</kbd>🚀<small>Rocket Hop</small><b>0</b></button>
+  </div>
+  <div id="dpad"><button data-hop="f">▲</button><button data-hop="l">◀</button><button data-hop="b">▼</button><button data-hop="r">▶</button></div>
+  <div id="banner" class="hide"></div>
+  <div id="msg" class="hide"></div>
+  <div id="toast" class="pill hide"></div>
+</div>
+
+<div id="title" class="screen">
+  <img class="logo" src="ui/logo.webp" alt="Charlotte the Ostrich">
+  <div class="tag">Hop across the clouds to the Macaroni Penguin and learn to fly!</div>
+  <div class="row">
+    <button class="btn pink" id="bNew">▶ New Game</button>
+    <button class="btn" id="bCont">Continue</button>
+    <button class="btn blue" id="bHow">How to Play</button>
+  </div>
+  <div id="best"></div>
+</div>
+
+<div id="story" class="screen hide"><div class="card">
+  <div id="storyArt" class="art charlotte"></div>
+  <div id="storyText"></div>
+  <div id="storyDots"></div>
+  <div class="row"><button class="link" id="storySkip">Skip story</button><button class="btn pink" id="storyNext">Next ▶</button></div>
+</div></div>
+
+<div id="how" class="screen hide"><div class="card">
+  <h2>How to Play</h2>
+  <div class="keys">
+    <span><kbd>↑</kbd> <kbd>W</kbd></span><span>Hop forward (or tap / swipe up)</span>
+    <span><kbd>←</kbd><kbd>→</kbd><kbd>↓</kbd></span><span>Hop left, right, back (or swipe)</span>
+    <span><kbd>1</kbd> <kbd>2</kbd></span><span>Use Slow-Mo Sand / Rocket Hop</span>
+    <span><kbd>P</kbd> <kbd>M</kbd></span><span>Pause / Sound</span>
+  </div>
+  <ul>
+    <li>Hop Charlotte across the clouds to the <b>Dodo Dollar Store</b> at the end of each level.</li>
+    <li>Don't get hit by birds, planes, balloons, UFOs and more flying across your path!</li>
+    <li><b>Drifting clouds</b>: ride them across the open sky. Miss one and you fall.</li>
+    <li><b>Wind lanes</b> push you sideways; <b>storm clouds</b> shoot lightning where the cloud glows.</li>
+    <li>Collect 🪶 pink feathers (1) and gold feathers (5) to buy powerups from the Dodo.</li>
+    <li>Reach the <b>Macaroni Penguin</b> at the top of level 8 to earn the power of flight!</li>
+  </ul>
+  <p style="text-align:center;margin:14px 0 0"><button class="btn" id="howBack">Got it!</button></p>
+</div></div>
+
+<div id="store" class="screen hide"><div class="card">
+  <h2>🦤 The Dodo Dollar Store 🦤</h2>
+  <div class="dodoBox"><div class="art dodo"></div><div id="dodoSay"></div></div>
+  <div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><b style="font-size:18px">Spend your feathers!</b><span class="wallet">🪶 <span id="storeFeathers">0</span></span></div>
+    <div id="storeGrid"></div>
+  </div>
+  <div class="storeFoot"><span id="storeNext"></span><button class="btn pink" id="storeGo">Back to the Sky ▶</button></div>
+</div></div>
+
+<div id="dialog" class="screen hide"><div class="card">
+  <div id="dlgName"></div><div id="dlgText"></div><div class="hint">click, tap or press Space ▶</div>
+</div></div>
+
+<div id="over" class="screen hide"><div class="card">
+  <h2>Out of Eggs!</h2>
+  <div class="info" id="overInfo"></div>
+  <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap"><button class="btn pink" id="bRetry">Try this level again</button><button class="btn blue" id="bTitle">Title screen</button></div>
+</div></div>
+
+<div id="win" class="screen hide"><div class="card">
+  <div class="art charlotte"></div>
+  <h2>Charlotte can FLY!</h2>
+  <div class="info">The Macaroni Penguin granted Charlotte the power of flight. She soars over the clouds she once hopped across!<br><span id="winInfo"></span></div>
+  <button class="btn pink" id="bWinTitle">Play Again</button>
+</div></div>
+
+<div id="pause" class="screen hide"><div class="card" style="max-width:360px">
+  <h2>Paused</h2>
+  <div style="display:flex;flex-direction:column;gap:12px;align-items:center"><button class="btn pink" id="bResume">Resume</button><button class="btn blue small" id="bQuit">Quit to title</button></div>
+</div></div>
+
+<script src="js/three.min.js"></script>
+<script src="js/models.js?v=1"></script>
+<script src="js/game.js?v=1"></script>
+</body>
+</html>
