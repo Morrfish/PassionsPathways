@@ -99,9 +99,7 @@ pre.prompt{white-space:pre-wrap;background:var(--field);border:1px solid var(--l
 .prow .t button{all:unset;cursor:pointer;display:block;width:100%}
 .prow .t button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 button.play{width:40px;height:40px;border-radius:50%;padding:0;flex:none;background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-size:16px}
-.now{position:sticky;bottom:0;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin-top:14px}
-.now audio{width:100%;margin-top:8px}
-.plyr{white-space:pre-wrap;font-size:17px;line-height:1.6;margin-top:8px}
+.albumview{display:block;width:100%;height:640px;border:1px solid var(--line);border-radius:12px;background:#15121f}
 @media (max-width:760px){.pl{grid-template-columns:1fr}.pl .side .cover{max-width:260px}}
 .ai{border:2px solid var(--accent);border-radius:12px;padding:14px;margin-top:16px}
 .ai h3{display:flex;align-items:center;gap:8px}
@@ -117,7 +115,7 @@ dialog .row{justify-content:flex-end;margin-top:14px}
 @media (max-width:760px){.songs,.coverbox,.grid2{grid-template-columns:1fr}.steps button{flex-basis:45%}}
 @media print{
   body{background:#fff}
-  .top,.steps,.noprint,.toast,.nav2,dialog,.now{display:none!important}
+  .top,.steps,.noprint,.toast,.nav2,dialog{display:none!important}
   .wrap{padding:0;max-width:none}
   .sheet{border:0;padding:0}
 }
@@ -130,6 +128,7 @@ dialog .row{justify-content:flex-end;margin-top:14px}
     <div class="sp">
       <span class="saved" id="saved" role="status"></span>
       <button class="small" id="btnSave" title="Save a copy of your album to this computer or your Drive">Save to file</button>
+      <button class="small" id="btnTeacher" title="Make Google Sites pages from students' album files">Teacher</button>
       <button class="small" id="btnOpen" title="Open an album file you saved before">Open file</button>
       <input type="file" id="fileOpen" accept=".json,application/json" hidden>
     </div>
@@ -164,7 +163,7 @@ var STYLE_GROUPS = [
 ];
 var ART_STYLES = ['cartoon','watercolor','photo-realistic','pixel art','graffiti','neon','collage','comic book','vintage poster','3D render','hand-drawn sketch','minimalist'];
 
-function newSong(){ return {id: Math.random().toString(36).slice(2), title:'', about:'', style:'', lyrics:'', full:''}; }
+function newSong(){ return {id: Math.random().toString(36).slice(2), title:'', about:'', style:'', lyrics:'', full:'', music:''}; }
 function blank(){
   var songs = []; for (var i=0;i<MIN_SONGS;i++) songs.push(newSong());
   return {v:1, student:'', artist:'', title:'', genre:'', mood:'', theme:'', songs:songs,
@@ -178,6 +177,7 @@ function clean(d){
     var n = newSong();
     if (s && typeof s.id === 'string' && /^[a-z0-9]{4,20}$/.test(s.id)) n.id = s.id;   // keeps each song tied to its music
     ['title','about','style','lyrics','full'].forEach(function(k){ if (s && typeof s[k]==='string') n[k]=s[k]; });
+    if (s && typeof s.music==='string' && /^[-\w]{15,80}$/.test(s.music)) n.music = s.music;
     return n;
   });
   if (!b.songs.length) b.songs = [newSong()];
@@ -287,7 +287,7 @@ function checklist(){
 // ---- in-page dialog (confirm() and prompt() do not work everywhere) ----
 function ask(o){
   return new Promise(function(done){
-    var inp = o.input ? h('input', {type:'text', id:'askInput', maxlength:60, placeholder:o.input}) : null;
+    var inp = o.input ? h('input', {type:'text', id:'askInput', maxlength:o.max||60, placeholder:o.input}) : null;
     var d = h('dialog', {}, [
       h('h3', {text:o.title}), h('p', {text:o.text||''}), inp,
       h('div', {class:'row'}, [
@@ -402,39 +402,53 @@ function download(filename, text, type){
   return Promise.resolve();
 }
 
-// ---- music files ------------------------------------------------------
-// MP3s are far too big for the normal save, so they go in the browser's
-// file store (IndexedDB) on this computer, one per song id.
-var MAX_MUSIC_MB = 25;
-var MUSIC = {};   // song id -> file name, for songs that have music
-var idb = null;
-function musicDb(){
-  return new Promise(function(ok, no){
-    if (idb) return ok(idb);
-    var r; try { r = indexedDB.open('albumStudio', 1); } catch(e){ return no(e); }
-    r.onupgradeneeded = function(){ r.result.createObjectStore('audio'); };
-    r.onsuccess = function(){ idb = r.result; ok(idb); };
-    r.onerror = function(){ no(r.error); };
+// ---- music + the album page for Google Sites --------------------------
+// Each song's music is a file in Google Drive. We keep only the file's id.
+function driveId(v){
+  v = String(v||'').trim();
+  var m = v.match(/\/d\/([-\w]{15,80})/) || v.match(/[?&]id=([-\w]{15,80})/);
+  if (m) return m[1];
+  return /^[-\w]{20,80}$/.test(v) ? v : '';
+}
+function musicCount(A){ return (A||S).songs.filter(function(s){ return s.music; }).length; }
+function smallCover(src){
+  return new Promise(function(done){
+    if (!src) return done('');
+    var img = new Image();
+    img.onload = function(){
+      var cv = h('canvas'); cv.width = cv.height = 400;
+      try { cv.getContext('2d').drawImage(img, 0, 0, 400, 400); done(cv.toDataURL('image/jpeg', 0.8)); } catch(e){ done(''); }
+    };
+    img.onerror = function(){ done(''); };
+    img.src = src;
   });
 }
-function musicOp(mode, fn){
-  return musicDb().then(function(d){ return new Promise(function(ok, no){
-    var tx = d.transaction('audio', mode), req = fn(tx.objectStore('audio'));
-    tx.oncomplete = function(){ ok(req && req.result); };
-    tx.onerror = tx.onabort = function(){ no(tx.error); };
-  }); });
-}
-function audioPut(id, file){ return musicOp('readwrite', function(st){ return st.put({blob:file, name:file.name}, id); }).then(function(){ MUSIC[id] = file.name; }); }
-function audioGet(id){ return musicOp('readonly', function(st){ return st.get(id); }); }
-function audioDel(id){ delete MUSIC[id]; return musicOp('readwrite', function(st){ return st.delete(id); }).catch(function(){}); }
-function audioClear(){ MUSIC = {}; return musicOp('readwrite', function(st){ return st.clear(); }).catch(function(){}); }
-function musicCount(){ return S.songs.filter(function(s){ return MUSIC[s.id]; }).length; }
-function loadMusicList(){
-  return musicOp('readonly', function(st){ return st.getAll(); }).then(function(all){
-    return musicOp('readonly', function(st){ return st.getAllKeys(); }).then(function(keys){
-      MUSIC = {}; keys.forEach(function(k, i){ MUSIC[k] = (all[i] && all[i].name) || 'music'; });
-    });
-  }).catch(function(){});
+// Builds the block a teacher pastes into Google Sites (Insert > Embed > Embed code).
+// It shows the artist name only, never the student's real name.
+function albumBlock(A){
+  return smallCover(A.cover.image).then(function(cover){
+    var data = {title:A.title.trim()||'Untitled album', artist:A.artist.trim()||'Unknown artist', genre:A.genre.trim(), cover:cover,
+      songs:A.songs.map(function(s, i){ return {t:songName(s, i), l:(s.full.trim()||s.lyrics.trim()), m:s.music||''}; })};
+    var json = JSON.stringify(data).replace(/</g, '\\u003c').replace(/\u2028|\u2029/g, ' ');
+    return '<style>html,body{margin:0;height:100%}body{background:#15121f;color:#f4f1fb;font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}'+
+      '.as{box-sizing:border-box;min-height:100%;padding:20px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}'+
+      '.hd{grid-column:1/-1;display:flex;gap:18px;align-items:flex-end;flex-wrap:wrap}.hd img,.hd .nc{width:150px;height:150px;border-radius:10px;object-fit:cover;background:#3a2f66}'+
+      '.hd h1{margin:0;font-size:30px;line-height:1.1;overflow-wrap:anywhere}.hd p{margin:4px 0 0;color:#b9b1d6}'+
+      '.tr{display:flex;gap:12px;align-items:center;width:100%;box-sizing:border-box;text-align:left;font:inherit;color:inherit;background:none;border:0;border-radius:8px;padding:10px 12px;cursor:pointer}'+
+      '.tr:hover{background:#221c36}.tr.on{background:#3a2f66}.tr:focus-visible{outline:3px solid #a886ff}.tr b{flex:1;min-width:0;overflow-wrap:anywhere}.tr i{width:22px;text-align:right;color:#b9b1d6;font-style:normal}.tr span{font-size:13px;color:#b9b1d6}'+
+      '.pn h2{margin:0 0 8px;font-size:20px}.pn iframe{width:100%;height:150px;border:0;border-radius:10px;background:#221c36}.pn .no{color:#b9b1d6}.ly{white-space:pre-wrap;margin-top:12px}'+
+      '@media (max-width:640px){.as{grid-template-columns:minmax(0,1fr)}}</style>'+
+      '<div class="as" id="as"></div><script>(function(){var A='+json+';var r=document.getElementById("as");'+
+      'function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}'+
+      'var hd=el("div","hd"),c;if(A.cover){c=el("img");c.src=A.cover;c.alt="Album cover"}else{c=el("div","nc")}'+
+      'var tx=el("div");tx.appendChild(el("h1",null,A.title));tx.appendChild(el("p",null,"by "+A.artist));tx.appendChild(el("p",null,A.songs.length+" songs"+(A.genre?" · "+A.genre:"")));hd.appendChild(c);hd.appendChild(tx);r.appendChild(hd);'+
+      'var ls=el("div"),pn=el("div","pn"),h2=el("h2"),fr=el("iframe"),no=el("p","no"),ly=el("div","ly"),rows=[];fr.hidden=true;fr.title="Music player";fr.allow="autoplay";'+
+      'pn.appendChild(h2);pn.appendChild(fr);pn.appendChild(no);pn.appendChild(ly);'+
+      'function pick(i){var s=A.songs[i];rows.forEach(function(b,j){b.className="tr"+(j===i?" on":"")});h2.textContent=(i+1)+". "+s.t;ly.textContent=s.l||"";'+
+      'if(s.m){fr.src="https://drive.google.com/file/d/"+s.m+"/preview";fr.hidden=false;no.textContent=""}else{fr.hidden=true;fr.removeAttribute("src");no.textContent="No music has been added for this song yet."}}'+
+      'A.songs.forEach(function(s,i){var b=el("button","tr");b.type="button";b.appendChild(el("i",null,String(i+1)));b.appendChild(el("b",null,s.t));if(!s.m)b.appendChild(el("span",null,"no music yet"));b.onclick=function(){pick(i)};rows.push(b);ls.appendChild(b)});'+
+      'r.appendChild(ls);r.appendChild(pn);h2.textContent="Pick a song to listen";})();<\/script>';
+  });
 }
 
 // The cover is stored as a data: address; turn it into a real picture file.
@@ -588,7 +602,7 @@ function stepSongs(){
         h('button', {class:'small danger', text:'Delete this song', disabled: S.songs.length<=1, onclick:function(){
           ask({title:'Delete this song?', text:'"'+songName(s,i)+'" and its lyrics will be gone for good.', ok:'Delete', danger:true}).then(function(yes){
             if (!yes) return;
-            audioDel(s.id); S.songs.splice(S.songs.indexOf(s),1); S.cur = Math.min(S.cur, S.songs.length-1); save(); refresh(); drawEditor();
+            S.songs.splice(S.songs.indexOf(s),1); S.cur = Math.min(S.cur, S.songs.length-1); save(); refresh(); drawEditor();
           });
         }})]),
       field('Song title', '', s.title, function(v){ s.title=v; }, {max:80}),
@@ -747,76 +761,94 @@ function stepTracklist(){
 
 function stepPlayer(){
   refreshers = [];
-  var playing = -1, shown = 0, url = null;
-  var audio = h('audio', {controls:true, id:'player'});
-  var rows = h('div', {class:'rows'}), nowTitle = h('b'), lyr = h('div', {class:'plyr'}), lyrHead = h('h3');
-  var pick = h('input', {type:'file', accept:'audio/*,.mp3,.wav,.m4a', hidden:true}), pickFor = -1;
-  pick.onchange = function(){
-    var f = pick.files[0], s = S.songs[pickFor]; pick.value = '';
-    if (!f || !s) return;
-    if (!/^audio\//.test(f.type) && !/\.(mp3|wav|m4a|ogg)$/i.test(f.name)) { toast('That is not a music file.'); return; }
-    if (f.size > MAX_MUSIC_MB*1024*1024) { toast('That file is too big. The limit is '+MAX_MUSIC_MB+' MB.'); return; }
-    audioPut(s.id, f).then(function(){ toast('Music added to "'+songName(s, pickFor)+'"'); draw(); renderSteps(); },
-      function(){ toast('Could not save the music on this computer.'); });
-  };
-  function show(i){ shown = i; var s = S.songs[i]; lyrHead.textContent = songName(s, i)+' lyrics'; lyr.textContent = (s.full.trim() || s.lyrics.trim() || 'No lyrics yet.'); draw(); }
-  function play(i){
+  var rows = h('div', {class:'rows'}), view = h('div');
+  function addLink(i){
     var s = S.songs[i];
-    if (playing === i) { if (audio.paused) audio.play(); else audio.pause(); return; }
-    audioGet(s.id).then(function(rec){
-      if (!rec) { toast('Add music for this song first.'); return; }
-      if (url) URL.revokeObjectURL(url);
-      url = URL.createObjectURL(rec.blob); audio.src = url; playing = i;
-      nowTitle.textContent = (i+1)+'. '+songName(s, i);
-      show(i);
-      audio.play().catch(function(){ toast('Press play on the player to start.'); });
-    }, function(){ toast('Could not open the music.'); });
+    ask({title:'Music for "'+songName(s, i)+'"', text:'In Google Drive, right-click the song file, choose Share, then Copy link. Paste the link here.', input:'Paste the Google Drive link', max:300, ok:'Add music'}).then(function(v){
+      if (!v) return;
+      if (/\/folders\//.test(v)) { toast('That is a folder link. Copy the link of the song file.'); return; }
+      var id = driveId(v);
+      if (!id) { toast('That does not look like a Google Drive file link.'); return; }
+      s.music = id; save(); draw(); renderSteps(); preview(); toast('Music added to "'+songName(s, i)+'"');
+    });
   }
-  audio.onplay = audio.onpause = function(){ draw(); };
-  audio.onended = function(){
-    for (var j = playing+1; j < S.songs.length; j++) if (MUSIC[S.songs[j].id]) { play(j); return; }
-    playing = -1; draw();
-  };
-  audio.onerror = function(){ if (audio.src) toast('This music file could not be played.'); };
   function draw(){
     rows.textContent = '';
     S.songs.forEach(function(s, i){
-      var has = !!MUSIC[s.id], isOn = playing === i && !audio.paused;
-      rows.append(h('div', {class:'prow'+(shown===i?' on':'')}, [
+      rows.append(h('div', {class:'prow'}, [
         h('span', {class:'num', text:String(i+1)}),
-        h('button', {class:'play', text: isOn ? '❚❚' : '▶', disabled:!has, 'aria-label':(isOn?'Pause ':'Play ')+songName(s,i), onclick:function(){ play(i); }}),
-        h('div', {class:'t'}, h('button', {'aria-label':'Show lyrics for '+songName(s,i), onclick:function(){ show(i); }}, [
-          h('b', {text:songName(s,i)}), h('span', {text: has ? MUSIC[s.id] : 'No music yet'})])),
-        h('button', {class:'small', text: has ? 'Change music' : 'Add music', onclick:function(){ pickFor = i; pick.click(); }}),
-        has ? h('button', {class:'small danger', text:'Remove', 'aria-label':'Remove music from '+songName(s,i), onclick:function(){
-          if (playing === i) { audio.pause(); audio.removeAttribute('src'); playing = -1; nowTitle.textContent = 'Nothing playing yet'; }
-          audioDel(s.id).then(function(){ draw(); renderSteps(); });
-        }}) : null
+        h('div', {class:'t'}, [h('b', {text:songName(s,i)}), h('span', {text: s.music ? 'Music link added' : 'No music yet'})]),
+        h('button', {class:'small'+(s.music?'':' primary'), text: s.music ? 'Change link' : 'Add music link', 'aria-label':(s.music?'Change':'Add')+' music link for '+songName(s,i), onclick:function(){ addLink(i); }}),
+        s.music ? h('button', {class:'small danger', text:'Remove', 'aria-label':'Remove music from '+songName(s,i), onclick:function(){ s.music=''; save(); draw(); renderSteps(); preview(); }}) : null
       ]));
     });
   }
-  nowTitle.textContent = 'Nothing playing yet';
-  var root = h('div', {}, [
+  function preview(){
+    albumBlock(S).then(function(html){
+      view.textContent = '';
+      view.append(h('iframe', {class:'albumview', title:'Your album page', srcdoc:html}));
+    });
+  }
+  draw(); preview();
+  return h('div', {}, [
     h('div', {class:'card'}, [
-      h('h2', {text:'Step 5: Build your album'}),
-      h('p', {class:'lead', text:'This is how your album looks to a listener. Download each song from Suno as an MP3, then press Add music next to its title. Press play to listen, and click a title to see its lyrics.'})
+      h('h2', {text:'Step 5: Build your album page'}),
+      h('p', {class:'lead', text:'Add the music for each song, then see your album the way your classmates will.'}),
+      h('ol', {class:'hint', style:'margin:0;padding-left:22px'}, [
+        h('li', {text:'Download each song from Suno as an MP3.'}),
+        h('li', {text:'Upload your MP3s to the class music folder in Google Drive.'}),
+        h('li', {text:'For each song: right-click the file in Drive, choose Share, then Copy link. Come back here and press Add music link.'})
+      ])
     ]),
-    h('div', {class:'card'}, h('div', {class:'pl'}, [
-      h('div', {class:'side'}, [
-        S.cover.image ? h('img', {class:'cover', src:S.cover.image, alt:'Album cover'}) : h('div', {class:'cover', text:'No cover yet. Make one in Step 3.'}),
-        h('h2', {text:S.title.trim() || 'Untitled album'}),
-        h('p', {text:'by '+(S.artist.trim() || '(artist name)')}),
-        h('p', {class:'hint', text:S.songs.length+' songs'+(S.genre.trim() ? '  ·  '+S.genre.trim() : '')})
-      ]),
-      h('div', {}, [rows, pick])
-    ])),
-    h('div', {class:'card'}, [lyrHead, lyr]),
-    h('div', {class:'now'}, [h('span', {class:'hint', text:'Now playing: '}), nowTitle, audio]),
-    h('p', {class:'hint', style:'margin:10px 0', text:'Your music is saved on this computer only. Save to file keeps your words and cover, but not the music.'}),
+    h('div', {class:'card'}, rows),
+    h('div', {class:'card'}, [h('h3', {text:'Your album page'}), h('p', {class:'hint', style:'margin-bottom:10px', text:'Click a song to play it and read its lyrics. When it looks right, press Save to file at the top and turn that file in to your teacher.'}), view]),
     navButtons()
   ]);
-  show(Math.min(S.cur, S.songs.length-1));
-  return root;
+}
+
+// ---- teacher tools ----------------------------------------------------
+// Nothing here is secret or stored: it turns album files students turned in
+// into blocks that can be pasted into Google Sites.
+function renderTeacher(){
+  refreshers = [];
+  var list = h('div'), main = document.getElementById('main');
+  var pick = h('input', {type:'file', accept:'.json,application/json', multiple:true, hidden:true});
+  pick.onchange = function(){
+    [].slice.call(pick.files).forEach(function(f){
+      var r = new FileReader();
+      r.onload = function(){
+        var A = null; try { A = clean(JSON.parse(r.result)); } catch(e){}
+        if (!A) { list.append(h('div', {class:'card'}, h('p', {class:'msg err', text:f.name+' is not an Album Studio file.'}))); return; }
+        var view = h('div', {style:'margin-top:12px'}), n = musicCount(A);
+        list.append(h('div', {class:'card'}, [
+          h('h3', {text:(A.title.trim()||'Untitled album')+' by '+(A.artist.trim()||'(no artist name)')}),
+          h('p', {class:'hint', text:'Student: '+(A.student.trim()||'(no name typed)')+'  ·  '+n+' of '+A.songs.length+' songs have music  ·  '+A.songs.filter(function(s){ return s.full.trim(); }).length+' finished songs'}),
+          h('div', {class:'row', style:'margin-top:10px'}, [
+            h('button', {class:'primary', text:'Copy code for Google Sites', onclick:function(){ albumBlock(A).then(function(html){ copy(html, 'Album code'); }); }}),
+            h('button', {text:'Preview', onclick:function(){ albumBlock(A).then(function(html){ view.textContent=''; view.append(h('iframe', {class:'albumview', title:'Album preview', srcdoc:html})); }); }})
+          ]), view
+        ]));
+      };
+      r.readAsText(f);
+    });
+    pick.value = '';
+  };
+  main.textContent = '';
+  main.append(
+    h('div', {class:'card'}, [
+      h('h2', {text:'Teacher tools'}),
+      h('p', {class:'lead', text:'Turn the album files your students turned in into pages for your Google Site. Album pages show the artist name, not the student\'s real name.'}),
+      h('ol', {style:'margin:0 0 14px;padding-left:22px'}, [
+        h('li', {text:'Download the students\' album files (they end in .album.json) and choose them below.'}),
+        h('li', {text:'Press Copy code for Google Sites on an album.'}),
+        h('li', {text:'In Google Sites choose Insert, then Embed, then Embed code. Paste, press Next, then Insert.'}),
+        h('li', {text:'Drag the corners of the box to make it tall enough, then Publish.'})
+      ]),
+      h('div', {class:'row'}, [h('button', {class:'primary', text:'Choose album files', onclick:function(){ pick.click(); }}), h('button', {text:'Back to my album', onclick:render}), pick])
+    ]),
+    list
+  );
+  window.scrollTo(0,0);
 }
 
 function stepFinish(){
@@ -857,7 +889,7 @@ function stepFinish(){
         h('button', {class:'small danger', text:'Start a new album', onclick:function(){
           ask({title:'Start a new album?', text:'This erases the whole album on your screen. Save to file first if you want to keep it.', ok:'Erase and start over', danger:true}).then(function(yes){
             if (!yes) return;
-            audioClear(); S = blank(); save(); render();
+            S = blank(); save(); render();
           });
         }})
       ])
@@ -882,6 +914,7 @@ function sheetPage(sheet){
   return '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>'+fileBase()+'</title><style>body{font:16px/1.5 system-ui,sans-serif;color:#111;max-width:800px;margin:24px auto;padding:0 16px}h2{font-size:30px;margin:0}h3{margin:22px 0 0;border-bottom:2px solid #111;padding-bottom:4px}p{margin:0}.head{display:flex;gap:20px;align-items:center;flex-wrap:wrap}.head img{width:200px;height:200px;object-fit:cover;border-radius:8px}.meta{color:#444;margin-top:6px}.style{color:#444;font-style:italic;margin:4px 0 8px}.lyr{white-space:pre-wrap}.sg{break-inside:avoid-page}</style></head><body>'+sheet.innerHTML+'</body></html>';
 }
 document.getElementById('btnSave').onclick = saveFile;
+document.getElementById('btnTeacher').onclick = renderTeacher;
 document.getElementById('btnOpen').onclick = function(){ document.getElementById('fileOpen').click(); };
 document.getElementById('fileOpen').onchange = function(){
   var f = this.files[0]; if (!f) return; this.value = '';
@@ -898,7 +931,6 @@ document.getElementById('fileOpen').onchange = function(){
 };
 
 render();
-loadMusicList().then(function(){ if (Object.keys(MUSIC).length) render(); });
 </script>
 </body>
 </html>
