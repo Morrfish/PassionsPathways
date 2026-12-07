@@ -5,7 +5,7 @@
 const T = THREE;
 if (T.ColorManagement) { if ('enabled' in T.ColorManagement) T.ColorManagement.enabled = true; T.ColorManagement.legacyMode = false; }
 
-const gradTex = new T.DataTexture(new Uint8Array([95, 170, 230, 255]), 4, 1, T.RedFormat);
+const gradTex = new T.DataTexture(new Uint8Array([80, 160, 225, 255]), 4, 1, T.RedFormat);
 gradTex.minFilter = gradTex.magFilter = T.NearestFilter;
 gradTex.needsUpdate = true;
 
@@ -557,6 +557,28 @@ function throne() {
   return g;
 }
 
+/* Cartoon outline: a slightly bigger dark copy of each part, drawn inside-out.
+   Only parts whose geometry is centred on their origin (spheres, boxes, cylinders, cones). */
+const outlineMat = new T.MeshBasicMaterial({ color: 0x1d1a3a, side: T.BackSide });
+function outline(root, w) {
+  w = w || 0.045;  // outline thickness in world units, the same for big and small parts
+  root.updateMatrixWorld(true);
+  const list = [], ws = new T.Vector3(), rs = new T.Vector3();
+  root.getWorldScale(rs);
+  root.traverse(o => { if (o.isMesh && !o.userData.isOutline && !o.userData.noOutline && !(o.material && o.material.transparent)) list.push(o); });
+  list.forEach(o => {
+    const g = o.geometry; if (!g.boundingBox) g.computeBoundingBox();
+    const bb = g.boundingBox, c = new T.Vector3(); bb.getCenter(c);
+    if (c.length() > 0.02) return;
+    o.getWorldScale(ws); ws.divide(rs);
+    const h = new T.Vector3(); bb.getSize(h).multiplyScalar(0.5);
+    const k = a => Math.min(4, 1 + w / Math.max(0.005, h[a] * Math.abs(ws[a])));
+    const e = new T.Mesh(g, outlineMat); e.userData.isOutline = true; e.castShadow = false;
+    e.scale.set(k('x'), k('y'), k('z'));
+    o.add(e);
+  });
+  return root;
+}
 const HAZARDS = {
   sparrow: { make: sparrow, name: 'Sparrows', hw: 0.55, speed: 4.2, y: 1.35 },
   pigeon: { make: pigeon, name: 'Pigeons', hw: 0.65, speed: 3.4, y: 1.35 },
@@ -582,5 +604,5 @@ const HAZARDS = {
   rocket: { make: rocket, name: 'Rockets', hw: 1.6, speed: 13.0, y: 1.5 },
 };
 
-window.CM = { mat, glow, S, B, Cy, Co, charlotte, animCharlotte, feather, puffRaft, cloudMound, rainbowPost, label, dodo, storeBooth, macaroniPenguin, throne, HAZARDS };
+window.CM = { outline, bird, jet, pointX, stripedSphere, mat, glow, S, B, Cy, Co, charlotte, animCharlotte, feather, puffRaft, cloudMound, rainbowPost, label, dodo, storeBooth, macaroniPenguin, throne, HAZARDS };
 })();
