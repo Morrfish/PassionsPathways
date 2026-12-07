@@ -15,7 +15,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#000;color:var(--cream
 #game canvas{display:block}
 button{font:inherit;cursor:pointer;color:inherit;border:0}
 .hide{display:none!important}
-.screen{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;z-index:20;overflow:auto}
+.screen{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;text-align:center;padding:24px;z-index:20;overflow:auto}
+.screen>*:first-child{margin-top:auto}.screen>*:last-child{margin-bottom:auto}
 .stripes{background:repeating-linear-gradient(135deg,#2a0409 0 28px,#14060a 28px 56px)}
 .dim{background:rgba(5,2,4,.86)}
 h1{font-family:var(--title);font-weight:400;font-size:clamp(44px,8vw,96px);line-height:.95;margin:0 0 6px;color:#f3e6d0;text-shadow:0 0 18px #c4142b,0 4px 0 #6d0716,0 0 60px #000}
