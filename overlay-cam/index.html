@@ -60,6 +60,31 @@
   .sheet.open { transform:none; }
   .sheet h3 { margin:0; font-size:16px; }
   .sheethead { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px; position:sticky; top:-12px; background:var(--panel); padding:4px 0; z-index:1; }
+  .tool em { font-style:normal; }
+  #zoombar { position:absolute; left:50%; bottom:12px; transform:translateX(-50%); display:flex; gap:4px; padding:4px; border-radius:999px; background:rgba(20,18,58,.6); backdrop-filter:blur(6px); z-index:3; }
+  #zoombar button { width:40px; height:34px; border-radius:999px; border:0; background:transparent; color:var(--cream); font-weight:700; font-size:13px; }
+  #zoombar button.on { background:var(--cream); color:var(--navy); }
+  /* phone turned sideways: the picture fills the whole screen, buttons float on the sides */
+  @media (orientation:landscape) and (max-height:600px) {
+    body { display:block; }
+    #stage { position:fixed; inset:0; }
+    .top { position:fixed; left:0; top:0; bottom:0; width:calc(62px + env(safe-area-inset-left)); flex-direction:column; justify-content:center; gap:8px; padding:8px 6px 8px calc(6px + env(safe-area-inset-left)); background:rgba(20,18,58,.45); border:0; }
+    .top .title { display:none; }
+    .pill { min-width:44px; padding:8px 6px; }
+    .controls { position:fixed; right:0; top:0; bottom:0; width:calc(124px + env(safe-area-inset-right)); padding:8px calc(8px + env(safe-area-inset-right)) 8px 8px; background:rgba(20,18,58,.45); border:0; display:flex; flex-direction:column; justify-content:center; gap:10px; }
+    .tools { display:grid; grid-template-columns:1fr 1fr; gap:6px; margin:0; }
+    .tool { justify-content:center; padding:8px 0; }
+    .tool em { display:none; }
+    .shutterrow { display:flex; flex-direction:column; align-items:center; gap:10px; }
+    #thumb { order:3; justify-self:auto; width:46px; height:46px; }
+    .modes { order:1; justify-self:auto; }
+    .modes button { padding:6px 9px; }
+    #shutter { order:2; width:70px; height:70px; }
+    #toast { bottom:20px; }
+    .sheet { left:auto; top:0; width:330px; max-height:none; height:100dvh; border-radius:0; border-top:0; border-left:1px solid var(--line); transform:translateX(105%); }
+    .sheet.open { transform:none; }
+    body.sheet-open #stage { padding-right:330px; }
+  }
   @media (min-width:900px) {
     .sheet { left:auto; top:0; width:350px; max-height:none; height:100dvh; border-radius:0; border-top:0; border-left:1px solid var(--line); transform:translateX(105%); }
     .sheet.open { transform:none; }
@@ -134,14 +159,15 @@
     <button class="btn" id="bRetry">Turn on camera</button>
   </div>
   <div id="drop">Drop a picture to add it</div>
+  <div id="zoombar"><button data-z="1">1×</button><button data-z="2">2×</button><button data-z="3">3×</button><button data-z="5">5×</button></div>
 </main>
 
 <footer class="controls">
   <div class="tools">
-    <button class="tool" id="addText"><span>Aa</span>Text</button>
-    <button class="tool" id="addImage"><span>🖼</span>Picture</button>
-    <button class="tool" id="addSticker"><span>😀</span>Sticker</button>
-    <button class="tool" id="openLayers"><span>☰</span>Layers</button>
+    <button class="tool" id="addText"><span>Aa</span><em>Text</em></button>
+    <button class="tool" id="addImage"><span>🖼</span><em>Picture</em></button>
+    <button class="tool" id="addSticker"><span>😀</span><em>Sticker</em></button>
+    <button class="tool" id="openLayers"><span>☰</span><em>Layers</em></button>
   </div>
   <div class="shutterrow">
     <button id="thumb" title="Gallery"></button>
@@ -188,7 +214,7 @@
     <button id="aStraight">⟲ Straighten</button>
     <button id="aDel" class="del">🗑 Delete</button>
   </div>
-  <p class="hint">Drag to move. Pinch with two fingers, or drag the teal corner, to resize and turn.</p>
+  <p class="hint">Drag to move. Pinch with two fingers, or drag the teal corner, to resize and turn. To zoom the camera, tap Done and pinch the picture, or use the 1× 2× 3× 5× buttons.</p>
 </section>
 
 <!-- sticker sheet -->
@@ -332,7 +358,39 @@ async function startCamera() {
   $('#camerr').style.display = 'none';
   const s = stream.getVideoTracks()[0].getSettings ? stream.getVideoTracks()[0].getSettings() : {};
   mirror = (s.facingMode || facing) !== 'environment';
+  const caps = stream.getVideoTracks()[0].getCapabilities ? stream.getVideoTracks()[0].getCapabilities() : {};
+  hwZoom = caps.zoom && caps.zoom.max > caps.zoom.min ? caps.zoom : null;
+  setZoom(1);
   updateTopBar();
+}
+/* zoom: the camera's own zoom when the phone offers it, otherwise (and beyond it) a digital zoom */
+let zoom = 1, hwZoom = null, hwBusy = false, hwApplied = 1;
+const MAXZOOM = 8;
+function hwPart() { return hwZoom ? Math.min(zoom, hwZoom.max / hwZoom.min) : 1; }
+function digitalZoom() { return zoom / hwApplied; }
+function setZoom(z) {
+  zoom = Math.max(1, Math.min(MAXZOOM, z));
+  $$('#zoombar button').forEach(b => b.classList.toggle('on', Math.abs(+b.dataset.z - zoom) < 0.05));
+  showZoomLabel();
+  applyHw();
+}
+function showZoomLabel() {
+  const bs = $$('#zoombar button'); let best = bs[0];
+  bs.forEach(b => { if (+b.dataset.z <= zoom + 0.05) best = b; });
+  bs.forEach(b => b.textContent = b.dataset.z + '×');
+  if (Math.abs(+best.dataset.z - zoom) >= 0.05) { best.textContent = zoom.toFixed(1) + '×'; best.classList.add('on'); }
+}
+async function applyHw() {
+  if (!hwZoom || !stream) { hwApplied = 1; return; }
+  if (hwBusy) return; hwBusy = true;
+  const t = stream.getVideoTracks()[0];
+  while (true) {
+    const part = hwPart();
+    try { await t.applyConstraints({ advanced: [{ zoom: hwZoom.min * part }] }); hwApplied = part; }
+    catch (e) { hwZoom = null; hwApplied = 1; break; }
+    if (Math.abs(hwPart() - part) < 0.01) break;
+  }
+  hwBusy = false;
 }
 function showCamErr(msg, retry) { $('#camerrmsg').textContent = msg; $('#bRetry').style.display = retry ? '' : 'none'; $('#camerr').style.display = 'block'; }
 
@@ -346,7 +404,8 @@ function cropFor(A) {
 function wantedSize() {
   let vw = video.videoWidth, vh = video.videoHeight;
   if (!vw || !vh) { const portrait = innerHeight > innerWidth; vw = portrait ? 1080 : 1920; vh = portrait ? 1920 : 1080; }
-  const A = ASPECTS[aspectIdx][2] || vw / vh;
+  const sw0 = stage.clientWidth, sh0 = stage.clientHeight;
+  const A = ASPECTS[aspectIdx][2] || (sw0 > 50 && sh0 > 50 ? sw0 / sh0 : vw / vh);
   let w, h; if (vw / vh > A) { h = vh; w = vh * A; } else { w = vw; h = vw / A; }
   const long = Math.max(w, h), target = Math.min(1920, Math.max(1280, long)), k = target / long;
   return { W: Math.round(w * k / 2) * 2, H: Math.round(h * k / 2) * 2 };
@@ -429,7 +488,8 @@ function drawPlaceholder(W, H) {
 function render() {
   const W = view.width, H = view.height;
   if (stream && video.readyState >= 2 && video.videoWidth) {
-    const c = cropFor(W / H);
+    const c = cropFor(W / H), dz = digitalZoom();
+    if (dz > 1) { const nw = c.sw / dz, nh = c.sh / dz; c.sx += (c.sw - nw) / 2; c.sy += (c.sh - nh) / 2; c.sw = nw; c.sh = nh; }
     vctx.save();
     if (mirror) { vctx.translate(W, 0); vctx.scale(-1, 1); }
     vctx.drawImage(video, c.sx, c.sy, c.sw, c.sh, 0, 0, W, H);
@@ -619,7 +679,7 @@ $('#openLayers').onclick = () => { renderLayerList(); openSheet('layerSheet'); }
 $('#clearAll').onclick = () => { if (layers.length && confirm('Remove all overlays?')) { layers = []; select(null); saveLayers(); renderLayerList(); } };
 
 /* ---------------- gestures ---------------- */
-const ptrs = new Map(); let drag = null, pinch = null, lastTap = { id: 0, t: 0 };
+const ptrs = new Map(); let drag = null, pinch = null, zpinch = null, lastTap = { id: 0, t: 0 };
 function toCanvas(e) { const r = ui.getBoundingClientRect(); return { x: (e.clientX - r.left) * ui.width / r.width, y: (e.clientY - r.top) * ui.height / r.height }; }
 function hitTest(p) {
   for (let i = layers.length - 1; i >= 0; i--) {
@@ -641,7 +701,12 @@ function startPinch() {
 ui.addEventListener('pointerdown', e => {
   ui.setPointerCapture(e.pointerId);
   const p = toCanvas(e); ptrs.set(e.pointerId, p);
-  if (ptrs.size === 2) { if (!sel() && drag) select(drag.L.id); startPinch(); return; }
+  if (ptrs.size === 2) {
+    if (!sel() && drag) select(drag.L.id);
+    if (sel()) startPinch();
+    else { const [a, b] = [...ptrs.values()]; zpinch = { d0: dist(a, b), z0: zoom }; drag = null; }
+    return;
+  }
   if (ptrs.size > 2) return;
   const S = sel(), k = pxPerCss();
   if (S && !S.hidden) {
@@ -662,6 +727,7 @@ ui.addEventListener('pointermove', e => {
   if (!ptrs.has(e.pointerId)) return;
   const p = toCanvas(e); ptrs.set(e.pointerId, p);
   const W = ui.width, H = ui.height;
+  if (zpinch && ptrs.size >= 2) { const [a, b] = [...ptrs.values()]; setZoom(zpinch.z0 * dist(a, b) / Math.max(1, zpinch.d0)); return; }
   if (pinch && ptrs.size >= 2) {
     const [a, b] = [...ptrs.values()], L = pinch.L;
     L.size = Math.max(0.015, Math.min(3, pinch.s0 * dist(a, b) / pinch.d0));
@@ -684,12 +750,13 @@ ui.addEventListener('pointermove', e => {
 });
 function endPtr(e) {
   ptrs.delete(e.pointerId);
-  if (ptrs.size < 2) pinch = null;
+  if (ptrs.size < 2) { pinch = null; zpinch = null; }
   if (ptrs.size === 0) { if (drag || pinch) saveLayers(); drag = null; saveLayers(); }
 }
 ui.addEventListener('pointerup', endPtr); ui.addEventListener('pointercancel', endPtr);
 ui.addEventListener('wheel', e => {
-  const L = sel(); if (!L) return; e.preventDefault();
+  e.preventDefault();
+  const L = sel(); if (!L) { setZoom(zoom * (e.deltaY < 0 ? 1.08 : 1 / 1.08)); return; }
   if (e.shiftKey) L.rot = normRot(L.rot + (e.deltaY > 0 ? 1 : -1) * Math.PI / 60);
   else L.size = Math.max(0.015, Math.min(3, L.size * (e.deltaY < 0 ? 1.06 : 1 / 1.06)));
   fillEdit(L); saveLayers();
@@ -724,6 +791,7 @@ $('#bMic').onclick = () => {
 $('#bMirror').onclick = () => { mirror = !mirror; updateTopBar(); };
 $('#bFlip').onclick = async () => { facing = facing === 'user' ? 'environment' : 'user'; await startCamera(); };
 $('#bRetry').onclick = startCamera;
+$$('#zoombar button').forEach(b => b.onclick = () => setZoom(+b.dataset.z));
 $$('.modes button').forEach(b => b.onclick = () => {
   if (recording || counting) return;
   mode = b.dataset.mode;
@@ -886,13 +954,19 @@ $('#vDel').onclick = async () => {
   closeViewer(); updateThumb(); openGallery();
 };
 
+/* Android app: hide the phone's status and navigation bars when the phone is sideways */
+function systemBars() {
+  const SB = isNative() && window.Capacitor.Plugins.SystemBars; if (!SB) return;
+  (innerWidth > innerHeight ? SB.hide() : SB.show()).catch(() => {});
+}
+addEventListener('resize', systemBars);
 /* ---------------- start ---------------- */
 (async () => {
   await loadState();
   updateTopBar(); renderLayerList(); loadCaptures();
   sizeCheck(); fitFrame();
   if (!layers.length) addText('Tap to edit me', PRESETS[0]) && select(null);
-  startCamera();
+  startCamera(); systemBars();
 })();
 })();
 </script>
