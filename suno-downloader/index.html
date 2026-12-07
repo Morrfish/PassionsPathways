@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Suno Downloader</title>
+<style>
+  :root { --bg:#0e0d16; --card:#1a1826; --line:#2c2940; --text:#f2f0fa; --dim:#a7a2c2; --accent:#ff7a59; --accent2:#ffb259; --ok:#5fd49a; --bad:#ff6b81; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: radial-gradient(1200px 600px at 50% -200px, #2a1f45, var(--bg)); color: var(--text); min-height: 100vh; }
+  main { max-width: 760px; margin: 0 auto; padding: 48px 20px 80px; }
+  h1 { font-size: clamp(2rem, 6vw, 3rem); margin: 0 0 8px; text-align: center; letter-spacing: -0.02em; }
+  h1 span { background: linear-gradient(90deg, var(--accent), var(--accent2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .sub { text-align:center; color: var(--dim); margin: 0 0 32px; font-size: 1.05rem; }
+  form { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 18px; }
+  textarea { width: 100%; min-height: 64px; resize: vertical; background: #12111b; color: var(--text); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; font-size: 1rem; font-family: inherit; }
+  textarea:focus { outline: 2px solid var(--accent); border-color: transparent; }
+  .row { display:flex; gap: 10px; margin-top: 12px; flex-wrap: wrap; align-items: center; }
+  button, .btn { border: 0; border-radius: 12px; padding: 12px 18px; font-size: 1rem; font-weight: 600; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; font-family: inherit; }
+  .primary { background: linear-gradient(90deg, var(--accent), var(--accent2)); color: #1a1020; }
+  .primary:disabled { opacity: .6; cursor: wait; }
+  .ghost { background: #26233a; color: var(--text); }
+  .ghost:hover { background: #312d4a; }
+  .hint { color: var(--dim); font-size: .9rem; margin-left: auto; }
+  #msg { margin: 16px 4px 0; min-height: 1.4em; color: var(--dim); }
+  #msg.bad { color: var(--bad); }
+  #bulk { display:none; margin-top: 20px; }
+  .song { display:flex; gap: 16px; background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 14px; margin-top: 14px; align-items: center; }
+  .song img { width: 110px; height: 110px; border-radius: 12px; object-fit: cover; background: #26233a; flex: none; }
+  .song .info { flex: 1; min-width: 0; }
+  .song h2 { font-size: 1.15rem; margin: 0 0 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .song .artist { color: var(--dim); margin: 0 0 10px; }
+  .song audio { width: 100%; height: 36px; margin-bottom: 10px; }
+  .song .btns { display:flex; gap: 8px; flex-wrap: wrap; }
+  .song .btns .btn { padding: 9px 14px; font-size: .92rem; }
+  .how { margin-top: 44px; color: var(--dim); line-height: 1.6; }
+  .how h3 { color: var(--text); margin-bottom: 6px; }
+  .how ol { padding-left: 20px; }
+  code { background:#26233a; padding: 1px 6px; border-radius: 6px; }
+  @media (max-width: 520px) { .song { flex-direction: column; align-items: stretch; } .song img { width: 100%; height: auto; aspect-ratio: 1; } .hint { margin-left: 0; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Suno <span>Downloader</span></h1>
+  <p class="sub">Paste a Suno song link and save it as an MP3. Free, with no download limit.</p>
+
+  <form id="f">
+    <textarea id="links" placeholder="https://suno.com/song/…   or   https://suno.com/s/…&#10;Paste as many links as you like, one per line. Playlist links work too." autofocus></textarea>
+    <div class="row">
+      <button class="primary" id="go" type="submit">⬇ Get my songs</button>
+      <button class="ghost" id="paste" type="button">📋 Paste</button>
+      <span class="hint">Song, short share and playlist links</span>
+    </div>
+  </form>
+
+  <div id="msg"></div>
+  <div id="bulk"><button class="primary" id="all" type="button">⬇ Download all MP3s</button></div>
+  <div id="list"></div>
+
+  <section class="how">
+    <h3>How to use it</h3>
+    <ol>
+      <li>In Suno, open your song and press <b>Share → Copy link</b>.</li>
+      <li>Paste the link above and press <b>Get my songs</b>.</li>
+      <li>Press <b>MP3</b>. The song is saved to your Downloads folder.</li>
+    </ol>
+    <p>The song has to be <b>public</b> on Suno. If a brand-new song won't download, wait a minute for Suno to finish it and try again.</p>
+  </section>
+</main>
+
+<script>
+// Address of the Cloudflare worker that fetches songs from Suno (see README.md).
+var WORKER_URL = 'https://suno-downloader.macknmorris.workers.dev';
+
+var $ = function (id) { return document.getElementById(id); };
+var songs = [];
+
+function say(text, bad) { $('msg').textContent = text; $('msg').className = bad ? 'bad' : ''; }
+
+function fileUrl(song, type) {
+  var name = song.artist ? song.title + ' - ' + song.artist : song.title;
+  return WORKER_URL + '/file?id=' + song.id + '&type=' + type + '&name=' + encodeURIComponent(name);
+}
+
+function download(url) {
+  var a = document.createElement('a');
+  a.href = url; a.rel = 'noopener';
+  document.body.appendChild(a); a.click(); a.remove();
+}
+
+function el(tag, attrs, kids) {
+  var e = document.createElement(tag);
+  for (var k in attrs || {}) { if (k === 'text') e.textContent = attrs[k]; else e.setAttribute(k, attrs[k]); }
+  (kids || []).forEach(function (c) { e.appendChild(c); });
+  return e;
+}
+
+function card(song) {
+  var img = el('img', { src: song.image, alt: '' });
+  img.onerror = function () { img.removeAttribute('src'); img.onerror = null; };
+  var btns = el('div', { class: 'btns' }, [
+    el('a', { class: 'btn primary', href: fileUrl(song, 'mp3'), text: '⬇ MP3' }),
+    el('a', { class: 'btn ghost', href: fileUrl(song, 'mp4'), text: '🎬 Video' }),
+    el('a', { class: 'btn ghost', href: fileUrl(song, 'jpg'), text: '🖼 Cover art' })
+  ]);
+  return el('div', { class: 'song' }, [
+    img,
+    el('div', { class: 'info' }, [
+      el('h2', { text: song.title, title: song.title }),
+      el('p', { class: 'artist', text: song.artist || 'Suno' }),
+      el('audio', { controls: '', preload: 'none', src: song.audio }),
+      btns
+    ])
+  ]);
+}
+
+async function lookup(link) {
+  var r = await fetch(WORKER_URL + '/info?url=' + encodeURIComponent(link));
+  var d = await r.json().catch(function () { return { error: 'The downloader service did not answer.' }; });
+  if (!r.ok || d.error) throw new Error(d.error || 'Something went wrong.');
+  return d.songs || [];
+}
+
+$('f').addEventListener('submit', async function (e) {
+  e.preventDefault();
+  var links = $('links').value.split(/[\s,]+/).filter(function (s) { return /suno|[0-9a-f]{8}-[0-9a-f]{4}/i.test(s); });
+  if (!links.length) { say('Paste a Suno link first.', true); return; }
+  $('go').disabled = true; $('list').innerHTML = ''; $('bulk').style.display = 'none'; songs = [];
+  var problems = [];
+  for (var i = 0; i < links.length; i++) {
+    say('Finding song' + (links.length > 1 ? ' ' + (i + 1) + ' of ' + links.length : '') + '…');
+    try {
+      (await lookup(links[i])).forEach(function (s) {
+        if (songs.some(function (o) { return o.id === s.id; })) return;
+        songs.push(s); $('list').appendChild(card(s));
+      });
+    } catch (err) { problems.push(links[i] + ': ' + err.message); }
+  }
+  $('go').disabled = false;
+  if (songs.length > 1) $('bulk').style.display = 'block';
+  if (problems.length) say((songs.length ? 'Some links did not work. ' : '') + problems.join('  •  '), true);
+  else say(songs.length === 1 ? 'Found it! Press MP3 to save it.' : 'Found ' + songs.length + ' songs.');
+});
+
+$('all').addEventListener('click', function () {
+  say('Downloading ' + songs.length + ' songs. If your browser asks to allow multiple downloads, press Allow.');
+  songs.forEach(function (s, i) { setTimeout(function () { download(fileUrl(s, 'mp3')); }, i * 1200); });
+});
+
+$('paste').addEventListener('click', async function () {
+  try { var t = await navigator.clipboard.readText(); $('links').value = ($('links').value.trim() + '\n' + t).trim(); }
+  catch (e) { say('Press Ctrl+V in the box to paste.', true); }
+  $('links').focus();
+});
+</script>
+</body>
+</html>
