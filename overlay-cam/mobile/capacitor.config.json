@@ -1,0 +1,8 @@
+{
+  "appId": "org.passionspathways.overlaycam",
+  "appName": "Overlay Cam",
+  "webDir": "www",
+  "android": {
+    "backgroundColor": "#14123a"
+  }
+}

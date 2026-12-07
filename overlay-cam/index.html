@@ -8,9 +8,7 @@
 <link rel="apple-touch-icon" href="icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Overlay Cam</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Anton&family=Bangers&family=Bebas+Neue&family=Caveat:wght@700&family=Fredoka:wght@500;700&family=Lobster&family=Pacifico&family=Permanent+Marker&family=Press+Start+2P&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="fonts.css">
 <style>
   :root { --accent:#19e6d4; --coral:#ff6b6b; --purple:#9b5cf6; --navy:#14123a; --cream:#fbf6ea; --rec:#ff5a5f; --panel:#1b1945; --line:#35316b; --text:#fbf6ea; --muted:#aaa6d6; }
   * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
@@ -323,7 +321,7 @@ async function startCamera() {
       toast('No microphone. Videos will be silent.');
     } catch (e2) {
       showCamErr(e2 && e2.name === 'NotAllowedError'
-        ? 'The camera is blocked. Allow camera access for this site (tap the 🔒 or ⓘ next to the address), then try again.'
+        ? (isNative() ? 'The camera is blocked. Open your phone\'s Settings → Apps → Overlay Cam → Permissions, allow Camera and Microphone, then try again.' : 'The camera is blocked. Allow camera access for this site (tap the 🔒 or ⓘ next to the address), then try again.')
         : 'No camera found. You can still lay out your overlays.', true);
       return;
     }
@@ -837,21 +835,47 @@ function openViewer(c) {
   viewing = c; const v = $('#viewer'); v.innerHTML = ''; v.appendChild(mediaEl(c, true));
   $('#viewInfo').textContent = new Date(c.time).toLocaleString();
   const file = new File([c.blob], `overlay-cam_${stamp(new Date(c.time))}.${extFor(c)}`, { type: c.blob.type });
-  $('#vShare').style.display = navigator.canShare && navigator.canShare({ files: [file] }) ? '' : 'none';
+  $('#vShare').style.display = isNative() || (navigator.canShare && navigator.canShare({ files: [file] })) ? '' : 'none';
   $('#viewerModal').classList.add('open');
 }
 function closeViewer() { const v = $('#viewer video'); if (v) v.pause(); $('#viewer').innerHTML = ''; $('#viewerModal').classList.remove('open'); viewing = null; }
 $('#thumb').onclick = openGallery;
 $('#galClose').onclick = () => $('#gallery').classList.remove('open');
 $('#viewClose').onclick = closeViewer;
+function isNative() { return !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()); }
+const capName = c => `overlay-cam_${stamp(new Date(c.time))}.${extFor(c)}`;
+const blobB64 = b => new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result.split(',')[1]); f.readAsDataURL(b); });
+// Android app: browser downloads don't work inside the app, so write the file with the Filesystem plugin.
+async function nativeSave(c) {
+  const P = window.Capacitor.Plugins, data = await blobB64(c.blob), name = capName(c);
+  const folder = (c.type === 'photo' ? 'Pictures' : 'Movies') + '/Overlay Cam/';
+  try {
+    await P.Filesystem.writeFile({ path: folder + name, data, directory: 'EXTERNAL_STORAGE', recursive: true });
+    toast('Saved to ' + folder + ' on your phone. It shows up in your Gallery.', 3500);
+  } catch (e) {
+    try {
+      await P.Filesystem.writeFile({ path: 'Overlay Cam/' + name, data, directory: 'DOCUMENTS', recursive: true });
+      toast('Saved to Documents/Overlay Cam/', 3500);
+    } catch (e2) { toast('Could not save: ' + (e2.message || e2)); }
+  }
+}
+async function nativeShare(c) {
+  const P = window.Capacitor.Plugins;
+  try {
+    const res = await P.Filesystem.writeFile({ path: capName(c), data: await blobB64(c.blob), directory: 'CACHE' });
+    await P.Share.share({ title: 'Overlay Cam', files: [res.uri], dialogTitle: 'Share' });
+  } catch (e) { if (!/cancel/i.test(e.message || '')) toast('Could not share: ' + (e.message || e)); }
+}
 $('#vSave').onclick = () => {
   const c = viewing; if (!c) return;
-  const a = document.createElement('a'); a.href = urlFor(c); a.download = `overlay-cam_${stamp(new Date(c.time))}.${extFor(c)}`;
+  if (isNative()) return nativeSave(c);
+  const a = document.createElement('a'); a.href = urlFor(c); a.download = capName(c);
   document.body.appendChild(a); a.click(); a.remove();
 };
 $('#vShare').onclick = async () => {
   const c = viewing; if (!c) return;
-  const file = new File([c.blob], `overlay-cam_${stamp(new Date(c.time))}.${extFor(c)}`, { type: c.blob.type });
+  if (isNative()) return nativeShare(c);
+  const file = new File([c.blob], capName(c), { type: c.blob.type });
   try { await navigator.share({ files: [file], title: 'Overlay Cam' }); } catch (e) {}
 };
 $('#vDel').onclick = async () => {
