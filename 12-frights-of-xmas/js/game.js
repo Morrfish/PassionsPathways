@@ -1842,6 +1842,13 @@ function enterCode() {
   const m = $('sCodeMsg');
   if (!code) return;
   const c = CODES[code];
+  if (code === 'SLEIGHRIDE') {
+    // unlock every night on the title screen
+    save.unlocked = 12; writeSave(); buildTitle();
+    initAudio(); SFX.battery();
+    m.style.color = '#7fe0b8'; m.textContent = setFrom === 'pause' ? 'All 12 nights unlocked! Quit to the title to pick any night.' : 'All 12 nights unlocked! Go back and pick any night.';
+    $('sCode').value = ''; return;
+  }
   if (c) {
     cheat[c.key] = !cheat[c.key];
     initAudio(); cheat[c.key] ? SFX.battery() : SFX.click();
