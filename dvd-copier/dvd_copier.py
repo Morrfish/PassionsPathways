@@ -540,10 +540,58 @@ class App:
             self._post("done")
 
 
+def _crash_log_path():
+    folder = os.path.join(os.path.expanduser("~"), "Documents", "Disc-O-Matic")
+    try:
+        os.makedirs(folder, exist_ok=True)
+    except OSError:
+        import tempfile
+        folder = tempfile.gettempdir()
+    return os.path.join(folder, "crash-log.txt")
+
+
+def _report_crash():
+    """Write what went wrong to a file and show it, instead of failing silently."""
+    import traceback
+    details = traceback.format_exc()
+    path = _crash_log_path()
+    try:
+        with open(path, "a", encoding="utf-8") as f:
+            f.write(time.strftime("%Y-%m-%d %H:%M:%S") + "\n" + details + "\n")
+    except OSError:
+        path = "(couldn't save the log)"
+    try:
+        r = tk.Tk()
+        r.withdraw()
+        messagebox.showerror(APP_NAME, "Disc-O-Matic couldn't start.\n\n"
+                             f"{details.strip().splitlines()[-1]}\n\n"
+                             f"The details are saved in:\n{path}")
+        r.destroy()
+    except Exception:
+        pass
+
+
 def main():
-    root = tk.Tk()
-    App(root)
-    root.mainloop()
+    # DISCOMATIC_SELFTEST=<file>: open the window, write "ok" to <file>, close.
+    # The Windows build uses this to check the finished program really starts.
+    selftest = os.environ.get("DISCOMATIC_SELFTEST")
+    try:
+        root = tk.Tk()
+        app = App(root)
+        if selftest:
+            def done():
+                root.update()
+                with open(selftest, "w") as f:
+                    f.write(f"ok {root.winfo_width()}x{root.winfo_height()} tabs={app.tabs.index('end')}")
+                root.destroy()
+            root.after(3000, done)
+        root.mainloop()
+    except Exception:
+        if selftest:
+            import traceback
+            with open(selftest, "w") as f:
+                f.write("CRASH\n" + traceback.format_exc())
+        _report_crash()
 
 
 if __name__ == "__main__":

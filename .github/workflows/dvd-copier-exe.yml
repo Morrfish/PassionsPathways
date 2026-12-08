@@ -68,6 +68,18 @@ jobs:
           if (-not (Test-Path dist/DiscOMatic/_internal/assets/logo.png)) { throw "logo was not packed into the program" }
           Copy-Item README.md dist/DiscOMatic/README.txt
 
+      - name: Test - the finished program opens its window
+        working-directory: dvd-copier
+        run: |
+          $marker = Join-Path $env:RUNNER_TEMP "selftest.txt"
+          $env:DISCOMATIC_SELFTEST = $marker
+          $p = Start-Process -FilePath "dist/DiscOMatic/DiscOMatic.exe" -PassThru
+          if (-not $p.WaitForExit(90000)) { $p.Kill(); throw "the program did not finish its start-up test (hung)" }
+          if (-not (Test-Path $marker)) { throw "the program closed without opening its window" }
+          $result = Get-Content $marker -Raw
+          Write-Host $result
+          if (-not $result.StartsWith("ok")) { throw "the program crashed on start-up" }
+
       - uses: actions/upload-artifact@v4
         with:
           name: Disc-O-Matic
