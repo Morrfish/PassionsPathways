@@ -507,7 +507,7 @@ class MakeTab:
                     a._post("info", "Your DVD image is saved. Burn it any time from the \"Copy a disc\" tab.")
                     return
                 a._post("progress", 0, None, "Burning…")
-                disc.burn_image(dev, iso, log=lambda line: a._post("log", line))
+                disc.burn_image(dev, iso, log=lambda line: a._post("log", line), progress=a._progress)
                 disc.eject(dev)
                 a._post("info", "Your DVD is done! Try it in your DVD player.\n\nTo make more copies, "
                                 "use Step 2 on the \"Copy a disc\" tab.")

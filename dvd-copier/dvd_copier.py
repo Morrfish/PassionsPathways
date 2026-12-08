@@ -14,6 +14,7 @@ Make a DVD tab: add videos, design the menu, click Create DVD.
 
 import os
 import queue
+import sys
 import threading
 import time
 import tkinter as tk
@@ -490,7 +491,7 @@ class App:
             disc.wait_for_disc(dev, self.cancel_flag.is_set, need_data=False)
             self._post("status", f"Burning copy {made + 1}…")
             self._post("progress", 0, None, f"Burning copy {made + 1}…")
-            disc.burn_image(dev, path, log=lambda line: self._post("log", line))
+            disc.burn_image(dev, path, log=lambda line: self._post("log", line), progress=self._progress)
             if disc.SYSTEM != "Windows" and self.verify.get():
                 if not disc.verify_disc(dev, path, self._progress, self.cancel_flag.is_set):
                     disc.eject(dev)
@@ -592,7 +593,7 @@ class App:
                     break
                 self._post("status", f"Burning copy {n} of {copies}…")
                 self._post("progress", 0, None, f"Burning copy {n} of {copies}…")
-                disc.burn_image(dev, image, log=lambda line: self._post("log", line))
+                disc.burn_image(dev, image, log=lambda line: self._post("log", line), progress=self._progress)
                 if self.verify.get() and disc.SYSTEM != "Windows":
                     ok = disc.verify_disc(dev, image, self._progress, self.cancel_flag.is_set)
                     self._post("log", f"Copy {n}: " + ("checked – matches the original." if ok
@@ -648,6 +649,10 @@ def _report_crash():
 
 
 def main():
+    # Burning helper mode (started by Disc-O-Matic itself, sometimes as administrator).
+    if len(sys.argv) >= 5 and sys.argv[1] == "--burn-helper":
+        import scsiburn
+        sys.exit(scsiburn.helper_main(sys.argv[2], sys.argv[3], sys.argv[4]))
     # DISCOMATIC_SELFTEST=<file>: open the window, write "ok" to <file>, close.
     # The Windows build uses this to check the finished program really starts.
     selftest = os.environ.get("DISCOMATIC_SELFTEST")
@@ -682,6 +687,20 @@ def main():
                     t = time.time()
                     ok, why, details = winhelp.burner_check()
                     write(f"--- burner check ({time.time() - t:.1f}s) ok={ok} ---\n{why}\n{details}\n")
+                    import ctypes
+                    import scsiburn
+                    a, b = scsiburn.spt_structs()
+                    write(f"--- direct burner: SPTD size={ctypes.sizeof(a)} DataBuffer@{a.DataBuffer.offset} "
+                          f"Cdb@{a.Cdb.offset} sense@{b.Sense.offset} ---\n")
+                    fake = os.path.join(os.environ.get("TEMP", "."), "selftest.iso")
+                    with open(fake, "wb") as f:
+                        f.write(bytes(2048 * 64))
+                    t = time.time()
+                    try:
+                        scsiburn.burn_windows("\\\\.\\CdRom9", fake)
+                        write("--- helper: finished?? ---\n")
+                    except scsiburn.BurnError as e:
+                        write(f"--- helper ({time.time() - t:.1f}s): {e} ---\n")
                 root.destroy()
             root.after(2000, window_ok)
         root.mainloop()

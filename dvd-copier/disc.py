@@ -344,7 +344,7 @@ def verify_disc(device, image_path, progress=None, cancelled=None):
 # Burning
 # --------------------------------------------------------------------------
 
-def burn_image(device, image_path, log=None):
+def burn_image(device, image_path, log=None, progress=None):
     """Burn `image_path` onto the blank disc in `device`.
 
     Uses the burner built into the operating system:
@@ -368,8 +368,33 @@ def burn_image(device, image_path, log=None):
         except Exception:
             ok, why = True, ""
         if not ok:
-            raise CopyError("This computer can't burn the DVD yet.\n\n" + why +
-                            "\n\n(The copy file is saved in Documents\\Disc-O-Matic, so nothing is lost.)")
+            if "can only read discs" in why:
+                raise CopyError("This computer can't burn the DVD yet.\n\n" + why +
+                                "\n\n(The copy file is saved in Documents\\Disc-O-Matic, so nothing is lost.)")
+            # Windows' burner can't use the drive: burn it ourselves, straight to the drive.
+            log("Windows' burner can't use this drive, so Disc-O-Matic is burning the disc itself.")
+            import scsiburn
+            try:
+                scsiburn.burn_windows(device, image_path, progress=progress, log=log)
+            except scsiburn.BurnError as e:
+                raise CopyError(str(e) + "\n\n(The copy file is saved in Documents\\Disc-O-Matic, "
+                                "so nothing is lost.)")
+            # Check the new disc matches, since this didn't go through Windows' burner.
+            log("Checking the new disc against the copy file…")
+            ready = wait_for_disc(device, timeout=30)
+            if not ready:                       # some drives only notice the new disc after a reload
+                eject(device)
+                time.sleep(3)
+                _close_tray(device)
+                ready = wait_for_disc(device, timeout=90)
+            if not ready:
+                log("Couldn't re-read the new disc to check it; it may still be fine.")
+                return
+            if not verify_disc(device, image_path, progress):
+                raise CopyError("The disc was burned, but reading it back didn't match the copy file. "
+                                "Try another blank disc (a good brand of DVD-R or DVD+R).")
+            log("The new disc matches the original perfectly.")
+            return
         log("Opening Windows Disc Image Burner. Tick 'Verify disc after burning' "
             "if you like, then click Burn.")
         # /Q starts with the chosen drive selected; it waits until the window closes.
@@ -407,6 +432,20 @@ def _run_streaming(cmd, log):
     if proc.wait() != 0:
         raise CopyError("Burning failed. Check that a blank, writable DVD is in the drive "
                         "and that the image fits on it (single-layer DVDs hold 4.7 GB).")
+
+
+def _close_tray(device):
+    """Pull the tray back in (Windows), so the new disc can be read back."""
+    try:
+        if SYSTEM == "Windows":
+            import ctypes
+            letter = windows_letter(device)
+            w = ctypes.windll.winmm
+            w.mciSendStringW(f"open {letter} type cdaudio alias dvdcopier_tray", None, 0, None)
+            w.mciSendStringW("set dvdcopier_tray door closed", None, 0, None)
+            w.mciSendStringW("close dvdcopier_tray", None, 0, None)
+    except Exception:
+        pass
 
 
 def eject(device):

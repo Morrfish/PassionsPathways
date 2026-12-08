@@ -50,12 +50,6 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "could not build dvdauthor" }
           Get-ChildItem tools | Format-Table Name, Length
 
-      - name: Look for a stand-alone DVD burner (information only)
-        continue-on-error: true
-        run: |
-          $bash = 'C:\msys64\usr\bin\bash.exe'
-          & $bash -lc "pacman -Sl | grep -iE 'cdrtools|cdrkit|cdrecord|dvd\+rw|growisofs|libburn|xorriso|wodim' || echo 'none found'"
-
       - name: Install Python packages
         run: python -m pip install pyinstaller==6.11.1 pillow==11.0.0
 
@@ -69,7 +63,7 @@ jobs:
       - name: Build the exe
         working-directory: dvd-copier
         run: |
-          python -m PyInstaller --noconfirm --windowed --name DiscOMatic --icon assets/icon.ico --add-data "assets;assets" --hidden-import winhelp dvd_copier.py
+          python -m PyInstaller --noconfirm --windowed --name DiscOMatic --icon assets/icon.ico --add-data "assets;assets" --hidden-import winhelp --hidden-import scsiburn dvd_copier.py
           Copy-Item -Recurse tools dist/DiscOMatic/tools
           if (-not (Test-Path dist/DiscOMatic/_internal/assets/logo.png)) { throw "logo was not packed into the program" }
           Copy-Item README.md dist/DiscOMatic/README.txt
@@ -89,6 +83,8 @@ jobs:
           if (-not $result.Contains("drive scan finished=True")) { throw "the drive scan didn't finish" }
           if (-not $result.Contains("--- drive check")) { throw "the drive check-up didn't run" }
           if (-not $result.Contains("--- burner check")) { throw "the burner check didn't run" }
+          if (-not $result.Contains("--- direct burner: SPTD size=56 DataBuffer@24 Cdb@36 sense@60")) { throw "the drive-command layout is wrong for Windows" }
+          if (-not $result.Contains("Couldn't open the DVD drive")) { throw "the burning helper didn't start and report back" }
 
       - uses: actions/upload-artifact@v4
         with:
