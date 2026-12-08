@@ -410,7 +410,7 @@
 
   /* ================= audio editing tools ================= */
   MM.tool('audio-trimmer', (root, h) => audioPage(root, h, {
-    select: true, suffix: 'trimmed', action: '✂️ Trim',
+    select: true, selectAll: true, suffix: 'trimmed', action: '✂️ Trim',
     controls: h => {
       const mode = h.select([['keep', 'Keep the selection'], ['cut', 'Delete the selection (keep the rest)']], 'keep');
       const fi = sl(h, 'Fade in', 0, 5, 0, 0.1, ' s'), fo = sl(h, 'Fade out', 0, 5, 0, 0.1, ' s');
