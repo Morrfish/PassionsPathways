@@ -13,7 +13,7 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 /* ================================================================ house map
  # wall  . floor  D doorway  S start  X front door  W wardrobe (hide)
  T fruit tree  Y Christmas tree  F fireplace  t table  c couch  k cabinet */
-const MAP = [
+const HOUSE = [
   '##############################',
   '#........#.......#...........#',
   '#.k....t.#..W....#.....Y.....#',
@@ -35,15 +35,63 @@ const MAP = [
   '#..........................T.#',
   '#.W.......Y..................#',
   '#....................F.......#',
-  '##############X###############',
+  '##########################X###',
 ];
-const ROWS = MAP.length, COLS = MAP[0].length;
+const COLS = HOUSE[0].length;
+
+/* ================================================================ the escape run (night 12, after 6 AM)
+ The front door doesn't lead outside. It leads into a room for every night you survived,
+ and you have to run through all of them to reach the real way out (Z). 'h' is each room's big prop. */
+const RUN_ROW = HOUSE.length;
+const RUN = [
+  { name: 'Petey\'s Orchard', c: [25, 28], r: [22, 26], entry: [26, 21], spawn: [['petey', 1]], props: [[28, 23, 'T'], [26, 25, 'T']],
+    say: 'Rotten fruit trees growing right through the floor. Petey roosts in here. Have your light ready.' },
+  { name: 'The Dollhouse', c: [19, 23], r: [22, 26], entry: [24, 23], spawn: [['doll', 2]], props: [[21, 22, 'h'], [19, 22, 'k'], [23, 26, 'k']],
+    say: 'A nursery full of dolls. Keep them on your screen, and back toward the next door.' },
+  { name: 'The Chicken Coop', c: [13, 17], r: [22, 26], entry: [18, 25], spawn: [['hen', 3]], props: [[15, 22, 'h'], [13, 26, 'h'], [16, 26, 'h']],
+    say: 'Frozen straw and frostbitten hens. They hear everything. Sneak (C).' },
+  { name: 'The Snowy Street', c: [7, 11], r: [22, 26], entry: [12, 23], spawn: [['caroler', 2]], props: [[8, 22, 'h'], [11, 26, 'h']],
+    say: 'Snow is falling inside the house. Somewhere down the street, the carolers start to sing.' },
+  { name: 'The Golden Gallery', c: [1, 5], r: [22, 26], entry: [6, 25], spawn: [['grin', 3]], props: [[1, 22, 'h'], [5, 22, 'h'], [3, 22, 'W']],
+    say: 'Pitch dark, and full of golden grins. Light them up!' },
+  { name: 'The Haunted Parlor', c: [1, 5], r: [28, 32], entry: [2, 27], spawn: [['ghost', 2]], props: [[4, 28, 'h'], [1, 31, 'h'], [3, 32, 'h']],
+    say: 'Sheets over the furniture and wailing in the walls. The ghosts drift right through them. Keep moving.' },
+  { name: 'The Snowfield', c: [7, 11], r: [28, 32], entry: [6, 31], spawn: [['snowman', 3]], props: [[8, 28, 'h'], [10, 32, 'h']],
+    say: 'A field of snow, and snowmen. They only freeze while your LIGHT is on them.' },
+  { name: 'The Nutcracker Barracks', c: [13, 17], r: [28, 32], entry: [12, 29], spawn: [['nutcracker', 2]], props: [[15, 28, 'h'], [14, 32, 'h'], [17, 32, 'h']],
+    say: 'Nutcrackers standing guard. Don\'t let them see you, or run!' },
+  { name: 'The Ballet Stage', c: [19, 23], r: [28, 32], entry: [18, 31], spawn: [['ballerina', 3]], props: [[21, 30, 'h']],
+    say: 'A giant music box is playing. When the music STOPS, FREEZE.' },
+  { name: 'Santa\'s Workshop', c: [25, 28], r: [28, 32], entry: [24, 29], spawn: [['elf', 3]], props: [[25, 31, 't'], [28, 28, 'h'], [28, 31, 'h']],
+    say: 'Jingle bells. The elves are working late. Hold your light on one to stun it.' },
+  { name: 'The Peppermint Hall', c: [25, 28], r: [34, 38], entry: [27, 33], spawn: [['peeper', 4], ['petey', 1]], props: [[28, 38, 'W']],
+    say: 'Eyes in the peppermint walls, and Petey is waiting for them to scream.' },
+  { name: 'The Frozen Hall', c: [1, 23], r: [34, 38], entry: [24, 37], spawn: [['kingRun', 1], ['soldier', 1]], props: [[19, 35, 'Y'], [13, 37, 'Y'], [7, 35, 'Y']],
+    say: null },
+];
+const EXIT_CELL = [2, 39];
+function buildRunRows() {
+  const rows = []; for (let r = RUN_ROW; r <= EXIT_CELL[1]; r++) rows.push(Array(COLS).fill('#'));
+  const set = (c, r, ch) => { rows[r - RUN_ROW][c] = ch; };
+  RUN.forEach((z, i) => {
+    for (let r = z.r[0]; r <= z.r[1]; r++) for (let c = z.c[0]; c <= z.c[1]; c++) set(c, r, '.');
+    z.props.forEach(([c, r, ch]) => set(c, r, ch));
+    if (i > 0) set(z.entry[0], z.entry[1], 'D');
+  });
+  set(EXIT_CELL[0], EXIT_CELL[1], 'Z');
+  return rows.map(a => a.join(''));
+}
+const MAP = HOUSE.concat(buildRunRows());
+const ROWS = MAP.length;
+// which escape-run room a cell belongs to (0 = the house)
+const ZONE = MAP.map((row, r) => row.split('').map((ch, c) => { const i = RUN.findIndex(z => c >= z.c[0] && c <= z.c[1] && r >= z.r[0] && r <= z.r[1]); return i + 1; }));
+const zoneOf = (c, r) => (ZONE[r] && ZONE[r][c]) || 0;
 let grid = MAP.map(r => r.split(''));
 const cellAt = (c, r) => (r < 0 || r >= ROWS || c < 0 || c >= COLS) ? '#' : grid[r][c];
 const WALK = ch => ch === '.' || ch === 'D' || ch === 'S' || ch === 'E';
 const wc = i => i * C + C / 2;
 const tc = v => Math.floor(v / C);
-const OPAQUE = ch => ch === '#' || ch === 'X' || ch === 'W' || ch === 'k';
+const OPAQUE = ch => ch === '#' || ch === 'X' || ch === 'Z' || ch === 'W' || ch === 'k';
 const DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1]];
 
 /* ================================================================ the nights */
@@ -72,7 +120,7 @@ const NIGHTS = [
   { name: 'Eleven Peppermint Peepers', line: 'Eleven peppermint peepers', spawn: [['peeper', 11], ['petey', 2]],
     tip: 'Eyes have opened in the candy-striped walls. If a peeper sees you, it shrieks and Petey comes running. Sneak past in the dark, or shine your light in their eyes to make them shut.' },
   { name: 'Twelve Tin Soldiers Drumming', line: 'Twelve tin soldiers drumming', spawn: [['soldier', 12], ['petey', 1]],
-    tip: 'Follow the drums to know where they are. Soldiers march the halls and charge when they see you, and Petey is back. Survive until 6 AM, then the front door opens. RUN for it.' },
+    tip: 'Follow the drums to know where they are. Soldiers march the halls and charge when they see you, and Petey is back. Survive until 6 AM and the front door opens, but it does not lead outside. It leads into a room for every night you survived, and you have to run through all of them to find the real way out.' },
 ];
 
 const DEFS = {
@@ -88,6 +136,7 @@ const DEFS = {
   elf: { kind: 'chaser', hop: true, wander: 1.6, chase: 3.5, sight: 12, stun: true, lose: 3.5, reach: 1.0, who: 'An Elf', death: 'Jingle, jingle, GOTCHA. The elves have a new helper for the workshop.' },
   peeper: { kind: 'peeper', who: 'The Peepers' },
   frostking: { kind: 'chaser', wander: 1.8, chase: 3.3, sight: 13, stun: false, lose: 5, reach: 1.15, who: 'Nicky, the Snow King', death: 'Nicky smiled with a mouth full of icicles. "Now you can stay with me. Forever and ever."' },
+  kingRun: { kind: 'statueBeam', speed: 2.4, reach: 1.15, who: 'Nicky, the Snow King', death: 'Daylight was right there. Nicky wrapped you in his icy arms. "Nobody leaves the party early, partner."' },
   soldier: { kind: 'chaser', wander: 1.5, chase: 3.4, sight: 11, stun: false, lose: 3, reach: 1.05, who: 'A Tin Soldier', death: 'The drums stopped. The tin soldier stood at attention right in front of you.' },
 };
 
@@ -308,14 +357,16 @@ const woodMat = L(0x3b1e10), darkWood = L(0x24110a);
 /* ================================================================ build the house */
 const house = new T.Group(); scene.add(house);
 const floorCells = [], fruitTrees = [], wardrobes = [], roomLights = [];
+const zoneCells = RUN.map(() => []).concat([[]]), runCells = [];
 let frontDoor = null, frontDoorCell = null, exitLight = null;
 function buildHouse() {
   const wallMat = new T.MeshLambertMaterial({ map: wallTexture() });
   const walls = [];
   for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
     const ch = grid[r][c];
-    if (WALK(ch)) floorCells.push([c, r]);
-    if (ch === '#') { if (DIRS.some(([dc, dr]) => WALK(cellAt(c + dc, r + dr)) || 'WTYFtck'.includes(cellAt(c + dc, r + dr)))) walls.push([c, r]); }
+    const z = zoneOf(c, r);
+    if (WALK(ch)) { if (!z && r < RUN_ROW) floorCells.push([c, r]); else if (z && ch !== 'D') { zoneCells[z].push([c, r]); runCells.push([c, r]); } }
+    if (ch === '#') { if (DIRS.some(([dc, dr]) => WALK(cellAt(c + dc, r + dr)) || 'WTYFtckh'.includes(cellAt(c + dc, r + dr)))) walls.push([c, r]); }
   }
   const inst = new T.InstancedMesh(BOX(C, WH, C), wallMat, walls.length);
   const m4 = new T.Matrix4();
@@ -330,7 +381,9 @@ function buildHouse() {
     const face = facing(c, r);
     if (ch === 'D') doorway(c, r, x, z);
     else if (ch === 'W') { const g = wardrobe(); g.position.set(x, 0, z); g.rotation.y = face; house.add(g); wardrobes.push({ c, r, x, z, face, g }); }
-    else if (ch === 'T') { const g = fruitTree(); g.position.set(x, 0, z); house.add(g); fruitTrees.push({ c, r, x, z, g }); }
+    else if (ch === 'T') { const g = fruitTree(); g.position.set(x, 0, z); house.add(g); if (!zoneOf(c, r)) fruitTrees.push({ c, r, x, z, g }); }
+    else if (ch === 'h') { const g = runProp(zoneOf(c, r)); g.position.set(x, 0, z); g.rotation.y = face; house.add(g); }
+    else if (ch === 'Z') buildExitDoor(x, z);
     else if (ch === 'Y') { const g = xmasTree(); g.position.set(x, 0, z); house.add(g); }
     else if (ch === 'F') { const g = fireplace(); g.position.set(x, 0, z); g.rotation.y = face; house.add(g); const l = new T.PointLight(0xff6a20, 1.2, 9, 1.2); l.position.set(x + Math.sin(face) * 1.2, 0.8, z + Math.cos(face) * 1.2); house.add(l); roomLights.push({ l, base: 1.2, fire: true }); }
     else if (ch === 't') { const g = table(); g.position.set(x, 0, z); house.add(g); }
@@ -340,6 +393,7 @@ function buildHouse() {
   }
   buildRoomLights();
   buildFairyLights();
+  buildRun();
 }
 // rotation that faces an object toward its most open side
 function facing(c, r) {
@@ -452,7 +506,6 @@ function buildFrontDoor(x, z) {
   frontDoor = g; frontDoor.userData.door = d; house.add(g);
   // outside: cold snowy light, waiting
   exitLight = new T.PointLight(0xbfd8ff, 0, 10, 1); exitLight.position.set(x, 1.6, z + 1); house.add(exitLight);
-  const snow = M(new T.PlaneGeometry(C, 2.8), BM(0xdfeaff), x, 1.4, z + C / 2 - 0.05, house); snow.rotation.y = Math.PI;
 }
 function buildRoomLights() {
   // flood-fill rooms (doorways split rooms) and hang a flickering bulb in each
@@ -482,6 +535,8 @@ function buildFairyLights() {
   const spots = [];
   for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
     if (!WALK(grid[r][c]) || grid[r][c] === 'D') continue;
+    const zt = zoneOf(c, r) && THEMES[zoneOf(c, r)];
+    if (zt && zt.sky) continue;
     DIRS.forEach(([dc, dr]) => {
       if (cellAt(c + dc, r + dr) !== '#') return;
       for (let k = 0; k < 4; k++) {
@@ -510,6 +565,371 @@ function updateFairy(dt) {
   fairy.im.instanceColor.needsUpdate = true;
 }
 
+/* ================================================================ escape run: room themes */
+function paint(S, draw, rx = 1, ry = 1) { const { c, x } = cv(S, S); draw(x, S); return texOf(c, rx, ry); }
+function specks(x, S, n, rgb, a0, a1, s0, s1) { for (let i = 0; i < n; i++) { x.fillStyle = `rgba(${rgb},${rnd(a0, a1).toFixed(2)})`; const s = rnd(s0, s1); x.fillRect(rnd(0, S), rnd(0, S), s, s); } }
+function trim(x, S, top, bottom) { x.fillStyle = top; x.fillRect(0, 0, S, 14); x.fillStyle = bottom; x.fillRect(0, S - 34, S, 34); }
+function checker(a, b, n = 4) { return paint(128, (x, S) => { const w = S / n; for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) { x.fillStyle = (i + j) % 2 ? a : b; x.fillRect(i * w, j * w, w, w); } specks(x, S, 200, '0,0,0', 0.03, 0.12, 1, 4); }); }
+function boards(base, line, vertical = false) {
+  return paint(256, (x, S) => {
+    x.fillStyle = base; x.fillRect(0, 0, S, S);
+    for (let i = 0; i < 6; i++) { x.fillStyle = `rgba(0,0,0,${rnd(0, 0.18).toFixed(2)})`; vertical ? x.fillRect(i * S / 6, 0, S / 6, S) : x.fillRect(0, i * S / 6, S, S / 6); }
+    x.fillStyle = line; for (let i = 0; i < 6; i++) vertical ? x.fillRect(i * S / 6, 0, 3, S) : x.fillRect(0, i * S / 6, S, 3);
+    specks(x, S, 300, '20,10,5', 0.05, 0.2, 1, 3);
+  });
+}
+const RUNTEX = {
+  orchardWall: () => paint(256, (x, S) => {
+    x.fillStyle = '#2b2712'; x.fillRect(0, 0, S, S);
+    for (let i = 0; i < 70; i++) { x.strokeStyle = `rgba(12,8,3,${rnd(0.2, 0.6).toFixed(2)})`; x.lineWidth = rnd(1, 4); x.beginPath(); const sx = rnd(0, S); x.moveTo(sx, 0); x.bezierCurveTo(sx + rnd(-20, 20), S / 3, sx + rnd(-20, 20), S * 2 / 3, sx + rnd(-10, 10), S); x.stroke(); }
+    for (let i = 0; i < 8; i++) { x.strokeStyle = '#3c4a18'; x.lineWidth = 3; x.beginPath(); const sx = rnd(0, S); x.moveTo(sx, 0); for (let y = 0; y < S * rnd(0.3, 0.8); y += 12) x.lineTo(sx + Math.sin(y * 0.08) * 8, y); x.stroke(); }
+    for (let i = 0; i < 6; i++) { const cx = rnd(0, S), cy = rnd(0, S), r = rnd(10, 28), g = x.createRadialGradient(cx, cy, 0, cx, cy, r); g.addColorStop(0, 'rgba(110,90,20,.6)'); g.addColorStop(1, 'rgba(110,90,20,0)'); x.fillStyle = g; x.fillRect(cx - r, cy - r, r * 2, r * 2); }
+    trim(x, S, '#1a1206', '#1a1206');
+  }),
+  orchardFloor: () => paint(256, (x, S) => {
+    x.fillStyle = '#3a2814'; x.fillRect(0, 0, S, S); specks(x, S, 600, '15,8,2', 0.1, 0.4, 1, 5);
+    for (let i = 0; i < 40; i++) { x.fillStyle = pick(['#4a4a18', '#5a3a10', '#6b5a1a']); x.beginPath(); x.ellipse(rnd(0, S), rnd(0, S), rnd(3, 8), rnd(2, 4), rnd(0, 3), 0, 6.28); x.fill(); }
+  }),
+  dollWall: () => paint(256, (x, S) => {
+    x.fillStyle = '#e2a0bc'; x.fillRect(0, 0, S, S);
+    x.fillStyle = '#f2cede'; for (let i = 0; i < S; i += 32) x.fillRect(i, 0, 12, S);
+    for (let i = 0; i < S; i += 32) for (let j = 16; j < S; j += 32) { x.fillStyle = '#b8507a'; x.beginPath(); x.arc(i + 22, j, 3, 0, 6.28); x.fill(); }
+    specks(x, S, 200, '90,30,50', 0.05, 0.2, 2, 10);
+    trim(x, S, '#f8eef2', '#f8eef2');
+  }),
+  dollFloor: () => checker('#f2dce6', '#b85c84'),
+  coopWall: () => paint(256, (x, S) => {
+    x.fillStyle = '#5a3a20'; x.fillRect(0, 0, S, S);
+    for (let i = 0; i < 8; i++) { x.fillStyle = `rgba(0,0,0,${rnd(0, 0.25).toFixed(2)})`; x.fillRect(0, i * 32, S, 32); x.fillStyle = '#1e1208'; x.fillRect(0, i * 32, S, 3); }
+    x.strokeStyle = 'rgba(200,215,230,.45)'; x.lineWidth = 1.5;
+    for (let i = -S; i < S * 2; i += 18) { x.beginPath(); x.moveTo(i, 0); x.lineTo(i + S, S); x.stroke(); x.beginPath(); x.moveTo(i, S); x.lineTo(i + S, 0); x.stroke(); }
+    const g = x.createLinearGradient(0, S * 0.6, 0, S); g.addColorStop(0, 'rgba(220,240,255,0)'); g.addColorStop(1, 'rgba(220,240,255,.7)'); x.fillStyle = g; x.fillRect(0, 0, S, S);
+  }),
+  coopFloor: () => paint(256, (x, S) => {
+    x.fillStyle = '#6a4a20'; x.fillRect(0, 0, S, S);
+    for (let i = 0; i < 700; i++) { x.strokeStyle = pick(['#c8a040', '#e0c060', '#9a7a30', '#dfe8f0']); x.lineWidth = 1.2; x.beginPath(); const sx = rnd(0, S), sy = rnd(0, S), a = rnd(0, 6.28), l = rnd(6, 22); x.moveTo(sx, sy); x.lineTo(sx + Math.cos(a) * l, sy + Math.sin(a) * l); x.stroke(); }
+  }),
+  streetWall: () => paint(256, (x, S) => {
+    x.fillStyle = '#5a2218'; x.fillRect(0, 0, S, S);
+    x.fillStyle = '#2e120c'; for (let j = 0; j < S; j += 16) { x.fillRect(0, j, S, 2); for (let i = (j / 16) % 2 ? 0 : 16; i < S; i += 32) x.fillRect(i, j, 2, 16); }
+    for (const wx of [40, 150]) { x.fillStyle = '#2a1a10'; x.fillRect(wx - 6, 50, 76, 96); x.fillStyle = '#ffd27a'; x.fillRect(wx, 56, 64, 84); x.fillStyle = 'rgba(255,150,60,.5)'; x.fillRect(wx, 100, 64, 40); x.fillStyle = '#2a1a10'; x.fillRect(wx + 30, 56, 4, 84); x.fillRect(wx, 96, 64, 4); x.fillStyle = '#f4f8ff'; x.fillRect(wx - 8, 144, 80, 8); }
+    x.fillStyle = '#1d3a1c'; x.beginPath(); x.arc(118, 40, 14, 0, 6.28); x.fill(); x.fillStyle = '#5a2218'; x.beginPath(); x.arc(118, 40, 7, 0, 6.28); x.fill();
+    x.fillStyle = '#eef4ff'; x.beginPath(); x.moveTo(0, S); for (let i = 0; i <= S; i += 16) x.lineTo(i, S - 30 - Math.sin(i * 0.1) * 8 - rnd(0, 6)); x.lineTo(S, S); x.fill();
+  }),
+  snowFloor: () => paint(256, (x, S) => {
+    x.fillStyle = '#dbe6f2'; x.fillRect(0, 0, S, S); specks(x, S, 500, '120,150,190', 0.05, 0.25, 1, 4);
+    for (let i = 0; i < 10; i++) { x.fillStyle = 'rgba(140,165,200,.5)'; x.beginPath(); x.ellipse(rnd(0, S), rnd(0, S), 5, 9, rnd(0, 3), 0, 6.28); x.fill(); }
+  }),
+  sky: () => paint(256, (x, S) => {
+    x.fillStyle = '#05071a'; x.fillRect(0, 0, S, S);
+    for (let i = 0; i < 90; i++) { x.fillStyle = `rgba(255,255,255,${rnd(0.3, 1).toFixed(2)})`; const s = rnd(1, 2.5); x.fillRect(rnd(0, S), rnd(0, S), s, s); }
+  }),
+  galleryWall: () => paint(256, (x, S) => {
+    x.fillStyle = '#100a05'; x.fillRect(0, 0, S, S);
+    x.strokeStyle = '#b8902e'; x.lineWidth = 10; x.strokeRect(48, 40, 160, 150); x.fillStyle = '#1c1408'; x.fillRect(53, 45, 150, 140);
+    x.strokeStyle = '#e8c050'; x.lineWidth = 6; x.beginPath(); x.arc(128, 100, 52, 0.25, Math.PI - 0.25); x.stroke();
+    x.fillStyle = '#fff2b0'; for (let i = -3; i <= 3; i++) x.fillRect(128 + i * 13 - 4, 132 + Math.abs(i) * -3.2 + 8, 8, 12);
+    x.fillStyle = '#e8c050'; x.beginPath(); x.arc(102, 82, 6, 0, 6.28); x.arc(154, 82, 6, 0, 6.28); x.fill();
+    trim(x, S, '#3a2a0a', '#2a1a06');
+  }),
+  galleryFloor: () => paint(128, (x, S) => {
+    x.fillStyle = '#18100a'; x.fillRect(0, 0, S, S); x.strokeStyle = 'rgba(200,160,60,.35)'; x.lineWidth = 2;
+    x.beginPath(); x.moveTo(S / 2, 0); x.lineTo(S, S / 2); x.lineTo(S / 2, S); x.lineTo(0, S / 2); x.closePath(); x.stroke();
+  }),
+  hauntWall: () => paint(256, (x, S) => {
+    x.fillStyle = '#4c5650'; x.fillRect(0, 0, S, S);
+    for (let i = 0; i < S; i += 64) for (let j = 0; j < S; j += 64) { x.strokeStyle = 'rgba(120,135,125,.5)'; x.lineWidth = 3; x.beginPath(); x.ellipse(i + 32, j + 32, 14, 24, 0, 0, 6.28); x.stroke(); x.beginPath(); x.arc(i + 32, j + 32, 5, 0, 6.28); x.stroke(); }
+    for (let i = 0; i < 6; i++) { const cx = rnd(0, S), cy = rnd(0, S * 0.7), r = rnd(30, 90), g = x.createRadialGradient(cx, cy, 0, cx, cy, r); g.addColorStop(0, 'rgba(30,25,15,.45)'); g.addColorStop(1, 'rgba(30,25,15,0)'); x.fillStyle = g; x.fillRect(cx - r, cy - r, r * 2, r * 2); }
+    x.strokeStyle = 'rgba(230,230,230,.45)'; x.lineWidth = 1;
+    for (let k = 1; k < 6; k++) { x.beginPath(); x.arc(0, 0, k * 14, 0, Math.PI / 2); x.stroke(); }
+    for (let a = 0; a < Math.PI / 2; a += 0.3) { x.beginPath(); x.moveTo(0, 0); x.lineTo(Math.cos(a) * 80, Math.sin(a) * 80); x.stroke(); }
+    trim(x, S, '#2a302c', '#2a302c');
+  }),
+  hauntFloor: () => boards('#4a4640', '#25221e'),
+  iceWall: () => paint(256, (x, S) => {
+    const g = x.createLinearGradient(0, 0, 0, S); g.addColorStop(0, '#e8f4ff'); g.addColorStop(1, '#88aed8'); x.fillStyle = g; x.fillRect(0, 0, S, S);
+    x.strokeStyle = 'rgba(255,255,255,.7)'; x.lineWidth = 1.5;
+    for (let i = 0; i < 10; i++) { x.beginPath(); let px = rnd(0, S), py = rnd(0, S); x.moveTo(px, py); for (let k = 0; k < 5; k++) { px += rnd(-30, 30); py += rnd(-30, 30); x.lineTo(px, py); } x.stroke(); }
+    x.fillStyle = '#ffffff'; for (let i = 0; i < S; i += 14) { x.beginPath(); x.moveTo(i, 0); x.lineTo(i + 10, 0); x.lineTo(i + 5, rnd(15, 45)); x.fill(); }
+  }),
+  iceFloor: () => paint(256, (x, S) => {
+    x.fillStyle = '#9ab8d8'; x.fillRect(0, 0, S, S); specks(x, S, 300, '255,255,255', 0.1, 0.4, 1, 3);
+    x.strokeStyle = 'rgba(255,255,255,.5)'; x.lineWidth = 1;
+    for (let i = 0; i < 8; i++) { x.beginPath(); let px = rnd(0, S), py = rnd(0, S); x.moveTo(px, py); for (let k = 0; k < 4; k++) { px += rnd(-40, 40); py += rnd(-40, 40); x.lineTo(px, py); } x.stroke(); }
+  }),
+  barracksWall: () => paint(256, (x, S) => {
+    x.fillStyle = '#7a0c18'; x.fillRect(0, 0, S, S);
+    x.fillStyle = '#c8a040'; for (let i = 20; i < S; i += 64) x.fillRect(i, 0, 8, S);
+    x.fillStyle = '#1a1a3a'; x.fillRect(0, 90, S, 20); x.fillStyle = '#c8a040'; x.fillRect(0, 88, S, 3); x.fillRect(0, 110, S, 3);
+    for (let i = 52; i < S; i += 64) { x.fillStyle = '#c8a040'; x.beginPath(); x.arc(i, 60, 9, 0, 6.28); x.fill(); x.fillStyle = '#7a0c18'; x.beginPath(); x.arc(i, 60, 4, 0, 6.28); x.fill(); }
+    specks(x, S, 200, '0,0,0', 0.05, 0.2, 2, 6);
+    trim(x, S, '#c8a040', '#1a1010');
+  }),
+  barracksFloor: () => checker('#141010', '#5e0b16'),
+  stageWall: () => paint(256, (x, S) => {
+    for (let i = 0; i < S; i += 32) { const g = x.createLinearGradient(i, 0, i + 32, 0); g.addColorStop(0, '#3a0610'); g.addColorStop(0.5, '#a0142e'); g.addColorStop(1, '#3a0610'); x.fillStyle = g; x.fillRect(i, 0, 32, S); }
+    x.fillStyle = '#c8a040'; x.fillRect(0, 0, S, 10); for (let i = 0; i < S; i += 32) { x.beginPath(); x.moveTo(i, 10); x.lineTo(i + 32, 10); x.lineTo(i + 16, 30); x.fill(); }
+  }),
+  stageFloor: () => boards('#a8703e', '#5a3418'),
+  workshopWall: () => paint(256, (x, S) => {
+    x.fillStyle = '#6a4022'; x.fillRect(0, 0, S, S);
+    for (let i = 0; i < 8; i++) { x.fillStyle = `rgba(0,0,0,${rnd(0, 0.2).toFixed(2)})`; x.fillRect(i * 32, 0, 32, S); x.fillStyle = '#2a160a'; x.fillRect(i * 32, 0, 3, S); }
+    x.fillStyle = '#3a2210'; x.fillRect(0, 96, S, 10);
+    for (let i = 10; i < S - 30; i += 40) { x.fillStyle = pick(['#c4142b', '#1d6a2c', '#2a4a9a', '#c8a040']); x.fillRect(i, 70, 26, 26); x.fillStyle = '#f0e6d0'; x.fillRect(i + 11, 70, 4, 26); }
+    x.strokeStyle = '#1a1a1a'; x.lineWidth = 5; x.beginPath(); x.moveTo(60, 140); x.lineTo(60, 200); x.stroke(); x.fillStyle = '#1a1a1a'; x.fillRect(48, 134, 24, 12);
+    x.beginPath(); x.moveTo(170, 140); x.lineTo(190, 200); x.stroke();
+    trim(x, S, '#2a160a', '#c4142b');
+  }),
+  workshopFloor: () => boards('#4a2c16', '#24140a'),
+  peeperWall: () => paint(256, (x, S) => {
+    x.fillStyle = '#f4ece0'; x.fillRect(0, 0, S, S);
+    for (let k = 0; k < 4; k++) {
+      const cx = (k % 2) * 128 + 64, cy = Math.floor(k / 2) * 128 + 64;
+      for (let a = 0; a < 8; a++) { x.fillStyle = a % 2 ? '#f4ece0' : '#c4142b'; x.beginPath(); x.moveTo(cx, cy); x.arc(cx, cy, 54, a / 8 * 6.28 + 0.3, (a + 1) / 8 * 6.28 + 0.3); x.fill(); }
+      x.fillStyle = '#f4ece0'; x.beginPath(); x.arc(cx, cy, 10, 0, 6.28); x.fill();
+    }
+    specks(x, S, 200, '120,20,30', 0.05, 0.25, 2, 8);
+  }),
+  peeperFloor: () => checker('#f4ece0', '#c4142b', 8),
+};
+// light: colour, strength; sky: an open night sky instead of a ceiling; snow: falling snow
+const THEMES = [null,
+  { wall: 'orchardWall', floor: 'orchardFloor', light: 0xc8c060, li: 0.95 },
+  { wall: 'dollWall', floor: 'dollFloor', light: 0xff9ac8, li: 0.95 },
+  { wall: 'coopWall', floor: 'coopFloor', light: 0xbfe0ff, li: 0.75 },
+  { wall: 'streetWall', floor: 'snowFloor', light: 0xffcf80, li: 0.9, sky: true, snow: true },
+  { wall: 'galleryWall', floor: 'galleryFloor', light: 0x806020, li: 0.3 },
+  { wall: 'hauntWall', floor: 'hauntFloor', light: 0x80ffc0, li: 0.55, flicker: true },
+  { wall: 'iceWall', floor: 'snowFloor', light: 0x9fc8ff, li: 0.85, sky: true, snow: true },
+  { wall: 'barracksWall', floor: 'barracksFloor', light: 0xffb060, li: 0.95 },
+  { wall: 'stageWall', floor: 'stageFloor', light: 0xffc8e4, li: 1.0 },
+  { wall: 'workshopWall', floor: 'workshopFloor', light: 0xffc070, li: 0.95 },
+  { wall: 'peeperWall', floor: 'peeperFloor', light: 0xff5060, li: 0.85 },
+  { wall: 'iceWall', floor: 'iceFloor', light: 0x9fd0ff, li: 1.05 },
+];
+
+/* ---------- escape run: props */
+function runProp(z) {
+  const g = new T.Group();
+  if (z === 2) { // a dollhouse as big as a wardrobe
+    M(BOX(2.2, 1.5, 1.3), L(0xd87aa0), 0, 0.75, 0, g);
+    const roof = M(CONE(1.75, 0.9, 4), L(0x7a2040), 0, 1.95, 0, g); roof.rotation.y = Math.PI / 4; roof.scale.z = 0.62;
+    for (const [wx, wy] of [[-0.6, 1.1], [0.6, 1.1], [-0.6, 0.45], [0.6, 0.45]]) { M(BOX(0.42, 0.36, 0.04), BM(0xffd890), wx, wy, 0.66, g); M(BOX(0.04, 0.36, 0.05), L(0xf4e8ec), wx, wy, 0.67, g); }
+    M(BOX(0.36, 0.6, 0.04), L(0x5a1030), 0, 0.3, 0.66, g);
+    // a tiny doll face in the top window
+    M(SPH(0.09, 8, 6), L(0xf2e4d8), -0.6, 1.08, 0.6, g);
+  } else if (z === 3) { // hay bale with a frozen nest
+    M(BOX(1.8, 0.8, 1.1), L(0xb08a3a), 0, 0.4, 0, g);
+    for (let i = 0; i < 3; i++) M(BOX(1.82, 0.05, 1.12), L(0x7a5a20), 0, 0.15 + i * 0.25, 0, g);
+    const nest = M(new T.TorusGeometry(0.28, 0.1, 6, 12), L(0x8a6a2a), 0, 0.86, 0, g); nest.rotation.x = Math.PI / 2;
+    for (let i = 0; i < 3; i++) M(SPH(0.09, 8, 6), L(0xcfe6ff), Math.cos(i * 2) * 0.12, 0.88, Math.sin(i * 2) * 0.12, g).scale.y = 1.3;
+  } else if (z === 4) { // street lamp in a snowbank
+    M(SPH(1.0, 12, 8), L(0xeef4ff), 0, -0.25, 0, g).scale.set(1, 0.55, 1);
+    M(CYL(0.07, 0.1, 2.6, 8), L(0x1a1a1a), 0, 1.3, 0, g);
+    M(BOX(0.36, 0.42, 0.36), BM(0xffd27a), 0, 2.6, 0, g);
+    M(CONE(0.32, 0.25, 4), L(0x1a1a1a), 0, 2.93, 0, g).rotation.y = Math.PI / 4;
+    const w = M(new T.TorusGeometry(0.2, 0.06, 6, 12), L(0x1d3a1c), 0, 2.0, 0.1, g);
+  } else if (z === 5) { // a golden bust that grins
+    M(CYL(0.42, 0.52, 1.1, 10), L(0x2a1a0a), 0, 0.55, 0, g);
+    const gold = L(0xc8a040, { emissive: 0x2a1a00 });
+    M(SPH(0.42, 14, 10), gold, 0, 1.5, 0, g);
+    M(BOX(0.46, 0.12, 0.1), BM(0x050302), 0, 1.38, 0.37, g);
+    for (let i = -2; i <= 2; i++) M(BOX(0.06, 0.07, 0.05), BM(0xfff2b0), i * 0.085, 1.4, 0.42, g);
+    M(SPH(0.05, 6, 4), BM(0x000000), -0.14, 1.6, 0.37, g); M(SPH(0.05, 6, 4), BM(0x000000), 0.14, 1.6, 0.37, g);
+  } else if (z === 6) { // furniture under a dust sheet, with a candle
+    const sheet = L(0xd8d6cc);
+    M(BOX(1.7, 0.9, 1.0), sheet, 0, 0.45, 0, g); M(SPH(0.7, 12, 8), sheet, 0, 0.9, -0.1, g).scale.set(1.2, 0.6, 0.7);
+    M(CYL(0.05, 0.05, 0.25, 8), L(0xeee8d8), 0.55, 1.05, 0.3, g); M(SPH(0.04, 6, 4), BM(0x9affc8), 0.55, 1.22, 0.3, g).scale.y = 1.8;
+  } else if (z === 7) { // a melted snowman
+    const snow = L(0xeef4ff);
+    M(SPH(0.9, 14, 10), snow, 0, 0.2, 0, g).scale.set(1.2, 0.45, 1.1);
+    M(SPH(0.4, 12, 8), snow, 0.2, 0.55, 0.1, g);
+    M(CONE(0.06, 0.4, 8), L(0xe07020), 0.2, 0.6, 0.5, g).rotation.x = Math.PI / 2;
+    for (let i = 0; i < 5; i++) M(SPH(0.05, 6, 4), BM(0x111111), rnd(-0.6, 0.6), 0.45, rnd(0.2, 0.7), g);
+    M(CYL(0.4, 0.4, 0.04, 12), L(0x1a1a1a), -0.4, 0.38, -0.3, g).rotation.z = 0.5; // the fallen hat
+  } else if (z === 8) { // a sentry box and a toy drum
+    const stripe = new T.MeshLambertMaterial({ map: stripeTex('#e8e0d0', '#9a0f1f', 6) });
+    M(BOX(1.1, 2.3, 1.1), stripe, -0.3, 1.15, -0.3, g);
+    M(BOX(0.8, 1.7, 0.05), BM(0x0a0505), -0.3, 1.0, 0.26, g);
+    M(CONE(0.95, 0.6, 4), L(0xc8a040), -0.3, 2.6, -0.3, g).rotation.y = Math.PI / 4;
+    M(CYL(0.32, 0.32, 0.45, 14), L(0x9a0f1f), 0.75, 0.22, 0.45, g); M(CYL(0.33, 0.33, 0.05, 14), L(0xc8a040), 0.75, 0.46, 0.45, g);
+  } else if (z === 9) { // a giant music box with a spinning dancer
+    const box = L(0x5a1020), gold = L(0xc8a040);
+    M(BOX(1.6, 0.8, 1.2), box, 0, 0.4, 0, g); M(BOX(1.64, 0.06, 1.24), gold, 0, 0.8, 0, g); M(BOX(1.64, 0.06, 1.24), gold, 0, 0.03, 0, g);
+    const lid = M(BOX(1.6, 0.06, 1.2), box, 0, 1.15, -0.55, g); lid.rotation.x = -1.1;
+    const spin = new T.Group(); spin.position.set(0, 0.83, 0); g.add(spin);
+    M(CYL(0.03, 0.03, 0.2, 6), gold, 0, 0.1, 0, spin);
+    M(CONE(0.22, 0.18, 12), L(0xf0b0d0), 0, 0.3, 0, spin);
+    M(CYL(0.05, 0.07, 0.28, 8), L(0xf0b0d0), 0, 0.5, 0, spin);
+    M(SPH(0.07, 8, 6), L(0xf2e4d8), 0, 0.7, 0, spin);
+    runFx.spin.push(spin);
+  } else { // z === 10 and anything else: a pile of presents
+    const cols = [0x9a0f1f, 0x1d5a2c, 0x2a4a9a, 0xc8a040];
+    for (let i = 0; i < 5; i++) {
+      const w = rnd(0.5, 0.9), h = rnd(0.4, 0.8), d = rnd(0.5, 0.9);
+      const y = i < 3 ? h / 2 : 0.8 + h / 2;
+      const b = M(BOX(w, h, d), L(cols[i % 4]), i < 3 ? (i - 1) * 0.75 : (i - 3.5) * 0.6, y, i < 3 ? rnd(-0.2, 0.2) : 0, g); b.rotation.y = rnd(-0.4, 0.4);
+      M(BOX(w + 0.02, h + 0.02, 0.1), candyMat, 0, 0, 0, b); M(BOX(0.1, h + 0.02, d + 0.02), candyMat, 0, 0, 0, b);
+    }
+  }
+  return g;
+}
+function buildExitDoor(x, z) {
+  // the real way out, in the bottom wall of the Frozen Hall: a door with morning light behind it
+  const g = new T.Group(); g.position.set(x, 0, z - C / 2);
+  M(BOX(0.3, WH, 0.4), darkWood, -1.35, WH / 2, 0, g); M(BOX(0.3, WH, 0.4), darkWood, 1.35, WH / 2, 0, g);
+  M(BOX(C, WH - 2.8, 0.4), darkWood, 0, 2.8 + (WH - 2.8) / 2, 0, g);
+  M(BOX(2.4, 2.8, 0.05), BM(0xfff4d8), 0, 1.4, 0.15, g); // daylight
+  const d = M(BOX(1.2, 2.8, 0.12), L(0x4a0a12), 0, 1.4, 0, new T.Group()); // the door, hanging open
+  const hinge = new T.Group(); hinge.position.set(-1.2, 0, -0.05); d.position.set(0.6, 1.4, 0); hinge.add(d); hinge.rotation.y = -1.2; g.add(hinge);
+  const sign = M(BOX(1.0, 0.32, 0.06), BM(0x2aff6a), 0, 2.98, -0.25, g);
+  const { c, x: cx } = cv(128, 40); cx.fillStyle = '#0a3a14'; cx.fillRect(0, 0, 128, 40); cx.fillStyle = '#6aff9a'; cx.font = 'bold 30px sans-serif'; cx.textAlign = 'center'; cx.fillText('EXIT', 64, 31);
+  sign.material = new T.MeshBasicMaterial({ map: new T.CanvasTexture(c) });
+  house.add(g);
+  const glow = new T.Sprite(new T.SpriteMaterial({ map: glowTex('rgba(255,240,200,0.8)'), blending: T.AdditiveBlending, depthWrite: false, transparent: true }));
+  glow.scale.set(5, 5, 1); glow.position.set(x, 1.4, z - C / 2 - 0.4); house.add(glow);
+}
+const runFx = { spin: [], snow: [], lights: [], specs: [] };
+function buildRun() {
+  const plane = new T.PlaneGeometry(C, WH), m4 = new T.Matrix4(), rot = new T.Matrix4();
+  for (let z = 1; z <= RUN.length; z++) {
+    const R = RUN[z - 1], th = THEMES[z];
+    // wall panels on every side of the room that faces a wall
+    const spots = [];
+    for (let r = R.r[0]; r <= R.r[1]; r++) for (let c = R.c[0]; c <= R.c[1]; c++) DIRS.forEach(([dc, dr]) => { if (cellAt(c + dc, r + dr) === '#') spots.push([c, r, dc, dr]); });
+    const wm = new T.MeshLambertMaterial({ map: RUNTEX[th.wall]() });
+    const im = new T.InstancedMesh(plane, wm, spots.length);
+    spots.forEach(([c, r, dc, dr], i) => { rot.makeRotationY(Math.atan2(-dc, -dr)); m4.makeTranslation(wc(c) + dc * 1.49, WH / 2, wc(r) + dr * 1.49).multiply(rot); im.setMatrixAt(i, m4); });
+    house.add(im);
+    // floor and ceiling (or night sky)
+    const w = R.c[1] - R.c[0] + 1, h = R.r[1] - R.r[0] + 1, cx = (R.c[0] + w / 2) * C, cz = (R.r[0] + h / 2) * C;
+    const ft = RUNTEX[th.floor](); ft.repeat.set(w, h);
+    M(new T.PlaneGeometry(w * C, h * C), L(0xffffff, { map: ft }), cx, 0.01, cz, house).rotation.x = -Math.PI / 2;
+    if (th.sky) M(new T.PlaneGeometry(w * C, h * C), BM(0xffffff, { map: RUNTEX.sky() }), cx, WH - 0.01, cz, house).rotation.x = Math.PI / 2;
+    // light spots for this room (the Frozen Hall is long and gets several)
+    const xs = z === 12 ? [21, 14, 7] : [(R.c[0] + R.c[1]) / 2];
+    xs.forEach(c => runFx.specs.push({ z, x: wc(c), zz: (R.r[0] + h / 2) * C, col: th.light, li: th.li, flicker: th.flicker }));
+    if (z === 12) runFx.specs.push({ z, x: wc(EXIT_CELL[0]), zz: wc(EXIT_CELL[1]) - 2.2, col: 0xfff0c8, li: 1.6 });
+    if (th.snow) { // falling snow
+      const n = 260, pos = new Float32Array(n * 3);
+      for (let i = 0; i < n; i++) { pos[i * 3] = rnd(R.c[0] * C, (R.c[1] + 1) * C); pos[i * 3 + 1] = rnd(0, WH); pos[i * 3 + 2] = rnd(R.r[0] * C, (R.r[1] + 1) * C); }
+      const geo = new T.BufferGeometry(); geo.setAttribute('position', new T.BufferAttribute(pos, 3));
+      const pts = new T.Points(geo, new T.PointsMaterial({ color: 0xffffff, size: 0.07, transparent: true, opacity: 0.85 }));
+      house.add(pts); runFx.snow.push({ pts, z });
+    }
+    dressRoom(z);
+  }
+  // a fixed pool of lights follows you through the run (a fixed count keeps the shaders from recompiling)
+  for (let i = 0; i < 4; i++) { const l = new T.PointLight(0xffffff, 0, 13, 1.3); l.position.set(0, WH - 0.7, 0); scene.add(l); runFx.lights.push(l); }
+}
+// small things scattered around each room (they don't block anything)
+function dressRoom(z) {
+  const cells = zoneCells[z], at = () => { const [c, r] = pick(cells); return [wc(c) + rnd(-1.1, 1.1), wc(r) + rnd(-1.1, 1.1)]; };
+  const put = (n, make) => { for (let i = 0; i < n; i++) { const [x, zz] = at(), o = make(); o.position.x += x; o.position.z += zz; o.rotation.y = rnd(0, 6.28); house.add(o); } };
+  const one = (geo, mat, y, sx = 1, sy = 1, sz = 1) => () => { const m = M(geo, mat, 0, y, 0); m.scale.set(sx, sy, sz); return m; };
+  if (z === 1) { put(10, one(BOX(0.04, 0.01, 0.3), L(0x4a3426), 0.02)); put(6, one(SPH(0.1, 8, 6), L(0x4a3a1a), 0.06, 1, 0.6, 1.3)); }
+  else if (z === 2) { const cols = [0xc4142b, 0x2a4a9a, 0xc8a040, 0x1d5a2c]; put(9, () => M(BOX(0.22, 0.22, 0.22), L(pick(cols)), 0, 0.11, 0)); put(3, () => { const g = new T.Group(); M(SPH(0.14, 10, 8), L(0xeee2d2), 0, 0.12, 0, g); M(SPH(0.025, 6, 4), BM(0x000000), -0.05, 0.15, 0.12, g); M(SPH(0.025, 6, 4), BM(0x000000), 0.05, 0.15, 0.12, g); return g; }); }
+  else if (z === 3) { put(14, one(BOX(0.05, 0.01, 0.25), L(0xdfe8f0), 0.02)); put(4, one(SPH(0.08, 8, 6), L(0xcfe6ff), 0.08, 1, 1.3, 1)); }
+  else if (z === 4 || z === 7) { put(z === 7 ? 6 : 4, one(SPH(0.6, 10, 8), L(0xeef4ff), 0, 1, 0.35, 1)); if (z === 7) put(8, one(SPH(0.06, 6, 4), BM(0x111111), 0.05)); }
+  else if (z === 5) put(16, one(CYL(0.08, 0.08, 0.02, 10), L(0xc8a040, { emissive: 0x2a1a00 }), 0.02));
+  else if (z === 6) put(6, () => { const g = new T.Group(); M(CYL(0.05, 0.05, 0.3, 8), L(0xeee8d8), 0, 0.15, 0, g); M(SPH(0.04, 6, 4), BM(0x9affc8), 0, 0.34, 0, g).scale.y = 1.8; return g; });
+  else if (z === 8) put(3, () => { const g = new T.Group(); M(CYL(0.25, 0.25, 0.35, 12), L(0x9a0f1f), 0, 0.17, 0, g); M(CYL(0.26, 0.26, 0.04, 12), L(0xc8a040), 0, 0.35, 0, g); return g; });
+  else if (z === 9) { put(16, one(BOX(0.08, 0.01, 0.06), L(0xb0102a), 0.02)); const R = RUN[8]; const disc = M(new T.CircleGeometry(2.4, 24), BM(0xffc8e4, { transparent: true, opacity: 0.12 }), wc((R.c[0] + R.c[1]) / 2), 0.03, wc((R.r[0] + R.r[1]) / 2), house); disc.rotation.x = -Math.PI / 2; }
+  else if (z === 10) { const cols = [0x9a0f1f, 0x1d5a2c, 0x2a4a9a, 0xc8a040]; put(8, () => { const b = M(BOX(0.3, 0.25, 0.3), L(pick(cols)), 0, 0.13, 0); M(BOX(0.32, 0.27, 0.06), candyMat, 0, 0, 0, b); return b; }); }
+  else if (z === 11) { const pm = new T.MeshLambertMaterial({ map: stripeTex('#f4ece0', '#c4142b', 8, true) }); put(10, one(CYL(0.12, 0.12, 0.04, 12), pm, 0.02)); }
+  else if (z === 12) { // icicles along the walls
+    const R = RUN[11], ice = L(0xcfe8ff, { emissive: 0x102030 });
+    for (let c = R.c[0]; c <= R.c[1]; c++) for (const r of [R.r[0], R.r[1]]) for (let k = 0; k < 3; k++) { const s = r === R.r[0] ? -1 : 1; const ic = M(CONE(0.06, rnd(0.3, 0.8), 6), ice, wc(c) + rnd(-1.3, 1.3), WH - 0.3, wc(r) + s * 1.35, house); ic.rotation.x = Math.PI; }
+    put(5, one(SPH(0.6, 10, 8), L(0xeef4ff), 0, 1, 0.3, 1));
+  }
+}
+
+/* ---------- escape run: play */
+function spawnCells(z) {
+  const [ec, er] = RUN[z - 1].entry;
+  const far = zoneCells[z].filter(([c, r]) => Math.hypot(c - ec, r - er) >= 2.5);
+  return far.length ? far : zoneCells[z];
+}
+function enterRun() {
+  // the front door slams behind you: whatever was chasing you is locked in the house
+  const [dc, dr] = frontDoorCell;
+  grid[dr][dc] = 'X'; frontDoor.rotation.y = 0; exitLight.intensity = 0;
+  G.monsters.forEach(m => mon.remove(m.g)); G.monsters = [];
+  G.batteries.forEach(b => scene.remove(b.g)); G.batteries = [];
+  if (G.watcher) { scene.remove(G.watcher.g); G.watcher = null; }
+  if (P.hidden) unhide();
+  G.escape = true; G.music = null; $('freeze').classList.add('hide');
+  G.run = { zone: 0, best: 0 };
+  const used = new Set();
+  RUN.forEach((R, i) => R.spawn.forEach(([type, count]) => {
+    const extra = G.tl && type !== 'kingRun' ? 1 : 0;
+    for (let k = 0; k < count + extra; k++) {
+      const m = type === 'kingRun' ? spawnMonster('frostking', used, { cells: spawnCells(i + 1), def: DEFS.kingRun }) : spawnMonster(type, used, { cells: spawnCells(i + 1) });
+      m.zone = i + 1; m.dormant = true;
+    }
+  }));
+  (G.tl ? [5, 9] : [3, 5, 7, 10]).forEach(z => spawnBattery(z));
+  P.bat = Math.max(P.bat, 60);
+  G.campX = P.x; G.campZ = P.z; G.campT = 0; G.campPulse = 0;
+  computeFlow(P.x, P.z);
+  SFX.creak(); SFX.stinger(); flashRed(0.25);
+  SAY.q = []; SAY.t = 0;
+  say([{ text: 'SLAM! The front door locks behind you. It doesn\'t lead outside. The only way out is THROUGH.', dur: 4.5, who: '' }]);
+  if (!save.run12) { save.run12 = true; writeSave(); }
+}
+// start straight at the escape run (after dying in it, or from the Night 12 intro)
+function startRun(tl) {
+  startNight(11, tl);
+  G.time = 6 * HOUR; G.hour = 6;
+  P.x = wc(frontDoorCell[0]); P.z = wc(RUN_ROW) + 0.2; P.yaw = Math.PI; P.pitch = 0;
+  enterRun();
+}
+function enterRoom(z) {
+  const R = RUN[z - 1];
+  msg(`${z}. ${R.name}`, 3.5);
+  if (z === 12) {
+    SAY.q = []; SAY.t = 0; SFX.stinger(); SFX.whisper();
+    say([{ text: 'Leaving so soon? You never even said goodbye.', dur: 3.5, who: 'Nicky, the Snow King' }, { text: 'Keep your light on me, partner. If you can.', dur: 3.5, who: 'Nicky, the Snow King' }, { text: 'That\'s daylight at the end of the hall. RUN!', dur: 3, who: 'You', italic: true }]);
+  } else say([{ text: R.say, dur: 4, who: '' }]);
+}
+function updateRun(dt) {
+  // the escape: step through the front door and it slams behind you
+  if (G.escape && !G.run && P.z > wc(RUN_ROW) - 0.6) enterRun();
+  const R = G.run;
+  runFx.spin.forEach(s => { s.rotation.y += dt * 2.5; });
+  if (!R) { runFx.lights.forEach(l => { l.intensity = 0; }); return; }
+  const z = zoneOf(tc(P.x), tc(P.z));
+  if (z && z !== R.zone) { R.zone = z; if (z > R.best) { R.best = z; enterRoom(z); } }
+  // the room you're in and the one you just left are awake; the rest wait
+  G.monsters.forEach(m => {
+    if (!m.zone) return;
+    const awake = R.zone >= m.zone && R.zone <= m.zone + 1;
+    if (awake && m.dormant) { m.dormant = false; m.path = null; if (m.def.kind !== 'peeper') m.wait = 0.5; }
+    else if (!awake && !m.dormant) m.dormant = true;
+  });
+  // the ballerinas' music box plays while you're on the stage (and just past it)
+  const wantMusic = R.zone === 9 || R.zone === 10;
+  if (wantMusic && !G.music) G.music = { phase: 'play', t: rnd(5, 8), idx: 0, next: 0, heard: false };
+  if (!wantMusic && G.music) { G.music = null; $('freeze').classList.add('hide'); }
+  // lights near you
+  const near = runFx.specs.filter(s => Math.abs(s.z - R.zone) <= 1).sort((a, b) => Math.hypot(a.x - P.x, a.zz - P.z) - Math.hypot(b.x - P.x, b.zz - P.z));
+  runFx.lights.forEach((l, i) => {
+    const s = near[i];
+    if (!s || G.blackout > 0) { l.intensity = 0; return; }
+    l.position.set(s.x, THEMES[s.z].sky ? 2.7 : WH - 0.7, s.zz); l.color.setHex(G.tl ? 0xff2a3a : s.col);
+    l.intensity = s.li * (G.lightMul || 1) * (s.flicker && Math.random() < 0.06 ? 0.15 : 1);
+  });
+  // falling snow
+  runFx.snow.forEach(({ pts, z: sz }) => {
+    if (Math.abs(sz - R.zone) > 1) return;
+    const a = pts.geometry.attributes.position;
+    for (let i = 0; i < a.count; i++) { let y = a.getY(i) - dt * 0.9; if (y < 0) y += WH; a.setY(i, y); a.setX(i, a.getX(i) + Math.sin(y * 3 + i) * dt * 0.15); }
+    a.needsUpdate = true;
+  });
+  $('clock').innerHTML = `RUN!<small>${R.zone ? `Room ${R.zone} of 12: ${RUN[R.zone - 1].name}` : 'Get through the house'}</small>`;
+  if (G.state === 'play' && Math.hypot(P.x - wc(EXIT_CELL[0]), P.z - wc(EXIT_CELL[1])) < 2.2) win();
+}
+
 /* ================================================================ grid helpers */
 function blocked(x, z, r, player) {
   const c0 = tc(x), r0 = tc(z);
@@ -527,7 +947,7 @@ function blocked(x, z, r, player) {
       }
       continue;
     }
-    const h = (ch === '#' || ch === 'X') ? C / 2 : player ? 1.25 : 0.98; // the player can't squeeze into the gaps beside furniture
+    const h = (ch === '#' || ch === 'X' || ch === 'Z') ? C / 2 : player ? 1.25 : 0.98; // the player can't squeeze into the gaps beside furniture
     const dx = Math.max(Math.abs(x - cx) - h, 0), dz = Math.max(Math.abs(z - cz) - h, 0);
     if (dx * dx + dz * dz < r * r) return true;
   }
@@ -828,7 +1248,7 @@ function startNight(n, tl) {
   initAudio();
   if (G.jump) { camera.remove(G.jump.g); }
   camera.rotation.z = 0;
-  G.night = n; G.time = 0; G.hour = 0; G.escape = false; G.danger = 0; G.jump = null;
+  G.night = n; G.time = 0; G.hour = 0; G.escape = false; G.danger = 0; G.jump = null; G.run = null;
   // reset front door
   grid = MAP.map(r => r.split(''));
   if (frontDoor) { frontDoor.rotation.y = 0; exitLight.intensity = 0; }
@@ -869,19 +1289,20 @@ function startNight(n, tl) {
   msg(`The ${ORD[n]} night of Xmas. Survive until 6 AM.`, 4);
   lockPointer();
 }
-function spawnMonster(type, used) {
-  const def = DEFS[type], mdl = MODELS[type]();
+function spawnMonster(type, used, opts = {}) {
+  const def = opts.def || DEFS[type], mdl = MODELS[type]();
   const m = { type, def, g: mdl.g, p: mdl.p, x: 0, z: 0, y: 0, state: 'wander', t: rnd(0, 3), path: null, pi: 0, lost: 0, stunAcc: 0, stunT: 0, immune: 0, sndT: rnd(1, 4), seen: false, heading: rnd(0, 6.28), hopT: 0, alertT: 0, watch: 0, shut: 0, cool: 0, anim: rnd(0, 10), lastX: 0, lastZ: 0 };
   if (type === 'peeper') {
     // mount on a wall next to a floor cell, away from the start
-    const opts = [];
-    floorCells.forEach(([c, r]) => { if (flowAt(c, r) < 4 || used.has(c + ',' + r) || grid[r][c] === 'D') return; DIRS.forEach(([dc, dr]) => { if (cellAt(c + dc, r + dr) === '#') opts.push([c, r, dc, dr]); }); });
-    const [c, r, dc, dr] = pick(opts); used.add(c + ',' + r);
+    const walls = [];
+    (opts.cells || floorCells).forEach(([c, r]) => { if ((!opts.cells && flowAt(c, r) < 4) || used.has(c + ',' + r) || grid[r][c] === 'D') return; DIRS.forEach(([dc, dr]) => { if (cellAt(c + dc, r + dr) === '#') walls.push([c, r, dc, dr]); }); });
+    const [c, r, dc, dr] = pick(walls); used.add(c + ',' + r);
     m.x = wc(c) + dc * 1.46; m.z = wc(r) + dr * 1.46; m.y = rnd(1.3, 2.2); m.nx = -dc; m.nz = -dr;
     m.g.position.set(m.x, m.y, m.z); m.g.rotation.y = Math.atan2(m.nx, m.nz);
   } else {
     let cand;
-    if (type === 'petey' && G.monsters.every(o => o.type !== 'petey')) { const ft = pick(fruitTrees); cand = DIRS.map(([dc, dr]) => [ft.c + dc, ft.r + dr]).filter(([c, r]) => WALK(cellAt(c, r))); }
+    if (opts.cells) { cand = opts.cells.filter(([c, r]) => !used.has(c + ',' + r)); if (!cand.length) cand = opts.cells; }
+    else if (type === 'petey' && G.monsters.every(o => o.type !== 'petey')) { const ft = pick(fruitTrees); cand = DIRS.map(([dc, dr]) => [ft.c + dc, ft.r + dr]).filter(([c, r]) => WALK(cellAt(c, r))); }
     if (!cand || !cand.length) cand = floorCells.filter(([c, r]) => flowAt(c, r) >= 9 && !used.has(c + ',' + r));
     if (!cand.length) cand = floorCells.filter(([c, r]) => flowAt(c, r) >= 6);
     const [c, r] = pick(cand); used.add(c + ',' + r);
@@ -892,8 +1313,13 @@ function spawnMonster(type, used) {
   mon.add(m.g); G.monsters.push(m);
   return m;
 }
-function spawnBattery() {
-  const far = floorCells.filter(([c, r]) => flowAt(c, r) >= 3 && grid[r][c] !== 'D' && !G.batteries.some(b => b.c === c && b.r === r));
+function spawnBattery(zone) {
+  const free = ([c, r]) => !G.batteries.some(b => b.c === c && b.r === r);
+  let far;
+  if (zone) far = zoneCells[zone].filter(free);
+  else if (G.run) far = runCells.filter(([c, r]) => zoneOf(c, r) > G.run.zone && free([c, r]));
+  else far = floorCells.filter(([c, r]) => flowAt(c, r) >= 3 && grid[r][c] !== 'D' && free([c, r]));
+  if (!far.length) return;
   const [c, r] = pick(far);
   const g = new T.Group();
   const body = M(CYL(0.07, 0.07, 0.28, 10), L(0x1a1a1a), 0, 0, 0, g); body.rotation.z = Math.PI / 2;
@@ -967,12 +1393,13 @@ function newWander(m, targetCell) {
     // hunters drift toward wherever you are: Petey most of all
     const prowl = m.type === 'petey' ? 0.5 : m.def.kind === 'chaser' || m.def.kind === 'hearer' ? 0.25 : 0;
     if (Math.random() < prowl && !P.hidden) tgt = nearPlayerCell(m.type === 'petey' ? 2 : 4);
-    if (!tgt && m.type === 'petey' && Math.random() < 0.6) { const ft = pick(fruitTrees); tgt = DIRS.map(([dc, dr]) => [ft.c + dc, ft.r + dr]).find(([c, r]) => WALK(cellAt(c, r))); }
-    if (!tgt) tgt = pick(floorCells);
+    if (!tgt && m.type === 'petey' && !m.zone && Math.random() < 0.6) { const ft = pick(fruitTrees); tgt = DIRS.map(([dc, dr]) => [ft.c + dc, ft.r + dr]).find(([c, r]) => WALK(cellAt(c, r))); }
+    if (!tgt) tgt = pick(m.zone ? zoneCells[m.zone] : walkCells());
   }
   const [c0, r0] = navCell(m);
   m.path = pathTo(c0, r0, tgt[0], tgt[1]); m.pi = 0;
 }
+const walkCells = () => G.run ? runCells : floorCells;
 // the walkable cell a monster is in (or the nearest one, if it is standing beside furniture)
 function navCell(m) {
   const c = tc(m.x), r = tc(m.z);
@@ -987,7 +1414,7 @@ function navCell(m) {
 // a random walkable cell within a few steps of the player
 function nearPlayerCell(rad = 3) {
   const pc = tc(P.x), pr = tc(P.z);
-  const opts = floorCells.filter(([c, r]) => Math.abs(c - pc) <= rad && Math.abs(r - pr) <= rad);
+  const opts = walkCells().filter(([c, r]) => Math.abs(c - pc) <= rad && Math.abs(r - pr) <= rad);
   return opts.length ? pick(opts) : null;
 }
 function followPath(m, speed, dt) {
@@ -1007,7 +1434,7 @@ function updateMonster(m, dt) {
   m.anim += dt;
   // watchdog: a wandering monster that hasn't moved for 3 s picks a fresh route
   if (kind !== 'peeper' && kind !== 'phaser' && m.state === 'wander') {
-    if (Math.hypot(m.x - m.lastX, m.z - m.lastZ) < 0.002) { m.still = (m.still || 0) + dt; if (m.still > 3) { m.still = 0; m.path = null; newWander(m, pick(floorCells)); } }
+    if (Math.hypot(m.x - m.lastX, m.z - m.lastZ) < 0.002) { m.still = (m.still || 0) + dt; if (m.still > 3) { m.still = 0; m.path = null; newWander(m, pick(m.zone ? zoneCells[m.zone] : walkCells())); } }
     else m.still = 0;
   }
   m.lastX = m.x; m.lastZ = m.z;
@@ -1592,11 +2019,7 @@ function updatePlayer(dt) {
       setTimeout(() => { if (G.state === 'play' || G.state === 'pause') spawnBattery(); }, 20000);
     }
   }
-  // the escape
-  if (G.escape) {
-    const [dc, dr] = frontDoorCell;
-    if (Math.hypot(P.x - wc(dc), P.z - wc(dr)) < 1.6) win();
-  }
+
 }
 // staying in one spot too long: the house gives you away
 function campCheck(dt) {
@@ -1714,7 +2137,7 @@ function dawn() {
     grid[frontDoorCell[1]][frontDoorCell[0]] = 'E';
     computeFlow(P.x, P.z);
     exitLight.intensity = 1.6; frontDoor.rotation.y = -1.7;
-    msg('6 AM! The FRONT DOOR is OPEN. ESCAPE!', 6);
+    msg('6 AM! The FRONT DOOR is OPEN. RUN for it!', 6);
     $('clock').innerHTML = 'RUN!<small>Get to the front door</small>';
     return;
   }
@@ -1769,7 +2192,10 @@ function updateJump(dt) {
     camera.remove(j.g); G.jump = null; G.state = 'dead';
     releasePointer();
     $('deadTitle').textContent = `${j.m.def.who} got you`;
-    $('gotYou').innerHTML = `${j.m.def.death}<br><br><span style="opacity:.75">Night ${G.night + 1}: ${NIGHTS[G.night].name}, ${G.hour === 0 ? 12 : G.hour} AM</span>`;
+    const where = G.run && G.run.zone ? `Night 12, the escape run. Room ${G.run.zone} of 12: ${RUN[G.run.zone - 1].name}` : `Night ${G.night + 1}: ${NIGHTS[G.night].name}, ${G.hour === 0 ? 12 : G.hour} AM`;
+    $('gotYou').innerHTML = `${j.m.def.death}<br><br><span style="opacity:.75">${where}</span>`;
+    $('bRetryRun').classList.toggle('hide', !G.run);
+    $('bRetry').textContent = G.run ? 'Start Night 12 Over' : 'Try the Night Again';
     showScreen('dead');
   }
 }
@@ -1815,6 +2241,7 @@ function showIntro(n, tl) {
   $('introTip').innerHTML = (G.tl ? '<b style="color:#ff5a6e">True Love version:</b> faster creatures, more of them, darker rooms and fewer batteries.<br><br>' : '') + `<b>How to survive:</b> ${NIGHTS[n].tip}`;
   $('bStartTL').classList.toggle('hide', G.tl || !save.done.includes(n));
   $('bStartNormal').classList.toggle('hide', !G.tl);
+  $('bStartRun').classList.toggle('hide', !(n === 11 && save.run12));
   showScreen('intro');
   initAudio(); playVerse(0.06, 0.6);
 }
@@ -1850,6 +2277,8 @@ $('bWinTL').onclick = () => showIntro(11, true);
 $('bResume').onclick = resume;
 $('bQuit').onclick = () => { if (AU.ctx) AU.ctx.resume(); toTitle(); };
 $('bRetry').onclick = () => showIntro(G.night, G.tl);
+$('bRetryRun').onclick = () => startRun(G.tl);
+$('bStartRun').onclick = () => startRun(G.tl);
 $('bDeadQuit').onclick = toTitle;
 $('bNext').onclick = () => showIntro(G.night + 1);
 $('bDawnQuit').onclick = toTitle;
@@ -2018,6 +2447,7 @@ function frame(now) {
     for (const m of G.monsters) { updateMonster(m, dt); if (G.state !== 'play') break; }
     G.batteries.forEach(b => { b.t += dt; b.g.position.y = 0.3 + Math.sin(b.t * 2) * 0.06; b.g.rotation.y = b.t; });
     if (G.watcher) { const w = G.watcher; w.t += dt; w.p.head.rotation.y = clamp(Math.atan2(P.x - w.x, P.z - w.z), -1.4, 1.4); w.p.head.rotation.z = Math.sin(w.t) * 0.35; if (Math.random() < dt * 0.05) { const s = spatial(w.x, w.z); if (s) SFX.chirp(s); } }
+    if (G.state === 'play') updateRun(dt);
     if (G.state === 'play') { updateMusic(dt); updateClock(dt); updateAmbientAudio(dt); updateStory(dt); updateSay(dt); }
     G.kingRage = Math.max(0, (G.kingRage || 0) - dt); G.blackout = Math.max(0, (G.blackout || 0) - dt);
     updateHud(dt);
@@ -2039,5 +2469,5 @@ buildHouse();
 buildTitle();
 showScreen('title');
 requestAnimationFrame(frame);
-window.FX = { save: () => save, story: () => G.story, placeGlobes: () => placeGlobes(), sim: (steps, dt = 0.05) => { for (let i = 0; i < steps && G.state === 'play'; i++) { G.danger = 0; flowT -= dt; if (flowT <= 0) { flowT = 0.25; computeFlow(P.x, P.z); } campCheck(dt); G.blackout = Math.max(0, (G.blackout || 0) - dt); G.kingRage = Math.max(0, (G.kingRage || 0) - dt); for (const m of G.monsters) updateMonster(m, dt); } }, cam: camera, G, P, NIGHTS, startNight, showIntro, setTime: t => { G.time = t; }, grid: () => grid, monsters: () => G.monsters };
+window.FX = { save: () => save, story: () => G.story, placeGlobes: () => placeGlobes(), sim: (steps, dt = 0.05) => { for (let i = 0; i < steps && G.state === 'play'; i++) { G.danger = 0; flowT -= dt; if (flowT <= 0) { flowT = 0.25; computeFlow(P.x, P.z); } campCheck(dt); updateRun(dt); G.blackout = Math.max(0, (G.blackout || 0) - dt); G.kingRage = Math.max(0, (G.kingRage || 0) - dt); for (const m of G.monsters) updateMonster(m, dt); } }, cam: camera, G, P, NIGHTS, RUN, startRun, enterRun, zoneOf, nav: { pathTo, moveBody, los, WALK, tc, wc }, startNight, showIntro, setTime: t => { G.time = t; }, grid: () => grid, monsters: () => G.monsters };
 })();
