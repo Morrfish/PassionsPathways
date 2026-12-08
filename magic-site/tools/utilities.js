@@ -449,14 +449,14 @@
     if (extra > 0) { st.push(['Interest saved', money(base.totI - A.totI)]); st.push(['Time saved', `${Math.floor((base.rows.length - A.rows.length) / 12)} yr ${(base.rows.length - A.rows.length) % 12} mo`]); }
     nodes.push(stats([...extraStats, ...st]));
     const ys = yearly(A.rows);
-    nodes.push(sec('Principal vs. interest by year', barChart(ys.map(y => (start ? start.getFullYear() + y.y - 1 : 'Y' + y.y)), [{ name: 'Principal', color: C_PRIN, values: ys.map(y => y.prin) }, { name: 'Interest', color: C_INT, values: ys.map(y => y.int) }], { money: x => money(x).replace(/\.\d\d$/, '') })));
+    nodes.push(sec('Principal vs. interest by year', barChart(ys.map(y => 'Year ' + y.y), [{ name: 'Principal', color: C_PRIN, values: ys.map(y => y.prin) }, { name: 'Interest', color: C_INT, values: ys.map(y => y.int) }], { money: x => money(x).replace(/\.\d\d$/, '') })));
     const tableBox = el('div');
     let mode = 'year';
     const tabs = el('div', { class: 'ut-tabs' });
     const draw = () => {
       tableBox.innerHTML = '';
       tabs.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.m === mode));
-      if (mode === 'year') tableBox.append(H.table(['Year', 'Paid', 'Principal', 'Interest', 'Balance'], ys.map(y => [start ? start.getFullYear() + y.y - 1 : y.y, money(y.pay), money(y.prin), money(y.int), money(y.bal)])));
+      if (mode === 'year') tableBox.append(H.table(['Year', 'Paid', 'Principal', 'Interest', 'Balance'], ys.map(y => [start ? `${y.y} (${addMonths(start, (y.y - 1) * 12).toLocaleDateString(undefined, { month: 'short', year: 'numeric' })})` : y.y, money(y.pay), money(y.prin), money(y.int), money(y.bal)])));
       else tableBox.append(H.table(['#', 'Date', 'Payment', 'Principal', 'Interest', 'Balance'], A.rows.map(r => [r.n, when(r.n - 1), money(r.pay), money(r.prin), money(r.int), money(r.bal)])));
     };
     tabs.append(...[['year', 'Yearly'], ['month', 'Monthly']].map(([m, l]) => { const b = H.btn(l, () => { mode = m; draw(); }, 'small'); b.dataset.m = m; return b; }));
@@ -1918,20 +1918,22 @@
       } catch (e) { M = null; preview.innerHTML = ''; warn.append(H.note(e.message, 'warn')); }
     };
     const deb = H.debounce(update, 200);
-    typeSel.onchange = () => { buildFields(); update(); };
+    typeSel.onchange = () => { buildFields(); paintType(); update(); };
     [ecc, size, margin, fg, bg, transp.input].forEach(x => { x.addEventListener('input', deb); x.addEventListener('change', update); });
     const fname = ext => `qr-${typeSel.value}.${ext}`;
     const dlPng = H.btn('Download PNG', async () => { if (!M) return H.toast('Nothing to download yet', 'err'); const cv = qrCanvas(M, Math.max(64, Math.min(4096, +size.value || 512)), Math.round(+margin.value || 0), ...colors()); H.download(await H.toBlob(cv), fname('png')); }, 'primary');
     const dlSvg = H.btn('Download SVG', () => { if (!M) return H.toast('Nothing to download yet', 'err'); H.download(qrSVG(M, Math.max(64, +size.value || 512), Math.round(+margin.value || 0), ...colors()), fname('svg'), 'image/svg+xml'); }, 'teal');
-    const extra = typeSel.value === 'vcard' || type0 === 'vcard' ? H.btn('Download .vcf', () => { if (!payload) return; const f = vals(); H.download(payload, ((f.first + '-' + f.last).replace(/^-|-$/g, '') || 'contact') + '.vcf', 'text/vcard'); }) : null;
+    const extra = H.btn('Download .vcf', () => { if (!payload) return; const f = vals(); H.download(payload, ((f.first + '-' + f.last).replace(/^-|-$/g, '') || 'contact') + '.vcf', 'text/vcard'); });
+    const wifiTip = el('p', { class: 'mm-muted', style: 'margin:0' }, 'Phones join the network when they scan this. Print it for guests; the password is inside the code, so share it with care.');
+    const paintType = () => { extra.style.display = typeSel.value === 'vcard' ? '' : 'none'; wifiTip.style.display = typeSel.value === 'wifi' ? '' : 'none'; };
     buildFields();
     root.append(H.grid(
       card(lockType ? null : H.field('What should the code open?', typeSel), fieldBox,
         el('details', { open: true }, el('summary', { style: 'cursor:pointer;font-weight:700' }, '🎨 Look and size'),
           el('div', { style: 'display:flex;flex-direction:column;gap:10px;margin-top:10px' }, H.row(H.field('Size (px)', size), H.field('Margin (modules)', margin), H.field('Error correction', ecc, 'Higher survives smudges')), H.row(H.field('Code color', fg), H.field('Background', bg), transp)))),
       card(preview, info, warn, btns(dlPng, dlSvg, extra, H.btn('Copy text inside', () => payload && H.copy(payload))),
-        typeSel.value === 'wifi' ? el('p', { class: 'mm-muted', style: 'margin:0' }, 'Phones join the network when they scan this. Print it for guests; the password is inside the code, so share it with care.') : null)));
-    update();
+        wifiTip)));
+    paintType(); update();
   }
   MM.tool('qr-generator', root => qrTool(root, 'url', false));
   MM.tool('wifi-qr', root => qrTool(root, 'wifi', true));

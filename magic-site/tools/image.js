@@ -316,6 +316,15 @@
     const showOrig = on => { const c = stage.querySelector('canvas'); if (!c || !srcCache) return; if (on) { stage.dataset.saved = '1'; stage.replaceChildren(I.fit(srcCache.data.canvas, 1600)); } else if (stage.dataset.saved) { delete stage.dataset.saved; if (lastRes) stage.replaceChildren(lastRes); } };
     holdBtn.onpointerdown = () => showOrig(true); holdBtn.onpointerup = holdBtn.onpointerleave = () => showOrig(false);
 
+    const fmtOf = (file) => {
+      let f = S._fmt;
+      file = file || files[cur];
+      const t = file ? (file.type || '') + ' ' + (file.name || '') : '';
+      if (f === 'same') f = /jpe?g|jfif/i.test(t) ? 'jpeg' : /webp/i.test(t) ? 'webp' : /avif/i.test(t) && I.canEncode('avif') ? 'avif' : 'png';
+      if (f === 'auto') f = (srcCache && srcCache.alpha) ? (I.canEncode('webp') ? 'webp' : 'png') : 'jpeg';
+      return f;
+    };
+    ctx.fmtOf = fmtOf;
     // output controls
     const fmtChoices = out.choices.filter(f => f === 'same' || I.canEncode(f)).map(f => [f, f === 'same' ? 'Same as original' : (f === 'auto' ? 'Auto (best)' : I.FMT[f].label)]);
     const outSpec = out.fixed ? [] : [
@@ -326,15 +335,6 @@
     if (o.keepSmaller != null) outSpec.push({ t: 'check', k: '_keep', l: 'Keep the original if it is already smaller' });
     const outForm = I.form(outSpec, S, () => refresh());
 
-    const fmtOf = (file) => {
-      let f = S._fmt;
-      file = file || files[cur];
-      const t = file ? (file.type || '') + ' ' + (file.name || '') : '';
-      if (f === 'same') f = /jpe?g|jfif/i.test(t) ? 'jpeg' : /webp/i.test(t) ? 'webp' : /avif/i.test(t) && I.canEncode('avif') ? 'avif' : 'png';
-      if (f === 'auto') f = (srcCache && srcCache.alpha) ? (I.canEncode('webp') ? 'webp' : 'png') : 'jpeg';
-      return f;
-    };
-    ctx.fmtOf = fmtOf;
 
     let ctlNode = o.controls ? o.controls(ctx) : null;
     if (Array.isArray(ctlNode)) { ctx.form = I.form(ctlNode, S, () => refresh()); ctlNode = ctx.form; }
