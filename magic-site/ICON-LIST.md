@@ -197,7 +197,7 @@ When the icons are done, put them all in `magic-site/icons/` (or send them to me
 27. `normalize-audio.png`: Normalize Audio
 28. `remove-silence.png`: Remove Silence
 29. `stereo-to-mono.png`: Stereo ↔ Mono
-30. `audio-converter.png`: Audio to WAV Converter
+30. `audio-converter.png`: Audio Converter (WAV / MP3)
 31. `audio-joiner.png`: Audio Joiner
 32. `tone-generator.png`: Tone Generator
 33. `noise-generator.png`: White / Pink / Brown Noise
