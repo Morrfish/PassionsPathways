@@ -784,6 +784,8 @@ function startNight(n) {
   // player
   const s = floorCells.find(([c, r]) => MAP[r][c] === 'S');
   P.x = wc(s[0]); P.z = wc(s[1]); P.yaw = 0; P.pitch = 0; P.stam = 100; P.bat = 100; P.light = true; P.hidden = null; P.breath = 100; P.crouch = 0;
+  $('hideView').classList.add('hide'); $('breathWrap').classList.add('hide'); $('freeze').classList.add('hide');
+  for (const k in keys) keys[k] = false;
   // clear old
   G.monsters.forEach(m => mon.remove(m.g)); G.monsters = [];
   G.batteries.forEach(b => scene.remove(b.g)); G.batteries = [];
@@ -1306,6 +1308,7 @@ function updateAmbientAudio(dt) {
   if (G.danger > 0.25 && G.heartT <= 0) { SFX.heart(G.danger); G.heartT = 1.1 - G.danger * 0.65; }
 }
 function dawn() {
+  if (P.hidden) unhide();
   if (G.night === 11) {
     // final night: the door opens and you have to run for it
     G.escape = true; SFX.creak(); SFX.chime();
