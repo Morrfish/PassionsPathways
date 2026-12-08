@@ -19,7 +19,8 @@ permissions:
   contents: write
 
 concurrency:
-  group: mind-reader-android-${{ github.ref }}
+  # one build at a time, so two builds never create the release together
+  group: mind-reader-android
   cancel-in-progress: true
 
 jobs:
@@ -69,6 +70,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           notes="Newest Mind Reader 20 build (#${{ github.run_number }}) from ${GITHUB_REF_NAME} at ${GITHUB_SHA::7}. Download MindReader20.apk below and open it on your Android phone to install or update."
+          # two builds once created this release at the same time; keep only the oldest
+          ids=$(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq '.[] | select(.tag_name=="mind-reader-apk") | .id')
+          for extra in $(echo "$ids" | head -n -1); do gh api -X DELETE "repos/$GITHUB_REPOSITORY/releases/$extra"; done
           if gh release view mind-reader-apk >/dev/null 2>&1; then
             gh release edit mind-reader-apk --title "The Mind Reader 20 (Android) build ${{ github.run_number }}" --notes "$notes" --latest=false
           else
