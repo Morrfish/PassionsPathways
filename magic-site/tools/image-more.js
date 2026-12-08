@@ -284,7 +284,7 @@
 
   /* ================= Image Splitter ================= */
   I.def('image-split', root => I.processor(root, {
-    multiple: false, suffix: 'grid', out: { fmt: 'same', choices: ['same', 'png', 'jpeg', 'webp'] },
+    multiple: false, suffix: 'grid', out: { fmt: 'same', choices: ['same', 'png', 'jpeg', 'webp', 'avif'] },
     state: { mode: 'grid', rows: 3, cols: 3, tw: 512, th: 512, lines: true },
     note: 'The preview shows where the cuts go. Download gives a ZIP of tiles named row-column, ready for an Instagram grid or a puzzle.',
     controls: cx => [{ t: 'seg', k: 'mode', l: 'Split by', o: [['grid', 'Rows × columns'], ['size', 'Tile size (px)'], ['carousel', 'Carousel (side by side)']] },
@@ -474,10 +474,10 @@
     const form = I.form([{ t: 'html', node: h.field('Quick sizes', presets) }, { t: 'row', items: [{ t: 'num', k: 'w', l: 'Width', min: 1, max: 8000 }, { t: 'num', k: 'h', l: 'Height', min: 1, max: 8000 }] },
       { t: 'text', k: 'text', l: 'Text', ph: 'Leave empty for "W × H" ({w} and {h} work too)' }, { t: 'row', items: [{ t: 'color', k: 'bg', l: 'Background' }, { t: 'color', k: 'fg', l: 'Text color' }] },
       { t: 'select', k: 'font', l: 'Font', o: I.FONTS }, { t: 'num', k: 'size', l: 'Font size (0 = auto)', min: 0 }, { t: 'check', k: 'grid', l: 'Draw an X (classic wireframe placeholder)' },
-      { t: 'seg', k: 'fmt', l: 'Format', o: [['png', 'PNG'], ['jpeg', 'JPG'], ['webp', 'WebP'], ['svg', 'SVG']] }], S, () => paint());
+      { t: 'seg', k: 'fmt', l: 'Format', o: [['png', 'PNG'], ['jpeg', 'JPG'], ['webp', 'WebP'], ['avif', 'AVIF'], ['svg', 'SVG']] }], S, () => paint());
     const name = () => `placeholder-${S.w}x${S.h}.${S.fmt === 'jpeg' ? 'jpg' : S.fmt}`;
     const dl = h.btn('⬇️ Download', () => h.busy(dl, async () => S.fmt === 'svg' ? h.download(svg(), name(), 'image/svg+xml') : h.download(await I.encode(await draw(), S.fmt, 0.92), name())), 'primary');
-    const uri = h.btn('📋 Copy data URI', async () => { if (S.fmt === 'svg') return h.copy('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg())); const c = await draw(); h.copy(c.toDataURL(I.FMT[S.fmt].mime, 0.9)); }, 'small');
+    const uri = h.btn('📋 Copy data URI', async () => { if (S.fmt === 'svg') return h.copy('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg())); const c = await draw(); h.copy(S.fmt === 'avif' ? await h.readDataURL(await I.encode(c, 'avif', 0.9)) : c.toDataURL(I.FMT[S.fmt].mime, 0.9)); }, 'small');
     root.append(el('div', { class: 'mmi-work' }, el('div', { class: 'mm-card mmi-col' }, form, el('div', { class: 'mmi-btns' }, dl, uri)), el('div', { class: 'mmi-col' }, el('div', { class: 'mm-card' }, stage), h.card(el('h3', { class: 'mm-h3' }, 'SVG code'), svgOut, el('div', { style: 'height:8px' }), h.copyBtn(() => svg(), '📋 Copy SVG')))));
     paint();
   });

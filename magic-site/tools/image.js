@@ -179,13 +179,16 @@
     ico: { mime: 'image/x-icon', ext: 'ico', label: 'ICO (icon)' },
   };
   const encCache = {};
-  I.canEncode = fmt => {
+  /** can the browser's own canvas write this format? */
+  I.canEncodeNative = fmt => {
     if (fmt in encCache) return encCache[fmt];
     const f = I.FMT[fmt]; if (!f) return false;
     if (['png', 'bmp', 'gif', 'ico'].includes(fmt)) return (encCache[fmt] = true);
     try { encCache[fmt] = I.mk(2, 2).toDataURL(f.mime).startsWith('data:' + f.mime); } catch { encCache[fmt] = false; }
     return encCache[fmt];
   };
+  /** can we save this format at all? AVIF falls back to a bundled WebAssembly encoder (image-avif.js) */
+  I.canEncode = fmt => I.canEncodeNative(fmt) || (fmt === 'avif' && typeof WebAssembly === 'object');
   I.flatten = (src, bg = '#ffffff') => { const c = I.mk(src.width, src.height), x = c.getContext('2d'); x.fillStyle = bg; x.fillRect(0, 0, c.width, c.height); x.drawImage(src, 0, 0); return c; };
   I.encode = async (canvas, fmt = 'png', q = 0.9, bg = '#ffffff') => {
     const f = I.FMT[fmt]; if (!f) throw new Error('Unknown format ' + fmt);
@@ -193,6 +196,10 @@
     if (fmt === 'bmp') return I.encodeBMP(canvas);
     if (fmt === 'ico') return I.encodeICO(I.icoSizes(canvas));
     if (fmt === 'gif') { await I.part('gif'); return I.gifEncode([{ canvas }], { dither: true }); }
+    if (fmt === 'avif' && !I.canEncodeNative('avif')) {
+      try { await I.part('avif'); } catch { throw new Error("Couldn't load the AVIF encoder. Try WebP or PNG."); }
+      return I.avifEncode(canvas, q);
+    }
     const b = await h.toBlob(canvas, f.mime, f.lossy ? q : undefined);
     if (!b) throw new Error('The image is too large for this browser to save. Try a smaller size.');
     if (b.type !== f.mime) throw new Error(`This browser can't save ${f.label} files. Try WebP or PNG.`);
@@ -895,7 +902,7 @@
     const form = I.form([
       { t: 'select', k: 'max', l: 'Largest side', num: true, o: [[0, 'Keep size'], [3840, '3840 px'], [2560, '2560 px'], [2048, '2048 px (recommended)'], [1600, '1600 px'], [1200, '1200 px'], [800, '800 px']] },
       { t: 'range', k: 'q', l: 'Quality', min: 0.4, max: 0.95, step: 0.01, fmt: v => Math.round(v * 100) + '%' },
-      { t: 'select', k: 'fmt', l: 'Format', o: [['webp', 'WebP (best for websites)'], ['jpeg', 'JPG (works everywhere)'], ...(I.canEncode('avif') ? [['avif', 'AVIF (smallest, newer browsers)']] : [])] },
+      { t: 'select', k: 'fmt', l: 'Format', o: [['webp', 'WebP (best for websites)'], ['jpeg', 'JPG (works everywhere)'], ...(I.canEncode('avif') ? [['avif', 'AVIF (smallest files; opens in all current browsers)']] : [])] },
     ], S);
     const results = el('div'); let outs = [];
     const dl = h.btn('📦 Download all optimized', () => h.saveAll(outs, 'optimized-images.zip'), 'primary'); dl.hidden = true;
@@ -978,7 +985,7 @@
 
   /* ---------- borders, corners, circles ---------- */
   MM.tool('image-border', root => I.processor(root, {
-    suffix: 'framed', out: { fmt: 'png', choices: ['png', 'jpeg', 'webp'] },
+    suffix: 'framed', out: { fmt: 'png', choices: ['png', 'jpeg', 'webp', 'avif'] },
     state: { border: 3, borderColor: '#ffffff', pad: 0, padColor: '#ffffff', radius: 0, margin: 6, bgType: 'gradient', bg1: '#7a3fd6', bg2: '#02bbb0', angle: 135, shadow: 4 },
     controls: () => [
       { t: 'range', k: 'border', l: 'Border', min: 0, max: 15, step: 0.5, unit: '%' }, { t: 'color', k: 'borderColor', l: 'Border color', show: s => s.border > 0 },
@@ -995,24 +1002,31 @@
     },
   }));
   MM.tool('rounded-corners', root => I.processor(root, {
-    suffix: 'rounded', out: { fmt: 'png', choices: ['png', 'webp'] },
+    suffix: 'rounded', out: { fmt: 'png', choices: ['png', 'webp', 'avif'] },
     state: { radius: 12, unit: 'pct', px: 40 },
     controls: () => [{ t: 'seg', k: 'unit', l: 'Radius in', o: [['pct', '% of size'], ['px', 'Pixels']] },
       { t: 'range', k: 'radius', l: 'Corner radius', min: 0, max: 50, unit: '%', show: s => s.unit === 'pct' },
       { t: 'num', k: 'px', l: 'Corner radius (px)', min: 0, show: s => s.unit === 'px' }],
     process: (c, S, info) => { const r = S.unit === 'pct' ? Math.min(c.width, c.height) * S.radius / 100 : S.px * info.scale; const o = I.mk(c.width, c.height), x = o.getContext('2d'); I.round(x, 0, 0, c.width, c.height, r); x.clip(); x.drawImage(c, 0, 0); return o; },
   }));
+  let circCx = null;
   MM.tool('circle-crop', root => I.processor(root, {
-    suffix: 'circle', out: { fmt: 'png', choices: ['png', 'webp'] },
-    state: { zoom: 100, ox: 50, oy: 50, size: 512, ring: 0, ringColor: '#fcc005', bgOn: false, bg: '#ffffff' },
-    note: 'Click the preview to center the circle on a face.',
-    controls: () => [{ t: 'range', k: 'zoom', l: 'Zoom', min: 100, max: 400, unit: '%' },
+    suffix: 'circle', out: { fmt: 'png', choices: ['png', 'webp', 'avif'] },
+    state: { zoom: 100, ox: 50, oy: 50, size: 512, ring: 0, ringColor: '#fcc005', bgOn: false, bg: '#ffffff', aiBg: false, aiSoft: 35 },
+    note: 'Click the preview to center the circle on a face. Want a clean backdrop? Turn on the AI background swap.',
+    controls: (cx) => { circCx = cx; return [{ t: 'range', k: 'zoom', l: 'Zoom', min: 100, max: 400, unit: '%' },
       { t: 'range', k: 'ox', l: 'Left ↔ right', min: 0, max: 100, unit: '%' }, { t: 'range', k: 'oy', l: 'Up ↕ down', min: 0, max: 100, unit: '%' },
       { t: 'select', k: 'size', l: 'Output size', num: true, o: [[0, 'Original resolution'], [1024, '1024 px'], [512, '512 px'], [400, '400 px'], [256, '256 px'], [128, '128 px']] },
       { t: 'range', k: 'ring', l: 'Ring border', min: 0, max: 12, unit: '%' }, { t: 'color', k: 'ringColor', l: 'Ring color', show: s => s.ring > 0 },
-      { t: 'check', k: 'bgOn', l: 'Fill behind (for transparent images)' }, { t: 'color', k: 'bg', l: 'Fill color', show: s => s.bgOn }],
+      { t: 'check', k: 'aiBg', l: '✨ Remove the photo background (AI)' }, { t: 'html', node: el('div', { class: 'mmi-aistat', hidden: true }), show: s => s.aiBg },
+      { t: 'range', k: 'aiSoft', l: 'Cut-out edge softness', min: 0, max: 100, show: s => s.aiBg },
+      { t: 'check', k: 'bgOn', l: 'Fill behind (for transparent images or the AI cut-out)' }, { t: 'color', k: 'bg', l: 'Fill color', show: s => s.bgOn }]; },
     onStageClick: (fx, fy, cx) => { cx.S.ox = Math.round(fx * 100); cx.S.oy = Math.round(fy * 100); cx.form.pull(); cx.refresh(); },
-    process: (c, S, info) => {
+    process: async (c, S, info) => {
+      if (S.aiBg) {
+        try { await I.part('ai'); c = await I.ai.cut(c, info.src, { soft: S.aiSoft, clean: true }); }
+        catch (e) { console.warn(e); S.aiBg = false; circCx && circCx.form.pull(); h.toast("The AI cut-out couldn't run in this browser (" + (e.message || e) + ').', 'err'); }
+      }
       const side = Math.min(c.width, c.height) / (S.zoom / 100);
       const cx0 = clamp(c.width * S.ox / 100, side / 2, c.width - side / 2), cy0 = clamp(c.height * S.oy / 100, side / 2, c.height - side / 2);
       const out = S.size ? S.size * info.scale : side, o = I.mk(out, out), x = o.getContext('2d'), r = out / 2, ring = out * S.ring / 100;
@@ -1110,20 +1124,49 @@
     { t: 'check', k: 'smooth', l: 'Smooth jagged edges' }, { t: 'check', k: 'despill', l: 'Clean color fringes' },
     { t: 'check', k: 'trim', l: 'Trim empty space around the result' },
     { t: 'check', k: 'bgOn', l: 'Put a new color behind it' }, { t: 'color', k: 'newBg', l: 'New background', show: s => s.bgOn }, ...extra];
-  const keyTool = (id, st, note) => MM.tool(id, root => I.processor(root, {
-    suffix: 'transparent', out: { fmt: 'png', choices: ['png', 'webp'] }, previewMax: 1400,
-    note: note,
-    state: Object.assign({ key: '#ffffff', mode: 'flood', tol: 12, feather: 8, smooth: true, despill: true, trim: false, bgOn: false, newBg: '#fcc005', auto: true }, st),
-    controls: cx => { const sp = keySpec(); sp[0].items[1] = { t: 'html', node: h.btn('🎯 Detect', () => { const s = cx.src(); if (s) { cx.S.key = I.borderColor(s.canvas); cx.form.pull(); cx.refresh(); } }, 'small') }; return sp; },
-    onStageClick: (fx, fy, cx) => { const s = cx.src(); if (!s) return; const x = Math.floor(fx * s.w), y = Math.floor(fy * s.h); const d = I.ctx(s.canvas).getImageData(clamp(x, 0, s.w - 1), clamp(y, 0, s.h - 1), 1, 1).data; cx.S.key = I.rgb2hex(d[0], d[1], d[2]); cx.form.pull(); cx.refresh(); h.toast('Picked ' + cx.S.key); },
-    onAdd: cx => { if (cx.S.auto) setTimeout(() => { const s = cx.src(); if (s) { cx.S.key = I.borderColor(s.canvas); cx.form.pull(); cx.refresh(); } }, 250); },
-    process: (c, S) => { let o = I.colorKey(c, S); if (S.trim) o = I.trim(o, 2); return S.bgOn ? I.onBg(o, S.newBg) : o; },
-  }));
-  keyTool('remove-background', {}, 'Works best for logos, products and drawings on a plain background. The color is detected for you; click the preview to pick a different one. (This is color-key removal, not AI.)');
-  keyTool('remove-white-background', { key: '#ffffff', mode: 'global', tol: 6, feather: 10, auto: false }, 'Turns white (or near-white) pixels transparent everywhere, including holes inside letters. Switch to "Only the outside" to keep white inside a picture.');
+  // AI cut-out (tools/image-ai.js) as an optional mode next to the color key
+  const isAI = S => S.method === 'ai';
+  const notAI = S => S.method !== 'ai';
+  const methodSeg = { t: 'seg', k: 'method', l: 'Method', o: [['color', '🎨 Color key'], ['ai', '✨ AI cut-out (photos)']] };
+  /** run the AI cut-out; if it can't run here, switch back to the color key and say so */
+  const aiOr = async (c, S, info, cx, fallback) => {
+    try { return await I.ai.cut(c, info.src, I.ai.opts(S, info.src)); }
+    catch (e) {
+      console.warn(e);
+      if (S.method === 'ai') { S.method = 'color'; cx.form && cx.form.pull(); h.toast("The AI cut-out couldn't run in this browser (" + (e.message || e) + '), so the color key is used instead.', 'err'); }
+      return fallback(c);
+    }
+  };
+  const keyTool = (id, st, note) => MM.tool(id, async root => {
+    await I.part('ai');
+    let cxr = null;
+    const ctx = I.processor(root, {
+      suffix: 'transparent', out: { fmt: 'png', choices: ['png', 'webp', 'avif'] }, previewMax: 1400,
+      note: note,
+      state: Object.assign({ method: 'color', key: '#ffffff', mode: 'flood', tol: 12, feather: 8, smooth: true, despill: true, trim: false, bgOn: false, newBg: '#fcc005', auto: true }, I.ai.state, st),
+      controls: cx => {
+        cxr = cx;
+        const sp = keySpec(); sp[0].items[1] = { t: 'html', node: h.btn('🎯 Detect', () => { const s = cx.src(); if (s) { cx.S.key = I.borderColor(s.canvas); cx.form.pull(); cx.refresh(); } }, 'small') };
+        const colorOnly = sp.slice(0, 6).map(f => Object.assign({}, f, { show: f.show ? (s => notAI(s) && f.show(s)) : notAI }));
+        return [methodSeg, ...I.ai.spec(cx, isAI), ...colorOnly, ...sp.slice(6)];
+      },
+      onStageClick: (fx, fy, cx) => { if (isAI(cx.S)) return; const s = cx.src(); if (!s) return; const x = Math.floor(fx * s.w), y = Math.floor(fy * s.h); const d = I.ctx(s.canvas).getImageData(clamp(x, 0, s.w - 1), clamp(y, 0, s.h - 1), 1, 1).data; cx.S.key = I.rgb2hex(d[0], d[1], d[2]); cx.form.pull(); cx.refresh(); h.toast('Picked ' + cx.S.key); },
+      onAdd: cx => { if (cx.S.auto) setTimeout(() => { const s = cx.src(); if (s) { cx.S.key = I.borderColor(s.canvas); cx.form.pull(); cx.refresh(); } }, 250); },
+      process: async (c, S, info) => {
+        let o = isAI(S) ? await aiOr(c, S, info, cxr, cc => I.colorKey(cc, S)) : I.colorKey(c, S);
+        // while touching up, the preview keeps the full frame so brush strokes line up; trimming happens on download
+        if (S.trim && !(isAI(S) && S.aiBrush !== 'off' && info.preview)) o = I.trim(o, 2);
+        return S.bgOn ? I.onBg(o, S.newBg) : o;
+      },
+    });
+    I.ai.brush(ctx, isAI);
+    return ctx;
+  });
+  keyTool('remove-background', {}, 'Two ways to cut out: 🎨 Color key for logos, products and drawings on a plain background (the color is detected for you; click the preview to pick another), or ✨ AI cut-out for photos of people, pets and objects on busy backgrounds. Everything runs on your device.');
+  keyTool('remove-white-background', { key: '#ffffff', mode: 'global', tol: 6, feather: 10, auto: false }, 'Turns white (or near-white) pixels transparent everywhere, including holes inside letters. Switch to "Only the outside" to keep white inside a picture. For a photo of a person or object, try ✨ AI cut-out.');
 
   MM.tool('signature-extractor', root => I.processor(root, {
-    suffix: 'signature', out: { fmt: 'png', choices: ['png', 'webp'] }, previewMax: 1600,
+    suffix: 'signature', out: { fmt: 'png', choices: ['png', 'webp', 'avif'] }, previewMax: 1600,
     note: 'Photograph or scan a signature on white paper. The paper disappears and the ink is kept as a transparent PNG you can drop into documents.',
     state: { auto: true, cut: 150, soft: 40, ink: 'black', inkColor: '#1d3fbf', trim: true, boost: 20 },
     controls: () => [{ t: 'check', k: 'auto', l: 'Find the ink automatically' }, { t: 'range', k: 'cut', l: 'Ink cutoff (higher keeps lighter strokes)', min: 30, max: 250, show: s => !s.auto },
@@ -1144,34 +1187,49 @@
     },
   }));
 
-  MM.tool('green-screen-remover', root => I.processor(root, {
-    suffix: 'keyed', out: { fmt: 'png', choices: ['png', 'webp', 'jpeg'] }, previewMax: 1400,
-    note: 'Chroma-key for green or blue screens. Click the preview to sample the exact screen color.',
-    state: { screen: 'green', key: '#00b140', strength: 62, soft: 30, spill: 70, bgType: 'none', bg: '#7a3fd6' },
-    controls: () => [{ t: 'seg', k: 'screen', l: 'Screen', o: [['green', '🟩 Green'], ['blue', '🟦 Blue'], ['custom', 'Picked color']] }, { t: 'color', k: 'key', l: 'Screen color', show: s => s.screen === 'custom' },
-      { t: 'range', k: 'strength', l: 'Key strength', min: 1, max: 100 }, { t: 'range', k: 'soft', l: 'Edge softness', min: 1, max: 100 }, { t: 'range', k: 'spill', l: 'Spill suppression', min: 0, max: 100, unit: '%' },
-      { t: 'seg', k: 'bgType', l: 'New background', o: [['none', 'Transparent'], ['color', 'Color']] }, { t: 'color', k: 'bg', l: 'Background color', show: s => s.bgType === 'color' }],
-    onStageClick: (fx, fy, cx) => { const s = cx.src(); if (!s) return; const d = I.ctx(s.canvas).getImageData(clamp(Math.floor(fx * s.w), 0, s.w - 1), clamp(Math.floor(fy * s.h), 0, s.h - 1), 1, 1).data; cx.S.key = I.rgb2hex(d[0], d[1], d[2]); cx.S.screen = 'custom'; cx.form.pull(); cx.refresh(); },
-    process: (c, S) => {
-      let ch = 1, K = null;
-      if (S.screen === 'blue') ch = 2; else if (S.screen === 'custom') { K = I.hex2rgb(S.key); ch = K[1] >= K[2] ? (K[1] >= K[0] ? 1 : 0) : (K[2] >= K[0] ? 2 : 0); }
-      const lo = (100 - S.strength) * 1.2, hi = lo + S.soft * 1.5 + 1, sp = S.spill / 100;
-      let o = I.px(c, d => {
-        for (let i = 0; i < d.length; i += 4) {
-          const v = d[i + ch], others = [d[i], d[i + 1], d[i + 2]].filter((_, k) => k !== ch), m = Math.max(...others);
-          const score = v - m; let a = score <= lo ? 1 : score >= hi ? 0 : 1 - (score - lo) / (hi - lo);
-          if (K && score < 0) a = 1;
-          if (v > m) d[i + ch] = v - (v - m) * sp;
-          d[i + 3] = d[i + 3] * a;
-        }
-      });
-      return S.bgType === 'color' ? I.onBg(o, S.bg) : o;
-    },
-  }));
+  const chromaKey = (c, S, keyOut = true) => {
+    let ch = 1, K = null;
+    if (S.screen === 'blue') ch = 2; else if (S.screen === 'custom') { K = I.hex2rgb(S.key); ch = K[1] >= K[2] ? (K[1] >= K[0] ? 1 : 0) : (K[2] >= K[0] ? 2 : 0); }
+    const lo = (100 - S.strength) * 1.2, hi = lo + S.soft * 1.5 + 1, sp = S.spill / 100;
+    return I.px(c, d => {
+      for (let i = 0; i < d.length; i += 4) {
+        const v = d[i + ch], others = [d[i], d[i + 1], d[i + 2]].filter((_, k) => k !== ch), m = Math.max(...others);
+        const score = v - m; let a = score <= lo ? 1 : score >= hi ? 0 : 1 - (score - lo) / (hi - lo);
+        if (K && score < 0) a = 1;
+        if (v > m) d[i + ch] = v - (v - m) * sp;
+        if (keyOut) d[i + 3] = d[i + 3] * a;
+      }
+    });
+  };
+  MM.tool('green-screen-remover', async root => {
+    await I.part('ai');
+    let cxr = null;
+    const ctx = I.processor(root, {
+      suffix: 'keyed', out: { fmt: 'png', choices: ['png', 'webp', 'jpeg', 'avif'] }, previewMax: 1400,
+      note: 'Chroma-key for green or blue screens. Click the preview to sample the exact screen color. If the screen is uneven or doesn\'t fill the picture, try ✨ AI cut-out.',
+      state: Object.assign({ method: 'color', screen: 'green', key: '#00b140', strength: 62, soft: 30, spill: 70, bgType: 'none', bg: '#7a3fd6', aiAlsoKey: true }, I.ai.state),
+      controls: cx => { cxr = cx; return [methodSeg, ...I.ai.spec(cx, isAI), { t: 'check', k: 'aiAlsoKey', l: 'Also key out the screen color (helps with hair)', show: isAI },
+        { t: 'seg', k: 'screen', l: 'Screen', o: [['green', '🟩 Green'], ['blue', '🟦 Blue'], ['custom', 'Picked color']], show: s => notAI(s) || s.aiAlsoKey }, { t: 'color', k: 'key', l: 'Screen color', show: s => s.screen === 'custom' && (notAI(s) || s.aiAlsoKey) },
+        { t: 'range', k: 'strength', l: 'Key strength', min: 1, max: 100, show: s => notAI(s) || s.aiAlsoKey }, { t: 'range', k: 'soft', l: 'Edge softness', min: 1, max: 100, show: notAI }, { t: 'range', k: 'spill', l: 'Spill suppression', min: 0, max: 100, unit: '%' },
+        { t: 'seg', k: 'bgType', l: 'New background', o: [['none', 'Transparent'], ['color', 'Color']] }, { t: 'color', k: 'bg', l: 'Background color', show: s => s.bgType === 'color' }]; },
+      onStageClick: (fx, fy, cx) => { if (isAI(cx.S) && cx.S.aiBrush !== 'off') return; const s = cx.src(); if (!s) return; const d = I.ctx(s.canvas).getImageData(clamp(Math.floor(fx * s.w), 0, s.w - 1), clamp(Math.floor(fy * s.h), 0, s.h - 1), 1, 1).data; cx.S.key = I.rgb2hex(d[0], d[1], d[2]); cx.S.screen = 'custom'; cx.form.pull(); cx.refresh(); },
+      process: async (c, S, info) => {
+        let o;
+        if (isAI(S)) {
+          // AI finds the person/object; the chroma key (optional) refines hair and removes green spill
+          const keyed = chromaKey(c, S, S.aiAlsoKey);
+          o = await aiOr(keyed, S, info, cxr, () => chromaKey(c, S));
+        } else o = chromaKey(c, S);
+        return S.bgType === 'color' ? I.onBg(o, S.bg) : o;
+      },
+    });
+    I.ai.brush(ctx, isAI);
+    return ctx;
+  });
 
   /* ---------- text on images ---------- */
   MM.tool('meme-generator', root => I.processor(root, {
-    suffix: 'meme', multiple: false, out: { fmt: 'jpeg', q: 0.92, choices: ['jpeg', 'png', 'webp'] },
+    suffix: 'meme', multiple: false, out: { fmt: 'jpeg', q: 0.92, choices: ['jpeg', 'png', 'webp', 'avif'] },
     blank: { w: 1000, h: 1000, color: '#ffffff', label: '⬜ No picture? Start with a blank square' },
     state: { top: 'WHEN THE CODE WORKS', bottom: 'ON THE FIRST TRY', size: 10, font: 'Impact', color: '#ffffff', stroke: '#000000', caps: true, sw: 12 },
     controls: () => [{ t: 'area', k: 'top', l: 'Top text', rows: 2 }, { t: 'area', k: 'bottom', l: 'Bottom text', rows: 2 },
@@ -1191,7 +1249,7 @@
     },
   }));
   MM.tool('add-caption', root => I.processor(root, {
-    suffix: 'captioned', out: { fmt: 'png', choices: ['png', 'jpeg', 'webp'] },
+    suffix: 'captioned', out: { fmt: 'png', choices: ['png', 'jpeg', 'webp', 'avif'] },
     state: { text: 'Our class garden, spring 2026', pos: 'below', size: 5, font: 'Fredoka', color: '#1f0341', bg: '#ffffff', align: 'center', pad: 3, weight: 600 },
     controls: () => [{ t: 'area', k: 'text', l: 'Caption', rows: 2 }, { t: 'seg', k: 'pos', l: 'Where', o: [['above', '⬆ Above'], ['below', '⬇ Below'], ['over', 'Over the bottom']] },
       { t: 'seg', k: 'align', l: 'Align', o: [['left', 'Left'], ['center', 'Center'], ['right', 'Right']] },
@@ -1212,7 +1270,7 @@
     },
   }));
   MM.tool('add-text-to-image', root => I.processor(root, {
-    suffix: 'text', out: { fmt: 'png', choices: ['png', 'jpeg', 'webp'] },
+    suffix: 'text', out: { fmt: 'png', choices: ['png', 'jpeg', 'webp', 'avif'] },
     blank: { w: 1200, h: 675, color: '#481194', label: '⬜ Or start with a blank card' },
     note: 'Click the preview to move the text there.',
     state: { text: 'Hello, world! ✨', x: 50, y: 50, size: 9, font: 'Fredoka', weight: 700, italic: false, color: '#fcc005', stroke: '#1f0341', sw: 8, align: 'center', rotate: 0, opacity: 100, shadow: true, boxOn: false, box: '#000000', wrap: 90 },

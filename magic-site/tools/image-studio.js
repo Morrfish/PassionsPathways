@@ -340,7 +340,7 @@
   /* mockup tools (single or batch, via the processor) */
   const mockTool = (id, type, extra = {}) => I.def(id, root => {
     I.processor(root, {
-      suffix: type + '-mockup', zipName: type + '-mockups.zip', out: { fmt: 'png', choices: ['png', 'jpeg', 'webp'] }, previewMax: 1400,
+      suffix: type + '-mockup', zipName: type + '-mockups.zip', out: { fmt: 'png', choices: ['png', 'jpeg', 'webp', 'avif'] }, previewMax: 1400,
       state: Object.assign({ theme: 'light', title: 'My project', url: 'https://example.com', device: type === 'laptop' ? 'silver' : 'black', fit: 'top', pad: 8, bgType: 'gradient', bg1: '#7a3fd6', bg2: '#02bbb0', angle: 135, shadow: 50, aspect: 'auto' }, extra),
       controls: cx => [
         { t: 'seg', k: 'theme', l: 'Theme', o: [['light', '☀️ Light'], ['dark', '🌙 Dark']], show: () => /browser|mac|windows/.test(type) },
@@ -458,6 +458,41 @@
       return c;
     };
     const shifted = () => A.shapes.map(s => { const c = I.cloneShape(s); if (G.crop) I.moveShape(c, -G.crop.x, -G.crop.y); return c; });
+    /* ---- drawings follow the picture: map shapes (and the crop) when rotate / flip / straighten changes ----
+     * shapes live in "frame" units: the rotated + flipped picture (before cropping), in original pixels. */
+    const geoCopy = () => ({ rot: G.rot, flipH: G.flipH, flipV: G.flipV, straighten: G.straighten });
+    let geoPrev = geoCopy();
+    const frameOf = g => {
+      const W = base.w, H = base.h, deg = g.rot + g.straighten;
+      const quarter = ((Math.round(deg) % 90) + 90) % 90 === 0 && Math.abs(deg - Math.round(deg)) < 1e-9;
+      if (quarter) { const r = ((Math.round(deg / 90) % 4) + 4) % 4; return r % 2 ? [H, W] : [W, H]; }
+      const q4 = Math.round(deg / 90), odd = Math.abs(q4) % 2 === 1;
+      return I.innerRect(odd ? H : W, odd ? W : H, (deg - q4 * 90) * Math.PI / 180);
+    };
+    const toFrame = (g, f, [x, y]) => { const a = (g.rot + g.straighten) * Math.PI / 180, c = Math.cos(a), sn = Math.sin(a); const u = (x - base.w / 2) * (g.flipH ? -1 : 1), v = (y - base.h / 2) * (g.flipV ? -1 : 1); return [f[0] / 2 + u * c - v * sn, f[1] / 2 + u * sn + v * c]; };
+    const fromFrame = (g, f, [x, y]) => { const a = -(g.rot + g.straighten) * Math.PI / 180, c = Math.cos(a), sn = Math.sin(a); const u = x - f[0] / 2, v = y - f[1] / 2; return [base.w / 2 + (u * c - v * sn) * (g.flipH ? -1 : 1), base.h / 2 + (u * sn + v * c) * (g.flipV ? -1 : 1)]; };
+    const follow = () => {
+      const g0 = geoPrev, g1 = geoCopy(); geoPrev = g1;
+      if (!base || JSON.stringify(g0) === JSON.stringify(g1)) return;
+      const f0 = frameOf(g0), f1 = frameOf(g1), P = pt => toFrame(g1, f1, fromFrame(g0, f0, pt));
+      const swap = Math.abs(Math.round((g1.rot - g0.rot) / 90)) % 2 === 1;
+      // a box keeps its upright shape: move its center, swap width/height on quarter turns
+      const box = (cx, cy, w, hh) => { const [x, y] = P([cx, cy]); return swap ? [x, y, hh, w] : [x, y, w, hh]; };
+      for (const s of A.shapes) {
+        if (s.pts) s.pts = s.pts.map(P);
+        else if (s.t === 'line' || s.t === 'arrow') { [s.x1, s.y1] = P([s.x1, s.y1]); [s.x2, s.y2] = P([s.x2, s.y2]); }
+        else if ('x1' in s) { const [x, y, w, hh] = box((s.x1 + s.x2) / 2, (s.y1 + s.y2) / 2, Math.abs(s.x2 - s.x1), Math.abs(s.y2 - s.y1)); s.x1 = x - w / 2; s.x2 = x + w / 2; s.y1 = y - hh / 2; s.y2 = y + hh / 2; }
+        else if (s.t === 'step') [s.x, s.y] = P([s.x, s.y]);
+        else if (s.t === 'text') { const bw = s.bw || s.size * 4, bh = s.bh || s.size * 1.2, [x, y] = P([s.x + bw / 2, s.y + bh / 2]); s.x = x - bw / 2; s.y = y - bh / 2; } // text stays upright and readable
+        else if (s.t === 'image') { const [x, y] = P([s.x + s.w / 2, s.y + s.h / 2]); s.x = x - s.w / 2; s.y = y - s.h / 2; }
+      }
+      if (G.crop) {
+        const c = G.crop; let [x, y, w, hh] = box(c.x + c.w / 2, c.y + c.h / 2, c.w, c.h);
+        w = Math.min(w, f1[0]); hh = Math.min(hh, f1[1]);
+        const nx = I.clamp(x - w / 2, 0, f1[0] - w), ny = I.clamp(y - hh / 2, 0, f1[1] - hh);
+        G.crop = (w >= f1[0] - 1 && hh >= f1[1] - 1) ? null : { x: nx, y: ny, w, h: hh };
+      }
+    };
     const redraw = (fast) => {
       if (!pb || cropMode) return;
       const key = geoKey() + JSON.stringify([G.crop, ADJ, L]);
@@ -473,9 +508,9 @@
     A.unitFn = () => base ? Math.min(base.w, base.h) / 100 : 1; A.setTool('select');
     // whole-editor history (geometry, adjustments, look, shapes)
     let hist = [], hi = -1, restoring = false;
-    const snap = () => ({ G: JSON.parse(JSON.stringify(G)), ADJ: { ...ADJ }, L: { ...L }, shapes: A.shapes.map(I.cloneShape) });
+    const snap = () => ({ G: JSON.parse(JSON.stringify(G)), ADJ: { ...ADJ }, L: { ...L }, BG: { ...BG }, shapes: A.shapes.map(I.cloneShape) });
     const pushHist = h.debounce(() => { if (restoring) return; hist = hist.slice(0, hi + 1); hist.push(snap()); if (hist.length > 80) hist.shift(); hi = hist.length - 1; }, 250);
-    const restore = st => { restoring = true; Object.assign(G, JSON.parse(JSON.stringify(st.G))); Object.assign(ADJ, st.ADJ); Object.assign(L, st.L); A.shapes = st.shapes.map(I.cloneShape); A.sel = -1; adjForm.pull(); lookForm.pull(); paintLooks(); redraw(); restoring = false; };
+    const restore = st => { restoring = true; Object.assign(G, JSON.parse(JSON.stringify(st.G))); geoPrev = geoCopy(); if (st.BG && JSON.stringify(st.BG) !== JSON.stringify(BG)) { Object.assign(BG, st.BG); bgForm.pull(); applyBg(true); } Object.assign(ADJ, st.ADJ); Object.assign(L, st.L); A.shapes = st.shapes.map(I.cloneShape); A.sel = -1; adjForm.pull(); lookForm.pull(); paintLooks(); redraw(); restoring = false; };
     const undo = () => { if (hi > 0) { hi--; restore(hist[hi]); } }, redo = () => { if (hi < hist.length - 1) { hi++; restore(hist[hi]); } };
 
     // panels
@@ -496,11 +531,12 @@
     const buildLooks = () => { looksBox.innerHTML = ''; const small = I.fit(pb, 140); I.LOOKS.forEach(([k, name]) => looksBox.append(el('button', { class: 'mmi-preset', type: 'button', 'data-v': k, onclick: () => { L.look = k; paintLooks(); schedule(); pushHist(); } }, I.applyLook(small, k, 1, small.width / base.w), name))); paintLooks(); };
     const cropS = { ratio: 'free' };
     const cropForm = I.form([{ t: 'select', k: 'ratio', l: 'Crop shape', o: I.RATIOS }], cropS, () => { if (cropper) { const r = I.parseRatio(cropS.ratio); cropper.setRatio(r ? r[0] / r[1] : null); } });
-    const geoForm = I.form([{ t: 'range', k: 'straighten', l: 'Straighten', min: -45, max: 45, step: 0.1, unit: '°' }], G, () => { G.crop = null; schedule(); pushHist(); });
+    const geoForm = I.form([{ t: 'range', k: 'straighten', l: 'Straighten', min: -45, max: 45, step: 0.1, unit: '°' }], G, () => { follow(); schedule(); pushHist(); });
     const cropBtn = h.btn('✂️ Start cropping', () => toggleCrop(), 'teal');
     const geoBtns = el('div', { class: 'mmi-btns' },
-      h.btn('↺ 90°', () => { G.rot = (G.rot + 270) % 360; G.crop = null; redraw(); pushHist(); }, 'small'), h.btn('↻ 90°', () => { G.rot = (G.rot + 90) % 360; G.crop = null; redraw(); pushHist(); }, 'small'),
-      h.btn('⇋ Mirror', () => { G.flipH = !G.flipH; G.crop = null; redraw(); pushHist(); }, 'small'), h.btn('⇵ Flip', () => { G.flipV = !G.flipV; G.crop = null; redraw(); pushHist(); }, 'small'), h.btn('Remove crop', () => { G.crop = null; redraw(); pushHist(); }, 'small'));
+      h.btn('↺ 90°', () => { G.rot = (G.rot + 270) % 360; follow(); redraw(); pushHist(); }, 'small'), h.btn('↻ 90°', () => { G.rot = (G.rot + 90) % 360; follow(); redraw(); pushHist(); }, 'small'),
+      // flips are stored in the picture's own frame (applied before the rotation): after a quarter turn, a left↔right mirror on screen is an up↕down flip of the picture
+      h.btn('⇋ Mirror', () => { if (G.rot % 180) G.flipV = !G.flipV; else G.flipH = !G.flipH; follow(); redraw(); pushHist(); }, 'small'), h.btn('⇵ Flip', () => { if (G.rot % 180) G.flipH = !G.flipH; else G.flipV = !G.flipV; follow(); redraw(); pushHist(); }, 'small'), h.btn('Remove crop', () => { G.crop = null; redraw(); pushHist(); }, 'small'));
     const toggleCrop = () => {
       if (!cropMode) {
         cropMode = true; cropBtn.textContent = '✅ Apply crop';
@@ -541,16 +577,35 @@
           h.btn('✕', e => { e.stopPropagation(); A.shapes.splice(i, 1); A.sel = -1; A.commit(); redraw(); }, 'small')));
       }
     };
+    // background removal / swap with the AI cut-out (tools/image-ai.js, loaded on first use)
+    const BG = { mode: 'keep', color: '#ffffff', soft: 30 };
+    let orig = null, bgTok = 0;
+    const bgForm = I.form([{ t: 'seg', k: 'mode', l: 'Background', o: [['keep', 'Keep it'], ['remove', '✨ Remove (AI)'], ['color', '🎨 New color (AI)']] },
+      { t: 'html', node: el('div', { class: 'mmi-aistat', hidden: true }), show: b => b.mode !== 'keep' },
+      { t: 'color', k: 'color', l: 'Background color', show: b => b.mode === 'color' }, { t: 'range', k: 'soft', l: 'Edge softness', min: 0, max: 100, show: b => b.mode !== 'keep' }], BG, () => applyBg());
+    const setBase = c => { base.canvas = c; pb = I.fit(c, 1600); rotKey = ''; devCache = null; buildLooks(); redraw(); };
+    const applyBg = h.debounce(async (noHist) => {
+      if (!orig) return; const my = ++bgTok; let c = orig.canvas;
+      if (BG.mode !== 'keep') {
+        try { await I.part('ai'); c = await I.ai.cut(orig.canvas, orig, { soft: BG.soft, clean: true }); if (BG.mode === 'color') c = I.flatten(c, BG.color); }
+        catch (e) { console.warn(e); h.toast("The AI cut-out couldn't run in this browser (" + (e.message || e) + ').', 'err'); BG.mode = 'keep'; bgForm.pull(); c = orig.canvas; }
+      }
+      if (my !== bgTok || !base) return;
+      setBase(c);
+      if (BG.mode === 'remove' && /jpeg|bmp/.test(S._fmt)) { S._fmt = 'png'; outF.pull(); }
+      if (noHist !== true) pushHist();
+    }, 150);
     const panel = I.annotPanel(A, ['select', 'pen', 'arrow', 'line', 'rect', 'ellipse', 'text', 'highlight', 'step', 'blur', 'pixel', 'box'], () => { redraw(); pushHist(); });
     const panes = {
       adjust: el('div', null, adjForm, el('small', { class: 'mm-muted' }, 'Double-click a slider to reset it.')),
       filters: lookForm,
-      crop: el('div', { class: 'mmi-form' }, cropForm, cropBtn, geoForm, geoBtns, el('small', { class: 'mm-muted' }, 'Crop and rotate before drawing, so marks stay where you put them.')),
+      crop: el('div', { class: 'mmi-form' }, cropForm, cropBtn, geoForm, geoBtns, el('small', { class: 'mm-muted' }, 'Drawings, text and image layers turn, flip and crop along with the picture (text stays upright so you can read it).')),
+      bg: el('div', { class: 'mmi-form' }, bgForm, el('small', { class: 'mm-muted' }, 'The AI finds the main subject (a person, pet or object) right on your device. Save as PNG, WebP or AVIF to keep a transparent background.')),
       draw: panel,
       layers: el('div', { class: 'mmi-form' }, addLayer, layersBox, layerForm),
     };
     const tabs = el('div', { class: 'mmi-seg' });
-    const tabNames = [['adjust', '🎚️ Adjust'], ['filters', '🎞️ Filters'], ['crop', '✂️ Crop & rotate'], ['draw', '✏️ Draw & text'], ['layers', '🗂️ Layers']];
+    const tabNames = [['adjust', '🎚️ Adjust'], ['filters', '🎞️ Filters'], ['crop', '✂️ Crop & rotate'], ['draw', '✏️ Draw & text'], ['layers', '🗂️ Layers'], ['bg', '🪄 Background']];
     const paneBox = el('div');
     const setTab = t => { if (cropMode && t !== 'crop') toggleCrop(); tab = t; tabs.querySelectorAll('.mm-chip').forEach(b => b.classList.toggle('on', b.dataset.v === t)); paneBox.replaceChildren(panes[t]); if (t === 'layers') paintLayers(); if (t === 'draw' && A.tool === 'select') { A.setTool('arrow'); panel.sync(); } };
     tabNames.forEach(([k, l]) => tabs.append(el('button', { class: 'mm-chip', type: 'button', 'data-v': k, onclick: () => setTab(k) }, l)));
@@ -558,6 +613,7 @@
       const g = I.rotate(base.canvas, G.rot + G.straighten, { flipH: G.flipH, flipV: G.flipV, crop: true });
       const kk = g.width / (rotated().width / s0);
       const d = develop(cropOf(g, kk), kk), x = d.getContext('2d');
+      x.setTransform(1, 0, 0, 1, 0, 0); // the rotated canvas can come back from develop() untouched, with I.rotate's transform still set
       const sh = shifted(); I.drawShapes(x, sh, I.clone(d), kk); return d;
     };
     const outF = outControls(S, 'jpeg');
@@ -571,7 +627,8 @@
     const work = el('div', { class: 'mmi-col', hidden: true }, top, el('div', { class: 'mmi-work wide' }, el('div', { class: 'mm-card mmi-col' }, tabs, paneBox, el('hr', { style: 'border:0;border-top:2px dashed var(--line);opacity:.3;width:100%' }), outF, dl), el('div', { class: 'mm-card' }, stage)));
     singleDrop(root, 'Open a photo to edit', s => {
       base = s; pb = I.fit(s.canvas, 1600); s0 = pb.width / s.w; rotKey = ''; devCache = null;
-      Object.assign(G, { rot: 0, flipH: false, flipV: false, straighten: 0, crop: null }); Object.keys(ADJ).forEach(k => ADJ[k] = 0); L.look = 'original'; L.amount = 100;
+      orig = { canvas: s.canvas, file: s.file }; bgTok++; Object.assign(BG, { mode: 'keep', color: '#ffffff', soft: 30 }); bgForm.pull();
+      Object.assign(G, { rot: 0, flipH: false, flipV: false, straighten: 0, crop: null }); geoPrev = geoCopy(); Object.keys(ADJ).forEach(k => ADJ[k] = 0); L.look = 'original'; L.amount = 100;
       A.shapes = []; A.sel = -1; A.hist = [[]]; A.hi = 0; adjForm.pull(); geoForm.pull(); lookForm.pull();
       S._fmt = /png|webp|gif/i.test(s.type) && I.hasAlpha(I.fit(s.canvas, 200)) ? 'png' : 'jpeg'; outF.pull();
       buildLooks(); work.hidden = false; if (cropMode) toggleCrop(); setTab(tab); redraw();
@@ -597,6 +654,24 @@
     const redrawShot = () => { if (!prev) return; shotCv.width = prev.width; shotCv.height = prev.height; const x = shotCv.getContext('2d'); x.drawImage(prev, 0, 0); I.drawShapes(x, A.shapes, prev, k); A.drawSel(x, k); redraw(); };
     const A = I.annotator({ canvas: shotCv, toImg: toImgFn(shotCv, () => k, () => 0, () => 0), redraw: redrawShot, unit: () => src ? Math.min(src.w, src.h) / 100 : 1 });
     A.unitFn = () => src ? Math.min(src.w, src.h) / 100 : 1; A.style.width = 0.5; A.style.size = 4;
+    // background removal / swap with the AI cut-out (tools/image-ai.js, loaded on first use)
+    const BG = { mode: 'keep', color: '#ffffff', soft: 30 };
+    let orig = null, bgTok = 0;
+    const bgForm = I.form([{ t: 'seg', k: 'mode', l: 'Background', o: [['keep', 'Keep it'], ['remove', '✨ Remove (AI)'], ['color', '🎨 New color (AI)']] },
+      { t: 'html', node: el('div', { class: 'mmi-aistat', hidden: true }), show: b => b.mode !== 'keep' },
+      { t: 'color', k: 'color', l: 'Background color', show: b => b.mode === 'color' }, { t: 'range', k: 'soft', l: 'Edge softness', min: 0, max: 100, show: b => b.mode !== 'keep' }], BG, () => applyBg());
+    const setBase = c => { base.canvas = c; pb = I.fit(c, 1600); rotKey = ''; devCache = null; buildLooks(); redraw(); };
+    const applyBg = h.debounce(async (noHist) => {
+      if (!orig) return; const my = ++bgTok; let c = orig.canvas;
+      if (BG.mode !== 'keep') {
+        try { await I.part('ai'); c = await I.ai.cut(orig.canvas, orig, { soft: BG.soft, clean: true }); if (BG.mode === 'color') c = I.flatten(c, BG.color); }
+        catch (e) { console.warn(e); h.toast("The AI cut-out couldn't run in this browser (" + (e.message || e) + ').', 'err'); BG.mode = 'keep'; bgForm.pull(); c = orig.canvas; }
+      }
+      if (my !== bgTok || !base) return;
+      setBase(c);
+      if (BG.mode === 'remove' && /jpeg|bmp/.test(S._fmt)) { S._fmt = 'png'; outF.pull(); }
+      if (noHist !== true) pushHist();
+    }, 150);
     const panel = I.annotPanel(A, ['select', 'arrow', 'rect', 'ellipse', 'text', 'highlight', 'step', 'blur', 'box', 'pen'], redrawShot);
     const form = I.form([
       { t: 'select', k: 'type', l: 'Frame', o: [['none', 'No frame (rounded)'], ['mac', 'macOS window'], ['windows', 'Windows window'], ['browser', 'Browser'], ['phone', 'Phone'], ['laptop', 'Laptop']] },
