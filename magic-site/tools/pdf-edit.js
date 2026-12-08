@@ -131,7 +131,7 @@
         if (o.type === 'text') {
           const font = await P.font(doc, pdfFontName(o)); const color = await hexRGB(o.color);
           const lines = String(o.text).split('\n');
-          for (let i = 0; i < lines.length; i++) { const t = P.ansi(lines[i]); if (!t) continue; await P.textAt(page, t, o.x, H - (o.y + o.size * 0.8 + i * o.size * 1.2), { size: o.size, font, color, opacity: o.opacity ?? 1, vis: v }); }
+          for (let i = 0; i < lines.length; i++) { const t = P.needsUni(lines[i]) ? lines[i] : P.ansi(lines[i]); if (!t.trim()) continue; await P.textAt(page, t, o.x, H - (o.y + o.size * 0.8 + i * o.size * 1.2), { size: o.size, font, color, opacity: o.opacity ?? 1, vis: v }); }
         } else if (o.type === 'rect' || o.type === 'hl') {
           const r = v.rectToPdf(o.x, H - (o.y + o.h), o.x + o.w, H - o.y);
           if (o.type === 'hl') page.drawRectangle({ ...r, color: await hexRGB(o.color), opacity: o.opacity ?? 0.38, blendMode: L.BlendMode.Multiply });
@@ -272,7 +272,7 @@
       if (tool === 'text') { e.preventDefault(); editText(null, x, y); return; }
       if (tool === 'date') { add({ type: 'text', x, y: y - props.size * 0.5, text: P.fmtDate(new Date(), 'us'), size: props.size, color: props.color, font: props.font, bold: props.bold }); return; }
       if (tool === 'check' || tool === 'cross') { const s = Math.max(8, props.size); add({ type: 'ink', points: tool === 'check' ? [[x - s * .4, y], [x - s * .1, y + s * .35], [x + s * .5, y - s * .45]] : [[x - s * .35, y - s * .35], [x + s * .35, y + s * .35]], color: props.color, width: Math.max(1.5, s / 7) }); if (tool === 'cross') { const o2 = list()[list().length - 1]; add({ type: 'ink', points: [[x + s * .35, y - s * .35], [x - s * .35, y + s * .35]], color: props.color, width: o2.width }); } return; }
-      if (tool === 'note') { editNote(null, x, y); return; }
+      if (tool === 'note') { e.preventDefault(); editNote(null, x, y); return; }
       if (tool === 'sign' || tool === 'image') { if (pendingSig) { const s = pendingSig; const w = Math.min(W() * 0.45, tool === 'sign' ? 170 : s.w * 0.75), hh = w * s.h / s.w; add({ type: 'img', src: s.src, x: x - w / 2, y: y - hh / 2, w, h: hh, sig: tool === 'sign' }); setTool('select'); } else h.toast(tool === 'sign' ? 'Create a signature first (panel above)' : 'Choose an image first', 'err'); return; }
       commit();
       const base = { color: props.color, width: +props.width, opacity: +props.opacity };
@@ -312,7 +312,7 @@
       const r = svg.getBoundingClientRect(); const k = r.width / W();
       const ta = el('textarea', { spellcheck: true }); ta.value = value || '';
       Object.assign(ta.style, { left: x * k + 'px', top: y * k + 'px', fontSize: size * k + 'px', color, minHeight: size * k * 1.3 + 'px' });
-      stage.append(ta); setTimeout(() => ta.focus(), 0);
+      stage.append(ta); ta.focus(); setTimeout(() => { if (ta.isConnected) ta.focus(); }, 0);
       const fit = () => { ta.style.width = '10px'; ta.style.width = Math.max(80, ta.scrollWidth + 12) + 'px'; ta.style.height = 'auto'; ta.style.height = ta.scrollHeight + 'px'; };
       ta.oninput = fit; fit();
       return ta;

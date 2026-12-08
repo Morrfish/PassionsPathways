@@ -237,8 +237,58 @@
     const d = s.dict.clone(); d.set(L.PDFName.of('Filter'), d.context.obj(f.slice(0, i).map(x => L.PDFName.of(x)))); d.delete(L.PDFName.of('DecodeParms'));
     return L.decodePDFRawStream(L.PDFRawStream.of(d, s.contents)).decode();
   };
-  async function exportImage(L, ctx, info) {
+  /* decoded images straight from pdf.js: covers JBIG2, CCITT fax, JPEG 2000, CMYK/Lab/spot colours and
+     anything else pdf-lib can't unpack. Images are matched by page and pixel size. */
+  const jsImages = bytes => {
+    let pdfP = null; const perPage = new Map();
+    const list = n => {
+      if (perPage.has(n)) return perPage.get(n);
+      const pr = (async () => {
+        pdfP = pdfP || P.openJs(bytes); const pdf = await pdfP; const pdfjs = await P.pdfjs(); const O = pdfjs.OPS;
+        const pg = await pdf.getPage(n); const ops = await pg.getOperatorList(); const out = [];
+        for (let i = 0; i < ops.fnArray.length; i++) {
+          const fn = ops.fnArray[i], a = ops.argsArray[i];
+          if (fn === O.paintImageXObject || fn === O.paintImageXObjectRepeat) out.push({ id: a[0], w: a[1], h: a[2], pg });
+          else if (fn === O.paintImageMaskXObject && a[0]) out.push({ mask: a[0], w: a[0].width, h: a[0].height, pg });
+        }
+        return out;
+      })();
+      perPage.set(n, pr); return pr;
+    };
+    const toCanvas = async hit => {
+      let img = hit.mask;
+      if (!img) img = await new Promise((res, rej) => { const store = String(hit.id).startsWith('g_') ? hit.pg.commonObjs : hit.pg.objs; try { store.get(hit.id, res); } catch (e) { rej(e); } setTimeout(() => rej(new Error('timed out')), 15000); });
+      if (!img) throw new Error('pdf.js returned no picture');
+      const W = img.width, H = img.height; const { c, ctx: g } = h.canvas(W, H);
+      if (img.bitmap) { g.drawImage(img.bitmap, 0, 0); return c; }
+      const src = img.data, id = g.createImageData(W, H), px = id.data;
+      const kind = img.kind || (hit.mask ? 1 : 0);
+      if (kind === 3) px.set(src.subarray(0, px.length));
+      else if (kind === 2) { for (let i = 0, j = 0; i < W * H; i++, j += 3) { px[i * 4] = src[j]; px[i * 4 + 1] = src[j + 1]; px[i * 4 + 2] = src[j + 2]; px[i * 4 + 3] = 255; } }
+      else { const row = (W + 7) >> 3; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const on = src[y * row + (x >> 3)] & (128 >> (x & 7)); const o = (y * W + x) * 4; if (hit.mask) { px[o] = px[o + 1] = px[o + 2] = 0; px[o + 3] = on ? 0 : 255; } else { px[o] = px[o + 1] = px[o + 2] = on ? 255 : 0; px[o + 3] = 255; } } }
+      g.putImageData(id, 0, 0); return c;
+    };
+    return {
+      async canvas(info) {
+        for (const n of [...info.pages].sort((a, b) => a - b)) {
+          const l = await list(n);
+          const hit = l.find(x => !x.used && x.w === info.w && x.h === info.h) || l.find(x => x.w === info.w && x.h === info.h);
+          if (!hit) continue;
+          l.forEach(x => { if (x === hit || (x.id && x.id === hit.id)) x.used = true; });
+          return toCanvas(hit);
+        }
+        throw new Error('the PDF viewer could not decode it');
+      },
+      destroy() { if (pdfP) pdfP.then(p => p.destroy()).catch(() => { }); },
+    };
+  };
+  P.jsImages = jsImages;
+  const SPECIAL = ['JBIG2Decode', 'CCITTFaxDecode', 'JPXDecode'];
+  async function exportImage(L, ctx, info, js) {
     const f = info.filters;
+    const viaJs = async why => { const c = await js.canvas(info); return { blob: await h.toBlob(c, 'image/png'), ext: 'png', note: why }; };
+    if (js && (f.some(x => SPECIAL.includes(x)) || !info.cs.comps)) { try { return await viaJs(f.find(x => SPECIAL.includes(x)) || info.cs.name); } catch (e) { if (!f.includes('JPXDecode')) throw e; } }
+    if (js && f[f.length - 1] === 'DCTDecode' && info.cs.comps === 4) { try { return await viaJs('CMYK'); } catch { } }
     if (f.includes('JPXDecode')) return { blob: new Blob([info.stream.contents], { type: 'image/jp2' }), ext: 'jp2', note: 'JPEG 2000' };
     if (f[f.length - 1] === 'DCTDecode' && !info.smask && info.cs.comps !== 4) return { blob: new Blob([preDCT(L, info.stream)], { type: 'image/jpeg' }), ext: 'jpg' };
     if (f[f.length - 1] === 'DCTDecode') {
@@ -247,7 +297,7 @@
       return { blob: await h.toBlob(c, 'image/png'), ext: 'png' };
     }
     if (f.some(x => ['JBIG2Decode', 'CCITTFaxDecode'].includes(x))) throw new Error(f.join('+') + ' (fax / scanner format)');
-    const c = decodeToCanvas(L, ctx, info.stream);
+    let c; try { c = decodeToCanvas(L, ctx, info.stream); } catch (e) { if (js) return viaJs(e.message); throw e; }
     return { blob: await h.toBlob(c, 'image/png'), ext: 'png' };
   }
 
@@ -390,7 +440,7 @@
     const L = r.L; const ctx = r.doc.context;
     const minSize = h.check('Skip tiny images (under 32 px)', true);
     const grid = el('div', { class: 'mm-thumbs' }); const status = el('div', { class: 'mm-muted' });
-    let results = [];
+    let results = []; const js = jsImages(r.file.bytes);
     const run = async () => {
       grid.innerHTML = ''; results = []; let skipped = [];
       const list = r.images.filter(i => !minSize.input.checked || (i.w >= 32 && i.h >= 32));
@@ -398,7 +448,7 @@
       for (const info of list) {
         k++;
         try {
-          const ex = await exportImage(L, ctx, info);
+          const ex = await exportImage(L, ctx, info, js);
           const name = `${r.file.base}-image-${String(k).padStart(3, '0')}-p${[...info.pages][0]}.${ex.ext}`;
           results.push({ name, data: ex.blob });
           const url = URL.createObjectURL(ex.blob);
@@ -412,7 +462,7 @@
     minSize.input.onchange = run;
     if (!r.images.length) return out.append(h.note('No images were found inside this PDF. If it is a scan, try “PDF to Images” instead.', 'warn'));
     out.append(h.row(minSize, h.btn('⬇ Download all (ZIP)', () => results.length ? h.saveAll(results, r.file.base + '-images.zip') : h.toast('Nothing to save', 'err'), 'primary')), status, grid,
-      el('div', { class: 'mm-muted' }, 'JPEG photos are saved exactly as stored (no quality loss). Other images become PNG.'));
+      el('div', { class: 'mm-muted' }, 'JPEG photos are saved exactly as stored (no quality loss). Other images become PNG, including scanner formats (JBIG2, CCITT fax), JPEG 2000 and CMYK pictures, which are decoded by the built-in PDF viewer.'));
     await run();
   }));
 
@@ -827,7 +877,12 @@
         const doc = await P.load(f.bytes); const ctx = doc.context; const N = n => L.PDFName.of(n);
         let maxSide = 0; doc.getPages().forEach(p => { const v = P.vis(p); maxSide = Math.max(maxSide, v.W, v.H); });
         const cap = Math.ceil(maxSide / 72 * d);
-        let done = 0, skipped = 0, saved = 0; const seen = new Set();
+        let done = 0, skipped = 0, saved = 0, converted = 0; const seen = new Set();
+        // which pages use each image (so the PDF viewer can decode the tricky ones)
+        const usage = new Map(); const seenF = new Set();
+        const walkRes = (res, pno, depth = 0) => { res = ctx.lookup(res); if (!(res instanceof L.PDFDict) || depth > 10) return; const xo = res.lookup(N('XObject')); if (!(xo instanceof L.PDFDict)) return; for (const [, r2] of xo.entries()) { const o = ctx.lookup(r2); if (!(o instanceof L.PDFStream)) continue; const st = nm(L, o.dict.lookup(N('Subtype'))); if (st === 'Image' && r2 instanceof L.PDFRef) { if (!usage.has(r2.tag)) usage.set(r2.tag, new Set()); usage.get(r2.tag).add(pno); } else if (st === 'Form' && r2 instanceof L.PDFRef && !seenF.has(r2.tag + '@' + pno)) { seenF.add(r2.tag + '@' + pno); walkRes(o.dict.lookup(N('Resources')), pno, depth + 1); } } };
+        doc.getPages().forEach((pg, i) => walkRes(pg.node.get(N('Resources')) || pg.node.getInheritableAttribute(N('Resources')), i + 1));
+        const js = jsImages(f.bytes);
         const all = ctx.enumerateIndirectObjects().filter(([, o]) => o instanceof L.PDFRawStream && nm(L, o.dict.lookup(N('Subtype'))) === 'Image');
         const masks = new Set(); all.forEach(([, o]) => { const sm = o.dict.get(N('SMask')); if (sm instanceof L.PDFRef) masks.add(sm.tag); const mk = o.dict.get(N('Mask')); if (mk instanceof L.PDFRef) masks.add(mk.tag); });
         for (const [ref, s] of all) {
@@ -837,12 +892,15 @@
             const dd = s.dict; const w = dd.lookup(N('Width')).asNumber(), hh = dd.lookup(N('Height')).asNumber();
             const im = dd.lookup(N('ImageMask')); if (im instanceof L.PDFBool && im.asBoolean()) { skipped++; continue; }
             if (w * hh < 64 * 64) continue;
-            const filt = filtersOf(L, dd); if (filt.some(x => ['JBIG2Decode', 'CCITTFaxDecode', 'JPXDecode'].includes(x))) { skipped++; continue; }
-            if (dd.get(N('Decode')) || dd.get(N('Mask')) instanceof L.PDFArray) { skipped++; continue; }
+            const filt = filtersOf(L, dd);
+            if (dd.get(N('Mask')) instanceof L.PDFArray) { skipped++; continue; } // colour-key transparency would be lost
+            const csd = describeCS(L, ctx, dd.get(N('ColorSpace')));
+            const special = filt.some(x => SPECIAL.includes(x)) || !csd.comps || csd.comps === 4 || csd.family === 'Lab' || !!dd.get(N('Decode')) || (csd.family === 'Indexed' && csd.base && csd.base.comps === 4);
             let src;
-            if (filt.includes('DCTDecode') && describeCS(L, ctx, dd.get(N('ColorSpace'))).comps === 4) { skipped++; continue; }
-            if (filt[filt.length - 1] === 'DCTDecode') { const img = await h.loadImage(new Blob([preDCT(L, s)], { type: 'image/jpeg' })); src = img; }
-            else src = decodeToCanvas(L, ctx, s);
+            let usedJs = false; const viaJs = async () => { const pages = usage.get(ref.tag); if (!pages) throw new Error('image not used on any page'); usedJs = true; return js.canvas({ w, h: hh, pages }); };
+            if (special) src = await viaJs();
+            else if (filt[filt.length - 1] === 'DCTDecode') { const img = await h.loadImage(new Blob([preDCT(L, s)], { type: 'image/jpeg' })); src = img; }
+            else { try { src = decodeToCanvas(L, ctx, s); } catch { src = await viaJs(); } }
             const k = Math.min(1, cap / Math.max(w, hh)); const nw = Math.max(1, Math.round(w * k)), nh = Math.max(1, Math.round(hh * k));
             const { c, ctx: g } = h.canvas(nw, nh); g.fillStyle = '#fff'; g.fillRect(0, 0, nw, nh); g.drawImage(src, 0, 0, nw, nh);
             if (src.src) URL.revokeObjectURL(src.src);
@@ -853,11 +911,12 @@
             const nd = dd.clone(ctx);
             for (const key of ['Filter', 'DecodeParms', 'Decode', 'Length', 'ColorSpace', 'BitsPerComponent', 'Width', 'Height', 'Intent']) nd.delete(N(key));
             nd.set(N('Filter'), N('DCTDecode')); nd.set(N('ColorSpace'), N('DeviceRGB')); nd.set(N('BitsPerComponent'), L.PDFNumber.of(8)); nd.set(N('Width'), L.PDFNumber.of(nw)); nd.set(N('Height'), L.PDFNumber.of(nh));
-            ctx.assign(ref, L.PDFRawStream.of(nd, jb)); done++;
+            ctx.assign(ref, L.PDFRawStream.of(nd, jb)); done++; if (usedJs) converted++;
           } catch (e) { console.warn(e); skipped++; }
         }
+        js.destroy();
         bytes = await doc.save({ useObjectStreams: true });
-        note = `${done} image${done === 1 ? '' : 's'} shrunk${skipped ? `, ${skipped} left alone (special formats)` : ''}`;
+        note = `${done} image${done === 1 ? '' : 's'} shrunk${converted ? ` (${converted} converted from CMYK, scanner or other colour formats to RGB)` : ''}${skipped ? `, ${skipped} left alone (stencil masks or transparent colour keys)` : ''}`;
       } else {
         const src = await P.load(f.bytes); const pdf = await P.openJs(f.bytes); const pdfjs = await P.pdfjs();
         const out = await L.PDFDocument.create(); let kept = 0, raster = 0;

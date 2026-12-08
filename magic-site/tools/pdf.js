@@ -93,6 +93,23 @@
     return o;
   };
   P.hasNonLatin = s => /[^\u0000-ɏ -⁯€™\s]/.test(s || '');
+  /** true when a string has characters the built-in fonts can't draw (these then use the bundled Noto fonts) */
+  P.needsUni = s => {
+    for (const ch of String(s ?? '')) {
+      const c = ch.codePointAt(0);
+      if (c < 127 || (c >= 160 && c <= 255) || WIN_EXTRA.has(c) || SUBS[ch] != null || /\s/.test(ch)) continue;
+      return true;
+    }
+    return false;
+  };
+  /** the standard font `std`, upgraded to a Latin + Noto mix when `text` needs other alphabets */
+  P.uniFont = async (doc, std, text) => {
+    if (!std || std.isMix || !P.needsUni(text)) return std;
+    await P.part('uni');
+    return P.mixFont(std, await P.kitFor(doc, text));
+  };
+  /** draw a string with a standard or mixed font */
+  P.drawStr = (page, text, o) => o.font && o.font.isMix ? o.font.draw(page, text, o) : page.drawText(text, o);
 
   P.hexColor = async hex => { const L = await P.lib(); const m = /^#?([0-9a-f]{6})$/i.exec(hex || '') ; const n = m ? parseInt(m[1], 16) : 0; return L.rgb(((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255); };
   const FONT_NAMES = [['Helvetica', 'Helvetica (clean sans)'], ['HelveticaBold', 'Helvetica Bold'], ['TimesRoman', 'Times (serif)'], ['TimesRomanBold', 'Times Bold'], ['Courier', 'Courier (typewriter)'], ['CourierBold', 'Courier Bold']];
@@ -188,13 +205,16 @@
   P.textAt = async (page, text, x, y, o) => {
     const L = await P.lib(); const v = o.vis || P.vis(page);
     const a = v.toPdf(x, y);
-    page.drawText(text, { x: a.x, y: a.y, size: o.size, font: o.font, color: o.color, opacity: o.opacity ?? 1, rotate: L.degrees(v.R + (o.angle || 0)) });
+    const font = await P.uniFont(page.doc, o.font, text);
+    P.drawStr(page, font.isMix ? text : P.ansi(text), { x: a.x, y: a.y, size: o.size, font, color: o.color, opacity: o.opacity ?? 1, rotate: L.degrees(v.R + (o.angle || 0)) });
   };
   /** place a stamp at one of nine spots: tl tc tr ml mc mr bl bc br */
   P.stampText = async (page, text, o) => {
     const L = await P.lib(); const v = P.vis(page);
-    text = P.ansi(text); if (!text) return;
-    const size = o.size || 11, m = o.margin ?? 28, tw = o.font.widthOfTextAtSize(text, size);
+    const font = await P.uniFont(page.doc, o.font, text);
+    text = font.isMix ? font.prep(text) : P.ansi(text); if (!text) return;
+    o = { ...o, font };
+    const size = o.size || 11, m = o.margin ?? 28, tw = font.widthOfTextAtSize(text, size);
     const pos = o.pos || 'bc';
     const x = pos[1] === 'l' ? m : pos[1] === 'r' ? v.W - m - tw : (v.W - tw) / 2;
     const y = pos[0] === 't' ? v.H - m - size * 0.75 : pos[0] === 'b' ? m : v.H / 2 - size * 0.35;
@@ -978,7 +998,8 @@
     });
   });
   P.watermark = async (doc, pages, o) => {
-    const txt = P.ansi(o.text); if (!txt.trim()) throw new Error('Type some watermark text.');
+    o = { ...o, font: await P.uniFont(doc, o.font, o.text) };
+    const txt = o.font.isMix ? o.font.prep(o.text) : P.ansi(o.text); if (!txt.trim()) throw new Error('Type some watermark text.');
     const tw = o.font.widthOfTextAtSize(txt, o.size), a = o.angle * Math.PI / 180, cos = Math.cos(a), sin = Math.sin(a);
     for (const page of pages) {
       const v = P.vis(page);
@@ -1005,20 +1026,34 @@
     let x = ox, y = oy;
     if (R === 90) { y = oy + ew; } else if (R === 180) { x = ox + ew; y = oy + eh; } else if (R === 270) { x = ox + eh; }
     sheet.drawPage(emb, { x, y, xScale: xs, yScale: ys, rotate: L.degrees(-R) });
-    return { x: ox, y: oy, w: dw, h: dh };
+    const out = { x: ox, y: oy, w: dw, h: dh };
+    if (emb.mmSrc && P.AnnotCarrier && emb.mmCarrier) { const b = emb.mmSrc.getCropBox(); emb.mmCarrier.placed(emb.mmSrc, sheet, P.AnnotCarrier.mapper({ x, y, xs, ys, deg: -R, left: b.x, bottom: b.y })); }
+    return out;
   };
-  P.embedAll = async (out, src, idx) => {
+  P.embedAll = async (out, src, idx, carrier) => {
     const pages = idx.map(i => src.getPage(i));
     const boxes = pages.map(p => { const b = p.getCropBox(); return { left: b.x, bottom: b.y, right: b.x + b.width, top: b.y + b.height }; });
-    return out.embedPages(pages, boxes);
+    const embs = await out.embedPages(pages, boxes);
+    if (carrier) embs.forEach((e, i) => { e.mmSrc = pages[i]; e.mmCarrier = carrier; });
+    return embs;
   };
+  /** links and form fields: start carrying them from src into out (null when the source has none) */
+  P.annotCarrier = async (out, src) => {
+    const L = await P.lib();
+    const any = src.getPages().some(p => { const a = p.node.lookupMaybe(L.PDFName.of('Annots'), L.PDFArray); return a && a.size(); });
+    if (!any) return null;
+    await P.part('annots');
+    return new P.AnnotCarrier(L, out, src);
+  };
+  /** finish carrying: copy every page's annotations and return a short note */
+  P.annotFinish = (carrier, src) => { if (!carrier) return null; src.getPages().forEach(p => carrier.carry(p)); carrier.finish(); return carrier.note(); };
 
   const layoutTool = (root, { controls, build, suffix, action, note }) => {
     let f = null, doc = null;
     const result = P.resultBox(), preview = P.previewer('Preview of the first sheet');
     const refresh = h.debounce(async () => { if (!doc) return; try { const bytes = await build(doc, f, true); await preview.show(bytes); } catch (e) { preview.innerHTML = ''; preview.append(h.note(e.message, 'err')); } }, 300);
     controls.addEventListener('input', refresh); controls.addEventListener('change', refresh);
-    const go = h.btn(action, () => h.busy(go, async () => { if (!doc) throw new Error('Choose a PDF first.'); result.show(await build(doc, f, false), `${f.base}-${suffix}.pdf`); }), 'primary');
+    const go = h.btn(action, () => h.busy(go, async () => { if (!doc) throw new Error('Choose a PDF first.'); P.lastAnnotNote = null; const bytes = await build(doc, f, false); result.show(bytes, `${f.base}-${suffix}.pdf`, P.lastAnnotNote ? { note: P.lastAnnotNote } : undefined); }), 'primary');
     const opts = h.grid(h.card(el('div', { class: 'mm-toolbody' }, controls, note ? h.note(note) : null, h.row(go))), h.card(preview)); opts.hidden = true;
     P.pickPdf(root, { onFile: async ff => { f = ff; doc = await P.load(f.bytes); f.pages = doc.getPageCount(); opts.hidden = false; refresh(); } });
     root.append(opts, result);
@@ -1049,7 +1084,8 @@
         let [c, r] = [cols, rows]; if (W < H && c > r) [c, r] = [r, c];
         const out = await L.PDFDocument.create();
         const total = src.getPageCount(); const count = preview ? Math.min(total, k) : total;
-        const embs = await P.embedAll(out, src, [...Array(count).keys()]);
+        const carrier = preview ? null : await P.annotCarrier(out, src);
+        const embs = await P.embedAll(out, src, [...Array(count).keys()], carrier);
         const m = P.pt(+margin.value || 0), g = P.pt(+gap.value || 0);
         const cw = (W - 2 * m - (c - 1) * g) / c, ch = (H - 2 * m - (r - 1) * g) / r;
         for (let i = 0; i < count; i += k) {
@@ -1062,6 +1098,7 @@
             if (border.input.checked) sheet.drawRectangle({ x: pl.x, y: pl.y, width: pl.w, height: pl.h, borderColor: L.rgb(.6, .6, .6), borderWidth: .5 });
           }
         }
+        P.lastAnnotNote = P.annotFinish(carrier, src);
         return out.save();
       },
     });
@@ -1081,7 +1118,7 @@
         const L = await P.lib(); const n = src.getPageCount(); const N = Math.ceil(n / 4) * 4;
         const v0 = P.vis(src.getPage(0));
         let W, H; if (paper.value === 'same') { W = v0.W * 2; H = v0.H; } else { [W, H] = P.PAPER[paper.value]; if (H > W) [W, H] = [H, W]; }
-        const out = await L.PDFDocument.create(); const embs = await P.embedAll(out, src, [...Array(n).keys()]);
+        const out = await L.PDFDocument.create(); const carrier = preview ? null : await P.annotCarrier(out, src); const embs = await P.embedAll(out, src, [...Array(n).keys()], carrier);
         const g = P.pt(+creep.value || 0) / 2;
         const sides = [];
         for (let s = 0; s < N / 4; s++) { sides.push([N - 1 - 2 * s, 2 * s]); sides.push([2 * s + 1, N - 2 - 2 * s]); }
@@ -1095,6 +1132,7 @@
           }
           if (lines.input.checked) sheet.drawLine({ start: { x: W / 2, y: 0 }, end: { x: W / 2, y: H }, thickness: .3, color: L.rgb(.7, .7, .7), dashArray: [4, 4] });
         }
+        P.lastAnnotNote = P.annotFinish(carrier, src);
         return out.save();
       },
     });
@@ -1107,10 +1145,10 @@
     const how = h.select([['fit', 'Scale to fit, centered'], ['stretch', 'Stretch to fill'], ['none', 'Don’t scale, just center']], 'fit');
     const controls = el('div', { class: 'mm-toolbody' }, h.row(h.field('New page size', paper), h.field('Orientation', orient), h.field('Content', how)));
     layoutTool(root, {
-      controls, suffix: 'resized', action: '📐 Resize pages', note: 'Pages are rebuilt at the new size. Links and form fields on the pages are not carried over.',
+      controls, suffix: 'resized', action: '📐 Resize pages', note: 'Pages are rebuilt at the new size. Links, comments and form fields move with the page content.',
       build: async (src, f, preview) => {
         const L = await P.lib(); const out = await L.PDFDocument.create();
-        const n = preview ? 1 : src.getPageCount(); const embs = await P.embedAll(out, src, [...Array(n).keys()]);
+        const n = preview ? 1 : src.getPageCount(); const carrier = preview ? null : await P.annotCarrier(out, src); const embs = await P.embedAll(out, src, [...Array(n).keys()], carrier);
         for (let i = 0; i < n; i++) {
           const pg = src.getPage(i), v = P.vis(pg); let [W, H] = P.PAPER[paper.value];
           const land = orient.value === 'landscape' || (orient.value === 'auto' && v.W > v.H); if (land !== (W > H)) [W, H] = [H, W];
@@ -1118,6 +1156,7 @@
           if (how.value === 'none') { const k = 1; await P.placeFit(sheet, embs[i], v.R, { x: (W - v.W * k) / 2, y: (H - v.H * k) / 2, w: v.W, h: v.H }); }
           else await P.placeFit(sheet, embs[i], v.R, { x: 0, y: 0, w: W, h: H }, { stretch: how.value === 'stretch' });
         }
+        P.lastAnnotNote = P.annotFinish(carrier, src);
         P.copyInfo(src, out);
         return out.save();
       },

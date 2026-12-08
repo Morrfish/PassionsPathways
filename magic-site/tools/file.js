@@ -20,6 +20,9 @@
 .mmf-hex .b span{padding:0 1px}
 .mmf-hex span.sel{background:var(--gold);color:var(--plum)}
 .mmf-hex span.hit{background:color-mix(in srgb,var(--teal) 55%,transparent)}
+.mmf-hex span.cur{outline:2px solid var(--plum);outline-offset:-1px}
+.mmf-hex span.cur.nib{box-shadow:inset -6px 0 0 color-mix(in srgb,var(--plum) 35%,transparent)}
+.mmf-hex span.end{color:var(--muted)}
 .mmf-hex span.z{color:color-mix(in srgb,var(--muted) 60%,transparent)}
 .mmf-hex .a{color:var(--purple-l)}
 .mmf-insp td:first-child{white-space:nowrap}.mmf-insp td:last-child{word-break:break-all}
@@ -200,9 +203,66 @@
     }
     return entries;
   }
-  async function readArchive(file) {
+  /* ---------------- libarchive (WebAssembly) for RAR, 7z, XZ, BZIP2, password ZIPs and other formats ---------------- */
+  let laMod = null;
+  const libArchive = () => laMod || (laMod = import(new URL('vendor/libarchive/libarchive.js', location.href).href).then(m => { m.Archive.init({ workerUrl: new URL('vendor/libarchive/worker-bundle.js', location.href).href }); return m.Archive; }).catch(e => { laMod = null; throw new Error('The archive engine could not start in this browser (' + e.message + ').'); }));
+  const laTime = t => !t ? null : new Date(t > 1e14 ? t / 1e6 : t > 1e11 ? t : t * 1000);
+  const friendlyLA = (e, kind) => {
+    const m = String(e && e.message || e);
+    if (/encrypted, but currently not supported|not supported.*encrypt/i.test(m)) { const er = new Error(`This ${kind} uses an encryption the in-browser engine can’t unpack yet` + (/7/.test(kind) ? ' (7-Zip AES). Open it in 7-Zip and re-save it as a password ZIP, or without a password.' : '.')); er.unsupported = true; return er; }
+    if (/pass|decrypt|encrypt/i.test(m)) return new Error(`This ${kind} is password-protected and the password is missing or wrong.` + (/7|RAR/.test(kind) ? ' (7-Zip archives with encrypted names, and RAR 5 encryption, can’t be opened by the browser engine.)' : ''));
+    return new Error(`Could not unpack this ${kind}: ${m}`);
+  };
+  /** open any archive libarchive understands; entries extract on demand */
+  async function readLibArchive(file, kind, password) {
+    const Archive = await libArchive();
+    const openList = async pw => {
+      const a = await Archive.open(file);
+      let enc = null; try { enc = await a.hasEncryptedData(); } catch { }
+      if (pw) await a.usePassword(pw);
+      try { return { a, enc, list: await a.getFilesArray() }; }
+      catch (e) { a.close(); const err = friendlyLA(e, kind); err.needsPassword = enc !== false && !err.unsupported; throw err; }
+    };
+    let cur = await openList(password);
+    const byName = () => new Map(cur.list.filter(x => x.file && typeof x.file === 'object').map(x => [(x.path || '') + x.file.name, x.file]));
+    let map = byName();
+    const entries = [...map].map(([name, r]) => {
+      let cache = null;
+      return { name, dir: false, size: r.size || 0, csize: null, methodName: kind, date: laTime(r.lastModified), encrypted: !!cur.enc, get: async () => { if (cache) return cache; try { cache = new Uint8Array(await (await map.get(name).extract()).arrayBuffer()); return cache; } catch (e) { throw friendlyLA(e, kind); } } };
+    });
+    const res = { kind, entries, encrypted: !!cur.enc, close: () => cur.a.close(), lib: true };
+    // re-open with a password; the first entry is test-unpacked so a wrong password is reported right away
+    res.setPassword = async pw => {
+      const next = await openList(pw); const first = next.list.find(x => x.file && typeof x.file === 'object');
+      if (first) { try { await first.file.extract(); } catch (e) { next.a.close(); throw friendlyLA(e, kind); } }
+      try { cur.a.close(); } catch { } cur = next; map = byName();
+    };
+    return res;
+  }
+  const LA_SIGS = [['526172211A07', 'RAR'], ['377ABCAF271C', '7Z'], ['FD377A585A00', 'XZ'], ['425A68', 'BZIP2'], ['5D0000', 'LZMA'], ['4D534346', 'CAB'], ['28B52FFD', 'ZSTD'], ['04224D18', 'LZ4'], ['213C617263683E', 'AR'], ['78617221', 'XAR'], ['3037303730', 'CPIO'], ['EDABEEDB', 'RPM']];
+  const hexHead = b => Array.from(b.subarray(0, 8), x => x.toString(16).padStart(2, '0').toUpperCase()).join('');
+
+  async function readArchive(file, password) {
     const head = new Uint8Array(await file.slice(0, 512).arrayBuffer());
-    if (head[0] === 0x50 && head[1] === 0x4B) return readZip(file);
+    if (head[0] === 0x50 && head[1] === 0x4B) {
+      const z = await readZip(file);
+      // entries fflate can't unpack (encrypted, BZIP2, LZMA, Deflate64...) go through libarchive
+      const hard = z.entries.filter(e => !e.dir && (e.encrypted || ![0, 8].includes(e.method)));
+      if (hard.length) {
+        z.encrypted = hard.some(e => e.encrypted); z.password = password || null; let lib = null;
+        const viaLib = async () => { if (!lib) lib = readLibArchive(file, 'ZIP', z.password).catch(e => { lib = null; throw e; }); return lib; };
+        z.setPassword = async pw => { z.password = pw; if (lib) { try { (await lib).close(); } catch { } } lib = null; const first = hard.find(e => e.encrypted) || hard[0]; await first.get(); };
+        for (const e of hard) { const nm = e.name; e.get = async () => { if (e.encrypted && !z.password) throw new Error(`“${nm}” is password-protected: type the password in the box above.`); const L2 = await viaLib(); const m = L2.entries.find(x => x.name === nm); if (!m) throw new Error('Could not find ' + nm); return m.get(); }; }
+        z.close = async () => { if (lib) { try { (await lib).close(); } catch { } } };
+      }
+      return z;
+    }
+    const sig = hexHead(head); const la = LA_SIGS.find(([s]) => sig.startsWith(s));
+    if (la) {
+      const kind = la[1] === 'XZ' || la[1] === 'BZIP2' || la[1] === 'LZMA' || la[1] === 'ZSTD' || la[1] === 'LZ4' ? (/\.t(ar\.)?(xz|bz2?|lzma|zst|lz4)$|\.t[bx]z2?$/i.test(file.name) ? 'TAR.' + la[1] : la[1]) : la[1];
+      try { return await readLibArchive(file, kind, password); }
+      catch (e) { if (e.needsPassword || /password/i.test(e.message)) { const pending = { kind, entries: [], encrypted: true, needsPassword: true, error: e.message }; pending.setPassword = async pw => { const r = await readLibArchive(file, kind, pw); Object.assign(pending, r, { needsPassword: false }); }; return pending; } throw e; }
+    }
     const ff = await h.vendor('fflate');
     if (head[0] === 0x1F && head[1] === 0x8B) {
       const out = ff.gunzipSync(new Uint8Array(await file.arrayBuffer()));
@@ -212,7 +272,8 @@
     }
     if (head.length >= 262 && new TextDecoder().decode(head.subarray(257, 262)) === 'ustar' || /\.tar$/i.test(file.name)) return { kind: 'TAR', entries: readTar(new Uint8Array(await file.arrayBuffer())) };
     const d = detect(head, file.name);
-    throw new Error(d.cat === 'archive' ? `${d.type} files can’t be opened here. ZIP, TAR, TAR.GZ and GZ work.` : 'This is not an archive I can open (try ZIP, TAR, TAR.GZ or GZ).');
+    if (d.cat === 'archive' || /\.(iso|cab|cpio|deb|rpm|xar|pkg|lha|lzh)$/i.test(file.name)) { try { return await readLibArchive(file, (h.ext(file.name) || 'archive').toUpperCase(), password); } catch (e) { throw new Error(`${d.type || 'This file'} could not be opened: ${e.message}`); } }
+    throw new Error('This is not an archive I can open (try ZIP, RAR, 7z, TAR, TAR.GZ, TAR.XZ, TAR.BZ2 or GZ).');
   }
 
   /* build a nested tree from flat paths */
@@ -281,12 +342,22 @@
       h.toast(`Saved ${n} file${n === 1 ? '' : 's'} ✨`);
     }), 'teal') : null;
     const shell = el('div', { class: 'mm-toolbody' }); shell.hidden = true;
+    const pwIn = h.input({ type: 'password', placeholder: 'Archive password', style: 'max-width:240px', autocomplete: 'off' });
+    const pwMsg = el('span', { class: 'mm-muted' });
+    const pwBtn = h.btn('🔓 Unlock', () => h.busy(pwBtn, async () => {
+      if (!pwIn.value) throw new Error('Type the password first.');
+      pwMsg.textContent = 'Checking…';
+      try { await arc.setPassword(pwIn.value); pwMsg.textContent = '✅ Password accepted'; if (arc.entries.length && !tree.count) loaded(file); }
+      catch (e) { pwMsg.textContent = '❌ ' + e.message; throw e; }
+    }), 'teal');
+    pwIn.addEventListener('keydown', e => { if (e.key === 'Enter') pwBtn.click(); });
+    const pwRow = h.card(el('div', { class: 'mm-toolbody' }, h.note('🔒 This archive is password-protected. Type its password to unpack the files (it stays on this device).', 'warn'), h.row(pwIn, pwBtn, pwMsg)));
+    pwRow.hidden = true;
     if (mode === 'extract') toolbar.append(h.btn('Select all', () => { files().forEach(e => selected.add(e)); upd(); draw(); }, 'small'), h.btn('None', () => { selected.clear(); upd(); draw(); }, 'small'), selCount, el('span', { style: 'flex:1' }), keepPaths, extractSel, extractAll, toFolder);
     else toolbar.append(h.btn('Expand all', () => { const add = n => { for (const d of n.dirs.values()) { open.add(d.path); add(d); } }; add(tree); draw(); }, 'small'), h.btn('Collapse', () => { open.clear(); open.add(''); draw(); }, 'small'), el('span', { style: 'flex:1' }), h.copyBtn(() => files().map(e => `${e.name}\t${e.size}`).join('\n'), '📋 Copy file list'));
     shell.append(stats, info, h.card(el('div', { class: 'mm-toolbody' }, h.row(filter), toolbar, treeBox, el('div', { class: 'mm-muted' }, 'Click a file name to preview it.'))), h.section('Preview', pv));
-    root.append(h.drop({
-      accept: '.zip,.tar,.tgz,.gz,.tar.gz,.jar,.apk,.epub,.docx,.xlsx,.pptx,.odt,application/zip,application/gzip,application/x-tar', label: 'Drop a ZIP, TAR or GZ archive', onFiles: ([f]) => h.busy(null, async () => {
-        file = f; arc = await readArchive(f); tree = buildTree(arc.entries); selected.clear(); open.clear(); open.add('');
+    const loaded = f => {
+        tree = buildTree(arc.entries); selected.clear(); open.clear(); open.add('');
         if (tree.dirs.size === 1 && !tree.files.length) open.add([...tree.dirs.values()][0].path);
         const fl = files(); const dirs = new Set(); fl.forEach(e => { const parts = e.name.split('/'); for (let i = 1; i < parts.length; i++) dirs.add(parts.slice(0, i).join('/')); });
         const total = fl.reduce((s, e) => s + e.size, 0), comp = fl.reduce((s, e) => s + (e.csize || 0), 0);
@@ -302,8 +373,18 @@
         if (fl.some(e => /(^|\/)\.\.(\/|$)/.test(e.name) || e.name.startsWith('/'))) info.append(h.note('⚠️ Some entries have unusual paths (“..” or starting with /). They are shown, but be careful where you unpack them.', 'warn'));
         pv.innerHTML = ''; pv.append(el('div', { class: 'mm-muted' }, 'Pick a file to see what’s inside.'));
         upd(); draw(); shell.hidden = false;
+    };
+    root.append(h.drop({
+      accept: '.zip,.rar,.7z,.tar,.tgz,.gz,.tar.gz,.xz,.txz,.tar.xz,.bz2,.tbz,.tbz2,.tar.bz2,.lzma,.zst,.lz4,.cab,.iso,.cpio,.deb,.rpm,.xar,.jar,.apk,.epub,.docx,.xlsx,.pptx,.odt,application/zip,application/gzip,application/x-tar,application/vnd.rar,application/x-7z-compressed',
+      label: 'Drop an archive: ZIP, RAR, 7z, TAR, TAR.GZ / XZ / BZ2, GZ…', onFiles: ([f]) => h.busy(null, async () => {
+        if (arc && arc.close) { try { arc.close(); } catch { } }
+        file = f; pwIn.value = ''; pwMsg.textContent = ''; arc = await readArchive(f);
+        pwRow.hidden = !arc.encrypted;
+        if (arc.needsPassword) { shell.hidden = true; tree = buildTree([]); pwMsg.textContent = 'File names are hidden until the password is entered.'; return; }
+        loaded(f);
       }),
-    }), shell);
+    }), pwRow, shell);
+    return () => { if (arc && arc.close) { try { arc.close(); } catch { } } };
   };
   const ICONS = { image: '🖼️', video: '🎬', audio: '🎵', doc: '📄', archive: '🗜️', code: '📝', data: '📊', font: '🔤', exe: '⚙️', other: '📦' };
   const iconFor = name => ICONS[catOfName(name)];
@@ -396,8 +477,9 @@
 
   /* ---------------- Hex viewer (virtual scrolling) ---------------- */
   T('hex-viewer', root => {
-    let file = null, data = null, size = 0, sel = -1, hits = [], hitIdx = -1, hitLen = 0;
-    const cache = new Map(); const CH = 1 << 20;
+    let file = null, data = null, size = 0, sel = -1, anchor = -1, hits = [], hitIdx = -1, hitLen = 0;
+    let editing = false, nib = 0, pane = 'hex', undo = [], redo = [], saved = 0;
+    const cache = new Map(); const CH = 1 << 20; const MAXEDIT = 512 * 1024 * 1024;
     const getChunk = async ci => { if (data) return data.subarray(ci * CH, (ci + 1) * CH); if (cache.has(ci)) return cache.get(ci); const b = new Uint8Array(await file.slice(ci * CH, (ci + 1) * CH).arrayBuffer()); cache.set(ci, b); if (cache.size > 48) cache.delete(cache.keys().next().value); return b; };
     const read = async (off, len) => { const out = new Uint8Array(Math.max(0, Math.min(len, size - off))); let p = 0; while (p < out.length) { const ci = Math.floor((off + p) / CH), co = (off + p) % CH; const c = await getChunk(ci); const n = Math.min(out.length - p, c.length - co); out.set(c.subarray(co, co + n), p); p += n; if (n <= 0) break; } return out; };
     const perRow = 16, rowH = 20;
@@ -405,37 +487,111 @@
     const insp = el('div'); const status = el('span', { class: 'mm-muted' });
     const gotoIn = h.input({ placeholder: 'Offset (e.g. 0x1F0 or 496)', style: 'max-width:200px' });
     const q = h.input({ type: 'search', placeholder: 'Find text or hex (e.g. 50 4B 03 04)', style: 'max-width:260px' }); const qMode = h.select([['auto', 'Auto'], ['text', 'Text'], ['hex', 'Hex bytes']], 'auto'); qMode.style.cssText = 'width:auto;flex:0 0 auto'; gotoIn.style.flex = q.style.flex = '0 1 240px'; const qInfo = el('span', { class: 'mm-muted' });
+    const rep = h.input({ placeholder: 'Replace with… (same format)', style: 'max-width:240px' }); rep.style.flex = '0 1 240px';
     const MAXH = 8e6;
-    const rows = () => Math.ceil(size / perRow) || 1;
+    const lastOff = () => editing ? size : size - 1; // in edit mode the cursor may sit just past the end (to append)
+    const rows = () => Math.ceil((size + (editing ? 1 : 0)) / perRow) || 1;
     const visRows = () => Math.ceil(box.clientHeight / rowH) + 1;
     const firstRow = () => { const total = rows() * rowH; if (total <= MAXH) return Math.floor(box.scrollTop / rowH); const max = spacer.offsetHeight - box.clientHeight; return Math.floor(box.scrollTop / Math.max(1, max) * Math.max(0, rows() - visRows() + 1)); };
     const scrollToRow = r => { const total = rows() * rowH; if (total <= MAXH) box.scrollTop = r * rowH - box.clientHeight / 3; else { const max = spacer.offsetHeight - box.clientHeight; box.scrollTop = r / Math.max(1, rows() - visRows() + 1) * max; } };
+    const range = () => sel < 0 ? null : anchor < 0 || anchor === sel ? [sel, sel] : [Math.min(anchor, sel), Math.max(anchor, sel)];
     let paintToken = 0;
     const paint = async () => {
       const my = ++paintToken; const fr = Math.max(0, Math.min(firstRow(), rows() - 1)); const n = visRows();
       const bytes = await read(fr * perRow, n * perRow); if (my !== paintToken) return;
       const hitSet = new Set(); if (hits.length) for (const s of hits.slice(Math.max(0, hitIdx - 200), hitIdx + 400)) for (let k = 0; k < hitLen; k++) hitSet.add(s + k);
+      const [ra, rb] = range() || [-1, -2];
       const frag = document.createDocumentFragment(); const owide = Math.max(8, size.toString(16).length);
       for (let r = 0; r < n; r++) {
-        const base = (fr + r) * perRow; if (base >= size && r) break;
+        const base = (fr + r) * perRow; if (base > lastOff() && r) break;
         const bspan = el('span', { class: 'b' }), aspan = el('span', { class: 'a' });
         for (let k = 0; k < perRow; k++) {
           const i = r * perRow + k, off = base + k;
-          if (off >= size) { bspan.append('   '); continue; }
-          const v = bytes[i]; const cls = (off === sel ? 'sel' : hitSet.has(off) ? 'hit' : v === 0 ? 'z' : '');
+          if (off >= size) { if (editing && off === size) { const c = off === sel ? 'sel end' : 'end'; bspan.append(el('span', { class: c, 'data-o': off, title: 'Type here to add bytes at the end' }, '__'), ' '); aspan.append(el('span', { class: c, 'data-o': off }, '_')); } else bspan.append('   '); continue; }
+          const v = bytes[i]; const inSel = off >= ra && off <= rb;
+          const cls = (inSel ? (off === sel && editing ? 'sel cur' + (nib ? ' nib' : '') : 'sel') : hitSet.has(off) ? 'hit' : v === 0 ? 'z' : '');
           const b = el('span', { class: cls, 'data-o': off }, hex2(v)); bspan.append(b, k === 7 ? '  ' : ' ');
-          aspan.append(el('span', { class: off === sel ? 'sel' : hitSet.has(off) ? 'hit' : '', 'data-o': off }, v >= 32 && v < 127 ? String.fromCharCode(v) : '·'));
+          aspan.append(el('span', { class: inSel ? 'sel' : hitSet.has(off) ? 'hit' : '', 'data-o': off }, v >= 32 && v < 127 ? String.fromCharCode(v) : '·'));
         }
         frag.append(el('div', { class: 'r' }, el('span', { class: 'o' }, base.toString(16).toUpperCase().padStart(owide, '0')), bspan, aspan));
       }
       rowsEl.innerHTML = ''; rowsEl.append(frag);
-      status.textContent = `${h.fmtBytes(size)} · showing 0x${(fr * perRow).toString(16).toUpperCase()}${sel >= 0 ? ` · selected 0x${sel.toString(16).toUpperCase()} (${sel})` : ''}`;
+      const rg = range(); const many = rg && rg[1] > rg[0];
+      status.textContent = `${h.fmtBytes(size)} · showing 0x${(fr * perRow).toString(16).toUpperCase()}${sel >= 0 ? many ? ` · selected ${rg[1] - rg[0] + 1} bytes (0x${rg[0].toString(16).toUpperCase()}–0x${rg[1].toString(16).toUpperCase()})` : ` · selected 0x${sel.toString(16).toUpperCase()} (${sel})` : ''}${editing ? ` · ${insMode.input.checked ? 'INSERT' : 'OVERWRITE'} · ${undo.length} edit${undo.length === 1 ? '' : 's'}${undo.length !== saved ? ' (not saved)' : ''}` : ''}`;
     };
+    const setSize = () => { spacer.style.height = Math.min(rows() * rowH, MAXH) + 'px'; };
     box.addEventListener('scroll', () => requestAnimationFrame(paint));
-    box.addEventListener('click', e => { const o = e.target.dataset && e.target.dataset.o; if (o != null) { sel = +o; paint(); inspect(); } });
-    box.addEventListener('keydown', e => { if (sel < 0) return; const mv = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: perRow, ArrowUp: -perRow, PageDown: perRow * 16, PageUp: -perRow * 16 }[e.key]; if (mv) { e.preventDefault(); sel = Math.max(0, Math.min(size - 1, sel + mv)); const r = Math.floor(sel / perRow), fr = firstRow(); if (r < fr || r >= fr + visRows() - 2) scrollToRow(r); paint(); inspect(); } });
+    box.addEventListener('click', e => { const o = e.target.dataset && e.target.dataset.o; if (o != null) { pane = e.target.closest('.a') ? 'ascii' : 'hex'; nib = 0; if (e.shiftKey && sel >= 0) { if (anchor < 0) anchor = sel; } else anchor = -1; sel = Math.min(+o, Math.max(0, lastOff())); paint(); inspect(); box.focus(); } });
+    /* ---- editing ---- */
+    const ensureData = async () => { if (data) return; if (size > MAXEDIT) throw new Error('Editing works on files up to 512 MB. This one is bigger, so it stays read-only (viewing and search still work).'); data = new Uint8Array(await file.arrayBuffer()); cache.clear(); };
+    // every change is {off, del, ins}: bytes removed and bytes put in their place, so undo just swaps them
+    const apply = (op, back) => {
+      if (op.whole) { data = back ? op.del : op.ins; size = data.length; return; }
+      const del = back ? op.ins : op.del, ins = back ? op.del : op.ins;
+      if (del.length === ins.length) data.set(ins, op.off);
+      else { const nb = new Uint8Array(data.length - del.length + ins.length); nb.set(data.subarray(0, op.off)); nb.set(ins, op.off); nb.set(data.subarray(op.off + del.length), op.off + ins.length); data = nb; size = nb.length; }
+    };
+    const afterChange = () => { hits = []; hitIdx = -1; qInfo.textContent = ''; setSize(); updBtns(); paint(); inspect(); };
+    const edit = (off, delLen, ins) => {
+      if (saved > undo.length) saved = -1; // the saved state can no longer be reached by redo
+      const op = { off, del: data.slice(off, off + delLen), ins: Uint8Array.from(ins) }; apply(op); undo.push(op); if (undo.length > 2000) { undo.shift(); saved--; } redo = []; afterChange(); return op;
+    };
+    const doUndo = () => { const op = undo.pop(); if (!op) return h.toast('Nothing to undo'); apply(op, true); redo.push(op); sel = Math.min(op.off, lastOff()); anchor = -1; nib = 0; afterChange(); };
+    const doRedo = () => { const op = redo.pop(); if (!op) return h.toast('Nothing to redo'); apply(op); undo.push(op); sel = Math.min(op.off + op.ins.length, lastOff()); anchor = -1; nib = 0; afterChange(); };
+    const delSel = () => { const rg = range(); if (!rg || rg[0] >= size) return; const b = Math.min(rg[1], size - 1); edit(rg[0], b - rg[0] + 1, []); sel = Math.min(rg[0], lastOff()); anchor = -1; nib = 0; afterChange(); };
+    const typeBytes = bytes => {
+      const rg = range(); if (rg && rg[1] > rg[0]) { edit(rg[0], Math.min(rg[1], size - 1) - rg[0] + 1, bytes); sel = rg[0] + bytes.length; }
+      else if (insMode.input.checked || sel >= size) { edit(sel, 0, bytes); sel += bytes.length; }
+      else { edit(sel, Math.min(bytes.length, size - sel), bytes); sel += bytes.length; }
+      anchor = -1; sel = Math.min(sel, lastOff()); afterChange();
+    };
+    box.addEventListener('keydown', e => {
+      if (sel < 0) return;
+      const mv = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: perRow, ArrowUp: -perRow, PageDown: perRow * 16, PageUp: -perRow * 16 }[e.key];
+      if (mv) { e.preventDefault(); if (e.shiftKey) { if (anchor < 0) anchor = sel; } else anchor = -1; nib = 0; sel = Math.max(0, Math.min(lastOff(), sel + mv)); const r = Math.floor(sel / perRow), fr = firstRow(); if (r < fr || r >= fr + visRows() - 2) scrollToRow(r); paint(); inspect(); return; }
+      if (!editing) return;
+      const mod = e.ctrlKey || e.metaKey;
+      if (mod && e.key.toLowerCase() === 'z') { e.preventDefault(); e.shiftKey ? doRedo() : doUndo(); return; }
+      if (mod && e.key.toLowerCase() === 'y') { e.preventDefault(); doRedo(); return; }
+      if (mod && e.key.toLowerCase() === 's') { e.preventDefault(); save(); return; }
+      if (mod || e.altKey) return;
+      if (e.key === 'Insert') { e.preventDefault(); insMode.input.checked = !insMode.input.checked; paint(); return; }
+      if (e.key === 'Tab') { e.preventDefault(); pane = pane === 'hex' ? 'ascii' : 'hex'; nib = 0; h.toast(pane === 'hex' ? 'Typing into the hex column' : 'Typing into the text column'); return; }
+      if (e.key === 'Delete') { e.preventDefault(); delSel(); return; }
+      if (e.key === 'Backspace') { e.preventDefault(); const rg = range(); if (rg && rg[1] > rg[0]) return delSel(); if (sel > 0) { edit(sel - 1, 1, []); sel--; nib = 0; afterChange(); } return; }
+      if (pane === 'hex' && /^[0-9a-f]$/i.test(e.key)) {
+        e.preventDefault(); const v = parseInt(e.key, 16);
+        if (nib === 1 && undo.length && undo[undo.length - 1].off === sel && undo[undo.length - 1].ins.length === 1 && sel < size) { data[sel] = (data[sel] & 0xF0) | v; undo[undo.length - 1].ins[0] = data[sel]; nib = 0; sel = Math.min(sel + 1, lastOff()); afterChange(); return; }
+        const rg = range(); const over = !insMode.input.checked && sel < size && !(rg && rg[1] > rg[0]);
+        const byte = over ? (v << 4) | (data[sel] & 15) : v << 4;
+        if (rg && rg[1] > rg[0]) { edit(rg[0], Math.min(rg[1], size - 1) - rg[0] + 1, [byte]); sel = rg[0]; anchor = -1; } else edit(sel, over ? 1 : 0, [byte]);
+        nib = 1; afterChange(); return;
+      }
+      if (pane === 'ascii' && e.key.length === 1) { e.preventDefault(); nib = 0; typeBytes(new TextEncoder().encode(e.key)); }
+    });
+    const parseBytes = (s, mode) => {
+      if (!s) return null; const t = s.trim();
+      const asHex = mode === 'hex' || (mode === 'auto' && /^([0-9a-f]{2}\s*)+$/i.test(t) && t.length >= 2 && /\s|^[0-9a-f]{2,}$/i.test(t) && s.replace(/\s/g, '').length % 2 === 0 && /[0-9]/.test(s));
+      if (asHex) { const c = s.replace(/\s|0x|,/gi, ''); if (!/^([0-9a-f]{2})*$/i.test(c)) throw new Error('Hex bytes must be pairs of 0-9 / A-F, like “50 4B 03 04”.'); return Uint8Array.from(c.match(/../g) || [], x => parseInt(x, 16)); }
+      return new TextEncoder().encode(s);
+    };
+    const insIn = h.input({ placeholder: 'Bytes to insert (hex like 00 FF, or text)', style: 'max-width:260px' }); insIn.style.flex = '0 1 260px';
+    const insMode = h.check('Insert mode (typing adds bytes)', false, { onchange: () => paint() });
+    const editChk = h.check('✏️ Edit bytes', false, { onchange: () => h.busy(null, async () => {
+      if (editChk.input.checked) { try { await ensureData(); } catch (er) { editChk.input.checked = false; throw er; } }
+      editing = editChk.input.checked; editBar.hidden = !editing; repRow.hidden = !editing; if (editing && sel < 0) sel = 0; nib = 0; setSize(); paint(); box.focus();
+    }) });
+    const save = () => { if (!data) return; h.download(data, file.name, 'application/octet-stream'); saved = undo.length; h.toast('Saved a copy with your changes ✨'); paint(); box.focus(); };
+    const undoBtn = h.btn('↶ Undo', () => { doUndo(); box.focus(); }, 'small'), redoBtn = h.btn('↷ Redo', () => { doRedo(); box.focus(); }, 'small');
+    const saveBtn = h.btn('💾 Save edited file', save, 'primary');
+    const updBtns = () => { undoBtn.disabled = !undo.length; redoBtn.disabled = !redo.length; };
+    const insBtn = h.btn('➕ Insert at cursor', () => { try { const b = parseBytes(insIn.value, 'auto'); if (!b || !b.length) throw new Error('Type the bytes to insert first.'); const at = Math.max(0, sel); edit(at, 0, b); sel = Math.min(at + b.length, lastOff()); anchor = -1; afterChange(); box.focus(); } catch (er) { h.toast(er.message, 'err'); } }, 'small');
+    const delBtn = h.btn('🗑 Delete selected', () => { delSel(); box.focus(); }, 'small');
+    const fillBtn = h.btn('Fill selection with 00', () => { const rg = range(); if (!rg || rg[0] >= size) return; const b = Math.min(rg[1], size - 1); edit(rg[0], b - rg[0] + 1, new Uint8Array(b - rg[0] + 1)); afterChange(); }, 'small');
+    const editBar = el('div', { style: 'display:flex;flex-wrap:wrap;gap:8px;align-items:center' }, insMode, insIn, insBtn, delBtn, fillBtn, undoBtn, redoBtn, el('span', { style: 'flex:1' }), saveBtn);
+    editBar.hidden = true; updBtns();
     const inspect = async () => {
-      insp.innerHTML = ''; if (sel < 0) return;
+      insp.innerHTML = ''; if (sel < 0 || sel >= size) return;
       const b = await read(sel, 8); const pad = new Uint8Array(8); pad.set(b); const dv = new DataView(pad.buffer); const has = n => b.length >= n;
       const rowsI = [['Offset', `0x${sel.toString(16).toUpperCase()} (${sel})`], ['Binary', b[0].toString(2).padStart(8, '0')], ['Char', b[0] >= 32 && b[0] < 127 ? `'${String.fromCharCode(b[0])}'` : '(not printable)'], ['int8 / uint8', `${dv.getInt8(0)} / ${dv.getUint8(0)}`]];
       if (has(2)) rowsI.push(['int16 LE / BE', `${dv.getInt16(0, true)} / ${dv.getInt16(0)}`], ['uint16 LE / BE', `${dv.getUint16(0, true)} / ${dv.getUint16(0)}`]);
@@ -445,35 +601,59 @@
       const tb = h.table(null, rowsI); tb.classList.add('mmf-insp'); insp.append(tb);
     };
     const parseOff = s => { s = s.trim(); if (!s) return NaN; return /^0x/i.test(s) || /[a-f]/i.test(s) ? parseInt(s.replace(/^0x/i, ''), 16) : parseInt(s, 10); };
-    const go = () => { const o = parseOff(gotoIn.value); if (!(o >= 0 && o < size)) return h.toast('That offset is outside the file', 'err'); sel = o; scrollToRow(Math.floor(o / perRow)); paint(); inspect(); };
+    const go = () => { const o = parseOff(gotoIn.value); if (!(o >= 0 && o < size)) return h.toast('That offset is outside the file', 'err'); sel = o; anchor = -1; nib = 0; scrollToRow(Math.floor(o / perRow)); paint(); inspect(); };
     gotoIn.onkeydown = e => { if (e.key === 'Enter') go(); };
-    const needle = () => {
-      const s = q.value; if (!s) return null; const asHex = qMode.value === 'hex' || (qMode.value === 'auto' && /^([0-9a-f]{2}\s*)+$/i.test(s.trim()) && s.trim().length >= 2 && /\s|^[0-9a-f]{2,}$/i.test(s.trim()) && s.replace(/\s/g, '').length % 2 === 0 && /[0-9]/.test(s));
-      return asHex ? Uint8Array.from(s.replace(/\s/g, '').match(/../g), x => parseInt(x, 16)) : new TextEncoder().encode(s);
-    };
-    const doFind = () => h.busy(null, async () => {
-      const nd = needle(); if (!nd || !nd.length) return; hits = []; hitLen = nd.length; const first = nd[0];
-      const step = 8 << 20; for (let off = 0; off < size && hits.length < 100000; off += step) {
+    const needle = () => { try { return parseBytes(q.value, qMode.value); } catch (er) { h.toast(er.message, 'err'); return null; } };
+    const findAll = async nd => {
+      const found = []; const first = nd[0];
+      const step = 8 << 20; for (let off = 0; off < size && found.length < 100000; off += step) {
         const chunk = await read(off, step + nd.length - 1);
-        for (let i = chunk.indexOf(first); i >= 0 && i <= chunk.length - nd.length; i = chunk.indexOf(first, i + 1)) { let ok = true; for (let k = 1; k < nd.length; k++) if (chunk[i + k] !== nd[k]) { ok = false; break; } if (ok && (i < step)) hits.push(off + i); }
+        for (let i = chunk.indexOf(first); i >= 0 && i <= chunk.length - nd.length; i = chunk.indexOf(first, i + 1)) { let ok = true; for (let k = 1; k < nd.length; k++) if (chunk[i + k] !== nd[k]) { ok = false; break; } if (ok && (i < step)) found.push(off + i); }
       }
-      hitIdx = -1; qInfo.textContent = hits.length ? `${hits.length >= 100000 ? '100000+' : hits.length} found` : 'not found'; if (hits.length) step2(1); else paint();
+      return found;
+    };
+    const doFind = (from) => h.busy(null, async () => {
+      const nd = needle(); if (!nd || !nd.length) return; hits = await findAll(nd); hitLen = nd.length;
+      hitIdx = -1; qInfo.textContent = hits.length ? `${hits.length >= 100000 ? '100000+' : hits.length} found` : 'not found';
+      if (hits.length) { if (from != null) { const k = hits.findIndex(x => x >= from); hitIdx = (k < 0 ? 0 : k) - 1; } step2(1); } else paint();
     });
-    const step2 = d => { if (!hits.length) return; hitIdx = (hitIdx + d + hits.length) % hits.length; sel = hits[hitIdx]; qInfo.textContent = `${hitIdx + 1} of ${hits.length}`; scrollToRow(Math.floor(sel / perRow)); paint(); inspect(); };
+    const step2 = d => { if (!hits.length) return; hitIdx = (hitIdx + d + hits.length) % hits.length; sel = hits[hitIdx]; anchor = hitLen > 1 ? sel + hitLen - 1 : -1; nib = 0; qInfo.textContent = `${hitIdx + 1} of ${hits.length}`; scrollToRow(Math.floor(sel / perRow)); paint(); inspect(); };
     q.onkeydown = e => { if (e.key === 'Enter') { if (hitIdx < 0 || !hits.length) doFind(); else step2(e.shiftKey ? -1 : 1); } };
     q.oninput = () => { hits = []; hitIdx = -1; qInfo.textContent = ''; };
+    const replacement = () => { const r = parseBytes(rep.value, qMode.value); return r || new Uint8Array(0); };
+    const repOne = () => h.busy(null, async () => {
+      const nd = needle(); if (!nd || !nd.length) throw new Error('Type what to find first.'); const r = replacement();
+      if (hitIdx < 0 || !hits.length) { hits = await findAll(nd); hitLen = nd.length; if (!hits.length) { qInfo.textContent = 'not found'; return; } hitIdx = Math.max(0, hits.findIndex(x => x >= Math.max(0, sel))); }
+      const at = hits[hitIdx]; edit(at, nd.length, r); await doFind(at + r.length);
+    });
+    const repAll = () => h.busy(null, async () => {
+      const nd = needle(); if (!nd || !nd.length) throw new Error('Type what to find first.'); const r = replacement();
+      const found = []; { const all = await findAll(nd); let end = -1; for (const x of all) if (x >= end) { found.push(x); end = x + nd.length; } }
+      if (!found.length) { qInfo.textContent = 'not found'; return; }
+      const nb = new Uint8Array(size + found.length * (r.length - nd.length)); let src = 0, dst = 0;
+      for (const x of found) { nb.set(data.subarray(src, x), dst); dst += x - src; nb.set(r, dst); dst += r.length; src = x + nd.length; }
+      nb.set(data.subarray(src), dst);
+      if (saved > undo.length) saved = -1;
+      const op = { off: 0, whole: true, del: data, ins: nb }; data = nb; size = nb.length; undo.push(op); redo = []; afterChange();
+      qInfo.textContent = `Replaced ${found.length}`; h.toast(`Replaced ${found.length} match${found.length === 1 ? '' : 'es'}`);
+    });
+    const repRow = el('div', { style: 'display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:flex-end' }, rep, h.btn('Replace', repOne, 'small'), h.btn('Replace all', repAll, 'small'));
+    repRow.hidden = true;
+    const exportBtn = h.btn('📋 Copy 256 bytes as hex', async () => { const rg = range(); const o = Math.max(0, sel); h.copy(toHex(rg && rg[1] > rg[0] ? await read(rg[0], Math.min(rg[1] - rg[0] + 1, 1 << 20)) : await read(o, 256), ' ')); }, 'small');
     const shell = el('div', { class: 'mm-toolbody' }); shell.hidden = true;
-    const exportBtn = h.btn('📋 Copy 256 bytes as hex', async () => { const o = Math.max(0, sel); h.copy(toHex(await read(o, 256), ' ')); }, 'small');
-    shell.append(h.card(el('div', { class: 'mm-toolbody' }, el('div', { style: 'display:flex;flex-wrap:wrap;gap:8px;align-items:center' }, gotoIn, h.btn('Go', go, 'small'), el('span', { style: 'flex:1' }), q, qMode, h.btn('Find', () => { hitIdx = -1; doFind(); }, 'small'), h.btn('↑', () => step2(-1), 'small'), h.btn('↓', () => step2(1), 'small'), qInfo), status)),
-      el('div', { class: 'mmpe-wrap', style: 'display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:14px;align-items:start' }, box, h.section('Inspector', el('div', { class: 'mm-muted' }, 'Click a byte to see what it could mean.'), insp, h.row(exportBtn))));
+    shell.append(h.card(el('div', { class: 'mm-toolbody' }, el('div', { style: 'display:flex;flex-wrap:wrap;gap:8px;align-items:center' }, gotoIn, h.btn('Go', go, 'small'), el('span', { style: 'flex:1' }), q, qMode, h.btn('Find', () => { hitIdx = -1; doFind(); }, 'small'), h.btn('↑', () => step2(-1), 'small'), h.btn('↓', () => step2(1), 'small'), qInfo), repRow,
+      el('div', { style: 'display:flex;flex-wrap:wrap;gap:8px;align-items:center' }, editChk, el('span', { class: 'mm-muted' }, 'Shift+click or Shift+arrows select a range.')), editBar, status)),
+      el('div', { class: 'mmpe-wrap', style: 'display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:14px;align-items:start' }, box, h.section('Inspector', el('div', { class: 'mm-muted' }, 'Click a byte to see what it could mean.'), insp, h.row(exportBtn),
+        el('div', { class: 'mm-muted', style: 'margin-top:10px' }, 'Editing: tick “Edit bytes”, click a byte and type hex digits (or click the text column and type letters). Tab switches column, Insert toggles insert mode, Delete / Backspace remove bytes, Ctrl+Z undoes, Ctrl+S saves. Your original file is never changed; you download an edited copy.'))));
     root.append(h.drop({ label: 'Drop any file to see its bytes (any size)', onFiles: ([f]) => h.busy(null, async () => {
-      file = f; size = f.size; cache.clear(); data = size <= 64 * 1024 * 1024 ? new Uint8Array(await f.arrayBuffer()) : null; sel = size ? 0 : -1; hits = []; hitIdx = -1; qInfo.textContent = '';
-      spacer.style.height = Math.min(rows() * rowH, MAXH) + 'px'; rowsEl.style.marginBottom = -(box.clientHeight || 400) + 'px'; shell.hidden = false; box.scrollTop = 0; await paint(); inspect(); box.focus();
+      if (undo.length !== saved && undo.length && !confirm('You have unsaved byte edits. Open the new file anyway?')) return;
+      file = f; size = f.size; cache.clear(); data = size <= 64 * 1024 * 1024 ? new Uint8Array(await f.arrayBuffer()) : null; sel = size ? 0 : -1; anchor = -1; nib = 0; hits = []; hitIdx = -1; qInfo.textContent = '';
+      undo = []; redo = []; saved = 0; editing = false; editChk.input.checked = false; editBar.hidden = repRow.hidden = true; updBtns();
+      setSize(); rowsEl.style.marginBottom = -(box.clientHeight || 400) + 'px'; shell.hidden = false; box.scrollTop = 0; await paint(); inspect(); box.focus();
     }) }), shell);
     const ro = new ResizeObserver(() => { if (file) { rowsEl.style.marginBottom = -box.clientHeight + 'px'; paint(); } }); ro.observe(box);
     return () => ro.disconnect();
   });
-
   /* ---------------- folder helpers ---------------- */
   /** a folder picker: <input webkitdirectory> plus showDirectoryPicker when available. onFiles(files, emptyDirs) */
   const folderPicker = (root, onFiles, label = 'Drop a folder here, or choose one') => {
@@ -498,6 +678,37 @@
     }, 'teal') : null;
     root.append(z, btn ? h.row(btn, el('span', { class: 'mm-muted' }, 'Nothing is uploaded: the browser only reads names and sizes.')) : el('div', { class: 'mm-muted' }, 'Nothing is uploaded: the browser only reads names and sizes.'));
   };
+  /* ---------------- changing files on disk (File System Access API, Chrome / Edge) ---------------- */
+  const canRW = 'showDirectoryPicker' in window;
+  const tagFile = (f, hd, dir, rel) => { try { Object.defineProperties(f, { handle: { value: hd }, dirHandle: { value: dir }, relPath: { value: rel } }); } catch { } return f; };
+  /** ask for a folder with write access; returns its files, each tagged with its handle and parent folder */
+  const pickRW = async ({ deep = true, skip } = {}) => {
+    const dir = await window.showDirectoryPicker({ mode: 'readwrite' });
+    if (dir.requestPermission && (await dir.requestPermission({ mode: 'readwrite' })) !== 'granted') throw new Error('The browser did not allow changes in that folder.');
+    const files = [];
+    const walk = async (d, prefix) => { for await (const [name, hd] of d.entries()) { if (hd.kind === 'file') files.push(tagFile(await hd.getFile(), hd, d, prefix + name)); else if (deep && !(skip && skip(name))) await walk(hd, prefix + name + '/'); } };
+    await walk(dir, ''); return { dir, files };
+  };
+  const hasEntry = async (d, name) => { try { await d.getFileHandle(name); return true; } catch { return false; } };
+  /** rename / move one file; FileSystemFileHandle.move() when the browser has it, else copy + delete */
+  const moveFile = async (hd, fromDir, toDir, name) => {
+    if (await hasEntry(toDir, name)) throw new Error(`“${name}” already exists there`);
+    if (typeof hd.move === 'function') {
+      try { if (toDir === fromDir) await hd.move(name); else await hd.move(toDir, name); return hd; }
+      catch (e) { if (!/NotSupported|TypeError|InvalidModification|Abort/i.test(e.name)) throw e; }
+      if (await hasEntry(toDir, name)) return toDir.getFileHandle(name);
+    }
+    const f = await hd.getFile(); const nh = await toDir.getFileHandle(name, { create: true });
+    const w = await nh.createWritable(); await w.write(f); await w.close();
+    await fromDir.removeEntry(hd.name); return nh;
+  };
+  /** an inline "are you sure?" card; resolves true / false */
+  const askSure = (box, text, yes) => new Promise(res => {
+    box.innerHTML = ''; const done = v => { box.innerHTML = ''; res(v); };
+    box.append(h.card(el('div', { class: 'mm-toolbody' }, h.note(text, 'warn'), h.row(h.btn(yes, () => done(true), 'primary'), h.btn('Cancel', () => done(false))))));
+    box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  });
+  const logCsv = rows => 'time,action,from,to,result\n' + rows.map(r => [r.time, r.action, r.from, r.to || '', r.err ? 'failed: ' + r.err : 'ok'].map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
   const bars = (pairs, fmt = h.fmtBytes, onClick) => { const max = Math.max(1, ...pairs.map(p => p[1])); return el('div', { class: 'mmf-bars' }, pairs.map(([k, v, extra]) => el('div', null, onClick ? el('a', { onclick: () => onClick(k), title: 'Open' }, k) : el('span', { title: k }, k), el('i', { style: { width: Math.max(0.5, v / max * 100) + '%' } }), el('b', null, fmt(v) + (extra ? ' · ' + extra : ''))))); };
 
   /* ---------------- File size analyzer ---------------- */
@@ -547,10 +758,12 @@
   });
 
   /* ---------------- Duplicate finder ---------------- */
+  const DUPDIR = '_duplicates-removed';
   T('duplicate-files', root => {
-    const out = el('div', { class: 'mm-toolbody' }); let pool = [];
-    const run = files => h.busy(null, async () => {
-      pool = files; out.innerHTML = ''; const prog = el('div', { class: 'mm-loading' }); out.append(prog);
+    const out = el('div', { class: 'mm-toolbody' }); let pool = [], rwDir = null; const history = [], log = [];
+    const actBox = el('div'); const logBox = el('div');
+    const run = (files, dir) => h.busy(null, async () => {
+      pool = files; rwDir = dir || null; out.innerHTML = ''; actBox.innerHTML = ''; const prog = el('div', { class: 'mm-loading' }); out.append(prog);
       const bySize = new Map(); for (const f of files) { if (!f.size) continue; (bySize.get(f.size) || bySize.set(f.size, []).get(f.size)).push(f); }
       const cands = [...bySize.values()].filter(g => g.length > 1); const totalC = cands.reduce((s, g) => s + g.length, 0); let done = 0;
       const byHash = new Map();
@@ -561,14 +774,67 @@
       out.append(h.stats([['Files checked', files.length], ['Duplicate groups', groups.length], ['Extra copies', groups.reduce((s, [, g]) => s + g.length - 1, 0)], ['Wasted space', h.fmtBytes(wasted)]]));
       if (!groups.length) { out.append(h.note('No duplicates found. Every file is unique. 🎉', 'ok')); return; }
       const dupSet = new Set(groups.flatMap(([, g]) => g.slice(1)));
-      out.append(h.row(h.btn('⬇ ZIP of unique files only', () => h.busy(null, async () => { const keep = files.filter(f => !dupSet.has(f)); await h.saveAll(await Promise.all(keep.map(async f => ({ name: pathOf(f), data: f }))), 'unique-files.zip'); }), 'primary'),
+      const ticked = new Set(rwDir ? dupSet : []);
+      const action = h.select([['move', `Move them into a “${DUPDIR}” folder (can be undone)`], ['delete', 'Delete them for good (cannot be undone)']], 'move');
+      const cleanBtn = h.btn('🧹 Remove ticked copies', () => clean(groups, ticked, action.value), 'primary');
+      const updClean = () => { cleanBtn.textContent = `🧹 Remove ${ticked.size} ticked cop${ticked.size === 1 ? 'y' : 'ies'}`; cleanBtn.disabled = !ticked.size; };
+      out.append(h.row(h.btn('⬇ ZIP of unique files only', () => h.busy(null, async () => { const keep = files.filter(f => !dupSet.has(f)); await h.saveAll(await Promise.all(keep.map(async f => ({ name: pathOf(f), data: f }))), 'unique-files.zip'); }), rwDir ? '' : 'primary'),
         h.downloadBtn(() => 'group,sha256,bytes,path,keep\n' + groups.map(([k, g], i) => g.map((f, j) => `${i + 1},${k.split(':')[1]},${f.size},"${pathOf(f).replace(/"/g, '""')}",${j === 0 ? 'yes' : 'duplicate'}`).join('\n')).join('\n'), 'duplicates.csv', '⬇ Report (CSV)', 'text/csv')),
-        el('div', { class: 'mm-muted' }, 'The first file in each group is treated as the one to keep. Browsers can’t delete files, so use the report to tidy up.'));
-      groups.slice(0, 300).forEach(([k, g], i) => out.append(h.section(`Group ${i + 1}: ${g.length} identical files · ${h.fmtBytes(g[0].size)} each`, h.table(['', 'File', 'Modified'], g.map((f, j) => [j === 0 ? '⭐ keep' : '🗑️ extra', pathOf(f), f.lastModified ? fmtDate(new Date(f.lastModified)) : ''])), el('div', { class: 'mm-muted mm-mono', style: 'font-size:12px' }, 'SHA-256 ' + k.split(':')[1]))));
+        rwDir ? h.card(el('div', { class: 'mm-toolbody' }, h.note(`📂 Working in your folder “${rwDir.name}”. Tick the copies to remove (each group keeps at least one file), pick what happens to them, then confirm.`, 'ok'), h.row(action, cleanBtn), actBox))
+          : el('div', { class: 'mm-muted' }, 'The first file in each group is treated as the one to keep. ' + (canRW ? 'To remove copies from your disk, use “Open a folder to clean up” above; files dropped in can only be reported.' : 'This browser can’t change files on disk, so use the report to tidy up.')));
+      groups.slice(0, 300).forEach(([k, g], i) => out.append(h.section(`Group ${i + 1}: ${g.length} identical files · ${h.fmtBytes(g[0].size)} each`, h.table(['', 'File', 'Modified'], g.map((f, j) => [
+        rwDir ? el('label', { class: 'mm-check', style: 'white-space:nowrap' }, el('input', { type: 'checkbox', checked: ticked.has(f), onchange: e => { e.target.checked ? ticked.add(f) : ticked.delete(f); if (g.every(x => ticked.has(x))) { ticked.delete(f); e.target.checked = false; h.toast('Each group keeps at least one copy', 'err'); } e.target.parentNode.lastChild.textContent = ticked.has(f) ? ' 🗑️ remove' : ' ⭐ keep'; updClean(); } }), ticked.has(f) ? ' 🗑️ remove' : ' ⭐ keep') : j === 0 ? '⭐ keep' : '🗑️ extra',
+        pathOf(f), f.lastModified ? fmtDate(new Date(f.lastModified)) : ''])), el('div', { class: 'mm-muted mm-mono', style: 'font-size:12px' }, 'SHA-256 ' + k.split(':')[1]))));
+      if (rwDir) updClean();
     });
+    const clean = (groups, ticked, mode) => h.busy(null, async () => {
+      const list = [...ticked]; if (!list.length) throw new Error('Tick at least one copy first.');
+      for (const [, g] of groups) if (g.every(f => ticked.has(f))) throw new Error('Each group must keep at least one file.');
+      const size = list.reduce((s, f) => s + f.size, 0);
+      if (!await askSure(actBox, mode === 'delete' ? `Delete ${list.length} file${list.length === 1 ? '' : 's'} (${h.fmtBytes(size)}) from “${rwDir.name}” for good? This can’t be undone.` : `Move ${list.length} file${list.length === 1 ? '' : 's'} (${h.fmtBytes(size)}) into “${rwDir.name}/${DUPDIR}”? You can undo this afterwards.`, mode === 'delete' ? `🗑️ Yes, delete ${list.length}` : `📦 Yes, move ${list.length}`)) return;
+      const batch = []; const time = new Date().toISOString(); let dup = null;
+      for (const f of list) {
+        const r = { time, action: mode, from: pathOf(f), f };
+        try {
+          if (mode === 'delete') await f.dirHandle.removeEntry(f.handle.name);
+          else {
+            if (!dup) dup = await rwDir.getDirectoryHandle(DUPDIR, { create: true });
+            const base = pathOf(f).replace(/\//g, ' __ '); let name = base, k = 2; while (await hasEntry(dup, name)) name = base.replace(/(\.[^.]*)?$/, m => `-${k++}${m}`);
+            r.to = DUPDIR + '/' + name; r.hd = await moveFile(f.handle, f.dirHandle, dup, name); r.dupDir = dup;
+          }
+        } catch (e) { r.err = e.message; }
+        batch.push(r);
+      }
+      history.push(batch); log.push(...batch); showLog();
+      const okN = batch.filter(r => !r.err).length; h.toast(`${mode === 'delete' ? 'Deleted' : 'Moved'} ${okN} of ${batch.length} file${batch.length === 1 ? '' : 's'}`, okN === batch.length ? undefined : 'err');
+      await run(pool.filter(f => !batch.some(r => r.f === f && !r.err)), rwDir);
+    });
+    const undoLast = () => h.busy(null, async () => {
+      const batch = history[history.length - 1]; if (!batch) return;
+      const moved = batch.filter(r => !r.err && r.action === 'move' && !r.undone); let ok = 0;
+      const time = new Date().toISOString();
+      for (const r of moved) {
+        const u = { time, action: 'undo move', from: r.to, to: r.from };
+        try { const name = r.from.split('/').pop(); const hd = await moveFile(r.hd, r.dupDir, r.f.dirHandle, name); r.undone = true; ok++; pool.push(tagFile(await hd.getFile(), hd, r.f.dirHandle, r.from)); } catch (e) { u.err = e.message; }
+        log.push(u);
+      }
+      const del = batch.filter(r => !r.err && r.action === 'delete').length;
+      if (moved.length === ok) history.pop();
+      try { await rwDir.removeEntry(DUPDIR); } catch { } // only succeeds when the folder is empty again
+      pool.sort((x, y) => pathOf(x).localeCompare(pathOf(y), undefined, { numeric: true }));
+      h.toast(`Put back ${ok} file${ok === 1 ? '' : 's'}` + (del ? ` · ${del} deleted file(s) can’t come back` : ''));
+      showLog(); await run(pool, rwDir);
+    });
+    const showLog = () => {
+      logBox.innerHTML = ''; const all = log; if (!all.length) return;
+      const last = history[history.length - 1]; const canUndo = last && last.some(r => r.action === 'move' && !r.err && !r.undone);
+      logBox.append(h.section('Change log', h.table(['When', 'Action', 'File', 'Now at', 'Result'], all.slice(-300).map(r => [r.time.slice(11, 19), r.action, r.from, r.to || '', r.err ? '❌ ' + r.err : '✅']))),
+        h.row(canUndo ? h.btn('↶ Undo last clean-up', undoLast, 'teal') : null, h.downloadBtn(() => logCsv(log), 'duplicate-cleanup-log.csv', '⬇ Log (CSV)', 'text/csv')));
+    };
     root.append(h.drop({ multiple: true, label: 'Drop many files to check for copies', onFiles: run }));
     folderPicker(root, files => run(files), 'Or drop a whole folder');
-    root.append(out, h.note('Files are compared by their SHA-256 fingerprint, so names don’t matter: two files only match if every byte is the same.'));
+    if (canRW) root.append(h.row(h.btn('📂 Open a folder to clean up (lets you remove copies)', () => h.busy(null, async () => { try { const { dir, files } = await pickRW({ skip: n => n === DUPDIR }); await run(files, dir); } catch (e) { if (e.name !== 'AbortError') throw e; } }), 'primary'), el('span', { class: 'mm-muted' }, 'Asks for permission to change that folder. Nothing is removed until you confirm.')));
+    root.append(out, logBox, h.note('Files are compared by their SHA-256 fingerprint, so names don’t matter: two files only match if every byte is the same.'));
   });
 
   /* ---------------- File compare ---------------- */
@@ -609,7 +875,7 @@
 
   /* ---------------- Batch rename ---------------- */
   T('batch-rename', root => {
-    let files = [];
+    let files = [], rwDir = null; const history = [], log = []; const actBox = el('div'), logBox = el('div');
     const pattern = h.input({ value: '{name}', placeholder: '{name}-{n}' });
     const find = h.input({ placeholder: 'text to find' }), repl = h.input({ placeholder: 'replace with' }), rx = h.check('Regular expression', false);
     const caseSel = h.select([['keep', 'Keep case'], ['lower', 'lowercase'], ['upper', 'UPPERCASE'], ['title', 'Title Case'], ['kebab', 'kebab-case'], ['snake', 'snake_case']], 'keep');
@@ -648,12 +914,50 @@
     };
     root.addEventListener('input', h.debounce(draw, 120)); root.addEventListener('change', h.debounce(draw, 120));
     const go = h.btn('📦 Download renamed (ZIP)', () => h.busy(go, async () => { if (!files.length) throw new Error('Add some files first.'); const { out, bad } = plan(); if (bad) throw new Error(bad); h.download(await h.zip(out.map(o => ({ name: o.name, data: o.f }))), 'renamed-files.zip'); }), 'primary');
+    /* rename in place: every file first gets a temporary name, then its new one, so swaps (a→b, b→a) work */
+    const renameSet = async items => {
+      const stamp = Date.now().toString(36); items.forEach((it, i) => { it.tmpName = `.mm-rename-${stamp}-${i}.tmp`; it.ok = false; it.err = null; });
+      for (const it of items) { try { it.hd = await moveFile(it.hd, it.dir, it.dir, it.tmpName); it.tmp = true; } catch (e) { it.err = e.message; it.tmp = false; } }
+      for (const it of items) if (it.tmp) { try { it.hd = await moveFile(it.hd, it.dir, it.dir, it.to); it.ok = true; } catch (e) { it.err = e.message; try { it.hd = await moveFile(it.hd, it.dir, it.dir, it.from); } catch { it.err += ` (it is still called ${it.tmpName})`; } } }
+      return items;
+    };
+    const finishBatch = async (items, action) => {
+      const time = new Date().toISOString(); items.forEach(it => log.push({ time, action, from: it.from, to: it.to, err: it.ok ? null : it.err }));
+      const map = new Map(items.filter(i => i.ok).map(i => [i.f, i]));
+      files = await Promise.all(files.map(async f => { const it = map.get(f); if (!it) return f; return (it.nf = tagFile(await it.hd.getFile(), it.hd, it.dir, it.to)); }));
+      const ok = map.size; h.toast(`${action === 'rename' ? 'Renamed' : 'Put back'} ${ok} of ${items.length} file${items.length === 1 ? '' : 's'}`, ok === items.length ? undefined : 'err');
+      showLog(); draw();
+    };
+    const showLog = () => {
+      logBox.innerHTML = ''; if (!log.length) return; const last = history[history.length - 1];
+      logBox.append(h.section('Change log', h.table(['When', 'Action', 'Old name', 'New name', 'Result'], log.slice(-300).map(r => [r.time.slice(11, 19), r.action, r.from, r.to, r.err ? '❌ ' + r.err : '✅']))),
+        h.row(last ? h.btn(`↶ Undo last rename (${last.filter(i => i.ok).length} files)`, undoLast, 'teal') : null, h.downloadBtn(() => logCsv(log), 'rename-log.csv', '⬇ Log (CSV)', 'text/csv')));
+    };
+    const undoLast = () => h.busy(null, async () => {
+      const batch = history.pop(); if (!batch) return;
+      const back = batch.filter(it => it.ok && it.nf).map(it => ({ f: it.nf, hd: it.hd, dir: it.dir, from: it.to, to: it.from }));
+      await renameSet(back); await finishBatch(back, 'undo rename');
+    });
+    const openBtn = canRW ? h.btn('📂 Open a folder to rename in place', () => h.busy(openBtn, async () => {
+      try { const r = await pickRW({ deep: false }); rwDir = r.dir; files = r.files.filter(f => !f.name.startsWith('.mm-rename-')); history.length = 0; draw(); h.toast(`Opened “${rwDir.name}”: ${files.length} files`); }
+      catch (e) { if (e.name !== 'AbortError') throw e; }
+    }), 'teal') : null;
+    const diskBtn = canRW ? h.btn('✏️ Rename on disk', () => h.busy(diskBtn, async () => {
+      if (!files.length) throw new Error('Add some files first.');
+      if (!rwDir || files.some(f => !f.handle)) throw new Error('Use “📂 Open a folder to rename in place” first. Files dropped in can only be downloaded with new names.');
+      const { out, bad } = plan(); if (bad) throw new Error(bad);
+      const items = out.filter(o => o.name !== o.f.name).map(o => ({ f: o.f, hd: o.f.handle, dir: o.f.dirHandle, from: o.f.name, to: o.name }));
+      if (!items.length) throw new Error('No names change with these settings.');
+      if (!await askSure(actBox, `Rename ${items.length} file${items.length === 1 ? '' : 's'} in “${rwDir.name}” on your disk? You can undo it straight after.`, `✏️ Yes, rename ${items.length} file${items.length === 1 ? '' : 's'}`)) return;
+      await renameSet(items); history.push(items); await finishBatch(items, 'rename');
+    }), 'primary') : null;
     const copyScript = h.btn('📋 Copy rename commands', () => { const { out } = plan(); const q = s => script.value === 'ps' ? `'${s.replace(/'/g, "''")}'` : `'${s.replace(/'/g, `'\\''`)}'`; h.copy(out.filter(o => o.name !== o.f.name).map(o => script.value === 'ps' ? `Rename-Item -LiteralPath ${q(o.f.name)} -NewName ${q(o.name)}` : `mv -n -- ${q(o.f.name)} ${q(o.name)}`).join('\n')); });
-    root.append(h.drop({ multiple: true, label: 'Drop the files you want to rename', onFiles: fl => { files = files.concat(fl); draw(); } }),
+    root.append(h.drop({ multiple: true, label: 'Drop the files you want to rename', onFiles: fl => { files = files.concat(fl); draw(); } }), openBtn ? h.row(openBtn, el('span', { class: 'mm-muted' }, 'Chrome / Edge: rename the real files in a folder (asks for permission; nothing changes until you confirm).')) : '',
       h.card(el('div', { class: 'mm-toolbody' }, h.row(h.field('New name pattern', pattern, 'Tokens: {name} {n} {n:3} {date} {time} {today} {folder} {ext} {size}'), h.field('Order', sort)),
         h.row(h.field('Find', find), h.field('Replace with', repl), rx), h.row(h.field('Letter case', caseSel), h.field('Spaces', spaces), h.field('Start number', start), h.field('Digits for {n}', pad)),
-        h.row(h.field('Extension', extCase), newExt, h.btn('Clear files', () => { files = []; draw(); }, 'small')), stats, preview,
-        h.row(go, script, copyScript), el('div', { class: 'mm-muted' }, 'Browsers can’t rename files on your disk, so you get a ZIP with the new names. Or copy the commands and run them in that folder to rename the originals.'))));
+        h.row(h.field('Extension', extCase), newExt, h.btn('Clear files', () => { files = []; rwDir = null; draw(); }, 'small')), stats, preview,
+        h.row(diskBtn, go, script, copyScript), actBox,
+        el('div', { class: 'mm-muted' }, canRW ? 'To rename the real files, open their folder with “📂 Open a folder to rename in place”, check the preview, then “✏️ Rename on disk” (you confirm first, and can undo). Dropped files can only be downloaded as a ZIP with the new names, or renamed with the copied commands.' : 'This browser can’t rename files on your disk, so you get a ZIP with the new names. Or copy the commands and run them in that folder to rename the originals.'))), logBox);
     draw();
   });
 

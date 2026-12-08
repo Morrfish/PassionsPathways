@@ -12,7 +12,7 @@
     serif: ['TimesRoman', 'TimesRomanBold', 'TimesRomanItalic', 'TimesRomanBoldItalic'],
     mono: ['Courier', 'CourierBold', 'CourierOblique', 'CourierBoldOblique'],
   };
-  const fontKey = (fam, r) => FAM[r.mono ? 'mono' : fam][(r.b ? 1 : 0) + (r.i ? 2 : 0)];
+  const fontKey = (fam, r) => FAM[r.mono ? 'mono' : (FAM[r.fam] ? r.fam : fam)][(r.b ? 1 : 0) + (r.i ? 2 : 0)];
   const parseColor = c => {
     if (!c) return null; c = String(c).trim().toLowerCase();
     const named = { red: '#d00000', blue: '#1d4ed8', green: '#15803d', gray: '#666666', grey: '#666666', black: '#000000', white: '#ffffff', orange: '#ea580c', purple: '#7e22ce', navy: '#1e3a8a', maroon: '#7f1d1d', teal: '#0f766e' };
@@ -23,142 +23,353 @@
     return null;
   };
 
+  const CJK_SPLIT = /(\s+|[⺀-⿿　-〿぀-ヿ㄀-ㄯ㆐-鿿가-힯豈-﫿︰-﹏＀-￯])/u;
+  const NOOP_PAGE = new Proxy({}, { get: (t, k) => k === 'node' ? { Annots: () => null, set() { } } : () => { } });
+  /* every string in a block tree (to decide which fonts a document needs) */
+  const textOf = (x, acc = []) => {
+    if (!x || typeof x !== 'object' || ArrayBuffer.isView(x)) return acc;
+    if (Array.isArray(x)) { for (const y of x) textOf(y, acc); return acc; }
+    for (const k in x) { const v = x[k]; if (k === 'text' && typeof v === 'string') acc.push(v); else if (v && typeof v === 'object') textOf(v, acc); }
+    return acc;
+  };
+  P.blocksText = blocks => textOf(blocks).join('\n');
+
   class Flow {
     constructor(L, doc, o) {
       this.L = L; this.doc = doc; this.o = Object.assign({ size: [612, 792], margin: 54, fam: 'sans', base: 11, lh: 1.4, color: [0.1, 0.1, 0.12], pageNumbers: false, title: '' }, o);
-      [this.W, this.H] = this.o.size; this.m = this.o.margin; this.cw = this.W - 2 * this.m; this.page = null; this.y = 0; this.fonts = {}; this.pages = [];
+      this.fonts = {}; this.pages = []; this.page = null; this.y = 0; this.kit = null; this.vars = {};
+      this.geom(this.o.size, this.o.margin);
+    }
+    /* page size and margins (margin: number or {t,r,b,l}) */
+    geom(size, margin) {
+      [this.W, this.H] = size; const m = typeof margin === 'number' ? { t: margin, r: margin, b: margin, l: margin } : margin;
+      this.mt = m.t; this.mr = m.r; this.mb = m.b; this.ml = m.l; this.m = this.ml; this.cw = this.W - this.ml - this.mr;
     }
     async font(r) { const k = fontKey(this.o.fam, r); return this.fonts[k] || (this.fonts[k] = await this.doc.embedFont(this.L.StandardFonts[k])); }
-    newPage() { this.page = this.doc.addPage([this.W, this.H]); this.pages.push(this.page); this.y = this.H - this.m; }
-    need(hh) { if (!this.page || this.y - hh < this.m) this.newPage(); }
+    /** make sure the Noto kit covers this text */
+    async ensureKit(text) { if (P.needsUni(text)) { await P.part('uni'); this.kit = await P.kitFor(this.doc, text); } }
+    width(it, t) { return it.uni ? P.kitWidth(this.kit, t, it.size, it.b) : it.font.widthOfTextAtSize(t, it.size); }
+    /** draw one laid-out item at baseline (x, y) */
+    drawItem(page, it, x, y, color) {
+      if (it.bg) page.drawRectangle({ x, y: y - it.size * 0.25, width: it.w, height: it.size * 1.15, color: this.L.rgb(...it.bg) });
+      if (!it.text.trim()) return;
+      const yy = y + (it.rise || 0);
+      if (it.uni) P.kitDraw(this.kit, page, it.text, { x, y: yy, size: it.size, bold: it.b, color });
+      else page.drawText(it.text, { x, y: yy, size: it.size, font: it.font, color });
+    }
+    newPage() {
+      if (this.fixed) return;
+      this.page = this.dry ? NOOP_PAGE : this.doc.addPage([this.W, this.H]);
+      if (!this.dry) this.pages.push({ page: this.page, sec: this.sec, W: this.W, H: this.H, ml: this.ml, mr: this.mr, mt: this.mt, mb: this.mb });
+      this.y = this.H - this.mt; this.paraTop = this.y;
+      if (this.onPage) this.onPage(this.page);
+    }
+    need(hh) { if (!this.page || (this.y - hh < this.mb && !this.fixed && this.y < this.H - this.mt - 0.5)) this.newPage(); else if (!this.page) this.newPage(); }
     rgb(c) { return this.L.rgb(...(c || this.o.color)); }
     /* break runs into lines that fit width */
-    async lines(runs, width, size) {
-      const out = []; let line = { items: [], w: 0, size: 0 };
-      const same = (a, b) => a.font === b.font && a.size === b.size && String(a.color) === String(b.color) && a.link === b.link && !!a.u === !!b.u && !!a.s === !!b.s;
+    async lines(runs, width, size, { firstIndent = 0 } = {}) {
+      const all = runs.map(r => r.field ? '' : String(r.text ?? '')).join('');
+      await this.ensureKit(all);
+      const rtl = P.dirOf && P.needsUni(all) ? P.dirOf(all) === 'R' : false;
+      const out = []; let line = { items: [], w: 0, size: 0, rtl, indent: firstIndent }; let lineW = width - firstIndent;
+      const same = (a, b) => a.font === b.font && a.size === b.size && String(a.color) === String(b.color) && a.link === b.link && !!a.u === !!b.u && !!a.s === !!b.s && !!a.uni === !!b.uni && String(a.bg) === String(b.bg) && (a.rise || 0) === (b.rise || 0) && !!a.b === !!b.b;
       const push = () => {
         while (line.items.length && /^\s+$/.test(line.items[line.items.length - 1].text)) { line.w -= line.items.pop().w; }
-        const merged = []; for (const it of line.items) { const last = merged[merged.length - 1]; if (last && same(last, it)) { last.text += it.text; last.w += it.w; } else merged.push({ ...it }); }
-        line.items = merged; out.push(line); line = { items: [], w: 0, size: 0 };
+        const mixed = line.items.some(it => it.uni && P.hasRtl(it.text));
+        if (!mixed) { const merged = []; for (const it of line.items) { const last = merged[merged.length - 1]; if (last && same(last, it)) { last.text += it.text; last.w += it.w; } else merged.push({ ...it }); } line.items = merged; }
+        else line.bidi = true;
+        out.push(line); line = { items: [], w: 0, size: 0, rtl, indent: 0 }; lineW = width;
       };
       for (const r of runs) {
-        const rs = (r.size || size); const font = await this.font(r);
-        const parts = String(r.text ?? '').split('\n');
+        const rs0 = (r.size || size); const rs = r.va ? rs0 * 0.65 : rs0; const font = await this.font(r);
+        const rise = r.va === 'sup' ? rs0 * 0.35 : r.va === 'sub' ? -rs0 * 0.12 : 0;
+        let txt = r.field ? String(this.vars[r.field] ?? r.text ?? '') : String(r.text ?? '');
+        if (r.caps) txt = txt.toUpperCase();
+        const parts = txt.replace(/\t/g, r.pre ? '    ' : '    ').split('\n');
         for (let pi = 0; pi < parts.length; pi++) {
           if (pi > 0) { if (!line.size) line.size = rs; push(); }
-          const toks = P.ansi(parts[pi]).split(/(\s+)/).filter(t => t !== '');
+          const toks = parts[pi].split(CJK_SPLIT).filter(t => t !== '' && t != null);
           for (let t of toks) {
             const space = /^\s+$/.test(t);
             if (space && !line.items.length && !r.pre) continue;
             if (space && !r.pre) t = ' ';
-            let w = font.widthOfTextAtSize(t, rs);
-            if (!space && line.w + w > width && line.items.length) push();
-            if (!space && w > width) {
-              let chunk = '';
-              for (const ch of t) { const cw = font.widthOfTextAtSize(chunk + ch, rs); if (line.w + cw > width && chunk) { line.items.push({ ...r, text: chunk, font, size: rs, w: font.widthOfTextAtSize(chunk, rs) }); line.w += font.widthOfTextAtSize(chunk, rs); line.size = Math.max(line.size, rs); push(); chunk = ch; } else chunk += ch; }
-              t = chunk; w = font.widthOfTextAtSize(t, rs);
+            const uni = !!(this.kit && P.needsUni(t));
+            if (!uni) t = P.ansi(t); else t = t.normalize('NFC');
+            if (!t) continue;
+            const it0 = { ...r, text: t, font, size: rs, uni, rise };
+            let w = this.width(it0, t);
+            if (!space && line.w + w > lineW && line.items.length) push();
+            if (!space && w > lineW) {
+              let chunk = '', cw = 0;
+              for (const ch of t) { const chw = this.width(it0, ch); if (line.w + cw + chw > lineW && chunk) { const ww = this.width(it0, chunk); line.items.push({ ...it0, text: chunk, w: ww }); line.w += ww; line.size = Math.max(line.size, rs); push(); chunk = ch; cw = chw; } else { chunk += ch; cw += chw; } }
+              t = chunk; w = this.width(it0, t);
             }
-            if (space && line.w + w > width) { push(); continue; }
-            line.items.push({ ...r, text: t, font, size: rs, w }); line.w += w; line.size = Math.max(line.size, rs);
+            if (space && line.w + w > lineW) { push(); continue; }
+            line.items.push({ ...it0, text: t, w }); line.w += w; line.size = Math.max(line.size, rs0);
           }
         }
       }
       if (line.items.length || !out.length) { if (!line.size) line.size = size; push(); }
       return out;
     }
-    async drawLines(lines, x, width, { align = 'left', lh, bgFn, color } = {}) {
-      for (const ln of lines) {
-        const lineH = ln.size * (lh || this.o.lh);
+    /** draw one line at baseline `base`, starting at x within `width` */
+    drawLine(page, ln, x, width, base, { align = 'left', color, last = true } = {}) {
+      if (ln.rtl && (align === 'left' || !align)) align = 'right';
+      const avail = width - (ln.indent || 0);
+      let extra = 0; const items = ln.bidi ? P.visualOrder(ln.items, ln.rtl) : ln.items;
+      if (align === 'justify' && !last) { const n = items.filter(it => it.text === ' ').length; if (n) extra = Math.max(0, (avail - ln.w) / n); }
+      let cx = x + (ln.rtl ? 0 : (ln.indent || 0)) + (align === 'center' ? (avail - ln.w) / 2 : align === 'right' ? avail - ln.w : 0);
+      for (const it of items) {
+        const col = this.rgb(it.color || color);
+        this.drawItem(page, it, cx, base, col);
+        const ww = it.w + (it.text === ' ' ? extra : 0);
+        if (it.u || it.link) page.drawLine({ start: { x: cx, y: base - it.size * 0.12 }, end: { x: cx + ww, y: base - it.size * 0.12 }, thickness: Math.max(0.5, it.size / 18), color: col });
+        if (it.s) page.drawLine({ start: { x: cx, y: base + it.size * 0.3 }, end: { x: cx + ww, y: base + it.size * 0.3 }, thickness: Math.max(0.5, it.size / 18), color: col });
+        if (it.link && /^(https?:|mailto:)/i.test(it.link)) this.link(cx, base - it.size * 0.2, ww, it.size * 1.05, it.link);
+        cx += ww;
+      }
+    }
+    lineHeight(ln, lh) { return typeof lh === 'object' && lh ? (lh.exact ? lh.exact : Math.max(lh.atLeast || 0, ln.size * (lh.mult || this.o.lh))) : ln.size * (lh || this.o.lh); }
+    async drawLines(lines, x, width, { align = 'left', lh, bgFn, color, firstFn } = {}) {
+      for (let i = 0; i < lines.length; i++) {
+        const ln = lines[i];
+        const lineH = this.lineHeight(ln, lh);
         this.need(lineH);
         if (bgFn) bgFn(this.page, this.y, lineH);
-        const base = this.y - ln.size * 0.92;
-        let cx = x + (align === 'center' ? (width - ln.w) / 2 : align === 'right' ? width - ln.w : 0);
-        for (const it of ln.items) {
-          const col = this.rgb(it.color || color);
-          if (it.text.trim()) this.page.drawText(it.text, { x: cx, y: base, size: it.size, font: it.font, color: col });
-          if (it.u || it.link) this.page.drawLine({ start: { x: cx, y: base - it.size * 0.12 }, end: { x: cx + it.w, y: base - it.size * 0.12 }, thickness: Math.max(0.5, it.size / 18), color: col });
-          if (it.s) this.page.drawLine({ start: { x: cx, y: base + it.size * 0.3 }, end: { x: cx + it.w, y: base + it.size * 0.3 }, thickness: Math.max(0.5, it.size / 18), color: col });
-          if (it.link && /^(https?:|mailto:)/i.test(it.link)) this.link(cx, base - it.size * 0.2, it.w, it.size * 1.05, it.link);
-          cx += it.w;
-        }
+        const base = this.y - (typeof lh === 'object' && lh && lh.exact ? Math.min(lineH * 0.8, ln.size * 0.92) : ln.size * 0.92);
+        if (i === 0 && firstFn) firstFn(this.page, base, ln);
+        this.drawLine(this.page, ln, x, width, base, { align, color, last: i === lines.length - 1 });
         this.y -= lineH;
       }
     }
     link(x, y, w, hh, uri) {
+      if (this.dry) return;
       const L = this.L, ctx = this.doc.context;
       const a = ctx.register(ctx.obj({ Type: 'Annot', Subtype: 'Link', Rect: [x, y, x + w, y + hh], Border: [0, 0, 0], A: { Type: 'Action', S: 'URI', URI: L.PDFString.of(uri) } }));
       const arr = this.page.node.Annots(); if (arr) arr.push(a); else this.page.node.set(L.PDFName.of('Annots'), ctx.obj([a]));
     }
+    async embedImg(b) {
+      this.imgCache = this.imgCache || new Map();
+      if (this.imgCache.has(b.bytes)) return this.imgCache.get(b.bytes);
+      let img = null; try { img = b.type === 'png' ? await this.doc.embedPng(b.bytes) : await this.doc.embedJpg(b.bytes); } catch { }
+      this.imgCache.set(b.bytes, img); return img;
+    }
+    /* a positioned item (floating picture, text box, chart placeholder) on the current page */
+    async float(b) {
+      if (!this.page) this.newPage();
+      const L = this.L, pg = this.page;
+      const W = b.w, Hh = b.h;
+      const refX = b.relX === 'page' ? 0 : b.relX === 'margin' || b.relX === 'column' ? this.ml : this.ml;
+      const refW = b.relX === 'page' ? this.W : this.cw;
+      let x = b.alignX === 'center' ? refX + (refW - W) / 2 : b.alignX === 'right' ? refX + refW - W : b.alignX === 'left' ? refX : refX + (b.x || 0);
+      let top;
+      if (b.relY === 'page') top = this.H - (b.alignY === 'bottom' ? this.H - Hh : b.alignY === 'center' ? (this.H - Hh) / 2 : (b.y || 0));
+      else if (b.relY === 'margin') top = (this.H - this.mt) - (b.alignY === 'bottom' ? (this.H - this.mt - this.mb - Hh) : b.alignY === 'center' ? (this.H - this.mt - this.mb - Hh) / 2 : (b.y || 0));
+      else if (b.pre) { if (!this.fixed && this.y - (b.y || 0) - Hh < this.mb && this.y < this.H - this.mt - 1) this.newPage(); top = this.y - (b.y || 0); }
+      else top = (this.paraTop ?? this.y) - (b.y || 0);
+      x = Math.max(-W / 2, Math.min(this.W - W / 2, x));
+      const y = top - Hh;
+      if (b.rot) { const cx = x + W / 2, cy = y + Hh / 2, a = -b.rot * Math.PI / 180, c = Math.cos(a), s = Math.sin(a); pg.pushOperators(L.pushGraphicsState(), L.concatTransformationMatrix(c, s, -s, c, cx - c * cx + s * cy, cy - s * cx - c * cy)); }
+      if (b.kind === 'img') { const img = await this.embedImg(b); if (img) pg.drawImage(img, { x, y, width: W, height: Hh }); }
+      else if (b.kind === 'box' || b.kind === 'placeholder') {
+        if (b.fill || b.stroke || b.kind === 'placeholder') pg.drawRectangle({ x, y, width: W, height: Hh, color: b.fill ? L.rgb(...b.fill) : b.kind === 'placeholder' ? L.rgb(0.95, 0.94, 0.97) : undefined, borderColor: b.stroke ? L.rgb(...b.stroke) : b.kind === 'placeholder' ? L.rgb(0.6, 0.58, 0.68) : undefined, borderWidth: b.stroke || b.kind === 'placeholder' ? (b.sw || 0.75) : 0, borderDashArray: b.kind === 'placeholder' ? [4, 3] : undefined });
+        if (b.blocks && b.blocks.length) await this.renderFixed(pg, b.blocks, x + (b.pad ?? 7.2), y + Hh - (b.padT ?? 3.6), Math.max(10, W - 2 * (b.pad ?? 7.2)));
+      }
+      if (b.rot) pg.pushOperators(L.popGraphicsState());
+      if (b.wrap === 'topBottom' && b.relY !== 'page' && b.relY !== 'margin') this.y = Math.min(this.y, y - 4);
+      else if (b.wrap === 'square' && !this.fixed) (this.zones = this.zones || []).push({ page: pg, top: top, bottom: y - 4, left: x - 6, right: x + W + 6 });
+    }
+    /** lay out blocks into a fixed area of one page (headers, footers, text boxes); returns the height used */
+    async renderFixed(page, blocks, x, yTop, width, { dry = false } = {}) {
+      const save = { page: this.page, y: this.y, ml: this.ml, mr: this.mr, cw: this.cw, m: this.m, fixed: this.fixed, dry: this.dry, paraTop: this.paraTop };
+      this.page = dry ? NOOP_PAGE : page; this.y = yTop; this.ml = this.m = x; this.cw = width; this.mr = this.W - x - width; this.fixed = true; this.dry = dry;
+      try { for (const b of blocks) await this.block(b); return yTop - this.y; }
+      finally { Object.assign(this, save); }
+    }
+    /* text-wrap zone (a square-wrapped floating picture) next to the current position */
+    zoneHere() {
+      if (!this.zones || !this.zones.length || this.fixed) return null;
+      this.zones = this.zones.filter(z => z.page === this.page && z.bottom < this.y);
+      const z = this.zones.find(z2 => z2.top >= this.y - 2 || z2.bottom < this.y); if (!z) return null;
+      const right = z.left > this.ml + this.cw / 2;
+      const cut = right ? this.W - this.mr - z.left : z.right - this.ml;
+      if (this.cw - cut < this.cw / 3) { this.y = z.bottom; this.zones = this.zones.filter(q => q !== z); return null; }
+      return { side: right ? 'right' : 'left', cut };
+    }
+    clearZones() { if (this.zones && this.zones.length) { const lows = this.zones.filter(z => z.page === this.page).map(z => z.bottom); if (lows.length) this.y = Math.min(this.y, ...lows); this.zones = []; } }
+    paraSpacing(b, def) { return { before: b.spaceBefore ?? 0, after: b.spaceAfter ?? def }; }
     async block(b) {
       const o = this.o, base = o.base;
-      if (b.t === 'pagebreak') { this.newPage(); return; }
-      if (b.t === 'h') {
-        const sz = [0, 2.1, 1.7, 1.4, 1.2, 1.05, 1][b.level] * base;
-        this.y -= this.page && this.y < this.H - this.m - 1 ? sz * 0.7 : 0; this.need(sz * 2.4);
-        const lines = await this.lines(b.runs.map(r => ({ ...r, b: true })), this.cw, sz);
-        await this.drawLines(lines, this.m, this.cw, { align: b.align, lh: 1.25, color: o.headColor });
-        if (b.level <= 2 && o.rules !== false) { this.page.drawLine({ start: { x: this.m, y: this.y + sz * 0.1 }, end: { x: this.W - this.m, y: this.y + sz * 0.1 }, thickness: b.level === 1 ? 1.2 : 0.6, color: this.L.rgb(0.8, 0.78, 0.86) }); this.y -= 4; }
-        this.y -= sz * 0.25; return;
+      if (b.t === 'pagebreak') { if (!this.fixed) this.newPage(); return; }
+      if (b.t === 'section') {
+        this.sec = b; const fresh = !this.page || this.y >= this.H - this.mt - 0.5;
+        this.geom(b.size || [this.W, this.H], b.margin || { t: this.mt, r: this.mr, b: this.mb, l: this.ml });
+        if (this.fixed || !this.page) return;
+        if (fresh && !this.dry && this.pages.length && this.pages[this.pages.length - 1].page === this.page) { this.doc.removePage(this.doc.getPageCount() - 1); this.pages.pop(); this.page = null; }
+        else this.newPage();
+        return;
       }
-      if (b.t === 'p' || b.t === 'quote') {
-        const indent = (b.indent || 0) + (b.t === 'quote' ? 16 : 0);
-        const lines = await this.lines(b.runs.map(r => b.t === 'quote' ? { ...r, i: true, color: r.color || [0.35, 0.33, 0.4] } : r), this.cw - indent, base);
-        const top = this.y; const startPage = this.page;
-        await this.drawLines(lines, this.m + indent, this.cw - indent, { align: b.align, bgFn: b.t === 'quote' ? (pg, y, lh) => pg.drawRectangle({ x: this.m + 3, y: y - lh, width: 3, height: lh, color: this.L.rgb(0.75, 0.65, 0.95) }) : null });
-        this.y -= b.tight ? 0 : base * (o.paraGap ?? 0.55); return;
+      if (b.t === 'float') return this.float(b);
+      if (b.t === 'tabline') {
+        if (b.spaceBefore && this.page && this.y < this.H - this.mt - 1) this.y -= b.spaceBefore;
+        const segs = [[]];
+        for (const r of b.runs) String(r.text ?? '').split('\t').forEach((t, i) => { if (i) segs.push([]); if (t || r.field) segs[segs.length - 1].push({ ...r, text: t }); });
+        const laid = []; for (const s of segs) laid.push(s.length ? (await this.lines(s, 10000, base))[0] : null);
+        const real = laid.filter(Boolean); const lhh = Math.max(base * 1.2, ...real.map(l => this.lineHeight(l, b.lh)));
+        this.need(lhh); this.paraTop = this.y;
+        const x0 = this.ml + (b.indL || 0); const baseY = this.y - Math.max(base, ...real.map(l => l.size)) * 0.92;
+        let cx = x0 + (b.firstLine > 0 ? b.firstLine : 0);
+        laid.forEach((ln, i) => {
+          let x = cx, al = 'left';
+          if (i > 0) { const stop = (b.tabs || []).find(t => this.ml + t.pos > cx + 0.5); if (stop) { x = this.ml + stop.pos; al = stop.align; } else x = x0 + Math.ceil((cx - x0 + 1) / 36) * 36; }
+          if (ln) { const w = ln.w; const sx = al === 'center' ? x - w / 2 : al === 'right' ? x - w : x; this.drawLine(this.page, { ...ln, rtl: false, indent: 0 }, sx, w + 0.01, baseY, {}); cx = sx + w; } else cx = x;
+        });
+        this.y -= lhh + (b.spaceAfter ?? 0); return;
+      }
+      if (b.t === 'h') {
+        const sz = (b.size || [0, 2.1, 1.7, 1.4, 1.2, 1.05, 1][b.level] * base);
+        this.y -= this.page && this.y < this.H - this.mt - 1 ? (b.spaceBefore ?? sz * 0.7) : 0; this.need(sz * 2.4);
+        this.paraTop = this.y;
+        const lines = await this.lines(b.runs.map(r => ({ ...r, b: r.b ?? true })), this.cw - (b.indL || 0) - (b.indR || 0), sz);
+        await this.drawLines(lines, this.ml + (b.indL || 0), this.cw - (b.indL || 0) - (b.indR || 0), { align: b.align, lh: b.lh || 1.25, color: o.headColor });
+        if (b.level <= 2 && o.rules !== false && !b.noRule) { this.page.drawLine({ start: { x: this.ml, y: this.y + sz * 0.1 }, end: { x: this.W - this.mr, y: this.y + sz * 0.1 }, thickness: b.level === 1 ? 1.2 : 0.6, color: this.L.rgb(0.8, 0.78, 0.86) }); this.y -= 4; }
+        this.y -= b.spaceAfter ?? sz * 0.25; return;
+      }
+      if (b.t === 'p' || b.t === 'quote' || b.t === 'li' && b.marker) {
+        if (b.spaceBefore && this.page && this.y < this.H - this.mt - 1) this.y -= b.spaceBefore;
+        if (!this.page) this.newPage();
+        let indent = (b.indL || b.indent || 0) + (b.t === 'quote' ? 16 : 0), indR = b.indR || 0;
+        const z = this.zoneHere(); if (z) { if (z.side === 'right') indR = Math.max(indR, z.cut); else indent = Math.max(indent, z.cut); }
+        const first = b.firstLine || 0; // negative = hanging
+        const runs = b.runs.map(r => b.t === 'quote' ? { ...r, i: true, color: r.color || [0.35, 0.33, 0.4] } : r);
+        const w = this.cw - indent - indR;
+        const lines = await this.lines(runs, w, base, { firstIndent: b.marker ? Math.max(first, 0) : first > 0 ? first : 0 });
+        if (first < 0 && !b.marker) { lines.forEach((ln, i) => { if (i === 0) { ln.indent = first; } }); }
+        const lh = b.lh || null;
+        const firstLineH = lines[0] ? this.lineHeight(lines[0], lh) : base;
+        this.need(Math.min(firstLineH * Math.min(2, lines.length), this.H - this.mt - this.mb));
+        this.paraTop = this.y;
+        const startY = this.y, startPage = this.page;
+        let firstFn = null;
+        if (b.marker) {
+          const mk = b.marker;
+          const mr = { ...(b.runs[0] || {}), ...mk.style, text: mk.text, link: null, u: false, s: false, field: null, va: null, bg: null };
+          const ml = (await this.lines([mr], 400, base))[0];
+          firstFn = (pg, baseY, ln0) => { const mx = ln0.rtl ? this.ml + indent + w + 4 : this.ml + indent + first; this.drawLine(pg, { ...ml, rtl: false, indent: 0 }, mx, ml.w + 1, baseY, {}); };
+        }
+        const shade = b.shade ? (pg, y, lh2) => pg.drawRectangle({ x: this.ml + indent - 2, y: y - lh2, width: w + 4, height: lh2, color: this.L.rgb(...b.shade) }) : null;
+        const bgq = b.t === 'quote' ? (pg, y, lh2) => pg.drawRectangle({ x: this.ml + 3, y: y - lh2, width: 3, height: lh2, color: this.L.rgb(0.75, 0.65, 0.95) }) : null;
+        await this.drawLines(lines, this.ml + indent, w, { align: b.align, lh, bgFn: shade || bgq, firstFn });
+        if (b.borderBottom && !this.dry) this.page.drawLine({ start: { x: this.ml + indent, y: this.y - 1 }, end: { x: this.ml + indent + w, y: this.y - 1 }, thickness: b.borderBottom.w || 0.75, color: this.L.rgb(...(b.borderBottom.c || [0, 0, 0])) });
+        if (b.borderTop && !this.dry && startPage === this.page) this.page.drawLine({ start: { x: this.ml + indent, y: startY + 1 }, end: { x: this.ml + indent + w, y: startY + 1 }, thickness: b.borderTop.w || 0.75, color: this.L.rgb(...(b.borderTop.c || [0, 0, 0])) });
+        this.y -= b.spaceAfter != null ? b.spaceAfter : b.tight ? 0 : base * (o.paraGap ?? 0.55); return;
       }
       if (b.t === 'li') {
         const ind = 18 * (b.depth || 0) + 18; const lines = await this.lines(b.runs, this.cw - ind, base);
-        const lineH = (lines[0] ? lines[0].size : base) * o.lh; this.need(lineH);
+        const lineH = (lines[0] ? lines[0].size : base) * o.lh; this.need(lineH); this.paraTop = this.y;
         const f = await this.font({}); const mark = b.task != null ? (b.task ? '[x]' : '[  ]') : b.ordered ? `${b.n}.` : (['•', '–', '·'][(b.depth || 0) % 3]);
-        this.page.drawText(mark, { x: this.m + ind - 6 - f.widthOfTextAtSize(mark, base), y: this.y - base * 0.92, size: base, font: f, color: this.rgb() });
-        await this.drawLines(lines, this.m + ind, this.cw - ind);
+        const rtl = lines[0] && lines[0].rtl;
+        this.page.drawText(mark, { x: rtl ? this.W - this.mr - ind + 6 : this.ml + ind - 6 - f.widthOfTextAtSize(mark, base), y: this.y - base * 0.92, size: base, font: f, color: this.rgb() });
+        if (rtl) { await this.drawLines(lines, this.ml, this.cw - ind); }
+        else await this.drawLines(lines, this.ml + ind, this.cw - ind);
         this.y -= base * 0.18; return;
       }
       if (b.t === 'code') {
         const sz = base * 0.86; const lines = await this.lines([{ text: b.text.replace(/\t/g, '    '), mono: true, pre: true }], this.cw - 16, sz);
         this.y -= 2;
-        await this.drawLines(lines, this.m + 8, this.cw - 16, { lh: 1.35, bgFn: (pg, y, lh) => pg.drawRectangle({ x: this.m, y: y - lh, width: this.cw, height: lh, color: this.L.rgb(0.95, 0.94, 0.97) }) });
+        await this.drawLines(lines, this.ml + 8, this.cw - 16, { lh: 1.35, bgFn: (pg, y, lh) => pg.drawRectangle({ x: this.ml, y: y - lh, width: this.cw, height: lh, color: this.L.rgb(0.95, 0.94, 0.97) }) });
         this.y -= base * 0.7; return;
       }
-      if (b.t === 'hr') { this.need(14); this.y -= 6; this.page.drawLine({ start: { x: this.m, y: this.y }, end: { x: this.W - this.m, y: this.y }, thickness: 0.8, color: this.L.rgb(0.75, 0.75, 0.8) }); this.y -= 10; return; }
+      if (b.t === 'hr') { this.need(14); this.y -= 6; this.page.drawLine({ start: { x: this.ml, y: this.y }, end: { x: this.W - this.mr, y: this.y }, thickness: 0.8, color: this.L.rgb(0.75, 0.75, 0.8) }); this.y -= 10; return; }
       if (b.t === 'img') {
-        let img; try { img = b.type === 'png' ? await this.doc.embedPng(b.bytes) : await this.doc.embedJpg(b.bytes); } catch { return this.block({ t: 'p', runs: [{ text: '[image could not be included]', i: true }] }); }
-        let w = Math.min(this.cw, (b.w || img.width) * 0.75), hh = w * img.height / img.width;
-        const maxH = this.H - 2 * this.m; if (hh > maxH) { hh = maxH; w = hh * img.width / img.height; }
+        this.clearZones(); const img = await this.embedImg(b); if (!img) return this.block({ t: 'p', runs: [{ text: '[image could not be included]', i: true }] });
+        let w = Math.min(this.cw, b.wPt || (b.w || img.width) * 0.75), hh = b.hPt && b.wPt ? b.hPt * w / b.wPt : w * img.height / img.width;
+        const maxH = this.H - this.mt - this.mb; if (hh > maxH) { hh = maxH; w = hh * img.width / img.height; }
         this.need(hh + 6);
-        const x = b.align === 'center' ? this.m + (this.cw - w) / 2 : b.align === 'right' ? this.W - this.m - w : this.m;
-        this.page.drawImage(img, { x, y: this.y - hh, width: w, height: hh }); this.y -= hh + base * 0.6; return;
+        const x = b.align === 'center' ? this.ml + (this.cw - w) / 2 : b.align === 'right' ? this.W - this.mr - w : this.ml + (b.indL || 0);
+        this.page.drawImage(img, { x, y: this.y - hh, width: w, height: hh }); this.y -= hh + (b.spaceAfter ?? base * 0.6); return;
       }
-      if (b.t === 'table') {
-        const rows = b.rows.filter(r => r.length); if (!rows.length) return;
-        const nc = Math.max(...rows.map(r => r.length)); const sz = base * 0.92, pad = 4;
-        const est = new Array(nc).fill(1);
-        for (const r of rows) for (let c = 0; c < r.length; c++) { const t = r[c].runs.map(x => x.text).join(''); est[c] = Math.max(est[c], Math.min(60, t.length)); }
-        const tot = est.reduce((a, b2) => a + b2, 0); const cws = est.map(e => Math.max(36, this.cw * e / tot)); const sc = this.cw / cws.reduce((a, b2) => a + b2, 0); for (let c = 0; c < nc; c++) cws[c] *= sc;
-        this.y -= 4;
-        for (const r of rows) {
-          const cells = []; let rh = 0;
-          for (let c = 0; c < nc; c++) { const cell = r[c] || { runs: [{ text: '' }] }; const lines = await this.lines(cell.runs.map(x => cell.header ? { ...x, b: true } : x), cws[c] - 2 * pad, sz); const hh = lines.reduce((s, l) => s + l.size * 1.3, 0) + 2 * pad; rh = Math.max(rh, hh); cells.push({ lines, header: cell.header }); }
-          this.need(Math.min(rh, this.H - 2 * this.m));
-          let x = this.m; const top = this.y;
-          for (let c = 0; c < nc; c++) {
-            this.page.drawRectangle({ x, y: top - rh, width: cws[c], height: rh, borderColor: this.L.rgb(0.7, 0.68, 0.76), borderWidth: 0.6, color: cells[c].header ? this.L.rgb(0.95, 0.92, 1) : undefined });
-            let yy = top - pad;
-            for (const ln of cells[c].lines) { const base0 = yy - ln.size * 0.92; let cx = x + pad; for (const it of ln.items) { if (it.text.trim()) this.page.drawText(it.text, { x: cx, y: base0, size: it.size, font: it.font, color: this.rgb(it.color) }); cx += it.w; } yy -= ln.size * 1.3; }
-            x += cws[c];
-          }
-          this.y = top - rh;
+      if (b.t === 'table') { this.clearZones(); return this.table(b); }
+    }
+    async cellContent(cell, width, sz) {
+      if (cell.paras) {
+        const out = [];
+        for (const p of cell.paras) {
+          const lines = await this.lines(p.runs.map(x => cell.header ? { ...x, b: true } : x), Math.max(4, width - (p.indL || 0)), p.size || sz);
+          out.push({ lines, p });
         }
-        this.y -= base * 0.7; return;
+        return out;
       }
+      return [{ lines: await this.lines(cell.runs.map(x => cell.header ? { ...x, b: true } : x), width, sz), p: {} }];
+    }
+    async table(b) {
+      const L = this.L, base = this.o.base;
+      const rows = b.rows.filter(r => r.length); if (!rows.length) return;
+      const nc = b.cols ? b.cols.length : Math.max(...rows.map(r => r.reduce((a, c) => a + (c.span || 1), 0))); const sz = b.size || base * 0.92, pad = b.pad ?? 4, padV = b.padV ?? pad;
+      let cws;
+      if (b.cols) { const tot = b.cols.reduce((a, c) => a + c, 0); const sc = tot > this.cw ? this.cw / tot : 1; cws = b.cols.map(c => c * sc); }
+      else {
+        const est = new Array(nc).fill(1);
+        for (const r of rows) for (let c = 0; c < r.length; c++) { const t = (r[c].runs || (r[c].paras || []).flatMap(p => p.runs)).map(x => x.text).join(''); est[c] = Math.max(est[c], Math.min(60, t.length)); }
+        const tot = est.reduce((a, b2) => a + b2, 0); cws = est.map(e => Math.max(36, this.cw * e / tot)); const sc = this.cw / cws.reduce((a, b2) => a + b2, 0); for (let c = 0; c < nc; c++) cws[c] *= sc;
+      }
+      const tw = cws.reduce((a, c) => a + c, 0);
+      const x0 = b.align === 'center' ? this.ml + (this.cw - tw) / 2 : b.align === 'right' ? this.W - this.mr - tw : this.ml + (b.indL || 0);
+      const defB = b.borders === undefined ? { w: 0.6, c: [0.7, 0.68, 0.76] } : b.borders;
+      this.y -= b.spaceBefore ?? 4; if (!this.page) this.newPage();
+      for (const r of rows) {
+        const cells = []; let rh = r.h || 0; let col = 0;
+        for (const cell0 of r) {
+          const cell = cell0 || { runs: [{ text: '' }] }; const span = cell.span || 1;
+          const w = cws.slice(col, col + span).reduce((a, c) => a + c, 0) || 36;
+          const content = cell.vcont ? [] : await this.cellContent(cell, w - 2 * pad, sz);
+          const hh = content.reduce((s, c) => s + c.lines.reduce((a, l) => a + this.lineHeight(l, c.p.lh || 1.3), 0) + (c.p.spaceAfter || 0) + (c.p.spaceBefore || 0), 0) + 2 * padV;
+          if (!cell.vcont) rh = Math.max(rh, hh); cells.push({ cell, content, x: col, w }); col += span;
+        }
+        this.need(Math.min(rh, this.H - this.mt - this.mb));
+        const top = this.y;
+        for (const { cell, content, x: ci, w } of cells) {
+          const x = x0 + cws.slice(0, ci).reduce((a, c) => a + c, 0);
+          const fill = cell.fill || (cell.header && b.borders === undefined ? [0.95, 0.92, 1] : null);
+          if (fill) this.page.drawRectangle({ x, y: top - rh, width: w, height: rh, color: L.rgb(...fill) });
+          const bd = cell.borders || {};
+          const side = (k, a, z) => { const s = bd[k] !== undefined ? bd[k] : (b.bset ? b.bset[k] : defB); if (!s || !s.w) return; this.page.drawLine({ start: a, end: z, thickness: s.w, color: L.rgb(...(s.c || [0, 0, 0])) }); };
+          side('top', { x, y: top }, { x: x + w, y: top }); side('bottom', { x, y: top - rh }, { x: x + w, y: top - rh });
+          side('left', { x, y: top }, { x, y: top - rh }); side('right', { x: x + w, y: top }, { x: x + w, y: top - rh });
+          const contentH = content.reduce((s, c) => s + c.lines.reduce((a, l) => a + this.lineHeight(l, c.p.lh || 1.3), 0) + (c.p.spaceAfter || 0) + (c.p.spaceBefore || 0), 0);
+          let yy = top - padV - (cell.vAlign === 'center' ? (rh - 2 * padV - contentH) / 2 : cell.vAlign === 'bottom' ? rh - 2 * padV - contentH : 0);
+          for (const { lines, p } of content) {
+            yy -= p.spaceBefore || 0;
+            for (let li = 0; li < lines.length; li++) { const ln = lines[li]; const lh = this.lineHeight(ln, p.lh || 1.3); this.drawLine(this.page, ln, x + pad + (p.indL || 0), w - 2 * pad - (p.indL || 0), yy - ln.size * 0.92, { align: p.align || cell.align, last: li === lines.length - 1 }); yy -= lh; }
+            yy -= p.spaceAfter || 0;
+          }
+        }
+        this.y = top - rh;
+      }
+      this.y -= b.spaceAfter ?? base * 0.7;
     }
     async run(blocks) {
-      if (!this.page) this.newPage();
+      await this.ensureKit(P.blocksText(blocks) + (this.o.hfText || ''));
+      if (!this.page && !(blocks[0] && blocks[0].t === 'section')) this.newPage();
       for (const b of blocks) await this.block(b);
+      if (!this.pages.length) this.newPage();
+      const n = this.pages.length;
+      if (this.o.headerFooter) {
+        for (let i = 0; i < n; i++) {
+          const pinfo = this.pages[i]; const sec = pinfo.sec || {}; this.vars = { PAGE: String(i + 1), NUMPAGES: String(n) };
+          const W = pinfo.W, Wsave = this.W, Hsave = this.H; this.W = pinfo.W; this.H = pinfo.H;
+          const firstOfSec = i === 0 || this.pages[i - 1].sec !== pinfo.sec;
+          const pick = kind => { const set = sec[kind] || {}; if (firstOfSec && sec.titlePg) return set.first || null; if (sec.evenOdd && (i + 1) % 2 === 0) return set.even || set.default || null; return set.default || null; };
+          const hd = pick('header'), ft = pick('footer');
+          const width = W - pinfo.ml - pinfo.mr;
+          if (hd && hd.length) await this.renderFixed(pinfo.page, hd, pinfo.ml, pinfo.H - (sec.headerDist ?? 36), width);
+          if (ft && ft.length) { const hh = await this.renderFixed(pinfo.page, ft, pinfo.ml, 1000, width, { dry: true }); await this.renderFixed(pinfo.page, ft, pinfo.ml, (sec.footerDist ?? 36) + hh, width); }
+          this.W = Wsave; this.H = Hsave;
+        }
+      }
       if (this.o.pageNumbers) {
-        const f = await this.font({}); const n = this.pages.length;
-        this.pages.forEach((pg, i) => { const t = `${i + 1} / ${n}`; pg.drawText(t, { x: (this.W - f.widthOfTextAtSize(t, 9)) / 2, y: this.m / 2 - 3, size: 9, font: f, color: this.L.rgb(0.45, 0.45, 0.5) }); });
+        const f = await this.font({});
+        this.pages.forEach(({ page: pg, W }, i) => { const t = `${i + 1} / ${n}`; pg.drawText(t, { x: (W - f.widthOfTextAtSize(t, 9)) / 2, y: this.mb / 2 - 3, size: 9, font: f, color: this.L.rgb(0.45, 0.45, 0.5) }); });
       }
     }
   }
@@ -279,7 +490,7 @@
     c.css = () => `@page{size:${c.paper.value} ${c.orient.value}}`;
     return c;
   };
-  const nonLatinNote = () => h.note('Your text has characters (like Chinese, Arabic, Greek, emoji) that the built-in PDF fonts can’t draw; they become “?”. Use “Print / Save as PDF” instead: it keeps every language.', 'warn');
+  const nonLatinNote = () => h.note('Other alphabets found: the matching Noto fonts are built into the PDF (only the letters you use), so the file is a little bigger. Emoji still show as “?”; use “Print / Save as PDF” for those.', 'ok');
 
   /* ============================ Text to PDF ============================ */
   reg('text-to-pdf', root => {
@@ -295,7 +506,7 @@
       return b;
     };
     const build = async () => P.blocksToPdf(blocks(), { ...s.read(), fam: keep.input.checked ? 'mono' : s.read().fam, title: title.value || name, paraGap: keep.input.checked ? 0 : 0.6 });
-    const refresh = h.debounce(async () => { warn.innerHTML = ''; if (P.hasNonLatin(ta.value + title.value)) warn.append(nonLatinNote()); if (!ta.value.trim() && !title.value.trim()) return; try { await prev.show(await build()); } catch (e) { h.toast(e.message, 'err'); } }, 400);
+    const refresh = h.debounce(async () => { warn.innerHTML = ''; if (P.needsUni(ta.value + title.value)) warn.append(nonLatinNote()); if (!ta.value.trim() && !title.value.trim()) return; try { await prev.show(await build()); } catch (e) { h.toast(e.message, 'err'); } }, 400);
     const go = h.btn('📄 Make PDF', () => h.busy(go, async () => { if (!ta.value.trim()) throw new Error('Type or paste some text first.'); result.show(await build(), name + '.pdf'); }), 'primary');
     const print = h.btn('🖨️ Print / Save as PDF (any language)', () => { if (!ta.value.trim()) return h.toast('Type some text first', 'err'); P.printHTML((title.value ? `<h1>${h.esc(title.value)}</h1>` : '') + `<div style="white-space:pre-wrap;${keep.input.checked ? 'font-family:ui-monospace,monospace' : ''}">${h.esc(ta.value)}</div>`, { title: name, css: s.css() }); });
     root.append(h.drop({ accept: '.txt,.text,.log,.csv,.md,text/*', label: 'Drop a text file (optional)', onFiles: async ([f]) => { ta.value = await f.text(); name = h.baseName(f.name); refresh(); } }),
@@ -359,7 +570,7 @@
     const warn = el('div'); const result = P.resultBox();
     const md2html = () => P.sanitizeHTML(marked.parse(ta.value)).body.innerHTML;
     const build = async () => P.blocksToPdf(await mdBlocks(marked, ta.value), { ...s.read(), title: name });
-    const refresh = h.debounce(async () => { warn.innerHTML = ''; if (P.hasNonLatin(ta.value)) warn.append(nonLatinNote()); html.innerHTML = md2html(); try { await prev.show(await build()); } catch (e) { h.toast(e.message, 'err'); } }, 450);
+    const refresh = h.debounce(async () => { warn.innerHTML = ''; if (P.needsUni(ta.value)) warn.append(nonLatinNote()); html.innerHTML = md2html(); try { await prev.show(await build()); } catch (e) { h.toast(e.message, 'err'); } }, 450);
     const go = h.btn('📄 Make PDF', () => h.busy(go, async () => { if (!ta.value.trim()) throw new Error('Write some Markdown first.'); result.show(await build(), name + '.pdf'); }), 'primary');
     const print = h.btn('🖨️ Print / Save as PDF (any language)', () => P.printHTML(md2html(), { title: name, css: s.css() }));
     root.append(h.drop({ accept: '.md,.markdown,.txt,text/*', label: 'Drop a .md file (or edit the sample below)', onFiles: async ([f]) => { ta.value = await f.text(); name = h.baseName(f.name); refresh(); } }),
@@ -405,6 +616,7 @@
   };
   const mimeOf = (path, b) => b && b[0] === 0x89 && b[1] === 0x50 ? 'image/png' : b && b[0] === 0xFF && b[1] === 0xD8 ? 'image/jpeg' : /\.gif$/i.test(path) ? 'image/gif' : /\.bmp$/i.test(path) ? 'image/bmp' : /\.svg$/i.test(path) ? 'image/svg+xml' : /\.webp$/i.test(path) ? 'image/webp' : /\.tiff?$/i.test(path) ? 'image/tiff' : /\.(emf|wmf)$/i.test(path) ? 'image/x-emf' : 'application/octet-stream';
   const toDataUrl = (bytes, mime) => { let s = ''; for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000)); return `data:${mime};base64,${btoa(s)}`; };
+  P.ox = { XNS, xml, kids, kid, desc, att, relsOf, mimeOf, toDataUrl, parseColor, imageBlock: (src, align) => imageBlock(src, align) };
 
   P.docxToHtml = async bytes => {
     const ff = await h.vendor('fflate'); const zip = ff.unzipSync(bytes);
@@ -495,193 +707,43 @@
   };
 
   reg('docx-to-pdf', root => {
-    let file = null, conv = null;
+    let file = null, conv = null, bytes = null;
     const s = setup({ base: 11, fam: 'serif', margin: 22 }); const result = P.resultBox(); const notes = el('div');
+    const exact = h.check('Use the Word file’s own layout (page size, margins, fonts, headers & footers)', true);
+    const simpleBox = el('div', null, s.node); simpleBox.hidden = true;
+    exact.input.addEventListener('change', () => { simpleBox.hidden = exact.input.checked; });
     const frame = el('iframe', { sandbox: 'allow-same-origin', style: 'width:100%;height:520px;border:2.5px solid var(--line);border-radius:11px;background:#fff', title: 'Preview' });
-    const go = h.btn('📄 Make PDF', () => h.busy(go, async () => {
+    const prev = P.previewer('Page 1 of the PDF');
+    const build = async () => {
+      if (exact.input.checked) { await P.part('office'); const r = await P.docxToPdf(bytes); r.warnings.forEach(w => { if (![...notes.children].some(n => n.textContent === w)) notes.append(h.note(w, 'warn')); }); return r.bytes; }
       const d = new DOMParser().parseFromString(`<body>${conv.html}</body>`, 'text/html'); const blocks = await P.htmlToBlocks(d.body);
-      result.show(await P.blocksToPdf(blocks, { ...s.read(), title: conv.title || h.baseName(file.name) }), h.baseName(file.name) + '.pdf');
-    }), 'primary');
-    const print = h.btn('🖨️ Print / Save as PDF (closer look, any language)', () => P.printHTML(conv.html, { title: h.baseName(file.name), css: s.css() + 'body{font-family:Calibri,Carlito,"Segoe UI",Arial,sans-serif}' }));
-    const opts = h.grid(h.card(el('div', { class: 'mm-toolbody' }, notes, s.node, h.row(go, print),
-      h.note('Best effort: text, headings, bold/italic, colors, lists, tables, links and pictures come across, and the PDF text is selectable. Exact Word layout (columns, text boxes, headers/footers, fonts) can’t be copied by a browser.'))), h.section('What was read from the file', frame));
+      return P.blocksToPdf(blocks, { ...s.read(), title: conv.title || h.baseName(file.name) });
+    };
+    const go = h.btn('📄 Make PDF', () => h.busy(go, async () => { const out = await build(); await prev.show(out); result.show(out, h.baseName(file.name) + '.pdf'); }), 'primary');
+    const print = h.btn('🖨️ Print / Save as PDF (any language)', () => P.printHTML(conv.html, { title: h.baseName(file.name), css: s.css() + 'body{font-family:Calibri,Carlito,"Segoe UI",Arial,sans-serif}' }));
+    const opts = h.grid(h.card(el('div', { class: 'mm-toolbody' }, notes, exact, simpleBox, h.row(go, print),
+      h.note('The PDF follows the Word file: page size and margins, headers and footers (first/odd/even pages, page numbers), fonts sizes and colours, spacing, lists, tables with borders and shading, pictures, floating pictures and text boxes. Text doesn’t flow around floating pictures (they get their own space), charts and SmartArt show as labelled boxes, and fonts are matched to sans, serif or monospace.'), prev)), h.section('What was read from the file', frame));
     opts.hidden = true;
     root.append(h.drop({ accept: '.docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document', label: 'Drop a Word document (.docx)', onFiles: ([f]) => h.busy(null, async () => {
       if (/\.doc$/i.test(f.name)) throw new Error('Old .doc files are not supported. Open it in Word or LibreOffice and save as .docx first.');
-      file = f; conv = await P.docxToHtml(await h.readBytes(f));
+      file = f; bytes = await h.readBytes(f); conv = await P.docxToHtml(bytes);
       frame.srcdoc = `<!DOCTYPE html><html><head><meta charset="utf-8"><style>body{font-family:Calibri,Carlito,Arial,sans-serif;line-height:1.45;padding:14px}img{max-width:100%}table{border-collapse:collapse}td,th{border:1px solid #bbb;padding:3px 6px}.pb{display:block;border-top:2px dashed #ccc;margin:14px 0}</style></head><body>${conv.html}</body></html>`;
       notes.innerHTML = ''; notes.append(h.note(`📄 ${f.name} · ${h.fmtBytes(f.size)} read OK`, 'ok')); conv.warnings.forEach(w => notes.append(h.note(w, 'warn')));
-      if (P.hasNonLatin(conv.html.replace(/<[^>]+>|data:[^"]+/g, ''))) notes.append(nonLatinNote());
+      if (P.needsUni(conv.html.replace(/<[^>]+>|data:[^"]+/g, ''))) notes.append(nonLatinNote());
       opts.hidden = false;
+      try { await prev.show(await build()); } catch (e) { console.warn(e); notes.append(h.note('Preview failed: ' + e.message, 'warn')); }
     }) }), opts, result);
   });
 
-  /* ============================ PPTX ============================ */
-  const EMU = 12700;
-  P.pptxToPdf = async (bytes, { onProgress } = {}) => {
-    const ff = await h.vendor('fflate'); const zip = ff.unzipSync(bytes); const L = await P.lib();
-    const dec = p => zip[p] ? xml(new TextDecoder().decode(zip[p])) : null;
-    const pres = dec('ppt/presentation.xml'); if (!pres) throw new Error('This does not look like a PowerPoint .pptx file.');
-    const sz = desc(pres, 'sldSz')[0]; const SW = +(sz ? sz.getAttribute('cx') : 9144000) / EMU, SH = +(sz ? sz.getAttribute('cy') : 6858000) / EMU;
-    const prels = relsOf(zip, 'ppt/presentation.xml');
-    const slides = desc(pres, 'sldId').map(s => prels[s.getAttributeNS(XNS.r, 'id') || s.getAttribute('r:id')]).filter(Boolean).map(r => r.target);
-    const warnings = new Set();
-    /* theme colors */
-    const theme = {}; const themePath = Object.keys(zip).find(k => /^ppt\/theme\/theme\d+\.xml$/.test(k));
-    if (themePath) { const cs = desc(dec(themePath), 'clrScheme')[0]; if (cs) for (const c of cs.children) { const v = kid(c, 'srgbClr') ? kid(c, 'srgbClr').getAttribute('val') : kid(c, 'sysClr') ? kid(c, 'sysClr').getAttribute('lastClr') : null; if (v) theme[c.localName] = v; } }
-    const schemeMap = { tx1: 'dk1', tx2: 'dk2', bg1: 'lt1', bg2: 'lt2' };
-    const colorOf = n => {
-      if (!n) return null; const s = kid(n, 'srgbClr') || kid(n, 'schemeClr') || kid(n, 'sysClr') || kid(n, 'prstClr'); if (!s) return null;
-      let hex = s.localName === 'srgbClr' ? s.getAttribute('val') : s.localName === 'schemeClr' ? theme[schemeMap[s.getAttribute('val')] || s.getAttribute('val')] : s.localName === 'sysClr' ? s.getAttribute('lastClr') : ({ black: '000000', white: 'FFFFFF', red: 'FF0000' }[s.getAttribute('val')]);
-      if (!hex) return null; let c = parseColor('#' + hex); if (!c) return null;
-      const lm = kid(s, 'lumMod'), lo = kid(s, 'lumOff'), sh = kid(s, 'shade'), ti = kid(s, 'tint');
-      if (lm) c = c.map(x => x * (+lm.getAttribute('val') / 1e5)); if (lo) c = c.map(x => Math.min(1, x + (+lo.getAttribute('val') / 1e5)));
-      if (sh) c = c.map(x => x * (+sh.getAttribute('val') / 1e5)); if (ti) c = c.map(x => x + (1 - x) * (1 - (+ti.getAttribute('val') / 1e5)));
-      const al = kid(s, 'alpha'); return { rgb: c, alpha: al ? +al.getAttribute('val') / 1e5 : 1 };
-    };
-    const xfrmOf = sp => { const x = desc(sp, 'xfrm')[0]; if (!x) return null; const off = kid(x, 'off'), ext = kid(x, 'ext'); if (!off || !ext) return null; return { x: +off.getAttribute('x'), y: +off.getAttribute('y'), w: +ext.getAttribute('cx'), h: +ext.getAttribute('cy') }; };
-    const phOf = sp => { const ph = desc(sp, 'ph')[0]; return ph ? { type: ph.getAttribute('type') || 'body', idx: ph.getAttribute('idx') } : null; };
-    const findPh = (docx, ph) => { if (!docx || !ph) return null; for (const sp of desc(docx, 'sp')) { const p2 = phOf(sp); if (!p2) continue; if ((ph.idx != null && p2.idx === ph.idx) || (p2.type === ph.type) || (ph.type === 'ctrTitle' && p2.type === 'title') || (ph.type === 'subTitle' && p2.type === 'body')) return sp; } return null; };
-    const doc = await L.PDFDocument.create(); const fl = new Flow(L, doc, { size: [SW, SH], margin: 0 });
-    const imgCache = {};
-    const embedImg = async (path) => {
-      if (imgCache[path] !== undefined) return imgCache[path];
-      const data = zip[path]; if (!data) return (imgCache[path] = null);
-      const mime = mimeOf(path, data); let img = null;
-      try {
-        if (mime === 'image/png') img = await doc.embedPng(data); else if (mime === 'image/jpeg') img = await doc.embedJpg(data);
-        else if (mime === 'image/x-emf' || mime === 'image/tiff') warnings.add('Some pictures use EMF/WMF/TIFF formats that browsers can’t draw and were skipped.');
-        else { const im = await h.loadImage(new Blob([data], { type: mime })); const { c, ctx } = h.canvas(im.naturalWidth || 800, im.naturalHeight || 600); ctx.drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(im.src); img = await doc.embedPng(new Uint8Array(await (await h.toBlob(c, 'image/png')).arrayBuffer())); }
-      } catch { warnings.add('A picture could not be read and was skipped.'); }
-      return (imgCache[path] = img);
-    };
-    for (let si = 0; si < slides.length; si++) {
-      onProgress && onProgress(si + 1, slides.length);
-      const path = slides[si]; const sd = dec(path); if (!sd) continue; const srels = relsOf(zip, path);
-      const layoutRel = Object.values(srels).find(r => /slideLayout/.test(r.type)); const lay = layoutRel ? dec(layoutRel.target) : null;
-      const lrels = layoutRel ? relsOf(zip, layoutRel.target) : {}; const masterRel = Object.values(lrels).find(r => /slideMaster/.test(r.type)); const mas = masterRel ? dec(masterRel.target) : null;
-      const page = doc.addPage([SW, SH]); fl.page = page;
-      /* text defaults from the master */
-      const defSize = (phType, lvl) => { const ts = mas && desc(mas, 'txStyles')[0]; const st = ts && kid(ts, phType === 'title' || phType === 'ctrTitle' ? 'titleStyle' : ['body', 'subTitle', 'obj'].includes(phType) || phType == null ? 'bodyStyle' : 'otherStyle'); const lp = st && kid(st, `lvl${(lvl || 0) + 1}pPr`); const dr = lp && kid(lp, 'defRPr'); const v = dr && dr.getAttribute('sz'); return v ? +v / 100 : (phType === 'title' || phType === 'ctrTitle' ? 40 : 18); };
-      /* background */
-      const bgOf = d => { const bg = d && desc(d, 'bg')[0]; if (!bg) return null; const pr = kid(bg, 'bgPr'); if (pr) { const sf = kid(pr, 'solidFill'); if (sf) return { color: colorOf(sf) }; const bf = kid(pr, 'blipFill'); if (bf) return { blip: desc(bf, 'blip')[0], d }; const gf = kid(pr, 'gradFill'); if (gf) { const g0 = desc(gf, 'gs')[0]; if (g0) return { color: colorOf(g0) }; } } const ref = kid(bg, 'bgRef'); if (ref) return { color: colorOf(ref) }; return null; };
-      const bg = bgOf(sd) || bgOf(lay) || bgOf(mas);
-      const defColor = bg && bg.color && bg.color.rgb.reduce((a, b2) => a + b2, 0) <= 1.5 ? [1, 1, 1] : (theme.dk1 ? parseColor('#' + theme.dk1) : [0, 0, 0]);
-      if (bg && bg.color) page.drawRectangle({ x: 0, y: 0, width: SW, height: SH, color: L.rgb(...bg.color.rgb) });
-      else if (bg && bg.blip) { const relsFor = bg.d === sd ? srels : bg.d === lay ? lrels : (masterRel ? relsOf(zip, masterRel.target) : {}); const r = relsFor[bg.blip.getAttributeNS(XNS.r, 'embed')]; const img = r && await embedImg(r.target); if (img) page.drawImage(img, { x: 0, y: 0, width: SW, height: SH }); }
-      /* master + layout pictures (logos, decorations) that aren't placeholders */
-      const drawTree = async (tree, rels, tf, isLayer) => {
-        for (const n of tree.children) {
-          const ln = n.localName;
-          if (ln === 'grpSp') {
-            const gx = desc(kid(n, 'grpSpPr'), 'xfrm')[0]; let t2 = tf;
-            if (gx) { const off = kid(gx, 'off'), ext = kid(gx, 'ext'), co = kid(gx, 'chOff'), ce = kid(gx, 'chExt'); if (off && ext && co && ce) { const sx = (+ext.getAttribute('cx') || 1) / (+ce.getAttribute('cx') || 1), sy = (+ext.getAttribute('cy') || 1) / (+ce.getAttribute('cy') || 1); const ox = +off.getAttribute('x'), oy = +off.getAttribute('y'), cx = +co.getAttribute('x'), cy = +co.getAttribute('y'); t2 = r => tf({ x: ox + (r.x - cx) * sx, y: oy + (r.y - cy) * sy, w: r.w * sx, h: r.h * sy }); } }
-            await drawTree(n, rels, t2, isLayer); continue;
-          }
-          if (!['sp', 'pic', 'cxnSp', 'graphicFrame'].includes(ln)) continue;
-          const ph = phOf(n); if (isLayer && ph) continue;
-          let xf = xfrmOf(ln === 'graphicFrame' ? n : (kid(n, 'spPr') || n)) || (ln === 'graphicFrame' ? xfrmOf(n) : null);
-          if (!xf && ph) { const lsp = findPh(lay, ph) || findPh(mas, ph); xf = lsp ? xfrmOf(kid(lsp, 'spPr') || lsp) : null; if (!xf && lsp) { const msp = findPh(mas, ph); xf = msp ? xfrmOf(kid(msp, 'spPr') || msp) : null; } }
-          if (!xf) continue;
-          const r = tf(xf); const X = r.x / EMU, Y = r.y / EMU, Wd = r.w / EMU, Ht = r.h / EMU; const pdfY = SH - Y - Ht;
-          const spPr = kid(n, 'spPr');
-          if (ln === 'pic') {
-            const blip = desc(n, 'blip')[0]; const rel = blip && rels[blip.getAttributeNS(XNS.r, 'embed')];
-            const img = rel && await embedImg(rel.target); if (img) page.drawImage(img, { x: X, y: pdfY, width: Wd, height: Ht });
-            continue;
-          }
-          if (ln === 'graphicFrame') {
-            const tbl = desc(n, 'tbl')[0]; if (!tbl) { if (desc(n, 'chart').length) warnings.add('Charts are drawn as empty boxes (chart data is not rendered).'); continue; }
-            const cols = desc(tbl, 'gridCol').map(g => +g.getAttribute('w') / EMU); const rowsEl = kids(tbl, 'tr'); let yy = Y;
-            for (const tr of rowsEl) {
-              const rh = +tr.getAttribute('h') / EMU; let xx = X;
-              const cells = kids(tr, 'tc');
-              for (let ci = 0; ci < cells.length; ci++) {
-                const cw = cols[ci] || Wd / cells.length; const tcPr = kid(cells[ci], 'tcPr'); const fill = tcPr && colorOf(kid(tcPr, 'solidFill'));
-                page.drawRectangle({ x: xx, y: SH - yy - rh, width: cw, height: rh, borderColor: L.rgb(.6, .6, .6), borderWidth: .5, color: fill ? L.rgb(...fill.rgb) : undefined });
-                await drawText(kid(cells[ci], 'txBody'), { x: xx, y: yy, w: cw, h: rh }, null, 14);
-                xx += cw;
-              }
-              yy += rh;
-            }
-            continue;
-          }
-          /* shape fill / outline */
-          const geom = spPr && desc(spPr, 'prstGeom')[0]; const prst = geom ? geom.getAttribute('prst') : 'rect';
-          const fill = spPr && kid(spPr, 'solidFill') ? colorOf(kid(spPr, 'solidFill')) : (spPr && kid(spPr, 'noFill') ? null : (desc(n, 'fillRef')[0] && !kid(spPr || n, 'noFill') && ln === 'sp' && !ph && !desc(n, 'txBody').length ? colorOf(desc(n, 'fillRef')[0]) : null));
-          const lnEl = spPr && kid(spPr, 'ln'); const stroke = lnEl && !kid(lnEl, 'noFill') ? colorOf(kid(lnEl, 'solidFill')) : null; const sw = lnEl && lnEl.getAttribute('w') ? +lnEl.getAttribute('w') / EMU : 1;
-          if (ln === 'cxnSp' || prst === 'line' || prst === 'straightConnector1') { if (stroke || ln === 'cxnSp') { const xf2 = desc(spPr, 'xfrm')[0]; const fh = xf2 && xf2.getAttribute('flipH') === '1', fv = xf2 && xf2.getAttribute('flipV') === '1'; page.drawLine({ start: { x: fh ? X + Wd : X, y: fv ? pdfY : pdfY + Ht }, end: { x: fh ? X : X + Wd, y: fv ? pdfY + Ht : pdfY }, thickness: sw, color: stroke ? L.rgb(...stroke.rgb) : L.rgb(0, 0, 0) }); } continue; }
-          if (fill || stroke) {
-            const o = { color: fill ? L.rgb(...fill.rgb) : undefined, opacity: fill ? fill.alpha : undefined, borderColor: stroke ? L.rgb(...stroke.rgb) : undefined, borderWidth: stroke ? sw : 0 };
-            if (prst === 'ellipse') page.drawEllipse({ x: X + Wd / 2, y: pdfY + Ht / 2, xScale: Wd / 2, yScale: Ht / 2, ...o }); else page.drawRectangle({ x: X, y: pdfY, width: Wd, height: Ht, ...o });
-          }
-          if (prst !== 'rect' && prst !== 'ellipse' && prst !== 'roundRect' && (fill || stroke)) warnings.add('Some special shapes (arrows, stars…) are drawn as simple boxes.');
-          const xr = desc(spPr, 'xfrm')[0]; if (xr && xr.getAttribute('rot') && +xr.getAttribute('rot') % 21600000) warnings.add('Rotated shapes are shown unrotated.');
-          await drawText(kid(n, 'txBody'), { x: X, y: Y, w: Wd, h: Ht }, ph, null, n);
-        }
-      };
-      const drawText = async (tb, box, ph, forceSize, sp) => {
-        if (!tb) return;
-        const bp = kid(tb, 'bodyPr'); const ins = k => bp && bp.getAttribute(k) != null ? +bp.getAttribute(k) / EMU : (k === 'lIns' || k === 'rIns' ? 7.2 : 3.6);
-        const anchor = (bp && bp.getAttribute('anchor')) || (ph && (ph.type === 'ctrTitle' || ph.type === 'title') ? (ph.type === 'ctrTitle' ? 'b' : 'ctr') : 't');
-        const fit = bp && kid(bp, 'normAutofit'); let scale = fit && fit.getAttribute('fontScale') ? +fit.getAttribute('fontScale') / 1e5 : 1;
-        const x0 = box.x + ins('lIns'), w = Math.max(10, box.w - ins('lIns') - ins('rIns'));
-        const paras = [];
-        let autoN = 0;
-        for (const p of kids(tb, 'p')) {
-          const pPr = kid(p, 'pPr'); const lvl = +(pPr && pPr.getAttribute('lvl') || 0); const algn = pPr && pPr.getAttribute('algn');
-          const runs = [];
-          for (const r of p.children) {
-            if (r.localName === 'br') { runs.push({ text: '\n' }); continue; }
-            if (r.localName !== 'r' && r.localName !== 'fld') continue;
-            const rp = kid(r, 'rPr'); const t = kid(r, 't'); if (!t) continue;
-            const szv = rp && rp.getAttribute('sz'); const col = rp ? colorOf(kid(rp, 'solidFill')) : null;
-            runs.push({ text: t.textContent, b: rp && rp.getAttribute('b') === '1', i: rp && rp.getAttribute('i') === '1', u: rp && rp.getAttribute('u') && rp.getAttribute('u') !== 'none', s: rp && /sngStrike|dblStrike/.test(rp.getAttribute('strike') || ''), size: (forceSize || (szv ? +szv / 100 : defSize(ph && ph.type, lvl))) * scale, color: col ? col.rgb : defColor });
-          }
-          const sizeHere = runs.find(r => r.size) ? runs.find(r => r.size).size : defSize(ph && ph.type, lvl) * scale;
-          let bullet = null;
-          const isBody = ph && ['body', 'obj'].includes(ph.type) || (!ph && false);
-          if (pPr && kid(pPr, 'buChar')) bullet = kid(pPr, 'buChar').getAttribute('char') || '•';
-          else if (pPr && kid(pPr, 'buAutoNum')) bullet = (++autoN) + '.';
-          else if (isBody && !(pPr && kid(pPr, 'buNone')) && runs.some(r => r.text.trim())) bullet = '•';
-          if (bullet && !/^[\x20-\x7e•–—]$/.test(bullet) && !/^\d+\.$/.test(bullet)) bullet = '•';
-          paras.push({ runs: runs.length ? runs : [{ text: ' ', size: sizeHere }], align: algn === 'ctr' ? 'center' : algn === 'r' ? 'right' : 'left', lvl, bullet, size: sizeHere });
-        }
-        const laid = [];
-        for (const p of paras) { const ind = p.lvl * 22 + (p.bullet ? 18 : 0); const lines = await fl.lines(p.runs, Math.max(10, w - ind), p.size); laid.push({ p, lines, ind }); }
-        let total = laid.reduce((s, l) => s + l.lines.reduce((a, ln) => a + ln.size * 1.15, 0) + l.p.size * 0.25, 0);
-        const avail = box.h - ins('tIns') - ins('bIns');
-        let y = anchor === 'ctr' ? box.y + ins('tIns') + Math.max(0, (avail - total) / 2) : anchor === 'b' ? box.y + box.h - ins('bIns') - total : box.y + ins('tIns');
-        for (const { p, lines, ind } of laid) {
-          let first = true;
-          for (const ln of lines) {
-            const lh = ln.size * 1.15; const base = SH - (y + ln.size * 0.92);
-            let cx = x0 + ind + (p.align === 'center' ? (w - ind - ln.w) / 2 : p.align === 'right' ? (w - ind - ln.w) : 0);
-            if (first && p.bullet) { const f0 = await fl.font({}); page.drawText(P.ansi(p.bullet), { x: x0 + ind - 16, y: base, size: ln.size, font: f0, color: L.rgb(...((ln.items[0] && ln.items[0].color) || [0, 0, 0])) }); }
-            for (const it of ln.items) { if (it.text.trim()) page.drawText(it.text, { x: cx, y: base, size: it.size, font: it.font, color: L.rgb(...(it.color || [0, 0, 0])) }); if (it.u) page.drawLine({ start: { x: cx, y: base - it.size * .12 }, end: { x: cx + it.w, y: base - it.size * .12 }, thickness: it.size / 18, color: L.rgb(...(it.color || [0, 0, 0])) }); cx += it.w; }
-            y += lh; first = false;
-          }
-          y += p.size * 0.25;
-        }
-      };
-      const idt = r => r;
-      if (mas) { const t = desc(mas, 'spTree')[0]; if (t) await drawTree(t, relsOf(zip, masterRel.target), idt, true); }
-      if (lay) { const t = desc(lay, 'spTree')[0]; if (t) await drawTree(t, lrels, idt, true); }
-      const tree = desc(sd, 'spTree')[0]; if (tree) await drawTree(tree, srels, idt, false);
-    }
-    if (!slides.length) throw new Error('No slides were found in this file.');
-    const core = dec('docProps/core.xml'); const title = core && desc(core, 'title')[0] ? desc(core, 'title')[0].textContent : ''; if (title) doc.setTitle(title);
-    return { bytes: await doc.save(), count: slides.length, warnings: [...warnings] };
-  };
-
+  /* ============================ PPTX (renderer lives in pdf-office.js) ============================ */
   reg('pptx-to-pdf', root => {
     const result = P.resultBox(); const prev = P.previewer('First slide'); const notes = el('div');
-    const card = h.grid(h.card(el('div', { class: 'mm-toolbody' }, notes, h.note('Each slide becomes one page at the slide’s own size. Text boxes, pictures, simple shapes, tables and backgrounds are placed where they sit on the slide. Animations, charts, SmartArt and fancy effects are left out, and fonts are swapped for standard ones.'))), h.card(prev));
+    const card = h.grid(h.card(el('div', { class: 'mm-toolbody' }, notes, h.note('Each slide becomes one page at the slide’s own size, with its background, theme colours, text boxes (fonts sizes, colours, alignment, bullets), pictures, shapes (rotated, rounded, arrows, lines), groups, tables and SmartArt drawings. Charts show as labelled boxes; animations, shadows and 3-D effects are left out; fonts are matched to sans, serif or monospace.'))), h.card(prev));
     card.hidden = true;
     root.append(h.drop({ accept: '.pptx,application/vnd.openxmlformats-officedocument.presentationml.presentation', label: 'Drop a PowerPoint file (.pptx)', onFiles: ([f]) => h.busy(null, async () => {
       if (/\.ppt$/i.test(f.name)) throw new Error('Old .ppt files are not supported. Save it as .pptx first.');
       notes.innerHTML = ''; notes.append(el('div', { class: 'mm-loading' }, '🪄 Converting slides…')); card.hidden = false;
-      const r = await P.pptxToPdf(await h.readBytes(f), { onProgress: (i, n) => { notes.firstChild.textContent = `🪄 Slide ${i} of ${n}…`; } });
+      await P.part('office'); const r = await P.pptxToPdf(await h.readBytes(f), { onProgress: (i, n) => { notes.firstChild.textContent = `🪄 Slide ${i} of ${n}…`; } });
       notes.innerHTML = ''; notes.append(h.note(`✅ ${r.count} slide${r.count === 1 ? '' : 's'} converted`, 'ok')); r.warnings.forEach(w => notes.append(h.note(w, 'warn')));
       await prev.show(r.bytes); result.show(r.bytes, h.baseName(f.name) + '.pdf');
     }) }), card, result);
