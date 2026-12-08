@@ -33,8 +33,17 @@ function cleanHost(input) {
   return host;
 }
 
+// OpenStreetMap's own tile servers block requests without a Referer (downloaded and sealed apps
+// send none), so map tiles come from CARTO. Keep in step with fixTiles in js/preview.js.
+function fixTiles(html) {
+  return String(html || '')
+    .replace(/https:\/\/(?:\{s\}\.|[abc]\.)?tile\.openstreetmap\.org\/\{z\}\/\{x\}\/\{y\}\.png/g, 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png')
+    .replace(/(©|&copy;)\s*OpenStreetMap contributors(?![^<'"]*CARTO)/g, '$1 OpenStreetMap contributors © CARTO');
+}
+
 // Swaps asset:photo1 ... for the real pictures, for downloads, exports and the teacher's views.
 async function inlineAssets(env, projectId, html) {
+  html = fixTiles(html);
   if (!html || !html.includes('asset:')) return html;
   const rows = (await env.DB.prepare('SELECT name, media_type, data FROM assets WHERE project_id = ?').bind(projectId).all()).results;
   const map = Object.fromEntries(rows.map(r => [r.name, `data:${r.media_type};base64,${r.data}`]));

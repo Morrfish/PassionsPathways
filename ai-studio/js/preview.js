@@ -6,7 +6,7 @@
 const MAP_SOURCES = {
   script: ['https://unpkg.com/leaflet@1.9.4/'],
   style: ['https://unpkg.com/leaflet@1.9.4/'],
-  img: ['https://tile.openstreetmap.org', 'https://unpkg.com/leaflet@1.9.4/'],
+  img: ['https://*.basemaps.cartocdn.com', 'https://unpkg.com/leaflet@1.9.4/'],
   frame: ['https://maps.google.com', 'https://www.google.com'],
 };
 
@@ -34,9 +34,18 @@ function csp(net = {}) {
 const CATCH = '<script>(function(){function s(m,l){try{parent.postMessage({aiStudioError:String(m).slice(0,300),line:l||0},"*")}catch(e){}}'
   + 'addEventListener("error",function(e){s(e.message,e.lineno)});addEventListener("unhandledrejection",function(e){s(e.reason&&e.reason.message||e.reason,0)})})()</script>';
 
+// OpenStreetMap's own tile servers refuse requests from the sealed preview (no Referer), so
+// map tiles come from CARTO (same OpenStreetMap data, free, no key). Apps written for
+// tile.openstreetmap.org are switched over here. Keep in step with fixTiles in worker/src/index.js.
+export function fixTiles(html) {
+  return String(html || '')
+    .replace(/https:\/\/(?:\{s\}\.|[abc]\.)?tile\.openstreetmap\.org\/\{z\}\/\{x\}\/\{y\}\.png/g, 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png')
+    .replace(/(©|&copy;)\s*OpenStreetMap contributors(?![^<'"]*CARTO)/g, '$1 OpenStreetMap contributors © CARTO');
+}
+
 export function lockDown(html, net) {
   const meta = `<meta http-equiv="Content-Security-Policy" content="${csp(net)}">` + CATCH;
-  const src = String(html || '');
+  const src = net && net.maps ? fixTiles(html) : String(html || '');
   if (/<head[^>]*>/i.test(src)) return src.replace(/<head[^>]*>/i, m => m + meta);
   if (/<html[^>]*>/i.test(src)) return src.replace(/<html[^>]*>/i, m => m + '<head>' + meta + '</head>');
   return '<!doctype html><html><head>' + meta + '</head><body>' + src + '</body></html>';
