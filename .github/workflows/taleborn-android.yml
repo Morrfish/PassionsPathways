@@ -9,7 +9,7 @@ name: Taleborn Android
 on:
   workflow_dispatch:
   push:
-    branches: [main, 'claude/project-thread-i0ro3s', 'claude/project-thread-ifikbm']
+    branches: [main]
     paths:
       - 'taleborn/game/**'
       - 'taleborn/assets/**'

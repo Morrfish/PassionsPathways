@@ -54,9 +54,9 @@ Then, after the Grand Champion, the myth turns out to be true (Section 12).
 ## 2. How the Adventure Flows
 
 1. **Prologue Village:** pick 1 of 6 starters (one from each Realm). The rival, **Sage**, picks the starter whose genre type beats yours.
-2. **Open world:** the six Realms ring the hub like a hexagon. Realm 1 is your starter's home and opens first. After its 2nd badge, the roads to the two neighboring Realms open, and so on.
+2. **Open world:** the six Realms ring the hub like a hexagon. Realm 1 is your starter's home and opens first. After its 2nd badge, the roads to the two neighboring Realms open, and so on. *(In the game the Rift Gate opens the Realms in a fixed order instead: Sakuraden, Capeworth, Toonvale, Pantheos, Respawn Reach, Hollowmere, each one after the last Realm's Taleshard.)*
 3. **Each Realm** has 4 **Chapter Masters** (gym leaders), a Redactor Admin hideout, a Paragon Egg quest, and a Sovereign Trial.
-4. **24 Chapter Seals** (badges) in total. Wild Echo levels scale with how many seals you hold, so you can do the Realms in many orders.
+4. **24 Chapter Seals** (badges) in total. Wild Echo levels are fixed per Realm and climb along the Realm ladder (each Realm's build note gives its levels), because the game opens the Realms in a fixed order.
 5. **The Grand Anthology** (the league): beat the 6 **Realm Champions** in a row, then the **Grand Champion**.
 6. **Post-game, part 1:** after the Grand Champion, a red beam shoots into the sky and **The Midnight Marquee** rises. Ride the Night Ferry up to it (Section 12).
 7. **Post-game, part 2:** gather all 14 Sovereigns to summon **Quillion, the First Storyteller**.

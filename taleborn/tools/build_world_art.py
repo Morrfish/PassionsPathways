@@ -1413,6 +1413,8 @@ def describe(name, lines, limit=2):
 
 def footprint(name):
     n = name.lower()
+    if n == "fountain of first words":
+        return 4, 3, 1  # the big 4 x 3 fountain filling the middle of Quill Square (maps.js, 2026-12-03)
     if re.search(r"tower|spire|lighthouse|clocktower|bell spire|obelisk", n):
         return 4, 3, 6
     if re.search(r"castle|palace|pyramid|ziggurat|cathedral|stadium|anthology", n):
@@ -1451,7 +1453,7 @@ def STD_BUILDINGS(code):
                ("The Bindery", "Prologue Village", "Old Spine's bookbinding workshop, a brown-roofed cottage with book-press machinery"),
                ("Sage's house", "Prologue Village", "Sage and Lexa's family home, purple roof, a trophy glinting in the window"),
                ("Rift Gate", "Prologue Village", "a tall stone arch with seven sockets in an arc (six glow, the seventh is dark red), a swirling white-pink portal between its pillars"),
-               ("Fountain of First Words", "Quill Square", "a round stone fountain whose water sparkles like ink"),
+               ("Fountain of First Words", "Quill Square", "a big round stone fountain filling the middle of the square (4 tiles wide, 3 deep), a wide basin with a tall center spout whose water sparkles like ink"),
                ("Story Stones", "south of the village", "a small circle of standing stones where kids play"),
                ("Barter Bea's trade cart", "Rift Gate", "a colorful trader's cart with a canopy")] + std[2:5]
     return std

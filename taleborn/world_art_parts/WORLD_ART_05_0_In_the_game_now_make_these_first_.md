@@ -173,7 +173,7 @@ Everything below is what the game draws **today** (Prologue Village, Sakuraden, 
 | Title screen | UI-37, UI-38, UI-39 |
 | Save slots and options | UI-33, UI-34 |
 | Journal / Training Scroll | UI-06, UI-31 |
-| Grandpa's six-page starter picker and the lab trio picker | UI-14 (pages), UI-42 |
+| Grandpa's six-page starter picker and the lab trio picker | UI-46 to UI-55 (one themed card per element) |
 | Battle hits, faint, level-up, heal, stat changes | FX-HIT, FX-FAINT, FX-LEVELUP, FX-HEAL, FX-STAT, FX-<TYPE> |
 | Evolution | FX-ASCEND + SP-ALL-02 |
 | Rift travel | FX-RIFT |
