@@ -188,7 +188,11 @@
       else { ctx.save(); ctx.fillStyle = linGrad(ctx, half.x, half.y, half.w, half.h, S.angle, [S.c2, S.accent]); ctx.fillRect(half.x, half.y, half.w, half.h); ctx.fillStyle = 'rgba(255,255,255,.55)'; ctx.font = `700 ${unit * 0.05}px system-ui,sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('📷 add a photo', half.x + half.w / 2, half.y + half.h / 2); ctx.restore(); }
       const pad = unit * 0.07;
       textArea = portrait ? { x: pad, y: H * 0.5 + pad, w: W - 2 * pad, h: H * 0.5 - 2 * pad } : { x: W * 0.5 + pad, y: pad, w: W * 0.5 - 2 * pad, h: H - 2 * pad };
-      if (P.box && !portrait) { textArea.y = Math.max(textArea.y, P.box.y); textArea.h = Math.min(textArea.h, P.box.h); }
+      if (P.box && S.preset !== 'custom') {
+        const b = P.box, x0 = Math.max(textArea.x, b.x), y0 = Math.max(textArea.y, b.y), x1 = Math.min(textArea.x + textArea.w, b.x + b.w), y1 = Math.min(textArea.y + textArea.h, b.y + b.h);
+        if (x1 - x0 > b.w * 0.3 && y1 - y0 > b.h * 0.25) textArea = { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
+        else textArea = portrait ? { x: b.x, y: b.y + b.h * 0.5, w: b.w, h: b.h * 0.5 } : { x: b.x + b.w * 0.5, y: b.y, w: b.w * 0.5, h: b.h };
+      }
     } else paintBg(0, 0, W, H, kind);
 
     // ---- text stack

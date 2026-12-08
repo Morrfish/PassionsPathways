@@ -618,15 +618,15 @@
     let f = null, doc = null;
     const ranges = h.input({ placeholder: 'e.g. 2-4, 9, last' });
     const info = el('div', { class: 'mm-muted' });
-    const thr = h.range({ min: 0, max: 3, step: 0.1, value: 0.5 });
+    const thr = h.range({ min: 0, max: 1, step: 0.01, value: 0.05 });
     const result = P.resultBox();
     const upd = () => { if (!doc) return; try { const p = [...new Set(P.parsePages(ranges.value, doc.getPageCount()))]; info.textContent = p.length ? `Removing ${p.length} page(s): ${P.rangeText(p)} · ${doc.getPageCount() - p.length} will stay.` : 'Type the pages to remove.'; } catch (e) { info.textContent = '⚠️ ' + e.message; } };
     ranges.oninput = upd;
     const detect = h.btn('🔍 Find blank pages for me', () => h.busy(detect, async () => {
       const pdf = await P.openJs(f.bytes); const blank = [];
       for (let i = 1; i <= pdf.numPages; i++) {
-        const c = await P.renderFit(pdf, i, 160); const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
-        let ink = 0; for (let k = 0; k < d.length; k += 4) if (d[k] + d[k + 1] + d[k + 2] < 690) ink++;
+        const c = await P.renderFit(pdf, i, 400); const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
+        let ink = 0; for (let k = 0; k < d.length; k += 4) if (d[k] + d[k + 1] + d[k + 2] < 600) ink++;
         if (ink / (c.width * c.height) * 100 <= +thr.value) blank.push(i);
       }
       pdf.destroy();

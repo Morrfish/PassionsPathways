@@ -2141,7 +2141,7 @@
         preview.innerHTML = svg; const sv = preview.querySelector('svg'); sv.style.maxWidth = '100%'; sv.style.height = 'auto';
         if (B.warnMsg) msg.append(H.note('⚠️ ' + B.warnMsg, 'warn'));
         else if (B.value && data.value.replace(/[\s-]/g, '').length === B.value.length) msg.append(H.note('✅ Check digit is correct.', 'ok'));
-        facts.append(stats([['Encoded', B.value || B.text.replace(/^\*|\*$/g, '')], ['Check ' + (typeSel.value === 'code128' ? 'value' : 'digit'), B.check ?? 'none'], ['Width', B.bits.length + ' modules']]));
+        facts.append(stats([['Encoded', B.value || B.text.replace(/^\*|\*$/g, '')], ['Check ' + (typeSel.value === 'code128' ? 'value' : 'digit'), B.check ?? 'none'], ['Width (modules)', B.bits.length]]));
       } catch (e) { svg = ''; preview.innerHTML = ''; msg.append(H.note(e.message, 'warn')); }
     };
     typeSel.onchange = () => { data.value = BC_TYPES[typeSel.value].def; run(); };

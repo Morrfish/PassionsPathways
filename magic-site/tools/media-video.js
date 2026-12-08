@@ -102,6 +102,7 @@
     const fmt = h.select(mimes, (mimes.find(m => cfg.preferMp4 ? /mp4/.test(m[0]) : /webm/.test(m[0])) || mimes[0])[0]);
     const quality = h.select(QUALITY, cfg.quality || 'high');
     const fps = h.select([['30', '30 fps'], ['24', '24 fps'], ['60', '60 fps'], ['15', '15 fps']], '30');
+    ctx.preview = preview;
     const ctl = cfg.controls ? cfg.controls(h, ctx) : { el: null, get: () => ({}) };
     const prog = progress(h); const live = h.el('div', { style: 'position:relative' });
     const result = h.el('div');
@@ -155,7 +156,7 @@
       const a = h.input({ value: '0:00.00', style: 'max-width:130px' }), b = h.input({ value: '', style: 'max-width:130px' });
       const len = h.el('div', { class: 'mm-muted', style: 'font-weight:700' });
       const upd = () => { const s = parseTime(a.value) || 0, e = parseTime(b.value); len.textContent = isFinite(e) && e > s ? 'Clip length: ' + fmtTime(e - s) : 'Set an end time after the start.'; };
-      const prevV = () => document.querySelector('.mm-toolbody video');
+      const prevV = () => ctx.preview;
       const setA = h.btn('⬅ Start = current frame', () => { const v = prevV(); if (v) { a.value = fmtTime(v.currentTime); upd(); } }, 'small');
       const setB = h.btn('End = current frame ➡', () => { const v = prevV(); if (v) { b.value = fmtTime(v.currentTime); upd(); } }, 'small');
       const play = h.btn('▶ Preview the clip', () => { const v = prevV(); if (!v) return; const s = parseTime(a.value) || 0, e = parseTime(b.value) || ctx.dur; v.currentTime = s; v.play(); const chk = () => { if (v.currentTime >= e) v.pause(); else if (!v.paused) requestAnimationFrame(chk); }; requestAnimationFrame(chk); }, 'small');

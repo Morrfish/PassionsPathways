@@ -66,6 +66,7 @@
         if (t.t === 'cmd' && (t.v === 'displaystyle' || t.v === 'textstyle')) { this.tok(); const rest = this.expr(o); out += `<mstyle displaystyle="${t.v === 'displaystyle'}">${rest}</mstyle>`; break; }
         if (t.t === 'cmd' && /^(over|atop|choose)$/.test(t.v)) { this.tok(); const den = this.expr(o); out = t.v === 'choose' ? `<mrow><mo>(</mo><mfrac linethickness="0"><mrow>${out}</mrow><mrow>${den}</mrow></mfrac><mo>)</mo></mrow>` : `<mfrac${t.v === 'atop' ? ' linethickness="0"' : ''}><mrow>${out}</mrow><mrow>${den}</mrow></mfrac>`; break; }
         if (t.t === 'char' && t.v === '&' || (t.t === 'cmd' && t.v === '\\')) { this.tok(); out += t.v === '&' ? '' : '<mspace width="1em"/>'; continue; }
+        if (t.t === 'char' && (t.v === '-' || t.v === '+') && (!out || /<\/mo>$/.test(out))) { this.tok(); out += `<mo form="prefix" lspace="0" rspace="0">${t.v === '-' ? '−' : '+'}</mo>`; continue; }
         out += this.scripted();
       }
       return out;

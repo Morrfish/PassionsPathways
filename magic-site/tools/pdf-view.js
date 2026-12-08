@@ -230,12 +230,19 @@
     g.putImageData(img, 0, 0);
     return c;
   }
+  /* the JPEG bytes of a DCT image, undoing any filters stacked before DCTDecode */
+  const preDCT = (L, s) => {
+    const f = filtersOf(L, s.dict), i = f.indexOf('DCTDecode');
+    if (i <= 0) return s.contents;
+    const d = s.dict.clone(); d.set(L.PDFName.of('Filter'), d.context.obj(f.slice(0, i).map(x => L.PDFName.of(x)))); d.delete(L.PDFName.of('DecodeParms'));
+    return L.decodePDFRawStream(L.PDFRawStream.of(d, s.contents)).decode();
+  };
   async function exportImage(L, ctx, info) {
     const f = info.filters;
-    if (f.includes('DCTDecode') && f.length === 1 && !info.smask) return { blob: new Blob([info.stream.contents], { type: 'image/jpeg' }), ext: 'jpg' };
     if (f.includes('JPXDecode')) return { blob: new Blob([info.stream.contents], { type: 'image/jp2' }), ext: 'jp2', note: 'JPEG 2000' };
-    if (f.includes('DCTDecode')) {
-      const im = await h.loadImage(new Blob([f.length === 1 ? info.stream.contents : L.decodePDFRawStream(info.stream).decode()], { type: 'image/jpeg' }));
+    if (f[f.length - 1] === 'DCTDecode' && !info.smask && info.cs.comps !== 4) return { blob: new Blob([preDCT(L, info.stream)], { type: 'image/jpeg' }), ext: 'jpg' };
+    if (f[f.length - 1] === 'DCTDecode') {
+      const im = await h.loadImage(new Blob([preDCT(L, info.stream)], { type: 'image/jpeg' }));
       const { c, ctx: g } = h.canvas(im.naturalWidth, im.naturalHeight); g.drawImage(im, 0, 0); URL.revokeObjectURL(im.src);
       return { blob: await h.toBlob(c, 'image/png'), ext: 'png' };
     }
@@ -834,7 +841,7 @@
             if (dd.get(N('Decode')) || dd.get(N('Mask')) instanceof L.PDFArray) { skipped++; continue; }
             let src;
             if (filt.includes('DCTDecode') && describeCS(L, ctx, dd.get(N('ColorSpace'))).comps === 4) { skipped++; continue; }
-            if (filt.length === 1 && filt[0] === 'DCTDecode') { const img = await h.loadImage(new Blob([s.contents], { type: 'image/jpeg' })); src = img; }
+            if (filt[filt.length - 1] === 'DCTDecode') { const img = await h.loadImage(new Blob([preDCT(L, s)], { type: 'image/jpeg' })); src = img; }
             else src = decodeToCanvas(L, ctx, s);
             const k = Math.min(1, cap / Math.max(w, hh)); const nw = Math.max(1, Math.round(w * k)), nh = Math.max(1, Math.round(hh * k));
             const { c, ctx: g } = h.canvas(nw, nh); g.fillStyle = '#fff'; g.fillRect(0, 0, nw, nh); g.drawImage(src, 0, 0, nw, nh);

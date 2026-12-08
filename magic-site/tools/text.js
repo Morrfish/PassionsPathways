@@ -58,7 +58,7 @@
 .tx-toolbar{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
 .tx-toolbar .mm-btn{min-width:38px}
 .tx-doc{background:#fff;color:#111;padding:28px 34px;border-radius:10px;border:2.5px solid var(--line);font:17px/1.6 'Latin Modern Roman','Cambria','Georgia',serif}
-.tx-doc math{font-size:1.08em}
+.tx-doc math{font-size:1.08em;font-family:'Cambria Math','STIX Two Math','Latin Modern Math',math}
 .tx-doc .tex-title{text-align:center;margin-bottom:1.4em}
 .tx-doc .tex-title h1{font-size:1.8em;border:0;margin:0 0 .3em;font-family:inherit}
 .tx-doc h2,.tx-doc h3,.tx-doc h4{font-family:inherit}
