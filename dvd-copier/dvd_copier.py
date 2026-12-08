@@ -15,6 +15,7 @@ Make a DVD tab: add videos, design the menu, click Create DVD.
 import os
 import queue
 import threading
+import time
 import tkinter as tk
 from tkinter import filedialog, messagebox, ttk
 
@@ -129,18 +130,30 @@ class App:
 
         # Bottom area is packed before the tabs claim the rest of the window,
         # so it stays visible on small (768-pixel-tall) laptop screens.
-        self.log_box = tk.Text(self.root, height=3, wrap="word", state="disabled",
+        self.log_box = tk.Text(self.root, height=2, wrap="word", state="disabled",
                                font=("Consolas", 9), background="white", foreground=theme.INK,
                                relief="solid", borderwidth=1, highlightthickness=0)
         self.log_box.pack(side="bottom", fill="x", padx=14, pady=(0, 10))
+        # Progress: what it's doing, a full-width bar, percent and time left.
         prog = ttk.Frame(self.root)
-        prog.pack(side="bottom", fill="x", padx=14, pady=4)
-        self.cancel_btn = ttk.Button(prog, text="Cancel", command=self.cancel, state="disabled")
+        prog.pack(side="bottom", fill="x", padx=14, pady=(4, 4))
+        top = ttk.Frame(prog)
+        top.pack(fill="x")
+        self.cancel_btn = ttk.Button(top, text="Cancel", command=self.cancel, state="disabled")
         self.cancel_btn.pack(side="right")
-        self.bar = ttk.Progressbar(prog, mode="determinate", maximum=1000, length=260)
-        self.bar.pack(side="right", padx=8)
-        self.status = ttk.Label(prog, text="Ready.")
+        self.status = ttk.Label(top, text="Ready.", font=theme.font(10, True))
         self.status.pack(side="left", fill="x", expand=True)
+        row = ttk.Frame(prog)
+        row.pack(fill="x", pady=(3, 0))
+        self.detail = ttk.Label(row, text="", foreground=theme.PURPLE, font=theme.font(10, True), width=44, anchor="e")
+        self.detail.pack(side="right", padx=(10, 0))
+        self.bar = ttk.Progressbar(row, mode="determinate", maximum=1000, style="Big.Horizontal.TProgressbar")
+        self.bar.pack(side="left", fill="x", expand=True)
+        self._samples = []          # (time, bytes done) for the time-left estimate
+        self._last_total = None
+        self._last_event = 0.0
+        self._busy_since = 0.0
+        self.root.after(1000, self._tick)
         self.tabs.pack_forget()
         self.tabs.pack(fill="both", expand=True, padx=10, pady=(6, 0))
         self._update_image_label()
@@ -188,8 +201,64 @@ class App:
     def set_busy(self, busy):
         self.busy = busy
         self.cancel_btn.configure(state="normal" if busy else "disabled")
-        if not busy:
+        self._samples, self._last_total = [], None
+        if busy:
+            self._busy_since = self._last_event = time.time()
+            self.detail.configure(text="")
+        else:
             self.cancel_flag.clear()
+            self.detail.configure(text="")
+
+    @staticmethod
+    def _clock(seconds):
+        seconds = int(seconds)
+        h, rem = divmod(seconds, 3600)
+        m, s = divmod(rem, 60)
+        return f"{h}:{m:02d}:{s:02d}" if h else f"{m}:{s:02d}"
+
+    @staticmethod
+    def _time_left(seconds):
+        if seconds < 60:
+            return "less than a minute left"
+        mins = round(seconds / 60)
+        if mins < 60:
+            return f"about {mins} min left"
+        return f"about {mins // 60} hr {mins % 60} min left"
+
+    def _progress_detail(self, done, total):
+        """Percent done and time left, from how fast the last ~20 seconds went."""
+        now = time.time()
+        if total != self._last_total or (self._samples and done < self._samples[-1][1]):
+            self._samples, self._last_total = [], total       # a new step started
+        self._samples.append((now, done))
+        while len(self._samples) > 2 and now - self._samples[0][0] > 20:
+            self._samples.pop(0)
+        parts = []
+        if total:
+            parts.append(f"{100 * done / total:.0f}%")
+            t0, d0 = self._samples[0]
+            if now - t0 >= 4 and done > d0:
+                speed = (done - d0) / (now - t0)
+                parts.append(self._time_left((total - done) / speed))
+            else:
+                parts.append("working out time left…")
+        else:
+            parts.append(human(done))
+        parts.append(self._clock(now - self._busy_since) + " so far")
+        return "   ·   ".join(parts)
+
+    def _tick(self):
+        """Once a second: keep the clock moving, and say so if the drive goes quiet."""
+        if self.busy:
+            quiet = time.time() - self._last_event
+            text = self.detail.cget("text")
+            head = text.rsplit("   ·   ", 1)[0] if "   ·   " in text else ""
+            clock = self._clock(time.time() - self._busy_since) + " so far"
+            self.detail.configure(text=(head + "   ·   " + clock) if head else clock)
+            if quiet > 15:
+                base = self.status.cget("text").split("  — still working")[0]
+                self.status.configure(text=base + f"  — still working (the drive has been busy for {int(quiet)} s)")
+        self.root.after(1000, self._tick)
 
     def cancel(self):
         self.cancel_flag.set()
@@ -220,15 +289,17 @@ class App:
                 kind, args = self.events.get_nowait()
                 if kind == "progress":
                     done, total, msg = args
+                    self._last_event = time.time()
                     if total:
                         self.bar.configure(mode="determinate")
                         self.bar["value"] = 1000 * done / total
-                        msg = f"{msg}   {human(done)} of {human(total)}"
+                        if done or "Reading" in msg:
+                            msg = f"{msg}   {human(done)} of {human(total)}"
                     else:
                         self.bar.configure(mode="indeterminate")
                         self.bar.step(5)
-                        msg = f"{msg}   {human(done)}"
                     self.status.configure(text=msg)
+                    self.detail.configure(text=self._progress_detail(done, total))
                 elif kind == "log":
                     self.log(args[0])
                 elif kind == "done_image":
@@ -325,7 +396,8 @@ class App:
         """Read the disc in the drive, then burn as many copies as wanted. Returns copies made."""
         made = 0
         self._post("log", f"Quick copy: reading the disc into {os.path.basename(path)}…")
-        info = disc.read_disc(dev, path, self._progress, self.cancel_flag.is_set)
+        info = disc.read_disc(dev, path, self._progress, self.cancel_flag.is_set,
+                                  log=lambda line: self._post("log", line))
         self._image = path
         self._post("done_image")
         if info["bad_sectors"]:
@@ -390,7 +462,8 @@ class App:
     def _read_worker(self, dev, path):
         try:
             self._post("log", f"Reading disc into {path}")
-            info = disc.read_disc(dev, path, self._progress, self.cancel_flag.is_set)
+            info = disc.read_disc(dev, path, self._progress, self.cancel_flag.is_set,
+                                  log=lambda line: self._post("log", line))
             self._image = path
             self._post("log", f"Done: {human(info['sectors'] * disc.SECTOR)} copied.")
             if info["bad_sectors"]:

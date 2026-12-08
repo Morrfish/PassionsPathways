@@ -88,6 +88,9 @@ def apply(root):
     s.configure("Horizontal.TProgressbar", background=CYAN, troughcolor="#e6ddfb",
                 bordercolor=NAVY, lightcolor=CYAN, darkcolor="#00c6cc")
 
+    s.configure("Big.Horizontal.TProgressbar", background=CYAN, troughcolor="#e6ddfb",
+                bordercolor=NAVY, lightcolor=CYAN, darkcolor="#00c6cc", thickness=22)
+
     # Header bar across the top
     s.configure("Header.TFrame", background=NAVY)
     s.configure("Header.TLabel", background=NAVY, foreground=CREAM, font=font(10, True))

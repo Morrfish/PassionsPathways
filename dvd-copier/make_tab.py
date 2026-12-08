@@ -20,7 +20,7 @@ VIDEO_TYPES = [("Videos", "*.mp4 *.mov *.m4v *.avi *.mkv *.wmv *.mpg *.mpeg *.mt
 PICTURE_TYPES = [("Pictures", "*.jpg *.jpeg *.png *.bmp *.gif *.webp"), ("All files", "*.*")]
 SHAPES = {"Widescreen (16:9)": "16:9", "Standard (4:3)": "4:3"}
 SIZES = {"Single-layer DVD (4.7 GB)": "single", "Dual-layer DVD (8.5 GB)": "dual"}
-PREVIEW_H = 240
+PREVIEW_H = 214
 
 
 class MakeTab:
@@ -67,7 +67,7 @@ class MakeTab:
         opts = ttk.LabelFrame(left, text="2. Disc settings", style="Step.TLabelframe")
         opts.pack(fill="x", pady=(8, 0))
         g = ttk.Frame(opts)
-        g.pack(fill="x", padx=8, pady=8)
+        g.pack(fill="x", padx=8, pady=(6, 4))
         self.disc_title = tk.StringVar()
         self.standard = tk.StringVar()
         self.shape = tk.StringVar()
@@ -84,16 +84,16 @@ class MakeTab:
                                          values=list(SIZES))),
         ]
         for i, (text, widget) in enumerate(rows):
-            ttk.Label(g, text=text).grid(row=i, column=0, sticky="w", pady=2)
-            widget.grid(row=i, column=1, sticky="we", pady=2)
+            ttk.Label(g, text=text).grid(row=i, column=0, sticky="w", pady=1)
+            widget.grid(row=i, column=1, sticky="we", pady=1)
         ttk.Checkbutton(g, text="Add a \"Play All\" button", variable=self.play_all).grid(
-            row=4, column=0, columnspan=2, sticky="w", pady=(6, 0))
-        ttk.Label(g, text="After each video:").grid(row=5, column=0, sticky="w", pady=(6, 0))
+            row=4, column=0, columnspan=2, sticky="w", pady=(4, 0))
+        ttk.Label(g, text="After each video:").grid(row=5, column=0, sticky="w", pady=(2, 0))
         ar = ttk.Frame(g)
-        ar.grid(row=5, column=1, sticky="w", pady=(6, 0))
+        ar.grid(row=5, column=1, sticky="w", pady=(2, 0))
         ttk.Radiobutton(ar, text="Back to menu", value="menu", variable=self.after).pack(side="left")
         ttk.Radiobutton(ar, text="Play next", value="next", variable=self.after).pack(side="left", padx=6)
-        self.fit_label = ttk.Label(opts, wraplength=300, foreground=theme.PURPLE)
+        self.fit_label = ttk.Label(opts, wraplength=360, foreground=theme.PURPLE)
         self.fit_label.pack(anchor="w", padx=8, pady=(0, 8))
         for v in (self.disc_title, self.standard, self.shape, self.size, self.play_all, self.after):
             v.trace_add("write", self.on_settings_change)

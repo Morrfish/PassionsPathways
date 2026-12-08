@@ -154,61 +154,111 @@ def disc_size_sectors(fd):
     return None
 
 
-def read_disc(device, out_path, progress=None, cancelled=None):
+SMALL_SECTORS = 32            # 64 KB: some drives refuse big reads, so fall back to this
+
+
+def read_disc(device, out_path, progress=None, cancelled=None, log=None):
     """Copy every sector of the disc in `device` into the file `out_path`.
 
-    progress(done_bytes, total_bytes_or_None, message) is called as it goes.
-    cancelled() returning True stops the copy.
+    progress(done_bytes, total_bytes_or_None, message) is called often (at
+    least every 64 KB, and every few sectors on a scratched patch), so the
+    window never looks frozen. cancelled() returning True stops the copy.
     Unreadable sectors are retried, then filled with zeros; if too many fail
     the copy stops (usually a copy-protected or badly damaged disc).
     Returns a dict with sectors, bad_sectors and sha256.
     """
     progress = progress or (lambda *a: None)
     cancelled = cancelled or (lambda: False)
+    log = log or (lambda line: None)
 
+    progress(0, None, "Opening the disc…")
     fd = _open_raw(device)
     total = disc_size_sectors(fd)
     total_bytes = total * SECTOR if total else None
+    if total:
+        log(f"Disc holds {total_bytes / 1_073_741_824:.2f} GB.")
+    else:
+        log("Couldn't tell how big the disc is; reading until it ends.")
     sha = hashlib.sha256()
-    bad = 0
-    sector = 0
-    start = time.time()
+    state = {"bad": 0, "sector": 0}
+    chunk = CHUNK_SECTORS
+    big_failures = 0
     tmp_path = out_path + ".part"
+
+    def report(note=""):
+        msg = "Reading the disc…"
+        if state["bad"]:
+            msg += f"  ({state['bad']} scratched spots filled in)"
+        if note:
+            msg += "  " + note
+        progress(state["sector"] * SECTOR, total_bytes, msg)
+
+    def check_bad():
+        if state["bad"] > MAX_BAD_SECTORS:
+            raise CopyError(
+                "Too much of this disc could not be read.\n\n"
+                "This usually means the disc is copy-protected (most "
+                "store-bought movies are), or it is badly scratched. "
+                "Disc-O-Matic only copies unprotected discs, such as "
+                "home-recorded DVDs.")
+
+    def keep(data):
+        out.write(data)
+        sha.update(data)
+        state["sector"] += len(data) // SECTOR
 
     try:
         with open(tmp_path, "wb") as out:
-            while total is None or sector < total:
+            while total is None or state["sector"] < total:
                 if cancelled():
                     raise CopyError("Copy cancelled.")
-                count = CHUNK_SECTORS if total is None else min(CHUNK_SECTORS, total - sector)
+                sector = state["sector"]
+                count = chunk if total is None else min(chunk, total - sector)
                 try:
                     data = _read_at(fd, sector, count)
                 except OSError:
                     data = None
                 if data == b"" and total is None:
                     break                                   # end of disc
-                if data is None or len(data) < count * SECTOR and total is not None:
-                    # Fall back to one sector at a time for this chunk.
-                    data, newly_bad = _read_slowly(fd, sector, count, total is None)
-                    bad += newly_bad
-                    if data == b"":
+                if data is not None and (len(data) == count * SECTOR or (total is None and data)):
+                    keep(data)
+                    big_failures = 0
+                    report()
+                    continue
+
+                # The big read failed. Try the same stretch in small pieces.
+                if chunk > SMALL_SECTORS:
+                    big_failures += 1
+                    if big_failures >= 3:
+                        chunk = SMALL_SECTORS
+                        log("This drive works better with small reads; switching to them.")
+                ended = False
+                for piece_start in range(sector, sector + count, SMALL_SECTORS):
+                    if cancelled():
+                        raise CopyError("Copy cancelled.")
+                    n = min(SMALL_SECTORS, sector + count - piece_start)
+                    try:
+                        piece = _read_at(fd, piece_start, n)
+                    except OSError:
+                        piece = None
+                    if piece is not None and len(piece) == n * SECTOR:
+                        keep(piece)
+                        report()
+                        continue
+                    if total is None and piece == b"":
+                        ended = True
                         break
-                    if bad > MAX_BAD_SECTORS:
-                        raise CopyError(
-                            "Too much of this disc could not be read.\n\n"
-                            "This usually means the disc is copy-protected (most "
-                            "store-bought movies are), or it is badly scratched. "
-                            "Disc-O-Matic only copies unprotected discs, such as "
-                            "home-recorded DVDs.")
-                out.write(data)
-                sha.update(data)
-                sector += len(data) // SECTOR
-                elapsed = max(time.time() - start, 0.001)
-                speed = sector * SECTOR / elapsed / 1_048_576
-                msg = f"Reading disc… {speed:.1f} MB/s"
-                if bad:
-                    msg += f"  ({bad} unreadable sectors filled in)"
-                progress(sector * SECTOR, total_bytes, msg)
+                    # A scratched patch: one sector at a time, with retries.
+                    data, newly_bad, ended = _read_slowly(
+                        fd, piece_start, n, total is None, state, report, cancelled)
+                    keep(data)
+                    state["bad"] += newly_bad
+                    check_bad()
+                    report("(reading a hard-to-read spot)")
+                    if ended:
+                        break
+                if ended:
+                    break
     except BaseException:
         os.close(fd)
         try:
@@ -218,17 +268,19 @@ def read_disc(device, out_path, progress=None, cancelled=None):
         raise
     os.close(fd)
 
-    if sector == 0:
+    if state["sector"] == 0:
         os.remove(tmp_path)
         raise CopyError("Nothing could be read from the disc. Is it blank, or still spinning up?")
     os.replace(tmp_path, out_path)
-    return {"sectors": sector, "bad_sectors": bad, "sha256": sha.hexdigest()}
+    return {"sectors": state["sector"], "bad_sectors": state["bad"], "sha256": sha.hexdigest()}
 
 
-def _read_slowly(fd, sector, count, until_end):
-    """Read sector by sector with retries. Returns (data, bad_count)."""
+def _read_slowly(fd, sector, count, until_end, state=None, report=None, cancelled=None):
+    """Read sector by sector with retries. Returns (data, bad_count, reached_end)."""
     parts, bad, in_a_row = [], 0, 0
-    for s in range(sector, sector + count):
+    for i, s in enumerate(range(sector, sector + count)):
+        if cancelled and cancelled():
+            raise CopyError("Copy cancelled.")
         got = None
         # After a long run of failures, stop retrying: the rest of this
         # stretch is very likely unreadable too (or protected).
@@ -236,7 +288,7 @@ def _read_slowly(fd, sector, count, until_end):
             try:
                 got = _read_at(fd, s, 1)
                 if until_end and got == b"":
-                    return b"".join(parts), bad
+                    return b"".join(parts), bad, True
                 if len(got) == SECTOR:
                     break
             except OSError:
@@ -249,7 +301,9 @@ def _read_slowly(fd, sector, count, until_end):
         else:
             in_a_row = 0
         parts.append(got)
-    return b"".join(parts), bad
+        if report and i % 4 == 3:
+            report(f"(reading a hard-to-read spot, {bad} unreadable so far)")
+    return b"".join(parts), bad, False
 
 
 def file_sha256(path, progress=None):
