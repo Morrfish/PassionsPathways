@@ -40,5 +40,17 @@
   },
   "dc-villains": {
     "The Ventriloquist": "Arnold Wesker (New Earth)"
+  },
+  "harry-potter": {
+    "Crabbe and Goyle": "Vincent Crabbe",
+    "Mr. Ollivander": "Garrick Ollivander",
+    "Professor Quirrell": "Quirinus Quirrell",
+    "Madam Hooch": "Rolanda Hooch",
+    "Madam Pomfrey": "Poppy Pomfrey",
+    "The Sorting Hat": "Sorting Hat",
+    "The Basilisk": "Basilisk of the Chamber of Secrets",
+    "James Potter": "James Potter I",
+    "Lily Potter": "Lily J. Potter",
+    "Scabbers": "https://static.wikia.nocookie.net/harrypotter/images/0/0c/Scabbers.JPG/revision/latest/scale-to-width-down/400"
   }
 }

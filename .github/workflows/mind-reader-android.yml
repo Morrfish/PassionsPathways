@@ -1,0 +1,77 @@
+# Builds The Mind Reader 20 Android app (MindReader20.apk) from twenty-questions/.
+# Every successful build is published to the GitHub Release "mind-reader-apk"
+# (the newest build replaces the APK there), so it downloads straight to a phone at
+# https://github.com/morrfish/passionspathways/releases/download/mind-reader-apk/MindReader20.apk
+# It is also kept as a build artifact on the run page.
+# It is signed with twenty-questions/mobile/debug.keystore (a test key, not a store key)
+# so each new build installs over the last one and keeps what the game learned.
+name: Mind Reader Android
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, 'ccr-c924affe-bt4qhh']
+    paths:
+      - 'twenty-questions/**'
+      - '.github/workflows/mind-reader-android.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: mind-reader-android-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Make the Android project
+        working-directory: twenty-questions/mobile
+        run: |
+          npm ci --no-audit --no-fund
+          node copy-app.js
+          npx cap add android
+          npx --yes @capacitor/assets@4.0.0 generate --android --iconBackgroundColor '#2a1663' --splashBackgroundColor '#120b33'
+          # portrait, like a phone game
+          sed -i 's|android:name=".MainActivity"|android:name=".MainActivity"\n            android:screenOrientation="portrait"|' android/app/src/main/AndroidManifest.xml
+          npx cap sync android
+          G=android/app/build.gradle
+          sed -i "s/versionCode [0-9]*/versionCode $((1000 + ${{ github.run_number }}))/; s/versionName \"[^\"]*\"/versionName \"1.0.${{ github.run_number }}\"/" $G
+          sed -i '0,/^android {/s//android {\n    signingConfigs {\n        debug {\n            storeFile file("..\/..\/debug.keystore")\n            storePassword "android"\n            keyAlias "androiddebugkey"\n            keyPassword "android"\n        }\n    }/' $G
+          grep -n "versionCode\|versionName\|storeFile\|screenOrientation" $G android/app/src/main/AndroidManifest.xml
+      - name: Build the APK
+        working-directory: twenty-questions/mobile/android
+        run: |
+          chmod +x gradlew
+          # Maven Central sometimes answers 429 (too many requests): wait and try again
+          for i in 1 2 3 4; do ./gradlew assembleDebug --no-daemon && break; [ $i = 4 ] && exit 1; echo "retrying in $((i*45))s"; sleep $((i*45)); done
+          mv app/build/outputs/apk/debug/app-debug.apk ../MindReader20.apk
+          "$(ls -d $ANDROID_HOME/build-tools/* | tail -1)/apksigner" verify --print-certs ../MindReader20.apk | tee certs.txt
+          # a phone refuses an update signed with a different key, so stop if the key ever changes
+          grep -qi "e7aad8c50edce36392b0f38c098483f015d0965e36f8fff8a9f9d5de46f41234" certs.txt || { echo "::error::APK is not signed with the committed debug.keystore"; exit 1; }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MindReader20-Android
+          path: twenty-questions/mobile/MindReader20.apk
+          retention-days: 90
+          compression-level: 0
+      - name: Publish to the mind-reader-apk release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          notes="Newest Mind Reader 20 build (#${{ github.run_number }}) from ${GITHUB_REF_NAME} at ${GITHUB_SHA::7}. Download MindReader20.apk below and open it on your Android phone to install or update."
+          if gh release view mind-reader-apk >/dev/null 2>&1; then
+            gh release edit mind-reader-apk --title "The Mind Reader 20 (Android) build ${{ github.run_number }}" --notes "$notes" --latest=false
+          else
+            gh release create mind-reader-apk --target "$GITHUB_SHA" --title "The Mind Reader 20 (Android) build ${{ github.run_number }}" --notes "$notes" --latest=false
+          fi
+          gh release upload mind-reader-apk twenty-questions/mobile/MindReader20.apk --clobber
