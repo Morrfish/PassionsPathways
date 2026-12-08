@@ -176,8 +176,8 @@ window.TB = window.TB || {};
     else if (key === "F" && h % 6 === 0) key = "F2";
     else if (key === "m" && (tx + ty) % 2) key = cells.m2 !== undefined ? "m2" : "m";
     const i = cells[key] !== undefined ? cells[key] : cells[ch];
-    const cs = im.naturalWidth / 4;
-    ctx.drawImage(im, (i % 4) * cs, Math.floor(i / 4) * cs, cs, cs, px, py, T, T);
+    const cs = im.naturalWidth / 4, e = cs / 128; // read 1 px inside the cell so scaling never pulls in the next cell's edge (no grid lines)
+    ctx.drawImage(im, (i % 4) * cs + e, Math.floor(i / 4) * cs + e, cs - 2 * e, cs - 2 * e, px, py, T, T);
     return true;
   };
 
