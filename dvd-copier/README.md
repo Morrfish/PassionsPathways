@@ -66,8 +66,9 @@ of home video at good quality. Use a **dual-layer** disc for more.
 **Windows:** in this repo, open the Actions tab → **Disc-O-Matic exe** → the
 newest run → download **Disc-O-Matic** under Artifacts. Unzip the whole folder
 (keep the `tools` folder next to `DiscOMatic.exe`) and double-click
-`DiscOMatic.exe`. Burning uses Windows' own Disc Image Burner: a small Windows
-window opens; click **Burn** there.
+`DiscOMatic.exe`. Disc-O-Matic burns the disc itself, straight to the drive
+(click **Yes** if Windows asks for permission), then reads the new disc back to
+check it. Each burn writes a report to `Documents\Disc-O-Matic\burn-log.txt`.
 
 **Mac / Linux, or running from source:** install Python 3 and Pillow
 (`pip install pillow`), plus the helper programs:

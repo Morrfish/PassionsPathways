@@ -347,9 +347,8 @@ def verify_disc(device, image_path, progress=None, cancelled=None):
 def burn_image(device, image_path, log=None, progress=None):
     """Burn `image_path` onto the blank disc in `device`.
 
-    Uses the burner built into the operating system:
-      Windows: Windows Disc Image Burner (isoburn.exe), which opens its own
-               window with a Burn button and progress bar.
+    Windows: Disc-O-Matic's own burner (scsiburn.py), with Windows Disc Image
+             Burner (isoburn.exe) as a back-up.
       Mac:     hdiutil burn
       Linux:   growisofs (package 'growisofs' / 'dvd+rw-tools')
     Raises CopyError on failure.
@@ -358,49 +357,46 @@ def burn_image(device, image_path, log=None, progress=None):
     image_path = os.path.abspath(image_path)
 
     if SYSTEM == "Windows":
-        exe = os.path.join(os.environ.get("SystemRoot", r"C:\Windows"), "System32", "isoburn.exe")
-        if not os.path.exists(exe):
-            raise CopyError("Windows Disc Image Burner (isoburn.exe) was not found on this computer.")
+        log = _burn_log(log, image_path)
+        writers_ok = False
         try:
             import winhelp
-            ok, why, details = winhelp.burner_check()
+            writers_ok, why, details = winhelp.burner_check()
             log(details.replace("\n", " | "))
-        except Exception:
-            ok, why = True, ""
-        if not ok:
-            if "can only read discs" in why:
-                raise CopyError("This computer can't burn the DVD yet.\n\n" + why +
-                                "\n\n(The copy file is saved in Documents\\Disc-O-Matic, so nothing is lost.)")
-            # Windows' burner can't use the drive: burn it ourselves, straight to the drive.
-            log("Windows' burner can't use this drive, so Disc-O-Matic is burning the disc itself.")
-            import scsiburn
-            try:
-                scsiburn.burn_windows(device, image_path, progress=progress, log=log)
-            except scsiburn.BurnError as e:
+        except Exception as e:
+            log(f"Burner check couldn't run: {e!r}")
+        # Disc-O-Matic talks to the drive itself first. Windows' own burner (isoburn) is only a
+        # back-up, because on some computers it can't see a drive that burns perfectly well.
+        log("Disc-O-Matic is burning the disc itself, straight to the drive.")
+        import scsiburn
+        try:
+            scsiburn.burn_windows(device, image_path, progress=progress, log=log)
+        except scsiburn.BurnError as e:
+            log(f"Direct burning stopped: {e}")
+            can_fall_back = writers_ok and ("Couldn't open the DVD drive" in str(e)
+                                            or "wouldn't pass the command" in str(e))
+            if not can_fall_back:
                 raise CopyError(str(e) + "\n\n(The copy file is saved in Documents\\Disc-O-Matic, "
-                                "so nothing is lost.)")
-            # Check the new disc matches, since this didn't go through Windows' burner.
-            log("Checking the new disc against the copy file…")
-            ready = wait_for_disc(device, timeout=30)
-            if not ready:                       # some drives only notice the new disc after a reload
-                eject(device)
-                time.sleep(3)
-                _close_tray(device)
-                ready = wait_for_disc(device, timeout=90)
-            if not ready:
-                log("Couldn't re-read the new disc to check it; it may still be fine.")
-                return
-            if not verify_disc(device, image_path, progress):
-                raise CopyError("The disc was burned, but reading it back didn't match the copy file. "
-                                "Try another blank disc (a good brand of DVD-R or DVD+R).")
-            log("The new disc matches the original perfectly.")
+                                "so nothing is lost. A report is in Documents\\Disc-O-Matic\\burn-log.txt.)")
+            _isoburn(device, image_path, log)
             return
-        log("Opening Windows Disc Image Burner. Tick 'Verify disc after burning' "
-            "if you like, then click Burn.")
-        # /Q starts with the chosen drive selected; it waits until the window closes.
-        result = subprocess.run([exe, "/Q", windows_letter(device), image_path])
-        if result.returncode not in (0, None):
-            raise CopyError(f"The burner closed with an error (code {result.returncode}).")
+        # Check the new disc matches, since this didn't go through Windows' burner.
+        log("Checking the new disc against the copy file…")
+        if progress:
+            progress(0, None, "Checking the new disc…")
+        ready = wait_for_disc(device, timeout=30)
+        if not ready:                       # some drives only notice the new disc after a reload
+            eject(device)
+            time.sleep(3)
+            _close_tray(device)
+            ready = wait_for_disc(device, timeout=90)
+        if not ready:
+            log("Couldn't re-read the new disc to check it; it may still be fine.")
+            return
+        if not verify_disc(device, image_path, progress):
+            raise CopyError("The disc was burned, but reading it back didn't match the copy file. "
+                            "Try another blank disc (a good brand of DVD-R or DVD+R).")
+        log("The new disc matches the original perfectly.")
         return
 
     if SYSTEM == "Darwin":
@@ -417,6 +413,38 @@ def burn_image(device, image_path, log=None, progress=None):
                         "  sudo dnf install dvd+rw-tools  (Fedora)")
     _run_streaming([tool, "-dvd-compat", "-Z", f"{device}={image_path}"], log)
 
+
+
+def _burn_log(log, image_path):
+    """Also write every burning message to Documents\\Disc-O-Matic\\burn-log.txt, so problems can be
+    looked at afterwards."""
+    path = os.path.join(os.path.expanduser("~"), "Documents", "Disc-O-Matic", "burn-log.txt")
+    try:
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(f"Burning {image_path}  ({time.strftime('%Y-%m-%d %H:%M:%S')})\n")
+    except OSError:
+        return log
+
+    def both(line):
+        log(line)
+        try:
+            with open(path, "a", encoding="utf-8") as f:
+                f.write(f"{time.strftime('%H:%M:%S')}  {line}\n")
+        except OSError:
+            pass
+    return both
+
+
+def _isoburn(device, image_path, log):
+    exe = os.path.join(os.environ.get("SystemRoot", r"C:\Windows"), "System32", "isoburn.exe")
+    if not os.path.exists(exe):
+        raise CopyError("Windows Disc Image Burner (isoburn.exe) was not found on this computer.")
+    log("Opening Windows Disc Image Burner. Tick 'Verify disc after burning' if you like, then click Burn.")
+    # /Q starts with the chosen drive selected; it waits until the window closes.
+    result = subprocess.run([exe, "/Q", windows_letter(device), image_path])
+    if result.returncode not in (0, None):
+        raise CopyError(f"The burner closed with an error (code {result.returncode}).")
 
 def _run_streaming(cmd, log):
     log("Running: " + " ".join(cmd))
