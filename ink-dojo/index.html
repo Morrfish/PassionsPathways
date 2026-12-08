@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#16161b">
+<title>Ink Dojo · Manga Inking Studio</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23111'/%3E%3Cpath d='M14 50 L42 14 L50 20 L22 54 Z' fill='%23fff'/%3E%3Cpath d='M14 50 L22 54 L12 58 Z' fill='%23e63946'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/app.css">
+<script src="vendor/jszip.min.js"></script>
+<script src="vendor/ag-psd.min.js"></script>
+</head>
+<body>
+<header id="top">
+  <div class="brand"><b>Ink</b> Dojo</div>
+  <button id="bProjects" class="ghost" title="Your manga projects">📚 <span id="projName">My Manga</span></button>
+  <div class="pagenav">
+    <button id="bPrev" title="Previous page (Page Up)">◀</button>
+    <button id="bPages" title="See all pages as a book">📖 <span id="pageLabel">Page 1</span></button>
+    <button id="bNext" title="Next page (Page Down)">▶</button>
+  </div>
+  <div class="spacer"></div>
+  <button id="bUndo" title="Undo (Ctrl+Z, or tap with two fingers)">↶</button>
+  <button id="bRedo" title="Redo (Ctrl+Shift+Z, or tap with three fingers)">↷</button>
+  <button id="bOpen" title="Open a PSD, ORA or picture (Ctrl+O)">📂 Open</button>
+  <button id="bExport" class="primary" title="Save files and send to Page Studio">⬇ Export</button>
+  <button id="bHelp" title="Shortcuts and tips (?)">?</button>
+</header>
+
+<div id="opts"></div>
+
+<main id="main">
+  <nav id="tools"></nav>
+  <div id="sliders">
+    <label title="Brush size ([ and ])"><span>Size</span><input id="sSize" type="range" min="0" max="1000" step="1"><output id="oSize"></output></label>
+    <label title="Opacity ({ and })"><span>Opacity</span><input id="sOpac" type="range" min="1" max="100" step="1"><output id="oOpac"></output></label>
+    <div class="colors">
+      <button id="cMain" class="swatch big" title="Current color"></button>
+      <button id="cSwap" class="tiny" title="Swap black / white (X)">⇄</button>
+      <div id="cList"></div>
+      <input id="cPick" type="color" value="#000000" title="Pick any color">
+    </div>
+  </div>
+  <section id="stage">
+    <canvas id="view"></canvas>
+    <div id="quick"></div>
+    <div id="hint"></div>
+  </section>
+  <aside id="side">
+    <div class="tabs">
+      <button data-tab="brushes" class="on">Brushes</button>
+      <button data-tab="layers">Layers</button>
+      <button data-tab="fx">Clean up</button>
+      <button data-tab="ai">AI</button>
+    </div>
+    <div id="tab-brushes" class="tab on">
+      <div id="packs"></div>
+      <div id="packBlurb"></div>
+      <div id="brushList"></div>
+      <div class="row"><button id="bEditBrush">⚙ Edit brush</button><button id="bBrushIO">⇅ Share brushes</button></div>
+    </div>
+    <div id="tab-layers" class="tab">
+      <div class="layerprops" id="layerProps"></div>
+      <div id="layerList"></div>
+      <div class="row wrap">
+        <button id="lNew" title="New layer (N)">＋ New</button>
+        <button id="lImg" title="Add a picture as a layer">🖼 Picture</button>
+        <button id="lDup" title="Duplicate (Ctrl+J)">⧉ Copy</button>
+        <button id="lMerge" title="Merge down (Ctrl+E). Select several with Ctrl/Shift-click to merge them.">⤓ Merge</button>
+        <button id="lVisible" title="Merge visible (Ctrl+Shift+E)">≡ Merge visible</button>
+        <button id="lClear" title="Clear the layer (Delete)">⌫ Clear</button>
+        <button id="lDel" title="Delete layer">🗑</button>
+      </div>
+    </div>
+    <div id="tab-fx" class="tab"><div id="fxList"></div></div>
+    <div id="tab-ai" class="tab"><div id="aiBox"></div></div>
+  </aside>
+</main>
+
+<!-- book view -->
+<div id="book" hidden>
+  <div class="bookbar">
+    <b id="bookTitle">Pages</b>
+    <label>Reading <select id="bookRead"><option value="rtl">Right to left (manga)</option><option value="ltr">Left to right</option><option value="scroll">Scroll (webtoon)</option></select></label>
+    <label><input type="checkbox" id="bookSpreads" checked> Show as spreads</label>
+    <div class="spacer"></div>
+    <button id="bkAdd">＋ Blank page</button>
+    <button id="bkImport">📂 Add pages from files</button>
+    <button id="bkClose" class="primary">Back to drawing</button>
+  </div>
+  <div id="bookGrid"></div>
+</div>
+
+<div id="toast"></div>
+<div id="busy" hidden><div><i></i><span>Working…</span></div></div>
+
+<input type="file" id="fOpen" hidden multiple>
+<input type="file" id="fLayer" hidden accept="image/*,.psd,.ora" multiple>
+<input type="file" id="fPages" hidden multiple>
+<input type="file" id="fProject" hidden accept=".inkdojo,.zip">
+<input type="file" id="fBrushes" hidden accept=".json">
+
+<dialog id="dlg"><form method="dialog" id="dlgForm"></form></dialog>
+
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

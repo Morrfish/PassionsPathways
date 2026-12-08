@@ -1,0 +1,67 @@
+# Ink Dojo — manga inking studio
+
+A drawing app for inking manga pages over your sketches with a pen display, iPad or mouse.
+It opens your layered files, keeps every page of a chapter together as a book, and sends
+finished pages to [Page Studio](../page-studio/) for panels, text and speech bubbles.
+
+Open `ink-dojo/index.html` from the site (it needs to be served over http(s), not opened as a
+file). Everything is saved in the browser on that device; use **Export → Ink Dojo project** to
+back up or to send a whole project to your drawing partner.
+
+## The inking "cheat"
+- **🧲 Ink Magnet**: reads the layers marked *Sketch* and pulls your pen sideways onto the middle
+  of the nearest sketch line as you ink. *Pull* sets how hard; *reach* sets how far it looks
+  (raise it for messy roughs). Works with any brush marked 🧲.
+- **🪢 Steady** (stabilizer 0–10): a pulled-string smoother; the line catches up to the pen when you lift.
+- **Smooth on lift**: the stroke is re-drawn with clean tapered ends when you lift the pen.
+- **Hold to straighten**: hold the pen still at the end of a line and it snaps straight
+  (keep holding and move to aim it); a loop becomes a circle. **Shift-drag** also draws straight.
+- **📐 Perspective ruler**: place up to 3 vanishing points; lines snap toward them (and level/upright).
+- **⟷ Mirror**, **⇋ Flip view** to check the drawing, and **`** to hide the sketch.
+
+## Brush packs
+Basics, Shōnen Action (G-pen, kabura, brush pen, speed line, impact splatter), Shōjo Romance
+(maru pen, saji, hair strand, sparkles, flower bokeh, soft glow tone), Seinen Grit (scratchy dip
+pen, dry brush, crosshatch, ink wash, grit noise), Gekiga Classic (fude, sumi chisel, heavy contour),
+Chibi & Kodomo (mono line, bubbly outline, star and heart stamps), Webtoon Clean (tech pen, liner,
+cel shade, airbrush) and Screentones (dot 10–60%, line, diagonal, crosshatch, sand, and a gradient
+airbrush that turns into real halftone dots when you lift).
+
+Any brush can be changed with **⚙ Edit brush** and saved to **My Brushes**. **⇅ Share brushes**
+exports/imports them as a small `.json` file. Right-click a brush to put it on a quick slot (1–9).
+
+Brush definitions live in `js/brushes.js` (`BUILTIN_BRUSHES`, documented at the top of the file).
+
+## Tools
+Ink brush, eraser, lasso fill (black / white / color / screentone; Alt cuts out), bucket fill
+(closes small gaps in the lines by itself), color picker, move layer, speed lines, focus lines,
+panel frames, text & SFX (horizontal or vertical), perspective ruler.
+
+**Clean up** tab (works on the selected layer): clean lines from a scan or photo, make paper
+transparent, turn into blue sketch, recolor, thicken / thin lines, smooth jaggies, grey shading →
+screentone dots, invert.
+
+**AI** tab (optional): uses your own OpenAI API key, kept only in that browser. "Ink my sketch",
+"Add screentone shading", backgrounds or any prompt; the result comes in as a half-strength
+Reference layer to trace over.
+
+## Pen and touch
+Pressure changes width (**Pen feel** makes it softer or firmer). The pen's eraser end erases and
+its side button picks a color. Two fingers pan, pinch-zoom and twist-rotate; a two-finger tap is
+undo and a three-finger tap is redo. Once a pen has been used, fingers never draw (palm rejection).
+Press **?** in the app for every keyboard shortcut.
+
+## Files
+- **Opens**: `.psd` (Clip Studio, Procreate, Krita, Photoshop, Medibang, Ibis Paint exports, with
+  layers, groups, opacity, blend modes and clipping), `.ora`, PNG/JPG/WebP, and `.inkdojo` projects.
+  Layers named sketch/rough/ink/lines/tone/text get their type set automatically.
+  Clip Studio `.clip`, Procreate `.procreate` and Krita `.kra` must be exported to PSD first.
+- **Saves**: PNG, layered PSD and ORA per page; all pages as PNG or PSD zips; the whole project
+  (`.inkdojo`); and **Send to Page Studio** (`.pagestudio.zip`, opened with Page Studio's *Open
+  project*; pages keep their order and reading direction).
+
+## Code
+No build step. `js/app.js` (UI and input), `js/stroke.js` (brush engine, stabilizer, Ink Magnet,
+rulers, fills, effect lines), `js/engine.js` (layers, compositing, undo), `js/brushes.js` (packs,
+tips, tones), `js/files.js` (IndexedDB storage and file formats), `js/filters.js`, `js/ai.js`.
+`vendor/` holds [ag-psd](https://github.com/Agamnentzar/ag-psd) and [JSZip](https://stuk.github.io/jszip/) (MIT licences alongside).
