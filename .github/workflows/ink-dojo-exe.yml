@@ -1,0 +1,56 @@
+# Builds Ink Dojo for Windows on a Windows machine:
+#   InkDojo-Setup.exe     installer (Start menu + desktop shortcuts, uninstaller, opens .inkdojo files)
+#   InkDojo-Portable.exe  single file that runs without installing
+# Every successful build replaces the files on the "ink-dojo-windows" release, so the newest is always at
+# https://github.com/morrfish/passionspathways/releases/download/ink-dojo-windows/InkDojo-Setup.exe
+# They are also kept as a build artifact on the run page.
+name: Ink Dojo exe
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, 'ccr-0b888452-rs509z']
+    paths:
+      - 'ink-dojo/**'
+      - '.github/workflows/ink-dojo-exe.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ink-dojo-exe-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Build the installer and the portable exe
+        working-directory: ink-dojo/desktop
+        run: |
+          npm ci --no-audit --no-fund
+          npm run build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: InkDojo-Windows
+          path: |
+            ink-dojo/desktop/dist/InkDojo-Setup.exe
+            ink-dojo/desktop/dist/InkDojo-Portable.exe
+          retention-days: 90
+          compression-level: 0
+      - name: Publish to the ink-dojo-windows release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          notes="Newest Ink Dojo build (#${{ github.run_number }}) from ${GITHUB_REF_NAME} at ${GITHUB_SHA::7}. Download InkDojo-Setup.exe to install it, or InkDojo-Portable.exe to run it without installing. Windows may say it is from an unknown publisher: click More info, then Run anyway."
+          if gh release view ink-dojo-windows >/dev/null 2>&1; then
+            gh release edit ink-dojo-windows --title "Ink Dojo (Windows) build ${{ github.run_number }}" --notes "$notes" --latest=false
+          else
+            gh release create ink-dojo-windows --target "$GITHUB_SHA" --title "Ink Dojo (Windows) build ${{ github.run_number }}" --notes "$notes" --latest=false
+          fi
+          gh release upload ink-dojo-windows ink-dojo/desktop/dist/InkDojo-Setup.exe ink-dojo/desktop/dist/InkDojo-Portable.exe --clobber

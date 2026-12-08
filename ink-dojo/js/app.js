@@ -15,14 +15,14 @@ const DEFAULTS = {
   favorites: ['ink-pen', 'g-pen', 'maru', 'kabura', 'fude', 'whiteout', 'eraser', 'dot20', 'speed-line'],
   sizes: {}, opac: {}, custom: [], pack: 'basics', brushId: 'ink-pen', eraseId: 'eraser',
   magnet: {on: true, strength: .85, radius: 16}, stabilize: 3, quickShape: true, clean: true, symmetry: false, ruler: false, rulerHV: true,
-  guides: true, penFeel: 1, fingerDraws: 'auto', color: '#000000', recent: [],
+  guides: true, trace: {on: false, fade: .4, tint: true}, penFeel: 1, fingerDraws: 'auto', color: '#000000', recent: [],
   fill: {source: 'color', tone: 'dot20', grow: 2, gap: 0, tol: 60, ref: 'all'},
   speed: {count: 60, width: 4, band: 140}, focus: {count: 170, width: 6, jitter: .35}, frame: {width: 7}, fx: {newLayer: true},
   text: {font: 'sans-serif', size: 48, vertical: false, bold: true, outline: true},
   lastProject: null, lastPage: 0,
 };
 const SET = (() => { try { return {...DEFAULTS, ...JSON.parse(localStorage.getItem('inkdojo-settings') || '{}')}; } catch(e){ return {...DEFAULTS}; } })();
-for (const k of ['magnet', 'fill', 'speed', 'focus', 'frame', 'fx', 'text']) SET[k] = {...DEFAULTS[k], ...SET[k]};
+for (const k of ['magnet', 'trace', 'fill', 'speed', 'focus', 'frame', 'fx', 'text']) SET[k] = {...DEFAULTS[k], ...SET[k]};
 let saveSetT = 0;
 function saveSettings(){ clearTimeout(saveSetT); saveSetT = setTimeout(() => { try { localStorage.setItem('inkdojo-settings', JSON.stringify(SET)); } catch(e){} }, 300); }
 
@@ -82,11 +82,27 @@ function resize(){
 window.addEventListener('resize', resize);
 
 // ------------------------------------------------------------------ drawing the screen
+// Trace mode (on screen only): the layers under the one you are drawing on are faded and
+// tinted blue like a lightbox, so your new lines stand out. Exports are never affected.
+const traceActive = () => {
+  if (!SET.trace.on || !doc) return false;
+  const ai = layerIndex(doc, activeLayer(doc).id);
+  return ai > 0 && !doc.layers[ai].clip && !doc.layers[ai + 1]?.clip;
+};
+function drawBelow(g, layers){
+  if (!traceActive()){ compositeLayers(g, layers, null, doc.w, doc.h); return; }
+  const t = scratch(doc.w, doc.h, 'trace'), tg = t.getContext('2d');
+  tg.globalCompositeOperation = 'source-over'; tg.globalAlpha = 1; tg.clearRect(0, 0, doc.w, doc.h);
+  compositeLayers(tg, layers, null, doc.w, doc.h);
+  if (SET.trace.tint){ tg.globalCompositeOperation = 'source-atop'; tg.fillStyle = 'rgba(40,120,255,.75)'; tg.fillRect(0, 0, doc.w, doc.h); tg.globalCompositeOperation = 'source-over'; }
+  g.globalAlpha = SET.trace.fade; g.drawImage(t, 0, 0); g.globalAlpha = 1;
+}
 function rebuildComp(){
   if (!comp || comp.width !== doc.w || comp.height !== doc.h) comp = makeCanvas(doc.w, doc.h);
-  const g = comp.getContext('2d'); g.globalCompositeOperation = 'source-over';
+  const g = comp.getContext('2d'); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
   g.fillStyle = doc.bg || '#fff'; g.fillRect(0, 0, doc.w, doc.h);
-  compositeLayers(g, doc.layers, null, doc.w, doc.h);
+  if (traceActive()){ const ai = layerIndex(doc, activeLayer(doc).id); drawBelow(g, doc.layers.slice(0, ai)); compositeLayers(g, doc.layers.slice(ai), null, doc.w, doc.h); }
+  else compositeLayers(g, doc.layers, null, doc.w, doc.h);
   compDirty = false;
 }
 // caches of everything below / above the active layer, so live drawing only redraws one layer
@@ -98,7 +114,7 @@ function buildLive(){
   if (!live.ok) return;
   live.below = scratch(doc.w, doc.h, 'below'); const bg = live.below.getContext('2d');
   bg.globalCompositeOperation = 'source-over'; bg.globalAlpha = 1; bg.fillStyle = doc.bg || '#fff'; bg.fillRect(0, 0, doc.w, doc.h);
-  compositeLayers(bg, L.slice(0, ai), null, doc.w, doc.h);
+  drawBelow(bg, L.slice(0, ai));
   live.above = scratch(doc.w, doc.h, 'above'); const ag = live.above.getContext('2d'); ag.clearRect(0, 0, doc.w, doc.h);
   compositeLayers(ag, L.slice(ai + 1), null, doc.w, doc.h);
 }
@@ -286,8 +302,9 @@ function renderOpts(){
   if (tool === 'brush' || tool === 'eraser'){
     h = `<b>${esc(b.name)}</b>` +
       rng('oStab', '🪢 Steady', 0, 10, 1, SET.stabilize) +
-      (tool === 'brush' ? chk('oMag', '🧲 Ink Magnet', SET.magnet.on) + rng('oMagS', 'pull', 0, 100, 5, Math.round(SET.magnet.strength*100), v => v + '%') + rng('oMagR', 'reach', 4, 40, 1, SET.magnet.radius, v => v + 'px') : '') +
+      (tool === 'brush' ? chk('oMag', `<span title="Follows ${esc(magnetSourceText())}">🧲 Ink Magnet</span>`, SET.magnet.on) + rng('oMagS', 'pull', 0, 100, 5, Math.round(SET.magnet.strength*100), v => v + '%') + rng('oMagR', 'reach', 4, 40, 1, SET.magnet.radius, v => v + 'px') : '') +
       rng('oFeel', '🖊 Pen feel', 40, 250, 5, Math.round(SET.penFeel*100), v => v < 90 ? 'soft' : v > 115 ? 'firm' : 'normal') +
+      (SET.trace.on ? rng('oTrF', '💡 see-through', 10, 100, 5, Math.round(SET.trace.fade*100), v => v + '%') + chk('oTrT', 'blue', SET.trace.tint) : '') +
       chk('oClean', 'Smooth on lift', SET.clean) + chk('oQS', 'Hold to straighten', SET.quickShape) +
       `<button id="oEdit">⚙ Edit brush</button>`;
   } else if (tool === 'lasso'){
@@ -317,6 +334,8 @@ function renderOpts(){
   on('oMag', 'onchange', e => { SET.magnet.on = e.target.checked; saveSettings(); renderQuick(); });
   rv('oMagS', v => SET.magnet.strength = v/100, v => v + '%'); rv('oMagR', v => SET.magnet.radius = v, v => v + 'px');
   rv('oFeel', v => SET.penFeel = v/100, v => v < 90 ? 'soft' : v > 115 ? 'firm' : 'normal');
+  rv('oTrF', v => { SET.trace.fade = v/100; compDirty = true; redraw(); }, v => v + '%');
+  on('oTrT', 'onchange', e => { SET.trace.tint = e.target.checked; compDirty = true; saveSettings(); redraw(); });
   on('oClean', 'onchange', e => { SET.clean = e.target.checked; saveSettings(); renderQuick(); });
   on('oQS', 'onchange', e => { SET.quickShape = e.target.checked; saveSettings(); renderQuick(); });
   on('oEdit', 'onclick', () => brushEditor());
@@ -349,6 +368,7 @@ function renderQuick(){
     b(SET.ruler, 'qRuler', '📐', 'Perspective ruler on/off') +
     b(SET.symmetry, 'qSym', '⟷', 'Mirror drawing (Y)') +
     b(V.flip, 'qFlip', '⇋', 'Flip the view to check your drawing (H)') +
+    b(SET.trace.on, 'qTrace', '💡 Trace', 'Trace mode: see through to the layers underneath (faded blue) and snap to their lines (W)') +
     b(sketchHidden, 'qSketch', '👁 Sketch', 'Hide/show the sketch layers (`)') +
     '<span class="sep"></span>' +
     SET.favorites.map((id, i) => { const br = brushById(id); return `<button class="fav ${currentBrush().id === id ? 'on' : ''}" data-fav="${i}" title="${i + 1}: ${esc(br.name)}">${i + 1}<br>${esc(br.name.split(/[ (]/)[0].slice(0, 6))}</button>`; }).join('') +
@@ -359,11 +379,17 @@ $('#quick').onclick = e => {
   const t = e.target.closest('button'); if (!t) return;
   const fav = t.dataset.fav; if (fav != null){ selectBrush(SET.favorites[+fav]); return; }
   ({qMag: toggleMagnet, qStab: cycleStab, qQS: () => { SET.quickShape = !SET.quickShape; }, qRuler: () => { SET.ruler = !SET.ruler; if (SET.ruler && !doc.vps.length) toast('Pick 📐 (P) and tap to place vanishing points; until then lines snap level/upright'); },
-    qSym: () => { SET.symmetry = !SET.symmetry; }, qFlip: () => { V.flip = !V.flip; }, qSketch: toggleSketch, qUndo: undo, qRedo: redo})[t.id]?.();
+    qSym: () => { SET.symmetry = !SET.symmetry; }, qFlip: () => { V.flip = !V.flip; }, qTrace: toggleTrace, qSketch: toggleSketch, qUndo: undo, qRedo: redo})[t.id]?.();
   saveSettings(); renderQuick(); renderOpts(); redraw();
 };
 function toggleMagnet(){ SET.magnet.on = !SET.magnet.on; toast(SET.magnet.on ? '🧲 Ink Magnet on — your line follows the sketch' : 'Ink Magnet off', 1500); saveSettings(); renderQuick(); renderOpts(); }
 function cycleStab(){ const L = [0, 2, 4, 7, 10]; SET.stabilize = L[(L.indexOf(SET.stabilize) + 1) % L.length] ?? 0; toast(`Steady ${SET.stabilize}`, 900); saveSettings(); renderQuick(); renderOpts(); }
+function toggleTrace(){
+  SET.trace.on = !SET.trace.on; if (SET.trace.on && !SET.magnet.on) SET.magnet.on = true;
+  compDirty = true; magnetKey = ''; saveSettings(); renderQuick(); renderOpts(); redraw();
+  if (SET.trace.on && layerIndex(doc, activeLayer(doc).id) === 0) toast('💡 Trace is on — pick or add a layer above your drawing to trace onto', 3500);
+  else toast(SET.trace.on ? '💡 Trace on: layers underneath show through, and your pen snaps to their lines' : 'Trace off', 2500);
+}
 function toggleSketch(){
   const sk = doc.layers.filter(l => l.role === 'sketch'); if (!sk.length) return toast('No layer is marked as Sketch (Layers tab → type)');
   const show = sk.every(l => !l.visible); sk.forEach(l => l.visible = show); layersChanged(); renderQuick();
@@ -522,10 +548,24 @@ function endGesture(){
 }
 
 // ------------------------------------------------------------------ strokes
+// which layers Ink Magnet follows:
+// 1. layers you switched 🧲 on, 2. in Trace mode everything visible under the current layer,
+// 3. Sketch layers, 4. everything visible under the current layer
 function magnetRefs(){
-  const A = activeLayer(doc);
+  const A = activeLayer(doc), ai = layerIndex(doc, A.id);
+  const picked = doc.layers.filter(l => l.snap && l.id !== A.id);
+  if (picked.length) return picked;
+  const below = doc.layers.slice(0, ai).filter(l => l.visible && l.role !== 'text');
+  if (SET.trace.on && below.length) return below;
   const sk = doc.layers.filter(l => l.role === 'sketch' && l.id !== A.id);
-  return sk.length ? sk : doc.layers.filter(l => l.visible && l.id !== A.id && l.role !== 'text');
+  if (sk.length) return sk;
+  return below.length ? below : doc.layers.filter(l => l.visible && l.id !== A.id && l.role !== 'text');
+}
+function magnetSourceText(){
+  const A = activeLayer(doc), picked = doc.layers.filter(l => l.snap && l.id !== A.id);
+  if (picked.length) return picked.map(l => l.name).join(', ');
+  if (SET.trace.on) return 'everything under this layer';
+  return doc.layers.some(l => l.role === 'sketch' && l.id !== A.id) ? 'the Sketch layers' : 'everything under this layer';
 }
 function ensureMagnet(){
   const refs = magnetRefs(), key = refs.map(l => l.id + ':' + (l.ver || 0)).join('|') + doc.id;
@@ -557,7 +597,8 @@ function finishStroke(){
 function pickColor(d){
   if (compDirty) rebuildComp();
   const x = Math.floor(d.x), y = Math.floor(d.y); if (x < 0 || y < 0 || x >= doc.w || y >= doc.h) return;
-  const p = comp.getContext('2d', {willReadFrequently: true}).getImageData(x, y, 1, 1).data;
+  const src = traceActive() ? flatten(doc) : comp;
+  const p = src.getContext('2d', {willReadFrequently: true}).getImageData(x, y, 1, 1).data;
   setColor('#' + [p[0], p[1], p[2]].map(v => v.toString(16).padStart(2, '0')).join(''));
 }
 function fillStyleFor(g){
@@ -661,13 +702,16 @@ $('#bUndo').onclick = undo; $('#bRedo').onclick = redo;
 function onHistory(kind, L){ if (L) { L.ver = (L.ver || 0) + 1; thumbSoon(L); } if (kind === 'layers'){ selected.clear(); renderLayers(); } compDirty = true; magnetKey = ''; scheduleSave(); redraw(); }
 
 // ------------------------------------------------------------------ layers panel
+let lastActive = null;
 function renderLayers(){
   if (!doc) return;
   const A = activeLayer(doc);
+  if (A.id !== lastActive){ lastActive = A.id; if (SET.trace.on){ compDirty = true; redraw(); } }
   $('#layerList').innerHTML = doc.layers.map(L => `<div class="layer ${L.id === A.id ? 'on' : ''} ${selected.has(L.id) ? 'sel' : ''} ${L.clip ? 'clip' : ''}" data-id="${L.id}" draggable="true">
     <button data-act="eye" class="${L.visible ? '' : 'off'}" title="Show / hide">${L.visible ? '👁' : '◌'}</button>
     <canvas width="46" height="46"></canvas>
     <div class="nm"><b>${esc(L.name)}</b><small>${[ROLES.find(r => r[0] === L.role)?.[1], L.opacity < 1 ? Math.round(L.opacity*100) + '%' : '', L.blend !== 'source-over' ? BLENDS.find(b => b[0] === L.blend)?.[1] : '', L.clip ? 'clipped' : ''].filter(x => x && x !== '—').join(' · ')}</small></div>
+    <button data-act="snap" class="${L.snap ? '' : 'off'}" title="Ink Magnet snaps to this layer's lines">🧲</button>
     <button data-act="lock" class="${L.locked ? '' : 'off'}" title="Lock">🔒</button></div>`).join('');
   $$('#layerList .layer').forEach(el => drawThumb(doc.layers.find(l => l.id === el.dataset.id), el.querySelector('canvas')));
   const P = $('#layerProps');
@@ -698,6 +742,7 @@ $('#layerList').onclick = e => {
   const L = doc.layers.find(l => l.id === row.dataset.id), act = e.target.closest('[data-act]')?.dataset.act;
   if (act === 'eye'){ L.visible = !L.visible; layersChanged(); return; }
   if (act === 'lock'){ L.locked = !L.locked; renderLayers(); scheduleSave(); return; }
+  if (act === 'snap'){ L.snap = !L.snap; magnetKey = ''; renderLayers(); scheduleSave(); toast(L.snap ? `🧲 Ink Magnet now follows “${L.name}”` : `🧲 Magnet follows ${magnetSourceText()}`, 2200); return; }
   if (e.ctrlKey || e.metaKey || e.shiftKey){ if (L.id !== doc.activeId){ selected.has(L.id) ? selected.delete(L.id) : selected.add(L.id); } renderLayers(); return; }
   selected.clear(); doc.activeId = L.id; renderLayers(); renderOpts(); scheduleSave();
 };
@@ -1100,6 +1145,8 @@ $('#bookGrid').addEventListener('drop', async e => {
 });
 
 // ------------------------------------------------------------------ export
+// in the Windows app there's no website next door, so link to the hosted Page Studio
+const PAGE_STUDIO = location.protocol === 'inkdojo:' ? 'https://morrfish.github.io/PassionsPathways/page-studio/' : '../page-studio/';
 $('#bExport').onclick = async () => {
   await saveNow();
   const name = slug(project.name) + '_p' + String(pageIdx + 1).padStart(3, '0');
@@ -1113,7 +1160,7 @@ $('#bExport').onclick = async () => {
     <button type="button" class="card" data-x="zip"><b>🗜 All pages as PNGs (.zip)</b><span>Numbered in reading order</span></button>
     <button type="button" class="card" data-x="psdzip"><b>🗂 All pages as PSD (.zip)</b><span>Layered files for your drawing program</span></button>
     <button type="button" class="card" data-x="proj"><b>💾 Ink Dojo project (.inkdojo)</b><span>Back up everything, or send it to your drawing partner</span></button></div>
-    <p class="muted">Page Studio: <a href="../page-studio/" target="_blank" style="color:#ff8b94">open it in a new tab</a>.</p>`, d => {
+    <p class="muted">Page Studio: <a href="${PAGE_STUDIO}" target="_blank" style="color:#ff8b94">open it in a new tab</a>.</p>`, d => {
     d.querySelector('form').onclick = async e => {
       const x = e.target.closest('[data-x]')?.dataset.x; if (!x) return;
       d.close(); busy(true, 'Exporting…');
@@ -1123,7 +1170,7 @@ $('#bExport').onclick = async () => {
         if (x === 'ora') download(await writeORA(doc), name + '.ora');
         if (x === 'lineart'){ const ink = doc.layers.filter(l => l.visible && (l.role === 'ink' || l.role === 'tone')); if (!ink.length) throw new Error('No visible layers are marked as Inks or Tones (Layers tab → Type)'); const c = makeCanvas(doc.w, doc.h); compositeLayers(c.getContext('2d'), ink, null, doc.w, doc.h); download(await canvasBlob(c), name + '_inks.png'); }
         const recs = x === 'png' || x === 'psd' || x === 'ora' || x === 'lineart' ? null : await Promise.all(project.pageIds.map(id => DB.get('pages', id)));
-        if (x === 'pagestudio'){ const blob = await exportPageStudio(project, recs, (i, n) => busy(true, `Page ${i + 1} of ${n}…`, i/n)); download(blob, slug(project.name) + '.pagestudio.zip'); sheet('Sent to Page Studio', `<p>Saved <b>${esc(slug(project.name))}.pagestudio.zip</b> to your Downloads.</p><ol><li>Open <a href="../page-studio/" target="_blank" style="color:#ff8b94">Page Studio</a>.</li><li>Click <b>Open project</b> and pick that file.</li><li>Your pages are there in order, set to read ${project.readMode === 'ltr' ? 'left to right' : project.readMode === 'scroll' ? 'as a scroll' : 'right to left'}. Add panels, text and bubbles.</li></ol>`); }
+        if (x === 'pagestudio'){ const blob = await exportPageStudio(project, recs, (i, n) => busy(true, `Page ${i + 1} of ${n}…`, i/n)); download(blob, slug(project.name) + '.pagestudio.zip'); sheet('Sent to Page Studio', `<p>Saved <b>${esc(slug(project.name))}.pagestudio.zip</b> to your Downloads.</p><ol><li>Open <a href="${PAGE_STUDIO}" target="_blank" style="color:#ff8b94">Page Studio</a>.</li><li>Click <b>Open project</b> and pick that file.</li><li>Your pages are there in order, set to read ${project.readMode === 'ltr' ? 'left to right' : project.readMode === 'scroll' ? 'as a scroll' : 'right to left'}. Add panels, text and bubbles.</li></ol>`); }
         if (x === 'zip' || x === 'psdzip'){
           const zip = new JSZip();
           for (let i = 0; i < recs.length; i++){
@@ -1145,7 +1192,7 @@ $('#bExport').onclick = async () => {
 const SHORTCUTS = [
   ['B / E', 'Ink brush / eraser (E again goes back)'], ['1 – 9', 'Quick brush slots (right-click a brush to set one)'], ['[ and ]', 'Smaller / bigger brush'], ['{ and }', 'Less / more opacity'],
   ['X', 'Swap black and white (white-out)'], ['M', 'Ink Magnet on/off — keeps your line on the sketch'], ['S', 'Stabilizer: 0 → 2 → 4 → 7 → 10'], ['Q', 'Hold-to-straighten on/off'],
-  ['Shift + drag', 'Straight line'], ['Hold still at the end', 'Line snaps straight (or a loop becomes a circle)'], ['Y', 'Mirror drawing'],
+  ['Shift + drag', 'Straight line'], ['Hold still at the end', 'Line snaps straight (or a loop becomes a circle)'], ['Y', 'Mirror drawing'], ['W', 'Trace mode: see through to the layers underneath and snap to them'],
   ['L / F', 'Lasso fill / bucket fill'], ['I or Alt', 'Pick a color'], ['V', 'Move layer (arrow keys nudge)'], ['U / O / K', 'Speed lines / focus lines / panel frames'], ['T', 'Text and SFX'], ['P', 'Perspective ruler'],
   ['N', 'New layer'], ['Ctrl+J', 'Duplicate layer'], ['Ctrl+E', 'Merge down (or merge the selected layers)'], ['Ctrl+Shift+E', 'Merge visible'], ['Alt+[ / Alt+]', 'Select layer below / above'], ['Delete', 'Clear the layer'], ['`', 'Hide/show sketch layers'],
   ['Ctrl+Z / Ctrl+Shift+Z', 'Undo / redo'], ['Space + drag', 'Move the view'], ['R + drag', 'Rotate the view (Shift snaps to 15°); Shift+R resets'], ['H', 'Flip the view to check your drawing'],
@@ -1190,6 +1237,7 @@ window.addEventListener('keydown', e => {
     case 'k': case 'K': setTool('frame'); break; case 't': case 'T': setTool('text'); break; case 'p': case 'P': setTool('persp'); break;
     case 'm': case 'M': toggleMagnet(); break; case 's': case 'S': cycleStab(); break;
     case 'q': case 'Q': SET.quickShape = !SET.quickShape; toast(SET.quickShape ? 'Hold to straighten: on' : 'Hold to straighten: off', 900); saveSettings(); renderQuick(); renderOpts(); break;
+    case 'w': case 'W': toggleTrace(); break;
     case 'y': case 'Y': SET.symmetry = !SET.symmetry; saveSettings(); renderQuick(); redraw(); break;
     case 'x': case 'X': $('#cSwap').click(); break;
     case 'g': case 'G': SET.guides = !SET.guides; saveSettings(); redraw(); break;
@@ -1222,6 +1270,13 @@ async function start(){
   await openProject(p, Math.min(SET.lastPage || 0, p.pageIds.length - 1));
   setTool('brush');
   requestAnimationFrame(loop);
+  // Windows app: save before closing, and open files double-clicked in Explorer
+  const desk = window.inkDojoDesktop;
+  if (desk){
+    desk.onFlush(async () => { try { await saveNow(); } finally { desk.flushed(); } });
+    desk.onOpenFiles(list => openFiles(list.map(f => new File([f.data], f.name))));
+    desk.ready();
+  }
   window.inkDojo = {get doc(){ return doc; }, get project(){ return project; }, V, SET, saveNow, openPage, flatten: () => flatten(doc)};
 }
 start();

@@ -12,6 +12,11 @@ back up or to send a whole project to your drawing partner.
 - **🧲 Ink Magnet**: reads the layers marked *Sketch* and pulls your pen sideways onto the middle
   of the nearest sketch line as you ink. *Pull* sets how hard; *reach* sets how far it looks
   (raise it for messy roughs). Works with any brush marked 🧲.
+- **💡 Trace mode** (W): the layers under the one you're drawing on show through faded (and tinted blue if
+  you like, adjustable "see-through" amount), like a lightbox, and Ink Magnet snaps to their lines, whatever
+  type they are. On screen only; exports are never faded.
+- **🧲 on a layer** (Layers tab): pick exactly which layers the magnet follows. Without any picked, it follows
+  Trace layers, then Sketch layers, then everything under the current layer.
 - **🪢 Steady** (stabilizer 0–10): a pulled-string smoother; the line catches up to the pen when you lift.
 - **Smooth on lift**: the stroke is re-drawn with clean tapered ends when you lift the pen.
 - **Hold to straighten**: hold the pen still at the end of a line and it snaps straight
@@ -59,6 +64,15 @@ Press **?** in the app for every keyboard shortcut.
 - **Saves**: PNG, layered PSD and ORA per page; all pages as PNG or PSD zips; the whole project
   (`.inkdojo`); and **Send to Page Studio** (`.pagestudio.zip`, opened with Page Studio's *Open
   project*; pages keep their order and reading direction).
+
+## Windows app
+`desktop/` wraps the app in Electron. The **Ink Dojo exe** GitHub Action (`.github/workflows/ink-dojo-exe.yml`)
+builds it on Windows and puts the newest files on the `ink-dojo-windows` release:
+[InkDojo-Setup.exe](https://github.com/morrfish/passionspathways/releases/download/ink-dojo-windows/InkDojo-Setup.exe)
+(installer with Start menu and desktop shortcuts; double-clicking an `.inkdojo` file opens it) and
+[InkDojo-Portable.exe](https://github.com/morrfish/passionspathways/releases/download/ink-dojo-windows/InkDojo-Portable.exe).
+Projects are kept in the user's AppData folder. Wacom tablets: keep "Use Windows Ink" ticked in the Wacom
+settings for pen pressure. To try it locally: `cd ink-dojo/desktop && npm ci && npm start`.
 
 ## Code
 No build step. `js/app.js` (UI and input), `js/stroke.js` (brush engine, stabilizer, Ink Magnet,

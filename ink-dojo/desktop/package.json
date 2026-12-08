@@ -1,0 +1,44 @@
+{
+  "name": "ink-dojo-desktop",
+  "productName": "Ink Dojo",
+  "version": "1.0.0",
+  "description": "Ink Dojo: a manga inking studio with manga brush packs, Ink Magnet line snapping and Trace mode.",
+  "author": "Passions Pathways",
+  "main": "main.js",
+  "scripts": {
+    "start": "node copy-app.js && electron .",
+    "prebuild": "node copy-app.js",
+    "build": "electron-builder --win nsis portable --x64"
+  },
+  "build": {
+    "appId": "org.passionspathways.inkdojo",
+    "files": ["main.js", "preload.js", "app/**", "licenses/**"],
+    "directories": { "output": "dist", "buildResources": "build" },
+    "fileAssociations": [
+      { "ext": "inkdojo", "name": "Ink Dojo project", "description": "Ink Dojo manga project" }
+    ],
+    "win": { "target": ["nsis", "portable"], "signAndEditExecutable": false, "icon": "build/icon.ico" },
+    "portable": { "artifactName": "InkDojo-Portable.exe" },
+    "nsis": {
+      "artifactName": "InkDojo-Setup.exe",
+      "oneClick": false,
+      "perMachine": false,
+      "allowElevation": true,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Ink Dojo",
+      "uninstallDisplayName": "Ink Dojo",
+      "installerIcon": "icon.ico",
+      "uninstallerIcon": "icon.ico",
+      "installerHeaderIcon": "icon.ico",
+      "runAfterFinish": true,
+      "deleteAppDataOnUninstall": false,
+      "license": "license.txt"
+    }
+  },
+  "devDependencies": {
+    "electron": "^33.0.0",
+    "electron-builder": "^25.1.8"
+  }
+}
