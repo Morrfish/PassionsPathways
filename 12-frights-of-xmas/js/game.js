@@ -1026,7 +1026,7 @@ function updateMonster(m, dt) {
   }
 
   // catch
-  if (canCatch && !P.hidden && kind !== 'peeper' && dist < def.reach && G.state === 'play') jumpscare(m);
+  if (canCatch && !P.hidden && !cheat.god && kind !== 'peeper' && dist < def.reach && G.state === 'play') jumpscare(m);
 
   // danger meter (for heartbeat + red edges)
   const hunting = kind === 'stalker' || kind === 'phaser' || kind === 'statueView' || kind === 'statueBeam' || kind === 'lightfear' || m.state === 'chase' || m.state === 'hunt';
@@ -1362,7 +1362,7 @@ function updateHud(dt) {
   else pr.classList.add('hide');
 }
 function showScreen(id) {
-  ['title', 'intro', 'pause', 'dead', 'dawn', 'win'].forEach(s => $(s).classList.toggle('hide', s !== id));
+  ['title', 'intro', 'pause', 'settings', 'dead', 'dawn', 'win'].forEach(s => $(s).classList.toggle('hide', s !== id));
   if (id && id !== 'pause') { $('hud').classList.add('hide'); $('touch').classList.add('hide'); }
 }
 function showIntro(n) {
@@ -1393,7 +1393,7 @@ function buildTitle() {
 function toTitle() { G.state = 'title'; releasePointer(); stopNightAudio(); buildTitle(); showScreen('title'); }
 function pause() {
   if (G.state !== 'play') return;
-  G.state = 'pause'; $('pauseInfo').textContent = `Night ${G.night + 1}: ${NIGHTS[G.night].name}`;
+  G.state = 'pause'; releasePointer(); for (const k in keys) keys[k] = false; $('pauseInfo').textContent = `Night ${G.night + 1}: ${NIGHTS[G.night].name}`;
   showScreen('pause'); $('hud').classList.remove('hide');
   if (AU.ctx) AU.ctx.suspend();
 }
@@ -1409,6 +1409,41 @@ $('bDeadQuit').onclick = toTitle;
 $('bNext').onclick = () => showIntro(G.night + 1);
 $('bDawnQuit').onclick = toTitle;
 $('bWinTitle').onclick = toTitle;
+
+/* ---------- settings + cheat codes */
+const cheat = { god: false, sens: 1 };
+let setFrom = 'title';
+function openSettings(from) {
+  setFrom = from;
+  $('sSound').textContent = AU.on ? 'On' : 'Off';
+  $('sCode').value = ''; $('sCodeMsg').textContent = '';
+  showCheats();
+  showScreen('settings');
+  if (from === 'pause') $('hud').classList.remove('hide');
+}
+function closeSettings() { showScreen(setFrom); if (setFrom === 'pause') $('hud').classList.remove('hide'); }
+function showCheats() {
+  $('sCheats').innerHTML = cheat.god ? '🍬 Invincible mode is ON <button class="btn alt sm" id="sGodOff" style="margin-left:8px">Turn off</button>' : '';
+  const off = $('sGodOff'); if (off) off.onclick = () => { cheat.god = false; $('godBadge').classList.add('hide'); $('sCodeMsg').textContent = 'Invincible mode OFF.'; showCheats(); };
+}
+function enterCode() {
+  const code = $('sCode').value.trim().toUpperCase().replace(/\s+/g, '');
+  const m = $('sCodeMsg');
+  if (!code) return;
+  if (code === 'CANDYCANE') {
+    cheat.god = !cheat.god;
+    initAudio(); cheat.god ? SFX.battery() : SFX.click();
+    m.style.color = '#7fe0b8'; m.textContent = cheat.god ? 'Code accepted! Nothing in the house can catch you.' : 'Invincible mode OFF.';
+    $('godBadge').classList.toggle('hide', !cheat.god);
+  } else { m.style.color = '#ff6070'; m.textContent = 'Nothing happens. The house giggles at you.'; }
+  $('sCode').value = ''; showCheats();
+}
+$('bSet').onclick = () => openSettings('title');
+$('bPauseSet').onclick = () => openSettings('pause');
+$('bSetBack').onclick = closeSettings;
+$('sCodeGo').onclick = enterCode;
+$('sSound').onclick = () => { initAudio(); setSound(!AU.on); $('sSound').textContent = AU.on ? 'On' : 'Off'; };
+$('sSens').oninput = e => { cheat.sens = +e.target.value; };
 
 /* ================================================================ input */
 const isTouch = ('ontouchstart' in window) && (navigator.maxTouchPoints > 0) && !matchMedia('(pointer:fine)').matches;
@@ -1432,6 +1467,7 @@ window.addEventListener('mousemove', e => {
   if (document.pointerLockElement || dragging) look(e.movementX, e.movementY, 0.0023);
 });
 function look(dx, dy, s) {
+  s *= cheat.sens;
   P.yaw -= dx * s; P.pitch = clamp(P.pitch - dy * s, -1.25, 1.25);
   if (P.hidden) { const base = Math.atan2(Math.sin(P.hidden.face + Math.PI), Math.cos(P.hidden.face + Math.PI)); let d = P.yaw - base; while (d > Math.PI) d -= Math.PI * 2; while (d < -Math.PI) d += Math.PI * 2; P.yaw = base + clamp(d, -0.35, 0.35); }
 }
@@ -1441,6 +1477,7 @@ function toggleLight() {
 }
 function useHide() { if (P.hidden) unhide(); else { const w = nearWardrobe(); if (w) hide(w); } }
 window.addEventListener('keydown', e => {
+  if (e.target && e.target.tagName === 'INPUT') { if (e.code === 'Enter') enterCode(); return; }
   keys[e.code] = true;
   if (['Space', 'ArrowUp', 'ArrowDown'].includes(e.code)) e.preventDefault();
   if (e.code === 'KeyM') setSound(!AU.on);

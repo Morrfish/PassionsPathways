@@ -67,6 +67,15 @@ h2{font-family:var(--title);font-weight:400;font-size:clamp(30px,5vw,56px);margi
 #touch .stick i{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px;border-radius:50%;background:rgba(244,233,216,.4)}
 #touch .tb{position:absolute;right:20px;width:70px;height:70px;border-radius:50%;background:rgba(196,20,43,.55);border:3px solid rgba(244,233,216,.5);font-size:13px;pointer-events:auto;display:flex;align-items:center;justify-content:center}
 #touch .look{position:absolute;right:0;top:0;width:55%;height:100%;pointer-events:auto}
+.setbox{background:#14060a;border:2px solid #5a1520;border-radius:12px;padding:16px 20px;width:100%;max-width:460px;margin:10px auto 16px;text-align:left}
+.setrow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px dashed #3a1018;font-size:18px}
+.setrow:last-child{border-bottom:0}.setrow.col{flex-direction:column;align-items:flex-start}
+.btn.sm{font-size:16px;padding:5px 16px;margin:0}
+#sCode{flex:1;font:inherit;font-size:18px;background:#000;color:var(--cream);border:2px solid #6d0716;border-radius:8px;padding:6px 10px;text-transform:uppercase;letter-spacing:2px;user-select:text;-webkit-user-select:text}
+#sCode:focus{outline:none;border-color:var(--red)}
+#sCodeMsg{font-size:15px;min-height:20px}
+#sCheats{font-size:15px;color:#7fe0b8}
+input[type=range]{accent-color:#c4142b;width:180px}
 .small{font-size:13px;opacity:.6;margin-top:16px;max-width:600px}
 </style>
 </head>
@@ -75,6 +84,7 @@ h2{font-family:var(--title);font-weight:400;font-size:clamp(30px,5vw,56px);margi
 
 <div id="hud" class="hide">
   <div id="nightName"></div>
+  <div id="godBadge" class="hide" style="position:absolute;top:70px;right:18px;font-size:14px;color:#7fe0b8;text-shadow:0 0 6px #000">🍬 INVINCIBLE</div>
   <div id="clock">12 AM<small>Survive until 6 AM</small></div>
   <div id="cross"></div>
   <div id="vign"></div>
@@ -107,6 +117,7 @@ h2{font-family:var(--title);font-weight:400;font-size:clamp(30px,5vw,56px);margi
   <div>
     <button class="btn" id="bNew">Begin Night 1</button>
     <button class="btn alt" id="bCont">Continue</button>
+    <button class="btn alt" id="bSet">⚙ Settings</button>
   </div>
   <div class="nights" id="nightGrid"></div>
   <div class="keys">
@@ -131,11 +142,28 @@ h2{font-family:var(--title);font-weight:400;font-size:clamp(30px,5vw,56px);margi
   <button class="btn" id="bStart">Enter the House</button>
 </div>
 
+<!-- Settings -->
+<div id="settings" class="screen dim hide">
+  <h2>Settings</h2>
+  <div class="setbox">
+    <div class="setrow"><span>🔊 Sound</span><button class="btn alt sm" id="sSound">On</button></div>
+    <div class="setrow"><span>🖱 Look speed</span><input type="range" id="sSens" min="0.4" max="2" step="0.1" value="1"></div>
+    <div class="setrow col">
+      <span>🔑 Cheat code</span>
+      <div style="display:flex;gap:8px;width:100%"><input type="text" id="sCode" maxlength="20" autocomplete="off" spellcheck="false" placeholder="Type a code..."><button class="btn sm" id="sCodeGo">Enter</button></div>
+      <div id="sCodeMsg"></div>
+      <div id="sCheats"></div>
+    </div>
+  </div>
+  <button class="btn" id="bSetBack">Back</button>
+</div>
+
 <!-- Pause -->
 <div id="pause" class="screen dim hide">
   <h2>Paused</h2>
   <div class="sub" id="pauseInfo"></div>
   <button class="btn" id="bResume">Resume</button>
+  <button class="btn alt" id="bPauseSet">⚙ Settings</button>
   <button class="btn alt" id="bQuit">Quit to Title</button>
 </div>
 
