@@ -447,8 +447,8 @@ US|Unit Separator|^_|`, 4);
     };
     q.oninput = drawBtns; dedupe.input.onchange = heads.input.onchange = build; extra.oninput = h.debounce(build, 200);
     root.append(h.card(q, el('div', { style: 'margin-top:10px' }, box), h.row(dedupe, heads, h.btn('Clear all', () => { picked.clear(); drawBtns(); build(); }, 'small'))), h.field('Extra rules', extra), stats,
-      h.row(h.copyBtn(() => out.value, '📋 Copy'), h.downloadBtn(() => out.value, '.gitignore', '💾 Download .gitignore', 'text/plain')), h.field('.gitignore', out),
-      h.note('Tip: files git already tracks are not affected by .gitignore. Run git rm --cached <file> to stop tracking them.'));
+      h.row(h.copyBtn(() => out.value, '📋 Copy'), h.downloadBtn(() => out.value, '.gitignore', '💾 Download .gitignore', 'application/octet-stream')), h.field('.gitignore', out),
+      h.note('Some browsers save the file as "gitignore" (they drop the leading dot); just rename it to .gitignore. Files git already tracks are not affected by .gitignore. Run git rm --cached <file> to stop tracking them.'));
     drawBtns(); build();
   };
 
@@ -507,7 +507,8 @@ US|Unit Separator|^_|`, 4);
     ['Non-ASCII characters', 'Text', '[^\\x00-\\x7F]', 'g', 'Anything outside basic ASCII.', 'café', 'cafe'],
     ['Quoted strings', 'Text', '"(?:[^"\\\\]|\\\\.)*"|\'(?:[^\'\\\\]|\\\\.)*\'', 'g', 'Single or double quoted, with escapes.', 'say "hi \\"you\\"" now', 'no quotes'],
   ];
-  D.regexLibrary = (root, h) => {
+  D.regexLibrary = async (root, h) => {
+    await D.part('core');
     const items = REGEX.map(([n, c, p, f, d, ok, bad]) => ({ n, c, p, f, d, ok, bad, _cat: c }));
     const cats = [...new Set(items.map(i => i.c))];
     searchUI(root, h, {
@@ -561,7 +562,7 @@ US|Unit Separator|^_|`, 4);
       out.innerHTML = ''; const ua = ta.value.trim(); if (!ua) return;
       const r = D.parseUA(ua);
       const icon = { Desktop: '🖥️', Mobile: '📱', Tablet: '📲', 'Smart TV': '📺', 'Game console': '🎮', 'Bot / crawler': '🤖', 'Command-line / library': '⌨️', 'Headless browser': '👻' }[r.device] || '❔';
-      out.append(h.stats([['Browser', (r.browser || 'Unknown') + (r.bver ? ' ' + r.bver.split('.').slice(0, 2).join('.') : '')], ['Operating system', (r.os || 'Unknown') + (r.over ? ' ' + r.over : '')], ['Device', icon + ' ' + r.device], ['Engine', (r.engine || 'Unknown') + (r.ever ? ' ' + r.ever : '')]]),
+      out.append(Object.assign(h.stats([['Browser', (r.browser || 'Unknown') + (r.bver ? ' ' + r.bver.split('.').slice(0, 2).join('.') : '')], ['Operating system', (r.os || 'Unknown') + (r.over ? ' ' + r.over : '')], ['Device', icon + ' ' + r.device], ['Engine', (r.engine || 'Unknown') + (r.ever ? ' ' + r.ever : '')]]), { className: 'mm-stats dv-wstats' }),
         h.card(D.kv([['Browser', r.browser], ['Browser version', r.bver], ['Engine', r.engine], ['Engine version', r.ever], ['OS', r.os], ['OS version', r.over], ['Device type', r.device], ['Vendor', r.vendor], ['Model', r.model], ['Bot?', r.bot ? 'Yes' : 'No']], false)));
       if (/Windows NT 10\.0/.test(ua)) out.append(h.note('Windows 10 and 11 send the same "Windows NT 10.0" text, so a user-agent cannot tell them apart. Client hints (below) can.'));
       if (/Mac OS X 10_15_7/.test(ua)) out.append(h.note('Browsers freeze macOS at 10.15.7 in the user-agent for privacy, so the real macOS version may be newer.'));
@@ -591,7 +592,7 @@ US|Unit Separator|^_|`, 4);
     const ua = D.parseUA ? D.parseUA(navigator.userAgent) : {};
     const intl = Intl.DateTimeFormat().resolvedOptions();
     box.append(
-      h.stats([['Browser', `${ua.browser || '?'} ${(ua.bver || '').split('.')[0]}`], ['System', `${ua.os || navigator.platform} ${ua.over || ''}`], ['Screen', `${screen.width} × ${screen.height}`], ['Pixel ratio', devicePixelRatio], ['CPU threads', navigator.hardwareConcurrency || '?'], ['Language', navigator.language]]),
+      Object.assign(h.stats([['Browser', `${ua.browser || '?'} ${(ua.bver || '').split('.')[0]}`], ['System', `${ua.os || navigator.platform} ${ua.over || ''}`], ['Screen', `${screen.width} × ${screen.height}`], ['Pixel ratio', devicePixelRatio], ['CPU threads', navigator.hardwareConcurrency || '?'], ['Language', navigator.language]]), { className: 'mm-stats dv-wstats' }),
       sec('🌐 Browser', [['User agent', navigator.userAgent], ['Languages', (navigator.languages || []).join(', ')], ['Cookies enabled', yes(navigator.cookieEnabled)], ['Online', yes(navigator.onLine)], ['Do Not Track', navigator.doNotTrack === '1' ? 'On' : 'Off'], ['Global Privacy Control', navigator.globalPrivacyControl ? 'On' : 'Off'], ['PDF viewer built in', yes(navigator.pdfViewerEnabled)], ['Time zone', intl.timeZone], ['Locale', intl.locale], ['Calendar / numbering', `${intl.calendar} / ${intl.numberingSystem}`], ['Secure context (HTTPS)', yes(isSecureContext)], ['Cross-origin isolated', yes(window.crossOriginIsolated)]]),
       sec('🖥️ Screen & display', [['Screen size', `${screen.width} × ${screen.height}`], ['Available (minus taskbar)', `${screen.availWidth} × ${screen.availHeight}`], ['Window viewport', viewport], ['Device pixel ratio', devicePixelRatio], ['Color depth', screen.colorDepth + '-bit'], ['Orientation', screen.orientation ? screen.orientation.type : '-'], ['Color scheme', mq('(prefers-color-scheme: dark)') ? 'Dark' : 'Light'], ['Reduced motion', mq('(prefers-reduced-motion: reduce)') ? 'Yes' : 'No'], ['High contrast', mq('(prefers-contrast: more)') ? 'Yes' : 'No'], ['Wide color (P3)', yes(mq('(color-gamut: p3)'))], ['HDR', yes(mq('(dynamic-range: high)'))], ['Pointer', mq('(pointer: coarse)') ? 'Touch (coarse)' : mq('(pointer: fine)') ? 'Mouse / trackpad (fine)' : 'None'], ['Hover', yes(mq('(hover: hover)'))], ['Touch points', navigator.maxTouchPoints]]),
       sec('⚙️ Hardware', [['CPU threads', navigator.hardwareConcurrency || '?'], ['Memory (rounded)', navigator.deviceMemory ? navigator.deviceMemory + ' GB or more' : 'not shared by this browser'], ['Graphics (WebGL)', gl ? `${gl.v}: ${gl.r}` : 'Not available'], ['GPU vendor', gl ? gl.vendor : '-'], ['Max texture size', gl ? gl.max + ' px' : '-'], ['WebGPU', gpu || 'Not available'], ['Storage quota', storage ? `${h.fmtBytes(storage.usage)} used of ${h.fmtBytes(storage.quota)}` : '-'], ['Network', navigator.connection ? `${navigator.connection.effectiveType || '?'}, ~${navigator.connection.downlink ?? '?'} Mb/s, ${navigator.connection.rtt ?? '?'} ms` : 'not shared by this browser']]),

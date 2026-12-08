@@ -11,6 +11,8 @@
   /* ------------------------------------------------------------------ styles */
   const CSS = `
 .dv-seg{display:inline-flex;flex-wrap:wrap;gap:6px}
+.mm-stats.dv-wstats{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}
+.mm-stats.dv-wstats .mm-stat b{word-break:normal;overflow-wrap:anywhere;font-size:19px}
 .dv-seg .mm-btn.on{background:var(--gold);color:var(--plum)}
 .dv-out{min-height:60px}
 .dv-hl{white-space:pre-wrap;word-break:break-word}
@@ -1199,7 +1201,8 @@ details.dv-help summary{cursor:pointer;font:600 15px var(--display)}
   });
 
   /* ------------------------------------------------------------------ registration of tools that live in parts */
-  const P = (file, fn, opts) => async (root, h) => { await part(file); return D[fn](root, h, opts || {}); };
+  const NEEDS = { net: ['fmt'], ref: ['core'] };
+  const P = (file, fn, opts) => async (root, h) => { await Promise.all([part(file), ...(NEEDS[file] || []).map(part)]); return D[fn](root, h, opts || {}); };
   const reg = (file, map) => { for (const id in map) { const [fn, opts] = map[id]; MM.tool(id, P(file, fn, Object.assign({ id }, opts))); } };
 
   reg('core', {

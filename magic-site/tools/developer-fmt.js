@@ -673,7 +673,7 @@ console.table=function(d){try{P('log',[JSON.stringify(d,null,2)])}catch(e){P('lo
 var counts={};console.count=function(l){l=l||'default';counts[l]=(counts[l]||0)+1;P('log',[l+': '+counts[l]])};var timers={};console.time=function(l){timers[l||'default']=performance.now()};console.timeEnd=function(l){l=l||'default';P('log',[l+': '+(performance.now()-(timers[l]||0)).toFixed(2)+' ms'])};
 console.assert=function(c){if(!c)P('error',['Assertion failed: '+[].slice.call(arguments,1).map(function(x){return ser(x,0)}).join(' ')])};
 var gl={};window.__mmG=function(id){var n=Date.now(),s=gl[id];if(!s||n-s.l>60){s=gl[id]={s:n,l:n}}s.l=n;if(n-s.s>3000){gl[id]=null;throw new RangeError('A loop ran for more than 3 seconds, so it was stopped to keep the page from freezing.')}};
-addEventListener('error',function(e){P('error',[(e.message||'Error')+(e.lineno?' (line '+(e.lineno-(window.__mmOff||0))+')':'')])});addEventListener('unhandledrejection',function(e){P('error',['Uncaught (in promise) '+ser(e.reason,0)])});})();`;
+addEventListener('error',function(e){P('error',[(e.message||'Error')+(e.lineno&&e.lineno-(window.__mmOff||0)>0&&!/A loop ran/.test(e.message)?' (line '+(e.lineno-(window.__mmOff||0))+')':'')])});addEventListener('unhandledrejection',function(e){P('error',['Uncaught (in promise) '+ser(e.reason,0)])});})();`;
   /* inject a time guard into loops with braces: for(…){ while(…){ do{ */
   D.guardLoops = code => {
     let toks; try { toks = LEX.js(code); } catch { return code; }
