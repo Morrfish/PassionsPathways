@@ -104,7 +104,7 @@ const MAPS_RULES = `- Maps are allowed. For a map of a place or directions, embe
   <iframe src="https://maps.google.com/maps?q=PLACE&z=14&output=embed" style="border:0;width:100%;height:400px" loading="lazy"></iframe>
   (q= is the place or address, URL-encoded; for directions use saddr=FROM&daddr=TO&output=embed), and always add a link that opens it in Google Maps: <a href="https://www.google.com/maps/search/?api=1&query=PLACE" target="_blank" rel="noopener">Open in Google Maps</a>.
 - For an interactive map with your own markers, pins, routes or click events, use Leaflet 1.9.4 with OpenStreetMap:
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"> and <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>, tiles from https://tile.openstreetmap.org/{z}/{x}/{y}.png with the attribution "© OpenStreetMap contributors".
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"> and <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>, tiles from https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png (subdomains 'abcd') with the attribution "© OpenStreetMap contributors © CARTO". Never use tile.openstreetmap.org (it blocks apps like these).
 - Use only those exact sources for maps. No Google Maps JavaScript API (it needs a key).`;
 
 // net: { maps: true/false, hosts: [approved hostnames for this app] }
