@@ -1,5 +1,7 @@
 /* Mr. Morris' Magic Site: Video & Audio, video part.
- * Engine: <video> + canvas + MediaRecorder (re-encodes in real time), seek-and-grab for frames, container parsers for the inspector. */
+ * Engines: WebCodecs via mediabunny (demux, decode, transform, encode, mux; faster than real time),
+ * with <video> + canvas + MediaRecorder (real time) as the automatic fallback.
+ * Also: seek-and-grab for frames, container parsers for the inspector. */
 (function () {
   'use strict';
   const M = window.MMMedia, I = M.impl;
@@ -90,31 +92,157 @@
   }
   M.transcode = transcode;
 
+  /* ---------------- fast engine: WebCodecs + mediabunny (MPL-2.0, vendor/mediabunny/) ---------------- */
+  let mbP = null;
+  const loadMB = () => mbP || (mbP = import(new URL('vendor/mediabunny/mediabunny.min.mjs', document.baseURI).href).catch(e => { mbP = null; throw e; }));
+  const wcOK = () => typeof VideoEncoder === 'function' && typeof VideoDecoder === 'function' && typeof AudioEncoder === 'function' && typeof VideoFrame === 'function' && typeof OffscreenCanvas === 'function' && window.isSecureContext !== false;
+  let wcList = null;
+  /** output formats the fast engine can write here: [value 'wc:<container>:<videoCodec>:<audioCodec>', label] */
+  async function wcFormats() {
+    if (wcList) return wcList;
+    if (!wcOK()) return (wcList = []);
+    try {
+      const mb = await loadMB(), out = [];
+      const v = c => mb.canEncodeVideo(c, { width: 1280, height: 720, bitrate: 2e6 }).catch(() => false);
+      const a = c => mb.canEncodeAudio(c, { numberOfChannels: 2, sampleRate: 48000, bitrate: 128000 }).catch(() => false);
+      const aac = await a('aac'), opus = await a('opus');
+      const am = aac ? 'aac' : opus ? 'opus' : 'none';
+      if (await v('avc')) out.push([`wc:mp4:avc:${am}`, `MP4 (H.264 + ${aac ? 'AAC' : opus ? 'Opus' : 'no sound'})`]);
+      if (await v('vp9')) out.push([`wc:webm:vp9:${opus ? 'opus' : 'none'}`, 'WebM (VP9 + Opus)']);
+      if (await v('vp8')) out.push([`wc:webm:vp8:${opus ? 'opus' : 'none'}`, 'WebM (VP8 + Opus)']);
+      if (await v('av1')) out.push([`wc:webm:av1:${opus ? 'opus' : 'none'}`, 'WebM (AV1 + Opus, slow)']);
+      return (wcList = out);
+    } catch (e) { console.warn('WebCodecs engine unavailable', e); return (wcList = []); }
+  }
+  M.wcFormats = wcFormats;
+  class NeedFallback extends Error {}
+  /** Rotation r (clockwise) applied after flips in source space -> mediabunny's rotate-then-flip. */
+  function rotFlip(rot, fh, fv) {
+    rot = ((rot || 0) % 360 + 360) % 360;
+    if (fh && fv) return { rotate: (rot + 180) % 360, flip: false };
+    if (fh) return { rotate: (360 - rot) % 360, flip: true };
+    if (fv) return { rotate: (360 - (rot + 180) % 360) % 360, flip: true };
+    return { rotate: rot, flip: false };
+  }
+  /** Transcode with WebCodecs. Same options as transcode() plus mime 'wc:...', fastTrim, rate/keepPitch. */
+  async function wcTranscode(file, o, ui) {
+    const mb = await loadMB();
+    const [, cont, vcodec, acodec0] = o.mime.split(':'); const acodec = acodec0 === 'none' ? null : acodec0;
+    let input, vt;
+    try { input = new mb.Input({ source: new mb.BlobSource(file), formats: mb.ALL_FORMATS }); vt = await input.getPrimaryVideoTrack(); }
+    catch (e) { throw new NeedFallback('the fast engine can’t read this file type (' + (e.message || e) + ')'); }
+    if (!vt) throw new NeedFallback('no video track was found by the fast engine');
+    if (!(await vt.canDecode().catch(() => false))) throw new NeedFallback(`this browser’s WebCodecs can’t decode ${vt.codec || 'this'} video`);
+    const at = o.mute ? null : await input.getPrimaryAudioTrack();
+    const total = await input.computeDuration();
+    const start = Math.max(0, o.start || 0), end = Math.min(total, o.end ?? total);
+    if (!(end > start)) throw new Error('The end time must be after the start time.');
+    const rate = o.rate || 1, speed = Math.abs(rate - 1) > 1e-6;
+    const fastTrim = !!o.fastTrim;
+    let container = cont;
+    if (fastTrim) container = /^(avc|hevc)$/.test(vt.codec) ? 'mp4' : /^(vp8|vp9)$/.test(vt.codec) ? 'webm' : vt.codec === 'av1' ? 'webm' : cont;
+    const output = new mb.Output({ format: container === 'mp4' ? new mb.Mp4OutputFormat({ fastStart: 'in-memory' }) : new mb.WebMOutputFormat(), target: new mb.BufferTarget() });
+    const W = o.outW ? even(o.outW) : 0, H = o.outH ? even(o.outH) : 0;
+    const video = { allowTransformationMetadata: false };
+    if (!fastTrim) {
+      Object.assign(video, { codec: vcodec, forceTranscode: !o.copy, hardwareAcceleration: 'no-preference' });
+      if (o.vbps && !o.copy) video.bitrate = Math.round(o.vbps);
+      const rf = rotFlip(o.rotate, o.flipH, o.flipV); if (rf.rotate) video.rotate = rf.rotate; if (rf.flip) video.flip = true;
+      if (o.crop) video.crop = { left: o.crop.x, top: o.crop.y, width: o.crop.w, height: o.crop.h };
+      const fit = o.fit === 'stretch' || !o.fit ? 'fill' : o.fit;
+      const bg = (o.bg || '#000000').toLowerCase();
+      if (W && H && fit === 'contain' && !/^#0{3}(0{3})?$/.test(bg)) {
+        // letterbox with a custom bar color: draw each frame ourselves
+        const cv = new OffscreenCanvas(W, H), g = cv.getContext('2d');
+        video.processedWidth = W; video.processedHeight = H;
+        video.process = smp => { g.fillStyle = bg; g.fillRect(0, 0, W, H); smp.drawWithFit(g, { fit: 'contain' }); return new mb.VideoSample(new VideoFrame(cv, { timestamp: smp.microsecondTimestamp, duration: smp.microsecondDuration || undefined })); };
+      } else if (W && H) Object.assign(video, { width: W, height: H, fit });
+      if (o.fps && !speed) video.frameRate = o.fps;
+      if (speed) {
+        // retime frames onto an even grid: drops frames when faster, repeats them when slower
+        const step = 1 / (o.fps || 30); let next = 0;
+        video.process = smp => {
+          const t0 = smp.timestamp / rate, t1 = (smp.timestamp + (smp.duration || step * rate)) / rate, outs = [];
+          while (next < t1 - 1e-9) { if (next >= t0 - step) { const c = smp.clone(); c.setTimestamp(next); c.setDuration(step); outs.push(c); } next += step; if (outs.length > 600) break; }
+          return outs.length ? outs : null;
+        };
+      }
+    }
+    const audio = !at ? { discard: true } : speed ? { discard: true } : fastTrim ? {} : { forceTranscode: !!o.abpsForce };
+    if (at && !speed && !fastTrim && acodec) {
+      const fmtOk = container === 'mp4' ? ['aac', 'opus', 'mp3', 'flac', 'ac3', 'eac3', 'pcm-s16'] : ['opus', 'vorbis'];
+      if (o.abpsForce || !fmtOk.includes(at.codec)) { audio.codec = acodec; audio.bitrate = o.abps || 128000; }
+    }
+    const conv = await mb.Conversion.init({ input, output, video, audio, trim: { start, end }, tracks: 'primary', showWarnings: false, composable: !!(speed && at),
+      copy: fastTrim ? { mode: 'preferred', boundaryPolicy: 'expand', shiftTolerance: Infinity } : {} });
+    if (!conv.isValid) throw new NeedFallback('the fast engine can’t convert this file here (' + conv.discardedTracks.map(d => d.reason).join(', ') + ')');
+    if (!conv.utilizedTracks.some(t => t.type === 'video')) throw new NeedFallback('the fast engine can’t handle this video track (' + (conv.discardedTracks.map(d => d.reason).join(', ') || 'unknown reason') + ')');
+    let cancelled = false;
+    if (ui) ui.cancel = () => { cancelled = true; conv.cancel().catch(() => {}); };
+    const report = f => ui && ui.progress && ui.progress(Math.max(0, Math.min(1, f)));
+    conv.onProgress = p => report(speed && at ? 0.25 + p * 0.75 : p);
+    try {
+      if (speed && at) {
+        // speed change with sound: re-time the soundtrack ourselves, encode it alongside the converted video
+        if (!acodec) throw new NeedFallback('this browser can’t encode audio with WebCodecs');
+        const sink = new mb.AudioBufferSink(at); const bufs = []; let sr = 0, nch = 0, len = 0;
+        for await (const wb of sink.buffers(start, end)) { if (cancelled) return null; const ab = wb.buffer; sr = ab.sampleRate; nch = Math.max(nch, ab.numberOfChannels); bufs.push(ab); len += ab.length; report(0.1 * (wb.timestamp - start) / (end - start)); }
+        let clip = M.blank(sr || 48000, Math.min(2, nch || 1), Math.max(1, len)); let pos = 0;
+        for (const ab of bufs) { for (let c = 0; c < clip.ch.length; c++) clip.ch[c].set(ab.getChannelData(Math.min(c, ab.numberOfChannels - 1)), pos); pos += ab.length; }
+        clip = o.keepPitch !== false ? await M.wsola(clip, rate, f => report(0.1 + f * 0.15)) : await M.renderRate(clip, rate);
+        const asrc = new mb.AudioBufferSource({ codec: acodec, bitrate: o.abps || 128000 });
+        output.addAudioTrack(asrc);
+        await output.start();
+        const feed = async () => { const n = clip.ch[0].length, B = clip.sr; for (let i = 0; i < n && !cancelled; i += B) await asrc.add(M.toAudioBuffer({ sr: clip.sr, ch: clip.ch.map(x => x.subarray(i, Math.min(n, i + B))) })); asrc.close(); };
+        await Promise.all([conv.execute(), feed()]);
+        if (cancelled) { await output.cancel().catch(() => {}); return null; }
+        await output.finalize();
+      } else await conv.execute();
+    } catch (e) {
+      if (cancelled || (mb.ConversionCanceledError && e instanceof mb.ConversionCanceledError)) return null;
+      throw e;
+    }
+    if (cancelled) return null;
+    return new Blob([output.target.buffer], { type: container === 'mp4' ? 'video/mp4' : 'video/webm' });
+  }
+  M.wcTranscode = wcTranscode;
+
   /* ---------------- shared video page ---------------- */
   const QUALITY = [['high', 'High quality'], ['medium', 'Balanced'], ['low', 'Small file']];
   const bppOf = q => ({ high: 0.14, medium: 0.07, low: 0.035 }[q] || 0.07);
   function videoPage(root, h, cfg) {
     const ctx = { file: null, v: null, w: 0, h: 0, dur: 0 };
     const mimes = M.mimes('video');
-    if (!mimes.length) { root.append(h.note('😕 This browser can’t encode video (MediaRecorder is missing). Try a current Chrome, Edge, Firefox or Safari.', 'err')); return; }
+    if (!mimes.length && !wcOK()) { root.append(h.note('😕 This browser can’t encode video (WebCodecs and MediaRecorder are both missing). Try a current Chrome, Edge, Firefox or Safari.', 'err')); return; }
     const preview = h.el('video', { controls: true, playsInline: true, style: 'width:100%;max-height:420px;background:#000;border-radius:10px;display:block' });
     const stats = h.stats();
-    const fmt = h.select(mimes, (mimes.find(m => cfg.preferMp4 ? /mp4/.test(m[0]) : /webm/.test(m[0])) || mimes[0])[0]);
+    const pickDef = list => (list.find(m => /mp4/.test(m[0])) || list.find(m => /webm/.test(m[0])) || list[0] || [''])[0];
+    const fmt = h.select(mimes, mimes.length ? (mimes.find(m => cfg.preferMp4 ? /mp4/.test(m[0]) : /webm/.test(m[0])) || mimes[0])[0] : null);
     const quality = h.select(QUALITY, cfg.quality || 'high');
     const fps = h.select([['30', '30 fps'], ['24', '24 fps'], ['60', '60 fps'], ['15', '15 fps']], '30');
+    const engineNote = h.note('⏱️ Videos are re-encoded by your browser in real time, so a 1-minute clip takes about 1 minute. Keep this tab open and visible while it works.');
+    let fast = false;
+    const ready = wcFormats().then(list => {
+      if (!list.length) { if (wcOK() === false) engineNote.append(' (This browser has no WebCodecs, so the faster engine is off.)'); return; }
+      fast = true; fmt.innerHTML = ''; list.forEach(([v, l]) => fmt.append(h.el('option', { value: v }, l))); fmt.value = pickDef(list);
+      fps.prepend(h.el('option', { value: '0' }, 'Same as the original')); fps.value = cfg.fpsDefault || '0';
+      engineNote.className = 'mm-note ok';
+      engineNote.textContent = '⚡ Fast mode: your browser’s built-in video encoder (WebCodecs) does the work, usually several times faster than real time. MP4 is the default; WebM is the alternative. If a file can’t be handled this way, the tool switches to real-time recording by itself.';
+      cfg.onFast && cfg.onFast(ctx);
+    });
     ctx.preview = preview;
     const ctl = cfg.controls ? cfg.controls(h, ctx) : { el: null, get: () => ({}) };
     const prog = progress(h); const live = h.el('div', { style: 'position:relative' });
     const result = h.el('div');
     let job = null, outUrl = null;
-    const cancelBtn = h.btn('✖ Cancel', () => job && job.cancel && job.cancel(), 'small danger'); cancelBtn.hidden = true;
+    const cancelBtn = h.btn('✖ Cancel', () => { if (job) { job.cancelled = true; job.cancel && job.cancel(); } }, 'small danger'); cancelBtn.hidden = true;
     const go = h.btn(cfg.action || '🎬 Make video', () => h.busy(go, run), 'primary');
     const outBox = h.card(h.el('h3', { class: 'mm-h3' }, '⚙️ Settings'), ctl.el, h.el('div', { style: 'height:10px' }),
       h.row(h.field('Format', fmt), cfg.noQuality ? null : h.field('Quality', quality), h.field('Frame rate', fps)), h.el('div', { style: 'height:12px' }),
       h.row(go, cancelBtn), h.el('div', { style: 'height:8px' }), prog, live);
     const work = h.el('div', { hidden: true, style: 'display:flex;flex-direction:column;gap:14px' }, h.card(h.el('h3', { class: 'mm-h3' }, '🎞️ Your video'), stats, h.el('div', { style: 'height:10px' }), cfg.customPreview ? null : preview, cfg.previewExtra ? cfg.previewExtra(h, ctx) : null), outBox, result);
     root.append(h.drop({ accept: 'video/*,.mkv,.mov,.m4v', label: cfg.label || 'Drop a video (MP4, WebM, MOV…)', onFiles: ([f]) => h.busy(null, () => load(f)) }), work,
-      h.note('⏱️ Videos are re-encoded by your browser in real time, so a 1-minute clip takes about 1 minute. Keep this tab open and visible while it works.'), ...(cfg.tips || []).map(t => h.note(t)));
+      engineNote, ...(cfg.tips || []).map(t => h.note(t)));
     async function load(f) {
       const v = await loadVideo(f);
       if (ctx.v) URL.revokeObjectURL(ctx.v._url);
@@ -122,17 +250,44 @@
       preview.src = v._url; result.innerHTML = '';
       stats.set([['Length', fmtTime(v.duration)], ['Size', v.videoWidth + ' × ' + v.videoHeight], ['File', h.fmtBytes(f.size)], ['Bitrate', Math.round(ctx.srcBps / 1000) + ' kbps']]);
       work.hidden = false; cfg.onLoad && cfg.onLoad(ctx, h);
+      ctx.srcCodec = null;
+      ready.then(async () => {
+        if (!fast) return;
+        try {
+          const mb = await loadMB(); const inp = new mb.Input({ source: new mb.BlobSource(f), formats: mb.ALL_FORMATS }); const vt = await inp.getPrimaryVideoTrack();
+          ctx.srcCodec = vt && vt.codec;
+          if (cfg.matchSource && ctx.srcCodec) { const opt = [...fmt.options].find(x => x.value.split(':')[2] === ctx.srcCodec); if (opt) fmt.value = opt.value; }
+        } catch { /* the real run reports problems */ }
+      });
     }
     async function run() {
       if (!ctx.file) throw new Error('Choose a video first.');
+      await ready;
       const o = Object.assign({ mime: fmt.value, fps: +fps.value }, ctl.get());
       const outW = o.outW || ((o.rotate === 90 || o.rotate === 270) ? (o.crop ? o.crop.h : ctx.h) : (o.crop ? o.crop.w : ctx.w));
       const outH = o.outH || ((o.rotate === 90 || o.rotate === 270) ? (o.crop ? o.crop.w : ctx.w) : (o.crop ? o.crop.h : ctx.h));
-      if (!o.vbps) o.vbps = Math.round(Math.min(25e6, Math.max(400e3, outW * outH * +fps.value * bppOf(quality.value))));
-      preview.pause(); prog.set(0, 'Starting…'); cancelBtn.hidden = false; job = { host: live, progress: f => prog.set(f, `Encoding… ${Math.round(f * 100)}%`) };
-      const t0 = performance.now();
+      if (!o.vbps) o.vbps = Math.round(Math.min(25e6, Math.max(400e3, outW * outH * (+fps.value || 30) * bppOf(quality.value))));
+      preview.pause(); prog.set(0, 'Starting…'); cancelBtn.hidden = false;
+      const t0 = performance.now(); let how = '';
+      job = { host: live, progress: f => prog.set(f, `${how === 'fast' ? '⚡ Converting' : 'Encoding'}… ${Math.round(f * 100)}%`) };
+      const viaRecorder = async why => {
+        if (!mimes.length) throw new Error('This video can’t be processed in this browser' + (why ? ': ' + why : '.'));
+        if (why) live.before(h.note('ℹ️ Switched to real-time mode because ' + why + '. This takes about as long as the video plays.', 'warn'));
+        const want = /^wc:mp4/.test(o.mime) ? /mp4/ : /webm/;
+        const o2 = Object.assign({}, o, { mime: /^wc:/.test(o.mime) ? (mimes.find(m => want.test(m[0])) || mimes[0])[0] : o.mime, fps: o.fps || 30 });
+        how = 'live'; return transcode(ctx.file, o2, job);
+      };
       try {
-        const blob = await transcode(ctx.file, o, job);
+        let blob;
+        if (fast && /^wc:/.test(o.mime)) {
+          how = 'fast';
+          try { blob = await wcTranscode(ctx.file, o, job); }
+          catch (e) {
+            if (e instanceof NeedFallback) { console.warn(e); blob = await viaRecorder(e.message); }
+            else if (!job || job.cancelled) throw e;
+            else { console.warn('fast engine failed', e); blob = await viaRecorder('the fast engine hit a problem (' + (e.message || e) + ')'); }
+          }
+        } else blob = await viaRecorder('');
         if (!blob) { h.toast('Cancelled'); return; }
         if (!blob.size) throw new Error('The browser produced an empty file. Try another format.');
         prog.done(); live.innerHTML = '';
@@ -141,7 +296,7 @@
         const saved = 1 - blob.size / ctx.file.size;
         result.innerHTML = '';
         result.append(h.card(h.el('h3', { class: 'mm-h3' }, '✅ Done'),
-          h.stats([['New size', h.fmtBytes(blob.size)], [saved >= 0 ? 'Smaller by' : 'Bigger by', Math.abs(Math.round(saved * 100)) + '%'], ['Took', ((performance.now() - t0) / 1000).toFixed(0) + ' s'], ['Format', blob.type]]),
+          h.stats([['New size', h.fmtBytes(blob.size)], [saved >= 0 ? 'Smaller by' : 'Bigger by', Math.abs(Math.round(saved * 100)) + '%'], ['Took', ((performance.now() - t0) / 1000).toFixed(1) + ' s'], ['Format', blob.type], ['Engine', how === 'fast' ? '⚡ WebCodecs' : 'Real-time']]),
           h.el('div', { style: 'height:10px' }), h.el('video', { src: outUrl, controls: true, playsInline: true, style: 'width:100%;max-height:420px;background:#000;border-radius:10px' }),
           h.el('div', { style: 'height:10px' }), h.row(h.btn('⬇️ Download ' + name, () => h.download(blob, name), 'primary'))));
       } finally { cancelBtn.hidden = true; job = null; prog.done(); }
@@ -162,10 +317,13 @@
       const play = h.btn('▶ Preview the clip', () => { const v = prevV(); if (!v) return; const s = parseTime(a.value) || 0, e = parseTime(b.value) || ctx.dur; v.currentTime = s; v.play(); const chk = () => { if (v.currentTime >= e) v.pause(); else if (!v.paused) requestAnimationFrame(chk); }; requestAnimationFrame(chk); }, 'small');
       a.oninput = b.oninput = upd;
       ctx.onLoaded = () => { a.value = fmtTime(0); b.value = fmtTime(ctx.dur); upd(); };
+      const quick = h.check('⚡ Quick trim: copy without re-encoding (instant, same quality; starts at the nearest keyframe at or before your start time, and keeps the original format)', false);
+      quick.hidden = true; ctx.quick = quick;
       return { el: h.el('div', null, h.el('p', { class: 'mm-muted', style: 'margin:0 0 8px' }, 'Play or scrub the video above, then use the buttons to mark where the clip starts and ends.'),
-        h.row(h.field('Start', a), h.field('End', b), setA, setB, play), len), get: () => ({ start: parseTime(a.value) || 0, end: parseTime(b.value) || ctx.dur }) };
+        h.row(h.field('Start', a), h.field('End', b), setA, setB, play), len, quick), get: () => ({ start: parseTime(a.value) || 0, end: parseTime(b.value) || ctx.dur, fastTrim: !quick.hidden && quick.input.checked }) };
     },
     onLoad: ctx => ctx.onLoaded(),
+    onFast: ctx => { ctx.quick.hidden = false; },
   });
 
   /* ---------------- crop ---------------- */
@@ -219,7 +377,7 @@
       const suggest = () => { const [w, hh] = dims(); kb.value = Math.max(200, Math.min(8000, Math.round(w * hh * 30 * 0.05 / 1000 / 50) * 50)); upd(); };
       const upd = () => { if (!ctx.dur) return; const [w, hh] = dims(); const bytes = (kb.value * 1000 + +ab.value) * ctx.dur / 8; est.textContent = `Output about ${w}×${hh}, roughly ${h.fmtBytes(bytes)} (was ${h.fmtBytes(ctx.file.size)}).`; };
       res.onchange = suggest; kb.range.addEventListener('input', upd); ab.onchange = upd; ctx.onLoaded = suggest;
-      return { el: h.el('div', null, h.row(h.field('Resolution', res), h.field('Audio', ab)), kb, est), get: () => { const [w, hh] = dims(); return { outW: w, outH: hh, vbps: kb.value * 1000, abps: +ab.value || 64000, mute: !+ab.value }; } };
+      return { el: h.el('div', null, h.row(h.field('Resolution', res), h.field('Audio', ab)), kb, est), get: () => { const [w, hh] = dims(); return { outW: w, outH: hh, vbps: kb.value * 1000, abps: +ab.value || 64000, abpsForce: true, mute: !+ab.value }; } };
     },
     onLoad: ctx => ctx.onLoaded(),
     tips: ['💡 For sharing in class chats or email, 720p at about 1,500 kbps looks good and is usually much smaller.'],
@@ -245,8 +403,8 @@
 
   /* ---------------- mute ---------------- */
   I['mute-video'] = (root, h) => videoPage(root, h, {
-    suffix: 'silent', action: '🔇 Remove audio',
-    controls: () => ({ el: h.el('p', { class: 'mm-muted', style: 'margin:0' }, 'The picture is kept and the sound track is left out completely.'), get: () => ({ mute: true }) }),
+    suffix: 'silent', action: '🔇 Remove audio', matchSource: true,
+    controls: () => ({ el: h.el('p', { class: 'mm-muted', style: 'margin:0' }, 'The picture is kept and the sound track is left out completely. In fast mode, if you keep the video’s own format the picture is copied without re-encoding, so it’s nearly instant.'), get: () => ({ mute: true, copy: true }) }),
   });
 
   /* ---------------- rotate / flip ---------------- */
@@ -273,11 +431,14 @@
       const r = sl(h, 'Speed', 0.25, 4, 2, 0.05, v => v.toFixed(2) + '×');
       const keep = h.check('Keep the voice pitch natural', true), mute = h.check('Remove sound', false);
       const info = h.el('div', { class: 'mm-muted', style: 'font-weight:600' });
-      const upd = () => { if (ctx.dur) info.textContent = `New length ${fmtTime(ctx.dur / r.value)} (was ${fmtTime(ctx.dur)}). Encoding takes about the same time as the new length.`; };
+      const upd = () => { if (ctx.dur) info.textContent = `New length ${fmtTime(ctx.dur / r.value)} (was ${fmtTime(ctx.dur)}).` + (ctx.fast ? '' : ' Encoding takes about the same time as the new length.'); };
+      ctx.updSpeed = upd;
       r.range.addEventListener('input', upd); ctx.onLoaded = upd;
       return { el: h.el('div', null, r, h.row(...[0.25, 0.5, 0.75, 1.25, 1.5, 2, 3, 4].map(v => h.btn(v + '×', () => { r.value = v; upd(); }, 'small'))), h.row(keep, mute), info), get: () => ({ rate: r.value, keepPitch: keep.input.checked, mute: mute.input.checked }) };
     },
     onLoad: ctx => ctx.onLoaded(),
+    fpsDefault: '30',
+    onFast: ctx => { ctx.fast = true; ctx.updSpeed(); },
     tips: ['🐢 Very slow speeds repeat frames (there is no new detail to invent); fast speeds skip frames.'],
   });
 
@@ -287,9 +448,12 @@
     controls: (h, ctx) => {
       const list = M.mimes('video').map(m => m[1]).join(' · ');
       const mute = h.check('Leave out the sound', false);
-      return { el: h.el('div', null, h.el('p', { class: 'mm-muted', style: 'margin:0 0 6px' }, 'This browser can write: ' + list + '. Pick one below.'), mute), get: () => ({ mute: mute.input.checked }) };
+      const p = h.el('p', { class: 'mm-muted', style: 'margin:0 0 6px' }, 'This browser can write: ' + (list || 'nothing yet') + '. Pick one below.');
+      ctx.convP = p;
+      return { el: h.el('div', null, p, mute), get: () => ({ mute: mute.input.checked, copy: true }) };
     },
-    tips: ['📦 MP4 output depends on your browser (recent Chrome, Edge and Safari can make it; Firefox makes WebM). Reading works for anything your browser can play.'],
+    onFast: ctx => { ctx.convP.textContent = 'Pick the format below. When the video already uses that format’s codecs (for example an H.264 MOV going to MP4), it’s copied without re-encoding, which takes seconds.'; },
+    tips: ['📦 MP4 (H.264) is the most widely playable choice. If your browser can’t encode AAC sound (Chrome on Linux, for example), MP4 files get Opus sound, which plays in current browsers but not on every old device. Reading works for anything your browser can play.'],
   });
 
   /* ================= video inspector ================= */

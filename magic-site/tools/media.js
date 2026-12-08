@@ -225,14 +225,42 @@
     }
     return new Blob(pages, { type: 'audio/ogg' });
   }
-  Object.assign(M, { encodeWav, encodeOpus });
+  // MP3 via lamejs (LGPL, kept as its own unmodified file in vendor/lamejs/, loaded only when MP3 is picked).
+  const MP3_OUT_RATES = [8000, 11025, 12000, 16000, 22050, 24000, 32000, 44100, 48000];
+  async function encodeMp3(c, kbps = 192, onProg) {
+    await MM.h.loadScript('vendor/lamejs/lame.min.js');
+    if (!window.lamejs) throw new Error('The MP3 encoder didn’t load. Try WAV instead.');
+    // below 128 kbps LAME would quietly lower the sample rate of stereo audio, so those bitrates save mono instead
+    let clip = c.ch.length > 2 || (kbps < 128 && c.ch.length > 1) ? toChannels(c, kbps < 128 ? 1 : 2) : c;
+    if (!MP3_OUT_RATES.includes(clip.sr)) clip = await renderRate(clip, 1, clip.sr > 48000 ? 48000 : MP3_OUT_RATES.find(r => r >= clip.sr) || 44100);
+    // MPEG-2/2.5 (low sample rates) top out at 160 kbps
+    if (clip.sr < 32000) kbps = Math.min(kbps, clip.sr < 16000 ? 64 : 160);
+    const nch = clip.ch.length, n = clip.ch[0].length, enc = new window.lamejs.Mp3Encoder(nch, clip.sr, kbps);
+    const B = 1152 * 32, parts = [];
+    const toI16 = (x, s, e) => { const o = new Int16Array(e - s); for (let i = s; i < e; i++) { let v = x[i]; v = v < -1 ? -1 : v > 1 ? 1 : v; o[i - s] = v < 0 ? v * 32768 : v * 32767; } return o; };
+    let t = performance.now();
+    for (let s = 0; s < n; s += B) {
+      const e = Math.min(n, s + B), l = toI16(clip.ch[0], s, e);
+      const out = nch === 2 ? enc.encodeBuffer(l, toI16(clip.ch[1], s, e)) : enc.encodeBuffer(l);
+      if (out.length) parts.push(new Uint8Array(out));
+      if (performance.now() - t > 60) { onProg && onProg(s / n); await yieldUI(); t = performance.now(); }
+    }
+    const end = enc.flush(); if (end.length) parts.push(new Uint8Array(end));
+    onProg && onProg(1);
+    return new Blob(parts, { type: 'audio/mpeg' });
+  }
+  Object.assign(M, { encodeWav, encodeOpus, encodeMp3 });
 
   /* ---------------- output format picker ---------------- */
   async function formatPicker(h, def = 'wav16') {
     const opts = [['wav16', 'WAV · 16-bit (CD quality)'], ['wav24', 'WAV · 24-bit (studio)'], ['wav32', 'WAV · 32-bit float'], ['wav8', 'WAV · 8-bit (tiny, lo-fi)']];
     const sel = h.select(opts, def);
+    [['mp3_320', 'MP3 · 320 kbps (best)'], ['mp3_256', 'MP3 · 256 kbps'], ['mp3_192', 'MP3 · 192 kbps (plays everywhere)'], ['mp3_128', 'MP3 · 128 kbps (small)'], ['mp3_96', 'MP3 · 96 kbps mono (smaller)'], ['mp3_64', 'MP3 · 64 kbps mono (voice)']]
+      .forEach(([v, l]) => sel.append(h.el('option', { value: v }, l)));
     if (await M.opusSupported()) { sel.append(h.el('option', { value: 'opus128' }, 'Opus .ogg · 128 kbps (small)'), h.el('option', { value: 'opus64' }, 'Opus .ogg · 64 kbps (smaller)')); }
-    sel.encode = async (clip, onProg) => sel.value.startsWith('opus') ? { blob: await encodeOpus(clip, sel.value === 'opus64' ? 64000 : 128000, onProg), ext: 'ogg' } : { blob: encodeWav(clip, +sel.value.slice(3)), ext: 'wav' };
+    if (def && def !== sel.value && [...sel.options].some(o => o.value === def)) sel.value = def;
+    sel.encode = async (clip, onProg) => sel.value.startsWith('mp3') ? { blob: await encodeMp3(clip, +sel.value.slice(4), onProg), ext: 'mp3' }
+      : sel.value.startsWith('opus') ? { blob: await encodeOpus(clip, sel.value === 'opus64' ? 64000 : 128000, onProg), ext: 'ogg' } : { blob: encodeWav(clip, +sel.value.slice(3)), ext: 'wav' };
     return sel;
   }
   M.formatPicker = formatPicker;
@@ -633,6 +661,7 @@
     const rate = h.select([['0', 'Keep original'], ['8000', '8 kHz (phone)'], ['11025', '11.025 kHz'], ['16000', '16 kHz (speech / AI tools)'], ['22050', '22.05 kHz'], ['32000', '32 kHz'], ['44100', '44.1 kHz (CD)'], ['48000', '48 kHz (video)'], ['96000', '96 kHz (hi-res)']], '0');
     const chans = h.select([['0', 'Keep original'], ['1', 'Mono'], ['2', 'Stereo']], '0');
     const fmt = await formatPicker(h, 'wav16');
+    const head = document.querySelector('.mm-toolhead h1'); if (head && /WAV Converter/.test(head.textContent)) head.textContent = 'Audio Converter (to WAV or MP3)';
     const list = h.el('div'); const prog = progress(h);
     let files = [];
     const btn = h.btn('🔁 Convert', () => h.busy(btn, async () => {
@@ -655,7 +684,7 @@
     const picked = h.el('div', { class: 'mm-muted' }, 'No files yet.');
     root.append(h.drop({ accept: 'audio/*,video/*,.mp3,.m4a,.ogg,.flac,.opus,.aac,.wav,.webm', multiple: true, label: 'Drop audio or video files', onFiles: f => { files = f; picked.textContent = f.length + ' file(s): ' + f.map(x => x.name).join(', '); list.innerHTML = ''; } }), picked,
       h.card(h.row(h.field('Sample rate', rate), h.field('Channels', chans), h.field('Format', fmt)), h.el('div', { style: 'height:10px' }), btn, h.el('div', { style: 'height:8px' }), prog), list,
-      h.note('🎧 Reads anything your browser can play (MP3, M4A/AAC, OGG, Opus, FLAC, WAV, and the sound in MP4/WebM videos). Resampling uses the browser’s audio engine.'));
+      h.note('🎧 Turns anything your browser can play (MP3, M4A/AAC, OGG, Opus, FLAC, WAV, and the sound in MP4/WebM videos) into WAV or MP3. Pick an MP3 bitrate under Format; 192 kbps is a good everyday choice.'));
   });
 
   /* ================= audio joiner ================= */
@@ -1083,7 +1112,7 @@
     const ok = list.filter(([m]) => { try { return MediaRecorder.isTypeSupported(m); } catch { return false; } });
     return ok.filter(([m, l]) => !(/^(MP4|M4A|WebM)$/.test(l) && ok.some(([m2, l2]) => l2 !== l && l2.startsWith(l))));
   };
-  M.extFor = mime => /mp4/.test(mime) ? (/^audio/.test(mime) ? 'm4a' : 'mp4') : /ogg/.test(mime) ? 'ogg' : 'webm';
+  M.extFor = mime => /mp4/.test(mime) ? (/^audio/.test(mime) ? 'm4a' : 'mp4') : /ogg/.test(mime) ? 'ogg' : /mpeg|mp3/.test(mime) ? 'mp3' : /wav/.test(mime) ? 'wav' : /quicktime/.test(mime) ? 'mov' : 'webm';
 
   /* ================= lazily loaded parts ================= */
   const lazy = (part, ids) => ids.forEach(id => MM.tool(id, async (root, h) => {

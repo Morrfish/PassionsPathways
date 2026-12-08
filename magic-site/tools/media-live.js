@@ -43,13 +43,23 @@
     return btn;
   }
   const fadeEdges = (c, s = 0.01) => M.applyFade(c, s, s, 'lin');
+  /** file-type picker (WAV or MP3) + save button. make() returns { clip, name } (name without extension). */
+  function saveAudio(h, text, make) {
+    const f = h.select([['wav', 'WAV'], ['mp3_192', 'MP3 · 192 kbps'], ['mp3_128', 'MP3 · 128 kbps'], ['mp3_320', 'MP3 · 320 kbps']], 'wav', { style: 'max-width:170px' });
+    const label = () => text.replace('WAV', f.value === 'wav' ? 'WAV' : 'MP3');
+    const btn = h.btn(label(), () => h.busy(btn, async () => {
+      const { clip, name } = await make(); const mp3 = f.value !== 'wav';
+      h.download(mp3 ? await M.encodeMp3(clip, +f.value.slice(4)) : encodeWav(clip, 16), name + (mp3 ? '.mp3' : '.wav'));
+    }));
+    f.onchange = () => { btn.textContent = label(); };
+    return h.el('div', { style: 'display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap' }, h.field('File type', f), btn);
+  }
   function exportRow(h, { label = 'Length', min = 1, max = 600, val = 10, unit = 's', make, name }) {
     const d = h.num({ value: val, min, max, step: 1, style: 'max-width:110px' });
-    const btn = h.btn('⬇️ Save WAV', () => h.busy(btn, async () => {
+    const btn = saveAudio(h, '⬇️ Save WAV', async () => {
       const secs = Math.min(max, Math.max(min, +d.value || val)) * (unit === 'min' ? 60 : 1);
-      const clip = fadeEdges(await make(secs));
-      h.download(encodeWav(clip, 16), (typeof name === 'function' ? name() : name) + '.wav');
-    }));
+      return { clip: fadeEdges(await make(secs)), name: typeof name === 'function' ? name() : name };
+    });
     return h.el('div', { style: 'display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap' }, h.field(label + ' (' + (unit === 'min' ? 'minutes' : 'seconds') + ')', d), btn);
   }
 
@@ -133,7 +143,7 @@
     vol.range.addEventListener('input', () => btn.isOn() && g.gain.setTargetAtTime(safeVol(vol.value), M.ctx().currentTime, 0.05));
     root.append(h.card(f0, f1, secs, h.row(h.field('Curve', curve), h.field('Wave', type), loop), vol, h.el('div', { style: 'height:10px' }), h.row(btn), h.el('div', { style: 'height:10px' }), now),
       h.card(h.el('h3', { class: 'mm-h3' }, '💾 Save as a file'), h.el('p', { class: 'mm-muted', style: 'margin:0 0 8px' }, 'Saves one sweep using the settings above.'),
-        h.btn('⬇️ Save WAV', e => h.busy(e.currentTarget, async () => { const c = fadeEdges(await offline(secs.value, 1, (ctx, out) => { const o = ctx.createOscillator(), gg = ctx.createGain(); o.type = type.value; gg.gain.value = safeVol(vol.value); o.connect(gg).connect(out); schedule(o, ctx, 0, 1); o.start(0); })); h.download(encodeWav(c), `sweep-${f0.value}-${f1.value}Hz.wav`); }))),
+        saveAudio(h, '⬇️ Save WAV', async () => { const c = fadeEdges(await offline(secs.value, 1, (ctx, out) => { const o = ctx.createOscillator(), gg = ctx.createGain(); o.type = type.value; gg.gain.value = safeVol(vol.value); o.connect(gg).connect(out); schedule(o, ctx, 0, 1); o.start(0); })); return { clip: c, name: `sweep-${f0.value}-${f1.value}Hz` }; })),
       h.note('🔊 Use low volume. Most people stop hearing tones somewhere between 14 and 18 kHz, and that limit drops with age.', 'warn'));
     return () => { cancelAnimationFrame(raf); btn.stop(); };
   };
@@ -198,7 +208,7 @@
     root.append(h.grid(h.card(h.el('h3', { class: 'mm-h3' }, '☎️ Keypad'), pad, h.el('p', { class: 'mm-muted', style: 'text-align:center' }, 'Press and hold, or use your keyboard.')),
       h.card(h.field('Number to dial', num), h.el('div', { style: 'height:8px' }), toneMs, gapMs, vol, h.el('div', { style: 'height:10px' }),
         h.row(h.btn('▶ Play number', play, 'primary'), h.btn('Clear', () => { num.value = ''; }, 'small'),
-          h.btn('⬇️ Save WAV', e => h.busy(e.currentTarget, async () => { const s = seq(); if (!s.length) throw new Error('Type some digits first.'); const len = s.length * (toneMs.value + gapMs.value) / 1000 + 0.1; const c = await offline(len, 1, (ctx, out) => build(ctx, out, 0.05)); h.download(encodeWav(c), 'dtmf-' + s.join('').replace(/[*#]/g, x => x === '*' ? 'star' : 'hash') + '.wav'); }))))),
+          saveAudio(h, '⬇️ Save WAV', async () => { const s = seq(); if (!s.length) throw new Error('Type some digits first.'); const len = s.length * (toneMs.value + gapMs.value) / 1000 + 0.1; const c = await offline(len, 1, (ctx, out) => build(ctx, out, 0.05)); return { clip: c, name: 'dtmf-' + s.join('').replace(/[*#]/g, x => x === '*' ? 'star' : 'hash') }; })))),
     h.table(['', ...COLS.map(c => c + ' Hz')], ROWS.map((r, i) => [r + ' Hz', ...KEYS[i].split('')])));
     return () => { document.removeEventListener('keydown', onKey); document.removeEventListener('keyup', onKey); Object.keys(held).forEach(stopKey); timers.forEach(clearTimeout); };
   };
@@ -257,11 +267,11 @@
     const onKey = e => { if (e.code === 'Space' && !/INPUT|SELECT|TEXTAREA|BUTTON/.test(document.activeElement.tagName)) { e.preventDefault(); running ? stop() : start(); } };
     document.addEventListener('keydown', onKey);
     const bars = h.num({ value: 8, min: 1, max: 200, style: 'max-width:100px' });
-    const save = h.btn('⬇️ Save click track (WAV)', () => h.busy(save, async () => {
+    const save = saveAudio(h, '⬇️ Save click track (WAV)', async () => {
       const per = +beats.value * +sub.value, spb = 60 / bpm.value / +sub.value, n = Math.max(1, +bars.value || 8) * per;
       const c = await offline(n * spb + 0.2, 1, (ctx, out) => { for (let i = 0; i < n; i++) { const pos = i % per, isBeat = pos % +sub.value === 0, bi = Math.floor(pos / +sub.value); clickAt(ctx, out, 0.05 + i * spb, isBeat ? (bi === 0 && accent.input.checked ? 0 : 1) : 2, sound.value, safeVol(vol.value) * 1.2); } });
-      h.download(encodeWav(c), `click-${bpm.value}bpm-${beats.value}-${bars.value}bars.wav`);
-    }));
+      return { clip: c, name: `click-${bpm.value}bpm-${beats.value}-${bars.value}bars` };
+    });
     drawDots(); showBpm();
     root.append(h.card(big, name, dots, h.el('div', { style: 'display:flex;gap:10px;justify-content:center;flex-wrap:wrap' }, h.btn('−5', () => nudge(-5), 'small'), h.btn('−1', () => nudge(-1), 'small'), go, tap, h.btn('+1', () => nudge(1), 'small'), h.btn('+5', () => nudge(5), 'small')),
       h.el('div', { style: 'height:12px' }), bpm, h.row(h.field('Time signature', beats), h.field('Subdivide', sub), h.field('Sound', sound), accent), vol,
@@ -399,7 +409,7 @@
     if (needMedia(h, root, 'getUserMedia')) return;
     const micSel = h.select([['', 'Default']]);
     const ns = h.check('Noise suppression', true), ec = h.check('Echo cancellation', true), agc = h.check('Auto volume', true);
-    const mimes = M.mimes('audio'); const fmt = h.select([...mimes, ['wav', 'WAV (uncompressed)']], mimes[0] ? mimes[0][0] : 'wav');
+    const mimes = M.mimes('audio'); const fmt = h.select([...mimes, ['wav', 'WAV (uncompressed)'], ['mp3_192', 'MP3 · 192 kbps'], ['mp3_128', 'MP3 · 128 kbps'], ['mp3_64', 'MP3 · 64 kbps mono (voice, small)']], mimes[0] ? mimes[0][0] : 'wav');
     const meter = h.el('canvas', { style: 'width:100%;height:90px;border:2.5px solid var(--line);border-radius:11px;background:var(--field);display:block' });
     const level = h.el('div', { style: 'height:100%;width:0;background:linear-gradient(90deg,var(--teal),var(--gold),var(--coral))' });
     const timer = timerEl(h); const list = clipList(h, 'audio');
@@ -420,17 +430,19 @@
       stream = await navigator.mediaDevices.getUserMedia({ audio: { deviceId: micSel.value ? { exact: micSel.value } : undefined, noiseSuppression: ns.input.checked, echoCancellation: ec.input.checked, autoGainControl: agc.input.checked } }).catch(e => { throw new Error(mediaErr(e)); });
       actx = new AudioContext(); an = actx.createAnalyser(); an.fftSize = 2048; actx.createMediaStreamSource(stream).connect(an);
       hist = []; cancelAnimationFrame(raf); raf = requestAnimationFrame(draw);
-      const mime = fmt.value === 'wav' ? (mimes[0] ? mimes[0][0] : '') : fmt.value;
-      ctl = makeRecorder(stream, mime, { audioBitsPerSecond: 128000 }); ctl.wav = fmt.value === 'wav';
+      const pcm = fmt.value === 'wav' || fmt.value.startsWith('mp3');
+      const mime = pcm ? (mimes[0] ? mimes[0][0] : '') : fmt.value;
+      ctl = makeRecorder(stream, mime, { audioBitsPerSecond: 128000 }); ctl.wav = fmt.value === 'wav'; ctl.mp3 = fmt.value.startsWith('mp3') ? +fmt.value.slice(4) : 0;
       timer.start(); recBtn.textContent = '⏹ Stop'; recBtn.classList.replace('primary', 'danger'); pauseBtn.hidden = false; pauseBtn.textContent = '⏸ Pause';
       fillDevices(h, micSel, 'audioinput');
     }
     async function stop() {
       const c = ctl; ctl = null; const ms = timer.stop(); c.rec.stop(); let blob = await M.fixWebm(await c.done, ms);
       stopStream(stream); stream = null; cancelAnimationFrame(raf); an = null; if (actx) { actx.close(); actx = null; } level.style.width = '0';
-      if (c.wav) { const clip = await M.decode(new File([blob], 'rec.' + M.extFor(blob.type), { type: blob.type })); blob = encodeWav(clip, 16); }
+      if (c.wav || c.mp3) { const clip = await M.decode(new File([blob], 'rec.' + M.extFor(blob.type), { type: blob.type })); blob = c.mp3 ? await M.encodeMp3(clip, c.mp3) : encodeWav(clip, 16); }
       const toWav = async (b, name) => { const clip = await M.decode(new File([b], name, { type: b.type })); h.download(encodeWav(clip, 16), h.baseName(name) + '.wav'); };
-      list.add(blob, 'voice-recording', c.wav ? [] : [['Save as WAV', toWav]]);
+      const toMp3 = async (b, name) => { const clip = await M.decode(new File([b], name, { type: b.type })); h.download(await M.encodeMp3(clip, 192), h.baseName(name) + '.mp3'); };
+      list.add(blob, 'voice-recording', c.wav ? [['Save as MP3', toMp3]] : c.mp3 ? [['Save as WAV', toWav]] : [['Save as WAV', toWav], ['Save as MP3', toMp3]]);
       recBtn.textContent = '🎙️ Start recording'; recBtn.classList.replace('danger', 'primary'); pauseBtn.hidden = true;
     }
     root.append(h.card(h.row(h.field('Microphone', micSel), h.field('Save as', fmt)), h.row(ns, ec, agc), h.el('div', { style: 'height:10px' }),
