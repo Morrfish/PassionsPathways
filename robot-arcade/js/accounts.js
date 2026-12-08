@@ -19,7 +19,7 @@
   }
   const TEACHER_HASH = '4af40c36b01d7aaf';
   // the game keys that belong to a player
-  const KEYS = ['code.claw', 'code.crane', 'code.rover', 'claw.shelf', 'crane.progress', 'crane.mission', 'rover.progress', 'rover.mission', 'pirate.used', 'code.impossible', 'impossible.progress', 'impossible.mission'];
+  const KEYS = ['code.claw', 'code.crane', 'code.rover', 'claw.shelf', 'crane.progress', 'crane.mission', 'rover.progress', 'rover.mission', 'pirate.used', 'code.impossible', 'impossible.progress', 'impossible.mission', 'claw.teleports'];
   const idOf = name => String(name).trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
   const newSalt = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
 
@@ -119,7 +119,7 @@
       LS.set(dataKey(id, k), here);
     };
     ['claw.shelf', 'crane.progress', 'rover.progress', 'impossible.progress'].forEach(k => { if (d[k]) maxMerge(k); });
-    ['crane.mission', 'rover.mission', 'impossible.mission'].forEach(k => {
+    ['crane.mission', 'rover.mission', 'impossible.mission', 'claw.teleports'].forEach(k => {
       if (d[k] == null) return;
       const here = LS.get(dataKey(id, k), null);
       LS.set(dataKey(id, k), here == null ? d[k] : Math.max(here, d[k]));

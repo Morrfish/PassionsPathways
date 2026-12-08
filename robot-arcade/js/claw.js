@@ -507,13 +507,21 @@ up
   let wonThisRun = 0;
   const GOLDEN = PRIZES.filter(p => p.rarity === 'golden').map(p => p.name);
   const goldCount = () => GOLDEN.filter(n => shelf[n]).length;
+  // Marker Magic: win Liam's Blue Marker 25 times and the Gold Edition 5 times
+  // to teleport 5 toys of your choice straight into the chute
+  const MAGIC = { blue: "Liam's Blue Marker", gold: "Liam's Gold Edition Blue Marker", needBlue: 25, needGold: 5, uses: 5 };
+  const magicUnlocked = () => (shelf[MAGIC.blue] || 0) >= MAGIC.needBlue && (shelf[MAGIC.gold] || 0) >= MAGIC.needGold;
+  const magicLeft = () => magicUnlocked() ? Math.max(0, MAGIC.uses - RA.store.get('claw.teleports', 0)) : 0;
+  let magicOn = false;
   const pirateStatus = () => RA.store.get('pirate.used', null) ? 'used' : goldCount() >= GOLDEN.length ? 'ready' : 'locked';
   function shelfCount() { return PRIZES.filter(p => shelf[p.name]).length; }
   async function win(p) {
     const isNew = !shelf[p.name];
-    const goldBefore = goldCount();
+    const goldBefore = goldCount(), magicBefore = magicUnlocked();
     shelf[p.name] = (shelf[p.name] || 0) + 1; RA.store.set('claw.shelf', shelf);
     const tokenNow = p.rarity === 'golden' && goldBefore < GOLDEN.length && goldCount() === GOLDEN.length;
+    const magicNow = !magicBefore && magicUnlocked();
+    const isMarker = p.name === MAGIC.blue || p.name === MAGIC.gold;
     wonThisRun++;
     (p.rarity === 'legendary' || p.rarity === 'epic' || p.rarity === 'golden' || p.rarity === 'class') ? RA.sfx.big() : RA.sfx.win();
     sh.log('🎉 You won ' + p.emoji + ' ' + p.name + ' (' + RI[p.rarity].label + ')!', 'ok');
@@ -525,6 +533,8 @@ up
       <h2>${RA.esc(p.name)}</h2>
       <p style="color:var(--dim);margin:0">${RA.esc(p.note || '')}</p>
       ${p.rarity === 'golden' ? `<p style="margin-top:10px;color:#ffd700"><b>Golden prizes: ${goldCount()} / ${GOLDEN.length}</b>${tokenNow ? '' : ' · collect all ' + GOLDEN.length + ' for the 🏴‍☠️ Pirate Token'}</p>` : ''}
+      ${isMarker && !magicUnlocked() ? `<p style="margin-top:10px;color:#7fb2ff"><b>✨ Marker Magic:</b> Liam's markers ${Math.min(shelf[MAGIC.blue] || 0, MAGIC.needBlue)} / ${MAGIC.needBlue} · Gold markers ${Math.min(shelf[MAGIC.gold] || 0, MAGIC.needGold)} / ${MAGIC.needGold}</p>` : ''}
+      ${magicNow ? `<div style="margin-top:12px;background:#0c1d44;border:2px solid #4d8dff;border-radius:14px;padding:12px"><div style="font-size:54px">🖊️✨</div><h2 style="margin:4px 0">You unlocked Marker Magic!</h2><p style="margin:0;color:#cfe0ff">Press <b>✨ Marker Magic</b>, then click any toy in the machine to teleport it straight into the chute. You get ${MAGIC.uses} teleports.</p></div>` : ''}
       ${tokenNow ? `<div style="margin-top:12px;background:#2a1a08;border:2px solid #ffd700;border-radius:14px;padding:12px"><div style="font-size:54px">🏴‍☠️</div><h2 style="margin:4px 0">You earned the Pirate Token!</h2><p style="margin:0;color:#ffe9a8">Use it to skip one level of Crane Crew or Rover Run. Open the level, then press <b>Use Pirate Token</b>.</p></div>` : ''}
       <p style="margin-top:10px">Your shelf: <b>${shelfCount()} / ${PRIZES.length}</b> prizes</p>
       <div class="acts"><button class="acc" data-close>Play again</button><button class="seeShelf">🏆 See my shelf</button></div>`)
@@ -534,6 +544,7 @@ up
     const order = ['golden', 'class', 'legendary', 'epic', 'rare', 'uncommon', 'common'];
     let html = `<h2>🏆 Prize Shelf <small style="font-size:16px;color:var(--dim)">${shelfCount()} / ${PRIZES.length} found</small></h2>`;
     const tok = pirateStatus();
+    html += `<p style="margin:6px 0 0;padding:8px 12px;border-radius:10px;background:#0c1d44;border:1px solid #2a4f9a;color:#cfe0ff">✨ <b>Marker Magic:</b> ${magicUnlocked() ? (magicLeft() ? 'unlocked! ' + magicLeft() + ' teleport' + (magicLeft() === 1 ? '' : 's') + ' left.' : 'all ' + MAGIC.uses + ' teleports used.') : 'win Liam\'s Blue Marker ' + MAGIC.needBlue + ' times (' + Math.min(shelf[MAGIC.blue] || 0, MAGIC.needBlue) + ' / ' + MAGIC.needBlue + ') and the Gold Edition ' + MAGIC.needGold + ' times (' + Math.min(shelf[MAGIC.gold] || 0, MAGIC.needGold) + ' / ' + MAGIC.needGold + ') to teleport ' + MAGIC.uses + ' toys.'}</p>`;
     html += `<p style="margin:6px 0 0;padding:8px 12px;border-radius:10px;background:#2a1a08;border:1px solid #6b4a10;color:#ffe9a8">🏴‍☠️ <b>Pirate Token:</b> ${tok === 'used' ? 'used' : tok === 'ready' ? 'earned! Use it to skip one Crane Crew or Rover Run level.' : 'collect all ' + GOLDEN.length + ' golden prizes to earn it (' + goldCount() + ' / ' + GOLDEN.length + ').'}</p>`;
     order.forEach(r => {
       const list = PRIZES.filter(p => p.rarity === r);
@@ -567,7 +578,15 @@ up
         <span class="chip" style="background:#10132a;padding:6px 10px;border-radius:9px;font-weight:700">Won today: ${wonThisRun}</span>
         <span class="chip" style="background:#10132a;padding:6px 10px;border-radius:9px;font-weight:700">Shelf: ${shelfCount()}/${PRIZES.length}</span>
         <button class="refill">🎲 New prizes</button>
-      </div>`;
+        ${magicUnlocked() ? `<button class="magic" ${magicLeft() ? '' : 'disabled'} style="${magicOn ? 'background:#4d8dff;color:#06122e;' : 'background:#0c1d44;color:#cfe0ff;'}border:1px solid #4d8dff">✨ Marker Magic (${magicLeft()} left)</button>` : ''}
+      </div>
+      ${magicOn ? '<p style="margin-top:8px;color:#7fb2ff;font-weight:700">✨ Click any toy in the machine to teleport it into the chute.</p>' : ''}`;
+    const mb = sh.mission.querySelector('.magic');
+    if (mb) mb.onclick = () => {
+      if (sh.running || !magicLeft()) return;
+      magicOn = !magicOn; renderMission();
+      if (magicOn) { const tb = sh.root.querySelector('.seg button[data-v=top]'); if (tb) tb.click(); sh.toast('✨ Marker Magic is on! Click a toy to teleport it.'); }
+    };
     sh.mission.querySelector('.refill').onclick = () => { if (sh.running) return; held = null; fill(); takeSnapshot(); resetClaw(); sh.toast('The machine is full of new prizes!'); };
   }
 
@@ -578,9 +597,33 @@ up
     const g = hit.userData.item; const p = g && g.userData.prize;
     if (!p) return;
     const it = items.find(i => i.g === g);
+    if (magicOn && it && !sh.running && magicLeft() && it !== held) return askTeleport(it);
     const where = it ? `<br><span style="font-family:var(--mono);color:var(--y)">right ${(it.x - wx(0)).toFixed(1)}, back ${(wz(0) - it.z).toFixed(1)}</span>` : '';
     sh.toast(`${window.PRIZE_ART.iconHTML(p, 22)} <b>${RA.esc(p.name)}</b> <span style="color:${RI[p.rarity].color}">&middot; ${RI[p.rarity].label}</span>${where}`, 3500);
   });
+
+  function askTeleport(it) {
+    const p = it.prize;
+    const box = sh.modal(`<div>${window.PRIZE_ART.iconHTML(p, 80)}</div><h2>Teleport ${RA.esc(p.name)}?</h2>
+      <p>It zaps straight into the chute and goes on your shelf.</p>
+      <p style="color:var(--dim)">Marker Magic teleports left: <b>${magicLeft()}</b>. Using one can't be undone.</p>
+      <div class="acts"><button class="acc tpYes">✨ Teleport it!</button><button data-close>Not this one</button></div>`);
+    box.querySelector('.tpYes').onclick = async () => {
+      sh.closeModal();
+      magicOn = false;
+      RA.store.set('claw.teleports', RA.store.get('claw.teleports', 0) + 1);
+      const p0 = it.g.position.clone(), x1 = wx(0), z1 = wz(0);
+      RA.beep(880, 300, 'triangle', 0.06, 1760);
+      await RA.tween(450, k => { it.g.position.y = p0.y + k * 2.5; it.g.rotation.y += 0.3; it.g.scale.setScalar(1 - k * 0.4); });
+      await RA.tween(450, k => { it.g.position.x = RA.lerp(p0.x, x1, k); it.g.position.z = RA.lerp(p0.z, z1, k); it.g.rotation.y += 0.3; });
+      await RA.tween(500, k => { it.g.position.y = RA.lerp(p0.y + 2.5, -1.9, k); }, RA.ease.in);
+      items = items.filter(o => o !== it); scene.remove(it.g);
+      await settlePile(p0.x, p0.z);
+      takeSnapshot();
+      renderMission();
+      await win(p);
+    };
+  }
 
   /* ---------------- wire up ---------------- */
   RA.attachRunner(sh, {
@@ -607,5 +650,9 @@ up
   }, { noRepeat: false });
 
   fill(); takeSnapshot(); resetClaw(); renderMission();
-  RA.debug = { win: n => win(PRIZES.find(p => p.name === n)), shelf: () => showShelf(), items: () => items.map(i => ({ name: i.prize.name, c: Math.round(i.x - wx(0)), r: Math.round(wz(0) - i.z), y: i.y, rx: i.x - wx(0), rz: wz(0) - i.z })) };
+  RA.debug = { win: n => win(PRIZES.find(p => p.name === n)),
+    toyScreen() { // screen position of the highest toy (for tests)
+      const it = items.slice().sort((a, b) => b.y - a.y)[0], v = it.g.position.clone().project(stage.camera), r = sh.canvas.getBoundingClientRect();
+      return { name: it.prize.name, x: r.left + (v.x + 1) / 2 * r.width, y: r.top + (1 - v.y) / 2 * r.height };
+    }, shelf: () => showShelf(), items: () => items.map(i => ({ name: i.prize.name, c: Math.round(i.x - wx(0)), r: Math.round(wz(0) - i.z), y: i.y, rx: i.x - wx(0), rz: wz(0) - i.z })) };
 })();
