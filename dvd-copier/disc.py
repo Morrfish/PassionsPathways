@@ -361,6 +361,15 @@ def burn_image(device, image_path, log=None):
         exe = os.path.join(os.environ.get("SystemRoot", r"C:\Windows"), "System32", "isoburn.exe")
         if not os.path.exists(exe):
             raise CopyError("Windows Disc Image Burner (isoburn.exe) was not found on this computer.")
+        try:
+            import winhelp
+            ok, why, details = winhelp.burner_check()
+            log(details.replace("\n", " | "))
+        except Exception:
+            ok, why = True, ""
+        if not ok:
+            raise CopyError("This computer can't burn the DVD yet.\n\n" + why +
+                            "\n\n(The copy file is saved in Documents\\Disc-O-Matic, so nothing is lost.)")
         log("Opening Windows Disc Image Burner. Tick 'Verify disc after burning' "
             "if you like, then click Burn.")
         # /Q starts with the chosen drive selected; it waits until the window closes.

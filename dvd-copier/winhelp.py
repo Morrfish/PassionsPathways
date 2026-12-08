@@ -301,4 +301,104 @@ def report():
         advice.append("Note: a DVD drive has no drive letter. Disc-O-Matic can read from it, but Windows' "
                       "burner needs a letter. To give it one: right-click Start → Disk Management, right-click "
                       "the CD-ROM entry → Change Drive Letter and Paths → Add.")
+    if drives:
+        ok, why, burn_details = burner_check()
+        lines.append("")
+        lines.append(burn_details)
+        if not ok:
+            advice.append("About burning: " + why)
     return "\n\n".join(advice), "\n".join(lines)
+
+
+# ---------------------------------------------------------------------------
+# Can this computer burn? (Windows' burning support is called IMAPI.)
+# ---------------------------------------------------------------------------
+
+WRITE_PROFILES = {0x09: "CD-R", 0x0A: "CD-RW", 0x11: "DVD-R", 0x12: "DVD-RAM", 0x13: "DVD-RW",
+                  0x14: "DVD-RW", 0x15: "DVD-R DL", 0x16: "DVD-R DL", 0x1A: "DVD+RW",
+                  0x1B: "DVD+R", 0x2B: "DVD+R DL", 0x41: "BD-R", 0x43: "BD-RE"}
+
+_BURNER_PS = r"""
+$out = @{ policy = @(); recorders = @(); error = $null; drives = @() }
+foreach ($root in 'HKCU:', 'HKLM:') {
+  $v = (Get-ItemProperty "$root\Software\Microsoft\Windows\CurrentVersion\Policies\Explorer" -Name NoCDBurning -ErrorAction SilentlyContinue).NoCDBurning
+  if ($v) { $out.policy += "$root NoCDBurning=$v" }
+}
+try {
+  $m = New-Object -ComObject IMAPI2.MsftDiscMaster2
+  $out.supported = $m.IsSupportedEnvironment
+  foreach ($id in $m) {
+    $r = New-Object -ComObject IMAPI2.MsftDiscRecorder2
+    $r.InitializeDiscRecorder($id)
+    $f = New-Object -ComObject IMAPI2.MsftDiscFormat2Data
+    $out.recorders += @{ vendor = $r.VendorId; product = $r.ProductId; paths = @($r.VolumePathNames);
+                         profiles = @($r.SupportedProfiles); canWrite = $f.IsRecorderSupported($r) }
+  }
+} catch { $out.error = $_.Exception.Message }
+$out.drives = @(Get-CimInstance Win32_CDROMDrive | Select-Object Caption,Drive,MediaType,@{n='Caps';e={@($_.Capabilities)}})
+$out | ConvertTo-Json -Compress -Depth 4
+"""
+
+
+def burner_check():
+    """Can Windows burn a DVD here? Returns (ok, explanation, details_text)."""
+    try:
+        r = subprocess.run(["powershell", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass",
+                            "-Command", _BURNER_PS], capture_output=True, text=True, timeout=40,
+                           creationflags=NO_WINDOW, stdin=subprocess.DEVNULL)
+        data = json.loads((r.stdout or "").strip() or "{}")
+    except Exception as e:
+        return True, "", f"Burner check couldn't run: {e}"   # don't block burning on a failed check
+
+    def as_list(x):
+        return [] if not x else (x if isinstance(x, list) else [x])
+
+    recorders = as_list(data.get("recorders"))
+    drives = as_list(data.get("drives"))
+    policy = as_list(data.get("policy"))
+    lines = ["Burner check:"]
+    for d in drives:
+        caps = as_list(d.get("Caps"))
+        lines.append(f"  • drive {d.get('Drive')}: {d.get('Caption')}  type={d.get('MediaType')}  "
+                     f"can write (Windows says)={4 in caps}")
+    writers = []
+    for rec in recorders:
+        profiles = [int(p) for p in as_list(rec.get("profiles")) if str(p).lstrip('-').isdigit()]
+        can = [WRITE_PROFILES[p] for p in profiles if p in WRITE_PROFILES]
+        lines.append(f"  • burner {rec.get('vendor', '').strip()} {rec.get('product', '').strip()} "
+                     f"at {', '.join(as_list(rec.get('paths'))) or 'no letter'}: writes {', '.join(can) or 'nothing'}; "
+                     f"Windows burner can use it={rec.get('canWrite')}")
+        if can and rec.get("canWrite"):
+            writers.append(rec)
+    if not recorders:
+        lines.append("  • Windows' burning support (IMAPI) lists no drives at all.")
+    if data.get("error"):
+        lines.append(f"  • IMAPI error: {data['error']}")
+    if policy:
+        lines.append("  • Policy: " + "; ".join(policy))
+    details = "\n".join(lines)
+
+    if writers:
+        return True, "", details
+    if policy:
+        return False, ("Disc burning is switched off on this computer by a setting (\"Remove CD burning "
+                       "features\"). This is common on school and work computers. Whoever manages the "
+                       "computer can turn it back on, or you can burn the saved copy file on a home "
+                       "computer with Disc-O-Matic."), details
+    any_writer_hw = any(4 in as_list(d.get("Caps")) for d in drives) or any(
+        any(int(p) in WRITE_PROFILES for p in as_list(rec.get("profiles")) if str(p).lstrip('-').isdigit())
+        for rec in recorders)
+    if drives and not any_writer_hw:
+        names = ", ".join(str(d.get("Caption")) for d in drives)
+        return False, (f"Your DVD drive ({names}) can only read discs, not burn them. That's why it could "
+                       "copy the DVD onto the computer but can't make the new disc.\n\nTo burn, you'll need "
+                       "a DVD drive that says \"DVD-RW\", \"DVD Writer\" or \"DVD Burner\" (USB ones are "
+                       "inexpensive). Your copy file is saved, so you can burn it as soon as you have one."), details
+    if drives and not recorders:
+        return False, ("Your DVD drive can burn, but Windows' burning support can't see it. This is usually "
+                       "caused by old CD/DVD-burning software (or its leftovers) interfering, or by the "
+                       "drive's driver needing a reset.\n\nTry: Device Manager → DVD/CD-ROM drives → "
+                       "right-click the drive → Uninstall device → restart the computer. If that doesn't "
+                       "fix it, click Drive help for more."), details
+    return False, ("Windows can't find a drive it can burn with. If you're using a plug-in (USB) drive, "
+                   "unplug it and plug it back in, wait 30 seconds, and try again."), details
