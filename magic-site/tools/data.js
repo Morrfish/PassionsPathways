@@ -20,6 +20,11 @@
 .dt-table td[contenteditable]:focus{outline:2px solid var(--purple-l);background:var(--panel)}
 .dt-table td.dt-hit{background:color-mix(in srgb,var(--gold) 45%,transparent)}
 .dt-table td.dt-num{text-align:right;font-variant-numeric:tabular-nums}
+.dt-table.dt-v{table-layout:fixed}
+.dt-table.dt-v tbody td{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:none;height:28px;line-height:20px;padding:4px 8px;box-sizing:border-box}
+.dt-table.dt-v tbody td.dt-edit{white-space:pre-wrap;overflow:visible;text-overflow:clip;height:auto;word-break:break-word}
+.dt-table.dt-v thead th{overflow:hidden}
+.dt-table.dt-v .dt-h .dt-name{overflow:hidden;text-overflow:ellipsis}
 .dt-h{display:flex;gap:4px;align-items:center;white-space:nowrap}
 .dt-h button{all:unset;cursor:pointer;padding:0 3px;border-radius:4px;font-size:12px}
 .dt-h button:hover{background:rgba(0,0,0,.12)}
@@ -32,7 +37,7 @@
 .dt-tree .b{color:#c0266d}[data-theme=dark] .dt-tree .b{color:#f9a8d4}
 .dt-tree .z{color:var(--muted)}
 .dt-tree .t{cursor:pointer;display:inline-block;width:16px;color:var(--muted);user-select:none}
-.dt-tree .row{white-space:nowrap}
+.dt-tree .row{white-space:nowrap;height:21px;line-height:21px}
 .dt-tree .row:hover{background:var(--soft)}
 .dt-tree .hit{background:color-mix(in srgb,var(--gold) 55%,transparent);border-radius:3px}
 .dt-chart{background:#fff;border:2.5px solid var(--line);border-radius:12px;padding:6px;overflow:auto}
@@ -62,7 +67,7 @@ Leo,12,Math,45,1.5,2026-09-19,no
 Maya,9,History,91,6.5,2026-09-20,yes`;
   const clone = T => ({ cols: T.cols.slice(), rows: T.rows.map(r => r.slice()), name: T.name });
   const normalize = (cols, rows) => {
-    const w = Math.max(cols.length, ...rows.map(r => r.length), 0);
+    let w = cols.length; for (const r of rows) if (r.length > w) w = r.length;
     const seen = {};
     const c = Array.from({ length: w }, (_, i) => { let n = (cols[i] ?? '').toString().trim() || `column_${i + 1}`; if (seen[n]) n = n + '_' + (++seen[n]); else seen[n] = 1; return n; });
     return { cols: c, rows: rows.map(r => Array.from({ length: w }, (_, i) => r[i] == null ? '' : String(r[i]))) };
@@ -200,7 +205,7 @@ Maya,9,History,91,6.5,2026-09-20,yes`;
     const s = sortNum(nums); const sum = nums.reduce((a, b) => a + b, 0), mean = sum / n;
     const ss = nums.reduce((a, b) => a + (b - mean) ** 2, 0);
     const freq = new Map(); nums.forEach(v => freq.set(v, (freq.get(v) || 0) + 1));
-    const maxF = Math.max(...freq.values()); const modes = maxF > 1 ? [...freq].filter(([, f]) => f === maxF).map(([v]) => v).sort((a, b) => a - b) : [];
+    let maxF = 0; for (const f of freq.values()) if (f > maxF) maxF = f; const modes = maxF > 1 ? [...freq].filter(([, f]) => f === maxF).map(([v]) => v).sort((a, b) => a - b) : [];
     const median = n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2;
     const q1 = percentile(s, 0.25, method).v, q3 = percentile(s, 0.75, method).v, iqr = q3 - q1;
     const lf = q1 - 1.5 * iqr, uf = q3 + 1.5 * iqr;
@@ -217,7 +222,7 @@ Maya,9,History,91,6.5,2026-09-20,yes`;
     const top = [...freq].sort((a, b) => b[1] - a[1]).slice(0, 5);
     const out = { name: T.cols[ci], type, count: vals.length, missing, filled: ne.length, unique: freq.size, top };
     if (type === 'integer' || type === 'number') { out.stats = describe(ne.map(toNum).filter(isFinite)); }
-    else { const L = ne.map(v => v.length); out.minLen = L.length ? Math.min(...L) : 0; out.maxLen = L.length ? Math.max(...L) : 0; }
+    else { let mn = Infinity, mx = 0; for (const v of ne) { if (v.length < mn) mn = v.length; if (v.length > mx) mx = v.length; } out.minLen = ne.length ? mn : 0; out.maxLen = mx; }
     if (type === 'date') { const ds = ne.map(v => Date.parse(v)).filter(isFinite).sort((a, b) => a - b); out.first = new Date(ds[0]).toISOString().slice(0, 10); out.last = new Date(ds[ds.length - 1]).toISOString().slice(0, 10); }
     return out;
   }
@@ -257,82 +262,146 @@ Maya,9,History,91,6.5,2026-09-20,yes`;
     if (f[0] === '!') return !low.includes(f.slice(1).toLowerCase());
     return low.includes(f.toLowerCase());
   }
+  const arrMax = a => { let m = -Infinity; for (const x of a) if (x > m) m = x; return m; }, arrMin = a => { let m = Infinity; for (const x of a) if (x < m) m = x; return m; };
   const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
+  /* Virtual-scrolling data grid: only the rows in view (plus a buffer) are in the DOM, so 100,000+ rows scroll smoothly.
+     Fixed row height, sticky header, fixed column widths measured from a sample of the data. */
+  const GRID_ROW_H = 29, GRID_BUF = 15, GRID_MAX_H = 15e6; // keep the scroll height under browser limits (Firefox ~17.9M px)
   function makeGrid(o) {
     let T = o.table || { cols: [], rows: [] };
-    let sorts = [], filters = {}, find = '', limit = 200, view = [], statCol = -1;
+    let sorts = [], filters = {}, find = '', view = [], statCol = -1;
+    let RH = GRID_ROW_H, headH = 66, widths = null, tbody = null, table = null, rendered = { start: -1, end: -1, n: -1 }, raf = 0;
     const editable = o.editable !== false;
     const changed = () => o.onChange && o.onChange(T);
     const findIn = h.input({ type: 'search', placeholder: '🔍 Find in all cells…', style: 'max-width:260px' });
     const info = el('span', { class: 'mm-muted', style: 'font-weight:600' });
-    const wrap = el('div', { class: 'dt-wrap' });
+    const wrap = el('div', { class: 'dt-wrap', style: 'overflow-anchor:none' });
     const more = el('div', { style: 'text-align:center;margin-top:6px' });
     const stats = el('div');
     const bar = el('div', { class: 'dt-bar' }, findIn, info);
+    const toTop = () => { wrap.scrollTop = 0; };
     if (editable) bar.append(
-      h.btn('＋ Row', () => { T.rows.push(T.cols.map(() => '')); filters = {}; render(true); changed(); wrap.scrollTop = wrap.scrollHeight; }, 'small'),
-      h.btn('＋ Column', () => { const n = prompt('Name for the new column:', 'new_column'); if (n == null) return; T.cols.push(uniqueName(T.cols, n.trim() || 'new_column')); T.rows.forEach(r => r.push('')); render(true); changed(); }, 'small'),
-      h.btn('🗑 Delete shown rows', () => { if (!view.length) return; if (view.length === T.rows.length && !confirm('This deletes every row. Continue?')) return; if (!confirm(`Delete the ${view.length} row(s) shown by the current filter/find?`)) return; const del = new Set(view); T.rows = T.rows.filter((_, i) => !del.has(i)); filters = {}; find = ''; findIn.value = ''; render(true); changed(); }, 'small danger'));
-    bar.append(h.btn('Clear filters & sort', () => { filters = {}; sorts = []; find = ''; findIn.value = ''; render(true); }, 'small'));
-    findIn.oninput = h.debounce(() => { find = findIn.value.trim().toLowerCase(); render(false); }, 150);
+      h.btn('＋ Row', () => { T.rows.push(T.cols.map(() => '')); filters = {}; render(true); changed(); wrap.scrollTop = wrap.scrollHeight; renderRows(true); }, 'small'),
+      h.btn('＋ Column', () => { const n = prompt('Name for the new column:', 'new_column'); if (n == null) return; T.cols.push(uniqueName(T.cols, n.trim() || 'new_column')); T.rows.forEach(r => r.push('')); widths = null; render(true); changed(); }, 'small'),
+      h.btn('🗑 Delete shown rows', () => { if (!view.length) return; if (view.length === T.rows.length && !confirm('This deletes every row. Continue?')) return; if (!confirm(`Delete the ${view.length} row(s) shown by the current filter/find?`)) return; const del = new Set(view); T.rows = T.rows.filter((_, i) => !del.has(i)); filters = {}; find = ''; findIn.value = ''; toTop(); render(true); changed(); }, 'small danger'));
+    bar.append(h.btn('Clear filters & sort', () => { filters = {}; sorts = []; find = ''; findIn.value = ''; toTop(); render(true); }, 'small'));
+    findIn.oninput = h.debounce(() => { find = findIn.value.trim().toLowerCase(); toTop(); render(false); }, 150);
     const compute = () => {
       const fk = Object.keys(filters).filter(k => filters[k]);
-      view = [];
-      T.rows.forEach((r, i) => { if (fk.every(k => matchFilter(filters[k], r[k] ?? ''))) view.push(i); });
-      if (find) view = view.filter(i => T.rows[i].some(v => String(v).toLowerCase().includes(find)));
-      if (sorts.length) view.sort((a, b) => { for (const s of sorts) { const x = T.rows[a][s.col] ?? '', y = T.rows[b][s.col] ?? ''; const nx = toNum(x), ny = toNum(y), mx = MISSING.test(x), my = MISSING.test(y); let c; if (mx || my) c = mx === my ? 0 : (mx ? 1 : -1); else c = (isFinite(nx) && isFinite(ny) ? nx - ny : collator.compare(x, y)) * s.dir; if (c) return c; } return a - b; });
+      const rows = T.rows; view = [];
+      if (!fk.length && !find) { view = new Array(rows.length); for (let i = 0; i < rows.length; i++) view[i] = i; }
+      else for (let i = 0; i < rows.length; i++) { const r = rows[i]; if (fk.every(k => matchFilter(filters[k], r[k] ?? '')) && (!find || r.some(v => String(v).toLowerCase().includes(find)))) view.push(i); }
+      if (sorts.length) {
+        // precompute sort keys once per row (much faster than parsing inside the comparator on big tables)
+        const keys = sorts.map(s => { const miss = new Uint8Array(rows.length), nums = new Float64Array(rows.length), strs = new Array(rows.length); let allNum = true; for (const i of view) { const x = rows[i][s.col] ?? ''; strs[i] = x; if (MISSING.test(x)) miss[i] = 1; else { nums[i] = toNum(x); if (!Number.isFinite(nums[i])) allNum = false; } } return { miss, nums, strs, dir: s.dir, allNum }; });
+        view.sort((a, b) => { for (const K of keys) { const mx = K.miss[a], my = K.miss[b]; let c; if (mx || my) c = mx === my ? 0 : (mx ? 1 : -1); else { const nx = K.nums[a], ny = K.nums[b]; c = (K.allNum || (Number.isFinite(nx) && Number.isFinite(ny)) ? nx - ny : (K.strs[a] === K.strs[b] ? 0 : collator.compare(K.strs[a], K.strs[b]))) * K.dir; } if (c) return c; } return a - b; });
+      }
     };
     const header = () => {
       const tr = el('tr', null, el('th', { class: 'dt-n' }, '#'));
       T.cols.forEach((c, ci) => {
         const si = sorts.findIndex(s => s.col === ci); const arrow = si < 0 ? '⇅' : (sorts[si].dir === 1 ? '▲' : '▼') + (sorts.length > 1 ? si + 1 : '');
-        const name = el('span', { class: 'dt-name', title: 'Click to sort (Shift+click adds a second sort)' + (editable ? '. Double-click to rename.' : '') }, c);
-        name.onclick = e => { const cur = sorts.find(s => s.col === ci); if (e.shiftKey) { if (cur) cur.dir === 1 ? (cur.dir = -1) : sorts.splice(sorts.indexOf(cur), 1); else sorts.push({ col: ci, dir: 1 }); } else sorts = cur && sorts.length === 1 ? (cur.dir === 1 ? [{ col: ci, dir: -1 }] : []) : [{ col: ci, dir: 1 }]; render(false); };
+        const name = el('span', { class: 'dt-name', title: c + ': click to sort (Shift+click adds a second sort)' + (editable ? '. Double-click to rename.' : '') }, c);
+        name.onclick = e => { const cur = sorts.find(s => s.col === ci); if (e.shiftKey) { if (cur) cur.dir === 1 ? (cur.dir = -1) : sorts.splice(sorts.indexOf(cur), 1); else sorts.push({ col: ci, dir: 1 }); } else sorts = cur && sorts.length === 1 ? (cur.dir === 1 ? [{ col: ci, dir: -1 }] : []) : [{ col: ci, dir: 1 }]; toTop(); render(false); };
         if (editable) name.ondblclick = () => { const n = prompt('Rename column:', c); if (n && n.trim() && n !== c) { T.cols[ci] = uniqueName(T.cols.filter((_, j) => j !== ci), n.trim()); render(false); changed(); } };
         tr.append(el('th', null, el('div', { class: 'dt-h' }, name, el('button', { title: 'Sort', onclick: () => name.onclick({}) }, arrow), el('button', { title: 'Column stats', onclick: () => { statCol = statCol === ci ? -1 : ci; drawStats(); } }, '📊'),
-          editable ? el('button', { title: 'Delete column', onclick: () => { if (!confirm(`Delete column "${c}"?`)) return; T.cols.splice(ci, 1); T.rows.forEach(r => r.splice(ci, 1)); sorts = []; filters = {}; statCol = -1; render(true); changed(); } }, '✕') : null)));
+          editable ? el('button', { title: 'Delete column', onclick: () => { if (!confirm(`Delete column "${c}"?`)) return; T.cols.splice(ci, 1); T.rows.forEach(r => r.splice(ci, 1)); sorts = []; filters = {}; statCol = -1; widths = null; render(true); changed(); } }, '✕') : null)));
       });
       const fr = el('tr', { class: 'dt-f' }, el('th', { class: 'dt-n' }, '⏷'));
-      T.cols.forEach((c, ci) => { const i = el('input', { value: filters[ci] || '', placeholder: 'filter', title: 'Type text to match, or use > < >= <= = != (e.g. >50), !text, empty, !empty, /regex/' }); i.oninput = h.debounce(() => { filters[ci] = i.value; render(false, ci); }, 200); fr.append(el('th', null, i)); });
+      T.cols.forEach((c, ci) => { const i = el('input', { value: filters[ci] || '', placeholder: 'filter', title: 'Type text to match, or use > < >= <= = != (e.g. >50), !text, empty, !empty, /regex/' }); i.oninput = h.debounce(() => { filters[ci] = i.value; toTop(); render(false, ci); }, 200); fr.append(el('th', null, i)); });
       return el('thead', null, tr, fr);
     };
-    let numCols = [];
-    const body = () => {
-      const tb = el('tbody');
-      const frag = document.createDocumentFragment();
-      view.slice(0, limit).forEach(ri => {
-        const r = T.rows[ri]; const tr = document.createElement('tr');
-        const n = document.createElement('td'); n.className = 'dt-n'; n.textContent = ri + 1; tr.append(n);
-        T.cols.forEach((_, ci) => {
-          const td = document.createElement('td'); const v = r[ci] ?? ''; td.textContent = v;
-          if (numCols[ci]) td.className = 'dt-num';
-          if (find && String(v).toLowerCase().includes(find)) td.classList.add('dt-hit');
-          if (editable) { td.contentEditable = 'plaintext-only'; if (td.contentEditable !== 'plaintext-only') td.contentEditable = 'true'; td.dataset.r = ri; td.dataset.c = ci; }
-          tr.append(td);
-        });
-        frag.append(tr);
-      });
-      tb.append(frag); return tb;
+    // column widths from the header and a sample of rows (fixed layout keeps columns steady while scrolling)
+    const measureWidths = () => {
+      const ctx = (measureWidths.c || (measureWidths.c = document.createElement('canvas').getContext('2d')));
+      const cs = getComputedStyle(wrap); const ff = cs.fontFamily || 'sans-serif';
+      const n = T.rows.length, step = Math.max(1, Math.floor(n / 300)), sample = [];
+      for (let i = 0; i < Math.min(n, 200); i++) sample.push(T.rows[i]); for (let i = 200; i < n; i += step) sample.push(T.rows[i]);
+      ctx.font = `600 14px ${getComputedStyle(document.body).getPropertyValue('--display') || ff}`;
+      const hw = T.cols.map(c => ctx.measureText(c).width + (editable ? 72 : 52));
+      ctx.font = `13.5px ${ff}`;
+      const cw = T.cols.map((_, ci) => { let m = 0; for (const r of sample) { const v = r[ci]; if (v) { const s = String(v); const w = s.length > 60 ? 330 : ctx.measureText(s.split('\n')[0]).width; if (w > m) m = w; } } return m + 20; });
+      ctx.font = `12px ${ff}`; const nw = ctx.measureText(String(n || 1)).width + 22;
+      widths = [Math.max(36, Math.ceil(nw)), ...T.cols.map((_, ci) => Math.round(Math.min(340, Math.max(86, hw[ci], cw[ci]))))];
     };
-    wrap.addEventListener('focusout', e => { const td = e.target; if (td.dataset && td.dataset.r != null) { const r = +td.dataset.r, c = +td.dataset.c; const v = td.innerText.replace(/\n$/, ''); if (T.rows[r] && T.rows[r][c] !== v) { T.rows[r][c] = v; changed(); if (statCol === c) drawStats(); } } });
-    wrap.addEventListener('keydown', e => { const td = e.target; if (td.dataset && td.dataset.r != null && e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); const next = td.parentElement.nextElementSibling; td.blur(); if (next) next.children[+td.dataset.c + 1].focus(); } });
+    let numCols = [];
+    const rowEl = ri => {
+      const r = T.rows[ri]; const tr = document.createElement('tr');
+      const n = document.createElement('td'); n.className = 'dt-n'; n.textContent = ri + 1; tr.append(n);
+      for (let ci = 0; ci < T.cols.length; ci++) {
+        const td = document.createElement('td'); const v = r[ci] ?? ''; td.textContent = v;
+        if (numCols[ci]) td.className = 'dt-num';
+        if (v.length > 40 || v.includes('\n')) td.title = v.length > 600 ? v.slice(0, 600) + '…' : v;
+        if (find && String(v).toLowerCase().includes(find)) td.classList.add('dt-hit');
+        if (editable) { td.contentEditable = 'plaintext-only'; if (td.contentEditable !== 'plaintext-only') td.contentEditable = 'true'; td.dataset.r = ri; td.dataset.c = ci; }
+        tr.append(td);
+      }
+      return tr;
+    };
+    const spacer = hh => { const tr = document.createElement('tr'); tr.className = 'dt-sp'; const td = document.createElement('td'); td.colSpan = T.cols.length + 1; td.style.cssText = `height:${hh}px;padding:0;border:0`; tr.append(td); return tr; };
+    const geometry = () => {
+      const n = view.length, vpH = Math.max(RH, Math.max(wrap.clientHeight, parseFloat(getComputedStyle(wrap).maxHeight) || 560) - headH), realH = n * RH, bodyH = Math.min(realH, GRID_MAX_H);
+      const k = realH > bodyH && bodyH > vpH ? (realH - vpH) / (bodyH - vpH) : 1;
+      return { n, vpH, realH, bodyH, k };
+    };
+    const commit = td => { if (!td || !td.dataset || td.dataset.r == null) return; const r = +td.dataset.r, c = +td.dataset.c; const v = td.innerText.replace(/\n$/, ''); if (T.rows[r] && T.rows[r][c] !== v) { T.rows[r][c] = v; changed(); if (statCol === c) drawStats(); } };
+    function renderRows(force) {
+      if (!tbody) return;
+      const G = geometry();
+      const st = Math.max(0, Math.min(wrap.scrollTop, Math.max(0, G.bodyH - G.vpH)));
+      const vTop = st * G.k, first = Math.floor(vTop / RH);
+      const start = Math.max(0, first - GRID_BUF), end = Math.min(G.n, first + Math.ceil(G.vpH / RH) + 1 + GRID_BUF);
+      const topPad = Math.max(0, Math.round(st - (vTop - start * RH))), botPad = Math.max(0, Math.round(G.bodyH - topPad - (end - start) * RH));
+      if (!force && start === rendered.start && end === rendered.end && G.k === 1) return;
+      // keep an edit in progress: save it, and put the caret back if its row is still drawn
+      const act = document.activeElement; let refocus = null;
+      if (act && tbody.contains(act) && act.dataset.r != null) { commit(act); refocus = [act.dataset.r, act.dataset.c]; }
+      const frag = document.createDocumentFragment();
+      if (topPad) frag.append(spacer(topPad));
+      for (let p = start; p < end; p++) frag.append(rowEl(view[p]));
+      if (botPad) frag.append(spacer(botPad));
+      tbody.replaceChildren(frag);
+      rendered = { start, end, n: G.n };
+      if (refocus) { const td = tbody.querySelector(`td[data-r="${refocus[0]}"][data-c="${refocus[1]}"]`); if (td) { td.focus(); const s = getSelection(); s.selectAllChildren(td); s.collapseToEnd(); } }
+    }
+    const scrollToPos = p => { const G = geometry(); const top = p * RH, cur = wrap.scrollTop * G.k; let v = null; if (top < cur) v = top; else if (top + RH > cur + G.vpH) v = top + RH - G.vpH; if (v != null) { wrap.scrollTop = v / G.k; renderRows(true); } };
+    wrap.addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; renderRows(false); }); }, { passive: true });
+    wrap.addEventListener('focusin', e => { const td = e.target; if (td.dataset && td.dataset.r != null) td.classList.add('dt-edit'); });
+    wrap.addEventListener('focusout', e => { const td = e.target; if (td.dataset && td.dataset.r != null) { commit(td); td.classList.remove('dt-edit'); td.textContent = T.rows[+td.dataset.r]?.[+td.dataset.c] ?? ''; } });
+    wrap.addEventListener('keydown', e => {
+      const td = e.target; if (!(td.dataset && td.dataset.r != null)) return;
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault(); const c = td.dataset.c; const p = view.indexOf(+td.dataset.r); td.blur();
+        if (p >= 0 && p + 1 < view.length) { scrollToPos(p + 1); const nx = tbody.querySelector(`td[data-r="${view[p + 1]}"][data-c="${c}"]`); if (nx) nx.focus(); }
+      } else if (e.key === 'Escape') { td.textContent = T.rows[+td.dataset.r]?.[+td.dataset.c] ?? ''; td.blur(); }
+    });
     const drawStats = () => { stats.innerHTML = ''; if (statCol >= 0 && statCol < T.cols.length) { const vt = { cols: T.cols, rows: view.map(i => T.rows[i]) }; stats.append(el('div', { style: 'margin-top:10px;max-width:420px' }, profileCard(profile(vt, statCol)), el('small', { class: 'mm-muted' }, 'Stats cover the rows currently shown.'))); } };
     function render(full, keepFocusCol) {
       compute();
       numCols = T.cols.map((_, ci) => { const t = colType(T.rows.slice(0, 200).map(r => r[ci] ?? '')); return t === 'integer' || t === 'number'; });
-      const table = el('table', { class: 'dt-table' }, header(), body());
-      wrap.innerHTML = ''; wrap.append(table);
+      if (full || !widths || widths.length !== T.cols.length + 1) measureWidths();
+      const total = widths.reduce((a, b) => a + b, 0);
+      tbody = el('tbody');
+      table = el('table', { class: 'dt-table dt-v', style: `width:${total}px` }, el('colgroup', null, widths.map(w => el('col', { style: `width:${w}px` }))), header(), tbody);
+      const keep = wrap.scrollTop;
+      wrap.replaceChildren(table);
+      const th = table.tHead; headH = th ? th.offsetHeight || headH : headH;
+      wrap.scrollTop = keep;
+      rendered = { start: -1, end: -1, n: -1 };
+      renderRows(true);
+      const first = tbody.querySelector('tr:not(.dt-sp)'); if (first) { const hh = first.getBoundingClientRect().height; if (hh > 4 && Math.abs(hh - RH) > 0.5) { RH = hh; renderRows(true); } }
       if (keepFocusCol != null) { const inp = table.querySelectorAll('.dt-f input')[keepFocusCol]; if (inp) { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); } }
       info.textContent = `${view.length.toLocaleString()} of ${T.rows.length.toLocaleString()} rows · ${T.cols.length} columns`;
-      more.innerHTML = ''; if (view.length > limit) more.append(h.btn(`Show ${Math.min(500, view.length - limit)} more rows (${view.length - limit} hidden)`, () => { limit += 500; render(false); }, 'small'));
       drawStats();
       o.onView && o.onView();
     }
     const box = el('div', null, bar, wrap, more, stats);
-    box.setTable = t => { T = t; sorts = []; filters = {}; find = ''; findIn.value = ''; statCol = -1; limit = 200; render(true); };
+    box.setTable = t => { T = t; sorts = []; filters = {}; find = ''; findIn.value = ''; statCol = -1; widths = null; wrap.scrollTop = 0; render(true); };
     box.table = () => T;
     box.view = () => ({ cols: T.cols.slice(), rows: view.map(i => T.rows[i].slice()), name: T.name });
     box.render = () => render(false);
+    // re-measure once the grid is attached and visible (widths and header height need layout)
+    if (typeof ResizeObserver === 'function') { let lastW = 0; new ResizeObserver(() => { const w = wrap.clientWidth; if (w && !lastW && T.cols.length) { widths = null; render(false); } lastW = w; }).observe(wrap); }
     render(true);
     return box;
   }
@@ -393,14 +462,14 @@ Maya,9,History,91,6.5,2026-09-20,yes`;
     let allY = [];
     if (type === 'scatter') series.forEach(se => se.pts.forEach(([, y]) => allY.push(y))); else series.forEach(se => se.values.forEach(v => isFinite(v) && allY.push(+v)));
     if (!allY.length) return s + `<text x="${W / 2}" y="${H / 2}" text-anchor="middle" fill="${INK2}" font-size="15">No numbers to plot</text></svg>`;
-    let ymin = Math.min(...allY), ymax = Math.max(...allY);
+    let ymin = arrMin(allY), ymax = arrMax(allY);
     if (type !== 'scatter' && type !== 'line') { ymin = Math.min(0, ymin); ymax = Math.max(0, ymax); }
     const yt = niceTicks(ymin, ymax, 5); const y0 = yt[0], y1 = yt[yt.length - 1];
     const Y = v => top + ph - (v - y0) / (y1 - y0) * ph;
     yt.forEach(t => { s += `<line x1="${L}" x2="${L + pw}" y1="${round(Y(t), 2)}" y2="${round(Y(t), 2)}" stroke="${GRIDC}" stroke-width="1"/><text x="${L - 8}" y="${round(Y(t) + 4, 2)}" text-anchor="end" font-size="12" fill="${INK2}">${fmtTick(t)}</text>`; });
     if (type === 'scatter') {
       const ax = []; series.forEach(se => se.pts.forEach(([x]) => ax.push(x)));
-      xTicks = niceTicks(Math.min(...ax), Math.max(...ax), 6); const x0 = xTicks[0], x1 = xTicks[xTicks.length - 1];
+      xTicks = niceTicks(arrMin(ax), arrMax(ax), 6); const x0 = xTicks[0], x1 = xTicks[xTicks.length - 1];
       xs = v => L + (v - x0) / (x1 - x0) * pw;
       xTicks.forEach(t => { s += `<line x1="${round(xs(t), 2)}" x2="${round(xs(t), 2)}" y1="${top}" y2="${top + ph}" stroke="${GRIDC}"/><text x="${round(xs(t), 2)}" y="${top + ph + 18}" text-anchor="middle" font-size="12" fill="${INK2}">${fmtTick(t)}</text>`; });
       series.forEach((se, si) => se.pts.forEach(([x, y, lab]) => { s += `<circle cx="${round(xs(x), 2)}" cy="${round(Y(y), 2)}" r="4.5" fill="${PAL[si % 8]}" fill-opacity=".8" stroke="#fff" stroke-width="1.5"><title>${lab ? xe(lab) + ': ' : ''}(${x}, ${y})</title></circle>`; }));
@@ -492,22 +561,43 @@ Maya,9,History,91,6.5,2026-09-20,yes`;
     const box = el('div', { class: 'dt-tree' });
     const crumb = el('code', { class: 'mm-muted', style: 'font-size:12px' }, 'Click a key to copy its path');
     const prim = v => v === null ? el('span', { class: 'z' }, 'null') : typeof v === 'string' ? el('span', { class: 's' }, JSON.stringify(v.length > 300 ? v.slice(0, 300) + '…' : v)) : typeof v === 'number' ? el('span', { class: 'n' }, String(v)) : el('span', { class: 'b' }, String(v));
-    const node = (k, v, path, depth) => {
-      const isObj = v && typeof v === 'object'; const frag = [];
-      const pad = 'padding-left:' + depth * 16 + 'px';
-      const keyEl = k == null ? null : el('span', { class: 'k' + (q && hits.has(path) && String(k).toLowerCase().includes(q) ? ' hit' : ''), title: path, onclick: () => { h.copy(path); crumb.textContent = path; } }, typeof k === 'number' ? k : JSON.stringify(k));
-      if (!isObj) { const p = prim(v); if (q && hits.has(path) && String(v).toLowerCase().includes(q)) p.classList.add('hit'); frag.push(el('div', { class: 'row', style: pad }, el('span', { class: 't' }), keyEl, keyEl ? ': ' : '', p)); return frag; }
-      const arr = Array.isArray(v); const keys = arr ? v.map((_, i) => i) : Object.keys(v); const isOpen = open.has(path);
-      const tog = el('span', { class: 't', onclick: () => { isOpen ? open.delete(path) : open.add(path); draw(); } }, keys.length ? (isOpen ? '▾' : '▸') : ' ');
-      frag.push(el('div', { class: 'row', style: pad }, tog, keyEl, keyEl ? ': ' : '', el('span', { class: 'z' }, arr ? `[${isOpen ? '' : ` ${keys.length} item${keys.length === 1 ? '' : 's'} `}` : `{${isOpen ? '' : ` ${keys.length} key${keys.length === 1 ? '' : 's'} `}`), isOpen ? '' : el('span', { class: 'z' }, arr ? ']' : '}')));
-      if (isOpen) {
-        const lim = 500; keys.slice(0, lim).forEach(kk => frag.push(...node(kk, v[kk], pathKey(path, kk), depth + 1)));
-        if (keys.length > lim) frag.push(el('div', { class: 'row z', style: 'padding-left:' + (depth + 1) * 16 + 'px' }, `… ${keys.length - lim} more`));
-        frag.push(el('div', { class: 'row z', style: pad + ';padding-left:' + (depth * 16 + 16) + 'px' }, arr ? ']' : '}'));
-      }
-      return frag;
+    // Virtualized: open nodes are flattened into light row descriptors, and only the rows in view become DOM elements.
+    const TREE_RH = 21; let flat = [], raf = 0;
+    const visit = (k, v, path, depth) => {
+      if (!(v && typeof v === 'object')) { flat.push({ t: 'p', k, v, path, depth }); return; }
+      const arr = Array.isArray(v), keys = arr ? null : Object.keys(v), len = arr ? v.length : keys.length, isOpen = open.has(path);
+      flat.push({ t: 'o', k, v, path, depth, arr, len, isOpen });
+      if (isOpen) { for (let i = 0; i < len; i++) { const kk = arr ? i : keys[i]; visit(kk, v[kk], pathKey(path, kk), depth + 1); } flat.push({ t: 'c', depth, arr }); }
     };
-    const draw = () => { box.innerHTML = ''; if (data === undefined) { box.append(el('span', { class: 'z' }, 'Nothing to show yet.')); return; } box.append(...node(null, data, '$', 0)); };
+    const rowOf = d => {
+      const pad = 'padding-left:' + d.depth * 16 + 'px';
+      if (d.t === 'c') return el('div', { class: 'row z', style: 'padding-left:' + (d.depth * 16 + 16) + 'px' }, d.arr ? ']' : '}');
+      const k = d.k, path = d.path;
+      const keyEl = k == null ? null : el('span', { class: 'k' + (q && hits.has(path) && String(k).toLowerCase().includes(q) ? ' hit' : ''), title: path, onclick: () => { h.copy(path); crumb.textContent = path; } }, typeof k === 'number' ? k : JSON.stringify(k));
+      if (d.t === 'p') { const p = prim(d.v); if (q && hits.has(path) && String(d.v).toLowerCase().includes(q)) p.classList.add('hit'); return el('div', { class: 'row', style: pad }, el('span', { class: 't' }), keyEl, keyEl ? ': ' : '', p); }
+      const tog = el('span', { class: 't', onclick: () => { d.isOpen ? open.delete(path) : open.add(path); draw(); } }, d.len ? (d.isOpen ? '▾' : '▸') : ' ');
+      return el('div', { class: 'row', style: pad }, tog, keyEl, keyEl ? ': ' : '', el('span', { class: 'z' }, d.arr ? `[${d.isOpen ? '' : ` ${d.len} item${d.len === 1 ? '' : 's'} `}` : `{${d.isOpen ? '' : ` ${d.len} key${d.len === 1 ? '' : 's'} `}`), d.isOpen ? '' : el('span', { class: 'z' }, d.arr ? ']' : '}'));
+    };
+    const MAXH = 15e6;
+    const paint = () => {
+      const n = flat.length, vp = box.clientHeight || 600, realH = n * TREE_RH, bodyH = Math.min(realH, MAXH);
+      const k = realH > bodyH && bodyH > vp ? (realH - vp) / (bodyH - vp) : 1;
+      const st = Math.max(0, Math.min(box.scrollTop, Math.max(0, bodyH - vp))), vTop = st * k, first = Math.floor(vTop / TREE_RH);
+      const start = Math.max(0, first - 20), end = Math.min(n, first + Math.ceil(vp / TREE_RH) + 21);
+      const top = Math.max(0, Math.round(st - (vTop - start * TREE_RH))), bot = Math.max(0, Math.round(bodyH - top - (end - start) * TREE_RH));
+      const frag = document.createDocumentFragment();
+      if (top) frag.append(el('div', { style: `height:${top}px` }));
+      for (let i = start; i < end; i++) frag.append(rowOf(flat[i]));
+      if (bot) frag.append(el('div', { style: `height:${bot}px` }));
+      box.replaceChildren(frag);
+    };
+    box.addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; paint(); }); }, { passive: true });
+    const draw = (scrollToFirstHit) => {
+      if (data === undefined) { flat = []; box.replaceChildren(el('span', { class: 'z' }, 'Nothing to show yet.')); return; }
+      flat = []; visit(null, data, '$', 0);
+      if (scrollToFirstHit && hits.size) { const i = flat.findIndex(d => d.path && hits.has(d.path)); if (i >= 0) box.scrollTop = Math.max(0, (i - 3) * TREE_RH); }
+      paint();
+    };
     const walk = (v, path, fn) => { fn(v, path); if (v && typeof v === 'object') (Array.isArray(v) ? v.map((_, i) => i) : Object.keys(v)).forEach(k => walk(v[k], pathKey(path, k), fn)); };
     const search = el('input', { class: 'mm-input', type: 'search', placeholder: '🔍 Search keys and values…', style: 'max-width:280px' });
     const found = el('span', { class: 'mm-muted' });
@@ -515,11 +605,11 @@ Maya,9,History,91,6.5,2026-09-20,yes`;
       q = search.value.trim().toLowerCase(); hits = new Set(); if (!q || data === undefined) { found.textContent = ''; draw(); return; }
       let count = 0; open = new Set(['$']);
       walk(data, '$', (v, p) => { const last = p.match(/(?:\.([A-Za-z_$][\w$]*)|\[("(?:[^"\\]|\\.)*")\])$/); const key = last ? (last[1] || JSON.parse(last[2])) : ''; if (String(key).toLowerCase().includes(q) || ((v === null || typeof v !== 'object') && String(v).toLowerCase().includes(q))) { count++; if (count <= 300) { hits.add(p); let a = p; while (a !== '$') { a = a.replace(/(\.[A-Za-z_$][\w$]*|\[[^\[\]]*\]|\["(?:[^"\\]|\\.)*"\])$/, ''); open.add(a); } } } });
-      found.textContent = count ? `${count} match${count === 1 ? '' : 'es'}${count > 300 ? ' (first 300 shown)' : ''}` : 'No matches'; draw();
+      found.textContent = count ? `${count} match${count === 1 ? '' : 'es'}${count > 300 ? ' (first 300 shown)' : ''}` : 'No matches'; draw(true);
     }, 250);
-    const expandAll = (max = 6) => { open = new Set(); let n = 0; walk(data, '$', (v, p) => { if (v && typeof v === 'object' && n++ < 3000 && (p.match(/[.\[]/g) || []).length < max) open.add(p); }); draw(); };
+    const expandAll = (max = 6) => { open = new Set(); let n = 0; walk(data, '$', (v, p) => { if (v && typeof v === 'object' && n++ < 20000 && (p.match(/[.\[]/g) || []).length < max) open.add(p); }); draw(); };
     const wrap = el('div', { style: 'display:grid;gap:8px' }, el('div', { class: 'mm-row', style: 'align-items:center' }, search, found, h.btn('Expand all', () => expandAll(), 'small'), h.btn('Collapse all', () => { open = new Set(['$']); draw(); }, 'small')), box, crumb);
-    wrap.set = v => { data = v; open = new Set(['$']); if (v && typeof v === 'object') { const ks = Array.isArray(v) ? v.map((_, i) => i) : Object.keys(v); if (ks.length <= 50) ks.forEach(k => open.add(pathKey('$', k))); } hits = new Set(); q = ''; search.value = ''; found.textContent = ''; draw(); };
+    wrap.set = v => { data = v; open = new Set(['$']); if (v && typeof v === 'object') { const ks = Array.isArray(v) ? v.map((_, i) => i) : Object.keys(v); if (ks.length <= 50) ks.forEach(k => open.add(pathKey('$', k))); } hits = new Set(); q = ''; search.value = ''; found.textContent = ''; box.scrollTop = 0; draw(); };
     draw();
     return wrap;
   }
@@ -577,7 +667,7 @@ Maya,9,History,91,6.5,2026-09-20,yes`;
         else {
           const groups = new Map(); T.rows.forEach(r => { const k = r[st.x] === '' ? '(blank)' : r[st.x]; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(r); });
           labels = [...groups.keys()];
-          const ag = (rows, yi) => { const v = rows.map(r => toNum(r[yi])).filter(isFinite); switch (st.agg) { case 'sum': return v.reduce((a, b) => a + b, 0); case 'avg': return v.length ? v.reduce((a, b) => a + b, 0) / v.length : NaN; case 'count': return rows.length; case 'min': return v.length ? Math.min(...v) : NaN; case 'max': return v.length ? Math.max(...v) : NaN; } };
+          const ag = (rows, yi) => { const v = rows.map(r => toNum(r[yi])).filter(isFinite); switch (st.agg) { case 'sum': return v.reduce((a, b) => a + b, 0); case 'avg': return v.length ? v.reduce((a, b) => a + b, 0) / v.length : NaN; case 'count': return rows.length; case 'min': return v.length ? arrMin(v) : NaN; case 'max': return v.length ? arrMax(v) : NaN; } };
           if (st.agg === 'count') ys = [ys[0] ?? 0];
           series = ys.map(yi => ({ name: st.agg === 'count' ? 'Rows' : `${T.cols[yi]} (${{ sum: 'sum', avg: 'average', min: 'min', max: 'max' }[st.agg]})`, values: labels.map(l => ag(groups.get(l), yi)) }));
         }
@@ -671,7 +761,7 @@ Maya,9,History,91,6.5,2026-09-20,yes`;
       [s1, s2, s3].forEach(s => (s.onchange = () => { g.by = +s1.value; g.val = +s2.value; g.fn = s3.value; drawGroup(); }));
       groupBox.append(el('div', { class: 'mm-row' }, h.field('Group rows by', s1), h.field('Calculate', s3), h.field('Of column', s2)));
       const groups = new Map(); V.rows.forEach(r => { const k = r[g.by]; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(r); });
-      const calc = rows => { if (g.fn === 'count') return rows.length; const vals = rows.map(r => r[g.val] ?? ''); if (g.fn === 'distinct') return new Set(vals).size; const n = vals.map(toNum).filter(isFinite); if (!n.length) return ''; return round(g.fn === 'sum' ? n.reduce((a, b) => a + b, 0) : g.fn === 'avg' ? n.reduce((a, b) => a + b, 0) / n.length : g.fn === 'min' ? Math.min(...n) : Math.max(...n), 4); };
+      const calc = rows => { if (g.fn === 'count') return rows.length; const vals = rows.map(r => r[g.val] ?? ''); if (g.fn === 'distinct') return new Set(vals).size; const n = vals.map(toNum).filter(isFinite); if (!n.length) return ''; return round(g.fn === 'sum' ? n.reduce((a, b) => a + b, 0) : g.fn === 'avg' ? n.reduce((a, b) => a + b, 0) / n.length : g.fn === 'min' ? arrMin(n) : arrMax(n), 4); };
       const res = { cols: [V.cols[g.by], g.fn === 'count' ? 'count' : `${g.fn}_${V.cols[g.val] ?? ''}`], rows: [...groups].map(([k, rows]) => [k, String(calc(rows))]).sort((a, b) => (+b[1] || 0) - (+a[1] || 0)), name: (T.name || 'data') + '-summary' };
       groupOut.innerHTML = ''; groupOut.append(tableView(res, 500), exportBar(() => res, () => res.name));
     };
@@ -1230,7 +1320,7 @@ Maya,9,History,91,6.5,2026-09-20,yes`;
       if (o.header !== 'keep') T.cols = T.cols.map(c => headerCase(c, o.header));
       if (!o.pad) T.rows = T.rows.map(r => { let x = r.slice(); while (x.length && x[x.length - 1] === '') x.pop(); return x; });
       const d = o.delim === 'tab' ? '\t' : o.delim;
-      if (o.align) { const all = [T.cols, ...T.rows]; const w = T.cols.map((_, i) => Math.max(...all.map(r => (r[i] ?? '').length))); out = all.map(r => r.map((v, i) => (v ?? '').padEnd(w[i])).join(' | ').trimEnd()).join('\n') + '\n'; }
+      if (o.align) { const all = [T.cols, ...T.rows]; const w = T.cols.map((_, i) => arrMax(all.map(r => (r[i] ?? '').length))); out = all.map(r => r.map((v, i) => (v ?? '').padEnd(w[i])).join(' | ').trimEnd()).join('\n') + '\n'; }
       else out = (o.bom ? '\uFEFF' : '') + toCSV(T, d, o.quote, o.eol);
       outP.textContent = out;
       info.append(h.note(`${T.rows.length} rows × ${T.cols.length} columns formatted.${o.align ? ' Aligned view is for reading only; download it as .txt.' : ''}`, 'ok'));

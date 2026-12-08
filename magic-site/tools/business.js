@@ -138,20 +138,24 @@
 
   async function makePDF(K, d) {
     const PDFLib = await h.vendor('pdf-lib');
-    const { PDFDocument, StandardFonts, rgb, degrees } = PDFLib;
+    const { PDFDocument, rgb } = PDFLib;
     const doc = await PDFDocument.create();
     doc.setTitle(`${K.title} ${d.number}`); doc.setCreator("Mr. Morris' Magic Site"); doc.setProducer('pdf-lib');
-    const F = await doc.embedFont(StandardFonts.Helvetica), FB = await doc.embedFont(StandardFonts.HelveticaBold);
-    const okCache = new Map();
-    const safe = (font, s) => { s = String(s ?? '').replace(/[   ]/g, ' ').replace(/\t/g, ' '); let o = ''; for (const ch of s) { let ok = okCache.get(ch); if (ok == null) { try { font.widthOfTextAtSize(ch, 10); ok = true; } catch { ok = false; } okCache.set(ch, ok); } o += ok ? ch : '?'; } return o; };
-    const m = v => { const a = money(v, d.currency); const s = safe(F, a); return s.includes('?') ? money(v, d.currency, 'code').replace(/[  ]/g, ' ') : s; };
+    // Unicode fonts: Noto Sans for Latin/Greek/Cyrillic/Vietnamese and currency symbols, plus extra Noto fonts on demand
+    await h.loadScript('tools/business-fonts.js');
+    const allText = JSON.stringify(Object.assign({}, d, { logo: '' })) + JSON.stringify(K) + money(-1234567.89, d.currency) + nfmt(1234.5, 3);
+    const FS = await MMBizFonts.create(doc, allText);
+    const safe = (_f, s) => FS.clean(s);
+    const m = v => money(v, d.currency);
     const hex = c => { const x = (c || '#481194').replace('#', ''); const f = x.length === 3 ? [...x].map(y => y + y).join('') : x; return rgb(parseInt(f.slice(0, 2), 16) / 255, parseInt(f.slice(2, 4), 16) / 255, parseInt(f.slice(4, 6), 16) / 255); };
     const AC = hex(d.accent), INK = rgb(0.12, 0.14, 0.19), MUTED = rgb(0.42, 0.45, 0.5), LINE = rgb(0.88, 0.89, 0.91);
     const [PW, PH] = d.paper === 'a4' ? [595.28, 841.89] : [612, 792];
     const M = 46, W = PW - 2 * M;
     let page = doc.addPage([PW, PH]); let y = PH - M;
-    const text = (s, x, yy, o = {}) => { const f = o.bold ? FB : F, sz = o.size || 10; s = safe(f, s); let xx = x; if (o.align === 'right') xx = x - f.widthOfTextAtSize(s, sz); if (o.align === 'center') xx = x - f.widthOfTextAtSize(s, sz) / 2; page.drawText(s, { x: xx, y: yy, size: sz, font: f, color: o.color || INK }); };
-    const wrap = (s, width, sz = 10, f = F) => { const out = []; String(s ?? '').split('\n').forEach(par => { const words = safe(f, par).split(/(\s+)/); let line = ''; words.forEach(w => { const t = line + w; if (f.widthOfTextAtSize(t.trimEnd(), sz) <= width || !line.trim()) { if (f.widthOfTextAtSize(t.trimEnd(), sz) > width && !line.trim()) { let cut = ''; for (const ch of w) { if (f.widthOfTextAtSize(cut + ch, sz) > width) { out.push(cut); cut = ''; } cut += ch; } line = cut; } else line = t; } else { out.push(line.trimEnd()); line = w.trimStart(); } }); out.push(line.trimEnd()); }); return out; };
+    const F = false, FB = true; // "fonts" are now just the bold flag for the Unicode font set
+    const tw = (s, sz, bold) => FS.width(s, sz, bold);
+    const text = (s, x, yy, o = {}) => FS.draw(page, FS.clean(s), { x, y: yy, size: o.size || 10, bold: !!o.bold, color: o.color || INK, align: o.align, opacity: o.opacity });
+    const wrap = (s, width, sz = 10, f = F) => { const out = []; String(s ?? '').split('\n').forEach(par => { const words = safe(f, par).split(/(\s+)/); let line = ''; words.forEach(w => { const t = line + w; if (tw(t.trimEnd(), sz, f) <= width || !line.trim()) { if (tw(t.trimEnd(), sz, f) > width && !line.trim()) { let cut = ''; for (const ch of w) { if (tw(cut + ch, sz, f) > width) { out.push(cut); cut = ''; } cut += ch; } line = cut; } else line = t; } else { out.push(line.trimEnd()); line = w.trimStart(); } }); out.push(line.trimEnd()); }); return out; };
     const newPage = () => { page = doc.addPage([PW, PH]); y = PH - M; };
     const need = hh => { if (y - hh < M + 24) { newPage(); return true; } return false; };
     // header
@@ -169,7 +173,7 @@
     } else { text(d.from.name, M, y - 18, { bold: true, size: 17, color: AC }); logoH = 22; }
     text(K.title, PW - M, y - 22, { bold: true, size: K.title.length > 14 ? 20 : 24, color: AC, align: 'right' });
     let my = y - 42;
-    metaRows(K, d).forEach(([a, b]) => { text(b, PW - M, my, { align: 'right' }); text(a, PW - M - 8 - Math.max(90, F.widthOfTextAtSize(safe(F, b), 10)), my, { color: MUTED, align: 'right' }); my -= 14; });
+    metaRows(K, d).forEach(([a, b]) => { text(b, PW - M, my, { align: 'right' }); text(a, PW - M - 8 - Math.max(90, tw(safe(F, b), 10, false)), my, { color: MUTED, align: 'right' }); my -= 14; });
     y = Math.min(y - logoH - 20, my - 10);
     // parties
     const parts = [[K.from, d.from], [K.to, d.to]]; if (K.shipTo && (d.shipTo.name || d.shipTo.lines)) parts.push(['Ship to', d.shipTo]);
@@ -195,12 +199,12 @@
     need(tr.length * 18 + 10);
     const totTop = y;
     tr.forEach(([a, b, bold]) => { if (bold) { y -= 5; page.drawLine({ start: { x: PW - M - 240, y: y + 1 }, end: { x: PW - M, y: y + 1 }, thickness: 1.3, color: INK }); } text(a, PW - M - 240, y - 12, { bold, size: bold ? 11.5 : 10, color: bold ? AC : INK }); text(b, PW - M, y - 12, { bold, size: bold ? 11.5 : 10, align: 'right', color: bold ? AC : INK }); y -= bold ? 20 : 16; });
-    if (K.stamp) { const tw = FB.widthOfTextAtSize(K.stamp, 34), sx = M + 10, sy = totTop - 58; page.drawRectangle({ x: sx, y: sy, width: tw + 30, height: 48, borderColor: AC, borderWidth: 3.5, borderOpacity: 0.7 }); page.drawText(K.stamp, { x: sx + 15, y: sy + 12, size: 34, font: FB, color: AC, opacity: 0.7 }); }
+    if (K.stamp) { const sw = tw(K.stamp, 34, true), sx = M + 10, sy = totTop - 58; page.drawRectangle({ x: sx, y: sy, width: sw + 30, height: 48, borderColor: AC, borderWidth: 3.5, borderOpacity: 0.7 }); FS.draw(page, K.stamp, { x: sx + 15, y: sy + 12, size: 34, bold: true, color: AC, opacity: 0.7 }); }
     // notes & terms
     const block = (lab, s) => { if (!s || !s.trim()) return; y -= 16; const ls = wrap(s, W); need(30 + Math.min(ls.length, 10) * 13); text(lab.toUpperCase(), M, y, { bold: true, size: 8.5, color: MUTED }); y -= 14; ls.forEach(l => { if (need(14)) { } text(l, M, y); y -= 13; }); };
     y -= 10; block('Notes', d.notes); block('Terms', d.terms);
     if (K.sign) { y -= 24; need(50); y -= 26; [[M, K.sign + ' · signature'], [M + W * 0.6, 'Date']].forEach(([x, l], i) => { page.drawLine({ start: { x, y }, end: { x: x + (i ? W * 0.4 : W * 0.52), y }, thickness: 1, color: INK }); text(l, x, y - 12, { size: 9, color: MUTED }); }); }
-    const pages = doc.getPages(); pages.forEach((p, i) => { const s = safe(F, `${K.title} ${d.number} · Page ${i + 1} of ${pages.length}`); p.drawText(s, { x: PW / 2 - F.widthOfTextAtSize(s, 8.5) / 2, y: 24, size: 8.5, font: F, color: MUTED }); });
+    const pages = doc.getPages(); pages.forEach((p, i) => { FS.draw(p, safe(F, `${K.title} ${d.number} · Page ${i + 1} of ${pages.length}`), { x: PW / 2, y: 24, size: 8.5, color: MUTED, align: 'center' }); });
     return new Blob([await doc.save()], { type: 'application/pdf' });
   }
 
@@ -267,7 +271,7 @@
         h.btn('Next number', () => { d.number = String(d.number).replace(/(\d+)(?!.*\d)/, n => String(+n + 1).padStart(n.length, '0')); d.date = today(); if (K.due) d.due = addDays(today(), K.due[1]); build(); repaint(); }),
         h.btn('Start fresh', () => { if (!confirm('Clear this draft and start again with the example?')) return; d = blankDoc(K); build(); repaint(); }, 'danger'), savedNote);
       root.append(actions, el('div', { style: 'display:grid;grid-template-columns:repeat(auto-fit,minmax(360px,1fr));gap:16px;align-items:start' }, form, el('div', { style: 'position:sticky;top:130px' }, prevBox)),
-        h.note('Everything stays in this browser: your draft autosaves here, and the PDF is built on your device.'));
+        h.note('Everything stays in this browser: your draft autosaves here, and the PDF is built on your device. The PDF uses the free Noto Sans fonts, so names in any alphabet (Chinese, Hindi, Arabic, Russian…) and every currency symbol print correctly; extra fonts for other scripts load only when your text needs them.'));
       build(); repaint();
     };
   }

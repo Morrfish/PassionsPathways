@@ -670,6 +670,7 @@
 
   /* ============ Text Shadow ============ */
   MM.tool('text-shadow-generator', (root) => {
+    useWebFonts();
     const st = { text: 'Magic!', size: 84, color: '#fcc005', bg: '#481194', font: "'Fredoka', sans-serif", weight: 700 };
     let layers = [{ x: 4, y: 4, blur: 0, color: '#1f0341', alpha: 1 }];
     const txt = el('div', { contenteditable: 'true', spellcheck: false, style: 'outline:none;text-align:center;line-height:1.1' });
@@ -701,7 +702,7 @@
     root.append(h.grid(
       h.card(ed, el('div', { class: 'mm-row', style: 'margin-top:12px' }, B.text('text', 'Text'), B.range('size', 'Size', 16, 160, 1, 'px')),
         el('div', { class: 'mm-row' }, B.color('color', 'Text color'), B.color('bg', 'Background')),
-        el('div', { class: 'mm-row' }, B.select('font', 'Font', [["'Fredoka', sans-serif", 'Fredoka (rounded)'], ["'Nunito', sans-serif", 'Nunito'], ['Georgia, serif', 'Georgia (serif)'], ['Impact, sans-serif', 'Impact'], ['ui-monospace, monospace', 'Monospace'], ['system-ui, sans-serif', 'System UI']]), B.select('weight', 'Weight', [[400, '400'], [600, '600'], [700, '700'], [900, '900']]))),
+        el('div', { class: 'mm-row' }, B.select('font', 'Font', [["'Fredoka', sans-serif", 'Fredoka (rounded)'], ["'Nunito', sans-serif", 'Nunito'], ...webFontStackOpts(), ['Georgia, serif', 'Georgia (serif)'], ['Impact, sans-serif', 'Impact'], ['ui-monospace, monospace', 'Monospace'], ['system-ui, sans-serif', 'System UI']]), B.select('weight', 'Weight', [[400, '400'], [600, '600'], [700, '700'], [900, '900']]))),
       el('div', { style: 'display:flex;flex-direction:column;gap:14px' }, h.card(prev, el('small', { class: 'mm-muted' }, 'Tip: click the preview text to type your own.'), el('div', { style: 'margin-top:8px' }, presetRow(PRESETS, p => { st.color = p.color; st.bg = p.bg; layers.splice(0, layers.length, ...JSON.parse(JSON.stringify(p.layers))); B.sync(); ed.refresh(); upd(); }))), code)));
     upd();
   });
@@ -793,7 +794,8 @@
 
   /* ============ CSS Button ============ */
   MM.tool('css-button-generator', (root) => {
-    const st = { label: 'Click me', style: 'solid', bg: '#7a3fd6', fg: '#ffffff', bg2: '#fb695f', radius: 12, px: 24, py: 12, size: 17, weight: 700, border: 2, hover: 'lift', shadow: true };
+    useWebFonts();
+    const st = { font: 'system-ui, sans-serif', label: 'Click me', style: 'solid', bg: '#7a3fd6', fg: '#ffffff', bg2: '#fb695f', radius: 12, px: 24, py: 12, size: 17, weight: 700, border: 2, hover: 'lift', shadow: true };
     const uid = 'bt' + Math.random().toString(36).slice(2, 7);
     const styleEl = injectStyle(root, '');
     const btn = el('button', { class: uid, type: 'button' });
@@ -802,7 +804,7 @@
     const css = () => {
       const p = Color.parse(st.bg), dark = shade(st.bg, -0.12), ink = '#1f0341';
       let base = '', hov = '';
-      const common = `  font: ${st.weight} ${st.size}px/1 system-ui, sans-serif;\n  padding: ${st.py}px ${st.px}px;\n  border-radius: ${st.radius}px;\n  cursor: pointer;\n  transition: transform .15s, box-shadow .15s, background .15s;\n`;
+      const common = `  font: ${st.weight} ${st.size}px/1 ${st.font};\n  padding: ${st.py}px ${st.px}px;\n  border-radius: ${st.radius}px;\n  cursor: pointer;\n  transition: transform .15s, box-shadow .15s, background .15s;\n`;
       switch (st.style) {
         case 'solid': base = `  background: ${st.bg};\n  color: ${st.fg};\n  border: none;\n` + (st.shadow ? `  box-shadow: 0 4px 14px rgba(${p.r}, ${p.g}, ${p.b}, 0.4);\n` : ''); hov = `  background: ${dark};\n`; break;
         case 'outline': base = `  background: transparent;\n  color: ${st.bg};\n  border: ${st.border}px solid ${st.bg};\n`; hov = `  background: ${st.bg};\n  color: ${st.fg};\n`; break;
@@ -828,6 +830,7 @@
     const ctrls = h.card(B.text('label', 'Button text'), B.select('style', 'Style', [['solid', 'Solid'], ['outline', 'Outline'], ['soft', 'Soft tint'], ['gradient', 'Gradient'], ['brutal', 'Neo-brutal'], ['pill', 'Pill'], ['ghost', 'Ghost']]),
       el('div', { class: 'mm-row' }, B.color('bg', 'Main color'), B.color('fg', 'Text color')), el('div', { 'data-for': 'gradient outline solid soft brutal pill ghost' }, B.color('bg2', 'Second color (gradient end & focus ring)')),
       el('div', { class: 'mm-row' }, B.range('px', 'Padding X', 4, 60, 1, 'px'), B.range('py', 'Padding Y', 2, 40, 1, 'px')), el('div', { class: 'mm-row' }, B.range('size', 'Font size', 10, 32, 1, 'px'), B.select('weight', 'Weight', [[400, '400'], [600, '600'], [700, '700'], [800, '800']])),
+      B.select('font', 'Font', [['system-ui, sans-serif', 'System UI'], ["'Fredoka', sans-serif", 'Fredoka'], ["'Nunito', sans-serif", 'Nunito'], ...webFontStackOpts()]),
       el('div', { class: 'mm-row' }, B.range('radius', 'Radius', 0, 40, 1, 'px'), el('div', { 'data-for': 'outline brutal' }, B.range('border', 'Border', 1, 6, 1, 'px'))),
       el('div', { class: 'mm-row' }, B.select('hover', 'Hover effect', [['lift', 'Lift'], ['grow', 'Grow'], ['none', 'Color only']]), el('div', { 'data-for': 'solid gradient' }, B.check('shadow', 'Soft shadow'))));
     root.append(h.grid(ctrls, el('div', { style: 'display:flex;flex-direction:column;gap:14px' }, h.card(prev, el('small', { class: 'mm-muted' }, 'Hover, click and Tab to the button to try every state.')), code)));
@@ -955,6 +958,7 @@
 
   /* ============ Type Scale ============ */
   MM.tool('type-scale', (root) => {
+    useWebFonts();
     const st = { base: 16, ratio: 1.25, up: 6, down: 2, root: 16, font: "'Fredoka', sans-serif", text: 'The quick brown fox', lh: 1.2 };
     const list = el('div', { style: 'display:grid;gap:4px;overflow:auto' });
     const code = codeTabs('Code');
@@ -973,7 +977,7 @@
     const B = bind(st, upd);
     root.append(h.card(el('div', { class: 'mm-row' }, B.num('base', 'Base size (px)', { min: 4 }), B.select('ratio', 'Ratio', [[1.067, 'Minor second · 1.067'], [1.125, 'Major second · 1.125'], [1.2, 'Minor third · 1.2'], [1.25, 'Major third · 1.25'], [1.333, 'Perfect fourth · 1.333'], [1.414, 'Augmented fourth · 1.414'], [1.5, 'Perfect fifth · 1.5'], [1.618, 'Golden ratio · 1.618'], [2, 'Octave · 2']]),
       B.range('up', 'Steps up', 0, 10, 1), B.range('down', 'Steps down', 0, 5, 1)),
-      el('div', { class: 'mm-row' }, B.text('text', 'Sample text'), B.select('font', 'Font', [["'Fredoka', sans-serif", 'Fredoka'], ["'Nunito', sans-serif", 'Nunito'], ['Georgia, serif', 'Georgia'], ['system-ui, sans-serif', 'System UI'], ['ui-monospace, monospace', 'Monospace']]), B.num('lh', 'Line height', { step: 0.05 }), B.num('root', 'Root size (px)'))),
+      el('div', { class: 'mm-row' }, B.text('text', 'Sample text'), B.select('font', 'Font', [["'Fredoka', sans-serif", 'Fredoka'], ["'Nunito', sans-serif", 'Nunito'], ...webFontStackOpts(), ['Georgia, serif', 'Georgia'], ['system-ui, sans-serif', 'System UI'], ['ui-monospace, monospace', 'Monospace']]), B.num('lh', 'Line height', { step: 0.05 }), B.num('root', 'Root size (px)'))),
       h.card(list), code);
     upd();
   });
@@ -1267,16 +1271,62 @@
     draw();
   });
 
+  /* Bundled free fonts (SIL Open Font License 1.1, latin subset woff2 from Fontsource) in vendor/fonts/web/.
+     They are registered with FontFace only when a tool that offers them opens; the browser then fetches
+     each file the first time some text uses it. [family, kind, file stem, weights ('a b' = variable)] */
+  const WEBFONTS = [
+    ['Inter', 'sans', 'inter', '100 900'], ['Roboto', 'sans', 'roboto', '100 900'], ['Open Sans', 'sans', 'open-sans', '300 800'], ['Lato', 'sans', 'lato', [400, 700]],
+    ['Montserrat', 'sans', 'montserrat', '100 900'], ['Poppins', 'sans', 'poppins', [300, 400, 600, 700]], ['Raleway', 'sans', 'raleway', '100 900'], ['Oswald', 'sans', 'oswald', '200 700'],
+    ['DM Sans', 'sans', 'dm-sans', '100 1000'], ['Work Sans', 'sans', 'work-sans', '100 900'], ['Rubik', 'sans', 'rubik', '300 900'], ['Space Grotesk', 'sans', 'space-grotesk', '300 700'],
+    ['Archivo', 'sans', 'archivo', '100 900'], ['Bebas Neue', 'display', 'bebas-neue', [400]],
+    ['Playfair Display', 'serif', 'playfair-display', '400 900'], ['Merriweather', 'serif', 'merriweather', '300 900'], ['Lora', 'serif', 'lora', '400 700'], ['Libre Baskerville', 'serif', 'libre-baskerville', [400, 700]],
+    ['Source Serif 4', 'serif', 'source-serif-4', '200 900'], ['DM Serif Display', 'serif', 'dm-serif-display', [400]], ['EB Garamond', 'serif', 'eb-garamond', '400 800'], ['Crimson Pro', 'serif', 'crimson-pro', '200 900'],
+    ['Abril Fatface', 'display', 'abril-fatface', [400]], ['Pacifico', 'script', 'pacifico', [400]], ['Caveat', 'script', 'caveat', '400 700'],
+    ['Fira Code', 'mono', 'fira-code', '300 700'], ['JetBrains Mono', 'mono', 'jetbrains-mono', '100 800'],
+  ];
+  const WF_GENERIC = { sans: 'sans-serif', display: 'sans-serif', serif: 'serif', script: 'cursive', mono: 'monospace' };
+  const WF_KIND = { sans: 'sans', display: 'display', serif: 'serif', script: 'handwriting', mono: 'mono' };
+  const isWebFont = f => WEBFONTS.some(w => w[0] === f);
+  const wfStack = f => { const w = WEBFONTS.find(x => x[0] === f); return w ? `'${f}', ${WF_GENERIC[w[1]]}` : null; };
+  let webFaces = null;
+  /** Register the bundled fonts (once). Returns a promise that resolves when the given families are loaded. */
+  function useWebFonts(families) {
+    if (!webFaces && typeof FontFace === 'function') {
+      webFaces = [];
+      WEBFONTS.forEach(([fam, , stem, w]) => {
+        const add = (file, weight) => { try { const f = new FontFace(fam, `url(vendor/fonts/web/${file}) format('woff2')`, { weight, display: 'swap' }); document.fonts.add(f); webFaces.push(f); } catch (e) { console.warn(e); } };
+        if (typeof w === 'string') add(`${stem}-latin-wght-normal.woff2`, w); else w.forEach(x => add(`${stem}-latin-${x}-normal.woff2`, String(x)));
+      });
+    }
+    if (!webFaces) return Promise.resolve();
+    const want = families ? webFaces.filter(f => families.includes(f.family.replace(/["']/g, ''))) : [];
+    return Promise.all(want.map(f => f.load().catch(() => null)));
+  }
+  /** [value, label] options of bundled fonts as CSS stacks, for font pickers in other tools */
+  const webFontStackOpts = () => WEBFONTS.map(([f, k]) => [wfStack(f), `${f} (${WF_KIND[k]})`]);
+  const WF_LICENSE = 'Bundled fonts are free under the SIL Open Font License 1.1: use them in school, personal and commercial work, in websites, apps and print, and share them. The one rule: don’t sell the font files on their own.';
+
+  /* Pairs built only from bundled fonts, so they always render: [heading, body, name, heading weight] */
+  const WEB_PAIRS = [
+    ['Playfair Display', 'Source Serif 4', 'Classic editorial', 700], ['Montserrat', 'Merriweather', 'Modern + bookish', 700], ['Oswald', 'Open Sans', 'Bold headlines', 600],
+    ['Bebas Neue', 'Lato', 'Poster punch', 400], ['DM Serif Display', 'DM Sans', 'Sister fonts', 400], ['Space Grotesk', 'Inter', 'Tech startup', 700],
+    ['Abril Fatface', 'Lora', 'Magazine cover', 400], ['Poppins', 'Roboto', 'Clean app', 600], ['Libre Baskerville', 'Raleway', 'Elegant & airy', 700],
+    ['EB Garamond', 'Work Sans', 'Old meets new', 600], ['Pacifico', 'Nunito', 'Cozy café', 400], ['Caveat', 'Rubik', 'Handwritten notes', 700],
+    ['Archivo', 'Crimson Pro', 'Newspaper', 800], ['JetBrains Mono', 'Inter', 'Developer docs', 700], ['Fredoka', 'Nunito', 'Playful (this site!)', 700],
+    ['Rubik', 'Fira Code', 'Code tutorial', 600],
+  ];
   const PAIRS = [
     ['Georgia', 'Verdana', 'Classic editorial'], ['Palatino', 'Helvetica', 'Elegant & clean'], ['Trebuchet MS', 'Georgia', 'Friendly blog'], ['Impact', 'Arial', 'Loud poster'],
     ['Fredoka', 'Nunito', 'Playful (this site!)'], ['Baskerville', 'Gill Sans', 'Bookish'], ['Rockwell', 'Segoe UI', 'Sturdy slab'], ['Didot', 'Avenir', 'Fashion magazine'],
     ['Courier New', 'Georgia', 'Typewriter notes'], ['Cambria', 'Calibri', 'Office classic'], ['Futura', 'Garamond', 'Modern meets old'], ['Arial Black', 'Times New Roman', 'Newspaper'],
   ];
   MM.tool('font-pairing', (root) => {
-    const avail = installedFonts();
-    const st = { head: 'Fredoka', body: 'Nunito', hw: 700, bw: 400, hs: 44, bs: 18, lh: 1.6, ls: 0, bg: '#fffbe8', fg: '#1f0341', accent: '#7a3fd6' };
-    const opts = () => [['Fredoka', 'Fredoka (site font)'], ['Nunito', 'Nunito (site font)'], ...userFonts.map(u => [u.family, u.label + ' (your file)']), ...avail.map(f => [f, f]), ['system-ui', 'System UI'], ['serif', 'Generic serif'], ['sans-serif', 'Generic sans-serif'], ['monospace', 'Generic monospace']];
-    const fam = f => userFonts.find(u => u.family === f) ? `"${f}"` : (f === 'Fredoka' || f === 'Nunito') ? `'${f}', sans-serif` : stackOf(f);
+    useWebFonts();
+    const avail = installedFonts().filter(f => !isWebFont(f));
+    const st = { head: 'Playfair Display', body: 'Source Serif 4', hw: 700, bw: 400, hs: 44, bs: 18, lh: 1.6, ls: 0, bg: '#fffbe8', fg: '#1f0341', accent: '#7a3fd6' };
+    const opts = () => [['Fredoka', 'Fredoka (site font)'], ['Nunito', 'Nunito (site font)'], ...WEBFONTS.map(([f, k]) => [f, `${f} · ${WF_KIND[k]} (bundled)`]), ...userFonts.map(u => [u.family, u.label + ' (your file)']), ...avail.map(f => [f, f + ' (installed)']), ['system-ui', 'System UI'], ['serif', 'Generic serif'], ['sans-serif', 'Generic sans-serif'], ['monospace', 'Generic monospace']];
+    const fam = f => userFonts.find(u => u.family === f) ? `"${f}"` : (f === 'Fredoka' || f === 'Nunito') ? `'${f}', sans-serif` : wfStack(f) || stackOf(f);
+    const getIt = f => { const w = WEBFONTS.find(x => x[0] === f); if (!w) return f === 'Fredoka' || f === 'Nunito' ? `/* ${f}: free (OFL) on Google Fonts and Fontsource */\n@import "@fontsource-variable/${f.toLowerCase()}";` : `/* ${f}: ${userFonts.find(u => u.family === f) ? 'your own font file: host it next to your CSS with @font-face' : 'installed on this computer: visitors may not have it'} */`; const pkg = (typeof w[3] === 'string' ? '@fontsource-variable/' : '@fontsource/') + w[2]; return `/* ${f}: free under the SIL Open Font License */\n/* npm install ${pkg}, then: */\n@import "${pkg}";\n/* or download it from Google Fonts and self-host with @font-face */`; };
     const card = el('div', { style: 'border:3px solid var(--line);border-radius:16px;padding:28px', contenteditable: true, spellcheck: false });
     card.innerHTML = '<h2 data-r="h">The Art of Pairing Fonts</h2><p data-r="k">A LITTLE GUIDE FOR CURIOUS DESIGNERS</p><p data-r="b">Good type pairing is like a great duet: one voice leads and the other supports. Pick a heading font with personality and a body font that stays easy to read for long paragraphs. Click anywhere here to type your own words.</p><h3 data-r="h">Contrast, not conflict</h3><p data-r="b">Mix a serif with a sans-serif, or a bold display face with a calm text face. Keep it to two families.</p>';
     const code = codeTabs('Code');
@@ -1286,22 +1336,28 @@
       card.querySelectorAll('[data-r="h"]').forEach((n, i) => Object.assign(n.style, { fontFamily: fam(st.head), fontWeight: st.hw, fontSize: (i ? st.hs * 0.6 : st.hs) + 'px', margin: '0 0 10px', lineHeight: 1.15, letterSpacing: st.ls + 'px' }));
       card.querySelectorAll('[data-r="k"]').forEach(n => Object.assign(n.style, { fontFamily: fam(st.body), fontWeight: 700, fontSize: st.bs * 0.75 + 'px', letterSpacing: '2px', color: st.accent, margin: '0 0 12px' }));
       card.querySelectorAll('[data-r="b"]').forEach(n => Object.assign(n.style, { fontFamily: fam(st.body), fontWeight: st.bw, fontSize: st.bs + 'px', lineHeight: st.lh, margin: '0 0 16px' }));
-      code.set({ CSS: `h1, h2, h3 {\n  font-family: ${fam(st.head)};\n  font-weight: ${st.hw};\n  letter-spacing: ${st.ls}px;\n}\nh1 { font-size: ${st.hs}px; line-height: 1.15; }\n\nbody {\n  font-family: ${fam(st.body)};\n  font-weight: ${st.bw};\n  font-size: ${st.bs}px;\n  line-height: ${st.lh};\n  color: ${st.fg};\n  background: ${st.bg};\n}`, Tailwind: `fontFamily: {\n  heading: [${fam(st.head).split(',').map(s => `'${s.trim().replace(/['"]/g, '')}'`).join(', ')}],\n  body: [${fam(st.body).split(',').map(s => `'${s.trim().replace(/['"]/g, '')}'`).join(', ')}],\n}` });
+      useWebFonts([st.head, st.body].filter(isWebFont));
+      code.set({ 'Get the fonts': [...new Set([st.head, st.body])].map(getIt).join('\n\n'), CSS: `h1, h2, h3 {\n  font-family: ${fam(st.head)};\n  font-weight: ${st.hw};\n  letter-spacing: ${st.ls}px;\n}\nh1 { font-size: ${st.hs}px; line-height: 1.15; }\n\nbody {\n  font-family: ${fam(st.body)};\n  font-weight: ${st.bw};\n  font-size: ${st.bs}px;\n  line-height: ${st.lh};\n  color: ${st.fg};\n  background: ${st.bg};\n}`, Tailwind: `fontFamily: {\n  heading: [${fam(st.head).split(',').map(s => `'${s.trim().replace(/['"]/g, '')}'`).join(', ')}],\n  body: [${fam(st.body).split(',').map(s => `'${s.trim().replace(/['"]/g, '')}'`).join(', ')}],\n}` });
     };
     const B = bind(st, upd);
     const rebuildSelects = () => { hSel.innerHTML = ''; bSel.innerHTML = ''; hSel.append(B.select('head', 'Heading font', opts())); bSel.append(B.select('body', 'Body font', opts())); };
     rebuildSelects();
     const pairBtns = el('div', { class: 'mm-row', style: 'gap:6px' });
-    const okPairs = PAIRS.filter(([a, b]) => [a, b].every(f => f === 'Fredoka' || f === 'Nunito' || avail.includes(f)));
-    okPairs.forEach(([a, b, n]) => pairBtns.append(h.btn(n, () => { st.head = a; st.body = b; B.sync(); upd(); }, 'small')));
+    const pairBtn = (a, b, n, w) => { const bt = h.btn('', () => { st.head = a; st.body = b; if (w) st.hw = w; B.sync(); upd(); }, 'small'); bt.append(el('span', { style: `font-family:${fam(a)};font-weight:${w || 700}` }, n), el('span', { class: 'mm-muted', style: `font:400 11px ${fam(b)};margin-left:6px` }, `${a} + ${b}`)); bt.title = `${a} + ${b}`; return bt; };
+    WEB_PAIRS.forEach(([a, b, n, w]) => pairBtns.append(pairBtn(a, b, n, w)));
+    useWebFonts(WEB_PAIRS.flatMap(p => [p[0], p[1]]));
+    const devBtns = el('div', { class: 'mm-row', style: 'gap:6px' });
+    const okPairs = PAIRS.filter(([a, b]) => a !== 'Fredoka' && [a, b].every(f => f === 'Nunito' || avail.includes(f)));
+    okPairs.forEach(([a, b, n]) => devBtns.append(pairBtn(a, b, n)));
     root.append(h.grid(
       h.card(hSel, el('div', { class: 'mm-row' }, B.select('hw', 'Heading weight', [300, 400, 500, 600, 700, 800, 900].map(w => [w, String(w)])), B.range('hs', 'Heading size', 20, 90, 1, 'px')), B.range('ls', 'Heading letter spacing', -3, 6, 0.5, 'px'),
         bSel, el('div', { class: 'mm-row' }, B.select('bw', 'Body weight', [300, 400, 500, 600].map(w => [w, String(w)])), B.range('bs', 'Body size', 12, 26, 1, 'px')), B.range('lh', 'Line height', 1, 2.2, 0.05),
         el('div', { class: 'mm-row' }, B.color('fg', 'Text'), B.color('bg', 'Paper'), B.color('accent', 'Accent')),
-        el('div', { class: 'mm-row', style: 'margin-top:8px' }, h.btn('🎲 Surprise me', () => { const all = opts().map(o => o[0]); st.head = all[rint(0, all.length - 1)]; st.body = all[rint(0, all.length - 1)]; B.sync(); upd(); }, 'teal'),
+        el('div', { class: 'mm-row', style: 'margin-top:8px' }, h.btn('🎲 Surprise me', () => { const all = WEBFONTS.map(w => w[0]); const body = WEBFONTS.filter(w => w[1] === 'sans' || w[1] === 'serif').map(w => w[0]); st.head = all[rint(0, all.length - 1)]; st.body = body[rint(0, body.length - 1)]; B.sync(); upd(); }, 'teal'),
           (() => { const d = h.drop({ accept: '.ttf,.otf,.woff,.woff2', multiple: true, label: 'Add your own font files', onFiles: async files => { for (const f of files) { try { const r = await loadFontFile(f); userFonts.push({ family: r.family, label: r.label }); st.head = r.family; } catch (e) { h.toast(f.name + ': not a readable font', 'err'); } } rebuildSelects(); upd(); } }); d.style.padding = '10px'; return d; })())),
-      el('div', { style: 'display:flex;flex-direction:column;gap:14px' }, card, h.section('Tried-and-true pairs (installed on this device)', okPairs.length ? pairBtns : el('span', { class: 'mm-muted' }, 'Pick any two fonts on the left.')), code)),
-      h.note(`Found ${avail.length} common fonts installed on this device. Everything here uses fonts already on your computer or files you add, so nothing is downloaded.`));
+      el('div', { style: 'display:flex;flex-direction:column;gap:14px' }, card, h.section('Tried-and-true pairs', pairBtns), okPairs.length ? h.section('Pairs from fonts installed on this device', devBtns) : null, code)),
+      h.note(`${WEBFONTS.length + 2} free fonts come with this site (they load from this site only when you open the tool), plus ${avail.length} common fonts found on this device and any font files you add. Nothing is uploaded.`),
+      el('div', { class: 'mm-note' }, '📜 ' + WF_LICENSE + ' ', el('a', { href: 'vendor/fonts/web/LICENSES.txt', target: '_blank', rel: 'noopener' }, 'Read the full license texts')));
     upd();
   });
 
