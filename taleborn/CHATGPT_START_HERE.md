@@ -17,7 +17,7 @@ Download these 6 files from the `taleborn` folder:
 | `ART_LIST.md` | Everything that isn't a creature: characters, maps, items, menus, effects |
 | `creatures.csv` | Your checklist. Keep this one for yourself; ChatGPT doesn't need it. |
 
-Get them from GitHub at `github.com/Morrfish/PassionsPathways`, branch `claude/pokemon-game-design-plan-n5cka2`, folder `taleborn`. Or use the copies attached in the Claude chat.
+Get them from GitHub at `github.com/Morrfish/PassionsPathways`, branch `main`, folder `taleborn`. Or use the copies attached in the Claude chat.
 
 ---
 

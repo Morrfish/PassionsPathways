@@ -1652,7 +1652,7 @@ These words appear in many Ascension methods. The game checks them like this:
 
 ### 14.3 Where to find the 50 new families
 
-"First stage" is the Seedling. Some later stages also appear wild at higher levels (noted). Levels follow the Marquee's post-game range (wild Lv 55 to 75).
+"First stage" is the Seedling. Some later stages also appear wild at higher levels (noted). Levels follow the Marquee's post-game range (wild Lv 55 to 75 in this design; the game uses Lv 92 to 94, see the build note in the Realm layout section).
 
 | # | Family (first stage) | Type | Where it first appears | How | Lv |
 |---|---|---|---|---|---|

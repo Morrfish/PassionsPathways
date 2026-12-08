@@ -8,7 +8,7 @@ name: Taleborn exe
 on:
   workflow_dispatch:
   push:
-    branches: [main, 'claude/pokemon-game-design-plan-n5cka2', 'claude/project-thread-i0ro3s', 'claude/project-thread-ifikbm']
+    branches: [main]
     paths:
       - 'taleborn/game/**'
       - 'taleborn/assets/**'

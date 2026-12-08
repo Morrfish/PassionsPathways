@@ -92,10 +92,10 @@ window.TB = window.TB || {};
   // ======================================================================
   const ROAD_TRAINERS = ["tp_yuna", "tp_kota", "tp_hina", "tp_renji", "br_ken", "br_aoi", "br_jiro", "br_sho", "br_ayame", "br_momo"];
   const ERRANDS = [
-    { flag: "SAK_ERR_PESTS", name: "Granny Ine's paddy pests" },
-    { flag: "SAK_ERR_DELIVERY", name: "Daisuke's ramen delivery" },
-    { flag: "SAK_ERR_PINS", name: "Nuiko's lost pins" },
-    { flag: "SAK_ERR_STONES", name: "The Twelve Stones" },
+    { flag: "SAK_ERR_PESTS", name: "Paddy Pests (Granny Ine)" },
+    { flag: "SAK_ERR_DELIVERY", name: "Hot Delivery (Daisuke)" },
+    { flag: "SAK_ERR_PINS", name: "Nuiko's Silver Pins" },
+    { flag: "SAK_ERR_STONES", name: "The Twelve Stones (Mochizuki)" },
   ];
   const treesDone = () => Object.keys(S().flags.restoredTrees || {}).length;
   const roadDone = () => ROAD_TRAINERS.filter((id) => TB.flag("TR_" + id)).length;

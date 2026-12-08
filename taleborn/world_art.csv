@@ -3950,7 +3950,7 @@ TILE-MAR-A29,tileset,MAR,Curio Corner and Vine & Sons Florist accent tiles,grid 
 TILE-MAR-A30,tileset,MAR,The Funhouse Beehive accent tiles,grid of 128 x 128 tiles,assets/tiles/marquee/TILE-MAR-A30_the_funhouse_beehive.png,
 BLD-PRO-09,building,PRO,Rise & Shine Bakery,640 x 896 (5 x 4 tile footprint + 3 tiles of roof/height),assets/buildings/prologue/BLD-PRO-09_rise_and_shine_bakery.png,
 BLD-PRO-10,building,PRO,Clocktower and Noticeboard,512 x 1152 (4 x 3 tile footprint + 6 tiles of roof/height),assets/buildings/prologue/BLD-PRO-10_clocktower_and_noticeboard.png,
-BLD-PRO-11,building,PRO,Fountain of First Words,256 x 512 (2 x 2 tile footprint + 2 tiles of roof/height),assets/buildings/prologue/BLD-PRO-11_fountain_of_first_words.png,
+BLD-PRO-11,building,PRO,Fountain of First Words,512 x 512 (4 x 3 tile footprint + 1 tiles of roof/height),assets/buildings/prologue/BLD-PRO-11_fountain_of_first_words.png,
 BLD-PRO-12,building,PRO,Story Stones,512 x 640 (4 x 2 tile footprint + 3 tiles of roof/height),assets/buildings/prologue/BLD-PRO-12_story_stones.png,
 BLD-PRO-13,building,PRO,Barter Bea's trade cart,256 x 512 (2 x 2 tile footprint + 2 tiles of roof/height),assets/buildings/prologue/BLD-PRO-13_barter_beas_trade_cart.png,
 BLD-PRO-14,building,PRO,Small house A,1152 x 1280 (9 x 6 tile footprint + 4 tiles of roof/height),assets/buildings/prologue/BLD-PRO-14_small_house_a.png,
