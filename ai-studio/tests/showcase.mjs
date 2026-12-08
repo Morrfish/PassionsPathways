@@ -62,6 +62,16 @@ try {
   await page.check(`[data-pick="${pid}"]`);
   await page.click('#pkAdd');
   await page.waitForSelector(`text=${nm}`);
+  await page.click('#buildFor');
+  await page.selectOption('#bfWho', kid.email);
+  await page.selectOption('#bfModel', 'haiku');
+  await page.click('#bfGo');
+  await page.waitForSelector('#bfMsg:has-text("Done")', { timeout: 30000 });
+  await page.click('#pkClose');
+  await page.waitForSelector('h2:has-text("Apps in this prompt (2)")');
+  const mine = await call('/projects', { token: kid.token });
+  if (mine.projects.length !== 2) fail('the student should now have 2 apps, has ' + mine.projects.length);
+  ok('teacher builds an app for a student: it lands in their account and in the prompt');
   await page.click('[data-st="voting"]');
   await page.waitForSelector('[data-st="voting"]:not(.alt)');
   if (shots) await page.screenshot({ path: `${shots}/showcase-teacher.png`, fullPage: true });

@@ -628,7 +628,7 @@ async function openChallenge(cid) {
     </div>
     <div class="row" style="justify-content:space-between;margin-bottom:8px">
       <h2 style="margin:0">Apps in this prompt (${entries.length})</h2>
-      <div class="row"><button class="btn go sm" id="addApps">+ Add apps</button><button class="btn ghost sm" id="cdel">Delete prompt</button></div>
+      <div class="row"><button class="btn go sm" id="addApps">+ Add apps</button><button class="btn warn sm" id="buildFor">Build for a student</button><button class="btn ghost sm" id="cdel">Delete prompt</button></div>
     </div>
     <div class="tablewrap"><table>
       <thead><tr><th>Student</th><th>App</th><th>Testers see</th><th class="n">Votes</th><th></th></tr></thead>
@@ -661,6 +661,7 @@ async function openChallenge(cid) {
     await api('/api/admin/challenges/' + c.id, { method: 'DELETE' }); toast('Prompt deleted'); showcase();
   };
   $('addApps').onclick = () => pickApps(c, entries);
+  $('buildFor').onclick = () => buildForStudent(c);
 }
 
 // Choose student apps to put in a prompt.
@@ -709,4 +710,48 @@ async function addToPrompt(pid) {
     toast('Added to the prompt');
   });
   $('pickDlg').showModal();
+}
+
+// ---------- build an app for a student (e.g. one who missed a prompt), charged to the teacher ----------
+async function buildForStudent(c) {
+  const d = ov || await loadOverview();
+  const kids = d.students.filter(x => x.role === 'student').sort((a, b) => a.name.localeCompare(b.name));
+  const box = $('pickBody');
+  box.innerHTML = `<div class="row"><h2 style="margin:0">Build an app for a student</h2><span style="flex:1"></span><button class="btn alt sm" id="pkClose">Close</button></div>
+    <p class="small muted" style="margin:0">Claude builds it now and saves it as a new app in the student's account. It's charged to you, not the student.</p>
+    <div class="row" style="gap:12px;align-items:flex-end">
+      <div class="field" style="min-width:220px;margin:0"><label for="bfWho">Student</label><select id="bfWho"><option value="">Choose…</option>${kids.map(k => `<option value="${esc(k.email)}">${esc(k.name)}</option>`).join('')}</select></div>
+      <div class="field" style="min-width:200px;margin:0"><label for="bfModel">Model</label><select id="bfModel"><option value="haiku">Haiku (fast, cheapest)</option><option value="sonnet" selected>Sonnet (better apps)</option><option value="opus">Opus (best, most credits)</option></select></div>
+    </div>
+    <div class="field"><label for="bfPrompt">Prompt</label><textarea id="bfPrompt" rows="5" maxlength="6000">${esc(c.prompt)}</textarea></div>
+    <label class="check"><input type="checkbox" id="bfAdd" checked> Add it to ${c.number ? 'Prompt ' + c.number : 'this prompt'} in the Showcase when it's done</label>
+    <div class="row"><button class="btn go" id="bfGo">Build</button><span class="small muted" id="bfMsg"></span></div>
+    <div class="frame" id="bfFrame" style="height:380px;display:none"></div>`;
+  $('pkClose').onclick = () => $('pickDlg').close();
+  $('pickDlg').showModal();
+  $('pickDlg').addEventListener('close', () => openChallenge(c.id), { once: true });
+  $('bfGo').onclick = async () => {
+    const email = $('bfWho').value;
+    if (!email) { toast('Choose the student first.', true); return; }
+    const who = $('bfWho').selectedOptions[0].textContent;
+    $('bfGo').disabled = true; $('pkClose').disabled = true;
+    const msg = t => { $('bfMsg').textContent = t; };
+    msg('Starting… keep this window open until it says Done.');
+    let pid = null, chars = 0;
+    try {
+      await stream('/api/admin/build-for', { email, prompt: $('bfPrompt').value, model: $('bfModel').value }, {
+        start: d2 => { pid = d2.project_id; },
+        thinking: () => msg('Claude is planning… keep this window open.'),
+        text: d2 => { chars += d2.t.length; msg(`Claude is writing… ${Math.round(chars / 1000)}k characters. Keep this window open.`); },
+        done: async d2 => {
+          if ($('bfAdd').checked && pid) await api(`/api/admin/challenges/${c.id}/apps`, { json: { project_ids: [pid] } }).catch(() => {});
+          msg(`Done: saved in ${who}'s apps${$('bfAdd').checked ? ' and added to this prompt' : ''} (${fmtCredits(d2.version.credits)} credits, charged to you).`);
+          const fr = $('bfFrame'); fr.style.display = 'block'; fr.innerHTML = '';
+          const f = makeFrame('New app'); fr.appendChild(f); show(f, d2.html);
+        },
+        fail: d2 => { throw new Error(d2.error); },
+      });
+    } catch (e) { msg('It did not finish: ' + e.message); $('bfGo').disabled = false; }
+    $('pkClose').disabled = false;
+  };
 }
