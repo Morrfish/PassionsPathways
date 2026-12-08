@@ -1269,9 +1269,9 @@
     P.pickPdf(root, {
       onFile: async ff => {
         f = ff; doc = await P.load(f.bytes); f.pages = doc.getPageCount();
-        const fields = doc.getForm().getFields();
+        const fields = doc.getForm().getFields(); const L0 = await P.lib();
         info.innerHTML = '';
-        info.append(fields.length ? h.table(['Field', 'Type', 'Current value'], fields.slice(0, 200).map(x => { let v = ''; try { v = x.getText ? x.getText() ?? '' : x.isChecked ? (x.isChecked() ? '☑ checked' : '☐') : x.getSelected ? x.getSelected().join(', ') : ''; } catch { } return [x.getName(), x.constructor.name.replace('PDF', ''), v]; }))
+        info.append(fields.length ? h.table(['Field', 'Type', 'Current value'], fields.slice(0, 200).map(x => { let v = ''; try { v = x.getText ? x.getText() ?? '' : x.isChecked ? (x.isChecked() ? '☑ checked' : '☐') : x.getSelected ? x.getSelected().join(', ') : ''; } catch { } return [x.getName(), x instanceof L0.PDFTextField ? 'Text' : x instanceof L0.PDFCheckBox ? 'Checkbox' : x instanceof L0.PDFRadioGroup ? 'Radio buttons' : x instanceof L0.PDFDropdown ? 'Dropdown' : x instanceof L0.PDFOptionList ? 'List' : x instanceof L0.PDFSignature ? 'Signature' : 'Button', v]; }))
           : h.note('No fillable form fields found in this PDF.', 'warn'));
         opts.hidden = false;
       },

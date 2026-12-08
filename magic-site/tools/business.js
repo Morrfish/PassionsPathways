@@ -235,7 +235,7 @@
           h.btn('＋ Add line', () => { const blank = { price: { desc: '', qty: 1, price: 0 }, expense: { date: today(), cat: '', desc: '', amount: 0 }, packing: { desc: '', sku: '', ordered: 1, shipped: 1 }, hours: { date: today(), desc: '', hours: 1, rate: d.items.at(-1)?.rate ?? 50 } }[K.cols]; d.items.push(blank); drawItems(); repaint(); itemsBox.querySelector('tbody tr:last-child input')?.focus(); }, 'teal'));
       };
       const logoIn = h.drop({ accept: 'image/png,image/jpeg,image/webp,image/svg+xml,image/gif', label: 'Logo (optional)', onFiles: async ([f]) => {
-        try { const img = await h.loadImage(f); const sc = Math.min(1, 600 / img.naturalWidth, 240 / img.naturalHeight); const { c, ctx } = h.canvas(img.naturalWidth * sc, img.naturalHeight * sc); ctx.drawImage(img, 0, 0, c.width, c.height); d.logo = c.toDataURL('image/png'); repaint(); h.toast('Logo added'); } catch (e) { h.toast(e.message, 'err'); }
+        try { const img = await h.loadImage(f); const sc = Math.min(1, 600 / img.naturalWidth, 240 / img.naturalHeight); const { c, ctx } = h.canvas(img.naturalWidth * sc, img.naturalHeight * sc); ctx.drawImage(img, 0, 0, c.width, c.height); d.logo = c.toDataURL('image/png'); build(); repaint(); h.toast('Logo added'); } catch (e) { h.toast(e.message, 'err'); }
       } });
       logoIn.style.padding = '10px';
       const sel = (obj, k, list, label) => { const s = h.select(list, obj[k]); s.onchange = () => { obj[k] = s.value; if (k === 'currency') drawItems(); repaint(); }; return h.field(label, s); };

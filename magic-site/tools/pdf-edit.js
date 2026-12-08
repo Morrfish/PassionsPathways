@@ -432,7 +432,7 @@
     /* tabs */
     const editView = el('div', { class: 'mm-toolbody' },
       el('div', { class: 'mmp-bar' }, h.btn('◀', () => { if (pageN > 0) { finishEdit(); pageN--; sel = null; renderPage(); } }, 'small'), pageLbl, h.btn('▶', () => { if (pageN < nPages - 1) { finishEdit(); pageN++; sel = null; renderPage(); } }, 'small'), status, el('span', { class: 'mmp-spacer' }), saveBtn),
-      strip, sigHost, el('div', { class: 'mmpe-wrap' }, toolBox, el('div', { class: 'mm-toolbody' }, propBar, stageBox)), cfg.extra ? cfg.extra({ get pdf() { return pdf; }, add, addTo: (pi, o) => { o.id = ++uid; (objects[pi] = objects[pi] || []).push(o); }, commit, redraw: () => { drawObjs(); paintStrip(); }, clear: type => { commit(); for (const k in objects) objects[k] = objects[k].filter(o => o.type !== type); drawObjs(); paintStrip(); }, sizes: () => sizes, count: type => Object.values(objects).flat().filter(o => o.type === type).length }) : null);
+      strip, sigHost, cfg.extra ? cfg.extra({ get pdf() { return pdf; }, add, addTo: (pi, o) => { o.id = ++uid; (objects[pi] = objects[pi] || []).push(o); }, commit, redraw: () => { drawObjs(); paintStrip(); }, clear: type => { commit(); for (const k in objects) objects[k] = objects[k].filter(o => o.type !== type); drawObjs(); paintStrip(); }, sizes: () => sizes, count: type => Object.values(objects).flat().filter(o => o.type === type).length }) : null, el('div', { class: 'mmpe-wrap' }, toolBox, el('div', { class: 'mm-toolbody' }, propBar, stageBox)));
     const tabDefs = {
       edit: ['✏️ Edit pages', () => editView],
       form: ['📝 Fill form', () => formView()],
