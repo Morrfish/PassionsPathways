@@ -34,7 +34,7 @@ Students: class code + first name/last initial + PIN (`/api/join`, `/api/signin`
 
 ## Credits and bonus credits
 - `usage.credits` is the real cost of each call. `usage.bonus_credits` is the part of it paid from bonus credits (set in `finishUsage`: whatever goes beyond the student's normal daily/weekly room). `usage.covered_credits` is the part the teacher covers: reading reference pictures (`imageCredits` in `src/ai.js`, about width x height / 750 tokens each). Daily and weekly limits count `credits - bonus_credits - covered_credits`; `error` rows count for nothing. `versions.credits` is what the student was charged. Test: `node tests/pictures.mjs`.
-- Bonus requests (`bonus_requests`): `bonus_amount` credits each, `bonus_per_month` per calendar month in the school time zone; denied requests don't count toward the monthly number. Test: `node tests/bonus.mjs`.
+- Bonus requests (`bonus_requests`): `bonus_amount` credits each, `bonus_per_month` per calendar month in the school time zone; denied requests don't count toward the monthly number. The teacher can also **Give credits** directly (`/api/admin/give-credits`): an approved row with `from_teacher = 1` (doesn't count as a request) plus a message to the student. Test: `node tests/bonus.mjs`.
 
 ## Exports
 Approved versions export as .html instantly, or as Windows (Neutralino) / Android (Capacitor) apps built by `.github/workflows/ai-studio-export.yml` (`ai-studio/export/build.mjs`). The Worker dispatches the workflow with a one-time token (needs the `GITHUB_TOKEN` secret); the build fetches the HTML and PUTs the file back; files live 14 days in KV (25 MB max each). Pushes that touch `ai-studio/export/` build a sample app as a test.

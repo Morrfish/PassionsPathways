@@ -430,7 +430,7 @@ const round = n => Math.round((n || 0) * 100) / 100;
 async function bonusInfo(env, email, s) {
   const month = dayAndWeek(Date.now(), s.timezone).day.slice(0, 7);
   const g = await env.DB.prepare(
-    "SELECT COALESCE(SUM(CASE WHEN status = 'approved' THEN amount END), 0) AS granted, COUNT(CASE WHEN status != 'denied' THEN 1 END) AS asked, COUNT(CASE WHEN status = 'pending' THEN 1 END) AS pending FROM bonus_requests WHERE email = ? AND month = ?")
+    "SELECT COALESCE(SUM(CASE WHEN status = 'approved' THEN amount END), 0) AS granted, COUNT(CASE WHEN status != 'denied' AND from_teacher = 0 THEN 1 END) AS asked, COUNT(CASE WHEN status = 'pending' THEN 1 END) AS pending FROM bonus_requests WHERE email = ? AND month = ?")
     .bind(email, month).first();
   const u = await env.DB.prepare("SELECT COALESCE(SUM(bonus_credits), 0) AS used FROM usage WHERE email = ? AND substr(day, 1, 7) = ? AND status != 'error'").bind(email, month).first();
   const last = await env.DB.prepare('SELECT status, teacher_note, decided_at FROM bonus_requests WHERE email = ? ORDER BY created_at DESC LIMIT 1').bind(email).first();
@@ -817,6 +817,24 @@ async function admin(p, m, req, url, env, s, ctx) {
     }
   }
 
+  // The teacher gives a student credits directly (and tells them with a message).
+  if (p === '/api/admin/give-credits' && m === 'POST') {
+    const b = await body(req);
+    const u = await env.DB.prepare("SELECT email, name FROM users WHERE email = ? AND role = 'student'").bind(String(b.email || '')).first();
+    if (!u) throw new HttpError(404, 'That student was not found.');
+    const amount = Math.round(Number(b.amount) * 10) / 10;
+    if (!(amount > 0 && amount <= 1000)) throw new HttpError(400, 'Give between 1 and 1,000 credits.');
+    const note = String(b.note || '').trim().slice(0, 300);
+    const month = dayAndWeek(Date.now(), s.timezone).day.slice(0, 7);
+    const now = Date.now();
+    const text = `${env.TEACHER_NAME || 'Your teacher'} gave you ${amount} bonus credits.${note ? ' ' + note : ''} They're used after your daily credits run out and last until the end of the month.`;
+    await env.DB.batch([
+      env.DB.prepare("INSERT INTO bonus_requests (id, email, amount, reason, status, month, teacher_note, from_teacher, created_at, decided_at) VALUES (?, ?, ?, ?, 'approved', ?, ?, 1, ?, ?)")
+        .bind(id('b'), u.email, amount, 'Given by the teacher', month, note, now, now),
+      env.DB.prepare('INSERT INTO messages (id, email, text, created_at) VALUES (?, ?, ?, ?)').bind(id('m'), u.email, text, now),
+    ]);
+    return json({ ok: true, bonus: await bonusInfo(env, u.email, s) });
+  }
   if (p === '/api/admin/bonus' && m === 'GET') {
     const status = url.searchParams.get('status') || 'pending';
     const rows = (await env.DB.prepare(

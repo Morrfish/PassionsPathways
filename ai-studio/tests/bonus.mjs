@@ -82,4 +82,12 @@ r = await call('/bonus', { token: kid, json: { reason: 'Third one should be bloc
 if (r.status !== 429) fail('a third request in a month should be refused: ' + r.status);
 ok('only 2 bonus requests a month');
 
+const gift = await call('/admin/give-credits', { token: teacher, json: { email: key, amount: 15, note: 'For your game.' } });
+if (gift.status !== 200 || gift.data.bonus.requests_left !== 0) fail('a gift should work and not use up requests: ' + JSON.stringify(gift.data));
+const msgs = (await call('/messages', { token: kid })).data.messages;
+if (!msgs.some(m => /gave you 15 bonus credits/.test(m.text))) fail('the student should get a message about the gift');
+me = (await call('/me', { token: kid })).data;
+if (!(me.bonus.left > 34)) fail('bonus left should include the gift: ' + me.bonus.left);
+ok('teacher gives 15 credits: student gets them and a message, requests unchanged');
+
 console.log(`\nAll ${step} bonus checks passed.`);

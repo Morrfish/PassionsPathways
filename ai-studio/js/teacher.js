@@ -108,7 +108,7 @@ async function overview() {
             ? `<button class="btn sm go" data-block="${esc(s.email)}" data-to="active">Let in</button>`
             : `<button class="btn sm ${s.status === 'blocked' ? 'go' : 'bad'}" data-block="${esc(s.email)}" data-to="${s.status === 'blocked' ? 'active' : 'blocked'}">${s.status === 'blocked' ? 'Unpause' : 'Pause'}</button>`}
             ${s.role === 'teacher' ? '' : `<button class="btn ghost sm" data-reset="${esc(s.email)}" data-name="${esc(s.name)}">Reset PIN</button>`}</div></td>
-          <td><div class="row" style="flex-wrap:nowrap">${s.role === 'teacher' ? '' : `<button class="btn alt sm" data-msg="${esc(s.email)}" data-name="${esc(s.name)}">Message</button>`}<button class="btn ghost sm" data-act="${esc(s.email)}">Activity</button></div></td>
+          <td><div class="row" style="flex-wrap:nowrap">${s.role === 'teacher' ? '' : `<button class="btn alt sm" data-msg="${esc(s.email)}" data-name="${esc(s.name)}">Message</button><button class="btn alt sm" data-give="${esc(s.email)}" data-name="${esc(s.name)}">Give credits</button>`}<button class="btn ghost sm" data-act="${esc(s.email)}">Activity</button></div></td>
         </tr>`;
       }).join('') || '<tr><td colspan="10" class="muted">No one has signed in yet. Post the studio link in Google Classroom and put the class code on the board.</td></tr>'}</tbody>
     </table></div>
@@ -134,6 +134,7 @@ async function overview() {
   });
   document.querySelectorAll('[data-act]').forEach(b => b.onclick = () => { actFilter = b.dataset.act; location.hash = 'activity'; });
   document.querySelectorAll('[data-msg]').forEach(b => b.onclick = () => messageStudent(b.dataset.msg, b.dataset.name));
+  document.querySelectorAll('[data-give]').forEach(b => b.onclick = () => giveCredits(b.dataset.give, b.dataset.name));
 }
 
 async function downloadCsv() {
@@ -367,7 +368,7 @@ async function bonus() {
     const lim = r.limits || { daily: ov.settings.daily_credits };
     el.innerHTML = `
       <div class="row" style="justify-content:space-between">
-        <h3 style="margin:0">${esc(r.name || r.email)} asks for ${fmtCredits(r.amount)} credits</h3>
+        <h3 style="margin:0">${r.from_teacher ? `You gave ${esc(r.name || r.email)} ${fmtCredits(r.amount)} credits` : `${esc(r.name || r.email)} asks for ${fmtCredits(r.amount)} credits`}</h3>
         <span class="small muted">${when(r.created_at)}${r.status !== 'pending' ? ` · <span class="chip ${r.status === 'approved' ? 'ok' : 'bad'}">${r.status}</span>` : ''}</span>
       </div>
       <blockquote style="margin:8px 0;padding:8px 12px;background:var(--paper);border-left:4px solid var(--amber);border-radius:0 8px 8px 0;white-space:pre-wrap">${esc(r.reason)}</blockquote>
@@ -754,4 +755,26 @@ async function buildForStudent(c) {
     } catch (e) { msg('It did not finish: ' + e.message); $('bfGo').disabled = false; }
     $('pkClose').disabled = false;
   };
+}
+
+// ---------- give a student credits directly ----------
+function giveCredits(email, nm) {
+  const box = $('pickBody');
+  box.innerHTML = `<div class="row"><h2 style="margin:0">Give ${esc(nm)} credits</h2><span style="flex:1"></span><button class="btn alt sm" id="pkClose">Close</button></div>
+    <p class="small muted" style="margin:0">They work like bonus credits: used after ${esc(nm)}'s daily credits run out, and they last until the end of the month. They don't use up ${esc(nm)}'s bonus requests. ${esc(nm)} gets a message saying you gave them.</p>
+    <div class="row" style="gap:12px;align-items:flex-end">
+      <div class="field" style="width:140px;margin:0"><label for="gAmt">Credits</label><input type="number" id="gAmt" min="1" max="1000" value="20"></div>
+      <div class="field" style="flex:1;min-width:240px;margin:0"><label for="gNote">Note (optional)</label><input type="text" id="gNote" maxlength="300" placeholder="For finishing your Prompt 5 game."></div>
+      <button class="btn go" id="gGo">Give credits</button>
+    </div>
+    <p class="small muted" id="gMsg" style="margin:0"></p>`;
+  $('pkClose').onclick = () => $('pickDlg').close();
+  $('gGo').onclick = async () => {
+    try {
+      const r = await api('/api/admin/give-credits', { json: { email, amount: Number($('gAmt').value), note: $('gNote').value } });
+      $('gMsg').textContent = `Done. ${nm} now has ${fmtCredits(r.bonus.left)} bonus credits for this month.`;
+      toast(`Gave ${nm} ${$('gAmt').value} credits`);
+    } catch (e) { toast(e.message, true); }
+  };
+  $('pickDlg').showModal();
 }

@@ -74,6 +74,7 @@ CREATE TABLE IF NOT EXISTS requests (
   email TEXT NOT NULL,
   reflection TEXT NOT NULL DEFAULT '',
   status TEXT NOT NULL DEFAULT 'pending',   -- pending | approved | denied
+  from_teacher INTEGER NOT NULL DEFAULT 0,  -- 1 = credits the teacher gave directly (don't count as a request)
   teacher_note TEXT NOT NULL DEFAULT '',
   created_at INTEGER NOT NULL,
   decided_at INTEGER
