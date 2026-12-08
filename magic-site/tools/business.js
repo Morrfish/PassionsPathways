@@ -112,7 +112,7 @@
 .biz-paper .tot tr.b td{font-weight:800;font-size:15px;border-top:2px solid #1f2430}
 .biz-paper .notes{margin-top:24px;white-space:pre-line}
 .biz-paper .sign{margin-top:38px;display:flex;gap:30px}.biz-paper .sign div{flex:1;border-top:1.5px solid #1f2430;padding-top:4px;font-size:12px;color:#6b7280}
-.biz-paper .stamp{position:absolute;top:150px;right:40px;transform:rotate(-14deg);border:5px solid;border-radius:12px;padding:4px 18px;font:900 40px system-ui,sans-serif;letter-spacing:4px;opacity:.78}
+.biz-paper .stamp{float:left;margin-top:18px;border:4px solid;border-radius:10px;padding:2px 16px;font:900 34px system-ui,sans-serif;letter-spacing:4px;opacity:.75}
 @media print{body *{visibility:hidden!important}.biz-paper,.biz-paper *{visibility:visible!important}.biz-paper{position:absolute;left:0;top:0;width:100%;border:0;box-shadow:none;border-radius:0;padding:0}@page{margin:14mm}}
 .biz-items{width:100%;border-collapse:collapse}.biz-items td{padding:3px 3px;vertical-align:top}.biz-items input{padding:6px 7px;font-size:14px}
 .biz-items th{font:600 12px var(--display);text-align:left;padding:0 3px;color:var(--muted)}
@@ -128,11 +128,11 @@
         K.shipTo && (d.shipTo.name || d.shipTo.lines) ? el('div', null, el('div', { class: 'lab' }, 'Ship to'), el('div', { class: 'nm' }, d.shipTo.name), d.shipTo.lines) : null),
       el('table', { class: 'items' }, el('thead', null, el('tr', { style: `background:${ac}` }, cols.map(c => el('th', { class: c[2] === 'text' || c[2] === 'date' ? '' : 'r', style: `width:${c[3] * 100}%` }, c[1])))),
         el('tbody', null, d.items.map(it => el('tr', null, cols.map(c => el('td', { class: c[2] === 'text' || c[2] === 'date' ? '' : 'r' }, cell(c, it))))))),
+      K.stamp ? el('div', { class: 'stamp', style: `color:${ac};border-color:${ac}` }, K.stamp) : null,
       el('table', { class: 'tot' }, el('tbody', null, totalRows(K, d, t, m).map(([a, b, bold]) => el('tr', { class: bold ? 'b' : '', style: bold ? `color:${ac}` : '' }, el('td', null, a), el('td', null, b))))),
       d.notes ? el('div', { class: 'notes' }, el('div', { class: 'lab' }, 'Notes'), d.notes) : null,
       d.terms ? el('div', { class: 'notes', style: 'margin-top:12px' }, el('div', { class: 'lab' }, 'Terms'), d.terms) : null,
-      K.sign ? el('div', { class: 'sign' }, el('div', null, K.sign + ' · signature'), el('div', null, 'Date')) : null,
-      K.stamp ? el('div', { class: 'stamp', style: `color:${ac};border-color:${ac}` }, K.stamp) : null);
+      K.sign ? el('div', { class: 'sign' }, el('div', null, K.sign + ' · signature'), el('div', null, 'Date')) : null);
     return p;
   }
 
@@ -193,8 +193,9 @@
     y -= 8;
     const tr = totalRows(K, d, totals(K, d), m);
     need(tr.length * 18 + 10);
-    tr.forEach(([a, b, bold]) => { if (bold) page.drawLine({ start: { x: PW - M - 240, y: y + 3 }, end: { x: PW - M, y: y + 3 }, thickness: 1.3, color: INK }); text(a, PW - M - 240, y - 11, { bold, size: bold ? 11.5 : 10, color: bold ? AC : INK }); text(b, PW - M, y - 11, { bold, size: bold ? 11.5 : 10, align: 'right', color: bold ? AC : INK }); y -= bold ? 20 : 16; });
-    if (K.stamp) { const p0 = doc.getPages()[0], a = 14 * Math.PI / 180, tw = FB.widthOfTextAtSize(K.stamp, 40), ox = PW - M - tw - 50, oy = PH - 250; p0.drawRectangle({ x: ox, y: oy, width: tw + 28, height: 54, borderColor: AC, borderWidth: 4, borderOpacity: 0.6, rotate: degrees(14) }); p0.drawText(K.stamp, { x: ox + 14 * Math.cos(a) - 13 * Math.sin(a), y: oy + 14 * Math.sin(a) + 13 * Math.cos(a), size: 40, font: FB, color: AC, opacity: 0.6, rotate: degrees(14) }); }
+    const totTop = y;
+    tr.forEach(([a, b, bold]) => { if (bold) { y -= 5; page.drawLine({ start: { x: PW - M - 240, y: y + 1 }, end: { x: PW - M, y: y + 1 }, thickness: 1.3, color: INK }); } text(a, PW - M - 240, y - 12, { bold, size: bold ? 11.5 : 10, color: bold ? AC : INK }); text(b, PW - M, y - 12, { bold, size: bold ? 11.5 : 10, align: 'right', color: bold ? AC : INK }); y -= bold ? 20 : 16; });
+    if (K.stamp) { const tw = FB.widthOfTextAtSize(K.stamp, 34), sx = M + 10, sy = totTop - 58; page.drawRectangle({ x: sx, y: sy, width: tw + 30, height: 48, borderColor: AC, borderWidth: 3.5, borderOpacity: 0.7 }); page.drawText(K.stamp, { x: sx + 15, y: sy + 12, size: 34, font: FB, color: AC, opacity: 0.7 }); }
     // notes & terms
     const block = (lab, s) => { if (!s || !s.trim()) return; y -= 16; const ls = wrap(s, W); need(30 + Math.min(ls.length, 10) * 13); text(lab.toUpperCase(), M, y, { bold: true, size: 8.5, color: MUTED }); y -= 14; ls.forEach(l => { if (need(14)) { } text(l, M, y); y -= 13; }); };
     y -= 10; block('Notes', d.notes); block('Terms', d.terms);

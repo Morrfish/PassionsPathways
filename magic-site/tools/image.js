@@ -331,7 +331,7 @@
       { t: 'select', k: '_fmt', l: 'Save as', o: fmtChoices },
     ];
     outSpec.push({ t: 'range', k: '_q', l: 'Quality', min: 0.05, max: 1, step: 0.01, fmt: v => Math.round(v * 100) + '%', show: s => { const f = fmtOf(); return I.FMT[f]?.lossy; } });
-    outSpec.push({ t: 'color', k: '_bg', l: 'Background for transparent areas', show: s => I.FMT[fmtOf()]?.flat });
+    outSpec.push({ t: 'color', k: '_bg', l: 'Background for transparent areas', show: s => I.FMT[fmtOf()]?.flat && (!srcCache || srcCache.data.alpha) });
     if (o.keepSmaller != null) outSpec.push({ t: 'check', k: '_keep', l: 'Keep the original if it is already smaller' });
     const outForm = I.form(outSpec, S, () => refresh());
 
@@ -1147,7 +1147,7 @@
   MM.tool('green-screen-remover', root => I.processor(root, {
     suffix: 'keyed', out: { fmt: 'png', choices: ['png', 'webp', 'jpeg'] }, previewMax: 1400,
     note: 'Chroma-key for green or blue screens. Click the preview to sample the exact screen color.',
-    state: { screen: 'green', key: '#00b140', strength: 40, soft: 30, spill: 70, bgType: 'none', bg: '#7a3fd6' },
+    state: { screen: 'green', key: '#00b140', strength: 62, soft: 30, spill: 70, bgType: 'none', bg: '#7a3fd6' },
     controls: () => [{ t: 'seg', k: 'screen', l: 'Screen', o: [['green', '🟩 Green'], ['blue', '🟦 Blue'], ['custom', 'Picked color']] }, { t: 'color', k: 'key', l: 'Screen color', show: s => s.screen === 'custom' },
       { t: 'range', k: 'strength', l: 'Key strength', min: 1, max: 100 }, { t: 'range', k: 'soft', l: 'Edge softness', min: 1, max: 100 }, { t: 'range', k: 'spill', l: 'Spill suppression', min: 0, max: 100, unit: '%' },
       { t: 'seg', k: 'bgType', l: 'New background', o: [['none', 'Transparent'], ['color', 'Color']] }, { t: 'color', k: 'bg', l: 'Background color', show: s => s.bgType === 'color' }],

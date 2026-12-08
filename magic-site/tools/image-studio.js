@@ -238,7 +238,7 @@
   };
   const DEVICE = { black: ['#16161a', '#2c2c33'], silver: ['#d9dbe1', '#b5b8c1'], gold: ['#eadbc2', '#c9b391'], purple: ['#5a3d8a', '#3d2766'], blue: ['#36506e', '#23364d'] };
   I.frameWindow = (shot, type, o = {}) => {
-    const W = shot.width, u = clamp(W / 1000, 0.4, 4), dark = o.theme === 'dark';
+    const W = shot.width, u = clamp(W / 1000, 0.6, 4), dark = o.theme === 'dark';
     const bar = Math.round((type === 'browser' ? 52 : 36) * u), R = (type === 'windows' ? 9 : 12) * u;
     const c = I.mk(W, shot.height + bar), x = c.getContext('2d');
     x.save(); I.round(x, 0, 0, W, c.height, R); x.clip();

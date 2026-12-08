@@ -239,7 +239,12 @@
       boxes.splice(bi, 1, b.slice(0, mid), b.slice(mid));
     }
     const total = px.length;
-    return boxes.map(b => { const s = [0, 0, 0]; for (const p of b) { s[0] += p[0]; s[1] += p[1]; s[2] += p[2]; } const r = s[0] / b.length, g = s[1] / b.length, bb = s[2] / b.length; return { r, g, b: bb, count: b.length, pct: b.length / total * 100, hex: I.rgb2hex(r, g, bb) }; }).sort((a, b) => b.count - a.count);
+    const merged = new Map();
+    for (const c of boxes.map(b => { const s = [0, 0, 0]; for (const p of b) { s[0] += p[0]; s[1] += p[1]; s[2] += p[2]; } const r = s[0] / b.length, g = s[1] / b.length, bb = s[2] / b.length; return { r, g, b: bb, count: b.length, hex: I.rgb2hex(r, g, bb) }; })) {
+      const k = I.rgb2hex(Math.round(c.r / 6) * 6, Math.round(c.g / 6) * 6, Math.round(c.b / 6) * 6), m = merged.get(k);
+      if (m) { const t = m.count + c.count; m.r = (m.r * m.count + c.r * c.count) / t; m.g = (m.g * m.count + c.g * c.count) / t; m.b = (m.b * m.count + c.b * c.count) / t; m.count = t; m.hex = I.rgb2hex(m.r, m.g, m.b); } else merged.set(k, c);
+    }
+    return [...merged.values()].map(c => Object.assign(c, { pct: c.count / total * 100 })).sort((a, b) => b.count - a.count);
   };
   const swatch = (c, extra) => { const [hh, s, l] = rgb2hsl(c.r, c.g, c.b); return el('div', { class: 'mmi-sw', title: 'Click to copy ' + c.hex, onclick: () => h.copy(c.hex) }, el('div', { style: `background:${c.hex}` }), el('p', null, c.hex.toUpperCase(), el('small', null, `rgb(${Math.round(c.r)}, ${Math.round(c.g)}, ${Math.round(c.b)})`), el('small', null, `hsl(${hh}, ${s}%, ${l}%)`), extra ? el('small', null, extra) : null)); };
   const paletteTool = (id, isPalette) => I.def(id, root => {
