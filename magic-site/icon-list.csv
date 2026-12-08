@@ -1,0 +1,549 @@
+filename,tool name,category
+photo-editor.png,"Photo Editor",Image tools
+screenshot-studio.png,"Screenshot Studio",Image tools
+image-compress.png,"Image Compressor",Image tools
+image-convert.png,"Image Converter",Image tools
+image-resize.png,"Image Resizer",Image tools
+image-crop.png,"Image Cropper",Image tools
+image-rotate.png,"Image Rotator",Image tools
+image-metadata.png,"Image Metadata",Image tools
+remove-metadata.png,"Remove Metadata",Image tools
+image-optimizer.png,"Image Optimizer",Image tools
+batch-resize.png,"Batch Resize",Image tools
+batch-convert.png,"Batch Converter",Image tools
+batch-compress.png,"Batch Compressor",Image tools
+image-redact.png,"Blur & Redact",Image tools
+image-pixelate.png,"Pixelate",Image tools
+image-split.png,"Image Splitter",Image tools
+image-combine.png,"Image Combiner",Image tools
+contact-sheet.png,"Contact Sheet",Image tools
+color-extractor.png,"Color Extractor",Image tools
+image-palette.png,"Palette from Image",Image tools
+image-dimensions.png,"Image Dimensions",Image tools
+image-compare.png,"Image Compare",Image tools
+image-watermark.png,"Image Watermark",Image tools
+image-filters.png,"Image Filters",Image tools
+image-effects.png,"Image Effects",Image tools
+grayscale-image.png,"Grayscale Image",Image tools
+sepia-filter.png,"Sepia Filter",Image tools
+invert-image.png,"Invert Colors",Image tools
+duotone-generator.png,"Duotone Effect",Image tools
+posterize-image.png,"Posterize Image",Image tools
+threshold-image.png,"Black & White Threshold",Image tools
+emboss-image.png,"Emboss Effect",Image tools
+edge-detection.png,"Edge Detection",Image tools
+photo-to-sketch.png,"Photo to Pencil Sketch",Image tools
+halftone-generator.png,"Halftone Generator",Image tools
+pixel-art-maker.png,"Pixelate Image",Image tools
+colorize-image.png,"Colorize Image",Image tools
+vignette-effect.png,"Vignette",Image tools
+film-grain.png,"Film Grain",Image tools
+blur-image.png,"Blur Image",Image tools
+sharpen-image.png,"Sharpen Image",Image tools
+gamma-correction.png,"Gamma Correction",Image tools
+hue-shift.png,"Hue Shift",Image tools
+solarize-image.png,"Solarize",Image tools
+image-color-blindness.png,"Color Blindness Check (Image)",Image tools
+image-viewer.png,"Image Viewer",Image tools
+image-transform.png,"Rotate, Flip & Crop (Batch)",Image tools
+image-flip.png,"Image Flipper",Image tools
+batch-rotate.png,"Batch Rotate",Image tools
+batch-crop.png,"Batch Crop to Ratio",Image tools
+image-border.png,"Add Border & Frame",Image tools
+rounded-corners.png,"Rounded Corners",Image tools
+circle-crop.png,"Circle Crop",Image tools
+screenshot-stitch-vertical.png,"Stitch Screenshots (Vertical)",Image tools
+screenshot-stitch-horizontal.png,"Stitch Images (Side by Side)",Image tools
+browser-mockup.png,"Browser Mockup",Image tools
+macos-window-frame.png,"macOS Window Frame",Image tools
+windows-window-frame.png,"Windows Window Frame",Image tools
+phone-mockup.png,"Phone Mockup",Image tools
+laptop-mockup.png,"Laptop Mockup",Image tools
+jpg-to-png.png,"JPG to PNG",Image tools
+png-to-jpg.png,"PNG to JPG",Image tools
+jpg-to-webp.png,"JPG to WebP",Image tools
+png-to-webp.png,"PNG to WebP",Image tools
+webp-to-jpg.png,"WebP to JPG",Image tools
+webp-to-png.png,"WebP to PNG",Image tools
+avif-to-jpg.png,"AVIF to JPG",Image tools
+avif-to-png.png,"AVIF to PNG",Image tools
+bmp-to-png.png,"BMP to PNG",Image tools
+gif-to-png.png,"GIF to PNG",Image tools
+gif-maker.png,"GIF Maker",Image tools
+favicon-generator.png,"Favicon Generator",Image tools
+text-favicon.png,"Letter / Emoji Favicon",Image tools
+image-to-ico.png,"Image to ICO",Image tools
+app-icon-generator.png,"App Icon Generator",Image tools
+remove-background.png,"Remove Solid Background",Image tools
+remove-white-background.png,"Remove White Background",Image tools
+signature-extractor.png,"Signature Extractor",Image tools
+green-screen-remover.png,"Green Screen Remover",Image tools
+meme-generator.png,"Meme Generator",Image tools
+add-caption.png,"Add Caption to Image",Image tools
+add-text-to-image.png,"Add Text to Image",Image tools
+image-to-ascii.png,"Image to ASCII Art",Image tools
+sprite-sheet-generator.png,"Sprite Sheet Generator",Image tools
+placeholder-image.png,"Placeholder Image Generator",Image tools
+image-to-base64.png,"Image to Base64",Image tools
+images-to-pdf.png,"Images to PDF",PDF tools
+pdf-editor.png,"PDF Editor",PDF tools
+pdf-studio.png,"PDF Studio",PDF tools
+pdf-viewer.png,"PDF Viewer",PDF tools
+pdf-compress.png,"Compress PDF",PDF tools
+pdf-merge.png,"Merge PDF",PDF tools
+pdf-split.png,"Split PDF",PDF tools
+pdf-extract.png,"Extract Pages",PDF tools
+pdf-delete-pages.png,"Delete Pages",PDF tools
+pdf-reorder.png,"Reorder Pages",PDF tools
+pdf-rotate.png,"Rotate Pages",PDF tools
+pdf-duplicate.png,"Duplicate Pages",PDF tools
+pdf-reverse.png,"Reverse Pages",PDF tools
+pdf-organizer.png,"Page Organizer",PDF tools
+pdf-annotate.png,"PDF Annotator",PDF tools
+pdf-sign.png,"Sign PDF",PDF tools
+pdf-to-images.png,"PDF to Images",PDF tools
+pdf-to-text.png,"PDF to Text",PDF tools
+pdf-inspector.png,"PDF Metadata",PDF tools
+pdf-remove-metadata.png,"Remove PDF Metadata",PDF tools
+pdf-size-analyzer.png,"PDF Size Analyzer",PDF tools
+pdf-watermark.png,"Add Watermark",PDF tools
+pdf-page-numbers.png,"Add Page Numbers",PDF tools
+pdf-images.png,"Extract PDF Images",PDF tools
+pdf-screenshot.png,"PDF Screenshot",PDF tools
+pdf-delete-blank.png,"Remove Pages by Range",PDF tools
+pdf-compare.png,"Compare PDFs",PDF tools
+pdf-redact.png,"Redact PDF (secure)",PDF tools
+pdf-header-footer.png,"PDF Header & Footer",PDF tools
+pdf-add-date.png,"Add Date to PDF",PDF tools
+pdf-bates.png,"Bates Numbering",PDF tools
+pdf-flatten.png,"Flatten PDF Form",PDF tools
+pdf-structure.png,"PDF Structure Inspector",PDF tools
+pdf-page-counter.png,"PDF Page Counter",PDF tools
+pdf-page-dimensions.png,"PDF Page Size & Orientation",PDF tools
+pdf-version.png,"PDF Version Checker",PDF tools
+pdf-fonts.png,"PDF Font Inspector",PDF tools
+pdf-attachments.png,"PDF Attachment Extractor",PDF tools
+pdf-color-space.png,"PDF Color Space Inspector",PDF tools
+text-to-pdf.png,"Text to PDF",PDF tools
+markdown-to-pdf.png,"Markdown to PDF",PDF tools
+docx-to-pdf.png,"Word to PDF",PDF tools
+pptx-to-pdf.png,"PowerPoint to PDF",PDF tools
+html-to-pdf.png,"HTML to PDF",PDF tools
+pdf-word-counter.png,"PDF Word Counter",PDF tools
+pdf-to-html.png,"PDF to HTML",PDF tools
+pdf-presentation.png,"PDF Presentation Mode",PDF tools
+pdf-to-webp.png,"PDF to WebP",PDF tools
+pdf-to-jpg.png,"PDF to JPG",PDF tools
+pdf-to-png.png,"PDF to PNG",PDF tools
+pdf-extract-odd-even.png,"Extract Odd or Even Pages",PDF tools
+pdf-unlock.png,"Unlock PDF",PDF tools
+pdf-protect.png,"Protect PDF",PDF tools
+pdf-change-password.png,"Change PDF Password",PDF tools
+pdf-restrict.png,"Restrict PDF Permissions",PDF tools
+pdf-n-up.png,"N-up PDF (Pages per Sheet)",PDF tools
+pdf-booklet.png,"PDF Booklet Maker",PDF tools
+pdf-crop.png,"Crop PDF",PDF tools
+pdf-resize.png,"Resize PDF Pages",PDF tools
+pdf-margins.png,"Add Margins to PDF",PDF tools
+pdf-interleave.png,"Merge Front & Back Scans",PDF tools
+audio-inspector.png,"Audio Inspector",Video & Audio tools
+audio-waveform.png,"Waveform Viewer",Video & Audio tools
+audio-trimmer.png,"Audio Trimmer",Video & Audio tools
+video-inspector.png,"Video Metadata",Video & Audio tools
+video-frames.png,"Video Frame Extractor",Video & Audio tools
+video-thumbnails.png,"Video Thumbnails",Video & Audio tools
+video-to-gif.png,"Video to GIF",Video & Audio tools
+gif-frames.png,"GIF Frame Extractor",Video & Audio tools
+audio-spectrogram.png,"Audio Spectrogram",Video & Audio tools
+extract-audio.png,"Extract Audio from Video",Video & Audio tools
+audio-volume.png,"Change Audio Volume",Video & Audio tools
+audio-fade.png,"Audio Fade In / Out",Video & Audio tools
+video-trim.png,"Trim Video",Video & Audio tools
+video-crop.png,"Crop Video",Video & Audio tools
+video-compress.png,"Compress Video",Video & Audio tools
+video-resize.png,"Resize Video",Video & Audio tools
+mute-video.png,"Remove Audio from Video",Video & Audio tools
+gif-maker-media.png,"Images to GIF",Video & Audio tools
+screen-recorder.png,"Screen Recorder",Video & Audio tools
+webcam-recorder.png,"Webcam Recorder",Video & Audio tools
+voice-recorder.png,"Voice Recorder",Video & Audio tools
+webcam-photo.png,"Webcam Photo",Video & Audio tools
+audio-speed.png,"Change Audio Speed",Video & Audio tools
+audio-tempo.png,"Change Tempo (Keep Pitch)",Video & Audio tools
+audio-pitch.png,"Pitch Shifter",Video & Audio tools
+reverse-audio.png,"Reverse Audio",Video & Audio tools
+normalize-audio.png,"Normalize Audio",Video & Audio tools
+remove-silence.png,"Remove Silence",Video & Audio tools
+stereo-to-mono.png,"Stereo ↔ Mono",Video & Audio tools
+audio-converter.png,"Audio Converter (WAV / MP3)",Video & Audio tools
+audio-joiner.png,"Audio Joiner",Video & Audio tools
+tone-generator.png,"Tone Generator",Video & Audio tools
+noise-generator.png,"White / Pink / Brown Noise",Video & Audio tools
+frequency-sweep.png,"Frequency Sweep",Video & Audio tools
+binaural-beats.png,"Binaural Beats",Video & Audio tools
+dtmf-generator.png,"DTMF Tone Generator",Video & Audio tools
+metronome.png,"Metronome",Video & Audio tools
+video-rotate.png,"Rotate / Flip Video",Video & Audio tools
+video-speed.png,"Change Video Speed",Video & Audio tools
+video-converter.png,"Video Converter (WebM / MP4)",Video & Audio tools
+regex-tester.png,"Regex Tester",Developer tools
+regex-library.png,"Regex Patterns",Developer tools
+diff-checker.png,"Diff Checker",Developer tools
+jwt-decoder.png,"JWT Decoder",Developer tools
+base64.png,"Base64 Encoder",Developer tools
+base64-decode.png,"Base64 Decoder",Developer tools
+url-encoder.png,"URL Encoder",Developer tools
+url-decoder.png,"URL Decoder",Developer tools
+html-entities.png,"HTML Encoder",Developer tools
+html-decode.png,"HTML Decoder",Developer tools
+hash-generator.png,"Hash Generator",Developer tools
+uuid-generator.png,"UUID Generator",Developer tools
+nanoid-generator.png,"Nano ID Generator",Developer tools
+timestamp-converter.png,"Timestamp Converter",Developer tools
+sql-formatter.png,"SQL Formatter",Developer tools
+sql-minifier.png,"SQL Minifier",Developer tools
+yaml-formatter.png,"YAML Formatter",Developer tools
+yaml-json.png,"YAML ⇄ JSON",Developer tools
+xml-formatter.png,"XML Formatter",Developer tools
+xml-validator.png,"XML Validator",Developer tools
+cron-helper.png,"Cron Expression Helper",Developer tools
+http-status.png,"HTTP Status Codes",Developer tools
+mime-lookup.png,"MIME Type Lookup",Developer tools
+user-agent.png,"User-Agent Inspector",Developer tools
+browser-info.png,"Browser Info",Developer tools
+keyboard-tester.png,"Keyboard Inspector",Developer tools
+hex-encoder.png,"Hex Encoder",Developer tools
+hex-decoder.png,"Hex Decoder",Developer tools
+binary-converter.png,"Text ⇄ Binary",Developer tools
+ascii-converter.png,"Text ⇄ ASCII Codes",Developer tools
+octal-converter.png,"Text ⇄ Octal",Developer tools
+unicode-converter.png,"Unicode Escape Converter",Developer tools
+code-point-converter.png,"Text ⇄ Unicode Code Points",Developer tools
+base32-encoder.png,"Base32 Encode / Decode",Developer tools
+rot13.png,"ROT13",Developer tools
+morse-code.png,"Morse Code Translator",Developer tools
+unicode-inspector.png,"Unicode Character Inspector",Developer tools
+json-minifier.png,"JSON Minifier",Developer tools
+json-sort-keys.png,"JSON Sort Keys",Developer tools
+json-flatten.png,"JSON Flatten",Developer tools
+json-unflatten.png,"JSON Unflatten",Developer tools
+json-escape.png,"JSON Escape",Developer tools
+json-unescape.png,"JSON Unescape",Developer tools
+json-path.png,"JSONPath Tester",Developer tools
+json-to-typescript.png,"JSON to TypeScript",Developer tools
+url-parser.png,"URL Parser",Developer tools
+url-cleaner.png,"URL Cleaner",Developer tools
+utm-cleaner.png,"UTM Cleaner",Developer tools
+query-string-builder.png,"Query String Builder",Developer tools
+query-string-parser.png,"Query String Parser",Developer tools
+utm-builder.png,"UTM Link Builder",Developer tools
+http-client.png,"HTTP Client",Developer tools
+curl-converter.png,"cURL Converter",Developer tools
+curl-generator.png,"cURL Generator",Developer tools
+fetch-generator.png,"fetch() Code Generator",Developer tools
+axios-generator.png,"Axios Code Generator",Developer tools
+httpie-generator.png,"HTTPie Command Generator",Developer tools
+http-headers-reference.png,"HTTP Headers Reference",Developer tools
+git-commands.png,"Git Command Reference",Developer tools
+ascii-table.png,"ASCII Table",Developer tools
+gitignore-generator.png,"Gitignore Generator",Developer tools
+conventional-commit.png,"Conventional Commit Builder",Developer tools
+git-branch-name.png,"Git Branch Name Generator",Developer tools
+semver-calculator.png,"SemVer Calculator",Developer tools
+semver-parser.png,"SemVer Parser",Developer tools
+github-url-parser.png,"GitHub URL Parser",Developer tools
+csv-to-sql.png,"CSV to SQL INSERT",Developer tools
+json-to-sql.png,"JSON to SQL INSERT",Developer tools
+sql-insert-generator.png,"SQL INSERT Generator",Developer tools
+sql-in-clause.png,"SQL IN Clause Generator",Developer tools
+mock-data-generator.png,"Mock Data Generator",Developer tools
+mock-json.png,"Mock JSON Generator",Developer tools
+mock-csv.png,"Mock CSV Generator",Developer tools
+html-formatter.png,"HTML Formatter",Developer tools
+html-minifier.png,"HTML Minifier",Developer tools
+css-formatter.png,"CSS Formatter",Developer tools
+css-minifier.png,"CSS Minifier",Developer tools
+html-playground.png,"HTML / CSS / JS Playground",Developer tools
+css-playground.png,"CSS Playground",Developer tools
+javascript-playground.png,"JavaScript Playground",Developer tools
+regex-escape.png,"Regex Escape",Developer tools
+regex-splitter.png,"Regex Splitter",Developer tools
+regex-match-extractor.png,"Regex Match Extractor",Developer tools
+jwt-generator.png,"JWT Generator / Signer",Developer tools
+subnet-calculator.png,"Subnet / CIDR Calculator",Developer tools
+cidr-splitter.png,"Subnet Splitter",Developer tools
+ip-range-to-cidr.png,"IP Range to CIDR",Developer tools
+ipv6-calculator.png,"IPv6 Calculator",Developer tools
+ip-converter.png,"IP Address Converter",Developer tools
+chmod-calculator.png,"chmod Calculator",Developer tools
+code-to-image.png,"Code to Image",Developer tools
+csv-studio.png,"CSV Studio",Data tools
+json-studio.png,"JSON Studio",Data tools
+csv-analyzer.png,"CSV Analyzer",Data tools
+csv-cleaner.png,"CSV Cleaner",Data tools
+csv-chart.png,"CSV Charts",Data tools
+csv-duplicates.png,"Duplicate Row Finder",Data tools
+csv-missing.png,"Missing Value Analyzer",Data tools
+csv-split-column.png,"Column Splitter",Data tools
+csv-merge-columns.png,"Column Merger",Data tools
+csv-sort-filter.png,"Sort & Filter Data",Data tools
+csv-to-json.png,"CSV to JSON",Data tools
+json-to-csv.png,"JSON to CSV",Data tools
+json-formatter.png,"JSON Formatter",Data tools
+json-validator.png,"JSON Validator",Data tools
+json-viewer.png,"JSON Viewer",Data tools
+json-schema.png,"JSON Schema Generator",Data tools
+json-diff.png,"JSON Diff",Data tools
+tsv-to-csv.png,"TSV to CSV",Data tools
+csv-to-tsv.png,"CSV to TSV",Data tools
+csv-delimiter-converter.png,"CSV Delimiter Converter",Data tools
+csv-validator.png,"CSV Validator",Data tools
+csv-formatter.png,"CSV Formatter",Data tools
+statistics-calculator.png,"Statistics Calculator",Data tools
+standard-deviation.png,"Standard Deviation Calculator",Data tools
+percentile-calculator.png,"Percentile Calculator",Data tools
+markdown-editor.png,"Markdown Editor",Text tools
+markdown-preview.png,"Markdown Preview",Text tools
+latex-editor.png,"LaTeX Editor",Text tools
+text-cleaner.png,"Text Cleaner",Text tools
+text-analyzer.png,"Text Analyzer",Text tools
+word-counter.png,"Word Counter",Text tools
+character-counter.png,"Character Counter",Text tools
+reading-time.png,"Reading Time",Text tools
+remove-duplicate-lines.png,"Remove Duplicate Lines",Text tools
+sort-lines.png,"Sort Lines",Text tools
+reverse-lines.png,"Reverse Lines",Text tools
+remove-empty-lines.png,"Remove Empty Lines",Text tools
+extract-urls.png,"Extract URLs",Text tools
+extract-emails.png,"Extract Emails",Text tools
+extract-hashtags.png,"Extract Hashtags",Text tools
+extract-mentions.png,"Extract Mentions",Text tools
+case-converter.png,"Case Converter",Text tools
+camel-case.png,"camelCase",Text tools
+pascal-case.png,"PascalCase",Text tools
+snake-case.png,"snake_case",Text tools
+kebab-case.png,"kebab-case",Text tools
+slug-generator.png,"Slug Generator",Text tools
+lorem-ipsum.png,"Lorem Ipsum",Text tools
+text-diff.png,"Text Diff",Text tools
+find-replace.png,"Find & Replace",Text tools
+line-numbers.png,"Line Numbers",Text tools
+whitespace-visualizer.png,"Whitespace Visualizer",Text tools
+markdown-to-html.png,"Markdown to HTML",Text tools
+html-to-markdown.png,"HTML to Markdown",Text tools
+markdown-toc.png,"Markdown TOC Generator",Text tools
+markdown-link-extractor.png,"Markdown Link Extractor",Text tools
+markdown-formatter.png,"Markdown Formatter",Text tools
+duplicate-word-finder.png,"Duplicate Word Finder",Text tools
+repeated-phrase-finder.png,"Repeated Phrase Finder",Text tools
+shuffle-lines.png,"Shuffle Lines",Text tools
+trim-whitespace.png,"Trim Whitespace",Text tools
+remove-extra-spaces.png,"Remove Extra Spaces",Text tools
+strip-html-tags.png,"Strip HTML Tags",Text tools
+smart-quotes.png,"Smart Quotes to Straight",Text tools
+extract-numbers.png,"Extract Numbers",Text tools
+extract-phone-numbers.png,"Extract Phone Numbers",Text tools
+constant-case.png,"CONSTANT_CASE",Text tools
+dot-case.png,"dot.case",Text tools
+path-case.png,"path/case",Text tools
+lowercase.png,"lowercase",Text tools
+uppercase.png,"UPPERCASE",Text tools
+title-case.png,"Title Case",Text tools
+sentence-case.png,"Sentence case",Text tools
+sentence-counter.png,"Sentence Counter",Text tools
+paragraph-counter.png,"Paragraph Counter",Text tools
+line-counter.png,"Line Counter",Text tools
+markdown-diff.png,"Markdown Diff",Text tools
+fancy-text-generator.png,"Fancy Text Generator",Text tools
+bold-text-generator.png,"Bold Text Generator",Text tools
+italic-text-generator.png,"Italic Text Generator",Text tools
+cursive-text-generator.png,"Cursive Text Generator",Text tools
+strikethrough-text.png,"Strikethrough Text",Text tools
+upside-down-text.png,"Upside Down Text",Text tools
+small-caps-text.png,"Small Caps Text",Text tools
+bubble-text.png,"Bubble Text",Text tools
+fancy-to-plain-text.png,"Fancy Text to Plain Text",Text tools
+color-tools.png,"Color Picker",Design tools
+palette-generator.png,"Palette Generator",Design tools
+gradient-generator.png,"Gradient Generator",Design tools
+css-shadow.png,"Shadow Generator",Design tools
+border-radius.png,"Border Radius",Design tools
+contrast-checker.png,"Contrast Checker",Design tools
+type-scale.png,"Type Scale",Design tools
+font-pairing.png,"Font Pairing",Design tools
+font-inspector.png,"Font Preview",Design tools
+svg-tools.png,"SVG Viewer",Design tools
+svg-optimizer.png,"SVG Optimizer",Design tools
+svg-to-png.png,"SVG to PNG",Design tools
+svg-inspector.png,"SVG Inspector",Design tools
+spacing-calculator.png,"Spacing Calculator",Design tools
+text-shadow-generator.png,"Text Shadow Generator",Design tools
+glassmorphism-generator.png,"Glassmorphism Generator",Design tools
+neumorphism-generator.png,"Neumorphism Generator",Design tools
+neo-brutalism-generator.png,"Neo-Brutalism Generator",Design tools
+css-button-generator.png,"CSS Button Generator",Design tools
+css-blob-generator.png,"CSS Blob Generator",Design tools
+css-noise-generator.png,"CSS Noise Generator",Design tools
+clamp-generator.png,"CSS clamp() Generator",Design tools
+responsive-font-calculator.png,"Responsive Font Calculator",Design tools
+color-blindness-simulator.png,"Color Blindness Simulator",Design tools
+background-generator.png,"Background Generator",Design tools
+mesh-gradient-generator.png,"Mesh Gradient Generator",Design tools
+pattern-generator.png,"Pattern Generator",Design tools
+noise-texture-generator.png,"Noise Texture Generator",Design tools
+css-pattern-generator.png,"CSS Pattern Generator",Design tools
+px-to-rem.png,"px ⇄ rem / em Converter",Design tools
+viewport-calculator.png,"Viewport Unit Calculator",Design tools
+grid-calculator.png,"8px Grid Calculator",Design tools
+golden-ratio.png,"Golden Ratio Calculator",Design tools
+batch-images.png,"Batch Image Processor",File tools
+file-inspector.png,"File Inspector",File tools
+zip-tool.png,"ZIP Extractor",File tools
+zip-create.png,"ZIP Creator",File tools
+file-type-detector.png,"File Type Detector",File tools
+file-size-analyzer.png,"File Size Analyzer",File tools
+batch-rename.png,"Batch Rename",File tools
+duplicate-files.png,"Duplicate File Finder",File tools
+file-compare.png,"File Compare",File tools
+folder-inspector.png,"Folder Overview",File tools
+zip-browser.png,"Archive Browser",File tools
+hex-viewer.png,"Hex Viewer",File tools
+unix-timestamp.png,"Unix Timestamp",Everyday tools
+aspect-ratio.png,"Aspect Ratio Calculator",Everyday tools
+scientific-calculator-pro.png,"Scientific Calculator Pro",Everyday tools
+unit-converter.png,"Unit Converter",Everyday tools
+length-converter.png,"Length Converter",Everyday tools
+weight-converter.png,"Weight Converter",Everyday tools
+temperature-converter.png,"Temperature Converter",Everyday tools
+speed-converter.png,"Speed Converter",Everyday tools
+area-converter.png,"Area Converter",Everyday tools
+volume-converter.png,"Volume Converter",Everyday tools
+bytes-converter.png,"Bytes Converter",Everyday tools
+percentage-calculator.png,"Percentage Calculator",Everyday tools
+percentage-change.png,"Percentage Change",Everyday tools
+ratio-calculator.png,"Ratio Calculator",Everyday tools
+compound-interest.png,"Compound Interest",Everyday tools
+cagr-calculator.png,"CAGR Calculator",Everyday tools
+loan-calculator.png,"Loan Calculator",Everyday tools
+emi-calculator.png,"EMI Calculator",Everyday tools
+discount-calculator.png,"Discount Calculator",Everyday tools
+tip-calculator.png,"Tip Calculator",Everyday tools
+time-calculator.png,"Time Calculator",Everyday tools
+date-difference.png,"Date Difference",Everyday tools
+timezone-converter.png,"Time Zone Converter",Everyday tools
+dpi-calculator.png,"DPI & Print Size",Everyday tools
+resolution-calculator.png,"Resolution Calculator",Everyday tools
+scientific-calculator.png,"Scientific Calculator",Everyday tools
+simple-interest.png,"Simple Interest",Everyday tools
+sip-calculator.png,"SIP Calculator",Everyday tools
+inflation-calculator.png,"Inflation Calculator",Everyday tools
+savings-goal.png,"Savings Goal Calculator",Everyday tools
+rule-of-72.png,"Rule of 72",Everyday tools
+unit-price.png,"Unit Price Comparison",Everyday tools
+vat-calculator.png,"VAT / GST / Sales Tax",Everyday tools
+average-calculator.png,"Average Calculator",Everyday tools
+weighted-average.png,"Weighted Average",Everyday tools
+prime-checker.png,"Prime Number Checker",Everyday tools
+gcd-lcm.png,"GCD & LCM Calculator",Everyday tools
+factorial-calculator.png,"Factorial Calculator",Everyday tools
+exponent-calculator.png,"Exponent & Root Calculator",Everyday tools
+logarithm-calculator.png,"Logarithm Calculator",Everyday tools
+modulo-calculator.png,"Modulo Calculator",Everyday tools
+quadratic-solver.png,"Quadratic Equation Solver",Everyday tools
+fraction-calculator.png,"Fraction Calculator",Everyday tools
+split-bill.png,"Split Bill Calculator",Everyday tools
+proportion-calculator.png,"Proportion Calculator",Everyday tools
+mortgage-calculator.png,"Mortgage Calculator",Everyday tools
+world-clock.png,"World Clock",Everyday tools
+qr-generator.png,"QR Code Generator",Everyday tools
+wifi-qr.png,"Wi-Fi QR Code",Everyday tools
+vcard-qr.png,"Contact QR Code (vCard)",Everyday tools
+qr-scanner.png,"QR Code Scanner",Everyday tools
+barcode-generator.png,"Barcode Generator",Everyday tools
+ean-barcode.png,"EAN-13 Barcode",Everyday tools
+upc-barcode.png,"UPC-A Barcode",Everyday tools
+week-number.png,"Week Number",Everyday tools
+iso-8601-formatter.png,"ISO 8601 Formatter",Everyday tools
+relative-time.png,"Relative Time",Everyday tools
+countdown-timer.png,"Countdown",Everyday tools
+duration-calculator.png,"Duration Calculator",Everyday tools
+working-days.png,"Working Days Calculator",Everyday tools
+add-days.png,"Add / Subtract Days",Everyday tools
+random-number.png,"Random Number Generator",Everyday tools
+random-color.png,"Random Color Generator",Everyday tools
+random-name.png,"Random Name Generator",Everyday tools
+random-picker.png,"Random Picker",Everyday tools
+dice-roller.png,"Dice Roller & Coin Flip",Everyday tools
+number-base-converter.png,"Number Base Converter",Everyday tools
+roman-numerals.png,"Roman Numeral Converter",Everyday tools
+number-to-words.png,"Number to Words",Everyday tools
+amount-in-words.png,"Amount in Words (Cheque Writer)",Everyday tools
+stopwatch.png,"Stopwatch",Everyday tools
+timer.png,"Countdown Timer",Everyday tools
+pomodoro-timer.png,"Pomodoro Timer",Everyday tools
+bmi-calculator.png,"BMI Calculator",Everyday tools
+calorie-calculator.png,"Calorie Calculator (TDEE)",Everyday tools
+age-calculator.png,"Age Calculator",Everyday tools
+fuel-cost-calculator.png,"Fuel Cost Calculator",Everyday tools
+electricity-cost-calculator.png,"Electricity Cost Calculator",Everyday tools
+pace-calculator.png,"Running Pace Calculator",Everyday tools
+invoice-generator.png,"Invoice Generator",Business tools
+receipt-generator.png,"Receipt Generator",Business tools
+quote-generator.png,"Quote / Estimate Generator",Business tools
+bill-generator.png,"Simple Bill Generator",Business tools
+expense-report.png,"Expense Report",Business tools
+packing-slip.png,"Packing Slip",Business tools
+profit-margin.png,"Profit Margin Calculator",Business tools
+markup-calculator.png,"Markup Calculator",Business tools
+break-even-calculator.png,"Break-even Calculator",Business tools
+revenue-calculator.png,"Revenue Calculator",Business tools
+commission-calculator.png,"Commission Calculator",Business tools
+salary-calculator.png,"Hourly ↔ Annual Salary",Business tools
+roi-calculator.png,"ROI Calculator",Business tools
+roas-calculator.png,"ROAS Calculator",Business tools
+conversion-rate.png,"Conversion Rate Calculator",Business tools
+ctr-calculator.png,"CTR Calculator",Business tools
+cpm-calculator.png,"CPM Calculator",Business tools
+cpc-calculator.png,"CPC Calculator",Business tools
+invoice-hours.png,"Timesheet to Invoice",Business tools
+purchase-order.png,"Purchase Order Generator",Business tools
+proforma-invoice.png,"Proforma Invoice",Business tools
+credit-note.png,"Credit Note",Business tools
+freelance-rate-calculator.png,"Freelance Rate Calculator",Business tools
+social-image-maker.png,"Social Image Maker",Social Media tools
+social-image-resizer.png,"Social Image Resizer",Social Media tools
+instagram-post-image.png,"Instagram Post (1080×1080)",Social Media tools
+instagram-story-image.png,"Instagram Story (1080×1920)",Social Media tools
+x-post-image.png,"X / Twitter Post Image (1600×900)",Social Media tools
+x-header-image.png,"X / Twitter Header (1500×500)",Social Media tools
+linkedin-post-image.png,"LinkedIn Post (1200×627)",Social Media tools
+linkedin-banner-image.png,"LinkedIn Banner (1584×396)",Social Media tools
+youtube-thumbnail-image.png,"YouTube Thumbnail (1280×720)",Social Media tools
+youtube-banner-image.png,"YouTube Banner (2560×1440)",Social Media tools
+og-image-maker.png,"Open Graph Image (1200×630)",Social Media tools
+profile-picture-maker.png,"Profile Picture Maker",Social Media tools
+social-character-counter.png,"Social Character Counter",Social Media tools
+caption-formatter.png,"Caption Formatter",Social Media tools
+line-break-formatter.png,"Line Break Formatter",Social Media tools
+hashtag-formatter.png,"Hashtag Formatter",Social Media tools
+thread-splitter.png,"Thread Splitter",Social Media tools
+password-generator.png,"Password Generator",Privacy & Security tools
+passphrase-generator.png,"Passphrase Generator",Privacy & Security tools
+random-string.png,"Random String Generator",Privacy & Security tools
+secret-generator.png,"Secret Key Generator",Privacy & Security tools
+exif-viewer.png,"EXIF Viewer",Privacy & Security tools
+exif-remover.png,"EXIF Remover",Privacy & Security tools
+text-redactor.png,"Text Redactor",Privacy & Security tools
+jwt-inspect.png,"Token Inspector",Privacy & Security tools
+random-hex.png,"Random Hex Generator",Privacy & Security tools
+random-base64.png,"Random Base64 / Key Generator",Privacy & Security tools
+pin-generator.png,"PIN Generator",Privacy & Security tools
+file-hash.png,"File Hash / Checksum",Privacy & Security tools
+encrypt-file.png,"Encrypt File",Privacy & Security tools
+decrypt-file.png,"Decrypt File",Privacy & Security tools
+encrypt-text.png,"Encrypt Text",Privacy & Security tools
+decrypt-text.png,"Decrypt Text",Privacy & Security tools
+totp-generator.png,"2FA Code Generator (TOTP)",Privacy & Security tools
+key-pair-generator.png,"Key Pair Generator",Privacy & Security tools
+ssh-key-generator.png,"SSH Key Generator",Privacy & Security tools
+rsa-key-generator.png,"RSA Key Generator",Privacy & Security tools

@@ -1,0 +1,4 @@
+Latin-subset WOFF2 files from Fontsource (@fontsource and @fontsource-variable on npm), all under the
+SIL Open Font License 1.1; full license texts with each family's copyright are in LICENSES.txt.
+Used by the design tools (Font Pairing, Text Shadow, Button Generator, Type Scale); registered with
+FontFace only when one of those tools opens.

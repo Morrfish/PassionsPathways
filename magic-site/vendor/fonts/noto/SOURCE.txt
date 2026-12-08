@@ -1,0 +1,6 @@
+Noto Sans fonts (SIL Open Font License 1.1, see OFL.txt; copyright The Noto Project Authors).
+Source: Google Fonts static TTFs as packaged in @expo-google-fonts/noto-sans* on npm.
+Processed with fontTools pyftsubset: hinting removed, glyph data padded (needed by pdf-lib's subsetter).
+NotoSansSC-Regular.ttf keeps Basic Latin, Latin-1, punctuation, CJK symbols, Bopomofo, CJK Unified
+Ideographs U+4E00-9FFF, compatibility ideographs and full-width forms (Ext. A/B removed to stay under 8 MB).
+Used by tools/business-fonts.js for the business PDF generators; loaded only when a PDF needs them.
