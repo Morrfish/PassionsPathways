@@ -63,7 +63,7 @@ jobs:
       - name: Build the exe
         working-directory: dvd-copier
         run: |
-          python -m PyInstaller --noconfirm --windowed --name DiscOMatic --icon assets/icon.ico --add-data "assets;assets" dvd_copier.py
+          python -m PyInstaller --noconfirm --windowed --name DiscOMatic --icon assets/icon.ico --add-data "assets;assets" --hidden-import winhelp dvd_copier.py
           Copy-Item -Recurse tools dist/DiscOMatic/tools
           if (-not (Test-Path dist/DiscOMatic/_internal/assets/logo.png)) { throw "logo was not packed into the program" }
           Copy-Item README.md dist/DiscOMatic/README.txt
@@ -79,6 +79,7 @@ jobs:
           $result = Get-Content $marker -Raw
           Write-Host $result
           if (-not $result.StartsWith("ok")) { throw "the program crashed on start-up" }
+          if (-not $result.Contains("--- drive check ---")) { throw "the drive check-up didn't run" }
 
       - uses: actions/upload-artifact@v4
         with:

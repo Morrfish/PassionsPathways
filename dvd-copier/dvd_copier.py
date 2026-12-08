@@ -79,6 +79,7 @@ class App:
         self.drive_box.pack(side="left", padx=8)
         ttk.Button(drive_row, text="Refresh", style="Header.TButton", command=self.refresh_drives).pack(side="left")
         ttk.Button(drive_row, text="Eject", style="Header.TButton", command=self.eject).pack(side="left", padx=(6, 0))
+        ttk.Button(drive_row, text="Drive help", style="Header.TButton", command=self.drive_help).pack(side="left", padx=(6, 0))
 
         self.tabs = ttk.Notebook(self.root)
         self.tabs.pack(fill="both", expand=True, padx=10, pady=(6, 0))
@@ -179,7 +180,11 @@ class App:
             self.drive_choice.set(current if current in labels else labels[0])
         else:
             self.drive_choice.set("")
-            self.log("No DVD drive found. Plug in a DVD drive, then click Refresh.")
+            self.log("No DVD drive found. Click \"Drive help\" at the top to find out why.")
+            if not getattr(self, "_helped", False) and not os.environ.get("DISCOMATIC_SELFTEST"):
+                self._helped = True
+                if disc.SYSTEM == "Windows":
+                    self.root.after(600, self.drive_help)
 
     def _update_image_label(self):
         p = getattr(self, "_image", "")
@@ -264,6 +269,53 @@ class App:
         self.cancel_flag.set()
         self.status.configure(text="Stopping…")
 
+    def drive_help(self):
+        """A window that checks the DVD drive and explains what's wrong in plain words."""
+        if disc.SYSTEM != "Windows":
+            messagebox.showinfo(APP_NAME, "Drive help checks Windows' DVD drive settings, so it only "
+                                "works on Windows. On this computer, make sure the drive shows up in the "
+                                "system's file browser, then click Refresh.")
+            return
+        win = tk.Toplevel(self.root)
+        win.title("Drive help – " + APP_NAME)
+        win.configure(background=theme.PAGE)
+        win.geometry("760x560")
+        win.transient(self.root)
+        ttk.Label(win, text="DVD drive check-up", font=theme.font(14, True),
+                  foreground=theme.PURPLE).pack(anchor="w", padx=16, pady=(14, 4))
+        summary = ttk.Label(win, text="Checking your DVD drive… (this takes a few seconds)",
+                            wraplength=720, justify="left", font=theme.font(11))
+        summary.pack(anchor="w", padx=16, pady=(0, 10), fill="x")
+        ttk.Label(win, text="Details (for a helper, or to send to whoever set this up):",
+                  foreground="#666").pack(anchor="w", padx=16)
+        details = tk.Text(win, height=10, wrap="word", font=("Consolas", 9), relief="solid", borderwidth=1)
+        details.pack(fill="both", expand=True, padx=16, pady=(2, 8))
+        buttons = ttk.Frame(win)
+        buttons.pack(fill="x", padx=16, pady=(0, 14))
+
+        def run_check():
+            summary.configure(text="Checking your DVD drive… (this takes a few seconds)")
+            details.delete("1.0", "end")
+
+            def work():
+                try:
+                    import winhelp
+                    result = winhelp.report()
+                except Exception as e:
+                    result = (f"The check-up itself ran into a problem: {e}", "")
+                self.events.put(("help_result", (win, summary, details, result)))
+            threading.Thread(target=work, daemon=True).start()
+
+        def copy_details():
+            win.clipboard_clear()
+            win.clipboard_append(summary.cget("text") + "\n\n" + details.get("1.0", "end"))
+            self.log("Drive check-up copied. You can paste it into a message.")
+
+        ttk.Button(buttons, text="Check again", command=run_check).pack(side="left")
+        ttk.Button(buttons, text="Copy details", command=copy_details).pack(side="left", padx=6)
+        ttk.Button(buttons, text="Close", style="Big.TButton", command=win.destroy).pack(side="right")
+        run_check()
+
     def eject(self):
         if self.device():
             threading.Thread(target=disc.eject, args=(self.device(),), daemon=True).start()
@@ -300,6 +352,12 @@ class App:
                         self.bar.step(5)
                     self.status.configure(text=msg)
                     self.detail.configure(text=self._progress_detail(done, total))
+                elif kind == "help_result":
+                    win, summary, details, (text, info) = args
+                    if win.winfo_exists():
+                        summary.configure(text=text)
+                        details.insert("1.0", info)
+                    self.refresh_drives()
                 elif kind == "log":
                     self.log(args[0])
                 elif kind == "done_image":
@@ -581,8 +639,13 @@ def main():
         if selftest:
             def done():
                 root.update()
+                extra = ""
+                if disc.SYSTEM == "Windows":
+                    import winhelp
+                    text, info = winhelp.report()
+                    extra = "\n--- drive check ---\n" + text + "\n" + info
                 with open(selftest, "w") as f:
-                    f.write(f"ok {root.winfo_width()}x{root.winfo_height()} tabs={app.tabs.index('end')}")
+                    f.write(f"ok {root.winfo_width()}x{root.winfo_height()} tabs={app.tabs.index('end')}" + extra)
                 root.destroy()
             root.after(3000, done)
         root.mainloop()

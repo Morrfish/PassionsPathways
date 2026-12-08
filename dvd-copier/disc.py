@@ -40,17 +40,8 @@ def list_drives():
 
 
 def _windows_drives():
-    import ctypes
-    drives = []
-    k32 = ctypes.windll.kernel32
-    for letter in string.ascii_uppercase:
-        root = f"{letter}:\\"
-        if k32.GetDriveTypeW(root) == 5:          # DRIVE_CDROM
-            name = ctypes.create_unicode_buffer(261)
-            ok = k32.GetVolumeInformationW(root, name, 261, None, None, None, None, 0)
-            label = f"{letter}:  {name.value}" if ok and name.value else f"{letter}:  (no disc / blank)"
-            drives.append((label, f"\\\\.\\{letter}:"))
-    return drives
+    import winhelp          # Windows-only helper: finds lettered and letter-less drives
+    return winhelp.list_drives()
 
 
 def _mac_drives():
