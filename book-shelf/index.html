@@ -74,7 +74,7 @@ main{max-width:1100px;margin:0 auto;padding:10px 16px 60px}
 <body>
 <header class="top">
   <h1><span>Book Shelf</span></h1>
-  <p class="sub">Pick a book and start reading. Tap the flaps, pull the tabs and listen along.</p>
+  <p class="sub">Books written and illustrated by our students. Pick one and start reading.</p>
 </header>
 <div class="bar">
   <input class="search" id="q" type="search" placeholder="Find a book…" aria-label="Find a book">
@@ -140,7 +140,7 @@ function render(){
   const q = $('#q').value.trim().toLowerCase();
   const show = books.filter(b => !q || (b.title + ' ' + (b.about || '') + ' ' + (b.by || '')).toLowerCase().includes(q));
   $('#msg').hidden = !!show.length;
-  $('#msg').textContent = books.length ? 'No books match that search.' : 'No books on the shelf yet.';
+  $('#msg').textContent = books.length ? 'No books match that search.' : 'No books on the shelf yet. The first student books are coming soon!';
   $('#shelf').innerHTML = show.map((b, i) => `
     <button class="book" data-slug="${esc(b.slug)}" aria-label="Read ${esc(b.title)}">
       <div class="stand"><div class="cover" style="aspect-ratio:${b.ar || .75}">
