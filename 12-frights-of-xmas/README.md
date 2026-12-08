@@ -39,6 +39,18 @@ On each night you face as many monsters as the night's number.
 
 On nights when Petey isn't hunting, he still sits in one of the fruit trees and watches you.
 
+## Nicky (the story)
+- **Night 4:** you meet **Nicky**, a kid who got trapped in the house on a dare. He follows you, gives tips and warns you about the carolers.
+- **Night 5:** around 2 AM he hears someone humming his name and goes to check. The lights go out, he screams, and all that's left is his frozen hat.
+- **Night 6:** his voice whispers through the walls.
+- **Night 7:** he's back and says he knows the way out: put three snow globes back on the fireplace mantel. The clocks are stopped and the snowmen are "just decorations" until you do. Then he reveals himself as **the Snow King**, the snowmen wake up, and the night begins. When the Snow King spots you, his snowmen move faster, and your flashlight doesn't stop him.
+
+## Don't camp
+Stay within a few steps of one spot for 20 seconds and the house gives you away: the lights black out, and every creature learns where you are. This repeats every 10 seconds until you move. Creatures also get faster each night.
+
+## Cheat codes (Settings)
+`CANDYCANE` invincible, `NORTHSTAR` unlimited flashlight, `REINDEER` unlimited stamina.
+
 ## Files
 - `index.html`: screens, HUD and styles
 - `js/game.js`: the house, monsters, AI, sound (all made with Web Audio, no audio files) and game flow

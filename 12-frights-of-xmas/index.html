@@ -50,8 +50,11 @@ h2{font-family:var(--title);font-weight:400;font-size:clamp(30px,5vw,56px);margi
 .bar i{display:block;height:100%;width:100%;background:var(--gold);transition:width .15s}
 #stamBar i{background:var(--mint)}
 #breathBar i{background:#8fb8ff}
-#msg{position:absolute;left:50%;bottom:20%;transform:translateX(-50%);font-size:22px;text-align:center;text-shadow:0 0 8px #000,0 0 4px #000;opacity:0;transition:opacity .4s;width:90%}
+#msg{position:absolute;left:50%;bottom:27%;transform:translateX(-50%);font-size:22px;text-align:center;text-shadow:0 0 8px #000,0 0 4px #000;opacity:0;transition:opacity .4s;width:90%}
 #msg.show{opacity:1}
+#say{position:absolute;left:50%;bottom:9%;transform:translateX(-50%);max-width:72%;font-size:20px;text-align:center;background:rgba(5,2,4,.7);border:1px solid #5a1520;border-radius:8px;padding:6px 14px;text-shadow:0 0 4px #000}
+#say b{color:#7fe0b8}
+#obj{position:absolute;top:70px;left:18px;font-size:16px;color:#9fd0ff;text-shadow:0 0 6px #000;background:rgba(0,0,0,.4);padding:4px 10px;border-radius:6px}
 #prompt{position:absolute;left:50%;top:58%;transform:translateX(-50%);font-size:18px;background:rgba(0,0,0,.6);padding:4px 12px;border-radius:6px}
 #cross{position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:rgba(244,233,216,.55)}
 #hideView{position:absolute;inset:0;background:
@@ -93,6 +96,8 @@ input[type=range]{accent-color:#c4142b;width:180px}
   <div id="freeze" class="hide">FREEZE!</div>
   <div id="prompt" class="hide"></div>
   <div id="msg"></div>
+  <div id="say" class="hide"></div>
+  <div id="obj" class="hide"></div>
   <div class="bars">
     <div>🔦 Flashlight <div class="bar" id="batBar"><i></i></div></div>
     <div>🏃 Stamina <div class="bar" id="stamBar"><i></i></div></div>
@@ -130,7 +135,7 @@ input[type=range]{accent-color:#c4142b;width:180px}
     <span><kbd>M</kbd></span><span>Sound on / off</span>
     <span><kbd>Esc</kbd></span><span>Pause</span>
   </div>
-  <div class="small">Best with headphones. Batteries 🔋 are scattered around the house. Wardrobes only hide you while you can hold your breath.</div>
+  <div class="small">Best with headphones. Don't camp in one spot: the house notices, and so does everything in it. Batteries 🔋 are scattered around the house. Wardrobes only hide you while you can hold your breath.</div>
 </div>
 
 <!-- Night intro -->
@@ -193,6 +198,6 @@ input[type=range]{accent-color:#c4142b;width:180px}
 </div>
 
 <script src="js/three.min.js"></script>
-<script src="js/game.js?v=5"></script>
+<script src="js/game.js?v=6"></script>
 </body>
 </html>
