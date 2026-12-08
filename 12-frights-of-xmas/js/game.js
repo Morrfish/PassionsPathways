@@ -87,6 +87,7 @@ const DEFS = {
   ballerina: { kind: 'chaser', dancer: true, wander: 1.2, chase: 2.7, hunt: 5.0, sight: 10, stun: false, lose: 3, reach: 1.0, who: 'A Ballerina', death: 'You moved when the music stopped. The ballerinas pirouetted in close, and the music box played again.' },
   elf: { kind: 'chaser', hop: true, wander: 1.6, chase: 3.5, sight: 12, stun: true, lose: 3.5, reach: 1.0, who: 'An Elf', death: 'Jingle, jingle, GOTCHA. The elves have a new helper for the workshop.' },
   peeper: { kind: 'peeper', who: 'The Peepers' },
+  frostking: { kind: 'chaser', wander: 1.8, chase: 3.3, sight: 13, stun: false, lose: 5, reach: 1.15, who: 'Nicky, the Snow King', death: 'Nicky smiled with a mouth full of icicles. "Now you can stay with me. Forever and ever."' },
   soldier: { kind: 'chaser', wander: 1.5, chase: 3.4, sight: 11, stun: false, lose: 3, reach: 1.05, who: 'A Tin Soldier', death: 'The drums stopped. The tin soldier stood at attention right in front of you.' },
 };
 
@@ -190,6 +191,9 @@ const SFX = {
   gasp() { noise(0.5, { ft: 'bandpass', f: 1200, q: 1.5, vol: 0.25, fto: 500 }); },
   creak() { tone(90, 1.4, { to: 140, type: 'sawtooth', vol: 0.18, lp: 700 }); noise(1.2, { ft: 'bandpass', f: 400, q: 6, vol: 0.12 }); },
   chime() { [523, 659, 784].forEach((f, i) => tone(f, 1.8, { vol: 0.08, delay: i * 0.5, type: 'triangle' })); },
+  talk(s, deep) { if (!s) return; for (let i = 0; i < 4; i++) tone((deep ? 140 : 320) + rnd(-40, 60), 0.06, { type: deep ? 'sawtooth' : 'square', vol: 0.05 * s.vol, pan: s.pan, delay: i * 0.07, lp: 1800 }); },
+  kidScream(s) { tone(700, 1.1, { to: 1500, type: 'sawtooth', vol: 0.3 * s.vol, pan: s.pan, lp: 3500 }); tone(900, 1.0, { to: 1100, type: 'square', vol: 0.12 * s.vol, pan: s.pan, delay: 0.05, lp: 2500 }); noise(0.9, { ft: 'bandpass', f: 1800, q: 2, vol: 0.12 * s.vol, pan: s.pan }); },
+  whisper() { noise(1.6, { ft: 'bandpass', f: 2600, q: 4, vol: 0.12, pan: rnd(-1, 1), attack: 0.3 }); },
   stinger() { tone(73, 2.2, { to: 55, type: 'sawtooth', vol: 0.25, lp: 500 }); noise(1.8, { ft: 'lowpass', f: 300, vol: 0.2 }); },
 };
 // "Twelve Days" music box melody (traditional tune), slightly out of tune on purpose
@@ -339,6 +343,9 @@ function buildHouse() {
 }
 // rotation that faces an object toward its most open side
 function facing(c, r) {
+  // anything standing against a wall faces away from it
+  const wall = DIRS.find(([dc, dr]) => cellAt(c + dc, r + dr) === '#' && WALK(cellAt(c - dc, r - dr)));
+  if (wall) return Math.atan2(-wall[0], -wall[1]);
   let best = 0, bestN = -1;
   DIRS.forEach(([dc, dr]) => {
     let n = 0; for (let k = 1; k <= 3; k++) { if (WALK(cellAt(c + dc * k, r + dr * k))) n++; else break; }
@@ -467,7 +474,7 @@ function buildRoomLights() {
     M(CYL(0.01, 0.01, 0.5, 4), BM(0x111111), cx, WH - 0.25, cz, house);
     const bulb = M(SPH(0.09, 8, 6), BM(warm), cx, WH - 0.55, cz, house);
     const shade = M(CONE(0.3, 0.25, 10, 1, true), L(0x6a1018, { side: T.DoubleSide }), cx, WH - 0.45, cz, house);
-    roomLights.push({ l, base: 0.85, bulb, shade, flick: 0 });
+    roomLights.push({ l, base: 0.85, bulb, shade, flick: 0, col: warm });
   });
 }
 let fairy = null;
@@ -504,7 +511,7 @@ function updateFairy(dt) {
 }
 
 /* ================================================================ grid helpers */
-function blocked(x, z, r) {
+function blocked(x, z, r, player) {
   const c0 = tc(x), r0 = tc(z);
   for (let rr = r0 - 1; rr <= r0 + 1; rr++) for (let cc = c0 - 1; cc <= c0 + 1; cc++) {
     const ch = cellAt(cc, rr), cx = wc(cc), cz = wc(rr);
@@ -520,15 +527,16 @@ function blocked(x, z, r) {
       }
       continue;
     }
-    const h = (ch === '#' || ch === 'X') ? C / 2 : 0.98;
+    const h = (ch === '#' || ch === 'X') ? C / 2 : player ? 1.25 : 0.98; // the player can't squeeze into the gaps beside furniture
     const dx = Math.max(Math.abs(x - cx) - h, 0), dz = Math.max(Math.abs(z - cz) - h, 0);
     if (dx * dx + dz * dz < r * r) return true;
   }
   return false;
 }
 function moveBody(e, dx, dz, r) {
-  if (!blocked(e.x + dx, e.z, r)) e.x += dx;
-  if (!blocked(e.x, e.z + dz, r)) e.z += dz;
+  const pl = e === P;
+  if (!blocked(e.x + dx, e.z, r, pl)) e.x += dx;
+  if (!blocked(e.x, e.z + dz, r, pl)) e.z += dz;
 }
 function los(x1, z1, x2, z2) {
   const d = Math.hypot(x2 - x1, z2 - z1), n = Math.ceil(d / 0.3);
@@ -739,6 +747,48 @@ const MODELS = {
     p.ring = ring;
     return { g, p };
   },
+  nicky(frost) {
+    const g = new T.Group(), p = {};
+    const skin = frost ? L(0xa8d4f0, { emissive: 0x10304a }) : L(0xe8c4a0);
+    const coat = frost ? L(0xdfeefa, { emissive: 0x0a1a2a }) : L(0x2a5a3a);
+    const jeans = frost ? L(0x9ab8d8) : L(0x2a3a6a);
+    const hatM = new T.MeshLambertMaterial({ map: stripeTex('#efe4d2', '#c4142b', 8) });
+    for (const s of [-1, 1]) { const leg = M(CYL(0.07, 0.07, 0.6, 8), jeans, s * 0.1, 0.32, 0, g); p[s < 0 ? 'll' : 'lr'] = leg; M(BOX(0.14, 0.08, 0.22), L(0x2a1a10), s * 0.1, 0.04, 0.04, g); }
+    M(CYL(0.2, 0.24, 0.55, 12), coat, 0, 0.88, 0, g);
+    M(CYL(0.17, 0.17, 0.1, 12), L(0xa8102a), 0, 1.18, 0, g); // scarf
+    const tail = M(BOX(0.09, 0.32, 0.03), L(0xa8102a), 0.08, 1.0, 0.18, g); tail.rotation.z = 0.1;
+    for (const s of [-1, 1]) { const a = new T.Group(); a.position.set(s * 0.24, 1.1, 0); g.add(a); M(CYL(0.055, 0.05, 0.45, 6), coat, 0, -0.22, 0, a); M(SPH(0.06, 8, 6), skin, 0, -0.46, 0, a); p[s < 0 ? 'al' : 'ar'] = a; }
+    // flashlight in his right hand
+    const fl = M(CYL(0.035, 0.03, 0.2, 8), L(0x333333), 0, -0.5, 0.08, p.ar); fl.rotation.x = Math.PI / 2;
+    const head = p.head = new T.Group(); head.position.set(0, 1.42, 0); g.add(head);
+    M(SPH(0.19, 14, 10), skin, 0, 0, 0, head);
+    M(SPH(0.195, 12, 8, 0, Math.PI * 2, 0, Math.PI * 0.45), L(frost ? 0xdfeefa : 0x4a2a14), 0, 0.02, -0.02, head);
+    for (const s of [-1, 1]) { M(SPH(0.028, 6, 4), BM(frost ? 0x9fdcff : 0x101010), s * 0.07, 0.02, 0.17, head); M(SPH(0.03, 6, 4), L(0xe8a090), s * 0.12, -0.06, 0.14, head); }
+    M(BOX(0.07, 0.015, 0.01), BM(0x400808), 0, -0.08, 0.18, head);
+    M(CYL(0.19, 0.2, 0.2, 12), hatM, 0, 0.17, 0, head); M(SPH(0.07, 8, 6), L(0xefe4d2), 0, 0.3, 0, head);
+    const eg = p.eyeGlow = new T.Group(); head.add(eg); eg.visible = false;
+    for (const s of [-1, 1]) M(SPH(0.034, 6, 4), BM(0x8fd8ff), s * 0.07, 0.02, 0.172, eg);
+    return { g, p };
+  },
+  nickyHat() {
+    const g = new T.Group();
+    M(CYL(0.19, 0.2, 0.2, 12), new T.MeshLambertMaterial({ map: stripeTex('#e8f4ff', '#c4142b', 8) }), 0, 0, 0, g);
+    M(SPH(0.07, 8, 6), L(0xeef6ff), 0, 0.13, 0, g);
+    for (let i = 0; i < 5; i++) { const ic = M(CONE(0.02, 0.1, 4), L(0xe8f6ff, { transparent: true, opacity: 0.85 }), Math.cos(i) * 0.18, -0.1, Math.sin(i) * 0.18, g); ic.rotation.x = Math.PI; }
+    return g;
+  },
+  frostking() {
+    // Nicky, grown huge and frozen: the leader of the snowmen
+    const k = MODELS.nicky(true); const g = new T.Group(); k.g.scale.setScalar(1.55); g.add(k.g);
+    const p = k.p; p.eyeGlow.visible = true;
+    const crown = new T.Group(); crown.position.y = 0.3; p.head.add(crown);
+    for (let i = 0; i < 7; i++) { const a = i / 7 * Math.PI * 2; const c = M(CONE(0.04, rnd(0.18, 0.32), 5), L(0xcfeeff, { emissive: 0x204060, transparent: true, opacity: 0.9 }), Math.cos(a) * 0.16, 0.12, Math.sin(a) * 0.16, crown); c.rotation.z = -Math.cos(a) * 0.25; c.rotation.x = Math.sin(a) * 0.25; }
+    for (let i = 0; i < 6; i++) { const ic = M(CONE(0.025, rnd(0.12, 0.25), 4), L(0xe8f6ff, { transparent: true, opacity: 0.85 }), rnd(-0.2, 0.2), 0.62, rnd(-0.2, 0.2), k.g); ic.rotation.x = Math.PI; }
+    const jaw = M(new T.TorusGeometry(0.08, 0.018, 4, 10, Math.PI), BM(0x0a1a30), 0, -0.07, 0.17, p.head); jaw.rotation.z = Math.PI;
+    for (let i = 0; i < 5; i++) M(CONE(0.012, 0.05, 4), BM(0xffffff), -0.06 + i * 0.03, -0.075, 0.185, p.head).rotation.x = Math.PI;
+    const glow = new T.Sprite(new T.SpriteMaterial({ map: glowTex('rgba(120,190,255,0.45)'), blending: T.AdditiveBlending, depthWrite: false, transparent: true })); glow.scale.set(2.6, 3.2, 1); glow.position.y = 1.4; g.add(glow);
+    return { g, p };
+  },
   soldier() {
     const g = new T.Group(), p = {}, blue = L(0x1a2a6a), wht = L(0xe8e0d0), blk = L(0x0e0e0e), skin = L(0xf0d8c0), gold = L(0xc8a040);
     for (const s of [-1, 1]) { const leg = M(CYL(0.08, 0.08, 0.8, 8), wht, s * 0.12, 0.4, 0, g); p[s < 0 ? 'll' : 'lr'] = leg; M(BOX(0.16, 0.1, 0.25), blk, s * 0.12, 0.05, 0.04, g); }
@@ -801,6 +851,10 @@ function startNight(n) {
     const ft = pick(fruitTrees), m = MODELS.petey(); m.g.scale.setScalar(0.42); m.g.position.set(ft.x + 0.3, 1.55, ft.z); scene.add(m.g);
     G.watcher = { g: m.g, p: m.p, x: ft.x, z: ft.z, t: 0 };
   }
+  G.clockFrozen = false; G.kingRage = 0; G.blackout = 0;
+  G.diff = 1.08 + n * 0.012; G.campX = P.x; G.campZ = P.z; G.campT = 0; G.campPulse = 0; G.campWarned = false;
+  roomLights.forEach(o => { if (o.col) { o.l.color.setHex(o.col); o.bulb.material.color.setHex(o.col); } });
+  storyStart(n);
   G.music = def.spawn.some(([t]) => t === 'ballerina') ? { phase: 'play', t: rnd(12, 18), idx: 0, next: 0, heard: false } : null;
   setHud();
   showScreen(null);
@@ -857,7 +911,7 @@ function onScreen(m, yOff = 1.0) {
   return los(P.x, P.z, m.x, m.z);
 }
 function inBeam(m, yOff = 1.0) {
-  if (!P.light || P.bat <= 0 || P.hidden) return false;
+  if (!P.light || P.bat <= 0 || P.hidden || G.blackout > 0) return false;
   const dx = m.x - P.x, dz = m.z - P.z, dy = (m.y || 0) + yOff - camera.position.y, d = Math.hypot(dx, dz);
   if (d > 17) return false;
   const fx = -Math.sin(P.yaw) * Math.cos(P.pitch), fy = Math.sin(P.pitch), fz = -Math.cos(P.yaw) * Math.cos(P.pitch);
@@ -944,8 +998,10 @@ function followPath(m, speed, dt) {
 function sfxFor(m, name, extra) { const s = spatial(m.x, m.z); if (s) SFX[name](s, extra); }
 
 function updateMonster(m, dt) {
+  if (m.dormant) { m.g.position.set(m.x, m.y, m.z); return; }
+  if (m.wait > 0) { m.wait -= dt; face(m, P.x - m.x, P.z - m.z, dt, 3); animate(m, dt); return; }
   const def = m.def, kind = def.kind, dist = Math.hypot(P.x - m.x, P.z - m.z);
-  const boost = G.escape ? 1.15 : 1;
+  const boost = (G.escape ? 1.15 : 1) * (G.diff || 1);
   m.anim += dt;
   // watchdog: a wandering monster that hasn't moved for 3 s picks a fresh route
   if (kind !== 'peeper' && kind !== 'phaser' && m.state === 'wander') {
@@ -985,10 +1041,11 @@ function updateMonster(m, dt) {
     }
     if (m.sndT <= 0) {
       m.sndT = m.state === 'chase' || m.state === 'hunt' ? rnd(1.2, 2.2) : rnd(3, 6);
-      ({ petey: () => sfxFor(m, 'chirp'), nutcracker: () => sfxFor(m, 'snap'), elf: () => sfxFor(m, 'jingle'), ballerina: () => {}, soldier: () => {} })[m.type]?.();
+      if (m.type === 'frostking' && m.state === 'chase') G.kingRage = 1.5;
+      ({ frostking: () => sfxFor(m, 'crunch'), petey: () => sfxFor(m, 'chirp'), nutcracker: () => sfxFor(m, 'snap'), elf: () => sfxFor(m, 'jingle'), ballerina: () => {}, soldier: () => {} })[m.type]?.();
     }
   } else if (kind === 'statueView') {
-    const watched = !P.hidden && onScreen(m, 1.0);
+    const watched = !P.hidden && !(G.blackout > 0) && onScreen(m, 1.0);
     if (watched) { canCatch = false; if (!m.seen && dist < 9) { sfxFor(m, 'giggle'); } m.seen = true; }
     else {
       m.seen = false;
@@ -1001,7 +1058,7 @@ function updateMonster(m, dt) {
     else {
       if (m.seen && dist < 10) sfxFor(m, 'crunch'); m.seen = false;
       if (P.hidden) { if (followPath(m, def.speed * 0.6, dt)) newWander(m); }
-      else { stepFlow(m, def.speed * boost, dt); if (m.sndT <= 0) { m.sndT = rnd(0.6, 1.4); sfxFor(m, 'crunch'); } }
+      else { stepFlow(m, def.speed * boost * (G.kingRage > 0 ? 1.4 : 1), dt); if (m.sndT <= 0) { m.sndT = rnd(0.6, 1.4); sfxFor(m, 'crunch'); } }
     }
   } else if (kind === 'hearer') {
     if (!P.hidden && P.noise > 0 && dist < P.noise) {
@@ -1125,6 +1182,12 @@ function animate(m, dt) {
       g.rotation.y = Math.atan2(P.x - m.x, P.z - m.z);
       break;
     }
+    case 'frostking': {
+      const sw = mv ? Math.sin(t * (m.state === 'chase' ? 11 : 6)) * 0.6 : 0;
+      p.ll.rotation.x = sw; p.lr.rotation.x = -sw; p.al.rotation.x = -1.2 + Math.sin(t * 3) * 0.2; p.ar.rotation.x = -1.2 - Math.sin(t * 3) * 0.2;
+      p.head.rotation.z = Math.sin(t * 1.1) * 0.25;
+      break;
+    }
     case 'snowman': {
       if (!m.seen && mv) { g.rotation.z = Math.sin(t * 8) * 0.06; p.head.rotation.y = clamp(toP, -1, 1); }
       break;
@@ -1168,17 +1231,285 @@ function animate(m, dt) {
   }
 }
 
+/* ================================================================ story: Nicky (nights 4-7) */
+// Nicky is a kid who got trapped in Peppermint House on a dare. You meet him on night 4,
+// lose him on night 5, hear him in the walls on night 6, and on night 7 he comes back...
+const SAY = { q: [], t: 0 };
+function say(lines) { lines.forEach(l => SAY.q.push(l)); }
+function sayNow(text, dur = 3, who = 'Nicky') { SAY.q = []; SAY.t = 0; say([{ text, dur, who }]); }
+function updateSay(dt) {
+  SAY.t -= dt;
+  if (SAY.t > 0) return;
+  const el = $('say');
+  while (SAY.q.length && SAY.q[0].fn) SAY.q.shift().fn();
+  if (!SAY.q.length) { el.classList.add('hide'); return; }
+  const l = SAY.q.shift();
+  SAY.t = l.dur || 3;
+  const who = l.who === undefined ? 'Nicky' : l.who;
+  el.innerHTML = (who ? `<b>${who}:</b> ` : '') + (l.italic ? `<i>${l.text}</i>` : l.text);
+  el.classList.remove('hide');
+  const S = G.story;
+  if (who === 'Nicky' && S && S.nicky) { const s = spatial(S.nicky.x, S.nicky.z, 30); SFX.talk(s || { vol: 0.5, pan: 0 }, l.deep); }
+  else if (who === 'Nicky') SFX.talk({ vol: 0.35, pan: rnd(-0.8, 0.8) }, l.deep);
+}
+const N = (text, dur, extra) => Object.assign({ text, dur, who: 'Nicky' }, extra);
+const YOU = (text, dur) => ({ text, dur, who: 'You', italic: true });
+const DO = fn => ({ fn });
+
+function makeNicky(x, z) {
+  const mdl = MODELS.nicky();
+  const n = { g: mdl.g, p: mdl.p, x, z, y: 0, heading: 0, anim: 0, lastX: x, lastZ: z, mode: 'follow', def: {} };
+  mdl.g.position.set(x, 0, z); scene.add(mdl.g);
+  return n;
+}
+function removeNicky() { const S = G.story; if (S && S.nicky) { scene.remove(S.nicky.g); S.nicky = null; } }
+function cellNearPlayer(minD, maxD) {
+  const opts = floorCells.filter(([c, r]) => { const f = flowAt(c, r); return f >= minD && f <= maxD && grid[r][c] !== 'D'; });
+  return opts.length ? pick(opts) : pick(floorCells);
+}
+function storyCleanup() {
+  const S = G.story; if (!S) return;
+  removeNicky();
+  (S.props || []).forEach(o => scene.remove(o));
+  SAY.q = []; SAY.t = 0; $('say').classList.add('hide'); $('obj').classList.add('hide');
+  G.story = null; G.clockFrozen = false; G.kingRage = 0;
+}
+
+function storyStart(n) {
+  storyCleanup();
+  if (n < 3 || n > 6) return;
+  const S = G.story = { n, t: 0, phase: 'start', props: [], warnT: 6, hintT: 22, flags: {} };
+  if (n === 3) { // Night 4: meet Nicky
+    const [c, r] = cellNearPlayer(4, 6);
+    S.nicky = makeNicky(wc(c), wc(r)); S.nicky.mode = 'wait';
+    S.phase = 'waiting';
+  } else if (n === 4) { // Night 5: he vanishes
+    const [c, r] = cellNearPlayer(1, 1);
+    S.nicky = makeNicky(wc(c), wc(r));
+    S.phase = 'together';
+    say([N('Another night. At least we\'re in it together this time.', 3.5), N('The golden grins hate light. Shine it right in their teeth.', 3.5)]);
+  } else if (n === 5) { // Night 6: whispers in the walls
+    S.phase = 'whispers'; S.whisperT = 14;
+    say([YOU('Nicky has to be in here somewhere...', 3)]);
+  } else if (n === 6) { // Night 7: the trick
+    G.clockFrozen = true;
+    G.monsters.forEach(m => { if (m.type === 'snowman') { m.dormant = true; m.p.head.rotation.x = 0.5; } });
+    const [c, r] = cellNearPlayer(2, 3);
+    S.nicky = makeNicky(wc(c), wc(r));
+    S.phase = 'trick'; S.globes = 0;
+    say([
+      N('There you are! I knew you\'d make it!', 3),
+      N('Whatever took me... I got away. I\'ve been hiding inside the walls.', 3.5),
+      N('Listen. I found the way out. The house runs on three snow globes, and someone took them off the fireplace mantel.', 5),
+      N('Put all three back and the clocks start again. Morning comes, and the front door opens. For real this time.', 5),
+      DO(() => { spawnGlobes(); updateObj(); }),
+      N('Hurry. Before the snowmen notice.', 3),
+    ]);
+  }
+}
+
+/* ---------- night 7 snow globes */
+let mantel = null;
+function findMantel() {
+  if (mantel) return mantel;
+  // the fireplace in the lower-left room
+  for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) if (MAP[r][c] === 'F' && c < 10) {
+    const f = facing(c, r); mantel = { c, r, x: wc(c), z: wc(r), face: f, px: wc(c) + Math.sin(f) * 1.6, pz: wc(r) + Math.cos(f) * 1.6 };
+  }
+  return mantel;
+}
+function globeModel() {
+  const g = new T.Group();
+  M(CYL(0.16, 0.2, 0.1, 12), L(0x5a1f18), 0, 0.05, 0, g);
+  M(SPH(0.17, 14, 10), L(0xcfe8ff, { transparent: true, opacity: 0.45, emissive: 0x203050 }), 0, 0.25, 0, g);
+  M(CONE(0.07, 0.16, 6), L(0x1d3a1c), 0, 0.22, 0, g);
+  const glow = new T.Sprite(new T.SpriteMaterial({ map: glowTex('rgba(140,200,255,0.8)'), blending: T.AdditiveBlending, depthWrite: false, transparent: true })); glow.scale.set(1.1, 1.1, 1); glow.position.y = 0.25; g.add(glow);
+  return g;
+}
+function spawnGlobes() {
+  const S = G.story; S.globeList = [];
+  const used = new Set();
+  for (let i = 0; i < 3; i++) {
+    const opts = floorCells.filter(([c, r]) => flowAt(c, r) >= 7 + i * 2 && grid[r][c] !== 'D' && !used.has(c + ',' + r) && ![...used].some(k => { const [uc, ur] = k.split(',').map(Number); return Math.abs(uc - c) + Math.abs(ur - r) < 6; }));
+    const [c, r] = opts.length ? pick(opts) : pick(floorCells); used.add(c + ',' + r);
+    const g = globeModel(); const x = wc(c) + rnd(-0.6, 0.6), z = wc(r) + rnd(-0.6, 0.6);
+    g.position.set(x, 0.1, z); scene.add(g); S.props.push(g);
+    S.globeList.push({ g, x, z, t: rnd(0, 6) });
+  }
+}
+function updateObj() {
+  const S = G.story, el = $('obj');
+  if (!S || S.n !== 6 || S.phase !== 'trick' || !S.globeList) { el.classList.add('hide'); return; }
+  el.innerHTML = S.globes < 3 ? `❄ Snow globes: ${S.globes} / 3` : '❄ Take the snow globes to the fireplace mantel';
+  el.classList.remove('hide');
+}
+function canPlaceGlobes() {
+  const S = G.story;
+  if (!S || S.n !== 6 || S.phase !== 'trick' || S.globes < 3) return false;
+  const m = findMantel(); return Math.hypot(P.x - m.px, P.z - m.pz) < 2.6;
+}
+function placeGlobes() {
+  const S = G.story, m = findMantel();
+  S.phase = 'reveal'; $('obj').classList.add('hide');
+  for (let i = -1; i <= 1; i++) { const g = globeModel(); g.position.set(m.x + Math.sin(m.face) * -0.95 + Math.cos(m.face) * i * 0.7, 1.72, m.z + Math.cos(m.face) * -0.95 - Math.sin(m.face) * i * 0.7); scene.add(g); S.props.push(g); }
+  SFX.chime();
+  const n = S.nicky;
+  // bring him into the room if he lagged behind
+  if (n && Math.hypot(n.x - P.x, n.z - P.z) > 6) { const [c, r] = cellNearPlayer(1, 2); n.x = wc(c); n.z = wc(r); }
+  n.mode = 'stare';
+  say([
+    N('...', 1.5),
+    N('Thank you.', 2.2, { deep: true }),
+    DO(() => { G.blackout = 0.7; SFX.stinger(); }),
+    N('Did you really think I got away?', 3.2, { deep: true }),
+    N('It was so cold down there. So lonely. Then they made me their king.', 4, { deep: true }),
+    N('And every king needs an army.', 3, { deep: true }),
+    DO(revealKing),
+  ]);
+}
+function revealKing() {
+  const S = G.story, n = S.nicky;
+  G.blackout = 0.5; flashRed(0.5); SFX.scream();
+  roomLights.forEach(o => { if (!o.fire) { o.l.color.setHex(0x6fa8ff); if (o.bulb) o.bulb.material.color.setHex(0x9fc8ff); } });
+  const m = spawnMonster('frostking', new Set());
+  m.x = n.x; m.z = n.z; m.heading = n.heading; m.g.position.set(m.x, 0, m.z); m.wait = 2.5;
+  removeNicky();
+  G.monsters.forEach(o => { if (o.type === 'snowman') { o.dormant = false; o.p.head.rotation.x = 0; } });
+  G.clockFrozen = false; G.time = 0; G.hour = 0;
+  G.campX = P.x; G.campZ = P.z; G.campT = 0; G.campPulse = 0;
+  S.phase = 'king';
+  msg('Nicky is the SNOW KING! His snowmen are awake. Survive until 6 AM!', 5);
+  say([{ text: 'Snowmen freeze only while your flashlight is on them. The Snow King does not.', dur: 5, who: '' }]);
+}
+
+/* ---------- per-frame story */
+function updateStory(dt) {
+  const S = G.story; if (!S) return;
+  S.t += dt;
+  const n = S.nicky;
+  if (n) updateNicky(n, dt);
+
+  if (S.n === 3) { // ---------------- night 4: meet
+    if (S.phase === 'waiting') {
+      if (S.t > 2.5 && !S.flags.psst) { S.flags.psst = true; say([N('Psst! Hey! Over here!', 3)]); }
+      if (S.t > 12 && !S.flags.psst2) { S.flags.psst2 = true; say([N('Over HERE! Follow my voice!', 3)]); }
+      const d = Math.hypot(n.x - P.x, n.z - P.z);
+      if ((d < 3.2 && !P.hidden) || S.t > 40) {
+        S.phase = 'together'; n.mode = 'follow';
+        say(S.t > 40 && d >= 3.2 ? [N('Wait up! Don\'t leave me alone in here!', 3), N('I\'m Nicky. I came in on a dare... three nights ago. The door locked behind me.', 4.5), N('Stick with me. I know how the carolers move.', 3.5)]
+          : [N('You\'re REAL?! I thought I was the only one stuck in here!', 3.5), N('I\'m Nicky. I came in on a dare... three nights ago. The door locked behind me.', 4.5), N('Stick with me. I know how the carolers move.', 3.5)]);
+      }
+    } else hintsAndWarnings(S, dt, 'caroler', [
+      'Listen. When the singing gets louder, walk the other way.',
+      'They\'re slow. Just never let them corner you in a room with one door.',
+      'The wardrobes saved me more times than I can count. Just don\'t stay in too long.',
+      'My flashlight died on the first night. Hang on to your batteries.',
+      'When we get out of here, I\'m never eating another candy cane.',
+    ], 'They\'re right behind us! Go, go, GO!');
+  } else if (S.n === 4) { // ---------------- night 5: vanish
+    if (S.phase === 'together') {
+      hintsAndWarnings(S, dt, 'grin', [
+        'Don\'t leave your light on the whole time. Batteries are hard to find.',
+        'Do you smell peppermint? I always smell peppermint before something bad happens.',
+        'If a grin gets close, light it up. They hate that.',
+        'Thanks for letting me stick with you. Seriously.',
+      ], 'Golden grin! Light it up!');
+      if (G.time >= 62) {
+        S.phase = 'lure';
+        say([N('Shh. Did you hear that?', 2.5), N('Someone\'s... humming my name. It sounds like my mom.', 3.5), N('Stay here. I\'ll be right back. I promise!', 3), DO(() => {
+          const [c, r] = cellNearPlayer(7, 12); n.mode = 'leave'; n.target = [c, r]; n.path = null; S.leaveT = 0;
+        })]);
+      }
+    } else if (S.phase === 'lure' && n && n.mode === 'leave') {
+      S.leaveT += dt;
+      const far = Math.hypot(n.x - P.x, n.z - P.z);
+      if (S.leaveT > 9 || (far > 9 && !los(P.x, P.z, n.x, n.z))) {
+        // he's taken
+        G.blackout = 1.6; S.phase = 'gone';
+        const s = spatial(n.x, n.z, 40); SFX.kidScream(s || { vol: 0.6, pan: 0 });
+        const hat = MODELS.nickyHat(); hat.position.set(n.x, 0.05, n.z); hat.rotation.set(0.3, rnd(0, 6), 1.3); scene.add(hat); S.props.push(hat); S.hat = { x: n.x, z: n.z };
+        removeNicky();
+        SAY.q = []; SAY.t = 0;
+        say([{ text: '', dur: 1.8, who: '' }, YOU('Nicky?!', 2), YOU('NICKY!', 2.5)]);
+      }
+    } else if (S.phase === 'gone') {
+      if (!S.flags.cold && G.time > 100) { S.flags.cold = true; say([{ text: '...so... cold...', dur: 3, who: 'A voice in the walls', italic: true }]); SFX.whisper(); }
+      if (S.hat && !S.flags.hat && Math.hypot(P.x - S.hat.x, P.z - S.hat.z) < 1.8) { S.flags.hat = true; say([YOU('Nicky\'s candy-striped hat. It\'s frozen solid.', 3.5)]); }
+    }
+  } else if (S.n === 5) { // ---------------- night 6: whispers
+    S.whisperT -= dt;
+    if (S.whisperT <= 0) {
+      S.whisperT = rnd(22, 38);
+      const lines = ['...it\'s so cold down here...', '...I can hear you walking...', '...they\'re nice to me now...', '...come find me...', '...don\'t leave me again...', '...I\'m getting stronger...'];
+      S.wi = (S.wi || 0) % lines.length;
+      say([{ text: lines[S.wi++], dur: 3.2, who: 'Nicky (somewhere in the walls)', italic: true }]); SFX.whisper();
+    }
+  } else if (S.n === 6) { // ---------------- night 7: the trick
+    if (S.phase === 'trick') {
+      if (S.globeList) for (let i = S.globeList.length - 1; i >= 0; i--) {
+        const gl = S.globeList[i]; gl.t += dt; gl.g.position.y = 0.1 + Math.sin(gl.t * 2) * 0.05; gl.g.rotation.y = gl.t * 0.6;
+        if (Math.hypot(gl.x - P.x, gl.z - P.z) < 1.1) {
+          scene.remove(gl.g); S.globeList.splice(i, 1); S.globes++; SFX.battery(); updateObj();
+          const lines = ['One down!', 'Two! One more!', 'That\'s all of them! The mantel is in the room with the fireplace, bottom left. Hurry!'];
+          say([N(lines[S.globes - 1], S.globes === 3 ? 4 : 2.2)]);
+        }
+      }
+      // the snowmen are "just decorations"...
+      if (!S.flags.deco && G.monsters.some(m => m.type === 'snowman' && Math.hypot(m.x - P.x, m.z - P.z) < 4.5)) {
+        S.flags.deco = true; say([N('Those? Just decorations. Don\'t worry about them.', 3.5)]);
+      }
+      S.hintT -= dt;
+      if (S.hintT <= 0 && S.globeList) { S.hintT = rnd(20, 30); say([N(pick(['Hurry! Before the snowmen notice.', 'I can feel one of the globes close by.', 'You\'re doing great. Almost free.', 'Morning\'s so close I can taste it.']), 3)]); }
+    } else if (S.phase === 'king') {
+      const k = G.monsters.find(m => m.type === 'frostking');
+      if (k && k.state === 'chase' && !S.flags.taunt) { S.flags.taunt = true; S.tauntT = 0; say([{ text: 'There you are! Don\'t you want to play with me forever?', dur: 3.5, who: 'The Snow King' }]); }
+      if (S.flags.taunt) { S.tauntT += dt; if (S.tauntT > 30) S.flags.taunt = false; }
+    }
+  }
+}
+function hintsAndWarnings(S, dt, threat, hints, warn) {
+  S.hintT -= dt; S.warnT -= dt;
+  if (S.warnT <= 0 && G.monsters.some(m => m.type === threat && Math.hypot(m.x - P.x, m.z - P.z) < 7)) { S.warnT = 14; sayNow(warn, 2.5); S.hintT = Math.max(S.hintT, 8); return; }
+  if (S.hintT <= 0 && !SAY.q.length) { S.hintT = rnd(24, 34); S.hi = (S.hi || 0) % hints.length; say([N(hints[S.hi++], 3.8)]); }
+}
+function updateNicky(n, dt) {
+  n.anim += dt; n.lastX = n.x; n.lastZ = n.z;
+  const d = Math.hypot(P.x - n.x, P.z - n.z);
+  if (n.mode === 'follow') {
+    if (d > 15 && !onScreen(n, 0.8)) { // catch up out of sight
+      const [c, r] = cellNearPlayer(2, 3);
+      const t = { x: wc(c), y: 0, z: wc(r) };
+      if (!onScreen(t, 0.8)) { n.x = t.x; n.z = t.z; }
+    }
+    if (d > 2.3) stepFlow(n, d > 6 ? 4.4 : 3.1, dt);
+    else face(n, P.x - n.x, P.z - n.z, dt, 4);
+  } else if (n.mode === 'leave') {
+    if (!n.path) { const [c0, r0] = navCell(n); n.path = pathTo(c0, r0, n.target[0], n.target[1]); n.pi = 0; }
+    if (n.path && n.pi < n.path.length) { const [c, r] = n.path[n.pi]; if (stepToward(n, wc(c), wc(r), 2.6, dt)) n.pi++; }
+  } else if (n.mode === 'wait' || n.mode === 'stare') {
+    face(n, P.x - n.x, P.z - n.z, dt, 3);
+  }
+  // animation
+  const mv = Math.hypot(n.x - n.lastX, n.z - n.lastZ) / Math.max(dt, 1e-4) > 0.3;
+  n.g.position.set(n.x, mv ? Math.abs(Math.sin(n.anim * 9)) * 0.04 : 0, n.z); n.g.rotation.y = n.heading;
+  const sw = mv ? Math.sin(n.anim * 9) * 0.6 : 0;
+  n.p.ll.rotation.x = sw; n.p.lr.rotation.x = -sw; n.p.al.rotation.x = -sw * 0.7; n.p.ar.rotation.x = n.mode === 'wait' ? -0.4 + Math.sin(n.anim * 5) * 0.6 : sw * 0.7;
+  n.p.head.rotation.z = n.mode === 'wait' ? Math.sin(n.anim * 2) * 0.1 : 0;
+  if (n.mode === 'stare') { n.p.head.rotation.x = -0.15; n.p.eyeGlow.visible = (G.story.phase === 'reveal'); }
+}
+
 /* ================================================================ player */
 function updatePlayer(dt) {
   if (P.hidden) {
-    P.breath -= dt * 7.5;
+    P.breath -= dt * 9;
     camera.position.set(P.hidden.cx, EYE, P.hidden.cz);
     camera.rotation.set(P.pitch * 0.3, P.yaw, 0);
     if (P.breath <= 0) { SFX.gasp(); unhide(); P.noise = 9; msg('You gasp for air and stumble out!', 2); }
     P.noise = 0;
     return;
   }
-  P.breath = Math.min(100, P.breath + dt * 14);
+  P.breath = Math.min(100, P.breath + dt * 12);
+  campCheck(dt);
   let fx = 0, fz = 0;
   if (keys.KeyW || keys.ArrowUp) fz += 1; if (keys.KeyS || keys.ArrowDown) fz -= 1;
   if (keys.KeyA || keys.ArrowLeft) fx -= 1; if (keys.KeyD || keys.ArrowRight) fx += 1;
@@ -1203,11 +1534,11 @@ function updatePlayer(dt) {
   }
   // flashlight
   if (cheat.light) P.bat = 100;
-  if (P.light && P.bat > 0 && !cheat.light) { P.bat = Math.max(0, P.bat - dt * 1.05); if (P.bat <= 0) msg('Your flashlight died. Find a battery!', 2.5); }
+  if (P.light && P.bat > 0 && !cheat.light) { P.bat = Math.max(0, P.bat - dt * 1.3); if (P.bat <= 0) msg('Your flashlight died. Find a battery!', 2.5); }
   const lightOn = P.light && P.bat > 0;
   let inten = lightOn ? 2.4 : 0;
   if (lightOn && P.bat < 18 && Math.random() < 0.12) inten *= rnd(0, 0.5);
-  flash.intensity = inten;
+  flash.intensity = G.blackout > 0 ? 0 : inten;
   // camera
   const h = EYE - P.crouch * 0.6 + (P.moving ? Math.sin(P.bob) * 0.05 : 0);
   camera.position.set(P.x, h, P.z);
@@ -1217,7 +1548,7 @@ function updatePlayer(dt) {
   for (let i = G.batteries.length - 1; i >= 0; i--) {
     const b = G.batteries[i];
     if (Math.hypot(b.x - P.x, b.z - P.z) < 1.0) {
-      scene.remove(b.g); G.batteries.splice(i, 1); P.bat = Math.min(100, P.bat + 45); SFX.battery(); msg('🔋 Battery +45%', 1.5);
+      scene.remove(b.g); G.batteries.splice(i, 1); P.bat = Math.min(100, P.bat + 35); SFX.battery(); msg('🔋 Battery +35%', 1.5);
       setTimeout(() => { if (G.state === 'play' || G.state === 'pause') spawnBattery(); }, 20000);
     }
   }
@@ -1226,6 +1557,28 @@ function updatePlayer(dt) {
     const [dc, dr] = frontDoorCell;
     if (Math.hypot(P.x - wc(dc), P.z - wc(dr)) < 1.6) win();
   }
+}
+// staying in one spot too long: the house gives you away
+function campCheck(dt) {
+  if (Math.hypot(P.x - G.campX, P.z - G.campZ) > 4.5) { G.campX = P.x; G.campZ = P.z; G.campT = 0; G.campPulse = 0; return; }
+  G.campT += dt;
+  if (G.campT < 20 || G.clockFrozen) return;
+  G.campPulse -= dt;
+  if (G.campPulse > 0) return;
+  G.campPulse = 10;
+  houseKnows();
+}
+function houseKnows() {
+  G.blackout = Math.max(G.blackout || 0, 1.5);
+  SFX.stinger();
+  msg(G.campWarned ? 'The house knows where you are...' : 'You stayed in one place too long. The house knows where you are... MOVE!', 3);
+  G.campWarned = true;
+  G.monsters.forEach(m => {
+    if (m.dormant) return;
+    const k = m.def.kind;
+    if (k === 'chaser' && m.state !== 'stun') { m.state = 'hunt'; m.alertT = 8; }
+    else if (k === 'hearer') { const [c0, r0] = navCell(m); m.state = 'hunt'; m.alertT = 8; m.path = pathTo(c0, r0, tc(P.x), tc(P.z)); m.pi = 0; }
+  });
 }
 function nearWardrobe() {
   let best = null, bd = 2.4;
@@ -1255,7 +1608,7 @@ function unhide() {
 
 /* ================================================================ night clock, music box, escape */
 function updateClock(dt) {
-  if (G.escape) return;
+  if (G.escape || G.clockFrozen) return;
   G.time += dt;
   const h = Math.floor(G.time / HOUR);
   if (h !== G.hour) {
@@ -1307,6 +1660,12 @@ function updateAmbientAudio(dt) {
   G.heartT -= dt;
   if (G.danger > 0.25 && G.heartT <= 0) { SFX.heart(G.danger); G.heartT = 1.1 - G.danger * 0.65; }
 }
+const DAWN_STORY = {
+  3: 'Grey morning light leaks through the boarded windows and the carolers fall silent. Nicky slumps against the wall next to you, grinning. <i>"We did it. Same time tomorrow, partner?"</i>',
+  4: 'Morning comes, but Nicky doesn\'t. All you have left is his frozen candy-striped hat.<br><br>Somewhere below the floorboards, someone is humming.',
+  5: 'The ghosts fade with the dawn. The whispering in the walls doesn\'t.<br><br><i>"...see you tomorrow night..."</i>',
+  6: 'At dawn the Snow King and his snowmen slump into grey slush. From deep inside the walls, Nicky laughs. <i>"You can\'t melt a king. See you soon."</i>',
+};
 function dawn() {
   if (P.hidden) unhide();
   if (G.night === 11) {
@@ -1324,7 +1683,7 @@ function dawn() {
   releasePointer();
   stopNightAudio();
   $('dawnTitle').textContent = `You survived the ${ORD[G.night]} night`;
-  $('dawnText').innerHTML = `Grey morning light leaks through the boarded windows. <b>${NIGHTS[G.night].name}</b> melt back into the candy-striped walls.<br><br>But the house is already humming the next verse...`;
+  $('dawnText').innerHTML = DAWN_STORY[G.night] || `Grey morning light leaks through the boarded windows. <b>${NIGHTS[G.night].name}</b> melt back into the candy-striped walls.<br><br>But the house is already humming the next verse...`;
   $('bNext').textContent = `Night ${G.night + 2}: ${NIGHTS[G.night + 1].name}`;
   showScreen('dawn');
 }
@@ -1348,7 +1707,7 @@ function jumpscare(m) {
   if (P.hidden) unhide();
   const mdl = MODELS[m.type]();
   const g = mdl.g;
-  const ht = { petey: 2.0, doll: 1.25, hen: 1.15, caroler: 2.15, grin: 1.55, ghost: 1.6, snowman: 1.85, nutcracker: 1.75, ballerina: 1.55, elf: 0.98, soldier: 1.68 }[m.type] || 1.5;
+  const ht = { frostking: 2.25, petey: 2.0, doll: 1.25, hen: 1.15, caroler: 2.15, grin: 1.55, ghost: 1.6, snowman: 1.85, nutcracker: 1.75, ballerina: 1.55, elf: 0.98, soldier: 1.68 }[m.type] || 1.5;
   g.position.set(0, -ht * 0.9, -1.4); g.rotation.y = Math.PI;
   camera.add(g);
   G.jump = { g, t: 0, m, ht };
@@ -1379,7 +1738,8 @@ function setHud() {
   $('nightName').innerHTML = `<b>${NIGHTS[G.night].name}</b>Night ${G.night + 1} of 12`;
 }
 function updateHud(dt) {
-  if (!G.escape) {
+  if (G.clockFrozen) $('clock').innerHTML = '12:00 AM<small>The clocks have stopped</small>';
+  else if (!G.escape) {
     const h = Math.min(5, Math.floor(G.time / HOUR)), mins = Math.floor((G.time % HOUR) / HOUR * 60);
     $('clock').innerHTML = `${h === 0 ? 12 : h}:${String(mins).padStart(2, '0')} AM<small>Survive until 6 AM</small>`;
   }
@@ -1390,7 +1750,8 @@ function updateHud(dt) {
   $('danger').style.boxShadow = `inset 0 0 160px ${20 + G.danger * 40}px rgba(196,20,43,${(G.danger * 0.55).toFixed(2)})`;
   msgTimer -= dt; if (msgTimer <= 0) $('msg').classList.remove('show');
   const pr = $('prompt');
-  if (P.hidden) { pr.textContent = isTouch ? 'Tap Hide to step out' : 'E: step out'; pr.classList.remove('hide'); }
+  if (canPlaceGlobes()) { pr.textContent = isTouch ? 'Tap Hide to put the snow globes back' : 'E: put the snow globes back on the mantel'; pr.classList.remove('hide'); }
+  else if (P.hidden) { pr.textContent = isTouch ? 'Tap Hide to step out' : 'E: step out'; pr.classList.remove('hide'); }
   else if (nearWardrobe()) { pr.textContent = isTouch ? 'Tap Hide to hide in the wardrobe' : 'E: hide in the wardrobe'; pr.classList.remove('hide'); }
   else pr.classList.add('hide');
 }
@@ -1423,7 +1784,7 @@ function buildTitle() {
   $('bCont').disabled = save.unlocked <= 1;
   $('bCont').textContent = save.unlocked > 1 ? `Continue: Night ${Math.min(12, save.unlocked)}` : 'Continue';
 }
-function toTitle() { G.state = 'title'; releasePointer(); stopNightAudio(); buildTitle(); showScreen('title'); }
+function toTitle() { storyCleanup(); G.state = 'title'; releasePointer(); stopNightAudio(); buildTitle(); showScreen('title'); }
 function pause() {
   if (G.state !== 'play') return;
   G.state = 'pause'; releasePointer(); for (const k in keys) keys[k] = false; $('pauseInfo').textContent = `Night ${G.night + 1}: ${NIGHTS[G.night].name}`;
@@ -1525,6 +1886,7 @@ function toggleLight() {
   if (P.bat <= 0) { msg('No battery left!', 1.2); return; }
   P.light = !P.light; SFX.click();
 }
+function useE() { if (canPlaceGlobes()) placeGlobes(); else useHide(); }
 function useHide() { if (P.hidden) unhide(); else { const w = nearWardrobe(); if (w) hide(w); } }
 window.addEventListener('keydown', e => {
   if (e.target && e.target.tagName === 'INPUT') { if (e.code === 'Enter') enterCode(); return; }
@@ -1533,7 +1895,7 @@ window.addEventListener('keydown', e => {
   if (e.code === 'KeyM') setSound(!AU.on);
   if (G.state === 'play') {
     if (e.code === 'KeyF') toggleLight();
-    if (e.code === 'KeyE' && !e.repeat) useHide();
+    if (e.code === 'KeyE' && !e.repeat) useE();
     if (e.code === 'Escape' || e.code === 'KeyP') pause();
   } else if (G.state === 'pause' && (e.code === 'KeyP')) resume();
   else if (G.state === 'intro' && (e.code === 'Enter' || e.code === 'Space')) startNight(G.night);
@@ -1561,7 +1923,7 @@ if (isTouch) {
   lk.addEventListener('touchstart', e => { const t = e.changedTouches[0]; touch.lookId = t.identifier; touch.lx = t.clientX; touch.ly = t.clientY; e.preventDefault(); }, { passive: false });
   lk.addEventListener('touchmove', e => { for (const t of e.changedTouches) if (t.identifier === touch.lookId) { look(t.clientX - touch.lx, t.clientY - touch.ly, 0.005); touch.lx = t.clientX; touch.ly = t.clientY; } e.preventDefault(); }, { passive: false });
   $('tLight').addEventListener('touchstart', e => { e.preventDefault(); toggleLight(); });
-  $('tHide').addEventListener('touchstart', e => { e.preventDefault(); useHide(); });
+  $('tHide').addEventListener('touchstart', e => { e.preventDefault(); useE(); });
   $('tRun').addEventListener('touchstart', e => { e.preventDefault(); touch.run = true; });
   $('tRun').addEventListener('touchend', () => { touch.run = false; });
 }
@@ -1574,6 +1936,7 @@ function frame(now) {
   const dt = Math.min(0.05, (now - last) / 1000); last = now;
   updateFairy(dt);
   roomLights.forEach(o => {
+    if (G.blackout > 0 && G.state === 'play') { o.l.intensity = 0; if (o.bulb) o.bulb.material.color.setScalar(0.1); return; }
     if (o.fire) { o.l.intensity = o.base * (0.8 + Math.random() * 0.4); return; }
     if (o.flick > 0) { o.flick -= dt; o.l.intensity = Math.random() < 0.5 ? 0.05 : o.base; }
     else { o.l.intensity = o.base; if (Math.random() < dt * 0.08) o.flick = rnd(0.2, 1.2); }
@@ -1586,7 +1949,8 @@ function frame(now) {
     for (const m of G.monsters) { updateMonster(m, dt); if (G.state !== 'play') break; }
     G.batteries.forEach(b => { b.t += dt; b.g.position.y = 0.3 + Math.sin(b.t * 2) * 0.06; b.g.rotation.y = b.t; });
     if (G.watcher) { const w = G.watcher; w.t += dt; w.p.head.rotation.y = clamp(Math.atan2(P.x - w.x, P.z - w.z), -1.4, 1.4); w.p.head.rotation.z = Math.sin(w.t) * 0.35; if (Math.random() < dt * 0.05) { const s = spatial(w.x, w.z); if (s) SFX.chirp(s); } }
-    if (G.state === 'play') { updateMusic(dt); updateClock(dt); updateAmbientAudio(dt); }
+    if (G.state === 'play') { updateMusic(dt); updateClock(dt); updateAmbientAudio(dt); updateStory(dt); updateSay(dt); }
+    G.kingRage = Math.max(0, (G.kingRage || 0) - dt); G.blackout = Math.max(0, (G.blackout || 0) - dt);
     updateHud(dt);
   } else if (G.state === 'jump') {
     updateJump(dt);
@@ -1606,5 +1970,5 @@ buildHouse();
 buildTitle();
 showScreen('title');
 requestAnimationFrame(frame);
-window.FX = { sim: (steps, dt = 0.05) => { for (let i = 0; i < steps && G.state === 'play'; i++) { G.danger = 0; flowT -= dt; if (flowT <= 0) { flowT = 0.25; computeFlow(P.x, P.z); } for (const m of G.monsters) updateMonster(m, dt); } }, cam: camera, G, P, NIGHTS, startNight, showIntro, setTime: t => { G.time = t; }, grid: () => grid, monsters: () => G.monsters };
+window.FX = { story: () => G.story, placeGlobes: () => placeGlobes(), sim: (steps, dt = 0.05) => { for (let i = 0; i < steps && G.state === 'play'; i++) { G.danger = 0; flowT -= dt; if (flowT <= 0) { flowT = 0.25; computeFlow(P.x, P.z); } campCheck(dt); G.blackout = Math.max(0, (G.blackout || 0) - dt); G.kingRage = Math.max(0, (G.kingRage || 0) - dt); for (const m of G.monsters) updateMonster(m, dt); } }, cam: camera, G, P, NIGHTS, startNight, showIntro, setTime: t => { G.time = t; }, grid: () => grid, monsters: () => G.monsters };
 })();
