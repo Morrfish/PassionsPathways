@@ -68,6 +68,8 @@ main { flex: 1; width: 100%; max-width: 1240px; margin: 0 auto; padding: 18px 18
 .mm-tool:hover { transform: translate(-2px, -2px); box-shadow: 5px 5px 0 var(--plum); }
 .mm-tool-e { flex: none; width: 46px; height: 46px; display: grid; place-items: center; font-size: 24px; background: var(--soft); border: 2px solid var(--line); border-radius: 12px; }
 .mm-icon-img { object-fit: contain; padding: 0; background: none; border: 0; }
+.mm-tool-e.mm-icon-img { width: 56px; height: 56px; }
+.mm-toolhead-e.mm-icon-img { width: 84px; height: 84px; }
 .mm-tool-txt { display: flex; flex-direction: column; min-width: 0; }
 .mm-tool-txt b { font: 600 16px var(--display); }
 .mm-tool-txt small { color: var(--muted); font-size: 13px; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
