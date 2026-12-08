@@ -5,7 +5,7 @@ These are the Page Studio project files for the books on [Books by Courtnee R. M
 | Book | Project file | On the shelf as |
 |---|---|---|
 | Grandma Comes at Six | `grandma-comes-at-six.pagestudio.zip` | `../books/grandma-comes-at-six_flipbook.html` |
-| Santa's Big Sneeze | *(missing: add the latest saved project here)* | `../books/santa-s-big-sneeze_flipbook.html` |
+| Santa's Big Sneeze | `santa-s-big-sneeze.pagestudio.zip` | `../books/santa-s-big-sneeze_flipbook.html` |
 | Don't Shake the Snow Globe | `dont-shake-the-snow-globe.pagestudio.zip` | `../books/dont-shake-the-snow-globe_flipbook.html` |
 
 ## To change a book
