@@ -342,10 +342,10 @@
       h.btn('▶ Play selection', () => { const s = wave.getSel(); if (s) player.playRange(s[0], s[1]); else player.play(); }, 'small'),
       h.btn('Select all', () => { wave.setSel([0, dur(ctx.clip)]); syncSel(); }, 'small'),
       h.el('span', { class: 'mm-muted', style: 'font-size:13px' }, 'Drag across the waveform to select. Ctrl + scroll zooms.')) : null;
-    const syncSel = () => { const s = wave.getSel(); ctx.sel = s; selA.value = s ? fmtTime(s[0]) : ''; selB.value = s ? fmtTime(s[1]) : ''; cfg.onSel && cfg.onSel(s, ctx); };
+    const syncSel = () => { const s = wave.getSel(); ctx.sel = s; const act = document.activeElement; if (act !== selA) selA.value = s ? fmtTime(s[0]) : ''; if (act !== selB) selB.value = s ? fmtTime(s[1]) : ''; cfg.onSel && cfg.onSel(s, ctx); };
     wave.on('sel', syncSel);
     const fromInputs = () => { const a = parseTime(selA.value) || 0, b = parseTime(selB.value); if (ctx.clip) { wave.setSel([a, isNaN(b) ? dur(ctx.clip) : b]); syncSel(); } };
-    selA.onchange = fromInputs; selB.onchange = fromInputs;
+    const typed = h.debounce(fromInputs, 400); selA.oninput = selB.oninput = typed; selA.onchange = selB.onchange = fromInputs;
     const ctl = cfg.controls ? cfg.controls(h, ctx) : { el: null, get: () => ({}) };
     const prog = progress(h);
     const result = h.el('div', { style: 'display:flex;flex-direction:column;gap:12px' });
@@ -929,6 +929,31 @@
   };
   const lut = name => { const st = MAPS[name], out = new Uint8Array(256 * 3); for (let i = 0; i < 256; i++) { const t = i / 255; let k = 0; while (k < st.length - 2 && t > st[k + 1][0]) k++; const [t0, ...c0] = st[k], [t1, ...c1] = st[k + 1]; const f = (t - t0) / (t1 - t0 || 1); for (let j = 0; j < 3; j++) out[i * 3 + j] = c0[j] + (c1[j] - c0[j]) * Math.max(0, Math.min(1, f)); } return out; };
 
+
+  /* YIN-style pitch tracker: returns Hz per analysed frame (0 = unvoiced) */
+  async function yinTrack(c) {
+    const dec = c.sr > 24000 ? 2 : 1, sr = c.sr / dec, n = Math.floor(c.ch[0].length / dec);
+    const x = new Float32Array(n); for (let i = 0; i < n; i++) { let v = 0; for (const ch of c.ch) v += ch[i * dec] + (dec > 1 ? ch[i * dec + 1] || 0 : 0); x[i] = v / (c.ch.length * dec); }
+    const W = 1024, tMin = Math.floor(sr / 1100), tMax = Math.min(W - 1, Math.ceil(sr / 55));
+    const count = Math.min(400, Math.max(1, Math.floor((n - W - tMax) / (W / 2))));
+    const step = Math.max(1, Math.floor((n - W - tMax) / count)), d = new Float32Array(tMax + 1), out = [];
+    let t0 = performance.now();
+    for (let f = 0; f < count; f++) {
+      const s = f * step; let e = 0; for (let i = 0; i < W; i++) e += x[s + i] * x[s + i];
+      if (Math.sqrt(e / W) < 0.01) { out.push(0); continue; }
+      for (let tau = 1; tau <= tMax; tau++) { let sum = 0; for (let i = 0; i < W; i++) { const df = x[s + i] - x[s + i + tau]; sum += df * df; } d[tau] = sum; }
+      let run = 0, found = 0; d[0] = 1;
+      for (let tau = 1; tau <= tMax; tau++) { run += d[tau]; d[tau] = run ? d[tau] * tau / run : 1; }
+      for (let tau = tMin; tau < tMax; tau++) if (d[tau] < 0.15) { while (tau + 1 < tMax && d[tau + 1] < d[tau]) tau++; found = tau; break; }
+      if (!found) { out.push(0); continue; }
+      const a = d[found - 1], b = d[found], cc = d[found + 1], den = a - 2 * b + cc; const tau = den ? found + 0.5 * (a - cc) / den : found;
+      out.push(sr / tau);
+      if (performance.now() - t0 > 50) { await yieldUI(); t0 = performance.now(); }
+    }
+    return out;
+  }
+  M.yinTrack = yinTrack;
+
   MM.tool('audio-spectrogram', (root, h) => {
     let clip = null, file = null, spec = null;
     const size = h.select(['512', '1024', '2048', '4096', '8192'], '2048');
@@ -963,7 +988,7 @@
         for (let k = 0; k < N / 2; k++) { const m = Math.sqrt(re[k] * re[k] + im[k] * im[k]) / (N / 4); mags[f * (N / 2) + k] = m; avg[k] += m; }
         if (performance.now() - t0 > 50) { await yieldUI(); t0 = performance.now(); }
       }
-      spec = { N, hop, frames, mags, avg };
+      spec = { N, hop, frames, mags, avg, pitch: await yinTrack(clip) };
     }
     function paint() {
       if (!spec) return;
@@ -982,14 +1007,20 @@
       a.clearRect(0, 0, 52, H); a.fillStyle = cssVar('--ink'); a.font = '600 11px Nunito, sans-serif'; a.textAlign = 'right';
       const marks = scale.value === 'log' ? [50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000] : Array.from({ length: 9 }, (_, i) => Math.round((+fmax.value || sr / 2) * i / 8));
       for (const f of marks) { const y = fToY(f); if (y < 6 || y > H - 2 || f > sr / 2) continue; a.fillRect(46, y, 6, 1); a.fillText(f >= 1000 ? f / 1000 + 'k' : String(f), 44, y + 4); }
-      // pitch estimate from the average spectrum (harmonic product spectrum)
-      const avg = spec.avg, hps = new Float64Array(half); let bestK = 0, bestV = 0, peakK = 0, peakV = 0;
-      const kmin = Math.ceil(50 / (sr / N)), kmax = Math.floor(Math.min(2000, sr / 2) / (sr / N));
-      for (let k = 1; k < half; k++) if (avg[k] > peakV && k * sr / N > 20) { peakV = avg[k]; peakK = k; }
-      for (let k = kmin; k < Math.min(kmax, half / 3); k++) { hps[k] = Math.log(avg[k] + 1e-12) + Math.log(avg[2 * k] + 1e-12) + Math.log(avg[3 * k] + 1e-12); if (!bestK || hps[k] > bestV) { bestV = hps[k]; bestK = k; } }
-      const interp = k => { if (k <= 0 || k >= half - 1) return k; const a1 = avg[k - 1], b1 = avg[k], c1 = avg[k + 1]; const den = a1 - 2 * b1 + c1; return den ? k + 0.5 * (a1 - c1) / den : k; };
-      const fPeak = interp(peakK) * sr / N, fPitch = interp(bestK) * sr / N;
-      pitch.innerHTML = ''; pitch.append(h.stats([['Strongest frequency', fPeak.toFixed(1) + ' Hz'], ['Its note', noteOf(fPeak)], ['Estimated pitch', fPitch.toFixed(1) + ' Hz'], ['Pitch note', noteOf(fPitch)], ['FFT bin size', (sr / N).toFixed(1) + ' Hz']]));
+      // strongest frequency from the averaged spectrum, pitch from a YIN-style tracker
+      const avg = spec.avg; let peakK = 0, peakV = 0;
+      for (let k = 1; k < half - 1; k++) if (avg[k] > peakV && k * sr / N > 20) { peakV = avg[k]; peakK = k; }
+      const a1 = avg[peakK - 1] || 0, b1 = avg[peakK], c1 = avg[peakK + 1] || 0, den = a1 - 2 * b1 + c1;
+      const fPeak = (den ? peakK + 0.5 * (a1 - c1) / den : peakK) * sr / N;
+      const pt = spec.pitch, voiced = pt.filter(f => f > 0);
+      const stats = [['Strongest frequency', fPeak.toFixed(1) + ' Hz'], ['Its note', noteOf(fPeak)]];
+      if (voiced.length) {
+        const sorted = voiced.slice().sort((x, y) => x - y), med = sorted[sorted.length >> 1];
+        const counts = {}; voiced.forEach(f => { const n = noteOf(f).split(' ')[0]; counts[n] = (counts[n] || 0) + 1; });
+        const common = Object.entries(counts).sort((x, y) => y[1] - x[1])[0];
+        stats.push(['Median pitch', med.toFixed(1) + ' Hz'], ['Pitch note', noteOf(med)], ['Most common note', `${common[0]} (${Math.round(common[1] / voiced.length * 100)}%)`], ['Pitched frames', Math.round(voiced.length / pt.length * 100) + '%']);
+      } else stats.push(['Pitch', 'No clear pitch (noise or drums?)']);
+      pitch.innerHTML = ''; pitch.append(h.stats(stats));
     }
     const rebuild = () => h.busy(null, async () => { if (!clip) return; await compute(); paint(); });
     [size, zoom].forEach(x => x.addEventListener('change', rebuild));
@@ -1002,7 +1033,7 @@
       h.card(h.row(h.field('FFT size (detail)', size), h.field('Colors', cmap), h.field('Frequency scale', scale), h.field('Show', fmax), h.field('Zoom', zoom)), range),
       h.card(h.el('div', { style: 'display:flex;gap:6px' }, axis, scroller), readout, au, h.el('div', { style: 'height:8px' }),
         h.row(h.btn('⬇️ Save image (PNG)', async () => h.download(await h.toBlob(cv), h.baseName(file.name) + '-spectrogram.png'), 'primary'))),
-      h.card(h.el('h3', { class: 'mm-h3' }, '🎯 Dominant pitch'), pitch, h.el('p', { class: 'mm-muted', style: 'margin:8px 0 0' }, 'Averaged over the whole file. For a single note or a hummed tone it shows the musical note and how many cents sharp or flat.')));
+      h.card(h.el('h3', { class: 'mm-h3' }, '🎯 Dominant pitch'), pitch, h.el('p', { class: 'mm-muted', style: 'margin:8px 0 0' }, 'Measured across the whole file. For a sung, hummed or played note it shows the musical note and how many cents sharp (+) or flat (−) it is.')));
     root.append(h.drop({ accept: 'audio/*,video/*', label: 'Drop an audio file', onFiles: ([f]) => h.busy(null, async () => {
       clip = await decode(f); file = f; work.hidden = false; if (url) URL.revokeObjectURL(url); url = URL.createObjectURL(f); au.src = url;
       const maxSec = 600; if (dur(clip) > maxSec) { clip = sliceClip(clip, 0, maxSec); h.toast('Showing the first 10 minutes'); }
@@ -1027,7 +1058,7 @@
       while (q < segEnd) {
         const cid = idAt(q), cs = vint(q + cid.len), ds = q + cid.len + cs.len;
         if (cid.v === 0x114D9B74) return blob; // has a SeekHead: leave it alone
-        if (cid.v === 0x1549A766) {
+        if (cid.v === 0x1549A966) {
           const end = ds + cs.v; let r = ds, scale = 1e6, durPos = -1, durLen = 0;
           while (r < end) { const e = idAt(r), es = vint(r + e.len), d = r + e.len + es.len; if (e.v === 0x2AD7B1) { let v = 0; for (let i = 0; i < es.v; i++) v = v * 256 + b[d + i]; scale = v; } if (e.v === 0x4489) { durPos = d; durLen = es.v; } r = d + es.v; }
           const val = durMs * 1e6 / scale, dv = new DataView(b.buffer);

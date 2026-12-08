@@ -404,7 +404,7 @@
     const level = h.el('div', { style: 'height:100%;width:0;background:linear-gradient(90deg,var(--teal),var(--gold),var(--coral))' });
     const timer = timerEl(h); const list = clipList(h, 'audio');
     let stream = null, ctl = null, actx = null, an = null, raf = 0, hist = [];
-    const recBtn = h.btn('🎙️ Start recording', () => h.busy(recBtn, () => (ctl ? stop() : start())), 'primary');
+    const recBtn = h.btn('🎙️ Start recording', async () => { if (recBtn.dataset.busy) return; recBtn.dataset.busy = 1; try { await (ctl ? stop() : start()); } catch (e) { console.error(e); h.toast(e.message || String(e), 'err'); } finally { delete recBtn.dataset.busy; } }, 'primary');
     const pauseBtn = h.btn('⏸ Pause', () => { if (!ctl) return; if (ctl.rec.state === 'recording') { ctl.rec.pause(); timer.pause(); pauseBtn.textContent = '▶ Resume'; } else { ctl.rec.resume(); timer.resume(); pauseBtn.textContent = '⏸ Pause'; } }); pauseBtn.hidden = true;
     const draw = () => {
       if (!an) return; const buf = new Float32Array(an.fftSize); an.getFloatTimeDomainData(buf); let p = 0, s = 0; for (const v of buf) { p = Math.max(p, Math.abs(v)); s += v * v; }

@@ -331,7 +331,7 @@
         const [i, il] = id(p), [n, nl, un] = sz(p + il), d = p + il + nl, end = un ? e : d + n;
         switch (i) {
           case 0x18538067: case 0x1654AE6B: walk(d, Math.min(end, b.length), depth + 1); p = end; continue;
-          case 0x1549A766: walk(d, end, depth + 1); break;
+          case 0x1549A966: walk(d, end, depth + 1); break;
           case 0xAE: tr = {}; r.tracks.push(tr); walk(d, end, depth + 1); break;
           case 0xE0: case 0xE1: walk(d, end, depth + 1); break;
           case 0x2AD7B1: scale = uint(d, n); break;
