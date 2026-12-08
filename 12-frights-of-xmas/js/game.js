@@ -956,8 +956,8 @@ function updateMonster(m, dt) {
 
   if (kind === 'chaser') {
     if (m.state === 'stun') {
-      m.stunT -= dt; stepFlow(m, 1.6, dt, true);
-      if (m.stunT <= 0) { m.state = 'wander'; m.immune = 2; m.path = null; }
+      m.stunT -= dt; stepFlow(m, 2.6, dt, true);
+      if (m.stunT <= 0) { m.state = 'wander'; m.immune = 2.5; m.path = null; m.lost = 0; }
       canCatch = false;
     } else {
       // flashlight stun
@@ -965,6 +965,7 @@ function updateMonster(m, dt) {
         m.stunAcc += dt;
         if (m.stunAcc > 0.75) { m.state = 'stun'; m.stunT = 3.2; m.stunAcc = 0; if (m.type === 'petey') sfxFor(m, 'squawk'); else sfxFor(m, 'jingle'); msg(m.type === 'petey' ? 'Petey flinches from the light!' : 'The elf tumbles away from the light!', 1.6); }
       } else m.stunAcc = Math.max(0, m.stunAcc - dt);
+      if (m.state === 'stun') { canCatch = false; } else {
       const sees = canSee(m);
       if (m.state !== 'hunt' && sees) { if (m.state !== 'chase') { m.state = 'chase'; alertSound(m); } m.lost = 0; }
       if (m.state === 'chase') {
@@ -977,6 +978,7 @@ function updateMonster(m, dt) {
         else stepFlow(m, (def.hunt || def.chase * 1.15) * boost, dt);
       } else {
         hopMove(m, def.wander, dt, () => { if (followPath(m, def.wander * (def.hop ? 1.7 : 1), dt)) newWander(m); });
+      }
       }
     }
     if (m.sndT <= 0) {
@@ -1087,7 +1089,8 @@ function animate(m, dt) {
       p.head.rotation.z = Math.sin(t * 1.3) * 0.3; // the creepy head tilt
       p.head.position.y = 2.05 + (mv ? Math.abs(Math.sin(t * 9)) * 0.06 : 0);
       if (mv) { p.ll.rotation.x = Math.sin(t * 10) * 0.5; p.lr.rotation.x = -Math.sin(t * 10) * 0.5; }
-      if (m.state === 'stun') { p.head.rotation.x = -0.6; g.rotation.y += Math.sin(t * 30) * 0.05; } else p.head.rotation.x = 0;
+      if (m.state === 'stun') { p.head.rotation.x = 0.5; g.rotation.y += Math.sin(t * 30) * 0.05; p.wl.rotation.x = p.wr.rotation.x = -1.4; p.wl.rotation.z = -0.9; p.wr.rotation.z = 0.9; }
+      else { p.head.rotation.x = 0; p.wl.rotation.x = p.wr.rotation.x = 0; }
       break;
     }
     case 'doll': {
