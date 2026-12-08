@@ -409,7 +409,7 @@
     const placement = h.select([['after', 'right after each page'], ['end', 'at the end']], 'after');
     if (mode === 'organize') {
       bar.append(el('b', null, 'Select:'), ...selBtns, el('span', { class: 'mmp-spacer' }),
-        h.btn('⟲ Rotate', () => rotSel(-90), 'small'), h.btn('⟳ Rotate', () => rotSel(90), 'small'),
+        h.btn('⟲ Rotate left', () => rotSel(-90), 'small'), h.btn('⟳ Rotate right', () => rotSel(90), 'small'),
         h.btn('⧉ Duplicate selected', () => { const out = []; items.forEach(it => { out.push(it); if (it.sel) out.push(mk(it.src, { rot: it.rot })); }); items = out; draw(); }, 'small'),
         h.btn('✕ Delete selected', () => { if (!items.some(i => i.sel)) return h.toast('Click some pages to select them first'); items = items.filter(i => !i.sel); draw(); }, 'small'),
         h.btn('⇅ Reverse', () => { items.reverse(); draw(); }, 'small'), h.btn('↺ Reset', () => { items = Array.from({ length: n }, (_, i) => mk(i)); draw(); }, 'small'),
