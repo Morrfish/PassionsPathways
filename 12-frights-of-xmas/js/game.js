@@ -787,7 +787,7 @@ function buildExitDoor(x, z) {
   sign.material = new T.MeshBasicMaterial({ map: new T.CanvasTexture(c) });
   house.add(g);
   const glow = new T.Sprite(new T.SpriteMaterial({ map: glowTex('rgba(255,240,200,0.8)'), blending: T.AdditiveBlending, depthWrite: false, transparent: true }));
-  glow.scale.set(5, 5, 1); glow.position.set(x, 1.4, z - C / 2 - 0.4); house.add(glow);
+  glow.scale.set(3.4, 3.4, 1); glow.position.set(x, 1.4, z - C / 2 - 0.2); glow.material.opacity = 0.6; house.add(glow);
 }
 const runFx = { spin: [], snow: [], lights: [], specs: [] };
 function buildRun() {
