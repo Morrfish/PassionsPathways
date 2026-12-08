@@ -906,11 +906,31 @@ function stepFlow(m, speed, dt, away = false) {
 function newWander(m, targetCell) {
   let tgt = targetCell;
   if (!tgt) {
-    if (m.type === 'petey' && Math.random() < 0.6) { const ft = pick(fruitTrees); tgt = DIRS.map(([dc, dr]) => [ft.c + dc, ft.r + dr]).find(([c, r]) => WALK(cellAt(c, r))); }
+    // hunters drift toward wherever you are: Petey most of all
+    const prowl = m.type === 'petey' ? 0.5 : m.def.kind === 'chaser' || m.def.kind === 'hearer' ? 0.25 : 0;
+    if (Math.random() < prowl && !P.hidden) tgt = nearPlayerCell(m.type === 'petey' ? 2 : 4);
+    if (!tgt && m.type === 'petey' && Math.random() < 0.6) { const ft = pick(fruitTrees); tgt = DIRS.map(([dc, dr]) => [ft.c + dc, ft.r + dr]).find(([c, r]) => WALK(cellAt(c, r))); }
     if (!tgt) tgt = pick(floorCells);
   }
-  m.path = pathTo(tc(m.x), tc(m.z), tgt[0], tgt[1]); m.pi = 0;
-  if (!m.path || !WALK(cellAt(tc(m.x), tc(m.z)))) m.path = null;
+  const [c0, r0] = navCell(m);
+  m.path = pathTo(c0, r0, tgt[0], tgt[1]); m.pi = 0;
+}
+// the walkable cell a monster is in (or the nearest one, if it is standing beside furniture)
+function navCell(m) {
+  const c = tc(m.x), r = tc(m.z);
+  if (WALK(cellAt(c, r))) return [c, r];
+  let best = [c, r], bd = 1e9;
+  for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) {
+    if (!WALK(cellAt(c + dc, r + dr))) continue;
+    const d = (wc(c + dc) - m.x) ** 2 + (wc(r + dr) - m.z) ** 2; if (d < bd) { bd = d; best = [c + dc, r + dr]; }
+  }
+  return best;
+}
+// a random walkable cell within a few steps of the player
+function nearPlayerCell(rad = 3) {
+  const pc = tc(P.x), pr = tc(P.z);
+  const opts = floorCells.filter(([c, r]) => Math.abs(c - pc) <= rad && Math.abs(r - pr) <= rad);
+  return opts.length ? pick(opts) : null;
 }
 function followPath(m, speed, dt) {
   if (!m.path) { newWander(m); if (!m.path) { m.path = null; return true; } }
@@ -924,7 +944,13 @@ function sfxFor(m, name, extra) { const s = spatial(m.x, m.z); if (s) SFX[name](
 function updateMonster(m, dt) {
   const def = m.def, kind = def.kind, dist = Math.hypot(P.x - m.x, P.z - m.z);
   const boost = G.escape ? 1.15 : 1;
-  m.anim += dt; m.lastX = m.x; m.lastZ = m.z;
+  m.anim += dt;
+  // watchdog: a wandering monster that hasn't moved for 3 s picks a fresh route
+  if (kind !== 'peeper' && kind !== 'phaser' && m.state === 'wander') {
+    if (Math.hypot(m.x - m.lastX, m.z - m.lastZ) < 0.002) { m.still = (m.still || 0) + dt; if (m.still > 3) { m.still = 0; m.path = null; newWander(m, pick(floorCells)); } }
+    else m.still = 0;
+  }
+  m.lastX = m.x; m.lastZ = m.z;
   m.sndT -= dt; m.immune = Math.max(0, m.immune - dt);
   let canCatch = true;
 
@@ -977,7 +1003,7 @@ function updateMonster(m, dt) {
     if (!P.hidden && P.noise > 0 && dist < P.noise) {
       if (m.state !== 'hunt') sfxFor(m, 'bawk');
       m.state = 'hunt'; m.tx = P.x; m.tz = P.z; m.alertT = 4;
-      m.path = pathTo(tc(m.x), tc(m.z), tc(P.x), tc(P.z)); m.pi = 0;
+      { const [c0, r0] = navCell(m); m.path = pathTo(c0, r0, tc(P.x), tc(P.z)); m.pi = 0; }
     }
     if (!P.hidden && dist < 1.8) { stepToward(m, P.x, P.z, def.hunt * 0.7, dt); }
     else if (m.state === 'hunt') {
@@ -1026,7 +1052,7 @@ function updateMonster(m, dt) {
   }
 
   // catch
-  if (canCatch && !P.hidden && kind !== 'peeper' && dist < def.reach && G.state === 'play') jumpscare(m);
+  if (canCatch && !P.hidden && !cheat.god && kind !== 'peeper' && dist < def.reach && G.state === 'play') jumpscare(m);
 
   // danger meter (for heartbeat + red edges)
   const hunting = kind === 'stalker' || kind === 'phaser' || kind === 'statueView' || kind === 'statueBeam' || kind === 'lightfear' || m.state === 'chase' || m.state === 'hunt';
@@ -1156,7 +1182,7 @@ function updatePlayer(dt) {
   const wantCrouch = keys.KeyC || keys.ControlLeft || keys.ControlRight;
   P.crouch += ((wantCrouch ? 1 : 0) - P.crouch) * Math.min(1, dt * 8);
   let sprint = (keys.ShiftLeft || keys.ShiftRight || touch.run) && len > 0.1 && !wantCrouch && P.stam > 0;
-  if (sprint) { P.stam -= dt * 22; P.stamWait = 0.9; if (P.stam <= 0) { P.stam = 0; P.stamWait = 2.2; } }
+  if (sprint && !cheat.stam) { P.stam -= dt * 22; P.stamWait = 0.9; if (P.stam <= 0) { P.stam = 0; P.stamWait = 2.2; } }
   else { P.stamWait -= dt; if (P.stamWait <= 0) P.stam = Math.min(100, P.stam + dt * 15); }
   const speed = wantCrouch ? 1.5 : sprint ? 5.4 : 3.0;
   const sx = Math.sin(P.yaw), cz = Math.cos(P.yaw);
@@ -1171,7 +1197,8 @@ function updatePlayer(dt) {
     P.stepT -= dt; if (P.stepT <= 0) { P.stepT = sprint ? 0.3 : wantCrouch ? 0.65 : 0.45; SFX.step(sprint ? 0.16 : wantCrouch ? 0.04 : 0.09); }
   }
   // flashlight
-  if (P.light && P.bat > 0) { P.bat = Math.max(0, P.bat - dt * 1.05); if (P.bat <= 0) msg('Your flashlight died. Find a battery!', 2.5); }
+  if (cheat.light) P.bat = 100;
+  if (P.light && P.bat > 0 && !cheat.light) { P.bat = Math.max(0, P.bat - dt * 1.05); if (P.bat <= 0) msg('Your flashlight died. Find a battery!', 2.5); }
   const lightOn = P.light && P.bat > 0;
   let inten = lightOn ? 2.4 : 0;
   if (lightOn && P.bat < 18 && Math.random() < 0.12) inten *= rnd(0, 0.5);
@@ -1362,7 +1389,7 @@ function updateHud(dt) {
   else pr.classList.add('hide');
 }
 function showScreen(id) {
-  ['title', 'intro', 'pause', 'dead', 'dawn', 'win'].forEach(s => $(s).classList.toggle('hide', s !== id));
+  ['title', 'intro', 'pause', 'settings', 'dead', 'dawn', 'win'].forEach(s => $(s).classList.toggle('hide', s !== id));
   if (id && id !== 'pause') { $('hud').classList.add('hide'); $('touch').classList.add('hide'); }
 }
 function showIntro(n) {
@@ -1393,7 +1420,7 @@ function buildTitle() {
 function toTitle() { G.state = 'title'; releasePointer(); stopNightAudio(); buildTitle(); showScreen('title'); }
 function pause() {
   if (G.state !== 'play') return;
-  G.state = 'pause'; $('pauseInfo').textContent = `Night ${G.night + 1}: ${NIGHTS[G.night].name}`;
+  G.state = 'pause'; releasePointer(); for (const k in keys) keys[k] = false; $('pauseInfo').textContent = `Night ${G.night + 1}: ${NIGHTS[G.night].name}`;
   showScreen('pause'); $('hud').classList.remove('hide');
   if (AU.ctx) AU.ctx.suspend();
 }
@@ -1409,6 +1436,58 @@ $('bDeadQuit').onclick = toTitle;
 $('bNext').onclick = () => showIntro(G.night + 1);
 $('bDawnQuit').onclick = toTitle;
 $('bWinTitle').onclick = toTitle;
+
+/* ---------- settings + cheat codes */
+const cheat = { god: false, light: false, stam: false, sens: 1 };
+const CODES = {
+  CANDYCANE: { key: 'god', icon: '🍬', name: 'Invincible', on: 'Nothing in the house can catch you.' },
+  NORTHSTAR: { key: 'light', icon: '🔦', name: 'Unlimited flashlight', on: 'Your flashlight will never run out.' },
+  REINDEER: { key: 'stam', icon: '🦌', name: 'Unlimited stamina', on: 'You can run forever.' },
+};
+let setFrom = 'title';
+function openSettings(from) {
+  setFrom = from;
+  $('sSound').textContent = AU.on ? 'On' : 'Off';
+  $('sCode').value = ''; $('sCodeMsg').textContent = '';
+  showCheats();
+  showScreen('settings');
+  if (from === 'pause') $('hud').classList.remove('hide');
+}
+function closeSettings() { showScreen(setFrom); if (setFrom === 'pause') $('hud').classList.remove('hide'); }
+function updateBadge() {
+  const on = Object.values(CODES).filter(c => cheat[c.key]);
+  $('godBadge').innerHTML = on.map(c => `${c.icon} ${c.name.toUpperCase()}`).join('<br>');
+  $('godBadge').classList.toggle('hide', !on.length);
+}
+function showCheats() {
+  const box = $('sCheats'); box.innerHTML = '';
+  Object.values(CODES).forEach(c => {
+    if (!cheat[c.key]) return;
+    const row = document.createElement('div'); row.style.margin = '6px 0';
+    row.innerHTML = `${c.icon} ${c.name} is ON `;
+    const b = document.createElement('button'); b.className = 'btn alt sm'; b.style.marginLeft = '8px'; b.textContent = 'Turn off';
+    b.onclick = () => { cheat[c.key] = false; $('sCodeMsg').style.color = '#7fe0b8'; $('sCodeMsg').textContent = `${c.name} OFF.`; showCheats(); updateBadge(); };
+    row.appendChild(b); box.appendChild(row);
+  });
+}
+function enterCode() {
+  const code = $('sCode').value.trim().toUpperCase().replace(/\s+/g, '');
+  const m = $('sCodeMsg');
+  if (!code) return;
+  const c = CODES[code];
+  if (c) {
+    cheat[c.key] = !cheat[c.key];
+    initAudio(); cheat[c.key] ? SFX.battery() : SFX.click();
+    m.style.color = '#7fe0b8'; m.textContent = cheat[c.key] ? `Code accepted! ${c.on}` : `${c.name} OFF.`;
+  } else { m.style.color = '#ff6070'; m.textContent = 'Nothing happens. The house giggles at you.'; }
+  $('sCode').value = ''; showCheats(); updateBadge();
+}
+$('bSet').onclick = () => openSettings('title');
+$('bPauseSet').onclick = () => openSettings('pause');
+$('bSetBack').onclick = closeSettings;
+$('sCodeGo').onclick = enterCode;
+$('sSound').onclick = () => { initAudio(); setSound(!AU.on); $('sSound').textContent = AU.on ? 'On' : 'Off'; };
+$('sSens').oninput = e => { cheat.sens = +e.target.value; };
 
 /* ================================================================ input */
 const isTouch = ('ontouchstart' in window) && (navigator.maxTouchPoints > 0) && !matchMedia('(pointer:fine)').matches;
@@ -1432,6 +1511,7 @@ window.addEventListener('mousemove', e => {
   if (document.pointerLockElement || dragging) look(e.movementX, e.movementY, 0.0023);
 });
 function look(dx, dy, s) {
+  s *= cheat.sens;
   P.yaw -= dx * s; P.pitch = clamp(P.pitch - dy * s, -1.25, 1.25);
   if (P.hidden) { const base = Math.atan2(Math.sin(P.hidden.face + Math.PI), Math.cos(P.hidden.face + Math.PI)); let d = P.yaw - base; while (d > Math.PI) d -= Math.PI * 2; while (d < -Math.PI) d += Math.PI * 2; P.yaw = base + clamp(d, -0.35, 0.35); }
 }
@@ -1441,6 +1521,7 @@ function toggleLight() {
 }
 function useHide() { if (P.hidden) unhide(); else { const w = nearWardrobe(); if (w) hide(w); } }
 window.addEventListener('keydown', e => {
+  if (e.target && e.target.tagName === 'INPUT') { if (e.code === 'Enter') enterCode(); return; }
   keys[e.code] = true;
   if (['Space', 'ArrowUp', 'ArrowDown'].includes(e.code)) e.preventDefault();
   if (e.code === 'KeyM') setSound(!AU.on);
@@ -1519,5 +1600,5 @@ buildHouse();
 buildTitle();
 showScreen('title');
 requestAnimationFrame(frame);
-window.FX = { cam: camera, G, P, NIGHTS, startNight, showIntro, setTime: t => { G.time = t; }, grid: () => grid, monsters: () => G.monsters };
+window.FX = { sim: (steps, dt = 0.05) => { for (let i = 0; i < steps && G.state === 'play'; i++) { G.danger = 0; flowT -= dt; if (flowT <= 0) { flowT = 0.25; computeFlow(P.x, P.z); } for (const m of G.monsters) updateMonster(m, dt); } }, cam: camera, G, P, NIGHTS, startNight, showIntro, setTime: t => { G.time = t; }, grid: () => grid, monsters: () => G.monsters };
 })();
