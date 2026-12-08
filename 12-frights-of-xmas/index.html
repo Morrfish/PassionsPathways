@@ -26,7 +26,7 @@ button{font:inherit;cursor:pointer;color:inherit;border:0}
 h1{font-family:var(--title);font-weight:400;font-size:clamp(44px,8vw,96px);line-height:.95;margin:0 0 6px;color:#f3e6d0;text-shadow:0 0 18px #c4142b,0 4px 0 #6d0716,0 0 60px #000}
 h1 .red{color:var(--red);text-shadow:0 0 22px #ff3355,0 4px 0 #2a0008}
 h2{font-family:var(--title);font-weight:400;font-size:clamp(30px,5vw,56px);margin:0 0 4px;color:var(--red);text-shadow:0 0 14px #ff3355}
-h1.logo{margin:0 0 2px;line-height:0}h1.logo img{width:min(440px,72vw,52vh);height:auto;filter:drop-shadow(0 0 24px rgba(196,20,43,.55)) drop-shadow(0 6px 10px #000)}
+h1.logo,.winlogo{margin:0 0 2px;line-height:0}.winlogo img{width:min(300px,56vw,34vh);height:auto;filter:drop-shadow(0 0 24px rgba(196,20,43,.55)) drop-shadow(0 6px 10px #000)}h1.logo img{width:min(440px,72vw,52vh);height:auto;filter:drop-shadow(0 0 24px rgba(196,20,43,.55)) drop-shadow(0 6px 10px #000)}
 .sub{opacity:.85;font-size:18px;max-width:640px;margin:6px auto 18px}
 .btn{background:linear-gradient(#e0263f,#8f0b1c);border:3px solid #f4e9d8;border-radius:10px;padding:10px 28px;font-size:22px;margin:6px;box-shadow:0 0 0 3px #8f0b1c,0 6px 20px rgba(0,0,0,.6);transition:transform .08s,filter .1s;letter-spacing:1px}
 .btn:hover{transform:translateY(-2px);filter:brightness(1.15)}
@@ -208,14 +208,15 @@ input[type=range]{accent-color:#c4142b;width:180px}
 
 <!-- Win -->
 <div id="win" class="screen stripes hide">
+  <div class="logo winlogo"><img src="img/logo.webp" alt="The 12 Frights of Xmas" width="760" height="695"></div>
   <h1>You <span class="red">Escaped</span></h1>
-  <div class="sub">Snow. Real snow. The front door of Peppermint House slams behind you and, for the first time in twelve nights, the song stops. Somewhere inside, a small plucked bird starts it up again, very quietly: <i>"On the first night of Christmas..."</i></div>
+  <div class="sub">Snow. Real snow. The last door of Peppermint House slams behind you and, for the first time in twelve nights, the song stops. Somewhere inside, a small plucked bird starts it up again, very quietly: <i>"On the first night of Christmas..."</i></div>
   <div class="sub" id="winStats"></div>
   <button class="btn tlbtn hide" id="bWinTL">💔 Night 12: True Love Version</button>
   <button class="btn" id="bWinTitle">Back to Title</button>
 </div>
 
 <script src="js/three.min.js"></script>
-<script src="js/game.js?v=9"></script>
+<script src="js/game.js?v=10"></script>
 </body>
 </html>
