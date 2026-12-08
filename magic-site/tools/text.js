@@ -63,6 +63,11 @@
 .tx-doc .tex-title h1{font-size:1.8em;border:0;margin:0 0 .3em;font-family:inherit}
 .tx-doc h2,.tx-doc h3,.tx-doc h4{font-family:inherit}
 .tx-doc .tex-disp{display:block;margin:.8em 0;text-align:center;overflow-x:auto}
+.tx-doc .tex-disp.kx{position:relative;padding:0 3.2em}
+.tex-disp.kx .tex-eqno{position:absolute;right:0;top:50%;transform:translateY(-50%);float:none!important}
+.tex-disp.kx .katex-display{margin:.2em 0;overflow-x:auto;overflow-y:hidden;padding:2px 0}
+.tx-doc .katex{font-size:1.12em}
+.mdk .katex-display{overflow-x:auto;overflow-y:hidden;padding:2px 0}
 .tx-doc .tex-err{color:#b00020;background:#ffe5e5;font-family:var(--mono);font-size:.85em;padding:0 3px;border-radius:3px}
 .tx-doc table.tex-tab{border-collapse:collapse;margin:.6em auto}
 .tx-doc table.tex-tab td{padding:3px 10px}
@@ -70,6 +75,22 @@
 .tx-doc .tex-p{margin:0 0 .8em}
 `;
   T.css = () => { if (!document.getElementById('tx-css')) document.head.append(Object.assign(document.createElement('style'), { id: 'tx-css', textContent: CSS })); };
+  /** Load the vendored KaTeX (script + stylesheet with woff2 fonts). Resolves to window.katex, or null if it can't load. */
+  let katexP = null;
+  T.loadKatex = h => katexP || (katexP = (async () => {
+    try {
+      if (!document.getElementById('katex-css')) {
+        const link = Object.assign(document.createElement('link'), { id: 'katex-css', rel: 'stylesheet', href: 'vendor/katex/katex.min.css' });
+        const ready = new Promise(res => { link.onload = res; link.onerror = res; });
+        document.head.append(link); await ready;
+      }
+      await h.loadScript('vendor/katex/katex.min.js');
+      // make sure the main fonts are in before first paint so sizes measure right
+      if (document.fonts && document.fonts.load) await Promise.all(['KaTeX_Main', 'KaTeX_Math', 'KaTeX_Size1', 'KaTeX_Size2', 'KaTeX_Size3', 'KaTeX_Size4', 'KaTeX_AMS'].map(f => document.fonts.load(`1em ${f}`).catch(() => null)));
+      return window.katex || null;
+    } catch (e) { console.warn('KaTeX unavailable, using the built-in MathML renderer', e); katexP = null; return null; }
+  })());
+  T.katexUrl = () => new URL('vendor/katex/katex.min.css', location.href).href;
 
   /* ---------------- small helpers ---------------- */
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));

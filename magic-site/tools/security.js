@@ -1087,12 +1087,28 @@
     }
     return { name, pub, priv };
   }
-  function opensshPrivate(parts, comment) {
-    const check = randBytes(4);
+  // OpenSSH private key file. With a passphrase: aes256-ctr + bcrypt KDF (see tools/security-keys.js).
+  async function opensshPrivate(parts, comment, passphrase, h) {
+    const check = randBytes(4), bs = passphrase ? 16 : 8;
     let sec = concat(check, check, parts.priv, sshString(comment || ''));
-    const pad = (8 - (sec.length % 8)) % 8; const padding = new Uint8Array(pad).map((_, i) => i + 1); sec = concat(sec, padding);
-    const blob = concat(te.encode('openssh-key-v1\0'), sshString('none'), sshString('none'), sshString(''), u32be(1), sshString(parts.pub), sshString(sec));
+    const pad = (bs - (sec.length % bs)) % bs; const padding = new Uint8Array(pad).map((_, i) => i + 1); sec = concat(sec, padding);
+    let blob;
+    if (passphrase) { await keyKit(h); blob = await S.keys.opensshEncrypt(parts.pub, sec, passphrase, SSH_ROUNDS); }
+    else blob = concat(te.encode('openssh-key-v1\0'), sshString('none'), sshString('none'), sshString(''), u32be(1), sshString(parts.pub), sshString(sec));
     return `-----BEGIN OPENSSH PRIVATE KEY-----\n${wrap70(b64(blob))}\n-----END OPENSSH PRIVATE KEY-----\n`;
+  }
+  const SSH_ROUNDS = 64;
+  const keyKit = async h => { if (!S.keys) await (h || MM.h).loadScript('tools/security-keys.js'); };
+  /** PKCS#8 PEM, encrypted (PBES2) when a passphrase is given */
+  const pkcs8Pem = async (p8, passphrase, h) => { if (!passphrase) return pem('PRIVATE KEY', p8); await keyKit(h); return pem('ENCRYPTED PRIVATE KEY', await S.keys.pkcs8Encrypt(p8, passphrase)); };
+  /** passphrase + confirm fields; .get() returns the passphrase or throws if they don't match */
+  function passFields(h) {
+    const a = h.input({ type: 'password', placeholder: 'Leave empty for no passphrase', autocomplete: 'new-password' });
+    const b = h.input({ type: 'password', placeholder: 'Type it again', autocomplete: 'new-password' });
+    const show = h.check('Show', false); show.input.onchange = () => { a.type = b.type = show.input.checked ? 'text' : 'password'; };
+    const wrap = h.el('div', null, h.row(h.field('Passphrase (optional)', a), h.field('Confirm passphrase', b)), show);
+    wrap.get = () => { if (a.value !== b.value) { h.toast('The two passphrases don’t match', 'err'); b.focus(); return null; } return a.value; };
+    return wrap;
   }
   const opensshPublic = (parts, comment) => parts.name + ' ' + b64(parts.pub) + (comment ? ' ' + comment : '');
   const fingerprint = async blob => 'SHA256:' + b64(new Uint8Array(await subtle.digest('SHA-256', blob))).replace(/=+$/, '');
@@ -1118,9 +1134,11 @@
     const ed = await ed25519Supported();
     const alg = h.select(Object.entries(ALGS).filter(([k]) => ed || k !== 'ed25519').map(([k, v]) => [k, v.label]), ed ? 'ed25519' : 'ecdsa256');
     const comment = h.input({ placeholder: 'Comment / label (e.g. your email)' });
+    const pass = passFields(h);
     const out = h.el('div', { style: 'display:flex;flex-direction:column;gap:14px' });
     const btn = h.btn('🔑 Generate key pair', () => h.busy(btn, async () => {
       out.innerHTML = '';
+      const pw = pass.get(); if (pw == null) return;
       const kp = await ALGS[alg.value].gen();
       const spki = new Uint8Array(await subtle.exportKey('spki', kp.publicKey)), p8 = new Uint8Array(await subtle.exportKey('pkcs8', kp.privateKey));
       const jpub = await subtle.exportKey('jwk', kp.publicKey), jpriv = await subtle.exportKey('jwk', kp.privateKey);
@@ -1131,17 +1149,18 @@
       const base = 'key-' + alg.value;
       const files = [
         ['Public key (PEM, SPKI)', pem('PUBLIC KEY', spki), base + '.pub.pem'],
-        ['Private key (PEM, PKCS#8)', pem('PRIVATE KEY', p8), base + '.pem'],
+        [pw ? 'Private key (PEM, encrypted PKCS#8)' : 'Private key (PEM, PKCS#8)', await pkcs8Pem(p8, pw, h), base + '.pem'],
         ['OpenSSH public key', opensshPublic(parts, c) + '\n', base + '.ssh.pub'],
-        ['OpenSSH private key', opensshPrivate(parts, c), base + '.ssh'],
+        [pw ? 'OpenSSH private key (passphrase-protected)' : 'OpenSSH private key', await opensshPrivate(parts, c, pw, h), base + '.ssh'],
         ['Public JWK', JSON.stringify(jpub, null, 2), base + '.pub.jwk.json'],
-        ['Private JWK', JSON.stringify(jpriv, null, 2), base + '.jwk.json'],
+        [pw ? 'Private JWK (NOT encrypted: JWK has no passphrase option)' : 'Private JWK', JSON.stringify(jpriv, null, 2), base + '.jwk.json'],
       ];
       out.append(h.stats([['Algorithm', ALGS[alg.value].label.split(' (')[0]], ['Key ID', kid], ['SSH fingerprint', await fingerprint(parts.pub)]]),
         h.row(h.btn('⬇️ Download all (ZIP)', () => h.saveAll(files.map(f => ({ name: f[2], data: f[1] })), base + '.zip'), 'primary')),
         ...files.map(f => keyBox(h, f[0], f[1], f[2])));
     }), 'primary');
-    root.append(h.card(h.row(h.field('Algorithm', alg), h.field('Comment', comment)), h.el('div', { style: 'height:10px' }), btn),
+    root.append(h.card(h.row(h.field('Algorithm', alg), h.field('Comment', comment)), h.el('div', { style: 'height:10px' }), pass,
+      h.el('p', { class: 'mm-muted', style: 'margin:4px 0 10px;font-size:13px' }, 'With a passphrase, the PEM and OpenSSH private keys are encrypted (AES-256). You must type the passphrase whenever you use them, and it can’t be recovered if forgotten.'), btn),
       !ed ? h.note('This browser can’t make Ed25519 keys yet, so it isn’t listed. Try a current Chrome, Edge, Firefox or Safari.', 'warn') : null,
       out, h.note('🔐 Keys are generated by your browser’s Web Crypto engine. Private keys never leave this page unless you download them. Keep them secret.', 'warn'));
   });
@@ -1151,47 +1170,53 @@
     const type = h.select([...(ed ? [['ed25519', 'Ed25519 (recommended)']] : []), ['rsa4096', 'RSA 4096-bit'], ['rsa3072', 'RSA 3072-bit'], ['ecdsa256', 'ECDSA P-256'], ['ecdsa384', 'ECDSA P-384']], ed ? 'ed25519' : 'rsa4096');
     const comment = h.input({ placeholder: 'you@example.com', value: '' });
     const fmt = h.select([['openssh', 'OpenSSH (BEGIN OPENSSH PRIVATE KEY)'], ['pkcs8', 'PKCS#8 PEM (BEGIN PRIVATE KEY)']], 'openssh');
+    const pass = passFields(h);
     const out = h.el('div', { style: 'display:flex;flex-direction:column;gap:14px' });
     const btn = h.btn('🔑 Generate SSH key', () => h.busy(btn, async () => {
       out.innerHTML = '';
+      const pw = pass.get(); if (pw == null) return;
       const kp = await ALGS[type.value].gen(); const parts = await sshParts(kp, sshType(type.value)); const c = comment.value.trim();
       const fname = type.value === 'ed25519' ? 'id_ed25519' : type.value.startsWith('rsa') ? 'id_rsa' : 'id_ecdsa';
       const pubTxt = opensshPublic(parts, c) + '\n';
-      const privTxt = fmt.value === 'openssh' ? opensshPrivate(parts, c) : pem('PRIVATE KEY', new Uint8Array(await subtle.exportKey('pkcs8', kp.privateKey)));
+      const privTxt = fmt.value === 'openssh' ? await opensshPrivate(parts, c, pw, h) : await pkcs8Pem(new Uint8Array(await subtle.exportKey('pkcs8', kp.privateKey)), pw, h);
       const fp = await fingerprint(parts.pub);
-      out.append(h.stats([['Type', parts.name], ['Fingerprint', fp]]),
+      out.append(h.stats([['Type', parts.name], ['Fingerprint', fp], ['Passphrase', pw ? 'Yes (AES-256)' : 'None']]),
         h.row(h.btn('⬇️ Download both (ZIP)', () => h.saveAll([{ name: fname, data: privTxt }, { name: fname + '.pub', data: pubTxt }], fname + '.zip'), 'primary'), h.copyBtn(pubTxt.trim(), 'Copy public key')),
-        keyBox(h, 'Public key → paste into GitHub / server', pubTxt, fname + '.pub'), keyBox(h, 'Private key → keep secret', privTxt, fname),
+        keyBox(h, 'Public key → paste into GitHub / server', pubTxt, fname + '.pub'), keyBox(h, pw ? 'Private key (passphrase-protected) → keep secret' : 'Private key → keep secret', privTxt, fname),
         h.card(h.el('h3', { class: 'mm-h3' }, 'How to use it'), h.el('ol', { style: 'margin:0;padding-left:20px;line-height:1.8' },
           h.el('li', null, 'Save both files into the ', h.el('code', null, '~/.ssh/'), ' folder.'),
           h.el('li', null, 'On Mac/Linux, lock the private key: ', h.el('code', null, `chmod 600 ~/.ssh/${fname}`)),
           h.el('li', null, 'GitHub: Settings → SSH and GPG keys → New SSH key, then paste the public key.'),
           h.el('li', null, 'Servers: add the public key line to ', h.el('code', null, '~/.ssh/authorized_keys'), '.'),
-          h.el('li', null, 'Want a passphrase on it? Run ', h.el('code', null, `ssh-keygen -p -f ~/.ssh/${fname}`), ' once it’s saved.'))));
+          pw ? h.el('li', null, 'SSH will ask for your passphrase when it uses the key (an ssh-agent can remember it for the session).') : null)));
     }), 'primary');
-    root.append(h.card(h.row(h.field('Key type', type), h.field('Comment (usually your email)', comment), h.field('Private key format', fmt)), h.el('div', { style: 'height:10px' }), btn),
-      out, h.note('ℹ️ The private key is saved without a passphrase (adding one needs ssh-keygen, see step 5). Never share the private key file.', 'warn'));
+    root.append(h.card(h.row(h.field('Key type', type), h.field('Comment (usually your email)', comment), h.field('Private key format', fmt)), h.el('div', { style: 'height:10px' }), pass,
+      h.el('p', { class: 'mm-muted', style: 'margin:4px 0 10px;font-size:13px' }, 'A passphrase encrypts the private key file (OpenSSH: AES-256 with bcrypt key stretching, like ssh-keygen; PEM: AES-256 with PBKDF2). If you forget it, the key can’t be unlocked.'), btn),
+      out, h.note('ℹ️ Never share the private key file. Without a passphrase, anyone who gets the file can use the key.', 'warn'));
   });
 
   MM.tool('rsa-key-generator', (root, h) => {
     const bits = h.select([['2048', '2048-bit (fast, common)'], ['3072', '3072-bit (recommended)'], ['4096', '4096-bit (strongest, slow)']], '3072');
     const use = h.select([['RSASSA-PKCS1-v1_5', 'Signing (RS256)'], ['RSA-PSS', 'Signing (PS256)'], ['RSA-OAEP', 'Encryption (RSA-OAEP-256)']], 'RSASSA-PKCS1-v1_5');
     const fmt = h.select([['spki', 'SPKI / PKCS#8 (BEGIN PUBLIC KEY / PRIVATE KEY)'], ['pkcs1', 'PKCS#1 (BEGIN RSA PUBLIC KEY / RSA PRIVATE KEY)']], 'spki');
+    const pass = passFields(h);
     const out = h.el('div', { style: 'display:flex;flex-direction:column;gap:14px' });
     const btn = h.btn('🔑 Generate RSA keys', () => h.busy(btn, async () => {
-      out.innerHTML = ''; const t0 = performance.now();
+      out.innerHTML = ''; const pw = pass.get(); if (pw == null) return; const t0 = performance.now();
       const kp = await rsaGen(+bits.value, use.value);
       const spki = new Uint8Array(await subtle.exportKey('spki', kp.publicKey)), p8 = new Uint8Array(await subtle.exportKey('pkcs8', kp.privateKey));
       const pub = fmt.value === 'spki' ? pem('PUBLIC KEY', spki) : pem('RSA PUBLIC KEY', spkiToPkcs1(spki));
-      const priv = fmt.value === 'spki' ? pem('PRIVATE KEY', p8) : pem('RSA PRIVATE KEY', pkcs8ToPkcs1(p8));
+      // a passphrase always uses encrypted PKCS#8 (the old PKCS#1 "Proc-Type" encryption is weak and deprecated)
+      const priv = pw ? await pkcs8Pem(p8, pw, h) : fmt.value === 'spki' ? pem('PRIVATE KEY', p8) : pem('RSA PRIVATE KEY', pkcs8ToPkcs1(p8));
       const jwk = await subtle.exportKey('jwk', kp.publicKey); delete jwk.key_ops;
       const fp = hex(new Uint8Array(await subtle.digest('SHA-256', spki))).match(/../g).join(':');
       out.append(h.stats([['Key size', bits.value + ' bits'], ['Public exponent', '65537'], ['Made in', ((performance.now() - t0) / 1000).toFixed(1) + ' s']]),
         h.field('SHA-256 fingerprint of the public key', h.out({ text: fp, style: 'font-size:12px' })),
         h.row(h.btn('⬇️ Download both (ZIP)', () => h.saveAll([{ name: 'rsa-public.pem', data: pub }, { name: 'rsa-private.pem', data: priv }, { name: 'rsa-public.jwk.json', data: JSON.stringify(jwk, null, 2) }], 'rsa-keys.zip'), 'primary')),
-        keyBox(h, 'Public key', pub, 'rsa-public.pem'), keyBox(h, 'Private key (keep secret)', priv, 'rsa-private.pem'), keyBox(h, 'Public key as JWK', JSON.stringify(jwk, null, 2), 'rsa-public.jwk.json'));
+        pw && fmt.value === 'pkcs1' ? h.note('ℹ️ Passphrase-protected private keys are saved as encrypted PKCS#8 (BEGIN ENCRYPTED PRIVATE KEY), which OpenSSL, Python, Java and Node all read. The public key is still PKCS#1.') : null,
+        keyBox(h, 'Public key', pub, 'rsa-public.pem'), keyBox(h, pw ? 'Private key (passphrase-protected, keep secret)' : 'Private key (keep secret)', priv, 'rsa-private.pem'), keyBox(h, 'Public key as JWK', JSON.stringify(jwk, null, 2), 'rsa-public.jwk.json'));
     }), 'primary');
-    root.append(h.card(h.row(h.field('Key size', bits), h.field('Used for', use), h.field('PEM format', fmt)), h.el('div', { style: 'height:10px' }), btn), out,
+    root.append(h.card(h.row(h.field('Key size', bits), h.field('Used for', use), h.field('PEM format', fmt)), h.el('div', { style: 'height:10px' }), pass, h.el('div', { style: 'height:10px' }), btn), out,
       h.note('🔐 Generated locally by Web Crypto. 4096-bit keys can take a few seconds.'));
   });
 })();

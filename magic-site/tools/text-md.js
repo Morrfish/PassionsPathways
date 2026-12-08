@@ -44,8 +44,30 @@
   };
   md.ghSlug = ghSlug;
 
+  /* Optional math: pull $$…$$ and $…$ out (outside code), typeset with KaTeX after Markdown + sanitizing.
+     Inline $ must hug its content ($x$ yes, "$5 and $10" no), so prices are left alone. */
+  md.extractMath = src => {
+    const items = [];
+    const put = (tex, display) => 'MMKATEX' + (items.push({ tex, display }) - 1) + 'X';
+    const parts = src.split(/(^[ \t]*(?:```|~~~)[^\n]*\n[\s\S]*?(?:\n[ \t]*(?:```|~~~)[ \t]*(?=\n|$)|(?![\s\S]))|`+[^`\n]*?`+)/m);
+    const out = parts.map((seg, i) => {
+      if (i % 2) return seg; // code: leave as is
+      seg = seg.replace(/(^|[^\\])\$\$([\s\S]+?)\$\$/g, (m, pre, tex) => pre + (/\n\s*\n/.test(tex) ? m.slice(pre.length) : put(tex, true)));
+      seg = seg.replace(/(^|[^\\$])\$(?![\s$])((?:\\\$|[^$\n])+?)(?<![\s\\])\$(?![\d$])/g, (m, pre, tex) => pre + put(tex, false));
+      return seg;
+    }).join('');
+    return { src: out, items };
+  };
+  md.fillMath = (html, items, katex, mode) => {
+    const one = it => { try { return katex.renderToString(it.tex.replace(/\\\$/g, '\\$'), { displayMode: it.display, throwOnError: false, strict: 'ignore', trust: false, output: mode === 'mathml' ? 'mathml' : 'htmlAndMathml' }); } catch { return esc((it.display ? '$$' : '$') + it.tex + (it.display ? '$$' : '$')); } };
+    html = html.replace(/<p>\s*MMKATEX(\d+)X\s*<\/p>/g, (m, n) => items[n] && items[n].display ? `<div class="mdk">${one(items[n])}</div>` : m);
+    return html.replace(/MMKATEX(\d+)X/g, (m, n) => items[n] ? (items[n].display ? `<span class="mdk">${one(items[n])}</span>` : one(items[n])) : m);
+  };
+
   md.render = async (h, src, opts = {}) => {
     const marked = await h.vendor('marked');
+    let math = null, katex = null;
+    if (opts.math) { katex = await T.loadKatex(h); if (katex) { math = md.extractMath(src); src = math.src; } }
     const raw = marked.parse(src, { gfm: true, breaks: !!opts.breaks, async: false });
     let html = md.sanitize(raw);
     if (opts.ids !== false) {
@@ -54,14 +76,25 @@
       doc.body.querySelectorAll('h1,h2,h3,h4,h5,h6').forEach(x => { if (!x.id) x.id = ghSlug(x.textContent, used); });
       html = doc.body.innerHTML;
     }
+    if (math && math.items.length) html = md.fillMath(html, math.items, katex, opts.math);
     return html;
   };
+  /** checkbox for the KaTeX math option, remembered in this browser (off by default: $ is common in prices) */
+  md.mathToggle = h => {
+    let on = false; try { on = localStorage.getItem('mm-md-math') === '1'; } catch {}
+    const c = h.check('Math with $…$ (KaTeX)', on);
+    c.title = 'Typeset $x^2$ and $$display$$ math. Off by default so dollar amounts stay as text.';
+    c.input.addEventListener('change', () => { try { localStorage.setItem('mm-md-math', c.input.checked ? '1' : '0'); } catch {} });
+    return c;
+  };
+  // saved / printed pages: math as MathML so the file needs no fonts; KaTeX HTML needs its stylesheet
+  const MATH_CSS = '.mdk{display:block;text-align:center;margin:1em 0;overflow-x:auto}math[display=block]{margin:.2em 0}';
 
   const DOC_CSS = `body{font:16px/1.65 system-ui,-apple-system,'Segoe UI',sans-serif;max-width:820px;margin:40px auto;padding:0 20px;color:#1f1f29}
 h1,h2{border-bottom:1px solid #ddd;padding-bottom:.2em}pre{background:#f5f3fa;padding:12px;border-radius:8px;overflow:auto}
 code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.9em;background:#f5f3fa;padding:.1em .3em;border-radius:4px}pre code{background:none;padding:0}
 blockquote{margin:0 0 1em;padding:.2em 1em;border-left:4px solid #e0b000;background:#fffbea}table{border-collapse:collapse}th,td{border:1px solid #ccc;padding:5px 10px}th{background:#f4f0ff}img{max-width:100%}`;
-  md.fullDoc = (body, title = 'Document') => `<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>${esc(title)}</title>\n<style>\n${DOC_CSS}\n</style>\n</head>\n<body>\n${body}\n</body>\n</html>\n`;
+  md.fullDoc = (body, title = 'Document', math = false) => `<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>${esc(title)}</title>\n<style>\n${DOC_CSS}${math ? '\n' + MATH_CSS : ''}\n</style>\n</head>\n<body>\n${body}\n</body>\n</html>\n`;
   const titleOf = src => { const m = src.match(/^#{1,2}\s+(.+)$/m); return m ? m[1].replace(/[*_`#[\]]/g, '').trim() : 'Document'; };
 
   const SAMPLE_MD = `# My Science Report 🔬
@@ -99,17 +132,19 @@ console.log('Hello, world!');
     ta.value = saved ?? SAMPLE_MD;
     const prev = h.el('div', { class: 'tx-md tx-pane mm-card', style: 'box-shadow:none' });
     const info = h.el('span', { class: 'mm-muted', style: 'font-size:13px' });
-    const breaks = h.check('Line breaks as typed', false);
-    let html = '';
+    const breaks = h.check('Line breaks as typed', false), mathOn = md.mathToggle(h);
+    let html = '', exportHtml = '';
     const run = async () => {
-      html = await md.render(h, ta.value, { breaks: breaks.input.checked });
+      const m = mathOn.input.checked;
+      html = await md.render(h, ta.value, { breaks: breaks.input.checked, math: m ? 'html' : null });
+      exportHtml = m ? await md.render(h, ta.value, { breaks: breaks.input.checked, math: 'mathml' }) : html;
       prev.innerHTML = html;
       const w = T.wordsOf(ta.value).length; info.textContent = `${w} words · ${ta.value.length} characters · saved in this browser`;
       try { localStorage.setItem(KEY, ta.value); } catch {}
     };
     const deb = h.debounce(run, 150);
     ta.addEventListener('input', deb);
-    breaks.input.addEventListener('change', run);
+    breaks.input.addEventListener('change', run); mathOn.input.addEventListener('change', run);
     const wrap = (before, after = before, ph = 'text') => {
       const s = ta.selectionStart, e = ta.selectionEnd, sel = ta.value.slice(s, e) || ph;
       ta.setRangeText(before + sel + after, s, e, 'select');
@@ -141,8 +176,8 @@ console.log('Hello, world!');
       h.el('div', { class: 'mm-row', style: 'margin-top:10px;align-items:center' },
         T.openBtn(h, t => { ta.value = t; run(); }, '.md,.markdown,.txt,text/*'),
         h.downloadBtn(() => ta.value, () => name() + '.md', '💾 Save .md', 'text/markdown'),
-        h.downloadBtn(() => md.fullDoc(html, titleOf(ta.value)), () => name() + '.html', '🌐 Save .html', 'text/html'),
-        h.copyBtn(() => html, 'Copy HTML'), breaks,
+        h.downloadBtn(() => md.fullDoc(exportHtml, titleOf(ta.value), exportHtml !== html), () => name() + '.html', '🌐 Save .html', 'text/html'),
+        h.copyBtn(() => exportHtml, 'Copy HTML'), breaks, mathOn,
         h.btn('New', () => { if (!ta.value || confirm('Start a new empty document? Your current text will be cleared.')) { ta.value = ''; run(); ta.focus(); } }, 'danger'), info)),
       h.note('🔒 Your document is saved only in this browser. The preview is sanitized: scripts and event handlers are removed.'));
     await run();
@@ -154,16 +189,22 @@ console.log('Hello, world!');
     const prev = h.el('div', { class: 'tx-md' });
     const ta = h.textarea({ rows: 8, placeholder: 'Paste Markdown here, or drop a .md file above' });
     ta.value = SAMPLE_MD;
-    let html = '', fname = 'document';
-    const run = async () => { html = await md.render(h, ta.value); prev.innerHTML = html || '<p class="mm-muted">Nothing to show yet.</p>'; };
+    let html = '', exportHtml = '', fname = 'document';
+    const mathOn = md.mathToggle(h);
+    const run = async () => {
+      const m = mathOn.input.checked;
+      html = await md.render(h, ta.value, { math: m ? 'html' : null }); exportHtml = m ? await md.render(h, ta.value, { math: 'mathml' }) : html;
+      prev.innerHTML = html || '<p class="mm-muted">Nothing to show yet.</p>';
+    };
+    mathOn.input.addEventListener('change', run);
     const drop = h.drop({ accept: '.md,.markdown,.txt,text/markdown,text/plain', label: 'Drop a Markdown file', onFiles: async ([f]) => { ta.value = await f.text(); fname = h.baseName(f.name); src.open = false; await run(); h.toast('Opened ' + f.name); } });
     const src = h.el('details', null, h.el('summary', { style: 'cursor:pointer;font-weight:700' }, '✏️ Edit the Markdown source'), ta);
     ta.addEventListener('input', h.debounce(run, 150));
     const printBtn = h.btn('🖨 Print / Save as PDF', () => {
       const w = window.open('', '_blank'); if (!w) return h.toast('Allow pop-ups to print', 'err');
-      w.document.write(md.fullDoc(html, fname)); w.document.close(); setTimeout(() => w.print(), 300);
+      w.document.write(md.fullDoc(exportHtml, fname, exportHtml !== html)); w.document.close(); setTimeout(() => w.print(), 300);
     });
-    root.append(drop, h.card(src), h.el('div', { class: 'mm-row' }, h.downloadBtn(() => md.fullDoc(html, fname), () => fname + '.html', '🌐 Save as .html', 'text/html'), printBtn, h.copyBtn(() => html, 'Copy HTML')),
+    root.append(drop, h.card(src), h.el('div', { class: 'mm-row', style: 'align-items:center' }, h.downloadBtn(() => md.fullDoc(exportHtml, fname, exportHtml !== html), () => fname + '.html', '🌐 Save as .html', 'text/html'), printBtn, h.copyBtn(() => exportHtml, 'Copy HTML'), mathOn),
       h.el('div', { class: 'mm-card', style: 'padding:28px 34px' }, prev));
     await run();
   };

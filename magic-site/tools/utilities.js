@@ -235,6 +235,52 @@
     };
   }
 
+  /* Background-proof timing for timers. Browsers slow down setInterval in hidden tabs (in Chrome, to once a
+     minute after a while), so the end-of-time wake-up and a 1 s tick also come from a tiny Web Worker, whose
+     timers are not throttled that way. All times are still computed from Date.now()/performance.now(). */
+  function bgClock(onTick, onAt) {
+    let w = null, to = 0, iv = 0;
+    try {
+      const url = URL.createObjectURL(new Blob(['let t=0,i=0;onmessage=e=>{const m=e.data;if("at" in m){clearTimeout(t);if(m.at>=0)t=setTimeout(()=>postMessage("at"),m.at)}if("every" in m){clearInterval(i);if(m.every>0)i=setInterval(()=>postMessage("tick"),m.every)}}'], { type: 'text/javascript' }));
+      w = new Worker(url); URL.revokeObjectURL(url);
+      w.onmessage = e => { if (e.data === 'at') onAt && onAt(); else onTick && onTick(); };
+    } catch { w = null; }
+    return {
+      // wake up at a Date.now() time; a negative value cancels the wake-up
+      at: when => { const d = when < 0 ? -1 : Math.max(0, when - Date.now()); if (w) w.postMessage({ at: d }); else { clearTimeout(to); if (d >= 0) to = setTimeout(() => onAt && onAt(), d); } },
+      every: ms => { if (w) w.postMessage({ every: ms }); else { clearInterval(iv); if (ms > 0) iv = setInterval(() => onTick && onTick(), ms); } },
+      stop: () => { if (w) w.postMessage({ at: -1, every: 0 }); clearTimeout(to); clearInterval(iv); },
+      close() { this.stop(); if (w) w.terminate(); w = null; },
+    };
+  }
+
+  /* "Alert me with a notification" option shared by timers. Permission is asked only when the box is ticked. */
+  function notifier(tag, label = '🔔 Alert me with a notification') {
+    const can = 'Notification' in window && window.isSecureContext !== false;
+    const key = 'notify-timers'; // one choice shared by all timer tools
+    const c = H.check(label, can && store.get(key, false) && Notification.permission === 'granted');
+    const hint = el('small', { class: 'mm-muted', style: 'display:block;margin-top:2px' }, can
+      ? 'Pops up even when you are in another tab or app. Keep this tab open (it can sit in the background): a closed tab can’t alert you.'
+      : 'This browser can’t show notifications here, so use the sound and the tab title instead.');
+    if (!can) c.input.disabled = true;
+    c.input.addEventListener('change', async () => {
+      if (!c.input.checked) { store.set(key, false); return; }
+      let p = Notification.permission;
+      if (p === 'default') { try { p = await Notification.requestPermission(); } catch { p = 'denied'; } }
+      if (p !== 'granted') { c.input.checked = false; H.toast('Notifications are blocked for this site. Allow them in your browser’s site settings, then tick the box again.', 'err'); }
+      store.set(key, c.input.checked);
+    });
+    return {
+      el: el('div', null, c, hint),
+      get on() { return can && c.input.checked && Notification.permission === 'granted'; },
+      fire(title, body) {
+        if (!this.on) return false;
+        try { const n = new Notification(title, { body, tag: 'mm-' + tag, requireInteraction: true }); n.onclick = () => { try { window.focus(); } catch {} n.close(); }; return true; }
+        catch { return false; } // e.g. Android Chrome only allows notifications from a service worker
+      },
+    };
+  }
+
   /* date helpers (local calendar dates as Y-M-D) */
   const ymd = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
   const parseYMD = s => { const m = /^(\d{1,6})-(\d{1,2})-(\d{1,2})$/.exec(String(s).trim()); if (!m) return null; const d = new Date(+m[1], +m[2] - 1, +m[3]); d.setFullYear(+m[1]); return isNaN(d) ? null : d; };
@@ -1708,10 +1754,17 @@
     const saved = store.get('countdown', null);
     const name = H.input({ value: saved?.name || presets[0][0] }), when = H.input({ type: 'datetime-local', step: 1, value: saved?.when || localDT(presets[0][1]) });
     const tiles = el('div', { class: 'mm-stats', style: 'grid-template-columns:repeat(4,1fr)' }), title = el('div', { class: 'ut-hero' }), sub = el('p', { class: 'mm-muted', style: 'text-align:center;margin:0' });
-    const oldTitle = document.title;
+    const oldTitle = document.title, notify = notifier('countdown'), bp = beeper();
+    let armedFor = null; // the target time we are waiting for while this page is open
+    const bg = bgClock(() => document.hidden && tick(), () => tick());
     const tick = () => {
-      const p = parseLocalDT(when.value); if (!p) { title.textContent = 'Pick a date'; tiles.innerHTML = ''; return; }
+      const p = parseLocalDT(when.value); if (!p) { title.textContent = 'Pick a date'; tiles.innerHTML = ''; armedFor = null; bg.at(-1); return; }
       const t = new Date(p[0], p[1] - 1, p[2], p[3], p[4], p[5]), ms = t - Date.now(), past = ms < 0;
+      if (!past && armedFor !== +t) { armedFor = +t; bg.at(+t); }
+      if (past && armedFor === +t) { // it just happened while the page was open
+        armedFor = null; bp.chime(); H.toast('🎉 ' + (name.value || 'Countdown') + ' is here!');
+        notify.fire('🎉 ' + (name.value || 'Countdown') + ' is here!', 'The countdown reached ' + t.toLocaleString());
+      }
       let s = Math.floor(Math.abs(ms) / 1000); const d = Math.floor(s / 86400); s %= 86400; const hh = Math.floor(s / 3600); s %= 3600; const mm = Math.floor(s / 60); s %= 60;
       title.textContent = (past ? '🎉 ' : '⏳ ') + (name.value || 'Countdown');
       sub.textContent = (past ? 'Time since ' : 'Until ') + longDate(t) + ', ' + t.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
@@ -1721,9 +1774,9 @@
     };
     const save = () => { store.set('countdown', { name: name.value, when: when.value }); tick(); };
     name.addEventListener('input', save); when.addEventListener('input', save);
-    root.append(card(title, tiles, sub), card(H.row(H.field('Event name', name), H.field('Date and time', when)), el('div', { class: 'ut-btns' }, el('span', { class: 'mm-muted' }, 'Quick picks: '), presets.map(([n, d]) => H.btn(n, () => { name.value = n; when.value = localDT(d); save(); }, 'small'))), el('p', { class: 'mm-muted', style: 'margin:0' }, 'Your countdown is saved in this browser. The tab title shows the time left too.')));
-    tick(); const iv = setInterval(tick, 1000);
-    return () => { clearInterval(iv); document.title = oldTitle; };
+    root.append(card(title, tiles, sub), card(H.row(H.field('Event name', name), H.field('Date and time', when)), el('div', { class: 'ut-btns' }, el('span', { class: 'mm-muted' }, 'Quick picks: '), presets.map(([n, d]) => H.btn(n, () => { name.value = n; when.value = localDT(d); save(); }, 'small'))), notify.el, el('p', { class: 'mm-muted', style: 'margin:0' }, 'Your countdown is saved in this browser. The tab title shows the time left too, and a chime plays when it reaches zero while this page is open.')));
+    tick(); const iv = setInterval(tick, 1000); bg.every(1000);
+    return () => { clearInterval(iv); bg.close(); bp.close(); document.title = oldTitle; };
   });
 
   /* duration text parser: 1h 30m, 2:20:00, 45m, PT1H30M, 1.5 hours, -10m */
@@ -2483,15 +2536,27 @@
   }
 
   MM.tool('stopwatch', root => {
-    let start = 0, acc = 0, running = false, raf = 0, laps = [];
-    const oldTitle = document.title;
+    let start = 0, acc = 0, running = false, raf = 0, laps = [], alerted = false;
+    const oldTitle = document.title, bp = beeper(), notify = notifier('stopwatch');
+    // optional target: beep + notification when the stopwatch reaches it
+    const target = H.input({ placeholder: 'e.g. 5:00 or 90 (seconds)', value: store.get('sw-target', ''), style: 'max-width:190px' });
+    const targetMs = () => { const v = target.value.trim(); if (!v) return 0; const p = v.split(':').map(Number); if (p.some(x => !isFinite(x) || x < 0)) return 0; return (p.length === 3 ? p[0] * 3600 + p[1] * 60 + p[2] : p.length === 2 ? p[0] * 60 + p[1] : p[0]) * 1000; };
+    const checkTarget = () => {
+      const t = targetMs(); if (!t || alerted || !running || elapsed() < t) return;
+      alerted = true; bp.alarm(); if (navigator.vibrate) navigator.vibrate([300, 150, 300]);
+      notify.fire('⏱ Stopwatch reached ' + clockTxt(t, false), 'Your target time is up.');
+      H.toast('⏱ Target reached: ' + clockTxt(t, false));
+    };
+    const bg = bgClock(() => { if (running && document.hidden) { document.title = '⏱ ' + clockTxt(elapsed(), false); checkTarget(); } }, checkTarget);
+    const armBg = () => { const t = targetMs(); if (running) { bg.every(1000); if (t && !alerted) bg.at(Date.now() + Math.max(0, t - elapsed())); } else bg.stop(); };
+    target.addEventListener('input', () => { store.set('sw-target', target.value); alerted = alerted && targetMs() > 0 && targetMs() <= elapsed(); armBg(); });
     const big = el('div', { class: 'ut-big', style: 'font-size:clamp(44px,12vw,96px)' }, '00:00.00');
     const lapBox = el('div');
     const elapsed = () => acc + (running ? performance.now() - start : 0);
-    const frame = () => { const e = elapsed(); big.textContent = clockTxt(e); if (running) { document.title = '⏱ ' + clockTxt(e, false); raf = requestAnimationFrame(frame); } };
-    const startStop = () => { if (running) { acc += performance.now() - start; running = false; cancelAnimationFrame(raf); frame(); document.title = '⏸ ' + clockTxt(acc, false); } else { start = performance.now(); running = true; frame(); } paint(); };
+    const frame = () => { const e = elapsed(); big.textContent = clockTxt(e); if (running) { document.title = '⏱ ' + clockTxt(e, false); checkTarget(); raf = requestAnimationFrame(frame); } };
+    const startStop = () => { bp.unlock(); if (running) { acc += performance.now() - start; running = false; cancelAnimationFrame(raf); frame(); document.title = '⏸ ' + clockTxt(acc, false); } else { start = performance.now(); running = true; frame(); } armBg(); paint(); };
     const lap = () => { if (!running && !acc) return; const e = elapsed(), prev = laps.length ? laps[laps.length - 1].total : 0; laps.push({ total: e, lap: e - prev }); drawLaps(); };
-    const reset = () => { running = false; cancelAnimationFrame(raf); acc = 0; laps = []; big.textContent = clockTxt(0); document.title = oldTitle; drawLaps(); paint(); };
+    const reset = () => { running = false; alerted = false; bg.stop(); cancelAnimationFrame(raf); acc = 0; laps = []; big.textContent = clockTxt(0); document.title = oldTitle; drawLaps(); paint(); };
     const drawLaps = () => {
       lapBox.innerHTML = ''; if (!laps.length) return;
       const ls = laps.map(l => l.lap), best = Math.min(...ls), worst = Math.max(...ls);
@@ -2505,13 +2570,15 @@
     [bStart, bLap, bReset].forEach(b => (b.style.cssText = 'min-width:110px;font-size:18px;padding:12px 18px'));
     const onKey = e => { if (isTyping(e) || e.ctrlKey || e.metaKey) return; if (e.code === 'Space') { e.preventDefault(); startStop(); } else if (e.key === 'l' || e.key === 'L') lap(); else if (e.key === 'r' || e.key === 'R') reset(); };
     document.addEventListener('keydown', onKey);
-    root.append(card(big, el('div', { class: 'ut-btns', style: 'justify-content:center' }, bStart, bLap, bReset), el('p', { class: 'mm-muted', style: 'text-align:center;margin:0' }, 'Keys: Space = start/stop · L = lap · R = reset. Keeps time even if you switch tabs.')), lapBox);
+    root.append(card(big, el('div', { class: 'ut-btns', style: 'justify-content:center' }, bStart, bLap, bReset), el('p', { class: 'mm-muted', style: 'text-align:center;margin:0' }, 'Keys: Space = start/stop · L = lap · R = reset. Keeps time even if you switch tabs.')),
+      card(H.row(H.field('Alert me at (optional)', target, 'Beeps once the stopwatch reaches this time.')), notify.el), lapBox);
     paint();
-    return () => { cancelAnimationFrame(raf); document.removeEventListener('keydown', onKey); document.title = oldTitle; };
+    return () => { cancelAnimationFrame(raf); bg.close(); bp.close(); document.removeEventListener('keydown', onKey); document.title = oldTitle; };
   });
 
   MM.tool('timer', root => {
-    const bp = beeper(), oldTitle = document.title;
+    const bp = beeper(), oldTitle = document.title, notify = notifier('timer');
+    const bg = bgClock(() => { if (running && document.hidden) tick(); }, () => { if (running) tick(); });
     let total = store.get('timer-last', 5 * 60e3), endAt = 0, left = total, running = false, iv = 0, ringing = 0;
     const hIn = H.num({ value: Math.floor(total / 3600e3), min: 0, max: 99, step: 1 }), mIn = H.num({ value: Math.floor(total % 3600e3 / 60e3), min: 0, max: 59, step: 1 }), sIn = H.num({ value: Math.floor(total % 60e3 / 1e3), min: 0, max: 59, step: 1 });
     const label = H.input({ placeholder: 'What is this timer for? (optional)', value: store.get('timer-label', '') });
@@ -2522,23 +2589,23 @@
     const tick = () => {
       left = Math.max(0, endAt - Date.now()); draw();
       document.title = (left ? '⏳ ' : '🔔 ') + clockTxt(Math.ceil(left / 1000) * 1000, false) + (label.value ? ' · ' + label.value : '');
-      if (!left) { clearInterval(iv); iv = 0; running = false; status.textContent = '🔔 Time is up!'; paint(); alarm(); }
+      if (!left) { clearInterval(iv); iv = 0; running = false; bg.stop(); status.textContent = '🔔 Time is up!'; paint(); alarm(); notify.fire('⏰ Time is up!', (label.value ? label.value + ' · ' : '') + clockTxt(total, false) + ' timer finished'); }
     };
     const alarm = () => { let n = 0; const go = () => { if (sound.input.checked) bp.alarm(); if (++n >= 6) stopAlarm(); }; go(); ringing = setInterval(go, 1500); stopBtn.hidden = false; if (navigator.vibrate) navigator.vibrate([300, 150, 300]); };
     const stopAlarm = () => { clearInterval(ringing); ringing = 0; stopBtn.hidden = true; };
     const startPause = () => {
       bp.unlock(); stopAlarm();
-      if (running) { clearInterval(iv); iv = 0; running = false; left = Math.max(0, endAt - Date.now()); status.textContent = 'Paused'; document.title = '⏸ ' + clockTxt(left, false); }
+      if (running) { clearInterval(iv); iv = 0; running = false; bg.stop(); left = Math.max(0, endAt - Date.now()); status.textContent = 'Paused'; document.title = '⏸ ' + clockTxt(left, false); }
       else {
         if (!left || left === total) { total = readInputs(); left = total; if (!total) return H.toast('Set a time first', 'err'); store.set('timer-last', total); }
-        endAt = Date.now() + left; running = true; status.textContent = ''; iv = setInterval(tick, 200); tick();
+        endAt = Date.now() + left; running = true; status.textContent = ''; iv = setInterval(tick, 200); bg.at(endAt); bg.every(1000); tick();
       }
       paint(); draw();
     };
-    const reset = () => { clearInterval(iv); iv = 0; running = false; stopAlarm(); total = readInputs(); left = total; status.textContent = ''; document.title = oldTitle; paint(); draw(); };
+    const reset = () => { clearInterval(iv); iv = 0; running = false; bg.stop(); stopAlarm(); total = readInputs(); left = total; status.textContent = ''; document.title = oldTitle; paint(); draw(); };
     const preset = m => { hIn.value = Math.floor(m / 60); mIn.value = m % 60; sIn.value = 0; reset(); };
     const bStart = H.btn('Start', startPause, 'primary'), bReset = H.btn('Reset', reset, 'danger'), stopBtn = H.btn('🔕 Stop alarm', stopAlarm, 'teal'); stopBtn.hidden = true;
-    const add = H.btn('+1 min', () => { if (running) { endAt += 60e3; total += 60e3; tick(); } else if (left && left !== total) { left += 60e3; total += 60e3; draw(); } else { const t = readInputs() + 60e3; hIn.value = Math.floor(t / 3600e3); mIn.value = Math.floor(t % 3600e3 / 60e3); sIn.value = Math.floor(t % 60e3 / 1e3); reset(); } }, 'small');
+    const add = H.btn('+1 min', () => { if (running) { endAt += 60e3; total += 60e3; bg.at(endAt); tick(); } else if (left && left !== total) { left += 60e3; total += 60e3; draw(); } else { const t = readInputs() + 60e3; hIn.value = Math.floor(t / 3600e3); mIn.value = Math.floor(t % 3600e3 / 60e3); sIn.value = Math.floor(t % 60e3 / 1e3); reset(); } }, 'small');
     const paint = () => { bStart.textContent = running ? 'Pause' : left && left !== total ? 'Resume' : 'Start'; [hIn, mIn, sIn].forEach(i => (i.disabled = running)); };
     [hIn, mIn, sIn].forEach(i => i.addEventListener('input', () => { if (!running) { total = readInputs(); left = total; draw(); } }));
     label.addEventListener('input', () => { store.set('timer-label', label.value); draw(); });
@@ -2546,14 +2613,15 @@
     const onKey = e => { if (isTyping(e) || e.ctrlKey || e.metaKey) return; if (e.code === 'Space') { e.preventDefault(); startPause(); } else if (e.key === 'r' || e.key === 'R') reset(); };
     document.addEventListener('keydown', onKey);
     root.append(H.grid(card(face, status, el('div', { class: 'ut-btns', style: 'justify-content:center' }, bStart, bReset, stopBtn, add)),
-      card(H.row(H.field('Hours', hIn), H.field('Minutes', mIn), H.field('Seconds', sIn)), H.field('Label', label), el('div', { class: 'ut-btns' }, el('span', { class: 'mm-muted' }, 'Quick:'), [1, 2, 3, 5, 10, 15, 20, 30, 45, 60].map(m => H.btn(m < 60 ? m + ' min' : '1 hour', () => preset(m), 'small'))), sound,
+      card(H.row(H.field('Hours', hIn), H.field('Minutes', mIn), H.field('Seconds', sIn)), H.field('Label', label), el('div', { class: 'ut-btns' }, el('span', { class: 'mm-muted' }, 'Quick:'), [1, 2, 3, 5, 10, 15, 20, 30, 45, 60].map(m => H.btn(m < 60 ? m + ' min' : '1 hour', () => preset(m), 'small'))), sound, notify.el,
         el('p', { class: 'mm-muted', style: 'margin:0' }, 'Space = start/pause, R = reset. The tab title shows the time left, and the alarm beeps when it ends. Keep this tab open.'))));
     reset();
-    return () => { clearInterval(iv); stopAlarm(); bp.close(); document.removeEventListener('keydown', onKey); document.title = oldTitle; };
+    return () => { clearInterval(iv); bg.close(); stopAlarm(); bp.close(); document.removeEventListener('keydown', onKey); document.title = oldTitle; };
   });
 
   MM.tool('pomodoro-timer', root => {
-    const bp = beeper(), oldTitle = document.title;
+    const bp = beeper(), oldTitle = document.title, notify = notifier('pomodoro');
+    const bg = bgClock(() => { if (running && document.hidden) tick(); }, () => { if (running) tick(); });
     const cfg = store.get('pomo', { focus: 25, short: 5, long: 15, every: 4, auto: false, sound: true });
     const MODES = { focus: ['🍅 Focus', 'var(--coral)'], short: ['☕ Short break', 'var(--teal)'], long: ['🌴 Long break', 'var(--purple-l)'] };
     let mode = 'focus', left = cfg.focus * 60e3, endAt = 0, running = false, iv = 0, done = store.get('pomo-done-' + today(), 0), round = 0;
@@ -2567,16 +2635,17 @@
       tabs.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.m === mode));
       bStart.textContent = running ? 'Pause' : left < dur() ? 'Resume' : 'Start';
     };
-    const setMode = (m, autostart) => { clearInterval(iv); iv = 0; running = false; mode = m; left = dur(); if (autostart) start(); else { document.title = oldTitle; draw(); } };
+    const setMode = (m, autostart) => { clearInterval(iv); iv = 0; running = false; bg.stop(); mode = m; left = dur(); if (autostart) start(); else { document.title = oldTitle; draw(); } };
     const finish = () => {
-      clearInterval(iv); iv = 0; running = false;
+      clearInterval(iv); iv = 0; running = false; bg.stop();
       if (cfg.sound) bp.chime();
+      notify.fire(mode === 'focus' ? '🍅 Focus round done!' : '☕ Break is over', mode === 'focus' ? 'Time for a break' + (task.value ? ' from: ' + task.value : '') + '.' : 'Ready to focus again?' + (cfg.auto ? ' The next round has started.' : ''));
       if (mode === 'focus') { done++; round++; store.set('pomo-done-' + today(), done); H.toast('🍅 Focus round done! Time for a break.'); setMode(round % cfg.every === 0 ? 'long' : 'short', cfg.auto); }
       else { H.toast('Break over. Ready to focus?'); setMode('focus', cfg.auto); }
     };
     const tick = () => { left = Math.max(0, endAt - Date.now()); document.title = `${clockTxt(Math.ceil(left / 1000) * 1000, false)} ${mode === 'focus' ? '🍅' : '☕'} ${MODES[mode][0].slice(2)}`; draw(); if (!left) finish(); };
-    const start = () => { bp.unlock(); endAt = Date.now() + left; running = true; iv = setInterval(tick, 250); tick(); };
-    const toggle = () => { if (running) { clearInterval(iv); iv = 0; running = false; left = Math.max(0, endAt - Date.now()); document.title = '⏸ ' + clockTxt(left, false); draw(); } else start(); };
+    const start = () => { bp.unlock(); endAt = Date.now() + left; running = true; iv = setInterval(tick, 250); bg.at(endAt); bg.every(1000); tick(); };
+    const toggle = () => { if (running) { clearInterval(iv); iv = 0; running = false; bg.stop(); left = Math.max(0, endAt - Date.now()); document.title = '⏸ ' + clockTxt(left, false); draw(); } else start(); };
     const bStart = H.btn('Start', toggle, 'primary'), bSkip = H.btn('Skip ⏭', () => { left = 0; endAt = Date.now(); if (!running) { running = true; } tick(); }), bReset = H.btn('Reset', () => setMode(mode), 'danger');
     [bStart, bSkip, bReset].forEach(b => (b.style.cssText = 'min-width:100px;font-size:18px;padding:12px 18px'));
     Object.entries(MODES).forEach(([m, [l]]) => { const b = H.btn(l, () => setMode(m), 'small'); b.dataset.m = m; tabs.append(b); });
@@ -2588,10 +2657,10 @@
     const onKey = e => { if (isTyping(e) || e.ctrlKey || e.metaKey) return; if (e.code === 'Space') { e.preventDefault(); toggle(); } };
     document.addEventListener('keydown', onKey);
     root.append(H.grid(card(tabs, face, info, el('div', { class: 'ut-btns', style: 'justify-content:center' }, bStart, bSkip, bReset)),
-      card(H.field('Task', task), H.row(num('focus', 'Focus (min)', 180), num('short', 'Short break (min)', 60), num('long', 'Long break (min)', 120), num('every', 'Long break after', 12)), auto, snd, btns(H.btn('Test sound', () => bp.chime(), 'small'), H.btn('Reset today\'s count', () => { done = 0; round = 0; store.set('pomo-done-' + today(), 0); draw(); }, 'small')),
+      card(H.field('Task', task), H.row(num('focus', 'Focus (min)', 180), num('short', 'Short break (min)', 60), num('long', 'Long break (min)', 120), num('every', 'Long break after', 12)), auto, snd, notify.el, btns(H.btn('Test sound', () => bp.chime(), 'small'), H.btn('Reset today\'s count', () => { done = 0; round = 0; store.set('pomo-done-' + today(), 0); draw(); }, 'small')),
         el('p', { class: 'mm-muted', style: 'margin:0' }, 'Work in short focused rounds with breaks in between. Space = start/pause. Keep this tab open; the title shows the time left.'))));
     draw();
-    return () => { clearInterval(iv); bp.close(); document.removeEventListener('keydown', onKey); document.title = oldTitle; };
+    return () => { clearInterval(iv); bg.close(); bp.close(); document.removeEventListener('keydown', onKey); document.title = oldTitle; };
   });
 
 })();

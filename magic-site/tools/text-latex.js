@@ -342,8 +342,23 @@
     return parts;
   }
 
-  T.latexToHtml = src => {
-    const st = { math: [], errors: [], eq: 0, sec: [0, 0, 0], foot: [], title: null, author: null, date: null };
+  /* KaTeX path: returns HTML or null when KaTeX rejects the input (then the MathML renderer is used). */
+  const stripEnvs = t => { let prev; do { prev = t; t = t.replace(/\\begin\{([a-zA-Z*]+)\}(?:(?!\\begin\{)[\s\S])*?\\end\{\1\}/g, ' '); } while (t !== prev); return t.replace(/\{[^{}]*\}/g, ' '); };
+  function katexRender(kx, tex, display, align, mode, macros) {
+    let t = tex.replace(/\\label\s*\{[^}]*\}|\\nonumber\b|\\notag\b/g, '');
+    if (display) {
+      const top = stripEnvs(t);
+      if (align || /(^|[^\\])&/.test(top)) t = '\\begin{aligned}' + t + '\\end{aligned}';
+      else if (/\\\\/.test(top)) t = '\\begin{gathered}' + t + '\\end{gathered}';
+    }
+    try { return kx.renderToString(t, { displayMode: display, throwOnError: true, strict: 'ignore', trust: false, output: mode === 'mathml' ? 'mathml' : 'htmlAndMathml', macros, globalGroup: true, maxExpand: 2000 }); }
+    catch (e) { return null; }
+  }
+
+  /** opts.katex: 'html' (KaTeX with its fonts), 'mathml' (KaTeX to plain MathML, for saved files), or off */
+  T.latexToHtml = (src, opts = {}) => {
+    const kx = opts.katex && window.katex ? window.katex : null, macros = {};
+    const st = { math: [], errors: [], eq: 0, sec: [0, 0, 0], foot: [], title: null, author: null, date: null, katex: 0, fallback: 0 };
     const keep = html => '\u0001' + (st.math.push(html) - 1) + '\u0002';
     let s = src.replace(/\r\n?/g, '\n');
     // verbatim first
@@ -355,15 +370,25 @@
     // preamble
     const grab = cmd => { const re = new RegExp('\\\\' + cmd + '\\s*(?:\\[[^\\]]*\\])?\\s*\\{'); const m = s.match(re); if (!m) return null; const [g] = readGroup(s, m.index + m[0].length - 1); return g; };
     st.title = grab('title'); st.author = grab('author'); st.date = grab('date');
+    // \newcommand macros (preamble or body) become KaTeX macros
+    if (kx) s.replace(/\\(?:re)?newcommand\s*\{?\s*(\\[a-zA-Z]+)\s*\}?\s*(?:\[(\d)\])?\s*\{/g, (m, name, n, off) => { const [body] = readGroup(s, off + m.length - 1); macros[name] = body; return m; });
     const bd = s.match(/\\begin\{document\}([\s\S]*?)(?:\\end\{document\}|$)/);
     if (bd) s = bd[1];
     else s = s.replace(/\\(documentclass|usepackage)(\[[^\]]*\])?\{[^}]*\}/g, '').replace(/\\(title|author|date)\s*\{[^}]*\}/g, '');
     const renderMath = (tex, display, numbered, align) => {
-      const r = T.texToMathML(tex, display, { align });
-      r.errors.forEach(e => st.errors.push(e + ' in: ' + tex.trim().slice(0, 40)));
-      if (!display) return keep(r.html);
-      const num = numbered ? `<span class="tex-eqno" style="float:right">(${++st.eq})</span>` : '';
-      return keep(`<div class="tex-disp">${num}${r.html}</div>`);
+      const tag = (tex.match(/\\tag\*?\s*\{([^}]*)\}/) || [])[1];
+      if (tag != null) tex = tex.replace(/\\tag\*?\s*\{[^}]*\}/g, '');
+      let out = kx ? katexRender(kx, tex, display, align, opts.katex, macros) : null;
+      if (out) st.katex++;
+      else {
+        if (kx) st.fallback++;
+        const r = T.texToMathML(tex, display, { align });
+        r.errors.forEach(e => st.errors.push(e + ' in: ' + tex.trim().slice(0, 40)));
+        out = r.html;
+      }
+      if (!display) return keep(out);
+      const num = tag != null ? `<span class="tex-eqno" style="float:right">(${esc(tag)})</span>` : numbered ? `<span class="tex-eqno" style="float:right">(${++st.eq})</span>` : '';
+      return keep(`<div class="tex-disp${kx ? ' kx' : ''}">${num}${out}</div>`);
     };
     s = s.replace(/\\begin\{(equation|align|gather|multline|eqnarray|displaymath|flalign|alignat)(\*?)\}([\s\S]*?)\\end\{\1\2\}/g, (m, n, star, body) =>
       renderMath(n === 'alignat' ? body.replace(/^\s*\{[^}]*\}/, '') : body, true, !star && n !== 'displaymath' && !/\\nonumber|\\notag/.test(body), /align|eqnarray/.test(n)));
@@ -376,7 +401,7 @@
     let foot = '';
     if (st.foot.length) foot = '<hr><ol style="font-size:.85em">' + st.foot.map((f, i) => `<li id="fn${i + 1}">${f}</li>`).join('') + '</ol>';
     const html = (body + foot).replace(/\u0001(\d+)\u0002/g, (m, n) => st.math[+n]).replace(/\u0001(\d+)\u0002/g, (m, n) => st.math[+n]);
-    return { html, errors: st.errors };
+    return { html, errors: st.errors, katex: st.katex, fallback: st.fallback };
   };
 
   function blocks(s, st) {
@@ -595,8 +620,9 @@ $\\mathrm{H_2O}$, \\quad $\\mathrm{CO_2}$, \\quad $6\\mathrm{CO_2} + 6\\mathrm{H
   };
   const SNIPPETS = [['a/b', '\\frac{a}{b}'], ['√', '\\sqrt{x}'], ['xⁿ', 'x^{n}'], ['xₙ', 'x_{n}'], ['∑', '\\sum_{i=1}^{n}'], ['∫', '\\int_{a}^{b}'], ['lim', '\\lim_{x \\to 0}'], ['( )', '\\left( \\right)'], ['matrix', '\\begin{pmatrix} a & b \\\\ c & d \\end{pmatrix}'], ['cases', '\\begin{cases} 1 & x > 0 \\\\ 0 & \\text{else} \\end{cases}'], ['α', '\\alpha'], ['β', '\\beta'], ['θ', '\\theta'], ['π', '\\pi'], ['Δ', '\\Delta'], ['±', '\\pm'], ['×', '\\times'], ['÷', '\\div'], ['≤', '\\leq'], ['≥', '\\geq'], ['≠', '\\neq'], ['≈', '\\approx'], ['∞', '\\infty'], ['→', '\\rightarrow'], ['°', '^\\circ']];
 
-  T.latexEditor = (root, h) => {
+  T.latexEditor = async (root, h) => {
     T.css();
+    const kx = await T.loadKatex(h);
     const KEY = 'mm-text-latex';
     const ta = h.textarea({ class: 'mm-input mm-ta tx-pane', style: 'resize:none' });
     let saved = null; try { saved = localStorage.getItem(KEY); } catch {}
@@ -606,11 +632,12 @@ $\\mathrm{H_2O}$, \\quad $\\mathrm{CO_2}$, \\quad $6\\mathrm{CO_2} + 6\\mathrm{H
     let html = '';
     const run = () => {
       let r;
-      try { r = T.latexToHtml(ta.value); } catch (e) { console.error(e); r = { html: '<p class="tex-err">' + esc(e.message) + '</p>', errors: [e.message] }; }
+      try { r = T.latexToHtml(ta.value, { katex: kx ? 'html' : null }); } catch (e) { console.error(e); r = { html: '<p class="tex-err">' + esc(e.message) + '</p>', errors: [e.message] }; }
       html = r.html; prev.innerHTML = html || '<p style="color:#888">Start typing LaTeX on the left.</p>';
       errs.innerHTML = '';
       const uniq = [...new Set(r.errors)];
       if (uniq.length) errs.append(h.note('⚠️ ' + uniq.slice(0, 5).join(' · ') + (uniq.length > 5 ? ` (+${uniq.length - 5} more)` : ''), 'warn'));
+      else if (r.fallback) errs.append(h.note(`ℹ️ ${r.fallback} formula${r.fallback > 1 ? 's use' : ' uses'} commands KaTeX doesn’t know, so ${r.fallback > 1 ? 'they were' : 'it was'} drawn with the simpler built-in renderer.`));
       try { localStorage.setItem(KEY, ta.value); } catch {}
     };
     ta.addEventListener('input', h.debounce(run, 250));
@@ -623,15 +650,19 @@ $\\mathrm{H_2O}$, \\quad $\\mathrm{CO_2}$, \\quad $6\\mathrm{CO_2} + 6\\mathrm{H
       h.btn('$ inline $', () => { const s = ta.selectionStart, e = ta.selectionEnd; const sel = ta.value.slice(s, e) || 'x^2'; ta.setRangeText('$' + sel + '$', s, e, 'end'); ta.focus(); run(); }, 'small'),
       h.btn('\\[ display \\]', () => ins('\n\\[\n  \n\\]\n'), 'small'), h.btn('\\section', () => ins('\\section{Title}\n'), 'small'), h.btn('list', () => ins('\\begin{itemize}\n  \\item First\n  \\item Second\n\\end{itemize}\n'), 'small'));
     const name = () => (T.slugify((ta.value.match(/\\title\{([^}]*)\}/) || [])[1] || '') || 'document');
-    const docHtml = () => `<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>${esc(name())}</title>\n<style>\nbody{max-width:780px;margin:40px auto;padding:0 24px;font:17px/1.6 'Latin Modern Roman','Cambria','Georgia',serif;color:#111}\n.tex-title{text-align:center;margin-bottom:1.6em}.tex-title h1{font-size:1.8em;margin:0 0 .3em}\n.tex-disp{display:block;margin:.8em 0;text-align:center;overflow-x:auto}\ntable.tex-tab{border-collapse:collapse;margin:.6em auto}table.tex-tab td{padding:3px 10px}\n.tex-p{margin:0 0 .8em}\n.tex-abs{margin:1em 3em;font-size:.95em}math{font-size:1.08em}\n@media print{body{margin:0}}\n</style>\n</head>\n<body>\n${html}\n</body>\n</html>\n`;
+    const page = (body, head = '') => `<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>${esc(name())}</title>\n<style>\nbody{max-width:780px;margin:40px auto;padding:0 24px;font:17px/1.6 'Latin Modern Roman','Cambria','Georgia',serif;color:#111}\n.tex-title{text-align:center;margin-bottom:1.6em}.tex-title h1{font-size:1.8em;margin:0 0 .3em}\n.tex-disp{display:block;margin:.8em 0;text-align:center;overflow-x:auto}\ntable.tex-tab{border-collapse:collapse;margin:.6em auto}table.tex-tab td{padding:3px 10px}\n.tex-p{margin:0 0 .8em}\n.tex-abs{margin:1em 3em;font-size:.95em}math{font-size:1.08em}\n.tex-disp.kx{position:relative;padding:0 3.2em}.tex-disp.kx .tex-eqno{position:absolute;right:0;top:50%;transform:translateY(-50%);float:none!important}.tex-disp.kx .katex-display{overflow-x:auto;overflow-y:hidden}.katex{font-size:1.12em}\n@media print{body{margin:0}}\n</style>\n${head}</head>\n<body>\n${body}\n</body>\n</html>\n`;
+    // saved .html: KaTeX's MathML output, so the file works on its own without the font files
+    const docHtml = () => page(kx ? T.latexToHtml(ta.value, { katex: 'mathml' }).html : html);
     const print = () => {
       const w = window.open('', '_blank'); if (!w) return h.toast('Allow pop-ups to print or save as PDF', 'err');
-      w.document.write(docHtml()); w.document.close(); setTimeout(() => { w.focus(); w.print(); }, 400);
+      w.document.write(kx ? page(html, `<link rel="stylesheet" href="${T.katexUrl()}">\n`) : docHtml()); w.document.close();
+      const go = () => { w.focus(); w.print(); };
+      if (kx && w.document.fonts) w.document.fonts.ready.then(() => setTimeout(go, 300)); else setTimeout(go, 400);
     };
     root.append(h.card(h.el('div', { class: 'mm-row', style: 'margin-bottom:10px' }, h.field('Template', tpl), T.openBtn(h, t => { ta.value = t; run(); }, '.tex,.txt,text/*', '📂 Open .tex'),
       h.downloadBtn(() => ta.value, () => name() + '.tex', '💾 Save .tex', 'text/x-tex'), h.downloadBtn(docHtml, () => name() + '.html', '🌐 Save .html', 'text/html'), h.btn('🖨 Print / Save as PDF', print, 'teal')),
     bar, h.el('div', { class: 'tx-split' }, ta, prev), errs),
-    h.note('ℹ️ This editor understands the everyday parts of LaTeX: sections, lists, bold/italic, tables, and math with fractions, roots, sums, integrals, matrices and Greek letters (drawn with your browser\'s MathML). It is not a full TeX engine, so custom packages and macros are skipped. Use “Print / Save as PDF” to make a PDF.'));
+    h.note(`ℹ️ This editor understands the everyday parts of LaTeX: sections, lists, bold/italic, tables, and math with fractions, roots, sums, integrals, matrices and Greek letters. ${kx ? 'Math is typeset with KaTeX (the built-in MathML renderer steps in for anything KaTeX rejects); a saved .html file uses MathML so it needs no extra files.' : 'Math is drawn with your browser’s MathML (KaTeX couldn’t load here).'} It is not a full TeX engine, so custom packages are skipped (simple \\newcommand macros work in math). Use “Print / Save as PDF” to make a PDF.`));
     run();
   };
 })();

@@ -16,7 +16,7 @@ MM.describe({
   'encrypt-text': { d: 'Turn a message into password-protected text you can paste anywhere.', k: 'encrypt message text secret aes password', e: '✉️' },
   'decrypt-text': { d: 'Read a message that was locked with Encrypt Text.', k: 'decrypt message text secret aes', e: '📬' },
   'totp-generator': { d: 'Live 2FA codes from a secret or otpauth link, plus setup QR codes.', k: '2fa totp authenticator one time password otp google authenticator qr', e: '⏱️' },
-  'key-pair-generator': { d: 'Make Ed25519, ECDSA or RSA key pairs as PEM, OpenSSH and JWK.', k: 'public private key pair pem jwk ecdsa ed25519 rsa crypto', e: '🔐' },
-  'ssh-key-generator': { d: 'Create id_ed25519 or id_rsa SSH keys ready for GitHub and servers.', k: 'ssh key openssh github id_rsa id_ed25519 keygen', e: '🖥️' },
-  'rsa-key-generator': { d: 'RSA keys from 2048 to 4096 bits in PEM (PKCS#8 or PKCS#1).', k: 'rsa key pem pkcs1 pkcs8 public private generator', e: '🗃️' },
+  'key-pair-generator': { d: 'Make Ed25519, ECDSA or RSA key pairs as PEM, OpenSSH and JWK.', k: 'public private key pair pem jwk ecdsa ed25519 rsa crypto passphrase encrypted', e: '🔐' },
+  'ssh-key-generator': { d: 'Create id_ed25519 or id_rsa SSH keys for GitHub and servers, with an optional passphrase.', k: 'ssh key openssh github id_rsa id_ed25519 keygen passphrase encrypted bcrypt', e: '🖥️' },
+  'rsa-key-generator': { d: 'RSA keys from 2048 to 4096 bits in PEM (PKCS#8 or PKCS#1).', k: 'rsa key pem pkcs1 pkcs8 public private generator passphrase encrypted', e: '🗃️' },
 });

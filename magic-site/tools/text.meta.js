@@ -1,7 +1,7 @@
 MM.describe({
   'markdown-editor': { d: 'Write Markdown with a toolbar and a live, safe preview. Save as .md or .html.', k: 'md writer notes readme live preview editor', e: '📝' },
   'markdown-preview': { d: 'Open a Markdown file and read it beautifully formatted, then print or save.', k: 'md viewer reader readme render open', e: '👀' },
-  'latex-editor': { d: 'Type LaTeX math and documents and see equations rendered live. Print to PDF.', k: 'tex math equations formula mathml pdf overleaf', e: '🧮' },
+  'latex-editor': { d: 'Type LaTeX math and documents and see equations rendered live. Print to PDF.', k: 'tex math equations formula mathml katex pdf overleaf', e: '🧮' },
   'text-cleaner': { d: 'Fix messy pasted text: spaces, blank lines, bullets, quotes and broken lines.', k: 'clean tidy pdf paste fix format scrub', e: '🧽' },
   'text-analyzer': { d: 'Full stats for any text: words, sentences, readability, top words and more.', k: 'statistics readability flesch grade level density analysis', e: '🔍' },
   'word-counter': { d: 'Count words live as you type, with a word goal and top keywords.', k: 'count words essay length goal', e: '🔢' },
