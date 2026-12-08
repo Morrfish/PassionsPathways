@@ -56,7 +56,7 @@ const NIGHTS = [
   { name: 'Three Frostbit Hens', line: 'Three frostbit hens', spawn: [['hen', 3]],
     tip: 'The hens are frozen blind, but they hear everything. Running is loud. Walking is risky. Sneak (C) and they will walk right past you.' },
   { name: 'Four Crawling Carolers', line: 'Four crawling carolers', spawn: [['caroler', 4]],
-    tip: 'The carolers always know where you are, and light does not bother them. They are slow, though. Follow the singing, keep moving, and never get cornered.' },
+    tip: 'You are not alone tonight. Find Nicky and PROTECT him until 6 AM. The carolers will try to take him, and light does not bother them. They are slow, so keep moving and he will keep up with you. If you hide in a wardrobe, he squeezes in with you.' },
   { name: 'Five Golden Grins', line: 'Five golden grins', spawn: [['grin', 5]],
     tip: 'The grins creep closer in the dark and hate the light. Shine your flashlight on one and it flees, but every second of light drains your battery.' },
   { name: 'Six Ghosts a-Wailing', line: 'Six ghosts a-wailing', spawn: [['ghost', 6]],
@@ -92,7 +92,7 @@ const DEFS = {
 };
 
 /* ================================================================ save */
-function loadSave() { try { return Object.assign({ unlocked: 1, done: [] }, JSON.parse(localStorage.getItem(SAVE_KEY) || '{}')); } catch (e) { return { unlocked: 1, done: [] }; } }
+function loadSave() { try { return Object.assign({ unlocked: 1, done: [], tl: [] }, JSON.parse(localStorage.getItem(SAVE_KEY) || '{}')); } catch (e) { return { unlocked: 1, done: [], tl: [] }; } }
 let save = loadSave();
 function writeSave() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) { /* ignore */ } }
 
@@ -823,7 +823,8 @@ let G = { state: 'title', night: 0, time: 0, hour: 0, monsters: [], batteries: [
 const keys = {};
 let mon = new T.Group(); scene.add(mon);
 
-function startNight(n) {
+function startNight(n, tl) {
+  G.tl = !!tl;
   initAudio();
   if (G.jump) { camera.remove(G.jump.g); }
   camera.rotation.z = 0;
@@ -843,8 +844,9 @@ function startNight(n) {
   computeFlow(P.x, P.z);
   const def = NIGHTS[n];
   const used = new Set();
-  def.spawn.forEach(([type, count]) => { for (let i = 0; i < count; i++) spawnMonster(type, used); });
-  const nb = n === 6 ? 9 : n === 4 ? 7 : 5;
+  // the True Love version brings extra company
+  def.spawn.forEach(([type, count]) => { const extra = !G.tl ? 0 : type === 'petey' ? (n === 0 ? 1 : 0) : Math.min(4, Math.ceil(count / 2)); for (let i = 0; i < count + extra; i++) spawnMonster(type, used); });
+  const nb = Math.max(2, (n === 6 ? 9 : n === 4 ? 7 : 5) - (G.tl ? 2 : 0));
   for (let i = 0; i < nb; i++) spawnBattery();
   // a harmless Petey watches from a fruit tree on the nights he isn't hunting
   if (!def.spawn.some(([t]) => t === 'petey')) {
@@ -852,8 +854,8 @@ function startNight(n) {
     G.watcher = { g: m.g, p: m.p, x: ft.x, z: ft.z, t: 0 };
   }
   G.clockFrozen = false; G.kingRage = 0; G.blackout = 0;
-  G.diff = 1.08 + n * 0.012; G.campX = P.x; G.campZ = P.z; G.campT = 0; G.campPulse = 0; G.campWarned = false;
-  roomLights.forEach(o => { if (o.col) { o.l.color.setHex(o.col); o.bulb.material.color.setHex(o.col); } });
+  G.diff = (1.08 + n * 0.012) * (G.tl ? 1.25 : 1); G.lightMul = G.tl ? 0.55 : 1; G.campX = P.x; G.campZ = P.z; G.campT = 0; G.campPulse = 0; G.campWarned = false;
+  roomLights.forEach(o => { if (o.col) { const c = G.tl ? 0xff2a3a : o.col; o.l.color.setHex(c); o.cur = c; } });
   storyStart(n);
   G.music = def.spawn.some(([t]) => t === 'ballerina') ? { phase: 'play', t: rnd(12, 18), idx: 0, next: 0, heard: false } : null;
   setHud();
@@ -1074,7 +1076,14 @@ function updateMonster(m, dt) {
     } else if (followPath(m, def.wander, dt)) newWander(m);
     if (m.sndT <= 0) { m.sndT = rnd(2, 4.5); sfxFor(m, 'cluck'); }
   } else if (kind === 'stalker') {
-    if (P.hidden) { if (followPath(m, def.speed, dt)) newWander(m); }
+    const nk = nickyTarget(m);
+    if (nk) { // night 4: the carolers want Nicky
+      m.navT = (m.navT || 0) - dt;
+      if (m.navT <= 0 || !m.path) { m.navT = 0.5; const [c0, r0] = navCell(m), [c1, r1] = navCell(nk); m.path = pathTo(c0, r0, c1, r1); m.pi = 0; }
+      if (Math.hypot(nk.x - m.x, nk.z - m.z) < C * 1.1 && los(m.x, m.z, nk.x, nk.z)) stepToward(m, nk.x, nk.z, def.speed * boost, dt);
+      else if (followPath(m, def.speed * boost, dt)) m.path = null;
+    }
+    else if (P.hidden) { if (followPath(m, def.speed, dt)) newWander(m); }
     else stepFlow(m, def.speed * boost, dt);
   } else if (kind === 'lightfear') {
     if (inBeam(m, 0.5)) { if (m.state !== 'flee') sfxFor(m, 'chuckle'); m.state = 'flee'; m.alertT = 1.6; }
@@ -1271,7 +1280,7 @@ function storyCleanup() {
   const S = G.story; if (!S) return;
   removeNicky();
   (S.props || []).forEach(o => scene.remove(o));
-  SAY.q = []; SAY.t = 0; $('say').classList.add('hide'); $('obj').classList.add('hide');
+  SAY.q = []; SAY.t = 0; $('say').classList.add('hide'); $('obj').classList.add('hide'); $('nickyWrap').classList.add('hide');
   G.story = null; G.clockFrozen = false; G.kingRage = 0;
 }
 
@@ -1370,7 +1379,7 @@ function placeGlobes() {
 function revealKing() {
   const S = G.story, n = S.nicky;
   G.blackout = 0.5; flashRed(0.5); SFX.scream();
-  roomLights.forEach(o => { if (!o.fire) { o.l.color.setHex(0x6fa8ff); if (o.bulb) o.bulb.material.color.setHex(0x9fc8ff); } });
+  roomLights.forEach(o => { if (!o.fire) { o.l.color.setHex(0x6fa8ff); o.cur = 0x9fc8ff; } });
   const m = spawnMonster('frostking', new Set());
   m.x = n.x; m.z = n.z; m.heading = n.heading; m.g.position.set(m.x, 0, m.z); m.wait = 2.5;
   removeNicky();
@@ -1395,17 +1404,29 @@ function updateStory(dt) {
       if (S.t > 12 && !S.flags.psst2) { S.flags.psst2 = true; say([N('Over HERE! Follow my voice!', 3)]); }
       const d = Math.hypot(n.x - P.x, n.z - P.z);
       if ((d < 3.2 && !P.hidden) || S.t > 40) {
-        S.phase = 'together'; n.mode = 'follow';
+        S.phase = 'together'; n.mode = 'follow'; S.hp = 100;
         say(S.t > 40 && d >= 3.2 ? [N('Wait up! Don\'t leave me alone in here!', 3), N('I\'m Nicky. I came in on a dare... three nights ago. The door locked behind me.', 4.5), N('Stick with me. I know how the carolers move.', 3.5)]
           : [N('You\'re REAL?! I thought I was the only one stuck in here!', 3.5), N('I\'m Nicky. I came in on a dare... three nights ago. The door locked behind me.', 4.5), N('Stick with me. I know how the carolers move.', 3.5)]);
       }
-    } else hintsAndWarnings(S, dt, 'caroler', [
+    } else {
+      // keep Nicky safe
+      $('nickyWrap').classList.remove('hide');
+      if (nickyVulnerable()) {
+        const grab = G.monsters.some(m => m.type === 'caroler' && Math.hypot(m.x - n.x, m.z - n.z) < 1.3);
+        const near = G.monsters.some(m => m.type === 'caroler' && Math.hypot(m.x - n.x, m.z - n.z) < 4);
+        if (grab) { S.hp -= dt * (G.tl ? 45 : 30); S.helpT = (S.helpT || 0) - dt; if (S.helpT <= 0) { S.helpT = 3; sayNow(pick(['HELP! They\'ve got me!', 'Get them off me!', 'Don\'t let them take me!']), 2); } }
+        else if (!near) S.hp = Math.min(100, S.hp + dt * 6);
+        if (S.hp <= 0) { S.hp = 0; nickyTaken(); return; }
+      }
+      $('nickyBar').firstElementChild.style.width = S.hp + '%';
+      hintsAndWarnings(S, dt, 'caroler', [
       'Listen. When the singing gets louder, walk the other way.',
       'They\'re slow. Just never let them corner you in a room with one door.',
       'The wardrobes saved me more times than I can count. Just don\'t stay in too long.',
       'My flashlight died on the first night. Hang on to your batteries.',
       'When we get out of here, I\'m never eating another candy cane.',
     ], 'They\'re right behind us! Go, go, GO!');
+    }
   } else if (S.n === 4) { // ---------------- night 5: vanish
     if (S.phase === 'together') {
       hintsAndWarnings(S, dt, 'grin', [
@@ -1467,6 +1488,23 @@ function updateStory(dt) {
     }
   }
 }
+function nickyVulnerable() { const S = G.story; return S && S.n === 3 && S.phase === 'together' && S.nicky && !P.hidden && G.state === 'play'; }
+function nickyTarget(m) {
+  if (!nickyVulnerable()) return null;
+  const n = G.story.nicky;
+  return Math.hypot(n.x - m.x, n.z - m.z) < Math.hypot(P.x - m.x, P.z - m.z) ? n : null;
+}
+function nickyTaken() {
+  const S = G.story; G.state = 'lost'; G.stats.deaths++;
+  const n = S.nicky; const s = n ? spatial(n.x, n.z, 40) : null; SFX.kidScream(s || { vol: 0.7, pan: 0 });
+  flashRed(0.5); stopNightAudio(); releasePointer();
+  if (n) n.g.visible = false;
+  setTimeout(() => {
+    $('deadTitle').textContent = 'The carolers took Nicky';
+    $('gotYou').innerHTML = `They circled him and sang until he went quiet. You were supposed to protect him.<br><br><span style="opacity:.75">Night 4: ${NIGHTS[3].name}${G.tl ? ' (True Love version)' : ''}, ${G.hour === 0 ? 12 : G.hour} AM</span>`;
+    G.state = 'dead'; showScreen('dead');
+  }, 1300);
+}
 function hintsAndWarnings(S, dt, threat, hints, warn) {
   S.hintT -= dt; S.warnT -= dt;
   if (S.warnT <= 0 && G.monsters.some(m => m.type === threat && Math.hypot(m.x - P.x, m.z - P.z) < 7)) { S.warnT = 14; sayNow(warn, 2.5); S.hintT = Math.max(S.hintT, 8); return; }
@@ -1475,6 +1513,8 @@ function hintsAndWarnings(S, dt, threat, hints, warn) {
 function updateNicky(n, dt) {
   n.anim += dt; n.lastX = n.x; n.lastZ = n.z;
   const d = Math.hypot(P.x - n.x, P.z - n.z);
+  if (n.mode === 'follow' && P.hidden) { n.g.visible = false; n.x = P.hidden.fx; n.z = P.hidden.fz; n.hid = true; return; }
+  if (n.hid) { n.hid = false; n.g.visible = true; const a = P.yaw + Math.PI; n.x = P.x + Math.sin(a) * -1.2; n.z = P.z + Math.cos(a) * -1.2; if (blocked(n.x, n.z, 0.3)) { n.x = P.x; n.z = P.z; } }
   if (n.mode === 'follow') {
     if (d > 15 && !onScreen(n, 0.8)) { // catch up out of sight
       const [c, r] = cellNearPlayer(2, 3);
@@ -1679,17 +1719,21 @@ function dawn() {
     return;
   }
   G.state = 'dawn';
-  save.unlocked = Math.max(save.unlocked, G.night + 2); if (!save.done.includes(G.night)) save.done.push(G.night); writeSave();
+  save.unlocked = Math.max(save.unlocked, G.night + 2); if (!save.done.includes(G.night)) save.done.push(G.night);
+  save.tl = save.tl || []; if (G.tl && !save.tl.includes(G.night)) save.tl.push(G.night); writeSave();
   releasePointer();
   stopNightAudio();
-  $('dawnTitle').textContent = `You survived the ${ORD[G.night]} night`;
+  $('dawnTitle').textContent = G.tl ? `💔 You survived the True Love version of the ${ORD[G.night]} night` : `You survived the ${ORD[G.night]} night`;
+  $('bTL').classList.toggle('hide', G.tl);
   $('dawnText').innerHTML = DAWN_STORY[G.night] || `Grey morning light leaks through the boarded windows. <b>${NIGHTS[G.night].name}</b> melt back into the candy-striped walls.<br><br>But the house is already humming the next verse...`;
   $('bNext').textContent = `Night ${G.night + 2}: ${NIGHTS[G.night + 1].name}`;
   showScreen('dawn');
 }
 function win() {
   G.state = 'win';
-  save.unlocked = 12; if (!save.done.includes(11)) save.done.push(11); save.won = true; writeSave();
+  save.unlocked = 12; if (!save.done.includes(11)) save.done.push(11); save.won = true;
+  save.tl = save.tl || []; if (G.tl && !save.tl.includes(11)) save.tl.push(11); writeSave();
+  $('bWinTL').classList.toggle('hide', G.tl);
   releasePointer(); stopNightAudio(); SFX.chime();
   $('winStats').textContent = `All twelve frights survived. Times caught along the way: ${G.stats.deaths}.`;
   showScreen('win');
@@ -1735,7 +1779,7 @@ let msgTimer = 0;
 function msg(text, dur = 2) { $('msg').textContent = text; $('msg').classList.add('show'); msgTimer = dur; }
 function flashRed(a) { const f = $('flash'); f.style.transition = 'none'; f.style.opacity = a; requestAnimationFrame(() => { f.style.transition = 'opacity .8s'; f.style.opacity = 0; }); }
 function setHud() {
-  $('nightName').innerHTML = `<b>${NIGHTS[G.night].name}</b>Night ${G.night + 1} of 12`;
+  $('nightName').innerHTML = `<b>${G.tl ? '💔 ' : ''}${NIGHTS[G.night].name}</b>Night ${G.night + 1} of 12${G.tl ? ' · <span style="color:#ff5a6e">TRUE LOVE VERSION</span>' : ''}`;
 }
 function updateHud(dt) {
   if (G.clockFrozen) $('clock').innerHTML = '12:00 AM<small>The clocks have stopped</small>';
@@ -1759,15 +1803,18 @@ function showScreen(id) {
   ['title', 'intro', 'pause', 'settings', 'dead', 'dawn', 'win'].forEach(s => $(s).classList.toggle('hide', s !== id));
   if (id && id !== 'pause') { $('hud').classList.add('hide'); $('touch').classList.add('hide'); }
 }
-function showIntro(n) {
-  G.night = n; G.state = 'intro';
-  $('introNum').textContent = `NIGHT ${n + 1} OF 12`;
+function showIntro(n, tl) {
+  G.night = n; G.state = 'intro'; G.tl = !!tl;
+  $('intro').classList.toggle('tlmode', G.tl);
+  $('introNum').textContent = G.tl ? `💔 NIGHT ${n + 1} OF 12 · THE TRUE LOVE VERSION 💔` : `NIGHT ${n + 1} OF 12`;
   $('introName').textContent = NIGHTS[n].name;
-  let v = `On the ${ORD[n]} night of Xmas, my true love sent to me:`;
+  let v = G.tl ? `On the ${ORD[n]} night of Xmas, my <b style="color:#ff3355">TRUE LOVE</b> sent to me:` : `On the ${ORD[n]} night of Xmas, my true love sent to me:`;
   v += `<span class="new">${n === 0 ? NIGHTS[0].line : NIGHTS[n].line}${n === 0 ? '.' : ','}</span>`;
   for (let i = n - 1; i >= 0; i--) v += `<span class="old">${i === 0 ? 'and ' + NIGHTS[0].line + '.' : NIGHTS[i].line + ','}</span>`;
   $('introVerse').innerHTML = v;
-  $('introTip').innerHTML = `<b>How to survive:</b> ${NIGHTS[n].tip}`;
+  $('introTip').innerHTML = (G.tl ? '<b style="color:#ff5a6e">True Love version:</b> faster creatures, more of them, darker rooms and fewer batteries.<br><br>' : '') + `<b>How to survive:</b> ${NIGHTS[n].tip}`;
+  $('bStartTL').classList.toggle('hide', G.tl || !save.done.includes(n));
+  $('bStartNormal').classList.toggle('hide', !G.tl);
   showScreen('intro');
   initAudio(); playVerse(0.06, 0.6);
 }
@@ -1775,7 +1822,7 @@ function buildTitle() {
   const gEl = $('nightGrid'); gEl.innerHTML = '';
   NIGHTS.forEach((n, i) => {
     const b = document.createElement('button');
-    b.innerHTML = `<b>Night ${i + 1}</b>${n.name}`;
+    b.innerHTML = `<b>Night ${i + 1}${(save.tl || []).includes(i) ? ' 💔' : ''}</b>${n.name}` + (save.done.includes(i) ? `<span class="tlnote">${(save.tl || []).includes(i) ? 'True Love beaten!' : '💔 True Love unlocked'}</span>` : '');
     b.disabled = i + 1 > save.unlocked;
     if (save.done.includes(i)) b.classList.add('done');
     b.onclick = () => showIntro(i);
@@ -1795,10 +1842,14 @@ function resume() { if (G.state !== 'pause') return; showScreen(null); G.state =
 
 $('bNew').onclick = () => showIntro(0);
 $('bCont').onclick = () => showIntro(Math.min(11, save.unlocked - 1));
-$('bStart').onclick = () => startNight(G.night);
+$('bStart').onclick = () => startNight(G.night, G.tl);
+$('bStartTL').onclick = () => showIntro(G.night, true);
+$('bStartNormal').onclick = () => showIntro(G.night, false);
+$('bTL').onclick = () => showIntro(G.night, true);
+$('bWinTL').onclick = () => showIntro(11, true);
 $('bResume').onclick = resume;
 $('bQuit').onclick = () => { if (AU.ctx) AU.ctx.resume(); toTitle(); };
-$('bRetry').onclick = () => showIntro(G.night);
+$('bRetry').onclick = () => showIntro(G.night, G.tl);
 $('bDeadQuit').onclick = toTitle;
 $('bNext').onclick = () => showIntro(G.night + 1);
 $('bDawnQuit').onclick = toTitle;
@@ -1815,7 +1866,7 @@ let setFrom = 'title';
 function openSettings(from) {
   setFrom = from;
   $('sSound').textContent = AU.on ? 'On' : 'Off';
-  $('sCode').value = ''; $('sCodeMsg').textContent = '';
+  $('sCode').value = ''; $('sCodeMsg').textContent = ''; resetArm = 0; $('bResetAll').textContent = 'Reset everything';
   showCheats();
   showScreen('settings');
   if (from === 'pause') $('hud').classList.remove('hide');
@@ -1856,6 +1907,16 @@ function enterCode() {
   } else { m.style.color = '#ff6070'; m.textContent = 'Nothing happens. The house giggles at you.'; }
   $('sCode').value = ''; showCheats(); updateBadge();
 }
+function allCheatsOff() { Object.values(CODES).forEach(c => { cheat[c.key] = false; }); showCheats(); updateBadge(); }
+$('bCheatsOff').onclick = () => { allCheatsOff(); $('sCodeMsg').style.color = '#7fe0b8'; $('sCodeMsg').textContent = 'All cheats are off.'; };
+let resetArm = 0;
+$('bResetAll').onclick = () => {
+  const m = $('sCodeMsg');
+  if (Date.now() - resetArm > 4000) { resetArm = Date.now(); m.style.color = '#ff6070'; m.textContent = 'Are you sure? This relocks every night and erases your progress. Click Reset everything again to confirm.'; $('bResetAll').textContent = 'Yes, reset!'; return; }
+  resetArm = 0; $('bResetAll').textContent = 'Reset everything';
+  save = { unlocked: 1, done: [], tl: [] }; writeSave(); allCheatsOff(); buildTitle();
+  m.style.color = '#7fe0b8'; m.textContent = setFrom === 'pause' ? 'Everything is reset and all cheats are off. Quit to the title to start over.' : 'Everything is reset and all cheats are off. Back to Night 1!';
+};
 $('bSet').onclick = () => openSettings('title');
 $('bPauseSet').onclick = () => openSettings('pause');
 $('bSetBack').onclick = closeSettings;
@@ -1905,7 +1966,7 @@ window.addEventListener('keydown', e => {
     if (e.code === 'KeyE' && !e.repeat) useE();
     if (e.code === 'Escape' || e.code === 'KeyP') pause();
   } else if (G.state === 'pause' && (e.code === 'KeyP')) resume();
-  else if (G.state === 'intro' && (e.code === 'Enter' || e.code === 'Space')) startNight(G.night);
+  else if (G.state === 'intro' && (e.code === 'Enter' || e.code === 'Space')) startNight(G.night, G.tl);
 });
 window.addEventListener('keyup', e => { keys[e.code] = false; });
 window.addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
@@ -1943,11 +2004,12 @@ function frame(now) {
   const dt = Math.min(0.05, (now - last) / 1000); last = now;
   updateFairy(dt);
   roomLights.forEach(o => {
-    if (G.blackout > 0 && G.state === 'play') { o.l.intensity = 0; if (o.bulb) o.bulb.material.color.setScalar(0.1); return; }
+    if (G.blackout > 0 && G.state === 'play') { o.l.intensity = 0; if (o.bulb) o.bulb.material.color.setHex(o.cur || o.col).multiplyScalar(0.1); return; }
     if (o.fire) { o.l.intensity = o.base * (0.8 + Math.random() * 0.4); return; }
-    if (o.flick > 0) { o.flick -= dt; o.l.intensity = Math.random() < 0.5 ? 0.05 : o.base; }
-    else { o.l.intensity = o.base; if (Math.random() < dt * 0.08) o.flick = rnd(0.2, 1.2); }
-    if (o.bulb) o.bulb.material.color.setScalar(o.l.intensity > 0.2 ? 1 : 0.15);
+    const lb = o.base * (G.lightMul || 1);
+    if (o.flick > 0) { o.flick -= dt; o.l.intensity = Math.random() < 0.5 ? 0.05 : lb; }
+    else { o.l.intensity = lb; if (Math.random() < dt * 0.08) o.flick = rnd(0.2, 1.2); }
+    if (o.bulb) o.bulb.material.color.setHex(o.cur || o.col).multiplyScalar(o.l.intensity > 0.2 ? 1 : 0.15);
   });
   if (G.state === 'play') {
     G.danger = 0;
@@ -1977,5 +2039,5 @@ buildHouse();
 buildTitle();
 showScreen('title');
 requestAnimationFrame(frame);
-window.FX = { story: () => G.story, placeGlobes: () => placeGlobes(), sim: (steps, dt = 0.05) => { for (let i = 0; i < steps && G.state === 'play'; i++) { G.danger = 0; flowT -= dt; if (flowT <= 0) { flowT = 0.25; computeFlow(P.x, P.z); } campCheck(dt); G.blackout = Math.max(0, (G.blackout || 0) - dt); G.kingRage = Math.max(0, (G.kingRage || 0) - dt); for (const m of G.monsters) updateMonster(m, dt); } }, cam: camera, G, P, NIGHTS, startNight, showIntro, setTime: t => { G.time = t; }, grid: () => grid, monsters: () => G.monsters };
+window.FX = { save: () => save, story: () => G.story, placeGlobes: () => placeGlobes(), sim: (steps, dt = 0.05) => { for (let i = 0; i < steps && G.state === 'play'; i++) { G.danger = 0; flowT -= dt; if (flowT <= 0) { flowT = 0.25; computeFlow(P.x, P.z); } campCheck(dt); G.blackout = Math.max(0, (G.blackout || 0) - dt); G.kingRage = Math.max(0, (G.kingRage || 0) - dt); for (const m of G.monsters) updateMonster(m, dt); } }, cam: camera, G, P, NIGHTS, startNight, showIntro, setTime: t => { G.time = t; }, grid: () => grid, monsters: () => G.monsters };
 })();

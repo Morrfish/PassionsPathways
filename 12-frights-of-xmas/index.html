@@ -33,6 +33,11 @@ h2{font-family:var(--title);font-weight:400;font-size:clamp(30px,5vw,56px);margi
 .nights button:not(:disabled):hover{border-color:var(--red);background:#2c0d14}
 .nights button:disabled{opacity:.35;cursor:not-allowed}
 .nights button.done{border-color:#3b7a5c}
+.tlnote{display:block;font-size:11px;color:#ff5a6e;margin-top:3px}
+.btn.tlbtn{background:linear-gradient(#5a0010,#22000a);border-color:#ff5a6e;box-shadow:0 0 0 3px #5a0010,0 0 18px rgba(255,51,85,.5)}
+#intro.tlmode{background:radial-gradient(ellipse at center,rgba(60,0,12,.9),rgba(5,0,2,.96))}
+#intro.tlmode h2{color:#ff2a4a}
+#nickyBar i{background:#ff8fb0}
 .verse{background:rgba(244,233,216,.06);border:2px dashed #6d0716;border-radius:12px;padding:14px 22px;max-width:620px;font-size:17px;line-height:1.55;margin:8px auto 14px}
 .verse .new{color:var(--red);font-size:20px;display:block;text-shadow:0 0 10px #ff3355}
 .verse .old{opacity:.55;display:block;font-size:15px}
@@ -101,6 +106,7 @@ input[type=range]{accent-color:#c4142b;width:180px}
   <div class="bars">
     <div>🔦 Flashlight <div class="bar" id="batBar"><i></i></div></div>
     <div>🏃 Stamina <div class="bar" id="stamBar"><i></i></div></div>
+    <div id="nickyWrap" class="hide">🧒 Nicky <div class="bar" id="nickyBar"><i></i></div></div>
     <div id="breathWrap" class="hide">🫁 Holding breath <div class="bar" id="breathBar"><i></i></div></div>
   </div>
 </div>
@@ -145,6 +151,8 @@ input[type=range]{accent-color:#c4142b;width:180px}
   <div class="verse" id="introVerse"></div>
   <div class="tip" id="introTip"></div>
   <button class="btn" id="bStart">Enter the House</button>
+  <button class="btn tlbtn hide" id="bStartTL">💔 Play the True Love Version</button>
+  <button class="btn alt hide" id="bStartNormal">Play the normal version</button>
 </div>
 
 <!-- Settings -->
@@ -159,6 +167,7 @@ input[type=range]{accent-color:#c4142b;width:180px}
       <div id="sCodeMsg"></div>
       <div id="sCheats"></div>
     </div>
+    <div class="setrow" style="justify-content:center;flex-wrap:wrap"><button class="btn alt sm" id="bCheatsOff">Turn off all cheats</button><button class="btn sm" id="bResetAll">Reset everything</button></div>
   </div>
   <button class="btn" id="bSetBack">Back</button>
 </div>
@@ -186,6 +195,7 @@ input[type=range]{accent-color:#c4142b;width:180px}
   <h2 id="dawnTitle">6 AM</h2>
   <div class="sub" id="dawnText"></div>
   <button class="btn" id="bNext">Next Night</button>
+  <button class="btn tlbtn" id="bTL">💔 Play it again: True Love Version</button>
   <button class="btn alt" id="bDawnQuit">Title</button>
 </div>
 
@@ -194,10 +204,11 @@ input[type=range]{accent-color:#c4142b;width:180px}
   <h1>You <span class="red">Escaped</span></h1>
   <div class="sub">Snow. Real snow. The front door of Peppermint House slams behind you and, for the first time in twelve nights, the song stops. Somewhere inside, a small plucked bird starts it up again, very quietly: <i>"On the first night of Christmas..."</i></div>
   <div class="sub" id="winStats"></div>
+  <button class="btn tlbtn hide" id="bWinTL">💔 Night 12: True Love Version</button>
   <button class="btn" id="bWinTitle">Back to Title</button>
 </div>
 
 <script src="js/three.min.js"></script>
-<script src="js/game.js?v=7"></script>
+<script src="js/game.js?v=8"></script>
 </body>
 </html>
