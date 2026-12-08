@@ -29,6 +29,7 @@ window.TB = window.TB || {};
     if (m.realm === "Sakuraden" && /^TILE-SAK-(INT-)?01$/.test(m.artKit || "")) return sakBattleBg(id, m, kind);
     if (m.realm === "Capeworth") return capBattleBg(id, m, kind);
     if (m.realm === "Toonvale") return tooBattleBg(id, m, kind);
+    if (m.realm === "Pantheos") return panBattleBg(id, m, kind);
     if (!PRO_BG_MAPS.has(id)) return null;
     const dir = "battle_bg/prologue/";
     if (m.indoor || kind === "lab") return img(byId(dir, "BG-PRO-02_indoor"));
@@ -99,6 +100,32 @@ window.TB = window.TB || {};
     }
     const night = kind === "night" || (TB.isNight ? TB.isNight() : false);
     if (night) { const n = byId(dir, day.replace(/^(BG-TOO-\d+)/, "$1-N")); if (n) return img(n); }
+    return img(byId(dir, day));
+  }
+
+  // Pantheos: BG-PAN-01 Concordia/Delphos streets, 02 the Spans and the Keystone Arch, 03 Sunreed, 04 Skaldhall snow,
+  // 05 Jade Moon Terraces, 06 caves (Lethe Cistern, Great Pyramid floors, the Depths), 07 shore, 08 Glenmorrow woods,
+  // 09 the Pilgrim's Stair, Featherstep and other routes, 10 indoors; -N versions at night where drawn (01/02/03/05/07/08).
+  const PAN_BG = { pan_concordia: "BG-PAN-01_town", pan_delphos: "BG-PAN-01_town", pan_keystone: "BG-PAN-02_sky",
+    pan_sunreed: "BG-PAN-03_desert", pan_skald: "BG-PAN-04_snow", pan_jade: "BG-PAN-05_mountain", pan_glen: "BG-PAN-08_forest",
+    pan_feather: "BG-PAN-09_field", pan_threshold: "BG-PAN-09_field" };
+  function panBattleBg(id, m, kind) {
+    const dir = "battle_bg/pantheos/", name = (m.name || "") + " " + (id || "");
+    if (kind === "space") return null;
+    if ((m.indoor && !m.deepKit) || kind === "lab") return img(byId(dir, "BG-PAN-10_indoor"));
+    let day = PAN_BG[id];
+    if (!day) {
+      if (m.deepKit || /^(lc_|pp_)|cistern|pyramid|cave|tunnel|mine|deep|salt|iron|gate/i.test(name)) day = "BG-PAN-06_cave";
+      else if (/^span_|span|bridge|arch|sky/i.test(name)) day = "BG-PAN-02_sky";
+      else if (/harbor|shore|sea|beach|pier/i.test(name)) day = "BG-PAN-07_water";
+      else if (/skald|snow|frost|ice/i.test(name)) day = "BG-PAN-04_snow";
+      else if (/glen|wood|forest|oak|grove/i.test(name)) day = "BG-PAN-08_forest";
+      else if (/sunreed|desert|sand/i.test(name)) day = "BG-PAN-03_desert";
+      else if (/jade|terrace|mountain|peak/i.test(name)) day = "BG-PAN-05_mountain";
+      else day = "BG-PAN-09_field";
+    }
+    const night = kind === "night" || (TB.isNight ? TB.isNight() : false);
+    if (night) { const n = byId(dir, day.replace(/^(BG-PAN-\d+)/, "$1-N")); if (n) return img(n); }
     return img(byId(dir, day));
   }
 
