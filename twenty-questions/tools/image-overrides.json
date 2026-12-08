@@ -52,5 +52,9 @@
     "James Potter": "James Potter I",
     "Lily Potter": "Lily J. Potter",
     "Scabbers": "https://static.wikia.nocookie.net/harrypotter/images/0/0c/Scabbers.JPG/revision/latest/scale-to-width-down/400"
+  },
+  "star-wars": {
+    "Darth Vader": "https://static.wikia.nocookie.net/starwars/images/7/76/Darth_Vader.jpg/revision/latest/scale-to-width-down/400",
+    "Wicket the Ewok": "https://static.wikia.nocookie.net/starwars/images/4/4f/Wicket_RotJ.png/revision/latest/scale-to-width-down/400"
   }
 }

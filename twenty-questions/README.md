@@ -2,7 +2,7 @@
 
 Think of a character and the game tries to guess it in 20 yes/no questions. Open `index.html`: no install, works offline, on a computer or a phone.
 
-Categories: Pokémon, Skylanders, Disney, Pixar, Marvel Heroes, Marvel Villains, DC Heroes, DC Villains, Harry Potter.
+Categories: Pokémon, Skylanders, Disney, Pixar, Marvel Heroes, Marvel Villains, DC Heroes, DC Villains, Harry Potter, Star Wars.
 
 ## How it plays
 
