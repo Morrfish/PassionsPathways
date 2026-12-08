@@ -12,6 +12,27 @@ import { showcaseAdmin, studentMessages, gallery } from './showcase.js';
 const MAX_HTML = 150_000;
 const MAX_ASSETS = 8;
 
+// Websites the teacher approved for one app.
+async function approvedHosts(env, projectId) {
+  return (await env.DB.prepare("SELECT DISTINCT host FROM connections WHERE project_id = ? AND status = 'approved'").bind(projectId).all()).results.map(r => r.host);
+}
+// What a preview of this app may load: maps (if on) and its approved websites.
+export async function netFor(env, s, projectId) {
+  return { maps: s.maps_enabled !== false, hosts: projectId ? await approvedHosts(env, projectId) : [] };
+}
+// "https://api.example.com/v1?x" or "api.example.com" -> "api.example.com"; null if not a public https host.
+function cleanHost(input) {
+  let h = String(input || '').trim().toLowerCase();
+  if (!h) return null;
+  if (!/^[a-z]+:\/\//.test(h)) h = 'https://' + h;
+  let u;
+  try { u = new URL(h); } catch { return null; }
+  if (u.protocol !== 'https:' || u.port) return null;
+  const host = u.hostname;
+  if (!/^(?=.{4,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/.test(host)) return null; // no IPs, no localhost
+  return host;
+}
+
 // Swaps asset:photo1 ... for the real pictures, for downloads, exports and the teacher's views.
 async function inlineAssets(env, projectId, html) {
   if (!html || !html.includes('asset:')) return html;
@@ -45,7 +66,7 @@ async function route(req, env, ctx) {
 
   if (p === '/api/health') return json({ ok: true, mock: useMock(env) });
   if (p.startsWith('/api/export-jobs/')) return builder(p, m, req, url, env);
-  if (p === '/api/gallery' || p.startsWith('/api/gallery/')) return gallery(p, m, req, url, env, inlineAssets);
+  if (p === '/api/gallery' || p.startsWith('/api/gallery/')) return gallery(p, m, req, url, env, inlineAssets, netFor);
   if (p === '/api/join' && m === 'POST') return join(req, env);
   if (p === '/api/signin' && m === 'POST') return signin(req, env);
   if (p === '/api/teacher-login' && m === 'POST') return teacherLogin(req, env);
@@ -99,7 +120,8 @@ async function route(req, env, ctx) {
       await sweepStale(env);
       const stopped = await env.DB.prepare("SELECT prompt, created_at FROM usage WHERE project_id = ? AND email = ? AND kind = 'build' AND status = 'stopped' AND created_at > ? ORDER BY created_at DESC LIMIT 1")
         .bind(proj.id, me.email, versions.length ? versions[versions.length - 1].created_at : 0).first();
-      return json({ project: proj, versions, requests, html: last ? last.html : '', stopped: stopped || null });
+      const conns = (await env.DB.prepare('SELECT id, host, reason, status, teacher_note, created_at FROM connections WHERE project_id = ? ORDER BY created_at').bind(proj.id).all()).results;
+      return json({ project: proj, versions, requests, html: last ? last.html : '', stopped: stopped || null, connections: conns, net: await netFor(env, settings, proj.id) });
     }
     if (m === 'PATCH') {
       const b = await body(req);
@@ -138,6 +160,22 @@ async function route(req, env, ctx) {
     const rows = (await env.DB.prepare('SELECT name, media_type, data FROM assets WHERE project_id = ? ORDER BY created_at').bind(proj.id).all()).results;
     return json({ assets: rows });
   }
+  // Ask the teacher to let this app connect to a website or online service.
+  if ((mt = p.match(/^\/api\/projects\/([\w-]+)\/connections$/)) && m === 'POST') {
+    const proj = await ownProject(env, me, mt[1]);
+    const b = await body(req);
+    const host = cleanHost(b.address);
+    if (!host) throw new HttpError(400, 'Type a website address like api.open-meteo.com or https://www.example.com.');
+    const reason = String(b.reason || '').trim().slice(0, 500);
+    if (reason.length < 10) throw new HttpError(400, 'Tell your teacher in a sentence what your app needs it for.');
+    const dup = await env.DB.prepare("SELECT status FROM connections WHERE project_id = ? AND host = ? AND status != 'denied'").bind(proj.id, host).first();
+    if (dup) throw new HttpError(409, dup.status === 'approved' ? 'This app can already connect there.' : 'You already asked for that one. Your teacher will review it.');
+    const n = await env.DB.prepare('SELECT COUNT(*) AS n FROM connections WHERE project_id = ?').bind(proj.id).first();
+    if (n.n >= 10) throw new HttpError(429, 'An app can ask for up to 10 connections.');
+    await env.DB.prepare('INSERT INTO connections (id, project_id, email, host, reason, created_at) VALUES (?, ?, ?, ?, ?, ?)')
+      .bind(id('n'), proj.id, me.email, host, reason, Date.now()).run();
+    return json({ ok: true, host });
+  }
   // Make a copy: a new app that starts from one version of an old one.
   if ((mt = p.match(/^\/api\/projects\/([\w-]+)\/copy$/)) && m === 'POST') {
     const proj = await ownProject(env, me, mt[1]);
@@ -152,6 +190,7 @@ async function route(req, env, ctx) {
       env.DB.prepare('INSERT INTO projects (id, email, title, template_id, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?)').bind(pid, me.email, title, proj.template_id, now, now),
       env.DB.prepare('INSERT INTO versions (id, project_id, email, kind, prompt, note, html, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)').bind(vid, pid, me.email, 'edit', '', note, v.html, now),
       env.DB.prepare("INSERT INTO assets (id, project_id, email, name, media_type, data, created_at) SELECT 'a_' || lower(hex(randomblob(7))), ?, email, name, media_type, data, created_at FROM assets WHERE project_id = ?").bind(pid, proj.id),
+      env.DB.prepare("INSERT INTO connections (id, project_id, email, host, reason, status, teacher_note, created_at, decided_at) SELECT 'n_' || lower(hex(randomblob(7))), ?, email, host, reason, status, teacher_note, created_at, decided_at FROM connections WHERE project_id = ? AND status = 'approved'").bind(pid, proj.id),
     ]);
     return json({ project: { id: pid, title, template_id: proj.template_id, created_at: now, updated_at: now, versions: 1 } });
   }
@@ -430,7 +469,7 @@ const round = n => Math.round((n || 0) * 100) / 100;
 async function bonusInfo(env, email, s) {
   const month = dayAndWeek(Date.now(), s.timezone).day.slice(0, 7);
   const g = await env.DB.prepare(
-    "SELECT COALESCE(SUM(CASE WHEN status = 'approved' THEN amount END), 0) AS granted, COUNT(CASE WHEN status != 'denied' THEN 1 END) AS asked, COUNT(CASE WHEN status = 'pending' THEN 1 END) AS pending FROM bonus_requests WHERE email = ? AND month = ?")
+    "SELECT COALESCE(SUM(CASE WHEN status = 'approved' THEN amount END), 0) AS granted, COUNT(CASE WHEN status != 'denied' AND from_teacher = 0 THEN 1 END) AS asked, COUNT(CASE WHEN status = 'pending' THEN 1 END) AS pending FROM bonus_requests WHERE email = ? AND month = ?")
     .bind(email, month).first();
   const u = await env.DB.prepare("SELECT COALESCE(SUM(bonus_credits), 0) AS used FROM usage WHERE email = ? AND substr(day, 1, 7) = ? AND status != 'error'").bind(email, month).first();
   const last = await env.DB.prepare('SELECT status, teacher_note, decided_at FROM bonus_requests WHERE email = ? ORDER BY created_at DESC LIMIT 1').bind(email).first();
@@ -459,6 +498,7 @@ async function meInfo(env, me, s) {
       default_model: s.models[s.default_model] ? s.default_model : Object.keys(MODELS).find(k => s.models[k]),
       free_prompt: s.free_prompt, max_prompt_chars: s.max_prompt_chars, require_reflection: s.require_reflection,
       announcement: s.announcement || '',
+      maps: s.maps_enabled !== false,
       exports: !!(s.exports_enabled && env.GITHUB_TOKEN),
     },
   };
@@ -636,6 +676,7 @@ async function generate(req, env, ctx, me, s, opts = {}) {
       .bind(id('a'), proj.id, me.email, im.asset, im.media_type, im.data, Date.now()).run();
   }
   const assetNames = [...existing, ...adding.map(im => im.asset)];
+  const net = await netFor(env, s, proj.id); // maps and the websites approved for this app
 
   const modelId = MODELS[nick].id;
   const uid = await startUsage(env, me, s, 'build', modelId, prompt, proj.id);
@@ -676,7 +717,7 @@ async function generate(req, env, ctx, me, s, opts = {}) {
       let mode = base ? 'edit' : 'full';
       let html = '', note = '';
       for (let attempt = 1; attempt <= 2; attempt++) {
-        result = await streamBuild(env, nick, buildSystem(s, mode), buildUserMessage(prompt, base && base.html, images, assetNames),
+        result = await streamBuild(env, nick, buildSystem(s, mode, net), buildUserMessage(prompt, base && base.html, images, assetNames),
           Math.min(Number(s.max_output_tokens) || 32000, 128000), await anonId(me.email),
           text => send('text', { t: text }), () => send('thinking', {}), images);
         result.credits = creditsFor(result.model === 'mock' ? modelId : result.model, result.usage);
@@ -804,7 +845,8 @@ async function admin(p, m, req, url, env, s, ctx) {
       .bind(Date.now() - 14 * 86400_000).all()).results;
     const pending = await env.DB.prepare("SELECT COUNT(*) AS n FROM requests WHERE status = 'pending'").first();
     const bonusPending = await env.DB.prepare("SELECT COUNT(*) AS n FROM bonus_requests WHERE status = 'pending'").first();
-    return json({ totals, students, days, pending: pending.n, bonus_pending: bonusPending.n, settings: s, mock: useMock(env) });
+    const connPending = await env.DB.prepare("SELECT COUNT(*) AS n FROM connections WHERE status = 'pending'").first();
+    return json({ totals, students, days, pending: pending.n, bonus_pending: bonusPending.n, conn_pending: connPending.n, settings: s, mock: useMock(env) });
   }
 
   if (p === '/api/admin/settings') {
@@ -817,6 +859,46 @@ async function admin(p, m, req, url, env, s, ctx) {
     }
   }
 
+  if (p === '/api/admin/connections' && m === 'GET') {
+    const status = url.searchParams.get('status') || 'pending';
+    const rows = (await env.DB.prepare(
+      `SELECT c.*, u.name, p.title FROM connections c LEFT JOIN users u ON u.email = c.email LEFT JOIN projects p ON p.id = c.project_id
+       WHERE (? = 'all' OR c.status = ?) ORDER BY c.created_at DESC LIMIT 200`).bind(status, status).all()).results;
+    return json({ connections: rows });
+  }
+  if ((mt = p.match(/^\/api\/admin\/connections\/([\w-]+)$/)) && m === 'POST') {
+    const b = await body(req);
+    if (!['approved', 'denied'].includes(b.status)) throw new HttpError(400, 'Choose approve or deny.');
+    const c = await env.DB.prepare('SELECT c.*, p.title FROM connections c LEFT JOIN projects p ON p.id = c.project_id WHERE c.id = ?').bind(mt[1]).first();
+    if (!c) throw new HttpError(404, 'That request was not found.');
+    const note = String(b.note || '').trim().slice(0, 500);
+    const text = b.status === 'approved'
+      ? `Your app "${c.title}" can now connect to ${c.host}. Ask Claude to use it in your next change.${note ? ' ' + note : ''}`
+      : `Your request for "${c.title}" to connect to ${c.host} wasn't approved.${note ? ' ' + note : ''}`;
+    await env.DB.batch([
+      env.DB.prepare('UPDATE connections SET status = ?, teacher_note = ?, decided_at = ? WHERE id = ?').bind(b.status, note, Date.now(), c.id),
+      env.DB.prepare('INSERT INTO messages (id, email, text, created_at) VALUES (?, ?, ?, ?)').bind(id('m'), c.email, text, Date.now()),
+    ]);
+    return json({ ok: true });
+  }
+  // The teacher gives a student credits directly (and tells them with a message).
+  if (p === '/api/admin/give-credits' && m === 'POST') {
+    const b = await body(req);
+    const u = await env.DB.prepare("SELECT email, name FROM users WHERE email = ? AND role = 'student'").bind(String(b.email || '')).first();
+    if (!u) throw new HttpError(404, 'That student was not found.');
+    const amount = Math.round(Number(b.amount) * 10) / 10;
+    if (!(amount > 0 && amount <= 1000)) throw new HttpError(400, 'Give between 1 and 1,000 credits.');
+    const note = String(b.note || '').trim().slice(0, 300);
+    const month = dayAndWeek(Date.now(), s.timezone).day.slice(0, 7);
+    const now = Date.now();
+    const text = `${env.TEACHER_NAME || 'Your teacher'} gave you ${amount} bonus credits.${note ? ' ' + note : ''} They're used after your daily credits run out and last until the end of the month.`;
+    await env.DB.batch([
+      env.DB.prepare("INSERT INTO bonus_requests (id, email, amount, reason, status, month, teacher_note, from_teacher, created_at, decided_at) VALUES (?, ?, ?, ?, 'approved', ?, ?, 1, ?, ?)")
+        .bind(id('b'), u.email, amount, 'Given by the teacher', month, note, now, now),
+      env.DB.prepare('INSERT INTO messages (id, email, text, created_at) VALUES (?, ?, ?, ?)').bind(id('m'), u.email, text, now),
+    ]);
+    return json({ ok: true, bonus: await bonusInfo(env, u.email, s) });
+  }
   if (p === '/api/admin/bonus' && m === 'GET') {
     const status = url.searchParams.get('status') || 'pending';
     const rows = (await env.DB.prepare(
@@ -872,6 +954,7 @@ async function admin(p, m, req, url, env, s, ctx) {
     const v = await env.DB.prepare('SELECT v.*, p.title, u.name FROM versions v JOIN projects p ON p.id = v.project_id LEFT JOIN users u ON u.email = v.email WHERE v.id = ?').bind(mt[1]).first();
     if (!v) throw new HttpError(404, 'That version was not found.');
     v.html = await inlineAssets(env, v.project_id, v.html);
+    v.net = await netFor(env, s, v.project_id);
     return json({ version: v });
   }
   // Every student app with its latest version, for the teacher's Student apps tab.
@@ -942,6 +1025,7 @@ function cleanSettings(x) {
     join_code: String(x.join_code || '').trim().toUpperCase().slice(0, 20) || makeJoinCode(),
     announcement: String(x.announcement || '').trim().slice(0, 500),
     gallery_code: String(x.gallery_code || '').trim().toUpperCase().slice(0, 20),
+    maps_enabled: x.maps_enabled !== false,
     require_approval: !!x.require_approval,
     exports_enabled: x.exports_enabled !== false,
     bonus_amount: n(x.bonus_amount, 0, 1000, 20),

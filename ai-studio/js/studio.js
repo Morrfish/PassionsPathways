@@ -162,7 +162,7 @@ async function openProject(pid) {
   try {
     const d = await api('/api/projects/' + pid);
     const last = d.versions[d.versions.length - 1];
-    st.cur = { project: d.project, versions: d.versions, requests: d.requests, viewId: last ? last.id : null, html: d.html, cache: {}, stopped: d.stopped };
+    st.cur = { project: d.project, versions: d.versions, requests: d.requests, viewId: last ? last.id : null, html: d.html, cache: {}, stopped: d.stopped, connections: d.connections || [], net: d.net || { maps: false, hosts: [] } };
     if (last) st.cur.cache[last.id] = d.html;
     st.cur.assets = await loadAssets(pid);
     st.explain = ''; st.coach = ''; st.pics = [];
@@ -211,11 +211,11 @@ function paintWork() {
             ${!first ? `<span class="hint">Changes start from the version you're looking at${c.viewId !== c.versions[c.versions.length - 1].id ? ' (an older version)' : ''}.</span>` : ''}
             <textarea id="prompt" rows="${first && t.id === 'free' ? 6 : 4}" maxlength="${cap}" placeholder="${first ? (t.id === 'free' ? 'A study timer for 10th graders with a 25-minute work mode, a 5-minute break mode, and a big start button...' : 'Make the buttons bigger and use a space theme') : 'Add a timer for each question, and make the correct answer flash green'}"></textarea>
             <span class="hint" id="pcount"></span>
-            <span class="hint">Tip: describe the look too: art style (cartoon, pixel, cozy), colors, and what characters wear or hold.</span>
+            <span class="hint">Tip: describe the look too: art style (cartoon, pixel, cozy), colors, and what characters wear or hold.${st.me.settings.maps ? ' <b>Maps are on:</b> ask for a Google Map of a place, or a map with your own pins.' : ''}</span>
           </div>
           <div class="field">
             <label>Pictures <span class="hint">(optional, up to 4)</span></label>
-            <span class="hint"><b>Guide</b>: Claude looks at it for layout, colors or style. <b>In my app</b>: the picture itself goes into your app (a character, logo or background). Click the label under a picture to switch. You can also paste a picture into the box above. <b>Pictures are free:</b> your teacher covers them.</span>
+            <span class="hint"><b>Guide</b>: Claude looks at it for layout, colors or style. <b>In my app</b>: the picture itself goes into your app, as buttons, icons, characters, a logo or a background. Say how to use it, like "use my picture as the Start button". Click the label under a picture to switch. You can also paste a picture into the box above. <b>Pictures are free:</b> your teacher covers them.</span>
             <div class="pics" id="pics">
               ${st.pics.map((p, i) => `<div class="picbox"><div class="pic"><img src="${p.url}" alt="Picture ${i + 1}"><button type="button" class="picx" data-rm="${i}" aria-label="Remove picture ${i + 1}">×</button></div><button type="button" class="picuse ${p.use ? 'on' : ''}" data-use="${i}" aria-pressed="${!!p.use}">${p.use ? 'In my app' : 'Guide'}</button></div>`).join('')}
               ${st.pics.length < 4 ? '<button type="button" class="picadd" id="picAdd">+ Add</button>' : ''}
@@ -238,6 +238,12 @@ function paintWork() {
           ${st.coach ? `<div class="coach" style="margin-top:8px"><b>Prompt tips</b>\n${esc(st.coach)}</div>` : ''}
         </div>
         ${st.explain ? `<div class="explain"><b>About this code</b>\n${esc(st.explain)}</div>` : ''}
+        <div class="card">
+          <h3>Online connections</h3>
+          <p class="small muted" style="margin:0 0 6px">Apps can't use the internet unless your teacher approves a website or service${st.me.settings.maps ? ' (maps are already allowed)' : ''}.</p>
+          ${c.connections.length ? `<div style="display:grid;gap:4px;margin-bottom:8px">${c.connections.map(n => `<div class="row small" style="justify-content:space-between;flex-wrap:nowrap"><span style="overflow-wrap:anywhere"><b>${esc(n.host)}</b></span><span class="chip ${n.status === 'approved' ? 'ok' : n.status === 'pending' ? 'wait' : 'bad'}" title="${esc(n.teacher_note)}">${n.status === 'approved' ? 'approved' : n.status === 'pending' ? 'waiting' : 'not approved'}</span></div>`).join('')}</div>` : ''}
+          <button type="button" class="btn alt sm" id="connBtn">Ask to connect to a website</button>
+        </div>
         <div>
           <h3>Versions</h3>
           <div class="history" id="history">${c.versions.length ? '' : '<p class="small muted">Your builds and edits will show up here.</p>'}</div>
@@ -267,6 +273,7 @@ function paintWork() {
   };
   $('delBtn').onclick = () => confirmDelete();
   $('copyBtn').onclick = makeCopy;
+  $('connBtn').onclick = askConnection;
   if ($('restoreBtn')) $('restoreBtn').onclick = () => { $('prompt').value = c.stopped.prompt; c.stopped = null; repaintKeepingInput(); $('prompt').focus(); paintCost(); };
   $('copyBtn').hidden = !c.viewId;
   document.querySelectorAll('[data-dev]').forEach(b => b.onclick = () => { st.device = b.dataset.dev; paintWork(); });
@@ -380,7 +387,7 @@ function paintPane() {
       pane.appendChild(box);
     }
     st.frame = f;
-    show(f, withAssets(c.html));
+    show(f, withAssets(c.html), c.net);
   } else {
     pane.innerHTML = `<textarea class="code" id="code" spellcheck="false" aria-label="App code"></textarea>
       <div class="codebar"><button class="btn alt sm" id="runEdit">Run my edit</button><button class="btn go sm" id="saveEdit">Save as new version</button></div>`;
@@ -777,5 +784,28 @@ async function loadMessages() {
   box.querySelectorAll('[data-got]').forEach(b => b.onclick = async () => {
     try { await api(`/api/messages/${b.dataset.got}/read`, { json: {} }); } catch { /* try again next time */ }
     b.closest('.dm').remove();
+  });
+}
+
+// ---------- ask the teacher to let this app connect to a website ----------
+function askConnection() {
+  const d = document.createElement('dialog');
+  d.innerHTML = `<form method="dialog"><div class="dbody"><h2>Ask to connect to a website</h2>
+    <p class="small muted" style="margin:0">For example a weather service (api.open-meteo.com) or a free data site. Your teacher decides. If it's approved, ask Claude to use it in your next change.</p>
+    <div class="field"><label for="cAddr">Website address</label><input type="text" id="cAddr" placeholder="api.open-meteo.com" autocomplete="off"></div>
+    <div class="field"><label for="cWhy">What does your app need it for?</label><textarea id="cWhy" rows="3" maxlength="500" placeholder="My app shows today's weather for our town."></textarea></div>
+    <p class="err" id="cErr" role="alert"></p></div>
+    <div class="dfoot"><button class="btn alt" value="cancel" formnovalidate>Cancel</button><button class="btn go" value="send">Send to teacher</button></div></form>`;
+  document.body.appendChild(d);
+  d.showModal();
+  d.addEventListener('close', async () => {
+    if (d.returnValue !== 'send') { d.remove(); return; }
+    try {
+      const r = await api(`/api/projects/${st.cur.project.id}/connections`, { json: { address: d.querySelector('#cAddr').value, reason: d.querySelector('#cWhy').value } });
+      st.cur.connections.push({ host: r.host, status: 'pending', teacher_note: '' });
+      d.remove();
+      toast('Sent to your teacher');
+      repaintKeepingInput();
+    } catch (e) { d.querySelector('#cErr').textContent = e.message; d.returnValue = ''; d.showModal(); }
   });
 }

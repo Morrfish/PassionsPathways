@@ -133,7 +133,7 @@ export async function studentMessages(p, m, env, me) {
 }
 
 // ---------- testers (no account; the gallery code) ----------
-export async function gallery(p, m, req, url, env, inlineAssets) {
+export async function gallery(p, m, req, url, env, inlineAssets, netFor) {
   const code = String(url.searchParams.get('code') || (m === 'POST' ? '' : '')).trim().toUpperCase();
   const real = await galleryCode(env);
   const check = c => { if (String(c || '').trim().toUpperCase() !== real.toUpperCase()) throw new HttpError(403, 'That gallery code is not right.'); };
@@ -160,6 +160,7 @@ export async function gallery(p, m, req, url, env, inlineAssets) {
         id: e.id,
         label: c.anonymous ? `App ${i + 1}` : `${e.name || 'Student'}: ${e.title}`,
         html: v ? await inlineAssets(env, e.project_id, v.html) : '',
+        net: await netFor(env, await getSettings(env), e.project_id),
         winner: c.status === 'closed' && c.winner_entry_id === e.id,
         votes: c.status === 'closed' ? e.votes : undefined,
       });
