@@ -49,7 +49,7 @@ On nights when Petey isn't hunting, he still sits in one of the fruit trees and 
 Stay within a few steps of one spot for 20 seconds and the house gives you away: the lights black out, and every creature learns where you are. This repeats every 10 seconds until you move. Creatures also get faster each night.
 
 ## Cheat codes (Settings)
-`CANDYCANE` invincible, `NORTHSTAR` unlimited flashlight, `REINDEER` unlimited stamina.
+`CANDYCANE` invincible, `NORTHSTAR` unlimited flashlight, `REINDEER` unlimited stamina, `SLEIGHRIDE` unlock every night.
 
 ## Files
 - `index.html`: screens, HUD and styles
