@@ -33,7 +33,7 @@ ipcMain.on('flushed', () => { allowClose = true; if (mainWin) mainWin.close(); }
 
 function createWindow() {
   const win = new BrowserWindow({
-    width: 1600, height: 960, minWidth: 1000, minHeight: 640, backgroundColor: '#16161b', title: 'Ink Dojo',
+    width: 1600, height: 960, minWidth: 1000, minHeight: 640, backgroundColor: '#0b0807', title: 'Ink Dojo',
     icon: path.join(ROOT, 'icon-256.png'),
     webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true, preload: path.join(__dirname, 'preload.js') },
   });

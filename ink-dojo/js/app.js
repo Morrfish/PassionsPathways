@@ -123,7 +123,7 @@ function draw(){
   if (!doc) return;
   const W = view.width, H = view.height;
   vg.setTransform(1, 0, 0, 1, 0, 0); vg.clearRect(0, 0, W, H);
-  vg.fillStyle = '#2b2b33'; vg.fillRect(0, 0, W, H);
+  vg.fillStyle = '#29221e'; vg.fillRect(0, 0, W, H);
   const m = matrix();
   vg.setTransform(dpr*m.a, dpr*m.b, dpr*m.c, dpr*m.d, dpr*m.e, dpr*m.f);
   vg.shadowColor = 'rgba(0,0,0,.45)'; vg.shadowBlur = 18*dpr; vg.fillStyle = '#fff'; vg.fillRect(0, 0, doc.w, doc.h); vg.shadowBlur = 0; vg.shadowColor = 'transparent';
@@ -1270,6 +1270,7 @@ async function start(){
   await openProject(p, Math.min(SET.lastPage || 0, p.pageIds.length - 1));
   setTool('brush');
   requestAnimationFrame(loop);
+  setTimeout(() => { $('#splash').classList.add('out'); setTimeout(() => $('#splash').remove(), 500); }, 900);
   // Windows app: save before closing, and open files double-clicked in Explorer
   const desk = window.inkDojoDesktop;
   if (desk){
