@@ -50,3 +50,10 @@ A 3D cloud-hopping game in the style of Frogger. Charlotte the Ostrich has alway
 - **Test mode:** add `?test` to the link for 500 feathers. With `?test&level=12`, "Skip story" starts at level 12.
 
 Three.js (MIT, `js/three.min.js`) draws the 3D.
+
+## Android app
+- **Download:** https://github.com/morrfish/passionspathways/releases/download/charlotte-ostrich-apk/CharlotteOstrich.apk. Open it on an Android phone or tablet. The first time, Android asks to allow installing apps from your browser or Files app.
+- `mobile/` wraps the game in a [Capacitor](https://capacitorjs.com) app (`mobile/copy-app.js` copies `index.html`, `js/` and `ui/` into it). The icon and splash screen are in `mobile/assets/`.
+- `.github/workflows/charlotte-ostrich-android.yml` builds the APK on every push to `charlotte-ostrich/` and publishes it to the `charlotte-ostrich-apk` release, replacing the last one.
+- It is signed with `mobile/debug.keystore` (a test key, not a Play Store key), so each new build installs over the last one and keeps the saved game. Don't replace that file, or phones will refuse the update.
+- In the app the back button pauses the game, and the game pauses when you switch apps.

@@ -1,0 +1,75 @@
+# Builds the Charlotte the Ostrich Android app (CharlotteOstrich.apk).
+# Every successful build is published to the GitHub Release "charlotte-ostrich-apk"
+# (the newest build replaces the APK there), so it downloads straight to a phone at
+# https://github.com/morrfish/passionspathways/releases/download/charlotte-ostrich-apk/CharlotteOstrich.apk
+# It is also kept as a build artifact on the run page.
+# It is signed with charlotte-ostrich/mobile/debug.keystore (a test key, not a store key)
+# so each new build installs over the last one and keeps the saved game.
+name: Charlotte the Ostrich Android
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, 'claude/sweet-knuth-slef9c']
+    paths:
+      - 'charlotte-ostrich/**'
+      - '.github/workflows/charlotte-ostrich-android.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: charlotte-ostrich-android-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Make the Android project
+        working-directory: charlotte-ostrich/mobile
+        run: |
+          npm ci --no-audit --no-fund
+          node copy-app.js
+          npx cap add android
+          npx --yes @capacitor/assets@4.0.0 generate --android --iconBackgroundColor '#c9b4f0' --splashBackgroundColor '#ffd6e6'
+          npx cap sync android
+          G=android/app/build.gradle
+          sed -i "s/versionCode [0-9]*/versionCode $((1000 + ${{ github.run_number }}))/; s/versionName \"[^\"]*\"/versionName \"1.0.${{ github.run_number }}\"/" $G
+          sed -i '0,/^android {/s//android {\n    signingConfigs {\n        debug {\n            storeFile file("..\/..\/debug.keystore")\n            storePassword "android"\n            keyAlias "androiddebugkey"\n            keyPassword "android"\n        }\n    }/' $G
+          grep -n "versionCode\|versionName\|storeFile" $G
+      - name: Build the APK
+        working-directory: charlotte-ostrich/mobile/android
+        run: |
+          chmod +x gradlew
+          # Maven Central sometimes answers 429 (too many requests): wait and try again
+          for i in 1 2 3 4; do ./gradlew assembleDebug --no-daemon && break; [ $i = 4 ] && exit 1; echo "retrying in $((i*45))s"; sleep $((i*45)); done
+          mv app/build/outputs/apk/debug/app-debug.apk ../CharlotteOstrich.apk
+          "$(ls -d $ANDROID_HOME/build-tools/* | tail -1)/apksigner" verify --print-certs ../CharlotteOstrich.apk | tee certs.txt
+          # a phone refuses an update signed with a different key, so stop if the key ever changes
+          grep -qi "27a181b171803d4fb14f7aa97dc6ed1cbc241c3ca1a75e65e4fbe5ac0a9d450f" certs.txt || { echo "::error::APK is not signed with the committed debug.keystore"; exit 1; }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CharlotteOstrich-Android
+          path: charlotte-ostrich/mobile/CharlotteOstrich.apk
+          retention-days: 90
+          compression-level: 0
+      - name: Publish to the charlotte-ostrich-apk release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          notes="Newest Charlotte the Ostrich build (#${{ github.run_number }}) from ${GITHUB_REF_NAME} at ${GITHUB_SHA::7}. Download CharlotteOstrich.apk below and open it on your Android phone or tablet to install or update."
+          if gh release view charlotte-ostrich-apk >/dev/null 2>&1; then
+            gh release edit charlotte-ostrich-apk --title "Charlotte the Ostrich (Android) build ${{ github.run_number }}" --notes "$notes" --latest=false
+          else
+            gh release create charlotte-ostrich-apk --target "$GITHUB_SHA" --title "Charlotte the Ostrich (Android) build ${{ github.run_number }}" --notes "$notes" --latest=false
+          fi
+          gh release upload charlotte-ostrich-apk charlotte-ostrich/mobile/CharlotteOstrich.apk --clobber
