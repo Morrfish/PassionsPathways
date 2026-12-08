@@ -535,17 +535,9 @@
     const form = I.form([{ t: 'range', k: 'cols', l: 'Width (characters)', min: 20, max: 300 }, { t: 'select', k: 'set', l: 'Characters', o: [['standard', 'Standard  .:-=+*#%@'], ['detailed', 'Detailed (70 shades)'], ['blocks', 'Unicode blocks ░▒▓█'], ['simple', 'Simple  .oO@'], ['dots', 'Dots ·•●'], ['binary', 'Binary 0 1']] },
       { t: 'range', k: 'contrast', l: 'Contrast', min: -50, max: 100 }, { t: 'range', k: 'bright', l: 'Brightness', min: -60, max: 60 },
       { t: 'check', k: 'dark', l: 'Light text on dark background' }, { t: 'check', k: 'invert', l: 'Invert shading' }, { t: 'check', k: 'color', l: '🌈 Colored (HTML output)' }, { t: 'range', k: 'fsize', l: 'Preview font size', min: 3, max: 16, unit: 'px' }], S, () => run());
-    form.addEventListener('change', () => { if (form.contains(document.activeElement)) { } });
     const htmlDoc = () => `<!doctype html><meta charset="utf-8"><title>ASCII art</title><body style="margin:0;background:${S.dark ? '#111' : '#fff'};color:${S.dark ? '#eee' : '#111'}"><pre style="font:${S.fsize}px/1 monospace;letter-spacing:0">${S.color ? html : h.esc(text)}</pre></body>`;
     const work = el('div', { class: 'mmi-work', hidden: true }, el('div', { class: 'mm-card mmi-col' }, form, el('div', { class: 'mmi-btns' }, h.copyBtn(() => text, '📋 Copy text'), h.btn('⬇️ .txt', () => h.download(text, (src?.base || 'ascii') + '-ascii.txt', 'text/plain'), 'primary'), h.btn('⬇️ .html', () => h.download(htmlDoc(), (src?.base || 'ascii') + '-ascii.html', 'text/html'), 'small'))), el('div', { class: 'mm-card' }, pre));
-    // dark-mode note: the light/dark toggle changes the preview, not just inversion
-    S.invert = false;
     root.append(h.drop({ accept: 'image/*,.heic,.heif', label: 'Drop a picture to turn into text art', onFiles: fs => h.busy(null, async () => { src = await I.load(fs[0]); work.hidden = false; run(); }) }), work);
-    const origRun = run; void origRun;
-    // In dark mode the shading flips so bright parts get dense characters
-    form.addEventListener('input', () => { });
-    const fixDark = () => { };
-    void fixDark;
   });
 
   /* ================= icons: favicon / ico / app icons ================= */
@@ -585,12 +577,11 @@
   const iconShell = (root, o) => {
     const S = Object.assign(iconDefaults(o.mode), o.state || {});
     const prev = el('div', { class: 'mmi-col' });
-    const imgDrop = h.drop({ accept: 'image/*,.svg', label: 'Drop a logo (square PNG or SVG is best)', onFiles: fs => h.busy(null, async () => { const s = await I.load(fs[0]); S.img = s.canvas; S.mode = 'image'; if (o.mode === 'image') S.bgOn = false; form.pull(); paint(); }) });
+    const imgDrop = h.drop({ accept: 'image/*,.svg', label: 'Drop a logo (square PNG or SVG is best)', onFiles: fs => h.busy(null, async () => { const s = await I.load(fs[0]); S.img = s.canvas; S.mode = 'image'; S.name = s.base; form.pull(); paint(); }) });
     const paint = h.debounce(async () => { await I.loadFont(`${S.weight} 40px ${I.fontStack(S.font)}`); const big = iconDesign(S, 256); big.style.cssText = 'width:192px;height:192px;border-radius:12px;background:repeating-conic-gradient(var(--soft) 0 25%,var(--field) 0 50%) 0 0/16px 16px'; prev.replaceChildren(big, sizesRow(S, o.previewSizes || [16, 32, 48, 64]), o.after ? o.after(S) : ''); }, 60);
     const form = iconForm(S, () => paint(), { drop: imgDrop, noMode: o.noMode });
     root.append(...[o.note ? h.note(o.note) : null, el('div', { class: 'mmi-work' }, el('div', { class: 'mm-card mmi-col' }, form, o.controls ? o.controls(S, paint) : null, el('div', { class: 'mmi-btns' }, ...o.buttons(S))), el('div', { class: 'mm-card' }, prev))].filter(Boolean));
     paint();
-    if (o.mode === 'image') { S.bgOn = false; form.pull(); }
     return S;
   };
   const ensure = S => { if (S.mode === 'image' && !S.img) throw new Error('Drop an image first (or switch to letters)'); };
@@ -629,9 +620,10 @@
       mode: 'image', noMode: true, note: 'Makes a real multi-size Windows .ico file (PNG-compressed entries, supported by Windows Vista and newer and by every browser).',
       controls: () => I.form([el('b', null, 'Sizes inside the .ico'), { t: 'row', items: [16, 24, 32, 48, 64, 128, 256].map(s => ({ t: 'check', k: 's' + s, l: s + '' })) }], sel),
       previewSizes: [16, 32, 48, 64],
+      state: { bgOn: false, pad: 0 },
       buttons: S => [h.btn('⬇️ Download .ico', e => h.busy(e.currentTarget, async () => { ensure(S); const sizes = [16, 24, 32, 48, 64, 128, 256].filter(s => sel['s' + s]); if (!sizes.length) throw new Error('Pick at least one size'); h.download(await I.encodeICO(sizes.map(s => iconDesign(S, s))), (S.name || 'icon') + '.ico'); }), 'primary')],
     });
-    S.bgOn = false; S.pad = 0;
+    void S;
   });
   I.def('app-icon-generator', root => {
     const IOS = [[20, 2], [20, 3], [29, 2], [29, 3], [38, 2], [38, 3], [40, 2], [40, 3], [60, 2], [60, 3], [64, 2], [64, 3], [68, 2], [76, 2], [83.5, 2], [1024, 1]];

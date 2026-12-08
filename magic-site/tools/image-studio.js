@@ -422,7 +422,7 @@
         A = I.annotator({ canvas: cv, toImg: toImgFn(cv, () => k, () => 0, () => 0), redraw, unit: () => Math.min(src.w, src.h) / 100 });
         A.unitFn = () => Math.min(src.w, src.h) / 100; A.style.amt = def === 'pixel' ? 2.2 : 1.6; A.setTool(def);
         panel = I.annotPanel(A, ['blur', 'pixel', 'box', 'select'], redraw);
-        side.append(h.section ? el('h3', { class: 'mm-h3' }, 'Hide with') : null, panel, outF, el('div', { class: 'mmi-btns' }, dl, h.btn('📋 Copy', () => copyImage(render()), 'small')));
+        side.append(el('h3', { class: 'mm-h3' }, 'Hide with'), panel, outF, el('div', { class: 'mmi-btns' }, dl, h.btn('📋 Copy', () => copyImage(render()), 'small')));
         unkey = keys(A);
       } else { A.shapes = []; A.commit(); }
       redraw();
