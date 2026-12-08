@@ -19,6 +19,7 @@ What it does per kind:
   npc_portrait 1 or 3 busts side by side -> each fitted into 512 x 512 (expression sheets become 1536 x 512).
   npc_battle   one full-body sprite -> fitted into 512 x 768, feet on the bottom edge.
   tileset / 4x4 props sheets  cut along the magenta grid lines (or 16 equal cells when there are none) -> 512 x 512.
+               Tile kits then get seam-free repeating ground cells (seamless_tiles.py).
   extra kits ("grid of 128 x 128 tiles": water, cliffs, plants, decor, paving, furniture, accent tiles) -> square cells,
                6 columns (5 for decor) found from the sheet's shape, each 128 x 128 (stored for later map hooks).
   building / single props     white margins trimmed, stretched to the exact tile footprint (w*128 x h*128).
@@ -38,6 +39,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 from process_sprites import remove_background, split_axis, trim  # noqa: E402
+from seamless_tiles import cells_of, kit_cells, make_seamless  # noqa: E402
 
 CELL_W, CELL_H = 128, 192           # one walking frame
 PORTRAIT = 512
@@ -262,6 +264,9 @@ def install(src, art_id, rows, dry=False, keep_bg=False):
         out, warn = cells_grid(img)
     elif cat == "tileset" or (cat == "props" and "4 x 4 cells" in row["size"]):
         out, warn = cells_4x4(img)
+        names = cells_of(art_id, kit_cells()) if cat == "tileset" else None
+        if names:  # repeating ground cells join without a visible grid (seamless_tiles.py)
+            out = make_seamless(out, names)
     elif cat == "ui_card":  # starter picker card: cut off the white, fit to 480 x 720
         rgba = flood_bg(img)
         if opaque(rgba).any():
