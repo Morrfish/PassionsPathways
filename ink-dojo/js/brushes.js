@@ -1,0 +1,592 @@
+// Ink Dojo — brush packs, brush tips and screentone patterns.
+//
+// A brush is a plain object. Every field is optional except id, name and pack:
+//   size        width in page pixels at full pressure
+//   minSize     width at zero pressure, as a fraction of size (1 = no pressure change)
+//   curve       pressure curve; <1 gets thick sooner, >1 stays thin longer
+//   opacity     whole-stroke opacity (overlaps inside one stroke never get darker)
+//   flow        how much each dab adds (low = airbrush build-up)
+//   pressOpacity  pressure also changes opacity
+//   spacing     distance between dabs, as a fraction of the dab width
+//   tip         round | soft | grain | bristle | chisel | splatter | star | heart | sparkle | flower | pencil
+//   angleFollow turn the tip with the stroke direction;  angle  fixed tip angle in degrees
+//   jitterSize, jitterAngle (0..1), scatter (fraction of size)
+//   taperIn, taperOut   length of the thin start and end, in page pixels
+//   taperFrac   taper as a fraction of the whole line (speed lines)
+//   tool        paint | erase
+//   color       null = the current color, or a fixed color such as '#ffffff' (white-out)
+//   tone        {kind:'dots'|'lines'|'diag'|'cross'|'noise', cell, value}  paints a screentone pattern
+//   halftone    {cell}  soft build-up that turns into a dot screentone when you lift the pen
+//   straight    always a straight line from where you start to where you lift (speed lines)
+//   magnet      suggested Ink Magnet setting for this brush (true/false)
+
+export const PACKS = [
+  {id:'basics',  name:'Basics',            icon:'✒️', blurb:'Everyday inking, white-out and erasers',
+   about:'The everyday kit every page needs: a reliable inking pen, white-out for fixes, black fill and erasers.',
+   tips:'Sketch with the Sketch Pencil on the Sketch layer, then ink on the Inks layer with Magnet on.'},
+  {id:'shonen',  name:'Shōnen Action',     icon:'🔥', blurb:'Bold G-pen lines, heavy blacks, speed and impact',
+   about:'Battle and adventure manga: thick-to-thin G-pen outlines, big solid blacks, speed lines, impact bursts and cracked ground.',
+   tips:'Press hard on the outside contour and lightly inside. Put effects on their own layer so you can erase where they cross faces.'},
+  {id:'shojo',   name:'Shōjo Romance',     icon:'🌸', blurb:'Delicate maru-pen lines, long hair strokes, sparkles and soft tone',
+   about:'Romance and drama: very fine maru-pen lines, long flowing hair, sparkling eyes, petals, bubbles and soft glowing tone backgrounds.',
+   tips:'Keep lines thin and light. Use Soft Glow Tone and Flower Bokeh behind characters during emotional moments.'},
+  {id:'seinen',  name:'Seinen Grit',       icon:'🗡️', blurb:'Scratchy dip pen, dry brush and crosshatching',
+   about:'Older-reader drama and action: scratchy dip-pen lines, dry brush, dense crosshatching, stipple and gritty textures for realism.',
+   tips:'Build shadows with Hatching Lines first, then crosshatch the darkest parts.'},
+  {id:'gekiga',  name:'Gekiga Classic',    icon:'🖌️', blurb:'Swelling fude brush and sumi ink like classic dramatic manga',
+   about:'Classic dramatic manga with a brush: big swelling fude strokes, sumi chisel marks, heavy contours and ink drips.',
+   tips:'Turn Steady down a little so the brush keeps its lively swell.'},
+  {id:'horror',  name:'Horror',            icon:'👁️', blurb:'Trembling lines, gloom, drips, cracks and dark stipple',
+   about:'Horror manga: nervous trembling lines, dense black, gloom lines over faces, dripping ink, cracks and creeping stipple shadows.',
+   tips:'Use Gloom Lines over a character\'s eyes for dread. Shiver Line works best slowly with Steady at 0.'},
+  {id:'josei',   name:'Josei & Slice of Life', icon:'☕', blurb:'Gentle liners, soft pencil tone and everyday textures',
+   about:'Everyday and grown-up stories: calm, even liners, soft pencil-like shading, plants, light through windows and gentle tones.',
+   tips:'Soft Pencil Tone on a Multiply layer gives a warm, hand-made look.'},
+  {id:'fantasy', name:'Fantasy & Isekai',  icon:'🐉', blurb:'Magic sparkles, flames, feathers, clouds and leaves',
+   about:'Fantasy and other-world adventures: magic sparkles and runes, flames, feathers, leaves, clouds and starry skies.',
+   tips:'Paint Magic Glow on a layer set to Screen blend in white over dark areas.'},
+  {id:'mecha',   name:'Mecha & Sci-fi',    icon:'🤖', blurb:'Ruler-straight tech pens, panel lines, rivets and grid tone',
+   about:'Robots and space: hard even tech-pen lines, ruler-straight panel lines, rivets, lasers and grid tones.',
+   tips:'Turn on 📐 Perspective and Hold-to-straighten for machinery.'},
+  {id:'sports',  name:'Sports',            icon:'🏀', blurb:'Motion streaks, sweat, dust kicks and speed blur',
+   about:'Sports manga: motion streaks behind fast moves, sweat drops, dust kicked up, speed-blur tone and impact hits.',
+   tips:'Drag Motion Streak in the direction the body moves; use the Speed lines tool (U) for whole panels.'},
+  {id:'gag',     name:'Gag & Yonkoma',     icon:'😂', blurb:'Bouncy lines, sweat drops, anger veins, swirls and blush',
+   about:'Comedy and four-panel strips: bouncy marker lines and all the emotion symbols — sweat drops, anger veins, dizzy swirls, blush and music notes.',
+   tips:'Stamp the emotion marks big and slightly overlapping the head.'},
+  {id:'chibi',   name:'Chibi & Kodomo',    icon:'⭐', blurb:'Round even lines and cute stamps',
+   about:'Cute and kids\' manga: round, even, friendly lines, stars, hearts and pastel tones.',
+   tips:'Mono Line with Steady at 6+ gives super-smooth round shapes.'},
+  {id:'webtoon', name:'Webtoon Clean',     icon:'📱', blurb:'Clean digital liners, cel shading and airbrush for color',
+   about:'Scrolling color comics: clean digital lines, flat cel shading, soft airbrush and glow.',
+   tips:'Put colors on a layer under the Inks, and shading on a Multiply layer clipped to the colors.'},
+  {id:'tones',   name:'Screentones',       icon:'▦',  blurb:'Dot, line, hatch, sand, pattern and gradient tones',
+   about:'Every kind of screentone: dots from light to dark, lines, hatching, sand, patterns (brick, wood, scales, checks, hearts, stars) and gradient tone.',
+   tips:'Lasso (L) or Fill (F) can also fill with any of these: set "Fill with → Screentone".'},
+  {id:'textures',name:'Textures',          icon:'🪵', blurb:'Wood, brick, scales, grass, fur, rock, clouds, rain and more',
+   about:'Surfaces and nature: wood grain, bricks, scales, grass, fur, rocks, clouds, smoke, rain, snow, charcoal and stipple.',
+   tips:'Paint textures on their own layer, then use "Keep inside existing ink" or clip them to the shape below.'},
+  {id:'effects', name:'Effects & Emotions',icon:'💥', blurb:'Bursts, sparkles, lightning, petals, bubbles and emotion marks',
+   about:'Manga symbols and effects: impact bursts, sparkles, light rays, lightning, petals, bubbles, and emotion marks like sweat, anger veins, blush, gloom and swirls.',
+   tips:'Also try the 💨 Speed lines (U) and 🎯 Focus lines (O) tools for whole-panel effects.'},
+  {id:'mine',    name:'My Brushes',        icon:'💾', blurb:'Brushes you saved or imported', about:'Brushes you saved with ⚙ Edit brush or imported from a friend.', tips:''},
+];
+
+const B = (pack, id, name, o) => ({pack, id, name, size:8, minSize:.2, curve:1, opacity:1, flow:1, spacing:.08, tip:'round', taperIn:12, taperOut:20, ...o});
+
+export const BUILTIN_BRUSHES = [
+  // ---- basics
+  B('basics', 'ink-pen', 'Ink Pen', {size:6, minSize:.15, taperIn:20, taperOut:30, magnet:true, desc:'All-round inking pen with a gentle taper'}),
+  B('basics', 'whiteout', 'White-out Pen', {size:10, minSize:.35, color:'#ffffff', taperIn:4, taperOut:8, desc:'Paints white to fix lines, add hair shine or gaps'}),
+  B('basics', 'beta', 'Black Fill Marker', {size:40, minSize:.85, taperIn:0, taperOut:0, spacing:.05, desc:'Fill in big black areas (beta)'}),
+  B('basics', 'eraser', 'Hard Eraser', {tool:'erase', size:24, minSize:.6, taperIn:0, taperOut:0, desc:'Erases cleanly'}),
+  B('basics', 'eraser-soft', 'Soft Eraser', {tool:'erase', tip:'soft', size:80, minSize:.6, flow:.5, taperIn:0, taperOut:0, spacing:.12}),
+  B('basics', 'pencil', 'Sketch Pencil', {tip:'pencil', size:5, minSize:.5, opacity:.85, flow:.6, pressOpacity:true, taperIn:0, taperOut:0, spacing:.15, desc:'Rough pencil for sketching before you ink'}),
+
+  // ---- shonen
+  B('shonen', 'g-pen', 'G-Pen (Bold)', {size:10, minSize:.06, curve:.85, taperIn:28, taperOut:50, spacing:.06, magnet:true, desc:'The classic shōnen pen: thin to thick with pressure'}),
+  B('shonen', 'kabura', 'Kabura Pen', {size:5, minSize:.5, taperIn:10, taperOut:16, magnet:true, desc:'Steady, even weight for backgrounds and machines'}),
+  B('shonen', 'brush-pen', 'Thick Brush Pen', {size:26, minSize:.04, curve:1.1, taperIn:40, taperOut:90, spacing:.05, magnet:true, desc:'Big confident outer contours and hair'}),
+  B('shonen', 'speed-line', 'Speed Line', {size:5, minSize:.6, straight:true, taperFrac:.45, taperIn:0, taperOut:0, desc:'Always straight, tapered both ends; drag fast for action lines'}),
+  B('shonen', 'impact', 'Impact Splatter', {tip:'splatter', size:70, minSize:.6, spacing:1.1, jitterSize:.6, jitterAngle:1, scatter:.8, taperIn:0, taperOut:0, desc:'Ink splats for hits and explosions'}),
+  B('shonen', 'rough-ink', 'Rough Ink Edge', {tip:'grain', size:12, minSize:.2, taperIn:15, taperOut:30, spacing:.05, angleFollow:true, magnet:true}),
+
+  // ---- shojo
+  B('shojo', 'maru', 'Maru Pen', {size:3.2, minSize:.18, taperIn:16, taperOut:28, spacing:.05, magnet:true, desc:'Fine, delicate faces and eyes'}),
+  B('shojo', 'saji', 'Saji Pen', {size:5, minSize:.35, taperIn:10, taperOut:20, magnet:true}),
+  B('shojo', 'hair', 'Hair Strand', {magnet:true, size:4, minSize:.02, curve:1.4, taperIn:10, taperOut:140, spacing:.05, desc:'Long flowing hair strands with a needle-thin end'}),
+  B('shojo', 'sparkle', 'Sparkle Stamp', {tip:'sparkle', size:56, minSize:.4, spacing:2.4, jitterSize:.7, jitterAngle:.25, scatter:.9, taperIn:0, taperOut:0}),
+  B('shojo', 'flower', 'Flower Bokeh', {tip:'flower', size:90, minSize:.5, spacing:1.8, jitterSize:.5, jitterAngle:1, scatter:1, opacity:.9, taperIn:0, taperOut:0}),
+  B('shojo', 'glow-tone', 'Soft Glow Tone', {tip:'soft', size:180, minSize:.7, flow:.07, spacing:.1, halftone:{cell:7}, taperIn:0, taperOut:0, desc:'Airbrush that turns into dot screentone when you lift the pen'}),
+  B('shojo', 'fine-tone', 'Fine Dot Tone 10%', {size:60, minSize:.8, tone:{kind:'dots', cell:6, value:.1}, taperIn:0, taperOut:0, spacing:.1}),
+
+  // ---- seinen
+  B('seinen', 'dip', 'Scratchy Dip Pen', {tip:'grain', size:7, minSize:.1, taperIn:15, taperOut:40, jitterSize:.08, spacing:.05, angleFollow:true, magnet:true}),
+  B('seinen', 'dry-brush', 'Dry Brush', {tip:'bristle', size:34, minSize:.3, angleFollow:true, spacing:.04, flow:.8, taperIn:20, taperOut:60}),
+  B('seinen', 'hatch-tone', 'Crosshatch Shade', {size:70, minSize:.8, tone:{kind:'cross', cell:8, value:.14}, taperIn:0, taperOut:0, spacing:.1}),
+  B('seinen', 'hatch-lines', 'Hatching Lines', {size:70, minSize:.8, tone:{kind:'diag', cell:7, value:.16}, taperIn:0, taperOut:0, spacing:.1}),
+  B('seinen', 'wash', 'Ink Wash', {tip:'soft', size:60, minSize:.5, flow:.25, opacity:.45, pressOpacity:true, taperIn:0, taperOut:0, spacing:.1}),
+  B('seinen', 'grit', 'Grit Noise Tone', {size:80, minSize:.8, tone:{kind:'noise', cell:64, value:.22}, taperIn:0, taperOut:0, spacing:.1}),
+
+  // ---- gekiga
+  B('gekiga', 'fude', 'Fude Brush', {size:20, minSize:.03, curve:1.6, taperIn:30, taperOut:80, spacing:.05, magnet:true, desc:'Big swell in the middle of the stroke'}),
+  B('gekiga', 'sumi', 'Sumi Chisel Brush', {tip:'chisel', size:22, minSize:.25, angle:35, spacing:.04, taperIn:15, taperOut:40}),
+  B('gekiga', 'contour', 'Heavy Contour', {size:12, minSize:.6, taperIn:8, taperOut:14, magnet:true}),
+  B('gekiga', 'tone30', 'Dot Tone 30%', {size:80, minSize:.8, tone:{kind:'dots', cell:8, value:.3}, taperIn:0, taperOut:0, spacing:.1}),
+
+  // ---- chibi
+  B('chibi', 'mono', 'Mono Line', {size:6, minSize:1, taperIn:0, taperOut:0, magnet:true, desc:'Perfectly even line'}),
+  B('chibi', 'bubbly', 'Bubbly Outline', {size:10, minSize:.7, taperIn:5, taperOut:6, magnet:true}),
+  B('chibi', 'star', 'Star Stamp', {tip:'star', size:50, minSize:.5, spacing:2, jitterSize:.5, jitterAngle:1, scatter:.7, taperIn:0, taperOut:0}),
+  B('chibi', 'heart', 'Heart Stamp', {tip:'heart', size:50, minSize:.5, spacing:2, jitterSize:.5, jitterAngle:.2, scatter:.7, taperIn:0, taperOut:0}),
+  B('chibi', 'pastel-tone', 'Pastel Dot Tone 20%', {size:80, minSize:.8, tone:{kind:'dots', cell:11, value:.2}, taperIn:0, taperOut:0, spacing:.1}),
+
+  // ---- webtoon
+  B('webtoon', 'tech', 'Tech Pen', {size:3, minSize:1, taperIn:0, taperOut:0, magnet:true}),
+  B('webtoon', 'liner', 'Smooth Liner', {size:5, minSize:.25, taperIn:12, taperOut:22, magnet:true}),
+  B('webtoon', 'cel', 'Cel Shade Brush', {size:34, minSize:.8, taperIn:0, taperOut:0, spacing:.05}),
+  B('webtoon', 'airbrush', 'Soft Airbrush', {tip:'soft', size:140, minSize:.6, flow:.08, spacing:.1, taperIn:0, taperOut:0}),
+
+  // ---- screentones
+  B('tones', 'dot10', 'Dot Tone 10%', {size:80, minSize:.8, tone:{kind:'dots', cell:7, value:.1}, taperIn:0, taperOut:0, spacing:.1}),
+  B('tones', 'dot20', 'Dot Tone 20%', {size:80, minSize:.8, tone:{kind:'dots', cell:7, value:.2}, taperIn:0, taperOut:0, spacing:.1}),
+  B('tones', 'dot40', 'Dot Tone 40%', {size:80, minSize:.8, tone:{kind:'dots', cell:7, value:.4}, taperIn:0, taperOut:0, spacing:.1}),
+  B('tones', 'dot60', 'Dark Tone 60%', {size:80, minSize:.8, tone:{kind:'dots', cell:7, value:.6}, taperIn:0, taperOut:0, spacing:.1}),
+  B('tones', 'lines', 'Line Tone', {size:80, minSize:.8, tone:{kind:'lines', cell:6, value:.25}, taperIn:0, taperOut:0, spacing:.1}),
+  B('tones', 'diag', 'Diagonal Lines', {size:80, minSize:.8, tone:{kind:'diag', cell:7, value:.18}, taperIn:0, taperOut:0, spacing:.1}),
+  B('tones', 'cross', 'Crosshatch', {size:80, minSize:.8, tone:{kind:'cross', cell:8, value:.14}, taperIn:0, taperOut:0, spacing:.1}),
+  B('tones', 'sand', 'Sand / Noise', {size:80, minSize:.8, tone:{kind:'noise', cell:64, value:.25}, taperIn:0, taperOut:0, spacing:.1}),
+  B('tones', 'gradient', 'Gradient Tone (airbrush)', {tip:'soft', size:200, minSize:.7, flow:.06, spacing:.1, halftone:{cell:7}, taperIn:0, taperOut:0, desc:'Spray softly; lifts into a real dot gradient'}),
+  B('tones', 'tone-erase', 'Tone Scraper', {tool:'erase', tip:'soft', size:60, minSize:.5, flow:.35, spacing:.1, taperIn:0, taperOut:0, desc:'Soft eraser for fading tones out'}),
+  // ---- shonen extras
+  B('shonen', 'burst', 'Impact Burst', {tip:'burst', size:180, minSize:.7, spacing:3, jitterSize:.3, jitterAngle:.3, taperIn:0, taperOut:0, desc:'Spiky flash for punches and hits — tap to stamp'}),
+  B('shonen', 'crack', 'Ground Crack', {tip:'crack', size:160, minSize:.7, spacing:.9, angleFollow:true, jitterAngle:.08, taperIn:0, taperOut:0, desc:'Drag across the ground where something slammed down'}),
+  B('shonen', 'lightning', 'Lightning Bolt', {tip:'lightning', size:150, minSize:.6, spacing:.85, angleFollow:true, angle:90, taperIn:0, taperOut:0, desc:'Energy and electric attacks'}),
+  B('shonen', 'aura', 'Energy Aura', {tip:'soft', size:120, minSize:.6, flow:.12, spacing:.1, halftone:{cell:6}, taperIn:0, taperOut:0, desc:'Glowing power aura that turns into dots'}),
+  B('shonen', 'dust', 'Battle Dust', {tip:'scribble', size:110, minSize:.5, spacing:.9, jitterSize:.4, jitterAngle:1, scatter:.6, taperIn:0, taperOut:0, desc:'Dust clouds around running feet and crashes'}),
+  B('shonen', 'scratch', 'Battle Scratch', {tip:'grain', size:5, minSize:.05, curve:1.3, taperIn:6, taperOut:60, spacing:.05, angleFollow:true, desc:'Fast scratchy hair and claw marks'}),
+
+  // ---- shojo extras
+  B('shojo', 'petals', 'Falling Petals', {tip:'petal', size:46, minSize:.5, spacing:2.6, jitterSize:.6, jitterAngle:1, scatter:1.4, taperIn:0, taperOut:0, desc:'Cherry blossom petals drifting through the panel'}),
+  B('shojo', 'bubbles', 'Bubbles', {tip:'ring', size:60, minSize:.3, spacing:2, jitterSize:.75, scatter:1.2, taperIn:0, taperOut:0, desc:'Floating bubbles for dreamy moments'}),
+  B('shojo', 'eye-shine', 'Eye Shine', {tip:'round', color:'#ffffff', size:14, minSize:.4, spacing:.05, taperIn:0, taperOut:0, desc:'White highlight dots for sparkling eyes'}),
+  B('shojo', 'lace', 'Lace Tone', {size:80, minSize:.8, tone:{kind:'flowers', cell:16, value:.6}, taperIn:0, taperOut:0, spacing:.1, desc:'Tiny flower pattern for dresses and backgrounds'}),
+  B('shojo', 'heart-tone', 'Heart Tone', {size:80, minSize:.8, tone:{kind:'hearts', cell:16, value:.6}, taperIn:0, taperOut:0, spacing:.1, desc:'Pattern of little hearts'}),
+  B('shojo', 'eyelash', 'Eyelash Pen', {size:3.5, minSize:.02, curve:1.6, taperIn:2, taperOut:40, spacing:.05, magnet:true, desc:'Thick at the root, needle-thin tips'}),
+
+  // ---- seinen extras
+  B('seinen', 'stipple', 'Stipple Shade', {tip:'stipple', size:70, minSize:.6, spacing:.35, jitterAngle:1, flow:.9, taperIn:0, taperOut:0, desc:'Dotted shading like a technical pen'}),
+  B('seinen', 'charcoal', 'Charcoal', {tip:'charcoal', size:40, minSize:.4, flow:.6, pressOpacity:true, spacing:.08, angleFollow:true, taperIn:0, taperOut:0, desc:'Rough charcoal shading'}),
+  B('seinen', 'blood', 'Blood Splatter', {tip:'splatter', size:60, minSize:.5, spacing:1.4, jitterSize:.6, jitterAngle:1, scatter:1.2, taperIn:0, taperOut:0}),
+  B('seinen', 'fine-hatch', 'Fine Hatch Pen', {size:2.2, minSize:.15, taperIn:10, taperOut:22, spacing:.06, desc:'Thin quick strokes for building hatching by hand'}),
+
+  // ---- gekiga extras
+  B('gekiga', 'drip', 'Ink Drip', {tip:'drip', size:90, minSize:.6, spacing:1.6, jitterSize:.4, taperIn:0, taperOut:0, desc:'Dripping ink for drama and blood'}),
+  B('gekiga', 'rough-brush', 'Rough Sumi Brush', {tip:'bristle', size:24, minSize:.15, curve:1.3, angleFollow:true, spacing:.04, taperIn:25, taperOut:70, magnet:true}),
+  B('gekiga', 'splash', 'Sumi Splash', {tip:'splatter', size:120, minSize:.5, spacing:1.3, jitterSize:.5, jitterAngle:1, scatter:.5, taperIn:0, taperOut:0}),
+
+  // ---- horror
+  B('horror', 'shiver', 'Shiver Line', {size:4, minSize:.2, scatter:.18, jitterSize:.3, spacing:.15, taperIn:10, taperOut:30, magnet:true, desc:'Trembling, nervous line'}),
+  B('horror', 'gloom', 'Gloom Lines', {tip:'gloom', size:110, minSize:.6, spacing:1.1, taperIn:0, taperOut:0, desc:'Vertical lines of dread over a face — drag sideways'}),
+  B('horror', 'h-drip', 'Dripping Ink', {tip:'drip', size:70, minSize:.5, spacing:1.2, jitterSize:.5, taperIn:0, taperOut:0}),
+  B('horror', 'h-crack', 'Creeping Cracks', {tip:'crack', size:120, minSize:.5, spacing:.8, angleFollow:true, jitterAngle:.2, taperIn:0, taperOut:0}),
+  B('horror', 'dark-stipple', 'Dark Stipple', {tip:'stipple', size:90, minSize:.6, spacing:.25, jitterAngle:1, taperIn:0, taperOut:0}),
+  B('horror', 'veins', 'Vein Texture', {tip:'veins', size:110, minSize:.6, spacing:.9, jitterAngle:1, taperIn:0, taperOut:0, desc:'Creepy veins and roots'}),
+  B('horror', 'dark-tone', 'Dread Tone 70%', {size:80, minSize:.8, tone:{kind:'noise', cell:64, value:.7}, taperIn:0, taperOut:0, spacing:.1}),
+  B('horror', 'h-hair', 'Wild Hair Pen', {size:3, minSize:.02, curve:1.2, scatter:.05, taperIn:5, taperOut:120, spacing:.05, magnet:true}),
+
+  // ---- josei / slice of life
+  B('josei', 'fine-liner', 'Fine Liner', {size:3, minSize:.55, taperIn:6, taperOut:10, magnet:true, desc:'Calm, even everyday line'}),
+  B('josei', 'soft-pencil', 'Soft Pencil Tone', {tip:'pencil', size:40, minSize:.5, flow:.35, opacity:.7, pressOpacity:true, spacing:.12, taperIn:0, taperOut:0, desc:'Gentle hand-shaded look'}),
+  B('josei', 'leaf', 'Plant Leaves', {tip:'leaf', size:50, minSize:.5, spacing:1.3, jitterSize:.5, jitterAngle:1, scatter:.7, taperIn:0, taperOut:0, desc:'House plants, trees and bushes'}),
+  B('josei', 'window-light', 'Window Light', {tip:'soft', color:'#ffffff', size:200, minSize:.8, flow:.06, spacing:.1, taperIn:0, taperOut:0, desc:'Soft white light falling into a room'}),
+  B('josei', 'light-tone', 'Light Dot Tone 15%', {size:80, minSize:.8, tone:{kind:'dots', cell:6, value:.15}, taperIn:0, taperOut:0, spacing:.1}),
+  B('josei', 'check-tone', 'Gingham Tone', {size:80, minSize:.8, tone:{kind:'checker', cell:10, value:.5}, taperIn:0, taperOut:0, spacing:.1, desc:'Check pattern for clothes and tablecloths'}),
+
+  // ---- fantasy
+  B('fantasy', 'magic', 'Magic Sparkle', {tip:'sparkle', size:40, minSize:.3, spacing:1.5, jitterSize:.8, jitterAngle:.3, scatter:1.6, taperIn:0, taperOut:0}),
+  B('fantasy', 'magic-glow', 'Magic Glow', {tip:'soft', size:140, minSize:.6, flow:.1, spacing:.1, taperIn:0, taperOut:0, desc:'Soft glow — paint in white on a Screen layer'}),
+  B('fantasy', 'flame', 'Flames', {tip:'flame', size:90, minSize:.5, spacing:.7, jitterSize:.4, jitterAngle:.12, taperIn:0, taperOut:0, desc:'Fire and magic flames (drag upward)'}),
+  B('fantasy', 'feather', 'Feathers', {tip:'feather', size:70, minSize:.5, spacing:2, jitterSize:.4, jitterAngle:1, scatter:1, taperIn:0, taperOut:0}),
+  B('fantasy', 'cloud', 'Puffy Clouds', {tip:'cloud', size:160, minSize:.6, spacing:.6, jitterSize:.35, jitterAngle:.15, taperIn:0, taperOut:0, desc:'Cloud outlines for skies and smoke'}),
+  B('fantasy', 'rune', 'Rune Circle', {tip:'rune', size:220, minSize:.8, spacing:4, taperIn:0, taperOut:0, desc:'Magic circle — tap to stamp'}),
+  B('fantasy', 'starfield', 'Star Field', {tip:'star', size:22, minSize:.2, spacing:1.2, jitterSize:.8, jitterAngle:1, scatter:3, taperIn:0, taperOut:0}),
+  B('fantasy', 'scale-tone', 'Dragon Scale Tone', {size:80, minSize:.8, tone:{kind:'scales', cell:18, value:.12}, taperIn:0, taperOut:0, spacing:.1}),
+
+  // ---- mecha
+  B('mecha', 'tech-fine', 'Tech Pen 0.3', {size:2, minSize:1, taperIn:0, taperOut:0, magnet:true}),
+  B('mecha', 'tech-bold', 'Tech Pen 0.8', {size:5, minSize:1, taperIn:0, taperOut:0, magnet:true}),
+  B('mecha', 'panel-line', 'Panel Line (straight)', {size:3, minSize:1, straight:true, taperIn:0, taperOut:0, desc:'Always a ruler-straight line'}),
+  B('mecha', 'rivet', 'Rivets', {tip:'round', size:8, minSize:1, spacing:4, taperIn:0, taperOut:0, desc:'Evenly spaced rivet dots along a line'}),
+  B('mecha', 'laser', 'Laser Beam', {size:18, minSize:.8, straight:true, taperFrac:.2, taperIn:0, taperOut:0}),
+  B('mecha', 'grid-tone', 'Grid Tone', {size:80, minSize:.8, tone:{kind:'grid', cell:12, value:.1}, taperIn:0, taperOut:0, spacing:.1}),
+  B('mecha', 'metal-tone', 'Metal Line Tone', {size:80, minSize:.8, tone:{kind:'vlines', cell:5, value:.3}, taperIn:0, taperOut:0, spacing:.1, desc:'Vertical lines for shiny metal'}),
+  B('mecha', 'glow-white', 'Hard Highlight', {size:10, minSize:.6, color:'#ffffff', taperIn:6, taperOut:20}),
+
+  // ---- sports
+  B('sports', 'motion', 'Motion Streak', {size:6, minSize:.5, straight:true, taperFrac:.5, taperIn:0, taperOut:0, desc:'Straight streaks behind fast motion'}),
+  B('sports', 's-sweat', 'Sweat Drops', {tip:'sweat', size:44, minSize:.5, spacing:2.2, jitterSize:.5, jitterAngle:.3, scatter:1, taperIn:0, taperOut:0}),
+  B('sports', 'kick-dust', 'Kicked-up Dust', {tip:'smoke', size:120, minSize:.6, flow:.7, spacing:.6, jitterSize:.4, jitterAngle:1, scatter:.5, taperIn:0, taperOut:0}),
+  B('sports', 'blur-tone', 'Speed Blur Tone', {size:90, minSize:.8, tone:{kind:'lines', cell:4, value:.35}, taperIn:0, taperOut:0, spacing:.1}),
+  B('sports', 's-impact', 'Hit Spark', {tip:'burst', size:110, minSize:.6, spacing:3, jitterAngle:.4, taperIn:0, taperOut:0}),
+  B('sports', 'swish', 'Swish Arc', {size:7, minSize:.2, taperIn:40, taperOut:120, spacing:.05, desc:'Curved arc of a swing or kick'}),
+
+  // ---- gag
+  B('gag', 'bouncy', 'Bouncy Marker', {size:9, minSize:.85, taperIn:3, taperOut:3, magnet:true}),
+  B('gag', 'g-sweat', 'Sweat Drop', {tip:'sweat', size:70, minSize:.6, spacing:4, taperIn:0, taperOut:0, desc:'The big embarrassed sweat drop — tap'}),
+  B('gag', 'anger', 'Anger Vein', {tip:'vein', size:70, minSize:.6, spacing:4, jitterAngle:.1, taperIn:0, taperOut:0, desc:'Cross-shaped anger mark — tap'}),
+  B('gag', 'swirl', 'Dizzy Swirl', {tip:'swirl', size:60, minSize:.6, spacing:4, jitterAngle:1, taperIn:0, taperOut:0}),
+  B('gag', 'blush', 'Blush Lines', {tip:'blush', size:60, minSize:.6, spacing:3, taperIn:0, taperOut:0, desc:'Hatched cheeks — tap on each cheek'}),
+  B('gag', 'puff', 'Dust Puff', {tip:'cloud', size:90, minSize:.6, spacing:.8, jitterSize:.4, jitterAngle:1, scatter:.4, taperIn:0, taperOut:0, desc:'Cartoon dust cloud when someone dashes off'}),
+  B('gag', 'note', 'Music Notes', {tip:'note', size:50, minSize:.5, spacing:2.5, jitterSize:.4, jitterAngle:.25, scatter:.8, taperIn:0, taperOut:0}),
+  B('gag', 'g-gloom', 'Gloom Cloud', {tip:'gloom', size:80, minSize:.6, spacing:1, taperIn:0, taperOut:0}),
+
+  // ---- chibi extras
+  B('chibi', 'chibi-tone', 'Star Pattern Tone', {size:80, minSize:.8, tone:{kind:'stars', cell:16, value:.6}, taperIn:0, taperOut:0, spacing:.1}),
+  B('chibi', 'round-marker', 'Round Marker', {size:16, minSize:.9, taperIn:0, taperOut:0, spacing:.05}),
+  B('chibi', 'c-sparkle', 'Twinkles', {tip:'sparkle', size:34, minSize:.5, spacing:2, jitterSize:.5, scatter:1, taperIn:0, taperOut:0}),
+
+  // ---- webtoon extras
+  B('webtoon', 'line-s', 'Lineart S', {size:2.5, minSize:.3, taperIn:8, taperOut:14, magnet:true}),
+  B('webtoon', 'line-l', 'Lineart L', {size:8, minSize:.3, taperIn:16, taperOut:28, magnet:true}),
+  B('webtoon', 'glow', 'Glow Brush', {tip:'soft', size:90, minSize:.5, flow:.15, spacing:.1, taperIn:0, taperOut:0}),
+  B('webtoon', 'flat', 'Flat Fill Brush', {size:50, minSize:1, taperIn:0, taperOut:0, spacing:.04}),
+
+  // ---- screentone extras
+  B('tones', 'dot5', 'Dot Tone 5%', {size:80, minSize:.8, tone:{kind:'dots', cell:6, value:.05}, taperIn:0, taperOut:0, spacing:.1}),
+  B('tones', 'dot30c', 'Coarse Dots 30%', {size:80, minSize:.8, tone:{kind:'dots', cell:12, value:.3}, taperIn:0, taperOut:0, spacing:.1}),
+  B('tones', 'dot80', 'Near-black 80%', {size:80, minSize:.8, tone:{kind:'dots', cell:7, value:.8}, taperIn:0, taperOut:0, spacing:.1}),
+  B('tones', 'white-dots', 'White Dots (on black)', {color:'#ffffff', size:80, minSize:.8, tone:{kind:'dots', cell:7, value:.25}, taperIn:0, taperOut:0, spacing:.1}),
+  B('tones', 'vlines', 'Vertical Lines', {size:80, minSize:.8, tone:{kind:'vlines', cell:6, value:.25}, taperIn:0, taperOut:0, spacing:.1}),
+  B('tones', 'grid', 'Grid', {size:80, minSize:.8, tone:{kind:'grid', cell:10, value:.12}, taperIn:0, taperOut:0, spacing:.1}),
+  B('tones', 'checker', 'Checks', {size:80, minSize:.8, tone:{kind:'checker', cell:8, value:.5}, taperIn:0, taperOut:0, spacing:.1}),
+  B('tones', 'wave', 'Wave Lines', {size:80, minSize:.8, tone:{kind:'wave', cell:10, value:.2}, taperIn:0, taperOut:0, spacing:.1}),
+  B('tones', 'brick-t', 'Brick Pattern', {size:80, minSize:.8, tone:{kind:'brick', cell:14, value:.12}, taperIn:0, taperOut:0, spacing:.1}),
+  B('tones', 'scales-t', 'Scale Pattern', {size:80, minSize:.8, tone:{kind:'scales', cell:14, value:.12}, taperIn:0, taperOut:0, spacing:.1}),
+  B('tones', 'stars-t', 'Star Pattern', {size:80, minSize:.8, tone:{kind:'stars', cell:18, value:.6}, taperIn:0, taperOut:0, spacing:.1}),
+  B('tones', 'hearts-t', 'Heart Pattern', {size:80, minSize:.8, tone:{kind:'hearts', cell:18, value:.6}, taperIn:0, taperOut:0, spacing:.1}),
+  B('tones', 'flowers-t', 'Flower Pattern', {size:80, minSize:.8, tone:{kind:'flowers', cell:18, value:.6}, taperIn:0, taperOut:0, spacing:.1}),
+  B('tones', 'coarse-sand', 'Coarse Sand', {size:80, minSize:.8, tone:{kind:'stipple', cell:96, value:.25}, taperIn:0, taperOut:0, spacing:.1}),
+
+  // ---- textures
+  B('textures', 'wood', 'Wood Grain', {size:90, minSize:.8, tone:{kind:'wood', cell:9, value:.12}, taperIn:0, taperOut:0, spacing:.1, desc:'Floors, tables, doors'}),
+  B('textures', 'brick', 'Brick Wall', {size:90, minSize:.8, tone:{kind:'brick', cell:16, value:.12}, taperIn:0, taperOut:0, spacing:.1}),
+  B('textures', 'scales', 'Scales', {size:90, minSize:.8, tone:{kind:'scales', cell:16, value:.12}, taperIn:0, taperOut:0, spacing:.1, desc:'Roof tiles, fish, dragons'}),
+  B('textures', 'fabric', 'Fabric Weave', {size:90, minSize:.8, tone:{kind:'grid', cell:5, value:.18}, taperIn:0, taperOut:0, spacing:.1}),
+  B('textures', 'grass', 'Grass Tufts', {tip:'grass', size:70, minSize:.5, spacing:.5, jitterSize:.4, jitterAngle:.08, taperIn:0, taperOut:0, desc:'Drag along the ground line'}),
+  B('textures', 'fur', 'Fur', {tip:'fur', size:60, minSize:.5, spacing:.3, angleFollow:true, angle:90, jitterAngle:.1, taperIn:0, taperOut:0, desc:'Animal fur and fuzzy edges'}),
+  B('textures', 'rock', 'Rocks & Pebbles', {tip:'rock', size:60, minSize:.3, spacing:1.2, jitterSize:.7, jitterAngle:1, scatter:1, taperIn:0, taperOut:0}),
+  B('textures', 't-cloud', 'Cloud Outline', {tip:'cloud', size:180, minSize:.6, spacing:.55, jitterSize:.35, jitterAngle:.15, taperIn:0, taperOut:0}),
+  B('textures', 'smoke', 'Smoke', {tip:'smoke', size:140, minSize:.6, flow:.5, spacing:.5, jitterSize:.4, jitterAngle:1, scatter:.4, taperIn:0, taperOut:0}),
+  B('textures', 'rain', 'Rain', {tip:'streak', size:60, minSize:.5, angle:-15, spacing:.6, jitterSize:.5, scatter:3, taperIn:0, taperOut:0, desc:'Paint loosely across the panel'}),
+  B('textures', 'snow', 'Snow', {tip:'flake', size:22, minSize:.3, spacing:1, jitterSize:.7, jitterAngle:1, scatter:3, taperIn:0, taperOut:0}),
+  B('textures', 'stipple-t', 'Stipple', {tip:'stipple', size:70, minSize:.6, spacing:.3, jitterAngle:1, taperIn:0, taperOut:0}),
+  B('textures', 'charcoal-t', 'Charcoal Grain', {tip:'charcoal', size:60, minSize:.5, flow:.5, pressOpacity:true, spacing:.08, angleFollow:true, taperIn:0, taperOut:0}),
+  B('textures', 'leaves', 'Leaves', {tip:'leaf', size:40, minSize:.4, spacing:1, jitterSize:.5, jitterAngle:1, scatter:1.2, taperIn:0, taperOut:0, desc:'Tree crowns and bushes'}),
+  B('textures', 'water', 'Water Ripples', {size:80, minSize:.8, tone:{kind:'wave', cell:14, value:.15}, taperIn:0, taperOut:0, spacing:.1}),
+
+  // ---- effects & emotions
+  B('effects', 'e-burst', 'Impact Burst', {tip:'burst', size:200, minSize:.7, spacing:3, jitterAngle:.3, taperIn:0, taperOut:0}),
+  B('effects', 'e-sparkle', 'Big Sparkle', {tip:'sparkle', size:90, minSize:.5, spacing:3, jitterSize:.4, taperIn:0, taperOut:0}),
+  B('effects', 'rays', 'Light Rays', {size:30, minSize:.6, straight:true, taperFrac:.5, opacity:.5, taperIn:0, taperOut:0, desc:'Straight soft beams from a light source'}),
+  B('effects', 'e-lightning', 'Lightning', {tip:'lightning', size:160, minSize:.6, spacing:.85, angleFollow:true, angle:90, taperIn:0, taperOut:0}),
+  B('effects', 'e-petals', 'Petals', {tip:'petal', size:40, minSize:.5, spacing:2.5, jitterSize:.6, jitterAngle:1, scatter:1.4, taperIn:0, taperOut:0}),
+  B('effects', 'e-bubbles', 'Bubbles', {tip:'ring', size:50, minSize:.3, spacing:2, jitterSize:.75, scatter:1.2, taperIn:0, taperOut:0}),
+  B('effects', 'e-sweat', 'Sweat Drop', {tip:'sweat', size:60, minSize:.6, spacing:4, taperIn:0, taperOut:0}),
+  B('effects', 'e-anger', 'Anger Vein', {tip:'vein', size:60, minSize:.6, spacing:4, taperIn:0, taperOut:0}),
+  B('effects', 'e-blush', 'Blush', {tip:'blush', size:56, minSize:.6, spacing:3, taperIn:0, taperOut:0}),
+  B('effects', 'e-gloom', 'Gloom Lines', {tip:'gloom', size:100, minSize:.6, spacing:1.1, taperIn:0, taperOut:0}),
+  B('effects', 'e-swirl', 'Dizzy Swirl', {tip:'swirl', size:56, minSize:.6, spacing:4, jitterAngle:1, taperIn:0, taperOut:0}),
+  B('effects', 'e-hearts', 'Floating Hearts', {tip:'heart', size:40, minSize:.4, spacing:2, jitterSize:.6, jitterAngle:.3, scatter:1, taperIn:0, taperOut:0}),
+  B('effects', 'e-notes', 'Music Notes', {tip:'note', size:44, minSize:.5, spacing:2.4, jitterSize:.4, jitterAngle:.25, scatter:.8, taperIn:0, taperOut:0}),
+  B('effects', 'e-flame', 'Fire', {tip:'flame', size:80, minSize:.5, spacing:.7, jitterSize:.4, jitterAngle:.12, taperIn:0, taperOut:0}),
+  B('effects', 'e-smoke', 'Smoke Puff', {tip:'smoke', size:120, minSize:.6, flow:.6, spacing:.6, jitterSize:.4, jitterAngle:1, scatter:.5, taperIn:0, taperOut:0}),
+  B('effects', 'e-crack', 'Crack', {tip:'crack', size:140, minSize:.6, spacing:.85, angleFollow:true, jitterAngle:.1, taperIn:0, taperOut:0}),
+];
+
+// ---------------------------------------------------------------- tips
+const TIP = 128;
+const tipCache = new Map();
+export const TIP_NAMES = ['round', 'soft', 'grain', 'pencil', 'charcoal', 'bristle', 'chisel', 'stipple', 'splatter', 'drip', 'star', 'sparkle', 'heart', 'flower', 'petal', 'leaf', 'feather', 'ring', 'cloud', 'smoke', 'scribble', 'flame', 'burst', 'lightning', 'crack', 'veins', 'rune', 'streak', 'flake', 'grass', 'fur', 'rock', 'sweat', 'vein', 'blush', 'gloom', 'swirl', 'note'];
+function rng(seed){ let s = seed >>> 0 || 1; return () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296; }
+
+function drawTip(name){
+  const c = document.createElement('canvas'); c.width = c.height = TIP;
+  const g = c.getContext('2d'), r = TIP/2, R = rng(name.length * 7919 + name.charCodeAt(0));
+  g.fillStyle = '#000';
+  const star = (pts, inner, rot = -Math.PI/2) => {
+    g.beginPath();
+    for (let i = 0; i < pts*2; i++){ const a = rot + i*Math.PI/pts, rr = i % 2 ? r*inner : r*.96; g.lineTo(r + Math.cos(a)*rr, r + Math.sin(a)*rr); }
+    g.closePath(); g.fill();
+  };
+  switch (name){
+    case 'soft': {
+      const gr = g.createRadialGradient(r, r, 0, r, r, r);
+      gr.addColorStop(0, 'rgba(0,0,0,1)'); gr.addColorStop(.5, 'rgba(0,0,0,.5)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = gr; g.fillRect(0, 0, TIP, TIP); break;
+    }
+    case 'grain': {
+      g.beginPath(); g.arc(r, r, r*.92, 0, 7); g.fill();
+      g.globalCompositeOperation = 'destination-out';
+      for (let i = 0; i < 260; i++){ const a = R()*7, d = r*(.55 + R()*.5); g.beginPath(); g.arc(r + Math.cos(a)*d, r + Math.sin(a)*d, 1 + R()*4, 0, 7); g.fill(); }
+      for (let i = 0; i < 25; i++){ g.beginPath(); g.arc(R()*TIP, R()*TIP, R()*2.2, 0, 7); g.fill(); }
+      break;
+    }
+    case 'pencil': {
+      for (let i = 0; i < 900; i++){ const a = R()*7, d = Math.sqrt(R())*r*.95; g.globalAlpha = .3 + R()*.7; g.fillRect(r + Math.cos(a)*d, r + Math.sin(a)*d, 2, 2); }
+      break;
+    }
+    case 'bristle': {
+      for (let i = 0; i < 46; i++){ const y = (R()*2 - 1)*r*.9, w = 2 + R()*5; g.globalAlpha = .55 + R()*.45; g.beginPath(); g.ellipse(r + (R()-.5)*r*.4, r + y, r*.22, w/2, 0, 0, 7); g.fill(); }
+      break;
+    }
+    case 'chisel': g.beginPath(); g.ellipse(r, r, r*.95, r*.28, 0, 0, 7); g.fill(); break;
+    case 'splatter': {
+      g.beginPath(); g.arc(r, r, r*.38, 0, 7); g.fill();
+      for (let i = 0; i < 18; i++){ const a = R()*7, d = r*(.3 + R()*.6), s = 2 + R()*r*.16; g.beginPath(); g.arc(r + Math.cos(a)*d, r + Math.sin(a)*d, s, 0, 7); g.fill();
+        g.lineWidth = s*.8; g.beginPath(); g.moveTo(r, r); g.lineTo(r + Math.cos(a)*d, r + Math.sin(a)*d); g.stroke(); }
+      for (let i = 0; i < 30; i++){ const a = R()*7, d = r*(.6 + R()*.38); g.beginPath(); g.arc(r + Math.cos(a)*d, r + Math.sin(a)*d, 1 + R()*3, 0, 7); g.fill(); }
+      break;
+    }
+    case 'star': star(5, .45); break;
+    case 'sparkle': {
+      star(4, .12);
+      g.globalAlpha = .9; g.beginPath(); g.arc(r, r, r*.12, 0, 7); g.fill();
+      break;
+    }
+    case 'heart': {
+      g.beginPath(); g.moveTo(r, TIP*.88);
+      g.bezierCurveTo(TIP*.02, TIP*.52, TIP*.12, TIP*.08, r, TIP*.3);
+      g.bezierCurveTo(TIP*.88, TIP*.08, TIP*.98, TIP*.52, r, TIP*.88); g.fill(); break;
+    }
+    case 'flower': {
+      g.globalAlpha = .9;
+      for (let i = 0; i < 5; i++){ const a = i*Math.PI*2/5 - Math.PI/2; g.beginPath(); g.ellipse(r + Math.cos(a)*r*.45, r + Math.sin(a)*r*.45, r*.42, r*.3, a, 0, 7); g.fill(); }
+      g.globalCompositeOperation = 'destination-out'; g.globalAlpha = 1;
+      g.beginPath(); g.arc(r, r, r*.16, 0, 7); g.fill();
+      for (let i = 0; i < 5; i++){ const a = i*Math.PI*2/5 - Math.PI/2; g.beginPath(); g.ellipse(r + Math.cos(a)*r*.48, r + Math.sin(a)*r*.48, r*.26, r*.14, a, 0, 7); g.fill(); }
+      g.globalCompositeOperation = 'source-over';
+      break;
+    }
+    case 'ring': {
+      g.lineWidth = TIP*.07; g.strokeStyle = '#000'; g.beginPath(); g.arc(r, r, r*.88, 0, 7); g.stroke();
+      g.beginPath(); g.arc(r, r, r*.62, Math.PI*1.1, Math.PI*1.45); g.stroke(); break;
+    }
+    case 'petal': {
+      g.beginPath(); g.moveTo(r, TIP*.92); g.bezierCurveTo(TIP*.05, TIP*.6, TIP*.2, TIP*.1, r*.82, TIP*.12);
+      g.lineTo(r, TIP*.24); g.lineTo(r*1.18, TIP*.12); g.bezierCurveTo(TIP*.8, TIP*.1, TIP*.95, TIP*.6, r, TIP*.92); g.fill(); break;
+    }
+    case 'leaf': {
+      g.beginPath(); g.moveTo(r, TIP*.04); g.quadraticCurveTo(TIP*.98, r, r, TIP*.96); g.quadraticCurveTo(TIP*.02, r, r, TIP*.04); g.fill();
+      g.globalCompositeOperation = 'destination-out'; g.lineWidth = TIP*.035; g.beginPath(); g.moveTo(r, TIP*.12); g.lineTo(r, TIP*.9);
+      for (let k = 0; k < 4; k++){ const y = TIP*(.28 + k*.16); g.moveTo(r, y + 10); g.lineTo(r - 22, y - 6); g.moveTo(r, y + 10); g.lineTo(r + 22, y - 6); }
+      g.stroke(); g.globalCompositeOperation = 'source-over'; break;
+    }
+    case 'cloud': case 'smoke': {
+      const blobs = [[.5,.58,.3],[.28,.62,.2],[.72,.62,.21],[.38,.4,.22],[.62,.38,.2],[.5,.3,.16],[.18,.7,.13],[.84,.7,.13]];
+      if (name === 'smoke'){ g.filter = 'blur(6px)'; g.globalAlpha = .55; }
+      g.beginPath(); for (const [x, y, q] of blobs){ g.moveTo(TIP*x + TIP*q, TIP*y); g.arc(TIP*x, TIP*y, TIP*q, 0, 7); } g.fill();
+      if (name === 'cloud'){ g.globalCompositeOperation = 'destination-out'; g.beginPath(); for (const [x, y, q] of blobs){ g.moveTo(TIP*x + TIP*q - 7, TIP*y); g.arc(TIP*x, TIP*y, TIP*q - 7, 0, 7); } g.fill(); g.globalCompositeOperation = 'source-over'; }
+      g.filter = 'none'; g.globalAlpha = 1; break;
+    }
+    case 'vein': {
+      g.lineWidth = TIP*.09; g.lineCap = 'round';
+      for (let k = 0; k < 4; k++){ g.save(); g.translate(r, r); g.rotate(k*Math.PI/2 + Math.PI/4); g.beginPath(); g.moveTo(r*.18, -r*.55); g.quadraticCurveTo(r*.2, -r*.2, r*.55, -r*.18); g.stroke(); g.restore(); }
+      break;
+    }
+    case 'sweat': {
+      g.beginPath(); g.moveTo(r, TIP*.06); g.bezierCurveTo(TIP*.82, TIP*.5, TIP*.86, TIP*.94, r, TIP*.94); g.bezierCurveTo(TIP*.14, TIP*.94, TIP*.18, TIP*.5, r, TIP*.06); g.fill();
+      g.globalCompositeOperation = 'destination-out'; g.beginPath(); g.moveTo(r, TIP*.18); g.bezierCurveTo(TIP*.72, TIP*.52, TIP*.76, TIP*.86, r, TIP*.86); g.bezierCurveTo(TIP*.24, TIP*.86, TIP*.28, TIP*.52, r, TIP*.18); g.fill();
+      g.globalCompositeOperation = 'source-over'; g.beginPath(); g.ellipse(TIP*.42, TIP*.66, 5, 10, -.4, 0, 7); g.fill(); break;
+    }
+    case 'blush': {
+      g.lineWidth = TIP*.05; g.lineCap = 'round';
+      for (let k = 0; k < 5; k++){ const x = TIP*(.18 + k*.16); g.beginPath(); g.moveTo(x + 10, TIP*.3); g.lineTo(x - 10, TIP*.7); g.stroke(); }
+      break;
+    }
+    case 'gloom': {
+      g.lineWidth = TIP*.025; g.lineCap = 'round';
+      for (let k = 0; k < 9; k++){ const x = TIP*(.08 + k*.105); g.beginPath(); g.moveTo(x, TIP*.04); for (let y = 0; y <= 1; y += .1) g.lineTo(x + Math.sin(y*9 + k)*2.5, TIP*(.04 + y*.82*(.75 + R()*.25))); g.stroke(); }
+      break;
+    }
+    case 'swirl': {
+      g.lineWidth = TIP*.06; g.lineCap = 'round'; g.beginPath();
+      for (let t = 0; t < Math.PI*5; t += .1){ const rr = r*.9*t/(Math.PI*5); g.lineTo(r + Math.cos(t)*rr, r + Math.sin(t)*rr); } g.stroke(); break;
+    }
+    case 'note': {
+      g.beginPath(); g.ellipse(TIP*.32, TIP*.78, TIP*.15, TIP*.11, -.4, 0, 7); g.fill(); g.beginPath(); g.ellipse(TIP*.76, TIP*.68, TIP*.15, TIP*.11, -.4, 0, 7); g.fill();
+      g.fillRect(TIP*.44, TIP*.18, TIP*.06, TIP*.6); g.fillRect(TIP*.88, TIP*.08, TIP*.06, TIP*.6);
+      g.beginPath(); g.moveTo(TIP*.44, TIP*.18); g.lineTo(TIP*.94, TIP*.08); g.lineTo(TIP*.94, TIP*.2); g.lineTo(TIP*.44, TIP*.3); g.fill(); break;
+    }
+    case 'burst': {
+      g.beginPath(); for (let k = 0; k < 44; k++){ const a = k/44*Math.PI*2, rr = k % 2 ? r*(.3 + R()*.15) : r*(.7 + R()*.3); g.lineTo(r + Math.cos(a)*rr, r + Math.sin(a)*rr); } g.closePath(); g.fill();
+      g.globalCompositeOperation = 'destination-out'; g.beginPath(); for (let k = 0; k < 44; k++){ const a = k/44*Math.PI*2, rr = k % 2 ? r*.22 : r*(.45 + R()*.15); g.lineTo(r + Math.cos(a)*rr, r + Math.sin(a)*rr); } g.closePath(); g.fill();
+      g.globalCompositeOperation = 'source-over'; break;
+    }
+    case 'crack': {
+      g.lineCap = 'round'; g.lineJoin = 'round';
+      const branch = (x, y, a, len, w) => { if (len < 6 || w < .6) return; g.lineWidth = w; g.beginPath(); g.moveTo(x, y); let px = x, py = y;
+        for (let k = 0; k < 4; k++){ a += (R() - .5)*.9; px += Math.cos(a)*len/4; py += Math.sin(a)*len/4; g.lineTo(px, py); } g.stroke();
+        branch(px, py, a + (R() - .5)*1.2, len*.6, w*.7); if (R() < .6) branch(px, py, a + (R() < .5 ? .9 : -.9), len*.45, w*.55); };
+      branch(4, r, 0, TIP*.55, 7); branch(r, r, -1.2, TIP*.3, 4); branch(r, r, 1.2, TIP*.3, 4); break;
+    }
+    case 'lightning': {
+      g.beginPath(); const pts = [[.0,.5],[.3,.38],[.28,.5],[.62,.36],[.58,.5],[1,.48],[.6,.6],[.64,.5],[.3,.66],[.34,.56]];
+      pts.forEach(([x, y], k) => k ? g.lineTo(x*TIP, y*TIP) : g.moveTo(x*TIP, y*TIP)); g.closePath(); g.fill(); break;
+    }
+    case 'drip': {
+      g.beginPath(); g.ellipse(r, TIP*.12, r*.85, TIP*.1, 0, 0, 7); g.fill();
+      for (let k = 0; k < 5; k++){ const x = TIP*(.15 + k*.18 + (R() - .5)*.05), w = 4 + R()*9, len = TIP*(.25 + R()*.6);
+        g.fillRect(x - w/2, TIP*.1, w, len); g.beginPath(); g.arc(x, TIP*.1 + len, w*.8, 0, 7); g.fill(); }
+      break;
+    }
+    case 'flame': {
+      g.beginPath(); g.moveTo(r, TIP*.98); g.bezierCurveTo(TIP*.05, TIP*.9, TIP*.1, TIP*.5, TIP*.32, TIP*.28); g.quadraticCurveTo(TIP*.3, TIP*.55, TIP*.44, TIP*.58);
+      g.quadraticCurveTo(TIP*.38, TIP*.25, r*1.05, TIP*.02); g.quadraticCurveTo(TIP*.7, TIP*.4, TIP*.72, TIP*.45); g.quadraticCurveTo(TIP*.8, TIP*.35, TIP*.78, TIP*.22);
+      g.bezierCurveTo(TIP*.98, TIP*.5, TIP*.95, TIP*.9, r, TIP*.98); g.fill();
+      g.globalCompositeOperation = 'destination-out'; g.beginPath(); g.moveTo(r, TIP*.9); g.bezierCurveTo(TIP*.3, TIP*.85, TIP*.35, TIP*.65, r, TIP*.45); g.bezierCurveTo(TIP*.65, TIP*.65, TIP*.7, TIP*.85, r, TIP*.9); g.fill();
+      g.globalCompositeOperation = 'source-over'; break;
+    }
+    case 'feather': {
+      g.lineWidth = 3; g.beginPath(); g.moveTo(TIP*.15, TIP*.9); g.quadraticCurveTo(r, r, TIP*.9, TIP*.1); g.stroke();
+      for (let k = 2; k < 18; k++){ const t = k/18, x = TIP*(.15 + .75*t), y = TIP*(.9 - .8*t) + Math.sin(t*3)*6, L = TIP*.2*Math.sin(t*Math.PI);
+        g.lineWidth = 1.6; g.beginPath(); g.moveTo(x, y); g.lineTo(x - L*.7, y - L*.2); g.moveTo(x, y); g.lineTo(x + L*.2, y + L*.7); g.stroke(); }
+      break;
+    }
+    case 'rune': {
+      g.lineWidth = 3; g.beginPath(); g.arc(r, r, r*.95, 0, 7); g.stroke(); g.beginPath(); g.arc(r, r, r*.78, 0, 7); g.stroke();
+      g.lineWidth = 2; g.beginPath(); for (let k = 0; k <= 5; k++){ const a = -Math.PI/2 + k*Math.PI*4/5; g.lineTo(r + Math.cos(a)*r*.78, r + Math.sin(a)*r*.78); } g.stroke();
+      g.font = 'bold 13px serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+      for (let k = 0; k < 16; k++){ const a = k/16*Math.PI*2; g.save(); g.translate(r + Math.cos(a)*r*.865, r + Math.sin(a)*r*.865); g.rotate(a + Math.PI/2); g.fillText('ᚠᚢᚦᚨᚱᚲᚷᚹᚺᚾᛁᛃᛇᛈᛉᛊ'[k], 0, 0); g.restore(); }
+      break;
+    }
+    case 'streak': {
+      const gr = g.createLinearGradient(0, 0, 0, TIP); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(.7, '#000'); gr.addColorStop(1, '#000');
+      g.fillStyle = gr; g.beginPath(); g.moveTo(r - 1, 0); g.lineTo(r + 1, 0); g.lineTo(r + 3, TIP); g.lineTo(r - 3, TIP); g.fill(); break;
+    }
+    case 'flake': {
+      g.lineWidth = TIP*.06; g.lineCap = 'round';
+      for (let k = 0; k < 6; k++){ g.save(); g.translate(r, r); g.rotate(k*Math.PI/3); g.beginPath(); g.moveTo(0, 0); g.lineTo(0, -r*.9); g.moveTo(0, -r*.55); g.lineTo(-r*.22, -r*.75); g.moveTo(0, -r*.55); g.lineTo(r*.22, -r*.75); g.stroke(); g.restore(); }
+      break;
+    }
+    case 'grass': {
+      g.lineCap = 'round';
+      for (let k = 0; k < 14; k++){ const x = TIP*(.1 + R()*.8), h = TIP*(.35 + R()*.55), lean = (R() - .5)*TIP*.35; g.lineWidth = 2 + R()*3;
+        g.beginPath(); g.moveTo(x, TIP); g.quadraticCurveTo(x + lean*.3, TIP - h*.6, x + lean, TIP - h); g.stroke(); }
+      break;
+    }
+    case 'fur': {
+      g.lineCap = 'round';
+      for (let k = 0; k < 26; k++){ const x = TIP*(.05 + R()*.9), h = TIP*(.3 + R()*.5); g.lineWidth = 1 + R()*1.8;
+        g.beginPath(); g.moveTo(x, r + h/2); g.quadraticCurveTo(x + (R() - .5)*12, r, x + (R() - .5)*18, r - h/2); g.stroke(); }
+      break;
+    }
+    case 'rock': {
+      g.lineWidth = 5; g.lineJoin = 'round'; g.beginPath();
+      for (let k = 0; k < 9; k++){ const a = k/9*Math.PI*2, rr = r*(.6 + R()*.3); g.lineTo(r + Math.cos(a)*rr, r + Math.sin(a)*rr*.75); } g.closePath(); g.stroke();
+      g.lineWidth = 2.5; g.beginPath(); g.moveTo(r*.6, r*1.25); g.lineTo(r*1.1, r*1.3); g.lineTo(r*1.4, r*1.05); g.stroke(); break;
+    }
+    case 'scribble': {
+      g.lineWidth = 3; g.lineCap = 'round'; g.beginPath();
+      for (let t = 0; t < 30; t += .12){ const rr = r*(.45 + Math.sin(t*1.7)*.25 + R()*.12); g.lineTo(r + Math.cos(t)*rr, r + Math.sin(t)*rr*.75); } g.stroke(); break;
+    }
+    case 'stipple': {
+      for (let k = 0; k < 120; k++){ const a = R()*7, d = Math.sqrt(R())*r*.95; g.beginPath(); g.arc(r + Math.cos(a)*d, r + Math.sin(a)*d, 1.6 + R()*1.4, 0, 7); g.fill(); }
+      break;
+    }
+    case 'charcoal': {
+      for (let k = 0; k < 2200; k++){ const x = R()*TIP, y = (R() + R() + R())/3*TIP; if (Math.hypot(x - r, (y - r)*1.6) > r) continue; g.globalAlpha = .2 + R()*.6; g.fillRect(x, y, 1 + R()*2.5, 1 + R()*1.2); }
+      break;
+    }
+    case 'veins': {
+      g.lineCap = 'round';
+      const br = (x, y, a, len, w) => { if (len < 5) return; g.lineWidth = w; g.beginPath(); g.moveTo(x, y); const nx = x + Math.cos(a)*len, ny = y + Math.sin(a)*len;
+        g.quadraticCurveTo(x + Math.cos(a + .5)*len*.5, y + Math.sin(a + .5)*len*.5, nx, ny); g.stroke(); br(nx, ny, a + (R() - .5)*1.3, len*.7, w*.7); if (R() < .5) br(nx, ny, a + (R() - .5)*2, len*.5, w*.6); };
+      br(r, TIP, -Math.PI/2, TIP*.3, 5); break;
+    }
+    default: g.beginPath(); g.arc(r, r, r, 0, 7); g.fill();
+  }
+  return c;
+}
+export function tipCanvas(name, color){
+  const key = name + '|' + color;
+  let c = tipCache.get(key);
+  if (c) return c;
+  const base = tipCache.get(name + '|mask') || (() => { const m = drawTip(name); tipCache.set(name + '|mask', m); return m; })();
+  if (color === 'mask') return base;
+  c = document.createElement('canvas'); c.width = c.height = TIP;
+  const g = c.getContext('2d'); g.drawImage(base, 0, 0); g.globalCompositeOperation = 'source-in'; g.fillStyle = color; g.fillRect(0, 0, TIP, TIP);
+  tipCache.set(key, c);
+  return c;
+}
+
+// ---------------------------------------------------------------- screentones
+const patCache = new Map();
+export function toneTile(tone, color){
+  const key = JSON.stringify(tone) + color;
+  if (patCache.has(key)) return patCache.get(key);
+  const cell = Math.max(3, tone.cell || 7), v = Math.max(.01, Math.min(.95, tone.value ?? .2));
+  const c = document.createElement('canvas'), g = c.getContext('2d');
+  g.fillStyle = color; g.strokeStyle = color;
+  switch (tone.kind){
+    case 'lines': {
+      c.width = 4; c.height = cell; g.fillRect(0, 0, 4, Math.max(1, v*cell)); break;
+    }
+    case 'diag': case 'cross': {
+      c.width = c.height = cell; g.lineWidth = Math.max(1, v*cell*1.2); g.lineCap = 'square';
+      const L = (x0, y0, x1, y1) => { g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); };
+      L(-1, cell + 1, cell + 1, -1); L(-cell - 1, cell + 1, 1, -1 - 0); L(cell - 1, 2*cell + 1, 2*cell + 1, cell - 1);
+      if (tone.kind === 'cross'){ L(-1, -1, cell + 1, cell + 1); L(-cell - 1, -1, 1, cell + 1); L(cell - 1, -1, 2*cell + 1, cell + 1); }
+      break;
+    }
+    case 'noise': {
+      c.width = c.height = 96; const R = rng(99);
+      const n = Math.round(96*96*v/4);
+      for (let i = 0; i < n; i++) g.fillRect(Math.floor(R()*96), Math.floor(R()*96), 2, 2);
+      break;
+    }
+    case 'vlines': { c.width = cell; c.height = 4; g.fillRect(0, 0, Math.max(1, v*cell), 4); break; }
+    case 'grid': { c.width = c.height = cell; const w = Math.max(1, v*cell); g.fillRect(0, 0, cell, w); g.fillRect(0, 0, w, cell); break; }
+    case 'checker': { c.width = c.height = cell*2; g.globalAlpha = Math.min(1, v*1.6); g.fillRect(0, 0, cell, cell); g.fillRect(cell, cell, cell, cell); break; }
+    case 'brick': {
+      c.width = cell*4; c.height = cell*2; const w = Math.max(1.5, v*cell);
+      g.fillRect(0, 0, c.width, w); g.fillRect(0, cell, c.width, w); g.fillRect(0, 0, w, cell); g.fillRect(cell*2, 0, w, cell); g.fillRect(cell, cell, w, cell); g.fillRect(cell*3, cell, w, cell); break;
+    }
+    case 'wood': case 'wave': {
+      c.width = 120; c.height = cell*(tone.kind === 'wood' ? 3 : 1); g.lineWidth = Math.max(1, v*cell);
+      const rows = tone.kind === 'wood' ? 3 : 1, amp = tone.kind === 'wood' ? cell*.35 : cell*.3;
+      for (let k = 0; k < rows; k++){ const y0 = (k + .5)*cell; g.beginPath(); for (let x = 0; x <= 120; x += 2) g.lineTo(x, y0 + Math.sin(x/120*Math.PI*2*(tone.kind === 'wood' ? 1 + k : 2))*amp); g.stroke(); }
+      break;
+    }
+    case 'scales': {
+      c.width = cell*2; c.height = cell; g.lineWidth = Math.max(1, v*cell);
+      for (const [x, y] of [[0, 0], [cell*2, 0], [cell, cell/2], [0, cell], [cell*2, cell], [cell, -cell/2]]){ g.beginPath(); g.arc(x, y, cell, .15*Math.PI, .85*Math.PI); g.stroke(); }
+      break;
+    }
+    case 'stars': case 'hearts': case 'flowers': {
+      c.width = cell*2; c.height = cell*2; const t = tipCanvas(tone.kind === 'stars' ? 'star' : tone.kind === 'hearts' ? 'heart' : 'flower', color), sz = cell*v*1.1;
+      for (const [x, y] of [[cell/2, cell/2], [cell*1.5, cell*1.5]]) g.drawImage(t, x - sz/2, y - sz/2, sz, sz);
+      break;
+    }
+    case 'stipple': {
+      c.width = c.height = 96; const R = rng(7); const n = Math.round(96*96*v/14);
+      for (let i = 0; i < n; i++){ g.beginPath(); g.arc(R()*96, R()*96, .8 + R()*1.6, 0, 7); g.fill(); }
+      break;
+    }
+    default: { // 45° dot screen
+      const t = Math.max(4, Math.round(cell*Math.SQRT2)); c.width = c.height = t;
+      const rad = Math.sqrt(v*t*t/(2*Math.PI));
+      for (const [x, y] of [[0,0],[t,0],[0,t],[t,t],[t/2,t/2]]){ g.beginPath(); g.arc(x, y, rad, 0, 7); g.fill(); }
+    }
+  }
+  patCache.set(key, c);
+  return c;
+}
+
+// halftone: turn a soft grey mask (alpha) into a 45° dot screen. Works in place on a region of ctx.
+export function halftoneRegion(ctx, x, y, w, h, cell, color){
+  if (w <= 0 || h <= 0) return;
+  const src = ctx.getImageData(x, y, w, h), d = src.data;
+  ctx.clearRect(x, y, w, h);
+  ctx.save(); ctx.fillStyle = color;
+  const s = cell, cos = Math.SQRT1_2, sin = Math.SQRT1_2;
+  // walk a rotated grid that covers the region
+  const cx = x + w/2, cy = y + h/2, ext = Math.hypot(w, h)/2 + s;
+  for (let u = -ext; u <= ext; u += s){
+    for (let v = -ext; v <= ext; v += s){
+      // grid anchored to page origin so neighbouring strokes line up
+      const gx0 = cx + u*cos - v*sin, gy0 = cy + u*sin + v*cos;
+      const ru = Math.round((gx0*cos + gy0*sin)/s)*s, rv = Math.round((-gx0*sin + gy0*cos)/s)*s;
+      const gx = ru*cos - rv*sin, gy = ru*sin + rv*cos;
+      const px = Math.round(gx - x), py = Math.round(gy - y);
+      if (px < 0 || py < 0 || px >= w || py >= h) continue;
+      const a = d[(py*w + px)*4 + 3]/255;
+      if (a < .03) continue;
+      const rad = Math.sqrt(a*s*s/Math.PI)*.98;
+      ctx.beginPath(); ctx.arc(gx, gy, rad, 0, 7); ctx.fill();
+    }
+  }
+  ctx.restore();
+}
+
+export function allBrushes(custom = []){ return [...BUILTIN_BRUSHES, ...custom.map(b => ({...b, pack:'mine'}))]; }
