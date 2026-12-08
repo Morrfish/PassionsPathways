@@ -60,7 +60,12 @@ main { flex: 1; width: 100%; max-width: 1240px; margin: 0 auto; padding: 18px 18
 .mm-chip.on { background: var(--gold); color: var(--plum); }
 .mm-catsec { margin: 26px 0; }
 .mm-catsec h2 { font-size: 26px; display: flex; align-items: center; gap: 10px; }
-.mm-catsec h2 a { color: var(--ink); text-decoration: none; }
+.mm-catsec h2 a { color: var(--ink); text-decoration: none; display: inline-flex; align-items: center; gap: 10px; }
+.mm-caticon { width: 44px; height: 44px; object-fit: contain; flex: none; vertical-align: middle; }
+.mm-caticon.big { width: 60px; height: 60px; margin-right: 10px; }
+.mm-catsec h1 { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; }
+.mm-chipicon { width: 22px; height: 22px; object-fit: contain; vertical-align: middle; margin-right: 5px; }
+.mm-chip { display: inline-flex; align-items: center; }
 .mm-catsec h1 { font-size: 34px; }
 .mm-count { font: 700 13px var(--display); background: var(--teal); color: var(--plum); border: 2px solid var(--plum); border-radius: 999px; padding: 1px 9px; }
 .mm-tools { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
