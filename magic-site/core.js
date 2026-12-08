@@ -224,6 +224,9 @@
   const getL = k => { try { return JSON.parse(localStorage.getItem(k)) || []; } catch { return []; } };
   const setL = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
 
+  /* Category icon from img/cats/<cat>.webp */
+  MM.catIcon = (c, cls = 'mm-caticon') => el('img', { class: cls, src: 'img/cats/' + c + '.webp', alt: '', width: 40, height: 40 });
+
   /* Tool icon: icons/<id>.webp when listed in icons/icons.js (window.MM_ICONS), else the emoji. */
   const ICONS = new Set(window.MM_ICONS || []);
   MM.icon = (t, cls) => ICONS.has(t.id)
@@ -270,13 +273,13 @@
         if (active !== 'all' && c !== active) continue;
         const ts = MM.list.filter(t => t.cat === c);
         grid.append(el('section', { class: 'mm-catsec', id: 'cat-' + c },
-          el('h2', null, el('a', { href: '#/c/' + c }, CATS[c].emoji + ' ' + CATS[c].name), el('span', { class: 'mm-count' }, ts.length)),
+          el('h2', null, el('a', { href: '#/c/' + c }, MM.catIcon(c), CATS[c].name), el('span', { class: 'mm-count' }, ts.length)),
           el('p', { class: 'mm-muted' }, CATS[c].blurb),
           el('div', { class: 'mm-tools' }, ts.map(card))));
       }
     };
     const mkChip = (key, label) => el('button', { class: 'mm-chip' + (key === active ? ' on' : ''), onclick: e => { active = key; chips.querySelectorAll('.mm-chip').forEach(b => b.classList.remove('on')); e.currentTarget.classList.add('on'); draw(); } }, label);
-    chips.append(mkChip('all', '✨ All ' + MM.list.length), ...CAT_ORDER.map(c => mkChip(c, CATS[c].emoji + ' ' + CATS[c].name)));
+    chips.append(mkChip('all', '✨ All ' + MM.list.length), ...CAT_ORDER.map(c => mkChip(c, [MM.catIcon(c, 'mm-chipicon'), CATS[c].name])));
     filter.oninput = h.debounce(draw, 120);
     main().append(...[
       el('section', { class: 'mm-hero' },
@@ -297,7 +300,7 @@
     const ts = MM.list.filter(t => t.cat === c);
     main().append(
       el('nav', { class: 'mm-crumbs' }, el('a', { href: '#/' }, 'Home'), ' › ', C.name),
-      el('section', { class: 'mm-catsec' }, el('h1', null, C.emoji + ' ' + C.name + ' tools ', el('span', { class: 'mm-count' }, ts.length)), el('p', { class: 'mm-muted' }, C.blurb), el('div', { class: 'mm-tools' }, ts.map(card))));
+      el('section', { class: 'mm-catsec' }, el('h1', null, MM.catIcon(c, 'mm-caticon big'), C.name + ' tools ', el('span', { class: 'mm-count' }, ts.length)), el('p', { class: 'mm-muted' }, C.blurb), el('div', { class: 'mm-tools' }, ts.map(card))));
   }
 
   MM.loadCategory = cat => MM.loaded[cat] ? Promise.resolve() : (MM.loading[cat] || (MM.loading[cat] = h.loadScript('tools/' + cat + '.js').then(() => { MM.loaded[cat] = true; })));
