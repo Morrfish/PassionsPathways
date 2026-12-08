@@ -446,9 +446,21 @@ US|Unit Separator|^_|`, 4);
       Object.keys(GI).filter(n => !s || n.toLowerCase().includes(s)).forEach(n => { const b = h.btn((picked.has(n) ? '✓ ' : '+ ') + n, () => { picked.has(n) ? picked.delete(n) : picked.add(n); drawBtns(); build(); }, 'small'); if (picked.has(n)) b.classList.add('on'); box.append(b); });
     };
     q.oninput = drawBtns; dedupe.input.onchange = heads.input.onchange = build; extra.oninput = h.debounce(build, 200);
+    /* Chromium's File System Access save dialog can keep the leading dot; other browsers fall back to a download */
+    const canPick = typeof window.showSaveFilePicker === 'function' && window.isSecureContext && window.self === window.top;
+    const saved = el('div');
+    const saveBtn = h.btn('💾 Save .gitignore…', async () => {
+      saved.innerHTML = '';
+      let fh;
+      try { fh = await window.showSaveFilePicker({ suggestedName: '.gitignore', types: [{ description: 'Git ignore rules', accept: { 'text/plain': ['.gitignore'] } }] }); }
+      catch (e) { if (e && e.name === 'AbortError') return; saved.append(h.note('The save dialog is not available here (' + (e.message || e) + '), so the file was downloaded instead. Rename it to .gitignore if the dot is missing.', 'warn')); h.download(out.value, '.gitignore', 'application/octet-stream'); return; }
+      try { const w = await fh.createWritable(); await w.write(new Blob([out.value], { type: 'text/plain' })); await w.close(); }
+      catch (e) { h.toast('Could not write the file: ' + (e.message || e), 'err'); return; }
+      saved.append(fh.name === '.gitignore' ? h.note('✅ Saved as .gitignore', 'ok') : h.note(`Saved as "${fh.name}". Rename it to .gitignore so git finds it.`, 'warn'));
+    }, 'primary');
     root.append(h.card(q, el('div', { style: 'margin-top:10px' }, box), h.row(dedupe, heads, h.btn('Clear all', () => { picked.clear(); drawBtns(); build(); }, 'small'))), h.field('Extra rules', extra), stats,
-      h.row(h.copyBtn(() => out.value, '📋 Copy'), h.downloadBtn(() => out.value, '.gitignore', '💾 Download .gitignore', 'application/octet-stream')), h.field('.gitignore', out),
-      h.note('Some browsers save the file as "gitignore" (they drop the leading dot); just rename it to .gitignore. Files git already tracks are not affected by .gitignore. Run git rm --cached <file> to stop tracking them.'));
+      h.row(h.copyBtn(() => out.value, '📋 Copy'), canPick ? saveBtn : null, h.downloadBtn(() => out.value, '.gitignore', canPick ? '⬇️ Download instead' : '💾 Download .gitignore', 'application/octet-stream')), saved, h.field('.gitignore', out),
+      h.note((canPick ? '“Save .gitignore” lets you pick the folder (your project root) and keeps the leading dot. ' : '') + 'A normal download may arrive as "gitignore" (browsers drop the leading dot); just rename it to .gitignore. Files git already tracks are not affected by .gitignore. Run git rm --cached <file> to stop tracking them.'));
     drawBtns(); build();
   };
 

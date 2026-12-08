@@ -638,27 +638,91 @@ details.dv-help summary{cursor:pointer;font:600 15px var(--display)}
     const sc = (SCRIPTS.find(s => s[1].test(ch)) || ['Other'])[0];
     return { cp, gc, sc, u8: [...enc.encode(ch)].map(b => b.toString(16).toUpperCase().padStart(2, '0')).join(' '), u16: ch.split('').map(c => c.charCodeAt(0).toString(16).toUpperCase().padStart(4, '0')).join(' '), name: SPECIAL_NAMES[cp] || (cp < 32 ? 'CONTROL' : '') };
   };
+  /* Full character names (Unicode 15.1) from vendor/unicode-names/names.txt.gz, fetched only when the inspector
+     opens. Lines are "<hex gap>;NAME" (empty gap = next code point); "@start;end;PREFIX" lines are ranges whose
+     names are PREFIX-<hex> (CJK ideographs and friends). Hangul syllables and Tangut are computed here. */
+  const C0 = 'NULL|START OF HEADING|START OF TEXT|END OF TEXT|END OF TRANSMISSION|ENQUIRY|ACKNOWLEDGE|ALERT (BELL)|BACKSPACE|CHARACTER TABULATION (TAB)|LINE FEED|LINE TABULATION|FORM FEED|CARRIAGE RETURN|SHIFT OUT|SHIFT IN|DATA LINK ESCAPE|DEVICE CONTROL ONE|DEVICE CONTROL TWO|DEVICE CONTROL THREE|DEVICE CONTROL FOUR|NEGATIVE ACKNOWLEDGE|SYNCHRONOUS IDLE|END OF TRANSMISSION BLOCK|CANCEL|END OF MEDIUM|SUBSTITUTE|ESCAPE|INFORMATION SEPARATOR FOUR|INFORMATION SEPARATOR THREE|INFORMATION SEPARATOR TWO|INFORMATION SEPARATOR ONE'.split('|');
+  const C1 = 'PADDING CHARACTER|HIGH OCTET PRESET|BREAK PERMITTED HERE|NO BREAK HERE|INDEX|NEXT LINE|START OF SELECTED AREA|END OF SELECTED AREA|CHARACTER TABULATION SET|CHARACTER TABULATION WITH JUSTIFICATION|LINE TABULATION SET|PARTIAL LINE FORWARD|PARTIAL LINE BACKWARD|REVERSE LINE FEED|SINGLE SHIFT TWO|SINGLE SHIFT THREE|DEVICE CONTROL STRING|PRIVATE USE ONE|PRIVATE USE TWO|SET TRANSMIT STATE|CANCEL CHARACTER|MESSAGE WAITING|START OF GUARDED AREA|END OF GUARDED AREA|START OF STRING|SINGLE GRAPHIC CHARACTER INTRODUCER|SINGLE CHARACTER INTRODUCER|CONTROL SEQUENCE INTRODUCER|STRING TERMINATOR|OPERATING SYSTEM COMMAND|PRIVACY MESSAGE|APPLICATION PROGRAM COMMAND'.split('|');
+  const JL = 'G GG N D DD R M B BB S SS  J JJ C K T P H'.split(' '), JV = 'A AE YA YAE EO E YEO YE O WA WAE OE YO U WEO WE WI YU EU YI I'.split(' '), JT = ' G GG GS N NJ NH D L LG LM LB LS LT LP LH M B BS S SS NG J C K T P H'.split(' ');
+  let UNI = null;
+  D.unicodeNames = () => UNI || (UNI = (async () => {
+    const res = await fetch('vendor/unicode-names/names.txt.gz'); if (!res.ok) throw new Error('names file missing (' + res.status + ')');
+    const buf = new Uint8Array(await res.arrayBuffer()); let text;
+    if (buf[0] !== 0x1f || buf[1] !== 0x8b) text = dec.decode(buf); /* a server already un-gzipped it */
+    else if (typeof DecompressionStream === 'function') text = await new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
+    else { const ff = await h0.vendor('fflate'); text = dec.decode(ff.gunzipSync(buf)); }
+    const map = new Map(), ranges = [[0x17000, 0x187f7, 'TANGUT IDEOGRAPH'], [0x18d00, 0x18d08, 'TANGUT IDEOGRAPH']]; let cp = -1, version = '';
+    for (const line of text.split('\n')) {
+      if (!line) continue;
+      if (line[0] === '#') { version = line.replace(/^#unicode\s*/, ''); continue; }
+      if (line[0] === '@') { const [a, b, p] = line.slice(1).split(';'); ranges.push([parseInt(a, 16), parseInt(b, 16), p]); continue; }
+      const k = line.indexOf(';'); cp += k ? parseInt(line.slice(0, k), 16) : 1; map.set(cp, line.slice(k + 1));
+    }
+    const name = cp => {
+      const n = map.get(cp); if (n) return n;
+      if (cp >= 0xac00 && cp <= 0xd7a3) { const s = cp - 0xac00; return 'HANGUL SYLLABLE ' + JL[Math.floor(s / 588)] + JV[Math.floor((s % 588) / 28)] + JT[s % 28]; }
+      for (const [a, b, p] of ranges) if (cp >= a && cp <= b) return p + '-' + cp.toString(16).toUpperCase().padStart(4, '0');
+      if (cp < 32) return '<control> ' + C0[cp]; if (cp === 127) return '<control> DELETE'; if (cp >= 0x80 && cp <= 0x9f) return '<control> ' + C1[cp - 0x80];
+      if (cp >= 0xd800 && cp <= 0xdfff) return '<surrogate>';
+      if ((cp >= 0xe000 && cp <= 0xf8ff) || cp >= 0xf0000) return '<private use>';
+      if ((cp & 0xfffe) === 0xfffe || (cp >= 0xfdd0 && cp <= 0xfdef)) return '<noncharacter>';
+      return '';
+    };
+    const search = (q, limit = 200) => {
+      q = q.trim(); if (!q) return [];
+      const hex = /^(?:U\+|0x|\\u\{?)?([0-9a-f]{2,6})\}?$/i.exec(q);
+      const out = []; const seen = new Set();
+      const add = cp => { if (!seen.has(cp) && cp <= 0x10ffff && out.length < limit) { seen.add(cp); out.push([cp, name(cp)]); } };
+      if (hex) add(parseInt(hex[1], 16));
+      const words = q.toUpperCase().split(/[\s,]+/).filter(Boolean);
+      const exact = q.toUpperCase().trim();
+      for (const [c, n] of map) if (n === exact) add(c);
+      const wbs = words.map(w => new RegExp('(^|[ -])' + w.replace(/[^\w-]/g, '') + '($|[ -])'));
+      for (const [c, n] of map) { if (out.length >= limit) break; if (words.every(w => n.includes(w)) && wbs.every(r => r.test(n))) add(c); }
+      for (const [c, n] of map) { if (out.length >= limit) break; if (words.every(w => n.includes(w))) add(c); }
+      return out;
+    };
+    return { name, search, version, count: map.size };
+  })().catch(e => { UNI = null; throw e; }));
   MM.tool('unicode-inspector', (root, h) => {
     const inp = h.textarea({ rows: 3 }); inp.value = 'Café ☕ 👩🏽‍💻 a​b “quotes”';
     const stats = h.stats([]), list = el('div');
+    let names = null; const status = el('div');
     const draw = () => {
       const t = inp.value; const cps = [...t];
       const g = typeof Intl.Segmenter === 'function' ? [...new Intl.Segmenter().segment(t)].length : cps.length;
       const inv = cps.filter(c => /^[\p{Cf}\p{Cc}\p{Zs}]$/u.test(c) && c !== ' ' && c !== '\n').length;
       stats.set([['Visible characters (graphemes)', g], ['Code points', cps.length], ['UTF-16 units (JS length)', t.length], ['UTF-8 bytes', enc.encode(t).length], ['Invisible / unusual spaces', inv]]);
       const rows = cps.slice(0, 2000).map(c => {
-        const i = D.charInfo(c);
-        const show = /^[\p{Cc}\p{Cf}\p{Z}]$/u.test(c) ? el('span', { class: 'dv-pill warn' }, i.name || 'invisible') : el('span', { style: 'font-size:22px' }, c);
-        return [show, 'U+' + i.cp.toString(16).toUpperCase().padStart(4, '0'), i.name || '', `${i.gc[1]} (${i.gc[0]})`, i.sc, i.u8, i.u16, `&#x${i.cp.toString(16).toUpperCase()};`, escapeOne(i.cp, i.cp > 0xffff ? 'es6' : 'js')];
+        const i = D.charInfo(c); const full = names ? names.name(i.cp) : '';
+        const short = i.name || (full.startsWith('<control>') ? full.slice(10) : '');
+        const show = /^[\p{Cc}\p{Cf}\p{Z}]$/u.test(c) ? el('span', { class: 'dv-pill warn' }, short || 'invisible') : el('span', { style: 'font-size:22px' }, c);
+        return [show, 'U+' + i.cp.toString(16).toUpperCase().padStart(4, '0'), full || i.name || '', `${i.gc[1]} (${i.gc[0]})`, i.sc, i.u8, i.u16, `&#x${i.cp.toString(16).toUpperCase()};`, escapeOne(i.cp, i.cp > 0xffff ? 'es6' : 'js')];
       });
       list.innerHTML = '';
       list.append(h.table(['Char', 'Code point', 'Name', 'Category', 'Script', 'UTF-8', 'UTF-16', 'HTML', 'JS'], rows));
       if (cps.length > 2000) list.append(h.note('Showing the first 2,000 characters.', 'warn'));
     };
     inp.addEventListener('input', h.debounce(draw, 150));
-    root.append(h.field('Paste text to inspect', inp), stats, list,
-      h.note('Names are shown for invisible and special characters; full Unicode names would need a 2 MB database, so they are left out to keep this tool fast.'));
+    /* search by name */
+    const q = h.input({ type: 'search', placeholder: 'e.g. smiling cat, arrow left, greek small alpha, U+2603…', class: 'mm-input' });
+    const found = el('div', { class: 'dv-scroll', style: 'max-height:360px' });
+    const doSearch = () => {
+      found.innerHTML = ''; if (!names) { if (q.value.trim()) found.append(h.note('Names are still loading…')); return; }
+      const r = names.search(q.value); if (!q.value.trim()) return;
+      if (!r.length) { found.append(h.note('No character has all of those words in its name.', 'warn')); return; }
+      found.append(h.table(['Char', 'Code point', 'Name', ''], r.map(([cp, n]) => {
+        const ch = String.fromCodePoint(cp);
+        return [el('span', { style: 'font-size:22px' }, ch), 'U+' + cp.toString(16).toUpperCase().padStart(4, '0'), n, h.row(h.btn('Copy', () => h.copy(ch), 'small'), h.btn('＋ Add', () => { inp.value += ch; draw(); }, 'small'))];
+      })));
+      if (r.length >= 200) found.append(h.note('Showing the first 200 matches. Add more words to narrow it down.'));
+    };
+    q.addEventListener('input', h.debounce(doSearch, 200));
+    status.append(h.note('Loading the Unicode name list…'));
+    root.append(h.field('Paste text to inspect', inp), stats, list, h.section('🔎 Find a character by name', h.field('Name words or a code point', q), found), status);
     draw();
+    D.unicodeNames().then(n => { names = n; status.innerHTML = ''; status.append(h.note(`Full names for all ${n.count.toLocaleString()} named characters plus CJK, Hangul and Tangut ranges (Unicode ${n.version}). The list is downloaded from this site only when this tool opens and is used entirely in your browser.`)); draw(); doSearch(); })
+      .catch(e => { status.innerHTML = ''; status.append(h.note('Could not load the full name list (' + e.message + '), so only names of special and invisible characters are shown.', 'warn')); });
   });
 
   /* ------------------------------------------------------------------ JSON tools */
@@ -966,16 +1030,74 @@ details.dv-help summary{cursor:pointer;font:600 15px var(--display)}
   });
 
   /* ------------------------------------------------------------------ YAML */
+  /* The "yaml" package (ISC, vendor/yaml) keeps comments, anchors and key order through its Document API.
+     js-yaml (already vendored) stays as the fallback if it cannot load. */
+  D.yamlDocLib = async () => { try { await h0.loadScript('vendor/yaml/yaml.min.js'); return window.MMYamlDoc && window.MMYamlDoc.YAML || null; } catch { return null; } };
+  const yamlErr = (e, src) => {
+    const lp = e.linePos && e.linePos[0];
+    if (!lp) return e.message;
+    const line = src.split('\n')[lp.line - 1] ?? '';
+    return `${String(e.message).split('\n')[0]}\n\n${line}\n${' '.repeat(Math.max(0, lp.col - 1))}^`;
+  };
+  D.yamlDocs = (YL, src) => {
+    const docs = YL.parseAllDocuments(src, { merge: true, prettyErrors: true });
+    const list = Array.isArray(docs) ? docs : [];
+    if (!Array.isArray(docs) && docs.errors && docs.errors.length) throw new Error(yamlErr(docs.errors[0], src));
+    for (const d of list) if (d.errors.length) throw new Error(yamlErr(d.errors[0], src));
+    return list;
+  };
+  const keyText = p => { const k = p.key; return k == null ? '' : typeof k === 'object' ? String(k.value ?? k.source ?? '') : String(k); };
+  D.yamlTidy = (YL, doc, o = {}) => {
+    YL.visit(doc, {
+      Map(_, n) {
+        if (o.block) n.flow = false;
+        if (o.sort && n.items.length > 1) {
+          const first = n.items[0], c = first.key && first.key.commentBefore;
+          if (c && first.key) { first.key.commentBefore = undefined; n.commentBefore = (n.commentBefore ? n.commentBefore + '\n' : '') + c; }
+          n.items.sort((a, b) => { const ka = keyText(a), kb = keyText(b); if (ka === '<<') return -1; if (kb === '<<') return 1; return ka.localeCompare(kb, undefined, { numeric: true }); });
+        }
+      },
+      Seq(_, n) { if (o.block) n.flow = false; },
+      Scalar(_, n) { if (o.plain && typeof n.value === 'string' && (n.type === 'QUOTE_DOUBLE' || n.type === 'QUOTE_SINGLE')) n.type = undefined; },
+    });
+    return doc;
+  };
+  D.yamlString = (docs, o) => docs.map((d, i) => { const s = d.toString({ indent: o.indent || 2, lineWidth: o.width > 0 ? o.width : 0, minContentWidth: 0 }); return i && !/^(---|%)/.test(s) ? '---\n' + s : s; }).join('');
+  // JSON with // and block comments → YAML source with # comments (JSON is valid YAML flow syntax)
+  D.jsoncToYamlSrc = j => {
+    let t = '', i = 0; const n = j.length;
+    while (i < n) {
+      const c = j[i];
+      if (c === '"') { let k = i + 1; while (k < n && j[k] !== '"') { if (j[k] === '\\') k++; k++; } t += j.slice(i, k + 1); i = k + 1; }
+      else if (c === '/' && j[i + 1] === '/') { let k = j.indexOf('\n', i); if (k < 0) k = n; t += ' #' + j.slice(i + 2, k); i = k; }
+      else if (c === '/' && j[i + 1] === '*') {
+        let k = j.indexOf('*/', i + 2); if (k < 0) k = n; const body = j.slice(i + 2, k).split('\n').map(l => l.replace(/^\s*\*?\s?/, '').trimEnd()).filter((l, x, arr) => l || (x && x < arr.length - 1));
+        i = Math.min(n, k + 2); let eol = j.indexOf('\n', i); if (eol < 0) eol = n; const rest = j.slice(i, eol);
+        if (/^\s*,?\s*$/.test(rest)) { t += (rest.includes(',') ? ',' : '') + body.map((l, x) => (x ? '\n#' : ' #') + (l ? ' ' + l : '')).join(''); i = eol; }
+        else t += '\n' + body.map(l => '#' + (l ? ' ' + l : '')).join('\n') + '\n';
+      }
+      else { t += c; i++; }
+    }
+    return t.replace(/,(\s*(?:#[^\n]*\s*)*[}\]])/g, '$1');
+  };
   MM.tool('yaml-formatter', async (root, h) => {
-    const Y = await h.vendor('yaml');
+    const YL = await D.yamlDocLib(); const Y = YL ? null : await h.vendor('yaml');
     const ind = h.select([['2', '2 spaces'], ['4', '4 spaces']], '2'), sort = h.check('Sort keys', false), width = h.select([['80', 'Wrap at 80'], ['120', 'Wrap at 120'], ['-1', 'Never wrap']], '80');
+    const block = h.check('Turn [ ] and { } into block style', true);
     const outFmt = D.seg([['yaml', 'YAML'], ['json', 'JSON']], 'yaml', () => st.update());
     const st = D.tio(root, h, {
       top: h.row(el('span', { class: 'mm-label' }, 'Output as'), outFmt),
-      inLabel: 'YAML', outLabel: 'Formatted', controls: [h.field('Indent', ind), h.field('Line width', width), sort], file: () => outFmt.value === 'json' ? 'data.json' : 'data.yaml', accept: '.yml,.yaml,text/*',
-      sample: '# Class roster\nteacher:   Mr. Morris\nroom: 12\nsubjects: [CS, Web Design,   Robotics]\nstudents:\n  - name: Ada\n    grade: 10\n    clubs: [robotics]\n  - {name: Grace, grade: 11}\nanchors:\n  base: &base {color: purple}\n  theme:\n    <<: *base\n    accent: gold\n',
+      inLabel: 'YAML', outLabel: 'Formatted', controls: [h.field('Indent', ind), h.field('Line width', width), sort, YL ? block : null].filter(Boolean), file: () => outFmt.value === 'json' ? 'data.json' : 'data.yaml', accept: '.yml,.yaml,text/*',
+      sample: '# Class roster\nteacher:   Mr. Morris   # homeroom\nroom: 12\nsubjects: [CS, Web Design,   Robotics]\nstudents:\n  - name: Ada\n    grade: 10\n    clubs: [robotics]\n  - {name: Grace, grade: 11}\nanchors:\n  base: &base {color: purple}\n  theme:\n    <<: *base\n    accent: gold\n',
       run: t => {
         if (!t.trim()) return '';
+        if (YL) {
+          const docs = D.yamlDocs(YL, t);
+          const okNote = ['✅ Valid YAML' + (docs.length > 1 ? ` (${docs.length} documents)` : '') + '. Comments, anchors and key order are kept.', 'ok'];
+          if (outFmt.value === 'json') { const js = docs.map(d => d.toJS({ maxAliasCount: 10000 })); return { out: JSON.stringify(js.length === 1 ? js[0] : js, null, +ind.value), note: okNote }; }
+          docs.forEach(d => D.yamlTidy(YL, d, { sort: sort.input.checked, block: block.input.checked }));
+          return { out: D.yamlString(docs, { indent: +ind.value, width: +width.value }), note: okNote };
+        }
         let docs;
         try { docs = Y.loadAll(t); } catch (e) { throw new Error(e.message); }
         if (outFmt.value === 'json') return { out: JSON.stringify(docs.length === 1 ? docs[0] : docs, null, +ind.value), note: ['✅ Valid YAML' + (docs.length > 1 ? ` (${docs.length} documents)` : ''), 'ok'] };
@@ -983,21 +1105,35 @@ details.dv-help summary{cursor:pointer;font:600 15px var(--display)}
         return { out, note: ['✅ Valid YAML' + (docs.length > 1 ? ` (${docs.length} documents)` : ''), 'ok'] };
       },
     });
-    root.append(h.note('Formatting rewrites the YAML from its data, so comments are not kept and anchors are expanded.', 'warn'));
+    root.append(YL ? h.note('Comments, anchors (&name / *name) and the order of your keys survive formatting. JSON output expands anchors and merge keys, since JSON has neither.')
+      : h.note('The comment-keeping YAML engine could not load, so a simpler one is used: comments are not kept and anchors are expanded.', 'warn'));
   });
   MM.tool('yaml-json', async (root, h) => {
-    const Y = await h.vendor('yaml');
+    const YL = await D.yamlDocLib(); const Y = YL ? null : await h.vendor('yaml');
     const dir = D.seg([['y2j', 'YAML → JSON'], ['j2y', 'JSON → YAML']], 'y2j', v => { st.inp.value = v === 'y2j' ? ys : js; st.update(); });
     const ind = h.select([['2', '2 spaces'], ['4', '4 spaces']], '2');
-    const ys = 'name: Magic Site\nversion: 3\nfree: true\ntools:\n  - regex tester\n  - json path\nowner:\n  name: Mr. Morris\n  room: 12\n';
-    const js = '{\n  "name": "Magic Site",\n  "version": 3,\n  "free": true,\n  "tools": ["regex tester", "json path"],\n  "owner": { "name": "Mr. Morris", "room": 12 }\n}';
+    const ys = '# Site settings\nname: Magic Site\nversion: 3\nfree: true\ntools:\n  - regex tester\n  - json path   # most used\nowner:\n  name: Mr. Morris\n  room: 12\n';
+    const js = '{\n  // comments become # comments in YAML\n  "name": "Magic Site",\n  "version": 3,\n  "free": true,\n  "tools": ["regex tester", "json path"],\n  "owner": { "name": "Mr. Morris", "room": 12 }\n}';
     const st = D.tio(root, h, {
       top: h.row(dir), controls: [h.field('Indent', ind)], sample: ys, swap: true, file: () => dir.value === 'y2j' ? 'data.json' : 'data.yaml',
       swapFn: (last, s) => { s.inp.value = last; dir.set(dir.value === 'y2j' ? 'j2y' : 'y2j'); s.inp.value = last; },
       run: t => {
         if (!t.trim()) return '';
-        if (dir.value === 'y2j') { const docs = Y.loadAll(t); return JSON.stringify(docs.length === 1 ? docs[0] : docs, null, +ind.value); }
-        return Y.dump(D.parseJSON(t, true), { indent: +ind.value, lineWidth: -1, noRefs: true });
+        if (dir.value === 'y2j') {
+          if (YL) { const docs = D.yamlDocs(YL, t).map(d => d.toJS({ maxAliasCount: 10000 })); const hasC = /(^|\s)#/.test(t); return { out: JSON.stringify(docs.length === 1 ? docs[0] : docs, null, +ind.value), note: hasC ? ['JSON cannot hold comments, so your # comments are left out. Key order is kept.', 'warn'] : null }; }
+          const docs = Y.loadAll(t); return JSON.stringify(docs.length === 1 ? docs[0] : docs, null, +ind.value);
+        }
+        const data = D.parseJSON(t, true);
+        if (YL) {
+          try {
+            const doc = YL.parseDocument(D.jsoncToYamlSrc(t), { uniqueKeys: false });
+            if (doc.errors.length) throw doc.errors[0];
+            D.yamlTidy(YL, doc, { block: true, plain: true });
+            if (JSON.stringify(doc.toJS()) !== JSON.stringify(data)) throw new Error('mismatch');
+            return doc.toString({ indent: +ind.value, lineWidth: 0 });
+          } catch { return new YL.Document(data).toString({ indent: +ind.value, lineWidth: 0 }); }
+        }
+        return Y.dump(data, { indent: +ind.value, lineWidth: -1, noRefs: true });
       },
     });
   });

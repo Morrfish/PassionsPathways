@@ -1445,8 +1445,11 @@
     const defs = ['sin(x)', 'x^2/4 - 2', '', ''];
     const fs = defs.map((d, i) => ({ inp: H.input({ value: store.get('graph-f' + i, d), placeholder: 'e.g. 2x+1', class: 'mm-input mm-mono' }), color: COLORS[i], err: el('small', { style: 'color:var(--coral);font-weight:700' }), fn: null }));
     const canvas = el('canvas', { class: 'ut-canvas', height: 380 }), info = el('div', { class: 'mm-muted mm-mono', style: 'min-height:22px' });
+    /* kx = x units per y unit on screen: 1 in radians, 180/π in degrees so sin(x) keeps its shape */
+    let gdeg = !!store.get('graph-deg', false); const KX = () => gdeg ? 180 / Math.PI : 1;
     let view = { cx: 0, cy: 0, s: 40 };
-    const compileAll = () => fs.forEach((f, i) => { f.err.textContent = ''; f.fn = null; store.set('graph-f' + i, f.inp.value); const s = f.inp.value.trim().replace(/^y\s*=\s*/i, ''); if (!s) return; try { f.fn = compileExpr(s).fn; const e = { deg: false, pro: true, vars: Object.assign({}, getVars(), { x: 1, ans: 0 }) }; f.fn(e); } catch (er) { f.err.textContent = er.message; f.fn = null; } });
+    const degStep = raw => { const opts = [15, 30, 45, 90, 180, 360, 720, 1440]; return raw <= 10 ? niceStep(raw) : opts.find(o => o >= raw) || niceStep(raw); };
+    const compileAll = () => fs.forEach((f, i) => { f.err.textContent = ''; f.fn = null; store.set('graph-f' + i, f.inp.value); const s = f.inp.value.trim().replace(/^y\s*=\s*/i, ''); if (!s) return; try { f.fn = compileExpr(s).fn; const e = { deg: gdeg, pro: true, vars: Object.assign({}, getVars(), { x: 1, ans: 0 }) }; f.fn(e); } catch (er) { f.err.textContent = er.message; f.fn = null; } });
     let hover = null;
     const draw = () => {
       const dpr = window.devicePixelRatio || 1, W = canvas.clientWidth || 600, Hh = 380;
@@ -1454,26 +1457,27 @@
       const c = canvas.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0);
       const ink = cssVar('--ink', '#1f0341'), bg = cssVar('--field', '#fff');
       c.fillStyle = bg; c.fillRect(0, 0, W, Hh);
-      const X = x => W / 2 + (x - view.cx) * view.s, Y = y => Hh / 2 - (y - view.cy) * view.s;
-      const step = niceStep(70 / view.s);
+      const sxs = view.s / KX();
+      const X = x => W / 2 + (x - view.cx) * sxs, Y = y => Hh / 2 - (y - view.cy) * view.s;
+      const step = niceStep(70 / view.s), xstep = gdeg ? degStep(70 / sxs) : step;
       c.lineWidth = 1; c.font = '11px system-ui, sans-serif'; c.fillStyle = ink;
-      const x0 = view.cx - W / 2 / view.s, x1 = view.cx + W / 2 / view.s, y0 = view.cy - Hh / 2 / view.s, y1 = view.cy + Hh / 2 / view.s;
+      const x0 = view.cx - W / 2 / sxs, x1 = view.cx + W / 2 / sxs, y0 = view.cy - Hh / 2 / view.s, y1 = view.cy + Hh / 2 / view.s;
       c.strokeStyle = ink; c.globalAlpha = 0.12; c.beginPath();
-      for (let g = Math.ceil(x0 / step) * step; g <= x1; g += step) { c.moveTo(X(g), 0); c.lineTo(X(g), Hh); }
+      for (let g = Math.ceil(x0 / xstep) * xstep; g <= x1; g += xstep) { c.moveTo(X(g), 0); c.lineTo(X(g), Hh); }
       for (let g = Math.ceil(y0 / step) * step; g <= y1; g += step) { c.moveTo(0, Y(g)); c.lineTo(W, Y(g)); }
       c.stroke(); c.globalAlpha = 0.7; c.beginPath(); c.moveTo(0, Y(0)); c.lineTo(W, Y(0)); c.moveTo(X(0), 0); c.lineTo(X(0), Hh); c.stroke();
       c.globalAlpha = 0.8;
       const lab = v => fmtR(Math.abs(v) < step / 1e6 ? 0 : parseFloat(v.toPrecision(6)));
       const ay = Math.min(Hh - 4, Math.max(12, Y(0) + 13)), ax = Math.min(W - 30, Math.max(4, X(0) + 4));
-      for (let g = Math.ceil(x0 / step) * step; g <= x1; g += step) if (Math.abs(g) > step / 2) c.fillText(lab(g), X(g) + 2, ay);
+      for (let g = Math.ceil(x0 / xstep) * xstep; g <= x1; g += xstep) if (Math.abs(g) > xstep / 2) c.fillText(lab(g) + (gdeg ? '°' : ''), X(g) + 2, ay);
       for (let g = Math.ceil(y0 / step) * step; g <= y1; g += step) if (Math.abs(g) > step / 2) c.fillText(lab(g), ax, Y(g) - 3);
       c.globalAlpha = 1;
-      const env = { deg: false, pro: true, vars: Object.assign({}, getVars(), { x: 0, ans: 0 }) };
+      const env = { deg: gdeg, pro: true, vars: Object.assign({}, getVars(), { x: 0, ans: 0 }) };
       for (const f of fs) {
         if (!f.fn) continue;
         c.strokeStyle = f.color; c.lineWidth = 2.5; c.beginPath(); let pen = false, py = 0;
         for (let px = 0; px <= W; px += 0.5) {
-          env.vars.x = view.cx + (px - W / 2) / view.s;
+          env.vars.x = view.cx + (px - W / 2) / sxs;
           let y; try { y = f.fn(env); } catch { y = NaN; }
           const sy = Y(y);
           if (!isFinite(sy) || Math.abs(sy) > 1e6) { pen = false; continue; }
@@ -1484,9 +1488,9 @@
         c.stroke();
       }
       if (hover) {
-        const x = view.cx + (hover.px - W / 2) / view.s; env.vars.x = x;
+        const x = view.cx + (hover.px - W / 2) / sxs; env.vars.x = x;
         c.strokeStyle = ink; c.globalAlpha = .35; c.setLineDash([4, 4]); c.beginPath(); c.moveTo(hover.px, 0); c.lineTo(hover.px, Hh); c.stroke(); c.setLineDash([]); c.globalAlpha = 1;
-        const parts = ['x = ' + fmtR(parseFloat(x.toPrecision(6)))];
+        const parts = ['x = ' + fmtR(parseFloat(x.toPrecision(6))) + (gdeg ? '°' : '')];
         fs.forEach((f, i) => { if (!f.fn) return; let y; try { y = f.fn(env); } catch { y = NaN; } if (isFinite(y)) { c.fillStyle = f.color; c.beginPath(); c.arc(hover.px, Y(y), 5, 0, 7); c.fill(); } parts.push(`f${i + 1} = ${isFinite(y) ? fmtR(parseFloat(y.toPrecision(6))) : '-'}`); });
         info.textContent = parts.join('   ');
       }
@@ -1495,27 +1499,33 @@
     canvas.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY, cx: view.cx, cy: view.cy }; canvas.setPointerCapture(e.pointerId); canvas.style.cursor = 'grabbing'; });
     canvas.addEventListener('pointermove', e => {
       const r = canvas.getBoundingClientRect(); hover = { px: e.clientX - r.left };
-      if (drag) { view.cx = drag.cx - (e.clientX - drag.x) / view.s; view.cy = drag.cy + (e.clientY - drag.y) / view.s; }
+      if (drag) { view.cx = drag.cx - (e.clientX - drag.x) / view.s * KX(); view.cy = drag.cy + (e.clientY - drag.y) / view.s; }
       draw();
     });
     canvas.addEventListener('pointerup', () => { drag = null; canvas.style.cursor = ''; });
     canvas.addEventListener('pointerleave', () => { hover = null; info.textContent = ''; draw(); });
     canvas.addEventListener('wheel', e => {
       e.preventDefault(); const r = canvas.getBoundingClientRect(), px = e.clientX - r.left, py = e.clientY - r.top;
-      const wx = view.cx + (px - r.width / 2) / view.s, wy = view.cy - (py - 190) / view.s;
+      const wx = view.cx + (px - r.width / 2) / view.s * KX(), wy = view.cy - (py - 190) / view.s;
       const k = e.deltaY < 0 ? 1.15 : 1 / 1.15; view.s = Math.min(1e6, Math.max(1e-4, view.s * k));
-      view.cx = wx - (px - r.width / 2) / view.s; view.cy = wy + (py - 190) / view.s; draw();
+      view.cx = wx - (px - r.width / 2) / view.s * KX(); view.cy = wy + (py - 190) / view.s; draw();
     }, { passive: false });
     const zoom = k => { view.s = Math.min(1e6, Math.max(1e-4, view.s * k)); draw(); };
     const redraw = H.debounce(() => { compileAll(); draw(); }, 150);
     fs.forEach(f => f.inp.addEventListener('input', redraw));
+    const angSel = H.select([['rad', 'Radians'], ['deg', 'Degrees']], gdeg ? 'deg' : 'rad');
+    angSel.setAttribute('aria-label', 'Graph angle unit'); angSel.className += ' ut-gangle';
+    angSel.onchange = () => { const was = KX(); gdeg = angSel.value === 'deg'; store.set('graph-deg', gdeg); view.cx = view.cx / was * KX(); hint.textContent = hintText(); compileAll(); draw(); };
+    const hintText = () => `Drag to move, scroll to zoom, hover to read values. Angles are in ${gdeg ? 'degrees (sin(90) = 1; the x axis is marked in degrees)' : 'radians (sin(π/2) = 1)'}. Graphs can use your variables.`;
+    const hint = el('div', { class: 'mm-muted', style: 'font-size:13px' }, hintText());
     root.append(sec('📈 Graph y = f(x)',
       el('div', { class: 'mm-grid2' }, fs.map((f, i) => H.field(el('span', null, el('i', { style: `display:inline-block;width:12px;height:12px;border-radius:3px;background:${f.color};margin-right:6px` }), `f${i + 1}(x) =`), f.inp, f.err))),
-      btns(H.btn('＋ Zoom in', () => zoom(1.5), 'small'), H.btn('－ Zoom out', () => zoom(1 / 1.5), 'small'), H.btn('Reset view', () => { view = { cx: 0, cy: 0, s: 40 }; draw(); }, 'small'),
+      btns(el('label', { class: 'mm-muted', style: 'display:inline-flex;align-items:center;gap:6px;font-weight:700' }, 'Angles', angSel), H.btn('＋ Zoom in', () => zoom(1.5), 'small'), H.btn('－ Zoom out', () => zoom(1 / 1.5), 'small'), H.btn('Reset view', () => { view = { cx: 0, cy: 0, s: 40 }; draw(); }, 'small'),
         H.btn('Download PNG', async () => { const b = await H.toBlob(canvas); H.download(b, 'graph.png'); }, 'small primary')),
-      canvas, info, el('div', { class: 'mm-muted', style: 'font-size:13px' }, 'Drag to move, scroll to zoom, hover to read values. Graphs use radians and can use your variables.')));
+      canvas, info, hint));
     const ro = new ResizeObserver(() => draw()); ro.observe(canvas);
     compileAll(); draw();
+    MM._graphTest = { setDeg: v => { angSel.value = v ? 'deg' : 'rad'; angSel.onchange(); }, sample: (i, x) => fs[i].fn ? fs[i].fn({ deg: gdeg, pro: true, vars: Object.assign({}, getVars(), { x, ans: 0 }) }) : null };
     return () => ro.disconnect();
   }
 
@@ -2073,34 +2083,98 @@
   /* ================= BARCODES (own encoders) ================= */
   const C128 = ['212222', '222122', '222221', '121223', '121322', '131222', '122213', '122312', '132212', '221213', '221312', '231212', '112232', '122132', '122231', '113222', '123122', '123221', '223211', '221132', '221231', '213212', '223112', '312131', '311222', '321122', '321221', '312212', '322112', '322211', '212123', '212321', '232121', '111323', '131123', '131321', '112313', '132113', '132311', '211313', '231113', '231311', '112133', '112331', '132131', '113123', '113321', '133121', '313121', '211331', '231131', '213113', '213311', '213131', '311123', '311321', '331121', '312113', '312311', '332111', '314111', '221411', '431111', '111224', '111422', '121124', '121421', '141122', '141221', '112214', '112412', '122114', '122411', '142112', '142211', '241211', '221114', '413111', '241112', '134111', '111242', '121142', '121241', '114212', '124112', '124211', '411212', '421112', '421211', '212141', '214121', '412121', '111143', '111341', '131141', '114113', '114311', '411113', '411311', '113141', '114131', '311141', '411131', '211412', '211214', '211232', '2331112'];
   const widthsToBits = ws => { let s = '', bar = true; for (const w of ws) { s += (bar ? '1' : '0').repeat(+w); bar = !bar; } return s; };
-  function code128(text) {
-    need(text.length, 'Type something to encode.');
-    for (const ch of text) need(ch.charCodeAt(0) < 128, `"${ch}" cannot go in Code 128 (plain ASCII only).`);
-    const isD = i => i < text.length && text.charCodeAt(i) >= 48 && text.charCodeAt(i) <= 57;
-    const digitRun = i => { let j = i; while (isD(j)) j++; return j - i; };
-    const vals = []; let set, i = 0;
-    const r0 = digitRun(0);
-    if (r0 >= 4 || (r0 === text.length && r0 >= 2 && r0 % 2 === 0)) { set = 'C'; vals.push(105); }
-    else if (text.charCodeAt(0) < 32) { set = 'A'; vals.push(103); } else { set = 'B'; vals.push(104); }
-    while (i < text.length) {
-      const c = text.charCodeAt(i);
-      if (set === 'C') {
-        if (digitRun(i) >= 2) { vals.push(+text.substr(i, 2)); i += 2; continue; }
-        if (c < 32) { vals.push(101); set = 'A'; } else { vals.push(100); set = 'B'; }
-        continue;
+  /* Code 128 with the shortest possible symbol: a dynamic program over (position, code set) that weighs
+     staying, switching (CODE A/B/C), single-character SHIFT and set C digit pairs. FNC1 is token -1. */
+  const FNC1 = -1;
+  function c128Values(toks) {
+    const n = toks.length, INF = 1e9, A = 0, B = 1, C = 2;
+    const inA = t => t === FNC1 || (t >= 0 && t < 96), inB = t => t === FNC1 || (t >= 32 && t < 128);
+    const isDig = t => t >= 48 && t <= 57;
+    const stay = Array.from({ length: n + 1 }, () => [INF, INF, INF]), best = Array.from({ length: n + 1 }, () => [INF, INF, INF]);
+    const stayHow = Array.from({ length: n + 1 }, () => [null, null, null]), bestHow = Array.from({ length: n + 1 }, () => [null, null, null]);
+    best[n] = [0, 0, 0]; stay[n] = [0, 0, 0];
+    for (let i = n - 1; i >= 0; i--) {
+      const t = toks[i];
+      for (const s of [A, B]) {
+        const fits = s === A ? inA(t) : inB(t), other = s === A ? inB(t) : inA(t);
+        if (fits && 1 + best[i + 1][s] < stay[i][s]) { stay[i][s] = 1 + best[i + 1][s]; stayHow[i][s] = 'char'; }
+        if (!fits && other && 2 + best[i + 1][s] < stay[i][s]) { stay[i][s] = 2 + best[i + 1][s]; stayHow[i][s] = 'shift'; }
       }
-      const run = digitRun(i);
-      if (run >= 4 && (run >= 6 || i + run === text.length)) {
-        if (run % 2) { vals.push(set === 'A' ? c - 32 : c - 32); i++; }
-        vals.push(99); set = 'C'; continue;
+      if (t === FNC1) { stay[i][C] = 1 + best[i + 1][C]; stayHow[i][C] = 'fnc1'; }
+      else if (i + 1 < n && isDig(t) && isDig(toks[i + 1])) { stay[i][C] = 1 + best[i + 2][C]; stayHow[i][C] = 'pair'; }
+      for (const s of [A, B, C]) {
+        best[i][s] = stay[i][s]; bestHow[i][s] = s;
+        for (const u of [B, A, C]) if (u !== s && 1 + stay[i][u] < best[i][s]) { best[i][s] = 1 + stay[i][u]; bestHow[i][s] = u; }
       }
-      if (set === 'B' && c < 32) { vals.push(101); set = 'A'; }
-      else if (set === 'A' && c >= 96) { vals.push(100); set = 'B'; }
-      vals.push(set === 'A' ? (c < 32 ? c + 64 : c - 32) : c - 32); i++;
+    }
+    if (!n) fail('Type something to encode.');
+    let set = B; for (const s of [C, B, A]) if (stay[0][s] < stay[0][set] || (stay[0][s] === stay[0][set] && s === C && toks.length > 1)) set = s;
+    if (stay[0][set] >= INF) fail('That text cannot be encoded in Code 128.');
+    const vals = [103 + set];
+    const charVal = (t, s) => t === FNC1 ? 102 : s === A ? (t < 32 ? t + 64 : t - 32) : t - 32;
+    let i = 0;
+    while (i < n) {
+      const u = bestHow[i][set];
+      if (u !== set) { vals.push(u === A ? 101 : u === B ? 100 : 99); set = u; }
+      const how = stayHow[i][set], t = toks[i];
+      if (how === 'pair') { vals.push((toks[i] - 48) * 10 + toks[i + 1] - 48); i += 2; }
+      else if (how === 'fnc1') { vals.push(102); i++; }
+      else if (how === 'char') { vals.push(charVal(t, set)); i++; }
+      else { vals.push(98, charVal(t, set === A ? B : A)); i++; }
     }
     let sum = vals[0]; for (let k = 1; k < vals.length; k++) sum += vals[k] * k;
     const check = sum % 103; vals.push(check, 106);
-    return { bits: vals.map(v => widthsToBits(C128[v])).join(''), text, check, quiet: 10 };
+    return { vals, check };
+  }
+  function code128(text) {
+    need(text.length, 'Type something to encode.');
+    for (const ch of text) need(ch.charCodeAt(0) < 128, `"${ch}" cannot go in Code 128 (plain ASCII only).`);
+    const { vals, check } = c128Values([...text].map(c => c.charCodeAt(0)));
+    return { bits: vals.map(v => widthsToBits(C128[v])).join(''), text, check, quiet: 10, symbols: vals.length - 3 };
+  }
+  /* GS1-128: "(01)09506000134352(17)251231(10)ABC123". Fixed-length AIs (by their first two digits) need no
+     separator; variable-length fields get an FNC1 after them unless they come last. */
+  const AI_FIXED = { '00': 18, '01': 14, '02': 14, '03': 14, '04': 16, '11': 6, '12': 6, '13': 6, '14': 6, '15': 6, '16': 6, '17': 6, '18': 6, '19': 6, '20': 2, '31': 6, '32': 6, '33': 6, '34': 6, '35': 6, '36': 6, '41': 13 };
+  const AI_INFO = [
+    [/^00$/, 'SSCC (shipping container)', /^\d{18}$/, 'check'], [/^01$/, 'GTIN (trade item)', /^\d{14}$/, 'check'], [/^02$/, 'GTIN of contained items', /^\d{14}$/, 'check'],
+    [/^1[0]$/, 'Batch / lot', /^[\x21-\x7e]{1,20}$/], [/^11$/, 'Production date (YYMMDD)', /^\d{6}$/, 'date'], [/^13$/, 'Packaging date (YYMMDD)', /^\d{6}$/, 'date'],
+    [/^15$/, 'Best before (YYMMDD)', /^\d{6}$/, 'date'], [/^16$/, 'Sell by (YYMMDD)', /^\d{6}$/, 'date'], [/^17$/, 'Expiry date (YYMMDD)', /^\d{6}$/, 'date'],
+    [/^20$/, 'Variant', /^\d{2}$/], [/^21$/, 'Serial number', /^[\x21-\x7e]{1,20}$/], [/^22$/, 'Consumer product variant', /^[\x21-\x7e]{1,20}$/],
+    [/^240$/, 'Additional product ID', /^[\x21-\x7e]{1,30}$/], [/^241$/, 'Customer part number', /^[\x21-\x7e]{1,30}$/], [/^30$/, 'Count of items', /^\d{1,8}$/], [/^37$/, 'Count of trade items', /^\d{1,8}$/],
+    [/^310\d$/, 'Net weight (kg)', /^\d{6}$/], [/^320\d$/, 'Net weight (lb)', /^\d{6}$/], [/^39[0-3]\d$/, 'Amount / price', /^\d{1,18}$/],
+    [/^400$/, 'Customer order number', /^[\x21-\x7e]{1,30}$/], [/^41[0-7]$/, 'Global location number', /^\d{13}$/, 'check'], [/^420$/, 'Ship-to postal code', /^[\x21-\x7e]{1,20}$/], [/^421$/, 'Ship-to postal code + country', /^\d{3}[\x21-\x7e]{1,9}$/],
+    [/^422$/, 'Country of origin', /^\d{3}$/], [/^8005$/, 'Price per unit', /^\d{6}$/], [/^9\d$/, 'Company internal', /^[\x21-\x7e]{1,90}$/],
+  ];
+  function gs1Parse(raw) {
+    const s = raw.replace(/\s+(?=\()/g, '').trim();
+    need(s.length, 'Type GS1 data like (01)09506000134352(17)261231(10)LOT42');
+    need(s[0] === '(', 'Start with an application identifier in brackets, like (01).');
+    const fields = []; const re = /\((\d{2,4})\)([^()]*)/y; let pos = 0;
+    while (pos < s.length) {
+      re.lastIndex = pos; const m = re.exec(s);
+      need(m, `Could not read "${s.slice(pos, pos + 12)}…". Each field looks like (AI)data, e.g. (10)ABC123.`);
+      pos = re.lastIndex; const ai = m[1], data = m[2].trim();
+      need(data.length, `(${ai}) has no data after it.`);
+      for (const ch of data) need(ch.charCodeAt(0) > 32 && ch.charCodeAt(0) < 127, `"${ch}" is not allowed in GS1 data (${ai}).`);
+      const info = AI_INFO.find(x => x[0].test(ai));
+      const fixed = AI_FIXED[ai.slice(0, 2)];
+      if (info) need(info[2].test(data), `(${ai}) ${info[1]}: "${data}" has the wrong format.`);
+      if (fixed) need(data.length === fixed, `(${ai}) needs exactly ${fixed} characters, not ${data.length}.`);
+      let note = null;
+      if (info && info[3] === 'check') { const ck = gs1Check(data.slice(0, -1)); if (+data.slice(-1) !== ck) note = `(${ai}) check digit should be ${ck}, not ${data.slice(-1)}.`; }
+      if (info && info[3] === 'date') { const mm = +data.slice(2, 4), dd = +data.slice(4, 6); if (mm < 1 || mm > 12 || dd > 31) note = `(${ai}) ${data} is not a real YYMMDD date.`; }
+      fields.push({ ai, data, name: info ? info[1] : 'Other AI', fixed: !!fixed, note });
+    }
+    return fields;
+  }
+  function gs1128(raw) {
+    const fields = gs1Parse(raw);
+    const toks = [FNC1];
+    fields.forEach((f, k) => { for (const ch of f.ai + f.data) toks.push(ch.charCodeAt(0)); if (!f.fixed && k < fields.length - 1) toks.push(FNC1); });
+    const { vals, check } = c128Values(toks);
+    const hri = fields.map(f => `(${f.ai})${f.data}`).join('');
+    const notes = fields.filter(f => f.note).map(f => f.note);
+    return { bits: vals.map(v => widthsToBits(C128[v])).join(''), text: hri, value: hri, check, quiet: 10, fields, warnMsg: notes.join(' ') || null, symbols: vals.length - 3, vals };
   }
   const EAN_L = ['0001101', '0011001', '0010011', '0111101', '0100011', '0110001', '0101111', '0111011', '0110111', '0001011'];
   const EAN_R = EAN_L.map(s => s.replace(/./g, b => (b === '1' ? '0' : '1')));
@@ -2140,6 +2214,20 @@
     const texts = [...[...full.slice(0, 4)].map((d, i) => [d, 3 + 7 * i + 3.5]), ...[...full.slice(4)].map((d, i) => [d, 36 + 7 * i + 3.5])];
     return { bits, guards, texts, check: ck, warnMsg, value: full, quiet: 7 };
   }
+  /* EAN/UPC 2- and 5-digit add-ons (periodicals, book prices): start 01011, digits split by 01 */
+  const ADD5_PAR = ['GGLLL', 'GLGLL', 'GLLGL', 'GLLLG', 'LGGLL', 'LLGGL', 'LLLGG', 'LGLGL', 'LGLLG', 'LLGLG'];
+  function addonBits(d) {
+    need(/^\d{2}$|^\d{5}$/.test(d), 'The add-on must be exactly 2 or 5 digits.');
+    const par = d.length === 2 ? ['LL', 'LG', 'GL', 'GG'][+d % 4] : ADD5_PAR[(3 * (+d[0] + +d[2] + +d[4]) + 9 * (+d[1] + +d[3])) % 10];
+    return '01011' + [...d].map((c, i) => (par[i] === 'L' ? EAN_L : EAN_G)[+c]).join('01');
+  }
+  function withAddon(B, addon) {
+    addon = (addon || '').replace(/[\s-]/g, '');
+    if (!addon) return B;
+    const gap = 9, start = B.bits.length + gap, ab = addonBits(addon);
+    const texts = [...addon].map((c, i) => [c, start + 5 + 9 * i + 3.5]);
+    return Object.assign({}, B, { bits: B.bits + '0'.repeat(gap) + ab, addon: { start, digits: addon, texts }, quietR: 5, value: B.value + ' ' + addon });
+  }
   const C39 = { 0: 'nnnwwnwnn', 1: 'wnnwnnnnw', 2: 'nnwwnnnnw', 3: 'wnwwnnnnn', 4: 'nnnwwnnnw', 5: 'wnnwwnnnn', 6: 'nnwwwnnnn', 7: 'nnnwnnwnw', 8: 'wnnwnnwnn', 9: 'nnwwnnwnn', A: 'wnnnnwnnw', B: 'nnwnnwnnw', C: 'wnwnnwnnn', D: 'nnnnwwnnw', E: 'wnnnwwnnn', F: 'nnwnwwnnn', G: 'nnnnnwwnw', H: 'wnnnnwwnn', I: 'nnwnnwwnn', J: 'nnnnwwwnn', K: 'wnnnnnnww', L: 'nnwnnnnww', M: 'wnwnnnnwn', N: 'nnnnwnnww', O: 'wnnnwnnwn', P: 'nnwnwnnwn', Q: 'nnnnnnwww', R: 'wnnnnnwwn', S: 'nnwnnnwwn', T: 'nnnnwnwwn', U: 'wwnnnnnnw', V: 'nwwnnnnnw', W: 'wwwnnnnnn', X: 'nwnnwnnnw', Y: 'wwnnwnnnn', Z: 'nwwnwnnnn', '-': 'nwnnnnwnw', '.': 'wwnnnnwnn', ' ': 'nwwnnnwnn', '$': 'nwnwnwnnn', '/': 'nwnwnnnwn', '+': 'nwnnnwnwn', '%': 'nnnwnwnwn', '*': 'nwnnwnwnn' };
   const C39_CHARS = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ-. $/+%';
   function code39(raw, withCheck) {
@@ -2151,25 +2239,28 @@
   }
   function barcodeSVG(B, o) {
     const m = o.mod, q = (o.quiet ?? B.quiet) * m, barH = o.height, fs = Math.max(10, Math.round(m * 9)), textH = o.text ? fs + 6 : 0;
-    const W = B.bits.length * m + q * 2, Hh = barH + textH + m * 2;
+    const qR = B.addon ? Math.max(5 * m, q / 2) : q, ad = B.addon, adTop = ad && o.text ? fs + 2 : 0;
+    const W = B.bits.length * m + q + qR, Hh = barH + textH + m * 2;
     let s = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${Hh}" viewBox="0 0 ${W} ${Hh}" shape-rendering="crispEdges">`;
     if (o.bg !== 'transparent') s += `<rect width="${W}" height="${Hh}" fill="${o.bg}"/>`;
     let i = 0;
     while (i < B.bits.length) {
-      if (B.bits[i] === '1') { let j = i; while (j < B.bits.length && B.bits[j] === '1') j++; const long = B.guards && o.text && B.guards.has(i); s += `<rect x="${q + i * m}" y="${m}" width="${(j - i) * m}" height="${barH + (long ? fs * 0.6 : 0)}" fill="${o.fg}"/>`; i = j; }
+      if (B.bits[i] === '1') { let j = i; while (j < B.bits.length && B.bits[j] === '1') j++; const long = B.guards && o.text && B.guards.has(i); const inAd = ad && i >= ad.start; const top = inAd ? adTop : 0; s += `<rect x="${q + i * m}" y="${m + top}" width="${(j - i) * m}" height="${barH + (long || (inAd && o.text) ? fs * 0.6 : 0) - top}" fill="${o.fg}"/>`; i = j; }
       else i++;
     }
     if (o.text) {
       const ty = m + barH + fs;
+      if (ad) for (const [d, x] of ad.texts) s += `<text x="${q + x * m}" y="${m + fs - 1}" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="${fs}" text-anchor="middle" fill="${o.fg}">${d}</text>`;
       if (B.texts) for (const [d, x] of B.texts) s += `<text x="${q + x * m}" y="${ty}" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="${fs}" text-anchor="middle" fill="${o.fg}">${d}</text>`;
-      else s += `<text x="${W / 2}" y="${ty}" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="${fs}" text-anchor="middle" fill="${o.fg}">${H.esc(B.text)}</text>`;
+      else s += `<text x="${q + B.bits.length * m / 2}" y="${ty}" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="${fs}" text-anchor="middle" fill="${o.fg}">${H.esc(B.text)}</text>`;
     }
     return s + '</svg>';
   }
   const BC_TYPES = {
-    code128: { name: 'Code 128 (letters, numbers, symbols)', def: 'MAGIC-2026', make: (t) => code128(t), help: 'Any plain ASCII text. The check character is worked out automatically.' },
-    ean13: { name: 'EAN-13 (retail, worldwide)', def: '400638133393', make: t => ean13(t), help: 'Type 12 digits and the 13th (check digit) is added, or type all 13 to have it checked.' },
-    upca: { name: 'UPC-A (retail, US/Canada)', def: '03600029145', make: t => upca(t), help: 'Type 11 digits and the 12th (check digit) is added, or type all 12 to have it checked.' },
+    code128: { name: 'Code 128 (letters, numbers, symbols)', def: 'MAGIC-2026', make: (t) => code128(t), help: 'Any plain ASCII text. The check character is worked out automatically, and the code sets (A, B, C) are chosen to make the shortest barcode.' },
+    gs1128: { name: 'GS1-128 (shipping labels, with AIs)', def: '(01)09506000134352(17)261231(10)LOT42', make: t => gs1128(t), help: 'Type fields as (AI)data, e.g. (01) GTIN, (17) expiry YYMMDD, (10) batch, (21) serial. FNC1 separators are added for you.' },
+    ean13: { name: 'EAN-13 (retail, worldwide)', def: '400638133393', addon: true, make: (t, o) => withAddon(ean13(t), o.addon), help: 'Type 12 digits and the 13th (check digit) is added, or type all 13 to have it checked. Optional 2- or 5-digit add-on (magazines, book prices).' },
+    upca: { name: 'UPC-A (retail, US/Canada)', def: '03600029145', addon: true, make: (t, o) => withAddon(upca(t), o.addon), help: 'Type 11 digits and the 12th (check digit) is added, or type all 12 to have it checked. Optional 2- or 5-digit add-on.' },
     ean8: { name: 'EAN-8 (small packages)', def: '9638507', make: t => ean8(t), help: 'Type 7 digits and the check digit is added, or all 8 to check it.' },
     code39: { name: 'Code 39 (A–Z, 0–9, few symbols)', def: 'CLASS 7B', make: (t, o) => code39(t, o.c39check), help: 'Capital letters, digits, space and - . $ / + %. Lowercase becomes uppercase.' },
   };
@@ -2183,24 +2274,27 @@
     const data = H.input({ value: BC_TYPES[type0].def, class: 'mm-input mm-mono' });
     const mod = H.num({ value: 3, min: 1, max: 10, step: 1 }), height = H.num({ value: 110, min: 20, max: 600, step: 10 });
     const fg = H.color('#000000'), bg = H.color('#ffffff'), showText = H.check('Show the numbers / text', true), c39 = H.check('Add mod-43 check character', false);
+    const addon = H.input({ value: '', placeholder: 'e.g. 12 or 51234', class: 'mm-input mm-mono', inputmode: 'numeric', maxlength: 6, style: 'max-width:150px' }), addonF = H.field('Add-on (2 or 5 digits, optional)', addon);
     const help = el('p', { class: 'mm-muted', style: 'margin:0' }), preview = el('div', { class: 'ut-qrbox' }), msg = el('div'), facts = el('div');
     let svg = '', value = '';
-    const opts = () => ({ mod: Math.max(1, Math.min(10, +mod.value || 3)), height: Math.max(20, Math.min(600, +height.value || 110)), fg: fg.value, bg: bg.value, text: showText.input.checked, c39check: c39.input.checked });
+    const opts = () => ({ mod: Math.max(1, Math.min(10, +mod.value || 3)), height: Math.max(20, Math.min(600, +height.value || 110)), fg: fg.value, bg: bg.value, text: showText.input.checked, c39check: c39.input.checked, addon: addon.value });
     const run = () => {
-      msg.innerHTML = ''; facts.innerHTML = ''; const T = BC_TYPES[typeSel.value]; help.textContent = T.help; c39.style.display = typeSel.value === 'code39' ? '' : 'none';
+      msg.innerHTML = ''; facts.innerHTML = ''; const T = BC_TYPES[typeSel.value]; help.textContent = T.help; c39.style.display = typeSel.value === 'code39' ? '' : 'none'; addonF.style.display = T.addon ? '' : 'none';
       try {
         const o = opts(), B = T.make(data.value.trim(), o);
         svg = barcodeSVG(B, o); value = B.value || data.value.trim();
         preview.innerHTML = svg; const sv = preview.querySelector('svg'); sv.style.maxWidth = '100%'; sv.style.height = 'auto';
         if (B.warnMsg) msg.append(H.note('⚠️ ' + B.warnMsg, 'warn'));
-        else if (B.value && data.value.replace(/[\s-]/g, '').length === B.value.length) msg.append(H.note('✅ Check digit is correct.', 'ok'));
-        facts.append(stats([['Encoded', B.value || B.text.replace(/^\*|\*$/g, '')], ['Check ' + (typeSel.value === 'code128' ? 'value' : 'digit'), B.check ?? 'none'], ['Width (modules)', B.bits.length]]));
+        else if (B.value && !B.fields && data.value.replace(/[\s-]/g, '').length === B.value.split(' ')[0].length) msg.append(H.note('✅ Check digit is correct.', 'ok'));
+        const is128 = /128/.test(typeSel.value);
+        facts.append(stats([['Encoded', B.value || B.text.replace(/^\*|\*$/g, '')], ['Check ' + (is128 ? 'value' : 'digit'), B.check ?? 'none'], ['Width (modules)', B.bits.length], ...(B.symbols ? [['Symbols (shortest)', B.symbols]] : [])]));
+        if (B.fields) facts.append(H.table(['AI', 'Meaning', 'Data'], B.fields.map(f => ['(' + f.ai + ')', f.name, f.data])));
       } catch (e) { svg = ''; preview.innerHTML = ''; msg.append(H.note(e.message, 'warn')); }
     };
     typeSel.onchange = () => { data.value = BC_TYPES[typeSel.value].def; run(); };
-    [data, mod, height, fg, bg, showText.input, c39.input].forEach(x => { x.addEventListener('input', run); x.addEventListener('change', run); });
+    [data, addon, mod, height, fg, bg, showText.input, c39.input].forEach(x => { x.addEventListener('input', run); x.addEventListener('change', run); });
     const base = () => `barcode-${typeSel.value}-${(value || 'code').replace(/[^\w-]+/g, '_').slice(0, 40)}`;
-    root.append(card(lock ? null : H.field('Barcode type', typeSel), H.field(lock ? (type0 === 'ean13' ? 'EAN-13 number' : 'UPC-A number') : 'Data', data), help,
+    root.append(card(lock ? null : H.field('Barcode type', typeSel), H.row(el('div', { style: 'flex:1;min-width:220px' }, H.field(lock ? (type0 === 'ean13' ? 'EAN-13 number' : 'UPC-A number') : 'Data', data)), addonF), help,
       H.row(H.field('Bar width (px per module)', mod), H.field('Bar height (px)', height), H.field('Bars', fg), H.field('Background', bg), showText, c39)),
     card(preview, msg, facts, btns(H.btn('Download SVG', () => svg ? H.download(svg, base() + '.svg', 'image/svg+xml') : H.toast('Fix the data first', 'err'), 'primary'), H.btn('Download PNG', b => H.busy(b.currentTarget, async () => { if (!svg) throw new Error('Fix the data first'); H.download(await svgToPng(svg), base() + '.png'); }), 'teal'), H.btn('Copy SVG code', () => svg && H.copy(svg)))),
     H.note('Real retail barcodes need numbers assigned by GS1. Made-up numbers are fine for practice, labels and school projects.'));
@@ -2209,7 +2303,7 @@
   MM.tool('barcode-generator', root => barcodeTool(root, 'code128', false));
   MM.tool('ean-barcode', root => barcodeTool(root, 'ean13', true));
   MM.tool('upc-barcode', root => barcodeTool(root, 'upca', true));
-  MM.barcodeTest = { code128, ean13, upca, ean8, code39, gs1Check };
+  MM.barcodeTest = { code128, ean13, upca, ean8, code39, gs1Check, gs1128, withAddon, addonBits, barcodeSVG };
 
   /* ================= RANDOM TOOLS (crypto.getRandomValues) ================= */
   MM.tool('random-number', root => {

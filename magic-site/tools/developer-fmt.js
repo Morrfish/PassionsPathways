@@ -45,21 +45,239 @@
   };
   const nextNonWs = (code, i) => { while (i < code.length && /\s/.test(code[i])) i++; return code[i]; };
   const prevSig = out => { for (let k = out.length - 1; k >= 0; k--) if (out[k].t !== null || out[k].v.trim()) return out[k]; return null; };
+  /* JavaScript / TypeScript lexer: regex literals (division-vs-regex by the previous token), template literals
+     with nested ${ }, and JSX-ish tags with {expressions} inside attributes and children. */
+  const REGEX_AFTER_KW = words('return typeof instanceof in of new delete void throw case do else yield await');
+  const lexJs = (code, o = {}) => {
+    const out = []; const n = code.length; let i = 0, depthGuard = 0;
+    const push = (t, v) => { if (!v) return; const last = out[out.length - 1]; if (t === null && last && last.t === null) last.v += v; else out.push({ t, v }); };
+    const classify = (w, end) => {
+      if (JS_KW.has(w) || (o.ts && TS_KW.has(w))) return 'k';
+      if (JS_LIT.has(w)) return 'b';
+      if (o.ts && TS_TYPES.has(w)) return 't';
+      const p = prevSig(out);
+      if (p && (p.v === '.' || p.v === '?.') && nextNonWs(code, end) !== '(') return 'a';
+      if (nextNonWs(code, end) === '(') return 'f';
+      if (/^[A-Z]/.test(w)) return 't';
+      return null;
+    };
+    const exprStart = () => {
+      const p = prevSig(out); if (!p) return true;
+      if (p.t === 'k') return REGEX_AFTER_KW.has(p.v);
+      if (p.t === 'o') return true;
+      if (p.t === 'p') return !/^[)\].]$/.test(p.v);
+      return false;
+    };
+    const RE = {
+      ws: /\s+/y, lc: /\/\/[^\n]*/y, bc: /\/\*[\s\S]*?(?:\*\/|$)/y, dq: /"(?:\\[\s\S]|[^"\\\n])*"?/y, sq: /'(?:\\[\s\S]|[^'\\\n])*'?/y,
+      num: /(?:0[xX][\da-fA-F_]+|0[oO][0-7_]+|0[bB][01_]+|(?:\d[\d_]*\.?[\d_]*|\.\d[\d_]*)(?:[eE][+-]?\d+)?)n?/y,
+      id: /#?[A-Za-z_$\u00C0-\uFFFF][\w$\u00C0-\uFFFF]*/y, dec: /@[\w.]+/y,
+      op: /=>|\?\.(?!\d)|\?\?=?|\.\.\.|\/=?|[+\-*%=&|^!<>?:~]+/y, p: /[{}()[\];,.]/y,
+      jname: /[A-Za-z_$][\w$.:-]*/y, jattr: /[A-Za-z_$:][\w$.:-]*/y,
+    };
+    const take = (k, t) => { const re = RE[k]; re.lastIndex = i; const m = re.exec(code); if (m && m[0].length) { push(t, m[0]); i = re.lastIndex; return m[0]; } return null; };
+    const regex = () => {
+      let j = i + 1, cls = false;
+      while (j < n) { const c = code[j]; if (c === '\\') { j += 2; continue; } if (c === '\n') return false; if (c === '[') cls = true; else if (c === ']') cls = false; else if (c === '/' && !cls) break; j++; }
+      if (j >= n || j === i + 1) return false;
+      j++; while (j < n && /[a-z]/i.test(code[j])) j++;
+      push('n', code.slice(i, j)); i = j; return true;
+    };
+    const template = () => {
+      let j = i + 1, start = i;
+      while (j < n) {
+        const c = code[j];
+        if (c === '\\') { j += 2; continue; }
+        if (c === '`') { j++; push('s', code.slice(start, j)); i = j; return; }
+        if (c === '$' && code[j + 1] === '{') { push('s', code.slice(start, j)); push('p', '${'); i = j + 2; main(true); j = i; start = i; continue; }
+        j++;
+      }
+      push('s', code.slice(start, n)); i = n;
+    };
+    /* JSX: returns false (and restores state) when the text is not really a tag */
+    const jsx = () => {
+      if (depthGuard > 60) return false;
+      const save = out.length, saveI = i; depthGuard++;
+      const fail = () => { out.length = save; i = saveI; depthGuard--; return false; };
+      const ws = () => take('ws', null);
+      push('p', '<'); i++;
+      let name = ''; RE.jname.lastIndex = i; const nm = RE.jname.exec(code);
+      if (nm && nm.index === i) { name = nm[0]; push('t', name); i += name.length; } else if (code[i] !== '>') return fail();
+      for (;;) {
+        ws(); if (i >= n) return fail();
+        if (code.startsWith('/>', i)) { push('p', '/>'); i += 2; depthGuard--; return true; }
+        if (code[i] === '>') { push('p', '>'); i++; break; }
+        if (code[i] === '{') { push('p', '{'); i++; main(true); continue; }
+        RE.jattr.lastIndex = i; const a = RE.jattr.exec(code);
+        if (!a || a.index !== i) return fail();
+        push('a', a[0]); i += a[0].length; ws();
+        if (code[i] === '=') { push('o', '='); i++; ws(); if (code[i] === '"' || code[i] === "'") { const q = code[i]; const e = code.indexOf(q, i + 1); if (e < 0) return fail(); push('s', code.slice(i, e + 1)); i = e + 1; } else if (code[i] === '{') { push('p', '{'); i++; main(true); } else return fail(); }
+      }
+      for (;;) {
+        if (i >= n) return fail();
+        if (code.startsWith('</', i)) {
+          const m = /^<\/\s*([A-Za-z_$][\w$.:-]*)?\s*>/.exec(code.slice(i, i + 200));
+          if (!m || (m[1] || '') !== name) return fail();
+          push('p', '</'); if (m[1]) push('t', m[1]); push('p', '>'); i += m[0].length; depthGuard--; return true;
+        }
+        if (code[i] === '<') { if (!jsx()) return fail(); continue; }
+        if (code[i] === '{') { push('p', '{'); i++; main(true); continue; }
+        let j = i; while (j < n && code[j] !== '<' && code[j] !== '{') j++;
+        push(null, code.slice(i, j)); i = j;
+      }
+    };
+    const main = closeOnBrace => {
+      let depth = 0;
+      while (i < n) {
+        const c = code[i];
+        if (take('ws', null) || take('lc', 'c') || take('bc', 'c')) continue;
+        if (c === '"') { take('dq', 's'); continue; }
+        if (c === "'") { take('sq', 's'); continue; }
+        if (c === '`') { template(); continue; }
+        if (c === '/' && exprStart() && regex()) continue;
+        if (c === '<' && o.jsx && exprStart() && /[A-Za-z>]/.test(code[i + 1] || '') && jsx()) continue;
+        if (/[\d]/.test(c) || (c === '.' && /\d/.test(code[i + 1] || ''))) { take('num', 'n'); continue; }
+        RE.id.lastIndex = i; const m = RE.id.exec(code);
+        if (m && m[0].length) { const end = RE.id.lastIndex; push(classify(m[0], end), m[0]); i = end; continue; }
+        if (c === '@' && take('dec', 'a')) continue;
+        if (c === '{') { depth++; push('p', c); i++; continue; }
+        if (c === '}') { if (closeOnBrace && depth === 0) { push('p', '}'); i++; return; } depth--; push('p', c); i++; continue; }
+        if (take('op', 'o') || take('p', 'p')) continue;
+        push(null, c); i++;
+      }
+    };
+    main(false);
+    return out;
+  };
+
+  /* A small configurable lexer for C-family and other curly-brace languages */
+  const cLike = cfg => code => {
+    const out = []; const n = code.length; let i = 0;
+    const push = (t, v) => { const last = out[out.length - 1]; if (t === null && last && last.t === null) last.v += v; else out.push({ t, v }); };
+    const R = (src, flags = 'y') => new RegExp(src, flags);
+    const rules = [[/\s+/y, null]];
+    if (cfg.pre) rules.push([/(?<=^|\n)[ \t]*#[ \t]*\w+(?:\\\n|[^\n])*/y, 'a']);
+    if (cfg.extraFirst) rules.push(...cfg.extraFirst);
+    if (cfg.line !== false) rules.push([R((cfg.line || '//').replace(/[/#]/g, '\\$&') + '[^\\n]*'), 'c']);
+    if (cfg.hashComment) rules.push([/#[^\n]*/y, 'c']);
+    if (cfg.block !== false) rules.push([/\/\*[\s\S]*?(?:\*\/|$)/y, 'c']);
+    rules.push(...(cfg.strings || [[/"(?:\\[\s\S]|[^"\\\n])*"?/y, 's'], [/'(?:\\[\s\S]|[^'\\\n])*'?/y, 's']]));
+    rules.push([/(?:0[xX][\da-fA-F_']+|0[bB][01_']+|0[oO][0-7_]+|(?:\d[\d_']*\.?[\d_']*|\.\d[\d_]*)(?:[eE][+-]?\d+)?)(?:[uUlLfFdDmMn]|i\d+|u\d+|f\d+|usize|isize)*/y, 'n']);
+    rules.push([cfg.ident || /[A-Za-z_\u00C0-\uFFFF][\w\u00C0-\uFFFF]*[!?]?/y, 'id']);
+    rules.push([/::|->|=>|\.\.\.?|[+\-*/%=&|^!<>?:~@]+/y, 'o'], [/[{}()[\];,.]/y, 'p']);
+    while (i < n) {
+      let hit = false;
+      for (const [re, t] of rules) {
+        re.lastIndex = i; const m = re.exec(code);
+        if (m && m[0].length) {
+          let tt = t;
+          if (t === 'id') {
+            const w = m[0], end = re.lastIndex;
+            if (cfg.macro && w.endsWith('!') && !cfg.kw.has(w)) tt = 'f';
+            else if (cfg.kw.has(w)) tt = 'k';
+            else if (cfg.lit && cfg.lit.has(w)) tt = 'b';
+            else if (cfg.types && cfg.types.has(w)) tt = 't';
+            else if (cfg.classify) tt = cfg.classify(w, code, end, out);
+            else { const p = prevSig(out); if (p && (p.v === '.' || p.v === '->' || p.v === '::') && nextNonWs(code, end) !== '(') tt = 'a'; else if (nextNonWs(code, end) === '(') tt = 'f'; else if (/^[A-Z]/.test(w)) tt = 't'; else tt = null; }
+          }
+          push(tt, m[0]); i = re.lastIndex; hit = true; break;
+        }
+      }
+      if (!hit) { push(null, code[i]); i++; }
+    }
+    return out;
+  };
+  const C_KW = 'auto break case char const continue default do double else enum extern float for goto if inline int long register restrict return short signed sizeof static struct switch typedef union unsigned void volatile while _Bool bool';
+  const LANGS = {
+    go: cLike({ kw: words('break case chan const continue default defer else fallthrough for func go goto if import interface map package range return select struct switch type var'), lit: words('true false nil iota'), types: words('bool byte complex64 complex128 error float32 float64 int int8 int16 int32 int64 rune string uint uint8 uint16 uint32 uint64 uintptr any'),
+      strings: [[/"(?:\\.|[^"\\\n])*"?/y, 's'], [/`[^`]*`?/y, 's'], [/'(?:\\.|[^'\\\n])*'?/y, 's']] }),
+    rust: cLike({ macro: true, kw: words('as async await break const continue crate dyn else enum extern fn for if impl in let loop match mod move mut pub ref return self Self static struct super trait type unsafe use where while'), lit: words('true false None Some Ok Err'),
+      types: words('i8 i16 i32 i64 i128 isize u8 u16 u32 u64 u128 usize f32 f64 bool char str String Vec Option Result Box HashMap'),
+      extraFirst: [[/#!?\[[^\]\n]*\]?/y, 'a'], [/'[A-Za-z_]\w*(?!')/y, 'a']],
+      strings: [[/b?r(#*)"[\s\S]*?"\1/y, 's'], [/b?"(?:\\[\s\S]|[^"\\])*"?/y, 's'], [/b?'(?:\\.|[^'\\\n])'/y, 's']] }),
+    java: cLike({ kw: words('abstract assert break case catch class const continue default do else enum extends final finally for goto if implements import instanceof interface native new package private protected public return static strictfp super switch synchronized this throw throws transient try volatile while var record yield sealed permits'), lit: words('true false null'),
+      types: words('boolean byte char double float int long short void String Object Integer List Map'), extraFirst: [[/@[A-Za-z_]\w*/y, 'a']], strings: [[/"""[\s\S]*?(?:"""|$)/y, 's'], [/"(?:\\.|[^"\\\n])*"?/y, 's'], [/'(?:\\.|[^'\\\n])*'?/y, 's']] }),
+    c: cLike({ pre: true, kw: words(C_KW), lit: words('true false NULL nullptr'), types: words('size_t int8_t int16_t int32_t int64_t uint8_t uint16_t uint32_t uint64_t FILE') }),
+    cpp: cLike({ pre: true, kw: words(C_KW + ' alignas alignof and asm catch class concept consteval constexpr constinit const_cast co_await co_return co_yield decltype delete dynamic_cast explicit export friend mutable namespace new noexcept not operator or private protected public reinterpret_cast requires static_assert static_cast template this thread_local throw try typeid typename using virtual wchar_t override final'),
+      lit: words('true false NULL nullptr'), types: words('size_t string vector map set unique_ptr shared_ptr std cout cin endl'), strings: [[/R"([^(\s]*)\([\s\S]*?\)\1"/y, 's'], [/"(?:\\.|[^"\\\n])*"?/y, 's'], [/'(?:\\.|[^'\\\n])*'?/y, 's']] }),
+    csharp: cLike({ pre: true, kw: words('abstract as async await base break case catch checked class const continue default delegate do else enum event explicit extern finally fixed for foreach get goto if implicit in init interface internal is lock namespace new operator out override params private protected public readonly record ref return sealed set sizeof stackalloc static struct switch this throw try typeof unchecked unsafe using value var virtual void volatile when where while yield'),
+      lit: words('true false null'), types: words('bool byte char decimal double float int long object sbyte short string uint ulong ushort dynamic Task List Dictionary Console'), strings: [[/\$?@"(?:""|[^"])*"?/y, 's'], [/\$?"(?:\\.|[^"\\\n])*"?/y, 's'], [/'(?:\\.|[^'\\\n])*'?/y, 's']] }),
+    php: cLike({ hashComment: true, kw: words('abstract and array as break callable case catch class clone const continue declare default do echo else elseif empty enddeclare endfor endforeach endif endswitch endwhile enum extends final finally fn for foreach function global goto if implements include include_once instanceof insteadof interface isset list match namespace new or print private protected public readonly require require_once return static switch throw trait try unset use var while yield'),
+      lit: words('true false null TRUE FALSE NULL'), extraFirst: [[/<\?php|<\?=?|\?>/y, 'k'], [/\$[A-Za-z_]\w*/y, 'v']],
+      strings: [[/"(?:\\[\s\S]|[^"\\])*"?/y, 's'], [/'(?:\\[\s\S]|[^'\\])*'?/y, 's']] }),
+    ruby: cLike({ line: false, block: false, hashComment: true, kw: words('alias and begin break case class def defined? do else elsif end ensure for if in module next not or redo rescue retry return super then undef unless until when while yield require require_relative include extend attr_accessor attr_reader attr_writer private protected public puts print raise lambda proc loop'),
+      lit: words('true false nil self'), extraFirst: [[/^=begin[\s\S]*?(?:^=end|$(?![\s\S]))/my, 'c'], [/@@?[A-Za-z_]\w*|\$[A-Za-z_]\w*/y, 'v'], [/(?<![:\w]):[A-Za-z_]\w*[?!]?/y, 'b']],
+      strings: [[/"(?:\\[\s\S]|[^"\\])*"?/y, 's'], [/'(?:\\[\s\S]|[^'\\])*'?/y, 's'], [/%[qQwWiI]?[({[<][^)}\]>]*[)}\]>]?/y, 's']] }),
+  };
+  /* YAML: keys, comments, anchors/aliases, tags, scalars, block markers */
+  const lexYaml = code => {
+    const out = []; const push = (t, v) => { if (!v) return; const last = out[out.length - 1]; if (t === null && last && last.t === null) last.v += v; else out.push({ t, v }); };
+    const scalar = v => {
+      const m = /^(\s*)(.*?)(\s*)$/s.exec(v); push(null, m[1]); const s = m[2];
+      if (/^(true|false|yes|no|on|off|null|~)$/i.test(s)) push('b', s);
+      else if (/^[-+]?(\d[\d_]*(\.\d*)?([eE][-+]?\d+)?|\.\d+|0x[\da-fA-F]+|0o[0-7]+|\.inf|\.nan)$/i.test(s)) push('n', s);
+      else if (/^["']/.test(s)) push('s', s);
+      else if (/^[&*][^\s]+/.test(s)) { const a = /^[&*][^\s]+/.exec(s)[0]; push('v', a); if (s.length > a.length) scalar(s.slice(a.length)); }
+      else if (/^![^\s]*/.test(s)) { const a = /^![^\s]*/.exec(s)[0]; push('t', a); if (s.length > a.length) scalar(s.slice(a.length)); }
+      else if (/^[|>][-+0-9]*$/.test(s)) push('o', s);
+      else if (/^[[{]/.test(s)) { for (const t of D.lex(s, 'json')) push(t.t === 'a' ? 'a' : t.t === 's' ? 's' : t.t, t.v); }
+      else push(null, s);
+      push(null, m[3]);
+    };
+    const lines = code.split('\n'); let block = -1;
+    lines.forEach((line, li) => {
+      if (li) push(null, '\n');
+      const ind = line.match(/^\s*/)[0].length;
+      if (block >= 0 && (ind > block || !line.trim())) { push('s', line); return; }
+      block = -1;
+      let rest = line;
+      const cm = /(^|\s)#.*$/.exec(rest); let comment = '';
+      if (cm && !/["'][^"']*#/.test(rest.slice(0, cm.index + 1))) { comment = rest.slice(cm.index + cm[1].length); rest = rest.slice(0, cm.index + cm[1].length); }
+      if (/^(---|\.\.\.)(\s|$)/.test(rest)) { push('k', rest.slice(0, 3)); rest = rest.slice(3); }
+      else if (/^%/.test(rest)) { push('k', rest); rest = ''; }
+      let m;
+      while ((m = /^(\s*)(- )/.exec(rest))) { push(null, m[1]); push('p', '-'); push(null, ' '); rest = rest.slice(m[0].length); }
+      if ((m = /^(\s*)((?:"(?:\\.|[^"])*"|'(?:''|[^'])*'|[^\s#'"{[][^:#]*?|<<))(\s*:)(?=\s|$)/.exec(rest))) { push(null, m[1]); push('a', m[2]); push('p', m[3]); rest = rest.slice(m[0].length); }
+      if (/^\s*[|>][-+0-9]*\s*$/.test(rest)) block = ind;
+      if (rest) scalar(rest);
+      if (comment) push('c', comment);
+    });
+    return out;
+  };
+  /* Markdown: headings, emphasis, code, links, lists, quotes */
+  const lexMd = code => {
+    const out = []; const push = (t, v) => { if (!v) return; const last = out[out.length - 1]; if (t === null && last && last.t === null) last.v += v; else out.push({ t, v }); };
+    const inline = s => {
+      const re = /(`+)[\s\S]*?\1|\*\*[^*\n]+\*\*|__[^_\n]+__|\*[^*\s][^*\n]*\*|_[^_\s][^_\n]*_|!?\[[^\]\n]*\]\([^)\n]*\)|<https?:[^>\s]+>|https?:\/\/[^\s)]+/g; let last = 0, m;
+      while ((m = re.exec(s))) {
+        push(null, s.slice(last, m.index)); const v = m[0];
+        if (v[0] === '`') push('s', v); else if (/^(\*\*|__)/.test(v)) push('b', v); else if (/^[*_]/.test(v)) push('v', v);
+        else if (/^!?\[/.test(v)) { const k = v.indexOf(']('); push('f', v.slice(0, k + 1)); push('a', v.slice(k + 1)); } else push('a', v);
+        last = re.lastIndex;
+      }
+      push(null, s.slice(last));
+    };
+    let fence = null;
+    code.split('\n').forEach((line, li) => {
+      if (li) push(null, '\n');
+      const f = /^\s*(```+|~~~+)/.exec(line);
+      if (fence) { push(f && f[1][0] === fence[0] && f[1].length >= fence.length ? 'k' : 's', line); if (f && f[1][0] === fence[0] && f[1].length >= fence.length) fence = null; return; }
+      if (f) { fence = f[1]; push('k', line); return; }
+      let m;
+      if ((m = /^(\s{0,3}#{1,6})(\s.*|$)/.exec(line))) { push('k', m[1]); push('t', m[2]); return; }
+      if (/^\s{0,3}([-*_])(\s*\1){2,}\s*$/.test(line)) { push('p', line); return; }
+      if ((m = /^(\s*>+\s?)(.*)$/.exec(line))) { push('c', m[1]); inline(m[2]); return; }
+      if ((m = /^(\s*)([-*+]|\d+[.)])(\s+)(\[[ xX]\]\s)?(.*)$/.exec(line))) { push(null, m[1]); push('p', m[2]); push(null, m[3]); if (m[4]) push('b', m[4]); inline(m[5]); return; }
+      if (/^\s{4,}\S/.test(line)) { push('s', line); return; }
+      inline(line);
+    });
+    return out;
+  };
   const LEX = {
-    js(code, ts) {
-      const rules = RULES.js.slice();
-      return lexWith(code, rules, (w, src, end, out) => {
-        if (JS_KW.has(w) || (ts && TS_KW.has(w))) return 'k';
-        if (JS_LIT.has(w)) return 'b';
-        if (ts && TS_TYPES.has(w)) return 't';
-        const p = prevSig(out);
-        if (p && p.v === '.' && nextNonWs(src, end) !== '(') return 'a';
-        if (nextNonWs(src, end) === '(') return 'f';
-        if (/^[A-Z]/.test(w)) return 't';
-        return null;
-      });
-    },
-    ts(code) { return LEX.js(code, true); },
+    js(code) { return lexJs(code, { jsx: true }); },
+    ts(code) { return lexJs(code, { ts: true }); },
+    jsx(code) { return lexJs(code, { jsx: true }); },
+    tsx(code) { return lexJs(code, { ts: true, jsx: true }); },
     py(code) { return lexWith(code, RULES.py, (w, src, end, out) => { if (PY_KW.has(w)) return 'k'; if (PY_LIT.has(w)) return 'b'; if (PY_BI.has(w)) return 'f'; const p = prevSig(out); if (p && (p.v === 'def' || p.v === 'class')) return p.v === 'class' ? 't' : 'f'; if (nextNonWs(src, end) === '(') return 'f'; if (/^[A-Z]/.test(w)) return 't'; return null; }); },
     sh(code) { return lexWith(code, RULES.sh, (w, src, end, out) => { if (SH_KW.has(w)) return 'k'; const p = prevSig(out); const first = !p || /^[|&;]+$|^\n/.test(p.v) || (p.t === null && /\n/.test(out[out.length - 1]?.v || '')); if (SH_BI.has(w) && (first || !p)) return 'f'; if (first) return 'f'; return null; }); },
     json(code) { return lexWith(code, RULES.json, () => null); },
@@ -117,18 +335,32 @@
       return out;
     },
   };
-  LEX.javascript = LEX.js; LEX.typescript = LEX.ts; LEX.python = LEX.py; LEX.bash = LEX.sh; LEX.xml = LEX.html;
+  Object.assign(LEX, LANGS); LEX.yaml = lexYaml; LEX.md = lexMd;
+  LEX.javascript = LEX.js; LEX.typescript = LEX.ts; LEX.python = LEX.py; LEX.bash = LEX.sh; LEX.shell = LEX.sh; LEX.xml = LEX.html; LEX.svg = LEX.html;
+  LEX.golang = LEX.go; LEX.rs = LEX.rust; LEX['c++'] = LEX.cpp; LEX.cc = LEX.cpp; LEX.h = LEX.c; LEX.cs = LEX.csharp; LEX['c#'] = LEX.csharp; LEX.rb = LEX.ruby; LEX.yml = LEX.yaml; LEX.markdown = LEX.md;
+  D.lexJs = lexJs;
+  D.HL_LANGS = [['js', 'JavaScript / JSX'], ['ts', 'TypeScript'], ['tsx', 'TSX'], ['py', 'Python'], ['html', 'HTML / XML'], ['css', 'CSS'], ['json', 'JSON'], ['yaml', 'YAML'], ['md', 'Markdown'], ['sql', 'SQL'], ['sh', 'Bash / shell'],
+    ['go', 'Go'], ['rust', 'Rust'], ['java', 'Java'], ['c', 'C'], ['cpp', 'C++'], ['csharp', 'C#'], ['php', 'PHP'], ['ruby', 'Ruby']];
   D.lex = (code, lang) => (LEX[lang] || LEX.js)(code);
   D.highlight = (code, lang) => D.lex(code, lang).map(t => t.t ? `<span class="${t.t}">${esc(t.v)}</span>` : esc(t.v)).join('');
   D.detectLang = code => {
     const s = code.trim();
+    if (/^<\?php|<\?php\s/.test(s)) return 'php';
     if (/^</.test(s)) return 'html';
     if (/^[{[]/.test(s)) { try { JSON.parse(s); return 'json'; } catch { } }
     if (/^\s*(SELECT|INSERT|UPDATE|DELETE|CREATE|ALTER|WITH)\b/i.test(s) && /\b(FROM|INTO|TABLE|SET|AS)\b/i.test(s)) return 'sql';
+    if (/^\s*#include\s*[<"]/m.test(s)) return /\b(std::|cout|namespace|template\s*<|class \w+\s*[:{])/.test(s) ? 'cpp' : 'c';
+    if (/^package \w+\s*$/m.test(s) && /\bfunc\b/.test(s) || /\bfunc \w+\(.*\)\s*[\w*\[\]{(]/.test(s) && /:=/.test(s)) return 'go';
+    if (/\bfn \w+\s*[(<]/.test(s) && /\b(let mut|println!|-> |impl |use std|&str|pub fn)\b|println!/.test(s)) return 'rust';
+    if (/\busing System\b|\bConsole\.Write|\bnamespace \w+[\s;{]/.test(s) && /;/.test(s) && !/#include/.test(s)) return 'csharp';
+    if (/\b(public|private|protected) (static )?(class|void|final)\b|System\.out\.print/.test(s)) return 'java';
+    if (/^\s*def \w+[^:\n]*$/m.test(s) && /^\s*end\s*$/m.test(s) || /^\s*(puts|require) ['"]/m.test(s)) return 'ruby';
     if (/^\s*(def |class \w+(\(.*\))?:|import \w+$|from \w+ import|print\(|elif |if __name__)/m.test(s)) return 'py';
+    if (/^#{1,6} \S/m.test(s) && (/^\s*([-*]|\d+\.) \S/m.test(s) || /\*\*[^*]+\*\*|\[[^\]]+\]\([^)]+\)|^```/m.test(s)) || /^```/m.test(s)) return 'md';
     if (/^#!.*\b(ba|z)?sh|^\s*(sudo |apt |npm |npx |git |cd |echo |export \w+=|mkdir |curl )/m.test(s)) return 'sh';
     if (/^[\w.#:\-[\]="'\s>,*@()]+\{[\s\S]*?:\s*[^;]+;/m.test(s) && !/\b(function|const|let|var|=>|return)\b/.test(s)) return 'css';
     if (/\b(interface \w+|type \w+ =|: (string|number|boolean)\b|<\w+>\(|as const|enum \w+)/.test(s)) return 'ts';
+    if (/^(---\s*\n)?([\w.-]+:(\s.*)?\n)+/m.test(s + '\n') && !/[;{}()]\s*$/m.test(s) && /^[\w.-]+:\s/m.test(s)) return 'yaml';
     return 'js';
   };
 
@@ -257,12 +489,43 @@
   };
   const DIALECTS = [['standard', 'Standard SQL'], ['postgres', 'PostgreSQL'], ['mysql', 'MySQL / MariaDB'], ['sqlite', 'SQLite'], ['sqlserver', 'SQL Server (T-SQL)'], ['oracle', 'Oracle (PL/SQL)'], ['bigquery', 'BigQuery'], ['snowflake', 'Snowflake']];
   const SQL_SAMPLE = "-- top students per class\nwith ranked as (select s.id, s.name, c.title, g.score, row_number() over (partition by c.id order by g.score desc) as rn from students s inner join grades g on g.student_id = s.id left join classes c on c.id = g.class_id where g.term = '2026-fall' and g.score between 70 and 100 and s.active = true) select title, name, score, case when score >= 90 then 'A' when score >= 80 then 'B' else 'C' end as letter from ranked where rn <= 3 order by title, score desc limit 50;\nupdate students set active = false, updated_at = now() where id in (select student_id from withdrawals);";
-  D.sqlFormatTool = (root, h) => {
-    const dialect = h.select(DIALECTS, 'postgres'), kc = h.select([['upper', 'UPPERCASE keywords'], ['lower', 'lowercase keywords'], ['keep', 'Keep as typed']], 'upper'), ind = h.select([['2', '2 spaces'], ['4', '4 spaces'], ['tab', 'Tabs']], '2');
+  /* sql-formatter (MIT, vendor/sql-formatter) does the real work; the built-in formatter above is the fallback */
+  const SF_DIALECTS = [['sql', 'Standard SQL'], ['mysql', 'MySQL'], ['mariadb', 'MariaDB'], ['postgresql', 'PostgreSQL'], ['sqlite', 'SQLite'], ['transactsql', 'SQL Server (T-SQL)'], ['plsql', 'Oracle (PL/SQL)'],
+    ['bigquery', 'BigQuery'], ['snowflake', 'Snowflake'], ['redshift', 'Amazon Redshift'], ['spark', 'Spark SQL'], ['duckdb', 'DuckDB'], ['hive', 'Hive'], ['trino', 'Trino / Presto'], ['db2', 'IBM Db2'], ['db2i', 'IBM Db2 for i'], ['clickhouse', 'ClickHouse'], ['singlestoredb', 'SingleStore'], ['tidb', 'TiDB'], ['n1ql', 'Couchbase N1QL']];
+  const SF_TO_OWN = { sql: 'standard', mysql: 'mysql', mariadb: 'mysql', postgresql: 'postgres', sqlite: 'sqlite', transactsql: 'sqlserver', plsql: 'oracle', bigquery: 'bigquery', snowflake: 'snowflake', redshift: 'postgres', duckdb: 'postgres', tidb: 'mysql', singlestoredb: 'mysql' };
+  D.sqlFormatterLib = () => h0.loadScript('vendor/sql-formatter/sql-formatter.min.js').then(() => window.sqlFormatter);
+  D.formatSqlPro = (lib, src, o = {}) => lib.format(src, {
+    language: o.language || 'sql', keywordCase: o.case === 'keep' ? 'preserve' : (o.case || 'upper'), functionCase: o.fnCase || 'preserve', dataTypeCase: o.case === 'keep' ? 'preserve' : (o.case || 'upper'),
+    tabWidth: o.indent === 'tab' ? 2 : (+o.indent || 2), useTabs: o.indent === 'tab', expressionWidth: +o.width || 50, logicalOperatorNewline: o.andAfter ? 'after' : 'before',
+    denseOperators: !!o.dense, newlineBeforeSemicolon: false, linesBetweenQueries: 1,
+  }).replace(/\s*$/, '\n');
+  D.sqlFormatTool = async (root, h) => {
+    let lib = null, libErr = '';
+    try { lib = await D.sqlFormatterLib(); if (!lib || !lib.format) throw new Error('library did not load'); } catch (e) { libErr = e.message || String(e); lib = null; }
+    const dialect = h.select(SF_DIALECTS, 'postgresql'), kc = h.select([['upper', 'UPPERCASE keywords'], ['lower', 'lowercase keywords'], ['keep', 'Keep as typed']], 'upper'), ind = h.select([['2', '2 spaces'], ['4', '4 spaces'], ['tab', 'Tabs']], '2');
+    const width = h.select([['30', '30 characters'], ['50', '50 characters'], ['80', '80 characters'], ['120', '120 characters']], '50');
+    const fnc = h.select([['preserve', 'Functions as typed'], ['upper', 'UPPER functions'], ['lower', 'lower functions']], 'preserve');
+    const engine = h.select([['pro', 'Full SQL parser (recommended)'], ['simple', 'Simple built-in formatter']], lib ? 'pro' : 'simple');
+    if (!lib) engine.disabled = true;
+    const andAfter = h.check('AND / OR at line end', false), dense = h.check('Tight operators (a=b)', false);
     D.tio(root, h, {
-      inLabel: 'SQL', outLabel: 'Formatted SQL', sample: SQL_SAMPLE, controls: [h.field('Dialect', dialect), h.field('Keywords', kc), h.field('Indent', ind)], html: true, file: 'formatted.sql', mime: 'text/plain', accept: '.sql,text/*', rows: 14,
-      run: t => { if (!t.trim()) return ''; const out = D.formatSql(t, { dialect: dialect.value, case: kc.value, indent: ind.value }); return { out, html: D.highlight(out, 'sql'), stats: [['Statements', (out.match(/;\s*(\n|$)/g) || []).length || 1], ['Lines', out.trim().split('\n').length]] }; },
+      inLabel: 'SQL', outLabel: 'Formatted SQL', sample: SQL_SAMPLE, controls: [h.field('Dialect', dialect), h.field('Keywords', kc), h.field('Functions', fnc), h.field('Indent', ind), h.field('Keep ( … ) on one line up to', width), h.field('Engine', engine), andAfter, dense], html: true, file: 'formatted.sql', mime: 'text/plain', accept: '.sql,text/*', rows: 14,
+      run: t => {
+        if (!t.trim()) return '';
+        const own = SF_TO_OWN[dialect.value] || 'standard';
+        let out, note = null;
+        if (lib && engine.value === 'pro') {
+          try { out = D.formatSqlPro(lib, t, { language: dialect.value, case: kc.value, fnCase: fnc.value, indent: ind.value, width: width.value, andAfter: andAfter.input.checked, dense: dense.input.checked }); }
+          catch (e) {
+            out = D.formatSql(t, { dialect: own, case: kc.value, indent: ind.value });
+            note = ['The full parser could not read this as ' + dialect.selectedOptions[0].text + ', so the simple formatter was used instead. ' + String(e.message || e).split('\n')[0].slice(0, 160), 'warn'];
+          }
+        } else out = D.formatSql(t, { dialect: own, case: kc.value, indent: ind.value });
+        return { out, html: D.highlight(out, 'sql'), note, stats: [['Statements', (out.match(/;\s*(\n|$)/g) || []).length || 1], ['Lines', out.trim().split('\n').length], ['Engine', lib && engine.value === 'pro' && !note ? 'Full parser' : 'Simple']] };
+      },
     });
+    if (!lib) root.append(h.note('The full SQL parser could not be loaded (' + libErr + '), so the simple built-in formatter is used.', 'warn'));
+    else root.append(h.note('Formatting uses the open-source sql-formatter library (MIT licence), running entirely in your browser. If it cannot parse your SQL it falls back to the simple formatter.'));
   };
   D.sqlMinifyTool = (root, h) => {
     const dialect = h.select(DIALECTS, 'standard'), keep = h.check('Keep comments (as /* */)', false), one = h.check('Everything on one line', true);
@@ -427,7 +690,7 @@
   const RAWTXT = new Set(['script', 'style', 'textarea', 'title', 'xmp', 'iframe', 'noscript', 'noembed', 'plaintext']);
   const INLINE_EL = new Set('a abbr acronym b bdi bdo big br button cite code data dfn em font i img input kbd label mark meter output progress q s samp select small span strike strong sub sup svg time tt u var wbr del ins math picture'.split(' '));
   const P_CLOSE = new Set('address article aside blockquote details dialog div dl fieldset figcaption figure footer form h1 h2 h3 h4 h5 h6 header hgroup hr main menu nav ol p pre section table ul'.split(' '));
-  D.parseHtml = src => {
+  D.parseHtmlSimple = src => {
     const root = { t: 'root', kids: [] }; const stack = [root]; let i = 0; const n = src.length;
     const cur = () => stack[stack.length - 1];
     const closeTo = (names, stopAt) => { for (let k = stack.length - 1; k > 0; k--) { const nm = stack[k].name; if (stopAt && stopAt.includes(nm)) return; if (names.includes(nm)) { stack.length = k; return; } } };
@@ -461,6 +724,87 @@
     }
     return root;
   };
+  /* parse5 (MIT, vendor/parse5) builds the same tree a browser would. We convert it to the formatter's simple node
+     format, keeping the original text of attributes, entities and comments by slicing the source with parse5's
+     location info. Elements the parser invented (html/head/body/tbody when you left them out) are unwrapped. */
+  D.parse5Lib = async () => { try { await h0.loadScript('vendor/parse5/parse5.min.js'); return window.MMParse5 || null; } catch { return null; } };
+  const escText = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\u00a0/g, '&nbsp;');
+  const escAttr = s => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;');
+  D.parseHtml5 = (P5, src) => {
+    const errors = [];
+    const full = /<(!doctype|html|head|body)[\s>]/i.test(src);
+    const opts = { sourceCodeLocationInfo: true, onParseError: e => { if (errors.length < 200) errors.push(e); } };
+    const doc = full ? P5.parse(src, opts) : P5.parseFragment(src, opts);
+    const slice = l => src.slice(l.startOffset, l.endOffset);
+    const kidsOf = n => (n.nodeName === 'template' && n.content ? n.content.childNodes : n.childNodes) || [];
+    const conv = parent => {
+      const out = [];
+      for (const c of kidsOf(parent)) {
+        const l = c.sourceCodeLocation;
+        if (c.nodeName === '#text') {
+          let r = l ? slice(l) : null;
+          if (r == null || /<[\/!?A-Za-z]/.test(r)) r = escText(c.value);
+          out.push({ t: 'text', v: r });
+        } else if (c.nodeName === '#comment') {
+          const r = l ? slice(l) : null;
+          out.push(r && !r.startsWith('<!--') ? { t: 'raw', v: r } : { t: 'comment', v: c.data });
+        } else if (c.nodeName === '#documentType') out.push({ t: 'doctype', v: l ? slice(l) : `<!DOCTYPE ${c.name || 'html'}>` });
+        else if (c.tagName) {
+          if (!l || !l.startTag) { out.push(...conv(c)); continue; }
+          const st = l.startTag, stRaw = src.slice(st.startOffset, st.endOffset);
+          const attrs = (c.attrs || []).map(a => {
+            const al = l.attrs && l.attrs[a.name];
+            if (al) { const s = slice(al); const m = /^([^\s=]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([\s\S]*)))?$/.exec(s); if (m) return [m[1], m[2] ?? m[3] ?? m[4] ?? null, m[2] != null ? '"' : m[3] != null ? "'" : '']; }
+            return [a.name, a.value === '' ? null : escAttr(a.value), '"'];
+          });
+          const nd = { t: 'el', name: c.tagName, raw: (/^<([^\s/>]+)/.exec(stRaw) || [])[1] || c.tagName, attrs, kids: [], self: /\/>$/.test(stRaw) };
+          if (RAWTXT.has(c.tagName) && c.namespaceURI === 'http://www.w3.org/1999/xhtml') nd.text = src.slice(st.endOffset, l.endTag ? l.endTag.startOffset : l.endOffset);
+          else nd.kids = conv(c);
+          out.push(nd);
+        }
+      }
+      return out;
+    };
+    const root = { t: 'root', kids: conv(doc) };
+    const lc = pos => { const b = src.slice(0, pos); return b.split('\n').length; };
+    root.errors = errors.map(e => ({ code: e.code, line: e.startLine || lc(e.startOffset || 0) }));
+    return root;
+  };
+  let P5 = null; D.useParse5 = p => { P5 = p; };
+  D.parseHtml = src => P5 ? D.parseHtml5(P5, src) : D.parseHtmlSimple(src);
+  const ERR_WORDS = { 'missing-whitespace-between-attributes': 'missing space between attributes', 'end-tag-without-matching-open-element': 'a closing tag with no matching opening tag', 'non-void-html-element-start-tag-with-trailing-solidus': '"/>" on an element that is not void (like <div/>)', 'duplicate-attribute': 'the same attribute twice', 'eof-in-tag': 'the file ends inside a tag', 'unexpected-character-in-attribute-name': 'odd character in an attribute name', 'missing-doctype': 'no <!DOCTYPE html>', 'incorrectly-opened-comment': 'a comment that does not start with <!--', 'abrupt-closing-of-empty-comment': 'an empty comment written as <!-->', 'unexpected-solidus-in-tag': 'a stray / inside a tag', 'misplaced-start-tag-for-head-element': '<head> in the wrong place', 'eof-in-element-that-can-contain-only-text': 'unclosed <script>, <style> or <textarea>' };
+  D.htmlIssues = tree => {
+    const es = (tree.errors || []).filter(e => e.code !== 'missing-doctype' && e.code !== 'incorrectly-opened-comment');
+    if (!es.length) return null;
+    const list = es.slice(0, 4).map(e => `line ${e.line}: ${ERR_WORDS[e.code] || e.code.replace(/-/g, ' ')}`).join('; ');
+    return [`The browser-grade parser fixed ${es.length} thing${es.length > 1 ? 's' : ''} the way a browser would: ${list}${es.length > 4 ? '; …' : ''}.`, 'warn'];
+  };
+
+  /* JavaScript minifier for inline <script>: acorn's tokenizer (regex/template aware) drops comments and spaces,
+     and keeps a line break wherever the original had one that automatic semicolon insertion might need. */
+  D.acornLib = async () => { try { await h0.loadScript('vendor/acorn/acorn.min.js'); return window.acorn || null; } catch { return null; } };
+  D.minifyJs = (acorn, code, o = {}) => {
+    const toks = [];
+    for (const t of acorn.tokenizer(code, { ecmaVersion: 'latest', sourceType: o.module ? 'module' : 'script', allowHashBang: true, allowAwaitOutsideFunction: true, allowReturnOutsideFunction: true })) toks.push(t);
+    let out = '', prev = null;
+    const word = /[\w$\u0080-\uffff\\]/;
+    const noNlAfter = new Set([';', '{', '(', '[', ',']), noNlBefore = new Set(['}', ')', ']', ',', ';', '.', '?.']);
+    for (const t of toks) {
+      const v = code.slice(t.start, t.end);
+      if (prev) {
+        const gap = code.slice(prev.end, t.start), pv = code.slice(prev.start, prev.end);
+        let hadNl = /[\n\r\u2028\u2029]/.test(gap.replace(/\/\*[\s\S]*?\*\//g, m => /[\n\r]/.test(m) ? '\n' : ' ').replace(/\/\/[^\n\r]*/g, ''));
+        if (/\/\*[\s\S]*?[\n\r][\s\S]*?\*\//.test(gap) || /\/\/[^\n\r]*/.test(gap)) hadNl = true;
+        if (hadNl && !noNlAfter.has(pv) && !noNlBefore.has(v)) out += '\n';
+        else {
+          const a = out[out.length - 1], b = v[0];
+          if ((word.test(a) && word.test(b)) || (a === '+' && (b === '+')) || (a === '-' && (b === '-')) || (a === '/' && (b === '/' || b === '*')) || (a === '<' && b === '!') || (prev.type.label === 'num' && /^\d+$/.test(pv) && b === '.')) out += ' ';
+        }
+      }
+      out += v; prev = t;
+    }
+    return out;
+  };
   const hAttrs = (attrs, o = {}) => attrs.map(([k, v, q]) => {
     if (v == null) return k;
     if (o.minify && v === '' && /^(allowfullscreen|async|autofocus|autoplay|checked|controls|default|defer|disabled|formnovalidate|hidden|inert|ismap|itemscope|loop|multiple|muted|nomodule|novalidate|open|playsinline|readonly|required|reversed|selected)$/i.test(k)) return k;
@@ -472,12 +816,13 @@
   const inlineHtml = (nd, o) => {
     if (nd.t === 'text') return nd.v.replace(/\s+/g, ' ');
     if (nd.t === 'comment') return `<!--${nd.v}-->`;
-    if (VOID.has(nd.name) || nd.self) return openTag(nd, o);
+    if (nd.t === 'raw' || nd.t === 'doctype') return nd.v;
+    if (VOID.has(nd.name) || (nd.self && !(nd.kids || []).length && nd.text == null)) return openTag(nd, o);
     return openTag(nd, o) + (nd.text ?? nd.kids.map(k => inlineHtml(k, o)).join('')) + `</${nd.name}>`;
   };
   D.formatHtml = (src, o = {}) => {
     const IND = o.indent === 'tab' ? '\t' : ' '.repeat(+o.indent || 2); const wrap = o.wrap || 100;
-    const tree = D.parseHtml(src); const lines = [];
+    const tree = o.tree || D.parseHtml(src); const lines = [];
     const reindent = (text, d) => { const ls = text.replace(/^\s*\n|\s+$/g, '').split('\n'); const min = Math.min(...ls.filter(l => l.trim()).map(l => l.match(/^\s*/)[0].replace(/\t/g, '  ').length)); return ls.map(l => l.trim() ? IND.repeat(d) + l.replace(/\t/g, '  ').slice(isFinite(min) ? min : 0) : '').join('\n'); };
     const walk = (kids, d) => {
       let run = [];
@@ -488,7 +833,8 @@
         const pad = IND.repeat(d);
         if (nd.t === 'comment') { lines.push(pad + `<!--${nd.v}-->`); continue; }
         if (nd.t === 'doctype') { lines.push(pad + nd.v.replace(/^<!doctype/i, '<!DOCTYPE')); continue; }
-        if (VOID.has(nd.name)) { lines.push(pad + openTag(nd, o)); continue; }
+        if (nd.t === 'raw') { lines.push(pad + nd.v); continue; }
+        if (VOID.has(nd.name) || (nd.self && !nd.kids.length && nd.text == null)) { lines.push(pad + openTag(nd, o)); continue; }
         if (nd.text != null) {
           const t = nd.text;
           if (!t.trim()) { lines.push(pad + openTag(nd, o) + `</${nd.name}>`); continue; }
@@ -509,11 +855,19 @@
     walk(tree.kids, 0);
     return lines.join('\n') + '\n';
   };
+  const JS_TYPES = /^(|text\/javascript|application\/javascript|module|text\/ecmascript|application\/ecmascript)$/i;
   D.minifyHtml = (src, o = {}) => {
     const tree = D.parseHtml(src);
     const block = nd => nd && nd.t === 'el' && !INLINE_EL.has(nd.name) || nd && (nd.t === 'doctype');
+    const attrOf = (nd, k) => { const a = nd.attrs.find(x => x[0].toLowerCase() === k); return a ? (a[1] ?? '') : null; };
+    const minAttrs = nd => o.inline === false ? nd : Object.assign({}, nd, { attrs: nd.attrs.map(([k, v, q]) => {
+      if (v && k.toLowerCase() === 'style') { try { const m = D.minifyCss('x{' + v + '}'); if (m.startsWith('x{') && m.endsWith('}')) v = m.slice(2, -1); } catch { } }
+      if (v && k.toLowerCase() === 'class') v = v.trim().replace(/\s+/g, ' ');
+      return [k, v, q];
+    }) });
     const ser = (kids, parentBlock) => kids.map((nd, k) => {
-      if (nd.t === 'comment') return o.keepComments || /^\[if|^!/.test(nd.v) ? `<!--${nd.v}-->` : '';
+      if (nd.t === 'comment') return o.keepComments || /^\[if|^\[endif|^<!\[endif|^!/.test(nd.v) ? `<!--${nd.v}-->` : '';
+      if (nd.t === 'raw') return nd.v;
       if (nd.t === 'doctype') return nd.v.replace(/\s+/g, ' ').replace(/^<!doctype html>$/i, '<!doctype html>');
       if (nd.t === 'text') {
         let s = nd.v.replace(/\s+/g, ' ');
@@ -522,35 +876,45 @@
         if ((!next && parentBlock) || block(next)) s = s.replace(/ $/, '');
         return s;
       }
-      const open = openTag(nd, { minify: true, unquote: o.unquote });
+      const open = openTag(minAttrs(nd), { minify: true, unquote: o.unquote });
       if (VOID.has(nd.name)) return open.replace(/ \/>$/, '>');
+      if (nd.self && !nd.kids.length && nd.text == null) return open;
       if (nd.text != null) {
         let t = nd.text;
-        if (nd.name === 'style') { try { t = D.minifyCss(t); } catch { } }
-        else if (nd.name === 'script') t = t.trim();
+        if (nd.name === 'style' && o.inline !== false) { try { t = D.minifyCss(t); } catch { } }
+        else if (nd.name === 'script') {
+          const type = (attrOf(nd, 'type') || '').trim();
+          if (/json/i.test(type)) { try { t = JSON.stringify(JSON.parse(t)); } catch { t = t.trim(); } }
+          else if (o.inline !== false && o.acorn && JS_TYPES.test(type) && !attrOf(nd, 'src')) { try { t = D.minifyJs(o.acorn, t, { module: /module/i.test(type) }); } catch { t = t.trim(); } }
+          else t = t.trim();
+        }
         return open + t + `</${nd.name}>`;
       }
       if (nd.name === 'pre') return open + nd.kids.map(x => x.t === 'text' ? x.v : inlineHtml(x, { minify: true })).join('') + '</pre>';
       return open + ser(nd.kids, !INLINE_EL.has(nd.name)) + `</${nd.name}>`;
     }).join('');
-    return ser(tree.kids, true).trim();
+    const out = ser(tree.kids, true).trim();
+    return o.withTree ? { out, tree } : out;
   };
   const HTML_SAMPLE = '<!doctype html><html><head><meta charset="utf-8"><title>Magic Page</title>\n<style>body{font-family:system-ui;margin:0}.card{padding:12px;border:2px solid purple}</style></head>\n<body>\n<!-- main area -->\n<div class="card"><h1>Hello, <b>class</b>!</h1><p>Welcome to the <a href="/tools">tools page</a>. Pick one below.<ul><li>Regex tester<li>JSON path<li>Code to image</ul>\n<img src="logo.png" alt="logo"><br>\n<button type="button" disabled="">Start</button></div>\n<script>\n  document.querySelector("button").onclick = () => alert("hi");\n</script>\n</body></html>';
-  D.htmlFormatTool = (root, h) => {
+  D.htmlFormatTool = async (root, h) => {
+    const p5 = await D.parse5Lib(); D.useParse5(p5);
     const ind = h.select([['2', '2 spaces'], ['4', '4 spaces'], ['tab', 'Tabs']], '2'), wrap = h.select([['80', '80'], ['100', '100'], ['120', '120'], ['9999', 'Never']], '100'), css = h.check('Also format <style> CSS', true);
     D.tio(root, h, {
       controls: [h.field('Indent', ind), h.field('Join short elements up to', wrap), css], inLabel: 'HTML', outLabel: 'Formatted HTML', sample: HTML_SAMPLE, html: true, file: 'formatted.html', mime: 'text/html', accept: '.html,.htm,.xhtml,.vue,.svelte,text/*', rows: 14,
-      run: t => { if (!t.trim()) return ''; const out = D.formatHtml(t, { indent: ind.value, wrap: +wrap.value, css: css.input.checked }); return { out, html: D.highlight(out, 'html'), stats: [['Lines', out.trim().split('\n').length]] }; },
+      run: t => { if (!t.trim()) return ''; const tree = D.parseHtml(t); const out = D.formatHtml(t, { indent: ind.value, wrap: +wrap.value, css: css.input.checked, tree }); return { out, html: D.highlight(out, 'html'), note: D.htmlIssues(tree), stats: [['Lines', out.trim().split('\n').length], ['Parser', p5 ? 'parse5 (browser-grade)' : 'simple']] }; },
     });
-    root.append(h.note('Unclosed <p>, <li>, <td> and friends are closed the way a browser would close them. Contents of <pre> and <textarea> are left exactly as written.'));
+    root.append(h.note(p5 ? 'Your HTML is read by parse5, the same HTML5 parsing rules browsers use: unclosed <p>, <li>, <td> and friends are closed the way a browser would. Void tags, <pre>, <textarea>, <script> and <style> contents, comments and conditional comments are kept as written.'
+      : 'The browser-grade parser could not load, so a simpler one is used. Unclosed <p>, <li> and <td> are still closed the way a browser would.', p5 ? undefined : 'warn'));
   };
-  D.htmlMinifyTool = (root, h) => {
-    const keep = h.check('Keep comments', false), unq = h.check('Remove attribute quotes where safe', false);
+  D.htmlMinifyTool = async (root, h) => {
+    const [p5, acorn] = await Promise.all([D.parse5Lib(), D.acornLib()]); D.useParse5(p5);
+    const keep = h.check('Keep comments', false), unq = h.check('Remove attribute quotes where safe', false), inl = h.check('Minify inline CSS & JavaScript', true);
     D.tio(root, h, {
-      controls: [keep, unq], inLabel: 'HTML', outLabel: 'Minified HTML', sample: HTML_SAMPLE, file: 'minified.html', mime: 'text/html', accept: '.html,.htm,text/*',
-      run: t => { const out = D.minifyHtml(t, { keepComments: keep.input.checked, unquote: unq.input.checked }); const a = enc.encode(t).length, b = enc.encode(out).length; return { out, stats: [['Before', h.fmtBytes(a)], ['After', h.fmtBytes(b)], ['Saved', a ? Math.round((1 - b / a) * 100) + '%' : '0%']] }; },
+      controls: [keep, unq, inl], inLabel: 'HTML', outLabel: 'Minified HTML', sample: HTML_SAMPLE, file: 'minified.html', mime: 'text/html', accept: '.html,.htm,text/*',
+      run: t => { if (!t.trim()) return ''; const r = D.minifyHtml(t, { keepComments: keep.input.checked, unquote: unq.input.checked, inline: inl.input.checked, acorn, withTree: true }); const out = r.out; const a = enc.encode(t).length, b = enc.encode(out).length; return { out, note: D.htmlIssues(r.tree), stats: [['Before', h.fmtBytes(a)], ['After', h.fmtBytes(b)], ['Saved', a ? Math.round((1 - b / a) * 100) + '%' : '0%']] }; },
     });
-    root.append(h.note('Whitespace inside <pre>, <textarea> and <script> is kept. Inline <style> blocks are minified too. Conditional comments (<!--[if …]-->) are always kept.'));
+    root.append(h.note((p5 ? 'Read with parse5 (browser-grade HTML5 parsing). ' : '⚠️ The browser-grade parser could not load, so a simpler one is used. ') + 'Whitespace inside <pre> and <textarea> is kept; spaces between inline words are kept as one space. Inline <style>, style="…" and <script> are minified' + (acorn ? '' : ' (scripts only trimmed: the JavaScript tokenizer could not load)') + '. Conditional comments (<!--[if …]-->) are always kept.'));
   };
 
   /* ================================================================== CSS */
@@ -672,11 +1036,12 @@ if(Array.isArray(v))return'['+v.slice(0,100).map(function(e){return ser(e,d+1,se
 console.table=function(d){try{P('log',[JSON.stringify(d,null,2)])}catch(e){P('log',[ser(d,0)])}};console.clear=function(){P('clear',[])};
 var counts={};console.count=function(l){l=l||'default';counts[l]=(counts[l]||0)+1;P('log',[l+': '+counts[l]])};var timers={};console.time=function(l){timers[l||'default']=performance.now()};console.timeEnd=function(l){l=l||'default';P('log',[l+': '+(performance.now()-(timers[l]||0)).toFixed(2)+' ms'])};
 console.assert=function(c){if(!c)P('error',['Assertion failed: '+[].slice.call(arguments,1).map(function(x){return ser(x,0)}).join(' ')])};
-var gl={};window.__mmG=function(id){var n=Date.now(),s=gl[id];if(!s||n-s.l>60){s=gl[id]={s:n,l:n}}s.l=n;if(n-s.s>3000){gl[id]=null;throw new RangeError('A loop ran for more than 3 seconds, so it was stopped to keep the page from freezing.')}};
-addEventListener('error',function(e){P('error',[(e.message||'Error')+(e.lineno&&e.lineno-(window.__mmOff||0)>0&&!/A loop ran/.test(e.message)?' (line '+(e.lineno-(window.__mmOff||0))+')':'')])});addEventListener('unhandledrejection',function(e){P('error',['Uncaught (in promise) '+ser(e.reason,0)])});})();`;
+var G={on:0,t0:0,c:0,trip:0};var GE=function(id){var w=window.__mmL&&window.__mmL[id];var e=new RangeError('A loop ran (or a function kept calling itself) for more than 3 seconds without a break, so it was stopped to keep the page from freezing'+(w?' ('+w+')':'')+'.');e.__mmGuard=1;return e};
+window.__mmG=function(id){if(!G.on){G.on=1;G.t0=Date.now();G.c=0;G.trip=0;setTimeout(function(){G.on=0},0);return}if(G.trip)throw GE(id);if((++G.c&255)===0&&Date.now()-G.t0>3000){G.trip=1;throw GE(id)}};window.__mmC=function(e){if(e&&e.__mmGuard)throw e};
+addEventListener('error',function(e){P('error',[(e.message||'Error')+(e.lineno&&e.lineno-(window.__mmOff||0)>0&&!/A loop ran/.test(e.message)?' (line '+(e.lineno-(window.__mmOff||0))+')':'')+(/call stack/i.test(e.message||'')?' — a function probably keeps calling itself forever (recursion with no stopping case).':'')])});addEventListener('unhandledrejection',function(e){P('error',['Uncaught (in promise) '+ser(e.reason,0)])});})();`;
   /* inject a time guard into loops with braces: for(…){ while(…){ do{ */
   D.guardLoops = code => {
-    let toks; try { toks = LEX.js(code); } catch { return code; }
+    let toks; try { toks = lexJs(code, {}); } catch { return code; }
     let out = '', id = 0;
     for (let i = 0; i < toks.length; i++) {
       const t = toks[i]; out += t.v;
@@ -694,9 +1059,64 @@ addEventListener('error',function(e){P('error',[(e.message||'Error')+(e.lineno&&
     }
     return out;
   };
+  /* Loop guard with a real parser: acorn finds every for / for-in / for-of / while / do-while loop (with or
+     without braces) and every function body, and a cheap __mmG(id) call is inserted at the start of each.
+     __mmG throws once the page has been busy for more than 3 s without a break (see captureScript). Nothing is
+     inserted on new lines, so line numbers in error messages stay right. catch blocks re-throw the guard's
+     error so a try/catch inside an endless loop cannot swallow it. */
+  let ACORN = null; D.useAcorn = a => { ACORN = a; };
+  D.guardCode = (code, o = {}) => {
+    if (!ACORN) return { code: D.guardLoops(code), how: 'tokens' };
+    let ast;
+    const base = { ecmaVersion: 'latest', allowHashBang: true, allowAwaitOutsideFunction: true, allowReturnOutsideFunction: true, allowImportExportEverywhere: true };
+    base.locations = true;
+    try { ast = ACORN.parse(code, Object.assign({ sourceType: o.module ? 'module' : 'script' }, base)); }
+    catch (e) { try { ast = ACORN.parse(code, Object.assign({ sourceType: o.module ? 'script' : 'module' }, base)); } catch { return { code: D.guardLoops(code), how: 'tokens', error: e }; } }
+    const ins = []; let seq = 0; const L = o.labels || [], id0 = L.length;
+    const gid = node => { L.push((o.prefix || 'line ') + (node.loc.start.line + (o.lineBase || 0))); return L.length - 1; };
+    const open = (pos, text) => ins.push({ pos, text, close: false, seq: seq++ });
+    const close = (pos, text) => ins.push({ pos, text, close: true, seq: seq++ });
+    const LOOPS = new Set(['ForStatement', 'ForInStatement', 'ForOfStatement', 'WhileStatement', 'DoWhileStatement']);
+    const FUNCS = new Set(['FunctionDeclaration', 'FunctionExpression', 'ArrowFunctionExpression']);
+    const guardBody = (body, g) => {
+      if (body.type === 'BlockStatement') {
+        const dirs = body.body.filter((s, k) => s.directive != null && body.body.slice(0, k).every(x => x.directive != null));
+        open(dirs.length ? dirs[dirs.length - 1].end : body.start + 1, g);
+      } else { open(body.start, '{' + g); close(body.end, '}'); }
+    };
+    const walk = node => {
+      if (!node || typeof node.type !== 'string') return;
+      if (LOOPS.has(node.type)) guardBody(node.body, `__mmG(${gid(node)});`);
+      else if (FUNCS.has(node.type) && !node.generator) {
+        if (node.body.type === 'BlockStatement') guardBody(node.body, `__mmG(${gid(node)});`);
+        else { open(node.body.start, `(__mmG(${gid(node)}),`); close(node.body.end, ')'); }
+      } else if (node.type === 'CatchClause') {
+        if (!node.param) { open(node.body.start, '(__mmE)'); open(node.body.start + 1, '__mmC(__mmE);'); }
+        else if (node.param.type === 'Identifier') open(node.body.start + 1, `__mmC(${node.param.name});`);
+      }
+      for (const k in node) {
+        if (k === 'type' || k === 'start' || k === 'end' || k === 'loc') continue;
+        const v = node[k];
+        if (Array.isArray(v)) v.forEach(walk); else if (v && typeof v.type === 'string') walk(v);
+      }
+    };
+    walk(ast);
+    ins.sort((a, b) => a.pos - b.pos || (a.close === b.close ? (a.close ? b.seq - a.seq : a.seq - b.seq) : (a.close ? -1 : 1)));
+    let out = '', last = 0;
+    for (const x of ins) { out += code.slice(last, x.pos) + x.text; last = x.pos; }
+    return { code: out + code.slice(last), how: 'parser', count: L.length - id0, labels: L };
+  };
+  const guardHtmlScripts = (html, labels) => html.replace(/(<script\b([^>]*)>)([\s\S]*?)(<\/script\s*>)/gi, (m, op, attrs, body, cl, off) => {
+    if (/\bsrc\s*=/i.test(attrs)) return m; const ty = (/\btype\s*=\s*["']?([^"'\s>]*)/i.exec(attrs) || [])[1] || '';
+    if (!JS_TYPES.test(ty)) return m;
+    const lineBase = html.slice(0, off + op.length).split('\n').length - 1;
+    return op + D.guardCode(body, { module: /module/i.test(ty), labels, prefix: 'HTML line ', lineBase }).code + cl;
+  });
   const buildDoc = (html, css, js, token, opts = {}) => {
-    const guarded = opts.guard === false ? js : D.guardLoops(js);
-    const head = `<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="${CSP}"><meta name="viewport" content="width=device-width,initial-scale=1"><script>${captureScript(token)}<\/script>${css ? `<style>${css}</style>` : ''}`;
+    const labels = [];
+    const guarded = opts.guard === false ? js : D.guardCode(js, { module: opts.module, labels, prefix: opts.jsLabel || 'line ' }).code;
+    if (opts.guard !== false) html = guardHtmlScripts(html, labels);
+    const head = `<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="${CSP}"><meta name="viewport" content="width=device-width,initial-scale=1"><script>${captureScript(token)}${labels.length ? ';window.__mmL=' + JSON.stringify(labels).replace(/</g, '\\u003c') + ';' : ''}<\/script>${css ? `<style>${css}</style>` : ''}`;
     let doc;
     if (/<html[\s>]/i.test(html) || /<!doctype/i.test(html)) {
       doc = /<head[^>]*>/i.test(html) ? html.replace(/<head[^>]*>/i, m => m + head) : html.replace(/<html[^>]*>/i, m => m + '<head>' + head + '</head>');
@@ -722,7 +1142,8 @@ addEventListener('error',function(e){P('error',[(e.message||'Error')+(e.lineno&&
       ['Grid layout', '<div class="grid">\n  <header>Header</header>\n  <nav>Menu</nav>\n  <main>Main content</main>\n  <footer>Footer</footer>\n</div>', '.grid {\n  display: grid;\n  grid-template: "head head" 60px "nav main" 1fr "foot foot" 50px / 140px 1fr;\n  gap: 8px;\n  height: 90vh;\n  font: 600 18px system-ui;\n}\n.grid > * { border-radius: 10px; padding: 12px; background: #f3ecff; }\nheader { grid-area: head; background: #fcc005; }\nnav { grid-area: nav; }\nmain { grid-area: main; }\nfooter { grid-area: foot; background: #02bbb0; }'],
       ['Animation', '<div class="star">⭐</div>', 'body { display: grid; place-items: center; height: 90vh; background: #1f0341; }\n.star {\n  font-size: 80px;\n  animation: spin 2s ease-in-out infinite alternate;\n}\n@keyframes spin {\n  from { transform: rotate(0) scale(1); }\n  to { transform: rotate(360deg) scale(1.4); filter: drop-shadow(0 0 20px gold); }\n}']],
   };
-  D.playground = (root, h, opts) => {
+  D.playground = async (root, h, opts) => {
+    if (opts.mode !== 'css') D.useAcorn(await D.acornLib());
     const css = opts.mode === 'css'; const KEY = 'mm-dev-play-' + opts.mode;
     const ed = { html: D.editor({ rows: 14 }), css: D.editor({ rows: 14 }), js: D.editor({ rows: 14 }) };
     const ex = EXAMPLES[css ? 'css' : 'full'];
@@ -740,7 +1161,7 @@ addEventListener('error',function(e){P('error',[(e.message||'Error')+(e.lineno&&
     const run = () => {
       token = Math.random().toString(36).slice(2); con.innerHTML = '';
       frame = el('iframe', { class: 'dv-frame', sandbox: 'allow-scripts allow-modals', title: 'Preview', referrerpolicy: 'no-referrer' });
-      frame.srcdoc = buildDoc(ed.html.value, ed.css.value, css ? '' : ed.js.value, token);
+      frame.srcdoc = buildDoc(ed.html.value, ed.css.value, css ? '' : ed.js.value, token, { jsLabel: 'JavaScript line ' });
       frameBox.innerHTML = ''; frameBox.append(frame);
       try { localStorage.setItem(KEY, JSON.stringify({ html: ed.html.value, css: ed.css.value, js: ed.js.value })); } catch { }
     };
@@ -760,7 +1181,8 @@ addEventListener('error',function(e){P('error',[(e.message||'Error')+(e.lineno&&
     ['Classes', 'class Pet {\n  constructor(name, sound) { this.name = name; this.sound = sound; }\n  speak() { return `${this.name} says ${this.sound}!`; }\n}\nconst pets = [new Pet("Rex", "woof"), new Pet("Tom", "meow")];\npets.forEach(p => console.log(p.speak()));\nconsole.log(pets);'],
     ['Error handling', 'function divide(a, b) {\n  if (b === 0) throw new Error("Cannot divide by zero");\n  return a / b;\n}\ntry {\n  console.log(divide(10, 2));\n  console.log(divide(1, 0));\n} catch (e) {\n  console.error(e);\n}\nundefinedFunction(); // an uncaught error shows with its line'],
     ['Infinite loop (safe!)', '// This loop never ends, but the playground stops it after 3 seconds.\nlet n = 0;\nwhile (true) {\n  n++;\n}']];
-  D.jsPlayground = (root, h) => {
+  D.jsPlayground = async (root, h) => {
+    const acorn = await D.acornLib(); D.useAcorn(acorn);
     const KEY = 'mm-dev-play-js'; const ed = D.editor({ rows: 18 });
     ed.value = localStorage.getItem(KEY) || JS_EXAMPLES[0][1];
     const con = consoleView(h); let frame = null, token = '';
@@ -783,7 +1205,7 @@ addEventListener('error',function(e){P('error',[(e.message||'Error')+(e.lineno&&
     exSel.onchange = () => { if (exSel.value === '') return; ed.value = JS_EXAMPLES[+exSel.value][1]; exSel.value = ''; run(); };
     root.append(h.row(h.btn('▶ Run (Ctrl+Enter)', run, 'primary'), h.btn('⏹ Stop', stop), h.btn('🧹 Clear console', () => (con.innerHTML = '')), exSel, stat),
       h.grid(h.field('JavaScript', ed), h.field('Console', con)), showPage, frameBox,
-      h.note('🔒 Runs in a sandboxed frame with no network access (fetch and imports from the web are blocked). Top-level await works. Loops that run longer than 3 seconds are stopped automatically.'));
+      h.note('🔒 Runs in a sandboxed frame with no network access (fetch and imports from the web are blocked). Top-level await works. ' + (acorn ? 'Every loop (with or without { }) and every function is watched: anything that keeps the page busy for over 3 seconds is stopped and its line is shown.' : 'Loops written with { } that run longer than 3 seconds are stopped automatically.')));
     run();
     return () => window.removeEventListener('message', onMsg);
   };
@@ -802,7 +1224,7 @@ addEventListener('error',function(e){P('error',[(e.message||'Error')+(e.lineno&&
   const CODE_SAMPLE = '// 🪄 Make some magic\nfunction castSpell(name, power = 3) {\n  const sparkles = "✨".repeat(power);\n  return `${sparkles} ${name.toUpperCase()}! ${sparkles}`;\n}\n\nconst spells = ["lumos", "accio", "wingardium"];\nfor (const s of spells) {\n  console.log(castSpell(s, 2));\n}';
   D.codeImageTool = (root, h) => {
     const code = D.editor({ rows: 12 }); code.value = CODE_SAMPLE;
-    const lang = h.select([['auto', 'Auto-detect'], ['js', 'JavaScript'], ['ts', 'TypeScript'], ['py', 'Python'], ['html', 'HTML / XML'], ['css', 'CSS'], ['json', 'JSON'], ['sql', 'SQL'], ['sh', 'Bash / shell'], ['plain', 'Plain text']], 'auto');
+    const lang = h.select([['auto', 'Auto-detect'], ...D.HL_LANGS, ['plain', 'Plain text']], 'auto');
     const theme = h.select(Object.keys(THEMES), 'Midnight Purple'), bg = h.select(Object.keys(BGS), 'Magic');
     const chrome = h.select([['mac', 'macOS dots'], ['win', 'Windows'], ['none', 'No title bar']], 'mac');
     const title = h.input({ value: 'magic.js', placeholder: 'file name or title' });
