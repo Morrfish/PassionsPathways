@@ -6,6 +6,10 @@ export const STYLE_WORDS = {
   basics: 'clean professional manga', shonen: 'bold dynamic shōnen action manga, heavy blacks and confident G-pen lines',
   shojo: 'delicate shōjo manga, fine maru-pen lines, flowing hair', seinen: 'gritty seinen manga, scratchy dip-pen lines and crosshatching',
   gekiga: 'dramatic gekiga manga with swelling brush lines', chibi: 'cute chibi manga with round even lines',
+  horror: 'dark horror manga, trembling lines, deep shadows, eerie stipple and gloom', josei: 'gentle josei slice-of-life manga, calm fine lines and soft tones',
+  fantasy: 'epic fantasy isekai manga, magic effects, flowing capes and detailed armor', mecha: 'precise mecha sci-fi manga, ruler-straight tech-pen lines and panel details',
+  sports: 'energetic sports manga, motion streaks, sweat and dynamic poses', gag: 'comedic gag manga, bouncy simple lines and exaggerated expressions',
+  textures: 'richly textured manga background art', effects: 'manga with dramatic effects, impact bursts and emotion symbols',
   webtoon: 'clean digital webtoon line art', tones: 'classic manga with screentone shading', mine: 'clean professional manga',
 };
 export const AI_PRESETS = [

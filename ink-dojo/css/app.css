@@ -80,6 +80,17 @@ input[type=checkbox]{accent-color:var(--acc);width:17px;height:17px;vertical-ali
 #packs{display:flex;flex-wrap:wrap;gap:4px}
 #packs button{padding:4px 8px;min-height:30px;font-size:12.5px}
 #packBlurb{color:var(--dim);font-size:12.5px;margin:8px 2px}
+#packGuide{margin-top:5px;font-size:12px;padding:3px 8px;border-color:var(--gold);color:var(--gold)}
+dialog.wide{width:min(980px,96vw);max-width:96vw}
+.guidePacks{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:8px}
+.guidePacks button{font-size:12px;padding:3px 7px}
+.guidePacks button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.guideAbout{margin:6px 0}.guideTip{margin:4px 0 10px;color:var(--gold);font-size:13px}
+.guideGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:8px;max-height:58vh;overflow-y:auto}
+.gItem{display:flex;gap:8px;align-items:center;background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:6px}
+.gItem canvas{background:#fff;border-radius:5px;width:150px;height:45px;flex:none}
+.gItem div{flex:1;font-size:12.5px;line-height:1.3}.gItem small{display:block;color:var(--gold);font-size:11px}.gItem span{display:block;color:var(--dim);font-size:11.5px}
+.gItem button{flex:none;font-size:12px;padding:3px 9px}
 #brushList{display:flex;flex-direction:column;gap:5px;overflow-y:auto;flex:1;min-height:120px}
 .brush{display:flex;align-items:center;gap:8px;background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:5px 7px;cursor:pointer;text-align:left}
 .brush.on{background:#3a2228;color:var(--text);border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}

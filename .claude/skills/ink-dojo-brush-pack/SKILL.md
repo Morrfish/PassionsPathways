@@ -17,7 +17,7 @@ Ink Dojo lives in `ink-dojo/` of `morrfish/passionspathways`. Brushes are plain 
    fills, erasers and straight-line brushes.
 4. Map the pack's style words in `STYLE_WORDS` in `ink-dojo/js/ai.js` so the AI tab can use it.
 5. If you add a new tip shape, draw it in `drawTip()` (128 px black mask on transparent) and add
-   its name to the `tips` list in `brushEditor()` in `ink-dojo/js/app.js`.
+   its name to `TIP_NAMES` in `ink-dojo/js/brushes.js`.
 6. Update the brush pack list in `ink-dojo/README.md`.
 
 ## How the look comes from the numbers

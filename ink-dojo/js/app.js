@@ -1,5 +1,5 @@
 // Ink Dojo — manga inking studio. Main app: view, pen input, tools, panels, pages and files.
-import {PACKS, allBrushes, toneTile} from './brushes.js';
+import {PACKS, allBrushes, toneTile, TIP_NAMES} from './brushes.js';
 import {BLENDS, ROLES, uid, makeCanvas, scratch, newLayer, newDoc, activeLayer, layerIndex, compositeLayers, flatten, History, editPixels, cloneCanvas, contentBounds} from './engine.js';
 import {Stroke, InkMagnet, focusLines, speedLines, floodMask} from './stroke.js';
 import {DB, savePage, loadPage, readAnyFile, writePSD, writeORA, exportProject, importProject, exportPageStudio, flatFromRecord, canvasBlob, download, slug, OPEN_ACCEPT, thumbOf} from './files.js';
@@ -219,7 +219,7 @@ function brushPreview(b, c){
   if (previewCache.has(key)){ c.getContext('2d').drawImage(previewCache.get(key), 0, 0); return; }
   const layer = {id: 'p', canvas: makeCanvas(W, H), alphaLock: false};
   if (b.tool === 'erase' || /^#f/i.test(b.color || '')){ const g = layer.canvas.getContext('2d'); g.fillStyle = '#333'; g.fillRect(0, 0, W, H); }
-  const scale = Math.min(1, (b.tone || b.halftone ? 54 : b.tip && b.tip !== 'round' ? 34 : 18)/b.size);
+  const scale = Math.min(1, (b.tone || b.halftone ? 54 : b.spacing >= 1 ? 50 : b.tip && b.tip !== 'round' ? 34 : 18)/b.size);
   const s = new Stroke({doc: {w: W, h: H}, layer, brush: b, color: '#000000', sizeScale: scale, opacityScale: 1, zoom: 1, stabilizeLevel: 0,
     magnet: null, ruler: null, symmetry: null, cleanOnLift: false, pointerType: 'pen'}, makeCanvas(W, H), makeCanvas(W, H));
   const pts = [];
@@ -232,7 +232,8 @@ function brushPreview(b, c){
 function renderBrushes(){
   $('#packs').innerHTML = PACKS.map(p => `<button data-pack="${p.id}" class="${p.id === SET.pack ? 'on' : ''}" title="${esc(p.blurb)}">${p.icon} ${esc(p.name)}</button>`).join('');
   const pack = PACKS.find(p => p.id === SET.pack) || PACKS[0];
-  $('#packBlurb').textContent = pack.blurb + (pack.id === 'mine' && !BRUSHES.some(b => b.pack === 'mine') ? ' — none yet. Use ⚙ Edit brush → Save as my brush.' : '');
+  $('#packBlurb').innerHTML = esc(pack.blurb + (pack.id === 'mine' && !BRUSHES.some(b => b.pack === 'mine') ? ' — none yet. Use ⚙ Edit brush → Save as my brush.' : '')) +
+    ` <button type="button" id="packGuide" title="See every brush in this pack drawn out, with what each one is for">📖 Guide &amp; examples</button>`;
   const list = BRUSHES.filter(b => b.pack === SET.pack), cur = currentBrush().id;
   $('#brushList').innerHTML = list.map(b => {
     const slot = SET.favorites.indexOf(b.id);
@@ -241,6 +242,26 @@ function renderBrushes(){
   $$('#brushList .brush').forEach(el => brushPreview(brushById(el.dataset.brush), el.querySelector('canvas')));
 }
 $('#packs').onclick = e => { const b = e.target.closest('[data-pack]'); if (!b) return; SET.pack = b.dataset.pack; saveSettings(); renderBrushes(); };
+$('#packBlurb').onclick = e => { if (e.target.closest('#packGuide')) packGuide(SET.pack); };
+function packGuide(id){
+  const pack = PACKS.find(p => p.id === id) || PACKS[0], list = BRUSHES.filter(b => b.pack === pack.id);
+  const kind = b => b.tool === 'erase' ? 'Eraser' : b.tone ? 'Screentone / pattern' : b.halftone ? 'Tone airbrush' : b.straight ? 'Straight line' : b.spacing >= 1 ? 'Stamp / effect' : b.magnet ? 'Inking pen · follows the sketch 🧲' : 'Brush';
+  const html = `<div class="guidePacks">${PACKS.map(p => `<button type="button" data-gp="${p.id}" class="${p.id === pack.id ? 'on' : ''}">${p.icon} ${esc(p.name)}</button>`).join('')}</div>
+    <p class="guideAbout"><b>${pack.icon} ${esc(pack.name)}</b> — ${esc(pack.about || pack.blurb)}</p>
+    ${pack.tips ? `<p class="guideTip">💡 ${esc(pack.tips)}</p>` : ''}
+    <div class="guideGrid">${list.map(b => `<div class="gItem"><canvas data-gb="${b.id}" width="240" height="72"></canvas>
+      <div><b>${esc(b.name)}</b><small>${kind(b)}</small>${b.desc ? `<span>${esc(b.desc)}</span>` : ''}</div>
+      <button type="button" data-use="${b.id}">Use</button></div>`).join('') || '<p>No brushes here yet.</p>'}</div>`;
+  sheet(`Brush guide — ${pack.name}`, html, d => {
+    d.querySelectorAll('canvas[data-gb]').forEach(c => brushPreview(brushById(c.dataset.gb), c));
+    $('#dlgForm').onclick = e => {
+      const gp = e.target.closest('[data-gp]'); if (gp){ e.preventDefault(); packGuide(gp.dataset.gp); return; }
+      const u = e.target.closest('[data-use]'); if (u){ e.preventDefault(); SET.pack = pack.id; saveSettings(); selectBrush(u.dataset.use); renderBrushes(); d.close(); }
+    };
+  });
+  $('#dlg').classList.add('wide');
+  const d = $('#dlg'), prev = d.onclose; d.onclose = () => { d.classList.remove('wide'); prev?.(); };
+}
 $('#brushList').onclick = e => { const b = e.target.closest('[data-brush]'); if (b) selectBrush(b.dataset.brush); };
 $('#brushList').oncontextmenu = e => {
   const b = e.target.closest('[data-brush]'); if (!b) return; e.preventDefault();
@@ -898,7 +919,7 @@ function ask(title, html, read, okLabel = 'OK'){
 function resetDlg(){ const f = $('#dlgForm'); f.onclick = f.oninput = f.onchange = null; $('#dlg').returnValue = ''; }
 function sheet(title, html, wire){
   const d = $('#dlg'); resetDlg(); $('#dlgForm').innerHTML = `<h2>${esc(title)}</h2>${html}<div class="acts"><button value="close">Close</button></div>`;
-  d.onclose = null; d.showModal(); wire?.(d);
+  d.onclose = null; if (!d.open) d.showModal(); wire?.(d);
 }
 
 // ------------------------------------------------------------------ brush editor + sharing
@@ -907,7 +928,7 @@ function brushEditor(){
   const F = [['size', 'Size (px)', .5, 300, .5], ['minSize', 'Thinnest at light pressure', 0, 1, .01], ['curve', 'Pressure curve (low = bolds up fast)', .3, 3, .05],
     ['opacity', 'Opacity', .05, 1, .05], ['flow', 'Flow (build-up)', .02, 1, .01], ['spacing', 'Spacing', .02, 3, .01],
     ['taperIn', 'Taper start (px)', 0, 200, 1], ['taperOut', 'Taper end (px)', 0, 300, 1], ['jitterSize', 'Size jitter', 0, 1, .05], ['jitterAngle', 'Angle jitter', 0, 1, .05], ['scatter', 'Scatter', 0, 3, .05]];
-  const tips = ['round', 'soft', 'grain', 'pencil', 'bristle', 'chisel', 'splatter', 'star', 'sparkle', 'heart', 'flower'];
+  const tips = TIP_NAMES;
   const html = `<canvas id="bpPreview" width="480" height="144"></canvas>
     <label>Name<input type="text" id="beName" value="${esc(b.name)}"></label>
     <div class="grid2">${F.map(([k, l, a, z, s]) => `<label>${l} <span><input type="range" data-k="${k}" min="${a}" max="${z}" step="${s}" value="${b[k] ?? 0}"> <output>${b[k] ?? 0}</output></span></label>`).join('')}

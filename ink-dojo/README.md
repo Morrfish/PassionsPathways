@@ -24,13 +24,26 @@ back up or to send a whole project to your drawing partner.
 - **📐 Perspective ruler**: place up to 3 vanishing points; lines snap toward them (and level/upright).
 - **⟷ Mirror**, **⇋ Flip view** to check the drawing, and **`** to hide the sketch.
 
-## Brush packs
-Basics, Shōnen Action (G-pen, kabura, brush pen, speed line, impact splatter), Shōjo Romance
-(maru pen, saji, hair strand, sparkles, flower bokeh, soft glow tone), Seinen Grit (scratchy dip
-pen, dry brush, crosshatch, ink wash, grit noise), Gekiga Classic (fude, sumi chisel, heavy contour),
-Chibi & Kodomo (mono line, bubbly outline, star and heart stamps), Webtoon Clean (tech pen, liner,
-cel shade, airbrush) and Screentones (dot 10–60%, line, diagonal, crosshatch, sand, and a gradient
-airbrush that turns into real halftone dots when you lift).
+## Brush packs (160+ brushes)
+Divided by the kind of manga. In the Brushes tab, **📖 Guide & examples** draws every brush in a
+pack with what it is for, and a **Use** button.
+
+- **Basics** — inking pen, white-out, black fill, erasers, sketch pencil
+- **Shōnen Action** — G-pen, kabura, brush pen, speed line, impact burst, ground crack, lightning, energy aura, battle dust
+- **Shōjo Romance** — maru pen, saji, hair strand, eyelash pen, sparkles, eye shine, falling petals, bubbles, flower bokeh, lace and heart tones
+- **Seinen Grit** — scratchy dip pen, dry brush, hatching, crosshatch, stipple, charcoal, ink wash, blood splatter
+- **Gekiga Classic** — fude, sumi chisel, rough sumi brush, heavy contour, ink drip, sumi splash
+- **Horror** — shiver line, gloom lines, dripping ink, creeping cracks, dark stipple, veins, dread tone
+- **Josei & Slice of Life** — fine liner, soft pencil tone, plant leaves, window light, gingham tone
+- **Fantasy & Isekai** — magic sparkle and glow, flames, feathers, puffy clouds, rune circle, star field, dragon-scale tone
+- **Mecha & Sci-fi** — tech pens, straight panel lines, rivets, laser beam, grid and metal tones
+- **Sports** — motion streak, sweat drops, kicked-up dust, speed-blur tone, hit spark, swish arc
+- **Gag & Yonkoma** — bouncy marker, sweat drop, anger vein, dizzy swirl, blush lines, dust puff, music notes, gloom cloud
+- **Chibi & Kodomo** — mono line, bubbly outline, round marker, star/heart stamps, twinkles, star pattern tone
+- **Webtoon Clean** — lineart S/L, tech pen, cel shade, airbrush, glow, flat fill
+- **Screentones** — dot tones 5–80%, white dots, lines, vertical lines, diagonal, crosshatch, grid, checks, waves, brick, scales, stars, hearts, flowers, sand, and a gradient airbrush that turns into real halftone dots
+- **Textures** — wood grain, brick wall, scales, fabric weave, grass, fur, rocks, clouds, smoke, rain, snow, stipple, charcoal, leaves, water ripples
+- **Effects & Emotions** — impact burst, big sparkle, light rays, lightning, petals, bubbles, sweat, anger vein, blush, gloom, swirl, hearts, music notes, fire, smoke, crack
 
 Any brush can be changed with **⚙ Edit brush** and saved to **My Brushes**. **⇅ Share brushes**
 exports/imports them as a small `.json` file. Right-click a brush to put it on a quick slot (1–9).
