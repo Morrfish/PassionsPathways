@@ -1,0 +1,8 @@
+{
+  "appId": "org.passionspathways.mindreader",
+  "appName": "The Mind Reader 20",
+  "webDir": "www",
+  "android": {
+    "backgroundColor": "#120b33"
+  }
+}

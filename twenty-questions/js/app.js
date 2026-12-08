@@ -11,6 +11,10 @@
   var game = null;           // current TQ.Game
   var currentQ = null;       // key of the question on screen
   var lastGuess = null;
+  var lastAnswer = null;
+  // The Mind Reader's animated face on each screen.
+  var R = {};
+  ['ready', 'ask', 'guess', 'win', 'lose'].forEach(function (k) { R[k] = new window.MindReader($('reader-' + k)); });
   var endGuesses = 0;
 
   // ---------- saved data ----------
@@ -126,10 +130,11 @@
   function pickCategory(c) {
     cat = c;
     setTheme(c);
-    $('ready-icon').textContent = c.icon;
     $('ready-title').textContent = 'Think of a ' + c.thing + '…';
     $('ready-blurb').textContent = c.blurb || '';
     show('ready');
+    R.ready.mood('smile');
+    R.ready.talk($('ready-title').textContent + ' ' + (c.blurb || ''));
   }
 
   // ---------- playing ----------
@@ -137,8 +142,9 @@
     game = new TQ.Game(cat, learned(cat));
     endGuesses = 0;
     ['ask-cat', 'guess-cat'].forEach(function (id) { $(id).textContent = cat.icon + ' ' + cat.name; });
-    $('ask-icon').textContent = cat.icon;
     $('guess-icon').textContent = cat.icon;
+    lastAnswer = null;
+    R.ask.mood('smile');
     renderProgress();
     step();
   }
@@ -164,6 +170,17 @@
     $('btn-undo').style.visibility = game.questionCount() ? 'visible' : 'hidden';
     renderProgress();
     show('ask');
+    // Her face follows how sure she is.
+    var top = game.ranked()[0];
+    R.ask.mood(lastAnswer === 'unknown' ? 'hmm' : top && top.p > 0.45 ? 'grin' : top && top.p < 0.05 && n > 6 ? 'calm' : 'smile');
+    var text = cat.questions[currentQ];
+    if (lastAnswer) {
+      // eyes shut to "read your mind", then ask
+      R.ask.think();
+      setTimeout(function () { if (currentQ === key) R.ask.talk(text); }, 480);
+    } else {
+      R.ask.talk(text);
+    }
   }
 
   function renderProgress() {
@@ -178,8 +195,7 @@
     if (!game || !currentQ || !$('screen-ask').classList.contains('active')) return;
     game.answer(currentQ, TQ.ANSWERS[a]);
     currentQ = null;
-    var orb = document.querySelector('#screen-ask .orb');
-    orb.classList.remove('spin'); void orb.offsetWidth; orb.classList.add('spin');
+    lastAnswer = a;
     step();
   }
 
@@ -192,6 +208,8 @@
     $('guess-name').textContent = lastGuess.name;
     showPortrait($('guess-pic'), lastGuess.name);
     show('guess');
+    R.guess.mood(game.guesses ? 'hmm' : 'grin');
+    R.guess.talk($('guess-lead').textContent);
   }
 
   function guessRight() {
@@ -206,6 +224,8 @@
       (game.guesses ? ' and ' + (game.guesses + 1) + ' guesses.' : '!');
     confetti();
     show('win');
+    R.win.mood('wink');
+    R.win.talk('I read your mind!');
   }
 
   function guessWrong() {
@@ -235,6 +255,8 @@
     if (close.length) bits.push('<p>I was also wondering about:</p><div class="thumbs">' + close.join('') + '</div>');
     $('closest').innerHTML = bits.join('');
     show('lose');
+    R.lose.mood('shock');
+    setTimeout(function () { R.lose.mood('ah'); R.lose.talk('You stumped me! Who were you thinking of?'); }, 1400);
     setTimeout(function () { $('teach-input').focus(); }, 50);
   }
 
@@ -275,6 +297,8 @@
       msg.textContent = 'Thanks! ' + name + ' is new to me. I\'ll remember them next time.';
     }
     msg.hidden = false;
+    R.lose.mood('smile');
+    R.lose.talk(msg.textContent);
     $('teach-form').hidden = true;
   }
 
@@ -287,6 +311,7 @@
     if (!game || !game.questionCount()) return;
     // Put the undone question back on screen.
     var a = game.undo();
+    lastAnswer = null;
     showQuestion(a.q);
   }
 

@@ -2,7 +2,7 @@
 
 Think of a character and the game tries to guess it in 20 yes/no questions. Open `index.html`: no install, works offline, on a computer or a phone.
 
-Categories: Pokémon, Skylanders, Disney, Pixar, Marvel Heroes, Marvel Villains, DC Heroes, DC Villains.
+Categories: Pokémon, Skylanders, Disney, Pixar, Marvel Heroes, Marvel Villains, DC Heroes, DC Villains, Harry Potter.
 
 ## How it plays
 
@@ -70,3 +70,10 @@ To fix a wrong picture, add the character to `tools/image-overrides.json` with a
 - `pics/`, `data/pictures.js`: saved pictures (made by `tools/save-pictures.py`).
 - `data/images.js`: where each picture came from (made by `tools/find-images.js`; fixes go in `tools/image-overrides.json`).
 - `tools/validate.js`: the checker.
+
+## Android app
+
+`mobile/` wraps the game as an Android app (Capacitor). The GitHub workflow `.github/workflows/mind-reader-android.yml` builds it whenever `twenty-questions/` changes on `main`, and publishes the APK to the release `mind-reader-apk`:
+https://github.com/Morrfish/PassionsPathways/releases/download/mind-reader-apk/MindReader20.apk
+
+The app's icon and splash screen (`mobile/assets/`) are made from the logo. It is signed with `mobile/debug.keystore`, a test key, so each new build installs over the last one.

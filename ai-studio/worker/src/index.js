@@ -555,6 +555,23 @@ export function tooBigNow(row, s) {
 }
 
 // Teacher's "Run again" for a build that stopped: same prompt, same model, on the student's app, paid by the teacher.
+// Teacher builds an app for a student (for example, one who missed a prompt): a new app in the
+// student's account, same as if they had built it, but charged to the teacher.
+async function buildFor(req, env, ctx, s) {
+  const b = await body(req);
+  const student = await env.DB.prepare("SELECT * FROM users WHERE email = ? AND role = 'student'").bind(String(b.email || '')).first();
+  if (!student) throw new HttpError(404, 'Pick a student.');
+  const prompt = String(b.prompt || '').trim();
+  if (prompt.length < 5) throw new HttpError(400, 'Type the prompt to build.');
+  const nick = MODELS[b.model] ? b.model : 'haiku';
+  const pid = id('p'), now = Date.now();
+  const title = String(b.title || '').trim().slice(0, 80) || FREE_TITLE;
+  await env.DB.prepare('INSERT INTO projects (id, email, title, template_id, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?)')
+    .bind(pid, student.email, title, 'free', now, now).run();
+  return generate(null, env, ctx, student, s, { rerun: true, body: { project_id: pid, prompt, model: nick, images: [] } });
+}
+const FREE_TITLE = 'Start from my own idea'; // the free template's name, so the app takes Claude's name for it
+
 async function rerun(usageId, env, ctx, s) {
   await sweepStale(env);
   const row = await env.DB.prepare('SELECT * FROM usage WHERE id = ?').bind(usageId).first();
@@ -653,7 +670,7 @@ async function generate(req, env, ctx, me, s, opts = {}) {
     let result = { model: modelId, usage: {}, credits: 0 };
     let usageId = uid;
     try {
-      send('start', { model: nick, prompt, mock: useMock(env) });
+      send('start', { model: nick, prompt, mock: useMock(env), project_id: proj.id });
       // Changes are asked for as small edits (cheaper). If the edits don't fit the code,
       // try once more as a full rewrite; the failed try isn't counted against the student.
       let mode = base ? 'edit' : 'full';
@@ -765,6 +782,7 @@ async function admin(p, m, req, url, env, s, ctx) {
   const { day, week } = dayAndWeek(Date.now(), s.timezone);
 
   if ((mt = p.match(/^\/api\/admin\/rerun\/([\w-]+)$/)) && m === 'POST') return rerun(mt[1], env, ctx, s);
+  if (p === '/api/admin/build-for' && m === 'POST') return buildFor(req, env, ctx, s);
   if (p === '/api/admin/overview' && m === 'GET') {
     const totals = await env.DB.prepare(
       `SELECT COALESCE(SUM(CASE WHEN day = ? THEN credits END),0) AS today,

@@ -19,7 +19,8 @@ fs.readdirSync(path.join(dir, 'data')).filter(function (f) { return /\.js$/.test
 
 var WIKI = {
   skylanders: 'skylanders', disney: 'disney', pixar: 'pixar',
-  marvel: 'marvel', 'marvel-villains': 'marvel', dc: 'dc', 'dc-villains': 'dc'
+  marvel: 'marvel', 'marvel-villains': 'marvel', dc: 'dc', 'dc-villains': 'dc',
+  'harry-potter': 'harrypotter'
 };
 var outFile = path.join(dir, 'data/images.js');
 var overridesFile = path.join(__dirname, 'image-overrides.json');

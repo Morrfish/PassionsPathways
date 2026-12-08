@@ -4,6 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>The 12 Frights of Xmas</title>
+<link rel="icon" type="image/png" href="img/favicon.png">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1a060a">
 <meta name="description" content="The 12 Frights of Xmas: a first-person Christmas horror escape. Survive twelve nights in an old candy-striped house, one twisted day of Christmas at a time, starting with Petey and the Fruit Tree.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -22,6 +26,7 @@ button{font:inherit;cursor:pointer;color:inherit;border:0}
 h1{font-family:var(--title);font-weight:400;font-size:clamp(44px,8vw,96px);line-height:.95;margin:0 0 6px;color:#f3e6d0;text-shadow:0 0 18px #c4142b,0 4px 0 #6d0716,0 0 60px #000}
 h1 .red{color:var(--red);text-shadow:0 0 22px #ff3355,0 4px 0 #2a0008}
 h2{font-family:var(--title);font-weight:400;font-size:clamp(30px,5vw,56px);margin:0 0 4px;color:var(--red);text-shadow:0 0 14px #ff3355}
+h1.logo{margin:0 0 2px;line-height:0}h1.logo img{width:min(440px,72vw,52vh);height:auto;filter:drop-shadow(0 0 24px rgba(196,20,43,.55)) drop-shadow(0 6px 10px #000)}
 .sub{opacity:.85;font-size:18px;max-width:640px;margin:6px auto 18px}
 .btn{background:linear-gradient(#e0263f,#8f0b1c);border:3px solid #f4e9d8;border-radius:10px;padding:10px 28px;font-size:22px;margin:6px;box-shadow:0 0 0 3px #8f0b1c,0 6px 20px rgba(0,0,0,.6);transition:transform .08s,filter .1s;letter-spacing:1px}
 .btn:hover{transform:translateY(-2px);filter:brightness(1.15)}
@@ -33,6 +38,11 @@ h2{font-family:var(--title);font-weight:400;font-size:clamp(30px,5vw,56px);margi
 .nights button:not(:disabled):hover{border-color:var(--red);background:#2c0d14}
 .nights button:disabled{opacity:.35;cursor:not-allowed}
 .nights button.done{border-color:#3b7a5c}
+.tlnote{display:block;font-size:11px;color:#ff5a6e;margin-top:3px}
+.btn.tlbtn{background:linear-gradient(#5a0010,#22000a);border-color:#ff5a6e;box-shadow:0 0 0 3px #5a0010,0 0 18px rgba(255,51,85,.5)}
+#intro.tlmode{background:radial-gradient(ellipse at center,rgba(60,0,12,.9),rgba(5,0,2,.96))}
+#intro.tlmode h2{color:#ff2a4a}
+#nickyBar i{background:#ff8fb0}
 .verse{background:rgba(244,233,216,.06);border:2px dashed #6d0716;border-radius:12px;padding:14px 22px;max-width:620px;font-size:17px;line-height:1.55;margin:8px auto 14px}
 .verse .new{color:var(--red);font-size:20px;display:block;text-shadow:0 0 10px #ff3355}
 .verse .old{opacity:.55;display:block;font-size:15px}
@@ -50,8 +60,11 @@ h2{font-family:var(--title);font-weight:400;font-size:clamp(30px,5vw,56px);margi
 .bar i{display:block;height:100%;width:100%;background:var(--gold);transition:width .15s}
 #stamBar i{background:var(--mint)}
 #breathBar i{background:#8fb8ff}
-#msg{position:absolute;left:50%;bottom:20%;transform:translateX(-50%);font-size:22px;text-align:center;text-shadow:0 0 8px #000,0 0 4px #000;opacity:0;transition:opacity .4s;width:90%}
+#msg{position:absolute;left:50%;bottom:27%;transform:translateX(-50%);font-size:22px;text-align:center;text-shadow:0 0 8px #000,0 0 4px #000;opacity:0;transition:opacity .4s;width:90%}
 #msg.show{opacity:1}
+#say{position:absolute;left:50%;bottom:9%;transform:translateX(-50%);max-width:72%;font-size:20px;text-align:center;background:rgba(5,2,4,.7);border:1px solid #5a1520;border-radius:8px;padding:6px 14px;text-shadow:0 0 4px #000}
+#say b{color:#7fe0b8}
+#obj{position:absolute;top:70px;left:18px;font-size:16px;color:#9fd0ff;text-shadow:0 0 6px #000;background:rgba(0,0,0,.4);padding:4px 10px;border-radius:6px}
 #prompt{position:absolute;left:50%;top:58%;transform:translateX(-50%);font-size:18px;background:rgba(0,0,0,.6);padding:4px 12px;border-radius:6px}
 #cross{position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:rgba(244,233,216,.55)}
 #hideView{position:absolute;inset:0;background:
@@ -93,9 +106,12 @@ input[type=range]{accent-color:#c4142b;width:180px}
   <div id="freeze" class="hide">FREEZE!</div>
   <div id="prompt" class="hide"></div>
   <div id="msg"></div>
+  <div id="say" class="hide"></div>
+  <div id="obj" class="hide"></div>
   <div class="bars">
     <div>🔦 Flashlight <div class="bar" id="batBar"><i></i></div></div>
     <div>🏃 Stamina <div class="bar" id="stamBar"><i></i></div></div>
+    <div id="nickyWrap" class="hide">🧒 Nicky <div class="bar" id="nickyBar"><i></i></div></div>
     <div id="breathWrap" class="hide">🫁 Holding breath <div class="bar" id="breathBar"><i></i></div></div>
   </div>
 </div>
@@ -111,7 +127,7 @@ input[type=range]{accent-color:#c4142b;width:180px}
 
 <!-- Title -->
 <div id="title" class="screen stripes">
-  <h1>The <span class="red">12 Frights</span><br>of Xmas</h1>
+  <h1 class="logo"><img src="img/logo.webp" alt="The 12 Frights of Xmas" width="760" height="695"></h1>
   <div style="letter-spacing:3px;opacity:.8;margin-bottom:4px">A Peppermint House Horror</div>
   <div class="sub">The old candy-striped house at the end of Holly Lane has a song stuck in its walls. Every night it sings a new verse, and every verse lets something else in. Survive all twelve nights of Christmas, then escape through the front door.</div>
   <div>
@@ -130,7 +146,7 @@ input[type=range]{accent-color:#c4142b;width:180px}
     <span><kbd>M</kbd></span><span>Sound on / off</span>
     <span><kbd>Esc</kbd></span><span>Pause</span>
   </div>
-  <div class="small">Best with headphones. Batteries 🔋 are scattered around the house. Wardrobes only hide you while you can hold your breath.</div>
+  <div class="small">Best with headphones. Don't camp in one spot: the house notices, and so does everything in it. Batteries 🔋 are scattered around the house. Wardrobes only hide you while you can hold your breath.</div>
 </div>
 
 <!-- Night intro -->
@@ -140,6 +156,9 @@ input[type=range]{accent-color:#c4142b;width:180px}
   <div class="verse" id="introVerse"></div>
   <div class="tip" id="introTip"></div>
   <button class="btn" id="bStart">Enter the House</button>
+  <button class="btn tlbtn hide" id="bStartTL">💔 Play the True Love Version</button>
+  <button class="btn alt hide" id="bStartNormal">Play the normal version</button>
+  <button class="btn alt hide" id="bStartRun">🚪 Skip to the Escape Run</button>
 </div>
 
 <!-- Settings -->
@@ -154,6 +173,7 @@ input[type=range]{accent-color:#c4142b;width:180px}
       <div id="sCodeMsg"></div>
       <div id="sCheats"></div>
     </div>
+    <div class="setrow" style="justify-content:center;flex-wrap:wrap"><button class="btn alt sm" id="bCheatsOff">Turn off all cheats</button><button class="btn sm" id="bResetAll">Reset everything</button></div>
   </div>
   <button class="btn" id="bSetBack">Back</button>
 </div>
@@ -171,6 +191,7 @@ input[type=range]{accent-color:#c4142b;width:180px}
 <div id="dead" class="screen dim hide">
   <h2 id="deadTitle">Caught</h2>
   <div id="gotYou"></div>
+  <button class="btn tlbtn hide" id="bRetryRun">🚪 Try the Escape Run Again</button>
   <button class="btn" id="bRetry">Try the Night Again</button>
   <button class="btn alt" id="bDeadQuit">Title</button>
 </div>
@@ -181,6 +202,7 @@ input[type=range]{accent-color:#c4142b;width:180px}
   <h2 id="dawnTitle">6 AM</h2>
   <div class="sub" id="dawnText"></div>
   <button class="btn" id="bNext">Next Night</button>
+  <button class="btn tlbtn" id="bTL">💔 Play it again: True Love Version</button>
   <button class="btn alt" id="bDawnQuit">Title</button>
 </div>
 
@@ -189,10 +211,11 @@ input[type=range]{accent-color:#c4142b;width:180px}
   <h1>You <span class="red">Escaped</span></h1>
   <div class="sub">Snow. Real snow. The front door of Peppermint House slams behind you and, for the first time in twelve nights, the song stops. Somewhere inside, a small plucked bird starts it up again, very quietly: <i>"On the first night of Christmas..."</i></div>
   <div class="sub" id="winStats"></div>
+  <button class="btn tlbtn hide" id="bWinTL">💔 Night 12: True Love Version</button>
   <button class="btn" id="bWinTitle">Back to Title</button>
 </div>
 
 <script src="js/three.min.js"></script>
-<script src="js/game.js?v=3"></script>
+<script src="js/game.js?v=9"></script>
 </body>
 </html>

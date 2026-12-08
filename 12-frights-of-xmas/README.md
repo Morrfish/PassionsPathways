@@ -1,6 +1,6 @@
 # The 12 Frights of Xmas
 
-A first-person Christmas horror escape set in **Peppermint House**, an old candy-striped house at the end of Holly Lane. Each night the house sings the next verse of a twisted "Twelve Days of Christmas," and the verse lets something new in. Survive each night from 12 AM to 6 AM (about 3 minutes). After the twelfth night, run for the front door.
+A first-person Christmas horror escape set in **Peppermint House**, an old candy-striped house at the end of Holly Lane. Each night the house sings the next verse of a twisted "Twelve Days of Christmas," and the verse lets something new in. Survive each night from 12 AM to 6 AM (about 3 minutes). After the twelfth night, run for the front door, and then through a room for every night you survived.
 
 Open `index.html` in a browser. Nothing to install. Progress saves in the browser, so **Continue** picks up at the last night you unlocked.
 
@@ -35,9 +35,45 @@ On each night you face as many monsters as the night's number.
 | 9 | Nine Ladies Dancing | **Nine Ballerinas Spinning** | When the music box stops, FREEZE. If you move, they all come for you. |
 | 10 | Ten Lords a-Leaping | **Ten Elves a-Leaping** | Leap at you in bursts. The flashlight stuns them. |
 | 11 | Eleven Pipers Piping | **Eleven Peppermint Peepers** | Eyes in the walls. If one sees you it shrieks and Petey comes running. Shine the light in their eyes to close them. |
-| 12 | Twelve Drummers Drumming | **Twelve Tin Soldiers Drumming** | Follow the drums. Survive until 6 AM, then escape through the front door. |
+| 12 | Twelve Drummers Drumming | **Twelve Tin Soldiers Drumming** | Follow the drums. Survive until 6 AM, then make the escape run (below). |
 
 On nights when Petey isn't hunting, he still sits in one of the fruit trees and watches you.
+
+## Nicky (the story)
+- **Night 4:** you meet **Nicky**, a kid who got trapped in the house on a dare, and you have to **protect him** until 6 AM. He follows you, gives tips and warns you about the carolers. The carolers go after him too, and if one stays on him long enough (watch his health bar) they take him and the night is lost. If you hide in a wardrobe, he hides with you. Even if you save him, he is taken on Night 5.
+- **Night 5:** around 2 AM he hears someone humming his name and goes to check. The lights go out, he screams, and all that's left is his frozen hat.
+- **Night 6:** his voice whispers through the walls.
+- **Night 7:** he's back and says he knows the way out: put three snow globes back on the fireplace mantel. The clocks are stopped and the snowmen are "just decorations" until you do. Then he reveals himself as **the Snow King**, the snowmen wake up, and the night begins. When the Snow King spots you, his snowmen move faster, and your flashlight doesn't stop him.
+
+## The escape run (Night 12)
+At 6 AM on Night 12 the front door opens, but it doesn't lead outside. Step through and it slams shut behind you, locking the tin soldiers in the house. Then you have to run back through a room for every night, in order, to reach the real way out:
+
+1. Petey's Orchard (Petey)
+2. The Dollhouse (tattle dolls)
+3. The Chicken Coop (frostbit hens)
+4. The Snowy Street (carolers, with snow falling indoors)
+5. The Golden Gallery (golden grins, almost pitch dark)
+6. The Haunted Parlor (ghosts)
+7. The Snowfield (snowmen, under an open night sky)
+8. The Nutcracker Barracks (nutcrackers)
+9. The Ballet Stage (ballerinas and a giant music box: freeze when it stops)
+10. Santa's Workshop (elves)
+11. The Peppermint Hall (peepers, with Petey waiting for them to scream)
+12. The Frozen Hall: Nicky, the Snow King, stands between you and the daylight. He only freezes while your flashlight is on him, and a tin soldier patrols the hall.
+
+Each room's creatures wake up when you walk in, and they keep chasing you into the next room. Creatures move 15% faster during the run. A few batteries are hidden along the way. If you're caught, **Try the Escape Run Again** starts you back at the first room instead of at 12 AM. Once you've reached the run, the Night 12 intro also has a **Skip to the Escape Run** button.
+
+## Don't camp
+Stay within a few steps of one spot for 20 seconds and the house gives you away: the lights black out, and every creature learns where you are. This repeats every 10 seconds until you move. Creatures also get faster each night.
+
+## 💔 The True Love version
+Survive any night and you unlock its **True Love version**: a harder replay with faster creatures, extra monsters (Night 1 gets a second Petey), darker red-lit rooms and fewer batteries. Start it from the 6 AM screen or from that night on the title screen. Beaten True Love nights get a 💔 on the title screen.
+
+## Settings
+Sound, look speed, cheat codes, **Turn off all cheats**, and **Reset everything** (relocks every night, erases progress and turns off cheats; click twice to confirm).
+
+## Cheat codes (Settings)
+`CANDYCANE` invincible, `NORTHSTAR` unlimited flashlight, `REINDEER` unlimited stamina, `SLEIGHRIDE` unlock every night.
 
 ## Files
 - `index.html`: screens, HUD and styles

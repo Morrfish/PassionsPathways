@@ -9,6 +9,7 @@
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; min-height: 100%; }
+html { background: #120b33; }
 body {
   font-family: "Trebuchet MS", "Segoe UI", system-ui, sans-serif;
   color: var(--text);
@@ -194,3 +195,24 @@ button { font: inherit; }
 .thumb img { width: 64px; height: 64px; object-fit: cover; object-position: top; border-radius: 12px; background: #fff; margin-bottom: 4px; border: 2px solid var(--cat); }
 .credits { text-align: center; font-size: 0.75rem; color: var(--muted); opacity: 0.7; max-width: 640px; margin: 0 auto 20px; padding: 0 16px; }
 .orb[hidden], [hidden] { display: none !important; }
+
+/* logo and the Mind Reader */
+.hero h1 { margin: 0; line-height: 0; }
+.logo { display: block; width: min(80vw, 380px); height: auto; margin: 0 auto 4px; filter: drop-shadow(0 8px 24px rgba(0,0,0,0.45)); animation: float 4s ease-in-out infinite; }
+.reader {
+  width: 180px; aspect-ratio: 240 / 246; margin: 4px auto 6px;
+  background: url(../img/mind-reader-sprite.webp) 0 0 / 1200% 100% no-repeat;
+  filter: drop-shadow(0 0 22px color-mix(in srgb, var(--cat) 65%, transparent));
+}
+#reader-ask { animation: float 3.5s ease-in-out infinite; }
+.reader.small { width: 88px; margin: 0; flex: none; }
+.says { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 4px 0; }
+.bubble {
+  position: relative; background: rgba(255,255,255,0.1); border: 1px solid var(--line); border-radius: 16px;
+  padding: 8px 14px; margin: 0;
+}
+.bubble::before {
+  content: ""; position: absolute; left: -8px; top: 50%; margin-top: -7px;
+  border: 7px solid transparent; border-left: 0; border-right-color: var(--line);
+}
+@media (max-width: 620px) { .reader { width: 140px; } #screen-ask .reader { width: 120px; } }

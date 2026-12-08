@@ -13,7 +13,7 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 /* ================================================================ house map
  # wall  . floor  D doorway  S start  X front door  W wardrobe (hide)
  T fruit tree  Y Christmas tree  F fireplace  t table  c couch  k cabinet */
-const MAP = [
+const HOUSE = [
   '##############################',
   '#........#.......#...........#',
   '#.k....t.#..W....#.....Y.....#',
@@ -35,15 +35,63 @@ const MAP = [
   '#..........................T.#',
   '#.W.......Y..................#',
   '#....................F.......#',
-  '##############X###############',
+  '##########################X###',
 ];
-const ROWS = MAP.length, COLS = MAP[0].length;
+const COLS = HOUSE[0].length;
+
+/* ================================================================ the escape run (night 12, after 6 AM)
+ The front door doesn't lead outside. It leads into a room for every night you survived,
+ and you have to run through all of them to reach the real way out (Z). 'h' is each room's big prop. */
+const RUN_ROW = HOUSE.length;
+const RUN = [
+  { name: 'Petey\'s Orchard', c: [25, 28], r: [22, 26], entry: [26, 21], spawn: [['petey', 1]], props: [[28, 23, 'T'], [26, 25, 'T']],
+    say: 'Rotten fruit trees growing right through the floor. Petey roosts in here. Have your light ready.' },
+  { name: 'The Dollhouse', c: [19, 23], r: [22, 26], entry: [24, 23], spawn: [['doll', 2]], props: [[21, 22, 'h'], [19, 22, 'k'], [23, 26, 'k']],
+    say: 'A nursery full of dolls. Keep them on your screen, and back toward the next door.' },
+  { name: 'The Chicken Coop', c: [13, 17], r: [22, 26], entry: [18, 25], spawn: [['hen', 3]], props: [[15, 22, 'h'], [13, 26, 'h'], [16, 26, 'h']],
+    say: 'Frozen straw and frostbitten hens. They hear everything. Sneak (C).' },
+  { name: 'The Snowy Street', c: [7, 11], r: [22, 26], entry: [12, 23], spawn: [['caroler', 2]], props: [[8, 22, 'h'], [11, 26, 'h']],
+    say: 'Snow is falling inside the house. Somewhere down the street, the carolers start to sing.' },
+  { name: 'The Golden Gallery', c: [1, 5], r: [22, 26], entry: [6, 25], spawn: [['grin', 3]], props: [[1, 22, 'h'], [5, 22, 'h'], [3, 22, 'W']],
+    say: 'Pitch dark, and full of golden grins. Light them up!' },
+  { name: 'The Haunted Parlor', c: [1, 5], r: [28, 32], entry: [2, 27], spawn: [['ghost', 2]], props: [[4, 28, 'h'], [1, 31, 'h'], [3, 32, 'h']],
+    say: 'Sheets over the furniture and wailing in the walls. The ghosts drift right through them. Keep moving.' },
+  { name: 'The Snowfield', c: [7, 11], r: [28, 32], entry: [6, 31], spawn: [['snowman', 3]], props: [[8, 28, 'h'], [10, 32, 'h']],
+    say: 'A field of snow, and snowmen. They only freeze while your LIGHT is on them.' },
+  { name: 'The Nutcracker Barracks', c: [13, 17], r: [28, 32], entry: [12, 29], spawn: [['nutcracker', 2]], props: [[15, 28, 'h'], [14, 32, 'h'], [17, 32, 'h']],
+    say: 'Nutcrackers standing guard. Don\'t let them see you, or run!' },
+  { name: 'The Ballet Stage', c: [19, 23], r: [28, 32], entry: [18, 31], spawn: [['ballerina', 3]], props: [[21, 30, 'h']],
+    say: 'A giant music box is playing. When the music STOPS, FREEZE.' },
+  { name: 'Santa\'s Workshop', c: [25, 28], r: [28, 32], entry: [24, 29], spawn: [['elf', 3]], props: [[25, 31, 't'], [28, 28, 'h'], [28, 31, 'h']],
+    say: 'Jingle bells. The elves are working late. Hold your light on one to stun it.' },
+  { name: 'The Peppermint Hall', c: [25, 28], r: [34, 38], entry: [27, 33], spawn: [['peeper', 4], ['petey', 1]], props: [[28, 38, 'W']],
+    say: 'Eyes in the peppermint walls, and Petey is waiting for them to scream.' },
+  { name: 'The Frozen Hall', c: [1, 23], r: [34, 38], entry: [24, 37], spawn: [['kingRun', 1], ['soldier', 1]], props: [[19, 35, 'Y'], [13, 37, 'Y'], [7, 35, 'Y']],
+    say: null },
+];
+const EXIT_CELL = [2, 39];
+function buildRunRows() {
+  const rows = []; for (let r = RUN_ROW; r <= EXIT_CELL[1]; r++) rows.push(Array(COLS).fill('#'));
+  const set = (c, r, ch) => { rows[r - RUN_ROW][c] = ch; };
+  RUN.forEach((z, i) => {
+    for (let r = z.r[0]; r <= z.r[1]; r++) for (let c = z.c[0]; c <= z.c[1]; c++) set(c, r, '.');
+    z.props.forEach(([c, r, ch]) => set(c, r, ch));
+    if (i > 0) set(z.entry[0], z.entry[1], 'D');
+  });
+  set(EXIT_CELL[0], EXIT_CELL[1], 'Z');
+  return rows.map(a => a.join(''));
+}
+const MAP = HOUSE.concat(buildRunRows());
+const ROWS = MAP.length;
+// which escape-run room a cell belongs to (0 = the house)
+const ZONE = MAP.map((row, r) => row.split('').map((ch, c) => { const i = RUN.findIndex(z => c >= z.c[0] && c <= z.c[1] && r >= z.r[0] && r <= z.r[1]); return i + 1; }));
+const zoneOf = (c, r) => (ZONE[r] && ZONE[r][c]) || 0;
 let grid = MAP.map(r => r.split(''));
 const cellAt = (c, r) => (r < 0 || r >= ROWS || c < 0 || c >= COLS) ? '#' : grid[r][c];
 const WALK = ch => ch === '.' || ch === 'D' || ch === 'S' || ch === 'E';
 const wc = i => i * C + C / 2;
 const tc = v => Math.floor(v / C);
-const OPAQUE = ch => ch === '#' || ch === 'X' || ch === 'W' || ch === 'k';
+const OPAQUE = ch => ch === '#' || ch === 'X' || ch === 'Z' || ch === 'W' || ch === 'k';
 const DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1]];
 
 /* ================================================================ the nights */
@@ -56,7 +104,7 @@ const NIGHTS = [
   { name: 'Three Frostbit Hens', line: 'Three frostbit hens', spawn: [['hen', 3]],
     tip: 'The hens are frozen blind, but they hear everything. Running is loud. Walking is risky. Sneak (C) and they will walk right past you.' },
   { name: 'Four Crawling Carolers', line: 'Four crawling carolers', spawn: [['caroler', 4]],
-    tip: 'The carolers always know where you are, and light does not bother them. They are slow, though. Follow the singing, keep moving, and never get cornered.' },
+    tip: 'You are not alone tonight. Find Nicky and PROTECT him until 6 AM. The carolers will try to take him, and light does not bother them. They are slow, so keep moving and he will keep up with you. If you hide in a wardrobe, he squeezes in with you.' },
   { name: 'Five Golden Grins', line: 'Five golden grins', spawn: [['grin', 5]],
     tip: 'The grins creep closer in the dark and hate the light. Shine your flashlight on one and it flees, but every second of light drains your battery.' },
   { name: 'Six Ghosts a-Wailing', line: 'Six ghosts a-wailing', spawn: [['ghost', 6]],
@@ -72,7 +120,7 @@ const NIGHTS = [
   { name: 'Eleven Peppermint Peepers', line: 'Eleven peppermint peepers', spawn: [['peeper', 11], ['petey', 2]],
     tip: 'Eyes have opened in the candy-striped walls. If a peeper sees you, it shrieks and Petey comes running. Sneak past in the dark, or shine your light in their eyes to make them shut.' },
   { name: 'Twelve Tin Soldiers Drumming', line: 'Twelve tin soldiers drumming', spawn: [['soldier', 12], ['petey', 1]],
-    tip: 'Follow the drums to know where they are. Soldiers march the halls and charge when they see you, and Petey is back. Survive until 6 AM, then the front door opens. RUN for it.' },
+    tip: 'Follow the drums to know where they are. Soldiers march the halls and charge when they see you, and Petey is back. Survive until 6 AM and the front door opens, but it does not lead outside. It leads into a room for every night you survived, and you have to run through all of them to find the real way out.' },
 ];
 
 const DEFS = {
@@ -87,11 +135,13 @@ const DEFS = {
   ballerina: { kind: 'chaser', dancer: true, wander: 1.2, chase: 2.7, hunt: 5.0, sight: 10, stun: false, lose: 3, reach: 1.0, who: 'A Ballerina', death: 'You moved when the music stopped. The ballerinas pirouetted in close, and the music box played again.' },
   elf: { kind: 'chaser', hop: true, wander: 1.6, chase: 3.5, sight: 12, stun: true, lose: 3.5, reach: 1.0, who: 'An Elf', death: 'Jingle, jingle, GOTCHA. The elves have a new helper for the workshop.' },
   peeper: { kind: 'peeper', who: 'The Peepers' },
+  frostking: { kind: 'chaser', wander: 1.8, chase: 3.3, sight: 13, stun: false, lose: 5, reach: 1.15, who: 'Nicky, the Snow King', death: 'Nicky smiled with a mouth full of icicles. "Now you can stay with me. Forever and ever."' },
+  kingRun: { kind: 'statueBeam', speed: 2.4, reach: 1.15, who: 'Nicky, the Snow King', death: 'Daylight was right there. Nicky wrapped you in his icy arms. "Nobody leaves the party early, partner."' },
   soldier: { kind: 'chaser', wander: 1.5, chase: 3.4, sight: 11, stun: false, lose: 3, reach: 1.05, who: 'A Tin Soldier', death: 'The drums stopped. The tin soldier stood at attention right in front of you.' },
 };
 
 /* ================================================================ save */
-function loadSave() { try { return Object.assign({ unlocked: 1, done: [] }, JSON.parse(localStorage.getItem(SAVE_KEY) || '{}')); } catch (e) { return { unlocked: 1, done: [] }; } }
+function loadSave() { try { return Object.assign({ unlocked: 1, done: [], tl: [] }, JSON.parse(localStorage.getItem(SAVE_KEY) || '{}')); } catch (e) { return { unlocked: 1, done: [], tl: [] }; } }
 let save = loadSave();
 function writeSave() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) { /* ignore */ } }
 
@@ -190,6 +240,9 @@ const SFX = {
   gasp() { noise(0.5, { ft: 'bandpass', f: 1200, q: 1.5, vol: 0.25, fto: 500 }); },
   creak() { tone(90, 1.4, { to: 140, type: 'sawtooth', vol: 0.18, lp: 700 }); noise(1.2, { ft: 'bandpass', f: 400, q: 6, vol: 0.12 }); },
   chime() { [523, 659, 784].forEach((f, i) => tone(f, 1.8, { vol: 0.08, delay: i * 0.5, type: 'triangle' })); },
+  talk(s, deep) { if (!s) return; for (let i = 0; i < 4; i++) tone((deep ? 140 : 320) + rnd(-40, 60), 0.06, { type: deep ? 'sawtooth' : 'square', vol: 0.05 * s.vol, pan: s.pan, delay: i * 0.07, lp: 1800 }); },
+  kidScream(s) { tone(700, 1.1, { to: 1500, type: 'sawtooth', vol: 0.3 * s.vol, pan: s.pan, lp: 3500 }); tone(900, 1.0, { to: 1100, type: 'square', vol: 0.12 * s.vol, pan: s.pan, delay: 0.05, lp: 2500 }); noise(0.9, { ft: 'bandpass', f: 1800, q: 2, vol: 0.12 * s.vol, pan: s.pan }); },
+  whisper() { noise(1.6, { ft: 'bandpass', f: 2600, q: 4, vol: 0.12, pan: rnd(-1, 1), attack: 0.3 }); },
   stinger() { tone(73, 2.2, { to: 55, type: 'sawtooth', vol: 0.25, lp: 500 }); noise(1.8, { ft: 'lowpass', f: 300, vol: 0.2 }); },
 };
 // "Twelve Days" music box melody (traditional tune), slightly out of tune on purpose
@@ -304,14 +357,16 @@ const woodMat = L(0x3b1e10), darkWood = L(0x24110a);
 /* ================================================================ build the house */
 const house = new T.Group(); scene.add(house);
 const floorCells = [], fruitTrees = [], wardrobes = [], roomLights = [];
+const zoneCells = RUN.map(() => []).concat([[]]), runCells = [];
 let frontDoor = null, frontDoorCell = null, exitLight = null;
 function buildHouse() {
   const wallMat = new T.MeshLambertMaterial({ map: wallTexture() });
   const walls = [];
   for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
     const ch = grid[r][c];
-    if (WALK(ch)) floorCells.push([c, r]);
-    if (ch === '#') { if (DIRS.some(([dc, dr]) => WALK(cellAt(c + dc, r + dr)) || 'WTYFtck'.includes(cellAt(c + dc, r + dr)))) walls.push([c, r]); }
+    const z = zoneOf(c, r);
+    if (WALK(ch)) { if (!z && r < RUN_ROW) floorCells.push([c, r]); else if (z && ch !== 'D') { zoneCells[z].push([c, r]); runCells.push([c, r]); } }
+    if (ch === '#') { if (DIRS.some(([dc, dr]) => WALK(cellAt(c + dc, r + dr)) || 'WTYFtckh'.includes(cellAt(c + dc, r + dr)))) walls.push([c, r]); }
   }
   const inst = new T.InstancedMesh(BOX(C, WH, C), wallMat, walls.length);
   const m4 = new T.Matrix4();
@@ -326,7 +381,9 @@ function buildHouse() {
     const face = facing(c, r);
     if (ch === 'D') doorway(c, r, x, z);
     else if (ch === 'W') { const g = wardrobe(); g.position.set(x, 0, z); g.rotation.y = face; house.add(g); wardrobes.push({ c, r, x, z, face, g }); }
-    else if (ch === 'T') { const g = fruitTree(); g.position.set(x, 0, z); house.add(g); fruitTrees.push({ c, r, x, z, g }); }
+    else if (ch === 'T') { const g = fruitTree(); g.position.set(x, 0, z); house.add(g); if (!zoneOf(c, r)) fruitTrees.push({ c, r, x, z, g }); }
+    else if (ch === 'h') { const g = runProp(zoneOf(c, r)); g.position.set(x, 0, z); g.rotation.y = face; house.add(g); }
+    else if (ch === 'Z') buildExitDoor(x, z);
     else if (ch === 'Y') { const g = xmasTree(); g.position.set(x, 0, z); house.add(g); }
     else if (ch === 'F') { const g = fireplace(); g.position.set(x, 0, z); g.rotation.y = face; house.add(g); const l = new T.PointLight(0xff6a20, 1.2, 9, 1.2); l.position.set(x + Math.sin(face) * 1.2, 0.8, z + Math.cos(face) * 1.2); house.add(l); roomLights.push({ l, base: 1.2, fire: true }); }
     else if (ch === 't') { const g = table(); g.position.set(x, 0, z); house.add(g); }
@@ -336,9 +393,13 @@ function buildHouse() {
   }
   buildRoomLights();
   buildFairyLights();
+  buildRun();
 }
 // rotation that faces an object toward its most open side
 function facing(c, r) {
+  // anything standing against a wall faces away from it
+  const wall = DIRS.find(([dc, dr]) => cellAt(c + dc, r + dr) === '#' && WALK(cellAt(c - dc, r - dr)));
+  if (wall) return Math.atan2(-wall[0], -wall[1]);
   let best = 0, bestN = -1;
   DIRS.forEach(([dc, dr]) => {
     let n = 0; for (let k = 1; k <= 3; k++) { if (WALK(cellAt(c + dc * k, r + dr * k))) n++; else break; }
@@ -445,7 +506,6 @@ function buildFrontDoor(x, z) {
   frontDoor = g; frontDoor.userData.door = d; house.add(g);
   // outside: cold snowy light, waiting
   exitLight = new T.PointLight(0xbfd8ff, 0, 10, 1); exitLight.position.set(x, 1.6, z + 1); house.add(exitLight);
-  const snow = M(new T.PlaneGeometry(C, 2.8), BM(0xdfeaff), x, 1.4, z + C / 2 - 0.05, house); snow.rotation.y = Math.PI;
 }
 function buildRoomLights() {
   // flood-fill rooms (doorways split rooms) and hang a flickering bulb in each
@@ -467,7 +527,7 @@ function buildRoomLights() {
     M(CYL(0.01, 0.01, 0.5, 4), BM(0x111111), cx, WH - 0.25, cz, house);
     const bulb = M(SPH(0.09, 8, 6), BM(warm), cx, WH - 0.55, cz, house);
     const shade = M(CONE(0.3, 0.25, 10, 1, true), L(0x6a1018, { side: T.DoubleSide }), cx, WH - 0.45, cz, house);
-    roomLights.push({ l, base: 0.85, bulb, shade, flick: 0 });
+    roomLights.push({ l, base: 0.85, bulb, shade, flick: 0, col: warm });
   });
 }
 let fairy = null;
@@ -475,6 +535,8 @@ function buildFairyLights() {
   const spots = [];
   for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
     if (!WALK(grid[r][c]) || grid[r][c] === 'D') continue;
+    const zt = zoneOf(c, r) && THEMES[zoneOf(c, r)];
+    if (zt && zt.sky) continue;
     DIRS.forEach(([dc, dr]) => {
       if (cellAt(c + dc, r + dr) !== '#') return;
       for (let k = 0; k < 4; k++) {
@@ -503,8 +565,373 @@ function updateFairy(dt) {
   fairy.im.instanceColor.needsUpdate = true;
 }
 
+/* ================================================================ escape run: room themes */
+function paint(S, draw, rx = 1, ry = 1) { const { c, x } = cv(S, S); draw(x, S); return texOf(c, rx, ry); }
+function specks(x, S, n, rgb, a0, a1, s0, s1) { for (let i = 0; i < n; i++) { x.fillStyle = `rgba(${rgb},${rnd(a0, a1).toFixed(2)})`; const s = rnd(s0, s1); x.fillRect(rnd(0, S), rnd(0, S), s, s); } }
+function trim(x, S, top, bottom) { x.fillStyle = top; x.fillRect(0, 0, S, 14); x.fillStyle = bottom; x.fillRect(0, S - 34, S, 34); }
+function checker(a, b, n = 4) { return paint(128, (x, S) => { const w = S / n; for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) { x.fillStyle = (i + j) % 2 ? a : b; x.fillRect(i * w, j * w, w, w); } specks(x, S, 200, '0,0,0', 0.03, 0.12, 1, 4); }); }
+function boards(base, line, vertical = false) {
+  return paint(256, (x, S) => {
+    x.fillStyle = base; x.fillRect(0, 0, S, S);
+    for (let i = 0; i < 6; i++) { x.fillStyle = `rgba(0,0,0,${rnd(0, 0.18).toFixed(2)})`; vertical ? x.fillRect(i * S / 6, 0, S / 6, S) : x.fillRect(0, i * S / 6, S, S / 6); }
+    x.fillStyle = line; for (let i = 0; i < 6; i++) vertical ? x.fillRect(i * S / 6, 0, 3, S) : x.fillRect(0, i * S / 6, S, 3);
+    specks(x, S, 300, '20,10,5', 0.05, 0.2, 1, 3);
+  });
+}
+const RUNTEX = {
+  orchardWall: () => paint(256, (x, S) => {
+    x.fillStyle = '#2b2712'; x.fillRect(0, 0, S, S);
+    for (let i = 0; i < 70; i++) { x.strokeStyle = `rgba(12,8,3,${rnd(0.2, 0.6).toFixed(2)})`; x.lineWidth = rnd(1, 4); x.beginPath(); const sx = rnd(0, S); x.moveTo(sx, 0); x.bezierCurveTo(sx + rnd(-20, 20), S / 3, sx + rnd(-20, 20), S * 2 / 3, sx + rnd(-10, 10), S); x.stroke(); }
+    for (let i = 0; i < 8; i++) { x.strokeStyle = '#3c4a18'; x.lineWidth = 3; x.beginPath(); const sx = rnd(0, S); x.moveTo(sx, 0); for (let y = 0; y < S * rnd(0.3, 0.8); y += 12) x.lineTo(sx + Math.sin(y * 0.08) * 8, y); x.stroke(); }
+    for (let i = 0; i < 6; i++) { const cx = rnd(0, S), cy = rnd(0, S), r = rnd(10, 28), g = x.createRadialGradient(cx, cy, 0, cx, cy, r); g.addColorStop(0, 'rgba(110,90,20,.6)'); g.addColorStop(1, 'rgba(110,90,20,0)'); x.fillStyle = g; x.fillRect(cx - r, cy - r, r * 2, r * 2); }
+    trim(x, S, '#1a1206', '#1a1206');
+  }),
+  orchardFloor: () => paint(256, (x, S) => {
+    x.fillStyle = '#3a2814'; x.fillRect(0, 0, S, S); specks(x, S, 600, '15,8,2', 0.1, 0.4, 1, 5);
+    for (let i = 0; i < 40; i++) { x.fillStyle = pick(['#4a4a18', '#5a3a10', '#6b5a1a']); x.beginPath(); x.ellipse(rnd(0, S), rnd(0, S), rnd(3, 8), rnd(2, 4), rnd(0, 3), 0, 6.28); x.fill(); }
+  }),
+  dollWall: () => paint(256, (x, S) => {
+    x.fillStyle = '#e2a0bc'; x.fillRect(0, 0, S, S);
+    x.fillStyle = '#f2cede'; for (let i = 0; i < S; i += 32) x.fillRect(i, 0, 12, S);
+    for (let i = 0; i < S; i += 32) for (let j = 16; j < S; j += 32) { x.fillStyle = '#b8507a'; x.beginPath(); x.arc(i + 22, j, 3, 0, 6.28); x.fill(); }
+    specks(x, S, 200, '90,30,50', 0.05, 0.2, 2, 10);
+    trim(x, S, '#f8eef2', '#f8eef2');
+  }),
+  dollFloor: () => checker('#f2dce6', '#b85c84'),
+  coopWall: () => paint(256, (x, S) => {
+    x.fillStyle = '#5a3a20'; x.fillRect(0, 0, S, S);
+    for (let i = 0; i < 8; i++) { x.fillStyle = `rgba(0,0,0,${rnd(0, 0.25).toFixed(2)})`; x.fillRect(0, i * 32, S, 32); x.fillStyle = '#1e1208'; x.fillRect(0, i * 32, S, 3); }
+    x.strokeStyle = 'rgba(200,215,230,.45)'; x.lineWidth = 1.5;
+    for (let i = -S; i < S * 2; i += 18) { x.beginPath(); x.moveTo(i, 0); x.lineTo(i + S, S); x.stroke(); x.beginPath(); x.moveTo(i, S); x.lineTo(i + S, 0); x.stroke(); }
+    const g = x.createLinearGradient(0, S * 0.6, 0, S); g.addColorStop(0, 'rgba(220,240,255,0)'); g.addColorStop(1, 'rgba(220,240,255,.7)'); x.fillStyle = g; x.fillRect(0, 0, S, S);
+  }),
+  coopFloor: () => paint(256, (x, S) => {
+    x.fillStyle = '#6a4a20'; x.fillRect(0, 0, S, S);
+    for (let i = 0; i < 700; i++) { x.strokeStyle = pick(['#c8a040', '#e0c060', '#9a7a30', '#dfe8f0']); x.lineWidth = 1.2; x.beginPath(); const sx = rnd(0, S), sy = rnd(0, S), a = rnd(0, 6.28), l = rnd(6, 22); x.moveTo(sx, sy); x.lineTo(sx + Math.cos(a) * l, sy + Math.sin(a) * l); x.stroke(); }
+  }),
+  streetWall: () => paint(256, (x, S) => {
+    x.fillStyle = '#5a2218'; x.fillRect(0, 0, S, S);
+    x.fillStyle = '#2e120c'; for (let j = 0; j < S; j += 16) { x.fillRect(0, j, S, 2); for (let i = (j / 16) % 2 ? 0 : 16; i < S; i += 32) x.fillRect(i, j, 2, 16); }
+    for (const wx of [40, 150]) { x.fillStyle = '#2a1a10'; x.fillRect(wx - 6, 50, 76, 96); x.fillStyle = '#ffd27a'; x.fillRect(wx, 56, 64, 84); x.fillStyle = 'rgba(255,150,60,.5)'; x.fillRect(wx, 100, 64, 40); x.fillStyle = '#2a1a10'; x.fillRect(wx + 30, 56, 4, 84); x.fillRect(wx, 96, 64, 4); x.fillStyle = '#f4f8ff'; x.fillRect(wx - 8, 144, 80, 8); }
+    x.fillStyle = '#1d3a1c'; x.beginPath(); x.arc(118, 40, 14, 0, 6.28); x.fill(); x.fillStyle = '#5a2218'; x.beginPath(); x.arc(118, 40, 7, 0, 6.28); x.fill();
+    x.fillStyle = '#eef4ff'; x.beginPath(); x.moveTo(0, S); for (let i = 0; i <= S; i += 16) x.lineTo(i, S - 30 - Math.sin(i * 0.1) * 8 - rnd(0, 6)); x.lineTo(S, S); x.fill();
+  }),
+  snowFloor: () => paint(256, (x, S) => {
+    x.fillStyle = '#dbe6f2'; x.fillRect(0, 0, S, S); specks(x, S, 500, '120,150,190', 0.05, 0.25, 1, 4);
+    for (let i = 0; i < 10; i++) { x.fillStyle = 'rgba(140,165,200,.5)'; x.beginPath(); x.ellipse(rnd(0, S), rnd(0, S), 5, 9, rnd(0, 3), 0, 6.28); x.fill(); }
+  }),
+  sky: () => paint(256, (x, S) => {
+    x.fillStyle = '#05071a'; x.fillRect(0, 0, S, S);
+    for (let i = 0; i < 90; i++) { x.fillStyle = `rgba(255,255,255,${rnd(0.3, 1).toFixed(2)})`; const s = rnd(1, 2.5); x.fillRect(rnd(0, S), rnd(0, S), s, s); }
+  }),
+  galleryWall: () => paint(256, (x, S) => {
+    x.fillStyle = '#100a05'; x.fillRect(0, 0, S, S);
+    x.strokeStyle = '#b8902e'; x.lineWidth = 10; x.strokeRect(48, 40, 160, 150); x.fillStyle = '#1c1408'; x.fillRect(53, 45, 150, 140);
+    x.strokeStyle = '#e8c050'; x.lineWidth = 6; x.beginPath(); x.arc(128, 100, 52, 0.25, Math.PI - 0.25); x.stroke();
+    x.fillStyle = '#fff2b0'; for (let i = -3; i <= 3; i++) x.fillRect(128 + i * 13 - 4, 132 + Math.abs(i) * -3.2 + 8, 8, 12);
+    x.fillStyle = '#e8c050'; x.beginPath(); x.arc(102, 82, 6, 0, 6.28); x.arc(154, 82, 6, 0, 6.28); x.fill();
+    trim(x, S, '#3a2a0a', '#2a1a06');
+  }),
+  galleryFloor: () => paint(128, (x, S) => {
+    x.fillStyle = '#18100a'; x.fillRect(0, 0, S, S); x.strokeStyle = 'rgba(200,160,60,.35)'; x.lineWidth = 2;
+    x.beginPath(); x.moveTo(S / 2, 0); x.lineTo(S, S / 2); x.lineTo(S / 2, S); x.lineTo(0, S / 2); x.closePath(); x.stroke();
+  }),
+  hauntWall: () => paint(256, (x, S) => {
+    x.fillStyle = '#4c5650'; x.fillRect(0, 0, S, S);
+    for (let i = 0; i < S; i += 64) for (let j = 0; j < S; j += 64) { x.strokeStyle = 'rgba(120,135,125,.5)'; x.lineWidth = 3; x.beginPath(); x.ellipse(i + 32, j + 32, 14, 24, 0, 0, 6.28); x.stroke(); x.beginPath(); x.arc(i + 32, j + 32, 5, 0, 6.28); x.stroke(); }
+    for (let i = 0; i < 6; i++) { const cx = rnd(0, S), cy = rnd(0, S * 0.7), r = rnd(30, 90), g = x.createRadialGradient(cx, cy, 0, cx, cy, r); g.addColorStop(0, 'rgba(30,25,15,.45)'); g.addColorStop(1, 'rgba(30,25,15,0)'); x.fillStyle = g; x.fillRect(cx - r, cy - r, r * 2, r * 2); }
+    x.strokeStyle = 'rgba(230,230,230,.45)'; x.lineWidth = 1;
+    for (let k = 1; k < 6; k++) { x.beginPath(); x.arc(0, 0, k * 14, 0, Math.PI / 2); x.stroke(); }
+    for (let a = 0; a < Math.PI / 2; a += 0.3) { x.beginPath(); x.moveTo(0, 0); x.lineTo(Math.cos(a) * 80, Math.sin(a) * 80); x.stroke(); }
+    trim(x, S, '#2a302c', '#2a302c');
+  }),
+  hauntFloor: () => boards('#4a4640', '#25221e'),
+  iceWall: () => paint(256, (x, S) => {
+    const g = x.createLinearGradient(0, 0, 0, S); g.addColorStop(0, '#e8f4ff'); g.addColorStop(1, '#88aed8'); x.fillStyle = g; x.fillRect(0, 0, S, S);
+    x.strokeStyle = 'rgba(255,255,255,.7)'; x.lineWidth = 1.5;
+    for (let i = 0; i < 10; i++) { x.beginPath(); let px = rnd(0, S), py = rnd(0, S); x.moveTo(px, py); for (let k = 0; k < 5; k++) { px += rnd(-30, 30); py += rnd(-30, 30); x.lineTo(px, py); } x.stroke(); }
+    x.fillStyle = '#ffffff'; for (let i = 0; i < S; i += 14) { x.beginPath(); x.moveTo(i, 0); x.lineTo(i + 10, 0); x.lineTo(i + 5, rnd(15, 45)); x.fill(); }
+  }),
+  iceFloor: () => paint(256, (x, S) => {
+    x.fillStyle = '#9ab8d8'; x.fillRect(0, 0, S, S); specks(x, S, 300, '255,255,255', 0.1, 0.4, 1, 3);
+    x.strokeStyle = 'rgba(255,255,255,.5)'; x.lineWidth = 1;
+    for (let i = 0; i < 8; i++) { x.beginPath(); let px = rnd(0, S), py = rnd(0, S); x.moveTo(px, py); for (let k = 0; k < 4; k++) { px += rnd(-40, 40); py += rnd(-40, 40); x.lineTo(px, py); } x.stroke(); }
+  }),
+  barracksWall: () => paint(256, (x, S) => {
+    x.fillStyle = '#7a0c18'; x.fillRect(0, 0, S, S);
+    x.fillStyle = '#c8a040'; for (let i = 20; i < S; i += 64) x.fillRect(i, 0, 8, S);
+    x.fillStyle = '#1a1a3a'; x.fillRect(0, 90, S, 20); x.fillStyle = '#c8a040'; x.fillRect(0, 88, S, 3); x.fillRect(0, 110, S, 3);
+    for (let i = 52; i < S; i += 64) { x.fillStyle = '#c8a040'; x.beginPath(); x.arc(i, 60, 9, 0, 6.28); x.fill(); x.fillStyle = '#7a0c18'; x.beginPath(); x.arc(i, 60, 4, 0, 6.28); x.fill(); }
+    specks(x, S, 200, '0,0,0', 0.05, 0.2, 2, 6);
+    trim(x, S, '#c8a040', '#1a1010');
+  }),
+  barracksFloor: () => checker('#141010', '#5e0b16'),
+  stageWall: () => paint(256, (x, S) => {
+    for (let i = 0; i < S; i += 32) { const g = x.createLinearGradient(i, 0, i + 32, 0); g.addColorStop(0, '#3a0610'); g.addColorStop(0.5, '#a0142e'); g.addColorStop(1, '#3a0610'); x.fillStyle = g; x.fillRect(i, 0, 32, S); }
+    x.fillStyle = '#c8a040'; x.fillRect(0, 0, S, 10); for (let i = 0; i < S; i += 32) { x.beginPath(); x.moveTo(i, 10); x.lineTo(i + 32, 10); x.lineTo(i + 16, 30); x.fill(); }
+  }),
+  stageFloor: () => boards('#a8703e', '#5a3418'),
+  workshopWall: () => paint(256, (x, S) => {
+    x.fillStyle = '#6a4022'; x.fillRect(0, 0, S, S);
+    for (let i = 0; i < 8; i++) { x.fillStyle = `rgba(0,0,0,${rnd(0, 0.2).toFixed(2)})`; x.fillRect(i * 32, 0, 32, S); x.fillStyle = '#2a160a'; x.fillRect(i * 32, 0, 3, S); }
+    x.fillStyle = '#3a2210'; x.fillRect(0, 96, S, 10);
+    for (let i = 10; i < S - 30; i += 40) { x.fillStyle = pick(['#c4142b', '#1d6a2c', '#2a4a9a', '#c8a040']); x.fillRect(i, 70, 26, 26); x.fillStyle = '#f0e6d0'; x.fillRect(i + 11, 70, 4, 26); }
+    x.strokeStyle = '#1a1a1a'; x.lineWidth = 5; x.beginPath(); x.moveTo(60, 140); x.lineTo(60, 200); x.stroke(); x.fillStyle = '#1a1a1a'; x.fillRect(48, 134, 24, 12);
+    x.beginPath(); x.moveTo(170, 140); x.lineTo(190, 200); x.stroke();
+    trim(x, S, '#2a160a', '#c4142b');
+  }),
+  workshopFloor: () => boards('#4a2c16', '#24140a'),
+  peeperWall: () => paint(256, (x, S) => {
+    x.fillStyle = '#f4ece0'; x.fillRect(0, 0, S, S);
+    for (let k = 0; k < 4; k++) {
+      const cx = (k % 2) * 128 + 64, cy = Math.floor(k / 2) * 128 + 64;
+      for (let a = 0; a < 8; a++) { x.fillStyle = a % 2 ? '#f4ece0' : '#c4142b'; x.beginPath(); x.moveTo(cx, cy); x.arc(cx, cy, 54, a / 8 * 6.28 + 0.3, (a + 1) / 8 * 6.28 + 0.3); x.fill(); }
+      x.fillStyle = '#f4ece0'; x.beginPath(); x.arc(cx, cy, 10, 0, 6.28); x.fill();
+    }
+    specks(x, S, 200, '120,20,30', 0.05, 0.25, 2, 8);
+  }),
+  peeperFloor: () => checker('#f4ece0', '#c4142b', 8),
+};
+// light: colour, strength; sky: an open night sky instead of a ceiling; snow: falling snow
+const THEMES = [null,
+  { wall: 'orchardWall', floor: 'orchardFloor', light: 0xc8c060, li: 0.95 },
+  { wall: 'dollWall', floor: 'dollFloor', light: 0xff9ac8, li: 0.95 },
+  { wall: 'coopWall', floor: 'coopFloor', light: 0xbfe0ff, li: 0.75 },
+  { wall: 'streetWall', floor: 'snowFloor', light: 0xffcf80, li: 0.9, sky: true, snow: true },
+  { wall: 'galleryWall', floor: 'galleryFloor', light: 0x806020, li: 0.3 },
+  { wall: 'hauntWall', floor: 'hauntFloor', light: 0x80ffc0, li: 0.55, flicker: true },
+  { wall: 'iceWall', floor: 'snowFloor', light: 0x9fc8ff, li: 0.85, sky: true, snow: true },
+  { wall: 'barracksWall', floor: 'barracksFloor', light: 0xffb060, li: 0.95 },
+  { wall: 'stageWall', floor: 'stageFloor', light: 0xffc8e4, li: 1.0 },
+  { wall: 'workshopWall', floor: 'workshopFloor', light: 0xffc070, li: 0.95 },
+  { wall: 'peeperWall', floor: 'peeperFloor', light: 0xff5060, li: 0.85 },
+  { wall: 'iceWall', floor: 'iceFloor', light: 0x9fd0ff, li: 1.05 },
+];
+
+/* ---------- escape run: props */
+function runProp(z) {
+  const g = new T.Group();
+  if (z === 2) { // a dollhouse as big as a wardrobe
+    M(BOX(2.2, 1.5, 1.3), L(0xd87aa0), 0, 0.75, 0, g);
+    const roof = M(CONE(1.75, 0.9, 4), L(0x7a2040), 0, 1.95, 0, g); roof.rotation.y = Math.PI / 4; roof.scale.z = 0.62;
+    for (const [wx, wy] of [[-0.6, 1.1], [0.6, 1.1], [-0.6, 0.45], [0.6, 0.45]]) { M(BOX(0.42, 0.36, 0.04), BM(0xffd890), wx, wy, 0.66, g); M(BOX(0.04, 0.36, 0.05), L(0xf4e8ec), wx, wy, 0.67, g); }
+    M(BOX(0.36, 0.6, 0.04), L(0x5a1030), 0, 0.3, 0.66, g);
+    // a tiny doll face in the top window
+    M(SPH(0.09, 8, 6), L(0xf2e4d8), -0.6, 1.08, 0.6, g);
+  } else if (z === 3) { // hay bale with a frozen nest
+    M(BOX(1.8, 0.8, 1.1), L(0xb08a3a), 0, 0.4, 0, g);
+    for (let i = 0; i < 3; i++) M(BOX(1.82, 0.05, 1.12), L(0x7a5a20), 0, 0.15 + i * 0.25, 0, g);
+    const nest = M(new T.TorusGeometry(0.28, 0.1, 6, 12), L(0x8a6a2a), 0, 0.86, 0, g); nest.rotation.x = Math.PI / 2;
+    for (let i = 0; i < 3; i++) M(SPH(0.09, 8, 6), L(0xcfe6ff), Math.cos(i * 2) * 0.12, 0.88, Math.sin(i * 2) * 0.12, g).scale.y = 1.3;
+  } else if (z === 4) { // street lamp in a snowbank
+    M(SPH(1.0, 12, 8), L(0xeef4ff), 0, -0.25, 0, g).scale.set(1, 0.55, 1);
+    M(CYL(0.07, 0.1, 2.6, 8), L(0x1a1a1a), 0, 1.3, 0, g);
+    M(BOX(0.36, 0.42, 0.36), BM(0xffd27a), 0, 2.6, 0, g);
+    M(CONE(0.32, 0.25, 4), L(0x1a1a1a), 0, 2.93, 0, g).rotation.y = Math.PI / 4;
+    const w = M(new T.TorusGeometry(0.2, 0.06, 6, 12), L(0x1d3a1c), 0, 2.0, 0.1, g);
+  } else if (z === 5) { // a golden bust that grins
+    M(CYL(0.42, 0.52, 1.1, 10), L(0x2a1a0a), 0, 0.55, 0, g);
+    const gold = L(0xc8a040, { emissive: 0x2a1a00 });
+    M(SPH(0.42, 14, 10), gold, 0, 1.5, 0, g);
+    M(BOX(0.46, 0.12, 0.1), BM(0x050302), 0, 1.38, 0.37, g);
+    for (let i = -2; i <= 2; i++) M(BOX(0.06, 0.07, 0.05), BM(0xfff2b0), i * 0.085, 1.4, 0.42, g);
+    M(SPH(0.05, 6, 4), BM(0x000000), -0.14, 1.6, 0.37, g); M(SPH(0.05, 6, 4), BM(0x000000), 0.14, 1.6, 0.37, g);
+  } else if (z === 6) { // furniture under a dust sheet, with a candle
+    const sheet = L(0xd8d6cc);
+    M(BOX(1.7, 0.9, 1.0), sheet, 0, 0.45, 0, g); M(SPH(0.7, 12, 8), sheet, 0, 0.9, -0.1, g).scale.set(1.2, 0.6, 0.7);
+    M(CYL(0.05, 0.05, 0.25, 8), L(0xeee8d8), 0.55, 1.05, 0.3, g); M(SPH(0.04, 6, 4), BM(0x9affc8), 0.55, 1.22, 0.3, g).scale.y = 1.8;
+  } else if (z === 7) { // a melted snowman
+    const snow = L(0xeef4ff);
+    M(SPH(0.9, 14, 10), snow, 0, 0.2, 0, g).scale.set(1.2, 0.45, 1.1);
+    M(SPH(0.4, 12, 8), snow, 0.2, 0.55, 0.1, g);
+    M(CONE(0.06, 0.4, 8), L(0xe07020), 0.2, 0.6, 0.5, g).rotation.x = Math.PI / 2;
+    for (let i = 0; i < 5; i++) M(SPH(0.05, 6, 4), BM(0x111111), rnd(-0.6, 0.6), 0.45, rnd(0.2, 0.7), g);
+    M(CYL(0.4, 0.4, 0.04, 12), L(0x1a1a1a), -0.4, 0.38, -0.3, g).rotation.z = 0.5; // the fallen hat
+  } else if (z === 8) { // a sentry box and a toy drum
+    const stripe = new T.MeshLambertMaterial({ map: stripeTex('#e8e0d0', '#9a0f1f', 6) });
+    M(BOX(1.1, 2.3, 1.1), stripe, -0.3, 1.15, -0.3, g);
+    M(BOX(0.8, 1.7, 0.05), BM(0x0a0505), -0.3, 1.0, 0.26, g);
+    M(CONE(0.95, 0.6, 4), L(0xc8a040), -0.3, 2.6, -0.3, g).rotation.y = Math.PI / 4;
+    M(CYL(0.32, 0.32, 0.45, 14), L(0x9a0f1f), 0.75, 0.22, 0.45, g); M(CYL(0.33, 0.33, 0.05, 14), L(0xc8a040), 0.75, 0.46, 0.45, g);
+  } else if (z === 9) { // a giant music box with a spinning dancer
+    const box = L(0x5a1020), gold = L(0xc8a040);
+    M(BOX(1.6, 0.8, 1.2), box, 0, 0.4, 0, g); M(BOX(1.64, 0.06, 1.24), gold, 0, 0.8, 0, g); M(BOX(1.64, 0.06, 1.24), gold, 0, 0.03, 0, g);
+    const lid = M(BOX(1.6, 0.06, 1.2), box, 0, 1.15, -0.55, g); lid.rotation.x = -1.1;
+    const spin = new T.Group(); spin.position.set(0, 0.83, 0); g.add(spin);
+    M(CYL(0.03, 0.03, 0.2, 6), gold, 0, 0.1, 0, spin);
+    M(CONE(0.22, 0.18, 12), L(0xf0b0d0), 0, 0.3, 0, spin);
+    M(CYL(0.05, 0.07, 0.28, 8), L(0xf0b0d0), 0, 0.5, 0, spin);
+    M(SPH(0.07, 8, 6), L(0xf2e4d8), 0, 0.7, 0, spin);
+    runFx.spin.push(spin);
+  } else { // z === 10 and anything else: a pile of presents
+    const cols = [0x9a0f1f, 0x1d5a2c, 0x2a4a9a, 0xc8a040];
+    for (let i = 0; i < 5; i++) {
+      const w = rnd(0.5, 0.9), h = rnd(0.4, 0.8), d = rnd(0.5, 0.9);
+      const y = i < 3 ? h / 2 : 0.8 + h / 2;
+      const b = M(BOX(w, h, d), L(cols[i % 4]), i < 3 ? (i - 1) * 0.75 : (i - 3.5) * 0.6, y, i < 3 ? rnd(-0.2, 0.2) : 0, g); b.rotation.y = rnd(-0.4, 0.4);
+      M(BOX(w + 0.02, h + 0.02, 0.1), candyMat, 0, 0, 0, b); M(BOX(0.1, h + 0.02, d + 0.02), candyMat, 0, 0, 0, b);
+    }
+  }
+  return g;
+}
+function buildExitDoor(x, z) {
+  // the real way out, in the bottom wall of the Frozen Hall: a door with morning light behind it
+  const g = new T.Group(); g.position.set(x, 0, z - C / 2);
+  M(BOX(0.3, WH, 0.4), darkWood, -1.35, WH / 2, 0, g); M(BOX(0.3, WH, 0.4), darkWood, 1.35, WH / 2, 0, g);
+  M(BOX(C, WH - 2.8, 0.4), darkWood, 0, 2.8 + (WH - 2.8) / 2, 0, g);
+  M(BOX(2.4, 2.8, 0.05), BM(0xfff4d8), 0, 1.4, 0.15, g); // daylight
+  const d = M(BOX(1.2, 2.8, 0.12), L(0x4a0a12), 0, 1.4, 0, new T.Group()); // the door, hanging open
+  const hinge = new T.Group(); hinge.position.set(-1.2, 0, -0.05); d.position.set(0.6, 1.4, 0); hinge.add(d); hinge.rotation.y = -1.2; g.add(hinge);
+  const sign = M(BOX(1.0, 0.32, 0.06), BM(0x2aff6a), 0, 2.98, -0.25, g);
+  const { c, x: cx } = cv(128, 40); cx.fillStyle = '#0a3a14'; cx.fillRect(0, 0, 128, 40); cx.fillStyle = '#6aff9a'; cx.font = 'bold 30px sans-serif'; cx.textAlign = 'center'; cx.fillText('EXIT', 64, 31);
+  sign.material = new T.MeshBasicMaterial({ map: new T.CanvasTexture(c) });
+  house.add(g);
+  const glow = new T.Sprite(new T.SpriteMaterial({ map: glowTex('rgba(255,240,200,0.8)'), blending: T.AdditiveBlending, depthWrite: false, transparent: true }));
+  glow.scale.set(5, 5, 1); glow.position.set(x, 1.4, z - C / 2 - 0.4); house.add(glow);
+}
+const runFx = { spin: [], snow: [], lights: [], specs: [] };
+function buildRun() {
+  const plane = new T.PlaneGeometry(C, WH), m4 = new T.Matrix4(), rot = new T.Matrix4();
+  for (let z = 1; z <= RUN.length; z++) {
+    const R = RUN[z - 1], th = THEMES[z];
+    // wall panels on every side of the room that faces a wall
+    const spots = [];
+    for (let r = R.r[0]; r <= R.r[1]; r++) for (let c = R.c[0]; c <= R.c[1]; c++) DIRS.forEach(([dc, dr]) => { if (cellAt(c + dc, r + dr) === '#') spots.push([c, r, dc, dr]); });
+    const wm = new T.MeshLambertMaterial({ map: RUNTEX[th.wall]() });
+    const im = new T.InstancedMesh(plane, wm, spots.length);
+    spots.forEach(([c, r, dc, dr], i) => { rot.makeRotationY(Math.atan2(-dc, -dr)); m4.makeTranslation(wc(c) + dc * 1.49, WH / 2, wc(r) + dr * 1.49).multiply(rot); im.setMatrixAt(i, m4); });
+    house.add(im);
+    // floor and ceiling (or night sky)
+    const w = R.c[1] - R.c[0] + 1, h = R.r[1] - R.r[0] + 1, cx = (R.c[0] + w / 2) * C, cz = (R.r[0] + h / 2) * C;
+    const ft = RUNTEX[th.floor](); ft.repeat.set(w, h);
+    M(new T.PlaneGeometry(w * C, h * C), L(0xffffff, { map: ft }), cx, 0.01, cz, house).rotation.x = -Math.PI / 2;
+    if (th.sky) M(new T.PlaneGeometry(w * C, h * C), BM(0xffffff, { map: RUNTEX.sky() }), cx, WH - 0.01, cz, house).rotation.x = Math.PI / 2;
+    // light spots for this room (the Frozen Hall is long and gets several)
+    const xs = z === 12 ? [21, 14, 7] : [(R.c[0] + R.c[1]) / 2];
+    xs.forEach(c => runFx.specs.push({ z, x: wc(c), zz: (R.r[0] + h / 2) * C, col: th.light, li: th.li, flicker: th.flicker }));
+    if (z === 12) runFx.specs.push({ z, x: wc(EXIT_CELL[0]), zz: wc(EXIT_CELL[1]) - 2.2, col: 0xfff0c8, li: 1.6 });
+    if (th.snow) { // falling snow
+      const n = 260, pos = new Float32Array(n * 3);
+      for (let i = 0; i < n; i++) { pos[i * 3] = rnd(R.c[0] * C, (R.c[1] + 1) * C); pos[i * 3 + 1] = rnd(0, WH); pos[i * 3 + 2] = rnd(R.r[0] * C, (R.r[1] + 1) * C); }
+      const geo = new T.BufferGeometry(); geo.setAttribute('position', new T.BufferAttribute(pos, 3));
+      const pts = new T.Points(geo, new T.PointsMaterial({ color: 0xffffff, size: 0.07, transparent: true, opacity: 0.85 }));
+      house.add(pts); runFx.snow.push({ pts, z });
+    }
+    dressRoom(z);
+  }
+  // a fixed pool of lights follows you through the run (a fixed count keeps the shaders from recompiling)
+  for (let i = 0; i < 4; i++) { const l = new T.PointLight(0xffffff, 0, 13, 1.3); l.position.set(0, WH - 0.7, 0); scene.add(l); runFx.lights.push(l); }
+}
+// small things scattered around each room (they don't block anything)
+function dressRoom(z) {
+  const cells = zoneCells[z], at = () => { const [c, r] = pick(cells); return [wc(c) + rnd(-1.1, 1.1), wc(r) + rnd(-1.1, 1.1)]; };
+  const put = (n, make) => { for (let i = 0; i < n; i++) { const [x, zz] = at(), o = make(); o.position.x += x; o.position.z += zz; o.rotation.y = rnd(0, 6.28); house.add(o); } };
+  const one = (geo, mat, y, sx = 1, sy = 1, sz = 1) => () => { const m = M(geo, mat, 0, y, 0); m.scale.set(sx, sy, sz); return m; };
+  if (z === 1) { put(10, one(BOX(0.04, 0.01, 0.3), L(0x4a3426), 0.02)); put(6, one(SPH(0.1, 8, 6), L(0x4a3a1a), 0.06, 1, 0.6, 1.3)); }
+  else if (z === 2) { const cols = [0xc4142b, 0x2a4a9a, 0xc8a040, 0x1d5a2c]; put(9, () => M(BOX(0.22, 0.22, 0.22), L(pick(cols)), 0, 0.11, 0)); put(3, () => { const g = new T.Group(); M(SPH(0.14, 10, 8), L(0xeee2d2), 0, 0.12, 0, g); M(SPH(0.025, 6, 4), BM(0x000000), -0.05, 0.15, 0.12, g); M(SPH(0.025, 6, 4), BM(0x000000), 0.05, 0.15, 0.12, g); return g; }); }
+  else if (z === 3) { put(14, one(BOX(0.05, 0.01, 0.25), L(0xdfe8f0), 0.02)); put(4, one(SPH(0.08, 8, 6), L(0xcfe6ff), 0.08, 1, 1.3, 1)); }
+  else if (z === 4 || z === 7) { put(z === 7 ? 6 : 4, one(SPH(0.6, 10, 8), L(0xeef4ff), 0, 1, 0.35, 1)); if (z === 7) put(8, one(SPH(0.06, 6, 4), BM(0x111111), 0.05)); }
+  else if (z === 5) put(16, one(CYL(0.08, 0.08, 0.02, 10), L(0xc8a040, { emissive: 0x2a1a00 }), 0.02));
+  else if (z === 6) put(6, () => { const g = new T.Group(); M(CYL(0.05, 0.05, 0.3, 8), L(0xeee8d8), 0, 0.15, 0, g); M(SPH(0.04, 6, 4), BM(0x9affc8), 0, 0.34, 0, g).scale.y = 1.8; return g; });
+  else if (z === 8) put(3, () => { const g = new T.Group(); M(CYL(0.25, 0.25, 0.35, 12), L(0x9a0f1f), 0, 0.17, 0, g); M(CYL(0.26, 0.26, 0.04, 12), L(0xc8a040), 0, 0.35, 0, g); return g; });
+  else if (z === 9) { put(16, one(BOX(0.08, 0.01, 0.06), L(0xb0102a), 0.02)); const R = RUN[8]; const disc = M(new T.CircleGeometry(2.4, 24), BM(0xffc8e4, { transparent: true, opacity: 0.12 }), wc((R.c[0] + R.c[1]) / 2), 0.03, wc((R.r[0] + R.r[1]) / 2), house); disc.rotation.x = -Math.PI / 2; }
+  else if (z === 10) { const cols = [0x9a0f1f, 0x1d5a2c, 0x2a4a9a, 0xc8a040]; put(8, () => { const b = M(BOX(0.3, 0.25, 0.3), L(pick(cols)), 0, 0.13, 0); M(BOX(0.32, 0.27, 0.06), candyMat, 0, 0, 0, b); return b; }); }
+  else if (z === 11) { const pm = new T.MeshLambertMaterial({ map: stripeTex('#f4ece0', '#c4142b', 8, true) }); put(10, one(CYL(0.12, 0.12, 0.04, 12), pm, 0.02)); }
+  else if (z === 12) { // icicles along the walls
+    const R = RUN[11], ice = L(0xcfe8ff, { emissive: 0x102030 });
+    for (let c = R.c[0]; c <= R.c[1]; c++) for (const r of [R.r[0], R.r[1]]) for (let k = 0; k < 3; k++) { const s = r === R.r[0] ? -1 : 1; const ic = M(CONE(0.06, rnd(0.3, 0.8), 6), ice, wc(c) + rnd(-1.3, 1.3), WH - 0.3, wc(r) + s * 1.35, house); ic.rotation.x = Math.PI; }
+    put(5, one(SPH(0.6, 10, 8), L(0xeef4ff), 0, 1, 0.3, 1));
+  }
+}
+
+/* ---------- escape run: play */
+function spawnCells(z) {
+  const [ec, er] = RUN[z - 1].entry;
+  const far = zoneCells[z].filter(([c, r]) => Math.hypot(c - ec, r - er) >= 2.5);
+  return far.length ? far : zoneCells[z];
+}
+function enterRun() {
+  // the front door slams behind you: whatever was chasing you is locked in the house
+  const [dc, dr] = frontDoorCell;
+  grid[dr][dc] = 'X'; frontDoor.rotation.y = 0; exitLight.intensity = 0;
+  G.monsters.forEach(m => mon.remove(m.g)); G.monsters = [];
+  G.batteries.forEach(b => scene.remove(b.g)); G.batteries = [];
+  if (G.watcher) { scene.remove(G.watcher.g); G.watcher = null; }
+  if (P.hidden) unhide();
+  G.escape = true; G.music = null; $('freeze').classList.add('hide');
+  G.run = { zone: 0, best: 0 };
+  const used = new Set();
+  RUN.forEach((R, i) => R.spawn.forEach(([type, count]) => {
+    const extra = G.tl && type !== 'kingRun' ? 1 : 0;
+    for (let k = 0; k < count + extra; k++) {
+      const m = type === 'kingRun' ? spawnMonster('frostking', used, { cells: spawnCells(i + 1), def: DEFS.kingRun }) : spawnMonster(type, used, { cells: spawnCells(i + 1) });
+      m.zone = i + 1; m.dormant = true;
+    }
+  }));
+  (G.tl ? [5, 9] : [3, 5, 7, 10]).forEach(z => spawnBattery(z));
+  P.bat = Math.max(P.bat, 60);
+  G.campX = P.x; G.campZ = P.z; G.campT = 0; G.campPulse = 0;
+  computeFlow(P.x, P.z);
+  SFX.creak(); SFX.stinger(); flashRed(0.25);
+  SAY.q = []; SAY.t = 0;
+  say([{ text: 'SLAM! The front door locks behind you. It doesn\'t lead outside. The only way out is THROUGH.', dur: 4.5, who: '' }]);
+  if (!save.run12) { save.run12 = true; writeSave(); }
+}
+// start straight at the escape run (after dying in it, or from the Night 12 intro)
+function startRun(tl) {
+  startNight(11, tl);
+  G.time = 6 * HOUR; G.hour = 6;
+  P.x = wc(frontDoorCell[0]); P.z = wc(RUN_ROW) + 0.2; P.yaw = Math.PI; P.pitch = 0;
+  enterRun();
+}
+function enterRoom(z) {
+  const R = RUN[z - 1];
+  msg(`${z}. ${R.name}`, 3.5);
+  if (z === 12) {
+    SAY.q = []; SAY.t = 0; SFX.stinger(); SFX.whisper();
+    say([{ text: 'Leaving so soon? You never even said goodbye.', dur: 3.5, who: 'Nicky, the Snow King' }, { text: 'Keep your light on me, partner. If you can.', dur: 3.5, who: 'Nicky, the Snow King' }, { text: 'That\'s daylight at the end of the hall. RUN!', dur: 3, who: 'You', italic: true }]);
+  } else say([{ text: R.say, dur: 4, who: '' }]);
+}
+function updateRun(dt) {
+  // the escape: step through the front door and it slams behind you
+  if (G.escape && !G.run && P.z > wc(RUN_ROW) - 0.6) enterRun();
+  const R = G.run;
+  runFx.spin.forEach(s => { s.rotation.y += dt * 2.5; });
+  if (!R) { runFx.lights.forEach(l => { l.intensity = 0; }); return; }
+  const z = zoneOf(tc(P.x), tc(P.z));
+  if (z && z !== R.zone) { R.zone = z; if (z > R.best) { R.best = z; enterRoom(z); } }
+  // the room you're in and the one you just left are awake; the rest wait
+  G.monsters.forEach(m => {
+    if (!m.zone) return;
+    const awake = R.zone >= m.zone && R.zone <= m.zone + 1;
+    if (awake && m.dormant) { m.dormant = false; m.path = null; if (m.def.kind !== 'peeper') m.wait = 0.5; }
+    else if (!awake && !m.dormant) m.dormant = true;
+  });
+  // the ballerinas' music box plays while you're on the stage (and just past it)
+  const wantMusic = R.zone === 9 || R.zone === 10;
+  if (wantMusic && !G.music) G.music = { phase: 'play', t: rnd(5, 8), idx: 0, next: 0, heard: false };
+  if (!wantMusic && G.music) { G.music = null; $('freeze').classList.add('hide'); }
+  // lights near you
+  const near = runFx.specs.filter(s => Math.abs(s.z - R.zone) <= 1).sort((a, b) => Math.hypot(a.x - P.x, a.zz - P.z) - Math.hypot(b.x - P.x, b.zz - P.z));
+  runFx.lights.forEach((l, i) => {
+    const s = near[i];
+    if (!s || G.blackout > 0) { l.intensity = 0; return; }
+    l.position.set(s.x, THEMES[s.z].sky ? 2.7 : WH - 0.7, s.zz); l.color.setHex(G.tl ? 0xff2a3a : s.col);
+    l.intensity = s.li * (G.lightMul || 1) * (s.flicker && Math.random() < 0.06 ? 0.15 : 1);
+  });
+  // falling snow
+  runFx.snow.forEach(({ pts, z: sz }) => {
+    if (Math.abs(sz - R.zone) > 1) return;
+    const a = pts.geometry.attributes.position;
+    for (let i = 0; i < a.count; i++) { let y = a.getY(i) - dt * 0.9; if (y < 0) y += WH; a.setY(i, y); a.setX(i, a.getX(i) + Math.sin(y * 3 + i) * dt * 0.15); }
+    a.needsUpdate = true;
+  });
+  $('clock').innerHTML = `RUN!<small>${R.zone ? `Room ${R.zone} of 12: ${RUN[R.zone - 1].name}` : 'Get through the house'}</small>`;
+  if (G.state === 'play' && Math.hypot(P.x - wc(EXIT_CELL[0]), P.z - wc(EXIT_CELL[1])) < 2.2) win();
+}
+
 /* ================================================================ grid helpers */
-function blocked(x, z, r) {
+function blocked(x, z, r, player) {
   const c0 = tc(x), r0 = tc(z);
   for (let rr = r0 - 1; rr <= r0 + 1; rr++) for (let cc = c0 - 1; cc <= c0 + 1; cc++) {
     const ch = cellAt(cc, rr), cx = wc(cc), cz = wc(rr);
@@ -520,15 +947,16 @@ function blocked(x, z, r) {
       }
       continue;
     }
-    const h = (ch === '#' || ch === 'X') ? C / 2 : 0.98;
+    const h = (ch === '#' || ch === 'X' || ch === 'Z') ? C / 2 : player ? 1.25 : 0.98; // the player can't squeeze into the gaps beside furniture
     const dx = Math.max(Math.abs(x - cx) - h, 0), dz = Math.max(Math.abs(z - cz) - h, 0);
     if (dx * dx + dz * dz < r * r) return true;
   }
   return false;
 }
 function moveBody(e, dx, dz, r) {
-  if (!blocked(e.x + dx, e.z, r)) e.x += dx;
-  if (!blocked(e.x, e.z + dz, r)) e.z += dz;
+  const pl = e === P;
+  if (!blocked(e.x + dx, e.z, r, pl)) e.x += dx;
+  if (!blocked(e.x, e.z + dz, r, pl)) e.z += dz;
 }
 function los(x1, z1, x2, z2) {
   const d = Math.hypot(x2 - x1, z2 - z1), n = Math.ceil(d / 0.3);
@@ -739,6 +1167,48 @@ const MODELS = {
     p.ring = ring;
     return { g, p };
   },
+  nicky(frost) {
+    const g = new T.Group(), p = {};
+    const skin = frost ? L(0xa8d4f0, { emissive: 0x10304a }) : L(0xe8c4a0);
+    const coat = frost ? L(0xdfeefa, { emissive: 0x0a1a2a }) : L(0x2a5a3a);
+    const jeans = frost ? L(0x9ab8d8) : L(0x2a3a6a);
+    const hatM = new T.MeshLambertMaterial({ map: stripeTex('#efe4d2', '#c4142b', 8) });
+    for (const s of [-1, 1]) { const leg = M(CYL(0.07, 0.07, 0.6, 8), jeans, s * 0.1, 0.32, 0, g); p[s < 0 ? 'll' : 'lr'] = leg; M(BOX(0.14, 0.08, 0.22), L(0x2a1a10), s * 0.1, 0.04, 0.04, g); }
+    M(CYL(0.2, 0.24, 0.55, 12), coat, 0, 0.88, 0, g);
+    M(CYL(0.17, 0.17, 0.1, 12), L(0xa8102a), 0, 1.18, 0, g); // scarf
+    const tail = M(BOX(0.09, 0.32, 0.03), L(0xa8102a), 0.08, 1.0, 0.18, g); tail.rotation.z = 0.1;
+    for (const s of [-1, 1]) { const a = new T.Group(); a.position.set(s * 0.24, 1.1, 0); g.add(a); M(CYL(0.055, 0.05, 0.45, 6), coat, 0, -0.22, 0, a); M(SPH(0.06, 8, 6), skin, 0, -0.46, 0, a); p[s < 0 ? 'al' : 'ar'] = a; }
+    // flashlight in his right hand
+    const fl = M(CYL(0.035, 0.03, 0.2, 8), L(0x333333), 0, -0.5, 0.08, p.ar); fl.rotation.x = Math.PI / 2;
+    const head = p.head = new T.Group(); head.position.set(0, 1.42, 0); g.add(head);
+    M(SPH(0.19, 14, 10), skin, 0, 0, 0, head);
+    M(SPH(0.195, 12, 8, 0, Math.PI * 2, 0, Math.PI * 0.45), L(frost ? 0xdfeefa : 0x4a2a14), 0, 0.02, -0.02, head);
+    for (const s of [-1, 1]) { M(SPH(0.028, 6, 4), BM(frost ? 0x9fdcff : 0x101010), s * 0.07, 0.02, 0.17, head); M(SPH(0.03, 6, 4), L(0xe8a090), s * 0.12, -0.06, 0.14, head); }
+    M(BOX(0.07, 0.015, 0.01), BM(0x400808), 0, -0.08, 0.18, head);
+    M(CYL(0.19, 0.2, 0.2, 12), hatM, 0, 0.17, 0, head); M(SPH(0.07, 8, 6), L(0xefe4d2), 0, 0.3, 0, head);
+    const eg = p.eyeGlow = new T.Group(); head.add(eg); eg.visible = false;
+    for (const s of [-1, 1]) M(SPH(0.034, 6, 4), BM(0x8fd8ff), s * 0.07, 0.02, 0.172, eg);
+    return { g, p };
+  },
+  nickyHat() {
+    const g = new T.Group();
+    M(CYL(0.19, 0.2, 0.2, 12), new T.MeshLambertMaterial({ map: stripeTex('#e8f4ff', '#c4142b', 8) }), 0, 0, 0, g);
+    M(SPH(0.07, 8, 6), L(0xeef6ff), 0, 0.13, 0, g);
+    for (let i = 0; i < 5; i++) { const ic = M(CONE(0.02, 0.1, 4), L(0xe8f6ff, { transparent: true, opacity: 0.85 }), Math.cos(i) * 0.18, -0.1, Math.sin(i) * 0.18, g); ic.rotation.x = Math.PI; }
+    return g;
+  },
+  frostking() {
+    // Nicky, grown huge and frozen: the leader of the snowmen
+    const k = MODELS.nicky(true); const g = new T.Group(); k.g.scale.setScalar(1.55); g.add(k.g);
+    const p = k.p; p.eyeGlow.visible = true;
+    const crown = new T.Group(); crown.position.y = 0.3; p.head.add(crown);
+    for (let i = 0; i < 7; i++) { const a = i / 7 * Math.PI * 2; const c = M(CONE(0.04, rnd(0.18, 0.32), 5), L(0xcfeeff, { emissive: 0x204060, transparent: true, opacity: 0.9 }), Math.cos(a) * 0.16, 0.12, Math.sin(a) * 0.16, crown); c.rotation.z = -Math.cos(a) * 0.25; c.rotation.x = Math.sin(a) * 0.25; }
+    for (let i = 0; i < 6; i++) { const ic = M(CONE(0.025, rnd(0.12, 0.25), 4), L(0xe8f6ff, { transparent: true, opacity: 0.85 }), rnd(-0.2, 0.2), 0.62, rnd(-0.2, 0.2), k.g); ic.rotation.x = Math.PI; }
+    const jaw = M(new T.TorusGeometry(0.08, 0.018, 4, 10, Math.PI), BM(0x0a1a30), 0, -0.07, 0.17, p.head); jaw.rotation.z = Math.PI;
+    for (let i = 0; i < 5; i++) M(CONE(0.012, 0.05, 4), BM(0xffffff), -0.06 + i * 0.03, -0.075, 0.185, p.head).rotation.x = Math.PI;
+    const glow = new T.Sprite(new T.SpriteMaterial({ map: glowTex('rgba(120,190,255,0.45)'), blending: T.AdditiveBlending, depthWrite: false, transparent: true })); glow.scale.set(2.6, 3.2, 1); glow.position.y = 1.4; g.add(glow);
+    return { g, p };
+  },
   soldier() {
     const g = new T.Group(), p = {}, blue = L(0x1a2a6a), wht = L(0xe8e0d0), blk = L(0x0e0e0e), skin = L(0xf0d8c0), gold = L(0xc8a040);
     for (const s of [-1, 1]) { const leg = M(CYL(0.08, 0.08, 0.8, 8), wht, s * 0.12, 0.4, 0, g); p[s < 0 ? 'll' : 'lr'] = leg; M(BOX(0.16, 0.1, 0.25), blk, s * 0.12, 0.05, 0.04, g); }
@@ -773,17 +1243,20 @@ let G = { state: 'title', night: 0, time: 0, hour: 0, monsters: [], batteries: [
 const keys = {};
 let mon = new T.Group(); scene.add(mon);
 
-function startNight(n) {
+function startNight(n, tl) {
+  G.tl = !!tl;
   initAudio();
   if (G.jump) { camera.remove(G.jump.g); }
   camera.rotation.z = 0;
-  G.night = n; G.time = 0; G.hour = 0; G.escape = false; G.danger = 0; G.jump = null;
+  G.night = n; G.time = 0; G.hour = 0; G.escape = false; G.danger = 0; G.jump = null; G.run = null;
   // reset front door
   grid = MAP.map(r => r.split(''));
   if (frontDoor) { frontDoor.rotation.y = 0; exitLight.intensity = 0; }
   // player
   const s = floorCells.find(([c, r]) => MAP[r][c] === 'S');
   P.x = wc(s[0]); P.z = wc(s[1]); P.yaw = 0; P.pitch = 0; P.stam = 100; P.bat = 100; P.light = true; P.hidden = null; P.breath = 100; P.crouch = 0;
+  $('hideView').classList.add('hide'); $('breathWrap').classList.add('hide'); $('freeze').classList.add('hide');
+  for (const k in keys) keys[k] = false;
   // clear old
   G.monsters.forEach(m => mon.remove(m.g)); G.monsters = [];
   G.batteries.forEach(b => scene.remove(b.g)); G.batteries = [];
@@ -791,14 +1264,19 @@ function startNight(n) {
   computeFlow(P.x, P.z);
   const def = NIGHTS[n];
   const used = new Set();
-  def.spawn.forEach(([type, count]) => { for (let i = 0; i < count; i++) spawnMonster(type, used); });
-  const nb = n === 6 ? 9 : n === 4 ? 7 : 5;
+  // the True Love version brings extra company
+  def.spawn.forEach(([type, count]) => { const extra = !G.tl ? 0 : type === 'petey' ? (n === 0 ? 1 : 0) : Math.min(4, Math.ceil(count / 2)); for (let i = 0; i < count + extra; i++) spawnMonster(type, used); });
+  const nb = Math.max(2, (n === 6 ? 9 : n === 4 ? 7 : 5) - (G.tl ? 2 : 0));
   for (let i = 0; i < nb; i++) spawnBattery();
   // a harmless Petey watches from a fruit tree on the nights he isn't hunting
   if (!def.spawn.some(([t]) => t === 'petey')) {
     const ft = pick(fruitTrees), m = MODELS.petey(); m.g.scale.setScalar(0.42); m.g.position.set(ft.x + 0.3, 1.55, ft.z); scene.add(m.g);
     G.watcher = { g: m.g, p: m.p, x: ft.x, z: ft.z, t: 0 };
   }
+  G.clockFrozen = false; G.kingRage = 0; G.blackout = 0;
+  G.diff = (1.08 + n * 0.012) * (G.tl ? 1.25 : 1); G.lightMul = G.tl ? 0.55 : 1; G.campX = P.x; G.campZ = P.z; G.campT = 0; G.campPulse = 0; G.campWarned = false;
+  roomLights.forEach(o => { if (o.col) { const c = G.tl ? 0xff2a3a : o.col; o.l.color.setHex(c); o.cur = c; } });
+  storyStart(n);
   G.music = def.spawn.some(([t]) => t === 'ballerina') ? { phase: 'play', t: rnd(12, 18), idx: 0, next: 0, heard: false } : null;
   setHud();
   showScreen(null);
@@ -811,19 +1289,20 @@ function startNight(n) {
   msg(`The ${ORD[n]} night of Xmas. Survive until 6 AM.`, 4);
   lockPointer();
 }
-function spawnMonster(type, used) {
-  const def = DEFS[type], mdl = MODELS[type]();
+function spawnMonster(type, used, opts = {}) {
+  const def = opts.def || DEFS[type], mdl = MODELS[type]();
   const m = { type, def, g: mdl.g, p: mdl.p, x: 0, z: 0, y: 0, state: 'wander', t: rnd(0, 3), path: null, pi: 0, lost: 0, stunAcc: 0, stunT: 0, immune: 0, sndT: rnd(1, 4), seen: false, heading: rnd(0, 6.28), hopT: 0, alertT: 0, watch: 0, shut: 0, cool: 0, anim: rnd(0, 10), lastX: 0, lastZ: 0 };
   if (type === 'peeper') {
     // mount on a wall next to a floor cell, away from the start
-    const opts = [];
-    floorCells.forEach(([c, r]) => { if (flowAt(c, r) < 4 || used.has(c + ',' + r) || grid[r][c] === 'D') return; DIRS.forEach(([dc, dr]) => { if (cellAt(c + dc, r + dr) === '#') opts.push([c, r, dc, dr]); }); });
-    const [c, r, dc, dr] = pick(opts); used.add(c + ',' + r);
+    const walls = [];
+    (opts.cells || floorCells).forEach(([c, r]) => { if ((!opts.cells && flowAt(c, r) < 4) || used.has(c + ',' + r) || grid[r][c] === 'D') return; DIRS.forEach(([dc, dr]) => { if (cellAt(c + dc, r + dr) === '#') walls.push([c, r, dc, dr]); }); });
+    const [c, r, dc, dr] = pick(walls); used.add(c + ',' + r);
     m.x = wc(c) + dc * 1.46; m.z = wc(r) + dr * 1.46; m.y = rnd(1.3, 2.2); m.nx = -dc; m.nz = -dr;
     m.g.position.set(m.x, m.y, m.z); m.g.rotation.y = Math.atan2(m.nx, m.nz);
   } else {
     let cand;
-    if (type === 'petey' && G.monsters.every(o => o.type !== 'petey')) { const ft = pick(fruitTrees); cand = DIRS.map(([dc, dr]) => [ft.c + dc, ft.r + dr]).filter(([c, r]) => WALK(cellAt(c, r))); }
+    if (opts.cells) { cand = opts.cells.filter(([c, r]) => !used.has(c + ',' + r)); if (!cand.length) cand = opts.cells; }
+    else if (type === 'petey' && G.monsters.every(o => o.type !== 'petey')) { const ft = pick(fruitTrees); cand = DIRS.map(([dc, dr]) => [ft.c + dc, ft.r + dr]).filter(([c, r]) => WALK(cellAt(c, r))); }
     if (!cand || !cand.length) cand = floorCells.filter(([c, r]) => flowAt(c, r) >= 9 && !used.has(c + ',' + r));
     if (!cand.length) cand = floorCells.filter(([c, r]) => flowAt(c, r) >= 6);
     const [c, r] = pick(cand); used.add(c + ',' + r);
@@ -834,8 +1313,13 @@ function spawnMonster(type, used) {
   mon.add(m.g); G.monsters.push(m);
   return m;
 }
-function spawnBattery() {
-  const far = floorCells.filter(([c, r]) => flowAt(c, r) >= 3 && grid[r][c] !== 'D' && !G.batteries.some(b => b.c === c && b.r === r));
+function spawnBattery(zone) {
+  const free = ([c, r]) => !G.batteries.some(b => b.c === c && b.r === r);
+  let far;
+  if (zone) far = zoneCells[zone].filter(free);
+  else if (G.run) far = runCells.filter(([c, r]) => zoneOf(c, r) > G.run.zone && free([c, r]));
+  else far = floorCells.filter(([c, r]) => flowAt(c, r) >= 3 && grid[r][c] !== 'D' && free([c, r]));
+  if (!far.length) return;
   const [c, r] = pick(far);
   const g = new T.Group();
   const body = M(CYL(0.07, 0.07, 0.28, 10), L(0x1a1a1a), 0, 0, 0, g); body.rotation.z = Math.PI / 2;
@@ -855,7 +1339,7 @@ function onScreen(m, yOff = 1.0) {
   return los(P.x, P.z, m.x, m.z);
 }
 function inBeam(m, yOff = 1.0) {
-  if (!P.light || P.bat <= 0 || P.hidden) return false;
+  if (!P.light || P.bat <= 0 || P.hidden || G.blackout > 0) return false;
   const dx = m.x - P.x, dz = m.z - P.z, dy = (m.y || 0) + yOff - camera.position.y, d = Math.hypot(dx, dz);
   if (d > 17) return false;
   const fx = -Math.sin(P.yaw) * Math.cos(P.pitch), fy = Math.sin(P.pitch), fz = -Math.cos(P.yaw) * Math.cos(P.pitch);
@@ -909,12 +1393,13 @@ function newWander(m, targetCell) {
     // hunters drift toward wherever you are: Petey most of all
     const prowl = m.type === 'petey' ? 0.5 : m.def.kind === 'chaser' || m.def.kind === 'hearer' ? 0.25 : 0;
     if (Math.random() < prowl && !P.hidden) tgt = nearPlayerCell(m.type === 'petey' ? 2 : 4);
-    if (!tgt && m.type === 'petey' && Math.random() < 0.6) { const ft = pick(fruitTrees); tgt = DIRS.map(([dc, dr]) => [ft.c + dc, ft.r + dr]).find(([c, r]) => WALK(cellAt(c, r))); }
-    if (!tgt) tgt = pick(floorCells);
+    if (!tgt && m.type === 'petey' && !m.zone && Math.random() < 0.6) { const ft = pick(fruitTrees); tgt = DIRS.map(([dc, dr]) => [ft.c + dc, ft.r + dr]).find(([c, r]) => WALK(cellAt(c, r))); }
+    if (!tgt) tgt = pick(m.zone ? zoneCells[m.zone] : walkCells());
   }
   const [c0, r0] = navCell(m);
   m.path = pathTo(c0, r0, tgt[0], tgt[1]); m.pi = 0;
 }
+const walkCells = () => G.run ? runCells : floorCells;
 // the walkable cell a monster is in (or the nearest one, if it is standing beside furniture)
 function navCell(m) {
   const c = tc(m.x), r = tc(m.z);
@@ -929,7 +1414,7 @@ function navCell(m) {
 // a random walkable cell within a few steps of the player
 function nearPlayerCell(rad = 3) {
   const pc = tc(P.x), pr = tc(P.z);
-  const opts = floorCells.filter(([c, r]) => Math.abs(c - pc) <= rad && Math.abs(r - pr) <= rad);
+  const opts = walkCells().filter(([c, r]) => Math.abs(c - pc) <= rad && Math.abs(r - pr) <= rad);
   return opts.length ? pick(opts) : null;
 }
 function followPath(m, speed, dt) {
@@ -942,12 +1427,14 @@ function followPath(m, speed, dt) {
 function sfxFor(m, name, extra) { const s = spatial(m.x, m.z); if (s) SFX[name](s, extra); }
 
 function updateMonster(m, dt) {
+  if (m.dormant) { m.g.position.set(m.x, m.y, m.z); return; }
+  if (m.wait > 0) { m.wait -= dt; face(m, P.x - m.x, P.z - m.z, dt, 3); animate(m, dt); return; }
   const def = m.def, kind = def.kind, dist = Math.hypot(P.x - m.x, P.z - m.z);
-  const boost = G.escape ? 1.15 : 1;
+  const boost = (G.escape ? 1.15 : 1) * (G.diff || 1);
   m.anim += dt;
   // watchdog: a wandering monster that hasn't moved for 3 s picks a fresh route
   if (kind !== 'peeper' && kind !== 'phaser' && m.state === 'wander') {
-    if (Math.hypot(m.x - m.lastX, m.z - m.lastZ) < 0.002) { m.still = (m.still || 0) + dt; if (m.still > 3) { m.still = 0; m.path = null; newWander(m, pick(floorCells)); } }
+    if (Math.hypot(m.x - m.lastX, m.z - m.lastZ) < 0.002) { m.still = (m.still || 0) + dt; if (m.still > 3) { m.still = 0; m.path = null; newWander(m, pick(m.zone ? zoneCells[m.zone] : walkCells())); } }
     else m.still = 0;
   }
   m.lastX = m.x; m.lastZ = m.z;
@@ -956,8 +1443,8 @@ function updateMonster(m, dt) {
 
   if (kind === 'chaser') {
     if (m.state === 'stun') {
-      m.stunT -= dt; stepFlow(m, 1.6, dt, true);
-      if (m.stunT <= 0) { m.state = 'wander'; m.immune = 2; m.path = null; }
+      m.stunT -= dt; stepFlow(m, 2.6, dt, true);
+      if (m.stunT <= 0) { m.state = 'wander'; m.immune = 2.5; m.path = null; m.lost = 0; }
       canCatch = false;
     } else {
       // flashlight stun
@@ -965,6 +1452,7 @@ function updateMonster(m, dt) {
         m.stunAcc += dt;
         if (m.stunAcc > 0.75) { m.state = 'stun'; m.stunT = 3.2; m.stunAcc = 0; if (m.type === 'petey') sfxFor(m, 'squawk'); else sfxFor(m, 'jingle'); msg(m.type === 'petey' ? 'Petey flinches from the light!' : 'The elf tumbles away from the light!', 1.6); }
       } else m.stunAcc = Math.max(0, m.stunAcc - dt);
+      if (m.state === 'stun') { canCatch = false; } else {
       const sees = canSee(m);
       if (m.state !== 'hunt' && sees) { if (m.state !== 'chase') { m.state = 'chase'; alertSound(m); } m.lost = 0; }
       if (m.state === 'chase') {
@@ -978,13 +1466,15 @@ function updateMonster(m, dt) {
       } else {
         hopMove(m, def.wander, dt, () => { if (followPath(m, def.wander * (def.hop ? 1.7 : 1), dt)) newWander(m); });
       }
+      }
     }
     if (m.sndT <= 0) {
       m.sndT = m.state === 'chase' || m.state === 'hunt' ? rnd(1.2, 2.2) : rnd(3, 6);
-      ({ petey: () => sfxFor(m, 'chirp'), nutcracker: () => sfxFor(m, 'snap'), elf: () => sfxFor(m, 'jingle'), ballerina: () => {}, soldier: () => {} })[m.type]?.();
+      if (m.type === 'frostking' && m.state === 'chase') G.kingRage = 1.5;
+      ({ frostking: () => sfxFor(m, 'crunch'), petey: () => sfxFor(m, 'chirp'), nutcracker: () => sfxFor(m, 'snap'), elf: () => sfxFor(m, 'jingle'), ballerina: () => {}, soldier: () => {} })[m.type]?.();
     }
   } else if (kind === 'statueView') {
-    const watched = !P.hidden && onScreen(m, 1.0);
+    const watched = !P.hidden && !(G.blackout > 0) && onScreen(m, 1.0);
     if (watched) { canCatch = false; if (!m.seen && dist < 9) { sfxFor(m, 'giggle'); } m.seen = true; }
     else {
       m.seen = false;
@@ -997,7 +1487,7 @@ function updateMonster(m, dt) {
     else {
       if (m.seen && dist < 10) sfxFor(m, 'crunch'); m.seen = false;
       if (P.hidden) { if (followPath(m, def.speed * 0.6, dt)) newWander(m); }
-      else { stepFlow(m, def.speed * boost, dt); if (m.sndT <= 0) { m.sndT = rnd(0.6, 1.4); sfxFor(m, 'crunch'); } }
+      else { stepFlow(m, def.speed * boost * (G.kingRage > 0 ? 1.4 : 1), dt); if (m.sndT <= 0) { m.sndT = rnd(0.6, 1.4); sfxFor(m, 'crunch'); } }
     }
   } else if (kind === 'hearer') {
     if (!P.hidden && P.noise > 0 && dist < P.noise) {
@@ -1013,7 +1503,14 @@ function updateMonster(m, dt) {
     } else if (followPath(m, def.wander, dt)) newWander(m);
     if (m.sndT <= 0) { m.sndT = rnd(2, 4.5); sfxFor(m, 'cluck'); }
   } else if (kind === 'stalker') {
-    if (P.hidden) { if (followPath(m, def.speed, dt)) newWander(m); }
+    const nk = nickyTarget(m);
+    if (nk) { // night 4: the carolers want Nicky
+      m.navT = (m.navT || 0) - dt;
+      if (m.navT <= 0 || !m.path) { m.navT = 0.5; const [c0, r0] = navCell(m), [c1, r1] = navCell(nk); m.path = pathTo(c0, r0, c1, r1); m.pi = 0; }
+      if (Math.hypot(nk.x - m.x, nk.z - m.z) < C * 1.1 && los(m.x, m.z, nk.x, nk.z)) stepToward(m, nk.x, nk.z, def.speed * boost, dt);
+      else if (followPath(m, def.speed * boost, dt)) m.path = null;
+    }
+    else if (P.hidden) { if (followPath(m, def.speed, dt)) newWander(m); }
     else stepFlow(m, def.speed * boost, dt);
   } else if (kind === 'lightfear') {
     if (inBeam(m, 0.5)) { if (m.state !== 'flee') sfxFor(m, 'chuckle'); m.state = 'flee'; m.alertT = 1.6; }
@@ -1087,7 +1584,8 @@ function animate(m, dt) {
       p.head.rotation.z = Math.sin(t * 1.3) * 0.3; // the creepy head tilt
       p.head.position.y = 2.05 + (mv ? Math.abs(Math.sin(t * 9)) * 0.06 : 0);
       if (mv) { p.ll.rotation.x = Math.sin(t * 10) * 0.5; p.lr.rotation.x = -Math.sin(t * 10) * 0.5; }
-      if (m.state === 'stun') { p.head.rotation.x = -0.6; g.rotation.y += Math.sin(t * 30) * 0.05; } else p.head.rotation.x = 0;
+      if (m.state === 'stun') { p.head.rotation.x = 0.5; g.rotation.y += Math.sin(t * 30) * 0.05; p.wl.rotation.x = p.wr.rotation.x = -1.4; p.wl.rotation.z = -0.9; p.wr.rotation.z = 0.9; }
+      else { p.head.rotation.x = 0; p.wl.rotation.x = p.wr.rotation.x = 0; }
       break;
     }
     case 'doll': {
@@ -1118,6 +1616,12 @@ function animate(m, dt) {
     case 'ghost': {
       p.sheet.rotation.y = Math.sin(t * 1.3) * 0.2; p.sheet.scale.x = 1 + Math.sin(t * 2.4) * 0.05;
       g.rotation.y = Math.atan2(P.x - m.x, P.z - m.z);
+      break;
+    }
+    case 'frostking': {
+      const sw = mv ? Math.sin(t * (m.state === 'chase' ? 11 : 6)) * 0.6 : 0;
+      p.ll.rotation.x = sw; p.lr.rotation.x = -sw; p.al.rotation.x = -1.2 + Math.sin(t * 3) * 0.2; p.ar.rotation.x = -1.2 - Math.sin(t * 3) * 0.2;
+      p.head.rotation.z = Math.sin(t * 1.1) * 0.25;
       break;
     }
     case 'snowman': {
@@ -1163,17 +1667,316 @@ function animate(m, dt) {
   }
 }
 
+/* ================================================================ story: Nicky (nights 4-7) */
+// Nicky is a kid who got trapped in Peppermint House on a dare. You meet him on night 4,
+// lose him on night 5, hear him in the walls on night 6, and on night 7 he comes back...
+const SAY = { q: [], t: 0 };
+function say(lines) { lines.forEach(l => SAY.q.push(l)); }
+function sayNow(text, dur = 3, who = 'Nicky') { SAY.q = []; SAY.t = 0; say([{ text, dur, who }]); }
+function updateSay(dt) {
+  SAY.t -= dt;
+  if (SAY.t > 0) return;
+  const el = $('say');
+  while (SAY.q.length && SAY.q[0].fn) SAY.q.shift().fn();
+  if (!SAY.q.length) { el.classList.add('hide'); return; }
+  const l = SAY.q.shift();
+  SAY.t = l.dur || 3;
+  const who = l.who === undefined ? 'Nicky' : l.who;
+  el.innerHTML = (who ? `<b>${who}:</b> ` : '') + (l.italic ? `<i>${l.text}</i>` : l.text);
+  el.classList.remove('hide');
+  const S = G.story;
+  if (who === 'Nicky' && S && S.nicky) { const s = spatial(S.nicky.x, S.nicky.z, 30); SFX.talk(s || { vol: 0.5, pan: 0 }, l.deep); }
+  else if (who === 'Nicky') SFX.talk({ vol: 0.35, pan: rnd(-0.8, 0.8) }, l.deep);
+}
+const N = (text, dur, extra) => Object.assign({ text, dur, who: 'Nicky' }, extra);
+const YOU = (text, dur) => ({ text, dur, who: 'You', italic: true });
+const DO = fn => ({ fn });
+
+function makeNicky(x, z) {
+  const mdl = MODELS.nicky();
+  const n = { g: mdl.g, p: mdl.p, x, z, y: 0, heading: 0, anim: 0, lastX: x, lastZ: z, mode: 'follow', def: {} };
+  mdl.g.position.set(x, 0, z); scene.add(mdl.g);
+  return n;
+}
+function removeNicky() { const S = G.story; if (S && S.nicky) { scene.remove(S.nicky.g); S.nicky = null; } }
+function cellNearPlayer(minD, maxD) {
+  const opts = floorCells.filter(([c, r]) => { const f = flowAt(c, r); return f >= minD && f <= maxD && grid[r][c] !== 'D'; });
+  return opts.length ? pick(opts) : pick(floorCells);
+}
+function storyCleanup() {
+  const S = G.story; if (!S) return;
+  removeNicky();
+  (S.props || []).forEach(o => scene.remove(o));
+  SAY.q = []; SAY.t = 0; $('say').classList.add('hide'); $('obj').classList.add('hide'); $('nickyWrap').classList.add('hide');
+  G.story = null; G.clockFrozen = false; G.kingRage = 0;
+}
+
+function storyStart(n) {
+  storyCleanup();
+  if (n < 3 || n > 6) return;
+  const S = G.story = { n, t: 0, phase: 'start', props: [], warnT: 6, hintT: 22, flags: {} };
+  if (n === 3) { // Night 4: meet Nicky
+    const [c, r] = cellNearPlayer(4, 6);
+    S.nicky = makeNicky(wc(c), wc(r)); S.nicky.mode = 'wait';
+    S.phase = 'waiting';
+  } else if (n === 4) { // Night 5: he vanishes
+    const [c, r] = cellNearPlayer(1, 1);
+    S.nicky = makeNicky(wc(c), wc(r));
+    S.phase = 'together';
+    say([N('Another night. At least we\'re in it together this time.', 3.5), N('The golden grins hate light. Shine it right in their teeth.', 3.5)]);
+  } else if (n === 5) { // Night 6: whispers in the walls
+    S.phase = 'whispers'; S.whisperT = 14;
+    say([YOU('Nicky has to be in here somewhere...', 3)]);
+  } else if (n === 6) { // Night 7: the trick
+    G.clockFrozen = true;
+    G.monsters.forEach(m => { if (m.type === 'snowman') { m.dormant = true; m.p.head.rotation.x = 0.5; } });
+    const [c, r] = cellNearPlayer(2, 3);
+    S.nicky = makeNicky(wc(c), wc(r));
+    S.phase = 'trick'; S.globes = 0;
+    say([
+      N('There you are! I knew you\'d make it!', 3),
+      N('Whatever took me... I got away. I\'ve been hiding inside the walls.', 3.5),
+      N('Listen. I found the way out. The house runs on three snow globes, and someone took them off the fireplace mantel.', 5),
+      N('Put all three back and the clocks start again. Morning comes, and the front door opens. For real this time.', 5),
+      DO(() => { spawnGlobes(); updateObj(); }),
+      N('Hurry. Before the snowmen notice.', 3),
+    ]);
+  }
+}
+
+/* ---------- night 7 snow globes */
+let mantel = null;
+function findMantel() {
+  if (mantel) return mantel;
+  // the fireplace in the lower-left room
+  for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) if (MAP[r][c] === 'F' && c < 10) {
+    const f = facing(c, r); mantel = { c, r, x: wc(c), z: wc(r), face: f, px: wc(c) + Math.sin(f) * 1.6, pz: wc(r) + Math.cos(f) * 1.6 };
+  }
+  return mantel;
+}
+function globeModel() {
+  const g = new T.Group();
+  M(CYL(0.16, 0.2, 0.1, 12), L(0x5a1f18), 0, 0.05, 0, g);
+  M(SPH(0.17, 14, 10), L(0xcfe8ff, { transparent: true, opacity: 0.45, emissive: 0x203050 }), 0, 0.25, 0, g);
+  M(CONE(0.07, 0.16, 6), L(0x1d3a1c), 0, 0.22, 0, g);
+  const glow = new T.Sprite(new T.SpriteMaterial({ map: glowTex('rgba(140,200,255,0.8)'), blending: T.AdditiveBlending, depthWrite: false, transparent: true })); glow.scale.set(1.1, 1.1, 1); glow.position.y = 0.25; g.add(glow);
+  return g;
+}
+function spawnGlobes() {
+  const S = G.story; S.globeList = [];
+  const used = new Set();
+  for (let i = 0; i < 3; i++) {
+    const opts = floorCells.filter(([c, r]) => flowAt(c, r) >= 7 + i * 2 && grid[r][c] !== 'D' && !used.has(c + ',' + r) && ![...used].some(k => { const [uc, ur] = k.split(',').map(Number); return Math.abs(uc - c) + Math.abs(ur - r) < 6; }));
+    const [c, r] = opts.length ? pick(opts) : pick(floorCells); used.add(c + ',' + r);
+    const g = globeModel(); const x = wc(c) + rnd(-0.6, 0.6), z = wc(r) + rnd(-0.6, 0.6);
+    g.position.set(x, 0.1, z); scene.add(g); S.props.push(g);
+    S.globeList.push({ g, x, z, t: rnd(0, 6) });
+  }
+}
+function updateObj() {
+  const S = G.story, el = $('obj');
+  if (!S || S.n !== 6 || S.phase !== 'trick' || !S.globeList) { el.classList.add('hide'); return; }
+  el.innerHTML = S.globes < 3 ? `❄ Snow globes: ${S.globes} / 3` : '❄ Take the snow globes to the fireplace mantel';
+  el.classList.remove('hide');
+}
+function canPlaceGlobes() {
+  const S = G.story;
+  if (!S || S.n !== 6 || S.phase !== 'trick' || S.globes < 3) return false;
+  const m = findMantel(); return Math.hypot(P.x - m.px, P.z - m.pz) < 2.6;
+}
+function placeGlobes() {
+  const S = G.story, m = findMantel();
+  S.phase = 'reveal'; $('obj').classList.add('hide');
+  for (let i = -1; i <= 1; i++) { const g = globeModel(); g.position.set(m.x + Math.sin(m.face) * -0.95 + Math.cos(m.face) * i * 0.7, 1.72, m.z + Math.cos(m.face) * -0.95 - Math.sin(m.face) * i * 0.7); scene.add(g); S.props.push(g); }
+  SFX.chime();
+  const n = S.nicky;
+  // bring him into the room if he lagged behind
+  if (n && Math.hypot(n.x - P.x, n.z - P.z) > 6) { const [c, r] = cellNearPlayer(1, 2); n.x = wc(c); n.z = wc(r); }
+  n.mode = 'stare';
+  say([
+    N('...', 1.5),
+    N('Thank you.', 2.2, { deep: true }),
+    DO(() => { G.blackout = 0.7; SFX.stinger(); }),
+    N('Did you really think I got away?', 3.2, { deep: true }),
+    N('It was so cold down there. So lonely. Then they made me their king.', 4, { deep: true }),
+    N('And every king needs an army.', 3, { deep: true }),
+    DO(revealKing),
+  ]);
+}
+function revealKing() {
+  const S = G.story, n = S.nicky;
+  G.blackout = 0.5; flashRed(0.5); SFX.scream();
+  roomLights.forEach(o => { if (!o.fire) { o.l.color.setHex(0x6fa8ff); o.cur = 0x9fc8ff; } });
+  const m = spawnMonster('frostking', new Set());
+  m.x = n.x; m.z = n.z; m.heading = n.heading; m.g.position.set(m.x, 0, m.z); m.wait = 2.5;
+  removeNicky();
+  G.monsters.forEach(o => { if (o.type === 'snowman') { o.dormant = false; o.p.head.rotation.x = 0; } });
+  G.clockFrozen = false; G.time = 0; G.hour = 0;
+  G.campX = P.x; G.campZ = P.z; G.campT = 0; G.campPulse = 0;
+  S.phase = 'king';
+  msg('Nicky is the SNOW KING! His snowmen are awake. Survive until 6 AM!', 5);
+  say([{ text: 'Snowmen freeze only while your flashlight is on them. The Snow King does not.', dur: 5, who: '' }]);
+}
+
+/* ---------- per-frame story */
+function updateStory(dt) {
+  const S = G.story; if (!S) return;
+  S.t += dt;
+  const n = S.nicky;
+  if (n) updateNicky(n, dt);
+
+  if (S.n === 3) { // ---------------- night 4: meet
+    if (S.phase === 'waiting') {
+      if (S.t > 2.5 && !S.flags.psst) { S.flags.psst = true; say([N('Psst! Hey! Over here!', 3)]); }
+      if (S.t > 12 && !S.flags.psst2) { S.flags.psst2 = true; say([N('Over HERE! Follow my voice!', 3)]); }
+      const d = Math.hypot(n.x - P.x, n.z - P.z);
+      if ((d < 3.2 && !P.hidden) || S.t > 40) {
+        S.phase = 'together'; n.mode = 'follow'; S.hp = 100;
+        say(S.t > 40 && d >= 3.2 ? [N('Wait up! Don\'t leave me alone in here!', 3), N('I\'m Nicky. I came in on a dare... three nights ago. The door locked behind me.', 4.5), N('Stick with me. I know how the carolers move.', 3.5)]
+          : [N('You\'re REAL?! I thought I was the only one stuck in here!', 3.5), N('I\'m Nicky. I came in on a dare... three nights ago. The door locked behind me.', 4.5), N('Stick with me. I know how the carolers move.', 3.5)]);
+      }
+    } else {
+      // keep Nicky safe
+      $('nickyWrap').classList.remove('hide');
+      if (nickyVulnerable()) {
+        const grab = G.monsters.some(m => m.type === 'caroler' && Math.hypot(m.x - n.x, m.z - n.z) < 1.3);
+        const near = G.monsters.some(m => m.type === 'caroler' && Math.hypot(m.x - n.x, m.z - n.z) < 4);
+        if (grab) { S.hp -= dt * (G.tl ? 45 : 30); S.helpT = (S.helpT || 0) - dt; if (S.helpT <= 0) { S.helpT = 3; sayNow(pick(['HELP! They\'ve got me!', 'Get them off me!', 'Don\'t let them take me!']), 2); } }
+        else if (!near) S.hp = Math.min(100, S.hp + dt * 6);
+        if (S.hp <= 0) { S.hp = 0; nickyTaken(); return; }
+      }
+      $('nickyBar').firstElementChild.style.width = S.hp + '%';
+      hintsAndWarnings(S, dt, 'caroler', [
+      'Listen. When the singing gets louder, walk the other way.',
+      'They\'re slow. Just never let them corner you in a room with one door.',
+      'The wardrobes saved me more times than I can count. Just don\'t stay in too long.',
+      'My flashlight died on the first night. Hang on to your batteries.',
+      'When we get out of here, I\'m never eating another candy cane.',
+    ], 'They\'re right behind us! Go, go, GO!');
+    }
+  } else if (S.n === 4) { // ---------------- night 5: vanish
+    if (S.phase === 'together') {
+      hintsAndWarnings(S, dt, 'grin', [
+        'Don\'t leave your light on the whole time. Batteries are hard to find.',
+        'Do you smell peppermint? I always smell peppermint before something bad happens.',
+        'If a grin gets close, light it up. They hate that.',
+        'Thanks for letting me stick with you. Seriously.',
+      ], 'Golden grin! Light it up!');
+      if (G.time >= 62) {
+        S.phase = 'lure';
+        say([N('Shh. Did you hear that?', 2.5), N('Someone\'s... humming my name. It sounds like my mom.', 3.5), N('Stay here. I\'ll be right back. I promise!', 3), DO(() => {
+          const [c, r] = cellNearPlayer(7, 12); n.mode = 'leave'; n.target = [c, r]; n.path = null; S.leaveT = 0;
+        })]);
+      }
+    } else if (S.phase === 'lure' && n && n.mode === 'leave') {
+      S.leaveT += dt;
+      const far = Math.hypot(n.x - P.x, n.z - P.z);
+      if (S.leaveT > 9 || (far > 9 && !los(P.x, P.z, n.x, n.z))) {
+        // he's taken
+        G.blackout = 1.6; S.phase = 'gone';
+        const s = spatial(n.x, n.z, 40); SFX.kidScream(s || { vol: 0.6, pan: 0 });
+        const hat = MODELS.nickyHat(); hat.position.set(n.x, 0.05, n.z); hat.rotation.set(0.3, rnd(0, 6), 1.3); scene.add(hat); S.props.push(hat); S.hat = { x: n.x, z: n.z };
+        removeNicky();
+        SAY.q = []; SAY.t = 0;
+        say([{ text: '', dur: 1.8, who: '' }, YOU('Nicky?!', 2), YOU('NICKY!', 2.5)]);
+      }
+    } else if (S.phase === 'gone') {
+      if (!S.flags.cold && G.time > 100) { S.flags.cold = true; say([{ text: '...so... cold...', dur: 3, who: 'A voice in the walls', italic: true }]); SFX.whisper(); }
+      if (S.hat && !S.flags.hat && Math.hypot(P.x - S.hat.x, P.z - S.hat.z) < 1.8) { S.flags.hat = true; say([YOU('Nicky\'s candy-striped hat. It\'s frozen solid.', 3.5)]); }
+    }
+  } else if (S.n === 5) { // ---------------- night 6: whispers
+    S.whisperT -= dt;
+    if (S.whisperT <= 0) {
+      S.whisperT = rnd(22, 38);
+      const lines = ['...it\'s so cold down here...', '...I can hear you walking...', '...they\'re nice to me now...', '...come find me...', '...don\'t leave me again...', '...I\'m getting stronger...'];
+      S.wi = (S.wi || 0) % lines.length;
+      say([{ text: lines[S.wi++], dur: 3.2, who: 'Nicky (somewhere in the walls)', italic: true }]); SFX.whisper();
+    }
+  } else if (S.n === 6) { // ---------------- night 7: the trick
+    if (S.phase === 'trick') {
+      if (S.globeList) for (let i = S.globeList.length - 1; i >= 0; i--) {
+        const gl = S.globeList[i]; gl.t += dt; gl.g.position.y = 0.1 + Math.sin(gl.t * 2) * 0.05; gl.g.rotation.y = gl.t * 0.6;
+        if (Math.hypot(gl.x - P.x, gl.z - P.z) < 1.1) {
+          scene.remove(gl.g); S.globeList.splice(i, 1); S.globes++; SFX.battery(); updateObj();
+          const lines = ['One down!', 'Two! One more!', 'That\'s all of them! The mantel is in the room with the fireplace, bottom left. Hurry!'];
+          say([N(lines[S.globes - 1], S.globes === 3 ? 4 : 2.2)]);
+        }
+      }
+      // the snowmen are "just decorations"...
+      if (!S.flags.deco && G.monsters.some(m => m.type === 'snowman' && Math.hypot(m.x - P.x, m.z - P.z) < 4.5)) {
+        S.flags.deco = true; say([N('Those? Just decorations. Don\'t worry about them.', 3.5)]);
+      }
+      S.hintT -= dt;
+      if (S.hintT <= 0 && S.globeList) { S.hintT = rnd(20, 30); say([N(pick(['Hurry! Before the snowmen notice.', 'I can feel one of the globes close by.', 'You\'re doing great. Almost free.', 'Morning\'s so close I can taste it.']), 3)]); }
+    } else if (S.phase === 'king') {
+      const k = G.monsters.find(m => m.type === 'frostking');
+      if (k && k.state === 'chase' && !S.flags.taunt) { S.flags.taunt = true; S.tauntT = 0; say([{ text: 'There you are! Don\'t you want to play with me forever?', dur: 3.5, who: 'The Snow King' }]); }
+      if (S.flags.taunt) { S.tauntT += dt; if (S.tauntT > 30) S.flags.taunt = false; }
+    }
+  }
+}
+function nickyVulnerable() { const S = G.story; return S && S.n === 3 && S.phase === 'together' && S.nicky && !P.hidden && G.state === 'play'; }
+function nickyTarget(m) {
+  if (!nickyVulnerable()) return null;
+  const n = G.story.nicky;
+  return Math.hypot(n.x - m.x, n.z - m.z) < Math.hypot(P.x - m.x, P.z - m.z) ? n : null;
+}
+function nickyTaken() {
+  const S = G.story; G.state = 'lost'; G.stats.deaths++;
+  const n = S.nicky; const s = n ? spatial(n.x, n.z, 40) : null; SFX.kidScream(s || { vol: 0.7, pan: 0 });
+  flashRed(0.5); stopNightAudio(); releasePointer();
+  if (n) n.g.visible = false;
+  setTimeout(() => {
+    $('deadTitle').textContent = 'The carolers took Nicky';
+    $('gotYou').innerHTML = `They circled him and sang until he went quiet. You were supposed to protect him.<br><br><span style="opacity:.75">Night 4: ${NIGHTS[3].name}${G.tl ? ' (True Love version)' : ''}, ${G.hour === 0 ? 12 : G.hour} AM</span>`;
+    G.state = 'dead'; showScreen('dead');
+  }, 1300);
+}
+function hintsAndWarnings(S, dt, threat, hints, warn) {
+  S.hintT -= dt; S.warnT -= dt;
+  if (S.warnT <= 0 && G.monsters.some(m => m.type === threat && Math.hypot(m.x - P.x, m.z - P.z) < 7)) { S.warnT = 14; sayNow(warn, 2.5); S.hintT = Math.max(S.hintT, 8); return; }
+  if (S.hintT <= 0 && !SAY.q.length) { S.hintT = rnd(24, 34); S.hi = (S.hi || 0) % hints.length; say([N(hints[S.hi++], 3.8)]); }
+}
+function updateNicky(n, dt) {
+  n.anim += dt; n.lastX = n.x; n.lastZ = n.z;
+  const d = Math.hypot(P.x - n.x, P.z - n.z);
+  if (n.mode === 'follow' && P.hidden) { n.g.visible = false; n.x = P.hidden.fx; n.z = P.hidden.fz; n.hid = true; return; }
+  if (n.hid) { n.hid = false; n.g.visible = true; const a = P.yaw + Math.PI; n.x = P.x + Math.sin(a) * -1.2; n.z = P.z + Math.cos(a) * -1.2; if (blocked(n.x, n.z, 0.3)) { n.x = P.x; n.z = P.z; } }
+  if (n.mode === 'follow') {
+    if (d > 15 && !onScreen(n, 0.8)) { // catch up out of sight
+      const [c, r] = cellNearPlayer(2, 3);
+      const t = { x: wc(c), y: 0, z: wc(r) };
+      if (!onScreen(t, 0.8)) { n.x = t.x; n.z = t.z; }
+    }
+    if (d > 2.3) stepFlow(n, d > 6 ? 4.4 : 3.1, dt);
+    else face(n, P.x - n.x, P.z - n.z, dt, 4);
+  } else if (n.mode === 'leave') {
+    if (!n.path) { const [c0, r0] = navCell(n); n.path = pathTo(c0, r0, n.target[0], n.target[1]); n.pi = 0; }
+    if (n.path && n.pi < n.path.length) { const [c, r] = n.path[n.pi]; if (stepToward(n, wc(c), wc(r), 2.6, dt)) n.pi++; }
+  } else if (n.mode === 'wait' || n.mode === 'stare') {
+    face(n, P.x - n.x, P.z - n.z, dt, 3);
+  }
+  // animation
+  const mv = Math.hypot(n.x - n.lastX, n.z - n.lastZ) / Math.max(dt, 1e-4) > 0.3;
+  n.g.position.set(n.x, mv ? Math.abs(Math.sin(n.anim * 9)) * 0.04 : 0, n.z); n.g.rotation.y = n.heading;
+  const sw = mv ? Math.sin(n.anim * 9) * 0.6 : 0;
+  n.p.ll.rotation.x = sw; n.p.lr.rotation.x = -sw; n.p.al.rotation.x = -sw * 0.7; n.p.ar.rotation.x = n.mode === 'wait' ? -0.4 + Math.sin(n.anim * 5) * 0.6 : sw * 0.7;
+  n.p.head.rotation.z = n.mode === 'wait' ? Math.sin(n.anim * 2) * 0.1 : 0;
+  if (n.mode === 'stare') { n.p.head.rotation.x = -0.15; n.p.eyeGlow.visible = (G.story.phase === 'reveal'); }
+}
+
 /* ================================================================ player */
 function updatePlayer(dt) {
   if (P.hidden) {
-    P.breath -= dt * 7.5;
+    P.breath -= dt * 9;
     camera.position.set(P.hidden.cx, EYE, P.hidden.cz);
     camera.rotation.set(P.pitch * 0.3, P.yaw, 0);
     if (P.breath <= 0) { SFX.gasp(); unhide(); P.noise = 9; msg('You gasp for air and stumble out!', 2); }
     P.noise = 0;
     return;
   }
-  P.breath = Math.min(100, P.breath + dt * 14);
+  P.breath = Math.min(100, P.breath + dt * 12);
+  campCheck(dt);
   let fx = 0, fz = 0;
   if (keys.KeyW || keys.ArrowUp) fz += 1; if (keys.KeyS || keys.ArrowDown) fz -= 1;
   if (keys.KeyA || keys.ArrowLeft) fx -= 1; if (keys.KeyD || keys.ArrowRight) fx += 1;
@@ -1198,11 +2001,11 @@ function updatePlayer(dt) {
   }
   // flashlight
   if (cheat.light) P.bat = 100;
-  if (P.light && P.bat > 0 && !cheat.light) { P.bat = Math.max(0, P.bat - dt * 1.05); if (P.bat <= 0) msg('Your flashlight died. Find a battery!', 2.5); }
+  if (P.light && P.bat > 0 && !cheat.light) { P.bat = Math.max(0, P.bat - dt * 1.3); if (P.bat <= 0) msg('Your flashlight died. Find a battery!', 2.5); }
   const lightOn = P.light && P.bat > 0;
   let inten = lightOn ? 2.4 : 0;
   if (lightOn && P.bat < 18 && Math.random() < 0.12) inten *= rnd(0, 0.5);
-  flash.intensity = inten;
+  flash.intensity = G.blackout > 0 ? 0 : inten;
   // camera
   const h = EYE - P.crouch * 0.6 + (P.moving ? Math.sin(P.bob) * 0.05 : 0);
   camera.position.set(P.x, h, P.z);
@@ -1212,15 +2015,33 @@ function updatePlayer(dt) {
   for (let i = G.batteries.length - 1; i >= 0; i--) {
     const b = G.batteries[i];
     if (Math.hypot(b.x - P.x, b.z - P.z) < 1.0) {
-      scene.remove(b.g); G.batteries.splice(i, 1); P.bat = Math.min(100, P.bat + 45); SFX.battery(); msg('🔋 Battery +45%', 1.5);
+      scene.remove(b.g); G.batteries.splice(i, 1); P.bat = Math.min(100, P.bat + 35); SFX.battery(); msg('🔋 Battery +35%', 1.5);
       setTimeout(() => { if (G.state === 'play' || G.state === 'pause') spawnBattery(); }, 20000);
     }
   }
-  // the escape
-  if (G.escape) {
-    const [dc, dr] = frontDoorCell;
-    if (Math.hypot(P.x - wc(dc), P.z - wc(dr)) < 1.6) win();
-  }
+
+}
+// staying in one spot too long: the house gives you away
+function campCheck(dt) {
+  if (Math.hypot(P.x - G.campX, P.z - G.campZ) > 4.5) { G.campX = P.x; G.campZ = P.z; G.campT = 0; G.campPulse = 0; return; }
+  G.campT += dt;
+  if (G.campT < 20 || G.clockFrozen) return;
+  G.campPulse -= dt;
+  if (G.campPulse > 0) return;
+  G.campPulse = 10;
+  houseKnows();
+}
+function houseKnows() {
+  G.blackout = Math.max(G.blackout || 0, 1.5);
+  SFX.stinger();
+  msg(G.campWarned ? 'The house knows where you are...' : 'You stayed in one place too long. The house knows where you are... MOVE!', 3);
+  G.campWarned = true;
+  G.monsters.forEach(m => {
+    if (m.dormant) return;
+    const k = m.def.kind;
+    if (k === 'chaser' && m.state !== 'stun') { m.state = 'hunt'; m.alertT = 8; }
+    else if (k === 'hearer') { const [c0, r0] = navCell(m); m.state = 'hunt'; m.alertT = 8; m.path = pathTo(c0, r0, tc(P.x), tc(P.z)); m.pi = 0; }
+  });
 }
 function nearWardrobe() {
   let best = null, bd = 2.4;
@@ -1250,7 +2071,7 @@ function unhide() {
 
 /* ================================================================ night clock, music box, escape */
 function updateClock(dt) {
-  if (G.escape) return;
+  if (G.escape || G.clockFrozen) return;
   G.time += dt;
   const h = Math.floor(G.time / HOUR);
   if (h !== G.hour) {
@@ -1302,29 +2123,40 @@ function updateAmbientAudio(dt) {
   G.heartT -= dt;
   if (G.danger > 0.25 && G.heartT <= 0) { SFX.heart(G.danger); G.heartT = 1.1 - G.danger * 0.65; }
 }
+const DAWN_STORY = {
+  3: 'Grey morning light leaks through the boarded windows and the carolers fall silent. Nicky slumps against the wall next to you, grinning. <i>"We did it. Same time tomorrow, partner?"</i>',
+  4: 'Morning comes, but Nicky doesn\'t. All you have left is his frozen candy-striped hat.<br><br>Somewhere below the floorboards, someone is humming.',
+  5: 'The ghosts fade with the dawn. The whispering in the walls doesn\'t.<br><br><i>"...see you tomorrow night..."</i>',
+  6: 'At dawn the Snow King and his snowmen slump into grey slush. From deep inside the walls, Nicky laughs. <i>"You can\'t melt a king. See you soon."</i>',
+};
 function dawn() {
+  if (P.hidden) unhide();
   if (G.night === 11) {
     // final night: the door opens and you have to run for it
     G.escape = true; SFX.creak(); SFX.chime();
     grid[frontDoorCell[1]][frontDoorCell[0]] = 'E';
     computeFlow(P.x, P.z);
     exitLight.intensity = 1.6; frontDoor.rotation.y = -1.7;
-    msg('6 AM! The FRONT DOOR is OPEN. ESCAPE!', 6);
+    msg('6 AM! The FRONT DOOR is OPEN. RUN for it!', 6);
     $('clock').innerHTML = 'RUN!<small>Get to the front door</small>';
     return;
   }
   G.state = 'dawn';
-  save.unlocked = Math.max(save.unlocked, G.night + 2); if (!save.done.includes(G.night)) save.done.push(G.night); writeSave();
+  save.unlocked = Math.max(save.unlocked, G.night + 2); if (!save.done.includes(G.night)) save.done.push(G.night);
+  save.tl = save.tl || []; if (G.tl && !save.tl.includes(G.night)) save.tl.push(G.night); writeSave();
   releasePointer();
   stopNightAudio();
-  $('dawnTitle').textContent = `You survived the ${ORD[G.night]} night`;
-  $('dawnText').innerHTML = `Grey morning light leaks through the boarded windows. <b>${NIGHTS[G.night].name}</b> melt back into the candy-striped walls.<br><br>But the house is already humming the next verse...`;
+  $('dawnTitle').textContent = G.tl ? `💔 You survived the True Love version of the ${ORD[G.night]} night` : `You survived the ${ORD[G.night]} night`;
+  $('bTL').classList.toggle('hide', G.tl);
+  $('dawnText').innerHTML = DAWN_STORY[G.night] || `Grey morning light leaks through the boarded windows. <b>${NIGHTS[G.night].name}</b> melt back into the candy-striped walls.<br><br>But the house is already humming the next verse...`;
   $('bNext').textContent = `Night ${G.night + 2}: ${NIGHTS[G.night + 1].name}`;
   showScreen('dawn');
 }
 function win() {
   G.state = 'win';
-  save.unlocked = 12; if (!save.done.includes(11)) save.done.push(11); save.won = true; writeSave();
+  save.unlocked = 12; if (!save.done.includes(11)) save.done.push(11); save.won = true;
+  save.tl = save.tl || []; if (G.tl && !save.tl.includes(11)) save.tl.push(11); writeSave();
+  $('bWinTL').classList.toggle('hide', G.tl);
   releasePointer(); stopNightAudio(); SFX.chime();
   $('winStats').textContent = `All twelve frights survived. Times caught along the way: ${G.stats.deaths}.`;
   showScreen('win');
@@ -1342,7 +2174,7 @@ function jumpscare(m) {
   if (P.hidden) unhide();
   const mdl = MODELS[m.type]();
   const g = mdl.g;
-  const ht = { petey: 2.0, doll: 1.25, hen: 1.15, caroler: 2.15, grin: 1.55, ghost: 1.6, snowman: 1.85, nutcracker: 1.75, ballerina: 1.55, elf: 0.98, soldier: 1.68 }[m.type] || 1.5;
+  const ht = { frostking: 2.25, petey: 2.0, doll: 1.25, hen: 1.15, caroler: 2.15, grin: 1.55, ghost: 1.6, snowman: 1.85, nutcracker: 1.75, ballerina: 1.55, elf: 0.98, soldier: 1.68 }[m.type] || 1.5;
   g.position.set(0, -ht * 0.9, -1.4); g.rotation.y = Math.PI;
   camera.add(g);
   G.jump = { g, t: 0, m, ht };
@@ -1360,7 +2192,10 @@ function updateJump(dt) {
     camera.remove(j.g); G.jump = null; G.state = 'dead';
     releasePointer();
     $('deadTitle').textContent = `${j.m.def.who} got you`;
-    $('gotYou').innerHTML = `${j.m.def.death}<br><br><span style="opacity:.75">Night ${G.night + 1}: ${NIGHTS[G.night].name}, ${G.hour === 0 ? 12 : G.hour} AM</span>`;
+    const where = G.run && G.run.zone ? `Night 12, the escape run. Room ${G.run.zone} of 12: ${RUN[G.run.zone - 1].name}` : `Night ${G.night + 1}: ${NIGHTS[G.night].name}, ${G.hour === 0 ? 12 : G.hour} AM`;
+    $('gotYou').innerHTML = `${j.m.def.death}<br><br><span style="opacity:.75">${where}</span>`;
+    $('bRetryRun').classList.toggle('hide', !G.run);
+    $('bRetry').textContent = G.run ? 'Start Night 12 Over' : 'Try the Night Again';
     showScreen('dead');
   }
 }
@@ -1370,10 +2205,11 @@ let msgTimer = 0;
 function msg(text, dur = 2) { $('msg').textContent = text; $('msg').classList.add('show'); msgTimer = dur; }
 function flashRed(a) { const f = $('flash'); f.style.transition = 'none'; f.style.opacity = a; requestAnimationFrame(() => { f.style.transition = 'opacity .8s'; f.style.opacity = 0; }); }
 function setHud() {
-  $('nightName').innerHTML = `<b>${NIGHTS[G.night].name}</b>Night ${G.night + 1} of 12`;
+  $('nightName').innerHTML = `<b>${G.tl ? '💔 ' : ''}${NIGHTS[G.night].name}</b>Night ${G.night + 1} of 12${G.tl ? ' · <span style="color:#ff5a6e">TRUE LOVE VERSION</span>' : ''}`;
 }
 function updateHud(dt) {
-  if (!G.escape) {
+  if (G.clockFrozen) $('clock').innerHTML = '12:00 AM<small>The clocks have stopped</small>';
+  else if (!G.escape) {
     const h = Math.min(5, Math.floor(G.time / HOUR)), mins = Math.floor((G.time % HOUR) / HOUR * 60);
     $('clock').innerHTML = `${h === 0 ? 12 : h}:${String(mins).padStart(2, '0')} AM<small>Survive until 6 AM</small>`;
   }
@@ -1384,7 +2220,8 @@ function updateHud(dt) {
   $('danger').style.boxShadow = `inset 0 0 160px ${20 + G.danger * 40}px rgba(196,20,43,${(G.danger * 0.55).toFixed(2)})`;
   msgTimer -= dt; if (msgTimer <= 0) $('msg').classList.remove('show');
   const pr = $('prompt');
-  if (P.hidden) { pr.textContent = isTouch ? 'Tap Hide to step out' : 'E: step out'; pr.classList.remove('hide'); }
+  if (canPlaceGlobes()) { pr.textContent = isTouch ? 'Tap Hide to put the snow globes back' : 'E: put the snow globes back on the mantel'; pr.classList.remove('hide'); }
+  else if (P.hidden) { pr.textContent = isTouch ? 'Tap Hide to step out' : 'E: step out'; pr.classList.remove('hide'); }
   else if (nearWardrobe()) { pr.textContent = isTouch ? 'Tap Hide to hide in the wardrobe' : 'E: hide in the wardrobe'; pr.classList.remove('hide'); }
   else pr.classList.add('hide');
 }
@@ -1392,15 +2229,19 @@ function showScreen(id) {
   ['title', 'intro', 'pause', 'settings', 'dead', 'dawn', 'win'].forEach(s => $(s).classList.toggle('hide', s !== id));
   if (id && id !== 'pause') { $('hud').classList.add('hide'); $('touch').classList.add('hide'); }
 }
-function showIntro(n) {
-  G.night = n; G.state = 'intro';
-  $('introNum').textContent = `NIGHT ${n + 1} OF 12`;
+function showIntro(n, tl) {
+  G.night = n; G.state = 'intro'; G.tl = !!tl;
+  $('intro').classList.toggle('tlmode', G.tl);
+  $('introNum').textContent = G.tl ? `💔 NIGHT ${n + 1} OF 12 · THE TRUE LOVE VERSION 💔` : `NIGHT ${n + 1} OF 12`;
   $('introName').textContent = NIGHTS[n].name;
-  let v = `On the ${ORD[n]} night of Xmas, my true love sent to me:`;
+  let v = G.tl ? `On the ${ORD[n]} night of Xmas, my <b style="color:#ff3355">TRUE LOVE</b> sent to me:` : `On the ${ORD[n]} night of Xmas, my true love sent to me:`;
   v += `<span class="new">${n === 0 ? NIGHTS[0].line : NIGHTS[n].line}${n === 0 ? '.' : ','}</span>`;
   for (let i = n - 1; i >= 0; i--) v += `<span class="old">${i === 0 ? 'and ' + NIGHTS[0].line + '.' : NIGHTS[i].line + ','}</span>`;
   $('introVerse').innerHTML = v;
-  $('introTip').innerHTML = `<b>How to survive:</b> ${NIGHTS[n].tip}`;
+  $('introTip').innerHTML = (G.tl ? '<b style="color:#ff5a6e">True Love version:</b> faster creatures, more of them, darker rooms and fewer batteries.<br><br>' : '') + `<b>How to survive:</b> ${NIGHTS[n].tip}`;
+  $('bStartTL').classList.toggle('hide', G.tl || !save.done.includes(n));
+  $('bStartNormal').classList.toggle('hide', !G.tl);
+  $('bStartRun').classList.toggle('hide', !(n === 11 && save.run12));
   showScreen('intro');
   initAudio(); playVerse(0.06, 0.6);
 }
@@ -1408,7 +2249,7 @@ function buildTitle() {
   const gEl = $('nightGrid'); gEl.innerHTML = '';
   NIGHTS.forEach((n, i) => {
     const b = document.createElement('button');
-    b.innerHTML = `<b>Night ${i + 1}</b>${n.name}`;
+    b.innerHTML = `<b>Night ${i + 1}${(save.tl || []).includes(i) ? ' 💔' : ''}</b>${n.name}` + (save.done.includes(i) ? `<span class="tlnote">${(save.tl || []).includes(i) ? 'True Love beaten!' : '💔 True Love unlocked'}</span>` : '');
     b.disabled = i + 1 > save.unlocked;
     if (save.done.includes(i)) b.classList.add('done');
     b.onclick = () => showIntro(i);
@@ -1417,7 +2258,7 @@ function buildTitle() {
   $('bCont').disabled = save.unlocked <= 1;
   $('bCont').textContent = save.unlocked > 1 ? `Continue: Night ${Math.min(12, save.unlocked)}` : 'Continue';
 }
-function toTitle() { G.state = 'title'; releasePointer(); stopNightAudio(); buildTitle(); showScreen('title'); }
+function toTitle() { storyCleanup(); G.state = 'title'; releasePointer(); stopNightAudio(); buildTitle(); showScreen('title'); }
 function pause() {
   if (G.state !== 'play') return;
   G.state = 'pause'; releasePointer(); for (const k in keys) keys[k] = false; $('pauseInfo').textContent = `Night ${G.night + 1}: ${NIGHTS[G.night].name}`;
@@ -1428,10 +2269,16 @@ function resume() { if (G.state !== 'pause') return; showScreen(null); G.state =
 
 $('bNew').onclick = () => showIntro(0);
 $('bCont').onclick = () => showIntro(Math.min(11, save.unlocked - 1));
-$('bStart').onclick = () => startNight(G.night);
+$('bStart').onclick = () => startNight(G.night, G.tl);
+$('bStartTL').onclick = () => showIntro(G.night, true);
+$('bStartNormal').onclick = () => showIntro(G.night, false);
+$('bTL').onclick = () => showIntro(G.night, true);
+$('bWinTL').onclick = () => showIntro(11, true);
 $('bResume').onclick = resume;
 $('bQuit').onclick = () => { if (AU.ctx) AU.ctx.resume(); toTitle(); };
-$('bRetry').onclick = () => showIntro(G.night);
+$('bRetry').onclick = () => showIntro(G.night, G.tl);
+$('bRetryRun').onclick = () => startRun(G.tl);
+$('bStartRun').onclick = () => startRun(G.tl);
 $('bDeadQuit').onclick = toTitle;
 $('bNext').onclick = () => showIntro(G.night + 1);
 $('bDawnQuit').onclick = toTitle;
@@ -1448,7 +2295,7 @@ let setFrom = 'title';
 function openSettings(from) {
   setFrom = from;
   $('sSound').textContent = AU.on ? 'On' : 'Off';
-  $('sCode').value = ''; $('sCodeMsg').textContent = '';
+  $('sCode').value = ''; $('sCodeMsg').textContent = ''; resetArm = 0; $('bResetAll').textContent = 'Reset everything';
   showCheats();
   showScreen('settings');
   if (from === 'pause') $('hud').classList.remove('hide');
@@ -1475,6 +2322,13 @@ function enterCode() {
   const m = $('sCodeMsg');
   if (!code) return;
   const c = CODES[code];
+  if (code === 'SLEIGHRIDE') {
+    // unlock every night on the title screen
+    save.unlocked = 12; writeSave(); buildTitle();
+    initAudio(); SFX.battery();
+    m.style.color = '#7fe0b8'; m.textContent = setFrom === 'pause' ? 'All 12 nights unlocked! Quit to the title to pick any night.' : 'All 12 nights unlocked! Go back and pick any night.';
+    $('sCode').value = ''; return;
+  }
   if (c) {
     cheat[c.key] = !cheat[c.key];
     initAudio(); cheat[c.key] ? SFX.battery() : SFX.click();
@@ -1482,6 +2336,16 @@ function enterCode() {
   } else { m.style.color = '#ff6070'; m.textContent = 'Nothing happens. The house giggles at you.'; }
   $('sCode').value = ''; showCheats(); updateBadge();
 }
+function allCheatsOff() { Object.values(CODES).forEach(c => { cheat[c.key] = false; }); showCheats(); updateBadge(); }
+$('bCheatsOff').onclick = () => { allCheatsOff(); $('sCodeMsg').style.color = '#7fe0b8'; $('sCodeMsg').textContent = 'All cheats are off.'; };
+let resetArm = 0;
+$('bResetAll').onclick = () => {
+  const m = $('sCodeMsg');
+  if (Date.now() - resetArm > 4000) { resetArm = Date.now(); m.style.color = '#ff6070'; m.textContent = 'Are you sure? This relocks every night and erases your progress. Click Reset everything again to confirm.'; $('bResetAll').textContent = 'Yes, reset!'; return; }
+  resetArm = 0; $('bResetAll').textContent = 'Reset everything';
+  save = { unlocked: 1, done: [], tl: [] }; writeSave(); allCheatsOff(); buildTitle();
+  m.style.color = '#7fe0b8'; m.textContent = setFrom === 'pause' ? 'Everything is reset and all cheats are off. Quit to the title to start over.' : 'Everything is reset and all cheats are off. Back to Night 1!';
+};
 $('bSet').onclick = () => openSettings('title');
 $('bPauseSet').onclick = () => openSettings('pause');
 $('bSetBack').onclick = closeSettings;
@@ -1519,6 +2383,7 @@ function toggleLight() {
   if (P.bat <= 0) { msg('No battery left!', 1.2); return; }
   P.light = !P.light; SFX.click();
 }
+function useE() { if (canPlaceGlobes()) placeGlobes(); else useHide(); }
 function useHide() { if (P.hidden) unhide(); else { const w = nearWardrobe(); if (w) hide(w); } }
 window.addEventListener('keydown', e => {
   if (e.target && e.target.tagName === 'INPUT') { if (e.code === 'Enter') enterCode(); return; }
@@ -1527,10 +2392,10 @@ window.addEventListener('keydown', e => {
   if (e.code === 'KeyM') setSound(!AU.on);
   if (G.state === 'play') {
     if (e.code === 'KeyF') toggleLight();
-    if (e.code === 'KeyE' && !e.repeat) useHide();
+    if (e.code === 'KeyE' && !e.repeat) useE();
     if (e.code === 'Escape' || e.code === 'KeyP') pause();
   } else if (G.state === 'pause' && (e.code === 'KeyP')) resume();
-  else if (G.state === 'intro' && (e.code === 'Enter' || e.code === 'Space')) startNight(G.night);
+  else if (G.state === 'intro' && (e.code === 'Enter' || e.code === 'Space')) startNight(G.night, G.tl);
 });
 window.addEventListener('keyup', e => { keys[e.code] = false; });
 window.addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
@@ -1555,7 +2420,7 @@ if (isTouch) {
   lk.addEventListener('touchstart', e => { const t = e.changedTouches[0]; touch.lookId = t.identifier; touch.lx = t.clientX; touch.ly = t.clientY; e.preventDefault(); }, { passive: false });
   lk.addEventListener('touchmove', e => { for (const t of e.changedTouches) if (t.identifier === touch.lookId) { look(t.clientX - touch.lx, t.clientY - touch.ly, 0.005); touch.lx = t.clientX; touch.ly = t.clientY; } e.preventDefault(); }, { passive: false });
   $('tLight').addEventListener('touchstart', e => { e.preventDefault(); toggleLight(); });
-  $('tHide').addEventListener('touchstart', e => { e.preventDefault(); useHide(); });
+  $('tHide').addEventListener('touchstart', e => { e.preventDefault(); useE(); });
   $('tRun').addEventListener('touchstart', e => { e.preventDefault(); touch.run = true; });
   $('tRun').addEventListener('touchend', () => { touch.run = false; });
 }
@@ -1568,10 +2433,12 @@ function frame(now) {
   const dt = Math.min(0.05, (now - last) / 1000); last = now;
   updateFairy(dt);
   roomLights.forEach(o => {
+    if (G.blackout > 0 && G.state === 'play') { o.l.intensity = 0; if (o.bulb) o.bulb.material.color.setHex(o.cur || o.col).multiplyScalar(0.1); return; }
     if (o.fire) { o.l.intensity = o.base * (0.8 + Math.random() * 0.4); return; }
-    if (o.flick > 0) { o.flick -= dt; o.l.intensity = Math.random() < 0.5 ? 0.05 : o.base; }
-    else { o.l.intensity = o.base; if (Math.random() < dt * 0.08) o.flick = rnd(0.2, 1.2); }
-    if (o.bulb) o.bulb.material.color.setScalar(o.l.intensity > 0.2 ? 1 : 0.15);
+    const lb = o.base * (G.lightMul || 1);
+    if (o.flick > 0) { o.flick -= dt; o.l.intensity = Math.random() < 0.5 ? 0.05 : lb; }
+    else { o.l.intensity = lb; if (Math.random() < dt * 0.08) o.flick = rnd(0.2, 1.2); }
+    if (o.bulb) o.bulb.material.color.setHex(o.cur || o.col).multiplyScalar(o.l.intensity > 0.2 ? 1 : 0.15);
   });
   if (G.state === 'play') {
     G.danger = 0;
@@ -1580,7 +2447,9 @@ function frame(now) {
     for (const m of G.monsters) { updateMonster(m, dt); if (G.state !== 'play') break; }
     G.batteries.forEach(b => { b.t += dt; b.g.position.y = 0.3 + Math.sin(b.t * 2) * 0.06; b.g.rotation.y = b.t; });
     if (G.watcher) { const w = G.watcher; w.t += dt; w.p.head.rotation.y = clamp(Math.atan2(P.x - w.x, P.z - w.z), -1.4, 1.4); w.p.head.rotation.z = Math.sin(w.t) * 0.35; if (Math.random() < dt * 0.05) { const s = spatial(w.x, w.z); if (s) SFX.chirp(s); } }
-    if (G.state === 'play') { updateMusic(dt); updateClock(dt); updateAmbientAudio(dt); }
+    if (G.state === 'play') updateRun(dt);
+    if (G.state === 'play') { updateMusic(dt); updateClock(dt); updateAmbientAudio(dt); updateStory(dt); updateSay(dt); }
+    G.kingRage = Math.max(0, (G.kingRage || 0) - dt); G.blackout = Math.max(0, (G.blackout || 0) - dt);
     updateHud(dt);
   } else if (G.state === 'jump') {
     updateJump(dt);
@@ -1600,5 +2469,5 @@ buildHouse();
 buildTitle();
 showScreen('title');
 requestAnimationFrame(frame);
-window.FX = { sim: (steps, dt = 0.05) => { for (let i = 0; i < steps && G.state === 'play'; i++) { G.danger = 0; flowT -= dt; if (flowT <= 0) { flowT = 0.25; computeFlow(P.x, P.z); } for (const m of G.monsters) updateMonster(m, dt); } }, cam: camera, G, P, NIGHTS, startNight, showIntro, setTime: t => { G.time = t; }, grid: () => grid, monsters: () => G.monsters };
+window.FX = { save: () => save, story: () => G.story, placeGlobes: () => placeGlobes(), sim: (steps, dt = 0.05) => { for (let i = 0; i < steps && G.state === 'play'; i++) { G.danger = 0; flowT -= dt; if (flowT <= 0) { flowT = 0.25; computeFlow(P.x, P.z); } campCheck(dt); updateRun(dt); G.blackout = Math.max(0, (G.blackout || 0) - dt); G.kingRage = Math.max(0, (G.kingRage || 0) - dt); for (const m of G.monsters) updateMonster(m, dt); } }, cam: camera, G, P, NIGHTS, RUN, startRun, enterRun, zoneOf, nav: { pathTo, moveBody, los, WALK, tc, wc }, startNight, showIntro, setTime: t => { G.time = t; }, grid: () => grid, monsters: () => G.monsters };
 })();

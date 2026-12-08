@@ -1,6 +1,6 @@
 /* Bot Assembly Shop — core data: parts, bot math, tiles, courses, storage */
 'use strict';
-const VERSION = '2.8';   // shown on the sign-in and home screens; keep in step with ?v= in index.html
+const VERSION = '2.9';   // shown on the sign-in and home screens; keep in step with ?v= in index.html
 const pl = planck, V = pl.Vec2;
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -84,12 +84,12 @@ const PARTS = {
     { id: 'jump', cat: 'Movement', name: 'Jump Jack', icon: '🦘', key: 'Space', code: 'Space', act: 'Jump', desc: 'Spring straight up. Light bots jump higher.', mass: 5, cost: 100 },
     { id: 'airjump', cat: 'Movement', name: 'Air Jets', icon: '💨', key: 'Space', code: 'Space', act: 'Mid-air hop', desc: 'One extra hop while already in the air. Refills when you land.', mass: 4, cost: 110 },
     { id: 'vault', cat: 'Movement', name: 'Vault Pole', icon: '🏑', key: 'V', code: 'KeyV', act: 'Pole vault', desc: 'Plant the pole and leap forward. 3 vaults, refilled at checkpoints.', mass: 5, cost: 90 },
-    { id: 'rocket', cat: 'Movement', name: 'Rocket Booster', icon: '🚀', key: 'Shift', code: 'ShiftLeft', hold: true, act: 'Rocket (hold)', desc: '3 seconds of serious thrust. On the built-in levels it cannot be carried with the Propeller.', mass: 7, cost: 160 },
+    { id: 'rocket', cat: 'Movement', name: 'Rocket Booster', icon: '🚀', key: 'Shift', code: 'ShiftLeft', hold: true, act: 'Rocket (hold)', desc: '3 seconds of serious thrust. On the built-in levels it cannot be carried with the Propeller or the Glider Wing.', mass: 7, cost: 160 },
     { id: 'prop', cat: 'Movement', name: 'Propeller', icon: '🚁', key: 'X', code: 'KeyX', hold: true, act: 'Propeller (hold)', desc: '4 seconds of lift, straight up, to 8 m high. It cannot push you forward. Refills at checkpoints. On the built-in levels it cannot be carried with the Rocket Booster.', mass: 8, cost: 170 },
     { id: 'hover', cat: 'Movement', name: 'Hover Skirt', icon: '🛸', key: 'U', code: 'KeyU', hold: true, act: 'Hover (hold)', desc: '3 seconds of floating just above the ground, water or lava. Refills at checkpoints.', mass: 6, cost: 150 },
     { id: 'balloon', cat: 'Movement', name: 'Balloon Pack', icon: '🎈', key: 'N', code: 'KeyN', hold: true, act: 'Balloons (hold)', desc: '6 seconds of helium. Floats light bots up and over. Refills at checkpoints.', mass: 2, cost: 80 },
     { id: 'chute', cat: 'Movement', name: 'Parachute', icon: '🪂', desc: 'Pops open on long falls so you land softly.', mass: 3, cost: 70 },
-    { id: 'wing', cat: 'Movement', name: 'Glider Wing', icon: '🪽', desc: 'Glide over long gaps. Only lifts light, fast bots.', mass: 3, cost: 110 },
+    { id: 'wing', cat: 'Movement', name: 'Glider Wing', icon: '🪽', desc: 'Glide over long gaps. Only lifts light, fast bots. On the built-in levels it cannot be carried with the Rocket Booster.', mass: 3, cost: 110 },
     { id: 'suction', cat: 'Movement', name: 'Wall Climber', icon: '🧗', key: 'Z', code: 'KeyZ', hold: true, act: 'Stick to walls (hold)', desc: 'Suction wheels drive straight up walls. Needs both wheels driven.', mass: 5, cost: 140 },
     { id: 'floats', cat: 'Movement', name: 'Pontoon Floats', icon: '🛟', desc: 'Float and paddle across water.', mass: 6, cost: 90 },
     { id: 'snorkel', cat: 'Movement', name: 'Snorkel', icon: '🤿', desc: 'Drive along the bottom of pools without shorting out.', mass: 2, cost: 50 },
@@ -141,7 +141,7 @@ const LOOKS = {
 /* rules = a course's special rules (mazes and puzzle courses limit gadgets and battery) */
 /* Gadgets that cannot be carried together on the built-in levels: flying up and blasting forward at once skips whole
    courses. In the sandbox (courses players build or load) anything goes: the screens set botSpec.open there. */
-const CLASH = [['prop', 'rocket']];
+const CLASH = [['prop', 'rocket'], ['wing', 'rocket']];
 const clashWith = (id, ids) => { for (const [a, b] of CLASH) { if (id === a && ids.includes(b)) return b; if (id === b && ids.includes(a)) return a; } return null; };
 function botSpec(cfg, rules, sandbox) {
   rules = rules || {};
