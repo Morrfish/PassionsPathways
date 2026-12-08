@@ -116,7 +116,7 @@ async function openPrompt(cid) {
     box.innerHTML = '';
     const f = makeFrame(byId[b.dataset.play].label);
     box.appendChild(f);
-    show(f, byId[b.dataset.play].html);
+    show(f, byId[b.dataset.play].html, byId[b.dataset.play].net);
   });
   document.querySelectorAll('[data-big]').forEach(b => b.onclick = () => {
     const a = byId[b.dataset.big];
@@ -124,7 +124,7 @@ async function openPrompt(cid) {
     const f = makeFrame(a.label);
     $('bigFrame').innerHTML = '';
     $('bigFrame').appendChild(f);
-    show(f, a.html);
+    show(f, a.html, a.net);
     $('big').showModal();
   });
   document.querySelectorAll('[data-vote]').forEach(b => b.onclick = () => {

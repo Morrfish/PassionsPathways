@@ -5,7 +5,7 @@ Students in *Foundations of Artificial Intelligence* (high school, Google Classr
 ## Layout
 - Static front end (GitHub Pages, ES modules, no build step): `index.html` (sign-in), `studio.html` + `js/studio.js` (student), `teacher.html` + `js/teacher.js` (dashboard).
 - `js/templates.js` is shared: the server imports it to rebuild template prompts, so "templates only" mode can't be bypassed. Keep template ids stable.
-- `js/preview.js` runs student apps in a sandboxed iframe (no `allow-same-origin`) with a CSP that blocks all network. Never add `allow-same-origin` or open student HTML in a same-origin tab: it would expose the sign-in token.
+- `js/preview.js` runs student apps in a sandboxed iframe (no `allow-same-origin`) with a CSP that blocks all network except maps (if `settings.maps_enabled`) and the hosts the teacher approved for that app (`net` = `{ maps, hosts }`, from `netFor` on the server). Never add `allow-same-origin` or open student HTML in a same-origin tab: it would expose the sign-in token.
 - `worker/` is the Cloudflare Worker: `src/index.js` (routes, limits, streaming), `src/ai.js` (models, prices, system prompt, mock mode), `src/lib.js` (settings, tokens, PINs, lockout, optional Google ID token check). D1 schema in `worker/schema.sql`.
 
 ## Sign-in
@@ -31,6 +31,11 @@ Students: class code + first name/last initial + PIN (`/api/join`, `/api/signin`
 ## Messages and the showcase
 - **Message one student** (`messages` table): teacher's Message button on Overview; the student sees it at the top of the studio until **Got it**.
 - **Showcase** (`src/showcase.js`): the teacher makes prompts (`challenges`: number, category, prompt; status draft → voting → closed) and adds student apps to them (`entries`, each pinned to a version; "Use newest" updates it). Testers open `gallery.html` with the gallery code (`settings.gallery_code`, no account), play apps in the sandbox, and vote once per prompt (`votes`, keyed by a random id in their browser; they can change it while voting). Names are hidden as "App 1, App 2…" unless the teacher turns that off. The teacher picks the winner. **Build for a student** (`/api/admin/build-for`) makes a new app in a student's account from a prompt (e.g. one they missed), charged to the teacher, and can add it to the prompt. Test: `node tests/showcase.mjs`.
+
+## Maps and connections
+- **Maps** (`maps_enabled`, on by default): Google Maps keyless embeds (`maps.google.com/maps?...&output=embed`, plus an "Open in Google Maps" link; the sandbox allows popups to escape for that) and Leaflet 1.9.4 from unpkg with OpenStreetMap tiles. The allowed sources live in `MAP_SOURCES` (`js/preview.js`) and `MAPS_RULES` (`src/ai.js`); keep them in step. Not yet seen working against the real Google embed inside the sandbox.
+- **Connections** (`connections` table): a student asks for one https host per request for one app; the teacher approves or denies in the Connections tab (the student gets a message). Approved hosts go into that app's preview CSP and into Claude's instructions; copies keep them. Test: `node tests/connections.mjs`.
+- "In my app" pictures can be used as buttons, icons or sprites (Claude is told how to crop sprite sheets with background-position).
 
 ## Credits and bonus credits
 - `usage.credits` is the real cost of each call. `usage.bonus_credits` is the part of it paid from bonus credits (set in `finishUsage`: whatever goes beyond the student's normal daily/weekly room). `usage.covered_credits` is the part the teacher covers: reading reference pictures (`imageCredits` in `src/ai.js`, about width x height / 750 tokens each). Daily and weekly limits count `credits - bonus_credits - covered_credits`; `error` rows count for nothing. `versions.credits` is what the student was charged. Test: `node tests/pictures.mjs`.

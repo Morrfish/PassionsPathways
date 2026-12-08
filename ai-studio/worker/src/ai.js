@@ -65,7 +65,7 @@ const BUILD_RULES = `You build small web apps for high school students in a Foun
 {{FORMAT}}
 
 Rules for the app:
-- Everything goes in that one file: inline <style> and <script>. No external files, CDNs, fonts, images by URL, fetch, XHR or WebSockets. The app runs in a locked-down preview with no network. The only exception is the student's own pictures, written as asset:NAME (explained in the request when there are any); keep every asset: source exactly as it is.
+- Everything goes in that one file: inline <style> and <script>. No external files, CDNs, fonts, images by URL, fetch, XHR or WebSockets. The app runs in a locked-down preview with no network. The only exceptions: the student's own pictures, written as asset:NAME (explained in the request when there are any; keep every asset: source exactly as it is), and the online services listed under "Online services" below, if there is such a section.
 - Draw graphics with SVG, canvas or CSS. Emoji are fine.
 - Make the art look good. When the app has characters, creatures, objects or scenery, draw them as detailed inline SVG: layered shapes, gradients, soft shading and highlights, outlines, faces with expression, and a few details that match the request (clothing, accessories, texture). Avoid plain circles and boxes standing in for things. Reuse drawings with <symbol>/<use> or small JavaScript drawing functions so the file stays a reasonable size.
 - Do not use localStorage, sessionStorage, cookies or IndexedDB (they are blocked in the preview). Keep data in JavaScript variables.
@@ -99,8 +99,23 @@ Edit block rules:
 - Use as many blocks as you need, in the order they appear in the file.
 - Only if the change rewrites most of the app, skip the edit blocks and send the complete new app in one \`\`\`html code block instead.`;
 
-export function buildSystem(settings, mode = 'full') {
-  const base = BUILD_RULES.replace('{{FORMAT}}', mode === 'edit' ? EDIT_FORMAT : FULL_FORMAT);
+// Maps the preview allows when the teacher has maps turned on (see MAP_SOURCES in js/preview.js).
+const MAPS_RULES = `- Maps are allowed. For a map of a place or directions, embed Google Maps without a key:
+  <iframe src="https://maps.google.com/maps?q=PLACE&z=14&output=embed" style="border:0;width:100%;height:400px" loading="lazy"></iframe>
+  (q= is the place or address, URL-encoded; for directions use saddr=FROM&daddr=TO&output=embed), and always add a link that opens it in Google Maps: <a href="https://www.google.com/maps/search/?api=1&query=PLACE" target="_blank" rel="noopener">Open in Google Maps</a>.
+- For an interactive map with your own markers, pins, routes or click events, use Leaflet 1.9.4 with OpenStreetMap:
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"> and <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>, tiles from https://tile.openstreetmap.org/{z}/{x}/{y}.png with the attribution "© OpenStreetMap contributors".
+- Use only those exact sources for maps. No Google Maps JavaScript API (it needs a key).`;
+
+// net: { maps: true/false, hosts: [approved hostnames for this app] }
+export function buildSystem(settings, mode = 'full', net = {}) {
+  let base = BUILD_RULES.replace('{{FORMAT}}', mode === 'edit' ? EDIT_FORMAT : FULL_FORMAT);
+  const online = [];
+  if (net.maps) online.push(MAPS_RULES);
+  if (net.hosts && net.hosts.length) {
+    online.push(`- The teacher approved this app to connect to: ${net.hosts.map(h => 'https://' + h).join(', ')}. You may load data, scripts, pictures or pages from those addresses (fetch, <script>, <img>, <iframe>), only for what the student asks for. Show a friendly message if the service doesn't answer. Nothing else online.`);
+  }
+  if (online.length) base += `\n\nOnline services (the only things this app may load from the internet):\n${online.join('\n')}`;
   const extra = String(settings.extra_rules || '').trim();
   return extra ? `${base}\n\nExtra rules from the teacher:\n${extra}` : base;
 }
@@ -111,12 +126,12 @@ export function buildUserMessage(prompt, currentHtml, images = [], assets = []) 
   let pics = '';
   if (images.length) {
     const lines = images.map((im, i) => im.use
-      ? `- Picture ${i + 1}: put it IN the app, using the source asset:${im.asset}`
-      : `- Picture ${i + 1}: a guide only, for layout, colors, style or content. Recreate what's needed with HTML, CSS, SVG or canvas.`);
+      ? `- Picture ${i + 1}: put it IN the app, using the source asset:${im.asset}. Use it however the student describes: as a button, icon, character, sprite, logo, frame or background.`
+      : `- Picture ${i + 1}: a guide only. Recreate what it shows (layout, colors, style, or things like buttons and icons drawn the same way) with HTML, CSS, SVG or canvas.`);
     pics = `\n\nThe student attached ${images.length === 1 ? 'a picture' : images.length + ' pictures'} above:\n${lines.join('\n')}`;
   }
   if (assets.length) {
-    pics += `\n\nThe student's own pictures this app can show: ${assets.map(a => 'asset:' + a).join(', ')}. Use them only through those exact sources, for example <img src="asset:${assets[0]}" alt="..."> or background-image: url('asset:${assets[0]}'), or new Image() with that src for canvas. The studio swaps in the real picture. Don't redraw them or invent other asset names. Size them to fit the design (object-fit: cover or contain).`;
+    pics += `\n\nThe student's own pictures this app can show: ${assets.map(a => 'asset:' + a).join(', ')}. Use them only through those exact sources, for example <img src="asset:${assets[0]}" alt="..."> or background-image: url('asset:${assets[0]}'), or new Image() with that src for canvas. The studio swaps in the real picture. Don't redraw them or invent other asset names. Size them to fit the design (object-fit: cover or contain). To use a picture as a button, put it inside the <button> (or as its background-image) and keep the button's click handling and a text label for screen readers. If a picture holds several buttons, icons or sprites side by side, show one part at a time with background-image plus background-size and background-position, or canvas drawImage with a source rectangle.`;
   }
   if (!currentHtml) return `Build this app:\n${prompt}${pics}`;
   return `Here is the student's current app:\n\`\`\`html\n${currentHtml}\n\`\`\`\n\nChange it like this:\n${prompt}${pics}`;

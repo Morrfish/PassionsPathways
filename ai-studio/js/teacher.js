@@ -25,15 +25,17 @@ if (S) {
 
 function route() {
   const h = location.hash.slice(1);
-  tab = ['overview', 'approvals', 'bonus', 'apps', 'showcase', 'activity', 'settings'].includes(h) ? h : 'overview';
+  tab = ['overview', 'approvals', 'bonus', 'connections', 'apps', 'showcase', 'activity', 'settings'].includes(h) ? h : 'overview';
   document.querySelectorAll('.ttabs button').forEach(b => { b.classList.toggle('on', b.dataset.tab === tab); b.setAttribute('aria-selected', b.dataset.tab === tab); });
-  ({ overview, approvals, bonus, apps, showcase, activity, settings })[tab]().catch(e => { $('view').innerHTML = `<p class="err">${esc(e.message)}</p>`; });
+  ({ overview, approvals, bonus, connections, apps, showcase, activity, settings })[tab]().catch(e => { $('view').innerHTML = `<p class="err">${esc(e.message)}</p>`; });
 }
 
 async function loadOverview() {
   ov = await api('/api/admin/overview');
   const n = $('pendingN');
   n.hidden = !ov.pending; n.textContent = ov.pending;
+  const cn = $('connN');
+  cn.hidden = !ov.conn_pending; cn.textContent = ov.conn_pending;
   const bn = $('bonusN');
   bn.hidden = !ov.bonus_pending; bn.textContent = ov.bonus_pending;
   $('pauseBtn').textContent = ov.settings.paused ? 'Resume students' : 'Pause students';
@@ -178,7 +180,7 @@ async function approvals() {
     box.appendChild(el);
     const f = makeFrame('Preview of ' + r.title);
     el.querySelector('.frame').appendChild(f);
-    api('/api/admin/versions/' + r.version_id).then(d => show(f, d.version.html)).catch(() => {});
+    api('/api/admin/versions/' + r.version_id).then(d => show(f, d.version.html, d.version.net)).catch(() => {});
     el.querySelectorAll('[data-dec]').forEach(b => b.onclick = async () => {
       try {
         await api('/api/admin/requests/' + r.id, { json: { status: b.dataset.dec, note: $('note_' + r.id).value } });
@@ -240,7 +242,7 @@ async function openVersion(vid) {
         box.appendChild(ta);
       } else {
         const f = makeFrame('Preview of ' + v.title);
-        box.appendChild(f); show(f, v.html);
+        box.appendChild(f); show(f, v.html, v.net);
       }
       $('vcode').textContent = code ? 'Show app' : 'Show code';
     };
@@ -282,6 +284,7 @@ async function settings() {
         <div class="field" style="margin-top:10px"><label for="maxp">Longest prompt (characters)</label><input type="number" id="maxp" min="100" max="6000" value="${s.max_prompt_chars}"></div>
         <label class="check"><input type="checkbox" id="refl" ${s.require_reflection ? 'checked' : ''}> Require a reflection before a download request</label>
         <label class="check" style="margin-top:6px"><input type="checkbox" id="exportsOn" ${s.exports_enabled !== false ? 'checked' : ''}> Approved apps can also be exported as Windows and Android apps</label>
+        <label class="check" style="margin-top:6px"><input type="checkbox" id="mapsOn" ${s.maps_enabled !== false ? 'checked' : ''}> Apps can show maps (Google Maps and OpenStreetMap)</label>
         <div class="field" style="margin-top:10px"><label for="rules">Extra rules for Claude</label><textarea id="rules" rows="4" placeholder="Example: Every app must include an About section that explains which AI concept it shows.">${esc(s.extra_rules)}</textarea><span class="hint">Added to the instructions Claude gets for every student build.</span></div>
       </div>
       <div class="card">
@@ -317,7 +320,7 @@ async function settings() {
       hours: { enabled: $('hours').checked, start: $('hstart').value, end: $('hend').value, days: [...document.querySelectorAll('[data-day]')].filter(c => c.checked).map(c => Number(c.dataset.day)) },
       timezone: $('tz').value.trim(), join_code: $('join').value.trim(), paused: $('paused').checked,
       require_approval: $('approve').checked, class_daily_credits: Number($('classcap').value),
-      exports_enabled: $('exportsOn').checked,
+      exports_enabled: $('exportsOn').checked, maps_enabled: $('mapsOn').checked,
       bonus_amount: Number($('bonusAmt').value), bonus_per_month: Number($('bonusPer').value),
     };
     try { await api('/api/admin/settings', { method: 'PUT', json: next }); toast('Settings saved'); settings(); } catch (er) { toast(er.message, true); }
@@ -777,4 +780,33 @@ function giveCredits(email, nm) {
     } catch (e) { toast(e.message, true); }
   };
   $('pickDlg').showModal();
+}
+
+// ---------- connection requests: websites a student's app wants to use ----------
+let connFilter = 'pending';
+async function connections() {
+  await loadOverview();
+  const { connections: rows } = await api('/api/admin/connections?status=' + connFilter);
+  $('view').innerHTML = `
+    <p class="small muted">Student apps can't use the internet unless you approve a website here${ov.settings.maps_enabled !== false ? ' (maps are already allowed in Limits and settings)' : ''}. An approval applies to that one app. The student gets a message either way.</p>
+    <div class="row" style="margin-bottom:12px">${['pending', 'approved', 'denied', 'all'].map(f => `<button class="btn sm ${f === connFilter ? '' : 'alt'}" data-cf="${f}">${f[0].toUpperCase() + f.slice(1)}</button>`).join('')}</div>
+    <div id="connList">${rows.length ? '' : `<p class="muted">No ${connFilter === 'all' ? '' : connFilter + ' '}connection requests.</p>`}</div>`;
+  document.querySelectorAll('[data-cf]').forEach(b => b.onclick = () => { connFilter = b.dataset.cf; connections(); });
+  for (const r of rows) {
+    const el = document.createElement('div');
+    el.className = 'card';
+    el.style.marginBottom = '12px';
+    el.innerHTML = `
+      <div class="row" style="justify-content:space-between"><h3 style="margin:0">${esc(r.name || r.email)} wants "${esc(r.title || 'an app')}" to connect to <span style="font-family:var(--font-code)">${esc(r.host)}</span></h3>
+        <span class="small muted">${when(r.created_at)}${r.status !== 'pending' ? ` · <span class="chip ${r.status === 'approved' ? 'ok' : 'bad'}">${r.status}</span>` : ''}</span></div>
+      <blockquote style="margin:8px 0;padding:8px 12px;background:var(--paper);border-left:4px solid var(--amber);border-radius:0 8px 8px 0;white-space:pre-wrap">${esc(r.reason)}</blockquote>
+      <p class="small muted" style="margin:0 0 8px">Check it's a site you trust: <a href="https://${esc(r.host)}" target="_blank" rel="noopener">https://${esc(r.host)}</a>. Approving lets this app load pages, pictures, scripts and data from that address.</p>
+      ${r.status === 'pending' ? `<div class="field"><label for="cn_${r.id}">Note to the student (optional)</label><input type="text" id="cn_${r.id}"></div>
+      <div class="row"><button class="btn go sm" data-cd="approved">Approve</button><button class="btn bad sm" data-cd="denied">Deny</button></div>` : (r.teacher_note ? `<p class="small" style="margin:0"><b>Your note:</b> ${esc(r.teacher_note)}</p>` : '')}`;
+    $('connList').appendChild(el);
+    el.querySelectorAll('[data-cd]').forEach(b => b.onclick = async () => {
+      try { await api('/api/admin/connections/' + r.id, { json: { status: b.dataset.cd, note: $('cn_' + r.id).value } }); toast(b.dataset.cd === 'approved' ? 'Approved' : 'Denied'); connections(); }
+      catch (e) { toast(e.message, true); }
+    });
+  }
 }

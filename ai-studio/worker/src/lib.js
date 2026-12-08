@@ -16,6 +16,7 @@ export const DEFAULT_SETTINGS = {
   require_approval: false,       // new students wait for the teacher before they can build
   exports_enabled: true,         // approved apps can be built as Windows and Android apps
   announcement: '',              // message shown at the top of every student's studio
+  maps_enabled: true,            // apps may show Google Maps and OpenStreetMap maps
   gallery_code: '',              // code testers type to open the showcase (made automatically)
   bonus_amount: 20,              // credits per approved bonus request
   bonus_per_month: 2,            // bonus requests a student can make each month
