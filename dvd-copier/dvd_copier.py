@@ -168,11 +168,27 @@ class App:
         return ""
 
     def refresh_drives(self):
-        try:
-            self.drives = disc.list_drives()
-        except Exception as e:
-            self.drives = []
-            self.log(f"Could not list drives: {e}")
+        """Look for drives in the background, so a slow drive can never freeze the window."""
+        if getattr(self, "_scanning", False):
+            return
+        self._scanning = True
+        if not self.drives:
+            self.drive_box.set("Looking for DVD drives…")
+
+        def work():
+            try:
+                found, err = disc.list_drives(), None
+            except Exception as e:
+                found, err = [], str(e)
+            self.events.put(("drives", (found, err)))
+        threading.Thread(target=work, daemon=True).start()
+
+    def _show_drives(self, found, err):
+        self._scanning = False
+        self.drives_checked = True
+        self.drives = found
+        if err:
+            self.log(f"Could not list drives: {err}")
         labels = [lab for lab, _ in self.drives]
         self.drive_box["values"] = labels
         if labels:
@@ -352,6 +368,8 @@ class App:
                         self.bar.step(5)
                     self.status.configure(text=msg)
                     self.detail.configure(text=self._progress_detail(done, total))
+                elif kind == "drives":
+                    self._show_drives(*args)
                 elif kind == "help_result":
                     win, summary, details, (text, info) = args
                     if win.winfo_exists():
@@ -637,17 +655,32 @@ def main():
         root = tk.Tk()
         app = App(root)
         if selftest:
-            def done():
+            started = time.time()
+
+            def write(text, mode="a"):
+                with open(selftest, mode, encoding="utf-8") as f:
+                    f.write(text)
+
+            def window_ok():
                 root.update()
-                extra = ""
+                write(f"ok {root.winfo_width()}x{root.winfo_height()} tabs={app.tabs.index('end')} "
+                      f"window={time.time() - started:.1f}s\n", "w")
+                wait_for_drives()
+
+            def wait_for_drives(tries=[0]):
+                tries[0] += 1
+                if not getattr(app, "drives_checked", False) and tries[0] < 60:
+                    root.after(500, wait_for_drives)
+                    return
+                write(f"drive scan finished={getattr(app, 'drives_checked', False)} "
+                      f"drives={app.drives} at {time.time() - started:.1f}s\n")
                 if disc.SYSTEM == "Windows":
                     import winhelp
+                    t = time.time()
                     text, info = winhelp.report()
-                    extra = "\n--- drive check ---\n" + text + "\n" + info
-                with open(selftest, "w") as f:
-                    f.write(f"ok {root.winfo_width()}x{root.winfo_height()} tabs={app.tabs.index('end')}" + extra)
+                    write(f"--- drive check ({time.time() - t:.1f}s) ---\n{text}\n{info}\n")
                 root.destroy()
-            root.after(3000, done)
+            root.after(2000, window_ok)
         root.mainloop()
     except Exception:
         if selftest:

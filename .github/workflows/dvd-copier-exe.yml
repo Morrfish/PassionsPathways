@@ -74,12 +74,14 @@ jobs:
           $marker = Join-Path $env:RUNNER_TEMP "selftest.txt"
           $env:DISCOMATIC_SELFTEST = $marker
           $p = Start-Process -FilePath "dist/DiscOMatic/DiscOMatic.exe" -PassThru
-          if (-not $p.WaitForExit(90000)) { $p.Kill(); throw "the program did not finish its start-up test (hung)" }
+          $finished = $p.WaitForExit(120000)
+          if (Test-Path $marker) { Write-Host "---- self-test report ----"; Get-Content $marker -Raw | Write-Host }
+          if (-not $finished) { $p.Kill(); throw "the program did not finish its start-up test (hung) - see the report above for how far it got" }
           if (-not (Test-Path $marker)) { throw "the program closed without opening its window" }
           $result = Get-Content $marker -Raw
-          Write-Host $result
           if (-not $result.StartsWith("ok")) { throw "the program crashed on start-up" }
-          if (-not $result.Contains("--- drive check ---")) { throw "the drive check-up didn't run" }
+          if (-not $result.Contains("drive scan finished=True")) { throw "the drive scan didn't finish" }
+          if (-not $result.Contains("--- drive check")) { throw "the drive check-up didn't run" }
 
       - uses: actions/upload-artifact@v4
         with:

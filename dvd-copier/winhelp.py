@@ -169,6 +169,28 @@ def _powershell_json(command):
         return []
 
 
+def _hardware():
+    """One quick PowerShell query: DVD drives Windows knows, and any with problems."""
+    command = (
+        "$h = @(Get-CimInstance Win32_CDROMDrive | Select-Object Name,Drive,MediaLoaded,Status,ConfigManagerErrorCode);"
+        "$p = @(Get-CimInstance Win32_PnPEntity -Filter \"PNPClass='CDROM'\" | "
+        "Select-Object @{n='FriendlyName';e={$_.Name}},Status,Present,ConfigManagerErrorCode);"
+        "@{h=$h;p=$p} | ConvertTo-Json -Compress -Depth 3")
+    try:
+        r = subprocess.run(["powershell", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass",
+                            "-Command", command], capture_output=True, text=True, timeout=30,
+                           creationflags=NO_WINDOW, stdin=subprocess.DEVNULL)
+        data = json.loads((r.stdout or "").strip() or "{}")
+    except Exception:
+        return [], []
+
+    def as_list(x):
+        if not x:
+            return []
+        return x if isinstance(x, list) else [x]
+    return as_list(data.get("h")), as_list(data.get("p"))
+
+
 def _filters_present():
     try:
         import winreg
@@ -208,12 +230,7 @@ def report():
     except Exception as e:
         drives = []
         lines.append(f"Couldn't scan drive letters: {e}")
-    hardware = _powershell_json(
-        "Get-CimInstance Win32_CDROMDrive | Select-Object Name,Drive,MediaLoaded,Status,"
-        "ConfigManagerErrorCode,MediaType | ConvertTo-Json -Compress")
-    problem_devices = _powershell_json(
-        "Get-PnpDevice -Class CDROM -ErrorAction SilentlyContinue | "
-        "Select-Object FriendlyName,Status,Present,ConfigManagerErrorCode | ConvertTo-Json -Compress")
+    hardware, problem_devices = _hardware()
     filters = _filters_present()
 
     lines.append("Drives Disc-O-Matic can use:")
