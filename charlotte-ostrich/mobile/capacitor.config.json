@@ -1,0 +1,8 @@
+{
+  "appId": "org.passionspathways.charlotteostrich",
+  "appName": "Charlotte the Ostrich",
+  "webDir": "www",
+  "android": {
+    "backgroundColor": "#ffd6e6"
+  }
+}

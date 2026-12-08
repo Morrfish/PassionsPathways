@@ -1000,6 +1000,21 @@ function toTitle() {
   $('best').textContent = saved.best ? `Best score: ${saved.best}${saved.won ? ' 🐧 Charlotte flew!' : ''}` : '';
   showScreen('title');
 }
+// When the phone app goes to the background: pause the game and the music.
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { if (state === 'play' && !paused) setPaused(true); else Snd.music(false); }
+});
+// Android app (Capacitor): the back button pauses, closes a screen, or leaves from the title.
+(function androidBack() {
+  const App = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App;
+  if (!App || !App.addListener) return;
+  App.addListener('backButton', () => {
+    if (state === 'play') { setPaused(!paused); return; }
+    if (!$('how').classList.contains('hide') || !$('story').classList.contains('hide')) { showScreen('title'); return; }
+    if (state === 'title') { App.exitApp(); return; }
+    if (state === 'over' || state === 'store') toTitle();
+  });
+})();
 addEventListener('resize', () => { renderer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); });
 if (matchMedia('(pointer: coarse)').matches) document.body.classList.add('touch');
 setMute(Snd.muted);
