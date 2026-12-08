@@ -581,8 +581,8 @@
     const timer = setInterval(tick, 250); tick();
     const inp = h.input({ value: String(Math.floor(Date.now() / 1000)), class: 'mm-input mm-mono' });
     const unit = h.select([['auto', 'Auto-detect'], ['s', 'Seconds'], ['ms', 'Milliseconds'], ['us', 'Microseconds'], ['ns', 'Nanoseconds']], 'auto');
-    const zones = (Intl.supportedValuesOf ? Intl.supportedValuesOf('timeZone') : ['UTC', 'America/New_York', 'America/Chicago', 'America/Denver', 'America/Los_Angeles', 'Europe/London', 'Europe/Paris', 'Asia/Tokyo', 'Australia/Sydney']);
-    const local = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    const local = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
+    const zones = [...new Set(['UTC', local, ...(Intl.supportedValuesOf ? Intl.supportedValuesOf('timeZone') : ['America/New_York', 'America/Chicago', 'America/Denver', 'America/Los_Angeles', 'Europe/London', 'Europe/Paris', 'Asia/Tokyo', 'Australia/Sydney'])])];
     const extraZones = ['UTC', 'America/New_York', 'America/Chicago', 'America/Los_Angeles', 'Europe/London', 'Europe/Berlin', 'Asia/Kolkata', 'Asia/Tokyo', 'Australia/Sydney'];
     const out = el('div'), msg = el('div');
     const parseInput = s => {
@@ -617,7 +617,7 @@
     const rev = el('div');
     const drawRev = () => {
       rev.innerHTML = ''; const m = dt.value.match(/^(\d{4})-(\d\d)-(\d\d)T(\d\d):(\d\d)(?::(\d\d))?/); if (!m) return;
-      const t = D.zonedToUtc(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +(m[6] || 0), tz.value);
+      const t = D.zonedToUtc(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +(m[6] || 0), tz.value || 'UTC');
       rev.append(D.kv([['Unix seconds', Math.floor(t / 1000)], ['Unix milliseconds', t], ['ISO 8601 (UTC)', new Date(t).toISOString()]]));
     };
     dt.oninput = tz.onchange = drawRev;
