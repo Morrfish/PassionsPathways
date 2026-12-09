@@ -20,6 +20,11 @@ Ink Dojo lives in `ink-dojo/` of `morrfish/passionspathways`. Brushes are plain 
    its name to `TIP_NAMES` in `ink-dojo/js/brushes.js`.
 6. Update the brush pack list in `ink-dojo/README.md`.
 
+## Background stamps
+Background shapes (buildings, trees, props) live in `ink-dojo/js/bgtips.js` (`BG_TIPS`, 128 px box,
+ground on the bottom edge) and patterns in `BG_TONES`. Give a brush `variants: n` so dragged stamps differ,
+and `backfill: true` for outline stamps so they cover what is behind them.
+
 ## How the look comes from the numbers
 - Line weight swell: `minSize` (thinnest at no pressure, 0–1) and `curve` (>1 stays thin longer, like a fude brush).
 - Tapers: `taperIn`/`taperOut` in page pixels (a 1748 × 2480 page is the default size). Hair strands use a long `taperOut`.

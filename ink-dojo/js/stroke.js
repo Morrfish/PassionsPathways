@@ -1,5 +1,5 @@
 // Ink Dojo — the brush engine: stabilizer, Ink Magnet line snapping, rulers, tapers and dabs.
-import {tipCanvas, toneTile, halftoneRegion} from './brushes.js';
+import {tipCanvas, tipFill, toneTile, halftoneRegion} from './brushes.js';
 import {makeCanvas, clampRect, unionRect, editPixels, compositeLayers} from './engine.js';
 
 function rng(seed){ let s = seed >>> 0 || 1; return () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296; }
@@ -72,6 +72,10 @@ export class Stroke {
     if (this.brush.halftone) this.paintColor = '#000';
     this.pattern = this.brush.tone ? this.bg.createPattern(toneTile(this.brush.tone, this.erase ? '#000' : (this.brush.color || this.color)), 'repeat') : null;
     this.tip = this.brush.tip && this.brush.tip !== 'round' ? tipCanvas(this.brush.tip, this.paintColor) : null;
+    this.tips = this.tip && this.brush.variants > 1 ? Array.from({length: this.brush.variants}, (_, k) => tipCanvas(this.brush.tip + '#' + k, this.paintColor)) : null;
+    // white silhouettes drawn under each stamp (same order as the tips)
+    const fillOn = this.tip && this.brush.backfill && !this.erase && env.backfill !== false;
+    this.fills = !fillOn ? null : this.tips ? this.tips.map((_, k) => tipFill(this.brush.tip + '#' + k)) : [tipFill(this.brush.tip)];
     this.st = null; // live render state
     // make the preview a copy of the layer (once per stroke)
     this.pg.globalCompositeOperation = 'copy'; this.pg.drawImage(this.layer.canvas, 0, 0); this.pg.globalCompositeOperation = 'source-over';
@@ -216,16 +220,17 @@ export class Stroke {
     let ang = (b.angle || 0)*Math.PI/180;
     if (b.angleFollow){ let dx = q.dx, dy = q.dy; if (dx == null && nextPt){ dx = nextPt.x - q.x; dy = nextPt.y - q.y; } if (dx != null) ang += Math.atan2(dy, dx); }
     if (b.jitterAngle) ang += (R() - .5)*Math.PI*2*b.jitterAngle;
-    this.stamp(g, x, y, size, ang, alpha);
-    if (this.symmetry?.on){ const mx = 2*this.symmetry.x - x; this.stamp(g, mx, y, size, Math.PI - ang, alpha); }
+    const k = this.tips ? Math.floor(R()*this.tips.length) : 0, tip = this.tips ? this.tips[k] : this.tip, fill = this.fills?.[k];
+    this.stamp(g, x, y, size, ang, alpha, tip, fill);
+    if (this.symmetry?.on){ const mx = 2*this.symmetry.x - x; this.stamp(g, mx, y, size, Math.PI - ang, alpha, tip, fill); }
   }
-  stamp(g, x, y, size, ang, alpha){
+  stamp(g, x, y, size, ang, alpha, tip = this.tip, fill = null){
     const r = size/2, pad = r*1.6 + 2;
     const box = {x: x - pad, y: y - pad, w: pad*2, h: pad*2};
     this.rect = unionRect(this.rect, box); this.frameRect = unionRect(this.frameRect, box);
     g.globalAlpha = alpha;
-    if (this.tip){
-      g.save(); g.translate(x, y); if (ang) g.rotate(ang); g.drawImage(this.tip, -r, -r, size, size); g.restore();
+    if (tip){
+      g.save(); g.translate(x, y); if (ang) g.rotate(ang); if (fill) g.drawImage(fill, -r, -r, size, size); g.drawImage(tip, -r, -r, size, size); g.restore();
     } else {
       g.fillStyle = this.pattern || this.paintColor;
       g.beginPath(); g.arc(x, y, r, 0, Math.PI*2); g.fill();
