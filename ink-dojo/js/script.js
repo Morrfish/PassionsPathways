@@ -337,7 +337,7 @@ export async function buildPages(S, W, H){
       const shotTxt = (p.shot + ' ' + p.desc).toLowerCase();
       const shot = /extreme close|ecu\b|eyes? only|close on (his|her|their) eyes/.test(shotTxt) ? 'ecu' : /close[- ]?up|closeup|\bcu\b|face|portrait/.test(shotTxt) ? 'cu'
         : /medium|waist|upper body|bust/.test(shotTxt) ? 'mid' : /establishing|wide shot|long shot|distance|far away|skyline|aerial/.test(shotTxt) ? 'wide' : 'full';
-      const chars = figuresFor(S, p, names), n = chars.length, heads = {};
+      const chars = figuresFor(S, p, names), n = chars.length, heads = {}, avoid = [];
       clipRect(gF, [x, y, w, h]);
       chars.forEach((c, i) => {
         // position: explicit left/right/center, else spread across the panel (first-mentioned on the reading side)
@@ -351,7 +351,7 @@ export async function buildPages(S, W, H){
             const [eyeT] = MOOD_FACE[c.mood] || [STYLE_EYE(S.style)];
             stamp(gF, eyeT, cx - size*.2, cy, size*.36, BLUE); stamp(gF, eyeT, cx + size*.2, cy, size*.36, BLUE, true);
           } else drawFace(gF, cx, cy, size, {mood: c.mood, style: S.style, facing, shout: c.shout});
-          heads[c.name.toLowerCase()] = [cx, cy + size*.25, size*.4];
+          heads[c.name.toLowerCase()] = [cx, cy + size*.25, size*.4]; avoid.push([cx - size*.34, cy - size*.12, size*.68, size*.5]);
           gN.fillStyle = BLUE; gN.font = FONT(noteFs, 700); gN.textAlign = 'center'; gN.fillText(c.name, cx, Math.min(y + h - noteFs*1.4, cy + size*.55)); gN.textAlign = 'left';
           return;
         }
@@ -362,11 +362,11 @@ export async function buildPages(S, W, H){
         let unit = h*target/full;                                                     // pixels per head height
         const totW = ext.reduce((a, e) => a + e.w, 0)*unit;
         if (totW > w*.96) unit *= w*.96/totW;
-        const e = ext[i], fw = e.w*unit + 4, fh = e.h*unit + 4, ground = shot === 'mid' ? y + h*.08 + full*unit : y + h*.97;
+        const e = ext[i], fw = e.w*unit + 4, fh = e.h*unit + 4, ground = shot === 'mid' ? y + h*.1 + fh : y + h*.97;
         const fx2 = Math.min(x + w - fw/2, Math.max(x + fw/2, cx));
         drawFigure(gF, {pose: c.pose, flip: facing < 0, facing: Math.abs(facing)}, [fx2 - fw/2, ground - fh, fw, fh], S.style);
         const headY = ground - fh + unit*.55;
-        heads[c.name.toLowerCase()] = [fx2, headY + unit*.3, unit*1.1];
+        heads[c.name.toLowerCase()] = [fx2, headY + unit*.3, unit*1.1]; avoid.push([fx2 - unit*.45, headY - unit*.25, unit*.9, unit*1.1]);
         gN.fillStyle = BLUE; gN.font = FONT(Math.min(noteFs, unit*.32), 700); gN.textAlign = 'center'; gN.textBaseline = 'middle';
         gN.fillText(c.name, fx2, ground - fh*.45); gN.textAlign = 'left'; gN.textBaseline = 'top';
       });
@@ -380,7 +380,7 @@ export async function buildPages(S, W, H){
         gN.restore();
       }
       // balloons and captions in reading order
-      placeBalloons(gB, p, heads, fs0, lw, rtl);
+      placeBalloons(gB, p, heads, fs0, lw, rtl, avoid);
       // sound effects
       const sfx = p.lines.filter(l => l.kind === 'sfx');
       sfx.forEach((l, k) => {
@@ -400,27 +400,39 @@ export async function buildPages(S, W, H){
   return docs;
 }
 
-function placeBalloons(g, p, heads, fs0, lw, rtl){
+function placeBalloons(g, p, heads, fs0, lw, rtl, avoid = []){
   const items = p.lines.filter(l => l.kind !== 'sfx');
   if (!items.length) return;
   const [x, y, w, h] = p.rect, pad = Math.max(6, w*.03);
-  for (let scale = 1; scale >= .5; scale -= .08){
-    const fs = Math.round(fs0*scale), lh = fs*1.18, placed = [];
-    let cx = rtl ? x + w - pad : x + pad, rowY = y + pad, rowH = 0, ok = true, drop = 0;
+  const hit = (a, b, m) => a[0] < b[0] + b[2] + m && a[0] + a[2] + m > b[0] && a[1] < b[1] + b[3] + m && a[1] + a[3] + m > b[1];
+  for (let scale = 1; scale >= .42; scale -= .07){
+    const fs = Math.round(fs0*scale), lh = fs*1.18, placed = [], useAvoid = scale > .5;
+    let ok = true, prevY = y;
     for (const it of items){
       const cap = it.kind === 'caption';
       g.font = FONT(fs, it.kind === 'whisper' ? 400 : 700);
       const maxW = Math.min(w*(cap ? .6 : .46), fs*(cap ? 16 : 11));
       const lines = wrap(g, it.text, maxW), tw = Math.max(...lines.map(t => g.measureText(t).width)), th = lines.length*lh;
       const k = it.kind === 'shout' ? 1.5 : it.kind === 'thought' ? 1.45 : 1.3;
-      const rx = cap ? tw/2 + fs*.55 : tw/2*k + fs*.7, ry = cap ? th/2 + fs*.4 : th/2*k + fs*.55, bw = rx*2*(it.kind === 'shout' ? 1.25 : 1.05), bh = ry*2*(it.kind === 'shout' ? 1.25 : 1.05);
-      if ((rtl ? cx - bw < x + pad*.5 : cx + bw > x + w - pad*.5) && placed.length){ cx = rtl ? x + w - pad - bw*.15 : x + pad + bw*.15; rowY += rowH + pad*.5; rowH = 0; drop = 0; }
-      const bx = rtl ? cx - bw/2 : cx + bw/2, by = rowY + bh/2 + drop;
-      if (by + bh/2 > y + h - pad*.4 || bw > w){ ok = false; break; }
-      placed.push({...it, lines, fs, lh, cx: bx, cy: by, rx, ry, cap});
-      cx = rtl ? cx - bw - pad*.4 : cx + bw + pad*.4; rowH = Math.max(rowH, bh + drop); drop += bh*.18;
+      const rx = cap ? tw/2 + fs*.55 : tw/2*k + fs*.7, ry = cap ? th/2 + fs*.4 : th/2*k + fs*.55;
+      const bw = rx*2*(it.kind === 'shout' ? 1.25 : 1.05), bh = ry*2*(it.kind === 'shout' ? 1.25 : 1.05);
+      if (bw > w - pad || bh > h - pad){ ok = false; break; }
+      // first free spot in reading order: rows from the top, each row from the reading side
+      const step = Math.max(4, fs*.5); let spot = null;
+      for (let yy = Math.max(y + pad*.6, prevY - bh*.3); !spot && yy + bh <= y + h - pad*.4; yy += step){
+        for (let t = 0; ; t += step){
+          const xx = rtl ? x + w - pad*.6 - bw - t : x + pad*.6 + t;
+          if (xx < x + pad*.5 - 1e-6 || xx + bw > x + w - pad*.5 + 1e-6) break;
+          const r = [xx, yy, bw, bh];
+          if (placed.some(q => hit(r, q.r, pad*.15)) || (useAvoid && avoid.some(a => hit(r, a, 0)))) continue;
+          spot = r; break;
+        }
+      }
+      if (!spot){ ok = false; break; }
+      prevY = spot[1];
+      placed.push({...it, lines, fs, lh, cx: spot[0] + bw/2, cy: spot[1] + bh/2, rx, ry, cap, r: spot});
     }
-    if (!ok && scale > .55) continue;
+    if (!ok && scale > .45) continue;
     // tails toward the speaker's head (or down and out of the panel when they are off-panel or not drawn)
     for (const b of placed){
       if (b.cap) continue;
