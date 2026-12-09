@@ -21,6 +21,7 @@ Students: class code + first name/last initial + PIN (`/api/join`, `/api/signin`
 - The build rules ask Claude for detailed SVG art (shading, outlines, details) instead of plain shapes.
 - The preview reports JavaScript errors to the studio with `postMessage` (one-line script added by `lockDown` in `js/preview.js`); the studio shows them with a **Fix it** button that fills in a request. Preview sizes: computer, tablet (820 px), phone (390 px).
 - New apps take Claude's `<title>` as their name on the first build, only while still named after the template. Students rename by clicking the name.
+- **Restore this version** (shown when viewing an older version) saves that version's code as the newest version ("Restored version N"), free, nothing deleted.
 - **Make a copy** (`/api/projects/:id/copy`) starts a new app from one version. Prompt drafts are saved per app in `localStorage`; Ctrl+Enter builds.
 - The teacher's **Message for students** (`settings.announcement`) shows at the top of every studio.
 
@@ -57,7 +58,7 @@ Test mode needs no API key (`MOCK_AI`, `DEV_LOGIN`; teacher password `test-teach
 ```
 cd worker && npm install && npm run db:init:local && npm run dev   # terminal 1
 python3 -m http.server 8080                                         # terminal 2, from ai-studio/
-node tests/e2e.mjs                                                  # 37 checks, needs Playwright
+node tests/e2e.mjs                                                  # 38 checks, needs Playwright
 ```
 
 ## Good next tasks

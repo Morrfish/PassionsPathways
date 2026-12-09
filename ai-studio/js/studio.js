@@ -246,6 +246,7 @@ function paintWork() {
         </div>
         <div>
           <h3>Versions</h3>
+          ${c.viewId && c.versions.length && c.viewId !== c.versions[c.versions.length - 1].id ? `<div class="coach" style="margin-bottom:8px">You're looking at <b>version ${c.versions.findIndex(v => v.id === c.viewId) + 1}</b>, an older one. <button type="button" class="btn go sm" id="restoreVer" style="margin-top:6px">Restore this version</button><br><span class="small">It becomes your newest version. Nothing is deleted, and it's free.</span></div>` : ''}
           <div class="history" id="history">${c.versions.length ? '' : '<p class="small muted">Your builds and edits will show up here.</p>'}</div>
         </div>
       </section>
@@ -273,6 +274,7 @@ function paintWork() {
   };
   $('delBtn').onclick = () => confirmDelete();
   $('copyBtn').onclick = makeCopy;
+  if ($('restoreVer')) $('restoreVer').onclick = restoreVersion;
   $('connBtn').onclick = askConnection;
   if ($('restoreBtn')) $('restoreBtn').onclick = () => { $('prompt').value = c.stopped.prompt; c.stopped = null; repaintKeepingInput(); $('prompt').focus(); paintCost(); };
   $('copyBtn').hidden = !c.viewId;
@@ -808,4 +810,22 @@ function askConnection() {
       repaintKeepingInput();
     } catch (e) { d.querySelector('#cErr').textContent = e.message; d.returnValue = ''; d.showModal(); }
   });
+}
+
+// ---------- restore an older version: copy it to the top as the newest version (no AI, free) ----------
+async function restoreVersion() {
+  const c = st.cur;
+  const n = c.versions.findIndex(v => v.id === c.viewId) + 1;
+  try {
+    if (!(c.viewId in c.cache)) c.cache[c.viewId] = (await api('/api/versions/' + c.viewId)).version.html;
+    const html = c.cache[c.viewId];
+    const note = `Restored version ${n}`;
+    const { version } = await api(`/api/projects/${c.project.id}/versions`, { json: { html, note } });
+    version.note = note;
+    c.versions.push(version); c.cache[version.id] = html; c.viewId = version.id; c.html = html;
+    toast(`Version ${n} is now your newest version`);
+    loadProjects();
+    st.tab = 'preview';
+    paintWork();
+  } catch (e) { toast(e.message, true); }
 }
