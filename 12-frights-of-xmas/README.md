@@ -102,3 +102,8 @@ Once the Snow King is revealed, the three snow globes on the mantel can be taken
 
 ## The ending: the reindeer stables
 Reaching the exit at the end of the escape run starts a cutscene. The last door opens into the North Pole's reindeer stables, not outside. You look left (Dasher, Dancer, Prancer, Vixen: empty stalls, snapped chains), look right (Comet, Cupid, Donner, Blitzen... and a ninth stall, torn open, with ROTDOLPH scratched out on its nameplate), and when you look back, Rotdolph the Dread-Nosed Reindeer charges. Hard cut to black, then a teaser for the next game ("Rotdolph the Dread-Nosed Reindeer: coming next Christmas"), then the win screen. Space, Esc, Enter or a click skips it. Code: `startCine` / `updateCine` in `js/game.js`; the stables are built at (400, 400), far from the house.
+
+## Steam
+- `desktop/`: the Windows app (Electron). It opens the game full screen and offline, with a Quit Game button on the title screen. GitHub builds it on every change to the game (workflow "12 Frights Windows (Steam)"; download the `12-Frights-Steam-Windows` artifact).
+- `fonts/`: Creepster (SIL Open Font License) and Special Elite (Apache 2.0), bundled so the game needs no internet.
+- `steam/`: everything for the Steam store. `STEAM_GUIDE.md` (step by step), `STORE_PAGE.md` (text, tags, requirements, content notes), `store-art/` (capsules, library art, icons), `screenshots/` and `upload/` (SteamPipe build scripts).

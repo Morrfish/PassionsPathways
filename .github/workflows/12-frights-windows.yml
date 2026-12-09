@@ -1,0 +1,47 @@
+# Builds The 12 Frights of Xmas for Windows, ready to upload to Steam.
+# The result is the "12-Frights-Steam-Windows" artifact on the run's page:
+# unzip it and upload that folder with SteamPipe (launch: 12FrightsOfXmas.exe).
+# It is only kept as an artifact (people signed in to GitHub can download it); nothing is published.
+name: 12 Frights Windows (Steam)
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - '12-frights-of-xmas/**'
+      - '.github/workflows/12-frights-windows.yml'
+  push:
+    branches: [main]
+    paths:
+      - '12-frights-of-xmas/index.html'
+      - '12-frights-of-xmas/js/**'
+      - '12-frights-of-xmas/img/**'
+      - '12-frights-of-xmas/fonts/**'
+      - '12-frights-of-xmas/desktop/**'
+      - '.github/workflows/12-frights-windows.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: frights-windows-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Build the Windows game folder
+        working-directory: 12-frights-of-xmas/desktop
+        run: |
+          npm ci --no-audit --no-fund
+          npm run build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: 12-Frights-Steam-Windows
+          path: 12-frights-of-xmas/desktop/dist/win-unpacked/
+          retention-days: 90
