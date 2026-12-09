@@ -74,6 +74,7 @@ export class Stroke {
     this.tip = this.brush.tip && this.brush.tip !== 'round' ? tipCanvas(this.brush.tip, this.paintColor) : null;
     this.tips = this.tip && this.brush.variants > 1 ? Array.from({length: this.brush.variants}, (_, k) => tipCanvas(this.brush.tip + '#' + k, this.paintColor)) : null;
     // white silhouettes drawn under each stamp (same order as the tips)
+    this.flipStamp = !!(env.flipStamp && this.brush.flippable && this.tip);
     const fillOn = this.tip && this.brush.backfill && !this.erase && env.backfill !== false;
     this.fills = !fillOn ? null : this.tips ? this.tips.map((_, k) => tipFill(this.brush.tip + '#' + k)) : [tipFill(this.brush.tip)];
     this.st = null; // live render state
@@ -230,7 +231,7 @@ export class Stroke {
     this.rect = unionRect(this.rect, box); this.frameRect = unionRect(this.frameRect, box);
     g.globalAlpha = alpha;
     if (tip){
-      g.save(); g.translate(x, y); if (ang) g.rotate(ang); if (fill) g.drawImage(fill, -r, -r, size, size); g.drawImage(tip, -r, -r, size, size); g.restore();
+      g.save(); g.translate(x, y); if (ang) g.rotate(ang); if (this.flipStamp) g.scale(-1, 1); if (fill) g.drawImage(fill, -r, -r, size, size); g.drawImage(tip, -r, -r, size, size); g.restore();
     } else {
       g.fillStyle = this.pattern || this.paintColor;
       g.beginPath(); g.arc(x, y, r, 0, Math.PI*2); g.fill();
