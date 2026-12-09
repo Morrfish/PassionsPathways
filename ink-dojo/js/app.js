@@ -15,7 +15,7 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const DEFAULTS = {
   favorites: ['ink-pen', 'g-pen', 'maru', 'kabura', 'fude', 'whiteout', 'eraser', 'dot20', 'speed-line'],
   sizes: {}, opac: {}, custom: [], pack: 'basics', brushId: 'ink-pen', eraseId: 'eraser',
-  magnet: {on: true, strength: .85, radius: 16}, backfill: true, stabilize: 3, quickShape: true, clean: true, symmetry: false, ruler: false, rulerHV: true,
+  magnet: {on: true, strength: .85, radius: 16}, backfill: true, flipStamp: false, stabilize: 3, quickShape: true, clean: true, symmetry: false, ruler: false, rulerHV: true,
   guides: true, trace: {on: false, fade: .4, tint: true}, penFeel: 1, fingerDraws: 'auto', color: '#000000', recent: [],
   fill: {source: 'color', tone: 'dot20', grow: 2, gap: 0, tol: 60, ref: 'all'},
   speed: {count: 60, width: 4, band: 140}, focus: {count: 170, width: 6, jitter: .35}, frame: {width: 7}, fx: {newLayer: true}, ppat: {kind: 'windows', rows: 6, cols: 4, width: 2},
@@ -336,6 +336,7 @@ function renderOpts(){
       (tool === 'brush' ? chk('oMag', `<span title="Follows ${esc(magnetSourceText())}">🧲 Ink Magnet</span>`, SET.magnet.on) + rng('oMagS', 'pull', 0, 100, 5, Math.round(SET.magnet.strength*100), v => v + '%') + rng('oMagR', 'reach', 4, 40, 1, SET.magnet.radius, v => v + 'px') : '') +
       rng('oFeel', '🖊 Pen feel', 40, 250, 5, Math.round(SET.penFeel*100), v => v < 90 ? 'soft' : v > 115 ? 'firm' : 'normal') +
       (SET.trace.on ? rng('oTrF', '💡 see-through', 10, 100, 5, Math.round(SET.trace.fade*100), v => v + '%') + chk('oTrT', 'blue', SET.trace.tint) : '') +
+      (tool === 'brush' && b.flippable ? chk('oFlip', '<span title="Mirror the stamp left-right — use it for the other eye (shortcut: A)">↔ Flip stamp</span>', SET.flipStamp) : '') +
       (tool === 'brush' && b.backfill ? chk('oBack', '<span title="Paints white inside the stamp first, so it covers what is behind it">⬜ White fill behind</span>', SET.backfill) : '') +
       chk('oClean', 'Smooth on lift', SET.clean) + chk('oQS', 'Hold to straighten', SET.quickShape) +
       `<button id="oEdit">⚙ Edit brush</button>`;
@@ -374,6 +375,7 @@ function renderOpts(){
   on('oTrT', 'onchange', e => { SET.trace.tint = e.target.checked; compDirty = true; saveSettings(); redraw(); });
   on('oClean', 'onchange', e => { SET.clean = e.target.checked; saveSettings(); renderQuick(); });
   on('oBack', 'onchange', e => { SET.backfill = e.target.checked; saveSettings(); });
+  on('oFlip', 'onchange', e => { SET.flipStamp = e.target.checked; saveSettings(); });
   on('oQS', 'onchange', e => { SET.quickShape = e.target.checked; saveSettings(); renderQuick(); });
   on('oEdit', 'onclick', () => brushEditor());
   on('oFillSrc', 'onchange', e => { SET.fill.source = e.target.value; saveSettings(); renderOpts(); });
@@ -626,7 +628,7 @@ function beginStroke(e, brush, straight){
   stroke = new Stroke({doc, layer: L, brush, color: SET.color, sizeScale: sizeScale(brush), opacityScale: opacityScale(brush), zoom: V.zoom,
     stabilizeLevel: brush.straight ? 0 : SET.stabilize, magnet: magOk ? {...SET.magnet, on: true, map: magnet} : null,
     ruler: SET.ruler ? {on: true, vps: doc.vps, hv: SET.rulerHV} : null, symmetry: SET.symmetry ? {on: true, x: doc.w/2} : null,
-    cleanOnLift: SET.clean, backfill: SET.backfill !== false, pointerType: e.pointerType, straight}, buffer, preview);
+    cleanOnLift: SET.clean, backfill: SET.backfill !== false, flipStamp: SET.flipStamp, pointerType: e.pointerType, straight}, buffer, preview);
   stroke.pointerId = e.pointerId;
 }
 function finishStroke(){
@@ -947,7 +949,7 @@ function renderAI(){
 
 // ------------------------------------------------------------------ side tabs
 $('.tabs').onclick = e => { const b = e.target.closest('[data-tab]'); if (!b) return; showTab(b.dataset.tab); };
-function showTab(t){ $$('.tabs button').forEach(x => x.classList.toggle('on', x.dataset.tab === t)); $$('.tab').forEach(x => x.classList.toggle('on', x.id === 'tab-' + t)); if (t === 'fx') renderFx(); if (t === 'ai') renderAI(); if (t === 'layers') renderLayers(); }
+function showTab(t){ $$('.tabs button').forEach(x => x.classList.toggle('on', x.dataset.tab === t)); $$('.tab').forEach(x => x.classList.toggle('on', x.id === 'tab-' + t)); if (t === 'fx') renderFx(); if (t === 'ai') renderAI(); if (t === 'layers') renderLayers(); if (t === 'pages') renderPagesTab(); }
 
 // ------------------------------------------------------------------ dialogs
 function ask(title, html, read, okLabel = 'OK'){
@@ -1037,6 +1039,7 @@ async function saveNow(){
   })();
   await saving; saving = null;
   if (!$('#book').hidden) renderBook();
+  renderPagesTab();
 }
 document.addEventListener('visibilitychange', () => { if (document.hidden) saveNow(); });
 window.addEventListener('beforeunload', () => { saveNow(); });
@@ -1052,6 +1055,7 @@ async function openPage(i){
   $('#pageLabel').textContent = `Page ${i + 1} / ${project.pageIds.length}`;
   fit(); renderLayers(); renderOpts(); renderQuick();
   if ($('#tab-fx').classList.contains('on')) renderFx();
+  renderPagesTab();
 }
 async function addPage(after = pageIdx, d = null){
   const nd = d || newDoc(project.w, project.h);
@@ -1207,6 +1211,62 @@ $('#bookGrid').addEventListener('drop', async e => {
   $('#pageLabel').textContent = `Page ${pageIdx + 1} / ${project.pageIds.length}`; bookDrag = null; renderBook();
 });
 
+// ------------------------------------------------------------------ pages side tab (accordion)
+const pagesOpen = new Set();
+let pagesRendering = 0;
+async function renderPagesTab(){
+  if (!project || !$('#tab-pages').classList.contains('on')) return;
+  const ticket = ++pagesRendering;
+  const recs = await Promise.all(project.pageIds.map(id => DB.get('pages', id)));
+  const all = (await DB.all('projects')).sort((a, b) => b.updated - a.updated);
+  if (ticket !== pagesRendering) return;
+  if (!pagesOpen.size && project.pageIds[pageIdx]) pagesOpen.add(project.pageIds[pageIdx]);
+  const box = $('#pagesBox'), scroll = box.parentElement.scrollTop;
+  box.innerHTML = `<div class="pjHead"><select id="pjSwitch" title="Switch project">${all.map(p => `<option value="${p.id}" ${p.id === project.id ? 'selected' : ''}>📚 ${esc(p.name)} (${p.pageIds.length})</option>`).join('')}</select>
+    <button type="button" id="pjNewSide" title="Start a new manga project">＋ Project</button></div>
+    ${recs.map((r, i) => { const id = project.pageIds[i], nm = r?.name || `Page ${i + 1}`;
+      return `<details class="pacc ${i === pageIdx ? 'cur' : ''}" data-id="${id}" data-i="${i}" ${pagesOpen.has(id) ? 'open' : ''}>
+      <summary>${r?.thumb ? `<img src="${r.thumb}" alt="">` : '<span class="nothumb"></span>'}<span><span class="pn">${i + 1}.</span> ${esc(nm)}<br><span class="muted">${i === pageIdx ? '✏ working on this' : (r?.layers?.length ? r.layers.length + ' layers' : '')}</span></span></summary>
+      <div class="pbody">${r?.thumb ? `<img src="${r.thumb}" alt="Page ${i + 1}" data-pa="open" title="Open this page">` : ''}
+        ${r?.layers?.length ? `<div class="muted">Layers: ${r.layers.map(l => esc(l.name || '')).join(', ')}</div>` : ''}
+        <div class="row">${i === pageIdx ? '' : '<button type="button" data-pa="open" class="primary">Open</button>'}<button type="button" data-pa="ren">Rename</button><button type="button" data-pa="dup" title="Duplicate">⧉ Copy</button><button type="button" data-pa="ins" title="Insert a blank page after this one">＋ After</button><button type="button" data-pa="up" title="Move earlier" ${i ? '' : 'disabled'}>▲</button><button type="button" data-pa="down" title="Move later" ${i < recs.length - 1 ? '' : 'disabled'}>▼</button><button type="button" data-pa="del" title="Delete page">🗑</button></div>
+      </div></details>`; }).join('')}
+    <div class="row"><button type="button" id="pgNewSide" class="primary">＋ New page</button><button type="button" id="pgBookSide">📖 Book view</button></div>`;
+  box.parentElement.scrollTop = scroll;
+}
+$('#pagesBox').addEventListener('toggle', e => { const d = e.target.closest?.('.pacc'); if (!d) return; d.open ? pagesOpen.add(d.dataset.id) : pagesOpen.delete(d.dataset.id); }, true);
+$('#pagesBox').addEventListener('change', async e => { if (e.target.id !== 'pjSwitch') return; const p = await DB.get('projects', e.target.value); if (p){ pagesOpen.clear(); pagesOpen.add(p.pageIds[0]); openProject(p); } });
+$('#pagesBox').addEventListener('click', async e => {
+  const t = e.target.closest('button,[data-pa]'); if (!t) return;
+  if (t.id === 'pjNewSide') return newProjectDialog();
+  if (t.id === 'pgBookSide') return $('#bPages').click();
+  if (t.id === 'pgNewSide'){ await saveNow(); const i = await addPage(project.pageIds.length - 1); pagesOpen.clear(); pagesOpen.add(project.pageIds[i]); await openPage(i); return toast(`Added page ${i + 1}`); }
+  const d = t.closest('.pacc'); if (!d || !t.dataset.pa) return;
+  const i = +d.dataset.i, id = d.dataset.id, a = t.dataset.pa;
+  if (a === 'open'){ if (i !== pageIdx){ pagesOpen.clear(); pagesOpen.add(id); openPage(i); } return; }
+  await saveNow();
+  if (a === 'ren'){
+    const rec = await DB.get('pages', id), n = prompt('Page name', rec?.name || `Page ${i + 1}`); if (!n) return;
+    if (i === pageIdx){ doc.name = n; await saveNow(); } else { rec.name = n; await DB.put('pages', rec); }
+  }
+  if (a === 'dup'){ const rec = await DB.get('pages', id); const nid = uid(); await DB.put('pages', {...rec, id: nid, name: (rec.name || `Page ${i + 1}`) + ' copy'}); project.pageIds.splice(i + 1, 0, nid); await DB.put('projects', project); pagesOpen.add(nid); }
+  if (a === 'ins'){ const j = await addPage(i); pagesOpen.add(project.pageIds[j]); }
+  if (a === 'up' || a === 'down'){
+    const j = a === 'up' ? i - 1 : i + 1; if (j < 0 || j >= project.pageIds.length) return;
+    const curId = project.pageIds[pageIdx]; [project.pageIds[i], project.pageIds[j]] = [project.pageIds[j], project.pageIds[i]];
+    pageIdx = project.pageIds.indexOf(curId); await DB.put('projects', project);
+  }
+  if (a === 'del'){
+    if (project.pageIds.length < 2) return toast('A project needs at least one page');
+    if (!confirm(`Delete page ${i + 1}? This can't be undone.`)) return;
+    project.pageIds.splice(i, 1); await DB.del('pages', id); await DB.put('projects', project); pagesOpen.delete(id);
+    if (i === pageIdx || pageIdx >= project.pageIds.length){ doc = null; await openPage(Math.min(i, project.pageIds.length - 1)); return; }
+    if (i < pageIdx) pageIdx--;
+  }
+  $('#pageLabel').textContent = `Page ${pageIdx + 1} / ${project.pageIds.length}`;
+  renderPagesTab();
+});
+
 // ------------------------------------------------------------------ export
 // in the Windows app there's no website next door, so link to the hosted Page Studio
 const PAGE_STUDIO = location.protocol === 'inkdojo:' ? 'https://morrfish.github.io/PassionsPathways/page-studio/' : '../page-studio/';
@@ -1256,7 +1316,7 @@ const SHORTCUTS = [
   ['B / E', 'Ink brush / eraser (E again goes back)'], ['1 – 9', 'Quick brush slots (right-click a brush to set one)'], ['[ and ]', 'Smaller / bigger brush'], ['{ and }', 'Less / more opacity'],
   ['X', 'Swap black and white (white-out)'], ['M', 'Ink Magnet on/off — keeps your line on the sketch'], ['S', 'Stabilizer: 0 → 2 → 4 → 7 → 10'], ['Q', 'Hold-to-straighten on/off'],
   ['Shift + drag', 'Straight line'], ['Hold still at the end', 'Line snaps straight (or a loop becomes a circle)'], ['Y', 'Mirror drawing'], ['W', 'Trace mode: see through to the layers underneath and snap to them'],
-  ['L / F', 'Lasso fill / bucket fill'], ['I or Alt', 'Pick a color'], ['V', 'Move layer (arrow keys nudge)'], ['U / O / K', 'Speed lines / focus lines / panel frames'], ['T', 'Text and SFX'], ['P', 'Perspective ruler'], ['J', 'Perspective pattern: click 4 corners of a wall/floor → windows, bricks, tiles in perspective'],
+  ['L / F', 'Lasso fill / bucket fill'], ['I or Alt', 'Pick a color'], ['V', 'Move layer (arrow keys nudge)'], ['U / O / K', 'Speed lines / focus lines / panel frames'], ['T', 'Text and SFX'], ['P', 'Perspective ruler'], ['A', 'Flip stamps left-right (eyes, brows, mouths: the other side of the face)'], ['J', 'Perspective pattern: click 4 corners of a wall/floor → windows, bricks, tiles in perspective'],
   ['N', 'New layer'], ['Ctrl+J', 'Duplicate layer'], ['Ctrl+E', 'Merge down (or merge the selected layers)'], ['Ctrl+Shift+E', 'Merge visible'], ['Alt+[ / Alt+]', 'Select layer below / above'], ['Delete', 'Clear the layer'], ['`', 'Hide/show sketch layers'],
   ['Ctrl+Z / Ctrl+Shift+Z', 'Undo / redo'], ['Space + drag', 'Move the view'], ['R + drag', 'Rotate the view (Shift snaps to 15°); Shift+R resets'], ['H', 'Flip the view to check your drawing'],
   ['0', 'Fit the page'], ['= / −', 'Zoom in / out'], ['G', 'Page guides (trim / safe area)'], ['Page Up / Down', 'Previous / next page'], ['Tab', 'Hide everything but the page'], ['Ctrl+S', 'Save now'], ['Ctrl+O', 'Open files'],
@@ -1297,7 +1357,7 @@ window.addEventListener('keydown', e => {
     case 'e': case 'E': if (tool === 'eraser') setTool(lastPaintTool); else { lastPaintTool = tool === 'brush' ? 'brush' : lastPaintTool; setTool('eraser'); } break;
     case 'l': case 'L': setTool('lasso'); break; case 'f': case 'F': setTool('fill'); break; case 'i': case 'I': setTool('pick'); break;
     case 'v': case 'V': setTool('move'); break; case 'u': case 'U': setTool('speed'); break; case 'o': case 'O': setTool('focus'); break;
-    case 'k': case 'K': setTool('frame'); break; case 'j': case 'J': setTool('ppat'); break; case 't': case 'T': setTool('text'); break; case 'p': case 'P': setTool('persp'); break;
+    case 'k': case 'K': setTool('frame'); break; case 'j': case 'J': setTool('ppat'); break; case 'a': case 'A': SET.flipStamp = !SET.flipStamp; saveSettings(); renderOpts(); toast(SET.flipStamp ? 'Stamps flipped ↔ (other eye)' : 'Stamps normal', 900); break; case 't': case 'T': setTool('text'); break; case 'p': case 'P': setTool('persp'); break;
     case 'm': case 'M': toggleMagnet(); break; case 's': case 'S': cycleStab(); break;
     case 'q': case 'Q': SET.quickShape = !SET.quickShape; toast(SET.quickShape ? 'Hold to straighten: on' : 'Hold to straighten: off', 900); saveSettings(); renderQuick(); renderOpts(); break;
     case 'w': case 'W': toggleTrace(); break;

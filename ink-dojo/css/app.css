@@ -193,3 +193,21 @@ body.hideui #main{top:0}
 @keyframes sp-in{from{opacity:0;transform:scale(.85) rotate(-3deg)}to{opacity:1;transform:none}}
 .pg .lbl{font-family:var(--display);font-size:15px;letter-spacing:.6px}
 .pg.cur{outline-color:var(--gold)}
+
+/* Pages side tab: accordion of the project's pages */
+.pjHead{display:flex;gap:6px;align-items:center;margin-bottom:8px}
+.pjHead select{flex:1;min-width:0}
+.pacc{border:1px solid var(--line);border-radius:10px;background:var(--panel2);margin-bottom:6px;overflow:hidden}
+.pacc.cur{border-color:var(--acc)}
+.pacc summary{display:flex;gap:8px;align-items:center;padding:6px;cursor:pointer;list-style:none}
+.pacc summary::-webkit-details-marker{display:none}
+.pacc summary::after{content:'▸';margin-left:auto;color:var(--dim);transition:transform .15s}
+.pacc[open] summary::after{transform:rotate(90deg)}
+.pacc summary img,.pacc summary .nothumb{width:30px;height:42px;object-fit:cover;background:#fff;border-radius:3px;flex:none}
+.pacc summary .pn{font-weight:600}
+.pacc summary .muted{font-size:12px}
+.pacc .pbody{padding:0 8px 8px}
+.pacc .pbody img{display:block;width:100%;max-height:240px;object-fit:contain;background:#fff;border-radius:6px;cursor:pointer;margin-bottom:6px}
+.pacc .pbody .muted{font-size:12px;margin-bottom:6px}
+.pacc .pbody .row{flex-wrap:wrap;gap:4px}
+.pacc .pbody .row button{flex:1 1 auto;min-height:30px;font-size:13px;padding:0 8px}

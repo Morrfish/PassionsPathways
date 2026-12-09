@@ -9,6 +9,7 @@
 //   pressOpacity  pressure also changes opacity
 //   spacing     distance between dabs, as a fraction of the dab width
 //   tip         a tip shape from TIP_NAMES (round, soft, grain, star, ... skyline, pine, books ...)
+//   flippable   offer the 'Flip stamp' option (eyes: one stamp for both sides of the face)
 //   backfill    paint white inside the stamp's outline first, so it covers whatever is behind it
 //   variants    n differently-drawn copies of the tip picked at random per dab (skylines, trees, crowds)
 //   angleFollow turn the tip with the stroke direction;  angle  fixed tip angle in degrees
@@ -71,6 +72,9 @@ export const PACKS = [
   {id:'effects', name:'Effects & Emotions',icon:'💥', blurb:'Bursts, sparkles, lightning, petals, bubbles and emotion marks',
    about:'Manga symbols and effects: impact bursts, sparkles, light rays, lightning, petals, bubbles, and emotion marks like sweat, anger veins, blush, gloom and swirls.',
    tips:'Also try the 💨 Speed lines (U) and 🎯 Focus lines (O) tools for whole-panel effects.'},
+  {id:'eyes',    name:'Eyes & Expressions', icon:'👀', blurb:'Eyes in every style and mood, brows, noses, mouths and expression marks',
+   about:'Faces in one place: eyes for shōjo, shōnen, realistic and chibi styles and for every mood (sharp, sleepy, shocked, angry, worried, crying, happy, closed, wink, heart, star, dizzy, knocked-out, blank), eyebrows, noses, mouths (smile, grin, shout, frown, cat, nervous, smirk, surprised, fang, gritted teeth, tongue out) and expression marks (tear streams, shock lines, !, ?, Zzz, steam, sighs, soul leaving, face shadow).',
+   tips:'Tap to place an eye, then turn on "↔ Flip stamp" for the other eye. Press lightly for smaller, harder for bigger. Mix any eye with any brow and mouth: worried brows + a smile reads as nervous, angry brows + a grin reads as cocky.'},
   {id:'hair',    name:'Hair & Faces', icon:'💇', blurb:'Hair strands, locks, clumps, shine, braids, lashes, irises and face lines',
    about:'Everything for drawing characters\' hair and faces: fine strands with long tapers, locks that swell in the middle, clumps of strands that pinch together, flyaways, white hair shine for black hair, braids, eyebrows, lash lines, iris stamps and a clean face-line pen.',
    tips:'Draw each lock from the root outward with a quick flick so the end tapers. Fill dark hair with Black Hair Fill, then drag Hair Shine (white) around the curve of the head.'},
@@ -409,15 +413,66 @@ export const BUILTIN_BRUSHES = [
   B('clothing', 'polka-cloth', 'Polka Dots', {size:90, minSize:.8, tone:{kind:'dots', cell:14, value:.15}, taperIn:0, taperOut:0, spacing:.1}),
   B('clothing', 'cloth-shadow', 'Cloth Shadow Tone', {size:90, minSize:.8, tone:{kind:'dots', cell:6, value:.3}, taperIn:0, taperOut:0, spacing:.1, desc:'Shade the inside of folds'}),
   B('nature', 'pine-detail', 'Pine Tree (detailed)', {backfill:true, tip:'pineDetail', variants:4, size:380, minSize:.4, spacing:4, taperIn:0, taperOut:0}),
+  // ---- eyes & expressions
+  B('eyes', 'eye-shojo', 'Shōjo Eye', {tip:'eyeShojo', size:130, minSize:.7, spacing:4, taperIn:0, taperOut:0, backfill:true, flippable:true, desc:'Big sparkling eye with lashes'}),
+  B('eyes', 'eye-shonen', 'Shōnen Eye', {tip:'eyeShonen', size:130, minSize:.7, spacing:4, taperIn:0, taperOut:0, backfill:true, flippable:true, desc:'Sharp, confident eye'}),
+  B('eyes', 'eye-real', 'Realistic Eye', {tip:'eyeReal', size:130, minSize:.7, spacing:4, taperIn:0, taperOut:0, backfill:true, flippable:true, desc:'Seinen style with a lid crease'}),
+  B('eyes', 'eye-chibi', 'Chibi Eye', {tip:'eyeChibi', size:130, minSize:.7, spacing:4, taperIn:0, taperOut:0, backfill:true, flippable:true}),
+  B('eyes', 'eye-sharp', 'Sharp / Villain Eye', {tip:'eyeSharp', size:130, minSize:.7, spacing:4, taperIn:0, taperOut:0, backfill:true, flippable:true, desc:'Narrow, tiny pupil, angry brow'}),
+  B('eyes', 'eye-sleepy', 'Sleepy Eye', {tip:'eyeSleepy', size:130, minSize:.7, spacing:4, taperIn:0, taperOut:0, backfill:true, flippable:true, desc:'Half-closed'}),
+  B('eyes', 'eye-shock', 'Shocked Eye', {tip:'eyeShock', size:130, minSize:.7, spacing:4, taperIn:0, taperOut:0, backfill:true, flippable:true, desc:'Tiny pupil, brows up'}),
+  B('eyes', 'eye-angry', 'Angry Eye', {tip:'eyeAngry', size:130, minSize:.7, spacing:4, taperIn:0, taperOut:0, backfill:true, flippable:true}),
+  B('eyes', 'eye-worried', 'Worried Eye', {tip:'eyeWorried', size:130, minSize:.7, spacing:4, taperIn:0, taperOut:0, backfill:true, flippable:true}),
+  B('eyes', 'eye-tears', 'Teary Eye', {tip:'eyeTears', size:130, minSize:.7, spacing:4, taperIn:0, taperOut:0, backfill:true, flippable:true, desc:'Welling up with a tear'}),
+  B('eyes', 'eye-happy', 'Happy Closed Eye (^)', {tip:'eyeHappy', size:100, minSize:.7, spacing:4, taperIn:0, taperOut:0, backfill:true, flippable:true}),
+  B('eyes', 'eye-closed', 'Closed Eye', {tip:'eyeClosed', size:100, minSize:.7, spacing:4, taperIn:0, taperOut:0, backfill:true, flippable:true}),
+  B('eyes', 'eye-wink', 'Wink (>)', {tip:'eyeWink', size:100, minSize:.7, spacing:4, taperIn:0, taperOut:0, backfill:true, flippable:true}),
+  B('eyes', 'eye-heart', 'Heart Eye', {tip:'eyeHeart', size:100, minSize:.7, spacing:4, taperIn:0, taperOut:0, backfill:true, flippable:true}),
+  B('eyes', 'eye-star', 'Star Eye', {tip:'eyeStar', size:100, minSize:.7, spacing:4, taperIn:0, taperOut:0, backfill:true, flippable:true}),
+  B('eyes', 'eye-spiral', 'Dizzy Spiral Eye', {tip:'eyeSpiral', size:100, minSize:.7, spacing:4, taperIn:0, taperOut:0, backfill:true, flippable:true}),
+  B('eyes', 'eye-x', 'Knocked-out X Eye', {tip:'eyeX', size:100, minSize:.7, spacing:4, taperIn:0, taperOut:0, backfill:true, flippable:true}),
+  B('eyes', 'eye-blank', 'Blank Eye (shock / comedy)', {tip:'eyeBlank', size:100, minSize:.7, spacing:4, taperIn:0, taperOut:0, backfill:true, flippable:true}),
+  B('eyes', 'eye-dots', 'Dot Eye (simple)', {tip:'eyeDots', size:100, minSize:.7, spacing:4, taperIn:0, taperOut:0, backfill:true, flippable:true}),
+  B('eyes', 'eye-sparkle-w', 'Eye Sparkle (white)', {tip:'sparkle', color:'#ffffff', size:26, minSize:.5, spacing:4, taperIn:0, taperOut:0, desc:'Extra shine on top of an iris'}),
+  B('eyes', 'eye-line', 'Eye Line Pen', {size:7, minSize:.08, curve:1.5, taperIn:8, taperOut:30, spacing:.05, magnet:true, desc:'Draw your own upper lash line'}),
+  B('eyes', 'lower-lash', 'Lower Lash Pen', {size:2.4, minSize:.1, taperIn:6, taperOut:16, spacing:.05, magnet:true}),
+  B('eyes', 'brow-calm', 'Brow — Calm', {tip:'browCalm', size:120, minSize:.7, spacing:4, taperIn:0, taperOut:0, flippable:true}),
+  B('eyes', 'brow-angry', 'Brow — Angry', {tip:'browAngry', size:120, minSize:.7, spacing:4, taperIn:0, taperOut:0, flippable:true}),
+  B('eyes', 'brow-worried', 'Brow — Worried', {tip:'browWorried', size:120, minSize:.7, spacing:4, taperIn:0, taperOut:0, flippable:true}),
+  B('eyes', 'brow-up', 'Brow — Surprised', {tip:'browUp', size:120, minSize:.7, spacing:4, taperIn:0, taperOut:0, flippable:true}),
+  B('eyes', 'nose', 'Nose', {tip:'nose', variants:4, size:44, minSize:.7, spacing:4, taperIn:0, taperOut:0, desc:'Four simple manga noses'}),
+  B('eyes', 'mouth-smile', 'Mouth — Smile', {tip:'mouthSmile', size:70, minSize:.7, spacing:4, taperIn:0, taperOut:0, flippable:true}),
+  B('eyes', 'mouth-grin', 'Mouth — Big Grin', {tip:'mouthGrin', size:70, minSize:.7, spacing:4, taperIn:0, taperOut:0, flippable:true, backfill:true}),
+  B('eyes', 'mouth-shout', 'Mouth — Shout', {tip:'mouthShout', size:70, minSize:.7, spacing:4, taperIn:0, taperOut:0, flippable:true}),
+  B('eyes', 'mouth-frown', 'Mouth — Frown', {tip:'mouthFrown', size:70, minSize:.7, spacing:4, taperIn:0, taperOut:0, flippable:true}),
+  B('eyes', 'mouth-cat', 'Mouth — Cat (ω)', {tip:'mouthCat', size:70, minSize:.7, spacing:4, taperIn:0, taperOut:0, flippable:true}),
+  B('eyes', 'mouth-wavy', 'Mouth — Nervous', {tip:'mouthWavy', size:70, minSize:.7, spacing:4, taperIn:0, taperOut:0, flippable:true}),
+  B('eyes', 'mouth-smirk', 'Mouth — Smirk', {tip:'mouthSmirk', size:70, minSize:.7, spacing:4, taperIn:0, taperOut:0, flippable:true}),
+  B('eyes', 'mouth-o', 'Mouth — Surprised (o)', {tip:'mouthO', size:70, minSize:.7, spacing:4, taperIn:0, taperOut:0, flippable:true, backfill:true}),
+  B('eyes', 'mouth-fang', 'Mouth — Fang Smile', {tip:'mouthFang', size:70, minSize:.7, spacing:4, taperIn:0, taperOut:0, flippable:true, backfill:true}),
+  B('eyes', 'mouth-teeth', 'Mouth — Gritted Teeth', {tip:'mouthTeeth', size:70, minSize:.7, spacing:4, taperIn:0, taperOut:0, flippable:true, backfill:true}),
+  B('eyes', 'mouth-tongue', 'Mouth — Tongue Out', {tip:'mouthTongue', size:70, minSize:.7, spacing:4, taperIn:0, taperOut:0, flippable:true, backfill:true}),
+  B('eyes', 'tear-stream', 'Tear Streams', {tip:'tearStream', angleFollow:true, size:30, minSize:.8, spacing:1, taperIn:0, taperOut:0, desc:'Drag down from the eye for comedy crying'}),
+  B('eyes', 'tear-drop', 'Tear Drop', {tip:'tearDrop', size:40, minSize:.7, spacing:4, taperIn:0, taperOut:0, backfill:true}),
+  B('eyes', 'shock-lines', 'Shock Lines', {tip:'shockLines', size:220, minSize:.7, spacing:4, taperIn:0, taperOut:0, desc:'Around the head when someone is startled'}),
+  B('eyes', 'ticks', 'Surprise Ticks', {tip:'ticks', size:80, minSize:.7, spacing:4, taperIn:0, taperOut:0}),
+  B('eyes', 'exclaim', '! Mark', {tip:'exclaim', size:90, minSize:.7, spacing:4, taperIn:0, taperOut:0}),
+  B('eyes', 'question', '? Mark', {tip:'question', size:90, minSize:.7, spacing:4, taperIn:0, taperOut:0}),
+  B('eyes', 'zzz', 'Zzz', {tip:'zzz', size:110, minSize:.7, spacing:4, taperIn:0, taperOut:0}),
+  B('eyes', 'steam', 'Anger Steam', {tip:'steam', size:120, minSize:.7, spacing:4, taperIn:0, taperOut:0, backfill:true}),
+  B('eyes', 'sigh', 'Sigh Puff', {tip:'sigh', size:100, minSize:.7, spacing:4, taperIn:0, taperOut:0, backfill:true}),
+  B('eyes', 'soul', 'Soul Leaving', {tip:'soul', size:140, minSize:.7, spacing:4, taperIn:0, taperOut:0, backfill:true}),
+  B('eyes', 'face-shade', 'Face Shadow Lines', {tip:'faceShade', size:140, minSize:1, spacing:.95, taperIn:0, taperOut:0, desc:'Drag across the forehead for dread or embarrassment'}),
 ];
 
 // ---------------------------------------------------------------- tips
 import {BG_TIPS as BG_BASE, BG_TIP_NAMES, BG_TONES as BG_TONES_BASE, FILL_FROM_BOTTOM} from './bgtips.js';
 import {PRO_TIPS, PRO_TIP_NAMES, PRO_TONES} from './bgpro.js';
-const BG_TIPS = {...BG_BASE, ...PRO_TIPS}, BG_TONES = {...BG_TONES_BASE, ...PRO_TONES};
+import {FACE_TIPS, FACE_TIP_NAMES} from './facetips.js';
+const BG_TIPS = {...BG_BASE, ...PRO_TIPS, ...FACE_TIPS}, BG_TONES = {...BG_TONES_BASE, ...PRO_TONES};
 const TIP = 128, HI = 2; // tips are drawn in a 128 box at 2× resolution so big stamps stay crisp
 const tipCache = new Map();
-export const TIP_NAMES = ['round', 'soft', 'grain', 'pencil', 'charcoal', 'bristle', 'chisel', 'stipple', 'splatter', 'drip', 'star', 'sparkle', 'heart', 'flower', 'petal', 'leaf', 'feather', 'ring', 'cloud', 'smoke', 'scribble', 'flame', 'burst', 'lightning', 'crack', 'veins', 'rune', 'streak', 'flake', 'grass', 'fur', 'rock', 'sweat', 'vein', 'blush', 'gloom', 'swirl', 'note', ...new Set([...BG_TIP_NAMES, ...PRO_TIP_NAMES])];
+export const TIP_NAMES = ['round', 'soft', 'grain', 'pencil', 'charcoal', 'bristle', 'chisel', 'stipple', 'splatter', 'drip', 'star', 'sparkle', 'heart', 'flower', 'petal', 'leaf', 'feather', 'ring', 'cloud', 'smoke', 'scribble', 'flame', 'burst', 'lightning', 'crack', 'veins', 'rune', 'streak', 'flake', 'grass', 'fur', 'rock', 'sweat', 'vein', 'blush', 'gloom', 'swirl', 'note', ...new Set([...BG_TIP_NAMES, ...PRO_TIP_NAMES, ...FACE_TIP_NAMES])];
 function rng(seed){ let s = seed >>> 0 || 1; return () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296; }
 
 function drawTip(full){
