@@ -14,7 +14,7 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const DEFAULTS = {
   favorites: ['ink-pen', 'g-pen', 'maru', 'kabura', 'fude', 'whiteout', 'eraser', 'dot20', 'speed-line'],
   sizes: {}, opac: {}, custom: [], pack: 'basics', brushId: 'ink-pen', eraseId: 'eraser',
-  magnet: {on: true, strength: .85, radius: 16}, stabilize: 3, quickShape: true, clean: true, symmetry: false, ruler: false, rulerHV: true,
+  magnet: {on: true, strength: .85, radius: 16}, backfill: true, stabilize: 3, quickShape: true, clean: true, symmetry: false, ruler: false, rulerHV: true,
   guides: true, trace: {on: false, fade: .4, tint: true}, penFeel: 1, fingerDraws: 'auto', color: '#000000', recent: [],
   fill: {source: 'color', tone: 'dot20', grow: 2, gap: 0, tol: 60, ref: 'all'},
   speed: {count: 60, width: 4, band: 140}, focus: {count: 170, width: 6, jitter: .35}, frame: {width: 7}, fx: {newLayer: true},
@@ -219,11 +219,12 @@ function brushPreview(b, c){
   if (previewCache.has(key)){ c.getContext('2d').drawImage(previewCache.get(key), 0, 0); return; }
   const layer = {id: 'p', canvas: makeCanvas(W, H), alphaLock: false};
   if (b.tool === 'erase' || /^#f/i.test(b.color || '')){ const g = layer.canvas.getContext('2d'); g.fillStyle = '#333'; g.fillRect(0, 0, W, H); }
-  const scale = Math.min(1, (b.tone || b.halftone ? 54 : b.spacing >= 1 ? 50 : b.tip && b.tip !== 'round' ? 34 : 18)/b.size);
+  const stampy = b.spacing >= 1 && b.tip && b.tip !== 'round';
+  const scale = Math.min(1, (b.tone || b.halftone ? 54 : stampy ? (b.size >= 150 ? 64 : 50) : b.tip && b.tip !== 'round' ? (b.size >= 150 ? 46 : 34) : 18)/b.size);
   const s = new Stroke({doc: {w: W, h: H}, layer, brush: b, color: '#000000', sizeScale: scale, opacityScale: 1, zoom: 1, stabilizeLevel: 0,
     magnet: null, ruler: null, symmetry: null, cleanOnLift: false, pointerType: 'pen'}, makeCanvas(W, H), makeCanvas(W, H));
   const pts = [];
-  for (let i = 0; i <= 60; i++){ const t = i/60; pts.push({x: 18 + t*(W - 36), y: H/2 + Math.sin(t*Math.PI*2)*H*.22, p: Math.sin(t*Math.PI)*.9 + .1}); }
+  for (let i = 0; i <= 60; i++){ const t = i/60; pts.push(stampy && b.size >= 150 ? {x: 36 + t*(W - 72), y: H/2, p: 1} : {x: 18 + t*(W - 36), y: H/2 + Math.sin(t*Math.PI*2)*H*.22, p: Math.sin(t*Math.PI)*.9 + .1}); }
   s.add(pts); s.commit({pixels(){}});
   const g = c.getContext('2d'); g.clearRect(0, 0, W, H); g.drawImage(layer.canvas, 0, 0);
   previewCache.set(key, cloneCanvas(c));
@@ -326,6 +327,7 @@ function renderOpts(){
       (tool === 'brush' ? chk('oMag', `<span title="Follows ${esc(magnetSourceText())}">🧲 Ink Magnet</span>`, SET.magnet.on) + rng('oMagS', 'pull', 0, 100, 5, Math.round(SET.magnet.strength*100), v => v + '%') + rng('oMagR', 'reach', 4, 40, 1, SET.magnet.radius, v => v + 'px') : '') +
       rng('oFeel', '🖊 Pen feel', 40, 250, 5, Math.round(SET.penFeel*100), v => v < 90 ? 'soft' : v > 115 ? 'firm' : 'normal') +
       (SET.trace.on ? rng('oTrF', '💡 see-through', 10, 100, 5, Math.round(SET.trace.fade*100), v => v + '%') + chk('oTrT', 'blue', SET.trace.tint) : '') +
+      (tool === 'brush' && b.backfill ? chk('oBack', '<span title="Paints white inside the stamp first, so it covers what is behind it">⬜ White fill behind</span>', SET.backfill) : '') +
       chk('oClean', 'Smooth on lift', SET.clean) + chk('oQS', 'Hold to straighten', SET.quickShape) +
       `<button id="oEdit">⚙ Edit brush</button>`;
   } else if (tool === 'lasso'){
@@ -358,6 +360,7 @@ function renderOpts(){
   rv('oTrF', v => { SET.trace.fade = v/100; compDirty = true; redraw(); }, v => v + '%');
   on('oTrT', 'onchange', e => { SET.trace.tint = e.target.checked; compDirty = true; saveSettings(); redraw(); });
   on('oClean', 'onchange', e => { SET.clean = e.target.checked; saveSettings(); renderQuick(); });
+  on('oBack', 'onchange', e => { SET.backfill = e.target.checked; saveSettings(); });
   on('oQS', 'onchange', e => { SET.quickShape = e.target.checked; saveSettings(); renderQuick(); });
   on('oEdit', 'onclick', () => brushEditor());
   on('oFillSrc', 'onchange', e => { SET.fill.source = e.target.value; saveSettings(); renderOpts(); });
@@ -603,7 +606,7 @@ function beginStroke(e, brush, straight){
   stroke = new Stroke({doc, layer: L, brush, color: SET.color, sizeScale: sizeScale(brush), opacityScale: opacityScale(brush), zoom: V.zoom,
     stabilizeLevel: brush.straight ? 0 : SET.stabilize, magnet: magOk ? {...SET.magnet, on: true, map: magnet} : null,
     ruler: SET.ruler ? {on: true, vps: doc.vps, hv: SET.rulerHV} : null, symmetry: SET.symmetry ? {on: true, x: doc.w/2} : null,
-    cleanOnLift: SET.clean, pointerType: e.pointerType, straight}, buffer, preview);
+    cleanOnLift: SET.clean, backfill: SET.backfill !== false, pointerType: e.pointerType, straight}, buffer, preview);
   stroke.pointerId = e.pointerId;
 }
 function finishStroke(){
@@ -940,11 +943,12 @@ function brushEditor(){
     <label class="inline"><input type="checkbox" id="bePO" ${b.pressOpacity ? 'checked' : ''}> Pressure changes opacity</label>
     <label class="inline"><input type="checkbox" id="beStr" ${b.straight ? 'checked' : ''}> Always straight (speed line)</label>
     <label class="inline"><input type="checkbox" id="beEr" ${b.tool === 'erase' ? 'checked' : ''}> Eraser</label>
-    <label class="inline"><input type="checkbox" id="beMag" ${b.magnet ? 'checked' : ''}> Mark as a Magnet inking brush</label></div>`;
+    <label class="inline"><input type="checkbox" id="beMag" ${b.magnet ? 'checked' : ''}> Mark as a Magnet inking brush</label>
+    <label class="inline"><input type="checkbox" id="beBack" ${b.backfill ? 'checked' : ''}> White fill inside stamps (covers what's behind)</label></div>`;
   const read = () => {
     const o = {...b, name: $('#beName').value || b.name};
     $$('#dlg [data-k]').forEach(i => o[i.dataset.k] = +i.value);
-    o.tip = $('#beTip').value; o.angleFollow = $('#beAng').checked; o.pressOpacity = $('#bePO').checked; o.straight = $('#beStr').checked; o.tool = $('#beEr').checked ? 'erase' : 'paint'; o.magnet = $('#beMag').checked;
+    o.tip = $('#beTip').value; o.angleFollow = $('#beAng').checked; o.pressOpacity = $('#bePO').checked; o.straight = $('#beStr').checked; o.tool = $('#beEr').checked ? 'erase' : 'paint'; o.magnet = $('#beMag').checked; o.backfill = $('#beBack').checked;
     o.tone = $('#beTone').value ? {kind: $('#beTone').value, cell: +$('#beCell').value, value: +$('#beVal').value} : null;
     if (o.straight && !o.taperFrac) o.taperFrac = .45; if (!o.straight) delete o.taperFrac;
     return o;

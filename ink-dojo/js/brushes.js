@@ -8,7 +8,9 @@
 //   flow        how much each dab adds (low = airbrush build-up)
 //   pressOpacity  pressure also changes opacity
 //   spacing     distance between dabs, as a fraction of the dab width
-//   tip         round | soft | grain | bristle | chisel | splatter | star | heart | sparkle | flower | pencil
+//   tip         a tip shape from TIP_NAMES (round, soft, grain, star, ... skyline, pine, books ...)
+//   backfill    paint white inside the stamp's outline first, so it covers whatever is behind it
+//   variants    n differently-drawn copies of the tip picked at random per dab (skylines, trees, crowds)
 //   angleFollow turn the tip with the stroke direction;  angle  fixed tip angle in degrees
 //   jitterSize, jitterAngle (0..1), scatter (fraction of size)
 //   taperIn, taperOut   length of the thin start and end, in page pixels
@@ -69,6 +71,15 @@ export const PACKS = [
   {id:'effects', name:'Effects & Emotions',icon:'💥', blurb:'Bursts, sparkles, lightning, petals, bubbles and emotion marks',
    about:'Manga symbols and effects: impact bursts, sparkles, light rays, lightning, petals, bubbles, and emotion marks like sweat, anger veins, blush, gloom and swirls.',
    tips:'Also try the 💨 Speed lines (U) and 🎯 Focus lines (O) tools for whole-panel effects.'},
+  {id:'city',    name:'Cities & Buildings', icon:'🏙️', blurb:'Skylines, houses, towers, poles and wires, street props, crowds and city patterns',
+   about:'Everything for town and city backgrounds: skylines you drag along the horizon (every building comes out different), towers, Japanese houses, apartments, shops, utility poles and power lines, lamps, vending machines, traffic lights, cars, crowds, railway tracks, fences, crosswalks, plus window, roof-tile, stone, cobblestone and chain-link patterns.',
+   tips:'Turn on 📐 Perspective with Tech Pen 0.3 (Mecha pack) for buildings close up; use these stamps for the far background. Put the background on its own layer under the characters.'},
+  {id:'nature',  name:'Landscapes & Nature', icon:'🏔️', blurb:'Mountains, forests, trees, bamboo, water, waves, clouds, sky and shrine gates',
+   about:'Outdoor backgrounds: mountain ranges and distant silhouettes, rolling hills, forest lines, pine, leafy, cherry-blossom, winter and palm trees, bamboo, bushes, reeds, wildflowers, cliffs, ocean waves, choppy sea, waterfalls, clouds, fog, sun, moon, birds, night stars and a shrine gate.',
+   tips:'Build depth in layers: Distant Mountains in light grey at the back, Forest Line in the middle, detailed trees in front. Lower the back layers\' opacity for atmosphere.'},
+  {id:'interior',name:'Interiors & School', icon:'🛋️', blurb:'Floors, tatami, shoji, wallpaper, bookshelves, windows, doors, desks and props',
+   about:'Rooms and classrooms: wood floors, tatami, shoji screens, tiles, herringbone, striped and polka-dot wallpaper, carpet, blinds, rows of books for shelves, windows with curtains, doors and sliding doors, school desks, potted plants, wall clocks and ceiling lamps.',
+   tips:'Draw the room\'s lines with the perspective ruler, then fill floors and walls with a pattern using Lasso (L) → "Fill with: Screentone" or a pattern brush with "Keep inside existing ink".'},
   {id:'mine',    name:'My Brushes',        icon:'💾', blurb:'Brushes you saved or imported', about:'Brushes you saved with ⚙ Edit brush or imported from a friend.', tips:''},
 ];
 
@@ -188,7 +199,7 @@ export const BUILTIN_BRUSHES = [
   B('fantasy', 'magic-glow', 'Magic Glow', {tip:'soft', size:140, minSize:.6, flow:.1, spacing:.1, taperIn:0, taperOut:0, desc:'Soft glow — paint in white on a Screen layer'}),
   B('fantasy', 'flame', 'Flames', {tip:'flame', size:90, minSize:.5, spacing:.7, jitterSize:.4, jitterAngle:.12, taperIn:0, taperOut:0, desc:'Fire and magic flames (drag upward)'}),
   B('fantasy', 'feather', 'Feathers', {tip:'feather', size:70, minSize:.5, spacing:2, jitterSize:.4, jitterAngle:1, scatter:1, taperIn:0, taperOut:0}),
-  B('fantasy', 'cloud', 'Puffy Clouds', {tip:'cloud', size:160, minSize:.6, spacing:.6, jitterSize:.35, jitterAngle:.15, taperIn:0, taperOut:0, desc:'Cloud outlines for skies and smoke'}),
+  B('fantasy', 'cloud', 'Puffy Clouds', {backfill:true, tip:'cloud', size:160, minSize:.6, spacing:.6, jitterSize:.35, jitterAngle:.15, taperIn:0, taperOut:0, desc:'Cloud outlines for skies and smoke'}),
   B('fantasy', 'rune', 'Rune Circle', {tip:'rune', size:220, minSize:.8, spacing:4, taperIn:0, taperOut:0, desc:'Magic circle — tap to stamp'}),
   B('fantasy', 'starfield', 'Star Field', {tip:'star', size:22, minSize:.2, spacing:1.2, jitterSize:.8, jitterAngle:1, scatter:3, taperIn:0, taperOut:0}),
   B('fantasy', 'scale-tone', 'Dragon Scale Tone', {size:80, minSize:.8, tone:{kind:'scales', cell:18, value:.12}, taperIn:0, taperOut:0, spacing:.1}),
@@ -217,7 +228,7 @@ export const BUILTIN_BRUSHES = [
   B('gag', 'anger', 'Anger Vein', {tip:'vein', size:70, minSize:.6, spacing:4, jitterAngle:.1, taperIn:0, taperOut:0, desc:'Cross-shaped anger mark — tap'}),
   B('gag', 'swirl', 'Dizzy Swirl', {tip:'swirl', size:60, minSize:.6, spacing:4, jitterAngle:1, taperIn:0, taperOut:0}),
   B('gag', 'blush', 'Blush Lines', {tip:'blush', size:60, minSize:.6, spacing:3, taperIn:0, taperOut:0, desc:'Hatched cheeks — tap on each cheek'}),
-  B('gag', 'puff', 'Dust Puff', {tip:'cloud', size:90, minSize:.6, spacing:.8, jitterSize:.4, jitterAngle:1, scatter:.4, taperIn:0, taperOut:0, desc:'Cartoon dust cloud when someone dashes off'}),
+  B('gag', 'puff', 'Dust Puff', {backfill:true, tip:'cloud', size:90, minSize:.6, spacing:.8, jitterSize:.4, jitterAngle:1, scatter:.4, taperIn:0, taperOut:0, desc:'Cartoon dust cloud when someone dashes off'}),
   B('gag', 'note', 'Music Notes', {tip:'note', size:50, minSize:.5, spacing:2.5, jitterSize:.4, jitterAngle:.25, scatter:.8, taperIn:0, taperOut:0}),
   B('gag', 'g-gloom', 'Gloom Cloud', {tip:'gloom', size:80, minSize:.6, spacing:1, taperIn:0, taperOut:0}),
 
@@ -256,7 +267,7 @@ export const BUILTIN_BRUSHES = [
   B('textures', 'grass', 'Grass Tufts', {tip:'grass', size:70, minSize:.5, spacing:.5, jitterSize:.4, jitterAngle:.08, taperIn:0, taperOut:0, desc:'Drag along the ground line'}),
   B('textures', 'fur', 'Fur', {tip:'fur', size:60, minSize:.5, spacing:.3, angleFollow:true, angle:90, jitterAngle:.1, taperIn:0, taperOut:0, desc:'Animal fur and fuzzy edges'}),
   B('textures', 'rock', 'Rocks & Pebbles', {tip:'rock', size:60, minSize:.3, spacing:1.2, jitterSize:.7, jitterAngle:1, scatter:1, taperIn:0, taperOut:0}),
-  B('textures', 't-cloud', 'Cloud Outline', {tip:'cloud', size:180, minSize:.6, spacing:.55, jitterSize:.35, jitterAngle:.15, taperIn:0, taperOut:0}),
+  B('textures', 't-cloud', 'Cloud Outline', {backfill:true, tip:'cloud', size:180, minSize:.6, spacing:.55, jitterSize:.35, jitterAngle:.15, taperIn:0, taperOut:0}),
   B('textures', 'smoke', 'Smoke', {tip:'smoke', size:140, minSize:.6, flow:.5, spacing:.5, jitterSize:.4, jitterAngle:1, scatter:.4, taperIn:0, taperOut:0}),
   B('textures', 'rain', 'Rain', {tip:'streak', size:60, minSize:.5, angle:-15, spacing:.6, jitterSize:.5, scatter:3, taperIn:0, taperOut:0, desc:'Paint loosely across the panel'}),
   B('textures', 'snow', 'Snow', {tip:'flake', size:22, minSize:.3, spacing:1, jitterSize:.7, jitterAngle:1, scatter:3, taperIn:0, taperOut:0}),
@@ -282,18 +293,98 @@ export const BUILTIN_BRUSHES = [
   B('effects', 'e-flame', 'Fire', {tip:'flame', size:80, minSize:.5, spacing:.7, jitterSize:.4, jitterAngle:.12, taperIn:0, taperOut:0}),
   B('effects', 'e-smoke', 'Smoke Puff', {tip:'smoke', size:120, minSize:.6, flow:.6, spacing:.6, jitterSize:.4, jitterAngle:1, scatter:.5, taperIn:0, taperOut:0}),
   B('effects', 'e-crack', 'Crack', {tip:'crack', size:140, minSize:.6, spacing:.85, angleFollow:true, jitterAngle:.1, taperIn:0, taperOut:0}),
+  // ---- cities & buildings
+  B('city', 'skyline', 'City Skyline', {tip:'skyline', variants:6, size:420, minSize:1, spacing:.98, taperIn:0, taperOut:0, desc:'Drag along the horizon — every building comes out different'}),
+  B('city', 'skyline-line', 'Skyline (line art)', {backfill:true, tip:'skylineLine', variants:6, size:420, minSize:1, spacing:1, taperIn:0, taperOut:0, desc:'Outlined buildings with windows — drag along the horizon'}),
+  B('city', 'tower', 'Office Tower', {backfill:true, tip:'tower', variants:4, size:520, minSize:.5, spacing:4, taperIn:0, taperOut:0, desc:'Tap to place; press harder for a bigger one'}),
+  B('city', 'house', 'Japanese House', {backfill:true, tip:'house', variants:6, size:420, minSize:.5, spacing:4, taperIn:0, taperOut:0, desc:'Two-storey house — gable, hip or flat roof'}),
+  B('city', 'apartment', 'Apartment Block', {backfill:true, tip:'apartment', variants:3, size:480, minSize:.5, spacing:4, taperIn:0, taperOut:0}),
+  B('city', 'shop', 'Shop Front', {backfill:true, tip:'shop', variants:3, size:400, minSize:.5, spacing:4, taperIn:0, taperOut:0, desc:'Store with an awning and sign'}),
+  B('city', 'pole', 'Utility Pole', {tip:'pole', size:600, minSize:.5, spacing:4, taperIn:0, taperOut:0, desc:'The classic manga street pole with a transformer'}),
+  B('city', 'wires', 'Power Lines', {tip:'wires', angleFollow:true, size:120, minSize:1, spacing:.25, taperIn:0, taperOut:0, desc:'Drag from pole to pole — a slight sag looks real'}),
+  B('city', 'lamp', 'Street Lamp', {tip:'lamp', size:360, minSize:.5, spacing:4, taperIn:0, taperOut:0}),
+  B('city', 'vending', 'Vending Machine', {backfill:true, tip:'vending', size:260, minSize:.5, spacing:4, taperIn:0, taperOut:0}),
+  B('city', 'traffic', 'Traffic Light', {backfill:true, tip:'traffic', size:300, minSize:.5, spacing:4, taperIn:0, taperOut:0}),
+  B('city', 'car', 'Car (side view)', {backfill:true, tip:'car', variants:4, size:300, minSize:.5, spacing:4, taperIn:0, taperOut:0}),
+  B('city', 'crowd', 'Crowd Silhouettes', {tip:'crowd', variants:6, size:260, minSize:.7, spacing:.9, taperIn:0, taperOut:0, desc:'Drag for a background crowd'}),
+  B('city', 'crowd-line', 'Crowd (outlines)', {backfill:true, tip:'crowdLine', variants:6, size:260, minSize:.7, spacing:.9, taperIn:0, taperOut:0}),
+  B('city', 'lit-windows', 'Night Windows (white)', {tip:'litWindows', variants:4, color:'#ffffff', size:220, minSize:.8, spacing:1, scatter:.3, taperIn:0, taperOut:0, desc:'Lit windows over a black night skyline'}),
+  B('city', 'road-dash', 'Road Markings', {tip:'dash', angleFollow:true, size:60, minSize:1, spacing:1.6, taperIn:0, taperOut:0, desc:'Dashed centre line — also good for dotted cut lines'}),
+  B('city', 'crosswalk', 'Crosswalk', {tip:'bar', angleFollow:true, angle:90, size:160, minSize:1, spacing:.7, taperIn:0, taperOut:0, desc:'Drag across the road'}),
+  B('city', 'rail', 'Railway Track', {tip:'rail', angleFollow:true, size:120, minSize:1, spacing:.45, taperIn:0, taperOut:0}),
+  B('city', 'fence', 'Picket Fence', {backfill:true, tip:'fence', size:160, minSize:1, spacing:1, taperIn:0, taperOut:0, desc:'Drag along the ground'}),
+  B('city', 'guardrail', 'Guardrail', {tip:'guardrail', angleFollow:true, size:140, minSize:1, spacing:1, taperIn:0, taperOut:0}),
+  B('city', 'windows-t', 'Building Windows', {size:90, minSize:.8, tone:{kind:'windows', cell:14, value:.2}, taperIn:0, taperOut:0, spacing:.1, desc:'Fill a building face with windows'}),
+  B('city', 'kawara-t', 'Roof Tiles', {size:90, minSize:.8, tone:{kind:'kawara', cell:12, value:.2}, taperIn:0, taperOut:0, spacing:.1, desc:'Japanese clay roof tiles'}),
+  B('city', 'stone-t', 'Stone Wall', {size:90, minSize:.8, tone:{kind:'stone', cell:22, value:.12}, taperIn:0, taperOut:0, spacing:.1}),
+  B('city', 'cobble-t', 'Cobblestones', {size:90, minSize:.8, tone:{kind:'cobble', cell:18, value:.12}, taperIn:0, taperOut:0, spacing:.1}),
+  B('city', 'city-brick', 'Small Bricks', {size:90, minSize:.8, tone:{kind:'brick', cell:10, value:.12}, taperIn:0, taperOut:0, spacing:.1}),
+  B('city', 'chain-t', 'Chain-link Fence', {size:90, minSize:.8, tone:{kind:'chain', cell:14, value:.12}, taperIn:0, taperOut:0, spacing:.1}),
+  B('city', 'concrete-t', 'Concrete', {size:90, minSize:.8, tone:{kind:'concrete', cell:8, value:.5}, taperIn:0, taperOut:0, spacing:.1}),
+
+  // ---- landscapes & nature
+  B('nature', 'mountains', 'Mountain Range', {backfill:true, tip:'mountains', variants:6, size:600, minSize:1, spacing:1, taperIn:0, taperOut:0, desc:'Drag along the horizon; snow caps on the tall peaks'}),
+  B('nature', 'mountains-fill', 'Distant Mountains', {tip:'mountainsFill', variants:6, size:600, minSize:1, spacing:1, taperIn:0, taperOut:0, desc:'Solid silhouette — use grey on a back layer'}),
+  B('nature', 'hills', 'Rolling Hills', {backfill:true, tip:'hills', variants:4, size:500, minSize:1, spacing:1, taperIn:0, taperOut:0}),
+  B('nature', 'treeline', 'Forest Line', {tip:'treeline', variants:6, size:300, minSize:1, spacing:.7, taperIn:0, taperOut:0, desc:'Distant forest silhouette — drag along'}),
+  B('nature', 'pine', 'Pine Tree', {tip:'pine', variants:4, size:360, minSize:.4, jitterSize:.2, spacing:4, taperIn:0, taperOut:0}),
+  B('nature', 'tree', 'Leafy Tree', {backfill:true, tip:'tree', variants:5, size:400, minSize:.4, spacing:4, taperIn:0, taperOut:0}),
+  B('nature', 'cherry', 'Cherry Blossom Tree', {backfill:true, tip:'cherry', variants:4, size:440, minSize:.4, spacing:4, taperIn:0, taperOut:0}),
+  B('nature', 'bare-tree', 'Winter Tree', {tip:'bareTree', variants:6, size:420, minSize:.4, spacing:4, taperIn:0, taperOut:0, desc:'Bare branches — spooky or wintry'}),
+  B('nature', 'palm', 'Palm Tree', {tip:'palm', variants:3, size:440, minSize:.4, spacing:4, taperIn:0, taperOut:0}),
+  B('nature', 'bamboo', 'Bamboo', {tip:'bamboo', angleFollow:true, size:120, minSize:.8, spacing:1, taperIn:0, taperOut:0, desc:'Drag upward for each stalk'}),
+  B('nature', 'bush', 'Bushes', {backfill:true, tip:'bush', variants:5, size:260, minSize:.5, spacing:.8, taperIn:0, taperOut:0, desc:'Drag along the ground'}),
+  B('nature', 'reeds', 'Reeds & Tall Grass', {tip:'reeds', variants:5, size:220, minSize:.6, spacing:.5, taperIn:0, taperOut:0}),
+  B('nature', 'wildflowers', 'Wildflowers', {tip:'wildflowers', variants:5, size:160, minSize:.6, spacing:.8, scatter:.4, taperIn:0, taperOut:0}),
+  B('nature', 'cliff', 'Cliff Face', {tip:'cliff', variants:4, size:260, minSize:1, spacing:.5, taperIn:0, taperOut:0, desc:'Drag downward'}),
+  B('nature', 'ocean-wave', 'Ocean Wave', {backfill:true, tip:'wave', variants:2, size:360, minSize:.5, spacing:4, taperIn:0, taperOut:0}),
+  B('nature', 'sea', 'Choppy Sea', {tip:'sea', variants:6, size:200, minSize:.6, spacing:.7, scatter:.3, taperIn:0, taperOut:0, desc:'Paint over the water surface'}),
+  B('nature', 'waterfall', 'Waterfall', {tip:'waterfall', variants:4, size:200, minSize:1, spacing:.6, taperIn:0, taperOut:0, desc:'Drag downward'}),
+  B('nature', 'cumulus', 'Big Clouds', {backfill:true, tip:'cumulus', variants:5, size:380, minSize:.5, jitterSize:.3, spacing:.8, taperIn:0, taperOut:0}),
+  B('nature', 'wisp', 'Wispy Clouds & Fog', {tip:'wisp', variants:4, size:300, minSize:.6, spacing:.8, scatter:.3, taperIn:0, taperOut:0}),
+  B('nature', 'sun', 'Sun', {tip:'sun', size:240, minSize:.5, spacing:4, taperIn:0, taperOut:0}),
+  B('nature', 'moon', 'Crescent Moon', {tip:'moon', size:200, minSize:.5, spacing:4, taperIn:0, taperOut:0}),
+  B('nature', 'birds', 'Flying Birds', {tip:'birds', variants:5, size:200, minSize:.5, spacing:2, scatter:.8, taperIn:0, taperOut:0}),
+  B('nature', 'night-stars', 'Night Stars (white)', {tip:'star', color:'#ffffff', size:16, minSize:.2, spacing:1, jitterSize:.85, jitterAngle:1, scatter:4, taperIn:0, taperOut:0, desc:'Paint over a black sky'}),
+  B('nature', 'torii', 'Shrine Gate', {backfill:true, tip:'torii', size:420, minSize:.5, spacing:4, taperIn:0, taperOut:0}),
+  B('nature', 'gravel-t', 'Gravel Path', {size:90, minSize:.8, tone:{kind:'gravel', cell:10, value:.3}, taperIn:0, taperOut:0, spacing:.1}),
+  B('nature', 'sky-tone', 'Sky Gradient Tone', {tip:'soft', size:400, minSize:.7, flow:.08, spacing:.1, halftone:{cell:8}, taperIn:0, taperOut:0, desc:'Build up dark at the top of the sky; turns into dots'}),
+
+  // ---- interiors & school
+  B('interior', 'planks-t', 'Wood Floor', {size:90, minSize:.8, tone:{kind:'planks', cell:14, value:.15}, taperIn:0, taperOut:0, spacing:.1}),
+  B('interior', 'tatami-t', 'Tatami', {size:90, minSize:.8, tone:{kind:'tatami', cell:14, value:.2}, taperIn:0, taperOut:0, spacing:.1}),
+  B('interior', 'shoji-t', 'Shoji Screen', {size:90, minSize:.8, tone:{kind:'shoji', cell:22, value:.15}, taperIn:0, taperOut:0, spacing:.1}),
+  B('interior', 'tiles-t', 'Floor Tiles', {size:90, minSize:.8, tone:{kind:'tiles', cell:24, value:.12}, taperIn:0, taperOut:0, spacing:.1}),
+  B('interior', 'herring-t', 'Herringbone Floor', {size:90, minSize:.8, tone:{kind:'herring', cell:14, value:.12}, taperIn:0, taperOut:0, spacing:.1}),
+  B('interior', 'stripes-t', 'Striped Wallpaper', {size:90, minSize:.8, tone:{kind:'stripes', cell:12, value:.15}, taperIn:0, taperOut:0, spacing:.1}),
+  B('interior', 'polka-t', 'Polka-dot Wallpaper', {size:90, minSize:.8, tone:{kind:'dots', cell:22, value:.12}, taperIn:0, taperOut:0, spacing:.1}),
+  B('interior', 'carpet-t', 'Carpet', {size:90, minSize:.8, tone:{kind:'noise', cell:64, value:.25}, taperIn:0, taperOut:0, spacing:.1}),
+  B('interior', 'blinds-t', 'Window Blinds', {size:90, minSize:.8, tone:{kind:'lines', cell:10, value:.3}, taperIn:0, taperOut:0, spacing:.1}),
+  B('interior', 'hex-t', 'Hexagon Panels', {size:90, minSize:.8, tone:{kind:'hex', cell:20, value:.12}, taperIn:0, taperOut:0, spacing:.1, desc:'Sci-fi walls and floors'}),
+  B('interior', 'books', 'Bookshelf Row', {backfill:true, tip:'books', variants:6, size:220, minSize:1, spacing:1, taperIn:0, taperOut:0, desc:'Drag along each shelf'}),
+  B('interior', 'window-i', 'Window & Curtains', {backfill:true, tip:'window', size:400, minSize:.5, spacing:4, taperIn:0, taperOut:0}),
+  B('interior', 'door', 'Door', {backfill:true, tip:'door', size:440, minSize:.5, spacing:4, taperIn:0, taperOut:0}),
+  B('interior', 'sliding-door', 'Sliding Shoji Door', {backfill:true, tip:'slidingDoor', size:440, minSize:.5, spacing:4, taperIn:0, taperOut:0}),
+  B('interior', 'desk', 'School Desk & Chair', {tip:'desk', size:300, minSize:.5, spacing:4, taperIn:0, taperOut:0}),
+  B('interior', 'plant', 'Potted Plant', {backfill:true, tip:'plant', variants:4, size:240, minSize:.5, spacing:4, taperIn:0, taperOut:0}),
+  B('interior', 'clock', 'Wall Clock', {backfill:true, tip:'clock', size:160, minSize:.5, spacing:4, taperIn:0, taperOut:0}),
+  B('interior', 'pendant', 'Ceiling Lamp', {tip:'pendant', size:200, minSize:.5, spacing:4, taperIn:0, taperOut:0}),
 ];
 
 // ---------------------------------------------------------------- tips
-const TIP = 128;
+import {BG_TIPS, BG_TIP_NAMES, BG_TONES, FILL_FROM_BOTTOM} from './bgtips.js';
+const TIP = 128, HI = 2; // tips are drawn in a 128 box at 2× resolution so big stamps stay crisp
 const tipCache = new Map();
-export const TIP_NAMES = ['round', 'soft', 'grain', 'pencil', 'charcoal', 'bristle', 'chisel', 'stipple', 'splatter', 'drip', 'star', 'sparkle', 'heart', 'flower', 'petal', 'leaf', 'feather', 'ring', 'cloud', 'smoke', 'scribble', 'flame', 'burst', 'lightning', 'crack', 'veins', 'rune', 'streak', 'flake', 'grass', 'fur', 'rock', 'sweat', 'vein', 'blush', 'gloom', 'swirl', 'note'];
+export const TIP_NAMES = ['round', 'soft', 'grain', 'pencil', 'charcoal', 'bristle', 'chisel', 'stipple', 'splatter', 'drip', 'star', 'sparkle', 'heart', 'flower', 'petal', 'leaf', 'feather', 'ring', 'cloud', 'smoke', 'scribble', 'flame', 'burst', 'lightning', 'crack', 'veins', 'rune', 'streak', 'flake', 'grass', 'fur', 'rock', 'sweat', 'vein', 'blush', 'gloom', 'swirl', 'note', ...BG_TIP_NAMES];
 function rng(seed){ let s = seed >>> 0 || 1; return () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296; }
 
-function drawTip(name){
-  const c = document.createElement('canvas'); c.width = c.height = TIP;
-  const g = c.getContext('2d'), r = TIP/2, R = rng(name.length * 7919 + name.charCodeAt(0));
-  g.fillStyle = '#000';
+function drawTip(full){
+  // "name#k" is variant k of a tip: same shape family, different random seed
+  const [name, vk = '0'] = full.split('#');
+  const c = document.createElement('canvas'); c.width = c.height = TIP*HI;
+  const g = c.getContext('2d'), r = TIP/2, R = rng(name.length * 7919 + name.charCodeAt(0) + (+vk)*104729);
+  g.scale(HI, HI); g.fillStyle = '#000'; g.strokeStyle = '#000';
+  if (BG_TIPS[name]){ g.lineCap = 'round'; g.lineJoin = 'round'; BG_TIPS[name](g, R); return c; }
   const star = (pts, inner, rot = -Math.PI/2) => {
     g.beginPath();
     for (let i = 0; i < pts*2; i++){ const a = rot + i*Math.PI/pts, rr = i % 2 ? r*inner : r*.96; g.lineTo(r + Math.cos(a)*rr, r + Math.sin(a)*rr); }
@@ -364,7 +455,7 @@ function drawTip(name){
     }
     case 'cloud': case 'smoke': {
       const blobs = [[.5,.58,.3],[.28,.62,.2],[.72,.62,.21],[.38,.4,.22],[.62,.38,.2],[.5,.3,.16],[.18,.7,.13],[.84,.7,.13]];
-      if (name === 'smoke'){ g.filter = 'blur(6px)'; g.globalAlpha = .55; }
+      if (name === 'smoke'){ g.filter = `blur(${6*HI}px)`; g.globalAlpha = .55; }
       g.beginPath(); for (const [x, y, q] of blobs){ g.moveTo(TIP*x + TIP*q, TIP*y); g.arc(TIP*x, TIP*y, TIP*q, 0, 7); } g.fill();
       if (name === 'cloud'){ g.globalCompositeOperation = 'destination-out'; g.beginPath(); for (const [x, y, q] of blobs){ g.moveTo(TIP*x + TIP*q - 7, TIP*y); g.arc(TIP*x, TIP*y, TIP*q - 7, 0, 7); } g.fill(); g.globalCompositeOperation = 'source-over'; }
       g.filter = 'none'; g.globalAlpha = 1; break;
@@ -494,8 +585,33 @@ export function tipCanvas(name, color){
   if (c) return c;
   const base = tipCache.get(name + '|mask') || (() => { const m = drawTip(name); tipCache.set(name + '|mask', m); return m; })();
   if (color === 'mask') return base;
-  c = document.createElement('canvas'); c.width = c.height = TIP;
-  const g = c.getContext('2d'); g.drawImage(base, 0, 0); g.globalCompositeOperation = 'source-in'; g.fillStyle = color; g.fillRect(0, 0, TIP, TIP);
+  c = document.createElement('canvas'); c.width = c.height = base.width;
+  const g = c.getContext('2d'); g.drawImage(base, 0, 0); g.globalCompositeOperation = 'source-in'; g.fillStyle = color; g.fillRect(0, 0, c.width, c.height);
+  tipCache.set(key, c);
+  return c;
+}
+
+// solid silhouette of a line-art tip: the lines plus everything they enclose. Used for `backfill`, which
+// paints this in white under the stamp so a house or tree covers what's behind it, like real inked
+// backgrounds. "Outside" is whatever can be reached from the top edge, so stamps that stand on the bottom
+// edge (open at the ground) and ridge lines (mountains, hills) still fill in below.
+export function tipFill(name, color = '#ffffff'){
+  const key = name + '|fill|' + color;
+  if (tipCache.has(key)) return tipCache.get(key);
+  const m = tipCanvas(name, 'mask'), W = m.width, H = m.height;
+  const src = m.getContext('2d').getImageData(0, 0, W, H).data;
+  const out = new Uint8Array(W*H), stack = [];
+  const seeds = FILL_FROM_BOTTOM.has(name.split('#')[0]) ? [0, H - 1] : [0];
+  for (const y of seeds) for (let x = 0; x < W; x++){ const i = y*W + x; if (src[i*4 + 3] < 100){ out[i] = 1; stack.push(i); } }
+  while (stack.length){
+    const i = stack.pop(), x = i % W, y = (i - x)/W;
+    for (const j of [x > 0 ? i - 1 : -1, x < W - 1 ? i + 1 : -1, y > 0 ? i - W : -1, y < H - 1 ? i + W : -1])
+      if (j >= 0 && !out[j] && src[j*4 + 3] < 100){ out[j] = 1; stack.push(j); }
+  }
+  const c = document.createElement('canvas'); c.width = W; c.height = H;
+  const g = c.getContext('2d'), img = g.createImageData(W, H), d = img.data;
+  for (let i = 0; i < W*H; i++) d[i*4 + 3] = out[i] ? src[i*4 + 3] : 255;
+  g.putImageData(img, 0, 0); g.globalCompositeOperation = 'source-in'; g.fillStyle = color; g.fillRect(0, 0, W, H);
   tipCache.set(key, c);
   return c;
 }
@@ -508,6 +624,7 @@ export function toneTile(tone, color){
   const cell = Math.max(3, tone.cell || 7), v = Math.max(.01, Math.min(.95, tone.value ?? .2));
   const c = document.createElement('canvas'), g = c.getContext('2d');
   g.fillStyle = color; g.strokeStyle = color;
+  if (BG_TONES[tone.kind]){ BG_TONES[tone.kind](c, g, cell, v, rng(cell*31 + 7)); g.fillStyle = color; patCache.set(key, c); return c; }
   switch (tone.kind){
     case 'lines': {
       c.width = 4; c.height = cell; g.fillRect(0, 0, 4, Math.max(1, v*cell)); break;
