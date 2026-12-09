@@ -1,0 +1,11 @@
+"DepotBuild"
+{
+	"DepotID" "DEPOTID"
+	"ContentRoot" "..\content\12frights\"
+	"FileMapping"
+	{
+		"LocalPath" "*"
+		"DepotPath" "."
+		"Recursive" "1"
+	}
+}

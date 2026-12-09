@@ -1,0 +1,11 @@
+"AppBuild"
+{
+	"AppID" "APPID"
+	"Desc" "The 12 Frights of Xmas Windows build"
+	"ContentRoot" "..\content\"
+	"BuildOutput" "..\output\"
+	"Depots"
+	{
+		"DEPOTID" "depot_build_DEPOTID.vdf"
+	}
+}

@@ -2700,6 +2700,8 @@ $('bDeadQuit').onclick = toTitle;
 $('bNext').onclick = () => showIntro(G.night + 1);
 $('bDawnQuit').onclick = toTitle;
 $('bWinTitle').onclick = toTitle;
+// the Windows (Steam) app adds a Quit button on the title screen
+if (window.desktop && window.desktop.quit) { $('bQuitGame').classList.remove('hide'); $('bQuitGame').onclick = () => window.desktop.quit(); }
 $('bTeaserGo').onclick = () => { showScreen('win'); SFX.chime(); };
 $('cine').addEventListener('click', skipCine);
 
