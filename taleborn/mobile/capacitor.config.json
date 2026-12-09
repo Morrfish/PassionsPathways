@@ -1,8 +1,0 @@
-{
-  "appId": "org.passionspathways.taleborn",
-  "appName": "Taleborn",
-  "webDir": "www",
-  "android": {
-    "backgroundColor": "#1e1626"
-  }
-}
