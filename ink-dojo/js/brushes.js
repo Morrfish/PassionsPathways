@@ -90,6 +90,9 @@ export const PACKS = [
   {id:'interior',name:'Interiors & School', icon:'🛋️', blurb:'Floors, tatami, shoji, wallpaper, bookshelves, windows, doors, desks and props',
    about:'Rooms and classrooms: wood floors, tatami, shoji screens, tiles, herringbone, striped and polka-dot wallpaper, carpet, blinds, rows of books for shelves, windows with curtains, doors and sliding doors, school desks, potted plants, wall clocks and ceiling lamps.',
    tips:'Draw the room\'s lines with the perspective ruler, then fill floors and walls with a pattern using Lasso (L) → "Fill with: Screentone" or a pattern brush with "Keep inside existing ink".'},
+  {id:'body',    name:'Hands & Poses', icon:'✋', blurb:'Hand gestures, feet, full-body pose figures, head guides and anatomy',
+   about:'Hands in 16 gestures (open, spread, back of hand, relaxed, fist, pointing, peace, thumbs up, rock, OK, claw, grab, finger gun, wave, stop, pinch), feet and a sneaker, 20 full-body pose figures (standing, hands on hips, walking, running, jumping, cheering, waving, pointing, thinking, arms crossed, fighting stance, punch, kick, sitting, kneeling, crouching, falling, flying, lying down), chibi poses, silhouette crowds, head construction guides and anatomy marks (abs, collarbones, arm muscles, knuckles).',
+   tips:'Pose figures are best on the Sketch layer: stamp one, lower the opacity and draw your character over it. Turn on "↔ Flip stamp" (A) for a left hand or a figure facing the other way. Hands are drawn palm-out; flip them for the other hand.'},
   {id:'mine',    name:'My Brushes',        icon:'💾', blurb:'Brushes you saved or imported', about:'Brushes you saved with ⚙ Edit brush or imported from a friend.', tips:''},
 ];
 
@@ -463,16 +466,68 @@ export const BUILTIN_BRUSHES = [
   B('eyes', 'sigh', 'Sigh Puff', {tip:'sigh', size:100, minSize:.7, spacing:4, taperIn:0, taperOut:0, backfill:true}),
   B('eyes', 'soul', 'Soul Leaving', {tip:'soul', size:140, minSize:.7, spacing:4, taperIn:0, taperOut:0, backfill:true}),
   B('eyes', 'face-shade', 'Face Shadow Lines', {tip:'faceShade', size:140, minSize:1, spacing:.95, taperIn:0, taperOut:0, desc:'Drag across the forehead for dread or embarrassment'}),
+  B('body', 'hand-open', 'Hand — Open', {tip:'handOpen', size:180, minSize:.7, spacing:4, taperIn:0, taperOut:0, backfill:true, flippable:true}),
+  B('body', 'hand-spread', 'Hand — Fingers Spread', {tip:'handSpread', size:180, minSize:.7, spacing:4, taperIn:0, taperOut:0, backfill:true, flippable:true}),
+  B('body', 'hand-back', 'Hand — Back of Hand', {tip:'handBack', size:180, minSize:.7, spacing:4, taperIn:0, taperOut:0, backfill:true, flippable:true}),
+  B('body', 'hand-relaxed', 'Hand — Relaxed', {tip:'handRelaxed', size:180, minSize:.7, spacing:4, taperIn:0, taperOut:0, backfill:true, flippable:true}),
+  B('body', 'hand-fist', 'Hand — Fist', {tip:'handFist', size:180, minSize:.7, spacing:4, taperIn:0, taperOut:0, backfill:true, flippable:true}),
+  B('body', 'hand-point', 'Hand — Pointing', {tip:'handPoint', size:180, minSize:.7, spacing:4, taperIn:0, taperOut:0, backfill:true, flippable:true}),
+  B('body', 'hand-peace', 'Hand — Peace Sign', {tip:'handPeace', size:180, minSize:.7, spacing:4, taperIn:0, taperOut:0, backfill:true, flippable:true}),
+  B('body', 'hand-thumb', 'Hand — Thumbs Up', {tip:'handThumbUp', size:180, minSize:.7, spacing:4, taperIn:0, taperOut:0, backfill:true, flippable:true}),
+  B('body', 'hand-rock', 'Hand — Rock On', {tip:'handRock', size:180, minSize:.7, spacing:4, taperIn:0, taperOut:0, backfill:true, flippable:true}),
+  B('body', 'hand-ok', 'Hand — OK', {tip:'handOK', size:180, minSize:.7, spacing:4, taperIn:0, taperOut:0, backfill:true, flippable:true}),
+  B('body', 'hand-claw', 'Hand — Claw', {tip:'handClaw', size:180, minSize:.7, spacing:4, taperIn:0, taperOut:0, backfill:true, flippable:true}),
+  B('body', 'hand-grab', 'Hand — Reaching / Grab', {tip:'handGrab', size:180, minSize:.7, spacing:4, taperIn:0, taperOut:0, backfill:true, flippable:true}),
+  B('body', 'hand-gun', 'Hand — Finger Gun', {tip:'handGun', size:180, minSize:.7, spacing:4, taperIn:0, taperOut:0, backfill:true, flippable:true}),
+  B('body', 'hand-wave', 'Hand — Wave', {tip:'handWave', size:180, minSize:.7, spacing:4, taperIn:0, taperOut:0, backfill:true, flippable:true}),
+  B('body', 'hand-stop', 'Hand — Stop', {tip:'handStop', size:180, minSize:.7, spacing:4, taperIn:0, taperOut:0, backfill:true, flippable:true}),
+  B('body', 'hand-pinch', 'Hand — Pinch', {tip:'handPinch', size:180, minSize:.7, spacing:4, taperIn:0, taperOut:0, backfill:true, flippable:true}),
+  B('body', 'foot-side', 'Foot — Side', {tip:'footSide', size:160, minSize:.7, spacing:4, taperIn:0, taperOut:0, backfill:true, flippable:true}),
+  B('body', 'foot-front', 'Foot — Front', {tip:'footFront', size:160, minSize:.7, spacing:4, taperIn:0, taperOut:0, backfill:true, flippable:true}),
+  B('body', 'sneaker', 'Sneaker', {tip:'sneaker', size:160, minSize:.7, spacing:4, taperIn:0, taperOut:0, backfill:true, flippable:true}),
+  B('body', 'pose-stand', 'Pose — Standing', {tip:'pose_stand', size:700, minSize:.7, spacing:4, taperIn:0, taperOut:0, backfill:true, flippable:true, desc:'A figure to draw over'}),
+  B('body', 'pose-relaxed', 'Pose — Relaxed (weight on one leg)', {tip:'pose_relaxed', size:700, minSize:.7, spacing:4, taperIn:0, taperOut:0, backfill:true, flippable:true, desc:'A figure to draw over'}),
+  B('body', 'pose-hips', 'Pose — Hands on Hips', {tip:'pose_hips', size:700, minSize:.7, spacing:4, taperIn:0, taperOut:0, backfill:true, flippable:true, desc:'A figure to draw over'}),
+  B('body', 'pose-walk', 'Pose — Walking', {tip:'pose_walk', size:700, minSize:.7, spacing:4, taperIn:0, taperOut:0, backfill:true, flippable:true, desc:'A figure to draw over'}),
+  B('body', 'pose-run', 'Pose — Running', {tip:'pose_run', size:700, minSize:.7, spacing:4, taperIn:0, taperOut:0, backfill:true, flippable:true, desc:'A figure to draw over'}),
+  B('body', 'pose-jump', 'Pose — Jumping', {tip:'pose_jump', size:700, minSize:.7, spacing:4, taperIn:0, taperOut:0, backfill:true, flippable:true, desc:'A figure to draw over'}),
+  B('body', 'pose-cheer', 'Pose — Fist Up / Cheer', {tip:'pose_cheer', size:700, minSize:.7, spacing:4, taperIn:0, taperOut:0, backfill:true, flippable:true, desc:'A figure to draw over'}),
+  B('body', 'pose-wave', 'Pose — Waving', {tip:'pose_wave', size:700, minSize:.7, spacing:4, taperIn:0, taperOut:0, backfill:true, flippable:true, desc:'A figure to draw over'}),
+  B('body', 'pose-point', 'Pose — Pointing', {tip:'pose_point', size:700, minSize:.7, spacing:4, taperIn:0, taperOut:0, backfill:true, flippable:true, desc:'A figure to draw over'}),
+  B('body', 'pose-think', 'Pose — Thinking', {tip:'pose_think', size:700, minSize:.7, spacing:4, taperIn:0, taperOut:0, backfill:true, flippable:true, desc:'A figure to draw over'}),
+  B('body', 'pose-crossed', 'Pose — Arms Crossed', {tip:'pose_crossed', size:700, minSize:.7, spacing:4, taperIn:0, taperOut:0, backfill:true, flippable:true, desc:'A figure to draw over'}),
+  B('body', 'pose-fight', 'Pose — Fighting Stance', {tip:'pose_fight', size:700, minSize:.7, spacing:4, taperIn:0, taperOut:0, backfill:true, flippable:true, desc:'A figure to draw over'}),
+  B('body', 'pose-punch', 'Pose — Punch', {tip:'pose_punch', size:700, minSize:.7, spacing:4, taperIn:0, taperOut:0, backfill:true, flippable:true, desc:'A figure to draw over'}),
+  B('body', 'pose-kick', 'Pose — High Kick', {tip:'pose_kick', size:700, minSize:.7, spacing:4, taperIn:0, taperOut:0, backfill:true, flippable:true, desc:'A figure to draw over'}),
+  B('body', 'pose-sit', 'Pose — Sitting', {tip:'pose_sit', size:700, minSize:.7, spacing:4, taperIn:0, taperOut:0, backfill:true, flippable:true, desc:'A figure to draw over'}),
+  B('body', 'pose-kneel', 'Pose — Kneeling', {tip:'pose_kneel', size:700, minSize:.7, spacing:4, taperIn:0, taperOut:0, backfill:true, flippable:true, desc:'A figure to draw over'}),
+  B('body', 'pose-crouch', 'Pose — Crouching', {tip:'pose_crouch', size:700, minSize:.7, spacing:4, taperIn:0, taperOut:0, backfill:true, flippable:true, desc:'A figure to draw over'}),
+  B('body', 'pose-fall', 'Pose — Falling', {tip:'pose_fall', size:700, minSize:.7, spacing:4, taperIn:0, taperOut:0, backfill:true, flippable:true, desc:'A figure to draw over'}),
+  B('body', 'pose-fly', 'Pose — Flying', {tip:'pose_fly', size:700, minSize:.7, spacing:4, taperIn:0, taperOut:0, backfill:true, flippable:true, desc:'A figure to draw over'}),
+  B('body', 'pose-lie', 'Pose — Lying Down', {tip:'pose_lie', size:700, minSize:.7, spacing:4, taperIn:0, taperOut:0, backfill:true, flippable:true, desc:'A figure to draw over'}),
+  B('body', 'pose-chibi', 'Chibi Poses', {tip:'chibiPose', variants:8, size:360, minSize:.7, spacing:4, taperIn:0, taperOut:0, backfill:true, flippable:true, desc:'A different chibi pose each tap'}),
+  B('body', 'crowd', 'Silhouette Crowd', {tip:'crowd', variants:10, size:420, minSize:.6, spacing:.45, jitterSize:.15, taperIn:0, taperOut:0, desc:'Drag for a row of background people'}),
+  B('body', 'head-front', 'Head Guide — Front', {tip:'headFront', size:260, minSize:.7, spacing:4, taperIn:0, taperOut:0, color:'#5aa0e6', desc:'Blue construction lines'}),
+  B('body', 'head-34', 'Head Guide — ¾ View', {tip:'headThreeQ', size:260, minSize:.7, spacing:4, taperIn:0, taperOut:0, color:'#5aa0e6', flippable:true}),
+  B('body', 'head-side', 'Head Guide — Side', {tip:'headSide', size:260, minSize:.7, spacing:4, taperIn:0, taperOut:0, color:'#5aa0e6', flippable:true}),
+  B('body', 'abs', 'Abs', {tip:'abs', size:220, minSize:.7, spacing:4, taperIn:0, taperOut:0}),
+  B('body', 'collarbone', 'Collarbones & Neck', {tip:'collarbone', size:240, minSize:.7, spacing:4, taperIn:0, taperOut:0}),
+  B('body', 'muscle-arm', 'Arm Muscle Lines', {tip:'muscleArm', size:220, minSize:.7, spacing:4, taperIn:0, taperOut:0, flippable:true}),
+  B('body', 'knuckles', 'Knuckle Marks', {tip:'knuckles', size:90, minSize:.7, spacing:4, taperIn:0, taperOut:0}),
+  B('body', 'gesture', 'Gesture Line (blue)', {size:10, minSize:.4, taperIn:20, taperOut:40, spacing:.05, color:'#5aa0e6', opacity:.7, desc:'Loose action line to plan a pose'}),
+  B('body', 'body-contour', 'Body Contour Pen', {size:6, minSize:.15, curve:1.3, taperIn:12, taperOut:24, spacing:.05, magnet:true, desc:'Smooth line for skin and muscle'}),
+  B('body', 'muscle-hatch', 'Muscle Shading Hatch', {size:2.2, minSize:.1, taperIn:6, taperOut:14, spacing:.05, desc:'Short strokes that follow the muscle'}),
 ];
 
 // ---------------------------------------------------------------- tips
 import {BG_TIPS as BG_BASE, BG_TIP_NAMES, BG_TONES as BG_TONES_BASE, FILL_FROM_BOTTOM} from './bgtips.js';
 import {PRO_TIPS, PRO_TIP_NAMES, PRO_TONES} from './bgpro.js';
 import {FACE_TIPS, FACE_TIP_NAMES} from './facetips.js';
-const BG_TIPS = {...BG_BASE, ...PRO_TIPS, ...FACE_TIPS}, BG_TONES = {...BG_TONES_BASE, ...PRO_TONES};
+import {BODY_TIPS, BODY_TIP_NAMES} from './bodytips.js';
+const BG_TIPS = {...BG_BASE, ...PRO_TIPS, ...FACE_TIPS, ...BODY_TIPS}, BG_TONES = {...BG_TONES_BASE, ...PRO_TONES};
 const TIP = 128, HI = 2; // tips are drawn in a 128 box at 2× resolution so big stamps stay crisp
 const tipCache = new Map();
-export const TIP_NAMES = ['round', 'soft', 'grain', 'pencil', 'charcoal', 'bristle', 'chisel', 'stipple', 'splatter', 'drip', 'star', 'sparkle', 'heart', 'flower', 'petal', 'leaf', 'feather', 'ring', 'cloud', 'smoke', 'scribble', 'flame', 'burst', 'lightning', 'crack', 'veins', 'rune', 'streak', 'flake', 'grass', 'fur', 'rock', 'sweat', 'vein', 'blush', 'gloom', 'swirl', 'note', ...new Set([...BG_TIP_NAMES, ...PRO_TIP_NAMES, ...FACE_TIP_NAMES])];
+export const TIP_NAMES = ['round', 'soft', 'grain', 'pencil', 'charcoal', 'bristle', 'chisel', 'stipple', 'splatter', 'drip', 'star', 'sparkle', 'heart', 'flower', 'petal', 'leaf', 'feather', 'ring', 'cloud', 'smoke', 'scribble', 'flame', 'burst', 'lightning', 'crack', 'veins', 'rune', 'streak', 'flake', 'grass', 'fur', 'rock', 'sweat', 'vein', 'blush', 'gloom', 'swirl', 'note', ...new Set([...BG_TIP_NAMES, ...PRO_TIP_NAMES, ...FACE_TIP_NAMES, ...BODY_TIP_NAMES])];
 function rng(seed){ let s = seed >>> 0 || 1; return () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296; }
 
 function drawTip(full){

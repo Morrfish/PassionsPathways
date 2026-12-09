@@ -10,7 +10,7 @@ export const STYLE_WORDS = {
   fantasy: 'epic fantasy isekai manga, magic effects, flowing capes and detailed armor', mecha: 'precise mecha sci-fi manga, ruler-straight tech-pen lines and panel details',
   sports: 'energetic sports manga, motion streaks, sweat and dynamic poses', gag: 'comedic gag manga, bouncy simple lines and exaggerated expressions',
   textures: 'richly textured manga background art', effects: 'manga with dramatic effects, impact bursts and emotion symbols',
-  eyes: 'expressive manga character faces', hair: 'manga character art with detailed flowing hair', clothing: 'manga character art with detailed clothing folds',
+  eyes: 'expressive manga character faces', body: 'manga character in a clear dynamic pose with well-drawn hands', hair: 'manga character art with detailed flowing hair', clothing: 'manga character art with detailed clothing folds',
   city: 'detailed manga city background with buildings and street details', nature: 'detailed manga landscape background', interior: 'detailed manga interior background',
   webtoon: 'clean digital webtoon line art', tones: 'classic manga with screentone shading', mine: 'clean professional manga',
 };

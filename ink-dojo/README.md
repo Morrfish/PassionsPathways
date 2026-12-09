@@ -24,7 +24,7 @@ back up or to send a whole project to your drawing partner.
 - **📐 Perspective ruler**: place up to 3 vanishing points; lines snap toward them (and level/upright).
 - **⟷ Mirror**, **⇋ Flip view** to check the drawing, and **`** to hide the sketch.
 
-## Brush packs (310+ brushes)
+## Brush packs (360+ brushes)
 Divided by the kind of manga. In the Brushes tab, **📖 Guide & examples** draws every brush in a
 pack with what it is for, and a **Use** button.
 
@@ -45,6 +45,7 @@ pack with what it is for, and a **Use** button.
 - **Textures** — wood grain, brick wall, scales, fabric weave, grass, fur, rocks, clouds, smoke, rain, snow, stipple, charcoal, leaves, water ripples
 - **Effects & Emotions** — impact burst, big sparkle, light rays, lightning, petals, bubbles, sweat, anger vein, blush, gloom, swirl, hearts, music notes, fire, smoke, crack
 - **Eyes & Expressions** — whole stamped eyes (shōjo sparkle, shōnen, realistic, chibi, sharp, sleepy, shocked, angry, worried, teary, happy ^ ^, closed, wink, heart, star, spiral, X, blank and dot eyes), eyebrows (calm, angry, worried, raised), noses, mouths (smile, grin, shout, frown, cat :3, wavy, smirk, "o", fang, teeth, tongue) and marks (tear streams, tear drops, shock lines, surprise ticks, !, ?, Zzz, steam puffs, sigh, soul leaving the body, face shadow). Press **A** or **↔ Flip stamp** to mirror an eye for the other side of the face
+- **Hands & Poses** — 16 hand gestures (open, spread, back of hand, relaxed, fist, pointing, peace, thumbs up, rock, OK, claw, grab, finger gun, wave, stop, pinch), feet and a sneaker, 20 full-body pose figures to draw over (standing, hands on hips, walking, running, jumping, cheering, waving, pointing, thinking, arms crossed, fighting stance, punch, kick, sitting, kneeling, crouching, falling, flying, lying down), chibi poses, a silhouette crowd, blue head construction guides (front, ¾, side), abs, collarbones, arm muscles, knuckles, a gesture line, a body contour pen and a muscle hatch
 - **Hair & Faces** — fine strands, hair lock pen, hair clumps that pinch together, flyaways, white hair shine, black hair fill, hair gradient tone, braids, eyebrows, lash lines, irises and a face-line pen
 - **Clothing & Folds** — fold lines, fold accents, fine creases, drapery hatching, seam and double stitches, zippers, lace trim, ruffles, buttons, chains, and school plaid, denim, knit, houndstooth, pinstripe, polka-dot and cloth-shadow patterns
 - **Cities & Buildings** — skylines you drag along the horizon (every building different), office towers, Japanese houses, apartments, shop fronts, utility poles and power lines, street lamps, vending machines, traffic lights, cars, crowds, night windows, road markings, crosswalks, railway tracks, fences, guardrails, and building-window, roof-tile, stone-wall, cobblestone, brick, chain-link and concrete patterns
