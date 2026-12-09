@@ -1608,7 +1608,7 @@ function updateMonster(m, dt) {
     m.lungeT = Math.max(0, (m.lungeT || 0) - dt); m.lungeCd = Math.max(0, (m.lungeCd || 0) - dt);
     if (m.state === 'stun') {
       m.stunT -= dt; stepFlow(m, 2.6, dt, true);
-      if (m.stunT <= 0) { m.state = 'wander'; m.immune = 2.5 + 3 * aL; m.path = null; m.lost = 0; }
+      if (m.stunT <= 0) { m.state = 'wander'; m.immune = def.hop ? Math.min(4, 2.5 + 3 * aL) : 2.5 + 3 * aL; m.path = null; m.lost = 0; }
       canCatch = false;
     } else if (m.state === 'guard') {
       guardWardrobe(m, dt); canCatch = false;
@@ -1617,7 +1617,7 @@ function updateMonster(m, dt) {
       if (def.stun && !m.immune && inBeam(m, 1.0) && dist < 12) {
         m.stunAcc += dt;
         if (aL > 0.3 && m.state === 'chase') dodge(m, def.chase * boost * (0.55 + 0.6 * aL), dt);
-        if (m.stunAcc > 0.75 + 1.1 * aL) { adaptAdd('light', 0.17); m.state = 'stun'; m.stunT = 3.2 * (1 - 0.5 * aL); m.stunAcc = 0; if (m.type === 'petey') sfxFor(m, 'squawk'); else sfxFor(m, 'jingle'); msg(m.type === 'petey' ? 'Petey flinches from the light!' : 'The elf tumbles away from the light!', 1.6); }
+        if (m.stunAcc > 0.75 + (def.hop ? 0.55 : 1.1) * aL) { adaptAdd('light', 0.17); m.state = 'stun'; m.stunT = def.hop ? Math.max(2.2, 3.2 * (1 - 0.5 * aL)) : 3.2 * (1 - 0.5 * aL); m.stunAcc = 0; if (m.type === 'petey') sfxFor(m, 'squawk'); else sfxFor(m, 'jingle'); msg(m.type === 'petey' ? 'Petey flinches from the light!' : 'The elf tumbles away from the light!', 1.6); }
       } else m.stunAcc = Math.max(0, m.stunAcc - dt);
       if (m.state === 'stun') { canCatch = false; } else {
       const sees = canSee(m);
@@ -1630,11 +1630,11 @@ function updateMonster(m, dt) {
           // the lunge: a sudden burst when it gets close
           // the fast chasers your light can't stop (the Snow King, nutcrackers, soldiers) get short lunges
           const king = m.type === 'frostking', short = king || m.type === 'nutcracker' || m.type === 'soldier';
-          if (!m.lungeCd && dist < 4.5 && dist > 1.3 && sees) { m.lungeT = short ? 0.25 + 0.1 * lvl('sprint') : 0.45 + 0.2 * lvl('sprint'); m.lungeCd = rnd(3.5, 5.5) - 1.8 * lvl('sprint'); alertSound(m); }
+          if (!def.hop && !m.lungeCd && dist < 4.5 && dist > 1.3 && sees) { m.lungeT = short ? 0.25 + 0.1 * lvl('sprint') : 0.45 + 0.2 * lvl('sprint'); m.lungeCd = rnd(3.5, 5.5) - 1.8 * lvl('sprint'); alertSound(m); }
           let sp = def.chase * boost * (m.lungeT > 0 ? (short ? 1.35 : 1.7) : 1);
           // the Snow King can't be stunned, but your light slows him (less, the more you lean on it)
           if (king && !P.hidden && inBeam(m, 1.0) && dist < 12) { sp *= 0.6 + 0.2 * aL; m.slowed = true; } else m.slowed = false;
-          if (short) sp = Math.min(sp, 5.2); // a lunge never outruns your sprint
+          if (m.lungeT > 0) sp = Math.min(sp, 5.2); // a lunge never outruns your sprint
           hopMove(m, sp, dt, () => stepFlow(m, sp * (def.hop ? 1.7 : 1), dt));
         }
       } else if (m.state === 'hunt') {
@@ -1729,7 +1729,7 @@ function updateMonster(m, dt) {
   } else if (kind === 'peeper') {
     canCatch = false;
     m.cool = Math.max(0, m.cool - dt); m.shut = Math.max(0, m.shut - dt);
-    if (m.shut <= 0 && inBeam(m, 0)) { m.stunAcc += dt; if (m.stunAcc > 0.6 + 0.8 * lvl('light')) { m.shut = 12 * (1 - 0.55 * lvl('light')); m.stunAcc = 0; m.watch = 0; adaptAdd('light', 0.08); } } else m.stunAcc = 0;
+    if (m.shut <= 0 && inBeam(m, 0)) { m.stunAcc += dt; if (m.stunAcc > 0.6 + 0.8 * lvl('light')) { m.shut = 12 * (1 - 0.33 * lvl('light')); m.stunAcc = 0; m.watch = 0; adaptAdd('light', 0.08); } } else m.stunAcc = 0;
     const dx = P.x - m.x, dz = P.z - m.z, dd = Math.hypot(dx, dz);
     const sees = m.shut <= 0 && !P.hidden && dd < 11 && (dx * m.nx + dz * m.nz) / (dd || 1) > 0.15 && los(m.x + m.nx * 0.4, m.z + m.nz * 0.4, P.x, P.z);
     if (sees && m.cool <= 0) {
