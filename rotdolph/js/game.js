@@ -48,26 +48,49 @@ const STALL_NAMES = ['DASHER', 'DANCER', 'PRANCER', 'VIXEN', 'COMET', 'CUPID', '
 
 /* ================================================================ the levels (one per reindeer) */
 const LEVELS = [
-  { deer: 'Dasher', name: 'Dasher the Slasher', spawn: [['dasher', 1]], built: true,
+  { deer: 'Dasher', name: 'Dasher the Slasher', spawn: [['dasher', 1]],
     tip: 'Dasher is the fastest thing in the stables. When he spots you down a straight line, he stops, paws the ground and lowers his antlers. Then he CHARGES, and he can\'t turn. Wait for it... and sidestep at the last second. If he hits a wall, he\'s stuck for a moment: get away. The long aisles are where he is deadliest. Stalls and corners are where you are safe.' },
-  { deer: 'Dancer', name: 'Dancer the Danse Macabre', spawn: [], tip: 'A rattling skeleton reindeer that moves to the beat of its hooves. You can only move on the off-beat.' },
-  { deer: 'Prancer', name: 'Prancer the Pouncer', spawn: [], tip: 'Lurks in the hayloft rafters and drops from above. Watch the ceiling and listen for creaking.' },
-  { deer: 'Vixen', name: 'Vixen the Vile', spawn: [], tip: 'A trickster that copies sounds: sleigh bells, doors, even your own footsteps. You can\'t trust what you hear.' },
-  { deer: 'Comet', name: 'Comet the Scorched', spawn: [], tip: 'Burns as it runs and leaves a trail of fire that lights the stables but blocks your path.' },
-  { deer: 'Cupid', name: 'Cupid the Heart-Eater', spawn: [], tip: 'Its gaze pulls you toward it. Break eye contact before your heartbeat gives out.' },
-  { deer: 'Donner', name: 'Donner the Devourer', spawn: [], tip: 'Always hungry. It follows the smell of the feed buckets you must carry to open the gates.' },
-  { deer: 'Blitzen', name: 'Blitzen the Storm', spawn: [], tip: 'Lightning shows everything for a split second, then pitch black. It moves between the flashes.' },
-  { deer: 'Rotdolph', name: 'Rotdolph the Dread-Nosed Reindeer', spawn: [], tip: 'His red nose lights the dark, so you see him coming. But anything that red glow touches, he sees too.' },
+  { deer: 'Dancer', name: 'Dancer the Danse Macabre', spawn: [['dancer', 1]],
+    tip: 'Dancer is a rattling skeleton that moves only on the STOMP of its hooves. Watch the beat meter at the bottom of the screen. Move between the stomps and stand still when the hoof lands. If you are moving on the beat, Dancer hears you and leaps at you for the next three beats. The beat gets faster as the night goes on.' },
+  { deer: 'Prancer', name: 'Prancer the Pouncer', spawn: [['prancer', 1]],
+    tip: 'Prancer crawls upside down along the rafters, following the sound of your footsteps. Listen for creaking above you. When it is right over you, dust falls and a shadow spreads on the floor: step out of it before Prancer drops! Shine your flashlight up at the ceiling and it scuttles away. Sneaking is quiet... but your flashlight shows from above.' },
+  { deer: 'Vixen', name: 'Vixen the Vile', spawn: [['vixen', 1]],
+    tip: 'Vixen is a trickster. Her hooves make no sound, and she throws fake sounds all over the barn: sleigh bells, hoofbeats, snorts, even your own footsteps behind you. Even the mini map lies. Trust your EYES. When you spot her, hold your flashlight on her and she vanishes (for a while). She is faster than your walk, so run when she chases you.' },
+  { deer: 'Comet', name: 'Comet the Scorched', spawn: [['comet', 1]],
+    tip: 'Comet burns as it runs. It lights up the stables, so you can see it coming, but it leaves a trail of fire you can\'t walk through until the flames die down. Don\'t get trapped in a stall behind a wall of fire! Comet chases faster than you walk, so run when it spots you.' },
+  { deer: 'Cupid', name: 'Cupid the Heart-Eater', spawn: [['cupid', 1]],
+    tip: 'Cupid drifts toward you, slow and silent. Do NOT look at her. When she is on your screen, her glowing heart eyes pull your view and your feet toward her and your heartbeat climbs. Turn away, step behind a wall or dive into the hay before your heart gives out. Keep her behind you and keep moving.' },
+  { deer: 'Donner', name: 'Donner the Devourer', spawn: [['donner', 1]], goal: 'feed',
+    tip: 'Donner is always hungry. Feed buckets glow around the barn: carry them, one at a time, to the trough in the tack room (E to pour). But while you carry a bucket, Donner can smell you from ANYWHERE, and it\'s too heavy to run with. If he gets close, drop the bucket (E) and he will stop to gobble it up. Fill the trough to end the night.' },
+  { deer: 'Blitzen', name: 'Blitzen the Storm', spawn: [['blitzen', 1]], dark: true,
+    tip: 'A storm hits the North Pole and every lantern goes out. Your flashlight barely reaches. Lightning shows the whole barn for a split second, and that is when Blitzen sees you too. He only moves in the dark between the flashes, and he freezes while your flashlight is on him. Watch your battery.' },
+  { deer: 'Rotdolph', name: 'Rotdolph the Dread-Nosed Reindeer', spawn: [['rotdolph', 1]], goal: 'trap', rgExtra: 0,
+    tip: 'His red nose lights the dark, so you see him coming. But anything in that red glow, he sees too, even you in the hay. NEVER shine your flashlight on him: it makes him charge. Collect the eight sleigh bells from the empty stalls (every bell you carry jingles), hang them on the ninth stall\'s gate (E), lure him into his stall and SLAM the gate (E). Then escape through the barn doors. Watch out: he has learned all of the other reindeer\'s tricks.' },
 ];
 
 const DEFS = {
-  dasher: { kind: 'charger', wander: 1.8, stalk: 2.4, charge: 9, windup: 1.0, sight: 16, reach: 1.0, stun: 2.4, who: 'Dasher the Slasher',
-    death: 'Dasher was always the fastest. Nobody ever beats Dasher in a straight line.',
+  dasher: { kind: 'charger', wander: 1.8, stalk: 2.4, charge: 9, windup: 1.0, sight: 16, reach: 1.0, stun: 2.4, who: 'Dasher the Slasher', short: 'Dasher',
     deaths: ['Dasher was always the fastest. Nobody ever beats Dasher in a straight line.', 'You sidestepped a moment too late. Dasher\'s antlers don\'t miss twice.', 'Dasher lowered his antlers, and the whole barn shook.'] },
+  dancer: { kind: 'dancer', hop: 1.1, huntHop: 2.2, reach: 1.0, who: 'Dancer the Danse Macabre',
+    deaths: ['You moved on the beat. Dancer rattled in close and danced you right off your feet.', 'Clack, clack, CLACK. Dancer never misses a step.', 'Dancer took your hand. Now you dance in the stables every night, forever.'] },
+  prancer: { kind: 'pouncer', crawl: 2.2, ground: 2.0, drop: 1.15, reach: 1.0, who: 'Prancer the Pouncer',
+    deaths: ['You forgot to look up.', 'The dust fell. You didn\'t move. Prancer did.', 'Prancer dropped from the rafters and pinned you to the straw.'] },
+  vixen: { kind: 'trickster', wander: 1.9, chase: 3.3, sight: 13, lose: 3.5, reach: 1.0, who: 'Vixen the Vile',
+    deaths: ['Those footsteps behind you? They weren\'t yours.', 'You ran toward the sleigh bells. Vixen was waiting there, grinning.', 'Vixen laughed in your own voice. Then she pounced.'] },
+  comet: { kind: 'burner', wander: 2.6, chase: 3.5, sight: 14, lose: 3, reach: 1.05, fireLife: 9, who: 'Comet the Scorched',
+    deaths: ['Fire on one side. Comet on the other.', 'Comet blazed out of the dark like a falling star.', 'You were trapped behind the flames, and Comet came round the long way.'] },
+  cupid: { kind: 'gazer', speed: 1.5, gaze: 17, reach: 1.0, who: 'Cupid the Heart-Eater',
+    deaths: ['You looked into her eyes for too long. Cupid stole your heart, and now you follow her around the stables forever.', 'Your heart gave out. Cupid keeps it in a little box in her stall now, still glowing.', 'Cupid fluttered her bony wings and pulled you close. So close.'] },
+  donner: { kind: 'devourer', wander: 1.6, chase: 3.2, smell: 2.6, sight: 12, lose: 3, reach: 1.1, who: 'Donner the Devourer',
+    deaths: ['Donner smelled the feed. Then he smelled YOU.', 'Donner was still hungry after the bucket. Much, much hungrier.', 'Chomp. Donner always cleans his plate.'] },
+  blitzen: { kind: 'storm', speed: 3.6, reach: 1.0, who: 'Blitzen the Storm',
+    deaths: ['The lightning flashed. Blitzen was right in front of you. Then it went dark.', 'Your flashlight ran out, and Blitzen didn\'t have to wait for the dark anymore.', 'KRAKOOM. Blitzen struck like lightning.'] },
+  rotdolph: { kind: 'rotdolph', wander: 2.0, chase: 3.3, charge: 9, windup: 1.0, stun: 2.2, sight: 12, glow: 8, reach: 1.05, who: 'Rotdolph', short: 'Rotdolph',
+    deaths: ['The red glow filled your eyes. The other reindeer never let him play. Now he plays with YOU.', 'His nose lit you up like a Christmas tree.', 'You shone your light on him. He did not like that.', 'Sleigh bells jingled in your pocket. Rotdolph followed the music.'] },
 };
 
 /* ================================================================ save */
-function freshSave() { return { unlocked: 1, done: [], nl: [] }; }
+function freshSave() { return { unlocked: 1, done: [], rg: [] }; }
 function loadSave() { try { return Object.assign(freshSave(), JSON.parse(localStorage.getItem(SAVE_KEY) || '{}')); } catch (e) { return freshSave(); } }
 let save = loadSave();
 function writeSave() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) { /* ignore */ } }
@@ -153,6 +176,18 @@ const SFX = {
   creak(s) { const v = s ? s.vol : 0.6, p = s ? s.pan : 0; tone(90, 1.4, { to: 140, type: 'sawtooth', vol: 0.18 * v, lp: 700, pan: p }); noise(1.2, { ft: 'bandpass', f: 400, q: 6, vol: 0.12 * v, pan: p }); },
   chime() { [523, 659, 784].forEach((f, i) => tone(f, 1.8, { vol: 0.08, delay: i * 0.5, type: 'triangle' })); },
   whisper() { noise(1.6, { ft: 'bandpass', f: 2600, q: 4, vol: 0.12, pan: rnd(-1, 1), attack: 0.3 }); },
+  rattle(s) { if (!s) return; for (let i = 0; i < 6; i++) { tone(rnd(900, 1600), 0.04, { type: 'square', vol: 0.06 * s.vol, pan: s.pan, delay: i * 0.035, lp: 3000 }); noise(0.03, { ft: 'bandpass', f: 2500, q: 5, vol: 0.12 * s.vol, pan: s.pan, delay: i * 0.035 }); } },
+  screech(s) { if (!s) return; tone(1400, 0.5, { to: 2600, type: 'sawtooth', vol: 0.2 * s.vol, pan: s.pan, lp: 4000 }); noise(0.45, { ft: 'bandpass', f: 3000, q: 2, vol: 0.18 * s.vol, pan: s.pan }); },
+  yip(s) { if (!s) return; [0, 0.13, 0.26].forEach((d, i) => tone(820 + i * 90, 0.1, { to: 1300, type: 'triangle', vol: 0.14 * s.vol, pan: s.pan, delay: d })); },
+  crackle(s) { if (!s) return; for (let i = 0; i < 5; i++) noise(0.03, { ft: 'highpass', f: 2500, vol: rnd(0.05, 0.15) * s.vol, pan: s.pan, delay: rnd(0, 0.45) }); noise(0.5, { ft: 'lowpass', f: 400, vol: 0.1 * s.vol, pan: s.pan }); },
+  whoosh(s) { if (!s) return; noise(0.8, { ft: 'bandpass', f: 500, q: 0.8, vol: 0.4 * s.vol, pan: s.pan, fto: 1600, attack: 0.1 }); },
+  coo(s) { if (!s) return; tone(520, 0.9, { to: 470, type: 'sine', vol: 0.1 * s.vol, pan: s.pan, attack: 0.2 }); tone(780, 0.9, { to: 700, type: 'sine', vol: 0.05 * s.vol, pan: s.pan, attack: 0.25 }); },
+  pour() { noise(0.6, { ft: 'bandpass', f: 1800, q: 0.6, vol: 0.2, fto: 900 }); tone(300, 0.15, { type: 'square', vol: 0.05, lp: 1200 }); },
+  munch(s) { if (!s) return; noise(0.12, { ft: 'bandpass', f: 900, q: 1.5, vol: 0.35 * s.vol, pan: s.pan }); tone(110, 0.1, { to: 70, vol: 0.2 * s.vol, pan: s.pan }); },
+  sniff(s) { if (!s) return; [0, 0.18, 0.36].forEach(d => noise(0.12, { ft: 'bandpass', f: 1600, q: 2, vol: 0.2 * s.vol, pan: s.pan, delay: d, attack: 0.04 })); },
+  thunder() { noise(2.8, { ft: 'lowpass', f: 600, vol: 0.55, fto: 80, attack: 0.02 }); tone(45, 2.2, { to: 30, vol: 0.35 }); noise(0.4, { ft: 'highpass', f: 1500, vol: 0.2 }); },
+  zap(s) { if (!s) return; noise(0.08, { ft: 'highpass', f: 4000, vol: 0.18 * s.vol, pan: s.pan }); tone(rnd(2000, 4000), 0.05, { type: 'square', vol: 0.05 * s.vol, pan: s.pan }); },
+  slam() { tone(60, 0.8, { to: 35, vol: 0.7 }); noise(0.5, { ft: 'lowpass', f: 1500, vol: 0.6, fto: 200 }); for (let i = 0; i < 8; i++) tone(rnd(2400, 3400), 0.3, { vol: 0.06, delay: 0.05 + i * 0.03 }); },
   stinger() { tone(65, 2.2, { to: 49, type: 'sawtooth', vol: 0.25, lp: 500 }); noise(1.8, { ft: 'lowpass', f: 300, vol: 0.2 }); },
 };
 // "Jingle Bells" (1857, public domain) on an old music box, in a minor key and out of tune on purpose
@@ -381,7 +416,7 @@ function houseDoor(x, z) {
   M(SPH(0.06, 8, 6), L(0xc9a24c), 0.5, 1.2, 0.08, g);
 }
 function barnDoors(x, z) {
-  const g = new T.Group(); g.position.set(x - C / 2 + 0.05, 0, z); g.rotation.y = -Math.PI / 2; barn.add(g);
+  const g = new T.Group(); g.position.set(x - C / 2 + 0.05, 0, z); g.rotation.y = -Math.PI / 2; barn.add(g); barnDoorG = g;
   for (const s of [-1, 1]) {
     const d = M(BOX(2.6, 3.4, 0.15), L(0x4a2a16), s * 1.32, 1.7, 0, g);
     const x2 = M(BOX(0.14, 3.6, 0.05), darkWood, s * 1.32, 1.7, 0.1, g); x2.rotation.z = s * 0.62;
@@ -428,9 +463,11 @@ function blocked(x, z, r, player) {
 }
 function moveBody(e, dx, dz, r) {
   const pl = e === P;
-  if (!blocked(e.x + dx, e.z, r, pl)) e.x += dx;
-  if (!blocked(e.x, e.z + dz, r, pl)) e.z += dz;
+  if (!blocked(e.x + dx, e.z, r, pl) && !(pl && fireBlocks(e.x + dx, e.z))) e.x += dx;
+  if (!blocked(e.x, e.z + dz, r, pl) && !(pl && fireBlocks(e.x, e.z + dz))) e.z += dz;
 }
+// Comet's flames: you can't walk into a burning cell (but you can always walk out of one)
+function fireBlocks(x, z) { if (!fires.size) return false; const c = tc(x), r = tc(z); return (c !== tc(P.x) || r !== tc(P.z)) && fireAt(c, r); }
 function los(x1, z1, x2, z2) {
   const d = Math.hypot(x2 - x1, z2 - z1), n = Math.ceil(d / 0.3);
   for (let i = 1; i < n; i++) { const t = i / n; if (OPAQUE(cellAt(tc(x1 + (x2 - x1) * t), tc(z1 + (z2 - z1) * t)))) return false; }
@@ -470,9 +507,10 @@ function pathTo(c0, r0, c1, r1) {
 /* ================================================================ reindeer models (face +Z, hooves at y=0)
  One builder for all nine: fur colour, eyes, nose, antler style and harness bells change per reindeer. */
 function deerModel(o = {}) {
-  const g = new T.Group(), p = {}, fur = L(o.fur || 0x3a2418), dark = L(o.dark || 0x1c120c), bone = L(0xd8ccb0), ant = L(o.antler || 0x2a1a10);
+  const g = new T.Group(), p = {}, fur = L(o.fur || 0x3a2418, o.furEm ? { emissive: o.furEm } : {}), dark = L(o.dark || 0x1c120c), bone = L(0xd8ccb0), ant = L(o.antler || 0x2a1a10);
   const body = M(SPH(0.55, 16, 12), fur, 0, 1.4, 0, g); body.scale.set(0.8, 0.85, 1.9);
-  for (let i = 0; i < 24; i++) { const a = rnd(-1.2, 1.2), z = rnd(-0.9, 0.9); const f = M(CONE(0.05, rnd(0.16, 0.32), 4), dark, Math.sin(a) * 0.42, 1.4 + Math.cos(a) * 0.45, z, g); f.rotation.set(rnd(-0.6, 0.6), 0, -a); }
+  if (o.skeleton) { body.scale.set(0.5, 0.6, 1.9); body.material = new T.MeshLambertMaterial({ color: 0x2a2420, transparent: true, opacity: 0.35 }); for (let i = 0; i < 8; i++) for (const s of [-1, 1]) { const rb = M(new T.TorusGeometry(0.42, 0.025, 4, 10, Math.PI * 0.9), bone, 0, 1.35, -0.75 + i * 0.2, g); rb.rotation.set(0, Math.PI / 2, s > 0 ? -1.4 : 1.4 + Math.PI); } }
+  else for (let i = 0; i < 24; i++) { const a = rnd(-1.2, 1.2), z = rnd(-0.9, 0.9); const f = M(CONE(0.05, rnd(0.16, 0.32), 4), dark, Math.sin(a) * 0.42, 1.4 + Math.cos(a) * 0.45, z, g); f.rotation.set(rnd(-0.6, 0.6), 0, -a); }
   for (let i = 0; i < 6; i++) M(CONE(0.05, 0.2, 4), bone, 0, 1.9, -0.7 + i * 0.28, g); // spine
   for (const s of [-1, 1]) for (let i = 0; i < 4; i++) { const rb = M(BOX(0.02, 0.5, 0.05), bone, s * 0.44, 1.32, -0.3 + i * 0.2, g); rb.rotation.z = s * 0.25; } // ribs
   p.legs = [];
@@ -518,16 +556,45 @@ function deerModel(o = {}) {
       }
     }
   }
+  if (o.wings) { // Cupid: little bony wings with pink skin stretched between
+    for (const s of [-1, 1]) { const w = new T.Group(); w.position.set(s * 0.35, 1.85, 0.2); w.rotation.set(0.3, s * 0.4, s * 0.9); g.add(w); p['wing' + s] = w;
+      for (let k = 0; k < 3; k++) { const b = M(CYL(0.02, 0.012, 0.9 - k * 0.15, 4), bone, s * (0.25 + k * 0.12), 0.35, -0.1 - k * 0.15, w); b.rotation.z = -s * (0.5 + k * 0.35); }
+      const mem = M(new T.CircleGeometry(0.55, 10, 0, Math.PI / 1.5), new T.MeshLambertMaterial({ color: 0xd87a9a, side: T.DoubleSide, transparent: true, opacity: 0.7 }), s * 0.2, 0.25, -0.2, w); mem.rotation.set(0, Math.PI / 2, s > 0 ? 0.2 : Math.PI - 0.2); }
+  }
+  if (o.hearts) { // heart-shaped glowing eyes
+    const { c, x } = cv(64, 64); x.fillStyle = '#ff4a8a'; x.shadowColor = '#ff2a6a'; x.shadowBlur = 10; x.beginPath(); x.moveTo(32, 54); x.bezierCurveTo(4, 34, 6, 8, 32, 22); x.bezierCurveTo(58, 8, 60, 34, 32, 54); x.fill();
+    const tex = new T.CanvasTexture(c); p.hearts = [-1, 1].map(s => { const h = new T.Sprite(new T.SpriteMaterial({ map: tex, transparent: true, depthWrite: false, blending: T.AdditiveBlending })); h.position.set(s * 0.16, 0.1, 0.28); h.scale.setScalar(0.4); head.add(h); return h; });
+  }
+  if (o.flames) { // Comet: fire along the spine and the antlers
+    p.flames = [];
+    const add = (par, x, y, z, s) => { const f = glowSprite(pick(['rgba(255,140,30,0.95)', 'rgba(255,90,20,0.9)', 'rgba(255,210,90,0.9)']), s); f.position.set(x, y, z); par.add(f); p.flames.push({ s: f, b: y }); };
+    for (let i = 0; i < 7; i++) add(g, rnd(-0.15, 0.15), 1.95 + rnd(0, 0.2), -0.9 + i * 0.3, rnd(0.6, 1.0));
+    for (const s of [-1, 1]) for (let i = 0; i < 3; i++) add(p.head, s * (0.25 + i * 0.18), 0.4 + i * 0.22, -0.1 - i * 0.1, 0.5);
+    for (let i = 0; i < 14; i++) M(SPH(0.04, 5, 4), BM(0xff6a10), rnd(-0.4, 0.4), 1.4 + rnd(-0.4, 0.4), rnd(-0.9, 0.9), g); // glowing cracks
+  }
+  if (o.sparks) { // Blitzen: crackling electric antler tips
+    p.sparks = [];
+    for (const s of [-1, 1]) for (let i = 0; i < 4; i++) { const sp = glowSprite('rgba(140,220,255,1)', rnd(0.25, 0.45)); sp.position.set(s * (0.3 + i * 0.12), 0.5 + i * 0.18, -0.15 - i * 0.08); p.head.add(sp); p.sparks.push(sp); }
+  }
   if (o.bells) { // a harness of sleigh bells around the neck: you can hear him coming
     const strap = M(new T.TorusGeometry(0.3, 0.04, 6, 16), L(0x4a1a10), 0, 1.95, 1.0, g); strap.rotation.x = 0.85;
     for (let i = 0; i < 7; i++) { const a = -1.2 + i * 0.4; M(SPH(0.065, 8, 6), L(0xc9a24c, { emissive: 0x3a2400 }), Math.sin(a) * 0.32, 1.72 + Math.cos(a) * 0.08, 1.12 - Math.cos(a) * 0.05, g); }
   }
   // eye shine so you can spot one in the dark
-  p.shine = glowSprite('rgba(255,60,60,0.55)', 0.5); p.shine.position.set(0, 0.1, 0.3); head.add(p.shine);
+  p.shine = glowSprite(o.shine || 'rgba(255,60,60,0.55)', 0.5); p.shine.position.set(0, 0.1, 0.3); head.add(p.shine);
+  if (o.bulk) { body.scale.set(1.15, 1.1, 2.05); neck.scale.set(1.4, 1, 1.4); p.jaw.scale.set(1.5, 1.6, 1.3); head.scale.setScalar(1.15); }
+  if (o.flip) { const w = new T.Group(); w.add(g); p.flip = g; return { g: w, p }; } // Prancer hangs upside down from the rafters
   return { g, p };
 }
 const MODELS = {
   dasher: () => deerModel({ fur: 0x4a4038, dark: 0x221c18, antlers: 'blades', bells: true, eye: 0xfff6e0, pupil: 0xff1020 }),
+  dancer: () => deerModel({ skeleton: true, fur: 0xd8ccb0, dark: 0xb8ac90, antler: 0xd8ccb0, eye: 0x000000, pupil: 0x60c0ff, shine: 'rgba(120,200,255,0.8)' }),
+  prancer: () => deerModel({ fur: 0x2e2a24, dark: 0x121010, antler: 0x1a1410, eye: 0xffffa0, pupil: 0x101010, shine: 'rgba(255,255,140,0.7)', flip: true }),
+  vixen: () => deerModel({ fur: 0x8a3a1a, dark: 0x4a1a0a, antler: 0x3a1a0a, eye: 0xa0ff60, pupil: 0x103000, shine: 'rgba(140,255,80,0.75)' }),
+  comet: () => deerModel({ fur: 0x1a1210, dark: 0x0a0605, antler: 0x100806, furEm: 0x1a0600, eye: 0xffd040, pupil: 0xff3000, shine: 'rgba(255,160,40,0.8)', flames: true }),
+  cupid: () => deerModel({ fur: 0xd8b8b8, dark: 0x9a6a7a, antler: 0xc890a0, eye: 0x000000, pupil: 0x000000, shine: 'rgba(255,80,150,0.6)', wings: true, hearts: true }),
+  donner: () => deerModel({ fur: 0x4a3a28, dark: 0x2a1e12, antler: 0x2a1a10, eye: 0xfff0a0, pupil: 0xff6000, shine: 'rgba(255,170,60,0.6)', bulk: true }),
+  blitzen: () => deerModel({ fur: 0x2a3040, dark: 0x10141c, antler: 0x3a4a60, eye: 0xe0f4ff, pupil: 0x40c0ff, shine: 'rgba(150,220,255,0.8)', sparks: true }),
   rotdolph: () => deerModel({ fur: 0x3a2418, antlers: 'jagged', lights: true, nose: 0xff1a2a }),
 };
 
@@ -547,11 +614,11 @@ function buildRooms() {
 }
 const MAPW = { small: 5, big: 10 };
 const mm = { size: 'small', t: 0, pings: [], seen: new Set() };
-function mapOn() { const m = save.map || 'notnl'; return m === 'on' || (m === 'notnl' && !G.nl); }
+function mapOn() { const m = save.map || 'notrg'; return m === 'on' || (m === 'notrg' && !G.rg); }
 function mapReset() { mm.seen = new Set(); mm.pings = []; }
 function mapPing(x, z) { if (G.state === 'play') mm.pings.push({ x, z, t: 1.6 }); }
 function mapCycle() { mm.size = mm.size === 'small' ? 'big' : mm.size === 'big' ? 'hidden' : 'small'; mm.t = 0; }
-function mapLabel() { return { on: 'On', notnl: 'On (off on the Naughty List)', off: 'Off' }[save.map || 'notnl']; }
+function mapLabel() { return { on: 'On', notrg: 'On (off in Reindeer Games)', off: 'Off' }[save.map || 'notrg']; }
 function drawMap(dt) {
   const el = $('minimap');
   if (!mapOn() || mm.size === 'hidden' || P.hidden) { el.classList.add('hide'); return; }
@@ -588,13 +655,27 @@ const P = { x: 0, z: 0, vx: 0, vz: 0, yaw: 0, pitch: 0, bob: 0, crouch: 0, stam:
 let G = { state: 'title', level: 0, time: 0, monsters: [], batteries: [], danger: 0, heartT: 0, jump: null, stats: { deaths: 0 }, shake: 0, blackout: 0 };
 const keys = {};
 const mon = new T.Group(); scene.add(mon);
+const lvlGroup = new T.Group(); scene.add(lvlGroup); // things that only exist for one level (buckets, bells, fire...)
+const kindLight = new T.PointLight(0xff7a20, 0, 12, 1.4); scene.add(kindLight); // Comet's fire / Rotdolph's nose
+// put the barn back the way it was: lights, gates, doors, weather
+function resetEnv() {
+  grid = MAP.map(r => r.split(''));
+  while (lvlGroup.children.length) lvlGroup.remove(lvlGroup.children[0]);
+  fires.clear(); fireLights.forEach(l => { l.intensity = 0; }); puffs.length = 0; kindLight.intensity = 0;
+  if (G.feed && G.feed.carryG) camera.remove(G.feed.carryG);
+  G.beat = null; G.storm = null; G.dark = false; G.feed = null; G.trap = null; G.heart = 0; G.feedWin = false;
+  hemi.intensity = 0.5; hemi.color.setHex(0x4a3a40); scene.fog.far = 26; flash.distance = 26;
+  dropFx.g.visible = false; if (barnDoorG) barnDoorG.visible = true;
+  ['beat', 'obj', 'heartWrap'].forEach(id => $(id).classList.add('hide'));
+}
 
-function startLevel(n, nl) {
-  G.nl = !!nl;
+function startLevel(n, rg) {
+  G.rg = !!rg;
   initAudio();
   if (G.jump) camera.remove(G.jump.g);
   camera.rotation.z = 0;
   G.level = n; G.time = 0; G.danger = 0; G.jump = null; G.shake = 0; G.blackout = 0; G.said = {};
+  resetEnv();
   adaptReset();
   const s = floorCells.find(([c, r]) => MAP[r][c] === 'S');
   P.x = wc(s[0]); P.z = wc(s[1]); P.yaw = -Math.PI / 2; P.pitch = 0; P.stam = 100; P.bat = 100; P.light = true; P.hidden = null; P.breath = 100; P.crouch = 0; P.vx = P.vz = 0;
@@ -605,12 +686,20 @@ function startLevel(n, nl) {
   computeFlow(P.x, P.z);
   const def = LEVELS[n];
   const used = new Set();
-  def.spawn.forEach(([type, count]) => { for (let i = 0; i < count + (G.nl ? 1 : 0); i++) spawnMonster(type, used); });
-  const nb = G.nl ? 3 : 5;
+  def.spawn.forEach(([type, count]) => { for (let i = 0; i < count + (G.rg ? (def.rgExtra == null ? 1 : def.rgExtra) : 0); i++) spawnMonster(type, used); });
+  const nb = (def.dark ? 8 : 5) - (G.rg ? 2 : 0);
   for (let i = 0; i < nb; i++) spawnBattery();
-  G.diff = G.nl ? 1.12 : 1; G.lightMul = G.nl ? 0.5 : 1;
+  G.diff = G.rg ? 1.12 : 1; G.lightMul = G.rg ? 0.5 : 1;
   G.campX = P.x; G.campZ = P.z; G.campT = 0; G.campPulse = 0; G.campWarned = false;
   G.peekT = rnd(25, 40); peek.t = 0; peek.g.visible = false;
+  // what makes this level different
+  const kind = DEFS[def.spawn[0][0]].kind;
+  if (kind === 'dancer') G.beat = { t: 0, period: 1.1, n: 0, onBeat: false, slip: false };
+  if (def.dark) { G.storm = { t: 2.5, flash: 0, n: 0, lit: false }; G.dark = true; flash.distance = 15; }
+  if (def.goal === 'feed') feedStart();
+  if (def.goal === 'trap') trapStart();
+  if (kind === 'gazer') $('heartWrap').classList.remove('hide');
+  if (def.goal) $('obj').classList.remove('hide');
   mapReset();
   setHud();
   showScreen(null);
@@ -619,7 +708,7 @@ function startLevel(n, nl) {
   G.state = 'play';
   if (AU.drone) AU.drone.gain.setTargetAtTime(0.07, AU.ctx.currentTime, 1);
   SFX.stinger();
-  msg(`Stall ${n + 1}: ${def.deer} is back. Survive until 6 AM.`, 4);
+  msg(def.goal === 'feed' ? 'Stall 7: Donner is starving. Fill the trough in the tack room.' : def.goal === 'trap' ? 'Rotdolph is loose. Find the eight sleigh bells.' : `Stall ${n + 1}: ${def.deer} is back. Survive until 6 AM.`, 4);
   lockPointer();
 }
 function spawnMonster(type, used) {
@@ -630,6 +719,10 @@ function spawnMonster(type, used) {
   const [c, r] = pick(cand); used.add(c + ',' + r);
   m.x = wc(c); m.z = wc(r);
   m.g.position.set(m.x, 0, m.z);
+  if (def.kind === 'pouncer') m.state = 'rafter';
+  if (def.kind === 'dancer') m.hunting = 0;
+  if (type === 'comet') { if (!G.monsters.some(o => o.type === 'comet')) { m.light = kindLight; kindLight.color.setHex(0xff7a20); kindLight.distance = 12; } else m.light = { position: new T.Vector3(), intensity: 0 }; }
+  if (type === 'rotdolph') { m.nose = kindLight; kindLight.color.setHex(0xff1a2a); kindLight.distance = 13; }
   mon.add(m.g); G.monsters.push(m);
   return m;
 }
@@ -651,13 +744,15 @@ function spawnBattery() {
 /* ================================================================ the stables learn how you play
  Every trick you lean on fills a meter, and the reindeer change how they hunt to beat it.
  The meters carry over between levels. Fair rule: adapting never makes the right play useless. */
-const HABITS = ['light', 'hide', 'sprint', 'sneak', 'dodge'];
+const HABITS = ['light', 'hide', 'sprint', 'sneak', 'dodge', 'freeze', 'stare'];
 const HABIT_NOTES = {
   light: ['Your flashlight is easy to spot in the dark...', 'They can see your flashlight from across the barn now.'],
   hide: ['Something is sniffing at the hay piles...', 'They know you hide in the hay. Don\'t let them see you dive in!'],
   sprint: ['The barn boards echo when you run...', 'Every running step rings through the whole stables now.'],
   sneak: ['They are listening harder...', 'Even sneaking in the dark won\'t hide you for long now.'],
-  dodge: ['Dasher is learning how you dodge...', 'Dasher aims where you are GOING now. Change direction late!'],
+  dodge: ['They are learning how you dodge...', 'They aim where you are GOING now. Change direction late!'],
+  freeze: ['Dancer is listening harder for your footsteps...', 'The beat is speeding up. Dancer wants to catch you out!'],
+  stare: ['Her eyes are getting stronger...', 'One look at Cupid and your heart races now!'],
 };
 function adaptReset() {
   const base = save.habits || {};
@@ -666,7 +761,7 @@ function adaptReset() {
 }
 function lvl(k) {
   const A = G.adapt; if (!A) return 0;
-  return clamp((A.base[k] || 0) * 0.5 + A[k] + (G.nl ? 0.15 : 0), 0, 1);
+  return clamp((A.base[k] || 0) * 0.5 + A[k] + (G.rg ? 0.15 : 0), 0, 1);
 }
 function adaptAdd(k, amt) {
   const A = G.adapt; if (!A) return;
@@ -856,13 +951,13 @@ function updateCharger(m, dt) {
   if (m.state === 'windup' || m.state === 'charge') G.danger = Math.max(G.danger, clamp(1 - dist / 22, 0.35, 1));
   else if (m.state === 'stalk') G.danger = Math.max(G.danger, clamp(1 - dist / 18, 0, 0.7));
   else G.danger = Math.max(G.danger, clamp(1 - dist / 10, 0, 0.5));
-  if ((m.state === 'windup' || m.state === 'charge') && !m.pile && !G.nl) G.warn = m.state === 'windup' ? 'He\'s aiming...' : 'SIDESTEP!';
+  if ((m.state === 'windup' || m.state === 'charge') && !m.pile && !G.rg) G.warn = m.state === 'windup' ? 'He\'s aiming...' : 'SIDESTEP!';
 }
 function startWindup(m, tx, tz, pile, time) {
   m.state = 'windup'; m.t = time; m.paw = 0; m.pile = pile || null; m.path = null;
   m.aim = Math.atan2(tx - m.x, tz - m.z);
   sfxFor(m, 'snort');
-  if (!pile) hint('windup1', 'Dasher is pawing the ground... get ready to sidestep!', 2.5);
+  if (!pile) hint('windup1', `${m.def.short} is pawing the ground... get ready to sidestep!`, 2.5);
 }
 function crash(m, nx, nz) {
   const h = hayPiles.find(p => Math.hypot(p.x - nx, p.z - nz) < 2.3);
@@ -872,15 +967,16 @@ function crash(m, nx, nz) {
     SFX.hayHit(s || { vol: 0.5, pan: 0 });
     h.shakeT = 0.6;
     if (P.hidden && P.hidden.pile === h) { caught(m); return; }
-    hint('hay1', 'Dasher plowed into the hay and got his antlers stuck!', 2.5);
+    hint('hay1', `${m.def.short} plowed into the hay and got stuck!`, 2.5);
   } else {
     SFX.crash(s || { vol: 0.4, pan: 0 });
-    hint('crash1', 'CRASH! Dasher hit the wall. Get away while he\'s dazed!', 2.8);
+    hint('crash1', `CRASH! ${m.def.short} hit the wall. Get away while he's dazed!`, 2.8);
   }
   if (s) G.shake = Math.max(G.shake, s.vol * 1.2);
   mapPing(m.x, m.z);
 }
 
+const BRAIN = { charger: updateCharger, dancer: updateDancer, pouncer: updatePouncer, trickster: updateTrickster, burner: updateBurner, gazer: updateGazer, devourer: updateDevourer, storm: updateStorm, rotdolph: updateRotdolph };
 function updateMonster(m, dt) {
   m.anim += dt;
   // watchdog: a wandering reindeer that hasn't moved for 3 s picks a fresh route
@@ -889,8 +985,9 @@ function updateMonster(m, dt) {
     else m.still = 0;
   }
   m.lastX = m.x; m.lastZ = m.z;
-  if (m.def.kind === 'charger') updateCharger(m, dt);
-  m.g.position.set(m.x, 0, m.z);
+  BRAIN[m.def.kind](m, dt);
+  if (m.def.kind === 'rotdolph') m.y = (m.lift || 0) * 1.5;
+  m.g.position.set(m.x, m.y || 0, m.z);
   m.g.rotation.y = m.heading;
   animate(m, dt);
 }
@@ -909,7 +1006,608 @@ function animate(m, dt) {
   if (m.state !== 'crash') p.head.rotation.z *= 0.9;
   p.head.rotation.x += (headX - p.head.rotation.x) * Math.min(1, dt * 8);
   p.jaw.rotation.x = m.state === 'charge' || m.state === 'windup' ? 0.3 + Math.sin(m.anim * 14) * 0.08 : Math.max(0, Math.sin(m.anim * 1.3)) * 0.12;
-  m.g.position.y = bodyBob;
+  m.g.position.y = (m.y || 0) + bodyBob;
+}
+
+/* ================================================================ shared helpers for the reindeer */
+function inBeam(x, y, z, range) {
+  if (!P.light || P.bat <= 0 || P.hidden || G.blackout > 0) return false;
+  const dx = x - P.x, dz = z - P.z, dy = y - camera.position.y, d = Math.hypot(dx, dz);
+  if (d > (range || flash.distance * 0.7)) return false;
+  const fx = -Math.sin(P.yaw) * Math.cos(P.pitch), fy = Math.sin(P.pitch), fz = -Math.cos(P.yaw) * Math.cos(P.pitch);
+  const dd = Math.hypot(dx, dy, dz) || 1;
+  if ((dx * fx + dy * fy + dz * fz) / dd < Math.cos(0.42)) return false;
+  return los(P.x, P.z, x, z);
+}
+// a reindeer that saw you dive into the hay walks over and drags you out
+function digOut(m, dt, speed) {
+  const h = P.hidden.pile, d = Math.hypot(h.x - m.x, h.z - m.z);
+  if (d > 2.4) {
+    if (!m.path || m.digFor !== h) { const [c0, r0] = navCell(m); const t = DIRS.map(([dc, dr]) => [h.c + dc, h.r + dr]).find(([c, r]) => WALK(cellAt(c, r))) || [h.c, h.r]; m.path = pathTo(c0, r0, t[0], t[1]); m.pi = 0; m.digFor = h; }
+    if (!m.path || followPath(m, speed, dt)) stepToward(m, h.x, h.z, speed, dt);
+    m.dig = 0;
+  } else {
+    face(m, h.x - m.x, h.z - m.z, dt, 6);
+    m.dig = (m.dig || 0) + dt; h.shakeT = 0.2;
+    if (m.dig > 1.3) { msg(`${m.def.who} dragged you out of the hay!`, 2); caught(m); }
+  }
+}
+// wander -> chase on sight -> search where it last saw you -> wander
+function hunt(m, dt, see, o = {}) {
+  const def = m.def, diff = G.diff || 1, dist = Math.hypot(P.x - m.x, P.z - m.z);
+  if (see) { m.seenX = P.x; m.seenZ = P.z; m.lost = 0; } else m.lost += dt;
+  const chaseSp = (o.chase || def.chase) * diff, wanderSp = (o.wander || def.wander) * diff;
+  if (P.hidden && m.knowsHide) { m.state = 'chase'; m.gait = chaseSp; digOut(m, dt, chaseSp); return; }
+  if (m.state === 'wander') {
+    m.gait = wanderSp;
+    if (followPath(m, wanderSp, dt)) newWander(m);
+    if (see) { m.state = 'chase'; m.path = null; if (o.onSpot) o.onSpot(); }
+    else if (P.noise >= 15 && dist < 14 + 10 * lvl('sprint')) { m.state = 'chase'; m.lost = 1; m.seenX = P.x; m.seenZ = P.z; m.path = null; }
+  } else if (m.state === 'chase') {
+    m.gait = chaseSp;
+    if (see || m.lost < 0.5) { m.path = null; stepFlow(m, chaseSp, dt); }
+    else {
+      if (!m.path) { const [c0, r0] = navCell(m); m.path = pathTo(c0, r0, tc(m.seenX), tc(m.seenZ)); m.pi = 0; }
+      if (followPath(m, chaseSp * 0.85, dt) || m.lost > (def.lose || 3)) { m.state = 'wander'; m.path = null; }
+    }
+    if (!P.hidden && dist < def.reach) caught(m);
+  }
+}
+function dangerFrom(m, near, far) {
+  const d = Math.hypot(P.x - m.x, P.z - m.z);
+  G.danger = Math.max(G.danger, clamp(1 - d / (m.state === 'chase' || m.hunting ? far : near), 0, 1) * (m.state === 'chase' || m.hunting ? 1 : 0.5));
+}
+// something every level uses: falling dust + a shadow on the floor where something is about to land
+const dropFx = (() => {
+  const g = new T.Group(); g.visible = false; scene.add(g);
+  const sh = M(new T.CircleGeometry(1.4, 24), new T.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.6, depthWrite: false }), 0, 0.03, 0, g); sh.rotation.x = -Math.PI / 2;
+  const motes = []; for (let i = 0; i < 26; i++) { const s = glowSprite('rgba(220,190,120,0.9)', rnd(0.06, 0.14)); g.add(s); motes.push({ s, y: rnd(0, WH), x: rnd(-1, 1), z: rnd(-1, 1), v: rnd(1.5, 3) }); }
+  return { g, sh, motes };
+})();
+function showDrop(x, z, k, dt) {
+  dropFx.g.visible = true; dropFx.g.position.set(x, 0, z);
+  dropFx.sh.scale.setScalar(0.4 + k * 0.7); dropFx.sh.material.opacity = 0.25 + k * 0.5;
+  dropFx.motes.forEach(m => { m.y -= m.v * dt; if (m.y < 0) m.y = WH - 0.2; m.s.position.set(m.x, m.y, m.z); });
+}
+
+/* ================================================================ Stall 2: Dancer the Danse Macabre
+ A skeleton reindeer that only moves on the stomp of its hooves. Move on the off-beat. If you are moving when
+ a stomp lands, it hears you and hops straight at you for the next three beats. */
+function updateBeat(dt) {
+  const B = G.beat; if (!B) return;
+  const prog = G.time / (HOUR * 6);
+  B.period = (G.rg ? 1.0 : 1.1) - prog * (G.rg ? 0.28 : 0.25) - 0.12 * lvl('freeze');
+  B.t += dt;
+  const win = 0.17, toNext = B.period - B.t;
+  B.onBeat = toNext < win || B.t < win;
+  if (B.onBeat && P.moving && !P.hidden) B.slip = true;
+  if (B.t >= B.period) {
+    B.t -= B.period; B.n++;
+    stompSound();
+    G.monsters.forEach(m => { if (m.def.kind === 'dancer') dancerStomp(m); });
+  }
+  if (B.t > win && B.slip) B.slip = false;
+  const el = $('beat'); el.classList.remove('hide');
+  el.classList.toggle('on', B.onBeat); el.style.setProperty('--k', (B.t / B.period).toFixed(3));
+}
+function stompSound() {
+  const m = G.monsters.find(o => o.def.kind === 'dancer'); if (!m) return;
+  const s = spatial(m.x, m.z, 40) || { vol: 0.12, pan: 0, lp: 900 };
+  SFX.hoof({ vol: Math.max(0.35, s.vol), pan: s.pan }, true); SFX.rattle({ vol: Math.max(0.15, s.vol), pan: s.pan });
+}
+function dancerStomp(m) {
+  const B = G.beat, dist = Math.hypot(P.x - m.x, P.z - m.z);
+  const heard = B.slip && !P.hidden && dist < 30;
+  if (heard) { if (!m.hunting) { mapPing(m.x, m.z); hint('slip1', 'You moved on the beat! Dancer heard you. Freeze on the stomp!', 2.8); adaptAdd('freeze', 0.12); } m.hunting = 3; m.seenX = P.x; m.seenZ = P.z; }
+  else if (m.hunting) { m.hunting--; if (!m.hunting) hint('lost1', 'The rattling drifts away. Dancer lost your rhythm.', 2.5); }
+  if (!P.hidden && dist < 5 && los(m.x, m.z, P.x, P.z)) m.hunting = Math.max(m.hunting, 1); // too close: it smells you
+  m.hop = { t: 0, dur: 0.3, dist: m.hunting ? m.def.huntHop * (G.diff || 1) : m.def.hop };
+  if (P.hidden && m.knowsHide && m.hunting) m.hop.dist = m.def.huntHop;
+}
+function updateDancer(m, dt) {
+  m.gait = 0; if (!m.hop) m.y = 0;
+  if (m.hop) {
+    const h = m.hop; h.t += dt; const sp = h.dist / h.dur;
+    if (P.hidden && m.knowsHide) digOut(m, dt, sp);
+    else if (m.hunting) { if (Math.hypot(P.x - m.x, P.z - m.z) < 4 && los(m.x, m.z, P.x, P.z)) stepToward(m, P.x, P.z, sp, dt); else { const [c0, r0] = navCell(m); if (!m.path || m.pathFor !== tc(m.seenX) + ',' + tc(m.seenZ)) { m.path = pathTo(c0, r0, tc(m.seenX), tc(m.seenZ)); m.pi = 0; m.pathFor = tc(m.seenX) + ',' + tc(m.seenZ); } if (followPath(m, sp, dt)) stepToward(m, m.seenX, m.seenZ, sp, dt); } }
+    else { if (followPath(m, sp, dt)) newWander(m); }
+    m.gait = 3; m.y = Math.sin(Math.min(1, h.t / h.dur) * Math.PI) * 0.45;
+    if (h.t >= h.dur) m.hop = null;
+  }
+  if (!P.hidden && Math.hypot(P.x - m.x, P.z - m.z) < m.def.reach) caught(m);
+  if (m.hunting) G.danger = Math.max(G.danger, clamp(1 - Math.hypot(P.x - m.x, P.z - m.z) / 16, 0.3, 1));
+  else dangerFrom(m, 9, 9);
+}
+
+/* ================================================================ Stall 3: Prancer the Pouncer
+ Crawls upside down along the rafters toward any noise you make. When it is right above you, dust falls and a
+ shadow spreads on the floor: step away before it drops. Your flashlight on it makes it scuttle off. */
+function updatePouncer(m, dt) {
+  const def = m.def, diff = G.diff || 1, dist = Math.hypot(P.x - m.x, P.z - m.z);
+  m.cool = Math.max(0, (m.cool || 0) - dt);
+  const hearR = !P.moving ? 0 : P.noise >= 15 ? 22 + 8 * lvl('sprint') : P.noise >= 7 ? 11 : 3 + 4 * lvl('sneak');
+  if (!P.hidden && dist < hearR) { m.tx = P.x; m.tz = P.z; m.track = 4; }
+  if (!P.hidden && P.light && P.bat > 0 && dist < 7) { m.tx = P.x; m.tz = P.z; m.track = Math.max(m.track || 0, 1); } // your light shows from below
+  m.track = Math.max(0, (m.track || 0) - dt);
+  const up = m.state === 'rafter' || m.state === 'flee' || m.state === 'aim';
+  if (up && inBeam(m.x, WH - 0.6, m.z, 14) && m.state !== 'flee') {
+    m.beam = (m.beam || 0) + dt;
+    if (m.beam > 0.35 + 0.6 * lvl('light')) { m.state = 'flee'; m.t = 1.6; m.beam = 0; dropFx.g.visible = false; const s = spatial(m.x, m.z); if (s) SFX.screech(s); adaptAdd('light', 0.12); hint('beam3', 'The light! Prancer scuttled away across the rafters.', 2.5); }
+  } else m.beam = 0;
+  switch (m.state) {
+    case 'rafter': {
+      m.gait = 0;
+      let tx = m.tx, tz = m.tz, sp = def.crawl * diff;
+      if (!m.track || tx == null) { if (!m.wt || Math.hypot(m.wt[0] - m.x, m.wt[1] - m.z) < 0.5) { const c = pick(floorCells); m.wt = [wc(c[0]), wc(c[1])]; } tx = m.wt[0]; tz = m.wt[1]; sp = 1.3; }
+      const dx = tx - m.x, dz = tz - m.z, d = Math.hypot(dx, dz);
+      if (d > 0.05) { const s = Math.min(d, sp * dt); m.x += dx / d * s; m.z += dz / d * s; face(m, dx, dz, dt, 4); m.gait = 2; }
+      if (m.track && !P.hidden && dist < 1.3 && m.cool <= 0) { m.state = 'aim'; m.t = def.drop - 0.25 * lvl('hide'); m.dx = m.x; m.dz = m.z; SFX.creak({ vol: 0.9, pan: 0 }); hint('drop1', 'Dust is falling from the rafters... MOVE!', 2.2); }
+      m.creakT = (m.creakT || 2) - dt; if (m.creakT <= 0) { m.creakT = rnd(2.5, 5); const s = spatial(m.x, m.z, 20); if (s) { SFX.creak({ vol: s.vol * 0.8, pan: s.pan }); mapPing(m.x, m.z); } }
+      break;
+    }
+    case 'aim': {
+      m.t -= dt; showDrop(m.dx, m.dz, 1 - m.t / def.drop, dt);
+      if (m.t <= 0) { m.state = 'fall'; m.t = 0.25; }
+      break;
+    }
+    case 'fall': {
+      m.t -= dt; showDrop(m.dx, m.dz, 1, dt);
+      if (m.t <= 0) {
+        m.state = 'ground'; m.t = 3.2; dropFx.g.visible = false;
+        if (!WALK(cellAt(tc(m.x), tc(m.z)))) { const [c, r] = navCell(m); m.x = wc(c); m.z = wc(r); }
+        SFX.crash({ vol: 0.7, pan: 0 }); G.shake = 1;
+        if (!P.hidden && Math.hypot(P.x - m.x, P.z - m.z) < 1.6) { caught(m); return; }
+        hint('miss3', 'It missed! Get away before it climbs back up.', 2.2); adaptAdd('dodge', 0.1);
+      }
+      break;
+    }
+    case 'ground': {
+      m.t -= dt; m.gait = m.t < 2.2 ? def.ground : 0;
+      if (m.t < 2.2 && !P.hidden && canSee(m)) stepFlow(m, def.ground * diff, dt);
+      if (!P.hidden && dist < def.reach) caught(m);
+      if (m.t <= 0) { m.state = 'climb'; m.t = 0.8; }
+      break;
+    }
+    case 'climb': { m.t -= dt; m.gait = 0; if (m.t <= 0) { m.state = 'rafter'; m.cool = 2.5; } break; }
+    case 'flee': {
+      m.t -= dt; const dx = m.x - P.x, dz = m.z - P.z, d = Math.hypot(dx, dz) || 1;
+      m.x += dx / d * 4.5 * dt; m.z += dz / d * 4.5 * dt; m.x = clamp(m.x, 4, COLS * C - 4); m.z = clamp(m.z, 4, ROWS * C - 4); face(m, dx, dz, dt, 6); m.gait = 4;
+      if (m.t <= 0) { m.state = 'rafter'; m.cool = 3; m.track = 0; }
+      break;
+    }
+  }
+  // upside down in the roof, or on the floor
+  const ceil = m.state === 'rafter' || m.state === 'aim' || m.state === 'flee';
+  const k = m.state === 'fall' ? m.t / 0.25 : m.state === 'climb' ? 1 - m.t / 0.8 : ceil ? 1 : 0;
+  m.p.flip.rotation.z = Math.PI * k; m.p.flip.position.y = WH * k;
+  if (ceil) G.danger = Math.max(G.danger, clamp(1 - dist / 9, 0, 0.8) * (m.track ? 1 : 0.5));
+  else G.danger = Math.max(G.danger, clamp(1 - dist / 8, 0, 1));
+}
+
+/* ================================================================ Stall 4: Vixen the Vile
+ A trickster. Her own hooves make no sound, and she throws sounds around the barn: sleigh bells, hooves,
+ snorts, footsteps right behind you. Trust your eyes. Hold your flashlight on her and she vanishes. */
+const FAKES = ['jingle', 'hoofs', 'snort', 'steps', 'creak', 'bellow', 'giggle'];
+function fakeSound() {
+  const a = rnd(0, 6.28), d = rnd(6, 20), x = P.x + Math.sin(a) * d, z = P.z + Math.cos(a) * d;
+  const s = spatial(x, z, 30) || { vol: 0.25, pan: Math.sin(a), lp: 0 };
+  const kind = pick(FAKES);
+  if (kind === 'hoofs') for (let i = 0; i < 4; i++) setTimeout(() => SFX.hoof(s), i * 180);
+  else if (kind === 'steps') { for (let i = 0; i < 3; i++) setTimeout(() => SFX.step(0.09), i * 450); } // your own footsteps, right behind you
+  else if (kind === 'giggle') SFX.yip(s);
+  else SFX[kind](s);
+  if (Math.random() < 0.7) mapPing(x, z); // even the map lies
+}
+function updateTrickster(m, dt) {
+  const def = m.def, see = canSee(m), dist = Math.hypot(P.x - m.x, P.z - m.z);
+  if (m.state === 'gone') {
+    m.t -= dt; m.g.visible = false;
+    if (m.t <= 0) { const far = floorCells.filter(([c, r]) => flowAt(c, r) >= 8); const [c, r] = pick(far.length ? far : floorCells); m.x = wc(c); m.z = wc(r); m.state = 'wander'; m.path = null; m.g.visible = true; }
+    return;
+  }
+  // the flashlight drives her off
+  if (inBeam(m.x, 1.6, m.z)) {
+    m.beam = (m.beam || 0) + dt;
+    if (m.beam > 0.9 + 1.0 * lvl('light')) { m.state = 'gone'; m.t = rnd(5, 8); m.beam = 0; const s = spatial(m.x, m.z); if (s) SFX.yip(s); puff(m.x, m.z); adaptAdd('light', 0.15); hint('gone4', 'Vixen yelped and vanished into the dark... she\'ll be back.', 2.5); return; }
+  } else m.beam = Math.max(0, (m.beam || 0) - dt);
+  hunt(m, dt, see, { onSpot: () => { const s = spatial(m.x, m.z); if (s) SFX.yip(s); } });
+  // tricks
+  m.fakeT = (m.fakeT || rnd(3, 6)) - dt;
+  if (m.fakeT <= 0) { m.fakeT = rnd(3.5, 7) * (G.rg ? 0.7 : 1); fakeSound(); }
+  // she copies your footsteps, a beat late, when she is right behind you
+  if (m.state === 'chase' && P.moving && dist < 11) { m.copyT = (m.copyT || 0) - dt; if (m.copyT <= 0) { m.copyT = 0.45; const s = spatial(m.x, m.z, 14); if (s) setTimeout(() => SFX.step(0.07 * s.vol + 0.03), 200); } }
+  dangerFrom(m, 8, 14);
+}
+const puffs = [];
+function puff(x, z) { for (let i = 0; i < 10; i++) { const s = glowSprite('rgba(200,90,40,0.8)', rnd(0.5, 1.1)); s.position.set(x + rnd(-0.5, 0.5), rnd(0.5, 2), z + rnd(-0.5, 0.5)); lvlGroup.add(s); puffs.push({ s, t: 0.8, vy: rnd(0.5, 1.5) }); } }
+function updatePuffs(dt) { for (let i = puffs.length - 1; i >= 0; i--) { const p = puffs[i]; p.t -= dt; p.s.position.y += p.vy * dt; p.s.material.opacity = Math.max(0, p.t / 0.8); if (p.t <= 0) { lvlGroup.remove(p.s); puffs.splice(i, 1); } } }
+
+/* ================================================================ Stall 5: Comet the Scorched
+ Runs laps of the barn on fire and leaves a burning trail: it lights the stables, but you can't walk through it
+ until it burns out. Comet chases faster than you walk, slower than you run. */
+const fires = new Map();
+const fireLights = [0, 1, 2].map(() => { const l = new T.PointLight(0xff7a20, 0, 12, 1.4); scene.add(l); return l; });
+const fireKey = (c, r) => c + ',' + r;
+function fireAt(c, r) { return fires.has(fireKey(c, r)); }
+function addFire(c, r, life) {
+  const k = fireKey(c, r);
+  if (!WALK(cellAt(c, r)) || (tc(P.x) === c && tc(P.z) === r)) return;
+  if (fires.has(k)) { fires.get(k).t = life; return; }
+  const g = new T.Group(); g.position.set(wc(c), 0, wc(r)); lvlGroup.add(g);
+  const fl = []; for (let i = 0; i < 7; i++) { const s = glowSprite(pick(['rgba(255,140,30,0.95)', 'rgba(255,90,20,0.9)', 'rgba(255,200,80,0.9)']), rnd(0.8, 1.6)); s.position.set(rnd(-1.1, 1.1), rnd(0.3, 1.2), rnd(-1.1, 1.1)); g.add(s); fl.push({ s, b: s.position.y, ph: rnd(0, 6) }); }
+  const ash = M(new T.CircleGeometry(1.3, 12), BM(0x0a0503), 0, 0.02, 0, g); ash.rotation.x = -Math.PI / 2;
+  fires.set(k, { c, r, t: life, g, fl, born: G.time });
+}
+function updateFires(dt) {
+  const list = [];
+  fires.forEach((f, k) => {
+    f.t -= dt;
+    const a = clamp(f.t / 2, 0, 1);
+    f.fl.forEach(o => { o.s.position.y = o.b + Math.sin(G.time * 9 + o.ph) * 0.15; o.s.material.opacity = a * (0.7 + Math.random() * 0.3); });
+    if (f.t <= 0) { lvlGroup.remove(f.g); fires.delete(k); } else list.push(f);
+  });
+  // three firelights follow the newest flames
+  list.sort((a, b) => b.born - a.born);
+  fireLights.forEach((l, i) => { const f = list[i * 3]; if (f) { l.position.set(wc(f.c), 1.2, wc(f.r)); l.intensity = 1.6 * clamp(f.t / 2, 0, 1) * (0.85 + Math.random() * 0.3); } else l.intensity = 0; });
+  if (list.length) { G.fireSnd = (G.fireSnd || 0) - dt; if (G.fireSnd <= 0) { G.fireSnd = 0.5; const f = list.reduce((a, b) => Math.hypot(wc(a.c) - P.x, wc(a.r) - P.z) < Math.hypot(wc(b.c) - P.x, wc(b.r) - P.z) ? a : b); const s = spatial(wc(f.c), wc(f.r), 14); if (s) SFX.crackle(s); } }
+}
+function updateBurner(m, dt) {
+  const see = canSee(m);
+  hunt(m, dt, see, { onSpot: () => { const s = spatial(m.x, m.z); if (s) SFX.whoosh(s); } });
+  const c = tc(m.x), r = tc(m.z);
+  if (m.fc !== c || m.fr !== r) { if (m.fc != null && Math.random() < (G.rg ? 0.95 : 0.8)) addFire(m.fc, m.fr, m.def.fireLife * (G.rg ? 1.3 : 1)); m.fc = c; m.fr = r; }
+  m.p.flames.forEach((o, i) => { o.s.position.y = o.b + Math.sin(m.anim * 10 + i) * 0.08; o.s.material.opacity = 0.7 + Math.random() * 0.3; });
+  m.light.position.set(m.x, 1.8, m.z); m.light.intensity = 1.3 + Math.random() * 0.4;
+  m.sndT = (m.sndT || 0) - dt; if (m.sndT <= 0) { m.sndT = 0.8; const s = spatial(m.x, m.z, 20); if (s) { SFX.crackle(s); if (m.state === 'chase') SFX.hoof(s); } }
+  dangerFrom(m, 8, 14);
+}
+
+/* ================================================================ Stall 6: Cupid the Heart-Eater
+ When Cupid is on your screen, her glowing eyes pull your view and your feet toward her and your heartbeat
+ races. Look away, step behind a wall or dive into the hay before your heart gives out. */
+function updateGazer(m, dt) {
+  const def = m.def, diff = G.diff || 1, dist = Math.hypot(P.x - m.x, P.z - m.z);
+  m.gait = def.speed;
+  // she always drifts toward you, slowly
+  if (P.hidden && m.knowsHide) digOut(m, dt, def.speed * diff);
+  else if (!P.hidden && dist < 34) { stepFlow(m, def.speed * diff, dt); m.path = null; }
+  else if (followPath(m, def.speed * diff, dt)) newWander(m);
+  const hy = 2.3;
+  const gazing = !P.hidden && dist < 22 && G.blackout <= 0 && onScreen(m.x, hy, m.z);
+  if (gazing) {
+    m.gazeT = (m.gazeT || 0) + dt;
+    G.heart = Math.min(100, G.heart + dt * (def.gaze + 10 * lvl('stare')) * (G.rg ? 1.2 : 1) * (dist < 8 ? 1.4 : 1));
+    adaptAdd('stare', dt / 45);
+    // the pull: your view slides toward her eyes, your feet slide toward her
+    const want = Math.atan2(-(m.x - P.x), -(m.z - P.z));
+    let d = want - P.yaw; while (d > Math.PI) d -= Math.PI * 2; while (d < -Math.PI) d += Math.PI * 2;
+    P.yaw += clamp(d, -1, 1) * dt * 1.6;
+    const wantP = Math.atan2(hy - EYE, dist); P.pitch += (wantP - P.pitch) * dt * 1.2;
+    moveBody(P, (m.x - P.x) / dist * 0.75 * dt, (m.z - P.z) / dist * 0.75 * dt, PR);
+    hint('gaze6', 'Her eyes! Look AWAY before your heart gives out!', 2.8);
+    if (m.gazeT > 0.3 && !m.sang) { m.sang = true; const s = spatial(m.x, m.z); if (s) SFX.coo(s); }
+  } else { m.gazeT = 0; m.sang = false; }
+  if (G.heart >= 100) { msg('Your heart gave out...', 2); caught(m); return; }
+  if (!P.hidden && dist < def.reach) caught(m);
+  m.p.hearts.forEach(h => { h.material.opacity = gazing ? 1 : 0.6 + Math.sin(m.anim * 3) * 0.2; h.scale.setScalar(gazing ? 0.5 + Math.sin(m.anim * 12) * 0.08 : 0.4); });
+  m.sndT = (m.sndT || rnd(2, 4)) - dt; if (m.sndT <= 0) { m.sndT = rnd(3, 5); const s = spatial(m.x, m.z, 22); if (s) { SFX.coo(s); mapPing(m.x, m.z); } }
+  G.danger = Math.max(G.danger, clamp(1 - dist / 14, 0, 0.8), G.heart / 100);
+}
+
+/* ================================================================ Stall 7: Donner the Devourer
+ Carry four feed buckets to the trough in the tack room. While you carry one, Donner can smell you from anywhere,
+ and you are too loaded down to run. Drop a bucket (E) and he will stop to gobble it up. */
+function bucketModel() {
+  const g = new T.Group();
+  M(CYL(0.22, 0.17, 0.4, 12, 1, true), L(0x6a6a6e, { side: T.DoubleSide }), 0, 0.2, 0, g);
+  M(CYL(0.2, 0.2, 0.05, 12), L(0xb89040), 0, 0.36, 0, g); // feed
+  const h = M(new T.TorusGeometry(0.2, 0.012, 4, 12, Math.PI), iron, 0, 0.4, 0, g); void h;
+  g.add(glowSprite('rgba(255,210,120,0.55)', 1.0));
+  return g;
+}
+function spawnBucket() {
+  const D = G.feed; const taken = new Set(D.buckets.map(b => b.c + ',' + b.r));
+  const far = floorCells.filter(([c, r]) => !isDoor(grid[r][c]) && !taken.has(c + ',' + r) && Math.hypot(wc(c) - D.tx, wc(r) - D.tz) > 24);
+  const [c, r] = pick(far);
+  const g = bucketModel(); g.position.set(wc(c), 0, wc(r)); lvlGroup.add(g);
+  D.buckets.push({ c, r, x: wc(c), z: wc(r), g });
+}
+function feedStart() {
+  const t = floorCells.length && (() => { for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) if (MAP[r][c] === 't') return [c, r]; })();
+  G.feed = { need: G.rg ? 5 : 4, done: 0, carry: null, buckets: [], tx: wc(t[0]), tz: wc(t[1]), dropped: null };
+  for (let i = 0; i < 3; i++) spawnBucket();
+  const carryG = bucketModel(); carryG.scale.setScalar(0.8); carryG.position.set(0.35, -0.55, -0.6); carryG.visible = false; camera.add(carryG); G.feed.carryG = carryG;
+}
+function updateFeed(dt) {
+  const D = G.feed; if (!D) return;
+  if (!D.carry && !P.hidden) for (let i = D.buckets.length - 1; i >= 0; i--) {
+    const b = D.buckets[i];
+    if (b !== D.dropped && Math.hypot(b.x - P.x, b.z - P.z) < 1.2) { D.carry = b; lvlGroup.remove(b.g); D.buckets.splice(i, 1); D.carryG.visible = true; SFX.pour(); msg('You picked up a feed bucket. Donner can SMELL it...', 2.5); break; }
+  }
+  if (D.dropped && D.dropped.eaten) { D.dropped = null; }
+  D.buckets.forEach(b => { b.g.rotation.y += dt; });
+  $('obj').innerHTML = `🪣 Feed the trough: <b>${D.done} / ${D.need}</b>${D.carry ? ' · carrying a bucket' : ''}`;
+}
+function nearTrough() { const D = G.feed; return D && Math.hypot(P.x - D.tx, P.z - D.tz) < 3.2; }
+function feedUse() {
+  const D = G.feed; if (!D || !D.carry) return false;
+  if (nearTrough()) {
+    D.carry = null; D.carryG.visible = false; D.done++; SFX.pour(); SFX.chime();
+    if (D.done >= D.need) { msg('The trough is full! Donner stops chasing and starts eating...', 3); setTimeout(() => dawn(), 1800); G.feedWin = true; return true; }
+    msg(`${D.need - D.done} more to go!`, 2); if (D.buckets.length < 2) spawnBucket();
+    return true;
+  }
+  // drop it as bait
+  const b = D.carry; D.carry = null; D.carryG.visible = false;
+  b.x = P.x; b.z = P.z; b.c = tc(P.x); b.r = tc(P.z); b.g.position.set(b.x, 0, b.z); lvlGroup.add(b.g); D.buckets.push(b); D.dropped = b; b.bait = true;
+  msg('You dropped the bucket. Donner will go for it!', 2.2); SFX.pour();
+  return true;
+}
+function updateDevourer(m, dt) {
+  const def = m.def, D = G.feed, diff = G.diff || 1, dist = Math.hypot(P.x - m.x, P.z - m.z);
+  if (G.feedWin) { m.gait = 0; return; }
+  // dinner first: a dropped bucket
+  const bait = D.buckets.find(b => b.bait);
+  if (bait) {
+    const d = Math.hypot(bait.x - m.x, bait.z - m.z);
+    if (m.state !== 'eat') {
+      if (!m.path || m.baitFor !== bait) { const [c0, r0] = navCell(m); m.path = pathTo(c0, r0, bait.c, bait.r); m.pi = 0; m.baitFor = bait; }
+      m.gait = def.chase; if ((!m.path || followPath(m, def.chase * diff, dt)) && d > 1.2) stepToward(m, bait.x, bait.z, def.chase * diff, dt);
+      if (d < 1.6) { m.state = 'eat'; m.t = 5; hint('eat7', 'Donner is gobbling the bucket. Get away!', 2.2); }
+    } else {
+      m.gait = 0; m.t -= dt; face(m, bait.x - m.x, bait.z - m.z, dt, 5);
+      m.munchT = (m.munchT || 0) - dt; if (m.munchT <= 0) { m.munchT = 0.4; const s = spatial(m.x, m.z); if (s) SFX.munch(s); }
+      if (m.t <= 0) { lvlGroup.remove(bait.g); D.buckets.splice(D.buckets.indexOf(bait), 1); bait.eaten = true; m.state = 'wander'; m.path = null; setTimeout(() => { if (G.feed === D) spawnBucket(); }, 4000); }
+    }
+    if (!P.hidden && dist < def.reach) caught(m);
+    dangerFrom(m, 7, 12); return;
+  }
+  if (m.state === 'eat') m.state = 'wander';
+  if (D.carry) {
+    // he smells the feed: he always knows where you are
+    m.state = 'chase'; m.seenX = P.x; m.seenZ = P.z; m.lost = 0; m.gait = def.smell;
+    if (P.hidden) { digOut(m, dt, def.smell * diff); }
+    else { stepFlow(m, def.smell * diff, dt); hint('smell7', 'Donner smells the feed on you. You can\'t outrun him while you carry it: walk fast, and drop it if he gets close!', 4); if (dist < def.reach) caught(m); }
+    m.sniffT = (m.sniffT || 0) - dt; if (m.sniffT <= 0) { m.sniffT = 1.6; const s = spatial(m.x, m.z, 30); if (s) { SFX.sniff(s); mapPing(m.x, m.z); } }
+  } else hunt(m, dt, canSee(m), { onSpot: () => { const s = spatial(m.x, m.z); if (s) SFX.growl(s); } });
+  m.sndT = (m.sndT || 0) - dt; if (m.sndT <= 0) { m.sndT = rnd(3, 5); const s = spatial(m.x, m.z, 20); if (s) SFX.growl(s); }
+  dangerFrom(m, 8, 14);
+}
+
+/* ================================================================ Stall 8: Blitzen the Storm
+ A storm over the North Pole: the lanterns are out and your flashlight barely reaches. Lightning shows everything
+ for a split second. Blitzen only moves in the dark between flashes, and freezes while your flashlight is on him. */
+function updateStormFx(dt) {
+  const S = G.storm; if (!S) return;
+  S.t -= dt;
+  if (S.t <= 0) { S.t = rnd(3.2, 6.5) * (G.rg ? 1.2 : 1); S.flash = 0.32; S.n++; setTimeout(() => SFX.thunder(), rnd(250, 1100)); }
+  let lit = 0;
+  if (S.flash > 0) { S.flash -= dt; lit = S.flash > 0.22 || (S.flash > 0.05 && S.flash < 0.14) ? 1 : 0; }
+  S.lit = lit > 0;
+  hemi.intensity = S.lit ? 3.2 : 0.18; hemi.color.setHex(S.lit ? 0xc8d8ff : 0x4a3a40);
+  scene.fog.far = S.lit ? 60 : 18;
+  if (S.lit) G.monsters.forEach(m => { if (m.def.kind === 'storm' && !P.hidden && Math.hypot(P.x - m.x, P.z - m.z) < 34 && los(m.x, m.z, P.x, P.z)) { m.seenX = P.x; m.seenZ = P.z; m.know = 4; } });
+}
+function updateStorm(m, dt) {
+  const def = m.def, diff = G.diff || 1, dist = Math.hypot(P.x - m.x, P.z - m.z);
+  const frozen = G.storm.lit || inBeam(m.x, 1.5, m.z, 12);
+  if (frozen && inBeam(m.x, 1.5, m.z, 12)) adaptAdd('light', dt / 40);
+  m.know = Math.max(0, (m.know || 0) - dt);
+  if (frozen) { m.gait = 0; m.frozen = true; }
+  else {
+    m.frozen = false; m.gait = def.speed;
+    const sp = def.speed * diff * (1 + 0.15 * lvl('light'));
+    if (P.hidden && m.knowsHide) digOut(m, dt, sp);
+    else if (dist < 3 && !P.hidden) stepToward(m, P.x, P.z, sp, dt);
+    else if (m.know > 0) { if (!m.path || m.kf !== tc(m.seenX) + ',' + tc(m.seenZ)) { const [c0, r0] = navCell(m); m.path = pathTo(c0, r0, tc(m.seenX), tc(m.seenZ)); m.pi = 0; m.kf = tc(m.seenX) + ',' + tc(m.seenZ); } if (followPath(m, sp, dt)) m.know = 0; }
+    else { if (followPath(m, def.speed * 0.55, dt)) newWander(m); m.gait = def.speed * 0.55; }
+    if (!P.hidden && dist < def.reach) caught(m);
+  }
+  m.p.sparks.forEach(s => { s.material.opacity = Math.random() < 0.5 ? 1 : 0.2; });
+  m.zapT = (m.zapT || 0) - dt; if (m.zapT <= 0) { m.zapT = rnd(0.6, 1.4); const s = spatial(m.x, m.z, 12); if (s) SFX.zap(s); }
+  G.danger = Math.max(G.danger, clamp(1 - dist / 12, 0, 1) * (m.know ? 1 : 0.6));
+}
+
+/* ================================================================ Stall 9: Rotdolph the Dread-Nosed Reindeer (the finale)
+ 1. His red nose lights the dark: inside its glow he sees you, even in the hay.
+ 2. Shine your flashlight on him and he charges.
+ 3. He borrows the other reindeer's tricks, one at a time, with a warning: Dasher's charge, Vixen's fake sounds,
+    Prancer's drop from the rafters, Blitzen's storm.
+ 4. Collect the eight sleigh bells from the empty stalls (every bell you carry jingles), hang them on the ninth
+    stall's gate, lure him inside, slam it shut, and escape through the barn doors. */
+const BELL_STALLS = [];
+function bellModel() {
+  const g = new T.Group();
+  const b = M(SPH(0.16, 12, 10, 0, Math.PI * 2, 0, Math.PI * 0.75), L(0xd8b040, { emissive: 0x3a2800, side: T.DoubleSide }), 0, 0, 0, g); void b;
+  M(SPH(0.04, 6, 4), L(0x3a2800), 0, -0.1, 0, g);
+  M(new T.TorusGeometry(0.05, 0.015, 4, 8), L(0xd8b040), 0, 0.17, 0, g);
+  g.add(glowSprite('rgba(255,220,120,0.6)', 0.9));
+  return g;
+}
+function trapStart() {
+  const R = G.trap = { bells: [], carried: 0, hung: false, slammed: false, open: false };
+  for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
+    const ch = MAP[r][c]; if (!(ch >= '1' && ch <= '8')) continue;
+    const dir = r < 6 ? -1 : 1; let cell = null;
+    for (const dc of [0, -1, 1]) { const cc = c + dc, rr = r + dir * 3; if (WALK(cellAt(cc, rr))) { cell = [cc, rr]; break; } }
+    if (!cell) cell = [c, r + dir];
+    const g = bellModel(); g.position.set(wc(cell[0]), 1.0, wc(cell[1])); lvlGroup.add(g);
+    R.bells.push({ x: wc(cell[0]), z: wc(cell[1]), g, name: STALL_NAMES[+ch - 1], t: rnd(0, 6) });
+  }
+  // a new gate waits beside the ninth stall: the bells go on it
+  const gate = new T.Group(); gate.visible = false; lvlGroup.add(gate);
+  const leaf = new T.Group(); gate.add(leaf);
+  for (let k = 0; k < 5; k++) M(BOX(2.6, 0.12, 0.1), wood, 1.3, 0.3 + k * 0.42, 0, leaf);
+  M(BOX(0.12, 2.0, 0.12), wood, 0.05, 1.0, 0, leaf); M(BOX(0.12, 2.0, 0.12), wood, 2.55, 1.0, 0, leaf);
+  R.bellsOnGate = []; for (let i = 0; i < 8; i++) { const b = bellModel(); b.scale.setScalar(0.7); b.position.set(0.3 + i * 0.3, 1.95, 0.1); b.visible = false; leaf.add(b); R.bellsOnGate.push(b); }
+  gate.position.set(ninthDoor.x - 1.3, 0, ninthDoor.z - 1.5); R.gate = gate; R.leaf = leaf; leaf.rotation.y = -1.5;
+  R.tricks = ['dasher', 'vixen', 'prancer', 'blitzen']; R.trickT = G.rg ? 22 : 30; R.trick = null; R.trickLeft = 0;
+}
+function updateTrap(dt) {
+  const R = G.trap; if (!R) return;
+  for (let i = R.bells.length - 1; i >= 0; i--) {
+    const b = R.bells[i]; b.t += dt; b.g.position.y = 1.0 + Math.sin(b.t * 2) * 0.08; b.g.rotation.y = b.t;
+    if (!P.hidden && Math.hypot(b.x - P.x, b.z - P.z) < 1.1) {
+      lvlGroup.remove(b.g); R.bells.splice(i, 1); R.carried++; SFX.jingle({ vol: 0.9, pan: 0 });
+      msg(R.carried === 8 ? 'All eight bells! Hang them on the ninth stall\'s gate (E).' : `${b.name}'s sleigh bell (${R.carried} / 8). Every bell you carry jingles...`, 3);
+    }
+  }
+  // the bells you carry jingle as you walk: he hears you
+  if (R.carried && !R.hung && P.moving) { R.jT = (R.jT || 0) - dt; if (R.jT <= 0) { R.jT = P.noise >= 15 ? 0.3 : P.crouch > 0.5 ? 0.9 : 0.5; SFX.jingle({ vol: 0.12 + R.carried * 0.03, pan: 0 }); } }
+  // hung bells ring by themselves and call him home
+  if (R.hung && !R.slammed) { R.hT = (R.hT || 0) - dt; if (R.hT <= 0) { R.hT = rnd(2.5, 4); const s = spatial(ninthDoor.x, ninthDoor.z + 2, 40); if (s) SFX.jingle(s); R.bellsOnGate.forEach(b => { b.rotation.z = rnd(-0.4, 0.4); }); } }
+  if (R.slammed) R.leaf.rotation.y += (0 - R.leaf.rotation.y) * Math.min(1, dt * 14);
+  $('obj').innerHTML = R.slammed ? '🚪 The barn doors are open: <b>ESCAPE!</b>' : R.hung ? '🔔 Lure Rotdolph into the ninth stall, then <b>slam the gate (E)</b>' : `🔔 Sleigh bells: <b>${R.carried} / 8</b>`;
+  if (R.open && P.x > wc(COLS - 1) - 0.6) finale();
+}
+function rotInStall(m) { const c = tc(m.x), r = tc(m.z); return c >= 17 && c <= 21 && r >= 9 && r <= 11; }
+function canSlam() {
+  const R = G.trap; if (!R || !R.hung || R.slammed) return false;
+  const m = G.monsters.find(o => o.def.kind === 'rotdolph');
+  return m && rotInStall(m) && tc(P.z) <= 8 && Math.hypot(P.x - ninthDoor.x, P.z - ninthDoor.z) < 4.6;
+}
+function trapUse() {
+  const R = G.trap; if (!R) return false;
+  if (!R.hung && R.carried >= 8 && Math.hypot(P.x - ninthDoor.x, P.z - ninthDoor.z) < 3.5) {
+    R.hung = true; R.gate.visible = true; R.bellsOnGate.forEach(b => { b.visible = true; });
+    SFX.jingle({ vol: 1, pan: 0 }); SFX.stinger();
+    say([{ text: 'The bells are ringing on his gate. Now get him INSIDE his stall... and slam it shut.', dur: 4, who: 'You', italic: true }]);
+    return true;
+  }
+  if (canSlam()) {
+    R.slammed = true; grid[ninthDoor.r][ninthDoor.c] = '#';
+    const m = G.monsters.find(o => o.def.kind === 'rotdolph'); m.state = 'trapped';
+    SFX.slam(); G.shake = 1.5; flashRed(0.3);
+    setTimeout(() => { if (G.state !== 'play') return; SFX.growl({ vol: 1, pan: 0 }); say([{ text: 'He\'s TRAPPED! The chains on the barn doors just fell away... RUN!', dur: 4, who: 'You', italic: true }]); openBarnDoors(); }, 900);
+    return true;
+  }
+  return false;
+}
+let barnDoorG = null;
+function openBarnDoors() {
+  const R = G.trap; R.open = true;
+  for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) if (MAP[r][c] === 'X') grid[r][c] = '.';
+  if (barnDoorG) barnDoorG.visible = false;
+  // snow-white light pours in from outside
+  const x = wc(COLS - 1) + C / 2, z = wc(6);
+  const out = M(new T.PlaneGeometry(6, 4), BM(0xdfe8ff), x + 0.5, 2, z, lvlGroup); out.rotation.y = -Math.PI / 2;
+  const l = new T.PointLight(0xcfe0ff, 2.2, 22, 1.2); l.position.set(x - 2, 2.5, z); lvlGroup.add(l);
+  for (let i = 0; i < 30; i++) { const s = glowSprite('rgba(255,255,255,0.9)', 0.12); s.position.set(x - rnd(0, 3), rnd(0, 4), z + rnd(-3, 3)); lvlGroup.add(s); }
+  computeFlow(P.x, P.z);
+}
+function updateRotdolph(m, dt) {
+  const def = m.def, R = G.trap, diff = G.diff || 1, dist = Math.hypot(P.x - m.x, P.z - m.z);
+  m.nose.position.set(m.x + Math.sin(m.heading) * 1.9, 2.2, m.z + Math.cos(m.heading) * 1.9);
+  m.nose.intensity = (R && R.trick === 'vixen' ? 0.6 : 2.2) * (0.9 + Math.sin(m.anim * 6) * 0.1);
+  if (m.state === 'trapped') {
+    // locked in: he paces and slams the gate
+    m.gait = 1; stepToward(m, wc(19) + Math.sin(m.anim) * 3, wc(10), 1.5, dt);
+    m.bangT = (m.bangT || 1) - dt; if (m.bangT <= 0) { m.bangT = rnd(1.5, 3); const s = spatial(ninthDoor.x, ninthDoor.z, 30); if (s) { SFX.crash(s); R.leaf.rotation.y = 0.08; } }
+    return;
+  }
+  // in his glow he sees everything, even you in the hay
+  const inGlow = dist < def.glow * (R && R.trick === 'vixen' ? 0.5 : 1) && los(m.x, m.z, P.x, P.z);
+  const see = canSee(m) || inGlow;
+  if (inGlow && P.hidden) { m.knowsHide = true; hint('glow9', 'His red glow is on your hay pile... he can see you in there!', 2.5); }
+  if (see) { m.seenX = P.x; m.seenZ = P.z; m.lost = 0; }
+  // hears the bells you carry
+  if (R && R.carried && !R.hung && P.moving && !P.hidden) { const hr = (5 + 2.2 * R.carried) * (P.noise >= 15 ? 1.8 : P.crouch > 0.5 ? 0.5 : 1); if (dist < hr && m.state === 'wander') { m.state = 'chase'; m.lost = 1; m.seenX = P.x; m.seenZ = P.z; m.path = null; } }
+  // tricks
+  if (R && !R.hung) {
+    R.trickT -= dt;
+    if (R.trickT <= 0 && !R.trick && m.state !== 'charge' && m.state !== 'windup') {
+      R.trick = R.tricks.length ? R.tricks.shift() : pick(['dasher', 'vixen', 'prancer', 'blitzen']); R.trickLeft = R.trick === 'prancer' ? 12 : R.trick === 'dasher' ? 18 : 14;
+      const T0 = { dasher: ['Rotdolph paws the ground... he took DASHER\'s charge!', 'In a straight line, he CHARGES. Sidestep!'], vixen: ['His nose dims... he took VIXEN\'s tricks!', 'Don\'t trust your ears. Bells, hooves, footsteps... fakes.'], prancer: ['He leaps up into the rafters... PRANCER\'s pounce!', 'Watch the ceiling. Dust falls before he drops.'], blitzen: ['Thunder shakes the barn... BLITZEN\'s storm!', 'The lanterns are out. He moves between the flashes.'] }[R.trick];
+      SFX.stinger(); flashRed(0.2); say([{ text: T0[0], dur: 3, who: '🦌', italic: true }, { text: T0[1], dur: 3, who: '🦌', italic: true }]);
+      if (R.trick === 'prancer') { m.state = 'leap'; m.t = 0.6; }
+      if (R.trick === 'blitzen') { G.storm = { t: 1, flash: 0, n: 0, lit: false }; G.dark = true; }
+    }
+    if (R.trick) {
+      R.trickLeft -= dt;
+      if (R.trick === 'vixen') { m.fakeT = (m.fakeT || 1) - dt; if (m.fakeT <= 0) { m.fakeT = rnd(1.5, 3); fakeSound(); } }
+      if (R.trickLeft <= 0 && m.state !== 'roof' && m.state !== 'aim' && m.state !== 'leap') {
+        if (R.trick === 'blitzen') { G.storm = null; G.dark = false; hemi.intensity = 0.5; hemi.color.setHex(0x4a3a40); scene.fog.far = 26; }
+        R.trick = null; R.trickT = rnd(20, 30) * (G.rg ? 0.7 : 1);
+      }
+    }
+  }
+  const trick = R && R.trick;
+  // Blitzen's storm: he only moves between flashes
+  if (trick === 'blitzen' && G.storm && G.storm.lit && m.state !== 'charge') { m.gait = 0; return; }
+  switch (m.state) {
+    case 'windup': case 'charge': case 'skid': case 'crash':
+      updateCharger(m, dt);
+      if (m.state === 'stalk') m.state = 'chase';
+      return;
+    case 'leap': { // up into the rafters
+      m.t -= dt; m.gait = 0; m.lift = 1 - m.t / 0.6; if (m.t <= 0) { m.state = 'roof'; m.t = 6; } break;
+    }
+    case 'roof': {
+      m.t -= dt; m.lift = 1;
+      const dx = P.x - m.x, dz = P.z - m.z, d = Math.hypot(dx, dz);
+      if (d > 0.1) { const s = Math.min(d, 3.2 * dt); m.x += dx / d * s; m.z += dz / d * s; face(m, dx, dz, dt, 4); }
+      m.creakT = (m.creakT || 0) - dt; if (m.creakT <= 0) { m.creakT = 1.2; const s = spatial(m.x, m.z); if (s) SFX.creak(s); }
+      if ((d < 1.2 && !P.hidden) || m.t <= 0) { m.state = 'aim'; m.t = 1.2; m.dx = m.x; m.dz = m.z; SFX.creak({ vol: 1, pan: 0 }); }
+      break;
+    }
+    case 'aim': {
+      m.t -= dt; m.lift = 1; showDrop(m.dx, m.dz, 1 - m.t / 1.2, dt);
+      if (m.t <= 0) {
+        m.lift = 0; dropFx.g.visible = false; SFX.crash({ vol: 0.8, pan: 0 }); G.shake = 1.2;
+        if (!WALK(cellAt(tc(m.x), tc(m.z)))) { const [c, r] = navCell(m); m.x = wc(c); m.z = wc(r); }
+        if (!P.hidden && Math.hypot(P.x - m.x, P.z - m.z) < 1.7) { caught(m); return; }
+        m.state = 'crash'; m.t = 2; if (R) R.trickLeft = 0;
+      }
+      break;
+    }
+    case 'wander': {
+      m.gait = def.wander; m.lift = 0;
+      // when the bells hang on his gate, he keeps going home to them
+      if (R && R.hung && !m.homeT) { m.homeT = 1; const [c0, r0] = navCell(m); m.path = pathTo(c0, r0, 19, 10); m.pi = 0; }
+      if (followPath(m, def.wander * diff, dt)) { if (R && R.hung && rotInStall(m)) { m.state = 'sniff'; m.t = rnd(5, 8); } else { m.homeT = 0; newWander(m); } }
+      if (see) { m.state = 'chase'; m.path = null; const s = spatial(m.x, m.z); if (s) SFX.growl(s); }
+      break;
+    }
+    case 'sniff': { // sniffing the bells in his own stall: your chance
+      m.gait = 0; m.t -= dt; face(m, ninthDoor.x - m.x, ninthDoor.z - m.z, dt, 2);
+      if (see && !inGlow && dist > 6) { /* hasn't noticed you yet */ } else if (see) { m.state = 'chase'; }
+      if (m.t <= 0) { m.state = 'wander'; m.homeT = 0; m.path = null; newWander(m); }
+      break;
+    }
+    case 'chase': {
+      m.lift = 0;
+      if (!see) m.lost += dt;
+      const sp = def.chase * diff; m.gait = sp;
+      if (P.hidden && m.knowsHide) digOut(m, dt, sp);
+      else if (see || m.lost < 0.5) { m.path = null; stepFlow(m, sp, dt); }
+      else { if (!m.path) { const [c0, r0] = navCell(m); m.path = pathTo(c0, r0, tc(m.seenX), tc(m.seenZ)); m.pi = 0; } if (followPath(m, sp * 0.85, dt) || m.lost > 4) { m.state = 'wander'; m.path = null; m.homeT = 0; } }
+      if (!P.hidden && dist < def.reach) caught(m);
+      break;
+    }
+    default: m.state = 'wander';
+  }
+  // the flashlight makes him angry: he charges. During Dasher's trick he charges on sight.
+  const lit = inBeam(m.x, 2.0, m.z);
+  if (lit) hint('beam9', 'NO! Don\'t shine your light on him!', 2);
+  if ((lit || (trick === 'dasher' && see)) && !P.hidden && (m.state === 'chase' || m.state === 'wander' || m.state === 'sniff') && (m.cool || 0) <= 0 && dist >= 6.5 && dist <= 22 && clearLane(m.x, m.z, P.x, P.z)) {
+    startWindup(m, P.x, P.z, null, def.windup); if (lit) adaptAdd('light', 0.15);
+  } else if (lit && m.state !== 'chase' && m.state !== 'windup') { m.state = 'chase'; m.lost = 0; }
+  m.cool = Math.max(0, (m.cool || 0) - dt);
+  m.sndT -= dt; if (m.sndT <= 0) { m.sndT = rnd(2.5, 4.5); const s = spatial(m.x, m.z, 26); if (s) { SFX.growl(s); mapPing(m.x, m.z); } }
+  dangerFrom(m, 10, 16);
+}
+// the ending: out through the barn doors into the snow
+function finale() {
+  if (G.state !== 'play') return;
+  G.state = 'won'; releasePointer(); commitHabits();
+  if (!save.done.includes(8)) save.done.push(8);
+  if (G.rg && !save.rg.includes(8)) save.rg.push(8);
+  writeSave();
+  if (AU.drone) AU.drone.gain.setTargetAtTime(0, AU.ctx.currentTime, 0.5);
+  SFX.chime(); playTune(0.07, 0.5);
+  $('winStats').textContent = `Caught ${G.stats.deaths} time${G.stats.deaths === 1 ? '' : 's'} along the way.${G.rg ? ' Reindeer Games version beaten!' : ''}`;
+  $('bWinRG').classList.toggle('hide', G.rg);
+  showScreen('win');
 }
 
 /* ================================================================ the ninth stall: something red glows in there now and then */
@@ -921,7 +1619,7 @@ const peek = (() => {
   return { g, nose, eyes, l, t: 0 };
 })();
 function updatePeek(dt) {
-  if (!ninthDoor) return;
+  if (!ninthDoor || G.level === 8) return;
   G.peekT -= dt;
   if (G.peekT <= 0 && !peek.t) {
     const d = Math.hypot(P.x - ninthDoor.x, P.z - ninthDoor.z);
@@ -971,7 +1669,8 @@ function updatePlayer(dt) {
   const len = Math.hypot(fx, fz); if (len > 1) { fx /= len; fz /= len; }
   const wantCrouch = keys.KeyC || keys.ControlLeft || keys.ControlRight;
   P.crouch += ((wantCrouch ? 1 : 0) - P.crouch) * Math.min(1, dt * 8);
-  const sprint = (keys.ShiftLeft || keys.ShiftRight || touch.run) && len > 0.1 && !wantCrouch && P.stam > 0;
+  const heavy = G.feed && G.feed.carry;
+  const sprint = (keys.ShiftLeft || keys.ShiftRight || touch.run) && len > 0.1 && !wantCrouch && P.stam > 0 && !heavy;
   if (sprint && !cheat.stam) { P.stam -= dt * 22; P.stamWait = 0.9; if (P.stam <= 0) { P.stam = 0; P.stamWait = 2.2; } }
   else { P.stamWait -= dt; if (P.stamWait <= 0) P.stam = Math.min(100, P.stam + dt * 15); }
   const speed = wantCrouch ? 1.5 : sprint ? 5.4 : 3.0;
@@ -1022,7 +1721,16 @@ function campCheck(dt) {
   SFX.stinger();
   msg(G.campWarned ? 'The stables know where you are...' : 'You stayed in one place too long. The stables know where you are... MOVE!', 3);
   G.campWarned = true;
-  G.monsters.forEach(m => { if (m.state === 'wander') { m.state = 'stalk'; m.lost = 1; m.seenX = P.x; m.seenZ = P.z; m.path = null; if (P.hidden) m.knowsHide = true; } });
+  G.monsters.forEach(alertTo);
+}
+function alertTo(m) {
+  m.seenX = P.x; m.seenZ = P.z; m.lost = 1; if (P.hidden) m.knowsHide = true;
+  const k = m.def.kind;
+  if (k === 'charger') { if (m.state === 'wander') { m.state = 'stalk'; m.path = null; } }
+  else if (k === 'dancer') m.hunting = 3;
+  else if (k === 'pouncer') { m.tx = P.x; m.tz = P.z; m.track = 5; }
+  else if (k === 'storm') m.know = 4;
+  else if (k !== 'gazer' && m.state === 'wander') { m.state = 'chase'; m.path = null; }
 }
 function nearHay() {
   let best = null, bd = 2.7;
@@ -1067,20 +1775,28 @@ function updateAmbient(dt) {
 }
 const DAWN_TEXT = [
   'The sleigh bells ring at dawn. Dasher trots back into his stall and stands there, still as a statue, staring at the wall. From the ninth stall comes a low, snorting laugh. Tomorrow night, the next gate swings open.',
+  'The beat stops. Dancer clatters back into its stall and folds up into a heap of bones, perfectly still. Something in the ninth stall stomps once, twice... in time with your heartbeat.',
+  'Grey light leaks through the roof boards. Prancer creeps back along the rafters and hangs over its stall like a bat, watching you with its yellow eyes until you look away.',
+  'At dawn you hear Vixen laughing in her stall. Then you hear yourself laughing too, in a voice that isn\'t yours. When you look, her stall is empty and her chain is still swinging.',
+  'Comet\'s fire burns down to embers. It lies down in its stall in a ring of ash, smoking. Every board it touched is black now, and the scorch marks all point toward the ninth stall.',
+  'Cupid flutters back into her stall and turns around three times, like a dog. She keeps looking back at you over her shoulder. Your heart is still racing. You make sure not to look back.',
+  'Donner buries his face in the full trough and doesn\'t come up for air. The crunching goes on and on. Behind you, something with a red glow is watching him eat, and it is not happy.',
+  'The storm rolls away over the North Pole. Blitzen stands frozen in the last flash of lightning, crackling, and stays that way. Seven reindeer sleep. Only the ninth stall is awake.',
 ];
+
 function dawn() {
   if (G.state !== 'play') return;
   G.state = 'dawn'; commitHabits(); releasePointer();
   if (P.hidden) unhide();
   const n = G.level;
   if (!save.done.includes(n)) save.done.push(n);
-  if (G.nl && !save.nl.includes(n)) save.nl.push(n);
+  if (G.rg && !save.rg.includes(n)) save.rg.push(n);
   save.unlocked = Math.max(save.unlocked, Math.min(9, n + 2)); writeSave();
   SFX.chime(); setTimeout(() => SFX.jingle({ vol: 0.7, pan: 0 }), 600);
   if (AU.drone) AU.drone.gain.setTargetAtTime(0, AU.ctx.currentTime, 0.5);
-  $('dawnTitle').textContent = G.nl ? `6 AM · Naughty List beaten!` : '6 AM: You survived';
+  $('dawnTitle').textContent = G.rg ? `Reindeer Games beaten!` : n === 6 ? 'Donner is fed' : '6 AM: You survived';
   $('dawnText').textContent = DAWN_TEXT[n] || 'The sleigh bells ring at dawn.';
-  $('bNL').classList.toggle('hide', G.nl);
+  $('bRG').classList.toggle('hide', G.rg);
   $('bNext').textContent = n >= 8 ? 'Title' : `Next: Stall ${n + 2}`;
   showScreen('dawn');
 }
@@ -1120,10 +1836,13 @@ let msgTimer = 0;
 function msg(text, dur = 2) { $('msg').textContent = text; $('msg').classList.add('show'); msgTimer = dur; }
 function flashRed(a) { const f = $('flash'); f.style.transition = 'none'; f.style.opacity = a; requestAnimationFrame(() => { f.style.transition = 'opacity .8s'; f.style.opacity = 0; }); }
 function setHud() {
-  $('levelName').innerHTML = `<b>${G.nl ? '📜 ' : ''}${LEVELS[G.level].name}</b>Stall ${G.level + 1} of 9${G.nl ? ' · <span style="color:#ff5a6e">NAUGHTY LIST</span>' : ''}`;
+  $('levelName').innerHTML = `<b>${G.rg ? '🦌 ' : ''}${LEVELS[G.level].name}</b>Stall ${G.level + 1} of 9${G.rg ? ' · <span style="color:#ff5a6e">REINDEER GAMES</span>' : ''}`;
 }
 function updateHud(dt) {
   drawMap(dt);
+  const goal = LEVELS[G.level].goal;
+  $('clock').classList.toggle('hide', !!goal);
+  $('heartBar').firstElementChild.style.width = (G.heart || 0) + '%';
   const h = Math.min(5, Math.floor(G.time / HOUR)), mins = Math.floor((G.time % HOUR) / HOUR * 60);
   $('clock').innerHTML = `${h === 0 ? 12 : h}:${String(mins).padStart(2, '0')} AM<small>Survive until 6 AM</small>`;
   $('batBar').firstElementChild.style.width = P.bat + '%';
@@ -1134,12 +1853,22 @@ function updateHud(dt) {
   const w = $('warn'); if (G.warn) { w.textContent = G.warn; w.classList.remove('hide'); } else w.classList.add('hide');
   msgTimer -= dt; if (msgTimer <= 0) $('msg').classList.remove('show');
   const pr = $('prompt');
-  if (P.hidden) { pr.textContent = isTouch ? 'Tap Hide to climb out' : 'E: climb out'; pr.classList.remove('hide'); }
+  const lp = levelPrompt();
+  if (lp) { pr.textContent = (isTouch ? 'Tap Hide: ' : 'E: ') + lp; pr.classList.remove('hide'); }
+  else if (P.hidden) { pr.textContent = isTouch ? 'Tap Hide to climb out' : 'E: climb out'; pr.classList.remove('hide'); }
   else if (nearHay()) { pr.textContent = isTouch ? 'Tap Hide to dive into the hay' : 'E: dive into the hay'; pr.classList.remove('hide'); }
   else pr.classList.add('hide');
 }
+function levelPrompt() {
+  if (P.hidden) return null;
+  const D = G.feed, R = G.trap;
+  if (D && D.carry) return nearTrough() ? 'pour the feed into the trough' : 'drop the bucket (bait for Donner)';
+  if (R && !R.hung && R.carried >= 8 && Math.hypot(P.x - ninthDoor.x, P.z - ninthDoor.z) < 3.5) return 'hang the sleigh bells on his gate';
+  if (canSlam()) return 'SLAM THE GATE!';
+  return null;
+}
 function showScreen(id) {
-  ['title', 'intro', 'pause', 'settings', 'dead', 'dawn'].forEach(s => $(s).classList.toggle('hide', s !== id));
+  ['title', 'intro', 'pause', 'settings', 'dead', 'dawn', 'win'].forEach(s => $(s).classList.toggle('hide', s !== id));
   if (id && id !== 'pause') { $('hud').classList.add('hide'); $('touch').classList.add('hide'); }
 }
 // the reindeer roll call from "A Visit from St. Nicholas" (1823, public domain): beaten names scratched out
@@ -1148,21 +1877,20 @@ function rollCall(n) {
   return `Now, ${nm(0)}! now, ${nm(1)}! now, ${nm(2)} and ${nm(3)}!<br>On, ${nm(4)}! on, ${nm(5)}! on, ${nm(6)} and ${nm(7)}!` +
     `<span class="ninth">${n === 8 ? '<span class="now">...and the ninth name, the one nobody ever called.</span>' : '...and the ninth name, the one nobody ever called.'}</span><span class="src">from "A Visit from St. Nicholas" (1823)</span>`;
 }
-function showIntro(n, nl) {
-  G.level = n; G.state = 'intro'; G.nl = !!nl;
+function showIntro(n, rg) {
+  G.level = n; G.state = 'intro'; G.rg = !!rg;
   const L0 = LEVELS[n];
-  $('intro').classList.toggle('nlmode', G.nl);
-  $('introNum').textContent = G.nl ? `📜 STALL ${n + 1} OF 9 · THE NAUGHTY LIST VERSION 📜` : `STALL ${n + 1} OF 9`;
+  $('intro').classList.toggle('rgmode', G.rg);
+  $('introNum').textContent = G.rg ? `🦌 STALL ${n + 1} OF 9 · THE REINDEER GAMES VERSION 🦌` : `STALL ${n + 1} OF 9`;
   $('introName').textContent = L0.name;
   $('introVerse').innerHTML = rollCall(n);
-  let tip = (G.nl ? '<b style="color:#ff5a6e">Naughty List version:</b> more of them, faster, a darker barn and fewer batteries.<br><br>' : '') + `<b>How to survive:</b> ${L0.tip}`;
-  if (n === 0 && !G.nl) tip = 'You stepped through the last door of Peppermint House, and it slammed and locked behind you. This isn\'t home. It\'s the North Pole\'s reindeer stables, and the red glow that charged at you has gone back into the dark.<br><br>' + tip;
-  if (!L0.built) tip += '<br><br><b style="color:#e8c46a">🔨 This stall is still being built. Coming soon!</b>';
-  else tip += '<br><br><i>The stables learn how you play. Lean on one trick too much and the reindeer will learn to beat it.</i>';
+  let tip = (G.rg ? '<b style="color:#ff5a6e">Reindeer Games version:</b> more of them, faster, a darker barn and fewer batteries.<br><br>' : '') + `<b>How to survive:</b> ${L0.tip}`;
+  if (n === 0 && !G.rg) tip = 'You stepped through the last door of Peppermint House, and it slammed and locked behind you. This isn\'t home. It\'s the North Pole\'s reindeer stables, and the red glow that charged at you has gone back into the dark.<br><br>' + tip;
+  tip += '<br><br><i>The stables learn how you play. Lean on one trick too much and the reindeer will learn to beat it.</i>';
   $('introTip').innerHTML = tip;
-  $('bStart').disabled = !L0.built;
-  $('bStartNL').classList.toggle('hide', G.nl || !save.done.includes(n) || !L0.built);
-  $('bStartNormal').classList.toggle('hide', !G.nl);
+  $('bStart').textContent = n === 8 ? 'Face Rotdolph' : 'Enter the Stables';
+  $('bStartRG').classList.toggle('hide', G.rg || !save.done.includes(n));
+  $('bStartNormal').classList.toggle('hide', !G.rg);
   showScreen('intro');
   initAudio(); playTune(0.06, 0.62);
 }
@@ -1170,8 +1898,8 @@ function buildTitle() {
   const gEl = $('stallGrid'); gEl.innerHTML = '';
   LEVELS.forEach((L0, i) => {
     const b = document.createElement('button');
-    const note = !L0.built ? '<span class="note" style="color:#e8c46a">🔨 Coming soon</span>' : save.done.includes(i) ? `<span class="note">${save.nl.includes(i) ? 'Naughty List beaten!' : '📜 Naughty List unlocked'}</span>` : '';
-    b.innerHTML = `<b>Stall ${i + 1}${save.nl.includes(i) ? ' 📜' : ''}</b>${L0.name}${note}`;
+    const note = save.done.includes(i) ? `<span class="note">${save.rg.includes(i) ? 'Reindeer Games beaten!' : '🦌 Reindeer Games unlocked'}</span>` : '';
+    b.innerHTML = `<b>Stall ${i + 1}${save.rg.includes(i) ? ' 🦌' : ''}</b>${L0.name}${note}`;
     b.disabled = i + 1 > save.unlocked;
     if (save.done.includes(i)) b.classList.add('done');
     if (i === 8) b.classList.add('last');
@@ -1181,7 +1909,7 @@ function buildTitle() {
   $('bCont').disabled = save.unlocked <= 1;
   $('bCont').textContent = save.unlocked > 1 ? `Continue: Stall ${Math.min(9, save.unlocked)}` : 'Continue';
 }
-function toTitle() { G.state = 'title'; releasePointer(); if (AU.drone && AU.ctx) AU.drone.gain.setTargetAtTime(0, AU.ctx.currentTime, 0.3); buildTitle(); showScreen('title'); }
+function toTitle() { resetEnv(); G.state = 'title'; releasePointer(); if (AU.drone && AU.ctx) AU.drone.gain.setTargetAtTime(0, AU.ctx.currentTime, 0.3); buildTitle(); showScreen('title'); }
 function pause() {
   if (G.state !== 'play') return;
   G.state = 'pause'; releasePointer(); for (const k in keys) keys[k] = false; $('pauseInfo').textContent = `Stall ${G.level + 1}: ${LEVELS[G.level].name}`;
@@ -1192,17 +1920,19 @@ function resume() { if (G.state !== 'pause') return; showScreen(null); G.state =
 
 $('bNew').onclick = () => showIntro(0);
 $('bCont').onclick = () => showIntro(Math.min(8, save.unlocked - 1));
-$('bStart').onclick = () => startLevel(G.level, G.nl);
-$('bStartNL').onclick = () => showIntro(G.level, true);
+$('bStart').onclick = () => startLevel(G.level, G.rg);
+$('bStartRG').onclick = () => showIntro(G.level, true);
 $('bStartNormal').onclick = () => showIntro(G.level, false);
 $('bIntroBack').onclick = toTitle;
-$('bNL').onclick = () => showIntro(G.level, true);
+$('bRG').onclick = () => showIntro(G.level, true);
 $('bResume').onclick = resume;
 $('bQuit').onclick = () => { if (AU.ctx) AU.ctx.resume(); toTitle(); };
-$('bRetry').onclick = () => showIntro(G.level, G.nl);
+$('bRetry').onclick = () => showIntro(G.level, G.rg);
 $('bDeadQuit').onclick = toTitle;
 $('bNext').onclick = () => { if (G.level >= 8) toTitle(); else showIntro(G.level + 1); };
 $('bDawnQuit').onclick = toTitle;
+$('bWinTitle').onclick = toTitle;
+$('bWinRG').onclick = () => showIntro(8, true);
 // the Windows (Steam) app adds a Quit button on the title screen
 if (window.desktop && window.desktop.quit) { $('bQuitGame').classList.remove('hide'); $('bQuitGame').onclick = () => window.desktop.quit(); }
 
@@ -1271,7 +2001,7 @@ $('bSet').onclick = () => openSettings('title');
 $('bPauseSet').onclick = () => openSettings('pause');
 $('bSetBack').onclick = closeSettings;
 $('sCodeGo').onclick = enterCode;
-$('sMap').onclick = () => { const o = ['notnl', 'on', 'off']; save.map = o[(o.indexOf(save.map || 'notnl') + 1) % 3]; writeSave(); $('sMap').textContent = mapLabel(); };
+$('sMap').onclick = () => { const o = ['notrg', 'on', 'off']; save.map = o[(o.indexOf(save.map || 'notrg') + 1) % 3]; writeSave(); $('sMap').textContent = mapLabel(); };
 $('sSound').onclick = () => { initAudio(); setSound(!AU.on); $('sSound').textContent = AU.on ? 'On' : 'Off'; };
 $('sSens').oninput = e => { cheat.sens = +e.target.value; };
 
@@ -1307,6 +2037,7 @@ function toggleLight() {
   P.light = !P.light; SFX.click();
 }
 function useHide() { if (P.hidden) unhide(); else { const h = nearHay(); if (h) hide(h); } }
+function useE() { if (G.state !== 'play') return; if (!P.hidden && (feedUse() || trapUse())) return; useHide(); }
 window.addEventListener('keydown', e => {
   if (e.target && e.target.tagName === 'INPUT') { if (e.code === 'Enter') enterCode(); return; }
   keys[e.code] = true;
@@ -1314,11 +2045,11 @@ window.addEventListener('keydown', e => {
   if (e.code === 'KeyM') setSound(!AU.on);
   if (G.state === 'play') {
     if (e.code === 'KeyF') toggleLight();
-    if (e.code === 'KeyE' && !e.repeat) useHide();
+    if (e.code === 'KeyE' && !e.repeat) useE();
     if (e.code === 'KeyN' && !e.repeat) mapCycle();
     if (e.code === 'Escape' || e.code === 'KeyP') pause();
   } else if (G.state === 'pause' && e.code === 'KeyP') resume();
-  else if (G.state === 'intro' && (e.code === 'Enter' || e.code === 'Space') && LEVELS[G.level].built) startLevel(G.level, G.nl);
+  else if (G.state === 'intro' && (e.code === 'Enter' || e.code === 'Space') && G.level >= 0) startLevel(G.level, G.rg);
 });
 window.addEventListener('keyup', e => { keys[e.code] = false; });
 window.addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
@@ -1343,7 +2074,7 @@ if (isTouch) {
   lk.addEventListener('touchstart', e => { const t = e.changedTouches[0]; touch.lookId = t.identifier; touch.lx = t.clientX; touch.ly = t.clientY; e.preventDefault(); }, { passive: false });
   lk.addEventListener('touchmove', e => { for (const t of e.changedTouches) if (t.identifier === touch.lookId) { look(t.clientX - touch.lx, t.clientY - touch.ly, 0.005); touch.lx = t.clientX; touch.ly = t.clientY; } e.preventDefault(); }, { passive: false });
   $('tLight').addEventListener('touchstart', e => { e.preventDefault(); toggleLight(); });
-  $('tHide').addEventListener('touchstart', e => { e.preventDefault(); useHide(); });
+  $('tHide').addEventListener('touchstart', e => { e.preventDefault(); useE(); });
   $('tRun').addEventListener('touchstart', e => { e.preventDefault(); touch.run = true; });
   $('tRun').addEventListener('touchend', () => { touch.run = false; });
 }
@@ -1355,9 +2086,13 @@ function tick(dt) {
   G.danger = 0; G.warn = null;
   updatePlayer(dt);
   flowT -= dt; if (flowT <= 0) { flowT = 0.25; computeFlow(P.x, P.z); }
+  updateStormFx(dt); updateBeat(dt);
   for (const m of G.monsters) { updateMonster(m, dt); if (G.state !== 'play') return; }
+  updateFires(dt); updatePuffs(dt); updateFeed(dt); updateTrap(dt);
+  if (G.state !== 'play') return;
   G.batteries.forEach(b => { b.t += dt; b.g.position.y = 0.3 + Math.sin(b.t * 2) * 0.06; b.g.rotation.y = b.t; });
-  updatePeek(dt); updateAmbient(dt); updateClock(dt); updateSay(dt);
+  updatePeek(dt); updateAmbient(dt); updateSay(dt);
+  if (LEVELS[G.level].goal) G.time += dt; else updateClock(dt);
   G.blackout = Math.max(0, G.blackout - dt);
 }
 function frame(now) {
@@ -1365,7 +2100,7 @@ function frame(now) {
   const dt = Math.min(0.05, (now - last) / 1000); last = now;
   roomLights.forEach(o => {
     const lb = o.base * (G.lightMul || 1);
-    if (G.blackout > 0 && G.state === 'play') o.l.intensity = 0;
+    if ((G.blackout > 0 || G.dark) && G.state === 'play') o.l.intensity = 0;
     else if (o.flick > 0) { o.flick -= dt; o.l.intensity = Math.random() < 0.5 ? 0.05 : lb; }
     else { o.l.intensity = lb * (0.9 + Math.random() * 0.1); if (Math.random() < dt * 0.06) o.flick = rnd(0.2, 1.0); }
     const on = o.l.intensity > 0.2; o.bulb.material.color.setHex(on ? 0xffb060 : 0x201008); o.glow.visible = on;
@@ -1395,6 +2130,6 @@ buildTitle();
 showScreen('title');
 requestAnimationFrame(frame);
 // test hooks (used by the headless tests)
-window.FX = { G, P, LEVELS, save: () => save, startLevel, showIntro, dawn, lvl, adaptAdd, useHide, hayPiles, monsters: () => G.monsters, setTime: t => { G.time = t; },
+window.FX = { G, P, LEVELS, save: () => save, startLevel, showIntro, dawn, lvl, adaptAdd, useHide, hayPiles, useE, ninth: () => ninthDoor, monsters: () => G.monsters, setTime: t => { G.time = t; },
   sim: (steps, dt = 0.05) => { for (let i = 0; i < steps && G.state === 'play'; i++) tick(dt); }, nav: { pathTo, moveBody, los, clearLane, WALK, tc, wc, blocked }, cam: camera, cheat };
 })();

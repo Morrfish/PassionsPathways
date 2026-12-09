@@ -35,7 +35,7 @@ h1.logo{margin:0 0 4px;line-height:0}h1.logo img{width:min(460px,76vw,54vh);heig
 .btn:hover{transform:translateY(-2px);filter:brightness(1.15)}
 .btn.alt{background:linear-gradient(#efe2c8,#c8b9a2);color:#2a0409;box-shadow:0 0 0 3px #efe2c8,0 6px 20px rgba(0,0,0,.6)}
 .btn:disabled{opacity:.35;cursor:not-allowed;transform:none}
-.btn.nl{background:linear-gradient(#2a2a2a,#0a0a0a);border-color:#d11a2a;box-shadow:0 0 0 3px #3a0008,0 0 18px rgba(255,51,85,.45)}
+.btn.rg{background:linear-gradient(#2a2a2a,#0a0a0a);border-color:#d11a2a;box-shadow:0 0 0 3px #3a0008,0 0 18px rgba(255,51,85,.45)}
 .stalls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;max-width:700px;width:100%;margin:10px auto}
 .stalls button{background:#1c110a;border:2px solid #5a3a1a;border-radius:8px;padding:8px 6px;font-size:14px;line-height:1.25;min-height:64px}
 .stalls button b{display:block;color:var(--gold);font-size:15px}
@@ -44,7 +44,7 @@ h1.logo{margin:0 0 4px;line-height:0}h1.logo img{width:min(460px,76vw,54vh);heig
 .stalls button.done{border-color:#3b7a5c}
 .stalls button.last{border-color:#7a0a18}
 .note{display:block;font-size:11px;color:#ff5a6e;margin-top:3px}
-#intro.nlmode{background:radial-gradient(ellipse at center,rgba(40,0,8,.92),rgba(0,0,0,.97))}
+#intro.rgmode{background:radial-gradient(ellipse at center,rgba(40,0,8,.92),rgba(0,0,0,.97))}
 .verse{background:rgba(239,226,200,.05);border:2px dashed #5a3a1a;border-radius:12px;padding:14px 22px;max-width:640px;font-size:18px;line-height:1.6;margin:8px auto 14px}
 .verse .now{color:var(--red);text-shadow:0 0 10px #ff3355;font-size:22px}
 .verse s{opacity:.45}
@@ -69,6 +69,13 @@ h1.logo{margin:0 0 4px;line-height:0}h1.logo img{width:min(460px,76vw,54vh);heig
 #msg.show{opacity:1}
 #say{position:absolute;left:50%;bottom:9%;transform:translateX(-50%);max-width:72%;font-size:20px;text-align:center;background:rgba(5,2,3,.7);border:1px solid #5a1520;border-radius:8px;padding:6px 14px;text-shadow:0 0 4px #000}
 #say b{color:#7fe0b8}
+#obj{position:absolute;top:70px;left:18px;font-size:16px;color:#ffe2a0;text-shadow:0 0 6px #000;background:rgba(0,0,0,.45);padding:5px 12px;border-radius:6px}
+#heartBar i{background:#ff4a8a}
+#beat{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);display:flex;align-items:center;gap:12px;font-size:30px;--k:0}
+#beat i{position:relative;display:block;width:240px;height:16px;border:2px solid #efe2c8;border-radius:9px;background:linear-gradient(90deg,rgba(209,26,42,.85) 0 8%,rgba(0,0,0,.55) 8% 92%,rgba(209,26,42,.85) 92%)}
+#beat i::after{content:'';position:absolute;top:-5px;left:calc(var(--k) * 100% - 3px);width:6px;height:22px;border-radius:3px;background:#efe2c8;box-shadow:0 0 8px #fff}
+#beat b{font-size:16px;font-weight:400;opacity:0;color:#ff5a6e;text-shadow:0 0 8px #000;transition:opacity .08s;min-width:150px}
+#beat.on span{transform:scale(1.35);filter:drop-shadow(0 0 10px #ff2040)}#beat.on b{opacity:1}#beat.on i{box-shadow:0 0 16px #ff3355}
 #prompt{position:absolute;left:50%;top:58%;transform:translateX(-50%);font-size:18px;background:rgba(0,0,0,.6);padding:4px 12px;border-radius:6px}
 #cross{position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:rgba(239,226,200,.55)}
 #hideView{position:absolute;inset:0;background:
@@ -112,9 +119,12 @@ input[type=range]{accent-color:#d11a2a;width:180px}
   <div id="prompt" class="hide"></div>
   <div id="msg"></div>
   <div id="say" class="hide"></div>
+  <div id="obj" class="hide"></div>
+  <div id="beat" class="hide"><span>🦴</span><i></i><b>STOMP: freeze!</b></div>
   <div class="bars">
     <div>🔦 Flashlight <div class="bar" id="batBar"><i></i></div></div>
     <div>🏃 Stamina <div class="bar" id="stamBar"><i></i></div></div>
+    <div id="heartWrap" class="hide">💗 Heartbeat <div class="bar" id="heartBar"><i></i></div></div>
     <div id="breathWrap" class="hide">🫁 Holding breath <div class="bar" id="breathBar"><i></i></div></div>
   </div>
 </div>
@@ -160,7 +170,7 @@ input[type=range]{accent-color:#d11a2a;width:180px}
   <div class="verse" id="introVerse"></div>
   <div class="tip" id="introTip"></div>
   <button class="btn" id="bStart">Enter the Stables</button>
-  <button class="btn nl hide" id="bStartNL">📜 Play the Naughty List Version</button>
+  <button class="btn rg hide" id="bStartRG">🦌 Play the Reindeer Games Version</button>
   <button class="btn alt hide" id="bStartNormal">Play the normal version</button>
   <button class="btn alt" id="bIntroBack">Back</button>
 </div>
@@ -170,7 +180,7 @@ input[type=range]{accent-color:#d11a2a;width:180px}
   <h2>Settings</h2>
   <div class="setbox">
     <div class="setrow"><span>🔊 Sound</span><button class="btn alt sm" id="sSound">On</button></div>
-    <div class="setrow"><span>🗺 Mini map</span><button class="btn alt sm" id="sMap">On (off on the Naughty List)</button></div>
+    <div class="setrow"><span>🗺 Mini map</span><button class="btn alt sm" id="sMap">On (off in Reindeer Games)</button></div>
     <div class="setrow"><span>🖱 Look speed</span><input type="range" id="sSens" min="0.4" max="2" step="0.1" value="1"></div>
     <div class="setrow col">
       <span>🔑 Cheat code</span>
@@ -206,11 +216,26 @@ input[type=range]{accent-color:#d11a2a;width:180px}
   <h2 id="dawnTitle">6 AM</h2>
   <div class="sub" id="dawnText"></div>
   <button class="btn" id="bNext">Next Stall</button>
-  <button class="btn nl" id="bNL">📜 Play it again: Naughty List Version</button>
+  <button class="btn rg" id="bRG">🦌 Play it again: Reindeer Games Version</button>
   <button class="btn alt" id="bDawnQuit">Title</button>
 </div>
 
+<!-- The ending -->
+<div id="win" class="screen planks hide">
+  <h1 class="logo"><img src="img/logo.webp" alt="Rotdolph the Dread-Nosed Reindeer" width="800" height="731"></h1>
+  <h2>You Escaped the Stables</h2>
+  <div class="sub">The ninth gate holds. Rotdolph's red glow burns through the slats behind you, and eight sleigh bells ring on his gate. The barn doors swing open onto the snow... and far across the ice, the windows of Santa's Workshop are glowing. Somebody in there is still working, very, very late.</div>
+  <div class="sub" id="winStats"></div>
+  <div class="sub" style="opacity:.6;margin-bottom:0">Look for our next adventure...</div>
+  <h2 style="color:#efe2c8;text-shadow:0 0 14px #d11a2a">The Workshop</h2>
+  <div class="sub"><i>Elves. Toys. Santa and Mrs. Claus. And they have been expecting you.</i></div>
+  <div>
+    <button class="btn rg" id="bWinRG">🦌 Stall 9: Reindeer Games Version</button>
+    <button class="btn" id="bWinTitle">Back to Title</button>
+  </div>
+</div>
+
 <script src="js/three.min.js"></script>
-<script src="js/game.js?v=1"></script>
+<script src="js/game.js?v=3"></script>
 </body>
 </html>

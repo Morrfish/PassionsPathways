@@ -22,16 +22,16 @@ Phones and tablets get a joystick, drag-to-look, and Light, Hide and Run buttons
 | Stall | Level | Status |
 |---|---|---|
 | 1 | **Dasher the Slasher**: the fastest. Paws the ground, then charges in a straight line and can't turn. Sidestep at the last second; if he hits a wall he's stuck for a moment. | Playable |
-| 2 | Dancer the Danse Macabre | Coming soon |
-| 3 | Prancer the Pouncer | Coming soon |
-| 4 | Vixen the Vile | Coming soon |
-| 5 | Comet the Scorched | Coming soon |
-| 6 | Cupid the Heart-Eater | Coming soon |
-| 7 | Donner the Devourer | Coming soon |
-| 8 | Blitzen the Storm | Coming soon |
-| 9 | Rotdolph the Dread-Nosed Reindeer (the finale) | Coming soon |
+| 2 | **Dancer the Danse Macabre**: hops to a beat. When the bone meter hits STOMP, freeze or she spots you. | Playable |
+| 3 | **Prancer the Pouncer**: crawls on the ceiling and drops on you. Watch for falling dust. | Playable |
+| 4 | **Vixen the Vile**: a trickster who fakes footsteps and sounds to lure you out. | Playable |
+| 5 | **Comet the Scorched**: leaves burning hay behind. Fire blocks paths and lights you up. | Playable |
+| 6 | **Cupid the Heart-Eater**: don't let her stare at you; your heartbeat meter fills while she looks. | Playable |
+| 7 | **Donner the Devourer**: carry 4 feed buckets to the trough. He smells the bucket you carry; drop one as bait. | Playable |
+| 8 | **Blitzen the Storm**: a blackout storm. Lightning flashes are your only clear look. | Playable |
+| 9 | **Rotdolph the Dread-Nosed Reindeer** (the finale): find all 8 sleigh bells, hang them on his gate, lure him in, slam it and escape through the barn doors. | Playable |
 
-Beat a stall to unlock its **📜 Naughty List** version: more reindeer, a darker barn, fewer batteries, and the mini map is off.
+Beat a stall to unlock its **🦌 Reindeer Games** version: more reindeer, a darker barn, fewer batteries, and the mini map is off.
 
 The stables learn how you play (flashlight, hiding, running, sneaking, dodging) and the reindeer adapt to your favourite trick.
 

@@ -6,10 +6,19 @@ Read this first. Rotdolph is the next game after **The 12 Frights of Xmas** (`12
 - **Built:** the stables map (`MAP` in `js/game.js`: main aisle, back aisle, 9 stalls with nameplates, hayloft, tack room, sleigh), the whole game shell (title with the owner's logo `img/logo.webp`, stall select, intro with the 1823 reindeer roll call, settings, cheat codes, pause, caught and dawn screens, mini map, touch controls, saves, "the stables learn" habits) and **Stall 1: Dasher the Slasher** (`updateCharger`).
 - **Dasher's numbers:** wander 1.8, stalk 2.4 (slower than walk 3.0), charge 9 m/s straight line after a 1.0 s windup; the aim locks 0.35 s before the charge; needs 6.5 to 20 m of clear lane; wall crash = 2.4 s stunned. Bot test (wanders, sidesteps only, 0.2 s reaction): about 5 to 7 of 12 nights survived in normal.
 - **Hiding:** hay piles (`H`). If a reindeer SEES you dive in, Dasher charges the pile. If you hide a lot, he learns to charge piles anyway (with a snort and pawing first, so you can get out).
-- **Naughty List** = the harder mode (like True Love): 2 Dashers, darker, 3 batteries, map off by default.
+- **Reindeer Games version** = the harder mode (like True Love): 2 Dashers, darker, 3 batteries, map off by default.
 - Rotdolph's red glow peeks out of the ninth stall now and then (`updatePeek`).
-- **Not yet:** stalls 2 to 9 (each `LEVELS` entry has `built: false` and shows "Coming soon"), a link on the main site, the Windows/Steam build.
-- To add a level: give it a `kind` in `DEFS`, a model in `MODELS` (`deerModel` options), an update function called from `updateMonster`, set `spawn` and `built: true` in `LEVELS`, and add its `DAWN_TEXT`.
+- **Stalls 2 to 9 (built 2026-12-09):** each reindeer has a `kind` in `DEFS`, a model in `MODELS` and a brain in `BRAIN`:
+  - 2 Dancer (`dancer`, `updateBeat`): hops to a beat; on STOMP you must freeze.
+  - 3 Prancer (`pouncer`, `updatePouncer`): crawls on the ceiling and drops on you; dust falls first.
+  - 4 Vixen (`trickster`, `fakeSound`): fake footsteps and noises.
+  - 5 Comet (`burner`, `addFire`/`updateFires`): burning hay blocks paths.
+  - 6 Cupid (`gazer`, `updateGazer`): heartbeat meter fills while she stares.
+  - 7 Donner (`devourer`, `feedStart`/`feedUse`): win by carrying 4 buckets to the trough (5 in Reindeer Games); a dropped bucket is bait.
+  - 8 Blitzen (`storm`, `updateStorm`): blackout, lightning flashes.
+  - 9 Rotdolph (`rotdolph`, `trapStart`/`trapUse`/`finale`): 8 bells, hang them on his gate, lure him into his stall, slam it, run out the barn doors to the `#win` ending.
+- **Tested:** all 9 stalls run 40 s with no errors; Donner's feeding and Rotdolph's trap-and-escape both finish. Only Dasher has had a full bot balance test.
+- **Not yet:** a link on the main site, the Windows/Steam build, the next game ("The Workshop" is teased on the win screen).
 
 ## Where it comes from (the 12 Frights ending)
 After surviving all twelve nights and the escape run, the player steps through the last door into the **North Pole's reindeer stables**, not outside. Looking left: Dasher, Dancer, Prancer, Vixen: empty stalls, snapped chains. Looking right: Comet, Cupid, Donner, Blitzen... and a **ninth stall**, gate torn off, claw marks, blood, the nameplate ROTDOLPH scratched out. Sleigh bells. A red nose lights up in the dark and Rotdolph charges. Then a teaser card:
