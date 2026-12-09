@@ -50,7 +50,32 @@ Everything is plain JS in one file, `12-frights-of-xmas/js/game.js` (about 2,900
 - Taleborn moved to the private repo `Morrfish/taleborn`. The link on the main site points to taleborn.pages.dev, which doesn't exist until the owner connects that repo in the Cloudflare dashboard (Workers & Pages > Create > Pages > Connect to Git, output folder `taleborn`), or asks for the link to point at a "coming to Steam" page.
 - 12 Frights' Windows build has not been played on a real Windows PC yet.
 
-## Ask the owner first (design questions for Rotdolph)
+## Owner's answers (2026-12-09)
+- **Same player** as 12 Frights, now trapped in the North Pole's reindeer stables (right where 12 Frights ends).
+- **Setting: the stables.** One level per reindeer, each named "<Reindeer> the <scary spoof>", each with its own rules (like the 12 Frights nights). **Rotdolph is the last level.**
+- **Escaping the stables leads to game 3: the Workshop**, with elves, toys, Santa and Mrs. Claus. (A separate, later game.)
+- Proposed names and rules (the owner may rename; confirm before building):
+  1. **Dasher the Slasher**: the fastest; charges in straight lines and can't turn, so you sidestep at the last second.
+  2. **Dancer the Danse Macabre**: a rattling skeleton reindeer moving to the beat of its hooves; you can only move on the off-beat.
+  3. **Prancer the Pouncer**: lurks in the hayloft rafters and drops from above; watch the ceiling, listen for creaking.
+  4. **Vixen the Vile**: a trickster that copies sounds (sleigh bells, doors, your own footsteps); you can't trust what you hear.
+  5. **Comet the Scorched**: burns as it runs and leaves a fire trail that lights the stables but blocks paths.
+  6. **Cupid the Heart-Eater**: its gaze pulls you toward it; break eye contact before your heartbeat gives out.
+  7. **Donner the Devourer**: always hungry; follows the smell of the feed buckets you must carry to open the gates.
+  8. **Blitzen the Storm**: lightning shows everything for a split second, then pitch black; it moves between flashes.
+  9. **Rotdolph the Dread-Nosed Reindeer**: the finale. His red nose lights the dark, so you see him coming, but anything it lights, he sees too.
+
+- **Tone:** jump scares, no gore (same as 12 Frights).
+- **Controls and platforms: all the same as 12 Frights.** Keyboard and mouse plus touch controls, web on GitHub Pages and Windows for Steam. Keep the extras too: a harder mode like True Love, cheat codes in Settings, the mini map and monsters that learn how you play.
+
+## Rotdolph's rules (the final level; the owner asked Claude to design them, 2026-12-09)
+1. **His nose is the danger zone.** His red glow shows him coming through the dark, but anything inside that red light he sees, even if you're hiding (hay piles, stalls). Hide only where his glow isn't.
+2. **Your flashlight makes him angry.** Shining it on him makes him charge (the opposite of 12 Frights, where light was your weapon). Turn it off and track him by his glow.
+3. **He uses the tricks of the reindeer he took,** one at a time with a warning: Dasher's straight-line charge, Vixen's fake sounds, Prancer's drop from the hayloft, Blitzen's lightning blackouts. A final exam of the whole game.
+4. **Trap him to win.** Collect the eight reindeer's sleigh bells, one from each empty stall. Every bell you carry jingles and gives away where you are. Hang all eight on the ninth stall's broken gate, lure him inside and slam it shut. Then escape the stables into the Workshop (teaser for game 3).
+- Fairness: his speed never beats the player's sprint, except short, telegraphed charges.
+
+## The original design questions (answered above where noted)
 1. **Who are you?** The same player from 12 Frights (now trapped at the North Pole) or someone new?
 2. **Structure:** twelve nights again, or something different (one long night, chapters across the North Pole: stables, toy workshop, reindeer games field, Santa's house...)?
 3. **Rotdolph's rules:** what makes him different from the 12 Frights monsters? Ideas: his nose lights the dark, so you see him coming, but the light also means he sees you; he hunts by the jingle of bells; the eight reindeer as earlier, weaker enemies (or ghosts) he has already taken.
