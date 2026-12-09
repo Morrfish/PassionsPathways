@@ -93,3 +93,9 @@ Sound, look speed, cheat codes, **Turn off all cheats**, and **Reset everything*
 - `index.html`: screens, HUD and styles
 - `js/game.js`: the house, monsters, AI, sound (all made with Web Audio, no audio files) and game flow
 - `js/three.min.js`: Three.js r149 (MIT license, see `js/three.LICENSE.txt`)
+
+## Mini map
+A small map in the top-right corner fills in each room as you walk into it, with a fresh map every night. It shows walls, doors, wardrobes, fireplaces, trees and batteries in rooms you've seen. It never shows monsters, only a red ping where you hear one. There is no map on the Night 12 escape run. Press N to switch between small, big and hidden. Settings > Mini map: On, Off, or On (off in True Love), which is the default.
+
+## Night 7 snow globes
+Once the Snow King is revealed, the three snow globes on the mantel can be taken back (E). Throw one with G (Globe on touch screens): when it shatters, every snowman and the Snow King freeze for 10 seconds. You can throw all three.

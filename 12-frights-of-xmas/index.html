@@ -51,6 +51,7 @@ h1.logo,.winlogo{margin:0 0 2px;line-height:0}.winlogo img{width:min(300px,56vw,
 .keys kbd{background:#f4e9d8;color:#1b0a0e;border-radius:4px;padding:1px 7px;font-family:var(--font);font-size:13px;box-shadow:0 2px 0 #8a7a66}
 /* HUD */
 #hud{position:fixed;inset:0;pointer-events:none;z-index:10}
+#minimap{position:absolute;top:66px;right:18px;opacity:.82;border:2px solid rgba(244,233,216,.35);border-radius:6px;background:rgba(5,2,4,.55);image-rendering:pixelated}
 #clock{position:absolute;top:14px;right:18px;text-align:right;font-size:30px;text-shadow:0 0 8px #000,0 0 3px #000}
 #clock small{display:block;font-size:14px;opacity:.75}
 #nightName{position:absolute;top:14px;left:18px;font-size:16px;max-width:46vw;text-shadow:0 0 6px #000}
@@ -97,7 +98,8 @@ input[type=range]{accent-color:#c4142b;width:180px}
 
 <div id="hud" class="hide">
   <div id="nightName"></div>
-  <div id="godBadge" class="hide" style="position:absolute;top:70px;right:18px;font-size:14px;color:#7fe0b8;text-shadow:0 0 6px #000">🍬 INVINCIBLE</div>
+  <div id="godBadge" class="hide" style="position:absolute;top:14px;left:50%;transform:translateX(-50%);font-size:14px;color:#7fe0b8;text-shadow:0 0 6px #000">🍬 INVINCIBLE</div>
+  <canvas id="minimap" class="hide"></canvas>
   <div id="clock">12 AM<small>Survive until 6 AM</small></div>
   <div id="cross"></div>
   <div id="vign"></div>
@@ -122,6 +124,7 @@ input[type=range]{accent-color:#c4142b;width:180px}
   <div class="stick" id="tStick"><i></i></div>
   <button class="tb" id="tLight" style="bottom:200px">Light</button>
   <button class="tb" id="tHide" style="bottom:115px">Hide</button>
+  <button class="tb hide" id="tGlobe" style="bottom:285px">Globe</button>
   <button class="tb" id="tRun" style="bottom:30px">Run</button>
 </div>
 
@@ -143,6 +146,8 @@ input[type=range]{accent-color:#c4142b;width:180px}
     <span><kbd>C</kbd> / <kbd>Ctrl</kbd></span><span>Sneak (quiet, slow)</span>
     <span><kbd>F</kbd> / <kbd>Right click</kbd></span><span>Flashlight on / off</span>
     <span><kbd>E</kbd></span><span>Hide in a wardrobe / step out</span>
+    <span><kbd>N</kbd></span><span>Mini map: small / big / hidden</span>
+    <span><kbd>G</kbd></span><span>Throw a snow globe (Night 7)</span>
     <span><kbd>M</kbd></span><span>Sound on / off</span>
     <span><kbd>Esc</kbd></span><span>Pause</span>
   </div>
@@ -166,6 +171,7 @@ input[type=range]{accent-color:#c4142b;width:180px}
   <h2>Settings</h2>
   <div class="setbox">
     <div class="setrow"><span>🔊 Sound</span><button class="btn alt sm" id="sSound">On</button></div>
+    <div class="setrow"><span>🗺 Mini map</span><button class="btn alt sm" id="sMap">On (off in True Love)</button></div>
     <div class="setrow"><span>🖱 Look speed</span><input type="range" id="sSens" min="0.4" max="2" step="0.1" value="1"></div>
     <div class="setrow col">
       <span>🔑 Cheat code</span>
@@ -217,6 +223,6 @@ input[type=range]{accent-color:#c4142b;width:180px}
 </div>
 
 <script src="js/three.min.js"></script>
-<script src="js/game.js?v=12"></script>
+<script src="js/game.js?v=14"></script>
 </body>
 </html>
