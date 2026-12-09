@@ -90,6 +90,16 @@ h1.logo,.winlogo{margin:0 0 2px;line-height:0}.winlogo img{width:min(300px,56vw,
 #sCodeMsg{font-size:15px;min-height:20px}
 #sCheats{font-size:15px;color:#7fe0b8}
 input[type=range]{accent-color:#c4142b;width:180px}
+#cine{position:fixed;inset:0;z-index:18;cursor:pointer}
+#cine .cbar{position:absolute;left:0;right:0;height:11vh;background:#000}#cine .top{top:0}#cine .bot{bottom:0}
+#cineSay{position:absolute;left:50%;bottom:14vh;transform:translateX(-50%);max-width:80%;font-size:22px;text-align:center;text-shadow:0 0 6px #000,0 0 3px #000}
+#cineSay b{color:#7fe0b8}
+#cineSkip{position:absolute;right:18px;bottom:3vh;font-size:13px;opacity:.45}
+#cineBlack{position:absolute;inset:0;background:#000;opacity:1;transition:opacity .25s;pointer-events:none}
+#teaser{background:radial-gradient(ellipse at center,#1a0306 0%,#000 70%)}
+.tnose{width:34px;height:34px;border-radius:50%;background:#ff1a2a;box-shadow:0 0 30px 12px rgba(255,26,42,.6),0 0 90px 30px rgba(255,26,42,.25);margin:10px auto 18px;animation:tpulse 1.6s ease-in-out infinite}
+@keyframes tpulse{50%{transform:scale(1.15);box-shadow:0 0 40px 18px rgba(255,26,42,.75),0 0 120px 40px rgba(255,26,42,.3)}}
+.ttitle span{display:block;font-size:.45em;color:#c4142b;margin-top:6px}
 .small{font-size:13px;opacity:.6;margin-top:16px;max-width:600px}
 </style>
 </head>
@@ -213,16 +223,28 @@ input[type=range]{accent-color:#c4142b;width:180px}
 </div>
 
 <!-- Win -->
+<!-- Ending cutscene and teaser -->
+<div id="cine" class="hide"><div class="cbar top"></div><div class="cbar bot"></div><div id="cineSay" class="hide"></div><div id="cineSkip">Space or click to skip</div><div id="cineBlack"></div></div>
+<div id="teaser" class="screen hide">
+  <div class="sub" style="opacity:.6">Thank you for surviving <i>The 12 Frights of Xmas</i>.</div>
+  <div class="sub">Look for our next adventure...</div>
+  <div class="tnose"></div>
+  <h1 class="ttitle">Rotdolph<br><span>the Dread-Nosed Reindeer</span></h1>
+  <div class="sub"><i>The other reindeer never let him play. Now none of them are left.</i></div>
+  <div class="sub" style="opacity:.6">Coming next Christmas</div>
+  <button class="btn" id="bTeaserGo">Continue</button>
+</div>
+
 <div id="win" class="screen stripes hide">
   <div class="logo winlogo"><img src="img/logo.webp" alt="The 12 Frights of Xmas" width="760" height="695"></div>
   <h1>You <span class="red">Escaped</span></h1>
-  <div class="sub">Snow. Real snow. The last door of Peppermint House slams behind you and, for the first time in twelve nights, the song stops. Somewhere inside, a small plucked bird starts it up again, very quietly: <i>"On the first night of Christmas..."</i></div>
+  <div class="sub">The last door of Peppermint House slams behind you and, for the first time in twelve nights, the song stops. You escaped the house. But it didn&rsquo;t lead home. It led to the stables, and something in the ninth stall has been waiting a very long time.</div>
   <div class="sub" id="winStats"></div>
   <button class="btn tlbtn hide" id="bWinTL">💔 Night 12: True Love Version</button>
   <button class="btn" id="bWinTitle">Back to Title</button>
 </div>
 
 <script src="js/three.min.js"></script>
-<script src="js/game.js?v=16"></script>
+<script src="js/game.js?v=17"></script>
 </body>
 </html>

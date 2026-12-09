@@ -2424,9 +2424,8 @@ function win() {
   save.unlocked = 12; if (!save.done.includes(11)) save.done.push(11); save.won = true;
   save.tl = save.tl || []; if (G.tl && !save.tl.includes(11)) save.tl.push(11); writeSave();
   $('bWinTL').classList.toggle('hide', G.tl);
-  releasePointer(); stopNightAudio(); SFX.chime();
   $('winStats').textContent = `All twelve frights survived. Times caught along the way: ${G.stats.deaths}.`;
-  showScreen('win');
+  startCine();
 }
 function stopNightAudio() {
   if (!AU.ctx) return; const now = AU.ctx.currentTime;
@@ -2434,6 +2433,155 @@ function stopNightAudio() {
   AU.drone && AU.drone.gain.setTargetAtTime(0, now, 0.5);
   $('freeze').classList.add('hide');
 }
+
+
+/* ================================================================ the ending: the reindeer stables
+ The last door doesn't lead outside. It opens into the North Pole's reindeer stables: you look left
+ (Dasher, Dancer, Prancer, Vixen), look right (Comet, Cupid, Donner, Blitzen... and a ninth stall,
+ torn open), and when you look back, Rotdolph the Dread-Nosed Reindeer charges. Then a teaser for the
+ next game, and the win screen. Space, Esc or a click skips it. */
+const STABLE = { x: 400, z: 400 };
+const cine = { t: 0, g: null, deer: null, fired: new Set(), shake: 0 };
+function plankTex(base, dark) {
+  const { c, x } = cv(128, 128); x.fillStyle = base; x.fillRect(0, 0, 128, 128);
+  for (let i = 0; i < 8; i++) { x.fillStyle = dark; x.fillRect(0, i * 16, 128, 2); for (let k = 0; k < 6; k++) { x.globalAlpha = 0.25; x.fillRect(rnd(0, 128), i * 16 + rnd(3, 14), rnd(10, 40), 1); x.globalAlpha = 1; } }
+  const t = new T.CanvasTexture(c); t.wrapS = t.wrapT = T.RepeatWrapping; return t;
+}
+function strawTex() {
+  const { c, x } = cv(128, 128); x.fillStyle = '#4a3418'; x.fillRect(0, 0, 128, 128);
+  for (let i = 0; i < 260; i++) { x.strokeStyle = pick(['#a8843a', '#c9a24c', '#7a5a24', '#d8b860']); x.globalAlpha = rnd(0.4, 0.9); x.beginPath(); const a = rnd(0, 6.28), l = rnd(6, 18), px = rnd(0, 128), py = rnd(0, 128); x.moveTo(px, py); x.lineTo(px + Math.cos(a) * l, py + Math.sin(a) * l); x.stroke(); }
+  x.globalAlpha = 1; const t = new T.CanvasTexture(c); t.wrapS = t.wrapT = T.RepeatWrapping; return t;
+}
+function nameplate(text, scratched) {
+  const { c, x } = cv(256, 64); x.fillStyle = '#2a1a0e'; x.fillRect(0, 0, 256, 64); x.strokeStyle = '#c9a24c'; x.lineWidth = 4; x.strokeRect(4, 4, 248, 56);
+  x.fillStyle = '#e8c46a'; x.font = 'bold 34px Georgia, serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(text, 128, 34);
+  if (scratched) { x.strokeStyle = '#120806'; x.lineWidth = 5; for (let i = 0; i < 5; i++) { x.beginPath(); x.moveTo(30 + i * 8, 8); x.lineTo(200 + i * 10, 58); x.stroke(); } x.fillStyle = '#c4142b'; x.globalAlpha = 0.6; x.beginPath(); x.arc(200, 40, 14, 0, 7); x.fill(); }
+  return new T.Mesh(new T.PlaneGeometry(1.1, 0.28), new T.MeshLambertMaterial({ map: new T.CanvasTexture(c) }));
+}
+function reindeerModel() {
+  const g = new T.Group(), p = {}, fur = L(0x3a2418), dark = L(0x1c120c), bone = L(0xd8ccb0), ant = L(0x2a1a10);
+  const body = M(SPH(0.55, 16, 12), fur, 0, 1.4, 0, g); body.scale.set(0.85, 0.85, 1.9);
+  for (let i = 0; i < 26; i++) { const a = rnd(-1.2, 1.2), z = rnd(-0.9, 0.9); const f = M(CONE(0.05, rnd(0.18, 0.35), 4), dark, Math.sin(a) * 0.45, 1.4 + Math.cos(a) * 0.45, z, g); f.rotation.set(rnd(-0.6, 0.6), 0, -a); }
+  for (let i = 0; i < 6; i++) M(CONE(0.05, 0.22, 4), bone, 0, 1.92, -0.7 + i * 0.28, g);
+  for (const s of [-1, 1]) for (let i = 0; i < 4; i++) { const r = M(BOX(0.02, 0.5, 0.05), bone, s * 0.47, 1.32, -0.3 + i * 0.2, g); r.rotation.z = s * 0.25; }
+  p.legs = [];
+  for (const [lx, lz] of [[-0.3, 0.75], [0.3, 0.75], [-0.3, -0.75], [0.3, -0.75]]) {
+    const leg = new T.Group(); leg.position.set(lx, 1.2, lz); g.add(leg);
+    M(CYL(0.08, 0.05, 1.2, 6), fur, 0, -0.6, 0, leg); M(BOX(0.13, 0.1, 0.16), L(0x0a0a0a), 0, -1.17, 0.03, leg);
+    p.legs.push(leg);
+  }
+  const neck = M(CYL(0.16, 0.24, 0.9, 8), fur, 0, 1.9, 0.95, g); neck.rotation.x = 0.7;
+  const head = p.head = new T.Group(); head.position.set(0, 2.25, 1.35); g.add(head);
+  const skull = M(SPH(0.24, 14, 10), fur, 0, 0, 0, head); skull.scale.set(1, 1, 1.7);
+  M(BOX(0.26, 0.12, 0.3), bone, 0, -0.04, 0.33, head);
+  const jaw = p.jaw = new T.Group(); jaw.position.set(0, -0.12, 0.1); head.add(jaw);
+  M(BOX(0.22, 0.06, 0.45), fur, 0, -0.03, 0.2, jaw);
+  for (let i = 0; i < 7; i++) { const tz = 0.05 + i * 0.06; for (const s of [-1, 1]) { M(CONE(0.018, 0.08, 4), bone, s * 0.09, 0.03, tz, jaw); const up = M(CONE(0.02, 0.1, 4), bone, s * 0.1, -0.12, 0.2 + i * 0.045, head); up.rotation.x = Math.PI; } }
+  const nose = p.nose = M(SPH(0.12, 14, 10), BM(0xff1a2a), 0, -0.02, 0.52, head);
+  const glow = p.glow = new T.Sprite(new T.SpriteMaterial({ map: glowTex('rgba(255,30,40,0.95)'), blending: T.AdditiveBlending, depthWrite: false, transparent: true })); glow.scale.set(1.6, 1.6, 1); nose.add(glow);
+  for (const s of [-1, 1]) {
+    M(SPH(0.05, 8, 6), BM(0xfff0c0), s * 0.15, 0.08, 0.22, head); M(SPH(0.022, 6, 4), BM(0xff0010), s * 0.165, 0.08, 0.26, head);
+    M(CONE(0.06, 0.2, 5), fur, s * 0.2, 0.16, -0.05, head).rotation.z = -s * 1.1;
+    // jagged antlers, wrapped in broken Christmas lights
+    let x = s * 0.1, y = 0.18, z = -0.05;
+    for (let k = 0; k < 4; k++) {
+      const len = 0.55 - k * 0.06, a = s * (0.5 + k * 0.15), b = -0.2 - k * 0.1;
+      const seg = M(CYL(0.035 - k * 0.006, 0.045 - k * 0.006, len, 5), ant, 0, 0, 0, head);
+      const nx = x + Math.sin(a) * len, ny = y + Math.cos(a) * len * 0.9, nz = z + b * len;
+      seg.position.set((x + nx) / 2, (y + ny) / 2, (z + nz) / 2); seg.rotation.set(b, 0, -a);
+      const tine = M(CONE(0.025, 0.25, 4), ant, nx, ny + 0.08, nz + 0.05, head); tine.rotation.set(0.5, 0, -s * 0.3);
+      M(SPH(0.03, 6, 4), BM(pick([0xff3030, 0x30ff60, 0x3070ff, 0xffd040])), nx, ny - 0.03, nz, head);
+      x = nx; y = ny; z = nz;
+    }
+  }
+  return { g, p };
+}
+function buildStable() {
+  const g = new T.Group(); g.position.set(STABLE.x, 0, STABLE.z);
+  const wallM = new T.MeshLambertMaterial({ map: plankTex('#4a2c1a', '#1e1008') }); wallM.map.repeat.set(4, 1.5);
+  const floorM = new T.MeshLambertMaterial({ map: strawTex() }); floorM.map.repeat.set(5, 6);
+  const wood = L(0x5a3620), dark = L(0x2a170c);
+  const fl = M(new T.PlaneGeometry(14, 18), floorM, 0, 0, -6, g); fl.rotation.x = -Math.PI / 2;
+  const ce = M(new T.PlaneGeometry(14, 18), dark, 0, 4.2, -6, g); ce.rotation.x = Math.PI / 2;
+  for (const [x, z, ry, w] of [[-6.5, -6, Math.PI / 2, 18], [6.5, -6, -Math.PI / 2, 18], [0, -14, 0, 14], [0, 2.5, Math.PI, 14]]) { const w2 = M(new T.PlaneGeometry(w, 4.2), wallM, x, 2.1, z, g); w2.rotation.y = ry; }
+  for (let z = 1; z > -14; z -= 3) M(BOX(13, 0.25, 0.3), dark, 0, 3.9, z, g);
+  // stalls: four on the left, four plus the ninth on the right
+  const stalls = [[-1, 0.4, 'DASHER'], [-1, -2.2, 'DANCER'], [-1, -4.8, 'PRANCER'], [-1, -7.4, 'VIXEN'], [1, -2.2, 'COMET'], [1, -4.8, 'CUPID'], [1, -7.4, 'DONNER'], [1, -10, 'BLITZEN'], [1, 0.4, 'ROTDOLPH']];
+  stalls.forEach(([sd, z, name]) => {
+    const ninth = name === 'ROTDOLPH', fx = sd * 3.6;
+    for (const dz of [-1.3, 1.3]) M(BOX(2.9, 1.5, 0.12), wood, sd * 5.05, 0.75, z + dz, g);
+    const post = M(BOX(0.18, 2.6, 0.18), wood, fx, 1.3, z - 1.3, g);
+    const gate = M(BOX(0.1, 1.1, 2.3), wood, fx, 0.6, z, g);
+    if (ninth) { gate.position.set(fx - sd * 1.3, 0.08, z + 0.5); gate.rotation.set(0.15, 0.6, sd * Math.PI / 2); }
+    else gate.rotation.y = sd * rnd(0.05, 0.4);
+    const np = nameplate(name, ninth); np.position.set(fx - sd * 0.08, 1.85, z); np.rotation.y = -sd * Math.PI / 2; g.add(np);
+    // a snapped chain on the back wall
+    for (let i = 0; i < 5; i++) M(new T.TorusGeometry(0.06, 0.015, 4, 8), L(0x6a6a6a), sd * 6.35, 1.6 - i * 0.12, z + (i % 2) * 0.03, g).rotation.y = i % 2 ? Math.PI / 2 : 0;
+    for (let i = 0; i < 4; i++) { const h = M(BOX(rnd(0.6, 1.1), 0.08, rnd(0.6, 1)), L(0xb8943c), sd * rnd(4.2, 5.8), 0.04, z + rnd(-0.8, 0.8), g); h.rotation.y = rnd(0, 3); }
+    if (ninth) { // claw marks and blood on the wall of the ninth stall
+      for (let i = 0; i < 4; i++) { const cl = M(BOX(0.02, 1.1, 0.05), BM(0x0a0404), sd * 6.4, 1.9, z - 0.4 + i * 0.18, g); cl.rotation.x = 0.35; }
+      const bl = M(new T.CircleGeometry(0.5, 12), BM(0x5a0610), sd * 4.8, 0.02, z + 0.2, g); bl.rotation.x = -Math.PI / 2;
+    }
+  });
+  for (let i = 0; i < 4; i++) M(BOX(1.2, 0.7, 0.8), L(0xb8943c), rnd(-1.5, 1.5) > 0 ? 1.6 : -1.6, 0.35, -12.8 + rnd(-0.3, 0.3), g);
+  const lanterns = [[-2.4, 2.9, -3], [2.4, 2.9, -8.5], [0, 3.1, -12.5]].map(([x, y, z]) => {
+    M(CYL(0.01, 0.01, 1, 4), L(0x222222), x, y + 0.6, z, g); M(BOX(0.2, 0.28, 0.2), dark, x, y, z, g);
+    const s = new T.Sprite(new T.SpriteMaterial({ map: glowTex('rgba(255,170,80,0.8)'), blending: T.AdditiveBlending, depthWrite: false, transparent: true })); s.scale.set(0.9, 0.9, 1); s.position.set(x, y, z); g.add(s);
+    return { x: STABLE.x + x, y, z: STABLE.z + z };
+  });
+  const deer = reindeerModel(); deer.g.position.set(0, 0, -5); deer.g.visible = false; g.add(deer.g);
+  scene.add(g);
+  return { g, deer, lanterns };
+}
+const ease = k => k * k * (3 - 2 * k);
+const CINE_YAW = [[0, 0], [2.2, 0], [3.5, 1.15], [5.2, 1.15], [6.9, -1.2], [8.6, -1.2], [9.7, 0]];
+function cineYaw(t) {
+  for (let i = 1; i < CINE_YAW.length; i++) { const [t0, a] = CINE_YAW[i - 1], [t1, b] = CINE_YAW[i]; if (t <= t1) return a + (b - a) * ease(Math.min(1, Math.max(0, (t - t0) / (t1 - t0)))); }
+  return 0;
+}
+function cineSay(text, who = 'You') { const el = $('cineSay'); el.innerHTML = text ? (who ? `<b>${who}:</b> ` : '') + text : ''; el.classList.toggle('hide', !text); }
+function startCine() {
+  G.state = 'cine'; releasePointer(); stopNightAudio();
+  if (!cine.g) { const b = buildStable(); cine.g = b.g; cine.deer = b.deer; cine.lanterns = b.lanterns; }
+  cine.t = 0; cine.hold = false; cine.fired = new Set(); cine.shake = 0; cine.deer.g.visible = false; cine.deer.g.position.set(0, 0, -5); cine.deer.p.head.rotation.x = 0; cine.deer.p.jaw.rotation.x = 0;
+  ['hud', 'touch'].forEach(id => $(id).classList.add('hide'));
+  $('cine').classList.remove('hide'); $('cineBlack').style.transition = ''; $('cineBlack').style.opacity = 1; cineSay('');
+  showScreen(null);
+  runFx.lights.forEach((l, i) => { if (i < 3) { const L0 = cine.lanterns[i]; l.position.set(L0.x, L0.y - 0.2, L0.z); l.color.setHex(0xffa860); l.distance = 11; l.intensity = 1.4; } else { l.color.setHex(0xff1020); l.distance = 4.5; l.intensity = 0; } });
+}
+function updateCine(dt) {
+  const t = cine.t += dt, once = (k, at, fn) => { if (t >= at && !cine.fired.has(k)) { cine.fired.add(k); fn(); } };
+  $('cineBlack').style.opacity = t < 1 ? 1 - t : t >= 11.2 ? 1 : 0;
+  const yaw = cineYaw(t), bob = Math.sin(t * 1.6) * 0.02;
+  camera.position.set(STABLE.x + rnd(-1, 1) * cine.shake, 1.6 + bob + rnd(-1, 1) * cine.shake, STABLE.z + 1.2);
+  camera.rotation.set(-0.04 + rnd(-1, 1) * cine.shake * 0.5, yaw, rnd(-1, 1) * cine.shake * 0.4);
+  flash.intensity = 1.8;
+  runFx.lights.forEach((l, i) => { if (i < 3) l.intensity = 1.3 + Math.random() * 0.25; });
+  const d = cine.deer, nl = runFx.lights[3];
+  once('a', 0.4, () => cineSay('It\'s open. I\'m finally out of-'));
+  once('b', 2.0, () => cineSay('...wait. This isn\'t outside.'));
+  once('c', 3.6, () => cineSay('Dasher. Dancer. Prancer. Vixen. The stalls are empty. The chains are snapped.'));
+  once('d', 7.0, () => { cineSay('Comet. Cupid. Donner. Blitzen... and a ninth stall?'); SFX.jingle({ vol: 0.5, pan: -0.7 }); });
+  once('e', 8.6, () => { cineSay('There are only supposed to be eight...'); d.g.visible = true; });
+  once('f', 9.9, () => { cineSay(''); tone(55, 1.6, { to: 40, type: 'sawtooth', vol: 0.35, lp: 400 }); noise(1.4, { ft: 'lowpass', f: 250, vol: 0.25 }); });
+  // the nose lights up in the dark as you turn back
+  if (d.g.visible) { const k = Math.min(1, Math.max(0, (t - 9.2) / 0.6)); nl.position.set(STABLE.x + d.g.position.x, 2.2, STABLE.z + d.g.position.z + 1.8); nl.intensity = k * (0.9 + Math.sin(t * 9) * 0.2); d.p.glow.material.opacity = 0.4 + k * 0.6; d.p.head.rotation.x = Math.sin(t * 2) * 0.06; }
+  once('g', 10.7, () => { SFX.scream(); flashRed(0.7); });
+  if (t > 10.7 && t < 11.2) { // the charge
+    const k = (t - 10.7) / 0.5; d.g.position.z = -5 + ease(k) * 4.3; d.g.position.y = -0.7 * ease(k); d.p.jaw.rotation.x = 0.7 * k; d.p.head.rotation.x = 0.15 * k;
+    d.p.legs.forEach((l, i) => { l.rotation.x = Math.sin(t * 30 + i * 1.6) * 0.7; }); cine.shake = 0.04 + 0.08 * k;
+  }
+  once('h', 11.2, () => { $('cineBlack').style.transition = 'none'; $('cineBlack').style.opacity = 1; cine.shake = 0; nl.intensity = 0; });
+  if (t > 11.2) $('cineBlack').style.opacity = 1;
+  once('i', 12.4, endCine);
+}
+function endCine() {
+  if (G.state !== 'cine') return;
+  G.state = 'win'; $('cine').classList.add('hide'); $('cineBlack').style.opacity = 1; cineSay('');
+  runFx.lights.forEach(l => { l.intensity = 0; l.distance = 13; });
+  showScreen('teaser');
+}
+function skipCine() { if (G.state === 'cine') endCine(); }
 
 /* ================================================================ jumpscare + death */
 function jumpscare(m) {
@@ -2495,7 +2643,7 @@ function updateHud(dt) {
   else pr.classList.add('hide');
 }
 function showScreen(id) {
-  ['title', 'intro', 'pause', 'settings', 'dead', 'dawn', 'win'].forEach(s => $(s).classList.toggle('hide', s !== id));
+  ['title', 'intro', 'pause', 'settings', 'dead', 'dawn', 'win', 'teaser'].forEach(s => $(s).classList.toggle('hide', s !== id));
   if (id && id !== 'pause') { $('hud').classList.add('hide'); $('touch').classList.add('hide'); }
 }
 function showIntro(n, tl) {
@@ -2552,6 +2700,8 @@ $('bDeadQuit').onclick = toTitle;
 $('bNext').onclick = () => showIntro(G.night + 1);
 $('bDawnQuit').onclick = toTitle;
 $('bWinTitle').onclick = toTitle;
+$('bTeaserGo').onclick = () => { showScreen('win'); SFX.chime(); };
+$('cine').addEventListener('click', skipCine);
 
 /* ---------- settings + cheat codes */
 const cheat = { god: false, light: false, stam: false, sens: 1 };
@@ -2658,6 +2808,7 @@ function useHide() { if (P.hidden) unhide(); else { const w = nearWardrobe(); if
 window.addEventListener('keydown', e => {
   if (e.target && e.target.tagName === 'INPUT') { if (e.code === 'Enter') enterCode(); return; }
   keys[e.code] = true;
+  if (G.state === 'cine' && ['Space', 'Escape', 'Enter'].includes(e.code)) { e.preventDefault(); skipCine(); return; }
   if (['Space', 'ArrowUp', 'ArrowDown'].includes(e.code)) e.preventDefault();
   if (e.code === 'KeyM') setSound(!AU.on);
   if (G.state === 'play') {
@@ -2728,6 +2879,8 @@ function frame(now) {
     updateHud(dt);
   } else if (G.state === 'jump') {
     updateJump(dt);
+  } else if (G.state === 'cine') {
+    if (!cine.hold) updateCine(dt);
   } else if (G.state === 'title' || G.state === 'intro' || G.state === 'dawn' || G.state === 'win') {
     // slow drift through the house behind the menus
     titleT += dt * 0.05;
@@ -2744,5 +2897,5 @@ buildHouse();
 buildTitle();
 showScreen('title');
 requestAnimationFrame(frame);
-window.FX = { save: () => save, story: () => G.story, placeGlobes: () => placeGlobes(), takeGlobes: () => takeGlobes(), revealKing: () => revealKing(), throwGlobe: () => throwGlobe(), sim: (steps, dt = 0.05) => { for (let i = 0; i < steps && G.state === 'play'; i++) { G.danger = 0; flowT -= dt; if (flowT <= 0) { flowT = 0.25; computeFlow(P.x, P.z); } campCheck(dt); updateRun(dt); updateThrown(dt); G.blackout = Math.max(0, (G.blackout || 0) - dt); G.kingRage = Math.max(0, (G.kingRage || 0) - dt); for (const m of G.monsters) updateMonster(m, dt); adaptTick(dt); } }, cam: camera, G, P, NIGHTS, RUN, lvl, adaptAdd, useHide, wardrobes, startRun, enterRun, zoneOf, nav: { pathTo, moveBody, los, WALK, tc, wc }, startNight, showIntro, setTime: t => { G.time = t; }, grid: () => grid, monsters: () => G.monsters };
+window.FX = { save: () => save, story: () => G.story, placeGlobes: () => placeGlobes(), win: () => win(), skipCine: () => skipCine(), cineAt: t => { cine.hold = true; cine.t = t - 0.02; updateCine(0.02); }, takeGlobes: () => takeGlobes(), revealKing: () => revealKing(), throwGlobe: () => throwGlobe(), sim: (steps, dt = 0.05) => { for (let i = 0; i < steps && G.state === 'play'; i++) { G.danger = 0; flowT -= dt; if (flowT <= 0) { flowT = 0.25; computeFlow(P.x, P.z); } campCheck(dt); updateRun(dt); updateThrown(dt); G.blackout = Math.max(0, (G.blackout || 0) - dt); G.kingRage = Math.max(0, (G.kingRage || 0) - dt); for (const m of G.monsters) updateMonster(m, dt); adaptTick(dt); } }, cam: camera, G, P, NIGHTS, RUN, lvl, adaptAdd, useHide, wardrobes, startRun, enterRun, zoneOf, nav: { pathTo, moveBody, los, WALK, tc, wc }, startNight, showIntro, setTime: t => { G.time = t; }, grid: () => grid, monsters: () => G.monsters };
 })();

@@ -99,3 +99,6 @@ A small map in the top-right corner fills in each room as you walk into it, with
 
 ## Night 7 snow globes
 Once the Snow King is revealed, the three snow globes on the mantel can be taken back (E). Throw one with G (Globe on touch screens): when it shatters, every snowman and the Snow King freeze for 10 seconds. You can throw all three.
+
+## The ending: the reindeer stables
+Reaching the exit at the end of the escape run starts a cutscene. The last door opens into the North Pole's reindeer stables, not outside. You look left (Dasher, Dancer, Prancer, Vixen: empty stalls, snapped chains), look right (Comet, Cupid, Donner, Blitzen... and a ninth stall, torn open, with ROTDOLPH scratched out on its nameplate), and when you look back, Rotdolph the Dread-Nosed Reindeer charges. Hard cut to black, then a teaser for the next game ("Rotdolph the Dread-Nosed Reindeer: coming next Christmas"), then the win screen. Space, Esc, Enter or a click skips it. Code: `startCine` / `updateCine` in `js/game.js`; the stables are built at (400, 400), far from the house.
