@@ -31,7 +31,7 @@ Everything is plain JS in one file, `12-frights-of-xmas/js/game.js` (about 2,900
 - **Test hooks:** `window.FX` (`startNight`, `sim(steps)` to run the game headless, `win`, `cineAt(t)`, `nav`, `monsters`...).
 
 ## How the owner works (follow this)
-- The owner is Courtnee (Mr. Morris), a teacher; students play these games. Use plain language, short answers, no jargon.
+- The owner is a teacher; students play these games. Use plain language, short answers, no jargon.
 - After building something: commit, push the session branch, and ask. The owner says **"merge it"**. Then open a pull request and squash-merge it with `gh api` (`PUT repos/Morrfish/PassionsPathways/pulls/N/merge -f merge_method=squash`; retry on "Base branch was modified"; if "merge conflicts", merge `origin/main` into the branch first).
 - The owner always asks **"is it live yet?"**: watch the "pages build and deployment" run for the merge commit (about 8 minutes) and say when it is live. Bump the cache buster (`game.js?v=N` in `index.html`) on every game change so browsers load the new version.
 - When the owner asks "is night X too hard?", answer with numbers (speeds vs the player's walk 3.0 and sprint 5.4), what makes it feel unfair, and 1 to 3 concrete fixes, then ask.
