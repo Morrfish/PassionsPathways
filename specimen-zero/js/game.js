@@ -17,6 +17,25 @@
   let save = loadSave();
   function store() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) { } }
 
+  // ------------------------------------------------------------------ settings (kept apart from the save, so New Game doesn't reset them)
+  const SET_KEY = 'specimen-zero-settings';
+  const BIND_DEF = { up: 'KeyW', down: 'KeyS', left: 'KeyA', right: 'KeyD', jump: 'Space', sprint: 'ShiftLeft', action: 'KeyF', grab: 'KeyC', interact: 'KeyE', formNext: 'KeyQ', formPrev: 'KeyZ', blobForm: 'KeyR', view: 'KeyV', split: 'KeyX', photo: 'KeyO', journal: 'Tab', guide: 'KeyG', mute: 'KeyM' };
+  const BIND_NAMES = { up: 'Move forward', down: 'Move back', left: 'Move left', right: 'Move right', jump: 'Jump / climb off', sprint: 'Sprint', action: 'Form action', grab: 'Tentacle grab (hold)', interact: 'Interact / recreate', formNext: 'Next form', formPrev: 'Previous form', blobForm: 'Back to blob', view: '1st / 3rd person', split: 'Split / merge', photo: 'Photo mode', journal: 'DNA journal', guide: 'Guide arrow on/off', mute: 'Sound on/off' };
+  const SET_DEF = { vol: 0.8, mute: false, diffMode: 'normal', guide: true, shake: true, fps: false, quality: 'high', fov: 62, sens: 1, invY: false, padSens: 1, padInvY: false, rumble: true };
+  function loadSet() { let s = {}; try { s = JSON.parse(localStorage.getItem(SET_KEY) || '{}') || {}; } catch (e) { } const o = Object.assign({}, SET_DEF, s); o.binds = Object.assign({}, BIND_DEF, s.binds || {}); return o; }
+  let SET = loadSet();
+  const B = () => SET.binds;
+  function storeSet() { try { localStorage.setItem(SET_KEY, JSON.stringify(SET)); } catch (e) { } }
+  function keyName(c) {
+    if (!c) return '—';
+    const m = { Space: 'Space', ShiftLeft: 'L-Shift', ShiftRight: 'R-Shift', ControlLeft: 'L-Ctrl', ControlRight: 'R-Ctrl', AltLeft: 'L-Alt', AltRight: 'R-Alt', Tab: 'Tab', Enter: 'Enter', Backspace: 'Backspace', CapsLock: 'Caps', ArrowUp: '↑', ArrowDown: '↓', ArrowLeft: '←', ArrowRight: '→', Escape: 'Esc', Slash: '/', Backslash: '\\', Comma: ',', Period: '.', Semicolon: ';', Quote: "'", BracketLeft: '[', BracketRight: ']', Minus: '-', Equal: '=', Backquote: '`' };
+    if (m[c]) return m[c];
+    if (c.startsWith('Key')) return c.slice(3);
+    if (c.startsWith('Digit')) return c.slice(5);
+    if (c.startsWith('Numpad')) return 'Num ' + c.slice(6);
+    return c;
+  }
+
   // ------------------------------------------------------------------ three setup
   const renderer = new THREE.WebGLRenderer({ antialias: true, logarithmicDepthBuffer: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
@@ -140,20 +159,19 @@
     const c = new THREE.Mesh(new THREE.ShapeGeometry(sh), arrowMat); c.rotation.x = Math.PI / 2; c.renderOrder = 5; arrow.add(c);
   }
   scene.add(arrow);
-  let guideOn = true;
   const strands = SYMBIOTE.strandPool(scene, webMat, 40); let strandIdx = 0;
 
   const exitRingMat = new THREE.MeshBasicMaterial({ color: 0xff4a4a });
   const beamMat = new THREE.MeshBasicMaterial({ color: 0x7affa0, transparent: true, opacity: 0.25, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending });
 
   // ------------------------------------------------------------------ audio
-  let AC = null, master = null, muted = false;
+  let AC = null, master = null;
   function audio() {
-    if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); master = AC.createGain(); master.gain.value = 0.35; master.connect(AC.destination); } catch (e) { } }
+    if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); master = AC.createGain(); master.gain.value = 0.35 * SET.vol; master.connect(AC.destination); } catch (e) { } }
     if (AC && AC.state === 'suspended') AC.resume();
   }
   function tone(type, f0, f1, dur, vol = 0.3, delay = 0) {
-    if (!AC || muted) return;
+    if (!AC || SET.mute) return;
     const t = AC.currentTime + delay, o = AC.createOscillator(), g = AC.createGain();
     o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + dur);
     g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
@@ -161,7 +179,7 @@
   }
   let noiseBuf = null;
   function noise(dur, f0, f1, vol = 0.3) {
-    if (!AC || muted) return;
+    if (!AC || SET.mute) return;
     if (!noiseBuf) { noiseBuf = AC.createBuffer(1, AC.sampleRate, AC.sampleRate); const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
     const t = AC.currentTime, s = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain();
     s.buffer = noiseBuf; f.type = 'bandpass'; f.Q.value = 3; f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(f1, t + dur);
@@ -238,7 +256,12 @@
   const canEat = sz => sz <= blob.size * eatMul();
   const speedBase = () => 6 * Math.pow(blob.size, 0.75);
   const DIFF0 = { grow: 1, pred: 1, chase: 1.15, dmg: 1, flee: 1 };
-  const diff = () => (G.L && G.L.diff) || DIFF0;
+  const DIFF_MODES = {
+    easy: d => ({ grow: lerp(d.grow, 1, 0.6) * 1.1, pred: lerp(d.pred, 1, 0.6) * 0.8, chase: Math.min(d.chase, 1.1), dmg: lerp(d.dmg, 1, 0.6) * 0.6, flee: lerp(d.flee, 1, 0.6) }),
+    normal: d => d,
+    hard: d => ({ grow: d.grow * 0.9, pred: d.pred * 1.25, chase: d.chase * 1.08, dmg: d.dmg * 1.25, flee: d.flee * 1.1 }),
+  };
+  const diff = () => (DIFF_MODES[SET.diffMode] || DIFF_MODES.normal)((G.L && G.L.diff) || DIFF0);
   function fmt(m) {
     if (m < 0.01) return (m * 1000).toFixed(1) + ' mm';
     if (m < 1) return (m * 100).toFixed(m < 0.1 ? 1 : 0) + ' cm';
@@ -1192,29 +1215,36 @@
     audio();
     if (e.repeat) { keys[e.code] = true; return; }
     keys[e.code] = true;
+    if (G.rebind) { // waiting for a key in Settings → Controls
+      e.preventDefault(); keys[e.code] = false;
+      if (e.code !== 'Escape' && e.code !== 'KeyP' && !/^Digit[1-5]$/.test(e.code)) setBind(G.rebind, e.code);
+      G.rebind = null; renderSettings(); return;
+    }
+    const b = B();
     if (G.state === 'play') {
-      if (e.code === 'Space') blob.jumpBuf = 0.15;
-      if (e.code === 'KeyQ') cycleForm(1);
-      if (e.code === 'KeyZ') cycleForm(-1);
-      if (e.code === 'KeyR') setForm(null);
+      if (e.code === b.jump) blob.jumpBuf = 0.15;
+      if (e.code === b.formNext) cycleForm(1);
+      if (e.code === b.formPrev) cycleForm(-1);
+      if (e.code === b.blobForm) setForm(null);
       if (e.code === 'Digit1') quickAbility('flight');
       if (e.code === 'Digit2') quickAbility('leap');
       if (e.code === 'Digit3') quickAbility('dash');
       if (e.code === 'Digit4') quickAbility('cling');
       if (e.code === 'Digit5') quickAbility('brute');
-      if (e.code === 'KeyE') interact();
-      if (e.code === 'KeyV') toggleView();
-      if (e.code === 'KeyF') formAction();
-      if (e.code === 'KeyX') splitBlob();
-      if (e.code === 'KeyO') enterPhoto();
-      if (e.code === 'KeyC') grabStart();
+      if (e.code === b.interact) interact();
+      if (e.code === b.view) toggleView();
+      if (e.code === b.action) formAction();
+      if (e.code === b.split) splitBlob();
+      if (e.code === b.photo) enterPhoto();
+      if (e.code === b.grab) grabStart();
       if (e.code === 'Slash' && G.twoP) withBody(P2(), formAction);
       if ((e.code === 'Enter' || e.code === 'NumpadEnter') && G.twoP) P2().jumpBuf = 0.15;
-      if (e.code === 'KeyG') { guideOn = !guideOn; toast(guideOn ? 'Guide arrow on' : 'Guide arrow off', 'info', 1.5); }
-      if (e.code === 'KeyM') { muted = !muted; toast(muted ? 'Sound off' : 'Sound on', 'info', 1.5); }
-      if (e.code === 'Tab') openJournal('play');
+      if (e.code === b.guide) { SET.guide = !SET.guide; storeSet(); toast(SET.guide ? 'Guide arrow on' : 'Guide arrow off', 'info', 1.5); }
+      if (e.code === b.mute) { SET.mute = !SET.mute; storeSet(); toast(SET.mute ? 'Sound off' : 'Sound on', 'info', 1.5); }
+      if (e.code === b.journal) openJournal('play');
       if (e.code === 'Escape' || e.code === 'KeyP') pause();
-    } else if (G.state === 'journal' && (e.code === 'Tab' || e.code === 'Escape')) closeJournal();
+    } else if (G.state === 'journal' && (e.code === B().journal || e.code === 'Tab' || e.code === 'Escape')) closeJournal();
+    else if (G.state === 'settings' && e.code === 'Escape') closeSettings();
     else if (G.state === 'style' && e.code === 'Escape') closeStyle();
     else if (G.state === 'photo') {
       if (e.code === 'KeyO' || e.code === 'Escape') exitPhoto();
@@ -1225,7 +1255,7 @@
     else if (G.state === 'pause' && (e.code === 'Escape' || e.code === 'KeyP')) resume();
     else if (G.state === 'card' && (e.code === 'Enter' || e.code === 'Space')) $('cardBtn').click();
   });
-  addEventListener('keyup', e => { keys[e.code] = false; if (e.code === 'KeyC' && G.state === 'play') grabEnd(); });
+  addEventListener('keyup', e => { keys[e.code] = false; if (e.code === B().grab && G.state === 'play') grabEnd(); });
   addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
   const cv = renderer.domElement;
   cv.addEventListener('contextmenu', e => e.preventDefault());
@@ -1241,7 +1271,7 @@
   addEventListener('mouseup', e => { dragging = false; if (e.button === 2 && G.state === 'play') grabEnd(); });
   addEventListener('mousemove', e => {
     if (G.state !== 'play' && G.state !== 'photo') return;
-    if (pointerLocked || dragging) { const c = G.ctl.cam; c.yaw -= e.movementX * 0.0026; c.pitch = clamp(c.pitch + e.movementY * 0.0022, G.view === 'first' ? -1.3 : -0.25, 1.3); }
+    if (pointerLocked || dragging) { const c = G.ctl.cam; c.yaw -= e.movementX * 0.0026 * SET.sens; c.pitch = clamp(c.pitch + e.movementY * 0.0022 * SET.sens * (SET.invY ? -1 : 1), G.view === 'first' ? -1.3 : -0.25, 1.3); }
   });
   cv.addEventListener('wheel', e => { e.preventDefault(); cam.zoom = clamp(cam.zoom * (1 + e.deltaY * 0.001), 0.45, 3); }, { passive: false });
   document.addEventListener('pointerlockchange', () => {
@@ -1398,13 +1428,16 @@
   function readInput() {
     const I = { ix: 0, iz: 0, sprint: false, jumpHeld: false, turn: 0, tilt: 0 };
     if (blob.ctrl === 'p1') {
-      if (keys.KeyW) I.iz -= 1; if (keys.KeyS) I.iz += 1; if (keys.KeyA) I.ix -= 1; if (keys.KeyD) I.ix += 1;
-      I.sprint = !!(keys.ShiftLeft || (!G.twoP && keys.ShiftRight)); I.jumpHeld = !!keys.Space;
+      const b = B();
+      if (keys[b.up]) I.iz -= 1; if (keys[b.down]) I.iz += 1; if (keys[b.left]) I.ix -= 1; if (keys[b.right]) I.ix += 1;
+      I.sprint = !!(keys[b.sprint] || (!G.twoP && b.sprint === 'ShiftLeft' && keys.ShiftRight)); I.jumpHeld = !!keys[b.jump];
       if (!G.twoP) { I.turn = (keys.ArrowLeft ? 1 : 0) - (keys.ArrowRight ? 1 : 0); I.tilt = (keys.ArrowDown ? 1 : 0) - (keys.ArrowUp ? 1 : 0); }
+      padInput(0, I);
     } else if (blob.ctrl === 'p2') {
       if (keys.ArrowUp) I.iz -= 1; if (keys.ArrowDown) I.iz += 1;
       I.turn = (keys.ArrowLeft ? 1 : 0) - (keys.ArrowRight ? 1 : 0);
       I.sprint = !!keys.ShiftRight; I.jumpHeld = !!(keys.Enter || keys.NumpadEnter);
+      padInput(1, I);
     }
     return I;
   }
@@ -1414,7 +1447,7 @@
     const I = readInput();
     let ix = 0, iz = 0;
     if (blob.stun <= 0 && !locked) { ix = I.ix; iz = I.iz; }
-    const il = Math.hypot(ix, iz); if (il > 0) { ix /= il; iz /= il; }
+    const il = Math.hypot(ix, iz); if (il > 1) { ix /= il; iz /= il; } // a controller stick can walk slowly
     // camera-relative
     const fx = -Math.sin(cam.yaw), fz = -Math.cos(cam.yaw), rx = Math.cos(cam.yaw), rz = -Math.sin(cam.yaw);
     const dx = rx * ix + fx * -iz, dz = rz * ix + fz * -iz;
@@ -1671,12 +1704,12 @@
   }
   // camera shake + FOV punch (eating juice)
   function applyShake(p, s) {
-    if (G.shake > 0.001) p.add(_sh.set(rand(-1, 1), rand(-1, 1), rand(-1, 1)).multiplyScalar(G.shake * s * 0.12));
+    if (G.shake > 0.001 && SET.shake) p.add(_sh.set(rand(-1, 1), rand(-1, 1), rand(-1, 1)).multiplyScalar(G.shake * s * 0.12));
   }
   const _sh = new V3();
   function cameraCommon(s, fp) {
     _t.set(blob.pos.x, blob.pos.y + s * 0.55, blob.pos.z);
-    const fov = 62 + (G.punch || 0) * 9 + (fp ? 8 : 0);
+    const fov = SET.fov + (SET.shake ? G.punch || 0 : 0) * 9 + (fp ? 8 : 0);
     if (Math.abs(camera.fov - fov) > 0.01) camera.fov = fov;
     const env = G.W.env;
     const far = env.fog[1] + (env.fogScale ? s * env.fogScale : 0);
@@ -1717,7 +1750,7 @@
       }
     }
     const t = G.guideTarget;
-    if (!guideOn || !t || G.state !== 'play') { arrow.visible = false; return; }
+    if (!SET.guide || !t || G.state !== 'play') { arrow.visible = false; return; }
     const dx = t.p.x - blob.pos.x, dz = t.p.z - blob.pos.z, d = Math.hypot(dx, dz);
     arrow.visible = d > blob.size * 1.8;
     const s = blob.size;
@@ -1836,7 +1869,7 @@
   }
 
   // ------------------------------------------------------------------ screens
-  function show(id) { for (const s of ['title', 'card', 'pause', 'journal', 'ending', 'style']) $(s).classList.toggle('hide', s !== id); $('hud').classList.toggle('hide', !(id === null || id === 'pause' || id === 'journal' || id === 'style')); }
+  function show(id) { for (const s of ['title', 'card', 'pause', 'journal', 'ending', 'style', 'settings']) $(s).classList.toggle('hide', s !== id); $('hud').classList.toggle('hide', !(id === null || id === 'pause' || id === 'journal' || (id === 'style' && G.sFrom !== 'title') || (id === 'settings' && G.setFrom !== 'title'))); }
   function showIntro() {
     G.state = 'card'; releasePointer();
     const L = G.L;
@@ -1848,8 +1881,11 @@
     show('card');
   }
   function controlsHTML() {
-    return `<div class="ctrls"><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> move</span><span><kbd>Mouse</kbd> turn &amp; look (locks when you play)</span><span><kbd>←</kbd><kbd>→</kbd> turn &amp; face · <kbd>↑</kbd><kbd>↓</kbd> tilt camera</span><span><kbd>Space</kbd> jump · walk into walls to climb</span><span><kbd>Shift</kbd> sprint</span><span><kbd>F</kbd> / <kbd>Click</kbd> form action · <kbd>Right-click</kbd> / <kbd>C</kbd> tentacle grab &amp; swing</span><span><kbd>V</kbd> 1st / 3rd person · <kbd>X</kbd> split · <kbd>O</kbd> photo mode</span><span><kbd>Q</kbd>/<kbd>Z</kbd> change form · <kbd>1</kbd>–<kbd>5</kbd> ability forms · <kbd>R</kbd> blob</span><span><kbd>Tab</kbd> DNA journal · <kbd>G</kbd> guide arrow · <kbd>Esc</kbd> pause</span></div>`;
+    const b = B(), K = c => `<kbd>${keyName(b[c])}</kbd>`;
+    if (padRecent()) return `<div class="ctrls">${PAD_HELP.map(([k, t]) => `<span><kbd>${k}</kbd> ${t}</span>`).join('')}</div>`;
+    return `<div class="ctrls"><span>${K('up')}${K('left')}${K('down')}${K('right')} move</span><span><kbd>Mouse</kbd> turn &amp; look (locks when you play)</span><span><kbd>←</kbd><kbd>→</kbd> turn &amp; face · <kbd>↑</kbd><kbd>↓</kbd> tilt camera</span><span>${K('jump')} jump · walk into walls to climb</span><span>${K('sprint')} sprint</span><span>${K('action')} / <kbd>Click</kbd> form action · <kbd>Right-click</kbd> / ${K('grab')} tentacle grab &amp; swing</span><span>${K('view')} 1st / 3rd person · ${K('split')} split · ${K('photo')} photo mode</span><span>${K('formNext')}/${K('formPrev')} change form · <kbd>1</kbd>–<kbd>5</kbd> ability forms · ${K('blobForm')} blob</span><span>${K('journal')} DNA journal · ${K('guide')} guide arrow · <kbd>Esc</kbd> pause · change keys in ⚙️ Settings</span></div>`;
   }
+
   function startPlay() { audio(); G.state = 'play'; show(null); last = performance.now(); lockPointer(); }
   function pause() { if (G.state !== 'play') return; G.state = 'pause'; releasePointer(); lockHintEl.classList.add('hide'); $('pauseCtrls').innerHTML = controlsHTML(); show('pause'); }
   function resume() { G.state = 'play'; show(null); last = performance.now(); lockPointer(); }
@@ -2044,6 +2080,8 @@
     cam.yaw += (k('ArrowLeft', 'ArrowRight') + k('KeyA', 'KeyD')) * dt * 1.6;
     cam.pitch = clamp(cam.pitch + (k('ArrowUp', 'ArrowDown')) * dt * 1.0, -0.25, 1.4);
     cam.zoom = clamp(cam.zoom * (1 + k('KeyS', 'KeyW') * dt * 1.2), 0.3, 4);
+    const pa = padAxes(0);
+    if (pa) { cam.yaw -= (pa.lx + pa.rx) * dt * 1.6 * SET.padSens; cam.pitch = clamp(cam.pitch + pa.ry * (SET.padInvY ? -1 : 1) * dt * 1.0 * SET.padSens, -0.25, 1.4); cam.zoom = clamp(cam.zoom * (1 + pa.ly * dt * 1.2), 0.3, 4); }
     blob.group.position.copy(blob.pos);
     updateCamera(dt);
   }
@@ -2168,11 +2206,232 @@
     addEventListener('resize', size); size(); requestAnimationFrame(draw);
   })();
 
+  // ------------------------------------------------------------------ settings screen
+  function setBind(act, code) {
+    const b = B();
+    for (const k in b) if (k !== act && b[k] === code) b[k] = b[act]; // swap with whatever had that key
+    b[act] = code; storeSet();
+  }
+  function applySettings() {
+    if (master) master.gain.value = 0.35 * SET.vol;
+    const q = SET.quality;
+    renderer.setPixelRatio(q === 'low' ? 0.75 : q === 'medium' ? 1 : Math.min(window.devicePixelRatio || 1, 1.5));
+    sun.castShadow = q !== 'low';
+    const ms = q === 'high' ? 2048 : 1024;
+    if (sun.shadow.mapSize.x !== ms) { sun.shadow.mapSize.set(ms, ms); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } }
+    resize();
+    $('fps').classList.toggle('hide', !SET.fps);
+  }
+  let setTab = 'game';
+  function openSettings(from) {
+    G.setFrom = from || G.state; G.state = 'settings'; releasePointer(); G.rebind = null;
+    renderSettings(); show('settings');
+  }
+  function closeSettings() {
+    G.rebind = null;
+    if (G.setFrom === 'title') { G.state = 'title'; show('title'); return; }
+    G.state = 'pause'; show('pause');
+  }
+  function renderSettings() {
+    const focusKey = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.key : null;
+    const seg = (id, label, opts, note) => `<div class="srow"><span>${label}${note ? `<small>${note}</small>` : ''}</span><div class="seg">${opts.map(([v, t]) => `<button data-key="${id}:${v}" data-set="${id}" data-val="${v}" class="${String(id === 'view' ? G.view : SET[id]) === String(v) ? 'on' : ''}">${t}</button>`).join('')}</div></div>`;
+    const onoff = (id, label, note) => seg(id, label, [[true, 'On'], [false, 'Off']], note);
+    const range = (id, label, min, max, step, show) => `<div class="srow"><span>${label}</span><div class="rng"><input type="range" data-key="${id}" data-range="${id}" min="${min}" max="${max}" step="${step}" value="${SET[id]}"><output>${show(SET[id])}</output></div></div>`;
+    const pct = v => Math.round(v * 100) + '%';
+    const pads = navigator.getGamepads ? [...navigator.getGamepads()].filter(Boolean) : [];
+    let h = '';
+    if (setTab === 'game') {
+      h += seg('diffMode', 'Difficulty', [['easy', 'Easy'], ['normal', 'Normal'], ['hard', 'Hard']], 'Easy: bigger meals, fewer predators, hits hurt less. Hard: the opposite.');
+      h += onoff('guide', 'Guide arrow', 'Points to the next goal');
+      h += onoff('shake', 'Camera shake', 'Turn off if the shaking feels uncomfortable');
+      h += seg('view', 'Camera view', [['third', '3rd person'], ['first', '1st person']]);
+    } else if (setTab === 'audio') {
+      h += range('vol', 'Volume', 0, 1, 0.05, pct);
+      h += onoff('mute', 'Mute all sound');
+    } else if (setTab === 'graphics') {
+      h += seg('quality', 'Quality', [['low', 'Low'], ['medium', 'Medium'], ['high', 'High']], 'Low turns off shadows and lowers resolution, for slower computers');
+      h += range('fov', 'Field of view', 50, 90, 1, v => v + '°');
+      h += onoff('fps', 'Show frame rate');
+      h += `<div class="srow"><span>Screen</span><div class="seg"><button data-key="fullscreen" data-act="fullscreen">${document.fullscreenElement ? 'Exit fullscreen' : 'Go fullscreen'}</button></div></div>`;
+    } else if (setTab === 'controls') {
+      h += range('sens', 'Mouse sensitivity', 0.2, 3, 0.05, pct);
+      h += onoff('invY', 'Invert mouse up/down');
+      h += `<h4>Keys <small>— click one, then press the new key. Mouse: left-click form action, right-click tentacle grab, wheel zoom. 1–5 ability forms, Esc pause.</small></h4><div class="binds">`;
+      for (const k in BIND_DEF) h += `<div class="bind"><span>${BIND_NAMES[k]}</span><button data-key="bind:${k}" data-bind="${k}" class="${G.rebind === k ? 'wait' : ''}">${G.rebind === k ? 'Press a key…' : keyName(B()[k])}</button></div>`;
+      h += '</div>';
+    } else if (setTab === 'pad') {
+      h += `<div class="padst ${pads.length ? 'ok' : ''}">${pads.length ? pads.map((p, i) => `🎮 <b>Player ${i + 1}:</b> ${p.id.replace(/\s*\(.*$/, '').slice(0, 40) || 'Controller'}`).join('<br>') : '🎮 No controller found. Plug one in (or pair it) and press any button on it.'}</div>`;
+      h += range('padSens', 'Look sensitivity', 0.3, 2.5, 0.05, pct);
+      h += onoff('padInvY', 'Invert look up/down');
+      h += onoff('rumble', 'Vibration');
+      h += `<h4>Layout</h4><div class="padmap">${PAD_HELP.map(([b, t]) => `<div><kbd>${b}</kbd><span>${t}</span></div>`).join('')}</div><p class="small">In menus: D-pad or left stick to move, <kbd>A</kbd> to choose, <kbd>B</kbd> to go back. In 2-player VR the second controller plays Player 2.</p>`;
+    }
+    $('setTabs').querySelectorAll('[data-tab]').forEach(t => t.classList.toggle('on', t.dataset.tab === setTab));
+    $('setBody').innerHTML = h;
+    if (focusKey) { const el = document.querySelector(`#settings [data-key="${focusKey}"]`); if (el) { el.focus({ preventScroll: true }); if (PAD.focus) padFocus(el); } }
+  }
+  const parseVal = v => v === 'true' ? true : v === 'false' ? false : v;
+  $('settings').addEventListener('click', e => {
+    const t = e.target.closest('button'); if (!t) return;
+    if (t.dataset.tab) { setTab = t.dataset.tab; G.rebind = null; renderSettings(); return; }
+    if (t.dataset.set) {
+      const k = t.dataset.set, v = parseVal(t.dataset.val);
+      if (k === 'view') { if (G.view !== v) toggleView(); renderSettings(); return; }
+      SET[k] = v; storeSet(); applySettings(); renderSettings(); return;
+    }
+    if (t.dataset.bind) { G.rebind = G.rebind === t.dataset.bind ? null : t.dataset.bind; renderSettings(); return; }
+    if (t.dataset.act === 'fullscreen') { toggleFullscreen(); return; }
+    if (t.id === 'setReset') { const binds = setTab === 'controls'; if (binds) SET.binds = Object.assign({}, BIND_DEF); else { const b = SET.binds; SET = Object.assign({}, SET_DEF, { binds: b }); } storeSet(); applySettings(); renderSettings(); toast(binds ? 'Keys reset' : 'Settings reset', 'info', 1.5); return; }
+    if (t.id === 'setClose') closeSettings();
+  });
+  $('settings').addEventListener('input', e => {
+    const t = e.target; if (!t.dataset.range) return;
+    SET[t.dataset.range] = +t.value; storeSet(); applySettings();
+    const o = t.parentNode.querySelector('output'); if (o) o.textContent = t.dataset.range === 'fov' ? t.value + '°' : Math.round(t.value * 100) + '%';
+  });
+  function toggleFullscreen() {
+    const done = () => setTimeout(() => { if (G.state === 'settings') renderSettings(); }, 250);
+    try { if (document.fullscreenElement) document.exitFullscreen().then(done, done); else document.documentElement.requestFullscreen().then(done, done); } catch (e) { }
+  }
+  $('btnSettings').onclick = () => openSettings('pause');
+  $('btnTitleSettings').onclick = () => { audio(); openSettings('title'); };
+
+  // ------------------------------------------------------------------ controllers (standard gamepad layout: Xbox / PlayStation / Switch Pro)
+  const PAD_HELP = [['Left stick', 'Move'], ['Right stick', 'Look around'], ['A / ✕', 'Jump'], ['X / □', 'Form action'], ['RT / R2', 'Form action'], ['B / ○', 'Tentacle grab (hold)'], ['Y / △', 'Interact / recreate'], ['LT / L2', 'Sprint (or click left stick)'], ['LB / RB', 'Previous / next form'], ['Click right stick', '1st / 3rd person'], ['D-pad ←', 'Back to blob'], ['D-pad ↓', 'Split / merge'], ['D-pad ↑', 'Photo mode'], ['D-pad →', 'Guide arrow on/off'], ['View / Share', 'DNA journal'], ['Menu / Options', 'Pause']];
+  const PAD = { prev: [[], []], lastT: -1e9, focus: null, navDir: null, navT: 0 };
+  const padRecent = () => performance.now() - PAD.lastT < 6000;
+  const DZ = v => Math.abs(v) < 0.18 ? 0 : (v - Math.sign(v) * 0.18) / 0.82;
+  function getPad(i) { const l = navigator.getGamepads ? [...navigator.getGamepads()].filter(Boolean) : []; return l[i] || null; }
+  function padAxes(i) {
+    const gp = getPad(i); if (!gp || gp.mapping !== 'standard' && gp.axes.length < 4) return null;
+    return { lx: DZ(gp.axes[0] || 0), ly: DZ(gp.axes[1] || 0), rx: DZ(gp.axes[2] || 0), ry: DZ(gp.axes[3] || 0) };
+  }
+  const btn = (gp, j) => !!(gp && gp.buttons[j] && (gp.buttons[j].pressed || gp.buttons[j].value > 0.4));
+  function padInput(i, I) {
+    if (i === 1 && !G.twoP) return;
+    const gp = getPad(i), a = padAxes(i); if (!gp || !a) return;
+    I.ix += a.lx; I.iz += a.ly;
+    I.turn -= a.rx * 1.15 * SET.padSens; I.tilt += a.ry * 1.3 * SET.padSens * (SET.padInvY ? -1 : 1);
+    if (btn(gp, 6) || btn(gp, 10)) I.sprint = true;
+    if (btn(gp, 0)) I.jumpHeld = true;
+  }
+  function rumble(strong, weak, ms, body) {
+    if (!SET.rumble) return;
+    const gp = getPad(body && body.ctrl === 'p2' ? 1 : 0), va = gp && gp.vibrationActuator;
+    if (va && va.playEffect) va.playEffect('dual-rumble', { duration: ms, strongMagnitude: strong, weakMagnitude: weak }).catch(() => { });
+  }
+  for (const [k, st, wk, ms] of [['hurt', 0.8, 0.6, 260], ['smash', 1, 0.7, 320], ['eat', 0, 0.25, 70], ['gulp', 0.3, 0.5, 140], ['boss', 0.6, 0.4, 400], ['bonk', 0.4, 0.3, 120], ['goal', 0.2, 0.5, 250]]) {
+    const f = SFX[k]; SFX[k] = function () { rumble(st, wk, ms, blob); return f.apply(this, arguments); };
+  }
+  function fakeKey(code) { dispatchEvent(new KeyboardEvent('keydown', { code, key: code })); dispatchEvent(new KeyboardEvent('keyup', { code, key: code })); }
+  function navEls() {
+    const roots = [...document.querySelectorAll('.screen:not(.hide)')];
+    const out = [];
+    for (const r of roots) r.querySelectorAll('button, input[type=range]').forEach(el => { if (!el.disabled && el.offsetParent !== null && !el.closest('.hide')) out.push(el); });
+    return out;
+  }
+  function padFocus(el) {
+    if (PAD.focus && PAD.focus !== el) PAD.focus.classList.remove('padfocus');
+    PAD.focus = el; if (!el) return;
+    el.classList.add('padfocus'); el.focus({ preventScroll: true }); el.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  }
+  function navMove(dx, dy) {
+    const els = navEls(); if (!els.length) return;
+    const cur = PAD.focus && els.includes(PAD.focus) ? PAD.focus : null;
+    if (!cur) { padFocus(els.find(e => e.classList.contains('btn') && !e.classList.contains('alt')) || els[0]); return; }
+    if (cur.type === 'range' && dx) { const st = +cur.step || 1; cur.value = clamp(+cur.value + dx * st * (+cur.max - +cur.min > 5 ? 2 : 2), +cur.min, +cur.max); cur.dispatchEvent(new Event('input', { bubbles: true })); return; }
+    const a = cur.getBoundingClientRect(), ax = a.left + a.width / 2, ay = a.top + a.height / 2;
+    let best = null, bs = 1e9;
+    for (const e of els) {
+      if (e === cur) continue;
+      const b = e.getBoundingClientRect(), bx = b.left + b.width / 2, by = b.top + b.height / 2;
+      const along = (bx - ax) * dx + (by - ay) * dy; if (along <= 4) continue;
+      const side = Math.abs(dx ? by - ay : bx - ax), sc = along + side * 2.5;
+      if (sc < bs) { bs = sc; best = e; }
+    }
+    if (best) padFocus(best);
+  }
+  function padPress() {
+    const els = navEls();
+    if (PAD.focus && els.includes(PAD.focus)) { if (PAD.focus.type !== 'range') PAD.focus.click(); return; }
+    const prim = els.find(e => e.classList.contains('btn') && !e.classList.contains('alt'));
+    if (prim && (G.state === 'card' || G.state === 'ending')) { prim.click(); return; }
+    navMove(0, 0);
+  }
+  function pollPads(dt) {
+    if (!navigator.getGamepads) return;
+    for (let i = 0; i < 2; i++) {
+      const gp = getPad(i), cur = gp ? gp.buttons.map((b, j) => btn(gp, j)) : [], prev = PAD.prev[i] || [];
+      PAD.prev[i] = cur; if (!gp) continue;
+      const down = j => cur[j] && !prev[j];
+      const ax = padAxes(i);
+      if (cur.some(Boolean) || (ax && (ax.lx || ax.ly || ax.rx || ax.ry))) PAD.lastT = performance.now();
+      if (cur.some((c, j) => c && !prev[j])) audio();
+      if (G.rebind) continue;
+      if (G.state === 'play') {
+        if (i === 1) { // second controller = Player 2 in 2-player VR
+          if (!G.twoP) continue;
+          if (down(0)) P2().jumpBuf = 0.15;
+          if (down(2) || down(7)) withBody(P2(), formAction);
+          if (down(9)) pause();
+          continue;
+        }
+        if (down(0)) blob.jumpBuf = 0.15;
+        if (down(2) || down(7)) formAction();
+        if (down(1)) grabStart();
+        if (!cur[1] && prev[1]) grabEnd();
+        if (down(3)) interact();
+        if (down(4)) cycleForm(-1);
+        if (down(5)) cycleForm(1);
+        if (down(11)) toggleView();
+        if (down(14)) setForm(null);
+        if (down(13)) splitBlob();
+        if (down(12)) enterPhoto();
+        if (down(15)) { SET.guide = !SET.guide; storeSet(); toast(SET.guide ? 'Guide arrow on' : 'Guide arrow off', 'info', 1.5); }
+        if (down(8)) openJournal('play');
+        if (down(9)) pause();
+        continue;
+      }
+      if (i !== 0) continue;
+      if (G.state === 'photo') {
+        if (down(0)) fakeKey('Space'); if (down(1) || down(9)) fakeKey('Escape');
+        if (down(4)) fakeKey('KeyQ'); if (down(5)) fakeKey('KeyF');
+        continue;
+      }
+      // menus
+      const dir = cur[12] || (ax && ax.ly < -0.5) ? [0, -1] : cur[13] || (ax && ax.ly > 0.5) ? [0, 1] : cur[14] || (ax && ax.lx < -0.5) ? [-1, 0] : cur[15] || (ax && ax.lx > 0.5) ? [1, 0] : null;
+      const dk = dir ? dir.join(',') : null;
+      if (dk !== PAD.navDir) { PAD.navDir = dk; PAD.navT = 0.38; if (dir) navMove(dir[0], dir[1]); }
+      else if (dir) { PAD.navT -= dt; if (PAD.navT <= 0) { PAD.navT = 0.11; navMove(dir[0], dir[1]); } }
+      if (down(0)) padPress();
+      if (down(1)) { fakeKey('Escape'); PAD.focus = null; }
+      if (down(9) && G.state === 'pause') fakeKey('Escape');
+      if (G.state === 'settings' && (down(4) || down(5))) { const tabs = ['game', 'controls', 'pad', 'graphics', 'audio']; setTab = tabs[(tabs.indexOf(setTab) + (down(5) ? 1 : 4)) % 5]; G.rebind = null; renderSettings(); }
+    }
+    if (G.state === 'play' && PAD.focus) { PAD.focus.classList.remove('padfocus'); PAD.focus = null; }
+  }
+  addEventListener('gamepadconnected', e => { PAD.lastT = performance.now(); toast(`🎮 Controller ${e.gamepad.index + 1} connected`, 'info', 2); if (G.state === 'settings') renderSettings(); });
+  addEventListener('gamepaddisconnected', e => { toast(`🎮 Controller ${e.gamepad.index + 1} disconnected`, 'info', 2); if (G.state === 'play' && e.gamepad.index === 0) pause(); if (G.state === 'settings') renderSettings(); });
+  addEventListener('mousemove', () => { if (PAD.focus && G.state !== 'play') { PAD.focus.classList.remove('padfocus'); PAD.focus = null; } });
+  // frame-rate counter
+  const fpsEl = $('fps'); let fpsN = 0, fpsT = 0;
+  let hintMode = '';
+  function updateKeysHint() {
+    const pad = padRecent(), b = B(), mode = pad ? 'pad' : JSON.stringify(b);
+    if (mode === hintMode) return; hintMode = mode;
+    const K = c => `<kbd>${keyName(b[c])}</kbd>`, mv = [b.up, b.left, b.down, b.right].every(c => /^Key.$/.test(c)) ? `<kbd>${[b.up, b.left, b.down, b.right].map(keyName).join('')}</kbd>` : K('up') + K('left') + K('down') + K('right');
+    $('keysHint').innerHTML = pad ? '<kbd>A</kbd> jump · <kbd>X</kbd>/<kbd>RT</kbd> action · <kbd>B</kbd> grab · <kbd>LT</kbd> sprint<br><kbd>LB</kbd>/<kbd>RB</kbd> form · <kbd>R3</kbd> view · <kbd>D-pad</kbd> blob/split/photo · <kbd>Menu</kbd> pause'
+      : `${mv} move · ${K('jump')} jump · ${K('action')} action · <kbd>RMB</kbd>/${K('grab')} grab<br>${K('formNext')} form · ${K('view')} view · ${K('split')} split · ${K('photo')} photo · <kbd>Esc</kbd> pause`;
+  }
+  function updateFps(dt) { if (!SET.fps) return; fpsN++; fpsT += dt; if (fpsT >= 0.5) { fpsEl.textContent = Math.round(fpsN / fpsT) + ' FPS'; fpsN = 0; fpsT = 0; } }
+
   // ------------------------------------------------------------------ loop
   let last = performance.now(), boardT = 0;
   function frame(now) {
     requestAnimationFrame(frame);
     let dt = Math.min(0.05, (now - last) / 1000); last = now;
+    const rdt = Math.min(0.1, (now - (frame.t || now)) / 1000); frame.t = now;
+    pollPads(rdt); updateFps(rdt); updateKeysHint();
     if (G.state === 'play' && G.W) {
       G.time += dt;
       for (const b of G.bodies.slice()) withBody(b, () => updateBlob(dt));
@@ -2185,7 +2444,7 @@
       if (G.vr) updateVR(dt);
       updateParts(dt);
       updateJuice(dt); updateVials(dt); updateVeins(); updateFxLines(dt); updateRings(dt); updateProj(dt); updateCrosshair(dt);
-      lockHintEl.classList.toggle('hide', pointerLocked || dragging);
+      lockHintEl.classList.toggle('hide', pointerLocked || dragging || padRecent());
       if (G.W && G.W.water) { G.W.water.offset.x += dt * 0.04; G.W.water.offset.y += dt * 0.11; }
       if (G.W && G.W.lava) { G.W.lava.offset.x += dt * 0.025; G.W.lava.offset.y -= dt * 0.04; }
       updateHazards();
@@ -2209,7 +2468,7 @@
     }
     if (G.twoP && G.W && P2()) render2P(); else renderer.render(scene, camera);
   }
-  resize(); applyStyle();
+  resize(); applyStyle(); applySettings();
   buildTitle(); show('title');
   requestAnimationFrame(frame);
   window.__SZ = { G, get blob() { return blob; }, get cam() { return cam; }, P1, SPECIES, loadLevel, setForm, save: () => save, withBody, dbg: { splitBlob, finishMerge, start2P, end2P, enterPhoto, exitPhoto, snapPhoto, formAction, grabStart, grabEnd, bossHit, addHeat, spawnBoss, aimProbe: () => { const h = aimProbe(); return { t: h.t, ent: h.ent && h.ent.id, box: !!h.box, ground: !!h.ground, miss: h.miss }; } } };
