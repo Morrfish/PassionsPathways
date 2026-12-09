@@ -131,7 +131,7 @@ const DEFS = {
   grin: { kind: 'lightfear', speed: 1.9, dark: 2.6, reach: 1.0, who: 'A Golden Grin', death: 'The dark got too dark, and a golden grin got too close. It is still smiling.' },
   ghost: { kind: 'phaser', speed: 1.05, reach: 0.9, who: 'A Wailing Ghost', death: 'The ghost passed straight through the wall, and then straight through you. So cold.' },
   snowman: { kind: 'statueBeam', speed: 1.75, reach: 1.05, who: 'The Snowmen', death: 'Your light was not on them. Seven crooked coal smiles closed in around you.' },
-  nutcracker: { kind: 'chaser', wander: 1.55, chase: 3.6, sight: 12, stun: false, lose: 3, reach: 1.05, who: 'A Nutcracker', death: 'SNAP. The nutcracker found something tougher than a walnut to crack.' },
+  nutcracker: { kind: 'chaser', wander: 1.55, chase: 3.35, sight: 12, stun: false, lose: 3, reach: 1.05, who: 'A Nutcracker', death: 'SNAP. The nutcracker found something tougher than a walnut to crack.' },
   ballerina: { kind: 'chaser', dancer: true, wander: 1.2, chase: 2.7, hunt: 5.0, sight: 10, stun: false, lose: 3, reach: 1.0, who: 'A Ballerina', death: 'You moved when the music stopped. The ballerinas pirouetted in close, and the music box played again.' },
   elf: { kind: 'chaser', hop: true, wander: 1.6, chase: 3.5, sight: 12, stun: true, lose: 3.5, reach: 1.0, who: 'An Elf', death: 'Jingle, jingle, GOTCHA. The elves have a new helper for the workshop.' },
   peeper: { kind: 'peeper', who: 'The Peepers' },
@@ -1628,12 +1628,13 @@ function updateMonster(m, dt) {
         else if (P.hidden || m.lost > def.lose) { m.state = 'wander'; m.path = null; newWander(m, [tc(P.hidden ? P.hidden.fx : P.x), tc(P.hidden ? P.hidden.fz : P.z)]); }
         else {
           // the lunge: a sudden burst when it gets close
-          const king = m.type === 'frostking';
-          if (!m.lungeCd && dist < 4.5 && dist > 1.3 && sees) { m.lungeT = king ? 0.25 + 0.1 * lvl('sprint') : 0.45 + 0.2 * lvl('sprint'); m.lungeCd = rnd(3.5, 5.5) - 1.8 * lvl('sprint'); alertSound(m); }
-          let sp = def.chase * boost * (m.lungeT > 0 ? (king ? 1.35 : 1.7) : 1);
+          // the fast chasers your light can't stop (the Snow King, nutcrackers, soldiers) get short lunges
+          const king = m.type === 'frostking', short = king || m.type === 'nutcracker' || m.type === 'soldier';
+          if (!m.lungeCd && dist < 4.5 && dist > 1.3 && sees) { m.lungeT = short ? 0.25 + 0.1 * lvl('sprint') : 0.45 + 0.2 * lvl('sprint'); m.lungeCd = rnd(3.5, 5.5) - 1.8 * lvl('sprint'); alertSound(m); }
+          let sp = def.chase * boost * (m.lungeT > 0 ? (short ? 1.35 : 1.7) : 1);
           // the Snow King can't be stunned, but your light slows him (less, the more you lean on it)
           if (king && !P.hidden && inBeam(m, 1.0) && dist < 12) { sp *= 0.6 + 0.2 * aL; m.slowed = true; } else m.slowed = false;
-          if (king) sp = Math.min(sp, 5.2); // a lunge never outruns your sprint
+          if (short) sp = Math.min(sp, 5.2); // a lunge never outruns your sprint
           hopMove(m, sp, dt, () => stepFlow(m, sp * (def.hop ? 1.7 : 1), dt));
         }
       } else if (m.state === 'hunt') {
