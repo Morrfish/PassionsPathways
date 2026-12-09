@@ -63,6 +63,20 @@ At 6 AM on Night 12 the front door opens, but it doesn't lead outside. Step thro
 
 Each room's creatures wake up when you walk in, and they keep chasing you into the next room. Creatures move 15% faster during the run. A few batteries are hidden along the way. If you're caught, **Try the Escape Run Again** starts you back at the first room instead of at 12 AM. Once you've reached the run, the Night 12 intro also has a **Skip to the Escape Run** button.
 
+## The house learns how you play
+Every trick you lean on fills a hidden meter, and as it fills the creatures change how they attack to beat it. The house whispers a warning in the subtitles when it learns something. What it learns carries over to the next night (it fades a little each night), and **Reset everything** in Settings makes it forget.
+
+| If you keep... | The creatures learn to... |
+|---|---|
+| Using your flashlight (stunning Petey and the elves, scaring grins, shutting peepers) | Take longer to stun and recover faster, sidestep across your beam, come at you from behind (grins), reopen sooner (peepers) |
+| Staring the statues down (dolls, snowmen, the Snow King) | Make the lights blink so the dolls can move, make your flashlight sputter, creep forward even in the light, and circle around behind you |
+| Hiding in wardrobes | Wait outside the wardrobe they saw you climb into, and eventually tear it open |
+| Sprinting | Lunge more often, and ghosts reappear ahead of you |
+| Sneaking | Hens hear your quiet footsteps from farther away |
+| Freezing for the music box | Give you less warning before the music stops, and stop it more often |
+
+Some creatures also have new attacks no matter how you play: chasers **lunge** when they get close, dolls **flank** you instead of walking straight at you, carolers **spread out and surround** you, ghosts **fade out and reappear** somewhere else, and a tin soldier that spots you **calls the rest of the troop**.
+
 ## Don't camp
 Stay within a few steps of one spot for 20 seconds and the house gives you away: the lights black out, and every creature learns where you are. This repeats every 10 seconds until you move. Creatures also get faster each night.
 

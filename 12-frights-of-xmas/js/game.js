@@ -1249,6 +1249,7 @@ function startNight(n, tl) {
   if (G.jump) { camera.remove(G.jump.g); }
   camera.rotation.z = 0;
   G.night = n; G.time = 0; G.hour = 0; G.escape = false; G.danger = 0; G.jump = null; G.run = null;
+  adaptReset();
   // reset front door
   grid = MAP.map(r => r.split(''));
   if (frontDoor) { frontDoor.rotation.y = 0; exitLight.intensity = 0; }
@@ -1310,6 +1311,7 @@ function spawnMonster(type, used, opts = {}) {
     if (type === 'ghost') m.y = 0.15;
     m.g.position.set(m.x, m.y, m.z);
   }
+  m.idx = G.monsters.filter(o => o.type === type).length;
   mon.add(m.g); G.monsters.push(m);
   return m;
 }
@@ -1331,6 +1333,102 @@ function spawnBattery(zone) {
   G.batteries.push({ g, c, r, x, z, t: rnd(0, 6) });
 }
 
+/* ================================================================ the house learns how you play
+ Every trick you lean on (the flashlight, staring the statues down, hiding, sprinting, sneaking, freezing
+ for the music box) fills a meter. As a meter fills, the creatures change how they attack to beat it.
+ The meters carry over between nights, so the house remembers. */
+const HABITS = ['light', 'stare', 'hide', 'sprint', 'sneak', 'freeze'];
+const HABIT_NOTES = {
+  light: ['The creatures are getting used to your flashlight...', 'They have learned to dodge your light!'],
+  stare: ['The house does not like being stared at...', 'Stare all you want. The house knows how to make you blink.'],
+  hide: ['They are starting to check the wardrobes...', 'They know where you hide. Don\'t let them see you climb in!'],
+  sprint: ['They are learning to cut you off...', 'They lunge the moment you get close!'],
+  sneak: ['The hens are listening harder...', 'Even your quietest footsteps give you away now.'],
+  freeze: ['The music box is getting impatient...', 'The music stops with almost no warning now!'],
+};
+function adaptReset() {
+  const base = save.habits || {};
+  G.adapt = { base, staring: false, said: {} };
+  HABITS.forEach(k => { G.adapt[k] = 0; });
+  G.blinkCd = 0; G.lightGlitch = 0;
+}
+// how well the house has learned a habit, 0..1
+function lvl(k) {
+  const A = G.adapt; if (!A) return 0;
+  return clamp((A.base[k] || 0) * 0.5 + A[k] + (G.tl ? 0.15 : 0), 0, 1);
+}
+function adaptAdd(k, amt) {
+  const A = G.adapt; if (!A) return;
+  const before = lvl(k); A[k] = Math.min(1, A[k] + amt); const after = lvl(k);
+  [0.35, 0.7].forEach((t, i) => { if (before < t && after >= t && !A.said[k + i]) { A.said[k + i] = true; say([{ text: HABIT_NOTES[k][i], dur: 3.5, who: '🏚️ The house', italic: true }]); flashRed(0.15); SFX.whisper(); } });
+}
+function adaptTick(dt) {
+  const A = G.adapt; if (!A) return;
+  if (A.staring) adaptAdd('stare', dt / 40); A.staring = false;
+  G.blinkCd = Math.max(0, (G.blinkCd || 0) - dt); G.lightGlitch = Math.max(0, (G.lightGlitch || 0) - dt);
+}
+// remember tonight's habits for next time
+function commitHabits() {
+  const A = G.adapt; if (!A || A.committed) return; A.committed = true;
+  save.habits = save.habits || {};
+  HABITS.forEach(k => { save.habits[k] = +clamp((save.habits[k] || 0) * 0.5 + A[k] * 0.6, 0, 1).toFixed(3); });
+  writeSave();
+}
+// stared at too long: the lights blink (dolls) or your flashlight sputters (snowmen)
+function stareTrick(m, kind) {
+  const L = lvl('stare');
+  if (G.blinkCd > 0 || m.stared < 7.5 - 5 * L) return;
+  m.stared = 0; G.blinkCd = rnd(6, 9) - 3 * L;
+  if (kind === 'blink') { G.blackout = Math.max(G.blackout || 0, 0.35 + 0.4 * L); sfxFor(m, 'giggle'); if (!G.adapt.said.blink) { G.adapt.said.blink = true; msg('The lights blink... and the dolls move.', 3); } }
+  else { G.lightGlitch = 0.4 + 0.45 * L; if (!G.adapt.said.glitch) { G.adapt.said.glitch = true; msg('Your flashlight sputters!', 2.5); } }
+}
+// sidestep across the flashlight beam instead of walking into it
+function dodge(m, sp, dt) {
+  const dx = P.x - m.x, dz = P.z - m.z, d = Math.hypot(dx, dz) || 1;
+  m.dodgeT = (m.dodgeT || 0) - dt;
+  if (m.dodgeT <= 0 || !m.dodgeDir) { m.dodgeT = rnd(0.5, 1.0); m.dodgeDir = Math.random() < 0.5 ? -1 : 1; }
+  const ox = m.x, oz = m.z;
+  moveBody(m, -dz / d * m.dodgeDir * sp * dt, dx / d * m.dodgeDir * sp * dt, 0.3);
+  if (Math.hypot(m.x - ox, m.z - oz) < sp * dt * 0.3) m.dodgeDir *= -1;
+}
+// circle around and come at you from behind instead of straight down your flashlight
+function flankMove(m, speed, dt) {
+  const dist = Math.hypot(P.x - m.x, P.z - m.z);
+  if (dist < 4.5 || P.hidden) { stepFlow(m, speed, dt); return; }
+  m.navT = (m.navT || 0) - dt;
+  if (m.navT <= 0 || !m.path) {
+    m.navT = 0.8; m.flankSide = m.flankSide || (Math.random() < 0.5 ? -1 : 1);
+    const fx = -Math.sin(P.yaw), fz = -Math.cos(P.yaw);
+    let c = tc(P.x - fx * 4 - fz * m.flankSide * 2.5), r = tc(P.z - fz * 4 + fx * m.flankSide * 2.5);
+    if (!WALK(cellAt(c, r))) { c = tc(P.x - fx * 3); r = tc(P.z - fz * 3); }
+    if (!WALK(cellAt(c, r))) { c = tc(P.x); r = tc(P.z); }
+    const [c0, r0] = navCell(m); m.path = pathTo(c0, r0, c, r); m.pi = 0;
+  }
+  if (!m.path || followPath(m, speed, dt)) { m.path = null; stepFlow(m, speed, dt); }
+}
+// a creature that saw you climb into a wardrobe waits outside it, and later learns to open it
+function startGuard(m) {
+  const h = P.hidden; m.state = 'guard'; m.guardT = 5 + 9 * lvl('hide'); m.gx = h.fx; m.gz = h.fz; m.atDoor = 0; m.rattle = 0; m.path = null;
+  msg(`${m.def.who} saw you hide...`, 2.5);
+}
+function guardWardrobe(m, dt) {
+  if (!P.hidden) { m.state = 'chase'; m.lost = 0; m.path = null; return; }
+  m.guardT -= dt;
+  if (Math.hypot(m.gx - m.x, m.gz - m.z) > 0.7) {
+    if (!m.path) { const [c0, r0] = navCell(m); m.path = pathTo(c0, r0, tc(m.gx), tc(m.gz)); m.pi = 0; }
+    if (!m.path || followPath(m, m.def.wander * 1.4, dt)) { m.path = null; stepToward(m, m.gx, m.gz, m.def.wander * 1.4, dt); }
+  } else {
+    m.atDoor += dt; face(m, P.hidden.cx - m.x, P.hidden.cz - m.z, dt, 5);
+    m.rattle -= dt; if (m.rattle <= 0) { m.rattle = rnd(1.1, 1.8); SFX.creak(); flashRed(0.12); }
+    if (lvl('hide') > 0.6 && m.atDoor > 3.2) { // it yanks the door open
+      unhide(); msg(`${m.def.who} tore the wardrobe open!`, 2.5); m.state = 'chase'; m.lost = 0;
+      if (!cheat.god && G.state === 'play') jumpscare(m);
+      return;
+    }
+  }
+  if (m.guardT <= 0) { m.state = 'wander'; m.path = null; }
+}
+
 /* ================================================================ perception */
 const _v = new T.Vector3();
 function onScreen(m, yOff = 1.0) {
@@ -1339,7 +1437,7 @@ function onScreen(m, yOff = 1.0) {
   return los(P.x, P.z, m.x, m.z);
 }
 function inBeam(m, yOff = 1.0) {
-  if (!P.light || P.bat <= 0 || P.hidden || G.blackout > 0) return false;
+  if (!P.light || P.bat <= 0 || P.hidden || G.blackout > 0 || G.lightGlitch > 0) return false;
   const dx = m.x - P.x, dz = m.z - P.z, dy = (m.y || 0) + yOff - camera.position.y, d = Math.hypot(dx, dz);
   if (d > 17) return false;
   const fx = -Math.sin(P.yaw) * Math.cos(P.pitch), fy = Math.sin(P.pitch), fz = -Math.cos(P.yaw) * Math.cos(P.pitch);
@@ -1442,23 +1540,34 @@ function updateMonster(m, dt) {
   let canCatch = true;
 
   if (kind === 'chaser') {
+    const aL = lvl('light');
+    m.lungeT = Math.max(0, (m.lungeT || 0) - dt); m.lungeCd = Math.max(0, (m.lungeCd || 0) - dt);
     if (m.state === 'stun') {
       m.stunT -= dt; stepFlow(m, 2.6, dt, true);
-      if (m.stunT <= 0) { m.state = 'wander'; m.immune = 2.5; m.path = null; m.lost = 0; }
+      if (m.stunT <= 0) { m.state = 'wander'; m.immune = 2.5 + 3 * aL; m.path = null; m.lost = 0; }
       canCatch = false;
+    } else if (m.state === 'guard') {
+      guardWardrobe(m, dt); canCatch = false;
     } else {
-      // flashlight stun
+      // flashlight stun: the more you use it, the longer it takes and the shorter it lasts
       if (def.stun && !m.immune && inBeam(m, 1.0) && dist < 12) {
         m.stunAcc += dt;
-        if (m.stunAcc > 0.75) { m.state = 'stun'; m.stunT = 3.2; m.stunAcc = 0; if (m.type === 'petey') sfxFor(m, 'squawk'); else sfxFor(m, 'jingle'); msg(m.type === 'petey' ? 'Petey flinches from the light!' : 'The elf tumbles away from the light!', 1.6); }
+        if (aL > 0.3 && m.state === 'chase') dodge(m, def.chase * boost * (0.55 + 0.6 * aL), dt);
+        if (m.stunAcc > 0.75 + 1.1 * aL) { adaptAdd('light', 0.17); m.state = 'stun'; m.stunT = 3.2 * (1 - 0.5 * aL); m.stunAcc = 0; if (m.type === 'petey') sfxFor(m, 'squawk'); else sfxFor(m, 'jingle'); msg(m.type === 'petey' ? 'Petey flinches from the light!' : 'The elf tumbles away from the light!', 1.6); }
       } else m.stunAcc = Math.max(0, m.stunAcc - dt);
       if (m.state === 'stun') { canCatch = false; } else {
       const sees = canSee(m);
-      if (m.state !== 'hunt' && sees) { if (m.state !== 'chase') { m.state = 'chase'; alertSound(m); } m.lost = 0; }
+      if (m.state !== 'hunt' && sees) { if (m.state !== 'chase') { m.state = 'chase'; alertSound(m); if (m.type === 'soldier') rally(m); } m.lost = 0; }
       if (m.state === 'chase') {
         if (!sees) m.lost += dt;
-        if (P.hidden || m.lost > def.lose) { m.state = 'wander'; m.path = null; newWander(m, [tc(P.hidden ? P.hidden.fx : P.x), tc(P.hidden ? P.hidden.fz : P.z)]); }
-        else hopMove(m, def.chase * boost, dt, () => stepFlow(m, def.chase * boost * (def.hop ? 1.7 : 1), dt));
+        if (P.hidden && m.lost < 1.2 && dist < 10 && lvl('hide') > 0.25) startGuard(m);
+        else if (P.hidden || m.lost > def.lose) { m.state = 'wander'; m.path = null; newWander(m, [tc(P.hidden ? P.hidden.fx : P.x), tc(P.hidden ? P.hidden.fz : P.z)]); }
+        else {
+          // the lunge: a sudden burst when it gets close
+          if (!m.lungeCd && dist < 4.5 && dist > 1.3 && sees) { m.lungeT = 0.45 + 0.2 * lvl('sprint'); m.lungeCd = rnd(3.5, 5.5) - 1.8 * lvl('sprint'); alertSound(m); }
+          const sp = def.chase * boost * (m.lungeT > 0 ? 1.7 : 1);
+          hopMove(m, sp, dt, () => stepFlow(m, sp * (def.hop ? 1.7 : 1), dt));
+        }
       } else if (m.state === 'hunt') {
         m.alertT -= dt;
         if (P.hidden || m.alertT <= 0) { m.state = sees ? 'chase' : 'wander'; m.path = null; }
@@ -1475,22 +1584,27 @@ function updateMonster(m, dt) {
     }
   } else if (kind === 'statueView') {
     const watched = !P.hidden && !(G.blackout > 0) && onScreen(m, 1.0);
-    if (watched) { canCatch = false; if (!m.seen && dist < 9) { sfxFor(m, 'giggle'); } m.seen = true; }
+    if (watched) { canCatch = false; if (!m.seen && dist < 9) { sfxFor(m, 'giggle'); } m.seen = true; if (G.adapt) G.adapt.staring = true; m.stared = (m.stared || 0) + dt; stareTrick(m, 'blink'); }
     else {
-      m.seen = false;
+      m.seen = false; m.stared = 0;
       if (P.hidden) { if (followPath(m, def.speed * 0.6, dt)) newWander(m); }
-      else stepFlow(m, def.speed * boost, dt);
+      else flankMove(m, def.speed * boost * (G.blackout > 0 ? 1.7 : 1), dt);
     }
   } else if (kind === 'statueBeam') {
-    const lit = inBeam(m, 1.2);
-    if (lit) { canCatch = false; m.seen = true; }
-    else {
-      if (m.seen && dist < 10) sfxFor(m, 'crunch'); m.seen = false;
+    const lit = inBeam(m, 1.2), aS = lvl('stare');
+    if (lit) {
+      canCatch = false; m.seen = true; if (G.adapt) G.adapt.staring = true;
+      m.stared = (m.stared || 0) + dt; stareTrick(m, 'glitch');
+      if (aS > 0.25 && dist > 1.6) stepFlow(m, def.speed * boost * 0.4 * aS, dt); // they creep, even in the light
+    } else {
+      if (m.seen && dist < 10) sfxFor(m, 'crunch'); m.seen = false; m.stared = 0;
+      const sp = def.speed * boost * (G.kingRage > 0 ? 1.4 : 1);
       if (P.hidden) { if (followPath(m, def.speed * 0.6, dt)) newWander(m); }
-      else { stepFlow(m, def.speed * boost * (G.kingRage > 0 ? 1.4 : 1), dt); if (m.sndT <= 0) { m.sndT = rnd(0.6, 1.4); sfxFor(m, 'crunch'); } }
+      else { if (aS > 0.3) flankMove(m, sp, dt); else stepFlow(m, sp, dt); if (m.sndT <= 0) { m.sndT = rnd(0.6, 1.4); sfxFor(m, 'crunch'); } }
     }
   } else if (kind === 'hearer') {
-    if (!P.hidden && P.noise > 0 && dist < P.noise) {
+    const heard = P.noise * (P.crouch > 0.5 ? 1 + 1.6 * lvl('sneak') : 1);
+    if (!P.hidden && heard > 0 && dist < heard) {
       if (m.state !== 'hunt') sfxFor(m, 'bawk');
       m.state = 'hunt'; m.tx = P.x; m.tz = P.z; m.alertT = 4;
       { const [c0, r0] = navCell(m); m.path = pathTo(c0, r0, tc(P.x), tc(P.z)); m.pi = 0; }
@@ -1511,21 +1625,42 @@ function updateMonster(m, dt) {
       else if (followPath(m, def.speed * boost, dt)) m.path = null;
     }
     else if (P.hidden) { if (followPath(m, def.speed, dt)) newWander(m); }
+    else if (dist > 4) { // they spread out and close in from every side
+      m.navT = (m.navT || 0) - dt;
+      if (m.navT <= 0 || !m.path) {
+        m.navT = 1; const a = (m.idx || 0) * 2.4 + G.time * 0.05;
+        let c = tc(P.x + Math.cos(a) * 3.2), r = tc(P.z + Math.sin(a) * 3.2); if (!WALK(cellAt(c, r))) { c = tc(P.x); r = tc(P.z); }
+        const [c0, r0] = navCell(m); m.path = pathTo(c0, r0, c, r); m.pi = 0;
+      }
+      if (!m.path || followPath(m, def.speed * boost, dt)) { m.path = null; stepFlow(m, def.speed * boost, dt); }
+    }
     else stepFlow(m, def.speed * boost, dt);
   } else if (kind === 'lightfear') {
-    if (inBeam(m, 0.5)) { if (m.state !== 'flee') sfxFor(m, 'chuckle'); m.state = 'flee'; m.alertT = 1.6; }
-    if (m.state === 'flee') { m.alertT -= dt; stepFlow(m, 3.0, dt, true); canCatch = false; if (m.alertT <= 0) m.state = 'wander'; }
+    const aL = lvl('light');
+    if (!m.immune && m.state !== 'flee' && inBeam(m, 0.5)) { sfxFor(m, 'chuckle'); m.state = 'flee'; m.alertT = 1.6 * (1 - 0.55 * aL); adaptAdd('light', 0.08); }
+    if (m.state === 'flee') { m.alertT -= dt; stepFlow(m, 3.0, dt, true); canCatch = false; if (m.alertT <= 0) { m.state = 'wander'; m.immune = 2.6 * aL; } }
     else if (P.hidden) { if (followPath(m, def.speed, dt)) newWander(m); }
-    else stepFlow(m, (P.light && P.bat > 0 ? def.speed : def.dark) * boost, dt);
+    else { const sp = (P.light && P.bat > 0 ? def.speed : def.dark) * boost; if (aL > 0.3) flankMove(m, sp, dt); else stepFlow(m, sp, dt); }
     if (m.sndT <= 0) { m.sndT = rnd(4, 8); if (dist < 12) sfxFor(m, 'chuckle'); }
   } else if (kind === 'phaser') {
+    m.blinkT = (m.blinkT === undefined ? rnd(10, 18) : m.blinkT) - dt;
+    if (m.blinkT <= 0 && !P.hidden && dist > 6 && !onScreen(m)) {
+      // pick a spot 6-9 steps away, ahead of you if you've been running
+      const fx = -Math.sin(P.yaw), fz = -Math.cos(P.yaw), ahead = lvl('sprint') > 0.3;
+      const opts = walkCells().filter(([c, r]) => { const d = Math.hypot(wc(c) - P.x, wc(r) - P.z); return d > 6 && d < 9.5; });
+      if (opts.length) {
+        const best = ahead ? opts.reduce((b, o) => (wc(o[0]) - P.x) * fx + (wc(o[1]) - P.z) * fz > (wc(b[0]) - P.x) * fx + (wc(b[1]) - P.z) * fz ? o : b) : pick(opts);
+        m.x = wc(best[0]) + rnd(-0.6, 0.6); m.z = wc(best[1]) + rnd(-0.6, 0.6); sfxFor(m, 'whisper');
+      }
+      m.blinkT = rnd(12, 20) - 6 * lvl('sprint');
+    }
     if (P.hidden) { m.heading += rnd(-1, 1) * dt; m.x += Math.sin(m.heading) * 0.6 * dt; m.z += Math.cos(m.heading) * 0.6 * dt; m.x = clamp(m.x, C, (COLS - 1) * C); m.z = clamp(m.z, C, (ROWS - 1) * C); }
     else stepToward(m, P.x, P.z, def.speed * boost, dt, true);
     m.y = 0.15 + Math.sin(m.anim * 1.5) * 0.12;
   } else if (kind === 'peeper') {
     canCatch = false;
     m.cool = Math.max(0, m.cool - dt); m.shut = Math.max(0, m.shut - dt);
-    if (m.shut <= 0 && inBeam(m, 0)) { m.stunAcc += dt; if (m.stunAcc > 0.6) { m.shut = 12; m.stunAcc = 0; m.watch = 0; } } else m.stunAcc = 0;
+    if (m.shut <= 0 && inBeam(m, 0)) { m.stunAcc += dt; if (m.stunAcc > 0.6 + 0.8 * lvl('light')) { m.shut = 12 * (1 - 0.55 * lvl('light')); m.stunAcc = 0; m.watch = 0; adaptAdd('light', 0.08); } } else m.stunAcc = 0;
     const dx = P.x - m.x, dz = P.z - m.z, dd = Math.hypot(dx, dz);
     const sees = m.shut <= 0 && !P.hidden && dd < 11 && (dx * m.nx + dz * m.nz) / (dd || 1) > 0.15 && los(m.x + m.nx * 0.4, m.z + m.nz * 0.4, P.x, P.z);
     if (sees && m.cool <= 0) {
@@ -1555,6 +1690,10 @@ function updateMonster(m, dt) {
   const hunting = kind === 'stalker' || kind === 'phaser' || kind === 'statueView' || kind === 'statueBeam' || kind === 'lightfear' || m.state === 'chase' || m.state === 'hunt';
   if (hunting && kind !== 'peeper') G.danger = Math.max(G.danger, clamp(1 - dist / 12, 0, 1));
   animate(m, dt);
+}
+// a tin soldier that spots you drums for the rest of the troop
+function rally(m) {
+  G.monsters.forEach(o => { if (o !== m && o.type === 'soldier' && !o.dormant && o.state === 'wander' && Math.hypot(o.x - m.x, o.z - m.z) < 15) { o.state = 'hunt'; o.alertT = 5; o.path = null; } });
 }
 function hopMove(m, speed, dt, mover) {
   if (!m.def.hop) { mover(); return; }
@@ -1995,6 +2134,7 @@ function updatePlayer(dt) {
   const moved = Math.hypot(P.x - ox, P.z - oz) / dt;
   P.moving = moved > 0.4; P.speed = moved;
   P.noise = !P.moving ? 0 : wantCrouch ? 2.2 : sprint ? 15 : 7;
+  if (P.moving && sprint) adaptAdd('sprint', dt / 35); else if (P.moving && wantCrouch) adaptAdd('sneak', dt / 30);
   if (P.moving) {
     P.bob += dt * (sprint ? 13 : wantCrouch ? 6 : 9);
     P.stepT -= dt; if (P.stepT <= 0) { P.stepT = sprint ? 0.3 : wantCrouch ? 0.65 : 0.45; SFX.step(sprint ? 0.16 : wantCrouch ? 0.04 : 0.09); }
@@ -2005,7 +2145,7 @@ function updatePlayer(dt) {
   const lightOn = P.light && P.bat > 0;
   let inten = lightOn ? 2.4 : 0;
   if (lightOn && P.bat < 18 && Math.random() < 0.12) inten *= rnd(0, 0.5);
-  flash.intensity = G.blackout > 0 ? 0 : inten;
+  flash.intensity = G.blackout > 0 || G.lightGlitch > 0 ? 0 : inten;
   // camera
   const h = EYE - P.crouch * 0.6 + (P.moving ? Math.sin(P.bob) * 0.05 : 0);
   camera.position.set(P.x, h, P.z);
@@ -2054,6 +2194,7 @@ function nearWardrobe() {
 }
 function hide(w) {
   if (P.breath < 25) { msg('You are too out of breath to hide!', 1.6); return; }
+  adaptAdd('hide', 0.22);
   P.hidden = { cx: w.x + Math.sin(w.face) * 0.45, cz: w.z + Math.cos(w.face) * 0.45, fx: w.fx, fz: w.fz, face: w.face };
   P.pitch = 0;
   P.yaw = Math.atan2(Math.sin(w.face + Math.PI), Math.cos(w.face + Math.PI));
@@ -2091,14 +2232,14 @@ function updateMusic(dt) {
       boxNote(f * (mu.phase === 'warn' ? 0.94 : 1), 0, 0.09);
       mu.next = d * 0.55 * slow;
     }
-    if (mu.phase === 'play' && mu.t <= 0) { mu.phase = 'warn'; mu.t = 1.8; }
+    if (mu.phase === 'play' && mu.t <= 0) { mu.phase = 'warn'; mu.t = 1.8 - 1.0 * lvl('freeze'); }
     else if (mu.phase === 'warn' && mu.t <= 0) { mu.phase = 'silence'; mu.t = rnd(3.2, 4.5); mu.heard = false; mu.grace = 0.25; $('freeze').classList.remove('hide'); }
   } else if (mu.phase === 'silence') {
     mu.grace -= dt;
     if (mu.grace <= 0 && !mu.heard && P.moving && !P.hidden) {
       mu.heard = true; mu.heardNow = true; flashRed(0.3); SFX.shriek(null); msg('THEY SAW YOU MOVE!', 2.5);
     }
-    if (mu.t <= 0) { mu.phase = 'play'; mu.t = rnd(12, 20); mu.idx = 0; $('freeze').classList.add('hide'); }
+    if (mu.t <= 0) { if (!mu.heard) adaptAdd('freeze', 0.2); mu.phase = 'play'; mu.t = rnd(12, 20) * (1 - 0.45 * lvl('freeze')); mu.idx = 0; $('freeze').classList.add('hide'); }
   }
 }
 function updateAmbientAudio(dt) {
@@ -2131,6 +2272,7 @@ const DAWN_STORY = {
 };
 function dawn() {
   if (P.hidden) unhide();
+  if (G.night !== 11) commitHabits();
   if (G.night === 11) {
     // final night: the door opens and you have to run for it
     G.escape = true; SFX.creak(); SFX.chime();
@@ -2153,7 +2295,7 @@ function dawn() {
   showScreen('dawn');
 }
 function win() {
-  G.state = 'win';
+  G.state = 'win'; commitHabits();
   save.unlocked = 12; if (!save.done.includes(11)) save.done.push(11); save.won = true;
   save.tl = save.tl || []; if (G.tl && !save.tl.includes(11)) save.tl.push(11); writeSave();
   $('bWinTL').classList.toggle('hide', G.tl);
@@ -2170,7 +2312,7 @@ function stopNightAudio() {
 
 /* ================================================================ jumpscare + death */
 function jumpscare(m) {
-  G.state = 'jump'; G.stats.deaths++;
+  G.state = 'jump'; G.stats.deaths++; commitHabits();
   if (P.hidden) unhide();
   const mdl = MODELS[m.type]();
   const g = mdl.g;
@@ -2238,7 +2380,7 @@ function showIntro(n, tl) {
   v += `<span class="new">${n === 0 ? NIGHTS[0].line : NIGHTS[n].line}${n === 0 ? '.' : ','}</span>`;
   for (let i = n - 1; i >= 0; i--) v += `<span class="old">${i === 0 ? 'and ' + NIGHTS[0].line + '.' : NIGHTS[i].line + ','}</span>`;
   $('introVerse').innerHTML = v;
-  $('introTip').innerHTML = (G.tl ? '<b style="color:#ff5a6e">True Love version:</b> faster creatures, more of them, darker rooms and fewer batteries.<br><br>' : '') + `<b>How to survive:</b> ${NIGHTS[n].tip}`;
+  $('introTip').innerHTML = (G.tl ? '<b style="color:#ff5a6e">True Love version:</b> faster creatures, more of them, darker rooms and fewer batteries.<br><br>' : '') + `<b>How to survive:</b> ${NIGHTS[n].tip}<br><br><i>The house learns how you play. Lean on one trick too much and the creatures will learn to beat it.</i>`;
   $('bStartTL').classList.toggle('hide', G.tl || !save.done.includes(n));
   $('bStartNormal').classList.toggle('hide', !G.tl);
   $('bStartRun').classList.toggle('hide', !(n === 11 && save.run12));
@@ -2445,6 +2587,7 @@ function frame(now) {
     updatePlayer(dt);
     flowT -= dt; if (flowT <= 0) { flowT = 0.25; computeFlow(P.x, P.z); }
     for (const m of G.monsters) { updateMonster(m, dt); if (G.state !== 'play') break; }
+    adaptTick(dt);
     G.batteries.forEach(b => { b.t += dt; b.g.position.y = 0.3 + Math.sin(b.t * 2) * 0.06; b.g.rotation.y = b.t; });
     if (G.watcher) { const w = G.watcher; w.t += dt; w.p.head.rotation.y = clamp(Math.atan2(P.x - w.x, P.z - w.z), -1.4, 1.4); w.p.head.rotation.z = Math.sin(w.t) * 0.35; if (Math.random() < dt * 0.05) { const s = spatial(w.x, w.z); if (s) SFX.chirp(s); } }
     if (G.state === 'play') updateRun(dt);
@@ -2469,5 +2612,5 @@ buildHouse();
 buildTitle();
 showScreen('title');
 requestAnimationFrame(frame);
-window.FX = { save: () => save, story: () => G.story, placeGlobes: () => placeGlobes(), sim: (steps, dt = 0.05) => { for (let i = 0; i < steps && G.state === 'play'; i++) { G.danger = 0; flowT -= dt; if (flowT <= 0) { flowT = 0.25; computeFlow(P.x, P.z); } campCheck(dt); updateRun(dt); G.blackout = Math.max(0, (G.blackout || 0) - dt); G.kingRage = Math.max(0, (G.kingRage || 0) - dt); for (const m of G.monsters) updateMonster(m, dt); } }, cam: camera, G, P, NIGHTS, RUN, startRun, enterRun, zoneOf, nav: { pathTo, moveBody, los, WALK, tc, wc }, startNight, showIntro, setTime: t => { G.time = t; }, grid: () => grid, monsters: () => G.monsters };
+window.FX = { save: () => save, story: () => G.story, placeGlobes: () => placeGlobes(), sim: (steps, dt = 0.05) => { for (let i = 0; i < steps && G.state === 'play'; i++) { G.danger = 0; flowT -= dt; if (flowT <= 0) { flowT = 0.25; computeFlow(P.x, P.z); } campCheck(dt); updateRun(dt); G.blackout = Math.max(0, (G.blackout || 0) - dt); G.kingRage = Math.max(0, (G.kingRage || 0) - dt); for (const m of G.monsters) updateMonster(m, dt); adaptTick(dt); } }, cam: camera, G, P, NIGHTS, RUN, lvl, adaptAdd, useHide, wardrobes, startRun, enterRun, zoneOf, nav: { pathTo, moveBody, los, WALK, tc, wc }, startNight, showIntro, setTime: t => { G.time = t; }, grid: () => grid, monsters: () => G.monsters };
 })();
