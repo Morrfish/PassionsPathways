@@ -33,7 +33,7 @@ try {
   await as({ token: kid.token, role: 'student', name: nm }, `/studio.html#${pid}`);
   await page.waitForSelector('#pane iframe');
   let c = await csp();
-  if (!c.includes('https://maps.google.com') || !c.includes('basemaps.cartocdn.com')) fail('maps should be allowed in the preview: ' + c);
+  if (!c.includes('https://maps.google.com') || !c.includes('http://localhost:8787')) fail('maps should be allowed in the preview: ' + c);
   if (c.includes('open-meteo')) fail('an unapproved site should not be allowed');
   if (!/connect-src 'none'/.test(c)) fail('no data connections before approval');
   if (!(await page.isVisible('text=Maps are on'))) fail('the maps tip should show');

@@ -21,6 +21,7 @@ Students: class code + first name/last initial + PIN (`/api/join`, `/api/signin`
 - The build rules ask Claude for detailed SVG art (shading, outlines, details) instead of plain shapes.
 - The preview reports JavaScript errors to the studio with `postMessage` (one-line script added by `lockDown` in `js/preview.js`); the studio shows them with a **Fix it** button that fills in a request. Preview sizes: computer, tablet (820 px), phone (390 px).
 - New apps take Claude's `<title>` as their name on the first build, only while still named after the template. Students rename by clicking the name.
+- **Restore this version** (shown when viewing an older version) saves that version's code as the newest version ("Restored version N"), free, nothing deleted.
 - **Make a copy** (`/api/projects/:id/copy`) starts a new app from one version. Prompt drafts are saved per app in `localStorage`; Ctrl+Enter builds.
 - The teacher's **Message for students** (`settings.announcement`) shows at the top of every studio.
 
@@ -33,7 +34,7 @@ Students: class code + first name/last initial + PIN (`/api/join`, `/api/signin`
 - **Showcase** (`src/showcase.js`): the teacher makes prompts (`challenges`: number, category, prompt; status draft → voting → closed) and adds student apps to them (`entries`, each pinned to a version; "Use newest" updates it). Testers open `gallery.html` with the gallery code (`settings.gallery_code`, no account), play apps in the sandbox, and vote once per prompt (`votes`, keyed by a random id in their browser; they can change it while voting). Names are hidden as "App 1, App 2…" unless the teacher turns that off. The teacher picks the winner. **Build for a student** (`/api/admin/build-for`) makes a new app in a student's account from a prompt (e.g. one they missed), charged to the teacher, and can add it to the prompt. Test: `node tests/showcase.mjs`.
 
 ## Maps and connections
-- **Maps** (`maps_enabled`, on by default): Google Maps keyless embeds (`maps.google.com/maps?...&output=embed`, plus an "Open in Google Maps" link; the sandbox allows popups to escape for that) and Leaflet 1.9.4 from unpkg with CARTO tiles (OpenStreetMap data; tile.openstreetmap.org blocks sealed apps, so `fixTiles` rewrites it in the preview and in downloads/exports). The allowed sources live in `MAP_SOURCES` (`js/preview.js`) and `MAPS_RULES` (`src/ai.js`); keep them in step. Not yet seen working against the real Google embed inside the sandbox.
+- **Maps** (`maps_enabled`, on by default): Google Maps keyless embeds (`maps.google.com/maps?...&output=embed`, plus an "Open in Google Maps" link; the sandbox allows popups to escape for that) and Leaflet 1.9.4 from unpkg with OpenStreetMap tiles served through the Worker (`/api/tiles/z/x/y.png`, cached 7 days; OSM and CARTO refuse sealed apps, so `fixTiles` rewrites their tile URLs to the proxy in the preview and in downloads/exports; the Worker's address is `PUBLIC_URL` in wrangler.toml). The allowed sources live in `MAP_SOURCES` (`js/preview.js`) and `MAPS_RULES` (`src/ai.js`); keep them in step. Not yet seen working against the real Google embed inside the sandbox.
 - **Connections** (`connections` table): a student asks for one https host per request for one app; the teacher approves or denies in the Connections tab (the student gets a message). Approved hosts go into that app's preview CSP and into Claude's instructions; copies keep them. Test: `node tests/connections.mjs`.
 - "In my app" pictures can be used as buttons, icons or sprites (Claude is told how to crop sprite sheets with background-position).
 
@@ -57,7 +58,7 @@ Test mode needs no API key (`MOCK_AI`, `DEV_LOGIN`; teacher password `test-teach
 ```
 cd worker && npm install && npm run db:init:local && npm run dev   # terminal 1
 python3 -m http.server 8080                                         # terminal 2, from ai-studio/
-node tests/e2e.mjs                                                  # 37 checks, needs Playwright
+node tests/e2e.mjs                                                  # 38 checks, needs Playwright
 ```
 
 ## Good next tasks

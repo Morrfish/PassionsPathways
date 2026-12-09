@@ -183,6 +183,15 @@ try {
   await page.fill('#prompt', '');
   await page.click('.vitem >> nth=0');
   ok('a broken app shows the error and Fix it fills in the request');
+  await page.locator('.vitem').nth(2).click(); // version 2 (newest first: 4, 3, 2, 1)
+  await page.waitForSelector('#restoreVer');
+  await page.click('#restoreVer');
+  await page.waitForFunction(() => document.querySelectorAll('.vitem').length === 5);
+  if (!(await page.textContent('.vitem >> nth=0')).includes('Restored version 2')) fail('the newest version should say Restored version 2');
+  if (await page.isVisible('#restoreVer')) fail('restore should go away once the restored version is the newest');
+  const restored = await page.frameLocator('#pane iframe').locator('#add').evaluate(b => getComputedStyle(b).backgroundColor);
+  if (restored !== 'rgb(107, 63, 160)') fail('restored app should be version 2 (purple button), got ' + restored);
+  ok('Restore this version makes version 2 the newest (version 5)');
 
   // explain
   await page.click('#explainBtn');
