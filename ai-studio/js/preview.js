@@ -2,11 +2,13 @@
 // site or the sign-in token) and no network access, except maps (if the teacher has them
 // on) and the websites the teacher approved for that app.
 
+import { CONFIG } from './config.js';
+
 // Map sources allowed when maps are on (must match MAPS_RULES in worker/src/ai.js).
 const MAP_SOURCES = {
   script: ['https://unpkg.com/leaflet@1.9.4/'],
   style: ['https://unpkg.com/leaflet@1.9.4/'],
-  img: ['https://*.basemaps.cartocdn.com', 'https://unpkg.com/leaflet@1.9.4/'],
+  img: [new URL(CONFIG.API_BASE).origin, 'https://unpkg.com/leaflet@1.9.4/'],
   frame: ['https://maps.google.com', 'https://www.google.com'],
 };
 
@@ -34,13 +36,14 @@ function csp(net = {}) {
 const CATCH = '<script>(function(){function s(m,l){try{parent.postMessage({aiStudioError:String(m).slice(0,300),line:l||0},"*")}catch(e){}}'
   + 'addEventListener("error",function(e){s(e.message,e.lineno)});addEventListener("unhandledrejection",function(e){s(e.reason&&e.reason.message||e.reason,0)})})()</script>';
 
-// OpenStreetMap's own tile servers refuse requests from the sealed preview (no Referer), so
-// map tiles come from CARTO (same OpenStreetMap data, free, no key). Apps written for
-// tile.openstreetmap.org are switched over here. Keep in step with fixTiles in worker/src/index.js.
-export function fixTiles(html) {
+// Map tiles come through the AI Studio server (/api/tiles), because OpenStreetMap and CARTO
+// refuse requests from the sealed preview. Keep in step with fixTiles in worker/src/index.js.
+export function fixTiles(html, base = CONFIG.API_BASE) {
+  const tiles = `${base}/api/tiles/{z}/{x}/{y}.png`;
   return String(html || '')
-    .replace(/https:\/\/(?:\{s\}\.|[abc]\.)?tile\.openstreetmap\.org\/\{z\}\/\{x\}\/\{y\}\.png/g, 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png')
-    .replace(/(©|&copy;)\s*OpenStreetMap contributors(?![^<'"]*CARTO)/g, '$1 OpenStreetMap contributors © CARTO');
+    .replace(/https:\/\/(?:\{s\}\.|[abc]\.)?tile\.openstreetmap\.org\/\{z\}\/\{x\}\/\{y\}\.png/g, tiles)
+    .replace(/https:\/\/(?:\{s\}|[a-d])\.basemaps\.cartocdn\.com\/[\w/]+?\/\{z\}\/\{x\}\/\{y\}(?:\{r\}|@2x)?\.png/g, tiles)
+    .replace(/(OpenStreetMap contributors)\s*©\s*CARTO/g, '$1');
 }
 
 export function lockDown(html, net) {

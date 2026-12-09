@@ -33,17 +33,20 @@ function cleanHost(input) {
   return host;
 }
 
-// OpenStreetMap's own tile servers block requests without a Referer (downloaded and sealed apps
-// send none), so map tiles come from CARTO. Keep in step with fixTiles in js/preview.js.
-function fixTiles(html) {
+// Map tiles: OpenStreetMap (and CARTO) refuse sealed apps, which send no Referer. So apps load
+// tiles through this server's /api/tiles, which fetches them from OpenStreetMap as a properly
+// identified app and caches them. Keep in step with fixTiles in js/preview.js.
+function fixTiles(html, base) {
+  const tiles = `${base}/api/tiles/{z}/{x}/{y}.png`;
   return String(html || '')
-    .replace(/https:\/\/(?:\{s\}\.|[abc]\.)?tile\.openstreetmap\.org\/\{z\}\/\{x\}\/\{y\}\.png/g, 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png')
-    .replace(/(©|&copy;)\s*OpenStreetMap contributors(?![^<'"]*CARTO)/g, '$1 OpenStreetMap contributors © CARTO');
+    .replace(/https:\/\/(?:\{s\}\.|[abc]\.)?tile\.openstreetmap\.org\/\{z\}\/\{x\}\/\{y\}\.png/g, tiles)
+    .replace(/https:\/\/(?:\{s\}|[a-d])\.basemaps\.cartocdn\.com\/[\w/]+?\/\{z\}\/\{x\}\/\{y\}(?:\{r\}|@2x)?\.png/g, tiles)
+    .replace(/(OpenStreetMap contributors)\s*©\s*CARTO/g, '$1');
 }
 
 // Swaps asset:photo1 ... for the real pictures, for downloads, exports and the teacher's views.
 async function inlineAssets(env, projectId, html) {
-  html = fixTiles(html);
+  html = fixTiles(html, env.PUBLIC_URL || '');
   if (!html || !html.includes('asset:')) return html;
   const rows = (await env.DB.prepare('SELECT name, media_type, data FROM assets WHERE project_id = ?').bind(projectId).all()).results;
   const map = Object.fromEntries(rows.map(r => [r.name, `data:${r.media_type};base64,${r.data}`]));
@@ -68,12 +71,14 @@ export default {
 };
 
 async function route(req, env, ctx) {
+  let mt0;
   const url = new URL(req.url);
   const p = url.pathname.replace(/\/+$/, '');
   const m = req.method;
   let mt;
 
   if (p === '/api/health') return json({ ok: true, mock: useMock(env) });
+  if ((mt0 = p.match(/^\/api\/tiles\/(\d{1,2})\/(\d{1,7})\/(\d{1,7})\.png$/)) && m === 'GET') return tile(mt0, req, ctx);
   if (p.startsWith('/api/export-jobs/')) return builder(p, m, req, url, env);
   if (p === '/api/gallery' || p.startsWith('/api/gallery/')) return gallery(p, m, req, url, env, inlineAssets, netFor);
   if (p === '/api/join' && m === 'POST') return join(req, env);
@@ -344,6 +349,27 @@ async function builder(p, m, req, url, env) {
     return json({ ok: true });
   }
   throw new HttpError(404, 'Not found.');
+}
+
+// ---------- map tiles (see fixTiles) ----------
+async function tile(mt, req, ctx) {
+  const [z, x, y] = [Number(mt[1]), Number(mt[2]), Number(mt[3])];
+  if (z > 19 || x >= 2 ** z || y >= 2 ** z) return new Response('Not found', { status: 404 });
+  const cache = caches.default;
+  const key = new Request(new URL(req.url).origin + `/api/tiles/${z}/${x}/${y}.png`);
+  const hit = await cache.match(key);
+  if (hit) return new Response(hit.body, hit);
+  const r = await fetch(`https://tile.openstreetmap.org/${z}/${x}/${y}.png`, {
+    headers: {
+      'User-Agent': 'AIStudio/1.0 (classroom app builder; +https://github.com/Morrfish/PassionsPathways)',
+      'Referer': 'https://morrfish.github.io/PassionsPathways/ai-studio/',
+    },
+    cf: { cacheTtl: 604800, cacheEverything: true },
+  });
+  if (!r.ok) return new Response('Map tile unavailable', { status: r.status === 404 ? 404 : 502 });
+  const res = new Response(r.body, { headers: { 'Content-Type': 'image/png', 'Cache-Control': 'public, max-age=604800', 'Access-Control-Allow-Origin': '*' } });
+  ctx.waitUntil(cache.put(key, res.clone()));
+  return res;
 }
 
 // ---------- sign-in ----------

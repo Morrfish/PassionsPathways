@@ -20,6 +20,8 @@ TEACHER_NAME = "Dr. Morris"
 ALLOWED_ORIGINS = "https://morrfish.github.io"
 # Where the Windows/Android build runs (.github/workflows/ai-studio-export.yml).
 GITHUB_REPO = "Morrfish/PassionsPathways"
+# This server's own address (map tiles in downloaded and exported apps load from here).
+PUBLIC_URL = "https://ai-studio.macknmorris.workers.dev"
 
 # Secrets are NOT stored here. Set them with:
 #   npx wrangler secret put ANTHROPIC_API_KEY
