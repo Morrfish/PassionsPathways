@@ -1564,8 +1564,12 @@ function updateMonster(m, dt) {
         else if (P.hidden || m.lost > def.lose) { m.state = 'wander'; m.path = null; newWander(m, [tc(P.hidden ? P.hidden.fx : P.x), tc(P.hidden ? P.hidden.fz : P.z)]); }
         else {
           // the lunge: a sudden burst when it gets close
-          if (!m.lungeCd && dist < 4.5 && dist > 1.3 && sees) { m.lungeT = 0.45 + 0.2 * lvl('sprint'); m.lungeCd = rnd(3.5, 5.5) - 1.8 * lvl('sprint'); alertSound(m); }
-          const sp = def.chase * boost * (m.lungeT > 0 ? 1.7 : 1);
+          const king = m.type === 'frostking';
+          if (!m.lungeCd && dist < 4.5 && dist > 1.3 && sees) { m.lungeT = king ? 0.25 + 0.1 * lvl('sprint') : 0.45 + 0.2 * lvl('sprint'); m.lungeCd = rnd(3.5, 5.5) - 1.8 * lvl('sprint'); alertSound(m); }
+          let sp = def.chase * boost * (m.lungeT > 0 ? (king ? 1.35 : 1.7) : 1);
+          // the Snow King can't be stunned, but your light slows him (less, the more you lean on it)
+          if (king && !P.hidden && inBeam(m, 1.0) && dist < 12) { sp *= 0.6 + 0.2 * aL; m.slowed = true; } else m.slowed = false;
+          if (king) sp = Math.min(sp, 5.2); // a lunge never outruns your sprint
           hopMove(m, sp, dt, () => stepFlow(m, sp * (def.hop ? 1.7 : 1), dt));
         }
       } else if (m.state === 'hunt') {
@@ -1954,7 +1958,7 @@ function revealKing() {
   G.campX = P.x; G.campZ = P.z; G.campT = 0; G.campPulse = 0;
   S.phase = 'king';
   msg('Nicky is the SNOW KING! His snowmen are awake. Survive until 6 AM!', 5);
-  say([{ text: 'Snowmen freeze only while your flashlight is on them. The Snow King does not.', dur: 5, who: '' }]);
+  say([{ text: 'Snowmen freeze only while your flashlight is on them. The Snow King does not freeze, but your light slows him down.', dur: 5, who: '' }]);
 }
 
 /* ---------- per-frame story */
