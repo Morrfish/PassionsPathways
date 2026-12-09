@@ -152,12 +152,13 @@ export async function writeORA(doc){
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
 
 // ---------------------------------------------------------------- open anything
-export const OPEN_ACCEPT = '.psd,.psb,.ora,.inkdojo,.zip,image/*';
+export const OPEN_ACCEPT = '.psd,.psb,.ora,.inkdojo,.zip,.txt,.md,.fountain,image/*';
 export async function readAnyFile(file){
   const name = file.name.replace(/\.[^.]+$/, ''), ext = file.name.split('.').pop().toLowerCase();
   if (ext === 'psd' || ext === 'psb') return {kind: 'doc', doc: await readPSD(await file.arrayBuffer(), name)};
   if (ext === 'ora') return {kind: 'doc', doc: await readORA(await file.arrayBuffer(), name)};
   if (ext === 'inkdojo' || ext === 'zip') return {kind: 'project', file};
+  if (ext === 'txt' || ext === 'md' || ext === 'fountain') return {kind: 'script', text: await file.text(), name};
   if (ext === 'clip') throw new Error('Clip Studio files can\'t be read directly. In Clip Studio use File → Export (layers) → .psd, then open that.');
   if (ext === 'procreate') throw new Error('Procreate files can\'t be read directly. In Procreate use Share → PSD, then open that.');
   if (ext === 'kra') throw new Error('Krita files can\'t be read directly. In Krita use File → Export → .psd or .ora, then open that.');

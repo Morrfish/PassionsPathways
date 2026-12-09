@@ -24,7 +24,7 @@ back up or to send a whole project to your drawing partner.
 - **📐 Perspective ruler**: place up to 3 vanishing points; lines snap toward them (and level/upright).
 - **⟷ Mirror**, **⇋ Flip view** to check the drawing, and **`** to hide the sketch.
 
-## Brush packs (310+ brushes)
+## Brush packs (360+ brushes)
 Divided by the kind of manga. In the Brushes tab, **📖 Guide & examples** draws every brush in a
 pack with what it is for, and a **Use** button.
 
@@ -45,6 +45,7 @@ pack with what it is for, and a **Use** button.
 - **Textures** — wood grain, brick wall, scales, fabric weave, grass, fur, rocks, clouds, smoke, rain, snow, stipple, charcoal, leaves, water ripples
 - **Effects & Emotions** — impact burst, big sparkle, light rays, lightning, petals, bubbles, sweat, anger vein, blush, gloom, swirl, hearts, music notes, fire, smoke, crack
 - **Eyes & Expressions** — whole stamped eyes (shōjo sparkle, shōnen, realistic, chibi, sharp, sleepy, shocked, angry, worried, teary, happy ^ ^, closed, wink, heart, star, spiral, X, blank and dot eyes), eyebrows (calm, angry, worried, raised), noses, mouths (smile, grin, shout, frown, cat :3, wavy, smirk, "o", fang, teeth, tongue) and marks (tear streams, tear drops, shock lines, surprise ticks, !, ?, Zzz, steam puffs, sigh, soul leaving the body, face shadow). Press **A** or **↔ Flip stamp** to mirror an eye for the other side of the face
+- **Hands & Poses** — 16 hand gestures (open, spread, back of hand, relaxed, fist, pointing, peace, thumbs up, rock, OK, claw, grab, finger gun, wave, stop, pinch), feet and a sneaker, 20 full-body pose figures to draw over (standing, hands on hips, walking, running, jumping, cheering, waving, pointing, thinking, arms crossed, fighting stance, punch, kick, sitting, kneeling, crouching, falling, flying, lying down), chibi poses, a silhouette crowd, blue head construction guides (front, ¾, side), abs, collarbones, arm muscles, knuckles, a gesture line, a body contour pen and a muscle hatch
 - **Hair & Faces** — fine strands, hair lock pen, hair clumps that pinch together, flyaways, white hair shine, black hair fill, hair gradient tone, braids, eyebrows, lash lines, irises and a face-line pen
 - **Clothing & Folds** — fold lines, fold accents, fine creases, drapery hatching, seam and double stitches, zippers, lace trim, ruffles, buttons, chains, and school plaid, denim, knit, houndstooth, pinstripe, polka-dot and cloth-shadow patterns
 - **Cities & Buildings** — skylines you drag along the horizon (every building different), office towers, Japanese houses, apartments, shop fronts, utility poles and power lines, street lamps, vending machines, traffic lights, cars, crowds, night windows, road markings, crosswalks, railway tracks, fences, guardrails, and building-window, roof-tile, stone-wall, cobblestone, brick, chain-link and concrete patterns
@@ -87,6 +88,35 @@ AI → Settings lists the picture models your key can use, and Ink Dojo switches
 - **New page**: Pages tab → ＋ New page, or 📖 Page → ＋ Add page, or ▶ on the last page.
 - **New project**: Pages tab → ＋ Project, or 📚 project name (top left) → ＋ New project (name, page
   size, reading direction). Switch projects from the drop-down at the top of the Pages tab.
+
+## Script → pages
+**📜 Import a script** (Pages tab, the 📚 projects list, or open a `.txt` file) turns a manga script into
+laid-out pages. Each page gets its own layers: **Panels** (borders), **Balloons** (dialogue in reading
+order, with tails to the speaker), **SFX**, **Pose sketch (blue)** (the characters as pose figures, or faces
+for close-ups) and **Notes (blue)** (what each panel shows). The original script is kept with the project, so
+it can be edited and imported again.
+
+```
+TITLE: Chapter 1 — The Late Bell
+STYLE: shonen                (shojo / shonen / seinen / chibi: sets the eyes and body)
+READ: right to left
+CHARACTER: Kai — 16, spiky black hair
+
+PAGE 1
+PANEL 1 (wide): Establishing shot of a rainy street.
+  NARRATION: Tokyo. 8:58 AM.
+PANEL 2 (half): Kai runs through puddles.
+  POSE: Kai run right, shocked
+  KAI (shout): I'm late again!!
+  SFX: SPLASH
+ROW
+PANEL 3 (wide, short): Close-up of Mina, annoyed.
+  MINA (thought): Why do I even wait for him?
+```
+Panel sizes: wide, half, third, two-thirds, quarter, tall, short, big, splash. Balloon kinds: (thought),
+(whisper), (shout), (off), (phone). Poses: stand, relaxed, hips, walk, run, jump, cheer, wave, point, think,
+crossed, fight, punch, kick, sit, kneel, crouch, fall, fly, lie. Screenplay layout (a NAME line with the
+words under it) also works.
 
 ## Pen and touch
 Pressure changes width (**Pen feel** makes it softer or firmer). The pen's eraser end erases and

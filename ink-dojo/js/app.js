@@ -2,6 +2,7 @@
 import {PACKS, allBrushes, toneTile, TIP_NAMES} from './brushes.js';
 import {BLENDS, ROLES, uid, makeCanvas, scratch, newLayer, newDoc, activeLayer, layerIndex, compositeLayers, flatten, History, editPixels, cloneCanvas, contentBounds} from './engine.js';
 import {Stroke, InkMagnet, focusLines, speedLines, floodMask} from './stroke.js';
+import {parseScript, buildPages, SCRIPT_TEMPLATE} from './script.js';
 import {DB, savePage, loadPage, readAnyFile, writePSD, writeORA, exportProject, importProject, exportPageStudio, flatFromRecord, canvasBlob, download, slug, OPEN_ACCEPT, thumbOf} from './files.js';
 import {FILTERS, runFilter} from './filters.js';
 import {PP_KINDS, drawPattern} from './perspfill.js';
@@ -1091,7 +1092,8 @@ $('#bProjects').onclick = async () => {
   sheet('Your manga projects', `<div style="display:flex;flex-direction:column;gap:6px">${all.map(p => `<div class="projrow"><img src="${thumbs[p.id]}" alt=""><div><b>${esc(p.name)}</b><br><span class="muted">${p.pageIds.length} pages · ${p.w}×${p.h} · ${new Date(p.updated).toLocaleDateString()}</span></div>
     <button type="button" data-open="${p.id}">${p.id === project.id ? 'Open ✓' : 'Open'}</button><button type="button" data-ren="${p.id}">Rename</button><button type="button" data-del="${p.id}">🗑</button></div>`).join('')}</div>
     <div class="cards"><button type="button" class="card" id="pjNew"><b>＋ New project</b><span>A new manga, chapter or one-shot</span></button>
-    <button type="button" class="card" id="pjImport"><b>⬆ Open an .inkdojo file</b><span>A whole project your partner sent you</span></button></div>`, d => {
+    <button type="button" class="card" id="pjImport"><b>⬆ Open an .inkdojo file</b><span>A whole project your partner sent you</span></button>
+    <button type="button" class="card" id="pjScript"><b>📜 Import a script</b><span>Your story, panels and dialogue → laid-out pages</span></button></div>`, d => {
     d.querySelector('form').onclick = async e => {
       const t = e.target.closest('button'); if (!t) return;
       if (t.dataset.open){ d.close(); openProject(all.find(p => p.id === t.dataset.open)); }
@@ -1101,6 +1103,7 @@ $('#bProjects').onclick = async () => {
         for (const id of p.pageIds) await DB.del('pages', id); await DB.del('projects', p.id); d.close(); $('#bProjects').click(); }
       if (t.id === 'pjNew'){ d.close(); newProjectDialog(); }
       if (t.id === 'pjImport'){ d.close(); $('#fProject').click(); }
+      if (t.id === 'pjScript'){ d.close(); scriptDialog(); }
     };
   });
 };
@@ -1134,6 +1137,7 @@ async function openFiles(files, at = pageIdx){
     try {
       const r = await readAnyFile(files[i]);
       if (r.kind === 'project'){ busy(false); const p = await importProject(files[i]); await openProject(p); toast(`Opened project “${p.name}”`); return; }
+      if (r.kind === 'script'){ busy(false); scriptDialog(r.text); return; }
       let d = r.doc;
       if (r.kind === 'image'){
         d = {id: uid(), name: r.name, w: r.canvas.width, h: r.canvas.height, layers: [], vps: [], bg: '#ffffff'};
@@ -1231,7 +1235,8 @@ async function renderPagesTab(){
         ${r?.layers?.length ? `<div class="muted">Layers: ${r.layers.map(l => esc(l.name || '')).join(', ')}</div>` : ''}
         <div class="row">${i === pageIdx ? '' : '<button type="button" data-pa="open" class="primary">Open</button>'}<button type="button" data-pa="ren">Rename</button><button type="button" data-pa="dup" title="Duplicate">⧉ Copy</button><button type="button" data-pa="ins" title="Insert a blank page after this one">＋ After</button><button type="button" data-pa="up" title="Move earlier" ${i ? '' : 'disabled'}>▲</button><button type="button" data-pa="down" title="Move later" ${i < recs.length - 1 ? '' : 'disabled'}>▼</button><button type="button" data-pa="del" title="Delete page">🗑</button></div>
       </div></details>`; }).join('')}
-    <div class="row"><button type="button" id="pgNewSide" class="primary">＋ New page</button><button type="button" id="pgBookSide">📖 Book view</button></div>`;
+    <div class="row"><button type="button" id="pgNewSide" class="primary">＋ New page</button><button type="button" id="pgBookSide">📖 Book view</button></div>
+    <div class="row"><button type="button" id="pgScriptSide" title="Turn your manga script into laid-out pages">📜 Import a script</button></div>`;
   box.parentElement.scrollTop = scroll;
 }
 $('#pagesBox').addEventListener('toggle', e => { const d = e.target.closest?.('.pacc'); if (!d) return; d.open ? pagesOpen.add(d.dataset.id) : pagesOpen.delete(d.dataset.id); }, true);
@@ -1240,6 +1245,7 @@ $('#pagesBox').addEventListener('click', async e => {
   const t = e.target.closest('button,[data-pa]'); if (!t) return;
   if (t.id === 'pjNewSide') return newProjectDialog();
   if (t.id === 'pgBookSide') return $('#bPages').click();
+  if (t.id === 'pgScriptSide') return scriptDialog();
   if (t.id === 'pgNewSide'){ await saveNow(); const i = await addPage(project.pageIds.length - 1); pagesOpen.clear(); pagesOpen.add(project.pageIds[i]); await openPage(i); return toast(`Added page ${i + 1}`); }
   const d = t.closest('.pacc'); if (!d || !t.dataset.pa) return;
   const i = +d.dataset.i, id = d.dataset.id, a = t.dataset.pa;
@@ -1266,6 +1272,51 @@ $('#pagesBox').addEventListener('click', async e => {
   $('#pageLabel').textContent = `Page ${pageIdx + 1} / ${project.pageIds.length}`;
   renderPagesTab();
 });
+
+// ------------------------------------------------------------------ script → pages
+const SCRIPT_HELP = `<details class="muted"><summary>How to write the script</summary><div style="line-height:1.55;margin-top:6px">
+  <b>TITLE:</b>, <b>STYLE:</b> (shōjo, shōnen, seinen, chibi — sets the eyes and body), <b>READ:</b> right to left / left to right, <b>CHARACTER:</b> Name — notes.<br>
+  <b>PAGE 1</b> starts a page. <b>PANEL (wide): what we see</b> adds a panel. Sizes: wide, half, third, two-thirds, quarter, tall, short, big, splash. Two halves sit side by side; <b>ROW</b> forces a new row.<br>
+  <b>NAME: words</b> is a speech balloon. <b>NAME (thought)</b>, (whisper), (shout), (off) and (phone) change the balloon. <b>NARRATION:</b> is a caption box, <b>SFX:</b> a sound effect.<br>
+  <b>POSE: Name run right, angry</b> places a figure: stand, relaxed, hips, walk, run, jump, cheer, wave, point, think, crossed, fight, punch, kick, sit, kneel, crouch, fall, fly, lie; left / right / center; facing left / right; a mood (angry, happy, sad, shocked, worried, smug, sleepy, love, serious). Without POSE lines, characters named in the panel are placed and posed from the description. "Close-up" in the description draws a face, "extreme close-up" just the eyes, "wide shot" small figures.<br>
+  Screenplay style (a NAME line, then the words under it) works too.</div></details>`;
+function scriptDialog(prefill){
+  const cur = `${project.w}x${project.h}`, sizes = SIZES.some(([v]) => v === cur) ? SIZES : [[cur, `This project's size (${project.w} × ${project.h})`], ...SIZES];
+  ask('Import a manga script', `<p class="muted" style="margin:0 0 6px">Paste your chapter (or open a .txt file). Ink Dojo lays out the panels, places the dialogue in balloons in reading order, and sketches the characters in blue on their own layers so you can change anything.</p>
+    <div class="row" style="gap:6px;margin-bottom:6px"><button type="button" id="scFile">📄 Open a text file</button><button type="button" id="scEx">Show an example</button></div>
+    <textarea id="scText" rows="16" spellcheck="false" style="font-family:ui-monospace,Consolas,monospace;font-size:12.5px" placeholder="PAGE 1\nPANEL 1 (wide): Kai runs through the rain.\n  KAI: I'm late!">${esc(prefill ?? project.script ?? '')}</textarea>
+    ${SCRIPT_HELP}
+    <div class="grid2"><label>Put the pages in<select id="scTo"><option value="new">A new project</option><option value="add">This project (after the last page)</option></select></label>
+    <label>Page size<select id="scSize">${sizes.map(([v, l]) => `<option value="${v}" ${v === cur ? 'selected' : ''}>${l}</option>`).join('')}</select></label></div>`,
+    () => ({text: $('#scText').value, to: $('#scTo').value, size: $('#scSize').value}), 'Build pages').then(r => r && runScript(r));
+}
+document.addEventListener('click', e => {
+  if (e.target.id === 'scEx'){ const t = $('#scText'); if (!t.value.trim() || confirm('Replace what is in the box with the example?')) t.value = SCRIPT_TEMPLATE; }
+  if (e.target.id === 'scFile') $('#fScript').click();
+});
+$('#fScript').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (f && $('#scText')) $('#scText').value = await f.text(); };
+async function runScript({text, to, size}){
+  const S = parseScript(text);
+  if (!S.pages.length) return toast('No pages found. Start each page with a line like “PAGE 1” and each panel with “PANEL: …”', 6000);
+  const [w, h] = size.split('x').map(Number);
+  busy(true, 'Laying out pages…');
+  try {
+    await saveNow(); await tick();
+    const docs = await buildPages(S, w, h);
+    if (to === 'add' && (w !== project.w || h !== project.h) && !confirm('These pages are a different size from this project. Add them anyway?')) return;
+    if (to === 'new'){
+      const p = {id: uid(), name: S.title || 'My Script', w, h, readMode: S.read, pageIds: [], updated: Date.now(), script: text};
+      for (const [i, d] of docs.entries()){ busy(true, `Saving page ${i + 1} of ${docs.length}…`, i/docs.length); await savePage(d, p.id); p.pageIds.push(d.id); }
+      await DB.put('projects', p); await openProject(p);
+    } else {
+      const first = project.pageIds.length;
+      for (const [i, d] of docs.entries()){ busy(true, `Saving page ${i + 1} of ${docs.length}…`, i/docs.length); d.name = `Page ${first + i + 1}`; await savePage(d, project.id); project.pageIds.push(d.id); }
+      project.script = text; await DB.put('projects', project); doc = null; await openPage(first);
+    }
+    toast(`Built ${docs.length} page${docs.length > 1 ? 's' : ''} from the script. Blue sketch and notes are on their own layers — hide them when you ink.`, 6000);
+  } catch(err){ console.error(err); toast('Could not build the pages: ' + err.message, 6000); }
+  finally { busy(false); }
+}
 
 // ------------------------------------------------------------------ export
 // in the Windows app there's no website next door, so link to the hosted Page Studio

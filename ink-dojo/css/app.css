@@ -1,5 +1,7 @@
 [hidden]{display:none !important}
 @font-face{font-family:"Ink Dojo Display";src:url(../fonts/bangers.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Comic Neue";src:url(../fonts/comicneue-regular.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Comic Neue";src:url(../fonts/comicneue-bold.woff2) format("woff2");font-weight:700;font-display:swap}
 :root{
   /* Ink Dojo logo colors: sumi ink black, paper cream, hanko red, brass gold */
   --bg:#0e0b0a; --panel:#181412; --panel2:#231d1a; --line:#3b302a; --text:#fbf1dc; --dim:#b6a790; --acc:#d4260f; --acc2:#f0472d; --gold:#cf9d3e; --ok:#4cc38a;
