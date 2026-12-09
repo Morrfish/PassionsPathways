@@ -1,0 +1,58 @@
+# Rotdolph the Dread-Nosed Reindeer: handoff for a new chat
+
+Read this first. Rotdolph is the next game after **The 12 Frights of Xmas** (`12-frights-of-xmas/`), and its files go in this folder (`rotdolph/`), in the `Morrfish/PassionsPathways` repo. It is teased at the end of 12 Frights. Nothing is built yet: start by asking the owner the design questions at the bottom.
+
+## Where it comes from (the 12 Frights ending)
+After surviving all twelve nights and the escape run, the player steps through the last door into the **North Pole's reindeer stables**, not outside. Looking left: Dasher, Dancer, Prancer, Vixen: empty stalls, snapped chains. Looking right: Comet, Cupid, Donner, Blitzen... and a **ninth stall**, gate torn off, claw marks, blood, the nameplate ROTDOLPH scratched out. Sleigh bells. A red nose lights up in the dark and Rotdolph charges. Then a teaser card:
+> Look for our next adventure... **Rotdolph the Dread-Nosed Reindeer**. *The other reindeer never let him play. Now none of them are left.* Coming next Christmas.
+
+Rotdolph's look (as built in `reindeerModel()` in `12-frights-of-xmas/js/game.js`): a mangy dark-brown reindeer with spiky fur and visible ribs and spine, long thin legs, a long skull with rows of teeth, glowing white eyes with red pupils, a glowing red nose (the light source players will learn to fear), and jagged antlers wrapped in broken Christmas lights.
+
+**Naming rule (owner, 2026-12-09):** never call him Rudolph. Rudolph is a trademarked character. Use spoof names in the style of the 12 Frights titles ("Rotdolph the Dread-Nosed Reindeer"), and make them scary. Dasher, Dancer, Prancer, Vixen, Comet, Cupid, Donner and Blitzen come from the 1823 poem (public domain) and are fine to use. Don't quote the Rudolph song's lyrics.
+
+## Plan the owner agreed to (2026-12-09)
+- Files in `rotdolph/`, served on GitHub Pages at `https://morrfish.github.io/PassionsPathways/rotdolph/` (public repo: the code and a free web version are public, like 12 Frights).
+- Start from the 12 Frights engine: copy what's useful from `12-frights-of-xmas/` (don't import across folders; each game stands alone).
+- It will go on **Steam** like 12 Frights: reuse the `desktop/` Electron wrapper, the GitHub workflow pattern (`.github/workflows/12-frights-windows.yml`) and the `steam/` kit layout.
+- Keep the whole game small: art built in code (Three.js primitives + canvas textures), no big image or audio files. GitHub Pages fails above 1 GB for the WHOLE site (that is why Taleborn was moved out to its own repo).
+
+## The 12 Frights engine (what you can reuse)
+Everything is plain JS in one file, `12-frights-of-xmas/js/game.js` (about 2,900 lines), with Three.js r149 (`js/three.min.js`) and `index.html` (all screens and CSS). Sections, top to bottom:
+- **Map:** the house is a text grid (`HOUSE`; `#` wall, `.` floor, `D` doorway, `W` wardrobe, `T` tree, `F` fireplace...), cells 3 m (`C`), helpers `wc`/`tc`/`cellAt`/`WALK`. The escape run adds rows below (`RUN`, `buildRunRows`, zones).
+- **Nights:** `NIGHTS` (name, spawn list, tip). `DEFS` holds each monster's stats; behaviour comes from its `kind`: chaser, statueView (moves when unseen), statueBeam (freezes in the flashlight), hearer (blind, hears noise), stalker, lightfear, phaser (through walls), peeper (eyes in walls).
+- **Monster models:** `MODELS` (each returns `{ g, p }`: a Three group facing +Z with named parts for animation), built from helpers `M`, `L` (Lambert material), `BM` (basic), `BOX`/`CYL`/`SPH`/`CONE`, plus canvas textures (`cv`, `glowTex`, `stripeTex`).
+- **Movement:** BFS flow field toward the player (`computeFlow`, `stepFlow`), paths (`pathTo`), `hopMove`, lunges (capped at 5.2 m/s so no burst beats the 5.4 sprint).
+- **"The house learns how you play":** `HABITS` light/stare/hide/sprint/sneak/freeze; `adaptAdd`, `lvl(k)`; monsters counter your favourite trick. Keep it fair: adaptation must never make the right play useless (see the Night 8 to 10 tuning in git history).
+- **Player:** walk 3.0, sprint 5.4 (stamina), sneak 1.5, flashlight with battery, wardrobes to hide in.
+- **Story system:** `say()` subtitles queue, `G.story` per-night phases (Nicky, nights 4 to 7).
+- **Mini map** (`drawMap`): fills in rooms you've visited, pings monsters you hear; N cycles size; off by default in the True Love version.
+- **Cutscene** (`startCine`/`updateCine`): a scripted camera timeline with `once()` events, letterbox bars, skip with Space/Esc/click. The stables are built far from the house at (400, 400).
+- **Saves:** `localStorage` (`save` object, `writeSave`). **Cheat codes** in Settings.
+- **Test hooks:** `window.FX` (`startNight`, `sim(steps)` to run the game headless, `win`, `cineAt(t)`, `nav`, `monsters`...).
+
+## How the owner works (follow this)
+- The owner is Courtnee (Mr. Morris), a teacher; students play these games. Use plain language, short answers, no jargon.
+- After building something: commit, push the session branch, and ask. The owner says **"merge it"**. Then open a pull request and squash-merge it with `gh api` (`PUT repos/Morrfish/PassionsPathways/pulls/N/merge -f merge_method=squash`; retry on "Base branch was modified"; if "merge conflicts", merge `origin/main` into the branch first).
+- The owner always asks **"is it live yet?"**: watch the "pages build and deployment" run for the merge commit (about 8 minutes) and say when it is live. Bump the cache buster (`game.js?v=N` in `index.html`) on every game change so browsers load the new version.
+- When the owner asks "is night X too hard?", answer with numbers (speeds vs the player's walk 3.0 and sprint 5.4), what makes it feel unfair, and 1 to 3 concrete fixes, then ask.
+
+## Testing (lessons learned)
+- Test headlessly with Playwright on `file:///home/user/PassionsPathways/rotdolph/index.html` and the `FX` hooks.
+- **Save test screenshots in the session scratchpad, never inside the repo.** (Run node from the scratchpad folder; relative paths land in the current folder. Screenshots were committed by mistake twice.)
+- Headless Chromium runs slower than real time: for timed things (cutscenes), add a hook that jumps to an exact time and holds it, instead of waiting.
+- The old survival bot (wanders, never sprints or hides) is only good for rough comparisons between nights.
+
+## Network limits in these cloud sessions
+- partner.steamgames.com (Steam docs) and GitHub's artifact storage (blob.core.windows.net) are blocked: the owner downloads Windows builds themselves from the Actions run page.
+- Cloudflare's API works, but Pages direct uploads fail (the proxy replaces Cloudflare's upload token).
+
+## Loose ends elsewhere
+- Taleborn moved to the private repo `Morrfish/taleborn`. The link on the main site points to taleborn.pages.dev, which doesn't exist until the owner connects that repo in the Cloudflare dashboard (Workers & Pages > Create > Pages > Connect to Git, output folder `taleborn`), or asks for the link to point at a "coming to Steam" page.
+- 12 Frights' Windows build has not been played on a real Windows PC yet.
+
+## Ask the owner first (design questions for Rotdolph)
+1. **Who are you?** The same player from 12 Frights (now trapped at the North Pole) or someone new?
+2. **Structure:** twelve nights again, or something different (one long night, chapters across the North Pole: stables, toy workshop, reindeer games field, Santa's house...)?
+3. **Rotdolph's rules:** what makes him different from the 12 Frights monsters? Ideas: his nose lights the dark, so you see him coming, but the light also means he sees you; he hunts by the jingle of bells; the eight reindeer as earlier, weaker enemies (or ghosts) he has already taken.
+4. **Tone and audience:** same level of scary as 12 Frights (no gore, jump scares)?
+5. **Platforms:** web + Steam (Windows) again? Touch controls for phones?
