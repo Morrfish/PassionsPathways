@@ -4,6 +4,7 @@ import {BLENDS, ROLES, uid, makeCanvas, scratch, newLayer, newDoc, activeLayer, 
 import {Stroke, InkMagnet, focusLines, speedLines, floodMask} from './stroke.js';
 import {DB, savePage, loadPage, readAnyFile, writePSD, writeORA, exportProject, importProject, exportPageStudio, flatFromRecord, canvasBlob, download, slug, OPEN_ACCEPT, thumbOf} from './files.js';
 import {FILTERS, runFilter} from './filters.js';
+import {PP_KINDS, drawPattern} from './perspfill.js';
 import {AI_PRESETS, STYLE_WORDS, aiSettings, generate, listImageModels, IMAGE_MODELS} from './ai.js';
 
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
@@ -17,12 +18,12 @@ const DEFAULTS = {
   magnet: {on: true, strength: .85, radius: 16}, backfill: true, stabilize: 3, quickShape: true, clean: true, symmetry: false, ruler: false, rulerHV: true,
   guides: true, trace: {on: false, fade: .4, tint: true}, penFeel: 1, fingerDraws: 'auto', color: '#000000', recent: [],
   fill: {source: 'color', tone: 'dot20', grow: 2, gap: 0, tol: 60, ref: 'all'},
-  speed: {count: 60, width: 4, band: 140}, focus: {count: 170, width: 6, jitter: .35}, frame: {width: 7}, fx: {newLayer: true},
+  speed: {count: 60, width: 4, band: 140}, focus: {count: 170, width: 6, jitter: .35}, frame: {width: 7}, fx: {newLayer: true}, ppat: {kind: 'windows', rows: 6, cols: 4, width: 2},
   text: {font: 'sans-serif', size: 48, vertical: false, bold: true, outline: true},
   lastProject: null, lastPage: 0,
 };
 const SET = (() => { try { return {...DEFAULTS, ...JSON.parse(localStorage.getItem('inkdojo-settings') || '{}')}; } catch(e){ return {...DEFAULTS}; } })();
-for (const k of ['magnet', 'trace', 'fill', 'speed', 'focus', 'frame', 'fx', 'text']) SET[k] = {...DEFAULTS[k], ...SET[k]};
+for (const k of ['magnet', 'trace', 'fill', 'speed', 'focus', 'frame', 'fx', 'text', 'ppat']) SET[k] = {...DEFAULTS[k], ...SET[k]};
 let saveSetT = 0;
 function saveSettings(){ clearTimeout(saveSetT); saveSetT = setTimeout(() => { try { localStorage.setItem('inkdojo-settings', JSON.stringify(SET)); } catch(e){} }, 300); }
 
@@ -41,6 +42,7 @@ let live = null;                         // {below, above, ok} caches while draw
 let stroke = null, buffer = null, preview = null;
 let drag = null;                         // other tool drags
 const magnet = new InkMagnet(); let magnetKey = '';
+let ppPts = null;                        // perspective pattern corners so far
 let hover = null;                        // screen pos of pen/mouse
 let needsDraw = true;
 let penSeen = 0;
@@ -172,6 +174,13 @@ function drawOverlays(m){
       g.strokeStyle = '#fff'; g.lineWidth = 2*px; g.stroke(); g.lineWidth = px;
     });
   }
+  if (tool === 'ppat' && ppPts?.length){
+    const pts = [...ppPts]; if (hover && pts.length < 4){ const h = toDoc(hover.x, hover.y); pts.push(h); }
+    if (pts.length === 4){ g.globalAlpha = .55; drawPattern(g, pts, {...SET.ppat, width: SET.ppat.width, color: '#3c8cff', seed: 7}); g.globalAlpha = 1; }
+    g.strokeStyle = '#3c8cff'; g.lineWidth = 1.5*px; g.setLineDash([6*px, 4*px]); g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(p.x, p.y) : g.moveTo(p.x, p.y)); if (pts.length === 4) g.closePath(); g.stroke(); g.setLineDash([]);
+    ppPts.forEach((p, i) => { g.fillStyle = '#3c8cff'; g.beginPath(); g.arc(p.x, p.y, 6*px, 0, 7); g.fill(); g.fillStyle = '#fff'; g.font = `${11*px}px sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(i + 1, p.x, p.y); });
+    g.lineWidth = px;
+  }
   if (drag?.kind === 'lasso' && drag.pts.length > 1){
     g.strokeStyle = '#000'; g.lineWidth = 2*px; g.setLineDash([5*px, 4*px]); g.beginPath(); drag.pts.forEach((p, i) => i ? g.lineTo(p.x, p.y) : g.moveTo(p.x, p.y)); g.closePath(); g.stroke();
     g.strokeStyle = '#fff'; g.lineDashOffset = 5*px; g.stroke(); g.setLineDash([]); g.lineDashOffset = 0;
@@ -298,7 +307,7 @@ $('#cMain').onclick = () => $('#cPick').click();
 const TOOLS = [
   ['brush', '✒️', 'B', 'Ink brush'], ['eraser', '🩹', 'E', 'Eraser'], ['lasso', '➰', 'L', 'Lasso fill: loop an area to fill it with black, white or tone (hold Alt to cut it out)'],
   ['fill', '🪣', 'F', 'Fill a closed area'], ['pick', '💧', 'I', 'Pick a color'], ['move', '✥', 'V', 'Move the layer'], '-',
-  ['speed', '💨', 'U', 'Speed lines: drag in the direction of motion'], ['focus', '🎯', 'O', 'Focus lines: drag out from the centre'], ['frame', '▭', 'K', 'Panel frame: drag a box'],
+  ['speed', '💨', 'U', 'Speed lines: drag in the direction of motion'], ['focus', '🎯', 'O', 'Focus lines: drag out from the centre'], ['frame', '▭', 'K', 'Panel frame: drag a box'], ['ppat', '🏢', 'J', 'Perspective pattern: click the 4 corners of a wall or floor to fill it with windows, bricks, tiles… in perspective'],
   ['text', 'Ａ', 'T', 'Text and sound effects'], ['persp', '📐', 'P', 'Perspective ruler: click to place vanishing points'], ['hand', '✋', 'Space', 'Move the view'],
 ];
 function renderTools(){
@@ -306,11 +315,11 @@ function renderTools(){
 }
 $('#tools').onclick = e => { const b = e.target.closest('[data-tool]'); if (b) setTool(b.dataset.tool); };
 function setTool(t){
-  tool = t; renderTools(); renderOpts(); syncSliders(); redraw();
+  tool = t; ppPts = null; renderTools(); renderOpts(); syncSliders(); redraw();
   if (t === 'brush' || t === 'eraser') renderBrushes();
   hint({lasso: 'Loop around an area and lift to fill it. Hold Alt to cut it out instead.', fill: 'Tap inside a closed shape to fill it.', speed: 'Drag in the direction things are moving.',
     focus: 'Press on the centre of attention, drag out to size the empty middle.', frame: 'Drag a box to draw a panel border on the Frames layer.', text: 'Tap where the text should go.',
-    persp: 'Tap to add a vanishing point (up to 3). Drag one to move it, double-tap to remove it.', move: 'Drag to move the whole layer. Arrow keys nudge it.', pick: 'Tap to pick up a color.'}[t] || '');
+    ppat: 'Click the 4 corners of a wall or floor in order (top-left, top-right, bottom-right, bottom-left). Esc starts over.', persp: 'Tap to add a vanishing point (up to 3). Drag one to move it, double-tap to remove it.', move: 'Drag to move the whole layer. Arrow keys nudge it.', pick: 'Tap to pick up a color.'}[t] || '');
 }
 
 // contextual options under the top bar
@@ -341,6 +350,10 @@ function renderOpts(){
     h = rng('oFC', 'Lines', 20, 500, 5, SET.focus.count) + rng('oFW', 'Thickness', 1, 30, .5, SET.focus.width) + rng('oFJ', 'Ragged edge', 0, 100, 5, Math.round(SET.focus.jitter*100), v => v + '%') + chk('oFxNew', 'On a new layer', SET.fx.newLayer);
   } else if (tool === 'frame'){
     h = rng('oFrW', 'Border thickness', 1, 30, 1, SET.frame.width, v => v + 'px') + `<span class="muted">Draws on the "Frames" layer</span>`;
+  } else if (tool === 'ppat'){
+    h = `<label>Pattern <select id="oPPK">${PP_KINDS.map(([k, n]) => `<option value="${k}" ${SET.ppat.kind === k ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></label>` +
+      rng('oPPR', 'Rows / floors', 1, 60, 1, SET.ppat.rows) + rng('oPPC', 'Columns', 1, 40, 1, SET.ppat.cols) + rng('oPPW', 'Line', .5, 12, .5, SET.ppat.width, v => v + 'px') +
+      `<span class="muted">${ppPts ? ppPts.length + ' of 4 corners' : 'Click 4 corners'}</span>`;
   } else if (tool === 'persp'){
     h = chk('oRuler', 'Snap lines to the points while inking', SET.ruler) + chk('oHV', 'Also horizontal & vertical', SET.rulerHV) + `<button id="oVpClear">Remove all points</button>`;
   } else if (tool === 'text'){
@@ -371,6 +384,8 @@ function renderOpts(){
   rv('oFC', v => SET.focus.count = v); rv('oFW', v => SET.focus.width = v); rv('oFJ', v => SET.focus.jitter = v/100, v => v + '%');
   on('oFxNew', 'onchange', e => { SET.fx.newLayer = e.target.checked; saveSettings(); });
   rv('oFrW', v => SET.frame.width = v, v => v + 'px');
+  on('oPPK', 'onchange', e => { SET.ppat.kind = e.target.value; saveSettings(); redraw(); });
+  rv('oPPR', v => { SET.ppat.rows = v; redraw(); }); rv('oPPC', v => { SET.ppat.cols = v; redraw(); }); rv('oPPW', v => { SET.ppat.width = v; redraw(); }, v => v + 'px');
   on('oRuler', 'onchange', e => { SET.ruler = e.target.checked; saveSettings(); renderQuick(); redraw(); });
   on('oHV', 'onchange', e => { SET.rulerHV = e.target.checked; saveSettings(); });
   on('oVpClear', 'onclick', () => { doc.vps = []; scheduleSave(); redraw(); });
@@ -471,6 +486,11 @@ view.addEventListener('pointerdown', e => {
   if (kind === 'move'){ const prev = makeCanvas(doc.w, doc.h); buildLive(); drag = {kind, start: d, dx: 0, dy: 0, swap: {id: L.id, canvas: prev}, pointerId: e.pointerId}; updateMove(); return; }
   if (['speed', 'focus', 'frame'].includes(kind)){ drag = {kind, a: d, end: null, pointerId: e.pointerId, pointerType: e.pointerType}; return; }
   if (kind === 'text'){ textAt(d); return; }
+  if (kind === 'ppat'){
+    ppPts = [...(ppPts || []), d];
+    if (ppPts.length === 4){ applyPattern(ppPts); ppPts = null; }
+    renderOpts(); redraw(); return;
+  }
   if (kind === 'persp'){
     const hit = doc.vps.findIndex(v => Math.hypot(v.x - d.x, v.y - d.y)*V.zoom < 18);
     if (hit >= 0){
@@ -694,6 +714,13 @@ function effectOp(name, fn){
   editPixels(hist, L, null, g => { g.save(); fn(g); g.restore(); });
   L.ver = (L.ver || 0) + 1; layersChanged();
   toast(`${name} added${SET.fx.newLayer ? ' on a new layer — erase where they cross faces' : ''}`);
+}
+function applyPattern(q){
+  const L = activeLayer(doc); if (L.locked) return toast('This layer is locked 🔒');
+  const xs = q.map(p => p.x), ys = q.map(p => p.y), pad = SET.ppat.width*4 + 4;
+  const r = {x: Math.min(...xs) - pad, y: Math.min(...ys) - pad, w: Math.max(...xs) - Math.min(...xs) + pad*2, h: Math.max(...ys) - Math.min(...ys) + pad*2};
+  editPixels(hist, L, r, g => drawPattern(g, q, {...SET.ppat, color: SET.color, seed: (Math.random()*1e9) | 0}));
+  L.ver = (L.ver || 0) + 1; layersChanged(); toast('Pattern added — Ctrl+Z to undo, or click 4 more corners', 2500);
 }
 function drawFrame(a, b){
   let L = doc.layers.find(l => l.name === 'Frames');
@@ -1229,7 +1256,7 @@ const SHORTCUTS = [
   ['B / E', 'Ink brush / eraser (E again goes back)'], ['1 – 9', 'Quick brush slots (right-click a brush to set one)'], ['[ and ]', 'Smaller / bigger brush'], ['{ and }', 'Less / more opacity'],
   ['X', 'Swap black and white (white-out)'], ['M', 'Ink Magnet on/off — keeps your line on the sketch'], ['S', 'Stabilizer: 0 → 2 → 4 → 7 → 10'], ['Q', 'Hold-to-straighten on/off'],
   ['Shift + drag', 'Straight line'], ['Hold still at the end', 'Line snaps straight (or a loop becomes a circle)'], ['Y', 'Mirror drawing'], ['W', 'Trace mode: see through to the layers underneath and snap to them'],
-  ['L / F', 'Lasso fill / bucket fill'], ['I or Alt', 'Pick a color'], ['V', 'Move layer (arrow keys nudge)'], ['U / O / K', 'Speed lines / focus lines / panel frames'], ['T', 'Text and SFX'], ['P', 'Perspective ruler'],
+  ['L / F', 'Lasso fill / bucket fill'], ['I or Alt', 'Pick a color'], ['V', 'Move layer (arrow keys nudge)'], ['U / O / K', 'Speed lines / focus lines / panel frames'], ['T', 'Text and SFX'], ['P', 'Perspective ruler'], ['J', 'Perspective pattern: click 4 corners of a wall/floor → windows, bricks, tiles in perspective'],
   ['N', 'New layer'], ['Ctrl+J', 'Duplicate layer'], ['Ctrl+E', 'Merge down (or merge the selected layers)'], ['Ctrl+Shift+E', 'Merge visible'], ['Alt+[ / Alt+]', 'Select layer below / above'], ['Delete', 'Clear the layer'], ['`', 'Hide/show sketch layers'],
   ['Ctrl+Z / Ctrl+Shift+Z', 'Undo / redo'], ['Space + drag', 'Move the view'], ['R + drag', 'Rotate the view (Shift snaps to 15°); Shift+R resets'], ['H', 'Flip the view to check your drawing'],
   ['0', 'Fit the page'], ['= / −', 'Zoom in / out'], ['G', 'Page guides (trim / safe area)'], ['Page Up / Down', 'Previous / next page'], ['Tab', 'Hide everything but the page'], ['Ctrl+S', 'Save now'], ['Ctrl+O', 'Open files'],
@@ -1270,7 +1297,7 @@ window.addEventListener('keydown', e => {
     case 'e': case 'E': if (tool === 'eraser') setTool(lastPaintTool); else { lastPaintTool = tool === 'brush' ? 'brush' : lastPaintTool; setTool('eraser'); } break;
     case 'l': case 'L': setTool('lasso'); break; case 'f': case 'F': setTool('fill'); break; case 'i': case 'I': setTool('pick'); break;
     case 'v': case 'V': setTool('move'); break; case 'u': case 'U': setTool('speed'); break; case 'o': case 'O': setTool('focus'); break;
-    case 'k': case 'K': setTool('frame'); break; case 't': case 'T': setTool('text'); break; case 'p': case 'P': setTool('persp'); break;
+    case 'k': case 'K': setTool('frame'); break; case 'j': case 'J': setTool('ppat'); break; case 't': case 'T': setTool('text'); break; case 'p': case 'P': setTool('persp'); break;
     case 'm': case 'M': toggleMagnet(); break; case 's': case 'S': cycleStab(); break;
     case 'q': case 'Q': SET.quickShape = !SET.quickShape; toast(SET.quickShape ? 'Hold to straighten: on' : 'Hold to straighten: off', 900); saveSettings(); renderQuick(); renderOpts(); break;
     case 'w': case 'W': toggleTrace(); break;
@@ -1290,7 +1317,7 @@ window.addEventListener('keydown', e => {
     case 'PageUp': $('#bPrev').click(); break; case 'PageDown': $('#bNext').click(); break;
     case 'Tab': e.preventDefault(); document.body.classList.toggle('hideui'); resize(); break;
     case '?': $('#bHelp').click(); break;
-    case 'Escape': if (drag){ drag = null; live = null; redraw(); } if (stroke){ stroke.cancel(); stroke = null; live = null; redraw(); } break;
+    case 'Escape': if (ppPts){ ppPts = null; renderOpts(); redraw(); } if (drag){ drag = null; live = null; redraw(); } if (stroke){ stroke.cancel(); stroke = null; live = null; redraw(); } break;
   }
 });
 window.addEventListener('keyup', e => { keys.delete(e.key === ' ' ? ' ' : e.key === 'Alt' ? 'Alt' : e.key.toLowerCase()); if (e.key === ' ') view.style.cursor = ''; });

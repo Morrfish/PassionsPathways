@@ -24,7 +24,7 @@ back up or to send a whole project to your drawing partner.
 - **📐 Perspective ruler**: place up to 3 vanishing points; lines snap toward them (and level/upright).
 - **⟷ Mirror**, **⇋ Flip view** to check the drawing, and **`** to hide the sketch.
 
-## Brush packs (230+ brushes)
+## Brush packs (260+ brushes)
 Divided by the kind of manga. In the Brushes tab, **📖 Guide & examples** draws every brush in a
 pack with what it is for, and a **Use** button.
 
@@ -44,12 +44,19 @@ pack with what it is for, and a **Use** button.
 - **Screentones** — dot tones 5–80%, white dots, lines, vertical lines, diagonal, crosshatch, grid, checks, waves, brick, scales, stars, hearts, flowers, sand, and a gradient airbrush that turns into real halftone dots
 - **Textures** — wood grain, brick wall, scales, fabric weave, grass, fur, rocks, clouds, smoke, rain, snow, stipple, charcoal, leaves, water ripples
 - **Effects & Emotions** — impact burst, big sparkle, light rays, lightning, petals, bubbles, sweat, anger vein, blush, gloom, swirl, hearts, music notes, fire, smoke, crack
+- **Hair & Faces** — fine strands, hair lock pen, hair clumps that pinch together, flyaways, white hair shine, black hair fill, hair gradient tone, braids, eyebrows, lash lines, irises and a face-line pen
+- **Clothing & Folds** — fold lines, fold accents, fine creases, drapery hatching, seam and double stitches, zippers, lace trim, ruffles, buttons, chains, and school plaid, denim, knit, houndstooth, pinstripe, polka-dot and cloth-shadow patterns
 - **Cities & Buildings** — skylines you drag along the horizon (every building different), office towers, Japanese houses, apartments, shop fronts, utility poles and power lines, street lamps, vending machines, traffic lights, cars, crowds, night windows, road markings, crosswalks, railway tracks, fences, guardrails, and building-window, roof-tile, stone-wall, cobblestone, brick, chain-link and concrete patterns
 - **Landscapes & Nature** — mountain ranges and distant silhouettes, rolling hills, forest lines, pine, leafy, cherry-blossom, winter and palm trees, bamboo, bushes, reeds, wildflowers, cliffs, ocean waves, choppy sea, waterfalls, big clouds, fog, sun, moon, birds, night stars, a shrine gate, gravel and a sky gradient tone
 - **Interiors & School** — wood floor, tatami, shoji, tiles, herringbone, striped and polka-dot wallpaper, carpet, blinds, hexagon panels, bookshelf rows, windows with curtains, doors, sliding doors, school desks, potted plants, wall clocks and ceiling lamps
 
-Outline background stamps paint white inside first (**⬜ White fill behind**, on by default), so a house
+Background stamps use thin, even lines, ¾ views with hatched shadow sides and small details (rooftop tanks,
+AC units, balconies, railings). Outline background stamps paint white inside first (**⬜ White fill behind**, on by default), so a house
 covers the skyline behind it the way inked backgrounds do. Drawing order sets what is in front.
+
+**🏢 Perspective pattern (J):** draw a wall or floor with the perspective ruler, then click its 4 corners
+(top-left, top-right, bottom-right, bottom-left). It fills it with windows, shop windows, bricks, concrete
+blocks, tiles, floor planks, siding, shoji, roof tiles, stair steps or shadow hatching, in true perspective.
 
 Any brush can be changed with **⚙ Edit brush** and saved to **My Brushes**. **⇅ Share brushes**
 exports/imports them as a small `.json` file. Right-click a brush to put it on a quick slot (1–9).
@@ -68,6 +75,9 @@ screentone dots, invert.
 **AI** tab (optional): uses your own OpenAI API key, kept only in that browser. "Ink my sketch",
 "Add screentone shading", backgrounds or any prompt; the result comes in as a half-strength
 Reference layer to trace over.
+If OpenAI says the model "does not exist", the organization needs verifying first
+(platform.openai.com → Settings → Organization → General → Verify Organization). **🔎 Check my key** in
+AI → Settings lists the picture models your key can use, and Ink Dojo switches to one automatically.
 
 ## Pen and touch
 Pressure changes width (**Pen feel** makes it softer or firmer). The pen's eraser end erases and

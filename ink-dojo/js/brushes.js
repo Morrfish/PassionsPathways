@@ -71,6 +71,12 @@ export const PACKS = [
   {id:'effects', name:'Effects & Emotions',icon:'💥', blurb:'Bursts, sparkles, lightning, petals, bubbles and emotion marks',
    about:'Manga symbols and effects: impact bursts, sparkles, light rays, lightning, petals, bubbles, and emotion marks like sweat, anger veins, blush, gloom and swirls.',
    tips:'Also try the 💨 Speed lines (U) and 🎯 Focus lines (O) tools for whole-panel effects.'},
+  {id:'hair',    name:'Hair & Faces', icon:'💇', blurb:'Hair strands, locks, clumps, shine, braids, lashes, irises and face lines',
+   about:'Everything for drawing characters\' hair and faces: fine strands with long tapers, locks that swell in the middle, clumps of strands that pinch together, flyaways, white hair shine for black hair, braids, eyebrows, lash lines, iris stamps and a clean face-line pen.',
+   tips:'Draw each lock from the root outward with a quick flick so the end tapers. Fill dark hair with Black Hair Fill, then drag Hair Shine (white) around the curve of the head.'},
+  {id:'clothing',name:'Clothing & Folds', icon:'👘', blurb:'Fold lines, drapery hatching, stitches, zippers, lace, ruffles, buttons and fabric patterns',
+   about:'Clothing details: fold lines that swell in the middle, fold accents, fine creases, drapery hatching to shade inside folds, seam stitches, zippers, lace trim, ruffles, buttons, chains, and fabric patterns: school plaid, denim, knit, houndstooth, pinstripe and polka dots.',
+   tips:'Folds start where cloth is pulled (shoulders, elbows, knees, waist) and fan out. Press hard at the start of a fold and lift into the tail. Use "Keep inside existing ink" to keep patterns inside a skirt or jacket.'},
   {id:'city',    name:'Cities & Buildings', icon:'🏙️', blurb:'Skylines, houses, towers, poles and wires, street props, crowds and city patterns',
    about:'Everything for town and city backgrounds: skylines you drag along the horizon (every building comes out different), towers, Japanese houses, apartments, shops, utility poles and power lines, lamps, vending machines, traffic lights, cars, crowds, railway tracks, fences, crosswalks, plus window, roof-tile, stone, cobblestone and chain-link patterns.',
    tips:'Turn on 📐 Perspective with Tech Pen 0.3 (Mecha pack) for buildings close up; use these stamps for the far background. Put the background on its own layer under the characters.'},
@@ -369,21 +375,58 @@ export const BUILTIN_BRUSHES = [
   B('interior', 'plant', 'Potted Plant', {backfill:true, tip:'plant', variants:4, size:240, minSize:.5, spacing:4, taperIn:0, taperOut:0}),
   B('interior', 'clock', 'Wall Clock', {backfill:true, tip:'clock', size:160, minSize:.5, spacing:4, taperIn:0, taperOut:0}),
   B('interior', 'pendant', 'Ceiling Lamp', {tip:'pendant', size:200, minSize:.5, spacing:4, taperIn:0, taperOut:0}),
+  // ---- hair & faces
+  B('hair', 'hair-fine', 'Hair Strand Fine', {size:2.2, minSize:.03, curve:1.4, taperIn:10, taperOut:160, spacing:.05, magnet:true, desc:'One fine strand with a long, needle-thin tail'}),
+  B('hair', 'hair-lock', 'Hair Lock Pen', {size:9, minSize:.04, curve:1.5, taperIn:30, taperOut:140, spacing:.05, magnet:true, desc:'Swells in the middle — the outline of each lock'}),
+  B('hair', 'hair-clump', 'Hair Clump', {tip:'hairClump', angleFollow:true, size:40, minSize:.3, curve:1.2, spacing:.04, taperIn:40, taperOut:120, desc:'Several strands at once that pinch together at the ends'}),
+  B('hair', 'flyaways', 'Flyaway Strands', {size:1.4, minSize:.1, taperIn:6, taperOut:70, spacing:.05, desc:'Loose single hairs around the outline'}),
+  B('hair', 'hair-shine', 'Hair Shine (white)', {tip:'hairShine', color:'#ffffff', angleFollow:true, size:70, minSize:.6, spacing:.95, taperIn:0, taperOut:0, desc:'Drag around the curve of the head over black hair'}),
+  B('hair', 'hair-black', 'Black Hair Fill', {size:30, minSize:.9, taperIn:0, taperOut:0, spacing:.04, desc:'Solid black for dark hair (beta)'}),
+  B('hair', 'hair-tone', 'Hair Gradient Tone', {tip:'soft', size:90, minSize:.6, flow:.1, spacing:.1, halftone:{cell:6}, taperIn:0, taperOut:0, desc:'Soft shading that turns into dots — for lighter hair'}),
+  B('hair', 'braid', 'Braid', {tip:'braid', angleFollow:true, size:60, minSize:.6, spacing:.9, taperIn:0, taperOut:0, desc:'Drag down the length of the braid'}),
+  B('hair', 'eyebrow', 'Eyebrow Pen', {size:5, minSize:.1, taperIn:6, taperOut:40, spacing:.05, magnet:true}),
+  B('hair', 'lash-line', 'Lash Line', {tip:'lashes', angleFollow:true, size:30, minSize:.5, spacing:.9, taperIn:0, taperOut:0, desc:'Drag along the upper eyelid'}),
+  B('hair', 'iris', 'Iris', {tip:'iris', size:60, minSize:.6, spacing:4, taperIn:0, taperOut:0, desc:'Tap in each eye; add Eye Shine on top'}),
+  B('hair', 'face-line', 'Face Line Pen', {size:3.2, minSize:.25, taperIn:12, taperOut:24, spacing:.05, magnet:true, desc:'Clean, even line for faces and hands'}),
+
+  // ---- clothing & folds
+  B('clothing', 'fold', 'Fold Line', {size:6, minSize:.1, curve:1.3, taperIn:40, taperOut:60, spacing:.05, magnet:true, desc:'Thick in the middle, thin at both ends'}),
+  B('clothing', 'fold-hook', 'Fold Accent', {size:9, minSize:.05, curve:1.6, taperIn:10, taperOut:90, spacing:.05, magnet:true, desc:'Press hard where the fold starts, lift into the tail'}),
+  B('clothing', 'crease', 'Fine Crease', {size:2.5, minSize:.1, taperIn:15, taperOut:30, spacing:.05}),
+  B('clothing', 'drape-hatch', 'Drapery Hatching', {tip:'hatchSet', angleFollow:true, size:26, minSize:.6, spacing:.95, taperIn:0, taperOut:0, desc:'Drag along a fold to shade inside it'}),
+  B('clothing', 'stitch', 'Seam Stitch', {tip:'stitch', angleFollow:true, size:12, minSize:1, spacing:1.3, taperIn:0, taperOut:0}),
+  B('clothing', 'stitch2', 'Double Stitch', {tip:'stitch2', angleFollow:true, size:18, minSize:1, spacing:1.3, taperIn:0, taperOut:0, desc:'Jeans and jacket seams'}),
+  B('clothing', 'zipper', 'Zipper', {tip:'zipper', angleFollow:true, size:22, minSize:1, spacing:1, taperIn:0, taperOut:0}),
+  B('clothing', 'lace-trim', 'Lace Trim', {tip:'lace', angleFollow:true, size:50, minSize:1, spacing:1, taperIn:0, taperOut:0, desc:'Drag along a hem or collar'}),
+  B('clothing', 'ruffle', 'Ruffle / Frill', {tip:'ruffle', angleFollow:true, size:50, minSize:.8, spacing:1, taperIn:0, taperOut:0}),
+  B('clothing', 'buttons', 'Buttons', {tip:'button', size:26, minSize:.8, spacing:3.5, taperIn:0, taperOut:0, desc:'Drag down the front for evenly spaced buttons'}),
+  B('clothing', 'chain-trim', 'Chain', {tip:'chain', angleFollow:true, size:22, minSize:1, spacing:1, taperIn:0, taperOut:0}),
+  B('clothing', 'plaid-t', 'School Plaid', {size:90, minSize:.8, tone:{kind:'plaid', cell:10, value:.12}, taperIn:0, taperOut:0, spacing:.1}),
+  B('clothing', 'denim-t', 'Denim', {size:90, minSize:.8, tone:{kind:'denim', cell:8, value:.1}, taperIn:0, taperOut:0, spacing:.1}),
+  B('clothing', 'knit-t', 'Knit', {size:90, minSize:.8, tone:{kind:'knit', cell:8, value:.12}, taperIn:0, taperOut:0, spacing:.1}),
+  B('clothing', 'hound-t', 'Houndstooth', {size:90, minSize:.8, tone:{kind:'houndstooth', cell:8, value:.5}, taperIn:0, taperOut:0, spacing:.1}),
+  B('clothing', 'pinstripe-t', 'Pinstripe', {size:90, minSize:.8, tone:{kind:'vlines', cell:12, value:.08}, taperIn:0, taperOut:0, spacing:.1}),
+  B('clothing', 'polka-cloth', 'Polka Dots', {size:90, minSize:.8, tone:{kind:'dots', cell:14, value:.15}, taperIn:0, taperOut:0, spacing:.1}),
+  B('clothing', 'cloth-shadow', 'Cloth Shadow Tone', {size:90, minSize:.8, tone:{kind:'dots', cell:6, value:.3}, taperIn:0, taperOut:0, spacing:.1, desc:'Shade the inside of folds'}),
+  B('nature', 'pine-detail', 'Pine Tree (detailed)', {backfill:true, tip:'pineDetail', variants:4, size:380, minSize:.4, spacing:4, taperIn:0, taperOut:0}),
 ];
 
 // ---------------------------------------------------------------- tips
-import {BG_TIPS, BG_TIP_NAMES, BG_TONES, FILL_FROM_BOTTOM} from './bgtips.js';
+import {BG_TIPS as BG_BASE, BG_TIP_NAMES, BG_TONES as BG_TONES_BASE, FILL_FROM_BOTTOM} from './bgtips.js';
+import {PRO_TIPS, PRO_TIP_NAMES, PRO_TONES} from './bgpro.js';
+const BG_TIPS = {...BG_BASE, ...PRO_TIPS}, BG_TONES = {...BG_TONES_BASE, ...PRO_TONES};
 const TIP = 128, HI = 2; // tips are drawn in a 128 box at 2× resolution so big stamps stay crisp
 const tipCache = new Map();
-export const TIP_NAMES = ['round', 'soft', 'grain', 'pencil', 'charcoal', 'bristle', 'chisel', 'stipple', 'splatter', 'drip', 'star', 'sparkle', 'heart', 'flower', 'petal', 'leaf', 'feather', 'ring', 'cloud', 'smoke', 'scribble', 'flame', 'burst', 'lightning', 'crack', 'veins', 'rune', 'streak', 'flake', 'grass', 'fur', 'rock', 'sweat', 'vein', 'blush', 'gloom', 'swirl', 'note', ...BG_TIP_NAMES];
+export const TIP_NAMES = ['round', 'soft', 'grain', 'pencil', 'charcoal', 'bristle', 'chisel', 'stipple', 'splatter', 'drip', 'star', 'sparkle', 'heart', 'flower', 'petal', 'leaf', 'feather', 'ring', 'cloud', 'smoke', 'scribble', 'flame', 'burst', 'lightning', 'crack', 'veins', 'rune', 'streak', 'flake', 'grass', 'fur', 'rock', 'sweat', 'vein', 'blush', 'gloom', 'swirl', 'note', ...new Set([...BG_TIP_NAMES, ...PRO_TIP_NAMES])];
 function rng(seed){ let s = seed >>> 0 || 1; return () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296; }
 
 function drawTip(full){
   // "name#k" is variant k of a tip: same shape family, different random seed
   const [name, vk = '0'] = full.split('#');
-  const c = document.createElement('canvas'); c.width = c.height = TIP*HI;
+  const hi = BG_TIPS[name] ? 4 : HI; // background stamps are drawn at 4× so big stamps keep fine lines
+  const c = document.createElement('canvas'); c.width = c.height = TIP*hi;
   const g = c.getContext('2d'), r = TIP/2, R = rng(name.length * 7919 + name.charCodeAt(0) + (+vk)*104729);
-  g.scale(HI, HI); g.fillStyle = '#000'; g.strokeStyle = '#000';
+  g.scale(hi, hi); g.fillStyle = '#000'; g.strokeStyle = '#000';
   if (BG_TIPS[name]){ g.lineCap = 'round'; g.lineJoin = 'round'; BG_TIPS[name](g, R); return c; }
   const star = (pts, inner, rot = -Math.PI/2) => {
     g.beginPath();
