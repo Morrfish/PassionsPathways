@@ -96,6 +96,27 @@ order, with tails to the speaker), **SFX**, **Pose sketch (blue)** (the characte
 for close-ups) and **Notes (blue)** (what each panel shows). The original script is kept with the project, so
 it can be edited and imported again.
 
+**Scene backgrounds.** Every panel also gets a **Background** layer: the setting drawn in real perspective
+from the panel's description and shot (wide / mid / close-up), with walls, floors, doors, windows, clocks,
+shelves, counters, tables, chairs, stools, lamps, plants, racks, bicycles, signs and more. The setting carries
+over from panel to panel until the script names a new one. Keywords it understands:
+
+| Setting | Words in the panel description |
+|---|---|
+| Street / shopping street | outside, street, pavement, sidewalk, establishing, delivery truck, walks to |
+| Storefront | storefront, shop front, outside the shop, stands outside |
+| Shop / workroom | inside the shop, workbench, sewing, counter, desk, tickets, buttons, thread |
+| Café | café / cafe / coffee + table, counter, seat, window; "through the café window" |
+| Flower shop | inside the flower shop, florist's, among the flowers |
+| Home | bedroom, apartment, living room, at home, futon, in bed |
+| Park | park, bench, river, bridge, playground, garden |
+| Doorway | doorway, door opens, at the door |
+| Window view | through the window, montage, same view |
+| Close-ups | "Close on the clock: 12:09" (draws that time), close on a shutter / bag / tote / sandwich / mug |
+
+Shop names in the script (like "Kado Coffee" or "Mizuno Alterations") are painted on the signs. Turn
+off a background by hiding or erasing its **Background** layer.
+
 ```
 TITLE: Chapter 1 — The Late Bell
 STYLE: shonen                (shojo / shonen / seinen / chibi: sets the eyes and body)

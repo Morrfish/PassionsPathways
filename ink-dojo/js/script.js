@@ -4,6 +4,7 @@
 import {newDoc, newLayer, makeCanvas} from './engine.js';
 import {drawPose, POSES, poseExtent} from './bodytips.js';
 import {tipCanvas} from './brushes.js';
+import {sceneFor, drawScene} from './scenes.js';
 
 export const SCRIPT_TEMPLATE = `TITLE: Chapter 1 — The Late Bell
 STYLE: shonen
@@ -315,14 +316,21 @@ function figuresFor(S, p, names){
 export async function buildPages(S, W, H){
   try { await Promise.all([document.fonts.load(FONT(40)), document.fonts.load(FONT(40, 400)), document.fonts.load(SFX_FONT(40))]); } catch {}
   const rtl = S.read !== 'ltr', docs = [];
+  // shop names for signs, from the whole script ("Kado Coffee", "Mizuno Alterations", "KADO COFFEE")
+  const allText = S.pages.flatMap(pg => [pg.note, ...pg.panels.filter(q => !q.rowBreak).map(q => q.desc)]).join(' ');
+  const found = [...new Set([...allText.matchAll(/\b([A-Z][\wō'-]+ (?:Coffee|Alterations|Flowers|Florist|Bakery|Books|Café|Cafe|Ramen|Tailors?|Laundry|Market))\b/g)].map(m => m[1]))];
+  const shopName = found.find(n => !/coffee|café|cafe/i.test(n)) || 'Alterations', cafeName = found.find(n => /coffee|café|cafe/i.test(n)) || 'Coffee';
+  const signNames = [...found, 'Flowers', 'Bakery', 'Books', 'Tofu', 'Shoes', 'Ramen', 'Pharmacy', 'Hardware', 'Tea'];
+  let sc = null;
   S.pages.forEach((page, pi) => {
     const doc = newDoc(W, H, `Page ${pi + 1}`);
     const L = (name, o = {}) => { const l = newLayer(doc, {name, ...o}); return l; };
     const figs = L('Pose sketch (blue)', {role: 'sketch', opacity: .6}), panelsL = L('Panels', {role: 'ink'}), balL = L('Balloons', {role: 'text'}),
       sfxL = L('SFX', {role: 'text'}), notes = L('Notes (blue)', {opacity: .85});
-    doc.layers.unshift(figs); doc.layers.push(panelsL, balL, sfxL, notes);
+    const bgL = L('Background', {role: 'ink'});
+    doc.layers.unshift(bgL, figs); doc.layers.push(panelsL, balL, sfxL, notes);
     doc.activeId = doc.layers.find(l => l.role === 'ink' && l.name === 'Inks').id;
-    const gF = figs.canvas.getContext('2d'), gP = panelsL.canvas.getContext('2d'), gB = balL.canvas.getContext('2d'), gS = sfxL.canvas.getContext('2d'), gN = notes.canvas.getContext('2d');
+    const gBG = bgL.canvas.getContext('2d'), gF = figs.canvas.getContext('2d'), gP = panelsL.canvas.getContext('2d'), gB = balL.canvas.getContext('2d'), gS = sfxL.canvas.getContext('2d'), gN = notes.canvas.getContext('2d');
     layoutPage(page, W, H, rtl);
     const panels = page.panels.filter(p => !p.rowBreak), names = castNames(S, panels);
     const fs0 = Math.round(W*.0195), lw = Math.max(2, W*.0017), noteFs = Math.max(14, Math.round(W*.0125));
@@ -337,7 +345,10 @@ export async function buildPages(S, W, H){
       const shotTxt = (p.shot + ' ' + p.desc).toLowerCase();
       const shot = /extreme close|ecu\b|eyes? only|close on (his|her|their) eyes/.test(shotTxt) ? 'ecu' : /close[- ]?up|closeup|\bcu\b|face|portrait/.test(shotTxt) ? 'cu'
         : /medium|waist|upper body|bust/.test(shotTxt) ? 'mid' : /establishing|wide shot|long shot|distance|far away|skyline|aerial/.test(shotTxt) ? 'wide' : 'full';
-      const chars = figuresFor(S, p, names), n = chars.length, heads = {}, avoid = [];
+      // the setting behind the panel
+      sc = sceneFor(p.desc + ' ' + p.shot, sc);
+      const scene = S.backgrounds === false ? {horizon: null} : drawScene(gBG, p.rect, sc, {W, shot, seed: pi*31 + ni*7 + 3, names: signNames, shop: shopName, cafe: cafeName, name: cafeName, time: sc.time});
+      const chars = scene.closeUp ? [] : figuresFor(S, p, names), n = chars.length, heads = {}, avoid = [];
       clipRect(gF, [x, y, w, h]);
       chars.forEach((c, i) => {
         // position: explicit left/right/center, else spread across the panel (first-mentioned on the reading side)
@@ -360,6 +371,7 @@ export async function buildPages(S, W, H){
         const target = shot === 'wide' ? .42 : shot === 'mid' ? 1.75 : .9;
         const ext = chars.map(cc => poseExtent(POSES[cc.pose] || POSES.stand, style));
         let unit = h*target/full;                                                     // pixels per head height
+        if (scene.horizon != null && shot === 'full') unit = Math.min(unit, Math.max(h*.35/full, (y + h*.97 - scene.horizon)/(full - .55)));   // eyes on the horizon
         const totW = ext.reduce((a, e) => a + e.w, 0)*unit;
         if (totW > w*.96) unit *= w*.96/totW;
         const e = ext[i], fw = e.w*unit + 4, fh = e.h*unit + 4, ground = shot === 'mid' ? y + h*.1 + fh : y + h*.97;
