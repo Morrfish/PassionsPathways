@@ -4,7 +4,7 @@ import {BLENDS, ROLES, uid, makeCanvas, scratch, newLayer, newDoc, activeLayer, 
 import {Stroke, InkMagnet, focusLines, speedLines, floodMask} from './stroke.js';
 import {DB, savePage, loadPage, readAnyFile, writePSD, writeORA, exportProject, importProject, exportPageStudio, flatFromRecord, canvasBlob, download, slug, OPEN_ACCEPT, thumbOf} from './files.js';
 import {FILTERS, runFilter} from './filters.js';
-import {AI_PRESETS, STYLE_WORDS, aiSettings, generate} from './ai.js';
+import {AI_PRESETS, STYLE_WORDS, aiSettings, generate, listImageModels, IMAGE_MODELS} from './ai.js';
 
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
@@ -889,12 +889,23 @@ function renderAI(){
     <div class="row"><button id="aiGo" class="primary" ${has ? '' : 'disabled'}>✨ Make it</button></div>
     <details ${has ? '' : 'open'} style="margin-top:12px"><summary>Settings</summary>
       <label>OpenAI API key</label><input type="password" id="aiKey" placeholder="sk-…" value="${has ? '••••••••' : ''}">
-      <label>Model</label><input type="text" id="aiModel" value="${esc(aiSettings.model)}">
-      <div class="row"><button id="aiSave">Save</button><button id="aiForget">Forget key</button></div></details>`;
+      <label>Picture model</label><select id="aiModel">${[...new Set([aiSettings.model, ...IMAGE_MODELS])].map(m => `<option ${m === aiSettings.model ? 'selected' : ''}>${esc(m)}</option>`).join('')}</select>
+      <div class="row"><button id="aiSave">Save</button><button id="aiCheck" ${has ? '' : 'disabled'}>🔎 Check my key</button><button id="aiForget">Forget key</button></div>
+      <p class="muted" id="aiCheckOut">If OpenAI says a model "does not exist", your organization probably needs verifying: platform.openai.com → Settings → Organization → General → Verify Organization.</p></details>`;
   const fillPrompt = () => { const p = AI_PRESETS.find(x => x.id === $('#aiPreset').value); $('#aiPrompt').value = p.prompt(STYLE_WORDS[$('#aiStyle').value]); $('#aiSendPage').checked = p.useImage; };
   $('#aiPreset').onchange = fillPrompt; $('#aiStyle').onchange = fillPrompt; fillPrompt();
   $('#aiSave').onclick = () => { const k = $('#aiKey').value.trim(); if (k && !k.startsWith('••')) aiSettings.key = k; aiSettings.model = $('#aiModel').value.trim(); toast('Saved'); renderAI(); };
   $('#aiForget').onclick = () => { aiSettings.key = ''; toast('Key removed from this browser'); renderAI(); };
+  $('#aiCheck').onclick = async () => {
+    const out = $('#aiCheckOut'); out.textContent = 'Asking OpenAI which picture models your key can use…';
+    try {
+      const ids = await listImageModels();
+      if (!ids.length){ out.textContent = 'Your key works, but it has no picture models yet. Verify your organization (platform.openai.com → Settings → Organization → General → Verify Organization), then check again in about 15 minutes.'; return; }
+      if (!ids.includes(aiSettings.model)){ aiSettings.model = ids[0]; }
+      renderAI(); $('#aiBox details').open = true;
+      $('#aiCheckOut').textContent = `✅ Your key works. Picture models you can use: ${ids.join(', ')}. Using "${aiSettings.model}".` + (ids.some(m => /^gpt-image/.test(m)) ? '' : ' (Only gpt-image models can start from your page; verify your organization to get them.)');
+    } catch(err){ out.textContent = '⚠️ ' + err.message; }
+  };
   $('#aiGo').onclick = async () => {
     const prompt = $('#aiPrompt').value.trim(); if (!prompt) return toast('Type what you want first');
     busy(true, 'Making the picture… this can take up to a minute');
@@ -902,7 +913,7 @@ function renderAI(){
       const vis = doc.layers.filter(l => l.visible), img = $('#aiSendPage').checked && vis.length ? flatten(doc) : null;
       const out = await generate({prompt, image: img, w: doc.w, h: doc.h});
       hist.layers(() => { const L = newLayer(doc, {name: 'AI: ' + $('#aiPreset').selectedOptions[0].text.slice(0, 20), role: 'ref', opacity: .5, canvas: out}); doc.layers.splice(layerIndex(doc, activeLayer(doc).id), 0, L); }, 'ai');
-      layersChanged(); toast('Added on a Reference layer under your current layer. Ink over it!', 4500);
+      layersChanged(); toast((out.note ? out.note + ' ' : '') + 'Added on a Reference layer under your current layer. Ink over it!', out.note ? 8000 : 4500);
     } catch(err){ toast(err.message, 6000); } finally { busy(false); }
   };
 }
