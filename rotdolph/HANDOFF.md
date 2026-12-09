@@ -65,10 +65,15 @@ Everything is plain JS in one file, `12-frights-of-xmas/js/game.js` (about 2,900
   8. **Blitzen the Storm**: lightning shows everything for a split second, then pitch black; it moves between flashes.
   9. **Rotdolph the Dread-Nosed Reindeer**: the finale. His red nose lights the dark, so you see him coming, but anything it lights, he sees too.
 
-## Still to ask the owner
-- Tone: same level of scary as 12 Frights (jump scares, no gore)?
-- Platforms: web + Steam (Windows) again? Touch controls for phones?
-- A True Love-style harder mode and cheat codes again?
+- **Tone:** jump scares, no gore (same as 12 Frights).
+- **Controls and platforms: all the same as 12 Frights.** Keyboard and mouse plus touch controls, web on GitHub Pages and Windows for Steam. Keep the extras too: a harder mode like True Love, cheat codes in Settings, the mini map and monsters that learn how you play.
+
+## Rotdolph's rules (the final level; the owner asked Claude to design them, 2026-12-09)
+1. **His nose is the danger zone.** His red glow shows him coming through the dark, but anything inside that red light he sees, even if you're hiding (hay piles, stalls). Hide only where his glow isn't.
+2. **Your flashlight makes him angry.** Shining it on him makes him charge (the opposite of 12 Frights, where light was your weapon). Turn it off and track him by his glow.
+3. **He uses the tricks of the reindeer he took,** one at a time with a warning: Dasher's straight-line charge, Vixen's fake sounds, Prancer's drop from the hayloft, Blitzen's lightning blackouts. A final exam of the whole game.
+4. **Trap him to win.** Collect the eight reindeer's sleigh bells, one from each empty stall. Every bell you carry jingles and gives away where you are. Hang all eight on the ninth stall's broken gate, lure him inside and slam it shut. Then escape the stables into the Workshop (teaser for game 3).
+- Fairness: his speed never beats the player's sprint, except short, telegraphed charges.
 
 ## The original design questions (answered above where noted)
 1. **Who are you?** The same player from 12 Frights (now trapped at the North Pole) or someone new?
