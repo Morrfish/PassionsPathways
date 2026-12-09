@@ -79,6 +79,22 @@ In the City, Museum and Metropolis, eating where people (or pets) can see raises
 - **Shift** sprint
 - **Q / Z** cycle through every form you've absorbed · **1–5** jump to an ability form · **R** back to blob
 - **E** recreate an exhibit (museum) · **Tab** DNA Journal · **G** guide arrow · **M** mute · **Esc** pause
+- Every key except Esc and 1–5 can be changed in **Settings ⚙️ → Keyboard & mouse**.
+
+### Controller
+Xbox, PlayStation and Switch Pro controllers work (standard layout). In menus, use the D-pad or left stick to move, **A** to choose and **B** to go back.
+- **Left stick** move · **Right stick** look · **A** jump · **X** or **RT** form action · **B** tentacle grab (hold) · **Y** interact
+- **LT** or click the left stick: sprint · **LB / RB** previous / next form · click the right stick: 1st/3rd person
+- **D-pad**: ← back to blob · ↓ split · ↑ photo mode · → guide arrow · **View** DNA journal · **Menu** pause
+- In 2-player VR, the second controller plays Player 2.
+
+## Settings
+Open **Settings ⚙️** from the title screen or the pause menu. Settings are saved separately, so New Game doesn't reset them.
+- **Game:** difficulty (Easy / Normal / Hard), guide arrow, camera shake, 1st/3rd person
+- **Keyboard & mouse:** mouse sensitivity, invert up/down, change every key
+- **Controller:** look sensitivity, invert up/down, vibration, button layout
+- **Graphics:** quality (Low turns off shadows and lowers resolution), field of view, frame-rate counter, fullscreen
+- **Sound:** volume, mute
 
 ## Forms & abilities
 Every absorbed species is a form you can turn into. Some forms give an ability:

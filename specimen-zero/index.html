@@ -181,6 +181,24 @@ body.twoP #radar{display:none}
 .sty{display:flex;flex-direction:column;align-items:center;gap:3px;padding:10px;border-radius:12px;background:rgba(255,255,255,.07);border:2px solid transparent;color:#fff;font:inherit;cursor:pointer}
 .sty.on{border-color:#8aa8ff;background:rgba(138,168,255,.18)}.sty.locked{opacity:.45;cursor:default}
 .sty small{font-size:11px;opacity:.8;text-align:center}.sty .sw{width:34px;height:34px;border-radius:50%;box-shadow:inset 0 -6px 10px rgba(0,0,0,.4)}.sty .ic{font-style:normal;font-size:30px}
+#settings .card{width:min(760px,94vw);max-height:92vh;overflow:auto}
+#setTabs{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 6px}
+#setTabs button,#setBody .seg button,#setBody .bind button{padding:8px 14px;border-radius:10px;background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.12);color:#fff;font:inherit;font-size:15px;cursor:pointer}
+#setTabs button.on,#setBody .seg button.on{background:linear-gradient(180deg,#9a4aff,#6a1ad0);border-color:#c8a0ff}
+#setBody .srow{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.08)}
+#setBody .srow>span{font-size:17px}#setBody .srow small{display:block;font-size:12px;opacity:.65;max-width:330px}
+#setBody .seg{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+#setBody .rng{display:flex;align-items:center;gap:10px}#setBody .rng input{width:200px;accent-color:#9a4aff}#setBody .rng output{min-width:48px;text-align:right}
+#setBody h4{margin:14px 0 6px;color:var(--goo2)}#setBody h4 small{font-weight:400;opacity:.7;font-size:12px}
+#setBody .binds{display:grid;grid-template-columns:1fr 1fr;gap:6px 18px}
+#setBody .bind{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:15px}
+#setBody .bind button{min-width:110px}#setBody .bind button.wait{background:#ffd24a;color:#2a1040;border-color:#fff}
+#setBody .padst{padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.06);margin:8px 0}#setBody .padst.ok{background:rgba(90,255,138,.12)}
+#setBody .padmap{display:grid;grid-template-columns:1fr 1fr;gap:4px 18px;font-size:14px}#setBody .padmap div{display:flex;gap:8px;align-items:center}
+#setBody kbd,.ctrls kbd{white-space:nowrap}
+.padfocus{outline:3px solid #8affd8 !important;outline-offset:3px;box-shadow:0 0 18px rgba(138,255,216,.7) !important}
+#fps{position:fixed;top:6px;left:50%;transform:translateX(-50%);z-index:60;font:600 13px/1 monospace;color:#8affd8;background:rgba(0,0,0,.45);padding:4px 8px;border-radius:6px;pointer-events:none}
+@media (max-width:640px){#setBody .binds,#setBody .padmap{grid-template-columns:1fr}}
 #styleBody h3{margin:14px 0 8px;color:var(--goo2)}#styleBody h3 small{font-weight:400;opacity:.7;font-size:12px}
 .golds{font-size:30px;letter-spacing:6px}.gt{filter:grayscale(1);opacity:.3}.gt.on{filter:none;opacity:1}
 #endStats .st{color:#ffd24a}
@@ -234,10 +252,11 @@ body.twoP #radar{display:none}
     <button class="btn alt" id="btnTitleJournal">DNA Journal</button>
     <button class="btn alt" id="btnTitleStyle">Style 🎩</button>
     <button class="btn alt" id="btn2P">2 Players ⚔️</button>
+    <button class="btn alt" id="btnTitleSettings">Settings ⚙️</button>
   </div>
   <div id="levelPick"></div>
   <div id="titleDna"></div>
-  <div class="small">Best with a keyboard and mouse.</div>
+  <div class="small">Keyboard &amp; mouse or a controller 🎮</div>
 </div>
 
 <div id="card" class="screen hide">
@@ -258,6 +277,7 @@ body.twoP #radar{display:none}
       <button class="btn" id="btnResume">Resume ▶</button>
       <button class="btn alt" id="btnJournal">DNA Journal</button>
       <button class="btn alt" id="btnStyle">Style 🎩</button>
+      <button class="btn alt" id="btnSettings">Settings ⚙️</button>
       <button class="btn alt" id="btnRestartLvl">Restart level</button>
       <button class="btn alt" id="btnQuit">Title screen</button>
     </div>
@@ -284,6 +304,19 @@ body.twoP #radar{display:none}
     <div id="styleBody"></div>
   </div>
 </div>
+
+<div id="settings" class="screen hide">
+  <div class="card panel">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <div><div class="kick">Settings</div><h2 style="margin:0">Make it yours</h2></div>
+      <button class="btn alt" id="setClose">Close ✕</button>
+    </div>
+    <div id="setTabs"><button data-tab="game">Game</button><button data-tab="controls">Keyboard &amp; mouse</button><button data-tab="pad">Controller 🎮</button><button data-tab="graphics">Graphics</button><button data-tab="audio">Sound</button></div>
+    <div id="setBody"></div>
+    <div class="btns" style="justify-content:flex-start;margin-top:12px"><button class="btn alt" id="setReset">Reset this tab</button></div>
+  </div>
+</div>
+<div id="fps" class="hide"></div>
 
 <div id="ending" class="screen hide">
   <div class="card panel">
