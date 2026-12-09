@@ -295,6 +295,19 @@
       add(new THREE.CylinderGeometry(0.08, 0.085, 0.05, 16, 1, true), gold, 0, 0.12, 0);
       for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2; add(new THREE.ConeGeometry(0.018, 0.05, 6), gold, Math.cos(a) * 0.08, 0.165, Math.sin(a) * 0.08); }
       for (const [c, a] of [[0xff2a4a, 0], [0x3a8aff, 2.1], [0x3aff8a, 4.2]]) add(new THREE.OctahedronGeometry(0.014), M(c, { metalness: 0.3, roughness: 0.1 }), Math.cos(a) * 0.086, 0.12, Math.sin(a) * 0.086);
+    } else if (kind === 'antenna') {
+      const stalk = M(0x8aff4a), bulb = M(0xc8ff8a, { emissive: 0x4aff2a, emissiveIntensity: 0.9 });
+      for (const sx of [-1, 1]) { add(new THREE.CylinderGeometry(0.006, 0.008, 0.16, 6), stalk, sx * 0.05, 0.18, -0.01, 0, 0, -sx * 0.35); add(new THREE.SphereGeometry(0.022, 10, 8), bulb, sx * 0.079, 0.255, -0.01); }
+    } else if (kind === 'mushcap') {
+      add(new THREE.SphereGeometry(0.15, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2), M(0xff3a6a), 0, 0.1, -0.01).scale.set(1, 0.65, 1);
+      for (let i = 0; i < 7; i++) { const a = i / 7 * Math.PI * 2, y = i ? 0.15 : 0.198, rr = i ? 0.1 : 0; add(new THREE.SphereGeometry(0.02, 8, 6), M(0xfff4e0), Math.cos(a) * rr, y, Math.sin(a) * rr - 0.01).scale.set(1, 0.45, 1); }
+    } else if (kind === 'horns') {
+      const hm = M(0x3a1a12, { emissive: 0xff4a0a, emissiveIntensity: 0.35, roughness: 0.4 });
+      for (const sx of [-1, 1]) { add(new THREE.ConeGeometry(0.026, 0.12, 10), hm, sx * 0.075, 0.17, 0.01, 0.25, 0, -sx * 0.45); }
+    } else if (kind === 'astro') {
+      add(new THREE.SphereGeometry(0.17, 24, 16), new THREE.MeshStandardMaterial({ color: 0xbfe8ff, transparent: true, opacity: 0.22, roughness: 0.05, metalness: 0.2, depthWrite: false }), 0, 0.06, 0);
+      add(new THREE.TorusGeometry(0.15, 0.016, 8, 28), M(0xe8e8f0, { metalness: 0.5 }), 0, -0.04, 0, Math.PI / 2);
+      add(new THREE.SphereGeometry(0.012, 8, 6), M(0xff3a3a, { emissive: 0xff2a2a }), 0.06, -0.03, 0.14);
     } else if (kind === 'halo') {
       add(new THREE.TorusGeometry(0.1, 0.012, 8, 32), new THREE.MeshBasicMaterial({ color: 0x5af0ff }), 0, 0.26, -0.02, Math.PI / 2);
     }

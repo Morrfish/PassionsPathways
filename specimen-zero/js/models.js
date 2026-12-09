@@ -394,6 +394,143 @@
 
   BLD.blobby = c => (R) => { R.add('ico1', c.col, [0, 0.5, 0], 1); };
 
+  // ------------------------------------------------------------------ alien builders (space levels)
+  BLD.grey = c => (R, L) => {
+    const sk = c.col || 0x9ab8a8;
+    R.add('sph', c.suit || sk, [0, 0.95, 0], [0.34, 0.6, 0.24]);
+    R.add('cyl', sk, [0, 1.3, 0], [0.07, 0.14, 0.07]);
+    R.add('sph', sk, [0, 1.6, 0], [0.46, 0.52, 0.46]);
+    R.add('sph', sk, [0, 1.45, 0.08], [0.26, 0.26, 0.3]);
+    for (const s of [-1, 1]) R.add('sph', c.eye || 0x0a0a12, [s * 0.11, 1.6, 0.18], [0.14, 0.2, 0.08], [0, 0, s * -0.5]);
+    if (c.armor) { R.add('box', c.armor, [0, 1.0, 0], [0.42, 0.5, 0.3]); R.add('sph', c.armor, [0, 1.78, -0.02], [0.5, 0.3, 0.5]); for (const s of [-1, 1]) R.add('sph', c.glow || 0x3aff8a, [s * 0.24, 1.22, 0.02], 0.12); }
+    if (c.antenna) for (const s of [-1, 1]) { R.add('cyl', sk, [s * 0.12, 1.92, 0], [0.02, 0.25, 0.02], [0, 0, s * 0.4]); R.add('sph', c.glow || 0x3aff8a, [s * 0.18, 2.04, 0], 0.06); }
+    for (const s of [-1, 1]) {
+      const leg = L([s * 0.1, 0.72, 0], 'leg', s > 0 ? 0 : PI, 0.6);
+      leg.add('cyl', c.suit || sk, [0, -0.36, 0], [0.08, 0.72, 0.08]);
+      leg.add('sph', sk, [0, -0.72, 0.05], [0.12, 0.05, 0.2]);
+      const arm = L([s * 0.2, 1.18, 0], 'leg', s > 0 ? PI : 0, 0.5);
+      arm.add('cyl', c.suit || sk, [0, -0.32, 0], [0.06, 0.64, 0.06]);
+      for (const f of [-1, 0, 1]) arm.add('cyl', sk, [f * 0.025, -0.68, 0.02], [0.015, 0.1, 0.015]);
+    }
+  };
+
+  BLD.eyeball = c => (R, L) => {
+    const y = c.float ? 0.75 : 0.9;
+    R.add('sph', c.white || 0xf4f0e8, [0, y, 0], [0.7, 0.7, 0.7]);
+    R.add('sph', c.iris || 0x3aff8a, [0, y, 0.24], [0.38, 0.38, 0.26]);
+    R.add('sph', 0x050505, [0, y, 0.33], [0.18, 0.18, 0.1]);
+    for (let i = 0; i < 5; i++) { const a = i * 1.3; R.add('box', 0xd83a3a, [Math.sin(a) * 0.3, y + Math.cos(a) * 0.3, -0.05], [0.02, 0.2, 0.02], [0, 0, a]); }
+    if (c.lid) R.add('hemi', c.lid, [0, y + 0.02, 0], [0.74, 0.5, 0.74], [-0.5, 0, 0]);
+    if (c.float) {
+      for (let i = 0; i < 4; i++) { const a = i / 4 * PI * 2; const t = L([Math.cos(a) * 0.18, y - 0.28, Math.sin(a) * 0.18], 'tail', i, 0.5); t.add('cyl', c.lid || c.iris || 0x3aff8a, [0, -0.25, 0], [0.04, 0.5, 0.04]); }
+    } else {
+      for (let i = 0; i < 3; i++) { const a = i / 3 * PI * 2 + 0.5; const leg = L([Math.cos(a) * 0.15, y - 0.25, Math.sin(a) * 0.15], 'leg', i * 2, 0.5); leg.add('cyl', c.leg || 0x5a3a6a, [Math.cos(a) * 0.12, -0.33, Math.sin(a) * 0.12], [0.06, 0.7, 0.06], [Math.sin(a) * 0.35, 0, -Math.cos(a) * 0.35]); }
+    }
+  };
+
+  BLD.slime = c => (R, L) => {
+    R.add('sph', c.col, [0, 0.3, 0], [0.9, 0.6, 0.9]);
+    R.add('sph', c.col2 || c.col, [0, 0.55, 0.05], [0.6, 0.45, 0.6]);
+    R.add('sph', c.core || 0xffffff, [0, 0.4, 0], [0.22, 0.22, 0.22]);
+    const n = c.eyes || 3;
+    for (let i = 0; i < n; i++) {
+      const x = (i - (n - 1) / 2) * 0.2;
+      const st = L([x, 0.7, 0.1], 'tail', i, 0.4);
+      st.add('cyl', c.col, [0, 0.12, 0], [0.04, 0.24, 0.04]);
+      st.add('sph', 0xf4f4f4, [0, 0.27, 0.02], 0.12); st.add('sph', 0x111111, [0, 0.27, 0.07], 0.05);
+    }
+  };
+
+  BLD.jelly = c => (R, L) => {
+    R.add('hemi', c.col, [0, 0.55, 0], [0.9, 0.7, 0.9]);
+    R.add('sph', c.core || 0xffffff, [0, 0.7, 0], [0.4, 0.3, 0.4]);
+    if (c.brain) for (let i = 0; i < 5; i++) R.add('sph', c.brain, [(i - 2) * 0.1, 0.78, Math.sin(i) * 0.08], [0.12, 0.2, 0.3]);
+    R.add('cyl', c.rim || c.col, [0, 0.55, 0], [0.92, 0.05, 0.92]);
+    for (let i = 0; i < 6; i++) { const a = i / 6 * PI * 2; const t = L([Math.cos(a) * 0.3, 0.55, Math.sin(a) * 0.3], 'tail', i * 1.3, 0.5); t.add('cyl', c.ten || c.col, [0, -0.27, 0], [0.04, 0.55, 0.04]); }
+  };
+
+  BLD.shroom = c => (R, L) => {
+    R.add('cyl', c.stem || 0xe8e0c8, [0, 0.42, 0], [0.32, 0.6, 0.32]);
+    R.add('hemi', c.cap, [0, 0.68, 0], [1.0, 0.6, 1.0]);
+    for (let i = 0; i < 7; i++) { const a = i * 2.3; R.add('sph', c.spots || 0xffffff, [Math.cos(a) * 0.3, 0.86 + (i % 2) * 0.04, Math.sin(a) * 0.3], [0.12, 0.06, 0.12]); }
+    for (const s of [-1, 1]) { R.add('sph', 0xffffff, [s * 0.08, 0.5, 0.15], 0.09); R.add('sph', 0x111111, [s * 0.08, 0.5, 0.2], 0.045); }
+    for (const s of [-1, 1]) { const leg = L([s * 0.1, 0.14, 0], 'leg', s > 0 ? 0 : PI, 0.7); leg.add('cyl', c.stem || 0xe8e0c8, [0, -0.07, 0], [0.1, 0.16, 0.1]); }
+  };
+
+  BLD.snail = c => (R, L) => {
+    R.add('sph', c.body, [0, 0.12, 0.1], [0.35, 0.22, 1.0]);
+    R.add('sph', c.body, [0, 0.25, 0.5], [0.25, 0.3, 0.25]);
+    for (const s of [-1, 1]) { R.add('cyl', c.body, [s * 0.07, 0.48, 0.55], [0.03, 0.25, 0.03], [0.3, 0, s * 0.2]); R.add('sph', c.eye || 0xffe84a, [s * 0.1, 0.6, 0.6], 0.06); }
+    if (c.crystal) for (let i = 0; i < 7; i++) { const a = i * 0.9; R.add('cone4', i % 2 ? c.crystal : (c.crystal2 || c.crystal), [Math.sin(a) * 0.15, 0.45 + (i % 3) * 0.08, -0.1 + Math.cos(a) * 0.15], [0.14, 0.55 + (i % 3) * 0.15, 0.14], [Math.cos(a) * 0.4, 0, Math.sin(a) * 0.4]); }
+    else { R.add('sph', c.shell, [0, 0.45, -0.08], [0.55, 0.55, 0.55]); R.add('sph', c.shell2 || c.shell, [0.05, 0.47, -0.05], [0.4, 0.4, 0.4]); }
+  };
+
+  BLD.crab = c => (R, L) => {
+    R.add('sph', c.col, [0, 0.35, 0], [1.0, 0.4, 0.75]);
+    if (c.back) for (let i = 0; i < 5; i++) R.add(c.backKind || 'hemi', c.back, [(i - 2) * 0.17, 0.5, Math.sin(i * 2) * 0.12], [0.2, 0.25, 0.2]);
+    for (const s of [-1, 1]) { R.add('cyl', c.col, [s * 0.12, 0.55, 0.3], [0.04, 0.2, 0.04]); R.add('sph', c.eye || 0x111111, [s * 0.12, 0.67, 0.3], 0.08); }
+    for (const s of [-1, 1]) { const cl = L([s * 0.42, 0.38, 0.3], 'leg', s > 0 ? 0 : PI, 0.4); cl.add('sph', c.claw || c.col, [s * 0.12, 0, 0.25], [0.3, 0.2, 0.42]); cl.add('cone', c.claw || c.col, [s * 0.15, 0.06, 0.5], [0.1, 0.25, 0.1], [PI / 2, 0, 0]); }
+    for (let i = 0; i < 3; i++) for (const s of [-1, 1]) { const leg = L([s * 0.35, 0.32, 0.05 - i * 0.18], 'bugleg', i * 2 + (s > 0 ? 0 : 3), 0.5); leg.add('box', c.col, [s * 0.22, -0.14, 0], [0.45, 0.05, 0.05], [0, 0, s * -0.7]); }
+  };
+
+  BLD.golem = c => (R, L) => {
+    R.add('ico', c.col, [0, 0.75, 0], [0.9, 0.85, 0.65]);
+    R.add('ico', c.col2 || c.col, [0, 1.3, 0.1], [0.5, 0.45, 0.45]);
+    if (c.glow) { R.add('sph', c.glow, [0, 0.8, 0.28], [0.3, 0.3, 0.1]); for (const s of [-1, 1]) R.add('sph', c.glow, [s * 0.1, 1.33, 0.3], 0.07); }
+    for (let i = 0; i < 4; i++) R.add('ico', c.col2 || c.col, [Math.sin(i * 2) * 0.35, 1.1 + (i % 2) * 0.1, -0.2], [0.3, 0.25, 0.3]);
+    for (const s of [-1, 1]) {
+      const arm = L([s * 0.5, 1.05, 0], 'leg', s > 0 ? PI : 0, 0.4); arm.add('ico', c.col, [s * 0.05, -0.35, 0.05], [0.3, 0.7, 0.3]); arm.add('ico', c.col2 || c.col, [s * 0.05, -0.75, 0.08], 0.35);
+      const leg = L([s * 0.22, 0.4, 0], 'leg', s > 0 ? 0 : PI, 0.45); leg.add('ico', c.col, [0, -0.2, 0], [0.3, 0.45, 0.3]);
+    }
+  };
+
+  BLD.squid = c => (R, L) => {
+    R.add('cone', c.col, [0, 0.95, -0.35], [0.5, 1.1, 0.5], [-PI / 2 + 0.3, 0, 0]);
+    R.add('sph', c.col, [0, 0.72, 0.15], [0.55, 0.5, 0.55]);
+    for (const s of [-1, 1]) { R.add('sph', 0xffffff, [s * 0.2, 0.78, 0.33], 0.16); R.add('sph', c.eye || 0x111111, [s * 0.21, 0.78, 0.4], 0.08); }
+    if (c.glow) for (let i = 0; i < 6; i++) R.add('sph', c.glow, [Math.sin(i) * 0.2, 1.0 - i * 0.02, -0.3 - i * 0.12], 0.06);
+    for (let i = 0; i < 8; i++) { const a = i / 8 * PI * 2; const t = L([Math.cos(a) * 0.18, 0.5, 0.2 + Math.sin(a) * 0.18], 'tail', i, 0.6); t.add('cyl', c.ten || c.col, [0, -0.22, 0.15], [0.05, 0.55, 0.05], [0.5, 0, 0]); }
+  };
+
+  BLD.whale = c => (R, L) => {
+    R.add('sph', c.col, [0, 0.5, 0], [0.8, 0.7, 1.7]);
+    R.add('sph', c.belly || c.col, [0, 0.38, 0.1], [0.65, 0.5, 1.5]);
+    for (const s of [-1, 1]) R.add('sph', c.eye || 0xffffff, [s * 0.34, 0.55, 0.55], 0.08);
+    if (c.glow) for (let i = 0; i < 8; i++) R.add('sph', c.glow, [Math.sin(i * 1.7) * 0.25, 0.82, 0.6 - i * 0.18], 0.06);
+    const t = L([0, 0.5, -0.8], 'tail', 0, 0.35); t.add('cone', c.col, [0, 0, -0.35], [0.25, 0.7, 0.25], [-PI / 2, 0, 0]); t.add('box', c.col, [0, 0, -0.68], [0.9, 0.05, 0.3]);
+    for (const s of [-1, 1]) { const f = L([s * 0.35, 0.4, 0.3], 'wing', s, 0.6); f.add('sph', c.fin || c.col, [s * 0.35, 0, 0], [0.7, 0.05, 0.3]); }
+  };
+
+  BLD.saucer = c => (R, L) => {
+    R.add('sph', c.col, [0, 0.35, 0], [1.0, 0.22, 1.0]);
+    R.add('hemi', c.dome || 0x8af0ff, [0, 0.42, 0], [0.48, 0.4, 0.48]);
+    for (let i = 0; i < 10; i++) { const a = i / 10 * PI * 2; R.add('sph', i % 2 ? (c.light || 0xffe84a) : (c.light2 || 0x3aff8a), [Math.cos(a) * 0.46, 0.32, Math.sin(a) * 0.46], 0.06); }
+    R.add('cyl', c.col2 || 0x5a6070, [0, 0.2, 0], [0.4, 0.12, 0.4]);
+    R.add('cyl', c.beam || 0x8affd8, [0, 0.08, 0], [0.2, 0.16, 0.2]);
+  };
+
+  BLD.urchin = c => (R) => {
+    R.add('ico1', c.col, [0, 0.5, 0], 0.55);
+    for (let i = 0; i < 26; i++) {
+      const y = 1 - (i / 25) * 2, rr = Math.sqrt(1 - y * y), a = i * 2.4;
+      const dx = Math.cos(a) * rr, dz = Math.sin(a) * rr;
+      if (y < -0.6) continue;
+      const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(dx, y, dz)), e = new THREE.Euler().setFromQuaternion(q);
+      R.add('cone', i % 3 ? c.spike : (c.tip || c.spike), [dx * 0.45, 0.5 + y * 0.45, dz * 0.45], [0.07, 0.5, 0.07], [e.x, e.y, e.z]);
+    }
+    for (const s of [-1, 1]) R.add('sph', c.eye || 0xffe84a, [s * 0.14, 0.6, 0.27], 0.09);
+  };
+
+  BLD.hive = c => (R) => {
+    R.add('ico1', c.col, [0, 50, 0], 100);
+    R.add('ico1', c.col2, [12, 70, 10], 70);
+    for (let i = 0; i < 14; i++) { const a = i * 2.39, y = 30 + (i % 5) * 12; R.add('sph', c.pit || 0x1a0a20, [Math.cos(a) * 44, y + 20, Math.sin(a) * 44], [14, 10, 14]); }
+    for (let i = 0; i < 8; i++) { const a = i / 8 * PI * 2; R.add('cone', c.spire || 0xc83aff, [Math.cos(a) * 30, 115 + (i % 2) * 10, Math.sin(a) * 30], [8, 60 + (i % 3) * 20, 8], [Math.sin(a) * 0.3, 0, -Math.cos(a) * 0.3]); }
+    R.add('cone', c.spire || 0xc83aff, [0, 150, 0], [14, 110, 14]);
+    R.add('sph', c.glow || 0x8affd8, [0, 208, 0], 14);
+    for (let i = 0; i < 6; i++) { const a = i / 6 * PI * 2 + 0.3; R.add('sph', c.glow || 0x8affd8, [Math.cos(a) * 49, 60, Math.sin(a) * 49], 7); }
+  };
+
   // ------------------------------------------------------------------ textures
   function canvasTex(w, h, draw, rep) {
     const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
