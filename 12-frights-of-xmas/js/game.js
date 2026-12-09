@@ -132,7 +132,7 @@ const DEFS = {
   ghost: { kind: 'phaser', speed: 1.05, reach: 0.9, who: 'A Wailing Ghost', death: 'The ghost passed straight through the wall, and then straight through you. So cold.' },
   snowman: { kind: 'statueBeam', speed: 1.75, reach: 1.05, who: 'The Snowmen', death: 'Your light was not on them. Seven crooked coal smiles closed in around you.' },
   nutcracker: { kind: 'chaser', wander: 1.55, chase: 3.35, sight: 12, stun: false, lose: 3, reach: 1.05, who: 'A Nutcracker', death: 'SNAP. The nutcracker found something tougher than a walnut to crack.' },
-  ballerina: { kind: 'chaser', dancer: true, wander: 1.2, chase: 2.7, hunt: 5.0, sight: 10, stun: false, lose: 3, reach: 1.0, who: 'A Ballerina', death: 'You moved when the music stopped. The ballerinas pirouetted in close, and the music box played again.' },
+  ballerina: { kind: 'chaser', dancer: true, wander: 1.2, chase: 2.7, hunt: 4.4, sight: 10, stun: false, lose: 3, reach: 1.0, who: 'A Ballerina', death: 'You moved when the music stopped. The ballerinas pirouetted in close, and the music box played again.' },
   elf: { kind: 'chaser', hop: true, wander: 1.6, chase: 3.5, sight: 12, stun: true, lose: 3.5, reach: 1.0, who: 'An Elf', death: 'Jingle, jingle, GOTCHA. The elves have a new helper for the workshop.' },
   peeper: { kind: 'peeper', who: 'The Peepers' },
   frostking: { kind: 'chaser', wander: 1.8, chase: 3.3, sight: 13, stun: false, lose: 5, reach: 1.15, who: 'Nicky, the Snow King', death: 'Nicky smiled with a mouth full of icicles. "Now you can stay with me. Forever and ever."' },
@@ -1402,7 +1402,7 @@ const HABIT_NOTES = {
   hide: ['They are starting to check the wardrobes...', 'They know where you hide. Don\'t let them see you climb in!'],
   sprint: ['They are learning to cut you off...', 'They lunge the moment you get close!'],
   sneak: ['The hens are listening harder...', 'Even your quietest footsteps give you away now.'],
-  freeze: ['The music box is getting impatient...', 'The music stops with almost no warning now!'],
+  freeze: ['The music box is getting impatient...', 'You can never tell when the music will stop now!'],
 };
 function adaptReset() {
   const base = save.habits || {};
@@ -1640,7 +1640,7 @@ function updateMonster(m, dt) {
       } else if (m.state === 'hunt') {
         m.alertT -= dt;
         if (P.hidden || m.alertT <= 0) { m.state = sees ? 'chase' : 'wander'; m.path = null; }
-        else stepFlow(m, (def.hunt || def.chase * 1.15) * boost, dt);
+        else stepFlow(m, def.dancer ? Math.min(def.hunt * boost, 5.2) : (def.hunt || def.chase * 1.15) * boost, dt); // ballerinas never outrun your sprint
       } else {
         hopMove(m, def.wander, dt, () => { if (followPath(m, def.wander * (def.hop ? 1.7 : 1), dt)) newWander(m); });
       }
@@ -1743,7 +1743,7 @@ function updateMonster(m, dt) {
   }
 
   // music-box ballerinas
-  if (def.dancer && G.music && G.music.phase === 'silence' && G.music.heardNow && m.state !== 'stun' && dist < 30) { m.state = 'hunt'; m.alertT = 6; }
+  if (def.dancer && G.music && G.music.phase === 'silence' && G.music.heardNow && m.state !== 'stun' && dist < 15) { m.state = 'hunt'; m.alertT = 6; }
 
   // separation between monsters
   if (kind !== 'peeper') for (const o of G.monsters) {
@@ -2357,14 +2357,14 @@ function updateMusic(dt) {
       boxNote(f * (mu.phase === 'warn' ? 0.94 : 1), 0, 0.09);
       mu.next = d * 0.55 * slow;
     }
-    if (mu.phase === 'play' && mu.t <= 0) { mu.phase = 'warn'; mu.t = 1.8 - 1.0 * lvl('freeze'); }
+    if (mu.phase === 'play' && mu.t <= 0) { mu.phase = 'warn'; mu.t = 1.8 - 0.5 * lvl('freeze'); } // never less than 1.3 s of warning
     else if (mu.phase === 'warn' && mu.t <= 0) { mu.phase = 'silence'; mu.t = rnd(3.2, 4.5); mu.heard = false; mu.grace = 0.25; $('freeze').classList.remove('hide'); }
   } else if (mu.phase === 'silence') {
     mu.grace -= dt;
     if (mu.grace <= 0 && !mu.heard && P.moving && !P.hidden) {
       mu.heard = true; mu.heardNow = true; flashRed(0.3); SFX.shriek(null); msg('THEY SAW YOU MOVE!', 2.5);
     }
-    if (mu.t <= 0) { if (!mu.heard) adaptAdd('freeze', 0.2); mu.phase = 'play'; mu.t = rnd(12, 20) * (1 - 0.45 * lvl('freeze')); mu.idx = 0; $('freeze').classList.add('hide'); }
+    if (mu.t <= 0) { if (!mu.heard) adaptAdd('freeze', 0.2); mu.phase = 'play'; { const l = lvl('freeze'); mu.t = rnd(12 - 6 * l, 20 + 4 * l); /* good freezers get less predictable stops, not less warning */ } mu.idx = 0; $('freeze').classList.add('hide'); }
   }
 }
 function updateAmbientAudio(dt) {
