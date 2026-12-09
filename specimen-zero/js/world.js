@@ -394,5 +394,212 @@
     w.zone('arena', -29, -29, 29, 29, 0, 9);
   }
 
-  window.WORLD = { W, builders: { lab, city, jungle, museum, metro, vr }, rng };
+
+  // ------------------------------------------------------------------ shared: starry sky with distant planets (follows the camera)
+  function skyDome(w, planets, starCount) {
+    const g = new THREE.Group(); g.renderOrder = -1;
+    const pos = new Float32Array(starCount * 3), col = new Float32Array(starCount * 3), r = rng(5);
+    for (let i = 0; i < starCount; i++) {
+      const u = r() * 2 - 1, a = r() * PI * 2, s = Math.sqrt(1 - u * u);
+      pos[i * 3] = Math.cos(a) * s * 900; pos[i * 3 + 1] = Math.abs(u) * 900 - 60; pos[i * 3 + 2] = Math.sin(a) * s * 900;
+      const t = r(); col[i * 3] = 0.8 + t * 0.2; col[i * 3 + 1] = 0.8 + r() * 0.2; col[i * 3 + 2] = 1;
+    }
+    const sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.BufferAttribute(pos, 3)); sg.setAttribute('color', new THREE.BufferAttribute(col, 3));
+    g.add(new THREE.Points(sg, new THREE.PointsMaterial({ size: 2.2, sizeAttenuation: false, vertexColors: true, fog: false, depthWrite: false })));
+    for (const p of planets) {
+      const m = new THREE.Mesh(new THREE.SphereGeometry(p.r, 32, 20), new THREE.MeshBasicMaterial({ color: p.col, fog: false, depthWrite: false }));
+      m.position.set(p.pos[0], p.pos[1], p.pos[2]); g.add(m);
+      if (p.ring) { const rg = new THREE.Mesh(new THREE.RingGeometry(p.r * 1.35, p.r * 2, 48), new THREE.MeshBasicMaterial({ color: p.ring, fog: false, side: THREE.DoubleSide, transparent: true, opacity: 0.6, depthWrite: false })); rg.position.copy(m.position); rg.rotation.set(1.2, 0.3, 0.2); g.add(rg); }
+      if (p.glow) { const gm = new THREE.Mesh(new THREE.SphereGeometry(p.r * 1.12, 24, 16), new THREE.MeshBasicMaterial({ color: p.glow, fog: false, transparent: true, opacity: 0.25, depthWrite: false })); gm.position.copy(m.position); g.add(gm); }
+    }
+    g.traverse(o => { o.frustumCulled = false; o.renderOrder = -1; });
+    w.sky = g; w.group.add(g);
+  }
+  const lavaTex = () => MODELS.canvasTex(256, 256, (g, W, H) => {
+    const r = rng(13); g.fillStyle = '#ff5a10'; g.fillRect(0, 0, W, H);
+    for (let i = 0; i < 40; i++) { const x = r() * W, y = r() * H, rad = 20 + r() * 40; const gr = g.createRadialGradient(x, y, 0, x, y, rad); gr.addColorStop(0, 'rgba(255,230,90,.8)'); gr.addColorStop(1, 'rgba(255,230,90,0)'); g.fillStyle = gr; g.fillRect(x - rad, y - rad, rad * 2, rad * 2); }
+    g.strokeStyle = 'rgba(60,10,0,.6)'; g.lineWidth = 3;
+    for (let i = 0; i < 18; i++) { let x = r() * W, y = r() * H; g.beginPath(); g.moveTo(x, y); for (let k = 0; k < 6; k++) { x += (r() - 0.5) * 50; y += (r() - 0.5) * 50; g.lineTo(x, y); } g.stroke(); }
+  });
+  function lavaFlat(w, x0, z0, x1, z1, tile) {
+    const tex = w.lava || (w.lava = lavaTex());
+    const g = new THREE.PlaneGeometry(x1 - x0, z1 - z0); g.rotateX(-PI / 2);
+    const uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * (x1 - x0) / tile, uv.getY(i) * (z1 - z0) / tile);
+    const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map: tex, color: 0xffffff }));
+    m.position.set((x0 + x1) / 2, 0.06, (z0 + z1) / 2); w.group.add(m);
+    (w.hazards || (w.hazards = [])).push({ x0: Math.min(x0, x1), z0: Math.min(z0, z1), x1: Math.max(x0, x1), z1: Math.max(z0, z1), y: 0.06, kind: 'lava' });
+  }
+
+  // ================================================================== THE MOTHERSHIP
+  function ship(w) {
+    const H = 38, WH = 7; const r = rng(606);
+    w.half = 37; w.cell = 3;
+    w.env = { bg: 0x120a22, fog: [18, 70], hemi: [0xb8a8ff, 0x1a1030, 0.75], sun: [0xd8c8ff, 0.7], sunDir: [0.2, 1, 0.3] };
+    const floor = MODELS.canvasTex(128, 128, (g, W, Hh) => { g.fillStyle = '#2a2a3a'; g.fillRect(0, 0, W, Hh); g.fillStyle = '#34344a'; g.fillRect(4, 4, 56, 56); g.fillRect(68, 68, 56, 56); g.fillStyle = '#30304a'; g.fillRect(68, 4, 56, 56); g.fillRect(4, 68, 56, 56); g.fillStyle = '#3affb8'; g.fillRect(62, 0, 4, Hh); g.fillRect(0, 62, W, 4); });
+    w.ground(H + 6, floor, 30);
+    w.detail = ['fine', 1.2, 0.5];
+    const wall = 0x3a3a58, trim = 0x3affb8, pink = 0xff3ad8;
+    // outer hull
+    w.box(-H - 1, 0, -H - 1, H + 1, WH, -H, wall); w.box(-H - 1, 0, H, H + 1, WH, H + 1, wall);
+    w.box(-H - 1, 0, -H, -H, WH, H, wall); w.box(H, 0, -H, H + 1, WH, H, wall);
+    for (const z of [-H + 0.02, H - 0.02]) w.prim('box', trim, [0, 1, z], [H * 2, 0.12, 0.05]);
+    for (const x of [-H + 0.02, H - 0.02]) w.prim('box', trim, [x, 1, 0], [0.05, 0.12, H * 2]);
+    // inner walls make 4 rooms + a cross corridor (gaps are doorways)
+    const iw = (x0, z0, x1, z1) => { w.box(x0, 0, z0, x1, WH * 0.8, z1, 0x2e2e48); w.prim('box', pink, [(x0 + x1) / 2, WH * 0.8 + 0.02, (z0 + z1) / 2], [Math.abs(x1 - x0) + 0.05, 0.06, Math.abs(z1 - z0) + 0.05]); };
+    iw(-H, -4, -22, -3); iw(-14, -4, -4, -3); iw(4, -4, 14, -3); iw(22, -4, H, -3);
+    iw(-H, 3, -22, 4); iw(-14, 3, -4, 4); iw(4, 3, 14, 4); iw(22, 3, H, 4);
+    iw(-4, -H, -3, -22); iw(-4, -14, -3, -4); iw(3, -H, 4, -22); iw(3, -14, 4, -4);
+    iw(-4, 4, -3, 14); iw(-4, 22, -3, H); iw(3, 4, 4, 14); iw(3, 22, 4, H);
+    // SPECIMEN BAY (start, south-west): glass tubes with creatures floating inside
+    for (let i = 0; i < 8; i++) {
+      const x = -32 + (i % 4) * 7, z = 12 + Math.floor(i / 4) * 12;
+      w.post(x, z, 1.1, 0, 0.5, 0x4a4a6a); w.post(x, z, 1.1, 3.6, 4.0, 0x4a4a6a);
+      w.prim('cyl', 0x5af0d8, [x, 2.05, z], [2.0, 3.1, 2.0]); w.collider(x - 0.9, 0, z - 0.9, x + 0.9, 4, z + 0.9);
+      w.prim(['sph', 'ico', 'ico1'][i % 3], [0xff8ad8, 0x8aff6a, 0xffd84a][i % 3], [x, 2.0, z], [0.6, 0.8, 0.6]);
+    }
+    w.box(-36, 0, 32, -24, 1.2, 37, 0x4a4a6a); // control desk
+    w.prim('box', 0x3affb8, [-30, 1.22, 34.5], [10, 0.04, 3.6]);
+    // BRIDGE (north-west): captain's chair, big screen, consoles
+    w.box(-34, 0, -36.5, -10, 5, -36, 0x101828, false); w.prim('box', 0x3a8aff, [-22, 3, -35.95], [20, 3.4, 0.05]);
+    for (let i = 0; i < 5; i++) w.box(-32 + i * 5, 0, -28, -29 + i * 5, 1.1, -26, 0x4a4a6a);
+    w.box(-23, 0, -18, -21, 1.6, -16, 0x6a2a5a); w.box(-23.5, 0, -18.5, -20.5, 0.6, -15.5, 0x4a4a6a);
+    // ENGINE ROOM (north-east): glowing power cores and pipes
+    for (const [x, z] of [[16, -24], [28, -24], [22, -14], [30, -32]]) { w.post(x, z, 2, 0, 6, 0x2a2a3a); w.prim('cyl', 0x3affb8, [x, 3, z], [4.3, 3.6, 4.3]); w.prim('cyl', 0x8affd8, [x, 3, z], [3.2, 5, 3.2]); }
+    for (let i = 0; i < 6; i++) w.prim('cyl', 0x6a6a8a, [10 + i * 4.5, 5.5, -36], [0.5, 10, 0.5], [PI / 2, 0, 0]);
+    for (let i = 0; i < 8; i++) { const x = 8 + r() * 28, z = -34 + r() * 26, s = 1 + r() * 1.6; w.box(x - s / 2, 0, z - s / 2, x + s / 2, s, z + s / 2, 0x5a5a78); }
+    // HANGAR (south-east): crates, ramps and the escape pod
+    for (let i = 0; i < 12; i++) { const x = 8 + r() * 26, z = 8 + r() * 20, s = 1 + r() * 2.2; w.box(x - s / 2, 0, z - s / 2, x + s / 2, s * 0.9, z + s / 2, [0x6a5a8a, 0x5a6a7a, 0x8a6a4a][i % 3]); }
+    w.box(26, 0, 30, 36, 2.4, 37, 0x4a4a6a); w.box(23, 0, 30, 26, 1.2, 37, 0x4a4a6a);
+    w.prim('sph', 0xd8d8e8, [31, 4.0, 33.5], [4.4, 3.2, 4.4]); w.prim('sph', 0x3affb8, [31, 4.2, 35.2], [2.2, 1.4, 1]);
+    w.prim('cone', 0x8a8aa8, [31, 6.2, 33.5], [1.6, 1.6, 1.6]);
+    w.exit = { pos: [31, 2.4, 33.5], r: 2.4 };
+    w.label('ESCAPE POD', [31, 7.5, 33.5], 1.1, '#8affd8');
+    w.label('SPECIMEN BAY', [-24, 5.5, 37.6], 1.1, '#ff8ad8');
+    // ducts (climbable shelves) along walls
+    for (let i = 0; i < 6; i++) { const x = -34 + i * 13; w.box(x, 3.2, -37.5, x + 6, 3.6, -36.2, 0x4a4a6a); w.box(x, 3.2, 36.2, x + 6, 3.6, 37.5, 0x4a4a6a); }
+    w.start = [-30, 0.5, 20];
+    w.zone('all', -35, -35, 35, 35, 0, 4);
+    w.zone('bay', -36, 6, -6, 36, 0, 3);
+    w.zone('bridge', -36, -36, -6, -6, 0, 3);
+    w.zone('engine', 6, -36, 36, -6, 0, 3);
+    w.zone('hangar', 6, 6, 36, 36, 0, 4);
+    w.place('glorp', -27, 0, 18, 1); w.place('zib', -31, 0, 16, 2); w.place('glorp', -33, 0, 22, 0);
+    w.spawn('zib', 6, 'bay'); w.spawn('glorp', 7, 'bay'); w.spawn('crawlbot', 1, 'bay'); w.spawn('tentacat', 1, 'bay');
+    w.spawn('zib', 4, 'bridge'); w.spawn('glorp', 3, 'bridge'); w.spawn('grey', 4, 'bridge'); w.spawn('brainjelly', 2, 'bridge'); w.spawn('alienguard', 1, 'bridge');
+    w.spawn('glorp', 3, 'engine'); w.spawn('tentacat', 2, 'engine'); w.spawn('crawlbot', 2, 'engine'); w.spawn('brainjelly', 3, 'engine'); w.spawn('grey', 2, 'engine');
+    w.spawn('grey', 4, 'hangar'); w.spawn('brainjelly', 2, 'hangar'); w.spawn('alienguard', 2, 'hangar'); w.spawn('tentacat', 2, 'hangar');
+    w.spawn('zib', 4, 'all'); w.spawn('crawlbot', 2, 'all'); w.spawn('grey', 3, 'all');
+  }
+
+  // ================================================================== PLANET FUNGORIA
+  function fungoria(w) {
+    const H = 160; const r = rng(808);
+    w.half = 150; w.cell = 10;
+    w.env = { bg: 0x1a0a2e, fog: [30, 170], hemi: [0xd8a8ff, 0x1a3a3a, 0.8], sun: [0xc8f0ff, 0.6], sunDir: [-0.4, 1, 0.2] };
+    w.ground(H + 40, TEX.grass('#4a2a6a'), 60);
+    w.detail = ['stone', 6, 0.5];
+    skyDome(w, [{ pos: [-500, 380, -600], r: 120, col: 0xff8ad8, ring: 0xffd8f0 }, { pos: [600, 250, -300], r: 50, col: 0x8affd8, glow: 0x8affd8 }, { pos: [200, 500, 700], r: 30, col: 0xffe8a0 }], 1400);
+    // glowing pools
+    for (let i = 0; i < 7; i++) { const x = (r() * 2 - 1) * 130, z = (r() * 2 - 1) * 130, s = 8 + r() * 12; w.prim('cyl', 0x3affd8, [x, 0.05, z], [s, 0.08, s]); w.prim('cyl', 0x1a8a8a, [x, 0.03, z], [s * 1.15, 0.05, s * 1.15]); }
+    // giant mushrooms (climb the stems, stand on the caps)
+    const caps = [0xff4a8a, 0xc83aff, 0x3affb8, 0xffb83a, 0x5ab8ff];
+    for (let i = 0; i < 55; i++) {
+      const x = (r() * 2 - 1) * 140, z = (r() * 2 - 1) * 140;
+      if (Math.hypot(x - 110, z - 110) < 22 || Math.hypot(x + 90, z + 90) < 30) continue;
+      const h = 8 + r() * 26, sr = 0.8 + h * 0.05, cr = 4 + h * 0.35, c = caps[i % caps.length];
+      w.post(x, z, sr, 0, h, 0xe8e0d0);
+      w.prim('hemi', c, [x, h - 0.5, z], [cr * 2, cr * 0.9, cr * 2]);
+      w.prim('cyl', 0xf4e8d0, [x, h - 0.6, z], [cr * 1.9, 0.3, cr * 1.9]);
+      for (let k = 0; k < 5; k++) { const a = k * 1.3 + i; w.prim('sph', 0xfff0c0, [x + Math.cos(a) * cr * 0.55, h - 0.5 + cr * 0.45, z + Math.sin(a) * cr * 0.55], [cr * 0.25, cr * 0.1, cr * 0.25]); }
+      w.collider(x - cr * 0.8, h - 1, z - cr * 0.8, x + cr * 0.8, h - 0.5 + cr * 0.7, z + cr * 0.8);
+    }
+    // little mushroom clumps and crystal clusters
+    for (let i = 0; i < 140; i++) { const x = (r() * 2 - 1) * 145, z = (r() * 2 - 1) * 145, s = 0.5 + r() * 1.5, c = caps[i % caps.length]; w.prim('cyl', 0xe8e0d0, [x, s * 0.5, z], [s * 0.3, s, s * 0.3]); w.prim('hemi', c, [x, s * 0.95, z], [s * 1.1, s * 0.6, s * 1.1]); }
+    for (let i = 0; i < 30; i++) {
+      const x = (r() * 2 - 1) * 140, z = (r() * 2 - 1) * 140, s = 2 + r() * 6;
+      for (let k = 0; k < 5; k++) w.prim('cone4', k % 2 ? 0xb88aff : 0x8af0ff, [x + (r() - 0.5) * s, s * 0.6, z + (r() - 0.5) * s], [s * 0.4, s * (1 + r()), s * 0.4], [(r() - 0.5) * 0.6, r() * 3, (r() - 0.5) * 0.6]);
+      w.collider(x - s * 0.5, 0, z - s * 0.5, x + s * 0.5, s * 1.2, z + s * 0.5);
+    }
+    // crystal hill with the old rocket (exit)
+    const hx = -90, hz = -90;
+    for (let i = 0; i < 4; i++) { const s = 26 - i * 6; w.box(hx - s, i * 3, hz - s, hx + s, (i + 1) * 3, hz + s, [0x5a3a8a, 0x6a4a9a, 0x5a3a8a, 0x7a5aaa][i]); }
+    for (let i = 0; i < 12; i++) w.box(hx - 3, i * 1.0, hz + 26 + 12 - i, hx + 3, i * 1.0 + 1.0, hz + 26 + 13 - i, 0x6a4a9a); // ramp
+    w.prim('cyl', 0xd8d8e0, [hx, 12 + 8, hz], [5, 16, 5]); w.prim('cone', 0xff4a4a, [hx, 12 + 19, hz], [5.2, 6, 5.2]);
+    for (const a of [0, 2.1, 4.2]) w.prim('cone4', 0xff4a4a, [hx + Math.cos(a) * 3, 13.5, hz + Math.sin(a) * 3], [1.6, 5, 4], [0, -a, 0]);
+    w.prim('cyl', 0x3affd8, [hx, 17, hz + 2.55], [2, 2, 0.2], [PI / 2, 0, 0]);
+    w.exit = { pos: [hx, 12, hz + 4], r: 3.2 };
+    w.label('OLD ROCKET', [hx, 35, hz], 3, '#ffd8f0');
+    w.start = [110, 1, 110];
+    w.zone('all', -145, -145, 145, 145, 0, 30);
+    w.zone('start', 60, 60, 145, 145, 0, 20);
+    w.spawn('sporebunny', 8, 'start'); w.spawn('shroomling', 5, 'start'); w.spawn('crystalsnail', 2, 'start');
+    w.spawn('sporebunny', 14, 'all'); w.spawn('shroomling', 14, 'all'); w.spawn('crystalsnail', 8, 'all'); w.spawn('jellyfloat', 10, 'all');
+    w.spawn('stalkeye', 4, 'all'); w.spawn('fungcrab', 3, 'all'); w.spawn('mossback', 6, 'all'); w.spawn('sporebeast', 2, 'all');
+  }
+
+  // ================================================================== PLANET MAGMOR
+  function magmor(w) {
+    const H = 320; const r = rng(919);
+    w.half = 300; w.cell = 20;
+    w.env = { bg: 0x2a0a06, fog: [60, 360], hemi: [0xffb88a, 0x3a0a04, 0.75], sun: [0xffa860, 0.85], sunDir: [0.5, 0.8, -0.3] };
+    w.ground(H + 80, TEX.noise('#2a1a18', [255, 90, 20], 33), 90);
+    w.detail = ['stone', 10, 0.7];
+    skyDome(w, [{ pos: [400, 300, -700], r: 140, col: 0xff6a2a, glow: 0xff8a3a }, { pos: [-700, 420, 200], r: 40, col: 0xffd8a0 }], 900);
+    // lava rivers and pools (they burn!)
+    lavaFlat(w, -300, -40, 300, -22, 30); lavaFlat(w, 60, -300, 78, -40, 30); lavaFlat(w, -160, -22, -142, 300, 30);
+    for (let i = 0; i < 6; i++) { const x = (r() * 2 - 1) * 240, z = (r() * 2 - 1) * 240; if (Math.hypot(x - 230, z - 230) < 50) continue; const s = 10 + r() * 18; lavaFlat(w, x - s, z - s, x + s, z + s, 30); }
+    // stone bridges over the rivers
+    for (const x of [-220, -40, 140, 240]) w.box(x - 8, 0, -44, x + 8, 1.2, -18, 0x4a3a34);
+    for (const z of [-220, -110]) w.box(56, 0, z - 8, 82, 1.2, z + 8, 0x4a3a34);
+    for (const z of [60, 200]) w.box(-164, 0, z - 8, -138, 1.2, z + 8, 0x4a3a34);
+    // volcanoes (stepped, climbable) with glowing tops
+    for (const [x, z, s] of [[-220, -200, 60], [200, -200, 45], [-230, 180, 40]]) {
+      for (let i = 0; i < 6; i++) { const k = s * (1 - i * 0.15); w.box(x - k, i * s * 0.12, z - k, x + k, (i + 1) * s * 0.12, z + k, i % 2 ? 0x3a2a26 : 0x4a3430); }
+      w.prim('cone', 0x3a2a26, [x, s * 0.72 + s * 0.2, z], [s * 0.9, s * 0.4, s * 0.9]);
+      w.prim('cyl', 0xff6a1a, [x, s * 0.72 + s * 0.4, z], [s * 0.3, 0.6, s * 0.3]);
+    }
+    // obsidian spires and boulders
+    for (let i = 0; i < 70; i++) { const x = (r() * 2 - 1) * 290, z = (r() * 2 - 1) * 290; if (Math.hypot(x - 230, z - 230) < 40) continue; const s = 4 + r() * 14, h = s * (1.5 + r() * 2); w.prim('cone4', i % 3 ? 0x1a1218 : 0x2a1a2a, [x, h / 2, z], [s, h, s], [0, r() * 3, 0]); w.collider(x - s * 0.3, 0, z - s * 0.3, x + s * 0.3, h * 0.7, z + s * 0.3); }
+    for (let i = 0; i < 60; i++) { const x = (r() * 2 - 1) * 290, z = (r() * 2 - 1) * 290, s = 2 + r() * 8; w.prim('ico', 0x4a3a34, [x, s * 0.4, z], [s * 1.6, s, s * 1.3]); w.collider(x - s * 0.6, 0, z - s * 0.5, x + s * 0.6, s * 0.7, z + s * 0.5); }
+    // the wormhole sits on a mesa
+    const mx = 200, mz = 150;
+    w.box(mx - 30, 0, mz - 30, mx + 30, 18, mz + 30, 0x4a3430);
+    for (let i = 0; i < 12; i++) w.box(mx - 6, i * 1.5, mz - 30 - 24 + i * 2, mx + 6, i * 1.5 + 1.5, mz - 30 - 22 + i * 2, 0x3a2a26);
+    w.prim('cyl', 0x1a0a2a, [mx, 18 + 14, mz], [22, 0.5, 22], [PI / 2, 0, 0]);
+    w.prim('cyl', 0xc83aff, [mx, 18 + 14, mz], [26, 0.4, 26], [PI / 2, 0, 0]);
+    w.prim('sph', 0x8affd8, [mx, 18 + 14, mz], [10, 10, 1]);
+    w.exit = { pos: [mx, 18, mz], r: 8 };
+    w.label('WORMHOLE', [mx, 52, mz], 6, '#e8c8ff');
+    w.start = [240, 1, 250];
+    w.zone('all', -290, -290, 290, 290, 0, 60);
+    w.zone('start', 120, 180, 290, 290, 0, 30);
+    w.spawn('emberbug', 8, 'start'); w.spawn('lavanewt', 6, 'start'); w.spawn('magmaslug', 3, 'start');
+    w.spawn('emberbug', 16, 'all'); w.spawn('lavanewt', 14, 'all'); w.spawn('magmaslug', 12, 'all'); w.spawn('firebird', 10, 'all');
+    w.spawn('rockgolem', 5, 'all'); w.spawn('magmacrab', 4, 'all'); w.spawn('lavaworm', 3, 'all');
+  }
+
+  // ================================================================== THE VOID HIVE
+  function voidHive(w) {
+    const H = 1500; const r = rng(4242);
+    w.half = 1450; w.cell = 90;
+    w.env = { bg: 0x04020c, fog: [300, 1100], fogScale: 9, hemi: [0xc8b8ff, 0x1a0a2a, 0.85], sun: [0xf0e8ff, 0.9], sunDir: [0.4, 1, 0.5] };
+    w.ground(H + 400, TEX.noise('#4a4058', [20, 10, 40], 61), 120);
+    w.detail = ['stone', 40, 0.6];
+    skyDome(w, [{ pos: [-600, 300, -500], r: 160, col: 0x5a8aff, ring: 0xc8d8ff }, { pos: [700, 420, 300], r: 70, col: 0xff8ad8, glow: 0xff8ad8 }, { pos: [100, 650, -800], r: 40, col: 0xfff0b0 }, { pos: [-300, 500, 800], r: 90, col: 0x3affb8, ring: 0x8affd8 }], 2200);
+    // craters and asteroid rocks (all climbable)
+    for (let i = 0; i < 60; i++) { const x = (r() * 2 - 1) * 1400, z = (r() * 2 - 1) * 1400; if (Math.hypot(x, z) < 260 || Math.hypot(x + 1150, z + 1150) < 150) continue; const s = 30 + r() * 90; w.prim('cyl', 0x3a3048, [x, 0.5, z], [s * 2, 1, s * 2]); w.prim('cyl', 0x2a2236, [x, 0.8, z], [s * 1.6, 1, s * 1.6]); w.box(x - s, 0, z - s * 0.08 - s, x + s, s * 0.08, z - s, 0x4a4058); }
+    for (let i = 0; i < 120; i++) { const x = (r() * 2 - 1) * 1420, z = (r() * 2 - 1) * 1420; if (Math.hypot(x, z) < 240 || Math.hypot(x + 1150, z + 1150) < 120) continue; const s = 10 + r() * 60; w.prim('ico', [0x5a5068, 0x4a4058, 0x6a5a78][i % 3], [x, s * 0.35, z], [s * 1.6, s, s * 1.4], [0, r() * 3, 0]); w.collider(x - s * 0.6, 0, z - s * 0.55, x + s * 0.6, s * 0.75, z + s * 0.55); }
+    // glowing hive vents (decor)
+    for (let i = 0; i < 24; i++) { const a = i / 24 * PI * 2, d = 330 + (i % 3) * 120; w.prim('cone', 0xc83aff, [Math.cos(a) * d, 20, Math.sin(a) * d], [16, 40, 16]); w.prim('sph', 0x8affd8, [Math.cos(a) * d, 42, Math.sin(a) * d], 7); w.collider(Math.cos(a) * d - 6, 0, Math.sin(a) * d - 6, Math.cos(a) * d + 6, 36, Math.sin(a) * d + 6); }
+    w.place('hivemoon', 0, 0, 0, 0, { collide: true });
+    w.start = [-1150, 1, -1150];
+    w.zone('all', -1420, -1420, 1420, 1420, 0, 220);
+    w.zone('start', -1420, -1420, -700, -700, 0, 120);
+    w.spawn('starmite', 14, 'start'); w.spawn('moonslug', 10, 'start'); w.spawn('starmite', 16, 'all'); w.spawn('moonslug', 16, 'all');
+    w.spawn('voidsquid', 10, 'start'); w.spawn('comethound', 3, 'start'); w.spawn('starurchin', 4, 'start');
+    w.spawn('voidsquid', 22, 'all'); w.spawn('comethound', 12, 'all'); w.spawn('starurchin', 14, 'all'); w.spawn('saucer', 10, 'all');
+    w.spawn('hivedrone', 8, 'all'); w.spawn('spacewhale', 9, 'all');
+  }
+
+  window.WORLD = { W, builders: { lab, city, jungle, museum, metro, ship, fungoria, magmor, void: voidHive, vr }, rng };
 })();

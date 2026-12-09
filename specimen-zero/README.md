@@ -8,8 +8,12 @@ absorb any creature smaller than you to grow — from a fly all the way up to a 
 2. **The City** — alleys, a park, a parking lot and a market. Rats, pigeons, cats, raccoons and guard dogs. Hide in the zoo truck.
 3. **The Jungle** — river, temple ruins, frogs, macaws, monkeys, jaguars, gorillas and crocodiles. Sneak into the research crate.
 4. **The Museum** — the **Hall of Forms**: stand on a pedestal and press **E** to recreate a creature you absorbed. Each exhibit comes alive as a goo replica that hunts for you.
-5. **The Metropolis** — people, cars, buses, tanks, helicopters, houses and skyscrapers. Absorb the **Sky Tower** to win.
-6. **VR Arena** — endless, always unlocked. Creatures spawn forever. Grow to 4× your size and the room **expands**: everything gets bigger, you shrink back down by comparison, and you eat your way up again. Red **viruses** are bigger than you and attack. Your best size is saved.
+5. **The Metropolis** — people, cars, buses, tanks, helicopters, houses and skyscrapers. Absorb the **Sky Tower**… and an alien mothership beams you up.
+6. **The Mothership** — shrunk by a shrink ray, you wake up in the specimen bay. Little zibs and glorps, crawl-bots, tentacats, brain jellies, grey aliens and armored guards. Reach the escape pod.
+7. **Planet Fungoria** — low gravity (big jumps). Giant climbable mushrooms, crystal clusters and glowing pools. Spore bunnies, crystal snails, floating jellies, stalk-eyes, fungus crabs and spore beasts. Fly the old rocket out.
+8. **Planet Magmor** — heavy gravity. Lava rivers **burn off goo** if you touch them, so use the stone bridges. Ember bugs, lava newts, firebirds, rock golems, magma crabs and lava worms. Jump into the wormhole.
+9. **The Void Hive** — an asteroid field in deep space with very low gravity. Star mites, moon slimes, void squid, comet hounds, star urchins, saucers, hive drones and space whales. Absorb the **Hive Moon** to win.
+10. **VR Arena** — endless, always unlocked. Creatures spawn forever. Grow to 4× your size and the room **expands**: everything gets bigger, you shrink back down by comparison, and you eat your way up again. Red **viruses** are bigger than you and attack. Your best size is saved.
 
 ## The symbiote
 You're a dark navy goo: a puddle with droplets, strands of tendril rising to a head with teeth and red eyes. It oozes and drips as it moves, and **tentacles reach out, grab the ground ahead and pull it along**. When it's still, they curl and feel around.
@@ -23,6 +27,9 @@ You're a dark navy goo: a puddle with droplets, strands of tendril rising to a h
 - A **robot vacuum** patrols the lab floor.
 - After a hit you're invincible for a moment. Sprint (Shift) to escape a chaser.
 
+## Difficulty
+After the Lab, each level gets harder. Growth from each meal is smaller, there are more predators, they spot you from farther away, run faster and chase longer, each hit costs more goo, and prey runs away faster.
+
 ## Bosses
 Each story level ends with a boss once you reach the size goal. It must be beaten before the exit opens. Hit it with your form action (**F** / click) or a tentacle grab. When it reaches 0 HP you absorb it and take its form.
 - **Lab — Dr. Helix:** fires freeze-spray, which slows you.
@@ -30,6 +37,10 @@ Each story level ends with a boss once you reach the size goal. It must be beate
 - **Jungle — King Croc:** charges in a straight line. Make it hit a wall and it gets dizzy, which means double damage.
 - **Museum — Guard-Bot 9000:** fires laser bolts.
 - **Metropolis — Army Gunship:** fires missiles. It shields the Sky Tower until it falls.
+- **Mothership — Captain Zorbax:** fires laser bolts.
+- **Fungoria — The Spore Queen:** sprays freezing spores.
+- **Magmor — Magma Wyrm:** charges. Make it hit a wall for double damage.
+- **Void Hive — Void Leviathan:** fires missiles. It shields the Hive Moon until it falls.
 
 Below half health, a boss attacks faster and fires three shots at once.
 

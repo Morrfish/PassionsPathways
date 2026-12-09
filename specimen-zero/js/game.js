@@ -237,6 +237,8 @@
   const eatMul = () => formStats(blob.form).str;
   const canEat = sz => sz <= blob.size * eatMul();
   const speedBase = () => 6 * Math.pow(blob.size, 0.75);
+  const DIFF0 = { grow: 1, pred: 1, chase: 1.15, dmg: 1, flee: 1 };
+  const diff = () => (G.L && G.L.diff) || DIFF0;
   function fmt(m) {
     if (m < 0.01) return (m * 1000).toFixed(1) + ' mm';
     if (m < 1) return (m * 100).toFixed(m < 0.1 ? 1 : 0) + ' cm';
@@ -327,13 +329,14 @@
         e.alt = lerp(e.alt, 0, Math.min(1, dt * 3));
         if (d > 4 * s + e.size) { th = Math.atan2(dx, dz); mv = base * 1.25; }
       }
-    } else if (e.aggr && !edible && d < 8 * e.size + 4 * s && e.aggrCD <= 0 && !blob.lock) {
-      e.state = 'chase'; th = Math.atan2(dx, dz); mv = Math.min(base * 0.95, speedBase() * 1.15); // a sprinting symbiote can escape e.chaseT += dt;
-      if (e.chaseT > 7) { e.aggrCD = 4; e.chaseT = 0; }
+    } else if (e.aggr && !edible && d < (8 * e.size + 4 * s) * Math.min(1.5, 0.5 + diff().chase * 0.6) && e.aggrCD <= 0 && !blob.lock) {
+      const df = diff(); // later levels: predators are faster, notice you sooner and chase longer
+      e.state = 'chase'; th = Math.atan2(dx, dz); mv = Math.min(base * (0.95 + (df.chase - 1.15)), speedBase() * df.chase); e.chaseT += dt;
+      if (e.chaseT > 7 * df.chase / 1.15) { e.aggrCD = 4 / df.chase; e.chaseT = 0; }
     } else if (e.golden && d < 10 * s + 6 * e.size) {
       e.state = 'flee'; th = Math.atan2(-dx, -dz) + Math.sin(G.time * 3 + e.animT) * 0.8; mv = base * 1.75;
     } else if (edible && !e.tutorial && d < 5 * e.size + 5 * s && spooked(e, d, s, dt)) {
-      e.state = 'flee'; th = Math.atan2(-dx, -dz) + Math.sin(G.time * 2 + e.animT) * 0.6; mv = base * 1.15; e.chaseT = 0;
+      e.state = 'flee'; th = Math.atan2(-dx, -dz) + Math.sin(G.time * 2 + e.animT) * 0.6; mv = base * 1.15 * diff().flee; e.chaseT = 0;
     } else {
       e.state = 'wander'; e.chaseT = 0;
       if (e.road) {
@@ -496,7 +499,7 @@
     }
   }
   function growBlob(p, eff) {
-    blob.target = Math.cbrt(blob.target ** 3 + 1.3 * eff * p ** 3);
+    blob.target = Math.cbrt(blob.target ** 3 + 1.3 * eff * diff().grow * p ** 3);
     G.stats.eaten++;
   }
   function onAbsorbed(e) {
@@ -508,7 +511,7 @@
       for (const k of EXTRAS.skins) if (k.level && (JOURNAL[k.level] || []).includes(e.id) && rowDone(k.level)) setTimeout(() => toast(`✨ <b>Hall of Forms row complete!</b> You absorbed every creature from ${LEVELS.find(L => L.id === k.level).name}.<br>Unlocked goo color: <b>${k.name}</b> (Style, in the pause menu)`, 'dna', 6), 900);
     }
     if (G.step === 0 && G.L.obj0 && e.id === 'fly') { G.step = 1; updateObjective(); toast('Nice! You covered the fly. Now keep growing!', 'good'); }
-    if (e.sp.final) { G.ended = true; setTimeout(showEnding, 1400); }
+    if (e.sp.final) { if (G.L.last) { G.ended = true; setTimeout(showEnding, 1400); } else { G.ended = true; setTimeout(completeLevel, 1400); } }
   }
 
   // ------------------------------------------------------------------ juice: eating feel + feeding frenzy combo
@@ -1122,10 +1125,10 @@
     el.classList.toggle('hid', !!hidden);
   }
   // ------------------------------------------------------------------ hurt
-  function hurt(e, runOver) {
+  function hurt(e, runOver, msg) {
     if (blob.inv > 0 || blob.lock) return;
     if (G.run) G.run.hurt++;
-    const loss = (runOver ? 0.2 : 0.1) * formStats(blob.form).tough;
+    const loss = (runOver ? 0.2 : 0.1) * formStats(blob.form).tough * diff().dmg;
     const minS = G.L.endless ? 0.35 : G.L.start * 0.6;
     blob.target = Math.max(minS, blob.target * (1 - loss));
     blob.size = Math.min(blob.size, lerp(blob.size, blob.target, 0.6));
@@ -1136,7 +1139,7 @@
     const fl = $('flash'); fl.classList.remove('on'); void fl.offsetWidth; fl.classList.add('on');
     if (!G.msgT.hurt || G.time - G.msgT.hurt > 2.5) {
       G.msgT.hurt = G.time;
-      toast(runOver ? `${e.sp.emoji} SPLAT! You got run over by the ${e.sp.name} and lost goo!` : `${e.sp.emoji} The ${e.sp.name} ${e.sp.stun ? 'zapped' : 'attacked'} you! You got smaller.`, 'bad');
+      toast(msg || (runOver ? `${e.sp.emoji} SPLAT! You got run over by the ${e.sp.name} and lost goo!` : `${e.sp.emoji} The ${e.sp.name} ${e.sp.stun ? 'zapped' : 'attacked'} you! You got smaller.`), 'bad');
     }
     SFX.hurt(); burst(blob.pos, blob.size, runOver ? 18 : 10);
   }
@@ -1348,7 +1351,7 @@
     buildGrid();
     G.vr = G.L.endless ? { stage: 0, exp: 0, spawnT: 0 } : null;
     if (G.vr) for (let k = 0; k < 40; k++) vrSpawn(true);
-    else for (const r of W.spawns) for (let k = 0; k < r.n; k++) spawnIn(r.sp, r.zone, SPECIES[r.sp].aggr || SPECIES[r.sp].road ? blob.size * 30 : 0, true);
+    else for (const r of W.spawns) for (let k = 0, n = SPECIES[r.sp].aggr ? Math.round(r.n * diff().pred) : r.n; k < n; k++) spawnIn(r.sp, r.zone, SPECIES[r.sp].aggr || SPECIES[r.sp].road ? blob.size * 30 : 0, true);
     G.run = { hurt: 0 };
     placeVials(); spawnGolden(); placeHides();
     $('board').classList.toggle('hide', !!G.L.endless);
@@ -1423,7 +1426,7 @@
     const acc = blob.onGround || blob.climbing ? 12 : 3.5;
     blob.vel.x += (dx * speed - blob.vel.x) * Math.min(1, acc * dt);
     blob.vel.z += (dz * speed - blob.vel.z) * Math.min(1, acc * dt);
-    const g = 40 * s;
+    const g = 40 * s * (G.L.grav || 1);
     blob.jumpBuf -= dt; blob.coyote -= dt;
     if (blob.onGround) { blob.coyote = 0.12; blob.stamina = Math.min(3, blob.stamina + dt * 1.5); }
     if (blob.jumpBuf > 0 && (blob.coyote > 0 || blob.climbing)) {
@@ -1619,6 +1622,22 @@
     if (G.ents.length > 50 && G.ents.some(e => e.dead)) G.ents = G.ents.filter(e => !e.dead);
   }
 
+  // lava and other floor hazards (Planet Magmor): touching them burns off goo
+  const LAVA = { sp: { name: 'lava', emoji: '🌋' }, pos: new V3() };
+  function updateHazards() {
+    const hz = G.W && G.W.hazards; if (!hz || G.state !== 'play' || blob.inv > 0) return;
+    const p = blob.pos; if (!blob.onGround || p.y - blob.size * 0.5 > 0.4) return;
+    for (const h of hz) if (p.x > h.x0 && p.x < h.x1 && p.z > h.z0 && p.z < h.z1) {
+      const v = blob.vel, vl = Math.hypot(v.x, v.z) || 1;
+      LAVA.pos.set(p.x + v.x / vl, p.y, p.z + v.z / vl); // bounce back the way you came
+      hurt(LAVA, false, '🌋 <b>LAVA!</b> It burned off some of your goo. Use the stone bridges!');
+      return;
+    }
+  }
+  function updateSky() {
+    const sk = G.W && G.W.sky; if (!sk) return;
+    sk.position.copy(camera.position); sk.scale.setScalar(camera.far * 0.55 / 900);
+  }
   function updateCamera(dt) {
     const s = blob.size, fp = firstPerson() && G.state === 'play';
     blob.rigObj.head.visible = !fp;
@@ -1725,7 +1744,7 @@
     if (L.final) { const tower = G.ents.find(e => e.sp.final && !e.dead); k = tower ? clamp(Math.log(s / L.start) / Math.log(tower.size / eatMul() / L.start), 0, 1) : 1; }
     else k = clamp(Math.log(s / L.start) / Math.log(L.goal / L.start), 0, 1);
     $('progFill').style.width = (k * 100).toFixed(1) + '%';
-    $('progGoal').textContent = L.final ? 'Sky Tower 125 m' : 'Goal ' + fmt(L.goal);
+    $('progGoal').textContent = L.final ? (L.finalLabel || 'Final target') : 'Goal ' + fmt(L.goal);
     }
     // stamina
     const showSt = ability() === 'flight';
@@ -1748,7 +1767,7 @@
     if (!L.endless && G.vials) h += `<div class="sub">🧪 Secret vials: <b>${G.vials.filter(v => v.got).length}/3</b>${save.gold[L.id] ? ' · 🌟' : ''}</div>`;
     if (L.endless) h += `<div class="sub">Best size ever: <b>${fmt(save.vrBest || 1)}</b></div>`;
     if (G.exitOpen) h = `<b>Exit open!</b> Get to the ${L.exitLabel.toLowerCase()}.`;
-    else if (G.boss && !G.boss.boss.dead) h = `<b>⚠️ BOSS:</b> defeat <b>${G.boss.boss.def.name}</b>! Hit it with your action (<b>F</b> / click) or a tentacle grab (<b>right-click</b> / <b>C</b>).${L.final ? '<div class="sub">The Sky Tower is shielded until the gunship falls.</div>' : ''}`;
+    else if (G.boss && !G.boss.boss.dead) h = `<b>⚠️ BOSS:</b> defeat <b>${G.boss.boss.def.name}</b>! Hit it with your action (<b>F</b> / click) or a tentacle grab (<b>right-click</b> / <b>C</b>).${L.final ? `<div class="sub">The ${(L.finalLabel || 'final target').replace(/ [\d.]+ ?m$/, '')} is shielded until the boss falls.</div>` : ''}`;
     $('objective').innerHTML = h;
   }
 
@@ -1851,7 +1870,7 @@
   }
   function showEnding() {
     G.state = 'ending'; releasePointer(); SFX.goal();
-    save.maxLevel = Math.max(save.maxLevel, 4); save.won = true; store();
+    save.maxLevel = Math.max(save.maxLevel, LAST_LV); save.won = true; store();
     const got = awardStars(Math.round((performance.now() - G.stats.t0) / 1000));
     $('endStats').innerHTML = `<div><b>${fmt(blob.size)}</b>final size</div><div><b>${save.dna.length}/${Object.keys(SPECIES).length}</b>species absorbed</div><div><b>${tier(blob.size)}</b>rank</div><div><b class="st">${starStr(got)}</b>stars</div>`;
     show('ending');
@@ -1878,12 +1897,17 @@
     if (G.jFrom === 'pause') { G.state = 'pause'; show('pause'); return; }
     G.state = 'play'; show(null); last = performance.now();
   }
+  const LAST_LV = Math.max(0, LEVELS.findIndex(L => L.last));
   const JOURNAL = {
     lab: ['gnat', 'ant', 'fly', 'ladybug', 'spider', 'cricket', 'roach', 'beetle', 'moth', 'mouse', 'hamster', 'labrat', 'roomba'],
     city: ['sparrow', 'rat', 'pigeon', 'squirrel', 'chihuahua', 'cat', 'raccoon', 'dog'],
     jungle: ['frog', 'gecko', 'toucan', 'parrot', 'monkey', 'sloth', 'capybara', 'snake', 'jaguar', 'gorilla', 'croc'],
     museum: ['kid', 'visitor', 'scientist', 'janitor', 'guard', 'mammoth', 'trex'],
     metro: ['person', 'cop', 'car', 'taxi', 'police', 'tree', 'tank', 'truck', 'house', 'bus', 'heli', 'building', 'skytower'],
+    ship: ['zib', 'glorp', 'crawlbot', 'tentacat', 'brainjelly', 'grey', 'alienguard'],
+    fungoria: ['sporebunny', 'shroomling', 'crystalsnail', 'jellyfloat', 'stalkeye', 'fungcrab', 'mossback', 'sporebeast'],
+    magmor: ['emberbug', 'lavanewt', 'magmaslug', 'firebird', 'rockgolem', 'magmacrab', 'lavaworm'],
+    void: ['starmite', 'moonslug', 'voidsquid', 'comethound', 'starurchin', 'saucer', 'hivedrone', 'spacewhale', 'hivemoon'],
   };
 
   function buildTitle() {
@@ -1896,7 +1920,7 @@
       lv.appendChild(b);
     });
     $('btnContinue').classList.toggle('hide', save.maxLevel === 0 && save.dna.length === 0);
-    $('btnContinue').textContent = `Continue — ${LEVELS[Math.min(save.maxLevel, 4)].name}`;
+    $('btnContinue').textContent = `Continue — ${LEVELS[Math.min(save.maxLevel, LAST_LV)].name}`;
     $('titleDna').textContent = save.dna.length ? `${save.dna.length} species absorbed so far` : '';
   }
   $('btnNew').onclick = () => {
@@ -1905,7 +1929,7 @@
     delete bn.dataset.armed; bn.textContent = 'New Game';
     save = { maxLevel: 0, dna: [], allies: [] }; ensureSave(); store(); applyStyle(); blob.form = null; if (blob.formObj) { blob.formHolder.remove(blob.formObj); blob.formObj = null; } blob.rig.visible = true; audio(); loadLevel(0);
   };
-  $('btnContinue').onclick = () => { audio(); loadLevel(Math.min(save.maxLevel, 4)); };
+  $('btnContinue').onclick = () => { audio(); loadLevel(Math.min(save.maxLevel, LAST_LV)); };
   $('btn2P').onclick = start2P;
   $('vsAgain').onclick = () => { $('vsEnd').classList.add('hide'); start2P(); };
   $('vsTitle').onclick = () => { $('vsEnd').classList.add('hide'); end2P(); G.state = 'title'; buildTitle(); show('title'); };
@@ -2163,8 +2187,10 @@
       updateJuice(dt); updateVials(dt); updateVeins(); updateFxLines(dt); updateRings(dt); updateProj(dt); updateCrosshair(dt);
       lockHintEl.classList.toggle('hide', pointerLocked || dragging);
       if (G.W && G.W.water) { G.W.water.offset.x += dt * 0.04; G.W.water.offset.y += dt * 0.11; }
+      if (G.W && G.W.lava) { G.W.lava.offset.x += dt * 0.025; G.W.lava.offset.y -= dt * 0.04; }
+      updateHazards();
       if (G.twoP) withBody(P2(), () => updateCamera(dt));
-      updateCamera(dt);
+      updateCamera(dt); updateSky();
       if (G.twoP) arrow.visible = false; else updateGuide(dt);
       updateHUD();
       boardT -= dt; if (boardT < 0) { boardT = 0.5; updateBoard(); }
