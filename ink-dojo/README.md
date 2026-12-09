@@ -89,6 +89,35 @@ AI → Settings lists the picture models your key can use, and Ink Dojo switches
 - **New project**: Pages tab → ＋ Project, or 📚 project name (top left) → ＋ New project (name, page
   size, reading direction). Switch projects from the drop-down at the top of the Pages tab.
 
+## Script → pages
+**📜 Import a script** (Pages tab, the 📚 projects list, or open a `.txt` file) turns a manga script into
+laid-out pages. Each page gets its own layers: **Panels** (borders), **Balloons** (dialogue in reading
+order, with tails to the speaker), **SFX**, **Pose sketch (blue)** (the characters as pose figures, or faces
+for close-ups) and **Notes (blue)** (what each panel shows). The original script is kept with the project, so
+it can be edited and imported again.
+
+```
+TITLE: Chapter 1 — The Late Bell
+STYLE: shonen                (shojo / shonen / seinen / chibi: sets the eyes and body)
+READ: right to left
+CHARACTER: Kai — 16, spiky black hair
+
+PAGE 1
+PANEL 1 (wide): Establishing shot of a rainy street.
+  NARRATION: Tokyo. 8:58 AM.
+PANEL 2 (half): Kai runs through puddles.
+  POSE: Kai run right, shocked
+  KAI (shout): I'm late again!!
+  SFX: SPLASH
+ROW
+PANEL 3 (wide, short): Close-up of Mina, annoyed.
+  MINA (thought): Why do I even wait for him?
+```
+Panel sizes: wide, half, third, two-thirds, quarter, tall, short, big, splash. Balloon kinds: (thought),
+(whisper), (shout), (off), (phone). Poses: stand, relaxed, hips, walk, run, jump, cheer, wave, point, think,
+crossed, fight, punch, kick, sit, kneel, crouch, fall, fly, lie. Screenplay layout (a NAME line with the
+words under it) also works.
+
 ## Pen and touch
 Pressure changes width (**Pen feel** makes it softer or firmer). The pen's eraser end erases and
 its side button picks a color. Two fingers pan, pinch-zoom and twist-rotate; a two-finger tap is

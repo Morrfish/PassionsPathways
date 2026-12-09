@@ -138,12 +138,18 @@ function poseBox(J, L){
   for (const [x, y] of pts){ x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); }
   return [x0 - .55, y0 - .3, x1 + .55, y1 + .3];
 }
+// size of a pose in head heights: {w, h}
+export function poseExtent(P, style = 'figure'){
+  if (typeof P === 'string') P = POSES[P];
+  const L = style === 'chibi' ? CHIBI : LEN8, [x0, y0, x1, y1] = poseBox(skeleton(P, L), L);
+  return {w: x1 - x0, h: y1 - y0};
+}
 // draw a pose into a box. style: 'figure' (inked contour figure with guide lines), 'solid' (black silhouette), 'chibi'
-export function drawPose(g, P, box = [4, 4, 124, 124], style = 'figure', lw = 1.6){
+export function drawPose(g, P, box = [4, 4, 124, 124], style = 'figure', lw = 1.6, fit = false){
   if (typeof P === 'string') P = POSES[P];
   const chibi = style === 'chibi', solid = style === 'solid', L = chibi ? CHIBI : LEN8, J = skeleton(P, L);
   const [x0, y0, x1, y1] = poseBox(J, L), bw = box[2] - box[0], bh = box[3] - box[1];
-  const s = Math.min(bw/(x1 - x0), bh/(y1 - y0), chibi ? bh/4.3 : bh/8.4);
+  const s = Math.min(bw/(x1 - x0), bh/(y1 - y0), fit ? 1e9 : chibi ? bh/4.3 : bh/8.4);
   g.save(); g.lineCap = 'round'; g.lineJoin = 'round';
   g.translate(box[0] + bw/2 - (x0 + x1)/2*s, box[3] - y1*s); g.scale(s, s);
   const W = lw/s, k = chibi ? .95 : 1, face = P.face || 0;
