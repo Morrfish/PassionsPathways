@@ -5,7 +5,7 @@ Read this first. This is game 3 of the owner's Christmas horror series:
 2. **Rotdolph the Dread-Nosed Reindeer** (`rotdolph/`), which ends in the Workshop.
 3. **Sanity Claws' Workshop**: this game. Its files go in this folder (`sanity-claws/`) in the `Morrfish/PassionsPathways` repo.
 
-Nothing is built yet. **Start by asking the owner the design questions at the bottom**, then build.
+Levels are being built one at a time: see **Build status** and **Owner's answers** below.
 
 ## Where it comes from (the Rotdolph ending)
 After the player traps Rotdolph in the ninth stall, the barn doors open into the Reindeer Run: a pen for each reindeer, then a long runway where Rotdolph breaks out and chases you toward a square of daylight. But the daylight doesn't lead outside. A cutscene (`startCine`/`updateCine`/`buildWorkshop`/`santaModel` in `rotdolph/js/game.js`) shows the player stepping into **the Workshop**:
@@ -76,7 +76,29 @@ Sections, top to bottom:
 - partner.steamgames.com and GitHub's artifact storage are blocked: the owner downloads Windows builds from the Actions page themselves.
 - github.io pages can't be fetched from the session: confirm "live" from the Pages deploy run instead.
 
-## Design questions to ask the owner first
+## Owner's answers (2026-12-10)
+- **Same player** as 12 Frights and Rotdolph, picking up right after Sanity Claws' lunge at the end of Rotdolph.
+- **13 levels:** 12 monsters, elves gone wrong and toys come alive (no characters repeated from the other games: no tin soldiers, carolers or nutcrackers), then **Sanity Claws as level 13**.
+  1 Jingles the Mangled (blind elf, hears you) · 2 Tangles the Marionette (moves only when you don't look) · 3 Snips the Wrapper (task: wrap 5 presents; ribbon slows you) · 4 Teddy No-Eyes (hunts your flashlight's light) · 5 Jack the Box-Ripper (pops out of walls after "Pop Goes the Weasel") · 6 Tinsel the Twisted (ceiling elf, lights flicker before the drop) · 7 The Night-Mare (rocking horse that charges) · 8 Pinch the Pickpocket (fake noises, steals batteries; task: get your stuff back) · 9 The Midnight Express (giant toy train on tracks, whistle first) · 10 Sooty the Chimney Elf (out of fireplaces, through walls, falling ash) · 11 Clang the Cymbal Monkey (task: toy parts from the vault; cymbal crashes drown out sounds) · 12 Grimble, the Last Elf (task: keep the toy line running; heartbeat meter while he stares; **halfway through he grows HUGE**: smashes benches, stare covers the room, slower, duck behind machines) · 13 Sanity Claws.
+- **Sanity Claws' rules (all four):** he checks his list (if you're moving then, he knows where you are and rushes there); his laugh gets louder the closer he is; his claws scrape the walls (you hear it and see scratch marks); he gets crazier as the level goes on (faster, new tricks).
+- **His look:** the owner's logo (`img/logo.webp`): small round glasses, glowing orange eyes, leather workshop apron with tools, brass jointed metal claw gloves, holding a jack-in-the-box and a brass wind-up key. Add these to `santaModel()` (copy it from `rotdolph/js/game.js`) but keep the crazy grin and twitchy head.
+- **Goals:** mostly survive until 6 AM (the factory whistle), some task levels (3, 8, 11, 12).
+- **Final run:** a room per monster through the Workshop; Sanity Claws breaks loose for the last stretch; you crash into **Mrs. Claws' kitchen**: the last battle. Gather the ingredients, put them in the oven, set the timer, then survive until it goes off and blows her and the back door open.
+- **Ending:** outside in the snow with no way back home; you're "a little crazy now"; you see a painted egg lying on the ground and wonder what Easter is like (teases game 4). Then a teaser card and the win screen.
+- **Harder mode:** "the Naughty List" version.
+
+## Build status (2026-12-10)
+- **Built:** the Workshop map (`MAP` in `js/game.js`: the Workshop Floor with workbenches, north wing Toy Closet / Elf Bunkhouse / Wrapping Room / Mail Room, south wing Paint Shop / Toy Storage / the Study (fireplace + big red chair) / Coal Room; `Y` locked door back to the Reindeer Run at the west end, `X` chained big doors at the east end for the final run later), striped wallpaper, flickering Christmas light strings (`xmasLights`, one InstancedMesh), room signs, hanging lamps, the whole game shell (title with the owner's logo, 13-level grid with "coming soon", intro with THE LIST, settings + cheat codes, pause, caught and 6 AM screens, mini map, touch controls, saves `sanity-claws-v1`, "the Workshop learns" habits) and **Level 1: Jingles the Mangled**.
+- **Hiding:** toy chests (`H`, `hideSpots`): the view is the crack under the lid. Climbing in or out makes a creak (noise 6/5).
+- **Sound system:** `makeNoise(x, z, loud)` queues sounds for the monsters (`G.noises`, cleared every tick). Your footsteps are `P.noise` (sneak 2.2, walk 7, run 15). A HUD **Noise** meter shows how loud you are. Squeaky toys (`squeakies`) squeak (13) if you walk or run over them; sneaking is silent.
+- **Jingles (`hearer`, `updateHearer`):** blind (X-stitched eyes, `elfModel({ blind: true })`). Hears running ~20 m, walking ~9 m, squeaks ~17 m, walls muffle (distance x1.6); sneaking only when he has stopped to LISTEN and you're within ~2.6 m. States: wander 1.6 → listen (bells go quiet, hears 1.5x further, "He's listening...") → rush 3.5 (faster than walk 3.0, slower than sprint 5.4) → search 1.5 (gropes around the spot, arms out) → dig (if he heard the chest lid). He catches you by bumping into you.
+- **Bot balance (Jingles):** smart bot (freezes when he listens, sneaks away when he's close or rushing, sneaks over squeaky toys): normal 12/12, Naughty List 8/12. Careless bot (just walks): normal 1/12, Naughty List 0/12.
+- **Sanity Claws peeks:** two red eyes open in a doorway now and then (`updatePeek`), with a quiet laugh; also on the title screen.
+- `elfModel(o)` is the shared builder for the elves (Snips, Tinsel, Pinch, Sooty, Grimble): options `blind`, `bells`, `skin`, `tunic`, `hat`, `patches`, `scale`, `eye`, `shine`. Jump scares use `jy`/`jz` in `DEFS` for where the face lands.
+- **To add a level:** fill in `LEVELS[i]` (`ready: true`, `spawn`, `tip`), add `DEFS`, `MODELS`, a brain in `BRAIN`, and a line in `DAWN_TEXT`. The Rotdolph brains (charger, pouncer, trickster, gazer, devourer...) and the run/cutscene code are in `rotdolph/js/game.js` to copy from.
+- **Not yet:** levels 2 to 13, the final run, Mrs. Claws' kitchen, the ending, adding the game to the main site's list, the Windows/Steam build.
+
+## Design questions (already answered above)
 1. **Who are you?** The same player from 12 Frights and Rotdolph (now in the Workshop), or someone new?
 2. **The levels:** what monsters? Ideas to offer (rename freely, scary spoof names):
    - elves gone wrong (one per level, each with its own trick, like the reindeer);
