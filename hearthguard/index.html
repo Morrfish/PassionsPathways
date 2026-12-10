@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Hearthguard</title>
+<link rel="icon" type="image/png" href="img/icon.png">
+<link rel="apple-touch-icon" href="img/icon.png">
 <meta name="theme-color" content="#2a2350">
 <meta name="description" content="Hearthguard: ride across five worlds, scoop up gold, and build towers to hold your lodge against the Red Raiders.">
 <style>
@@ -66,6 +68,8 @@ button{font:inherit;cursor:pointer;border:0;color:inherit}
 .screen.dim{background:rgba(14,10,34,.82)}
 h1{margin:0;font-size:clamp(46px,10vw,96px);line-height:.95;color:#fff;text-shadow:0 5px 0 #3f6fe0,0 9px 0 #1a2a60,0 0 40px rgba(140,180,255,.6);letter-spacing:1px}
 h1 span{display:block;font-size:.5em;color:var(--gold);text-shadow:0 4px 0 #8a5a10,0 0 20px rgba(255,200,60,.5)}
+h1.logo{line-height:0;margin:0 0 -10px}
+h1.logo img{width:min(620px,92vw,64vh);height:auto;-webkit-mask-image:linear-gradient(to right,transparent,#000 6%,#000 94%,transparent),linear-gradient(to bottom,transparent,#000 12%,#000 88%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(to right,transparent,#000 6%,#000 94%,transparent),linear-gradient(to bottom,transparent,#000 12%,#000 88%,transparent);mask-composite:intersect}
 h2{margin:0 0 10px;font-size:clamp(30px,6vw,52px);text-shadow:0 4px 0 #3f6fe0}
 .tag{opacity:.85;max-width:560px;margin:14px auto 20px;font-size:17px;line-height:1.4}
 .big{background:linear-gradient(#ffd560,#e49a10);color:#3a2200;font-weight:900;font-size:24px;padding:14px 40px;border-radius:20px;border:4px solid #6a4210;box-shadow:0 6px 0 #4a2a08;margin:6px}
@@ -116,8 +120,8 @@ h2{margin:0 0 10px;font-size:clamp(30px,6vw,52px);text-shadow:0 4px 0 #3f6fe0}
 
 <div id="choice" class="hide"><div class="wrap"><h3 id="choiceTitle">Choose what to build</h3><div class="cards" id="choiceCards"></div></div></div>
 
-<div id="title" class="screen hide">
-  <h1>HEARTH<span>GUARD</span></h1>
+<div id="title" class="screen hide" style="background:radial-gradient(ellipse at 50% 30%,#2a1c14 0%,#140e0c 45%,#0a0708 100%)">
+  <h1 class="logo"><img src="img/logo.jpg" alt="Hearthguard"></h1>
   <p class="tag">The Red Raiders are marching on your lodge. Ride from frozen valleys to blossom fields, autumn woods, scorching dunes and a volcano. Scoop up their gold and pour it into build spots to raise towers. Every choice changes the map.</p>
   <div class="row"><button class="big" id="playBtn">PLAY</button></div>
   <div class="row"><button class="big alt small" id="howBtn">How to play</button><button class="big alt small" id="perkBtn">Upgrades ⭐</button></div>
@@ -168,6 +172,6 @@ h2{margin:0 0 10px;font-size:clamp(30px,6vw,52px);text-shadow:0 4px 0 #3f6fe0}
 </div>
 
 <script src="js/three.min.js"></script>
-<script src="js/game.js?v=3"></script>
+<script src="js/game.js?v=4"></script>
 </body>
 </html>
