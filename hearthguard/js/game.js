@@ -12,7 +12,17 @@ const rand = (a, b) => a + Math.random() * (b - a);
 const SAVE_KEY = 'hearthguard_v1';
 const save = Object.assign({ stars: {}, perks: {}, endlessBest: 0, mute: false }, (() => { try { return JSON.parse(localStorage.getItem(SAVE_KEY)) || {}; } catch (e) { return {}; } })());
 const writeSave = () => { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) {} };
-const perk = k => save.perks[k] || 0;
+/* cheats: unlocked by typing the code in Settings */
+const CHEAT_CODE = 'HEARTHFIRE';
+const CHEATS = [
+  { k: 'gold', icon: '🪙', name: 'Unlimited gold', desc: 'Your coin pile never runs out' },
+  { k: 'health', icon: '❤️', name: 'Unlimited health', desc: 'Your hero and your lodge never get hurt' },
+  { k: 'upgrades', icon: '⬆️', name: 'All upgrades', desc: 'Every star upgrade maxed, towers build at level 3' },
+  { k: 'unlock', icon: '🗺️', name: 'Unlock every battle', desc: 'Play any battle and Endless Storm' },
+];
+const cheat = k => !!(save.cheatsOn && save.cheats && save.cheats[k]);
+const anyCheat = () => CHEATS.some(c => cheat(c.k));
+const perk = k => cheat('upgrades') ? 5 : (save.perks[k] || 0);
 
 /* ================= AUDIO ================= */
 let AC = null, master = null;
@@ -486,7 +496,7 @@ const ENEMIES = {
 const GAP = { f: 0.85, r: 0.5, s: 1.2, m: 3.2, g: 4 };
 
 /* plots: [x, z, cost, optA, optB, group]  expand: [x, z, cost, 'open', groupToOpen, group] */
-const LEVELS = [
+const HAND = [
   {
     theme: 'winter', name: 'Snowy Hollow', sub: 'Learn the ropes', lodge: [0, -16], hpMult: 1, start: 5,
     paths: [[[-34, 30], [-22, 28], [-12, 24], [-5, 17], [3, 13], [9, 6], [7, -2], [2, -7], [0, -10.6]]],
@@ -564,7 +574,77 @@ const LEVELS = [
     waves: ['f4,f4@1', 'r5@2,f4', 's2@1,f6@2', 'f6,f6@1,r4@2', 's4,r6@1', 'm1@2,f8', 'r8@1,s4@0,f6@2', 'f10,f10@1,m1@2', 's6@2,r10', 'm2@0,s6@1', 'r10@2,f12,s4@1', 'g1@2,g1@0,f10,f10@1,s6'],
   },
 ];
-const ENDLESS = Object.assign({}, LEVELS[8], { name: 'Endless Storm', sub: 'How long can you hold?', endless: true, start: 25 });
+const ENDLESS = Object.assign({}, HAND[8], { name: 'Endless Storm', sub: 'How long can you hold?', endless: true, start: 25 });
+
+/* ---- 25 battles: 5 per world, hand-made maps plus generated ones ---- */
+const WORLD_PLAN = [
+  ['winter', [0, 1, 'Icicle Ridge', 'Glacier Gap', 'Yeti Pass']],
+  ['spring', [2, 3, 'Tulip Terrace', 'Honeybee Hill', 'Clover Creek']],
+  ['autumn', [4, 5, 'Acorn Bend', 'Harvest Moon Farm', 'Hollowbark Trail']],
+  ['desert', [6, 7, 'Cactus Canyon', 'Mirage Flats', 'Scorpion Ridge']],
+  ['volcano', ['Ashfall Road', 'Magma Moat', 'Obsidian Steps', "Dragon's Throat", 8]],
+];
+const GEN_SUBS = ['Hold the line', 'They come from everywhere', 'A twisty road', 'Bigger raiders, bigger gold', 'No rest for the brave', 'Watch every road', 'The raiders are getting angry', 'Build smart, ride fast'];
+const TOWER_KEYS = ['ballista', 'catapult', 'frost', 'barracks', 'mine', 'firework'];
+function genLevel(name, i) {
+  const rng = mulberry(i * 7919 + 31), r = (a, b) => a + rng() * (b - a);
+  const np = i < 3 ? 1 : i >= 17 && rng() < 0.6 ? 3 : rng() < 0.6 ? 2 : 1;
+  const starts = [[-37, r(-2, 30)], [37, r(-2, 30)], [r(-24, 24), 38]];
+  for (let k = starts.length - 1; k > 0; k--) { const j = (rng() * (k + 1)) | 0; [starts[k], starts[j]] = [starts[j], starts[k]]; }
+  const paths = [];
+  for (let n = 0; n < np; n++) {
+    const [sx, sz] = starts[n], ex = 0, ez = -3, K = 6;
+    const amp = r(6, 12), freq = r(1, 2.2), ph = r(0, TAU);
+    const dx = ex - sx, dz = ez - sz, L = Math.hypot(dx, dz), px = -dz / L, pz = dx / L;
+    const pts = [[sx, sz]];
+    for (let k = 1; k < K; k++) {
+      const t = k / K, w = Math.sin(t * Math.PI * freq + ph) * amp * Math.sin(t * Math.PI);
+      pts.push([clamp(sx + dx * t + px * w, -34, 34), clamp(sz + dz * t + pz * w, 0, 36)]);
+    }
+    pts.push([0, -3], [0, -10.6]);
+    paths.push(pts);
+  }
+  // build spots beside the road, alternating sides
+  const cand = [];
+  paths.forEach((pts, n) => pts.slice(1, -2).forEach((p, k) => {
+    const q = pts[k + 2], dx = q[0] - p[0], dz = q[1] - p[1], L = Math.hypot(dx, dz) || 1, sd = (k + n) % 2 ? 1 : -1;
+    cand.push([clamp(p[0] - dz / L * 6 * sd, -34, 34), clamp(p[1] + dx / L * 6 * sd, -8, 36), Math.hypot(p[0], p[1] + 16)]);
+    if (np === 1) { const mx = (p[0] + q[0]) / 2, mz = (p[1] + q[1]) / 2; cand.push([clamp(mx + dz / L * 6 * sd, -34, 34), clamp(mz - dx / L * 6 * sd, -8, 36), Math.hypot(mx, mz + 16)]); }
+  }));
+  cand.sort((a, b) => a[2] - b[2]);
+  const pair = k => { if (k === 0) return ['ballista', 'catapult']; const a = TOWER_KEYS[(rng() * 6) | 0]; let b = a; while (b === a) b = TOWER_KEYS[(rng() * 6) | 0]; return [a, b]; };
+  const plots = [], costs = [5, 15, 20, 25, 25];
+  const take = n => cand.splice(0, Math.min(n, cand.length)).concat();
+  take(5).forEach((c, k) => plots.push([c[0], c[1], costs[k], ...pair(k)]));
+  plots.push([-11, -9, 30, 'open', 1]);
+  take(3).forEach(c => plots.push([c[0], c[1], 30, ...pair(1), 1]));
+  plots.push([11, -9, 40, 'open', 2]);
+  take(3).forEach(c => plots.push([c[0], c[1], 35, ...pair(1), 2]));
+  return { name, sub: GEN_SUBS[i % GEN_SUBS.length], lodge: [0, -16], paths, plots, waves: [] };
+}
+function genWave(w, i, np, N) {
+  const k = w * 0.9 + i * 0.7, g = [];
+  const add = (t, n) => { if (n > 0) g.push({ t, n, path: (g.length + w) % np }); };
+  add('f', Math.min(24, 3 + Math.round(k * 0.8)));
+  if (w >= 2) add('r', Math.min(18, Math.round(k * 0.45)));
+  if (w >= 3) add('s', Math.min(14, Math.round(k * 0.28)));
+  if (k >= 9) add('m', Math.min(4, Math.floor((k - 5) / 6)));
+  if (w === N && i >= 3) add('g', 1 + Math.floor(i / 12));
+  else if (i >= 12 && w === Math.floor(N / 2)) add('g', 1);
+  return g;
+}
+const LEVELS = [];
+for (const [theme, list] of WORLD_PLAN) for (const item of list) {
+  const i = LEVELS.length;
+  const def = typeof item === 'number' ? Object.assign({}, HAND[item]) : genLevel(item, i);
+  def.theme = theme; def.hpMult = 1 + 0.055 * i; def.start = 5 + Math.min(25, i * 2);
+  const N = Math.min(30, 10 + i), hand = def.waves || [], np = def.paths.length;
+  const out = hand.length ? hand.slice(0, -1) : [];
+  while (out.length < N - 1) out.push(genWave(out.length + 1, i, np, N));
+  out.push(hand.length ? hand[hand.length - 1] : genWave(N, i, np, N));
+  def.waves = out;
+  LEVELS.push(def);
+}
 
 const PERKS = [
   { k: 'might', icon: '⚔️', name: 'Hero Might', desc: '+25% hero damage per level' },
@@ -916,6 +996,7 @@ function loadLevel(def, idx) {
       for (const q of plots) { const dq = Math.hypot(x - q.x, z - q.z); if (dq < 4.2) { const k = (4.3 - dq) / (dq || 1); x += (x - q.x) * k; z += (z - q.z) * k; moved = true; } }
       if (!moved) break;
     }
+    x = clamp(x, -35, 35); z = clamp(z, -28, 37);
     const open = d[3] === 'open';
     const p = { x, z, cost: d[2], paid: 0, opts: open ? null : [d[3], d[4]], open: open ? d[4] : undefined, group: (open ? d[5] : d[5]) || 0, active: false, dwell: 0 };
     const c = document.createElement('canvas'); c.width = c.height = 256; p.ctx = c.getContext('2d');
@@ -1028,7 +1109,7 @@ function startLevel(idx) {
   hero.hp = hero.maxHp; hero.dead = 0; hero.charge = 0; hero.chargeCd = 0; hero.face = Math.PI;
   hero.obj.visible = true;
   camPos.set(hero.pos.x, 0, hero.pos.z);
-  $('lvlName').textContent = TH.icon + ' ' + def.name;
+  $('lvlName').innerHTML = TH.icon + ' ' + def.name + (anyCheat() ? ' <span id="cheatTag">· cheats on</span>' : '');
   showHUD(true);
   setMode('play');
   updateHUD(true);
@@ -1038,6 +1119,7 @@ function startLevel(idx) {
 
 /* ---------- waves ---------- */
 function parseWave(str) {
+  if (typeof str !== 'string') return str;
   const groups = str.split(',').map(s => { const m = s.match(/^([a-z])(\d+)(?:@(\d))?$/); return { t: m[1], n: +m[2], path: m[3] !== undefined ? +m[3] : -1 }; });
   return groups;
 }
@@ -1067,7 +1149,7 @@ function startWave() {
   SFX.horn();
   $('sendBtn').classList.add('hide');
 }
-function hpMult() { return S.def.endless ? (1 + 0.13 * (S.wave - 1)) * 1.1 : S.def.hpMult * (1 + 0.04 * (S.wave - 1)); }
+function hpMult() { return S.def.endless ? (1 + 0.13 * (S.wave - 1)) * 1.1 : S.def.hpMult * (1 + 0.025 * (S.wave - 1)); }
 
 function spawnEnemy(t, pathIdx) {
   const E = ENEMIES[t];
@@ -1187,6 +1269,7 @@ function buildTower(p, type) {
   if (type === 'barracks') { t.rally = distToPaths(p.x, p.z, S.paths).p.clone(); t.spawnT = 0; }
   SFX.build(); snowPuff(new THREE.Vector3(p.x, 0.5, p.z), 20, 1.5);
   floatText(new THREE.Vector3(p.x, 1, p.z), TOWERS[type].name + '!', '#ffe680', 20);
+  if (cheat('upgrades')) { upgradeTower(t); upgradeTower(t); }
   return t;
 }
 function upgradeTower(t) {
@@ -1393,8 +1476,8 @@ function updateEnemies(dt) {
       ud.body.position.y = Math.abs(Math.sin(e.phase)) * 0.08;
       if (e.d >= e.path.len) {
         // hits the lodge
-        S.lodgeHp -= e.E.lodge; S.lodgeFlash = 0.4; S.shake = Math.max(S.shake, 0.25); SFX.lodge();
-        floatText(S.lodgePos.clone().setY(5), '-' + e.E.lodge, '#ff6070', 26);
+        if (!cheat('health')) S.lodgeHp -= e.E.lodge; S.lodgeFlash = 0.4; S.shake = Math.max(S.shake, 0.25); SFX.lodge();
+        floatText(S.lodgePos.clone().setY(5), cheat('health') ? 'blocked!' : '-' + e.E.lodge, cheat('health') ? '#7fe0a0' : '#ff6070', 26);
         snowPuff(e.pos.clone().setY(0.5), 10);
         e.dead = true; world.remove(e.obj); S.enemies.splice(i, 1);
         if (S.lodgeHp <= 0) { S.lodgeHp = 0; endGame(false); return; }
@@ -1417,6 +1500,7 @@ function updateEnemies(dt) {
 /* ---------- hero ---------- */
 function hurtHero(d) {
   if (hero.dead) return;
+  if (cheat('health')) { hero.hp = hero.maxHp; return; }
   hero.hp -= d; hero.hurtT = 3;
   floatText(hero.pos, '-' + Math.round(d), '#ff7080', 16);
   if (hero.hp <= 0) {
@@ -1681,7 +1765,8 @@ const hudCache = {};
 function setTxt(id, v) { if (hudCache[id] !== v) { hudCache[id] = v; $(id).textContent = v; } }
 function updateHUD(force) {
   if (force) for (const k in hudCache) delete hudCache[k];
-  setTxt('coins', String(S.coins));
+  if (cheat('gold')) S.coins = Math.max(S.coins, 9999);
+  setTxt('coins', cheat('gold') ? '∞' : String(S.coins));
   $('hpBar').firstElementChild.style.width = (S.lodgeHp / S.lodgeMax * 100) + '%';
   $('heroBar').firstElementChild.style.width = (hero.hp / hero.maxHp * 100) + '%';
   const wt = S.phase === 'countdown'
@@ -1741,6 +1826,7 @@ function frame(now) {
   const dt = Math.min(0.05, (now - last) / 1000); last = now;
   if (S && mode === 'play') {
     S.time += dt;
+    if (cheat('gold')) S.coins = Math.max(S.coins, 9999);
     updateWaves(dt);
     if (mode === 'play') {
       updateHero(dt); updateEnemies(dt);
@@ -1804,7 +1890,7 @@ $('sendBtn').addEventListener('click', sendNow);
 $('pauseBtn').addEventListener('click', () => pauseGame());
 
 /* ================= SCREENS ================= */
-const screens = ['title', 'how', 'select', 'perkScreen', 'pause', 'end'];
+const screens = ['title', 'how', 'select', 'perkScreen', 'pause', 'end', 'settings'];
 let backTo = 'title';
 function show(id) { screens.forEach(s => $(s).classList.toggle('hide', s !== id)); }
 function showHUD(on) { $('hud').classList.toggle('hide', !on); }
@@ -1828,7 +1914,7 @@ function renderLevels() {
       h.innerHTML = `<span style="color:${T.color}">${T.icon} ${T.name}</span>`;
       L.appendChild(h);
     }
-    const unlocked = i === 0 || save.stars[i - 1] > 0;
+    const unlocked = i === 0 || save.stars[i - 1] > 0 || cheat('unlock');
     const st = save.stars[i] || 0;
     const b = document.createElement('button'); b.className = 'lvl' + (unlocked ? '' : ' locked');
     b.style.borderColor = T.color;
@@ -1837,7 +1923,7 @@ function renderLevels() {
     L.appendChild(b);
   });
   const h = document.createElement('div'); h.className = 'world'; h.innerHTML = '<span style="color:#d0c8ff">🌀 Bonus</span>'; L.appendChild(h);
-  const unlockedE = save.stars[LEVELS.length - 1] > 0;
+  const unlockedE = save.stars[LEVELS.length - 1] > 0 || cheat('unlock');
   const b = document.createElement('button'); b.className = 'lvl' + (unlockedE ? '' : ' locked');
   const es = endlessStars();
   b.innerHTML = `<div class="n">Bonus</div><b>${ENDLESS.name}</b><div style="font-size:13px;opacity:.8">Best: wave ${save.endlessBest || 0}</div><div class="st">${'★'.repeat(es)}<i>${'★'.repeat(3 - es)}</i></div><div style="font-size:12px;opacity:.7">A random world each time</div>${unlockedE ? '' : '🔒 Beat battle ' + LEVELS.length}`;
@@ -1909,6 +1995,45 @@ document.querySelectorAll('[data-back]').forEach(b => b.onclick = () => { SFX.cl
 $('resumeBtn').onclick = () => { SFX.click(); resumeGame(); };
 $('restartBtn').onclick = () => { SFX.click(); show(null); startLevel(S.idx); };
 $('quitBtn').onclick = () => toMap();
+let setBack = 'title';
+function soundLabel() { return 'Sound: ' + (save.mute ? 'off' : 'on'); }
+function renderSettings() {
+  $('muteBtn2').textContent = soundLabel();
+  const on = !!save.cheatsOn, L = $('cheatList');
+  L.classList.toggle('hide', !on);
+  $('codeMsg').textContent = on ? 'Cheats unlocked! Switch them on or off:' : '';
+  $('codeMsg').style.color = '#7fe0a0';
+  L.innerHTML = '';
+  if (!on) return;
+  save.cheats = save.cheats || {};
+  for (const c of CHEATS) {
+    const row = document.createElement('div'); row.className = 'cheat';
+    row.innerHTML = `<div style="font-size:24px">${c.icon}</div><div class="t"><b>${c.name}</b><span>${c.desc}</span></div>`;
+    const t = document.createElement('button'); t.className = 'tog' + (save.cheats[c.k] ? ' on' : ''); t.setAttribute('aria-label', c.name);
+    t.onclick = () => { save.cheats[c.k] = !save.cheats[c.k]; writeSave(); SFX.click(); renderSettings(); if (S && S.def && $('lvlName')) $('lvlName').innerHTML = TH.icon + ' ' + S.def.name + (anyCheat() ? ' <span id="cheatTag">· cheats on</span>' : ''); };
+    row.appendChild(t); L.appendChild(row);
+  }
+  const off = document.createElement('button'); off.className = 'big alt small'; off.style.marginTop = '8px'; off.textContent = 'Turn off and hide cheats';
+  off.onclick = () => { save.cheatsOn = false; save.cheats = {}; writeSave(); renderSettings(); };
+  L.appendChild(off);
+}
+function tryCode() {
+  const v = $('codeIn').value.trim().toUpperCase().replace(/\s+/g, '');
+  if (!v) return;
+  if (v === CHEAT_CODE) {
+    save.cheatsOn = true; save.cheats = save.cheats || {}; writeSave(); SFX.win(); $('codeIn').value = ''; renderSettings();
+  } else {
+    SFX.lodge(); const m = $('codeMsg'); m.textContent = "That's not the code."; m.style.color = '#ff8a8a';
+    const b = $('codeIn'); b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake');
+  }
+}
+function openSettings(from) { setBack = from; SFX.click(); renderSettings(); show('settings'); }
+$('setBtn').onclick = () => openSettings('title');
+$('setBtn2').onclick = () => openSettings('pause');
+$('setDone').onclick = () => { SFX.click(); $('codeIn').blur(); if (setBack === 'pause') { $('muteBtn').textContent = soundLabel(); show('pause'); } else show('title'); };
+$('codeBtn').onclick = tryCode;
+$('codeIn').addEventListener('keydown', ev => { ev.stopPropagation(); if (ev.key === 'Enter') tryCode(); });
+$('muteBtn2').onclick = () => { save.mute = !save.mute; writeSave(); if (master) master.gain.value = save.mute ? 0 : 0.5; renderSettings(); };
 $('muteBtn').onclick = () => { save.mute = !save.mute; writeSave(); if (master) master.gain.value = save.mute ? 0 : 0.5; $('muteBtn').textContent = 'Sound: ' + (save.mute ? 'off' : 'on'); };
 $('retryBtn').onclick = () => { SFX.click(); show(null); startLevel(S.idx); };
 $('mapBtn').onclick = () => toMap();
@@ -1955,6 +2080,7 @@ if (capApp) {
     if (mode === 'play') pauseGame();
     else if (mode === 'paused') resumeGame();
     else if (mode === 'choice') return;
+    else if (vis('settings')) $('setDone').onclick();
     else if (vis('end')) toMap();
     else if (vis('perkScreen')) { if (backTo === 'select') renderLevels(); show(backTo); }
     else if (vis('how') || vis('select')) show('title');
