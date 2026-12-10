@@ -57,7 +57,7 @@ At 6 AM on Night 12 the front door opens, but it doesn't lead outside. Step thro
 7. The Snowfield (snowmen, under an open night sky)
 8. The Nutcracker Barracks (nutcrackers)
 9. The Ballet Stage (ballerinas and a giant music box: freeze when it stops)
-10. Santa's Workshop (elves)
+10. Sanity Claws' Workshop (elves)
 11. The Peppermint Hall (peepers, with Petey waiting for them to scream)
 12. The Frozen Hall: Nicky, the Snow King, stands between you and the daylight. He only freezes while your flashlight is on him, and a tin soldier patrols the hall.
 

@@ -62,7 +62,7 @@ const RUN = [
     say: 'Nutcrackers standing guard. Don\'t let them see you, or run!' },
   { name: 'The Ballet Stage', c: [19, 23], r: [28, 32], entry: [18, 31], spawn: [['ballerina', 3]], props: [[21, 30, 'h']],
     say: 'A giant music box is playing. When the music STOPS, FREEZE.' },
-  { name: 'Santa\'s Workshop', c: [25, 28], r: [28, 32], entry: [24, 29], spawn: [['elf', 3]], props: [[25, 31, 't'], [28, 28, 'h'], [28, 31, 'h']],
+  { name: 'Sanity Claws\' Workshop', c: [25, 28], r: [28, 32], entry: [24, 29], spawn: [['elf', 3]], props: [[25, 31, 't'], [28, 28, 'h'], [28, 31, 'h']],
     say: 'Jingle bells. The elves are working late. Hold your light on one to stun it.' },
   { name: 'The Peppermint Hall', c: [25, 28], r: [34, 38], entry: [27, 33], spawn: [['peeper', 4], ['petey', 1]], props: [[28, 38, 'W']],
     say: 'Eyes in the peppermint walls, and Petey is waiting for them to scream.' },
