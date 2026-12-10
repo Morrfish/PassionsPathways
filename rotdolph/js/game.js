@@ -14,31 +14,39 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 /* ================================================================ the stables map
  # wall  . floor  S start  D doorway  1-9 stall gates (1 Dasher ... 8 Blitzen, 9 the ninth stall)
  H hay pile (hide in it)  b stacked hay bales  t feed trough  k tack rack  Z sleigh
- Y the door back to Peppermint House (locked)  X the big barn doors (chained shut) */
+ Y the door back to Peppermint House (locked)  X the big barn doors (chained shut)
+ East of the barn (cols 32+) is the Reindeer Run: a pen for each reindeer, then the long runway to E, the way out. */
 const MAP = [
-  '################################',
-  '#...#...#...#...#..............#',
-  '#.H.#...#...#.H.#..b.....H...b.#',
-  '#...#...#...#...#..............#',
-  '##1###2###3###4###...#####...###',
-  '#..............................#',
-  'Y.S............................X',
-  '#..............................#',
-  '##5###6###7###8####9#####D######',
-  '#...#...#...#...#.....#........#',
-  '#.H.#...#...#.H.#.....#.k..t.k.#',
-  '#...#...#...#...#.....#........#',
-  '######D#######D############D####',
-  '#..............................#',
-  '#..b.....H......ZZ.....b....H..#',
-  '#..............................#',
-  '################################',
+  '################################################################',
+  '#...#...#...#...#..............#.......#.......#.......#.......#',
+  '#.H.#...#...#.H.#..b.....H...b.#..H....D.....H.#..H....D.....H.#',
+  '#...#...#...#...#..............#.......#..b....#.......#.......#',
+  '##1###2###3###4###...#####...###....b..#.......#.......#..b....#',
+  '#..............................#.......#.......D....b..#.......#',
+  'Y.S............................X.......#.......#.......#.......#',
+  '#..............................#############################D###',
+  '##5###6###7###8####9#####D######.......#.......#.......#.......#',
+  '#...#...#...#...#.....#........#...H...#.H.....D..b....#.......#',
+  '#.H.#...#...#.H.#.....#.k..t.k.#.......#.......#.......#..b....#',
+  '#...#...#...#...#.....#........#.b.....#...b...#.......D.......#',
+  '######D#######D############D####.......D.......#....H..#.....H.#',
+  '#..............................#.......#.......#.......#.......#',
+  '#..b.....H......ZZ.....b....H..###D#############################',
+  '#..............................#..........................b....#',
+  '################################........b......b...............#',
+  '################################.......................H.......E',
+  '################################...............................#',
+  '################################...........H.......b.......b...#',
+  '################################...............................#',
+  '################################################################'
+,
 ];
 const COLS = MAP[0].length, ROWS = MAP.length;
 let grid = MAP.map(r => r.split(''));
 const cellAt = (c, r) => (r < 0 || r >= ROWS || c < 0 || c >= COLS) ? '#' : grid[r][c];
 const isDoor = ch => ch === 'D' || (ch >= '1' && ch <= '9');
-const WALK = ch => ch === '.' || ch === 'S' || isDoor(ch);
+const WALK = ch => ch === '.' || ch === 'S' || ch === 'E' || isDoor(ch);
+const BARN_COLS = 32; // the barn is cols 0-31; the Reindeer Run is east of it
 const wc = i => i * C + C / 2;
 const tc = v => Math.floor(v / C);
 const OPAQUE = ch => ch === '#' || ch === 'X' || ch === 'Y' || ch === 'H' || ch === 'b';
@@ -65,7 +73,7 @@ const LEVELS = [
   { deer: 'Blitzen', name: 'Blitzen the Storm', spawn: [['blitzen', 1]], dark: true,
     tip: 'A storm hits the North Pole and every lantern goes out. Your flashlight barely reaches. Lightning shows the whole barn for a split second, and that is when Blitzen sees you too. He only moves in the dark between the flashes, and he freezes while your flashlight is on him. Watch your battery.' },
   { deer: 'Rotdolph', name: 'Rotdolph the Dread-Nosed Reindeer', spawn: [['rotdolph', 1]], goal: 'trap', rgExtra: 0,
-    tip: 'His red nose lights the dark, so you see him coming. But anything in that red glow, he sees too, even you in the hay. NEVER shine your flashlight on him: it makes him charge. Collect the eight sleigh bells from the empty stalls (every bell you carry jingles), hang them on the ninth stall\'s gate (E), lure him into his stall and SLAM the gate (E). Then escape through the barn doors. Watch out: he has learned all of the other reindeer\'s tricks.' },
+    tip: 'His red nose lights the dark, so you see him coming. But anything in that red glow, he sees too, even you in the hay. NEVER shine your flashlight on him: it makes him charge. Collect the eight sleigh bells from the empty stalls (every bell you carry jingles), hang them on the ninth stall\'s gate (E), lure him into his stall and SLAM the gate (E). Then run for the barn doors... they lead into the Reindeer Run: a pen for every reindeer, and each one wakes up as you pass. Watch out: he has learned all of the other reindeer\'s tricks.' },
 ];
 
 const DEFS = {
@@ -255,11 +263,11 @@ function strawTex() {
   for (let i = 0; i < 900; i++) { x.strokeStyle = pick(['#a8843a', '#c9a24c', '#7a5a24', '#d8b860', '#5a4220']); x.globalAlpha = rnd(0.3, 0.85); x.lineWidth = rnd(1, 2); x.beginPath(); const a = rnd(0, 6.28), l = rnd(6, 22), px = rnd(0, S), py = rnd(0, S); x.moveTo(px, py); x.lineTo(px + Math.cos(a) * l, py + Math.sin(a) * l); x.stroke(); }
   x.globalAlpha = 1; return c;
 }
-function floorTexture() {
+function floorTexture(cols = COLS) {
   const { c, x } = cv(256, 256); x.drawImage(strawTex(), 0, 0);
   // bare plank showing through the straw
   for (let i = 0; i < 6; i++) { x.fillStyle = 'rgba(40,24,12,.55)'; x.beginPath(); x.ellipse(rnd(0, 256), rnd(0, 256), rnd(20, 50), rnd(8, 20), rnd(0, 3), 0, 7); x.fill(); }
-  return texOf(c, COLS * C / 5, ROWS * C / 5);
+  return texOf(c, cols * C / 5, ROWS * C / 5);
 }
 function ceilTexture() {
   const S = 256, { c, x } = cv(S, S);
@@ -295,21 +303,27 @@ const baleMat = new T.MeshLambertMaterial({ map: texOf(strawTex(), 1, 1), color:
 
 /* ================================================================ build the stables */
 const barn = new T.Group(); scene.add(barn);
-const floorCells = [], hayPiles = [], roomLights = [];
+const floorCells = [], hayPiles = [], roomLights = [], barnCells = [], courseCells = [];
+// the reindeer only ever wander the part of the map you are in (the barn, or the run)
+function useCells(list) { floorCells.length = 0; list.forEach(x => floorCells.push(x)); }
 let ninthDoor = null;
 function buildStables() {
   const wallMat = new T.MeshLambertMaterial({ map: boardWall() });
   const walls = [];
   for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
     const ch = grid[r][c];
-    if (WALK(ch)) floorCells.push([c, r]);
+    if (WALK(ch) && ch !== 'E') (c < BARN_COLS ? barnCells : courseCells).push([c, r]);
     if (ch === '#') { if (DIRS.some(([dc, dr]) => !SOLID(cellAt(c + dc, r + dr)) || cellAt(c + dc, r + dr) === 'Z')) walls.push([c, r]); }
   }
   const inst = new T.InstancedMesh(BOX(C, WH, C), wallMat, walls.length);
   const m4 = new T.Matrix4();
   walls.forEach(([c, r], i) => { m4.makeTranslation(wc(c), WH / 2, wc(r)); inst.setMatrixAt(i, m4); });
   barn.add(inst);
-  const floor = M(new T.PlaneGeometry(COLS * C, ROWS * C), L(0xffffff, { map: floorTexture() }), COLS * C / 2, 0, ROWS * C / 2, barn); floor.rotation.x = -Math.PI / 2;
+  useCells(barnCells);
+  const BW = BARN_COLS * C, RW = (COLS - BARN_COLS) * C;
+  const floor = M(new T.PlaneGeometry(BW, ROWS * C), L(0xffffff, { map: floorTexture(BARN_COLS) }), BW / 2, 0, ROWS * C / 2, barn); floor.rotation.x = -Math.PI / 2;
+  // the run's floor: straw with snow blown in under the boards
+  const snowFloor = M(new T.PlaneGeometry(RW, ROWS * C), L(0xc8d2e6, { map: floorTexture(COLS - BARN_COLS) }), BW + RW / 2, 0, ROWS * C / 2, barn); snowFloor.rotation.x = -Math.PI / 2;
   const ceil = M(new T.PlaneGeometry(COLS * C, ROWS * C), L(0xffffff, { map: ceilTexture() }), COLS * C / 2, WH, ROWS * C / 2, barn); ceil.rotation.x = Math.PI / 2;
   // roof beams across the barn
   for (let c = 1; c < COLS; c += 3) M(BOX(0.3, 0.35, ROWS * C), darkWood, c * C, WH - 0.2, ROWS * C / 2, barn);
@@ -326,6 +340,27 @@ function buildStables() {
     else if (ch === 'X') barnDoors(x, z);
   }
   [[6, 6], [16, 6], [26, 6], [23, 2], [6, 2], [5, 14], [20, 14], [27, 10], [2, 10], [11, 10]].forEach(([c, r]) => lantern(wc(c), wc(r)));
+  // a nameplate over the way into each pen of the Reindeer Run
+  RUNZ.forEach((z, i) => {
+    if (i === 0 || i === 8) return; // Dasher's pen is right behind the barn doors
+    const [c, r] = z.entry, alongX = cellAt(c - 1, r) === '#' && cellAt(c + 1, r) === '#';
+    const np = nameplate(STALL_NAMES[i], false);
+    // on the side you come from, facing you
+    if (alongX) { const side = Math.sign(z.r[0] - r); np.position.set(wc(c), WH - 0.95, wc(r) - side * (C / 2 + 0.02)); np.rotation.y = side > 0 ? Math.PI : 0; }
+    else { const side = Math.sign(z.c[0] - c); np.position.set(wc(c) - side * (C / 2 + 0.02), WH - 0.95, wc(r)); np.rotation.y = side > 0 ? -Math.PI / 2 : Math.PI / 2; }
+    barn.add(np);
+  });
+  exitGate();
+}
+// the way out at the end of the runway: daylight, snow, and the Workshop far off across the ice
+let exitFx = null;
+function exitGate() {
+  const c = COLS - 1, r = MAP.findIndex(row => row.includes('E')), x = wc(c), z = wc(r);
+  const out = M(new T.PlaneGeometry(C, WH), BM(0xdfe8ff, { fog: false }), x, WH / 2, z, barn); out.rotation.y = -Math.PI / 2; // shines through the fog: run toward it
+  const halo = glowSprite('rgba(220,232,255,0.8)', 7); halo.material.fog = false; halo.position.set(x - 0.6, WH / 2, z); barn.add(halo);
+  const l = new T.PointLight(0xcfe0ff, 0, 20, 1.2); l.position.set(x - 3, 2.5, z); barn.add(l);
+  const snow = []; for (let i = 0; i < 24; i++) { const s = glowSprite('rgba(255,255,255,0.9)', 0.12); s.position.set(x - rnd(0, 4), rnd(0, 4), z + rnd(-1.4, 1.4)); s.visible = false; barn.add(s); snow.push(s); }
+  exitFx = { c, r, x, z, l, snow };
 }
 // rotation that faces an object away from the wall it stands against
 function facing(c, r) {
@@ -435,7 +470,7 @@ function lantern(x, z) {
   const bulb = M(SPH(0.07, 8, 6), BM(0xffb060), 0, 0, 0, g);
   const glow = glowSprite('rgba(255,170,80,0.7)', 1.1); g.add(glow);
   const l = new T.PointLight(0xffa050, 1.25, 14, 1.4); l.position.y = -0.2; g.add(l);
-  roomLights.push({ l, base: 1.25, bulb, glow, flick: 0 });
+  roomLights.push({ l, base: 1.25, bulb, glow, flick: 0, g, home: [x, z] });
 }
 
 /* ================================================================ grid helpers */
@@ -621,7 +656,7 @@ function mapCycle() { mm.size = mm.size === 'small' ? 'big' : mm.size === 'big' 
 function mapLabel() { return { on: 'On', notrg: 'On (off in Reindeer Games)', off: 'Off' }[save.map || 'notrg']; }
 function drawMap(dt) {
   const el = $('minimap');
-  if (!mapOn() || mm.size === 'hidden' || P.hidden) { el.classList.add('hide'); return; }
+  if (!mapOn() || mm.size === 'hidden' || P.hidden || G.run) { el.classList.add('hide'); return; }
   el.classList.remove('hide');
   mm.pings.forEach(p => p.t -= dt); mm.pings = mm.pings.filter(p => p.t > 0);
   if (!ROOM) buildRooms();
@@ -633,11 +668,11 @@ function drawMap(dt) {
     if (ROOM[r][c] >= 0) return mm.seen.has(ROOM[r][c]);
     return DIRS.concat([[1, 1], [1, -1], [-1, 1], [-1, -1]]).some(([dx, dy]) => { const y = r + dy, x = c + dx; return y >= 0 && y < ROWS && x >= 0 && x < COLS && ROOM[y][x] >= 0 && mm.seen.has(ROOM[y][x]); });
   };
-  const W = COLS * k, H = ROWS * k;
+  const W = BARN_COLS * k, H = 17 * k;
   if (el.width !== W || el.height !== H) { el.width = W; el.height = H; }
   const x = el.getContext('2d'); x.clearRect(0, 0, W, H);
   const col = { '#': '#9a8270', X: '#e0b040', Y: '#e05060', H: '#c9a24c', b: '#a8843a', t: '#6a4a2a', k: '#6a4a2a', Z: '#a01020' };
-  for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
+  for (let r = 0; r < 17; r++) for (let c = 0; c < BARN_COLS; c++) {
     if (!show(c, r)) continue;
     const ch = cellAt(c, r);
     x.fillStyle = isDoor(ch) ? '#e0b040' : col[ch] || 'rgba(60,40,30,.9)';
@@ -656,14 +691,16 @@ let G = { state: 'title', level: 0, time: 0, monsters: [], batteries: [], danger
 const keys = {};
 const mon = new T.Group(); scene.add(mon);
 const lvlGroup = new T.Group(); scene.add(lvlGroup); // things that only exist for one level (buckets, bells, fire...)
-const kindLight = new T.PointLight(0xff7a20, 0, 12, 1.4); scene.add(kindLight); // Comet's fire / Rotdolph's nose
+const kindLight = new T.PointLight(0xff7a20, 0, 12, 1.4); scene.add(kindLight); // Comet's fire
+const noseLight = new T.PointLight(0xff1a2a, 0, 13, 1.4); scene.add(noseLight); // Rotdolph's nose
 // put the barn back the way it was: lights, gates, doors, weather
 function resetEnv() {
   grid = MAP.map(r => r.split(''));
   while (lvlGroup.children.length) lvlGroup.remove(lvlGroup.children[0]);
-  fires.clear(); fireLights.forEach(l => { l.intensity = 0; }); puffs.length = 0; kindLight.intensity = 0;
+  fires.clear(); fireLights.forEach(l => { l.intensity = 0; }); puffs.length = 0; kindLight.intensity = 0; noseLight.intensity = 0;
   if (G.feed && G.feed.carryG) camera.remove(G.feed.carryG);
-  G.beat = null; G.storm = null; G.dark = false; G.feed = null; G.trap = null; G.heart = 0; G.feedWin = false;
+  G.beat = null; G.storm = null; G.dark = false; G.feed = null; G.trap = null; G.heart = 0; G.feedWin = false; G.run = null;
+  useCells(barnCells); lanternsHome(); if (exitFx) { exitFx.l.intensity = 0; exitFx.snow.forEach(s => { s.visible = false; }); }
   hemi.intensity = 0.5; hemi.color.setHex(0x4a3a40); scene.fog.far = 26; flash.distance = 26;
   dropFx.g.visible = false; if (barnDoorG) barnDoorG.visible = true;
   ['beat', 'obj', 'heartWrap'].forEach(id => $(id).classList.add('hide'));
@@ -711,18 +748,18 @@ function startLevel(n, rg) {
   msg(def.goal === 'feed' ? 'Stall 7: Donner is starving. Fill the trough in the tack room.' : def.goal === 'trap' ? 'Rotdolph is loose. Find the eight sleigh bells.' : `Stall ${n + 1}: ${def.deer} is back. Survive until 6 AM.`, 4);
   lockPointer();
 }
-function spawnMonster(type, used) {
+function spawnMonster(type, used, cells) {
   const def = DEFS[type], mdl = MODELS[type]();
   const m = { type, def, g: mdl.g, p: mdl.p, x: 0, z: 0, state: 'wander', t: 0, path: null, pi: 0, lost: 99, cool: 2, heading: rnd(0, 6.28), anim: rnd(0, 10), lastX: 0, lastZ: 0, seenX: 0, seenZ: 0, sndT: rnd(1, 3), still: 0, gait: 0 };
-  let cand = floorCells.filter(([c, r]) => flowAt(c, r) >= 10 && !used.has(c + ',' + r) && !isDoor(MAP[r][c]));
-  if (!cand.length) cand = floorCells.filter(([c, r]) => flowAt(c, r) >= 6);
+  let cand = cells ? cells.filter(([c, r]) => !used.has(c + ',' + r)) : floorCells.filter(([c, r]) => flowAt(c, r) >= 10 && !used.has(c + ',' + r) && !isDoor(MAP[r][c]));
+  if (!cand.length) cand = cells || floorCells.filter(([c, r]) => flowAt(c, r) >= 6);
   const [c, r] = pick(cand); used.add(c + ',' + r);
   m.x = wc(c); m.z = wc(r);
   m.g.position.set(m.x, 0, m.z);
   if (def.kind === 'pouncer') m.state = 'rafter';
   if (def.kind === 'dancer') m.hunting = 0;
   if (type === 'comet') { if (!G.monsters.some(o => o.type === 'comet')) { m.light = kindLight; kindLight.color.setHex(0xff7a20); kindLight.distance = 12; } else m.light = { position: new T.Vector3(), intensity: 0 }; }
-  if (type === 'rotdolph') { m.nose = kindLight; kindLight.color.setHex(0xff1a2a); kindLight.distance = 13; }
+  if (type === 'rotdolph') m.nose = noseLight;
   mon.add(m.g); G.monsters.push(m);
   return m;
 }
@@ -1075,7 +1112,7 @@ function showDrop(x, z, k, dt) {
  a stomp lands, it hears you and hops straight at you for the next three beats. */
 function updateBeat(dt) {
   const B = G.beat; if (!B) return;
-  const prog = G.time / (HOUR * 6);
+  const prog = G.run ? 0.5 : Math.min(1, G.time / (HOUR * 6));
   B.period = (G.rg ? 1.0 : 1.1) - prog * (G.rg ? 0.28 : 0.25) - 0.12 * lvl('freeze');
   B.t += dt;
   const win = 0.17, toNext = B.period - B.t;
@@ -1275,7 +1312,7 @@ function updateGazer(m, dt) {
   const hy = 2.3;
   const gazing = !P.hidden && dist < 22 && G.blackout <= 0 && onScreen(m.x, hy, m.z);
   if (gazing) {
-    m.gazeT = (m.gazeT || 0) + dt;
+    m.gazeT = (m.gazeT || 0) + dt; G.gazing = true;
     G.heart = Math.min(100, G.heart + dt * (def.gaze + 10 * lvl('stare')) * (G.rg ? 1.2 : 1) * (dist < 8 ? 1.4 : 1));
     adaptAdd('stare', dt / 45);
     // the pull: your view slides toward her eyes, your feet slide toward her
@@ -1346,6 +1383,11 @@ function feedUse() {
 function updateDevourer(m, dt) {
   const def = m.def, D = G.feed, diff = G.diff || 1, dist = Math.hypot(P.x - m.x, P.z - m.z);
   if (G.feedWin) { m.gait = 0; return; }
+  if (!D) { // the Reindeer Run: no buckets, just hunger
+    hunt(m, dt, canSee(m), { onSpot: () => { const s = spatial(m.x, m.z); if (s) SFX.growl(s); } });
+    m.sndT = (m.sndT || 0) - dt; if (m.sndT <= 0) { m.sndT = rnd(3, 5); const s = spatial(m.x, m.z, 20); if (s) SFX.growl(s); }
+    dangerFrom(m, 8, 14); return;
+  }
   // dinner first: a dropped bucket
   const bait = D.buckets.find(b => b.bait);
   if (bait) {
@@ -1390,7 +1432,7 @@ function updateStormFx(dt) {
 }
 function updateStorm(m, dt) {
   const def = m.def, diff = G.diff || 1, dist = Math.hypot(P.x - m.x, P.z - m.z);
-  const frozen = G.storm.lit || inBeam(m.x, 1.5, m.z, 12);
+  const frozen = (G.storm && G.storm.lit) || inBeam(m.x, 1.5, m.z, 12);
   if (frozen && inBeam(m.x, 1.5, m.z, 12)) adaptAdd('light', dt / 40);
   m.know = Math.max(0, (m.know || 0) - dt);
   if (frozen) { m.gait = 0; m.frozen = true; }
@@ -1458,7 +1500,7 @@ function updateTrap(dt) {
   if (R.hung && !R.slammed) { R.hT = (R.hT || 0) - dt; if (R.hT <= 0) { R.hT = rnd(2.5, 4); const s = spatial(ninthDoor.x, ninthDoor.z + 2, 40); if (s) SFX.jingle(s); R.bellsOnGate.forEach(b => { b.rotation.z = rnd(-0.4, 0.4); }); } }
   if (R.slammed) R.leaf.rotation.y += (0 - R.leaf.rotation.y) * Math.min(1, dt * 14);
   $('obj').innerHTML = R.slammed ? '🚪 The barn doors are open: <b>ESCAPE!</b>' : R.hung ? '🔔 Lure Rotdolph into the ninth stall, then <b>slam the gate (E)</b>' : `🔔 Sleigh bells: <b>${R.carried} / 8</b>`;
-  if (R.open && P.x > wc(COLS - 1) - 0.6) finale();
+  if (R.open && !G.run && P.x > wc(BARN_COLS) - 0.6) enterRun();
 }
 function rotInStall(m) { const c = tc(m.x), r = tc(m.z); return c >= 17 && c <= 21 && r >= 9 && r <= 11; }
 function canSlam() {
@@ -1478,7 +1520,7 @@ function trapUse() {
     R.slammed = true; grid[ninthDoor.r][ninthDoor.c] = '#';
     const m = G.monsters.find(o => o.def.kind === 'rotdolph'); m.state = 'trapped';
     SFX.slam(); G.shake = 1.5; flashRed(0.3);
-    setTimeout(() => { if (G.state !== 'play') return; SFX.growl({ vol: 1, pan: 0 }); say([{ text: 'He\'s TRAPPED! The chains on the barn doors just fell away... RUN!', dur: 4, who: 'You', italic: true }]); openBarnDoors(); }, 900);
+    setTimeout(() => { if (G.state !== 'play') return; SFX.growl({ vol: 1, pan: 0 }); say([{ text: 'He\'s TRAPPED! The chains on the barn doors just fell away... and every lantern in the barn blew out. RUN for the doors!', dur: 4, who: 'You', italic: true }]); openBarnDoors(); }, 900);
     return true;
   }
   return false;
@@ -1488,14 +1530,13 @@ function openBarnDoors() {
   const R = G.trap; R.open = true;
   for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) if (MAP[r][c] === 'X') grid[r][c] = '.';
   if (barnDoorG) barnDoorG.visible = false;
-  // snow-white light pours in from outside
-  const x = wc(COLS - 1) + C / 2, z = wc(6);
-  const out = M(new T.PlaneGeometry(6, 4), BM(0xdfe8ff), x + 0.5, 2, z, lvlGroup); out.rotation.y = -Math.PI / 2;
-  const l = new T.PointLight(0xcfe0ff, 2.2, 22, 1.2); l.position.set(x - 2, 2.5, z); lvlGroup.add(l);
-  for (let i = 0; i < 30; i++) { const s = glowSprite('rgba(255,255,255,0.9)', 0.12); s.position.set(x - rnd(0, 3), rnd(0, 4), z + rnd(-3, 3)); lvlGroup.add(s); }
+  // every lantern in the barn blows out... and lights up beyond the doors, in the Reindeer Run
+  lanternsToRun();
+  G.storm = null; G.dark = false; hemi.intensity = 0.5; hemi.color.setHex(0x4a3a40); scene.fog.far = 26;
   computeFlow(P.x, P.z);
 }
 function updateRotdolph(m, dt) {
+  if (m.runner) { updateRotRunner(m, dt); return; }
   const def = m.def, R = G.trap, diff = G.diff || 1, dist = Math.hypot(P.x - m.x, P.z - m.z);
   m.nose.position.set(m.x + Math.sin(m.heading) * 1.9, 2.2, m.z + Math.cos(m.heading) * 1.9);
   m.nose.intensity = (R && R.trick === 'vixen' ? 0.6 : 2.2) * (0.9 + Math.sin(m.anim * 6) * 0.1);
@@ -1596,7 +1637,140 @@ function updateRotdolph(m, dt) {
   m.sndT -= dt; if (m.sndT <= 0) { m.sndT = rnd(2.5, 4.5); const s = spatial(m.x, m.z, 26); if (s) { SFX.growl(s); mapPing(m.x, m.z); } }
   dangerFrom(m, 10, 16);
 }
-// the ending: out through the barn doors into the snow
+/* ================================================================ the Reindeer Run (after Rotdolph is trapped)
+ Like the escape run in Peppermint House: the barn doors don't lead outside. They lead into the Reindeer Run,
+ a pen for every reindeer, in order. Each one wakes up when you walk into its pen and keeps chasing you into
+ the next. On the runway, lightning splits the ninth gate: Rotdolph breaks out. Reach the daylight (E). */
+const RUNZ = [
+  { name: 'Dasher\'s Lane', type: 'dasher', c: [32, 38], r: [1, 6], entry: [31, 6], say: 'The barn doors don\'t lead outside. They lead into the Reindeer Run: a pen for every reindeer, and Dasher\'s is first. Sidestep!' },
+  { name: 'Dancer\'s Ballroom', type: 'dancer', c: [40, 46], r: [1, 6], entry: [39, 2], say: 'Clack. Clack. The beat starts again. Freeze on the STOMP.' },
+  { name: 'Prancer\'s Rafters', type: 'prancer', c: [48, 54], r: [1, 6], entry: [47, 5], say: 'Something creaks in the roof beams. Watch for falling dust.' },
+  { name: 'Vixen\'s Den', type: 'vixen', c: [56, 62], r: [1, 6], entry: [55, 2], say: 'Sleigh bells... hooves... footsteps behind you. Trust your eyes, not your ears.' },
+  { name: 'Comet\'s Hearth', type: 'comet', c: [56, 62], r: [8, 13], entry: [60, 7], say: 'The straw in here is already smoking. Don\'t get trapped behind the fire.' },
+  { name: 'Cupid\'s Parlor', type: 'cupid', c: [48, 54], r: [8, 13], entry: [55, 11], say: 'Soft cooing in the dark. Whatever you do, don\'t look at her.' },
+  { name: 'Donner\'s Larder', type: 'donner', c: [40, 46], r: [8, 13], entry: [47, 9], say: 'Chomping in the dark. Donner is still hungry.' },
+  { name: 'Blitzen\'s Storm Shed', type: 'blitzen', c: [32, 38], r: [8, 13], entry: [39, 12], say: 'Thunder. The lanterns go out. He moves between the flashes.' },
+  { name: 'The Long Runway', type: 'rotdolph', c: [32, 62], r: [15, 20], entry: [34, 14], say: null },
+];
+function zoneOf(c, r) { return RUNZ.findIndex(z => c >= z.c[0] && c <= z.c[1] && r >= z.r[0] && r <= z.r[1]) + 1; }
+function zoneCells(z) { return courseCells.filter(([c, r]) => zoneOf(c, r) === z); }
+// the barn's lanterns move into the run: one per pen, two on the runway
+const RUN_LANTERNS = [[35, 3], [43, 4], [51, 3], [59, 4], [59, 11], [51, 11], [43, 11], [35, 11], [40, 18], [53, 18]];
+function lanternsToRun() { roomLights.forEach((o, i) => { const [c, r] = RUN_LANTERNS[i % RUN_LANTERNS.length]; o.g.position.set(wc(c), WH - 1.1, wc(r)); }); }
+function lanternsHome() { roomLights.forEach(o => { if (o.home) o.g.position.set(o.home[0], WH - 1.1, o.home[1]); }); }
+function enterRun() {
+  // the barn doors slam behind you: Rotdolph is locked in his stall... for now
+  grid[6][BARN_COLS - 1] = 'X'; if (barnDoorG) barnDoorG.visible = true;
+  G.monsters.forEach(m => mon.remove(m.g)); G.monsters = []; noseLight.intensity = 0;
+  G.batteries.forEach(b => scene.remove(b.g)); G.batteries = [];
+  if (P.hidden) unhide();
+  useCells(courseCells);
+  G.run = { zone: 0, best: 0 };
+  G.diff = G.rg ? 1.15 : 1; // in Reindeer Games, everything is a little faster on the run
+  const used = new Set();
+  RUNZ.forEach((z, i) => {
+    if (z.type === 'rotdolph') return; // he comes later
+    const [ec, er] = z.entry;
+    // asleep in a corner, away from both gates (you never have to squeeze right past one)
+    const out = (RUNZ[i + 1] || {}).entry || [COLS - 1, 17];
+    const away = ([c, r]) => Math.min(Math.hypot(c - ec, r - er), Math.hypot(c - out[0], r - out[1]));
+    const cells = zoneCells(i + 1), best = Math.max(...cells.map(away));
+    const m = spawnMonster(z.type, used, cells.filter(x => away(x) >= best - 1));
+    m.zone = i + 1; m.dormant = true; m.heading = rnd(0, 6.28); m.g.rotation.y = m.heading;
+  });
+  computeFlow(P.x, P.z);
+  for (let i = 0; i < (G.rg ? 3 : 5); i++) spawnBattery();
+  P.bat = Math.max(P.bat, 60);
+  G.campX = P.x; G.campZ = P.z; G.campT = 0; G.campPulse = 0;
+  SFX.slam(); SFX.stinger(); flashRed(0.25); G.shake = 1;
+  if (!save.run9) { save.run9 = true; writeSave(); }
+  setHud();
+}
+// start straight at the run (after being caught in it, or from the Stall 9 intro)
+function startRun(rg) {
+  startLevel(8, rg);
+  const R = G.trap;
+  R.bells.forEach(b => lvlGroup.remove(b.g)); R.bells = []; R.carried = 8; R.hung = true; R.slammed = true;
+  R.gate.visible = true; R.bellsOnGate.forEach(b => { b.visible = true; }); R.leaf.rotation.y = 0;
+  grid[ninthDoor.r][ninthDoor.c] = '#';
+  openBarnDoors();
+  P.x = wc(BARN_COLS) + 0.2; P.z = wc(6); P.yaw = -Math.PI / 2; P.pitch = 0;
+  enterRun();
+}
+function enterZone(k) {
+  const U = G.run, z = RUNZ[k - 1]; U.zone = k; U.best = k;
+  if (k > 1) P.stam = Math.min(100, P.stam + 40); // a second wind every time you make it through a gate
+  // it takes a moment to wake up: it lifts its head, turns... and comes for you
+  G.monsters.forEach(m => { if (m.zone === k && m.dormant) { m.dormant = false; m.wakeT = G.rg ? 1.2 : 1.8; m.lastX = m.x; m.lastZ = m.z; sfxFor(m, 'snort'); } });
+  const kind = DEFS[z.type].kind;
+  if (kind === 'storm') { G.storm = { t: 1.5, flash: 0, n: 0, lit: false }; G.dark = true; flash.distance = 15; }
+  if (k === 9) rotdolphBreaksOut();
+  else { msg(`${k}. ${z.name}`, 3); SAY.q = []; SAY.t = 0; say([{ text: z.say, dur: 4, who: '' }]); }
+  setHud();
+}
+function rotdolphBreaksOut() {
+  // the storm ends with one last bolt... right on the ninth stall
+  G.storm = null; G.dark = false; hemi.intensity = 0.5; hemi.color.setHex(0x4a3a40); scene.fog.far = 26; flash.distance = 26;
+  SFX.thunder(); G.blackout = 0.4; flashRed(0.35); G.shake = 1.6;
+  exitFx.l.intensity = 2.2; exitFx.snow.forEach(s => { s.visible = true; });
+  const m = spawnMonster('rotdolph', new Set(), [[32, 19]]);
+  m.runner = true; m.zone = 9; m.state = 'roar'; m.t = G.rg ? 2.0 : 2.6; m.heading = Math.PI / 2; m.cool = 2;
+  setTimeout(() => { if (G.state !== 'play' || !G.run) return; SFX.crash({ vol: 1, pan: -0.6 }); SFX.growl({ vol: 1, pan: -0.5 }); puff(m.x, m.z); G.shake = 1.5; }, 500);
+  msg('9. The Long Runway', 3);
+  SAY.q = []; SAY.t = 0;
+  say([{ text: 'KRAKOOM! Lightning hits the barn... and splits the ninth stall\'s gate in two.', dur: 3, who: '', italic: true },
+    { text: 'Sleigh bells. A red glow behind you. He\'s OUT.', dur: 3, who: 'You', italic: true },
+    { text: 'That\'s daylight at the end of the runway. RUN!', dur: 3, who: 'You', italic: true }]);
+}
+// Rotdolph on the runway: he always knows where you are, he can smell you in the hay, and he charges down the long lane
+function updateRotRunner(m, dt) {
+  const def = m.def, diff = G.diff || 1, dist = Math.hypot(P.x - m.x, P.z - m.z);
+  m.nose.position.set(m.x + Math.sin(m.heading) * 1.9, 2.2, m.z + Math.cos(m.heading) * 1.9);
+  m.nose.intensity = 2.4 * (0.9 + Math.sin(m.anim * 6) * 0.1);
+  m.lift = 0; m.seenX = P.x; m.seenZ = P.z; m.lost = 0; m.knowsHide = true;
+  if (m.state === 'roar') {
+    m.t -= dt; m.gait = 0; face(m, P.x - m.x, P.z - m.z, dt, 5);
+    if (m.t <= 0) { m.state = 'chase'; SFX.bellow({ vol: 1, pan: 0 }); }
+    G.danger = Math.max(G.danger, 0.6); return;
+  }
+  if (m.state === 'windup' || m.state === 'charge' || m.state === 'skid' || m.state === 'crash') {
+    updateCharger(m, dt);
+    if (m.state === 'stalk' || m.state === 'wander') m.state = 'chase';
+    return;
+  }
+  m.state = 'chase';
+  const sp = def.chase * diff; m.gait = sp;
+  if (P.hidden) digOut(m, dt, sp); else stepFlow(m, sp, dt);
+  if (G.state !== 'play') return;
+  if (!P.hidden && dist < def.reach) { caught(m); return; }
+  m.cool = Math.max(0, (m.cool || 0) - dt);
+  const lit = inBeam(m.x, 2.0, m.z);
+  if (lit) hint('beam9', 'NO! Don\'t shine your light on him!', 2);
+  if (!P.hidden && m.cool <= 0 && dist >= 6.5 && dist <= 22 && clearLane(m.x, m.z, P.x, P.z) && (lit || Math.random() < dt * 0.6)) { startWindup(m, P.x, P.z, null, def.windup); m.cool = 3.5; }
+  m.sndT -= dt; if (m.sndT <= 0) { m.sndT = rnd(1.5, 3); const s = spatial(m.x, m.z, 30); if (s) { SFX.growl(s); SFX.jingle(s); } }
+  dangerFrom(m, 16, 16);
+}
+function updateRun(dt) {
+  const U = G.run; if (!U) return;
+  const z = zoneOf(tc(P.x), tc(P.z));
+  if (z) { if (z > U.best) for (let k = U.best + 1; k <= z; k++) enterZone(k); U.zone = z; }
+  // like Peppermint House: the pen you're in and the one you just left are awake; the rest freeze where they stand
+  G.monsters.forEach(m => {
+    if (m.runner || m.zone > U.best) return;
+    const awake = U.zone >= m.zone && U.zone <= m.zone + 1;
+    if (awake && m.dormant) { m.dormant = false; m.path = null; m.wakeT = 0.5; }
+    else if (!awake && !m.dormant) { m.dormant = true; m.gait = 0; }
+  });
+  const on = k => G.monsters.some(m => m.def.kind === k && !m.dormant);
+  if (on('dancer') && !G.beat) G.beat = { t: 0, period: 1.1, n: 0, onBeat: false, slip: false };
+  if (!on('dancer') && G.beat) { G.beat = null; $('beat').classList.add('hide'); }
+  $('heartWrap').classList.toggle('hide', !on('gazer') && !(G.heart > 1));
+  if (U.zone === 9) exitFx.snow.forEach(s => { s.position.y -= dt * 0.8; if (s.position.y < 0) s.position.y = 4; });
+  $('obj').innerHTML = U.best === 9 ? '☀️ Daylight at the end of the runway: <b>RUN!</b>' : `🦌 The Reindeer Run: <b>pen ${Math.max(1, U.zone)} of 9</b> · find the next gate`;
+  if (tc(P.x) >= COLS - 1) finale();
+}
+
+// the ending: out the far end of the Reindeer Run, into the snow
 function finale() {
   if (G.state !== 'play') return;
   G.state = 'won'; releasePointer(); commitHabits();
@@ -1721,7 +1895,7 @@ function campCheck(dt) {
   SFX.stinger();
   msg(G.campWarned ? 'The stables know where you are...' : 'You stayed in one place too long. The stables know where you are... MOVE!', 3);
   G.campWarned = true;
-  G.monsters.forEach(alertTo);
+  G.monsters.forEach(m => { if (!m.dormant) alertTo(m); });
 }
 function alertTo(m) {
   m.seenX = P.x; m.seenZ = P.z; m.lost = 1; if (P.hidden) m.knowsHide = true;
@@ -1826,7 +2000,10 @@ function updateJump(dt) {
     releasePointer();
     $('deadTitle').textContent = `${j.m.def.who} got you`;
     const h = Math.min(5, Math.floor(G.time / HOUR));
-    $('gotYou').innerHTML = `${pick(j.m.def.deaths || [j.m.def.death])}<br><br><span style="opacity:.75">Stall ${G.level + 1}: ${LEVELS[G.level].name}, ${h === 0 ? 12 : h} AM</span>`;
+    const where = G.run ? `The Reindeer Run: pen ${Math.max(1, G.run.best)} of 9, ${RUNZ[Math.max(1, G.run.best) - 1].name}` : `Stall ${G.level + 1}: ${LEVELS[G.level].name}, ${h === 0 ? 12 : h} AM`;
+    $('gotYou').innerHTML = `${pick(j.m.def.deaths || [j.m.def.death])}<br><br><span style="opacity:.75">${where}</span>`;
+    $('bRetry').textContent = G.run ? 'Try the Reindeer Run Again' : 'Try Again';
+    G.diedInRun = !!G.run;
     showScreen('dead');
   }
 }
@@ -1836,7 +2013,9 @@ let msgTimer = 0;
 function msg(text, dur = 2) { $('msg').textContent = text; $('msg').classList.add('show'); msgTimer = dur; }
 function flashRed(a) { const f = $('flash'); f.style.transition = 'none'; f.style.opacity = a; requestAnimationFrame(() => { f.style.transition = 'opacity .8s'; f.style.opacity = 0; }); }
 function setHud() {
-  $('levelName').innerHTML = `<b>${G.rg ? '🦌 ' : ''}${LEVELS[G.level].name}</b>Stall ${G.level + 1} of 9${G.rg ? ' · <span style="color:#ff5a6e">REINDEER GAMES</span>' : ''}`;
+  const rgTag = G.rg ? ' · <span style="color:#ff5a6e">REINDEER GAMES</span>' : '';
+  if (G.run) { $('levelName').innerHTML = `<b>${G.rg ? '🦌 ' : ''}The Reindeer Run</b>${G.run.zone ? `Pen ${G.run.zone} of 9: ${RUNZ[G.run.zone - 1].name}` : 'RUN!'}${rgTag}`; return; }
+  $('levelName').innerHTML = `<b>${G.rg ? '🦌 ' : ''}${LEVELS[G.level].name}</b>Stall ${G.level + 1} of 9${rgTag}`;
 }
 function updateHud(dt) {
   drawMap(dt);
@@ -1891,6 +2070,7 @@ function showIntro(n, rg) {
   $('bStart').textContent = n === 8 ? 'Face Rotdolph' : 'Enter the Stables';
   $('bStartRG').classList.toggle('hide', G.rg || !save.done.includes(n));
   $('bStartNormal').classList.toggle('hide', !G.rg);
+  $('bSkipRun').classList.toggle('hide', !(n === 8 && save.run9));
   showScreen('intro');
   initAudio(); playTune(0.06, 0.62);
 }
@@ -1927,7 +2107,8 @@ $('bIntroBack').onclick = toTitle;
 $('bRG').onclick = () => showIntro(G.level, true);
 $('bResume').onclick = resume;
 $('bQuit').onclick = () => { if (AU.ctx) AU.ctx.resume(); toTitle(); };
-$('bRetry').onclick = () => showIntro(G.level, G.rg);
+$('bRetry').onclick = () => { if (G.diedInRun) startRun(G.rg); else showIntro(G.level, G.rg); };
+$('bSkipRun').onclick = () => startRun(G.rg);
 $('bDeadQuit').onclick = toTitle;
 $('bNext').onclick = () => { if (G.level >= 8) toTitle(); else showIntro(G.level + 1); };
 $('bDawnQuit').onclick = toTitle;
@@ -2087,8 +2268,14 @@ function tick(dt) {
   updatePlayer(dt);
   flowT -= dt; if (flowT <= 0) { flowT = 0.25; computeFlow(P.x, P.z); }
   updateStormFx(dt); updateBeat(dt);
-  for (const m of G.monsters) { updateMonster(m, dt); if (G.state !== 'play') return; }
-  updateFires(dt); updatePuffs(dt); updateFeed(dt); updateTrap(dt);
+  for (const m of G.monsters) {
+    if (m.dormant) continue;
+    if (m.wakeT > 0) { m.wakeT -= dt; face(m, P.x - m.x, P.z - m.z, dt, 2.5); m.g.rotation.y = m.heading; m.anim += dt; continue; }
+    updateMonster(m, dt); if (G.state !== 'play') return;
+  }
+  // your heart calms down when you look away from Cupid
+  if (!G.gazing) G.heart = Math.max(0, (G.heart || 0) - dt * 8); G.gazing = false;
+  updateFires(dt); updatePuffs(dt); updateFeed(dt); updateTrap(dt); updateRun(dt);
   if (G.state !== 'play') return;
   G.batteries.forEach(b => { b.t += dt; b.g.position.y = 0.3 + Math.sin(b.t * 2) * 0.06; b.g.rotation.y = b.t; });
   updatePeek(dt); updateAmbient(dt); updateSay(dt);
@@ -2130,6 +2317,6 @@ buildTitle();
 showScreen('title');
 requestAnimationFrame(frame);
 // test hooks (used by the headless tests)
-window.FX = { G, P, LEVELS, save: () => save, startLevel, showIntro, dawn, lvl, adaptAdd, useHide, hayPiles, useE, ninth: () => ninthDoor, monsters: () => G.monsters, setTime: t => { G.time = t; },
+window.FX = { G, P, LEVELS, save: () => save, startLevel, showIntro, dawn, lvl, adaptAdd, useHide, hayPiles, useE, ninth: () => ninthDoor, startRun, RUNZ, zoneOf, keys, cell: cellAt, monsters: () => G.monsters, setTime: t => { G.time = t; },
   sim: (steps, dt = 0.05) => { for (let i = 0; i < steps && G.state === 'play'; i++) tick(dt); }, nav: { pathTo, moveBody, los, clearLane, WALK, tc, wc, blocked }, cam: camera, cheat };
 })();
