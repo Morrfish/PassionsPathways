@@ -1,4 +1,4 @@
-# Frostfall Keep
+# Hearthguard
 
 A ride-and-build defense game across five worlds. Ride a frost-steed through snow, spring meadows, autumn woods, desert dunes and a volcano, fight the Red Raiders marching on your lodge, scoop up the gold they drop, and pour it into build spots to raise towers.
 

@@ -1,4 +1,4 @@
-/* Frostfall Keep — ride, gather gold, build towers, hold the lodge.
+/* Hearthguard — ride, gather gold, build towers, hold the lodge.
    One file, three.js r149, no build step. */
 (() => {
 'use strict';
@@ -9,7 +9,7 @@ const lerp = (a, b, t) => a + (b - a) * t;
 const rand = (a, b) => a + Math.random() * (b - a);
 
 /* ================= SAVE ================= */
-const SAVE_KEY = 'frostfall_keep_v2';
+const SAVE_KEY = 'hearthguard_v1';
 const save = Object.assign({ stars: {}, perks: {}, endlessBest: 0, mute: false }, (() => { try { return JSON.parse(localStorage.getItem(SAVE_KEY)) || {}; } catch (e) { return {}; } })());
 const writeSave = () => { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) {} };
 const perk = k => save.perks[k] || 0;
