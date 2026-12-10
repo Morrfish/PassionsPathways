@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Teacher Dashboard · Mr. Morris's Game Studio</title>
+  <link rel="icon" href="img/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/studio.css?v=3">
+  <style>
+    body { overflow: auto; height: auto; min-height: 100vh; background: var(--paper) }
+    .dash { max-width: 1150px; margin: 0 auto; padding: 16px }
+    .dash-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px }
+    .dash-tabs button { font: inherit; font-weight: 800; border: 2px solid var(--line); background: #fff; border-radius: 99px; padding: 8px 16px; cursor: pointer }
+    .dash-tabs button.on { background: var(--brand); color: #fff; border-color: var(--brand) }
+    .card { background: #fff; border: 1.5px solid var(--line); border-radius: 14px; padding: 14px 16px; margin-bottom: 12px }
+    .card h3 { margin: 0 0 6px }
+    .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap }
+    .row .grow { flex: 1 }
+    table.list { width: 100%; border-collapse: collapse; background: #fff; border-radius: 12px; overflow: hidden }
+    table.list th, table.list td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top }
+    table.list th { background: var(--brand-l); font-size: .85rem }
+    .pill { display: inline-block; border-radius: 99px; padding: 1px 9px; font-size: .75rem; font-weight: 800; background: #eee }
+    .pill.open { background: #ffe08a } .pill.answered { background: #cdeffd } .pill.done { background: #d5f5e3 } .pill.blocked { background: var(--bad-l); color: var(--bad) }
+    .note-text { white-space: pre-wrap; margin: 6px 0 }
+    .muted { color: var(--muted) }
+    textarea, input[type=text], input[type=password], input[type=date], select { font: inherit; border: 1.5px solid var(--line); border-radius: 8px; padding: 7px 9px; box-sizing: border-box }
+    textarea { width: 100% }
+    .filters { display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: wrap }
+    .big-code { font-size: 2rem; font-weight: 900; letter-spacing: .08em; color: var(--brand) }
+    .empty { text-align: center; color: var(--muted); padding: 30px }
+  </style>
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="./" title="Mr. Morris's Game Studio"><img src="img/logo-small.png" alt="Mr. Morris's Game Studio" class="logo" width="120" height="46"></a>
+    <b style="color:#fff;font-size:1.1rem">🧑‍🏫 Teacher Dashboard</b>
+    <span class="spacer"></span>
+    <a class="btn alt sm" href="index.html">🎮 Open the studio</a>
+    <a class="btn ghost" href="help.html" target="_blank" rel="noopener">❓ How to</a>
+    <button class="btn ghost" id="signOut">Sign out</button>
+  </header>
+  <main class="dash" id="dash"></main>
+  <script src="js/account.js?v=3"></script>
+  <script src="js/teacher.js?v=3"></script>
+</body>
+</html>

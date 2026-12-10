@@ -1,0 +1,289 @@
+// Mr. Morris's Game Studio: the teacher dashboard. Inbox (questions and update requests),
+// students and their games, assignments with feedback, messages, and class settings.
+(function () {
+  'use strict';
+  const ACC = window.GS_ACCOUNT;
+  const $ = s => document.querySelector(s);
+  function h(tag, attrs) {
+    const el = document.createElement(tag);
+    if (attrs) for (const k in attrs) {
+      const v = attrs[k];
+      if (v == null || v === false) continue;
+      if (k === 'class') el.className = v;
+      else if (k === 'value') el.value = v;
+      else if (k === 'checked') el.checked = !!v;
+      else if (k === 'style' && typeof v === 'object') Object.assign(el.style, v);
+      else if (k.startsWith('on') && typeof v === 'function') el.addEventListener(k.slice(2).toLowerCase(), v);
+      else el.setAttribute(k, v === true ? '' : v);
+    }
+    for (let i = 2; i < arguments.length; i++) add(el, arguments[i]);
+    return el;
+  }
+  function add(el, c) { if (c == null || c === false) return; if (Array.isArray(c)) c.forEach(x => add(el, x)); else el.append(c.nodeType ? c : document.createTextNode(String(c))); }
+  const when = t => t ? new Date(t).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : '—';
+  const TEMPLATES = [['platformer', '🏃 Jump and Run'], ['maze', '💎 Gem Maze'], ['shooter', '🚀 Space Blaster'], ['clicker', '🦇 Bat Clicker'], ['blank', '⬜ Empty game']];
+  const KIND = { question: '❓ Question', update: '🛠️ Help with game', answer: '💬 Answer', message: '✉️ Message', assignment: '📋 Assignment', feedback: '⭐ Feedback' };
+
+  let modalRoot = document.getElementById('modals');
+  if (!modalRoot) { modalRoot = h('div', { id: 'modals' }); document.body.append(modalRoot); }
+  function dialog(title, body, buttons, opts) {
+    opts = opts || {};
+    const back = h('div', { class: 'modal-back' });
+    const foot = buttons && buttons.length ? h('footer', null) : null;
+    const box = h('div', { class: 'modal' + (opts.wide ? ' wide' : '') + (opts.narrow ? ' narrow' : ''), role: 'dialog', 'aria-modal': 'true', 'aria-label': title },
+      h('header', null, h('h2', null, title), opts.noClose ? null : h('button', { class: 'icon-btn', title: 'Close', onclick: () => api.close() }, '✕')),
+      h('div', { class: 'body' }, body), foot);
+    const api = { close() { back.remove(); } };
+    (buttons || []).forEach(b => foot.append(h('button', { class: 'btn ' + (b.cls || ''), onclick: async () => { if (b.onclick && (await b.onclick()) === false) return; api.close(); } }, b.label)));
+    back.addEventListener('pointerdown', e => { if (e.target === back && !opts.noClose) api.close(); });
+    back.append(box); modalRoot.append(back);
+    setTimeout(() => { const f = box.querySelector('.body input, .body select, .body textarea'); if (f && !box.contains(document.activeElement)) f.focus(); }, 30);
+    return api;
+  }
+  function toast(text) {
+    document.querySelectorAll('.toast').forEach(x => x.remove());
+    const t = h('div', { class: 'toast', role: 'status' }, text);
+    document.body.append(t);
+    setTimeout(() => t.classList.add('out'), 3200);
+    setTimeout(() => t.remove(), 3800);
+  }
+  function alertBox(text) { dialog('Hmm…', h('p', null, text), [{ label: 'OK', cls: 'go' }], { narrow: true }); }
+  function confirmBox(text, yes, fn) { dialog('Are you sure?', h('p', null, text), [{ label: 'Cancel', cls: 'alt' }, { label: yes || 'Yes', cls: 'bad', onclick: fn }], { narrow: true }); }
+  async function call(path, opts) {
+    try { return await ACC.api(path, opts); }
+    catch (e) { if (e.signedOut || e.status === 403) { signIn(); throw e; } alertBox(e.message); throw e; }
+  }
+
+  // ---------- sign in ----------
+  function signIn() {
+    $('#dash').innerHTML = '';
+    const pw = h('input', { type: 'password', autocomplete: 'current-password', style: { width: '100%' } });
+    const err = h('p', { style: { color: 'var(--bad)', fontWeight: '700' } });
+    const go = async () => {
+      err.textContent = '';
+      try { await ACC.teacherLogin(pw.value); location.reload(); } catch (e) { err.textContent = '⚠ ' + e.message; }
+    };
+    pw.addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
+    $('#dash').append(h('div', { class: 'card signin', style: { marginTop: '40px' } },
+      h('img', { src: 'img/logo.png', alt: "Mr. Morris's Game Studio", class: 'welcome-logo' }),
+      h('h2', null, '🧑‍🏫 Sign in as Mr. Morris'), h('label', { class: 'field' }, h('span', null, 'Teacher password'), pw), err,
+      h('button', { class: 'btn go', onclick: go }, 'Sign in')));
+    setTimeout(() => pw.focus(), 30);
+  }
+
+  // ---------- layout ----------
+  const TABS = [['inbox', '📥 Inbox'], ['students', '👥 Students & games'], ['assignments', '📋 Assignments'], ['messages', '✉️ Send a message'], ['settings', '⚙️ Class settings']];
+  let tab = (location.hash || '#inbox').slice(1), counts = {};
+  function render() {
+    if (!TABS.some(t => t[0] === tab)) tab = 'inbox';
+    const dash = $('#dash'); dash.innerHTML = '';
+    const nav = h('div', { class: 'dash-tabs' });
+    TABS.forEach(([k, l]) => nav.append(h('button', { class: k === tab ? 'on' : '', onclick: () => { tab = k; location.hash = k; render(); } }, l, k === 'inbox' && counts.open ? h('span', { class: 'badge' }, counts.open) : null)));
+    const main = h('div');
+    dash.append(nav, main);
+    ({ inbox, students, assignments, messages, settings })[tab](main);
+  }
+  const playLink = id => h('a', { class: 'btn sm alt', href: ACC.playURL(id), target: '_blank', rel: 'noopener', title: 'Play it in a new tab' }, '▶ Play');
+  const editLink = (id, label) => h('a', { class: 'btn sm go', href: ACC.editURL(id), target: '_blank', rel: 'noopener', title: 'Open it in the studio to look at it or fix it. Your changes save to the student\'s game.' }, label || '🛠️ Open & fix');
+
+  // ---------- inbox ----------
+  let inboxFilter = 'open';
+  async function inbox(el) {
+    const filters = h('div', { class: 'filters' });
+    [['open', 'Waiting for me'], ['answered', 'Answered'], ['done', 'Done'], ['all', 'Everything']].forEach(([k, l]) => filters.append(h('button', { class: 'btn sm ' + (k === inboxFilter ? 'go' : 'alt'), onclick: () => { inboxFilter = k; render(); } }, l)));
+    el.append(filters);
+    const list = h('div', null, h('p', { class: 'muted' }, 'Loading…'));
+    el.append(list);
+    const r = await call('/api/admin/notes');
+    const all = r.notes;
+    counts.open = all.filter(n => n.sender === 'student' && n.status === 'open').length;
+    const replies = {};
+    all.filter(n => n.reply_to).forEach(n => { (replies[n.reply_to] = replies[n.reply_to] || []).push(n); });
+    const asks = all.filter(n => n.sender === 'student' && (inboxFilter === 'all' || n.status === inboxFilter));
+    list.innerHTML = '';
+    if (!asks.length) list.append(h('div', { class: 'card empty' }, inboxFilter === 'open' ? '🎉 Nothing waiting. Students\' questions and requests show up here.' : 'Nothing here.'));
+    asks.forEach(n => {
+      const card = h('div', { class: 'card' },
+        h('div', { class: 'row' }, h('b', null, n.student_name || n.student), h('span', { class: 'pill' }, KIND[n.kind] || n.kind), h('span', { class: 'pill ' + n.status }, n.status), h('span', { class: 'grow' }), h('small', { class: 'muted' }, when(n.created_at))),
+        h('div', { class: 'note-text' }, n.text));
+      if (n.game_id) card.append(h('div', { class: 'row', style: { marginBottom: '8px' } }, h('span', null, '🎮 ' + (n.game_title || 'Their game')), playLink(n.game_id), editLink(n.game_id)));
+      (replies[n.id] || []).slice().reverse().forEach(rp => card.append(h('div', { class: 'bubble them', style: { maxWidth: '100%', marginBottom: '6px' } }, h('span', { class: 'tag' }, 'You · ' + when(rp.created_at)), h('div', null, rp.text))));
+      const ta = h('textarea', { rows: 3, placeholder: n.kind === 'update' ? 'Like: I fixed it! Your coins were on the wrong layer. Open your game to see.' : 'Your answer…' });
+      const send = async done => {
+        if (!ta.value.trim()) { ta.focus(); return; }
+        await call('/api/admin/notes', { method: 'POST', body: { student: n.student, text: ta.value.trim(), kind: 'answer', reply_to: n.id, done, game_id: n.game_id } });
+        toast('Sent to ' + (n.student_name || n.student)); render();
+      };
+      card.append(ta, h('div', { class: 'row', style: { marginTop: '6px' } },
+        h('button', { class: 'btn sm go', onclick: () => send(false) }, '📨 Send answer'),
+        h('button', { class: 'btn sm alt', onclick: () => send(true) }, '📨 Send and mark done'),
+        h('span', { class: 'grow' }),
+        n.status !== 'done' ? h('button', { class: 'btn sm ghost', onclick: async () => { await call('/api/admin/notes/' + n.id, { method: 'PATCH', body: { status: 'done' } }); render(); } }, '✓ Mark done') : h('button', { class: 'btn sm ghost', onclick: async () => { await call('/api/admin/notes/' + n.id, { method: 'PATCH', body: { status: 'open' } }); render(); } }, '↺ Reopen'),
+        h('button', { class: 'btn sm ghost', title: 'Delete', onclick: () => confirmBox('Delete this message?', 'Delete', async () => { await call('/api/admin/notes/' + n.id, { method: 'DELETE' }); render(); }) }, '🗑')));
+      list.append(card);
+    });
+    const badge = document.querySelector('.dash-tabs button .badge');
+    if (badge) badge.textContent = counts.open;
+  }
+
+  // ---------- students ----------
+  async function students(el) {
+    const name = h('input', { type: 'text', placeholder: 'Name, like Ava M.', maxlength: 30 });
+    const pin = h('input', { type: 'text', placeholder: 'PIN (4 to 8 numbers)', maxlength: 8, inputmode: 'numeric' });
+    el.append(h('div', { class: 'card' }, h('h3', null, '➕ Add a student'), h('p', { class: 'muted' }, 'Students can also make their own account with the class code (see ⚙️ Class settings).'),
+      h('div', { class: 'row' }, name, pin, h('button', { class: 'btn sm go', onclick: async () => { await call('/api/admin/students', { method: 'POST', body: { name: name.value, pin: pin.value } }); toast('Added ' + name.value); render(); } }, 'Add'))));
+    const wrap = h('div', null, h('p', { class: 'muted' }, 'Loading…'));
+    el.append(wrap);
+    const [sr, gr] = await Promise.all([call('/api/admin/students'), call('/api/games?owner=all')]);
+    const byOwner = {};
+    gr.games.forEach(g => { (byOwner[g.owner] = byOwner[g.owner] || []).push(g); });
+    wrap.innerHTML = '';
+    if (!sr.students.length) wrap.append(h('div', { class: 'card empty' }, 'No students yet. Give them the class code, or add them above.'));
+    sr.students.forEach(s => {
+      const games = byOwner[s.key] || [];
+      const card = h('div', { class: 'card' },
+        h('div', { class: 'row' }, h('h3', { style: { margin: 0 } }, s.name), s.status === 'blocked' ? h('span', { class: 'pill blocked' }, 'blocked') : null,
+          s.open_notes ? h('span', { class: 'pill open' }, s.open_notes + ' waiting') : null, h('span', { class: 'grow' }),
+          h('small', { class: 'muted' }, 'Last signed in ' + when(s.last_seen))),
+        h('div', { class: 'row', style: { margin: '8px 0' } },
+          h('button', { class: 'btn sm alt', onclick: () => messageDialog(s.key, s.name) }, '✉️ Message'),
+          h('button', { class: 'btn sm alt', onclick: () => {
+            const inp = h('input', { type: 'text', maxlength: 8, inputmode: 'numeric', placeholder: '4 to 8 numbers' });
+            dialog('New PIN for ' + s.name, h('label', { class: 'field' }, h('span', null, 'New PIN'), inp), [{ label: 'Cancel', cls: 'alt' }, { label: 'Set PIN', cls: 'go', onclick: async () => { try { await call('/api/admin/students/' + encodeURIComponent(s.key), { method: 'PATCH', body: { pin: inp.value } }); } catch (e) { return false; } toast('New PIN set for ' + s.name); } }], { narrow: true });
+          } }, '🔑 New PIN'),
+          h('button', { class: 'btn sm alt', onclick: async () => { await call('/api/admin/students/' + encodeURIComponent(s.key), { method: 'PATCH', body: { status: s.status === 'blocked' ? 'active' : 'blocked' } }); render(); } }, s.status === 'blocked' ? '✓ Unblock' : '⛔ Block'),
+          h('button', { class: 'btn sm ghost', onclick: () => confirmBox('Delete ' + s.name + ' and ALL their games and messages? This cannot be undone.', 'Delete forever', async () => { await call('/api/admin/students/' + encodeURIComponent(s.key), { method: 'DELETE' }); render(); }) }, '🗑 Delete')));
+      if (!games.length) card.append(h('p', { class: 'muted' }, 'No games yet.'));
+      else {
+        const tb = h('table', { class: 'list' }, h('tr', null, h('th', null, 'Game'), h('th', null, 'Last changed'), h('th', null, '')));
+        games.forEach(g => tb.append(h('tr', null, h('td', null, g.title, g.assignment_id ? ' 📋' : ''), h('td', null, when(g.updated_at), g.updated_by === 'teacher' ? h('small', { class: 'muted' }, ' (by you)') : null),
+          h('td', null, h('div', { class: 'row' }, playLink(g.id), editLink(g.id), h('button', { class: 'btn sm ghost', title: 'Make a copy in your own games', onclick: async () => { await call('/api/games/' + g.id + '/copy', { method: 'POST', body: { title: g.title + ' (' + s.name + ')' } }); toast('Copied to your games'); } }, '📄 Copy to mine'))))));
+        card.append(tb);
+      }
+      wrap.append(card);
+    });
+    const mine = byOwner.teacher || [];
+    wrap.append(h('div', { class: 'card' }, h('h3', null, '🧑‍🏫 Your own games'), h('p', { class: 'muted' }, 'Make example games and starter games for assignments in the studio. They show up here.'),
+      mine.length ? h('table', { class: 'list' }, mine.map(g => h('tr', null, h('td', null, g.title), h('td', null, when(g.updated_at)), h('td', null, h('div', { class: 'row' }, playLink(g.id), editLink(g.id, '✏️ Open'),
+        h('button', { class: 'btn sm ghost', onclick: () => giveDialog(g, sr.students) }, '🎁 Give a copy')))))) : h('p', { class: 'muted' }, 'None yet.'),
+      h('a', { class: 'btn sm go', href: 'index.html', target: '_blank', rel: 'noopener' }, '➕ Make a game in the studio')));
+  }
+  function giveDialog(g, list) {
+    const sel = h('select', null, h('option', { value: '*' }, 'Everyone in the class'), list.map(s => h('option', { value: s.key }, s.name)));
+    dialog('Give a copy of "' + g.title + '"', h('label', { class: 'field' }, h('span', null, 'To'), sel), [{ label: 'Cancel', cls: 'alt' }, { label: 'Give it', cls: 'go', onclick: async () => {
+      const to = sel.value === '*' ? list.map(s => s.key) : [sel.value];
+      for (const k of to) await call('/api/games/' + g.id + '/copy', { method: 'POST', body: { to: k, title: g.title } });
+      toast('Copied to ' + (to.length === 1 ? '1 student' : to.length + ' students'));
+    } }], { narrow: true });
+  }
+  function messageDialog(student, name, gameId) {
+    const ta = h('textarea', { rows: 5, placeholder: 'Your message…' });
+    dialog('✉️ Message ' + name, ta, [{ label: 'Cancel', cls: 'alt' }, { label: 'Send', cls: 'go', onclick: async () => {
+      if (!ta.value.trim()) return false;
+      await call('/api/admin/notes', { method: 'POST', body: { student, text: ta.value.trim(), kind: 'message', game_id: gameId || null } });
+      toast('Sent to ' + name);
+    } }], { narrow: true });
+  }
+
+  // ---------- assignments ----------
+  async function assignments(el) {
+    el.append(h('div', { class: 'row', style: { marginBottom: '10px' } }, h('button', { class: 'btn go', onclick: () => assignmentDialog() }, '➕ New assignment')));
+    const wrap = h('div', null, h('p', { class: 'muted' }, 'Loading…'));
+    el.append(wrap);
+    const r = await call('/api/admin/assignments');
+    wrap.innerHTML = '';
+    if (!r.assignments.length) wrap.append(h('div', { class: 'card empty' }, 'No assignments yet. Make one, and every student sees it under ✉️ Mr. Morris ▸ Assignments.'));
+    r.assignments.forEach(a => wrap.append(h('div', { class: 'card' },
+      h('div', { class: 'row' }, h('h3', { style: { margin: 0 } }, '📋 ' + a.title), h('span', { class: 'pill ' + (a.status === 'open' ? 'answered' : a.status === 'closed' ? 'done' : '') }, a.status), a.due ? h('span', { class: 'muted' }, 'Due ' + a.due) : null, h('span', { class: 'grow' }),
+        h('span', { class: 'muted' }, a.started + ' started · ' + a.turned_in + ' of ' + r.students + ' turned in')),
+      h('div', { class: 'note-text muted' }, a.details || ''),
+      h('div', { class: 'muted' }, 'Starts from: ' + (a.starter_title ? '🎮 ' + a.starter_title : (TEMPLATES.find(t => t[0] === a.template) || [0, 'Empty game'])[1])),
+      h('div', { class: 'row', style: { marginTop: '8px' } },
+        h('button', { class: 'btn sm go', onclick: () => workDialog(a) }, '👀 See work & give feedback'),
+        h('button', { class: 'btn sm alt', onclick: () => assignmentDialog(a) }, '✏️ Edit'),
+        h('button', { class: 'btn sm alt', onclick: async () => { await call('/api/admin/assignments/' + a.id, { method: 'PATCH', body: { status: a.status === 'open' ? 'closed' : 'open' } }); render(); } }, a.status === 'open' ? '🔒 Close it' : '🔓 Open it'),
+        h('button', { class: 'btn sm ghost', onclick: () => confirmBox('Delete "' + a.title + '"? Students keep their games.', 'Delete', async () => { await call('/api/admin/assignments/' + a.id, { method: 'DELETE' }); render(); }) }, '🗑')))));
+  }
+  async function assignmentDialog(a) {
+    const mine = await call('/api/games');
+    const title = h('input', { type: 'text', value: a ? a.title : '', placeholder: 'Like: Make a maze with 3 levels', maxlength: 100, style: { width: '100%' } });
+    const details = h('textarea', { rows: 6, placeholder: 'What should they do? Like:\n1. Add a second level\n2. Give the enemy the Wanders power\n3. Add a Score counter' }); details.value = a ? a.details || '' : '';
+    const due = h('input', { type: 'date', value: a && a.due ? a.due : '' });
+    const start = h('select', null,
+      h('optgroup', { label: 'A starter game' }, TEMPLATES.map(([k, l]) => h('option', { value: 't:' + k }, l))),
+      mine.games.length ? h('optgroup', { label: 'One of my games (each student gets a copy)' }, mine.games.map(g => h('option', { value: 'g:' + g.id }, '🎮 ' + g.title))) : null);
+    start.value = a ? (a.starter_game ? 'g:' + a.starter_game : 't:' + (a.template || 'blank')) : 't:platformer';
+    const announce = h('input', { type: 'checkbox', checked: true });
+    const body = h('div', null, h('label', { class: 'field' }, h('span', null, 'Title'), title), h('label', { class: 'field' }, h('span', null, 'What to do'), details),
+      h('div', { class: 'row' }, h('label', { class: 'field' }, h('span', null, 'Due (optional)'), due), h('label', { class: 'field' }, h('span', null, 'Students start from'), start)),
+      a ? null : h('label', { class: 'check' }, announce, 'Send the class a message about it'));
+    dialog(a ? 'Edit assignment' : '➕ New assignment', body, [{ label: 'Cancel', cls: 'alt' }, { label: a ? 'Save' : 'Give it to the class', cls: 'go', onclick: async () => {
+      if (!title.value.trim()) { title.focus(); return false; }
+      const v = start.value, b = { title: title.value, details: details.value, due: due.value, template: v.startsWith('t:') ? v.slice(2) : null, starter_game: v.startsWith('g:') ? v.slice(2) : null };
+      try {
+        if (a) await call('/api/admin/assignments/' + a.id, { method: 'PATCH', body: b });
+        else await call('/api/admin/assignments', { method: 'POST', body: Object.assign(b, { announce: announce.checked }) });
+      } catch (e) { return false; }
+      toast(a ? 'Saved' : 'Assignment sent to the class'); render();
+    } }], { wide: true });
+  }
+  async function workDialog(a) {
+    const r = await call('/api/admin/assignments/' + a.id + '/work');
+    const tb = h('table', { class: 'list' }, h('tr', null, h('th', null, 'Student'), h('th', null, 'Game'), h('th', null, 'Turned in'), h('th', null, 'Feedback & grade')));
+    r.work.forEach(w => {
+      const game = w.submitted_game || w.started_game;
+      const fb = h('textarea', { rows: 2, placeholder: 'Feedback…' }); fb.value = w.feedback || '';
+      const grade = h('input', { type: 'text', value: w.grade || '', placeholder: 'Grade', maxlength: 20, style: { width: '80px' } });
+      tb.append(h('tr', null, h('td', null, h('b', null, w.name)),
+        h('td', null, game ? h('div', { class: 'row' }, playLink(game), editLink(game)) : h('span', { class: 'muted' }, 'Not started'), w.last_edit ? h('div', null, h('small', { class: 'muted' }, 'Last changed ' + when(w.last_edit))) : null),
+        h('td', null, w.submitted_at ? '✓ ' + when(w.submitted_at) : h('span', { class: 'muted' }, '—')),
+        h('td', null, w.submitted_at ? h('div', null, fb, h('div', { class: 'row' }, grade, h('button', { class: 'btn sm go', onclick: async () => {
+          await call('/api/admin/assignments/' + a.id + '/feedback', { method: 'POST', body: { student: w.key, feedback: fb.value, grade: grade.value } });
+          toast('Feedback sent to ' + w.name);
+        } }, 'Send'))) : h('button', { class: 'btn sm ghost', onclick: () => messageDialog(w.key, w.name, game) }, '✉️ Nudge'))));
+    });
+    dialog('📋 ' + a.title, r.work.length ? tb : h('p', null, 'No students yet.'), [], { wide: true });
+  }
+
+  // ---------- messages ----------
+  async function messages(el) {
+    const r = await call('/api/admin/students');
+    const to = h('select', null, h('option', { value: '*' }, '📣 The whole class'), r.students.map(s => h('option', { value: s.key }, s.name)));
+    const ta = h('textarea', { rows: 6, placeholder: 'Like: Great work today! Remember: every game needs a way to win and a way to lose.' });
+    el.append(h('div', { class: 'card' }, h('h3', null, '✉️ Send a message'), h('p', { class: 'muted' }, 'Students see it under ✉️ Mr. Morris with a red number until they read it. For assignments, use the 📋 Assignments tab.'),
+      h('label', { class: 'field' }, h('span', null, 'To'), to), ta,
+      h('button', { class: 'btn go', style: { marginTop: '8px' }, onclick: async () => {
+        if (!ta.value.trim()) { ta.focus(); return; }
+        await call('/api/admin/notes', { method: 'POST', body: { student: to.value, text: ta.value.trim(), kind: 'message' } });
+        toast('Sent'); ta.value = ''; render();
+      } }, '📨 Send')));
+    const n = await call('/api/admin/notes');
+    const sent = n.notes.filter(x => x.sender === 'teacher').slice(0, 40);
+    el.append(h('div', { class: 'card' }, h('h3', null, 'What you sent lately'), sent.length ? h('table', { class: 'list' }, sent.map(x => h('tr', null, h('td', null, x.student === '*' ? '📣 Class' : (x.student_name || x.student)), h('td', null, h('span', { class: 'pill' }, KIND[x.kind] || x.kind)), h('td', { class: 'note-text' }, x.text), h('td', null, h('small', { class: 'muted' }, when(x.created_at))),
+      h('td', null, h('button', { class: 'btn sm ghost', title: 'Delete', onclick: () => confirmBox('Delete this message? Students will not see it any more.', 'Delete', async () => { await call('/api/admin/notes/' + x.id, { method: 'DELETE' }); render(); }) }, '🗑'))))) : h('p', { class: 'muted' }, 'Nothing yet.')));
+  }
+
+  // ---------- settings ----------
+  async function settings(el) {
+    const r = await call('/api/admin/settings'), s = r.settings;
+    const code = h('input', { type: 'text', value: s.join_code, maxlength: 30, style: { textTransform: 'uppercase' } });
+    const ann = h('textarea', { rows: 3, placeholder: 'Shows at the top of the studio for every student (leave empty for none).' }); ann.value = s.announcement || '';
+    const pw = h('input', { type: 'password', autocomplete: 'new-password', placeholder: 'At least 8 characters' });
+    const save = async (b, msg) => { await call('/api/admin/settings', { method: 'PUT', body: b }); toast(msg); render(); };
+    el.append(
+      h('div', { class: 'card' }, h('h3', null, '🔑 Class code'), h('p', { class: 'muted' }, 'Students use this to make their account. Show it on the board. Change it to stop new accounts.'),
+        h('div', { class: 'big-code' }, s.join_code),
+        h('p', { class: 'muted' }, 'Studio link: ' + new URL('index.html', location.href).href),
+        h('div', { class: 'row' }, code, h('button', { class: 'btn sm go', onclick: () => save({ join_code: code.value }, 'Class code changed') }, 'Save code'), h('button', { class: 'btn sm alt', onclick: () => save({ new_join_code: true }, 'New class code made') }, '🎲 Make a new random code'))),
+      h('div', { class: 'card' }, h('h3', null, '📣 Announcement'), ann, h('div', { class: 'row', style: { marginTop: '6px' } }, h('button', { class: 'btn sm go', onclick: () => save({ announcement: ann.value }, 'Announcement saved') }, 'Save announcement'), h('button', { class: 'btn sm ghost', onclick: () => save({ announcement: '' }, 'Announcement removed') }, 'Remove it'))),
+      h('div', { class: 'card' }, h('h3', null, '🔒 Teacher password'), h('p', { class: 'muted' }, s.custom_password ? 'You set your own password.' : 'You are using the starting password. You can change it here.'),
+        h('div', { class: 'row' }, pw, h('button', { class: 'btn sm go', onclick: () => { if (pw.value.length < 8) { alertBox('Use at least 8 characters.'); return; } save({ password: pw.value }, 'Password changed'); } }, 'Change password'))));
+  }
+
+  // ---------- start ----------
+  $('#signOut').addEventListener('click', () => { ACC.signOut(); location.reload(); });
+  if (!ACC.isTeacher()) { signIn(); return; }
+  render();
+  async function poll() { try { const me = await ACC.meInfo(); counts.open = me.unread; const b = document.querySelector('.dash-tabs button'); if (b) { const old = b.querySelector('.badge'); if (old) old.remove(); if (me.unread) b.append(h('span', { class: 'badge' }, me.unread)); } } catch (e) { /* ignore */ } }
+  poll(); setInterval(poll, 60000);
+})();

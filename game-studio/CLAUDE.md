@@ -4,7 +4,7 @@ A GDevelop-style game maker for a high school class (separate from AI Studio: it
 
 ## Plan
 1. **Stage 1 (done):** editor + player, games saved in the browser (localStorage `mmgs.*`), download as a playable .html or a project file.
-2. **Stage 2:** class-code sign-in with its own PINs, projects saved on a server (its own Cloudflare Worker + D1, not the AI Studio Worker), teacher dashboard to open, run and fix any student's game.
+2. **Stage 2 (done):** class-code sign-in with its own PINs, games saved on its own server, teacher dashboard (`teacher.html`) to open, run and fix any student's game, questions / update requests / messages / assignments with feedback, a big How-to (`help.html`). Also: keep a thing on every level, moving backgrounds and video, sounds and music, ~48 powers, recipes, touch controls.
 3. **Stage 3:** the Showroom: one link with a code where students play each other's games (sandboxed), challenges and voting.
 4. **Stage 4:** extras (Claude helper that writes rules, Windows/Android export).
 
@@ -21,3 +21,11 @@ Things (objects), Powers (behaviors), Rules with WHEN/DO (events: conditions/act
 - `js/editor.js`: the editor UI. Rules reference things and levels by id (renames are safe); counters by name (renames update rules).
 - Play runs in an `<iframe sandbox="allow-scripts">` (no same-origin) built from the three runtime files fetched as text plus the project JSON; the same HTML is the "Download playable game" file. The frame posts `{mmgs:'error'}` and `{mmgs:'esc'}` to the editor.
 - Bump the `?v=` cache busters in `index.html` (and `VER` in editor.js) on every change.
+
+## Server (stage 2)
+- `worker/`: Cloudflare Worker **game-studio** (https://game-studio.macknmorris.workers.dev), D1 database **game-studio**, KV namespace **game-studio-media** (background videos, up to 10 MB; R2 is not enabled on the account). Nothing is shared with AI Studio. Deploy with `npx wrangler deploy` from `worker/`; schema in `schema.sql`.
+- Secrets (never commit): `SESSION_SECRET`, `TEACHER_PASSWORD` (the starting password; the teacher can change it in ⚙️ Class settings, stored hashed in `settings`).
+- Games are stored as JSON without pictures and sounds; each picture/sound is its own `game_assets` row (D1 rows max out near 2 MB). The client (`js/account.js`) sends only assets whose fingerprint changed. PUT sends `base` (the `updated_at` it loaded); a mismatch is a 409 and the editor offers "Open the newest copy" or "Keep mine".
+- Student keys are `s:<slug of name>`; the teacher's key is `teacher`. Tokens are HMAC-signed and last 14 days.
+- Local testing: `cd worker && npm install && npm run db:init:local && npm run dev` (port 8788, teacher password `test-teacher-pass`), then open the studio with `?api=http://localhost:8788` (`?api=default` goes back).
+- Editor cloud mode: `cloud` is set when the open game lives on the server; `save()` then debounces to `cloudSave()`. `index.html?game=ID` opens a server game, `&play=1` plays it.

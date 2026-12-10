@@ -41,7 +41,7 @@ kbd { font-family: var(--code); font-size: .8em; background: #fff; border: 1px s
 .icon-btn.danger:hover { background: var(--bad-l); color: var(--bad) }
 
 /* forms */
-input[type=text], input[type=number], input:not([type]), select, textarea { font: inherit; border: 1.5px solid var(--line); border-radius: 7px; padding: 4px 7px; background: #fff; color: var(--ink); min-width: 0 }
+input[type=text], input[type=number], input[type=password], input[type=search], input[type=date], input:not([type]), select, textarea { font: inherit; border: 1.5px solid var(--line); border-radius: 7px; padding: 4px 7px; background: #fff; color: var(--ink); min-width: 0 }
 input:focus, select:focus, textarea:focus { border-color: var(--brand); outline: none }
 input[type=number] { width: 76px }
 input[type=color] { width: 40px; height: 28px; padding: 0 2px; border: 1.5px solid var(--line); border-radius: 6px; background: #fff; cursor: pointer }
@@ -309,3 +309,39 @@ pre.code .c { color: #8f8bb0; font-style: italic } pre.code .s { color: #ffd37a 
 .big-btn small { color: var(--muted) }
 .import-wrap { background: repeating-conic-gradient(#e9e7f3 0% 25%, #fff 0% 50%) 0 0 / 14px 14px; border-radius: 10px; padding: 10px; text-align: center; margin-bottom: 6px }
 .import-preview { max-width: 100% }
+
+/* ---- round 3: backgrounds, sounds, accounts, mail ---- */
+.icon-btn.tick { font-size: .85rem }
+.bg-dialog { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start }
+.bg-preview { width: 100%; height: auto; border-radius: 10px; box-shadow: 0 2px 10px rgba(20,10,60,.2); display: block; margin-bottom: 6px; background: #000 }
+.bg-left .row { margin: 6px 0 10px }
+.layer-list { display: flex; flex-direction: column; gap: 8px; max-height: 62vh; overflow: auto; padding-right: 4px }
+.layer-card { border: 1.5px solid var(--line); border-radius: 10px; padding: 8px 10px; background: #fbfaff }
+.layer-head { display: flex; align-items: center; gap: 4px; margin-bottom: 6px }
+.layer-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 10px }
+.layer-grid .field input[type=number], .layer-grid .field select { width: 100% }
+.layer-grid .check { grid-column: 1 / -1 }
+@media (max-width: 900px) { .bg-dialog { grid-template-columns: 1fr } }
+.account { display: flex; align-items: center; gap: 6px }
+.account .who { color: #d9d3ff; font-weight: 700; font-size: .88rem }
+.badge { background: #ff4d6d; color: #fff; border-radius: 99px; font-size: .72rem; font-weight: 800; padding: 1px 6px; margin-left: 4px }
+.teacher-bar { background: #ffc915; color: #1a0f3d; font-weight: 700; padding: 6px 14px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap }
+.teacher-bar .btn { margin-left: auto }
+.mail { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 14px; min-height: 380px }
+.mail-nav { display: flex; flex-direction: column; gap: 4px }
+.mail-nav button { font: inherit; font-weight: 700; text-align: left; border: 1.5px solid var(--line); background: #fff; border-radius: 9px; padding: 7px 10px; cursor: pointer }
+.mail-nav button.on { background: var(--brand); color: #fff; border-color: var(--brand) }
+.thread { display: flex; flex-direction: column; gap: 8px; max-height: 52vh; overflow: auto; padding: 4px }
+.bubble { max-width: 85%; border-radius: 14px; padding: 8px 12px; white-space: pre-wrap; line-height: 1.4 }
+.bubble.me { align-self: flex-end; background: var(--brand-l); border: 1.5px solid #cfc2ff }
+.bubble.them { align-self: flex-start; background: #fff7d6; border: 1.5px solid #ffe08a }
+.bubble small { display: block; color: var(--muted); font-size: .72rem; margin-top: 3px }
+.bubble .tag { display: inline-block; font-size: .7rem; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; border-radius: 99px; padding: 1px 7px; margin-bottom: 3px; background: rgba(0,0,0,.07) }
+.assign { border: 1.5px solid var(--line); border-radius: 12px; padding: 10px 12px; margin-bottom: 10px; background: #fff }
+.assign h3 { margin: 0 0 4px }
+.assign .due { color: var(--do); font-weight: 700; font-size: .85rem }
+.signin { max-width: 420px; margin: 0 auto }
+.signin .choices { display: grid; gap: 8px; margin-top: 10px }
+.signin .choices .btn { justify-content: center; padding: 12px }
+.welcome-logo { display: block; max-width: 320px; width: 70%; margin: 0 auto 8px }
+.signin .field input { padding: 8px 10px; font-size: 1rem }
