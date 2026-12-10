@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Wildkin Outpost</title>
+<meta name="description" content="Run a forest ranger camp: grow crops, catch cute critters, power them up in the Charge Lab, evolve them and climb the Arena.">
+<meta name="theme-color" content="#1f4a55">
+<style>
+@font-face{font-family:'Fredoka';font-style:normal;font-weight:300 700;font-display:swap;src:url(fonts/fredoka-latin.woff2) format('woff2')}
+:root{--ink:#123038;--teal:#1f4a55;--teal2:#2a6a78;--cream:#fff8ea;--gold:#ffcf3a;--ok:#5ad86a;--bad:#ff5a5a;--font:'Fredoka','Trebuchet MS',system-ui,sans-serif}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#1a3a24;font-family:var(--font);color:#fff;user-select:none;-webkit-user-select:none;touch-action:none}
+canvas{display:block}
+#cv{position:fixed;inset:0;width:100%;height:100%}
+.hide{display:none!important}
+button{font:inherit;cursor:pointer;color:inherit;border:0;background:none}
+
+/* HUD */
+#hud{position:fixed;top:0;left:0;right:0;padding:calc(env(safe-area-inset-top) + 8px) 10px 0;display:flex;gap:6px;flex-wrap:wrap;align-items:center;pointer-events:none;z-index:5}
+.chip{pointer-events:auto;display:flex;align-items:center;gap:5px;background:linear-gradient(#ffe48a,#f2b632);color:#5a3200;font-weight:700;font-size:15px;padding:3px 11px 3px 6px;border-radius:99px;box-shadow:0 2px 0 #b07a12,0 3px 8px rgba(0,0,0,.25);border:2px solid #fff3c0}
+.chip.blue{background:linear-gradient(#bfe8ff,#5ab4f0);color:#0a3050;box-shadow:0 2px 0 #2a7ab0,0 3px 8px rgba(0,0,0,.25);border-color:#e8f6ff}
+.chip.green{background:linear-gradient(#c8f7a8,#6ccc4a);color:#14400a;box-shadow:0 2px 0 #3a8a2a,0 3px 8px rgba(0,0,0,.25);border-color:#ecffe0}
+.chip.purple{background:linear-gradient(#e8d4ff,#a87af0);color:#2a1050;box-shadow:0 2px 0 #6a4ab0,0 3px 8px rgba(0,0,0,.25);border-color:#f4ecff}
+.chip .ic{font-size:16px}
+#goal{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 84px);max-width:min(92vw,480px);background:rgba(18,48,56,.88);border:2px solid rgba(255,255,255,.35);border-radius:14px;padding:7px 14px;font-size:14px;text-align:center;z-index:5;pointer-events:none;line-height:1.3}
+#goal b{color:var(--gold)}
+#zoneTag{font-size:12px;background:rgba(0,0,0,.4);padding:3px 9px;border-radius:99px;font-weight:600}
+
+/* bottom bar */
+#bar{position:fixed;left:0;right:0;bottom:0;padding:8px 8px calc(env(safe-area-inset-bottom) + 8px);display:flex;justify-content:center;gap:7px;z-index:5;pointer-events:none}
+#bar button{pointer-events:auto;width:66px;height:62px;border-radius:16px;background:linear-gradient(#2f6a78,#1f4a55);border:2px solid rgba(255,255,255,.35);box-shadow:0 3px 0 #0f2a30,0 4px 10px rgba(0,0,0,.35);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:12px;font-weight:600;position:relative}
+#bar button .ic{font-size:24px;line-height:1.1}
+#bar button:active{transform:translateY(2px);box-shadow:0 1px 0 #0f2a30}
+.dot{position:absolute;top:-5px;right:-5px;background:#ff4a4a;color:#fff;border-radius:99px;font-size:11px;min-width:18px;height:18px;line-height:18px;padding:0 4px;border:2px solid #fff}
+
+/* toast */
+#toasts{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 86px);display:flex;flex-direction:column;align-items:center;gap:6px;z-index:60;pointer-events:none}
+.toast{background:rgba(18,48,56,.95);border:2px solid #fff;border-radius:99px;padding:7px 16px;font-size:15px;font-weight:600;animation:pop .25s ease-out;white-space:nowrap;max-width:94vw;overflow:hidden;text-overflow:ellipsis}
+@keyframes pop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
+
+/* modal sheet */
+#modal{position:fixed;inset:0;background:rgba(5,20,15,.55);z-index:20;display:flex;align-items:flex-end;justify-content:center}
+#sheet{width:min(100%,560px);max-height:88vh;background:var(--cream);color:#2a2a2a;border-radius:22px 22px 0 0;display:flex;flex-direction:column;animation:up .22s ease-out;padding-bottom:env(safe-area-inset-bottom)}
+@media (min-height:700px) and (min-width:700px){#modal{align-items:center}#sheet{border-radius:22px;max-height:84vh}}
+@keyframes up{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
+#sheetHead{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;background:linear-gradient(#2f6a78,#1f4a55);color:#fff;border-radius:22px 22px 0 0}
+#sheetTitle{font-size:20px;font-weight:700}
+#sheetClose{width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.18);font-size:20px;font-weight:700}
+#sheetBody{overflow-y:auto;padding:14px 14px 18px;-webkit-overflow-scrolling:touch;touch-action:pan-y}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:10px 16px;border-radius:14px;font-weight:700;font-size:15px;background:linear-gradient(#ffe066,#f2b632);color:#5a3200;box-shadow:0 3px 0 #b07a12;border:2px solid #fff3c0}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 #b07a12}
+.btn.teal{background:linear-gradient(#3a8a98,#1f4a55);color:#fff;box-shadow:0 3px 0 #0f2a30;border-color:#7ac0cc}
+.btn.green{background:linear-gradient(#8ae86a,#3aaa3a);color:#0a3000;box-shadow:0 3px 0 #22701e;border-color:#d8ffc8}
+.btn.red{background:linear-gradient(#ff8a7a,#d83a3a);color:#fff;box-shadow:0 3px 0 #8a1a1a;border-color:#ffd0c8}
+.btn.small{padding:6px 11px;font-size:13px;border-radius:11px}
+.btn[disabled]{filter:grayscale(.8);opacity:.55;pointer-events:none}
+.row{display:flex;align-items:center;gap:10px}
+.list{display:flex;flex-direction:column;gap:8px}
+.card{background:#fff;border-radius:16px;padding:10px;box-shadow:0 2px 0 #e2d6bc,0 2px 8px rgba(0,0,0,.06);display:flex;align-items:center;gap:10px}
+.card.tap{cursor:pointer}
+.card.tap:active{transform:scale(.98)}
+.card .grow{flex:1;min-width:0}
+.nm{font-weight:700;font-size:16px}
+.sub{font-size:12.5px;color:#6a6458}
+.el{display:inline-block;font-size:11px;font-weight:700;color:#fff;padding:1px 7px;border-radius:99px;margin-left:4px;vertical-align:2px}
+.hpbar{height:8px;background:#e8e0d0;border-radius:99px;overflow:hidden;margin-top:4px}
+.hpbar i{display:block;height:100%;background:linear-gradient(90deg,#5ad86a,#8af06a);border-radius:99px}
+.hpbar.xp i{background:linear-gradient(90deg,#4ab0ff,#8ad8ff)}
+.hpbar.pw i{background:linear-gradient(90deg,#2ad8a8,#9affd8)}
+.sect{font-weight:700;color:#1f4a55;margin:14px 2px 6px;font-size:14px;text-transform:uppercase;letter-spacing:.06em}
+.sect:first-child{margin-top:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:8px}
+.dexcell{background:#fff;border-radius:14px;padding:6px;text-align:center;box-shadow:0 2px 0 #e2d6bc;font-size:12px;font-weight:600;position:relative}
+.dexcell .q{height:80px;display:flex;align-items:center;justify-content:center;font-size:38px;color:#c8bca8}
+.dexcell .mark{position:absolute;top:4px;right:6px}
+.statgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0}
+.stat{background:#fff;border-radius:12px;padding:6px;text-align:center;box-shadow:0 2px 0 #e2d6bc}
+.stat b{display:block;font-size:18px;color:#1f4a55}
+.stat span{font-size:11px;color:#7a7060;text-transform:uppercase}
+.moves{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.mv{border-radius:12px;padding:7px 9px;color:#fff;font-weight:700;font-size:13px;text-shadow:0 1px 1px rgba(0,0,0,.35)}
+.mv small{display:block;font-weight:500;opacity:.9;font-size:11px}
+.note{background:#eef8f0;border:2px dashed #9ad0a8;border-radius:14px;padding:9px 12px;font-size:13.5px;color:#2a5a3a;margin:8px 0}
+.price{font-weight:700;color:#8a5a00;white-space:nowrap}
+.pill{display:inline-block;background:#f0e6d0;border-radius:99px;padding:2px 9px;font-size:12px;font-weight:700;color:#6a5030}
+
+/* battle */
+#battle{position:fixed;inset:0;z-index:30;background:#000}
+#bcv{position:absolute;inset:0;width:100%;height:100%}
+#bui{position:absolute;left:0;right:0;bottom:0;padding:8px 8px calc(env(safe-area-inset-bottom) + 8px);background:linear-gradient(rgba(10,30,36,0),rgba(10,30,36,.92) 22%);}
+#bmsg{min-height:44px;background:rgba(255,255,255,.95);color:#1a2a2a;border-radius:14px;padding:8px 14px;font-size:16px;font-weight:600;margin:0 auto 8px;max-width:620px;display:flex;align-items:center;box-shadow:0 3px 0 rgba(0,0,0,.2)}
+#bmoves{display:grid;grid-template-columns:1fr 1fr;gap:7px;max-width:620px;margin:0 auto}
+#bmoves .mvb{border-radius:14px;padding:9px 10px;color:#fff;font-weight:700;font-size:15px;text-align:left;box-shadow:0 3px 0 rgba(0,0,0,.35);border:2px solid rgba(255,255,255,.45);text-shadow:0 1px 2px rgba(0,0,0,.4)}
+#bmoves .mvb small{display:block;font-size:11px;font-weight:500;opacity:.95}
+#bmoves .mvb:active{transform:translateY(2px)}
+#bact{display:flex;gap:7px;max-width:620px;margin:7px auto 0}
+#bact button{flex:1;padding:10px 6px;border-radius:14px;font-weight:700;font-size:14px;background:linear-gradient(#3a8a98,#1f4a55);border:2px solid rgba(255,255,255,.4);box-shadow:0 3px 0 #0f2a30}
+#bact button.orb{background:linear-gradient(#8ae86a,#2a9a4a);box-shadow:0 3px 0 #1a5a2a}
+#bact button[disabled],#bmoves button[disabled]{opacity:.45;pointer-events:none}
+
+/* title */
+#title{position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 30%,#5ab86a,#1f5a3a 70%,#123a24);text-align:center;padding:20px;overflow-y:auto}
+#title h1{font-size:clamp(38px,10vw,64px);margin:0;line-height:.95;color:#ffe066;text-shadow:0 4px 0 #b06a12,0 8px 18px rgba(0,0,0,.4);letter-spacing:.01em}
+#title h1 span{display:block;font-size:.55em;color:#fff;text-shadow:0 3px 0 #1f4a55}
+#title p{max-width:440px;font-size:15px;opacity:.95;line-height:1.4}
+#titleArt{width:min(92vw,420px);height:180px}
+#starters{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:10px 0}
+.starter{background:var(--cream);color:#2a2a2a;border-radius:18px;padding:6px 6px 10px;width:128px;box-shadow:0 4px 0 #b8a888;cursor:pointer;border:3px solid transparent}
+.starter.sel{border-color:var(--gold);transform:translateY(-4px)}
+.starter .nm{font-size:15px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:4px 2px 8px;touch-action:pan-x}
+.cchip{flex:0 0 auto;background:#fff;border-radius:14px;padding:3px;box-shadow:0 2px 0 #e2d6bc;border:3px solid transparent;text-align:center;font-size:11px;font-weight:700;width:76px}
+.cchip.sel{border-color:#2ad8a8}
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+
+<div id="hud" class="hide">
+  <div class="chip"><span class="ic">🪙</span><span id="hCoins">0</span></div>
+  <div class="chip green"><span class="ic">🟢</span><span id="hOrbs">0</span></div>
+  <div class="chip blue"><span class="ic">⚡</span><span id="hCells">0</span></div>
+  <div class="chip purple"><span class="ic">🏆</span><span id="hRank">Rookie</span></div>
+  <div id="zoneTag"></div>
+</div>
+<div id="goal" class="hide"></div>
+
+<div id="bar" class="hide">
+  <button id="bTeam"><span class="ic">🐾</span>Team</button>
+  <button id="bBag"><span class="ic">🎒</span>Bag</button>
+  <button id="bDex"><span class="ic">📖</span>Dex</button>
+  <button id="bQuest"><span class="ic">📋</span>Tasks<span class="dot hide" id="qDot">!</span></button>
+  <button id="bMenu"><span class="ic">⚙️</span>Menu</button>
+</div>
+<div id="toasts"></div>
+
+<div id="modal" class="hide">
+  <div id="sheet">
+    <div id="sheetHead"><div id="sheetTitle"></div><button id="sheetClose">✕</button></div>
+    <div id="sheetBody"></div>
+  </div>
+</div>
+
+<div id="battle" class="hide">
+  <canvas id="bcv"></canvas>
+  <div id="bui">
+    <div id="bmsg"></div>
+    <div id="bmoves"></div>
+    <div id="bact">
+      <button id="bSwap">🔄 Swap</button>
+      <button id="bOrb" class="orb">🟢 Snare</button>
+      <button id="bRun">🏃 Run</button>
+    </div>
+  </div>
+</div>
+
+<div id="title">
+  <canvas id="titleArt"></canvas>
+  <h1>Wildkin<span>Outpost</span></h1>
+  <p id="titleText">Run a forest ranger camp. Grow crops, catch cute critters, charge them up in the lab, evolve them and climb the Arena.</p>
+  <div id="titleBtns"></div>
+</div>
+
+<script src="js/data.js?v=1"></script>
+<script src="js/art.js?v=1"></script>
+<script src="js/world.js?v=1"></script>
+<script src="js/battle.js?v=1"></script>
+<script src="js/lab.js?v=1"></script>
+<script src="js/game.js?v=1"></script>
+</body>
+</html>
