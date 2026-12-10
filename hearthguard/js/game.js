@@ -1947,6 +1947,21 @@ updateCamera = function (dt) {
   }
   _updateCamera(dt);
 };
+// Android app: the phone's back button pauses, closes menus, then exits
+const capApp = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App;
+if (capApp) {
+  capApp.addListener('backButton', () => {
+    const vis = id => !$(id).classList.contains('hide');
+    if (mode === 'play') pauseGame();
+    else if (mode === 'paused') resumeGame();
+    else if (mode === 'choice') return;
+    else if (vis('end')) toMap();
+    else if (vis('perkScreen')) { if (backTo === 'select') renderLevels(); show(backTo); }
+    else if (vis('how') || vis('select')) show('title');
+    else capApp.exitApp();
+  });
+  capApp.addListener('appStateChange', st => { if (!st.isActive && mode === 'play') pauseGame(); });
+}
 if (/[?&]debug/.test(location.search)) window.__ff = { get S() { return S; }, hero, startLevel, chooseBuild, startWave, spawnEnemy };
 requestAnimationFrame(frame);
 })();
