@@ -639,23 +639,7 @@ function afterBattle(res) {
 
 // ---------- title / starter ----------
 function titleScreen() {
-  const tc = $('titleArt');
-  const tctx = tc.getContext('2d');
-  const dpr = Math.min(2, window.devicePixelRatio || 1);
-  const tw = tc.clientWidth || 380, th = 180;
-  tc.width = tw * dpr; tc.height = th * dpr;
-  let tt = 0, run = true;
-  (function anim() {
-    if (!run) return;
-    tt += 1 / 60;
-    tctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    tctx.clearRect(0, 0, tw, th);
-    const ts = Math.min(1, tw / 460);
-    drawCritter(tctx, 'bandleaf', tw * 0.17, th * 0.9, { s: 0.72 * ts, t: tt });
-    drawCritter(tctx, 'axolittle', tw * 0.83, th * 0.9, { s: 0.72 * ts, t: tt + 2, flip: true });
-    drawCritter(tctx, 'fangpaw', tw * 0.5, th * 0.97, { s: 0.85 * ts, t: tt + 1, stage: 2 });
-    requestAnimationFrame(anim);
-  })();
+  let run = true;
   const btns = $('titleBtns');
   const saved = load();
   const stop = () => { run = false; };

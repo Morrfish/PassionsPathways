@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Wildkin Outpost</title>
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="icon-256.png">
 <meta name="description" content="Run a forest ranger camp: grow crops, catch cute critters, power them up in the Charge Lab, evolve them and climb the Arena.">
 <meta name="theme-color" content="#1f4a55">
 <style>
@@ -100,11 +102,11 @@ button{font:inherit;cursor:pointer;color:inherit;border:0;background:none}
 #bact button[disabled],#bmoves button[disabled]{opacity:.45;pointer-events:none}
 
 /* title */
-#title{position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 30%,#5ab86a,#1f5a3a 70%,#123a24);text-align:center;padding:20px;overflow-y:auto}
+#title{position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 32%,#2c3a26,#141c14 65%,#0a0f0a);text-align:center;padding:20px;overflow-y:auto}
 #title h1{font-size:clamp(38px,10vw,64px);margin:0;line-height:.95;color:#ffe066;text-shadow:0 4px 0 #b06a12,0 8px 18px rgba(0,0,0,.4);letter-spacing:.01em}
 #title h1 span{display:block;font-size:.55em;color:#fff;text-shadow:0 3px 0 #1f4a55}
 #title p{max-width:440px;font-size:15px;opacity:.95;line-height:1.4}
-#titleArt{width:min(92vw,420px);height:180px}
+#logo{width:min(96vw,620px,calc(60vh * 1.5));height:auto;display:block;-webkit-mask-image:radial-gradient(ellipse 72% 72% at 50% 50%,#000 78%,transparent 100%);mask-image:radial-gradient(ellipse 72% 72% at 50% 50%,#000 78%,transparent 100%)}
 #starters{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:10px 0}
 .starter{background:var(--cream);color:#2a2a2a;border-radius:18px;padding:6px 6px 10px;width:128px;box-shadow:0 4px 0 #b8a888;cursor:pointer;border:3px solid transparent}
 .starter.sel{border-color:var(--gold);transform:translateY(-4px)}
@@ -156,17 +158,16 @@ button{font:inherit;cursor:pointer;color:inherit;border:0;background:none}
 </div>
 
 <div id="title">
-  <canvas id="titleArt"></canvas>
-  <h1>Wildkin<span>Outpost</span></h1>
+  <img id="logo" src="logo.jpg" alt="Wildkin Outpost">
   <p id="titleText">Run a forest ranger camp. Grow crops, catch cute critters, charge them up in the lab, evolve them and climb the Arena.</p>
   <div id="titleBtns"></div>
 </div>
 
-<script src="js/data.js?v=1"></script>
-<script src="js/art.js?v=1"></script>
-<script src="js/world.js?v=1"></script>
-<script src="js/battle.js?v=1"></script>
-<script src="js/lab.js?v=1"></script>
-<script src="js/game.js?v=1"></script>
+<script src="js/data.js?v=2"></script>
+<script src="js/art.js?v=2"></script>
+<script src="js/world.js?v=2"></script>
+<script src="js/battle.js?v=2"></script>
+<script src="js/lab.js?v=2"></script>
+<script src="js/game.js?v=2"></script>
 </body>
 </html>
