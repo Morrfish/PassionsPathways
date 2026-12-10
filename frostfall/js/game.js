@@ -9,7 +9,7 @@ const lerp = (a, b, t) => a + (b - a) * t;
 const rand = (a, b) => a + Math.random() * (b - a);
 
 /* ================= SAVE ================= */
-const SAVE_KEY = 'frostfall_keep_v1';
+const SAVE_KEY = 'frostfall_keep_v2';
 const save = Object.assign({ stars: {}, perks: {}, endlessBest: 0, mute: false }, (() => { try { return JSON.parse(localStorage.getItem(SAVE_KEY)) || {}; } catch (e) { return {}; } })());
 const writeSave = () => { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) {} };
 const perk = k => save.perks[k] || 0;
@@ -98,35 +98,46 @@ function canvasTex(w, h, draw, repeat) {
   if (repeat) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(repeat, repeat); }
   return t;
 }
-const groundTex = canvasTex(512, 512, (g, w, h) => {
-  g.fillStyle = '#ddd7f5'; g.fillRect(0, 0, w, h);
-  for (let i = 0; i < 160; i++) {
-    const x = Math.random() * w, y = Math.random() * h, r = rand(10, 60);
-    const gr = g.createRadialGradient(x, y, 0, x, y, r);
-    const c = Math.random() < 0.5 ? '255,255,255' : '190,180,235';
-    gr.addColorStop(0, `rgba(${c},0.35)`); gr.addColorStop(1, `rgba(${c},0)`);
-    g.fillStyle = gr;
-    for (const ox of [-w, 0, w]) for (const oy of [-h, 0, h]) { g.save(); g.translate(ox, oy); g.fillRect(x - r, y - r, r * 2, r * 2); g.restore(); }
-  }
-  for (let i = 0; i < 400; i++) { g.fillStyle = `rgba(255,255,255,${rand(0.4, 0.9)})`; g.fillRect(Math.random() * w, Math.random() * h, 1.5, 1.5); }
-}, 10);
-const pathTex = canvasTex(128, 256, (g, w, h) => {
-  for (let x = 0; x < w; x++) {
-    const e = Math.min(x, w - 1 - x) / (w * 0.28), a = clamp(e, 0, 1);
-    g.fillStyle = `rgba(176,142,138,${a * 0.95})`; g.fillRect(x, 0, 1, h);
-  }
-  g.globalCompositeOperation = 'source-atop';
-  for (let i = 0; i < 90; i++) {
-    const x = rand(w * 0.15, w * 0.85), y = Math.random() * h, r = rand(6, 18);
-    const gr = g.createRadialGradient(x, y, 0, x, y, r);
-    const c = Math.random() < 0.5 ? '130,95,100' : '215,190,195';
-    gr.addColorStop(0, `rgba(${c},0.35)`); gr.addColorStop(1, `rgba(${c},0)`);
-    g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2);
-  }
-  for (let i = 0; i < 60; i++) { g.fillStyle = 'rgba(245,240,255,0.5)'; g.fillRect(rand(0, w), rand(0, h), 2, 2); }
-  g.globalCompositeOperation = 'source-over';
-});
-pathTex.wrapT = THREE.RepeatWrapping;
+function blot(g, w, h, x, y, r, c, a) {
+  const gr = g.createRadialGradient(x, y, 0, x, y, r);
+  gr.addColorStop(0, `rgba(${c},${a})`); gr.addColorStop(1, `rgba(${c},0)`);
+  g.fillStyle = gr;
+  for (const ox of [-w, 0, w]) for (const oy of [-h, 0, h]) { g.save(); g.translate(ox, oy); g.fillRect(x - r, y - r, r * 2, r * 2); g.restore(); }
+}
+function makeGroundTex(T) {
+  return canvasTex(512, 512, (g, w, h) => {
+    g.fillStyle = T.ground; g.fillRect(0, 0, w, h);
+    for (let i = 0; i < 160; i++) blot(g, w, h, Math.random() * w, Math.random() * h, rand(10, 60), Math.random() < 0.5 ? T.blotA : T.blotB, 0.35);
+    if (T.blotC) for (let i = 0; i < 26; i++) blot(g, w, h, Math.random() * w, Math.random() * h, rand(6, 22), T.blotC, 0.5);
+    for (let i = 0; i < 400; i++) { g.fillStyle = `rgba(${T.speck},${rand(0.25, 0.8)})`; g.fillRect(Math.random() * w, Math.random() * h, 1.5, 1.5); }
+  }, 10);
+}
+function makePathTex(T) {
+  const t = canvasTex(128, 256, (g, w, h) => {
+    for (let x = 0; x < w; x++) {
+      const e = Math.min(x, w - 1 - x) / (w * 0.28), a = clamp(e, 0, 1);
+      g.fillStyle = `rgba(${T.path},${a * 0.95})`; g.fillRect(x, 0, 1, h);
+    }
+    g.globalCompositeOperation = 'source-atop';
+    for (let i = 0; i < 90; i++) {
+      const x = rand(w * 0.15, w * 0.85), y = Math.random() * h, r = rand(6, 18);
+      const gr = g.createRadialGradient(x, y, 0, x, y, r);
+      const c = Math.random() < 0.5 ? T.pathDark : T.pathLight;
+      gr.addColorStop(0, `rgba(${c},0.35)`); gr.addColorStop(1, `rgba(${c},0)`);
+      g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2);
+    }
+    g.globalCompositeOperation = 'source-over';
+  });
+  t.wrapT = THREE.RepeatWrapping;
+  return t;
+}
+function makeRoofTex(col) {
+  return canvasTex(128, 128, (g, w, h) => {
+    g.fillStyle = col; g.fillRect(0, 0, w, h);
+    for (let x = 0; x < w; x += 12) { g.fillStyle = 'rgba(30,10,20,0.45)'; g.fillRect(x, 0, 2, h); }
+    for (let y = 0; y < h; y += 26) { g.fillStyle = 'rgba(255,230,230,0.13)'; g.fillRect(0, y, w, 3); }
+  });
+}
 const stoneTex = canvasTex(128, 128, (g, w, h) => {
   g.fillStyle = '#4e5170'; g.fillRect(0, 0, w, h);
   for (let r = 0; r < 8; r++) for (let c = 0; c < 4; c++) {
@@ -139,21 +150,17 @@ const woodTex = canvasTex(64, 64, (g, w, h) => {
   g.fillStyle = '#7a4a2c'; g.fillRect(0, 0, w, h);
   for (let i = 0; i < 30; i++) { g.fillStyle = `rgba(40,20,10,${rand(0.1, 0.3)})`; g.fillRect(0, Math.random() * h, w, 1); }
 });
-const roofTex = canvasTex(128, 128, (g, w, h) => {
-  g.fillStyle = '#7e4f5a'; g.fillRect(0, 0, w, h);
-  for (let x = 0; x < w; x += 12) { g.fillStyle = 'rgba(50,20,30,0.5)'; g.fillRect(x, 0, 2, h); }
-  for (let y = 0; y < h; y += 26) { g.fillStyle = 'rgba(255,220,230,0.12)'; g.fillRect(0, y, w, 3); }
-});
+let TH = null; // current theme
 
 const M = {};
 const mat = (key, opts, Kind = THREE.MeshLambertMaterial) => M[key] || (M[key] = new Kind(opts));
 mat('snow', { color: 0xffffff });
-mat('ground', { map: groundTex });
-mat('path', { map: pathTex, transparent: true, depthWrite: false });
+mat('ground', {});
+mat('path', { transparent: true, depthWrite: false });
 mat('stone', { map: stoneTex });
 mat('wood', { map: woodTex });
 mat('darkwood', { color: 0x4a2c1c });
-mat('roof', { map: roofTex });
+mat('roof', {});
 mat('wall', { color: 0xe2c79c });
 mat('beam', { color: 0x5a3622 });
 mat('window', { color: 0xffd36a, emissive: 0xffb030, emissiveIntensity: 1 });
@@ -161,6 +168,19 @@ mat('pine', { color: 0x2e5a50 });
 mat('pine2', { color: 0x3a6c5c });
 mat('trunk', { color: 0x5a3a28 });
 mat('rock', { color: 0x6e6a9a });
+mat('rockCap', { color: 0xffffff });
+mat('cap', { color: 0xffffff });
+mat('leaf', { color: 0xffffff });
+mat('lava', { color: 0xe04010, emissive: 0xff3a00, emissiveIntensity: 0.7 });
+mat('water', { color: 0x3aa8d8, emissive: 0x0a3a60, emissiveIntensity: 0.4, shininess: 120, specular: 0xffffff }, THREE.MeshPhongMaterial);
+mat('crystal', { color: 0xc080ff, emissive: 0x7020c0, emissiveIntensity: 0.8 });
+mat('bone', { color: 0xf2ead8 });
+mat('clay', { color: 0xc8703a });
+mat('hay', { color: 0xe0c060 });
+mat('pumpkin', { color: 0xf07a1a });
+mat('cactus', { color: 0x4f9a50 });
+mat('palm', { color: 0x3f9a40 });
+mat('charred', { color: 0x2c2228 });
 mat('red', { color: 0xc8283a });
 mat('dred', { color: 0x8a1626 });
 mat('steel', { color: 0xc9cfe0 }, THREE.MeshPhongMaterial);
@@ -225,13 +245,15 @@ function makeLodge() {
   // door
   mesh('box', 'darkwood', 0.9, 1.0, 5.33, 1.3, 2.0, 0.08, L);
   mesh('box', 'darkwood', -1.2, 0.9, 2.56, 1.2, 1.8, 0.08, L);
-  // wreath
-  const wr = new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.14, 6, 14), M.green); wr.position.set(2.2, 2.4, 5.36); L.add(wr);
-  mesh('sphere', 'red', 2.2, 2.05, 5.45, 0.12, 0.12, 0.12, L);
+  // wreath (winter) or a lantern
+  if (TH.lights) {
+    const wr = new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.14, 6, 14), M.green); wr.position.set(2.2, 2.4, 5.36); L.add(wr);
+    mesh('sphere', 'red', 2.2, 2.05, 5.45, 0.12, 0.12, 0.12, L);
+  } else { mesh('box', 'window', 2.2, 2.35, 5.45, 0.25, 0.35, 0.25, L, false); mesh('pyr', 'darkwood', 2.2, 2.6, 5.45, 0.35, 0.2, 0.35, L); }
   // chimney
   mesh('box', 'stone', 2.6, 5.0, -1.2, 0.8, 2, 0.8, L);
   // roof lights
-  for (let i = 0; i < 14; i++) mesh(G.bulb, BULBS[i % 4], -3.6 + i * 0.55, 3.25, 2.62, 1, 1, 1, L, false);
+  if (TH.lights) for (let i = 0; i < 14; i++) mesh(G.bulb, BULBS[i % 4], -3.6 + i * 0.55, 3.25, 2.62, 1, 1, 1, L, false);
   // flag
   mesh('cyl', 'darkwood', -2.2, 8.6, -0.6, 0.06, 2.6, 0.06, L);
   const flagGeo = new THREE.PlaneGeometry(1.8, 0.8, 8, 2); flagGeo.translate(0.9, 0, 0);
@@ -239,9 +261,15 @@ function makeLodge() {
   flag.position.set(-2.2, 9.4, -0.6); flag.castShadow = true; L.add(flag);
   L.userData.flag = flag; L.userData.flagBase = flagGeo.attributes.position.array.slice();
   // gifts around
-  for (let i = 0; i < 4; i++) { const p = makeGift(); p.position.set(rand(4.8, 5.6) * (i < 2 ? 1 : -1), 0, rand(1, 5)); L.add(p); }
+  for (let i = 0; i < 4; i++) { const p = TH.lights ? makeGift() : makeBarrel(); p.position.set(rand(4.8, 5.6) * (i < 2 ? 1 : -1), 0, rand(1, 5)); L.add(p); }
   const light = new THREE.PointLight(0xffa040, 0.7, 9, 2); light.position.set(1, 2.2, 6.5); L.add(light);
   return L;
+}
+function makeBarrel() {
+  const g = new THREE.Group();
+  mesh('cyl', 'wood', 0, 0.45, 0, 0.38, 0.9, 0.38, g);
+  mesh('cyl', 'black', 0, 0.2, 0, 0.4, 0.06, 0.4, g); mesh('cyl', 'black', 0, 0.7, 0, 0.4, 0.06, 0.4, g);
+  return g;
 }
 function makeGift() {
   const g = new THREE.Group(), s = rand(0.45, 0.8);
@@ -369,7 +397,8 @@ function makeGiant() {
 function towerBase(h, parent) {
   mesh('box', 'stone', 0, h / 2, 0, 1.7, h, 1.7, parent);
   mesh('box', 'stone', 0, h + 0.12, 0, 2.0, 0.25, 2.0, parent);
-  mesh('box', 'snow', 0, h + 0.27, 0, 1.9, 0.06, 1.9, parent);
+  mesh('box', 'cap', 0, h + 0.27, 0, 1.9, 0.06, 1.9, parent);
+  if (!TH.lights) { for (const [x, z] of [[1.01, 0], [-1.01, 0], [0, 1.01], [0, -1.01]]) mesh('box', 'blue', x, h - 0.45, z, Math.abs(x) > 0 ? 0.05 : 0.5, 0.7, Math.abs(z) > 0 ? 0.05 : 0.5, parent); return; }
   for (let i = 0; i < 12; i++) {
     const s = i % 3, side = (i / 3) | 0, t = -0.75 + s * 0.75;
     const x = side === 0 ? t : side === 1 ? 1.01 : side === 2 ? -t : -1.01, z = side === 0 ? 1.01 : side === 1 ? t : side === 2 ? -1.01 : -t;
@@ -438,6 +467,7 @@ const TOWER_MODELS = {
 };
 
 /* ================= GAME DATA ================= */
+
 const TOWERS = {
   ballista: { name: 'Ballista Tower', icon: '🏹', desc: 'Fires heavy bolts. Great against one tough Raider.', range: [10, 11, 12.5], dmg: [16, 28, 45], rate: [1.0, 0.85, 0.7] },
   catapult: { name: 'Snowball Catapult', icon: '☃️', desc: 'Lobs giant snowballs that hit a whole crowd.', range: [11, 12, 13], dmg: [11, 19, 30], rate: [2.3, 2.0, 1.8], splash: 2.8 },
@@ -458,14 +488,14 @@ const GAP = { f: 0.85, r: 0.5, s: 1.2, m: 3.2, g: 4 };
 /* plots: [x, z, cost, optA, optB, group]  expand: [x, z, cost, 'open', groupToOpen, group] */
 const LEVELS = [
   {
-    name: 'Snowy Hollow', sub: 'Learn the ropes', lodge: [0, -16], hpMult: 1, start: 5,
+    theme: 'winter', name: 'Snowy Hollow', sub: 'Learn the ropes', lodge: [0, -16], hpMult: 1, start: 5,
     paths: [[[-34, 30], [-22, 28], [-12, 24], [-5, 17], [3, 13], [9, 6], [7, -2], [2, -7], [0, -10.6]]],
     plots: [[-3, 5, 5, 'ballista', 'catapult'], [14, 13, 15, 'ballista', 'frost'], [-15, 16, 20, 'catapult', 'barracks'], [15, -3, 25, 'ballista', 'mine'],
       [-7, -6, 30, 'open', 1], [-19, 7, 20, 'frost', 'catapult', 1], [5, 23, 30, 'ballista', 'barracks', 1], [-26, 20, 25, 'firework', 'catapult', 1]],
     waves: ['f4', 'f6', 'f5,r4', 'f6,s2', 'r6,f6,s3', 's4,f8,r6', 'm1,f10,s4'],
   },
   {
-    name: 'Frozen Fork', sub: 'Two roads, one lodge', lodge: [0, -18], hpMult: 1.15, start: 10,
+    theme: 'winter', name: 'Frozen Fork', sub: 'Two roads, one lodge', lodge: [0, -18], hpMult: 1.1, start: 10,
     paths: [[[-36, 22], [-25, 20], [-15, 15], [-8, 7], [-3, 0], [0, -6], [0, -12.6]],
             [[36, 26], [25, 22], [16, 14], [9, 5], [3, -1], [0, -6], [0, -12.6]]],
     plots: [[0, 4, 5, 'ballista', 'catapult'], [-15, 6, 15, 'ballista', 'frost'], [15, 4, 15, 'ballista', 'frost'], [8, -10, 20, 'barracks', 'catapult'],
@@ -474,7 +504,23 @@ const LEVELS = [
     waves: ['f4,f4@1', 'r4,f5@1', 's2,f6,f6@1', 'r6@1,s3', 'f8,f8@1', 'm1,s4@1', 'r8,r8@1,s4', 's6,f10@1,m2@0'],
   },
   {
-    name: 'Pinebreak Pass', sub: 'The long winding road', lodge: [0, -21], hpMult: 1.3, start: 10,
+    theme: 'spring', name: 'Blossom Meadow', sub: 'Petals and pikes', lodge: [0, -16], hpMult: 1.2, start: 10,
+    paths: [[[36, 22], [24, 25], [12, 21], [3, 13], [-8, 11], [-15, 3], [-9, -5], [-3, -8], [0, -10.6]]],
+    plots: [[5, 4, 5, 'ballista', 'catapult'], [-4, 20, 15, 'frost', 'ballista'], [17, 14, 15, 'catapult', 'barracks'], [-19, 11, 20, 'ballista', 'mine'],
+      [11, -6, 30, 'open', 1], [-22, -5, 25, 'firework', 'frost', 1], [26, 32, 25, 'ballista', 'catapult', 1], [-8, 30, 30, 'barracks', 'firework', 1]],
+    waves: ['f5', 'r5,f3', 'f6,s2', 'r6,s3', 'f8,r6', 's5,f6', 'm1,r8,f6', 's6,f10,m1'],
+  },
+  {
+    theme: 'spring', name: 'Rainbow Bridge Fields', sub: 'They split up. So should you.', lodge: [0, -18], hpMult: 1.3, start: 15,
+    paths: [[[-36, 28], [-26, 22], [-22, 10], [-12, 4], [-4, -4], [0, -12.6]],
+            [[30, 38], [24, 26], [12, 22], [8, 10], [4, 2], [-4, -4], [0, -12.6]]],
+    plots: [[-4, 6, 5, 'ballista', 'catapult'], [-14, 16, 15, 'frost', 'barracks'], [16, 16, 15, 'ballista', 'frost'], [8, -8, 20, 'catapult', 'mine'],
+      [-12, -10, 30, 'open', 1], [-30, 14, 25, 'ballista', 'firework', 1], [16, 32, 25, 'catapult', 'frost', 1], [0, 18, 30, 'firework', 'barracks', 1],
+      [20, 2, 35, 'open', 2], [-24, 32, 30, 'ballista', 'catapult', 2], [28, 12, 30, 'frost', 'firework', 2]],
+    waves: ['f5,f4@1', 'r5@1,f5', 's2,f6@1', 'r6,r6@1', 's4@1,f8', 'm1,f8@1', 'r8,s4@1', 's6,f8,m1@1', 'r10@1,s6,m1'],
+  },
+  {
+    theme: 'autumn', name: 'Pumpkin Hollow', sub: 'The long winding road', lodge: [0, -21], hpMult: 1.4, start: 15,
     paths: [[[36, 32], [22, 30], [8, 27], [-6, 27], [-18, 22], [-22, 13], [-14, 7], [0, 7], [13, 5], [20, -2], [17, -10], [8, -13], [2, -14], [0, -15.6]]],
     plots: [[-8, 14, 5, 'ballista', 'catapult'], [6, 14, 15, 'catapult', 'frost'], [8, -2, 15, 'ballista', 'barracks'], [-28, 16, 20, 'frost', 'mine'],
       [26, 6, 20, 'ballista', 'catapult'], [-8, -6, 30, 'open', 1], [10, 36, 25, 'firework', 'ballista', 1], [-12, 34, 25, 'catapult', 'frost', 1], [28, -12, 25, 'barracks', 'firework', 1],
@@ -482,17 +528,43 @@ const LEVELS = [
     waves: ['f6', 'r6,f4', 'f8,s2', 's4,r6', 'f10,r6', 'm1,s4,f6', 'r10,s5', 'f12,m1,s4', 'r8,s6,m2', 'g1,f10,r8'],
   },
   {
-    name: 'Lodge of Lights', sub: 'Three roads. The Raider King comes.', lodge: [0, -14], hpMult: 1.45, start: 15,
+    theme: 'autumn', name: 'Maple Crossroads', sub: 'From the woods and the hills', lodge: [0, -18], hpMult: 1.5, start: 15,
+    paths: [[[-38, 2], [-27, 6], [-17, 1], [-9, -5], [-3, -10], [0, -12.6]],
+            [[8, 38], [14, 27], [5, 18], [11, 8], [5, -2], [0, -12.6]]],
+    plots: [[-4, 2, 5, 'ballista', 'catapult'], [-20, 12, 15, 'catapult', 'frost'], [18, 16, 15, 'ballista', 'frost'], [14, -2, 20, 'barracks', 'mine'],
+      [-14, -12, 30, 'open', 1], [-30, -6, 25, 'ballista', 'firework', 1], [0, 26, 25, 'catapult', 'barracks', 1], [22, 30, 30, 'frost', 'firework', 1],
+      [10, -12, 35, 'open', 2], [-6, 14, 30, 'ballista', 'catapult', 2], [-30, 14, 30, 'frost', 'barracks', 2]],
+    waves: ['f5,f5@1', 'r6@1,f4', 's3,f6@1', 'r8,s2@1', 'f8,f8@1,r4', 'm1@1,s4', 'r8@1,s5,f6', 'f12,m1@1,s4', 's6@1,r10,m1', 'g1@1,f10,s6'],
+  },
+  {
+    theme: 'desert', name: 'Sunscorch Dunes', sub: 'Heat, sand and sandals', lodge: [0, -20], hpMult: 1.6, start: 20,
+    paths: [[[-36, 30], [-20, 32], [-6, 28], [-10, 18], [-22, 12], [-18, 2], [-4, 4], [10, 10], [22, 6], [20, -6], [8, -11], [2, -13], [0, -14.6]]],
+    plots: [[-12, 26, 5, 'ballista', 'catapult'], [-4, 12, 15, 'frost', 'catapult'], [10, 2, 15, 'ballista', 'barracks'], [-28, 20, 20, 'mine', 'frost'],
+      [28, 14, 20, 'ballista', 'firework'], [-10, -6, 30, 'open', 1], [6, 22, 25, 'catapult', 'firework', 1], [-28, 4, 25, 'ballista', 'barracks', 1], [28, -6, 25, 'frost', 'catapult', 1],
+      [14, -14, 40, 'open', 2], [16, 34, 30, 'firework', 'ballista', 2], [-2, 36, 30, 'frost', 'barracks', 2]],
+    waves: ['f6', 'r8', 'f8,s3', 's4,r8', 'f10,m1', 'r10,s5', 'm2,f8', 'r12,s6', 'f14,m2,s4', 's8,r10,m2', 'g1,f12,s6,r8'],
+  },
+  {
+    theme: 'desert', name: 'Oasis Gate', sub: 'Guard the only water for miles', lodge: [0, -16], hpMult: 1.7, start: 20,
+    paths: [[[-36, 26], [-24, 16], [-10, 18], [-4, 8], [-6, 0], [0, -6], [0, -10.6]],
+            [[36, 20], [24, 26], [14, 16], [18, 6], [8, 0], [0, -6], [0, -10.6]]],
+    plots: [[0, 6, 5, 'ballista', 'catapult'], [-16, 8, 15, 'frost', 'ballista'], [14, 8, 15, 'catapult', 'frost'], [-10, -8, 20, 'barracks', 'mine'],
+      [10, -8, 30, 'open', 1], [-26, 24, 25, 'firework', 'catapult', 1], [26, 12, 25, 'ballista', 'barracks', 1], [0, 20, 30, 'frost', 'firework', 1],
+      [-24, -2, 35, 'open', 2], [14, 30, 30, 'catapult', 'ballista', 2], [-12, 28, 30, 'firework', 'frost', 2]],
+    waves: ['f5,f5@1', 'r6,r6@1', 's3,f8@1', 'f8,s4@1', 'm1,r8@1', 'r10,s4@1', 'f10,f10@1,m1', 's6,r8@1,m1@1', 'g1,f10@1', 'r12,s6@1,m2', 's8,s8@1,m1,r8'],
+  },
+  {
+    theme: 'volcano', name: 'Emberpeak', sub: 'Three roads. The Raider King comes.', lodge: [0, -14], hpMult: 1.8, start: 25,
     paths: [[[-38, 8], [-26, 10], [-16, 4], [-8, -4], [-3, -8], [0, -8.6]],
             [[38, 12], [27, 14], [17, 6], [8, -2], [3, -7], [0, -8.6]],
             [[0, 38], [-7, 28], [5, 19], [-3, 10], [0, 2], [0, -8.6]]],
     plots: [[-7, 4, 5, 'ballista', 'catapult'], [7, 7, 15, 'ballista', 'catapult'], [-18, 14, 15, 'frost', 'barracks'], [17, -4, 20, 'frost', 'barracks'],
       [-12, -14, 30, 'open', 1], [-26, 0, 25, 'mine', 'firework', 1], [14, 24, 25, 'ballista', 'firework', 1], [-12, 24, 30, 'catapult', 'frost', 1],
       [12, -14, 40, 'open', 2], [27, 4, 30, 'firework', 'catapult', 2], [-30, 18, 30, 'ballista', 'barracks', 2], [8, 34, 30, 'frost', 'mine', 2]],
-    waves: ['f4,f4@1', 'r5@2,f4', 's2@1,f6@2', 'f6,f6@1,r4@2', 's4,r6@1', 'm1@2,f8', 'r8@1,s4@0,f6@2', 'f10,f10@1,m1@2', 's6@2,r10', 'm2@0,s6@1', 'r10@2,f12,s4@1', 'g1@2,f10,f10@1,s6'],
+    waves: ['f4,f4@1', 'r5@2,f4', 's2@1,f6@2', 'f6,f6@1,r4@2', 's4,r6@1', 'm1@2,f8', 'r8@1,s4@0,f6@2', 'f10,f10@1,m1@2', 's6@2,r10', 'm2@0,s6@1', 'r10@2,f12,s4@1', 'g1@2,g1@0,f10,f10@1,s6'],
   },
 ];
-const ENDLESS = Object.assign({}, LEVELS[3], { name: 'Endless Blizzard', sub: 'How long can you hold?', endless: true, start: 20 });
+const ENDLESS = Object.assign({}, LEVELS[8], { name: 'Endless Storm', sub: 'How long can you hold?', endless: true, start: 25 });
 
 const PERKS = [
   { k: 'might', icon: '⚔️', name: 'Hero Might', desc: '+25% hero damage per level' },
@@ -502,14 +574,14 @@ const PERKS = [
   { k: 'engineer', icon: '🔧', name: 'Engineer', desc: '+12% tower damage per level' },
   { k: 'walls', icon: '🏠', name: 'Thick Walls', desc: '+15 lodge health per level' },
 ];
-const PERK_MAX = 3;
+const PERK_MAX = 5;
 
 /* ================= WORLD STATE ================= */
 let world = null;   // THREE.Group with everything level-specific
 let S = null;       // game state
 let mode = 'menu';  // menu | play | choice | paused | over
 
-const snow = (() => {
+const weather = (() => {
   const N = 700, pos = new Float32Array(N * 3), vel = new Float32Array(N);
   for (let i = 0; i < N; i++) { pos[i * 3] = rand(-35, 35); pos[i * 3 + 1] = rand(0, 30); pos[i * 3 + 2] = rand(-35, 35); vel[i] = rand(1.2, 2.6); }
   const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
@@ -518,6 +590,218 @@ const snow = (() => {
   scene.add(pts);
   return { pts, pos, vel, N };
 })();
+
+/* ================= THEMES ================= */
+const THEMES = {
+  winter: {
+    key: 'winter', name: 'Frostfall Valley', icon: '❄️', color: '#7fb6ff',
+    bg: 0xc9c1ee, fog: [50, 115], hemi: [0xe2dcff, 0x6258a0, 0.62], sun: [0xffe8d0, 0.62],
+    ground: '#ddd7f5', blotA: '255,255,255', blotB: '190,180,235', speck: '255,255,255',
+    path: '176,142,138', pathDark: '130,95,100', pathLight: '215,190,195',
+    roof: '#7e4f5a', wall: 0xe2c79c, cap: 0xffffff, rock: 0x6e6a9a, rockCap: 0xffffff,
+    lock: { color: 0xaee8ff, emissive: 0x2a7aa8, opacity: 0.85 }, lockFill: 'rgba(70,180,230,0.55)', openText: 'The ice melts away...',
+    trees: [['pine', 1]], treeCols: [0x2e5a50, 0x35614f], treeCap: true, density: 1,
+    weather: { color: 0xffffff, size: 0.35, speed: [1.2, 2.6], sway: 0.3, wind: 0, rise: false, count: 700, opacity: 0.9 },
+    lights: true, decor: [['xmas', 3, 2], ['snowman', 4, 1], ['gift', 10, 0.5]], landmark: 'xmas',
+  },
+  spring: {
+    key: 'spring', name: 'Blossom Fields', icon: '🌸', color: '#8ee08a',
+    bg: 0xcfe9d6, fog: [55, 120], hemi: [0xf4fff0, 0x5a8a5a, 0.66], sun: [0xfff4d8, 0.66],
+    ground: '#9fd47e', blotA: '185,232,130', blotB: '110,172,82', blotC: '255,240,140', speck: '255,255,255',
+    path: '196,160,112', pathDark: '150,115,80', pathLight: '226,200,150',
+    roof: '#c0503a', wall: 0xf3e2c0, cap: 0x7cc45a, rock: 0x8f948c, rockCap: 0x6cb04a,
+    lock: { color: 0x3d8a2a, emissive: 0x0a3a0a, opacity: 1 }, lockFill: 'rgba(70,150,60,0.6)', openText: 'The brambles are cleared!',
+    trees: [['round', 0.75], ['pine', 0.25]], treeCols: [0x4caf50, 0x6cc24a, 0xf5a8c8, 0xfde4ee, 0x3f9a46], treeCap: false, density: 0.9,
+    weather: { color: 0xffc4de, size: 0.32, speed: [0.6, 1.3], sway: 1.2, wind: 0.6, rise: false, count: 260, opacity: 0.95 },
+    lights: false, decor: [['flowers', 22, 0.3], ['bush', 10, 0.6], ['mushroom', 8, 0.3]], landmark: 'blossom',
+  },
+  autumn: {
+    key: 'autumn', name: 'Amberwood Forest', icon: '🍂', color: '#f0a040',
+    bg: 0xefcfa8, fog: [50, 115], hemi: [0xfff0dc, 0x7a5030, 0.64], sun: [0xffd8a0, 0.7],
+    ground: '#c9a46a', blotA: '226,160,70', blotB: '160,120,60', blotC: '210,90,40', speck: '255,230,180',
+    path: '128,92,66', pathDark: '90,62,44', pathLight: '170,130,96',
+    roof: '#5a3a5a', wall: 0xd9b88a, cap: 0xd07a2a, rock: 0x857060, rockCap: 0xd0803a,
+    lock: { color: 0x8a5a30, emissive: 0x2a1000, opacity: 1 }, lockFill: 'rgba(200,110,40,0.6)', openText: 'The fallen trees are cleared!',
+    trees: [['round', 0.8], ['pine', 0.2]], treeCols: [0xe0662a, 0xf0a030, 0xc83a2a, 0xd8b030, 0x9a5a20], treeCap: false, density: 1,
+    weather: { color: 0xe8782a, size: 0.42, speed: [0.9, 1.8], sway: 1.5, wind: 1.2, rise: false, count: 220, opacity: 0.95 },
+    lights: false, decor: [['pumpkin', 14, 0.4], ['hay', 6, 0.8], ['leaves', 12, 0.3]], landmark: 'maple',
+  },
+  desert: {
+    key: 'desert', name: 'Sunscorch Sands', icon: '🌵', color: '#ffd070',
+    bg: 0xf4dcae, fog: [55, 120], hemi: [0xfff6e0, 0x9a7040, 0.66], sun: [0xfff0c8, 0.78],
+    ground: '#ebcb8e', blotA: '250,226,168', blotB: '210,170,105', speck: '255,250,230',
+    path: '190,136,88', pathDark: '150,100,60', pathLight: '226,180,130',
+    roof: '#2f78b0', wall: 0xeed2a0, cap: 0xe8c890, rock: 0xc0845a, rockCap: 0xe0b078,
+    lock: { color: 0xd8a868, emissive: 0x3a2000, opacity: 1 }, lockFill: 'rgba(200,140,60,0.6)', openText: 'The sand dunes blow away!',
+    trees: [['cactus', 0.7], ['palm', 0.3]], treeCols: [0x4f9a50], treeCap: false, density: 0.45,
+    weather: { color: 0xf8e2b0, size: 0.22, speed: [0.1, 0.4], sway: 0.4, wind: 5, rise: false, count: 400, opacity: 0.7 },
+    lights: false, decor: [['skull', 6, 0.4], ['pot', 10, 0.4], ['cactusSmall', 12, 0.3]], landmark: 'oasis',
+  },
+  volcano: {
+    key: 'volcano', name: 'Emberpeak', icon: '🌋', color: '#ff6a3a',
+    bg: 0x3a2228, fog: [40, 100], hemi: [0xffb498, 0x301820, 0.62], sun: [0xff9a6a, 0.7],
+    ground: '#55444a', blotA: '95,70,70', blotB: '35,25,30', blotC: '255,100,30', speck: '255,140,60',
+    path: '120,70,52', pathDark: '70,38,30', pathLight: '170,96,60',
+    roof: '#3a3448', wall: 0x9a8a8a, cap: 0x2c2228, rock: 0x3a3038, rockCap: 0xff6a20,
+    lock: { color: 0x2a1c34, emissive: 0x801a00, opacity: 1 }, lockFill: 'rgba(220,80,30,0.6)', openText: 'The lava cools to stone!',
+    trees: [['dead', 1]], treeCols: [0x2c2228], treeCap: false, density: 0.5,
+    weather: { color: 0xff8a30, size: 0.28, speed: [1.2, 2.6], sway: 0.6, wind: 0.3, rise: true, count: 420, opacity: 1 },
+    lights: false, decor: [['lava', 8, 1], ['crystal', 8, 0.5], ['vent', 5, 0.6]], landmark: 'spire',
+  },
+};
+const texCache = {};
+function applyTheme(T) {
+  TH = T;
+  scene.background.setHex(T.bg); scene.fog.color.setHex(T.bg); scene.fog.near = T.fog[0]; scene.fog.far = T.fog[1];
+  hemi.color.setHex(T.hemi[0]); hemi.groundColor.setHex(T.hemi[1]); hemi.intensity = T.hemi[2];
+  sun.color.setHex(T.sun[0]); sun.intensity = T.sun[1];
+  const c = texCache[T.key] || (texCache[T.key] = { ground: makeGroundTex(T), path: makePathTex(T), roof: makeRoofTex(T.roof) });
+  M.ground.map = c.ground; M.path.map = c.path; M.roof.map = c.roof;
+  M.ground.needsUpdate = M.path.needsUpdate = M.roof.needsUpdate = true;
+  M.wall.color.setHex(T.wall); M.cap.color.setHex(T.cap); M.rock.color.setHex(T.rock); M.rockCap.color.setHex(T.rockCap);
+  M.rockCap.emissive.setHex(T.key === 'volcano' ? 0xff3a00 : 0x000000); M.rockCap.emissiveIntensity = T.key === 'volcano' ? 0.8 : 0;
+  M.ice.color.setHex(T.lock.color); M.ice.emissive.setHex(T.lock.emissive); M.ice.opacity = T.lock.opacity; M.ice.transparent = T.lock.opacity < 1;
+  M.ice.needsUpdate = true;
+  const W = T.weather;
+  weather.pts.material.color.setHex(W.color); weather.pts.material.size = W.size; weather.pts.material.opacity = W.opacity;
+  weather.pts.geometry.setDrawRange(0, W.count);
+  for (let i = 0; i < weather.N; i++) weather.vel[i] = rand(W.speed[0], W.speed[1]);
+  vig.style.background = T.key === 'volcano' ? 'radial-gradient(ellipse at 50% 45%,transparent 45%,rgba(120,20,0,.5) 100%)'
+    : 'radial-gradient(ellipse at 50% 45%,transparent 50%,rgba(70,40,140,.38) 100%)';
+}
+
+/* ---- trees (instanced) ---- */
+function plantTrees(spots, T, rng) {
+  const buckets = new Map();
+  const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), v = new THREE.Vector3(), sc = new THREE.Vector3(), col = new THREE.Color();
+  const put = (geo, mk, x, y, z, sx, sy, sz, rx, ry, rz, color) => {
+    const k = geo + '|' + mk; let b = buckets.get(k); if (!b) buckets.set(k, b = { geo, mk, list: [] });
+    b.list.push([x, y, z, sx, sy, sz, rx || 0, ry || 0, rz || 0, color]);
+  };
+  const pick = arr => arr[(rng() * arr.length) | 0];
+  for (const [x, z, s, rot] of spots) {
+    let roll = rng(), kind = T.trees[0][0];
+    for (const [k, w] of T.trees) { if (roll < w) { kind = k; break; } roll -= w; }
+    if (kind === 'pine') {
+      put('cyl', 'trunk', x, 0.5 * s, z, 0.25 * s, s, 0.25 * s);
+      const c = T.key === 'winter' ? pick(T.treeCols) : (T.key === 'autumn' ? 0x2f5a3a : 0x3a7a4a);
+      for (let k = 0; k < 3; k++) {
+        const rad = (1.6 - k * 0.42) * s, y = (1.4 + k * 1.05) * s;
+        put('cone', 'leaf', x, y, z, rad, 1.7 * s, rad, 0, rot, 0, c);
+        if (T.treeCap) put('cone', 'snow', x, y + 0.38 * s, z, rad * 0.62, 0.95 * s, rad * 0.62, 0, rot, 0);
+      }
+    } else if (kind === 'round') {
+      const c = pick(T.treeCols);
+      put('cyl', 'trunk', x, 0.9 * s, z, 0.22 * s, 1.8 * s, 0.22 * s);
+      put('sphere', 'leaf', x, 2.5 * s, z, 1.35 * s, 1.2 * s, 1.35 * s, 0, 0, 0, c);
+      put('sphere', 'leaf', x + 0.6 * s, 3.2 * s, z + 0.2 * s, 0.9 * s, 0.85 * s, 0.9 * s, 0, 0, 0, c);
+      put('sphere', 'leaf', x - 0.5 * s, 3.0 * s, z - 0.3 * s, 0.85 * s, 0.8 * s, 0.85 * s, 0, 0, 0, c);
+    } else if (kind === 'cactus') {
+      const h = 2.4 * s;
+      put('cyl', 'cactus', x, h / 2, z, 0.32 * s, h, 0.32 * s);
+      put('sphere', 'cactus', x, h, z, 0.32 * s, 0.32 * s, 0.32 * s);
+      for (const sd of rng() < 0.5 ? [1] : [1, -1]) {
+        const ax = Math.cos(rot) * sd, az = Math.sin(rot) * sd, ah = h * rand(0.4, 0.6);
+        put('cyl', 'cactus', x + ax * 0.45 * s, ah, z + az * 0.45 * s, 0.17 * s, 0.6 * s, 0.17 * s, 0, -rot, Math.PI / 2 * sd);
+        put('cyl', 'cactus', x + ax * 0.75 * s, ah + 0.45 * s, z + az * 0.75 * s, 0.17 * s, 0.9 * s, 0.17 * s);
+        put('sphere', 'cactus', x + ax * 0.75 * s, ah + 0.9 * s, z + az * 0.75 * s, 0.17 * s, 0.17 * s, 0.17 * s);
+      }
+    } else if (kind === 'palm') {
+      const lean = rand(-0.25, 0.25);
+      for (let k = 0; k < 4; k++) put('cyl', 'trunk', x + lean * k * 0.9 * s, (0.5 + k) * s, z, (0.2 - k * 0.02) * s, 1.05 * s, (0.2 - k * 0.02) * s, 0, 0, -lean * 0.9);
+      const tx = x + lean * 3.6 * s, ty = 4 * s;
+      for (let k = 0; k < 6; k++) { const a = k / 6 * TAU + rot; put('box', 'palm', tx + Math.cos(a) * 0.9 * s, ty - 0.1 * s, z + Math.sin(a) * 0.9 * s, 1.9 * s, 0.08 * s, 0.45 * s, 0, -a, -0.45); }
+    } else if (kind === 'dead') {
+      put('cone', 'charred', x, 1.5 * s, z, 0.3 * s, 3 * s, 0.3 * s);
+      put('cyl', 'charred', x + 0.35 * s, 2.2 * s, z, 0.07 * s, 1.2 * s, 0.07 * s, 0, rot, -0.8);
+      put('cyl', 'charred', x - 0.3 * s, 1.7 * s, z, 0.06 * s, 1.0 * s, 0.06 * s, 0, rot, 0.9);
+    }
+  }
+  for (const b of buckets.values()) {
+    const I = new THREE.InstancedMesh(G[b.geo], M[b.mk], b.list.length);
+    b.list.forEach((d, i) => {
+      q.setFromEuler(e.set(d[6], d[7], d[8]));
+      I.setMatrixAt(i, m4.compose(v.set(d[0], d[1], d[2]), q, sc.set(d[3], d[4], d[5])));
+      if (b.mk === 'leaf') I.setColorAt(i, col.setHex(d[9] || 0xffffff));
+    });
+    I.castShadow = true; I.receiveShadow = true; world.add(I);
+  }
+}
+
+/* ---- themed decorations ---- */
+const DECOR = {
+  xmas: makeXmasTree, snowman: makeSnowman, gift: makeGift,
+  flowers() {
+    const g = new THREE.Group(), cols = [0xff6a9a, 0xffe060, 0xffffff, 0xb080ff, 0xff8a3a];
+    for (let i = 0; i < 7; i++) {
+      const x = rand(-0.8, 0.8), z = rand(-0.8, 0.8);
+      mesh('cyl', 'green', x, 0.2, z, 0.03, 0.4, 0.03, g, false);
+      mesh('sphere', new THREE.MeshLambertMaterial({ color: cols[i % 5] }), x, 0.42, z, 0.13, 0.09, 0.13, g, false);
+    }
+    return g;
+  },
+  bush() { const g = new THREE.Group(); for (let i = 0; i < 3; i++) mesh('sphere', 'green', rand(-0.4, 0.4), 0.45, rand(-0.4, 0.4), rand(0.5, 0.7), rand(0.4, 0.55), rand(0.5, 0.7), g); mesh('sphere', 'bulbR', 0.3, 0.8, 0.3, 0.08, 0.08, 0.08, g, false); return g; },
+  mushroom() { const g = new THREE.Group(); mesh('cyl', 'bone', 0, 0.25, 0, 0.12, 0.5, 0.12, g); mesh('sphere', 'red', 0, 0.5, 0, 0.35, 0.2, 0.35, g); for (let i = 0; i < 4; i++) mesh('sphere', 'white', rand(-0.2, 0.2), 0.66, rand(-0.2, 0.2), 0.05, 0.03, 0.05, g, false); return g; },
+  pumpkin() {
+    const g = new THREE.Group(), s = rand(0.5, 0.9);
+    for (let i = 0; i < 5; i++) { const a = i / 5 * TAU; mesh('sphere', 'pumpkin', Math.cos(a) * 0.18 * s, 0.35 * s, Math.sin(a) * 0.18 * s, 0.3 * s, 0.35 * s, 0.3 * s, g); }
+    mesh('cyl', 'green', 0, 0.75 * s, 0, 0.05, 0.25 * s, 0.05, g);
+    return g;
+  },
+  hay() { const g = new THREE.Group(); const c = mesh('cyl', 'hay', 0, 0.55, 0, 0.55, 1.1, 0.55, g); c.rotation.z = Math.PI / 2; mesh('cyl', 'hay', 0.5, 0.55, 1.1, 0.55, 1.1, 0.55, g).rotation.z = Math.PI / 2; return g; },
+  leaves() { const g = new THREE.Group(); for (let i = 0; i < 4; i++) mesh('sphere', new THREE.MeshLambertMaterial({ color: [0xe0662a, 0xf0a030, 0xc83a2a, 0xd8b030][i] }), rand(-0.5, 0.5), 0.1, rand(-0.5, 0.5), rand(0.4, 0.7), 0.15, rand(0.4, 0.7), g, false); return g; },
+  skull() { const g = new THREE.Group(); mesh('sphere', 'bone', 0, 0.22, 0, 0.28, 0.24, 0.3, g); mesh('box', 'black', -0.1, 0.25, 0.25, 0.08, 0.08, 0.05, g, false); mesh('box', 'black', 0.1, 0.25, 0.25, 0.08, 0.08, 0.05, g, false); const b = mesh('cyl', 'bone', 0.6, 0.06, 0.1, 0.05, 0.8, 0.05, g); b.rotation.z = Math.PI / 2; b.rotation.y = 0.5; return g; },
+  pot() { const g = new THREE.Group(), s = rand(0.6, 1); mesh('sphere', 'clay', 0, 0.4 * s, 0, 0.4 * s, 0.42 * s, 0.4 * s, g); mesh('cyl', 'clay', 0, 0.82 * s, 0, 0.18 * s, 0.2 * s, 0.18 * s, g); mesh('cyl', 'beam', 0, 0.4 * s, 0, 0.41 * s, 0.06, 0.41 * s, g); return g; },
+  cactusSmall() { const g = new THREE.Group(); for (let i = 0; i < 3; i++) mesh('sphere', 'cactus', rand(-0.3, 0.3), 0.25, rand(-0.3, 0.3), 0.25, 0.3, 0.25, g); mesh('sphere', 'bulbR', 0, 0.55, 0, 0.08, 0.08, 0.08, g, false); return g; },
+  lava() {
+    const g = new THREE.Group(), r = rand(1.2, 2.2);
+    const pool = new THREE.Mesh(new THREE.CircleGeometry(r, 18), M.lava); pool.rotation.x = -Math.PI / 2; pool.position.y = 0.05; pool.scale.set(1, rand(0.6, 1), 1); g.add(pool);
+    for (let i = 0; i < 7; i++) { const a = i / 7 * TAU; mesh('dodec', 'rock', Math.cos(a) * r, 0.15, Math.sin(a) * r * pool.scale.y, 0.4, 0.3, 0.4, g); }
+    const l = new THREE.PointLight(0xff5a10, 0.6, 7); l.position.y = 1; g.add(l);
+    return g;
+  },
+  crystal() { const g = new THREE.Group(); for (let i = 0; i < 4; i++) { const c = mesh('oct', 'crystal', rand(-0.4, 0.4), 0.5, rand(-0.4, 0.4), 0.25, rand(0.6, 1.2), 0.25, g); c.rotation.set(rand(-0.4, 0.4), 0, rand(-0.4, 0.4)); } return g; },
+  vent() { const g = new THREE.Group(); mesh('cone', 'rock', 0, 0.6, 0, 1, 1.2, 1, g); mesh('cyl', 'lava', 0, 1.2, 0, 0.3, 0.05, 0.3, g, false); g.userData.vent = true; return g; },
+};
+const LANDMARK = {
+  xmas() { const t = makeXmasTree(); t.scale.setScalar(1.3); return t; },
+  blossom() {
+    const g = new THREE.Group();
+    mesh('cyl', 'trunk', 0, 1.4, 0, 0.4, 2.8, 0.4, g);
+    for (const [x, y, z, r] of [[0, 3.8, 0, 2], [1.2, 4.6, 0.4, 1.4], [-1.1, 4.4, -0.3, 1.3], [0.2, 5.4, -0.5, 1.2]]) mesh('sphere', new THREE.MeshLambertMaterial({ color: 0xf7b0d0 }), x, y, z, r, r * 0.85, r, g);
+    mesh('cyl', 'stone', 3, 0.5, 1, 0.8, 1, 0.8, g); mesh('cyl', 'water', 3, 1.02, 1, 0.65, 0.05, 0.65, g, false); mesh('pyr', 'roof', 3, 2.4, 1, 1.4, 0.8, 1.4, g);
+    for (const x of [2.3, 3.7]) mesh('box', 'darkwood', x, 1.5, 1, 0.1, 1.6, 0.1, g);
+    return g;
+  },
+  maple() {
+    const g = new THREE.Group();
+    mesh('cyl', 'trunk', 0, 1.5, 0, 0.45, 3, 0.45, g);
+    for (const [x, y, z, r, c] of [[0, 4, 0, 2.2, 0xd8401a], [1.4, 4.8, 0.3, 1.5, 0xf08a20], [-1.3, 4.6, -0.2, 1.5, 0xe05a1a], [0, 5.8, 0, 1.3, 0xf0b030]]) mesh('sphere', new THREE.MeshLambertMaterial({ color: c }), x, y, z, r, r * 0.85, r, g);
+    // scarecrow
+    const sc = new THREE.Group(); sc.position.set(3.2, 0, 1.2); g.add(sc);
+    mesh('cyl', 'darkwood', 0, 1.2, 0, 0.06, 2.4, 0.06, sc); mesh('box', 'darkwood', 0, 1.8, 0, 1.6, 0.08, 0.08, sc);
+    mesh('box', 'blue', 0, 1.5, 0, 0.6, 0.7, 0.3, sc); mesh('sphere', 'hay', 0, 2.25, 0, 0.25, 0.25, 0.25, sc); mesh('cone', 'darkwood', 0, 2.55, 0, 0.35, 0.35, 0.35, sc);
+    return g;
+  },
+  oasis() {
+    const g = new THREE.Group();
+    const pond = new THREE.Mesh(new THREE.CircleGeometry(2.6, 24), M.water); pond.rotation.x = -Math.PI / 2; pond.position.y = 0.05; g.add(pond);
+    for (let i = 0; i < 3; i++) {
+      const p = new THREE.Group(), a = i / 3 * TAU + 0.4; p.position.set(Math.cos(a) * 3, 0, Math.sin(a) * 3); g.add(p);
+      for (let k = 0; k < 4; k++) mesh('cyl', 'trunk', k * 0.18, 0.5 + k, 0, 0.18, 1.05, 0.18, p).rotation.z = -0.18;
+      for (let k = 0; k < 6; k++) { const b = k / 6 * TAU; const l = mesh('box', 'palm', 0.72 + Math.cos(b) * 0.9, 4, Math.sin(b) * 0.9, 1.9, 0.08, 0.45, p); l.rotation.set(0, -b, -0.45); }
+    }
+    return g;
+  },
+  spire() {
+    const g = new THREE.Group();
+    mesh('cone', 'charred', 0, 3, 0, 1.6, 6, 1.6, g);
+    mesh('cone', 'charred', 1.4, 1.6, 0.6, 0.9, 3.2, 0.9, g);
+    for (let i = 0; i < 5; i++) mesh('box', 'lava', rand(-0.6, 0.6), rand(0.5, 4), 1.0, 0.08, rand(0.6, 1.4), 0.06, g, false);
+    const l = new THREE.PointLight(0xff5a10, 0.9, 10); l.position.set(0, 3, 2); g.add(l);
+    return g;
+  },
+};
 
 function mulberry(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 
@@ -555,7 +839,7 @@ function drawPlot(p) {
   const g = p.ctx, w = 256;
   g.clearRect(0, 0, w, w);
   const icy = p.open !== undefined;
-  g.fillStyle = icy ? 'rgba(70,180,230,0.55)' : 'rgba(84,78,196,0.62)';
+  g.fillStyle = icy ? TH.lockFill : 'rgba(84,78,196,0.62)';
   rr(g, 18, 18, 220, 220, 28); g.fill();
   const frac = p.paid / p.cost;
   if (frac > 0) { g.save(); rr(g, 18, 18, 220, 220, 28); g.clip(); g.fillStyle = 'rgba(255,200,50,0.55)'; g.fillRect(18, 238 - 220 * frac, 220, 220 * frac); g.restore(); }
@@ -564,7 +848,11 @@ function drawPlot(p) {
   g.shadowColor = 'rgba(0,0,0,0.35)'; g.shadowOffsetY = 4;
   g.fillText(String(p.cost - p.paid), 128, icy ? 96 : 104);
   g.shadowColor = 'transparent';
-  if (icy) { // snowflake
+  if (icy && TH.key !== 'winter') { // padlock opening
+    g.strokeStyle = '#fff'; g.fillStyle = '#fff'; g.lineWidth = 8;
+    g.beginPath(); g.arc(128, 168, 18, Math.PI, Math.PI * 1.9); g.stroke();
+    rr(g, 104, 168, 48, 36, 6); g.fill();
+  } else if (icy) { // snowflake
     g.strokeStyle = '#fff'; g.lineWidth = 7; g.lineCap = 'round';
     for (let i = 0; i < 3; i++) { const a = i * Math.PI / 3; g.beginPath(); g.moveTo(128 - Math.cos(a) * 34, 182 - Math.sin(a) * 34); g.lineTo(128 + Math.cos(a) * 34, 182 + Math.sin(a) * 34); g.stroke(); }
   } else { // coin with crown
@@ -645,8 +933,12 @@ function loadLevel(def, idx) {
     const ice = new THREE.Group(); ice.position.set(p.x, 0, p.z); world.add(ice);
     for (let i = 0; i < 9; i++) {
       const a = i / 9 * TAU + r(0, 0.6), d = r(0.2, 1.9), h = r(1.2, 3.2);
-      const c = mesh('oct', 'ice', Math.cos(a) * d, h * 0.45, Math.sin(a) * d, r(0.4, 0.8), h, r(0.4, 0.8), ice);
-      c.rotation.set(r(-0.3, 0.3), r(0, TAU), r(-0.3, 0.3));
+      let c;
+      if (TH.key === 'spring') c = mesh('sphere', 'ice', Math.cos(a) * d, h * 0.3, Math.sin(a) * d, r(0.6, 1), h * 0.4, r(0.6, 1), ice);
+      else if (TH.key === 'autumn') { c = mesh('cyl', 'ice', Math.cos(a) * d, 0.3 + i * 0.12, Math.sin(a) * d, 0.28, r(2.4, 3.6), 0.28, ice); c.rotation.set(Math.PI / 2, 0, 0); c.rotation.y = r(0, TAU); c.rotation.order = 'YXZ'; }
+      else if (TH.key === 'desert') c = mesh('sphere', 'ice', Math.cos(a) * d * 0.7, 0, Math.sin(a) * d * 0.7, r(1, 1.6), h * 0.35, r(1, 1.6), ice);
+      else { c = mesh('oct', 'ice', Math.cos(a) * d, h * 0.45, Math.sin(a) * d, r(0.4, 0.8), h, r(0.4, 0.8), ice); c.rotation.set(r(-0.3, 0.3), r(0, TAU), r(-0.3, 0.3)); }
+      if (TH.key === 'spring' && i % 2) mesh('sphere', 'bulbR', c.position.x, c.position.y + h * 0.2, c.position.z + 0.5, 0.1, 0.1, 0.1, ice, false);
     }
     p.ice = ice;
   }
@@ -660,29 +952,17 @@ function loadLevel(def, idx) {
   };
   // instanced pine trees
   const treeSpots = [];
-  for (let i = 0; i < 1200 && treeSpots.length < 230; i++) {
+  const maxTrees = Math.round(230 * TH.density);
+  for (let i = 0; i < 1200 && treeSpots.length < maxTrees; i++) {
     const x = r(-60, 60), z = r(-55, 60);
     const edge = Math.max(Math.abs(x), Math.abs(z)) > 33;
-    if (!edge && rng() > 0.12) continue;
+    if (!edge && rng() > 0.12 * TH.density) continue;
     if (blocked(x, z, 1.5)) continue;
-    if (treeSpots.some(t => Math.hypot(t[0] - x, t[1] - z) < 2.6)) continue;
+    if (treeSpots.some(t => Math.hypot(t[0] - x, t[1] - z) < 2.6 / Math.sqrt(TH.density))) continue;
     treeSpots.push([x, z, r(0.7, 1.5), r(0, TAU)]);
   }
-  const tiers = 3, nT = treeSpots.length;
-  const trunkI = new THREE.InstancedMesh(G.cyl, M.trunk, nT);
-  const pineI = new THREE.InstancedMesh(G.cone, M.pine, nT * tiers);
-  const capI = new THREE.InstancedMesh(G.cone, M.snow, nT * tiers);
+  plantTrees(treeSpots, TH, rng);
   const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), v = new THREE.Vector3(), sc = new THREE.Vector3();
-  treeSpots.forEach(([x, z, s, rot], i) => {
-    q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), rot);
-    trunkI.setMatrixAt(i, m4.compose(v.set(x, 0.5 * s, z), q, sc.set(0.25 * s, 1 * s, 0.25 * s)));
-    for (let k = 0; k < tiers; k++) {
-      const rad = (1.6 - k * 0.42) * s, y = (1.4 + k * 1.05) * s;
-      pineI.setMatrixAt(i * tiers + k, m4.compose(v.set(x, y, z), q, sc.set(rad, 1.7 * s, rad)));
-      capI.setMatrixAt(i * tiers + k, m4.compose(v.set(x, y + 0.38 * s, z), q, sc.set(rad * 0.62, 0.95 * s, rad * 0.62)));
-    }
-  });
-  for (const I of [trunkI, pineI, capI]) { I.castShadow = true; I.receiveShadow = true; world.add(I); }
 
   // rock ridges (like the icy cliffs)
   const ridges = [];
@@ -695,7 +975,7 @@ function loadLevel(def, idx) {
     }
   }
   const rockI = new THREE.InstancedMesh(G.dodec, M.rock, Math.max(1, ridges.length));
-  const rockCap = new THREE.InstancedMesh(G.dodec, M.snow, Math.max(1, ridges.length));
+  const rockCap = new THREE.InstancedMesh(G.dodec, M.rockCap, Math.max(1, ridges.length));
   ridges.forEach(([x, z, s], i) => {
     q.setFromEuler(new THREE.Euler(r(0, 1), r(0, TAU), r(0, 1)));
     rockI.setMatrixAt(i, m4.compose(v.set(x, s * 0.3, z), q, sc.set(s, s * 0.7, s)));
@@ -704,14 +984,13 @@ function loadLevel(def, idx) {
   rockI.count = rockCap.count = ridges.length;
   for (const I of [rockI, rockCap]) { I.castShadow = true; I.receiveShadow = true; world.add(I); }
 
-  // xmas trees, snowmen, gifts
+  // themed decorations
   const decor = [];
   const place = (fn, n, pad) => { for (let i = 0; i < 200 && n > 0; i++) { const x = r(-32, 32), z = r(-26, 34); if (blocked(x, z, pad)) continue; const o = fn(); o.position.set(x, 0, z); o.rotation.y = r(0, TAU); world.add(o); decor.push(o); n--; } };
-  place(makeXmasTree, 3, 2);
-  place(makeSnowman, 4, 1);
-  place(makeGift, 10, 0.5);
-  // a big tree beside the lodge, like a town square
-  const bigTree = makeXmasTree(); bigTree.scale.setScalar(1.3); bigTree.position.set(lodgePos.x + 9, 0, lodgePos.z + 1); world.add(bigTree); decor.push(bigTree);
+  for (const [k, n, pad] of TH.decor) place(DECOR[k], n, pad);
+  // a landmark beside the lodge, like a town square
+  const lm = LANDMARK[TH.landmark](); lm.position.set(lodgePos.x + 9.5, 0, lodgePos.z + 1); world.add(lm); decor.push(lm);
+  lm.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
 
   return { paths, lodge, lodgePos, plots, decor };
 }
@@ -731,8 +1010,9 @@ function heroStats() {
 }
 
 function startLevel(idx) {
-  const def = idx === 'endless' ? ENDLESS : LEVELS[idx];
-  const W = loadLevel(def, idx === 'endless' ? 9 : idx);
+  const def = idx === 'endless' ? Object.assign({}, ENDLESS, { theme: Object.keys(THEMES)[(Math.random() * 5) | 0] }) : LEVELS[idx];
+  applyTheme(THEMES[def.theme]);
+  const W = loadLevel(def, idx === 'endless' ? 99 + ((Math.random() * 1000) | 0) : idx);
   const lodgeHp = 40 + perk('walls') * 15;
   S = {
     idx, def, ...W,
@@ -748,11 +1028,11 @@ function startLevel(idx) {
   hero.hp = hero.maxHp; hero.dead = 0; hero.charge = 0; hero.chargeCd = 0; hero.face = Math.PI;
   hero.obj.visible = true;
   camPos.set(hero.pos.x, 0, hero.pos.z);
-  $('lvlName').textContent = def.name;
+  $('lvlName').textContent = TH.icon + ' ' + def.name;
   showHUD(true);
   setMode('play');
   updateHUD(true);
-  banner(def.name, def.sub, 2.6);
+  banner(def.name, def.endless ? TH.icon + ' ' + TH.name : def.sub, 2.6);
   if (idx === 0) hint('Drag anywhere (or use WASD) to ride your frost-steed.');
 }
 
@@ -1306,7 +1586,7 @@ function completePlot(p) {
   if (p.open !== undefined) {
     SFX.shatter();
     snowPuff(new THREE.Vector3(p.x, 0.5, p.z), 16);
-    banner('New ground opened!', 'The ice melts away...', 1.8);
+    banner('New ground opened!', TH.openText, 1.8);
     for (const q of S.plots) if (q.group === p.open && q.ice) {
       for (const c of q.ice.children) burst(c.getWorldPosition(new THREE.Vector3()), 0xaee8ff, 5, 5, 0.18, 0.9, 6);
       world.remove(q.ice); q.ice = null; q.active = true; q.mesh.visible = true; q.popT = 0.5;
@@ -1427,15 +1707,17 @@ function updateCamera(dt) {
   sun.target.position.set(camPos.x, 0, camPos.z);
 }
 function updateSnow(dt) {
-  const p = snow.pos, cx = camPos.x, cz = camPos.z;
-  for (let i = 0; i < snow.N; i++) {
-    p[i * 3 + 1] -= snow.vel[i] * dt;
-    p[i * 3] += Math.sin(S ? S.time + i : i) * 0.3 * dt;
-    if (p[i * 3 + 1] < 0) { p[i * 3 + 1] = 28; p[i * 3] = cx + rand(-35, 35); p[i * 3 + 2] = cz + rand(-35, 35); }
-    if (Math.abs(p[i * 3] - cx) > 38) p[i * 3] = cx + rand(-35, 35);
-    if (Math.abs(p[i * 3 + 2] - cz) > 38) p[i * 3 + 2] = cz + rand(-35, 35);
+  const p = weather.pos, cx = camPos.x, cz = camPos.z, W = TH.weather, t = S ? S.time : 0;
+  for (let i = 0; i < W.count; i++) {
+    const j = i * 3;
+    p[j + 1] += (W.rise ? 1 : -1) * weather.vel[i] * dt;
+    p[j] += (Math.sin(t * 1.3 + i) * W.sway + W.wind) * dt;
+    p[j + 2] += Math.cos(t + i * 0.7) * W.sway * 0.5 * dt;
+    if (W.rise ? p[j + 1] > 22 : p[j + 1] < 0) { p[j + 1] = W.rise ? 0 : 28; p[j] = cx + rand(-35, 35); p[j + 2] = cz + rand(-35, 35); }
+    if (Math.abs(p[j] - cx) > 38) p[j] = cx + rand(-35, 35) * (W.wind ? 0.1 : 1) - Math.sign(W.wind || 0) * 34 * (W.wind ? 1 : 0);
+    if (Math.abs(p[j + 2] - cz) > 38) p[j + 2] = cz + rand(-35, 35);
   }
-  snow.pts.geometry.attributes.position.needsUpdate = true;
+  weather.pts.geometry.attributes.position.needsUpdate = true;
 }
 
 /* ---------- misc world animation ---------- */
@@ -1444,7 +1726,11 @@ function updateWorldAnim(dt) {
   for (let i = 0; i < arr.length; i += 3) { const x = base[i]; arr[i + 2] = Math.sin(S.time * 6 - x * 3) * 0.18 * x; }
   f.geometry.attributes.position.needsUpdate = true;
   if (S.lodgeFlash > 0) { S.lodgeFlash -= dt; L.position.x = S.lodgePos.x + Math.sin(S.time * 60) * S.lodgeFlash * 0.3; } else L.position.x = S.lodgePos.x;
-  for (const d of S.decor) if (d.userData.star) d.userData.star.rotation.y += dt * 2;
+  for (const d of S.decor) {
+    if (d.userData.star) d.userData.star.rotation.y += dt * 2;
+    if (d.userData.vent && S.particles && Math.random() < dt * 3) burst(d.position.clone().setY(1.3), Math.random() < 0.5 ? 0xff7a20 : 0x554444, 2, 0.6, 0.2, 1.4, 5);
+  }
+  if (TH.key === 'volcano') M.lava.emissiveIntensity = 0.65 + Math.sin(S.time * 2) * 0.2;
   for (const p of S.plots) if (p.popT > 0) { p.popT -= dt; const s = 3.4 * (1 + Math.sin((0.5 - p.popT) / 0.5 * Math.PI) * 0.4); p.mesh.scale.set(s, s, 1); }
 }
 
@@ -1533,18 +1819,28 @@ function spentStars() { return Object.values(save.perks).reduce((a, b) => a + b,
 
 function renderLevels() {
   const L = $('levelList'); L.innerHTML = '';
+  let lastTheme = null;
   LEVELS.forEach((lv, i) => {
+    const T = THEMES[lv.theme];
+    if (lv.theme !== lastTheme) {
+      lastTheme = lv.theme;
+      const h = document.createElement('div'); h.className = 'world';
+      h.innerHTML = `<span style="color:${T.color}">${T.icon} ${T.name}</span>`;
+      L.appendChild(h);
+    }
     const unlocked = i === 0 || save.stars[i - 1] > 0;
     const st = save.stars[i] || 0;
     const b = document.createElement('button'); b.className = 'lvl' + (unlocked ? '' : ' locked');
+    b.style.borderColor = T.color;
     b.innerHTML = `<div class="n">Battle ${i + 1}</div><b>${lv.name}</b><div style="font-size:13px;opacity:.8">${lv.sub}</div><div class="st">${'★'.repeat(st)}<i>${'★'.repeat(3 - st)}</i></div>${unlocked ? '' : '🔒'}`;
     if (unlocked) b.onclick = () => { SFX.click(); show(null); startLevel(i); };
     L.appendChild(b);
   });
-  const unlockedE = save.stars[3] > 0;
+  const h = document.createElement('div'); h.className = 'world'; h.innerHTML = '<span style="color:#d0c8ff">🌀 Bonus</span>'; L.appendChild(h);
+  const unlockedE = save.stars[LEVELS.length - 1] > 0;
   const b = document.createElement('button'); b.className = 'lvl' + (unlockedE ? '' : ' locked');
   const es = endlessStars();
-  b.innerHTML = `<div class="n">Bonus</div><b>${ENDLESS.name}</b><div style="font-size:13px;opacity:.8">Best: wave ${save.endlessBest || 0}</div><div class="st">${'★'.repeat(es)}<i>${'★'.repeat(3 - es)}</i></div>${unlockedE ? '' : '🔒 Beat battle 4'}`;
+  b.innerHTML = `<div class="n">Bonus</div><b>${ENDLESS.name}</b><div style="font-size:13px;opacity:.8">Best: wave ${save.endlessBest || 0}</div><div class="st">${'★'.repeat(es)}<i>${'★'.repeat(3 - es)}</i></div><div style="font-size:12px;opacity:.7">A random world each time</div>${unlockedE ? '' : '🔒 Beat battle ' + LEVELS.length}`;
   if (unlockedE) b.onclick = () => { SFX.click(); show(null); startLevel('endless'); };
   L.appendChild(b);
 }
@@ -1590,7 +1886,7 @@ function endGame(win) {
     $('endTitle').textContent = 'Victory!';
     $('endStars').innerHTML = '★'.repeat(stars) + `<i>${'★'.repeat(3 - stars)}</i>`;
     $('endStats').innerHTML = `Lodge health: ${S.lodgeHp} / ${S.lodgeMax}<br>Raiders defeated: ${S.kills} · Gold gathered: ${S.coinsEarned} · Towers built: ${S.built}` + (stars > prev ? `<br><b style="color:#ffcc3a">+${stars - prev} new star${stars - prev > 1 ? 's' : ''}! Spend them on Upgrades.</b>` : '');
-    $('nextBtn').textContent = S.idx >= LEVELS.length - 1 ? 'Endless Blizzard ❄️' : 'Next battle';
+    $('nextBtn').textContent = S.idx >= LEVELS.length - 1 ? 'Endless Storm 🌀' : 'Next battle';
     SFX.win();
     dropCoins(S.lodgePos.clone().add(new THREE.Vector3(0, 0, 6)), 30, 2);
   } else {
@@ -1629,8 +1925,10 @@ function toMap() {
 /* ================= BOOT ================= */
 // menu backdrop: load level 1 scenery
 (function boot() {
-  const W = loadLevel(LEVELS[0], 0);
-  S = { ...W, time: 0, plots: W.plots, decor: W.decor, lodgePos: W.lodgePos, lodge: W.lodge, def: LEVELS[0], idx: 0, enemies: [], shake: 0, menu: true };
+  const li = (Math.random() * LEVELS.length) | 0;
+  applyTheme(THEMES[LEVELS[li].theme]);
+  const W = loadLevel(LEVELS[li], li);
+  S = { ...W, time: 0, def: LEVELS[li], idx: li, enemies: [], shake: 0, menu: true };
   setMode('menu');
   $('loading').remove();
   show('title');

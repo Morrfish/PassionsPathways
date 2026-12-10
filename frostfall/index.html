@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Frostfall Keep</title>
 <meta name="theme-color" content="#2a2350">
-<meta name="description" content="Frostfall Keep: ride through the snow, scoop up gold, and build towers to hold your winter lodge against the Red Raiders.">
+<meta name="description" content="Frostfall Keep: ride across five worlds, scoop up gold, and build towers to hold your lodge against the Red Raiders.">
 <style>
 :root{--gold:#ffcc3a;--dgold:#8a5a10;--plum:#2a2350;--snow:#f4f1ff;--red:#c8323a;--blue:#3f6fe0;--font:'Trebuchet MS','Segoe UI',Arial,sans-serif}
 *{box-sizing:border-box}
@@ -45,7 +45,7 @@ button{font:inherit;cursor:pointer;border:0;color:inherit}
 #pauseBtn{left:10px;bottom:16px;width:48px;height:48px;background:rgba(30,24,60,.8);border:2px solid rgba(255,255,255,.3);font-size:20px}
 #joy{position:absolute;width:130px;height:130px;margin:-65px 0 0 -65px;border-radius:50%;border:3px solid rgba(255,255,255,.45);background:rgba(255,255,255,.12);display:none}
 #joy i{position:absolute;left:40px;top:40px;width:50px;height:50px;border-radius:50%;background:rgba(255,255,255,.7)}
-#hint{position:absolute;bottom:130px;left:50%;transform:translateX(-50%);font-weight:700;font-size:17px;background:rgba(30,24,60,.8);padding:8px 16px;border-radius:14px;text-align:center;max-width:90vw;transition:opacity .4s}
+#hint{position:absolute;bottom:130px;left:50%;transform:translateX(-50%);font-weight:700;font-size:17px;background:rgba(30,24,60,.8);padding:8px 16px;border-radius:14px;text-align:center;max-width:90vw;transition:opacity .4s;opacity:0}
 .float{position:absolute;font-weight:900;font-size:18px;text-shadow:0 2px 0 #000;pointer-events:none;transform:translate(-50%,-50%);white-space:nowrap}
 
 /* ---------- choice ---------- */
@@ -79,6 +79,7 @@ h2{margin:0 0 10px;font-size:clamp(30px,6vw,52px);text-shadow:0 4px 0 #3f6fe0}
 .lvl .st{font-size:22px;color:var(--gold);letter-spacing:2px}
 .lvl .st i{color:#554c88;font-style:normal}
 .lvl.locked{opacity:.45;filter:grayscale(1)}
+.world{flex-basis:100%;font-size:20px;font-weight:900;text-shadow:0 2px 0 #000;margin-top:8px;text-align:left;padding-left:6px}
 .perks{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;max-width:820px;width:100%;margin:10px auto}
 .perk{background:#2c2660;border:2px solid #6a5ab0;border-radius:14px;padding:10px 12px;text-align:left;display:flex;gap:10px;align-items:center}
 .perk .ic{font-size:30px}
@@ -117,7 +118,7 @@ h2{margin:0 0 10px;font-size:clamp(30px,6vw,52px);text-shadow:0 4px 0 #3f6fe0}
 
 <div id="title" class="screen hide">
   <h1>FROSTFALL<span>KEEP</span></h1>
-  <p class="tag">The Red Raiders are marching on your winter lodge. Ride out on your frost-steed, scoop up their gold, and pour it into the build spots to raise towers. Every choice changes the map.</p>
+  <p class="tag">The Red Raiders are marching on your lodge. Ride from frozen valleys to blossom fields, autumn woods, scorching dunes and a volcano. Scoop up their gold and pour it into build spots to raise towers. Every choice changes the map.</p>
   <div class="row"><button class="big" id="playBtn">PLAY</button></div>
   <div class="row"><button class="big alt small" id="howBtn">How to play</button><button class="big alt small" id="perkBtn">Upgrades ⭐</button></div>
 </div>
@@ -130,7 +131,7 @@ h2{margin:0 0 10px;font-size:clamp(30px,6vw,52px);text-shadow:0 4px 0 #3f6fe0}
     🪙 <b>Gold:</b> defeated Raiders drop coins. Ride over them to scoop them up.<br>
     🟦 <b>Build:</b> stand on a build spot. Your coins pour in. When it's full, pick one of two buildings.<br>
     ⬆️ <b>Upgrade:</b> stand next to a tower you built to pour more coins into it (up to level 3).<br>
-    ❄️ <b>Clear the way:</b> some spots melt ice walls and open up new build spots.<br>
+    🔓 <b>Clear the way:</b> some spots clear away ice, brambles, logs, sand or lava and open up new build spots.<br>
     ⚡ <b>Charge:</b> tap the button (or Space) to dash through Raiders.<br>
     🏠 <b>Win:</b> survive every wave. Keep your lodge healthy for 3 stars.<br>
     ⭐ <b>Stars</b> buy permanent upgrades.
@@ -167,6 +168,6 @@ h2{margin:0 0 10px;font-size:clamp(30px,6vw,52px);text-shadow:0 4px 0 #3f6fe0}
 </div>
 
 <script src="js/three.min.js"></script>
-<script src="js/game.js?v=1"></script>
+<script src="js/game.js?v=2"></script>
 </body>
 </html>
