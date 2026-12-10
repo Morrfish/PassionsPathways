@@ -433,16 +433,17 @@ const TOWER_MODELS = {
     for (const s of [-1, 1]) mesh('box', 'darkwood', s * 0.5, 0.7, 0, 0.15, 1.0, 0.15, head);
     const arm = new THREE.Group(); arm.position.set(0, 1.1, 0); head.add(arm);
     mesh('box', 'wood', 0, 0, -0.5, 0.15, 0.15, 1.8, arm);
-    mesh('sphere', 'snow', 0, 0.2, -1.35, 0.32, 0.32, 0.32, arm);
+    mesh('sphere', towerInfo('catapult').ammo, 0, 0.2, -1.35, 0.32, 0.32, 0.32, arm);
     arm.rotation.x = 0.35;
     T.userData.head = head; T.userData.arm = arm;
   },
   frost(T) {
     towerBase(2.4, T);
     const head = new THREE.Group(); head.position.y = 3.9; T.add(head);
-    mesh('oct', 'ice', 0, 0, 0, 0.6, 1.2, 0.6, head);
-    for (let i = 0; i < 3; i++) { const c = mesh('oct', 'ice', 0, 0, 0, 0.2, 0.4, 0.2, head); c.userData.orbit = i; }
-    const l = new THREE.PointLight(0x7ad8ff, 0.5, 5); l.position.y = 3.9; T.add(l);
+    const fi = towerInfo('frost');
+    mesh('oct', fi.crystal, 0, 0, 0, 0.6, 1.2, 0.6, head);
+    for (let i = 0; i < 3; i++) { const c = mesh('oct', fi.crystal, 0, 0, 0, 0.2, 0.4, 0.2, head); c.userData.orbit = i; }
+    const l = new THREE.PointLight(fi.light, 0.5, 5); l.position.y = 3.9; T.add(l);
     T.userData.head = head;
   },
   barracks(T) {
@@ -456,7 +457,7 @@ const TOWER_MODELS = {
   },
   mine(T) {
     mesh('dodec', 'rock', 0, 0.6, 0, 1.5, 1.2, 1.4, T);
-    mesh('box', 'snow', 0, 1.6, 0, 1.4, 0.15, 1.2, T);
+    mesh('box', 'cap', 0, 1.6, 0, 1.4, 0.15, 1.2, T);
     for (const s of [-1, 1]) mesh('box', 'wood', s * 0.6, 0.8, 1.15, 0.18, 1.6, 0.18, T);
     mesh('box', 'wood', 0, 1.6, 1.15, 1.5, 0.2, 0.2, T);
     mesh('box', 'black', 0, 0.7, 1.1, 1.0, 1.3, 0.1, T, false);
@@ -749,6 +750,31 @@ function applyTheme(T) {
   vig.style.background = T.key === 'volcano' ? 'radial-gradient(ellipse at 50% 45%,transparent 45%,rgba(120,20,0,.5) 100%)'
     : 'radial-gradient(ellipse at 50% 45%,transparent 50%,rgba(70,40,140,.38) 100%)';
 }
+
+/* ---- each world's own version of the catapult and the slowing spire ---- */
+mat('balloon', { color: 0x3a9cff, emissive: 0x0a3070, emissiveIntensity: 0.3, shininess: 100 }, THREE.MeshPhongMaterial);
+mat('boulder', { color: 0xc8925a });
+mat('vine', { color: 0x46b84a, emissive: 0x0c400c, emissiveIntensity: 0.5 });
+mat('web', { color: 0xeee8f4, emissive: 0x30283c, emissiveIntensity: 0.4 });
+mat('sandSpire', { color: 0xe2b26e, emissive: 0x503010, emissiveIntensity: 0.4 });
+mat('frostIce', { color: 0xaee8ff, emissive: 0x2a7aa8, emissiveIntensity: 0.35, transparent: true, opacity: 0.85, shininess: 120 }, THREE.MeshPhongMaterial);
+const SEASON_TOWERS = {
+  catapult: {
+    winter: { name: 'Snowball Catapult', icon: '☃️', desc: 'Lobs giant snowballs that hit a whole crowd.', ammo: 'snow', hit: 0xffffff },
+    spring: { name: 'Water Balloon Catapult', icon: '🎈', desc: 'Splashes a whole crowd with giant water balloons.', ammo: 'balloon', hit: 0x7ac8ff },
+    autumn: { name: 'Pumpkin Catapult', icon: '🎃', desc: 'Lobs heavy pumpkins that splatter a whole crowd.', ammo: 'pumpkin', hit: 0xf07a1a },
+    desert: { name: 'Boulder Catapult', icon: '🪨', desc: 'Hurls sandstone boulders into a whole crowd.', ammo: 'boulder', hit: 0xd8b080 },
+    volcano: { name: 'Lava Rock Catapult', icon: '🌋', desc: 'Flings glowing lava rocks into a whole crowd.', ammo: 'lava', hit: 0xff6a20 },
+  },
+  frost: {
+    winter: { name: 'Frost Spire', icon: '❄️', desc: 'Ice beams slow up to 3 Raiders at once.', crystal: 'frostIce', beam: 0x9ae8ff, light: 0x7ad8ff },
+    spring: { name: 'Vine Spire', icon: '🌿', desc: 'Magic vines tangle up to 3 Raiders and slow them.', crystal: 'vine', beam: 0x8aff6a, light: 0x6aff6a },
+    autumn: { name: 'Web Spire', icon: '🕸️', desc: 'Sticky webs slow up to 3 Raiders at once.', crystal: 'web', beam: 0xf4f0ff, light: 0xd8c8ff },
+    desert: { name: 'Sandstorm Spire', icon: '🌪️', desc: 'Whirling sand slows up to 3 Raiders at once.', crystal: 'sandSpire', beam: 0xf0d090, light: 0xffc870 },
+    volcano: { name: 'Obsidian Spire', icon: '🔮', desc: 'Dark crystal magic slows up to 3 Raiders at once.', crystal: 'crystal', beam: 0xd090ff, light: 0xb060ff },
+  },
+};
+const towerInfo = k => Object.assign({}, TOWERS[k], (SEASON_TOWERS[k] || {})[TH.key] || {});
 
 /* ---- trees (instanced) ---- */
 function plantTrees(spots, T, rng) {
@@ -1114,7 +1140,7 @@ function startLevel(idx) {
   setMode('play');
   updateHUD(true);
   banner(def.name, def.endless ? TH.icon + ' ' + TH.name : def.sub, 2.6);
-  if (idx === 0) hint('Drag anywhere (or use WASD) to ride your frost-steed.');
+  if (idx === 0) hint('Drag anywhere (or use WASD) to ride your steed.');
 }
 
 /* ---------- waves ---------- */
@@ -1212,7 +1238,8 @@ function burst(pos, color, n = 10, speed = 4, size = 0.15, life = 0.7, up = 4) {
     S.particles.push({ o, vel: new THREE.Vector3(Math.cos(a) * s, rand(0.5, 1) * up, Math.sin(a) * s), life, max: life, m });
   }
 }
-function snowPuff(pos, n = 8, big = 1) { burst(pos, 0xffffff, n, 3 * big, 0.22 * big, 0.8, 3); }
+const PUFF = { winter: 0xffffff, spring: 0xb8d890, autumn: 0xd88a3a, desert: 0xe8cc90, volcano: 0x6a5a5e };
+function snowPuff(pos, n = 8, big = 1) { burst(pos, PUFF[TH.key] || 0xffffff, n, 3 * big, 0.22 * big, 0.8, 3); }
 
 /* ---------- floating text ---------- */
 const floatPool = [];
@@ -1262,13 +1289,13 @@ function buildTower(p, type) {
   const padTex = new THREE.CanvasTexture(padC); padTex.userData.temp = true;
   const pad = new THREE.Mesh(G.plane, new THREE.MeshBasicMaterial({ map: padTex, transparent: true, depthWrite: false }));
   pad.rotation.x = -Math.PI / 2; pad.scale.set(5.4, 5.4, 1); pad.position.set(p.x, 0.07, p.z); pad.renderOrder = 2; world.add(pad);
-  const t = { type, def: TOWERS[type], obj: T, x: p.x, z: p.z, pos: new THREE.Vector3(p.x, 0, p.z), lvl: 1, cd: 0.5, paid: 0, upCost: Math.max(15, Math.round(p.cost * 1.2)), baseCost: p.cost, pad, padTex, padCtx: padC.getContext('2d'), dwell: 0, rise: 0, mineT: 0, aim: 0 };
+  const t = { type, def: towerInfo(type), obj: T, x: p.x, z: p.z, pos: new THREE.Vector3(p.x, 0, p.z), lvl: 1, cd: 0.5, paid: 0, upCost: Math.max(15, Math.round(p.cost * 1.2)), baseCost: p.cost, pad, padTex, padCtx: padC.getContext('2d'), dwell: 0, rise: 0, mineT: 0, aim: 0 };
   drawUpgradePad(t);
   T.scale.setScalar(0.01);
   S.towers.push(t); S.built++;
   if (type === 'barracks') { t.rally = distToPaths(p.x, p.z, S.paths).p.clone(); t.spawnT = 0; }
   SFX.build(); snowPuff(new THREE.Vector3(p.x, 0.5, p.z), 20, 1.5);
-  floatText(new THREE.Vector3(p.x, 1, p.z), TOWERS[type].name + '!', '#ffe680', 20);
+  floatText(new THREE.Vector3(p.x, 1, p.z), towerInfo(type).name + '!', '#ffe680', 20);
   if (cheat('upgrades')) { upgradeTower(t); upgradeTower(t); }
   return t;
 }
@@ -1351,17 +1378,18 @@ function updateTowers(dt) {
 function beam(from, to) {
   const a = from.clone(), b = to.clone(); b.y = 1;
   const len = a.distanceTo(b);
-  const m = new THREE.Mesh(G.cyl, new THREE.MeshBasicMaterial({ color: 0x9ae8ff, transparent: true, opacity: 0.9 }));
+  const bc = towerInfo('frost').beam;
+  const m = new THREE.Mesh(G.cyl, new THREE.MeshBasicMaterial({ color: bc, transparent: true, opacity: 0.9 }));
   m.scale.set(0.09, len, 0.09); m.position.copy(a).add(b).multiplyScalar(0.5);
   m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), b.clone().sub(a).normalize());
   world.add(m);
   S.particles.push({ o: m, vel: new THREE.Vector3(), life: 0.15, max: 0.15, m: m.material, beam: true });
-  burst(b, 0xbff0ff, 3, 2, 0.1, 0.4, 2);
+  burst(b, bc, 3, 2, 0.1, 0.4, 2);
 }
 function fireProjectile(kind, from, tgt, dmg, splash) {
   let o;
   if (kind === 'bolt') { o = new THREE.Group(); const b = mesh('cyl', 'steel', 0, 0, 0, 0.06, 1.4, 0.06, o); b.rotation.x = Math.PI / 2; mesh('cone', 'blue', 0, 0, 0.75, 0.1, 0.25, 0.1, o).rotation.x = Math.PI / 2; }
-  else if (kind === 'snowball') o = mesh('sphere', 'snow', 0, 0, 0, 0.42, 0.42, 0.42);
+  else if (kind === 'snowball') o = mesh('sphere', towerInfo('catapult').ammo, 0, 0, 0, 0.42, 0.42, 0.42);
   else { o = mesh('cyl', 'red', 0, 0, 0, 0.12, 0.5, 0.12); }
   o.position.copy(from); world.add(o);
   const dist = from.distanceTo(tgt.pos);
@@ -1385,7 +1413,7 @@ function updateProjectiles(dt) {
       const at = p.aim.clone();
       if (p.splash) {
         for (const e of S.enemies) if (!e.dead && e.pos.distanceTo(at) < p.splash) damageEnemy(e, p.dmg, 'splash');
-        if (p.kind === 'snowball') { snowPuff(at.setY(0.5), 16, 1.4); noise(0.2, 0.1, 900); }
+        if (p.kind === 'snowball') { const c = towerInfo('catapult').hit; burst(at.setY(0.5), c, 16, 4.2, 0.26, 0.8, 3); snowPuff(at, 6); if (TH.key === 'volcano') S.shake = Math.max(S.shake, 0.1); noise(0.2, 0.1, 900); }
         else { const cols = [0xff4060, 0x40ff80, 0xffe040, 0x60a0ff, 0xff80ff]; for (let k = 0; k < 4; k++) burst(at.clone().setY(1.5), cols[(Math.random() * 5) | 0], 9, 7, 0.14, 0.8, 6); SFX.boom(); S.shake = Math.max(S.shake, 0.15); }
       } else if (!p.tgt.dead) { damageEnemy(p.tgt, p.dmg, 'bolt'); SFX.hit(); burst(at.setY(1), 0xffffff, 4, 2, 0.08, 0.3, 2); }
     }
@@ -1487,7 +1515,7 @@ function updateEnemies(dt) {
     if (ud.arm) ud.arm.rotation.x = lerp(ud.arm.rotation.x, 0, dt * 6);
     // tint
     if (e.flash > 0) { e.flash -= dt; ud.body.scale.setScalar(1 + e.flash); } else ud.body.scale.setScalar(1);
-    if (e.slow > 0 && Math.random() < dt * 4) burst(e.pos.clone().setY(1), 0xbfefff, 1, 0.5, 0.08, 0.4, 1);
+    if (e.slow > 0 && Math.random() < dt * 4) burst(e.pos.clone().setY(1), towerInfo('frost').beam, 1, 0.5, 0.08, 0.4, 1);
     e.bar.visible = e.hp < e.maxHp;
     if (e.bar.visible) {
       e.bar.userData.fg.scale.x = e.bar.userData.w * Math.max(0, e.hp / e.maxHp);
@@ -1686,7 +1714,7 @@ function openChoice(p) {
   $('choiceTitle').textContent = 'Choose what to build';
   const wrap = $('choiceCards'); wrap.innerHTML = '';
   p.opts.forEach((k, i) => {
-    const T = TOWERS[k];
+    const T = towerInfo(k);
     const b = document.createElement('button'); b.className = 'card';
     b.innerHTML = `<div class="ic">${T.icon}</div><b>${T.name}</b><span>${T.desc}</span><span style="opacity:.6;margin-top:6px">[${i + 1}]</span>`;
     b.onclick = () => chooseBuild(k);
@@ -2088,6 +2116,6 @@ if (capApp) {
   });
   capApp.addListener('appStateChange', st => { if (!st.isActive && mode === 'play') pauseGame(); });
 }
-if (/[?&]debug/.test(location.search)) window.__ff = { get S() { return S; }, hero, startLevel, chooseBuild, startWave, spawnEnemy };
+if (/[?&]debug/.test(location.search)) window.__ff = { get S() { return S; }, hero, startLevel, chooseBuild, startWave, spawnEnemy, buildTower };
 requestAnimationFrame(frame);
 })();
