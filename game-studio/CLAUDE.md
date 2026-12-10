@@ -12,7 +12,9 @@ A GDevelop-style game maker for a high school class (separate from AI Studio: it
 Things (objects), Powers (behaviors), Rules with WHEN/DO (events: conditions/actions), Counters (global variables), Levels (scenes).
 
 ## Layout (no build step, plain scripts)
-- `js/art.js`: 16x16 pixel-art library (rows of palette letters, trimmed to visible pixels, drawn 3x), custom pictures (`project.art[id] = {src, scale, smooth, name, grid}`, keys `c:<id>`), shapes, `draw()`.
+- `js/art.js`: 16x16 pixel-art library (rows of palette letters, trimmed to visible pixels, drawn 3x), students' own pictures (`project.art[id] = {name, frames: [png data URLs], fps, scale, smooth}`, keys `c:<id>`; old games had `src`, which `openGame` turns into `frames`), shapes, `draw()` (with `o.frame` for animation).
+- `js/artstudio.js`: the Art Studio tab (full width). Draw (pen, eraser, fill, line, box, circle, picker, magic eraser, move, crop, mirror, brush size), animation frames with onion skin and preview, bring in pictures (file picker, paste, drag and drop, several files as frames, sprite sheets cut by columns/rows), remove background (edge colour flood + soft edge), colour shift/colourful/brightness/contrast, recolour keeping shading, outline, trim, resize, flip, turn, "make it pixel art" (shrink + k-means colours). Max 256 px and 32 frames. Saves on Save, on leaving the tab and before Play. `forThing` gives the saved picture to a thing; `newThing` makes a thing from it.
+- Things with several frames animate (`thing.anim`: always / moving / never). The `setPicture` Do step finds pictures by name (`GS_ART.byName`).
 - `js/catalog.js`: every When/Do step and Power, and `compile()` which turns rules into JavaScript: `rule(n, () => checks, () => { actions })`. The Code tab shows exactly this and the engine runs exactly this. Code rules (`rule.code`) are pasted in as-is.
 - `js/engine.js`: runtime. Picking works like GDevelop: a check like `touches("Player","Coin")` narrows which Coins the actions in that rule affect. Sounds are synthesized (WebAudio).
 - `js/templates.js`: starter games (Jump and Run, Gem Maze, Space Blaster, Bat Clicker, Empty).

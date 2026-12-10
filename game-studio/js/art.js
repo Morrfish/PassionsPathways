@@ -681,34 +681,48 @@
     return cv;
   }
 
-  // Pictures students drew or uploaded live in project.art[id] = { src, scale, smooth }.
+  // Pictures students drew or brought in live in project.art[id] =
+  // { name, frames: [png data URL, ...], fps, scale, smooth }. Older games used { src }.
   const custom = {};
   const api = { onload: null };
+  function framesOf(a) { return a ? (a.frames && a.frames.length ? a.frames : (a.src ? [a.src] : [])) : []; }
   function customEntry(id, project) {
     const a = project && project.art && project.art[id];
     if (!a) return null;
+    const srcs = framesOf(a), sig = srcs.join('|');
     let e = custom[id];
-    if (!e || e.src !== a.src) {
-      const img = new Image();
-      e = custom[id] = { src: a.src, img, ok: false, wait: null };
-      e.wait = new Promise(res => {
-        img.onload = () => { e.ok = true; res(); if (api.onload) api.onload(); };
-        img.onerror = () => res();
-      });
-      img.src = a.src;
+    if (!e || e.sig !== sig) {
+      e = custom[id] = { sig, imgs: [], ok: false, wait: null };
+      e.wait = Promise.all(srcs.map((src, i) => new Promise(res => {
+        const img = new Image();
+        e.imgs[i] = img;
+        img.onload = () => res(); img.onerror = () => res();
+        img.src = src;
+      }))).then(() => { e.ok = true; if (api.onload) api.onload(); });
     }
     return e;
   }
 
-  function get(key, project) {
+  function get(key, project, frame) {
     if (!key || key.startsWith('shape:')) return null;
     if (key.startsWith('c:')) {
       const e = customEntry(key.slice(2), project);
-      return e && e.ok ? e.img : null;
+      if (!e || !e.ok || !e.imgs.length) return null;
+      return e.imgs[((frame | 0) % e.imgs.length + e.imgs.length) % e.imgs.length];
     }
     const def = byKey[key];
     if (!def) return null;
     return built[key] || (built[key] = build(def));
+  }
+
+  function frameCount(key, project) {
+    if (!key || !key.startsWith('c:')) return 1;
+    const a = project && project.art && project.art[key.slice(2)];
+    return Math.max(1, framesOf(a).length);
+  }
+  function fps(key, project) {
+    const a = key && key.startsWith('c:') && project && project.art && project.art[key.slice(2)];
+    return (a && a.fps) || 8;
   }
 
   function scaleOf(key, project) {
@@ -728,10 +742,21 @@
     return { w: Math.round((img.naturalWidth || img.width) * s), h: Math.round((img.naturalHeight || img.height) * s) };
   }
 
-  // Waits until every uploaded or drawn picture in the project has loaded.
+  // Waits until every picture students drew or brought in has loaded.
   function preload(project) {
     const ids = Object.keys((project && project.art) || {});
     return Promise.all(ids.map(id => { const e = customEntry(id, project); return e ? e.wait : null; }));
+  }
+
+  // Finds a picture by its name (for setPicture in rules and code): the game's own pictures
+  // first, then the library (by name or key).
+  function byName(name, project) {
+    const art = (project && project.art) || {};
+    for (const id in art) if (art[id].name === name) return 'c:' + id;
+    const d = LIB.find(x => x.name === name || x.key === name);
+    if (d) return d.key;
+    const s = SHAPES.find(x => x.name === name || x.key === name);
+    return s ? s.key : null;
   }
 
   const measurer = document.createElement('canvas').getContext('2d');
@@ -780,7 +805,7 @@
       g.restore();
       return;
     }
-    const img = get(key, project);
+    const img = get(key, project, o.frame);
     if (!img) {
       g.fillStyle = 'rgba(255,255,255,.35)'; g.fillRect(-w / 2, -h / 2, w, h);
       g.strokeStyle = '#888'; g.setLineDash([4, 4]); g.strokeRect(-w / 2, -h / 2, w, h);
@@ -810,7 +835,7 @@
 
   api.LIB = LIB; api.CATS = CATS; api.SHAPES = SHAPES; api.SCALE = SCALE; api.byKey = byKey;
   api.get = get; api.size = size; api.scaleOf = scaleOf; api.preload = preload; api.draw = draw;
-  api.textSize = textSize; api.pixels = pixels;
+  api.textSize = textSize; api.pixels = pixels; api.frameCount = frameCount; api.fps = fps; api.framesOf = framesOf; api.byName = byName;
   api.name = function (key, project) {
     if (!key) return '';
     if (key.startsWith('c:')) { const a = project && project.art && project.art[key.slice(2)]; return (a && a.name) || 'My picture'; }

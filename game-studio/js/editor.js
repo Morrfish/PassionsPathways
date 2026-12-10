@@ -2,8 +2,8 @@
 // now; accounts, the teacher view and the showroom come in the next stages.
 (function () {
   'use strict';
-  const A = window.GS_ART, C = window.GS_CAT, E = window.GS_ENGINE, T = window.GS_TEMPLATES;
-  const VER = '1';
+  const A = window.GS_ART, C = window.GS_CAT, E = window.GS_ENGINE, T = window.GS_TEMPLATES, ART = window.GS_ARTSTUDIO;
+  const VER = '2';
   const $ = (s, r) => (r || document).querySelector(s);
 
   // ---------- tiny DOM helper ----------
@@ -87,6 +87,7 @@
     P.things = P.things || []; P.levels = P.levels && P.levels.length ? P.levels : [{ id: uid('l'), name: 'Level 1', bg: '#8fd3ff', w: 800, h: 450, items: [] }];
     P.rules = P.rules || []; P.counters = P.counters || []; P.art = P.art || {};
     P.width = P.width || 800; P.height = P.height || 450;
+    Object.keys(P.art).forEach(id => { const a = P.art[id]; if (!a.frames) { a.frames = a.src ? [a.src] : []; delete a.src; } a.fps = a.fps || 8; a.name = a.name || 'My picture'; });
     lvl = 0; sel = { item: null, thing: null }; undo = []; redo = [];
     $('#gameTitle').value = P.title || 'My Game';
     saveNow(); renderAll(); updateUndo();
@@ -218,11 +219,19 @@
     $('#paneLevel').hidden = tab !== 'level';
     $('#paneRules').hidden = tab !== 'rules';
     $('#paneCode').hidden = tab !== 'code';
+    $('#paneArt').hidden = tab !== 'art';
+    document.querySelector('.studio').classList.toggle('art-mode', tab === 'art');
+    if (tab === 'art') ART.refresh();
     if (tab === 'level') renderLevelPane();
     if (tab === 'rules') renderRules();
     if (tab === 'code') renderCode();
   }
-  function setTab(t) { tab = t; renderTabs(); }
+  function setTab(t) {
+    if (t === tab) return;
+    if (tab === 'art') ART.hide();
+    tab = t; renderTabs();
+    if (t === 'art') ART.show();
+  }
 
   // ---------- level editor ----------
   function renderLevelPane() {
@@ -440,12 +449,14 @@
       h('div', { class: 'thing-head' }, thumb(t, 64), h('label', { class: 'field' }, h('span', null, 'Name'), nameInput)));
     if (kind === 'sprite') {
       card.append(h('div', { class: 'row', style: { marginBottom: '8px' } },
-        h('button', { class: 'btn sm alt', onclick: () => artPicker(key => change(() => { t.art = key; if (!t.tile) { const s = A.size(key, P); t.w = s.w; t.h = s.h; } })) }, '🖼️ Change picture'),
-        h('button', { class: 'btn sm alt', onclick: () => editPicture(t) }, '✏️ Draw on it')));
+        h('button', { class: 'btn sm alt', onclick: () => artPicker(key => change(() => { t.art = key; if (!t.tile) { const s = A.size(key, P); t.w = s.w; t.h = s.h; } }), t.id) }, '🖼️ Change picture'),
+        h('button', { class: 'btn sm alt', onclick: () => editThingArt(t) }, '🖌️ Edit in Art Studio')));
+      if (A.frameCount(t.art, P) > 1) card.append(h('label', { class: 'field' }, h('span', null, '🎞️ Animation (' + A.frameCount(t.art, P) + ' frames)'),
+        h('select', { onchange: e => change(() => { t.anim = e.target.value; }) }, [['always', 'Always plays'], ['moving', 'Plays only while it moves'], ['never', 'Does not play']].map(([v, l]) => h('option', { value: v, selected: (t.anim || 'always') === v }, l)))));
     }
     if (kind === 'shape') {
       card.append(h('label', { class: 'field' }, h('span', null, 'Colour'), h('input', { type: 'color', value: t.color || '#4cc9f0', onchange: e => change(() => { t.color = e.target.value; }) })),
-        h('div', { class: 'row', style: { marginBottom: '8px' } }, h('button', { class: 'btn sm alt', onclick: () => artPicker(key => change(() => { t.art = key; })) }, '🖼️ Use a picture instead')));
+        h('div', { class: 'row', style: { marginBottom: '8px' } }, h('button', { class: 'btn sm alt', onclick: () => artPicker(key => change(() => { t.art = key; }), t.id) }, '🖼️ Use a picture instead')));
     }
     if (kind === 'text') {
       card.append(
@@ -672,11 +683,17 @@
       else if (p.t === 'edge') input = h('select', { onchange: e => set(e.target.value) }, C.EDGES.map(o => h('option', { value: o, selected: o === step[p.k] }, o === 'anywhere' ? 'anywhere in the level' : 'along the ' + o + ' of the screen')));
       else if (p.t === 'sound') input = h('div', { class: 'row' }, h('select', { onchange: e => { set(e.target.value); E.sfx(e.target.value); } }, C.SOUNDS.map(o => h('option', { value: o, selected: o === step[p.k] }, o))),
         h('button', { class: 'btn sm alt', type: 'button', onclick: () => E.sfx(step[p.k]) }, '▶ Hear it'));
+      else if (p.t === 'art') {
+        const mine = Object.keys(P.art || {});
+        input = h('select', { onchange: e => set(e.target.value) },
+          mine.length ? h('optgroup', { label: 'My pictures' }, mine.map(id => h('option', { value: 'c:' + id, selected: step[p.k] === 'c:' + id }, P.art[id].name))) : null,
+          h('optgroup', { label: 'Library' }, A.LIB.map(d => h('option', { value: d.key, selected: step[p.k] === d.key }, d.name))));
+      }
       else if (p.t === 'counter') {
         input = h('div', { class: 'row' }, h('select', { onchange: e => set(e.target.value) }, P.counters.map(c => h('option', { value: c.name, selected: c.name === step[p.k] }, c.name))),
           h('button', { class: 'btn sm alt', type: 'button', onclick: () => addCounter(name => { set(name); dlg.close(); stepForm(kind, def, step, onSave); }) }, '＋ New counter'));
       }
-      const labels = { a: 'Thing', b: 'Other thing', key: 'Key', sec: 'Seconds', counter: 'Counter', op: 'Compare', n: 'Number', pct: 'Percent', level: 'Level', sound: 'Sound', text: 'Words', x: 'X (across)', y: 'Y (down)', dist: 'Pixels', edge: 'Where', vx: 'Speed across (minus = left)', vy: 'Speed down (minus = up)' };
+      const labels = { a: 'Thing', b: 'Other thing', key: 'Key', sec: 'Seconds', counter: 'Counter', op: 'Compare', n: 'Number', pct: 'Percent', level: 'Level', art: 'Picture', sound: 'Sound', text: 'Words', x: 'X (across)', y: 'Y (down)', dist: 'Pixels', edge: 'Where', vx: 'Speed across (minus = left)', vy: 'Speed down (minus = up)' };
       body.append(h('label', { class: 'field' }, h('span', null, labels[p.k] || p.k), input));
       if (p.t === 'text') body.append(h('p', { class: 'hint' }, 'Tip: write {Score} (any counter name in curly brackets) to show its number. Press Enter for a new line in messages: type \\n.'));
     });
@@ -766,15 +783,20 @@
     const body = h('div', null);
     const tabsRow = h('div', { class: 'tabs-small' });
     const content = h('div', null);
-    const tabsList = [['lib', '🖼️ Picture library'], ['draw', '✏️ Draw my own'], ['upload', '📷 Upload a picture'], ['words', '🔤 Words'], ['shape', '🟦 Colour shape']];
+    const tabsList = [['lib', '🖼️ Picture library'], ['mine', '🎨 My pictures'], ['draw', '✏️ Draw my own'], ['upload', '📷 Bring in my own picture'], ['words', '🔤 Words'], ['shape', '🟦 Colour shape']];
     let cur = 'lib';
     const show = k => {
       cur = k; tabsRow.innerHTML = '';
       tabsList.forEach(([kk, label]) => tabsRow.append(h('button', { class: kk === cur ? 'on' : '', onclick: () => show(kk) }, label)));
       content.innerHTML = '';
       if (k === 'lib') content.append(libraryGrid(key => { dlg.close(); makeSpriteThing(key); }, false));
-      if (k === 'draw') { dlg.close(); painter({ onSave: (src, grid) => { const key = addArt(src, grid === 16 ? 3 : 2, false, 'My drawing', grid); makeSpriteThing(key, 'Drawing'); } }); }
-      if (k === 'upload') { dlg.close(); uploadPicture(key => makeSpriteThing(key, 'Picture')); }
+      if (k === 'mine') {
+        const ids = Object.keys(P.art || {});
+        content.append(ids.length ? h('div', { class: 'art-grid' }, ids.map(id => h('button', { class: 'art-card', onclick: () => { dlg.close(); makeSpriteThing('c:' + id); } }, artThumb('c:' + id, 56), P.art[id].name || 'My picture')))
+          : h('p', { class: 'hint' }, 'No pictures of your own yet. Draw one or bring one in.'));
+      }
+      if (k === 'draw') { dlg.close(); setTab('art'); ART.newDrawing({ newThing: true }); }
+      if (k === 'upload') { dlg.close(); pickFiles(files => { setTab('art'); ART.importFiles(files, { newThing: true }); }, true); }
       if (k === 'words') {
         const text = h('input', { type: 'text', value: 'Hello!', style: { width: '100%' } });
         content.append(h('label', { class: 'field' }, h('span', null, 'Words to show (write {Score} to show a counter)'), text),
@@ -794,18 +816,18 @@
     if (includeMine) box.append(h('h3', null, 'Shapes'), h('div', { class: 'art-grid' }, A.SHAPES.map(s => h('button', { class: 'art-card', onclick: () => onPick(s.key) }, artThumb(s.key, 56), s.name))));
     return box;
   }
-  function artPicker(onPick) {
+  function artPicker(onPick, forThing) {
     let dlg;
     const body = h('div', null, h('div', { class: 'row', style: { marginBottom: '10px' } },
-      h('button', { class: 'btn sm alt', onclick: () => { dlg.close(); uploadPicture(onPick); } }, '📷 Upload a picture'),
-      h('button', { class: 'btn sm alt', onclick: () => { dlg.close(); painter({ onSave: (src, grid) => onPick(addArt(src, grid === 16 ? 3 : 2, false, 'My drawing', grid)) }); } }, '✏️ Draw a new one')),
+      h('button', { class: 'btn sm alt', onclick: () => { dlg.close(); pickFiles(files => { setTab('art'); ART.importFiles(files, { forThing }); }, false); } }, '📷 Bring in my own picture'),
+      h('button', { class: 'btn sm alt', onclick: () => { dlg.close(); setTab('art'); ART.newDrawing({ forThing }); } }, '✏️ Draw a new one')),
       libraryGrid(key => { dlg.close(); onPick(key); }, true));
     dlg = dialog('Pick a picture', body, [], { wide: true });
   }
   const SHAPE_COLOURS = ['#4cc9f0', '#f72585', '#ffb703', '#06d6a0', '#8338ec', '#fb5607'];
-  function makeSpriteThing(key, baseName) {
+  function makeSpriteThing(key, baseName, size) {
     const def = A.byKey[key];
-    const s = A.size(key, P);
+    const s = size || A.size(key, P);
     const t = { id: uid('t'), name: uniqueThingName(baseName || A.name(key, P)), kind: 'sprite', art: key, w: s.w, h: s.h, tile: false, layer: 1, powers: [] };
     if (key.startsWith('shape:')) t.color = SHAPE_COLOURS[P.things.length % SHAPE_COLOURS.length];
     if (def && def.cat === 'Tiles') { t.tile = true; t.w = 48; t.h = 48; t.layer = 0; if (key !== 'spikes' && key !== 'lava' && key !== 'water') t.powers.push(C.newPower(C.POWER_BY.solid)); }
@@ -813,133 +835,27 @@
     change(() => { P.things.push(t); sel = { item: null, thing: t.id }; });
     if (tab === 'level') placeInView(t);
   }
-  function addArt(src, scale, smooth, name, grid) {
-    const id = 'a' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-    P.art[id] = { src, scale, smooth: !!smooth, name: name || 'My picture', grid: grid || 0 };
-    return 'c:' + id;
-  }
-  let pendingUpload = null;
-  function uploadPicture(onKey) {
-    pendingUpload = onKey;
-    $('#fileImage').value = '';
-    $('#fileImage').click();
-  }
-  function onImageChosen(file) {
-    if (!file || !pendingUpload) return;
-    const cb = pendingUpload; pendingUpload = null;
-    const url = URL.createObjectURL(file);
-    const img = new Image();
-    img.onload = () => {
-      const max = 160, k = Math.min(1, max / Math.max(img.width, img.height));
-      const cv = h('canvas', { width: Math.max(1, Math.round(img.width * k)), height: Math.max(1, Math.round(img.height * k)) });
-      cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
-      URL.revokeObjectURL(url);
-      const key = addArt(cv.toDataURL('image/png'), 1, true, file.name.replace(/\.[^.]+$/, '').slice(0, 24) || 'Picture');
-      A.get(key, P); // start loading
-      setTimeout(() => cb(key), 60);
-    };
-    img.onerror = () => { URL.revokeObjectURL(url); alertBox('That file is not a picture this browser can open.'); };
-    img.src = url;
-  }
-
-  // Draw on a thing's picture: starts the painter from its current picture.
-  function editPicture(t) {
-    let from = null, grid = 16;
+  // Opens the Art Studio on a thing's picture. Library pictures become the student's own copy.
+  function editThingArt(t) {
+    setTab('art');
     const key = t.art || '';
-    if (A.byKey[key]) from = A.pixels(key);
-    else if (key.startsWith('c:')) {
-      const a = P.art[key.slice(2)], img = A.get(key, P);
-      if (a && a.grid && img) { grid = a.grid; from = readPixels(img, grid); }
-      else { alertBox('Uploaded photos cannot be drawn on here. Pick ✏️ Draw a new one instead.'); return; }
-    }
-    painter({ grid, from, onSave: (src, g2) => change(() => {
-      const nk = addArt(src, g2 === 16 ? 3 : 2, false, t.name + ' drawing', g2);
-      t.art = nk;
-      if (!t.tile) { const img = new Image(); img.src = src; }
-    }) });
+    if (key.startsWith('c:') && P.art[key.slice(2)]) ART.openArt(key.slice(2), { forThing: t.id });
+    else if (A.byKey[key]) ART.openLibrary(key, { forThing: t.id });
+    else ART.newDrawing({ forThing: t.id });
   }
-  function readPixels(img, grid) {
-    const cv = h('canvas', { width: grid, height: grid }), g = cv.getContext('2d');
-    g.drawImage(img, 0, 0);
-    const d = g.getImageData(0, 0, grid, grid).data, rows = [];
-    for (let y = 0; y < grid; y++) { const r = []; for (let x = 0; x < grid; x++) { const i = (y * grid + x) * 4; r.push(d[i + 3] > 20 ? '#' + [d[i], d[i + 1], d[i + 2]].map(v => v.toString(16).padStart(2, '0')).join('') : null); } rows.push(r); }
-    return rows;
+  let pendingFiles = null;
+  function pickFiles(cb, multiple) {
+    pendingFiles = cb;
+    const f = $('#fileImage');
+    f.value = ''; f.multiple = !!multiple;
+    f.click();
   }
-
-  // Pixel painter
-  const PALETTE = ['#1d1b2e', '#ffffff', '#9aa7b8', '#5d6b7e', '#e43b44', '#ff8fb1', '#ff7b1c', '#ffd23f', '#5ec24a', '#2e8a45', '#3ad6e8', '#3e7bd6', '#2b2d5b', '#8b5cf6', '#9a6236', '#5a3a22', '#f7c59f', '#e9b48a'];
-  function painter(opts) {
-    let grid = opts.grid || 16;
-    let px = opts.from ? opts.from.map(r => r.slice(0, grid)) : null;
-    const blank = n => Array.from({ length: n }, () => Array(n).fill(null));
-    if (!px || px.length !== grid) px = blank(grid);
-    let colour = PALETTE[0], tool = 'pen';
-    const hist = [];
-    const cv = h('canvas', { class: 'grid', width: 384, height: 384 });
-    const g = cv.getContext('2d');
-    const cell = () => 384 / grid;
-    function paint() {
-      g.clearRect(0, 0, 384, 384);
-      const c = cell();
-      for (let y = 0; y < grid; y++) for (let x = 0; x < grid; x++) if (px[y][x]) { g.fillStyle = px[y][x]; g.fillRect(x * c, y * c, c, c); }
-      g.strokeStyle = 'rgba(0,0,0,.12)'; g.lineWidth = 1; g.beginPath();
-      for (let i = 1; i < grid; i++) { g.moveTo(i * c + 0.5, 0); g.lineTo(i * c + 0.5, 384); g.moveTo(0, i * c + 0.5); g.lineTo(384, i * c + 0.5); }
-      g.stroke();
-    }
-    const cellAt = e => { const r = cv.getBoundingClientRect(); return { x: Math.floor((e.clientX - r.left) / r.width * grid), y: Math.floor((e.clientY - r.top) / r.height * grid) }; };
-    function fill(x, y, to) {
-      const from = px[y][x]; if (from === to) return;
-      const stack = [[x, y]];
-      while (stack.length) { const [a, b] = stack.pop(); if (a < 0 || b < 0 || a >= grid || b >= grid || px[b][a] !== from) continue; px[b][a] = to; stack.push([a + 1, b], [a - 1, b], [a, b + 1], [a, b - 1]); }
-    }
-    let down = false;
-    function apply(e) {
-      const { x, y } = cellAt(e);
-      if (x < 0 || y < 0 || x >= grid || y >= grid) return;
-      if (tool === 'pen') px[y][x] = colour;
-      else if (tool === 'erase') px[y][x] = null;
-      else if (tool === 'fill') fill(x, y, colour);
-      else if (tool === 'pick' && px[y][x]) { colour = px[y][x]; tool = 'pen'; drawTools(); }
-      paint();
-    }
-    cv.addEventListener('pointerdown', e => { hist.push(JSON.stringify(px)); if (hist.length > 50) hist.shift(); down = true; cv.setPointerCapture(e.pointerId); apply(e); });
-    cv.addEventListener('pointermove', e => { if (down && (tool === 'pen' || tool === 'erase')) apply(e); });
-    cv.addEventListener('pointerup', () => { down = false; });
-    const tools = h('div', null);
-    const custom = h('input', { type: 'color', value: '#ff00ff', title: 'Any colour', oninput: e => { colour = e.target.value; tool = tool === 'erase' ? 'pen' : tool; drawTools(); } });
-    function drawTools() {
-      tools.innerHTML = '';
-      tools.append(h('div', { class: 'tool-row' }, [['pen', '✏️ Pen'], ['erase', '🧽 Eraser'], ['fill', '🪣 Fill'], ['pick', '💧 Pick colour']].map(([k, l]) => h('button', { class: 'btn sm alt' + (tool === k ? ' on' : ''), onclick: () => { tool = k; drawTools(); } }, l))),
-        h('div', { class: 'palette' }, PALETTE.map(c => h('button', { class: c === colour ? 'on' : '', style: { background: c }, title: c, onclick: () => { colour = c; if (tool === 'erase' || tool === 'pick') tool = 'pen'; drawTools(); } }))),
-        h('label', { class: 'row', style: { marginBottom: '10px' } }, custom, 'Any colour'),
-        h('div', { class: 'tool-row' },
-          h('button', { class: 'btn sm alt', onclick: () => { if (hist.length) { px = JSON.parse(hist.pop()); paint(); } } }, '↶ Undo'),
-          h('button', { class: 'btn sm alt', onclick: () => { hist.push(JSON.stringify(px)); px = blank(grid); paint(); } }, 'Clear'),
-          h('button', { class: 'btn sm alt', onclick: () => { hist.push(JSON.stringify(px)); px = px.map(r => r.slice().reverse()); paint(); } }, '↔ Flip')),
-        h('label', { class: 'field' }, h('span', null, 'Grid'), h('select', { onchange: e => {
-          const n = Number(e.target.value); hist.push(JSON.stringify(px));
-          const old = px, k = n / grid; px = blank(n);
-          for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const oy = Math.floor(y / k), ox = Math.floor(x / k); px[y][x] = old[oy] && old[oy][ox] !== undefined ? old[oy][ox] : null; }
-          grid = n; paint();
-        } }, h('option', { value: 16, selected: grid === 16 }, '16 × 16 (chunky)'), h('option', { value: 32, selected: grid === 32 }, '32 × 32 (detailed)'))),
-        h('label', { class: 'field' }, h('span', null, 'Start from a library picture'), h('select', { onchange: e => {
-          if (!e.target.value) return;
-          hist.push(JSON.stringify(px));
-          const p16 = A.pixels(e.target.value), k = grid / 16;
-          px = blank(grid);
-          for (let y = 0; y < grid; y++) for (let x = 0; x < grid; x++) px[y][x] = p16[Math.floor(y / k)][Math.floor(x / k)];
-          paint(); e.target.value = '';
-        } }, h('option', { value: '' }, '(choose…)'), A.LIB.map(d => h('option', { value: d.key }, d.name)))));
-    }
-    drawTools(); paint();
-    dialog('✏️ Draw a picture', h('div', { class: 'painter' }, cv, tools), [
-      { label: 'Cancel', cls: 'alt' },
-      { label: 'Use this picture', cls: 'go', onclick: () => {
-        if (!px.some(r => r.some(Boolean))) { alertBox('The picture is empty. Draw something first!'); return false; }
-        const out = h('canvas', { width: grid, height: grid }), og = out.getContext('2d');
-        for (let y = 0; y < grid; y++) for (let x = 0; x < grid; x++) if (px[y][x]) { og.fillStyle = px[y][x]; og.fillRect(x, y, 1, 1); }
-        opts.onSave(out.toDataURL('image/png'), grid);
-      } }], { wide: true });
+  function toast(text) {
+    document.querySelectorAll('.toast').forEach(x => x.remove());
+    const t = h('div', { class: 'toast', role: 'status' }, text);
+    document.body.append(t);
+    setTimeout(() => t.classList.add('out'), 3200);
+    setTimeout(() => t.remove(), 3800);
   }
 
   // ---------- my games ----------
@@ -997,6 +913,7 @@
       'GS_ART.preload(P).then(function(){window.game=GS_ENGINE.start(P,cv,O);});})();<\/script></body></html>';
   }
   async function play(startLevel) {
+    if (tab === 'art' && ART.doc && ART.doc.dirty) ART.save();
     let src;
     try { src = await sources(); } catch (e) { alertBox('The game player could not load. Check your internet connection and try again.'); return; }
     const opts = { startLevel: startLevel || 0, title: startLevel == null };
@@ -1069,6 +986,18 @@
   // ---------- wiring ----------
   function init() {
     A.onload = () => { if (P) { renderThings(); drawLevel(); } };
+    ART.mount($('#paneArt'), {
+      project: () => P,
+      commit: fn => change(fn),
+      makeThing: (key, size) => { makeSpriteThing(key, null, size); toast('Made a new thing: ' + (P.things[P.things.length - 1] || {}).name + '. Find it under Things.'); },
+      toast, alert: alertBox, confirm: (text, fn) => confirmBox(text, 'Delete', fn), dialog, pickFiles,
+    });
+    // Drop picture files on the Things list or the level to bring them in.
+    ['#things', '#stage'].forEach(sel2 => {
+      const el = $(sel2);
+      el.addEventListener('dragover', e => { if ([...e.dataTransfer.types].includes('Files')) e.preventDefault(); });
+      el.addEventListener('drop', e => { if (!e.dataTransfer.files.length) return; e.preventDefault(); e.stopPropagation(); $('#stage').classList.remove('drop'); setTab('art'); ART.importFiles(e.dataTransfer.files, { newThing: true }); });
+    });
     document.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => setTab(b.dataset.tab)));
     $('#btnGames').addEventListener('click', () => gamesDialog());
     $('#gameTitle').addEventListener('change', e => setTitle(e.target.value));
@@ -1080,7 +1009,7 @@
     $('#saveMenu').addEventListener('click', e => { const b = e.target.closest('button'); if (b) saveMenu(b.dataset.act); });
     document.addEventListener('click', () => { $('#saveMenu').hidden = true; });
     $('#fileOpen').addEventListener('change', e => onProjectFile(e.target.files[0]));
-    $('#fileImage').addEventListener('change', e => onImageChosen(e.target.files[0]));
+    $('#fileImage').addEventListener('change', e => { const cb = pendingFiles; pendingFiles = null; if (cb && e.target.files.length) cb(Array.from(e.target.files)); });
     $('#addThing').addEventListener('click', newThing);
     $('#addCounter').addEventListener('click', () => addCounter());
     $('#addLevel').addEventListener('click', () => change(() => {
@@ -1114,6 +1043,7 @@
       const mod = e.ctrlKey || e.metaKey;
       if (mod && e.key === 'Enter') { e.preventDefault(); play(); return; }
       if (typing) return;
+      if (tab === 'art') { if (ART.key(e)) e.preventDefault(); return; }
       if (mod && (e.key === 'z' || e.key === 'Z') && !e.shiftKey) { e.preventDefault(); restore(undo, redo); }
       else if (mod && (e.key === 'y' || ((e.key === 'z' || e.key === 'Z') && e.shiftKey))) { e.preventDefault(); restore(redo, undo); }
       else if (mod && (e.key === 'd' || e.key === 'D')) { e.preventDefault(); duplicateItem(); }

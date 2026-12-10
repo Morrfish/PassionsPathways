@@ -178,6 +178,11 @@
       setSpeed(a, vx, vy) { sel(a).forEach(i => { i.vx = Number(vx) || 0; i.vy = Number(vy) || 0; i.st.launched = true; }); },
       hide(a) { sel(a).forEach(i => { i.hidden = true; }); },
       show(a) { sel(a).forEach(i => { i.hidden = false; }); },
+      setPicture(a, name) {
+        const key = A.byName(String(name), project);
+        if (!key) throw new Error('There is no picture called "' + name + '".');
+        sel(a).forEach(i => { i.art = key; i.animT = 0; });
+      },
       setText(a, text) { sel(a).forEach(i => { i.text = String(text); }); },
       add(c, num) { counters[c] = val(c) + (Number(num) || 0); },
       set(c, num) { counters[c] = Number(num) || 0; },
@@ -415,6 +420,16 @@
         try { program(); } catch (e) { fail(e); running = false; }
       }
       firstFrame = false;
+      inst.forEach(i => {
+        const key = i.art || i.t.art;
+        if (A.frameCount(key, project) > 1) {
+          const mode = i.t.anim || 'always';
+          const moved = Math.abs(i.x - (i.px == null ? i.x : i.px)) + Math.abs(i.y - (i.py == null ? i.y : i.py)) > 0.3;
+          if (mode === 'always' || (mode === 'moving' && moved)) i.animT = (i.animT || 0) + dt;
+          else if (mode === 'moving') i.animT = 0;
+        }
+        i.px = i.x; i.py = i.y;
+      });
       inst.forEach(i => { i.st.jumped = false; i.st.shot = false; if (i.t.kind === 'text') { const s = A.textSize(i.t, fill(i.text)); i.w = s.w; i.h = s.h; } });
       inst = inst.filter(i => !i.dead);
       if (pending != null) loadLevel(pending);
@@ -448,7 +463,9 @@
         g.setTransform(1, 0, 0, 1, fixed ? 0 : ox, fixed ? 0 : oy);
         let y = n.y;
         if (n.t._p.float) y += Math.sin(t * (Number(n.t._p.float.speed) || 3) + n.bob) * (Number(n.t._p.float.height) || 6);
-        A.draw(g, n.t, project, n.x, y, n.w, n.h, { flip: n.flip, angle: n.angle, text: fill(n.text) });
+        const key = n.art || n.t.art;
+        const frame = n.t.anim === 'never' ? 0 : Math.floor((n.animT || 0) * A.fps(key, project));
+        A.draw(g, n.art ? Object.assign({}, n.t, { art: n.art }) : n.t, project, n.x, y, n.w, n.h, { flip: n.flip, angle: n.angle, text: fill(n.text), frame });
       }
       g.setTransform(1, 0, 0, 1, 0, 0);
       // Counters shown on screen.

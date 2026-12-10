@@ -45,6 +45,7 @@
     { type: 'moveTo', cat: 'Things', icon: '📍', label: 'Move {a} to x {x}, y {y}', params: [{ k: 'a', t: 'thing' }, { k: 'x', t: 'num', def: 100 }, { k: 'y', t: 'num', def: 100 }], code: (p, c) => `moveTo(${c.thing(p.a)}, ${n(p.x)}, ${n(p.y)});` },
     { type: 'jump', cat: 'Things', icon: '🦘', label: 'Make {a} jump', params: [{ k: 'a', t: 'thing' }], code: (p, c) => `jump(${c.thing(p.a)});` },
     { type: 'speed', cat: 'Things', icon: '💨', label: 'Set the speed of {a} to {vx} across, {vy} down', params: [{ k: 'a', t: 'thing' }, { k: 'vx', t: 'num', def: 0 }, { k: 'vy', t: 'num', def: -300 }], code: (p, c) => `setSpeed(${c.thing(p.a)}, ${n(p.vx)}, ${n(p.vy)});` },
+    { type: 'setPicture', cat: 'Things', icon: '🖼️', label: 'Change the picture of {a} to {art}', params: [{ k: 'a', t: 'thing' }, { k: 'art', t: 'art', def: 'hero' }], code: (p, c) => `setPicture(${c.thing(p.a)}, ${c.art(p.art)});` },
     { type: 'hide', cat: 'Things', icon: '🙈', label: 'Hide {a}', params: [{ k: 'a', t: 'thing' }], code: (p, c) => `hide(${c.thing(p.a)});` },
     { type: 'show', cat: 'Things', icon: '👀', label: 'Show {a}', params: [{ k: 'a', t: 'thing' }], code: (p, c) => `show(${c.thing(p.a)});` },
     { type: 'setText', cat: 'Things', icon: '🔤', label: 'Change the words of {a} to {text}', params: [{ k: 'a', t: 'thing' }, { k: 'text', t: 'text', def: 'Score: {Score}' }], code: (p, c) => `setText(${c.thing(p.a)}, ${q(p.text)});` },
@@ -123,6 +124,7 @@
       ['sendBack("Player")', 'back to where it started'],
       ['jump("Player")', 'make it jump'],
       ['setSpeed("Rock", 0, 200)', 'set its speed across and down'],
+      ['setPicture("Player", "Hero")', 'change its picture (use the picture\'s name)'],
       ['hide("Door")  show("Door")', 'hide or show it'],
       ['setText("Label", "Hi {Score}")', 'change words; {Score} shows a counter'],
       ['add("Score", 1)  set("Lives", 3)', 'change a counter'],
@@ -155,6 +157,8 @@
       level: id => q(levels[id] != null ? levels[id] : '(missing level)'),
       thingName: id => things[id] != null ? things[id] : '(missing thing)',
       levelName: id => levels[id] != null ? levels[id] : '(missing level)',
+      art: key => q(window.GS_ART ? window.GS_ART.name(key, project) : key),
+      artName: key => window.GS_ART ? window.GS_ART.name(key, project) : key,
     };
   }
 
@@ -167,6 +171,7 @@
       if (!p) return m;
       if (p.t === 'thing') return wrap(ctx.thingName(v), p);
       if (p.t === 'level') return wrap(ctx.levelName(v), p);
+      if (p.t === 'art') return wrap(ctx.artName(v), p);
       if (p.t === 'op') { const o = OPS.find(x => x[0] === v); return wrap(o ? o[1] : v, p); }
       if (p.t === 'text') return wrap('"' + (v == null ? '' : v) + '"', p);
       return wrap(v == null || v === '' ? '?' : String(v), p);
