@@ -1,6 +1,7 @@
 # PassionsPathways
 
 - [Chapter 3 AI Lab](ai-lab/): hands-on activities for Chapter 3, Types of AI and How Machines Learn. Students use [student.html](ai-lab/student.html); the teacher scores submissions in [teacher.html](ai-lab/teacher.html).
+- [Mr. Morris's Game Studio](game-studio/): students make 2D games by dragging things into levels, giving them powers and writing When/Do rules, with a Code tab showing the real JavaScript behind every rule. Stage 1 (the editor and player) saves games in the browser; accounts, the teacher view and the showroom come next.
 - [AI Studio](ai-studio/): students build web apps with Claude using the class's API credits, with teacher-set limits, a live preview and teacher-approved downloads. Setup: [SETUP.md](ai-studio/SETUP.md).
 - [Bot Assembly Shop](bot-shop/) — build a robot and drive it through obstacle courses.
 - [Robot Code Arcade](robot-arcade/) — program a claw machine, a construction crane and a Mars rover with simple code.
