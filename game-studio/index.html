@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mr. Morris's Game Studio</title>
+  <meta name="description" content="Make your own video games: drag things into a level, give them powers, and write rules. See the real code behind every rule.">
+  <link rel="icon" href="img/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/studio.css?v=2">
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="./" title="Mr. Morris's Game Studio">
+      <img src="img/logo-small.png" alt="Mr. Morris's Game Studio" class="logo" width="120" height="46">
+    </a>
+    <button class="btn alt sm" id="btnGames" title="Open, start or copy a game">📁 My games</button>
+    <input id="gameTitle" class="title-input" aria-label="Game name" maxlength="60">
+    <span id="saved" class="saved" aria-live="polite"></span>
+    <span class="spacer"></span>
+    <button class="btn ghost" id="btnUndo" title="Undo (Ctrl+Z)">↶ Undo</button>
+    <button class="btn ghost" id="btnRedo" title="Redo (Ctrl+Y)">↷ Redo</button>
+    <div class="menu-wrap">
+      <button class="btn alt sm" id="btnSave" aria-haspopup="true" aria-expanded="false">💾 Save ▾</button>
+      <div class="menu" id="saveMenu" hidden>
+        <button data-act="html">🎮 Download playable game (.html)</button>
+        <button data-act="json">📄 Download project file</button>
+        <button data-act="open">📂 Open a project file</button>
+      </div>
+    </div>
+    <button class="btn play" id="btnPlay" title="Play your game (Ctrl+Enter)">▶ Play</button>
+  </header>
+
+  <main class="studio">
+    <aside class="side left" aria-label="Levels, things and counters">
+      <section>
+        <div class="sec-head"><h2>🗺️ Levels</h2><button class="btn sm alt" id="addLevel" title="Add a level">＋</button></div>
+        <div id="levels" class="levels"></div>
+        <div id="levelTools" class="mini-tools"></div>
+      </section>
+      <section>
+        <div class="sec-head"><h2>🧩 Things</h2><button class="btn sm go" id="addThing">＋ New thing</button></div>
+        <p class="hint">Drag a thing into the level. Click it to give it powers.</p>
+        <div id="things" class="things"></div>
+      </section>
+      <section>
+        <div class="sec-head"><h2>🔢 Counters</h2><button class="btn sm alt" id="addCounter" title="Add a counter">＋</button></div>
+        <p class="hint">Numbers your game keeps track of, like Score or Lives.</p>
+        <div id="counters" class="counters"></div>
+      </section>
+    </aside>
+
+    <section class="center">
+      <div class="tabs" role="tablist">
+        <button role="tab" data-tab="level" class="tab">🎨 Level</button>
+        <button role="tab" data-tab="rules" class="tab">⚡ Rules <span id="ruleCount" class="pill"></span></button>
+        <button role="tab" data-tab="art" class="tab">🖌️ Art Studio</button>
+        <button role="tab" data-tab="code" class="tab">&lt;/&gt; Code</button>
+      </div>
+      <div id="paneLevel" class="pane level-pane">
+        <div class="toolbar" id="levelBar"></div>
+        <div class="stage" id="stage"><canvas id="levelCanvas"></canvas></div>
+        <div class="stage-help">Drag things from the left into the level. Drag to move, drag the corner to resize. <kbd>Delete</kbd> removes, <kbd>Ctrl</kbd>+<kbd>D</kbd> copies, hold <kbd>Shift</kbd> to move without the grid.</div>
+      </div>
+      <div id="paneRules" class="pane rules-pane" hidden></div>
+      <div id="paneArt" class="pane art-pane" hidden></div>
+      <div id="paneCode" class="pane code-pane" hidden></div>
+    </section>
+
+    <aside class="side right" id="props" aria-label="Settings for what is selected"></aside>
+  </main>
+
+  <div id="modals"></div>
+  <input type="file" id="fileOpen" accept=".json,.mmgs,application/json" hidden>
+  <input type="file" id="fileImage" accept="image/*" hidden>
+
+  <script src="js/art.js?v=2"></script>
+  <script src="js/catalog.js?v=2"></script>
+  <script src="js/engine.js?v=2"></script>
+  <script src="js/templates.js?v=2"></script>
+  <script src="js/artstudio.js?v=2"></script>
+  <script src="js/editor.js?v=2"></script>
+</body>
+</html>
