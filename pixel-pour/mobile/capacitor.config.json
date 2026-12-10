@@ -1,0 +1,8 @@
+{
+  "appId": "org.passionspathways.pixelpour",
+  "appName": "Pixel Pour",
+  "webDir": "www",
+  "android": {
+    "backgroundColor": "#3a1466"
+  }
+}

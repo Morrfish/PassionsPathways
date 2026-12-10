@@ -1,0 +1,17 @@
+{
+  "name": "pixel-pour-mobile",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Pixel Pour Android app (Capacitor wrapper around the game in ../).",
+  "scripts": {
+    "copy": "node copy-app.js"
+  },
+  "dependencies": {
+    "@capacitor/app": "^8.1.2",
+    "@capacitor/core": "^8.6.2"
+  },
+  "devDependencies": {
+    "@capacitor/android": "^8.6.2",
+    "@capacitor/cli": "^8.6.2"
+  }
+}
