@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#6a3fb5">
+<title>Pixel Pour: Sand Picture Puzzle</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='8' fill='%23ff66b3'/%3E%3Crect y='8' width='8' height='8' fill='%234dabf7'/%3E%3Crect x='8' y='8' width='8' height='8' fill='%23ffd43b'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+
+<!-- ============ HOME ============ -->
+<section id="home" class="screen active">
+  <header class="home-head">
+    <h1>Pixel <span>Pour</span></h1>
+    <p class="tag">Slide the blocks under the sand picture. Each block drains its own color. Empty the whole picture to win!</p>
+  </header>
+  <nav class="chips" id="themeChips"></nav>
+  <div class="grid" id="picGrid"></div>
+  <p class="foot"><a href="../">&larr; PassionsPathways</a></p>
+</section>
+
+<!-- ============ PLAY ============ -->
+<section id="play" class="screen">
+  <div id="hud">
+    <button class="icon" id="btnBack" aria-label="Back to pictures">&#8592;</button>
+    <div class="hud-mid">
+      <div id="picName">Picture</div>
+      <div class="bar"><div id="progFill"></div></div>
+    </div>
+    <div class="moves"><b id="moveCount">0</b><small>moves</small></div>
+  </div>
+  <div id="stage"><canvas id="cv"></canvas></div>
+  <div id="controls">
+    <button id="btnRestart">&#8635; Restart</button>
+    <button id="btnHint">&#128161; Hint</button>
+    <button id="btnShake">&#127922; Shake</button>
+  </div>
+  <div id="toast" class="hidden"></div>
+</section>
+
+<!-- ============ WIN ============ -->
+<div id="winModal" class="modal hidden">
+  <div class="card win">
+    <h2>Picture poured!</h2>
+    <canvas id="winPic" width="60" height="60"></canvas>
+    <p id="winStats"></p>
+    <div class="row">
+      <button id="winHome">Pictures</button>
+      <button id="winNext" class="primary">Next &#9654;</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ UPLOAD ============ -->
+<div id="upModal" class="modal hidden">
+  <div class="card">
+    <h2>Make a puzzle from your picture</h2>
+    <label class="filebtn">&#128247; Choose a picture<input type="file" id="upFile" accept="image/*"></label>
+    <div class="up-prev">
+      <canvas id="upPrev" width="60" height="60"></canvas>
+      <p id="upHint">Pick any photo or drawing. Bold, simple pictures make the best puzzles.</p>
+    </div>
+    <label class="field">Colors (more = harder): <b id="upKv">5</b>
+      <input type="range" id="upK" min="3" max="8" value="5">
+    </label>
+    <label class="field">Name
+      <input type="text" id="upName" maxlength="24" placeholder="My picture">
+    </label>
+    <div class="row">
+      <button id="upCancel">Cancel</button>
+      <button id="upSave" class="primary" disabled>Save &amp; play</button>
+    </div>
+  </div>
+</div>
+
+<script src="art.js?v=1"></script>
+<script src="game.js?v=1"></script>
+</body>
+</html>
