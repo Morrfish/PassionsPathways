@@ -553,6 +553,15 @@
   $('#winHome').onclick = () => { $('#winModal').classList.add('hidden'); show('home'); renderHome(); };
   $('#winNext').onclick = () => { $('#winModal').classList.add('hidden'); const p = nextPic(); G = null; startLevel(p); };
 
+  // Android app: the phone's back button closes a popup, leaves a level, then exits
+  const capApp = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App;
+  if (capApp) capApp.addListener('backButton', () => {
+    const open = document.querySelector('.modal:not(.hidden)');
+    if (open) { open.classList.add('hidden'); if (open.id === 'winModal') { show('home'); renderHome(); } }
+    else if ($('#play').classList.contains('active')) { show('home'); renderHome(); }
+    else capApp.exitApp();
+  });
+
   renderHome();
   window.__pp = { get G() { return G; }, builtIn };   // for testing
 })();
