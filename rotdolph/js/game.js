@@ -1770,18 +1770,172 @@ function updateRun(dt) {
   if (tc(P.x) >= COLS - 1) finale();
 }
 
-// the ending: out the far end of the Reindeer Run, into the snow
+/* ================================================================ the ending: Santa's Workshop
+ Like the end of 12 Frights: the daylight at the end of the runway isn't outside. You step into Santa's
+ Workshop: look left (workbenches, half-built toys, tools still warm), look right (rows of tiny empty elf
+ beds), and at the far end, by the fire, two eyes open. Santa. He is the final boss of the next game.
+ Then a teaser, and the win screen. Space, Esc, Enter or a click skips it. */
+const WS = { x: 400, z: 400 };
+const cine = { t: 0, g: null, santa: null, fired: new Set(), shake: 0 };
+function santaModel() {
+  const g = new T.Group(), p = {}, red = L(0x8a0a14), fur = L(0xeee8dc), black = L(0x111111), gold = L(0xc9a24c), skin = L(0xd8b49a);
+  for (const s of [-1, 1]) { M(CYL(0.2, 0.22, 1.0, 10), black, s * 0.32, 0.5, 0, g); M(BOX(0.36, 0.22, 0.6), black, s * 0.32, 0.11, 0.1, g); }
+  const coat = M(CONE(0.95, 1.6, 16), red, 0, 1.6, 0, g); coat.scale.set(1, 1, 0.85);
+  const belly = M(SPH(0.82, 16, 12), red, 0, 1.75, 0.08, g); belly.scale.set(1, 1.05, 0.9);
+  M(CYL(0.98, 0.98, 0.14, 16), fur, 0, 0.82, 0, g).scale.z = 0.85; // fur hem
+  M(CYL(0.84, 0.84, 0.16, 16), black, 0, 1.62, 0.06, g).scale.z = 0.92; // belt
+  M(BOX(0.34, 0.26, 0.08), gold, 0, 1.62, 0.84, g);
+  M(BOX(0.16, 1.4, 0.05), fur, 0, 1.6, 0.82, g); // the white strip down the coat
+  const head = p.head = new T.Group(); head.position.set(0, 2.75, 0.1); g.add(head);
+  M(SPH(0.36, 16, 12), skin, 0, 0, 0, head);
+  const beard = M(CONE(0.46, 1.1, 14), fur, 0, -0.62, 0.12, head); beard.rotation.x = Math.PI + 0.12;
+  for (const s of [-1, 1]) {
+    const mo = M(SPH(0.16, 10, 8), fur, s * 0.14, -0.12, 0.32, head); mo.scale.set(1.3, 0.55, 0.7);
+    const brow = M(BOX(0.22, 0.06, 0.06), fur, s * 0.14, 0.17, 0.32, head); brow.rotation.z = s * 0.45; // angry brows
+    M(SPH(0.075, 10, 8), BM(0x050202), s * 0.13, 0.06, 0.3, head); // deep, dark sockets
+  }
+  p.eyes = [-1, 1].map(s => { const e = glowSprite('rgba(255,60,40,1)', 0.42); e.position.set(s * 0.13, 0.06, 0.38); e.material.opacity = 0; head.add(e); return e; });
+  M(SPH(0.09, 10, 8), L(0xc07060), 0, -0.02, 0.36, head); // nose
+  // a wide grin full of little pointed teeth, hiding under the beard
+  const mouth = M(BOX(0.36, 0.12, 0.05), BM(0x0a0202), 0, -0.27, 0.55, head); mouth.rotation.x = -0.15;
+  for (let i = 0; i < 9; i++) { const tth = M(CONE(0.022, 0.08, 4), L(0xf0e8d0), -0.15 + i * 0.0375, -0.235, 0.58, head); tth.rotation.x = Math.PI; }
+  for (let i = 0; i < 8; i++) M(CONE(0.02, 0.07, 4), L(0xf0e8d0), -0.13 + i * 0.0375, -0.305, 0.58, head);
+  const hat = M(CONE(0.36, 0.95, 14), red, 0.12, 0.52, -0.05, head); hat.rotation.z = -0.35;
+  const brim = M(new T.TorusGeometry(0.34, 0.09, 8, 16), fur, 0, 0.22, 0, head); brim.rotation.x = Math.PI / 2;
+  M(SPH(0.13, 10, 8), fur, 0.42, 0.9, -0.08, head);
+  p.arms = [-1, 1].map(s => {
+    const arm = new T.Group(); arm.position.set(s * 0.85, 2.3, 0.05); g.add(arm);
+    M(CYL(0.2, 0.17, 1.2, 10), red, 0, -0.6, 0, arm); M(CYL(0.2, 0.2, 0.14, 10), fur, 0, -1.18, 0, arm);
+    M(SPH(0.17, 10, 8), black, 0, -1.32, 0, arm);
+    for (let f = 0; f < 4; f++) { const fg = M(CYL(0.03, 0.018, 0.4, 5), black, (f - 1.5) * 0.07, -1.55, 0.05, arm); fg.rotation.x = 0.2; } // long, thin fingers
+    arm.rotation.z = s * 0.12; return arm;
+  });
+  return { g, p };
+}
+function wallpaperTex() {
+  const { c, x } = cv(128, 128); x.fillStyle = '#16301e'; x.fillRect(0, 0, 128, 128);
+  for (let i = 0; i < 8; i++) { x.fillStyle = i % 2 ? '#5a1018' : '#1e3a26'; x.fillRect(i * 16, 0, 6, 128); }
+  x.fillStyle = 'rgba(0,0,0,.35)'; for (let i = 0; i < 30; i++) x.fillRect(rnd(0, 128), rnd(0, 128), rnd(2, 10), rnd(10, 40));
+  return texOf(c, 6, 1.5);
+}
+function buildWorkshop() {
+  const g = new T.Group(); g.position.set(WS.x, 0, WS.z);
+  const fl = M(new T.PlaneGeometry(14, 20), L(0x6a4428), 0, 0, -7, g); fl.rotation.x = -Math.PI / 2;
+  const ce = M(new T.PlaneGeometry(14, 20), L(0x1a0e08), 0, 4.6, -7, g); ce.rotation.x = Math.PI / 2;
+  const wallM = new T.MeshLambertMaterial({ map: wallpaperTex() });
+  for (const [x, z, ry, w] of [[-6.5, -7, Math.PI / 2, 20], [6.5, -7, -Math.PI / 2, 20], [0, -16, 0, 14], [0, 2.5, Math.PI, 14]]) M(new T.PlaneGeometry(w, 4.6), wallM, x, 2.3, z, g).rotation.y = ry;
+  for (let z = 1; z > -16; z -= 3) M(BOX(13, 0.25, 0.3), L(0x2a170c), 0, 4.35, z, g);
+  // left: workbenches covered in half-built toys
+  const toyCol = [0xc4142b, 0x2a7a3a, 0x2a4a9a, 0xd8b030, 0xe8e0d0];
+  for (let i = 0; i < 4; i++) {
+    const z = -1.5 - i * 3.2;
+    M(BOX(1.4, 0.1, 2.4), L(0x5a3620), -5.2, 0.95, z, g);
+    for (const dz of [-1, 1]) for (const dx of [-0.55, 0.55]) M(BOX(0.1, 0.95, 0.1), L(0x3a2010), -5.2 + dx, 0.47, z + dz, g);
+    for (let k = 0; k < 4; k++) {
+      const tx = -5.2 + rnd(-0.45, 0.45), tz = z + rnd(-0.9, 0.9), col = L(pick(toyCol)), kind = k % 4;
+      if (kind === 0) { M(CYL(0.08, 0.08, 0.3, 8), col, tx, 1.15, tz, g); M(SPH(0.07, 8, 6), L(0xe8c8a8), tx, 1.36, tz, g); } // a little soldier... with no face yet
+      else if (kind === 1) { const b = M(BOX(0.25, 0.25, 0.25), col, tx, 1.13, tz, g); b.rotation.y = rnd(0, 3); M(BOX(0.27, 0.04, 0.27), L(0xd8b030), tx, 1.26, tz, g); } // a present
+      else if (kind === 2) { M(SPH(0.12, 10, 8), L(0x8a5a30), tx, 1.12, tz, g); M(SPH(0.08, 8, 6), L(0x8a5a30), tx, 1.3, tz, g); } // a teddy bear with no eyes
+      else { const h = M(CYL(0.015, 0.015, 0.3, 4), L(0x5a3a20), tx, 1.02, tz, g); h.rotation.z = Math.PI / 2; M(BOX(0.06, 0.06, 0.12), L(0x555555), tx + 0.15, 1.02, tz, g); } // a hammer, still warm
+    }
+  }
+  // right: rows of tiny, empty elf beds
+  for (let i = 0; i < 6; i++) {
+    const z = -0.5 - i * 2.1;
+    M(BOX(1.1, 0.25, 0.6), L(0x5a3620), 5.4, 0.2, z, g); M(BOX(1.0, 0.08, 0.55), L(0x2a7a3a), 5.4, 0.36, z, g); M(BOX(0.25, 0.1, 0.4), L(0xe8e0d0), 5.85, 0.42, z, g);
+    const hat = M(CONE(0.1, 0.3, 8), L(0xc4142b), 5.2, 0.5, z, g); hat.rotation.z = 1.3; // a little hat, left behind
+  }
+  // the far wall: a big fireplace, stockings, and his chair
+  M(BOX(3.6, 3.0, 0.8), L(0x3a1a12), 0, 1.5, -15.6, g); M(BOX(2.2, 1.6, 0.3), BM(0x0a0302), 0, 0.8, -15.25, g);
+  const fire = glowSprite('rgba(255,120,30,0.95)', 2.6); fire.position.set(0, 0.7, -15.0); g.add(fire); cine.fire = fire;
+  for (let i = 0; i < 5; i++) { M(BOX(0.25, 0.5, 0.12), L(pick([0xc4142b, 0x2a7a3a])), -1.4 + i * 0.7, 2.6, -15.15, g); M(BOX(0.27, 0.12, 0.14), L(0xe8e0d0), -1.4 + i * 0.7, 2.86, -15.15, g); }
+  const chair = new T.Group(); chair.position.set(0, 0, -12.2); g.add(chair);
+  M(BOX(2.0, 0.5, 1.4), L(0x6a0810), 0, 0.5, 0, chair); M(BOX(2.0, 2.8, 0.3), L(0x6a0810), 0, 1.9, -0.6, chair);
+  for (const s of [-1, 1]) M(BOX(0.3, 0.9, 1.4), L(0x6a0810), s * 1.0, 0.9, 0, chair);
+  // strings of Christmas lights along the walls
+  cine.bulbs = [];
+  for (const s of [-1, 1]) for (let z = 2; z > -16; z -= 0.8) { const b = M(SPH(0.05, 6, 4), BM(pick([0xff3030, 0x30ff60, 0x3070ff, 0xffd040])), s * 6.4, 3.9 + Math.sin(z * 2) * 0.12, z, g); cine.bulbs.push(b); }
+  const santa = santaModel(); santa.g.scale.setScalar(1.25); santa.g.position.set(0, 0, -11.6); g.add(santa.g); // big. Bigger than you remember.
+  scene.add(g);
+  return { g, santa };
+}
+const ease = k => k * k * (3 - 2 * k);
+const CINE_YAW = [[0, 0], [2.2, 0], [3.5, 1.15], [5.2, 1.15], [6.9, -1.2], [8.6, -1.2], [9.7, 0]];
+function cineYaw(t) {
+  for (let i = 1; i < CINE_YAW.length; i++) { const [t0, a] = CINE_YAW[i - 1], [t1, b] = CINE_YAW[i]; if (t <= t1) return a + (b - a) * ease(clamp((t - t0) / (t1 - t0), 0, 1)); }
+  return 0;
+}
+function cineSay(text, who = 'You') { const el = $('cineSay'); el.innerHTML = text ? (who ? `<b>${who}:</b> ` : '') + text : ''; el.classList.toggle('hide', !text); }
+function startCine() {
+  G.state = 'cine'; releasePointer();
+  if (AU.drone) AU.drone.gain.setTargetAtTime(0, AU.ctx.currentTime, 0.5);
+  if (!cine.g) { const b = buildWorkshop(); cine.g = b.g; cine.santa = b.santa; }
+  const S = cine.santa; S.g.visible = false; S.g.position.set(0, 0, -11.6); S.p.head.rotation.x = 0.5; S.p.eyes.forEach(e => { e.material.opacity = 0; }); S.p.arms.forEach((a, i) => { a.rotation.x = 0; });
+  cine.t = 0; cine.fired = new Set(); cine.shake = 0;
+  G.monsters.forEach(m => { m.g.visible = false; }); noseLight.intensity = 0; kindLight.intensity = 0; fireLights.forEach(l => { l.intensity = 0; });
+  // three of the lanterns light the workshop; Rotdolph's nose light becomes the fire
+  // two lanterns near you; the far end is dark except for the fire
+  roomLights.forEach((o, i) => { if (i < 2) o.g.position.set(WS.x + [-3, 3][i], WH - 0.4, WS.z + [-2, -5][i]); });
+  G.lightMul = 0.7; hemi.intensity = 0.22; scene.fog.far = 26; G.dark = false; G.storm = null; G.blackout = 0;
+  ['hud', 'touch'].forEach(id => $(id).classList.add('hide'));
+  $('cine').classList.remove('hide'); $('cineBlack').style.transition = ''; $('cineBlack').style.opacity = 1; cineSay('');
+  showScreen(null);
+}
+function updateCine(dt) {
+  const t = cine.t += dt, once = (k, at, fn) => { if (t >= at && !cine.fired.has(k)) { cine.fired.add(k); fn(); } };
+  $('cineBlack').style.opacity = t < 1 ? 1 - t : t >= 11.4 ? 1 : 0;
+  const yaw = cineYaw(t), bob = Math.sin(t * 1.6) * 0.02;
+  camera.position.set(WS.x + rnd(-1, 1) * cine.shake, 1.6 + bob + rnd(-1, 1) * cine.shake, WS.z + 1.2);
+  camera.rotation.set(-0.02 + rnd(-1, 1) * cine.shake * 0.5, yaw, rnd(-1, 1) * cine.shake * 0.4);
+  flash.intensity = 1.6;
+  noseLight.color.setHex(0xff7a30); noseLight.distance = 14; noseLight.position.set(WS.x, 1.2, WS.z - 14.4); noseLight.intensity = 1.6 + Math.random() * 0.4;
+  if (cine.fire) cine.fire.material.opacity = 0.75 + Math.random() * 0.25;
+  if (Math.random() < dt * 3) { const b = pick(cine.bulbs); b.visible = !b.visible; }
+  const S = cine.santa;
+  once('a', 0.4, () => cineSay('Daylight! I made it. I\'m finally out of-'));
+  once('b', 2.0, () => cineSay('...wait. It\'s warm in here. This isn\'t outside.'));
+  once('c', 3.6, () => { cineSay('Workbenches. Half-built toys. The tools are still warm...'); SFX.creak({ vol: 0.3, pan: 0.6 }); });
+  once('d', 7.0, () => { cineSay('Rows of tiny beds. All empty. Where did all the elves go?'); SFX.jingle({ vol: 0.4, pan: 0.7 }); });
+  once('e', 8.6, () => { cineSay('This is Santa\'s Workshop. So where is...'); S.g.visible = true; });
+  // as you turn back to the fire, the big shape in the chair opens its eyes
+  const ek = clamp((t - 9.0) / 0.8, 0, 1); S.p.eyes.forEach(e => { e.material.opacity = ek * (0.8 + Math.sin(t * 11) * 0.2); });
+  S.p.head.rotation.x = 0.5 - ek * 0.5;
+  once('f', 9.4, () => { cineSay('HO.', ''); hoho(0); });
+  once('f2', 9.85, () => { cineSay('HO. HO.', ''); hoho(1); });
+  once('f3', 10.3, () => { cineSay('HO. HO. HO.', ''); hoho(2); });
+  if (t > 9.6 && t < 10.75) S.p.arms.forEach(a => { a.rotation.x = -ease(clamp((t - 9.6) / 1.1, 0, 1)) * 1.9; }); // he spreads his arms wide
+  once('g', 10.75, () => { cineSay(''); SFX.scream(); flashRed(0.7); });
+  if (t > 10.75 && t < 11.4) { // he lunges
+    const k = (t - 10.75) / 0.65; S.g.position.z = -11.6 + ease(k) * 10.6; S.g.position.y = -1.3 * ease(k); cine.shake = 0.04 + 0.08 * k;
+  }
+  once('h', 11.4, () => { $('cineBlack').style.transition = 'none'; $('cineBlack').style.opacity = 1; cine.shake = 0; noseLight.intensity = 0; });
+  if (t > 11.4) $('cineBlack').style.opacity = 1;
+  once('i', 12.6, endCine);
+}
+// a deep, slow laugh, all made in code
+function hoho(i) {
+  tone(78 - i * 6, 0.45, { to: 60 - i * 6, type: 'sawtooth', vol: 0.4, lp: 500 });
+  tone(39 - i * 3, 0.5, { type: 'sine', vol: 0.45 });
+  noise(0.3, { ft: 'lowpass', f: 300, vol: 0.12 });
+}
+function endCine() {
+  if (G.state !== 'cine') return;
+  G.state = 'won'; $('cine').classList.add('hide'); $('cineBlack').style.opacity = 1; cineSay(''); releasePointer();
+  noseLight.intensity = 0; noseLight.color.setHex(0xff1a2a); noseLight.distance = 13; lanternsHome(); hemi.intensity = 0.5; G.lightMul = G.rg ? 0.5 : 1;
+  showScreen('teaser');
+}
+function skipCine() { if (G.state === 'cine') endCine(); }
+// the ending: out the far end of the Reindeer Run... into Santa's Workshop
 function finale() {
   if (G.state !== 'play') return;
-  G.state = 'won'; releasePointer(); commitHabits();
+  commitHabits();
   if (!save.done.includes(8)) save.done.push(8);
   if (G.rg && !save.rg.includes(8)) save.rg.push(8);
-  writeSave();
-  if (AU.drone) AU.drone.gain.setTargetAtTime(0, AU.ctx.currentTime, 0.5);
-  SFX.chime(); playTune(0.07, 0.5);
+  save.won = true; writeSave();
+  if (P.hidden) unhide();
   $('winStats').textContent = `Caught ${G.stats.deaths} time${G.stats.deaths === 1 ? '' : 's'} along the way.${G.rg ? ' Reindeer Games version beaten!' : ''}`;
   $('bWinRG').classList.toggle('hide', G.rg);
-  showScreen('win');
+  startCine();
 }
 
 /* ================================================================ the ninth stall: something red glows in there now and then */
@@ -2047,7 +2201,7 @@ function levelPrompt() {
   return null;
 }
 function showScreen(id) {
-  ['title', 'intro', 'pause', 'settings', 'dead', 'dawn', 'win'].forEach(s => $(s).classList.toggle('hide', s !== id));
+  ['title', 'intro', 'pause', 'settings', 'dead', 'dawn', 'win', 'teaser'].forEach(s => $(s).classList.toggle('hide', s !== id));
   if (id && id !== 'pause') { $('hud').classList.add('hide'); $('touch').classList.add('hide'); }
 }
 // the reindeer roll call from "A Visit from St. Nicholas" (1823, public domain): beaten names scratched out
@@ -2113,6 +2267,8 @@ $('bDeadQuit').onclick = toTitle;
 $('bNext').onclick = () => { if (G.level >= 8) toTitle(); else showIntro(G.level + 1); };
 $('bDawnQuit').onclick = toTitle;
 $('bWinTitle').onclick = toTitle;
+$('cine').addEventListener('click', skipCine);
+$('bTeaserGo').onclick = () => showScreen('win');
 $('bWinRG').onclick = () => showIntro(8, true);
 // the Windows (Steam) app adds a Quit button on the title screen
 if (window.desktop && window.desktop.quit) { $('bQuitGame').classList.remove('hide'); $('bQuitGame').onclick = () => window.desktop.quit(); }
@@ -2221,6 +2377,7 @@ function useHide() { if (P.hidden) unhide(); else { const h = nearHay(); if (h) 
 function useE() { if (G.state !== 'play') return; if (!P.hidden && (feedUse() || trapUse())) return; useHide(); }
 window.addEventListener('keydown', e => {
   if (e.target && e.target.tagName === 'INPUT') { if (e.code === 'Enter') enterCode(); return; }
+  if (G.state === 'cine') { if (['Space', 'Escape', 'Enter'].includes(e.code)) { e.preventDefault(); skipCine(); } return; }
   keys[e.code] = true;
   if (['Space', 'ArrowUp', 'ArrowDown'].includes(e.code)) e.preventDefault();
   if (e.code === 'KeyM') setSound(!AU.on);
@@ -2294,6 +2451,7 @@ function frame(now) {
   });
   if (G.state === 'play') { tick(dt); if (G.state === 'play') updateHud(dt); }
   else if (G.state === 'jump') updateJump(dt);
+  else if (G.state === 'cine') updateCine(dt);
   else if (G.state !== 'pause') {
     // slow drift down the main aisle behind the menus
     titleT += dt * 0.05;
@@ -2317,6 +2475,6 @@ buildTitle();
 showScreen('title');
 requestAnimationFrame(frame);
 // test hooks (used by the headless tests)
-window.FX = { G, P, LEVELS, save: () => save, startLevel, showIntro, dawn, lvl, adaptAdd, useHide, hayPiles, useE, ninth: () => ninthDoor, startRun, RUNZ, zoneOf, keys, cell: cellAt, monsters: () => G.monsters, setTime: t => { G.time = t; },
+window.FX = { G, P, LEVELS, save: () => save, startLevel, showIntro, dawn, lvl, adaptAdd, useHide, hayPiles, useE, ninth: () => ninthDoor, startRun, finale, cine, RUNZ, zoneOf, keys, cell: cellAt, monsters: () => G.monsters, setTime: t => { G.time = t; },
   sim: (steps, dt = 0.05) => { for (let i = 0; i < steps && G.state === 'play'; i++) tick(dt); }, nav: { pathTo, moveBody, los, clearLane, WALK, tc, wc, blocked }, cam: camera, cheat };
 })();

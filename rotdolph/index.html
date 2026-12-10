@@ -22,6 +22,17 @@ button{font:inherit;cursor:pointer;color:inherit;border:0}
 .hide{display:none!important}
 .screen{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;text-align:center;padding:24px;z-index:20;overflow:auto}
 .screen>*:first-child{margin-top:auto}.screen>*:last-child{margin-bottom:auto}
+#cine{position:fixed;inset:0;z-index:18;cursor:pointer}
+#cine .cbar{position:absolute;left:0;right:0;height:11vh;background:#000}#cine .top{top:0}#cine .bot{bottom:0}
+#cineSay{position:absolute;left:50%;bottom:14vh;transform:translateX(-50%);max-width:80%;font-size:22px;text-align:center;text-shadow:0 0 6px #000,0 0 3px #000}
+#cineSay b{color:#7fe0b8}
+#cineSkip{position:absolute;right:18px;bottom:3vh;font-size:13px;opacity:.45}
+#cineBlack{position:absolute;inset:0;background:#000;opacity:1;transition:opacity .25s;pointer-events:none}
+#teaser{background:radial-gradient(ellipse at center,#1a0306 0%,#000 70%)}
+.teyes{display:flex;gap:26px;justify-content:center;margin:10px auto 18px}
+.teyes i{width:18px;height:12px;border-radius:50%;background:#ff3a28;box-shadow:0 0 24px 8px rgba(255,58,40,.55);animation:tblink 3.2s ease-in-out infinite}
+@keyframes tblink{0%,44%,52%,100%{transform:scaleY(1)}48%{transform:scaleY(.1)}}
+.ttitle{color:#efe2c8;text-shadow:0 0 18px #d11a2a;margin:4px 0 10px}
 .planks{background:radial-gradient(ellipse at 50% 30%,rgba(90,6,16,.55),rgba(0,0,0,.92) 70%),repeating-linear-gradient(90deg,#24140b 0 70px,#1a0e07 70px 74px,#2a170c 74px 150px,#160b06 150px 154px)}
 .dim{background:rgba(5,2,3,.86)}
 h1{font-family:var(--title);font-weight:400;font-size:clamp(50px,9vw,110px);line-height:.95;margin:0 0 6px;color:#efe2c8;text-shadow:0 0 18px #d11a2a,0 4px 0 #5a0610,0 0 60px #000}
@@ -222,14 +233,22 @@ input[type=range]{accent-color:#d11a2a;width:180px}
 </div>
 
 <!-- The ending -->
+<div id="cine" class="hide"><div class="cbar top"></div><div class="cbar bot"></div><div id="cineSay" class="hide"></div><div id="cineSkip">Space or click to skip</div><div id="cineBlack"></div></div>
+<div id="teaser" class="screen hide">
+  <div class="sub" style="opacity:.6">Thank you for surviving <i>Rotdolph the Dread-Nosed Reindeer</i>.</div>
+  <div class="sub">Look for our next adventure...</div>
+  <div class="teyes"><i></i><i></i></div>
+  <h2 class="ttitle">Santa's Workshop</h2>
+  <div class="sub"><i>The elves are missing. The toys are half-built. And the big man in the red coat has been saving you for last.</i></div>
+  <div class="sub" style="opacity:.6">Coming next Christmas</div>
+  <button class="btn" id="bTeaserGo">Continue</button>
+</div>
+
 <div id="win" class="screen planks hide">
   <h1 class="logo"><img src="img/logo.webp" alt="Rotdolph the Dread-Nosed Reindeer" width="800" height="731"></h1>
   <h2>You Escaped the Stables</h2>
-  <div class="sub">You burst out of the Reindeer Run into the snow and the daylight. Behind you, Rotdolph skids to a stop in the doorway, his red glow hissing in the sun, and backs into the dark with the other eight. The sleigh bells go quiet. Far across the ice, the windows of Santa's Workshop are glowing. Somebody in there is still working, very, very late.</div>
+  <div class="sub">You made it past all nine reindeer and out of the Reindeer Run. But the daylight at the end didn't lead outside. It led into Santa's Workshop, where the toys are half-built, the elves are gone, and Santa has been waiting for you by the fire.</div>
   <div class="sub" id="winStats"></div>
-  <div class="sub" style="opacity:.6;margin-bottom:0">Look for our next adventure...</div>
-  <h2 style="color:#efe2c8;text-shadow:0 0 14px #d11a2a">The Workshop</h2>
-  <div class="sub"><i>Elves. Toys. Santa and Mrs. Claus. And they have been expecting you.</i></div>
   <div>
     <button class="btn rg" id="bWinRG">🦌 Stall 9: Reindeer Games Version</button>
     <button class="btn" id="bWinTitle">Back to Title</button>
@@ -237,6 +256,6 @@ input[type=range]{accent-color:#d11a2a;width:180px}
 </div>
 
 <script src="js/three.min.js"></script>
-<script src="js/game.js?v=4"></script>
+<script src="js/game.js?v=5"></script>
 </body>
 </html>
