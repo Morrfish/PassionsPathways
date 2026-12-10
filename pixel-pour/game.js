@@ -1,11 +1,11 @@
 // Pixel Pour: a sand-picture sliding block puzzle.
 (() => {
   'use strict';
-  const GW = 60, GH = 60;          // sand grains across / down
+  const GW = 90, GH = 90;          // sand grains across / down
   const COLS = 6, ROWS = 5;        // block board
   const CW = GW / COLS;            // grain columns per board column
   const SHAPES = [[2, 1], [2, 1], [2, 1], [1, 2], [1, 2], [1, 2], [3, 1], [3, 1], [1, 3], [2, 2], [1, 1]];
-  const THEMES = ['Animals', 'Food', 'Space', 'Nature', 'Fun', 'Holidays', 'My Pictures'];
+  const THEMES = ['Animals', 'Ocean', 'Dinosaurs', 'Food', 'Space', 'Vehicles', 'Nature', 'Fantasy', 'Fun', 'Holidays', 'My Pictures'];
   const EMPTY_RGB = [42, 27, 61];
   const $ = s => document.querySelector(s);
 
@@ -44,6 +44,9 @@
       line(pts, w, c) { ctx.beginPath(); pts.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.lineWidth = w; ctx.lineCap = ctx.lineJoin = 'round'; ctx.strokeStyle = c; ctx.stroke(); },
       arc(x, y, r, w, c, a0, a1) { ctx.beginPath(); ctx.arc(x, y, r, a0, a1); ctx.lineWidth = w; ctx.lineCap = 'round'; ctx.strokeStyle = c; ctx.stroke(); },
       ering(x, y, rx, ry, w, c, rot, a0, a1) { ctx.beginPath(); ctx.ellipse(x, y, rx, ry, rot, a0, a1); ctx.lineWidth = w; ctx.strokeStyle = c; ctx.stroke(); },
+      // SVG path data in the 100x100 space, e.g. 'M10 10 C 20 0, 40 0, 50 10 Z'
+      path(dstr, c) { ctx.fillStyle = c; ctx.fill(new Path2D(dstr)); },
+      spath(dstr, w, c) { ctx.lineWidth = w; ctx.lineCap = ctx.lineJoin = 'round'; ctx.strokeStyle = c; ctx.stroke(new Path2D(dstr)); },
       star(x, y, r1, r2, n, c) {
         ctx.beginPath();
         for (let i = 0; i < n * 2; i++) { const r = i % 2 ? r2 : r1, a = -Math.PI / 2 + i * Math.PI / n; ctx.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r); }
@@ -85,8 +88,15 @@
   }
 
   // ---------- user pictures ----------
+  function resampleGrid(g) {
+    const n = Math.round(Math.sqrt(g.length));
+    if (n === GW) return g;
+    const out = new Uint8Array(GW * GH);
+    for (let y = 0; y < GH; y++) for (let x = 0; x < GW; x++) out[y * GW + x] = g[Math.floor(y * n / GH) * n + Math.floor(x * n / GW)];
+    return out;
+  }
   function loadUserPics() {
-    return store.get('userPics', []).map(u => ({ ...u, theme: 'My Pictures', user: true, grid: Uint8Array.from(atob(u.g), ch => ch.charCodeAt(0)) }));
+    return store.get('userPics', []).map(u => ({ ...u, theme: 'My Pictures', user: true, grid: resampleGrid(Uint8Array.from(atob(u.g), ch => ch.charCodeAt(0))) }));
   }
   function saveUserPics() {
     const out = userPics.map(u => ({ id: u.id, name: u.name, palette: u.palette, g: btoa(String.fromCharCode(...u.grid)) }));
@@ -146,7 +156,7 @@
   }
 
   // ---------- data ----------
-  const builtIn = window.PP_ART.map(artToPicture);
+  const builtIn = window.PP_ART.map(artToPicture).sort((a, b) => THEMES.indexOf(a.theme) - THEMES.indexOf(b.theme));
   let userPics = loadUserPics();
   let progress = store.get('progress', {});
   let theme = store.get('theme', 'Animals');
