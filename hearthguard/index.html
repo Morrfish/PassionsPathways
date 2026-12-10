@@ -83,6 +83,16 @@ h2{margin:0 0 10px;font-size:clamp(30px,6vw,52px);text-shadow:0 4px 0 #3f6fe0}
 .lvl .st{font-size:22px;color:var(--gold);letter-spacing:2px}
 .lvl .st i{color:#554c88;font-style:normal}
 .lvl.locked{opacity:.45;filter:grayscale(1)}
+.setbox{background:rgba(0,0,0,.3);border:2px solid #6a5ab0;border-radius:16px;padding:14px 18px;max-width:440px;width:100%;margin:10px auto 16px}
+#codeIn{font:inherit;font-size:20px;font-weight:700;text-transform:uppercase;letter-spacing:2px;padding:10px 12px;border-radius:12px;border:3px solid #6a5ab0;background:#fff;color:#2a2350;width:200px;text-align:center;user-select:text;-webkit-user-select:text}
+#codeMsg{min-height:22px;margin-top:6px;font-weight:700}
+.cheat{display:flex;align-items:center;gap:10px;text-align:left;padding:8px 4px;border-top:1px solid rgba(255,255,255,.12)}
+.cheat .t{flex:1}.cheat .t span{display:block;font-size:13px;opacity:.75}
+.tog{width:62px;height:34px;border-radius:20px;background:#3a3460;border:2px solid #6a5ab0;position:relative;flex:none}
+.tog::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#bbb;transition:.15s}
+.tog.on{background:#2fae5a;border-color:#7fe0a0}.tog.on::after{left:31px;background:#fff}
+#cheatTag{color:#7fe0a0}
+.shake{animation:shk .3s}@keyframes shk{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
 .world{flex-basis:100%;font-size:20px;font-weight:900;text-shadow:0 2px 0 #000;margin-top:8px;text-align:left;padding-left:6px}
 .perks{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;max-width:820px;width:100%;margin:10px auto}
 .perk{background:#2c2660;border:2px solid #6a5ab0;border-radius:14px;padding:10px 12px;text-align:left;display:flex;gap:10px;align-items:center}
@@ -124,7 +134,7 @@ h2{margin:0 0 10px;font-size:clamp(30px,6vw,52px);text-shadow:0 4px 0 #3f6fe0}
   <h1 class="logo"><img src="img/logo.jpg" alt="Hearthguard"></h1>
   <p class="tag">The Red Raiders are marching on your lodge. Ride from frozen valleys to blossom fields, autumn woods, scorching dunes and a volcano. Scoop up their gold and pour it into build spots to raise towers. Every choice changes the map.</p>
   <div class="row"><button class="big" id="playBtn">PLAY</button></div>
-  <div class="row"><button class="big alt small" id="howBtn">How to play</button><button class="big alt small" id="perkBtn">Upgrades ⭐</button></div>
+  <div class="row"><button class="big alt small" id="howBtn">How to play</button><button class="big alt small" id="perkBtn">Upgrades ⭐</button><button class="big alt small" id="setBtn">Settings ⚙️</button></div>
 </div>
 
 <div id="how" class="screen hide">
@@ -135,6 +145,7 @@ h2{margin:0 0 10px;font-size:clamp(30px,6vw,52px);text-shadow:0 4px 0 #3f6fe0}
     🪙 <b>Gold:</b> defeated Raiders drop coins. Ride over them to scoop them up.<br>
     🟦 <b>Build:</b> stand on a build spot. Your coins pour in. When it's full, pick one of two buildings.<br>
     ⬆️ <b>Upgrade:</b> stand next to a tower you built to pour more coins into it (up to level 3).<br>
+    🗺️ <b>25 battles</b> across 5 worlds, from 10 rounds up to 30 rounds each.<br>
     🔓 <b>Clear the way:</b> some spots clear away ice, brambles, logs, sand or lava and open up new build spots.<br>
     ⚡ <b>Charge:</b> tap the button (or Space) to dash through Raiders.<br>
     🏠 <b>Win:</b> survive every wave. Keep your lodge healthy for 3 stars.<br>
@@ -160,7 +171,19 @@ h2{margin:0 0 10px;font-size:clamp(30px,6vw,52px);text-shadow:0 4px 0 #3f6fe0}
   <h2>Paused</h2>
   <div class="row"><button class="big" id="resumeBtn">Resume</button></div>
   <div class="row"><button class="big alt small" id="restartBtn">Restart</button><button class="big alt small" id="quitBtn">Quit to map</button></div>
-  <div class="row"><button class="big alt small" id="muteBtn">Sound: on</button></div>
+  <div class="row"><button class="big alt small" id="muteBtn">Sound: on</button><button class="big alt small" id="setBtn2">Settings ⚙️</button></div>
+</div>
+
+<div id="settings" class="screen dim hide">
+  <h2>Settings</h2>
+  <div class="row"><button class="big alt small" id="muteBtn2">Sound: on</button></div>
+  <div class="setbox">
+    <b>Cheat code</b>
+    <div class="row" style="margin-top:8px"><input id="codeIn" type="text" maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Type a code"><button class="big small" id="codeBtn">Enter</button></div>
+    <div id="codeMsg"></div>
+    <div id="cheatList" class="hide"></div>
+  </div>
+  <button class="big small" id="setDone">Done</button>
 </div>
 
 <div id="end" class="screen dim hide">
@@ -172,6 +195,6 @@ h2{margin:0 0 10px;font-size:clamp(30px,6vw,52px);text-shadow:0 4px 0 #3f6fe0}
 </div>
 
 <script src="js/three.min.js"></script>
-<script src="js/game.js?v=5"></script>
+<script src="js/game.js?v=6"></script>
 </body>
 </html>
