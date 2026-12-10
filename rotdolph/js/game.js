@@ -1770,10 +1770,10 @@ function updateRun(dt) {
   if (tc(P.x) >= COLS - 1) finale();
 }
 
-/* ================================================================ the ending: Santa's Workshop
- Like the end of 12 Frights: the daylight at the end of the runway isn't outside. You step into Santa's
+/* ================================================================ the ending: Sanity Claws' Workshop
+ Like the end of 12 Frights: the daylight at the end of the runway isn't outside. You step into Sanity Claws'
  Workshop: look left (workbenches, half-built toys, tools still warm), look right (rows of tiny empty elf
- beds), and at the far end, by the fire, two eyes open. Santa. He is the final boss of the next game.
+ beds), and at the far end, by the fire, two eyes open. Sanity Claws (never "Santa": a scary spoof name, like Rotdolph). He is the final boss of the next game.
  Then a teaser, and the win screen. Space, Esc, Enter or a click skips it. */
 const WS = { x: 400, z: 400 };
 const cine = { t: 0, g: null, santa: null, fired: new Set(), shake: 0 };
@@ -1896,7 +1896,7 @@ function updateCine(dt) {
   once('b', 2.0, () => cineSay('...wait. It\'s warm in here. This isn\'t outside.'));
   once('c', 3.6, () => { cineSay('Workbenches. Half-built toys. The tools are still warm...'); SFX.creak({ vol: 0.3, pan: 0.6 }); });
   once('d', 7.0, () => { cineSay('Rows of tiny beds. All empty. Where did all the elves go?'); SFX.jingle({ vol: 0.4, pan: 0.7 }); });
-  once('e', 8.6, () => { cineSay('This is Santa\'s Workshop. So where is...'); S.g.visible = true; });
+  once('e', 8.6, () => { cineSay('This is the Workshop at the North Pole. So where is...'); S.g.visible = true; });
   // as you turn back to the fire, the big shape in the chair opens its eyes
   const ek = clamp((t - 9.0) / 0.8, 0, 1); S.p.eyes.forEach(e => { e.material.opacity = ek * (0.8 + Math.sin(t * 11) * 0.2); });
   S.p.head.rotation.x = 0.5 - ek * 0.5;
@@ -1925,7 +1925,7 @@ function endCine() {
   showScreen('teaser');
 }
 function skipCine() { if (G.state === 'cine') endCine(); }
-// the ending: out the far end of the Reindeer Run... into Santa's Workshop
+// the ending: out the far end of the Reindeer Run... into Sanity Claws' Workshop
 function finale() {
   if (G.state !== 'play') return;
   commitHabits();

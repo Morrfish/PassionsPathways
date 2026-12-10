@@ -50,8 +50,8 @@ Once Rotdolph is locked in his stall, every lantern in the barn blows out and th
 
 Each reindeer is asleep in a corner of its pen and takes a moment to wake up when you walk in. It chases you into the next pen; the ones further back freeze where they stand (like the escape run in 12 Frights). Each gate you get through gives you a second wind (+40 stamina). There is no mini map on the run. In the Reindeer Games version the reindeer are faster and wake up sooner. If you're caught, **Try the Reindeer Run Again** starts you at the barn doors, and the Stall 9 intro gets a **Skip to the Reindeer Run** button.
 
-## The ending: Santa's Workshop
-Like the end of 12 Frights, the daylight at the end of the runway doesn't lead outside. A cutscene: you step into **Santa's Workshop**. Look left: workbenches and half-built toys, the tools still warm. Look right: rows of tiny elf beds, all empty. Turn back to the fire... two red eyes open, "HO. HO. HO.", and Santa lunges. Then a teaser for the next game (**Santa's Workshop**, with Santa as the final boss), and the win screen. Space, Esc, Enter or a click skips it. Code: `startCine` / `updateCine` / `santaModel` / `buildWorkshop` in `js/game.js`; the workshop is built far from the barn at (400, 400).
+## The ending: Sanity Claws' Workshop
+Like the end of 12 Frights, the daylight at the end of the runway doesn't lead outside. A cutscene: you step into **Sanity Claws' Workshop**. Look left: workbenches and half-built toys, the tools still warm. Look right: rows of tiny elf beds, all empty. Turn back to the fire... two red eyes open, "HO. HO. HO.", and Sanity Claws lunges. Then a teaser for the next game (**Sanity Claws' Workshop**, with Sanity Claws as the final boss), and the win screen. Space, Esc, Enter or a click skips it. Code: `startCine` / `updateCine` / `santaModel` / `buildWorkshop` in `js/game.js`; the workshop is built far from the barn at (400, 400).
 
 ## Cheat codes (Settings)
 `GUMDROP` invincible · `NORTHSTAR` unlimited flashlight · `HOTCOCOA` unlimited stamina · `SKELETONKEY` unlock every stall
