@@ -12,6 +12,8 @@ protocol.registerSchemesAsPrivileged([
 const ROOT = path.join(__dirname, 'app');
 let mainWin = null;
 
+// Let controller players hear sound without clicking first.
+app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
 const gotLock = app.requestSingleInstanceLock();
 if (!gotLock) app.quit();
 app.on('second-instance', () => { if (mainWin) { if (mainWin.isMinimized()) mainWin.restore(); mainWin.focus(); } });
