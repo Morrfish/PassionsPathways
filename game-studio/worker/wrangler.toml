@@ -1,0 +1,27 @@
+# Mr. Morris's Game Studio server (its own Worker, database and storage: nothing is shared with AI Studio).
+name = "game-studio"
+main = "src/index.js"
+account_id = "2ca47018224838e9841815ff2de12e36"
+compatibility_date = "2026-10-01"
+keep_vars = true
+
+[vars]
+# Where the website lives (for browser security). Use "*" while testing.
+ALLOWED_ORIGINS = "https://morrfish.github.io"
+TEACHER_NAME = "Mr. Morris"
+# This server's own address (videos students upload are served from here).
+PUBLIC_URL = "https://game-studio.macknmorris.workers.dev"
+
+# Secrets are NOT stored here. Set them with:
+#   npx wrangler secret put SESSION_SECRET
+#   npx wrangler secret put TEACHER_PASSWORD
+
+[[d1_databases]]
+binding = "DB"
+database_name = "game-studio"
+database_id = "4a76895e-d536-49ac-9dad-cfe670fbc5b2"
+
+# Background videos students upload.
+[[kv_namespaces]]
+binding = "MEDIA"
+id = "1d74b6c4274b4507918d84bcc5b9fc23"

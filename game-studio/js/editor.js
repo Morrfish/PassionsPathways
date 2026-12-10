@@ -2,8 +2,9 @@
 // now; accounts, the teacher view and the showroom come in the next stages.
 (function () {
   'use strict';
-  const A = window.GS_ART, C = window.GS_CAT, E = window.GS_ENGINE, T = window.GS_TEMPLATES, ART = window.GS_ARTSTUDIO;
-  const VER = '2';
+  const A = window.GS_ART, C = window.GS_CAT, E = window.GS_ENGINE, T = window.GS_TEMPLATES, ART = window.GS_ARTSTUDIO, ACC = window.GS_ACCOUNT;
+  const QS = new URLSearchParams(location.search);
+  const VER = '3';
   const $ = (s, r) => (r || document).querySelector(s);
 
   // ---------- tiny DOM helper ----------
@@ -36,8 +37,10 @@
   let lvl = 0;                  // which level is open
   let sel = { item: null, thing: null };
   let tab = 'level';
-  let zoom = 1, snapOn = true;
+  let zoom = 1, snapOn = true, paintOn = false;
   let undo = [], redo = [];
+  let cloud = null;             // { meta } when the open game is saved on the class server
+  let changeSeq = 0, savedSeq = 0;
 
   const thingById = id => P.things.find(t => t.id === id);
   const level = () => P.levels[lvl];
@@ -51,19 +54,43 @@
   function saveNow() {
     clearTimeout(saveTimer);
     P.updated = Date.now();
+    if (cloud) { cloudSave(); return; }
     try {
       localStorage.setItem(KEY(P.id), JSON.stringify(P));
       const list = listGames().filter(g => g.id !== P.id);
       list.unshift({ id: P.id, title: P.title, updated: P.updated });
       localStorage.setItem(IDX, JSON.stringify(list));
       localStorage.setItem('mmgs.last', P.id);
-      setSaved('✓ Saved in this browser');
+      setSaved('✓ Saved in this browser'); savedSeq = changeSeq;
     } catch (e) {
       setSaved('⚠ Not saved: this browser is out of room. Use Save ▸ Download project file.', true);
     }
   }
   let saveTimer = 0;
-  function save() { setSaved('Saving…'); clearTimeout(saveTimer); saveTimer = setTimeout(saveNow, 400); }
+  function save() { changeSeq++; setSaved('Saving…'); clearTimeout(saveTimer); saveTimer = setTimeout(saveNow, cloud ? 1200 : 400); }
+  let cloudBusy = false, cloudAgain = false, retryTimer = 0;
+  function savedText() { return cloud && ACC.isTeacher() && cloud.meta.owner !== 'teacher' ? '✓ Saved to ' + cloud.meta.owner_name + '\'s account' : '✓ Saved to your account'; }
+  async function cloudSave(force) {
+    if (!cloud || !P) return;
+    if (cloudBusy) { cloudAgain = true; return; }
+    cloudBusy = true; setSaved('Saving…');
+    const id = P.id, seq = changeSeq;
+    try {
+      await ACC.saveGame(P, force);
+      if (P && P.id === id) { savedSeq = Math.max(savedSeq, seq); if (savedSeq >= changeSeq) setSaved(savedText()); }
+    } catch (e) {
+      if (e.status === 409) {
+        setSaved('⚠ Not saved: changed somewhere else', true);
+        dialog('This game changed somewhere else', h('p', null, e.message + ' (This happens when the same game is open in two places, or Mr. Morris fixed something in it.)'), [
+          { label: 'Keep mine (replace it)', cls: 'alt', onclick: () => { cloudSave(true); } },
+          { label: 'Open the newest copy', cls: 'go', onclick: () => { openCloud(id); } }], { narrow: true });
+      } else if (e.signedOut) { setSaved('⚠ Not saved: please sign in again', true); renderAccount(); signInDialog(false, () => cloudSave()); }
+      else if (e.status === 413 || e.status === 400 || e.status === 403 || e.status === 404) { setSaved('⚠ Not saved', true); alertBox('Your game could not be saved: ' + e.message); }
+      else { setSaved('⚠ Not saved yet. Trying again…', true); clearTimeout(retryTimer); retryTimer = setTimeout(() => cloudSave(), 8000); }
+    }
+    cloudBusy = false;
+    if (cloudAgain) { cloudAgain = false; cloudSave(); }
+  }
 
   // ---------- undo ----------
   function snapshot() { undo.push(JSON.stringify(P)); if (undo.length > 80) undo.shift(); redo = []; updateUndo(); }
@@ -82,15 +109,20 @@
     if (sel.thing && !thingById(sel.thing)) sel.thing = null;
   }
 
-  function openGame(game) {
+  function openGame(game, meta) {
     P = game;
+    cloud = meta ? { meta } : null;
+    changeSeq = savedSeq = 0;
     P.things = P.things || []; P.levels = P.levels && P.levels.length ? P.levels : [{ id: uid('l'), name: 'Level 1', bg: '#8fd3ff', w: 800, h: 450, items: [] }];
-    P.rules = P.rules || []; P.counters = P.counters || []; P.art = P.art || {};
+    P.rules = P.rules || []; P.counters = P.counters || []; P.art = P.art || {}; P.sounds = P.sounds || {};
     P.width = P.width || 800; P.height = P.height || 450;
     Object.keys(P.art).forEach(id => { const a = P.art[id]; if (!a.frames) { a.frames = a.src ? [a.src] : []; delete a.src; } a.fps = a.fps || 8; a.name = a.name || 'My picture'; });
     lvl = 0; sel = { item: null, thing: null }; undo = []; redo = [];
     $('#gameTitle').value = P.title || 'My Game';
-    saveNow(); renderAll(); updateUndo();
+    if (cloud) { try { localStorage.setItem('mmgs.lastCloud', P.id); } catch (e) { /* ignore */ } setSaved(savedText()); }
+    else saveNow();
+    renderAll(); updateUndo(); renderTeacherBar();
+    A.preload(P).then(() => { if (P === game) { renderThings(); drawLevel(); } });
     requestAnimationFrame(() => { const st = $('#stage'); st.scrollLeft = 0; st.scrollTop = 0; });
   }
 
@@ -122,7 +154,7 @@
   // ---------- render everything ----------
   function renderAll() {
     fixState();
-    renderLevels(); renderThings(); renderCounters();
+    renderLevels(); renderThings(); renderCounters(); renderSounds();
     renderTabs(); renderProps(); updateUndo();
     $('#ruleCount').textContent = P.rules.length || '';
   }
@@ -182,6 +214,7 @@
         h('input', { type: 'text', value: c.name, 'aria-label': 'Counter name', onchange: e => renameCounter(i, e.target.value) }),
         h('input', { type: 'number', value: c.start, title: 'Starts at', 'aria-label': 'Starts at', onchange: e => change(() => { c.start = Number(e.target.value) || 0; }) }),
         h('button', { class: 'icon-btn eye', title: c.show ? 'Shown on the game screen (click to hide)' : 'Hidden from the game screen (click to show)', onclick: () => change(() => { c.show = !c.show; }) }, c.show ? '👁️' : '🚫'),
+        h('button', { class: 'icon-btn tick', title: !c.tick ? 'Click to make it count by itself every second (like a timer)' : c.tick < 0 ? 'Counts down 1 every second (click to change)' : 'Counts up 1 every second (click to change)', onclick: () => change(() => { c.tick = !c.tick ? -1 : c.tick < 0 ? 1 : 0; if (!c.tick) delete c.tick; }) }, !c.tick ? '⏱' : c.tick < 0 ? '⏬' : '⏫'),
         h('button', { class: 'icon-btn danger', title: 'Delete counter', onclick: () => confirmBox('Delete the counter "' + c.name + '"? Rule steps that use it will be removed.', 'Delete', () => change(() => {
           P.counters.splice(i, 1);
           P.rules.forEach(r => { if (r.when) r.when = r.when.filter(s => s.counter !== c.name); if (r.do) r.do = r.do.filter(s => s.counter !== c.name); });
@@ -240,7 +273,10 @@
     bar.append(
       h('label', null, 'Size', h('input', { type: 'number', value: L.w, min: P.width, step: 48, title: 'Level width', onchange: e => change(() => { L.w = Math.max(P.width, Number(e.target.value) || P.width); }) }),
         '×', h('input', { type: 'number', value: L.h, min: P.height, step: 48, title: 'Level height', onchange: e => change(() => { L.h = Math.max(P.height, Number(e.target.value) || P.height); }) })),
-      h('label', null, 'Background', h('input', { type: 'color', value: L.bg || '#8fd3ff', onchange: e => change(() => { L.bg = e.target.value; }) })),
+      h('label', null, 'Colour', h('input', { type: 'color', value: L.bg || '#8fd3ff', onchange: e => change(() => { L.bg = e.target.value; }) })),
+      h('button', { class: 'btn sm alt', title: 'Moving backgrounds, videos, effects and music for this level', onclick: () => backgroundDialog() }, '🌄 Background & music' + ((L.layers || []).length ? ' (' + L.layers.length + ')' : '')),
+      h('span', { class: 'sep' }),
+      h('button', { class: 'btn sm ' + (paintOn ? 'go' : 'alt'), title: 'Paint: click and drag to fill the level with the thing picked on the left. Right-click (or hold Alt) to rub out.', onclick: () => { paintOn = !paintOn; if (paintOn && !sel.thing) toast('Pick a thing on the left, then paint with it in the level.'); renderLevelPane(); } }, paintOn ? '🖌️ Painting (on)' : '🖌️ Paint'),
       h('span', { class: 'sep' }),
       h('label', null, h('input', { type: 'checkbox', checked: snapOn, onchange: e => { snapOn = e.target.checked; } }), 'Snap to grid'),
       h('span', { class: 'sep' }),
@@ -271,7 +307,8 @@
     if (cv.width !== cw || cv.height !== ch) { cv.width = cw; cv.height = ch; }
     const g = cv.getContext('2d');
     g.setTransform(zoom, 0, 0, zoom, 0, 0);
-    g.fillStyle = L.bg || '#8fd3ff'; g.fillRect(0, 0, L.w, L.h);
+    const bgo = { camX: 0, camY: 0, t: 0, viewW: L.w, viewH: L.h, screenH: P.height };
+    try { E.drawBackground(g, L, P, bgo, false); } catch (e) { g.fillStyle = L.bg || '#8fd3ff'; g.fillRect(0, 0, L.w, L.h); }
     // grid
     g.strokeStyle = 'rgba(0,0,0,.07)'; g.lineWidth = 1 / zoom; g.beginPath();
     for (let x = 48; x < L.w; x += 48) { g.moveTo(x, 0); g.lineTo(x, L.h); }
@@ -282,6 +319,17 @@
       A.draw(g, o.t, P, r.x, r.y, r.w, r.h, { alpha: o.t.hidden ? 0.4 : 1 });
       if (sel.thing === o.t.id && sel.item !== o.it.id) { g.strokeStyle = 'rgba(91,61,245,.55)'; g.lineWidth = 2 / zoom; g.setLineDash([5 / zoom, 4 / zoom]); g.strokeRect(r.x, r.y, r.w, r.h); g.setLineDash([]); }
     }
+    // Things kept on every level show where they will appear.
+    P.things.forEach(t => {
+      if (!t.everyLevel || L.items.some(i => i.thing === t.id)) return;
+      const homeLevel = P.levels.find(l => l.items.some(i => i.thing === t.id));
+      if (!homeLevel) return;
+      const it = homeLevel.items.find(i => i.thing === t.id), r = itemRect(it);
+      A.draw(g, t, P, r.x, r.y, r.w, r.h, { alpha: 0.45 });
+      g.strokeStyle = 'rgba(255,201,21,.95)'; g.lineWidth = 2 / zoom; g.setLineDash([6 / zoom, 4 / zoom]); g.strokeRect(r.x, r.y, r.w, r.h); g.setLineDash([]);
+      g.font = 'bold ' + 11 / zoom + 'px system-ui'; g.fillStyle = '#1a0f3d'; g.fillText('⭐ from ' + homeLevel.name, r.x, r.y - 4 / zoom);
+    });
+    try { E.drawBackground(g, L, P, bgo, true); } catch (e) { /* ignore */ }
     // the first screen
     if (L.w > P.width || L.h > P.height) {
       g.strokeStyle = 'rgba(255,255,255,.9)'; g.lineWidth = 2 / zoom; g.setLineDash([10 / zoom, 6 / zoom]);
@@ -312,7 +360,31 @@
     }
     return null;
   }
+  function paintAt(p, erase) {
+    const L = level();
+    if (erase) {
+      const hit = hitItem(p);
+      if (hit) { L.items = L.items.filter(i => i !== hit); if (sel.item === hit.id) sel.item = null; drawLevel(); }
+      return;
+    }
+    const t = sel.thing && thingById(sel.thing);
+    if (!t || t.kind === 'text') return;
+    const cw = Math.max(8, t.w || 48), chh = Math.max(8, t.h || 48);
+    const x = snapOn ? Math.floor(p.x / cw) * cw : Math.round(p.x - cw / 2), y = snapOn ? Math.floor(p.y / chh) * chh : Math.round(p.y - chh / 2);
+    if (x < 0 || y < 0 || x >= L.w || y >= L.h) return;
+    if (L.items.some(i => i.thing === t.id && Math.abs(i.x - x) < cw * 0.5 && Math.abs(i.y - y) < chh * 0.5)) return;
+    L.items.push({ id: uid('i'), thing: t.id, x, y });
+    drawLevel();
+  }
   function onStageDown(e) {
+    if (paintOn && (e.button === 0 || e.button === 2)) {
+      const erase = e.button === 2 || e.altKey;
+      if (!erase && !sel.thing) { toast('Pick a thing on the left first, then paint with it.'); return; }
+      snapshot(); drag = { mode: 'paint', erase, moved: true };
+      e.target.setPointerCapture(e.pointerId);
+      paintAt(worldPos(e), erase);
+      return;
+    }
     if (e.button !== 0) return;
     const p = worldPos(e), L = level();
     const si = sel.item && L.items.find(i => i.id === sel.item);
@@ -335,6 +407,7 @@
   }
   function onStageMove(e) {
     const cv = $('#levelCanvas');
+    if (!drag && paintOn) { cv.style.cursor = 'crosshair'; return; }
     if (!drag) {
       const p = worldPos(e), L = level(), si = sel.item && L.items.find(i => i.id === sel.item);
       let cur = hitItem(p) ? 'move' : 'default';
@@ -342,6 +415,7 @@
       cv.style.cursor = cur; return;
     }
     const p = worldPos(e);
+    if (drag.mode === 'paint') { paintAt(p, drag.erase); return; }
     if (!drag.moved) { snapshot(); drag.moved = true; }
     const it = drag.it;
     if (drag.mode === 'move') { it.x = snapV(p.x - drag.dx, e); it.y = snapV(p.y - drag.dy, e); }
@@ -421,7 +495,10 @@
         h('label', { class: 'field' }, h('span', null, 'Screen size'), h('select', { onchange: e => change(() => {
           const [w, hh] = e.target.value.split('x').map(Number); P.width = w; P.height = hh;
           P.levels.forEach(l => { l.w = Math.max(l.w || w, w); l.h = Math.max(l.h || hh, hh); });
-        }) }, sizes.map(s => h('option', { value: s[0], selected: s[0] === cur }, s[1]))))),
+        }) }, sizes.map(s => h('option', { value: s[0], selected: s[0] === cur }, s[1])))),
+        h('label', { class: 'field' }, h('span', null, 'Words under the title (optional)'), h('input', { type: 'text', value: P.subtitle || '', maxlength: 80, placeholder: 'Like: Arrow keys to move, Space to jump', onchange: e => change(() => { P.subtitle = e.target.value.trim(); }) })),
+        h('label', { class: 'field' }, h('span', null, '📱 Touch buttons for phones and tablets'), h('select', { onchange: e => change(() => { P.touch = e.target.value; }) },
+          [['auto', 'Show on phones and tablets'], ['on', 'Always show'], ['off', 'Never show']].map(([v, l]) => h('option', { value: v, selected: (P.touch || 'auto') === v }, l))))),
       h('div', { class: 'tip' }, h('b', null, 'How it works'), h('ol', { style: { margin: '4px 0 0', paddingLeft: '18px' } },
         h('li', null, 'Make ', h('b', null, 'things'), ' (heroes, coins, ground…).'),
         h('li', null, 'Drag them into a ', h('b', null, 'level'), '.'),
@@ -475,12 +552,16 @@
     card.append(
       h('label', { class: 'field' }, h('span', null, 'Drawn'), h('select', { onchange: e => change(() => { t.layer = Number(e.target.value); }) },
         [[0, 'Behind (background)'], [1, 'In the middle'], [2, 'In front']].map(([v, l]) => h('option', { value: v, selected: (t.layer == null ? 1 : t.layer) === v }, l)))),
-      h('label', { class: 'check' }, h('input', { type: 'checkbox', checked: !!t.hidden, onchange: e => change(() => { t.hidden = e.target.checked; }) }), 'Starts hidden'));
+      h('label', { class: 'check' }, h('input', { type: 'checkbox', checked: !!t.hidden, onchange: e => change(() => { t.hidden = e.target.checked; }) }), 'Starts hidden'),
+      h('label', { class: 'check', title: 'Put it in one level and it shows up in every level, at the same spot, keeping its health' }, h('input', { type: 'checkbox', checked: !!t.everyLevel, onchange: e => change(() => { t.everyLevel = e.target.checked; }) }), '⭐ Keep it on every level'),
+      t.everyLevel ? h('p', { class: 'hint' }, 'It starts where you put it in the first level that has it. Put one in another level to give it a different start there.') : null);
 
     const powers = h('div', { class: 'prop-card' }, h('h2', null, '⚡ Powers'),
       (t.powers || []).length ? null : h('p', { class: 'hint' }, 'No powers yet. Powers make things move, jump, shoot or block others.'));
     (t.powers || []).forEach((p, i) => powers.append(powerCard(t, p, i)));
     powers.append(h('button', { class: 'btn sm go', onclick: () => powerPicker(t) }, '＋ Give it a power'));
+    if (t.kind !== 'text') powers.append(h('label', { class: 'field', style: { marginTop: '10px' } }, h('span', null, '✨ Quick: make it a…'),
+      h('select', { onchange: e => { const r = ROLES.find(x => x.id === e.target.value); if (r) applyRole(t, r); } }, h('option', { value: '' }, '(pick a job for it)'), ROLES.map(r => h('option', { value: r.id }, r.icon + ' ' + r.name)))));
 
     const uses = thingUses(t);
     const actions = h('div', { class: 'btn-stack' },
@@ -509,9 +590,26 @@
     else if (s.t === 'select') input = h('select', { onchange: e => set(e.target.value) }, s.options.map(o => h('option', { value: o, selected: o === v }, o)));
     else if (s.t === 'key') input = keySelect(v, set);
     else if (s.t === 'thing') input = thingSelect(v, set);
+    else if (s.t === 'counter') input = h('select', { onchange: e => set(e.target.value) }, h('option', { value: '' }, '(none)'), P.counters.map(c => h('option', { value: c.name, selected: c.name === v }, c.name)));
+    else if (s.t === 'sound') input = soundSelect(v, set, 'sound', true);
+    else if (s.t === 'text') input = h('textarea', { rows: 2, onchange: e => set(e.target.value) }, v || '');
     else input = h('input', { type: 'text', value: v || '', onchange: e => set(e.target.value) });
     return h('label', { class: 'field' }, h('span', null, s.label), input);
   }
+  // Sounds and music: the built-in ones and the student's own.
+  function soundSelect(v, set, kind, allowNone) {
+    const mine = Object.keys(P.sounds || {}).filter(id => (P.sounds[id].kind || 'sound') === kind || kind === 'any');
+    const builtin = kind === 'music' ? C.MUSIC : C.SOUNDS;
+    const sel2 = h('select', { onchange: e => { set(e.target.value); preview(e.target.value); } },
+      allowNone ? h('option', { value: '' }, '(no sound)') : null,
+      h('optgroup', { label: kind === 'music' ? 'Built-in music' : 'Built-in sounds' }, builtin.map(o => h('option', { value: o, selected: o === v }, o))),
+      mine.length ? h('optgroup', { label: kind === 'music' ? 'My music' : 'My sounds' }, mine.map(id => h('option', { value: 's:' + id, selected: v === 's:' + id }, P.sounds[id].name))) : null);
+    function preview(key) { if (!key) return; if (kind === 'music') { previewMusic(key); return; } try { E.sfx(key, P); } catch (e) { /* ignore */ } }
+    return h('div', { class: 'row' }, sel2, h('button', { class: 'btn sm alt', type: 'button', title: 'Hear it', onclick: () => preview(sel2.value) }, '▶'),
+      kind === 'music' ? h('button', { class: 'btn sm alt', type: 'button', title: 'Stop', onclick: () => E.stopMusic() }, '■') : null);
+  }
+  let musicTimer = 0;
+  function previewMusic(key) { try { E.stopMusic(); E.playMusic(key, P); clearTimeout(musicTimer); musicTimer = setTimeout(() => E.stopMusic(), 8000); } catch (e) { /* ignore */ } }
   function keySelect(v, set) { return h('select', { onchange: e => set(e.target.value) }, C.KEYS.map(k => h('option', { value: k, selected: k === v }, k))); }
   function thingSelect(v, set) {
     const sel2 = h('select', { onchange: e => set(e.target.value || null) }, h('option', { value: '' }, '(pick a thing)'),
@@ -567,6 +665,7 @@
         h('p', null, 'Rules make your game work. Each rule says ', h('b', { style: { color: 'var(--when)' } }, 'WHEN'), ' something happens, ', h('b', { style: { color: 'var(--do)' } }, 'DO'), ' these things. The game checks every rule, top to bottom, about 60 times a second.')),
       h('div', { class: 'row' },
         h('button', { class: 'btn go', onclick: () => change(() => { P.rules.push({ id: uid('r'), when: [], do: [] }); }) }, '＋ New rule'),
+        h('button', { class: 'btn', onclick: recipesDialog, title: 'Ready-made rules' }, '✨ Recipes'),
         h('button', { class: 'btn alt', title: 'Write a rule in JavaScript', onclick: () => change(() => { P.rules.push({ id: uid('r'), code: '// Your own JavaScript runs here, about 60 times a second.\n// Look at the Code tab for words you can use. Example:\n// if (keyPressed("M")) message("Hello!", 1);\n' }); }) }, '</> New code rule'))));
     if (!P.rules.length) pane.append(h('div', { class: 'empty', style: { padding: '24px' } }, 'No rules yet. Click ＋ New rule to make your first one.'));
     P.rules.forEach((r, i) => pane.append(ruleCard(r, i, ctx)));
@@ -681,8 +780,10 @@
       else if (p.t === 'op') input = h('select', { onchange: e => set(e.target.value) }, C.OPS.map(o => h('option', { value: o[0], selected: o[0] === step[p.k] }, o[0] + '  (' + o[1] + ')')));
       else if (p.t === 'level') input = h('select', { onchange: e => set(e.target.value) }, P.levels.map(l => h('option', { value: l.id, selected: l.id === step[p.k] }, l.name)));
       else if (p.t === 'edge') input = h('select', { onchange: e => set(e.target.value) }, C.EDGES.map(o => h('option', { value: o, selected: o === step[p.k] }, o === 'anywhere' ? 'anywhere in the level' : 'along the ' + o + ' of the screen')));
-      else if (p.t === 'sound') input = h('div', { class: 'row' }, h('select', { onchange: e => { set(e.target.value); E.sfx(e.target.value); } }, C.SOUNDS.map(o => h('option', { value: o, selected: o === step[p.k] }, o))),
-        h('button', { class: 'btn sm alt', type: 'button', onclick: () => E.sfx(step[p.k]) }, '▶ Hear it'));
+      else if (p.t === 'sound') input = soundSelect(step[p.k], set, 'sound');
+      else if (p.t === 'music') input = soundSelect(step[p.k], set, 'music');
+      else if (p.t === 'effect') input = h('select', { onchange: e => set(e.target.value) }, C.EFFECTS.map(o => h('option', { value: o, selected: o === step[p.k] }, o)));
+      else if (p.t === 'color') input = h('input', { type: 'color', value: step[p.k] || '#ffffff', oninput: e => set(e.target.value) });
       else if (p.t === 'art') {
         const mine = Object.keys(P.art || {});
         input = h('select', { onchange: e => set(e.target.value) },
@@ -693,9 +794,9 @@
         input = h('div', { class: 'row' }, h('select', { onchange: e => set(e.target.value) }, P.counters.map(c => h('option', { value: c.name, selected: c.name === step[p.k] }, c.name))),
           h('button', { class: 'btn sm alt', type: 'button', onclick: () => addCounter(name => { set(name); dlg.close(); stepForm(kind, def, step, onSave); }) }, '＋ New counter'));
       }
-      const labels = { a: 'Thing', b: 'Other thing', key: 'Key', sec: 'Seconds', counter: 'Counter', op: 'Compare', n: 'Number', pct: 'Percent', level: 'Level', art: 'Picture', sound: 'Sound', text: 'Words', x: 'X (across)', y: 'Y (down)', dist: 'Pixels', edge: 'Where', vx: 'Speed across (minus = left)', vy: 'Speed down (minus = up)' };
+      const labels = { a: 'Thing', b: 'Other thing', key: 'Key', sec: 'Seconds', counter: 'Counter', op: 'Compare', n: 'Number', pct: 'Percent', level: 'Level', art: 'Picture', sound: 'Sound', text: 'Words', x: 'X (across)', y: 'Y (down)', dist: 'Pixels', edge: 'Where', vx: 'Speed across (minus = left)', vy: 'Speed down (minus = up)', music: 'Music', effect: 'Kind of burst', color: 'Colour', deg: 'Degrees', lo: 'From', hi: 'To', name: 'Who is talking' };
       body.append(h('label', { class: 'field' }, h('span', null, labels[p.k] || p.k), input));
-      if (p.t === 'text') body.append(h('p', { class: 'hint' }, 'Tip: write {Score} (any counter name in curly brackets) to show its number. Press Enter for a new line in messages: type \\n.'));
+      if (p.t === 'text' && p.k === 'text') body.append(h('p', { class: 'hint' }, 'Tip: write {Score} (any counter name in curly brackets) to show its number. For a new line type \\n. In a talk box, | starts a new page.'));
     });
     body.append(preview); upd();
     const dlg = dialog(def.icon + ' ' + (kind === 'when' ? 'When' : 'Do'), body, [
@@ -732,6 +833,297 @@
       h('div', { class: 'code-layout' }, pre, words));
   }
 
+
+  // ---------- backgrounds and music for a level ----------
+  const EFFECT_LIST = [['clouds', '☁️ Drifting clouds'], ['stars', '✨ Twinkling stars'], ['rain', '🌧️ Rain'], ['snow', '❄️ Snow'], ['bubbles', '🫧 Bubbles'], ['fireflies', '🌟 Fireflies'], ['hills', '🌄 Rolling hills'], ['mountains', '🏔️ Mountains'], ['city', '🏙️ City skyline'], ['sun', '☀️ Sunshine glow']];
+  const FITS = [['fill', 'Fill the screen height'], ['tile', 'Repeat at its own size'], ['stretch', 'Stretch to the screen']];
+  const REPEATS = [['x', 'Repeat across'], ['both', 'Repeat across and down'], ['y', 'Repeat down'], ['none', 'Do not repeat']];
+  function imageFileToBackground(file, done) {
+    const r = new FileReader();
+    r.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const k = Math.min(1, 1600 / img.width, 900 / img.height);
+        const cv = document.createElement('canvas'); cv.width = Math.max(1, Math.round(img.width * k)); cv.height = Math.max(1, Math.round(img.height * k));
+        cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+        const hasAlpha = /png|gif|webp/i.test(file.type);
+        const url = cv.toDataURL(hasAlpha ? 'image/png' : 'image/jpeg', 0.85);
+        const id = uid('a');
+        change(() => { P.art[id] = { name: (file.name || 'Background').replace(/\.[^.]+$/, '').slice(0, 30), frames: [url], fps: 8, scale: 1, smooth: true, bg: true }; });
+        done('c:' + id);
+      };
+      img.onerror = () => alertBox('That picture could not be opened.');
+      img.src = r.result;
+    };
+    r.readAsDataURL(file);
+  }
+  function pickBackgroundPicture(onPick) {
+    let dlg;
+    const body = h('div', null,
+      h('div', { class: 'row', style: { marginBottom: '10px' } },
+        h('button', { class: 'btn sm go', onclick: () => pickFiles(files => { dlg.close(); imageFileToBackground(files[0], onPick); }, false) }, '📷 Use my own picture or photo')),
+      h('p', { class: 'hint' }, 'Big pictures are fine here (up to 1600 × 900). Pictures you drew in the Art Studio are under My pictures.'),
+      libraryGrid(key => { dlg.close(); onPick(key); }, true));
+    dlg = dialog('Pick a background picture', body, [], { wide: true });
+  }
+  function pickVideo(onPick) {
+    const link = h('input', { type: 'url', placeholder: 'https://…/my-video.mp4', style: { width: '100%' } });
+    const status = h('p', { class: 'hint' });
+    let dlg;
+    const upload = h('button', { class: 'btn go', onclick: () => {
+      if (!window.GS_ACCOUNT || !window.GS_ACCOUNT.signedIn()) { alertBox('Sign in with your class code to bring in your own videos (they are kept on the class server). You can still paste a link to a video.'); return; }
+      const f = h('input', { type: 'file', accept: 'video/mp4,video/webm,video/quicktime' });
+      f.addEventListener('change', async () => {
+        const file = f.files[0]; if (!file) return;
+        if (file.size > 10 * 1024 * 1024) { alertBox('That video is ' + (file.size / 1048576).toFixed(1) + ' MB. Videos can be up to 10 MB. Try a shorter clip.'); return; }
+        status.textContent = 'Uploading… (' + (file.size / 1048576).toFixed(1) + ' MB)';
+        try { const url = await window.GS_ACCOUNT.uploadMedia(file); dlg.close(); onPick(url); }
+        catch (e) { status.textContent = '⚠ ' + e.message; }
+      });
+      f.click();
+    } }, '📤 Upload a video (up to 10 MB)');
+    dlg = dialog('Use a video as the background', h('div', null,
+      h('p', null, 'The video plays with no sound, over and over, behind your game. Short loops look best (like waves, a city, space or fire).'),
+      upload, status,
+      h('label', { class: 'field', style: { marginTop: '12px' } }, h('span', null, 'Or paste a link to an .mp4 or .webm video'), link)),
+      [{ label: 'Cancel', cls: 'alt' }, { label: 'Use this link', cls: 'go', onclick: () => {
+        const v = link.value.trim();
+        if (!/^https:\/\/\S+$/i.test(v)) { alertBox('Paste a link that starts with https://'); return false; }
+        onPick(v);
+      } }], { narrow: true });
+  }
+  function backgroundDialog() {
+    const L = level();
+    const work = JSON.parse(JSON.stringify({ bg: L.bg || '#8fd3ff', bg2: L.bg2 || '', layers: L.layers || [], music: L.music }));
+    const pv = h('canvas', { width: P.width, height: P.height, class: 'bg-preview' });
+    let raf = 0;
+    const t0 = performance.now();
+    function anim(now) {
+      raf = requestAnimationFrame(anim);
+      const t = (now - t0) / 1000, span = Math.max(400, L.w - P.width);
+      const g = pv.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0);
+      const lv = Object.assign({}, L, { bg: work.bg, bg2: work.bg2, layers: work.layers });
+      const o = { camX: (Math.sin(t * 0.35) * 0.5 + 0.5) * span, camY: 0, t, viewW: P.width, viewH: P.height, screenH: P.height };
+      try { E.drawBackground(g, lv, P, o, false); E.drawBackground(g, lv, P, o, true); } catch (e) { /* ignore */ }
+    }
+    raf = requestAnimationFrame(anim);
+    const listBox = h('div', { class: 'layer-list' });
+    const musicBox = h('div');
+    function layerName(Ly) {
+      if (Ly.kind === 'effect') return (EFFECT_LIST.find(x => x[0] === Ly.effect) || ['', '✨ Effect'])[1];
+      if (Ly.kind === 'video') return '🎬 Video';
+      return '🖼️ ' + A.name(Ly.art, P);
+    }
+    function drawList() {
+      listBox.innerHTML = '';
+      if (!work.layers.length) listBox.append(h('p', { class: 'hint' }, 'No layers yet. Add a picture, a moving effect or a video. Layers lower in the list are drawn on top.'));
+      work.layers.forEach((Ly, i) => {
+        const set = (k, v) => { Ly[k] = v; };
+        const num = (label, k, def, attrs) => h('label', { class: 'field' }, h('span', null, label), h('input', Object.assign({ type: 'number', value: Ly[k] == null ? def : Ly[k], step: 'any', oninput: e => set(k, Number(e.target.value) || 0) }, attrs || {})));
+        const card = h('div', { class: 'layer-card' },
+          h('div', { class: 'layer-head' }, h('b', null, (i + 1) + '. ' + layerName(Ly)), h('span', { style: { flex: 1 } }),
+            h('button', { class: 'icon-btn', title: 'Draw it further back', disabled: i === 0, onclick: () => { work.layers.splice(i - 1, 0, work.layers.splice(i, 1)[0]); drawList(); } }, '↑'),
+            h('button', { class: 'icon-btn', title: 'Draw it further forward', disabled: i === work.layers.length - 1, onclick: () => { work.layers.splice(i + 1, 0, work.layers.splice(i, 1)[0]); drawList(); } }, '↓'),
+            h('button', { class: 'icon-btn danger', title: 'Remove this layer', onclick: () => { work.layers.splice(i, 1); drawList(); } }, '🗑')));
+        const grid = h('div', { class: 'layer-grid' });
+        if (Ly.kind === 'picture') grid.append(h('div', { class: 'field' }, h('span', null, 'Picture'), h('button', { class: 'btn sm alt', onclick: () => pickBackgroundPicture(key => { Ly.art = key; drawList(); }) }, '🖼️ Change picture')));
+        if (Ly.kind === 'effect') grid.append(h('label', { class: 'field' }, h('span', null, 'Effect'), h('select', { onchange: e => { Ly.effect = e.target.value; drawList(); } }, EFFECT_LIST.map(([v, l]) => h('option', { value: v, selected: v === Ly.effect }, l)))));
+        if (Ly.kind === 'video') grid.append(h('label', { class: 'field' }, h('span', null, 'Video link'), h('input', { type: 'url', value: Ly.src || '', onchange: e => set('src', e.target.value.trim()) })));
+        grid.append(h('label', { class: 'field' }, h('span', null, 'How far away (moves with the camera): ' + (Ly.parallax == null ? 0.5 : Ly.parallax)),
+          h('input', { type: 'range', min: 0, max: 1.2, step: 0.05, value: Ly.parallax == null ? 0.5 : Ly.parallax, oninput: e => { set('parallax', Number(e.target.value)); e.target.previousSibling.textContent = 'How far away (moves with the camera): ' + e.target.value; } }),
+          h('small', { class: 'hint' }, '0 = very far (stays still), 0.5 = far away, 1 = moves with the level')));
+        grid.append(num('Drifts across by itself (speed, minus = right)', 'sx', 0), num('Drifts down by itself (speed, minus = up)', 'sy', 0));
+        if (Ly.kind !== 'effect') {
+          grid.append(h('label', { class: 'field' }, h('span', null, 'Size'), h('select', { onchange: e => set('fit', e.target.value) }, FITS.map(([v, l]) => h('option', { value: v, selected: v === (Ly.fit || 'fill') }, l)))),
+            h('label', { class: 'field' }, h('span', null, 'Repeat'), h('select', { onchange: e => set('repeat', e.target.value) }, REPEATS.map(([v, l]) => h('option', { value: v, selected: v === (Ly.repeat || (Ly.fit === 'tile' ? 'both' : 'x')) }, l)))));
+        }
+        grid.append(h('label', { class: 'field' }, h('span', null, 'How solid it looks (%)'), h('input', { type: 'range', min: 5, max: 100, step: 5, value: Ly.alpha == null ? 100 : Ly.alpha, oninput: e => set('alpha', Number(e.target.value)) })),
+          h('label', { class: 'check' }, h('input', { type: 'checkbox', checked: !!Ly.front, onchange: e => set('front', e.target.checked) }), 'Draw it in front of the things (like rain or fog)'));
+        card.append(grid);
+        listBox.append(card);
+      });
+    }
+    function drawMusic() {
+      musicBox.innerHTML = '';
+      const mine = Object.keys(P.sounds || {}).filter(id => P.sounds[id].kind === 'music');
+      const cur = work.music === undefined ? '__keep' : work.music;
+      const sel2 = h('select', { onchange: e => { work.music = e.target.value === '__keep' ? undefined : e.target.value; if (e.target.value && e.target.value !== '__keep' && e.target.value !== 'none') previewMusic(e.target.value); } },
+        h('option', { value: '__keep', selected: cur === '__keep' }, '(keep playing what was playing)'), h('option', { value: 'none', selected: cur === 'none' }, '(no music)'),
+        h('optgroup', { label: 'Built-in music' }, C.MUSIC.map(m => h('option', { value: m, selected: m === cur }, m))),
+        mine.length ? h('optgroup', { label: 'My music' }, mine.map(id => h('option', { value: 's:' + id, selected: cur === 's:' + id }, P.sounds[id].name))) : null);
+      musicBox.append(h('label', { class: 'field' }, h('span', null, '🎵 Music for this level'), h('div', { class: 'row' }, sel2,
+        h('button', { class: 'btn sm alt', type: 'button', onclick: () => { if (sel2.value && sel2.value !== '__keep' && sel2.value !== 'none') previewMusic(sel2.value); } }, '▶'),
+        h('button', { class: 'btn sm alt', type: 'button', onclick: () => E.stopMusic() }, '■'))),
+        h('p', { class: 'hint' }, 'Bring in your own music under 🎵 Sounds on the left.'));
+    }
+    const grad = h('input', { type: 'color', value: work.bg2 || '#ffffff', disabled: !work.bg2, oninput: e => { work.bg2 = e.target.value; } });
+    const body = h('div', { class: 'bg-dialog' },
+      h('div', { class: 'bg-left' }, pv, h('p', { class: 'hint' }, 'The preview slides the camera back and forth so you can see how each layer moves.'),
+        h('div', { class: 'row' },
+          h('label', null, 'Sky colour ', h('input', { type: 'color', value: work.bg, oninput: e => { work.bg = e.target.value; } })),
+          h('label', { class: 'check' }, h('input', { type: 'checkbox', checked: !!work.bg2, onchange: e => { work.bg2 = e.target.checked ? grad.value : ''; grad.disabled = !e.target.checked; } }), 'Fade to'), grad),
+        musicBox),
+      h('div', { class: 'bg-right' },
+        h('div', { class: 'row', style: { marginBottom: '8px' } },
+          h('button', { class: 'btn sm go', onclick: () => pickBackgroundPicture(key => { const big = key.startsWith('c:') && P.art[key.slice(2)] && P.art[key.slice(2)].bg; work.layers.push({ kind: 'picture', art: key, parallax: 0.5, sx: 0, sy: 0, fit: big ? 'fill' : 'tile', repeat: big ? 'x' : 'both', alpha: 100 }); drawList(); }) }, '＋ 🖼️ Picture'),
+          h('button', { class: 'btn sm go', onclick: () => { work.layers.push({ kind: 'effect', effect: 'clouds', parallax: 0.3, sx: 0, sy: 0, alpha: 100 }); drawList(); } }, '＋ ✨ Moving effect'),
+          h('button', { class: 'btn sm go', onclick: () => pickVideo(src => { work.layers.push({ kind: 'video', src, parallax: 0, sx: 0, sy: 0, fit: 'fill', repeat: 'x', alpha: 100 }); drawList(); }) }, '＋ 🎬 Video')),
+        listBox));
+    drawList(); drawMusic();
+    dialog('🌄 Background and music: ' + L.name, body, [
+      { label: 'Cancel', cls: 'alt' },
+      { label: 'Save', cls: 'go', onclick: () => change(() => {
+        L.bg = work.bg; if (work.bg2) L.bg2 = work.bg2; else delete L.bg2;
+        L.layers = work.layers; if (work.music === undefined) delete L.music; else L.music = work.music;
+      }) }], { wide: true, onClose: () => { cancelAnimationFrame(raf); E.stopMusic(); } });
+  }
+
+  // ---------- the student's own sounds and music ----------
+  function renderSounds() {
+    const box = $('#sounds'); if (!box) return; box.innerHTML = '';
+    const ids = Object.keys(P.sounds || {});
+    if (!ids.length) box.append(h('div', { class: 'empty' }, 'Built-in sounds are ready to use. Click ＋ to bring in or record your own.'));
+    ids.forEach(id => {
+      const s2 = P.sounds[id];
+      box.append(h('div', { class: 'counter-row' },
+        h('span', { title: s2.kind === 'music' ? 'Music' : 'Sound effect' }, s2.kind === 'music' ? '🎵' : '🔊'),
+        h('input', { type: 'text', value: s2.name, 'aria-label': 'Sound name', onchange: e => { const v = cleanName(e.target.value); if (v && !Object.keys(P.sounds).some(k => k !== id && P.sounds[k].name === v)) change(() => { s2.name = v; }); else renderSounds(); } }),
+        h('button', { class: 'icon-btn', title: 'Play', onclick: () => { if (s2.kind === 'music') previewMusic('s:' + id); else E.sfx('s:' + id, P); } }, '▶'),
+        h('button', { class: 'icon-btn danger', title: 'Delete', onclick: () => confirmBox('Delete the sound "' + s2.name + '"?', 'Delete', () => change(() => {
+          const key = 's:' + id;
+          delete P.sounds[id];
+          P.rules.forEach(r => (r.do || []).forEach(st => { if (st.sound === key) st.sound = 'pop'; if (st.music === key) st.music = 'adventure'; }));
+          P.things.forEach(t => (t.powers || []).forEach(pw => { if (pw.sound === key) pw.sound = ''; }));
+          P.levels.forEach(l => { if (l.music === key) delete l.music; });
+        })) }, '×')));
+    });
+  }
+  function addSound() {
+    let dlg, kind = 'sound';
+    const name = h('input', { type: 'text', value: '', placeholder: 'Name (like Roar or Boss music)', maxlength: 30, style: { width: '100%' } });
+    const status = h('p', { class: 'hint' });
+    const save = (src, fallback) => {
+      const n = cleanName(name.value) || fallback || (kind === 'music' ? 'My music' : 'My sound');
+      let nm = n, k = 2; while (Object.values(P.sounds || {}).some(x => x.name === nm)) nm = n + ' ' + k++;
+      change(() => { P.sounds = P.sounds || {}; P.sounds[uid('s')] = { name: nm, src, kind }; });
+      dlg.close(); toast('Added "' + nm + '". Use it in a rule (Play the … sound' + (kind === 'music' ? ' / Play the music …' : '') + ').');
+    };
+    const fromFile = h('button', { class: 'btn go', onclick: () => {
+      const f = h('input', { type: 'file', accept: 'audio/*' });
+      f.addEventListener('change', () => {
+        const file = f.files[0]; if (!file) return;
+        if (file.size > 1.4 * 1024 * 1024) { status.textContent = '⚠ That file is ' + (file.size / 1048576).toFixed(1) + ' MB. Sounds can be up to 1.4 MB. Try a shorter clip or an .mp3.'; return; }
+        const r = new FileReader(); r.onload = () => save(r.result, file.name.replace(/\.[^.]+$/, '').slice(0, 30)); r.readAsDataURL(file);
+      });
+      f.click();
+    } }, '📂 Bring in a sound file');
+    let rec = null, chunks = [], timer = 0;
+    const recBtn = h('button', { class: 'btn alt', onclick: async () => {
+      if (rec) { rec.stop(); return; }
+      if (!navigator.mediaDevices || !window.MediaRecorder) { status.textContent = '⚠ This browser cannot record sound.'; return; }
+      let stream;
+      try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch (e) { status.textContent = '⚠ The microphone is blocked. Allow it in the browser to record.'; return; }
+      chunks = []; rec = new MediaRecorder(stream);
+      rec.ondataavailable = e => chunks.push(e.data);
+      rec.onstop = () => {
+        clearInterval(timer); stream.getTracks().forEach(t => t.stop());
+        const blob = new Blob(chunks, { type: rec.mimeType || 'audio/webm' }); rec = null;
+        recBtn.textContent = '🎙️ Record with the microphone';
+        const r = new FileReader(); r.onload = () => save(r.result, 'My recording'); r.readAsDataURL(blob);
+      };
+      rec.start(); let left = 10;
+      recBtn.textContent = '■ Stop (' + left + ')';
+      timer = setInterval(() => { left--; recBtn.textContent = '■ Stop (' + left + ')'; if (left <= 0 && rec) rec.stop(); }, 1000);
+    } }, '🎙️ Record with the microphone');
+    const kindSel = h('div', { class: 'tabs-small' });
+    const drawKind = () => { kindSel.innerHTML = ''; [['sound', '🔊 Sound effect'], ['music', '🎵 Music (loops)']].forEach(([k, l]) => kindSel.append(h('button', { class: k === kind ? 'on' : '', onclick: () => { kind = k; drawKind(); } }, l))); };
+    drawKind();
+    dlg = dialog('Add a sound', h('div', null, kindSel, h('label', { class: 'field' }, h('span', null, 'Name'), name),
+      h('div', { class: 'row' }, fromFile, recBtn), status,
+      h('p', { class: 'hint' }, 'Sound files can be .mp3, .wav or .ogg, up to 1.4 MB. Recordings stop after 10 seconds. Only use sounds and music you made or are allowed to use.')),
+      [], { narrow: true, onClose: () => { if (rec) rec.stop(); } });
+  }
+
+  // ---------- recipes: ready-made rules ----------
+  const RECIPES = [
+    { icon: '🪙', name: 'Collect things for points', desc: 'When the player touches a coin, the coin goes away and you get a point.',
+      needs: [['player', 'Player', 'thing', /player|hero|explorer|ship/i], ['item', 'Thing to collect', 'thing', /coin|gem|star|key/i], ['score', 'Counter', 'counter', 'Score']],
+      rules: v => [{ when: [W('touch', { a: v.player, b: v.item })], do: [D('remove', { a: v.item }), D('add', { n: 1, counter: v.score }), D('sound', { sound: 'coin' })] }] },
+    { icon: '💔', name: 'Enemies take a life', desc: 'Touching an enemy takes a life and sends the player back to the start.',
+      needs: [['player', 'Player', 'thing', /player|hero|explorer|ship/i], ['enemy', 'Enemy', 'thing', /slime|ghost|bat|enemy|alien|ufo|rock/i], ['lives', 'Counter', 'counter', 'Lives']],
+      rules: v => [{ when: [W('touch', { a: v.player, b: v.enemy })], do: [D('add', { n: -1, counter: v.lives }), D('respawn', { a: v.player }), D('sound', { sound: 'hit' }), D('shake')] }] },
+    { icon: '💀', name: 'Game over when the lives run out', desc: 'When Lives gets to 0, the game is over.',
+      needs: [['lives', 'Counter', 'counter', 'Lives']],
+      rules: v => [{ when: [W('check', { counter: v.lives, op: '≤', n: 0 })], do: [D('gameOver', { text: 'Game over!\nScore: {Score}' })] }] },
+    { icon: '🏆', name: 'Win when everything is collected', desc: 'When there are none left, you win.',
+      needs: [['item', 'Thing to collect', 'thing', /coin|gem|star/i]],
+      rules: v => [{ when: [W('count', { a: v.item, op: '=', n: 0 })], do: [D('win', { text: 'You got them all!' })] }] },
+    { icon: '🚪', name: 'Door to the next level', desc: 'Touching the door goes to the next level.',
+      needs: [['player', 'Player', 'thing', /player|hero|explorer/i], ['door', 'Door', 'thing', /door|flag|portal/i]],
+      rules: v => [{ when: [W('touch', { a: v.player, b: v.door })], do: [D('sound', { sound: 'door' }), D('next')] }] },
+    { icon: '⏰', name: 'Countdown timer', desc: 'A Time counter goes down every second. At 0 the game is over.',
+      needs: [['time', 'Counter', 'counter', 'Time', 30]],
+      rules: v => [{ when: [W('every', { sec: 1 })], do: [D('add', { n: -1, counter: v.time })] }, { when: [W('check', { counter: v.time, op: '≤', n: 0 })], do: [D('gameOver', { text: "Time's up!" })] }] },
+    { icon: '🌧️', name: 'Enemies keep coming', desc: 'Every 2 seconds a new one appears along the top.',
+      needs: [['enemy', 'What appears', 'thing', /rock|enemy|ghost|bat|slime/i]],
+      rules: v => [{ when: [W('every', { sec: 2 })], do: [D('createEdge', { a: v.enemy, edge: 'top' })] }] },
+    { icon: '💥', name: 'Shots destroy enemies', desc: 'When a shot hits an enemy, both go away with an explosion and you score.',
+      needs: [['shot', 'Shot', 'thing', /laser|fire|shot|ball/i], ['enemy', 'Enemy', 'thing', /rock|enemy|ufo|alien|bat|slime/i], ['score', 'Counter', 'counter', 'Score']],
+      rules: v => [{ when: [W('touch', { a: v.shot, b: v.enemy })], do: [D('burst', { effect: 'explosion', a: v.enemy }), D('remove', { a: v.enemy }), D('remove', { a: v.shot }), D('add', { n: 1, counter: v.score }), D('sound', { sound: 'boom' })] }] },
+    { icon: '👟', name: 'Jump on enemies', desc: 'Landing on top of an enemy squashes it and bounces you up.',
+      needs: [['player', 'Player', 'thing', /player|hero/i], ['enemy', 'Enemy', 'thing', /slime|enemy|bat/i], ['score', 'Counter', 'counter', 'Score']],
+      rules: v => [{ when: [W('landsOn', { a: v.player, b: v.enemy })], do: [D('remove', { a: v.enemy }), D('jump', { a: v.player }), D('add', { n: 5, counter: v.score }), D('sound', { sound: 'pop' })] }] },
+    { icon: '🕳️', name: 'Falling off restarts the level', desc: 'If the player falls out of the level, the level starts again.',
+      needs: [['player', 'Player', 'thing', /player|hero/i]],
+      rules: v => [{ when: [W('leaves', { a: v.player })], do: [D('sound', { sound: 'lose' }), D('restart')] }] },
+    { icon: '🗨️', name: 'Talk to someone', desc: 'Walk up to a person and press E to hear what they say.',
+      needs: [['player', 'Player', 'thing', /player|hero|explorer/i], ['person', 'Person', 'thing', /villager|robot|person|wizard/i]],
+      rules: v => [{ when: [W('near', { a: v.player, dist: 80, b: v.person }), W('keyPressed', { key: 'E' })], do: [D('talk', { name: 'Villager', text: 'Hello! The treasure is past the bridge.|Good luck!' })] }] },
+    { icon: '🎵', name: 'Background music', desc: 'Music starts when the game starts.',
+      needs: [],
+      rules: () => [{ when: [W('start'), W('once')], do: [D('music', { music: 'adventure' })] }] },
+    { icon: '🔊', name: 'Jump sound', desc: 'Plays a sound every time the player jumps.',
+      needs: [['player', 'Player', 'thing', /player|hero/i]],
+      rules: v => [{ when: [W('jumps', { a: v.player })], do: [D('sound', { sound: 'jump' })] }] },
+  ];
+  function W(type, p) { return Object.assign(C.newStep(C.WHEN_BY[type]), p || {}); }
+  function D(type, p) { return Object.assign(C.newStep(C.DO_BY[type]), p || {}); }
+  function recipesDialog() {
+    let dlg;
+    const body = h('div', null, h('p', { class: 'hint' }, 'Pick a recipe and it writes the rules for you. Then open them up and change anything you like.'),
+      h('div', { class: 'pick-list' }, RECIPES.map(rc => h('button', { class: 'pick', onclick: () => { dlg.close(); recipeForm(rc); } },
+        h('span', { style: { fontSize: '1.3rem' } }, rc.icon), h('span', null, h('b', null, rc.name), h('small', null, rc.desc))))));
+    dlg = dialog('✨ Recipes: ready-made rules', body, [], { wide: true });
+  }
+  function recipeForm(rc) {
+    const v = {}, body = h('div', null, h('p', null, rc.desc));
+    let missing = false;
+    rc.needs.forEach(([k, label, type, guess, start]) => {
+      if (type === 'thing') {
+        if (!P.things.length) { missing = true; return; }
+        const g2 = P.things.find(t => guess.test(t.name + ' ' + (t.art || ''))) || P.things[0];
+        v[k] = g2.id;
+        body.append(h('label', { class: 'field' }, h('span', null, label), thingSelect(v[k], x => { v[k] = x; })));
+      } else {
+        const ex = P.counters.find(c => c.name.toLowerCase() === String(guess).toLowerCase());
+        v[k] = ex ? ex.name : guess; v[k + '$start'] = start;
+        body.append(h('label', { class: 'field' }, h('span', null, label + ' (made for you if it is new)'), h('input', { type: 'text', value: v[k], oninput: e => { v[k] = cleanName(e.target.value); } })));
+      }
+    });
+    if (missing) { alertBox('This recipe needs some things first. Make them with ＋ New thing.'); return; }
+    dialog(rc.icon + ' ' + rc.name, body, [{ label: 'Cancel', cls: 'alt' }, { label: 'Add the rules', cls: 'go', onclick: () => {
+      change(() => {
+        rc.needs.filter(n2 => n2[2] === 'counter').forEach(([k, , , def, startN]) => {
+          const name = v[k] || def;
+          if (!P.counters.some(c => c.name === name)) P.counters.push({ name, start: startN != null ? startN : (/lives/i.test(name) ? 3 : 0), show: true });
+          v[k] = name;
+        });
+        rc.rules(v).forEach(r => P.rules.push(Object.assign({ id: uid('r'), note: rc.name }, r)));
+      });
+      setTab('rules'); toast('Added: ' + rc.name);
+    } }], { narrow: true });
+  }
+
   // ---------- dialogs ----------
   const openDialogs = [];
   function dialog(title, body, buttons, opts) {
@@ -750,7 +1142,7 @@
     back.addEventListener('pointerdown', e => { if (e.target === back && !opts.noClose) api.close(); });
     back.append(box); $('#modals').append(back);
     openDialogs.push(api);
-    setTimeout(() => { const f = box.querySelector('.body input, .body select, .body textarea, footer .btn.go'); if (f) f.focus(); }, 30);
+    setTimeout(() => { const f = box.querySelector('.body input, .body select, .body textarea, footer .btn.go'); if (f && !box.contains(document.activeElement)) f.focus(); }, 30);
     return api;
   }
   function alertBox(text) { dialog('Hmm…', h('p', null, text), [{ label: 'OK', cls: 'go' }], { narrow: true }); }
@@ -762,19 +1154,79 @@
   }
 
   // Powers
+  function guessPlayer(t) { return P.things.find(x => x !== t && (x.powers || []).some(q => ['platformer', 'topdown', 'runner', 'flap', 'spaceship', 'car', 'grid', 'mouse'].includes(q.type))) || null; }
+  function fillPowerTargets(t, p, def) {
+    const player = guessPlayer(t);
+    def.settings.forEach(s2 => {
+      if (s2.t === 'thing' && !p[s2.k]) {
+        if (s2.k === 'shot') { const shot = P.things.find(x => x !== t && /laser|fire|shot|bullet|ball|arrow/i.test(x.name + ' ' + x.art)); p.shot = shot ? shot.id : null; }
+        else if (s2.k === 'what') p.what = null;
+        else if (s2.k === 'to') { const to = P.things.find(x => x !== t && x.art === t.art); p.to = to ? to.id : t.id; }
+        else if (s2.k === 'by') { const shot = P.things.find(x => x !== t && /laser|fire|shot|bullet|ball|arrow/i.test(x.name + ' ' + x.art)); p.by = shot ? shot.id : null; }
+        else if (s2.k === 'target' && def.type === 'orbit') p.target = null;
+        else if (s2.k === 'target' && def.type === 'aim') p.target = null;
+        else p[s2.k] = player ? player.id : null;
+      }
+      if (s2.t === 'counter' && p[s2.k] === undefined) {
+        const want = { collect: /score|coin|gem|point/i, stomp: /score|point/i, breakable: /score|point/i, hurts: /lives|life/i }[def.type];
+        const c = want && P.counters.find(c2 => want.test(c2.name));
+        p[s2.k] = c ? c.name : '';
+      }
+    });
+  }
   function powerPicker(t) {
     let dlg;
     const has = type => (t.powers || []).some(p => p.type === type);
-    const body = h('div', { class: 'pick-list' }, C.POWERS.map(d => h('button', { class: 'pick', disabled: has(d.type), onclick: () => {
-      dlg.close();
-      change(() => {
-        const p = C.newPower(d);
-        if (d.type === 'chase') { const target = P.things.find(x => x !== t && (x.powers || []).some(q => q.type === 'platformer' || q.type === 'topdown')) || P.things.find(x => x !== t); p.target = target ? target.id : null; }
-        if (d.type === 'shooter') { const shot = P.things.find(x => x !== t && /laser|fire|shot|bullet|ball/i.test(x.name + ' ' + x.art)); p.shot = shot ? shot.id : null; }
-        t.powers = t.powers || []; t.powers.push(p);
+    const search = h('input', { type: 'search', placeholder: '🔎 Search powers (like jump, enemy, coin)…', style: { width: '100%', marginBottom: '10px' } });
+    const list = h('div', null);
+    const draw = () => {
+      const q = search.value.trim().toLowerCase();
+      list.innerHTML = '';
+      C.POWER_CATS.forEach(cat => {
+        const defs = C.POWERS.filter(d => d.cat === cat && (!q || (d.name + ' ' + d.desc).toLowerCase().includes(q)));
+        if (!defs.length) return;
+        list.append(h('div', { class: 'pick-group' }, h('h3', null, cat), h('div', { class: 'pick-list' }, defs.map(d => h('button', { class: 'pick', disabled: has(d.type), onclick: () => {
+          dlg.close();
+          change(() => {
+            const p = C.newPower(d);
+            fillPowerTargets(t, p, d);
+            t.powers = t.powers || []; t.powers.push(p);
+          });
+        } }, h('span', { style: { fontSize: '1.3rem' } }, d.icon), h('span', null, h('b', null, d.name), h('small', null, d.desc)))))));
       });
-    } }, h('span', { style: { fontSize: '1.3rem' } }, d.icon), h('span', null, h('b', null, d.name), h('small', null, d.desc)))));
-    dlg = dialog('Give ' + t.name + ' a power', body, [], { wide: true });
+      if (!list.children.length) list.append(h('p', { class: 'hint' }, 'No power matches that. Try another word.'));
+    };
+    search.addEventListener('input', draw);
+    draw();
+    dlg = dialog('Give ' + t.name + ' a power', h('div', null, search, list), [], { wide: true });
+  }
+
+  // One-click roles: the powers a thing usually needs for a job in a game.
+  const ROLES = [
+    { id: 'player', icon: '🏃', name: 'Player (run and jump)', powers: [['platformer'], ['camera'], ['stay', { bottom: false }]] },
+    { id: 'walker', icon: '🧭', name: 'Player (walk around)', powers: [['topdown'], ['camera'], ['stay']] },
+    { id: 'coin', icon: '🪙', name: 'Something to collect', powers: [['collect'], ['float']], counter: 'Score' },
+    { id: 'enemy', icon: '👾', name: 'Enemy that walks', powers: [['patrol'], ['hurts'], ['stomp']] },
+    { id: 'chaser', icon: '👻', name: 'Enemy that chases', powers: [['chase'], ['hurts']] },
+    { id: 'wall', icon: '🧱', name: 'Ground or wall', powers: [['solid']], tile: true },
+    { id: 'goal', icon: '🏁', name: 'Goal (next level)', powers: [['goal']] },
+    { id: 'danger', icon: '🔥', name: 'Danger (spikes, lava)', powers: [['hurts']] },
+  ];
+  function applyRole(t, role) {
+    change(() => {
+      if (role.counter && !P.counters.some(c => c.name === role.counter)) P.counters.push({ name: role.counter, start: 0, show: true });
+      if ((role.id === 'enemy' || role.id === 'chaser' || role.id === 'danger') && !P.counters.length) P.counters.push({ name: 'Lives', start: 3, show: true });
+      t.powers = t.powers || [];
+      role.powers.forEach(([type, extra]) => {
+        if (t.powers.some(p => p.type === type)) return;
+        const def = C.POWER_BY[type], p = Object.assign(C.newPower(def), extra || {});
+        fillPowerTargets(t, p, def);
+        if (type === 'hurts' && !p.counter) { const c = P.counters.find(c2 => /lives|life/i.test(c2.name)); p.counter = c ? c.name : ''; }
+        t.powers.push(p);
+      });
+      if (role.tile && t.kind === 'sprite' && !(t.art || '').startsWith('shape:')) { t.tile = true; t.layer = 0; }
+    });
+    toast(t.name + ' is now: ' + role.name + '. Look at its powers to change how it works.');
   }
 
   // New thing
@@ -858,6 +1310,206 @@
     setTimeout(() => t.remove(), 3800);
   }
 
+
+  // ---------- the class server: sign-in, games, Mr. Morris's mailbox ----------
+  async function openCloud(id, then) {
+    setSaved('Opening…');
+    try {
+      const r = await ACC.loadGame(id);
+      if (P && P.id !== id && !cloud) saveNow();
+      closeAllDialogs();
+      openGame(r.project, r.meta);
+      if (then) then();
+    } catch (e) {
+      setSaved('', false);
+      if (e.signedOut) { renderAccount(); signInDialog(true); return; }
+      alertBox('That game could not be opened: ' + e.message);
+      if (!P) gamesDialog(true);
+    }
+  }
+  async function newCloudGame(project, assignmentId) {
+    setSaved('Making your game…');
+    try {
+      const r = await ACC.createGame(project, assignmentId);
+      project.id = r.id;
+      closeAllDialogs();
+      openGame(project, { id: r.id, owner: ACC.me.key, owner_name: ACC.me.name, updated_at: r.updated_at, assignment_id: assignmentId || null });
+    } catch (e) { alertBox('The game could not be made: ' + e.message); }
+  }
+  function closeAllDialogs() { openDialogs.slice().forEach(d => d.close()); }
+  let meInfo = null, pollTimer = 0;
+  async function refreshMe() {
+    if (!ACC.signedIn()) return;
+    try { meInfo = await ACC.meInfo(); } catch (e) { if (e.signedOut) meInfo = null; }
+    renderAccount(); renderAnnouncement();
+  }
+  function renderAccount() {
+    const box = $('#account'); if (!box) return;
+    box.innerHTML = '';
+    if (!ACC.signedIn()) { box.append(h('button', { class: 'btn alt sm', onclick: () => signInDialog(false) }, '👤 Sign in')); return; }
+    const me = ACC.me, unread = meInfo ? meInfo.unread : 0;
+    if (me.role === 'teacher') box.append(h('a', { class: 'btn alt sm', href: 'teacher.html', title: 'See every student, their games, questions and assignments' }, '🧑‍🏫 Dashboard', unread ? h('span', { class: 'badge' }, unread) : null));
+    else box.append(h('button', { class: 'btn alt sm', id: 'btnMail', onclick: () => mailbox(), title: 'Ask Mr. Morris a question, see messages and assignments' }, '✉️ Mr. Morris', unread ? h('span', { class: 'badge' }, unread) : null));
+    box.append(h('button', { class: 'btn ghost sm who', title: 'Signed in. Click to sign out.', onclick: () => confirmBox('Sign out of ' + me.name + '? Your games stay saved in your account.', 'Sign out', () => {
+      if (cloud && savedSeq < changeSeq) cloudSave();
+      ACC.signOut(); meInfo = null; cloud = null; P = null; renderAccount(); renderAnnouncement(); signInDialog(true);
+    }) }, '👤 ' + me.name));
+  }
+  function renderAnnouncement() {
+    let bar = document.getElementById('annBar');
+    const text = meInfo && meInfo.announcement;
+    let dismissed = '';
+    try { dismissed = localStorage.getItem('mmgs.annSeen') || ''; } catch (e) { /* ignore */ }
+    if (!text || dismissed === text || ACC.isTeacher()) { if (bar) bar.remove(); return; }
+    if (!bar) { bar = h('div', { id: 'annBar', class: 'teacher-bar', style: { background: '#1de9c8' } }); document.querySelector('header.top').after(bar); }
+    bar.innerHTML = '';
+    bar.append(h('span', null, '📣 Mr. Morris: ' + text), h('button', { class: 'btn sm alt', onclick: () => { try { localStorage.setItem('mmgs.annSeen', text); } catch (e) { /* ignore */ } bar.remove(); } }, 'Got it'));
+  }
+  function renderTeacherBar() {
+    let bar = document.getElementById('teacherBar');
+    const show = cloud && ACC.isTeacher() && cloud.meta.owner !== 'teacher';
+    if (!show) { if (bar) bar.remove(); return; }
+    if (!bar) { bar = h('div', { id: 'teacherBar', class: 'teacher-bar' }); document.querySelector('header.top').after(bar); }
+    bar.innerHTML = '';
+    bar.append(h('span', null, '👀 You are in ' + cloud.meta.owner_name + '\'s game. Changes you make save to their account.'),
+      h('button', { class: 'btn sm alt', onclick: () => teacherMessage(cloud.meta.owner, cloud.meta.owner_name, P.id) }, '✉️ Message ' + cloud.meta.owner_name),
+      h('a', { class: 'btn sm go', href: 'teacher.html' }, '← Back to the dashboard'));
+  }
+  function teacherMessage(student, name, gameId) {
+    const ta = h('textarea', { rows: 5, style: { width: '100%' }, placeholder: 'Like: I fixed your jump rule. Look at rule 3 to see what changed.' });
+    dialog('✉️ Message ' + name, h('div', null, ta, h('p', { class: 'hint' }, 'They see it under ✉️ Mr. Morris, with a link to this game.')), [{ label: 'Cancel', cls: 'alt' }, { label: 'Send', cls: 'go', onclick: () => {
+      if (!ta.value.trim()) return false;
+      ACC.api('/api/admin/notes', { method: 'POST', body: { student, text: ta.value.trim(), kind: 'message', game_id: gameId } }).then(() => toast('Sent to ' + name)).catch(e => alertBox(e.message));
+    } }], { narrow: true });
+  }
+  function signInDialog(first, after) {
+    let dlg, mode = 'signin';
+    const err = h('p', { class: 'hint', style: { color: '#c0263f', fontWeight: '700' } });
+    const box = h('div');
+    const name = h('input', { type: 'text', autocomplete: 'username', placeholder: 'First name and last initial, like Ava M.', maxlength: 30 });
+    const pin = h('input', { type: 'password', inputmode: 'numeric', autocomplete: 'current-password', placeholder: '4 to 8 numbers', maxlength: 8 });
+    const pin2 = h('input', { type: 'password', inputmode: 'numeric', autocomplete: 'new-password', placeholder: 'Type it again', maxlength: 8 });
+    const code = h('input', { type: 'text', placeholder: 'Like PIXEL-123', maxlength: 30, style: { textTransform: 'uppercase' } });
+    const pw = h('input', { type: 'password', autocomplete: 'current-password' });
+    const go = h('button', { class: 'btn go', style: { width: '100%', justifyContent: 'center', marginTop: '6px' } });
+    const tabs = h('div', { class: 'tabs-small' });
+    const draw = () => {
+      tabs.innerHTML = ''; box.innerHTML = ''; err.textContent = '';
+      [['signin', '👤 Sign in'], ['join', '✨ Make my account'], ['teacher', '🧑‍🏫 Mr. Morris']].forEach(([k, l]) => tabs.append(h('button', { class: k === mode ? 'on' : '', onclick: () => { mode = k; draw(); } }, l)));
+      if (mode === 'signin') { box.append(h('label', { class: 'field' }, h('span', null, 'Your name'), name), h('label', { class: 'field' }, h('span', null, 'Your PIN'), pin)); go.textContent = 'Sign in'; }
+      if (mode === 'join') { box.append(h('label', { class: 'field' }, h('span', null, 'Class code (from Mr. Morris)'), code), h('label', { class: 'field' }, h('span', null, 'Your name (first name and last initial)'), name), h('label', { class: 'field' }, h('span', null, 'Make a PIN (4 to 8 numbers you will remember)'), pin), h('label', { class: 'field' }, h('span', null, 'PIN again'), pin2)); go.textContent = 'Make my account'; }
+      if (mode === 'teacher') { box.append(h('label', { class: 'field' }, h('span', null, 'Teacher password'), pw)); go.textContent = 'Sign in as Mr. Morris'; }
+      box.append(go);
+      setTimeout(() => { const f = box.querySelector('input'); if (f) f.focus(); }, 30);
+    };
+    const submit = async () => {
+      err.textContent = ''; go.disabled = true;
+      try {
+        if (mode === 'signin') await ACC.signIn(name.value, pin.value);
+        else if (mode === 'join') { if (pin.value !== pin2.value) throw new Error('The two PINs are not the same.'); await ACC.join(code.value, name.value, pin.value); }
+        else await ACC.teacherLogin(pw.value);
+        dlg.close();
+        await refreshMe();
+        startPolling();
+        if (after) { after(); return; }
+        if (ACC.isTeacher() && !QS.get('game')) { location.href = 'teacher.html'; return; }
+        if (P && !cloud) offerMove(); else gamesDialog(!P);
+      } catch (e) { err.textContent = '⚠ ' + e.message; }
+      go.disabled = false;
+    };
+    go.addEventListener('click', submit);
+    box.addEventListener('keydown', e => { if (e.key === 'Enter') submit(); });
+    draw();
+    const body = h('div', { class: 'signin' },
+      first ? h('img', { src: 'img/logo.png', alt: "Mr. Morris's Game Studio", class: 'welcome-logo' }) : null,
+      first ? h('p', null, 'Sign in so your games are saved to your account, and so you can ask Mr. Morris questions and get assignments.') : null,
+      tabs, box, err,
+      first ? h('div', { class: 'choices' }, h('button', { class: 'btn ghost', style: { color: 'var(--muted)' }, onclick: () => { dlg.close(); if (!P) gamesDialog(true); } }, 'Just try it without signing in (saved on this computer only)')) : null);
+    dlg = dialog(first ? '🎮 Welcome to Mr. Morris\'s Game Studio' : '👤 Sign in', body, [], { narrow: true, noClose: first && !P });
+  }
+  function offerMove() {
+    confirmBox('Put "' + (P.title || 'My Game') + '" in your account? Then you can open it on any computer and Mr. Morris can help with it.', 'Put it in my account', async () => {
+      const copy = JSON.parse(JSON.stringify(P));
+      await newCloudGame(copy);
+      toast('Saved to your account. The copy on this computer is still there too.');
+    });
+  }
+  function startPolling() { clearInterval(pollTimer); pollTimer = setInterval(refreshMe, 60000); }
+
+  // The student's mailbox: messages, questions, update requests and assignments.
+  function mailbox(start) {
+    let dlg, view = start || 'messages';
+    const nav = h('div', { class: 'mail-nav' }), main = h('div');
+    const draw = () => {
+      nav.innerHTML = '';
+      [['messages', '💬 Messages'], ['question', '❓ Ask a question'], ['update', '🛠️ Ask for help with my game'], ['assignments', '📋 Assignments']].forEach(([k, l]) => nav.append(h('button', { class: k === view ? 'on' : '', onclick: () => { view = k; draw(); } }, l)));
+      nav.append(h('p', { class: 'hint', style: { marginTop: '10px' } }, 'Mr. Morris reads these and answers here. You will see a red number on ✉️ Mr. Morris when there is something new.'));
+      main.innerHTML = '';
+      if (view === 'messages') showMessages(main);
+      if (view === 'question' || view === 'update') showAsk(main, view);
+      if (view === 'assignments') showAssignments(main);
+    };
+    const kindTag = { question: '❓ Question', update: '🛠️ Help with my game', answer: '💬 Answer', message: '✉️ Message', assignment: '📋 Assignment', feedback: '⭐ Feedback' };
+    async function showMessages(el) {
+      el.append(h('p', { class: 'hint' }, 'Loading…'));
+      let notes;
+      try { notes = await ACC.notes(); } catch (e) { el.innerHTML = ''; el.append(h('p', null, '⚠ ' + e.message)); return; }
+      el.innerHTML = '';
+      const th = h('div', { class: 'thread' });
+      if (!notes.length) th.append(h('p', { class: 'hint' }, 'No messages yet. Ask Mr. Morris a question any time.'));
+      notes.forEach(n => th.append(h('div', { class: 'bubble ' + (n.sender === 'student' ? 'me' : 'them') },
+        h('span', { class: 'tag' }, (n.student === '*' ? '📣 To the class · ' : '') + (kindTag[n.kind] || n.kind)), h('div', null, n.text),
+        n.game_id && n.game_title ? h('div', null, h('a', { href: '#', onclick: e => { e.preventDefault(); openCloud(n.game_id); } }, '🎮 Open "' + n.game_title + '"')) : null,
+        h('small', null, new Date(n.created_at).toLocaleString() + (n.sender === 'student' ? (n.status === 'open' ? ' · waiting for an answer' : n.status === 'answered' ? ' · answered' : ' · done') : '')))));
+      el.append(th);
+      setTimeout(() => { th.scrollTop = th.scrollHeight; }, 20);
+      ACC.markRead().then(refreshMe).catch(() => {});
+    }
+    function showAsk(el, kind) {
+      const ta = h('textarea', { rows: 6, style: { width: '100%' }, placeholder: kind === 'question' ? 'Like: How do I make my enemy shoot at me?' : 'Like: My player falls through the floor in level 2. Can you look at it?' });
+      const attach = h('input', { type: 'checkbox', checked: !!(cloud && P) });
+      el.append(h('h3', null, kind === 'question' ? '❓ Ask Mr. Morris a question' : '🛠️ Ask Mr. Morris to look at or fix your game'),
+        h('p', { class: 'hint' }, kind === 'question' ? 'Ask anything about making your game.' : 'Say what you want changed or what is not working. Mr. Morris can open your game, fix it or add to it, and answer you here.'),
+        ta, cloud && P && cloud.meta.owner === ACC.me.key ? h('label', { class: 'check' }, attach, 'This is about my game "' + P.title + '"') : null,
+        h('button', { class: 'btn go', onclick: async e => {
+          const t = ta.value.trim(); if (!t) { ta.focus(); return; }
+          e.target.disabled = true;
+          try { if (cloud && savedSeq < changeSeq) await cloudSave(); await ACC.sendNote(kind, t, attach.checked && cloud ? P.id : null); toast('Sent to Mr. Morris!'); view = 'messages'; draw(); }
+          catch (err) { alertBox(err.message); e.target.disabled = false; }
+        } }, '📨 Send to Mr. Morris'));
+    }
+    async function showAssignments(el) {
+      el.append(h('p', { class: 'hint' }, 'Loading…'));
+      let list;
+      try { list = await ACC.assignments(); } catch (e) { el.innerHTML = ''; el.append(h('p', null, '⚠ ' + e.message)); return; }
+      el.innerHTML = '';
+      if (!list.length) el.append(h('p', { class: 'hint' }, 'No assignments right now.'));
+      list.forEach(a => {
+        const card = h('div', { class: 'assign' }, h('h3', null, '📋 ' + a.title), a.due ? h('div', { class: 'due' }, 'Due ' + a.due) : null,
+          a.status === 'closed' ? h('div', { class: 'hint' }, 'Closed') : null,
+          h('p', { style: { whiteSpace: 'pre-wrap' } }, a.details || ''));
+        const row = h('div', { class: 'row' });
+        if (a.status === 'open') row.append(h('button', { class: 'btn sm go', onclick: async () => {
+          try {
+            const r = await ACC.startAssignment(a.id);
+            if (r.game_id) { dlg.close(); openCloud(r.game_id); return; }
+            const project = T.make(r.template); project.title = r.title;
+            dlg.close(); newCloudGame(project, r.assignment_id);
+          } catch (e) { alertBox(e.message); }
+        } }, a.my_game ? '🎮 Open my game for it' : '▶ Start it'));
+        if (a.status === 'open' && cloud && P && cloud.meta.owner === ACC.me.key) row.append(h('button', { class: 'btn sm alt', onclick: () => confirmBox('Turn in "' + P.title + '" for "' + a.title + '"? You can keep working on it, and turn it in again later.', 'Turn it in', async () => {
+          try { if (savedSeq < changeSeq) await cloudSave(); await ACC.submitAssignment(a.id, P.id); toast('Turned in! 🎉'); draw(); } catch (e) { alertBox(e.message); }
+        }) }, '📤 Turn in the game I have open'));
+        card.append(row);
+        if (a.submitted_at) card.append(h('p', { class: 'hint' }, '✓ Turned in ' + new Date(a.submitted_at).toLocaleString()));
+        if (a.feedback || a.grade) card.append(h('div', { class: 'bubble them', style: { maxWidth: '100%' } }, h('span', { class: 'tag' }, '⭐ Feedback' + (a.grade ? ' · ' + a.grade : '')), h('div', null, a.feedback || '')));
+        el.append(card);
+      });
+    }
+    draw();
+    dlg = dialog('✉️ Mr. Morris', h('div', { class: 'mail' }, nav, main), [], { wide: true });
+  }
+
   // ---------- my games ----------
   function gamesDialog(first) {
     let dlg;
@@ -865,15 +1517,34 @@
       first ? h('img', { src: 'img/logo.png', alt: "Mr. Morris's Game Studio", class: 'welcome-logo' }) : null,
       first ? h('p', null, 'Welcome! Pick a starter game to pull apart and change, or start from nothing.') : null,
       h('h3', null, 'Start a new game'),
-      h('div', { class: 'templates' }, T.LIST.map(tp => h('button', { class: 'tpl', onclick: () => { dlg.close(); if (P) saveNow(); openGame(tp.make()); } },
+      h('div', { class: 'templates' }, T.LIST.map(tp => h('button', { class: 'tpl', onclick: () => { dlg.close(); if (P) saveNow(); if (ACC.signedIn()) newCloudGame(tp.make()); else openGame(tp.make()); } },
         h('div', { class: 'ic' }, tp.icon), h('b', null, tp.name), h('small', null, tp.desc)))));
+    if (ACC.signedIn()) {
+      const cl = h('div', { class: 'game-list' }, h('p', { class: 'hint' }, 'Loading your games…'));
+      body.append(h('h3', null, ACC.isTeacher() ? 'My games (Mr. Morris)' : 'My games (in my account)'), cl);
+      ACC.listGames().then(list => {
+        cl.innerHTML = '';
+        if (!list.length) cl.append(h('p', { class: 'hint' }, 'No games in your account yet. Pick a starter game above.'));
+        list.forEach(gm => cl.append(h('div', { class: 'game-row' + (P && gm.id === P.id ? ' on' : '') },
+          h('span', { class: 't' }, gm.title || 'My Game', gm.assignment_id ? ' 📋' : '', ' ', h('small', null, new Date(gm.updated_at).toLocaleString())),
+          h('button', { class: 'btn sm go', onclick: () => { dlg.close(); if (P && cloud && savedSeq < changeSeq) cloudSave(); openCloud(gm.id); } }, 'Open'),
+          h('button', { class: 'btn sm alt', onclick: async () => { try { const r = await ACC.copyGame(gm.id); dlg.close(); openCloud(r.id); } catch (e) { alertBox(e.message); } } }, 'Copy'),
+          h('button', { class: 'btn sm bad', onclick: () => confirmBox('Delete "' + (gm.title || 'My Game') + '" from your account?', 'Delete', async () => {
+            try { await ACC.deleteGame(gm.id); } catch (e) { alertBox(e.message); return; }
+            dlg.close();
+            if (P && gm.id === P.id) { P = null; cloud = null; }
+            gamesDialog(!P);
+          }) }, '🗑'))));
+      }).catch(e => { cl.innerHTML = ''; cl.append(h('p', null, '⚠ ' + e.message)); });
+    }
     const games = listGames();
     if (games.length) {
-      body.append(h('h3', null, 'My games on this computer'));
+      body.append(h('h3', null, ACC.signedIn() ? 'Games saved only on this computer' : 'My games on this computer'));
       const list = h('div', { class: 'game-list' });
       games.forEach(gm => list.append(h('div', { class: 'game-row' + (P && gm.id === P.id ? ' on' : '') },
         h('span', { class: 't' }, gm.title || 'My Game', ' ', h('small', null, new Date(gm.updated).toLocaleString())),
         h('button', { class: 'btn sm go', onclick: () => { const gg = loadGame(gm.id); if (!gg) { alertBox('That game could not be opened.'); return; } dlg.close(); if (P) saveNow(); openGame(gg); } }, 'Open'),
+        ACC.signedIn() ? h('button', { class: 'btn sm alt', title: 'Copy it into your account', onclick: () => { const gg = loadGame(gm.id); if (!gg) return; dlg.close(); newCloudGame(gg); } }, '☁️ Put in my account') : null,
         h('button', { class: 'btn sm alt', onclick: () => { const gg = loadGame(gm.id); if (!gg) return; gg.id = uid('g'); gg.title = (gg.title || 'My Game') + ' copy'; dlg.close(); if (P) saveNow(); openGame(gg); } }, 'Copy'),
         h('button', { class: 'btn sm bad', onclick: () => confirmBox('Delete "' + (gm.title || 'My Game') + '" from this computer? This cannot be undone.', 'Delete', () => {
           localStorage.removeItem(KEY(gm.id));
@@ -884,7 +1555,7 @@
         }) }, '🗑'))));
       body.append(list);
     }
-    body.append(h('p', { class: 'hint', style: { marginTop: '14px' } }, 'Games are saved in this browser on this computer. To keep a copy somewhere else, use 💾 Save ▸ Download project file.'));
+    body.append(h('p', { class: 'hint', style: { marginTop: '14px' } }, ACC.signedIn() ? 'Games in your account open on any computer when you sign in.' : 'Games are saved in this browser on this computer. Sign in (top right) to keep them in your account.'));
     dlg = dialog(first ? '🎮 Welcome to Mr. Morris\'s Game Studio' : '📁 My games', body, [], { wide: true, noClose: !P });
   }
 
@@ -1012,6 +1683,7 @@
     $('#fileImage').addEventListener('change', e => { const cb = pendingFiles; pendingFiles = null; if (cb && e.target.files.length) cb(Array.from(e.target.files)); });
     $('#addThing').addEventListener('click', newThing);
     $('#addCounter').addEventListener('click', () => addCounter());
+    $('#addSound').addEventListener('click', addSound);
     $('#addLevel').addEventListener('click', () => change(() => {
       const L = level();
       P.levels.push({ id: uid('l'), name: uniqueLevelName('Level ' + (P.levels.length + 1)), bg: L.bg, w: P.width, h: P.height, items: [] });
@@ -1022,6 +1694,7 @@
     cv.addEventListener('pointermove', onStageMove);
     cv.addEventListener('pointerup', onStageUp);
     cv.addEventListener('pointercancel', onStageUp);
+    cv.addEventListener('contextmenu', e => { if (paintOn) e.preventDefault(); });
     cv.addEventListener('dblclick', () => { if (sel.thing) { const t = thingById(sel.thing); if (t && t.kind === 'text') renderProps(); } });
     stage.addEventListener('dragover', e => { if (e.dataTransfer.types.includes('text/plain')) { e.preventDefault(); stage.classList.add('drop'); } });
     stage.addEventListener('dragleave', () => stage.classList.remove('drop'));
@@ -1056,17 +1729,30 @@
         change(() => { if (e.key === 'ArrowLeft') it.x -= d; if (e.key === 'ArrowRight') it.x += d; if (e.key === 'ArrowUp') it.y -= d; if (e.key === 'ArrowDown') it.y += d; });
       }
     });
-    window.addEventListener('beforeunload', () => { if (P) saveNow(); });
+    window.addEventListener('beforeunload', e => {
+      if (!P) return;
+      if (!cloud) { saveNow(); return; }
+      if (savedSeq < changeSeq) { cloudSave(); e.preventDefault(); e.returnValue = ''; }
+    });
 
-    const last = localStorage.getItem('mmgs.last');
-    const g = last && loadGame(last);
-    if (g) { openGame(g); }
-    else { gamesDialog(true); }
-    // Pictures drawn or uploaded load in the background; redraw when ready.
-    if (P) A.preload(P).then(() => { renderThings(); drawLevel(); });
+    renderAccount();
+    const want = QS.get('game');
+    if (ACC.signedIn()) {
+      refreshMe(); startPolling();
+      const lastCloud = localStorage.getItem('mmgs.lastCloud');
+      if (want) openCloud(want, () => { if (QS.get('play')) play(); if (QS.get('mail')) mailbox(QS.get('mail')); });
+      else if (lastCloud && !ACC.isTeacher()) openCloud(lastCloud);
+      else gamesDialog(true);
+    } else {
+      const last = localStorage.getItem('mmgs.last');
+      const g = last && loadGame(last);
+      if (want) signInDialog(true, () => openCloud(want));
+      else if (g) openGame(g);
+      else signInDialog(true);
+    }
   }
 
   // For tests and for the next stages.
-  window.GS_EDITOR = { get project() { return P; }, openGame, play, compile: () => C.compile(P) };
+  window.GS_EDITOR = { get project() { return P; }, get cloud() { return cloud; }, openGame, openCloud, play, compile: () => C.compile(P), saveNow, mailbox };
   init();
 })();

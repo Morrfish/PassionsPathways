@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How to · Mr. Morris's Game Studio</title>
+  <link rel="icon" href="img/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/studio.css?v=3">
+  <style>
+    body { overflow: auto; height: auto; background: var(--paper) }
+    .help { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 22px; max-width: 1150px; margin: 0 auto; padding: 18px }
+    nav.toc { position: sticky; top: 12px; align-self: start; background: #fff; border: 1.5px solid var(--line); border-radius: 14px; padding: 12px; max-height: calc(100vh - 30px); overflow: auto }
+    nav.toc a { display: block; padding: 4px 8px; border-radius: 8px; color: var(--ink); text-decoration: none; font-weight: 600; font-size: .92rem }
+    nav.toc a:hover { background: var(--brand-l) }
+    nav.toc input { width: 100%; box-sizing: border-box; font: inherit; border: 1.5px solid var(--line); border-radius: 8px; padding: 6px 8px; margin-bottom: 8px }
+    article section { background: #fff; border: 1.5px solid var(--line); border-radius: 16px; padding: 18px 22px; margin-bottom: 16px; line-height: 1.55 }
+    article h2 { font-family: var(--head); margin-top: 0; color: var(--brand-d) }
+    article h3 { margin-bottom: 4px }
+    kbd { background: #f2f0fb; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 5px; padding: 0 5px; font-family: var(--code); font-size: .85em }
+    code { background: #f2f0fb; border-radius: 4px; padding: 0 4px; font-family: var(--code); font-size: .9em }
+    .tip { background: #fff7d6; border: 1.5px solid #ffe08a; border-radius: 12px; padding: 8px 12px; margin: 10px 0 }
+    .steps li { margin-bottom: 6px }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px }
+    .item { border: 1.5px solid var(--line); border-radius: 12px; padding: 8px 10px; background: #fcfbff }
+    .item b { display: block }
+    .item small { color: var(--muted) }
+    .when { color: var(--when); font-weight: 800 } .do { color: var(--do); font-weight: 800 }
+    .rule { border-left: 5px solid var(--when); background: var(--when-l); border-radius: 8px; padding: 6px 10px; margin: 6px 0 }
+    .rule .d { border-left: 5px solid var(--do); background: var(--do-l); border-radius: 6px; padding: 4px 8px; margin-top: 4px }
+    .hidden { display: none }
+    @media (max-width: 800px) { .help { grid-template-columns: 1fr } nav.toc { position: static; max-height: none } }
+  </style>
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="./" title="Mr. Morris's Game Studio"><img src="img/logo-small.png" alt="Mr. Morris's Game Studio" class="logo" width="120" height="46"></a>
+    <b style="color:#fff;font-size:1.1rem">❓ The big How-to</b>
+    <span class="spacer"></span>
+    <a class="btn go" href="index.html">🎮 Back to the studio</a>
+  </header>
+  <div class="help">
+    <nav class="toc" id="toc"><input id="find" type="search" placeholder="🔎 Search the guide…" aria-label="Search the guide"></nav>
+    <article id="guide">
+
+<section id="start"><h2>🚀 Getting started</h2>
+<ol class="steps">
+  <li><b>Sign in.</b> The first time, pick <b>✨ Make my account</b>, type the <b>class code</b> Mr. Morris gives you, your name (first name and last initial, like <i>Ava M.</i>) and a <b>PIN</b> of 4 to 8 numbers. After that, use <b>👤 Sign in</b> with your name and PIN on any computer.</li>
+  <li><b>Pick a starter game</b> from <b>📁 My games</b>: Jump and Run, Gem Maze, Space Blaster, Bat Clicker or Empty. Starting from a game that already works is the fastest way to learn.</li>
+  <li>Press <b>▶ Play</b> to try it. Press <kbd>Esc</kbd> to stop.</li>
+  <li>Change one thing, then play again. Repeat! Your game saves by itself (look for <b>✓ Saved</b> at the top).</li>
+</ol>
+<div class="tip">💡 Forgot your PIN? Ask Mr. Morris. He can give you a new one.</div>
+<div class="tip">💡 Not signed in? You can still make games with <i>Just try it</i>, but they are only saved in that browser on that computer. Sign in later and use <b>☁️ Put in my account</b> to keep them.</div>
+</section>
+
+<section id="words"><h2>📖 The words we use</h2>
+<div class="grid">
+  <div class="item"><b>🧱 Things</b>Everything in your game: the player, walls, coins, enemies, text. Make one with <b>➕ New thing</b>, then drag it into the level.</div>
+  <div class="item"><b>⚡ Powers</b>Ready-made abilities you give a thing, like <i>run and jump</i>, <i>solid</i> or <i>chases the player</i>. No rules needed.</div>
+  <div class="item"><b>📜 Rules</b>Your own game logic: <span class="when">WHEN</span> something happens, <span class="do">DO</span> something.</div>
+  <div class="item"><b>🔢 Counters</b>Numbers your game remembers, like Score, Lives or Time. They can show on the screen.</div>
+  <div class="item"><b>🗺️ Levels</b>Different screens or stages. Each level has its own things, background and music.</div>
+  <div class="item"><b>💻 Code</b>Every rule is real JavaScript. Open the Code tab to see it, or write your own.</div>
+</div>
+</section>
+
+<section id="level"><h2>🗺️ Building a level</h2>
+<ul>
+  <li><b>Drag</b> a thing from the list onto the level. Drag it again to move it.</li>
+  <li><b>🖌️ Paint</b> lets you click and drag to place lots of the same thing (great for floors and walls). Right-click, or hold <kbd>Alt</kbd>, to erase.</li>
+  <li>Select a placed thing and press <kbd>Delete</kbd> to remove it. <kbd>Ctrl</kbd>+<kbd>Z</kbd> undoes, <kbd>Ctrl</kbd>+<kbd>Y</kbd> redoes.</li>
+  <li>Use <b>➕ Level</b> to add more levels. Use the DO step <b>Go to the next level</b> (or the <i>Goal</i> power) to move between them.</li>
+  <li>Make the level bigger than the screen in the level settings. Then give your player the <i>Camera follows it</i> power (or the DO step <b>Make the camera follow</b>).</li>
+</ul>
+</section>
+
+<section id="everylevel"><h2>⭐ Keep the player on every level</h2>
+<p>Click your player in the thing list and tick <b>⭐ Keep it on every level</b>. Now you only place the player once. On every other level it shows up where you put it on the first level (you will see a faded <i>"⭐ from Level 1"</i> copy).</p>
+<p>Its health comes with it from level to level. If you want it somewhere else on a level, just drag the player into that level, and that spot wins.</p>
+<div class="tip">💡 This works for anything: a score sign, a pet that follows you, or a health bar.</div>
+</section>
+
+<section id="backgrounds"><h2>🌄 Moving backgrounds and video</h2>
+<p>Click <b>🌄 Background &amp; music</b> above the level. You see a live preview that moves.</p>
+<ul>
+  <li><b>Sky colour</b>, and <b>Fade to</b> for a sunset-style gradient.</li>
+  <li><b>➕ Picture</b>: use a library picture or your own (like a photo or a big drawing). <i>Fill</i> covers the screen, <i>Tile</i> repeats it, <i>Stretch</i> squishes it to fit.</li>
+  <li><b>➕ Moving effect</b>: stars, clouds, rain, snow, bubbles, fireflies, hills, mountains, a city, or the sun. No drawing needed!</li>
+  <li><b>➕ Video</b>: upload a short .mp4 or .webm (up to 10 MB) when you are signed in. It plays on a loop with no sound.</li>
+  <li><b>Moves with the camera</b> (parallax): a small number like 0.2 makes a layer far away (it moves slowly). 1 moves with the level.</li>
+  <li><b>Drifts by itself</b>: give it a speed across (x) or up and down (y) to make clouds float or a road scroll.</li>
+  <li><b>In front</b>: puts a layer over your things, like rain or fog.</li>
+</ul>
+<div class="tip">💡 Stack layers: a sky picture far back (0.1), mountains (0.3), hills (0.6). It looks 3-D when the camera moves!</div>
+</section>
+
+<section id="sounds"><h2>🔊 Sounds and music</h2>
+<ul>
+  <li>The game has lots of built-in sounds (jump, coin, hurt, laser, magic…) and music (adventure, happy, spooky, space, boss, chill, racing). Use the DO steps <b>Play sound</b> and <b>Play music</b>.</li>
+  <li>Each level can have its own music in <b>🌄 Background &amp; music</b>.</li>
+  <li><b>Your own sounds:</b> in the <b>🔊 Sounds</b> box press <b>➕</b>, then pick a sound file (up to 1.4 MB) or <b>🎙️ record</b> up to 10 seconds with the microphone. Pick <i>Music</i> to make it loop.</li>
+</ul>
+</section>
+
+<section id="art"><h2>🎨 Art Studio</h2>
+<p>Open the <b>🎨 Art Studio</b> tab to draw your own pictures or bring some in.</p>
+<ul>
+  <li>Pen, eraser, fill, line, box, circle, colour picker and <b>magic eraser</b> (removes a whole colour area).</li>
+  <li><b>Frames</b> make animation: add a frame, change it a little, repeat. The faded "onion skin" shows the last frame.</li>
+  <li><b>Bring in a picture</b>: pick a file, paste it, or drag it in. <b>Remove background</b> takes away the area around it. <b>Make it pixel art</b> turns a photo into game art.</li>
+  <li>Cut a sprite sheet into frames with columns and rows.</li>
+  <li>Press <b>Save</b>, then <b>Use for a thing</b>, or make a new thing from it.</li>
+</ul>
+</section>
+
+<section id="powers"><h2>⚡ Every power</h2>
+<p>Click a thing, then <b>➕ Add a power</b>. Search by name. Each power has settings you can change (speed, jump power…). Or use <b>✨ Quick: make it a…</b> to give a thing a whole set of powers at once (player, enemy, coin, wall, goal…).</p>
+<div id="powerList"></div>
+</section>
+
+<section id="rules"><h2>📜 Rules: WHEN and DO</h2>
+<p>A rule says: <span class="when">WHEN</span> this happens, <span class="do">DO</span> that. Make one in the <b>Rules</b> tab with <b>➕ New rule</b>.</p>
+<div class="rule"><b class="when">WHEN</b> Player touches Coin<div class="d"><b class="do">DO</b> Delete Coin · Add 1 to Score · Play sound coin</div></div>
+<ul>
+  <li>Put several WHENs in one rule and they <i>all</i> have to be true.</li>
+  <li>When a WHEN names a thing, the DOs only change <b>those</b> things. In the rule above, only the coin you touched gets deleted, not all of them.</li>
+  <li>Click a step to change it. Drag rules to reorder them. Turn a rule off with its switch to test without it.</li>
+  <li><b>✨ Recipes</b> add ready-made rules, like a countdown timer, lives, or shooting.</li>
+</ul>
+<h3>Every <span class="when">WHEN</span></h3><div id="whenList" class="grid"></div>
+<h3>Every <span class="do">DO</span></h3><div id="doList" class="grid"></div>
+</section>
+
+<section id="counters"><h2>🔢 Counters</h2>
+<ul>
+  <li>Add one in the <b>Counters</b> box: give it a name (Score), a starting number and pick if it shows on the screen.</li>
+  <li>The ⏱ button makes it count up or down by itself every second, which is perfect for timers.</li>
+  <li>Use DO steps like <b>Add … to Score</b> and <b>Set … to …</b>, and the WHEN <b>Score = …</b> to check it (like <i>Lives = 0 → Go to the Game Over level</i>).</li>
+</ul>
+</section>
+
+<section id="code"><h2>💻 Real code</h2>
+<p>The <b>Code</b> tab shows the JavaScript your rules turn into. It is the exact code the game runs. Add a <b>code rule</b> to write your own. Here is what the coin rule looks like:</p>
+<pre><code>rule(1, () =&gt; touches("Player", "Coin"), () =&gt; {
+  destroy("Coin");
+  add("Score", 1);
+  sound("coin");
+});</code></pre>
+</section>
+
+<section id="howdoi"><h2>🙋 How do I…</h2>
+<h3>…make a jumping game?</h3><p>Start from <b>Jump and Run</b>. Or: give your player <i>Player: run and jump</i>, give the floor <i>Solid</i>. Done!</p>
+<h3>…make an enemy you can jump on?</h3><p>Give the enemy <i>Patrol back and forth</i> and <i>Hurts</i>, then give it <i>Can be stomped</i>.</p>
+<h3>…give my player health instead of dying at once?</h3><p>Give the player <i>Has health</i>. Things with <i>Hurts</i> take some away. A heart with <i>Can be collected</i> can heal it (its setting <i>Also heals this much</i>).</p>
+<h3>…go to the next level?</h3><p>Give a door or flag the <i>Goal</i> power. Or write: <b>WHEN</b> Player touches Door → <b>DO</b> Go to the next level.</p>
+<h3>…make a checkpoint?</h3><p>Give a flag the <i>Checkpoint</i> power. When the player runs out of health they come back there.</p>
+<h3>…make a character talk?</h3><p>Give it the <i>Talks</i> power and type what it says. Players press <kbd>E</kbd> next to it. Or use the DO steps <b>… says … for … seconds</b> (speech bubble) and <b>Show a talk box</b>.</p>
+<h3>…add a timer?</h3><p>Use <b>✨ Recipes ▸ Countdown timer</b>.</p>
+<h3>…make enemies keep appearing?</h3><p>Give a thing the <i>Makes copies</i> power, or write <b>WHEN</b> Every 2 seconds → <b>DO</b> Make a new Enemy at a random spot.</p>
+<h3>…make my game work on a tablet or phone?</h3><p>In the Game settings, set <b>📱 Touch buttons</b> to <i>On</i> (or <i>Auto</i>). A d-pad and A/B buttons appear.</p>
+<h3>…share my game?</h3><p>Use <b>💾 Save ▸ Download playable game</b>. It is one file that plays in any browser.</p>
+</section>
+
+<section id="mrmorris"><h2>✉️ Asking Mr. Morris</h2>
+<p>When you are signed in, press <b>✉️ Mr. Morris</b> at the top.</p>
+<ul>
+  <li><b>❓ Ask a question</b>: ask anything about making your game.</li>
+  <li><b>🛠️ Ask for help with my game</b>: tell Mr. Morris what is not working or what you want added. Tick the box so he can open your game. He can fix it or add to it, and it saves right into your game.</li>
+  <li><b>💬 Messages</b>: his answers, tips and messages to the class. A red number means something is new.</li>
+</ul>
+<div class="tip">💡 If Mr. Morris changed your game while you had it open, the studio tells you. Pick <b>Open the newest copy</b> to get his changes.</div>
+</section>
+
+<section id="assignments"><h2>📋 Assignments</h2>
+<ol class="steps">
+  <li>Open <b>✉️ Mr. Morris ▸ 📋 Assignments</b>.</li>
+  <li>Press <b>▶ Start it</b>. You get your own copy of the starter game.</li>
+  <li>Work on it. It saves by itself.</li>
+  <li>When you are done, open the game, then press <b>📤 Turn in the game I have open</b>. You can turn it in again if you keep working.</li>
+  <li>Mr. Morris's feedback and grade show up on the assignment and in your messages.</li>
+</ol>
+</section>
+
+<section id="teacher"><h2>🧑‍🏫 For Mr. Morris</h2>
+<ul>
+  <li>Sign in on the <a href="teacher.html">Teacher Dashboard</a> with the teacher password.</li>
+  <li><b>📥 Inbox</b>: questions and help requests. Answer, open the game to fix it, and mark it done.</li>
+  <li><b>👥 Students &amp; games</b>: play or open any student's game, message them, set a new PIN, block, or delete. Give students a copy of one of your games.</li>
+  <li><b>📋 Assignments</b>: give one from a starter game or one of your own games, see who started and turned in, and send feedback and grades.</li>
+  <li><b>✉️ Send a message</b> to one student or the whole class. <b>⚙️ Class settings</b>: class code, announcement and password.</li>
+</ul>
+</section>
+
+    </article>
+  </div>
+  <script src="js/art.js?v=3"></script>
+  <script src="js/catalog.js?v=3"></script>
+  <script>
+  (function () {
+    'use strict';
+    var C = window.GS_CAT;
+    function el(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.textContent = html; return e; }
+    function label(s) { return String(s.label || s.name || s.type).replace(/\{(\w+)\}/g, '…'); }
+    if (C) {
+      var pl = document.getElementById('powerList');
+      C.POWER_CATS.forEach(function (cat) {
+        pl.appendChild(el('h3', null, cat));
+        var g = el('div', 'grid');
+        C.POWERS.filter(function (p) { return p.cat === cat; }).forEach(function (p) {
+          var it = el('div', 'item'); it.appendChild(el('b', null, p.icon + ' ' + p.name)); it.appendChild(el('small', null, p.desc || '')); g.appendChild(it);
+        });
+        pl.appendChild(g);
+      });
+      [['whenList', C.WHEN], ['doList', C.DO]].forEach(function (pair) {
+        var box = document.getElementById(pair[0]);
+        pair[1].forEach(function (s) {
+          var it = el('div', 'item'); it.appendChild(el('b', null, (s.icon || '') + ' ' + label(s))); if (s.cat) it.appendChild(el('small', null, s.cat)); if (s.help) it.appendChild(el('small', null, ' · ' + s.help)); box.appendChild(it);
+        });
+      });
+    }
+    var toc = document.getElementById('toc');
+    document.querySelectorAll('article section').forEach(function (s) {
+      var a = el('a', null, s.querySelector('h2').textContent); a.href = '#' + s.id; toc.appendChild(a);
+    });
+    document.getElementById('find').addEventListener('input', function (e) {
+      var q = e.target.value.trim().toLowerCase();
+      document.querySelectorAll('article section').forEach(function (s) { s.classList.toggle('hidden', !!q && s.textContent.toLowerCase().indexOf(q) < 0); });
+      document.querySelectorAll('.item').forEach(function (it) { it.classList.toggle('hidden', !!q && it.textContent.toLowerCase().indexOf(q) < 0 && !it.closest('section').querySelector('h2').textContent.toLowerCase().includes(q)); });
+    });
+  })();
+  </script>
+</body>
+</html>
