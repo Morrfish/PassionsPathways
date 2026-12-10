@@ -19,10 +19,11 @@ Read this first. Rotdolph is the next game after **The 12 Frights of Xmas** (`12
   - 9 Rotdolph (`rotdolph`, `trapStart`/`trapUse`): 8 bells, hang them on his gate, lure him into his stall, slam it, then the barn doors open onto the Reindeer Run.
 - **The Reindeer Run (built 2026-12-10, the owner asked for a final run past all of them "like the first game"):** the map is 64 wide: cols 0-31 are the barn (`BARN_COLS`), cols 32-63 the run (8 pens + the runway, exit `E`). `RUNZ` lists the pens; `enterRun` (doors slam, reindeer spawn asleep in corners away from both gates), `enterZone` (wake with `wakeT`; pen 8 starts the storm; pen 9 calls `rotdolphBreaksOut`), `updateRun` (only the current pen and the one you just left are awake, like 12 Frights), `updateRotRunner`, `startRun` (retry / skip button, `save.run9`). The barn's 10 lanterns move into the run (`lanternsToRun`/`lanternsHome`), so the light count never changes. `floorCells` only holds the part you're in (`useCells`). Rotdolph's nose has its own light (`noseLight`) so Comet can use `kindLight`.
 - **Run balance (bot that follows the path, freezes for Dancer, holds its light on Vixen, sidesteps charges):** normal 6 / 12 reach the daylight, Reindeer Games 1 / 12. Dancer with Dasher behind you is the hardest squeeze.
-- **Ending (built 2026-12-10, owner's request: end in Santa's Workshop like 12 Frights ended in the stables; Santa is the final boss of the next game):** reaching `E` calls `finale` -> `startCine` (workshop at `WS` (400, 400), `santaModel`, `CINE_YAW` look left/right, Santa hidden until 8.6 s, eyes open, "HO. HO. HO.", lunge) -> `#teaser` ("Santa's Workshop, coming next Christmas") -> `#win`. Skip: Space/Esc/Enter/click.
+- **Ending (built 2026-12-10, owner's request: end in the Workshop like 12 Frights ended in the stables; Sanity Claws is the final boss of the next game):** reaching `E` calls `finale` -> `startCine` (workshop at `WS` (400, 400), `santaModel`, `CINE_YAW` look left/right, Sanity Claws hidden until 8.6 s, eyes open, "HO. HO. HO.", lunge) -> `#teaser` ("Sanity Claws' Workshop, coming next Christmas") -> `#win`. Skip: Space/Esc/Enter/click.
+- **Sanity Claws' look (`santaModel`, owner: "a little crazier looking so it matches his name"):** huge mismatched staring eyes with tiny glowing pupils, one brow up and one down, a wild tangle of hair and beard, a too-wide grin of pointed teeth, a bent and patched hat, a patched and stitched coat, a crooked buckle, long curved claws, and a crooked head tilt that twitches in the cutscene. Scary, no gore.
 - **Fixed 2026-12-10:** Cupid's heartbeat meter now calms down when you look away (it never went down before).
 - **Tested:** all 9 stalls run 40 s with no errors; Donner's feeding and Rotdolph's trap-and-escape both finish. Only Dasher has had a full bot balance test.
-- **Not yet:** the Windows/Steam build, the next game: **Santa's Workshop**, with Santa as the final boss (teased after the Rotdolph ending).
+- **Not yet:** the Windows/Steam build, the next game: **Sanity Claws' Workshop**, with Sanity Claws as the final boss (teased after the Rotdolph ending).
 
 ## Where it comes from (the 12 Frights ending)
 After surviving all twelve nights and the escape run, the player steps through the last door into the **North Pole's reindeer stables**, not outside. Looking left: Dasher, Dancer, Prancer, Vixen: empty stalls, snapped chains. Looking right: Comet, Cupid, Donner, Blitzen... and a **ninth stall**, gate torn off, claw marks, blood, the nameplate ROTDOLPH scratched out. Sleigh bells. A red nose lights up in the dark and Rotdolph charges. Then a teaser card:
@@ -31,6 +32,8 @@ After surviving all twelve nights and the escape run, the player steps through t
 Rotdolph's look (as built in `reindeerModel()` in `12-frights-of-xmas/js/game.js`): a mangy dark-brown reindeer with spiky fur and visible ribs and spine, long thin legs, a long skull with rows of teeth, glowing white eyes with red pupils, a glowing red nose (the light source players will learn to fear), and jagged antlers wrapped in broken Christmas lights.
 
 **Naming rule (owner, 2026-12-09):** never call him Rudolph. Rudolph is a trademarked character. Use spoof names in the style of the 12 Frights titles ("Rotdolph the Dread-Nosed Reindeer"), and make them scary. Dasher, Dancer, Prancer, Vixen, Comet, Cupid, Donner and Blitzen come from the 1823 poem (public domain) and are fine to use. Don't quote the Rudolph song's lyrics.
+
+**Santa's name (owner, 2026-12-10):** never "Santa" in the games either. The scary Santa is **Sanity Claws** (a spoof, like Rotdolph), and the next game is **Sanity Claws' Workshop**.
 
 ## Plan the owner agreed to (2026-12-09)
 - Files in `rotdolph/`, served on GitHub Pages at `https://morrfish.github.io/PassionsPathways/rotdolph/` (public repo: the code and a free web version are public, like 12 Frights).
@@ -75,7 +78,7 @@ Everything is plain JS in one file, `12-frights-of-xmas/js/game.js` (about 2,900
 ## Owner's answers (2026-12-09)
 - **Same player** as 12 Frights, now trapped in the North Pole's reindeer stables (right where 12 Frights ends).
 - **Setting: the stables.** One level per reindeer, each named "<Reindeer> the <scary spoof>", each with its own rules (like the 12 Frights nights). **Rotdolph is the last level.**
-- **Escaping the stables leads to game 3: the Workshop**, with elves, toys, Santa and Mrs. Claus. (A separate, later game.)
+- **Escaping the stables leads to game 3: the Workshop**, with elves, toys, Sanity Claws and Mrs. Claws. (A separate, later game.)
 - Proposed names and rules (the owner may rename; confirm before building):
   1. **Dasher the Slasher**: the fastest; charges in straight lines and can't turn, so you sidestep at the last second.
   2. **Dancer the Danse Macabre**: a rattling skeleton reindeer moving to the beat of its hooves; you can only move on the off-beat.
@@ -99,7 +102,7 @@ Everything is plain JS in one file, `12-frights-of-xmas/js/game.js` (about 2,900
 
 ## The original design questions (answered above where noted)
 1. **Who are you?** The same player from 12 Frights (now trapped at the North Pole) or someone new?
-2. **Structure:** twelve nights again, or something different (one long night, chapters across the North Pole: stables, toy workshop, reindeer games field, Santa's house...)?
+2. **Structure:** twelve nights again, or something different (one long night, chapters across the North Pole: stables, toy workshop, reindeer games field, Sanity Claws' house...)?
 3. **Rotdolph's rules:** what makes him different from the 12 Frights monsters? Ideas: his nose lights the dark, so you see him coming, but the light also means he sees you; he hunts by the jingle of bells; the eight reindeer as earlier, weaker enemies (or ghosts) he has already taken.
 4. **Tone and audience:** same level of scary as 12 Frights (no gore, jump scares)?
 5. **Platforms:** web + Steam (Windows) again? Touch controls for phones?

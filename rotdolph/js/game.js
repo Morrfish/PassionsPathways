@@ -1770,44 +1770,62 @@ function updateRun(dt) {
   if (tc(P.x) >= COLS - 1) finale();
 }
 
-/* ================================================================ the ending: Santa's Workshop
- Like the end of 12 Frights: the daylight at the end of the runway isn't outside. You step into Santa's
+/* ================================================================ the ending: Sanity Claws' Workshop
+ Like the end of 12 Frights: the daylight at the end of the runway isn't outside. You step into Sanity Claws'
  Workshop: look left (workbenches, half-built toys, tools still warm), look right (rows of tiny empty elf
- beds), and at the far end, by the fire, two eyes open. Santa. He is the final boss of the next game.
+ beds), and at the far end, by the fire, two eyes open. Sanity Claws (never "Santa": a scary spoof name, like Rotdolph). He is the final boss of the next game.
  Then a teaser, and the win screen. Space, Esc, Enter or a click skips it. */
 const WS = { x: 400, z: 400 };
 const cine = { t: 0, g: null, santa: null, fired: new Set(), shake: 0 };
 function santaModel() {
-  const g = new T.Group(), p = {}, red = L(0x8a0a14), fur = L(0xeee8dc), black = L(0x111111), gold = L(0xc9a24c), skin = L(0xd8b49a);
+  // Sanity Claws: the jolly old elf, gone completely round the bend
+  const g = new T.Group(), p = {}, red = L(0x8a0a14), fur = L(0xe6e0d2), black = L(0x111111), gold = L(0xc9a24c), skin = L(0xd8b49a), claw = L(0xe8dcc0);
   for (const s of [-1, 1]) { M(CYL(0.2, 0.22, 1.0, 10), black, s * 0.32, 0.5, 0, g); M(BOX(0.36, 0.22, 0.6), black, s * 0.32, 0.11, 0.1, g); }
   const coat = M(CONE(0.95, 1.6, 16), red, 0, 1.6, 0, g); coat.scale.set(1, 1, 0.85);
   const belly = M(SPH(0.82, 16, 12), red, 0, 1.75, 0.08, g); belly.scale.set(1, 1.05, 0.9);
   M(CYL(0.98, 0.98, 0.14, 16), fur, 0, 0.82, 0, g).scale.z = 0.85; // fur hem
   M(CYL(0.84, 0.84, 0.16, 16), black, 0, 1.62, 0.06, g).scale.z = 0.92; // belt
-  M(BOX(0.34, 0.26, 0.08), gold, 0, 1.62, 0.84, g);
+  const buckle = M(BOX(0.34, 0.26, 0.08), gold, 0.1, 1.6, 0.84, g); buckle.rotation.z = 0.35; // hanging crooked
   M(BOX(0.16, 1.4, 0.05), fur, 0, 1.6, 0.82, g); // the white strip down the coat
-  const head = p.head = new T.Group(); head.position.set(0, 2.75, 0.1); g.add(head);
+  // patches sewn on with big black stitches
+  [[-0.45, 2.0, 0.66, 0x34402c], [0.5, 1.25, 0.72, 0x36304a], [-0.35, 1.15, 0.76, 0x584630]].forEach(([x, y, z, c]) => {
+    const pt = M(BOX(0.3, 0.26, 0.04), L(c), x, y, z, g); pt.rotation.set(0, x * 0.6, rnd(-0.4, 0.4));
+    for (let i = 0; i < 4; i++) { const st = M(BOX(0.02, 0.09, 0.02), black, x - 0.12 + i * 0.08, y + 0.13, z + 0.03, g); st.rotation.z = 0.5; }
+  });
+  const head = p.head = new T.Group(); head.position.set(0, 2.75, 0.1); head.rotation.z = 0.3; g.add(head); // tilted, like he's listening to something nobody else can hear
   M(SPH(0.36, 16, 12), skin, 0, 0, 0, head);
   const beard = M(CONE(0.46, 1.1, 14), fur, 0, -0.62, 0.12, head); beard.rotation.x = Math.PI + 0.12;
-  for (const s of [-1, 1]) {
-    const mo = M(SPH(0.16, 10, 8), fur, s * 0.14, -0.12, 0.32, head); mo.scale.set(1.3, 0.55, 0.7);
-    const brow = M(BOX(0.22, 0.06, 0.06), fur, s * 0.14, 0.17, 0.32, head); brow.rotation.z = s * 0.45; // angry brows
-    M(SPH(0.075, 10, 8), BM(0x050202), s * 0.13, 0.06, 0.3, head); // deep, dark sockets
+  // a wild, tangled mess of hair and beard sticking out in every direction
+  for (let i = 0; i < 34; i++) {
+    const a = rnd(0, Math.PI * 2), up = i < 14, len = rnd(0.25, 0.6);
+    const tuft = M(CONE(rnd(0.04, 0.08), len, 4), fur, Math.cos(a) * (up ? 0.36 : rnd(0.2, 0.45)), up ? rnd(0.0, 0.25) : rnd(-0.9, -0.2), Math.sin(a) * 0.3 + (up ? -0.05 : 0.15), head);
+    tuft.rotation.set(rnd(-1, 1), 0, (up ? -Math.cos(a) * 1.4 : -Math.cos(a) * 0.9) + rnd(-0.4, 0.4)); if (!up) tuft.rotation.x += Math.PI;
   }
-  p.eyes = [-1, 1].map(s => { const e = glowSprite('rgba(255,60,40,1)', 0.42); e.position.set(s * 0.13, 0.06, 0.38); e.material.opacity = 0; head.add(e); return e; });
-  M(SPH(0.09, 10, 8), L(0xc07060), 0, -0.02, 0.36, head); // nose
-  // a wide grin full of little pointed teeth, hiding under the beard
-  const mouth = M(BOX(0.36, 0.12, 0.05), BM(0x0a0202), 0, -0.27, 0.55, head); mouth.rotation.x = -0.15;
-  for (let i = 0; i < 9; i++) { const tth = M(CONE(0.022, 0.08, 4), L(0xf0e8d0), -0.15 + i * 0.0375, -0.235, 0.58, head); tth.rotation.x = Math.PI; }
-  for (let i = 0; i < 8; i++) M(CONE(0.02, 0.07, 4), L(0xf0e8d0), -0.13 + i * 0.0375, -0.305, 0.58, head);
-  const hat = M(CONE(0.36, 0.95, 14), red, 0.12, 0.52, -0.05, head); hat.rotation.z = -0.35;
-  const brim = M(new T.TorusGeometry(0.34, 0.09, 8, 16), fur, 0, 0.22, 0, head); brim.rotation.x = Math.PI / 2;
-  M(SPH(0.13, 10, 8), fur, 0.42, 0.9, -0.08, head);
+  for (const s of [-1, 1]) {
+    const mo = M(SPH(0.16, 10, 8), fur, s * 0.14, -0.12, 0.32, head); mo.scale.set(1.3, 0.55, 0.7); mo.rotation.z = s * 0.6; // mustache curled up wild
+    const brow = M(BOX(0.24, 0.07, 0.06), fur, s * 0.15, s < 0 ? 0.24 : 0.17, 0.32, head); brow.rotation.z = s < 0 ? -0.5 : 0.55; // one brow way up, one way down
+  }
+  // huge staring eyes that don't match: wide open, with tiny glowing pupils
+  p.balls = [[-1, 0.13], [1, 0.095]].map(([s, r]) => M(SPH(r, 14, 10), BM(0xf4efe2), s * 0.14, 0.06, 0.29, head));
+  p.eyes = [[-1, 0.13], [1, 0.095]].map(([s, r]) => { const e = glowSprite('rgba(255,40,30,1)', 0.2); e.position.set(s * 0.14 + s * 0.02, 0.06 + (s < 0 ? 0.02 : -0.02), 0.29 + r + 0.01); e.material.opacity = 0; head.add(e); M(SPH(0.022, 6, 4), BM(0x1a0000), e.position.x, e.position.y, e.position.z - 0.005, head); return e; });
+  M(SPH(0.09, 10, 8), L(0xc07060), 0, -0.04, 0.36, head); // nose
+  // a grin far too wide, full of little pointed teeth
+  const mouth = M(BOX(0.46, 0.13, 0.05), BM(0x0a0202), 0, -0.27, 0.55, head); mouth.rotation.set(-0.15, 0, 0.12);
+  for (let i = 0; i < 11; i++) { const tth = M(CONE(0.022, 0.08, 4), L(0xf0e8d0), -0.19 + i * 0.038, -0.235 + i * 0.0045, 0.58, head); tth.rotation.x = Math.PI; }
+  for (let i = 0; i < 10; i++) M(CONE(0.02, 0.07, 4), L(0xf0e8d0), -0.17 + i * 0.038, -0.305 + i * 0.0045, 0.58, head);
+  // his hat, bent in half and patched
+  const hat = new T.Group(); hat.position.set(0.05, 0.25, -0.03); hat.rotation.z = -0.5; head.add(hat);
+  M(CYL(0.12, 0.33, 0.55, 14), red, 0, 0.27, 0, hat);
+  const tip = new T.Group(); tip.position.set(0, 0.55, 0); tip.rotation.z = -1.9; hat.add(tip);
+  M(CONE(0.12, 0.6, 10), red, 0, 0.3, 0, tip); M(SPH(0.11, 10, 8), fur, 0, 0.62, 0, tip);
+  M(BOX(0.16, 0.14, 0.02), L(0x34402c), 0.12, 0.25, 0.27, hat).rotation.z = 0.4;
+  const brim = M(new T.TorusGeometry(0.34, 0.09, 8, 16), fur, 0, 0.22, 0, head); brim.rotation.set(Math.PI / 2, 0.2, 0);
   p.arms = [-1, 1].map(s => {
     const arm = new T.Group(); arm.position.set(s * 0.85, 2.3, 0.05); g.add(arm);
     M(CYL(0.2, 0.17, 1.2, 10), red, 0, -0.6, 0, arm); M(CYL(0.2, 0.2, 0.14, 10), fur, 0, -1.18, 0, arm);
     M(SPH(0.17, 10, 8), black, 0, -1.32, 0, arm);
-    for (let f = 0; f < 4; f++) { const fg = M(CYL(0.03, 0.018, 0.4, 5), black, (f - 1.5) * 0.07, -1.55, 0.05, arm); fg.rotation.x = 0.2; } // long, thin fingers
+    // CLAWS: long, curved and yellowed
+    for (let f = 0; f < 4; f++) { const c = M(CONE(0.04, 0.5, 5), claw, (f - 1.5) * 0.08, -1.65, 0.08, arm); c.rotation.set(Math.PI + 0.35, 0, (f - 1.5) * 0.12); }
     arm.rotation.z = s * 0.12; return arm;
   });
   return { g, p };
@@ -1896,10 +1914,13 @@ function updateCine(dt) {
   once('b', 2.0, () => cineSay('...wait. It\'s warm in here. This isn\'t outside.'));
   once('c', 3.6, () => { cineSay('Workbenches. Half-built toys. The tools are still warm...'); SFX.creak({ vol: 0.3, pan: 0.6 }); });
   once('d', 7.0, () => { cineSay('Rows of tiny beds. All empty. Where did all the elves go?'); SFX.jingle({ vol: 0.4, pan: 0.7 }); });
-  once('e', 8.6, () => { cineSay('This is Santa\'s Workshop. So where is...'); S.g.visible = true; });
+  once('e', 8.6, () => { cineSay('This is the Workshop at the North Pole. So where is...'); S.g.visible = true; });
   // as you turn back to the fire, the big shape in the chair opens its eyes
   const ek = clamp((t - 9.0) / 0.8, 0, 1); S.p.eyes.forEach(e => { e.material.opacity = ek * (0.8 + Math.sin(t * 11) * 0.2); });
   S.p.head.rotation.x = 0.5 - ek * 0.5;
+  // he twitches: sudden little jerks of the head, then that crooked tilt again
+  cine.tw = (cine.tw || 0) - dt; if (cine.tw <= 0) { cine.tw = rnd(0.15, 0.7); cine.twz = 0.3 + rnd(-0.35, 0.35); }
+  S.p.head.rotation.z += ((cine.twz || 0.3) - S.p.head.rotation.z) * Math.min(1, dt * 25);
   once('f', 9.4, () => { cineSay('HO.', ''); hoho(0); });
   once('f2', 9.85, () => { cineSay('HO. HO.', ''); hoho(1); });
   once('f3', 10.3, () => { cineSay('HO. HO. HO.', ''); hoho(2); });
@@ -1925,7 +1946,7 @@ function endCine() {
   showScreen('teaser');
 }
 function skipCine() { if (G.state === 'cine') endCine(); }
-// the ending: out the far end of the Reindeer Run... into Santa's Workshop
+// the ending: out the far end of the Reindeer Run... into Sanity Claws' Workshop
 function finale() {
   if (G.state !== 'play') return;
   commitHabits();
