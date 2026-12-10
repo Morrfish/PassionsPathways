@@ -16,9 +16,12 @@ Read this first. Rotdolph is the next game after **The 12 Frights of Xmas** (`12
   - 6 Cupid (`gazer`, `updateGazer`): heartbeat meter fills while she stares.
   - 7 Donner (`devourer`, `feedStart`/`feedUse`): win by carrying 4 buckets to the trough (5 in Reindeer Games); a dropped bucket is bait.
   - 8 Blitzen (`storm`, `updateStorm`): blackout, lightning flashes.
-  - 9 Rotdolph (`rotdolph`, `trapStart`/`trapUse`/`finale`): 8 bells, hang them on his gate, lure him into his stall, slam it, run out the barn doors to the `#win` ending.
+  - 9 Rotdolph (`rotdolph`, `trapStart`/`trapUse`): 8 bells, hang them on his gate, lure him into his stall, slam it, then the barn doors open onto the Reindeer Run.
+- **The Reindeer Run (built 2026-12-10, the owner asked for a final run past all of them "like the first game"):** the map is 64 wide: cols 0-31 are the barn (`BARN_COLS`), cols 32-63 the run (8 pens + the runway, exit `E`). `RUNZ` lists the pens; `enterRun` (doors slam, reindeer spawn asleep in corners away from both gates), `enterZone` (wake with `wakeT`; pen 8 starts the storm; pen 9 calls `rotdolphBreaksOut`), `updateRun` (only the current pen and the one you just left are awake, like 12 Frights), `updateRotRunner`, `startRun` (retry / skip button, `save.run9`). The barn's 10 lanterns move into the run (`lanternsToRun`/`lanternsHome`), so the light count never changes. `floorCells` only holds the part you're in (`useCells`). Rotdolph's nose has its own light (`noseLight`) so Comet can use `kindLight`.
+- **Run balance (bot that follows the path, freezes for Dancer, holds its light on Vixen, sidesteps charges):** normal 6 / 12 reach the daylight, Reindeer Games 1 / 12. Dancer with Dasher behind you is the hardest squeeze.
+- **Fixed 2026-12-10:** Cupid's heartbeat meter now calms down when you look away (it never went down before).
 - **Tested:** all 9 stalls run 40 s with no errors; Donner's feeding and Rotdolph's trap-and-escape both finish. Only Dasher has had a full bot balance test.
-- **Not yet:** a link on the main site, the Windows/Steam build, the next game ("The Workshop" is teased on the win screen).
+- **Not yet:** the Windows/Steam build, the next game ("The Workshop" is teased on the win screen).
 
 ## Where it comes from (the 12 Frights ending)
 After surviving all twelve nights and the escape run, the player steps through the last door into the **North Pole's reindeer stables**, not outside. Looking left: Dasher, Dancer, Prancer, Vixen: empty stalls, snapped chains. Looking right: Comet, Cupid, Donner, Blitzen... and a **ninth stall**, gate torn off, claw marks, blood, the nameplate ROTDOLPH scratched out. Sleigh bells. A red nose lights up in the dark and Rotdolph charges. Then a teaser card:

@@ -29,11 +29,26 @@ Phones and tablets get a joystick, drag-to-look, and Light, Hide and Run buttons
 | 6 | **Cupid the Heart-Eater**: don't let her stare at you; your heartbeat meter fills while she looks. | Playable |
 | 7 | **Donner the Devourer**: carry 4 feed buckets to the trough. He smells the bucket you carry; drop one as bait. | Playable |
 | 8 | **Blitzen the Storm**: a blackout storm. Lightning flashes are your only clear look. | Playable |
-| 9 | **Rotdolph the Dread-Nosed Reindeer** (the finale): find all 8 sleigh bells, hang them on his gate, lure him in, slam it and escape through the barn doors. | Playable |
+| 9 | **Rotdolph the Dread-Nosed Reindeer** (the finale): find all 8 sleigh bells, hang them on his gate, lure him in, slam it, then make it through the Reindeer Run (below). | Playable |
 
 Beat a stall to unlock its **🦌 Reindeer Games** version: more reindeer, a darker barn, fewer batteries, and the mini map is off.
 
 The stables learn how you play (flashlight, hiding, running, sneaking, dodging) and the reindeer adapt to your favourite trick.
+
+## The Reindeer Run (Stall 9)
+Once Rotdolph is locked in his stall, every lantern in the barn blows out and the barn doors open. They don't lead outside. They lead into the Reindeer Run: a pen for each reindeer, in order, and then a long runway to the daylight. The doors slam behind you.
+
+1. Dasher's Lane (Dasher)
+2. Dancer's Ballroom (Dancer: freeze on the stomp)
+3. Prancer's Rafters (Prancer)
+4. Vixen's Den (Vixen: hold your light on her)
+5. Comet's Hearth (Comet and his fire)
+6. Cupid's Parlor (Cupid: don't look at her)
+7. Donner's Larder (Donner)
+8. Blitzen's Storm Shed (Blitzen: the storm comes back)
+9. The Long Runway: lightning splits the ninth gate and **Rotdolph breaks out**. He always knows where you are, smells you in the hay and charges down the long lane. Sidestep and run for the daylight.
+
+Each reindeer is asleep in a corner of its pen and takes a moment to wake up when you walk in. It chases you into the next pen; the ones further back freeze where they stand (like the escape run in 12 Frights). Each gate you get through gives you a second wind (+40 stamina). There is no mini map on the run. In the Reindeer Games version the reindeer are faster and wake up sooner. If you're caught, **Try the Reindeer Run Again** starts you at the barn doors, and the Stall 9 intro gets a **Skip to the Reindeer Run** button.
 
 ## Cheat codes (Settings)
 `GUMDROP` invincible · `NORTHSTAR` unlimited flashlight · `HOTCOCOA` unlimited stamina · `SKELETONKEY` unlock every stall
