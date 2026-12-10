@@ -6,7 +6,7 @@
   const CW = GW / COLS;            // grain columns per board column
   const SHAPES = [[2, 1], [2, 1], [2, 1], [1, 2], [1, 2], [1, 2], [3, 1], [3, 1], [1, 3], [2, 2], [1, 1]];
   const THEMES = ['Animals', 'Ocean', 'Dinosaurs', 'Food', 'Space', 'Vehicles', 'Nature', 'Fantasy', 'Fun', 'Holidays', 'My Pictures'];
-  const EMPTY_RGB = [42, 27, 61];
+  const EMPTY_RGB = [42, 15, 69];
   const $ = s => document.querySelector(s);
 
   // ---------- helpers ----------
@@ -401,7 +401,7 @@
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, L.W, L.H);
     // frame
-    rr(0, 0, L.W, L.H, 20); ctx.fillStyle = '#ffffffd0'; ctx.fill();
+    rr(0, 0, L.W, L.H, 20); ctx.fillStyle = '#fff6e0'; ctx.fill(); ctx.lineWidth = 4; ctx.strokeStyle = '#2a0f45'; rr(2, 2, L.W - 4, L.H - 4, 18); ctx.stroke();
     // sand picture
     const table = G.focus >= 0 ? null : G.lit;
     for (let i = 0; i < GW * GH; i++) {
@@ -419,11 +419,11 @@
     }
     ctx.restore();
     // drain slot
-    ctx.fillStyle = '#6a3fb533'; ctx.fillRect(L.boardX, L.boardY - 7, L.S, 4);
+    ctx.fillStyle = '#3fd9c6'; ctx.fillRect(L.boardX, L.boardY - 7, L.S, 4);
     // board cells
     for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) {
       rr(L.boardX + x * L.cell + 2, L.boardY + y * L.cell + 2, L.cell - 4, L.cell - 4, 8);
-      ctx.fillStyle = y === 0 ? '#e9d8fb' : '#f1e8fb'; ctx.fill();
+      ctx.fillStyle = y === 0 ? '#d3f5ef' : '#efe2fb'; ctx.fill();
     }
     // blocks
     for (const b of G.blocks) {
