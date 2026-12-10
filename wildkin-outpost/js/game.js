@@ -574,10 +574,55 @@ function openMenu() {
     const h = el('button', { cls: 'btn teal', style: 'width:100%;margin-bottom:8px' }, '❓ How to play');
     h.onclick = () => openModal('How to play', `<div class="list"><div class="card"><div>🌱 <b>Farm.</b> Plant seeds in plots. Crops grow in real time, even when the game is closed.</div></div><div class="card"><div>🌿 <b>Catch.</b> Tap a wild critter in the grove at the top of camp. Weaken it, then throw a Snare Orb. Lower health = better chance.</div></div><div class="card"><div>⚡ <b>Charge.</b> In the yellow camper lab, spend a Spark Cell and two crops, then stop the meter in the green zone to raise power. Matching crops make the green zone bigger.</div></div><div class="card"><div>🧬 <b>Evolve.</b> When a critter reaches the right level and power, evolve it in the lab.</div></div><div class="card"><div>🏆 <b>Arena.</b> Beat rivals to rank up, unlock new lands at the Lookout Tower and new seeds. Beat the Champion for a legendary surprise.</div></div><div class="card"><div>🔥 <b>Elements.</b> Leaf beats Tide &amp; Stone. Tide beats Ember &amp; Stone. Ember beats Leaf &amp; Shade. Spark beats Tide &amp; Shade. Stone beats Ember &amp; Spark. Shade beats Leaf &amp; Stone.</div></div></div>`);
     b.appendChild(h);
+    b.appendChild(el('div', { cls: 'sect' }, '🔑 Cheat code'));
+    const cr = el('div', { cls: 'row' });
+    const inp = el('input', { type: 'text', placeholder: 'Type a code', autocomplete: 'off', autocapitalize: 'characters', spellcheck: 'false', style: 'flex:1;min-width:0;font:inherit;font-size:16px;padding:10px 12px;border-radius:12px;border:2px solid #d8ccb0;background:#fff;text-transform:uppercase;user-select:text;-webkit-user-select:text' });
+    const go = el('button', { cls: 'btn teal' }, 'Enter');
+    const tryCode = () => {
+      const msg = applyCheat(inp.value);
+      inp.value = '';
+      toast(msg, 3000);
+      if (!msg.startsWith('❌')) { save(); updateHud(); }
+    };
+    go.onclick = tryCode;
+    inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') tryCode(); });
+    cr.appendChild(inp); cr.appendChild(go);
+    b.appendChild(cr);
+    b.appendChild(el('div', { style: 'height:14px' }));
     const r = el('button', { cls: 'btn red', style: 'width:100%' }, '🗑️ Start over');
     r.onclick = () => { if (confirm('Erase your camp and start over?')) { localStorage.removeItem(SAVE_KEY); location.reload(); } };
     b.appendChild(r);
   });
+}
+
+// ---------- cheat codes ----------
+const CHEATS = {
+  RICHRANGER: () => { S.coins += 5000; S.orbs += 30; S.cells += 20; return '💰 +5000 coins, +30 orbs, +20 Spark Cells!'; },
+  GREENTHUMB: () => {
+    for (const k of CROP_ORDER) { S.seeds[k] = (S.seeds[k] || 0) + 20; S.crops[k] = (S.crops[k] || 0) + 20; }
+    for (const p of S.plots) if (p.crop) p.at = 0;
+    S.upg.farm = UPGRADES.farm.max;
+    return '🌱 All plots unlocked, crops ripe, +20 of every seed and crop!';
+  },
+  POWERUP: () => {
+    S.upg.lab = UPGRADES.lab.max;
+    for (const c of allCritters()) { addXp(c, 0); while (c.lv < 30) { c.xp = xpNeed(c.lv); addXp(c, 0); } c.pw = maxPower(); c.hp = stats(c).hp; }
+    return '⚡ Every critter is level 30+ with max power!';
+  },
+  CATCHEMALL: () => {
+    for (const k of SPECIES_ORDER) {
+      S.seen[k] = 1;
+      if (!S.caught[k]) { S.caught[k] = 1; S.box.push(mkCritter(k, 10, 2, 1)); }
+    }
+    return '📖 Every critter added to your pen and Dex!';
+  },
+  CHAMPION: () => { S.wins = RIVALS.length - 1; S.flags.arena = 1; return '🏆 Arena unlocked up to the Champion, plus every land and seed!'; },
+};
+function applyCheat(raw) {
+  const code = String(raw || '').toUpperCase().replace(/[^A-Z]/g, '');
+  if (!CHEATS[code]) return '❌ That code does nothing…';
+  sfx('evolve');
+  return CHEATS[code]();
 }
 
 // ---------- battles (glue) ----------
@@ -720,6 +765,14 @@ $('bDex').onclick = openDex;
 $('bBag').onclick = openBag;
 $('bQuest').onclick = openQuests;
 $('bMenu').onclick = openMenu;
+try {
+  const App = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App;
+  if (App) App.addListener('backButton', () => {
+    if (!$('modal').classList.contains('hide')) closeModal();
+    else if (Battle.active) { /* stay in battle */ }
+    else { save(); App.minimizeApp(); }
+  });
+} catch (e) { }
 document.addEventListener('visibilitychange', () => { if (document.hidden && S) save(); });
 resize();
 titleScreen();
