@@ -28,3 +28,7 @@ A common complaint about these ads is that the real game doesn't play like the a
 Controls: drag (touch or mouse), or A/D or the arrow keys. P or Esc pauses.
 
 Files: `index.html` (screens and HUD), `js/game.js` (the whole game), `js/three.min.js` (three.js r149, MIT). Add `?debug` to the URL to expose `window.__mc` for testing.
+
+## Android app
+
+`mobile/` wraps the game with Capacitor. `.github/workflows/monster-canyon-android.yml` builds it whenever `monster-canyon/` changes and publishes it to https://github.com/Morrfish/PassionsPathways/releases/download/monster-canyon-apk/MonsterCanyon.apk. It's signed with `mobile/debug.keystore` (a test key) so each new build installs over the last one and keeps progress.
