@@ -80,7 +80,7 @@ const SHOP = [
   { k: 'gun',  ic: '🔫', name: 'Starting Gun',  d: 'start each level with a better gun', max: 5, base: 300 },
   { k: 'ally', ic: '🪖', name: 'Squad',         d: 'start with an ally soldier', max: 4, base: 280 },
 ];
-const shopCost = it => Math.round(it.base * Math.pow(1.6, save.up[it.k]));
+const shopCost = it => Math.round(it.base * Math.pow(1.6, Math.min(8, save.up[it.k])) * Math.pow(1.3, Math.max(0, save.up[it.k] - 8)));
 const REWARDS = {
   gun:  { label: 'GUN UP',  ic: '🔫', col: '#ffcf3a' },
   rate: { label: 'FIRE +25%', ic: '⚡', col: '#7ad0ff' },
@@ -494,7 +494,7 @@ function setWorld(w) { if (w !== curWorld) { curWorld = w; buildCanyon(WORLDS[w]
 
 function plan(L) {
   const boss = L % 5 === 0;
-  const hpMul = 1 + (L - 1) * .16 + Math.max(0, L - 12) * .05 - Math.max(0, L - 25) * .07 + Math.max(0, L - LEVELS) * .1;
+  const hpMul = 1 + (L - 1) * .16 + Math.max(0, L - 12) * .05 - Math.max(0, L - 25) * .07 - Math.max(0, L - 40) * .1 + Math.max(0, L - LEVELS) * .1;
   let total = Math.min(620, 36 + L * 13); if (boss) total = Math.round(total * .6);
   return {
     L, boss, hpMul, total, world: worldOf(L),
