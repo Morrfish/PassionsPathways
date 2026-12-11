@@ -3,12 +3,15 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "wrangler dev --local --port 8788 --var SESSION_SECRET:local-testing-secret-0000 --var ALLOWED_ORIGINS:* --var TEACHER_PASSWORD:test-teacher-pass --var PUBLIC_URL:http://localhost:8788",
+    "dev": "wrangler dev --local --port 8788 --var SESSION_SECRET:local-testing-secret-0000 --var ALLOWED_ORIGINS:* --var TEACHER_PASSWORD:test-teacher-pass --var PUBLIC_URL:http://localhost:8788 --var MOCK_AI:true",
     "deploy": "wrangler deploy",
     "db:init": "wrangler d1 execute game-studio --remote --file=schema.sql",
     "db:init:local": "wrangler d1 execute game-studio --local --file=schema.sql"
   },
   "devDependencies": {
     "wrangler": "4.169.1"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "1.14.0"
   }
 }

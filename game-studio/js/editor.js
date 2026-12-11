@@ -4,7 +4,7 @@
   'use strict';
   const A = window.GS_ART, C = window.GS_CAT, E = window.GS_ENGINE, T = window.GS_TEMPLATES, ART = window.GS_ARTSTUDIO, ACC = window.GS_ACCOUNT;
   const QS = new URLSearchParams(location.search);
-  const VER = '3';
+  const VER = '4';
   const $ = (s, r) => (r || document).querySelector(s);
 
   // ---------- tiny DOM helper ----------
@@ -1367,13 +1367,113 @@
   }
   function renderTeacherBar() {
     let bar = document.getElementById('teacherBar');
-    const show = cloud && ACC.isTeacher() && cloud.meta.owner !== 'teacher';
+    const show = cloud && ACC.isTeacher();
     if (!show) { if (bar) bar.remove(); return; }
     if (!bar) { bar = h('div', { id: 'teacherBar', class: 'teacher-bar' }); document.querySelector('header.top').after(bar); }
     bar.innerHTML = '';
-    bar.append(h('span', null, '👀 You are in ' + cloud.meta.owner_name + '\'s game. Changes you make save to their account.'),
-      h('button', { class: 'btn sm alt', onclick: () => teacherMessage(cloud.meta.owner, cloud.meta.owner_name, P.id) }, '✉️ Message ' + cloud.meta.owner_name),
-      h('a', { class: 'btn sm go', href: 'teacher.html' }, '← Back to the dashboard'));
+    const mine = cloud.meta.owner === 'teacher';
+    bar.append(h('span', null, mine ? '🧑‍🏫 Your own game.' : '👀 You are in ' + cloud.meta.owner_name + '\'s game. Changes you make save to their account.'),
+      h('button', { class: 'btn sm go', title: 'Tell Claude what to change or fix, and it changes this game for you', onclick: () => claudeDialog() }, '🤖 Ask Claude'),
+      mine ? null : h('button', { class: 'btn sm alt', onclick: () => teacherMessage(cloud.meta.owner, cloud.meta.owner_name, P.id) }, '✉️ Message ' + cloud.meta.owner_name),
+      h('a', { class: 'btn sm alt', href: 'teacher.html', style: { marginLeft: 'auto' } }, '← Back to the dashboard'));
+  }
+
+  // ---------- Claude changes the game for the teacher ----------
+  function claudeReference() {
+    const f = list => list.map(x => x.k + ' (' + x.t + (x.options ? ': ' + x.options.join(' | ') : '') + (x.def !== undefined ? ', default ' + JSON.stringify(x.def) : '') + ')').join(', ');
+    const lines = ['POWERS (thing.powers entries: { type, ...settings }):'];
+    C.POWERS.forEach(pw => lines.push('- ' + pw.type + ': ' + pw.name + '. ' + (pw.desc || '') + (pw.settings.length ? ' Settings: ' + f(pw.settings) : '')));
+    lines.push('', 'WHEN steps ({ type, ...fields }):');
+    C.WHEN.forEach(st => lines.push('- ' + st.type + ': ' + st.label + (st.params.length ? ' | fields: ' + f(st.params) : '')));
+    lines.push('', 'DO steps ({ type, ...fields }):');
+    C.DO.forEach(st => lines.push('- ' + st.type + ': ' + st.label + (st.params.length ? ' | fields: ' + f(st.params) : '')));
+    lines.push('', 'Field types: thing = a thing id; level = a level id; counter = a counter name; op = one of ' + C.OPS.map(o => o[0]).join(' ') + '; key = one of ' + C.KEYS.join(' ') + '; sound = one of ' + C.SOUNDS.join(' ') + ' (or s:<id> for the game\'s own sounds); music = one of ' + C.MUSIC.join(' ') + '; effect = one of ' + C.EFFECTS.join(' ') + '; edge = one of ' + C.EDGES.join(' ') + '; color = "#rrggbb".');
+    lines.push('', 'Picture keys for sprite things: ' + A.LIB.map(x => x.key + ' (' + x.name + ')').join(', ') + ', ' + A.SHAPES.map(x => x.key + ' (' + x.name + ', uses thing.color)').join(', ') +
+      (Object.keys(P.art || {}).length ? ', and the game\'s own pictures: ' + Object.keys(P.art).map(id => 'c:' + id + ' (' + P.art[id].name + ')').join(', ') : '') + '.');
+    lines.push('Background layer kinds (level.layers): { kind: "effect", effect: stars|clouds|rain|snow|bubbles|fireflies|hills|mountains|city|sun, parallax, sx, sy, alpha (0-100), front }, { kind: "picture", art: <picture key>, fit: fill|tile|stretch, repeat: x|y|both, parallax, sx, sy, alpha, front }.');
+    return lines.join('\n');
+  }
+  function claudeDialog(prefill, noteRef) {
+    if (!cloud || !ACC.isTeacher()) return;
+    let dlg;
+    const box = h('div');
+    const ta = h('textarea', { rows: 5, style: { width: '100%' }, placeholder: 'Like: The player falls through the floor on level 2. Fix it.\nOr: Add a second level with more slimes and a door to win.\nOr: Give the player 3 health and a health bar.' });
+    ta.value = prefill || '';
+    const model = h('select', null, h('option', { value: 'opus' }, 'Opus (best)'));
+    const info = h('p', { class: 'hint' }, 'Checking Claude…');
+    const go = h('button', { class: 'btn go' }, '🤖 Ask Claude to do it');
+    const draw = () => {
+      box.innerHTML = '';
+      box.append(h('p', { class: 'hint' }, 'Tell Claude what to change or fix in "' + P.title + '". It changes the game right here; then you can play it, keep it, or press Undo.'),
+        ta, h('div', { class: 'row', style: { gap: '8px', alignItems: 'center', marginTop: '6px', flexWrap: 'wrap' } }, h('label', null, 'Claude model ', model), go), info);
+    };
+    ACC.api('/api/admin/ai').then(st => {
+      model.innerHTML = ''; st.models.forEach(m => model.append(h('option', { value: m.key }, m.label)));
+      if (!st.ready) { info.innerHTML = ''; info.append('⚠ Claude needs your Claude API key first. ', h('a', { href: 'teacher.html#settings' }, 'Add it in the Teacher Dashboard ▸ ⚙️ Class settings'), '.'); go.disabled = true; return; }
+      info.textContent = (st.test_mode ? 'Test mode (no real Claude). ' : '') + 'Used this month: $' + st.spent.toFixed(2) + (st.cap ? ' of your $' + st.cap.toFixed(2) + ' limit' : '') + '. Each change usually costs a few cents.';
+    }).catch(e => { info.textContent = '⚠ ' + e.message; });
+    go.addEventListener('click', async () => {
+      const request = ta.value.trim();
+      if (!request) { ta.focus(); return; }
+      const game = JSON.parse(JSON.stringify(P));
+      game.art = {}; Object.keys(P.art || {}).forEach(id => { game.art[id] = { name: P.art[id].name }; });
+      game.sounds = {}; Object.keys(P.sounds || {}).forEach(id => { game.sounds[id] = { name: P.sounds[id].name, kind: P.sounds[id].kind }; });
+      const gameId = P.id;
+      box.innerHTML = '';
+      const status = h('p', { style: { fontWeight: '700' } }, '🤖 Claude is reading the game…');
+      box.append(h('div', { class: 'bubble me', style: { maxWidth: '100%' } }, request), status, h('p', { class: 'hint' }, 'This usually takes 20 seconds to a minute or two. You can keep this open.'));
+      try {
+        const last = await ACC.stream('/api/admin/ai/fix', { request, model: model.value, project: game, reference: claudeReference(), game_id: gameId }, ev => {
+          if (ev.progress) status.textContent = '✍️ Claude is writing the changes… (' + ev.progress.toLocaleString() + ' letters so far)';
+        });
+        if (!last || last.error || !last.done) throw new Error((last && last.error) || 'Claude did not finish. Try again.');
+        if (!P || P.id !== gameId) throw new Error('You opened a different game, so the changes were not used.');
+        showClaudeResult(box, request, last, noteRef);
+      } catch (e) {
+        box.innerHTML = '';
+        box.append(h('p', { style: { color: '#c0263f', fontWeight: '700' } }, '⚠ ' + e.message), h('button', { class: 'btn alt', onclick: draw }, 'Try again'));
+      }
+    });
+    draw();
+    dlg = dialog('🤖 Ask Claude to change this game', box, [], { wide: true });
+  }
+  // Puts Claude's changes into the game in one step, so Undo takes them all back.
+  function applyClaude(changes) {
+    const next = JSON.parse(JSON.stringify(P));
+    Object.keys(changes).forEach(k => { next[k] = JSON.parse(JSON.stringify(changes[k])); });
+    if (!Array.isArray(next.levels) || !next.levels.length) throw new Error('Claude left the game with no levels, so the changes were not used.');
+    const ids = new Set(next.things.map(t => t.id));
+    next.levels.forEach(L => { L.items = (L.items || []).filter(it => it && ids.has(it.thing)); if (!L.w) L.w = next.width; if (!L.h) L.h = next.height; });
+    next.things.forEach(t => { if (!Array.isArray(t.powers)) t.powers = []; t.powers = t.powers.filter(pw => pw && C.POWER_BY[pw.type]); });
+    (next.counters || []).forEach(c => { if (c.start == null) c.start = 0; });
+    C.compile(next); // throws if a rule can't be turned into code
+    change(() => { Object.keys(changes).forEach(k => { P[k] = next[k]; }); P.levels = next.levels; P.things = next.things; fixState(); });
+  }
+  function showClaudeResult(box, request, r, noteRef) {
+    box.innerHTML = '';
+    const parts = Object.keys(r.changes || {});
+    const names = { things: 'things', levels: 'levels', rules: 'rules', counters: 'counters', title: 'the name', subtitle: 'the words under the title', width: 'the screen size', height: 'the screen size', touch: 'touch buttons' };
+    let applied = false, why = '';
+    if (parts.length) { try { applyClaude(r.changes); applied = true; } catch (e) { why = e.message; } }
+    box.append(h('div', { class: 'bubble me', style: { maxWidth: '100%' } }, request),
+      h('div', { class: 'bubble them', style: { maxWidth: '100%' } }, h('span', { class: 'tag' }, '🤖 Claude'), h('div', null, r.note || 'Done.')),
+      h('p', { class: 'hint' }, applied ? '✓ Changed: ' + [...new Set(parts.map(k => names[k] || k))].join(', ') + '. Cost about $' + (r.cost || 0).toFixed(3) + '.' : why ? '⚠ ' + why : 'Nothing in the game was changed. Cost about $' + (r.cost || 0).toFixed(3) + '.'));
+    const row = h('div', { class: 'row', style: { gap: '8px', flexWrap: 'wrap' } });
+    if (applied) row.append(
+      h('button', { class: 'btn go', onclick: () => { closeAllDialogs(); play(); } }, '▶ Play to test it'),
+      h('button', { class: 'btn alt', onclick: () => { restore(undo, redo); updateUndo(); box.innerHTML = ''; box.append(h('p', null, '↶ Claude\'s change was taken back.')); } }, '↶ Undo Claude\'s change'));
+    row.append(h('button', { class: 'btn alt', onclick: () => { closeAllDialogs(); claudeDialog('', noteRef); } }, '🤖 Ask for another change'));
+    if (applied && cloud && cloud.meta.owner !== 'teacher') {
+      row.append(h('button', { class: 'btn alt', onclick: () => {
+        const ta = h('textarea', { rows: 5, style: { width: '100%' } });
+        ta.value = (noteRef ? 'I fixed it! ' : 'I changed your game: ') + (r.note || '') + ' Open your game to see.';
+        dialog('✉️ Tell ' + cloud.meta.owner_name, ta, [{ label: 'Cancel', cls: 'alt' }, { label: noteRef ? 'Send and mark done' : 'Send', cls: 'go', onclick: () => {
+          ACC.api('/api/admin/notes', { method: 'POST', body: { student: cloud.meta.owner, text: ta.value.trim(), kind: noteRef ? 'answer' : 'message', reply_to: noteRef || null, done: !!noteRef, game_id: P.id } })
+            .then(() => toast('Sent to ' + cloud.meta.owner_name)).catch(e => alertBox(e.message));
+        } }], { narrow: true });
+      } }, '✉️ Tell ' + cloud.meta.owner_name));
+    }
+    box.append(row);
   }
   function teacherMessage(student, name, gameId) {
     const ta = h('textarea', { rows: 5, style: { width: '100%' }, placeholder: 'Like: I fixed your jump rule. Look at rule 3 to see what changed.' });
@@ -1740,7 +1840,15 @@
     if (ACC.signedIn()) {
       refreshMe(); startPolling();
       const lastCloud = localStorage.getItem('mmgs.lastCloud');
-      if (want) openCloud(want, () => { if (QS.get('play')) play(); if (QS.get('mail')) mailbox(QS.get('mail')); });
+      if (want) openCloud(want, async () => {
+        if (QS.get('play')) play();
+        if (QS.get('mail')) mailbox(QS.get('mail'));
+        if (QS.get('claude') && ACC.isTeacher()) {
+          let ask = '', ref = null;
+          if (QS.get('claude') !== '1') { try { const n = (await ACC.api('/api/admin/notes')).notes.find(x => x.id === QS.get('claude')); if (n) { ask = n.text; ref = n.id; } } catch (e) { /* ignore */ } }
+          claudeDialog(ask, ref);
+        }
+      });
       else if (lastCloud && !ACC.isTeacher()) openCloud(lastCloud);
       else gamesDialog(true);
     } else {

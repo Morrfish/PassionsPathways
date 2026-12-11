@@ -25,3 +25,7 @@ CREATE TABLE IF NOT EXISTS submissions (
   assignment_id TEXT NOT NULL, student TEXT NOT NULL, game_id TEXT NOT NULL, submitted_at INTEGER NOT NULL,
   feedback TEXT, grade TEXT, PRIMARY KEY (assignment_id, student));
 CREATE TABLE IF NOT EXISTS media (key TEXT PRIMARY KEY, owner TEXT NOT NULL, type TEXT NOT NULL, size INTEGER NOT NULL, created_at INTEGER NOT NULL);
+
+-- Every time Claude changed a game for the teacher, with what it cost (US dollars).
+CREATE TABLE IF NOT EXISTS ai_log (id TEXT PRIMARY KEY, game_id TEXT, request TEXT, model TEXT, input_tokens INTEGER, output_tokens INTEGER, cost REAL, created_at INTEGER);
+CREATE INDEX IF NOT EXISTS ai_log_time ON ai_log (created_at);

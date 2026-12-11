@@ -6,7 +6,7 @@ A GDevelop-style game maker for a high school class (separate from AI Studio: it
 1. **Stage 1 (done):** editor + player, games saved in the browser (localStorage `mmgs.*`), download as a playable .html or a project file.
 2. **Stage 2 (done):** class-code sign-in with its own PINs, games saved on its own server, teacher dashboard (`teacher.html`) to open, run and fix any student's game, questions / update requests / messages / assignments with feedback, a big How-to (`help.html`). Also: keep a thing on every level, moving backgrounds and video, sounds and music, ~48 powers, recipes, touch controls.
 3. **Stage 3:** the Showroom: one link with a code where students play each other's games (sandboxed), challenges and voting.
-4. **Stage 4:** extras (Claude helper that writes rules, Windows/Android export).
+4. **Stage 4:** extras (Windows/Android export). The teacher-only Claude helper is done (below).
 
 ## Words students see
 Things (objects), Powers (behaviors), Rules with WHEN/DO (events: conditions/actions), Counters (global variables), Levels (scenes).
@@ -29,3 +29,4 @@ Things (objects), Powers (behaviors), Rules with WHEN/DO (events: conditions/act
 - Student keys are `s:<slug of name>`; the teacher's key is `teacher`. Tokens are HMAC-signed and last 14 days.
 - Local testing: `cd worker && npm install && npm run db:init:local && npm run dev` (port 8788, teacher password `test-teacher-pass`), then open the studio with `?api=http://localhost:8788` (`?api=default` goes back).
 - Editor cloud mode: `cloud` is set when the open game lives on the server; `save()` then debounces to `cloudSave()`. `index.html?game=ID` opens a server game, `&play=1` plays it.
+- **Claude helper (teacher only):** `worker/src/ai.js` (same approach as AI Studio: `@anthropic-ai/sdk`, streaming, server-side fallback). The editor's 🤖 Ask Claude (yellow teacher bar; `index.html?game=ID&claude=<note id or 1>` opens it prefilled from an inbox request) posts the game without picture/sound data plus `claudeReference()` (every power/step/picture key from the catalog) to `/api/admin/ai/fix`, which streams NDJSON `{progress}` then `{done, note, changes}`. `changes` holds only the replaced top-level parts; `applyClaude()` applies them in one `change()` so Undo takes them back. The key is `ANTHROPIC_API_KEY` (Worker secret) or one the teacher pastes in ⚙️ Class settings (kept in `settings.ai_key`, never returned). Spend is logged in `ai_log`, with a monthly cap (`settings.ai_cap`). `npm run dev` runs with `MOCK_AI=true` (no real Claude).

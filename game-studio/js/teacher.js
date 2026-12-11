@@ -84,6 +84,7 @@
     ({ inbox, students, assignments, messages, settings })[tab](main);
   }
   const playLink = id => h('a', { class: 'btn sm alt', href: ACC.playURL(id), target: '_blank', rel: 'noopener', title: 'Play it in a new tab' }, '▶ Play');
+  const claudeLink = (id, noteId) => h('a', { class: 'btn sm alt', href: ACC.editURL(id) + '&claude=' + (noteId || '1'), target: '_blank', rel: 'noopener', title: 'Open the game with Claude ready to change or fix it for you' }, '🤖 Fix it with Claude');
   const editLink = (id, label) => h('a', { class: 'btn sm go', href: ACC.editURL(id), target: '_blank', rel: 'noopener', title: 'Open it in the studio to look at it or fix it. Your changes save to the student\'s game.' }, label || '🛠️ Open & fix');
 
   // ---------- inbox ----------
@@ -106,7 +107,7 @@
       const card = h('div', { class: 'card' },
         h('div', { class: 'row' }, h('b', null, n.student_name || n.student), h('span', { class: 'pill' }, KIND[n.kind] || n.kind), h('span', { class: 'pill ' + n.status }, n.status), h('span', { class: 'grow' }), h('small', { class: 'muted' }, when(n.created_at))),
         h('div', { class: 'note-text' }, n.text));
-      if (n.game_id) card.append(h('div', { class: 'row', style: { marginBottom: '8px' } }, h('span', null, '🎮 ' + (n.game_title || 'Their game')), playLink(n.game_id), editLink(n.game_id)));
+      if (n.game_id) card.append(h('div', { class: 'row', style: { marginBottom: '8px' } }, h('span', null, '🎮 ' + (n.game_title || 'Their game')), playLink(n.game_id), editLink(n.game_id), claudeLink(n.game_id, n.id)));
       (replies[n.id] || []).slice().reverse().forEach(rp => card.append(h('div', { class: 'bubble them', style: { maxWidth: '100%', marginBottom: '6px' } }, h('span', { class: 'tag' }, 'You · ' + when(rp.created_at)), h('div', null, rp.text))));
       const ta = h('textarea', { rows: 3, placeholder: n.kind === 'update' ? 'Like: I fixed it! Your coins were on the wrong layer. Open your game to see.' : 'Your answer…' });
       const send = async done => {
@@ -157,7 +158,7 @@
       else {
         const tb = h('table', { class: 'list' }, h('tr', null, h('th', null, 'Game'), h('th', null, 'Last changed'), h('th', null, '')));
         games.forEach(g => tb.append(h('tr', null, h('td', null, g.title, g.assignment_id ? ' 📋' : ''), h('td', null, when(g.updated_at), g.updated_by === 'teacher' ? h('small', { class: 'muted' }, ' (by you)') : null),
-          h('td', null, h('div', { class: 'row' }, playLink(g.id), editLink(g.id), h('button', { class: 'btn sm ghost', title: 'Make a copy in your own games', onclick: async () => { await call('/api/games/' + g.id + '/copy', { method: 'POST', body: { title: g.title + ' (' + s.name + ')' } }); toast('Copied to your games'); } }, '📄 Copy to mine'))))));
+          h('td', null, h('div', { class: 'row' }, playLink(g.id), editLink(g.id), claudeLink(g.id), h('button', { class: 'btn sm ghost', title: 'Make a copy in your own games', onclick: async () => { await call('/api/games/' + g.id + '/copy', { method: 'POST', body: { title: g.title + ' (' + s.name + ')' } }); toast('Copied to your games'); } }, '📄 Copy to mine'))))));
         card.append(tb);
       }
       wrap.append(card);
@@ -265,7 +266,7 @@
 
   // ---------- settings ----------
   async function settings(el) {
-    const r = await call('/api/admin/settings'), s = r.settings;
+    const r = await call('/api/admin/settings'), s = r.settings, ai = r.ai;
     const code = h('input', { type: 'text', value: s.join_code, maxlength: 30, style: { textTransform: 'uppercase' } });
     const ann = h('textarea', { rows: 3, placeholder: 'Shows at the top of the studio for every student (leave empty for none).' }); ann.value = s.announcement || '';
     const pw = h('input', { type: 'password', autocomplete: 'new-password', placeholder: 'At least 8 characters' });
@@ -276,8 +277,24 @@
         h('p', { class: 'muted' }, 'Studio link: ' + new URL('index.html', location.href).href),
         h('div', { class: 'row' }, code, h('button', { class: 'btn sm go', onclick: () => save({ join_code: code.value }, 'Class code changed') }, 'Save code'), h('button', { class: 'btn sm alt', onclick: () => save({ new_join_code: true }, 'New class code made') }, '🎲 Make a new random code'))),
       h('div', { class: 'card' }, h('h3', null, '📣 Announcement'), ann, h('div', { class: 'row', style: { marginTop: '6px' } }, h('button', { class: 'btn sm go', onclick: () => save({ announcement: ann.value }, 'Announcement saved') }, 'Save announcement'), h('button', { class: 'btn sm ghost', onclick: () => save({ announcement: '' }, 'Announcement removed') }, 'Remove it'))),
+      claudeCard(ai, save),
       h('div', { class: 'card' }, h('h3', null, '🔒 Teacher password'), h('p', { class: 'muted' }, s.custom_password ? 'You set your own password.' : 'You are using the starting password. You can change it here.'),
         h('div', { class: 'row' }, pw, h('button', { class: 'btn sm go', onclick: () => { if (pw.value.length < 8) { alertBox('Use at least 8 characters.'); return; } save({ password: pw.value }, 'Password changed'); } }, 'Change password'))));
+  }
+
+  function claudeCard(ai, save) {
+    const key = h('input', { type: 'password', autocomplete: 'off', placeholder: 'sk-ant-…', style: { flex: '1', minWidth: '260px' } });
+    const cap = h('input', { type: 'text', inputmode: 'decimal', value: String(ai.cap), style: { width: '90px' } });
+    return h('div', { class: 'card' }, h('h3', null, '🤖 Claude (fixes and changes games for you)'),
+      h('p', { class: 'muted' }, 'With a Claude API key, the 🤖 Ask Claude button in the studio (and 🤖 Fix it with Claude in your inbox) changes a game for you: you type what to fix or add, Claude does it, and you can play it, keep it or Undo it. Only you can use it; students cannot.'),
+      ai.test_mode ? h('p', null, '🧪 Test mode is on (no real Claude).') : null,
+      h('p', null, ai.key_end ? (ai.from_server ? '✓ Using the Claude key saved on the server.' : '✓ Claude key saved (ends in …' + ai.key_end + ').') : '⚠ No Claude key yet. Add one below.'),
+      ai.from_server ? null : h('div', { class: 'row' }, key, h('button', { class: 'btn sm go', onclick: () => { if (!key.value.trim()) { key.focus(); return; } save({ ai_key: key.value.trim() }, 'Claude key saved'); } }, ai.key_end ? 'Replace key' : 'Save key'),
+        ai.key_end ? h('button', { class: 'btn sm ghost', onclick: () => confirmBox('Remove the Claude key? The Ask Claude button will stop working.', 'Remove', () => save({ ai_key_clear: true }, 'Claude key removed')) }, 'Remove key') : null),
+      h('p', { class: 'muted' }, 'Get a key at platform.claude.com ▸ API keys (use a separate key from AI Studio so you can see what each one spends). The key is kept on the class server and never shown again.'),
+      h('div', { class: 'row', style: { marginTop: '8px' } }, h('span', null, 'Spent this month: '), h('b', null, '$' + ai.spent.toFixed(2)), h('span', { class: 'muted' }, '(' + ai.uses + ' change' + (ai.uses === 1 ? '' : 's') + ')'),
+        h('span', { class: 'grow' }), h('span', null, 'Monthly limit $'), cap, h('button', { class: 'btn sm alt', onclick: () => save({ ai_cap: Number(cap.value) }, 'Limit saved') }, 'Save limit')),
+      h('p', { class: 'muted' }, 'A limit of 0 means no limit. Each change usually costs a few cents with Opus, less with Sonnet or Haiku.'));
   }
 
   // ---------- start ----------
