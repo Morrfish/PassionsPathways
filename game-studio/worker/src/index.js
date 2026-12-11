@@ -1,8 +1,9 @@
 // Mr. Morris's Game Studio server (Cloudflare Worker). Its own sign-ins, PINs, database and
 // storage: nothing here is shared with AI Studio. It keeps students' games, the questions they
 // ask Mr. Morris, his answers and messages, assignments, and background videos.
+import { MODELS, askClaude, buildUserText, readReply, costOf } from './ai.js';
 
-const DEFAULTS = { join_code: '', announcement: '' };
+const DEFAULTS = { join_code: '', announcement: '', ai_key: '', ai_cap: 10 };
 const MAX_JSON = 1_900_000;           // one D1 row holds up to 2 MB
 const MAX_VIDEO = 10 * 1024 * 1024;   // background videos
 const enc = new TextEncoder();
@@ -474,7 +475,7 @@ async function admin(p, m, req, url, env, me) {
   }
   if (p === '/api/admin/settings' && m === 'GET') {
     const s = await getSettings(env);
-    return json({ settings: { join_code: s.join_code, announcement: s.announcement, custom_password: !!s.pw_hash } });
+    return json({ settings: publicSettings(s), ai: await aiStatus(env, s) });
   }
   if (p === '/api/admin/settings' && m === 'PUT') {
     const b = await body(req), s = await getSettings(env);
@@ -486,10 +487,68 @@ async function admin(p, m, req, url, env, me) {
       if (pw.length < 8) throw new HttpError(400, 'Use at least 8 characters for the password.');
       s.pw_salt = randomSalt(); s.pw_hash = await hashPin(env, s.pw_salt, pw);
     }
+    if (b.ai_key != null) {
+      const k = String(b.ai_key).trim();
+      if (!/^sk-ant-[\w-]{20,}$/.test(k)) throw new HttpError(400, 'That does not look like a Claude API key. It starts with sk-ant-');
+      s.ai_key = k;
+    }
+    if (b.ai_key_clear) s.ai_key = '';
+    if (b.ai_cap != null) { const c = Number(b.ai_cap); if (!(c >= 0 && c <= 1000)) throw new HttpError(400, 'Pick a monthly limit from 0 to 1000 dollars.'); s.ai_cap = c; }
     await saveSettings(env, s);
-    return json({ ok: true, settings: { join_code: s.join_code, announcement: s.announcement, custom_password: !!s.pw_hash } });
+    return json({ ok: true, settings: publicSettings(s), ai: await aiStatus(env, s) });
   }
+  if (p === '/api/admin/ai' && m === 'GET') return json(await aiStatus(env, await getSettings(env)));
+  if (p === '/api/admin/ai/fix' && m === 'POST') return aiFix(req, env);
   return null;
+}
+
+// ---------- Claude helps the teacher ----------
+function publicSettings(s) { return { join_code: s.join_code, announcement: s.announcement, custom_password: !!s.pw_hash }; }
+function aiKey(env, s) { return env.ANTHROPIC_API_KEY || s.ai_key || ''; }
+function monthStart() { const d = new Date(); return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1); }
+async function aiStatus(env, s) {
+  const key = aiKey(env, s);
+  const r = await env.DB.prepare('SELECT COALESCE(SUM(cost), 0) AS spent, COUNT(*) AS n FROM ai_log WHERE created_at >= ?').bind(monthStart()).first();
+  return { ready: !!key || env.MOCK_AI === 'true', key_end: key ? key.slice(-4) : '', from_server: !!env.ANTHROPIC_API_KEY, test_mode: env.MOCK_AI === 'true',
+    cap: Number(s.ai_cap) || 0, spent: r.spent, uses: r.n, models: Object.entries(MODELS).map(([k, v]) => ({ key: k, label: v.label })) };
+}
+// Streams lines of JSON back to the editor: {progress} while Claude writes, then {done} or {error}.
+async function aiFix(req, env) {
+  const b = await body(req), s = await getSettings(env);
+  const key = aiKey(env, s);
+  if (!key && env.MOCK_AI !== 'true') throw new HttpError(400, 'Add your Claude API key first: Teacher Dashboard ▸ ⚙️ Class settings ▸ Claude.');
+  const st = await aiStatus(env, s);
+  if (st.cap > 0 && st.spent >= st.cap) throw new HttpError(402, 'Claude has used this month\'s limit ($' + st.cap.toFixed(2) + '). Raise it in ⚙️ Class settings.');
+  const request = text(b.request, 4000);
+  if (request.length < 3) throw new HttpError(400, 'Say what Claude should change.');
+  const project = b.project && typeof b.project === 'object' ? b.project : null;
+  if (!project || !Array.isArray(project.things) || !Array.isArray(project.levels)) throw new HttpError(400, 'That is not a Game Studio game.');
+  const nick = MODELS[b.model] ? b.model : 'opus';
+  const userText = buildUserText(project, text(b.reference, 60000), request);
+  if (userText.length > 600000) throw new HttpError(413, 'This game is too big to send to Claude.');
+  const { readable, writable } = new TransformStream();
+  const w = writable.getWriter();
+  const send = o => w.write(enc.encode(JSON.stringify(o) + '\n')).catch(() => {});
+  (async () => {
+    try {
+      send({ progress: 0 });
+      const r = await askClaude(env, key, nick, userText, n => send({ progress: n }));
+      const cost = costOf(r.model, r.usage);
+      await env.DB.prepare('INSERT INTO ai_log (id, game_id, request, model, input_tokens, output_tokens, cost, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
+        .bind(rid('ai'), text(b.game_id, 40) || null, request, r.model, r.usage.input_tokens || 0, r.usage.output_tokens || 0, cost, Date.now()).run();
+      if (r.stop_reason === 'refusal') { send({ error: 'Claude would not make that change. Try asking a different way.', cost }); return; }
+      if (r.stop_reason === 'max_tokens') { send({ error: 'Claude ran out of room before finishing. Ask for a smaller change.', cost }); return; }
+      const out = readReply(r.text);
+      send({ done: true, note: out.note, changes: out.changes, cost, model: r.model });
+    } catch (e) {
+      console.error(e);
+      const msg = e && e.status === 401 ? 'The Claude API key did not work. Check it in ⚙️ Class settings.'
+        : e && e.status === 429 ? 'Claude is busy right now. Try again in a minute.'
+        : e && e.message && /Claude/.test(e.message) ? e.message : 'Claude could not finish (' + ((e && e.message) || 'unknown problem').slice(0, 160) + ').';
+      send({ error: msg });
+    } finally { w.close().catch(() => {}); }
+  })();
+  return new Response(readable, { headers: { 'Content-Type': 'application/x-ndjson', 'Cache-Control': 'no-store' } });
 }
 
 async function route(req, env) {

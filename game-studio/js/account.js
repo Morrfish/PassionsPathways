@@ -100,6 +100,31 @@
     assignments: () => api('/api/assignments').then(r => r.assignments),
     startAssignment: id => api('/api/assignments/' + encodeURIComponent(id) + '/start', { method: 'POST', body: {} }),
     submitAssignment: (id, gameId) => api('/api/assignments/' + encodeURIComponent(id) + '/submit', { method: 'POST', body: { game_id: gameId } }),
+    // Sends a request and reads the answer line by line (each line is JSON). Used for Claude.
+    async stream(path, bodyObj, onLine) {
+      const headers = { 'Content-Type': 'application/json' };
+      if (auth && auth.token) headers.Authorization = 'Bearer ' + auth.token;
+      let res;
+      try { res = await fetch(BASE + path, { method: 'POST', headers, body: JSON.stringify(bodyObj) }); }
+      catch (e) { throw new Error('Could not reach the class server. Check the internet connection.'); }
+      if (!res.ok) {
+        let data = null; try { data = await res.json(); } catch (e) { /* ignore */ }
+        const err = new Error((data && data.error) || ('The server said ' + res.status + '.')); err.status = res.status;
+        if (res.status === 401 && auth) { setAuth(null); err.signedOut = true; }
+        throw err;
+      }
+      const reader = res.body.getReader(), dec = new TextDecoder();
+      let buf = '', last = null;
+      for (;;) {
+        const { value, done } = await reader.read();
+        if (value) buf += dec.decode(value, { stream: true });
+        let i;
+        while ((i = buf.indexOf('\n')) >= 0) { const line = buf.slice(0, i).trim(); buf = buf.slice(i + 1); if (line) { last = JSON.parse(line); onLine(last); } }
+        if (done) break;
+      }
+      if (buf.trim()) { last = JSON.parse(buf); onLine(last); }
+      return last;
+    },
     playURL: id => 'index.html?game=' + encodeURIComponent(id) + '&play=1',
     editURL: id => 'index.html?game=' + encodeURIComponent(id),
   };
