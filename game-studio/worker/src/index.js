@@ -1,7 +1,7 @@
 // Mr. Morris's Game Studio server (Cloudflare Worker). Its own sign-ins, PINs, database and
 // storage: nothing here is shared with AI Studio. It keeps students' games, the questions they
 // ask Mr. Morris, his answers and messages, assignments, and background videos.
-import { MODELS, askClaude, buildUserText, readReply, costOf } from './ai.js';
+import { MODELS, askClaude, buildUserText, readReply, costOf, ART_SYSTEM, buildArtContent, readArtReply, mockArt } from './ai.js';
 
 const DEFAULTS = { join_code: '', announcement: '', ai_key: '', ai_cap: 10 };
 const MAX_JSON = 1_900_000;           // one D1 row holds up to 2 MB
@@ -499,6 +499,7 @@ async function admin(p, m, req, url, env, me) {
   }
   if (p === '/api/admin/ai' && m === 'GET') return json(await aiStatus(env, await getSettings(env)));
   if (p === '/api/admin/ai/fix' && m === 'POST') return aiFix(req, env);
+  if (p === '/api/admin/ai/art' && m === 'POST') return aiArt(req, env);
   return null;
 }
 
@@ -513,33 +514,31 @@ async function aiStatus(env, s) {
     cap: Number(s.ai_cap) || 0, spent: r.spent, uses: r.n, models: Object.entries(MODELS).map(([k, v]) => ({ key: k, label: v.label })) };
 }
 // Streams lines of JSON back to the editor: {progress} while Claude writes, then {done} or {error}.
-async function aiFix(req, env) {
-  const b = await body(req), s = await getSettings(env);
+// Checks the key and this month's limit before Claude is asked.
+async function aiReady(env) {
+  const s = await getSettings(env);
   const key = aiKey(env, s);
   if (!key && env.MOCK_AI !== 'true') throw new HttpError(400, 'Add your Claude API key first: Teacher Dashboard ▸ ⚙️ Class settings ▸ Claude.');
   const st = await aiStatus(env, s);
   if (st.cap > 0 && st.spent >= st.cap) throw new HttpError(402, 'Claude has used this month\'s limit ($' + st.cap.toFixed(2) + '). Raise it in ⚙️ Class settings.');
-  const request = text(b.request, 4000);
-  if (request.length < 3) throw new HttpError(400, 'Say what Claude should change.');
-  const project = b.project && typeof b.project === 'object' ? b.project : null;
-  if (!project || !Array.isArray(project.things) || !Array.isArray(project.levels)) throw new HttpError(400, 'That is not a Game Studio game.');
-  const nick = MODELS[b.model] ? b.model : 'opus';
-  const userText = buildUserText(project, text(b.reference, 60000), request);
-  if (userText.length > 600000) throw new HttpError(413, 'This game is too big to send to Claude.');
+  return key;
+}
+// Asks Claude and streams NDJSON back: { progress } lines, then { done, ... } or { error }.
+// finish(r) turns Claude's reply into the fields of the done line. Every answer is logged with its cost.
+function aiRun(env, key, nick, content, opts, logInfo, finish) {
   const { readable, writable } = new TransformStream();
   const w = writable.getWriter();
   const send = o => w.write(enc.encode(JSON.stringify(o) + '\n')).catch(() => {});
   (async () => {
     try {
       send({ progress: 0 });
-      const r = await askClaude(env, key, nick, userText, n => send({ progress: n }));
+      const r = await askClaude(env, key, nick, content, n => send({ progress: n }), opts);
       const cost = costOf(r.model, r.usage);
       await env.DB.prepare('INSERT INTO ai_log (id, game_id, request, model, input_tokens, output_tokens, cost, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
-        .bind(rid('ai'), text(b.game_id, 40) || null, request, r.model, r.usage.input_tokens || 0, r.usage.output_tokens || 0, cost, Date.now()).run();
+        .bind(rid('ai'), logInfo.game_id || null, logInfo.request, r.model, r.usage.input_tokens || 0, r.usage.output_tokens || 0, cost, Date.now()).run();
       if (r.stop_reason === 'refusal') { send({ error: 'Claude would not make that change. Try asking a different way.', cost }); return; }
       if (r.stop_reason === 'max_tokens') { send({ error: 'Claude ran out of room before finishing. Ask for a smaller change.', cost }); return; }
-      const out = readReply(r.text);
-      send({ done: true, note: out.note, changes: out.changes, cost, model: r.model });
+      send(Object.assign({ done: true, cost, model: r.model }, finish(r)));
     } catch (e) {
       console.error(e);
       const msg = e && e.status === 401 ? 'The Claude API key did not work. Check it in ⚙️ Class settings.'
@@ -549,6 +548,45 @@ async function aiFix(req, env) {
     } finally { w.close().catch(() => {}); }
   })();
   return new Response(readable, { headers: { 'Content-Type': 'application/x-ndjson', 'Cache-Control': 'no-store' } });
+}
+
+async function aiFix(req, env) {
+  const b = await body(req);
+  const key = await aiReady(env);
+  const request = text(b.request, 4000);
+  if (request.length < 3) throw new HttpError(400, 'Say what Claude should change.');
+  const project = b.project && typeof b.project === 'object' ? b.project : null;
+  if (!project || !Array.isArray(project.things) || !Array.isArray(project.levels)) throw new HttpError(400, 'That is not a Game Studio game.');
+  const nick = MODELS[b.model] ? b.model : 'opus';
+  const userText = buildUserText(project, text(b.reference, 60000), request);
+  if (userText.length > 600000) throw new HttpError(413, 'This game is too big to send to Claude.');
+  return aiRun(env, key, nick, userText, null, { game_id: text(b.game_id, 40), request }, r => {
+    const out = readReply(r.text);
+    return { note: out.note, changes: out.changes };
+  });
+}
+
+// Claude fixes a drawing or animation from the Art Studio.
+async function aiArt(req, env) {
+  const b = await body(req);
+  const key = await aiReady(env);
+  const request = text(b.request, 4000);
+  if (request.length < 3) throw new HttpError(400, 'Say what Claude should change in the picture.');
+  const a = b.art && typeof b.art === 'object' ? b.art : null;
+  const w = a && Number(a.w), h = a && Number(a.h);
+  if (!a || !(w >= 1 && w <= 64 && h >= 1 && h <= 64) || !Array.isArray(a.frames) || !a.frames.length || a.frames.length > 16) throw new HttpError(400, 'Claude can fix pictures up to 64 × 64 pixels with up to 16 frames.');
+  const palette = {};
+  for (const [k, v] of Object.entries(a.palette || {})) if (k.length === 1 && k !== '.' && /^#[0-9a-f]{6}$/i.test(String(v))) palette[k] = String(v);
+  const frames = a.frames.map(f => (Array.isArray(f) ? f : []).slice(0, h).map(r => String(r).slice(0, w)));
+  let sheet = typeof b.sheet === 'string' ? b.sheet.replace(/^data:image\/png;base64,/, '') : '';
+  if (sheet.length > 4000000 || !/^[A-Za-z0-9+/=]*$/.test(sheet)) sheet = '';
+  const art = { name: text(a.name, 40) || 'Picture', w, h, fps: Math.max(1, Math.min(30, Number(a.fps) || 8)), palette, frames };
+  const nick = MODELS[b.model] ? b.model : 'opus';
+  const content = buildArtContent(art, sheet, request);
+  return aiRun(env, key, nick, content, { system: ART_SYSTEM, mock: mockArt }, { game_id: text(b.game_id, 40), request: '🎨 ' + request }, r => {
+    const out = readArtReply(r.text);
+    return { note: out.note, art: out.art };
+  });
 }
 
 async function route(req, env) {

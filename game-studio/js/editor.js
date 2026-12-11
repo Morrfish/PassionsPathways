@@ -4,7 +4,7 @@
   'use strict';
   const A = window.GS_ART, C = window.GS_CAT, E = window.GS_ENGINE, T = window.GS_TEMPLATES, ART = window.GS_ARTSTUDIO, ACC = window.GS_ACCOUNT;
   const QS = new URLSearchParams(location.search);
-  const VER = '4';
+  const VER = '5';
   const $ = (s, r) => (r || document).querySelector(s);
 
   // ---------- tiny DOM helper ----------
@@ -1168,7 +1168,7 @@
         else p[s2.k] = player ? player.id : null;
       }
       if (s2.t === 'counter' && p[s2.k] === undefined) {
-        const want = { collect: /score|coin|gem|point/i, stomp: /score|point/i, breakable: /score|point/i, hurts: /lives|life/i }[def.type];
+        const want = { collect: /score|coin|gem|point/i, stomp: /score|point/i, breakable: /score|point/i, hurts: /lives|life/i, door: /key/i }[def.type];
         const c = want && P.counters.find(c2 => want.test(c2.name));
         p[s2.k] = c ? c.name : '';
       }
@@ -1211,6 +1211,10 @@
     { id: 'wall', icon: '🧱', name: 'Ground or wall', powers: [['solid']], tile: true },
     { id: 'goal', icon: '🏁', name: 'Goal (next level)', powers: [['goal']] },
     { id: 'danger', icon: '🔥', name: 'Danger (spikes, lava)', powers: [['hurts']] },
+    { id: 'key', icon: '🗝️', name: 'Key (opens locked doors)', powers: [['collect', { counter: 'Keys', sound: 'powerup' }], ['float']], counter: 'Keys' },
+    { id: 'door', icon: '🚪', name: 'Locked door (needs a key)', powers: [['door', { counter: 'Keys' }]], counter: 'Keys' },
+    { id: 'pet', icon: '🐶', name: 'Pet that follows the player', powers: [['follow'], ['float']] },
+    { id: 'lift', icon: '🌬️', name: 'Air lift (wind blowing up)', powers: [['wind']] },
   ];
   function applyRole(t, role) {
     change(() => {
@@ -1762,6 +1766,10 @@
       commit: fn => change(fn),
       makeThing: (key, size) => { makeSpriteThing(key, null, size); toast('Made a new thing: ' + (P.things[P.things.length - 1] || {}).name + '. Find it under Things.'); },
       toast, alert: alertBox, confirm: (text, fn) => confirmBox(text, 'Delete', fn), dialog, pickFiles,
+      // Teacher only: Claude can fix drawings and animations (same key and monthly limit as game fixes).
+      canAskClaude: () => !!(cloud && ACC.isTeacher()),
+      api: (path, o) => ACC.api(path, o), stream: (path, body, fn) => ACC.stream(path, body, fn),
+      gameId: () => P && P.id,
     });
     // Drop picture files on the Things list or the level to bring them in.
     ['#things', '#stage'].forEach(sel2 => {

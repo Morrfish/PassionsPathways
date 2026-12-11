@@ -85,7 +85,7 @@
   // ---------- state ----------
   let host = null, pane = null, els = {};
   let doc = null;            // { id, name, w, h, frames: [ImageData], cur, fps, scale, smooth, forThing, newThing, dirty }
-  let tool = 'pen', colour = '#1d1b2e', size = 1, mirror = false, filled = false, tol = 25, everywhere = false, allFrames = true, onion = true, grid = true;
+  let tool = 'pen', colour = '#1d1b2e', colour2 = '#ffd23f', size = 1, mirror = '', shape = 'star', shadeDark = false, spray = 30, clip = null, sel = null, onionNext = false, filled = false, tol = 25, everywhere = false, allFrames = true, onion = true, grid = true;
   let zoom = 12, hist = [], fut = [], recent = [];
   let drag = null, crop = null, adj = null, replaceFrom = '#ffffff', playing = true, pickingFrom = false;
   const PALETTE = ['#1d1b2e', '#3b3b4f', '#5d6b7e', '#9aa7b8', '#d9dde6', '#ffffff', '#5a1e1e', '#a3402b', '#e43b44', '#ff8fb1', '#ff7b1c', '#ffd23f', '#fff3a8', '#2e8a45', '#5ec24a', '#b6ff5c', '#1b8fa6', '#3ad6e8', '#2b2d5b', '#3e7bd6', '#8b5cf6', '#c084fc', '#5a3a22', '#9a6236', '#e0a75e', '#f7c59f', '#e9b48a', '#a86b4a'];
@@ -93,17 +93,23 @@
     ['pen', '✏️', 'Pen', 'B'], ['eraser', '🧽', 'Eraser', 'E'], ['fill', '🪣', 'Fill', 'G'], ['line', '📏', 'Line', 'L'],
     ['rect', '⬛', 'Box', 'R'], ['ellipse', '⚪', 'Circle', 'O'], ['picker', '💧', 'Pick a colour', 'I'],
     ['magic', '🪄', 'Magic eraser: click a colour to erase it', 'W'], ['move', '✋', 'Move the picture', 'M'], ['crop', '✂️', 'Crop', 'C'],
+    ['spray', '💨', 'Spray can', 'S'], ['dither', '🏁', 'Checker brush (dither)', 'K'], ['shade', '🌗', 'Shade: make colours lighter or darker', 'D'],
+    ['gradient', '🌅', 'Gradient fill: drag from colour 1 to colour 2', 'U'], ['shape', '⭐', 'Shapes: star, heart and more', 'H'], ['text', '🔤', 'Words', 'T'],
+    ['select', '⬚', 'Select: move, copy and paste a part', 'V'],
   ];
+  const SHAPES = [['star', '⭐ Star'], ['heart', '❤️ Heart'], ['triangle', '🔺 Triangle'], ['diamond', '🔷 Diamond'], ['arrow', '➡️ Arrow'], ['moon', '🌙 Moon'], ['bolt', '⚡ Lightning'], ['drop', '💧 Drop'], ['cross', '➕ Plus'], ['hexagon', '⬢ Hexagon']];
+  const BRUSHES = ['pen', 'eraser', 'line', 'rect', 'ellipse', 'spray', 'dither', 'shade'];
+  const MIRRORS = ['pen', 'eraser', 'line', 'rect', 'ellipse', 'fill', 'spray', 'dither', 'shade', 'shape'];
 
   // ---------- history ----------
-  const snap = () => ({ w: doc.w, h: doc.h, cur: doc.cur, frames: doc.frames.map(copy) });
+  const snap = () => ({ w: doc.w, h: doc.h, cur: doc.cur, fps: doc.fps, frames: doc.frames.map(copy) });
   function pushHist() { hist.push(snap()); if (hist.length > 40) hist.shift(); fut = []; }
   function back(from, to) {
     commitAdjust();
     if (!doc || !from.length) return;
     to.push(snap());
     const s = from.pop();
-    doc.w = s.w; doc.h = s.h; doc.frames = s.frames; doc.cur = Math.min(s.cur, s.frames.length - 1);
+    doc.w = s.w; doc.h = s.h; doc.frames = s.frames; doc.cur = Math.min(s.cur, s.frames.length - 1); if (s.fps) doc.fps = s.fps;
     dirty(); fitZoomIfNeeded(); renderAll();
   }
   function dirty() { if (doc) { doc.dirty = true; updateHeader(); } }
@@ -178,12 +184,91 @@
   }
 
   // ---------- drawing ----------
+  // Every spot a stroke at (x, y) also paints when a mirror is on.
+  function mirrored(img, x, y) {
+    const W = img.width - 1, H = img.height - 1, out = [[x, y]];
+    if (mirror.includes('x')) out.push([W - x, y]);
+    if (mirror.includes('y')) out.push([x, H - y]);
+    if (mirror === 'xy') out.push([W - x, H - y]);
+    return out;
+  }
+  function dot(img, x, y, c) {
+    if (c === 'shade') { shadePx(img, x, y); return; }
+    if (c === 'dither') { if ((x + y) % 2 === 0) setPx(img, x, y, drag ? drag.rgb : hex2rgba(colour)); return; }
+    setPx(img, x, y, c);
+  }
   function stamp(img, x, y, c) {
     const o = Math.floor((size - 1) / 2);
-    for (let dy = 0; dy < size; dy++) for (let dx = 0; dx < size; dx++) {
-      setPx(img, x - o + dx, y - o + dy, c);
-      if (mirror) setPx(img, img.width - 1 - (x - o + dx), y - o + dy, c);
+    for (let dy = 0; dy < size; dy++) for (let dx = 0; dx < size; dx++) mirrored(img, x - o + dx, y - o + dy).forEach(([mx, my]) => dot(img, mx, my, c));
+  }
+  // Shade brush: each pixel changes once per stroke.
+  function shadePx(img, x, y) {
+    if (x < 0 || y < 0 || x >= img.width || y >= img.height) return;
+    const k = y * img.width + x;
+    if (drag && drag.done) { if (drag.done.has(k)) return; drag.done.add(k); }
+    const p = px(img, x, y);
+    if (p[3] < 10) return;
+    const [hh, sat, l] = rgb2hsl(p[0], p[1], p[2]);
+    const [r, g, b] = hsl2rgb(hh + (shadeDark ? -6 : 6), sat, clamp(l + (shadeDark ? -0.1 : 0.1), 0, 1));
+    setPx(img, x, y, [r, g, b, p[3]]);
+  }
+  function sprayAt(img, x, y, c) {
+    const r = Math.max(2, size * 2), n = Math.max(2, Math.round(r * r * spray / 400));
+    for (let i = 0; i < n; i++) {
+      const a = Math.random() * Math.PI * 2, d = Math.sqrt(Math.random()) * r;
+      mirrored(img, Math.round(x + Math.cos(a) * d), Math.round(y + Math.sin(a) * d)).forEach(([mx, my]) => setPx(img, mx, my, c));
     }
+  }
+  // Draws a path into a box and uses it as a mask (filled, or just its edge).
+  function shapePath(g, kind, x, y, w, hh) {
+    const cx = x + w / 2, cy = y + hh / 2, P = (u, v) => [x + u * w, y + v * hh];
+    g.beginPath();
+    const poly = pts => { pts.forEach(([u, v], i) => { const [a, b] = P(u, v); if (i) g.lineTo(a, b); else g.moveTo(a, b); }); g.closePath(); };
+    if (kind === 'star') { const pts = []; for (let i = 0; i < 10; i++) { const r = i % 2 ? 0.2 : 0.5, an = -Math.PI / 2 + i * Math.PI / 5; pts.push([0.5 + Math.cos(an) * r, 0.53 + Math.sin(an) * r]); } poly(pts); }
+    else if (kind === 'heart') { g.moveTo(cx, y + hh); g.bezierCurveTo(x - w * 0.1, y + hh * 0.55, x, y - hh * 0.05, cx, y + hh * 0.28); g.bezierCurveTo(x + w, y - hh * 0.05, x + w * 1.1, y + hh * 0.55, cx, y + hh); g.closePath(); }
+    else if (kind === 'triangle') poly([[0.5, 0], [1, 1], [0, 1]]);
+    else if (kind === 'diamond') poly([[0.5, 0], [1, 0.5], [0.5, 1], [0, 0.5]]);
+    else if (kind === 'arrow') poly([[0, 0.3], [0.55, 0.3], [0.55, 0], [1, 0.5], [0.55, 1], [0.55, 0.7], [0, 0.7]]);
+    else if (kind === 'bolt') poly([[0.6, 0], [0.1, 0.58], [0.45, 0.58], [0.3, 1], [0.9, 0.4], [0.55, 0.4]]);
+    else if (kind === 'drop') { g.moveTo(cx, y); g.bezierCurveTo(x + w * 1.05, y + hh * 0.6, x + w * 0.9, y + hh, cx, y + hh); g.bezierCurveTo(x + w * 0.1, y + hh, x - w * 0.05, y + hh * 0.6, cx, y); g.closePath(); }
+    else if (kind === 'cross') poly([[0.35, 0], [0.65, 0], [0.65, 0.35], [1, 0.35], [1, 0.65], [0.65, 0.65], [0.65, 1], [0.35, 1], [0.35, 0.65], [0, 0.65], [0, 0.35], [0.35, 0.35]]);
+    else if (kind === 'hexagon') poly([[0.25, 0], [0.75, 0], [1, 0.5], [0.75, 1], [0.25, 1], [0, 0.5]]);
+    else if (kind === 'moon') { g.arc(cx, cy, Math.min(w, hh) / 2, 0, Math.PI * 2); g.closePath(); }
+  }
+  function shapeMask(kind, a, b, W, H) {
+    const x0 = Math.min(a.x, b.x), y0 = Math.min(a.y, b.y), w = Math.abs(a.x - b.x) + 1, hh = Math.abs(a.y - b.y) + 1;
+    const c = h('canvas', { width: W, height: H }), g = c.getContext('2d');
+    g.fillStyle = '#000'; shapePath(g, kind, x0, y0, w, hh); g.fill();
+    if (kind === 'moon') { g.globalCompositeOperation = 'destination-out'; g.beginPath(); g.ellipse(x0 + w * 0.68, y0 + hh * 0.4, w * 0.42, hh * 0.42, 0, 0, Math.PI * 2); g.fill(); }
+    const d = g.getImageData(0, 0, W, H).data, m = new Uint8Array(W * H);
+    for (let i = 0; i < m.length; i++) m[i] = d[i * 4 + 3] > 110 ? 1 : 0;
+    return m;
+  }
+  function drawShape(img, kind, a, b, c) {
+    const W = img.width, H = img.height, m = shapeMask(kind, a, b, W, H), on = (x, y) => x >= 0 && y >= 0 && x < W && y < H && m[y * W + x];
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      if (!m[y * W + x]) continue;
+      if (filled || !on(x - 1, y) || !on(x + 1, y) || !on(x, y - 1) || !on(x, y + 1)) mirrored(img, x, y).forEach(([mx, my]) => setPx(img, mx, my, c));
+    }
+  }
+  // Gradient: fills the area under the start point, blending colour 1 into colour 2 along the drag.
+  function gradientFill(img, a, b, base) {
+    const from = px(base, a.x, a.y), t = tolOf(tol), c1 = hex2rgba(colour), c2 = hex2rgba(colour2);
+    const area = flood(base, a.x, a.y, p => cdist(p, from) <= t).list;
+    const dx = b.x - a.x, dy = b.y - a.y, L = dx * dx + dy * dy || 1;
+    area.forEach(k => {
+      const x = k % img.width, y = (k / img.width) | 0, u = clamp(((x - a.x) * dx + (y - a.y) * dy) / L, 0, 1);
+      setPx(img, x, y, [0, 1, 2, 3].map(i => Math.round(c1[i] + (c2[i] - c1[i]) * u)));
+    });
+  }
+  // Pixel letters: draws words with the browser font, then keeps only solid pixels.
+  function stampText(img, x, y, words, c) {
+    const fs = 5 + size * 2, W = img.width, H = img.height;
+    const cv = h('canvas', { width: W, height: H }), g = cv.getContext('2d');
+    g.font = 'bold ' + fs + 'px "Courier New", monospace'; g.textBaseline = 'top'; g.fillStyle = '#000';
+    g.fillText(words, x, y);
+    const d = g.getImageData(0, 0, W, H).data;
+    for (let i = 0; i < W * H; i++) if (d[i * 4 + 3] > 120) setPx(img, i % W, (i / W) | 0, c);
   }
   function line(img, x0, y0, x1, y1, c) {
     const dx = Math.abs(x1 - x0), dy = -Math.abs(y1 - y0), sx = x0 < x1 ? 1 : -1, sy = y0 < y1 ? 1 : -1;
@@ -215,7 +300,7 @@
     if (cdist(from, c) === 0) return;
     const r = flood(img, x, y, p => cdist(p, from) <= t);
     r.list.forEach(k => setPx(img, k % img.width, (k / img.width) | 0, c));
-    if (mirror) { const mx = img.width - 1 - x; const r2 = flood(img, mx, y, p => cdist(p, from) <= t); r2.list.forEach(k => setPx(img, k % img.width, (k / img.width) | 0, c)); }
+    mirrored(img, x, y).slice(1).forEach(([mx, my]) => flood(img, mx, my, p => cdist(p, from) <= t).list.forEach(k => setPx(img, k % img.width, (k / img.width) | 0, c)));
   }
   function magicErase(x, y) {
     const from = px(cur(), x, y), t = tolOf(tol);
@@ -369,6 +454,137 @@
       small.forEach(f => { for (let i = 0; i < f.data.length; i += 4) if (f.data[i + 3]) { const c = cents[nearest([f.data[i], f.data[i + 1], f.data[i + 2]])]; f.data[i] = c[0]; f.data[i + 1] = c[1]; f.data[i + 2] = c[2]; } });
     }
     doc.frames = small; doc.w = w; doc.h = hh; doc.smooth = false; doc.scale = n <= 16 ? 3 : n <= 32 ? 2 : 1;
+  }
+
+  // ---------- effects ----------
+  const solidAt = (img, x, y) => x >= 0 && y >= 0 && x < img.width && y < img.height && img.data[(y * img.width + x) * 4 + 3] > 40;
+  function dropShadow(c, ox, oy) {
+    targets().forEach(img => {
+      const src = copy(img), col = [c[0], c[1], c[2], 150];
+      for (let y = 0; y < img.height; y++) for (let x = 0; x < img.width; x++) if (!solidAt(src, x, y) && solidAt(src, x - ox, y - oy)) setPx(img, x, y, col);
+    });
+  }
+  function glow(c) {
+    targets().forEach(img => {
+      for (const a of [170, 80]) {
+        const src = copy(img), list = [];
+        for (let y = 0; y < img.height; y++) for (let x = 0; x < img.width; x++) if (src.data[(y * img.width + x) * 4 + 3] < 10 && (solidAt(src, x - 1, y) || solidAt(src, x + 1, y) || solidAt(src, x, y - 1) || solidAt(src, x, y + 1))) list.push([x, y]);
+        list.forEach(([x, y]) => setPx(img, x, y, [c[0], c[1], c[2], a]));
+      }
+    });
+  }
+  // Light from the top left: edges facing the light get lighter, the others darker.
+  function autoShade() {
+    targets().forEach(img => {
+      const src = copy(img);
+      for (let y = 0; y < img.height; y++) for (let x = 0; x < img.width; x++) {
+        if (!solidAt(src, x, y)) continue;
+        const lit = !solidAt(src, x, y - 1) || !solidAt(src, x - 1, y), dark = !solidAt(src, x, y + 1) || !solidAt(src, x + 1, y);
+        if (lit === dark) continue;
+        const p = px(src, x, y), [hh, sat, l] = rgb2hsl(p[0], p[1], p[2]);
+        const [r, g, b] = hsl2rgb(hh + (lit ? 8 : -8), sat, clamp(l + (lit ? 0.13 : -0.15), 0, 1));
+        setPx(img, x, y, [r, g, b, p[3]]);
+      }
+    });
+  }
+  function noise(amount) {
+    eachPixel((r, g, b) => { const k = (Math.random() - 0.5) * amount * 2; return [clamp(Math.round(r + k), 0, 255), clamp(Math.round(g + k), 0, 255), clamp(Math.round(b + k), 0, 255)]; });
+  }
+  // Uses only a few colours (picked with a few rounds of k-means).
+  function reduceColours(frames, colours) {
+    const pts = [];
+    frames.forEach(f => { for (let i = 0; i < f.data.length; i += 4) if (f.data[i + 3]) pts.push([f.data[i], f.data[i + 1], f.data[i + 2]]); });
+    if (!pts.length) return;
+    const step = Math.max(1, Math.floor(pts.length / 20000)), sample = pts.filter((_, i) => i % step === 0), n = Math.min(colours, sample.length);
+    let cents = Array.from({ length: n }, (_, i) => sample[Math.floor(i * sample.length / n)].slice());
+    const nearest = p => { let bi = 0, bd = Infinity; cents.forEach((c, i) => { const d = (c[0] - p[0]) ** 2 + (c[1] - p[1]) ** 2 + (c[2] - p[2]) ** 2; if (d < bd) { bd = d; bi = i; } }); return bi; };
+    for (let it = 0; it < 8; it++) {
+      const sum = cents.map(() => [0, 0, 0, 0]);
+      sample.forEach(p => { const q = sum[nearest(p)]; q[0] += p[0]; q[1] += p[1]; q[2] += p[2]; q[3]++; });
+      cents = cents.map((c, i) => sum[i][3] ? [sum[i][0] / sum[i][3], sum[i][1] / sum[i][3], sum[i][2] / sum[i][3]] : c);
+    }
+    cents = cents.map(c => c.map(Math.round));
+    frames.forEach(f => { for (let i = 0; i < f.data.length; i += 4) if (f.data[i + 3]) { const c = cents[nearest([f.data[i], f.data[i + 1], f.data[i + 2]])]; f.data[i] = c[0]; f.data[i + 1] = c[1]; f.data[i + 2] = c[2]; } });
+  }
+  // Colour styles: every colour is swapped for one from a ramp, dark to light.
+  const LOOKS = {
+    'Game Boy': ['#0f380f', '#306230', '#8bac0f', '#9bbc0f'],
+    'Old photo': ['#2b1d0e', '#5e4027', '#9c7a54', '#d4bc92', '#f3e6c8'],
+    'Night': ['#05051a', '#141a45', '#2c3e80', '#5b7bc4', '#a9c4f5'],
+    'Gold': ['#3a2203', '#7a4b06', '#c58a12', '#f4c430', '#fff1a6'],
+    'Ice': ['#0b2545', '#13315c', '#3a7ca5', '#8ed1fc', '#eefbff'],
+    'Lava': ['#1a0000', '#6b0f05', '#c2410c', '#f97316', '#fde047'],
+    'Spooky': ['#120018', '#3b0a45', '#6a1b9a', '#7cff4f', '#e6ffd9'],
+    'Candy': ['#5b1e5b', '#b83b8c', '#ff7ab6', '#ffc2e2', '#fff0f8'],
+  };
+  function toLook(ramp) {
+    const cs = ramp.map(hex2rgba);
+    eachPixel((r, g, b) => { const l = (r * 0.3 + g * 0.59 + b * 0.11) / 255, c = cs[clamp(Math.round(l * (cs.length - 1)), 0, cs.length - 1)]; return [c[0], c[1], c[2]]; });
+  }
+
+  // ---------- animation makers ----------
+  // Gives the drawing room to move by adding empty space if it touches the edges.
+  function roomy(pad) {
+    const b = bounds();
+    if (!b || (b.w >= doc.w * 0.9 && b.h >= doc.h * 0.9)) return; // fills the canvas (like a background): animate it in place
+    const need = Math.min(b.x, b.y, doc.w - b.x - b.w, doc.h - b.y - b.h);
+    if (need >= pad) return;
+    const add = Math.ceil((pad - need) * 2);
+    canvasSize(Math.min(MAX, doc.w + add), Math.min(MAX, doc.h + add));
+  }
+  function frameFrom(src, fn) {
+    const c = h('canvas', { width: doc.w, height: doc.h }), g = c.getContext('2d');
+    g.imageSmoothingEnabled = !!doc.smooth;
+    fn(g, dataToCanvas(src), doc.w, doc.h);
+    return g.getImageData(0, 0, doc.w, doc.h);
+  }
+  const ANIMS = [
+    ['bounce', '⛹️ Bounce', 'Jumps up and squashes when it lands'],
+    ['walk', '🚶 Walk bob', 'Bobs up and down a little, like walking'],
+    ['float', '🎈 Float', 'Drifts gently up and down'],
+    ['wobble', '🫨 Wobble', 'Rocks from side to side'],
+    ['spin', '🌀 Spin', 'Turns all the way around'],
+    ['pulse', '💓 Pulse', 'Grows and shrinks'],
+    ['shake', '📳 Shake', 'Shivers in place'],
+    ['blink', '👻 Fade', 'Fades out and back in'],
+    ['flash', '⚡ Flash', 'Flashes white, like getting hit'],
+    ['squish', '🟰 Squish', 'Squashes flat and springs back'],
+  ];
+  function makeAnim(kind) {
+    const pads = { bounce: 0.25, walk: 0.06, float: 0.12, wobble: 0.15, spin: 0.2, pulse: 0.1, shake: 0.06, squish: 0.1 };
+    if (pads[kind]) roomy(Math.ceil(Math.max(doc.w, doc.h) * pads[kind]));
+    const base = copy(cur()), b = bounds() || { x: 0, y: 0, w: doc.w, h: doc.h }, out = [];
+    const foot = b.y + b.h, mid = b.x + b.w / 2, cy = b.y + b.h / 2, R = v => Math.round(v);
+    const at = (dx, dy, sx, sy, ang, alpha) => frameFrom(base, (g, src) => {
+      const ax = mid, ay = sy !== 1 ? foot : cy;
+      g.globalAlpha = alpha == null ? 1 : alpha;
+      g.translate(R(ax + dx), R(ay + dy)); if (ang) g.rotate(ang * Math.PI / 180); g.scale(sx, sy); g.translate(-ax, -ay);
+      g.drawImage(src, 0, 0);
+    });
+    const up = Math.max(2, R(b.h * 0.25));
+    if (kind === 'bounce') [[0, 1.12, 0.85], [-up * 0.55, 0.95, 1.08], [-up, 1, 1], [-up * 0.55, 0.95, 1.08], [0, 1, 1], [0, 1.12, 0.85]].forEach(([y, sx, sy]) => out.push(at(0, y, sx, sy)));
+    else if (kind === 'walk') [[0, 1, 1], [-1, 1, 1.03], [0, 1, 1], [1, 1, 0.97]].forEach(([y, sx, sy]) => out.push(at(0, R(y * Math.max(1, b.h / 16)), sx, sy)));
+    else if (kind === 'float') for (let i = 0; i < 8; i++) out.push(at(0, R(Math.sin(i / 8 * Math.PI * 2) * Math.max(1, b.h * 0.08)), 1, 1));
+    else if (kind === 'wobble') for (let i = 0; i < 8; i++) out.push(at(0, 0, 1, 1, Math.sin(i / 8 * Math.PI * 2) * 12));
+    else if (kind === 'spin') for (let i = 0; i < 8; i++) out.push(at(0, 0, 1, 1, i * 45));
+    else if (kind === 'pulse') for (let i = 0; i < 6; i++) { const k = 1 + Math.sin(i / 6 * Math.PI * 2) * 0.1; out.push(at(0, 0, k, k)); }
+    else if (kind === 'shake') [[0, 0], [-1, 0], [1, -1], [0, 1], [1, 0], [-1, 1]].forEach(([x, y]) => out.push(at(x * Math.max(1, R(b.w / 24)), y, 1, 1)));
+    else if (kind === 'blink') [1, 0.75, 0.45, 0.2, 0.45, 0.75].forEach(a => out.push(at(0, 0, 1, 1, 0, a)));
+    else if (kind === 'flash') { out.push(copy(base)); const w = copy(base); for (let i = 0; i < w.data.length; i += 4) if (w.data[i + 3]) { w.data[i] = w.data[i + 1] = w.data[i + 2] = 255; } out.push(w, copy(base), copy(w)); }
+    else if (kind === 'squish') [[1, 1], [1.15, 0.8], [1.25, 0.65], [1.1, 0.85], [0.95, 1.08], [1, 1]].forEach(([sx, sy]) => out.push(at(0, 0, sx, sy)));
+    doc.frames = out.slice(0, MAX_FRAMES); doc.cur = 0;
+    if (kind === 'spin' || kind === 'flash') doc.fps = 10; else if (kind === 'walk') doc.fps = 6; else doc.fps = 10;
+  }
+  // In-between: puts a blend of each two frames between them.
+  function blend(a, b) {
+    const o = blankImg(a.width, a.height);
+    for (let i = 0; i < o.data.length; i += 4) {
+      const aa = a.data[i + 3], ba = b.data[i + 3], ta = (aa + ba) / 2;
+      if (!ta) continue;
+      for (let k = 0; k < 3; k++) o.data[i + k] = Math.round((a.data[i + k] * aa + b.data[i + k] * ba) / (aa + ba));
+      o.data[i + 3] = Math.round(ta);
+    }
+    return o;
   }
 
   // ---------- bringing pictures in ----------
@@ -613,14 +829,14 @@
         h('button', { class: 'btn sm alt', onclick: () => { crop = null; renderToolbar(); draw(); } }, 'Cancel')));
     }
   }
-  function setTool(k) { commitAdjust(); tool = k; if (k !== 'crop') crop = null; renderToolbar(); renderSide(); draw(); }
+  function setTool(k) { commitAdjust(); if (k !== 'select') dropSel(); tool = k; if (k !== 'crop') crop = null; renderToolbar(); renderSide(); draw(); }
 
   function renderFrames() {
     const f = els.frames; f.innerHTML = '';
     doc.frames.forEach((fr, i) => {
       const c = dataToCanvas(fr), t = h('canvas', { width: 56, height: 56 }), g = t.getContext('2d'), k = Math.min(52 / doc.w, 52 / doc.h);
       g.imageSmoothingEnabled = doc.smooth; g.drawImage(c, (56 - doc.w * k) / 2, (56 - doc.h * k) / 2, doc.w * k, doc.h * k);
-      f.append(h('button', { class: 'frame' + (i === doc.cur ? ' on' : ''), title: 'Frame ' + (i + 1), onclick: () => { commitAdjust(); doc.cur = i; renderFrames(); draw(); } }, t, h('small', null, i + 1)));
+      f.append(h('button', { class: 'frame' + (i === doc.cur ? ' on' : ''), title: 'Frame ' + (i + 1), onclick: () => { commitAdjust(); dropSel(); doc.cur = i; renderFrames(); draw(); if (tool === 'select') renderSide(); } }, t, h('small', null, i + 1)));
     });
     const can = doc.frames.length < MAX_FRAMES;
     f.append(h('div', { class: 'frame-btns' },
@@ -629,7 +845,8 @@
       h('button', { class: 'btn xs alt', disabled: doc.cur === 0, title: 'Move frame left', onclick: () => { pushHist(); const [x] = doc.frames.splice(doc.cur, 1); doc.frames.splice(--doc.cur, 0, x); dirty(); renderAll(); } }, '◀'),
       h('button', { class: 'btn xs alt', disabled: doc.cur === doc.frames.length - 1, title: 'Move frame right', onclick: () => { pushHist(); const [x] = doc.frames.splice(doc.cur, 1); doc.frames.splice(++doc.cur, 0, x); dirty(); renderAll(); } }, '▶'),
       h('button', { class: 'btn xs bad', disabled: doc.frames.length < 2, title: 'Delete this frame', onclick: () => { pushHist(); doc.frames.splice(doc.cur, 1); doc.cur = Math.max(0, doc.cur - 1); dirty(); renderAll(); } }, '🗑'),
-      doc.frames.length > 1 ? h('label', { class: 'check', title: 'See the frame before, faintly, to help animate' }, h('input', { type: 'checkbox', checked: onion, onchange: e => { onion = e.target.checked; draw(); } }), 'See last frame') : null));
+      doc.frames.length > 1 ? h('label', { class: 'check', title: 'See the frame before, faintly, to help animate' }, h('input', { type: 'checkbox', checked: onion, onchange: e => { onion = e.target.checked; draw(); } }), 'See last frame') : null,
+      doc.frames.length > 1 ? h('label', { class: 'check', title: 'See the next frame, faintly in blue' }, h('input', { type: 'checkbox', checked: onionNext, onchange: e => { onionNext = e.target.checked; draw(); } }), 'See next frame') : null));
   }
 
   function section(title, ...kids) { return h('div', { class: 'art-sec' }, h('h3', null, title), ...kids); }
@@ -641,13 +858,33 @@
     s.append(section('🎨 Colour',
       h('div', { class: 'row' }, h('span', { class: 'swatch big', style: { background: colour } }), colourInput, h('code', null, colour)),
       h('div', { class: 'palette' }, PALETTE.map(c => h('button', { class: c === colour ? 'on' : '', style: { background: c }, title: c, onclick: () => setColour(c) }))),
-      recent.length ? h('div', { class: 'palette recent', title: 'Colours you used' }, recent.map(c => h('button', { class: c === colour ? 'on' : '', style: { background: c }, title: c, onclick: () => setColour(c) }))) : null));
+      recent.length ? h('div', { class: 'palette recent', title: 'Colours you used' }, recent.map(c => h('button', { class: c === colour ? 'on' : '', style: { background: c }, title: c, onclick: () => setColour(c) }))) : null,
+      h('div', { class: 'row', style: { marginTop: '6px', alignItems: 'center', gap: '6px' } }, h('span', { class: 'hint', style: { margin: 0 } }, 'Colour 2 (gradients):'),
+        h('input', { type: 'color', value: colour2, oninput: e => { colour2 = e.target.value; } }),
+        h('button', { class: 'btn xs alt', title: 'Swap colour 1 and colour 2', onclick: () => { const t = colour; colour = colour2; colour2 = t; renderSide(); } }, '⇄ Swap'))));
     // tool options
     const opts = [];
-    if (['pen', 'eraser', 'line', 'rect', 'ellipse'].includes(tool)) opts.push(h('label', { class: 'field' }, h('span', null, 'Brush size: ' + size), h('input', { type: 'range', min: 1, max: 16, value: size, oninput: e => { size = Number(e.target.value); e.target.previousSibling.textContent = 'Brush size: ' + size; } })));
-    if (['pen', 'eraser', 'line', 'rect', 'ellipse', 'fill'].includes(tool)) opts.push(h('label', { class: 'check' }, h('input', { type: 'checkbox', checked: mirror, onchange: e => { mirror = e.target.checked; draw(); } }), '🪞 Mirror (draw both sides at once)'));
-    if (['rect', 'ellipse'].includes(tool)) opts.push(h('label', { class: 'check' }, h('input', { type: 'checkbox', checked: filled, onchange: e => { filled = e.target.checked; } }), 'Filled in'));
-    if (['fill', 'magic'].includes(tool)) opts.push(tolField());
+    if (BRUSHES.includes(tool) || tool === 'text') { const lab = tool === 'text' ? 'Letter size: ' : 'Brush size: '; opts.push(h('label', { class: 'field' }, h('span', null, lab + size), h('input', { type: 'range', min: 1, max: 16, value: size, oninput: e => { size = Number(e.target.value); e.target.previousSibling.textContent = lab + size; } }))); }
+    if (tool === 'shape') opts.push(h('div', { class: 'chips' }, SHAPES.map(([k, l]) => h('button', { class: 'btn xs ' + (shape === k ? 'go' : 'alt'), onclick: () => { shape = k; renderSide(); } }, l))));
+    if (MIRRORS.includes(tool)) opts.push(h('label', { class: 'field' }, h('span', null, '🪞 Mirror'), h('select', { onchange: e => { mirror = e.target.value; draw(); } },
+      [['', 'Off'], ['x', '↔ Left and right'], ['y', '↕ Top and bottom'], ['xy', '✣ All four corners']].map(([v, l]) => h('option', { value: v, selected: mirror === v }, l)))));
+    if (['rect', 'ellipse', 'shape'].includes(tool)) opts.push(h('label', { class: 'check' }, h('input', { type: 'checkbox', checked: filled, onchange: e => { filled = e.target.checked; } }), 'Filled in'));
+    if (['fill', 'magic', 'gradient'].includes(tool)) opts.push(tolField());
+    if (tool === 'spray') opts.push(h('label', { class: 'field' }, h('span', null, 'How thick'), h('input', { type: 'range', min: 5, max: 100, value: spray, oninput: e => { spray = Number(e.target.value); } })));
+    if (tool === 'shade') opts.push(h('div', { class: 'row' }, h('button', { class: 'btn sm ' + (!shadeDark ? 'go' : 'alt'), onclick: () => { shadeDark = false; renderSide(); } }, '☀️ Lighter'), h('button', { class: 'btn sm ' + (shadeDark ? 'go' : 'alt'), onclick: () => { shadeDark = true; renderSide(); } }, '🌙 Darker')),
+      h('p', { class: 'hint' }, 'Rub over your drawing to add light and shadow. It keeps the colour, just lighter or darker.'));
+    if (tool === 'dither') opts.push(h('p', { class: 'hint' }, 'Paints every other pixel, like a checkerboard. Great for soft shading in pixel art.'));
+    if (tool === 'gradient') opts.push(h('p', { class: 'hint' }, 'Drag across an area: it fills from colour 1 to colour 2 (set colour 2 above).'));
+    if (tool === 'shape') opts.push(h('p', { class: 'hint' }, 'Drag a box to draw the shape.'));
+    if (tool === 'text') opts.push(h('p', { class: 'hint' }, 'Click where the words should start.'));
+    if (tool === 'select') opts.push(h('p', { class: 'hint' }, 'Drag a box around a part. Then drag inside the box to move it. Copy it to put it on another frame.'),
+      h('div', { class: 'grid2' },
+        h('button', { class: 'btn sm alt', disabled: !sel, onclick: () => selCopy(false) }, '⧉ Copy (Ctrl+C)'),
+        h('button', { class: 'btn sm alt', disabled: !sel, onclick: () => selCopy(true) }, '✂️ Cut (Ctrl+X)'),
+        h('button', { class: 'btn sm alt', disabled: !clip, onclick: selPaste }, '📋 Paste (Ctrl+V)'),
+        h('button', { class: 'btn sm alt', disabled: !sel, onclick: () => selFlip() }, '↔ Flip the part'),
+        h('button', { class: 'btn sm bad', disabled: !sel, onclick: selDelete }, '🗑 Delete the part'),
+        h('button', { class: 'btn sm go', disabled: !sel, onclick: () => { dropSel(); draw(); renderSide(); } }, '✓ Done')));
     if (tool === 'magic') opts.push(h('label', { class: 'check' }, h('input', { type: 'checkbox', checked: everywhere, onchange: e => { everywhere = e.target.checked; } }), 'Erase that colour everywhere (not just the touching part)'));
     if (tool === 'move') opts.push(h('p', { class: 'hint' }, 'Drag to slide the picture around.'));
     if (tool === 'crop') opts.push(h('p', { class: 'hint' }, 'Drag a box over the part you want to keep, then press Crop to the box.'));
@@ -671,6 +908,16 @@
         h('button', { class: 'btn sm alt', onclick: () => run(() => outline(hex2rgba(colour))) }, '🖍️ Add outline'),
         h('button', { class: 'btn sm alt', onclick: () => run(() => eachPixel((r, g, b) => { const v = Math.round(r * 0.3 + g * 0.59 + b * 0.11); return [v, v, v]; })) }, '⚫ Black & white'),
         h('button', { class: 'btn sm alt', onclick: () => run(() => eachPixel((r, g, b) => [255 - r, 255 - g, 255 - b])) }, '🔄 Opposite colours'))),
+      section('🪄 Effects',
+        h('div', { class: 'grid2' },
+          h('button', { class: 'btn sm alt', title: 'A dark copy just behind and below', onclick: () => run(() => dropShadow([0, 0, 0], 1, 1)) }, '🌑 Drop shadow'),
+          h('button', { class: 'btn sm alt', title: 'A soft ring in your colour around it', onclick: () => run(() => glow(hex2rgba(colour))) }, '✨ Glow'),
+          h('button', { class: 'btn sm alt', title: 'Light from the top left, shadow on the bottom right', onclick: () => run(autoShade) }, '🌗 Auto shading'),
+          h('button', { class: 'btn sm alt', title: 'Little speckles, like stone, dirt or fur', onclick: () => run(() => noise(18)) }, '🧱 Texture'),
+          h('select', { title: 'Use only this many colours', onchange: e => { const n = Number(e.target.value); e.target.value = ''; if (n) run(() => reduceColours(targets(), n), 'Now it uses only ' + n + ' colours.'); } },
+            h('option', { value: '' }, '🎨 Fewer colours…'), [2, 3, 4, 6, 8, 12, 16].map(n => h('option', { value: n }, n + ' colours'))),
+          h('select', { title: 'Give it a colour style', onchange: e => { const k = e.target.value; e.target.value = ''; if (LOOKS[k]) run(() => toLook(LOOKS[k]), k + ' style. Press Undo to go back.'); } },
+            h('option', { value: '' }, '🖼️ Colour style…'), Object.keys(LOOKS).map(k => h('option', { value: k }, k))))),
       section('🌈 Change colours',
         slider('hue', 'Colour shift', -180, 180), slider('sat', 'Colourful', -100, 100), slider('bright', 'Brightness', -100, 100), slider('contrast', 'Contrast', -100, 100),
         applyRow,
@@ -693,7 +940,17 @@
         doc.frames.length > 1 ? h('div', { class: 'row' },
           h('button', { class: 'btn sm alt', onclick: e => { playing = !playing; e.target.textContent = playing ? '⏸ Pause' : '▶ Play'; } }, playing ? '⏸ Pause' : '▶ Play'),
           h('label', { class: 'field', style: { margin: 0 } }, h('span', null, 'Frames per second'), h('input', { type: 'number', min: 1, max: 30, value: doc.fps, onchange: e => { doc.fps = clamp(Number(e.target.value) || 8, 1, 30); dirty(); } })))
-          : h('p', { class: 'hint' }, 'One frame. To animate, press ⧉ Copy frame below the picture and change the copy a little.')));
+          : h('p', { class: 'hint' }, 'One frame. To animate, press ⧉ Copy frame below the picture and change the copy a little, or use a button below.'),
+        h('p', { class: 'hint', style: { margin: '8px 0 4px' } }, '🎬 Make it move (from the frame you are on):'),
+        h('div', { class: 'grid2' }, ANIMS.map(([k, l, tip]) => h('button', { class: 'btn sm alt', title: tip, onclick: () => { run(() => makeAnim(k), () => 'Made ' + doc.frames.length + ' frames. Press Undo to go back.'); zoom = fitZoom(); draw(); } }, l))),
+        doc.frames.length > 1 ? h('div', { class: 'grid2', style: { marginTop: '6px' } },
+          h('button', { class: 'btn sm alt', title: 'Play the frames backwards', onclick: () => run(() => { doc.frames.reverse(); doc.cur = doc.frames.length - 1 - doc.cur; }) }, '⏪ Reverse'),
+          h('button', { class: 'btn sm alt', title: 'Play forward then back (1 2 3 2)', disabled: doc.frames.length < 3 || doc.frames.length * 2 - 2 > MAX_FRAMES, onclick: () => run(() => { doc.frames = doc.frames.concat(doc.frames.slice(1, -1).reverse().map(copy)); }) }, '🔁 Ping-pong'),
+          h('button', { class: 'btn sm alt', title: 'Add a blended frame between each two frames, for smoother movement', disabled: doc.frames.length * 2 > MAX_FRAMES, onclick: () => run(() => { const o = []; doc.frames.forEach((f, i) => { o.push(f); if (i < doc.frames.length - 1) o.push(blend(f, doc.frames[i + 1])); }); doc.frames = o; doc.cur = Math.min(doc.cur * 2, o.length - 1); }) }, '➗ In-between'),
+          h('button', { class: 'btn sm alt', title: 'Put this frame\'s drawing on every frame', onclick: () => run(() => { const c0 = cur(); doc.frames = doc.frames.map(() => copy(c0)); }) }, '📑 Same on all')) : null),
+      host.canAskClaude && host.canAskClaude() ? section('🤖 Claude (teacher only)',
+        h('p', { class: 'hint', style: { margin: '0 0 6px' } }, 'Ask Claude to fix or improve this drawing or animation: clean it up, add frames, change a pose, make it smoother…'),
+        h('button', { class: 'btn sm go wide', onclick: () => claudeArt() }, '🤖 Ask Claude to fix this picture')) : null);
   }
   function tolField() {
     return h('label', { class: 'field slider' }, h('span', { class: 'tol-label' }, 'Tolerance (how close a colour must be): ' + tol),
@@ -705,7 +962,7 @@
   }
   function setColour(c, keepSide) {
     colour = c;
-    if (tool === 'eraser' || tool === 'magic' || tool === 'picker' || tool === 'move' || tool === 'crop') tool = 'pen';
+    if (['eraser', 'magic', 'picker', 'move', 'crop', 'select'].includes(tool)) { dropSel(); tool = 'pen'; }
     if (keepSide) { const sw = els.side.querySelector('.swatch.big'); if (sw) sw.style.background = c; return; }
     renderToolbar(); renderSide();
   }
@@ -748,6 +1005,10 @@
     tmp.width = doc.w; tmp.height = doc.h;
     const tg = tmp.getContext('2d');
     if (onion && doc.cur > 0) { tg.putImageData(doc.frames[doc.cur - 1], 0, 0); g.globalAlpha = 0.25; g.drawImage(tmp, 0, 0, w, hh); g.globalAlpha = 1; }
+    if (onionNext && doc.cur < doc.frames.length - 1) {
+      tg.putImageData(doc.frames[doc.cur + 1], 0, 0); tg.globalCompositeOperation = 'source-atop'; tg.fillStyle = 'rgba(60,120,255,.55)'; tg.fillRect(0, 0, doc.w, doc.h); tg.globalCompositeOperation = 'source-over';
+      g.globalAlpha = 0.25; g.drawImage(tmp, 0, 0, w, hh); g.globalAlpha = 1;
+    }
     tg.putImageData(cur(), 0, 0);
     g.drawImage(tmp, 0, 0, w, hh);
     if (grid && zoom >= 6) {
@@ -756,8 +1017,15 @@
       for (let y = 1; y < doc.h; y++) { g.moveTo(0, y * zoom + 0.5); g.lineTo(w, y * zoom + 0.5); }
       g.stroke();
     }
-    if (mirror && ['pen', 'eraser', 'line', 'rect', 'ellipse', 'fill'].includes(tool)) {
-      g.strokeStyle = 'rgba(255,61,245,.7)'; g.setLineDash([6, 4]); g.beginPath(); g.moveTo(w / 2, 0); g.lineTo(w / 2, hh); g.stroke(); g.setLineDash([]);
+    if (mirror && MIRRORS.includes(tool)) {
+      g.strokeStyle = 'rgba(255,61,245,.7)'; g.setLineDash([6, 4]); g.beginPath();
+      if (mirror.includes('x')) { g.moveTo(w / 2, 0); g.lineTo(w / 2, hh); }
+      if (mirror.includes('y')) { g.moveTo(0, hh / 2); g.lineTo(w, hh / 2); }
+      g.stroke(); g.setLineDash([]);
+    }
+    if (sel && sel.w && sel.h) {
+      g.lineWidth = 2; g.strokeStyle = '#fff'; g.strokeRect(sel.x * zoom + 1, sel.y * zoom + 1, sel.w * zoom - 2, sel.h * zoom - 2);
+      g.strokeStyle = '#ff3df5'; g.setLineDash([6, 4]); g.lineDashOffset = -(performance.now() / 60 | 0); g.strokeRect(sel.x * zoom + 1, sel.y * zoom + 1, sel.w * zoom - 2, sel.h * zoom - 2); g.setLineDash([]);
     }
     if (crop && crop.w && crop.h) {
       g.fillStyle = 'rgba(10,10,40,.45)';
@@ -783,6 +1051,59 @@
     return { x: Math.floor((e.clientX - r.left) / r.width * doc.w), y: Math.floor((e.clientY - r.top) / r.height * doc.h) };
   }
   const inside = p => p.x >= 0 && p.y >= 0 && p.x < doc.w && p.y < doc.h;
+  // ---------- selection ----------
+  function region(img, r) { return dataToCanvas(img).getContext('2d').getImageData(r.x, r.y, r.w, r.h); }
+  function clearRect(img, r) { for (let y = r.y; y < r.y + r.h; y++) for (let x = r.x; x < r.x + r.w; x++) setPx(img, x, y, [0, 0, 0, 0]); }
+  function pasteOver(base, part, x0, y0) {
+    const out = copy(base);
+    for (let y = 0; y < part.height; y++) for (let x = 0; x < part.width; x++) { const p = px(part, x, y); if (p[3] > 0) setPx(out, x0 + x, y0 + y, p); }
+    return out;
+  }
+  function lift() {
+    if (!sel || sel.img) return;
+    pushHist();
+    sel.img = region(cur(), sel); clearRect(cur(), sel); sel.base = copy(cur());
+    doc.frames[doc.cur] = pasteOver(sel.base, sel.img, sel.x, sel.y);
+  }
+  function dropSel() { sel = null; }
+  function selCopy(cut) {
+    if (!sel) return;
+    clip = sel.img ? copy(sel.img) : region(cur(), sel);
+    if (cut) { pushHist(); if (sel.img) doc.frames[doc.cur] = sel.base; else clearRect(cur(), sel); sel = null; dirty(); renderFrames(); }
+    host.toast(cut ? 'Cut. Press 📋 Paste to put it somewhere (even on another frame).' : 'Copied. Go to any frame and press 📋 Paste.');
+    draw(); renderSide();
+  }
+  function selPaste() {
+    if (!clip) return;
+    if (tool !== 'select') { tool = 'select'; renderToolbar(); }
+    pushHist();
+    const x = sel ? clamp(sel.x, 0, Math.max(0, doc.w - clip.width)) : 0, y = sel ? clamp(sel.y, 0, Math.max(0, doc.h - clip.height)) : 0;
+    sel = { x, y, w: clip.width, h: clip.height, img: copy(clip), base: copy(cur()) };
+    doc.frames[doc.cur] = pasteOver(sel.base, sel.img, x, y);
+    dirty(); draw(); renderFrames(); renderSide();
+    host.toast('Pasted. Drag it where you want it, then press ✓ Done.');
+  }
+  function selFlip() {
+    if (!sel) return;
+    lift();
+    const o = blankImg(sel.img.width, sel.img.height);
+    for (let y = 0; y < o.height; y++) for (let x = 0; x < o.width; x++) setPx(o, o.width - 1 - x, y, px(sel.img, x, y));
+    sel.img = o; doc.frames[doc.cur] = pasteOver(sel.base, sel.img, sel.x, sel.y);
+    dirty(); draw(); renderFrames();
+  }
+  function selDelete() {
+    if (!sel) return;
+    pushHist();
+    if (sel.img) doc.frames[doc.cur] = sel.base; else clearRect(cur(), sel);
+    sel = null; dirty(); draw(); renderFrames(); renderSide();
+  }
+  function wordsDialog(p) {
+    const inp = h('input', { type: 'text', maxlength: 40, style: { width: '100%' }, placeholder: 'Like: GAME OVER' });
+    host.dialog('🔤 Words', h('div', null, inp, h('p', { class: 'hint' }, 'Letter size comes from the slider on the right. Small pictures fit only a few letters.')), [
+      { label: 'Cancel', cls: 'alt' },
+      { label: 'Add the words', cls: 'go', onclick: () => { const t = inp.value.trim(); if (!t) return; pushHist(); stampText(cur(), p.x, p.y, t, hex2rgba(colour)); useColour(); dirty(); renderAll(); } }], { narrow: true });
+    setTimeout(() => inp.focus(), 50);
+  }
   function onDown(e) {
     if (!doc || e.button > 0) return;
     const p = pt(e);
@@ -796,20 +1117,39 @@
     const c = tool === 'eraser' ? [0, 0, 0, 0] : hex2rgba(colour);
     if (tool === 'picker') { if (inside(p)) { const q = px(cur(), p.x, p.y); if (q[3] > 10) { colour = rgb2hex(q[0], q[1], q[2]); tool = 'pen'; renderToolbar(); renderSide(); } } return; }
     if (tool === 'crop') { drag = { tool, a: p }; crop = { x: clamp(p.x, 0, doc.w), y: clamp(p.y, 0, doc.h), w: 0, h: 0 }; return; }
-    if ((tool === 'fill' || tool === 'magic') && !inside(p)) return;
+    if (tool === 'select') {
+      if (sel && p.x >= sel.x && p.y >= sel.y && p.x < sel.x + sel.w && p.y < sel.y + sel.h) { lift(); drag = { tool: 'selmove', a: p, ox: sel.x, oy: sel.y }; }
+      else { sel = { x: clamp(p.x, 0, doc.w), y: clamp(p.y, 0, doc.h), w: 0, h: 0 }; drag = { tool, a: p }; }
+      draw(); return;
+    }
+    if (tool === 'text') { if (inside(p)) wordsDialog(p); return; }
+    if ((tool === 'fill' || tool === 'magic' || tool === 'gradient') && !inside(p)) return;
     pushHist();
-    if (tool === 'pen' || tool === 'eraser') { stamp(cur(), p.x, p.y, c); drag = { tool, last: p, c }; }
+    if (['pen', 'eraser', 'dither', 'shade'].includes(tool)) {
+      const cc = tool === 'dither' ? 'dither' : tool === 'shade' ? 'shade' : c;
+      drag = { tool, last: p, c: cc, rgb: hex2rgba(colour), done: new Set() };
+      stamp(cur(), p.x, p.y, cc);
+    }
+    else if (tool === 'spray') { sprayAt(cur(), p.x, p.y, c); drag = { tool, c }; }
     else if (tool === 'fill') { fillAt(cur(), p.x, p.y, c); }
     else if (tool === 'magic') { magicErase(p.x, p.y); }
     else { drag = { tool, a: p, base: copy(cur()), c }; }
-    if (tool !== 'eraser' && tool !== 'magic') useColour();
+    if (!['eraser', 'magic', 'shade'].includes(tool)) useColour();
     dirty(); draw();
     if (!drag) { renderFrames(); renderToolbar(); }
   }
   function onMove(e) {
     if (!drag || !doc) return;
     const p = pt(e), f = cur();
-    if (drag.tool === 'pen' || drag.tool === 'eraser') { line(f, drag.last.x, drag.last.y, p.x, p.y, drag.c); drag.last = p; }
+    if (['pen', 'eraser', 'dither', 'shade'].includes(drag.tool)) { line(f, drag.last.x, drag.last.y, p.x, p.y, drag.c); drag.last = p; }
+    else if (drag.tool === 'spray') sprayAt(f, p.x, p.y, drag.c);
+    else if (drag.tool === 'select') {
+      const x0 = clamp(Math.min(drag.a.x, p.x), 0, doc.w), y0 = clamp(Math.min(drag.a.y, p.y), 0, doc.h);
+      sel = { x: x0, y: y0, w: clamp(Math.max(drag.a.x, p.x) + 1, 0, doc.w) - x0, h: clamp(Math.max(drag.a.y, p.y) + 1, 0, doc.h) - y0 };
+    } else if (drag.tool === 'selmove') {
+      sel.x = drag.ox + p.x - drag.a.x; sel.y = drag.oy + p.y - drag.a.y;
+      doc.frames[doc.cur] = pasteOver(sel.base, sel.img, sel.x, sel.y);
+    }
     else if (drag.tool === 'crop') {
       const x0 = clamp(Math.min(drag.a.x, p.x), 0, doc.w), y0 = clamp(Math.min(drag.a.y, p.y), 0, doc.h);
       const x1 = clamp(Math.max(drag.a.x, p.x) + 1, 0, doc.w), y1 = clamp(Math.max(drag.a.y, p.y) + 1, 0, doc.h);
@@ -823,6 +1163,8 @@
       if (drag.tool === 'line') line(img, drag.a.x, drag.a.y, p.x, p.y, drag.c);
       if (drag.tool === 'rect') box(img, drag.a, p, drag.c);
       if (drag.tool === 'ellipse') ellipse(img, drag.a, p, drag.c);
+      if (drag.tool === 'shape') drawShape(img, shape, drag.a, p, drag.c);
+      if (drag.tool === 'gradient') gradientFill(img, drag.a, p, drag.base);
       doc.frames[doc.cur] = img;
     }
     draw();
@@ -831,6 +1173,8 @@
     if (!drag) return;
     const t = drag.tool; drag = null;
     if (t === 'crop') { if (!crop || crop.w < 1 || crop.h < 1) crop = null; renderToolbar(); draw(); return; }
+    if (t === 'select') { if (!sel || sel.w < 1 || sel.h < 1) sel = null; renderSide(); draw(); return; }
+    if (t === 'selmove') dirty();
     renderFrames(); renderToolbar();
   }
 
@@ -841,6 +1185,11 @@
     if (mod && k === 'z' && !e.shiftKey) { back(hist, fut); return true; }
     if (mod && (k === 'y' || (k === 'z' && e.shiftKey))) { back(fut, hist); return true; }
     if (mod && k === 's') { saveDoc(); return true; }
+    if (mod && k === 'c' && sel) { selCopy(false); return true; }
+    if (mod && k === 'x' && sel) { selCopy(true); return true; }
+    if (mod && k === 'v' && clip && tool === 'select') { selPaste(); return true; }
+    if (e.key === 'Escape' && sel) { dropSel(); draw(); renderSide(); return true; }
+    if ((e.key === 'Delete' || e.key === 'Backspace') && sel) { selDelete(); return true; }
     if (mod) return false;
     const t = TOOLS.find(x => x[3].toLowerCase() === k);
     if (t) { setTool(t[0]); return true; }
@@ -850,6 +1199,106 @@
     return false;
   }
 
+  // ---------- Claude (teacher only) ----------
+  const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+  // The picture as palette letters, the way Claude reads it ("." = see-through).
+  function artForClaude() {
+    let frames = doc.frames.map(copy);
+    const count = () => { const set = new Set(); frames.forEach(f => { for (let i = 0; i < f.data.length; i += 4) if (f.data[i + 3] >= 128) set.add(rgb2hex(f.data[i], f.data[i + 1], f.data[i + 2])); }); return set; };
+    let cols = count();
+    if (cols.size > LETTERS.length) { reduceColours(frames, 48); cols = count(); }
+    const palette = {}, letterOf = {};
+    [...cols].forEach((c, i) => { palette[LETTERS[i]] = c; letterOf[c] = LETTERS[i]; });
+    const grids = frames.map(f => {
+      const rows = [];
+      for (let y = 0; y < f.height; y++) {
+        let r = '';
+        for (let x = 0; x < f.width; x++) { const p = px(f, x, y); r += p[3] >= 128 ? letterOf[rgb2hex(p[0], p[1], p[2])] : '.'; }
+        rows.push(r);
+      }
+      return rows;
+    });
+    // All frames side by side, enlarged, on a checkerboard, for Claude to look at.
+    const n = frames.length, k = Math.max(1, Math.min(Math.floor(256 / Math.max(doc.w, doc.h)), Math.floor(1800 / (n * (doc.w + 2))))), gap = 6;
+    const c = h('canvas', { width: n * doc.w * k + (n - 1) * gap, height: doc.h * k }), g = c.getContext('2d');
+    g.fillStyle = '#444'; g.fillRect(0, 0, c.width, c.height);
+    frames.forEach((f, i) => {
+      const ox = i * (doc.w * k + gap), cs = Math.max(4, k * 2);
+      for (let y = 0; y < doc.h * k; y += cs) for (let x = 0; x < doc.w * k; x += cs) { g.fillStyle = ((x + y) / cs) % 2 ? '#d8d8d8' : '#f4f4f4'; g.fillRect(ox + x, y, Math.min(cs, doc.w * k - x), Math.min(cs, doc.h * k - y)); }
+      g.imageSmoothingEnabled = false; g.drawImage(dataToCanvas(f), ox, 0, doc.w * k, doc.h * k);
+    });
+    return { art: { name: doc.name, w: doc.w, h: doc.h, fps: doc.fps, palette, frames: grids }, sheet: c.toDataURL('image/png') };
+  }
+  function artFromClaude(a) {
+    const cols = {};
+    Object.keys(a.palette).forEach(k => { cols[k] = hex2rgba(a.palette[k]); });
+    return a.frames.map(rows => {
+      const d = blankImg(a.w, a.h);
+      rows.forEach((r, y) => { for (let x = 0; x < a.w; x++) { const ch = r[x]; if (ch && ch !== '.' && cols[ch]) setPx(d, x, y, cols[ch]); } });
+      return d;
+    });
+  }
+  function claudeArt(prefill) {
+    if (!doc || !host.canAskClaude || !host.canAskClaude()) return;
+    commitAdjust(); dropSel();
+    if (doc.w > 64 || doc.h > 64 || doc.frames.length > 16) {
+      host.alert('Claude can fix pictures up to 64 × 64 pixels with up to 16 frames. This one is ' + doc.w + ' × ' + doc.h + ' with ' + doc.frames.length + ' frame' + (doc.frames.length > 1 ? 's' : '') + '. Try 📏 Resize or 🟪 Make it pixel art first (you can make it bigger again after).');
+      return;
+    }
+    let dlg;
+    const box = h('div');
+    const ta = h('textarea', { rows: 4, style: { width: '100%' }, placeholder: 'Like: Clean up the stray pixels and add a dark outline.\nOr: Make the walk smoother with 4 frames.\nOr: Give the knight a red cape and shading.' });
+    ta.value = prefill || '';
+    const ideas = ['Clean up stray pixels and give it a neat dark outline.', 'Add shading: light from the top left, darker on the bottom right.', 'Make the animation smoother and stop it jittering.', 'Make a 4-frame walk animation from this drawing.', 'Make it look more detailed but keep the same colours.'];
+    const model = h('select', null, h('option', { value: 'opus' }, 'Opus (best)'));
+    const info = h('p', { class: 'hint' }, 'Checking Claude…');
+    const go = h('button', { class: 'btn go' }, '🤖 Ask Claude to do it');
+    const drawBox = () => {
+      box.innerHTML = '';
+      box.append(h('p', { class: 'hint' }, 'Tell Claude what to fix or change in "' + doc.name + '" (' + doc.w + ' × ' + doc.h + ', ' + doc.frames.length + ' frame' + (doc.frames.length > 1 ? 's' : '') + '). It changes the picture here; then you can keep it or press Undo.'),
+        ta, h('div', { class: 'chips' }, ideas.map(t => h('button', { class: 'btn xs alt', onclick: () => { ta.value = t; } }, t))),
+        h('div', { class: 'row', style: { gap: '8px', alignItems: 'center', marginTop: '6px', flexWrap: 'wrap' } }, h('label', null, 'Claude model ', model), go), info);
+    };
+    host.api('/api/admin/ai').then(st => {
+      model.innerHTML = ''; st.models.forEach(m => model.append(h('option', { value: m.key }, m.label)));
+      if (!st.ready) { info.textContent = '⚠ Claude needs your Claude API key first: Teacher Dashboard ▸ ⚙️ Class settings.'; go.disabled = true; return; }
+      info.textContent = (st.test_mode ? 'Test mode (no real Claude). ' : '') + 'Used this month: $' + st.spent.toFixed(2) + (st.cap ? ' of your $' + st.cap.toFixed(2) + ' limit' : '') + '. A picture fix usually costs a few cents.';
+    }).catch(e => { info.textContent = '⚠ ' + e.message; });
+    go.addEventListener('click', async () => {
+      const request = ta.value.trim();
+      if (!request) { ta.focus(); return; }
+      const sent = artForClaude(), d0 = doc;
+      box.innerHTML = '';
+      const status = h('p', { style: { fontWeight: '700' } }, '🤖 Claude is looking at the picture…');
+      box.append(h('div', { class: 'bubble me', style: { maxWidth: '100%' } }, request), status, h('p', { class: 'hint' }, 'This usually takes 20 seconds to a couple of minutes. You can keep this open.'));
+      try {
+        const last = await host.stream('/api/admin/ai/art', { request, model: model.value, art: sent.art, sheet: sent.sheet, game_id: host.gameId() }, ev => {
+          if (ev.progress) status.textContent = '🎨 Claude is drawing… (' + ev.progress.toLocaleString() + ' letters so far)';
+        });
+        if (!last || last.error || !last.done) throw new Error((last && last.error) || 'Claude did not finish. Try again.');
+        if (doc !== d0) throw new Error('You opened a different picture, so Claude\'s picture was not used.');
+        box.innerHTML = '';
+        box.append(h('div', { class: 'bubble me', style: { maxWidth: '100%' } }, request),
+          h('div', { class: 'bubble them', style: { maxWidth: '100%' } }, h('span', { class: 'tag' }, '🤖 Claude'), h('div', null, last.note || 'Done.')));
+        if (last.art) {
+          pushHist();
+          doc.frames = artFromClaude(last.art); doc.w = last.art.w; doc.h = last.art.h; doc.fps = last.art.fps || doc.fps; doc.cur = Math.min(doc.cur, doc.frames.length - 1);
+          dirty(); zoom = fitZoom(); renderAll();
+          box.append(h('p', { class: 'hint' }, '✓ The picture changed (' + doc.w + ' × ' + doc.h + ', ' + doc.frames.length + ' frame' + (doc.frames.length > 1 ? 's' : '') + '). Cost about $' + (last.cost || 0).toFixed(3) + '. Press 💾 Save to keep it.'),
+            h('div', { class: 'row', style: { gap: '8px', flexWrap: 'wrap' } },
+              h('button', { class: 'btn go', onclick: () => { dlg.close(); saveDoc(); } }, '💾 Keep and save'),
+              h('button', { class: 'btn alt', onclick: () => { back(hist, fut); dlg.close(); host.toast('Claude\'s change was taken back.'); } }, '↶ Undo Claude\'s change'),
+              h('button', { class: 'btn alt', onclick: () => { dlg.close(); claudeArt(); } }, '🤖 Ask for another change')));
+        } else box.append(h('p', { class: 'hint' }, 'The picture was not changed. Cost about $' + (last.cost || 0).toFixed(3) + '.'), h('button', { class: 'btn alt', onclick: () => { dlg.close(); claudeArt(request); } }, 'Try again'));
+      } catch (e) {
+        box.innerHTML = '';
+        box.append(h('p', { style: { color: '#c0263f', fontWeight: '700' } }, '⚠ ' + e.message), h('button', { class: 'btn alt', onclick: drawBox }, 'Try again'));
+      }
+    });
+    drawBox();
+    dlg = host.dialog('🤖 Ask Claude to fix this picture', box, [], { wide: true });
+  }
+
   window.GS_ARTSTUDIO = {
     mount, show, hide, refresh, key, importFiles,
     openArt: (id, opts) => openArt(id, opts),
@@ -857,5 +1306,6 @@
     newDrawing: opts => newDrawingDialog(opts),
     get doc() { return doc; },
     save: () => saveDoc(),
+    askClaude: p => claudeArt(p),
   };
 })();

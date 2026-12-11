@@ -377,6 +377,21 @@
       }
     }
 
+    function explode(n) {
+      if (n.dead) return;
+      const s = n.t._p.bomb, range = Number(s.range) || 110, c = center(n);
+      n.dead = true;
+      burst('explosion', c.x, c.y, 30); sfx('boom'); shakeT = Math.max(shakeT, 0.35);
+      inst.forEach(o => {
+        if (o === n || o.dead || o.hidden) return;
+        const oc = center(o);
+        if (Math.hypot(oc.x - c.x, oc.y - c.y) > range + Math.min(o.w, o.h) / 2) return;
+        if (o.t._p.bomb) { o.st.bt = 1e9; return; }
+        if (s.breaks !== false && o.t._p.breakable) { o.dead = true; burst('smoke', oc.x, oc.y, 8); return; }
+        if (o.t._p.health) hurtInst(o, Number(s.damage) || 1, n, true);
+        else if (o.t._player) hurtInst(o, 1, n, false);
+      });
+    }
     const api = {
       rule(num, cond, act) {
         curRule = num; pick = {};
@@ -536,6 +551,7 @@
         n.vx = Math.cos(ang * Math.PI / 180) * sp; n.vy = Math.sin(ang * Math.PI / 180) * sp;
       }
       if (P.spaceship) n.angle = 0;
+      if (P.ambush) { n.hidden = true; n.st.ambush = true; }
       inst.push(n);
       return n;
     }
@@ -568,7 +584,7 @@
     }
 
     // ---------- movement ----------
-    let solids = [], plats = [];
+    let solids = [], plats = [], waters = [], darkC = null;
     function pointBlocked(px, py) {
       for (const s of solids) if (px >= s.x && px <= s.x + s.w && py >= s.y && py <= s.y + s.h) return true;
       for (const p of plats) if (px >= p.x && px <= p.x + p.w && py >= p.y && py <= p.y + 6) return true;
@@ -634,7 +650,7 @@
     }
 
     function runLike(n, s, dt, auto) {
-      const sp = Number(s.speed) || 260, grav = Number(s.gravity) || 1500, jumpP = Number(s.jump) || 560;
+      const sp = (Number(s.speed) || 260) * (n.st.boostT > 0 ? n.st.boostK || 1.8 : 1), grav = Number(s.gravity) || 1500, jumpP = Number(s.jump) || 560;
       const ice = n.groundOn && n.groundOn.t._p.slippery;
       let dir = auto ? 1 : (keyDown('Right', 'D') ? 1 : 0) - (keyDown('Left', 'A') ? 1 : 0);
       if (n.st.wallLock > 0) { n.st.wallLock -= dt; dir = 0; }
@@ -654,6 +670,16 @@
         return;
       }
       n.st.climb = false;
+      if (n.st.inWater) {
+        // Swimming: sink slowly, every jump press swims up a bit.
+        const wp = n.st.inWater.t._p.water, sink = Number(wp.sink) || 120;
+        if (keyHit('Up', 'W', 'Space') || (auto && mouse.clicked)) { n.vy = -(Number(wp.swim) || 300); n.st.jumped = true; burst('bubbles', center(n).x, center(n).y, 3); }
+        n.vy = Math.min(n.vy + grav * 0.3 * dt, sink);
+        n.vx *= 0.97;
+        moveCollide(n, n.vx * 0.7 * dt, n.vy * dt);
+        n.st.air = 0; n.st.coyote = 0.1;
+        return;
+      }
       if (n.ground) n.st.air = 0;
       n.st.coyote = n.ground ? 0.1 : (n.st.coyote || 0) - dt;
       const jumpKey = auto ? keyHit('Up', 'W', 'Space') || mouse.clicked : keyHit('Up', 'W', 'Space');
@@ -663,6 +689,7 @@
       else if (jumpKey && !n.ground && n.st.coyote <= 0 && (n.st.air || 0) < (Number(s.extraJumps) || 0)) { n.st.air = (n.st.air || 0) + 1; n.vy = -jumpP * 0.9; n.st.buf = 0; n.st.jumped = true; burst('dust', center(n).x, n.y + n.h, 6); }
       if (!keyDown('Up', 'W', 'Space') && !(auto && mouse.down) && n.vy < 0) n.vy += grav * dt * 1.2;
       n.vy = Math.min(n.vy + grav * dt, 1100);
+      if (n.t._p.glide && !n.ground && n.vy > 0 && (keyDown('Up', 'W', 'Space') || (auto && mouse.down))) { n.vy = Math.min(n.vy, Number(n.t._p.glide.fall) || 90); n.st.gliding = true; } else n.st.gliding = false;
       if (n.st.dashT > 0) { n.vy = 0; }
       const r = moveCollide(n, n.vx * dt, n.vy * dt);
       n.st.wallT = (n.st.wallT || 0) - dt;
@@ -673,7 +700,16 @@
     function movePowers(n, dt) {
       const P = n.t._p;
       if (n.safeT > 0) n.safeT -= dt;
-      if (n.st.launched && !P.mover) {
+      if (n.st.ambush) {
+        const b = nearest(n, P.ambush._target);
+        if (!b || b.d > (Number(P.ambush.range) || 150)) return;
+        n.st.ambush = false; n.hidden = false; n.st.squash = 0.15;
+        if (P.ambush.sound) sfx(P.ambush.sound, project);
+        burst('smoke', center(n).x, center(n).y, 10);
+      }
+      n.st.inWater = waters.length ? waters.find(w => w !== n && overlap(n, w)) || null : null;
+      if (n.st.boostT > 0) { n.st.boostT -= dt; if (Math.random() < 0.3) burst('stars', center(n).x, center(n).y, 1); }
+      if (n.st.launched && !P.mover && !P.homing && !P.zigzag) {
         n.x += n.vx * dt; n.y += n.vy * dt;
         if (n.x < -300 || n.y < -300 || n.x > level.w + 300 || n.y > level.h + 300) n.dead = true;
       }
@@ -691,7 +727,7 @@
       if (P.platformer) runLike(n, P.platformer, dt, false);
       else if (P.runner) runLike(n, P.runner, dt, true);
       else if (P.topdown) {
-        const sp = Number(P.topdown.speed) || 220;
+        const sp = (Number(P.topdown.speed) || 220) * (n.st.boostT > 0 ? n.st.boostK || 1.8 : 1) * (n.st.inWater ? 0.6 : 1);
         let dx = (keyDown('Right', 'D') ? 1 : 0) - (keyDown('Left', 'A') ? 1 : 0);
         let dy = (keyDown('Down', 'S') ? 1 : 0) - (keyDown('Up', 'W') ? 1 : 0);
         if (dx && dy) { dx *= Math.SQRT1_2; dy *= Math.SQRT1_2; }
@@ -841,9 +877,103 @@
         for (const s of solids) if (s !== n && overlap(n, s)) { n.y = n.vy > 0 ? s.y - n.h : s.y + s.h; n.vy = -n.vy; }
         if (n.y < 0) { n.y = 0; n.vy = Math.abs(n.vy); } else if (n.y + n.h > level.h) { n.y = level.h - n.h; n.vy = -Math.abs(n.vy); }
       }
-      if (P.falls && !P.platformer && !P.runner && !P.patrol && !P.pushable && !(P.chase && P.chase.gravity)) {
+      if (P.falls && !P.platformer && !P.runner && !P.patrol && !P.pushable && !P.hop && !(P.chase && P.chase.gravity)) {
         n.vy = Math.min(n.vy + (Number(P.falls.gravity) || 1500) * dt, 1100);
         moveCollide(n, n.st.launched ? 0 : n.vx * dt, n.vy * dt);
+      }
+      if (P.hop) {
+        const s = P.hop;
+        n.vy = Math.min(n.vy + 1500 * dt, 1100);
+        if (n.ground) {
+          n.vx *= Math.pow(0.001, dt);
+          n.st.ht = (n.st.ht == null ? Math.random() * (Number(s.every) || 1.2) : n.st.ht) - dt;
+          if (n.st.ht <= 0) {
+            n.st.ht = Math.max(0.15, Number(s.every) || 1.2);
+            const b = s._target ? nearest(n, s._target) : null;
+            const dir = b ? Math.sign(b.dx) || 1 : (Math.random() < 0.5 ? -1 : 1);
+            n.vy = -(Number(s.jump) || 480); n.vx = dir * (Number(s.speed) || 120); n.flip = dir < 0; n.ground = false; n.st.squash = 0.12;
+          }
+        }
+        const r = moveCollide(n, n.vx * dt, n.vy * dt);
+        if (r.hitX) n.vx = -n.vx * 0.5;
+        if (n.x < 0 || n.x + n.w > level.w) { n.x = clamp(n.x, 0, level.w - n.w); n.vx = -n.vx; }
+      }
+      if (P.zigzag) {
+        const s = P.zigzag, sp = Number(s.speed) || 140, d = s.dir || 'left';
+        if (n.st.zt == null) { n.st.zt = 0; n.st.zbx = n.x; n.st.zby = n.y; if (n.st.launched) { const l = Math.hypot(n.vx, n.vy) || 1; n.st.zd = { x: n.vx / l, y: n.vy / l }; } else n.st.zd = { x: d === 'left' ? -1 : d === 'right' ? 1 : 0, y: d === 'up' ? -1 : d === 'down' ? 1 : 0 }; }
+        n.st.zt += dt;
+        n.st.zbx += n.st.zd.x * sp * dt; n.st.zby += n.st.zd.y * sp * dt;
+        const off = Math.sin(n.st.zt * (Number(s.waves) || 1) * Math.PI * 2) * (Number(s.size) || 50);
+        n.x = n.st.zbx - n.st.zd.y * off; n.y = n.st.zby + n.st.zd.x * off;
+        if (n.st.zd.x) n.flip = n.st.zd.x < 0;
+        if (n.x < -300 || n.y < -300 || n.x > level.w + 300 || n.y > level.h + 300) n.dead = true;
+      }
+      if (P.follow) {
+        const s = P.follow, b = nearest(n, s._target);
+        if (b) {
+          const gap = Number(s.gap) || 60, k = 1 - Math.exp(-(Number(s.speed) || 5) * dt);
+          if (b.d > gap) { const m = (b.d - gap) * k; n.x += b.dx / b.d * m; n.y += b.dy / b.d * m; }
+          if (Math.abs(b.dx) > 4) n.flip = b.dx < 0;
+        }
+      }
+      if (P.homing) {
+        const s = P.homing, sp = Number(s.speed) || 220;
+        if (n.st.ha == null) n.st.ha = (n.vx || n.vy) ? Math.atan2(n.vy, n.vx) * 180 / Math.PI : (n.flip ? 180 : 0);
+        const b = nearest(n, s._target);
+        if (b) {
+          let want = Math.atan2(b.dy, b.dx) * 180 / Math.PI, diff = ((want - n.st.ha + 540) % 360) - 180;
+          const mx = (Number(s.turn) || 120) * dt;
+          n.st.ha += clamp(diff, -mx, mx);
+        }
+        const a = n.st.ha * Math.PI / 180;
+        n.vx = Math.cos(a) * sp; n.vy = Math.sin(a) * sp;
+        n.x += n.vx * dt; n.y += n.vy * dt; n.angle = n.st.ha;
+        if (Math.random() < 0.3) burst('smoke', center(n).x, center(n).y, 1);
+        if (n.x < -300 || n.y < -300 || n.x > level.w + 300 || n.y > level.h + 300) n.dead = true;
+      }
+      if (P.bomb) {
+        n.st.bt = (n.st.bt || 0) + dt;
+        const sec = Number(P.bomb.sec) || 0;
+        if (sec > 0 && n.st.bt >= sec) explode(n);
+      }
+      if (P.regen && n.maxhp) {
+        if (n.hp < n.maxhp && n.hp > 0) {
+          n.st.rg = (n.st.rg || 0) + dt;
+          if (n.st.rg >= (Number(P.regen.every) || 4)) { n.st.rg = 0; n.hp = Math.min(n.maxhp, n.hp + 1); syncHealth(n); burst('hearts', center(n).x, n.y, 3); }
+        } else n.st.rg = 0;
+      }
+      if (P.magnet) {
+        const range = Number(P.magnet.range) || 160, sp = Number(P.magnet.speed) || 380, c = center(n);
+        inst.forEach(o => {
+          const cp = o.t._p.collect;
+          if (!cp || o.dead || o.hidden || o === n || (cp._who && cp._who !== n.name)) return;
+          const oc = center(o), dx = c.x - oc.x, dy = c.y - oc.y, d = Math.hypot(dx, dy);
+          if (d < range && d > 1) { const m = Math.min(d, sp * dt * (1.5 - d / range)); o.x += dx / d * m; o.y += dy / d * m; }
+        });
+      }
+      if (P.wind) {
+        const s = P.wind, pw = Number(s.power) || 260, d = s.dir || 'up';
+        inst.forEach(o => {
+          if (o === n || o.dead || o.hidden || o.t._p.solid || o.t._p.wind || o.t._p.platform || o.t._p.water || !overlap(n, o)) return;
+          const op = o.t._p, heavy = op.platformer || op.runner || op.falls || op.patrol || op.hop || op.pushable || op.flap;
+          if (d === 'left' || d === 'right') moveCollide(o, (d === 'left' ? -pw : pw) * dt, 0);
+          else if (heavy) { if (d === 'up') { o.vy = Math.max(o.vy - pw * 6 * dt, -pw); o.ground = false; } else o.vy = Math.min(o.vy + pw * 3 * dt, 1100); }
+          else moveCollide(o, 0, (d === 'up' ? -pw : pw) * dt);
+        });
+      }
+      if (P.crumble) {
+        const s = P.crumble;
+        if (!n.st.falling) {
+          if (n.st.ct > 0 || inst.some(o => o !== n && !o.dead && o.ground && o.groundOn === n)) {
+            n.st.ct = (n.st.ct || 0) + dt;
+            if (n.st.ct >= (Number(s.wait) || 0.5)) { n.st.falling = true; n.st.ft = 0; n.vy = 0; burst('dust', center(n).x, n.y + n.h, 8); }
+          }
+        } else {
+          n.vy = Math.min(n.vy + 1500 * dt, 1100); n.y += n.vy * dt; n.st.ft += dt;
+          const back = Number(s.back) || 0;
+          if (back > 0 && n.st.ft >= back) { n.x = n.sx; n.y = n.sy; n.vy = 0; n.st.falling = false; n.st.ct = 0; burst('sparkle', center(n).x, center(n).y, 6); }
+          else if (!back && n.y > level.h + 300) n.dead = true;
+        }
       }
       // Standing on a conveyor belt.
       if (n.ground && n.groundOn && n.groundOn.t._p.conveyor) moveCollide(n, (Number(n.groundOn.t._p.conveyor.speed) || 0) * dt, 0.01);
@@ -1022,6 +1152,31 @@
           if (close && ((s.auto && !n.st.wasNear) || (!s.auto && pressed[s.key || 'E']))) api.talk(n.name, s.words || '');
           n.st.wasNear = close;
         }
+        if (P.door) {
+          const s = P.door;
+          const who = s._who ? alive(s._who) : inst.filter(o => o.t._player && !o.dead);
+          const p = who.find(o => !o.hidden && overlap(o, n, 3));
+          if (p) {
+            const need = Number(s.need) || 0;
+            if (!s.counter || val(s.counter) >= need) {
+              if (s.counter && s.use !== false) counters[s.counter] = val(s.counter) - need;
+              n.dead = true; if (s.sound) sfx(s.sound, project);
+              burst('sparkle', center(n).x, center(n).y, 14);
+              continue;
+            } else if (!(n.sayT > 0)) { n.say = '🔒 Needs ' + need + ' ' + s.counter; n.sayT = 1.5; }
+          }
+        }
+        if (P.speedPad && P.speedPad._who) {
+          const s = P.speedPad;
+          alive(s._who).forEach(p => {
+            if (p.hidden || !overlap(p, n, 1) || n.dead) return;
+            if (!(p.st.boostT > 0.2) && s.sound) sfx(s.sound, project);
+            p.st.boostT = Number(s.sec) || 3; p.st.boostK = Math.max(0.1, Number(s.times) || 1.8);
+            if (s.used) { n.dead = true; burst('stars', center(n).x, center(n).y, 10); }
+          });
+          if (n.dead) continue;
+        }
+        if (P.bomb && P.bomb._who && alive(P.bomb._who).some(p => !p.hidden && overlap(p, n, 1))) { explode(n); continue; }
         if (P.bouncy) {
           inst.forEach(o => {
             if (o === n || o.dead || o.t._p.solid || o.t._p.platform || !(o.vy >= 0)) return;
@@ -1053,7 +1208,8 @@
     // ---------- one step of the game ----------
     function step(dt) {
       levelTime += dt; clock += dt;
-      solids = inst.filter(i => !i.dead && !i.hidden && (i.t._p.solid || i.t._p.pushable));
+      solids = inst.filter(i => !i.dead && !i.hidden && (i.t._p.solid || i.t._p.pushable || i.t._p.door || (i.t._p.crumble && !i.st.falling)));
+      waters = inst.filter(i => !i.dead && !i.hidden && i.t._p.water);
       plats = inst.filter(i => !i.dead && !i.hidden && i.t._p.platform);
       collectedNow = [];
       inst.forEach(i => { i.st.hurt = false; i.st.out = false; });
@@ -1158,13 +1314,30 @@
         if (P.pulse) { const k = 1 + Math.sin(t * (Number(P.pulse.speed) || 4) + n.bob) * (Number(P.pulse.amount) || 12) / 100; x -= (w * k - w) / 2; y -= (h * k - h) / 2; w *= k; h *= k; }
         if (n.st.squash > 0) { const k = 0.3 * n.st.squash / 0.15; y += h * k; h *= 1 - k; }
         if (P.blink && Math.floor(t * (Number(P.blink.speed) || 3) * 2) % 2) alpha = 0.15;
+        if (P.crumble && n.st.ct > 0 && !n.st.falling) { x += (Math.random() - 0.5) * 4; y += (Math.random() - 0.5) * 2; }
+        if (P.shadow && !fixed) { const k = (Number(P.shadow.size) || 80) / 100; g.globalAlpha = 0.28; g.fillStyle = '#000'; g.beginPath(); g.ellipse(n.x + n.w / 2, n.y + n.h - 2, Math.max(4, n.w * k / 2), Math.max(3, n.w * k * 0.13), 0, 0, Math.PI * 2); g.fill(); g.globalAlpha = 1; }
+        let ang = n.angle;
+        if (P.wobble) ang += Math.sin(t * (Number(P.wobble.speed) || 4) + n.bob) * (Number(P.wobble.deg) || 10);
+        if (P.rainbow) g.filter = 'hue-rotate(' + Math.round((t * (Number(P.rainbow.speed) || 1) * 180 + n.bob * 40) % 360) + 'deg) saturate(1.4)';
         if (P.ghost) alpha *= clamp((Number(P.ghost.alpha) || 50) / 100, 0.05, 1);
         if (n.safeT > 0 && n.maxhp && Math.floor(t * 14) % 2) alpha *= 0.35;
         if (P.lifetime && P.lifetime.fade !== false) { const left = (Number(P.lifetime.sec) || 3) - (n.st.life || 0); if (left < 0.5) alpha *= clamp(left / 0.5, 0, 1); }
         const key = n.art || n.t.art;
         const frame = n.t.anim === 'never' ? 0 : Math.floor((n.animT || 0) * A.fps(key, project));
-        A.draw(g, n.art ? Object.assign({}, n.t, { art: n.art }) : n.t, project, x, y, w, h, { flip: n.flip, angle: n.angle, text: fill(n.text), frame, alpha });
+        A.draw(g, n.art ? Object.assign({}, n.t, { art: n.art }) : n.t, project, x, y, w, h, { flip: n.flip, angle: ang, text: fill(n.text), frame, alpha });
+        if (P.rainbow) g.filter = 'none';
         if (n.st.flashT > 0) { g.globalAlpha = 0.6; g.fillStyle = '#fff'; g.fillRect(x, y, w, h); g.globalAlpha = 1; }
+        if (P.bomb && Number(P.bomb.sec) > 0 && (Number(P.bomb.sec) - (n.st.bt || 0)) < 1.2 && Math.floor(t * 12) % 2) { g.globalAlpha = 0.55; g.fillStyle = '#ff4040'; g.beginPath(); g.ellipse(x + w / 2, y + h / 2, w / 2, h / 2, 0, 0, Math.PI * 2); g.fill(); g.globalAlpha = 1; }
+        if (P.wind && P.wind.show !== false) {
+          const d = P.wind.dir || 'up', vert = d === 'up' || d === 'down', sgn = d === 'up' || d === 'left' ? -1 : 1, span = vert ? n.h : n.w;
+          g.strokeStyle = 'rgba(150,200,255,.75)'; g.lineWidth = 2; g.beginPath();
+          for (let k = 0; k < 6; k++) {
+            const pos = ((t * (Number(P.wind.power) || 260) * 0.6 * sgn + k * span / 3 + k * 37) % span + span) % span, cross = ((k * 0.37 + 0.1) % 1);
+            if (vert) { const lx = n.x + cross * n.w, ly = n.y + pos; g.moveTo(lx, ly); g.lineTo(lx, ly + 14 * -sgn); }
+            else { const ly = n.y + cross * n.h, lx = n.x + pos; g.moveTo(lx, ly); g.lineTo(lx + 14 * -sgn, ly); }
+          }
+          g.stroke();
+        }
         if (P.checkpoint && n.st.on) { g.globalAlpha = 0.35 + 0.25 * Math.sin(t * 5); g.fillStyle = '#9bf6ff'; g.beginPath(); g.ellipse(x + w / 2, y + h, w * 0.7, 6, 0, 0, Math.PI * 2); g.fill(); g.globalAlpha = 1; }
       }
       g.setTransform(z, 0, 0, z, ox, oy);
@@ -1194,6 +1367,24 @@
       }
       g.setTransform(1, 0, 0, 1, 0, 0);
       drawBackground(g, level, project, bgo, true);
+      // Dark levels: things with the Light power cut glowing holes in the dark.
+      const lights = list.filter(n => n.t._p.light);
+      if (lights.length) {
+        if (!darkC) darkC = document.createElement('canvas');
+        if (darkC.width !== W || darkC.height !== H) { darkC.width = W; darkC.height = H; }
+        const d = darkC.getContext('2d');
+        d.globalCompositeOperation = 'source-over'; d.clearRect(0, 0, W, H);
+        d.fillStyle = 'rgba(4,4,18,' + clamp(Math.max(...lights.map(n => Number(n.t._p.light.dark) || 88)) / 100, 0, 1) + ')'; d.fillRect(0, 0, W, H);
+        d.globalCompositeOperation = 'destination-out';
+        lights.forEach(n => {
+          const L = n.t._p.light, c = center(n), lx = (c.x - cam.x) * z + sx, ly = (c.y - cam.y) * z + sy;
+          const r = Math.max(10, (Number(L.radius) || 170) * z * (L.flicker ? 1 + Math.sin(t * 9 + n.bob) * 0.04 + (Math.random() - 0.5) * 0.04 : 1));
+          const gr = d.createRadialGradient(lx, ly, r * 0.3, lx, ly, r);
+          gr.addColorStop(0, 'rgba(0,0,0,1)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
+          d.fillStyle = gr; d.fillRect(lx - r, ly - r, r * 2, r * 2);
+        });
+        g.drawImage(darkC, 0, 0);
+      }
       if (flashT > 0) { g.globalAlpha = clamp(flashT / 0.25, 0, 1) * 0.8; g.fillStyle = flashColor; g.fillRect(0, 0, W, H); g.globalAlpha = 1; }
       // Counters shown on screen.
       const shown = (project.counters || []).filter(c => c.show);

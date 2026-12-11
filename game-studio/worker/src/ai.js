@@ -45,14 +45,16 @@ Rules for changes:
 function client(env, key) { return new Anthropic({ apiKey: key }); }
 
 // Streams Claude's answer. onProgress(chars) is called as text arrives.
-export async function askClaude(env, key, nick, userText, onProgress) {
+// userContent is text, or a list of content blocks (pictures and text). opts: { system, mock }.
+export async function askClaude(env, key, nick, userContent, onProgress, opts) {
+  opts = opts || {};
   const m = MODELS[nick] || MODELS.opus;
-  if (env.MOCK_AI === 'true') return mock(userText, onProgress, m.id);
+  if (env.MOCK_AI === 'true') return (opts.mock || mock)(userContent, onProgress, m.id);
   const p = {
     model: m.id,
     max_tokens: 64000,
-    system: SYSTEM,
-    messages: [{ role: 'user', content: userText }],
+    system: opts.system || SYSTEM,
+    messages: [{ role: 'user', content: userContent }],
     metadata: { user_id: 'teacher' },
     output_config: { effort: m.effort },
   };
@@ -101,5 +103,74 @@ async function mock(userText, onProgress, model) {
   return {
     text: 'Test mode (no real Claude): I added a rule that shows your request when the level starts.\n\n```json\n' + JSON.stringify({ changes: { rules } }) + '\n```',
     model, usage: { input_tokens: 3000, output_tokens: 400 }, stop_reason: 'end_turn',
+  };
+}
+
+// ---------- pictures and animations ----------
+export const ART_SYSTEM = `You help Mr. Morris, a high school teacher, fix and improve pixel-art pictures and animations that his students draw in the Art Studio of "Mr. Morris's Game Studio". The pictures become characters, items and tiles in their games.
+
+You get the picture two ways: an image (all frames side by side, left to right, enlarged, see-through parts shown as a checkerboard) and the exact pixels as text. In the text, each frame is a list of rows, one character per pixel; "." is see-through and every other character is a colour from the palette.
+
+How to answer:
+1. Write one to three plain sentences for Mr. Morris saying what you changed (or, if you could not do it, why).
+2. Then one \`\`\`json code block holding the whole new picture:
+{ "w": width, "h": height, "fps": frames per second, "palette": { "A": "#rrggbb", ... }, "frames": [ [ "row", "row", ... ], ... ] }
+Every frame must have exactly h rows of exactly w characters. Use only "." and palette characters (single letters or digits). Width and height may be from 4 to 64; at most 16 frames.
+
+Rules:
+- Keep the student's drawing and style. Change only what was asked; keep the same size, colours and number of frames unless the request needs different ones.
+- For animations, keep the character the same size and in the same place from frame to frame, so it doesn't jitter, unless it is meant to move.
+- Good pixel art: clean outlines, no stray pixels, light from the top left, a few shades per colour.
+- Keep it school-appropriate.`;
+
+export function buildArtContent(art, sheet, request) {
+  const frames = art.frames.map((f, i) => 'Frame ' + (i + 1) + ':\n' + f.join('\n')).join('\n\n');
+  const text = 'The picture "' + art.name + '": ' + art.w + ' × ' + art.h + ' pixels, ' + art.frames.length + ' frame' + (art.frames.length > 1 ? 's' : '') + ', ' + art.fps + ' frames per second.\n' +
+    'Palette: ' + JSON.stringify(art.palette) + '\n\n' + frames + '\n\nMr. Morris asks:\n' + request;
+  const out = [];
+  if (sheet) out.push({ type: 'image', source: { type: 'base64', media_type: 'image/png', data: sheet } });
+  out.push({ type: 'text', text });
+  return out;
+}
+
+// Pulls { note, art } out of Claude's reply and checks every frame.
+export function readArtReply(text) {
+  const fence = text.match(/```json\s*\n([\s\S]*?)```/i);
+  const note = (fence ? text.slice(0, fence.index) : text).replace(/\s+/g, ' ').trim().slice(0, 1200);
+  if (!fence) return { note: note || 'Claude did not send a picture.', art: null };
+  let d;
+  try { d = JSON.parse(fence[1]); } catch { throw new Error('Claude\'s picture was not complete. Try again, or ask for a smaller change.'); }
+  const w = Number(d.w), h = Number(d.h);
+  if (!(w >= 1 && w <= 64 && h >= 1 && h <= 64)) throw new Error('Claude sent a picture of the wrong size. Try again.');
+  const palette = {};
+  for (const [k, v] of Object.entries(d.palette || {})) {
+    if (k.length !== 1 || k === '.' || !/^#[0-9a-f]{6}$/i.test(String(v))) throw new Error('Claude sent a colour in the wrong form. Try again.');
+    palette[k] = String(v).toLowerCase();
+  }
+  if (!Array.isArray(d.frames) || !d.frames.length || d.frames.length > 16) throw new Error('Claude sent the wrong number of frames. Try again.');
+  const frames = d.frames.map((f, i) => {
+    if (!Array.isArray(f)) throw new Error('Claude sent frame ' + (i + 1) + ' in the wrong form. Try again.');
+    const rows = f.slice(0, h).map(r => String(r).slice(0, w).padEnd(w, '.'));
+    while (rows.length < h) rows.push('.'.repeat(w));
+    rows.forEach(r => { for (const ch of r) if (ch !== '.' && !palette[ch]) throw new Error('Claude used a colour that is not in its palette. Try again.'); });
+    return rows;
+  });
+  const fps = Math.max(1, Math.min(30, Math.round(Number(d.fps) || 8)));
+  return { note, art: { w, h, fps, palette, frames } };
+}
+
+export async function mockArt(content, onProgress, model) {
+  const text = content.find(b => b.type === 'text').text;
+  for (let i = 1; i <= 4; i++) { await sleep(50); onProgress(i * 150); }
+  const size = text.match(/: (\d+) × (\d+) pixels, (\d+) frame/);
+  const w = Number(size[1]), h = Number(size[2]);
+  const palette = JSON.parse(text.match(/Palette: (.*)\n/)[1]);
+  const frames = [...text.matchAll(/Frame \d+:\n([\s\S]*?)(?=\n\nFrame \d+:|\n\nMr\. Morris asks:)/g)].map(m => m[1].split('\n'));
+  // Test mode: add a yellow border around every frame.
+  palette.Z = '#ffd23f';
+  const out = frames.map(rows => rows.map((r, y) => (y === 0 || y === h - 1) ? 'Z'.repeat(w) : 'Z' + r.slice(1, w - 1) + 'Z'));
+  return {
+    text: 'Test mode (no real Claude): I put a yellow border around every frame.\n\n```json\n' + JSON.stringify({ w, h, fps: 8, palette, frames: out }) + '\n```',
+    model, usage: { input_tokens: 2500, output_tokens: 900 }, stop_reason: 'end_turn',
   };
 }
