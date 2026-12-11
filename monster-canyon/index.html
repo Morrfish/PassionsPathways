@@ -57,7 +57,9 @@ h2{margin:0 0 10px;font-size:28px;color:#ffcf3a;text-shadow:0 3px 0 #000}
 .row{display:flex;gap:8px}
 .row .big{font-size:18px}
 .sub{color:#b8c6e8;font-size:14px;margin:8px 0 0}
-#heroPic{font-size:56px;margin:6px 0}
+#logo{display:block;width:min(100%,340px);margin:-4px auto 0;filter:drop-shadow(0 8px 12px rgba(0,0,0,.5))}
+.tag{font-weight:900;letter-spacing:4px;color:#ffe0a0;text-shadow:0 2px 0 #000;margin:-2px 0 4px;font-size:14px}
+#menu .panel{background:linear-gradient(#3a2a2a,#1f1a22);border-color:#c0602a}
 #lvlGrid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:8px 0}
 #lvlGrid button{aspect-ratio:1;border-radius:12px;background:linear-gradient(#4a5a84,#2c3654);font-weight:900;font-size:18px;border-bottom:4px solid #18203a;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05}
 #lvlGrid button small{font-size:10px;color:var(--gold)}
@@ -82,6 +84,10 @@ input[type=checkbox]{width:24px;height:24px}
 input[type=text]{width:100%;padding:10px;border-radius:12px;border:2px solid #5a6a94;background:#11172a;color:#fff;font:inherit;font-weight:800;text-transform:uppercase}
 .how{text-align:left;font-size:14px;line-height:1.45;color:#dfe8ff}
 .how b{color:#ffcf3a}
+.mon{display:flex;gap:10px;align-items:center;background:rgba(0,0,0,.25);border-radius:14px;padding:8px 10px;margin:8px 0;text-align:left}
+.mon .ic{font-size:30px;width:40px;text-align:center}
+.mon b{display:block;font-size:16px}.mon span{font-size:12px;color:#b8c6e8}
+.mon.lock{opacity:.45}
 </style>
 </head>
 <body>
@@ -104,8 +110,8 @@ input[type=text]{width:100%;padding:10px;border-radius:12px;border:2px solid #5a
 <!-- main menu -->
 <div id="menu" class="screen">
   <div class="panel">
-    <h1>MONSTER<br>CANYON<small>HOLD THE PASS</small></h1>
-    <div id="heroPic">🪖🔫👹</div>
+    <img id="logo" src="img/logo.webp" alt="Monster Canyon">
+    <div class="tag">HOLD THE PASS</div>
     <button class="big" id="playBtn">▶ Play Level 1</button>
     <div class="row">
       <button class="big blue" id="levelsBtn">🗺 Levels</button>
@@ -113,8 +119,9 @@ input[type=text]{width:100%;padding:10px;border-radius:12px;border:2px solid #5a
     </div>
     <div class="row">
       <button class="big gray" id="howBtn">❓ How to play</button>
-      <button class="big gray" id="setBtn">⚙ Settings</button>
+      <button class="big gray" id="bookBtn">👹 Monsters</button>
     </div>
+    <button class="big gray" id="setBtn" style="font-size:17px;padding:10px">⚙ Settings</button>
     <p class="sub">🪙 <span class="coinTag" id="menuCoins">0</span> coins</p>
   </div>
 </div>
@@ -122,6 +129,8 @@ input[type=text]{width:100%;padding:10px;border-radius:12px;border:2px solid #5a
 <div id="levels" class="screen hide"><div class="panel"><h2>Levels</h2><div id="lvlGrid"></div><button class="big gray" data-back>Back</button></div></div>
 
 <div id="shop" class="screen hide"><div class="panel"><h2>🛠 Armory</h2><p class="sub">🪙 <span class="coinTag" id="shopCoins">0</span> coins: upgrades last forever</p><div id="shopList"></div><button class="big gray" data-back>Back</button></div></div>
+
+<div id="book" class="screen hide"><div class="panel"><h2>👹 Monster Book</h2><p class="sub">Monsters you've met. New ones show up as you go deeper.</p><div id="bookList"></div><button class="big gray" data-back>Back</button></div></div>
 
 <div id="howTo" class="screen hide"><div class="panel"><h2>How to play</h2>
 <div class="how">
@@ -132,7 +141,8 @@ input[type=text]{width:100%;padding:10px;border-radius:12px;border:2px solid #5a
 <p>🟥 <b>Red ÷2 gates</b> eat half your bullets. Keep shooting one and it flips to a blue ×2 gate!</p>
 <p>🟪 <b>Purple horde gates</b> multiply the monsters that walk through them. Shoot them down before the horde gets there!</p>
 <p>🧊 <b>Rescue pedestals</b> hold a frozen or caged hero. Shoot the number to 0 and the hero joins you at the wall.</p>
-<p>👑 Every 5th level is a <b>giant boss</b>. Every boss you beat opens a new world.</p>
+<p>👹 New monsters join the horde as you go deeper. Check the <b>Monster Book</b> to learn their tricks.</p>
+<p>👑 Every 5th level is a <b>giant boss</b>. The last one is the <b>Canyon King</b>. Every boss you beat opens a new world.</p>
 <p>🪙 Spend coins in the <b>Armory</b> on upgrades that last forever.</p>
 </div><button class="big gray" data-back>Got it</button></div></div>
 
@@ -165,6 +175,6 @@ input[type=text]{width:100%;padding:10px;border-radius:12px;border:2px solid #5a
 </div></div>
 
 <script src="js/three.min.js"></script>
-<script src="js/game.js?v=2"></script>
+<script src="js/game.js?v=3"></script>
 </body>
 </html>
