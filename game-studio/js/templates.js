@@ -137,10 +137,100 @@
       [{ name: 'Score', start: 0, show: true }, { name: 'Time', start: 30, show: false }]);
   }
 
+  function rpg() {
+    const hero = thing('Hero', 'hero', { powers: [power('topdown', { speed: 200 }), power('attack', { counter: 'XP', points: 2 }),
+      power('health', { max: 5, out: 'game over' }), power('xp', { counter: 'XP', level: 'Level', need: 10 }), power('camera'), power('stay', { bottom: true })] });
+    const wall = thing('Wall', 'stone', { tile: true, w: 48, h: 48, layer: 0, powers: [power('solid')] });
+    const tree = thing('Tree', 'tree', { layer: 0, powers: [power('solid')] });
+    const coin = thing('Coin', 'coin', { powers: [power('float', { height: 3 }), power('collect', { who: hero.id, counter: 'Coins' })] });
+    const potion = thing('Potion', 'potion', { powers: [power('item', { who: hero.id, heal: 2, words: 'Glug! +2 health', sound: 'powerup' })] });
+    const key = thing('Gold key', 'key', { powers: [power('item', { who: hero.id, usedUp: false })] });
+    const slime = thing('Slime', 'slime', { powers: [power('chase', { target: hero.id, speed: 60, range: 220 }), power('hurts', { who: hero.id }), power('health', { max: 2, safe: 0.3 })] });
+    const bat = thing('Big Bat', 'bat', { w: 72, h: 60, powers: [power('wobble'), power('battle', { who: hero.id, hp: 8, attack: 1, power: 2, counter: 'XP', points: 6, words: 'The {name} swoops down!' })] });
+    const door = thing('Door', 'door', { powers: [power('door', { who: hero.id, item: key.id, counter: null, need: 1, use: false })] });
+    const elder = thing('Elder', 'villager');
+    const seller = thing('Shopkeeper', 'villager', { powers: [power('shop', { who: hero.id, money: 'Coins', words: 'Potions! Fresh potions!', item1: potion.id, price1: 3, item2: null, item3: null })] });
+    const chest = thing('Treasure', 'chest', { powers: [power('goal', { who: hero.id, then: 'win the game' })] });
+    const items = [
+      // outer walls of a 1600 x 900 world
+      item(wall, 0, 0, 1600, 48), item(wall, 0, 852, 1600, 48), item(wall, 0, 0, 48, 900), item(wall, 1552, 0, 48, 900),
+      // the treasure room in the top right, with one door
+      item(wall, 1200, 48, 48, 240), item(wall, 1200, 336, 352, 48),
+      item(door, 1200, 288, 48, 48), item(chest, 1400, 150),
+      item(tree, 300, 500), item(tree, 420, 620), item(tree, 800, 160), item(tree, 900, 700), item(tree, 1100, 520),
+      item(elder, 220, 160), item(seller, 600, 160),
+      item(slime, 700, 450), item(slime, 1000, 760), item(slime, 1350, 650),
+      item(bat, 1300, 520), item(potion, 160, 760),
+      item(hero, 120, 260),
+    ];
+    [[260, 320], [500, 300], [700, 600], [860, 400], [1000, 250], [1160, 760], [1450, 760], [560, 780], [380, 420]].forEach(([x, y]) => items.push(item(coin, x, y)));
+    const Q = 'Beat the Big Bat';
+    const rules = [
+      { when: [W('start')], do: [D('music', { music: 'adventure' }), D('message', { text: 'Arrows walk, Space swings your sword.\nTalk to the Elder with E.', sec: 3 })] },
+      { when: [W('start'), W('hasSave')], do: [D('message', { text: 'Press L to load your saved game', sec: 3 })] },
+      { when: [W('near', { a: hero.id, dist: 70, b: elder.id }), W('keyPressed', { key: 'E' }), W('check', { counter: 'Step', op: '=', n: 0 })],
+        do: [D('ask', { text: 'A Big Bat stole the key to our treasure! Will you beat it?', choices: 'Yes, I will!|Not now', counter: 'Answer' })] },
+      { when: [W('check', { counter: 'Answer', op: '=', n: 1 })], do: [D('set', { counter: 'Answer', n: 0 }), D('set', { counter: 'Step', n: 1 }), D('startQuest', { text: Q }), D('talk', { name: 'Elder', text: 'Thank you! It hides in the east. Buy potions from the shop first.' })] },
+      { when: [W('check', { counter: 'Answer', op: '=', n: 2 })], do: [D('set', { counter: 'Answer', n: 0 }), D('talk', { name: 'Elder', text: 'Come back if you change your mind.' })] },
+      { when: [W('near', { a: hero.id, dist: 70, b: elder.id }), W('keyPressed', { key: 'E' }), W('check', { counter: 'Step', op: '≥', n: 1 })],
+        do: [D('talk', { name: 'Elder', text: 'The key opens the treasure room in the north-east.' })] },
+      { when: [W('beaten', { a: bat.id })], do: [D('finishQuest', { text: Q }), D('set', { counter: 'Step', n: 2 }), D('giveItem', { n: 1, a: key.id }), D('message', { text: 'The bat dropped a Gold key!', sec: 2.5 })] },
+      { when: [W('keyPressed', { key: 'P' })], do: [D('saveGame'), D('message', { text: 'Game saved!', sec: 1.5 })] },
+      { when: [W('keyPressed', { key: 'L' }), W('hasSave')], do: [D('loadGame')] },
+    ];
+    return base('Hero\'s Quest', [{ id: id('l'), name: 'Village', bg: '#6cbf5a', w: 1600, h: 900, items }],
+      [hero, wall, tree, coin, potion, key, slime, bat, door, elder, seller, chest], rules,
+      [{ name: 'Coins', start: 0, show: true }, { name: 'XP', start: 0, show: true }, { name: 'Level', start: 1, show: true }, { name: 'Step', start: 0, show: false }, { name: 'Answer', start: 0, show: false }]);
+  }
+
+  function maze3d() {
+    const laser = thing('Laser', 'laser');
+    const player = thing('You', 'explorer', { w: 32, h: 32, powers: [power('fps3d'), power('shooter', { key: 'Space', dir: 'facing', speed: 650, wait: 0.3 }), power('health', { max: 5, out: 'game over' })] });
+    player.powers[1].shot = laser.id;
+    const wall = thing('Wall', 'brick', { tile: true, w: 64, h: 64, layer: 0, powers: [power('solid')] });
+    const ghost = thing('Ghost', 'ghost', { powers: [power('chase', { target: player.id, speed: 70, range: 400 }), power('hurts', { who: player.id }), power('breakable', { by: laser.id, hits: 2, counter: 'Score', points: 10 })] });
+    const coin = thing('Coin', 'coin', { powers: [power('float', { height: 3 }), power('collect', { who: player.id, counter: 'Score', amount: 5 })] });
+    const flag = thing('Exit', 'portal', { powers: [power('goal', { who: player.id, then: 'win the game' })] });
+    // the maze, drawn as text: # wall, . floor, P player, G ghost, C coin, E exit
+    const map = [
+      '#############',
+      '#P..#.....C.#',
+      '#.#.#.###.#.#',
+      '#.#...#C..#.#',
+      '#.#####.###.#',
+      '#C..G.#...#G#',
+      '###.#.###.#.#',
+      '#...#...#...#',
+      '#.#####.#.###',
+      '#..C..G.#..E#',
+      '#############',
+    ];
+    const S = 64, items = [];
+    map.forEach((row, y) => {
+      for (let x = 0; x < row.length; x++) {
+        let run = 0; // join walls in a row into one long piece
+        if (row[x] === '#') { while (row[x + run] === '#') run++; items.push(item(wall, x * S, y * S, run * S, S)); x += run - 1; continue; }
+        const at = (t, w) => items.push(item(t, x * S + (S - w) / 2, y * S + (S - w) / 2));
+        if (row[x] === 'P') at(player, 32);
+        if (row[x] === 'G') at(ghost, 48);
+        if (row[x] === 'C') at(coin, 36);
+        if (row[x] === 'E') at(flag, 48);
+      }
+    });
+    const rules = [
+      { when: [W('start')], do: [D('music', { music: 'spooky' }), D('message', { text: 'Find the exit portal!\nW/Up walks, Left/Right turn, Space shoots.', sec: 3.5 })] },
+      { when: [W('shoots', { a: player.id })], do: [D('sound', { sound: 'laser' })] },
+    ];
+    return base('3D Maze Blaster', [{ id: id('l'), name: 'Maze', bg: '#151a33', w: map[0].length * S, h: map.length * S, items }], [player, laser, wall, ghost, coin, flag], rules,
+      [{ name: 'Score', start: 0, show: true }]);
+  }
+
   const LIST = [
     { key: 'platformer', name: 'Jump and Run', icon: '🏃', desc: 'Run, jump on slimes, grab coins and reach the flag. 2 levels.', make: platformer },
     { key: 'maze', name: 'Gem Maze', icon: '💎', desc: 'Seen from above. Collect every gem before the ghost catches you.', make: maze },
     { key: 'shooter', name: 'Space Blaster', icon: '🚀', desc: 'Fly your ship and blast the falling space rocks.', make: shooter },
+    { key: 'rpg', name: 'Hero\'s Quest', icon: '🗡️', desc: 'Top-down RPG: sword, quest, shop, bag, a turn-based battle, levelling up and saving.', make: rpg },
+    { key: 'maze3d', name: '3D Maze Blaster', icon: '🕶️', desc: 'First-person 3D: find the exit and blast the ghosts.', make: maze3d },
     { key: 'clicker', name: 'Bat Clicker', icon: '🦇', desc: 'Click the bouncing bats before the timer runs out.', make: clicker },
     { key: 'blank', name: 'Empty game', icon: '⬜', desc: 'Start from nothing and build it your way.', make: blank },
   ];

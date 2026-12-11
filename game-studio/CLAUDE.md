@@ -17,9 +17,12 @@ Things (objects), Powers (behaviors), Rules with WHEN/DO (events: conditions/act
 - Things with several frames animate (`thing.anim`: always / moving / never). The `setPicture` Do step finds pictures by name (`GS_ART.byName`).
 - `js/catalog.js`: every When/Do step and Power, and `compile()` which turns rules into JavaScript: `rule(n, () => checks, () => { actions })`. The Code tab shows exactly this and the engine runs exactly this. Code rules (`rule.code`) are pasted in as-is.
 - `js/engine.js`: runtime. Picking works like GDevelop: a check like `touches("Player","Coin")` narrows which Coins the actions in that rule affect. Sounds are synthesized (WebAudio).
-- `js/templates.js`: starter games (Jump and Run, Gem Maze, Space Blaster, Bat Clicker, Empty).
+- `js/templates.js`: starter games (Jump and Run, Gem Maze, Space Blaster, Hero's Quest (top-down RPG), 3D Maze Blaster (first-person), Bat Clicker, Empty).
+- **RPG kit** (engine): bag (`bag`/`bagOrder`, `item` power, keys 1-9), quests, `ask` menus, `shop` power, turn-based `battle` power (`battleAct`/`battleStep`), `xp` levelling, `attack` sword swing, `faces` per-direction pictures. Menus are modal (`modal()`): the game pauses and keys go to `uiKey`.
+- **3D** (engine `draw3D`): the `fps3d` power raycasts the level (Solid things become walls, others are billboard sprites, z-buffered). Same-height walls only, no jumping. Mouse look uses pointer lock, so the play frame's sandbox is `allow-scripts allow-pointer-lock` (still never allow-same-origin).
+- **Saving**: `saveGame` writes localStorage when it can; inside the sandboxed play frame it posts `{mmgs:'save', data}` and the editor keeps it in `mmgs.save.<game id>`, passing it back as `opts.saved`.
 - `js/editor.js`: the editor UI. Rules reference things and levels by id (renames are safe); counters by name (renames update rules).
-- Play runs in an `<iframe sandbox="allow-scripts">` (no same-origin) built from the three runtime files fetched as text plus the project JSON; the same HTML is the "Download playable game" file. The frame posts `{mmgs:'error'}` and `{mmgs:'esc'}` to the editor.
+- Play runs in an `<iframe sandbox="allow-scripts allow-pointer-lock">` (no same-origin) built from the three runtime files fetched as text plus the project JSON; the same HTML is the "Download playable game" file. The frame posts `{mmgs:'error'}`, `{mmgs:'esc'}` and `{mmgs:'save'}` to the editor.
 - Bump the `?v=` cache busters in `index.html` (and `VER` in editor.js) on every change.
 
 ## Server (stage 2)

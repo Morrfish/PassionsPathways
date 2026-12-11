@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>How to · Mr. Morris's Game Studio</title>
   <link rel="icon" href="img/icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="css/studio.css?v=5">
+  <link rel="stylesheet" href="css/studio.css?v=6">
   <style>
     body { overflow: auto; height: auto; background: var(--paper) }
     .help { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 22px; max-width: 1150px; margin: 0 auto; padding: 18px }
@@ -117,6 +117,32 @@
 </ul>
 </section>
 
+<section id="rpg"><h2>🗡️ RPGs and top-down adventures</h2>
+<p>Start from <b>Hero's Quest</b> to see all of this working together. The <b>RPG</b> group of powers and the <b>Bag and quests</b>, <b>Battles</b> and <b>Saving</b> steps do the rest.</p>
+<ul>
+  <li><b>⚔️ Sword swing:</b> give the player <i>Sword swing (attack)</i>. <kbd>Space</kbd> swings at whatever is in front of it. Enemies with <i>Has health</i> lose health; others disappear.</li>
+  <li><b>🧭 Pictures for each direction:</b> <i>Pictures for each direction</i> shows a different picture walking up, down, left and right (draw them in the Art Studio).</li>
+  <li><b>⭐ XP and levelling up:</b> <i>Levels up (XP)</i> watches an XP counter. When it fills up, the player goes up a level, gets more health and is healed.</li>
+  <li><b>🎒 The bag:</b> things with <i>Goes in the bag</i> are picked up and shown in the bottom right. Press their number (<kbd>1</kbd> to <kbd>9</kbd>) or click them to use them. A potion can heal. A <i>Locked door</i> can need a thing in the bag (like a key).</li>
+  <li><b>🏪 Shops:</b> give a shopkeeper <i>Shop</i>, pick what it sells and the price. Players walk up and press <kbd>E</kbd>.</li>
+  <li><b>❓ Questions:</b> the DO step <b>Ask … with the answers …</b> shows a menu (split the answers with <kbd>|</kbd>). The answer number goes into a counter, so a rule can check it.</li>
+  <li><b>📜 Quests:</b> <b>Start the quest</b> and <b>Finish the quest</b> keep a quest list in the top right. WHEN steps check if a quest has started or is done.</li>
+  <li><b>🎲 Turn-based battles:</b> touching a thing with <i>Turn-based battle</i> opens a battle screen: Attack, Defend, Heal (uses a healing thing from the bag) or Run. Use <b>WHEN … is beaten in a battle</b> to give a reward.</li>
+  <li><b>💾 Saving:</b> <b>Save the game</b> keeps counters, the bag, quests and the level. <b>WHEN There is a saved game</b> plus <b>Load the saved game</b> brings it back next time.</li>
+</ul>
+</section>
+
+<section id="threed"><h2>🕶️ 3D first-person games</h2>
+<p>Start from <b>3D Maze Blaster</b>, or give your player the <i>First-person 3D view</i> power. You still build the level from above like a map. When you press Play you see it through the player's eyes.</p>
+<ul>
+  <li><b>Walls:</b> every <i>Solid</i> thing becomes a 3D wall with its picture on it. Locked doors are walls until they open.</li>
+  <li><b>Everything else</b> (coins, enemies, shots) stands in the world like a cut-out that always faces you.</li>
+  <li><b>Controls:</b> <kbd>W</kbd>/<kbd>↑</kbd> walk, <kbd>←</kbd>/<kbd>→</kbd> turn, <kbd>A</kbd>/<kbd>D</kbd> step sideways. Click the game to steer with the mouse (<kbd>Esc</kbd> lets go). Give the player <i>Shoots</i> (direction <i>facing</i>) to blast things.</li>
+  <li><b>Settings:</b> floor and sky colours, fog, wall height, how wide you see, a little map, the aiming dot, and what you hold (blaster, sword or nothing).</li>
+  <li>This is "old-school" 3D, like the first 3D shooters: all walls are the same height, and there is no jumping or stairs.</li>
+</ul>
+</section>
+
 <section id="powers"><h2>⚡ Every power</h2>
 <p>Click a thing, then <b>➕ Add a power</b>. Search by name. Each power has settings you can change (speed, jump power…). Or use <b>✨ Quick: make it a…</b> to give a thing a whole set of powers at once (player, enemy, coin, wall, goal…).</p>
 <div id="powerList"></div>
@@ -158,6 +184,8 @@
 <h3>…give my player health instead of dying at once?</h3><p>Give the player <i>Has health</i>. Things with <i>Hurts</i> take some away. A heart with <i>Can be collected</i> can heal it (its setting <i>Also heals this much</i>).</p>
 <h3>…go to the next level?</h3><p>Give a door or flag the <i>Goal</i> power. Or write: <b>WHEN</b> Player touches Door → <b>DO</b> Go to the next level.</p>
 <h3>…make a checkpoint?</h3><p>Give a flag the <i>Checkpoint</i> power. When the player runs out of health they come back there.</p>
+<h3>…make a top-down adventure or RPG?</h3><p>Start from <b>Hero's Quest</b>. See <a href="#rpg">RPGs and top-down adventures</a>.</p>
+<h3>…make a 3D game or a first-person shooter?</h3><p>Start from <b>3D Maze Blaster</b>. See <a href="#threed">3D first-person games</a>.</p>
 <h3>…make a character talk?</h3><p>Give it the <i>Talks</i> power and type what it says. Players press <kbd>E</kbd> next to it. Or use the DO steps <b>… says … for … seconds</b> (speech bubble) and <b>Show a talk box</b>.</p>
 <h3>…add a timer?</h3><p>Use <b>✨ Recipes ▸ Countdown timer</b>.</p>
 <h3>…make enemies keep appearing?</h3><p>Give a thing the <i>Makes copies</i> power, or write <b>WHEN</b> Every 2 seconds → <b>DO</b> Make a new Enemy at a random spot.</p>
@@ -199,8 +227,8 @@
 
     </article>
   </div>
-  <script src="js/art.js?v=5"></script>
-  <script src="js/catalog.js?v=5"></script>
+  <script src="js/art.js?v=6"></script>
+  <script src="js/catalog.js?v=6"></script>
   <script>
   (function () {
     'use strict';
