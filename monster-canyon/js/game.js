@@ -45,7 +45,7 @@ const MON = {
   mini:  { name: 'Slimelet', hp: 18, speed: 4,  r: .45, s: .7, coin: 1,  cap: 500, hearts: 1, color: 0x3ad89a },
   ghost: { name: 'Ghost',  hp: 60, speed: 3.6, r: .6, s: 1.3, coin: 2,   cap: 200, hearts: 1, color: 0xe8eeff, fly: 1.1 },
   shield:{ name: 'Shieldback', hp: 110, speed: 2.2, r: .9, s: 1.25, coin: 4, cap: 150, hearts: 1, color: 0x6a7aa0, armor: .5 },
-  golem: { name: 'Rock Golem', hp: 550, speed: 1.6, r: 1.3, s: 1.3, coin: 10, cap: 60, hearts: 3, color: 0xc0602a, split: 'grub', splitN: 4 },
+  golem: { name: 'Rock Golem', hp: 450, speed: 1.6, r: 1.3, s: 1.3, coin: 10, cap: 60, hearts: 3, color: 0xc0602a, split: 'grub', splitN: 4 },
   boss: { name: 'Boss',  hp: 4200,speed: 1.15,r: 2.7, s: 1, coin: 120, cap: 3,   hearts: 99, color: 0x6a2a8a },
 };
 // when each monster starts showing up, and what the bestiary says about it
@@ -77,8 +77,8 @@ const SHOP = [
   { k: 'rate', ic: '⚡', name: 'Fire Rate',     d: '+10% faster shooting',  max: 15, base: 40 },
   { k: 'hp',   ic: '❤',  name: 'Sandbag Wall',  d: '+1 heart per level',    max: 8,  base: 70 },
   { k: 'coin', ic: '🪙', name: 'Coin Finder',   d: '+20% coins per level',  max: 5,  base: 60 },
-  { k: 'gun',  ic: '🔫', name: 'Starting Gun',  d: 'start each level with a better gun', max: 3, base: 300 },
-  { k: 'ally', ic: '🪖', name: 'Squad',         d: 'start with an ally soldier', max: 2, base: 280 },
+  { k: 'gun',  ic: '🔫', name: 'Starting Gun',  d: 'start each level with a better gun', max: 5, base: 300 },
+  { k: 'ally', ic: '🪖', name: 'Squad',         d: 'start with an ally soldier', max: 4, base: 280 },
 ];
 const shopCost = it => Math.round(it.base * Math.pow(1.6, save.up[it.k]));
 const REWARDS = {
@@ -494,14 +494,14 @@ function setWorld(w) { if (w !== curWorld) { curWorld = w; buildCanyon(WORLDS[w]
 
 function plan(L) {
   const boss = L % 5 === 0;
-  const hpMul = 1 + (L - 1) * .16 + Math.max(0, L - 12) * .05 - Math.max(0, L - 25) * .04 + Math.max(0, L - LEVELS) * .1;
+  const hpMul = 1 + (L - 1) * .16 + Math.max(0, L - 12) * .05 - Math.max(0, L - 25) * .07 + Math.max(0, L - LEVELS) * .1;
   let total = Math.min(620, 36 + L * 13); if (boss) total = Math.round(total * .6);
   return {
     L, boss, hpMul, total, world: worldOf(L),
     weights: {
       grub: 10, imp: L >= 2 ? 3 + L * .15 : 0, bat: L >= 4 ? 2 + L * .1 : 0, ogre: L >= 3 ? .7 + L * .06 : 0,
       spider: L >= 8 ? 2 + L * .07 : 0, slime: L >= 12 ? 1 + L * .02 : 0, ghost: L >= 17 ? 1.4 + L * .04 : 0,
-      shield: L >= 22 ? .8 + L * .02 : 0, golem: L >= 27 ? .4 + L * .015 : 0,
+      shield: L >= 22 ? .8 + L * .02 : 0, golem: L >= 27 ? .25 + L * .01 : 0,
     },
     packGap: Math.max(1.05, 2.6 - L * .05), packSize: 3 + L * .35,
   };
