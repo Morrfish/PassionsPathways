@@ -4,7 +4,7 @@
   'use strict';
   const A = window.GS_ART, C = window.GS_CAT, E = window.GS_ENGINE, T = window.GS_TEMPLATES, ART = window.GS_ARTSTUDIO, ACC = window.GS_ACCOUNT;
   const QS = new URLSearchParams(location.search);
-  const VER = '4';
+  const VER = '6';
   const $ = (s, r) => (r || document).querySelector(s);
 
   // ---------- tiny DOM helper ----------
@@ -593,8 +593,19 @@
     else if (s.t === 'counter') input = h('select', { onchange: e => set(e.target.value) }, h('option', { value: '' }, '(none)'), P.counters.map(c => h('option', { value: c.name, selected: c.name === v }, c.name)));
     else if (s.t === 'sound') input = soundSelect(v, set, 'sound', true);
     else if (s.t === 'text') input = h('textarea', { rows: 2, onchange: e => set(e.target.value) }, v || '');
+    else if (s.t === 'art') input = artSelect(v, set, true);
+    else if (s.t === 'color') input = h('div', { class: 'row' }, h('input', { type: 'color', value: v || '#888888', oninput: e => set(e.target.value) }),
+      s.def === '' ? h('button', { class: 'btn xs alt', type: 'button', title: 'Use the level background', onclick: () => set('') }, v ? 'Use background' : '(background)') : null);
     else input = h('input', { type: 'text', value: v || '', onchange: e => set(e.target.value) });
     return h('label', { class: 'field' }, h('span', null, s.label), input);
+  }
+  // A picture: the student's own pictures and the library.
+  function artSelect(v, set, allowNone) {
+    const mine = Object.keys(P.art || {});
+    return h('select', { onchange: e => set(e.target.value) },
+      allowNone ? h('option', { value: '' }, '(its normal picture)') : null,
+      mine.length ? h('optgroup', { label: 'My pictures' }, mine.map(id => h('option', { value: 'c:' + id, selected: v === 'c:' + id }, P.art[id].name))) : null,
+      h('optgroup', { label: 'Library' }, A.LIB.map(d => h('option', { value: d.key, selected: v === d.key }, d.name))));
   }
   // Sounds and music: the built-in ones and the student's own.
   function soundSelect(v, set, kind, allowNone) {
@@ -784,17 +795,12 @@
       else if (p.t === 'music') input = soundSelect(step[p.k], set, 'music');
       else if (p.t === 'effect') input = h('select', { onchange: e => set(e.target.value) }, C.EFFECTS.map(o => h('option', { value: o, selected: o === step[p.k] }, o)));
       else if (p.t === 'color') input = h('input', { type: 'color', value: step[p.k] || '#ffffff', oninput: e => set(e.target.value) });
-      else if (p.t === 'art') {
-        const mine = Object.keys(P.art || {});
-        input = h('select', { onchange: e => set(e.target.value) },
-          mine.length ? h('optgroup', { label: 'My pictures' }, mine.map(id => h('option', { value: 'c:' + id, selected: step[p.k] === 'c:' + id }, P.art[id].name))) : null,
-          h('optgroup', { label: 'Library' }, A.LIB.map(d => h('option', { value: d.key, selected: step[p.k] === d.key }, d.name))));
-      }
+      else if (p.t === 'art') input = artSelect(step[p.k], set);
       else if (p.t === 'counter') {
         input = h('div', { class: 'row' }, h('select', { onchange: e => set(e.target.value) }, P.counters.map(c => h('option', { value: c.name, selected: c.name === step[p.k] }, c.name))),
           h('button', { class: 'btn sm alt', type: 'button', onclick: () => addCounter(name => { set(name); dlg.close(); stepForm(kind, def, step, onSave); }) }, '＋ New counter'));
       }
-      const labels = { a: 'Thing', b: 'Other thing', key: 'Key', sec: 'Seconds', counter: 'Counter', op: 'Compare', n: 'Number', pct: 'Percent', level: 'Level', art: 'Picture', sound: 'Sound', text: 'Words', x: 'X (across)', y: 'Y (down)', dist: 'Pixels', edge: 'Where', vx: 'Speed across (minus = left)', vy: 'Speed down (minus = up)', music: 'Music', effect: 'Kind of burst', color: 'Colour', deg: 'Degrees', lo: 'From', hi: 'To', name: 'Who is talking' };
+      const labels = { a: 'Thing', b: 'Other thing', key: 'Key', sec: 'Seconds', counter: 'Counter', op: 'Compare', n: 'Number', pct: 'Percent', level: 'Level', art: 'Picture', sound: 'Sound', text: 'Words', x: 'X (across)', y: 'Y (down)', dist: 'Pixels', edge: 'Where', vx: 'Speed across (minus = left)', vy: 'Speed down (minus = up)', music: 'Music', effect: 'Kind of burst', color: 'Colour', deg: 'Degrees', lo: 'From', hi: 'To', name: 'Who is talking', choices: 'Answers (split them with |)' };
       body.append(h('label', { class: 'field' }, h('span', null, labels[p.k] || p.k), input));
       if (p.t === 'text' && p.k === 'text') body.append(h('p', { class: 'hint' }, 'Tip: write {Score} (any counter name in curly brackets) to show its number. For a new line type \\n. In a talk box, | starts a new page.'));
     });
@@ -1165,10 +1171,11 @@
         else if (s2.k === 'by') { const shot = P.things.find(x => x !== t && /laser|fire|shot|bullet|ball|arrow/i.test(x.name + ' ' + x.art)); p.by = shot ? shot.id : null; }
         else if (s2.k === 'target' && def.type === 'orbit') p.target = null;
         else if (s2.k === 'target' && def.type === 'aim') p.target = null;
+        else if (['item1', 'item2', 'item3', 'hits', 'item'].includes(s2.k)) p[s2.k] = null;
         else p[s2.k] = player ? player.id : null;
       }
       if (s2.t === 'counter' && p[s2.k] === undefined) {
-        const want = { collect: /score|coin|gem|point/i, stomp: /score|point/i, breakable: /score|point/i, hurts: /lives|life/i }[def.type];
+        const want = def.type === 'xp' ? { counter: /xp/i, level: /level/i }[s2.k] : { collect: /score|coin|gem|point/i, stomp: /score|point/i, breakable: /score|point/i, hurts: /lives|life/i, door: /key/i, shop: /coin|gold|money|score/i, battle: /xp/i, attack: /xp|score/i }[def.type];
         const c = want && P.counters.find(c2 => want.test(c2.name));
         p[s2.k] = c ? c.name : '';
       }
@@ -1211,6 +1218,10 @@
     { id: 'wall', icon: '🧱', name: 'Ground or wall', powers: [['solid']], tile: true },
     { id: 'goal', icon: '🏁', name: 'Goal (next level)', powers: [['goal']] },
     { id: 'danger', icon: '🔥', name: 'Danger (spikes, lava)', powers: [['hurts']] },
+    { id: 'key', icon: '🗝️', name: 'Key (opens locked doors)', powers: [['collect', { counter: 'Keys', sound: 'powerup' }], ['float']], counter: 'Keys' },
+    { id: 'door', icon: '🚪', name: 'Locked door (needs a key)', powers: [['door', { counter: 'Keys' }]], counter: 'Keys' },
+    { id: 'pet', icon: '🐶', name: 'Pet that follows the player', powers: [['follow'], ['float']] },
+    { id: 'lift', icon: '🌬️', name: 'Air lift (wind blowing up)', powers: [['wind']] },
   ];
   function applyRole(t, role) {
     change(() => {
@@ -1678,7 +1689,7 @@
       '<script>(function(){var P=' + json + ';var O=' + JSON.stringify(opts || {}) + ';var cv=document.getElementById("game");' +
       'function fit(){var w=P.width||800,h=P.height||450,s=Math.min(innerWidth/w,innerHeight/h);cv.style.width=w*s+"px";cv.style.height=h*s+"px";}addEventListener("resize",fit);fit();' +
       'function tell(m){try{parent.postMessage(m,"*")}catch(e){}}' +
-      'O.onError=function(i){tell({mmgs:"error",message:i.message,rule:i.rule||0})};' +
+      'O.onError=function(i){tell({mmgs:"error",message:i.message,rule:i.rule||0})};O.onSave=function(d){tell({mmgs:"save",data:d})};' +
       'addEventListener("error",function(e){tell({mmgs:"error",message:e.message,rule:0})});' +
       'addEventListener("keydown",function(e){if(e.key==="Escape")tell({mmgs:"esc"})});' +
       'GS_ART.preload(P).then(function(){window.game=GS_ENGINE.start(P,cv,O);});})();<\/script></body></html>';
@@ -1687,8 +1698,10 @@
     if (tab === 'art' && ART.doc && ART.doc.dirty) ART.save();
     let src;
     try { src = await sources(); } catch (e) { alertBox('The game player could not load. Check your internet connection and try again.'); return; }
-    const opts = { startLevel: startLevel || 0, title: startLevel == null };
-    const frame = h('iframe', { class: 'play-frame', sandbox: 'allow-scripts', title: 'Your game' });
+    const saveKey = 'mmgs.save.' + (P.id || P.title || 'game');
+    let saved = null; try { saved = localStorage.getItem(saveKey); } catch (e) { /* private mode */ }
+    const opts = { startLevel: startLevel || 0, title: startLevel == null, saved };
+    const frame = h('iframe', { class: 'play-frame', sandbox: 'allow-scripts allow-pointer-lock', title: 'Your game' });
     const problem = h('div', { class: 'problem', hidden: true });
     const close = () => { back.remove(); window.removeEventListener('message', onMsg); document.removeEventListener('keydown', onKey, true); };
     const restart = () => { problem.hidden = true; frame.srcdoc = playerHTML(P, opts, src); setTimeout(() => frame.focus(), 100); };
@@ -1701,6 +1714,12 @@
     function onMsg(e) {
       if (e.source !== frame.contentWindow || !e.data) return;
       if (e.data.mmgs === 'esc') { close(); return; }
+      if (e.data.mmgs === 'save') {
+        const d = typeof e.data.data === 'string' && e.data.data.length < 200000 ? e.data.data : null;
+        opts.saved = d;
+        try { if (d) localStorage.setItem(saveKey, d); else localStorage.removeItem(saveKey); } catch (err) { /* storage full */ }
+        return;
+      }
       if (e.data.mmgs !== 'error') return;
       const n = e.data.rule;
       problem.innerHTML = '';
@@ -1762,6 +1781,10 @@
       commit: fn => change(fn),
       makeThing: (key, size) => { makeSpriteThing(key, null, size); toast('Made a new thing: ' + (P.things[P.things.length - 1] || {}).name + '. Find it under Things.'); },
       toast, alert: alertBox, confirm: (text, fn) => confirmBox(text, 'Delete', fn), dialog, pickFiles,
+      // Teacher only: Claude can fix drawings and animations (same key and monthly limit as game fixes).
+      canAskClaude: () => !!(cloud && ACC.isTeacher()),
+      api: (path, o) => ACC.api(path, o), stream: (path, body, fn) => ACC.stream(path, body, fn),
+      gameId: () => P && P.id,
     });
     // Drop picture files on the Things list or the level to bring them in.
     ['#things', '#stage'].forEach(sel2 => {

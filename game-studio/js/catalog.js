@@ -44,6 +44,12 @@
     { type: 'collected', cat: 'Things', icon: '🪙', label: '{a} is collected', params: [{ k: 'a', t: 'thing' }], code: (p, c) => `collected(${c.thing(p.a)})` },
     { type: 'check', cat: 'Counters', icon: '🔢', label: '{counter} {op} {n}', params: [{ k: 'counter', t: 'counter' }, { k: 'op', t: 'op', def: '≥' }, { k: 'n', t: 'num', def: 10 }], code: p => `check(${q(p.counter)}, ${q(p.op)}, ${n(p.n)})` },
     { type: 'chance', cat: 'Game', icon: '🎲', label: 'Random chance of {pct}%', params: [{ k: 'pct', t: 'num', def: 50 }], code: p => `chance(${n(p.pct)})` },
+    { type: 'hasItem', cat: 'Bag and quests', icon: '🎒', label: 'The bag has at least {n} {a}', params: [{ k: 'n', t: 'num', def: 1 }, { k: 'a', t: 'thing' }], code: (p, c) => `hasItem(${c.thing(p.a)}, ${n(p.n)})` },
+    { type: 'itemUsed', cat: 'Bag and quests', icon: '✋', label: '{a} is used from the bag', params: [{ k: 'a', t: 'thing' }], code: (p, c) => `itemUsed(${c.thing(p.a)})` },
+    { type: 'questStarted', cat: 'Bag and quests', icon: '📜', label: 'The quest {text} has started (and is not done)', params: [{ k: 'text', t: 'text', def: 'Find the lost cat' }], code: p => `questStarted(${q(p.text)})` },
+    { type: 'questDone', cat: 'Bag and quests', icon: '✅', label: 'The quest {text} is done', params: [{ k: 'text', t: 'text', def: 'Find the lost cat' }], code: p => `questDone(${q(p.text)})` },
+    { type: 'beaten', cat: 'Battles', icon: '🏆', label: '{a} is beaten in a battle', params: [{ k: 'a', t: 'thing' }], code: (p, c) => `beaten(${c.thing(p.a)})` },
+    { type: 'hasSave', cat: 'Saving', icon: '💾', label: 'There is a saved game', params: [], code: () => 'hasSave()' },
     { type: 'levelIs', cat: 'Game', icon: '🗺️', label: 'The level is {level}', params: [{ k: 'level', t: 'level' }], code: (p, c) => `levelIs(${c.level(p.level)})` },
   ];
 
@@ -84,6 +90,15 @@
     { type: 'camFollow', cat: 'Screen', icon: '🎥', label: 'Make the camera follow {a}', params: [{ k: 'a', t: 'thing' }], code: (p, c) => `cameraFollow(${c.thing(p.a)});` },
     { type: 'zoom', cat: 'Screen', icon: '🔍', label: 'Zoom the camera to {pct}%', params: [{ k: 'pct', t: 'num', def: 150 }], code: p => `zoom(${n(p.pct)});` },
     { type: 'slowmo', cat: 'Screen', icon: '🐢', label: 'Set the game speed to {pct}%', params: [{ k: 'pct', t: 'num', def: 50 }], code: p => `gameSpeed(${n(p.pct)});` },
+    { type: 'giveItem', cat: 'Bag and quests', icon: '🎒', label: 'Put {n} {a} in the bag', params: [{ k: 'n', t: 'num', def: 1 }, { k: 'a', t: 'thing' }], code: (p, c) => `giveItem(${c.thing(p.a)}, ${n(p.n)});` },
+    { type: 'takeItem', cat: 'Bag and quests', icon: '📤', label: 'Take {n} {a} out of the bag', params: [{ k: 'n', t: 'num', def: 1 }, { k: 'a', t: 'thing' }], code: (p, c) => `takeItem(${c.thing(p.a)}, ${n(p.n)});` },
+    { type: 'startQuest', cat: 'Bag and quests', icon: '📜', label: 'Start the quest {text}', params: [{ k: 'text', t: 'text', def: 'Find the lost cat' }], code: p => `startQuest(${q(p.text)});` },
+    { type: 'finishQuest', cat: 'Bag and quests', icon: '✅', label: 'Finish the quest {text}', params: [{ k: 'text', t: 'text', def: 'Find the lost cat' }], code: p => `finishQuest(${q(p.text)});` },
+    { type: 'ask', cat: 'Talking', icon: '❓', label: 'Ask {text} with the answers {choices}, and put the answer number in {counter}', params: [{ k: 'text', t: 'text', def: 'Will you help me?' }, { k: 'choices', t: 'text', def: 'Yes!|No thanks' }, { k: 'counter', t: 'counter' }], code: p => `ask(${q(p.text)}, ${q(p.choices)}, ${q(p.counter)});` },
+    { type: 'startBattle', cat: 'Battles', icon: '⚔️', label: 'Start a turn-based battle with {a}', params: [{ k: 'a', t: 'thing' }], code: (p, c) => `startBattle(${c.thing(p.a)});` },
+    { type: 'saveGame', cat: 'Saving', icon: '💾', label: 'Save the game (counters, bag, quests and level)', params: [], code: () => 'saveGame();' },
+    { type: 'loadGame', cat: 'Saving', icon: '📂', label: 'Load the saved game', params: [], code: () => 'loadGame();' },
+    { type: 'clearSave', cat: 'Saving', icon: '🗑️', label: 'Delete the saved game', params: [], code: () => 'clearSave();' },
     { type: 'next', cat: 'Levels', icon: '⏭️', label: 'Go to the next level', params: [], code: () => 'nextLevel();' },
     { type: 'goLevel', cat: 'Levels', icon: '🗺️', label: 'Go to the level {level}', params: [{ k: 'level', t: 'level' }], code: (p, c) => `goToLevel(${c.level(p.level)});` },
     { type: 'restart', cat: 'Levels', icon: '🔄', label: 'Restart this level', params: [], code: () => 'restartLevel();' },
@@ -92,7 +107,7 @@
   ];
 
   // Setting types: num, thing, key, select (options), bool, counter, text, sound
-  const POWER_CATS = ['Players', 'Moves by itself', 'Enemies and danger', 'Items and goals', 'Ground and world', 'Looks and effects'];
+  const POWER_CATS = ['Players', 'RPG', '3D', 'Moves by itself', 'Enemies and danger', 'Items and goals', 'Ground and world', 'Looks and effects'];
   const POWERS = [
     // ---- Players ----
     { type: 'platformer', cat: 'Players', icon: '🏃', name: 'Player: run and jump', desc: 'Left/Right arrows (or A and D) to run. Up, W or Space to jump. Falls with gravity and stands on Solid things.',
@@ -121,6 +136,33 @@
       settings: [{ k: 'max', label: 'Health', t: 'num', def: 3 }, { k: 'bar', label: 'Show a health bar', t: 'bool', def: true }, { k: 'safe', label: 'Safe for this many seconds after being hurt', t: 'num', def: 1 },
         { k: 'out', label: 'When its health runs out', t: 'select', options: ['delete it', 'restart the level', 'game over', 'send it back to the start', 'nothing (I will use a rule)'], def: 'delete it' },
         { k: 'counter', label: 'Also keep this counter in step (like Health)', t: 'counter' }] },
+    { type: 'glide', cat: 'Players', icon: '🪂', name: 'Glides', desc: 'Hold the jump key in the air to float down slowly, like with a cape or umbrella.',
+      settings: [{ k: 'fall', label: 'Fall speed while gliding', t: 'num', def: 90 }] },
+    { type: 'regen', cat: 'Players', icon: '💚', name: 'Heals over time', desc: 'Gets back 1 health every few seconds (needs Has health).',
+      settings: [{ k: 'every', label: 'Every (seconds)', t: 'num', def: 4 }] },
+    { type: 'magnet', cat: 'Players', icon: '🧲', name: 'Magnet', desc: 'Pulls nearby things that Can be collected toward it.',
+      settings: [{ k: 'range', label: 'How far it reaches', t: 'num', def: 160 }, { k: 'speed', label: 'Pull speed', t: 'num', def: 380 }] },
+    { type: 'attack', cat: 'Players', icon: '⚔️', name: 'Sword swing (attack)', desc: 'Press a key to swing at whatever is in front of it. Hurts enemies (or deletes them if they have no health). Great for top-down adventures.',
+      settings: [{ k: 'key', label: 'Key', t: 'key', def: 'Space' }, { k: 'hits', label: 'Hits (leave empty for any enemy)', t: 'thing' }, { k: 'damage', label: 'Damage', t: 'num', def: 1 }, { k: 'reach', label: 'Reach (pixels)', t: 'num', def: 44 }, { k: 'wait', label: 'Seconds between swings', t: 'num', def: 0.35 },
+        { k: 'counter', label: 'Add points to (like XP)', t: 'counter' }, { k: 'points', label: 'Points for each enemy beaten', t: 'num', def: 2 }, { k: 'sound', label: 'Sound', t: 'sound', def: 'swoosh' }] },
+    { type: 'faces', cat: 'Players', icon: '🧭', name: 'Pictures for each direction', desc: 'Shows a different picture when it walks up, down, left or right. Leave one empty to use its normal picture.',
+      settings: [{ k: 'down', label: 'Walking down (toward you)', t: 'art' }, { k: 'up', label: 'Walking up (away)', t: 'art' }, { k: 'left', label: 'Walking left', t: 'art' }, { k: 'right', label: 'Walking right', t: 'art' }] },
+    // ---- RPG ----
+    { type: 'xp', cat: 'RPG', icon: '⭐', name: 'Levels up (XP)', desc: 'When its XP counter fills up, it goes up a level: more health, fully healed, and a "Level up!" message.',
+      settings: [{ k: 'counter', label: 'XP counter', t: 'counter' }, { k: 'level', label: 'Level counter', t: 'counter' }, { k: 'need', label: 'XP needed for level 2', t: 'num', def: 10 }, { k: 'grows', label: 'Each level needs more XP', t: 'bool', def: true }, { k: 'health', label: 'Extra health each level', t: 'num', def: 1 }] },
+    { type: 'item', cat: 'RPG', icon: '🎒', name: 'Goes in the bag', desc: 'Touching it puts it in the bag (shown at the bottom of the screen). Press its number key (1 to 9) or click it to use it.',
+      settings: [{ k: 'who', label: 'Who picks it up', t: 'thing' }, { k: 'heal', label: 'Heals this much when used', t: 'num', def: 0 }, { k: 'usedUp', label: 'Used up when used', t: 'bool', def: true }, { k: 'words', label: 'Words when used (optional)', t: 'text', def: '' }, { k: 'sound', label: 'Sound', t: 'sound', def: 'coin' }] },
+    { type: 'shop', cat: 'RPG', icon: '🏪', name: 'Shop', desc: 'Walk up and press a key to open a shop. Buy up to 3 things with a counter (like Coins). They go in the bag.',
+      settings: [{ k: 'who', label: 'Who can shop', t: 'thing' }, { k: 'key', label: 'Key to open it', t: 'key', def: 'E' }, { k: 'money', label: 'Pay with', t: 'counter' }, { k: 'words', label: 'Shopkeeper says', t: 'text', def: 'Welcome! What would you like?' },
+        { k: 'item1', label: 'Sells', t: 'thing' }, { k: 'price1', label: 'Price', t: 'num', def: 5 }, { k: 'item2', label: 'Also sells', t: 'thing' }, { k: 'price2', label: 'Price', t: 'num', def: 10 }, { k: 'item3', label: 'Also sells', t: 'thing' }, { k: 'price3', label: 'Price', t: 'num', def: 20 }] },
+    { type: 'battle', cat: 'RPG', icon: '🎲', name: 'Turn-based battle', desc: 'Touching it starts a battle screen: Attack, Defend, use an item or Run, taking turns. Like a classic RPG.',
+      settings: [{ k: 'who', label: 'Who battles it', t: 'thing' }, { k: 'hp', label: 'Its health', t: 'num', def: 6 }, { k: 'attack', label: 'How hard it hits', t: 'num', def: 1 }, { k: 'power', label: 'How hard the player hits', t: 'num', def: 2 },
+        { k: 'counter', label: 'Winning adds to (like XP)', t: 'counter' }, { k: 'points', label: 'Amount', t: 'num', def: 5 }, { k: 'words', label: 'When the battle starts', t: 'text', def: 'A wild {name} appears!' }, { k: 'music', label: 'Battle music', t: 'select', options: ['boss', 'none', 'adventure', 'spooky', 'space', 'racing'], def: 'boss' }] },
+    // ---- 3D ----
+    { type: 'fps3d', cat: '3D', icon: '🕶️', name: 'First-person 3D view', desc: 'Play the level in 3D, seen through its eyes. Build the level from above as usual: Solid things become 3D walls (with their pictures on them) and everything else stands in the world. Up/W walks, Left/Right turn, A/D step sideways. Click the game to steer with the mouse.',
+      settings: [{ k: 'speed', label: 'Walk speed', t: 'num', def: 190 }, { k: 'turn', label: 'Turn speed (degrees a second)', t: 'num', def: 150 }, { k: 'fov', label: 'How wide it sees (degrees)', t: 'num', def: 66 }, { k: 'wall', label: 'Wall height', t: 'num', def: 64 },
+        { k: 'floor', label: 'Floor colour', t: 'color', def: '#3b3346' }, { k: 'sky', label: 'Ceiling or sky colour (empty = the level background)', t: 'color', def: '' }, { k: 'fog', label: 'Fog (%)', t: 'num', def: 60 }, { k: 'mouse', label: 'Steer with the mouse (click the game)', t: 'bool', def: true },
+        { k: 'map', label: 'Show a little map', t: 'bool', def: true }, { k: 'cross', label: 'Show the aiming dot', t: 'bool', def: true }, { k: 'hand', label: 'Hold', t: 'select', options: ['blaster', 'sword', 'nothing'], def: 'blaster' }] },
     // ---- Moves by itself ----
     { type: 'mover', cat: 'Moves by itself', icon: '➡️', name: 'Move by itself', desc: 'Keeps moving in one direction. Good for shots, falling rocks and clouds.',
       settings: [{ k: 'dir', label: 'Direction', t: 'select', options: ['right', 'left', 'up', 'down', 'random'], def: 'right' }, { k: 'speed', label: 'Speed', t: 'num', def: 200 }, { k: 'cleanup', label: 'Delete it when it is far outside the level', t: 'bool', def: true }] },
@@ -137,6 +179,12 @@
     { type: 'falls', cat: 'Moves by itself', icon: '🍎', name: 'Falls (gravity)', desc: 'Falls down until it lands on something Solid.',
       settings: [{ k: 'gravity', label: 'Gravity', t: 'num', def: 1500 }] },
     { type: 'drag', cat: 'Moves by itself', icon: '✋', name: 'Drag with the mouse', desc: 'Players can pick it up and move it with the mouse.', settings: [] },
+    { type: 'hop', cat: 'Moves by itself', icon: '🐸', name: 'Hops around', desc: 'Jumps every now and then, like a frog or a slime. Can hop toward a target.',
+      settings: [{ k: 'every', label: 'Hops every (seconds)', t: 'num', def: 1.2 }, { k: 'jump', label: 'Hop height', t: 'num', def: 480 }, { k: 'speed', label: 'Sideways speed', t: 'num', def: 120 }, { k: 'target', label: 'Hops toward (leave empty for random)', t: 'thing' }] },
+    { type: 'zigzag', cat: 'Moves by itself', icon: '〰️', name: 'Zigzags', desc: 'Moves in one direction while weaving from side to side like a wave.',
+      settings: [{ k: 'dir', label: 'Direction', t: 'select', options: ['left', 'right', 'up', 'down'], def: 'left' }, { k: 'speed', label: 'Speed', t: 'num', def: 140 }, { k: 'size', label: 'How wide the wave is', t: 'num', def: 50 }, { k: 'waves', label: 'Waves a second', t: 'num', def: 1 }] },
+    { type: 'follow', cat: 'Moves by itself', icon: '🐶', name: 'Follows (like a pet)', desc: 'Stays close behind another thing and catches up smoothly. Floats, so it can follow anywhere.',
+      settings: [{ k: 'target', label: 'Follows', t: 'thing' }, { k: 'gap', label: 'Stays this far away', t: 'num', def: 60 }, { k: 'speed', label: 'How quickly it catches up', t: 'num', def: 5 }] },
     // ---- Enemies and danger ----
     { type: 'chase', cat: 'Enemies and danger', icon: '👣', name: 'Chase', desc: 'Moves toward another thing.',
       settings: [{ k: 'target', label: 'Chase', t: 'thing' }, { k: 'speed', label: 'Speed', t: 'num', def: 80 }, { k: 'range', label: 'Only when closer than (0 = always)', t: 'num', def: 0 }, { k: 'gravity', label: 'Falls with gravity (only chases side to side)', t: 'bool', def: false }] },
@@ -152,6 +200,12 @@
       settings: [{ k: 'shot', label: 'What it shoots', t: 'thing' }, { k: 'every', label: 'Every (seconds)', t: 'num', def: 1.5 }, { k: 'dir', label: 'Direction', t: 'select', options: ['at the target', 'left', 'right', 'up', 'down', 'facing'], def: 'left' }, { k: 'target', label: 'Target', t: 'thing' }, { k: 'speed', label: 'Shot speed', t: 'num', def: 300 }, { k: 'range', label: 'Only when the target is closer than (0 = always)', t: 'num', def: 0 }] },
     { type: 'spawner', cat: 'Enemies and danger', icon: '🥚', name: 'Makes copies', desc: 'Makes a new thing at its spot every few seconds. Good for enemy nests and coin fountains.',
       settings: [{ k: 'what', label: 'Makes', t: 'thing' }, { k: 'every', label: 'Every (seconds)', t: 'num', def: 3 }, { k: 'max', label: 'Stops when there are this many (0 = no limit)', t: 'num', def: 10 }] },
+    { type: 'homing', cat: 'Enemies and danger', icon: '🚀', name: 'Homing missile', desc: 'Flies forward and slowly turns toward a target. Good with Shoots by itself.',
+      settings: [{ k: 'target', label: 'Chases', t: 'thing' }, { k: 'speed', label: 'Speed', t: 'num', def: 220 }, { k: 'turn', label: 'Turn speed (degrees a second)', t: 'num', def: 120 }] },
+    { type: 'bomb', cat: 'Enemies and danger', icon: '💣', name: 'Bomb', desc: 'Blows up after a few seconds (or when something touches it), hurting everything nearby.',
+      settings: [{ k: 'sec', label: 'Blows up after (seconds, 0 = only when touched)', t: 'num', def: 3 }, { k: 'who', label: 'Blows up when touched by (optional)', t: 'thing' }, { k: 'range', label: 'Blast size', t: 'num', def: 110 }, { k: 'damage', label: 'Damage', t: 'num', def: 1 }, { k: 'breaks', label: 'Also breaks Breaks when hit things nearby', t: 'bool', def: true }] },
+    { type: 'ambush', cat: 'Enemies and danger', icon: '🫣', name: 'Pops out when near', desc: 'Stays hidden until a thing comes close, then pops out.',
+      settings: [{ k: 'target', label: 'Pops out for', t: 'thing' }, { k: 'range', label: 'How close', t: 'num', def: 150 }, { k: 'sound', label: 'Sound', t: 'sound', def: 'magic' }] },
     // ---- Items and goals ----
     { type: 'collect', cat: 'Items and goals', icon: '🪙', name: 'Can be collected', desc: 'Disappears when touched and adds to a counter. Perfect for coins, gems and stars.',
       settings: [{ k: 'who', label: 'Who collects it', t: 'thing' }, { k: 'counter', label: 'Add to', t: 'counter' }, { k: 'amount', label: 'Amount', t: 'num', def: 1 }, { k: 'sound', label: 'Sound', t: 'sound', def: 'coin' }, { k: 'heal', label: 'Also heals this much', t: 'num', def: 0 }] },
@@ -163,6 +217,10 @@
       settings: [{ k: 'who', label: 'Who it zaps', t: 'thing' }, { k: 'to', label: 'Zaps to', t: 'thing' }, { k: 'sound', label: 'Sound', t: 'sound', def: 'swoosh' }] },
     { type: 'talks', cat: 'Items and goals', icon: '🗨️', name: 'Talks', desc: 'Says something in a talk box when the player comes near and presses a key. Great for people in adventure games.',
       settings: [{ k: 'who', label: 'Who it talks to', t: 'thing' }, { k: 'words', label: 'Words (use | to split into pages)', t: 'text', def: 'Hello there!|Watch out for ghosts.' }, { k: 'key', label: 'Key to talk', t: 'key', def: 'E' }, { k: 'range', label: 'How close', t: 'num', def: 80 }, { k: 'auto', label: 'Talks by itself when you touch it (no key)', t: 'bool', def: false }] },
+    { type: 'door', cat: 'Items and goals', icon: '🚪', name: 'Locked door', desc: 'Solid until someone touches it with enough of a counter (like Keys). Then it opens.',
+      settings: [{ k: 'who', label: 'Who can open it', t: 'thing' }, { k: 'counter', label: 'Needs this counter', t: 'counter' }, { k: 'need', label: 'At least', t: 'num', def: 1 }, { k: 'use', label: 'Uses them up', t: 'bool', def: true }, { k: 'item', label: 'Or needs this in the bag', t: 'thing' }, { k: 'sound', label: 'Sound', t: 'sound', def: 'powerup' }] },
+    { type: 'speedPad', cat: 'Items and goals', icon: '⚡', name: 'Speed boost', desc: 'Touching it makes a player much faster for a little while.',
+      settings: [{ k: 'who', label: 'Who it speeds up', t: 'thing' }, { k: 'times', label: 'How many times faster', t: 'num', def: 1.8 }, { k: 'sec', label: 'For (seconds)', t: 'num', def: 3 }, { k: 'used', label: 'Disappears after one use', t: 'bool', def: false }, { k: 'sound', label: 'Sound', t: 'sound', def: 'powerup' }] },
     // ---- Ground and world ----
     { type: 'solid', cat: 'Ground and world', icon: '🧱', name: 'Solid', desc: 'Nothing can walk or fall through it. Use it for ground, walls and platforms.', settings: [] },
     { type: 'platform', cat: 'Ground and world', icon: '➖', name: 'Jump-through platform', desc: 'You can jump up through it from below and land on top.', settings: [] },
@@ -173,6 +231,12 @@
     { type: 'slippery', cat: 'Ground and world', icon: '🧊', name: 'Slippery (ice)', desc: 'Players standing on it slide around.', settings: [] },
     { type: 'conveyor', cat: 'Ground and world', icon: '⏩', name: 'Conveyor belt', desc: 'Moves things standing on it.',
       settings: [{ k: 'speed', label: 'Speed (minus = left)', t: 'num', def: 120 }] },
+    { type: 'water', cat: 'Ground and world', icon: '🌊', name: 'Water (swim)', desc: 'Things inside it sink slowly. Run-and-jump players can swim up by pressing jump again and again.',
+      settings: [{ k: 'sink', label: 'Sinking speed', t: 'num', def: 120 }, { k: 'swim', label: 'Swim power', t: 'num', def: 300 }] },
+    { type: 'wind', cat: 'Ground and world', icon: '🌬️', name: 'Wind (fan)', desc: 'Pushes things that are inside it. Point it up for an air lift.',
+      settings: [{ k: 'dir', label: 'Blows', t: 'select', options: ['up', 'down', 'left', 'right'], def: 'up' }, { k: 'power', label: 'Strength', t: 'num', def: 260 }, { k: 'show', label: 'Show little wind lines', t: 'bool', def: true }] },
+    { type: 'crumble', cat: 'Ground and world', icon: '🪨', name: 'Falls when stood on', desc: 'Solid ground that shakes and falls a moment after someone stands on it.',
+      settings: [{ k: 'wait', label: 'Falls after (seconds)', t: 'num', def: 0.5 }, { k: 'back', label: 'Comes back after (seconds, 0 = never)', t: 'num', def: 3 }] },
     { type: 'pushable', cat: 'Ground and world', icon: '📦', name: 'Can be pushed', desc: 'Players can push it by walking into it. Good for box puzzles.',
       settings: [{ k: 'gravity', label: 'Falls with gravity', t: 'bool', def: true }] },
     { type: 'stay', cat: 'Ground and world', icon: '🔲', name: 'Stays inside the level', desc: 'Cannot leave the sides or top of the level.',
@@ -195,6 +259,14 @@
       settings: [{ k: 'sec', label: 'Seconds', t: 'num', def: 3 }, { k: 'fade', label: 'Fades out at the end', t: 'bool', def: true }] },
     { type: 'ghost', cat: 'Looks and effects', icon: '👻', name: 'See-through', desc: 'Draws it partly see-through.',
       settings: [{ k: 'alpha', label: 'How solid it looks (%)', t: 'num', def: 50 }] },
+    { type: 'light', cat: 'Looks and effects', icon: '🔦', name: 'Light in the dark', desc: 'Makes the level dark, with a glowing circle of light around this thing. Great for caves and spooky games.',
+      settings: [{ k: 'radius', label: 'Light size', t: 'num', def: 170 }, { k: 'dark', label: 'How dark the rest is (%)', t: 'num', def: 88 }, { k: 'flicker', label: 'Flickers like a torch', t: 'bool', def: false }] },
+    { type: 'shadow', cat: 'Looks and effects', icon: '🌑', name: 'Has a shadow', desc: 'Draws a soft shadow under it.',
+      settings: [{ k: 'size', label: 'Shadow size (%)', t: 'num', def: 80 }] },
+    { type: 'wobble', cat: 'Looks and effects', icon: '🫨', name: 'Wobbles', desc: 'Rocks gently from side to side.',
+      settings: [{ k: 'deg', label: 'How far (degrees)', t: 'num', def: 10 }, { k: 'speed', label: 'How fast', t: 'num', def: 4 }] },
+    { type: 'rainbow', cat: 'Looks and effects', icon: '🌈', name: 'Rainbow colours', desc: 'Its colours keep cycling through the rainbow.',
+      settings: [{ k: 'speed', label: 'How fast', t: 'num', def: 1 }] },
   ];
 
   // The words a student can use in their own code (shown in the Code tab).
@@ -227,6 +299,9 @@
       ['check("Score", "≥", 10)', 'compare a counter'],
       ['chance(25)', 'true 25% of the time'],
       ['levelIs("Level 2")', 'true on that level'],
+      ['hasItem("Key", 1)  itemUsed("Potion")', 'what is in the bag / the moment it is used'],
+      ['questStarted("Find the cat")  questDone("Find the cat")', 'how a quest is going'],
+      ['beaten("Goblin")  hasSave()', 'won a battle / there is a saved game'],
     ]],
     ['Actions (Do)', [
       ['remove("Coin")', 'delete it (only the picked ones)'],
@@ -252,6 +327,11 @@
       ['cameraFollow("Player")  zoom(150)  gameSpeed(50)', 'camera and speed'],
       ['nextLevel()  goToLevel("Boss")  restartLevel()', 'change level'],
       ['win("You did it!")  gameOver("Oh no!")', 'end the game'],
+      ['giveItem("Key", 1)  takeItem("Key", 1)', 'put things in the bag or take them out'],
+      ['startQuest("Find the cat")  finishQuest("Find the cat")', 'quests shown on the screen'],
+      ['ask("Help me?", "Yes|No", "Answer")', 'a question with answers; the answer number goes in a counter'],
+      ['startBattle("Goblin")', 'a turn-based battle'],
+      ['saveGame()  loadGame()  clearSave()', 'save and load the counters, bag, quests and level'],
     ]],
     ['Helpers for your own code', [
       ['value("Score")', 'the number in a counter'],

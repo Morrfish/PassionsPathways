@@ -345,3 +345,6 @@ pre.code .c { color: #8f8bb0; font-style: italic } pre.code .s { color: #ffd37a 
 .signin .choices .btn { justify-content: center; padding: 12px }
 .welcome-logo { display: block; max-width: 320px; width: 70%; margin: 0 auto 8px }
 .signin .field input { padding: 8px 10px; font-size: 1rem }
+.chips { display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0 }
+.chips .btn { white-space: normal; text-align: left }
+.art-side .grid2 select { width: 100%; font-size: .8rem; padding: 5px 4px }
