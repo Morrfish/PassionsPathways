@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Monster Canyon</title>
+<link rel="icon" type="image/png" href="img/icon.png">
+<link rel="apple-touch-icon" href="img/icon.png">
+<meta name="theme-color" content="#1d2433">
+<meta name="description" content="Monster Canyon: hold the canyon against a monster horde. Shoot crates to upgrade your gun and shoot through gates to multiply your bullets.">
+<style>
+:root{--gold:#ffcc3a;--ink:#1d2433;--red:#e23b3b;--blue:#2f7cf6;--font:'Trebuchet MS','Segoe UI',Arial,sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#1d2433;color:#fff;font-family:var(--font);user-select:none;-webkit-user-select:none;touch-action:none}
+#game{position:fixed;inset:0}
+#game canvas{display:block}
+button{font:inherit;cursor:pointer;border:0;color:inherit}
+.hide{display:none!important}
+.out{text-shadow:0 2px 0 #000,0 0 6px rgba(0,0,0,.6)}
+
+/* HUD */
+#hud{position:fixed;inset:0;pointer-events:none;z-index:5}
+#top{position:absolute;top:8px;left:8px;right:8px;display:flex;align-items:flex-start;gap:8px}
+.pill{background:rgba(20,26,40,.82);border:2px solid rgba(255,255,255,.22);border-radius:14px;padding:5px 11px;font-weight:800;font-size:15px}
+#lvlBox{flex:1;min-width:0}
+#prog{height:12px;border-radius:7px;background:#3a1418;overflow:hidden;border:2px solid #000;margin-top:4px}
+#prog i{display:block;height:100%;width:0;background:linear-gradient(#ff8a7a,#d8262c)}
+#hearts{font-size:20px;letter-spacing:1px;white-space:nowrap}
+#coinPill{color:var(--gold);white-space:nowrap}
+#pauseBtn{pointer-events:auto;width:40px;height:40px;border-radius:12px;background:rgba(20,26,40,.82);border:2px solid rgba(255,255,255,.22);font-size:18px;flex:none}
+#bossWrap{position:absolute;top:62px;left:50%;transform:translateX(-50%);width:min(70vw,420px);text-align:center;font-weight:900;font-size:15px}
+#bossBar{height:14px;border-radius:8px;background:#2a0a2a;border:2px solid #000;overflow:hidden;margin-top:3px}
+#bossBar i{display:block;height:100%;width:100%;background:linear-gradient(#e18aff,#8a22c8)}
+#gunBox{position:absolute;bottom:10px;left:10px;text-align:left;font-weight:900;white-space:nowrap;background:rgba(20,26,40,.6);padding:6px 10px;border-radius:12px}
+#gunName{font-size:17px}
+#gunStats{font-size:13px;color:#cfe3ff;margin-top:2px}
+#pips{margin-top:4px;display:flex;gap:3px}
+#pips b{width:13px;height:8px;border-radius:3px;background:rgba(255,255,255,.2);border:1px solid #000}
+#pips b.on{background:var(--gold)}
+#banner{position:absolute;top:28%;left:50%;transform:translate(-50%,-50%) scale(.8);font-size:clamp(30px,7vw,58px);font-weight:900;text-align:center;opacity:0;transition:opacity .25s,transform .25s;white-space:nowrap;color:#fff;text-shadow:0 4px 0 #7a1010,0 0 20px #ff5040}
+#banner small{display:block;font-size:.42em;color:var(--gold);text-shadow:0 2px 0 #000}
+#banner.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
+#banner.good{text-shadow:0 4px 0 #10407a,0 0 20px #40a0ff}
+#hint{position:absolute;bottom:90px;left:50%;transform:translateX(-50%);font-weight:800;font-size:16px;background:rgba(20,26,40,.85);padding:8px 14px;border-radius:14px;text-align:center;max-width:92vw;opacity:0;transition:opacity .4s}
+#flash{position:fixed;inset:0;background:radial-gradient(transparent 50%,rgba(255,0,0,.55));opacity:0;pointer-events:none;z-index:6;transition:opacity .3s}
+
+/* screens */
+.screen{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;padding:14px;background:radial-gradient(rgba(20,26,40,.55),rgba(10,12,20,.9))}
+.panel{width:min(94vw,460px);max-height:92vh;overflow:auto;background:linear-gradient(#2c3650,#1a2134);border:3px solid #5a6a94;border-radius:22px;padding:18px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+h1{margin:0;font-size:clamp(38px,10vw,58px);line-height:.95;color:#ffcf3a;text-shadow:0 4px 0 #8a2a10,0 6px 14px rgba(0,0,0,.6);letter-spacing:1px}
+h1 small{display:block;font-size:.38em;color:#fff;text-shadow:0 2px 0 #000;letter-spacing:3px;margin-top:6px}
+h2{margin:0 0 10px;font-size:28px;color:#ffcf3a;text-shadow:0 3px 0 #000}
+.big{display:block;width:100%;margin:10px 0 0;padding:14px;border-radius:16px;font-weight:900;font-size:22px;background:linear-gradient(#ffd75a,#f09a10);color:#3a2200;border-bottom:5px solid #8a5208}
+.big:active{transform:translateY(3px);border-bottom-width:2px}
+.big.blue{background:linear-gradient(#7ab8ff,#2f6fe0);color:#fff;border-bottom-color:#173a80;text-shadow:0 2px 0 rgba(0,0,0,.4)}
+.big.gray{background:linear-gradient(#9aa6c0,#5d6884);color:#fff;border-bottom-color:#323a50}
+.row{display:flex;gap:8px}
+.row .big{font-size:18px}
+.sub{color:#b8c6e8;font-size:14px;margin:8px 0 0}
+#heroPic{font-size:56px;margin:6px 0}
+#lvlGrid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:8px 0}
+#lvlGrid button{aspect-ratio:1;border-radius:12px;background:linear-gradient(#4a5a84,#2c3654);font-weight:900;font-size:18px;border-bottom:4px solid #18203a;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05}
+#lvlGrid button small{font-size:10px;color:var(--gold)}
+#lvlGrid button.boss{background:linear-gradient(#a04ad0,#5a1e84)}
+#lvlGrid button.lock{opacity:.35}
+.worldName{grid-column:1/-1;text-align:left;font-weight:900;color:#ffcf3a;margin-top:6px}
+.shopItem{display:flex;align-items:center;gap:10px;background:rgba(0,0,0,.25);border-radius:14px;padding:8px 10px;margin:8px 0;text-align:left}
+.shopItem .ic{font-size:30px;width:40px;text-align:center}
+.shopItem .tx{flex:1}
+.shopItem .tx b{display:block;font-size:16px}
+.shopItem .tx span{font-size:12px;color:#b8c6e8}
+.shopItem button{min-width:92px;padding:9px 8px;border-radius:12px;font-weight:900;background:linear-gradient(#ffd75a,#f09a10);color:#3a2200;border-bottom:4px solid #8a5208}
+.shopItem button:disabled{filter:grayscale(1);opacity:.55}
+.lv{display:flex;gap:3px;margin-top:4px}
+.lv i{width:12px;height:6px;border-radius:2px;background:rgba(255,255,255,.18)}
+.lv i.on{background:#7ae07a}
+#stars{font-size:46px;margin:6px 0;letter-spacing:4px}
+#stars .off{filter:grayscale(1) brightness(.4)}
+.coinTag{color:var(--gold);font-weight:900}
+label.opt{display:flex;justify-content:space-between;align-items:center;background:rgba(0,0,0,.25);padding:10px 12px;border-radius:12px;margin:8px 0;font-weight:800}
+input[type=checkbox]{width:24px;height:24px}
+input[type=text]{width:100%;padding:10px;border-radius:12px;border:2px solid #5a6a94;background:#11172a;color:#fff;font:inherit;font-weight:800;text-transform:uppercase}
+.how{text-align:left;font-size:14px;line-height:1.45;color:#dfe8ff}
+.how b{color:#ffcf3a}
+</style>
+</head>
+<body>
+<div id="game"></div>
+
+<div id="hud" class="hide">
+  <div id="top">
+    <div id="lvlBox" class="pill"><span id="lvlText">Level 1</span><div id="prog"><i></i></div></div>
+    <div id="hearts" class="pill">❤❤❤</div>
+    <div id="coinPill" class="pill">🪙 <span id="coins">0</span></div>
+    <button id="pauseBtn">⏸</button>
+  </div>
+  <div id="bossWrap" class="out hide"><span id="bossName">BOSS</span><div id="bossBar"><i></i></div></div>
+  <div id="banner"></div>
+  <div id="hint"></div>
+  <div id="gunBox" class="out"><div id="gunName">Pistol</div><div id="gunStats"></div><div id="pips"></div></div>
+</div>
+<div id="flash"></div>
+
+<!-- main menu -->
+<div id="menu" class="screen">
+  <div class="panel">
+    <h1>MONSTER<br>CANYON<small>HOLD THE PASS</small></h1>
+    <div id="heroPic">🪖🔫👹</div>
+    <button class="big" id="playBtn">▶ Play Level 1</button>
+    <div class="row">
+      <button class="big blue" id="levelsBtn">🗺 Levels</button>
+      <button class="big blue" id="shopBtn">🛠 Armory</button>
+    </div>
+    <div class="row">
+      <button class="big gray" id="howBtn">❓ How to play</button>
+      <button class="big gray" id="setBtn">⚙ Settings</button>
+    </div>
+    <p class="sub">🪙 <span class="coinTag" id="menuCoins">0</span> coins</p>
+  </div>
+</div>
+
+<div id="levels" class="screen hide"><div class="panel"><h2>Levels</h2><div id="lvlGrid"></div><button class="big gray" data-back>Back</button></div></div>
+
+<div id="shop" class="screen hide"><div class="panel"><h2>🛠 Armory</h2><p class="sub">🪙 <span class="coinTag" id="shopCoins">0</span> coins: upgrades last forever</p><div id="shopList"></div><button class="big gray" data-back>Back</button></div></div>
+
+<div id="howTo" class="screen hide"><div class="panel"><h2>How to play</h2>
+<div class="how">
+<p>👹 A monster horde is pouring down the canyon. Don't let them reach your sandbag wall!</p>
+<p>👆 <b>Drag left and right</b> (or A/D, arrow keys) to move. Your soldier <b>shoots automatically</b>.</p>
+<p>📦 <b>Shoot crates</b> until their number hits 0 to win the prize: <b>GUN UP</b>, faster fire, more damage, an ally soldier, or a heart.</p>
+<p>🟦 <b>Shoot through blue gates</b> to multiply your bullets (×2, ×3) or power them up.</p>
+<p>🟥 <b>Red ÷2 gates</b> eat half your bullets. Keep shooting one and it flips to a blue ×2 gate!</p>
+<p>🟪 <b>Purple horde gates</b> multiply the monsters that walk through them. Shoot them down before the horde gets there!</p>
+<p>🧊 <b>Rescue pedestals</b> hold a frozen or caged hero. Shoot the number to 0 and the hero joins you at the wall.</p>
+<p>👑 Every 5th level is a <b>giant boss</b>. Every boss you beat opens a new world.</p>
+<p>🪙 Spend coins in the <b>Armory</b> on upgrades that last forever.</p>
+</div><button class="big gray" data-back>Got it</button></div></div>
+
+<div id="settings" class="screen hide"><div class="panel"><h2>⚙ Settings</h2>
+<label class="opt">🔊 Sound <input type="checkbox" id="optSound"></label>
+<label class="opt">📳 Screen shake <input type="checkbox" id="optShake"></label>
+<p class="sub" style="text-align:left">Cheat code</p>
+<input type="text" id="cheatIn" maxlength="20" placeholder="type a code" autocomplete="off">
+<div id="cheatBox" class="hide">
+  <label class="opt">❤ Unlimited hearts <input type="checkbox" data-cheat="hearts"></label>
+  <label class="opt">🔫 Start with the Rail Cannon <input type="checkbox" data-cheat="gun"></label>
+  <label class="opt">🪙 Unlimited coins <input type="checkbox" data-cheat="coins"></label>
+  <label class="opt">🗺 Unlock every level <input type="checkbox" data-cheat="levels"></label>
+</div>
+<button class="big gray" id="resetBtn" style="font-size:15px">Reset progress</button>
+<button class="big gray" data-back>Back</button></div></div>
+
+<div id="pause" class="screen hide"><div class="panel"><h2>Paused</h2>
+<button class="big" id="resumeBtn">▶ Resume</button>
+<button class="big blue" id="restartBtn">↻ Restart level</button>
+<button class="big gray" id="quitBtn">Menu</button></div></div>
+
+<div id="end" class="screen hide"><div class="panel">
+  <h2 id="endTitle">Level clear!</h2>
+  <div id="stars">⭐⭐⭐</div>
+  <p id="endText" class="sub"></p>
+  <button class="big" id="nextBtn">Next level ▶</button>
+  <div class="row"><button class="big blue" id="endShopBtn">🛠 Armory</button><button class="big gray" id="retryBtn">↻ Retry</button></div>
+  <button class="big gray" id="endMenuBtn">Menu</button>
+</div></div>
+
+<script src="js/three.min.js"></script>
+<script src="js/game.js?v=1"></script>
+</body>
+</html>

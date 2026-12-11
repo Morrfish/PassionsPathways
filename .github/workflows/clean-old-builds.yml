@@ -1,0 +1,71 @@
+# Keeps only the NEWEST saved build of each app (each artifact name) and deletes the older copies,
+# so GitHub Actions storage stays small (the plan includes 0.5 GB).
+# The download links people use are on GitHub Releases, which this does not touch.
+# Runs after every app build finishes, every 6 hours, and by hand from the Actions tab.
+name: Clean old builds
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 */6 * * *'
+  workflow_run:
+    workflows:
+      - 12 Frights Windows (Steam)
+      - AI Studio export
+      - Anime Squad apps
+      - Atelier Studio exe
+      - Bead Buddy Android
+      - Bead Buddy exe
+      - Bot Assembly Shop exe
+      - Charlotte the Ostrich Android
+      - Elephantman exe
+      - Frame Freak Android
+      - Frame Freak exe
+      - Hearthguard Android
+      - Ink Dojo exe
+      - Mind Reader Android
+      - Pathway CAD exe
+      - Pixel Pour Android
+      - Specimen Zero exe
+      - Wildkin Outpost Android
+      - Xeno Swarm Android
+    types: [completed]
+  push:
+    branches: ['claude/jolly-ramanujan-yttdel']
+    paths: ['.github/workflows/clean-old-builds.yml']
+
+permissions:
+  actions: write
+
+concurrency:
+  group: clean-old-builds
+  cancel-in-progress: false
+
+jobs:
+  clean:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Delete every build except the newest of each app
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          : > all.txt
+          page=1
+          while :; do
+            gh api "repos/$REPO/actions/artifacts?per_page=100&page=$page" \
+              --jq '.artifacts[] | select(.expired == false) | "\(.id) \(.size_in_bytes) \(.name) \(.created_at)"' > page.txt
+            cat page.txt >> all.txt
+            [ "$(wc -l < page.txt)" -lt 100 ] && break
+            page=$((page + 1))
+          done
+          echo "Saved builds found: $(wc -l < all.txt)"
+          # newest first within each name; keep the first of each name, delete the rest
+          sort -k3,3 -k4,4r all.txt | awk '{ if (seen[$3]++) print $1, $2, $3 }' > old.txt
+          echo "Old builds to delete: $(wc -l < old.txt) ($(awk '{s+=$2} END {printf "%.1f GB", s/1e9}' old.txt))"
+          n=0
+          while read -r id size name; do
+            if gh api -X DELETE "repos/$REPO/actions/artifacts/$id" --silent; then n=$((n + 1)); else echo "could not delete $name $id"; fi
+          done < old.txt
+          echo "Deleted $n old builds. Kept the newest of each:"
+          sort -k3,3 -k4,4r all.txt | awk '{ if (!seen[$3]++) printf "  %s (%.0f MB, %s)\n", $3, $2/1e6, $4 }'

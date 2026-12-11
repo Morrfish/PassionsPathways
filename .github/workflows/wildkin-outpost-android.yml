@@ -56,12 +56,6 @@ jobs:
           "$(ls -d $ANDROID_HOME/build-tools/* | tail -1)/apksigner" verify --print-certs ../WildkinOutpost.apk | tee certs.txt
           # a phone refuses an update signed with a different key, so stop if the key ever changes
           grep -qi "cddbbfe5e254c2d5988078710cf9eb23b07b6f548bf4c8dae069d8c1f9a96f02" certs.txt || { echo "::error::APK is not signed with the committed debug.keystore"; exit 1; }
-      - uses: actions/upload-artifact@v4
-        with:
-          name: WildkinOutpost-Android
-          path: wildkin-outpost/mobile/WildkinOutpost.apk
-          retention-days: 90
-          compression-level: 0
       - name: Publish to the wildkin-outpost-apk release
         env:
           GH_TOKEN: ${{ github.token }}

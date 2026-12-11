@@ -15,7 +15,7 @@ on:
       - '.github/workflows/bead-buddy-exe.yml'
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: bead-buddy-exe-${{ github.ref }}
@@ -34,11 +34,15 @@ jobs:
         run: |
           npm ci --no-audit --no-fund
           npm run build
-      - uses: actions/upload-artifact@v4
-        with:
-          name: BeadBuddy-Windows
-          path: |
-            bead-studio/desktop/dist/BeadBuddy-Setup.exe
-            bead-studio/desktop/dist/BeadBuddy-Portable.exe
-          retention-days: 90
-          compression-level: 0
+      - name: Publish to the bead-buddy-windows release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          notes="Newest Bead Buddy (Windows) build (#${{ github.run_number }}) from ${GITHUB_REF_NAME} at ${GITHUB_SHA::7}. Download the file below to install or update."
+          if gh release view bead-buddy-windows >/dev/null 2>&1; then
+            gh release edit bead-buddy-windows --title "Bead Buddy (Windows) build ${{ github.run_number }}" --notes "$notes" --latest=false
+          else
+            gh release create bead-buddy-windows --target "$GITHUB_SHA" --title "Bead Buddy (Windows) build ${{ github.run_number }}" --notes "$notes" --latest=false
+          fi
+          gh release upload bead-buddy-windows bead-studio/desktop/dist/BeadBuddy-Setup.exe bead-studio/desktop/dist/BeadBuddy-Portable.exe --clobber

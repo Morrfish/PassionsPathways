@@ -34,14 +34,6 @@ jobs:
         run: |
           npm ci --no-audit --no-fund
           npm run build
-      - uses: actions/upload-artifact@v4
-        with:
-          name: InkDojo-Windows
-          path: |
-            ink-dojo/desktop/dist/InkDojo-Setup.exe
-            ink-dojo/desktop/dist/InkDojo-Portable.exe
-          retention-days: 90
-          compression-level: 0
       - name: Publish to the ink-dojo-windows release
         shell: bash
         env:

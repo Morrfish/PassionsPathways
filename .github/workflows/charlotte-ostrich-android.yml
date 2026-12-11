@@ -56,12 +56,6 @@ jobs:
           "$(ls -d $ANDROID_HOME/build-tools/* | tail -1)/apksigner" verify --print-certs ../CharlotteOstrich.apk | tee certs.txt
           # a phone refuses an update signed with a different key, so stop if the key ever changes
           grep -qi "27a181b171803d4fb14f7aa97dc6ed1cbc241c3ca1a75e65e4fbe5ac0a9d450f" certs.txt || { echo "::error::APK is not signed with the committed debug.keystore"; exit 1; }
-      - uses: actions/upload-artifact@v4
-        with:
-          name: CharlotteOstrich-Android
-          path: charlotte-ostrich/mobile/CharlotteOstrich.apk
-          retention-days: 90
-          compression-level: 0
       - name: Publish to the charlotte-ostrich-apk release
         env:
           GH_TOKEN: ${{ github.token }}
