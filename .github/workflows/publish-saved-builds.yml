@@ -24,6 +24,7 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
       REPO: ${{ github.repository }}
+      GH_REPO: ${{ github.repository }}
     steps:
       - name: Copy each app's newest saved build to its release
         run: |
