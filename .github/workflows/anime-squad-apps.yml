@@ -51,7 +51,7 @@ jobs:
         with:
           name: AnimeSquad-Android
           path: anime-squad/AnimeSquad.apk
-          retention-days: 90
+          retention-days: 1
           compression-level: 0
 
   windows:
@@ -75,5 +75,5 @@ jobs:
         with:
           name: AnimeSquad-Windows
           path: anime-squad/desktop/dist/AnimeSquad.exe
-          retention-days: 90
+          retention-days: 1
           compression-level: 0

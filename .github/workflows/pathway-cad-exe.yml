@@ -45,5 +45,5 @@ jobs:
           path: |
             cad-studio/desktop/dist/PathwayCAD-Setup.exe
             cad-studio/desktop/dist/PathwayCAD-Portable.exe
-          retention-days: 90
+          retention-days: 1
           compression-level: 0

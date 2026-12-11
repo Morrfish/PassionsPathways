@@ -61,5 +61,5 @@ jobs:
         with:
           name: BeadBuddy-Android
           path: bead-studio/mobile/BeadBuddy.apk
-          retention-days: 90
+          retention-days: 1
           compression-level: 0

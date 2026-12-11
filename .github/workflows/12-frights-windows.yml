@@ -1,7 +1,8 @@
 # Builds The 12 Frights of Xmas for Windows, ready to upload to Steam.
 # The result is the "12-Frights-Steam-Windows" artifact on the run's page:
 # unzip it and upload that folder with SteamPipe (launch: 12FrightsOfXmas.exe).
-# It is only kept as an artifact (people signed in to GitHub can download it); nothing is published.
+# It is only kept as an artifact for 1 day (people signed in to GitHub can download it); nothing is published.
+# The Synology NAS copies it before it expires (see nas/README.md).
 name: 12 Frights Windows (Steam)
 
 on:
@@ -44,4 +45,4 @@ jobs:
         with:
           name: 12-Frights-Steam-Windows
           path: 12-frights-of-xmas/desktop/dist/win-unpacked/
-          retention-days: 90
+          retention-days: 1

@@ -40,5 +40,5 @@ jobs:
           path: |
             frame-freak/desktop/dist/FrameFreak-Setup.exe
             frame-freak/desktop/dist/FrameFreak-Portable.exe
-          retention-days: 90
+          retention-days: 1
           compression-level: 0

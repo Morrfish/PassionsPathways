@@ -41,5 +41,5 @@ jobs:
           path: |
             elephantman/desktop/dist/Elephantman-Setup.exe
             elephantman/desktop/dist/Elephantman-Portable.exe
-          retention-days: 90
+          retention-days: 1
           compression-level: 0

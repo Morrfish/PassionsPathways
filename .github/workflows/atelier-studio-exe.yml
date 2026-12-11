@@ -45,5 +45,5 @@ jobs:
           path: |
             atelier-studio/desktop/dist/AtelierStudio-Setup.exe
             atelier-studio/desktop/dist/AtelierStudio-Portable.exe
-          retention-days: 90
+          retention-days: 1
           compression-level: 0

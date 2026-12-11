@@ -40,5 +40,5 @@ jobs:
           path: |
             bead-studio/desktop/dist/BeadBuddy-Setup.exe
             bead-studio/desktop/dist/BeadBuddy-Portable.exe
-          retention-days: 90
+          retention-days: 1
           compression-level: 0

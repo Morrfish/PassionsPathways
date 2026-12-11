@@ -79,5 +79,5 @@ jobs:
         with:
           name: ai-studio-test-${{ matrix.platform }}
           path: out/*
-          retention-days: 7
+          retention-days: 1
           compression-level: 0

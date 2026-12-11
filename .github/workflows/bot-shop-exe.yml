@@ -35,5 +35,5 @@ jobs:
         with:
           name: BotAssemblyShop
           path: bot-shop/desktop/dist/BotAssemblyShop.exe
-          retention-days: 90
+          retention-days: 1
           compression-level: 0

@@ -39,5 +39,5 @@ jobs:
           path: |
             specimen-zero/desktop/dist/SpecimenZero-Setup.exe
             specimen-zero/desktop/dist/SpecimenZero-Portable.exe
-          retention-days: 90
+          retention-days: 1
           compression-level: 0

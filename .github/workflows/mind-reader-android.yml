@@ -58,12 +58,6 @@ jobs:
           "$(ls -d $ANDROID_HOME/build-tools/* | tail -1)/apksigner" verify --print-certs ../MindReader20.apk | tee certs.txt
           # a phone refuses an update signed with a different key, so stop if the key ever changes
           grep -qi "e7aad8c50edce36392b0f38c098483f015d0965e36f8fff8a9f9d5de46f41234" certs.txt || { echo "::error::APK is not signed with the committed debug.keystore"; exit 1; }
-      - uses: actions/upload-artifact@v4
-        with:
-          name: MindReader20-Android
-          path: twenty-questions/mobile/MindReader20.apk
-          retention-days: 90
-          compression-level: 0
       - name: Publish to the mind-reader-apk release
         env:
           GH_TOKEN: ${{ github.token }}

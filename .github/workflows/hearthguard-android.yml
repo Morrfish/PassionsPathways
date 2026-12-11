@@ -57,12 +57,6 @@ jobs:
           "$(ls -d $ANDROID_HOME/build-tools/* | tail -1)/apksigner" verify --print-certs ../Hearthguard.apk | tee certs.txt
           # a phone refuses an update signed with a different key, so stop if the key ever changes
           grep -qi "95b5aeeae81e1bf2c5b81920ed07d5e1f63f7a1a4813913854e7c848ebd656a0" certs.txt || { echo "::error::APK is not signed with the committed debug.keystore"; exit 1; }
-      - uses: actions/upload-artifact@v4
-        with:
-          name: Hearthguard-Android
-          path: hearthguard/mobile/Hearthguard.apk
-          retention-days: 90
-          compression-level: 0
       - name: Publish to the hearthguard-apk release
         env:
           GH_TOKEN: ${{ github.token }}

@@ -66,5 +66,5 @@ jobs:
         with:
           name: FrameFreak-Android
           path: frame-freak/mobile/FrameFreak.apk
-          retention-days: 90
+          retention-days: 1
           compression-level: 0
