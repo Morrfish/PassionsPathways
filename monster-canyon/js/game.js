@@ -9,7 +9,7 @@ const $ = id => document.getElementById(id);
 const rand = (a, b) => a + Math.random() * (b - a);
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 const pick = a => a[(Math.random() * a.length) | 0];
-const LEVELS = 30;
+const LEVELS = 50;
 
 // ---------------------------------------------------------------- save
 const SAVE_KEY = 'monsterCanyon.v1';
@@ -40,8 +40,26 @@ const MON = {
   imp:  { name: 'Imp',   hp: 14,  speed: 6.4, r: .52, s: 1.3, coin: 1,   cap: 300, hearts: 1, color: 0xff8a2a },
   bat:  { name: 'Bat',   hp: 26,  speed: 5.2, r: .58, s: 1.3, coin: 1,   cap: 200, hearts: 1, color: 0x8a4ad8, fly: 1.7 },
   ogre: { name: 'Ogre',  hp: 240, speed: 2.1, r: 1.2, s: 1.25, coin: 6,   cap: 90,  hearts: 2, color: 0x5aa83a },
+  spider:{ name: 'Spider', hp: 30, speed: 5.6, r: .6, s: 1.3, coin: 1,   cap: 300, hearts: 1, color: 0x3a2a4a },
+  slime: { name: 'Slime',  hp: 70, speed: 2.8, r: .8, s: 1.3, coin: 2,   cap: 200, hearts: 1, color: 0x3ad89a, split: 'mini' },
+  mini:  { name: 'Slimelet', hp: 18, speed: 4,  r: .45, s: .7, coin: 1,  cap: 500, hearts: 1, color: 0x3ad89a },
+  ghost: { name: 'Ghost',  hp: 60, speed: 3.6, r: .6, s: 1.3, coin: 2,   cap: 200, hearts: 1, color: 0xe8eeff, fly: 1.1 },
+  shield:{ name: 'Shieldback', hp: 110, speed: 2.2, r: .9, s: 1.25, coin: 4, cap: 150, hearts: 1, color: 0x6a7aa0, armor: .5 },
+  golem: { name: 'Rock Golem', hp: 450, speed: 1.6, r: 1.3, s: 1.3, coin: 10, cap: 60, hearts: 3, color: 0xc0602a, split: 'grub', splitN: 4 },
   boss: { name: 'Boss',  hp: 4200,speed: 1.15,r: 2.7, s: 1, coin: 120, cap: 3,   hearts: 99, color: 0x6a2a8a },
 };
+// when each monster starts showing up, and what the bestiary says about it
+const BESTIARY = [
+  { k: 'grub', ic: '🔴', from: 1, tip: 'Comes in huge crowds. Easy alone, scary in a river.' },
+  { k: 'imp', ic: '😈', from: 2, tip: 'Fast. Shoot imps first.' },
+  { k: 'ogre', ic: '👹', from: 3, tip: 'Big and tough. Breaks 2 hearts.' },
+  { k: 'bat', ic: '🦇', from: 4, tip: 'Flies fast over the canyon.' },
+  { k: 'spider', ic: '🕷', from: 8, tip: 'Zig-zags from wall to wall.' },
+  { k: 'slime', ic: '🟢', from: 12, tip: 'Splits into 2 Slimelets when it pops.' },
+  { k: 'ghost', ic: '👻', from: 17, tip: 'Fades out: bullets pass through it until it comes back.' },
+  { k: 'shield', ic: '🛡', from: 22, tip: 'Its shield blocks most damage. Piercing (Plasma, Rail, Crossbow) and cannon blasts go right through.' },
+  { k: 'golem', ic: '🪨', from: 27, tip: 'Huge. Crumbles into 4 Grubs.' },
+];
 const WORLDS = [
   { name: 'Dusty Canyon',   ground: 0xd9b98a, edge: 0x6aa84a, wall: 0x6e737e, top: 0x4f6b3a, sky: 0x8ec8ff, fog: 0xb8d8f0, boss: 'Bone Colossus',  bossTint: 0x7a6a5a },
   { name: 'Frost Gorge',    ground: 0xe6eff8, edge: 0xa8d0f0, wall: 0x7d92ac, top: 0xf4fbff, sky: 0xbfe0ff, fog: 0xdbeeff, boss: 'Frost Giant',  bossTint: 0x5aa0e0 },
@@ -49,16 +67,20 @@ const WORLDS = [
   { name: 'Lava Rift',      ground: 0x6a4436, edge: 0xff6a20, wall: 0x332828, top: 0x241a18, sky: 0xff9a5a, fog: 0xc0705a, boss: 'Magma Bones',  bossTint: 0xd84a1a },
   { name: 'Crystal Depths', ground: 0x7363a8, edge: 0x5af0ff, wall: 0x3d3366, top: 0x2a2150, sky: 0x5a4aa8, fog: 0x6a5ab0, boss: 'Crystal Titan',  bossTint: 0xa03ad8 },
   { name: 'Doom Fortress',  ground: 0x5a5a62, edge: 0xc83030, wall: 0x2a2a30, top: 0x1a1a1e, sky: 0x40304a, fog: 0x50405a, boss: 'Skeleton Emperor', bossTint: 0x2a1a3a },
+  { name: 'Redrock River',  ground: 0xe2b07a, edge: 0x2ad0c0, wall: 0xc0582a, top: 0x6a8a3a, sky: 0x9ad8ff, fog: 0xf0caa0, boss: 'Sandstone Golem', bossTint: 0xd0743a },
+  { name: 'Haunted Hollow', ground: 0x4c4a5c, edge: 0x8a4ae0, wall: 0x2a2838, top: 0x1e1c28, sky: 0x2a2440, fog: 0x3a3456, boss: 'Ghost Bones', bossTint: 0x8ab0ff },
+  { name: 'Thunder Peaks',  ground: 0x9aa0a8, edge: 0xffe040, wall: 0x5a6070, top: 0x7a8a9a, sky: 0x5a6a8a, fog: 0x8090a8, boss: 'Storm Titan', bossTint: 0x4a6ab0 },
+  { name: 'Monster Kingdom',ground: 0xd08a56, edge: 0x2ad0c0, wall: 0xb0502a, top: 0x4a7a3a, sky: 0xffb070, fog: 0xe8b088, boss: 'Canyon King', bossTint: 0x2a8a6a },
 ];
 const SHOP = [
-  { k: 'dmg',  ic: '💥', name: 'Bullet Damage', d: '+15% damage per level', max: 10, base: 40 },
-  { k: 'rate', ic: '⚡', name: 'Fire Rate',     d: '+10% faster shooting',  max: 10, base: 40 },
-  { k: 'hp',   ic: '❤',  name: 'Sandbag Wall',  d: '+1 heart per level',    max: 5,  base: 70 },
+  { k: 'dmg',  ic: '💥', name: 'Bullet Damage', d: '+15% damage per level', max: 15, base: 40 },
+  { k: 'rate', ic: '⚡', name: 'Fire Rate',     d: '+10% faster shooting',  max: 15, base: 40 },
+  { k: 'hp',   ic: '❤',  name: 'Sandbag Wall',  d: '+1 heart per level',    max: 8,  base: 70 },
   { k: 'coin', ic: '🪙', name: 'Coin Finder',   d: '+20% coins per level',  max: 5,  base: 60 },
-  { k: 'gun',  ic: '🔫', name: 'Starting Gun',  d: 'start each level with a better gun', max: 3, base: 300 },
-  { k: 'ally', ic: '🪖', name: 'Squad',         d: 'start with an ally soldier', max: 2, base: 280 },
+  { k: 'gun',  ic: '🔫', name: 'Starting Gun',  d: 'start each level with a better gun', max: 5, base: 300 },
+  { k: 'ally', ic: '🪖', name: 'Squad',         d: 'start with an ally soldier', max: 4, base: 280 },
 ];
-const shopCost = it => Math.round(it.base * Math.pow(1.6, save.up[it.k]));
+const shopCost = it => Math.round(it.base * Math.pow(1.6, Math.min(8, save.up[it.k])) * Math.pow(1.3, Math.max(0, save.up[it.k] - 8)));
 const REWARDS = {
   gun:  { label: 'GUN UP',  ic: '🔫', col: '#ffcf3a' },
   rate: { label: 'FIRE +25%', ic: '⚡', col: '#7ad0ff' },
@@ -139,7 +161,26 @@ function eyes(y, z, s, sep, col) {
   return [part(SPH_LO, col || W, [-sep, y, z], 0, [s, s, s]), part(SPH_LO, col || W, [sep, y, z], 0, [s, s, s]),
     part(SPH_LO, K, [-sep, y, z + s * .7], 0, [s * .5, s * .5, s * .5]), part(SPH_LO, K, [sep, y, z + s * .7], 0, [s * .5, s * .5, s * .5])];
 }
+const LEG = (x, z, a) => part(BOX, 0x1a1020, [x, .3, z], [0, a, x < 0 ? -.6 : .6], [.7, .06, .06]);
 const MODELS = {
+  spider: merge([part(SPH, 0x3a2a4a, [0, .45, -.3], 0, [.42, .36, .5]), part(SPH, 0x4a3a5a, [0, .42, .2], 0, [.26, .24, .26]),
+    part(SPH, 0xd83a3a, [-.1, .5, .44], 0, [.06, .06, .05]), part(SPH, 0xd83a3a, [.1, .5, .44], 0, [.06, .06, .05]),
+    part(SPH, 0xd83a3a, [-.18, .56, .38], 0, [.04, .04, .04]), part(SPH, 0xd83a3a, [.18, .56, .38], 0, [.04, .04, .04]),
+    part(SPH, 0xff9a30, [0, .78, -.35], 0, [.14, .05, .18]),
+    ...[-.2, 0, .2, .38].flatMap(z => [LEG(-.5, z, z * .6), LEG(.5, z, -z * .6)])]),
+  slime: merge([part(SPH, 0x3ad89a, [0, .5, 0], 0, [.62, .5, .6]), part(SPH, 0x8af0c8, [-.18, .75, .2], 0, [.16, .1, .14]), ...eyes(.62, .48, .12, .2)]),
+  ghost: merge([part(CONE, 0xe8eeff, [0, .1, 0], [Math.PI, 0, 0], [.5, 1.1, .5]), part(SPH, 0xf4f8ff, [0, .62, 0], 0, [.48, .48, .46]),
+    part(SPH, K, [-.16, .7, .4], 0, [.1, .14, .06]), part(SPH, K, [.16, .7, .4], 0, [.1, .14, .06]), part(SPH, K, [0, .45, .42], 0, [.1, .1, .05]),
+    part(BOX, 0xe8eeff, [-.5, .4, .1], [0, 0, .6], [.4, .14, .14]), part(BOX, 0xe8eeff, [.5, .4, .1], [0, 0, -.6], [.4, .14, .14])]),
+  shield: merge([part(SPH, 0x6a7aa0, [0, .95, 0], 0, [.65, .75, .55]), part(SPH, 0x8a9ac0, [0, 1.6, .1], 0, [.34, .32, .32]),
+    ...eyes(1.66, .38, .08, .12, 0xffd040), part(CONE, 0xe0e0d0, [-.2, 1.95, 0], [0, 0, .3], [.07, .25, .07]), part(CONE, 0xe0e0d0, [.2, 1.95, 0], [0, 0, -.3], [.07, .25, .07]),
+    part(BOX, 0x8a5a2a, [0, .95, .62], 0, [1.25, 1.3, .14]), part(BOX, 0xb0b8c8, [0, .95, .7], 0, [1.3, .14, .06]), part(BOX, 0xb0b8c8, [0, .95, .7], 0, [.14, 1.35, .06]),
+    part(CYL, 0xb0b8c8, [0, .95, .74], [Math.PI / 2, 0, 0], [.2, .06, .2]), part(BOX, 0x4a5a80, [-.25, .2, 0], 0, [.24, .4, .3]), part(BOX, 0x4a5a80, [.25, .2, 0], 0, [.24, .4, .3])]),
+  golem: merge([part(BOX, 0xc0602a, [0, 1.1, 0], [.1, .3, .05], [1.3, 1.2, 1]), part(BOX, 0xd8743a, [0, 2, .1], [.2, -.2, .1], [.8, .7, .7]),
+    part(BOX, 0xa04a20, [-.95, 1.2, .1], [.3, 0, .4], [.55, .9, .55]), part(BOX, 0xa04a20, [.95, 1.2, .1], [.3, 0, -.4], [.55, .9, .55]),
+    part(BOX, 0xb0582a, [-.35, .3, 0], 0, [.45, .6, .5]), part(BOX, 0xb0582a, [.35, .3, 0], 0, [.45, .6, .5]),
+    part(BOX, 0xffb030, [-.18, 2.05, .47], 0, [.14, .1, .05]), part(BOX, 0xffb030, [.18, 2.05, .47], 0, [.14, .1, .05]),
+    part(SPH, 0x6a9a3a, [.3, 2.4, 0], 0, [.25, .12, .25]), part(SPH, 0x6a9a3a, [-.6, 1.75, .3], 0, [.2, .1, .2])]),
   grub: merge([part(SPH, 0xd83a3a, [0, .42, 0], 0, [.48, .42, .5]), part(SPH, 0xff8080, [0, .36, .2], 0, [.32, .26, .32]),
     ...eyes(.58, .36, .11, .15), part(CONE, 0xf4e0c0, [-.22, .82, 0], [0, 0, .4], [.07, .2, .07]), part(CONE, 0xf4e0c0, [.22, .82, 0], [0, 0, -.4], [.07, .2, .07])]),
   imp: merge([part(CONE, 0xff7a20, [0, .5, 0], 0, [.36, 1, .36]), part(SPH, 0xff9a40, [0, .9, 0], 0, [.3, .28, .3]),
@@ -155,9 +196,10 @@ const MODELS = {
 };
 // make a monster's instanced mesh
 const monMeshes = {};
+MODELS.mini = MODELS.slime;
 for (const k in MON) {
   if (k === 'boss') continue;
-  const mat = new THREE.MeshLambertMaterial({ vertexColors: true });
+  const mat = k === 'ghost' ? new THREE.MeshLambertMaterial({ vertexColors: true, transparent: true, opacity: .8, emissive: 0x202840 }) : new THREE.MeshLambertMaterial({ vertexColors: true });
   const im = new THREE.InstancedMesh(MODELS[k], mat, MON[k].cap);
   im.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
   im.setColorAt(0, new THREE.Color(1, 1, 1));
@@ -299,10 +341,31 @@ function makeBoss(world) {
   const M = (col, em) => { const m = new THREE.MeshLambertMaterial({ color: col, emissive: em || 0 }); m.userData.e = em || 0; mats.push(m); return m; };
   const add = (geo, mat, p, sc, r, parent) => { const m = new THREE.Mesh(geo, mat); m.position.set(...p); m.scale.set(...sc); if (r) m.rotation.set(...r); (parent || g).add(m); return m; };
   const tint = WORLDS[world].bossTint;
-  const skel = world === 0 || world === 3 || world === 5;
-  if (skel) {
-    const bone = M(world === 3 ? 0xffc8a8 : 0xf4e8d8, world === 3 ? 0x501400 : 0x2a1a10), dark = M(0x1a1010);
-    const glow = M(0xffd23a, world === 3 ? 0xff5a00 : 0xd89000), eye = M(0xff3a20, 0xff2000);
+  const skel = world === 0 || world === 3 || world === 5 || world === 7;
+  if (world === 9) {   // the Canyon King, the monster from the logo
+    const fur = M(0x2a8a6a, 0x0a2018), fur2 = M(0x3aa07a), moss = M(0x9ab830), horn = M(0xe8d8b0), rock = M(0xa8987a), eye = M(0xffb020, 0xa06000), dark = M(0x1a1010), tooth = M(0xfff4e0), mouth = M(0x8a2a2a);
+    [-1, 1].forEach(s => { add(CYL, fur, [s * .8, 1, 0], [.5, 2, .5]); for (let i = -1; i <= 1; i++) add(CONE, horn, [s * .8 + i * .22, .1, .55], [.08, .3, .08], [Math.PI / 2, 0, 0]); });
+    add(SPH, fur, [0, 3.2, 0], [1.7, 1.6, 1.25]); add(SPH, fur2, [0, 3, .6], [1.1, 1.05, .7]);
+    add(SPH, fur, [0, 5, .2], [1.05, .95, .95]);
+    add(SPH, moss, [0, 5.85, 0], [.75, .25, .6]); add(SPH, moss, [-1.2, 4.4, 0], [.5, .2, .5]); add(SPH, moss, [1.2, 4.4, 0], [.5, .2, .5]);
+    [-1, 1].forEach(s => { add(CONE, horn, [s * .75, 6, -.1], [.22, 1.1, .22], [0, 0, -s * .7]); add(CONE, horn, [s * 1.25, 6.6, -.1], [.14, .6, .14], [0, 0, -s * .1]); });
+    add(BOX, rock, [0, 5.75, .75], [.42, .42, .3], [.3, .5, .4]); add(BOX, rock, [-.42, 5.55, .8], [.22, .22, .2], [.5, .2, .3]); add(BOX, rock, [.45, 5.6, .78], [.25, .2, .2], [.2, .6, .1]);
+    add(SPH, eye, [-.38, 5.2, .82], [.2, .17, .1]); add(SPH, eye, [.38, 5.2, .82], [.2, .17, .1]);
+    add(SPH, dark, [-.36, 5.2, .9], [.07, .1, .05]); add(SPH, dark, [.36, 5.2, .9], [.07, .1, .05]);
+    add(BOX, fur, [-.38, 5.42, .85], [.38, .09, .08], [0, 0, -.35]); add(BOX, fur, [.38, 5.42, .85], [.38, .09, .08], [0, 0, .35]);
+    add(SPH, mouth, [0, 4.55, .8], [.65, .28, .2]);
+    for (let i = -3; i <= 3; i++) add(CONE, tooth, [i * .17, 4.72, .95], [.07, .2, .05], [Math.PI, 0, 0]);
+    for (let i = -2; i <= 2; i++) add(CONE, tooth, [i * .2, 4.36, .95], [.06, .16, .05]);
+    [-1, 1].forEach(s => {
+      const sh = new THREE.Group(); sh.position.set(s * 1.75, 4.3, 0); g.add(sh); arms.push(sh);
+      add(SPH, fur, [0, 0, 0], [.8, .8, .8], 0, sh); add(SPH, moss, [0, .55, 0], [.45, .18, .45], 0, sh);
+      add(CYL, fur, [0, -1.2, 0], [.45, 2, .45], 0, sh); add(SPH, fur2, [0, -2.5, .1], [.65, .55, .65], 0, sh);
+      for (let i = -1; i <= 1; i++) add(CONE, horn, [i * .3, -2.75, .55], [.1, .45, .1], [Math.PI / 2 + .4, 0, 0], sh);
+    });
+  } else if (skel) {
+    const ghostly = world === 7;
+    const bone = M(ghostly ? 0xc8d8ff : world === 3 ? 0xffc8a8 : 0xf4e8d8, ghostly ? 0x2a40a0 : world === 3 ? 0x501400 : 0x2a1a10), dark = M(0x1a1010);
+    const glow = ghostly ? M(0x8ab0ff, 0x4060ff) : M(0xffd23a, world === 3 ? 0xff5a00 : 0xd89000), eye = ghostly ? M(0x60ffe0, 0x20c0a0) : M(0xff3a20, 0xff2000);
     [-1, 1].forEach(s => { add(CYL, bone, [s * .55, 1.1, 0], [.17, 2.2, .17]); add(SPH, bone, [s * .55, 2.25, 0], [.22, .22, .22]); add(SPH, bone, [s * .55, .12, .2], [.28, .14, .45]); });
     add(SPH, bone, [0, 2.4, 0], [.85, .35, .5]);
     for (let i = 0; i < 7; i++) add(BOX, bone, [0, 2.75 + i * .33, -.35], [.24, .22, .24]);
@@ -431,11 +494,15 @@ function setWorld(w) { if (w !== curWorld) { curWorld = w; buildCanyon(WORLDS[w]
 
 function plan(L) {
   const boss = L % 5 === 0;
-  const hpMul = 1 + (L - 1) * .17 + Math.max(0, L - 12) * .06 + Math.max(0, L - LEVELS) * .1;
-  let total = Math.min(700, 36 + L * 14); if (boss) total = Math.round(total * .6);
+  const hpMul = 1 + (L - 1) * .16 + Math.max(0, L - 12) * .05 - Math.max(0, L - 25) * .07 - Math.max(0, L - 40) * .1 + Math.max(0, L - LEVELS) * .1;
+  let total = Math.min(540, 36 + L * 13); if (boss) total = Math.round(total * .6);
   return {
     L, boss, hpMul, total, world: worldOf(L),
-    weights: { grub: 10, imp: L >= 2 ? 3 + L * .15 : 0, bat: L >= 4 ? 2 + L * .1 : 0, ogre: L >= 3 ? .7 + L * .07 : 0 },
+    weights: {
+      grub: 10, imp: L >= 2 ? 3 + L * .15 : 0, bat: L >= 4 ? 2 + L * .1 : 0, ogre: L >= 3 ? .7 + L * .06 : 0,
+      spider: L >= 8 ? 2 + L * .07 : 0, slime: L >= 12 ? 1 + L * .02 : 0, ghost: L >= 17 ? 1.4 + L * .04 : 0,
+      shield: L >= 22 ? .8 + L * .02 : 0, golem: L >= 27 ? .25 + L * .01 : 0,
+    },
     packGap: Math.max(1.05, 2.6 - L * .05), packSize: 3 + L * .35,
   };
 }
@@ -462,6 +529,8 @@ function startLevel(L) {
     makeHordeGate(x, 5.6, -40, L >= 12 ? pick([2, 3, 3, 4]) : pick([2, 3]));
     if (L >= 9) makeHordeGate(-x, 5.6, -40, 2);
   }
+  const fresh = BESTIARY.find(b => b.from === L && b.from > 1);
+  if (fresh) setTimeout(() => { if (G && G.L === L) banner('NEW MONSTER!', fresh.ic + ' ' + MON[fresh.k].name + ': ' + fresh.tip.split('.')[0], false, 3.2); }, 2600);
   if (L === 1) hint('Drag left / right. Shoot the crate to upgrade your gun!', 5);
   else if (L === 2) hint('Shoot through blue gates to multiply your bullets!', 5);
   else if (L === 3) hint('Free the frozen hero: shoot the pedestal to 0!', 5);
@@ -507,7 +576,9 @@ function spawnTick(dt) {
   if (G.spawnT > 0 || G.spawned >= P.total) return;
   G.spawnT = P.packGap * rand(.8, 1.2);
   const type = weightedType(P.weights);
-  let n = type === 'ogre' ? 1 + (Math.random() < .3 ? 1 : 0) : Math.round(P.packSize * rand(.7, 1.3));
+  let n = type === 'ogre' || type === 'golem' ? 1 + (Math.random() < .3 ? 1 : 0)
+    : type === 'slime' || type === 'shield' ? Math.max(2, Math.round(P.packSize * rand(.3, .5)))
+    : Math.round(P.packSize * rand(.7, 1.3));
   n = Math.min(n, P.total - G.spawned);
   const u0 = rand(-.6, .6);
   for (let i = 0; i < n; i++) {
@@ -689,7 +760,7 @@ function fire(x, z, t, dmgMul, aim) {
     if (g.side) off = (i - (g.n - 1) / 2) * g.side * 2;
     else if (g.n > 1) ang = ((i / (g.n - 1)) - .5) * g.spread * 2 + (Math.random() - .5) * .04;
     ang += aim || 0;
-    G.bullets.push({ x: x + off, z, pz: z, vx: Math.sin(ang) * g.speed, vz: -Math.cos(ang) * g.speed, dmg: g.dmg * dmgMul, size: g.size, color: g.color, pierce: g.pierce, splash: g.splash || 0, gate: 0, hits: null });
+    G.bullets.push({ x: x + off, z, pz: z, vx: Math.sin(ang) * g.speed, vz: -Math.cos(ang) * g.speed, dmg: g.dmg * dmgMul, size: g.size, color: g.color, pierce: g.pierce, pierceGun: g.pierce > 0, splash: g.splash || 0, gate: 0, hits: null });
   }
 }
 function shootTick(dt) {
@@ -732,15 +803,22 @@ function floatText(txt, x, y, z, color) {
 
 // ---------------------------------------------------------------- main update
 function damageMon(m, dmg, b) {
+  if (m.d.armor && b && !b.pierceGun && !b.splash) { dmg *= m.d.armor; if (Math.random() < .25) G.parts.length < MAXP && G.parts.push({ x: m.x, y: 1, z: m.z + .7, vx: rand(-2, 2), vy: rand(2, 4), vz: rand(0, 2), life: .25, s: .08, color: 0xffe060 }); }
   m.hp -= dmg; m.hit = .08;
-  if (m.type !== 'boss' && m.type !== 'ogre') m.z -= .04;
+  if (m.type !== 'boss' && m.type !== 'ogre' && m.type !== 'golem' && m.type !== 'shield') m.z -= .04;
   if (m.hp <= 0 && !m.dead) {
     m.dead = true; G.killed++;
     const c = Math.round(m.d.coin * (1 + .2 * save.up.coin) * (m.type === 'boss' ? G.L / 5 : 1));
     G.coins += c;
     burst(m.x, .6, m.z, m.type === 'boss' ? 0xf4e8d8 : m.d.color, m.type === 'boss' ? 60 : m.type === 'ogre' ? 14 : 5, m.type === 'boss' ? .4 : .18);
     if (m.type === 'boss') { scene.remove(m.mesh); for (let i = 0; i < 4; i++) burst(m.x + rand(-2, 2), rand(2, 7), m.z, 0xffd23a, 15, .35); $('bossWrap').classList.add('hide'); banner('BOSS DOWN!', '+' + c + ' 🪙', true); sfx('win'); G.shake = .6; }
-    else if (m.type === 'ogre') { floatText('+' + c, m.x, 2, m.z, '#ffcf3a'); sfx('pop'); }
+    else if (m.type === 'ogre' || m.type === 'golem' || m.type === 'shield') { floatText('+' + c, m.x, 2, m.z, '#ffcf3a'); sfx('pop'); }
+    if (m.d.split) {
+      const n = m.d.splitN || 2;
+      for (let i = 0; i < n; i++) spawnMon(m.d.split, m.z + rand(-.4, .4), clamp(m.u + rand(-.3, .3), -1, 1));
+      G.P.total += n; G.spawned += n;
+      if (m.type === 'golem') burst(m.x, 1, m.z, 0xc0602a, 16, .3);
+    }
     else if (Math.random() < .3) sfx('pop');
   }
 }
@@ -807,6 +885,8 @@ function update(dt) {
       }
     }
     m.hit -= dt;
+    if (m.type === 'spider') m.u = clamp(Math.sin(G.t * 1.6 + m.ph) * .95, -1, 1);
+    else if (m.type === 'ghost') m.faded = ((G.t * .45 + m.ph) % 2.2) > 1.45;
     m.x = cx(m.z) + m.u * (halfW(m.z) - m.d.r - .2);
     if (m.z > WALL_LINE - m.d.r * .5 && !m.dead) {
       m.dead = true;
@@ -867,7 +947,7 @@ function update(dt) {
       outer: for (let k = k0 - 1; k <= z1 + 1; k++) {
         const a = grid.get(k); if (!a) continue;
         for (const m of a) {
-          if (m.dead || (b.hits && b.hits.includes(m))) continue;
+          if (m.dead || m.faded || (b.hits && b.hits.includes(m))) continue;
           const r = m.d.r + b.size;
           if (Math.abs(m.x - b.x) < r && b.z < m.z + r && b.pz > m.z - r) {
             damageMon(m, b.dmg, b);
@@ -932,8 +1012,8 @@ function draw() {
       g.rotation.y = (cx(m.z - 1) - cx(m.z + 1)) * -.25 + Math.sin(t * 1.1) * .08;
       u.arms[0].rotation.z = -.25 + Math.sin(t * 2.2) * .2; u.arms[0].rotation.x = Math.sin(t * 2.2) * .4;
       u.arms[1].rotation.z = (u.skel ? 2.5 : .3) + Math.sin(t * 1.6) * .3; u.arms[1].rotation.x = u.skel ? 0 : -Math.sin(t * 2.2) * .4;
-      const hit = m.hit > 0;
-      if (hit !== u.wasHit) { u.wasHit = hit; u.mats.forEach(mt => mt.emissive.setHex(hit ? 0x606060 : mt.userData.e)); }
+      const hit = m.hit > 0 && Math.floor(t * 12) % 3 === 0;
+      if (hit !== u.wasHit) { u.wasHit = hit; u.mats.forEach(mt => mt.emissive.setHex(hit ? 0x3a3a3a : mt.userData.e)); }
       continue;
     }
     const im = monMeshes[m.type], i = counts[m.type];
@@ -944,12 +1024,15 @@ function draw() {
     let y = 0, sy = 1, sx = 1;
     if (m.type === 'grub') { sy = .85 + bob * .25; sx = 1.1 - bob * .12; }
     else if (m.type === 'bat') { y = m.d.fly + Math.sin(t * 5 + m.ph) * .25; sx = .7 + Math.abs(Math.sin(t * 18 + m.ph)) * .5; }
+    else if (m.type === 'slime' || m.type === 'mini') { sy = .8 + bob * .3; sx = 1.12 - bob * .15; }
+    else if (m.type === 'ghost') { y = m.d.fly + Math.sin(t * 3 + m.ph) * .3; if (m.faded) { sx = .55; sy = .55; } }
+    else if (m.type === 'spider') { y = bob * .08; }
     else y = bob * (m.type === 'imp' ? .25 : .12);
     dummy.position.set(m.x, y, m.z);
     dummy.rotation.set(0, Math.sin(t * 3 + m.ph) * .15 + (cx(m.z - 1) - cx(m.z + 1)) * -.25, 0);
     dummy.scale.set(s * sx, s * sy, s);
     dummy.updateMatrix(); im.setMatrixAt(i, dummy.matrix);
-    if (m.hit > 0) tmpC.setRGB(3, 3, 3); else tmpC.setRGB(1, 1, 1);
+    if (m.faded) tmpC.setRGB(.25, .3, .5); else if (m.hit > 0) tmpC.setRGB(3, 3, 3); else tmpC.setRGB(1, 1, 1);
     im.setColorAt(i, tmpC);
   }
   for (const k in monMeshes) {
@@ -1025,7 +1108,7 @@ function showEnd() {
 }
 
 // ---------------------------------------------------------------- screens
-const SCREENS = ['menu', 'levels', 'shop', 'howTo', 'settings', 'pause', 'end'];
+const SCREENS = ['menu', 'levels', 'shop', 'howTo', 'book', 'settings', 'pause', 'end'];
 let backTo = 'menu';
 function showOnly(id) {
   SCREENS.forEach(s => $(s).classList.toggle('hide', s !== id));
@@ -1082,6 +1165,14 @@ $('levelsBtn').onclick = openLevels;
 $('shopBtn').onclick = () => openShop('menu');
 $('howBtn').onclick = () => { backTo = 'menu'; showOnly('howTo'); };
 $('setBtn').onclick = openSettings;
+$('bookBtn').onclick = () => {
+  const reached = unlockedMax();
+  $('bookList').innerHTML = BESTIARY.map(b => {
+    const seen = reached >= b.from;
+    return `<div class="mon ${seen ? '' : 'lock'}"><div class="ic">${seen ? b.ic : '❓'}</div><div><b>${seen ? MON[b.k].name : '???'}</b><span>${seen ? b.tip : 'Shows up at level ' + b.from}</span></div></div>`;
+  }).join('') + `<div class="mon ${reached > 45 ? '' : 'lock'}"><div class="ic">${reached > 45 ? '👑' : '❓'}</div><div><b>${reached > 45 ? 'The Canyon King' : '???'}</b><span>${reached > 45 ? 'The horned monster who rules the canyon. Waits at level 50.' : 'The final boss'}</span></div></div>`;
+  backTo = 'menu'; showOnly('book');
+};
 document.querySelectorAll('[data-back]').forEach(b => b.onclick = () => backTo === 'end' ? showOnly('end') : showOnly('menu'));
 $('optSound').onchange = e => { save.sound = e.target.checked; persist(); };
 $('optShake').onchange = e => { save.shake = e.target.checked; persist(); };
@@ -1165,5 +1256,5 @@ setGun(hero, 0);
 showOnly('menu');
 requestAnimationFrame(frame);
 
-if (/[?&]debug\b/.test(location.search)) window.__mc = { get G() { return G; }, startLevel, update, endLevel, save, persist, GUNS, plan, get mode() { return mode; } };
+if (/[?&]debug\b/.test(location.search)) window.__mc = { get G() { return G; }, startLevel, update, endLevel, spawn: spawnMon, save, persist, GUNS, plan, get mode() { return mode; } };
 })();
