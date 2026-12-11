@@ -495,7 +495,7 @@ function setWorld(w) { if (w !== curWorld) { curWorld = w; buildCanyon(WORLDS[w]
 function plan(L) {
   const boss = L % 5 === 0;
   const hpMul = 1 + (L - 1) * .16 + Math.max(0, L - 12) * .05 - Math.max(0, L - 25) * .07 - Math.max(0, L - 40) * .1 + Math.max(0, L - LEVELS) * .1;
-  let total = Math.min(620, 36 + L * 13); if (boss) total = Math.round(total * .6);
+  let total = Math.min(540, 36 + L * 13); if (boss) total = Math.round(total * .6);
   return {
     L, boss, hpMul, total, world: worldOf(L),
     weights: {
