@@ -14,7 +14,7 @@ on:
       - '.github/workflows/elephantman-exe.yml'
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: elephantman-exe-${{ github.ref }}
@@ -35,11 +35,15 @@ jobs:
         run: |
           npm ci --no-audit --no-fund
           npm run build
-      - uses: actions/upload-artifact@v4
-        with:
-          name: Elephantman-Windows
-          path: |
-            elephantman/desktop/dist/Elephantman-Setup.exe
-            elephantman/desktop/dist/Elephantman-Portable.exe
-          retention-days: 1
-          compression-level: 0
+      - name: Publish to the elephantman-windows release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          notes="Newest Elephantman (Windows) build (#${{ github.run_number }}) from ${GITHUB_REF_NAME} at ${GITHUB_SHA::7}. Download the file below to install or update."
+          if gh release view elephantman-windows >/dev/null 2>&1; then
+            gh release edit elephantman-windows --title "Elephantman (Windows) build ${{ github.run_number }}" --notes "$notes" --latest=false
+          else
+            gh release create elephantman-windows --target "$GITHUB_SHA" --title "Elephantman (Windows) build ${{ github.run_number }}" --notes "$notes" --latest=false
+          fi
+          gh release upload elephantman-windows elephantman/desktop/dist/Elephantman-Setup.exe elephantman/desktop/dist/Elephantman-Portable.exe --clobber

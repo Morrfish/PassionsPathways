@@ -15,7 +15,7 @@ on:
       - '.github/workflows/atelier-studio-exe.yml'
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: atelier-studio-exe-${{ github.ref }}
@@ -39,11 +39,15 @@ jobs:
         run: |
           npm ci --no-audit --no-fund
           npm run build
-      - uses: actions/upload-artifact@v4
-        with:
-          name: AtelierStudio-Windows
-          path: |
-            atelier-studio/desktop/dist/AtelierStudio-Setup.exe
-            atelier-studio/desktop/dist/AtelierStudio-Portable.exe
-          retention-days: 1
-          compression-level: 0
+      - name: Publish to the atelier-studio-windows release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          notes="Newest Atelier Studio (Windows) build (#${{ github.run_number }}) from ${GITHUB_REF_NAME} at ${GITHUB_SHA::7}. Download the file below to install or update."
+          if gh release view atelier-studio-windows >/dev/null 2>&1; then
+            gh release edit atelier-studio-windows --title "Atelier Studio (Windows) build ${{ github.run_number }}" --notes "$notes" --latest=false
+          else
+            gh release create atelier-studio-windows --target "$GITHUB_SHA" --title "Atelier Studio (Windows) build ${{ github.run_number }}" --notes "$notes" --latest=false
+          fi
+          gh release upload atelier-studio-windows atelier-studio/desktop/dist/AtelierStudio-Setup.exe atelier-studio/desktop/dist/AtelierStudio-Portable.exe --clobber

@@ -15,7 +15,7 @@ on:
       - '.github/workflows/pathway-cad-exe.yml'
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: pathway-cad-exe-${{ github.ref }}
@@ -39,11 +39,15 @@ jobs:
         run: |
           npm ci --no-audit --no-fund
           npm run build
-      - uses: actions/upload-artifact@v4
-        with:
-          name: PathwayCAD-Windows
-          path: |
-            cad-studio/desktop/dist/PathwayCAD-Setup.exe
-            cad-studio/desktop/dist/PathwayCAD-Portable.exe
-          retention-days: 1
-          compression-level: 0
+      - name: Publish to the pathway-cad-windows release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          notes="Newest Pathway CAD (Windows) build (#${{ github.run_number }}) from ${GITHUB_REF_NAME} at ${GITHUB_SHA::7}. Download the file below to install or update."
+          if gh release view pathway-cad-windows >/dev/null 2>&1; then
+            gh release edit pathway-cad-windows --title "Pathway CAD (Windows) build ${{ github.run_number }}" --notes "$notes" --latest=false
+          else
+            gh release create pathway-cad-windows --target "$GITHUB_SHA" --title "Pathway CAD (Windows) build ${{ github.run_number }}" --notes "$notes" --latest=false
+          fi
+          gh release upload pathway-cad-windows cad-studio/desktop/dist/PathwayCAD-Setup.exe cad-studio/desktop/dist/PathwayCAD-Portable.exe --clobber

@@ -15,7 +15,7 @@ on:
       - '.github/workflows/bead-buddy-android.yml'
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: bead-buddy-android-${{ github.ref }}
@@ -57,9 +57,15 @@ jobs:
           "$(ls -d $ANDROID_HOME/build-tools/* | tail -1)/apksigner" verify --print-certs ../BeadBuddy.apk | tee certs.txt
           # stop if the key ever changes: a phone refuses an update signed with a different key
           grep -q "f141ade84c07541aaa4634dd975aeef04c6e7118cd2dbe6a07a8292b3ec00d14" certs.txt || { echo "::error::APK is not signed with the committed debug.keystore"; exit 1; }
-      - uses: actions/upload-artifact@v4
-        with:
-          name: BeadBuddy-Android
-          path: bead-studio/mobile/BeadBuddy.apk
-          retention-days: 1
-          compression-level: 0
+      - name: Publish to the bead-buddy-apk release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          notes="Newest Bead Buddy (Android) build (#${{ github.run_number }}) from ${GITHUB_REF_NAME} at ${GITHUB_SHA::7}. Download the file below to install or update."
+          if gh release view bead-buddy-apk >/dev/null 2>&1; then
+            gh release edit bead-buddy-apk --title "Bead Buddy (Android) build ${{ github.run_number }}" --notes "$notes" --latest=false
+          else
+            gh release create bead-buddy-apk --target "$GITHUB_SHA" --title "Bead Buddy (Android) build ${{ github.run_number }}" --notes "$notes" --latest=false
+          fi
+          gh release upload bead-buddy-apk bead-studio/mobile/BeadBuddy.apk --clobber

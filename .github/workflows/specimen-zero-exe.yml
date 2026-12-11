@@ -14,7 +14,7 @@ on:
       - '.github/workflows/specimen-zero-exe.yml'
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: specimen-zero-exe-${{ github.ref }}
@@ -33,11 +33,15 @@ jobs:
         run: |
           npm ci --no-audit --no-fund
           npm run build
-      - uses: actions/upload-artifact@v4
-        with:
-          name: SpecimenZero-Windows
-          path: |
-            specimen-zero/desktop/dist/SpecimenZero-Setup.exe
-            specimen-zero/desktop/dist/SpecimenZero-Portable.exe
-          retention-days: 1
-          compression-level: 0
+      - name: Publish to the specimen-zero-windows release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          notes="Newest Specimen Zero (Windows) build (#${{ github.run_number }}) from ${GITHUB_REF_NAME} at ${GITHUB_SHA::7}. Download the file below to install or update."
+          if gh release view specimen-zero-windows >/dev/null 2>&1; then
+            gh release edit specimen-zero-windows --title "Specimen Zero (Windows) build ${{ github.run_number }}" --notes "$notes" --latest=false
+          else
+            gh release create specimen-zero-windows --target "$GITHUB_SHA" --title "Specimen Zero (Windows) build ${{ github.run_number }}" --notes "$notes" --latest=false
+          fi
+          gh release upload specimen-zero-windows specimen-zero/desktop/dist/SpecimenZero-Setup.exe specimen-zero/desktop/dist/SpecimenZero-Portable.exe --clobber

@@ -12,7 +12,7 @@ on:
       - '.github/workflows/anime-squad-apps.yml'
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: anime-squad-apps-${{ github.ref }}
@@ -47,12 +47,18 @@ jobs:
           chmod +x gradlew
           ./gradlew assembleDebug --no-daemon
           mv app/build/outputs/apk/debug/app-debug.apk ../AnimeSquad.apk
-      - uses: actions/upload-artifact@v4
-        with:
-          name: AnimeSquad-Android
-          path: anime-squad/AnimeSquad.apk
-          retention-days: 1
-          compression-level: 0
+      - name: Publish to the anime-squad-apk release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          notes="Newest Anime Squad (Android) build (#${{ github.run_number }}) from ${GITHUB_REF_NAME} at ${GITHUB_SHA::7}. Download the file below to install or update."
+          if gh release view anime-squad-apk >/dev/null 2>&1; then
+            gh release edit anime-squad-apk --title "Anime Squad (Android) build ${{ github.run_number }}" --notes "$notes" --latest=false
+          else
+            gh release create anime-squad-apk --target "$GITHUB_SHA" --title "Anime Squad (Android) build ${{ github.run_number }}" --notes "$notes" --latest=false
+          fi
+          gh release upload anime-squad-apk anime-squad/AnimeSquad.apk --clobber
 
   windows:
     runs-on: ubuntu-latest
@@ -71,9 +77,15 @@ jobs:
         run: |
           npm ci --no-audit --no-fund
           npm run build
-      - uses: actions/upload-artifact@v4
-        with:
-          name: AnimeSquad-Windows
-          path: anime-squad/desktop/dist/AnimeSquad.exe
-          retention-days: 1
-          compression-level: 0
+      - name: Publish to the anime-squad-windows release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          notes="Newest Anime Squad (Windows) build (#${{ github.run_number }}) from ${GITHUB_REF_NAME} at ${GITHUB_SHA::7}. Download the file below to install or update."
+          if gh release view anime-squad-windows >/dev/null 2>&1; then
+            gh release edit anime-squad-windows --title "Anime Squad (Windows) build ${{ github.run_number }}" --notes "$notes" --latest=false
+          else
+            gh release create anime-squad-windows --target "$GITHUB_SHA" --title "Anime Squad (Windows) build ${{ github.run_number }}" --notes "$notes" --latest=false
+          fi
+          gh release upload anime-squad-windows anime-squad/desktop/dist/AnimeSquad.exe --clobber
