@@ -1102,6 +1102,16 @@ $('retryBtn').onclick = () => startLevel(G.L);
 $('endShopBtn').onclick = () => openShop('end');
 $('endMenuBtn').onclick = () => { clearLevel(); mode = 'menu'; showOnly('menu'); };
 document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
+// Android app: the phone's back button pauses, closes a screen, or leaves from the main menu
+const capApp = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App;
+if (capApp) capApp.addListener('backButton', () => {
+  if (mode === 'play') pause();
+  else if (mode === 'paused') $('resumeBtn').onclick();
+  else if (!$('menu').classList.contains('hide')) capApp.exitApp();
+  else if (backTo === 'end' && mode === 'end') showOnly('end');
+  else if (mode === 'end') $('endMenuBtn').onclick();
+  else showOnly('menu');
+});
 
 // ---------------------------------------------------------------- input
 let dragX = null;
