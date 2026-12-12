@@ -145,7 +145,7 @@
     const coin = thing('Coin', 'coin', { powers: [power('float', { height: 3 }), power('collect', { who: hero.id, counter: 'Coins' })] });
     const potion = thing('Potion', 'potion', { powers: [power('item', { who: hero.id, heal: 2, words: 'Glug! +2 health', sound: 'powerup' })] });
     const key = thing('Gold key', 'key', { powers: [power('item', { who: hero.id, usedUp: false })] });
-    const slime = thing('Slime', 'slime', { powers: [power('chase', { target: hero.id, speed: 60, range: 220 }), power('hurts', { who: hero.id }), power('health', { max: 2, safe: 0.3 })] });
+    const slime = thing('Slime', 'slime', { powers: [power('chase', { target: hero.id, speed: 60, range: 220 }), power('battle', { who: hero.id, hp: 4, attack: 1, power: 2, counter: 'XP', points: 3, words: 'A {name} blocks the way!', music: 'boss' })] });
     const bat = thing('Big Bat', 'bat', { w: 72, h: 60, powers: [power('wobble'), power('battle', { who: hero.id, hp: 8, attack: 1, power: 2, counter: 'XP', points: 6, words: 'The {name} swoops down!' })] });
     const door = thing('Door', 'door', { powers: [power('door', { who: hero.id, item: key.id, counter: null, need: 1, use: false })] });
     const elder = thing('Elder', 'villager');
@@ -166,7 +166,7 @@
     [[260, 320], [500, 300], [700, 600], [860, 400], [1000, 250], [1160, 760], [1450, 760], [560, 780], [380, 420]].forEach(([x, y]) => items.push(item(coin, x, y)));
     const Q = 'Beat the Big Bat';
     const rules = [
-      { when: [W('start')], do: [D('music', { music: 'adventure' }), D('message', { text: 'Arrows walk, Space swings your sword.\nTalk to the Elder with E.', sec: 3 })] },
+      { when: [W('start')], do: [D('music', { music: 'adventure' }), D('message', { text: 'Arrows walk. Touch a monster (or hit it with Space\nfor a first strike) to start a battle. Talk with E.', sec: 3 })] },
       { when: [W('start'), W('hasSave')], do: [D('message', { text: 'Press L to load your saved game', sec: 3 })] },
       { when: [W('near', { a: hero.id, dist: 70, b: elder.id }), W('keyPressed', { key: 'E' }), W('check', { counter: 'Step', op: '=', n: 0 })],
         do: [D('ask', { text: 'A Big Bat stole the key to our treasure! Will you beat it?', choices: 'Yes, I will!|Not now', counter: 'Answer' })] },
@@ -225,12 +225,254 @@
       [{ name: 'Score', start: 0, show: true }]);
   }
 
+  function tamer() {
+    const hero = thing('Trainer', 'explorer', { powers: [power('topdown', { speed: 210 }), power('camera'), power('stay', { bottom: true })] });
+    const wall = thing('Wall', 'stone', { tile: true, w: 48, h: 48, layer: 0, powers: [power('solid')] });
+    const tree = thing('Tree', 'tree', { layer: 0, powers: [power('solid')] });
+    const mon = (name, art, hp, attack, extra) => thing(name, art, { powers: [power('battle', Object.assign({ who: hero.id, hp, attack, power: 2, counter: 'Coins', points: 3, words: 'A wild {name} jumped out!', music: 'boss', catch: true }, extra || {}))] });
+    const flicker = mon('Flicker', 'fireball', 10, 2), blobby = mon('Blobby', 'slime', 11, 2), shroomy = mon('Shroomy', 'mushroom', 12, 2);
+    const flapper = mon('Flapper', 'bat', 6, 1), pip = mon('Pip', 'bird', 5, 1), zap = mon('Zapling', 'alien', 8, 2), spook = mon('Spook', 'ghost', 9, 2, { music: 'spooky' });
+    const grass = (m1, m2, m3) => thing('Tall grass', 'tallgrass', { tile: true, w: 48, h: 48, layer: 0, powers: [power('encounter', { who: hero.id, chance: 22, m1: m1.id, m2: m2.id, m3: m3 ? m3.id : null })] });
+    const grassA = grass(flapper, pip), grassB = grass(zap, pip, spook), grassC = grass(spook, zap, flapper);
+    grassB.name = 'Deep grass'; grassC.name = 'Spooky grass';
+    const orb = thing('Catch Orb', 'orb', { powers: [power('item', { who: hero.id, catches: true, sound: 'magic' })] });
+    const potion = thing('Potion', 'potion', { powers: [power('item', { who: hero.id, heal: 5, words: 'Your monster feels better!', sound: 'powerup' })] });
+    const coin = thing('Coin', 'coin', { powers: [power('float', { height: 3 }), power('collect', { who: hero.id, counter: 'Coins' })] });
+    const healer = thing('Healer Hana', 'villager');
+    const prof = thing('Professor Pine', 'villager');
+    const seller = thing('Shopkeeper', 'villager', { powers: [power('shop', { who: hero.id, money: 'Coins', words: 'Catch Orbs and Potions!', item1: orb.id, price1: 3, item2: potion.id, price2: 4, item3: null })] });
+    const coach = thing('Coach Rex', 'robot', { w: 60, h: 60, powers: [power('battle', { who: hero.id, hp: 24, attack: 3, power: 2, counter: 'Coins', points: 10, words: '{name}: Show me what your team can do!', music: 'boss', catch: false, run: false })] });
+    const sign = thing('Sign', 'sign', { layer: 0 });
+    const items = [
+      item(wall, 0, 0, 1600, 48), item(wall, 0, 912, 1600, 48), item(wall, 0, 0, 48, 960), item(wall, 1552, 0, 48, 960),
+      item(grassA, 576, 96, 384, 240), item(grassB, 576, 576, 384, 288), item(grassC, 1104, 288, 288, 384),
+      item(tree, 480, 420), item(tree, 1000, 420), item(tree, 1020, 120), item(tree, 1440, 120), item(tree, 1440, 760), item(tree, 330, 800),
+      item(wall, 1392, 336, 48, 288),
+      item(prof, 140, 120), item(healer, 140, 420), item(seller, 300, 420), item(sign, 1300, 700),
+      item(coach, 1470, 450),
+      item(hero, 220, 200),
+    ];
+    [[420, 160], [480, 700], [700, 400], [1060, 800], [1250, 220], [180, 700]].forEach(([x, y]) => items.push(item(coin, x, y)));
+    const rules = [
+      { when: [W('start')], do: [D('music', { music: 'adventure' }), D('giveItem', { n: 5, a: orb.id }), D('giveItem', { n: 2, a: potion.id })] },
+      { when: [W('after', { sec: 0.6 }), W('teamCount', { op: '=', n: 0 })], do: [D('ask', { text: 'Professor Pine: Welcome! Pick your first monster partner.', choices: 'Flicker (fire)|Blobby (water)|Shroomy (leaf)', counter: 'Answer' })] },
+      { when: [W('check', { counter: 'Answer', op: '=', n: 1 })], do: [D('set', { counter: 'Answer', n: 0 }), D('giveMonster', { a: flicker.id })] },
+      { when: [W('check', { counter: 'Answer', op: '=', n: 2 })], do: [D('set', { counter: 'Answer', n: 0 }), D('giveMonster', { a: blobby.id })] },
+      { when: [W('check', { counter: 'Answer', op: '=', n: 3 })], do: [D('set', { counter: 'Answer', n: 0 }), D('giveMonster', { a: shroomy.id })] },
+      { when: [W('after', { sec: 1.2 })], do: [D('message', { text: 'Walk in the tall grass to find wild monsters.\nCatch them, then beat Coach Rex!', sec: 3.5 })] },
+      { when: [W('near', { a: hero.id, dist: 70, b: healer.id }), W('keyPressed', { key: 'E' })], do: [D('healTeam'), D('talk', { name: 'Healer Hana', text: 'All better! Your monsters are ready to go.' })] },
+      { when: [W('near', { a: hero.id, dist: 70, b: prof.id }), W('keyPressed', { key: 'E' })], do: [D('talk', { name: 'Professor Pine', text: 'Weaken a wild monster first, then throw a Catch Orb. Talk to Hana to heal your team.' })] },
+      { when: [W('caught', { a: flapper.id })], do: [D('add', { n: 1, counter: 'Caught' })] },
+      { when: [W('caught', { a: pip.id })], do: [D('add', { n: 1, counter: 'Caught' })] },
+      { when: [W('caught', { a: zap.id })], do: [D('add', { n: 1, counter: 'Caught' })] },
+      { when: [W('caught', { a: spook.id })], do: [D('add', { n: 1, counter: 'Caught' })] },
+      { when: [W('beaten', { a: coach.id })], do: [D('win', { text: 'You beat Coach Rex!\nYou are the Monster Champion!' })] },
+      { when: [W('keyPressed', { key: 'P' })], do: [D('saveGame'), D('message', { text: 'Game saved!', sec: 1.5 })] },
+      { when: [W('keyPressed', { key: 'L' }), W('hasSave')], do: [D('loadGame')] },
+    ];
+    return base('Monster Tamer', [{ id: id('l'), name: 'Meadow Town', bg: '#7cc96a', w: 1600, h: 960, items }],
+      [hero, wall, tree, grassA, grassB, grassC, orb, potion, coin, prof, healer, seller, coach, sign, flicker, blobby, shroomy, flapper, pip, zap, spook], rules,
+      [{ name: 'Coins', start: 10, show: true }, { name: 'Caught', start: 0, show: true }, { name: 'Answer', start: 0, show: false }]);
+  }
+
+  // A loop track for the racing games: walls round the edge and in the middle, and 10 checkpoints going clockwise.
+  function track(wallT, gate, extra, ground) {
+    const items = [item(wallT, 0, 0, 1600, 48), item(wallT, 0, 952, 1600, 48), item(wallT, 0, 0, 48, 1000), item(wallT, 1552, 0, 48, 1000), item(wallT, 300, 300, 1000, 400)];
+    if (ground) { // road and red-and-white curbs, flat on the ground (the 3D view paints them on the floor)
+      [[48, 48, 1504, 252], [48, 700, 1504, 252], [48, 300, 252, 400], [1300, 300, 252, 400]].forEach(([x, y, w, h]) => items.push(item(ground.road, x, y, w, h)));
+      [[48, 48, 1504, 16], [48, 936, 1504, 16], [48, 48, 16, 904], [1536, 48, 16, 904], [284, 284, 1032, 16], [284, 700, 1032, 16], [284, 300, 16, 400], [1300, 300, 16, 400]].forEach(([x, y, w, h]) => items.push(item(ground.curb, x, y, w, h)));
+    }
+    const across = [[800, 48, 32, 252], [1400, 48, 32, 252], [1300, 380, 252, 32], [1300, 620, 252, 32], [1400, 700, 32, 252], [800, 700, 32, 252], [200, 700, 32, 252], [48, 620, 252, 32], [48, 380, 252, 32], [200, 48, 32, 252]];
+    across.forEach(([x, y, w, h], i) => items.push(item(gate(i + 1), x, y, w, h)));
+    return items.concat(extra || []);
+  }
+  function gates(laps, end) {
+    const made = {};
+    return { list: () => Object.values(made), make: n => made[n] || (made[n] = thing(n === 1 ? 'Finish line' : 'Checkpoint ' + n, 'finish', { tile: true, w: 32, h: 32, layer: 0, powers: [power('raceGate', { order: n, laps, end: end || 'show the result' })] })) };
+  }
+
+  // First-person driving: the 3D view sits on the player's car.
+  // 3D racing: a chase camera just behind the kart, above the low grass banks.
+  const view3D = () => power('fps3d', { fov: 72, wall: 18, view: 'behind (chase camera)', eye: 44, floor: '#4f9a3c', sky: '#8fd3ff', fog: 15, mouse: false, map: true, cross: false, hand: 'steering wheel' });
+  const groundTiles = () => ({ road: thing('Road', 'road', { tile: true, w: 48, h: 48, layer: 0 }), curb: thing('Curb', 'curb', { tile: true, w: 48, h: 48, layer: 0 }) });
+  function grandPrix(three) {
+    const player = thing('Racer', 'car', { powers: [power('car', { speed: 360, turn: three ? 150 : 210 }), three ? view3D() : power('camera')] });
+    const wall = thing('Grass', 'grass', { tile: true, w: 48, h: 48, layer: 0, powers: [power('solid')] });
+    const pad = thing('Speed pad', 'spring', { layer: 0, powers: [power('speedPad', { who: player.id, times: 1.5, sec: 1.2 })] });
+    const ai = (name, art, skill) => thing(name, art, { powers: [power('aiRacer', { speed: 340, turn: 200, skill })] });
+    const blue = ai('Blue Bolt', 'carBlue', 'hard'), green = ai('Green Machine', 'carGreen', 'normal'), yellow = ai('Yellow Flash', 'carYellow', 'easy');
+    const g = gates(3), ground = three ? groundTiles() : null;
+    const items = track(wall, g.make, [
+      item(pad, 1100, 150), item(pad, 500, 820),
+      item(yellow, 600, 90), item(green, 600, 190), item(blue, 700, 70), item(player, 700, 170),
+    ], ground);
+    const rules = [
+      { when: [W('start')], do: [D('music', { music: 'racing' })] },
+      { when: [W('after', { sec: 3.2 })], do: [D('message', { text: 'Up = drive, Left/Right = steer.\n3 laps!', sec: 2.5 })] },
+    ];
+    return base(three ? '3D Grand Prix' : 'Grand Prix', [{ id: id('l'), name: 'Speedway', bg: '#5d6069', w: 1600, h: 1000, items }], [player, blue, green, yellow, wall, pad, ...g.list()].concat(ground ? [ground.road, ground.curb] : []), rules, []);
+  }
+
+  function kartBattle(three) {
+    const fire = thing('Fireball', 'fireball', { w: 30, h: 30, powers: [power('spin', { speed: 540 })] });
+    const shell = thing('Spike rock', 'rock', { w: 30, h: 30, powers: [power('spin', { speed: 360 })] });
+    const box = thing('Power-up box', 'itembox', { w: 40, h: 40, powers: [power('itemBox', { item1: fire.id, item2: shell.id, item3: null, boost: true, back: 3 }), power('float', { height: 3 }), power('rainbow', { speed: 0.4 })] });
+    const wall = thing('Grass', 'grass', { tile: true, w: 48, h: 48, layer: 0, powers: [power('solid')] });
+    const crate = thing('Crate', 'crate', { tile: true, w: 48, h: 48, layer: 0, powers: [power('solid')] });
+    // Level 1: a race with power-ups.
+    const racer = thing('Kart', 'car', { powers: [power('car', { speed: 350, turn: three ? 150 : 210 }), three ? view3D() : power('camera')] });
+    const ai = (name, art, mode, skill, hp) => thing(name, art, { powers: [power('aiRacer', { speed: 340, turn: 200, mode, skill })].concat(hp ? [power('health', { max: hp, out: 'delete it', safe: 0.6 })] : []) });
+    const r1 = ai('Blue Kart', 'carBlue', 'race the track', 'hard'), r2 = ai('Green Kart', 'carGreen', 'race the track', 'normal'), r3 = ai('Purple Kart', 'carPurple', 'race the track', 'normal');
+    const g = gates(2, 'nothing (I will use a rule)'), ground = three ? groundTiles() : null;
+    const boxes = (x, ys) => ys.map(y => item(box, x, y));
+    const race = track(wall, g.make, [
+      ...boxes(1100, [80, 154, 228]), ...boxes(500, [732, 806, 880]), ...boxes(110, [480]), ...boxes(1426, [480]),
+      item(r3, 600, 90), item(r2, 600, 190), item(r1, 700, 70), item(racer, 700, 170),
+    ], ground);
+    // Level 2: battle arena, last kart driving wins.
+    const fighter = thing('Battle Kart', 'car', { powers: [power('car', { speed: 330, turn: three ? 160 : 230 }), power('health', { max: 3, out: 'game over', safe: 0.8 })].concat(three ? [view3D()] : []) });
+    const b1 = ai('Blue Battler', 'carBlue', 'battle: chase the nearest kart', 'normal', 3), b2 = ai('Green Battler', 'carGreen', 'battle: chase the nearest kart', 'normal', 3), b3 = ai('Yellow Battler', 'carYellow', 'battle: chase the nearest kart', 'easy', 3);
+    const arena = [
+      ...(ground ? [item(ground.road, 24, 24, 752, 402)] : []),
+      item(wall, 0, 0, 800, 24), item(wall, 0, 426, 800, 24), item(wall, 0, 0, 24, 450), item(wall, 776, 0, 24, 450),
+      item(crate, 352, 177, 96, 96), item(crate, 160, 110, 48, 48), item(crate, 592, 110, 48, 48), item(crate, 160, 292, 48, 48), item(crate, 592, 292, 48, 48),
+      ...[[100, 205], [660, 205], [380, 60], [380, 350], [270, 205], [490, 205]].map(([x, y]) => item(box, x, y)),
+      item(fighter, 60, 60), item(b1, 700, 60), item(b2, 700, 360), item(b3, 60, 360),
+    ];
+    const rules = [
+      { when: [W('levelIs', { level: 'L1' }), W('start')], do: [D('music', { music: 'racing' })] },
+      { when: [W('levelIs', { level: 'L1' }), W('after', { sec: 3.2 })], do: [D('message', { text: 'Drive through 🎁 boxes, then press Space to fire!', sec: 2.5 })] },
+      { when: [W('finishes', { a: racer.id })], do: [D('message', { text: 'Race over! Now: BATTLE ARENA!', sec: 2 }), D('next')] },
+      { when: [W('levelIs', { level: 'L2' }), W('start')], do: [D('music', { music: 'boss' }), D('message', { text: 'Last kart driving wins!\nGrab boxes and hit the others 3 times.', sec: 3 })] },
+      { when: [W('levelIs', { level: 'L2' }), W('count', { a: b1.id, op: '=', n: 0 }), W('count', { a: b2.id, op: '=', n: 0 }), W('count', { a: b3.id, op: '=', n: 0 })], do: [D('win', { text: '🏆 Last kart driving!' })] },
+    ];
+    const l1 = { id: id('l'), name: 'Kart Race', bg: '#5d6069', w: 1600, h: 1000, items: race };
+    const l2 = { id: id('l'), name: 'Battle Arena', bg: '#6b5a8a', w: 800, h: 450, items: arena };
+    rules.forEach(r => r.when.forEach(w => { if (w.type === 'levelIs') w.level = w.level === 'L1' ? l1.id : l2.id; }));
+    if (three) l2.bg = '#b9a6e0';
+    return base(three ? '3D Kart Battle' : 'Kart Battle', [l1, l2], [racer, fighter, r1, r2, r3, b1, b2, b3, box, fire, shell, wall, crate, ...g.list()].concat(ground ? [ground.road, ground.curb] : []), rules, []);
+  }
+
+  // Clicker / idle game: click the big gem, buy helpers that mine for you, prices go up each time.
+  function gemTycoon() {
+    const txt = (name, text, size, color, x, y, w, h) => ({ id: id('t'), name, kind: 'text', text, size, color, fixed: true, layer: 3, w, h, powers: [] });
+    const gem = thing('Giant gem', 'gem', { w: 200, h: 200, powers: [power('pulse')] });
+    const star = thing('Lucky star', 'star', { w: 60, h: 60, layer: 2, powers: [power('float', { height: 8 }), power('spin', { speed: 90 }), power('lifetime', { sec: 6, fade: true })] });
+    const gemsLabel = txt('Gems label', '💎 {Gems} gems', 40, '#ffffff', 0, 0, 380, 52);
+    const rateLabel = txt('Rate label', '{PerSec} a second  ·  {PerClick} a click', 18, '#d9ccff', 0, 0, 380, 26);
+    const goalLabel = txt('Goal label', 'Goal: 10000 gems', 16, '#ffe066', 0, 0, 240, 22);
+    const shop = [
+      ['Pick button', '#6c5ce7', '⛏️ Sharper pick: +1 a click\nCost: {PickCost}', 'PickCost', 'PerClick', 1, 1.6],
+      ['Mole button', '#00a8a8', '🐹 Mole miner: +1 a second\nCost: {MoleCost}', 'MoleCost', 'PerSec', 1, 1.15],
+      ['Drill button', '#e17055', '🔩 Gem drill: +8 a second\nCost: {DrillCost}', 'DrillCost', 'PerSec', 8, 1.15],
+      ['Factory button', '#d63384', '🏭 Crystal factory: +50 a second\nCost: {FactoryCost}', 'FactoryCost', 'PerSec', 50, 1.15],
+    ];
+    const things = [gem, star, gemsLabel, rateLabel, goalLabel];
+    const items = [item(gem, 110, 150), item(gemsLabel, 40, 30), item(rateLabel, 44, 84), item(goalLabel, 44, 112)];
+    const rules = [
+      { when: [W('start')], do: [D('music', { music: 'happy' }), D('message', { text: 'Click the giant gem!\nBuy helpers to mine for you.', sec: 3 })] },
+      { when: [W('clicked', { a: gem.id })], do: [D('addCounter', { from: 'PerClick', times: 1, counter: 'Gems' }), D('burst', { effect: 'sparkle', a: gem.id }), D('sound', { sound: 'pop' })] },
+      { when: [W('every', { sec: 1 })], do: [D('addCounter', { from: 'PerSec', times: 1, counter: 'Gems' })] },
+    ];
+    shop.forEach(([name, color, label, cost, adds, n, grow], i) => {
+      const y = 40 + i * 98;
+      const btn = { id: id('t'), name, kind: 'sprite', art: 'shape:box', color, w: 340, h: 84, tile: false, layer: 1, powers: [] };
+      const words = txt(name.replace('button', 'words'), label, 18, '#ffffff', 0, 0, 320, 70);
+      things.push(btn, words);
+      items.push(item(btn, 430, y), item(words, 444, y + 12));
+      // Too dear first, so a buy that makes the next one too dear doesn't also say "not enough".
+      rules.push({ when: [W('clicked', { a: btn.id }), W('checkCounter', { counter: 'Gems', op: '<', other: cost })], do: [D('message', { text: 'Not enough gems yet!', sec: 1 }), D('sound', { sound: 'bonk' })] });
+      rules.push({ when: [W('clicked', { a: btn.id }), W('checkCounter', { counter: 'Gems', op: '≥', other: cost })], do: [D('addCounter', { from: cost, times: -1, counter: 'Gems' }), D('add', { n, counter: adds }), D('multiply', { counter: cost, n: grow }), D('burst', { effect: 'stars', a: btn.id }), D('sound', { sound: 'coin' })] });
+    });
+    rules.push(
+      { when: [W('every', { sec: 12 }), W('chance', { pct: 60 })], do: [D('createEdge', { a: star.id, edge: 'anywhere' })] },
+      { when: [W('clicked', { a: star.id })], do: [D('remove', { a: star.id }), D('addCounter', { from: 'PerSec', times: 30, counter: 'Gems' }), D('add', { n: 50, counter: 'Gems' }), D('burst', { effect: 'confetti', a: star.id }), D('sound', { sound: 'powerup' }), D('message', { text: '⭐ Lucky star! Bonus gems!', sec: 1.5 })] },
+      { when: [W('check', { counter: 'Gems', op: '≥', n: 10000 })], do: [D('win', { text: '💎 You built a gem empire!' })] },
+    );
+    return base('Gem Tycoon', [{ id: id('l'), name: 'The Mine', bg: '#2d1f4f', w: 800, h: 450, items }], things, rules,
+      [{ name: 'Gems', start: 0, show: false }, { name: 'PerClick', start: 1, show: false }, { name: 'PerSec', start: 0, show: false },
+        { name: 'PickCost', start: 15, show: false }, { name: 'MoleCost', start: 25, show: false }, { name: 'DrillCost', start: 300, show: false }, { name: 'FactoryCost', start: 2500, show: false }]);
+  }
+
+  // Escape room: click things to find clues, open the safe with the code, take the key to the door.
+  function escapeRoom() {
+    const wallT = thing('Wall', 'brick', { tile: true, w: 48, h: 48, layer: 0 });
+    const floorT = thing('Floor', 'dirt', { tile: true, w: 48, h: 48, layer: 0 });
+    const door = thing('Door', 'door', { w: 96, h: 144 });
+    const shelf = thing('Bookshelf', 'bookshelf', { w: 144, h: 192 });
+    const painting = thing('Painting', 'painting', { w: 120, h: 96 });
+    const clock = thing('Clock', 'clock', { w: 80, h: 80 });
+    const safe = thing('Safe', 'safe', { w: 96, h: 96 });
+    const rug = thing('Rug', 'rug', { w: 192, h: 72, tile: false, layer: 0 });
+    const note = thing('Note', 'note', { w: 40, h: 36, layer: 2 });
+    const key = thing('Gold key', 'key');
+    const clock2 = { id: id('t'), name: 'Time label', kind: 'text', text: '⏳ {Time}', size: 26, color: '#ffffff', fixed: true, layer: 3, w: 120, h: 34, powers: [] };
+    const items = [
+      item(wallT, 0, 0, 800, 300), item(floorT, 0, 300, 800, 150),
+      item(door, 640, 156), item(shelf, 40, 108), item(painting, 230, 50), item(note, 270, 80), item(clock, 520, 40),
+      item(safe, 470, 204), item(rug, 250, 340), item(clock2, 660, 10),
+    ];
+    const talk = text => D('talk', { name: 'You', text });
+    const rules = [
+      { when: [W('start')], do: [D('music', { music: 'spooky' }), D('hide', { a: note.id }), talk('The door slammed shut behind me!|I have to find a way out before time runs out.|(Click on things to look at them.)')] },
+      { when: [W('every', { sec: 1 })], do: [D('add', { n: -1, counter: 'Time' })] },
+      { when: [W('check', { counter: 'Time', op: '≤', n: 0 })], do: [D('gameOver', { text: "⌛ Time's up! You're stuck in the study." })] },
+      // Clues.
+      // (The note comes first: the click that slides the painting away must not also read it.)
+      { when: [W('clicked', { a: note.id })], do: [talk('The note says: "Time first, then the books, then look under your feet."')] },
+      { when: [W('clicked', { a: painting.id }), W('check', { counter: 'Moved', op: '=', n: 0 })], do: [D('moveTo', { a: painting.id, x: 350, y: 60 }), D('show', { a: note.id }), D('set', { counter: 'Moved', n: 1 }), D('sound', { sound: 'swoosh' }), talk('The painting slid sideways... there is a note behind it!')] },
+      { when: [W('clicked', { a: clock.id })], do: [D('sound', { sound: 'click' }), talk('The clock has stopped. Both hands point at the 7.')] },
+      { when: [W('clicked', { a: shelf.id })], do: [D('sound', { sound: 'step' }), talk('One book is upside down. Its title is "3 Little Owls".')] },
+      { when: [W('clicked', { a: rug.id })], do: [D('sound', { sound: 'swoosh' }), talk('I lift the rug. Someone scratched a 1 into the floor.')] },
+      // The safe.
+      { when: [W('clicked', { a: safe.id }), W('check', { counter: 'Open', op: '=', n: 0 })], do: [D('ask', { text: 'The safe has a 3-number lock. Which code?', choices: '173|731|317|137|Walk away', counter: 'Answer' })] },
+      { when: [W('check', { counter: 'Answer', op: '=', n: 2 })], do: [D('set', { counter: 'Answer', n: 0 }), D('set', { counter: 'Open', n: 1 }), D('setPicture', { a: safe.id, art: 'chest' }), D('giveItem', { n: 1, a: key.id }), D('burst', { effect: 'sparkle', a: safe.id }), D('sound', { sound: 'magic' }), talk('Click! The safe opened. There is a gold key inside!')] },
+      { when: [W('check', { counter: 'Answer', op: '=', n: 5 })], do: [D('set', { counter: 'Answer', n: 0 })] },
+      { when: [W('check', { counter: 'Answer', op: '≥', n: 1 })], do: [D('set', { counter: 'Answer', n: 0 }), D('add', { n: -20, counter: 'Time' }), D('flash', { color: '#ff3355' }), D('sound', { sound: 'alarm' }), D('message', { text: 'Wrong code! -20 seconds', sec: 1.5 })] },
+      { when: [W('clicked', { a: safe.id }), W('check', { counter: 'Open', op: '=', n: 1 })], do: [talk('The safe is empty now.')] },
+      // The door.
+      { when: [W('clicked', { a: door.id }), W('hasItem', { n: 1, a: key.id })], do: [D('sound', { sound: 'door' }), D('win', { text: '🔓 You escaped with {Time} seconds left!' })] },
+      { when: [W('clicked', { a: door.id }), W('check', { counter: 'Open', op: '=', n: 0 })], do: [D('sound', { sound: 'bonk' }), talk("It's locked. I need a key.")] },
+    ];
+    return base('Escape the Study', [{ id: id('l'), name: 'The Study', bg: '#3a2a22', w: 800, h: 450, items }], [wallT, floorT, door, shelf, painting, clock, safe, rug, note, key, clock2], rules,
+      [{ name: 'Time', start: 180, show: false }, { name: 'Answer', start: 0, show: false }, { name: 'Open', start: 0, show: false }, { name: 'Moved', start: 0, show: false }]);
+  }
+
+  function brawl() {
+    const fire = thing('Fireball', 'fireball', { w: 28, h: 28 });
+    const laser = thing('Laser', 'laser');
+    const hero = thing('Hero', 'hero', { powers: [power('fighter', { special: fire.id })] });
+    const robo = thing('Robo', 'robot', { powers: [power('fighter', { controls: 'computer', special: laser.id, weight: 1.2, skill: 'normal' })] });
+    const ground = thing('Stage', 'grass', { tile: true, w: 48, h: 48, layer: 0, powers: [power('solid')] });
+    const dirt = thing('Stage bottom', 'dirt', { tile: true, w: 48, h: 48, layer: 0 });
+    const cloudP = thing('Cloud platform', 'cloud', { w: 120, h: 36, layer: 0, powers: [power('platform')] });
+    const cloud = thing('Cloud', 'cloud', { layer: 0 });
+    const items = [
+      item(cloud, 40, 40), item(cloud, 640, 70), item(cloud, 380, 20),
+      item(ground, 160, 320, 480, 48), item(dirt, 184, 368, 432, 48), item(dirt, 232, 416, 336, 48),
+      item(cloudP, 190, 215), item(cloudP, 490, 215), item(cloudP, 340, 120),
+      item(hero, 230, 260), item(robo, 520, 260),
+    ];
+    const rules = [
+      { when: [W('start')], do: [D('music', { music: 'boss' }), D('message', { text: 'Knock Robo off the stage!\nArrows move · Up jumps · Space hits · K special', sec: 3.5 })] },
+    ];
+    return base('Brawl Stage', [{ id: id('l'), name: 'Sky Island', bg: '#7ec8ff', w: 800, h: 450, items }], [hero, robo, ground, dirt, cloudP, cloud, fire, laser], rules, []);
+  }
+
   const LIST = [
     { key: 'platformer', name: 'Jump and Run', icon: '🏃', desc: 'Run, jump on slimes, grab coins and reach the flag. 2 levels.', make: platformer },
     { key: 'maze', name: 'Gem Maze', icon: '💎', desc: 'Seen from above. Collect every gem before the ghost catches you.', make: maze },
     { key: 'shooter', name: 'Space Blaster', icon: '🚀', desc: 'Fly your ship and blast the falling space rocks.', make: shooter },
-    { key: 'rpg', name: 'Hero\'s Quest', icon: '🗡️', desc: 'Top-down RPG: sword, quest, shop, bag, a turn-based battle, levelling up and saving.', make: rpg },
+    { key: 'rpg', name: 'Hero\'s Quest', icon: '🗡️', desc: 'Top-down RPG: turn-based battles, a quest, a shop, the bag, levelling up and saving.', make: rpg },
     { key: 'maze3d', name: '3D Maze Blaster', icon: '🕶️', desc: 'First-person 3D: find the exit and blast the ghosts.', make: maze3d },
+    { key: 'tamer', name: 'Monster Tamer', icon: '🐾', desc: 'Catch wild monsters in the tall grass, train your team in turn-based battles, and beat Coach Rex.', make: tamer },
+    { key: 'grandprix', name: 'Grand Prix', icon: '🏎️', desc: 'Race 3 laps against 3 computer drivers. Lap counter, places and a 3-2-1 start.', make: grandPrix },
+    { key: 'kartbattle', name: 'Kart Battle', icon: '🎁', desc: 'Kart race with power-up boxes (fireballs, boosts), then a last-kart-driving battle arena.', make: kartBattle },
+    { key: 'grandprix3d', name: '3D Grand Prix', icon: '🏁', desc: 'The Grand Prix seen from the driver\'s seat, in first-person 3D, with a steering wheel.', make: () => grandPrix(true) },
+    { key: 'kartbattle3d', name: '3D Kart Battle', icon: '🕹️', desc: 'Kart Battle in first-person 3D: race with power-ups, then the battle arena.', make: () => kartBattle(true) },
+    { key: 'tycoon', name: 'Gem Tycoon', icon: '💎', desc: 'Clicker game: click the giant gem, buy helpers that mine for you, reach 10,000 gems.', make: gemTycoon },
+    { key: 'escape', name: 'Escape the Study', icon: '🔐', desc: 'Escape room: click things to find clues, crack the safe, find the key before time runs out.', make: escapeRoom },
+    { key: 'brawl', name: 'Brawl Stage', icon: '🥊', desc: 'Fighting game: hit to build up damage %, then knock your rival off the stage. 1 or 2 players.', make: brawl },
     { key: 'clicker', name: 'Bat Clicker', icon: '🦇', desc: 'Click the bouncing bats before the timer runs out.', make: clicker },
     { key: 'blank', name: 'Empty game', icon: '⬜', desc: 'Start from nothing and build it your way.', make: blank },
   ];

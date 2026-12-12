@@ -4,7 +4,7 @@
   'use strict';
   const A = window.GS_ART, C = window.GS_CAT, E = window.GS_ENGINE, T = window.GS_TEMPLATES, ART = window.GS_ARTSTUDIO, ACC = window.GS_ACCOUNT;
   const QS = new URLSearchParams(location.search);
-  const VER = '6';
+  const VER = '9';
   const $ = (s, r) => (r || document).querySelector(s);
 
   // ---------- tiny DOM helper ----------
@@ -231,7 +231,7 @@
       c.name = v;
       const swap = s => String(s).split('{' + old + '}').join('{' + v + '}');
       P.rules.forEach(r => {
-        (r.when || []).concat(r.do || []).forEach(s => { if (s.counter === old) s.counter = v; if (s.text != null) s.text = swap(s.text); });
+        (r.when || []).concat(r.do || []).forEach(s => { ['counter', 'from', 'other'].forEach(k => { if (s[k] === old) s[k] = v; }); if (s.text != null) s.text = swap(s.text); });
         if (r.code != null) r.code = r.code.split('"' + old + '"').join('"' + v + '"');
       });
       P.things.forEach(t => { if (t.text) t.text = swap(t.text); });
@@ -593,7 +593,7 @@
     else if (s.t === 'counter') input = h('select', { onchange: e => set(e.target.value) }, h('option', { value: '' }, '(none)'), P.counters.map(c => h('option', { value: c.name, selected: c.name === v }, c.name)));
     else if (s.t === 'sound') input = soundSelect(v, set, 'sound', true);
     else if (s.t === 'text') input = h('textarea', { rows: 2, onchange: e => set(e.target.value) }, v || '');
-    else if (s.t === 'art') input = artSelect(v, set, true);
+    else if (s.t === 'art') input = artSelect(v == null && s.def ? s.def : v, set, s.none || true);
     else if (s.t === 'color') input = h('div', { class: 'row' }, h('input', { type: 'color', value: v || '#888888', oninput: e => set(e.target.value) }),
       s.def === '' ? h('button', { class: 'btn xs alt', type: 'button', title: 'Use the level background', onclick: () => set('') }, v ? 'Use background' : '(background)') : null);
     else input = h('input', { type: 'text', value: v || '', onchange: e => set(e.target.value) });
@@ -603,7 +603,7 @@
   function artSelect(v, set, allowNone) {
     const mine = Object.keys(P.art || {});
     return h('select', { onchange: e => set(e.target.value) },
-      allowNone ? h('option', { value: '' }, '(its normal picture)') : null,
+      allowNone ? h('option', { value: '', selected: !v }, typeof allowNone === 'string' ? allowNone : '(its normal picture)') : null,
       mine.length ? h('optgroup', { label: 'My pictures' }, mine.map(id => h('option', { value: 'c:' + id, selected: v === 'c:' + id }, P.art[id].name))) : null,
       h('optgroup', { label: 'Library' }, A.LIB.map(d => h('option', { value: d.key, selected: v === d.key }, d.name))));
   }
@@ -762,7 +762,7 @@
           dlg.close();
           const step = C.newStep(d);
           if (d.params.some(p => p.t === 'thing')) { const first = P.things[0]; d.params.filter(p => p.t === 'thing').forEach((p, n) => { step[p.k] = (P.things[n] || first || {}).id; }); }
-          if (d.params.some(p => p.t === 'counter')) step.counter = (P.counters[0] || {}).name;
+          d.params.filter(p => p.t === 'counter').forEach((p, n) => { step[p.k] = (P.counters[n] || P.counters[0] || {}).name; });
           if (d.params.some(p => p.t === 'level')) step.level = level().id;
           if (!d.params.length) { change(() => { r[kind].push(step); }); return; }
           stepForm(kind, d, step, s => change(() => { r[kind].push(s); }));
@@ -800,7 +800,7 @@
         input = h('div', { class: 'row' }, h('select', { onchange: e => set(e.target.value) }, P.counters.map(c => h('option', { value: c.name, selected: c.name === step[p.k] }, c.name))),
           h('button', { class: 'btn sm alt', type: 'button', onclick: () => addCounter(name => { set(name); dlg.close(); stepForm(kind, def, step, onSave); }) }, '＋ New counter'));
       }
-      const labels = { a: 'Thing', b: 'Other thing', key: 'Key', sec: 'Seconds', counter: 'Counter', op: 'Compare', n: 'Number', pct: 'Percent', level: 'Level', art: 'Picture', sound: 'Sound', text: 'Words', x: 'X (across)', y: 'Y (down)', dist: 'Pixels', edge: 'Where', vx: 'Speed across (minus = left)', vy: 'Speed down (minus = up)', music: 'Music', effect: 'Kind of burst', color: 'Colour', deg: 'Degrees', lo: 'From', hi: 'To', name: 'Who is talking', choices: 'Answers (split them with |)' };
+      const labels = { a: 'Thing', b: 'Other thing', key: 'Key', sec: 'Seconds', counter: 'Counter', op: 'Compare', n: 'Number', pct: 'Percent', level: 'Level', art: 'Picture', sound: 'Sound', text: 'Words', x: 'X (across)', y: 'Y (down)', dist: 'Pixels', edge: 'Where', vx: 'Speed across (minus = left)', vy: 'Speed down (minus = up)', music: 'Music', effect: 'Kind of burst', color: 'Colour', deg: 'Degrees', lo: 'From', hi: 'To', name: 'Who is talking', choices: 'Answers (split them with |)', from: 'Counter to add', times: 'Times', other: 'Other counter' };
       body.append(h('label', { class: 'field' }, h('span', null, labels[p.k] || p.k), input));
       if (p.t === 'text' && p.k === 'text') body.append(h('p', { class: 'hint' }, 'Tip: write {Score} (any counter name in curly brackets) to show its number. For a new line type \\n. In a talk box, | starts a new page.'));
     });
@@ -1171,7 +1171,8 @@
         else if (s2.k === 'by') { const shot = P.things.find(x => x !== t && /laser|fire|shot|bullet|ball|arrow/i.test(x.name + ' ' + x.art)); p.by = shot ? shot.id : null; }
         else if (s2.k === 'target' && def.type === 'orbit') p.target = null;
         else if (s2.k === 'target' && def.type === 'aim') p.target = null;
-        else if (['item1', 'item2', 'item3', 'hits', 'item'].includes(s2.k)) p[s2.k] = null;
+        else if (['item1', 'item2', 'item3', 'hits', 'item', 'm1', 'm2', 'm3'].includes(s2.k)) p[s2.k] = null;
+        else if (s2.k === 'special') { const shot = P.things.find(x => x !== t && /laser|fire|shot|bullet|ball|arrow/i.test(x.name + ' ' + x.art)); p.special = shot ? shot.id : null; }
         else p[s2.k] = player ? player.id : null;
       }
       if (s2.t === 'counter' && p[s2.k] === undefined) {
