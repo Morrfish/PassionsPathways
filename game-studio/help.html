@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>How to · Mr. Morris's Game Studio</title>
   <link rel="icon" href="img/icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="css/studio.css?v=7">
+  <link rel="stylesheet" href="css/studio.css?v=9">
   <style>
     body { overflow: auto; height: auto; background: var(--paper) }
     .help { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 22px; max-width: 1150px; margin: 0 auto; padding: 18px }
@@ -127,19 +127,43 @@
   <li><b>🏪 Shops:</b> give a shopkeeper <i>Shop</i>, pick what it sells and the price. Players walk up and press <kbd>E</kbd>.</li>
   <li><b>❓ Questions:</b> the DO step <b>Ask … with the answers …</b> shows a menu (split the answers with <kbd>|</kbd>). The answer number goes into a counter, so a rule can check it.</li>
   <li><b>📜 Quests:</b> <b>Start the quest</b> and <b>Finish the quest</b> keep a quest list in the top right. WHEN steps check if a quest has started or is done.</li>
-  <li><b>🎲 Turn-based battles:</b> touching a thing with <i>Turn-based battle</i> opens a battle screen: Attack, Defend, Heal (uses a healing thing from the bag) or Run. Use <b>WHEN … is beaten in a battle</b> to give a reward.</li>
+  <li><b>🎲 Turn-based battles:</b> touching a thing with <i>Turn-based battle</i> swooshes to a separate battle screen where you take turns: Attack, Defend, Heal (uses a healing thing from the bag) or Run. Hitting it with a sword first gives a <i>first strike</i>. Use <b>WHEN … is beaten in a battle</b> to give a reward.</li>
+  <li><b>🐾 Monster teams:</b> start from <b>Monster Tamer</b>. <b>Add … to your monster team</b> gives you a partner who fights your battles and levels up when it wins. Turn on <i>Can be caught</i> in a monster's battle power and give an item <i>Catches monsters</i>: a <b>🔮 Catch</b> button appears (weaker monsters are easier to catch). Up to 6 on a team; <b>Heal your whole monster team</b> for a healer.</li>
+  <li><b>🌾 Tall grass:</b> the <i>Tall grass (wild battles)</i> power starts surprise battles while you walk in it, with up to 3 kinds of wild monsters.</li>
   <li><b>💾 Saving:</b> <b>Save the game</b> keeps counters, the bag, quests and the level. <b>WHEN There is a saved game</b> plus <b>Load the saved game</b> brings it back next time.</li>
 </ul>
 </section>
 
-<section id="threed"><h2>🕶️ 3D first-person games</h2>
-<p>Start from <b>3D Maze Blaster</b>, or give your player the <i>First-person 3D view</i> power. You still build the level from above like a map. When you press Play you see it through the player's eyes.</p>
+<section id="threed"><h2>🕶️ 3D games</h2>
+<p>Start from <b>3D Maze Blaster</b>, or give your player the <i>3D view</i> power. You still build the level from above like a map. When you press Play you see it through the player's eyes.</p>
 <ul>
   <li><b>Walls:</b> every <i>Solid</i> thing becomes a 3D wall with its picture on it. Locked doors are walls until they open.</li>
   <li><b>Everything else</b> (coins, enemies, shots) stands in the world like a cut-out that always faces you.</li>
   <li><b>Controls:</b> <kbd>W</kbd>/<kbd>↑</kbd> walk, <kbd>←</kbd>/<kbd>→</kbd> turn, <kbd>A</kbd>/<kbd>D</kbd> step sideways. Click the game to steer with the mouse (<kbd>Esc</kbd> lets go). Give the player <i>Shoots</i> (direction <i>facing</i>) to blast things.</li>
+  <li><b>The ground:</b> <i>Tile</i> things on the bottom layer with no powers (road, carpet, grass) are painted flat on the floor, so you can draw roads and paths.</li>
+  <li><b>Camera:</b> <i>first person</i> sees through its eyes. <i>behind (chase camera)</i> follows just behind it, so you see your player or kart. Set <i>Camera height</i> higher than the <i>Wall height</i> to see over low walls.</li>
   <li><b>Settings:</b> floor and sky colours, fog, wall height, how wide you see, a little map, the aiming dot, and what you hold (blaster, sword or nothing).</li>
   <li>This is "old-school" 3D, like the first 3D shooters: all walls are the same height, and there is no jumping or stairs.</li>
+</ul>
+</section>
+
+<section id="racing"><h2>🏎️ Racing and kart battles</h2>
+<p>Start from <b>Grand Prix</b>, <b>Kart Battle</b>, or their <b>3D</b> versions. The <b>Racing</b> powers do the work:</p>
+<ul>
+  <li><b>🏁 Race checkpoint:</b> lay them across the track in order: 1 is the checkered start/finish line, then 2, 3, 4… Racers have to pass them in order. You get a 3-2-1-GO start, a lap counter and your place, and the result at the end.</li>
+  <li><b>🤖 Computer driver:</b> drives by itself through the checkpoints (easy, normal or hard), or in <i>battle</i> mode hunts the nearest kart.</li>
+  <li><b>🎁 Power-up box:</b> drive through it to grab something to shoot (press <kbd>Space</kbd>) or a speed boost. A hit spins a kart out; karts with <i>Has health</i> lose health.</li>
+  <li><b>3D racing:</b> give your car <i>3D view</i> as well as <i>Player: drive like a car</i>. The 3D templates use the chase camera, low grass walls, and Road and Curb tiles for the track. For a driver's-seat view, set <i>Camera</i> to <i>first person</i> and <i>Hold</i> to <i>steering wheel</i>.</li>
+  <li><b>The race screen</b> shows your place and everyone's standings, the lap, the race time, a map with every kart, and your speed.</li>
+</ul>
+</section>
+
+<section id="fighting"><h2>🥊 Fighting games</h2>
+<p>Start from <b>Brawl Stage</b>. Give each fighter the <i>Fighter</i> power. Hits add damage %, and the more damage someone has, the farther they fly. Fall off the stage and you lose a life. The last fighter left wins.</p>
+<ul>
+  <li><b>Controls:</b> pick <i>you</i> (arrows or WASD, <kbd>Space</kbd>/<kbd>J</kbd> hits, <kbd>K</kbd> special), <i>player 1</i> and <i>player 2</i> for two people on one keyboard, or <i>computer</i>.</li>
+  <li>Up jumps (once more in the air), Down falls faster or drops through a platform, Up + hit hits upward.</li>
+  <li>The special move shoots a thing you pick, or does a dash punch.</li>
 </ul>
 </section>
 
@@ -161,11 +185,23 @@
 <h3>Every <span class="do">DO</span></h3><div id="doList" class="grid"></div>
 </section>
 
+<section id="clicker"><h2>💎 Clicker games and escape rooms</h2>
+<p><b>Gem Tycoon</b> is a clicker game: click the giant gem, then spend gems on helpers that mine for you. Each helper costs more than the last.</p>
+<ul>
+  <li><b>WHEN</b> <i>Gems ≥ the counter PickCost</i> compares two counters (can I afford it?).</li>
+  <li><b>DO</b> <i>Add PerSec × 1 to Gems</i> adds one counter to another. Use × -1 to take it away (pay the price).</li>
+  <li><b>DO</b> <i>Multiply PickCost by 1.15</i> makes the price go up.</li>
+  <li>Buttons are <i>Colour box</i> things with words on top. <b>WHEN</b> <i>… is clicked</i> works on anything.</li>
+</ul>
+<p><b>Escape the Study</b> is an escape room. Every clue is a <b>WHEN</b> <i>… is clicked</i> rule with a talk box. The safe uses <b>Ask</b> (the answer number goes in a counter), the key goes in the bag with <i>Put … in the bag</i>, and the door checks <i>The bag has at least 1 Gold key</i>. A Time counter counts down. Change the clues and the code to make your own room.</p>
+</section>
+
 <section id="counters"><h2>🔢 Counters</h2>
 <ul>
   <li>Add one in the <b>Counters</b> box: give it a name (Score), a starting number and pick if it shows on the screen.</li>
   <li>The ⏱ button makes it count up or down by itself every second, which is perfect for timers.</li>
   <li>Use DO steps like <b>Add … to Score</b> and <b>Set … to …</b>, and the WHEN <b>Score = …</b> to check it (like <i>Lives = 0 → Go to the Game Over level</i>).</li>
+  <li>Counters can work with each other: <b>Add Coins × 2 to Score</b>, <b>Multiply Price by 1.5</b>, and the WHEN <b>Coins ≥ the counter Price</b>.</li>
 </ul>
 </section>
 
@@ -185,7 +221,12 @@
 <h3>…go to the next level?</h3><p>Give a door or flag the <i>Goal</i> power. Or write: <b>WHEN</b> Player touches Door → <b>DO</b> Go to the next level.</p>
 <h3>…make a checkpoint?</h3><p>Give a flag the <i>Checkpoint</i> power. When the player runs out of health they come back there.</p>
 <h3>…make a top-down adventure or RPG?</h3><p>Start from <b>Hero's Quest</b>. See <a href="#rpg">RPGs and top-down adventures</a>.</p>
-<h3>…make a 3D game or a first-person shooter?</h3><p>Start from <b>3D Maze Blaster</b>. See <a href="#threed">3D first-person games</a>.</p>
+<h3>…make a 3D game or a first-person shooter?</h3><p>Start from <b>3D Maze Blaster</b>. See <a href="#threed">3D games</a>.</p>
+<h3>…make a monster-catching game?</h3><p>Start from <b>Monster Tamer</b>. See <a href="#rpg">RPGs</a>.</p>
+<h3>…make a racing game?</h3><p>Start from <b>Grand Prix</b>, <b>Kart Battle</b> or their 3D versions. See <a href="#racing">Racing</a>.</p>
+<h3>…make a clicker or idle game?</h3><p>Start from <b>Gem Tycoon</b>. See <a href="#clicker">Clicker games</a>.</p>
+<h3>…make an escape room or point-and-click game?</h3><p>Start from <b>Escape the Study</b>. See <a href="#clicker">Escape rooms</a>.</p>
+<h3>…make a fighting game?</h3><p>Start from <b>Brawl Stage</b>. See <a href="#fighting">Fighting games</a>.</p>
 <h3>…make a character talk?</h3><p>Give it the <i>Talks</i> power and type what it says. Players press <kbd>E</kbd> next to it. Or use the DO steps <b>… says … for … seconds</b> (speech bubble) and <b>Show a talk box</b>.</p>
 <h3>…add a timer?</h3><p>Use <b>✨ Recipes ▸ Countdown timer</b>.</p>
 <h3>…make enemies keep appearing?</h3><p>Give a thing the <i>Makes copies</i> power, or write <b>WHEN</b> Every 2 seconds → <b>DO</b> Make a new Enemy at a random spot.</p>
@@ -227,8 +268,8 @@
 
     </article>
   </div>
-  <script src="js/art.js?v=7"></script>
-  <script src="js/catalog.js?v=7"></script>
+  <script src="js/art.js?v=9"></script>
+  <script src="js/catalog.js?v=9"></script>
   <script>
   (function () {
     'use strict';
