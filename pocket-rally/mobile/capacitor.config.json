@@ -3,6 +3,6 @@
   "appName": "Pocket Rally",
   "webDir": "www",
   "android": {
-    "backgroundColor": "#1e4d1c"
+    "backgroundColor": "#050505"
   }
 }

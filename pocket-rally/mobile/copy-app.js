@@ -4,7 +4,7 @@ const game = path.join(__dirname, '..');
 const out = path.join(__dirname, 'www');
 fs.rmSync(out, { recursive: true, force: true });
 fs.mkdirSync(out);
-for (const item of ['index.html', 'js']) {
+for (const item of ['index.html', 'js', 'img']) {
   fs.cpSync(path.join(game, item), path.join(out, item), { recursive: true });
 }
 console.log('game copied to www/');

@@ -17,9 +17,20 @@
 
   /* ---------- save data ---------- */
   const SAVE_KEY = 'pocketRally.v2';
-  let save = { stars: {}, best: {}, paint: 0, mute: false };
+  let save = { stars: {}, best: {}, paint: 0, mute: false, coins: 0, up: {} };
   try { Object.assign(save, JSON.parse(localStorage.getItem(SAVE_KEY) || '{}')); } catch (e) { }
   const store = () => { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) { } };
+  /* ---------- car upgrades (bought with coins in the Garage) ---------- */
+  const UPGRADES = [
+    { id: 'engine', name: 'Engine', icon: '🔥', fx: 'Higher top speed' },
+    { id: 'tires', name: 'Tires', icon: '🛞', fx: 'Sharper steering, less mud slowdown' },
+    { id: 'turbo', name: 'Turbo', icon: '🚀', fx: 'Faster start, longer boosts' },
+    { id: 'bumper', name: 'Bumper', icon: '🛡️', fx: 'Bumps knock you around less' },
+    { id: 'magnet', name: 'Coin Magnet', icon: '🧲', fx: 'Pulls in coins from further away' }
+  ];
+  const UP_COST = [40, 90, 160, 260, 400], UP_MAX = UP_COST.length;
+  const UPQ = new URLSearchParams(location.search).get('up');
+  const upLv = id => UPQ != null ? Math.min(UP_MAX, +UPQ || 0) : Math.min(UP_MAX, (save.up && save.up[id]) || 0);
   const totalStars = () => Object.values(save.stars).reduce((a, b) => a + b, 0);
 
   const PAINTS = [
@@ -167,7 +178,22 @@
     const hl = M(0xfff2a0, { emissive: 0xffd94a, emissiveIntensity: 0.8 });
     add(new THREE.SphereGeometry(0.09, 10, 8), hl, 0.32, 0.56, 0.96);
     add(new THREE.SphereGeometry(0.09, 10, 8), hl, -0.32, 0.56, 0.96);
-    add(new THREE.CylinderGeometry(0.07, 0.09, 0.2, 10), MAT.chrome, 0.3, 0.42, -1.0).rotation.x = Math.PI / 2;
+    // upgrade parts you can see
+    const eL = upLv('engine'), tL = upLv('tires'), boL = upLv('turbo'), buL = upLv('bumper'), mL = upLv('magnet');
+    (eL >= 1 ? [0.3, 0.16] : [0.3]).forEach(x => add(new THREE.CylinderGeometry(0.07 + eL * 0.006, 0.09 + eL * 0.008, 0.2 + eL * 0.03, 10), MAT.chrome, x, 0.42, -1.0 - eL * 0.01).rotation.x = Math.PI / 2);
+    if (eL >= 3) { add(new THREE.BoxGeometry(0.34, 0.12 + (eL - 3) * 0.04, 0.3), MAT.chrome, 0, 0.9 + (eL - 3) * 0.02, 0.62); add(new THREE.BoxGeometry(0.26, 0.04, 0.02), MAT.dark, 0, 0.92 + (eL - 3) * 0.03, 0.775); }
+    if (boL >= 1) { const tm = M(0x2a9df4, { roughness: 0.25, metalness: 0.5, emissive: 0x0a3a66, emissiveIntensity: 0.3 + boL * 0.1 }), r = 0.08 + boL * 0.012, len = 0.32 + boL * 0.05;
+      [-1, 1].forEach(sd => { const c = add(new THREE.CylinderGeometry(r, r, len, 12), tm, sd * 0.34, 0.84 + r, -0.62); c.rotation.x = Math.PI / 2; add(new THREE.CylinderGeometry(r * 0.6, r * 0.8, 0.08, 10), MAT.chrome, sd * 0.34, 0.84 + r, -0.62 - len / 2).rotation.x = Math.PI / 2; }); }
+    if (buL >= 1) { const bm = buL >= UP_MAX ? M(0xffc21a, { metalness: 0.3, roughness: 0.3, emissive: 0x553300, emissiveIntensity: 0.4 }) : MAT.chrome, t = 0.08 + buL * 0.015;
+      add(new THREE.BoxGeometry(1.22 + buL * 0.03, t, t), bm, 0, 0.36, 1.0 + t / 2);
+      if (buL >= 3) add(new THREE.BoxGeometry(1.22 + buL * 0.03, t, t), bm, 0, 0.36, -0.98 - t / 2);
+      if (buL >= 4) [-1, 1].forEach(sd => add(new THREE.BoxGeometry(t, t * 1.6, 0.16), bm, sd * 0.42, 0.42, 1.02 + t)); }
+    if (mL >= 1) { const ms = 0.7 + mL * 0.12;
+      add(new THREE.CylinderGeometry(0.02, 0.02, 0.5, 6), MAT.dark, -0.42, 1.2, -0.94);
+      const mg = new THREE.Group(); mg.position.set(-0.42, 1.48, -0.94); mg.scale.setScalar(ms); body.add(mg);
+      const red = M(0xe02020, { roughness: 0.4 }), tip = M(0xe8e8e8, { metalness: 0.6, roughness: 0.3 });
+      const hs = new THREE.Mesh(new THREE.TorusGeometry(0.11, 0.04, 8, 16, Math.PI), red); hs.rotation.z = Math.PI; mg.add(hs);
+      [-1, 1].forEach(sd => { const tp = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.06, 0.08), tip); tp.position.set(sd * 0.11, 0.02, 0); mg.add(tp); }); }
     const drv = makeDriver(driverIdx); drv.group.position.set(0, 0, -0.12); body.add(drv.group);
     const head = drv.head, tail = drv.tail;
     // wheels
@@ -177,6 +203,7 @@
       const tire = new THREE.Mesh(new THREE.CylinderGeometry(r, r, 0.36, 18), MAT.tire); tire.rotation.z = Math.PI / 2; w.add(tire);
       const hub = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.5, r * 0.5, 0.38, 12), MAT.cream); hub.rotation.z = Math.PI / 2; w.add(hub);
       const bolt = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.06, r * 0.9), paint); w.add(bolt);
+      w.scale.set(1 + tL * 0.09, 1 + tL * 0.03, 1 + tL * 0.03);
       w.userData.front = z > 0; wheels.push(w);
     });
     g.userData = { body, wheels, head, tail };
@@ -721,7 +748,8 @@
 
   function bonk(nx, nz, strength) {
     if (car.inv > 0) return;
-    car.speed *= 0.3; car.push.x += nx * strength; car.push.z += nz * strength;
+    const bu = upLv('bumper'); strength *= 1 - bu * 0.11;
+    car.speed *= 0.3 + bu * 0.1; car.push.x += nx * strength; car.push.z += nz * strength;
     car.squash = 0.3; // stay on the ground so the bed walls still hold the car
     S.shake = 0.35; car.inv = 0.5; Audio.bonk();
     burst(car.x, car.y + 0.6, car.z, 14, [0xffffff, 0xffe58a], 5, 0.35, 0.5, 8);
@@ -737,10 +765,11 @@
       const g = car.ground;
       // mud
       for (const m of level.muds) if (m.p === g) { const [lx, lz] = localOf(g, car.x, car.z); if (Math.abs(lz - m.lz) < m.len / 2 && Math.abs(lx - m.lx) < m.w / 2) mud = true; }
-      const target = (inp.brake ? 6 : MAXSPD * (SURF[g.surf] || 1)) * (car.boost > 0 ? 1.45 : 1) * (mud ? 0.42 : 1);
-      const rate = car.speed < target ? (car.boost > 0 ? 30 : 14) : (inp.brake ? 30 : mud ? 40 : 8);
+      const UE = upLv('engine'), UT = upLv('tires'), UB = upLv('turbo');
+      const target = (inp.brake ? 6 : MAXSPD * (1 + UE * 0.035) * (SURF[g.surf] || 1)) * (car.boost > 0 ? 1.45 + UB * 0.03 : 1) * (mud ? 0.42 + UT * 0.06 : 1);
+      const rate = car.speed < target ? (car.boost > 0 ? 30 : 14 + UB * 3) : (inp.brake ? 30 : mud ? 40 : 8);
       car.speed += clamp(target - car.speed, -rate * dt, rate * dt);
-      car.yaw -= car.steer * STEER * dt * clamp(car.speed / 7, 0.3, 1) * (inp.brake ? 1.2 : 1);
+      car.yaw -= car.steer * STEER * (1 + UT * 0.07) * dt * clamp(car.speed / 7, 0.3, 1) * (inp.brake ? 1.2 : 1);
       if (mud && Math.random() < 0.5) emit(car.x, car.y + 0.2, car.z, (Math.random() - 0.5) * 2, 3, (Math.random() - 0.5) * 2, 0x2b190d, 0.35, 0.5, 12);
     } else {
       car.yaw -= car.steer * STEER * 0.45 * dt;
@@ -749,7 +778,7 @@
     }
     const fx = Math.sin(car.yaw), fz = Math.cos(car.yaw);
     car.x += (fx * car.speed + car.push.x) * dt; car.z += (fz * car.speed + car.push.z) * dt;
-    const pd = Math.exp(-4 * dt); car.push.x *= pd; car.push.z *= pd;
+    const pd = Math.exp(-(4 + upLv('tires') * 0.5) * dt); car.push.x *= pd; car.push.z *= pd;
     const prevY = car.y; car.y += car.vy * dt;
 
     // hit the side of a higher bed
@@ -794,7 +823,7 @@
           car.yaw = pd2.p.yaw + wrapAng(car.yaw - pd2.p.yaw) * 0.15; // help line it up
           Audio.jump(); burst(car.x, car.y + 0.2, car.z, 16, [0xf6c51a, 0xffffff], 4, 0.35, 0.5, 6);
           break;
-        } else if (car.boost < 0.9) { car.boost = 1.4; Audio.boost(); toast('BOOST!'); }
+        } else if (car.boost < 0.9) { car.boost = 1.4 + upLv('turbo') * 0.25; Audio.boost(); toast('BOOST!'); }
       }
     }
 
@@ -821,11 +850,13 @@
       }
     }
 
-    // seeds
+    // seeds (coins); the magnet upgrade widens the pickup and pulls nearby coins in
+    const magR2 = 1.9 + upLv('magnet') * 1.1;
     for (const s of level.seeds) {
       if (s.got) continue;
-      const dx = car.x - s.x, dz = car.z - s.z, dy = car.y + 0.6 - s.y;
-      if (dx * dx + dz * dz + dy * dy * 0.5 < 1.9) { s.got = true; s.mesh.visible = false; S.seeds++; Audio.seed(); burst(s.x, s.y, s.z, 10, [0xffd21a, 0xfff2a0], 3, 0.3, 0.45, 4); }
+      const dx = car.x - s.x, dz = car.z - s.z, dy = car.y + 0.6 - s.y, d2 = dx * dx + dz * dz + dy * dy * 0.5;
+      if (magR2 > 1.9 && d2 < magR2 * 2.5 && !s.got) { const k = Math.min(1, dt * 7); s.x += dx * k; s.z += dz * k; s.y += dy * k; s.mesh.position.x = s.x; s.mesh.position.z = s.z; }
+      if (d2 < magR2) { s.got = true; s.mesh.visible = false; S.seeds++; Audio.seed(); burst(s.x, s.y, s.z, 10, [0xffd21a, 0xfff2a0], 3, 0.3, 0.45, 4); }
     }
 
     // checkpoints
@@ -843,6 +874,7 @@
       const col = car.ground.surf === 'grass' ? 0x8fcf60 : level.W.id === 'park' ? 0xe8cf95 : 0xb08f6a;
       emit(car.x - fx * 1 + (Math.random() - 0.5), car.y + 0.15, car.z - fz * 1 + (Math.random() - 0.5), -fx * 2 + (Math.random() - 0.5) * 2, 1 + Math.random() * 1.5, -fz * 2 + (Math.random() - 0.5) * 2, col, 0.4, 0.5, 2);
     }
+    if (upLv('engine') >= UP_MAX && !car.air && car.speed > 15 && Math.random() < 0.6) emit(car.x - fx * 1.1, car.y + 0.42, car.z - fz * 1.1, -fx * 2, 0.6, -fz * 2, Math.random() < 0.5 ? 0xff8a1a : 0xffd23a, 0.22, 0.22, 0);
     if (car.boost > 0) emit(car.x - fx * 1.1, car.y + 0.45, car.z - fz * 1.1, -fx * 3, 0.5, -fz * 3, Math.random() < 0.5 ? 0x5fd8ff : 0xffffff, 0.35, 0.35, 0);
   }
 
@@ -984,12 +1016,14 @@
     let stars = 1; if (S.seeds >= need) stars++; if (S.time <= par) stars++;
     const id = L.idx;
     const old = save.stars[id] || 0; if (stars > old) save.stars[id] = stars;
+    const earned = S.seeds + Math.max(0, stars - old) * 15; save.coins = (save.coins || 0) + earned;
     if (!save.best[id] || S.time < save.best[id]) save.best[id] = +S.time.toFixed(2);
     store();
     $('#rTitle').textContent = stars === 3 ? 'Perfect Run!' : 'Finished!';
     $('#rStars').innerHTML = [0, 1, 2].map(k => k < stars ? '<b>★</b>' : '☆').join('');
     $('#rTime').textContent = S.time.toFixed(1) + 's' + (save.best[id] === +S.time.toFixed(2) ? '  (best!)' : '  (best ' + save.best[id].toFixed(1) + 's)');
     $('#rSeeds').textContent = S.seeds + ' / ' + L.total + ' coins';
+    $('#rEarn').innerHTML = `+${earned} coins to spend in the Garage` + (stars > old ? ` (incl. ${(stars - old) * 15} star bonus)` : '') + `<br><small>Bank: 🪙 ${save.coins}</small>`;
     $('#rGoal').innerHTML = `⭐ Collect ${need} coins &nbsp; ⭐ Finish in ${par}s` + (S.falls ? `<br>Falls: ${S.falls}` : '');
     $('#bNext').classList.toggle('hide', id >= window.LEVELS.length - 1 || !levelUnlocked(id + 1));
     $('#hud').classList.add('hide'); $('#touch').classList.add('hide');
@@ -1050,7 +1084,28 @@
       if (ok) b.onclick = () => { save.paint = i; store(); renderGarage(); newCar(); placeAttract(); };
       box.appendChild(b);
     });
+    $('#bank').textContent = save.coins || 0;
+    const ubox = $('#ups'); ubox.innerHTML = '';
+    save.up = save.up || {};
+    UPGRADES.forEach(u => {
+      const lv = upLv(u.id), max = lv >= UP_MAX, cost = UP_COST[lv];
+      const d = document.createElement('div'); d.className = 'up' + (max ? ' max' : '');
+      d.innerHTML = `<div class="ic">${u.icon}</div><div class="nm">${u.name}</div><div class="pips">${Array.from({ length: UP_MAX }, (_, k) => k < lv ? '<b>■</b>' : '■').join('')}</div><div class="fx">${u.fx}</div>`;
+      const b = document.createElement('button');
+      b.textContent = max ? '✔ MAXED' : 'Buy 🪙 ' + cost;
+      b.disabled = !max && (save.coins || 0) < cost;
+      if (!max) b.onclick = () => {
+        if ((save.coins || 0) < cost) return;
+        save.coins -= cost; save.up[u.id] = lv + 1; store(); Audio.init(); Audio.boost();
+        renderGarage(); newCar(); placeAttract();
+      };
+      d.appendChild(b); ubox.appendChild(d);
+    });
   }
+  document.querySelectorAll('[data-tab]').forEach(t => t.onclick = () => {
+    document.querySelectorAll('[data-tab]').forEach(x => x.classList.toggle('on', x === t));
+    document.querySelectorAll('.tab').forEach(x => x.classList.toggle('hide', x.id !== t.dataset.tab));
+  });
 
 
   // title-screen background: the buggy cruising level 1

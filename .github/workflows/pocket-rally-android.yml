@@ -39,7 +39,7 @@ jobs:
           npm ci --no-audit --no-fund
           node copy-app.js
           npx cap add android
-          npx --yes @capacitor/assets@4.0.0 generate --android --iconBackgroundColor '#1e4d1c' --splashBackgroundColor '#1e4d1c'
+          npx --yes @capacitor/assets@4.0.0 generate --android --iconBackgroundColor '#050505' --splashBackgroundColor '#050505'
           npx cap sync android
           G=android/app/build.gradle
           sed -i "s/versionCode [0-9]*/versionCode $((1000 + ${{ github.run_number }}))/; s/versionName \"[^\"]*\"/versionName \"1.0.${{ github.run_number }}\"/" $G

@@ -66,6 +66,25 @@ h2{margin:0 0 10px;font-size:clamp(28px,5.5vw,48px);color:var(--sun);text-shadow
 #garage{justify-content:flex-end}
 #garage>*:first-child{margin-top:0}
 .garageBox{margin-top:auto;margin-bottom:0!important;width:min(760px,100%);background:rgba(20,40,18,.82);border-radius:22px;padding:12px 10px 4px}
+.logoH{transform:none;text-shadow:none;line-height:0}
+#logo{width:auto;height:auto;max-width:min(92vw,640px);max-height:52vh;border-radius:26px;border:4px solid rgba(255,255,255,.85);box-shadow:0 10px 0 rgba(0,0,0,.35),0 18px 40px rgba(0,0,0,.5);animation:logoIn .7s cubic-bezier(.3,1.6,.5,1) backwards}
+@keyframes logoIn{0%{transform:scale(.6) rotate(-6deg);opacity:0}100%{transform:none;opacity:1}}
+.tabs{display:flex;gap:6px;justify-content:center;margin:2px 0 8px}
+.tabs button{background:rgba(0,0,0,.3);color:#fff;font-weight:900;font-size:15px;padding:8px 14px;border-radius:20px;border:3px solid transparent}
+.tabs button.on{border-color:var(--sun);background:rgba(255,207,51,.25)}
+.bank{font-size:22px;font-weight:900;color:var(--sun);text-shadow:0 2px 0 #6b3008;margin-bottom:6px}
+#ups{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:10px;padding:4px 6px 8px;-webkit-overflow-scrolling:touch;touch-action:pan-x}
+.up{flex:0 0 auto;width:132px;padding:8px 6px;border-radius:14px;background:rgba(0,0,0,.25);color:#fff;font-size:13px;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:3px}
+.up .ic{font-size:30px;line-height:36px}
+.up .nm{font-size:15px;font-weight:900}
+.up .pips{letter-spacing:2px;font-size:13px;color:rgba(255,255,255,.3)}
+.up .pips b{color:var(--sun);font-weight:400}
+.up .fx{font-size:11px;opacity:.8;font-weight:400;min-height:28px}
+.up button{background:linear-gradient(#ffd84d,#f2a516);color:#4a2306;font-weight:900;font-size:14px;padding:6px 10px;border-radius:16px;box-shadow:0 3px 0 #a5620c;width:100%}
+.up button:disabled{filter:grayscale(1);opacity:.55;cursor:not-allowed}
+.up.max button{background:linear-gradient(#8fe060,#4f9a2e);color:#0f2a0b;box-shadow:0 3px 0 #2a5c18}
+@media (max-height:520px){#logo{max-height:46vh}#title .tag{display:none}}
+.earn{font-size:16px!important;color:var(--sun)}
 .gsub{font-weight:900;font-size:16px;text-align:left;padding-left:8px;color:#fff}
 .paint{flex:0 0 auto}
 .paint i.emo{background:rgba(255,255,255,.18);font-style:normal;font-size:30px;line-height:42px;text-align:center}
@@ -101,7 +120,7 @@ body.playing #muteBtn{display:none}
 </div>
 
 <div id="title" class="screen">
-  <h1>POCKET RALLY<span>TINY CAR, BIG WORLD</span></h1>
+  <h1 class="logoH"><img id="logo" src="img/logo.jpg" alt="Pocket Rally"></h1>
   <p class="tag">Pip the mouse and friends have tiny toy buggies and a great big world to race through: the garden, a bamboo jungle, a hollow log, the kitchen, the bathroom, the toy room, the garage and the playground. Jump the gaps, bounce, dodge and grab every gold coin!</p>
   <div class="row"><button class="btn" id="bPlay">▶ PLAY</button></div>
   <div class="row"><button class="btn green small" id="bGarage">🏁 Garage</button><button class="btn green small" id="bHow">❓ How to Play</button></div>
@@ -118,11 +137,20 @@ body.playing #muteBtn{display:none}
   <button class="btn small back" data-go="title">◀ Back</button>
   <div class="garageBox">
     <h2>Garage</h2>
-    <div class="gsub">Pick your driver</div>
-    <div id="drivers" class="pickRow"></div>
-    <div class="gsub">Pick your paint</div>
-    <div id="paints" class="pickRow"></div>
-    <p class="tag">Earn stars on the tracks to unlock more drivers and paint.</p>
+    <div class="tabs"><button data-tab="tDrivers" class="on">🐭 Drivers</button><button data-tab="tPaint">🎨 Paint</button><button data-tab="tUp">🔧 Upgrades</button></div>
+    <div id="tDrivers" class="tab">
+      <div id="drivers" class="pickRow"></div>
+      <p class="tag">Earn stars on the tracks to unlock more drivers.</p>
+    </div>
+    <div id="tPaint" class="tab hide">
+      <div id="paints" class="pickRow"></div>
+      <p class="tag">Earn stars on the tracks to unlock more paint.</p>
+    </div>
+    <div id="tUp" class="tab hide">
+      <div class="bank">🪙 <b id="bank">0</b> coins</div>
+      <div id="ups"></div>
+      <p class="tag">Every coin you grab on a track goes in your bank, plus a bonus for each new star.</p>
+    </div>
   </div>
 </div>
 
@@ -139,6 +167,7 @@ body.playing #muteBtn{display:none}
     🪴 <b>Bouncy things</b> (flower pots, jelly, sponges, drums, tires, trampolines) bounce you along. Steer in the air to land on the next one.<br>
     🍎 Big objects, 🐌 crawling critters and 💦 sprayers or fans will knock you around.<br>
     🟫 Sticky puddles slow you down. 🚩 Flags save your spot if you fall.<br><br>
+    🪙 Coins you grab go in your bank. Spend them in the <b>Garage → Upgrades</b> on a faster engine, grippy tires, a turbo, a tough bumper or a coin magnet.<br>
     🔓 Get 3 stars in a world to open the next one.<br>
     ⭐ Finish = 1 star &nbsp; ⭐ Most of the coins = 1 star &nbsp; ⭐ Beat the time = 1 star
   </div>
@@ -156,7 +185,8 @@ body.playing #muteBtn{display:none}
   <div class="stars" id="rStars"></div>
   <div class="res">
     <div>⏱ <span id="rTime"></span></div>
-    <div>🌻 <span id="rSeeds"></span></div>
+    <div>🪙 <span id="rSeeds"></span></div>
+    <div class="earn" id="rEarn"></div>
     <div class="goal" id="rGoal"></div>
   </div>
   <div class="row"><button class="btn" id="bNext">Next Track ▶</button></div>
@@ -166,8 +196,8 @@ body.playing #muteBtn{display:none}
 <button id="muteBtn" title="Sound on/off">🔊</button>
 
 <script src="js/three.min.js"></script>
-<script src="js/worlds.js?v=4"></script>
-<script src="js/levels.js?v=4"></script>
-<script src="js/game.js?v=4"></script>
+<script src="js/worlds.js?v=5"></script>
+<script src="js/levels.js?v=5"></script>
+<script src="js/game.js?v=5"></script>
 </body>
 </html>
