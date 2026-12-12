@@ -848,13 +848,33 @@
       if ((P.topdown || P.grid) && (n.face.x || n.face.y)) { const l = Math.hypot(n.face.x, n.face.y) || 1; return { x: n.face.x / l, y: n.face.y / l }; }
       return { x: n.flip ? -1 : 1, y: 0 };
     }
+    const SWING = 0.26; // seconds a sword swing lasts
+    // The weapon in its hand: held at its side, or sweeping at angle `swingA` during a swing.
+    function drawSword(n, s, swingA, alpha) {
+      const art = s.weapon == null ? 'sword' : s.weapon;
+      if (!art || n.hidden) return;
+      const img = A.get(art, project);
+      if (!img) return;
+      const body = Math.max(n.w, n.h), c = center(n), d = swingA == null ? facing(n) : null;
+      const a = swingA == null ? Math.atan2(d.y, d.x) - (d.y < -0.5 ? 0.5 : 0.9) : swingA;
+      // length from the hand to the tip: longer when swinging, so it matches the reach
+      const len = swingA == null ? body * 0.8 : body * 0.45 + (Number(s.reach) || 44) * 0.9;
+      const side = len / Math.SQRT2, grip = side * 0.12;
+      let px = c.x, py = c.y + body * 0.08;
+      if (swingA == null) { px += Math.cos(a + 1.4) * body * 0.28; py += Math.sin(a + 1.4) * body * 0.28; }
+      else { px += Math.cos(a) * body * 0.18; py += Math.sin(a) * body * 0.18; }
+      g.save(); g.globalAlpha = alpha == null ? 1 : alpha; g.imageSmoothingEnabled = false;
+      g.translate(px, py); g.rotate(a + Math.PI / 4); // library swords point up-right, so turn them to point along `a`
+      g.drawImage(img, -grip, -side + grip, side, side);
+      g.restore();
+    }
     const isEnemy = o => !o.t._player && (o.t._p.hurts || o.t._p.health || o.t._p.breakable || o.t._p.stomp || o.t._p.battle || o.t._p.chase);
     function swing(n, dt) {
       const s = n.t._p.attack;
       n.st.atkCool = (n.st.atkCool || 0) - dt;
       if (n.st.atkT > 0) n.st.atkT -= dt;
       if (pressed[s.key || 'Space'] && n.st.atkCool <= 0) {
-        n.st.atkCool = Math.max(0.1, Number(s.wait) || 0.35); n.st.atkT = 0.2; n.st.atkHit = new Set(); n.st.atkDir = facing(n);
+        n.st.atkCool = Math.max(0.1, Number(s.wait) || 0.35); n.st.atkT = SWING; n.st.atkHit = new Set(); n.st.atkDir = facing(n);
         if (s.sound) sfx(s.sound, project);
       }
       if (!(n.st.atkT > 0)) return;
@@ -1620,7 +1640,7 @@
         g.fillStyle = '#3fd6e8'; g.fillRect(bx - 22, by - 30, 8, 22);
         g.fillStyle = '#1b1a26'; roundRect(bx - 14, by + 2, 40, 60, 10); g.fill();
       } else if (hand === 'sword') {
-        const img = A.get('sword', project), k = P.attack && eye.st.atkT > 0 ? 1 - eye.st.atkT / 0.2 : 0;
+        const img = A.get('sword', project), k = P.attack && eye.st.atkT > 0 ? 1 - eye.st.atkT / SWING : 0;
         g.save(); g.translate(W / 2 + 120 + sway - k * 160, H - 20); g.rotate(-0.5 - k * 1.2);
         if (img) { g.imageSmoothingEnabled = false; g.drawImage(img, -24, -150, 96, 150); } else { g.fillStyle = '#cfd8e6'; g.fillRect(-6, -150, 12, 130); }
         g.restore();
@@ -1774,11 +1794,14 @@
         if (P.lifetime && P.lifetime.fade !== false) { const left = (Number(P.lifetime.sec) || 3) - (n.st.life || 0); if (left < 0.5) alpha *= clamp(left / 0.5, 0, 1); }
         const key = n.art || n.st.faceArt || n.t.art;
         const frame = n.t.anim === 'never' ? 0 : Math.floor((n.animT || 0) * A.fps(key, project));
+        const swinging = P.attack && n.st.atkT > 0 && n.st.atkDir;
+        if (P.attack && !swinging) drawSword(n, P.attack, null, alpha);
         A.draw(g, key !== n.t.art ? Object.assign({}, n.t, { art: key }) : n.t, project, x, y, w, h, { flip: P.faces && !n.art ? !!n.st.faceFlip : n.flip, angle: ang, text: fill(n.text), frame, alpha });
-        if (P.attack && n.st.atkT > 0 && n.st.atkDir) {
-          const d = n.st.atkDir, c = center(n), r = Math.max(n.w, n.h) / 2 + (Number(P.attack.reach) || 44) * 0.75, a0 = Math.atan2(d.y, d.x), k = 1 - n.st.atkT / 0.2;
-          g.lineCap = 'round'; g.strokeStyle = 'rgba(255,255,255,' + (0.9 - k * 0.6) + ')'; g.lineWidth = 7; g.beginPath(); g.arc(c.x, c.y, r, a0 - 1.1, a0 - 1.1 + 2.2 * Math.min(1, k * 1.6)); g.stroke();
-          g.strokeStyle = 'rgba(160,220,255,.6)'; g.lineWidth = 3; g.beginPath(); g.arc(c.x, c.y, r - 6, a0 - 1.0, a0 - 1.0 + 2.0 * Math.min(1, k * 1.6)); g.stroke(); g.lineCap = 'butt';
+        if (swinging) {
+          const d = n.st.atkDir, c = center(n), r = Math.max(n.w, n.h) / 2 + (Number(P.attack.reach) || 44) * 0.75, a0 = Math.atan2(d.y, d.x), k = 1 - n.st.atkT / SWING, e = 1 - (1 - k) * (1 - k);
+          // a faint trail behind the blade, then the sword itself sweeping across
+          g.lineCap = 'round'; g.strokeStyle = 'rgba(255,255,255,' + (0.55 - k * 0.45) + ')'; g.lineWidth = 6; g.beginPath(); g.arc(c.x, c.y, r * 0.92, a0 - 1.2, a0 - 1.2 + 2.4 * e); g.stroke(); g.lineCap = 'butt';
+          drawSword(n, P.attack, a0 - 1.2 + 2.4 * e, alpha);
         }
         if (P.rainbow) g.filter = 'none';
         if (n.st.flashT > 0) { g.globalAlpha = 0.6; g.fillStyle = '#fff'; g.fillRect(x, y, w, h); g.globalAlpha = 1; }

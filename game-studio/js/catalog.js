@@ -142,9 +142,10 @@
       settings: [{ k: 'every', label: 'Every (seconds)', t: 'num', def: 4 }] },
     { type: 'magnet', cat: 'Players', icon: '🧲', name: 'Magnet', desc: 'Pulls nearby things that Can be collected toward it.',
       settings: [{ k: 'range', label: 'How far it reaches', t: 'num', def: 160 }, { k: 'speed', label: 'Pull speed', t: 'num', def: 380 }] },
-    { type: 'attack', cat: 'Players', icon: '⚔️', name: 'Sword swing (attack)', desc: 'Press a key to swing at whatever is in front of it. Hurts enemies (or deletes them if they have no health). Great for top-down adventures.',
+    { type: 'attack', cat: 'Players', icon: '⚔️', name: 'Sword swing (attack)', desc: 'Carries a sword (or your own weapon picture) and swings it at whatever is in front when you press a key. Hurts enemies (or deletes them if they have no health). Great for top-down adventures.',
       settings: [{ k: 'key', label: 'Key', t: 'key', def: 'Space' }, { k: 'hits', label: 'Hits (leave empty for any enemy)', t: 'thing' }, { k: 'damage', label: 'Damage', t: 'num', def: 1 }, { k: 'reach', label: 'Reach (pixels)', t: 'num', def: 44 }, { k: 'wait', label: 'Seconds between swings', t: 'num', def: 0.35 },
-        { k: 'counter', label: 'Add points to (like XP)', t: 'counter' }, { k: 'points', label: 'Points for each enemy beaten', t: 'num', def: 2 }, { k: 'sound', label: 'Sound', t: 'sound', def: 'swoosh' }] },
+        { k: 'counter', label: 'Add points to (like XP)', t: 'counter' }, { k: 'points', label: 'Points for each enemy beaten', t: 'num', def: 2 }, { k: 'sound', label: 'Sound', t: 'sound', def: 'swoosh' },
+        { k: 'weapon', label: 'Weapon picture', t: 'art', def: 'sword', none: '(no weapon, just the slash)' }] },
     { type: 'faces', cat: 'Players', icon: '🧭', name: 'Pictures for each direction', desc: 'Shows a different picture when it walks up, down, left or right. Leave one empty to use its normal picture.',
       settings: [{ k: 'down', label: 'Walking down (toward you)', t: 'art' }, { k: 'up', label: 'Walking up (away)', t: 'art' }, { k: 'left', label: 'Walking left', t: 'art' }, { k: 'right', label: 'Walking right', t: 'art' }] },
     // ---- RPG ----

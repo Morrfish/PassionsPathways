@@ -4,7 +4,7 @@
   'use strict';
   const A = window.GS_ART, C = window.GS_CAT, E = window.GS_ENGINE, T = window.GS_TEMPLATES, ART = window.GS_ARTSTUDIO, ACC = window.GS_ACCOUNT;
   const QS = new URLSearchParams(location.search);
-  const VER = '6';
+  const VER = '7';
   const $ = (s, r) => (r || document).querySelector(s);
 
   // ---------- tiny DOM helper ----------
@@ -593,7 +593,7 @@
     else if (s.t === 'counter') input = h('select', { onchange: e => set(e.target.value) }, h('option', { value: '' }, '(none)'), P.counters.map(c => h('option', { value: c.name, selected: c.name === v }, c.name)));
     else if (s.t === 'sound') input = soundSelect(v, set, 'sound', true);
     else if (s.t === 'text') input = h('textarea', { rows: 2, onchange: e => set(e.target.value) }, v || '');
-    else if (s.t === 'art') input = artSelect(v, set, true);
+    else if (s.t === 'art') input = artSelect(v == null && s.def ? s.def : v, set, s.none || true);
     else if (s.t === 'color') input = h('div', { class: 'row' }, h('input', { type: 'color', value: v || '#888888', oninput: e => set(e.target.value) }),
       s.def === '' ? h('button', { class: 'btn xs alt', type: 'button', title: 'Use the level background', onclick: () => set('') }, v ? 'Use background' : '(background)') : null);
     else input = h('input', { type: 'text', value: v || '', onchange: e => set(e.target.value) });
@@ -603,7 +603,7 @@
   function artSelect(v, set, allowNone) {
     const mine = Object.keys(P.art || {});
     return h('select', { onchange: e => set(e.target.value) },
-      allowNone ? h('option', { value: '' }, '(its normal picture)') : null,
+      allowNone ? h('option', { value: '', selected: !v }, typeof allowNone === 'string' ? allowNone : '(its normal picture)') : null,
       mine.length ? h('optgroup', { label: 'My pictures' }, mine.map(id => h('option', { value: 'c:' + id, selected: v === 'c:' + id }, P.art[id].name))) : null,
       h('optgroup', { label: 'Library' }, A.LIB.map(d => h('option', { value: d.key, selected: v === d.key }, d.name))));
   }
