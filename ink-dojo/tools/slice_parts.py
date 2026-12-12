@@ -242,7 +242,7 @@ def main():
                     th = piece.copy(); th.thumbnail((o.thumb, o.thumb), Image.LANCZOS); th.save(os.path.join(d, 't', pid + '.png'), optimize=True)
                     lst.append({'id': pid, 'file': f'{sid}/{cat}/{pid}.png', 'thumb': f'{sid}/{cat}/t/{pid}.png', 'w': piece.width, 'h': piece.height, 'tags': t, **({'sample': True} if pid.startswith('sample') else {}), **(extra or {})})
                 grid = None if o.no_grid else grid_cells(img)
-                if not o.no_grid and cat in ('mouths', 'hands') and (not grid or (len(grid[0]), len(grid[1])) != (6, 4)):
+                if not o.no_grid and cat in ('mouths', 'hands', 'ears', 'heads') and (not grid or (len(grid[0]), len(grid[1])) != (6, 4)):
                     grid = fit_grid(img, 6, 4)
                 if grid:
                     rows, cols = grid
@@ -268,6 +268,8 @@ def main():
                                 t += [x for x in NOSE_COLS[ci] if x not in t] + ['male' if ri < 3 else 'female']
                             if cat == 'mouths' and len(rows) == 6 and len(cols) == 4:
                                 t += [x for x in MOUTH_ROWS[ri % 3][ci] if x not in t] + ['male' if ri < 3 else 'female']
+                            if cat in ('ears', 'heads') and len(rows) == 6 and len(cols) == 4:
+                                t.append('male' if ri < 3 else 'female')
                             if cat == 'hands' and len(rows) == 6 and len(cols) == 4:
                                 t += [x for x in HAND_TAGS.get((ri % 3, ci), []) if x not in t] + ['male' if ri < 3 else 'female']
                             pid = f'{base}-r{ri + 1}c{ci + 1}'

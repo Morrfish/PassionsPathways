@@ -7,6 +7,320 @@
    "id": "shonen",
    "name": "Shōnen Action",
    "cats": {
+    "ears": [
+     {
+      "id": "ears-r1c1",
+      "file": "shonen/ears/ears-r1c1.png",
+      "thumb": "shonen/ears/t/ears-r1c1.png",
+      "w": 152,
+      "h": 195,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "ears-r1c2",
+      "file": "shonen/ears/ears-r1c2.png",
+      "thumb": "shonen/ears/t/ears-r1c2.png",
+      "w": 271,
+      "h": 195,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "ears-r1c3",
+      "file": "shonen/ears/ears-r1c3.png",
+      "thumb": "shonen/ears/t/ears-r1c3.png",
+      "w": 144,
+      "h": 181,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "ears-r1c4",
+      "file": "shonen/ears/ears-r1c4.png",
+      "thumb": "shonen/ears/t/ears-r1c4.png",
+      "w": 119,
+      "h": 188,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "ears-r2c1",
+      "file": "shonen/ears/ears-r2c1.png",
+      "thumb": "shonen/ears/t/ears-r2c1.png",
+      "w": 278,
+      "h": 178,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "ears-r2c2",
+      "file": "shonen/ears/ears-r2c2.png",
+      "thumb": "shonen/ears/t/ears-r2c2.png",
+      "w": 95,
+      "h": 171,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "ears-r2c3",
+      "file": "shonen/ears/ears-r2c3.png",
+      "thumb": "shonen/ears/t/ears-r2c3.png",
+      "w": 148,
+      "h": 171,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "ears-r2c4",
+      "file": "shonen/ears/ears-r2c4.png",
+      "thumb": "shonen/ears/t/ears-r2c4.png",
+      "w": 250,
+      "h": 178,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "ears-r3c1",
+      "file": "shonen/ears/ears-r3c1.png",
+      "thumb": "shonen/ears/t/ears-r3c1.png",
+      "w": 275,
+      "h": 168,
+      "tags": [
+       "male"
+      ],
+      "row": 3,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "ears-r3c2",
+      "file": "shonen/ears/ears-r3c2.png",
+      "thumb": "shonen/ears/t/ears-r3c2.png",
+      "w": 90,
+      "h": 163,
+      "tags": [
+       "male"
+      ],
+      "row": 3,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "ears-r3c3",
+      "file": "shonen/ears/ears-r3c3.png",
+      "thumb": "shonen/ears/t/ears-r3c3.png",
+      "w": 146,
+      "h": 160,
+      "tags": [
+       "male"
+      ],
+      "row": 3,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "ears-r3c4",
+      "file": "shonen/ears/ears-r3c4.png",
+      "thumb": "shonen/ears/t/ears-r3c4.png",
+      "w": 248,
+      "h": 168,
+      "tags": [
+       "male"
+      ],
+      "row": 3,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "ears-r4c1",
+      "file": "shonen/ears/ears-r4c1.png",
+      "thumb": "shonen/ears/t/ears-r4c1.png",
+      "w": 117,
+      "h": 150,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "ears-r4c2",
+      "file": "shonen/ears/ears-r4c2.png",
+      "thumb": "shonen/ears/t/ears-r4c2.png",
+      "w": 85,
+      "h": 148,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "ears-r4c3",
+      "file": "shonen/ears/ears-r4c3.png",
+      "thumb": "shonen/ears/t/ears-r4c3.png",
+      "w": 119,
+      "h": 147,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "ears-r4c4",
+      "file": "shonen/ears/ears-r4c4.png",
+      "thumb": "shonen/ears/t/ears-r4c4.png",
+      "w": 244,
+      "h": 150,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "ears-r5c1",
+      "file": "shonen/ears/ears-r5c1.png",
+      "thumb": "shonen/ears/t/ears-r5c1.png",
+      "w": 110,
+      "h": 150,
+      "tags": [
+       "female"
+      ],
+      "row": 5,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "ears-r5c2",
+      "file": "shonen/ears/ears-r5c2.png",
+      "thumb": "shonen/ears/t/ears-r5c2.png",
+      "w": 80,
+      "h": 141,
+      "tags": [
+       "female"
+      ],
+      "row": 5,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "ears-r5c3",
+      "file": "shonen/ears/ears-r5c3.png",
+      "thumb": "shonen/ears/t/ears-r5c3.png",
+      "w": 116,
+      "h": 145,
+      "tags": [
+       "female"
+      ],
+      "row": 5,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "ears-r5c4",
+      "file": "shonen/ears/ears-r5c4.png",
+      "thumb": "shonen/ears/t/ears-r5c4.png",
+      "w": 245,
+      "h": 147,
+      "tags": [
+       "female"
+      ],
+      "row": 5,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "ears-r6c1",
+      "file": "shonen/ears/ears-r6c1.png",
+      "thumb": "shonen/ears/t/ears-r6c1.png",
+      "w": 254,
+      "h": 150,
+      "tags": [
+       "female"
+      ],
+      "row": 6,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "ears-r6c2",
+      "file": "shonen/ears/ears-r6c2.png",
+      "thumb": "shonen/ears/t/ears-r6c2.png",
+      "w": 73,
+      "h": 142,
+      "tags": [
+       "female"
+      ],
+      "row": 6,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "ears-r6c3",
+      "file": "shonen/ears/ears-r6c3.png",
+      "thumb": "shonen/ears/t/ears-r6c3.png",
+      "w": 126,
+      "h": 144,
+      "tags": [
+       "female"
+      ],
+      "row": 6,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "ears-r6c4",
+      "file": "shonen/ears/ears-r6c4.png",
+      "thumb": "shonen/ears/t/ears-r6c4.png",
+      "w": 243,
+      "h": 161,
+      "tags": [
+       "female"
+      ],
+      "row": 6,
+      "col": 4,
+      "pair": false
+     }
+    ],
     "eyes": [
      {
       "id": "eyes-r1c1",
@@ -679,6 +993,320 @@
       "thumb": "shonen/hands/t/hands-r6c4.png",
       "w": 192,
       "h": 123,
+      "tags": [
+       "female"
+      ],
+      "row": 6,
+      "col": 4,
+      "pair": false
+     }
+    ],
+    "heads": [
+     {
+      "id": "heads-r1c1",
+      "file": "shonen/heads/heads-r1c1.png",
+      "thumb": "shonen/heads/t/heads-r1c1.png",
+      "w": 144,
+      "h": 164,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "heads-r1c2",
+      "file": "shonen/heads/heads-r1c2.png",
+      "thumb": "shonen/heads/t/heads-r1c2.png",
+      "w": 148,
+      "h": 164,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "heads-r1c3",
+      "file": "shonen/heads/heads-r1c3.png",
+      "thumb": "shonen/heads/t/heads-r1c3.png",
+      "w": 122,
+      "h": 169,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "heads-r1c4",
+      "file": "shonen/heads/heads-r1c4.png",
+      "thumb": "shonen/heads/t/heads-r1c4.png",
+      "w": 138,
+      "h": 167,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "heads-r2c1",
+      "file": "shonen/heads/heads-r2c1.png",
+      "thumb": "shonen/heads/t/heads-r2c1.png",
+      "w": 144,
+      "h": 163,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "heads-r2c2",
+      "file": "shonen/heads/heads-r2c2.png",
+      "thumb": "shonen/heads/t/heads-r2c2.png",
+      "w": 151,
+      "h": 160,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "heads-r2c3",
+      "file": "shonen/heads/heads-r2c3.png",
+      "thumb": "shonen/heads/t/heads-r2c3.png",
+      "w": 158,
+      "h": 165,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "heads-r2c4",
+      "file": "shonen/heads/heads-r2c4.png",
+      "thumb": "shonen/heads/t/heads-r2c4.png",
+      "w": 153,
+      "h": 163,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "heads-r3c1",
+      "file": "shonen/heads/heads-r3c1.png",
+      "thumb": "shonen/heads/t/heads-r3c1.png",
+      "w": 125,
+      "h": 165,
+      "tags": [
+       "male"
+      ],
+      "row": 3,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "heads-r3c2",
+      "file": "shonen/heads/heads-r3c2.png",
+      "thumb": "shonen/heads/t/heads-r3c2.png",
+      "w": 160,
+      "h": 161,
+      "tags": [
+       "male"
+      ],
+      "row": 3,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "heads-r3c3",
+      "file": "shonen/heads/heads-r3c3.png",
+      "thumb": "shonen/heads/t/heads-r3c3.png",
+      "w": 125,
+      "h": 162,
+      "tags": [
+       "male"
+      ],
+      "row": 3,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "heads-r3c4",
+      "file": "shonen/heads/heads-r3c4.png",
+      "thumb": "shonen/heads/t/heads-r3c4.png",
+      "w": 141,
+      "h": 166,
+      "tags": [
+       "male"
+      ],
+      "row": 3,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "heads-r4c1",
+      "file": "shonen/heads/heads-r4c1.png",
+      "thumb": "shonen/heads/t/heads-r4c1.png",
+      "w": 123,
+      "h": 166,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "heads-r4c2",
+      "file": "shonen/heads/heads-r4c2.png",
+      "thumb": "shonen/heads/t/heads-r4c2.png",
+      "w": 131,
+      "h": 165,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "heads-r4c3",
+      "file": "shonen/heads/heads-r4c3.png",
+      "thumb": "shonen/heads/t/heads-r4c3.png",
+      "w": 128,
+      "h": 164,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "heads-r4c4",
+      "file": "shonen/heads/heads-r4c4.png",
+      "thumb": "shonen/heads/t/heads-r4c4.png",
+      "w": 128,
+      "h": 163,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "heads-r5c1",
+      "file": "shonen/heads/heads-r5c1.png",
+      "thumb": "shonen/heads/t/heads-r5c1.png",
+      "w": 141,
+      "h": 166,
+      "tags": [
+       "female"
+      ],
+      "row": 5,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "heads-r5c2",
+      "file": "shonen/heads/heads-r5c2.png",
+      "thumb": "shonen/heads/t/heads-r5c2.png",
+      "w": 138,
+      "h": 165,
+      "tags": [
+       "female"
+      ],
+      "row": 5,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "heads-r5c3",
+      "file": "shonen/heads/heads-r5c3.png",
+      "thumb": "shonen/heads/t/heads-r5c3.png",
+      "w": 135,
+      "h": 163,
+      "tags": [
+       "female"
+      ],
+      "row": 5,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "heads-r5c4",
+      "file": "shonen/heads/heads-r5c4.png",
+      "thumb": "shonen/heads/t/heads-r5c4.png",
+      "w": 137,
+      "h": 160,
+      "tags": [
+       "female"
+      ],
+      "row": 5,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "heads-r6c1",
+      "file": "shonen/heads/heads-r6c1.png",
+      "thumb": "shonen/heads/t/heads-r6c1.png",
+      "w": 118,
+      "h": 169,
+      "tags": [
+       "female"
+      ],
+      "row": 6,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "heads-r6c2",
+      "file": "shonen/heads/heads-r6c2.png",
+      "thumb": "shonen/heads/t/heads-r6c2.png",
+      "w": 136,
+      "h": 161,
+      "tags": [
+       "female"
+      ],
+      "row": 6,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "heads-r6c3",
+      "file": "shonen/heads/heads-r6c3.png",
+      "thumb": "shonen/heads/t/heads-r6c3.png",
+      "w": 123,
+      "h": 167,
+      "tags": [
+       "female"
+      ],
+      "row": 6,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "heads-r6c4",
+      "file": "shonen/heads/heads-r6c4.png",
+      "thumb": "shonen/heads/t/heads-r6c4.png",
+      "w": 130,
+      "h": 165,
       "tags": [
        "female"
       ],
@@ -1412,44 +2040,6 @@
       "tags": [],
       "sample": true
      }
-    ],
-    "heads": [
-     {
-      "id": "sample-heads-front-side-01",
-      "file": "shonen/heads/sample-heads-front-side-01.png",
-      "thumb": "shonen/heads/t/sample-heads-front-side-01.png",
-      "w": 253,
-      "h": 374,
-      "tags": [
-       "front",
-       "side"
-      ],
-      "sample": true
-     },
-     {
-      "id": "sample-heads-front-side-02",
-      "file": "shonen/heads/sample-heads-front-side-02.png",
-      "thumb": "shonen/heads/t/sample-heads-front-side-02.png",
-      "w": 253,
-      "h": 357,
-      "tags": [
-       "front",
-       "side"
-      ],
-      "sample": true
-     },
-     {
-      "id": "sample-heads-front-side-03",
-      "file": "shonen/heads/sample-heads-front-side-03.png",
-      "thumb": "shonen/heads/t/sample-heads-front-side-03.png",
-      "w": 270,
-      "h": 358,
-      "tags": [
-       "front",
-       "side"
-      ],
-      "sample": true
-     }
     ]
    }
   },
@@ -1457,6 +2047,320 @@
    "id": "shojo",
    "name": "Shōjo Romance",
    "cats": {
+    "ears": [
+     {
+      "id": "ears-r1c1",
+      "file": "shojo/ears/ears-r1c1.png",
+      "thumb": "shojo/ears/t/ears-r1c1.png",
+      "w": 122,
+      "h": 178,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "ears-r1c2",
+      "file": "shojo/ears/ears-r1c2.png",
+      "thumb": "shojo/ears/t/ears-r1c2.png",
+      "w": 88,
+      "h": 176,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "ears-r1c3",
+      "file": "shojo/ears/ears-r1c3.png",
+      "thumb": "shojo/ears/t/ears-r1c3.png",
+      "w": 116,
+      "h": 178,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "ears-r1c4",
+      "file": "shojo/ears/ears-r1c4.png",
+      "thumb": "shojo/ears/t/ears-r1c4.png",
+      "w": 83,
+      "h": 176,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "ears-r2c1",
+      "file": "shojo/ears/ears-r2c1.png",
+      "thumb": "shojo/ears/t/ears-r2c1.png",
+      "w": 130,
+      "h": 173,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "ears-r2c2",
+      "file": "shojo/ears/ears-r2c2.png",
+      "thumb": "shojo/ears/t/ears-r2c2.png",
+      "w": 87,
+      "h": 173,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "ears-r2c3",
+      "file": "shojo/ears/ears-r2c3.png",
+      "thumb": "shojo/ears/t/ears-r2c3.png",
+      "w": 134,
+      "h": 176,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "ears-r2c4",
+      "file": "shojo/ears/ears-r2c4.png",
+      "thumb": "shojo/ears/t/ears-r2c4.png",
+      "w": 87,
+      "h": 172,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "ears-r3c1",
+      "file": "shojo/ears/ears-r3c1.png",
+      "thumb": "shojo/ears/t/ears-r3c1.png",
+      "w": 121,
+      "h": 173,
+      "tags": [
+       "male"
+      ],
+      "row": 3,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "ears-r3c2",
+      "file": "shojo/ears/ears-r3c2.png",
+      "thumb": "shojo/ears/t/ears-r3c2.png",
+      "w": 84,
+      "h": 177,
+      "tags": [
+       "male"
+      ],
+      "row": 3,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "ears-r3c3",
+      "file": "shojo/ears/ears-r3c3.png",
+      "thumb": "shojo/ears/t/ears-r3c3.png",
+      "w": 126,
+      "h": 171,
+      "tags": [
+       "male"
+      ],
+      "row": 3,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "ears-r3c4",
+      "file": "shojo/ears/ears-r3c4.png",
+      "thumb": "shojo/ears/t/ears-r3c4.png",
+      "w": 88,
+      "h": 174,
+      "tags": [
+       "male"
+      ],
+      "row": 3,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "ears-r4c1",
+      "file": "shojo/ears/ears-r4c1.png",
+      "thumb": "shojo/ears/t/ears-r4c1.png",
+      "w": 95,
+      "h": 138,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "ears-r4c2",
+      "file": "shojo/ears/ears-r4c2.png",
+      "thumb": "shojo/ears/t/ears-r4c2.png",
+      "w": 71,
+      "h": 128,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "ears-r4c3",
+      "file": "shojo/ears/ears-r4c3.png",
+      "thumb": "shojo/ears/t/ears-r4c3.png",
+      "w": 104,
+      "h": 137,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "ears-r4c4",
+      "file": "shojo/ears/ears-r4c4.png",
+      "thumb": "shojo/ears/t/ears-r4c4.png",
+      "w": 63,
+      "h": 131,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "ears-r5c1",
+      "file": "shojo/ears/ears-r5c1.png",
+      "thumb": "shojo/ears/t/ears-r5c1.png",
+      "w": 98,
+      "h": 132,
+      "tags": [
+       "female"
+      ],
+      "row": 5,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "ears-r5c2",
+      "file": "shojo/ears/ears-r5c2.png",
+      "thumb": "shojo/ears/t/ears-r5c2.png",
+      "w": 66,
+      "h": 132,
+      "tags": [
+       "female"
+      ],
+      "row": 5,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "ears-r5c3",
+      "file": "shojo/ears/ears-r5c3.png",
+      "thumb": "shojo/ears/t/ears-r5c3.png",
+      "w": 102,
+      "h": 136,
+      "tags": [
+       "female"
+      ],
+      "row": 5,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "ears-r5c4",
+      "file": "shojo/ears/ears-r5c4.png",
+      "thumb": "shojo/ears/t/ears-r5c4.png",
+      "w": 59,
+      "h": 128,
+      "tags": [
+       "female"
+      ],
+      "row": 5,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "ears-r6c1",
+      "file": "shojo/ears/ears-r6c1.png",
+      "thumb": "shojo/ears/t/ears-r6c1.png",
+      "w": 111,
+      "h": 141,
+      "tags": [
+       "female"
+      ],
+      "row": 6,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "ears-r6c2",
+      "file": "shojo/ears/ears-r6c2.png",
+      "thumb": "shojo/ears/t/ears-r6c2.png",
+      "w": 72,
+      "h": 134,
+      "tags": [
+       "female"
+      ],
+      "row": 6,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "ears-r6c3",
+      "file": "shojo/ears/ears-r6c3.png",
+      "thumb": "shojo/ears/t/ears-r6c3.png",
+      "w": 100,
+      "h": 140,
+      "tags": [
+       "female"
+      ],
+      "row": 6,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "ears-r6c4",
+      "file": "shojo/ears/ears-r6c4.png",
+      "thumb": "shojo/ears/t/ears-r6c4.png",
+      "w": 71,
+      "h": 135,
+      "tags": [
+       "female"
+      ],
+      "row": 6,
+      "col": 4,
+      "pair": false
+     }
+    ],
     "eyes": [
      {
       "id": "eyes-r1c1",
@@ -2129,6 +3033,320 @@
       "thumb": "shojo/hands/t/hands-r6c4.png",
       "w": 226,
       "h": 116,
+      "tags": [
+       "female"
+      ],
+      "row": 6,
+      "col": 4,
+      "pair": false
+     }
+    ],
+    "heads": [
+     {
+      "id": "heads-r1c1",
+      "file": "shojo/heads/heads-r1c1.png",
+      "thumb": "shojo/heads/t/heads-r1c1.png",
+      "w": 129,
+      "h": 174,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "heads-r1c2",
+      "file": "shojo/heads/heads-r1c2.png",
+      "thumb": "shojo/heads/t/heads-r1c2.png",
+      "w": 132,
+      "h": 173,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "heads-r1c3",
+      "file": "shojo/heads/heads-r1c3.png",
+      "thumb": "shojo/heads/t/heads-r1c3.png",
+      "w": 116,
+      "h": 176,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "heads-r1c4",
+      "file": "shojo/heads/heads-r1c4.png",
+      "thumb": "shojo/heads/t/heads-r1c4.png",
+      "w": 131,
+      "h": 173,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "heads-r2c1",
+      "file": "shojo/heads/heads-r2c1.png",
+      "thumb": "shojo/heads/t/heads-r2c1.png",
+      "w": 142,
+      "h": 174,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "heads-r2c2",
+      "file": "shojo/heads/heads-r2c2.png",
+      "thumb": "shojo/heads/t/heads-r2c2.png",
+      "w": 138,
+      "h": 172,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "heads-r2c3",
+      "file": "shojo/heads/heads-r2c3.png",
+      "thumb": "shojo/heads/t/heads-r2c3.png",
+      "w": 145,
+      "h": 169,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "heads-r2c4",
+      "file": "shojo/heads/heads-r2c4.png",
+      "thumb": "shojo/heads/t/heads-r2c4.png",
+      "w": 147,
+      "h": 174,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "heads-r3c1",
+      "file": "shojo/heads/heads-r3c1.png",
+      "thumb": "shojo/heads/t/heads-r3c1.png",
+      "w": 131,
+      "h": 174,
+      "tags": [
+       "male"
+      ],
+      "row": 3,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "heads-r3c2",
+      "file": "shojo/heads/heads-r3c2.png",
+      "thumb": "shojo/heads/t/heads-r3c2.png",
+      "w": 127,
+      "h": 174,
+      "tags": [
+       "male"
+      ],
+      "row": 3,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "heads-r3c3",
+      "file": "shojo/heads/heads-r3c3.png",
+      "thumb": "shojo/heads/t/heads-r3c3.png",
+      "w": 148,
+      "h": 174,
+      "tags": [
+       "male"
+      ],
+      "row": 3,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "heads-r3c4",
+      "file": "shojo/heads/heads-r3c4.png",
+      "thumb": "shojo/heads/t/heads-r3c4.png",
+      "w": 139,
+      "h": 173,
+      "tags": [
+       "male"
+      ],
+      "row": 3,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "heads-r4c1",
+      "file": "shojo/heads/heads-r4c1.png",
+      "thumb": "shojo/heads/t/heads-r4c1.png",
+      "w": 129,
+      "h": 176,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "heads-r4c2",
+      "file": "shojo/heads/heads-r4c2.png",
+      "thumb": "shojo/heads/t/heads-r4c2.png",
+      "w": 135,
+      "h": 166,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "heads-r4c3",
+      "file": "shojo/heads/heads-r4c3.png",
+      "thumb": "shojo/heads/t/heads-r4c3.png",
+      "w": 118,
+      "h": 176,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "heads-r4c4",
+      "file": "shojo/heads/heads-r4c4.png",
+      "thumb": "shojo/heads/t/heads-r4c4.png",
+      "w": 135,
+      "h": 170,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "heads-r5c1",
+      "file": "shojo/heads/heads-r5c1.png",
+      "thumb": "shojo/heads/t/heads-r5c1.png",
+      "w": 132,
+      "h": 173,
+      "tags": [
+       "female"
+      ],
+      "row": 5,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "heads-r5c2",
+      "file": "shojo/heads/heads-r5c2.png",
+      "thumb": "shojo/heads/t/heads-r5c2.png",
+      "w": 131,
+      "h": 173,
+      "tags": [
+       "female"
+      ],
+      "row": 5,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "heads-r5c3",
+      "file": "shojo/heads/heads-r5c3.png",
+      "thumb": "shojo/heads/t/heads-r5c3.png",
+      "w": 133,
+      "h": 170,
+      "tags": [
+       "female"
+      ],
+      "row": 5,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "heads-r5c4",
+      "file": "shojo/heads/heads-r5c4.png",
+      "thumb": "shojo/heads/t/heads-r5c4.png",
+      "w": 138,
+      "h": 171,
+      "tags": [
+       "female"
+      ],
+      "row": 5,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "heads-r6c1",
+      "file": "shojo/heads/heads-r6c1.png",
+      "thumb": "shojo/heads/t/heads-r6c1.png",
+      "w": 122,
+      "h": 169,
+      "tags": [
+       "female"
+      ],
+      "row": 6,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "heads-r6c2",
+      "file": "shojo/heads/heads-r6c2.png",
+      "thumb": "shojo/heads/t/heads-r6c2.png",
+      "w": 135,
+      "h": 169,
+      "tags": [
+       "female"
+      ],
+      "row": 6,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "heads-r6c3",
+      "file": "shojo/heads/heads-r6c3.png",
+      "thumb": "shojo/heads/t/heads-r6c3.png",
+      "w": 120,
+      "h": 172,
+      "tags": [
+       "female"
+      ],
+      "row": 6,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "heads-r6c4",
+      "file": "shojo/heads/heads-r6c4.png",
+      "thumb": "shojo/heads/t/heads-r6c4.png",
+      "w": 126,
+      "h": 169,
       "tags": [
        "female"
       ],
@@ -2862,44 +4080,6 @@
       "tags": [],
       "sample": true
      }
-    ],
-    "heads": [
-     {
-      "id": "sample-heads-front-side-01",
-      "file": "shojo/heads/sample-heads-front-side-01.png",
-      "thumb": "shojo/heads/t/sample-heads-front-side-01.png",
-      "w": 252,
-      "h": 375,
-      "tags": [
-       "front",
-       "side"
-      ],
-      "sample": true
-     },
-     {
-      "id": "sample-heads-front-side-02",
-      "file": "shojo/heads/sample-heads-front-side-02.png",
-      "thumb": "shojo/heads/t/sample-heads-front-side-02.png",
-      "w": 252,
-      "h": 356,
-      "tags": [
-       "front",
-       "side"
-      ],
-      "sample": true
-     },
-     {
-      "id": "sample-heads-front-side-03",
-      "file": "shojo/heads/sample-heads-front-side-03.png",
-      "thumb": "shojo/heads/t/sample-heads-front-side-03.png",
-      "w": 270,
-      "h": 357,
-      "tags": [
-       "front",
-       "side"
-      ],
-      "sample": true
-     }
     ]
    }
   },
@@ -2907,6 +4087,320 @@
    "id": "seinen",
    "name": "Seinen Grit",
    "cats": {
+    "ears": [
+     {
+      "id": "ears-r1c1",
+      "file": "seinen/ears/ears-r1c1.png",
+      "thumb": "seinen/ears/t/ears-r1c1.png",
+      "w": 127,
+      "h": 162,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "ears-r1c2",
+      "file": "seinen/ears/ears-r1c2.png",
+      "thumb": "seinen/ears/t/ears-r1c2.png",
+      "w": 74,
+      "h": 163,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "ears-r1c3",
+      "file": "seinen/ears/ears-r1c3.png",
+      "thumb": "seinen/ears/t/ears-r1c3.png",
+      "w": 131,
+      "h": 164,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "ears-r1c4",
+      "file": "seinen/ears/ears-r1c4.png",
+      "thumb": "seinen/ears/t/ears-r1c4.png",
+      "w": 98,
+      "h": 161,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "ears-r2c1",
+      "file": "seinen/ears/ears-r2c1.png",
+      "thumb": "seinen/ears/t/ears-r2c1.png",
+      "w": 136,
+      "h": 159,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "ears-r2c2",
+      "file": "seinen/ears/ears-r2c2.png",
+      "thumb": "seinen/ears/t/ears-r2c2.png",
+      "w": 116,
+      "h": 159,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "ears-r2c3",
+      "file": "seinen/ears/ears-r2c3.png",
+      "thumb": "seinen/ears/t/ears-r2c3.png",
+      "w": 101,
+      "h": 159,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "ears-r2c4",
+      "file": "seinen/ears/ears-r2c4.png",
+      "thumb": "seinen/ears/t/ears-r2c4.png",
+      "w": 122,
+      "h": 160,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "ears-r3c1",
+      "file": "seinen/ears/ears-r3c1.png",
+      "thumb": "seinen/ears/t/ears-r3c1.png",
+      "w": 90,
+      "h": 156,
+      "tags": [
+       "male"
+      ],
+      "row": 3,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "ears-r3c2",
+      "file": "seinen/ears/ears-r3c2.png",
+      "thumb": "seinen/ears/t/ears-r3c2.png",
+      "w": 131,
+      "h": 155,
+      "tags": [
+       "male"
+      ],
+      "row": 3,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "ears-r3c3",
+      "file": "seinen/ears/ears-r3c3.png",
+      "thumb": "seinen/ears/t/ears-r3c3.png",
+      "w": 111,
+      "h": 156,
+      "tags": [
+       "male"
+      ],
+      "row": 3,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "ears-r3c4",
+      "file": "seinen/ears/ears-r3c4.png",
+      "thumb": "seinen/ears/t/ears-r3c4.png",
+      "w": 96,
+      "h": 156,
+      "tags": [
+       "male"
+      ],
+      "row": 3,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "ears-r4c1",
+      "file": "seinen/ears/ears-r4c1.png",
+      "thumb": "seinen/ears/t/ears-r4c1.png",
+      "w": 114,
+      "h": 158,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "ears-r4c2",
+      "file": "seinen/ears/ears-r4c2.png",
+      "thumb": "seinen/ears/t/ears-r4c2.png",
+      "w": 64,
+      "h": 157,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "ears-r4c3",
+      "file": "seinen/ears/ears-r4c3.png",
+      "thumb": "seinen/ears/t/ears-r4c3.png",
+      "w": 109,
+      "h": 157,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "ears-r4c4",
+      "file": "seinen/ears/ears-r4c4.png",
+      "thumb": "seinen/ears/t/ears-r4c4.png",
+      "w": 63,
+      "h": 156,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "ears-r5c1",
+      "file": "seinen/ears/ears-r5c1.png",
+      "thumb": "seinen/ears/t/ears-r5c1.png",
+      "w": 105,
+      "h": 158,
+      "tags": [
+       "female"
+      ],
+      "row": 5,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "ears-r5c2",
+      "file": "seinen/ears/ears-r5c2.png",
+      "thumb": "seinen/ears/t/ears-r5c2.png",
+      "w": 107,
+      "h": 158,
+      "tags": [
+       "female"
+      ],
+      "row": 5,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "ears-r5c3",
+      "file": "seinen/ears/ears-r5c3.png",
+      "thumb": "seinen/ears/t/ears-r5c3.png",
+      "w": 89,
+      "h": 159,
+      "tags": [
+       "female"
+      ],
+      "row": 5,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "ears-r5c4",
+      "file": "seinen/ears/ears-r5c4.png",
+      "thumb": "seinen/ears/t/ears-r5c4.png",
+      "w": 116,
+      "h": 159,
+      "tags": [
+       "female"
+      ],
+      "row": 5,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "ears-r6c1",
+      "file": "seinen/ears/ears-r6c1.png",
+      "thumb": "seinen/ears/t/ears-r6c1.png",
+      "w": 68,
+      "h": 161,
+      "tags": [
+       "female"
+      ],
+      "row": 6,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "ears-r6c2",
+      "file": "seinen/ears/ears-r6c2.png",
+      "thumb": "seinen/ears/t/ears-r6c2.png",
+      "w": 112,
+      "h": 160,
+      "tags": [
+       "female"
+      ],
+      "row": 6,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "ears-r6c3",
+      "file": "seinen/ears/ears-r6c3.png",
+      "thumb": "seinen/ears/t/ears-r6c3.png",
+      "w": 109,
+      "h": 150,
+      "tags": [
+       "female"
+      ],
+      "row": 6,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "ears-r6c4",
+      "file": "seinen/ears/ears-r6c4.png",
+      "thumb": "seinen/ears/t/ears-r6c4.png",
+      "w": 76,
+      "h": 155,
+      "tags": [
+       "female"
+      ],
+      "row": 6,
+      "col": 4,
+      "pair": false
+     }
+    ],
     "eyes": [
      {
       "id": "eyes-r1c1",
@@ -3579,6 +5073,320 @@
       "thumb": "seinen/hands/t/hands-r6c4.png",
       "w": 206,
       "h": 101,
+      "tags": [
+       "female"
+      ],
+      "row": 6,
+      "col": 4,
+      "pair": false
+     }
+    ],
+    "heads": [
+     {
+      "id": "heads-r1c1",
+      "file": "seinen/heads/heads-r1c1.png",
+      "thumb": "seinen/heads/t/heads-r1c1.png",
+      "w": 144,
+      "h": 165,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "heads-r1c2",
+      "file": "seinen/heads/heads-r1c2.png",
+      "thumb": "seinen/heads/t/heads-r1c2.png",
+      "w": 133,
+      "h": 169,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "heads-r1c3",
+      "file": "seinen/heads/heads-r1c3.png",
+      "thumb": "seinen/heads/t/heads-r1c3.png",
+      "w": 140,
+      "h": 167,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "heads-r1c4",
+      "file": "seinen/heads/heads-r1c4.png",
+      "thumb": "seinen/heads/t/heads-r1c4.png",
+      "w": 135,
+      "h": 166,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "heads-r2c1",
+      "file": "seinen/heads/heads-r2c1.png",
+      "thumb": "seinen/heads/t/heads-r2c1.png",
+      "w": 146,
+      "h": 164,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "heads-r2c2",
+      "file": "seinen/heads/heads-r2c2.png",
+      "thumb": "seinen/heads/t/heads-r2c2.png",
+      "w": 135,
+      "h": 165,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "heads-r2c3",
+      "file": "seinen/heads/heads-r2c3.png",
+      "thumb": "seinen/heads/t/heads-r2c3.png",
+      "w": 134,
+      "h": 160,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "heads-r2c4",
+      "file": "seinen/heads/heads-r2c4.png",
+      "thumb": "seinen/heads/t/heads-r2c4.png",
+      "w": 141,
+      "h": 162,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "heads-r3c1",
+      "file": "seinen/heads/heads-r3c1.png",
+      "thumb": "seinen/heads/t/heads-r3c1.png",
+      "w": 142,
+      "h": 166,
+      "tags": [
+       "male"
+      ],
+      "row": 3,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "heads-r3c2",
+      "file": "seinen/heads/heads-r3c2.png",
+      "thumb": "seinen/heads/t/heads-r3c2.png",
+      "w": 130,
+      "h": 165,
+      "tags": [
+       "male"
+      ],
+      "row": 3,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "heads-r3c3",
+      "file": "seinen/heads/heads-r3c3.png",
+      "thumb": "seinen/heads/t/heads-r3c3.png",
+      "w": 145,
+      "h": 161,
+      "tags": [
+       "male"
+      ],
+      "row": 3,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "heads-r3c4",
+      "file": "seinen/heads/heads-r3c4.png",
+      "thumb": "seinen/heads/t/heads-r3c4.png",
+      "w": 138,
+      "h": 162,
+      "tags": [
+       "male"
+      ],
+      "row": 3,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "heads-r4c1",
+      "file": "seinen/heads/heads-r4c1.png",
+      "thumb": "seinen/heads/t/heads-r4c1.png",
+      "w": 130,
+      "h": 161,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "heads-r4c2",
+      "file": "seinen/heads/heads-r4c2.png",
+      "thumb": "seinen/heads/t/heads-r4c2.png",
+      "w": 129,
+      "h": 161,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "heads-r4c3",
+      "file": "seinen/heads/heads-r4c3.png",
+      "thumb": "seinen/heads/t/heads-r4c3.png",
+      "w": 127,
+      "h": 158,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "heads-r4c4",
+      "file": "seinen/heads/heads-r4c4.png",
+      "thumb": "seinen/heads/t/heads-r4c4.png",
+      "w": 129,
+      "h": 159,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "heads-r5c1",
+      "file": "seinen/heads/heads-r5c1.png",
+      "thumb": "seinen/heads/t/heads-r5c1.png",
+      "w": 129,
+      "h": 160,
+      "tags": [
+       "female"
+      ],
+      "row": 5,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "heads-r5c2",
+      "file": "seinen/heads/heads-r5c2.png",
+      "thumb": "seinen/heads/t/heads-r5c2.png",
+      "w": 122,
+      "h": 159,
+      "tags": [
+       "female"
+      ],
+      "row": 5,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "heads-r5c3",
+      "file": "seinen/heads/heads-r5c3.png",
+      "thumb": "seinen/heads/t/heads-r5c3.png",
+      "w": 117,
+      "h": 157,
+      "tags": [
+       "female"
+      ],
+      "row": 5,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "heads-r5c4",
+      "file": "seinen/heads/heads-r5c4.png",
+      "thumb": "seinen/heads/t/heads-r5c4.png",
+      "w": 129,
+      "h": 158,
+      "tags": [
+       "female"
+      ],
+      "row": 5,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "heads-r6c1",
+      "file": "seinen/heads/heads-r6c1.png",
+      "thumb": "seinen/heads/t/heads-r6c1.png",
+      "w": 129,
+      "h": 164,
+      "tags": [
+       "female"
+      ],
+      "row": 6,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "heads-r6c2",
+      "file": "seinen/heads/heads-r6c2.png",
+      "thumb": "seinen/heads/t/heads-r6c2.png",
+      "w": 130,
+      "h": 166,
+      "tags": [
+       "female"
+      ],
+      "row": 6,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "heads-r6c3",
+      "file": "seinen/heads/heads-r6c3.png",
+      "thumb": "seinen/heads/t/heads-r6c3.png",
+      "w": 133,
+      "h": 165,
+      "tags": [
+       "female"
+      ],
+      "row": 6,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "heads-r6c4",
+      "file": "seinen/heads/heads-r6c4.png",
+      "thumb": "seinen/heads/t/heads-r6c4.png",
+      "w": 136,
+      "h": 164,
       "tags": [
        "female"
       ],
@@ -4312,44 +6120,6 @@
       "tags": [],
       "sample": true
      }
-    ],
-    "heads": [
-     {
-      "id": "sample-heads-front-side-01",
-      "file": "seinen/heads/sample-heads-front-side-01.png",
-      "thumb": "seinen/heads/t/sample-heads-front-side-01.png",
-      "w": 252,
-      "h": 375,
-      "tags": [
-       "front",
-       "side"
-      ],
-      "sample": true
-     },
-     {
-      "id": "sample-heads-front-side-02",
-      "file": "seinen/heads/sample-heads-front-side-02.png",
-      "thumb": "seinen/heads/t/sample-heads-front-side-02.png",
-      "w": 252,
-      "h": 356,
-      "tags": [
-       "front",
-       "side"
-      ],
-      "sample": true
-     },
-     {
-      "id": "sample-heads-front-side-03",
-      "file": "seinen/heads/sample-heads-front-side-03.png",
-      "thumb": "seinen/heads/t/sample-heads-front-side-03.png",
-      "w": 270,
-      "h": 357,
-      "tags": [
-       "front",
-       "side"
-      ],
-      "sample": true
-     }
     ]
    }
   },
@@ -4357,6 +6127,320 @@
    "id": "gekiga",
    "name": "Gekiga Classic",
    "cats": {
+    "ears": [
+     {
+      "id": "ears-r1c1",
+      "file": "gekiga/ears/ears-r1c1.png",
+      "thumb": "gekiga/ears/t/ears-r1c1.png",
+      "w": 131,
+      "h": 177,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "ears-r1c2",
+      "file": "gekiga/ears/ears-r1c2.png",
+      "thumb": "gekiga/ears/t/ears-r1c2.png",
+      "w": 111,
+      "h": 177,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "ears-r1c3",
+      "file": "gekiga/ears/ears-r1c3.png",
+      "thumb": "gekiga/ears/t/ears-r1c3.png",
+      "w": 149,
+      "h": 183,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "ears-r1c4",
+      "file": "gekiga/ears/ears-r1c4.png",
+      "thumb": "gekiga/ears/t/ears-r1c4.png",
+      "w": 87,
+      "h": 182,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "ears-r2c1",
+      "file": "gekiga/ears/ears-r2c1.png",
+      "thumb": "gekiga/ears/t/ears-r2c1.png",
+      "w": 139,
+      "h": 174,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "ears-r2c2",
+      "file": "gekiga/ears/ears-r2c2.png",
+      "thumb": "gekiga/ears/t/ears-r2c2.png",
+      "w": 97,
+      "h": 168,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "ears-r2c3",
+      "file": "gekiga/ears/ears-r2c3.png",
+      "thumb": "gekiga/ears/t/ears-r2c3.png",
+      "w": 145,
+      "h": 174,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "ears-r2c4",
+      "file": "gekiga/ears/ears-r2c4.png",
+      "thumb": "gekiga/ears/t/ears-r2c4.png",
+      "w": 108,
+      "h": 178,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "ears-r3c1",
+      "file": "gekiga/ears/ears-r3c1.png",
+      "thumb": "gekiga/ears/t/ears-r3c1.png",
+      "w": 132,
+      "h": 164,
+      "tags": [
+       "male"
+      ],
+      "row": 3,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "ears-r3c2",
+      "file": "gekiga/ears/ears-r3c2.png",
+      "thumb": "gekiga/ears/t/ears-r3c2.png",
+      "w": 88,
+      "h": 163,
+      "tags": [
+       "male"
+      ],
+      "row": 3,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "ears-r3c3",
+      "file": "gekiga/ears/ears-r3c3.png",
+      "thumb": "gekiga/ears/t/ears-r3c3.png",
+      "w": 128,
+      "h": 165,
+      "tags": [
+       "male"
+      ],
+      "row": 3,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "ears-r3c4",
+      "file": "gekiga/ears/ears-r3c4.png",
+      "thumb": "gekiga/ears/t/ears-r3c4.png",
+      "w": 113,
+      "h": 153,
+      "tags": [
+       "male"
+      ],
+      "row": 3,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "ears-r4c1",
+      "file": "gekiga/ears/ears-r4c1.png",
+      "thumb": "gekiga/ears/t/ears-r4c1.png",
+      "w": 117,
+      "h": 146,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "ears-r4c2",
+      "file": "gekiga/ears/ears-r4c2.png",
+      "thumb": "gekiga/ears/t/ears-r4c2.png",
+      "w": 87,
+      "h": 145,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "ears-r4c3",
+      "file": "gekiga/ears/ears-r4c3.png",
+      "thumb": "gekiga/ears/t/ears-r4c3.png",
+      "w": 116,
+      "h": 148,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "ears-r4c4",
+      "file": "gekiga/ears/ears-r4c4.png",
+      "thumb": "gekiga/ears/t/ears-r4c4.png",
+      "w": 82,
+      "h": 145,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "ears-r5c1",
+      "file": "gekiga/ears/ears-r5c1.png",
+      "thumb": "gekiga/ears/t/ears-r5c1.png",
+      "w": 127,
+      "h": 152,
+      "tags": [
+       "female"
+      ],
+      "row": 5,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "ears-r5c2",
+      "file": "gekiga/ears/ears-r5c2.png",
+      "thumb": "gekiga/ears/t/ears-r5c2.png",
+      "w": 80,
+      "h": 150,
+      "tags": [
+       "female"
+      ],
+      "row": 5,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "ears-r5c3",
+      "file": "gekiga/ears/ears-r5c3.png",
+      "thumb": "gekiga/ears/t/ears-r5c3.png",
+      "w": 116,
+      "h": 149,
+      "tags": [
+       "female"
+      ],
+      "row": 5,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "ears-r5c4",
+      "file": "gekiga/ears/ears-r5c4.png",
+      "thumb": "gekiga/ears/t/ears-r5c4.png",
+      "w": 84,
+      "h": 150,
+      "tags": [
+       "female"
+      ],
+      "row": 5,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "ears-r6c1",
+      "file": "gekiga/ears/ears-r6c1.png",
+      "thumb": "gekiga/ears/t/ears-r6c1.png",
+      "w": 117,
+      "h": 156,
+      "tags": [
+       "female"
+      ],
+      "row": 6,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "ears-r6c2",
+      "file": "gekiga/ears/ears-r6c2.png",
+      "thumb": "gekiga/ears/t/ears-r6c2.png",
+      "w": 78,
+      "h": 153,
+      "tags": [
+       "female"
+      ],
+      "row": 6,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "ears-r6c3",
+      "file": "gekiga/ears/ears-r6c3.png",
+      "thumb": "gekiga/ears/t/ears-r6c3.png",
+      "w": 129,
+      "h": 154,
+      "tags": [
+       "female"
+      ],
+      "row": 6,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "ears-r6c4",
+      "file": "gekiga/ears/ears-r6c4.png",
+      "thumb": "gekiga/ears/t/ears-r6c4.png",
+      "w": 81,
+      "h": 151,
+      "tags": [
+       "female"
+      ],
+      "row": 6,
+      "col": 4,
+      "pair": false
+     }
+    ],
     "eyes": [
      {
       "id": "eyes-r1c1",
@@ -5029,6 +7113,320 @@
       "thumb": "gekiga/hands/t/hands-r6c4.png",
       "w": 234,
       "h": 135,
+      "tags": [
+       "female"
+      ],
+      "row": 6,
+      "col": 4,
+      "pair": false
+     }
+    ],
+    "heads": [
+     {
+      "id": "heads-r1c1",
+      "file": "gekiga/heads/heads-r1c1.png",
+      "thumb": "gekiga/heads/t/heads-r1c1.png",
+      "w": 121,
+      "h": 169,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "heads-r1c2",
+      "file": "gekiga/heads/heads-r1c2.png",
+      "thumb": "gekiga/heads/t/heads-r1c2.png",
+      "w": 138,
+      "h": 169,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "heads-r1c3",
+      "file": "gekiga/heads/heads-r1c3.png",
+      "thumb": "gekiga/heads/t/heads-r1c3.png",
+      "w": 140,
+      "h": 169,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "heads-r1c4",
+      "file": "gekiga/heads/heads-r1c4.png",
+      "thumb": "gekiga/heads/t/heads-r1c4.png",
+      "w": 135,
+      "h": 169,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "heads-r2c1",
+      "file": "gekiga/heads/heads-r2c1.png",
+      "thumb": "gekiga/heads/t/heads-r2c1.png",
+      "w": 116,
+      "h": 170,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "heads-r2c2",
+      "file": "gekiga/heads/heads-r2c2.png",
+      "thumb": "gekiga/heads/t/heads-r2c2.png",
+      "w": 138,
+      "h": 170,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "heads-r2c3",
+      "file": "gekiga/heads/heads-r2c3.png",
+      "thumb": "gekiga/heads/t/heads-r2c3.png",
+      "w": 142,
+      "h": 170,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "heads-r2c4",
+      "file": "gekiga/heads/heads-r2c4.png",
+      "thumb": "gekiga/heads/t/heads-r2c4.png",
+      "w": 135,
+      "h": 176,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "heads-r3c1",
+      "file": "gekiga/heads/heads-r3c1.png",
+      "thumb": "gekiga/heads/t/heads-r3c1.png",
+      "w": 154,
+      "h": 176,
+      "tags": [
+       "male"
+      ],
+      "row": 3,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "heads-r3c2",
+      "file": "gekiga/heads/heads-r3c2.png",
+      "thumb": "gekiga/heads/t/heads-r3c2.png",
+      "w": 152,
+      "h": 176,
+      "tags": [
+       "male"
+      ],
+      "row": 3,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "heads-r3c3",
+      "file": "gekiga/heads/heads-r3c3.png",
+      "thumb": "gekiga/heads/t/heads-r3c3.png",
+      "w": 154,
+      "h": 175,
+      "tags": [
+       "male"
+      ],
+      "row": 3,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "heads-r3c4",
+      "file": "gekiga/heads/heads-r3c4.png",
+      "thumb": "gekiga/heads/t/heads-r3c4.png",
+      "w": 140,
+      "h": 179,
+      "tags": [
+       "male"
+      ],
+      "row": 3,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "heads-r4c1",
+      "file": "gekiga/heads/heads-r4c1.png",
+      "thumb": "gekiga/heads/t/heads-r4c1.png",
+      "w": 124,
+      "h": 171,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "heads-r4c2",
+      "file": "gekiga/heads/heads-r4c2.png",
+      "thumb": "gekiga/heads/t/heads-r4c2.png",
+      "w": 135,
+      "h": 170,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "heads-r4c3",
+      "file": "gekiga/heads/heads-r4c3.png",
+      "thumb": "gekiga/heads/t/heads-r4c3.png",
+      "w": 138,
+      "h": 169,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "heads-r4c4",
+      "file": "gekiga/heads/heads-r4c4.png",
+      "thumb": "gekiga/heads/t/heads-r4c4.png",
+      "w": 147,
+      "h": 171,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "heads-r5c1",
+      "file": "gekiga/heads/heads-r5c1.png",
+      "thumb": "gekiga/heads/t/heads-r5c1.png",
+      "w": 127,
+      "h": 173,
+      "tags": [
+       "female"
+      ],
+      "row": 5,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "heads-r5c2",
+      "file": "gekiga/heads/heads-r5c2.png",
+      "thumb": "gekiga/heads/t/heads-r5c2.png",
+      "w": 128,
+      "h": 175,
+      "tags": [
+       "female"
+      ],
+      "row": 5,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "heads-r5c3",
+      "file": "gekiga/heads/heads-r5c3.png",
+      "thumb": "gekiga/heads/t/heads-r5c3.png",
+      "w": 142,
+      "h": 171,
+      "tags": [
+       "female"
+      ],
+      "row": 5,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "heads-r5c4",
+      "file": "gekiga/heads/heads-r5c4.png",
+      "thumb": "gekiga/heads/t/heads-r5c4.png",
+      "w": 134,
+      "h": 172,
+      "tags": [
+       "female"
+      ],
+      "row": 5,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "heads-r6c1",
+      "file": "gekiga/heads/heads-r6c1.png",
+      "thumb": "gekiga/heads/t/heads-r6c1.png",
+      "w": 137,
+      "h": 172,
+      "tags": [
+       "female"
+      ],
+      "row": 6,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "heads-r6c2",
+      "file": "gekiga/heads/heads-r6c2.png",
+      "thumb": "gekiga/heads/t/heads-r6c2.png",
+      "w": 131,
+      "h": 178,
+      "tags": [
+       "female"
+      ],
+      "row": 6,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "heads-r6c3",
+      "file": "gekiga/heads/heads-r6c3.png",
+      "thumb": "gekiga/heads/t/heads-r6c3.png",
+      "w": 146,
+      "h": 175,
+      "tags": [
+       "female"
+      ],
+      "row": 6,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "heads-r6c4",
+      "file": "gekiga/heads/heads-r6c4.png",
+      "thumb": "gekiga/heads/t/heads-r6c4.png",
+      "w": 136,
+      "h": 176,
       "tags": [
        "female"
       ],
@@ -5762,44 +8160,6 @@
       "tags": [],
       "sample": true
      }
-    ],
-    "heads": [
-     {
-      "id": "sample-heads-front-side-01",
-      "file": "gekiga/heads/sample-heads-front-side-01.png",
-      "thumb": "gekiga/heads/t/sample-heads-front-side-01.png",
-      "w": 254,
-      "h": 375,
-      "tags": [
-       "front",
-       "side"
-      ],
-      "sample": true
-     },
-     {
-      "id": "sample-heads-front-side-02",
-      "file": "gekiga/heads/sample-heads-front-side-02.png",
-      "thumb": "gekiga/heads/t/sample-heads-front-side-02.png",
-      "w": 253,
-      "h": 358,
-      "tags": [
-       "front",
-       "side"
-      ],
-      "sample": true
-     },
-     {
-      "id": "sample-heads-front-side-03",
-      "file": "gekiga/heads/sample-heads-front-side-03.png",
-      "thumb": "gekiga/heads/t/sample-heads-front-side-03.png",
-      "w": 271,
-      "h": 359,
-      "tags": [
-       "front",
-       "side"
-      ],
-      "sample": true
-     }
     ]
    }
   },
@@ -5807,6 +8167,320 @@
    "id": "horror",
    "name": "Horror",
    "cats": {
+    "ears": [
+     {
+      "id": "ears-r1c1",
+      "file": "horror/ears/ears-r1c1.png",
+      "thumb": "horror/ears/t/ears-r1c1.png",
+      "w": 120,
+      "h": 160,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "ears-r1c2",
+      "file": "horror/ears/ears-r1c2.png",
+      "thumb": "horror/ears/t/ears-r1c2.png",
+      "w": 137,
+      "h": 166,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "ears-r1c3",
+      "file": "horror/ears/ears-r1c3.png",
+      "thumb": "horror/ears/t/ears-r1c3.png",
+      "w": 104,
+      "h": 163,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "ears-r1c4",
+      "file": "horror/ears/ears-r1c4.png",
+      "thumb": "horror/ears/t/ears-r1c4.png",
+      "w": 136,
+      "h": 164,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "ears-r2c1",
+      "file": "horror/ears/ears-r2c1.png",
+      "thumb": "horror/ears/t/ears-r2c1.png",
+      "w": 122,
+      "h": 164,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "ears-r2c2",
+      "file": "horror/ears/ears-r2c2.png",
+      "thumb": "horror/ears/t/ears-r2c2.png",
+      "w": 112,
+      "h": 164,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "ears-r2c3",
+      "file": "horror/ears/ears-r2c3.png",
+      "thumb": "horror/ears/t/ears-r2c3.png",
+      "w": 133,
+      "h": 160,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "ears-r2c4",
+      "file": "horror/ears/ears-r2c4.png",
+      "thumb": "horror/ears/t/ears-r2c4.png",
+      "w": 107,
+      "h": 161,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "ears-r3c1",
+      "file": "horror/ears/ears-r3c1.png",
+      "thumb": "horror/ears/t/ears-r3c1.png",
+      "w": 116,
+      "h": 151,
+      "tags": [
+       "male"
+      ],
+      "row": 3,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "ears-r3c2",
+      "file": "horror/ears/ears-r3c2.png",
+      "thumb": "horror/ears/t/ears-r3c2.png",
+      "w": 136,
+      "h": 150,
+      "tags": [
+       "male"
+      ],
+      "row": 3,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "ears-r3c3",
+      "file": "horror/ears/ears-r3c3.png",
+      "thumb": "horror/ears/t/ears-r3c3.png",
+      "w": 91,
+      "h": 156,
+      "tags": [
+       "male"
+      ],
+      "row": 3,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "ears-r3c4",
+      "file": "horror/ears/ears-r3c4.png",
+      "thumb": "horror/ears/t/ears-r3c4.png",
+      "w": 114,
+      "h": 149,
+      "tags": [
+       "male"
+      ],
+      "row": 3,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "ears-r4c1",
+      "file": "horror/ears/ears-r4c1.png",
+      "thumb": "horror/ears/t/ears-r4c1.png",
+      "w": 99,
+      "h": 152,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "ears-r4c2",
+      "file": "horror/ears/ears-r4c2.png",
+      "thumb": "horror/ears/t/ears-r4c2.png",
+      "w": 101,
+      "h": 161,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "ears-r4c3",
+      "file": "horror/ears/ears-r4c3.png",
+      "thumb": "horror/ears/t/ears-r4c3.png",
+      "w": 108,
+      "h": 154,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "ears-r4c4",
+      "file": "horror/ears/ears-r4c4.png",
+      "thumb": "horror/ears/t/ears-r4c4.png",
+      "w": 104,
+      "h": 152,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "ears-r5c1",
+      "file": "horror/ears/ears-r5c1.png",
+      "thumb": "horror/ears/t/ears-r5c1.png",
+      "w": 99,
+      "h": 144,
+      "tags": [
+       "female"
+      ],
+      "row": 5,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "ears-r5c2",
+      "file": "horror/ears/ears-r5c2.png",
+      "thumb": "horror/ears/t/ears-r5c2.png",
+      "w": 116,
+      "h": 152,
+      "tags": [
+       "female"
+      ],
+      "row": 5,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "ears-r5c3",
+      "file": "horror/ears/ears-r5c3.png",
+      "thumb": "horror/ears/t/ears-r5c3.png",
+      "w": 87,
+      "h": 150,
+      "tags": [
+       "female"
+      ],
+      "row": 5,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "ears-r5c4",
+      "file": "horror/ears/ears-r5c4.png",
+      "thumb": "horror/ears/t/ears-r5c4.png",
+      "w": 96,
+      "h": 146,
+      "tags": [
+       "female"
+      ],
+      "row": 5,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "ears-r6c1",
+      "file": "horror/ears/ears-r6c1.png",
+      "thumb": "horror/ears/t/ears-r6c1.png",
+      "w": 108,
+      "h": 151,
+      "tags": [
+       "female"
+      ],
+      "row": 6,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "ears-r6c2",
+      "file": "horror/ears/ears-r6c2.png",
+      "thumb": "horror/ears/t/ears-r6c2.png",
+      "w": 109,
+      "h": 158,
+      "tags": [
+       "female"
+      ],
+      "row": 6,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "ears-r6c3",
+      "file": "horror/ears/ears-r6c3.png",
+      "thumb": "horror/ears/t/ears-r6c3.png",
+      "w": 115,
+      "h": 151,
+      "tags": [
+       "female"
+      ],
+      "row": 6,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "ears-r6c4",
+      "file": "horror/ears/ears-r6c4.png",
+      "thumb": "horror/ears/t/ears-r6c4.png",
+      "w": 99,
+      "h": 157,
+      "tags": [
+       "female"
+      ],
+      "row": 6,
+      "col": 4,
+      "pair": false
+     }
+    ],
     "eyes": [
      {
       "id": "eyes-r1c1",
@@ -6479,6 +9153,320 @@
       "thumb": "horror/hands/t/hands-r6c4.png",
       "w": 162,
       "h": 143,
+      "tags": [
+       "female"
+      ],
+      "row": 6,
+      "col": 4,
+      "pair": false
+     }
+    ],
+    "heads": [
+     {
+      "id": "heads-r1c1",
+      "file": "horror/heads/heads-r1c1.png",
+      "thumb": "horror/heads/t/heads-r1c1.png",
+      "w": 145,
+      "h": 166,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "heads-r1c2",
+      "file": "horror/heads/heads-r1c2.png",
+      "thumb": "horror/heads/t/heads-r1c2.png",
+      "w": 130,
+      "h": 165,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "heads-r1c3",
+      "file": "horror/heads/heads-r1c3.png",
+      "thumb": "horror/heads/t/heads-r1c3.png",
+      "w": 118,
+      "h": 165,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "heads-r1c4",
+      "file": "horror/heads/heads-r1c4.png",
+      "thumb": "horror/heads/t/heads-r1c4.png",
+      "w": 139,
+      "h": 167,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "heads-r2c1",
+      "file": "horror/heads/heads-r2c1.png",
+      "thumb": "horror/heads/t/heads-r2c1.png",
+      "w": 139,
+      "h": 172,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "heads-r2c2",
+      "file": "horror/heads/heads-r2c2.png",
+      "thumb": "horror/heads/t/heads-r2c2.png",
+      "w": 137,
+      "h": 172,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "heads-r2c3",
+      "file": "horror/heads/heads-r2c3.png",
+      "thumb": "horror/heads/t/heads-r2c3.png",
+      "w": 125,
+      "h": 169,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "heads-r2c4",
+      "file": "horror/heads/heads-r2c4.png",
+      "thumb": "horror/heads/t/heads-r2c4.png",
+      "w": 128,
+      "h": 172,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "heads-r3c1",
+      "file": "horror/heads/heads-r3c1.png",
+      "thumb": "horror/heads/t/heads-r3c1.png",
+      "w": 138,
+      "h": 168,
+      "tags": [
+       "male"
+      ],
+      "row": 3,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "heads-r3c2",
+      "file": "horror/heads/heads-r3c2.png",
+      "thumb": "horror/heads/t/heads-r3c2.png",
+      "w": 133,
+      "h": 168,
+      "tags": [
+       "male"
+      ],
+      "row": 3,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "heads-r3c3",
+      "file": "horror/heads/heads-r3c3.png",
+      "thumb": "horror/heads/t/heads-r3c3.png",
+      "w": 123,
+      "h": 168,
+      "tags": [
+       "male"
+      ],
+      "row": 3,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "heads-r3c4",
+      "file": "horror/heads/heads-r3c4.png",
+      "thumb": "horror/heads/t/heads-r3c4.png",
+      "w": 134,
+      "h": 168,
+      "tags": [
+       "male"
+      ],
+      "row": 3,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "heads-r4c1",
+      "file": "horror/heads/heads-r4c1.png",
+      "thumb": "horror/heads/t/heads-r4c1.png",
+      "w": 121,
+      "h": 165,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "heads-r4c2",
+      "file": "horror/heads/heads-r4c2.png",
+      "thumb": "horror/heads/t/heads-r4c2.png",
+      "w": 119,
+      "h": 163,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "heads-r4c3",
+      "file": "horror/heads/heads-r4c3.png",
+      "thumb": "horror/heads/t/heads-r4c3.png",
+      "w": 114,
+      "h": 167,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "heads-r4c4",
+      "file": "horror/heads/heads-r4c4.png",
+      "thumb": "horror/heads/t/heads-r4c4.png",
+      "w": 118,
+      "h": 164,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "heads-r5c1",
+      "file": "horror/heads/heads-r5c1.png",
+      "thumb": "horror/heads/t/heads-r5c1.png",
+      "w": 127,
+      "h": 172,
+      "tags": [
+       "female"
+      ],
+      "row": 5,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "heads-r5c2",
+      "file": "horror/heads/heads-r5c2.png",
+      "thumb": "horror/heads/t/heads-r5c2.png",
+      "w": 126,
+      "h": 171,
+      "tags": [
+       "female"
+      ],
+      "row": 5,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "heads-r5c3",
+      "file": "horror/heads/heads-r5c3.png",
+      "thumb": "horror/heads/t/heads-r5c3.png",
+      "w": 125,
+      "h": 169,
+      "tags": [
+       "female"
+      ],
+      "row": 5,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "heads-r5c4",
+      "file": "horror/heads/heads-r5c4.png",
+      "thumb": "horror/heads/t/heads-r5c4.png",
+      "w": 131,
+      "h": 169,
+      "tags": [
+       "female"
+      ],
+      "row": 5,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "heads-r6c1",
+      "file": "horror/heads/heads-r6c1.png",
+      "thumb": "horror/heads/t/heads-r6c1.png",
+      "w": 124,
+      "h": 168,
+      "tags": [
+       "female"
+      ],
+      "row": 6,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "heads-r6c2",
+      "file": "horror/heads/heads-r6c2.png",
+      "thumb": "horror/heads/t/heads-r6c2.png",
+      "w": 128,
+      "h": 168,
+      "tags": [
+       "female"
+      ],
+      "row": 6,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "heads-r6c3",
+      "file": "horror/heads/heads-r6c3.png",
+      "thumb": "horror/heads/t/heads-r6c3.png",
+      "w": 123,
+      "h": 167,
+      "tags": [
+       "female"
+      ],
+      "row": 6,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "heads-r6c4",
+      "file": "horror/heads/heads-r6c4.png",
+      "thumb": "horror/heads/t/heads-r6c4.png",
+      "w": 125,
+      "h": 167,
       "tags": [
        "female"
       ],
@@ -7212,44 +10200,6 @@
       "tags": [],
       "sample": true
      }
-    ],
-    "heads": [
-     {
-      "id": "sample-heads-front-side-01",
-      "file": "horror/heads/sample-heads-front-side-01.png",
-      "thumb": "horror/heads/t/sample-heads-front-side-01.png",
-      "w": 252,
-      "h": 374,
-      "tags": [
-       "front",
-       "side"
-      ],
-      "sample": true
-     },
-     {
-      "id": "sample-heads-front-side-02",
-      "file": "horror/heads/sample-heads-front-side-02.png",
-      "thumb": "horror/heads/t/sample-heads-front-side-02.png",
-      "w": 252,
-      "h": 357,
-      "tags": [
-       "front",
-       "side"
-      ],
-      "sample": true
-     },
-     {
-      "id": "sample-heads-front-side-03",
-      "file": "horror/heads/sample-heads-front-side-03.png",
-      "thumb": "horror/heads/t/sample-heads-front-side-03.png",
-      "w": 270,
-      "h": 357,
-      "tags": [
-       "front",
-       "side"
-      ],
-      "sample": true
-     }
     ]
    }
   },
@@ -7257,6 +10207,320 @@
    "id": "josei",
    "name": "Josei & Slice of Life",
    "cats": {
+    "ears": [
+     {
+      "id": "ears-r1c1",
+      "file": "josei/ears/ears-r1c1.png",
+      "thumb": "josei/ears/t/ears-r1c1.png",
+      "w": 117,
+      "h": 158,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "ears-r1c2",
+      "file": "josei/ears/ears-r1c2.png",
+      "thumb": "josei/ears/t/ears-r1c2.png",
+      "w": 85,
+      "h": 158,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "ears-r1c3",
+      "file": "josei/ears/ears-r1c3.png",
+      "thumb": "josei/ears/t/ears-r1c3.png",
+      "w": 117,
+      "h": 159,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "ears-r1c4",
+      "file": "josei/ears/ears-r1c4.png",
+      "thumb": "josei/ears/t/ears-r1c4.png",
+      "w": 78,
+      "h": 160,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "ears-r2c1",
+      "file": "josei/ears/ears-r2c1.png",
+      "thumb": "josei/ears/t/ears-r2c1.png",
+      "w": 126,
+      "h": 160,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "ears-r2c2",
+      "file": "josei/ears/ears-r2c2.png",
+      "thumb": "josei/ears/t/ears-r2c2.png",
+      "w": 100,
+      "h": 161,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "ears-r2c3",
+      "file": "josei/ears/ears-r2c3.png",
+      "thumb": "josei/ears/t/ears-r2c3.png",
+      "w": 123,
+      "h": 160,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "ears-r2c4",
+      "file": "josei/ears/ears-r2c4.png",
+      "thumb": "josei/ears/t/ears-r2c4.png",
+      "w": 91,
+      "h": 160,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "ears-r3c1",
+      "file": "josei/ears/ears-r3c1.png",
+      "thumb": "josei/ears/t/ears-r3c1.png",
+      "w": 121,
+      "h": 169,
+      "tags": [
+       "male"
+      ],
+      "row": 3,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "ears-r3c2",
+      "file": "josei/ears/ears-r3c2.png",
+      "thumb": "josei/ears/t/ears-r3c2.png",
+      "w": 82,
+      "h": 164,
+      "tags": [
+       "male"
+      ],
+      "row": 3,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "ears-r3c3",
+      "file": "josei/ears/ears-r3c3.png",
+      "thumb": "josei/ears/t/ears-r3c3.png",
+      "w": 131,
+      "h": 167,
+      "tags": [
+       "male"
+      ],
+      "row": 3,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "ears-r3c4",
+      "file": "josei/ears/ears-r3c4.png",
+      "thumb": "josei/ears/t/ears-r3c4.png",
+      "w": 112,
+      "h": 168,
+      "tags": [
+       "male"
+      ],
+      "row": 3,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "ears-r4c1",
+      "file": "josei/ears/ears-r4c1.png",
+      "thumb": "josei/ears/t/ears-r4c1.png",
+      "w": 119,
+      "h": 152,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "ears-r4c2",
+      "file": "josei/ears/ears-r4c2.png",
+      "thumb": "josei/ears/t/ears-r4c2.png",
+      "w": 83,
+      "h": 156,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "ears-r4c3",
+      "file": "josei/ears/ears-r4c3.png",
+      "thumb": "josei/ears/t/ears-r4c3.png",
+      "w": 122,
+      "h": 158,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "ears-r4c4",
+      "file": "josei/ears/ears-r4c4.png",
+      "thumb": "josei/ears/t/ears-r4c4.png",
+      "w": 90,
+      "h": 155,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "ears-r5c1",
+      "file": "josei/ears/ears-r5c1.png",
+      "thumb": "josei/ears/t/ears-r5c1.png",
+      "w": 132,
+      "h": 161,
+      "tags": [
+       "female"
+      ],
+      "row": 5,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "ears-r5c2",
+      "file": "josei/ears/ears-r5c2.png",
+      "thumb": "josei/ears/t/ears-r5c2.png",
+      "w": 91,
+      "h": 153,
+      "tags": [
+       "female"
+      ],
+      "row": 5,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "ears-r5c3",
+      "file": "josei/ears/ears-r5c3.png",
+      "thumb": "josei/ears/t/ears-r5c3.png",
+      "w": 126,
+      "h": 160,
+      "tags": [
+       "female"
+      ],
+      "row": 5,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "ears-r5c4",
+      "file": "josei/ears/ears-r5c4.png",
+      "thumb": "josei/ears/t/ears-r5c4.png",
+      "w": 90,
+      "h": 156,
+      "tags": [
+       "female"
+      ],
+      "row": 5,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "ears-r6c1",
+      "file": "josei/ears/ears-r6c1.png",
+      "thumb": "josei/ears/t/ears-r6c1.png",
+      "w": 119,
+      "h": 159,
+      "tags": [
+       "female"
+      ],
+      "row": 6,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "ears-r6c2",
+      "file": "josei/ears/ears-r6c2.png",
+      "thumb": "josei/ears/t/ears-r6c2.png",
+      "w": 89,
+      "h": 159,
+      "tags": [
+       "female"
+      ],
+      "row": 6,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "ears-r6c3",
+      "file": "josei/ears/ears-r6c3.png",
+      "thumb": "josei/ears/t/ears-r6c3.png",
+      "w": 136,
+      "h": 160,
+      "tags": [
+       "female"
+      ],
+      "row": 6,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "ears-r6c4",
+      "file": "josei/ears/ears-r6c4.png",
+      "thumb": "josei/ears/t/ears-r6c4.png",
+      "w": 91,
+      "h": 160,
+      "tags": [
+       "female"
+      ],
+      "row": 6,
+      "col": 4,
+      "pair": false
+     }
+    ],
     "eyes": [
      {
       "id": "eyes-r1c1",
@@ -7929,6 +11193,320 @@
       "thumb": "josei/hands/t/hands-r6c4.png",
       "w": 236,
       "h": 121,
+      "tags": [
+       "female"
+      ],
+      "row": 6,
+      "col": 4,
+      "pair": false
+     }
+    ],
+    "heads": [
+     {
+      "id": "heads-r1c1",
+      "file": "josei/heads/heads-r1c1.png",
+      "thumb": "josei/heads/t/heads-r1c1.png",
+      "w": 120,
+      "h": 163,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "heads-r1c2",
+      "file": "josei/heads/heads-r1c2.png",
+      "thumb": "josei/heads/t/heads-r1c2.png",
+      "w": 125,
+      "h": 163,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "heads-r1c3",
+      "file": "josei/heads/heads-r1c3.png",
+      "thumb": "josei/heads/t/heads-r1c3.png",
+      "w": 128,
+      "h": 163,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "heads-r1c4",
+      "file": "josei/heads/heads-r1c4.png",
+      "thumb": "josei/heads/t/heads-r1c4.png",
+      "w": 142,
+      "h": 165,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "heads-r2c1",
+      "file": "josei/heads/heads-r2c1.png",
+      "thumb": "josei/heads/t/heads-r2c1.png",
+      "w": 119,
+      "h": 161,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "heads-r2c2",
+      "file": "josei/heads/heads-r2c2.png",
+      "thumb": "josei/heads/t/heads-r2c2.png",
+      "w": 127,
+      "h": 161,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "heads-r2c3",
+      "file": "josei/heads/heads-r2c3.png",
+      "thumb": "josei/heads/t/heads-r2c3.png",
+      "w": 126,
+      "h": 161,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "heads-r2c4",
+      "file": "josei/heads/heads-r2c4.png",
+      "thumb": "josei/heads/t/heads-r2c4.png",
+      "w": 138,
+      "h": 164,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "heads-r3c1",
+      "file": "josei/heads/heads-r3c1.png",
+      "thumb": "josei/heads/t/heads-r3c1.png",
+      "w": 133,
+      "h": 162,
+      "tags": [
+       "male"
+      ],
+      "row": 3,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "heads-r3c2",
+      "file": "josei/heads/heads-r3c2.png",
+      "thumb": "josei/heads/t/heads-r3c2.png",
+      "w": 146,
+      "h": 162,
+      "tags": [
+       "male"
+      ],
+      "row": 3,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "heads-r3c3",
+      "file": "josei/heads/heads-r3c3.png",
+      "thumb": "josei/heads/t/heads-r3c3.png",
+      "w": 144,
+      "h": 162,
+      "tags": [
+       "male"
+      ],
+      "row": 3,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "heads-r3c4",
+      "file": "josei/heads/heads-r3c4.png",
+      "thumb": "josei/heads/t/heads-r3c4.png",
+      "w": 118,
+      "h": 165,
+      "tags": [
+       "male"
+      ],
+      "row": 3,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "heads-r4c1",
+      "file": "josei/heads/heads-r4c1.png",
+      "thumb": "josei/heads/t/heads-r4c1.png",
+      "w": 120,
+      "h": 163,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "heads-r4c2",
+      "file": "josei/heads/heads-r4c2.png",
+      "thumb": "josei/heads/t/heads-r4c2.png",
+      "w": 121,
+      "h": 164,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "heads-r4c3",
+      "file": "josei/heads/heads-r4c3.png",
+      "thumb": "josei/heads/t/heads-r4c3.png",
+      "w": 120,
+      "h": 163,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "heads-r4c4",
+      "file": "josei/heads/heads-r4c4.png",
+      "thumb": "josei/heads/t/heads-r4c4.png",
+      "w": 140,
+      "h": 162,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "heads-r5c1",
+      "file": "josei/heads/heads-r5c1.png",
+      "thumb": "josei/heads/t/heads-r5c1.png",
+      "w": 125,
+      "h": 161,
+      "tags": [
+       "female"
+      ],
+      "row": 5,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "heads-r5c2",
+      "file": "josei/heads/heads-r5c2.png",
+      "thumb": "josei/heads/t/heads-r5c2.png",
+      "w": 122,
+      "h": 160,
+      "tags": [
+       "female"
+      ],
+      "row": 5,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "heads-r5c3",
+      "file": "josei/heads/heads-r5c3.png",
+      "thumb": "josei/heads/t/heads-r5c3.png",
+      "w": 119,
+      "h": 160,
+      "tags": [
+       "female"
+      ],
+      "row": 5,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "heads-r5c4",
+      "file": "josei/heads/heads-r5c4.png",
+      "thumb": "josei/heads/t/heads-r5c4.png",
+      "w": 138,
+      "h": 161,
+      "tags": [
+       "female"
+      ],
+      "row": 5,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "heads-r6c1",
+      "file": "josei/heads/heads-r6c1.png",
+      "thumb": "josei/heads/t/heads-r6c1.png",
+      "w": 120,
+      "h": 159,
+      "tags": [
+       "female"
+      ],
+      "row": 6,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "heads-r6c2",
+      "file": "josei/heads/heads-r6c2.png",
+      "thumb": "josei/heads/t/heads-r6c2.png",
+      "w": 117,
+      "h": 162,
+      "tags": [
+       "female"
+      ],
+      "row": 6,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "heads-r6c3",
+      "file": "josei/heads/heads-r6c3.png",
+      "thumb": "josei/heads/t/heads-r6c3.png",
+      "w": 120,
+      "h": 161,
+      "tags": [
+       "female"
+      ],
+      "row": 6,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "heads-r6c4",
+      "file": "josei/heads/heads-r6c4.png",
+      "thumb": "josei/heads/t/heads-r6c4.png",
+      "w": 120,
+      "h": 163,
       "tags": [
        "female"
       ],
@@ -8662,44 +12240,6 @@
       "tags": [],
       "sample": true
      }
-    ],
-    "heads": [
-     {
-      "id": "sample-heads-front-side-01",
-      "file": "josei/heads/sample-heads-front-side-01.png",
-      "thumb": "josei/heads/t/sample-heads-front-side-01.png",
-      "w": 252,
-      "h": 375,
-      "tags": [
-       "front",
-       "side"
-      ],
-      "sample": true
-     },
-     {
-      "id": "sample-heads-front-side-02",
-      "file": "josei/heads/sample-heads-front-side-02.png",
-      "thumb": "josei/heads/t/sample-heads-front-side-02.png",
-      "w": 252,
-      "h": 356,
-      "tags": [
-       "front",
-       "side"
-      ],
-      "sample": true
-     },
-     {
-      "id": "sample-heads-front-side-03",
-      "file": "josei/heads/sample-heads-front-side-03.png",
-      "thumb": "josei/heads/t/sample-heads-front-side-03.png",
-      "w": 270,
-      "h": 357,
-      "tags": [
-       "front",
-       "side"
-      ],
-      "sample": true
-     }
     ]
    }
   },
@@ -8707,6 +12247,320 @@
    "id": "fantasy",
    "name": "Fantasy & Isekai",
    "cats": {
+    "ears": [
+     {
+      "id": "ears-r1c1",
+      "file": "fantasy/ears/ears-r1c1.png",
+      "thumb": "fantasy/ears/t/ears-r1c1.png",
+      "w": 125,
+      "h": 171,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "ears-r1c2",
+      "file": "fantasy/ears/ears-r1c2.png",
+      "thumb": "fantasy/ears/t/ears-r1c2.png",
+      "w": 97,
+      "h": 168,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "ears-r1c3",
+      "file": "fantasy/ears/ears-r1c3.png",
+      "thumb": "fantasy/ears/t/ears-r1c3.png",
+      "w": 137,
+      "h": 172,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "ears-r1c4",
+      "file": "fantasy/ears/ears-r1c4.png",
+      "thumb": "fantasy/ears/t/ears-r1c4.png",
+      "w": 88,
+      "h": 169,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "ears-r2c1",
+      "file": "fantasy/ears/ears-r2c1.png",
+      "thumb": "fantasy/ears/t/ears-r2c1.png",
+      "w": 127,
+      "h": 155,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "ears-r2c2",
+      "file": "fantasy/ears/ears-r2c2.png",
+      "thumb": "fantasy/ears/t/ears-r2c2.png",
+      "w": 122,
+      "h": 154,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "ears-r2c3",
+      "file": "fantasy/ears/ears-r2c3.png",
+      "thumb": "fantasy/ears/t/ears-r2c3.png",
+      "w": 126,
+      "h": 164,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "ears-r2c4",
+      "file": "fantasy/ears/ears-r2c4.png",
+      "thumb": "fantasy/ears/t/ears-r2c4.png",
+      "w": 126,
+      "h": 162,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "ears-r3c1",
+      "file": "fantasy/ears/ears-r3c1.png",
+      "thumb": "fantasy/ears/t/ears-r3c1.png",
+      "w": 147,
+      "h": 156,
+      "tags": [
+       "male"
+      ],
+      "row": 3,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "ears-r3c2",
+      "file": "fantasy/ears/ears-r3c2.png",
+      "thumb": "fantasy/ears/t/ears-r3c2.png",
+      "w": 135,
+      "h": 149,
+      "tags": [
+       "male"
+      ],
+      "row": 3,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "ears-r3c3",
+      "file": "fantasy/ears/ears-r3c3.png",
+      "thumb": "fantasy/ears/t/ears-r3c3.png",
+      "w": 112,
+      "h": 161,
+      "tags": [
+       "male"
+      ],
+      "row": 3,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "ears-r3c4",
+      "file": "fantasy/ears/ears-r3c4.png",
+      "thumb": "fantasy/ears/t/ears-r3c4.png",
+      "w": 81,
+      "h": 154,
+      "tags": [
+       "male"
+      ],
+      "row": 3,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "ears-r4c1",
+      "file": "fantasy/ears/ears-r4c1.png",
+      "thumb": "fantasy/ears/t/ears-r4c1.png",
+      "w": 118,
+      "h": 160,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "ears-r4c2",
+      "file": "fantasy/ears/ears-r4c2.png",
+      "thumb": "fantasy/ears/t/ears-r4c2.png",
+      "w": 72,
+      "h": 162,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "ears-r4c3",
+      "file": "fantasy/ears/ears-r4c3.png",
+      "thumb": "fantasy/ears/t/ears-r4c3.png",
+      "w": 108,
+      "h": 158,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "ears-r4c4",
+      "file": "fantasy/ears/ears-r4c4.png",
+      "thumb": "fantasy/ears/t/ears-r4c4.png",
+      "w": 85,
+      "h": 156,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "ears-r5c1",
+      "file": "fantasy/ears/ears-r5c1.png",
+      "thumb": "fantasy/ears/t/ears-r5c1.png",
+      "w": 122,
+      "h": 159,
+      "tags": [
+       "female"
+      ],
+      "row": 5,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "ears-r5c2",
+      "file": "fantasy/ears/ears-r5c2.png",
+      "thumb": "fantasy/ears/t/ears-r5c2.png",
+      "w": 99,
+      "h": 160,
+      "tags": [
+       "female"
+      ],
+      "row": 5,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "ears-r5c3",
+      "file": "fantasy/ears/ears-r5c3.png",
+      "thumb": "fantasy/ears/t/ears-r5c3.png",
+      "w": 119,
+      "h": 159,
+      "tags": [
+       "female"
+      ],
+      "row": 5,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "ears-r5c4",
+      "file": "fantasy/ears/ears-r5c4.png",
+      "thumb": "fantasy/ears/t/ears-r5c4.png",
+      "w": 114,
+      "h": 155,
+      "tags": [
+       "female"
+      ],
+      "row": 5,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "ears-r6c1",
+      "file": "fantasy/ears/ears-r6c1.png",
+      "thumb": "fantasy/ears/t/ears-r6c1.png",
+      "w": 142,
+      "h": 156,
+      "tags": [
+       "female"
+      ],
+      "row": 6,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "ears-r6c2",
+      "file": "fantasy/ears/ears-r6c2.png",
+      "thumb": "fantasy/ears/t/ears-r6c2.png",
+      "w": 122,
+      "h": 158,
+      "tags": [
+       "female"
+      ],
+      "row": 6,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "ears-r6c3",
+      "file": "fantasy/ears/ears-r6c3.png",
+      "thumb": "fantasy/ears/t/ears-r6c3.png",
+      "w": 106,
+      "h": 159,
+      "tags": [
+       "female"
+      ],
+      "row": 6,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "ears-r6c4",
+      "file": "fantasy/ears/ears-r6c4.png",
+      "thumb": "fantasy/ears/t/ears-r6c4.png",
+      "w": 81,
+      "h": 157,
+      "tags": [
+       "female"
+      ],
+      "row": 6,
+      "col": 4,
+      "pair": false
+     }
+    ],
     "eyes": [
      {
       "id": "eyes-r1c1",
@@ -9379,6 +13233,320 @@
       "thumb": "fantasy/hands/t/hands-r6c4.png",
       "w": 223,
       "h": 126,
+      "tags": [
+       "female"
+      ],
+      "row": 6,
+      "col": 4,
+      "pair": false
+     }
+    ],
+    "heads": [
+     {
+      "id": "heads-r1c1",
+      "file": "fantasy/heads/heads-r1c1.png",
+      "thumb": "fantasy/heads/t/heads-r1c1.png",
+      "w": 143,
+      "h": 169,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "heads-r1c2",
+      "file": "fantasy/heads/heads-r1c2.png",
+      "thumb": "fantasy/heads/t/heads-r1c2.png",
+      "w": 129,
+      "h": 169,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "heads-r1c3",
+      "file": "fantasy/heads/heads-r1c3.png",
+      "thumb": "fantasy/heads/t/heads-r1c3.png",
+      "w": 130,
+      "h": 170,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "heads-r1c4",
+      "file": "fantasy/heads/heads-r1c4.png",
+      "thumb": "fantasy/heads/t/heads-r1c4.png",
+      "w": 141,
+      "h": 167,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "heads-r2c1",
+      "file": "fantasy/heads/heads-r2c1.png",
+      "thumb": "fantasy/heads/t/heads-r2c1.png",
+      "w": 135,
+      "h": 169,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "heads-r2c2",
+      "file": "fantasy/heads/heads-r2c2.png",
+      "thumb": "fantasy/heads/t/heads-r2c2.png",
+      "w": 120,
+      "h": 170,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "heads-r2c3",
+      "file": "fantasy/heads/heads-r2c3.png",
+      "thumb": "fantasy/heads/t/heads-r2c3.png",
+      "w": 146,
+      "h": 174,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "heads-r2c4",
+      "file": "fantasy/heads/heads-r2c4.png",
+      "thumb": "fantasy/heads/t/heads-r2c4.png",
+      "w": 139,
+      "h": 165,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "heads-r3c1",
+      "file": "fantasy/heads/heads-r3c1.png",
+      "thumb": "fantasy/heads/t/heads-r3c1.png",
+      "w": 117,
+      "h": 167,
+      "tags": [
+       "male"
+      ],
+      "row": 3,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "heads-r3c2",
+      "file": "fantasy/heads/heads-r3c2.png",
+      "thumb": "fantasy/heads/t/heads-r3c2.png",
+      "w": 134,
+      "h": 171,
+      "tags": [
+       "male"
+      ],
+      "row": 3,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "heads-r3c3",
+      "file": "fantasy/heads/heads-r3c3.png",
+      "thumb": "fantasy/heads/t/heads-r3c3.png",
+      "w": 140,
+      "h": 173,
+      "tags": [
+       "male"
+      ],
+      "row": 3,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "heads-r3c4",
+      "file": "fantasy/heads/heads-r3c4.png",
+      "thumb": "fantasy/heads/t/heads-r3c4.png",
+      "w": 149,
+      "h": 170,
+      "tags": [
+       "male"
+      ],
+      "row": 3,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "heads-r4c1",
+      "file": "fantasy/heads/heads-r4c1.png",
+      "thumb": "fantasy/heads/t/heads-r4c1.png",
+      "w": 114,
+      "h": 167,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "heads-r4c2",
+      "file": "fantasy/heads/heads-r4c2.png",
+      "thumb": "fantasy/heads/t/heads-r4c2.png",
+      "w": 125,
+      "h": 168,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "heads-r4c3",
+      "file": "fantasy/heads/heads-r4c3.png",
+      "thumb": "fantasy/heads/t/heads-r4c3.png",
+      "w": 123,
+      "h": 169,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "heads-r4c4",
+      "file": "fantasy/heads/heads-r4c4.png",
+      "thumb": "fantasy/heads/t/heads-r4c4.png",
+      "w": 133,
+      "h": 170,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "heads-r5c1",
+      "file": "fantasy/heads/heads-r5c1.png",
+      "thumb": "fantasy/heads/t/heads-r5c1.png",
+      "w": 121,
+      "h": 159,
+      "tags": [
+       "female"
+      ],
+      "row": 5,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "heads-r5c2",
+      "file": "fantasy/heads/heads-r5c2.png",
+      "thumb": "fantasy/heads/t/heads-r5c2.png",
+      "w": 118,
+      "h": 160,
+      "tags": [
+       "female"
+      ],
+      "row": 5,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "heads-r5c3",
+      "file": "fantasy/heads/heads-r5c3.png",
+      "thumb": "fantasy/heads/t/heads-r5c3.png",
+      "w": 144,
+      "h": 158,
+      "tags": [
+       "female"
+      ],
+      "row": 5,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "heads-r5c4",
+      "file": "fantasy/heads/heads-r5c4.png",
+      "thumb": "fantasy/heads/t/heads-r5c4.png",
+      "w": 131,
+      "h": 160,
+      "tags": [
+       "female"
+      ],
+      "row": 5,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "heads-r6c1",
+      "file": "fantasy/heads/heads-r6c1.png",
+      "thumb": "fantasy/heads/t/heads-r6c1.png",
+      "w": 122,
+      "h": 162,
+      "tags": [
+       "female"
+      ],
+      "row": 6,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "heads-r6c2",
+      "file": "fantasy/heads/heads-r6c2.png",
+      "thumb": "fantasy/heads/t/heads-r6c2.png",
+      "w": 127,
+      "h": 163,
+      "tags": [
+       "female"
+      ],
+      "row": 6,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "heads-r6c3",
+      "file": "fantasy/heads/heads-r6c3.png",
+      "thumb": "fantasy/heads/t/heads-r6c3.png",
+      "w": 121,
+      "h": 160,
+      "tags": [
+       "female"
+      ],
+      "row": 6,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "heads-r6c4",
+      "file": "fantasy/heads/heads-r6c4.png",
+      "thumb": "fantasy/heads/t/heads-r6c4.png",
+      "w": 129,
+      "h": 163,
       "tags": [
        "female"
       ],
@@ -10112,44 +14280,6 @@
       "tags": [],
       "sample": true
      }
-    ],
-    "heads": [
-     {
-      "id": "sample-heads-front-side-01",
-      "file": "fantasy/heads/sample-heads-front-side-01.png",
-      "thumb": "fantasy/heads/t/sample-heads-front-side-01.png",
-      "w": 252,
-      "h": 375,
-      "tags": [
-       "front",
-       "side"
-      ],
-      "sample": true
-     },
-     {
-      "id": "sample-heads-front-side-02",
-      "file": "fantasy/heads/sample-heads-front-side-02.png",
-      "thumb": "fantasy/heads/t/sample-heads-front-side-02.png",
-      "w": 252,
-      "h": 356,
-      "tags": [
-       "front",
-       "side"
-      ],
-      "sample": true
-     },
-     {
-      "id": "sample-heads-front-side-03",
-      "file": "fantasy/heads/sample-heads-front-side-03.png",
-      "thumb": "fantasy/heads/t/sample-heads-front-side-03.png",
-      "w": 270,
-      "h": 357,
-      "tags": [
-       "front",
-       "side"
-      ],
-      "sample": true
-     }
     ]
    }
   },
@@ -10157,6 +14287,320 @@
    "id": "mecha",
    "name": "Mecha & Sci-fi",
    "cats": {
+    "ears": [
+     {
+      "id": "ears-r1c1",
+      "file": "mecha/ears/ears-r1c1.png",
+      "thumb": "mecha/ears/t/ears-r1c1.png",
+      "w": 119,
+      "h": 171,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "ears-r1c2",
+      "file": "mecha/ears/ears-r1c2.png",
+      "thumb": "mecha/ears/t/ears-r1c2.png",
+      "w": 130,
+      "h": 175,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "ears-r1c3",
+      "file": "mecha/ears/ears-r1c3.png",
+      "thumb": "mecha/ears/t/ears-r1c3.png",
+      "w": 94,
+      "h": 173,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "ears-r1c4",
+      "file": "mecha/ears/ears-r1c4.png",
+      "thumb": "mecha/ears/t/ears-r1c4.png",
+      "w": 128,
+      "h": 175,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "ears-r2c1",
+      "file": "mecha/ears/ears-r2c1.png",
+      "thumb": "mecha/ears/t/ears-r2c1.png",
+      "w": 131,
+      "h": 169,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "ears-r2c2",
+      "file": "mecha/ears/ears-r2c2.png",
+      "thumb": "mecha/ears/t/ears-r2c2.png",
+      "w": 119,
+      "h": 165,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "ears-r2c3",
+      "file": "mecha/ears/ears-r2c3.png",
+      "thumb": "mecha/ears/t/ears-r2c3.png",
+      "w": 89,
+      "h": 161,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "ears-r2c4",
+      "file": "mecha/ears/ears-r2c4.png",
+      "thumb": "mecha/ears/t/ears-r2c4.png",
+      "w": 126,
+      "h": 162,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "ears-r3c1",
+      "file": "mecha/ears/ears-r3c1.png",
+      "thumb": "mecha/ears/t/ears-r3c1.png",
+      "w": 115,
+      "h": 154,
+      "tags": [
+       "male"
+      ],
+      "row": 3,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "ears-r3c2",
+      "file": "mecha/ears/ears-r3c2.png",
+      "thumb": "mecha/ears/t/ears-r3c2.png",
+      "w": 123,
+      "h": 149,
+      "tags": [
+       "male"
+      ],
+      "row": 3,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "ears-r3c3",
+      "file": "mecha/ears/ears-r3c3.png",
+      "thumb": "mecha/ears/t/ears-r3c3.png",
+      "w": 75,
+      "h": 146,
+      "tags": [
+       "male"
+      ],
+      "row": 3,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "ears-r3c4",
+      "file": "mecha/ears/ears-r3c4.png",
+      "thumb": "mecha/ears/t/ears-r3c4.png",
+      "w": 116,
+      "h": 145,
+      "tags": [
+       "male"
+      ],
+      "row": 3,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "ears-r4c1",
+      "file": "mecha/ears/ears-r4c1.png",
+      "thumb": "mecha/ears/t/ears-r4c1.png",
+      "w": 107,
+      "h": 149,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "ears-r4c2",
+      "file": "mecha/ears/ears-r4c2.png",
+      "thumb": "mecha/ears/t/ears-r4c2.png",
+      "w": 113,
+      "h": 153,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "ears-r4c3",
+      "file": "mecha/ears/ears-r4c3.png",
+      "thumb": "mecha/ears/t/ears-r4c3.png",
+      "w": 72,
+      "h": 148,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "ears-r4c4",
+      "file": "mecha/ears/ears-r4c4.png",
+      "thumb": "mecha/ears/t/ears-r4c4.png",
+      "w": 114,
+      "h": 148,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "ears-r5c1",
+      "file": "mecha/ears/ears-r5c1.png",
+      "thumb": "mecha/ears/t/ears-r5c1.png",
+      "w": 114,
+      "h": 152,
+      "tags": [
+       "female"
+      ],
+      "row": 5,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "ears-r5c2",
+      "file": "mecha/ears/ears-r5c2.png",
+      "thumb": "mecha/ears/t/ears-r5c2.png",
+      "w": 103,
+      "h": 151,
+      "tags": [
+       "female"
+      ],
+      "row": 5,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "ears-r5c3",
+      "file": "mecha/ears/ears-r5c3.png",
+      "thumb": "mecha/ears/t/ears-r5c3.png",
+      "w": 67,
+      "h": 153,
+      "tags": [
+       "female"
+      ],
+      "row": 5,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "ears-r5c4",
+      "file": "mecha/ears/ears-r5c4.png",
+      "thumb": "mecha/ears/t/ears-r5c4.png",
+      "w": 120,
+      "h": 153,
+      "tags": [
+       "female"
+      ],
+      "row": 5,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "ears-r6c1",
+      "file": "mecha/ears/ears-r6c1.png",
+      "thumb": "mecha/ears/t/ears-r6c1.png",
+      "w": 96,
+      "h": 164,
+      "tags": [
+       "female"
+      ],
+      "row": 6,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "ears-r6c2",
+      "file": "mecha/ears/ears-r6c2.png",
+      "thumb": "mecha/ears/t/ears-r6c2.png",
+      "w": 124,
+      "h": 163,
+      "tags": [
+       "female"
+      ],
+      "row": 6,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "ears-r6c3",
+      "file": "mecha/ears/ears-r6c3.png",
+      "thumb": "mecha/ears/t/ears-r6c3.png",
+      "w": 72,
+      "h": 159,
+      "tags": [
+       "female"
+      ],
+      "row": 6,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "ears-r6c4",
+      "file": "mecha/ears/ears-r6c4.png",
+      "thumb": "mecha/ears/t/ears-r6c4.png",
+      "w": 114,
+      "h": 165,
+      "tags": [
+       "female"
+      ],
+      "row": 6,
+      "col": 4,
+      "pair": false
+     }
+    ],
     "eyes": [
      {
       "id": "eyes-r1c1",
@@ -10829,6 +15273,320 @@
       "thumb": "mecha/hands/t/hands-r6c4.png",
       "w": 229,
       "h": 107,
+      "tags": [
+       "female"
+      ],
+      "row": 6,
+      "col": 4,
+      "pair": false
+     }
+    ],
+    "heads": [
+     {
+      "id": "heads-r1c1",
+      "file": "mecha/heads/heads-r1c1.png",
+      "thumb": "mecha/heads/t/heads-r1c1.png",
+      "w": 125,
+      "h": 166,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "heads-r1c2",
+      "file": "mecha/heads/heads-r1c2.png",
+      "thumb": "mecha/heads/t/heads-r1c2.png",
+      "w": 149,
+      "h": 164,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "heads-r1c3",
+      "file": "mecha/heads/heads-r1c3.png",
+      "thumb": "mecha/heads/t/heads-r1c3.png",
+      "w": 139,
+      "h": 160,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "heads-r1c4",
+      "file": "mecha/heads/heads-r1c4.png",
+      "thumb": "mecha/heads/t/heads-r1c4.png",
+      "w": 142,
+      "h": 160,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "heads-r2c1",
+      "file": "mecha/heads/heads-r2c1.png",
+      "thumb": "mecha/heads/t/heads-r2c1.png",
+      "w": 123,
+      "h": 162,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "heads-r2c2",
+      "file": "mecha/heads/heads-r2c2.png",
+      "thumb": "mecha/heads/t/heads-r2c2.png",
+      "w": 154,
+      "h": 162,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "heads-r2c3",
+      "file": "mecha/heads/heads-r2c3.png",
+      "thumb": "mecha/heads/t/heads-r2c3.png",
+      "w": 156,
+      "h": 161,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "heads-r2c4",
+      "file": "mecha/heads/heads-r2c4.png",
+      "thumb": "mecha/heads/t/heads-r2c4.png",
+      "w": 160,
+      "h": 162,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "heads-r3c1",
+      "file": "mecha/heads/heads-r3c1.png",
+      "thumb": "mecha/heads/t/heads-r3c1.png",
+      "w": 126,
+      "h": 161,
+      "tags": [
+       "male"
+      ],
+      "row": 3,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "heads-r3c2",
+      "file": "mecha/heads/heads-r3c2.png",
+      "thumb": "mecha/heads/t/heads-r3c2.png",
+      "w": 150,
+      "h": 161,
+      "tags": [
+       "male"
+      ],
+      "row": 3,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "heads-r3c3",
+      "file": "mecha/heads/heads-r3c3.png",
+      "thumb": "mecha/heads/t/heads-r3c3.png",
+      "w": 139,
+      "h": 163,
+      "tags": [
+       "male"
+      ],
+      "row": 3,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "heads-r3c4",
+      "file": "mecha/heads/heads-r3c4.png",
+      "thumb": "mecha/heads/t/heads-r3c4.png",
+      "w": 145,
+      "h": 163,
+      "tags": [
+       "male"
+      ],
+      "row": 3,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "heads-r4c1",
+      "file": "mecha/heads/heads-r4c1.png",
+      "thumb": "mecha/heads/t/heads-r4c1.png",
+      "w": 119,
+      "h": 158,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "heads-r4c2",
+      "file": "mecha/heads/heads-r4c2.png",
+      "thumb": "mecha/heads/t/heads-r4c2.png",
+      "w": 130,
+      "h": 166,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "heads-r4c3",
+      "file": "mecha/heads/heads-r4c3.png",
+      "thumb": "mecha/heads/t/heads-r4c3.png",
+      "w": 131,
+      "h": 162,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "heads-r4c4",
+      "file": "mecha/heads/heads-r4c4.png",
+      "thumb": "mecha/heads/t/heads-r4c4.png",
+      "w": 138,
+      "h": 167,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "heads-r5c1",
+      "file": "mecha/heads/heads-r5c1.png",
+      "thumb": "mecha/heads/t/heads-r5c1.png",
+      "w": 127,
+      "h": 159,
+      "tags": [
+       "female"
+      ],
+      "row": 5,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "heads-r5c2",
+      "file": "mecha/heads/heads-r5c2.png",
+      "thumb": "mecha/heads/t/heads-r5c2.png",
+      "w": 124,
+      "h": 167,
+      "tags": [
+       "female"
+      ],
+      "row": 5,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "heads-r5c3",
+      "file": "mecha/heads/heads-r5c3.png",
+      "thumb": "mecha/heads/t/heads-r5c3.png",
+      "w": 136,
+      "h": 158,
+      "tags": [
+       "female"
+      ],
+      "row": 5,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "heads-r5c4",
+      "file": "mecha/heads/heads-r5c4.png",
+      "thumb": "mecha/heads/t/heads-r5c4.png",
+      "w": 128,
+      "h": 162,
+      "tags": [
+       "female"
+      ],
+      "row": 5,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "heads-r6c1",
+      "file": "mecha/heads/heads-r6c1.png",
+      "thumb": "mecha/heads/t/heads-r6c1.png",
+      "w": 130,
+      "h": 160,
+      "tags": [
+       "female"
+      ],
+      "row": 6,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "heads-r6c2",
+      "file": "mecha/heads/heads-r6c2.png",
+      "thumb": "mecha/heads/t/heads-r6c2.png",
+      "w": 120,
+      "h": 157,
+      "tags": [
+       "female"
+      ],
+      "row": 6,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "heads-r6c3",
+      "file": "mecha/heads/heads-r6c3.png",
+      "thumb": "mecha/heads/t/heads-r6c3.png",
+      "w": 126,
+      "h": 165,
+      "tags": [
+       "female"
+      ],
+      "row": 6,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "heads-r6c4",
+      "file": "mecha/heads/heads-r6c4.png",
+      "thumb": "mecha/heads/t/heads-r6c4.png",
+      "w": 124,
+      "h": 161,
       "tags": [
        "female"
       ],
@@ -11562,44 +16320,6 @@
       "tags": [],
       "sample": true
      }
-    ],
-    "heads": [
-     {
-      "id": "sample-heads-front-side-01",
-      "file": "mecha/heads/sample-heads-front-side-01.png",
-      "thumb": "mecha/heads/t/sample-heads-front-side-01.png",
-      "w": 252,
-      "h": 374,
-      "tags": [
-       "front",
-       "side"
-      ],
-      "sample": true
-     },
-     {
-      "id": "sample-heads-front-side-02",
-      "file": "mecha/heads/sample-heads-front-side-02.png",
-      "thumb": "mecha/heads/t/sample-heads-front-side-02.png",
-      "w": 252,
-      "h": 357,
-      "tags": [
-       "front",
-       "side"
-      ],
-      "sample": true
-     },
-     {
-      "id": "sample-heads-front-side-03",
-      "file": "mecha/heads/sample-heads-front-side-03.png",
-      "thumb": "mecha/heads/t/sample-heads-front-side-03.png",
-      "w": 270,
-      "h": 358,
-      "tags": [
-       "front",
-       "side"
-      ],
-      "sample": true
-     }
     ]
    }
   },
@@ -11607,6 +16327,320 @@
    "id": "sports",
    "name": "Sports",
    "cats": {
+    "ears": [
+     {
+      "id": "ears-r1c1",
+      "file": "sports/ears/ears-r1c1.png",
+      "thumb": "sports/ears/t/ears-r1c1.png",
+      "w": 123,
+      "h": 173,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "ears-r1c2",
+      "file": "sports/ears/ears-r1c2.png",
+      "thumb": "sports/ears/t/ears-r1c2.png",
+      "w": 85,
+      "h": 176,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "ears-r1c3",
+      "file": "sports/ears/ears-r1c3.png",
+      "thumb": "sports/ears/t/ears-r1c3.png",
+      "w": 153,
+      "h": 175,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "ears-r1c4",
+      "file": "sports/ears/ears-r1c4.png",
+      "thumb": "sports/ears/t/ears-r1c4.png",
+      "w": 105,
+      "h": 178,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "ears-r2c1",
+      "file": "sports/ears/ears-r2c1.png",
+      "thumb": "sports/ears/t/ears-r2c1.png",
+      "w": 135,
+      "h": 176,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "ears-r2c2",
+      "file": "sports/ears/ears-r2c2.png",
+      "thumb": "sports/ears/t/ears-r2c2.png",
+      "w": 100,
+      "h": 173,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "ears-r2c3",
+      "file": "sports/ears/ears-r2c3.png",
+      "thumb": "sports/ears/t/ears-r2c3.png",
+      "w": 151,
+      "h": 179,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "ears-r2c4",
+      "file": "sports/ears/ears-r2c4.png",
+      "thumb": "sports/ears/t/ears-r2c4.png",
+      "w": 120,
+      "h": 176,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "ears-r3c1",
+      "file": "sports/ears/ears-r3c1.png",
+      "thumb": "sports/ears/t/ears-r3c1.png",
+      "w": 143,
+      "h": 165,
+      "tags": [
+       "male"
+      ],
+      "row": 3,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "ears-r3c2",
+      "file": "sports/ears/ears-r3c2.png",
+      "thumb": "sports/ears/t/ears-r3c2.png",
+      "w": 85,
+      "h": 156,
+      "tags": [
+       "male"
+      ],
+      "row": 3,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "ears-r3c3",
+      "file": "sports/ears/ears-r3c3.png",
+      "thumb": "sports/ears/t/ears-r3c3.png",
+      "w": 147,
+      "h": 164,
+      "tags": [
+       "male"
+      ],
+      "row": 3,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "ears-r3c4",
+      "file": "sports/ears/ears-r3c4.png",
+      "thumb": "sports/ears/t/ears-r3c4.png",
+      "w": 97,
+      "h": 159,
+      "tags": [
+       "male"
+      ],
+      "row": 3,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "ears-r4c1",
+      "file": "sports/ears/ears-r4c1.png",
+      "thumb": "sports/ears/t/ears-r4c1.png",
+      "w": 111,
+      "h": 148,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "ears-r4c2",
+      "file": "sports/ears/ears-r4c2.png",
+      "thumb": "sports/ears/t/ears-r4c2.png",
+      "w": 74,
+      "h": 148,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "ears-r4c3",
+      "file": "sports/ears/ears-r4c3.png",
+      "thumb": "sports/ears/t/ears-r4c3.png",
+      "w": 120,
+      "h": 148,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "ears-r4c4",
+      "file": "sports/ears/ears-r4c4.png",
+      "thumb": "sports/ears/t/ears-r4c4.png",
+      "w": 81,
+      "h": 150,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "ears-r5c1",
+      "file": "sports/ears/ears-r5c1.png",
+      "thumb": "sports/ears/t/ears-r5c1.png",
+      "w": 118,
+      "h": 151,
+      "tags": [
+       "female"
+      ],
+      "row": 5,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "ears-r5c2",
+      "file": "sports/ears/ears-r5c2.png",
+      "thumb": "sports/ears/t/ears-r5c2.png",
+      "w": 80,
+      "h": 145,
+      "tags": [
+       "female"
+      ],
+      "row": 5,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "ears-r5c3",
+      "file": "sports/ears/ears-r5c3.png",
+      "thumb": "sports/ears/t/ears-r5c3.png",
+      "w": 119,
+      "h": 148,
+      "tags": [
+       "female"
+      ],
+      "row": 5,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "ears-r5c4",
+      "file": "sports/ears/ears-r5c4.png",
+      "thumb": "sports/ears/t/ears-r5c4.png",
+      "w": 77,
+      "h": 147,
+      "tags": [
+       "female"
+      ],
+      "row": 5,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "ears-r6c1",
+      "file": "sports/ears/ears-r6c1.png",
+      "thumb": "sports/ears/t/ears-r6c1.png",
+      "w": 114,
+      "h": 147,
+      "tags": [
+       "female"
+      ],
+      "row": 6,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "ears-r6c2",
+      "file": "sports/ears/ears-r6c2.png",
+      "thumb": "sports/ears/t/ears-r6c2.png",
+      "w": 70,
+      "h": 145,
+      "tags": [
+       "female"
+      ],
+      "row": 6,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "ears-r6c3",
+      "file": "sports/ears/ears-r6c3.png",
+      "thumb": "sports/ears/t/ears-r6c3.png",
+      "w": 119,
+      "h": 150,
+      "tags": [
+       "female"
+      ],
+      "row": 6,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "ears-r6c4",
+      "file": "sports/ears/ears-r6c4.png",
+      "thumb": "sports/ears/t/ears-r6c4.png",
+      "w": 79,
+      "h": 147,
+      "tags": [
+       "female"
+      ],
+      "row": 6,
+      "col": 4,
+      "pair": false
+     }
+    ],
     "eyes": [
      {
       "id": "eyes-r1c1",
@@ -12279,6 +17313,320 @@
       "thumb": "sports/hands/t/hands-r6c4.png",
       "w": 241,
       "h": 102,
+      "tags": [
+       "female"
+      ],
+      "row": 6,
+      "col": 4,
+      "pair": false
+     }
+    ],
+    "heads": [
+     {
+      "id": "heads-r1c1",
+      "file": "sports/heads/heads-r1c1.png",
+      "thumb": "sports/heads/t/heads-r1c1.png",
+      "w": 140,
+      "h": 165,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "heads-r1c2",
+      "file": "sports/heads/heads-r1c2.png",
+      "thumb": "sports/heads/t/heads-r1c2.png",
+      "w": 126,
+      "h": 164,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "heads-r1c3",
+      "file": "sports/heads/heads-r1c3.png",
+      "thumb": "sports/heads/t/heads-r1c3.png",
+      "w": 138,
+      "h": 163,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "heads-r1c4",
+      "file": "sports/heads/heads-r1c4.png",
+      "thumb": "sports/heads/t/heads-r1c4.png",
+      "w": 137,
+      "h": 163,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "heads-r2c1",
+      "file": "sports/heads/heads-r2c1.png",
+      "thumb": "sports/heads/t/heads-r2c1.png",
+      "w": 131,
+      "h": 172,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "heads-r2c2",
+      "file": "sports/heads/heads-r2c2.png",
+      "thumb": "sports/heads/t/heads-r2c2.png",
+      "w": 125,
+      "h": 167,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "heads-r2c3",
+      "file": "sports/heads/heads-r2c3.png",
+      "thumb": "sports/heads/t/heads-r2c3.png",
+      "w": 158,
+      "h": 167,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "heads-r2c4",
+      "file": "sports/heads/heads-r2c4.png",
+      "thumb": "sports/heads/t/heads-r2c4.png",
+      "w": 144,
+      "h": 172,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "heads-r3c1",
+      "file": "sports/heads/heads-r3c1.png",
+      "thumb": "sports/heads/t/heads-r3c1.png",
+      "w": 112,
+      "h": 171,
+      "tags": [
+       "male"
+      ],
+      "row": 3,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "heads-r3c2",
+      "file": "sports/heads/heads-r3c2.png",
+      "thumb": "sports/heads/t/heads-r3c2.png",
+      "w": 122,
+      "h": 167,
+      "tags": [
+       "male"
+      ],
+      "row": 3,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "heads-r3c3",
+      "file": "sports/heads/heads-r3c3.png",
+      "thumb": "sports/heads/t/heads-r3c3.png",
+      "w": 142,
+      "h": 165,
+      "tags": [
+       "male"
+      ],
+      "row": 3,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "heads-r3c4",
+      "file": "sports/heads/heads-r3c4.png",
+      "thumb": "sports/heads/t/heads-r3c4.png",
+      "w": 155,
+      "h": 169,
+      "tags": [
+       "male"
+      ],
+      "row": 3,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "heads-r4c1",
+      "file": "sports/heads/heads-r4c1.png",
+      "thumb": "sports/heads/t/heads-r4c1.png",
+      "w": 121,
+      "h": 170,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "heads-r4c2",
+      "file": "sports/heads/heads-r4c2.png",
+      "thumb": "sports/heads/t/heads-r4c2.png",
+      "w": 127,
+      "h": 170,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "heads-r4c3",
+      "file": "sports/heads/heads-r4c3.png",
+      "thumb": "sports/heads/t/heads-r4c3.png",
+      "w": 133,
+      "h": 172,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "heads-r4c4",
+      "file": "sports/heads/heads-r4c4.png",
+      "thumb": "sports/heads/t/heads-r4c4.png",
+      "w": 123,
+      "h": 169,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "heads-r5c1",
+      "file": "sports/heads/heads-r5c1.png",
+      "thumb": "sports/heads/t/heads-r5c1.png",
+      "w": 118,
+      "h": 173,
+      "tags": [
+       "female"
+      ],
+      "row": 5,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "heads-r5c2",
+      "file": "sports/heads/heads-r5c2.png",
+      "thumb": "sports/heads/t/heads-r5c2.png",
+      "w": 127,
+      "h": 172,
+      "tags": [
+       "female"
+      ],
+      "row": 5,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "heads-r5c3",
+      "file": "sports/heads/heads-r5c3.png",
+      "thumb": "sports/heads/t/heads-r5c3.png",
+      "w": 144,
+      "h": 179,
+      "tags": [
+       "female"
+      ],
+      "row": 5,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "heads-r5c4",
+      "file": "sports/heads/heads-r5c4.png",
+      "thumb": "sports/heads/t/heads-r5c4.png",
+      "w": 136,
+      "h": 175,
+      "tags": [
+       "female"
+      ],
+      "row": 5,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "heads-r6c1",
+      "file": "sports/heads/heads-r6c1.png",
+      "thumb": "sports/heads/t/heads-r6c1.png",
+      "w": 135,
+      "h": 177,
+      "tags": [
+       "female"
+      ],
+      "row": 6,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "heads-r6c2",
+      "file": "sports/heads/heads-r6c2.png",
+      "thumb": "sports/heads/t/heads-r6c2.png",
+      "w": 126,
+      "h": 173,
+      "tags": [
+       "female"
+      ],
+      "row": 6,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "heads-r6c3",
+      "file": "sports/heads/heads-r6c3.png",
+      "thumb": "sports/heads/t/heads-r6c3.png",
+      "w": 116,
+      "h": 173,
+      "tags": [
+       "female"
+      ],
+      "row": 6,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "heads-r6c4",
+      "file": "sports/heads/heads-r6c4.png",
+      "thumb": "sports/heads/t/heads-r6c4.png",
+      "w": 137,
+      "h": 173,
       "tags": [
        "female"
       ],
@@ -13012,44 +18360,6 @@
       "tags": [],
       "sample": true
      }
-    ],
-    "heads": [
-     {
-      "id": "sample-heads-front-side-01",
-      "file": "sports/heads/sample-heads-front-side-01.png",
-      "thumb": "sports/heads/t/sample-heads-front-side-01.png",
-      "w": 252,
-      "h": 374,
-      "tags": [
-       "front",
-       "side"
-      ],
-      "sample": true
-     },
-     {
-      "id": "sample-heads-front-side-02",
-      "file": "sports/heads/sample-heads-front-side-02.png",
-      "thumb": "sports/heads/t/sample-heads-front-side-02.png",
-      "w": 252,
-      "h": 357,
-      "tags": [
-       "front",
-       "side"
-      ],
-      "sample": true
-     },
-     {
-      "id": "sample-heads-front-side-03",
-      "file": "sports/heads/sample-heads-front-side-03.png",
-      "thumb": "sports/heads/t/sample-heads-front-side-03.png",
-      "w": 270,
-      "h": 358,
-      "tags": [
-       "front",
-       "side"
-      ],
-      "sample": true
-     }
     ]
    }
   },
@@ -13057,6 +18367,320 @@
    "id": "gag",
    "name": "Gag & Yonkoma",
    "cats": {
+    "ears": [
+     {
+      "id": "ears-r1c1",
+      "file": "gag/ears/ears-r1c1.png",
+      "thumb": "gag/ears/t/ears-r1c1.png",
+      "w": 143,
+      "h": 181,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "ears-r1c2",
+      "file": "gag/ears/ears-r1c2.png",
+      "thumb": "gag/ears/t/ears-r1c2.png",
+      "w": 130,
+      "h": 185,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "ears-r1c3",
+      "file": "gag/ears/ears-r1c3.png",
+      "thumb": "gag/ears/t/ears-r1c3.png",
+      "w": 150,
+      "h": 184,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "ears-r1c4",
+      "file": "gag/ears/ears-r1c4.png",
+      "thumb": "gag/ears/t/ears-r1c4.png",
+      "w": 109,
+      "h": 186,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "ears-r2c1",
+      "file": "gag/ears/ears-r2c1.png",
+      "thumb": "gag/ears/t/ears-r2c1.png",
+      "w": 145,
+      "h": 188,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "ears-r2c2",
+      "file": "gag/ears/ears-r2c2.png",
+      "thumb": "gag/ears/t/ears-r2c2.png",
+      "w": 133,
+      "h": 189,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "ears-r2c3",
+      "file": "gag/ears/ears-r2c3.png",
+      "thumb": "gag/ears/t/ears-r2c3.png",
+      "w": 145,
+      "h": 187,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "ears-r2c4",
+      "file": "gag/ears/ears-r2c4.png",
+      "thumb": "gag/ears/t/ears-r2c4.png",
+      "w": 120,
+      "h": 189,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "ears-r3c1",
+      "file": "gag/ears/ears-r3c1.png",
+      "thumb": "gag/ears/t/ears-r3c1.png",
+      "w": 144,
+      "h": 174,
+      "tags": [
+       "male"
+      ],
+      "row": 3,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "ears-r3c2",
+      "file": "gag/ears/ears-r3c2.png",
+      "thumb": "gag/ears/t/ears-r3c2.png",
+      "w": 115,
+      "h": 175,
+      "tags": [
+       "male"
+      ],
+      "row": 3,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "ears-r3c3",
+      "file": "gag/ears/ears-r3c3.png",
+      "thumb": "gag/ears/t/ears-r3c3.png",
+      "w": 158,
+      "h": 171,
+      "tags": [
+       "male"
+      ],
+      "row": 3,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "ears-r3c4",
+      "file": "gag/ears/ears-r3c4.png",
+      "thumb": "gag/ears/t/ears-r3c4.png",
+      "w": 146,
+      "h": 175,
+      "tags": [
+       "male"
+      ],
+      "row": 3,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "ears-r4c1",
+      "file": "gag/ears/ears-r4c1.png",
+      "thumb": "gag/ears/t/ears-r4c1.png",
+      "w": 126,
+      "h": 163,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "ears-r4c2",
+      "file": "gag/ears/ears-r4c2.png",
+      "thumb": "gag/ears/t/ears-r4c2.png",
+      "w": 102,
+      "h": 167,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "ears-r4c3",
+      "file": "gag/ears/ears-r4c3.png",
+      "thumb": "gag/ears/t/ears-r4c3.png",
+      "w": 116,
+      "h": 150,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "ears-r4c4",
+      "file": "gag/ears/ears-r4c4.png",
+      "thumb": "gag/ears/t/ears-r4c4.png",
+      "w": 101,
+      "h": 163,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "ears-r5c1",
+      "file": "gag/ears/ears-r5c1.png",
+      "thumb": "gag/ears/t/ears-r5c1.png",
+      "w": 117,
+      "h": 154,
+      "tags": [
+       "female"
+      ],
+      "row": 5,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "ears-r5c2",
+      "file": "gag/ears/ears-r5c2.png",
+      "thumb": "gag/ears/t/ears-r5c2.png",
+      "w": 119,
+      "h": 148,
+      "tags": [
+       "female"
+      ],
+      "row": 5,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "ears-r5c3",
+      "file": "gag/ears/ears-r5c3.png",
+      "thumb": "gag/ears/t/ears-r5c3.png",
+      "w": 110,
+      "h": 154,
+      "tags": [
+       "female"
+      ],
+      "row": 5,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "ears-r5c4",
+      "file": "gag/ears/ears-r5c4.png",
+      "thumb": "gag/ears/t/ears-r5c4.png",
+      "w": 87,
+      "h": 155,
+      "tags": [
+       "female"
+      ],
+      "row": 5,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "ears-r6c1",
+      "file": "gag/ears/ears-r6c1.png",
+      "thumb": "gag/ears/t/ears-r6c1.png",
+      "w": 130,
+      "h": 155,
+      "tags": [
+       "female"
+      ],
+      "row": 6,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "ears-r6c2",
+      "file": "gag/ears/ears-r6c2.png",
+      "thumb": "gag/ears/t/ears-r6c2.png",
+      "w": 131,
+      "h": 152,
+      "tags": [
+       "female"
+      ],
+      "row": 6,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "ears-r6c3",
+      "file": "gag/ears/ears-r6c3.png",
+      "thumb": "gag/ears/t/ears-r6c3.png",
+      "w": 117,
+      "h": 157,
+      "tags": [
+       "female"
+      ],
+      "row": 6,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "ears-r6c4",
+      "file": "gag/ears/ears-r6c4.png",
+      "thumb": "gag/ears/t/ears-r6c4.png",
+      "w": 99,
+      "h": 157,
+      "tags": [
+       "female"
+      ],
+      "row": 6,
+      "col": 4,
+      "pair": false
+     }
+    ],
     "eyes": [
      {
       "id": "eyes-r1c1",
@@ -13729,6 +19353,320 @@
       "thumb": "gag/hands/t/hands-r6c4.png",
       "w": 219,
       "h": 112,
+      "tags": [
+       "female"
+      ],
+      "row": 6,
+      "col": 4,
+      "pair": false
+     }
+    ],
+    "heads": [
+     {
+      "id": "heads-r1c1",
+      "file": "gag/heads/heads-r1c1.png",
+      "thumb": "gag/heads/t/heads-r1c1.png",
+      "w": 168,
+      "h": 182,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "heads-r1c2",
+      "file": "gag/heads/heads-r1c2.png",
+      "thumb": "gag/heads/t/heads-r1c2.png",
+      "w": 170,
+      "h": 177,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "heads-r1c3",
+      "file": "gag/heads/heads-r1c3.png",
+      "thumb": "gag/heads/t/heads-r1c3.png",
+      "w": 176,
+      "h": 177,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "heads-r1c4",
+      "file": "gag/heads/heads-r1c4.png",
+      "thumb": "gag/heads/t/heads-r1c4.png",
+      "w": 180,
+      "h": 181,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "heads-r2c1",
+      "file": "gag/heads/heads-r2c1.png",
+      "thumb": "gag/heads/t/heads-r2c1.png",
+      "w": 157,
+      "h": 170,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "heads-r2c2",
+      "file": "gag/heads/heads-r2c2.png",
+      "thumb": "gag/heads/t/heads-r2c2.png",
+      "w": 164,
+      "h": 167,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "heads-r2c3",
+      "file": "gag/heads/heads-r2c3.png",
+      "thumb": "gag/heads/t/heads-r2c3.png",
+      "w": 169,
+      "h": 167,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "heads-r2c4",
+      "file": "gag/heads/heads-r2c4.png",
+      "thumb": "gag/heads/t/heads-r2c4.png",
+      "w": 147,
+      "h": 174,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "heads-r3c1",
+      "file": "gag/heads/heads-r3c1.png",
+      "thumb": "gag/heads/t/heads-r3c1.png",
+      "w": 171,
+      "h": 160,
+      "tags": [
+       "male"
+      ],
+      "row": 3,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "heads-r3c2",
+      "file": "gag/heads/heads-r3c2.png",
+      "thumb": "gag/heads/t/heads-r3c2.png",
+      "w": 167,
+      "h": 159,
+      "tags": [
+       "male"
+      ],
+      "row": 3,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "heads-r3c3",
+      "file": "gag/heads/heads-r3c3.png",
+      "thumb": "gag/heads/t/heads-r3c3.png",
+      "w": 170,
+      "h": 159,
+      "tags": [
+       "male"
+      ],
+      "row": 3,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "heads-r3c4",
+      "file": "gag/heads/heads-r3c4.png",
+      "thumb": "gag/heads/t/heads-r3c4.png",
+      "w": 170,
+      "h": 161,
+      "tags": [
+       "male"
+      ],
+      "row": 3,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "heads-r4c1",
+      "file": "gag/heads/heads-r4c1.png",
+      "thumb": "gag/heads/t/heads-r4c1.png",
+      "w": 160,
+      "h": 168,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "heads-r4c2",
+      "file": "gag/heads/heads-r4c2.png",
+      "thumb": "gag/heads/t/heads-r4c2.png",
+      "w": 153,
+      "h": 168,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "heads-r4c3",
+      "file": "gag/heads/heads-r4c3.png",
+      "thumb": "gag/heads/t/heads-r4c3.png",
+      "w": 156,
+      "h": 167,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "heads-r4c4",
+      "file": "gag/heads/heads-r4c4.png",
+      "thumb": "gag/heads/t/heads-r4c4.png",
+      "w": 172,
+      "h": 165,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "heads-r5c1",
+      "file": "gag/heads/heads-r5c1.png",
+      "thumb": "gag/heads/t/heads-r5c1.png",
+      "w": 160,
+      "h": 169,
+      "tags": [
+       "female"
+      ],
+      "row": 5,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "heads-r5c2",
+      "file": "gag/heads/heads-r5c2.png",
+      "thumb": "gag/heads/t/heads-r5c2.png",
+      "w": 158,
+      "h": 166,
+      "tags": [
+       "female"
+      ],
+      "row": 5,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "heads-r5c3",
+      "file": "gag/heads/heads-r5c3.png",
+      "thumb": "gag/heads/t/heads-r5c3.png",
+      "w": 160,
+      "h": 167,
+      "tags": [
+       "female"
+      ],
+      "row": 5,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "heads-r5c4",
+      "file": "gag/heads/heads-r5c4.png",
+      "thumb": "gag/heads/t/heads-r5c4.png",
+      "w": 175,
+      "h": 168,
+      "tags": [
+       "female"
+      ],
+      "row": 5,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "heads-r6c1",
+      "file": "gag/heads/heads-r6c1.png",
+      "thumb": "gag/heads/t/heads-r6c1.png",
+      "w": 174,
+      "h": 159,
+      "tags": [
+       "female"
+      ],
+      "row": 6,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "heads-r6c2",
+      "file": "gag/heads/heads-r6c2.png",
+      "thumb": "gag/heads/t/heads-r6c2.png",
+      "w": 166,
+      "h": 158,
+      "tags": [
+       "female"
+      ],
+      "row": 6,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "heads-r6c3",
+      "file": "gag/heads/heads-r6c3.png",
+      "thumb": "gag/heads/t/heads-r6c3.png",
+      "w": 157,
+      "h": 156,
+      "tags": [
+       "female"
+      ],
+      "row": 6,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "heads-r6c4",
+      "file": "gag/heads/heads-r6c4.png",
+      "thumb": "gag/heads/t/heads-r6c4.png",
+      "w": 147,
+      "h": 157,
       "tags": [
        "female"
       ],
@@ -14462,44 +20400,6 @@
       "tags": [],
       "sample": true
      }
-    ],
-    "heads": [
-     {
-      "id": "sample-heads-front-side-01",
-      "file": "gag/heads/sample-heads-front-side-01.png",
-      "thumb": "gag/heads/t/sample-heads-front-side-01.png",
-      "w": 252,
-      "h": 374,
-      "tags": [
-       "front",
-       "side"
-      ],
-      "sample": true
-     },
-     {
-      "id": "sample-heads-front-side-02",
-      "file": "gag/heads/sample-heads-front-side-02.png",
-      "thumb": "gag/heads/t/sample-heads-front-side-02.png",
-      "w": 252,
-      "h": 357,
-      "tags": [
-       "front",
-       "side"
-      ],
-      "sample": true
-     },
-     {
-      "id": "sample-heads-front-side-03",
-      "file": "gag/heads/sample-heads-front-side-03.png",
-      "thumb": "gag/heads/t/sample-heads-front-side-03.png",
-      "w": 270,
-      "h": 357,
-      "tags": [
-       "front",
-       "side"
-      ],
-      "sample": true
-     }
     ]
    }
   },
@@ -14507,6 +20407,320 @@
    "id": "chibi",
    "name": "Chibi & Kodomo",
    "cats": {
+    "ears": [
+     {
+      "id": "ears-r1c1",
+      "file": "chibi/ears/ears-r1c1.png",
+      "thumb": "chibi/ears/t/ears-r1c1.png",
+      "w": 141,
+      "h": 175,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "ears-r1c2",
+      "file": "chibi/ears/ears-r1c2.png",
+      "thumb": "chibi/ears/t/ears-r1c2.png",
+      "w": 103,
+      "h": 175,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "ears-r1c3",
+      "file": "chibi/ears/ears-r1c3.png",
+      "thumb": "chibi/ears/t/ears-r1c3.png",
+      "w": 150,
+      "h": 178,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "ears-r1c4",
+      "file": "chibi/ears/ears-r1c4.png",
+      "thumb": "chibi/ears/t/ears-r1c4.png",
+      "w": 101,
+      "h": 177,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "ears-r2c1",
+      "file": "chibi/ears/ears-r2c1.png",
+      "thumb": "chibi/ears/t/ears-r2c1.png",
+      "w": 135,
+      "h": 166,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "ears-r2c2",
+      "file": "chibi/ears/ears-r2c2.png",
+      "thumb": "chibi/ears/t/ears-r2c2.png",
+      "w": 101,
+      "h": 167,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "ears-r2c3",
+      "file": "chibi/ears/ears-r2c3.png",
+      "thumb": "chibi/ears/t/ears-r2c3.png",
+      "w": 156,
+      "h": 168,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "ears-r2c4",
+      "file": "chibi/ears/ears-r2c4.png",
+      "thumb": "chibi/ears/t/ears-r2c4.png",
+      "w": 107,
+      "h": 167,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "ears-r3c1",
+      "file": "chibi/ears/ears-r3c1.png",
+      "thumb": "chibi/ears/t/ears-r3c1.png",
+      "w": 137,
+      "h": 167,
+      "tags": [
+       "male"
+      ],
+      "row": 3,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "ears-r3c2",
+      "file": "chibi/ears/ears-r3c2.png",
+      "thumb": "chibi/ears/t/ears-r3c2.png",
+      "w": 91,
+      "h": 167,
+      "tags": [
+       "male"
+      ],
+      "row": 3,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "ears-r3c3",
+      "file": "chibi/ears/ears-r3c3.png",
+      "thumb": "chibi/ears/t/ears-r3c3.png",
+      "w": 150,
+      "h": 174,
+      "tags": [
+       "male"
+      ],
+      "row": 3,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "ears-r3c4",
+      "file": "chibi/ears/ears-r3c4.png",
+      "thumb": "chibi/ears/t/ears-r3c4.png",
+      "w": 103,
+      "h": 168,
+      "tags": [
+       "male"
+      ],
+      "row": 3,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "ears-r4c1",
+      "file": "chibi/ears/ears-r4c1.png",
+      "thumb": "chibi/ears/t/ears-r4c1.png",
+      "w": 133,
+      "h": 154,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "ears-r4c2",
+      "file": "chibi/ears/ears-r4c2.png",
+      "thumb": "chibi/ears/t/ears-r4c2.png",
+      "w": 89,
+      "h": 155,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "ears-r4c3",
+      "file": "chibi/ears/ears-r4c3.png",
+      "thumb": "chibi/ears/t/ears-r4c3.png",
+      "w": 140,
+      "h": 153,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "ears-r4c4",
+      "file": "chibi/ears/ears-r4c4.png",
+      "thumb": "chibi/ears/t/ears-r4c4.png",
+      "w": 91,
+      "h": 157,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "ears-r5c1",
+      "file": "chibi/ears/ears-r5c1.png",
+      "thumb": "chibi/ears/t/ears-r5c1.png",
+      "w": 128,
+      "h": 154,
+      "tags": [
+       "female"
+      ],
+      "row": 5,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "ears-r5c2",
+      "file": "chibi/ears/ears-r5c2.png",
+      "thumb": "chibi/ears/t/ears-r5c2.png",
+      "w": 92,
+      "h": 155,
+      "tags": [
+       "female"
+      ],
+      "row": 5,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "ears-r5c3",
+      "file": "chibi/ears/ears-r5c3.png",
+      "thumb": "chibi/ears/t/ears-r5c3.png",
+      "w": 138,
+      "h": 154,
+      "tags": [
+       "female"
+      ],
+      "row": 5,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "ears-r5c4",
+      "file": "chibi/ears/ears-r5c4.png",
+      "thumb": "chibi/ears/t/ears-r5c4.png",
+      "w": 90,
+      "h": 155,
+      "tags": [
+       "female"
+      ],
+      "row": 5,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "ears-r6c1",
+      "file": "chibi/ears/ears-r6c1.png",
+      "thumb": "chibi/ears/t/ears-r6c1.png",
+      "w": 128,
+      "h": 157,
+      "tags": [
+       "female"
+      ],
+      "row": 6,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "ears-r6c2",
+      "file": "chibi/ears/ears-r6c2.png",
+      "thumb": "chibi/ears/t/ears-r6c2.png",
+      "w": 96,
+      "h": 161,
+      "tags": [
+       "female"
+      ],
+      "row": 6,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "ears-r6c3",
+      "file": "chibi/ears/ears-r6c3.png",
+      "thumb": "chibi/ears/t/ears-r6c3.png",
+      "w": 141,
+      "h": 158,
+      "tags": [
+       "female"
+      ],
+      "row": 6,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "ears-r6c4",
+      "file": "chibi/ears/ears-r6c4.png",
+      "thumb": "chibi/ears/t/ears-r6c4.png",
+      "w": 97,
+      "h": 162,
+      "tags": [
+       "female"
+      ],
+      "row": 6,
+      "col": 4,
+      "pair": false
+     }
+    ],
     "eyes": [
      {
       "id": "eyes-r1c1",
@@ -15179,6 +21393,320 @@
       "thumb": "chibi/hands/t/hands-r6c4.png",
       "w": 210,
       "h": 97,
+      "tags": [
+       "female"
+      ],
+      "row": 6,
+      "col": 4,
+      "pair": false
+     }
+    ],
+    "heads": [
+     {
+      "id": "heads-r1c1",
+      "file": "chibi/heads/heads-r1c1.png",
+      "thumb": "chibi/heads/t/heads-r1c1.png",
+      "w": 171,
+      "h": 179,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "heads-r1c2",
+      "file": "chibi/heads/heads-r1c2.png",
+      "thumb": "chibi/heads/t/heads-r1c2.png",
+      "w": 173,
+      "h": 175,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "heads-r1c3",
+      "file": "chibi/heads/heads-r1c3.png",
+      "thumb": "chibi/heads/t/heads-r1c3.png",
+      "w": 163,
+      "h": 180,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "heads-r1c4",
+      "file": "chibi/heads/heads-r1c4.png",
+      "thumb": "chibi/heads/t/heads-r1c4.png",
+      "w": 155,
+      "h": 180,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "heads-r2c1",
+      "file": "chibi/heads/heads-r2c1.png",
+      "thumb": "chibi/heads/t/heads-r2c1.png",
+      "w": 160,
+      "h": 178,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "heads-r2c2",
+      "file": "chibi/heads/heads-r2c2.png",
+      "thumb": "chibi/heads/t/heads-r2c2.png",
+      "w": 159,
+      "h": 177,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "heads-r2c3",
+      "file": "chibi/heads/heads-r2c3.png",
+      "thumb": "chibi/heads/t/heads-r2c3.png",
+      "w": 156,
+      "h": 177,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "heads-r2c4",
+      "file": "chibi/heads/heads-r2c4.png",
+      "thumb": "chibi/heads/t/heads-r2c4.png",
+      "w": 158,
+      "h": 176,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "heads-r3c1",
+      "file": "chibi/heads/heads-r3c1.png",
+      "thumb": "chibi/heads/t/heads-r3c1.png",
+      "w": 172,
+      "h": 158,
+      "tags": [
+       "male"
+      ],
+      "row": 3,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "heads-r3c2",
+      "file": "chibi/heads/heads-r3c2.png",
+      "thumb": "chibi/heads/t/heads-r3c2.png",
+      "w": 166,
+      "h": 161,
+      "tags": [
+       "male"
+      ],
+      "row": 3,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "heads-r3c3",
+      "file": "chibi/heads/heads-r3c3.png",
+      "thumb": "chibi/heads/t/heads-r3c3.png",
+      "w": 175,
+      "h": 161,
+      "tags": [
+       "male"
+      ],
+      "row": 3,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "heads-r3c4",
+      "file": "chibi/heads/heads-r3c4.png",
+      "thumb": "chibi/heads/t/heads-r3c4.png",
+      "w": 153,
+      "h": 165,
+      "tags": [
+       "male"
+      ],
+      "row": 3,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "heads-r4c1",
+      "file": "chibi/heads/heads-r4c1.png",
+      "thumb": "chibi/heads/t/heads-r4c1.png",
+      "w": 168,
+      "h": 173,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "heads-r4c2",
+      "file": "chibi/heads/heads-r4c2.png",
+      "thumb": "chibi/heads/t/heads-r4c2.png",
+      "w": 176,
+      "h": 170,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "heads-r4c3",
+      "file": "chibi/heads/heads-r4c3.png",
+      "thumb": "chibi/heads/t/heads-r4c3.png",
+      "w": 160,
+      "h": 174,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "heads-r4c4",
+      "file": "chibi/heads/heads-r4c4.png",
+      "thumb": "chibi/heads/t/heads-r4c4.png",
+      "w": 173,
+      "h": 172,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "heads-r5c1",
+      "file": "chibi/heads/heads-r5c1.png",
+      "thumb": "chibi/heads/t/heads-r5c1.png",
+      "w": 161,
+      "h": 171,
+      "tags": [
+       "female"
+      ],
+      "row": 5,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "heads-r5c2",
+      "file": "chibi/heads/heads-r5c2.png",
+      "thumb": "chibi/heads/t/heads-r5c2.png",
+      "w": 162,
+      "h": 173,
+      "tags": [
+       "female"
+      ],
+      "row": 5,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "heads-r5c3",
+      "file": "chibi/heads/heads-r5c3.png",
+      "thumb": "chibi/heads/t/heads-r5c3.png",
+      "w": 159,
+      "h": 171,
+      "tags": [
+       "female"
+      ],
+      "row": 5,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "heads-r5c4",
+      "file": "chibi/heads/heads-r5c4.png",
+      "thumb": "chibi/heads/t/heads-r5c4.png",
+      "w": 158,
+      "h": 171,
+      "tags": [
+       "female"
+      ],
+      "row": 5,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "heads-r6c1",
+      "file": "chibi/heads/heads-r6c1.png",
+      "thumb": "chibi/heads/t/heads-r6c1.png",
+      "w": 165,
+      "h": 167,
+      "tags": [
+       "female"
+      ],
+      "row": 6,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "heads-r6c2",
+      "file": "chibi/heads/heads-r6c2.png",
+      "thumb": "chibi/heads/t/heads-r6c2.png",
+      "w": 147,
+      "h": 167,
+      "tags": [
+       "female"
+      ],
+      "row": 6,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "heads-r6c3",
+      "file": "chibi/heads/heads-r6c3.png",
+      "thumb": "chibi/heads/t/heads-r6c3.png",
+      "w": 194,
+      "h": 166,
+      "tags": [
+       "female"
+      ],
+      "row": 6,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "heads-r6c4",
+      "file": "chibi/heads/heads-r6c4.png",
+      "thumb": "chibi/heads/t/heads-r6c4.png",
+      "w": 162,
+      "h": 170,
       "tags": [
        "female"
       ],
@@ -15912,44 +22440,6 @@
       "tags": [],
       "sample": true
      }
-    ],
-    "heads": [
-     {
-      "id": "sample-heads-front-side-01",
-      "file": "chibi/heads/sample-heads-front-side-01.png",
-      "thumb": "chibi/heads/t/sample-heads-front-side-01.png",
-      "w": 252,
-      "h": 374,
-      "tags": [
-       "front",
-       "side"
-      ],
-      "sample": true
-     },
-     {
-      "id": "sample-heads-front-side-02",
-      "file": "chibi/heads/sample-heads-front-side-02.png",
-      "thumb": "chibi/heads/t/sample-heads-front-side-02.png",
-      "w": 252,
-      "h": 357,
-      "tags": [
-       "front",
-       "side"
-      ],
-      "sample": true
-     },
-     {
-      "id": "sample-heads-front-side-03",
-      "file": "chibi/heads/sample-heads-front-side-03.png",
-      "thumb": "chibi/heads/t/sample-heads-front-side-03.png",
-      "w": 270,
-      "h": 358,
-      "tags": [
-       "front",
-       "side"
-      ],
-      "sample": true
-     }
     ]
    }
   },
@@ -15957,6 +22447,320 @@
    "id": "webtoon",
    "name": "Webtoon Clean",
    "cats": {
+    "ears": [
+     {
+      "id": "ears-r1c1",
+      "file": "webtoon/ears/ears-r1c1.png",
+      "thumb": "webtoon/ears/t/ears-r1c1.png",
+      "w": 116,
+      "h": 181,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "ears-r1c2",
+      "file": "webtoon/ears/ears-r1c2.png",
+      "thumb": "webtoon/ears/t/ears-r1c2.png",
+      "w": 78,
+      "h": 179,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "ears-r1c3",
+      "file": "webtoon/ears/ears-r1c3.png",
+      "thumb": "webtoon/ears/t/ears-r1c3.png",
+      "w": 130,
+      "h": 179,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "ears-r1c4",
+      "file": "webtoon/ears/ears-r1c4.png",
+      "thumb": "webtoon/ears/t/ears-r1c4.png",
+      "w": 99,
+      "h": 179,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "ears-r2c1",
+      "file": "webtoon/ears/ears-r2c1.png",
+      "thumb": "webtoon/ears/t/ears-r2c1.png",
+      "w": 126,
+      "h": 163,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "ears-r2c2",
+      "file": "webtoon/ears/ears-r2c2.png",
+      "thumb": "webtoon/ears/t/ears-r2c2.png",
+      "w": 74,
+      "h": 162,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "ears-r2c3",
+      "file": "webtoon/ears/ears-r2c3.png",
+      "thumb": "webtoon/ears/t/ears-r2c3.png",
+      "w": 121,
+      "h": 170,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "ears-r2c4",
+      "file": "webtoon/ears/ears-r2c4.png",
+      "thumb": "webtoon/ears/t/ears-r2c4.png",
+      "w": 88,
+      "h": 163,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "ears-r3c1",
+      "file": "webtoon/ears/ears-r3c1.png",
+      "thumb": "webtoon/ears/t/ears-r3c1.png",
+      "w": 119,
+      "h": 163,
+      "tags": [
+       "male"
+      ],
+      "row": 3,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "ears-r3c2",
+      "file": "webtoon/ears/ears-r3c2.png",
+      "thumb": "webtoon/ears/t/ears-r3c2.png",
+      "w": 75,
+      "h": 158,
+      "tags": [
+       "male"
+      ],
+      "row": 3,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "ears-r3c3",
+      "file": "webtoon/ears/ears-r3c3.png",
+      "thumb": "webtoon/ears/t/ears-r3c3.png",
+      "w": 123,
+      "h": 161,
+      "tags": [
+       "male"
+      ],
+      "row": 3,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "ears-r3c4",
+      "file": "webtoon/ears/ears-r3c4.png",
+      "thumb": "webtoon/ears/t/ears-r3c4.png",
+      "w": 91,
+      "h": 164,
+      "tags": [
+       "male"
+      ],
+      "row": 3,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "ears-r4c1",
+      "file": "webtoon/ears/ears-r4c1.png",
+      "thumb": "webtoon/ears/t/ears-r4c1.png",
+      "w": 102,
+      "h": 147,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "ears-r4c2",
+      "file": "webtoon/ears/ears-r4c2.png",
+      "thumb": "webtoon/ears/t/ears-r4c2.png",
+      "w": 73,
+      "h": 149,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "ears-r4c3",
+      "file": "webtoon/ears/ears-r4c3.png",
+      "thumb": "webtoon/ears/t/ears-r4c3.png",
+      "w": 114,
+      "h": 145,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "ears-r4c4",
+      "file": "webtoon/ears/ears-r4c4.png",
+      "thumb": "webtoon/ears/t/ears-r4c4.png",
+      "w": 76,
+      "h": 148,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "ears-r5c1",
+      "file": "webtoon/ears/ears-r5c1.png",
+      "thumb": "webtoon/ears/t/ears-r5c1.png",
+      "w": 108,
+      "h": 137,
+      "tags": [
+       "female"
+      ],
+      "row": 5,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "ears-r5c2",
+      "file": "webtoon/ears/ears-r5c2.png",
+      "thumb": "webtoon/ears/t/ears-r5c2.png",
+      "w": 69,
+      "h": 137,
+      "tags": [
+       "female"
+      ],
+      "row": 5,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "ears-r5c3",
+      "file": "webtoon/ears/ears-r5c3.png",
+      "thumb": "webtoon/ears/t/ears-r5c3.png",
+      "w": 114,
+      "h": 142,
+      "tags": [
+       "female"
+      ],
+      "row": 5,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "ears-r5c4",
+      "file": "webtoon/ears/ears-r5c4.png",
+      "thumb": "webtoon/ears/t/ears-r5c4.png",
+      "w": 76,
+      "h": 137,
+      "tags": [
+       "female"
+      ],
+      "row": 5,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "ears-r6c1",
+      "file": "webtoon/ears/ears-r6c1.png",
+      "thumb": "webtoon/ears/t/ears-r6c1.png",
+      "w": 112,
+      "h": 147,
+      "tags": [
+       "female"
+      ],
+      "row": 6,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "ears-r6c2",
+      "file": "webtoon/ears/ears-r6c2.png",
+      "thumb": "webtoon/ears/t/ears-r6c2.png",
+      "w": 69,
+      "h": 144,
+      "tags": [
+       "female"
+      ],
+      "row": 6,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "ears-r6c3",
+      "file": "webtoon/ears/ears-r6c3.png",
+      "thumb": "webtoon/ears/t/ears-r6c3.png",
+      "w": 114,
+      "h": 140,
+      "tags": [
+       "female"
+      ],
+      "row": 6,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "ears-r6c4",
+      "file": "webtoon/ears/ears-r6c4.png",
+      "thumb": "webtoon/ears/t/ears-r6c4.png",
+      "w": 75,
+      "h": 145,
+      "tags": [
+       "female"
+      ],
+      "row": 6,
+      "col": 4,
+      "pair": false
+     }
+    ],
     "eyes": [
      {
       "id": "eyes-r1c1",
@@ -16629,6 +23433,320 @@
       "thumb": "webtoon/hands/t/hands-r6c4.png",
       "w": 171,
       "h": 113,
+      "tags": [
+       "female"
+      ],
+      "row": 6,
+      "col": 4,
+      "pair": false
+     }
+    ],
+    "heads": [
+     {
+      "id": "heads-r1c1",
+      "file": "webtoon/heads/heads-r1c1.png",
+      "thumb": "webtoon/heads/t/heads-r1c1.png",
+      "w": 113,
+      "h": 158,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "heads-r1c2",
+      "file": "webtoon/heads/heads-r1c2.png",
+      "thumb": "webtoon/heads/t/heads-r1c2.png",
+      "w": 120,
+      "h": 157,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "heads-r1c3",
+      "file": "webtoon/heads/heads-r1c3.png",
+      "thumb": "webtoon/heads/t/heads-r1c3.png",
+      "w": 130,
+      "h": 156,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "heads-r1c4",
+      "file": "webtoon/heads/heads-r1c4.png",
+      "thumb": "webtoon/heads/t/heads-r1c4.png",
+      "w": 115,
+      "h": 158,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "heads-r2c1",
+      "file": "webtoon/heads/heads-r2c1.png",
+      "thumb": "webtoon/heads/t/heads-r2c1.png",
+      "w": 114,
+      "h": 155,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "heads-r2c2",
+      "file": "webtoon/heads/heads-r2c2.png",
+      "thumb": "webtoon/heads/t/heads-r2c2.png",
+      "w": 118,
+      "h": 157,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "heads-r2c3",
+      "file": "webtoon/heads/heads-r2c3.png",
+      "thumb": "webtoon/heads/t/heads-r2c3.png",
+      "w": 122,
+      "h": 160,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "heads-r2c4",
+      "file": "webtoon/heads/heads-r2c4.png",
+      "thumb": "webtoon/heads/t/heads-r2c4.png",
+      "w": 116,
+      "h": 159,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "heads-r3c1",
+      "file": "webtoon/heads/heads-r3c1.png",
+      "thumb": "webtoon/heads/t/heads-r3c1.png",
+      "w": 124,
+      "h": 157,
+      "tags": [
+       "male"
+      ],
+      "row": 3,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "heads-r3c2",
+      "file": "webtoon/heads/heads-r3c2.png",
+      "thumb": "webtoon/heads/t/heads-r3c2.png",
+      "w": 132,
+      "h": 160,
+      "tags": [
+       "male"
+      ],
+      "row": 3,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "heads-r3c3",
+      "file": "webtoon/heads/heads-r3c3.png",
+      "thumb": "webtoon/heads/t/heads-r3c3.png",
+      "w": 138,
+      "h": 158,
+      "tags": [
+       "male"
+      ],
+      "row": 3,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "heads-r3c4",
+      "file": "webtoon/heads/heads-r3c4.png",
+      "thumb": "webtoon/heads/t/heads-r3c4.png",
+      "w": 127,
+      "h": 157,
+      "tags": [
+       "male"
+      ],
+      "row": 3,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "heads-r4c1",
+      "file": "webtoon/heads/heads-r4c1.png",
+      "thumb": "webtoon/heads/t/heads-r4c1.png",
+      "w": 119,
+      "h": 159,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "heads-r4c2",
+      "file": "webtoon/heads/heads-r4c2.png",
+      "thumb": "webtoon/heads/t/heads-r4c2.png",
+      "w": 117,
+      "h": 156,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "heads-r4c3",
+      "file": "webtoon/heads/heads-r4c3.png",
+      "thumb": "webtoon/heads/t/heads-r4c3.png",
+      "w": 125,
+      "h": 156,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "heads-r4c4",
+      "file": "webtoon/heads/heads-r4c4.png",
+      "thumb": "webtoon/heads/t/heads-r4c4.png",
+      "w": 116,
+      "h": 158,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "heads-r5c1",
+      "file": "webtoon/heads/heads-r5c1.png",
+      "thumb": "webtoon/heads/t/heads-r5c1.png",
+      "w": 125,
+      "h": 160,
+      "tags": [
+       "female"
+      ],
+      "row": 5,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "heads-r5c2",
+      "file": "webtoon/heads/heads-r5c2.png",
+      "thumb": "webtoon/heads/t/heads-r5c2.png",
+      "w": 122,
+      "h": 160,
+      "tags": [
+       "female"
+      ],
+      "row": 5,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "heads-r5c3",
+      "file": "webtoon/heads/heads-r5c3.png",
+      "thumb": "webtoon/heads/t/heads-r5c3.png",
+      "w": 124,
+      "h": 158,
+      "tags": [
+       "female"
+      ],
+      "row": 5,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "heads-r5c4",
+      "file": "webtoon/heads/heads-r5c4.png",
+      "thumb": "webtoon/heads/t/heads-r5c4.png",
+      "w": 121,
+      "h": 160,
+      "tags": [
+       "female"
+      ],
+      "row": 5,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "heads-r6c1",
+      "file": "webtoon/heads/heads-r6c1.png",
+      "thumb": "webtoon/heads/t/heads-r6c1.png",
+      "w": 117,
+      "h": 156,
+      "tags": [
+       "female"
+      ],
+      "row": 6,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "heads-r6c2",
+      "file": "webtoon/heads/heads-r6c2.png",
+      "thumb": "webtoon/heads/t/heads-r6c2.png",
+      "w": 116,
+      "h": 155,
+      "tags": [
+       "female"
+      ],
+      "row": 6,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "heads-r6c3",
+      "file": "webtoon/heads/heads-r6c3.png",
+      "thumb": "webtoon/heads/t/heads-r6c3.png",
+      "w": 128,
+      "h": 154,
+      "tags": [
+       "female"
+      ],
+      "row": 6,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "heads-r6c4",
+      "file": "webtoon/heads/heads-r6c4.png",
+      "thumb": "webtoon/heads/t/heads-r6c4.png",
+      "w": 116,
+      "h": 154,
       "tags": [
        "female"
       ],
@@ -17360,44 +24478,6 @@
       "w": 177,
       "h": 31,
       "tags": [],
-      "sample": true
-     }
-    ],
-    "heads": [
-     {
-      "id": "sample-heads-front-side-01",
-      "file": "webtoon/heads/sample-heads-front-side-01.png",
-      "thumb": "webtoon/heads/t/sample-heads-front-side-01.png",
-      "w": 252,
-      "h": 375,
-      "tags": [
-       "front",
-       "side"
-      ],
-      "sample": true
-     },
-     {
-      "id": "sample-heads-front-side-02",
-      "file": "webtoon/heads/sample-heads-front-side-02.png",
-      "thumb": "webtoon/heads/t/sample-heads-front-side-02.png",
-      "w": 252,
-      "h": 356,
-      "tags": [
-       "front",
-       "side"
-      ],
-      "sample": true
-     },
-     {
-      "id": "sample-heads-front-side-03",
-      "file": "webtoon/heads/sample-heads-front-side-03.png",
-      "thumb": "webtoon/heads/t/sample-heads-front-side-03.png",
-      "w": 270,
-      "h": 357,
-      "tags": [
-       "front",
-       "side"
-      ],
       "sample": true
      }
     ]
