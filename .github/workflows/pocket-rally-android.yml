@@ -1,0 +1,68 @@
+# Builds Pocket Rally Android app (PocketRally.apk) from pocket-rally/.
+# Every successful build is published to the GitHub Release "pocket-rally-apk"
+# (the newest build replaces the APK there), so it downloads straight to a phone at
+# https://github.com/morrfish/passionspathways/releases/download/pocket-rally-apk/PocketRally.apk
+# It is signed with pocket-rally/mobile/debug.keystore (a test key, not a store key)
+# so each new build installs over the last one and keeps stars, drivers and paint.
+name: Pocket Rally Android
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, 'claude/confident-newton-qbo3za']
+    paths:
+      - 'pocket-rally/**'
+      - '.github/workflows/pocket-rally-android.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: pocket-rally-android-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Make the Android project
+        working-directory: pocket-rally/mobile
+        run: |
+          npm ci --no-audit --no-fund
+          node copy-app.js
+          npx cap add android
+          npx --yes @capacitor/assets@4.0.0 generate --android --iconBackgroundColor '#050505' --splashBackgroundColor '#050505'
+          npx cap sync android
+          G=android/app/build.gradle
+          sed -i "s/versionCode [0-9]*/versionCode $((1000 + ${{ github.run_number }}))/; s/versionName \"[^\"]*\"/versionName \"1.0.${{ github.run_number }}\"/" $G
+          sed -i '0,/^android {/s//android {\n    signingConfigs {\n        debug {\n            storeFile file("..\/..\/debug.keystore")\n            storePassword "android"\n            keyAlias "androiddebugkey"\n            keyPassword "android"\n        }\n    }/' $G
+          grep -n "versionCode\|versionName\|storeFile\|screenOrientation" $G android/app/src/main/AndroidManifest.xml
+      - name: Build the APK
+        working-directory: pocket-rally/mobile/android
+        run: |
+          chmod +x gradlew
+          # Maven Central sometimes answers 429 (too many requests): wait and try again
+          for i in 1 2 3 4; do ./gradlew assembleDebug --no-daemon && break; [ $i = 4 ] && exit 1; echo "retrying in $((i*45))s"; sleep $((i*45)); done
+          mv app/build/outputs/apk/debug/app-debug.apk ../PocketRally.apk
+          "$(ls -d $ANDROID_HOME/build-tools/* | tail -1)/apksigner" verify --print-certs ../PocketRally.apk | tee certs.txt
+          # a phone refuses an update signed with a different key, so stop if the key ever changes
+          grep -qi "20c61734c4cdd4af266ff2d3e9639435c0ff8dfdea2fcdb8afbcaa8580178356" certs.txt || { echo "::error::APK is not signed with the committed debug.keystore"; exit 1; }
+      - name: Publish to the pocket-rally-apk release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          notes="Newest Pocket Rally build (#${{ github.run_number }}) from ${GITHUB_REF_NAME} at ${GITHUB_SHA::7}. Download PocketRally.apk below and open it on your Android phone to install or update."
+          if gh release view pocket-rally-apk >/dev/null 2>&1; then
+            gh release edit pocket-rally-apk --title "Pocket Rally (Android) build ${{ github.run_number }}" --notes "$notes" --latest=false
+          else
+            gh release create pocket-rally-apk --target "$GITHUB_SHA" --title "Pocket Rally (Android) build ${{ github.run_number }}" --notes "$notes" --latest=false
+          fi
+          gh release upload pocket-rally-apk pocket-rally/mobile/PocketRally.apk --clobber

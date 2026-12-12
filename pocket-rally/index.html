@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Pocket Rally: Tiny Car, Big World</title>
+<meta name="theme-color" content="#2e6b2a">
+<meta name="description" content="Pocket Rally: Tiny Car, Big World. Drive Pip the mouse's tiny toy buggy through eight giant places (garden, bamboo jungle, hollow log, kitchen, bathroom, toy room, garage and playground) across 32 tracks.">
+<style>
+:root{--leaf:#2e6b2a;--leaf2:#4f9a2e;--sun:#ffcf33;--tomato:#e8442e;--cream:#fff6e2;--soil:#4a2f1d;--font:'Trebuchet MS','Arial Rounded MT Bold','Segoe UI',system-ui,sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#1d3a1b;color:var(--cream);font-family:var(--font);user-select:none;-webkit-user-select:none;touch-action:none;-webkit-tap-highlight-color:transparent}
+#game{position:fixed;inset:0}
+#game canvas{display:block;width:100%;height:100%}
+button{font:inherit;cursor:pointer;color:inherit;border:0}
+.hide{display:none!important}
+.screen{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;text-align:center;padding:20px;z-index:20;overflow:auto}
+.screen>*:first-child{margin-top:auto}.screen>*:last-child{margin-bottom:auto}
+.dim{background:rgba(20,40,18,.72);backdrop-filter:blur(3px)}
+h1{margin:0;font-size:clamp(46px,10vw,104px);line-height:.9;font-weight:900;letter-spacing:1px;color:var(--sun);text-shadow:0 5px 0 #b5520f,0 9px 0 #5a2a08,0 14px 26px rgba(0,0,0,.45);transform:rotate(-3deg)}
+h1 span{display:block;font-size:.36em;color:#fff;text-shadow:0 3px 0 var(--leaf),0 6px 14px rgba(0,0,0,.4);margin-top:10px;letter-spacing:3px}
+h2{margin:0 0 10px;font-size:clamp(28px,5.5vw,48px);color:var(--sun);text-shadow:0 4px 0 #8a3d0b,0 8px 16px rgba(0,0,0,.4)}
+.btn{display:inline-block;background:linear-gradient(#ffd84d,#f2a516);color:#4a2306;font-weight:900;font-size:22px;padding:14px 34px;border-radius:40px;box-shadow:0 6px 0 #a5620c,0 10px 18px rgba(0,0,0,.35);margin:8px;min-width:200px;transition:transform .08s}
+.btn:active{transform:translateY(4px);box-shadow:0 2px 0 #a5620c}
+.btn.green{background:linear-gradient(#8fe060,#4f9a2e);color:#0f2a0b;box-shadow:0 6px 0 #2a5c18,0 10px 18px rgba(0,0,0,.35)}
+.btn.small{font-size:16px;padding:9px 20px;min-width:0}
+.row{display:flex;flex-wrap:wrap;justify-content:center;gap:4px}
+.tag{opacity:.85;font-size:15px;max-width:520px;margin:14px auto 6px;line-height:1.4}
+#levels{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;width:min(760px,100%);margin:6px 0 14px}
+.lv{position:relative;background:linear-gradient(160deg,#7a4b2a,#4a2f1d);border:4px solid #a9805a;border-radius:18px;padding:12px 8px 10px;color:#fff;box-shadow:0 6px 0 #2c1a0e;text-align:center}
+.lv .num{font-size:34px;font-weight:900;color:var(--sun);text-shadow:0 3px 0 #6b3008}
+.lv .nm{font-size:14px;font-weight:700;min-height:34px;display:flex;align-items:center;justify-content:center}
+.lv .st{font-size:20px;letter-spacing:2px;color:#5c4632}
+.lv .st b{color:var(--sun);font-weight:400}
+.lv .bt{font-size:12px;opacity:.75}
+.world{grid-column:1/-1;text-align:left;font-size:24px;font-weight:900;color:var(--sun);text-shadow:0 3px 0 #6b3008;margin-top:10px;padding-left:4px}
+.world span{font-size:28px}
+.world small{display:block;font-size:14px;color:#fff;opacity:.85;text-shadow:none;font-weight:700}
+.world.locked{color:#bbb}
+.lv.locked{filter:grayscale(1) brightness(.6);cursor:not-allowed}
+.lv.locked::after{content:'🔒';position:absolute;top:6px;right:8px;font-size:20px}
+#hud{position:fixed;left:0;right:0;top:0;z-index:10;pointer-events:none;padding:calc(10px + env(safe-area-inset-top)) 14px 0;display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.pill{background:rgba(25,45,20,.62);border:2px solid rgba(255,255,255,.25);border-radius:20px;padding:6px 14px;font-weight:900;font-size:20px;text-shadow:0 2px 0 rgba(0,0,0,.4);white-space:nowrap}
+.pill small{font-size:12px;opacity:.8;font-weight:700;display:block;text-align:left}
+#hudMid{flex:1;max-width:420px;text-align:center}
+#lvName{font-weight:900;font-size:16px;text-shadow:0 2px 3px rgba(0,0,0,.6)}
+#prog{height:12px;border-radius:8px;background:rgba(0,0,0,.35);border:2px solid rgba(255,255,255,.3);margin-top:5px;overflow:hidden;position:relative}
+#progFill{height:100%;width:0;background:linear-gradient(90deg,#8fe060,#ffcf33)}
+#pauseBtn{pointer-events:auto;font-size:20px;width:44px;height:44px;border-radius:50%;background:rgba(25,45,20,.62);border:2px solid rgba(255,255,255,.3)}
+#big{position:fixed;left:0;right:0;top:34%;text-align:center;z-index:11;pointer-events:none;font-size:clamp(60px,16vw,150px);font-weight:900;color:var(--sun);text-shadow:0 6px 0 #a5520f,0 12px 30px rgba(0,0,0,.5);transition:transform .2s,opacity .3s}
+#toast{position:fixed;left:0;right:0;top:22%;text-align:center;z-index:11;pointer-events:none;font-size:26px;font-weight:900;color:#fff;text-shadow:0 3px 0 var(--leaf),0 4px 12px rgba(0,0,0,.6);opacity:0;transition:opacity .3s}
+#touch{position:fixed;left:0;right:0;bottom:0;z-index:12;display:flex;justify-content:space-between;align-items:flex-end;padding:0 16px calc(18px + env(safe-area-inset-bottom));pointer-events:none}
+.tb{pointer-events:auto;width:92px;height:92px;border-radius:50%;background:rgba(255,255,255,.2);border:3px solid rgba(255,255,255,.55);font-size:40px;color:#fff;display:flex;align-items:center;justify-content:center;text-shadow:0 2px 4px rgba(0,0,0,.5)}
+.tb.on{background:rgba(255,207,51,.55)}
+#tBrake{width:72px;height:72px;font-size:22px;font-weight:900}
+.tgroup{display:flex;gap:14px;align-items:flex-end}
+#fade{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:15;transition:opacity .18s}
+.res{background:rgba(25,45,20,.75);border:3px solid rgba(255,255,255,.25);border-radius:22px;padding:14px 26px;margin:8px auto;min-width:260px}
+.res div{font-size:20px;margin:6px 0;font-weight:700}
+.stars{font-size:56px;letter-spacing:6px;color:#3c2c1e;text-shadow:0 3px 0 rgba(0,0,0,.3)}
+.stars b{color:var(--sun);font-weight:400;display:inline-block;animation:pop .5s backwards}
+.stars b:nth-child(2){animation-delay:.25s}.stars b:nth-child(3){animation-delay:.5s}
+@keyframes pop{0%{transform:scale(0) rotate(-40deg)}70%{transform:scale(1.3)}100%{transform:scale(1)}}
+.goal{font-size:14px!important;opacity:.85;font-weight:400!important}
+#paints,#drivers{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:10px;justify-content:flex-start;max-width:100%;margin:6px auto 10px;padding:4px 6px 8px;-webkit-overflow-scrolling:touch;touch-action:pan-x}
+#garage{justify-content:flex-end}
+#garage>*:first-child{margin-top:0}
+.garageBox{margin-top:auto;margin-bottom:0!important;width:min(760px,100%);background:rgba(20,40,18,.82);border-radius:22px;padding:12px 10px 4px}
+.logoH{transform:none;text-shadow:none;line-height:0}
+#logo{width:auto;height:auto;max-width:min(92vw,640px);max-height:52vh;border-radius:26px;border:4px solid rgba(255,255,255,.85);box-shadow:0 10px 0 rgba(0,0,0,.35),0 18px 40px rgba(0,0,0,.5);animation:logoIn .7s cubic-bezier(.3,1.6,.5,1) backwards}
+@keyframes logoIn{0%{transform:scale(.6) rotate(-6deg);opacity:0}100%{transform:none;opacity:1}}
+.tabs{display:flex;gap:6px;justify-content:center;margin:2px 0 8px}
+.tabs button{background:rgba(0,0,0,.3);color:#fff;font-weight:900;font-size:15px;padding:8px 14px;border-radius:20px;border:3px solid transparent}
+.tabs button.on{border-color:var(--sun);background:rgba(255,207,51,.25)}
+.bank{font-size:22px;font-weight:900;color:var(--sun);text-shadow:0 2px 0 #6b3008;margin-bottom:6px}
+#ups{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:10px;padding:4px 6px 8px;-webkit-overflow-scrolling:touch;touch-action:pan-x}
+.up{flex:0 0 auto;width:132px;padding:8px 6px;border-radius:14px;background:rgba(0,0,0,.25);color:#fff;font-size:13px;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:3px}
+.up .ic{font-size:30px;line-height:36px}
+.up .nm{font-size:15px;font-weight:900}
+.up .pips{letter-spacing:2px;font-size:13px;color:rgba(255,255,255,.3)}
+.up .pips b{color:var(--sun);font-weight:400}
+.up .fx{font-size:11px;opacity:.8;font-weight:400;min-height:28px}
+.up button{background:linear-gradient(#ffd84d,#f2a516);color:#4a2306;font-weight:900;font-size:14px;padding:6px 10px;border-radius:16px;box-shadow:0 3px 0 #a5620c;width:100%}
+.up button:disabled{filter:grayscale(1);opacity:.55;cursor:not-allowed}
+.up.max button{background:linear-gradient(#8fe060,#4f9a2e);color:#0f2a0b;box-shadow:0 3px 0 #2a5c18}
+@media (max-height:520px){#logo{max-height:46vh}#title .tag{display:none}}
+.earn{font-size:16px!important;color:var(--sun)}
+.gsub{font-weight:900;font-size:16px;text-align:left;padding-left:8px;color:#fff}
+.paint{flex:0 0 auto}
+.paint i.emo{background:rgba(255,255,255,.18);font-style:normal;font-size:30px;line-height:42px;text-align:center}
+.paint small{opacity:.75;font-weight:400}
+.paint{width:96px;padding:8px 4px;border-radius:14px;background:rgba(0,0,0,.25);border:3px solid transparent;color:#fff;font-size:13px;font-weight:700}
+.paint i{display:block;width:46px;height:46px;border-radius:50%;margin:0 auto 6px;border:3px solid #fff;box-shadow:0 3px 0 rgba(0,0,0,.35)}
+.paint.sel{border-color:var(--sun);background:rgba(255,207,51,.2)}
+.paint.locked{opacity:.45}
+.help{font-size:15px;line-height:1.6;opacity:.9;max-width:520px}
+.help b{color:var(--sun)}
+#starTotal{font-weight:900;color:var(--sun);font-size:18px;margin-bottom:6px}
+#muteBtn{position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:25;width:44px;height:44px;border-radius:50%;background:rgba(0,0,0,.35);font-size:20px}
+.back{position:fixed;left:12px;top:calc(12px + env(safe-area-inset-top));z-index:25}
+#select,#how{padding-top:80px}
+body.playing #muteBtn{display:none}
+</style>
+</head>
+<body>
+<div id="game"></div>
+
+<div id="hud" class="hide">
+  <div class="pill"><small>TIME</small><span id="hTime">0.0</span></div>
+  <div id="hudMid"><div id="lvName"></div><div id="prog"><div id="progFill"></div></div></div>
+  <div class="pill"><small>COINS</small>🪙 <span id="hSeeds">0/0</span></div>
+  <button id="pauseBtn" title="Pause (P)">❚❚</button>
+</div>
+<div id="big"></div>
+<div id="toast"></div>
+<div id="fade"></div>
+<div id="touch" class="hide">
+  <div class="tgroup"><button class="tb" id="tLeft">◀</button></div>
+  <div class="tgroup"><button class="tb" id="tBrake">STOP</button><button class="tb" id="tRight">▶</button></div>
+</div>
+
+<div id="title" class="screen">
+  <h1 class="logoH"><img id="logo" src="img/logo.jpg" alt="Pocket Rally"></h1>
+  <p class="tag">Pip the mouse and friends have tiny toy buggies and a great big world to race through: the garden, a bamboo jungle, a hollow log, the kitchen, the bathroom, the toy room, the garage and the playground. Jump the gaps, bounce, dodge and grab every gold coin!</p>
+  <div class="row"><button class="btn" id="bPlay">▶ PLAY</button></div>
+  <div class="row"><button class="btn green small" id="bGarage">🏁 Garage</button><button class="btn green small" id="bHow">❓ How to Play</button></div>
+</div>
+
+<div id="select" class="screen dim hide">
+  <button class="btn small back" data-go="title">◀ Back</button>
+  <h2>Pick a Track</h2>
+  <div id="starTotal"></div>
+  <div id="levels"></div>
+</div>
+
+<div id="garage" class="screen hide" style="padding-bottom:calc(64px + env(safe-area-inset-bottom))">
+  <button class="btn small back" data-go="title">◀ Back</button>
+  <div class="garageBox">
+    <h2>Garage</h2>
+    <div class="tabs"><button data-tab="tDrivers" class="on">🐭 Drivers</button><button data-tab="tPaint">🎨 Paint</button><button data-tab="tUp">🔧 Upgrades</button></div>
+    <div id="tDrivers" class="tab">
+      <div id="drivers" class="pickRow"></div>
+      <p class="tag">Earn stars on the tracks to unlock more drivers.</p>
+    </div>
+    <div id="tPaint" class="tab hide">
+      <div id="paints" class="pickRow"></div>
+      <p class="tag">Earn stars on the tracks to unlock more paint.</p>
+    </div>
+    <div id="tUp" class="tab hide">
+      <div class="bank">🪙 <b id="bank">0</b> coins</div>
+      <div id="ups"></div>
+      <p class="tag">Every coin you grab on a track goes in your bank, plus a bonus for each new star.</p>
+    </div>
+  </div>
+</div>
+
+<div id="how" class="screen dim hide">
+  <button class="btn small back" data-go="title">◀ Back</button>
+  <h2>How to Play</h2>
+  <div class="help">
+    Your buggy drives itself. You just <b>steer</b>!<br>
+    <b>Keyboard:</b> ← → or A D to steer, ↓ / S / Space to slow down, P to pause.<br>
+    <b>Phone or tablet:</b> hold ◀ ▶ to steer, STOP to slow down.<br>
+    <b>Controller:</b> left stick to steer, A or trigger to slow down.<br><br>
+    🟨 <b>Yellow pads</b> launch you over gaps. Line up straight before you hit them!<br>
+    🟦 <b>Blue arrows</b> give you a speed boost.<br>
+    🪴 <b>Bouncy things</b> (flower pots, jelly, sponges, drums, tires, trampolines) bounce you along. Steer in the air to land on the next one.<br>
+    🍎 Big objects, 🐌 crawling critters and 💦 sprayers or fans will knock you around.<br>
+    🟫 Sticky puddles slow you down. 🚩 Flags save your spot if you fall.<br><br>
+    🪙 Coins you grab go in your bank. Spend them in the <b>Garage → Upgrades</b> on a faster engine, grippy tires, a turbo, a tough bumper or a coin magnet.<br>
+    🔓 Get 3 stars in a world to open the next one.<br>
+    ⭐ Finish = 1 star &nbsp; ⭐ Most of the coins = 1 star &nbsp; ⭐ Beat the time = 1 star
+  </div>
+</div>
+
+<div id="pause" class="screen dim hide">
+  <h2>Paused</h2>
+  <button class="btn" id="bResume">▶ Keep Going</button>
+  <button class="btn green small" id="bRestart">↻ Restart</button>
+  <button class="btn green small" id="bQuit">☰ Tracks</button>
+</div>
+
+<div id="results" class="screen dim hide">
+  <h2 id="rTitle">Finished!</h2>
+  <div class="stars" id="rStars"></div>
+  <div class="res">
+    <div>⏱ <span id="rTime"></span></div>
+    <div>🪙 <span id="rSeeds"></span></div>
+    <div class="earn" id="rEarn"></div>
+    <div class="goal" id="rGoal"></div>
+  </div>
+  <div class="row"><button class="btn" id="bNext">Next Track ▶</button></div>
+  <div class="row"><button class="btn green small" id="bRetry">↻ Try Again</button><button class="btn green small" id="bTracks">☰ Tracks</button></div>
+</div>
+
+<button id="muteBtn" title="Sound on/off">🔊</button>
+
+<script src="js/three.min.js"></script>
+<script src="js/worlds.js?v=5"></script>
+<script src="js/levels.js?v=5"></script>
+<script src="js/game.js?v=5"></script>
+</body>
+</html>
