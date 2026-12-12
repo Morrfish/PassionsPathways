@@ -3,9 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Pocket Rally: Garden Grand Prix</title>
+<title>Pocket Rally: Tiny Car, Big World</title>
 <meta name="theme-color" content="#2e6b2a">
-<meta name="description" content="Pocket Rally: Garden Grand Prix. Drive Pip the mouse's tiny toy buggy along raised garden beds, jump the gaps, bounce across flower pots and dodge giant vegetables, snails and sprinklers across eight levels.">
+<meta name="description" content="Pocket Rally: Tiny Car, Big World. Drive Pip the mouse's tiny toy buggy through eight giant places (garden, bamboo jungle, hollow log, kitchen, bathroom, toy room, garage and playground) across 32 tracks.">
 <style>
 :root{--leaf:#2e6b2a;--leaf2:#4f9a2e;--sun:#ffcf33;--tomato:#e8442e;--cream:#fff6e2;--soil:#4a2f1d;--font:'Trebuchet MS','Arial Rounded MT Bold','Segoe UI',system-ui,sans-serif}
 *{box-sizing:border-box}
@@ -33,6 +33,10 @@ h2{margin:0 0 10px;font-size:clamp(28px,5.5vw,48px);color:var(--sun);text-shadow
 .lv .st{font-size:20px;letter-spacing:2px;color:#5c4632}
 .lv .st b{color:var(--sun);font-weight:400}
 .lv .bt{font-size:12px;opacity:.75}
+.world{grid-column:1/-1;text-align:left;font-size:24px;font-weight:900;color:var(--sun);text-shadow:0 3px 0 #6b3008;margin-top:10px;padding-left:4px}
+.world span{font-size:28px}
+.world small{display:block;font-size:14px;color:#fff;opacity:.85;text-shadow:none;font-weight:700}
+.world.locked{color:#bbb}
 .lv.locked{filter:grayscale(1) brightness(.6);cursor:not-allowed}
 .lv.locked::after{content:'🔒';position:absolute;top:6px;right:8px;font-size:20px}
 #hud{position:fixed;left:0;right:0;top:0;z-index:10;pointer-events:none;padding:calc(10px + env(safe-area-inset-top)) 14px 0;display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
@@ -78,7 +82,7 @@ body.playing #muteBtn{display:none}
 <div id="hud" class="hide">
   <div class="pill"><small>TIME</small><span id="hTime">0.0</span></div>
   <div id="hudMid"><div id="lvName"></div><div id="prog"><div id="progFill"></div></div></div>
-  <div class="pill"><small>SEEDS</small>🌻 <span id="hSeeds">0/0</span></div>
+  <div class="pill"><small>COINS</small>🪙 <span id="hSeeds">0/0</span></div>
   <button id="pauseBtn" title="Pause (P)">❚❚</button>
 </div>
 <div id="big"></div>
@@ -90,8 +94,8 @@ body.playing #muteBtn{display:none}
 </div>
 
 <div id="title" class="screen">
-  <h1>POCKET RALLY<span>GARDEN GRAND PRIX</span></h1>
-  <p class="tag">Pip the mouse has a tiny toy buggy and a whole garden to race through. Jump the gaps, bounce across the flower pots and grab every golden seed!</p>
+  <h1>POCKET RALLY<span>TINY CAR, BIG WORLD</span></h1>
+  <p class="tag">Pip the mouse has a tiny toy buggy and a great big world to race through: the garden, a bamboo jungle, a hollow log, the kitchen, the bathroom, the toy room, the garage and the playground. Jump the gaps, bounce, dodge and grab every gold coin!</p>
   <div class="row"><button class="btn" id="bPlay">▶ PLAY</button></div>
   <div class="row"><button class="btn green small" id="bGarage">🎨 Paint Shop</button><button class="btn green small" id="bHow">❓ How to Play</button></div>
 </div>
@@ -120,10 +124,11 @@ body.playing #muteBtn{display:none}
     <b>Controller:</b> left stick to steer, A or trigger to slow down.<br><br>
     🟨 <b>Yellow pads</b> launch you over gaps. Line up straight before you hit them!<br>
     🟦 <b>Blue arrows</b> give you a speed boost.<br>
-    🪴 <b>Flower pots</b> are bouncy. Steer in the air to land on the next one.<br>
-    🍅 Giant veggies, 🐌 snails and 💦 sprinklers will knock you around.<br>
-    🟫 Mud slows you down. 🚩 Flags save your spot if you fall.<br><br>
-    ⭐ Finish = 1 star &nbsp; ⭐ Most of the seeds = 1 star &nbsp; ⭐ Beat the time = 1 star
+    🪴 <b>Bouncy things</b> (flower pots, jelly, sponges, drums, tires, trampolines) bounce you along. Steer in the air to land on the next one.<br>
+    🍎 Big objects, 🐌 crawling critters and 💦 sprayers or fans will knock you around.<br>
+    🟫 Sticky puddles slow you down. 🚩 Flags save your spot if you fall.<br><br>
+    🔓 Get 3 stars in a world to open the next one.<br>
+    ⭐ Finish = 1 star &nbsp; ⭐ Most of the coins = 1 star &nbsp; ⭐ Beat the time = 1 star
   </div>
 </div>
 
@@ -149,7 +154,8 @@ body.playing #muteBtn{display:none}
 <button id="muteBtn" title="Sound on/off">🔊</button>
 
 <script src="js/three.min.js"></script>
-<script src="js/levels.js?v=1"></script>
-<script src="js/game.js?v=1"></script>
+<script src="js/worlds.js?v=2"></script>
+<script src="js/levels.js?v=2"></script>
+<script src="js/game.js?v=2"></script>
 </body>
 </html>
