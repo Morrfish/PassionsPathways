@@ -131,6 +131,16 @@ EYE_GRID = [
 # Nose sheets: 4 across (front, three-quarter, side, wide front) x 6 rows; rows 1-3 male, 4-6 female.
 NOSE_COLS = [['front'], ['three-quarter'], ['side'], ['front', 'wide']]
 
+# Mouth sheets: 4 x 6, the same expression layout in every style; rows 1-3 male, 4-6 female.
+MOUTH_ROWS = [
+    [['neutral', 'calm'], ['smile', 'happy', 'calm'], ['grin', 'happy'], ['laugh', 'happy']],
+    [['shout'], ['surprise', 'shock'], ['sad', 'frown'], ['worried', 'pout']],
+    [['angry', 'fierce'], ['smirk'], ['teeth', 'determined', 'serious'], ['bored', 'neutral']],
+]
+# Hand sheets: 4 x 6, rows 1-3 male, 4-6 female; the first row and the first two of the second
+# row are the same gesture in every style.
+HAND_TAGS = {(0, 0): ['open', 'palm', 'wave'], (0, 1): ['back'], (0, 2): ['fist'], (0, 3): ['relaxed'], (1, 0): ['point'], (1, 1): ['peace']}
+
 def runs(v, minlen):
     r, s0 = [], None
     for i, x in enumerate(list(v) + [False]):
@@ -150,6 +160,44 @@ def grid_cells(img):
         c = [0] + [(rs[i][1] + rs[i + 1][0])//2 for i in range(len(rs) - 1)] + [n]
         return list(zip(c[:-1], c[1:]))
     return cuts(rr, h), cuts(cr, w)
+
+def fit_grid(img, nr, nc):
+    """Force an nr x nc grid: cut where the least ink crosses, near where evenly spaced cuts would fall
+    (for sheets whose drawings reach into the gaps, like long pointing fingers or two-part open mouths)."""
+    a = (np.asarray(img.getchannel('A')) > 128).astype(float)
+    def cuts(prof, n):
+        ink = np.nonzero(prof > 0)[0]
+        if len(ink) < 2: return None
+        lo, hi = int(ink[0]), int(ink[-1]) + 1; step = (hi - lo)/n
+        sm = np.convolve(prof, np.ones(5)/5, 'same')
+        c = [0]
+        for k in range(1, n):
+            e = lo + k*step; w0, w1 = int(e - step*.35), int(e + step*.35) + 1
+            seg = sm[w0:w1]; best = seg.min()
+            cand = np.nonzero(seg <= best + 1e-9)[0] + w0
+            c.append(int(cand[np.argmin(abs(cand - e))]))
+        c.append(len(prof))
+        return list(zip(c[:-1], c[1:]))
+    rows, cols = cuts(a.sum(1), nr), cuts(a.sum(0), nc)
+    return (rows, cols) if rows and cols else None
+
+def own_drawing(cell):
+    """Clear slivers of the neighbouring drawings that reach into a grid cell: keep the big inked
+    shapes (and their soft glow), drop small pieces that only touch the cell's edge."""
+    from scipy import ndimage
+    al = np.asarray(cell.getchannel('A'))
+    solid = ndimage.binary_dilation(al > 128, iterations=3)
+    lab, n = ndimage.label(solid)
+    if n < 2: return cell
+    sizes = ndimage.sum(solid, lab, range(1, n + 1)); big = sizes.max()
+    h, w = al.shape; keep = np.zeros_like(solid)
+    for i in range(1, n + 1):
+        m = lab == i
+        edge = m[0].any() or m[-1].any() or m[:, 0].any() or m[:, -1].any()
+        if sizes[i - 1] >= big*.25 or (not edge and sizes[i - 1] >= big*.01): keep |= m
+    keep = ndimage.binary_dilation(keep, iterations=10)
+    out = np.asarray(cell).copy(); out[..., 3] = np.where(keep, out[..., 3], 0)
+    return Image.fromarray(out, 'RGBA')
 
 def white_frac(img, box):
     a = np.asarray(img.crop(box).convert('RGBA')).astype(int)
@@ -194,6 +242,8 @@ def main():
                     th = piece.copy(); th.thumbnail((o.thumb, o.thumb), Image.LANCZOS); th.save(os.path.join(d, 't', pid + '.png'), optimize=True)
                     lst.append({'id': pid, 'file': f'{sid}/{cat}/{pid}.png', 'thumb': f'{sid}/{cat}/t/{pid}.png', 'w': piece.width, 'h': piece.height, 'tags': t, **({'sample': True} if pid.startswith('sample') else {}), **(extra or {})})
                 grid = None if o.no_grid else grid_cells(img)
+                if not o.no_grid and cat in ('mouths', 'hands') and (not grid or (len(grid[0]), len(grid[1])) != (6, 4)):
+                    grid = fit_grid(img, 6, 4)
                 if grid:
                     rows, cols = grid
                     pair = cat == 'eyes' and len(cols) % 2 == 0
@@ -202,7 +252,7 @@ def main():
                     n = 0
                     for ri, (y0, y1) in enumerate(rows):
                         for ci, (x0, x1) in enumerate(cols):
-                            cell = img.crop((x0, y0, x1, y1))
+                            cell = own_drawing(img.crop((x0, y0, x1, y1)))
                             al = np.asarray(cell.getchannel('A'))
                             ys, xs = np.nonzero(al > 10)
                             if len(xs) < 50 or (al > 128).sum() < 40: continue
@@ -216,6 +266,10 @@ def main():
                                 if wf < .004 and 'closed' not in t: t.append('closed')
                             if cat == 'noses' and len(rows) == 6 and len(cols) == 4:
                                 t += [x for x in NOSE_COLS[ci] if x not in t] + ['male' if ri < 3 else 'female']
+                            if cat == 'mouths' and len(rows) == 6 and len(cols) == 4:
+                                t += [x for x in MOUTH_ROWS[ri % 3][ci] if x not in t] + ['male' if ri < 3 else 'female']
+                            if cat == 'hands' and len(rows) == 6 and len(cols) == 4:
+                                t += [x for x in HAND_TAGS.get((ri % 3, ci), []) if x not in t] + ['male' if ri < 3 else 'female']
                             pid = f'{base}-r{ri + 1}c{ci + 1}'
                             save(piece, pid, t, {'row': ri + 1, 'col': ci + 1, 'pair': pair})
                             n += 1

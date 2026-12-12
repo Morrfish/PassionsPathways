@@ -38,13 +38,14 @@ async function prepareParts(S){
   const names = new Set([...S.cast.map(c => c.name), ...S.pages.flatMap(pg => pg.panels.flatMap(p => (p.lines || []).filter(l => l.who).map(l => titleCase(l.who))))]);
   for (const n of names){
     const look = castLook(style, n, genderOf(S, n));
-    look.eyes = realOnly(look.eyes); look.noses = realOnly(look.noses);
+    look.eyes = realOnly(look.eyes); look.noses = realOnly(look.noses); look.mouths = realOnly(look.mouths);
     looks.set(n.toLowerCase(), look);
   }
   // the parts any mood or angle of these looks can use
   const want = new Set();
   for (const look of looks.values()){
-    for (const m of [''].concat(MOODS.map(x => x[0]))){ const e = realOnly(moodPart(look, 'eyes', m)); if (e) want.add(e); }
+    for (const m of [''].concat(MOODS.map(x => x[0]))) for (const c of ['eyes', 'mouths']){ const e = realOnly(moodPart(look, c, m)); if (e) want.add(e); }
+    const sh = realOnly(moodPart(look, 'mouths', '', ['shout'])); if (sh) want.add(sh);
     for (const f of [0, .4, 1]){ const n = realOnly(noseFor(look, f)); if (n) want.add(n); }
   }
   await Promise.all([...want].map(async it => { try { imgs.set(it.src, await loadImage(it.src)); } catch {} }));
@@ -57,7 +58,7 @@ function bluePart(img){
   const c = makeCanvas(img.naturalWidth || img.width, img.naturalHeight || img.height), g = c.getContext('2d');
   g.drawImage(img, 0, 0);
   const d = g.getImageData(0, 0, c.width, c.height), a = d.data;
-  for (let i = 0; i < a.length; i += 4){ const L = (a[i]*.3 + a[i + 1]*.59 + a[i + 2]*.11)/255; a[i] = 61; a[i + 1] = 139; a[i + 2] = 242; a[i + 3] = a[i + 3]*Math.min(1, (1 - L)*1.25); }
+  for (let i = 0; i < a.length; i += 4){ const L = (a[i]*.3 + a[i + 1]*.59 + a[i + 2]*.11)/255; a[i] = 61; a[i + 1] = 139; a[i + 2] = 242; a[i + 3] = a[i + 3]*Math.min(1, Math.max(0, (1 - L) - .08)*2.4); }
   g.putImageData(d, 0, 0); blueCache.set(img, c); return c;
 }
 function drawPartImg(g, PP, it, cx, cy, w, flip = false, squash = 1){
@@ -288,7 +289,8 @@ function drawFace(g, x, y, size, o){
     const q = Math.abs(turn) > .3, dx = (flip ? -1 : 1)*(q ? 6 : 0)*s;
     drawPartImg(g, o.parts, eyeP, x + dx, ey, size*.58, flip, q ? .82 : 1);
     drawPartImg(g, o.parts, realOnly(noseFor(look, turn)), x + dx*1.6, y + 22*s, size*.09, flip);
-    stamp(g, mouth, x + (flip ? -1 : 1)*(q ? 6 : 0)*s, y + 40*s, size*.17, BLUE);
+    const mouthP = realOnly(o.shout ? moodPart(look, 'mouths', '', ['shout']) : moodPart(look, 'mouths', o.mood || ''));
+    if (!drawPartImg(g, o.parts, mouthP, x + dx*1.4, y + 40*s, size*.26, flip, q ? .85 : 1)) stamp(g, mouth, x + (flip ? -1 : 1)*(q ? 6 : 0)*s, y + 40*s, size*.17, BLUE);
     return;
   }
   const ew = size*(/Chibi|Shojo/.test(eyeT) ? .36 : .3), sh = Math.abs(turn) > .3 ? -4 : 0;
@@ -481,7 +483,7 @@ export async function buildPages(S, W, H){
     });
     for (const l of doc.layers) l.dirty = true;
     doc.script = {panels: panels.map(p => ({rect: p.rect, desc: p.desc})), partStyle: PP?.style || null,
-      looks: PP ? Object.fromEntries([...PP.looks].map(([k, v]) => [k, {gender: v.gender, eyes: v.eyes?.id, noses: v.noses?.id}])) : null};
+      looks: PP ? Object.fromEntries([...PP.looks].map(([k, v]) => [k, {gender: v.gender, eyes: v.eyes?.id, noses: v.noses?.id, mouths: v.mouths?.id}])) : null};
     docs.push(doc);
   });
   return docs;
