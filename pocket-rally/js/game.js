@@ -68,7 +68,8 @@
   const texRep = (t, x, y) => { const c = t.clone(); c.needsUpdate = true; c.repeat.set(x, y); return c; };
 
   /* ---------- renderer ---------- */
-  const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+  const ICON = QS.has('icon');
+  const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance', alpha: ICON, preserveDrawingBuffer: ICON });
   const DPR = Math.min(window.devicePixelRatio || 1, 2);
   renderer.setPixelRatio(DPR);
   if ('outputColorSpace' in renderer) renderer.outputColorSpace = THREE.SRGBColorSpace; else renderer.outputEncoding = THREE.sRGBEncoding;
@@ -147,7 +148,7 @@
   })();
 
   /* ---------- the car ---------- */
-  function makeCar(paintIdx) {
+  function makeCar(paintIdx, driverIdx) {
     const p = PAINTS[paintIdx] || PAINTS[0];
     const paint = M(p.c, { roughness: 0.3, metalness: p.metal ? 0.7 : 0.1 });
     const g = new THREE.Group(), body = new THREE.Group(); g.add(body);
@@ -167,22 +168,8 @@
     add(new THREE.SphereGeometry(0.09, 10, 8), hl, 0.32, 0.56, 0.96);
     add(new THREE.SphereGeometry(0.09, 10, 8), hl, -0.32, 0.56, 0.96);
     add(new THREE.CylinderGeometry(0.07, 0.09, 0.2, 10), MAT.chrome, 0.3, 0.42, -1.0).rotation.x = Math.PI / 2;
-    // Pip the mouse
-    const pip = new THREE.Group(); pip.position.set(0, 0, -0.12); body.add(pip);
-    const fur = M(0x9a8f88, { roughness: 0.9 }), pink = M(0xf2a0a8, { roughness: 0.7 }), shirt = M(0x2d6fd6);
-    add(new THREE.SphereGeometry(0.26, 14, 12), shirt, 0, 0.98, 0, pip);
-    const head = new THREE.Group(); head.position.set(0, 1.33, 0.02); pip.add(head);
-    add(new THREE.SphereGeometry(0.24, 16, 14), fur, 0, 0, 0, head);
-    const snout = add(new THREE.SphereGeometry(0.14, 12, 10), fur, 0, -0.05, 0.2, head); snout.scale.set(1, 0.85, 1.2);
-    add(new THREE.SphereGeometry(0.05, 8, 8), pink, 0, -0.02, 0.37, head);
-    [-1, 1].forEach(s => {
-      const ear = add(new THREE.SphereGeometry(0.15, 14, 10), fur, s * 0.2, 0.2, -0.02, head); ear.scale.set(1, 1, 0.35);
-      const inn = add(new THREE.SphereGeometry(0.1, 12, 8), pink, s * 0.2, 0.2, 0.03, head); inn.scale.set(1, 1, 0.3);
-      add(new THREE.SphereGeometry(0.035, 8, 6), MAT.dark, s * 0.09, 0.06, 0.2, head);
-    });
-    const gog = add(new THREE.TorusGeometry(0.2, 0.035, 6, 20), MAT.dark, 0, 0.13, 0.05, head); gog.rotation.x = Math.PI / 2 - 0.3; gog.scale.set(1.1, 1, 1);
-    const tailCurve = new THREE.CatmullRomCurve3([new THREE.Vector3(0, 0.8, -0.3), new THREE.Vector3(0, 0.9, -0.8), new THREE.Vector3(0.2, 1.2, -1.15), new THREE.Vector3(0.1, 1.45, -1.3)]);
-    const tail = add(new THREE.TubeGeometry(tailCurve, 16, 0.03, 6), pink, 0, 0, 0, pip);
+    const drv = makeDriver(driverIdx); drv.group.position.set(0, 0, -0.12); body.add(drv.group);
+    const head = drv.head, tail = drv.tail;
     // wheels
     const wheels = [];
     [[0.68, 0.32, 0.62], [-0.68, 0.32, 0.62], [0.7, 0.4, -0.6], [-0.7, 0.4, -0.6]].forEach(([x, r, z]) => {
@@ -194,6 +181,100 @@
     });
     g.userData = { body, wheels, head, tail };
     return g;
+  }
+
+  /* ---------- drivers ---------- */
+  const DRIVERS = [
+    { name: 'Pip', kind: 'Mouse', need: 0 },
+    { name: 'Hopper', kind: 'Frog', need: 0 },
+    { name: 'Bramble', kind: 'Hedgehog', need: 0 },
+    { name: 'Penny', kind: 'Penguin', need: 0 },
+    { name: 'Clank', kind: 'Robot', need: 0 },
+    { name: 'Coco', kind: 'Bunny', need: 6 },
+    { name: 'Ziggy', kind: 'Bee', need: 15 },
+    { name: 'Rex', kind: 'Dinosaur', need: 30 }
+  ];
+  function makeDriver(idx) {
+    const d = DRIVERS[idx] || DRIVERS[0];
+    const g = new THREE.Group(), head = new THREE.Group(); head.position.set(0, 1.33, 0.02); g.add(head);
+    const add = (geo, mat, x, y, z, parent, sx, sy, sz) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); if (sx) m.scale.set(sx, sy, sz); (parent || g).add(m); return m; };
+    const S = (r, a, b) => new THREE.SphereGeometry(r, a || 14, b || 10);
+    const eyes = (x, y, z, r) => [-1, 1].forEach(s => add(S(r || 0.035, 8, 6), MAT.dark, s * x, y, z, head));
+    const bigEyes = (x, y, z, r) => [-1, 1].forEach(s => { add(S(r, 10, 8), MAT.cream, s * x, y, z, head); add(S(r * 0.5, 8, 6), MAT.dark, s * x, y, z + r * 0.7, head); });
+    let tail = null;
+    const torso = c => add(S(0.26), M(c), 0, 0.98, 0);
+    if (d.kind === 'Mouse') {
+      const fur = M(0x9a8f88, { roughness: 0.9 }), pink = M(0xf2a0a8, { roughness: 0.7 });
+      torso(0x2d6fd6);
+      add(S(0.24, 16, 14), fur, 0, 0, 0, head);
+      add(S(0.14, 12, 10), fur, 0, -0.05, 0.2, head, 1, 0.85, 1.2);
+      add(S(0.05, 8, 8), pink, 0, -0.02, 0.37, head);
+      [-1, 1].forEach(s => { add(S(0.15), fur, s * 0.2, 0.2, -0.02, head, 1, 1, 0.35); add(S(0.1), pink, s * 0.2, 0.2, 0.03, head, 1, 1, 0.3); });
+      eyes(0.09, 0.06, 0.2);
+      const gog = add(new THREE.TorusGeometry(0.2, 0.035, 6, 20), MAT.dark, 0, 0.13, 0.05, head); gog.rotation.x = Math.PI / 2 - 0.3; gog.scale.set(1.1, 1, 1);
+      const tc = new THREE.CatmullRomCurve3([new THREE.Vector3(0, 0.8, -0.3), new THREE.Vector3(0, 0.9, -0.8), new THREE.Vector3(0.2, 1.2, -1.15), new THREE.Vector3(0.1, 1.45, -1.3)]);
+      tail = add(new THREE.TubeGeometry(tc, 16, 0.03, 6), pink, 0, 0, 0);
+    } else if (d.kind === 'Frog') {
+      const gr = M(0x5cc63a, { roughness: 0.4 });
+      torso(0xf2a516);
+      add(S(0.27, 16, 12), gr, 0, -0.02, 0.02, head, 1.25, 0.8, 1);
+      bigEyes(0.15, 0.17, 0.08, 0.1);
+      [-1, 1].forEach(s => add(S(0.12), gr, s * 0.15, 0.15, 0.04, head));
+      bigEyes(0.15, 0.2, 0.1, 0.09);
+      const mouth = add(new THREE.TorusGeometry(0.14, 0.018, 6, 16, Math.PI), MAT.dark, 0, -0.06, 0.24, head); mouth.rotation.z = Math.PI;
+      add(new THREE.CylinderGeometry(0.13, 0.13, 0.08, 14), M(0xe2312a), 0, 0.22, -0.05, head);
+    } else if (d.kind === 'Hedgehog') {
+      const sp = M(0x6a4428, { roughness: 0.9 }), face = M(0xe8c49a);
+      torso(0x4fb84a);
+      add(S(0.24, 16, 12), sp, 0, 0, -0.03, head);
+      add(S(0.15), face, 0, -0.04, 0.15, head, 1, 0.9, 1.3);
+      add(S(0.045, 8, 6), MAT.dark, 0, -0.03, 0.35, head);
+      eyes(0.08, 0.04, 0.24);
+      for (let i = 0; i < 16; i++) { const a = (i % 8) / 8 * Math.PI * 1.6 - Math.PI * 0.8, row = i < 8 ? 0 : 1; const c = add(new THREE.ConeGeometry(0.06, 0.24, 5), sp, Math.sin(a) * 0.2, 0.08 + row * 0.1 + Math.cos(a) * 0.08, -0.15 - row * 0.05, head); c.rotation.set(-1.2 - row * 0.3, 0, -Math.sin(a) * 0.9); }
+    } else if (d.kind === 'Penguin') {
+      const bl = M(0x1f2430, { roughness: 0.5 }), wh = M(0xffffff);
+      add(S(0.27), bl, 0, 0.98, 0); add(S(0.2), wh, 0, 0.96, 0.1, null, 1, 1.1, 0.8);
+      add(S(0.24, 16, 12), bl, 0, 0, 0, head);
+      add(S(0.17), wh, 0, -0.03, 0.1, head, 1, 0.9, 1);
+      const bk = add(new THREE.ConeGeometry(0.06, 0.16, 8), M(0xff9a1a), 0, -0.04, 0.3, head); bk.rotation.x = Math.PI / 2;
+      eyes(0.08, 0.05, 0.24);
+      add(new THREE.TorusGeometry(0.22, 0.06, 8, 18), M(0xe2312a), 0, 1.15, 0).rotation.x = Math.PI / 2;
+    } else if (d.kind === 'Robot') {
+      const mt = M(0xc8d0d6, { metalness: 0.6, roughness: 0.3 }), glow = M(0x4fd1ff, { emissive: 0x1a8ab0 });
+      add(new THREE.BoxGeometry(0.42, 0.36, 0.34), M(0x3d7fd6, { metalness: 0.4, roughness: 0.4 }), 0, 0.98, 0);
+      add(new THREE.BoxGeometry(0.42, 0.36, 0.36), mt, 0, 0, 0, head);
+      [-1, 1].forEach(s => { add(new THREE.BoxGeometry(0.1, 0.07, 0.02), glow, s * 0.1, 0.03, 0.19, head); add(new THREE.CylinderGeometry(0.06, 0.06, 0.06, 10), mt, s * 0.23, 0, 0, head).rotation.z = Math.PI / 2; });
+      add(new THREE.BoxGeometry(0.2, 0.03, 0.02), MAT.dark, 0, -0.09, 0.19, head);
+      add(new THREE.CylinderGeometry(0.015, 0.015, 0.25, 6), MAT.dark, 0, 0.3, 0, head);
+      add(S(0.05, 8, 6), M(0xff3b30, { emissive: 0xaa0000 }), 0, 0.44, 0, head);
+    } else if (d.kind === 'Bunny') {
+      const fur = M(0xf6f2ee, { roughness: 0.9 }), pink = M(0xf5a8c0);
+      torso(0xff7fbf);
+      add(S(0.24, 16, 14), fur, 0, 0, 0, head);
+      add(S(0.11), fur, 0, -0.07, 0.18, head, 1.2, 0.9, 1);
+      add(S(0.04, 8, 6), pink, 0, -0.03, 0.29, head);
+      eyes(0.09, 0.06, 0.2);
+      [-1, 1].forEach(s => { const e = add(S(0.08), fur, s * 0.1, 0.36, -0.03, head, 0.8, 3, 0.5); e.rotation.z = -s * 0.15; const i = add(S(0.05), pink, s * 0.1, 0.36, 0.0, head, 0.8, 3, 0.4); i.rotation.z = -s * 0.15; });
+      tail = add(S(0.1), fur, 0, 0.85, -0.4);
+    } else if (d.kind === 'Bee') {
+      const y = M(0xffd21f, { roughness: 0.4 }), k = M(0x1f1f24);
+      add(S(0.26), y, 0, 0.98, 0); add(new THREE.TorusGeometry(0.24, 0.05, 6, 18), k, 0, 0.98, 0).rotation.x = Math.PI / 2;
+      add(S(0.24, 16, 12), y, 0, 0, 0, head);
+      add(new THREE.TorusGeometry(0.23, 0.045, 6, 18), k, 0, 0.08, 0, head).rotation.x = Math.PI / 2;
+      bigEyes(0.1, 0.03, 0.15, 0.07);
+      [-1, 1].forEach(s => { add(new THREE.CylinderGeometry(0.012, 0.012, 0.3, 5), k, s * 0.08, 0.32, 0.05, head).rotation.z = -s * 0.4; add(S(0.04, 8, 6), k, s * 0.14, 0.46, 0.05, head); const w = add(S(0.2), M(0xe8f6ff, { transparent: true, opacity: 0.6 }), s * 0.28, 1.12, -0.15, null, 1, 0.5, 0.2); w.rotation.z = s * 0.5; });
+    } else { // Dinosaur
+      const gr = M(0x3fae6a, { roughness: 0.5 }), belly = M(0xe8f0a0);
+      torso(0xf3a51f);
+      add(S(0.22, 16, 12), gr, 0, 0, 0, head);
+      add(S(0.17), gr, 0, -0.05, 0.2, head, 1, 0.8, 1.4);
+      [-1, 1].forEach(s => add(S(0.025, 6, 4), MAT.dark, s * 0.06, -0.01, 0.43, head));
+      eyes(0.1, 0.08, 0.15, 0.04);
+      for (let i = 0; i < 4; i++) { const c = add(new THREE.ConeGeometry(0.06, 0.15, 4), M(0xf3a51f), 0, 0.2 - i * 0.07, -0.05 - i * 0.08, head); c.rotation.x = -0.4 - i * 0.3; }
+      const tc = new THREE.CatmullRomCurve3([new THREE.Vector3(0, 0.85, -0.3), new THREE.Vector3(0, 0.8, -0.8), new THREE.Vector3(0, 0.95, -1.25)]);
+      tail = add(new THREE.TubeGeometry(tc, 12, 0.08, 8), gr, 0, 0, 0);
+    }
+    return { group: g, head, tail };
   }
 
   /* ---------- particles ---------- */
@@ -560,7 +641,7 @@
   };
   function newCar() {
     if (carModel) scene.remove(carModel);
-    carModel = makeCar(save.paint); scene.add(carModel);
+    carModel = makeCar(save.paint, save.driver || 0); scene.add(carModel);
     car = { x: 0, y: 0, z: 0, yaw: 0, speed: 0, vy: 0, px: 0, pz: 0, ground: null, air: false, boost: 0, cp: null, wet: 0, squash: 0, inv: 0, lean: 0, wheelRot: 0, steer: 0, airT: 0 };
   }
   function placeAt(p, lz, yaw) {
@@ -861,7 +942,7 @@
     car.wheelRot += car.speed * dt / 0.36;
     u.wheels.forEach(w => { w.children.forEach(c => c.rotation.x = car.wheelRot); if (w.userData.front) w.rotation.y = -car.steer * 0.4; });
     u.head.rotation.y = -car.steer * 0.35; u.head.rotation.z = car.lean * 1.5;
-    u.tail.rotation.z = Math.sin(t * 12) * 0.15; u.tail.rotation.x = car.air ? -0.4 : Math.sin(t * 9) * 0.06;
+    if (u.tail) { u.tail.rotation.z = Math.sin(t * 12) * 0.15; u.tail.rotation.x = car.air ? -0.4 : Math.sin(t * 9) * 0.06; }
     // blob shadow on whatever is below
     const g = groundAt(car.x, car.z, car.y + 0.1);
     if (g) { shadow.visible = true; const h = car.y - g.cy; shadow.position.set(car.x, g.cy + 0.04, car.z); const s = clamp(1 - h * 0.08, 0.3, 1); shadow.scale.set(s * 0.9, s * 1.2, 1); shadow.rotation.z = car.yaw; MAT.shadow.opacity = 0.35 * s; }
@@ -951,7 +1032,17 @@
     });
   }
   function renderGarage() {
-    const box = $('#paints'); box.innerHTML = ''; const ts = totalStars();
+    const ts = totalStars();
+    const dbox = $('#drivers'); dbox.innerHTML = '';
+    const DICON = { Mouse: '🐭', Frog: '🐸', Hedgehog: '🦔', Penguin: '🐧', Robot: '🤖', Bunny: '🐰', Bee: '🐝', Dinosaur: '🦖' };
+    DRIVERS.forEach((d, i) => {
+      const ok = ts >= d.need || QS.has('all'), sel = (save.driver || 0) === i;
+      const b = document.createElement('button'); b.className = 'paint' + (sel ? ' sel' : '') + (ok ? '' : ' locked');
+      b.innerHTML = `<i class="emo">${DICON[d.kind]}</i>${d.name}<br><small>${d.kind}</small><br>${ok ? (sel ? '✔ Driving' : 'Pick') : '🔒 ' + d.need + '★'}`;
+      if (ok) b.onclick = () => { save.driver = i; store(); renderGarage(); newCar(); placeAttract(); };
+      dbox.appendChild(b);
+    });
+    const box = $('#paints'); box.innerHTML = '';
     PAINTS.forEach((p, i) => {
       const ok = ts >= p.need || QS.has('all');
       const b = document.createElement('button'); b.className = 'paint' + (save.paint === i ? ' sel' : '') + (ok ? '' : ' locked');
@@ -960,6 +1051,7 @@
       box.appendChild(b);
     });
   }
+
 
   // title-screen background: the buggy cruising level 1
   function attract() { buildLevel(0); newCar(); placeAttract(); camSnap = true; }
@@ -981,6 +1073,16 @@
   muteBtn.onclick = () => { save.mute = !save.mute; store(); Audio.init(); Audio.setMute(save.mute); setMuteIcon(); };
   setMuteIcon();
   document.addEventListener('visibilitychange', () => { if (document.hidden) pauseGame(); });
+  // Android back button (in the app): pause while racing, otherwise step back a screen
+  const CapApp = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App;
+  if (CapApp) CapApp.addListener('backButton', () => {
+    const vis = id => !$('#' + id).classList.contains('hide');
+    if (S.mode === 'play' || S.mode === 'count') pauseGame();
+    else if (S.mode === 'paused') resumeGame();
+    else if (vis('results')) toTracks();
+    else if (vis('select') || vis('garage') || vis('how')) show('title');
+    else CapApp.exitApp();
+  });
 
   /* ---------- main loop ---------- */
   let last = performance.now(), T = 0;
@@ -1006,9 +1108,10 @@
       if (S.progIdx > P.length - 8 || !g) { placeAttract(); camSnap = true; }
       car.steer = 0;
       animateWorld(dt, T); updateCarModel(dt, T);
-      const a = T * 0.15;
-      camera.position.set(car.x + Math.sin(a) * 9, car.y + 3.5, car.z + Math.cos(a) * 9);
-      camera.lookAt(car.x, car.y + 0.8, car.z);
+      const inGarage = !$('#garage').classList.contains('hide');
+      const a = T * (inGarage ? 0.5 : 0.15), cd = inGarage ? 4.6 : 9;
+      camera.position.set(car.x + Math.sin(a) * cd, car.y + (inGarage ? 2.6 : 3.5), car.z + Math.cos(a) * cd);
+      camera.lookAt(car.x, car.y + (inGarage ? -1.6 : 0.8), car.z);
     } else if (S.mode === 'count') {
       S.countT -= dt;
       const n = Math.ceil(S.countT - 0.2);
@@ -1032,6 +1135,14 @@
     if (!NORENDER) renderer.render(scene, camera);
   }
 
+  if (ICON) {
+    // ?icon draws just the buggy on a clear background, used to make the app icon
+    document.querySelectorAll('.screen,#muteBtn').forEach(e => e.classList.add('hide'));
+    scene.background = null; newCar(); carModel.position.set(0, 0, 0); carModel.rotation.y = 0.6;
+    camera.fov = 30; camera.aspect = 1; camera.position.set(4.2, 3.2, 6.6); camera.lookAt(0, 0.75, 0); camera.updateProjectionMatrix();
+    renderer.setClearColor(0x000000, 0); renderer.render(scene, camera); window.__iconReady = true;
+    return;
+  }
   attract();
   requestAnimationFrame(frame);
   if (BOT) { window.PR = { S, get car() { return car; }, get level() { return level; }, startLevel, renderer }; const l = QS.get('level'); if (l != null) setTimeout(() => startLevel(+l), 200); }
