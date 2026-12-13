@@ -246,9 +246,9 @@ def main():
                         k_ = o.max/max(piece.size); piece = piece.resize((max(1, round(piece.width*k_)), max(1, round(piece.height*k_))), Image.LANCZOS)
                     d = os.path.join(o.out, sid, cat); os.makedirs(os.path.join(d, 't'), exist_ok=True)
                     # full part: lossless WebP, every visible pixel exactly as sliced (about 40% smaller than PNG)
-                    piece.save(os.path.join(d, pid + '.webp'), 'WEBP', lossless=True, quality=100, method=6)
+                    piece.save(os.path.join(d, pid + '.webp'), 'WEBP', lossless=True, quality=80, method=4)
                     # thumbnail is only the Parts-tab preview, so it can be small and lossy
-                    th = piece.copy(); th.thumbnail((o.thumb, o.thumb), Image.LANCZOS); th.save(os.path.join(d, 't', pid + '.webp'), 'WEBP', quality=82, method=6)
+                    th = piece.copy(); th.thumbnail((o.thumb, o.thumb), Image.LANCZOS); th.save(os.path.join(d, 't', pid + '.webp'), 'WEBP', quality=82, method=4)
                     lst.append({'id': pid, 'file': f'{sid}/{cat}/{pid}.webp', 'thumb': f'{sid}/{cat}/t/{pid}.webp', 'w': piece.width, 'h': piece.height, 'tags': t, **({'sample': True} if pid.startswith('sample') else {}), **(extra or {})})
                 grid = None if o.no_grid else grid_cells(img)
                 if not o.no_grid and cat in ('mouths', 'hands', 'ears', 'heads', 'hair', 'poses', 'chests', 'abdomens') and (not grid or (len(grid[0]), len(grid[1])) != (6, 4)) and not (cat == 'poses' and even_4x4(grid)):
