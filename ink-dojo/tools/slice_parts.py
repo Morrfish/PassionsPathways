@@ -39,7 +39,7 @@ CATS = [
     ('eyes', r'^eyes?$|eye'), ('brows', r'brow'), ('noses', r'nose'), ('mouths', r'mouth|lip'),
     ('ears', r'ear'), ('heads', r'head|face'), ('hair', r'hair|bang'), ('expressions', r'express|emot'),
     ('hands', r'hand|fist|finger'), ('arms', r'arm'), ('legs', r'leg'), ('feet', r'feet|foot|shoe'),
-    ('torsos', r'torso|chest|body|bodies'), ('poses', r'pose|figure'), ('clothes', r'cloth|outfit|shirt|dress'),
+    ('poses', r'pose|figure'), ('torsos', r'torso|chest|body|bodies'), ('clothes', r'cloth|outfit|shirt|dress'),
     ('accessories', r'access|glass|hat'),
 ]
 TAGS = ['front', 'side', 'back', 'three-quarter', '34', 'left', 'right', 'up', 'down',
@@ -161,6 +161,13 @@ def grid_cells(img):
         return list(zip(c[:-1], c[1:]))
     return cuts(rr, h), cuts(cr, w)
 
+def even_4x4(grid):
+    # a real 4x4 pose sheet has rows of the same height; a 6x4 sheet that merged rows does not
+    if not grid or (len(grid[0]), len(grid[1])) != (4, 4): return False
+    h = [b - a for a, b in grid[0]]
+    return max(h) < 1.3 * min(h)
+
+
 def fit_grid(img, nr, nc):
     """Force an nr x nc grid: cut where the least ink crosses, near where evenly spaced cuts would fall
     (for sheets whose drawings reach into the gaps, like long pointing fingers or two-part open mouths)."""
@@ -242,7 +249,7 @@ def main():
                     th = piece.copy(); th.thumbnail((o.thumb, o.thumb), Image.LANCZOS); th.save(os.path.join(d, 't', pid + '.png'), optimize=True)
                     lst.append({'id': pid, 'file': f'{sid}/{cat}/{pid}.png', 'thumb': f'{sid}/{cat}/t/{pid}.png', 'w': piece.width, 'h': piece.height, 'tags': t, **({'sample': True} if pid.startswith('sample') else {}), **(extra or {})})
                 grid = None if o.no_grid else grid_cells(img)
-                if not o.no_grid and cat in ('mouths', 'hands', 'ears', 'heads') and (not grid or (len(grid[0]), len(grid[1])) != (6, 4)):
+                if not o.no_grid and cat in ('mouths', 'hands', 'ears', 'heads', 'hair', 'poses') and (not grid or (len(grid[0]), len(grid[1])) != (6, 4)) and not (cat == 'poses' and even_4x4(grid)):
                     grid = fit_grid(img, 6, 4)
                 if grid:
                     rows, cols = grid
@@ -268,8 +275,8 @@ def main():
                                 t += [x for x in NOSE_COLS[ci] if x not in t] + ['male' if ri < 3 else 'female']
                             if cat == 'mouths' and len(rows) == 6 and len(cols) == 4:
                                 t += [x for x in MOUTH_ROWS[ri % 3][ci] if x not in t] + ['male' if ri < 3 else 'female']
-                            if cat in ('ears', 'heads') and len(rows) == 6 and len(cols) == 4:
-                                t.append('male' if ri < 3 else 'female')
+                            if cat in ('ears', 'heads', 'hair', 'poses') and len(rows) in (4, 6) and len(cols) == 4:
+                                t.append('male' if ri < len(rows) // 2 else 'female')
                             if cat == 'hands' and len(rows) == 6 and len(cols) == 4:
                                 t += [x for x in HAND_TAGS.get((ri % 3, ci), []) if x not in t] + ['male' if ri < 3 else 'female']
                             pid = f'{base}-r{ri + 1}c{ci + 1}'

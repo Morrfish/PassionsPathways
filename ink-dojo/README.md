@@ -147,7 +147,7 @@ matching expression from the same group of the sheet, and the nose turns with th
 designs come from the CHARACTER line ("Mina — a quiet girl") or the pronouns in the panel notes.
 
 ## Parts library
-The **Parts** tab holds the artist's own eyes, noses, brows, mouths, heads and hands, sliced from the
+The **Parts** tab holds the artist's own eyes, noses, brows, mouths, ears, heads, hair, hands and full-body poses, sliced from the
 art sheets, sorted by the 12 manga styles. Tap a part (or drag it onto the page) to place it on its own
 layer, as a **Reference** (blue, never exported, a guide to ink over) or **Permanent** (real ink). The
 **Part tool** (🧩, C) then edits it without ever losing the original pixels:

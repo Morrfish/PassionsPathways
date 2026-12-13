@@ -7,6 +7,320 @@
    "id": "shonen",
    "name": "Shōnen Action",
    "cats": {
+    "poses": [
+     {
+      "id": "body-poses-r1c1",
+      "file": "shonen/poses/body-poses-r1c1.png",
+      "thumb": "shonen/poses/t/body-poses-r1c1.png",
+      "w": 74,
+      "h": 171,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r1c2",
+      "file": "shonen/poses/body-poses-r1c2.png",
+      "thumb": "shonen/poses/t/body-poses-r1c2.png",
+      "w": 74,
+      "h": 173,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r1c3",
+      "file": "shonen/poses/body-poses-r1c3.png",
+      "thumb": "shonen/poses/t/body-poses-r1c3.png",
+      "w": 103,
+      "h": 172,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r1c4",
+      "file": "shonen/poses/body-poses-r1c4.png",
+      "thumb": "shonen/poses/t/body-poses-r1c4.png",
+      "w": 195,
+      "h": 163,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r2c1",
+      "file": "shonen/poses/body-poses-r2c1.png",
+      "thumb": "shonen/poses/t/body-poses-r2c1.png",
+      "w": 136,
+      "h": 149,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r2c2",
+      "file": "shonen/poses/body-poses-r2c2.png",
+      "thumb": "shonen/poses/t/body-poses-r2c2.png",
+      "w": 125,
+      "h": 166,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r2c3",
+      "file": "shonen/poses/body-poses-r2c3.png",
+      "thumb": "shonen/poses/t/body-poses-r2c3.png",
+      "w": 193,
+      "h": 163,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r2c4",
+      "file": "shonen/poses/body-poses-r2c4.png",
+      "thumb": "shonen/poses/t/body-poses-r2c4.png",
+      "w": 72,
+      "h": 164,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r3c1",
+      "file": "shonen/poses/body-poses-r3c1.png",
+      "thumb": "shonen/poses/t/body-poses-r3c1.png",
+      "w": 85,
+      "h": 168,
+      "tags": [
+       "male"
+      ],
+      "row": 3,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r3c2",
+      "file": "shonen/poses/body-poses-r3c2.png",
+      "thumb": "shonen/poses/t/body-poses-r3c2.png",
+      "w": 86,
+      "h": 171,
+      "tags": [
+       "male"
+      ],
+      "row": 3,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r3c3",
+      "file": "shonen/poses/body-poses-r3c3.png",
+      "thumb": "shonen/poses/t/body-poses-r3c3.png",
+      "w": 163,
+      "h": 154,
+      "tags": [
+       "male"
+      ],
+      "row": 3,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r3c4",
+      "file": "shonen/poses/body-poses-r3c4.png",
+      "thumb": "shonen/poses/t/body-poses-r3c4.png",
+      "w": 156,
+      "h": 170,
+      "tags": [
+       "male"
+      ],
+      "row": 3,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r4c1",
+      "file": "shonen/poses/body-poses-r4c1.png",
+      "thumb": "shonen/poses/t/body-poses-r4c1.png",
+      "w": 68,
+      "h": 168,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r4c2",
+      "file": "shonen/poses/body-poses-r4c2.png",
+      "thumb": "shonen/poses/t/body-poses-r4c2.png",
+      "w": 72,
+      "h": 173,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r4c3",
+      "file": "shonen/poses/body-poses-r4c3.png",
+      "thumb": "shonen/poses/t/body-poses-r4c3.png",
+      "w": 96,
+      "h": 171,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r4c4",
+      "file": "shonen/poses/body-poses-r4c4.png",
+      "thumb": "shonen/poses/t/body-poses-r4c4.png",
+      "w": 183,
+      "h": 158,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r5c1",
+      "file": "shonen/poses/body-poses-r5c1.png",
+      "thumb": "shonen/poses/t/body-poses-r5c1.png",
+      "w": 119,
+      "h": 153,
+      "tags": [
+       "female"
+      ],
+      "row": 5,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r5c2",
+      "file": "shonen/poses/body-poses-r5c2.png",
+      "thumb": "shonen/poses/t/body-poses-r5c2.png",
+      "w": 135,
+      "h": 168,
+      "tags": [
+       "female"
+      ],
+      "row": 5,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r5c3",
+      "file": "shonen/poses/body-poses-r5c3.png",
+      "thumb": "shonen/poses/t/body-poses-r5c3.png",
+      "w": 182,
+      "h": 165,
+      "tags": [
+       "female"
+      ],
+      "row": 5,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r5c4",
+      "file": "shonen/poses/body-poses-r5c4.png",
+      "thumb": "shonen/poses/t/body-poses-r5c4.png",
+      "w": 68,
+      "h": 166,
+      "tags": [
+       "female"
+      ],
+      "row": 5,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r6c1",
+      "file": "shonen/poses/body-poses-r6c1.png",
+      "thumb": "shonen/poses/t/body-poses-r6c1.png",
+      "w": 90,
+      "h": 169,
+      "tags": [
+       "female"
+      ],
+      "row": 6,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r6c2",
+      "file": "shonen/poses/body-poses-r6c2.png",
+      "thumb": "shonen/poses/t/body-poses-r6c2.png",
+      "w": 55,
+      "h": 173,
+      "tags": [
+       "female"
+      ],
+      "row": 6,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r6c3",
+      "file": "shonen/poses/body-poses-r6c3.png",
+      "thumb": "shonen/poses/t/body-poses-r6c3.png",
+      "w": 160,
+      "h": 166,
+      "tags": [
+       "female"
+      ],
+      "row": 6,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r6c4",
+      "file": "shonen/poses/body-poses-r6c4.png",
+      "thumb": "shonen/poses/t/body-poses-r6c4.png",
+      "w": 173,
+      "h": 170,
+      "tags": [
+       "female"
+      ],
+      "row": 6,
+      "col": 4,
+      "pair": false
+     }
+    ],
     "ears": [
      {
       "id": "ears-r1c1",
@@ -669,6 +983,320 @@
       "row": 6,
       "col": 4,
       "pair": true
+     }
+    ],
+    "hair": [
+     {
+      "id": "hair-r1c1",
+      "file": "shonen/hair/hair-r1c1.png",
+      "thumb": "shonen/hair/t/hair-r1c1.png",
+      "w": 233,
+      "h": 154,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "hair-r1c2",
+      "file": "shonen/hair/hair-r1c2.png",
+      "thumb": "shonen/hair/t/hair-r1c2.png",
+      "w": 190,
+      "h": 149,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "hair-r1c3",
+      "file": "shonen/hair/hair-r1c3.png",
+      "thumb": "shonen/hair/t/hair-r1c3.png",
+      "w": 177,
+      "h": 149,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "hair-r1c4",
+      "file": "shonen/hair/hair-r1c4.png",
+      "thumb": "shonen/hair/t/hair-r1c4.png",
+      "w": 188,
+      "h": 147,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "hair-r2c1",
+      "file": "shonen/hair/hair-r2c1.png",
+      "thumb": "shonen/hair/t/hair-r2c1.png",
+      "w": 151,
+      "h": 126,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "hair-r2c2",
+      "file": "shonen/hair/hair-r2c2.png",
+      "thumb": "shonen/hair/t/hair-r2c2.png",
+      "w": 193,
+      "h": 144,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "hair-r2c3",
+      "file": "shonen/hair/hair-r2c3.png",
+      "thumb": "shonen/hair/t/hair-r2c3.png",
+      "w": 194,
+      "h": 152,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "hair-r2c4",
+      "file": "shonen/hair/hair-r2c4.png",
+      "thumb": "shonen/hair/t/hair-r2c4.png",
+      "w": 144,
+      "h": 148,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "hair-r3c1",
+      "file": "shonen/hair/hair-r3c1.png",
+      "thumb": "shonen/hair/t/hair-r3c1.png",
+      "w": 189,
+      "h": 164,
+      "tags": [
+       "male"
+      ],
+      "row": 3,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "hair-r3c2",
+      "file": "shonen/hair/hair-r3c2.png",
+      "thumb": "shonen/hair/t/hair-r3c2.png",
+      "w": 182,
+      "h": 147,
+      "tags": [
+       "male"
+      ],
+      "row": 3,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "hair-r3c3",
+      "file": "shonen/hair/hair-r3c3.png",
+      "thumb": "shonen/hair/t/hair-r3c3.png",
+      "w": 198,
+      "h": 161,
+      "tags": [
+       "male"
+      ],
+      "row": 3,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "hair-r3c4",
+      "file": "shonen/hair/hair-r3c4.png",
+      "thumb": "shonen/hair/t/hair-r3c4.png",
+      "w": 184,
+      "h": 161,
+      "tags": [
+       "male"
+      ],
+      "row": 3,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "hair-r4c1",
+      "file": "shonen/hair/hair-r4c1.png",
+      "thumb": "shonen/hair/t/hair-r4c1.png",
+      "w": 181,
+      "h": 162,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "hair-r4c2",
+      "file": "shonen/hair/hair-r4c2.png",
+      "thumb": "shonen/hair/t/hair-r4c2.png",
+      "w": 193,
+      "h": 147,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "hair-r4c3",
+      "file": "shonen/hair/hair-r4c3.png",
+      "thumb": "shonen/hair/t/hair-r4c3.png",
+      "w": 180,
+      "h": 166,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "hair-r4c4",
+      "file": "shonen/hair/hair-r4c4.png",
+      "thumb": "shonen/hair/t/hair-r4c4.png",
+      "w": 186,
+      "h": 157,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "hair-r5c1",
+      "file": "shonen/hair/hair-r5c1.png",
+      "thumb": "shonen/hair/t/hair-r5c1.png",
+      "w": 219,
+      "h": 163,
+      "tags": [
+       "female"
+      ],
+      "row": 5,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "hair-r5c2",
+      "file": "shonen/hair/hair-r5c2.png",
+      "thumb": "shonen/hair/t/hair-r5c2.png",
+      "w": 142,
+      "h": 170,
+      "tags": [
+       "female"
+      ],
+      "row": 5,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "hair-r5c3",
+      "file": "shonen/hair/hair-r5c3.png",
+      "thumb": "shonen/hair/t/hair-r5c3.png",
+      "w": 206,
+      "h": 171,
+      "tags": [
+       "female"
+      ],
+      "row": 5,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "hair-r5c4",
+      "file": "shonen/hair/hair-r5c4.png",
+      "thumb": "shonen/hair/t/hair-r5c4.png",
+      "w": 189,
+      "h": 171,
+      "tags": [
+       "female"
+      ],
+      "row": 5,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "hair-r6c1",
+      "file": "shonen/hair/hair-r6c1.png",
+      "thumb": "shonen/hair/t/hair-r6c1.png",
+      "w": 231,
+      "h": 175,
+      "tags": [
+       "female"
+      ],
+      "row": 6,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "hair-r6c2",
+      "file": "shonen/hair/hair-r6c2.png",
+      "thumb": "shonen/hair/t/hair-r6c2.png",
+      "w": 199,
+      "h": 158,
+      "tags": [
+       "female"
+      ],
+      "row": 6,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "hair-r6c3",
+      "file": "shonen/hair/hair-r6c3.png",
+      "thumb": "shonen/hair/t/hair-r6c3.png",
+      "w": 201,
+      "h": 176,
+      "tags": [
+       "female"
+      ],
+      "row": 6,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "hair-r6c4",
+      "file": "shonen/hair/hair-r6c4.png",
+      "thumb": "shonen/hair/t/hair-r6c4.png",
+      "w": 170,
+      "h": 176,
+      "tags": [
+       "female"
+      ],
+      "row": 6,
+      "col": 4,
+      "pair": false
      }
     ],
     "hands": [
@@ -2047,6 +2675,320 @@
    "id": "shojo",
    "name": "Shōjo Romance",
    "cats": {
+    "poses": [
+     {
+      "id": "body-poses-r1c1",
+      "file": "shojo/poses/body-poses-r1c1.png",
+      "thumb": "shojo/poses/t/body-poses-r1c1.png",
+      "w": 60,
+      "h": 179,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r1c2",
+      "file": "shojo/poses/body-poses-r1c2.png",
+      "thumb": "shojo/poses/t/body-poses-r1c2.png",
+      "w": 62,
+      "h": 177,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r1c3",
+      "file": "shojo/poses/body-poses-r1c3.png",
+      "thumb": "shojo/poses/t/body-poses-r1c3.png",
+      "w": 88,
+      "h": 177,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r1c4",
+      "file": "shojo/poses/body-poses-r1c4.png",
+      "thumb": "shojo/poses/t/body-poses-r1c4.png",
+      "w": 192,
+      "h": 152,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r2c1",
+      "file": "shojo/poses/body-poses-r2c1.png",
+      "thumb": "shojo/poses/t/body-poses-r2c1.png",
+      "w": 143,
+      "h": 206,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r2c2",
+      "file": "shojo/poses/body-poses-r2c2.png",
+      "thumb": "shojo/poses/t/body-poses-r2c2.png",
+      "w": 117,
+      "h": 211,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r2c3",
+      "file": "shojo/poses/body-poses-r2c3.png",
+      "thumb": "shojo/poses/t/body-poses-r2c3.png",
+      "w": 179,
+      "h": 170,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r2c4",
+      "file": "shojo/poses/body-poses-r2c4.png",
+      "thumb": "shojo/poses/t/body-poses-r2c4.png",
+      "w": 82,
+      "h": 202,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r3c1",
+      "file": "shojo/poses/body-poses-r3c1.png",
+      "thumb": "shojo/poses/t/body-poses-r3c1.png",
+      "w": 66,
+      "h": 75,
+      "tags": [
+       "male"
+      ],
+      "row": 3,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r3c2",
+      "file": "shojo/poses/body-poses-r3c2.png",
+      "thumb": "shojo/poses/t/body-poses-r3c2.png",
+      "w": 79,
+      "h": 73,
+      "tags": [
+       "male"
+      ],
+      "row": 3,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r3c3",
+      "file": "shojo/poses/body-poses-r3c3.png",
+      "thumb": "shojo/poses/t/body-poses-r3c3.png",
+      "w": 127,
+      "h": 51,
+      "tags": [
+       "male"
+      ],
+      "row": 3,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r3c4",
+      "file": "shojo/poses/body-poses-r3c4.png",
+      "thumb": "shojo/poses/t/body-poses-r3c4.png",
+      "w": 50,
+      "h": 43,
+      "tags": [
+       "male"
+      ],
+      "row": 3,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r4c1",
+      "file": "shojo/poses/body-poses-r4c1.png",
+      "thumb": "shojo/poses/t/body-poses-r4c1.png",
+      "w": 96,
+      "h": 275,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r4c2",
+      "file": "shojo/poses/body-poses-r4c2.png",
+      "thumb": "shojo/poses/t/body-poses-r4c2.png",
+      "w": 69,
+      "h": 275,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r4c3",
+      "file": "shojo/poses/body-poses-r4c3.png",
+      "thumb": "shojo/poses/t/body-poses-r4c3.png",
+      "w": 122,
+      "h": 275,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r4c4",
+      "file": "shojo/poses/body-poses-r4c4.png",
+      "thumb": "shojo/poses/t/body-poses-r4c4.png",
+      "w": 244,
+      "h": 275,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r5c1",
+      "file": "shojo/poses/body-poses-r5c1.png",
+      "thumb": "shojo/poses/t/body-poses-r5c1.png",
+      "w": 107,
+      "h": 136,
+      "tags": [
+       "female"
+      ],
+      "row": 5,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r5c2",
+      "file": "shojo/poses/body-poses-r5c2.png",
+      "thumb": "shojo/poses/t/body-poses-r5c2.png",
+      "w": 119,
+      "h": 149,
+      "tags": [
+       "female"
+      ],
+      "row": 5,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r5c3",
+      "file": "shojo/poses/body-poses-r5c3.png",
+      "thumb": "shojo/poses/t/body-poses-r5c3.png",
+      "w": 174,
+      "h": 141,
+      "tags": [
+       "female"
+      ],
+      "row": 5,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r5c4",
+      "file": "shojo/poses/body-poses-r5c4.png",
+      "thumb": "shojo/poses/t/body-poses-r5c4.png",
+      "w": 83,
+      "h": 139,
+      "tags": [
+       "female"
+      ],
+      "row": 5,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r6c1",
+      "file": "shojo/poses/body-poses-r6c1.png",
+      "thumb": "shojo/poses/t/body-poses-r6c1.png",
+      "w": 64,
+      "h": 126,
+      "tags": [
+       "female"
+      ],
+      "row": 6,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r6c2",
+      "file": "shojo/poses/body-poses-r6c2.png",
+      "thumb": "shojo/poses/t/body-poses-r6c2.png",
+      "w": 64,
+      "h": 129,
+      "tags": [
+       "female"
+      ],
+      "row": 6,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r6c3",
+      "file": "shojo/poses/body-poses-r6c3.png",
+      "thumb": "shojo/poses/t/body-poses-r6c3.png",
+      "w": 105,
+      "h": 108,
+      "tags": [
+       "female"
+      ],
+      "row": 6,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r6c4",
+      "file": "shojo/poses/body-poses-r6c4.png",
+      "thumb": "shojo/poses/t/body-poses-r6c4.png",
+      "w": 198,
+      "h": 118,
+      "tags": [
+       "female"
+      ],
+      "row": 6,
+      "col": 4,
+      "pair": false
+     }
+    ],
     "ears": [
      {
       "id": "ears-r1c1",
@@ -2709,6 +3651,320 @@
       "row": 6,
       "col": 4,
       "pair": true
+     }
+    ],
+    "hair": [
+     {
+      "id": "hair-r1c1",
+      "file": "shojo/hair/hair-r1c1.png",
+      "thumb": "shojo/hair/t/hair-r1c1.png",
+      "w": 195,
+      "h": 162,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "hair-r1c2",
+      "file": "shojo/hair/hair-r1c2.png",
+      "thumb": "shojo/hair/t/hair-r1c2.png",
+      "w": 193,
+      "h": 164,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "hair-r1c3",
+      "file": "shojo/hair/hair-r1c3.png",
+      "thumb": "shojo/hair/t/hair-r1c3.png",
+      "w": 187,
+      "h": 160,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "hair-r1c4",
+      "file": "shojo/hair/hair-r1c4.png",
+      "thumb": "shojo/hair/t/hair-r1c4.png",
+      "w": 198,
+      "h": 157,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "hair-r2c1",
+      "file": "shojo/hair/hair-r2c1.png",
+      "thumb": "shojo/hair/t/hair-r2c1.png",
+      "w": 169,
+      "h": 136,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "hair-r2c2",
+      "file": "shojo/hair/hair-r2c2.png",
+      "thumb": "shojo/hair/t/hair-r2c2.png",
+      "w": 180,
+      "h": 146,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "hair-r2c3",
+      "file": "shojo/hair/hair-r2c3.png",
+      "thumb": "shojo/hair/t/hair-r2c3.png",
+      "w": 207,
+      "h": 153,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "hair-r2c4",
+      "file": "shojo/hair/hair-r2c4.png",
+      "thumb": "shojo/hair/t/hair-r2c4.png",
+      "w": 200,
+      "h": 158,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "hair-r3c1",
+      "file": "shojo/hair/hair-r3c1.png",
+      "thumb": "shojo/hair/t/hair-r3c1.png",
+      "w": 186,
+      "h": 167,
+      "tags": [
+       "male"
+      ],
+      "row": 3,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "hair-r3c2",
+      "file": "shojo/hair/hair-r3c2.png",
+      "thumb": "shojo/hair/t/hair-r3c2.png",
+      "w": 195,
+      "h": 173,
+      "tags": [
+       "male"
+      ],
+      "row": 3,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "hair-r3c3",
+      "file": "shojo/hair/hair-r3c3.png",
+      "thumb": "shojo/hair/t/hair-r3c3.png",
+      "w": 181,
+      "h": 176,
+      "tags": [
+       "male"
+      ],
+      "row": 3,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "hair-r3c4",
+      "file": "shojo/hair/hair-r3c4.png",
+      "thumb": "shojo/hair/t/hair-r3c4.png",
+      "w": 198,
+      "h": 159,
+      "tags": [
+       "male"
+      ],
+      "row": 3,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "hair-r4c1",
+      "file": "shojo/hair/hair-r4c1.png",
+      "thumb": "shojo/hair/t/hair-r4c1.png",
+      "w": 202,
+      "h": 168,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "hair-r4c2",
+      "file": "shojo/hair/hair-r4c2.png",
+      "thumb": "shojo/hair/t/hair-r4c2.png",
+      "w": 174,
+      "h": 166,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "hair-r4c3",
+      "file": "shojo/hair/hair-r4c3.png",
+      "thumb": "shojo/hair/t/hair-r4c3.png",
+      "w": 197,
+      "h": 150,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "hair-r4c4",
+      "file": "shojo/hair/hair-r4c4.png",
+      "thumb": "shojo/hair/t/hair-r4c4.png",
+      "w": 195,
+      "h": 165,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "hair-r5c1",
+      "file": "shojo/hair/hair-r5c1.png",
+      "thumb": "shojo/hair/t/hair-r5c1.png",
+      "w": 200,
+      "h": 171,
+      "tags": [
+       "female"
+      ],
+      "row": 5,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "hair-r5c2",
+      "file": "shojo/hair/hair-r5c2.png",
+      "thumb": "shojo/hair/t/hair-r5c2.png",
+      "w": 135,
+      "h": 171,
+      "tags": [
+       "female"
+      ],
+      "row": 5,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "hair-r5c3",
+      "file": "shojo/hair/hair-r5c3.png",
+      "thumb": "shojo/hair/t/hair-r5c3.png",
+      "w": 135,
+      "h": 171,
+      "tags": [
+       "female"
+      ],
+      "row": 5,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "hair-r5c4",
+      "file": "shojo/hair/hair-r5c4.png",
+      "thumb": "shojo/hair/t/hair-r5c4.png",
+      "w": 159,
+      "h": 171,
+      "tags": [
+       "female"
+      ],
+      "row": 5,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "hair-r6c1",
+      "file": "shojo/hair/hair-r6c1.png",
+      "thumb": "shojo/hair/t/hair-r6c1.png",
+      "w": 207,
+      "h": 175,
+      "tags": [
+       "female"
+      ],
+      "row": 6,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "hair-r6c2",
+      "file": "shojo/hair/hair-r6c2.png",
+      "thumb": "shojo/hair/t/hair-r6c2.png",
+      "w": 198,
+      "h": 170,
+      "tags": [
+       "female"
+      ],
+      "row": 6,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "hair-r6c3",
+      "file": "shojo/hair/hair-r6c3.png",
+      "thumb": "shojo/hair/t/hair-r6c3.png",
+      "w": 198,
+      "h": 175,
+      "tags": [
+       "female"
+      ],
+      "row": 6,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "hair-r6c4",
+      "file": "shojo/hair/hair-r6c4.png",
+      "thumb": "shojo/hair/t/hair-r6c4.png",
+      "w": 219,
+      "h": 175,
+      "tags": [
+       "female"
+      ],
+      "row": 6,
+      "col": 4,
+      "pair": false
      }
     ],
     "hands": [
@@ -4087,6 +5343,320 @@
    "id": "seinen",
    "name": "Seinen Grit",
    "cats": {
+    "poses": [
+     {
+      "id": "body-poses-r1c1",
+      "file": "seinen/poses/body-poses-r1c1.png",
+      "thumb": "seinen/poses/t/body-poses-r1c1.png",
+      "w": 74,
+      "h": 188,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r1c2",
+      "file": "seinen/poses/body-poses-r1c2.png",
+      "thumb": "seinen/poses/t/body-poses-r1c2.png",
+      "w": 67,
+      "h": 190,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r1c3",
+      "file": "seinen/poses/body-poses-r1c3.png",
+      "thumb": "seinen/poses/t/body-poses-r1c3.png",
+      "w": 101,
+      "h": 185,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r1c4",
+      "file": "seinen/poses/body-poses-r1c4.png",
+      "thumb": "seinen/poses/t/body-poses-r1c4.png",
+      "w": 195,
+      "h": 178,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r2c1",
+      "file": "seinen/poses/body-poses-r2c1.png",
+      "thumb": "seinen/poses/t/body-poses-r2c1.png",
+      "w": 129,
+      "h": 164,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r2c2",
+      "file": "seinen/poses/body-poses-r2c2.png",
+      "thumb": "seinen/poses/t/body-poses-r2c2.png",
+      "w": 128,
+      "h": 171,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r2c3",
+      "file": "seinen/poses/body-poses-r2c3.png",
+      "thumb": "seinen/poses/t/body-poses-r2c3.png",
+      "w": 170,
+      "h": 169,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r2c4",
+      "file": "seinen/poses/body-poses-r2c4.png",
+      "thumb": "seinen/poses/t/body-poses-r2c4.png",
+      "w": 76,
+      "h": 171,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r3c1",
+      "file": "seinen/poses/body-poses-r3c1.png",
+      "thumb": "seinen/poses/t/body-poses-r3c1.png",
+      "w": 90,
+      "h": 179,
+      "tags": [
+       "male"
+      ],
+      "row": 3,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r3c2",
+      "file": "seinen/poses/body-poses-r3c2.png",
+      "thumb": "seinen/poses/t/body-poses-r3c2.png",
+      "w": 65,
+      "h": 180,
+      "tags": [
+       "male"
+      ],
+      "row": 3,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r3c3",
+      "file": "seinen/poses/body-poses-r3c3.png",
+      "thumb": "seinen/poses/t/body-poses-r3c3.png",
+      "w": 138,
+      "h": 175,
+      "tags": [
+       "male"
+      ],
+      "row": 3,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r3c4",
+      "file": "seinen/poses/body-poses-r3c4.png",
+      "thumb": "seinen/poses/t/body-poses-r3c4.png",
+      "w": 176,
+      "h": 167,
+      "tags": [
+       "male"
+      ],
+      "row": 3,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r4c1",
+      "file": "seinen/poses/body-poses-r4c1.png",
+      "thumb": "seinen/poses/t/body-poses-r4c1.png",
+      "w": 85,
+      "h": 190,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r4c2",
+      "file": "seinen/poses/body-poses-r4c2.png",
+      "thumb": "seinen/poses/t/body-poses-r4c2.png",
+      "w": 75,
+      "h": 192,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r4c3",
+      "file": "seinen/poses/body-poses-r4c3.png",
+      "thumb": "seinen/poses/t/body-poses-r4c3.png",
+      "w": 93,
+      "h": 189,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r4c4",
+      "file": "seinen/poses/body-poses-r4c4.png",
+      "thumb": "seinen/poses/t/body-poses-r4c4.png",
+      "w": 175,
+      "h": 185,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r5c1",
+      "file": "seinen/poses/body-poses-r5c1.png",
+      "thumb": "seinen/poses/t/body-poses-r5c1.png",
+      "w": 118,
+      "h": 149,
+      "tags": [
+       "female"
+      ],
+      "row": 5,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r5c2",
+      "file": "seinen/poses/body-poses-r5c2.png",
+      "thumb": "seinen/poses/t/body-poses-r5c2.png",
+      "w": 118,
+      "h": 149,
+      "tags": [
+       "female"
+      ],
+      "row": 5,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r5c3",
+      "file": "seinen/poses/body-poses-r5c3.png",
+      "thumb": "seinen/poses/t/body-poses-r5c3.png",
+      "w": 162,
+      "h": 147,
+      "tags": [
+       "female"
+      ],
+      "row": 5,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r5c4",
+      "file": "seinen/poses/body-poses-r5c4.png",
+      "thumb": "seinen/poses/t/body-poses-r5c4.png",
+      "w": 90,
+      "h": 152,
+      "tags": [
+       "female"
+      ],
+      "row": 5,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r6c1",
+      "file": "seinen/poses/body-poses-r6c1.png",
+      "thumb": "seinen/poses/t/body-poses-r6c1.png",
+      "w": 65,
+      "h": 137,
+      "tags": [
+       "female"
+      ],
+      "row": 6,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r6c2",
+      "file": "seinen/poses/body-poses-r6c2.png",
+      "thumb": "seinen/poses/t/body-poses-r6c2.png",
+      "w": 77,
+      "h": 137,
+      "tags": [
+       "female"
+      ],
+      "row": 6,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r6c3",
+      "file": "seinen/poses/body-poses-r6c3.png",
+      "thumb": "seinen/poses/t/body-poses-r6c3.png",
+      "w": 131,
+      "h": 137,
+      "tags": [
+       "female"
+      ],
+      "row": 6,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r6c4",
+      "file": "seinen/poses/body-poses-r6c4.png",
+      "thumb": "seinen/poses/t/body-poses-r6c4.png",
+      "w": 135,
+      "h": 137,
+      "tags": [
+       "female"
+      ],
+      "row": 6,
+      "col": 4,
+      "pair": false
+     }
+    ],
     "ears": [
      {
       "id": "ears-r1c1",
@@ -4749,6 +6319,320 @@
       "row": 6,
       "col": 4,
       "pair": true
+     }
+    ],
+    "hair": [
+     {
+      "id": "hair-r1c1",
+      "file": "seinen/hair/hair-r1c1.png",
+      "thumb": "seinen/hair/t/hair-r1c1.png",
+      "w": 206,
+      "h": 164,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "hair-r1c2",
+      "file": "seinen/hair/hair-r1c2.png",
+      "thumb": "seinen/hair/t/hair-r1c2.png",
+      "w": 215,
+      "h": 168,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "hair-r1c3",
+      "file": "seinen/hair/hair-r1c3.png",
+      "thumb": "seinen/hair/t/hair-r1c3.png",
+      "w": 191,
+      "h": 152,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "hair-r1c4",
+      "file": "seinen/hair/hair-r1c4.png",
+      "thumb": "seinen/hair/t/hair-r1c4.png",
+      "w": 179,
+      "h": 153,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "hair-r2c1",
+      "file": "seinen/hair/hair-r2c1.png",
+      "thumb": "seinen/hair/t/hair-r2c1.png",
+      "w": 224,
+      "h": 162,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "hair-r2c2",
+      "file": "seinen/hair/hair-r2c2.png",
+      "thumb": "seinen/hair/t/hair-r2c2.png",
+      "w": 186,
+      "h": 150,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "hair-r2c3",
+      "file": "seinen/hair/hair-r2c3.png",
+      "thumb": "seinen/hair/t/hair-r2c3.png",
+      "w": 221,
+      "h": 165,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "hair-r2c4",
+      "file": "seinen/hair/hair-r2c4.png",
+      "thumb": "seinen/hair/t/hair-r2c4.png",
+      "w": 230,
+      "h": 165,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "hair-r3c1",
+      "file": "seinen/hair/hair-r3c1.png",
+      "thumb": "seinen/hair/t/hair-r3c1.png",
+      "w": 157,
+      "h": 149,
+      "tags": [
+       "male"
+      ],
+      "row": 3,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "hair-r3c2",
+      "file": "seinen/hair/hair-r3c2.png",
+      "thumb": "seinen/hair/t/hair-r3c2.png",
+      "w": 207,
+      "h": 162,
+      "tags": [
+       "male"
+      ],
+      "row": 3,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "hair-r3c3",
+      "file": "seinen/hair/hair-r3c3.png",
+      "thumb": "seinen/hair/t/hair-r3c3.png",
+      "w": 192,
+      "h": 164,
+      "tags": [
+       "male"
+      ],
+      "row": 3,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "hair-r3c4",
+      "file": "seinen/hair/hair-r3c4.png",
+      "thumb": "seinen/hair/t/hair-r3c4.png",
+      "w": 184,
+      "h": 161,
+      "tags": [
+       "male"
+      ],
+      "row": 3,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "hair-r4c1",
+      "file": "seinen/hair/hair-r4c1.png",
+      "thumb": "seinen/hair/t/hair-r4c1.png",
+      "w": 194,
+      "h": 170,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "hair-r4c2",
+      "file": "seinen/hair/hair-r4c2.png",
+      "thumb": "seinen/hair/t/hair-r4c2.png",
+      "w": 219,
+      "h": 168,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "hair-r4c3",
+      "file": "seinen/hair/hair-r4c3.png",
+      "thumb": "seinen/hair/t/hair-r4c3.png",
+      "w": 198,
+      "h": 169,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "hair-r4c4",
+      "file": "seinen/hair/hair-r4c4.png",
+      "thumb": "seinen/hair/t/hair-r4c4.png",
+      "w": 180,
+      "h": 171,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "hair-r5c1",
+      "file": "seinen/hair/hair-r5c1.png",
+      "thumb": "seinen/hair/t/hair-r5c1.png",
+      "w": 223,
+      "h": 163,
+      "tags": [
+       "female"
+      ],
+      "row": 5,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "hair-r5c2",
+      "file": "seinen/hair/hair-r5c2.png",
+      "thumb": "seinen/hair/t/hair-r5c2.png",
+      "w": 165,
+      "h": 165,
+      "tags": [
+       "female"
+      ],
+      "row": 5,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "hair-r5c3",
+      "file": "seinen/hair/hair-r5c3.png",
+      "thumb": "seinen/hair/t/hair-r5c3.png",
+      "w": 166,
+      "h": 164,
+      "tags": [
+       "female"
+      ],
+      "row": 5,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "hair-r5c4",
+      "file": "seinen/hair/hair-r5c4.png",
+      "thumb": "seinen/hair/t/hair-r5c4.png",
+      "w": 167,
+      "h": 160,
+      "tags": [
+       "female"
+      ],
+      "row": 5,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "hair-r6c1",
+      "file": "seinen/hair/hair-r6c1.png",
+      "thumb": "seinen/hair/t/hair-r6c1.png",
+      "w": 153,
+      "h": 178,
+      "tags": [
+       "female"
+      ],
+      "row": 6,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "hair-r6c2",
+      "file": "seinen/hair/hair-r6c2.png",
+      "thumb": "seinen/hair/t/hair-r6c2.png",
+      "w": 213,
+      "h": 160,
+      "tags": [
+       "female"
+      ],
+      "row": 6,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "hair-r6c3",
+      "file": "seinen/hair/hair-r6c3.png",
+      "thumb": "seinen/hair/t/hair-r6c3.png",
+      "w": 212,
+      "h": 175,
+      "tags": [
+       "female"
+      ],
+      "row": 6,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "hair-r6c4",
+      "file": "seinen/hair/hair-r6c4.png",
+      "thumb": "seinen/hair/t/hair-r6c4.png",
+      "w": 187,
+      "h": 178,
+      "tags": [
+       "female"
+      ],
+      "row": 6,
+      "col": 4,
+      "pair": false
      }
     ],
     "hands": [
@@ -6127,6 +8011,320 @@
    "id": "gekiga",
    "name": "Gekiga Classic",
    "cats": {
+    "poses": [
+     {
+      "id": "body-poses-r1c1",
+      "file": "gekiga/poses/body-poses-r1c1.png",
+      "thumb": "gekiga/poses/t/body-poses-r1c1.png",
+      "w": 78,
+      "h": 183,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r1c2",
+      "file": "gekiga/poses/body-poses-r1c2.png",
+      "thumb": "gekiga/poses/t/body-poses-r1c2.png",
+      "w": 79,
+      "h": 189,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r1c3",
+      "file": "gekiga/poses/body-poses-r1c3.png",
+      "thumb": "gekiga/poses/t/body-poses-r1c3.png",
+      "w": 107,
+      "h": 184,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r1c4",
+      "file": "gekiga/poses/body-poses-r1c4.png",
+      "thumb": "gekiga/poses/t/body-poses-r1c4.png",
+      "w": 186,
+      "h": 170,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r2c1",
+      "file": "gekiga/poses/body-poses-r2c1.png",
+      "thumb": "gekiga/poses/t/body-poses-r2c1.png",
+      "w": 137,
+      "h": 161,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r2c2",
+      "file": "gekiga/poses/body-poses-r2c2.png",
+      "thumb": "gekiga/poses/t/body-poses-r2c2.png",
+      "w": 165,
+      "h": 187,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r2c3",
+      "file": "gekiga/poses/body-poses-r2c3.png",
+      "thumb": "gekiga/poses/t/body-poses-r2c3.png",
+      "w": 178,
+      "h": 163,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r2c4",
+      "file": "gekiga/poses/body-poses-r2c4.png",
+      "thumb": "gekiga/poses/t/body-poses-r2c4.png",
+      "w": 92,
+      "h": 189,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r3c1",
+      "file": "gekiga/poses/body-poses-r3c1.png",
+      "thumb": "gekiga/poses/t/body-poses-r3c1.png",
+      "w": 36,
+      "h": 178,
+      "tags": [
+       "male"
+      ],
+      "row": 3,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r3c2",
+      "file": "gekiga/poses/body-poses-r3c2.png",
+      "thumb": "gekiga/poses/t/body-poses-r3c2.png",
+      "w": 88,
+      "h": 176,
+      "tags": [
+       "male"
+      ],
+      "row": 3,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r3c3",
+      "file": "gekiga/poses/body-poses-r3c3.png",
+      "thumb": "gekiga/poses/t/body-poses-r3c3.png",
+      "w": 194,
+      "h": 165,
+      "tags": [
+       "male"
+      ],
+      "row": 3,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r3c4",
+      "file": "gekiga/poses/body-poses-r3c4.png",
+      "thumb": "gekiga/poses/t/body-poses-r3c4.png",
+      "w": 201,
+      "h": 174,
+      "tags": [
+       "male"
+      ],
+      "row": 3,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r4c1",
+      "file": "gekiga/poses/body-poses-r4c1.png",
+      "thumb": "gekiga/poses/t/body-poses-r4c1.png",
+      "w": 71,
+      "h": 175,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r4c2",
+      "file": "gekiga/poses/body-poses-r4c2.png",
+      "thumb": "gekiga/poses/t/body-poses-r4c2.png",
+      "w": 66,
+      "h": 169,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r4c3",
+      "file": "gekiga/poses/body-poses-r4c3.png",
+      "thumb": "gekiga/poses/t/body-poses-r4c3.png",
+      "w": 80,
+      "h": 166,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r4c4",
+      "file": "gekiga/poses/body-poses-r4c4.png",
+      "thumb": "gekiga/poses/t/body-poses-r4c4.png",
+      "w": 116,
+      "h": 152,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r5c1",
+      "file": "gekiga/poses/body-poses-r5c1.png",
+      "thumb": "gekiga/poses/t/body-poses-r5c1.png",
+      "w": 104,
+      "h": 146,
+      "tags": [
+       "female"
+      ],
+      "row": 5,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r5c2",
+      "file": "gekiga/poses/body-poses-r5c2.png",
+      "thumb": "gekiga/poses/t/body-poses-r5c2.png",
+      "w": 145,
+      "h": 145,
+      "tags": [
+       "female"
+      ],
+      "row": 5,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r5c3",
+      "file": "gekiga/poses/body-poses-r5c3.png",
+      "thumb": "gekiga/poses/t/body-poses-r5c3.png",
+      "w": 169,
+      "h": 140,
+      "tags": [
+       "female"
+      ],
+      "row": 5,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r5c4",
+      "file": "gekiga/poses/body-poses-r5c4.png",
+      "thumb": "gekiga/poses/t/body-poses-r5c4.png",
+      "w": 81,
+      "h": 146,
+      "tags": [
+       "female"
+      ],
+      "row": 5,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r6c1",
+      "file": "gekiga/poses/body-poses-r6c1.png",
+      "thumb": "gekiga/poses/t/body-poses-r6c1.png",
+      "w": 34,
+      "h": 146,
+      "tags": [
+       "female"
+      ],
+      "row": 6,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r6c2",
+      "file": "gekiga/poses/body-poses-r6c2.png",
+      "thumb": "gekiga/poses/t/body-poses-r6c2.png",
+      "w": 82,
+      "h": 146,
+      "tags": [
+       "female"
+      ],
+      "row": 6,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r6c3",
+      "file": "gekiga/poses/body-poses-r6c3.png",
+      "thumb": "gekiga/poses/t/body-poses-r6c3.png",
+      "w": 163,
+      "h": 136,
+      "tags": [
+       "female"
+      ],
+      "row": 6,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r6c4",
+      "file": "gekiga/poses/body-poses-r6c4.png",
+      "thumb": "gekiga/poses/t/body-poses-r6c4.png",
+      "w": 200,
+      "h": 146,
+      "tags": [
+       "female"
+      ],
+      "row": 6,
+      "col": 4,
+      "pair": false
+     }
+    ],
     "ears": [
      {
       "id": "ears-r1c1",
@@ -6789,6 +8987,320 @@
       "row": 6,
       "col": 4,
       "pair": true
+     }
+    ],
+    "hair": [
+     {
+      "id": "hair-r1c1",
+      "file": "gekiga/hair/hair-r1c1.png",
+      "thumb": "gekiga/hair/t/hair-r1c1.png",
+      "w": 206,
+      "h": 149,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "hair-r1c2",
+      "file": "gekiga/hair/hair-r1c2.png",
+      "thumb": "gekiga/hair/t/hair-r1c2.png",
+      "w": 183,
+      "h": 148,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "hair-r1c3",
+      "file": "gekiga/hair/hair-r1c3.png",
+      "thumb": "gekiga/hair/t/hair-r1c3.png",
+      "w": 215,
+      "h": 162,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "hair-r1c4",
+      "file": "gekiga/hair/hair-r1c4.png",
+      "thumb": "gekiga/hair/t/hair-r1c4.png",
+      "w": 180,
+      "h": 144,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "hair-r2c1",
+      "file": "gekiga/hair/hair-r2c1.png",
+      "thumb": "gekiga/hair/t/hair-r2c1.png",
+      "w": 164,
+      "h": 137,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "hair-r2c2",
+      "file": "gekiga/hair/hair-r2c2.png",
+      "thumb": "gekiga/hair/t/hair-r2c2.png",
+      "w": 185,
+      "h": 141,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "hair-r2c3",
+      "file": "gekiga/hair/hair-r2c3.png",
+      "thumb": "gekiga/hair/t/hair-r2c3.png",
+      "w": 202,
+      "h": 158,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "hair-r2c4",
+      "file": "gekiga/hair/hair-r2c4.png",
+      "thumb": "gekiga/hair/t/hair-r2c4.png",
+      "w": 212,
+      "h": 152,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "hair-r3c1",
+      "file": "gekiga/hair/hair-r3c1.png",
+      "thumb": "gekiga/hair/t/hair-r3c1.png",
+      "w": 168,
+      "h": 183,
+      "tags": [
+       "male"
+      ],
+      "row": 3,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "hair-r3c2",
+      "file": "gekiga/hair/hair-r3c2.png",
+      "thumb": "gekiga/hair/t/hair-r3c2.png",
+      "w": 205,
+      "h": 167,
+      "tags": [
+       "male"
+      ],
+      "row": 3,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "hair-r3c3",
+      "file": "gekiga/hair/hair-r3c3.png",
+      "thumb": "gekiga/hair/t/hair-r3c3.png",
+      "w": 174,
+      "h": 159,
+      "tags": [
+       "male"
+      ],
+      "row": 3,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "hair-r3c4",
+      "file": "gekiga/hair/hair-r3c4.png",
+      "thumb": "gekiga/hair/t/hair-r3c4.png",
+      "w": 166,
+      "h": 166,
+      "tags": [
+       "male"
+      ],
+      "row": 3,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "hair-r4c1",
+      "file": "gekiga/hair/hair-r4c1.png",
+      "thumb": "gekiga/hair/t/hair-r4c1.png",
+      "w": 182,
+      "h": 172,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "hair-r4c2",
+      "file": "gekiga/hair/hair-r4c2.png",
+      "thumb": "gekiga/hair/t/hair-r4c2.png",
+      "w": 197,
+      "h": 143,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "hair-r4c3",
+      "file": "gekiga/hair/hair-r4c3.png",
+      "thumb": "gekiga/hair/t/hair-r4c3.png",
+      "w": 233,
+      "h": 164,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "hair-r4c4",
+      "file": "gekiga/hair/hair-r4c4.png",
+      "thumb": "gekiga/hair/t/hair-r4c4.png",
+      "w": 142,
+      "h": 172,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "hair-r5c1",
+      "file": "gekiga/hair/hair-r5c1.png",
+      "thumb": "gekiga/hair/t/hair-r5c1.png",
+      "w": 248,
+      "h": 165,
+      "tags": [
+       "female"
+      ],
+      "row": 5,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "hair-r5c2",
+      "file": "gekiga/hair/hair-r5c2.png",
+      "thumb": "gekiga/hair/t/hair-r5c2.png",
+      "w": 167,
+      "h": 161,
+      "tags": [
+       "female"
+      ],
+      "row": 5,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "hair-r5c3",
+      "file": "gekiga/hair/hair-r5c3.png",
+      "thumb": "gekiga/hair/t/hair-r5c3.png",
+      "w": 157,
+      "h": 165,
+      "tags": [
+       "female"
+      ],
+      "row": 5,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "hair-r5c4",
+      "file": "gekiga/hair/hair-r5c4.png",
+      "thumb": "gekiga/hair/t/hair-r5c4.png",
+      "w": 212,
+      "h": 150,
+      "tags": [
+       "female"
+      ],
+      "row": 5,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "hair-r6c1",
+      "file": "gekiga/hair/hair-r6c1.png",
+      "thumb": "gekiga/hair/t/hair-r6c1.png",
+      "w": 212,
+      "h": 172,
+      "tags": [
+       "female"
+      ],
+      "row": 6,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "hair-r6c2",
+      "file": "gekiga/hair/hair-r6c2.png",
+      "thumb": "gekiga/hair/t/hair-r6c2.png",
+      "w": 222,
+      "h": 166,
+      "tags": [
+       "female"
+      ],
+      "row": 6,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "hair-r6c3",
+      "file": "gekiga/hair/hair-r6c3.png",
+      "thumb": "gekiga/hair/t/hair-r6c3.png",
+      "w": 206,
+      "h": 172,
+      "tags": [
+       "female"
+      ],
+      "row": 6,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "hair-r6c4",
+      "file": "gekiga/hair/hair-r6c4.png",
+      "thumb": "gekiga/hair/t/hair-r6c4.png",
+      "w": 180,
+      "h": 148,
+      "tags": [
+       "female"
+      ],
+      "row": 6,
+      "col": 4,
+      "pair": false
      }
     ],
     "hands": [
@@ -8167,6 +10679,320 @@
    "id": "horror",
    "name": "Horror",
    "cats": {
+    "poses": [
+     {
+      "id": "body-poses-r1c1",
+      "file": "horror/poses/body-poses-r1c1.png",
+      "thumb": "horror/poses/t/body-poses-r1c1.png",
+      "w": 62,
+      "h": 175,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r1c2",
+      "file": "horror/poses/body-poses-r1c2.png",
+      "thumb": "horror/poses/t/body-poses-r1c2.png",
+      "w": 68,
+      "h": 176,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r1c3",
+      "file": "horror/poses/body-poses-r1c3.png",
+      "thumb": "horror/poses/t/body-poses-r1c3.png",
+      "w": 133,
+      "h": 176,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r1c4",
+      "file": "horror/poses/body-poses-r1c4.png",
+      "thumb": "horror/poses/t/body-poses-r1c4.png",
+      "w": 172,
+      "h": 166,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r2c1",
+      "file": "horror/poses/body-poses-r2c1.png",
+      "thumb": "horror/poses/t/body-poses-r2c1.png",
+      "w": 142,
+      "h": 147,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r2c2",
+      "file": "horror/poses/body-poses-r2c2.png",
+      "thumb": "horror/poses/t/body-poses-r2c2.png",
+      "w": 143,
+      "h": 152,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r2c3",
+      "file": "horror/poses/body-poses-r2c3.png",
+      "thumb": "horror/poses/t/body-poses-r2c3.png",
+      "w": 200,
+      "h": 153,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r2c4",
+      "file": "horror/poses/body-poses-r2c4.png",
+      "thumb": "horror/poses/t/body-poses-r2c4.png",
+      "w": 95,
+      "h": 166,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r3c1",
+      "file": "horror/poses/body-poses-r3c1.png",
+      "thumb": "horror/poses/t/body-poses-r3c1.png",
+      "w": 82,
+      "h": 167,
+      "tags": [
+       "male"
+      ],
+      "row": 3,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r3c2",
+      "file": "horror/poses/body-poses-r3c2.png",
+      "thumb": "horror/poses/t/body-poses-r3c2.png",
+      "w": 98,
+      "h": 165,
+      "tags": [
+       "male"
+      ],
+      "row": 3,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r3c3",
+      "file": "horror/poses/body-poses-r3c3.png",
+      "thumb": "horror/poses/t/body-poses-r3c3.png",
+      "w": 118,
+      "h": 168,
+      "tags": [
+       "male"
+      ],
+      "row": 3,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r3c4",
+      "file": "horror/poses/body-poses-r3c4.png",
+      "thumb": "horror/poses/t/body-poses-r3c4.png",
+      "w": 172,
+      "h": 153,
+      "tags": [
+       "male"
+      ],
+      "row": 3,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r4c1",
+      "file": "horror/poses/body-poses-r4c1.png",
+      "thumb": "horror/poses/t/body-poses-r4c1.png",
+      "w": 48,
+      "h": 167,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r4c2",
+      "file": "horror/poses/body-poses-r4c2.png",
+      "thumb": "horror/poses/t/body-poses-r4c2.png",
+      "w": 54,
+      "h": 167,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r4c3",
+      "file": "horror/poses/body-poses-r4c3.png",
+      "thumb": "horror/poses/t/body-poses-r4c3.png",
+      "w": 99,
+      "h": 167,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r4c4",
+      "file": "horror/poses/body-poses-r4c4.png",
+      "thumb": "horror/poses/t/body-poses-r4c4.png",
+      "w": 149,
+      "h": 167,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r5c1",
+      "file": "horror/poses/body-poses-r5c1.png",
+      "thumb": "horror/poses/t/body-poses-r5c1.png",
+      "w": 140,
+      "h": 159,
+      "tags": [
+       "female"
+      ],
+      "row": 5,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r5c2",
+      "file": "horror/poses/body-poses-r5c2.png",
+      "thumb": "horror/poses/t/body-poses-r5c2.png",
+      "w": 171,
+      "h": 148,
+      "tags": [
+       "female"
+      ],
+      "row": 5,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r5c3",
+      "file": "horror/poses/body-poses-r5c3.png",
+      "thumb": "horror/poses/t/body-poses-r5c3.png",
+      "w": 186,
+      "h": 158,
+      "tags": [
+       "female"
+      ],
+      "row": 5,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r5c4",
+      "file": "horror/poses/body-poses-r5c4.png",
+      "thumb": "horror/poses/t/body-poses-r5c4.png",
+      "w": 79,
+      "h": 162,
+      "tags": [
+       "female"
+      ],
+      "row": 5,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r6c1",
+      "file": "horror/poses/body-poses-r6c1.png",
+      "thumb": "horror/poses/t/body-poses-r6c1.png",
+      "w": 68,
+      "h": 175,
+      "tags": [
+       "female"
+      ],
+      "row": 6,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r6c2",
+      "file": "horror/poses/body-poses-r6c2.png",
+      "thumb": "horror/poses/t/body-poses-r6c2.png",
+      "w": 66,
+      "h": 174,
+      "tags": [
+       "female"
+      ],
+      "row": 6,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r6c3",
+      "file": "horror/poses/body-poses-r6c3.png",
+      "thumb": "horror/poses/t/body-poses-r6c3.png",
+      "w": 117,
+      "h": 174,
+      "tags": [
+       "female"
+      ],
+      "row": 6,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r6c4",
+      "file": "horror/poses/body-poses-r6c4.png",
+      "thumb": "horror/poses/t/body-poses-r6c4.png",
+      "w": 157,
+      "h": 162,
+      "tags": [
+       "female"
+      ],
+      "row": 6,
+      "col": 4,
+      "pair": false
+     }
+    ],
     "ears": [
      {
       "id": "ears-r1c1",
@@ -8829,6 +11655,320 @@
       "row": 6,
       "col": 4,
       "pair": true
+     }
+    ],
+    "hair": [
+     {
+      "id": "hair-r1c1",
+      "file": "horror/hair/hair-r1c1.png",
+      "thumb": "horror/hair/t/hair-r1c1.png",
+      "w": 192,
+      "h": 154,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "hair-r1c2",
+      "file": "horror/hair/hair-r1c2.png",
+      "thumb": "horror/hair/t/hair-r1c2.png",
+      "w": 188,
+      "h": 162,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "hair-r1c3",
+      "file": "horror/hair/hair-r1c3.png",
+      "thumb": "horror/hair/t/hair-r1c3.png",
+      "w": 169,
+      "h": 140,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "hair-r1c4",
+      "file": "horror/hair/hair-r1c4.png",
+      "thumb": "horror/hair/t/hair-r1c4.png",
+      "w": 196,
+      "h": 164,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "hair-r2c1",
+      "file": "horror/hair/hair-r2c1.png",
+      "thumb": "horror/hair/t/hair-r2c1.png",
+      "w": 173,
+      "h": 168,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "hair-r2c2",
+      "file": "horror/hair/hair-r2c2.png",
+      "thumb": "horror/hair/t/hair-r2c2.png",
+      "w": 201,
+      "h": 163,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "hair-r2c3",
+      "file": "horror/hair/hair-r2c3.png",
+      "thumb": "horror/hair/t/hair-r2c3.png",
+      "w": 162,
+      "h": 174,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "hair-r2c4",
+      "file": "horror/hair/hair-r2c4.png",
+      "thumb": "horror/hair/t/hair-r2c4.png",
+      "w": 176,
+      "h": 161,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "hair-r3c1",
+      "file": "horror/hair/hair-r3c1.png",
+      "thumb": "horror/hair/t/hair-r3c1.png",
+      "w": 164,
+      "h": 136,
+      "tags": [
+       "male"
+      ],
+      "row": 3,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "hair-r3c2",
+      "file": "horror/hair/hair-r3c2.png",
+      "thumb": "horror/hair/t/hair-r3c2.png",
+      "w": 209,
+      "h": 178,
+      "tags": [
+       "male"
+      ],
+      "row": 3,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "hair-r3c3",
+      "file": "horror/hair/hair-r3c3.png",
+      "thumb": "horror/hair/t/hair-r3c3.png",
+      "w": 182,
+      "h": 176,
+      "tags": [
+       "male"
+      ],
+      "row": 3,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "hair-r3c4",
+      "file": "horror/hair/hair-r3c4.png",
+      "thumb": "horror/hair/t/hair-r3c4.png",
+      "w": 153,
+      "h": 177,
+      "tags": [
+       "male"
+      ],
+      "row": 3,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "hair-r4c1",
+      "file": "horror/hair/hair-r4c1.png",
+      "thumb": "horror/hair/t/hair-r4c1.png",
+      "w": 157,
+      "h": 168,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "hair-r4c2",
+      "file": "horror/hair/hair-r4c2.png",
+      "thumb": "horror/hair/t/hair-r4c2.png",
+      "w": 203,
+      "h": 148,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "hair-r4c3",
+      "file": "horror/hair/hair-r4c3.png",
+      "thumb": "horror/hair/t/hair-r4c3.png",
+      "w": 215,
+      "h": 172,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "hair-r4c4",
+      "file": "horror/hair/hair-r4c4.png",
+      "thumb": "horror/hair/t/hair-r4c4.png",
+      "w": 222,
+      "h": 169,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "hair-r5c1",
+      "file": "horror/hair/hair-r5c1.png",
+      "thumb": "horror/hair/t/hair-r5c1.png",
+      "w": 132,
+      "h": 177,
+      "tags": [
+       "female"
+      ],
+      "row": 5,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "hair-r5c2",
+      "file": "horror/hair/hair-r5c2.png",
+      "thumb": "horror/hair/t/hair-r5c2.png",
+      "w": 159,
+      "h": 179,
+      "tags": [
+       "female"
+      ],
+      "row": 5,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "hair-r5c3",
+      "file": "horror/hair/hair-r5c3.png",
+      "thumb": "horror/hair/t/hair-r5c3.png",
+      "w": 181,
+      "h": 179,
+      "tags": [
+       "female"
+      ],
+      "row": 5,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "hair-r5c4",
+      "file": "horror/hair/hair-r5c4.png",
+      "thumb": "horror/hair/t/hair-r5c4.png",
+      "w": 192,
+      "h": 178,
+      "tags": [
+       "female"
+      ],
+      "row": 5,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "hair-r6c1",
+      "file": "horror/hair/hair-r6c1.png",
+      "thumb": "horror/hair/t/hair-r6c1.png",
+      "w": 203,
+      "h": 185,
+      "tags": [
+       "female"
+      ],
+      "row": 6,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "hair-r6c2",
+      "file": "horror/hair/hair-r6c2.png",
+      "thumb": "horror/hair/t/hair-r6c2.png",
+      "w": 207,
+      "h": 165,
+      "tags": [
+       "female"
+      ],
+      "row": 6,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "hair-r6c3",
+      "file": "horror/hair/hair-r6c3.png",
+      "thumb": "horror/hair/t/hair-r6c3.png",
+      "w": 139,
+      "h": 184,
+      "tags": [
+       "female"
+      ],
+      "row": 6,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "hair-r6c4",
+      "file": "horror/hair/hair-r6c4.png",
+      "thumb": "horror/hair/t/hair-r6c4.png",
+      "w": 176,
+      "h": 183,
+      "tags": [
+       "female"
+      ],
+      "row": 6,
+      "col": 4,
+      "pair": false
      }
     ],
     "hands": [
@@ -10207,6 +13347,320 @@
    "id": "josei",
    "name": "Josei & Slice of Life",
    "cats": {
+    "poses": [
+     {
+      "id": "body-poses-r1c1",
+      "file": "josei/poses/body-poses-r1c1.png",
+      "thumb": "josei/poses/t/body-poses-r1c1.png",
+      "w": 57,
+      "h": 189,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r1c2",
+      "file": "josei/poses/body-poses-r1c2.png",
+      "thumb": "josei/poses/t/body-poses-r1c2.png",
+      "w": 64,
+      "h": 186,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r1c3",
+      "file": "josei/poses/body-poses-r1c3.png",
+      "thumb": "josei/poses/t/body-poses-r1c3.png",
+      "w": 95,
+      "h": 187,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r1c4",
+      "file": "josei/poses/body-poses-r1c4.png",
+      "thumb": "josei/poses/t/body-poses-r1c4.png",
+      "w": 139,
+      "h": 145,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r2c1",
+      "file": "josei/poses/body-poses-r2c1.png",
+      "thumb": "josei/poses/t/body-poses-r2c1.png",
+      "w": 126,
+      "h": 158,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r2c2",
+      "file": "josei/poses/body-poses-r2c2.png",
+      "thumb": "josei/poses/t/body-poses-r2c2.png",
+      "w": 117,
+      "h": 185,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r2c3",
+      "file": "josei/poses/body-poses-r2c3.png",
+      "thumb": "josei/poses/t/body-poses-r2c3.png",
+      "w": 201,
+      "h": 170,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r2c4",
+      "file": "josei/poses/body-poses-r2c4.png",
+      "thumb": "josei/poses/t/body-poses-r2c4.png",
+      "w": 76,
+      "h": 190,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r3c1",
+      "file": "josei/poses/body-poses-r3c1.png",
+      "thumb": "josei/poses/t/body-poses-r3c1.png",
+      "w": 34,
+      "h": 179,
+      "tags": [
+       "male"
+      ],
+      "row": 3,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r3c2",
+      "file": "josei/poses/body-poses-r3c2.png",
+      "thumb": "josei/poses/t/body-poses-r3c2.png",
+      "w": 243,
+      "h": 146,
+      "tags": [
+       "male"
+      ],
+      "row": 3,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r3c3",
+      "file": "josei/poses/body-poses-r3c3.png",
+      "thumb": "josei/poses/t/body-poses-r3c3.png",
+      "w": 125,
+      "h": 164,
+      "tags": [
+       "male"
+      ],
+      "row": 3,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r3c4",
+      "file": "josei/poses/body-poses-r3c4.png",
+      "thumb": "josei/poses/t/body-poses-r3c4.png",
+      "w": 65,
+      "h": 180,
+      "tags": [
+       "male"
+      ],
+      "row": 3,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r4c1",
+      "file": "josei/poses/body-poses-r4c1.png",
+      "thumb": "josei/poses/t/body-poses-r4c1.png",
+      "w": 55,
+      "h": 158,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r4c2",
+      "file": "josei/poses/body-poses-r4c2.png",
+      "thumb": "josei/poses/t/body-poses-r4c2.png",
+      "w": 61,
+      "h": 160,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r4c3",
+      "file": "josei/poses/body-poses-r4c3.png",
+      "thumb": "josei/poses/t/body-poses-r4c3.png",
+      "w": 75,
+      "h": 159,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r4c4",
+      "file": "josei/poses/body-poses-r4c4.png",
+      "thumb": "josei/poses/t/body-poses-r4c4.png",
+      "w": 119,
+      "h": 133,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r5c1",
+      "file": "josei/poses/body-poses-r5c1.png",
+      "thumb": "josei/poses/t/body-poses-r5c1.png",
+      "w": 114,
+      "h": 145,
+      "tags": [
+       "female"
+      ],
+      "row": 5,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r5c2",
+      "file": "josei/poses/body-poses-r5c2.png",
+      "thumb": "josei/poses/t/body-poses-r5c2.png",
+      "w": 142,
+      "h": 167,
+      "tags": [
+       "female"
+      ],
+      "row": 5,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r5c3",
+      "file": "josei/poses/body-poses-r5c3.png",
+      "thumb": "josei/poses/t/body-poses-r5c3.png",
+      "w": 167,
+      "h": 160,
+      "tags": [
+       "female"
+      ],
+      "row": 5,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r5c4",
+      "file": "josei/poses/body-poses-r5c4.png",
+      "thumb": "josei/poses/t/body-poses-r5c4.png",
+      "w": 83,
+      "h": 165,
+      "tags": [
+       "female"
+      ],
+      "row": 5,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r6c1",
+      "file": "josei/poses/body-poses-r6c1.png",
+      "thumb": "josei/poses/t/body-poses-r6c1.png",
+      "w": 29,
+      "h": 111,
+      "tags": [
+       "female"
+      ],
+      "row": 6,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r6c2",
+      "file": "josei/poses/body-poses-r6c2.png",
+      "thumb": "josei/poses/t/body-poses-r6c2.png",
+      "w": 174,
+      "h": 102,
+      "tags": [
+       "female"
+      ],
+      "row": 6,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r6c3",
+      "file": "josei/poses/body-poses-r6c3.png",
+      "thumb": "josei/poses/t/body-poses-r6c3.png",
+      "w": 79,
+      "h": 106,
+      "tags": [
+       "female"
+      ],
+      "row": 6,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r6c4",
+      "file": "josei/poses/body-poses-r6c4.png",
+      "thumb": "josei/poses/t/body-poses-r6c4.png",
+      "w": 38,
+      "h": 111,
+      "tags": [
+       "female"
+      ],
+      "row": 6,
+      "col": 4,
+      "pair": false
+     }
+    ],
     "ears": [
      {
       "id": "ears-r1c1",
@@ -10869,6 +14323,320 @@
       "row": 6,
       "col": 4,
       "pair": true
+     }
+    ],
+    "hair": [
+     {
+      "id": "hair-r1c1",
+      "file": "josei/hair/hair-r1c1.png",
+      "thumb": "josei/hair/t/hair-r1c1.png",
+      "w": 170,
+      "h": 139,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "hair-r1c2",
+      "file": "josei/hair/hair-r1c2.png",
+      "thumb": "josei/hair/t/hair-r1c2.png",
+      "w": 179,
+      "h": 143,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "hair-r1c3",
+      "file": "josei/hair/hair-r1c3.png",
+      "thumb": "josei/hair/t/hair-r1c3.png",
+      "w": 188,
+      "h": 157,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "hair-r1c4",
+      "file": "josei/hair/hair-r1c4.png",
+      "thumb": "josei/hair/t/hair-r1c4.png",
+      "w": 160,
+      "h": 137,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "hair-r2c1",
+      "file": "josei/hair/hair-r2c1.png",
+      "thumb": "josei/hair/t/hair-r2c1.png",
+      "w": 162,
+      "h": 145,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "hair-r2c2",
+      "file": "josei/hair/hair-r2c2.png",
+      "thumb": "josei/hair/t/hair-r2c2.png",
+      "w": 192,
+      "h": 162,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "hair-r2c3",
+      "file": "josei/hair/hair-r2c3.png",
+      "thumb": "josei/hair/t/hair-r2c3.png",
+      "w": 155,
+      "h": 172,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "hair-r2c4",
+      "file": "josei/hair/hair-r2c4.png",
+      "thumb": "josei/hair/t/hair-r2c4.png",
+      "w": 173,
+      "h": 150,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "hair-r3c1",
+      "file": "josei/hair/hair-r3c1.png",
+      "thumb": "josei/hair/t/hair-r3c1.png",
+      "w": 197,
+      "h": 153,
+      "tags": [
+       "male"
+      ],
+      "row": 3,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "hair-r3c2",
+      "file": "josei/hair/hair-r3c2.png",
+      "thumb": "josei/hair/t/hair-r3c2.png",
+      "w": 167,
+      "h": 142,
+      "tags": [
+       "male"
+      ],
+      "row": 3,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "hair-r3c3",
+      "file": "josei/hair/hair-r3c3.png",
+      "thumb": "josei/hair/t/hair-r3c3.png",
+      "w": 201,
+      "h": 168,
+      "tags": [
+       "male"
+      ],
+      "row": 3,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "hair-r3c4",
+      "file": "josei/hair/hair-r3c4.png",
+      "thumb": "josei/hair/t/hair-r3c4.png",
+      "w": 187,
+      "h": 140,
+      "tags": [
+       "male"
+      ],
+      "row": 3,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "hair-r4c1",
+      "file": "josei/hair/hair-r4c1.png",
+      "thumb": "josei/hair/t/hair-r4c1.png",
+      "w": 175,
+      "h": 168,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "hair-r4c2",
+      "file": "josei/hair/hair-r4c2.png",
+      "thumb": "josei/hair/t/hair-r4c2.png",
+      "w": 167,
+      "h": 148,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "hair-r4c3",
+      "file": "josei/hair/hair-r4c3.png",
+      "thumb": "josei/hair/t/hair-r4c3.png",
+      "w": 135,
+      "h": 171,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "hair-r4c4",
+      "file": "josei/hair/hair-r4c4.png",
+      "thumb": "josei/hair/t/hair-r4c4.png",
+      "w": 162,
+      "h": 166,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "hair-r5c1",
+      "file": "josei/hair/hair-r5c1.png",
+      "thumb": "josei/hair/t/hair-r5c1.png",
+      "w": 135,
+      "h": 169,
+      "tags": [
+       "female"
+      ],
+      "row": 5,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "hair-r5c2",
+      "file": "josei/hair/hair-r5c2.png",
+      "thumb": "josei/hair/t/hair-r5c2.png",
+      "w": 201,
+      "h": 169,
+      "tags": [
+       "female"
+      ],
+      "row": 5,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "hair-r5c3",
+      "file": "josei/hair/hair-r5c3.png",
+      "thumb": "josei/hair/t/hair-r5c3.png",
+      "w": 184,
+      "h": 164,
+      "tags": [
+       "female"
+      ],
+      "row": 5,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "hair-r5c4",
+      "file": "josei/hair/hair-r5c4.png",
+      "thumb": "josei/hair/t/hair-r5c4.png",
+      "w": 175,
+      "h": 169,
+      "tags": [
+       "female"
+      ],
+      "row": 5,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "hair-r6c1",
+      "file": "josei/hair/hair-r6c1.png",
+      "thumb": "josei/hair/t/hair-r6c1.png",
+      "w": 182,
+      "h": 155,
+      "tags": [
+       "female"
+      ],
+      "row": 6,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "hair-r6c2",
+      "file": "josei/hair/hair-r6c2.png",
+      "thumb": "josei/hair/t/hair-r6c2.png",
+      "w": 187,
+      "h": 173,
+      "tags": [
+       "female"
+      ],
+      "row": 6,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "hair-r6c3",
+      "file": "josei/hair/hair-r6c3.png",
+      "thumb": "josei/hair/t/hair-r6c3.png",
+      "w": 200,
+      "h": 173,
+      "tags": [
+       "female"
+      ],
+      "row": 6,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "hair-r6c4",
+      "file": "josei/hair/hair-r6c4.png",
+      "thumb": "josei/hair/t/hair-r6c4.png",
+      "w": 164,
+      "h": 173,
+      "tags": [
+       "female"
+      ],
+      "row": 6,
+      "col": 4,
+      "pair": false
      }
     ],
     "hands": [
@@ -12247,6 +16015,320 @@
    "id": "fantasy",
    "name": "Fantasy & Isekai",
    "cats": {
+    "poses": [
+     {
+      "id": "body-poses-r1c1",
+      "file": "fantasy/poses/body-poses-r1c1.png",
+      "thumb": "fantasy/poses/t/body-poses-r1c1.png",
+      "w": 70,
+      "h": 183,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r1c2",
+      "file": "fantasy/poses/body-poses-r1c2.png",
+      "thumb": "fantasy/poses/t/body-poses-r1c2.png",
+      "w": 73,
+      "h": 183,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r1c3",
+      "file": "fantasy/poses/body-poses-r1c3.png",
+      "thumb": "fantasy/poses/t/body-poses-r1c3.png",
+      "w": 102,
+      "h": 185,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r1c4",
+      "file": "fantasy/poses/body-poses-r1c4.png",
+      "thumb": "fantasy/poses/t/body-poses-r1c4.png",
+      "w": 196,
+      "h": 165,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r2c1",
+      "file": "fantasy/poses/body-poses-r2c1.png",
+      "thumb": "fantasy/poses/t/body-poses-r2c1.png",
+      "w": 167,
+      "h": 162,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r2c2",
+      "file": "fantasy/poses/body-poses-r2c2.png",
+      "thumb": "fantasy/poses/t/body-poses-r2c2.png",
+      "w": 120,
+      "h": 180,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r2c3",
+      "file": "fantasy/poses/body-poses-r2c3.png",
+      "thumb": "fantasy/poses/t/body-poses-r2c3.png",
+      "w": 187,
+      "h": 183,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r2c4",
+      "file": "fantasy/poses/body-poses-r2c4.png",
+      "thumb": "fantasy/poses/t/body-poses-r2c4.png",
+      "w": 85,
+      "h": 181,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r3c1",
+      "file": "fantasy/poses/body-poses-r3c1.png",
+      "thumb": "fantasy/poses/t/body-poses-r3c1.png",
+      "w": 99,
+      "h": 202,
+      "tags": [
+       "male"
+      ],
+      "row": 3,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r3c2",
+      "file": "fantasy/poses/body-poses-r3c2.png",
+      "thumb": "fantasy/poses/t/body-poses-r3c2.png",
+      "w": 86,
+      "h": 203,
+      "tags": [
+       "male"
+      ],
+      "row": 3,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r3c3",
+      "file": "fantasy/poses/body-poses-r3c3.png",
+      "thumb": "fantasy/poses/t/body-poses-r3c3.png",
+      "w": 170,
+      "h": 188,
+      "tags": [
+       "male"
+      ],
+      "row": 3,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r3c4",
+      "file": "fantasy/poses/body-poses-r3c4.png",
+      "thumb": "fantasy/poses/t/body-poses-r3c4.png",
+      "w": 172,
+      "h": 173,
+      "tags": [
+       "male"
+      ],
+      "row": 3,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r4c1",
+      "file": "fantasy/poses/body-poses-r4c1.png",
+      "thumb": "fantasy/poses/t/body-poses-r4c1.png",
+      "w": 76,
+      "h": 172,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r4c2",
+      "file": "fantasy/poses/body-poses-r4c2.png",
+      "thumb": "fantasy/poses/t/body-poses-r4c2.png",
+      "w": 69,
+      "h": 174,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r4c3",
+      "file": "fantasy/poses/body-poses-r4c3.png",
+      "thumb": "fantasy/poses/t/body-poses-r4c3.png",
+      "w": 92,
+      "h": 174,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r4c4",
+      "file": "fantasy/poses/body-poses-r4c4.png",
+      "thumb": "fantasy/poses/t/body-poses-r4c4.png",
+      "w": 163,
+      "h": 158,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r5c1",
+      "file": "fantasy/poses/body-poses-r5c1.png",
+      "thumb": "fantasy/poses/t/body-poses-r5c1.png",
+      "w": 125,
+      "h": 145,
+      "tags": [
+       "female"
+      ],
+      "row": 5,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r5c2",
+      "file": "fantasy/poses/body-poses-r5c2.png",
+      "thumb": "fantasy/poses/t/body-poses-r5c2.png",
+      "w": 161,
+      "h": 143,
+      "tags": [
+       "female"
+      ],
+      "row": 5,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r5c3",
+      "file": "fantasy/poses/body-poses-r5c3.png",
+      "thumb": "fantasy/poses/t/body-poses-r5c3.png",
+      "w": 173,
+      "h": 147,
+      "tags": [
+       "female"
+      ],
+      "row": 5,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r5c4",
+      "file": "fantasy/poses/body-poses-r5c4.png",
+      "thumb": "fantasy/poses/t/body-poses-r5c4.png",
+      "w": 67,
+      "h": 147,
+      "tags": [
+       "female"
+      ],
+      "row": 5,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r6c1",
+      "file": "fantasy/poses/body-poses-r6c1.png",
+      "thumb": "fantasy/poses/t/body-poses-r6c1.png",
+      "w": 90,
+      "h": 125,
+      "tags": [
+       "female"
+      ],
+      "row": 6,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r6c2",
+      "file": "fantasy/poses/body-poses-r6c2.png",
+      "thumb": "fantasy/poses/t/body-poses-r6c2.png",
+      "w": 93,
+      "h": 125,
+      "tags": [
+       "female"
+      ],
+      "row": 6,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r6c3",
+      "file": "fantasy/poses/body-poses-r6c3.png",
+      "thumb": "fantasy/poses/t/body-poses-r6c3.png",
+      "w": 125,
+      "h": 125,
+      "tags": [
+       "female"
+      ],
+      "row": 6,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r6c4",
+      "file": "fantasy/poses/body-poses-r6c4.png",
+      "thumb": "fantasy/poses/t/body-poses-r6c4.png",
+      "w": 124,
+      "h": 115,
+      "tags": [
+       "female"
+      ],
+      "row": 6,
+      "col": 4,
+      "pair": false
+     }
+    ],
     "ears": [
      {
       "id": "ears-r1c1",
@@ -12909,6 +16991,320 @@
       "row": 6,
       "col": 4,
       "pair": true
+     }
+    ],
+    "hair": [
+     {
+      "id": "hair-r1c1",
+      "file": "fantasy/hair/hair-r1c1.png",
+      "thumb": "fantasy/hair/t/hair-r1c1.png",
+      "w": 192,
+      "h": 170,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "hair-r1c2",
+      "file": "fantasy/hair/hair-r1c2.png",
+      "thumb": "fantasy/hair/t/hair-r1c2.png",
+      "w": 165,
+      "h": 164,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "hair-r1c3",
+      "file": "fantasy/hair/hair-r1c3.png",
+      "thumb": "fantasy/hair/t/hair-r1c3.png",
+      "w": 174,
+      "h": 157,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "hair-r1c4",
+      "file": "fantasy/hair/hair-r1c4.png",
+      "thumb": "fantasy/hair/t/hair-r1c4.png",
+      "w": 203,
+      "h": 169,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "hair-r2c1",
+      "file": "fantasy/hair/hair-r2c1.png",
+      "thumb": "fantasy/hair/t/hair-r2c1.png",
+      "w": 190,
+      "h": 179,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "hair-r2c2",
+      "file": "fantasy/hair/hair-r2c2.png",
+      "thumb": "fantasy/hair/t/hair-r2c2.png",
+      "w": 146,
+      "h": 184,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "hair-r2c3",
+      "file": "fantasy/hair/hair-r2c3.png",
+      "thumb": "fantasy/hair/t/hair-r2c3.png",
+      "w": 194,
+      "h": 160,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "hair-r2c4",
+      "file": "fantasy/hair/hair-r2c4.png",
+      "thumb": "fantasy/hair/t/hair-r2c4.png",
+      "w": 173,
+      "h": 156,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "hair-r3c1",
+      "file": "fantasy/hair/hair-r3c1.png",
+      "thumb": "fantasy/hair/t/hair-r3c1.png",
+      "w": 179,
+      "h": 158,
+      "tags": [
+       "male"
+      ],
+      "row": 3,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "hair-r3c2",
+      "file": "fantasy/hair/hair-r3c2.png",
+      "thumb": "fantasy/hair/t/hair-r3c2.png",
+      "w": 187,
+      "h": 160,
+      "tags": [
+       "male"
+      ],
+      "row": 3,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "hair-r3c3",
+      "file": "fantasy/hair/hair-r3c3.png",
+      "thumb": "fantasy/hair/t/hair-r3c3.png",
+      "w": 190,
+      "h": 168,
+      "tags": [
+       "male"
+      ],
+      "row": 3,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "hair-r3c4",
+      "file": "fantasy/hair/hair-r3c4.png",
+      "thumb": "fantasy/hair/t/hair-r3c4.png",
+      "w": 157,
+      "h": 135,
+      "tags": [
+       "male"
+      ],
+      "row": 3,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "hair-r4c1",
+      "file": "fantasy/hair/hair-r4c1.png",
+      "thumb": "fantasy/hair/t/hair-r4c1.png",
+      "w": 195,
+      "h": 179,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "hair-r4c2",
+      "file": "fantasy/hair/hair-r4c2.png",
+      "thumb": "fantasy/hair/t/hair-r4c2.png",
+      "w": 227,
+      "h": 178,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "hair-r4c3",
+      "file": "fantasy/hair/hair-r4c3.png",
+      "thumb": "fantasy/hair/t/hair-r4c3.png",
+      "w": 153,
+      "h": 186,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "hair-r4c4",
+      "file": "fantasy/hair/hair-r4c4.png",
+      "thumb": "fantasy/hair/t/hair-r4c4.png",
+      "w": 208,
+      "h": 187,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "hair-r5c1",
+      "file": "fantasy/hair/hair-r5c1.png",
+      "thumb": "fantasy/hair/t/hair-r5c1.png",
+      "w": 192,
+      "h": 160,
+      "tags": [
+       "female"
+      ],
+      "row": 5,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "hair-r5c2",
+      "file": "fantasy/hair/hair-r5c2.png",
+      "thumb": "fantasy/hair/t/hair-r5c2.png",
+      "w": 199,
+      "h": 178,
+      "tags": [
+       "female"
+      ],
+      "row": 5,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "hair-r5c3",
+      "file": "fantasy/hair/hair-r5c3.png",
+      "thumb": "fantasy/hair/t/hair-r5c3.png",
+      "w": 204,
+      "h": 161,
+      "tags": [
+       "female"
+      ],
+      "row": 5,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "hair-r5c4",
+      "file": "fantasy/hair/hair-r5c4.png",
+      "thumb": "fantasy/hair/t/hair-r5c4.png",
+      "w": 202,
+      "h": 180,
+      "tags": [
+       "female"
+      ],
+      "row": 5,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "hair-r6c1",
+      "file": "fantasy/hair/hair-r6c1.png",
+      "thumb": "fantasy/hair/t/hair-r6c1.png",
+      "w": 201,
+      "h": 177,
+      "tags": [
+       "female"
+      ],
+      "row": 6,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "hair-r6c2",
+      "file": "fantasy/hair/hair-r6c2.png",
+      "thumb": "fantasy/hair/t/hair-r6c2.png",
+      "w": 223,
+      "h": 185,
+      "tags": [
+       "female"
+      ],
+      "row": 6,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "hair-r6c3",
+      "file": "fantasy/hair/hair-r6c3.png",
+      "thumb": "fantasy/hair/t/hair-r6c3.png",
+      "w": 196,
+      "h": 185,
+      "tags": [
+       "female"
+      ],
+      "row": 6,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "hair-r6c4",
+      "file": "fantasy/hair/hair-r6c4.png",
+      "thumb": "fantasy/hair/t/hair-r6c4.png",
+      "w": 142,
+      "h": 180,
+      "tags": [
+       "female"
+      ],
+      "row": 6,
+      "col": 4,
+      "pair": false
      }
     ],
     "hands": [
@@ -14287,6 +18683,320 @@
    "id": "mecha",
    "name": "Mecha & Sci-fi",
    "cats": {
+    "poses": [
+     {
+      "id": "body-poses-r1c1",
+      "file": "mecha/poses/body-poses-r1c1.png",
+      "thumb": "mecha/poses/t/body-poses-r1c1.png",
+      "w": 63,
+      "h": 179,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r1c2",
+      "file": "mecha/poses/body-poses-r1c2.png",
+      "thumb": "mecha/poses/t/body-poses-r1c2.png",
+      "w": 69,
+      "h": 178,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r1c3",
+      "file": "mecha/poses/body-poses-r1c3.png",
+      "thumb": "mecha/poses/t/body-poses-r1c3.png",
+      "w": 103,
+      "h": 179,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r1c4",
+      "file": "mecha/poses/body-poses-r1c4.png",
+      "thumb": "mecha/poses/t/body-poses-r1c4.png",
+      "w": 228,
+      "h": 164,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r2c1",
+      "file": "mecha/poses/body-poses-r2c1.png",
+      "thumb": "mecha/poses/t/body-poses-r2c1.png",
+      "w": 143,
+      "h": 157,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r2c2",
+      "file": "mecha/poses/body-poses-r2c2.png",
+      "thumb": "mecha/poses/t/body-poses-r2c2.png",
+      "w": 140,
+      "h": 164,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r2c3",
+      "file": "mecha/poses/body-poses-r2c3.png",
+      "thumb": "mecha/poses/t/body-poses-r2c3.png",
+      "w": 172,
+      "h": 157,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r2c4",
+      "file": "mecha/poses/body-poses-r2c4.png",
+      "thumb": "mecha/poses/t/body-poses-r2c4.png",
+      "w": 72,
+      "h": 166,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r3c1",
+      "file": "mecha/poses/body-poses-r3c1.png",
+      "thumb": "mecha/poses/t/body-poses-r3c1.png",
+      "w": 151,
+      "h": 152,
+      "tags": [
+       "male"
+      ],
+      "row": 3,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r3c2",
+      "file": "mecha/poses/body-poses-r3c2.png",
+      "thumb": "mecha/poses/t/body-poses-r3c2.png",
+      "w": 127,
+      "h": 145,
+      "tags": [
+       "male"
+      ],
+      "row": 3,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r3c3",
+      "file": "mecha/poses/body-poses-r3c3.png",
+      "thumb": "mecha/poses/t/body-poses-r3c3.png",
+      "w": 133,
+      "h": 150,
+      "tags": [
+       "male"
+      ],
+      "row": 3,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r3c4",
+      "file": "mecha/poses/body-poses-r3c4.png",
+      "thumb": "mecha/poses/t/body-poses-r3c4.png",
+      "w": 92,
+      "h": 152,
+      "tags": [
+       "male"
+      ],
+      "row": 3,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r4c1",
+      "file": "mecha/poses/body-poses-r4c1.png",
+      "thumb": "mecha/poses/t/body-poses-r4c1.png",
+      "w": 63,
+      "h": 172,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r4c2",
+      "file": "mecha/poses/body-poses-r4c2.png",
+      "thumb": "mecha/poses/t/body-poses-r4c2.png",
+      "w": 68,
+      "h": 172,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r4c3",
+      "file": "mecha/poses/body-poses-r4c3.png",
+      "thumb": "mecha/poses/t/body-poses-r4c3.png",
+      "w": 77,
+      "h": 173,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r4c4",
+      "file": "mecha/poses/body-poses-r4c4.png",
+      "thumb": "mecha/poses/t/body-poses-r4c4.png",
+      "w": 220,
+      "h": 154,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r5c1",
+      "file": "mecha/poses/body-poses-r5c1.png",
+      "thumb": "mecha/poses/t/body-poses-r5c1.png",
+      "w": 117,
+      "h": 158,
+      "tags": [
+       "female"
+      ],
+      "row": 5,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r5c2",
+      "file": "mecha/poses/body-poses-r5c2.png",
+      "thumb": "mecha/poses/t/body-poses-r5c2.png",
+      "w": 130,
+      "h": 157,
+      "tags": [
+       "female"
+      ],
+      "row": 5,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r5c3",
+      "file": "mecha/poses/body-poses-r5c3.png",
+      "thumb": "mecha/poses/t/body-poses-r5c3.png",
+      "w": 170,
+      "h": 162,
+      "tags": [
+       "female"
+      ],
+      "row": 5,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r5c4",
+      "file": "mecha/poses/body-poses-r5c4.png",
+      "thumb": "mecha/poses/t/body-poses-r5c4.png",
+      "w": 84,
+      "h": 156,
+      "tags": [
+       "female"
+      ],
+      "row": 5,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r6c1",
+      "file": "mecha/poses/body-poses-r6c1.png",
+      "thumb": "mecha/poses/t/body-poses-r6c1.png",
+      "w": 155,
+      "h": 164,
+      "tags": [
+       "female"
+      ],
+      "row": 6,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r6c2",
+      "file": "mecha/poses/body-poses-r6c2.png",
+      "thumb": "mecha/poses/t/body-poses-r6c2.png",
+      "w": 126,
+      "h": 149,
+      "tags": [
+       "female"
+      ],
+      "row": 6,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r6c3",
+      "file": "mecha/poses/body-poses-r6c3.png",
+      "thumb": "mecha/poses/t/body-poses-r6c3.png",
+      "w": 130,
+      "h": 159,
+      "tags": [
+       "female"
+      ],
+      "row": 6,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r6c4",
+      "file": "mecha/poses/body-poses-r6c4.png",
+      "thumb": "mecha/poses/t/body-poses-r6c4.png",
+      "w": 97,
+      "h": 162,
+      "tags": [
+       "female"
+      ],
+      "row": 6,
+      "col": 4,
+      "pair": false
+     }
+    ],
     "ears": [
      {
       "id": "ears-r1c1",
@@ -14949,6 +19659,320 @@
       "row": 6,
       "col": 4,
       "pair": true
+     }
+    ],
+    "hair": [
+     {
+      "id": "hair-r1c1",
+      "file": "mecha/hair/hair-r1c1.png",
+      "thumb": "mecha/hair/t/hair-r1c1.png",
+      "w": 206,
+      "h": 163,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "hair-r1c2",
+      "file": "mecha/hair/hair-r1c2.png",
+      "thumb": "mecha/hair/t/hair-r1c2.png",
+      "w": 183,
+      "h": 158,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "hair-r1c3",
+      "file": "mecha/hair/hair-r1c3.png",
+      "thumb": "mecha/hair/t/hair-r1c3.png",
+      "w": 186,
+      "h": 149,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "hair-r1c4",
+      "file": "mecha/hair/hair-r1c4.png",
+      "thumb": "mecha/hair/t/hair-r1c4.png",
+      "w": 211,
+      "h": 167,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "hair-r2c1",
+      "file": "mecha/hair/hair-r2c1.png",
+      "thumb": "mecha/hair/t/hair-r2c1.png",
+      "w": 177,
+      "h": 168,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "hair-r2c2",
+      "file": "mecha/hair/hair-r2c2.png",
+      "thumb": "mecha/hair/t/hair-r2c2.png",
+      "w": 206,
+      "h": 173,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "hair-r2c3",
+      "file": "mecha/hair/hair-r2c3.png",
+      "thumb": "mecha/hair/t/hair-r2c3.png",
+      "w": 177,
+      "h": 172,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "hair-r2c4",
+      "file": "mecha/hair/hair-r2c4.png",
+      "thumb": "mecha/hair/t/hair-r2c4.png",
+      "w": 164,
+      "h": 139,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "hair-r3c1",
+      "file": "mecha/hair/hair-r3c1.png",
+      "thumb": "mecha/hair/t/hair-r3c1.png",
+      "w": 198,
+      "h": 162,
+      "tags": [
+       "male"
+      ],
+      "row": 3,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "hair-r3c2",
+      "file": "mecha/hair/hair-r3c2.png",
+      "thumb": "mecha/hair/t/hair-r3c2.png",
+      "w": 195,
+      "h": 164,
+      "tags": [
+       "male"
+      ],
+      "row": 3,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "hair-r3c3",
+      "file": "mecha/hair/hair-r3c3.png",
+      "thumb": "mecha/hair/t/hair-r3c3.png",
+      "w": 199,
+      "h": 164,
+      "tags": [
+       "male"
+      ],
+      "row": 3,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "hair-r3c4",
+      "file": "mecha/hair/hair-r3c4.png",
+      "thumb": "mecha/hair/t/hair-r3c4.png",
+      "w": 183,
+      "h": 160,
+      "tags": [
+       "male"
+      ],
+      "row": 3,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "hair-r4c1",
+      "file": "mecha/hair/hair-r4c1.png",
+      "thumb": "mecha/hair/t/hair-r4c1.png",
+      "w": 188,
+      "h": 162,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "hair-r4c2",
+      "file": "mecha/hair/hair-r4c2.png",
+      "thumb": "mecha/hair/t/hair-r4c2.png",
+      "w": 238,
+      "h": 165,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "hair-r4c3",
+      "file": "mecha/hair/hair-r4c3.png",
+      "thumb": "mecha/hair/t/hair-r4c3.png",
+      "w": 176,
+      "h": 160,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "hair-r4c4",
+      "file": "mecha/hair/hair-r4c4.png",
+      "thumb": "mecha/hair/t/hair-r4c4.png",
+      "w": 284,
+      "h": 161,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "hair-r5c1",
+      "file": "mecha/hair/hair-r5c1.png",
+      "thumb": "mecha/hair/t/hair-r5c1.png",
+      "w": 193,
+      "h": 167,
+      "tags": [
+       "female"
+      ],
+      "row": 5,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "hair-r5c2",
+      "file": "mecha/hair/hair-r5c2.png",
+      "thumb": "mecha/hair/t/hair-r5c2.png",
+      "w": 155,
+      "h": 168,
+      "tags": [
+       "female"
+      ],
+      "row": 5,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "hair-r5c3",
+      "file": "mecha/hair/hair-r5c3.png",
+      "thumb": "mecha/hair/t/hair-r5c3.png",
+      "w": 140,
+      "h": 169,
+      "tags": [
+       "female"
+      ],
+      "row": 5,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "hair-r5c4",
+      "file": "mecha/hair/hair-r5c4.png",
+      "thumb": "mecha/hair/t/hair-r5c4.png",
+      "w": 207,
+      "h": 172,
+      "tags": [
+       "female"
+      ],
+      "row": 5,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "hair-r6c1",
+      "file": "mecha/hair/hair-r6c1.png",
+      "thumb": "mecha/hair/t/hair-r6c1.png",
+      "w": 258,
+      "h": 175,
+      "tags": [
+       "female"
+      ],
+      "row": 6,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "hair-r6c2",
+      "file": "mecha/hair/hair-r6c2.png",
+      "thumb": "mecha/hair/t/hair-r6c2.png",
+      "w": 200,
+      "h": 156,
+      "tags": [
+       "female"
+      ],
+      "row": 6,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "hair-r6c3",
+      "file": "mecha/hair/hair-r6c3.png",
+      "thumb": "mecha/hair/t/hair-r6c3.png",
+      "w": 195,
+      "h": 175,
+      "tags": [
+       "female"
+      ],
+      "row": 6,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "hair-r6c4",
+      "file": "mecha/hair/hair-r6c4.png",
+      "thumb": "mecha/hair/t/hair-r6c4.png",
+      "w": 207,
+      "h": 175,
+      "tags": [
+       "female"
+      ],
+      "row": 6,
+      "col": 4,
+      "pair": false
      }
     ],
     "hands": [
@@ -16327,6 +21351,320 @@
    "id": "sports",
    "name": "Sports",
    "cats": {
+    "poses": [
+     {
+      "id": "body-poses-r1c1",
+      "file": "sports/poses/body-poses-r1c1.png",
+      "thumb": "sports/poses/t/body-poses-r1c1.png",
+      "w": 75,
+      "h": 186,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r1c2",
+      "file": "sports/poses/body-poses-r1c2.png",
+      "thumb": "sports/poses/t/body-poses-r1c2.png",
+      "w": 69,
+      "h": 185,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r1c3",
+      "file": "sports/poses/body-poses-r1c3.png",
+      "thumb": "sports/poses/t/body-poses-r1c3.png",
+      "w": 103,
+      "h": 182,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r1c4",
+      "file": "sports/poses/body-poses-r1c4.png",
+      "thumb": "sports/poses/t/body-poses-r1c4.png",
+      "w": 206,
+      "h": 149,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r2c1",
+      "file": "sports/poses/body-poses-r2c1.png",
+      "thumb": "sports/poses/t/body-poses-r2c1.png",
+      "w": 139,
+      "h": 155,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r2c2",
+      "file": "sports/poses/body-poses-r2c2.png",
+      "thumb": "sports/poses/t/body-poses-r2c2.png",
+      "w": 148,
+      "h": 178,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r2c3",
+      "file": "sports/poses/body-poses-r2c3.png",
+      "thumb": "sports/poses/t/body-poses-r2c3.png",
+      "w": 176,
+      "h": 156,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r2c4",
+      "file": "sports/poses/body-poses-r2c4.png",
+      "thumb": "sports/poses/t/body-poses-r2c4.png",
+      "w": 78,
+      "h": 178,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r3c1",
+      "file": "sports/poses/body-poses-r3c1.png",
+      "thumb": "sports/poses/t/body-poses-r3c1.png",
+      "w": 34,
+      "h": 177,
+      "tags": [
+       "male"
+      ],
+      "row": 3,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r3c2",
+      "file": "sports/poses/body-poses-r3c2.png",
+      "thumb": "sports/poses/t/body-poses-r3c2.png",
+      "w": 153,
+      "h": 169,
+      "tags": [
+       "male"
+      ],
+      "row": 3,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r3c3",
+      "file": "sports/poses/body-poses-r3c3.png",
+      "thumb": "sports/poses/t/body-poses-r3c3.png",
+      "w": 94,
+      "h": 169,
+      "tags": [
+       "male"
+      ],
+      "row": 3,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r3c4",
+      "file": "sports/poses/body-poses-r3c4.png",
+      "thumb": "sports/poses/t/body-poses-r3c4.png",
+      "w": 84,
+      "h": 174,
+      "tags": [
+       "male"
+      ],
+      "row": 3,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r4c1",
+      "file": "sports/poses/body-poses-r4c1.png",
+      "thumb": "sports/poses/t/body-poses-r4c1.png",
+      "w": 66,
+      "h": 182,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r4c2",
+      "file": "sports/poses/body-poses-r4c2.png",
+      "thumb": "sports/poses/t/body-poses-r4c2.png",
+      "w": 70,
+      "h": 180,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r4c3",
+      "file": "sports/poses/body-poses-r4c3.png",
+      "thumb": "sports/poses/t/body-poses-r4c3.png",
+      "w": 88,
+      "h": 179,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r4c4",
+      "file": "sports/poses/body-poses-r4c4.png",
+      "thumb": "sports/poses/t/body-poses-r4c4.png",
+      "w": 196,
+      "h": 132,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r5c1",
+      "file": "sports/poses/body-poses-r5c1.png",
+      "thumb": "sports/poses/t/body-poses-r5c1.png",
+      "w": 100,
+      "h": 134,
+      "tags": [
+       "female"
+      ],
+      "row": 5,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r5c2",
+      "file": "sports/poses/body-poses-r5c2.png",
+      "thumb": "sports/poses/t/body-poses-r5c2.png",
+      "w": 129,
+      "h": 137,
+      "tags": [
+       "female"
+      ],
+      "row": 5,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r5c3",
+      "file": "sports/poses/body-poses-r5c3.png",
+      "thumb": "sports/poses/t/body-poses-r5c3.png",
+      "w": 184,
+      "h": 137,
+      "tags": [
+       "female"
+      ],
+      "row": 5,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r5c4",
+      "file": "sports/poses/body-poses-r5c4.png",
+      "thumb": "sports/poses/t/body-poses-r5c4.png",
+      "w": 77,
+      "h": 139,
+      "tags": [
+       "female"
+      ],
+      "row": 5,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r6c1",
+      "file": "sports/poses/body-poses-r6c1.png",
+      "thumb": "sports/poses/t/body-poses-r6c1.png",
+      "w": 38,
+      "h": 134,
+      "tags": [
+       "female"
+      ],
+      "row": 6,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r6c2",
+      "file": "sports/poses/body-poses-r6c2.png",
+      "thumb": "sports/poses/t/body-poses-r6c2.png",
+      "w": 109,
+      "h": 133,
+      "tags": [
+       "female"
+      ],
+      "row": 6,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r6c3",
+      "file": "sports/poses/body-poses-r6c3.png",
+      "thumb": "sports/poses/t/body-poses-r6c3.png",
+      "w": 71,
+      "h": 138,
+      "tags": [
+       "female"
+      ],
+      "row": 6,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r6c4",
+      "file": "sports/poses/body-poses-r6c4.png",
+      "thumb": "sports/poses/t/body-poses-r6c4.png",
+      "w": 54,
+      "h": 132,
+      "tags": [
+       "female"
+      ],
+      "row": 6,
+      "col": 4,
+      "pair": false
+     }
+    ],
     "ears": [
      {
       "id": "ears-r1c1",
@@ -16989,6 +22327,320 @@
       "row": 6,
       "col": 4,
       "pair": true
+     }
+    ],
+    "hair": [
+     {
+      "id": "hair-r1c1",
+      "file": "sports/hair/hair-r1c1.png",
+      "thumb": "sports/hair/t/hair-r1c1.png",
+      "w": 205,
+      "h": 164,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "hair-r1c2",
+      "file": "sports/hair/hair-r1c2.png",
+      "thumb": "sports/hair/t/hair-r1c2.png",
+      "w": 195,
+      "h": 164,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "hair-r1c3",
+      "file": "sports/hair/hair-r1c3.png",
+      "thumb": "sports/hair/t/hair-r1c3.png",
+      "w": 183,
+      "h": 153,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "hair-r1c4",
+      "file": "sports/hair/hair-r1c4.png",
+      "thumb": "sports/hair/t/hair-r1c4.png",
+      "w": 197,
+      "h": 168,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "hair-r2c1",
+      "file": "sports/hair/hair-r2c1.png",
+      "thumb": "sports/hair/t/hair-r2c1.png",
+      "w": 189,
+      "h": 159,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "hair-r2c2",
+      "file": "sports/hair/hair-r2c2.png",
+      "thumb": "sports/hair/t/hair-r2c2.png",
+      "w": 206,
+      "h": 156,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "hair-r2c3",
+      "file": "sports/hair/hair-r2c3.png",
+      "thumb": "sports/hair/t/hair-r2c3.png",
+      "w": 196,
+      "h": 167,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "hair-r2c4",
+      "file": "sports/hair/hair-r2c4.png",
+      "thumb": "sports/hair/t/hair-r2c4.png",
+      "w": 163,
+      "h": 135,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "hair-r3c1",
+      "file": "sports/hair/hair-r3c1.png",
+      "thumb": "sports/hair/t/hair-r3c1.png",
+      "w": 211,
+      "h": 180,
+      "tags": [
+       "male"
+      ],
+      "row": 3,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "hair-r3c2",
+      "file": "sports/hair/hair-r3c2.png",
+      "thumb": "sports/hair/t/hair-r3c2.png",
+      "w": 191,
+      "h": 160,
+      "tags": [
+       "male"
+      ],
+      "row": 3,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "hair-r3c3",
+      "file": "sports/hair/hair-r3c3.png",
+      "thumb": "sports/hair/t/hair-r3c3.png",
+      "w": 156,
+      "h": 188,
+      "tags": [
+       "male"
+      ],
+      "row": 3,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "hair-r3c4",
+      "file": "sports/hair/hair-r3c4.png",
+      "thumb": "sports/hair/t/hair-r3c4.png",
+      "w": 157,
+      "h": 177,
+      "tags": [
+       "male"
+      ],
+      "row": 3,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "hair-r4c1",
+      "file": "sports/hair/hair-r4c1.png",
+      "thumb": "sports/hair/t/hair-r4c1.png",
+      "w": 204,
+      "h": 163,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "hair-r4c2",
+      "file": "sports/hair/hair-r4c2.png",
+      "thumb": "sports/hair/t/hair-r4c2.png",
+      "w": 245,
+      "h": 177,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "hair-r4c3",
+      "file": "sports/hair/hair-r4c3.png",
+      "thumb": "sports/hair/t/hair-r4c3.png",
+      "w": 204,
+      "h": 163,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "hair-r4c4",
+      "file": "sports/hair/hair-r4c4.png",
+      "thumb": "sports/hair/t/hair-r4c4.png",
+      "w": 183,
+      "h": 176,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "hair-r5c1",
+      "file": "sports/hair/hair-r5c1.png",
+      "thumb": "sports/hair/t/hair-r5c1.png",
+      "w": 191,
+      "h": 177,
+      "tags": [
+       "female"
+      ],
+      "row": 5,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "hair-r5c2",
+      "file": "sports/hair/hair-r5c2.png",
+      "thumb": "sports/hair/t/hair-r5c2.png",
+      "w": 159,
+      "h": 174,
+      "tags": [
+       "female"
+      ],
+      "row": 5,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "hair-r5c3",
+      "file": "sports/hair/hair-r5c3.png",
+      "thumb": "sports/hair/t/hair-r5c3.png",
+      "w": 147,
+      "h": 177,
+      "tags": [
+       "female"
+      ],
+      "row": 5,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "hair-r5c4",
+      "file": "sports/hair/hair-r5c4.png",
+      "thumb": "sports/hair/t/hair-r5c4.png",
+      "w": 252,
+      "h": 177,
+      "tags": [
+       "female"
+      ],
+      "row": 5,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "hair-r6c1",
+      "file": "sports/hair/hair-r6c1.png",
+      "thumb": "sports/hair/t/hair-r6c1.png",
+      "w": 286,
+      "h": 178,
+      "tags": [
+       "female"
+      ],
+      "row": 6,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "hair-r6c2",
+      "file": "sports/hair/hair-r6c2.png",
+      "thumb": "sports/hair/t/hair-r6c2.png",
+      "w": 208,
+      "h": 188,
+      "tags": [
+       "female"
+      ],
+      "row": 6,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "hair-r6c3",
+      "file": "sports/hair/hair-r6c3.png",
+      "thumb": "sports/hair/t/hair-r6c3.png",
+      "w": 222,
+      "h": 180,
+      "tags": [
+       "female"
+      ],
+      "row": 6,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "hair-r6c4",
+      "file": "sports/hair/hair-r6c4.png",
+      "thumb": "sports/hair/t/hair-r6c4.png",
+      "w": 149,
+      "h": 188,
+      "tags": [
+       "female"
+      ],
+      "row": 6,
+      "col": 4,
+      "pair": false
      }
     ],
     "hands": [
@@ -18367,6 +24019,320 @@
    "id": "gag",
    "name": "Gag & Yonkoma",
    "cats": {
+    "poses": [
+     {
+      "id": "body-poses-r1c1",
+      "file": "gag/poses/body-poses-r1c1.png",
+      "thumb": "gag/poses/t/body-poses-r1c1.png",
+      "w": 83,
+      "h": 175,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r1c2",
+      "file": "gag/poses/body-poses-r1c2.png",
+      "thumb": "gag/poses/t/body-poses-r1c2.png",
+      "w": 107,
+      "h": 173,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r1c3",
+      "file": "gag/poses/body-poses-r1c3.png",
+      "thumb": "gag/poses/t/body-poses-r1c3.png",
+      "w": 144,
+      "h": 164,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r1c4",
+      "file": "gag/poses/body-poses-r1c4.png",
+      "thumb": "gag/poses/t/body-poses-r1c4.png",
+      "w": 154,
+      "h": 175,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r2c1",
+      "file": "gag/poses/body-poses-r2c1.png",
+      "thumb": "gag/poses/t/body-poses-r2c1.png",
+      "w": 132,
+      "h": 155,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r2c2",
+      "file": "gag/poses/body-poses-r2c2.png",
+      "thumb": "gag/poses/t/body-poses-r2c2.png",
+      "w": 156,
+      "h": 166,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r2c3",
+      "file": "gag/poses/body-poses-r2c3.png",
+      "thumb": "gag/poses/t/body-poses-r2c3.png",
+      "w": 155,
+      "h": 162,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r2c4",
+      "file": "gag/poses/body-poses-r2c4.png",
+      "thumb": "gag/poses/t/body-poses-r2c4.png",
+      "w": 79,
+      "h": 168,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r3c1",
+      "file": "gag/poses/body-poses-r3c1.png",
+      "thumb": "gag/poses/t/body-poses-r3c1.png",
+      "w": 87,
+      "h": 166,
+      "tags": [
+       "male"
+      ],
+      "row": 3,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r3c2",
+      "file": "gag/poses/body-poses-r3c2.png",
+      "thumb": "gag/poses/t/body-poses-r3c2.png",
+      "w": 105,
+      "h": 166,
+      "tags": [
+       "male"
+      ],
+      "row": 3,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r3c3",
+      "file": "gag/poses/body-poses-r3c3.png",
+      "thumb": "gag/poses/t/body-poses-r3c3.png",
+      "w": 130,
+      "h": 164,
+      "tags": [
+       "male"
+      ],
+      "row": 3,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r3c4",
+      "file": "gag/poses/body-poses-r3c4.png",
+      "thumb": "gag/poses/t/body-poses-r3c4.png",
+      "w": 194,
+      "h": 164,
+      "tags": [
+       "male"
+      ],
+      "row": 3,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r4c1",
+      "file": "gag/poses/body-poses-r4c1.png",
+      "thumb": "gag/poses/t/body-poses-r4c1.png",
+      "w": 81,
+      "h": 168,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r4c2",
+      "file": "gag/poses/body-poses-r4c2.png",
+      "thumb": "gag/poses/t/body-poses-r4c2.png",
+      "w": 111,
+      "h": 164,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r4c3",
+      "file": "gag/poses/body-poses-r4c3.png",
+      "thumb": "gag/poses/t/body-poses-r4c3.png",
+      "w": 145,
+      "h": 165,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r4c4",
+      "file": "gag/poses/body-poses-r4c4.png",
+      "thumb": "gag/poses/t/body-poses-r4c4.png",
+      "w": 151,
+      "h": 169,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r5c1",
+      "file": "gag/poses/body-poses-r5c1.png",
+      "thumb": "gag/poses/t/body-poses-r5c1.png",
+      "w": 106,
+      "h": 165,
+      "tags": [
+       "female"
+      ],
+      "row": 5,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r5c2",
+      "file": "gag/poses/body-poses-r5c2.png",
+      "thumb": "gag/poses/t/body-poses-r5c2.png",
+      "w": 160,
+      "h": 169,
+      "tags": [
+       "female"
+      ],
+      "row": 5,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r5c3",
+      "file": "gag/poses/body-poses-r5c3.png",
+      "thumb": "gag/poses/t/body-poses-r5c3.png",
+      "w": 167,
+      "h": 163,
+      "tags": [
+       "female"
+      ],
+      "row": 5,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r5c4",
+      "file": "gag/poses/body-poses-r5c4.png",
+      "thumb": "gag/poses/t/body-poses-r5c4.png",
+      "w": 118,
+      "h": 170,
+      "tags": [
+       "female"
+      ],
+      "row": 5,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r6c1",
+      "file": "gag/poses/body-poses-r6c1.png",
+      "thumb": "gag/poses/t/body-poses-r6c1.png",
+      "w": 106,
+      "h": 173,
+      "tags": [
+       "female"
+      ],
+      "row": 6,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r6c2",
+      "file": "gag/poses/body-poses-r6c2.png",
+      "thumb": "gag/poses/t/body-poses-r6c2.png",
+      "w": 105,
+      "h": 169,
+      "tags": [
+       "female"
+      ],
+      "row": 6,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r6c3",
+      "file": "gag/poses/body-poses-r6c3.png",
+      "thumb": "gag/poses/t/body-poses-r6c3.png",
+      "w": 139,
+      "h": 164,
+      "tags": [
+       "female"
+      ],
+      "row": 6,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r6c4",
+      "file": "gag/poses/body-poses-r6c4.png",
+      "thumb": "gag/poses/t/body-poses-r6c4.png",
+      "w": 202,
+      "h": 172,
+      "tags": [
+       "female"
+      ],
+      "row": 6,
+      "col": 4,
+      "pair": false
+     }
+    ],
     "ears": [
      {
       "id": "ears-r1c1",
@@ -19029,6 +24995,320 @@
       "row": 6,
       "col": 4,
       "pair": true
+     }
+    ],
+    "hair": [
+     {
+      "id": "hair-r1c1",
+      "file": "gag/hair/hair-r1c1.png",
+      "thumb": "gag/hair/t/hair-r1c1.png",
+      "w": 205,
+      "h": 163,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "hair-r1c2",
+      "file": "gag/hair/hair-r1c2.png",
+      "thumb": "gag/hair/t/hair-r1c2.png",
+      "w": 196,
+      "h": 157,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "hair-r1c3",
+      "file": "gag/hair/hair-r1c3.png",
+      "thumb": "gag/hair/t/hair-r1c3.png",
+      "w": 183,
+      "h": 155,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "hair-r1c4",
+      "file": "gag/hair/hair-r1c4.png",
+      "thumb": "gag/hair/t/hair-r1c4.png",
+      "w": 192,
+      "h": 154,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "hair-r2c1",
+      "file": "gag/hair/hair-r2c1.png",
+      "thumb": "gag/hair/t/hair-r2c1.png",
+      "w": 185,
+      "h": 149,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "hair-r2c2",
+      "file": "gag/hair/hair-r2c2.png",
+      "thumb": "gag/hair/t/hair-r2c2.png",
+      "w": 175,
+      "h": 149,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "hair-r2c3",
+      "file": "gag/hair/hair-r2c3.png",
+      "thumb": "gag/hair/t/hair-r2c3.png",
+      "w": 212,
+      "h": 162,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "hair-r2c4",
+      "file": "gag/hair/hair-r2c4.png",
+      "thumb": "gag/hair/t/hair-r2c4.png",
+      "w": 188,
+      "h": 162,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "hair-r3c1",
+      "file": "gag/hair/hair-r3c1.png",
+      "thumb": "gag/hair/t/hair-r3c1.png",
+      "w": 211,
+      "h": 145,
+      "tags": [
+       "male"
+      ],
+      "row": 3,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "hair-r3c2",
+      "file": "gag/hair/hair-r3c2.png",
+      "thumb": "gag/hair/t/hair-r3c2.png",
+      "w": 198,
+      "h": 156,
+      "tags": [
+       "male"
+      ],
+      "row": 3,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "hair-r3c3",
+      "file": "gag/hair/hair-r3c3.png",
+      "thumb": "gag/hair/t/hair-r3c3.png",
+      "w": 205,
+      "h": 152,
+      "tags": [
+       "male"
+      ],
+      "row": 3,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "hair-r3c4",
+      "file": "gag/hair/hair-r3c4.png",
+      "thumb": "gag/hair/t/hair-r3c4.png",
+      "w": 192,
+      "h": 157,
+      "tags": [
+       "male"
+      ],
+      "row": 3,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "hair-r4c1",
+      "file": "gag/hair/hair-r4c1.png",
+      "thumb": "gag/hair/t/hair-r4c1.png",
+      "w": 187,
+      "h": 155,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "hair-r4c2",
+      "file": "gag/hair/hair-r4c2.png",
+      "thumb": "gag/hair/t/hair-r4c2.png",
+      "w": 225,
+      "h": 155,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "hair-r4c3",
+      "file": "gag/hair/hair-r4c3.png",
+      "thumb": "gag/hair/t/hair-r4c3.png",
+      "w": 189,
+      "h": 167,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "hair-r4c4",
+      "file": "gag/hair/hair-r4c4.png",
+      "thumb": "gag/hair/t/hair-r4c4.png",
+      "w": 214,
+      "h": 166,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "hair-r5c1",
+      "file": "gag/hair/hair-r5c1.png",
+      "thumb": "gag/hair/t/hair-r5c1.png",
+      "w": 251,
+      "h": 156,
+      "tags": [
+       "female"
+      ],
+      "row": 5,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "hair-r5c2",
+      "file": "gag/hair/hair-r5c2.png",
+      "thumb": "gag/hair/t/hair-r5c2.png",
+      "w": 213,
+      "h": 164,
+      "tags": [
+       "female"
+      ],
+      "row": 5,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "hair-r5c3",
+      "file": "gag/hair/hair-r5c3.png",
+      "thumb": "gag/hair/t/hair-r5c3.png",
+      "w": 159,
+      "h": 168,
+      "tags": [
+       "female"
+      ],
+      "row": 5,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "hair-r5c4",
+      "file": "gag/hair/hair-r5c4.png",
+      "thumb": "gag/hair/t/hair-r5c4.png",
+      "w": 220,
+      "h": 163,
+      "tags": [
+       "female"
+      ],
+      "row": 5,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "hair-r6c1",
+      "file": "gag/hair/hair-r6c1.png",
+      "thumb": "gag/hair/t/hair-r6c1.png",
+      "w": 177,
+      "h": 164,
+      "tags": [
+       "female"
+      ],
+      "row": 6,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "hair-r6c2",
+      "file": "gag/hair/hair-r6c2.png",
+      "thumb": "gag/hair/t/hair-r6c2.png",
+      "w": 198,
+      "h": 166,
+      "tags": [
+       "female"
+      ],
+      "row": 6,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "hair-r6c3",
+      "file": "gag/hair/hair-r6c3.png",
+      "thumb": "gag/hair/t/hair-r6c3.png",
+      "w": 161,
+      "h": 169,
+      "tags": [
+       "female"
+      ],
+      "row": 6,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "hair-r6c4",
+      "file": "gag/hair/hair-r6c4.png",
+      "thumb": "gag/hair/t/hair-r6c4.png",
+      "w": 216,
+      "h": 162,
+      "tags": [
+       "female"
+      ],
+      "row": 6,
+      "col": 4,
+      "pair": false
      }
     ],
     "hands": [
@@ -20407,6 +26687,320 @@
    "id": "chibi",
    "name": "Chibi & Kodomo",
    "cats": {
+    "poses": [
+     {
+      "id": "body-poses-r1c1",
+      "file": "chibi/poses/body-poses-r1c1.png",
+      "thumb": "chibi/poses/t/body-poses-r1c1.png",
+      "w": 76,
+      "h": 189,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r1c2",
+      "file": "chibi/poses/body-poses-r1c2.png",
+      "thumb": "chibi/poses/t/body-poses-r1c2.png",
+      "w": 96,
+      "h": 187,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r1c3",
+      "file": "chibi/poses/body-poses-r1c3.png",
+      "thumb": "chibi/poses/t/body-poses-r1c3.png",
+      "w": 138,
+      "h": 182,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r1c4",
+      "file": "chibi/poses/body-poses-r1c4.png",
+      "thumb": "chibi/poses/t/body-poses-r1c4.png",
+      "w": 163,
+      "h": 169,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r2c1",
+      "file": "chibi/poses/body-poses-r2c1.png",
+      "thumb": "chibi/poses/t/body-poses-r2c1.png",
+      "w": 143,
+      "h": 160,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r2c2",
+      "file": "chibi/poses/body-poses-r2c2.png",
+      "thumb": "chibi/poses/t/body-poses-r2c2.png",
+      "w": 147,
+      "h": 171,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r2c3",
+      "file": "chibi/poses/body-poses-r2c3.png",
+      "thumb": "chibi/poses/t/body-poses-r2c3.png",
+      "w": 135,
+      "h": 160,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r2c4",
+      "file": "chibi/poses/body-poses-r2c4.png",
+      "thumb": "chibi/poses/t/body-poses-r2c4.png",
+      "w": 98,
+      "h": 177,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r3c1",
+      "file": "chibi/poses/body-poses-r3c1.png",
+      "thumb": "chibi/poses/t/body-poses-r3c1.png",
+      "w": 126,
+      "h": 171,
+      "tags": [
+       "male"
+      ],
+      "row": 3,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r3c2",
+      "file": "chibi/poses/body-poses-r3c2.png",
+      "thumb": "chibi/poses/t/body-poses-r3c2.png",
+      "w": 78,
+      "h": 170,
+      "tags": [
+       "male"
+      ],
+      "row": 3,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r3c3",
+      "file": "chibi/poses/body-poses-r3c3.png",
+      "thumb": "chibi/poses/t/body-poses-r3c3.png",
+      "w": 126,
+      "h": 167,
+      "tags": [
+       "male"
+      ],
+      "row": 3,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r3c4",
+      "file": "chibi/poses/body-poses-r3c4.png",
+      "thumb": "chibi/poses/t/body-poses-r3c4.png",
+      "w": 142,
+      "h": 157,
+      "tags": [
+       "male"
+      ],
+      "row": 3,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r4c1",
+      "file": "chibi/poses/body-poses-r4c1.png",
+      "thumb": "chibi/poses/t/body-poses-r4c1.png",
+      "w": 72,
+      "h": 166,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r4c2",
+      "file": "chibi/poses/body-poses-r4c2.png",
+      "thumb": "chibi/poses/t/body-poses-r4c2.png",
+      "w": 112,
+      "h": 162,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r4c3",
+      "file": "chibi/poses/body-poses-r4c3.png",
+      "thumb": "chibi/poses/t/body-poses-r4c3.png",
+      "w": 120,
+      "h": 163,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r4c4",
+      "file": "chibi/poses/body-poses-r4c4.png",
+      "thumb": "chibi/poses/t/body-poses-r4c4.png",
+      "w": 126,
+      "h": 160,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r5c1",
+      "file": "chibi/poses/body-poses-r5c1.png",
+      "thumb": "chibi/poses/t/body-poses-r5c1.png",
+      "w": 100,
+      "h": 163,
+      "tags": [
+       "female"
+      ],
+      "row": 5,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r5c2",
+      "file": "chibi/poses/body-poses-r5c2.png",
+      "thumb": "chibi/poses/t/body-poses-r5c2.png",
+      "w": 135,
+      "h": 160,
+      "tags": [
+       "female"
+      ],
+      "row": 5,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r5c3",
+      "file": "chibi/poses/body-poses-r5c3.png",
+      "thumb": "chibi/poses/t/body-poses-r5c3.png",
+      "w": 156,
+      "h": 155,
+      "tags": [
+       "female"
+      ],
+      "row": 5,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r5c4",
+      "file": "chibi/poses/body-poses-r5c4.png",
+      "thumb": "chibi/poses/t/body-poses-r5c4.png",
+      "w": 89,
+      "h": 162,
+      "tags": [
+       "female"
+      ],
+      "row": 5,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r6c1",
+      "file": "chibi/poses/body-poses-r6c1.png",
+      "thumb": "chibi/poses/t/body-poses-r6c1.png",
+      "w": 94,
+      "h": 155,
+      "tags": [
+       "female"
+      ],
+      "row": 6,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r6c2",
+      "file": "chibi/poses/body-poses-r6c2.png",
+      "thumb": "chibi/poses/t/body-poses-r6c2.png",
+      "w": 85,
+      "h": 153,
+      "tags": [
+       "female"
+      ],
+      "row": 6,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r6c3",
+      "file": "chibi/poses/body-poses-r6c3.png",
+      "thumb": "chibi/poses/t/body-poses-r6c3.png",
+      "w": 130,
+      "h": 149,
+      "tags": [
+       "female"
+      ],
+      "row": 6,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r6c4",
+      "file": "chibi/poses/body-poses-r6c4.png",
+      "thumb": "chibi/poses/t/body-poses-r6c4.png",
+      "w": 153,
+      "h": 141,
+      "tags": [
+       "female"
+      ],
+      "row": 6,
+      "col": 4,
+      "pair": false
+     }
+    ],
     "ears": [
      {
       "id": "ears-r1c1",
@@ -21069,6 +27663,320 @@
       "row": 6,
       "col": 4,
       "pair": true
+     }
+    ],
+    "hair": [
+     {
+      "id": "hair-r1c1",
+      "file": "chibi/hair/hair-r1c1.png",
+      "thumb": "chibi/hair/t/hair-r1c1.png",
+      "w": 214,
+      "h": 160,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "hair-r1c2",
+      "file": "chibi/hair/hair-r1c2.png",
+      "thumb": "chibi/hair/t/hair-r1c2.png",
+      "w": 209,
+      "h": 153,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "hair-r1c3",
+      "file": "chibi/hair/hair-r1c3.png",
+      "thumb": "chibi/hair/t/hair-r1c3.png",
+      "w": 213,
+      "h": 152,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "hair-r1c4",
+      "file": "chibi/hair/hair-r1c4.png",
+      "thumb": "chibi/hair/t/hair-r1c4.png",
+      "w": 198,
+      "h": 144,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "hair-r2c1",
+      "file": "chibi/hair/hair-r2c1.png",
+      "thumb": "chibi/hair/t/hair-r2c1.png",
+      "w": 216,
+      "h": 165,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "hair-r2c2",
+      "file": "chibi/hair/hair-r2c2.png",
+      "thumb": "chibi/hair/t/hair-r2c2.png",
+      "w": 205,
+      "h": 156,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "hair-r2c3",
+      "file": "chibi/hair/hair-r2c3.png",
+      "thumb": "chibi/hair/t/hair-r2c3.png",
+      "w": 214,
+      "h": 155,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "hair-r2c4",
+      "file": "chibi/hair/hair-r2c4.png",
+      "thumb": "chibi/hair/t/hair-r2c4.png",
+      "w": 224,
+      "h": 160,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "hair-r3c1",
+      "file": "chibi/hair/hair-r3c1.png",
+      "thumb": "chibi/hair/t/hair-r3c1.png",
+      "w": 212,
+      "h": 167,
+      "tags": [
+       "male"
+      ],
+      "row": 3,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "hair-r3c2",
+      "file": "chibi/hair/hair-r3c2.png",
+      "thumb": "chibi/hair/t/hair-r3c2.png",
+      "w": 203,
+      "h": 185,
+      "tags": [
+       "male"
+      ],
+      "row": 3,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "hair-r3c3",
+      "file": "chibi/hair/hair-r3c3.png",
+      "thumb": "chibi/hair/t/hair-r3c3.png",
+      "w": 214,
+      "h": 156,
+      "tags": [
+       "male"
+      ],
+      "row": 3,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "hair-r3c4",
+      "file": "chibi/hair/hair-r3c4.png",
+      "thumb": "chibi/hair/t/hair-r3c4.png",
+      "w": 204,
+      "h": 145,
+      "tags": [
+       "male"
+      ],
+      "row": 3,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "hair-r4c1",
+      "file": "chibi/hair/hair-r4c1.png",
+      "thumb": "chibi/hair/t/hair-r4c1.png",
+      "w": 213,
+      "h": 155,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "hair-r4c2",
+      "file": "chibi/hair/hair-r4c2.png",
+      "thumb": "chibi/hair/t/hair-r4c2.png",
+      "w": 229,
+      "h": 169,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "hair-r4c3",
+      "file": "chibi/hair/hair-r4c3.png",
+      "thumb": "chibi/hair/t/hair-r4c3.png",
+      "w": 178,
+      "h": 175,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "hair-r4c4",
+      "file": "chibi/hair/hair-r4c4.png",
+      "thumb": "chibi/hair/t/hair-r4c4.png",
+      "w": 236,
+      "h": 172,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "hair-r5c1",
+      "file": "chibi/hair/hair-r5c1.png",
+      "thumb": "chibi/hair/t/hair-r5c1.png",
+      "w": 215,
+      "h": 160,
+      "tags": [
+       "female"
+      ],
+      "row": 5,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "hair-r5c2",
+      "file": "chibi/hair/hair-r5c2.png",
+      "thumb": "chibi/hair/t/hair-r5c2.png",
+      "w": 193,
+      "h": 173,
+      "tags": [
+       "female"
+      ],
+      "row": 5,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "hair-r5c3",
+      "file": "chibi/hair/hair-r5c3.png",
+      "thumb": "chibi/hair/t/hair-r5c3.png",
+      "w": 220,
+      "h": 170,
+      "tags": [
+       "female"
+      ],
+      "row": 5,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "hair-r5c4",
+      "file": "chibi/hair/hair-r5c4.png",
+      "thumb": "chibi/hair/t/hair-r5c4.png",
+      "w": 235,
+      "h": 171,
+      "tags": [
+       "female"
+      ],
+      "row": 5,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "hair-r6c1",
+      "file": "chibi/hair/hair-r6c1.png",
+      "thumb": "chibi/hair/t/hair-r6c1.png",
+      "w": 194,
+      "h": 178,
+      "tags": [
+       "female"
+      ],
+      "row": 6,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "hair-r6c2",
+      "file": "chibi/hair/hair-r6c2.png",
+      "thumb": "chibi/hair/t/hair-r6c2.png",
+      "w": 221,
+      "h": 180,
+      "tags": [
+       "female"
+      ],
+      "row": 6,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "hair-r6c3",
+      "file": "chibi/hair/hair-r6c3.png",
+      "thumb": "chibi/hair/t/hair-r6c3.png",
+      "w": 211,
+      "h": 172,
+      "tags": [
+       "female"
+      ],
+      "row": 6,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "hair-r6c4",
+      "file": "chibi/hair/hair-r6c4.png",
+      "thumb": "chibi/hair/t/hair-r6c4.png",
+      "w": 238,
+      "h": 168,
+      "tags": [
+       "female"
+      ],
+      "row": 6,
+      "col": 4,
+      "pair": false
      }
     ],
     "hands": [
@@ -22447,6 +29355,216 @@
    "id": "webtoon",
    "name": "Webtoon Clean",
    "cats": {
+    "poses": [
+     {
+      "id": "body-poses-r1c1",
+      "file": "webtoon/poses/body-poses-r1c1.png",
+      "thumb": "webtoon/poses/t/body-poses-r1c1.png",
+      "w": 86,
+      "h": 244,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r1c2",
+      "file": "webtoon/poses/body-poses-r1c2.png",
+      "thumb": "webtoon/poses/t/body-poses-r1c2.png",
+      "w": 89,
+      "h": 243,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r1c3",
+      "file": "webtoon/poses/body-poses-r1c3.png",
+      "thumb": "webtoon/poses/t/body-poses-r1c3.png",
+      "w": 129,
+      "h": 237,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r1c4",
+      "file": "webtoon/poses/body-poses-r1c4.png",
+      "thumb": "webtoon/poses/t/body-poses-r1c4.png",
+      "w": 190,
+      "h": 215,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r2c1",
+      "file": "webtoon/poses/body-poses-r2c1.png",
+      "thumb": "webtoon/poses/t/body-poses-r2c1.png",
+      "w": 182,
+      "h": 208,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r2c2",
+      "file": "webtoon/poses/body-poses-r2c2.png",
+      "thumb": "webtoon/poses/t/body-poses-r2c2.png",
+      "w": 174,
+      "h": 245,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r2c3",
+      "file": "webtoon/poses/body-poses-r2c3.png",
+      "thumb": "webtoon/poses/t/body-poses-r2c3.png",
+      "w": 228,
+      "h": 221,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r2c4",
+      "file": "webtoon/poses/body-poses-r2c4.png",
+      "thumb": "webtoon/poses/t/body-poses-r2c4.png",
+      "w": 107,
+      "h": 247,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r3c1",
+      "file": "webtoon/poses/body-poses-r3c1.png",
+      "thumb": "webtoon/poses/t/body-poses-r3c1.png",
+      "w": 82,
+      "h": 252,
+      "tags": [
+       "female"
+      ],
+      "row": 3,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r3c2",
+      "file": "webtoon/poses/body-poses-r3c2.png",
+      "thumb": "webtoon/poses/t/body-poses-r3c2.png",
+      "w": 97,
+      "h": 250,
+      "tags": [
+       "female"
+      ],
+      "row": 3,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r3c3",
+      "file": "webtoon/poses/body-poses-r3c3.png",
+      "thumb": "webtoon/poses/t/body-poses-r3c3.png",
+      "w": 125,
+      "h": 249,
+      "tags": [
+       "female"
+      ],
+      "row": 3,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r3c4",
+      "file": "webtoon/poses/body-poses-r3c4.png",
+      "thumb": "webtoon/poses/t/body-poses-r3c4.png",
+      "w": 205,
+      "h": 207,
+      "tags": [
+       "female"
+      ],
+      "row": 3,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r4c1",
+      "file": "webtoon/poses/body-poses-r4c1.png",
+      "thumb": "webtoon/poses/t/body-poses-r4c1.png",
+      "w": 148,
+      "h": 211,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r4c2",
+      "file": "webtoon/poses/body-poses-r4c2.png",
+      "thumb": "webtoon/poses/t/body-poses-r4c2.png",
+      "w": 168,
+      "h": 254,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r4c3",
+      "file": "webtoon/poses/body-poses-r4c3.png",
+      "thumb": "webtoon/poses/t/body-poses-r4c3.png",
+      "w": 243,
+      "h": 219,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "body-poses-r4c4",
+      "file": "webtoon/poses/body-poses-r4c4.png",
+      "thumb": "webtoon/poses/t/body-poses-r4c4.png",
+      "w": 140,
+      "h": 257,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 4,
+      "pair": false
+     }
+    ],
     "ears": [
      {
       "id": "ears-r1c1",
@@ -23109,6 +30227,320 @@
       "row": 6,
       "col": 4,
       "pair": true
+     }
+    ],
+    "hair": [
+     {
+      "id": "hair-r1c1",
+      "file": "webtoon/hair/hair-r1c1.png",
+      "thumb": "webtoon/hair/t/hair-r1c1.png",
+      "w": 208,
+      "h": 157,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "hair-r1c2",
+      "file": "webtoon/hair/hair-r1c2.png",
+      "thumb": "webtoon/hair/t/hair-r1c2.png",
+      "w": 210,
+      "h": 156,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "hair-r1c3",
+      "file": "webtoon/hair/hair-r1c3.png",
+      "thumb": "webtoon/hair/t/hair-r1c3.png",
+      "w": 204,
+      "h": 146,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "hair-r1c4",
+      "file": "webtoon/hair/hair-r1c4.png",
+      "thumb": "webtoon/hair/t/hair-r1c4.png",
+      "w": 209,
+      "h": 157,
+      "tags": [
+       "male"
+      ],
+      "row": 1,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "hair-r2c1",
+      "file": "webtoon/hair/hair-r2c1.png",
+      "thumb": "webtoon/hair/t/hair-r2c1.png",
+      "w": 182,
+      "h": 139,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "hair-r2c2",
+      "file": "webtoon/hair/hair-r2c2.png",
+      "thumb": "webtoon/hair/t/hair-r2c2.png",
+      "w": 213,
+      "h": 149,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "hair-r2c3",
+      "file": "webtoon/hair/hair-r2c3.png",
+      "thumb": "webtoon/hair/t/hair-r2c3.png",
+      "w": 188,
+      "h": 147,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "hair-r2c4",
+      "file": "webtoon/hair/hair-r2c4.png",
+      "thumb": "webtoon/hair/t/hair-r2c4.png",
+      "w": 205,
+      "h": 148,
+      "tags": [
+       "male"
+      ],
+      "row": 2,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "hair-r3c1",
+      "file": "webtoon/hair/hair-r3c1.png",
+      "thumb": "webtoon/hair/t/hair-r3c1.png",
+      "w": 181,
+      "h": 133,
+      "tags": [
+       "male"
+      ],
+      "row": 3,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "hair-r3c2",
+      "file": "webtoon/hair/hair-r3c2.png",
+      "thumb": "webtoon/hair/t/hair-r3c2.png",
+      "w": 193,
+      "h": 173,
+      "tags": [
+       "male"
+      ],
+      "row": 3,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "hair-r3c3",
+      "file": "webtoon/hair/hair-r3c3.png",
+      "thumb": "webtoon/hair/t/hair-r3c3.png",
+      "w": 169,
+      "h": 163,
+      "tags": [
+       "male"
+      ],
+      "row": 3,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "hair-r3c4",
+      "file": "webtoon/hair/hair-r3c4.png",
+      "thumb": "webtoon/hair/t/hair-r3c4.png",
+      "w": 208,
+      "h": 161,
+      "tags": [
+       "male"
+      ],
+      "row": 3,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "hair-r4c1",
+      "file": "webtoon/hair/hair-r4c1.png",
+      "thumb": "webtoon/hair/t/hair-r4c1.png",
+      "w": 174,
+      "h": 166,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "hair-r4c2",
+      "file": "webtoon/hair/hair-r4c2.png",
+      "thumb": "webtoon/hair/t/hair-r4c2.png",
+      "w": 209,
+      "h": 153,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "hair-r4c3",
+      "file": "webtoon/hair/hair-r4c3.png",
+      "thumb": "webtoon/hair/t/hair-r4c3.png",
+      "w": 226,
+      "h": 162,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "hair-r4c4",
+      "file": "webtoon/hair/hair-r4c4.png",
+      "thumb": "webtoon/hair/t/hair-r4c4.png",
+      "w": 155,
+      "h": 170,
+      "tags": [
+       "female"
+      ],
+      "row": 4,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "hair-r5c1",
+      "file": "webtoon/hair/hair-r5c1.png",
+      "thumb": "webtoon/hair/t/hair-r5c1.png",
+      "w": 198,
+      "h": 172,
+      "tags": [
+       "female"
+      ],
+      "row": 5,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "hair-r5c2",
+      "file": "webtoon/hair/hair-r5c2.png",
+      "thumb": "webtoon/hair/t/hair-r5c2.png",
+      "w": 206,
+      "h": 172,
+      "tags": [
+       "female"
+      ],
+      "row": 5,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "hair-r5c3",
+      "file": "webtoon/hair/hair-r5c3.png",
+      "thumb": "webtoon/hair/t/hair-r5c3.png",
+      "w": 175,
+      "h": 154,
+      "tags": [
+       "female"
+      ],
+      "row": 5,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "hair-r5c4",
+      "file": "webtoon/hair/hair-r5c4.png",
+      "thumb": "webtoon/hair/t/hair-r5c4.png",
+      "w": 169,
+      "h": 159,
+      "tags": [
+       "female"
+      ],
+      "row": 5,
+      "col": 4,
+      "pair": false
+     },
+     {
+      "id": "hair-r6c1",
+      "file": "webtoon/hair/hair-r6c1.png",
+      "thumb": "webtoon/hair/t/hair-r6c1.png",
+      "w": 195,
+      "h": 148,
+      "tags": [
+       "female"
+      ],
+      "row": 6,
+      "col": 1,
+      "pair": false
+     },
+     {
+      "id": "hair-r6c2",
+      "file": "webtoon/hair/hair-r6c2.png",
+      "thumb": "webtoon/hair/t/hair-r6c2.png",
+      "w": 171,
+      "h": 166,
+      "tags": [
+       "female"
+      ],
+      "row": 6,
+      "col": 2,
+      "pair": false
+     },
+     {
+      "id": "hair-r6c3",
+      "file": "webtoon/hair/hair-r6c3.png",
+      "thumb": "webtoon/hair/t/hair-r6c3.png",
+      "w": 144,
+      "h": 165,
+      "tags": [
+       "female"
+      ],
+      "row": 6,
+      "col": 3,
+      "pair": false
+     },
+     {
+      "id": "hair-r6c4",
+      "file": "webtoon/hair/hair-r6c4.png",
+      "thumb": "webtoon/hair/t/hair-r6c4.png",
+      "w": 199,
+      "h": 163,
+      "tags": [
+       "female"
+      ],
+      "row": 6,
+      "col": 4,
+      "pair": false
      }
     ],
     "hands": [
