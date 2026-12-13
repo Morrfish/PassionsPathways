@@ -329,7 +329,16 @@ export function castLook(style, name, gender){
     const pool = neutral.length ? neutral : g;
     return pool[hash(name + cat) % pool.length];
   };
-  return {style, gender, eyes: pick('eyes', ['neutral', 'calm']), noses: pick('noses', ['front']), mouths: pick('mouths', ['smile', 'neutral', 'calm']), brows: pick('brows', ['neutral', 'calm'])};
+  // heads: one design (a sheet row, front view in column 1); headFor() turns it with the same row
+  const heads = partList(style, 'heads'), hg = gender && heads.some(p => p.tags?.includes(gender)) ? heads.filter(p => p.tags.includes(gender)) : heads;
+  const fronts = hg.filter(p => p.col === 1), head = fronts.length ? fronts[hash(name + 'heads') % fronts.length] : null;
+  return {style, gender, eyes: pick('eyes', ['neutral', 'calm']), noses: pick('noses', ['front']), mouths: pick('mouths', ['smile', 'neutral', 'calm']), brows: pick('brows', ['neutral', 'calm']),
+    heads: head, hair: pick('hair', [])};
+}
+export function headFor(look, facing){
+  const base = look.heads; if (!base) return null;
+  const f = Math.abs(facing || 0), col = f > .3 ? 2 : 1;
+  return partList(look.style, 'heads').find(p => p.row === base.row && p.col === col) || base;
 }
 export function moodPart(look, cat, mood, extra = []){
   const base = look[cat]; if (!base) return null;

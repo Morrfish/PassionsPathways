@@ -139,11 +139,12 @@ Panel sizes: wide, half, third, two-thirds, quarter, tall, short, big, splash. B
 crossed, fight, punch, kick, sit, kneel, crouch, fall, fly, lie. Screenplay layout (a NAME line with the
 words under it) also works.
 
-**Your parts in script pages.** Close-ups and eye close-ups draw the artist's eye and nose art from the
-Parts library in blue pencil, in the script's STYLE (any of the 12: shonen, shojo, josei, seinen, gekiga,
-horror, fantasy, mecha, sports, gag, chibi, webtoon). Each character gets one eye design and one nose
-design, picked by name, so they look the same on every page; moods (angry, happy, shocked…) swap to the
-matching expression from the same group of the sheet, and the nose turns with the face. Male or female
+**Your parts in script pages.** Close-ups and eye close-ups draw the artist's own art from the Parts
+library in blue pencil: the whole head (head shape, hair, brows, eyes, nose and mouth), in the script's
+STYLE (any of the 12: shonen, shojo, josei, seinen, gekiga, horror, fantasy, mecha, sports, gag, chibi,
+webtoon). Each character gets one head, hairstyle, brow, eye, nose and mouth design, picked by name, so
+they look the same on every page; moods (angry, happy, shocked…) swap to the matching expression from the
+same group of the sheet, and the head and nose turn with the face. Male or female
 designs come from the CHARACTER line ("Mina — a quiet girl") or the pronouns in the panel notes.
 
 ## Parts library

@@ -5,7 +5,7 @@ import {newDoc, newLayer, makeCanvas} from './engine.js';
 import {drawPose, POSES, poseExtent} from './bodytips.js';
 import {tipCanvas} from './brushes.js';
 import {sceneFor, drawScene} from './scenes.js';
-import {loadParts, partList, loadImage, castLook, moodPart, noseFor} from './parts.js';
+import {loadParts, partList, loadImage, castLook, moodPart, noseFor, headFor} from './parts.js';
 
 // ---------------------------------------------------------------- the artist's parts in script pages
 // Each character gets one eye design and one nose design per style (picked once, by name), and every
@@ -38,7 +38,7 @@ async function prepareParts(S){
   const names = new Set([...S.cast.map(c => c.name), ...S.pages.flatMap(pg => pg.panels.flatMap(p => (p.lines || []).filter(l => l.who).map(l => titleCase(l.who))))]);
   for (const n of names){
     const look = castLook(style, n, genderOf(S, n));
-    look.eyes = realOnly(look.eyes); look.noses = realOnly(look.noses); look.mouths = realOnly(look.mouths);
+    for (const k of ['eyes', 'noses', 'mouths', 'brows', 'heads', 'hair']) look[k] = realOnly(look[k]);
     looks.set(n.toLowerCase(), look);
   }
   // the parts any mood or angle of these looks can use
@@ -46,7 +46,8 @@ async function prepareParts(S){
   for (const look of looks.values()){
     for (const m of [''].concat(MOODS.map(x => x[0]))) for (const c of ['eyes', 'mouths']){ const e = realOnly(moodPart(look, c, m)); if (e) want.add(e); }
     const sh = realOnly(moodPart(look, 'mouths', '', ['shout'])); if (sh) want.add(sh);
-    for (const f of [0, .4, 1]){ const n = realOnly(noseFor(look, f)); if (n) want.add(n); }
+    for (const f of [0, .4, 1]){ const n = realOnly(noseFor(look, f)); if (n) want.add(n); const hd = realOnly(headFor(look, f)); if (hd) want.add(hd); }
+    if (look.brows) want.add(look.brows); if (look.hair) want.add(look.hair);
   }
   await Promise.all([...want].map(async it => { try { imgs.set(it.src, await loadImage(it.src)); } catch {} }));
   return {style, looks, imgs};
@@ -61,10 +62,29 @@ function bluePart(img){
   for (let i = 0; i < a.length; i += 4){ const L = (a[i]*.3 + a[i + 1]*.59 + a[i + 2]*.11)/255; a[i] = 61; a[i + 1] = 139; a[i + 2] = 242; a[i + 3] = a[i + 3]*Math.min(1, Math.max(0, (1 - L) - .08)*2.4); }
   g.putImageData(d, 0, 0); blueCache.set(img, c); return c;
 }
-function drawPartImg(g, PP, it, cx, cy, w, flip = false, squash = 1){
+// knock: first clear the sketch under the part's filled shape (hair hides the top of the head)
+function drawPartImg(g, PP, it, cx, cy, w, flip = false, squash = 1, knock = false){
   const img = it && PP.imgs.get(it.src); if (!img) return false;
   const c = bluePart(img), h = w*c.height/c.width;
-  g.save(); g.translate(cx, cy); g.scale((flip ? -1 : 1)*squash, 1); g.drawImage(c, -w/2, -h/2, w, h); g.restore();
+  g.save(); g.translate(cx, cy); g.scale((flip ? -1 : 1)*squash, 1);
+  if (knock){ g.globalCompositeOperation = 'destination-out'; g.drawImage(img, -w/2, -h/2, w, h); g.globalCompositeOperation = 'source-over'; }
+  g.drawImage(c, -w/2, -h/2, w, h); g.restore();
+  return true;
+}
+// a whole head from the artist's parts: head, hair, brows, eyes, nose, mouth, all from the character's own look
+function drawPartFace(g, PP, look, x, y, size, o){
+  const turn = o.facing || 0, flip = turn < 0, q = Math.abs(turn) > .3;
+  const hd = realOnly(headFor(look, turn)), himg = hd && PP.imgs.get(hd.src); if (!himg) return false;
+  const S = size*1.1, top = y - S*.5, W = S*himg.width/himg.height, dx = (flip ? -1 : 1)*(q ? W*.06 : 0), fx = x + dx;
+  drawPartImg(g, PP, hd, x, top + S/2, W, flip, 1, true);
+  const hair = look.hair && PP.imgs.get(look.hair.src);
+  if (hair){ const hw = W*(q ? 1.18 : 1.25), hh = hair.height*hw/hair.width; drawPartImg(g, PP, look.hair, x + dx*.4, top - .02*S + hh/2, hw, flip, 1, true); }
+  const eyeP = realOnly(moodPart(look, 'eyes', o.shout && !o.mood ? 'shocked' : o.mood || ''));
+  drawPartImg(g, PP, look.brows, fx, top + .39*S, W*.66, flip, q ? .82 : 1);
+  drawPartImg(g, PP, eyeP, fx, top + .47*S, W*.62, flip, q ? .82 : 1);
+  drawPartImg(g, PP, realOnly(noseFor(look, turn)), x + dx*1.6, top + .60*S, W*.13, flip);
+  const mouthP = realOnly(o.shout ? moodPart(look, 'mouths', '', ['shout']) : moodPart(look, 'mouths', o.mood || ''));
+  drawPartImg(g, PP, mouthP, x + dx*1.4, top + .72*S, W*.3, flip, q ? .85 : 1);
   return true;
 }
 
@@ -282,6 +302,7 @@ function drawFace(g, x, y, size, o){
   const [eyeT, mouthT] = MOOD_FACE[o.mood] || [STYLE_EYE(o.style), 'mouthSmile'];
   const eye = eyeT, mouth = o.shout ? 'mouthShout' : mouthT;
   const head = Math.abs(turn) > .3 ? 'headThreeQ' : 'headFront';
+  if (o.parts && o.look && drawPartFace(g, o.parts, o.look, x, y, size, o)) return;
   stamp(g, head, x, y, size*1.05, BLUE, flip);
   const s = size/128, ex = Math.abs(turn) > .3 ? [-10, 22] : [-17, 17], ey = y + (66 - 64)*s;
   const look = o.parts && o.look, eyeP = look && realOnly(moodPart(look, 'eyes', o.shout && !o.mood ? 'shocked' : o.mood || ''));
@@ -433,7 +454,9 @@ export async function buildPages(S, W, H){
           const size = Math.min(h*(shot === 'ecu' ? 1.5 : .78), w/n*.95), cy = y + h*(shot === 'ecu' ? .5 : .55);
           if (shot === 'ecu'){
             const look = PP?.looks.get(c.name.toLowerCase()), eyeP = look && realOnly(moodPart(look, 'eyes', c.mood || (c.shout ? 'shocked' : '')));
-            if (!(eyeP && drawPartImg(gF, PP, eyeP, cx, cy, Math.min(size*.9, w/n*.92), facing < 0))){
+            const ew = Math.min(size*.9, w/n*.92);
+            if (eyeP && look.brows) drawPartImg(gF, PP, look.brows, cx, cy - ew*.2, ew*1.06, facing < 0);
+            if (!(eyeP && drawPartImg(gF, PP, eyeP, cx, cy, ew, facing < 0))){
               const [eyeT] = MOOD_FACE[c.mood] || [STYLE_EYE(S.style)];
               stamp(gF, eyeT, cx - size*.2, cy, size*.36, BLUE); stamp(gF, eyeT, cx + size*.2, cy, size*.36, BLUE, true);
             }
