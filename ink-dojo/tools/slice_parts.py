@@ -275,8 +275,8 @@ def main():
                     grid = fit_grid(img, 6, 4)
                 if not o.no_grid and cat == 'brows' and (not grid or (len(grid[0]), len(grid[1])) != (6, 8)):
                     grid = fit_grid(img, 6, 8)
-                if not o.no_grid and cat == 'dresses' and (not grid or (len(grid[0]), len(grid[1])) != (6, 6)):
-                    grid = fit_grid(img, 6, 6)
+                if not o.no_grid and cat == 'dresses' and (not grid or (len(grid[0]), len(grid[1])) not in ((6, 4), (6, 6))):
+                    grid = fit_grid(img, 6, 4 if grid and len(grid[1]) <= 4 else 6)
                 if grid:
                     rows, cols = grid
                     pair = cat in ('eyes', 'brows') and len(cols) % 2 == 0
