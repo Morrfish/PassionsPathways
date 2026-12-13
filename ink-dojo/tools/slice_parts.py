@@ -39,7 +39,7 @@ CATS = [
     ('eyes', r'^eyes?$|eye'), ('brows', r'brow'), ('noses', r'nose'), ('mouths', r'mouth|lip'),
     ('ears', r'ear'), ('heads', r'head|face'), ('hair', r'hair|bang'), ('expressions', r'express|emot'),
     ('hands', r'hand|fist|finger'), ('arms', r'arm'), ('legs', r'leg'), ('feet', r'feet|foot|shoe'),
-    ('poses', r'pose|figure'), ('torsos', r'torso|chest|body|bodies'), ('clothes', r'cloth|outfit|shirt|dress'),
+    ('poses', r'pose|figure'), ('chests', r'chest|pec'), ('abdomens', r'abdom|belly|stomach|\babs'), ('torsos', r'torso|body|bodies'), ('clothes', r'cloth|outfit|shirt|dress'),
     ('accessories', r'access|glass|hat'),
 ]
 TAGS = ['front', 'side', 'back', 'three-quarter', '34', 'left', 'right', 'up', 'down',
@@ -217,7 +217,7 @@ def main():
     ap.add_argument('--gap', type=float, default=.012, help='gap that separates pieces, as a fraction of the sheet size')
     ap.add_argument('--min', type=float, default=.004, help='drop specks smaller than this fraction of the inked area')
     ap.add_argument('--max', type=int, default=1200, help='longest side of a saved piece')
-    ap.add_argument('--thumb', type=int, default=160)
+    ap.add_argument('--thumb', type=int, default=128)
     ap.add_argument('--no-grid', action='store_true', help='always cut by gaps, never by rows and columns')
     ap.add_argument('--label', default='', help='marks the whole library (e.g. "test")')
     o = ap.parse_args()
@@ -245,11 +245,13 @@ def main():
                     if max(piece.size) > o.max:
                         k_ = o.max/max(piece.size); piece = piece.resize((max(1, round(piece.width*k_)), max(1, round(piece.height*k_))), Image.LANCZOS)
                     d = os.path.join(o.out, sid, cat); os.makedirs(os.path.join(d, 't'), exist_ok=True)
-                    piece.save(os.path.join(d, pid + '.png'), optimize=True)
-                    th = piece.copy(); th.thumbnail((o.thumb, o.thumb), Image.LANCZOS); th.save(os.path.join(d, 't', pid + '.png'), optimize=True)
-                    lst.append({'id': pid, 'file': f'{sid}/{cat}/{pid}.png', 'thumb': f'{sid}/{cat}/t/{pid}.png', 'w': piece.width, 'h': piece.height, 'tags': t, **({'sample': True} if pid.startswith('sample') else {}), **(extra or {})})
+                    # full part: lossless WebP, every visible pixel exactly as sliced (about 40% smaller than PNG)
+                    piece.save(os.path.join(d, pid + '.webp'), 'WEBP', lossless=True, quality=100, method=6)
+                    # thumbnail is only the Parts-tab preview, so it can be small and lossy
+                    th = piece.copy(); th.thumbnail((o.thumb, o.thumb), Image.LANCZOS); th.save(os.path.join(d, 't', pid + '.webp'), 'WEBP', quality=82, method=6)
+                    lst.append({'id': pid, 'file': f'{sid}/{cat}/{pid}.webp', 'thumb': f'{sid}/{cat}/t/{pid}.webp', 'w': piece.width, 'h': piece.height, 'tags': t, **({'sample': True} if pid.startswith('sample') else {}), **(extra or {})})
                 grid = None if o.no_grid else grid_cells(img)
-                if not o.no_grid and cat in ('mouths', 'hands', 'ears', 'heads', 'hair', 'poses') and (not grid or (len(grid[0]), len(grid[1])) != (6, 4)) and not (cat == 'poses' and even_4x4(grid)):
+                if not o.no_grid and cat in ('mouths', 'hands', 'ears', 'heads', 'hair', 'poses', 'chests', 'abdomens') and (not grid or (len(grid[0]), len(grid[1])) != (6, 4)) and not (cat == 'poses' and even_4x4(grid)):
                     grid = fit_grid(img, 6, 4)
                 if grid:
                     rows, cols = grid
@@ -275,7 +277,7 @@ def main():
                                 t += [x for x in NOSE_COLS[ci] if x not in t] + ['male' if ri < 3 else 'female']
                             if cat == 'mouths' and len(rows) == 6 and len(cols) == 4:
                                 t += [x for x in MOUTH_ROWS[ri % 3][ci] if x not in t] + ['male' if ri < 3 else 'female']
-                            if cat in ('ears', 'heads', 'hair', 'poses') and len(rows) in (4, 6) and len(cols) == 4:
+                            if cat in ('ears', 'heads', 'hair', 'poses', 'chests', 'abdomens') and len(rows) in (4, 6) and len(cols) == 4:
                                 t.append('male' if ri < len(rows) // 2 else 'female')
                             if cat == 'hands' and len(rows) == 6 and len(cols) == 4:
                                 t += [x for x in HAND_TAGS.get((ri % 3, ci), []) if x not in t] + ['male' if ri < 3 else 'female']

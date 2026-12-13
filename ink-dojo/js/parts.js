@@ -8,7 +8,7 @@ import {makeCanvas} from './engine.js';
 export const PART_CATS = [
   ['eyes', 'Eyes', '👁️'], ['brows', 'Brows', '〰️'], ['noses', 'Noses', '👃'], ['mouths', 'Mouths', '👄'], ['ears', 'Ears', '👂'],
   ['heads', 'Heads', '🙂'], ['hair', 'Hair', '💇'], ['expressions', 'Expressions', '😮'], ['hands', 'Hands', '✋'], ['arms', 'Arms', '💪'],
-  ['legs', 'Legs', '🦵'], ['feet', 'Feet', '🦶'], ['torsos', 'Bodies', '👕'], ['poses', 'Poses', '🧍'], ['clothes', 'Clothes', '👘'], ['accessories', 'Extras', '🎀'],
+  ['legs', 'Legs', '🦵'], ['feet', 'Feet', '🦶'], ['chests', 'Chests', '🎽'], ['abdomens', 'Abdomens', '🩱'], ['torsos', 'Bodies', '👕'], ['poses', 'Poses', '🧍'], ['clothes', 'Clothes', '👘'], ['accessories', 'Extras', '🎀'],
 ];
 export const catName = id => (PART_CATS.find(c => c[0] === id) || [id, id.replace(/^./, c => c.toUpperCase()), '🧩']);
 export const REF_BLUE = '#3d8bf2';

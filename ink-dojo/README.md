@@ -147,7 +147,7 @@ matching expression from the same group of the sheet, and the nose turns with th
 designs come from the CHARACTER line ("Mina — a quiet girl") or the pronouns in the panel notes.
 
 ## Parts library
-The **Parts** tab holds the artist's own eyes, noses, brows, mouths, ears, heads, hair, hands and full-body poses, sliced from the
+The **Parts** tab holds the artist's own eyes, noses, brows, mouths, ears, heads, hair, chests, abdomens, hands and full-body poses, sliced from the
 art sheets, sorted by the 12 manga styles. Tap a part (or drag it onto the page) to place it on its own
 layer, as a **Reference** (blue, never exported, a guide to ink over) or **Permanent** (real ink). The
 **Part tool** (🧩, C) then edits it without ever losing the original pixels:
@@ -163,7 +163,7 @@ Every change is one undo step. "My parts" imports your own transparent PNGs.
 Adding art: put transparent sheets in `<Style>/<part>.png` (or `<Style>/<part>/…`) and run
 `python3 tools/slice_parts.py <folder> parts`. It finds the grid on a sheet (or each separate drawing),
 cuts every part out, tags eye and nose sheets (expression, male/female, front/three-quarter/side), and
-writes `parts/manifest.json` with thumbnails. Parts marked *sample* are stand-in test art.
+writes `parts/manifest.json`. Parts are saved as lossless WebP (every visible pixel exactly as drawn) with small WebP thumbnails for the Parts tab. Parts marked *sample* are stand-in test art.
 
 ## Pen and touch
 Pressure changes width (**Pen feel** makes it softer or firmer). The pen's eraser end erases and
