@@ -7,7 +7,7 @@ import {makeCanvas} from './engine.js';
 
 export const PART_CATS = [
   ['eyes', 'Eyes', '👁️'], ['brows', 'Brows', '〰️'], ['noses', 'Noses', '👃'], ['mouths', 'Mouths', '👄'], ['ears', 'Ears', '👂'],
-  ['heads', 'Heads', '🙂'], ['hair', 'Hair', '💇'], ['expressions', 'Expressions', '😮'], ['hands', 'Hands', '✋'], ['arms', 'Arms', '💪'],
+  ['heads', 'Heads', '🙂'], ['hair', 'Hair', '💇'], ['expressions', 'Expressions', '😮'], ['hands', 'Hands', '✋'], ['arms', 'Arms', '💪'], ['sleeves', 'Sleeves', '👘'],
   ['legs', 'Legs', '🦵'], ['feet', 'Feet', '🦶'], ['shirts', 'Shirts', '👔'], ['jackets', 'Jackets', '🧥'], ['pants', 'Pants', '👖'], ['skirts', 'Skirts', '🩳'], ['dresses', 'Dresses', '👗'], ['shoes', 'Shoes', '👟'], ['headwear', 'Headwear', '🧢'], ['chests', 'Chests', '🎽'], ['abdomens', 'Abdomens', '🩱'], ['torsos', 'Bodies', '👕'], ['poses', 'Poses', '🧍'], ['clothes', 'Clothes', '👘'], ['accessories', 'Extras', '🎀'], ['effects', 'Effects', '💥'],
 ];
 export const catName = id => (PART_CATS.find(c => c[0] === id) || [id, id.replace(/^./, c => c.toUpperCase()), '🧩']);

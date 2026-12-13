@@ -36,7 +36,7 @@ STYLES = [
 ]
 # Part folders, matched loosely; anything else keeps its own name.
 CATS = [
-    ('brows', r'brow'), ('headwear', r'headwear|helmet|\bhats?\b|\bcaps?\b'), ('eyes', r'^eyes?$|eye'), ('noses', r'nose'), ('mouths', r'mouth|lip'),
+    ('sleeves', r'sleeve'), ('brows', r'brow'), ('headwear', r'headwear|helmet|\bhats?\b|\bcaps?\b'), ('eyes', r'^eyes?$|eye'), ('noses', r'nose'), ('mouths', r'mouth|lip'),
     ('ears', r'ear'), ('heads', r'head|face'), ('hair', r'hair|bang'), ('expressions', r'express|emot'),
     ('hands', r'hand|fist|finger'), ('arms', r'arm'), ('legs', r'leg'), ('shoes', r'shoe|boot|sneaker'), ('feet', r'feet|foot'),
     ('poses', r'pose|figure'), ('chests', r'chest|pec'), ('abdomens', r'abdom|belly|stomach|\babs'), ('torsos', r'torso|body|bodies'), ('jackets', r'jacket|coat'), ('shirts', r'shirt|top|blouse'), ('skirts', r'skirt'), ('dresses', r'dress|gown'), ('pants', r'pant|trouser|jean|shorts'), ('effects', r'effect|fx|burst'), ('clothes', r'cloth|outfit'),
@@ -271,7 +271,7 @@ def main():
                     th = piece.copy(); th.thumbnail((o.thumb, o.thumb), Image.LANCZOS); th.save(os.path.join(d, 't', pid + '.webp'), 'WEBP', quality=82, method=4)
                     lst.append({'id': pid, 'file': f'{sid}/{cat}/{pid}.webp', 'thumb': f'{sid}/{cat}/t/{pid}.webp', 'w': piece.width, 'h': piece.height, 'tags': t, **({'sample': True} if pid.startswith('sample') else {}), **(extra or {})})
                 grid = None if o.no_grid else grid_cells(img)
-                if not o.no_grid and cat in ('mouths', 'hands', 'ears', 'heads', 'hair', 'poses', 'chests', 'abdomens', 'legs', 'feet', 'shirts', 'shoes', 'arms', 'accessories', 'jackets', 'pants', 'skirts', 'headwear', 'effects') and (not grid or (len(grid[0]), len(grid[1])) != (6, 4)) and not (cat == 'poses' and even_4x4(grid)):
+                if not o.no_grid and cat in ('mouths', 'hands', 'ears', 'heads', 'hair', 'poses', 'chests', 'abdomens', 'legs', 'feet', 'shirts', 'shoes', 'arms', 'sleeves', 'accessories', 'jackets', 'pants', 'skirts', 'headwear', 'effects') and (not grid or (len(grid[0]), len(grid[1])) != (6, 4)) and not (cat == 'poses' and even_4x4(grid)):
                     grid = fit_grid(img, 6, 4)
                 if not o.no_grid and cat == 'brows' and (not grid or (len(grid[0]), len(grid[1])) != (6, 8)):
                     grid = fit_grid(img, 6, 8)
