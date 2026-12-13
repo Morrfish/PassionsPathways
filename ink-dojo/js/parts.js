@@ -43,7 +43,7 @@ export function newPart(item, img, x, y, scale, mode = 'ref'){
   return {
     src: item.src, style: item.style || 'mine', cat: item.cat || 'misc', pid: item.id || 'image', label: item.label || item.id || 'Part',
     sw, sh, pad: 0, crop: null, x, y, scale, rot: 0, flipX: false, flipY: false, skew: 0,
-    mesh: null, mask: null, tint: null, clean: 0, weight: 0, glow: true, mode, v: 1,
+    mesh: null, mask: null, tint: null, clean: 0, weight: 0, glow: true, noBg: false, lines: false, mode, v: 1,
   };
 }
 export const clonePart = P => JSON.parse(JSON.stringify(P));
@@ -186,7 +186,7 @@ export function resetWarp(P){ P.mesh = null; }
 // texture: the source with expand, mask, crop and line effects applied (cached until they change)
 const texCache = new WeakMap();
 export function texture(P, img, maskCanvas){
-  const key = [P.src, P.pad, JSON.stringify(P.crop), P.tint, P.clean, P.weight, P.glow, P.mode, maskCanvas?._ver || 0, maskCanvas ? 1 : 0].join('|');
+  const key = [P.src, P.pad, JSON.stringify(P.crop), P.tint, P.clean, P.weight, P.glow, P.noBg, P.lines, P.mode, maskCanvas?._ver || 0, maskCanvas ? 1 : 0].join('|');
   const prev = texCache.get(P);
   if (prev && prev.key === key) return prev.c;
   const W = P.sw + 2*P.pad, H = P.sh + 2*P.pad, c = makeCanvas(W, H), g = c.getContext('2d');
@@ -198,6 +198,7 @@ export function texture(P, img, maskCanvas){
     if (P.weight > 0){ for (let a = 0; a < 12; a++){ const t = a/12*Math.PI*2; g.drawImage(copy, Math.cos(t)*s, Math.sin(t)*s); } }
     else { for (let a = 0; a < 8; a++){ const t = a/8*Math.PI*2; g.globalCompositeOperation = 'destination-in'; g.drawImage(copy, Math.cos(t)*s, Math.sin(t)*s); } g.globalCompositeOperation = 'source-over'; }
   }
+  if (P.noBg || P.lines){ const d = g.getImageData(0, 0, W, H); stripBackground(d, W, H, P.lines); g.putImageData(d, 0, 0); }
   const tint = P.mode === 'ref' ? REF_BLUE : P.tint;
   if (P.clean || !P.glow || tint){
     const d = g.getImageData(0, 0, W, H), a = d.data;
@@ -215,6 +216,34 @@ export function texture(P, img, maskCanvas){
   }
   texCache.set(P, {key, c});
   return c;
+}
+
+// Background off: clear everything outside the drawing's dark outline (reached from the edge without
+// crossing ink, gaps up to ~12px bridged), so leftover white or grey around it goes; the fill inside stays.
+// Lines only: also drop the white fill and paper tone, keeping just the ink (alpha follows how dark it is).
+export function stripBackground(d, W, H, linesOnly){
+  const a = d.data, N = W*H, lum = new Float32Array(N), ink = new Uint8Array(N);
+  for (let i = 0, j = 0; i < N; i++, j += 4){ lum[i] = (a[j]*.299 + a[j + 1]*.587 + a[j + 2]*.114); ink[i] = a[j + 3] > 128 && lum[i] < 95 ? 1 : 0; }
+  if (linesOnly){
+    for (let i = 0, j = 0; i < N; i++, j += 4){ const k = Math.min(1, Math.max(0, (205 - lum[i])/150)); a[j + 3] = Math.round(a[j + 3]*k); }
+    return;
+  }
+  const R = 6, wall = dilate(ink, W, H, R), out = new Uint8Array(N), q = new Int32Array(N); let qh = 0, qt = 0;
+  const push = i => { if (!wall[i] && !out[i]){ out[i] = 1; q[qt++] = i; } };
+  for (let x = 0; x < W; x++){ push(x); push((H - 1)*W + x); }
+  for (let y = 0; y < H; y++){ push(y*W); push(y*W + W - 1); }
+  while (qh < qt){ const i = q[qh++], x = i % W; if (x > 0) push(i - 1); if (x < W - 1) push(i + 1); if (i >= W) push(i - W); if (i < N - W) push(i + W); }
+  const band = dilate(out, W, H, R + 1);
+  for (let i = 0, j = 0; i < N; i++, j += 4){
+    if (out[i]) a[j + 3] = 0;
+    else if (band[i] && !ink[i]) a[j + 3] = Math.min(a[j + 3], Math.round(Math.min(1, Math.max(0, (175 - lum[i])/120))*255));
+  }
+}
+function dilate(m, W, H, r){ // square dilation done as two passes of running max
+  const t = new Uint8Array(W*H), o = new Uint8Array(W*H);
+  for (let y = 0; y < H; y++){ let last = -1e9; for (let x = 0; x < W; x++){ if (m[y*W + x]) last = x; if (x - last <= r) t[y*W + x] = 1; } last = 1e9; for (let x = W - 1; x >= 0; x--){ if (m[y*W + x]) last = x; if (last - x <= r) t[y*W + x] = 1; } }
+  for (let x = 0; x < W; x++){ let last = -1e9; for (let y = 0; y < H; y++){ if (t[y*W + x]) last = y; if (y - last <= r) o[y*W + x] = 1; } last = 1e9; for (let y = H - 1; y >= 0; y--){ if (t[y*W + x]) last = y; if (last - y <= r) o[y*W + x] = 1; } }
+  return o;
 }
 
 // draw the part onto a context in page space

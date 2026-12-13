@@ -147,7 +147,7 @@ matching expression from the same group of the sheet, and the nose turns with th
 designs come from the CHARACTER line ("Mina — a quiet girl") or the pronouns in the panel notes.
 
 ## Parts library
-The **Parts** tab holds the artist's own eyes, noses, brows, mouths, ears, heads, hair, chests, abdomens, hands, legs, feet and full-body poses, sliced from the
+The **Parts** tab holds the artist's own eyes, noses, brows, mouths, ears, heads, hair, chests, abdomens, hands, legs, feet, shirts, shoes and full-body poses, sliced from the
 art sheets, sorted by the 12 manga styles. Tap a part (or drag it onto the page) to place it on its own
 layer, as a **Reference** (blue, never exported, a guide to ink over) or **Permanent** (real ink). The
 **Part tool** (🧩, C) then edits it without ever losing the original pixels:
@@ -155,14 +155,17 @@ layer, as a **Reference** (blue, never exported, a guide to ink over) or **Perma
 - Crop: drag the orange edges, or drag a new box inside. Expand adds empty room around it.
 - Erase / Restore: paint parts of it away and back.
 - Warp, Liquify, Bloat (Alt shrinks): bend it with a mesh. Persp: drag the 4 corners for perspective.
+- **Remove background** clears any white or grey left around the drawing (outside its outline) and
+  keeps the white fill inside; **Lines only** drops the fill too and leaves just the line work.
 - Line weight thickens or thins the lines, Clean up removes faint grey, the white glow can be removed,
   and the ink colour can be changed. Flip, Mirror copy (for the other eye or hand), Copy, Delete.
 - Bake to pixels turns it into a normal layer for drawing on (painting on a part layer bakes it too).
-Every change is one undo step. "My parts" imports your own transparent PNGs.
+Every change is one undo step. "My parts" imports your own transparent PNGs. For an ordinary layer,
+the Clean-up filters have the same two: *Remove background around drawings* and *Make paper transparent (lines only)*.
 
 Adding art: put transparent sheets in `<Style>/<part>.png` (or `<Style>/<part>/…`) and run
 `python3 tools/slice_parts.py <folder> parts`. It finds the grid on a sheet (or each separate drawing),
-cuts every part out, tags eye and nose sheets (expression, male/female, front/three-quarter/side), and
+cuts every part out, clears the leftover white/grey haze outside each drawing's outline, tags eye and nose sheets (expression, male/female, front/three-quarter/side), and
 writes `parts/manifest.json`. Parts are saved as lossless WebP (every visible pixel exactly as drawn) with small WebP thumbnails for the Parts tab. Parts marked *sample* are stand-in test art.
 
 ## Pen and touch

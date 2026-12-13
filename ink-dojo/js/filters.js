@@ -1,6 +1,7 @@
 // Ink Dojo — layer clean-up filters. Each takes a canvas and changes it in place.
 import {halftoneRegion} from './brushes.js';
 import {makeCanvas} from './engine.js';
+import {stripBackground} from './parts.js';
 
 const getData = c => c.getContext('2d', {willReadFrequently: true}).getImageData(0, 0, c.width, c.height);
 const putData = (c, d) => c.getContext('2d').putImageData(d, 0, 0);
@@ -8,7 +9,8 @@ const putData = (c, d) => c.getContext('2d').putImageData(d, 0, 0);
 export const FILTERS = [
   {id: 'clean', name: 'Clean lines from a scan or photo', desc: 'Paper turns transparent, pencil greys become solid ink, specks are removed.',
    params: [['threshold', 'Ink darkness cut-off', 40, 230, 150], ['speck', 'Remove specks smaller than (px)', 0, 60, 6], ['smooth', 'Smooth edges', 0, 3, 1], ['color', 'Line color', 'color', '#000000']]},
-  {id: 'paper', name: 'Make paper transparent', desc: 'Keeps the shading of the lines but removes the white paper.',
+  {id: 'nobg', name: 'Remove background around drawings', desc: 'Clears white or grey left around each drawing (outside its outline) but keeps the white fill inside, so the art still covers what is behind it.', params: []},
+  {id: 'paper', name: 'Make paper transparent (lines only)', desc: 'Keeps the shading of the lines but removes the white paper.',
    params: [['strength', 'Strength', 0, 100, 100]]},
   {id: 'blue', name: 'Turn into blue sketch', desc: 'Light blue lines at low opacity, the classic "non-photo blue" to ink over. Also marks the layer as a Sketch for Ink Magnet.', params: []},
   {id: 'black', name: 'Recolor all lines', desc: 'Every pixel becomes the chosen color, keeping its transparency.', params: [['color', 'Color', 'color', '#000000']]},
@@ -36,6 +38,7 @@ export function runFilter(id, canvas, p = {}){
       for (let i = 0, j = 0; i < w*h; i++, j += 4){ a[j] = cr; a[j + 1] = cg; a[j + 2] = cb; a[j + 3] = m[i]; }
       putData(canvas, d); break;
     }
+    case 'nobg': { const d = getData(canvas); stripBackground(d, w, h, false); putData(canvas, d); break; }
     case 'paper': {
       const d = getData(canvas), a = d.data, s = (p.strength ?? 100)/100;
       for (let j = 0; j < a.length; j += 4){

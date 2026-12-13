@@ -1542,6 +1542,8 @@ function partEditorHTML(L){
     ${R('peWeight', 'Line weight', -4, 4, .5, P.weight, v => (v > 0 ? '+' : '') + v)}
     ${R('peClean', 'Clean up', 0, 90, 5, Math.round(P.clean*100), v => v + '%')}
     ${R('peBrush', 'Brush', 4, 300, 2, partBrush, v => v + 'px')}
+    <div class="row"><label class="inline" title="Clear any white or grey left around the drawing, outside its outline"><input type="checkbox" id="peNoBg" ${P.noBg ? 'checked' : ''}> Remove background</label>
+      <label class="inline" title="Keep just the line work: drops the white fill too, so whatever is underneath shows through"><input type="checkbox" id="peLines" ${P.lines ? 'checked' : ''}> Lines only</label></div>
     <div class="row"><label class="inline"><input type="checkbox" id="peGlow" ${P.glow ? 'checked' : ''}> Keep white glow</label>
       <label class="inline" title="Line color (Permanent parts)">Ink <input type="color" id="peTint" value="${P.tint || '#000000'}" ${P.mode === 'ref' ? 'disabled' : ''}></label><button id="peTintX" title="Original colors">↺</button></div>
     <div class="row"><button id="peFlipX" title="Flip left-right">⇋ Flip</button><button id="peFlipY" title="Flip upside down">⇅ Flip</button><button id="peMirror" title="A mirrored copy beside it (the other eye)">🪞 Mirror copy</button><button id="peDup">⧉ Copy</button></div>
@@ -1561,6 +1563,8 @@ function bindPartEditor(L){
   live('peClean', (P, v) => P.clean = v/100, v => v + '%');
   on('peBrush', 'oninput', e => { partBrush = +e.target.value; $('#peBrushV').textContent = partBrush + 'px'; redraw(); });
   on('peGlow', 'onchange', e => partChange(P => P.glow = e.target.checked));
+  on('peNoBg', 'onchange', e => partChange(P => P.noBg = e.target.checked));
+  on('peLines', 'onchange', e => partChange(P => P.lines = e.target.checked));
   on('peTint', 'onchange', e => partChange(P => P.tint = e.target.value));
   on('peTintX', 'onclick', () => partChange(P => P.tint = null));
   on('peFlipX', 'onclick', () => partChange(P => P.flipX = !P.flipX));

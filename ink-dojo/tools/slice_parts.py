@@ -206,6 +206,26 @@ def own_drawing(cell):
     out = np.asarray(cell).copy(); out[..., 3] = np.where(keep, out[..., 3], 0)
     return Image.fromarray(out, 'RGBA')
 
+def clear_halo(cell, dark=95, close=6):
+    """Clear the white/grey haze that background removal leaves around a drawing: anything outside the
+    drawing's dark outline (reached from the cell's edge without crossing ink) becomes transparent; the
+    outline's own soft edge keeps an alpha that follows how dark it is. Fills inside the outline stay."""
+    from scipy import ndimage
+    a = np.asarray(cell).astype(np.float32)
+    al = a[..., 3]; lum = a[..., :3] @ np.array([.299, .587, .114], np.float32)
+    ink = (al > 128) & (lum < dark)
+    if ink.sum() < 30: return cell
+    wall = ndimage.binary_dilation(ink, iterations=close)
+    lab, n = ndimage.label(~wall)
+    border = set(np.unique(np.concatenate([lab[0], lab[-1], lab[:, 0], lab[:, -1]]))) - {0}
+    outside = np.isin(lab, list(border))
+    band = ndimage.binary_dilation(outside, iterations=close + 1) & ~outside & ~ink
+    out = a.copy()
+    out[..., 3] = np.where(outside, 0, al)
+    soft = np.clip((175 - lum)/120, 0, 1)*255
+    out[..., 3] = np.where(band, np.minimum(out[..., 3], soft), out[..., 3])
+    return Image.fromarray(out.round().astype(np.uint8), 'RGBA')
+
 def white_frac(img, box):
     a = np.asarray(img.crop(box).convert('RGBA')).astype(int)
     m = (a[..., 3] > 200) & (a[..., :3].min(-1) > 215)
@@ -261,7 +281,7 @@ def main():
                     n = 0
                     for ri, (y0, y1) in enumerate(rows):
                         for ci, (x0, x1) in enumerate(cols):
-                            cell = own_drawing(img.crop((x0, y0, x1, y1)))
+                            cell = clear_halo(own_drawing(img.crop((x0, y0, x1, y1))))
                             al = np.asarray(cell.getchannel('A'))
                             ys, xs = np.nonzero(al > 10)
                             if len(xs) < 50 or (al > 128).sum() < 40: continue
@@ -300,6 +320,7 @@ def main():
                     near = ndimage.binary_dilation(km, iterations=3)
                     alpha[~near] = 0
                     piece.putalpha(Image.fromarray(alpha))
+                    piece = clear_halo(piece)
                     save(piece, f'{base}' + (f'-{k + 1:02d}' if len(boxes) > 1 else ''), tags)
                 print(f'{sdir}/{rel}/{f}: {len(boxes)} pieces', file=sys.stderr)
     order = {s[0]: i for i, s in enumerate(STYLES)}
