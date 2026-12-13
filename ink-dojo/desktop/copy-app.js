@@ -4,7 +4,7 @@ const src = path.join(__dirname, '..'), out = path.join(__dirname, 'app');
 fs.rmSync(out, { recursive: true, force: true });
 fs.mkdirSync(out, { recursive: true });
 for (const f of ['index.html', 'icon-256.png']) fs.copyFileSync(path.join(src, f), path.join(out, f));
-for (const d of ['js', 'css', 'vendor', 'img', 'fonts']) fs.cpSync(path.join(src, d), path.join(out, d), { recursive: true });
+for (const d of ['js', 'css', 'vendor', 'img', 'fonts', 'parts']) fs.cpSync(path.join(src, d), path.join(out, d), { recursive: true });
 
 fs.mkdirSync(path.join(__dirname, 'licenses'), { recursive: true });
 fs.copyFileSync(path.join(src, 'vendor', 'ag-psd-LICENSE.txt'), path.join(__dirname, 'licenses', 'ag-psd-LICENSE.txt'));

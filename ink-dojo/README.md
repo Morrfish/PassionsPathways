@@ -139,6 +139,35 @@ Panel sizes: wide, half, third, two-thirds, quarter, tall, short, big, splash. B
 crossed, fight, punch, kick, sit, kneel, crouch, fall, fly, lie. Screenplay layout (a NAME line with the
 words under it) also works.
 
+**Your parts in script pages.** Close-ups and eye close-ups draw the artist's eye and nose art from the
+Parts library in blue pencil, in the script's STYLE (any of the 12: shonen, shojo, josei, seinen, gekiga,
+horror, fantasy, mecha, sports, gag, chibi, webtoon). Each character gets one eye design and one nose
+design, picked by name, so they look the same on every page; moods (angry, happy, shocked…) swap to the
+matching expression from the same group of the sheet, and the nose turns with the face. Male or female
+designs come from the CHARACTER line ("Mina — a quiet girl") or the pronouns in the panel notes.
+
+## Parts library
+The **Parts** tab holds the artist's own eyes, noses, brows, mouths, ears, heads, hair, chests, abdomens, arms, sleeves, hands, legs, feet, shirts, jackets, pants, skirts, dresses, shoes, headwear, accessories, effects and full-body poses, sliced from the
+art sheets, sorted by the 12 manga styles. Tap a part (or drag it onto the page) to place it on its own
+layer, as a **Reference** (blue, never exported, a guide to ink over) or **Permanent** (real ink). The
+**Part tool** (🧩, C) then edits it without ever losing the original pixels:
+- Move: drag; corners resize; side handles stretch; the round handle rotates (Shift snaps to 15°).
+- Crop: drag the orange edges, or drag a new box inside. Expand adds empty room around it.
+- Erase / Restore: paint parts of it away and back.
+- Warp, Liquify, Bloat (Alt shrinks): bend it with a mesh. Persp: drag the 4 corners for perspective.
+- **Remove background** clears any white or grey left around the drawing (outside its outline) and
+  keeps the white fill inside; **Lines only** drops the fill too and leaves just the line work.
+- Line weight thickens or thins the lines, Clean up removes faint grey, the white glow can be removed,
+  and the ink colour can be changed. Flip, Mirror copy (for the other eye or hand), Copy, Delete.
+- Bake to pixels turns it into a normal layer for drawing on (painting on a part layer bakes it too).
+Every change is one undo step. "My parts" imports your own transparent PNGs. For an ordinary layer,
+the Clean-up filters have the same two: *Remove background around drawings* and *Make paper transparent (lines only)*.
+
+Adding art: put transparent sheets in `<Style>/<part>.png` (or `<Style>/<part>/…`) and run
+`python3 tools/slice_parts.py <folder> parts`. It finds the grid on a sheet (or each separate drawing),
+cuts every part out, clears the leftover white/grey haze outside each drawing's outline, tags eye and nose sheets (expression, male/female, front/three-quarter/side), and
+writes `parts/manifest.json`. Parts are saved as lossless WebP (every visible pixel exactly as drawn) with small WebP thumbnails for the Parts tab. Parts marked *sample* are stand-in test art.
+
 ## Pen and touch
 Pressure changes width (**Pen feel** makes it softer or firmer). The pen's eraser end erases and
 its side button picks a color. Two fingers pan, pinch-zoom and twist-rotate; a two-finger tap is
@@ -166,5 +195,5 @@ settings for pen pressure. To try it locally: `cd ink-dojo/desktop && npm ci && 
 ## Code
 No build step. `js/app.js` (UI and input), `js/stroke.js` (brush engine, stabilizer, Ink Magnet,
 rulers, fills, effect lines), `js/engine.js` (layers, compositing, undo), `js/brushes.js` (packs,
-tips, tones), `js/files.js` (IndexedDB storage and file formats), `js/filters.js`, `js/ai.js`.
+tips, tones), `js/parts.js` (parts library, mesh warp, part rendering), `js/script.js` (script → pages), `js/files.js` (IndexedDB storage and file formats), `js/filters.js`, `js/ai.js`.
 `vendor/` holds [ag-psd](https://github.com/Agamnentzar/ag-psd) and [JSZip](https://stuk.github.io/jszip/) (MIT licences alongside).

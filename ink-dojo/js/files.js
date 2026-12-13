@@ -101,7 +101,7 @@ export async function readPSD(buf, name){
   return doc;
 }
 export function writePSD(doc){
-  const children = doc.layers.map(L => ({name: L.name, canvas: L.canvas, left: 0, top: 0, opacity: L.opacity, hidden: !L.visible,
+  const children = doc.layers.map(L => ({name: L.name, canvas: L.canvas, left: 0, top: 0, opacity: L.opacity, hidden: !L.visible || !!L.noExport,
     blendMode: CANVAS2PSD[L.blend] || 'normal', clipping: !!L.clip}));
   return agPsd.writePsd({width: doc.w, height: doc.h, children, canvas: flatten(doc)}, {generateThumbnail: true});
 }
@@ -140,7 +140,7 @@ export async function writeORA(doc){
     const L = doc.layers[i], f = `data/layer${i}.png`;
     zip.file(f, await canvasBlob(L.canvas));
     const op = L.blend === 'source-over' ? 'svg:src-over' : 'svg:' + L.blend;
-    stack += `<layer name="${esc(L.name)}" src="${f}" x="0" y="0" opacity="${L.opacity}" visibility="${L.visible ? 'visible' : 'hidden'}" composite-op="${op}"/>`;
+    stack += `<layer name="${esc(L.name)}" src="${f}" x="0" y="0" opacity="${L.opacity}" visibility="${L.visible && !L.noExport ? 'visible' : 'hidden'}" composite-op="${op}"/>`;
   }
   zip.file('stack.xml', `<?xml version='1.0' encoding='UTF-8'?><image version="0.0.3" w="${doc.w}" h="${doc.h}"><stack>${stack}</stack></image>`);
   const flat = flatten(doc);

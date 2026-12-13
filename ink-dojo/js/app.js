@@ -6,6 +6,7 @@ import {parseScript, buildPages, SCRIPT_TEMPLATE} from './script.js';
 import {DB, savePage, loadPage, readAnyFile, writePSD, writeORA, exportProject, importProject, exportPageStudio, flatFromRecord, canvasBlob, download, slug, OPEN_ACCEPT, thumbOf} from './files.js';
 import {FILTERS, runFilter} from './filters.js';
 import {PP_KINDS, drawPattern} from './perspfill.js';
+import {PART_CATS, catName, loadParts, partsLoaded, partList, loadImage, newPart, clonePart, cropOf, corners, outline, pageBounds, hitInside, matrixOf, pivot, pageToWarped, pageToSource, setPad, meshDrag, liquify, bloat, cornerPin, pinCorners, resetWarp, ensureMesh, renderPartLayer, newMask, maskFromPart, paintMask, MESH_N} from './parts.js';
 import {AI_PRESETS, STYLE_WORDS, aiSettings, generate, listImageModels, IMAGE_MODELS} from './ai.js';
 
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
@@ -199,6 +200,7 @@ function drawOverlays(m){
   if (drag?.kind === 'frame' && drag.end){
     const {a, end} = drag; g.strokeStyle = 'rgba(0,0,0,.8)'; g.lineWidth = SET.frame.width; g.strokeRect(Math.min(a.x, end.x), Math.min(a.y, end.y), Math.abs(end.x - a.x), Math.abs(end.y - a.y));
   }
+  drawPartOverlay(g);
   // brush cursor (screen space)
   g.setTransform(dpr, 0, 0, dpr, 0, 0);
   if (hover && ['brush', 'eraser'].includes(tool) && !keys.has(' ')){
@@ -307,7 +309,7 @@ $('#cMain').onclick = () => $('#cPick').click();
 // ------------------------------------------------------------------ tools
 const TOOLS = [
   ['brush', '✒️', 'B', 'Ink brush'], ['eraser', '🩹', 'E', 'Eraser'], ['lasso', '➰', 'L', 'Lasso fill: loop an area to fill it with black, white or tone (hold Alt to cut it out)'],
-  ['fill', '🪣', 'F', 'Fill a closed area'], ['pick', '💧', 'I', 'Pick a color'], ['move', '✥', 'V', 'Move the layer'], '-',
+  ['fill', '🪣', 'F', 'Fill a closed area'], ['pick', '💧', 'I', 'Pick a color'], ['move', '✥', 'V', 'Move the layer'], ['part', '🧩', 'C', 'Part tool: move, size, crop, erase, warp and bend parts from the Parts tab'], '-',
   ['speed', '💨', 'U', 'Speed lines: drag in the direction of motion'], ['focus', '🎯', 'O', 'Focus lines: drag out from the centre'], ['frame', '▭', 'K', 'Panel frame: drag a box'], ['ppat', '🏢', 'J', 'Perspective pattern: click the 4 corners of a wall or floor to fill it with windows, bricks, tiles… in perspective'],
   ['text', 'Ａ', 'T', 'Text and sound effects'], ['persp', '📐', 'P', 'Perspective ruler: click to place vanishing points'], ['hand', '✋', 'Space', 'Move the view'],
 ];
@@ -318,9 +320,10 @@ $('#tools').onclick = e => { const b = e.target.closest('[data-tool]'); if (b) s
 function setTool(t){
   tool = t; ppPts = null; renderTools(); renderOpts(); syncSliders(); redraw();
   if (t === 'brush' || t === 'eraser') renderBrushes();
+  if (t === 'part'){ const A = activeLayer(doc); if (A?.part) editPart(A); } else if (PS){ partCommit(); }
   hint({lasso: 'Loop around an area and lift to fill it. Hold Alt to cut it out instead.', fill: 'Tap inside a closed shape to fill it.', speed: 'Drag in the direction things are moving.',
     focus: 'Press on the centre of attention, drag out to size the empty middle.', frame: 'Drag a box to draw a panel border on the Frames layer.', text: 'Tap where the text should go.',
-    ppat: 'Click the 4 corners of a wall or floor in order (top-left, top-right, bottom-right, bottom-left). Esc starts over.', persp: 'Tap to add a vanishing point (up to 3). Drag one to move it, double-tap to remove it.', move: 'Drag to move the whole layer. Arrow keys nudge it.', pick: 'Tap to pick up a color.'}[t] || '');
+    ppat: 'Click the 4 corners of a wall or floor in order (top-left, top-right, bottom-right, bottom-left). Esc starts over.', persp: 'Tap to add a vanishing point (up to 3). Drag one to move it, double-tap to remove it.', move: 'Drag to move the whole layer. Arrow keys nudge it.', part: 'Drag the part to move it, corners to size it, the round handle to rotate. Pick Crop, Erase, Warp… above.', pick: 'Tap to pick up a color.'}[t] || '');
 }
 
 // contextual options under the top bar
@@ -362,6 +365,10 @@ function renderOpts(){
     h = `<label>Font <select id="oTF">${['sans-serif', 'serif', '"Comic Sans MS", cursive', 'Impact, sans-serif', 'Georgia, serif', '"Arial Black", sans-serif', 'monospace'].map(f => `<option ${SET.text.font === f ? 'selected' : ''} value='${f}'>${esc(f.split(',')[0].replace(/"/g, ''))}</option>`).join('')}</select></label>` +
       rng('oTS', 'Size', 10, 400, 2, SET.text.size) + chk('oTV', 'Vertical (top to bottom)', SET.text.vertical) + chk('oTB', 'Bold', SET.text.bold) + chk('oTO', 'White outline (SFX)', SET.text.outline) +
       `<span class="muted">For bubbles and lettering, Page Studio has more.</span>`;
+  } else if (tool === 'part'){
+    h = PS ? PART_SUBS.map(([id, ic, t]) => `<button class="psub ${partSub === id ? 'on' : ''}" data-psub="${id}" title="${esc(t)}">${ic} ${id}</button>`).join('') + rng('oPB', 'brush', 4, 300, 2, partBrush, v => v + 'px') +
+      `<button id="oPRef">${PS.P.mode === 'ref' ? '🔵 Reference' : '✒️ Permanent'}</button><button id="oPMirror" title="Mirrored copy beside it">🪞</button><button id="oPDone">✓ Done</button>`
+      : `<span class="muted">Tap a part on the page to edit it, or place one from the <b>Parts</b> tab.</span><button id="oPOpen">🧩 Open Parts</button>`;
   } else if (tool === 'move'){
     h = `<span class="muted">Moving “${esc(activeLayer(doc)?.name)}”. Arrow keys nudge 1px (Shift = 10px).</span>`;
   } else h = `<span class="muted">Zoom ${Math.round(V.zoom*100)}% · rotate ${Math.round(V.rot)}°</span>`;
@@ -369,6 +376,14 @@ function renderOpts(){
   const on = (id, ev, fn) => { const el = $('#' + id); if (el) el[ev] = fn; };
   const rv = (id, f, k) => on(id, 'oninput', e => { const v = +e.target.value; f(v); const out = $('#' + id + 'V'); if (out) out.textContent = k ? k(v) : v; saveSettings(); renderQuick(); });
   rv('oStab', v => SET.stabilize = v);
+  if (tool === 'part'){
+    $$('#opts [data-psub]').forEach(b => b.onclick = () => { partSub = b.dataset.psub; renderOpts(); renderPartsTab(); redraw(); });
+    on('oPB', 'oninput', e => { partBrush = +e.target.value; $('#oPBV').textContent = partBrush + 'px'; redraw(); });
+    on('oPRef', 'onclick', () => setPartMode(PS.P.mode === 'ref' ? 'ink' : 'ref'));
+    on('oPMirror', 'onclick', () => duplicatePart(true));
+    on('oPDone', 'onclick', () => { PS = null; setTool('brush'); renderPartsTab(); redraw(); });
+    on('oPOpen', 'onclick', () => showTab('parts'));
+  }
   on('oMag', 'onchange', e => { SET.magnet.on = e.target.checked; saveSettings(); renderQuick(); });
   rv('oMagS', v => SET.magnet.strength = v/100, v => v + '%'); rv('oMagR', v => SET.magnet.radius = v, v => v + 'px');
   rv('oFeel', v => SET.penFeel = v/100, v => v < 90 ? 'soft' : v > 115 ? 'firm' : 'normal');
@@ -472,9 +487,11 @@ view.addEventListener('pointerdown', e => {
   // pen eraser end / barrel button / alt / right-click
   const penEraser = e.pointerType === 'pen' && (e.button === 5 || (e.buttons & 32));
   if (keys.has('Alt') && (tool === 'brush' || tool === 'eraser' || tool === 'fill') || (e.button === 2 && tool !== 'lasso') || (e.pointerType === 'pen' && e.buttons === 2)){ pickColor(d); drag = {kind: 'pick', pointerId: e.pointerId}; return; }
+  if (tool === 'part'){ partPointerDown(d, e); return; }
   const L = activeLayer(doc);
   const paints = ['brush', 'eraser', 'lasso', 'fill', 'move', 'speed', 'focus', 'text'].includes(tool) || penEraser;
   if (paints && L.locked && !['focus', 'speed', 'text'].includes(tool)) return toast('This layer is locked 🔒');
+  if (paints && L.part && !['focus', 'speed', 'text'].includes(tool)) bakePart(L);
   if (paints && !L.visible && !['focus', 'speed', 'text'].includes(tool)) toast('Heads up: you are drawing on a hidden layer');
   if (tool === 'brush' || tool === 'eraser' || penEraser){
     const b = penEraser ? brushById(SET.eraseId) : currentBrush();
@@ -535,6 +552,7 @@ view.addEventListener('pointermove', e => {
     case 'move': drag.dx = Math.round(d.x - drag.start.x); drag.dy = Math.round(d.y - drag.start.y); updateMove(); break;
     case 'speed': case 'focus': case 'frame': drag.end = d; break;
     case 'vp': doc.vps[drag.i] = {x: d.x, y: d.y}; break;
+    case 'part': if (PS) partPointerMove(d, e); break;
   }
   redraw();
 });
@@ -550,6 +568,7 @@ function endPointer(e){
   else if (dr.kind === 'focus' && dr.end) effectOp('Focus lines', g => focusLines(g, doc.w, doc.h, dr.a.x, dr.a.y, Math.max(20, Math.abs(dr.end.x - dr.a.x)), Math.max(20, Math.abs(dr.end.y - dr.a.y)), {count: SET.focus.count, width: SET.focus.width, jitter: SET.focus.jitter, seed: Date.now() % 1e6, color: SET.color}));
   else if (dr.kind === 'frame' && dr.end) drawFrame(dr.a, dr.end);
   else if (dr.kind === 'vp') scheduleSave();
+  else if (dr.kind === 'part') partPointerUp();
   else if (dr.kind === 'rotate') renderOpts();
   redraw();
 }
@@ -644,7 +663,7 @@ function finishStroke(){
 function pickColor(d){
   if (compDirty) rebuildComp();
   const x = Math.floor(d.x), y = Math.floor(d.y); if (x < 0 || y < 0 || x >= doc.w || y >= doc.h) return;
-  const src = traceActive() ? flatten(doc) : comp;
+  const src = traceActive() ? flatten(doc, {withRefs: true}) : comp;
   const p = src.getContext('2d', {willReadFrequently: true}).getImageData(x, y, 1, 1).data;
   setColor('#' + [p[0], p[1], p[2]].map(v => v.toString(16).padStart(2, '0')).join(''));
 }
@@ -670,7 +689,7 @@ function doFill(d){
   busy(true, 'Filling…');
   setTimeout(() => {
     try {
-      const ref = SET.fill.ref === 'layer' ? L.canvas : flatten(doc);
+      const ref = SET.fill.ref === 'layer' ? L.canvas : flatten(doc, {withRefs: true});
       // if the fill leaks out of the shape, try again closing bigger and bigger gaps in the lines
       let mask = null, b = null, closed = 0;
       const tries = [...new Set([SET.fill.gap, 3, 6, 10].filter(g => g >= SET.fill.gap))];
@@ -753,7 +772,12 @@ async function textAt(d){
 function undo(){ if (stroke) return; if (hist.undo()) toast('Undo', 600); else toast('Nothing to undo', 900); }
 function redo(){ if (stroke) return; if (hist.redo()) toast('Redo', 600); else toast('Nothing to redo', 900); }
 $('#bUndo').onclick = undo; $('#bRedo').onclick = redo;
-function onHistory(kind, L){ if (L) { L.ver = (L.ver || 0) + 1; thumbSoon(L); } if (kind === 'layers'){ selected.clear(); renderLayers(); } compDirty = true; magnetKey = ''; scheduleSave(); redraw(); }
+function onHistory(kind, L){
+  if (PS){ const PL = doc.layers.find(l => l.id === PS.layerId);
+    if (!PL || !PL.part) PS = null;
+    else if (PL.part !== PS.P){ PS.P = PL.part; PS.before = {part: clonePart(PL.part), img: PL.canvas.getContext('2d').getImageData(0, 0, doc.w, doc.h)}; const want = PL.part.mask; PS.mask = null; if (want) maskFromPart(PL.part).then(m => { if (PS && PS.P.mask === want) PS.mask = m; }); }
+    renderOpts(); renderPartsTab(); }
+  if (L) { L.ver = (L.ver || 0) + 1; thumbSoon(L); } if (kind === 'layers'){ selected.clear(); renderLayers(); } compDirty = true; magnetKey = ''; scheduleSave(); redraw(); }
 
 // ------------------------------------------------------------------ layers panel
 let lastActive = null;
@@ -764,7 +788,7 @@ function renderLayers(){
   $('#layerList').innerHTML = doc.layers.map(L => `<div class="layer ${L.id === A.id ? 'on' : ''} ${selected.has(L.id) ? 'sel' : ''} ${L.clip ? 'clip' : ''}" data-id="${L.id}" draggable="true">
     <button data-act="eye" class="${L.visible ? '' : 'off'}" title="Show / hide">${L.visible ? '👁' : '◌'}</button>
     <canvas width="46" height="46"></canvas>
-    <div class="nm"><b>${esc(L.name)}</b><small>${[ROLES.find(r => r[0] === L.role)?.[1], L.opacity < 1 ? Math.round(L.opacity*100) + '%' : '', L.blend !== 'source-over' ? BLENDS.find(b => b[0] === L.blend)?.[1] : '', L.clip ? 'clipped' : ''].filter(x => x && x !== '—').join(' · ')}</small></div>
+    <div class="nm"><b>${esc(L.name)}</b><small>${[L.part ? (L.part.mode === 'ref' ? '🧩 reference part' : '🧩 part') : '', L.part ? '' : ROLES.find(r => r[0] === L.role)?.[1], L.opacity < 1 ? Math.round(L.opacity*100) + '%' : '', L.blend !== 'source-over' ? BLENDS.find(b => b[0] === L.blend)?.[1] : '', L.clip ? 'clipped' : ''].filter(x => x && x !== '—').join(' · ')}</small></div>
     <button data-act="snap" class="${L.snap ? '' : 'off'}" title="Ink Magnet snaps to this layer's lines">🧲</button>
     <button data-act="lock" class="${L.locked ? '' : 'off'}" title="Lock">🔒</button></div>`).join('');
   $$('#layerList .layer').forEach(el => drawThumb(doc.layers.find(l => l.id === el.dataset.id), el.querySelector('canvas')));
@@ -783,6 +807,8 @@ function renderLayers(){
   $('#lpAlpha').onchange = e => { A.alphaLock = e.target.checked; scheduleSave(); };
   $('#lpClip').onchange = e => { if (layerIndex(doc, A.id) === 0){ e.target.checked = false; return toast('The bottom layer has nothing to clip to'); } A.clip = e.target.checked; layersChanged(); };
   $('#lpUp').onclick = () => moveLayer(A.id, 1); $('#lpDown').onclick = () => moveLayer(A.id, -1);
+  if (PS && PS.layerId !== A.id){ PS = null; renderOpts(); renderPartsTab(); }
+  if (tool === 'part' && A.part && !PS) editPart(A);
   renderQuick();
 }
 const thumbTimers = new Map();
@@ -821,7 +847,7 @@ function addLayer(opts = {}){
 }
 function duplicateLayer(){
   const A = activeLayer(doc);
-  hist.layers(() => { const L = {...A, id: uid(), name: A.name + ' copy', canvas: cloneCanvas(A.canvas), dirty: true, blob: null}; doc.layers.splice(layerIndex(doc, A.id) + 1, 0, L); doc.activeId = L.id; }, 'duplicate');
+  hist.layers(() => { const L = {...A, id: uid(), name: A.name + ' copy', canvas: cloneCanvas(A.canvas), dirty: true, blob: null, part: A.part ? clonePart(A.part) : undefined}; doc.layers.splice(layerIndex(doc, A.id) + 1, 0, L); doc.activeId = L.id; }, 'duplicate');
   layersChanged();
 }
 function mergeLayers(list, name){
@@ -832,7 +858,7 @@ function mergeLayers(list, name){
   hist.layers(() => {
     const at = layerIndex(doc, top.id) - (list.length - 1);
     doc.layers = doc.layers.filter(l => !list.includes(l));
-    const L = {...base, id: uid(), name: name || base.name, canvas: out, opacity: 1, blend: base.blend, clip: false, dirty: true, blob: null, visible: true};
+    const L = {...base, id: uid(), name: name || base.name, canvas: out, opacity: 1, blend: base.blend, clip: false, dirty: true, blob: null, visible: true, part: null, noExport: list.every(l => l.noExport)};
     doc.layers.splice(Math.max(0, at), 0, L); doc.activeId = L.id;
   }, 'merge');
   selected.clear(); layersChanged();
@@ -847,7 +873,7 @@ function mergeDown(){
   if (below.opacity < 1){ g.clearRect(0, 0, doc.w, doc.h); g.globalAlpha = below.opacity; g.drawImage(below.canvas, 0, 0); g.globalAlpha = 1; }
   g.globalAlpha = A.opacity; g.globalCompositeOperation = A.clip ? 'source-atop' : A.blend; if (A.visible) g.drawImage(A.canvas, 0, 0);
   g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
-  hist.layers(() => { doc.layers.splice(i - 1, 2, {...below, id: uid(), canvas: out, opacity: 1, dirty: true, blob: null}); doc.activeId = doc.layers[i - 1].id; }, 'merge down');
+  hist.layers(() => { doc.layers.splice(i - 1, 2, {...below, id: uid(), canvas: out, opacity: 1, dirty: true, blob: null, part: null, noExport: below.noExport && A.noExport}); doc.activeId = doc.layers[i - 1].id; }, 'merge down');
   layersChanged(); toast(`Merged into “${below.name}”`);
 }
 function mergeVisible(){
@@ -950,7 +976,7 @@ function renderAI(){
 
 // ------------------------------------------------------------------ side tabs
 $('.tabs').onclick = e => { const b = e.target.closest('[data-tab]'); if (!b) return; showTab(b.dataset.tab); };
-function showTab(t){ $$('.tabs button').forEach(x => x.classList.toggle('on', x.dataset.tab === t)); $$('.tab').forEach(x => x.classList.toggle('on', x.id === 'tab-' + t)); if (t === 'fx') renderFx(); if (t === 'ai') renderAI(); if (t === 'layers') renderLayers(); if (t === 'pages') renderPagesTab(); }
+function showTab(t){ $$('.tabs button').forEach(x => x.classList.toggle('on', x.dataset.tab === t)); $$('.tab').forEach(x => x.classList.toggle('on', x.id === 'tab-' + t)); if (t === 'fx') renderFx(); if (t === 'ai') renderAI(); if (t === 'layers') renderLayers(); if (t === 'pages') renderPagesTab(); if (t === 'parts') renderPartsTab(); }
 
 // ------------------------------------------------------------------ dialogs
 function ask(title, html, read, okLabel = 'OK'){
@@ -1050,7 +1076,7 @@ async function openPage(i){
   i = clamp(i, 0, project.pageIds.length - 1);
   let d = await loadPage(project.pageIds[i]);
   if (!d){ d = newDoc(project.w, project.h, `Page ${i + 1}`); d.id = project.pageIds[i]; }
-  doc = d; pageIdx = i; hist = new History(doc, onHistory);
+  doc = d; pageIdx = i; hist = new History(doc, onHistory); PS = null;
   selected.clear(); compDirty = true; magnetKey = ''; live = null; buffer = null; comp = null;
   SET.lastPage = i; saveSettings();
   $('#pageLabel').textContent = `Page ${i + 1} / ${project.pageIds.length}`;
@@ -1380,6 +1406,284 @@ $('#bHelp').onclick = () => sheet('Shortcuts & tips', `<table>${SHORTCUTS.map(([
   <tr><td>Fingers</td><td>Never draw once a pen has been used (palm rejection).</td></tr></table>
   <h3 style="margin:10px 0 0">The inking “cheat”</h3><p class="muted">1. Put your rough on a layer and set its Type to <b>Sketch</b> (PSD layers named sketch/rough are found automatically). 2. Ink on the Inks layer with 🧲 Magnet on: your stroke is pulled to the middle of the sketch line while 🪢 Steady smooths the wobble, and the line is re-drawn with clean tapers when you lift. 3. Raise <b>pull</b> to stick harder; raise <b>reach</b> for messy sketches. 4. Hide the sketch with <kbd>\`</kbd> to check your inks.</p>`);
 
+// ------------------------------------------------------------------ parts (your art pieces by style)
+// The Parts tab lists the artist's sliced pieces by style and kind. A placed part gets its own layer and
+// stays editable with the 🧩 Part tool until it is baked: drag to move, corner handles to scale, the round
+// handle to rotate, and Crop, Erase, Restore, Warp, Liquify and Perspective modes.
+let PS = null;                                   // the part being edited: {layerId, P, img, mask, before}
+const PART_SUBS = [['move', '✥', 'Move, scale and rotate (drag the handles)'], ['crop', '✂️', 'Crop: drag the edges'], ['erase', '🩹', 'Erase parts of it (paint)'],
+  ['restore', '🩸', 'Restore what you erased (paint)'], ['warp', '🕸️', 'Warp: drag anywhere to bend it'], ['liquify', '💧', 'Liquify: push the lines around'],
+  ['bloat', '🎈', 'Bloat (drag) / pinch (Alt + drag)'], ['persp', '🔲', 'Perspective: drag the 4 corners']];
+let partSub = 'move', partBrush = 40;
+const PSET = () => SET.parts || (SET.parts = {style: 'shojo', cat: 'eyes', mode: 'ref', q: ''});
+const partLayer = () => PS && doc.layers.find(l => l.id === PS.layerId);
+
+async function partsLib(){ const m = await loadParts(); const mine = await DB.get('kv', 'myparts') || []; return {m, mine}; }
+async function renderPartsTab(){
+  if (!$('#tab-parts')?.classList.contains('on')) return;
+  const {m, mine} = await partsLib(), S = PSET();
+  const styles = [...m.styles.map(s => [s.id, s.name]), ['mine', 'My parts']];
+  if (!styles.some(s => s[0] === S.style)) S.style = styles[0]?.[0] || 'mine';
+  const items = S.style === 'mine' ? mine.map(x => ({...x, style: 'mine', cat: x.cat || 'misc', thumbSrc: x.src})) : partList(S.style);
+  const cats = [...new Set(items.map(i => i.cat))];
+  if (!cats.includes(S.cat)) S.cat = cats[0] || 'eyes';
+  const q = (S.q || '').toLowerCase().trim();
+  const shown = items.filter(i => i.cat === S.cat && (!q || (i.tags || []).join(' ').includes(q) || i.id.includes(q)));
+  const L = partLayer();
+  $('#partsBox').innerHTML = (L ? partEditorHTML(L) : `<p class="muted" style="margin:4px 0 8px">Tap a part to put it on the page. <b>Reference</b> parts are blue guides that never print; <b>Permanent</b> parts are real ink. Use the 🧩 Part tool (C) to move, crop, erase, warp or bend a placed part.</p>`) +
+    `<div class="pmode"><button data-pm="ref" class="${S.mode === 'ref' ? 'on' : ''}">🔵 Reference</button><button data-pm="ink" class="${S.mode === 'ink' ? 'on' : ''}">✒️ Permanent</button></div>
+    <label class="pfield">Style <select id="pStyle">${styles.map(([id, n]) => `<option value="${id}" ${id === S.style ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></label>
+    <div class="pcats">${cats.map(c => { const [id, n, ic] = catName(c); return `<button data-pc="${id}" class="${id === S.cat ? 'on' : ''}">${ic} ${esc(n)}</button>`; }).join('')}</div>
+    <input type="search" id="pQ" placeholder="Search: angry, side, female…" value="${esc(S.q || '')}">
+    <div class="pgrid">${shown.map(i => `<button class="pitem" data-pid="${esc(i.id)}" draggable="true" title="${esc([catName(i.cat)[1], ...(i.tags || [])].join(' · '))}"><img loading="lazy" src="${esc(i.thumbSrc)}" alt="">${i.sample ? '<i>sample</i>' : ''}</button>`).join('') || `<p class="muted">${S.style === 'mine' ? 'Import your own transparent PNGs below.' : 'Nothing here yet.'}</p>`}</div>
+    <div class="row"><button id="pImport">📥 Import my own part…</button>${S.style === 'mine' && mine.length ? '<button id="pMineClear" class="danger">Remove my parts…</button>' : ''}</div>
+    <input type="file" id="pFile" accept="image/png,image/webp,image/*" multiple hidden>`;
+  const find = id => shown.find(i => i.id === id);
+  $$('#partsBox [data-pm]').forEach(b => b.onclick = () => { S.mode = b.dataset.pm; saveSettings(); renderPartsTab(); });
+  $('#pStyle').onchange = e => { S.style = e.target.value; saveSettings(); renderPartsTab(); };
+  $$('#partsBox [data-pc]').forEach(b => b.onclick = () => { S.cat = b.dataset.pc; saveSettings(); renderPartsTab(); });
+  $('#pQ').oninput = e => { S.q = e.target.value; saveSettings(); clearTimeout(renderPartsTab._t); renderPartsTab._t = setTimeout(() => { renderPartsTab().then(() => { const el = $('#pQ'); el.focus(); el.setSelectionRange(el.value.length, el.value.length); }); }, 250); };
+  $$('#partsBox .pitem').forEach(b => {
+    b.onclick = () => placePart(find(b.dataset.pid));
+    b.ondragstart = e => { e.dataTransfer.setData('text/x-inkdojo-part', b.dataset.pid); e.dataTransfer.effectAllowed = 'copy'; dragPart = find(b.dataset.pid); };
+  });
+  $('#pImport').onclick = () => $('#pFile').click();
+  $('#pFile').onchange = async e => {
+    const list = await DB.get('kv', 'myparts') || [];
+    for (const f of e.target.files){
+      const src = await new Promise(r => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.readAsDataURL(f); });
+      const img = await loadImage(src);
+      list.push({id: 'my-' + uid(), label: f.name.replace(/\.\w+$/, ''), src, w: img.naturalWidth, h: img.naturalHeight, cat: 'misc', tags: f.name.toLowerCase().split(/[^a-z0-9]+/)});
+    }
+    await DB.put('kv', list, 'myparts'); S.style = 'mine'; S.cat = 'misc'; saveSettings(); renderPartsTab(); toast(`Added ${e.target.files.length} part${e.target.files.length > 1 ? 's' : ''} to My parts`);
+  };
+  $('#pMineClear')?.addEventListener('click', async () => { if (confirm('Remove all of My parts? Parts already placed on pages stay.')){ await DB.put('kv', [], 'myparts'); renderPartsTab(); } });
+  if (L) bindPartEditor(L);
+}
+let dragPart = null;
+view.addEventListener('dragover', e => { if (e.dataTransfer.types.includes('text/x-inkdojo-part')){ e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; } });
+view.addEventListener('drop', e => { if (!dragPart || !e.dataTransfer.types.includes('text/x-inkdojo-part')) return; e.preventDefault(); const p = localPos(e), d = toDoc(p.x, p.y); placePart(dragPart, d); dragPart = null; });
+
+async function placePart(item, at){
+  if (!item || !doc) return;
+  let img; try { img = await loadImage(item.src); } catch(e){ return toast(e.message); }
+  const S = PSET(), r = view.getBoundingClientRect(), c = at || toDoc(r.width/2, r.height/2);
+  const want = {eyes: .3, brows: .3, noses: .07, mouths: .12, ears: .08, heads: .35, hair: .45, hands: .18, feet: .18}[item.cat] ?? .3;
+  const scale = Math.min(4, Math.max(.05, doc.w*want/Math.max(img.naturalWidth, img.naturalHeight*.6)));
+  const P = newPart(item, img, c.x, c.y, scale, S.mode);
+  const name = `${catName(item.cat)[1]} · ${item.style === 'mine' ? 'mine' : (partsLoaded()?.styles.find(s => s.id === item.style)?.name || item.style)}`;
+  hist.layers(() => {
+    const L = newLayer(doc, {name, role: S.mode === 'ref' ? 'ref' : 'ink', opacity: S.mode === 'ref' ? .6 : 1, noExport: S.mode === 'ref', part: P});
+    doc.layers.splice(layerIndex(doc, activeLayer(doc).id) + 1, 0, L); doc.activeId = L.id;
+    renderPartLayer(L, P, img, null);
+  }, 'place part');
+  PS = null; await editPart(activeLayer(doc));
+  layersChanged(); if (tool !== 'part') setTool('part');
+  toast(S.mode === 'ref' ? 'Reference part placed (blue, never prints) — drag to move, corners to size' : 'Part placed — drag to move, corners to size', 2200);
+}
+
+// start editing a part layer
+async function editPart(L){
+  if (!L?.part){ PS = null; return; }
+  if (PS?.layerId === L.id) return;
+  let img; try { img = await loadImage(L.part.src); } catch(e){ toast('That part\'s picture is missing'); PS = null; return; }
+  const mask = await maskFromPart(L.part);
+  PS = {layerId: L.id, P: L.part, img, mask, before: {part: clonePart(L.part), img: L.canvas.getContext('2d').getImageData(0, 0, doc.w, doc.h)}};
+  renderOpts(); renderPartsTab(); redraw();
+}
+function partRender(){ const L = partLayer(); if (!L) return; renderPartLayer(L, PS.P, PS.img, PS.mask); L.ver = (L.ver || 0) + 1; compDirty = true; redraw(); }
+// one undo step for whatever changed since the last commit
+function partCommit(label){
+  const L = partLayer(); if (!L) return;
+  if (PS.mask) PS.P.mask = PS.mask.toDataURL('image/png');
+  L.part = PS.P;
+  const after = {part: clonePart(PS.P), img: L.canvas.getContext('2d').getImageData(0, 0, doc.w, doc.h)};
+  if (JSON.stringify(after.part) === JSON.stringify(PS.before.part)) return;
+  hist.part(L, PS.before, after); PS.before = after;
+  thumbSoon(L); scheduleSave();
+  if (label !== 'drag') renderPartsTab();
+}
+function partChange(fn, label = 'edit'){ if (!PS) return; fn(PS.P); partRender(); partCommit(label); }
+function setPartMode(mode){
+  const L = partLayer(); if (!L) return;
+  hist.layers(() => { L.role = mode === 'ref' ? 'ref' : 'ink'; L.noExport = mode === 'ref'; L.opacity = mode === 'ref' ? .6 : 1; }, 'part mode');
+  partChange(P => P.mode = mode); layersChanged(); toast(mode === 'ref' ? 'Reference: blue guide, left out of exports' : 'Permanent: real ink, prints with the page', 1600);
+}
+// turn the part into plain pixels (no more part editing) so you can draw on it
+function bakePart(L = partLayer(), quiet){
+  if (!L?.part) return;
+  hist.layers(() => { L.part = null; }, 'bake part');
+  if (PS?.layerId === L.id) PS = null;
+  layersChanged(); renderOpts(); renderPartsTab();
+  if (!quiet) toast('Part flattened into its layer — it is ordinary pixels now', 1800);
+}
+function duplicatePart(mirror){
+  const L = partLayer(); if (!L) return;
+  const P2 = clonePart(PS.P); if (mirror){ P2.flipX = !P2.flipX; P2.x += pageBounds(PS.P).w*1.05; } else { P2.x += 30; P2.y += 30; }
+  const img = PS.img, mask = PS.mask;
+  hist.layers(() => { const N = {...L, id: uid(), name: L.name + (mirror ? ' (mirror)' : ' copy'), canvas: makeCanvas(doc.w, doc.h), part: P2, dirty: true, blob: null}; renderPartLayer(N, P2, img, mask); doc.layers.splice(layerIndex(doc, L.id) + 1, 0, N); doc.activeId = N.id; }, 'copy part');
+  PS = null; editPart(activeLayer(doc)); layersChanged();
+}
+function deletePart(){
+  const L = partLayer(); if (!L) return;
+  hist.layers(() => { doc.layers = doc.layers.filter(l => l !== L); if (!doc.layers.length) doc.layers.push(newLayer(doc, {name: 'Inks', role: 'ink'})); doc.activeId = doc.layers[Math.max(0, doc.layers.length - 1)].id; }, 'delete part');
+  PS = null; layersChanged(); renderOpts(); renderPartsTab();
+}
+
+function partEditorHTML(L){
+  const P = PS.P, R = (id, label, min, max, step, val, fmt = v => v) => `<label class="pfield">${label} <input type="range" id="${id}" min="${min}" max="${max}" step="${step}" value="${val}"><b id="${id}V">${fmt(val)}</b></label>`;
+  return `<div class="pedit"><h4>Selected part <small>${esc(L.name)}</small></h4>
+    <div class="pmode"><button data-pe="ref" class="${P.mode === 'ref' ? 'on' : ''}">🔵 Reference</button><button data-pe="ink" class="${P.mode === 'ink' ? 'on' : ''}">✒️ Permanent</button></div>
+    <div class="psubs">${PART_SUBS.map(([id, ic, t]) => `<button data-ps="${id}" class="${partSub === id ? 'on' : ''}" title="${esc(t)}">${ic}<small>${id}</small></button>`).join('')}</div>
+    ${R('peSize', 'Size', 2, 400, 1, Math.round(P.scale*100), v => v + '%')}
+    ${R('peRot', 'Rotate', -180, 180, 1, Math.round(P.rot), v => v + '°')}
+    ${R('peSkew', 'Slant', -45, 45, 1, Math.round(P.skew), v => v + '°')}
+    ${R('pePad', 'Expand', 0, 400, 2, P.pad, v => v + 'px')}
+    ${R('peWeight', 'Line weight', -4, 4, .5, P.weight, v => (v > 0 ? '+' : '') + v)}
+    ${R('peClean', 'Clean up', 0, 90, 5, Math.round(P.clean*100), v => v + '%')}
+    ${R('peBrush', 'Brush', 4, 300, 2, partBrush, v => v + 'px')}
+    <div class="row"><label class="inline" title="Clear any white or grey left around the drawing, outside its outline"><input type="checkbox" id="peNoBg" ${P.noBg ? 'checked' : ''}> Remove background</label>
+      <label class="inline" title="Keep just the line work: drops the white fill too, so whatever is underneath shows through"><input type="checkbox" id="peLines" ${P.lines ? 'checked' : ''}> Lines only</label></div>
+    <div class="row"><label class="inline"><input type="checkbox" id="peGlow" ${P.glow ? 'checked' : ''}> Keep white glow</label>
+      <label class="inline" title="Line color (Permanent parts)">Ink <input type="color" id="peTint" value="${P.tint || '#000000'}" ${P.mode === 'ref' ? 'disabled' : ''}></label><button id="peTintX" title="Original colors">↺</button></div>
+    <div class="row"><button id="peFlipX" title="Flip left-right">⇋ Flip</button><button id="peFlipY" title="Flip upside down">⇅ Flip</button><button id="peMirror" title="A mirrored copy beside it (the other eye)">🪞 Mirror copy</button><button id="peDup">⧉ Copy</button></div>
+    <div class="row"><button id="peCropX">Reset crop</button><button id="peWarpX">Reset warp</button><button id="peMaskX">Restore all erased</button></div>
+    <div class="row"><button id="peBake" title="Turn it into ordinary pixels to draw on">🔒 Bake to pixels</button><button id="peDone">✓ Done</button><button id="peDel" class="danger">🗑 Delete</button></div></div>`;
+}
+function bindPartEditor(L){
+  const on = (id, ev, fn) => { const el = $('#' + id); if (el) el[ev] = fn; };
+  const live = (id, fn, fmt) => { const el = $('#' + id); if (!el) return; el.oninput = e => { const v = +e.target.value; fn(PS.P, v); $('#' + id + 'V').textContent = fmt ? fmt(v) : v; partRender(); }; el.onchange = () => partCommit(); };
+  $$('#partsBox [data-pe]').forEach(b => b.onclick = () => setPartMode(b.dataset.pe));
+  $$('#partsBox [data-ps]').forEach(b => b.onclick = () => { partSub = b.dataset.ps; if (tool !== 'part') setTool('part'); renderOpts(); renderPartsTab(); redraw(); });
+  live('peSize', (P, v) => P.scale = v/100, v => v + '%');
+  live('peRot', (P, v) => P.rot = v, v => v + '°');
+  live('peSkew', (P, v) => P.skew = v, v => v + '°');
+  live('pePad', (P, v) => { PS.mask = setPad(P, v, PS.mask); }, v => v + 'px');
+  live('peWeight', (P, v) => P.weight = v, v => (v > 0 ? '+' : '') + v);
+  live('peClean', (P, v) => P.clean = v/100, v => v + '%');
+  on('peBrush', 'oninput', e => { partBrush = +e.target.value; $('#peBrushV').textContent = partBrush + 'px'; redraw(); });
+  on('peGlow', 'onchange', e => partChange(P => P.glow = e.target.checked));
+  on('peNoBg', 'onchange', e => partChange(P => P.noBg = e.target.checked));
+  on('peLines', 'onchange', e => partChange(P => P.lines = e.target.checked));
+  on('peTint', 'onchange', e => partChange(P => P.tint = e.target.value));
+  on('peTintX', 'onclick', () => partChange(P => P.tint = null));
+  on('peFlipX', 'onclick', () => partChange(P => P.flipX = !P.flipX));
+  on('peFlipY', 'onclick', () => partChange(P => P.flipY = !P.flipY));
+  on('peMirror', 'onclick', () => duplicatePart(true));
+  on('peDup', 'onclick', () => duplicatePart(false));
+  on('peCropX', 'onclick', () => partChange(P => P.crop = null));
+  on('peWarpX', 'onclick', () => partChange(P => resetWarp(P)));
+  on('peMaskX', 'onclick', () => { PS.mask = null; partChange(P => P.mask = null); });
+  on('peBake', 'onclick', () => bakePart(L));
+  on('peDone', 'onclick', () => { PS = null; setTool('brush'); renderPartsTab(); redraw(); });
+  on('peDel', 'onclick', deletePart);
+}
+
+// ---- part tool on the canvas
+function partHandles(){
+  const P = PS.P, cs = corners(P), px = 1/V.zoom;
+  const top = [(cs[0][0] + cs[1][0])/2, (cs[0][1] + cs[1][1])/2], mid = [(cs[0][0] + cs[2][0])/2, (cs[0][1] + cs[2][1])/2];
+  const ux = top[0] - mid[0], uy = top[1] - mid[1], ul = Math.hypot(ux, uy) || 1;
+  return {cs, rot: [top[0] + ux/ul*34*px, top[1] + uy/ul*34*px], mid, edges: [0, 1, 2, 3].map(i => [(cs[i][0] + cs[(i + 1) % 4][0])/2, (cs[i][1] + cs[(i + 1) % 4][1])/2])};
+}
+function drawPartOverlay(g){
+  if (tool !== 'part' || !PS || !partLayer()) return;
+  const P = PS.P, px = 1/V.zoom, H = partHandles(), dot = (x, y, r, fill = '#fff', stroke = '#3c8cff') => { g.beginPath(); g.arc(x, y, r*px, 0, 7); g.fillStyle = fill; g.fill(); g.lineWidth = 1.5*px; g.strokeStyle = stroke; g.stroke(); };
+  g.lineWidth = 1.5*px; g.strokeStyle = '#3c8cff'; g.setLineDash([6*px, 4*px]); g.beginPath(); outline(P, 8).forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath(); g.stroke(); g.setLineDash([]);
+  if (partSub === 'move'){
+    g.beginPath(); g.moveTo(...H.edges[0]); g.lineTo(...H.rot); g.stroke(); dot(...H.rot, 7, '#3c8cff', '#fff');
+    H.cs.forEach(c => { g.fillStyle = '#fff'; g.strokeStyle = '#3c8cff'; g.lineWidth = 1.5*px; g.fillRect(c[0] - 6*px, c[1] - 6*px, 12*px, 12*px); g.strokeRect(c[0] - 6*px, c[1] - 6*px, 12*px, 12*px); });
+    H.edges.forEach(c => dot(...c, 5));
+  } else if (partSub === 'crop'){
+    H.edges.forEach(c => { g.fillStyle = '#f4a261'; g.fillRect(c[0] - 7*px, c[1] - 7*px, 14*px, 14*px); });
+    H.cs.forEach(c => dot(...c, 6, '#f4a261', '#fff'));
+  } else if (partSub === 'persp'){
+    H.cs.forEach((c, i) => { dot(...c, 9, '#4cc38a', '#fff'); g.fillStyle = '#fff'; g.font = `${10*px}px sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(i + 1, c[0], c[1]); });
+  } else if (partSub === 'warp'){
+    ensureMeshView(g, px);
+  }
+  if (['erase', 'restore', 'liquify', 'bloat', 'warp'].includes(partSub) && hover){
+    const h = toDoc(hover.x, hover.y);
+    g.lineWidth = 1.5*px; g.strokeStyle = partSub === 'erase' ? '#e63946' : partSub === 'restore' ? '#4cc38a' : '#3c8cff';
+    g.beginPath(); g.arc(h.x, h.y, partBrush/2, 0, 7); g.stroke();
+  }
+}
+function ensureMeshView(g, px){
+  const P = PS.P; if (!P.mesh) return;
+  const N = MESH_N; g.strokeStyle = 'rgba(60,140,255,.35)'; g.lineWidth = px;
+  const pt = k => matrixOf(P).transformPoint(new DOMPoint(P.mesh[k][0], P.mesh[k][1]));
+  for (let j = 0; j <= N; j++){ g.beginPath(); for (let i = 0; i <= N; i++){ const p = pt(j*(N + 1) + i); i ? g.lineTo(p.x, p.y) : g.moveTo(p.x, p.y); } g.stroke(); }
+  for (let i = 0; i <= N; i++){ g.beginPath(); for (let j = 0; j <= N; j++){ const p = pt(j*(N + 1) + i); j ? g.lineTo(p.x, p.y) : g.moveTo(p.x, p.y); } g.stroke(); }
+}
+const near = (a, b, r = 14) => Math.hypot(a[0] - b[0], a[1] - b[1])*V.zoom < r;
+async function partPointerDown(d, e){
+  // pick the part under the pen if it isn't the one being edited
+  if (!PS || !partLayer() || (partSub === 'move' && !hitPartHandles(d) && !hitInside(PS.P, d.x, d.y))){
+    const hit = [...doc.layers].reverse().find(l => l.part && l.visible && hitInside(l.part, d.x, d.y));
+    if (hit){ doc.activeId = hit.id; PS = null; await editPart(hit); renderLayers(); }
+    else if (!PS || !partLayer()){ toast(doc.layers.some(l => l.part) ? 'Tap a part to edit it' : 'Place a part from the Parts tab first', 1600); return; }
+    else if (partSub === 'move'){ PS = null; renderOpts(); renderPartsTab(); redraw(); return; }
+  }
+  const P = PS.P, pt = [d.x, d.y], H = partHandles();
+  const base = {pointerId: e.pointerId, kind: 'part', start: d, P0: clonePart(P), alt: e.altKey || keys.has('Alt')};
+  if (partSub === 'move'){
+    if (near(pt, H.rot)) drag = {...base, op: 'rot', a0: Math.atan2(d.y - P.y, d.x - P.x)};
+    else { const ci = H.cs.findIndex(c => near(pt, c)), ei = H.edges.findIndex(c => near(pt, c));
+      if (ci >= 0) drag = {...base, op: 'scale', d0: Math.hypot(d.x - P.x, d.y - P.y)};
+      else if (ei >= 0) drag = {...base, op: 'stretch', ei, src0: pageToWarped(P, d.x, d.y)};
+      else drag = {...base, op: 'move'}; }
+  } else if (partSub === 'crop'){
+    const ci = H.cs.findIndex(c => near(pt, c, 18)), ei = H.edges.findIndex(c => near(pt, c, 18));
+    drag = {...base, op: 'crop', ci, ei, crop0: {...cropOf(P)}};
+  } else if (partSub === 'persp'){
+    const ci = H.cs.findIndex(c => near(pt, c, 22)); if (ci < 0) return toast('Drag one of the 4 green corners', 1200);
+    drag = {...base, op: 'persp', ci, pins: pinCorners(P)};
+  } else if (partSub === 'erase' || partSub === 'restore'){
+    if (!PS.mask) PS.mask = newMask(P);
+    drag = {...base, op: 'paint', last: d}; partPaint(d, d);
+  } else drag = {...base, op: partSub, last: d};
+  redraw();
+}
+function hitPartHandles(d){ const H = partHandles(), pt = [d.x, d.y]; return near(pt, H.rot) || H.cs.some(c => near(pt, c)) || H.edges.some(c => near(pt, c)); }
+function partPaint(a, b){
+  const P = PS.P, r = partBrush/2/P.scale, steps = Math.max(1, Math.ceil(Math.hypot(b.x - a.x, b.y - a.y)/(partBrush*.2)));
+  for (let s = 1; s <= steps; s++){ const t = s/steps, s_ = pageToSource(P, a.x + (b.x - a.x)*t, a.y + (b.y - a.y)*t); paintMask(PS.mask, P, s_[0], s_[1], r, partSub === 'restore'); }
+}
+function partPointerMove(d, e){
+  const P = PS.P, D = drag;
+  switch (D.op){
+    case 'move': P.x = D.P0.x + d.x - D.start.x; P.y = D.P0.y + d.y - D.start.y; break;
+    case 'rot': { let a = D.P0.rot + (Math.atan2(d.y - P.y, d.x - P.x) - D.a0)*180/Math.PI; if (e.shiftKey) a = Math.round(a/15)*15; P.rot = ((a + 540) % 360) - 180; break; }
+    case 'scale': P.scale = Math.max(.02, D.P0.scale*Math.hypot(d.x - P.x, d.y - P.y)/Math.max(1, D.d0)); break;
+    case 'stretch': { // edge handle: squash/stretch on that axis using the mesh
+      const w = pageToWarped({...D.P0}, d.x, d.y), c = cropOf(P), [cx, cy] = pivot(P);
+      const horiz = D.ei === 1 || D.ei === 3, k = horiz ? (w[0] - cx)/((D.src0[0] - cx) || 1) : (w[1] - cy)/((D.src0[1] - cy) || 1);
+      P.mesh = D.P0.mesh ? D.P0.mesh.map(p => p.slice()) : null; ensureMesh(P);
+      P.mesh = P.mesh.map(([x, y]) => horiz ? [cx + (x - cx)*k, y] : [x, cy + (y - cy)*k]); break; }
+    case 'crop': {
+      const s = pageToWarped(D.P0, d.x, d.y), c0 = D.crop0, b = {x0: -P.pad, y0: -P.pad, x1: P.sw + P.pad, y1: P.sh + P.pad};
+      let x0 = c0.x, y0 = c0.y, x1 = c0.x + c0.w, y1 = c0.y + c0.h;
+      const L = D.ci === 0 || D.ci === 3 || D.ei === 3, R = D.ci === 1 || D.ci === 2 || D.ei === 1, T = D.ci === 0 || D.ci === 1 || D.ei === 0, B = D.ci === 2 || D.ci === 3 || D.ei === 2;
+      if (D.ci < 0 && D.ei < 0){ // drag inside: draw a new crop box
+        const a = pageToWarped(D.P0, D.start.x, D.start.y);
+        if (Math.abs(a[0] - s[0])*P.scale > 12 && Math.abs(a[1] - s[1])*P.scale > 12){ x0 = Math.min(a[0], s[0]); x1 = Math.max(a[0], s[0]); y0 = Math.min(a[1], s[1]); y1 = Math.max(a[1], s[1]); }
+      } else { if (L) x0 = s[0]; if (R) x1 = s[0]; if (T) y0 = s[1]; if (B) y1 = s[1]; }
+      x0 = Math.max(b.x0, Math.min(x0, x1 - 4)); x1 = Math.min(b.x1, Math.max(x1, x0 + 4)); y0 = Math.max(b.y0, Math.min(y0, y1 - 4)); y1 = Math.min(b.y1, Math.max(y1, y0 + 4));
+      P.crop = {x: x0, y: y0, w: x1 - x0, h: y1 - y0};
+      // keep the picture where it was on the page while the pivot moves
+      const before = matrixOf(D.P0).transformPoint(new DOMPoint(0, 0)), after = matrixOf({...P, x: D.P0.x, y: D.P0.y}).transformPoint(new DOMPoint(0, 0));
+      P.x = D.P0.x + before.x - after.x; P.y = D.P0.y + before.y - after.y; break; }
+    case 'persp': { const pins = D.pins.map(p => p.slice()); pins[D.ci] = pageToWarped(P, d.x, d.y); cornerPin(P, pins); D.pins = pins; break; }
+    case 'paint': partPaint(D.last, d); D.last = d; break;
+    case 'warp': { const a = pageToSource(P, D.last.x, D.last.y), w0 = pageToWarped(P, D.last.x, D.last.y), w1 = pageToWarped(P, d.x, d.y); meshDrag(P, a[0], a[1], w1[0] - w0[0], w1[1] - w0[1], partBrush/2/P.scale); D.last = d; break; }
+    case 'liquify': { const w0 = pageToWarped(P, D.last.x, D.last.y), w1 = pageToWarped(P, d.x, d.y); liquify(P, w0[0], w0[1], w1[0] - w0[0], w1[1] - w0[1], partBrush/2/P.scale); D.last = d; break; }
+    case 'bloat': { const w = pageToWarped(P, d.x, d.y); bloat(P, w[0], w[1], partBrush/2/P.scale, D.alt ? -.04 : .04); D.last = d; break; }
+  }
+  partRender();
+}
+function partPointerUp(){ partCommit('drag'); renderPartsTab(); }
+function partNudge(dx, dy){ partChange(P => { P.x += dx; P.y += dy; }, 'drag'); }
+
 // ------------------------------------------------------------------ keyboard
 const typing = e => e.target.closest?.('input,textarea,select,[contenteditable]') && e.target.type !== 'range' && e.target.type !== 'checkbox';
 let lastPaintTool = 'brush';
@@ -1402,12 +1706,14 @@ window.addEventListener('keydown', e => {
   }
   if (e.altKey && (k === '[' || k === ']' || k === '“' || k === '‘')){ e.preventDefault(); selectLayerRel(k === ']' || k === '‘' ? 1 : -1); return; }
   if (/^[1-9]$/.test(k)){ selectBrush(SET.favorites[+k - 1]); return; }
+  if (tool === 'part' && PS && k.startsWith('Arrow')){ e.preventDefault(); const s = e.shiftKey ? 10 : 1; partNudge(k === 'ArrowLeft' ? -s : k === 'ArrowRight' ? s : 0, k === 'ArrowUp' ? -s : k === 'ArrowDown' ? s : 0); return; }
+  if (tool === 'part' && PS && (k === 'Delete' || k === 'Backspace')){ deletePart(); return; }
   if (tool === 'move' && k.startsWith('Arrow')){ e.preventDefault(); const s = e.shiftKey ? 10 : 1; nudgeLayer(k === 'ArrowLeft' ? -s : k === 'ArrowRight' ? s : 0, k === 'ArrowUp' ? -s : k === 'ArrowDown' ? s : 0); return; }
   switch (k){
     case 'b': case 'B': setTool('brush'); break;
     case 'e': case 'E': if (tool === 'eraser') setTool(lastPaintTool); else { lastPaintTool = tool === 'brush' ? 'brush' : lastPaintTool; setTool('eraser'); } break;
     case 'l': case 'L': setTool('lasso'); break; case 'f': case 'F': setTool('fill'); break; case 'i': case 'I': setTool('pick'); break;
-    case 'v': case 'V': setTool('move'); break; case 'u': case 'U': setTool('speed'); break; case 'o': case 'O': setTool('focus'); break;
+    case 'v': case 'V': setTool('move'); break; case 'c': case 'C': setTool('part'); break; case 'u': case 'U': setTool('speed'); break; case 'o': case 'O': setTool('focus'); break;
     case 'k': case 'K': setTool('frame'); break; case 'j': case 'J': setTool('ppat'); break; case 'a': case 'A': SET.flipStamp = !SET.flipStamp; saveSettings(); renderOpts(); toast(SET.flipStamp ? 'Stamps flipped ↔ (other eye)' : 'Stamps normal', 900); break; case 't': case 'T': setTool('text'); break; case 'p': case 'P': setTool('persp'); break;
     case 'm': case 'M': toggleMagnet(); break; case 's': case 'S': cycleStab(); break;
     case 'q': case 'Q': SET.quickShape = !SET.quickShape; toast(SET.quickShape ? 'Hold to straighten: on' : 'Hold to straighten: off', 900); saveSettings(); renderQuick(); renderOpts(); break;
@@ -1428,7 +1734,7 @@ window.addEventListener('keydown', e => {
     case 'PageUp': $('#bPrev').click(); break; case 'PageDown': $('#bNext').click(); break;
     case 'Tab': e.preventDefault(); document.body.classList.toggle('hideui'); resize(); break;
     case '?': $('#bHelp').click(); break;
-    case 'Escape': if (ppPts){ ppPts = null; renderOpts(); redraw(); } if (drag){ drag = null; live = null; redraw(); } if (stroke){ stroke.cancel(); stroke = null; live = null; redraw(); } break;
+    case 'Escape': if (PS && tool === 'part'){ PS = null; renderOpts(); renderPartsTab(); redraw(); } if (ppPts){ ppPts = null; renderOpts(); redraw(); } if (drag){ drag = null; live = null; redraw(); } if (stroke){ stroke.cancel(); stroke = null; live = null; redraw(); } break;
   }
 });
 window.addEventListener('keyup', e => { keys.delete(e.key === ' ' ? ' ' : e.key === 'Alt' ? 'Alt' : e.key.toLowerCase()); if (e.key === ' ') view.style.cursor = ''; });

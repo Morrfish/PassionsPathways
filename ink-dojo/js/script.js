@@ -5,6 +5,69 @@ import {newDoc, newLayer, makeCanvas} from './engine.js';
 import {drawPose, POSES, poseExtent} from './bodytips.js';
 import {tipCanvas} from './brushes.js';
 import {sceneFor, drawScene} from './scenes.js';
+import {loadParts, partList, loadImage, castLook, moodPart, noseFor} from './parts.js';
+
+// ---------------------------------------------------------------- the artist's parts in script pages
+// Each character gets one eye design and one nose design per style (picked once, by name), and every
+// close-up of them uses that same design; moods swap to the matching expression from the same sheet row group.
+export const PART_STYLES = [['shonen', /shonen|shounen|action|battle/], ['shojo', /shoj|shouj|romance/], ['josei', /josei|slice[- ]of[- ]life|everyday/],
+  ['seinen', /seinen|grit|noir|crime/], ['gekiga', /gekiga|classic|retro|realis/], ['horror', /horror|creepy|ito\b|scary/], ['fantasy', /fantasy|isekai|magic/],
+  ['mecha', /mecha|sci[- ]?fi|robot|space|cyber/], ['sports', /sport/], ['gag', /gag|yonkoma|4[- ]koma|comedy/], ['chibi', /chibi|kodomo|cute/], ['webtoon', /webtoon|manhwa|scroll/]];
+export const partStyleOf = s => (PART_STYLES.find(([, re]) => re.test(s || '')) || ['shonen'])[0];
+const SHE = /\b(she|her|hers|girl|woman|lady|female|sister|mother|mom|daughter|aunt|queen|princess|wife|girlfriend|gal|miss|mrs|ms)\b/i;
+const HE = /\b(he|him|his|boy|man|guy|male|brother|father|dad|son|uncle|king|prince|husband|boyfriend|mr)\b/i;
+function genderOf(S, name){
+  const c = S.cast.find(x => x.name.toLowerCase() === name.toLowerCase());
+  if (c?.gender) return c.gender;
+  const about = c?.about || '';
+  if (SHE.test(about) && !HE.test(about)) return 'female';
+  if (HE.test(about) && !SHE.test(about)) return 'male';
+  // pronouns right after the name in the panel descriptions
+  let f = 0, m = 0; const re = new RegExp('\\b' + name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b([^.!?]{0,60})', 'gi');
+  for (const pg of S.pages) for (const p of pg.panels) if (p.desc) for (const mm of p.desc.matchAll(re)){ if (SHE.test(mm[1])) f++; if (HE.test(mm[1])) m++; }
+  return f > m ? 'female' : m > f ? 'male' : '';
+}
+// real art only (sample test parts never go on script pages)
+const realOnly = it => it && !it.sample ? it : null;
+async function prepareParts(S){
+  if (S.useParts === false) return null;
+  await loadParts();
+  const style = partStyleOf(S.style);
+  if (!partList(style, 'eyes').some(p => !p.sample)) return null;
+  const looks = new Map(), imgs = new Map();
+  const names = new Set([...S.cast.map(c => c.name), ...S.pages.flatMap(pg => pg.panels.flatMap(p => (p.lines || []).filter(l => l.who).map(l => titleCase(l.who))))]);
+  for (const n of names){
+    const look = castLook(style, n, genderOf(S, n));
+    look.eyes = realOnly(look.eyes); look.noses = realOnly(look.noses); look.mouths = realOnly(look.mouths);
+    looks.set(n.toLowerCase(), look);
+  }
+  // the parts any mood or angle of these looks can use
+  const want = new Set();
+  for (const look of looks.values()){
+    for (const m of [''].concat(MOODS.map(x => x[0]))) for (const c of ['eyes', 'mouths']){ const e = realOnly(moodPart(look, c, m)); if (e) want.add(e); }
+    const sh = realOnly(moodPart(look, 'mouths', '', ['shout'])); if (sh) want.add(sh);
+    for (const f of [0, .4, 1]){ const n = realOnly(noseFor(look, f)); if (n) want.add(n); }
+  }
+  await Promise.all([...want].map(async it => { try { imgs.set(it.src, await loadImage(it.src)); } catch {} }));
+  return {style, looks, imgs};
+}
+// the artist's part, recoloured as a blue pencil sketch (dark lines = strong blue, white glow = clear)
+const blueCache = new Map();
+function bluePart(img){
+  if (blueCache.has(img)) return blueCache.get(img);
+  const c = makeCanvas(img.naturalWidth || img.width, img.naturalHeight || img.height), g = c.getContext('2d');
+  g.drawImage(img, 0, 0);
+  const d = g.getImageData(0, 0, c.width, c.height), a = d.data;
+  for (let i = 0; i < a.length; i += 4){ const L = (a[i]*.3 + a[i + 1]*.59 + a[i + 2]*.11)/255; a[i] = 61; a[i + 1] = 139; a[i + 2] = 242; a[i + 3] = a[i + 3]*Math.min(1, Math.max(0, (1 - L) - .08)*2.4); }
+  g.putImageData(d, 0, 0); blueCache.set(img, c); return c;
+}
+function drawPartImg(g, PP, it, cx, cy, w, flip = false, squash = 1){
+  const img = it && PP.imgs.get(it.src); if (!img) return false;
+  const c = bluePart(img), h = w*c.height/c.width;
+  g.save(); g.translate(cx, cy); g.scale((flip ? -1 : 1)*squash, 1); g.drawImage(c, -w/2, -h/2, w, h); g.restore();
+  return true;
+}
+
 
 export const SCRIPT_TEMPLATE = `TITLE: Chapter 1 — The Late Bell
 STYLE: shonen
@@ -221,6 +284,15 @@ function drawFace(g, x, y, size, o){
   const head = Math.abs(turn) > .3 ? 'headThreeQ' : 'headFront';
   stamp(g, head, x, y, size*1.05, BLUE, flip);
   const s = size/128, ex = Math.abs(turn) > .3 ? [-10, 22] : [-17, 17], ey = y + (66 - 64)*s;
+  const look = o.parts && o.look, eyeP = look && realOnly(moodPart(look, 'eyes', o.shout && !o.mood ? 'shocked' : o.mood || ''));
+  if (eyeP){
+    const q = Math.abs(turn) > .3, dx = (flip ? -1 : 1)*(q ? 6 : 0)*s;
+    drawPartImg(g, o.parts, eyeP, x + dx, ey, size*.58, flip, q ? .82 : 1);
+    drawPartImg(g, o.parts, realOnly(noseFor(look, turn)), x + dx*1.6, y + 22*s, size*.09, flip);
+    const mouthP = realOnly(o.shout ? moodPart(look, 'mouths', '', ['shout']) : moodPart(look, 'mouths', o.mood || ''));
+    if (!drawPartImg(g, o.parts, mouthP, x + dx*1.4, y + 40*s, size*.26, flip, q ? .85 : 1)) stamp(g, mouth, x + (flip ? -1 : 1)*(q ? 6 : 0)*s, y + 40*s, size*.17, BLUE);
+    return;
+  }
   const ew = size*(/Chibi|Shojo/.test(eyeT) ? .36 : .3), sh = Math.abs(turn) > .3 ? -4 : 0;
   ex.forEach((dx, i) => {
     const far = Math.abs(turn) > .3 && i === 1, X = x + (flip ? -1 : 1)*(dx + sh)*s;
@@ -316,6 +388,7 @@ function figuresFor(S, p, names){
 export async function buildPages(S, W, H){
   try { await Promise.all([document.fonts.load(FONT(40)), document.fonts.load(FONT(40, 400)), document.fonts.load(SFX_FONT(40))]); } catch {}
   const rtl = S.read !== 'ltr', docs = [];
+  let PP = null; try { PP = await prepareParts(S); } catch(e){ console.warn('parts', e); }
   // shop names for signs, from the whole script ("Kado Coffee", "Mizuno Alterations", "KADO COFFEE")
   const allText = S.pages.flatMap(pg => [pg.note, ...pg.panels.filter(q => !q.rowBreak).map(q => q.desc)]).join(' ');
   const found = [...new Set([...allText.matchAll(/\b([A-Z][\wō'-]+ (?:Coffee|Alterations|Flowers|Florist|Bakery|Books|Café|Cafe|Ramen|Tailors?|Laundry|Market))\b/g)].map(m => m[1]))];
@@ -359,9 +432,12 @@ export async function buildPages(S, W, H){
         if (shot === 'cu' || shot === 'ecu'){
           const size = Math.min(h*(shot === 'ecu' ? 1.5 : .78), w/n*.95), cy = y + h*(shot === 'ecu' ? .5 : .55);
           if (shot === 'ecu'){
-            const [eyeT] = MOOD_FACE[c.mood] || [STYLE_EYE(S.style)];
-            stamp(gF, eyeT, cx - size*.2, cy, size*.36, BLUE); stamp(gF, eyeT, cx + size*.2, cy, size*.36, BLUE, true);
-          } else drawFace(gF, cx, cy, size, {mood: c.mood, style: S.style, facing, shout: c.shout});
+            const look = PP?.looks.get(c.name.toLowerCase()), eyeP = look && realOnly(moodPart(look, 'eyes', c.mood || (c.shout ? 'shocked' : '')));
+            if (!(eyeP && drawPartImg(gF, PP, eyeP, cx, cy, Math.min(size*.9, w/n*.92), facing < 0))){
+              const [eyeT] = MOOD_FACE[c.mood] || [STYLE_EYE(S.style)];
+              stamp(gF, eyeT, cx - size*.2, cy, size*.36, BLUE); stamp(gF, eyeT, cx + size*.2, cy, size*.36, BLUE, true);
+            }
+          } else drawFace(gF, cx, cy, size, {mood: c.mood, style: S.style, facing, shout: c.shout, parts: PP, look: PP?.looks.get(c.name.toLowerCase())});
           heads[c.name.toLowerCase()] = [cx, cy + size*.25, size*.4]; avoid.push([cx - size*.34, cy - size*.12, size*.68, size*.5]);
           gN.fillStyle = BLUE; gN.font = FONT(noteFs, 700); gN.textAlign = 'center'; gN.fillText(c.name, cx, Math.min(y + h - noteFs*1.4, cy + size*.55)); gN.textAlign = 'left';
           return;
@@ -406,7 +482,8 @@ export async function buildPages(S, W, H){
       });
     });
     for (const l of doc.layers) l.dirty = true;
-    doc.script = {panels: panels.map(p => ({rect: p.rect, desc: p.desc}))};
+    doc.script = {panels: panels.map(p => ({rect: p.rect, desc: p.desc})), partStyle: PP?.style || null,
+      looks: PP ? Object.fromEntries([...PP.looks].map(([k, v]) => [k, {gender: v.gender, eyes: v.eyes?.id, noses: v.noses?.id, mouths: v.mouths?.id}])) : null};
     docs.push(doc);
   });
   return docs;

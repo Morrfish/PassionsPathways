@@ -64,10 +64,12 @@ export function scratch(w, h, key){
 }
 
 // Flattened page with a white (or chosen) background
-export function flatten(doc, {background = true, onlyVisible = true} = {}){
+// Reference layers (noExport: reference parts) are left out unless withRefs is set.
+export function flatten(doc, {background = true, onlyVisible = true, withRefs = false} = {}){
   const c = makeCanvas(doc.w, doc.h), g = c.getContext('2d');
   if (background){ g.fillStyle = doc.bg || '#fff'; g.fillRect(0, 0, doc.w, doc.h); }
-  compositeLayers(g, onlyVisible ? doc.layers : doc.layers.map(l => ({...l, visible: true})), null, doc.w, doc.h);
+  const L = withRefs ? doc.layers : doc.layers.filter(l => !l.noExport);
+  compositeLayers(g, onlyVisible ? L : L.map(l => ({...l, visible: true})), null, doc.w, doc.h);
   return c;
 }
 
@@ -91,6 +93,8 @@ export class History {
     return r;
   }
   pixels(layer, x, y, before, after){ this.push({type: 'pixels', layerId: layer.id, x, y, before, after}); }
+  // a part layer's edit: its part settings and pixels before/after
+  part(layer, before, after){ this.push({type: 'part', layerId: layer.id, before, after}); this.onChange?.('part', layer); }
   undo(){ if (this.i < 0) return false; this.apply(this.stack[this.i--], true); return true; }
   redo(){ if (this.i >= this.stack.length - 1) return false; this.apply(this.stack[++this.i], false); return true; }
   apply(e, back){
@@ -98,6 +102,10 @@ export class History {
       const L = this.doc.layers.find(l => l.id === e.layerId);
       if (L){ L.canvas.getContext('2d').putImageData(back ? e.before : e.after, e.x, e.y); L.dirty = true; }
       this.onChange?.('pixels', L);
+    } else if (e.type === 'part'){
+      const L = this.doc.layers.find(l => l.id === e.layerId), st = back ? e.before : e.after;
+      if (L){ L.part = st.part ? JSON.parse(JSON.stringify(st.part)) : null; L.canvas.getContext('2d').putImageData(st.img, 0, 0); L.dirty = true; }
+      this.onChange?.('part', L);
     } else {
       this.doc.layers = (back ? e.before : e.after).map(l => ({...l, dirty: true}));
       this.doc.activeId = back ? e.beforeActive : e.afterActive;
@@ -105,7 +113,7 @@ export class History {
     }
   }
 }
-function size(e){ return e.type === 'pixels' ? (e.before.data.length + e.after.data.length) : 1000; }
+function size(e){ return e.type === 'pixels' ? (e.before.data.length + e.after.data.length) : e.type === 'part' ? e.before.img.data.length + e.after.img.data.length : 1000; }
 
 // region helpers
 export function clampRect(r, w, h){
