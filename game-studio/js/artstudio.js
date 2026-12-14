@@ -950,7 +950,7 @@
           h('button', { class: 'btn sm alt', title: 'Put this frame\'s drawing on every frame', onclick: () => run(() => { const c0 = cur(); doc.frames = doc.frames.map(() => copy(c0)); }) }, '📑 Same on all')) : null),
       host.canAskClaude && host.canAskClaude() ? section('🤖 Claude (teacher only)',
         h('p', { class: 'hint', style: { margin: '0 0 6px' } }, 'Ask Claude to fix or improve this drawing or animation: clean it up, add frames, change a pose, make it smoother…'),
-        h('button', { class: 'btn sm go wide', onclick: () => claudeArt() }, '🤖 Ask Claude to fix this picture')) : null);
+        h('button', { class: 'btn sm go wide', onclick: () => claudeArt() }, '🤖 Ask Claude to fix this picture')) : '');
   }
   function tolField() {
     return h('label', { class: 'field slider' }, h('span', { class: 'tol-label' }, 'Tolerance (how close a colour must be): ' + tol),

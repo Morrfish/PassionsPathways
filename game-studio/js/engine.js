@@ -59,6 +59,111 @@
     alarm: () => [0, 0.2, 0.4].forEach(d => { tone(988, 0.1, 'square', 0.08, null, d); tone(740, 0.1, 'square', 0.08, null, d + 0.1); }),
     step: () => noise(0.05, 0.12),
     yay: () => [659, 784, 988, 1319].forEach((f, i) => tone(f, 0.16, 'square', 0.08, null, i * 0.06)),
+    // ---- more sounds ----
+    gem: () => [1568, 2093, 2637].forEach((f, i) => tone(f, 0.12, 'triangle', 0.1, null, i * 0.05)),
+    bling: () => { tone(2093, 0.3, 'sine', 0.1); tone(2637, 0.4, 'sine', 0.08, null, 0.06); },
+    chaching: () => { noise(0.06, 0.15); tone(1319, 0.1, 'square', 0.08, null, 0.06); tone(1760, 0.35, 'square', 0.08, null, 0.14); },
+    oneup: () => [659, 784, 1319, 1047, 1175, 1568].forEach((f, i) => tone(f, 0.1, 'square', 0.09, null, i * 0.07)),
+    levelup: () => [392, 523, 659, 784, 1047].forEach((f, i) => tone(f, i === 4 ? 0.4 : 0.1, 'square', 0.09, null, i * 0.08)),
+    shrink: () => [784, 659, 523, 392].forEach((f, i) => tone(f, 0.1, 'square', 0.09, null, i * 0.07)),
+    grow: () => [262, 330, 392, 330, 392, 523].forEach((f, i) => tone(f, 0.08, 'square', 0.09, null, i * 0.05)),
+    heal: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.25, 'sine', 0.1, null, i * 0.09)),
+    shield: () => { tone(300, 0.4, 'sine', 0.12, 900); tone(450, 0.4, 'triangle', 0.06, 1350); },
+    zap: () => { tone(1800, 0.12, 'sawtooth', 0.07, 200); noise(0.08, 0.08); },
+    pew: () => tone(1000, 0.1, 'square', 0.07, 400),
+    blaster: () => { tone(900, 0.18, 'sawtooth', 0.08, 120); noise(0.1, 0.06); },
+    shoot: () => { noise(0.08, 0.3); tone(400, 0.08, 'square', 0.1, 120); },
+    bigboom: () => { noise(0.9, 0.45); tone(90, 0.9, 'sine', 0.3, 30); tone(60, 0.7, 'triangle', 0.2, 25, 0.1); },
+    crash: () => { noise(0.4, 0.35); noise(0.25, 0.2, 0.12); tone(200, 0.3, 'sawtooth', 0.08, 60); },
+    punch: () => { noise(0.08, 0.35); tone(160, 0.12, 'sine', 0.3, 60); },
+    slash: () => { noise(0.12, 0.18); tone(2000, 0.12, 'sawtooth', 0.04, 500); },
+    sword: () => { tone(2400, 0.25, 'triangle', 0.06, 1800); noise(0.1, 0.12); },
+    arrow: () => { tone(1500, 0.15, 'sine', 0.05, 600); noise(0.05, 0.06, 0.13); },
+    ouch: () => { tone(600, 0.08, 'square', 0.12, 300); tone(300, 0.18, 'square', 0.1, 200, 0.08); },
+    hurt: () => { tone(400, 0.25, 'sawtooth', 0.12, 120); noise(0.12, 0.12); },
+    dead: () => [494, 466, 440, 415, 392, 370].forEach((f, i) => tone(f, 0.14, 'square', 0.09, null, i * 0.11)),
+    gameover: () => [523, 392, 330, 262, 196].forEach((f, i) => tone(f, i === 4 ? 0.8 : 0.25, 'triangle', 0.15, null, i * 0.25)),
+    victory: () => [[523, 0], [523, 0.12], [523, 0.24], [523, 0.36], [415, 0.6], [466, 0.84], [523, 1.08], [466, 1.26], [523, 1.4]].forEach(([f, d], i) => tone(f, i === 8 ? 0.6 : 0.12, 'square', 0.09, null, d)),
+    fanfare: () => [392, 523, 659, 784, 659, 784, 1047].forEach((f, i) => tone(f, i === 6 ? 0.6 : 0.13, 'triangle', 0.15, null, i * 0.12)),
+    ding: () => tone(1319, 0.6, 'sine', 0.15),
+    dingdong: () => { tone(988, 0.5, 'sine', 0.14); tone(784, 0.7, 'sine', 0.14, null, 0.35); },
+    buzzer: () => tone(140, 0.5, 'sawtooth', 0.12),
+    wrong: () => { tone(220, 0.18, 'square', 0.1); tone(180, 0.3, 'square', 0.1, null, 0.18); },
+    right: () => { tone(880, 0.1, 'triangle', 0.12); tone(1319, 0.25, 'triangle', 0.12, null, 0.1); },
+    select: () => tone(1200, 0.06, 'triangle', 0.1),
+    menu: () => { tone(660, 0.05, 'square', 0.06); tone(990, 0.07, 'square', 0.06, null, 0.05); },
+    back: () => { tone(990, 0.05, 'square', 0.06); tone(660, 0.07, 'square', 0.06, null, 0.05); },
+    type: () => tone(1700 + Math.random() * 300, 0.025, 'square', 0.04),
+    talk: () => [0, 0.07, 0.14].forEach(d => tone(300 + Math.random() * 250, 0.05, 'square', 0.05, null, d)),
+    blip: () => tone(1500, 0.04, 'sine', 0.12),
+    tick: () => tone(2400, 0.02, 'square', 0.05),
+    countdown: () => tone(660, 0.18, 'square', 0.1),
+    go: () => tone(1320, 0.45, 'square', 0.1),
+    engine: () => { tone(70, 0.5, 'sawtooth', 0.08, 140); tone(72, 0.5, 'square', 0.04, 145); },
+    skid: () => { noise(0.35, 0.15); tone(900, 0.35, 'sawtooth', 0.03, 700); },
+    horn: () => { tone(415, 0.35, 'square', 0.07); tone(523, 0.35, 'square', 0.06); },
+    boost: () => { tone(200, 0.6, 'sawtooth', 0.07, 1200); noise(0.5, 0.08); },
+    warp: () => { tone(200, 0.6, 'sine', 0.12, 1600); tone(1600, 0.6, 'sine', 0.06, 200); },
+    teleport: () => [400, 800, 600, 1200, 900, 1800].forEach((f, i) => tone(f, 0.06, 'sine', 0.1, null, i * 0.04)),
+    spell: () => { [1047, 1319, 1568, 2093].forEach((f, i) => tone(f, 0.2, 'sine', 0.06, null, i * 0.04)); noise(0.4, 0.05); },
+    freeze: () => [2637, 2349, 2093, 2637, 3136].forEach((f, i) => tone(f, 0.1, 'triangle', 0.06, null, i * 0.05)),
+    fire: () => { noise(0.5, 0.18); tone(120, 0.4, 'sawtooth', 0.05, 80); },
+    thunder: () => { noise(1.2, 0.4); tone(55, 1, 'sine', 0.25, 30); },
+    wind: () => { noise(1.2, 0.06); tone(400, 1.2, 'sine', 0.03, 700); },
+    rain: () => { for (let i = 0; i < 12; i++) noise(0.03, 0.08, Math.random() * 0.8); },
+    bubble: () => [0, 0.08, 0.15].forEach(d => tone(300 + Math.random() * 300, 0.08, 'sine', 0.12, 900, d)),
+    drip: () => tone(1200, 0.1, 'sine', 0.14, 400),
+    squish: () => { tone(200, 0.15, 'sine', 0.2, 80); noise(0.1, 0.1); },
+    slurp: () => tone(300, 0.3, 'sine', 0.12, 900),
+    munch: () => [0, 0.1, 0.2].forEach(d => noise(0.06, 0.2, d)),
+    gulp: () => { tone(500, 0.08, 'sine', 0.15, 200); tone(300, 0.1, 'sine', 0.12, 120, 0.1); },
+    burp: () => tone(90, 0.4, 'sawtooth', 0.1, 70),
+    boing: () => { tone(150, 0.45, 'sine', 0.22, 500); tone(160, 0.45, 'triangle', 0.08, 520); },
+    spring: () => [300, 600, 450, 900].forEach((f, i) => tone(f, 0.08, 'sine', 0.14, f * 1.4, i * 0.05)),
+    whistle: () => tone(1800, 0.4, 'sine', 0.08, 2400),
+    slide: () => tone(900, 0.5, 'sine', 0.1, 200),
+    rise: () => tone(200, 0.5, 'square', 0.06, 900),
+    fall: () => tone(900, 0.6, 'square', 0.06, 150),
+    land: () => { noise(0.07, 0.2); tone(110, 0.08, 'sine', 0.2, 60); },
+    footstep: () => { noise(0.04, 0.12); noise(0.04, 0.1, 0.25); },
+    knock: () => [0, 0.15].forEach(d => { tone(180, 0.06, 'sine', 0.3, 120, d); noise(0.03, 0.15, d); }),
+    creak: () => tone(300, 0.6, 'sawtooth', 0.04, 220),
+    unlock: () => { tone(1200, 0.04, 'square', 0.08); tone(800, 0.06, 'square', 0.08, null, 0.08); noise(0.04, 0.1, 0.12); },
+    locked: () => [0, 0.1].forEach(d => tone(200, 0.07, 'square', 0.1, null, d)),
+    chest: () => { tone(160, 0.2, 'sawtooth', 0.06, 100); [784, 988, 1175, 1568].forEach((f, i) => tone(f, 0.18, 'triangle', 0.1, null, 0.2 + i * 0.08)); },
+    pickup: () => { tone(600, 0.06, 'square', 0.08); tone(900, 0.1, 'square', 0.08, null, 0.05); },
+    drop: () => tone(500, 0.12, 'triangle', 0.12, 200),
+    throw: () => { noise(0.15, 0.1); tone(500, 0.15, 'sine', 0.05, 900); },
+    catch: () => [0, 0.25, 0.5].forEach(d => tone(220, 0.08, 'square', 0.08, 160, d)),
+    caught: () => [784, 988, 1175, 1568, 1175, 1568].forEach((f, i) => tone(f, 0.12, 'square', 0.08, null, i * 0.09)),
+    monster: () => { tone(110, 0.5, 'sawtooth', 0.12, 80); tone(116, 0.5, 'square', 0.06, 85); noise(0.3, 0.05); },
+    roar: () => { tone(90, 0.8, 'sawtooth', 0.15, 60); noise(0.8, 0.2); },
+    growl: () => { for (let i = 0; i < 6; i++) tone(80 + Math.random() * 20, 0.07, 'sawtooth', 0.1, null, i * 0.06); },
+    squeak: () => tone(2000, 0.1, 'sine', 0.1, 2800),
+    meow: () => tone(700, 0.4, 'triangle', 0.1, 500),
+    woof: () => { tone(300, 0.12, 'sawtooth', 0.12, 180); noise(0.08, 0.1); },
+    tweet: () => [0, 0.12].forEach(d => tone(2600, 0.08, 'sine', 0.08, 3400, d)),
+    ghost: () => tone(500, 1, 'sine', 0.08, 300),
+    spooky: () => [440, 415, 392, 370].forEach((f, i) => tone(f, 0.4, 'triangle', 0.08, f * 0.98, i * 0.3)),
+    robot: () => [0, 0.08, 0.16, 0.24].forEach(d => tone(200 + Math.random() * 400, 0.06, 'square', 0.07, null, d)),
+    computer: () => { for (let i = 0; i < 8; i++) tone(800 + Math.random() * 1200, 0.05, 'square', 0.05, null, i * 0.06); },
+    alert: () => [0, 0.15].forEach(d => tone(1400, 0.1, 'square', 0.08, null, d)),
+    siren: () => { tone(600, 0.5, 'square', 0.06, 1100); tone(1100, 0.5, 'square', 0.06, 600, 0.5); },
+    heartbeat: () => [0, 0.18].forEach(d => tone(70, 0.12, 'sine', 0.35, 50, d)),
+    drum: () => { tone(150, 0.2, 'sine', 0.35, 45); },
+    cymbal: () => noise(0.8, 0.12),
+    tada: () => { [523, 659, 784].forEach(f => tone(f, 0.1, 'square', 0.06)); [523, 659, 784, 1047].forEach(f => tone(f, 0.6, 'square', 0.06, null, 0.15)); },
+    clap: () => [0, 0.1, 0.2, 0.3, 0.42].forEach(d => noise(0.05, 0.2, d)),
+    cheer: () => { noise(1, 0.08); [784, 988, 1175].forEach((f, i) => tone(f, 0.15, 'triangle', 0.06, null, i * 0.1)); },
+    laugh: () => [0, 0.12, 0.24, 0.36].forEach((d, i) => tone(500 - i * 30, 0.08, 'square', 0.07, 400 - i * 30, d)),
+    snore: () => { noise(0.8, 0.05); tone(80, 0.8, 'sawtooth', 0.04, 60); },
+    sparkle: () => { for (let i = 0; i < 8; i++) tone(1800 + Math.random() * 1500, 0.06, 'sine', 0.05, null, i * 0.04); },
+    whoosh: () => { noise(0.4, 0.15); tone(150, 0.4, 'sine', 0.05, 600); },
+    swing: () => { noise(0.2, 0.12); tone(600, 0.2, 'sine', 0.05, 300); },
+    pause: () => [988, 784, 988, 784].forEach((f, i) => tone(f, 0.06, 'square', 0.07, null, i * 0.07)),
+    start: () => [523, 784, 1047].forEach((f, i) => tone(f, 0.15, 'square', 0.09, null, i * 0.1)),
+    checkpoint: () => [784, 1047, 1319].forEach((f, i) => tone(f, 0.12, 'triangle', 0.12, null, i * 0.06)),
+    lap: () => [880, 1175].forEach((f, i) => tone(f, 0.2, 'square', 0.09, null, i * 0.12)),
   };
   function findSound(project, name) {
     const s = (project && project.sounds) || {};
@@ -66,7 +171,9 @@
     for (const id in s) if (s[id].name === name) return s[id];
     return null;
   }
+  let silent = 0; // games started with opts.silent (like a thumbnail snapshot) make no sound
   function sfx(name, project, strict) {
+    if (silent) return;
     if (SFX[name]) { try { SFX[name](); } catch (e) { /* sound is optional */ } return; }
     const s = findSound(project, name);
     if (s && s.src) { try { const a = new Audio(s.src); a.volume = 0.85; a.play().catch(() => {}); } catch (e) { /* ignore */ } }
@@ -83,6 +190,16 @@
     boss: { bpm: 160, root: 52, scale: 'minor', prog: [0, 0, 5, 4], style: 'arp', bass2: true, lead: '0 . 0 . 3 . 0 . 5 . 4 . 3 . 2 .', drums: 'k.hhs.hhk.hhs.hh' },
     chill: { bpm: 84, root: 57, scale: 'major', prog: [0, 5, 3, 4], style: 'pad', lead: '4 . . . 2 . . . 1 . . . 2 . . .', leadType: 'sine', drums: 'k.....h.....s...' },
     racing: { bpm: 170, root: 59, scale: 'major', prog: [0, 5, 3, 4], style: 'arp', bass2: true, lead: '0 2 4 7 4 2 0 2 4 7 9 7 4 2 0 .', drums: 'k.h.s.hhk.h.s.hh' },
+    castle: { bpm: 100, root: 50, scale: 'minor', prog: [0, 3, 4, 0], style: 'pulse', lead: '0 . 2 . 3 . 4 . 3 . 2 . 0 . . . 4 . 5 . 4 . 3 . 2 . . . . . . .', leadType: 'triangle', drums: 'k...s...k...s...' },
+    underwater: { bpm: 76, root: 60, scale: 'major', prog: [0, 5, 3, 4], style: 'pad', lead: '2 . . 4 . . 7 . . . 6 . . . . . 4 . . 2 . . 4 . . . . . . . . .', leadType: 'sine', drums: '................' },
+    jungle: { bpm: 118, root: 57, scale: 'minor', prog: [0, 6, 5, 4], style: 'pulse', lead: '0 . 3 . 4 . 3 0 . . 6 . 4 . . .', leadType: 'triangle', drums: 'k.hkh.s.k.hkhss.' },
+    snowy: { bpm: 96, root: 67, scale: 'major', prog: [0, 3, 0, 4], style: 'arp', lead: '4 . 3 . 2 . 1 . 0 . . . . . . .', leadType: 'sine', drums: '....h.......h...' },
+    arcade: { bpm: 150, root: 60, scale: 'major', prog: [0, 0, 3, 4], style: 'arp', bass2: true, lead: '7 4 0 4 7 9 7 . 5 2 5 9 7 . . .', drums: 'k.h.s.h.k.k.s.h.' },
+    mystery: { bpm: 92, root: 55, scale: 'minor', prog: [0, 1, 0, 6], style: 'arp', lead: '4 . . . 3 . . . 4 . . . 6 . . . 7 . . . 6 . . . 4 . . . . . . .', leadType: 'triangle', drums: 'k.......h...h...' },
+    victory: { bpm: 132, root: 60, scale: 'major', prog: [0, 3, 4, 0], style: 'pulse', lead: '0 0 0 . 4 . 7 . 9 . 7 . 11 . . .', drums: 'k.s.k.s.k.s.kss.' },
+    battle: { bpm: 168, root: 53, scale: 'minor', prog: [0, 5, 6, 4], style: 'arp', bass2: true, lead: '7 . 6 . 4 . 3 . 4 . 6 . 7 . 9 .', drums: 'k.hsk.hsk.hsk.ss' },
+    shop: { bpm: 112, root: 62, scale: 'major', prog: [0, 5, 1, 4], style: 'pulse', lead: '4 . 2 4 . 2 0 . 1 . 3 . 2 . . .', leadType: 'triangle', drums: 'k...h.s.k...h.s.' },
+    dreamy: { bpm: 70, root: 64, scale: 'major', prog: [0, 4, 5, 3], style: 'pad', lead: '7 . . . . . 9 . . . . . 4 . . . . . . . . . . . . . . . . . . .', leadType: 'sine', drums: '................' },
   };
   const midi = m => 440 * Math.pow(2, (m - 69) / 12);
   const music = { song: null, step: 0, next: 0, timer: 0, gain: null, el: null, name: null };
@@ -116,6 +233,7 @@
     music.song = null; music.name = null;
   }
   function playMusic(name, project) {
+    if (silent) return;
     if (music.name === name) return;
     stopMusic();
     if (!name || name === 'none') return;
@@ -290,6 +408,7 @@
   // opts: { startLevel, title (show a title card), onError(info), onEnd(info) }
   function start(project, canvas, opts) {
     opts = opts || {};
+    if (opts.silent) silent++;
     const W = project.width || 800, H = project.height || 450;
     canvas.width = W; canvas.height = H;
     const g = canvas.getContext('2d');
@@ -2667,6 +2786,7 @@
     return {
       stop() {
         cancelAnimationFrame(raf);
+        if (opts.silent && silent > 0) silent--;
         stopMusic();
         try { if (document.pointerLockElement === canvas) document.exitPointerLock(); } catch (e) { /* ignore */ }
         window.removeEventListener('keydown', onKeyDown);

@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Showroom · Mr. Morris's Game Studio</title>
+  <link rel="icon" href="img/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/studio.css?v=11">
+  <style>
+    body { overflow: auto; height: auto; min-height: 100vh; background: #140b33; color: #fff }
+    .show { max-width: 1200px; margin: 0 auto; padding: 18px 16px 60px }
+    .hero { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; margin: 6px 0 18px }
+    .hero h1 { font-family: var(--head); font-size: 2.2rem; margin: 0; letter-spacing: .02em; background: linear-gradient(180deg, #fff6a8, #ffb400); -webkit-background-clip: text; background-clip: text; color: transparent }
+    .hero p { margin: 2px 0 0; color: #c9c0ff }
+    .hero .grow { flex: 1 }
+    .gate { max-width: 420px; margin: 60px auto; background: #fff; color: var(--ink); border-radius: 18px; padding: 24px; text-align: center }
+    .gate img { width: 220px; max-width: 80% }
+    .gate input { font: inherit; font-size: 1.4rem; text-align: center; text-transform: uppercase; letter-spacing: .08em; width: 100%; border: 2px solid var(--line); border-radius: 10px; padding: 10px; margin: 10px 0 }
+    .err { color: var(--bad); font-weight: 700 }
+    .challenges { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; margin-bottom: 18px }
+    .chal { border-radius: 14px; padding: 12px 14px; background: linear-gradient(135deg, #3b1d8f, #24125c); border: 2px solid #5a3fc0 }
+    .chal.voting { border-color: var(--amber); box-shadow: 0 0 0 3px rgba(255,201,21,.2) }
+    .chal h3 { margin: 4px 0; color: #fff; font-size: 1.05rem }
+    .chal p { margin: 0 0 8px; color: #d9d2ff; white-space: pre-wrap }
+    .tag { display: inline-block; font-size: .72rem; font-weight: 800; border-radius: 99px; padding: 1px 9px; background: rgba(255,255,255,.15); color: #fff }
+    .tag.voting { background: var(--amber); color: #2b1d6b } .tag.open { background: var(--teal); color: #10303a } .tag.closed { background: #b7b2d6; color: #2b1d6b }
+    .bar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 14px }
+    .bar input { font: inherit; border-radius: 99px; border: 0; padding: 7px 14px; min-width: 220px }
+    .chip { font: inherit; font-weight: 700; border: 2px solid #5a3fc0; background: transparent; color: #fff; border-radius: 99px; padding: 4px 12px; cursor: pointer }
+    .chip.on { background: #fff; color: var(--brand-d); border-color: #fff }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 16px }
+    .game { background: #fff; color: var(--ink); border-radius: 16px; overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 8px 24px rgba(0,0,0,.3); transition: transform .12s }
+    .game:hover { transform: translateY(-3px) }
+    .thumb { position: relative; aspect-ratio: 16 / 9; background: linear-gradient(135deg, #6a2fd6, #1de9c8); cursor: pointer; border: 0; padding: 0; display: block; width: 100% }
+    .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; image-rendering: auto }
+    .thumb .none { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 3rem }
+    .thumb .playme { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; opacity: 0; background: rgba(10,5,40,.45); color: #fff; font-size: 2.4rem; transition: opacity .15s }
+    .thumb:hover .playme, .thumb:focus-visible .playme { opacity: 1 }
+    .thumb .win { position: absolute; left: 8px; top: 8px; background: var(--amber); color: #2b1d6b; font-weight: 900; border-radius: 99px; padding: 2px 10px; font-size: .8rem }
+    .info { padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 4px; flex: 1 }
+    .info h3 { margin: 0; font-size: 1.08rem }
+    .by { color: var(--muted); font-size: .85rem }
+    .blurb { font-size: .88rem; white-space: pre-wrap; flex: 1 }
+    .meta { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-top: 6px }
+    .meta .grow { flex: 1 }
+    .like { font: inherit; font-weight: 800; border: 2px solid #ffd0dc; background: #fff; color: #d22f55; border-radius: 99px; padding: 2px 10px; cursor: pointer }
+    .like.on { background: #ffe1e8 }
+    .like:disabled { cursor: default; opacity: .7 }
+    .vote { background: var(--amber); border-color: var(--amber); color: #2b1d6b }
+    .vote:hover { background: #ffb400; border-color: #ffb400 }
+    .vote.on { background: var(--play); border-color: var(--play); color: #fff }
+    .empty { text-align: center; color: #c9c0ff; padding: 50px 10px; font-size: 1.05rem }
+    .play-bar .like { padding: 3px 10px }
+  </style>
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="./" title="Mr. Morris's Game Studio"><img src="img/logo-small.png" alt="Mr. Morris's Game Studio" class="logo" width="120" height="46"></a>
+    <b style="color:#fff;font-size:1.1rem">🏆 Showroom</b>
+    <span class="spacer"></span>
+    <span id="who"></span>
+    <a class="btn alt sm" href="index.html">🎮 Make games</a>
+  </header>
+  <main class="show" id="show"></main>
+  <script src="js/player.js?v=11"></script>
+  <script src="js/account.js?v=11"></script>
+  <script src="js/showroom.js?v=11"></script>
+</body>
+</html>

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>How to · Mr. Morris's Game Studio</title>
   <link rel="icon" href="img/icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="css/studio.css?v=9">
+  <link rel="stylesheet" href="css/studio.css?v=11">
   <style>
     body { overflow: auto; height: auto; background: var(--paper) }
     .help { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 22px; max-width: 1150px; margin: 0 auto; padding: 18px }
@@ -96,7 +96,7 @@
 
 <section id="sounds"><h2>🔊 Sounds and music</h2>
 <ul>
-  <li>The game has lots of built-in sounds (jump, coin, hurt, laser, magic…) and music (adventure, happy, spooky, space, boss, chill, racing). Use the DO steps <b>Play sound</b> and <b>Play music</b>.</li>
+  <li>The game has over 120 built-in sounds in groups (collect and power-ups, jumping and moving, shooting and fighting, winning and losing, menus and talking, racing, monsters and animals, nature and things) and 17 songs (adventure, happy, spooky, space, boss, chill, racing, castle, underwater, jungle, snowy, arcade, mystery, victory, battle, shop, dreamy). Use the DO steps <b>Play sound</b> and <b>Play music</b>. Press <b>▶</b> next to the menu to hear one.</li>
   <li>Each level can have its own music in <b>🌄 Background &amp; music</b>.</li>
   <li><b>Your own sounds:</b> in the <b>🔊 Sounds</b> box press <b>➕</b>, then pick a sound file (up to 1.4 MB) or <b>🎙️ record</b> up to 10 seconds with the microphone. Pick <i>Music</i> to make it loop.</li>
 </ul>
@@ -254,6 +254,32 @@
 </ol>
 </section>
 
+<section id="showroom"><h2>🏆 The Showroom</h2>
+<p>The Showroom is where the class plays each other's games. Open it with <b>🏆 Showroom</b> at the top of the studio.</p>
+<ol class="steps">
+  <li>Open your game (it has to be saved in your account), then press <b>🏆 Showroom</b>.</li>
+  <li>Give it a name and say how to play. Pick a challenge if Mr. Morris made one.</li>
+  <li>Pick a thumbnail: <b>📸 Snapshot</b> (a picture of your game as it starts), <b>🖼️ Upload a picture</b>, or <b>🎨 A picture from my game</b>.</li>
+  <li>Press <b>🏆 Share it</b>. Mr. Morris checks it, then it shows in the Showroom.</li>
+  <li>Keep working on your game. Share again to put your newest version in the Showroom.</li>
+</ol>
+<ul>
+  <li>In the Showroom you can play any game, give it a ❤️, and sort by newest, most played or most liked.</li>
+  <li><b>Challenges:</b> when voting starts, press <b>🗳️ Vote</b> on your favourite (not your own game). You get one vote per challenge and can change it until voting ends. Winners show when Mr. Morris ends voting.</li>
+  <li>Family and other classes can play too, with the Showroom code.</li>
+</ul>
+</section>
+
+<section id="export"><h2>📦 Export your game</h2>
+<p>Press <b>💾 Save ▸ 📦 Export</b>.</p>
+<ul>
+  <li><b>🌐 Web zip</b>: a folder with your game, ready to upload to itch.io as an HTML game, or to open in any browser.</li>
+  <li><b>🎮 One .html file</b>: the whole game in one file. Double-click it to play.</li>
+  <li>Pick an <b>app icon</b> from your game's pictures, or upload one.</li>
+  <li><b>Apps</b> (Mr. Morris makes these): an <b>Android app (.apk)</b>, a <b>Windows installer</b>, a <b>Windows portable .exe</b> (no install, good for a USB stick), and a <b>Windows, Mac and Linux zip</b> ready for Steam. Ask him with ✉️ Mr. Morris.</li>
+</ul>
+</section>
+
 <section id="teacher"><h2>🧑‍🏫 For Mr. Morris</h2>
 <ul>
   <li>Sign in on the <a href="teacher.html">Teacher Dashboard</a> with the teacher password.</li>
@@ -263,13 +289,15 @@
   <li><b>🤖 Claude</b>: add your Claude API key in <b>⚙️ Class settings</b>. Then press <b>🤖 Fix it with Claude</b> on a student's request (or <b>🤖 Ask Claude</b> in the yellow bar when you have any game open), say what to change, and Claude changes the game. Play it to test, keep it, or press Undo. Then <b>✉️ Tell</b> the student. Students can't use Claude. Set a monthly spending limit in settings.</li>
   <li><b>🤖 Claude in the Art Studio</b>: open a student's game, go to 🎨 Art Studio, open a picture and press <b>🤖 Ask Claude to fix this picture</b> (pictures up to 64 × 64 pixels, up to 16 frames). Claude can clean up a drawing, add shading or an outline, fix a jittery animation, or make new frames. Keep it, or press Undo.</li>
   <li><b>✉️ Send a message</b> to one student or the whole class. <b>⚙️ Class settings</b>: class code, announcement and password.</li>
+  <li><b>🏆 Showroom</b> tab: the Showroom code and link (for visitors; students signed in get in without it), whether games wait for you before they show, challenges (start voting, end voting, results), and every shared game: <b>✓ Show it</b>, <b>🙈 Hide</b>, play it, open their game or take it out.</li>
+  <li><b>📦 App exports</b>: in <b>⚙️ Class settings ▸ App exports</b> paste a GitHub token once (github.com ▸ Settings ▸ Developer settings ▸ Fine-grained tokens; repository Morrfish/PassionsPathways only; permission Actions: Read and write). Then open any game (or press <b>📦 Export</b> next to it in Students &amp; games), choose <b>💾 Save ▸ 📦 Export</b> and press <b>🔨 Build</b>. Builds take about 3 to 10 minutes on GitHub; the download shows in the same window and is kept for 14 days. Windows may say "unknown publisher": More info ▸ Run anyway. Android: allow "install unknown apps". For Steam, upload the folder for each computer from the zip with Steamworks (the zip's README has the steps).</li>
 </ul>
 </section>
 
     </article>
   </div>
-  <script src="js/art.js?v=9"></script>
-  <script src="js/catalog.js?v=9"></script>
+  <script src="js/art.js?v=11"></script>
+  <script src="js/catalog.js?v=11"></script>
   <script>
   (function () {
     'use strict';

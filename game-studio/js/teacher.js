@@ -72,7 +72,7 @@
   }
 
   // ---------- layout ----------
-  const TABS = [['inbox', '📥 Inbox'], ['students', '👥 Students & games'], ['assignments', '📋 Assignments'], ['messages', '✉️ Send a message'], ['settings', '⚙️ Class settings']];
+  const TABS = [['inbox', '📥 Inbox'], ['students', '👥 Students & games'], ['assignments', '📋 Assignments'], ['showroom', '🏆 Showroom'], ['messages', '✉️ Send a message'], ['settings', '⚙️ Class settings']];
   let tab = (location.hash || '#inbox').slice(1), counts = {};
   function render() {
     if (!TABS.some(t => t[0] === tab)) tab = 'inbox';
@@ -81,7 +81,7 @@
     TABS.forEach(([k, l]) => nav.append(h('button', { class: k === tab ? 'on' : '', onclick: () => { tab = k; location.hash = k; render(); } }, l, k === 'inbox' && counts.open ? h('span', { class: 'badge' }, counts.open) : null)));
     const main = h('div');
     dash.append(nav, main);
-    ({ inbox, students, assignments, messages, settings })[tab](main);
+    ({ inbox, students, assignments, showroom, messages, settings })[tab](main);
   }
   const playLink = id => h('a', { class: 'btn sm alt', href: ACC.playURL(id), target: '_blank', rel: 'noopener', title: 'Play it in a new tab' }, '▶ Play');
   const claudeLink = (id, noteId) => h('a', { class: 'btn sm alt', href: ACC.editURL(id) + '&claude=' + (noteId || '1'), target: '_blank', rel: 'noopener', title: 'Open the game with Claude ready to change or fix it for you' }, '🤖 Fix it with Claude');
@@ -158,7 +158,7 @@
       else {
         const tb = h('table', { class: 'list' }, h('tr', null, h('th', null, 'Game'), h('th', null, 'Last changed'), h('th', null, '')));
         games.forEach(g => tb.append(h('tr', null, h('td', null, g.title, g.assignment_id ? ' 📋' : ''), h('td', null, when(g.updated_at), g.updated_by === 'teacher' ? h('small', { class: 'muted' }, ' (by you)') : null),
-          h('td', null, h('div', { class: 'row' }, playLink(g.id), editLink(g.id), claudeLink(g.id), h('button', { class: 'btn sm ghost', title: 'Make a copy in your own games', onclick: async () => { await call('/api/games/' + g.id + '/copy', { method: 'POST', body: { title: g.title + ' (' + s.name + ')' } }); toast('Copied to your games'); } }, '📄 Copy to mine'))))));
+          h('td', null, h('div', { class: 'row' }, playLink(g.id), editLink(g.id), claudeLink(g.id), h('a', { class: 'btn sm alt', href: ACC.editURL(g.id) + '&export=1', target: '_blank', rel: 'noopener', title: 'Make an Android app, Windows installer or Steam zip' }, '📦 Export'), h('button', { class: 'btn sm ghost', title: 'Make a copy in your own games', onclick: async () => { await call('/api/games/' + g.id + '/copy', { method: 'POST', body: { title: g.title + ' (' + s.name + ')' } }); toast('Copied to your games'); } }, '📄 Copy to mine'))))));
         card.append(tb);
       }
       wrap.append(card);
@@ -278,6 +278,7 @@
         h('div', { class: 'row' }, code, h('button', { class: 'btn sm go', onclick: () => save({ join_code: code.value }, 'Class code changed') }, 'Save code'), h('button', { class: 'btn sm alt', onclick: () => save({ new_join_code: true }, 'New class code made') }, '🎲 Make a new random code'))),
       h('div', { class: 'card' }, h('h3', null, '📣 Announcement'), ann, h('div', { class: 'row', style: { marginTop: '6px' } }, h('button', { class: 'btn sm go', onclick: () => save({ announcement: ann.value }, 'Announcement saved') }, 'Save announcement'), h('button', { class: 'btn sm ghost', onclick: () => save({ announcement: '' }, 'Announcement removed') }, 'Remove it'))),
       claudeCard(ai, save),
+      exportCard(s, save),
       h('div', { class: 'card' }, h('h3', null, '🔒 Teacher password'), h('p', { class: 'muted' }, s.custom_password ? 'You set your own password.' : 'You are using the starting password. You can change it here.'),
         h('div', { class: 'row' }, pw, h('button', { class: 'btn sm go', onclick: () => { if (pw.value.length < 8) { alertBox('Use at least 8 characters.'); return; } save({ password: pw.value }, 'Password changed'); } }, 'Change password'))));
   }
@@ -295,6 +296,86 @@
       h('div', { class: 'row', style: { marginTop: '8px' } }, h('span', null, 'Spent this month: '), h('b', null, '$' + ai.spent.toFixed(2)), h('span', { class: 'muted' }, '(' + ai.uses + ' change' + (ai.uses === 1 ? '' : 's') + ')'),
         h('span', { class: 'grow' }), h('span', null, 'Monthly limit $'), cap, h('button', { class: 'btn sm alt', onclick: () => save({ ai_cap: Number(cap.value) }, 'Limit saved') }, 'Save limit')),
       h('p', { class: 'muted' }, 'A limit of 0 means no limit. Each change usually costs a few cents with Opus, less with Sonnet or Haiku.'));
+  }
+
+  function exportCard(s, save) {
+    const tok = h('input', { type: 'password', autocomplete: 'off', placeholder: 'github_pat_…', style: { flex: '1', minWidth: '260px' } });
+    return h('div', { class: 'card' }, h('h3', null, '📦 App exports (Android, Windows, Steam)'),
+      h('p', { class: 'muted' }, 'In the studio, 💾 Save ▸ 📦 Export turns a game into an Android app (.apk), a Windows installer, a portable Windows .exe, or a Windows/Mac/Linux zip for Steam. The apps are built on GitHub, so it needs a GitHub token. Web zips and .html files work without one (students can make those too).'),
+      h('p', null, s.gh_token_end ? '✓ GitHub token saved (ends in …' + s.gh_token_end + ').' : '⚠ No GitHub token yet. Add one below.'),
+      h('div', { class: 'row' }, tok, h('button', { class: 'btn sm go', onclick: () => { if (!tok.value.trim()) { tok.focus(); return; } save({ gh_token: tok.value.trim() }, 'GitHub token saved'); } }, s.gh_token_end ? 'Replace token' : 'Save token'),
+        s.gh_token_end ? h('button', { class: 'btn sm ghost', onclick: () => confirmBox('Remove the GitHub token? App builds will stop working.', 'Remove', () => save({ gh_token_clear: true }, 'GitHub token removed')) }, 'Remove token') : null),
+      h('p', { class: 'muted' }, 'Make one at github.com ▸ Settings ▸ Developer settings ▸ Fine-grained tokens ▸ Generate new token. Repository access: only Morrfish/PassionsPathways. Permissions: Actions ▸ Read and write. It is kept on the class server and never shown again.'));
+  }
+
+  // ---------- the Showroom ----------
+  let showFilter = 'pending';
+  const SHOW_ST = { pending: ['⏳ Waiting for you', 'open'], shown: ['✓ In the Showroom', 'done'], hidden: ['🙈 Hidden', 'blocked'] };
+  const CH_ST = { open: '🎯 Taking games', voting: '🗳️ Voting', closed: '🏁 Finished' };
+  async function showroom(el) {
+    const r = await call('/api/admin/show'), s = r.settings;
+    const link = new URL('showroom.html', location.href).href, codeLink = link + '?code=' + encodeURIComponent(s.show_code);
+    const save = async (b, msg) => { await call('/api/admin/settings', { method: 'PUT', body: b }); toast(msg); render(); };
+    const code = h('input', { type: 'text', value: s.show_code, maxlength: 30, style: { textTransform: 'uppercase' } });
+    const approve = h('input', { type: 'checkbox', checked: s.show_approve, onchange: () => save({ show_approve: approve.checked }, approve.checked ? 'You check games before they show' : 'Shared games show straight away') });
+    const openBox = h('input', { type: 'checkbox', checked: s.show_open, onchange: () => save({ show_open: openBox.checked }, openBox.checked ? 'The Showroom is open' : 'The Showroom is closed to visitors') });
+    el.append(h('div', { class: 'card' }, h('h3', null, '🔑 Showroom code'),
+      h('p', { class: 'muted' }, 'Anyone with this code can play the games in the Showroom (other classes, family at home). Students signed in to the studio get in without it, and only they can like games and vote. It is different from the class code, so visitors cannot make accounts.'),
+      h('div', { class: 'big-code' }, s.show_code),
+      h('div', { class: 'row', style: { margin: '6px 0' } }, h('span', { class: 'muted' }, 'Link with the code: '), h('a', { href: codeLink, target: '_blank', rel: 'noopener' }, codeLink),
+        h('button', { class: 'btn sm alt', onclick: () => { navigator.clipboard.writeText(codeLink).then(() => toast('Link copied'), () => toast(codeLink)); } }, '📋 Copy link')),
+      h('div', { class: 'row' }, code, h('button', { class: 'btn sm go', onclick: () => save({ show_code: code.value }, 'Showroom code changed') }, 'Save code'), h('button', { class: 'btn sm alt', onclick: () => save({ new_show_code: true }, 'New Showroom code made') }, '🎲 New random code')),
+      h('label', { class: 'check', style: { marginTop: '10px' } }, approve, 'Check games before they show (students\' games wait here until you press ✓ Show it)'),
+      h('label', { class: 'check' }, openBox, 'Visitors with the code can come in (turn off to close the Showroom to everyone but your class)')));
+
+    // Challenges.
+    const ctitle = h('input', { type: 'text', placeholder: 'Like: Best racing game', maxlength: 100, style: { flex: '1', minWidth: '220px' } });
+    const cdetails = h('textarea', { rows: 2, placeholder: 'Details (optional): what to make, the rules, the due date…' });
+    const chCard = h('div', { class: 'card' }, h('h3', null, '🎯 Challenges and voting'),
+      h('p', { class: 'muted' }, 'Make a challenge, students enter games for it when they share them, then start voting: each student gets one vote per challenge (not for their own game). Results show in the Showroom when you end voting.'),
+      h('div', { class: 'row' }, ctitle, h('button', { class: 'btn sm go', onclick: async () => {
+        if (!ctitle.value.trim()) { ctitle.focus(); return; }
+        await call('/api/admin/show/challenges', { method: 'POST', body: { title: ctitle.value.trim(), details: cdetails.value.trim() } }); toast('Challenge made. Students got a message about it.'); render();
+      } }, '➕ Make challenge')), cdetails);
+    const setCh = async (c, status, msg) => { await call('/api/admin/show/challenges/' + c.id, { method: 'PATCH', body: { status } }); toast(msg); render(); };
+    r.challenges.forEach(c => {
+      const results = r.votes.filter(v => v.challenge_id === c.id).sort((a, b) => b.n - a.n);
+      const titleOf = id => { const e = r.entries.find(x => x.id === id); return e ? e.title + ' (' + (e.owner_name || '?') + ')' : 'a removed game'; };
+      chCard.append(h('div', { style: { borderTop: '1px solid var(--line)', padding: '10px 0' } },
+        h('div', { class: 'row' }, h('b', null, c.title), h('span', { class: 'pill ' + (c.status === 'voting' ? 'open' : c.status === 'closed' ? 'done' : 'answered') }, CH_ST[c.status]),
+          h('span', { class: 'muted' }, c.entries + ' game' + (c.entries === 1 ? '' : 's') + ' · ' + c.voters + ' vote' + (c.voters === 1 ? '' : 's')), h('span', { class: 'grow' }),
+          c.status === 'open' ? h('button', { class: 'btn sm go', onclick: () => setCh(c, 'voting', 'Voting is open. Students got a message.') }, '🗳️ Start voting') : null,
+          c.status === 'voting' ? h('button', { class: 'btn sm go', onclick: () => setCh(c, 'closed', 'Voting ended. The winner shows in the Showroom.') }, '🏁 End voting and show the winner') : null,
+          c.status !== 'open' ? h('button', { class: 'btn sm alt', onclick: () => setCh(c, 'open', 'Taking games again') }, '↩ Take games again') : null,
+          h('button', { class: 'btn sm bad', onclick: () => confirmBox('Delete the challenge "' + c.title + '" and its votes? The games stay in the Showroom.', 'Delete', async () => { await call('/api/admin/show/challenges/' + c.id, { method: 'DELETE' }); render(); }) }, 'Delete')),
+        c.details ? h('div', { class: 'note-text muted' }, c.details) : null,
+        results.length ? h('ol', { style: { margin: '6px 0 0' } }, results.map(v => h('li', null, titleOf(v.entry_id) + ': ', h('b', null, v.n + ' vote' + (v.n === 1 ? '' : 's'))))) : null));
+    });
+    el.append(chCard);
+
+    // Games.
+    const filters = h('div', { class: 'filters' });
+    const n = k => r.entries.filter(e => k === 'all' || e.status === k).length;
+    [['pending', 'Waiting for you'], ['shown', 'In the Showroom'], ['hidden', 'Hidden'], ['all', 'Everything']].forEach(([k, l]) => filters.append(h('button', { class: 'btn sm ' + (k === showFilter ? 'go' : 'alt'), onclick: () => { showFilter = k; render(); } }, l + ' (' + n(k) + ')')));
+    el.append(h('h3', null, '🎮 Shared games'), filters);
+    const list = r.entries.filter(e => showFilter === 'all' || e.status === showFilter);
+    if (!list.length) el.append(h('div', { class: 'card empty' }, showFilter === 'pending' ? '🎉 Nothing waiting. When a student shares a game it shows up here for you to check.' : 'Nothing here.'));
+    const setE = async (e, body, msg) => { await call('/api/admin/show/entries/' + e.id, { method: 'PATCH', body }); toast(msg); render(); };
+    list.forEach(e => {
+      const chal = h('select', { onchange: () => setE(e, { challenge_id: chal.value }, 'Challenge changed') }, h('option', { value: '' }, '(no challenge)'), r.challenges.map(c => h('option', { value: c.id, selected: c.id === e.challenge_id }, '🎯 ' + c.title)));
+      el.append(h('div', { class: 'card' }, h('div', { class: 'row', style: { alignItems: 'flex-start', gap: '14px' } },
+        e.thumb ? h('img', { src: e.thumb, alt: '', style: { width: '192px', height: '108px', objectFit: 'cover', borderRadius: '10px' } }) : h('div', { style: { width: '192px', height: '108px', borderRadius: '10px', background: 'linear-gradient(135deg,#6a2fd6,#1de9c8)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '2rem' } }, '🎮'),
+        h('div', { class: 'grow' },
+          h('div', { class: 'row' }, h('b', { style: { fontSize: '1.05rem' } }, e.title), h('span', { class: 'muted' }, 'by ' + (e.owner_name || e.owner_key)), h('span', { class: 'pill ' + SHOW_ST[e.status][1] }, SHOW_ST[e.status][0]), h('span', { class: 'grow' }), h('small', { class: 'muted' }, when(e.updated_at))),
+          e.blurb ? h('div', { class: 'note-text' }, e.blurb) : null,
+          h('div', { class: 'muted' }, '❤️ ' + e.likes + ' · 🎮 played ' + e.plays + (e.plays === 1 ? ' time' : ' times')),
+          h('div', { class: 'row', style: { marginTop: '8px' } },
+            e.status !== 'shown' ? h('button', { class: 'btn sm go', onclick: () => setE(e, { status: 'shown' }, '✓ It is in the Showroom') }, '✓ Show it') : null,
+            e.status !== 'hidden' ? h('button', { class: 'btn sm alt', onclick: () => setE(e, { status: 'hidden' }, 'Hidden from the Showroom') }, '🙈 Hide') : null,
+            h('a', { class: 'btn sm alt', href: 'showroom.html?play=' + encodeURIComponent(e.id), target: '_blank', rel: 'noopener', title: 'Play the Showroom copy' }, '▶ Play it'),
+            editLink(e.game_id, '🛠️ Open their game'), chal,
+            h('button', { class: 'btn sm bad', onclick: () => confirmBox('Take "' + e.title + '" out of the Showroom? Their game stays saved in their account.', 'Take it out', async () => { await call('/api/admin/show/entries/' + e.id, { method: 'DELETE' }); toast('Taken out'); render(); }) }, '🗑 Take out'))))));
+    });
   }
 
   // ---------- start ----------

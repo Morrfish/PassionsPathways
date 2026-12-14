@@ -3,7 +3,7 @@
 // ask Mr. Morris, his answers and messages, assignments, and background videos.
 import { MODELS, askClaude, buildUserText, readReply, costOf, ART_SYSTEM, buildArtContent, readArtReply, mockArt } from './ai.js';
 
-const DEFAULTS = { join_code: '', announcement: '', ai_key: '', ai_cap: 10 };
+const DEFAULTS = { join_code: '', announcement: '', ai_key: '', ai_cap: 10, gh_token: '', show_code: '', show_approve: true, show_open: true };
 const MAX_JSON = 1_900_000;           // one D1 row holds up to 2 MB
 const MAX_VIDEO = 10 * 1024 * 1024;   // background videos
 const enc = new TextEncoder();
@@ -20,7 +20,7 @@ function cors(env, req) {
   const allow = allowed.includes('*') ? '*' : (allowed.includes(origin) ? origin : allowed[0] || '');
   return {
     'Access-Control-Allow-Origin': allow,
-    'Access-Control-Allow-Headers': 'Authorization, Content-Type, Range',
+    'Access-Control-Allow-Headers': 'Authorization, Content-Type, Range, X-Show-Code',
     'Access-Control-Allow-Methods': 'GET, POST, PUT, PATCH, DELETE, OPTIONS',
     'Access-Control-Expose-Headers': 'Content-Length, Content-Range, Accept-Ranges',
     'Access-Control-Max-Age': '86400',
@@ -40,11 +40,20 @@ async function getSettings(env) {
   let s = {};
   try { s = row ? JSON.parse(row.json) : {}; } catch { s = {}; }
   s = { ...DEFAULTS, ...s };
-  if (!s.join_code) { s.join_code = makeJoinCode(); await saveSettings(env, s); }
+  if (!s.join_code || !s.show_code) {
+    if (!s.join_code) s.join_code = makeJoinCode();
+    if (!s.show_code) s.show_code = makeShowCode();
+    await saveSettings(env, s);
+  }
   return s;
 }
 async function saveSettings(env, s) {
   await env.DB.prepare('INSERT INTO settings (id, json) VALUES (1, ?) ON CONFLICT(id) DO UPDATE SET json = excluded.json').bind(JSON.stringify(s)).run();
+}
+function makeShowCode() {
+  const words = ['PLAY', 'ARCADE', 'GAMES', 'PIXEL', 'HIGHSCORE', 'PLAYER', 'LEVELUP'];
+  const b = new Uint8Array(2); crypto.getRandomValues(b);
+  return words[b[0] % words.length] + '-' + (100 + (b[1] % 900));
 }
 function makeJoinCode() {
   const words = ['PIXEL', 'LEVEL', 'SPRITE', 'ARCADE', 'COMBO', 'QUEST', 'BOSS', 'COIN', 'JUMP', 'TURBO'];
@@ -223,7 +232,7 @@ async function games(p, m, req, url, env, me) {
   if (p === '/api/games' && m === 'GET') {
     const owner = isTeacher(me) && url.searchParams.get('owner') ? url.searchParams.get('owner') : me.key;
     const rows = owner === 'all' && isTeacher(me)
-      ? await env.DB.prepare('SELECT g.id, g.title, g.owner, g.assignment_id, g.created_at, g.updated_at, g.updated_by, s.name AS owner_name, length(g.json) AS size FROM games g LEFT JOIN students s ON s.key = g.owner WHERE g.deleted = 0 ORDER BY g.updated_at DESC LIMIT 1000').all()
+      ? await env.DB.prepare('SELECT g.id, g.title, g.owner, g.assignment_id, g.created_at, g.updated_at, g.updated_by, s.name AS owner_name, length(g.json) AS size FROM games g LEFT JOIN students s ON s.key = g.owner WHERE g.deleted = 0 AND substr(g.owner, 1, 1) != char(126) ORDER BY g.updated_at DESC LIMIT 1000').all()
       : await env.DB.prepare('SELECT g.id, g.title, g.owner, g.assignment_id, g.created_at, g.updated_at, g.updated_by, length(g.json) AS size FROM games g WHERE g.owner = ? AND g.deleted = 0 ORDER BY g.updated_at DESC').bind(owner).all();
     return json({ games: rows.results });
   }
@@ -400,6 +409,9 @@ async function admin(p, m, req, url, env, me) {
     if (m === 'DELETE') {
       const ids = (await env.DB.prepare('SELECT id FROM games WHERE owner = ?').bind(key).all()).results.map(r => r.id);
       const stmts = ids.flatMap(id => [env.DB.prepare('DELETE FROM game_assets WHERE game_id = ?').bind(id), env.DB.prepare('DELETE FROM games WHERE id = ?').bind(id)]);
+      const snaps = (await env.DB.prepare('SELECT snap_id FROM show_entries WHERE owner = ?').bind(key).all()).results.map(r => r.snap_id);
+      snaps.forEach(id => stmts.push(env.DB.prepare('DELETE FROM game_assets WHERE game_id = ?').bind(id), env.DB.prepare('DELETE FROM games WHERE id = ?').bind(id)));
+      stmts.push(env.DB.prepare('DELETE FROM show_likes WHERE voter = ?').bind(key), env.DB.prepare('DELETE FROM show_votes WHERE voter = ?').bind(key), env.DB.prepare('DELETE FROM show_entries WHERE owner = ?').bind(key));
       stmts.push(env.DB.prepare('DELETE FROM notes WHERE student = ?').bind(key), env.DB.prepare('DELETE FROM note_reads WHERE student = ?').bind(key),
         env.DB.prepare('DELETE FROM submissions WHERE student = ?').bind(key), env.DB.prepare('DELETE FROM students WHERE key = ?').bind(key));
       for (let i = 0; i < stmts.length; i += 40) await env.DB.batch(stmts.slice(i, i + 40));
@@ -482,6 +494,10 @@ async function admin(p, m, req, url, env, me) {
     if (b.join_code != null) { const c = text(b.join_code, 30).toUpperCase(); if (c.length < 4) throw new HttpError(400, 'The class code needs at least 4 letters or numbers.'); s.join_code = c; }
     if (b.new_join_code) s.join_code = makeJoinCode();
     if (b.announcement != null) s.announcement = text(b.announcement, 1000);
+    if (b.show_code != null) { const c = text(b.show_code, 30).toUpperCase(); if (c.length < 4) throw new HttpError(400, 'The Showroom code needs at least 4 letters or numbers.'); s.show_code = c; }
+    if (b.new_show_code) s.show_code = makeShowCode();
+    if (b.show_approve != null) s.show_approve = !!b.show_approve;
+    if (b.show_open != null) s.show_open = !!b.show_open;
     if (b.password != null) {
       const pw = String(b.password);
       if (pw.length < 8) throw new HttpError(400, 'Use at least 8 characters for the password.');
@@ -493,10 +509,18 @@ async function admin(p, m, req, url, env, me) {
       s.ai_key = k;
     }
     if (b.ai_key_clear) s.ai_key = '';
+    if (b.gh_token != null) {
+      const k = String(b.gh_token).trim();
+      if (!/^(github_pat_|ghp_)[\w]{20,}$/.test(k)) throw new HttpError(400, 'That does not look like a GitHub token. It starts with github_pat_');
+      s.gh_token = k;
+    }
+    if (b.gh_token_clear) s.gh_token = '';
     if (b.ai_cap != null) { const c = Number(b.ai_cap); if (!(c >= 0 && c <= 1000)) throw new HttpError(400, 'Pick a monthly limit from 0 to 1000 dollars.'); s.ai_cap = c; }
     await saveSettings(env, s);
     return json({ ok: true, settings: publicSettings(s), ai: await aiStatus(env, s) });
   }
+  if (p.startsWith('/api/admin/export')) { const r = await adminExport(p, m, req, url, env); if (r) return r; }
+  if (p.startsWith('/api/admin/show')) { const r = await adminShow(p, m, req, env); if (r) return r; }
   if (p === '/api/admin/ai' && m === 'GET') return json(await aiStatus(env, await getSettings(env)));
   if (p === '/api/admin/ai/fix' && m === 'POST') return aiFix(req, env);
   if (p === '/api/admin/ai/art' && m === 'POST') return aiArt(req, env);
@@ -504,7 +528,7 @@ async function admin(p, m, req, url, env, me) {
 }
 
 // ---------- Claude helps the teacher ----------
-function publicSettings(s) { return { join_code: s.join_code, announcement: s.announcement, custom_password: !!s.pw_hash }; }
+function publicSettings(s) { return { join_code: s.join_code, announcement: s.announcement, custom_password: !!s.pw_hash, show_code: s.show_code, show_approve: s.show_approve !== false, show_open: s.show_open !== false, gh_token_end: s.gh_token ? s.gh_token.slice(-4) : '' }; }
 function aiKey(env, s) { return env.ANTHROPIC_API_KEY || s.ai_key || ''; }
 function monthStart() { const d = new Date(); return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1); }
 async function aiStatus(env, s) {
@@ -589,6 +613,293 @@ async function aiArt(req, env) {
   });
 }
 
+// ---------- the Showroom ----------
+// Anyone with the Showroom code (or anyone signed in) can see and play the shown games.
+// Signed-in students can share their games, like games and vote in challenges.
+const SHOW_COLS = "e.id, e.owner, e.title, e.blurb, e.thumb, e.challenge_id, e.status, e.plays, e.created_at, e.updated_at, COALESCE(s.name, CASE WHEN e.owner = 'teacher' THEN 'Mr. Morris' END) AS owner_name, (SELECT COUNT(*) FROM show_likes l WHERE l.entry_id = e.id) AS likes";
+function cleanThumb(t) {
+  if (t == null || t === '') return null;
+  const v = String(t);
+  if (v.length > 300000 || !/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(v)) throw new HttpError(400, 'The thumbnail picture was not in the right form (or it is too big).');
+  return v;
+}
+async function optionalAuth(req, env) {
+  const h = req.headers.get('Authorization') || '';
+  if (!h.startsWith('Bearer ')) return null;
+  try { return await auth(req, env); } catch { return null; }
+}
+async function showAccess(req, url, env) {
+  const s = await getSettings(env), me = await optionalAuth(req, env);
+  if (me) return { me, s };
+  if (s.show_open === false) throw new HttpError(403, 'The Showroom is closed right now.');
+  const code = String(url.searchParams.get('code') || req.headers.get('X-Show-Code') || '').trim().toUpperCase();
+  const ip = 'code:' + (req.headers.get('CF-Connecting-IP') || 'local');
+  await checkLock(env, ip);
+  if (!code || code !== String(s.show_code).toUpperCase()) { if (code) await noteFailure(env, ip); throw new HttpError(403, code ? 'That Showroom code is not right.' : 'Type the Showroom code to come in.', { need_code: true }); }
+  return { me: null, s };
+}
+async function showroom(p, m, req, url, env) {
+  let mt;
+  // Students: share a game, see and remove what they shared.
+  if (p === '/api/show/mine' || p === '/api/show/share' || p.startsWith('/api/show/mine/')) {
+    const me = await auth(req, env);
+    if (p === '/api/show/mine' && m === 'GET') {
+      const rows = (await env.DB.prepare("SELECT e.id, e.game_id, e.title, e.blurb, e.thumb, e.challenge_id, e.status, e.plays, e.updated_at, (SELECT COUNT(*) FROM show_likes l WHERE l.entry_id = e.id) AS likes FROM show_entries e WHERE e.owner = ? ORDER BY e.updated_at DESC").bind(me.key).all()).results;
+      const ch = (await env.DB.prepare("SELECT id, title, details, status FROM show_challenges WHERE status != 'closed' ORDER BY created_at DESC").all()).results;
+      return json({ entries: rows, challenges: ch });
+    }
+    if (p === '/api/show/share' && m === 'POST') {
+      const b = await body(req), s = await getSettings(env);
+      const row = await env.DB.prepare('SELECT * FROM games WHERE id = ? AND deleted = 0').bind(text(b.game_id, 40)).first();
+      if (!row || (row.owner !== me.key && !isTeacher(me))) throw new HttpError(404, 'Open one of your own games to share it.');
+      const title = text(b.title, 60) || row.title, blurb = text(b.blurb, 400), thumb = cleanThumb(b.thumb);
+      let challenge = null;
+      if (b.challenge_id) { const c = await env.DB.prepare("SELECT id FROM show_challenges WHERE id = ? AND status = 'open'").bind(b.challenge_id).first(); if (!c) throw new HttpError(400, 'That challenge is not taking games any more.'); challenge = c.id; }
+      const old = await env.DB.prepare('SELECT * FROM show_entries WHERE owner = ? AND game_id = ?').bind(row.owner, row.id).first();
+      if (!old) { const n = await env.DB.prepare('SELECT COUNT(*) AS n FROM show_entries WHERE owner = ?').bind(row.owner).first(); if (n.n >= 12 && !isTeacher(me)) throw new HttpError(429, 'You can have up to 12 games in the Showroom. Take one out first.'); }
+      const snap = await copyGame(env, me, row, '~show', { title });
+      const now = Date.now(), status = isTeacher(me) || s.show_approve === false ? 'shown' : 'pending';
+      if (old) {
+        await env.DB.batch([
+          env.DB.prepare('UPDATE show_entries SET snap_id = ?, title = ?, blurb = ?, thumb = ?, challenge_id = ?, status = ?, updated_at = ? WHERE id = ?').bind(snap.id, title, blurb, thumb, challenge, old.status === 'hidden' ? 'hidden' : status, now, old.id),
+          env.DB.prepare('DELETE FROM game_assets WHERE game_id = ?').bind(old.snap_id), env.DB.prepare('DELETE FROM games WHERE id = ?').bind(old.snap_id)]);
+        return json({ id: old.id, status: old.status === 'hidden' ? 'hidden' : status, updated: true });
+      }
+      const id = rid('sh');
+      await env.DB.prepare('INSERT INTO show_entries (id, owner, game_id, snap_id, title, blurb, thumb, challenge_id, status, plays, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?)')
+        .bind(id, row.owner, row.id, snap.id, title, blurb, thumb, challenge, status, now, now).run();
+      return json({ id, status });
+    }
+    if ((mt = p.match(/^\/api\/show\/mine\/([\w-]+)$/)) && m === 'DELETE') {
+      const e = await env.DB.prepare('SELECT * FROM show_entries WHERE id = ? AND owner = ?').bind(mt[1], me.key).first();
+      if (!e) throw new HttpError(404, 'That Showroom game was not found.');
+      await removeEntry(env, e);
+      return json({ ok: true });
+    }
+    throw new HttpError(404, 'Not found.');
+  }
+  // Likes and votes need a student account.
+  if ((mt = p.match(/^\/api\/show\/([\w-]+)\/like$/)) && m === 'POST') {
+    const me = await auth(req, env);
+    const e = await env.DB.prepare("SELECT id FROM show_entries WHERE id = ? AND status = 'shown'").bind(mt[1]).first();
+    if (!e) throw new HttpError(404, 'That game is not in the Showroom.');
+    const had = await env.DB.prepare('SELECT 1 FROM show_likes WHERE entry_id = ? AND voter = ?').bind(e.id, me.key).first();
+    if (had) await env.DB.prepare('DELETE FROM show_likes WHERE entry_id = ? AND voter = ?').bind(e.id, me.key).run();
+    else await env.DB.prepare('INSERT INTO show_likes (entry_id, voter) VALUES (?, ?)').bind(e.id, me.key).run();
+    const n = await env.DB.prepare('SELECT COUNT(*) AS n FROM show_likes WHERE entry_id = ?').bind(e.id).first();
+    return json({ liked: !had, likes: n.n });
+  }
+  if ((mt = p.match(/^\/api\/show\/challenges\/([\w-]+)\/vote$/)) && m === 'POST') {
+    const me = await auth(req, env);
+    if (isTeacher(me)) throw new HttpError(403, 'Only students vote. You see the results in the Teacher Dashboard.');
+    const b = await body(req);
+    const c = await env.DB.prepare('SELECT * FROM show_challenges WHERE id = ?').bind(mt[1]).first();
+    if (!c || c.status !== 'voting') throw new HttpError(403, 'Voting is not open for that challenge.');
+    const e = await env.DB.prepare("SELECT id, owner FROM show_entries WHERE id = ? AND challenge_id = ? AND status = 'shown'").bind(text(b.entry_id, 40), c.id).first();
+    if (!e) throw new HttpError(404, 'That game is not in this challenge.');
+    if (e.owner === me.key) throw new HttpError(403, 'You cannot vote for your own game. Pick your favourite from someone else!');
+    await env.DB.prepare('INSERT INTO show_votes (challenge_id, voter, entry_id, created_at) VALUES (?, ?, ?, ?) ON CONFLICT(challenge_id, voter) DO UPDATE SET entry_id = excluded.entry_id, created_at = excluded.created_at').bind(c.id, me.key, e.id, Date.now()).run();
+    return json({ ok: true, entry_id: e.id });
+  }
+  // Everyone with the code: the list of games, play one, count a play.
+  const { me } = await showAccess(req, url, env);
+  if (p === '/api/show' && m === 'GET') {
+    const entries = (await env.DB.prepare("SELECT " + SHOW_COLS + " FROM show_entries e LEFT JOIN students s ON s.key = e.owner WHERE e.status = 'shown' ORDER BY e.updated_at DESC LIMIT 500").all()).results;
+    const challenges = (await env.DB.prepare('SELECT id, title, details, status, created_at FROM show_challenges ORDER BY created_at DESC LIMIT 50').all()).results;
+    // Vote counts are only shown once a challenge is closed.
+    const closed = challenges.filter(c => c.status === 'closed').map(c => c.id);
+    const votes = {};
+    if (closed.length) (await env.DB.prepare('SELECT entry_id, COUNT(*) AS n FROM show_votes WHERE challenge_id IN (' + closed.map(() => '?').join(',') + ') GROUP BY entry_id').bind(...closed).all()).results.forEach(r => { votes[r.entry_id] = r.n; });
+    let liked = [], myVotes = {};
+    if (me) {
+      liked = (await env.DB.prepare('SELECT entry_id FROM show_likes WHERE voter = ?').bind(me.key).all()).results.map(r => r.entry_id);
+      (await env.DB.prepare('SELECT challenge_id, entry_id FROM show_votes WHERE voter = ?').bind(me.key).all()).results.forEach(r => { myVotes[r.challenge_id] = r.entry_id; });
+    }
+    entries.forEach(e => { e.mine = !!(me && e.owner === me.key); delete e.owner; if (votes[e.id] != null) e.votes = votes[e.id]; });
+    return json({ entries, challenges, liked, my_votes: myVotes, me: me ? { name: me.name, role: me.role } : null });
+  }
+  if ((mt = p.match(/^\/api\/show\/([\w-]+)\/game$/)) && m === 'GET') {
+    const e = await env.DB.prepare("SELECT * FROM show_entries WHERE id = ? AND (status = 'shown' OR ?)").bind(mt[1], me && isTeacher(me) ? 1 : 0).first();
+    if (!e) throw new HttpError(404, 'That game is not in the Showroom any more.');
+    const row = await env.DB.prepare('SELECT * FROM games WHERE id = ?').bind(e.snap_id).first();
+    if (!row) throw new HttpError(404, 'That game could not be found.');
+    const { project } = await loadGame(env, row);
+    project.id = e.id; project.title = e.title;
+    return json({ project });
+  }
+  if ((mt = p.match(/^\/api\/show\/([\w-]+)\/play$/)) && m === 'POST') {
+    await env.DB.prepare("UPDATE show_entries SET plays = plays + 1 WHERE id = ? AND status = 'shown'").bind(mt[1]).run();
+    return json({ ok: true });
+  }
+  throw new HttpError(404, 'Not found.');
+}
+async function removeEntry(env, e) {
+  await env.DB.batch([
+    env.DB.prepare('DELETE FROM show_likes WHERE entry_id = ?').bind(e.id), env.DB.prepare('DELETE FROM show_votes WHERE entry_id = ?').bind(e.id),
+    env.DB.prepare('DELETE FROM show_entries WHERE id = ?').bind(e.id),
+    env.DB.prepare('DELETE FROM game_assets WHERE game_id = ?').bind(e.snap_id), env.DB.prepare('DELETE FROM games WHERE id = ?').bind(e.snap_id)]);
+}
+// The teacher's side: approve, hide or remove games; challenges and their votes.
+async function adminShow(p, m, req, env) {
+  let mt;
+  if (p === '/api/admin/show' && m === 'GET') {
+    const entries = (await env.DB.prepare("SELECT " + SHOW_COLS + ", e.game_id, e.owner AS owner_key FROM show_entries e LEFT JOIN students s ON s.key = e.owner ORDER BY CASE e.status WHEN 'pending' THEN 0 ELSE 1 END, e.updated_at DESC").all()).results;
+    const challenges = (await env.DB.prepare('SELECT c.*, (SELECT COUNT(*) FROM show_entries e WHERE e.challenge_id = c.id) AS entries, (SELECT COUNT(*) FROM show_votes v WHERE v.challenge_id = c.id) AS voters FROM show_challenges c ORDER BY c.created_at DESC').all()).results;
+    const votes = (await env.DB.prepare('SELECT challenge_id, entry_id, COUNT(*) AS n FROM show_votes GROUP BY challenge_id, entry_id').all()).results;
+    return json({ entries, challenges, votes, settings: publicSettings(await getSettings(env)) });
+  }
+  if ((mt = p.match(/^\/api\/admin\/show\/entries\/([\w-]+)$/))) {
+    const e = await env.DB.prepare('SELECT * FROM show_entries WHERE id = ?').bind(mt[1]).first();
+    if (!e) throw new HttpError(404, 'That Showroom game was not found.');
+    if (m === 'PATCH') {
+      const b = await body(req);
+      if (['shown', 'hidden', 'pending'].includes(b.status)) await env.DB.prepare('UPDATE show_entries SET status = ? WHERE id = ?').bind(b.status, e.id).run();
+      if (b.challenge_id !== undefined) await env.DB.prepare('UPDATE show_entries SET challenge_id = ? WHERE id = ?').bind(b.challenge_id || null, e.id).run();
+      return json({ ok: true });
+    }
+    if (m === 'DELETE') { await removeEntry(env, e); return json({ ok: true }); }
+  }
+  if (p === '/api/admin/show/challenges' && m === 'POST') {
+    const b = await body(req), title = text(b.title, 100);
+    if (!title) throw new HttpError(400, 'Give the challenge a title.');
+    const id = rid('ch'), now = Date.now();
+    await env.DB.prepare('INSERT INTO show_challenges (id, title, details, status, created_at) VALUES (?, ?, ?, ?, ?)').bind(id, title, text(b.details, 2000), 'open', now).run();
+    if (b.announce !== false) await env.DB.prepare('INSERT INTO notes (id, student, sender, kind, text, status, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)')
+      .bind(rid('n'), '*', 'teacher', 'message', '🏆 New Showroom challenge: ' + title + (b.details ? '\n' + text(b.details, 2000) : '') + '\nShare a game for it with 🏆 Showroom ▸ Share this game.', 'done', now).run();
+    return json({ ok: true, id });
+  }
+  if ((mt = p.match(/^\/api\/admin\/show\/challenges\/([\w-]+)$/))) {
+    const c = await env.DB.prepare('SELECT * FROM show_challenges WHERE id = ?').bind(mt[1]).first();
+    if (!c) throw new HttpError(404, 'That challenge was not found.');
+    if (m === 'PATCH') {
+      const b = await body(req);
+      const status = ['open', 'voting', 'closed'].includes(b.status) ? b.status : c.status;
+      await env.DB.prepare('UPDATE show_challenges SET title = ?, details = ?, status = ? WHERE id = ?').bind(b.title != null ? text(b.title, 100) || c.title : c.title, b.details != null ? text(b.details, 2000) : c.details, status, c.id).run();
+      if (status !== c.status && status === 'voting' && b.announce !== false) await env.DB.prepare('INSERT INTO notes (id, student, sender, kind, text, status, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)')
+        .bind(rid('n'), '*', 'teacher', 'message', '🗳️ Voting is open for "' + c.title + '"! Open the 🏆 Showroom, play the games and vote for your favourite (not your own).', 'done', Date.now()).run();
+      return json({ ok: true });
+    }
+    if (m === 'DELETE') {
+      await env.DB.batch([env.DB.prepare('DELETE FROM show_votes WHERE challenge_id = ?').bind(c.id), env.DB.prepare('UPDATE show_entries SET challenge_id = NULL WHERE challenge_id = ?').bind(c.id), env.DB.prepare('DELETE FROM show_challenges WHERE id = ?').bind(c.id)]);
+      return json({ ok: true });
+    }
+  }
+  return null;
+}
+
+// ---------- exports: the game as an app (Android, Windows, Mac/Linux zip) ----------
+// The teacher's browser sends the finished game page and two icons. The Worker starts the
+// GitHub build with a one-time token; the build fetches them and PUTs the app back.
+const EXPORT_KINDS = { android: 'Android app (.apk)', 'windows-setup': 'Windows installer', 'windows-portable': 'Windows portable (.exe)', 'desktop-zip': 'Windows, Mac and Linux zip (for Steam)' };
+const EXPORT_TTL = 14 * 24 * 3600, EXPORT_STALE = 40 * 60_000, EXPORT_MAX = 24 * 1024 * 1024;
+async function sha256(t) { return b64u(await crypto.subtle.digest('SHA-256', enc.encode(t))); }
+const ghToken = (env, s) => env.GITHUB_TOKEN || s.gh_token || '';
+async function downloadUrl(env, job) {
+  const exp = Date.now() + 24 * 3600_000;
+  const sig = b64u(await crypto.subtle.sign('HMAC', await hmacKey(env.SESSION_SECRET), enc.encode('dl:' + job + ':' + exp)));
+  return (env.PUBLIC_URL || '') + '/api/export-files/' + job + '?e=' + exp + '&s=' + sig;
+}
+function pngBytes(dataUrl, what) {
+  const m = /^data:image\/png;base64,([A-Za-z0-9+/=]+)$/.exec(String(dataUrl || ''));
+  if (!m || m[1].length > 4_000_000) throw new HttpError(400, 'The ' + what + ' was not a PNG picture.');
+  return Uint8Array.from(atob(m[1]), c => c.charCodeAt(0));
+}
+async function adminExport(p, m, req, url, env) {
+  const s = await getSettings(env);
+  if (p === '/api/admin/export' && m === 'GET') {
+    const game = text(url.searchParams.get('game'), 40);
+    await env.DB.prepare("UPDATE export_jobs SET status = 'failed', error = 'The build took too long.', token_hash = NULL WHERE status IN ('queued', 'building') AND updated_at < ?").bind(Date.now() - EXPORT_STALE).run();
+    const rows = (await env.DB.prepare('SELECT id, game_id, kind, title, status, file_name, size, error, created_at, updated_at FROM export_jobs WHERE (? = \'\' OR game_id = ?) ORDER BY created_at DESC LIMIT 40').bind(game, game).all()).results;
+    for (const r of rows) if (r.status === 'ready') r.url = await downloadUrl(env, r.id);
+    return json({ ready: !!ghToken(env, s), kinds: EXPORT_KINDS, jobs: rows });
+  }
+  if (p === '/api/admin/export' && m === 'POST') {
+    const token = ghToken(env, s);
+    if (!token) throw new HttpError(503, 'App exports need a GitHub token first: ⚙️ Class settings ▸ App exports.');
+    const b = await body(req);
+    if (!EXPORT_KINDS[b.kind]) throw new HttpError(400, 'Pick what kind of app to make.');
+    const html = String(b.html || '');
+    if (!/GS_ENGINE/.test(html) || html.length > EXPORT_MAX) throw new HttpError(400, 'The game page was missing or too big (the most is 24 MB).');
+    const i1024 = pngBytes(b.icon1024, 'big icon'), i256 = pngBytes(b.icon256, 'small icon');
+    const gameId = text(b.game_id, 40) || 'local';
+    const busy = await env.DB.prepare("SELECT id FROM export_jobs WHERE game_id = ? AND kind = ? AND status IN ('queued', 'building') AND updated_at > ?").bind(gameId, b.kind, Date.now() - EXPORT_STALE).first();
+    if (busy) throw new HttpError(409, 'That app is already being built. Wait for it to finish.');
+    const jid = rid('x');
+    const tok = rid('t') + rid('t'), now = Date.now(), title = text(b.title, 40) || 'My Game';
+    await env.MEDIA.put(jid + '_src', html, { expirationTtl: 2 * 24 * 3600 });
+    await env.MEDIA.put(jid + '_i1024', i1024, { expirationTtl: 2 * 24 * 3600 });
+    await env.MEDIA.put(jid + '_i256', i256, { expirationTtl: 2 * 24 * 3600 });
+    await env.DB.prepare('INSERT INTO export_jobs (id, game_id, kind, title, status, token_hash, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
+      .bind(jid, gameId, b.kind, title, 'queued', await sha256(tok), now, now).run();
+    const repo = env.GITHUB_REPO || 'Morrfish/PassionsPathways';
+    const r = await fetch(`https://api.github.com/repos/${repo}/actions/workflows/game-studio-export.yml/dispatches`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json', 'User-Agent': 'mr-morris-game-studio', 'X-GitHub-Api-Version': '2022-11-28' },
+      body: JSON.stringify({ ref: env.GITHUB_REF || 'main', inputs: { job: jid, kind: b.kind, name: title, server: new URL(req.url).origin, token: tok, fullscreen: b.fullscreen ? 'fullscreen' : 'window' } }),
+    });
+    if (!r.ok) {
+      console.error('GitHub dispatch failed', r.status, await r.text());
+      await env.DB.prepare("UPDATE export_jobs SET status = 'failed', error = 'Could not start the build.', token_hash = NULL WHERE id = ?").bind(jid).run();
+      throw new HttpError(502, r.status === 401 || r.status === 403 || r.status === 404 ? 'GitHub did not accept the token. Check it in ⚙️ Class settings ▸ App exports (it needs Actions: Read and write on Morrfish/PassionsPathways).' : 'Could not start the build (GitHub said ' + r.status + '). Try again in a minute.');
+    }
+    return json({ job: { id: jid, kind: b.kind, title, status: 'queued', created_at: now, updated_at: now } });
+  }
+  const del = p.match(/^\/api\/admin\/export\/(x_[a-z0-9]+)$/);
+  if (del && m === 'DELETE') {
+    const id = del[1];
+    await env.DB.prepare('DELETE FROM export_jobs WHERE id = ?').bind(id).run();
+    await Promise.all(['_src', '_i1024', '_i256', '_out'].map(k => env.MEDIA.delete(id + k)));
+    return json({ ok: true });
+  }
+  return null;
+}
+// Called by the GitHub build with its one-time token.
+async function exportBuilder(p, m, req, url, env) {
+  const mt = p.match(/^\/api\/export-jobs\/(x_[a-z0-9]+)\/(source|icon|file|fail)$/);
+  if (!mt) throw new HttpError(404, 'Not found.');
+  const job = await env.DB.prepare('SELECT * FROM export_jobs WHERE id = ?').bind(mt[1]).first();
+  const token = (req.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '');
+  if (!job || !job.token_hash || !token || await sha256(token) !== job.token_hash) throw new HttpError(403, 'Not allowed.');
+  const now = Date.now();
+  if (mt[2] === 'source' && m === 'GET') {
+    const html = await env.MEDIA.get(job.id + '_src');
+    if (!html) throw new HttpError(404, 'The game page is gone.');
+    await env.DB.prepare("UPDATE export_jobs SET status = 'building', updated_at = ? WHERE id = ?").bind(now, job.id).run();
+    return new Response(html, { headers: { 'Content-Type': 'text/html; charset=utf-8' } });
+  }
+  if (mt[2] === 'icon' && m === 'GET') {
+    const buf = await env.MEDIA.get(job.id + (url.searchParams.get('size') === '256' ? '_i256' : '_i1024'), { type: 'arrayBuffer' });
+    if (!buf) throw new HttpError(404, 'The icon is gone.');
+    return new Response(buf, { headers: { 'Content-Type': 'image/png' } });
+  }
+  if (mt[2] === 'file' && m === 'PUT') {
+    const data = await req.arrayBuffer();
+    if (!data.byteLength || data.byteLength > 25 * 1024 * 1024) throw new HttpError(413, 'The app file is too large to store.');
+    const name = String(url.searchParams.get('name') || 'game').replace(/[^\w.-]+/g, '-').slice(0, 60);
+    await env.MEDIA.put(job.id + '_out', data, { expirationTtl: EXPORT_TTL, metadata: { name } });
+    await env.DB.prepare("UPDATE export_jobs SET status = 'ready', file_name = ?, size = ?, token_hash = NULL, updated_at = ? WHERE id = ?").bind(name, data.byteLength, now, job.id).run();
+    await Promise.all(['_src', '_i1024', '_i256'].map(k => env.MEDIA.delete(job.id + k)));
+    return json({ ok: true });
+  }
+  if (mt[2] === 'fail' && m === 'POST') {
+    await env.DB.prepare("UPDATE export_jobs SET status = 'failed', error = 'The build did not finish.', token_hash = NULL, updated_at = ? WHERE id = ?").bind(now, job.id).run();
+    return json({ ok: true });
+  }
+  throw new HttpError(404, 'Not found.');
+}
+// Download links are signed and last a day, so they work as plain links.
+async function exportDownload(id, url, env) {
+  const exp = Number(url.searchParams.get('e')), sig = String(url.searchParams.get('s') || '');
+  if (!(exp > Date.now())) return new Response('This download link has run out. Open the Export window again for a new one.', { status: 403 });
+  const want = b64u(await crypto.subtle.sign('HMAC', await hmacKey(env.SESSION_SECRET), enc.encode('dl:' + id + ':' + exp)));
+  if (!sameText(want, sig)) return new Response('Not allowed.', { status: 403 });
+  const got = await env.MEDIA.getWithMetadata(id + '_out', { type: 'arrayBuffer' });
+  if (!got || !got.value) return new Response('That file is gone (apps are kept 14 days). Build it again.', { status: 404 });
+  const name = (got.metadata && got.metadata.name) || 'game';
+  const type = /\.apk$/.test(name) ? 'application/vnd.android.package-archive' : /\.zip$/.test(name) ? 'application/zip' : 'application/octet-stream';
+  return new Response(got.value, { headers: { 'Content-Type': type, 'Content-Disposition': 'attachment; filename="' + name + '"', 'Content-Length': String(got.value.byteLength), 'Cache-Control': 'private, no-store' } });
+}
+
 async function route(req, env) {
   const url = new URL(req.url);
   const p = url.pathname.replace(/\/+$/, '');
@@ -599,6 +910,9 @@ async function route(req, env) {
   if (p === '/api/join' && m === 'POST') return join(req, env);
   if (p === '/api/signin' && m === 'POST') return signin(req, env);
   if (p === '/api/teacher-login' && m === 'POST') return teacherLogin(req, env);
+  if (p === '/api/show' || p.startsWith('/api/show/')) return showroom(p, m, req, url, env);
+  if (p.startsWith('/api/export-jobs/')) return exportBuilder(p, m, req, url, env);
+  if ((mt = p.match(/^\/api\/export-files\/(x_[a-z0-9]{6,20})$/)) && (m === 'GET' || m === 'HEAD')) return exportDownload(mt[1], url, env);
 
   const me = await auth(req, env);
   if (p === '/api/me' && m === 'GET') {
