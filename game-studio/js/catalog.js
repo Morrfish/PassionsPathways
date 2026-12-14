@@ -41,6 +41,7 @@
     { type: 'mouseOver', cat: 'Keys and mouse', icon: '👆', label: 'The mouse is over {a}', params: [{ k: 'a', t: 'thing' }], code: (p, c) => `mouseOver(${c.thing(p.a)})` },
     { type: 'switchOn', cat: 'Menus and settings', icon: '🔛', label: 'The switch {a} is on', params: [{ k: 'a', t: 'thing' }], code: (p, c) => `switchOn(${c.thing(p.a)})` },
     { type: 'sliderIs', cat: 'Menus and settings', icon: '🎚️', label: 'The slider {a} is {op} {n}', params: [{ k: 'a', t: 'thing' }, { k: 'op', t: 'op', def: '≥' }, { k: 'n', t: 'num', def: 5 }], code: (p, c) => `sliderIs(${c.thing(p.a)}, ${q(p.op)}, ${n(p.n)})` },
+    { type: 'chosen', cat: 'Menus and settings', icon: '🎭', label: '{b} is chosen to play as {a}', params: [{ k: 'a', t: 'thing' }, { k: 'b', t: 'thing' }], code: (p, c) => `chosen(${c.thing(p.a)}, ${c.thing(p.b)})` },
     { type: 'touch', cat: 'Things', icon: '💥', label: '{a} touches {b}', params: [{ k: 'a', t: 'thing' }, { k: 'b', t: 'thing' }], code: (p, c) => `touches(${c.thing(p.a)}, ${c.thing(p.b)})` },
     { type: 'landsOn', cat: 'Things', icon: '⬇️', label: '{a} lands on top of {b}', params: [{ k: 'a', t: 'thing' }, { k: 'b', t: 'thing' }], code: (p, c) => `landsOn(${c.thing(p.a)}, ${c.thing(p.b)})` },
     { type: 'near', cat: 'Things', icon: '📏', label: '{a} is within {dist} pixels of {b}', params: [{ k: 'a', t: 'thing' }, { k: 'dist', t: 'num', def: 150 }, { k: 'b', t: 'thing' }], code: (p, c) => `near(${c.thing(p.a)}, ${c.thing(p.b)}, ${n(p.dist)})` },
@@ -68,6 +69,7 @@
     { type: 'finishes', cat: 'Racing', icon: '🏁', label: '{a} finishes the race', params: [{ k: 'a', t: 'thing' }], code: (p, c) => `finishesRace(${c.thing(p.a)})` },
     { type: 'hasSave', cat: 'Saving', icon: '💾', label: 'There is a saved game', params: [], code: () => 'hasSave()' },
     { type: 'levelIs', cat: 'Game', icon: '🗺️', label: 'The level is {level}', params: [{ k: 'level', t: 'level' }], code: (p, c) => `levelIs(${c.level(p.level)})` },
+    { type: 'levelIsNot', cat: 'Game', icon: '🗺️', label: 'The level is not {level}', params: [{ k: 'level', t: 'level' }], code: (p, c) => `!levelIs(${c.level(p.level)})` },
   ];
 
   const DO = [
@@ -130,6 +132,8 @@
     { type: 'fullScreen', cat: 'Menus and settings', icon: '⛶', label: 'Full screen: {how}', params: [{ k: 'how', t: 'pick', options: ['switch', 'on', 'off'], def: 'switch' }], code: p => `fullScreen(${q(p.how)});` },
     { type: 'setSlider', cat: 'Menus and settings', icon: '🎚️', label: 'Move the slider {a} to {n}', params: [{ k: 'a', t: 'thing' }, { k: 'n', t: 'num', def: 5 }], code: (p, c) => `setSlider(${c.thing(p.a)}, ${n(p.n)});` },
     { type: 'setSwitch', cat: 'Menus and settings', icon: '🔛', label: 'Turn the switch {a} {how}', params: [{ k: 'a', t: 'thing' }, { k: 'how', t: 'pick', options: ['on', 'off', 'the other way'], def: 'on' }], code: (p, c) => `setSwitch(${c.thing(p.a)}, ${q(p.how)});` },
+    { type: 'choose', cat: 'Menus and settings', icon: '🎭', label: 'Choose {b} to play as {a} (character select)', params: [{ k: 'a', t: 'thing' }, { k: 'b', t: 'thing' }], code: (p, c) => `choose(${c.thing(p.a)}, ${c.thing(p.b)});` },
+    { type: 'turnInto', cat: 'Things', icon: '🪄', label: 'Turn {a} into {b} (its look and powers, this level)', params: [{ k: 'a', t: 'thing' }, { k: 'b', t: 'thing' }], code: (p, c) => `turnInto(${c.thing(p.a)}, ${c.thing(p.b)});` },
   ];
 
   // Setting types: num, thing, key, select (options), bool, counter, text, sound
@@ -336,6 +340,7 @@
       ['multiply("Cost", 1.15)', 'multiplies a counter (whole numbers stay whole, rounded up)'],
       ['mouseOver("Button")', 'true while the mouse is over it'],
       ['switchOn("Music switch")', 'true while an on/off switch is on'],
+      ['chosen("Hero", "Knight")', 'true when Knight was chosen to play as Hero'],
       ['sliderIs("Speed slider", "≥", 5)', 'compares where a slider is'],
       ['touches("Player", "Coin")', 'true when they touch; picks the ones touching'],
       ['landsOn("Player", "Slime")', 'true when the first lands on top of the second'],
@@ -376,6 +381,8 @@
       ['pauseGame()', 'stop the game and show the pause menu'],
       ['setVolume("music", 50)  fullScreen("switch")', 'settings: sound or music volume (0 to 100), full screen on / off / switch'],
       ['setSlider("Speed slider", 5)  setSwitch("Hard mode", "on")', 'move a slider, turn a switch on / off / the other way'],
+      ['choose("Hero", "Knight")', 'character select: Hero becomes Knight (look, size, powers) on every level, keeping its name'],
+      ['turnInto("Hero", "Ghost")', 'turn the picked Hero into a Ghost for this level'],
       ['talk("Wizard", "Hello!")', 'a talk box; the game waits for a click'],
       ['hurt("Player", 1)  heal("Player", 1)  setHealth("Boss", 10)', 'change health'],
       ['add("Score", 1)  set("Lives", 3)', 'change a counter'],

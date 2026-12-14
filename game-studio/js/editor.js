@@ -4,7 +4,7 @@
   'use strict';
   const A = window.GS_ART, C = window.GS_CAT, E = window.GS_ENGINE, T = window.GS_TEMPLATES, ART = window.GS_ARTSTUDIO, ACC = window.GS_ACCOUNT;
   const QS = new URLSearchParams(location.search);
-  const VER = '12';
+  const VER = '13';
   const $ = (s, r) => (r || document).querySelector(s);
 
   // ---------- tiny DOM helper ----------
@@ -283,6 +283,7 @@
       h('label', null, 'Size', h('input', { type: 'number', value: L.w, min: P.width, step: 48, title: 'Level width', onchange: e => change(() => { L.w = Math.max(P.width, Number(e.target.value) || P.width); }) }),
         '×', h('input', { type: 'number', value: L.h, min: P.height, step: 48, title: 'Level height', onchange: e => change(() => { L.h = Math.max(P.height, Number(e.target.value) || P.height); }) })),
       h('label', null, 'Colour', h('input', { type: 'color', value: L.bg || '#8fd3ff', onchange: e => change(() => { L.bg = e.target.value; }) })),
+      h('label', { title: 'Hides the counters on this level. For title, menu and character select screens.' }, h('input', { type: 'checkbox', checked: !!L.menu, onchange: e => change(() => { if (e.target.checked) L.menu = true; else delete L.menu; }) }), 'Menu screen'),
       h('button', { class: 'btn sm alt', title: 'Moving backgrounds, videos, effects and music for this level', onclick: () => backgroundDialog() }, '🌄 Background & music' + ((L.layers || []).length ? ' (' + L.layers.length + ')' : '')),
       h('span', { class: 'sep' }),
       h('button', { class: 'btn sm ' + (paintOn ? 'go' : 'alt'), title: 'Paint: click and drag to fill the level with the thing picked on the left. Right-click (or hold Alt) to rub out.', onclick: () => { paintOn = !paintOn; if (paintOn && !sel.thing) toast('Pick a thing on the left, then paint with it in the level.'); renderLevelPane(); } }, paintOn ? '🖌️ Painting (on)' : '🖌️ Paint'),
@@ -543,11 +544,21 @@
         h('label', { class: 'field' }, h('span', null, 'Words on it (use {Score} to show a counter)'), h('textarea', { rows: 2, onchange: e => change(() => { t.text = e.target.value; }) }, t.text == null ? '' : t.text)),
         h('div', { class: 'row' }, numField('Word size', t.size || 22, v => change(() => { t.size = Math.max(8, Math.min(90, v || 22)); }), { min: 8, max: 90 }), colour('Words', 'color', '#ffffff'), colour('Button', 'bg', '#6a2fd6')),
         h('label', { class: 'field' }, h('span', null, 'Shape'), h('select', { onchange: e => change(() => { t.style = e.target.value; }) },
-          [['rounded', 'Rounded'], ['pill', 'Round ends (pill)'], ['square', 'Square'], ['flat', 'Flat (no 3D edge)'], ['none', 'Just the words (no box)']].map(([v, l]) => h('option', { value: v, selected: (t.style || 'rounded') === v }, l)))),
+          [['rounded', 'Rounded'], ['pill', 'Round ends (pill)'], ['square', 'Square'], ['flat', 'Flat (no 3D edge)'], ['card', 'Card (big picture, words under it)'], ['none', 'Just the words (no box)']].map(([v, l]) => h('option', { value: v, selected: (t.style || 'rounded') === v }, l)))),
         h('label', { class: 'field' }, h('span', null, 'Picture on it (optional)'), artSelect(t.art || '', v => change(() => { if (v) t.art = v; else delete t.art; }), '(no picture)')),
         h('label', { class: 'field' }, h('span', null, 'Sound when clicked'), soundSelect(t.sound == null ? 'click' : t.sound, v => change(() => { t.sound = v; }), 'sound', true)),
         h('label', { class: 'check' }, h('input', { type: 'checkbox', checked: !!t.outline, onchange: e => change(() => { t.outline = e.target.checked; }) }), 'Dark edge around the words'),
         h('p', { class: 'hint' }, 'Make it do something with a rule: WHEN "', h('b', null, t.name + ' is clicked'), '" DO … (like Go to a level, Pause the game, or add to a counter).'));
+      const ch = h('div', { class: 'prop-sub' }, h('b', null, '🎭 Character select (optional)'),
+        h('label', { class: 'field' }, h('span', null, 'Clicking it chooses'), thingSelect(t.pick || '', v => change(() => { if (v) t.pick = v; else delete t.pick; }))),
+        h('label', { class: 'field' }, h('span', null, 'to play as (the thing in your levels)'), thingSelect(t.pickAs || '', v => change(() => { if (v) t.pickAs = v; else delete t.pickAs; }))));
+      if (t.pick && t.pickAs) {
+        const a = P.things.find(k => k.id === t.pickAs), b = P.things.find(k => k.id === t.pick);
+        ch.append(h('p', { class: 'hint' }, 'Clicking it makes ', h('b', null, a ? a.name : '?'), ' look and play like ', h('b', null, b ? b.name : '?'),
+          ' on every level (it keeps the name ' + (a ? a.name : '') + ', so your rules still work). The chosen card gets a gold ring. Then add a button that goes to the first level.'),
+          colour('Second line of words', 'color2', '#ffd84a'));
+      } else ch.append(h('p', { class: 'hint' }, 'Pick both to make a character or car select card. Make the characters as things (they do not need to be in a level).'));
+      box.append(ch);
     }
     if (t.kind === 'slider') {
       box.append(linkSel([['@music', '🎵 Music volume'], ['@sound', '🔊 Sound volume']]));
@@ -1145,12 +1156,93 @@
       needs: [['player', 'Player', 'thing', /player|hero/i]],
       rules: v => [{ when: [W('jumps', { a: v.player })], do: [D('sound', { sound: 'jump' })] }] },
   ];
+  RECIPES.unshift({ icon: '🎭', name: 'Character or car select screen', desc: 'A new first level where players click a card to pick who (or which car) they play as, then press Go.', custom: () => selectScreenDialog() });
   function W(type, p) { return Object.assign(C.newStep(C.WHEN_BY[type]), p || {}); }
   function D(type, p) { return Object.assign(C.newStep(C.DO_BY[type]), p || {}); }
+
+  // ---------- character / car select screen maker ----------
+  const KIND_OF = t => { const ps = (t.powers || []).map(p => p.type); return ['fighter', 'car', 'platformer', 'topdown', 'spaceship', 'runner', 'flap', 'fps3d', 'aiRacer'].find(k => ps.includes(k)) || ''; };
+  function selectScreenDialog() {
+    const players = P.things.filter(t => (t.kind || 'sprite') === 'sprite' && KIND_OF(t) && KIND_OF(t) !== 'aiRacer');
+    if (!P.things.some(t => (t.kind || 'sprite') === 'sprite')) { alertBox('Make your player first (＋ New thing), then come back.'); return; }
+    const v = { as: (players.find(t => P.levels.some(l => l.items.some(i => i.thing === t.id))) || players[0] || P.things.find(t => (t.kind || 'sprite') === 'sprite')).id, picks: new Set(), title: '', go: P.levels[0] && P.levels[0].id };
+    let dlg;
+    const body = h('div', null);
+    const looksLike = (a, b) => b.id === a.id || (KIND_OF(b) && KIND_OF(b) === KIND_OF(a)) || (KIND_OF(a) === 'car' && KIND_OF(b) === 'aiRacer');
+    const defaultTitle = a => (KIND_OF(a) === 'car' ? 'Choose your car' : KIND_OF(a) === 'fighter' ? 'Choose your fighter' : 'Choose your character');
+    function render() {
+      const a = P.things.find(t => t.id === v.as);
+      body.innerHTML = '';
+      const spritesNow = P.things.filter(t => (t.kind || 'sprite') === 'sprite');
+      const list = h('div', { class: 'art-grid' }, spritesNow.filter(t => t.layer !== 0 && !t.tile).map(t => {
+        const on = v.picks.has(t.id);
+        return h('button', { class: 'art-card' + (on ? ' on' : ''), style: on ? { outline: '3px solid #ffb300' } : {}, onclick: () => { if (on) v.picks.delete(t.id); else v.picks.add(t.id); render(); } },
+          thumb(t, 56), t.name, on ? ' ✔' : '');
+      }));
+      body.append(
+        h('p', { class: 'hint' }, 'This adds a new first level with a card for each choice and a ▶ Go button. Clicking a card makes the player look and play like that character on every level.'),
+        h('label', { class: 'field' }, h('span', null, 'Who is played? (the player in your levels)'), thingSelect(v.as, x => { if (!x) return; v.as = x; v.picks = new Set(); v.title = ''; render(); })),
+        h('b', null, 'Choices (click to add or take out):'), list,
+        h('div', { class: 'row', style: { gap: '8px', flexWrap: 'wrap', margin: '6px 0' } },
+          h('button', { class: 'btn alt sm', onclick: () => newChoice(a) }, '＋ New choice: a copy of ' + (a ? a.name : 'the player') + ' with another picture')),
+        h('label', { class: 'field' }, h('span', null, 'Words at the top'), h('input', { type: 'text', maxlength: 40, value: v.title || (a ? defaultTitle(a) : ''), oninput: e => { v.title = e.target.value; } })),
+        h('label', { class: 'field' }, h('span', null, 'The ▶ Go button goes to'), h('select', { onchange: e => { v.go = e.target.value; } }, P.levels.map(l => h('option', { value: l.id, selected: l.id === v.go }, l.name)))));
+    }
+    function newChoice(a) {
+      if (!a) return;
+      let d2;
+      d2 = dialog('Pick a picture for the new choice', libraryGrid(key => {
+        d2.close();
+        const c = JSON.parse(JSON.stringify(a)), s2 = A.size(key, P);
+        c.id = uid('t'); c.art = key; c.name = uniqueThingName(A.name(key, P)); c.w = s2.w; c.h = s2.h;
+        change(() => { P.things.push(c); });
+        v.picks.add(c.id); render();
+        toast(c.name + ' is a copy of ' + a.name + '. Change its powers (speed, weight…) to make it play differently.');
+      }, true), [], { wide: true });
+    }
+    // Start with the player and things that play the same way.
+    const a0 = P.things.find(t => t.id === v.as);
+    P.things.forEach(t => { if (a0 && looksLike(a0, t) && (t.kind || 'sprite') === 'sprite') v.picks.add(t.id); });
+    render();
+    dlg = dialog('🎭 Character or car select screen', body, [{ label: 'Cancel', cls: 'alt' }, { label: 'Make the screen', cls: 'go', onclick: () => {
+      const a = P.things.find(t => t.id === v.as);
+      const picks = P.things.filter(t => v.picks.has(t.id));
+      if (!a || !picks.length) { alertBox('Pick at least one choice.'); return false; }
+      makeSelectScreen(a, picks, v.title || defaultTitle(a), v.go);
+    } }], { wide: true });
+  }
+  function makeSelectScreen(a, picks, title, goId) {
+    const W2 = P.width || 800, H2 = P.height || 450, n = picks.length;
+    const perRow = Math.min(n, n > 5 ? Math.ceil(n / 2) : n), rows = Math.ceil(n / perRow);
+    const cw = Math.min(150, Math.floor((W2 - 40) / perRow) - 14), ch = Math.min(Math.round(cw * 1.25), Math.floor((H2 - 190) / rows) - 12);
+    const titleT = { id: uid('t'), name: uniqueThingName(title), kind: 'text', text: title, size: 40, color: '#ffe14a', fixed: true, layer: 3, w: 400, h: 50, powers: [] };
+    const goB = { id: uid('t'), name: uniqueThingName('Go button'), kind: 'button', text: '▶ Go!', size: 26, color: '#ffffff', bg: '#1fb86b', style: 'rounded', w: 200, h: 58, sound: 'click', fixed: true, layer: 3, powers: [] };
+    const cards = picks.map(t => ({ id: uid('t'), name: uniqueThingName(t.name + ' card'), kind: 'button', style: 'card', text: t.name, size: 18, color: '#ffffff', bg: '#3b2a8a', w: cw, h: ch, pick: t.id, pickAs: a.id, sound: 'select', fixed: true, layer: 3, powers: [] }));
+    const items = [{ id: uid('i'), thing: titleT.id, x: Math.round(W2 / 2 - title.length * 11), y: 24 }];
+    const gridW = perRow * (cw + 14) - 14, top = Math.max(90, Math.round((H2 - 100 - rows * (ch + 12)) / 2) + 40);
+    cards.forEach((c, i) => items.push({ id: uid('i'), thing: c.id, x: Math.round((W2 - gridW) / 2 + (i % perRow) * (cw + 14)), y: top + Math.floor(i / perRow) * (ch + 12) }));
+    items.push({ id: uid('i'), thing: goB.id, x: Math.round(W2 / 2 - 100), y: H2 - 76 });
+    const L = { id: uid('l'), name: uniqueLevelName(title), bg: '#22184f', w: W2, h: H2, items, menu: true };
+    let quiet = 0;
+    change(() => {
+      // Rules that run when a level starts (or on a timer) should not run on the select screen.
+      P.rules.forEach(r => {
+        if (r.code != null || !r.when || r.when.some(w => w.type === 'levelIs' || w.type === 'levelIsNot')) return;
+        if (r.when.some(w => ['start', 'after', 'every', 'once'].includes(w.type))) { r.when.unshift(W('levelIsNot', { level: L.id })); quiet++; }
+      });
+      // Names must be unique among themselves too.
+      [titleT, goB, ...cards].forEach(t => { P.things.push(t); });
+      P.levels.unshift(L);
+      P.rules.push({ id: uid('r'), note: 'Character select', when: [W('clicked', { a: goB.id })], do: [D('goLevel', { level: goId || (P.levels[1] && P.levels[1].id) })] });
+      lvl = 0; sel = { item: null, thing: null };
+    });
+    setTab('level');
+    toast('Made "' + L.name + '" as the first level.' + (quiet ? ' ' + quiet + (quiet > 1 ? ' rules now skip' : ' rule now skips') + ' this screen ("The level is not ' + L.name + '").' : '') + ' Press ▶ Play to try it.');
+  }
   function recipesDialog() {
     let dlg;
     const body = h('div', null, h('p', { class: 'hint' }, 'Pick a recipe and it writes the rules for you. Then open them up and change anything you like.'),
-      h('div', { class: 'pick-list' }, RECIPES.map(rc => h('button', { class: 'pick', onclick: () => { dlg.close(); recipeForm(rc); } },
+      h('div', { class: 'pick-list' }, RECIPES.map(rc => h('button', { class: 'pick', onclick: () => { dlg.close(); if (rc.custom) rc.custom(); else recipeForm(rc); } },
         h('span', { style: { fontSize: '1.3rem' } }, rc.icon), h('span', null, h('b', null, rc.name), h('small', null, rc.desc))))));
     dlg = dialog('✨ Recipes: ready-made rules', body, [], { wide: true });
   }
@@ -1328,7 +1420,9 @@
             card({ kind: 'button', name: 'Menu button', text: 'Settings', size: 22, color: '#ffffff', bg: '#6a2fd6', style: 'pill', w: 200, h: 52, sound: 'click' }, '💊 Round button', 'A pill-shaped button.'),
             card({ kind: 'button', name: 'Pause button', text: '⏸', size: 26, color: '#ffffff', bg: '#2b2350', style: 'rounded', w: 56, h: 52, sound: 'click' }, '⏸ Small button', 'For a pause or close button in a corner.'),
             card({ kind: 'slider', name: 'Music slider', counter: '@music', min: 0, max: 100, step: 1, bg: '#1de9c8', w: 240, h: 34 }, '🎚️ Slider', 'Drag it to change a number: the music or sound volume, or any counter.'),
-            card({ kind: 'switch', name: 'Sound switch', counter: '@sound', bg: '#1de9c8', w: 96, h: 42 }, '🔛 On/off switch', 'Click it to turn something on or off: sounds, music, full screen or a counter.')));
+            card({ kind: 'switch', name: 'Sound switch', counter: '@sound', bg: '#1de9c8', w: 96, h: 42 }, '🔛 On/off switch', 'Click it to turn something on or off: sounds, music, full screen or a counter.'),
+            card({ kind: 'button', style: 'card', name: 'Character card', text: 'Knight\n★★★', art: 'knight', size: 18, color: '#ffffff', bg: '#3b2a8a', w: 130, h: 160, sound: 'select' }, '🎭 Character card', 'A big picture card. Set "Clicking it chooses" to make a character or car select.')),
+          h('button', { class: 'btn go', style: { marginTop: '12px' }, onclick: () => { dlg.close(); selectScreenDialog(); } }, '🎭 Make a whole character or car select screen…'));
       }
       if (k === 'shape') content.append(h('div', { class: 'art-grid' }, A.SHAPES.map(s => h('button', { class: 'art-card', onclick: () => { dlg.close(); makeSpriteThing(s.key); } }, artThumb(s.key, 56), s.name))));
     };

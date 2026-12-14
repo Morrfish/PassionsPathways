@@ -310,7 +310,11 @@
       { when: [W('start')], do: [D('music', { music: 'racing' })] },
       { when: [W('after', { sec: 3.2 })], do: [D('message', { text: 'Up = drive, Left/Right = steer.\n3 laps!', sec: 2.5 })] },
     ];
-    return base(three ? '3D Grand Prix' : 'Grand Prix', [{ id: id('l'), name: 'Speedway', bg: '#5d6069', w: 1600, h: 1000, items }], [player, blue, green, yellow, wall, pad, ...g.list()].concat(ground ? [ground.road, ground.curb] : []), rules, []);
+    const track1 = { id: id('l'), name: 'Speedway', bg: '#5d6069', w: 1600, h: 1000, items };
+    rules.forEach(r => r.when.unshift(W('levelIs', { level: track1.id })));
+    const cars = carChoices(three, 360), pickL = selectLevel('Choose your car', [{ as: player, choices: cars }], track1);
+    const swaps = swapColours(player, cars, { carBlue: [blue], carGreen: [green], carYellow: [yellow] });
+    return base(three ? '3D Grand Prix' : 'Grand Prix', [pickL.level, track1], [player, blue, green, yellow, wall, pad, ...g.list()].concat(ground ? [ground.road, ground.curb] : [], cars.map(c => c[0]), pickL.things), pickL.rules.concat(swaps, rules), []);
   }
 
   function kartBattle(three) {
@@ -350,7 +354,11 @@
     const l2 = { id: id('l'), name: 'Battle Arena', bg: '#6b5a8a', w: 800, h: 450, items: arena };
     rules.forEach(r => r.when.forEach(w => { if (w.type === 'levelIs') w.level = w.level === 'L1' ? l1.id : l2.id; }));
     if (three) l2.bg = '#b9a6e0';
-    return base(three ? '3D Kart Battle' : 'Kart Battle', [l1, l2], [racer, fighter, r1, r2, r3, b1, b2, b3, box, fire, shell, wall, crate, ...g.list()].concat(ground ? [ground.road, ground.curb] : []), rules, []);
+    // Pick a kart: it races in the Kart Race, and the Battle Kart turns into the same one in the arena.
+    const cars = carChoices(three, 350), pickL = selectLevel('Choose your kart', [{ as: racer, choices: cars }], l1);
+    const swaps = swapColours(racer, cars, { carBlue: [r1, b1], carGreen: [r2, b2], carPurple: [r3], carYellow: [b3] });
+    const arenaPick = cars.filter(([c]) => c.art !== 'car').map(([c]) => ({ when: [W('levelIs', { level: l2.id }), W('start'), W('chosen', { a: racer.id, b: c.id })], do: [D('turnInto', { a: fighter.id, b: c.id })] }));
+    return base(three ? '3D Kart Battle' : 'Kart Battle', [pickL.level, l1, l2], [racer, fighter, r1, r2, r3, b1, b2, b3, box, fire, shell, wall, crate, ...g.list()].concat(ground ? [ground.road, ground.curb] : [], cars.map(c => c[0]), pickL.things), pickL.rules.concat(swaps, arenaPick, rules), []);
   }
 
   // Clicker / idle game: click the big gem, buy helpers that mine for you, prices go up each time.
@@ -438,11 +446,67 @@
       [{ name: 'Time', start: 180, show: false }, { name: 'Answer', start: 0, show: false }, { name: 'Open', start: 0, show: false }, { name: 'Moved', start: 0, show: false }]);
   }
 
+  // ---------- character / car select screens ----------
+  const uiThing = (kind, name, extra) => Object.assign({ id: id('t'), name, kind, fixed: true, layer: 3, powers: [] }, extra);
+  const words = (name, text, size, color) => ({ id: id('t'), name, kind: 'text', text, size, color, fixed: true, layer: 3, w: 300, h: size + 8, powers: [] });
+  const pickCard = (choice, as, text, w, h) => uiThing('button', choice.name + ' card', { style: 'card', text, size: 16, color: '#ffffff', bg: '#3b2a8a', w, h, pick: choice.id, pickAs: as.id, sound: 'select' });
+  // A select level: rows of { label, as, choices: [[thing, 'line 2']] }, then a Go button to goTo.
+  function selectLevel(title, rows, goTo) {
+    const things = [], items = [], rules = [];
+    const head = words(title, title, 36, '#ffe14a');
+    things.push(head); items.push(item(head, Math.round(400 - title.length * 10), 12));
+    const cw = 112, ch = rows.length > 1 ? 122 : 170, rowH = ch + 40;
+    let y = rows.length > 1 ? 64 : 90;
+    rows.forEach(r => {
+      if (r.label) { const lab = words(r.label + ' label', r.label, 22, '#ffffff'); things.push(lab); items.push(item(lab, 30, y)); }
+      const n = r.choices.length, gw = n * (cw + 12) - 12, x0 = Math.round((800 - gw) / 2);
+      r.choices.forEach(([c, line2], i) => {
+        const card = pickCard(c, r.as, c.name + (line2 ? '\n' + line2 : ''), cw, ch);
+        if (r.label) card.name = c.name + ' card (' + r.label + ')';
+        things.push(card); items.push(item(card, x0 + i * (cw + 12), y + 30));
+      });
+      y += rowH;
+    });
+    const go = uiThing('button', 'Go button', { text: '▶ Go!', size: 26, color: '#ffffff', bg: '#1fb86b', style: 'rounded', w: 200, h: 54, sound: 'start' });
+    things.push(go); items.push(item(go, 300, 388));
+    const level = { id: id('l'), name: title, bg: '#22184f', w: 800, h: 450, items, menu: true };
+    rules.push({ when: [W('clicked', { a: go.id })], do: [D('goLevel', { level: goTo.id })] });
+    return { level, things, rules };
+  }
+  // The five cars to pick from. Computer drivers with the same colour change to red when you take theirs.
+  function carChoices(three, base) {
+    const t = n => (three ? Math.round(n * 0.72) : n);
+    const car = (name, art, speed, turn) => thing(name, art, { powers: [power('car', { speed, turn: t(turn) })] });
+    return [
+      [car('Red Racer', 'car', base, 210), 'All-round'],
+      [car('Blue Comet', 'carBlue', base + 45, 180), 'Fastest'],
+      [car('Green Gecko', 'carGreen', base - 20, 260), 'Best steering'],
+      [car('Yellow Zip', 'carYellow', base + 20, 200), 'Quick'],
+      [car('Purple Storm', 'carPurple', base + 10, 225), 'Sporty'],
+    ];
+  }
+  function swapColours(as, choices, byArt) {
+    // byArt: { carBlue: [thing, …] } computer cars that share a colour with a choice.
+    return choices.filter(([c]) => byArt[c.art] && byArt[c.art].length).map(([c]) => ({
+      when: [W('start'), W('chosen', { a: as.id, b: c.id })],
+      do: byArt[c.art].map(o => D('setPicture', { a: o.id, art: 'car' })),
+    }));
+  }
+
   function brawl() {
     const fire = thing('Fireball', 'fireball', { w: 28, h: 28 });
     const laser = thing('Laser', 'laser');
     const hero = thing('Hero', 'hero', { powers: [power('fighter', { special: fire.id })] });
     const robo = thing('Robo', 'robot', { powers: [power('fighter', { controls: 'computer', special: laser.id, weight: 1.2, skill: 'normal' })] });
+    const ice = thing('Ice shard', 'iceshard', { w: 28, h: 28 });
+    const star = thing('Throwing star', 'shuriken', { w: 26, h: 26, powers: [power('spin', { speed: 720 })] });
+    const magic = thing('Magic bolt', 'magicbolt', { w: 30, h: 30 });
+    const fighterT = (name, art, f) => thing(name, art, { powers: [power('fighter', f)] });
+    const nova = fighterT('Nova', 'heroine', { speed: 320, jump: 680, weight: 0.85, special: ice.id });
+    const sir = fighterT('Sir Clank', 'knight', { speed: 220, jump: 580, power: 1.35, weight: 1.4 });
+    const kage = fighterT('Kage', 'ninja', { speed: 340, jump: 740, power: 0.9, weight: 0.8, special: star.id });
+    const mystic = fighterT('Mystic', 'wizard', { speed: 250, jump: 620, power: 0.9, weight: 0.9, special: magic.id });
+    const roster = [[hero, 'All-round'], [nova, 'Fast'], [sir, 'Strong'], [kage, 'Jumps high'], [mystic, 'Magic'], [robo, 'Heavy']];
     const ground = thing('Stage', 'grass', { tile: true, w: 48, h: 48, layer: 0, powers: [power('solid')] });
     const dirt = thing('Stage bottom', 'dirt', { tile: true, w: 48, h: 48, layer: 0 });
     const cloudP = thing('Cloud platform', 'cloud', { w: 120, h: 36, layer: 0, powers: [power('platform')] });
@@ -454,9 +518,12 @@
       item(hero, 230, 260), item(robo, 520, 260),
     ];
     const rules = [
-      { when: [W('start')], do: [D('music', { music: 'boss' }), D('message', { text: 'Knock Robo off the stage!\nArrows move · Up jumps · Space hits · K special', sec: 3.5 })] },
+      { when: [W('start')], do: [D('music', { music: 'boss' }), D('message', { text: 'Knock your rival off the stage!\nArrows move · Up jumps · Space hits · K special', sec: 3.5 })] },
     ];
-    return base('Brawl Stage', [{ id: id('l'), name: 'Sky Island', bg: '#7ec8ff', w: 800, h: 450, items }], [hero, robo, ground, dirt, cloudP, cloud, fire, laser], rules, []);
+    const stage = { id: id('l'), name: 'Sky Island', bg: '#7ec8ff', w: 800, h: 450, items };
+    rules.forEach(r => r.when.unshift(W('levelIs', { level: stage.id })));
+    const pickL = selectLevel('Choose your fighter', [{ label: 'You', as: hero, choices: roster }, { label: 'Rival', as: robo, choices: roster }], stage);
+    return base('Brawl Stage', [pickL.level, stage], [hero, robo, nova, sir, kage, mystic, ground, dirt, cloudP, cloud, fire, laser, ice, star, magic, ...pickL.things], pickL.rules.concat(rules), []);
   }
 
   // Title screen, settings screen and a pause button: shows off buttons, sliders and switches.

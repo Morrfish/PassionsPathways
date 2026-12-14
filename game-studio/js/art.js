@@ -2945,6 +2945,36 @@
         g.fillStyle = 'rgba(255,255,255,.16)'; rrect(g, x + 3, y + push + 2, w - 6, Math.max(2, (h - depth) * 0.42), Math.max(0, r - 2)); g.fill();
         if (t.border) { g.strokeStyle = t.border; g.lineWidth = 3; rrect(g, x + 1.5, y + push + 1.5, w - 3, h - depth - 3, r); g.stroke(); }
       } else if (o.hover) { g.fillStyle = 'rgba(255,255,255,.12)'; rrect(g, x, y, w, h, 8); g.fill(); }
+      const chosenRing = () => {
+        if (!o.chosen) return;
+        g.save(); g.shadowColor = '#ffd84a'; g.shadowBlur = 14; g.strokeStyle = '#ffd84a'; g.lineWidth = 4;
+        rrect(g, x - 2, y + push - 2, w + 4, h - depth + 4, r + 2); g.stroke(); g.restore();
+        const br = Math.max(9, Math.min(15, w / 9)), bx = x + w - br * 0.6, by = y + push + br * 0.6;
+        g.fillStyle = '#ffd84a'; g.beginPath(); g.arc(bx, by, br, 0, Math.PI * 2); g.fill();
+        g.fillStyle = '#2b1d6b'; g.font = 'bold ' + Math.round(br * 1.3) + 'px system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('✔', bx, by + 1);
+      };
+      // Character card: a big picture of the thing it picks (or its own picture) with the words underneath.
+      const pickT = t.pick ? (project && project.things || []).find(k => k.id === t.pick) : null;
+      if (style === 'card' || (pickT && !t.art && style !== 'none')) {
+        const size = t.size || 18, text = String(o.text != null ? o.text : (t.text == null ? (pickT ? pickT.name : '') : t.text));
+        const lines = text ? text.split('\n') : [], lh = size * 1.15, band = lines.length ? lines.length * lh + 10 : 0;
+        const area = { x: x + 8, y: y + push + 8, w: w - 16, h: h - depth - 16 - band };
+        const look = pickT || (t.art && !String(t.art).startsWith('shape:') ? { kind: 'sprite', art: t.art, w: 48, h: 48 } : null);
+        if (look && area.h > 4 && area.w > 4) {
+          const lw = look.w || 48, lhh = look.h || 48, k = Math.min(area.w / lw, area.h / lhh);
+          const dw = lw * k, dh = lhh * k;
+          g.fillStyle = 'rgba(0,0,0,.18)'; rrect(g, area.x, area.y, area.w, area.h, Math.max(4, r - 6)); g.fill();
+          draw(g, Object.assign({}, look, { kind: look.kind === 'text' ? 'sprite' : look.kind }), project, area.x + (area.w - dw) / 2, area.y + (area.h - dh) / 2, dw, dh, { flip: false });
+        }
+        g.font = 'bold ' + size + 'px "Trebuchet MS", system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
+        lines.forEach((l, i) => {
+          const ly = y + push + h - depth - band + 5 + lh / 2 + i * lh;
+          if (t.outline) { g.lineWidth = Math.max(3, size / 6); g.strokeStyle = 'rgba(0,0,0,.6)'; g.strokeText(l, x + w / 2, ly); }
+          g.fillStyle = i === 0 ? (t.color || '#ffffff') : (t.color2 || '#ffd84a'); g.fillText(l, x + w / 2, ly);
+        });
+        chosenRing();
+        return;
+      }
       let tx = x + w / 2;
       const icon = t.art && !String(t.art).startsWith('shape:') ? t.art : null;
       const size = t.size || 22, text = String(o.text != null ? o.text : (t.text == null ? 'Button' : t.text));
@@ -2964,6 +2994,7 @@
         if (t.outline) { g.lineWidth = Math.max(3, size / 6); g.strokeStyle = 'rgba(0,0,0,.6)'; g.strokeText(l, tx, ly + 1); }
         g.fillStyle = t.color || '#ffffff'; g.fillText(l, tx, ly + 1);
       });
+      chosenRing();
       return;
     }
     if (t.kind === 'slider') {
