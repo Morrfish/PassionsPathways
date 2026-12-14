@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>How to · Mr. Morris's Game Studio</title>
   <link rel="icon" href="img/icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="css/studio.css?v=15">
+  <link rel="stylesheet" href="css/studio.css?v=16">
   <style>
     body { overflow: auto; height: auto; background: var(--paper) }
     .help { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 22px; max-width: 1150px; margin: 0 auto; padding: 18px }
@@ -211,12 +211,24 @@
 <section id="fighting"><h2>🥊 Fighting games</h2>
 <p>Start from <b>Brawl Stage</b>. Give each fighter the <i>Fighter</i> power. Hits add damage %, and the more damage someone has, the farther they fly. Fall off the stage and you lose a life. The last fighter left wins.</p>
 <ul>
-  <li><b>Controls:</b> pick <i>you</i> (arrows or WASD, <kbd>Space</kbd>/<kbd>J</kbd> hits, <kbd>K</kbd> special), <i>player 1</i> and <i>player 2</i> for two people on one keyboard, or <i>computer</i>.</li>
+  <li><b>Controls:</b> pick <i>you</i> (arrows or WASD, <kbd>Space</kbd>/<kbd>J</kbd> hits, <kbd>K</kbd> special), <i>player 1</i> and <i>player 2</i> for two people on one keyboard, <i>player 3</i> and <i>player 4</i> for controllers, or <i>computer</i>.</li>
   <li>Up jumps (once more in the air), Down falls faster or drops through a platform, Up + hit hits upward.</li>
   <li>The special move shoots a thing you pick, or does a dash punch.</li>
 </ul>
 </section>
 
+<section id="players"><h2>🎮 2-4 players and game controllers</h2>
+<p>Up to four people can play on one computer. Players 1 and 2 share the keyboard; players 3 and 4 use game controllers (Xbox, PlayStation or Switch Pro pads, plugged in or Bluetooth). Controllers also work for players 1 and 2. Start from <b>Brawl Party</b>, <b>Party Race</b> or <b>Buddy Run</b>.</p>
+<ul>
+  <li><b>Who plays what:</b> click a player thing and pick <b>🎮 Played by</b> under its powers: <i>Anyone</i>, <i>Player 1</i> (<kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>, <kbd>F</kbd> or <kbd>Space</kbd>, <kbd>G</kbd>), <i>Player 2</i> (arrows, <kbd>K</kbd> or <kbd>Enter</kbd>, <kbd>L</kbd>), <i>Player 3</i> or <i>Player 4</i>. Fighters use <i>Who controls it</i> in the Fighter power instead.</li>
+  <li><b>Controllers:</b> the stick or d-pad moves, <b>A</b> (or X) is the main button (jump, shoot), <b>B</b> is the second button, <b>Start</b> pauses. Fighters: A or up jumps, X or Y hits, B does the special move. A browser only notices a controller after you press one of its buttons.</li>
+  <li><b>Players 3 and 4</b> stay hidden until their controller is plugged in, then pop in with "Player 3 joined!". Fighters set to player 3 or 4 are played by the computer until then.</li>
+  <li><b>Menus:</b> on a menu screen, the arrows, WASD or a controller move a cursor over the buttons, and A, <kbd>Space</kbd> or <kbd>Enter</kbd> presses it. On a select screen, each player's cursor (P1 red, P2 blue, P3 green, P4 yellow) works their own row of cards.</li>
+  <li><b>Sharing the screen:</b> give every player the <i>Camera follows it</i> power and the camera looks at the middle of everyone, and nobody gets left off the side.</li>
+  <li><b>Rules:</b> WHEN <i>Player 2 presses B</i> and WHEN <i>Controller 3 is plugged in</i>. Rules about keys (like <i>Space is pressed</i>) also work with any controller.</li>
+  <li>Each player gets a coloured P1-P4 tag over their head when two or more people play.</li>
+</ul>
+</section>
 <section id="powers"><h2>⚡ Every power</h2>
 <p>Click a thing, then <b>➕ Add a power</b>. Search by name. Each power has settings you can change (speed, jump power…). Or use <b>✨ Quick: make it a…</b> to give a thing a whole set of powers at once (player, enemy, coin, wall, goal…).</p>
 <div id="powerList"></div>
@@ -276,6 +288,7 @@
 <h3>…make a racing game?</h3><p>Start from <b>Grand Prix</b>, <b>Kart Battle</b> or their 3D versions. See <a href="#racing">Racing</a>.</p>
 <h3>…make a clicker or idle game?</h3><p>Start from <b>Gem Tycoon</b>. See <a href="#clicker">Clicker games</a>.</p>
 <h3>…make an escape room or point-and-click game?</h3><p>Start from <b>Escape the Study</b>. See <a href="#clicker">Escape rooms</a>.</p>
+<h3>…make a game for 2-4 players?</h3><p>Start from <b>Brawl Party</b>, <b>Party Race</b> or <b>Buddy Run</b>. See <a href="#players">2-4 players and game controllers</a>.</p>
 <h3>…make a fighting game?</h3><p>Start from <b>Brawl Stage</b>. See <a href="#fighting">Fighting games</a>.</p>
 <h3>…make a character talk?</h3><p>Give it the <i>Talks</i> power and type what it says. Players press <kbd>E</kbd> next to it. Or use the DO steps <b>… says … for … seconds</b> (speech bubble) and <b>Show a talk box</b>.</p>
 <h3>…make a title screen, a menu or a settings screen?</h3><p>Start from <b>Title Screen and Menus</b>. See <a href="#menus">Menus, buttons and settings</a>.</p>
@@ -350,8 +363,8 @@
 
     </article>
   </div>
-  <script src="js/art.js?v=15"></script>
-  <script src="js/catalog.js?v=15"></script>
+  <script src="js/art.js?v=16"></script>
+  <script src="js/catalog.js?v=16"></script>
   <script>
   (function () {
     'use strict';

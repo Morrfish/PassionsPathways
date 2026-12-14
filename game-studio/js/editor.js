@@ -4,7 +4,7 @@
   'use strict';
   const A = window.GS_ART, C = window.GS_CAT, E = window.GS_ENGINE, T = window.GS_TEMPLATES, ART = window.GS_ARTSTUDIO, ACC = window.GS_ACCOUNT;
   const QS = new URLSearchParams(location.search);
-  const VER = '15';
+  const VER = '16';
   const $ = (s, r) => (r || document).querySelector(s);
 
   // ---------- tiny DOM helper ----------
@@ -622,6 +622,14 @@
       (t.powers || []).length ? null : h('p', { class: 'hint' }, 'No powers yet. Powers make things move, jump, shoot or block others.'));
     (t.powers || []).forEach((p, i) => powers.append(powerCard(t, p, i)));
     powers.append(h('button', { class: 'btn sm go', onclick: () => powerPicker(t) }, '＋ Give it a power'));
+    // Who plays it: anyone, or player 1-4 (for 2-4 player games on one computer).
+    const PLAYS = ['platformer', 'topdown', 'runner', 'flap', 'spaceship', 'car', 'grid', 'fps3d'];
+    if ((t.powers || []).some(p => PLAYS.includes(p.type)) && !(t.powers || []).some(p => p.type === 'fighter')) {
+      powers.append(h('label', { class: 'field', style: { marginTop: '10px' } }, h('span', null, '🎮 Played by'),
+        h('select', { onchange: e => change(() => { const v = Number(e.target.value); if (v) t.player = v; else delete t.player; }) },
+          PLAYER_CHOICES.map(([v, l]) => h('option', { value: v, selected: (Number(t.player) || 0) === v }, l)))));
+      if (Number(t.player) >= 3) powers.append(h('p', { class: 'hint' }, 'Players 3 and 4 use game controllers. This thing stays hidden until controller ' + t.player + ' is plugged in and a button on it is pressed.'));
+    }
     if (t.kind !== 'text') powers.append(h('label', { class: 'field', style: { marginTop: '10px' } }, h('span', null, '✨ Quick: make it a…'),
       h('select', { onchange: e => { const r = ROLES.find(x => x.id === e.target.value); if (r) applyRole(t, r); } }, h('option', { value: '' }, '(pick a job for it)'), ROLES.map(r => h('option', { value: r.id }, r.icon + ' ' + r.name)))));
 
@@ -634,6 +642,7 @@
     return h('div', null, card, powers, actions);
   }
 
+  const PLAYER_CHOICES = [[0, 'Anyone (all keys and controllers)'], [1, 'Player 1 (WASD, F or Space, G, or controller 1)'], [2, 'Player 2 (arrows, K or Enter, L, or controller 2)'], [3, 'Player 3 (controller 3)'], [4, 'Player 4 (controller 4)']];
   function powerCard(t, p, i) {
     const def = C.POWER_BY[p.type];
     if (!def) return null;
@@ -1964,7 +1973,7 @@
     const setKey = 'mmgs.settings.' + (P.id || P.title || 'game');
     let settings = null; try { settings = localStorage.getItem(setKey); } catch (e) { /* private mode */ }
     const opts = { startLevel: startLevel || 0, title: startLevel == null, saved, settings };
-    const frame = h('iframe', { class: 'play-frame', sandbox: 'allow-scripts allow-pointer-lock', allow: 'fullscreen', allowfullscreen: true, title: 'Your game' });
+    const frame = h('iframe', { class: 'play-frame', sandbox: 'allow-scripts allow-pointer-lock', allow: 'fullscreen; gamepad', allowfullscreen: true, title: 'Your game' });
     const problem = h('div', { class: 'problem', hidden: true });
     const close = () => { back.remove(); window.removeEventListener('message', onMsg); document.removeEventListener('keydown', onKey, true); };
     const restart = () => { problem.hidden = true; frame.srcdoc = playerHTML(P, opts, src); setTimeout(() => frame.focus(), 100); };

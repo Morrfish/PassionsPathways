@@ -526,6 +526,112 @@
     return base('Brawl Stage', [pickL.level, stage], [hero, robo, nova, sir, kage, mystic, ground, dirt, cloudP, cloud, fire, laser, ice, star, magic, ...pickL.things], pickL.rules.concat(rules), []);
   }
 
+  // ---------- 2-4 players on one computer ----------
+  const P1 = 'player 1 (WASD, F hits, G special)', P2 = 'player 2 (arrows, K hits, L special)';
+  const P3 = 'player 3 (controller 3, or the computer)', P4 = 'player 4 (controller 4, or the computer)';
+  // Four fighters. Players 1 and 2 share the keyboard (or use controllers 1 and 2); players 3 and 4 need
+  // controllers and are played by the computer until theirs is plugged in.
+  function brawlParty() {
+    const fire = thing('Fireball', 'fireball', { w: 28, h: 28 });
+    const laser = thing('Laser', 'laser');
+    const ice = thing('Ice shard', 'iceshard', { w: 28, h: 28 });
+    const star = thing('Throwing star', 'shuriken', { w: 26, h: 26, powers: [power('spin', { speed: 720 })] });
+    const magic = thing('Magic bolt', 'magicbolt', { w: 30, h: 30 });
+    const fighterT = (name, art, f) => thing(name, art, { powers: [power('fighter', Object.assign({ stocks: 3, skill: 'normal' }, f))] });
+    const hero = fighterT('Hero', 'hero', { controls: P1, special: fire.id });
+    const nova = fighterT('Nova', 'heroine', { controls: P2, speed: 320, jump: 680, weight: 0.85, special: ice.id });
+    const sir = fighterT('Sir Clank', 'knight', { controls: P3, speed: 220, jump: 580, power: 1.35, weight: 1.4 });
+    const kage = fighterT('Kage', 'ninja', { controls: P4, speed: 340, jump: 740, power: 0.9, weight: 0.8, special: star.id });
+    const mystic = fighterT('Mystic', 'wizard', { controls: 'computer', speed: 250, jump: 620, power: 0.9, weight: 0.9, special: magic.id });
+    const robo = fighterT('Robo', 'robot', { controls: 'computer', special: laser.id, weight: 1.2 });
+    const roster = [[hero, 'All-round'], [nova, 'Fast'], [sir, 'Strong'], [kage, 'Jumps high'], [mystic, 'Magic'], [robo, 'Heavy']];
+    const ground = thing('Stage', 'grass', { tile: true, w: 48, h: 48, layer: 0, powers: [power('solid')] });
+    const dirt = thing('Stage bottom', 'dirt', { tile: true, w: 48, h: 48, layer: 0 });
+    const cloudP = thing('Cloud platform', 'cloud', { w: 120, h: 36, layer: 0, powers: [power('platform')] });
+    const cloud = thing('Cloud', 'cloud', { layer: 0 });
+    const stage = { id: id('l'), name: 'Party Island', bg: '#7ec8ff', bg2: '#ffd6a5', w: 800, h: 450, items: [
+      item(cloud, 40, 40), item(cloud, 640, 70), item(cloud, 380, 20),
+      item(ground, 112, 320, 576, 48), item(dirt, 160, 368, 480, 48), item(dirt, 208, 416, 384, 48),
+      item(cloudP, 150, 215), item(cloudP, 530, 215), item(cloudP, 340, 120),
+      item(hero, 180, 260), item(nova, 320, 260), item(sir, 450, 260), item(kage, 590, 260),
+    ] };
+    // The select screen: a row of small cards for each player.
+    const things = [], items = [], rules = [];
+    const head = words('Choose your fighters', 'CHOOSE YOUR FIGHTERS', 30, '#ffe14a');
+    things.push(head); items.push(item(head, 236, 6));
+    const tip = words('Tip', 'Players 1-2: keyboard or controllers · Players 3-4: controllers (or the computer)', 15, '#ffffff');
+    tip.w = 640; things.push(tip); items.push(item(tip, 130, 40));
+    [hero, nova, sir, kage].forEach((as, r) => {
+      const y = 64 + r * 82, lab = words('P' + (r + 1) + ' label', 'P' + (r + 1), 26, ['#ff4d5e', '#3d8bff', '#2fd36b', '#ffc915'][r]);
+      things.push(lab); items.push(item(lab, 22, y + 22));
+      roster.forEach(([c, line2], i) => {
+        const card = uiThing('button', c.name + ' card (P' + (r + 1) + ')', { style: 'card', text: c.name, size: 13, color: '#ffffff', bg: '#3b2a8a', w: 104, h: 74, pick: c.id, pickAs: as.id, sound: 'select' });
+        things.push(card); items.push(item(card, 76 + i * 114, y));
+      });
+    });
+    const go = uiThing('button', 'Fight button', { text: '⚔ FIGHT!', size: 24, color: '#ffffff', bg: '#e8590c', style: 'rounded', w: 200, h: 48, sound: 'start' });
+    things.push(go); items.push(item(go, 300, 396));
+    const pickL = { id: id('l'), name: 'Choose your fighters', bg: '#22184f', bg2: '#3d0f3a', w: 800, h: 450, items, menu: true };
+    rules.push(
+      { when: [W('levelIs', { level: pickL.id }), W('start')], do: [D('music', { music: 'arcade' })] },
+      { when: [W('clicked', { a: go.id })], do: [D('goLevel', { level: stage.id })] },
+      { when: [W('levelIs', { level: stage.id }), W('start')], do: [D('music', { music: 'battle' }), D('message', { text: 'Last one on the island wins!', sec: 2.5 })] },
+    );
+    return base('Brawl Party', [pickL, stage], [hero, nova, sir, kage, mystic, robo, ground, dirt, cloudP, cloud, fire, laser, ice, star, magic].concat(things), rules, []);
+  }
+
+  // A race on one screen for 2-4 players (players 3 and 4 join when their controller is plugged in).
+  function partyRace() {
+    const car = (name, art, player) => thing(name, art, { player, powers: [power('car', { speed: 300, turn: 230 })] });
+    const red = car('Red Racer', 'car', 1), blue = car('Blue Comet', 'carBlue', 2), green = car('Green Gecko', 'carGreen', 3), yellow = car('Yellow Zip', 'carYellow', 4);
+    const cpu = thing('Purple Storm', 'carPurple', { powers: [power('aiRacer', { speed: 270, turn: 220, skill: 'normal' })] });
+    const wall = thing('Grass', 'grass', { tile: true, w: 48, h: 48, layer: 0, powers: [power('solid')] });
+    const road = thing('Road', 'road', { tile: true, w: 48, h: 48, layer: 0 });
+    const tree = thing('Tree', 'tree', { layer: 2 });
+    const g = gates(3);
+    const items = [
+      item(road, 24, 24, 752, 402),
+      item(wall, 0, 0, 800, 24), item(wall, 0, 426, 800, 24), item(wall, 0, 0, 24, 450), item(wall, 776, 0, 24, 450),
+      item(wall, 180, 150, 440, 150),
+      item(g.make(1), 380, 24, 16, 126), item(g.make(2), 620, 217, 156, 16), item(g.make(3), 400, 300, 16, 126), item(g.make(4), 24, 217, 156, 16),
+      item(tree, 230, 170), item(tree, 330, 200), item(tree, 450, 175), item(tree, 540, 205),
+      item(red, 430, 36), item(blue, 430, 96), item(green, 500, 36), item(yellow, 500, 96), item(cpu, 300, 66),
+    ];
+    const lvl = { id: id('l'), name: 'Party Track', bg: '#4f9a3c', w: 800, h: 450, items };
+    const rules = [
+      { when: [W('start')], do: [D('music', { music: 'racing' })] },
+      { when: [W('after', { sec: 3.2 })], do: [D('message', { text: 'P1: WASD   P2: arrows   P3/P4: controllers\n3 laps!', sec: 3 })] },
+    ];
+    return base('Party Race', [lvl], [red, blue, green, yellow, cpu, wall, road, tree].concat(g.list()), rules, []);
+  }
+
+  // Jump and Run for 2-4 players: everyone shares the screen, the lives and the score.
+  function buddyRun() {
+    const P = platformer();
+    const hero = P.things.find(t => t.name === 'Player');
+    hero.name = 'Player 1'; hero.player = 1;
+    const more = [['Player 2', 'heroine', 2], ['Player 3', 'knight', 3], ['Player 4', 'ninja', 4]].map(([name, art, n]) => {
+      const t = thing(name, art, { player: n, powers: [power('platformer'), power('camera'), power('stay', { bottom: false })] });
+      return t;
+    });
+    P.things.push(...more);
+    P.levels.forEach(L => {
+      const at = L.items.find(i => i.thing === hero.id);
+      more.forEach((t, k) => L.items.push(item(t, at.x + 50 * (k + 1), at.y)));
+    });
+    // Every rule about Player 1 is copied for the other players.
+    const extra = [];
+    P.rules.forEach(r => {
+      const txt = JSON.stringify([r.when, r.do]);
+      if (!txt.includes(hero.id)) return;
+      more.forEach(t => { const [w, d] = JSON.parse(txt.split(hero.id).join(t.id)); extra.push({ id: id('r'), when: w, do: d }); });
+    });
+    P.rules = P.rules.concat(extra);
+    P.rules[0].do = [D('message', { text: 'Everyone to the flag!\nP1: WASD + Space   P2: arrows + Enter', sec: 3 })];
+    P.title = 'Buddy Run';
+    return P;
+  }
+
   // Title screen, settings screen and a pause button: shows off buttons, sliders and switches.
   function menus() {
     const ui = (kind, name, extra) => Object.assign({ id: id('t'), name, kind, fixed: true, layer: 3, powers: [] }, extra);
@@ -617,6 +723,9 @@
     { key: 'tycoon', name: 'Gem Tycoon', icon: '💎', desc: 'Clicker game: click the giant gem, buy helpers that mine for you, reach 10,000 gems.', make: gemTycoon },
     { key: 'escape', name: 'Escape the Study', icon: '🔐', desc: 'Escape room: click things to find clues, crack the safe, find the key before time runs out.', make: escapeRoom },
     { key: 'brawl', name: 'Brawl Stage', icon: '🥊', desc: 'Fighting game: hit to build up damage %, then knock your rival off the stage. 1 or 2 players.', make: brawl },
+    { key: 'brawlparty', name: 'Brawl Party', icon: '🎉', desc: '2-4 players: everyone picks a fighter, last one on the island wins. Players 3 and 4 use game controllers.', make: brawlParty },
+    { key: 'partyrace', name: 'Party Race', icon: '🏁', desc: '2-4 players race 3 laps on one screen. Players 1-2 on the keyboard, 3-4 on controllers.', make: partyRace },
+    { key: 'buddyrun', name: 'Buddy Run', icon: '🤝', desc: 'Jump and Run for 2-4 players together: shared screen, lives and score.', make: buddyRun },
     { key: 'menus', name: 'Title Screen and Menus', icon: '🔘', desc: 'A title screen with Play, Settings and How to play buttons; volume sliders and switches; a pause button. Copy the menus into any game.', make: menus },
     { key: 'clicker', name: 'Bat Clicker', icon: '🦇', desc: 'Click the bouncing bats before the timer runs out.', make: clicker },
     { key: 'blank', name: 'Empty game', icon: '⬜', desc: 'Start from nothing and build it your way.', make: blank },

@@ -399,6 +399,20 @@
   };
 
   const KEYMAP = { ArrowLeft: 'Left', ArrowRight: 'Right', ArrowUp: 'Up', ArrowDown: 'Down', ' ': 'Space', Spacebar: 'Space', Enter: 'Enter', Shift: 'Shift' };
+  // Players: a key name stands for an action (Left/A = left, Space = button A, ...). Each player has
+  // their own keys and controller (see keysFor in start()).
+  const SEM = { Left: 'L', A: 'L', Right: 'R', D: 'R', Up: 'U', W: 'U', Down: 'D', S: 'D', Space: 'A', Enter: 'A', J: 'A', F: 'A', K: 'B', G: 'B', Shift: 'B', E: 'Y' };
+  const PKEYS = {
+    1: { L: ['A'], R: ['D'], U: ['W'], D: ['S'], A: ['F', 'Space'], B: ['G'], Y: ['E'] },
+    2: { L: ['Left'], R: ['Right'], U: ['Up'], D: ['Down'], A: ['K', 'Enter'], B: ['L'], Y: ['O'] },
+    3: {}, 4: {},
+  };
+  // Controller buttons for each action (A or X both count as the main button).
+  const PADSEM = { L: ['L'], R: ['R'], U: ['U'], D: ['D'], A: ['A', 'X'], B: ['B'], Y: ['Y'] };
+  const PADALL = {};
+  Object.keys(PADSEM).forEach(m => { PADALL[m] = [1, 2, 3, 4].reduce((a, i) => a.concat(PADSEM[m].map(b => 'pad' + i + ':' + b)), []); });
+  const BTN = { left: 'L', right: 'R', up: 'U', down: 'D', A: 'A', B: 'B', Y: 'Y' };
+  const PCOLORS = ['#ffffff', '#ff4d5e', '#3d8bff', '#2fd36b', '#ffc915'];
   function keyName(e) {
     if (KEYMAP[e.key]) return KEYMAP[e.key];
     if (e.key && e.key.length === 1) return e.key.toUpperCase();
@@ -449,7 +463,7 @@
       if (!a || !b || a === b) return a;
       const k = a.id + '>' + b.id;
       if (asCache[k]) return asCache[k];
-      const m = Object.assign({}, b, { id: a.id, name: a.name, everyLevel: a.everyLevel, hidden: a.hidden, base: a, as: b });
+      const m = Object.assign({}, b, { id: a.id, name: a.name, everyLevel: a.everyLevel, hidden: a.hidden, player: a.player, base: a, as: b });
       m._p = Object.assign({}, a._p, b._p);
       m.powers = Object.values(m._p);
       if (a._p.fighter && b._p.fighter) m._p.fighter = Object.assign({}, b._p.fighter, { controls: a._p.fighter.controls, skill: a._p.fighter.skill });
@@ -500,6 +514,7 @@
     const modal = () => pauseUI || askQ || shopUI || battle;
     const saveKey = 'mmgs.save.' + (project.id || project.title || 'game');
     const held = {}, pressed = {}, released = {};
+    const pads = {}; // player number -> true while their controller is plugged in
     const mouse = { x: 0, y: 0, sx: 0, sy: 0, clicked: false, uiClick: false, down: false, drag: null, ui: null };
 
     // ---------- menus, buttons and settings ----------
@@ -561,7 +576,7 @@
     function uiLook(n) {
       if (!UIK[n.t.kind]) return {};
       const v = uiVal(n), [a, b] = uiRange(n);
-      return { hover: !!n.st.hover, down: !!n.st.down, value: v, ratio: clamp((v - a) / (b - a), 0, 1), on: !!v, chosen: isChosen(n.t) };
+      return { hover: !!n.st.hover || Object.values(uiFoc).includes(n), down: !!n.st.down || n.st.downT > 0, value: v, ratio: clamp((v - a) / (b - a), 0, 1), on: !!v, chosen: isChosen(n.t) };
     }
     function pauseRows() {
       const pct = v => v ? v + '%' : '🔇 off';
@@ -811,10 +826,13 @@
       once() { const s = st(); if (s.fired) return false; s.fired = true; return true; },
       every(sec) { const s = st(); sec = Math.max(0.05, Number(sec) || 1); if (s.next == null) s.next = sec; if (levelTime >= s.next) { s.next += sec; if (s.next <= levelTime) s.next = levelTime + sec; return true; } return false; },
       after(sec) { const s = st(); if (!s.done && levelTime >= (Number(sec) || 0)) { s.done = true; return true; } return false; },
-      keyPressed: k => !!pressed[k],
-      keyHeld: k => !!held[k],
-      keyReleased: k => !!released[k],
-      clicked(name) { if (!mouse.clicked && !mouse.uiClick) return narrow(name, []); return narrow(name, sel(name).filter(i => !i.hidden && inside(i, mouse))); },
+      keyPressed: k => keyHit(k),
+      keyHeld: k => keyDown(k),
+      keyReleased: k => keysFor(k, 0).some(q => released[q]),
+      playerButton(p, b, how) { p = Number(p) || 1; const m = BTN[b] || 'A'; const ks = (PKEYS[p][m] || []).concat(PADSEM[m].map(q => 'pad' + p + ':' + q)); const src = how === 'held' ? held : pressed; return ks.some(q => src[q]); },
+      controllerIn: p => padIn(Number(p) || 1),
+      controllers: () => Object.keys(pads).length,
+      clicked(name) { if (padClick) return narrow(name, sel(name).filter(i => i === padClick)); if (!mouse.clicked && !mouse.uiClick) return narrow(name, []); return narrow(name, sel(name).filter(i => !i.hidden && inside(i, mouse))); },
       clickedAnywhere: () => mouse.clicked,
       mouseOver: name => narrow(name, sel(name).filter(i => !i.hidden && inside(i, mouse))),
       switchOn: name => narrow(name, sel(name).filter(i => !!uiVal(i))),
@@ -985,6 +1003,7 @@
       const size = { w: w || t.w || 48, h: h || t.h || 48 };
       const n = { uid: ++uid, t, name: t.name, x, y, w: size.w, h: size.h, w0: size.w, h0: size.h, vx: 0, vy: 0, flip: false, hidden: !!t.hidden, ground: false, groundOn: null, angle: 0, sx: x, sy: y, face: { x: 1, y: 0 }, st: {}, dead: false, text: t.text || '', bob: Math.random() * 6, hp: 0, maxhp: 0, safeT: 0, born: clock };
       if (t.kind === 'text') { const s = A.textSize(t, fill(n.text)); n.w = s.w; n.h = s.h; }
+      if (needPad(t) && !padIn(needPad(t))) { n.hidden = true; n.st.join = needPad(t); }
       const P = t._p;
       if (P.health) { n.hp = n.maxhp = Math.max(1, Number(P.health.max) || 3); }
       if (P.mover) {
@@ -1011,6 +1030,7 @@
       levelIdx = clamp(i | 0, 0, project.levels.length - 1);
       level = Object.assign({ w: W, h: H, bg: '#8fd3ff' }, project.levels[levelIdx]);
       level.w = Math.max(level.w || W, 1); level.h = Math.max(level.h || H, 1);
+      for (const c in uiFoc) delete uiFoc[c];
       inst = []; ruleState = {}; levelTime = 0; firstFrame = true; msg = null; pending = null; pendingKeep = false; parts = []; talkQ = [];
       bgOverride = null; camName = null; camZoom = 1; speed = 1;
       (level.items || []).forEach(it => {
@@ -1089,8 +1109,29 @@
       if (res.hitY && !isPush) n.vy = 0;
       return res;
     }
-    const keyDown = (...ks) => ks.some(k => held[k]);
-    const keyHit = (...ks) => ks.some(k => pressed[k]);
+    // ---------- players and controllers ----------
+    // A thing can be played by anyone (every key and controller) or by player 1-4. While a thing moves,
+    // `scope` is its player, and every key check turns into that player's keys and controller:
+    // player 1 = WASD + F/Space + G (controller 1), player 2 = arrows + K/Enter + L (controller 2),
+    // players 3 and 4 = controllers 3 and 4. Key names mean an action: Left/A = left, Space = button A, ...
+    let scope = 0;
+    function keysFor(k, p) {
+      const m = SEM[k];
+      if (!p) return m ? [k].concat(PADALL[m]) : [k];
+      if (!m) return [k];
+      return (PKEYS[p][m] || []).concat(PADSEM[m].map(b => 'pad' + p + ':' + b));
+    }
+    const keyDown = (...ks) => ks.some(k => keysFor(k, scope).some(q => held[q]));
+    const keyHit = (...ks) => ks.some(k => keysFor(k, scope).some(q => pressed[q]));
+    // Which player plays a thing (0 = anyone). A fighter's "Who controls it" wins.
+    function playerOf(n) {
+      const f = n.t._p.fighter;
+      if (f) { const k = fighterKind(f); return k === 'p1' ? 1 : k === 'p2' ? 2 : k === 'p3' ? 3 : k === 'p4' ? 4 : k === 'cpu' ? -1 : (Number(n.t.player) || 0); }
+      return Number(n.t.player) || 0;
+    }
+    const padIn = p => !!pads[p];
+    // Player 3 and 4 things wait (hidden) until their controller is plugged in.
+    const needPad = t => !t._p.fighter && Number(t.player) >= 3 ? Number(t.player) : 0;
     function nearest(n, name) {
       let best = null, bd = Infinity;
       if (name) inst.forEach(o => {
@@ -1187,7 +1228,7 @@
       return best ? { gt: best, d: bd } : null;
     }
     function raceProgress(n) { if (n.st.place) return 1e9 - n.st.place; const ng = nextGate(n); return (n.st.crossed || 0) * 100000 - (ng ? ng.d : 0); }
-    function racePlace(n) { const me = raceProgress(n); return 1 + inst.filter(o => o !== n && isKart(o) && raceProgress(o) > me).length; }
+    function racePlace(n) { const me = raceProgress(n); return 1 + inst.filter(o => o !== n && isKart(o) && !o.hidden && raceProgress(o) > me).length; }
     const ordinal = k => k + (k % 10 === 1 && k % 100 !== 11 ? 'st' : k % 10 === 2 && k % 100 !== 12 ? 'nd' : k % 10 === 3 && k % 100 !== 13 ? 'rd' : 'th');
     function raceStep(dt) {
       if (!race) return;
@@ -1210,8 +1251,11 @@
               st.place = ++race.order; finishedNow.push(n);
               if (n.t._player) {
                 sfx('yay');
+                const humans = new Set(inst.filter(o => o.t._player && isKart(o) && !o.hidden).map(playerOf));
                 if (!race.first || race.first.t._p.raceGate.end !== 'nothing (I will use a rule)') {
-                  if (st.place === 1) api.win('🏆 You won the race!'); else api.gameOver('You came ' + ordinal(st.place) + '!\nTry again for 1st place.');
+                  // With two or more people racing, the first of them over the line wins.
+                  if (humans.size > 1) api.win((st.place === 1 ? '🏆 ' : '🏁 ') + shownName(n) + ' beat the other players!' + (st.place === 1 ? '' : '\n(' + ordinal(st.place) + ' place)'));
+                  else if (st.place === 1) api.win('🏆 You won the race!'); else api.gameOver('You came ' + ordinal(st.place) + '!\nTry again for 1st place.');
                 }
               }
               break;
@@ -1275,7 +1319,7 @@
       const h = n.st.held;
       if (race && race.count > 0) return;
       let go = false;
-      if (n.t._player) go = !!pressed[h.key];
+      if (n.t._player) go = keyHit(h.key);
       else {
         const age = clock - h.t0;
         if (h.boost) go = age > 0.6 + (n.uid % 5) * 0.3;
@@ -1348,7 +1392,8 @@
       p1: { L: ['A'], R: ['D'], U: ['W'], D: ['S'], hit: ['F'], sp: ['G'] },
       p2: { L: ['Left'], R: ['Right'], U: ['Up'], D: ['Down'], hit: ['K'], sp: ['L'] },
     };
-    const fighterKind = s => { const c = s.controls || 'you'; return /^computer/.test(c) ? 'cpu' : /^player 1/.test(c) ? 'p1' : /^player 2/.test(c) ? 'p2' : 'you'; };
+    // Players 3 and 4 are the computer until their controller is plugged in.
+    const fighterKind = s => { const c = s.controls || 'you'; return /^computer/.test(c) ? 'cpu' : /^player 1/.test(c) ? 'p1' : /^player 2/.test(c) ? 'p2' : /^player 3/.test(c) ? (padIn(3) ? 'p3' : 'cpu') : /^player 4/.test(c) ? (padIn(4) ? 'p4' : 'cpu') : 'you'; };
     const fighters = () => inst.filter(i => i.t._p.fighter && !i.dead);
     function fight(n, s, dt) {
       const st = n.st;
@@ -1356,7 +1401,13 @@
       const kind = fighterKind(s);
       let inp;
       if (kind === 'cpu') inp = fighterAI(n, s, dt);
-      else { const K = FKEYS[kind]; inp = { dir: (keyDown(...K.R) ? 1 : 0) - (keyDown(...K.L) ? 1 : 0), jump: keyHit(...K.U), up: keyDown(...K.U), down: keyDown(...K.D), hit: keyHit(...K.hit), sp: keyHit(...K.sp) }; }
+      else {
+        // Keyboard keys for this fighter, plus a controller: stick or d-pad moves, A or up jumps, X or Y hits, B special.
+        const K = FKEYS[kind] || { L: [], R: [], U: [], D: [], hit: [], sp: [] }, pn = { p1: 1, p2: 2, p3: 3, p4: 4 }[kind] || (Number(n.t.player) || 0);
+        const pk = (b, src) => (pn ? ['pad' + pn + ':' + b] : [1, 2, 3, 4].map(i => 'pad' + i + ':' + b)).some(q => src[q]);
+        const kd = ks => ks.some(k => held[k]), kh = ks => ks.some(k => pressed[k]);
+        inp = { dir: (kd(K.R) || pk('R', held) ? 1 : 0) - (kd(K.L) || pk('L', held) ? 1 : 0), jump: kh(K.U) || pk('U', pressed) || pk('A', pressed), up: kd(K.U) || pk('U', held), down: kd(K.D) || pk('D', held), hit: kh(K.hit) || pk('X', pressed) || pk('Y', pressed), sp: kh(K.sp) || pk('B', pressed) };
+      }
       const sp = Number(s.speed) || 270, grav = Number(s.gravity) || 1700, jp = Number(s.jump) || 640;
       if (st.inv > 0) st.inv -= dt;
       if (st.stun > 0) { st.stun -= dt; inp = { dir: 0 }; n.vx *= Math.pow(0.45, dt); }
@@ -1472,7 +1523,7 @@
       const s = n.t._p.attack;
       n.st.atkCool = (n.st.atkCool || 0) - dt;
       if (n.st.atkT > 0) n.st.atkT -= dt;
-      if (pressed[s.key || 'Space'] && n.st.atkCool <= 0) {
+      if (keyHit(s.key || 'Space') && n.st.atkCool <= 0) {
         n.st.atkCool = Math.max(0.1, Number(s.wait) || 0.35); n.st.atkT = SWING; n.st.atkHit = new Set(); n.st.atkDir = facing(n);
         if (s.sound) sfx(s.sound, project);
       }
@@ -1524,7 +1575,7 @@
       if (P.dash) {
         const s = P.dash;
         n.st.dashCool = (n.st.dashCool || 0) - dt;
-        if (pressed[s.key || 'Shift'] && n.st.dashCool <= 0) { n.st.dashT = Number(s.time) || 0.18; n.st.dashCool = Number(s.wait) || 0.7; n.st.dashDir = P.topdown && (n.face.x || n.face.y) ? n.face : { x: n.flip ? -1 : 1, y: 0 }; burst('dust', center(n).x, center(n).y, 8); }
+        if (keyHit(s.key || 'Shift') && n.st.dashCool <= 0) { n.st.dashT = Number(s.time) || 0.18; n.st.dashCool = Number(s.wait) || 0.7; n.st.dashDir = P.topdown && (n.face.x || n.face.y) ? n.face : { x: n.flip ? -1 : 1, y: 0 }; burst('dust', center(n).x, center(n).y, 8); }
       }
       if (n.st.dashT > 0) {
         n.st.dashT -= dt;
@@ -1799,7 +1850,7 @@
       if (P.shooter) {
         const s = P.shooter;
         n.st.cool = (n.st.cool || 0) - dt;
-        if (s.$shot && held[s.key || 'Space'] && n.st.cool <= 0) {
+        if (s.$shot && keyDown(s.key || 'Space') && n.st.cool <= 0) {
           n.st.cool = Math.max(0.05, Number(s.wait) || 0.3);
           const sp = Number(s.speed) || 550;
           let d = s.dir || 'facing', vx = 0, vy = 0;
@@ -1993,7 +2044,7 @@
           const s = P.talks, range = Number(s.range) || 80;
           const close = alive(s._who).some(p => { const a = center(p), b = center(n); return Math.hypot(a.x - b.x, a.y - b.y) <= range + (n.w + p.w) / 4 || overlap(p, n); });
           n.st.near = close;
-          if (close && ((s.auto && !n.st.wasNear) || (!s.auto && pressed[s.key || 'E']))) api.talk(n.name, s.words || '');
+          if (close && ((s.auto && !n.st.wasNear) || (!s.auto && keyHit(s.key || 'E')))) api.talk(n.name, s.words || '');
           n.st.wasNear = close;
         }
         if (P.item) {
@@ -2009,7 +2060,7 @@
           const s = P.shop, who = s._who ? alive(s._who) : players();
           const close = who.some(p => { const a = center(p), b = center(n); return Math.hypot(a.x - b.x, a.y - b.y) <= 90 + (n.w + p.w) / 4 || overlap(p, n); });
           n.st.near = close;
-          if (close && pressed[s.key || 'E'] && !modal()) openShop(n, who[0]);
+          if (close && keyHit(s.key || 'E') && !modal()) openShop(n, who[0]);
         }
         if (P.encounter && !battle) {
           const s = P.encounter, list = [s.$m1, s.$m2, s.$m3].filter(Boolean), who = s._who ? alive(s._who) : players();
@@ -2082,15 +2133,22 @@
 
     function updateCamera(snap) {
       const vw = W / camZoom, vh = H / camZoom;
-      const f = camName ? inst.find(i => i.name === camName && !i.dead) : inst.find(i => i.t._p.camera && !i.dead);
+      const many = camName ? [] : inst.filter(i => i.t._p.camera && !i.dead && !i.hidden);
+      const f = camName ? inst.find(i => i.name === camName && !i.dead) : many[0] || inst.find(i => i.t._p.camera && !i.dead);
       let tx = cam.x, ty = cam.y;
-      if (f) { tx = f.x + f.w / 2 - vw / 2; ty = f.y + f.h / 2 - vh / 2; }
+      if (many.length > 1) {
+        // Several players with a camera: look at the middle of them all.
+        const x0 = Math.min(...many.map(i => i.x)), x1 = Math.max(...many.map(i => i.x + i.w)), y0 = Math.min(...many.map(i => i.y)), y1 = Math.max(...many.map(i => i.y + i.h));
+        tx = (x0 + x1) / 2 - vw / 2; ty = (y0 + y1) / 2 - vh / 2;
+      } else if (f) { tx = f.x + f.w / 2 - vw / 2; ty = f.y + f.h / 2 - vh / 2; }
       else if (snap) { tx = 0; ty = 0; }
       tx = clamp(tx, 0, Math.max(0, level.w - vw)); ty = clamp(ty, 0, Math.max(0, level.h - vh));
       if (level.w < vw) tx = (level.w - vw) / 2;
       if (level.h < vh) ty = (level.h - vh) / 2;
       if (snap) cam = { x: tx, y: ty };
       else { cam.x += (tx - cam.x) * 0.18; cam.y += (ty - cam.y) * 0.18; }
+      // ...and nobody gets left off the side of the screen.
+      if (many.length > 1 && level.w > vw) many.forEach(i => { const lo = cam.x + 2, hi = cam.x + vw - i.w - 2; if (i.x < lo) { i.x = lo; if (i.vx < 0) i.vx = 0; } else if (i.x > hi) { i.x = hi; if (i.vx > 0) i.vx = 0; } });
     }
 
     // ---------- one step of the game ----------
@@ -2104,7 +2162,11 @@
       // Dragging with the mouse.
       if (mouse.drag && !mouse.drag.dead) { mouse.drag.x = mouse.x - mouse.dragDx; mouse.drag.y = mouse.y - mouse.dragDy; mouse.drag.vx = 0; mouse.drag.vy = 0; }
       moveSliders(dt);
-      for (const n of inst.slice()) if (!n.dead && n !== mouse.drag) movePowers(n, dt);
+      for (const n of inst.slice()) {
+        if (n.st.join) { if (!padIn(n.st.join)) continue; n.hidden = false; delete n.st.join; burst('sparkle', center(n).x, center(n).y, 12); sfx('powerup'); msg = { text: 'Player ' + playerOf(n) + ' joined!', t: 1.4 }; }
+        if (n.dead || n === mouse.drag) continue;
+        scope = Math.max(0, playerOf(n)); movePowers(n, dt); scope = 0;
+      }
       touchPowers();
       raceStep(dt);
       kartShots();
@@ -2126,6 +2188,7 @@
         if (i.sayT > 0) { i.sayT -= dt; if (i.sayT <= 0) i.say = null; }
         if (i.st.squash > 0) i.st.squash -= dt;
         if (i.st.flashT > 0) i.st.flashT -= dt;
+        if (i.st.downT > 0) i.st.downT -= dt;
       });
       inst.forEach(i => { i.st.jumped = false; i.st.shot = false; if (i.t.kind === 'text') { const s = A.textSize(i.t, fill(i.text)); i.w = s.w; i.h = s.h; } });
       inst = inst.filter(i => !i.dead);
@@ -2512,7 +2575,10 @@
         fightRoster.forEach((f, i) => {
           const x = W / 2 - (n2 * (pw + 10) - 10) / 2 + i * (pw + 10), dmg = f.st.dmg || 0, out = f.dead;
           g.fillStyle = 'rgba(20,12,60,' + (out ? 0.4 : 0.78) + ')'; roundRect(x, y, pw, 60, 12); g.fill();
-          A.draw(g, f.t, project, x + 6, y + 8, 44, 44, { alpha: out ? 0.3 : 1 });
+          const fp = playerOf(f);
+          if (fp > 0 && fightRoster.some(o => o !== f && playerOf(o) > 0)) { g.strokeStyle = PCOLORS[fp]; g.lineWidth = 3; roundRect(x, y, pw, 60, 12); g.stroke(); g.fillStyle = PCOLORS[fp]; g.font = 'bold 11px system-ui'; g.textBaseline = 'top'; g.fillText('P' + fp, x + 8, y + 46); }
+          else if (fp < 0) { g.fillStyle = '#b9b3e6'; g.font = 'bold 11px system-ui'; g.textBaseline = 'top'; g.fillText('CPU', x + 8, y + 46); }
+          A.draw(g, f.t, project, x + 6, y + 6, 40, 40, { alpha: out ? 0.3 : 1 });
           g.textBaseline = 'top'; g.font = 'bold 13px system-ui'; g.fillStyle = '#fff'; g.fillText(shownName(f), x + 56, y + 6);
           g.font = 'bold 26px "Trebuchet MS", system-ui, sans-serif'; g.fillStyle = out ? '#888' : 'hsl(' + Math.max(0, 55 - dmg / 3) + ',100%,' + Math.max(52, 96 - dmg / 3) + '%)';
           g.fillText(out ? 'OUT' : Math.round(dmg) + '%', x + 56, y + 22);
@@ -2624,12 +2690,15 @@
     // The race screen: big place and standings (left), lap (bottom left), time and map (right), speed (bottom right).
     function drawRaceHud(me) {
       const F = '"Trebuchet MS", system-ui, sans-serif', low = touchUI ? Math.min(W, H) * 0.24 : 0;
-      const karts = inst.filter(isKart).map(n => ({ n, p: racePlace(n) })).sort((a, b) => a.p - b.p);
+      const karts = inst.filter(n => isKart(n) && (!n.hidden || n === me)).map(n => ({ n, p: racePlace(n) })).sort((a, b) => a.p - b.p);
       const place = karts.find(k => k.n === me).p;
+      // Two or more people racing: no big place or speed for one of them; names and laps for each.
+      const humans = karts.filter(k => k.n.t._player && !k.n.hidden && playerOf(k.n) > 0), multi = new Set(humans.map(k => playerOf(k.n))).size > 1;
       let y = ((project.counters || []).some(c => c.show) ? 44 : 6) + (me.maxhp && me.t._p.health.bar !== false ? 34 : 0);
       const outline = (txt, x, yy, fillS, lw) => { g.lineWidth = lw || 6; g.strokeStyle = 'rgba(20,12,40,.85)'; g.strokeText(txt, x, yy); g.fillStyle = fillS; g.fillText(txt, x, yy); };
       g.lineJoin = 'round'; g.textBaseline = 'top'; g.textAlign = 'left';
       // Big place.
+      if (!multi) {
       g.font = 'italic 900 64px ' + F;
       const gr = g.createLinearGradient(0, y, 0, y + 64), cols = place === 1 ? ['#fff6a8', '#ffb400'] : place === 2 ? ['#ffffff', '#9aa7b8'] : place === 3 ? ['#ffd2a1', '#c46a2a'] : ['#ffffff', '#c9c4ff'];
       gr.addColorStop(0, cols[0]); gr.addColorStop(1, cols[1]);
@@ -2637,21 +2706,31 @@
       const pw = g.measureText(String(place)).width;
       g.font = 'italic 900 26px ' + F; outline(ordinal(place).replace(/^\d+/, ''), 18 + pw, y + 8, gr, 6);
       y += 72;
+      }
       // Standings.
       karts.slice(0, 8).forEach(k => {
-        const mine = k.n === me, col = kartColor(k.n.art || k.n.t.art);
+        const mine = !multi && k.n === me, col = kartColor(k.n.art || k.n.t.art), kp = multi ? playerOf(k.n) : 0;
         g.fillStyle = mine ? 'rgba(255,201,21,.9)' : 'rgba(20,12,60,.62)'; roundRect(10, y, 176, 24, 8); g.fill();
+        if (kp > 0) { g.strokeStyle = PCOLORS[kp]; g.lineWidth = 2.5; roundRect(10, y, 176, 24, 8); g.stroke(); }
         g.font = 'bold 14px ' + F; g.fillStyle = mine ? '#2b1d6b' : '#fff'; g.fillText(String(k.p), 18, y + 5);
         g.fillStyle = col; roundRect(36, y + 4, 22, 16, 5); g.fill(); g.strokeStyle = 'rgba(0,0,0,.4)'; g.lineWidth = 1; g.stroke();
-        g.fillStyle = mine ? '#2b1d6b' : '#fff'; g.fillText((mine ? 'You' : shownName(k.n)).slice(0, 15), 66, y + 5);
+        g.fillStyle = mine ? '#2b1d6b' : '#fff'; g.fillText((mine ? 'You' : (kp > 0 ? 'P' + kp + ' ' : '') + shownName(k.n)).slice(0, 15), 66, y + 5);
         if (k.n.st.place) g.fillText('🏁', 160, y + 4);
         y += 28;
       });
       // Lap.
       const lap = Math.max(1, Math.min(race.laps, me.st.lap || 1));
       g.textBaseline = 'alphabetic';
+      if (multi) {
+        humans.slice().sort((a, b) => playerOf(a.n) - playerOf(b.n)).forEach((k, i) => {
+          const hp = playerOf(k.n), l = Math.max(1, Math.min(race.laps, k.n.st.lap || 1));
+          g.font = 'italic 900 26px ' + F; outline('P' + hp + ' ' + (k.n.st.place ? '🏁' : l + '/' + race.laps), 16 + i * 120, H - 14 - low, PCOLORS[hp], 6);
+        });
+        g.font = 'bold 14px ' + F; outline('LAPS', 16, H - 48 - low, '#fff', 4);
+      } else {
       g.font = 'italic 900 22px ' + F; outline('LAP', 16, H - 52 - low, '#fff', 5);
       g.font = 'italic 900 44px ' + F; outline(lap + '/' + race.laps, 66, H - 14 - low, '#fff', 7);
+      }
       // Time.
       const tm = race.time || 0, mm = Math.floor(tm / 60), ss = Math.floor(tm % 60), cs = Math.floor((tm * 100) % 100);
       const tt = mm + "'" + String(ss).padStart(2, '0') + '"' + String(cs).padStart(2, '0');
@@ -2672,6 +2751,7 @@
         g.lineWidth = k.n === me ? 2.5 : 1; g.strokeStyle = k.n === me ? '#fff' : 'rgba(0,0,0,.6)'; g.stroke();
       });
       // Speed.
+      if (multi) { g.textAlign = 'left'; return; }
       const car = me.t._p.car, top = Number(car && car.speed) || 360, v = Math.abs(me.st.v || 0), sk = clamp(v / (top * 1.25), 0, 1);
       const sx = W - 78, sy = H - 34 - low, R = 54, a0 = Math.PI * 0.8, a1 = Math.PI * 2.2;
       g.lineCap = 'round';
@@ -2843,6 +2923,13 @@
         g.fillText((talkQ.length > 1 ? '▶ more' : '✓') + '  (click or press any key)', bx + bw - 16, by + bh - 24);
         g.textAlign = 'left'; g.textBaseline = 'alphabetic';
       }
+      if (!eye3D()) drawPlayerTags();
+      drawCursors();
+      if (padNote) {
+        padNote.t -= lastFrameDt;
+        if (padNote.t <= 0) padNote = null;
+        else { g.save(); g.globalAlpha = Math.min(1, padNote.t * 2); g.font = 'bold 15px system-ui, sans-serif'; const tw = g.measureText(padNote.text).width + 28; g.fillStyle = 'rgba(20,12,60,.85)'; roundRect(W / 2 - tw / 2, H - 44, tw, 30, 15); g.fill(); g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(padNote.text, W / 2, H - 29); g.restore(); }
+      }
       if (msg && !modal()) banner(fill(msg.text), H * 0.28, 38, '#ffe066');
       if (end) {
         g.fillStyle = 'rgba(10,12,40,.72)'; g.fillRect(0, 0, W, H);
@@ -2915,6 +3002,10 @@
       if (talkQ.length) { if (!e.repeat) talkQ.shift(); held[k] = true; return; }
       if (k === 'P' && project.pauseMenu && !pauseUI && !e.repeat && !modal()) { openPause(); return; }
       if (modal()) { if (!e.repeat) uiKey(k); held[k] = true; return; }
+      if (!held[k] && !e.repeat && SEM[k] && !end) {
+        const p = Object.keys(PKEYS).find(q => Object.values(PKEYS[q]).some(a => a.includes(k)));
+        if (navUI(Number(p) || 0, SEM[k] === 'Y' ? '' : SEM[k])) { held[k] = true; return; }
+      }
       if (!held[k]) pressed[k] = true;
       held[k] = true;
       if (end && (k === 'Space' || k === 'Enter')) restartGame();
@@ -2977,6 +3068,111 @@
     }
     function uiUnder(p) { return inst.filter(i => UIK[i.t.kind] && !i.hidden && !i.dead && inside(i, p)).sort((a, b) => ((a.t.layer == null ? 1 : a.t.layer) - (b.t.layer == null ? 1 : b.t.layer)) || (a.uid - b.uid)).pop() || null; }
     function onBlur() { for (const k in held) held[k] = false; }
+
+    // ---------- controllers ----------
+    // Controllers 1-4 (in the order the browser lists them) are players 1-4. A browser only lists a
+    // controller after one of its buttons is pressed.
+    let padClick = null, padNote = null, lastFrameDt = 0;
+    function pollPads() {
+      let list = [];
+      try { list = navigator.getGamepads ? Array.from(navigator.getGamepads()).filter(g => g && g.connected !== false) : []; } catch (e) { list = []; }
+      const was = Object.assign({}, pads);
+      for (const k in pads) delete pads[k];
+      list.sort((a, b) => a.index - b.index).slice(0, 4).forEach((gp, i) => {
+        const p = i + 1, b = j => !!(gp.buttons[j] && (gp.buttons[j].pressed || gp.buttons[j].value > 0.5));
+        const ax = gp.axes[0] || 0, ay = gp.axes[1] || 0;
+        const now = { L: ax < -0.5 || b(14), R: ax > 0.5 || b(15), U: ay < -0.5 || b(12), D: ay > 0.5 || b(13), A: b(0), B: b(1), X: b(2), Y: b(3), S: b(9) };
+        pads[p] = true;
+        if (!was[p]) padNote = { text: '🎮 Controller ' + p + ' is ready (player ' + p + ')', t: 2.5 };
+        for (const k in now) {
+          const q = 'pad' + p + ':' + k, before = !!held[q];
+          held[q] = now[k];
+          if (now[k] && !before && !padEdge(p, k)) pressed[q] = true;
+          if (!now[k] && before) released[q] = true;
+        }
+      });
+      for (const p in was) if (!pads[p]) ['L', 'R', 'U', 'D', 'A', 'B', 'X', 'Y', 'S'].forEach(k => { held['pad' + p + ':' + k] = false; });
+    }
+    // A controller button that works the screens around the game. Returns true when it was used up.
+    function padEdge(p, k) {
+      if (showTitle) { showTitle = false; return true; }
+      if (talkQ.length) { talkQ.shift(); return true; }
+      if (end) { if (k === 'A' || k === 'S') restartGame(); return true; }
+      if (k === 'S') { if (modal()) uiKey('Escape'); else if (project.pauseMenu) openPause(); return true; }
+      if (modal()) { const m = { L: 'Left', R: 'Right', U: 'Up', D: 'Down', A: 'Enter', X: 'Enter', B: 'Escape' }[k]; if (m) uiKey(m); return true; }
+      return navUI(p, { X: 'A' }[k] || k);
+    }
+    // Menu cursors: on a menu (a level with no one to play), the d-pad or keys move a cursor over the
+    // buttons and A presses them. Picture cards for player N are worked by player N's cursor.
+    const uiFoc = {};
+    function cardOwner(t) {
+      if (!(t.kind === 'button' && t.pick && t.pickAs && byId[t.pickAs])) return null;
+      const a = byId[t.pickAs], f = a._p && a._p.fighter;
+      const c = f ? (f.controls || 'you') : '';
+      const p = f ? (/^player ([1-4])/.test(c) ? Number(c.match(/^player ([1-4])/)[1]) : 0) : (Number(a.player) || 0);
+      return p;
+    }
+    function navUI(p, k) {
+      if (!/^[LRUDA]$/.test(k)) return false;
+      if (players().some(n => !n.hidden)) return false;
+      const ui = inst.filter(i => UIK[i.t.kind] && !i.hidden && !i.dead);
+      if (!ui.length) return false;
+      const owners = new Set(ui.map(i => cardOwner(i.t)).filter(o => o != null));
+      const c = owners.has(p) ? p : (owners.has(0) || !owners.size ? 0 : null);
+      if (c == null) return false;
+      const mine = ui.filter(i => { const o = cardOwner(i.t); return o == null || o === c; });
+      const box = i => onScreenT(i.t) ? { x: i.x, y: i.y } : { x: (i.x - cam.x) * camZoom, y: (i.y - cam.y) * camZoom };
+      const mid = i => { const b = box(i); return { x: b.x + i.w / 2, y: b.y + i.h / 2 }; };
+      let f = uiFoc[c] && mine.includes(uiFoc[c]) ? uiFoc[c] : null;
+      // The first arrow press shows the cursor; until then A / Space / Enter are left to the game's rules.
+      if (!f) { if (k === 'A') return false; uiFoc[c] = mine.slice().sort((a, b) => (mid(a).y - mid(b).y) || (mid(a).x - mid(b).x))[0]; sfx('click'); return true; }
+      if (k === 'A') {
+        if (f.t.kind === 'switch') uiSet(f, uiVal(f) ? 0 : 1);
+        if (f.t.kind === 'button' && f.t.pick && f.t.pickAs && byId[f.t.pick] && byId[f.t.pickAs]) choosePick(byId[f.t.pickAs], byId[f.t.pick]);
+        padClick = f; f.st.downT = 0.12;
+        const snd = f.t.sound == null ? 'click' : f.t.sound; if (snd) sfx(snd, project);
+        return true;
+      }
+      if (f.t.kind === 'slider' && (k === 'L' || k === 'R')) {
+        const [a, b] = uiRange(f), stp = Math.max(Math.abs(Number(f.t.step) || 1), (b - a) / 10);
+        uiSet(f, clamp(Math.round((uiVal(f) + (k === 'L' ? -stp : stp)) * 1000) / 1000, a, b)); sfx('blip'); return true;
+      }
+      const d = { L: [-1, 0], R: [1, 0], U: [0, -1], D: [0, 1] }[k], o = mid(f);
+      let best = null, bs = Infinity;
+      mine.forEach(i => {
+        if (i === f) return;
+        const m = mid(i), dx = m.x - o.x, dy = m.y - o.y, along = dx * d[0] + dy * d[1];
+        if (along <= 4) return;
+        const sc = along + Math.abs(dx * d[1] + dy * d[0]) * 2.5;
+        if (sc < bs) { bs = sc; best = i; }
+      });
+      if (best) { uiFoc[c] = best; sfx('click'); }
+      return true;
+    }
+    function drawCursors() {
+      Object.keys(uiFoc).forEach(c => {
+        const i = uiFoc[c];
+        if (!i || i.dead || i.hidden || !inst.includes(i)) { delete uiFoc[c]; return; }
+        const x = onScreenT(i.t) ? i.x : (i.x - cam.x) * camZoom, y = onScreenT(i.t) ? i.y : (i.y - cam.y) * camZoom, w = i.w * (onScreenT(i.t) ? 1 : camZoom), h = i.h * (onScreenT(i.t) ? 1 : camZoom);
+        const col = PCOLORS[c] || '#fff', pulse = 0.65 + 0.35 * Math.sin(clock * 8);
+        g.save(); g.globalAlpha = pulse; g.strokeStyle = col; g.lineWidth = 4; g.setLineDash([10, 6]); g.lineDashOffset = -clock * 30;
+        g.beginPath(); g.rect(x - 5, y - 5, w + 10, h + 10); g.stroke(); g.setLineDash([]);
+        if (Number(c) > 0) { g.globalAlpha = 1; g.fillStyle = col; g.fillRect(x - 7, y - 24, 34, 20); g.fillStyle = '#10102a'; g.font = 'bold 14px system-ui, sans-serif'; g.textBaseline = 'middle'; g.fillText('P' + c, x - 1, y - 14); }
+        g.restore();
+      });
+    }
+    // A small coloured tag over each player when two or more people play.
+    function drawPlayerTags() {
+      const ps = inst.filter(n => !n.dead && !n.hidden && playerOf(n) > 0);
+      if (new Set(ps.map(playerOf)).size < 2) return;
+      ps.forEach(n => {
+        const p = playerOf(n), x = (n.x + n.w / 2 - cam.x) * camZoom, y = (n.y - cam.y) * camZoom - 10;
+        g.save(); g.fillStyle = PCOLORS[p]; g.strokeStyle = '#10102a'; g.lineWidth = 2;
+        g.beginPath(); g.moveTo(x - 15, y - 20); g.lineTo(x + 15, y - 20); g.lineTo(x + 15, y - 6); g.lineTo(x + 5, y - 6); g.lineTo(x, y); g.lineTo(x - 5, y - 6); g.lineTo(x - 15, y - 6); g.closePath(); g.fill(); g.stroke();
+        g.fillStyle = '#10102a'; g.font = 'bold 12px system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('P' + p, x, y - 13);
+        g.restore();
+      });
+    }
     window.addEventListener('keydown', onKeyDown);
     window.addEventListener('keyup', onKeyUp);
     window.addEventListener('blur', onBlur);
@@ -2991,12 +3187,13 @@
     function frame(now) {
       raf = requestAnimationFrame(frame);
       const dt = Math.min((now - last) / 1000, 1 / 30);
-      last = now;
+      last = now; lastFrameDt = dt;
+      pollPads();
       if (running && !problem && !end && !showTitle && !talkQ.length && !modal()) step(dt * speed);
       if (battle && !problem) battleStep(dt);
       for (const k in pressed) delete pressed[k];
       for (const k in released) delete released[k];
-      mouse.clicked = false; mouse.uiClick = false;
+      mouse.clicked = false; mouse.uiClick = false; padClick = null;
       // Hover look for buttons, and a pointing-hand cursor over anything clickable.
       let hand = false;
       if (!modal() && !locked) inst.forEach(i => { if (UIK[i.t.kind]) { i.st.hover = !i.hidden && !i.dead && inside(i, mouse); if (i.st.hover) hand = true; } });
