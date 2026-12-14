@@ -5,8 +5,8 @@ A GDevelop-style game maker for a high school class (separate from AI Studio: it
 ## Plan
 1. **Stage 1 (done):** editor + player, games saved in the browser (localStorage `mmgs.*`), download as a playable .html or a project file.
 2. **Stage 2 (done):** class-code sign-in with its own PINs, games saved on its own server, teacher dashboard (`teacher.html`) to open, run and fix any student's game, questions / update requests / messages / assignments with feedback, a big How-to (`help.html`). Also: keep a thing on every level, moving backgrounds and video, sounds and music, ~48 powers, recipes, touch controls.
-3. **Stage 3:** the Showroom: one link with a code where students play each other's games (sandboxed), challenges and voting.
-4. **Stage 4:** extras (Windows/Android export). The teacher-only Claude helper is done (below).
+3. **Stage 3 (done):** the Showroom (`showroom.html`): one link with a code where students play each other's games (sandboxed), likes, challenges and voting.
+4. **Stage 4 (done):** export (web zip / .html for everyone; Android .apk, Windows installer, Windows portable, Win/Mac/Linux zip for Steam built on GitHub for the teacher). The teacher-only Claude helper is done (below).
 
 ## Words students see
 Things (objects), Powers (behaviors), Rules with WHEN/DO (events: conditions/actions), Counters (global variables), Levels (scenes).
@@ -27,11 +27,16 @@ Things (objects), Powers (behaviors), Rules with WHEN/DO (events: conditions/act
 - **Saving**: `saveGame` writes localStorage when it can; inside the sandboxed play frame it posts `{mmgs:'save', data}` and the editor keeps it in `mmgs.save.<game id>`, passing it back as `opts.saved`.
 - `js/editor.js`: the editor UI. Rules reference things and levels by id (renames are safe); counters by name (renames update rules).
 - Play runs in an `<iframe sandbox="allow-scripts allow-pointer-lock">` (no same-origin) built from the three runtime files fetched as text plus the project JSON; the same HTML is the "Download playable game" file. The frame posts `{mmgs:'error'}`, `{mmgs:'esc'}` and `{mmgs:'save'}` to the editor.
-- Bump the `?v=` cache busters in `index.html` (and `VER` in editor.js) on every change.
+- `js/player.js` (`GS_PLAYER.sources(ver)`, `GS_PLAYER.html(project, opts, src)`) builds the play page; shared by the editor, the Showroom and exports. Never put raw U+2028/U+2029 characters in JS files (write `\u2028`).
+- Top bar: `fitTop()` adds `.tight` (hides `.lbl.minor` labels) then `.tighter` (all `.lbl`) when it doesn't fit. The studio page is `body.app`, a flex column, so the teacher/announcement bars never push the bottom off screen.
+- Sounds: built-in SFX live in `SFX` (engine.js); `SOUND_GROUPS` in catalog.js lists every one in menu groups (a new SFX must be added there too). Songs are `SONGS` (engine) + `MUSIC` (catalog).
+- Bump the `?v=` cache busters in `index.html`, `teacher.html`, `help.html`, `showroom.html` (and `VER` in editor.js and showroom.js) on every change.
 
 ## Server (stage 2)
 - `worker/`: Cloudflare Worker **game-studio** (https://game-studio.macknmorris.workers.dev), D1 database **game-studio**, KV namespace **game-studio-media** (background videos, up to 10 MB; R2 is not enabled on the account). Nothing is shared with AI Studio. Deploy with `npx wrangler deploy` from `worker/`; schema in `schema.sql`.
-- Secrets (never commit): `SESSION_SECRET`, `TEACHER_PASSWORD` (the starting password; the teacher can change it in ⚙️ Class settings, stored hashed in `settings`).
+- Secrets (never commit): `SESSION_SECRET`, `TEACHER_PASSWORD` (the starting password; the teacher can change it in ⚙️ Class settings, stored hashed in `settings`), optional `GITHUB_TOKEN` (or the teacher pastes one in ⚙️ Class settings ▸ App exports, kept in `settings.gh_token`).
+- **Showroom** (worker `showroom()` / `adminShow()`): sharing copies the game to a snapshot owned by `~show` (kept out of teacher game lists) in `show_entries` (status pending/shown/hidden, `thumb` JPEG data URL ≤ 300 KB). Visitors need `settings.show_code` (`?code=` or `X-Show-Code`; wrong codes are rate limited like PINs); signed-in users don't. Likes and votes need sign-in; one vote per student per challenge, not for their own game; vote counts only show once a challenge is closed.
+- **Export** (`adminExport` / `exportBuilder` / `exportDownload`): the editor posts the play page and two PNG icons; the Worker stores them in KV and dispatches `.github/workflows/game-studio-export.yml` with a one-time token (only its sha256 is stored). The build (`export/build.mjs`: Neutralino for Windows/Mac/Linux, NSIS for the installer, Capacitor for Android) fetches `/api/export-jobs/:id/source|icon` and PUTs the file back; downloads use HMAC-signed links (24 h), files are kept 14 days. A push to `claude/**` touching `export/` builds `export/sample.html` as a test.
 - Games are stored as JSON without pictures and sounds; each picture/sound is its own `game_assets` row (D1 rows max out near 2 MB). The client (`js/account.js`) sends only assets whose fingerprint changed. PUT sends `base` (the `updated_at` it loaded); a mismatch is a 409 and the editor offers "Open the newest copy" or "Keep mine".
 - Student keys are `s:<slug of name>`; the teacher's key is `teacher`. Tokens are HMAC-signed and last 14 days.
 - Local testing: `cd worker && npm install && npm run db:init:local && npm run dev` (port 8788, teacher password `test-teacher-pass`), then open the studio with `?api=http://localhost:8788` (`?api=default` goes back).

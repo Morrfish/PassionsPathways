@@ -1,0 +1,94 @@
+# Builds a Mr. Morris's Game Studio game as an app: Android (.apk), Windows installer,
+# Windows portable (.exe), or a zip for Windows/Mac/Linux (ready for Steam).
+# The Game Studio server (its own Worker, separate from AI Studio) starts this with
+# workflow_dispatch and a one-time token. The build fetches the game and its icon from the
+# server and sends the finished file back there, where the teacher downloads it.
+# Nothing about the student is sent here, and nothing is published.
+# A push that changes game-studio/export/ builds the sample game every way as a test.
+name: Game Studio export
+run-name: "Game Studio export: ${{ inputs.kind || 'test build' }} ${{ inputs.job }}"
+
+on:
+  workflow_dispatch:
+    inputs:
+      job: { description: Export job id, required: true }
+      kind: { description: android, windows-setup, windows-portable or desktop-zip, required: true }
+      name: { description: Game name, required: true }
+      server: { description: Game Studio server URL, required: true }
+      token: { description: One-time build token, required: true }
+      fullscreen: { description: fullscreen or window, required: false, default: window }
+  push:
+    branches: ['claude/**']
+    paths:
+      - 'game-studio/export/**'
+      - '.github/workflows/game-studio-export.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        kind: ${{ github.event_name == 'push' && fromJSON('["android","windows-setup","windows-portable","desktop-zip"]') || fromJSON(format('["{0}"]', inputs.kind)) }}
+    env:
+      JOB: ${{ inputs.job }}
+      SERVER: ${{ inputs.server }}
+      TOKEN: ${{ inputs.token }}
+      GAME_NAME: ${{ inputs.name || 'Sample Game' }}
+      FULL: ${{ inputs.fullscreen || 'window' }}
+    steps:
+      - name: Hide the build token in logs
+        if: github.event_name == 'workflow_dispatch'
+        run: echo "::add-mask::$TOKEN"
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: game-studio/export
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-java@v4
+        if: matrix.kind == 'android'
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Install the Windows installer maker
+        if: matrix.kind == 'windows-setup'
+        run: sudo apt-get update -q && sudo apt-get install -y -q nsis
+      - name: Get the game
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            curl -fsS -H "Authorization: Bearer $TOKEN" "$SERVER/api/export-jobs/$JOB/source" -o game.html
+            curl -fsS -H "Authorization: Bearer $TOKEN" "$SERVER/api/export-jobs/$JOB/icon?size=1024" -o icon1024.png
+            curl -fsS -H "Authorization: Bearer $TOKEN" "$SERVER/api/export-jobs/$JOB/icon?size=256" -o icon256.png
+          else
+            cp game-studio/export/sample.html game.html
+            cp game-studio/export/icon1024.png icon1024.png
+            cp game-studio/export/icon256.png icon256.png
+          fi
+      - name: Build
+        id: build
+        run: |
+          node game-studio/export/build.mjs "${{ matrix.kind }}" game.html icon1024.png icon256.png "$GAME_NAME" "${JOB:-test}" out "$FULL" | tee build.log
+          echo "file=$(tail -n 1 build.log)" >> "$GITHUB_OUTPUT"
+      - name: Send the app back to the Game Studio
+        if: github.event_name == 'workflow_dispatch'
+        run: |
+          f="${{ steps.build.outputs.file }}"
+          curl -fsS -X PUT -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/octet-stream" \
+            --data-binary "@$f" "$SERVER/api/export-jobs/$JOB/file?name=$(basename "$f")"
+      - name: Tell the Game Studio the build failed
+        if: failure() && github.event_name == 'workflow_dispatch'
+        run: |
+          curl -sS -X POST -H "Authorization: Bearer $TOKEN" "$SERVER/api/export-jobs/$JOB/fail" || true
+      - name: Keep the test build
+        if: github.event_name == 'push'
+        uses: actions/upload-artifact@v4
+        with:
+          name: game-studio-test-${{ matrix.kind }}
+          path: out/*
+          retention-days: 1
+          compression-level: 0

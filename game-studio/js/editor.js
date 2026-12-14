@@ -4,7 +4,7 @@
   'use strict';
   const A = window.GS_ART, C = window.GS_CAT, E = window.GS_ENGINE, T = window.GS_TEMPLATES, ART = window.GS_ARTSTUDIO, ACC = window.GS_ACCOUNT;
   const QS = new URLSearchParams(location.search);
-  const VER = '9';
+  const VER = '11';
   const $ = (s, r) => (r || document).querySelector(s);
 
   // ---------- tiny DOM helper ----------
@@ -605,7 +605,7 @@
     return h('select', { onchange: e => set(e.target.value) },
       allowNone ? h('option', { value: '', selected: !v }, typeof allowNone === 'string' ? allowNone : '(its normal picture)') : null,
       mine.length ? h('optgroup', { label: 'My pictures' }, mine.map(id => h('option', { value: 'c:' + id, selected: v === 'c:' + id }, P.art[id].name))) : null,
-      h('optgroup', { label: 'Library' }, A.LIB.map(d => h('option', { value: d.key, selected: v === d.key }, d.name))));
+      [...new Set(A.LIB.map(d => d.cat))].map(cat => h('optgroup', { label: 'Library: ' + cat }, A.LIB.filter(d => d.cat === cat).map(d => h('option', { value: d.key, selected: v === d.key }, d.name)))));
   }
   // Sounds and music: the built-in ones and the student's own.
   function soundSelect(v, set, kind, allowNone) {
@@ -613,7 +613,8 @@
     const builtin = kind === 'music' ? C.MUSIC : C.SOUNDS;
     const sel2 = h('select', { onchange: e => { set(e.target.value); preview(e.target.value); } },
       allowNone ? h('option', { value: '' }, '(no sound)') : null,
-      h('optgroup', { label: kind === 'music' ? 'Built-in music' : 'Built-in sounds' }, builtin.map(o => h('option', { value: o, selected: o === v }, o))),
+      kind === 'music' ? h('optgroup', { label: 'Built-in music' }, builtin.map(o => h('option', { value: o, selected: o === v }, o)))
+        : C.SOUND_GROUPS.map(g => h('optgroup', { label: '🔊 ' + g[0] }, g[1].map(o => h('option', { value: o, selected: o === v }, o)))),
       mine.length ? h('optgroup', { label: kind === 'music' ? 'My music' : 'My sounds' }, mine.map(id => h('option', { value: 's:' + id, selected: v === 's:' + id }, P.sounds[id].name))) : null);
     function preview(key) { if (!key) return; if (kind === 'music') { previewMusic(key); return; } try { E.sfx(key, P); } catch (e) { /* ignore */ } }
     return h('div', { class: 'row' }, sel2, h('button', { class: 'btn sm alt', type: 'button', title: 'Hear it', onclick: () => preview(sel2.value) }, '▶'),
@@ -1294,7 +1295,7 @@
     const s = size || A.size(key, P);
     const t = { id: uid('t'), name: uniqueThingName(baseName || A.name(key, P)), kind: 'sprite', art: key, w: s.w, h: s.h, tile: false, layer: 1, powers: [] };
     if (key.startsWith('shape:')) t.color = SHAPE_COLOURS[P.things.length % SHAPE_COLOURS.length];
-    if (def && def.cat === 'Tiles') { t.tile = true; t.w = 48; t.h = 48; t.layer = 0; if (key !== 'spikes' && key !== 'lava' && key !== 'water') t.powers.push(C.newPower(C.POWER_BY.solid)); }
+    if (def && def.cat === 'Tiles') { t.tile = true; t.w = 48; t.h = 48; t.layer = 0; if (!def.floor && !['spikes', 'lava', 'water', 'rug', 'road', 'finish', 'tallgrass'].includes(key)) t.powers.push(C.newPower(C.POWER_BY.solid)); }
     if (def && def.cat === 'Scenery') t.layer = 0;
     change(() => { P.things.push(t); sel = { item: null, thing: t.id }; });
     if (tab === 'level') placeInView(t);
@@ -1355,17 +1356,27 @@
     try { meInfo = await ACC.meInfo(); } catch (e) { if (e.signedOut) meInfo = null; }
     renderAccount(); renderAnnouncement();
   }
+  // When the top bar is too crowded (small screens, the teacher's extra buttons), show icons only.
+  function fitTop() {
+    const top = document.querySelector('header.top'); if (!top) return;
+    const crowded = () => top.scrollWidth > top.clientWidth + 1 || $('#gameTitle').getBoundingClientRect().width < 150;
+    top.classList.remove('tight', 'tighter');
+    if (crowded()) { top.classList.add('tight'); if (crowded()) top.classList.add('tighter'); }
+  }
+  window.addEventListener('resize', () => fitTop());
   function renderAccount() {
     const box = $('#account'); if (!box) return;
     box.innerHTML = '';
-    if (!ACC.signedIn()) { box.append(h('button', { class: 'btn alt sm', onclick: () => signInDialog(false) }, '👤 Sign in')); return; }
+    box.append(h('button', { class: 'btn alt sm', onclick: () => showroomDialog(), title: 'Share your game for the class to play, and play everyone else\'s' }, '🏆', h('span', { class: 'lbl' }, ' Showroom')));
+    if (!ACC.signedIn()) { box.append(h('button', { class: 'btn alt sm', onclick: () => signInDialog(false), title: 'Sign in' }, '👤', h('span', { class: 'lbl' }, ' Sign in'))); fitTop(); return; }
     const me = ACC.me, unread = meInfo ? meInfo.unread : 0;
-    if (me.role === 'teacher') box.append(h('a', { class: 'btn alt sm', href: 'teacher.html', title: 'See every student, their games, questions and assignments' }, '🧑‍🏫 Dashboard', unread ? h('span', { class: 'badge' }, unread) : null));
-    else box.append(h('button', { class: 'btn alt sm', id: 'btnMail', onclick: () => mailbox(), title: 'Ask Mr. Morris a question, see messages and assignments' }, '✉️ Mr. Morris', unread ? h('span', { class: 'badge' }, unread) : null));
+    if (me.role === 'teacher') box.append(h('a', { class: 'btn alt sm', href: 'teacher.html', title: 'See every student, their games, questions and assignments' }, '🧑‍🏫', h('span', { class: 'lbl' }, ' Dashboard'), unread ? h('span', { class: 'badge' }, unread) : null));
+    else box.append(h('button', { class: 'btn alt sm', id: 'btnMail', onclick: () => mailbox(), title: 'Ask Mr. Morris a question, see messages and assignments' }, '✉️', h('span', { class: 'lbl' }, ' Mr. Morris'), unread ? h('span', { class: 'badge' }, unread) : null));
     box.append(h('button', { class: 'btn ghost sm who', title: 'Signed in. Click to sign out.', onclick: () => confirmBox('Sign out of ' + me.name + '? Your games stay saved in your account.', 'Sign out', () => {
       if (cloud && savedSeq < changeSeq) cloudSave();
       ACC.signOut(); meInfo = null; cloud = null; P = null; renderAccount(); renderAnnouncement(); signInDialog(true);
-    }) }, '👤 ' + me.name));
+    }) }, '👤', h('span', { class: 'lbl minor' }, ' ' + me.name)));
+    fitTop();
   }
   function renderAnnouncement() {
     let bar = document.getElementById('annBar');
@@ -1377,17 +1388,126 @@
     bar.innerHTML = '';
     bar.append(h('span', null, '📣 Mr. Morris: ' + text), h('button', { class: 'btn sm alt', onclick: () => { try { localStorage.setItem('mmgs.annSeen', text); } catch (e) { /* ignore */ } bar.remove(); } }, 'Got it'));
   }
+  // ---------- the Showroom: share a game for the class to play ----------
+  const TW = 384, TH = 216;
+  // Fits a picture into a 16:9 thumbnail. cover = fill it (cut the edges), else fit it inside.
+  function toThumb(img, cover, bg) {
+    const cv = h('canvas', { width: TW, height: TH }), g = cv.getContext('2d');
+    g.fillStyle = bg || '#1a0f3d'; g.fillRect(0, 0, TW, TH);
+    const iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height;
+    if (iw && ih) {
+      const k = cover ? Math.max(TW / iw, TH / ih) : Math.min(TW * 0.8 / iw, TH * 0.8 / ih);
+      g.imageSmoothingEnabled = !(!cover && iw <= 64);
+      g.drawImage(img, (TW - iw * k) / 2, (TH - ih * k) / 2, iw * k, ih * k);
+    }
+    return cv.toDataURL('image/jpeg', 0.84);
+  }
+  // A picture of the game a moment after it starts (played silently, off screen).
+  function snapshotThumb() {
+    return new Promise(resolve => {
+      const cv = h('canvas');
+      let run = null;
+      try { run = E.start(JSON.parse(JSON.stringify(P)), cv, { silent: true, title: false }); } catch (e) { resolve(null); return; }
+      setTimeout(() => { let url = null; try { url = toThumb(cv, true); } catch (e) { url = null; } try { run.stop(); } catch (e) { /* ignore */ } resolve(url); }, 900);
+    });
+  }
+  async function showroomDialog() {
+    const open = h('a', { class: 'btn go', href: 'showroom.html', target: '_blank', rel: 'noopener' }, '🏆 Open the Showroom and play');
+    if (!ACC.signedIn()) {
+      dialog('🏆 Showroom', h('div', null, h('p', null, 'The Showroom is where the class plays each other\'s games.'), open,
+        h('p', { class: 'hint', style: { marginTop: '12px' } }, 'To share your own game there, sign in first (👤 Sign in, top right) so your game is saved in your account.')), [], { narrow: true });
+      return;
+    }
+    let mine;
+    try { mine = await ACC.api('/api/show/mine'); } catch (e) { alertBox(e.message); return; }
+    const me = ACC.me, canShare = cloud && P && (cloud.meta.owner === me.key || ACC.isTeacher());
+    const shared = canShare ? mine.entries.find(x => x.game_id === P.id) : null;
+    const body = h('div');
+    let dlg;
+    body.append(h('div', { class: 'row', style: { marginBottom: '12px' } }, open));
+    if (canShare) body.append(shareForm(shared, mine.challenges, () => { dlg.close(); showroomDialog(); }));
+    else body.append(h('p', { class: 'hint' }, P ? 'To share this game, it has to be saved in your account. Open it from 📁 My games under "In my account" (or make a new game while signed in).' : 'Open one of your games to share it.'));
+    if (mine.entries.length) {
+      const ST = { pending: ['⏳ Waiting for Mr. Morris', '#ffe08a'], shown: ['✓ In the Showroom', '#d5f5e3'], hidden: ['🙈 Hidden by Mr. Morris', '#ffe9ee'] };
+      body.append(h('h3', null, 'My games in the Showroom'));
+      mine.entries.forEach(e => body.append(h('div', { class: 'row', style: { gap: '10px', padding: '6px 0', borderBottom: '1px solid var(--line)', alignItems: 'center' } },
+        e.thumb ? h('img', { src: e.thumb, alt: '', style: { width: '96px', height: '54px', objectFit: 'cover', borderRadius: '6px' } }) : h('span', { style: { width: '96px', textAlign: 'center', fontSize: '1.6rem' } }, '🎮'),
+        h('div', { style: { flex: 1 } }, h('b', null, e.title), h('br'), h('span', { class: 'pill', style: { background: ST[e.status][1], color: '#2b1d6b' } }, ST[e.status][0]), ' ', h('small', { class: 'hint' }, '❤️ ' + e.likes + '  ·  🎮 played ' + e.plays + (e.plays === 1 ? ' time' : ' times'))),
+        h('button', { class: 'btn sm bad', onclick: () => confirmBox('Take "' + e.title + '" out of the Showroom? Your game stays saved; only the Showroom copy goes.', 'Take it out', () => {
+          ACC.api('/api/show/mine/' + encodeURIComponent(e.id), { method: 'DELETE' }).then(() => { toast('Taken out of the Showroom'); dlg.close(); showroomDialog(); }).catch(err => alertBox(err.message));
+        }) }, 'Take out'))));
+    }
+    dlg = dialog('🏆 Showroom', body, [], { wide: true });
+  }
+  function shareForm(shared, challenges, done) {
+    const title = h('input', { type: 'text', value: (shared && shared.title) || P.title || 'My Game', maxlength: 60, style: { width: '100%' } });
+    const blurb = h('textarea', { rows: 3, maxlength: 400, placeholder: 'What is your game about? How do you play? (Like: Arrows to move, Space to jump. Get all the gems!)', style: { width: '100%' } });
+    blurb.value = (shared && shared.blurb) || '';
+    const open = challenges.filter(c => c.status === 'open');
+    const chal = h('select', null, h('option', { value: '' }, '(no challenge)'), open.map(c => h('option', { value: c.id, selected: shared && shared.challenge_id === c.id }, '🎯 ' + c.title)));
+    let thumb = shared ? shared.thumb : null;
+    const pic = h('div', { style: { width: TW / 1.5 + 'px', height: TH / 1.5 + 'px', borderRadius: '10px', overflow: 'hidden', background: 'linear-gradient(135deg,#6a2fd6,#1de9c8)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', fontSize: '2rem', flex: 'none' } });
+    const showPic = () => { pic.innerHTML = ''; pic.append(thumb ? h('img', { src: thumb, alt: 'Thumbnail', style: { width: '100%', height: '100%', objectFit: 'cover' } }) : '🎮'); };
+    showPic();
+    const snap = async () => { pic.innerHTML = '📸'; const u = await snapshotThumb(); if (u) thumb = u; showPic(); };
+    if (!thumb) snap();
+    const upload = () => pickFiles(files => {
+      const f = files[0]; if (!f || !/^image\//.test(f.type)) { alertBox('Pick a picture file (like .png or .jpg).'); return; }
+      const img = new Image(), url = URL.createObjectURL(f);
+      img.onload = () => { thumb = toThumb(img, true, '#ffffff'); URL.revokeObjectURL(url); showPic(); };
+      img.onerror = () => { URL.revokeObjectURL(url); alertBox('That picture could not be opened.'); };
+      img.src = url;
+    });
+    // Pictures from the game: every thing's picture (their own drawings and library pictures).
+    const keys = [...new Set(P.things.map(t => t.art).filter(k => k && !k.startsWith('shape:')))].slice(0, 40);
+    const picks = h('div', { class: 'row', hidden: true, style: { flexWrap: 'wrap', gap: '6px', marginTop: '6px' } }, keys.map(k => {
+      const img = A.get(k, P);
+      if (!img) return null;
+      const b = h('button', { class: 'btn alt sm', title: 'Use this picture', style: { padding: '3px' }, onclick: () => { thumb = toThumb(img, false, (P.levels[0] && P.levels[0].bg) || '#1a0f3d'); showPic(); picks.hidden = true; } });
+      const c = h('canvas', { width: 40, height: 40 }), g = c.getContext('2d'); g.imageSmoothingEnabled = false;
+      const iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height, k2 = Math.min(40 / iw, 40 / ih);
+      g.drawImage(img, (40 - iw * k2) / 2, (40 - ih * k2) / 2, iw * k2, ih * k2);
+      b.append(c); return b;
+    }));
+    const err = h('p', { style: { color: 'var(--bad)', fontWeight: '700' } });
+    const go = async btn => {
+      err.textContent = ''; btn.disabled = true; btn.textContent = 'Sharing…';
+      try {
+        if (savedSeq < changeSeq) cloudSave();
+        for (let i = 0; i < 50 && (cloudBusy || savedSeq < changeSeq); i++) await new Promise(r => setTimeout(r, 200));
+        if (savedSeq < changeSeq) throw new Error('Your game is not saved yet. Wait for "✓ Saved" at the top, then try again.');
+        const r = await ACC.api('/api/show/share', { method: 'POST', body: { game_id: P.id, title: title.value.trim(), blurb: blurb.value.trim(), challenge_id: chal.value || null, thumb } });
+        toast(r.status === 'shown' ? '🏆 Your game is in the Showroom!' : r.status === 'hidden' ? 'Updated (Mr. Morris has it hidden for now).' : '🏆 Shared! Mr. Morris will check it, then it shows in the Showroom.');
+        done();
+      } catch (e) { err.textContent = '⚠ ' + e.message; btn.disabled = false; btn.textContent = shared ? '🔄 Update it in the Showroom' : '🏆 Share it'; }
+    };
+    const shareBtn = h('button', { class: 'btn go', onclick: () => go(shareBtn) }, shared ? '🔄 Update it in the Showroom' : '🏆 Share it');
+    return h('div', { class: 'card', style: { border: '1.5px solid var(--line)', borderRadius: '12px', padding: '12px 14px' } },
+      h('h3', { style: { marginTop: 0 } }, shared ? '🔄 Update "' + shared.title + '" in the Showroom' : '🏆 Share "' + (P.title || 'My Game') + '"'),
+      shared ? h('p', { class: 'hint' }, 'Sharing again puts your newest version in the Showroom.') : h('p', { class: 'hint' }, 'The Showroom gets a copy of your game as it is now. Keep working on it; share again to update it.'),
+      h('div', { class: 'row', style: { gap: '14px', alignItems: 'flex-start', flexWrap: 'wrap' } },
+        h('div', null, pic, h('div', { class: 'row', style: { flexWrap: 'wrap', gap: '6px', marginTop: '6px', maxWidth: TW / 1.5 + 'px' } },
+          h('button', { class: 'btn alt sm', onclick: snap, title: 'Take a picture of your game as it starts' }, '📸 Snapshot'),
+          h('button', { class: 'btn alt sm', onclick: upload, title: 'Use a picture from your computer' }, '🖼️ Upload a picture'),
+          keys.length ? h('button', { class: 'btn alt sm', onclick: () => { picks.hidden = !picks.hidden; } }, '🎨 A picture from my game') : null),
+          picks),
+        h('div', { style: { flex: 1, minWidth: '260px' } },
+          h('label', { class: 'field' }, h('span', null, 'Name in the Showroom'), title),
+          h('label', { class: 'field' }, h('span', null, 'About your game and how to play'), blurb),
+          open.length ? h('label', { class: 'field' }, h('span', null, 'Enter a challenge'), chal) : null,
+          err, shareBtn)));
+  }
   function renderTeacherBar() {
     let bar = document.getElementById('teacherBar');
     const show = cloud && ACC.isTeacher();
-    if (!show) { if (bar) bar.remove(); return; }
+    if (!show) { if (bar) bar.remove(); fitTop(); return; }
     if (!bar) { bar = h('div', { id: 'teacherBar', class: 'teacher-bar' }); document.querySelector('header.top').after(bar); }
     bar.innerHTML = '';
     const mine = cloud.meta.owner === 'teacher';
     bar.append(h('span', null, mine ? '🧑‍🏫 Your own game.' : '👀 You are in ' + cloud.meta.owner_name + '\'s game. Changes you make save to their account.'),
       h('button', { class: 'btn sm go', title: 'Tell Claude what to change or fix, and it changes this game for you', onclick: () => claudeDialog() }, '🤖 Ask Claude'),
-      mine ? null : h('button', { class: 'btn sm alt', onclick: () => teacherMessage(cloud.meta.owner, cloud.meta.owner_name, P.id) }, '✉️ Message ' + cloud.meta.owner_name),
-      h('a', { class: 'btn sm alt', href: 'teacher.html', style: { marginLeft: 'auto' } }, '← Back to the dashboard'));
+      mine ? '' : h('button', { class: 'btn sm alt', onclick: () => teacherMessage(cloud.meta.owner, cloud.meta.owner_name, P.id) }, '✉️ Message ' + cloud.meta.owner_name),
+      h('a', { class: 'btn sm alt', href: 'teacher.html', style: { marginLeft: 'auto' } }, '← Back to the dashboard'));    fitTop();
   }
 
   // ---------- Claude changes the game for the teacher ----------
@@ -1582,7 +1702,7 @@
       const attach = h('input', { type: 'checkbox', checked: !!(cloud && P) });
       el.append(h('h3', null, kind === 'question' ? '❓ Ask Mr. Morris a question' : '🛠️ Ask Mr. Morris to look at or fix your game'),
         h('p', { class: 'hint' }, kind === 'question' ? 'Ask anything about making your game.' : 'Say what you want changed or what is not working. Mr. Morris can open your game, fix it or add to it, and answer you here.'),
-        ta, cloud && P && cloud.meta.owner === ACC.me.key ? h('label', { class: 'check' }, attach, 'This is about my game "' + P.title + '"') : null,
+        ta, cloud && P && cloud.meta.owner === ACC.me.key ? h('label', { class: 'check' }, attach, 'This is about my game "' + P.title + '"') : '',
         h('button', { class: 'btn go', onclick: async e => {
           const t = ta.value.trim(); if (!t) { ta.focus(); return; }
           e.target.disabled = true;
@@ -1672,29 +1792,9 @@
   }
 
   // ---------- play ----------
-  let SRC = null;
-  async function sources() {
-    if (SRC) return SRC;
-    const get = f => fetch('js/' + f + '.js?v=' + VER).then(r => { if (!r.ok) throw new Error(f); return r.text(); });
-    const [a, c, e] = await Promise.all([get('art'), get('catalog'), get('engine')]);
-    SRC = [a, c, e].map(s => s.replace(/<\/script/gi, '<\\/script'));
-    return SRC;
-  }
-  function playerHTML(project, opts, src) {
-    const json = JSON.stringify(project).replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
-    return '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">' +
-      '<title>' + esc(project.title || 'My Game') + '</title>' +
-      '<style>html,body{margin:0;height:100%;background:#0c0a20;overflow:hidden}canvas{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);image-rendering:pixelated;outline:none;touch-action:none}</style>' +
-      '</head><body><canvas id="game" tabindex="0"></canvas>' +
-      '<script>' + src[0] + '<\/script><script>' + src[1] + '<\/script><script>' + src[2] + '<\/script>' +
-      '<script>(function(){var P=' + json + ';var O=' + JSON.stringify(opts || {}) + ';var cv=document.getElementById("game");' +
-      'function fit(){var w=P.width||800,h=P.height||450,s=Math.min(innerWidth/w,innerHeight/h);cv.style.width=w*s+"px";cv.style.height=h*s+"px";}addEventListener("resize",fit);fit();' +
-      'function tell(m){try{parent.postMessage(m,"*")}catch(e){}}' +
-      'O.onError=function(i){tell({mmgs:"error",message:i.message,rule:i.rule||0})};O.onSave=function(d){tell({mmgs:"save",data:d})};' +
-      'addEventListener("error",function(e){tell({mmgs:"error",message:e.message,rule:0})});' +
-      'addEventListener("keydown",function(e){if(e.key==="Escape")tell({mmgs:"esc"})});' +
-      'GS_ART.preload(P).then(function(){window.game=GS_ENGINE.start(P,cv,O);});})();<\/script></body></html>';
-  }
+  // The play page is built by js/player.js (the Showroom uses the same one).
+  const sources = () => window.GS_PLAYER.sources(VER);
+  const playerHTML = (project, opts, src) => window.GS_PLAYER.html(project, opts, src);
   async function play(startLevel) {
     if (tab === 'art' && ART.doc && ART.doc.dirty) ART.save();
     let src;
@@ -1755,9 +1855,152 @@
       catch (e) { alertBox('The game player could not load. Check your internet connection and try again.'); }
     } else if (act === 'json') {
       download(slug() + '.mmgs.json', JSON.stringify(Object.assign({ format: 'mr-morris-game-studio' }, P), null, 1), 'application/json');
+    } else if (act === 'export') {
+      exportDialog();
     } else if (act === 'open') {
       $('#fileOpen').value = ''; $('#fileOpen').click();
     }
+  }
+  // ---------- Export: web zip and .html for everyone; apps (built on GitHub) for the teacher ----------
+  const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+  function crc32(b) { let c = 0xffffffff; for (let i = 0; i < b.length; i++) c = CRC[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; }
+  // A plain (stored, not squeezed) zip file from [{name, data: Uint8Array}].
+  function makeZip(files) {
+    const te = new TextEncoder(), parts = [], dir = [];
+    let off = 0;
+    const d = new Date(), time = (d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1), date = ((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate();
+    files.forEach(f => {
+      const name = te.encode(f.name), crc = crc32(f.data), n = f.data.length;
+      const lh = new DataView(new ArrayBuffer(30));
+      [[0, 0x04034b50, 4], [4, 20, 2], [6, 0x0800, 2], [8, 0, 2], [10, time, 2], [12, date, 2], [14, crc, 4], [18, n, 4], [22, n, 4], [26, name.length, 2], [28, 0, 2]]
+        .forEach(([o, v, s]) => s === 4 ? lh.setUint32(o, v, true) : lh.setUint16(o, v, true));
+      const ch = new DataView(new ArrayBuffer(46));
+      [[0, 0x02014b50, 4], [4, 20, 2], [6, 20, 2], [8, 0x0800, 2], [10, 0, 2], [12, time, 2], [14, date, 2], [16, crc, 4], [20, n, 4], [24, n, 4], [28, name.length, 2], [30, 0, 2], [32, 0, 2], [34, 0, 2], [36, 0, 2], [38, 0, 4], [42, off, 4]]
+        .forEach(([o, v, s]) => s === 4 ? ch.setUint32(o, v, true) : ch.setUint16(o, v, true));
+      parts.push(new Uint8Array(lh.buffer), name, f.data);
+      dir.push(new Uint8Array(ch.buffer), name);
+      off += 30 + name.length + n;
+    });
+    const size = dir.reduce((s, x) => s + x.length, 0);
+    const end = new DataView(new ArrayBuffer(22));
+    [[0, 0x06054b50, 4], [4, 0, 2], [6, 0, 2], [8, files.length, 2], [10, files.length, 2], [12, size, 4], [16, off, 4], [20, 0, 2]]
+      .forEach(([o, v, s]) => s === 4 ? end.setUint32(o, v, true) : end.setUint16(o, v, true));
+    return new Blob([...parts, ...dir, new Uint8Array(end.buffer)], { type: 'application/zip' });
+  }
+  function dataUrlBytes(u) { const s = atob(u.split(',')[1]); const b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); return b; }
+  // The app icon: a picture from the game on a rounded square of the level's colour.
+  function makeIcon(img, bg, size) {
+    const cv = h('canvas', { width: size, height: size }), g = cv.getContext('2d');
+    const r = size * 0.18;
+    g.fillStyle = bg || '#6a2fd6';
+    g.beginPath(); g.moveTo(r, 0); g.arcTo(size, 0, size, size, r); g.arcTo(size, size, 0, size, r); g.arcTo(0, size, 0, 0, r); g.arcTo(0, 0, size, 0, r); g.closePath(); g.fill();
+    if (img) {
+      const iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height;
+      if (iw && ih) {
+        const k = Math.min(size * 0.72 / iw, size * 0.72 / ih);
+        g.imageSmoothingEnabled = iw > 96;
+        g.drawImage(img, (size - iw * k) / 2, (size - ih * k) / 2, iw * k, ih * k);
+      }
+    } else { g.fillStyle = '#fff'; g.font = 'bold ' + (size * 0.5) + 'px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('🎮', size / 2, size / 2); }
+    return cv.toDataURL('image/png');
+  }
+  const EXPORTS = [
+    ['android', '🤖', 'Android app (.apk)', 'Put it on an Android phone or tablet (turn on "install unknown apps" first).'],
+    ['windows-setup', '🪟', 'Windows installer', 'A Setup .exe: installs the game with a Start menu and desktop shortcut.'],
+    ['windows-portable', '💼', 'Windows portable', 'One .exe that runs straight away, no install. Good for a USB stick.'],
+    ['desktop-zip', '🖥️', 'Windows, Mac and Linux zip (for Steam)', 'A folder for each computer, ready to upload to Steam or itch.io.'],
+  ];
+  function exportDialog() {
+    if (!P) return;
+    const name = h('input', { type: 'text', value: P.title || 'My Game', maxlength: 40, style: { width: '100%' } });
+    const full = h('input', { type: 'checkbox' });
+    const bg = (P.levels[0] && P.levels[0].bg) || '#6a2fd6';
+    const player = P.things.find(t => (t.powers || []).some(pw => /platformer|topdown|eightway|fps3d|car|fighter/i.test(pw.type))) || P.things[0];
+    const keys = [...new Set(P.things.map(t => t.art).filter(k => k && !k.startsWith('shape:')))].slice(0, 40);
+    let iconKey = player && player.art && !player.art.startsWith('shape:') ? player.art : keys[0], upImg = null;
+    const iconImg = () => upImg || (iconKey ? A.get(iconKey, P) : null);
+    const prev = h('img', { alt: 'App icon', style: { width: '96px', height: '96px', imageRendering: 'pixelated' } });
+    const showIcon = () => { prev.src = makeIcon(iconImg(), bg, 192); };
+    showIcon();
+    const picks = h('div', { class: 'row', style: { flexWrap: 'wrap', gap: '6px' } }, keys.map(k => {
+      const img = A.get(k, P); if (!img) return null;
+      const c = h('canvas', { width: 32, height: 32 }), g = c.getContext('2d'); g.imageSmoothingEnabled = false;
+      const iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height, s = Math.min(32 / iw, 32 / ih);
+      g.drawImage(img, (32 - iw * s) / 2, (32 - ih * s) / 2, iw * s, ih * s);
+      return h('button', { class: 'btn alt sm', style: { padding: '3px' }, title: 'Use this picture as the icon', onclick: () => { iconKey = k; upImg = null; showIcon(); } }, c);
+    }), h('button', { class: 'btn alt sm', onclick: () => pickFiles(files => {
+      const f = files[0]; if (!f || !/^image\//.test(f.type)) return;
+      const img = new Image(), url = URL.createObjectURL(f);
+      img.onload = () => { upImg = img; showIcon(); }; img.src = url;
+    }) }, '🖼️ Upload'));
+    const fileName = () => (name.value.trim() || 'my-game').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'my-game';
+    const page = async () => { const p = JSON.parse(JSON.stringify(P)); p.title = name.value.trim() || P.title; return playerHTML(p, { title: true, fullscreen: full.checked }, await sources()); };
+    const quick = h('div', { class: 'row', style: { flexWrap: 'wrap', gap: '8px' } },
+      h('button', { class: 'btn go', onclick: async () => {
+        try {
+          const te = new TextEncoder(), html = await page();
+          download2(fileName() + '.zip', makeZip([
+            { name: fileName() + '/index.html', data: te.encode(html) },
+            { name: fileName() + '/icon.png', data: dataUrlBytes(makeIcon(iconImg(), bg, 256)) },
+            { name: fileName() + '/README.txt', data: te.encode(name.value + '\r\n\r\nOpen index.html in a web browser to play.\r\nTo put it on itch.io: upload this zip as an HTML game.\r\nMade with Mr. Morris\'s Game Studio.\r\n') },
+          ]));
+        } catch (e) { alertBox('The game player could not load. Check your internet connection and try again.'); }
+      } }, '🌐 Web zip (itch.io / any browser)'),
+      h('button', { class: 'btn alt', onclick: async () => { try { download(fileName() + '.html', await page(), 'text/html'); } catch (e) { alertBox('The game player could not load.'); } } }, '🎮 One .html file'));
+    const apps = h('div');
+    const body = h('div', null,
+      h('div', { class: 'row', style: { gap: '16px', alignItems: 'flex-start', flexWrap: 'wrap' } },
+        h('div', { style: { textAlign: 'center' } }, prev, h('div', { class: 'hint' }, 'App icon')),
+        h('div', { style: { flex: 1, minWidth: '240px' } },
+          h('label', { class: 'field' }, h('span', null, 'Game name'), name),
+          h('label', { class: 'row', style: { gap: '6px', margin: '6px 0' } }, full, h('span', null, 'Apps start full screen (Windows and Mac)')),
+          h('div', { class: 'hint', style: { margin: '6px 0 4px' } }, 'Icon picture:'), picks)),
+      h('h3', null, 'Download now'), quick,
+      h('h3', null, 'Apps'), apps);
+    let timer = 0;
+    const dlg = dialog('📦 Export "' + (P.title || 'My Game') + '"', body, [], { wide: true, onClose: () => clearTimeout(timer) });
+    if (!(cloud && ACC.isTeacher())) {
+      apps.append(h('p', { class: 'hint' }, 'Mr. Morris can turn your game into an Android app, a Windows installer, a portable Windows game or a Steam-ready zip. Ask him with ✉️ Mr. Morris!'));
+      return dlg;
+    }
+    const fmt = n => n > 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.round(n / 1024) + ' KB';
+    let state = null;
+    const render = () => {
+      apps.innerHTML = '';
+      if (!state) { apps.append(h('p', { class: 'hint' }, 'Loading…')); return; }
+      if (!state.ready) apps.append(h('p', { class: 'hint', style: { background: '#fff4cc', padding: '8px 10px', borderRadius: '8px' } }, '⚠ App builds need a GitHub token first: open the 🧑‍🏫 Dashboard ▸ ⚙️ Class settings ▸ App exports.'));
+      EXPORTS.forEach(([kind, icon, label, about]) => {
+        const jobs = state.jobs.filter(j => j.kind === kind);
+        const busy = jobs.find(j => j.status === 'queued' || j.status === 'building');
+        const btn = h('button', { class: 'btn go sm', disabled: !state.ready || !!busy, onclick: async () => {
+          btn.disabled = true; btn.textContent = 'Starting…';
+          try {
+            const r = await ACC.api('/api/admin/export', { method: 'POST', body: { game_id: P.id, kind, title: name.value.trim() || P.title, html: await page(), icon1024: makeIcon(iconImg(), bg, 1024), icon256: makeIcon(iconImg(), bg, 256), fullscreen: full.checked } });
+            state.jobs.unshift(r.job); render(); poll();
+            toast('Building… this takes about 3 to 10 minutes. You can keep working.');
+          } catch (e) { alertBox(e.message); render(); }
+        } }, busy ? '⏳ Building…' : '🔨 Build');
+        apps.append(h('div', { style: { borderBottom: '1px solid var(--line)', padding: '8px 0' } },
+          h('div', { class: 'row', style: { gap: '10px', alignItems: 'center' } }, h('span', { style: { fontSize: '1.5rem' } }, icon),
+            h('div', { style: { flex: 1 } }, h('b', null, label), h('br'), h('small', { class: 'hint' }, about)), btn),
+          jobs.slice(0, 3).map(j => h('div', { class: 'row', style: { gap: '8px', alignItems: 'center', marginLeft: '36px', fontSize: '.9rem' } },
+            h('span', null, new Date(j.created_at).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })),
+            j.status === 'ready' ? h('a', { class: 'btn alt sm', href: (/^https?:/.test(j.url) ? '' : ACC.BASE) + j.url, download: j.file_name }, '⬇️ ' + j.file_name + ' (' + fmt(j.size) + ')')
+              : j.status === 'failed' ? h('span', { style: { color: 'var(--bad)' } }, '⚠ ' + (j.error || 'The build failed.'))
+                : h('span', { class: 'hint' }, j.status === 'building' ? '🔨 Building…' : '⏳ Waiting to start…'),
+            h('button', { class: 'btn ghost sm', title: 'Delete', onclick: () => ACC.api('/api/admin/export/' + j.id, { method: 'DELETE' }).then(load).catch(e => alertBox(e.message)) }, '🗑')))));
+      });
+      apps.append(h('p', { class: 'hint' }, 'Builds run on GitHub and take a few minutes. Downloads are kept for 14 days. Windows may say "unknown publisher": click More info ▸ Run anyway.'));
+    };
+    const load = async () => { try { state = await ACC.api('/api/admin/export?game=' + encodeURIComponent(P.id)); } catch (e) { state = { ready: false, jobs: [] }; apps.innerHTML = ''; apps.append(h('p', { class: 'hint' }, '⚠ ' + e.message)); return; } render(); poll(); };
+    const poll = () => { clearTimeout(timer); if (state && state.jobs.some(j => j.status === 'queued' || j.status === 'building') && openDialogs.indexOf(dlg) >= 0) timer = setTimeout(load, 10000); };
+    render(); load();
+    return dlg;
+  }
+  function download2(name, blob) {
+    const a = h('a', { href: URL.createObjectURL(blob), download: name });
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
   }
   function onProjectFile(file) {
     if (!file) return;
@@ -1866,6 +2109,7 @@
       const lastCloud = localStorage.getItem('mmgs.lastCloud');
       if (want) openCloud(want, async () => {
         if (QS.get('play')) play();
+        if (QS.get('export')) exportDialog();
         if (QS.get('mail')) mailbox(QS.get('mail'));
         if (QS.get('claude') && ACC.isTeacher()) {
           let ask = '', ref = null;

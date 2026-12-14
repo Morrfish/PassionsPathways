@@ -9,8 +9,19 @@
   const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
   const KEYS = ['Space', 'Left', 'Right', 'Up', 'Down', 'Enter', 'Shift'].concat(LETTERS, '0123456789'.split(''));
   const OPS = [['=', 'is'], ['≠', 'is not'], ['>', 'is more than'], ['<', 'is less than'], ['≥', 'is at least'], ['≤', 'is at most']];
-  const SOUNDS = ['coin', 'jump', 'hit', 'powerup', 'laser', 'boom', 'win', 'lose', 'click', 'pop', 'bounce', 'magic', 'door', 'beep', 'swoosh', 'bonk', 'splash', 'alarm', 'step', 'yay'];
-  const MUSIC = ['adventure', 'happy', 'spooky', 'space', 'boss', 'chill', 'racing'];
+  // Built-in sounds (made by the engine, see SFX in engine.js), in groups for the sound menus.
+  const SOUND_GROUPS = [
+    ['Collect and power-ups', ['coin', 'gem', 'bling', 'chaching', 'powerup', 'oneup', 'levelup', 'grow', 'shrink', 'heal', 'shield', 'pickup', 'drop', 'chest', 'sparkle', 'magic']],
+    ['Jumping and moving', ['jump', 'bounce', 'boing', 'spring', 'land', 'step', 'footstep', 'slide', 'rise', 'fall', 'swoosh', 'whoosh', 'swing', 'warp', 'teleport']],
+    ['Shooting and fighting', ['laser', 'pew', 'zap', 'blaster', 'shoot', 'arrow', 'throw', 'slash', 'sword', 'punch', 'hit', 'bonk', 'ouch', 'hurt', 'boom', 'bigboom', 'crash', 'spell', 'freeze', 'fire']],
+    ['Winning and losing', ['win', 'yay', 'victory', 'fanfare', 'tada', 'cheer', 'clap', 'right', 'lose', 'wrong', 'dead', 'gameover', 'buzzer']],
+    ['Menus and talking', ['click', 'select', 'menu', 'back', 'beep', 'blip', 'tick', 'type', 'talk', 'ding', 'dingdong', 'pause', 'start', 'alert', 'alarm', 'countdown', 'go']],
+    ['Racing', ['engine', 'skid', 'horn', 'boost', 'lap', 'checkpoint', 'siren']],
+    ['Monsters and animals', ['catch', 'caught', 'monster', 'roar', 'growl', 'ghost', 'spooky', 'squeak', 'meow', 'woof', 'tweet', 'laugh', 'snore', 'robot', 'computer']],
+    ['Nature and things', ['splash', 'bubble', 'drip', 'rain', 'wind', 'thunder', 'door', 'knock', 'creak', 'unlock', 'locked', 'pop', 'squish', 'slurp', 'munch', 'gulp', 'burp', 'whistle', 'heartbeat', 'drum', 'cymbal']],
+  ];
+  const SOUNDS = SOUND_GROUPS.reduce((a, g) => a.concat(g[1]), []);
+  const MUSIC = ['adventure', 'happy', 'spooky', 'space', 'boss', 'chill', 'racing', 'castle', 'underwater', 'jungle', 'snowy', 'arcade', 'mystery', 'victory', 'battle', 'shop', 'dreamy'];
   const EFFECTS = ['sparkle', 'explosion', 'smoke', 'confetti', 'hearts', 'dust', 'stars', 'bubbles'];
   const EDGES = ['top', 'bottom', 'left', 'right', 'anywhere'];
 
@@ -467,5 +478,5 @@
     return s;
   }
 
-  window.GS_CAT = { KEYS, OPS, SOUNDS, MUSIC, EFFECTS, EDGES, WHEN, DO, POWERS, POWER_CATS, API, WHEN_BY, DO_BY, POWER_BY, context, sentence, describe, compile, newStep, newPower, soundName };
+  window.GS_CAT = { KEYS, OPS, SOUNDS, SOUND_GROUPS, MUSIC, EFFECTS, EDGES, WHEN, DO, POWERS, POWER_CATS, API, WHEN_BY, DO_BY, POWER_BY, context, sentence, describe, compile, newStep, newPower, soundName };
 })();

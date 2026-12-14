@@ -29,3 +29,22 @@ CREATE TABLE IF NOT EXISTS media (key TEXT PRIMARY KEY, owner TEXT NOT NULL, typ
 -- Every time Claude changed a game for the teacher, with what it cost (US dollars).
 CREATE TABLE IF NOT EXISTS ai_log (id TEXT PRIMARY KEY, game_id TEXT, request TEXT, model TEXT, input_tokens INTEGER, output_tokens INTEGER, cost REAL, created_at INTEGER);
 CREATE INDEX IF NOT EXISTS ai_log_time ON ai_log (created_at);
+
+-- The Showroom: games students share for the class to play. Each entry plays a snapshot copy
+-- (a games row owned by '~show'), so editing the real game never breaks it mid-play.
+CREATE TABLE IF NOT EXISTS show_entries (
+  id TEXT PRIMARY KEY, owner TEXT NOT NULL, game_id TEXT NOT NULL, snap_id TEXT NOT NULL, title TEXT NOT NULL,
+  blurb TEXT NOT NULL DEFAULT '', thumb TEXT, challenge_id TEXT, status TEXT NOT NULL DEFAULT 'pending',
+  plays INTEGER NOT NULL DEFAULT 0, created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL);
+CREATE INDEX IF NOT EXISTS show_entries_status ON show_entries (status, updated_at);
+CREATE TABLE IF NOT EXISTS show_challenges (
+  id TEXT PRIMARY KEY, title TEXT NOT NULL, details TEXT NOT NULL DEFAULT '', status TEXT NOT NULL DEFAULT 'open', created_at INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS show_likes (entry_id TEXT NOT NULL, voter TEXT NOT NULL, PRIMARY KEY (entry_id, voter));
+CREATE TABLE IF NOT EXISTS show_votes (challenge_id TEXT NOT NULL, voter TEXT NOT NULL, entry_id TEXT NOT NULL, created_at INTEGER NOT NULL, PRIMARY KEY (challenge_id, voter));
+
+-- Apps built from a game by GitHub Actions (.github/workflows/game-studio-export.yml).
+-- The game page, its icons and the finished file live in the MEDIA KV store (x_<job>_...).
+CREATE TABLE IF NOT EXISTS export_jobs (
+  id TEXT PRIMARY KEY, game_id TEXT NOT NULL, kind TEXT NOT NULL, title TEXT NOT NULL, status TEXT NOT NULL,
+  token_hash TEXT, file_name TEXT, size INTEGER, error TEXT, created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL);
+CREATE INDEX IF NOT EXISTS export_jobs_game ON export_jobs (game_id, created_at);
